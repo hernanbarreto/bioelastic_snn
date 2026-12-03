@@ -144,6 +144,25 @@ def test_fila_esquema_e_indice(tmp_path):
     assert fila_csv["especies_por_debajo"].startswith("paloma")
 
 
+def test_referencia_humana_de_otra_metrica_no_se_muestra(tmp_path):
+    """Una prueba sin referencia de índice (p. ej. la curva de bits por byte) no muestra como
+    «ref. humana» la cifra de otra métrica de la misma entrada del catálogo (el 0,886 de BLiMP):
+    la deja en otras_referencias_humanas."""
+    cat = _cat_falso()
+    p, _ = _prueba(referencia=None)
+    crudos, _, _ = registro.correr(p, almacen.Almacen("c0", tmp_path), 1.0, log=lambda *a: None)
+    f = registro.fila(p, crudos, None, cat, "c0")
+    assert esquema.validar_fila(f) == []
+    assert f["referencia_humana"] is None and f["indice_normalizado"] is None
+    assert [h["id"] for h in f["otras_referencias_humanas"]] == ["h"]
+    assert esquema.fila_csv(f)["referencia_humana"] == ""
+    assert "0.9" not in esquema.tabla([f]).splitlines()[-1]
+    # con la referencia del índice, sigue en su columna
+    p2, _ = _prueba(pid="p1", version=3)
+    crudos2, _, _ = registro.correr(p2, almacen.Almacen("c1", tmp_path), 1.0, log=lambda *a: None)
+    assert registro.fila(p2, crudos2, None, cat, "c1")["referencia_humana"]["id"] == "h"
+
+
 def test_almacen_reanudable(tmp_path):
     p, llamadas = _prueba()
     alm = almacen.Almacen("c0", tmp_path)

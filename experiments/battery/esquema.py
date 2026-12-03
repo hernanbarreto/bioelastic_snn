@@ -232,7 +232,12 @@ def fila_resultado(prueba, crudos: list[dict], catalogo: dict, commit: str) -> d
         pub = dict(r, grupo="maquinas", medida_red="puntaje", valor_red=m)
         pub["comparacion"] = comparar(m, red.get("desvio"), r, prueba.mayor_es_mejor).replace("especie", "sistema")
         maquinas.append(pub)
-    ref_h = next((h for h in humanos if h.get("referencia_del_indice")), humanos[0] if humanos else None)
+    # la columna «ref. humana»: la del índice o, si no hay, la primera comparable con la métrica de
+    # la prueba (o cualitativa); una cifra humana de otra métrica (p. ej. el acierto de BLiMP en la
+    # curva de bits por byte) no se muestra ahí: queda en otras_referencias_humanas
+    ref_h = next((h for h in humanos if h.get("referencia_del_indice")),
+                 next((h for h in humanos if h.get("comparacion") != "no comparable (otra métrica o protocolo)"),
+                      None))
     curva = []
     for tramo, medida, rid in prueba.curva:
         d = detalle.get(medida) or {}
