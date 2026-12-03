@@ -1,0 +1,19 @@
+{
+ "puntaje": 0.45,
+ "medidas": {
+  "transferencia": 0.45,
+  "aprendizaje": 1.0,
+  "entrenamiento_ultimos_20": 0.95,
+  "entrenamiento_primeros_20": 0.75,
+  "transferencia_muestra_azul": 0.45,
+  "aprendizaje_muestra_vertical": 1.0,
+  "transferencia_muestra_amarilla": 0.45,
+  "aprendizaje_muestra_horizontal": 1.0,
+  "sesgo_de_lado_transferencia": 0.04999999999999999
+ },
+ "segundos": 3.5824203491210938,
+ "semilla": 0,
+ "version": 1,
+ "escala": 1.0,
+ "config": null
+}

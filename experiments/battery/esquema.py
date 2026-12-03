@@ -533,7 +533,8 @@ def por_especie(filas: list[dict]) -> dict:
                     cualit.append(dict(base, cualitativo=r.get("cualitativo", "")))
                     continue
                 ix = sorted(x for x in (indice(r["valor_red"], azar, e) for e in ext) if x is not None)
-                if not ix:
+                if not ix:                             # referencia en el azar: sin índice, se lista aparte
+                    cualit.append(dict(base, cualitativo=r.get("cualitativo", "")))
                     continue
                 comps.append(dict(base, valor_referencia=ext[0] if ext[0] == ext[1] else list(ext),
                                   tipo_valor=r.get("tipo_valor"), indice_min=ix[0], indice_max=ix[-1]))
