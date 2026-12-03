@@ -49,6 +49,19 @@ Aprendizaje continuo (opcional, apagado por defecto):
                  bloqueada (re-consolidación). Sin error no cambia nada. (La replicación
                  de 2022 de Sevenster et al. no encontró el efecto en humanos: es una
                  hipótesis de mecanismo, no un hecho establecido.)
+
+Entrada centrada (opcional, apagada por defecto; `set_center(tasa)`): regla de covarianza
+(Sejnowski 1977). Cada sinapsis lleva la media móvil mu_j de su actividad presináptica y la
+lectura usa h_j - mu_j en el potencial y en la plasticidad:
+
+    V = W (h - mu)        dW[o, j] = lr * M_o * (h_j - mu_j)
+
+Con una entrada toda positiva (un código de spikes), la regla delta sin centrar generaliza
+a toda entrada en proporción a h(x)·h(x'), que tiene una parte común a todas (la media);
+centrada, la generalización sigue a (h(x) - mu)·(h(x') - mu), que es casi cero entre
+entradas sin relación. mu sólo cambia cuando el que usa la lectura llama a `track` (al
+aprender y al observar sin etiqueta): en la evaluación queda congelada. Sólo con la regla
+"delta" y sin `recon_lock`.
 """
 from __future__ import annotations
 
@@ -94,6 +107,37 @@ class Readout:
         self._ev = 0                                        # aprendizajes de esta lectura (incluye repasos)
         self._smean = -1.0                                  # media móvil de la sorpresa (-1: sin datos)
         self.opened = 0; self.relearned = 0; self.blocked = 0
+        self.center = 0.0; self.mu = None; self.mu_updates = 0   # entrada centrada (apagada)
+
+    # --- entrada centrada (regla de covarianza; ver docstring del módulo)
+    def set_center(self, rate: float):
+        """Activa (rate > 0) la entrada centrada con media móvil de tasa `rate` (las
+        primeras 1/rate actualizaciones, promedio exacto)."""
+        if rate > 0.0 and (self.rule != "delta" or self.recon_lock > 0.0):
+            raise ValueError("la entrada centrada sólo está con la regla delta y sin recon_lock")
+        self.center = float(rate)
+        self.mu = np.zeros(self.cap, dtype=np.float32) if rate > 0.0 else None
+        self.mu_updates = 0
+
+    def track(self, idx: np.ndarray, h: np.ndarray):
+        """Una muestra más de la entrada presináptica para la media mu (local a cada sinapsis)."""
+        if self.mu is None:
+            return
+        r = np.float32(max(self.center, 1.0 / (self.mu_updates + 1.0)))
+        self.mu[:self.n] *= np.float32(1.0) - r
+        if len(idx):
+            self.mu[idx] += r * np.asarray(h, dtype=np.float32)
+        self.mu_updates += 1
+
+    def _mu_term(self, err_lr: np.ndarray, consolidated: bool = True):
+        """Parte centrada del cambio: dW[o, j] -= lr M_o mu_j en todas las entradas (con la
+        consolidación de cada una, si la regla que la llama la usa)."""
+        if self.mu is None:
+            return
+        m = self.mu[:self.n]
+        if consolidated and self.consolidation > 0.0:
+            m = m * np.maximum(self.floor, 1.0 / (1.0 + self.count[:self.n] / self.consolidation))
+        self.W[:, :self.n] -= np.asarray(err_lr, dtype=np.float32)[:, None] * m[None, :].astype(np.float32)
 
     # --- sincronía con la capa elástica
     def add_input(self, cls: int | None = None):
@@ -107,6 +151,10 @@ class Readout:
             lu = np.zeros(self.cap * 2, dtype=np.int64)
             lu[:self.n] = self.labile_until[:self.n]
             self.W = W; self.count = count; self._count_t = ct; self.labile_until = lu; self.cap *= 2
+            if self.mu is not None:
+                mu = np.zeros(self.cap, dtype=np.float32); mu[:self.n] = self.mu[:self.n]; self.mu = mu
+        if self.mu is not None:
+            self.mu[self.n] = 0.0
         self.W[:, self.n] = 0.0
         self.count[self.n] = 0.0
         self._count_t[self.n] = self.t
@@ -121,6 +169,8 @@ class Readout:
             self.count[j] = self.count[last]
             self._count_t[j] = self._count_t[last]
             self.labile_until[j] = self.labile_until[last]
+            if self.mu is not None:
+                self.mu[j] = self.mu[last]
         self.n -= 1
 
     def merge_inputs(self, a: int, b: int, alpha: float):
@@ -142,6 +192,9 @@ class Readout:
 
     # --- inferencia
     def potentials(self, idx: np.ndarray, h: np.ndarray) -> np.ndarray:
+        if self.mu is not None:                             # entrada centrada: W (h - mu)
+            V = -(self.W[:, :self.n] @ self.mu[:self.n])
+            return V + self.W[:, idx] @ h if len(idx) else V
         if len(idx) == 0:
             return np.zeros(self.C, dtype=np.float32)
         return self.W[:, idx] @ h
@@ -208,6 +261,7 @@ class Readout:
         if self.recon_lock > 0.0:
             self._learn_recon(idx, h, target, p, err, lr)
         else:
+            self._mu_term(lr * err)                         # (antes de que _plasticity cuente el uso)
             self.W[:, idx] += (lr * err)[:, None].astype(np.float32) * self._plasticity(idx, h)[None, :]
         self._scale_rows(err != 0)
 
@@ -286,6 +340,7 @@ class Readout:
         elig = -p
         elig[action] += 1.0
         adv = R - self.baseline
+        self._mu_term(self.lr * adv * elig, consolidated=False)
         self.W[:, idx] += (self.lr * adv * elig)[:, None].astype(np.float32) * h[None, :]
         self._scale_rows(elig != 0)
         self.baseline += self.bl_beta * (R - self.baseline)

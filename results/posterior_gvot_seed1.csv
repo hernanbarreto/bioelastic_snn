@@ -1,0 +1,82 @@
+prueba,variante,semilla,metrica,valor,referencia,nota
+gvot,desde cero,1,área de asociación 0: g,1.0000,0.0000,desvío entre sondas en referencia
+gvot,desde cero,1,área de asociación 0: h,1.0000,0.0000,desvío entre sondas en referencia
+gvot,desde cero,1,área de asociación 0: sondas con efecto,30,30,
+gvot,desde cero,1,proyección: sondas con efecto,0,30,
+gvot,desde cero,1,lector local V1: sondas con efecto,0,30,
+gvot,desde cero,1,decisión conjunta: g,1.0000,0.0000,desvío entre sondas en referencia
+gvot,desde cero,1,decisión conjunta: h,1.0000,0.0000,desvío entre sondas en referencia
+gvot,desde cero,1,decisión conjunta: sondas con efecto,30,30,
+gvot,desde cero,1,pesos del árbitro,1.000 1.000 1.000,,
+gvot,3 anclas por dígito,1,área de asociación 0: g,0.2319,0.1678,desvío entre sondas en referencia
+gvot,3 anclas por dígito,1,área de asociación 0: h,0.0220,0.0185,desvío entre sondas en referencia
+gvot,3 anclas por dígito,1,área de asociación 0: sondas con efecto,30,30,
+gvot,3 anclas por dígito,1,proyección: g,0.4266,0.0763,desvío entre sondas en referencia
+gvot,3 anclas por dígito,1,proyección: h,0.2751,0.0396,desvío entre sondas en referencia
+gvot,3 anclas por dígito,1,proyección: sondas con efecto,30,30,
+gvot,3 anclas por dígito,1,lector local V1: g,0.4266,0.0763,desvío entre sondas en referencia
+gvot,3 anclas por dígito,1,lector local V1: h,0.2751,0.0396,desvío entre sondas en referencia
+gvot,3 anclas por dígito,1,lector local V1: sondas con efecto,30,30,
+gvot,3 anclas por dígito,1,decisión conjunta: g,0.4701,0.1399,desvío entre sondas en referencia
+gvot,3 anclas por dígito,1,decisión conjunta: h,0.2577,0.0645,desvío entre sondas en referencia
+gvot,3 anclas por dígito,1,decisión conjunta: sondas con efecto,30,30,
+gvot,3 anclas por dígito,1,pesos del árbitro,0.472 0.852 0.852,,
+gvot,10 anclas por dígito,1,área de asociación 0: g,0.4217,1.4397,desvío entre sondas en referencia
+gvot,10 anclas por dígito,1,área de asociación 0: h,0.0180,0.0461,desvío entre sondas en referencia
+gvot,10 anclas por dígito,1,área de asociación 0: sondas con efecto,28,30,
+gvot,10 anclas por dígito,1,proyección: g,0.3044,0.0674,desvío entre sondas en referencia
+gvot,10 anclas por dígito,1,proyección: h,0.1502,0.0247,desvío entre sondas en referencia
+gvot,10 anclas por dígito,1,proyección: sondas con efecto,30,30,
+gvot,10 anclas por dígito,1,lector local V1: g,0.3044,0.0674,desvío entre sondas en referencia
+gvot,10 anclas por dígito,1,lector local V1: h,0.1502,0.0247,desvío entre sondas en referencia
+gvot,10 anclas por dígito,1,lector local V1: sondas con efecto,30,30,
+gvot,10 anclas por dígito,1,decisión conjunta: g,0.3448,0.1188,desvío entre sondas en referencia
+gvot,10 anclas por dígito,1,decisión conjunta: h,0.1568,0.0602,desvío entre sondas en referencia
+gvot,10 anclas por dígito,1,decisión conjunta: sondas con efecto,30,30,
+gvot,10 anclas por dígito,1,pesos del árbitro,0.293 0.763 0.763,,
+gvot,2000 observadas sin etiqueta,1,área de asociación 0: g,0.1106,0.0922,desvío entre sondas en referencia
+gvot,2000 observadas sin etiqueta,1,área de asociación 0: h,0.0038,0.0042,desvío entre sondas en referencia
+gvot,2000 observadas sin etiqueta,1,área de asociación 0: sondas con efecto,30,30,
+gvot,2000 observadas sin etiqueta,1,proyección: g,0.2750,0.0629,desvío entre sondas en referencia
+gvot,2000 observadas sin etiqueta,1,proyección: h,0.1358,0.0184,desvío entre sondas en referencia
+gvot,2000 observadas sin etiqueta,1,proyección: sondas con efecto,30,30,
+gvot,2000 observadas sin etiqueta,1,lector local V1: g,0.2750,0.0629,desvío entre sondas en referencia
+gvot,2000 observadas sin etiqueta,1,lector local V1: h,0.1358,0.0184,desvío entre sondas en referencia
+gvot,2000 observadas sin etiqueta,1,lector local V1: sondas con efecto,30,30,
+gvot,2000 observadas sin etiqueta,1,decisión conjunta: g,0.3911,0.1006,desvío entre sondas en referencia
+gvot,2000 observadas sin etiqueta,1,decisión conjunta: h,0.1765,0.0244,desvío entre sondas en referencia
+gvot,2000 observadas sin etiqueta,1,decisión conjunta: sondas con efecto,30,30,
+gvot,2000 observadas sin etiqueta,1,pesos del árbitro,1.000 1.000 1.000,,
+gvot,píxeles codificados | desde cero,1,coseno medio dentro del dígito,0.5345,,
+gvot,píxeles codificados | desde cero,1,coseno medio entre dígitos,0.3938,,
+gvot,píxeles codificados | desde cero,1,acierto del vecino más cercano,0.9040,0.1000,azar
+gvot,píxeles codificados | desde cero,1,fracción de los 10 vecinos del mismo dígito,0.7882,0.1000,azar
+gvot,píxeles codificados centrado | desde cero,1,coseno medio dentro del dígito,0.2167,,
+gvot,píxeles codificados centrado | desde cero,1,coseno medio entre dígitos,-0.0236,,
+gvot,píxeles codificados centrado | desde cero,1,acierto del vecino más cercano,0.8910,0.1000,azar
+gvot,píxeles codificados centrado | desde cero,1,fracción de los 10 vecinos del mismo dígito,0.7851,0.1000,azar
+gvot,código de V1 | desde cero,1,coseno medio dentro del dígito,0.0000,,
+gvot,código de V1 | desde cero,1,coseno medio entre dígitos,0.0000,,
+gvot,código de V1 | desde cero,1,acierto del vecino más cercano,0.1000,0.1000,azar
+gvot,código de V1 | desde cero,1,fracción de los 10 vecinos del mismo dígito,0.1000,0.1000,azar
+gvot,código de V1 centrado | desde cero,1,coseno medio dentro del dígito,0.0000,,
+gvot,código de V1 centrado | desde cero,1,coseno medio entre dígitos,0.0000,,
+gvot,código de V1 centrado | desde cero,1,acierto del vecino más cercano,0.1000,0.1000,azar
+gvot,código de V1 centrado | desde cero,1,fracción de los 10 vecinos del mismo dígito,0.1000,0.1000,azar
+gvot,código de V1 | 2000 observadas sin etiqueta,1,coseno medio dentro del dígito,0.2522,,
+gvot,código de V1 | 2000 observadas sin etiqueta,1,coseno medio entre dígitos,0.1189,,
+gvot,código de V1 | 2000 observadas sin etiqueta,1,acierto del vecino más cercano,0.9120,0.1000,azar
+gvot,código de V1 | 2000 observadas sin etiqueta,1,fracción de los 10 vecinos del mismo dígito,0.8291,0.1000,azar
+gvot,código de V1 centrado | 2000 observadas sin etiqueta,1,coseno medio dentro del dígito,0.1407,,
+gvot,código de V1 centrado | 2000 observadas sin etiqueta,1,coseno medio entre dígitos,-0.0161,,
+gvot,código de V1 centrado | 2000 observadas sin etiqueta,1,acierto del vecino más cercano,0.9150,0.1000,azar
+gvot,código de V1 centrado | 2000 observadas sin etiqueta,1,fracción de los 10 vecinos del mismo dígito,0.8321,0.1000,azar
+gvot,código de V1 | 10 anclas por dígito,1,coseno medio dentro del dígito,0.2780,,
+gvot,código de V1 | 10 anclas por dígito,1,coseno medio entre dígitos,0.1400,,
+gvot,código de V1 | 10 anclas por dígito,1,acierto del vecino más cercano,0.9220,0.1000,azar
+gvot,código de V1 | 10 anclas por dígito,1,fracción de los 10 vecinos del mismo dígito,0.8286,0.1000,azar
+gvot,código de V1 centrado | 10 anclas por dígito,1,coseno medio dentro del dígito,0.1496,,
+gvot,código de V1 centrado | 10 anclas por dígito,1,coseno medio entre dígitos,-0.0170,,
+gvot,código de V1 centrado | 10 anclas por dígito,1,acierto del vecino más cercano,0.9190,0.1000,azar
+gvot,código de V1 centrado | 10 anclas por dígito,1,fracción de los 10 vecinos del mismo dígito,0.8306,0.1000,azar
+gvot,total,1,segundos,124.3000,,

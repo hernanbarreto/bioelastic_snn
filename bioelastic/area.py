@@ -453,6 +453,15 @@ class FeatureArea:
         h = c[idx]
         return self.clf.potentials(idx, h / np.float32(np.sqrt(h @ h)))
 
+    def track_reader(self):
+        """Lector local centrado: suma el último código a la media de su entrada (para la
+        etapa sin etiquetas; al aprender con error local ya lo hace `_learn_local`)."""
+        if self.local is None or self.clf.mu is None or self._cache is None:
+            return
+        c = self._cache[5].ravel(); idx = np.flatnonzero(c)  # la misma entrada que `potentials`
+        h = c[idx]
+        self.clf.track(idx, h / np.float32(np.sqrt(h @ h)) if len(idx) else h)
+
     def learn_readout(self, target: int, code: np.ndarray):
         """Sólo el lector local aprende (el diccionario no cambia): lo usa el repaso."""
         if self.local is None or self.local["feedback"] != "sym":
@@ -504,6 +513,9 @@ class FeatureArea:
             g = (g - hn * float(hn @ g)) / nrm                    # derivada de la normalización del código
             if self.local["feedback"] == "sym":
                 R.W[:, cols] += (R.lr * err)[:, None] * hn[None, :]
+        if R.mu is not None and self.local["feedback"] == "sym":  # lector centrado (regla de covarianza)
+            R._mu_term(R.lr * err, consolidated=False)
+            R.track(every, hvn) if self.passthrough else R.track(cols, hn)
         if self.local["grow"]:                                    # dónde duele el error (neurogénesis)
             self._lerr = (wrong, np.bincount(q, weights=np.abs(g), minlength=self.ph * self.pw))
         # célula simple que ganó el pooling: posición y potencial

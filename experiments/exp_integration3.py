@@ -369,7 +369,10 @@ class CreditoCadena:
             qa, qb, _, _, lik = chain_posterior(pa, pb, [known_sum_factor(d) for d in digs], np.eye(2)[int(y)],
                                                 self.gamma)
         else:
-            qa, qb, _, _, lik = th.learn(pa, pb, digs, int(y), self.gamma)
+            conf = None
+            if getattr(th, "gate", 0.0) > 0.0:             # compuerta: la percepción sola, sin equipartición
+                conf = ([c[1][0] for c in self.cols], [c[1][1] for c in self.cols])
+            qa, qb, _, _, lik = th.learn(pa, pb, digs, int(y), self.gamma, conf=conf)
         self.n["episodios"] += 1
         self.n["verosimilitud_media"] += (lik - self.n["verosimilitud_media"]) / self.n["episodios"]
         if self.fiab is not None:
