@@ -1480,7 +1480,7 @@ def phase_f7b(a, data):
     D = split_data(data)["test"]
     spec = chosen_spec()
     rows: list = []
-    for sp in (spec, C2):
+    for sp in (spec, C2, spec + ACE, C2 + ACE):      # ace (f6fix) también fuera de Split
         pair_rows(sp, a.seeds, D, tag="f7b", split="test", rows=rows, chain=True, rename=True)
     nb = int(np.mean([r["bytes"] for r in rows if r["bench"] == "interf" and r["scenario"] == "CD"
                       and r["model"] == spec]))
@@ -1502,6 +1502,7 @@ def phase_f7b(a, data):
         r.setdefault("split", "test")
     rows += ov
     cfg = dict(seeds=a.seeds, chosen=spec, erace=er, ablations=abl, contamination=CONTAMINATION,
+               ace_variants=[spec + ACE, C2 + ACE],
                protocol="entrenamiento sin las 500 imágenes por clase de validación; evaluación en test, "
                         "una sola vez, sobre la configuración elegida en f7a2",
                rename=RENAME,

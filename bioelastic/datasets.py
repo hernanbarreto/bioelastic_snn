@@ -61,6 +61,38 @@ def load_cifar10():
     return (np.concatenate([x for x, _ in tr]), np.concatenate([y for _, y in tr]), Xte, yte)
 
 
+_CIFAR100 = "https://www.cs.toronto.edu/~kriz/cifar-100-binary.tar.gz"
+_CIFAR100_MD5 = "03b5dce01913d631647c71ecec9e9cb8"          # el publicado en la página oficial
+
+
+def load_cifar100():
+    """CIFAR-100 (formato binario oficial). (Xtr, ytr, Xte, yte) con X en uint8 (N, 32, 32, 3)
+    e y la clase fina (0-99): 50 000 de entrenamiento y 10 000 de test. Cada registro es
+    <clase gruesa><clase fina><3072 píxeles>. Del archivo comprimido sólo se extraen los dos
+    .bin, con el md5 verificado; se leen como bytes (sin pickle)."""
+    import hashlib
+    import tarfile
+    root = DATA / "cifar100"
+    files = {n: root / n for n in ("train.bin", "test.bin")}
+    if not all(p.exists() for p in files.values()):
+        tgz = _fetch(_CIFAR100, root / "cifar-100-binary.tar.gz")
+        md5 = hashlib.md5(tgz.read_bytes()).hexdigest()
+        if md5 != _CIFAR100_MD5:
+            raise RuntimeError(f"md5 de {tgz} = {md5}, se esperaba {_CIFAR100_MD5}")
+        with tarfile.open(tgz) as tf:
+            for m in tf.getmembers():
+                name = Path(m.name).name
+                if m.isfile() and name in files:
+                    files[name].write_bytes(tf.extractfile(m).read())
+
+    def part(name):
+        raw = np.fromfile(files[name], dtype=np.uint8).reshape(-1, 3074)
+        return raw[:, 2:].reshape(-1, 3, 32, 32).transpose(0, 2, 3, 1), raw[:, 1].copy()
+    Xtr, ytr = part("train.bin")
+    Xte, yte = part("test.bin")
+    return Xtr, ytr, Xte, yte
+
+
 def load_text() -> bytes:
     return _fetch(_SHAKESPEARE, DATA / "tinyshakespeare.txt").read_bytes()
 
