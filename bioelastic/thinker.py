@@ -140,7 +140,11 @@ Aprendizaje, todo local:
     significa otra cosa no es candidata; un símbolo que ninguna palabra explica es del juicio;
     (2) sesgo uno a uno e icónico (Lake y Baroni, 2023) como pesos iniciales del control; (3)
     realineación: corregido un error de estrategia, el ancla sigue desde donde la habría dejado el
-    camino que explica el objetivo.
+    camino que explica el objetivo; (4) con `serial["traj"]`, el control no imita paso a paso lo
+    que halla la búsqueda: una alineación en retrospectiva por haz explica todos los objetivos del
+    episodio con una sola trayectoria, reactiva en todo el episodio, con dos sesgos declarados en
+    su costo (uno a uno, `reuse`; el ancla sobre la palabra que se dice, `far`), y al cerrar el
+    episodio el control imita la trayectoria entera (ver `_traj_step`).
 
 El controlador ve el *estado* del proceso, no el contenido: decide cómo pensar, no qué
 pensar. (En modo serial ve las palabras alrededor del ancla: el orden es estado del proceso.) No ve un reloj absoluto: sabe qué hizo recién (copia eferente) y qué le devuelve
@@ -614,6 +618,13 @@ class Thinker:
         self._sent: list = []                              # modo serial: la oración que se está leyendo
         self._instr: tuple = ()                            # la última oración completa (la consigna)
         self._ptr = None                                   # puntero persistente (un `_Ptr`) o None
+        # imitación de la trayectoria entera del episodio (`serial["traj"]`, ver `_traj_step`)
+        self._traj = bool(self.serial and sc.get("traj", False))
+        self._beam = None                                  # hipótesis de alineación del episodio
+        self._traj_done: list = []                         # tramos ya cerrados (el haz se vació)
+        self._traj_seen: dict = {}                         # estado -> acción de los tramos cerrados
+        self._traj_n = [0, 0]                              # objetivos del episodio, veces que se vació
+        self.traj_stats: dict = {}                         # (medida, largo de la salida) -> cuenta
         self.reset()
 
     # ------------------------------------------------------------------ modo serial
@@ -730,6 +741,120 @@ class Thinker:
             self._ptr = _ptr(self._instr, 0)
         return self._ptr
 
+    def _traj_step(self, target: int):
+        """Imitación de la trayectoria del episodio (`serial["traj"]`): alineación en retrospectiva
+        por haz. Cada hipótesis es una manera de haber producido todos los objetivos del episodio
+        hasta acá (costo, el puntero completo, los pasos y estado -> acción). Con el objetivo nuevo,
+        el haz se extiende con una respuesta (movimientos del ancla y después DECIR, una mirada o
+        JUZGAR) cuyo desenlace, con conocimiento establecido, es el objetivo (`_align_answer`): se
+        quedan las `serial["beam"]` extensiones más baratas, una por estado del puntero. Devuelve la
+        mejor, o None si ninguna explica el objetivo: entonces el tramo explicado hasta acá queda
+        cerrado (se imita igual) y la alineación recomienza en la respuesta siguiente, desde donde
+        quedó el ancla."""
+        if self._beam is None:
+            self._beam = [(0.0, self._q[0][0], [], dict(self._traj_seen))]
+        K = int(self._sc.get("beam", 4))
+        new = self._align_answer(target, self._beam, self._episode(), K)
+        self._traj_n[0] += 1
+        if not new:
+            self._traj_n[1] += 1
+            best = min(self._beam, key=lambda h: h[0])
+            if best[2]:
+                self._traj_done.append(best[2])
+            self._traj_seen = best[3]
+            self._beam = None
+            return None
+        self._beam = new
+        return new[0]
+
+    def _align_answer(self, target, beam, ep, K):
+        """Extiende el haz con una respuesta que dé `target` con conocimiento establecido: una sola
+        búsqueda guiada por la propia política (como `_search`) desde todas las hipótesis a la vez,
+        cada una con su costo, que se detiene al hallar las `K` extensiones más baratas con estados
+        del puntero distintos (o al agotar el presupuesto). Exige la reactividad de todo el episodio
+        (en un estado que la hipótesis ya visitó, la misma acción) y suma al costo de decir dos sesgos
+        declarados: uno a uno (`serial["reuse"]`: decir otra vez una posición ya dicha en esta
+        producción) y el ancla sobre la palabra que se produce (`serial["far"]` por unidad de
+        distancia de la mirada). Devuelve las hipótesis nuevas, de la más barata a la más cara."""
+        items, cue, reg, given, events = ep
+        prev = getattr(items, "prev", None)
+        if self.fast is not None:
+            rec = lambda f: _recall_events(events, f)  # noqa: E731
+        else:
+            rec = lambda f: _NONE  # noqa: E731
+        if self.back and self.fast is not None:
+            rbk = lambda f: _recall_back(events, f)  # noqa: E731
+        else:
+            rbk = lambda f: None  # noqa: E731
+        mapc = self._map_of(events)
+        reuse, far = float(self._sc.get("reuse", 0.0)), float(self._sc.get("far", 0.0))
+        tie = itertools.count()
+        # nodo: (costo, desempate, tipo, foco, hipótesis, recuerdo, última, reloj, camino de esta respuesta)
+        heap = [(h[0], next(tie), "t", h[1], i, rec(h[1]), -1, 0, []) for i, h in enumerate(beam)]
+        heapq.heapify(heap)
+        out: dict = {}; n = 0
+        while heap and n < self.budget and len(out) < K:
+            cost, _, kind, focus, i, recall, last, clock, path = heapq.heappop(heap)
+            if kind == "s":
+                a = last
+                said = _said(focus, focus.p + self._glance_of(a)) if self._is_say(a) else focus.said
+                nf = _ptr(focus.s, focus.p, focus.d + 1, focus.ret, focus.vis, said)
+                key = (nf.p, nf.d, nf.ret, nf.vis, nf.said)
+                if key not in out:                         # (sale en orden de costo: el primero es el mejor)
+                    seen = dict(beam[i][3])
+                    seen.update((st[0].tobytes(), int(act)) for st, _, act in path)
+                    out[key] = (cost, nf, beam[i][2] + path, seen)
+                continue
+            n += 1; self.expanded += 1
+            bk = rbk(focus)
+            s = self._state(cue, last, clock, focus, recall, given, reg, None, prev, bk, mapc)
+            allowed = self._allowed(clock, focus)
+            q = (1.0 - self.epsilon) * self._policy(*s, allowed) + self.epsilon / len(allowed)
+            c = self._content(focus, reg=reg)
+            forced = beam[i][3].get(s[0].tobytes()) if self.reactive else None
+            if forced is None:
+                forced = self._forced(s, path)
+            for k, a in enumerate(allowed):
+                a = int(a)
+                if forced is not None and a != forced:
+                    continue
+                step = path + [(s, allowed, a)]
+                cst = cost - float(np.log(q[k]))
+                if a in _INTERNAL:
+                    for f in self._successors(a, focus, recall, c, None, bk):
+                        heapq.heappush(heap, (cst, next(tie), "t", f, i, rec(f), a, clock + 1, step))
+                    continue
+                o, sure = self._outcome(a, focus, recall, c, s, None)
+                if not (sure and o == target):
+                    continue
+                if self.reliability:
+                    ok, n_try = self.rel.get((s[0].tobytes(), a), (0, 0))
+                    cst -= self.reliability * float(np.log((ok + 1.0) / (n_try + 2.0)))
+                if isinstance(focus, _Ptr) and self._is_say(a):
+                    r = self._glance_of(a)
+                    cst += reuse * min(focus.said[focus.p + r], 1) + far * abs(r)
+                heapq.heappush(heap, (cst, next(tie), "s", focus, i, None, a, clock, step))
+        return sorted(out.values(), key=lambda h: h[0])
+
+    def _traj_close(self):
+        """Cierra la alineación del episodio: el control imita la trayectoria entera de la mejor
+        hipótesis (y los tramos cerrados antes, si el haz se vació), con el peso de la imitación."""
+        segs = list(self._traj_done)
+        if self._beam:
+            segs.append(min(self._beam, key=lambda h: h[0])[2])
+        n, dead = self._traj_n
+        if n and self.plastic:
+            L = "1-2" if n <= 3 else "3-4" if n <= 5 else "5-8" if n <= 9 else "9-16" if n <= 17 else "17+"
+            st = self.traj_stats
+            for k, v in (("episodios", 1), ("episodios con el haz vacío", int(dead > 0)), ("veces que se vació", dead),
+                         ("respuestas", n), ("respuestas imitadas", sum(sum(int(a) == JUDGE or self._is_say(int(a))
+                                                                            for _, _, a in sg) for sg in segs))):
+                st[(k, L)] = st.get((k, L), 0) + v
+            for sg in segs:
+                if sg:
+                    self._teach_control([sg])
+        self._beam = None; self._traj_done = []; self._traj_seen = {}; self._traj_n = [0, 0]
+
     # ------------------------------------------------------------------ episodio
     def reset(self):
         """Empieza un episodio (y cierra el anterior con su última actualización TD)."""
@@ -752,6 +877,8 @@ class Thinker:
             self.fast.reset()
         self._obs = []                                     # lo percibido sin responder: (símbolos, certeza, alternativas)
         self._prev = None                                  # (respuesta, ¿premiada?) del último ensayo (`prev_io`)
+        if self._traj:
+            self._traj_close()
         if self.serial and self.plastic and self._instr and self._xs_ep:
             self._xs_count(self._instr, self._xs_ep)
         self._xs_ep = set()
@@ -1394,7 +1521,15 @@ class Thinker:
                 r = self.rel.setdefault(self._key, [0, 0])
                 r[0] += int(not wrong); r[1] += 1
             strategy_error = False
-            if wrong and self.hindsight:
+            if self._traj and self.hindsight:
+                # (modo serial con `traj`) cada objetivo extiende la alineación del episodio; el error
+                # es de estrategia si alguna hipótesis lo explica, el ancla sigue desde la mejor y el
+                # control aprende la trayectoria entera al cerrar el episodio (no paso a paso)
+                best = self._traj_step(target)
+                if best is not None:
+                    self._ptr = best[1]
+                    strategy_error = wrong
+            elif wrong and self.hindsight:
                 self._sol_focus = None
                 paths = self._cached[0] if self._cached is not None else self._search(target)
                 if paths is not None:                      # se podía con lo que ya sabe:
@@ -1765,6 +1900,8 @@ class Thinker:
                     if x is e:
                         del q[i]
                         break
+            elif self._traj:                                 # (con `traj` el control sólo aprende
+                e[2] = ver                                   # trayectorias de episodios enteros)
             else:                                            # lo nuevo todavía no llegó al control:
                 self._teach_control(paths)                   # se repite hasta que lo siga
                 e[2] = None
