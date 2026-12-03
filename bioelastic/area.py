@@ -90,6 +90,15 @@ mejor le responde ahora en el vecindario 3x3 de q: dW_f ∝ traza * (x̂ - W_f).
 transformadas de lo mismo quedan en el mismo rasgo (invariancia por continuidad temporal).
 `reset_trace()` marca el comienzo de otra secuencia.
 
+Pesos no negativos (opcional, `nonneg=True`; apagado por defecto): después de cada
+aprendizaje del diccionario, los rasgos con algún peso negativo se proyectan a W >= 0 y se
+renormalizan, la misma restricción que la ElasticLayer aplica en su anti-STDP (una sinapsis
+excitatoria no cambia de signo). Sin ella, el error local que aleja un rasgo de parches no
+negativos le crea pesos negativos sobre el soporte de la entrada; con el tiempo el rasgo
+queda bajo el piso en todas partes, deja de activarse (y de aprender) y, con el diccionario
+lleno, la poda no lo libera: en CIFAR-10 con 45 000 imágenes el V2 por defecto termina con
+código nulo (diagnóstico f7g).
+
 Plasticidad dirigida por el error de predicción (opcional, dentro de `predictive`):
   modulate  exponente b: la tasa del diccionario (STDP y error local) se multiplica por
             g = clip((s / s_media)^b, gain_min, gain_max), donde s es la sorpresa (por defecto
@@ -130,7 +139,7 @@ class FeatureArea:
                  predictive: dict | None = None, lateral: dict | None = None,
                  support: int = 0, passthrough: bool = False, trace: dict | None = None,
                  soft: dict | None = None, critical: int = 0, consolidate: dict | None = None,
-                 clapp: dict | None = None):
+                 clapp: dict | None = None, nonneg: bool = False):
         H, W, C = (int(v) for v in in_shape)
         self.in_shape = (H, W, C)
         self.rf = _pair(rf); self.stride = _pair(stride); self.pool = _pair(pool)
@@ -152,6 +161,8 @@ class FeatureArea:
         self.maintain_every = int(maintain_every)
         self.neurogenesis = bool(neurogenesis)   # False: no nacen rasgos nuevos
         self.critical = int(critical)    # > 0: período crítico; después el diccionario no cambia
+        self.nonneg = bool(nonneg)       # W >= 0 (ver docstring del módulo)
+        self.projected = 0               # rasgos proyectados a W >= 0
 
         self.W = np.zeros((self.F, self.D), dtype=np.float32)     # diccionario (lámina 4)
         self.S = int(support)            # > 0: cada rasgo es una conjunción de S aferentes
@@ -656,6 +667,8 @@ class FeatureArea:
                 made.append(f)
             self.grown += len(made)
         self._lerr = None
+        if self.nonneg:                                           # sinapsis excitatorias: no cambian de signo
+            self._project_nonneg()
         if self.con is not None:                                  # señal medida: error de cuantización
             if self.con["signal"] == "pe" and self.pc is not None:
                 self._consolidate(self.pe)
@@ -663,6 +676,16 @@ class FeatureArea:
                 self._consolidate(1.0 - float(bc.mean()))
         if self.maintain_every and self.t % self.maintain_every == 0:
             self.maintain()
+
+    def _project_nonneg(self):
+        """Los rasgos con pesos negativos se proyectan a W >= 0 y vuelven a norma 1."""
+        W = self.W[:self.n]
+        bad = np.flatnonzero((W < 0.0).any(axis=1))
+        if len(bad):
+            Wb = np.maximum(W[bad], 0.0)
+            nr = np.linalg.norm(Wb, axis=1, keepdims=True)
+            W[bad] = Wb / np.maximum(nr, 1e-8)
+            self.projected += len(bad)
 
     # ------------------------------------------------------------------ predicción descendente
     def predict(self) -> np.ndarray | None:
