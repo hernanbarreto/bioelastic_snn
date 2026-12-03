@@ -162,8 +162,7 @@ class BayesMemory(FastMemory):
                     out_c.append(min(old.get(toks, (0.0, c))[1], c) if toks in old else c)
             ev, cert = out_e, out_c
         self.events, self.cert = ev, cert
-        self.prev = tokens
-        self.prev_cert = float(certainty)
+        self._advance(tokens, float(certainty))              # (con `context`, ver `FastMemory`)
 
 
 class Neuromodulators:
