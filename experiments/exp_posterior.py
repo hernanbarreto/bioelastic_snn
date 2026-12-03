@@ -1,0 +1,420 @@
+"""Escalón B, crédito posterior entre percepción y razonamiento: menos imágenes nombradas.
+
+Punto de partida (README, `exp_integration3.py f1a`): con la regla de la suma DESCONOCIDA
+(`ChainRule`) y k imágenes nombradas por dígito, k = 10 da 0.757 ± 0.209 de suma exacta
+(n = 3, test); k = 3 y k = 5 no llegan (validación: 0.064 y 0.004). Causa medida (`f0g`):
+desde cero, enseñar una imagen generaliza igual a su dígito que a los demás (g = h = 1);
+con 10 anclas, g = 0.335 y h = 0.153.
+
+Fases (cada una escribe results/posterior_<fase>[_<variante>]_seed<S>.csv, formato largo):
+
+  gvot   diagnóstico de `f0g` por votante del Cortex (área de asociación, proyección,
+         lector local de V1 y la decisión conjunta): ¿de dónde sale h? Estados: desde
+         cero, 3 y 10 anclas por dígito y 2000 imágenes observadas sin etiqueta. Además,
+         la estructura de parecido de las representaciones candidatas (píxeles codificados,
+         código de V1, con y sin centrar): coseno medio dentro y entre dígitos y acierto
+         del vecino más cercano, como cota de cuán específica puede ser una generalización
+         por parecido.
+
+         Con --variante c<tasa> (p. ej. c0.001), lo mismo con las lecturas lineales
+         centradas (`Cortex(center=tasa)`, regla de covarianza); se agrega el estado
+         "2000 observadas + 3 anclas" (la etapa sin etiquetas antes de nombrar).
+
+  l3     L3 con la regla DESCONOCIDA (`ChainRule`, posterior conjunto, equipartición,
+         objetivo muestreado: como `exp_integration3 f1a`) y k imágenes nombradas por
+         dígito, con las opciones de `VARIANTES_L3`: lecturas centradas (`center`), etapa
+         sin etiquetas antes de nombrar (`obs` imágenes observadas), percepción congelada
+         después de nombrar (`congelada`: cota de la percepción con sólo las anclas).
+         --val evalúa en validación (train[:n_pre], que L3 no usa); sin --val, en test.
+
+  solo   líneas base sin aprendizaje conjunto, con las mismas imágenes nombradas: vecino
+         más cercano sobre píxeles codificados y sobre el código de V1 (congelado después de
+         observar sin etiqueta, centrado y sin centrar), y el Cortex al que sólo se le
+         enseñan las anclas; la suma de n = 3 cifras se calcula con la regla CONOCIDA sobre
+         los dígitos que da cada lector.
+
+  python experiments/exp_posterior.py <fase> [--seed S] [--variante V] [--val] [--ep N] [--rapida]
+"""
+from __future__ import annotations
+
+import argparse
+import copy
+import time
+
+import numpy as np
+
+import exp_integration as ei
+import exp_integration3 as e3
+from common import RESULTS, CsvLog
+
+HEADER = ["prueba", "variante", "semilla", "metrica", "valor", "referencia", "nota"]
+
+TAM = dict(
+    completa=dict(n_pre=10000, g_ref=20, g_sondas=3, g_obs=2000, n_sim=1000, ep=8000),
+    rapida=dict(n_pre=300, g_ref=3, g_sondas=1, g_obs=50, n_sim=60, ep=30),
+)
+SPLIT = ["test"]                  # "pre" con --val
+
+
+# ====================================================================== diagnóstico por votante
+def _logp_votantes(net) -> np.ndarray:
+    """log p de cada votante (filas) y de la decisión conjunta (última fila), del último pase."""
+    rows = []
+    for z, T in net._votes_last:
+        a = np.asarray(z, dtype=np.float64) / float(T)
+        a = a - a.max()
+        rows.append(a - np.log(np.exp(a).sum()))
+    p = np.asarray(net._p(), dtype=np.float64)
+    rows.append(np.log(np.maximum(p, 1e-12)))
+    return np.stack(rows)
+
+
+def nombres_votantes(net) -> list:
+    n = [f"área de asociación {i}" for i in range(len(net.heads))]
+    if net.proj is not None:
+        n.append("proyección")
+    n += [f"lector local V{i + 1}" for i, z in enumerate(net._zs) if z is not None]
+    return n + ["decisión conjunta"]
+
+
+def gh_por_votante(net, E, X, ref, yr, sondas, ys, rng) -> dict:
+    """g y h de `f0g` para cada votante: se enseña UNA imagen (sonda) con un objetivo t al
+    azar distinto de la decisión conjunta y se mide el cambio de log p_v(t) en las imágenes
+    de referencia del mismo dígito y de los otros, relativo al cambio en la propia imagen,
+    para cada votante v por separado (cada uno con su propia competencia softmax)."""
+    base = copy.deepcopy(net)
+    P0 = []
+    for i in ref:
+        base.forward(E(X[int(i)])); P0.append(_logp_votantes(base))
+    P0 = np.stack(P0)                                          # (ref, votantes, 10)
+    nv = P0.shape[1]
+    G = [[] for _ in range(nv)]; H = [[] for _ in range(nv)]
+    for i, yi in zip(sondas, ys):
+        n2 = copy.deepcopy(net)
+        n2.forward(E(X[int(i)])); l0 = _logp_votantes(n2)
+        t = int((int(np.argmax(l0[-1])) + 1 + rng.integers(9)) % 10)
+        n2.teach(t)
+        n2.forward(E(X[int(i)])); l1 = _logp_votantes(n2)
+        P1 = []
+        for j in ref:
+            n2.forward(E(X[int(j)])); P1.append(_logp_votantes(n2))
+        P1 = np.stack(P1)
+        mismo = yr == yi
+        for v in range(nv):
+            d_self = l1[v, t] - l0[v, t]
+            if d_self <= 1e-6:
+                continue
+            dl = P1[:, v, t] - P0[:, v, t]
+            G[v].append(dl[mismo].mean() / d_self); H[v].append(dl[~mismo].mean() / d_self)
+    return dict(G=G, H=H)
+
+
+def estructura(F: np.ndarray, y: np.ndarray) -> dict:
+    """Coseno medio dentro y entre dígitos y acierto del vecino más cercano (coseno, sin
+    la propia imagen) de las representaciones F (filas)."""
+    Fn = F / np.maximum(np.linalg.norm(F, axis=1, keepdims=True), 1e-9)
+    S = Fn @ Fn.T
+    np.fill_diagonal(S, np.nan)
+    mismo = y[:, None] == y[None, :]
+    dentro = float(np.nanmean(np.where(mismo, S, np.nan)))
+    entre = float(np.nanmean(np.where(~mismo, S, np.nan)))
+    S2 = np.where(np.isnan(S), -np.inf, S)
+    nn = y[np.argmax(S2, axis=1)]
+    k = 10
+    top = np.argsort(-S2, axis=1)[:, :k]
+    return dict(dentro=dentro, entre=entre, nn=float(np.mean(nn == y)),
+                knn_mismo=float(np.mean(y[top] == y[:, None])))
+
+
+def fase_gvot(seed, tam, out, variante):
+    from exp_vision import encoder
+    datos = ei.Digitos(tam["n_pre"])
+    E = encoder()
+    rng = np.random.default_rng(9000 + seed)
+    X, y = datos.X["train"], datos.y["train"]
+    ref = np.concatenate([rng.choice(datos.por["train"][d], tam["g_ref"], replace=False) for d in range(10)])
+    usados = set(ref.tolist())
+    sondas = []
+    for d in range(10):
+        libres = np.array([i for i in datos.por["train"][d][:5000] if i not in usados])
+        sondas += [int(i) for i in rng.choice(libres, tam["g_sondas"], replace=False)]
+    usados |= set(sondas)
+    ys = y[np.array(sondas)]
+    yr = y[ref]
+    vc = dict(e3.VARIANTES_F1C["aprendida_eq"])
+    centro = float(variante[1:]) if variante and variante.startswith("c") else 0.0
+    if centro:
+        vc["cortex_kw"] = dict(center=centro)
+    v, per, th, cfg = e3.construir(vc, seed, dict(homeostasis=0.0))
+    estados = {"desde cero": copy.deepcopy(v.net)}
+    for k in (3, 10):
+        ra = np.random.default_rng(7000 + seed)
+        net_a = copy.deepcopy(v.net)
+        for d in range(10):
+            libres = np.array([i for i in datos.por["train"][d][:5000] if i not in usados])
+            for i in ra.choice(libres, k, replace=False):
+                net_a.forward(E(X[int(i)])); net_a.teach(d)
+        estados[f"{k} anclas por dígito"] = net_a
+    net_o = copy.deepcopy(v.net)
+    for i in rng.choice(len(X), tam["g_obs"], replace=False):
+        net_o.observe(E(X[int(i)]))
+    estados[f"{tam['g_obs']} observadas sin etiqueta"] = net_o
+    if centro:                                                # etapa sin etiquetas y después nombrar
+        net_oa = copy.deepcopy(net_o)
+        ra = np.random.default_rng(7000 + seed)
+        for d in range(10):
+            libres = np.array([i for i in datos.por["train"][d][:5000] if i not in usados])
+            for i in ra.choice(libres, 3, replace=False):
+                net_oa.forward(E(X[int(i)])); net_oa.teach(d)
+        estados[f"{tam['g_obs']} observadas + 3 anclas"] = net_oa
+    for nombre, net in estados.items():
+        net.forward(E(X[int(ref[0])]))
+        nv = nombres_votantes(net)
+        r = gh_por_votante(net, E, X, ref, yr, sondas, ys, rng)
+        for vn, G, H in zip(nv, r["G"], r["H"]):
+            G, H = np.array(G), np.array(H)
+            if not len(G):
+                out("gvot", nombre, f"{vn}: sondas con efecto", 0, len(sondas), "")
+                continue
+            out("gvot", nombre, f"{vn}: g", float(G.mean()), float(G.std()), "desvío entre sondas en referencia")
+            out("gvot", nombre, f"{vn}: h", float(H.mean()), float(H.std()), "desvío entre sondas en referencia")
+            out("gvot", nombre, f"{vn}: sondas con efecto", len(G), len(sondas), "")
+        if net.beta is not None:
+            out("gvot", nombre, "pesos del árbitro", " ".join(f"{b:.3f}" for b in net.beta), "", "")
+    if centro:
+        return
+    # estructura de parecido de las representaciones candidatas
+    rs = np.random.default_rng(11000 + seed)
+    idx = np.concatenate([rs.choice(datos.por["train"][d], tam["n_sim"] // 10, replace=False) for d in range(10)])
+    ysim = y[idx]
+    for nombre, net in (("desde cero", estados["desde cero"]),
+                        (f"{tam['g_obs']} observadas sin etiqueta", estados[f"{tam['g_obs']} observadas sin etiqueta"]),
+                        ("10 anclas por dígito", estados["10 anclas por dígito"])):
+        Fp, Fv = [], []
+        for i in idx:
+            e = E(X[int(i)])
+            Fp.append(np.asarray(e, dtype=np.float64).ravel())
+            net.forward(e)
+            Fv.append(np.concatenate([np.asarray(c, dtype=np.float64).ravel() for c in net._codes]) if net._codes
+                      else np.zeros(1))
+        for rep, F in (("píxeles codificados", np.array(Fp)), ("código de V1", np.array(Fv))):
+            if rep == "píxeles codificados" and nombre != "desde cero":
+                continue
+            for cen in (False, True):
+                G = F - F.mean(0, keepdims=True) if cen else F
+                s = estructura(G, ysim)
+                tag = f"{rep}{' centrado' if cen else ''} | {nombre}"
+                out("gvot", tag, "coseno medio dentro del dígito", s["dentro"], "", "")
+                out("gvot", tag, "coseno medio entre dígitos", s["entre"], "", "")
+                out("gvot", tag, "acierto del vecino más cercano", s["nn"], 0.1, "azar")
+                out("gvot", tag, "fracción de los 10 vecinos del mismo dígito", s["knn_mismo"], 0.1, "azar")
+
+# ====================================================================== L3 con k anclas
+VARIANTES_L3 = {
+    "base": dict(),                                   # f1a tal cual
+    "c": dict(center=0.001),                          # lecturas centradas
+    "obs": dict(obs=2000),                            # etapa sin etiquetas (2000 imágenes)
+    "c_obs": dict(center=0.001, obs=2000),            # las dos
+    "congelada": dict(congelada=True),                # cota: percepción sólo con las anclas
+    "c_obs_congelada": dict(center=0.001, obs=2000, congelada=True),
+}
+
+
+def _anclas(datos, seed, k):
+    """Las mismas k imágenes nombradas por dígito que `exp_integration3 f1a` (de train)."""
+    ra = np.random.default_rng(7000 + seed)
+    anclas = [(int(d), int(i)) for d in range(10) for i in ra.choice(datos.por["train"][d], k, replace=False)] if k else []
+    ra.shuffle(anclas)
+    return anclas
+
+
+def _observar(net, E, datos, seed, n):
+    """Etapa sin etiquetas: n imágenes de train (orden de la semilla), `Cortex.observe`."""
+    idx = np.random.default_rng(5000 + seed).permutation(len(datos.y["train"]))[:n]
+    for i in idx:
+        net.observe(E(datos.X["train"][int(i)]))
+
+
+def _mus(net):
+    return [r.mu[:r.n].copy() for r in net._linear_readouts()] if getattr(net, "center", 0.0) > 0 else []
+
+
+def fase_l3(seed, tam, out, variante):
+    """L3 con la regla desconocida y k anclas; variante = "<nombre de VARIANTES_L3>_k<k>"."""
+    from exp_vision import encoder
+    nombre, k = variante.rsplit("_k", 1)
+    k = int(k); op = VARIANTES_L3[nombre]
+    e3.SPLIT_EVAL[0] = SPLIT[0]
+    t3 = dict(e3.TAM["completa"] if tam is TAM["completa"] else e3.TAM["rapida"])
+    t3["ep"] = tam["ep"]
+    datos, Xt, yt, Xc, yc = e3.preparar(seed, t3)
+    E = encoder()
+    rng = np.random.default_rng(2000 + seed)
+    ei.muestra_test(datos, rng, t3["n_test_pureza"])          # mismo estado del rng que f1a
+    vc = dict(e3.VARIANTES_F1C["aprendida_eq"])
+    if op.get("center"):
+        vc["cortex_kw"] = dict(center=op["center"])
+    v, per, th, cfg = e3.construir(vc, seed, t3)
+    t0 = time.time()
+    if op.get("obs"):
+        _observar(v.net, E, datos, seed, op["obs"] if tam is TAM["completa"] else 50)
+        out("l3", variante, "segundos etapa sin etiquetas", round(time.time() - t0, 1), "", f"{op['obs']} imágenes")
+    mu0 = _mus(v.net)
+    anclas = _anclas(datos, seed, k)
+    for d, i in anclas:                                       # nombrar
+        v.net.forward(E(datos.X["train"][i])); v.net.teach(d)
+    mu1 = _mus(v.net)
+    if op.get("congelada"):
+        per = e3.Congelada(v)
+    ciclo = [0]
+
+    def renombrar(e, r):
+        if anclas and not op.get("congelada") and (e + 1) % t3["cada_ancla"] == 0:
+            d, i = anclas[ciclo[0] % len(anclas)]; ciclo[0] += 1
+            v.net.forward(E(datos.X["train"][i])); v.net.teach(d)
+    st: dict = {}; curva: list = []
+    e3.entrenar(th, per, datos, rng, t3["ep"], cfg, st, None, curva, t3["cada"], Xc, yc, al_episodio=renombrar)
+    out("l3", variante, "segundos", round(time.time() - t0, 1), "", f"{10 * k} anclas, {t3['ep']} episodios")
+    out("l3", variante, "imágenes nombradas (total, con repeticiones)", len(anclas) + ciclo[0], "", "")
+    for nm, a, b in (("etapa sin etiquetas -> después de nombrar", mu0, mu1), ("etapa sin etiquetas -> final", mu0, _mus(v.net)),
+                     ("después de nombrar -> final", mu1, _mus(v.net))):
+        for j, (x, z) in enumerate(zip(a, b)):
+            if np.linalg.norm(x) > 0:
+                out("l3", variante, f"mu lectura {j}: cambio relativo {nm}", float(np.linalg.norm(z - x) / np.linalg.norm(x)),
+                    "", "|mu_b - mu_a| / |mu_a| (0 = no se movió)")
+                out("l3", variante, f"mu lectura {j}: coseno {nm}",
+                    float(z @ x / max(np.linalg.norm(z) * np.linalg.norm(x), 1e-12)), "", "")
+    e3.medir(out, "l3", variante, th, v, per, datos, rng, t3, st, {}, curva, seed, congelada=False)
+
+
+# ====================================================================== líneas base sólo con las anclas
+def _exacta_conocida(pred_img, datos, split, rng, n, episodios):
+    """Suma exacta de n cifras con la regla CONOCIDA sobre los dígitos que da `pred_img(i)`
+    (índice de imagen del split): el acarreo final también cuenta, como en L3."""
+    ok = 0
+    for _ in range(episodios):
+        a = rng.integers(10, size=n); b = rng.integers(10, size=n)
+        pa = [pred_img(int(datos.por[split][x][int(rng.integers(len(datos.por[split][x])))])) for x in a]
+        pb = [pred_img(int(datos.por[split][x][int(rng.integers(len(datos.por[split][x])))])) for x in b]
+        pot = 10 ** np.arange(n)
+        ok += int(np.array(pa) @ pot + np.array(pb) @ pot == int(a @ pot + b @ pot))
+    return ok / episodios
+
+
+def fase_solo(seed, tam, out, variante):
+    from exp_vision import encoder
+    from bioelastic import Cortex
+    from exp_vision import CONFIGS
+    k = int(variante or 3)
+    datos = ei.Digitos(tam["n_pre"])
+    split = SPLIT[0]
+    E = encoder()
+    anclas = _anclas(datos, seed, k)
+    Xa = [datos.X["train"][i] for _, i in anclas]; ya = np.array([d for d, _ in anclas])
+    rs = np.random.default_rng(12000 + seed)
+    ev = rs.choice(len(datos.y[split]), size=2000 if tam is TAM["completa"] else 60, replace=False)
+    Xe, ye = datos.X[split][ev], datos.y[split][ev]
+    n_ep = 500 if tam is TAM["completa"] else 10
+
+    def informar(nombre, f_img):
+        cache = {}
+
+        def pred(i):
+            if i not in cache:
+                cache[i] = f_img(datos.X[split][i])
+            return cache[i]
+        acc = float(np.mean([pred(int(i)) == t for i, t in zip(ev, ye)]))
+        out("solo", nombre, "acierto por imagen", acc, 0.1, f"{len(ev)} imágenes")
+        out("solo", nombre, "exacta n=3 con la regla conocida", _exacta_conocida(pred, datos, split, np.random.default_rng(
+            13000 + seed), 3, n_ep), acc ** 6, "acierto^6 en referencia")
+
+    def vecino(F_a, f):
+        Fa = np.array(F_a); Fa = Fa / np.maximum(np.linalg.norm(Fa, axis=1, keepdims=True), 1e-9)
+        return lambda x: int(ya[int(np.argmax(Fa @ (f(x) / max(np.linalg.norm(f(x)), 1e-9))))])
+    pix = lambda x: np.asarray(E(x), dtype=np.float64).ravel()        # noqa: E731
+    informar(f"vecino más cercano, píxeles codificados | k={k}", vecino([pix(x) for x in Xa], pix))
+    net = Cortex((28, 28, 1), 10, seed=seed, **CONFIGS["depth2"])
+    _observar(net, E, datos, seed, 2000 if tam is TAM["completa"] else 50)
+
+    def v1(x):
+        net.forward(E(x))
+        return np.concatenate([np.asarray(c, dtype=np.float64).ravel() for c in net._codes])
+    Fobs = np.array([v1(datos.X["train"][int(i)]) for i in np.random.default_rng(5000 + seed).permutation(
+        len(datos.y["train"]))[:2000 if tam is TAM["completa"] else 50]])
+    mu = Fobs.mean(0)
+    informar(f"vecino más cercano, código de V1 tras observar | k={k}", vecino([v1(x) for x in Xa], v1))
+    informar(f"vecino más cercano, código de V1 centrado tras observar | k={k}",
+             vecino([v1(x) - mu for x in Xa], lambda x: v1(x) - mu))
+    for nombre, kw, obs in (("Cortex con sólo las anclas", {}, 0), ("Cortex con sólo las anclas, centrado", dict(center=0.001), 0),
+                            ("Cortex observa 2000 y después las anclas, centrado", dict(center=0.001), 2000)):
+        c = Cortex((28, 28, 1), 10, seed=seed, **dict(CONFIGS["depth2"], **kw))
+        if obs:
+            _observar(c, E, datos, seed, obs if tam is TAM["completa"] else 50)
+        for d, i in anclas:
+            c.forward(E(datos.X["train"][i])); c.teach(d)
+        informar(f"{nombre} | k={k}", lambda x, c=c: int(c.forward(E(x))))
+
+
+FASES = dict(gvot=fase_gvot, l3=fase_l3, solo=fase_solo)
+
+
+def resumen():
+    """Media, desvío, mínimo y máximo por (fase, variante, métrica) sobre las semillas de
+    results/posterior_*_seed*.csv, en results/posterior_resumen.csv."""
+    import csv
+    filas = {}
+    for p in sorted(RESULTS.glob("posterior_*_seed*.csv")):
+        with p.open() as f:
+            for r in csv.DictReader(f):
+                try:
+                    v = float(r["valor"])
+                except ValueError:
+                    continue
+                k = (r["prueba"], r["variante"], r["metrica"])
+                filas.setdefault(k, dict(v=[], s=[], ref=r["referencia"], nota=r["nota"]))
+                filas[k]["v"].append(v); filas[k]["s"].append(int(r["semilla"]))
+    log = CsvLog("posterior_resumen", ["fase", "variante", "metrica", "media", "desvio", "min", "max", "semillas",
+                                       "por_semilla", "referencia", "nota"])
+    for (fa, var, met), d in sorted(filas.items()):
+        v = np.array(d["v"])
+        log.row(fa, var, met, float(v.mean()), float(v.std(ddof=1)) if len(v) > 1 else 0.0, float(v.min()),
+                float(v.max()), len(v), " ".join(f"{x:.4f}" for x in v), d["ref"], d["nota"])
+    log.close()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("fase", choices=list(FASES) + ["resumen"])
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--variante", default=None)
+    ap.add_argument("--rapida", action="store_true", help="tamaños mínimos (humo), sólo imprime")
+    ap.add_argument("--skip-existing", action="store_true")
+    ap.add_argument("--val", action="store_true", help="evaluar en validación (train[:n_pre]) y no en test")
+    ap.add_argument("--ep", type=int, default=0, help="episodios de L3 (0 = los de TAM)")
+    a = ap.parse_args()
+    if a.fase == "resumen":
+        resumen()
+        return
+    if a.val:
+        SPLIT[0] = "pre"
+    if a.ep:
+        TAM["completa"]["ep"] = a.ep
+    t0 = time.time()
+    if a.rapida:
+        FASES[a.fase](a.seed, TAM["rapida"], lambda *r: print(*r, sep="  ", flush=True), a.variante)
+        print("segundos", round(time.time() - t0, 1))
+        return
+    nombre = (f"posterior_{a.fase}{'val' if a.val else ''}" + (f"_{a.variante}" if a.variante else "")
+              + (f"_ep{a.ep}" if a.ep else "") + f"_seed{a.seed}")
+    if a.skip_existing and e3.completo(RESULTS / f"{nombre}.csv"):
+        print("ya está:", nombre)
+        return
+    log = CsvLog(nombre, HEADER)
+    suf = "val" if a.val else ""
+    FASES[a.fase](a.seed, TAM["completa"], lambda *r: log.row(r[0] + suf, r[1], a.seed, *r[2:]), a.variante)
+    log.row(a.fase + suf, "total", a.seed, "segundos", round(time.time() - t0, 1), "", "")
+    log.close()
+
+
+if __name__ == "__main__":
+    main()
