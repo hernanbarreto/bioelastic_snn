@@ -30,7 +30,7 @@ from battery import version  # noqa: E402  (no importa bioelastic)
 
 def _args(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("accion", choices=("correr", "informe", "listar"))
+    ap.add_argument("accion", choices=("correr", "informe", "listar", "criterio_f"))
     ap.add_argument("--pruebas", default="", help="ids separados por coma (por defecto, todas)")
     ap.add_argument("--semillas", default="", help="semillas separadas por coma (por defecto, las de cada prueba)")
     ap.add_argument("--commit", default="HEAD")
@@ -184,12 +184,62 @@ def informe(info: dict, pruebas, almacen, catalogo, resultados: Path, escala: fl
     return out
 
 
+def criterio_f(info: dict, resultados: Path, log=print) -> dict:
+    """El criterio F (lenguaje) con lo que haya de las series de escalado del commit medido:
+    results/bateria_lenguaje_criterio_f_<commit>.json y .csv."""
+    import csv
+    from battery import almacen as alm, esquema, lenguaje as L, lenguaje_escala as LE
+    neur = {}
+    a = alm.Almacen(info["commit"], resultados)
+    for clave in ("blimp__curva_escalado_tope_triple", "blimp__curva_tope_triple_5_4MB_exploratorio"):
+        c = a.cargar(clave, 0, 1)
+        if c and c.get("medidas"):
+            m = c["medidas"]
+            for n, v in zip(LE.ESCALAS, m.get("curva_neuronas") or []):
+                neur[n] = v
+            if m.get("neuronas_5.4MB") is not None:
+                neur[LE.N_EXPLORATORIO] = m["neuronas_5.4MB"]
+    r = LE.criterio_f(L._huella(), neur)
+    r["commit"] = info["commit"]
+    nombre = resultados / f"bateria_lenguaje_criterio_f_{info['commit']}"
+    esquema.escribir_json(r, nombre.with_suffix(".json"))
+    cols = ["mb", "bits_principal", "bits_tope_triple", "bits_kn", "neuronas_tope_triple"]
+    with open(nombre.with_suffix(".csv"), "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(cols + ["tope_triple_menos_kn", "ic95_inf", "ic95_sup", "principal_menos_kn", "ic95_inf",
+                           "ic95_sup", "tope_triple_menos_principal", "ic95_inf", "ic95_sup"])
+        for f in r["escalas"]:
+            fila = ["" if f.get(c) is None else round(f[c], 4) for c in cols]
+            for k in ("tope_triple_menos_kn", "principal_menos_kn", "tope_triple_menos_principal"):
+                b = f.get(k)
+                fila += ["", "", ""] if b is None else [round(b["media"], 4), round(b["ic95"][0], 4), round(b["ic95"][1], 4)]
+            w.writerow(fila)
+    for f in r["escalas"]:
+        t = lambda k: "—" if f.get(k) is None else f"{f[k]:.3f}"
+        g = f.get("tope_triple_menos_kn")
+        log(f"{f['mb']:>4g} MB  principal {t('bits_principal')}  tope triple {t('bits_tope_triple')}  KN {t('bits_kn')}"
+            + ("" if g is None else f"  triple − KN {g['media']:.3f} [{g['ic95'][0]:.3f}; {g['ic95'][1]:.3f}]"))
+    for p in r["pasos_tope_triple"]:
+        c = p["cambio_bits"]
+        log(f"  paso {p['de']:g} → {p['a']:g} MB: {c['media']:+.3f} [{c['ic95'][0]:+.3f}; {c['ic95'][1]:+.3f}]")
+    if r["completa"]:
+        log(f"brecha se cierra: {r['brecha_se_cierra']}; sigue bajando en 3 escalas: {r['sigue_bajando_en_3_escalas']}; "
+            f"llega al tope: {r['satura_tope_triple']}; criterio F cumplido: {r['criterio_f_cumplido']}; "
+            f"corresponde 5,4 MB: {r['corresponde_5_4MB']}")
+    else:
+        log("serie de tope triple incompleta: el criterio no se decide todavía")
+    log(f"-> {nombre.with_suffix('.json')}")
+    return r
+
+
 def main(argv=None):
     a = _args(argv)
     info = version.preparar(a.commit)
     from battery import almacen as alm, esquema, registro
     catalogo = esquema.cargar_catalogo()
     todas = registro.pruebas()
+    if a.accion == "criterio_f":
+        return criterio_f(info, resultados=Path(a.resultados) if a.resultados else alm.RESULTS)
     if a.accion == "listar":
         for p in todas:
             print(f"{p.clave:40s} {p.condicion:9s} semillas={list(p.semillas)}  {p.metrica}")

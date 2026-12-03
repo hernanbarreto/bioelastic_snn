@@ -421,6 +421,74 @@ def correr_tope_triple_exploratorio(semilla: int, escala: float = 1.0) -> dict:
     return dict(puntaje=r["bits_prueba"], medidas=med, segundos=time.time() - t0)
 
 
+def _serie(huella: str, tope: int | None) -> dict:
+    """Nombres de las caches de bits por posición de una serie (principal o con tope), por
+    escala, incluido el punto exploratorio de 5,4 MB de la serie con tope."""
+    etq = f"_tope{tope}" if tope else ""
+    out = {}
+    for i, n in enumerate(ESCALAS):
+        if i == 0:
+            nombre = f"texto_{huella}_s0_n{n}{etq}"
+        elif tope is None and n <= L.N_BYTES:
+            nombre = f"texto_{huella}_s0_n{n}"
+        else:
+            nombre = f"texto_{huella}_s0_n{n}{etq}_desde{ESCALAS[i - 1]}"
+        out[n] = L.CACHE / f"bitsposfin_{nombre}.npy"
+    if tope:
+        out[N_EXPLORATORIO] = L.CACHE / f"bitsposfin_texto_{huella}_s0_n{N_EXPLORATORIO}{etq}_desde{ESCALAS[-1]}.npy"
+    return out
+
+
+def criterio_f(huella: str, neuronas: dict | None = None, pares: int = 3350) -> dict:
+    """Decide el criterio F con lo que haya en las caches: bits por byte en el tramo fijo de
+    prueba (los últimos 60 000 bytes) de la serie principal, la de tope triple y KN de bytes
+    con los mismos datos, con IC del 95 % por bootstrap de bloques de 1 000 bytes, pareados
+    por posición: red con tope triple − KN, red principal − KN, tope triple − principal y el
+    cambio de una escala a la siguiente.
+
+    Regla (fijada antes de ver la serie): si con el tope triple la brecha con KN no se cierra
+    (el IC de red − KN en la escala mayor queda por encima de 0) y la curva no sigue bajando
+    en las 3 escalas (cada paso con su IC por debajo de 0), el criterio F se cumple. Si la
+    curva sigue bajando sin llegar al tope, corresponde el punto exploratorio de 5,4 MB."""
+    tope = 3 * L.CFG["layer"]["max_neurons"]
+    principal, triple = _serie(huella, None), _serie(huella, tope)
+    kn = {n: L.CACHE / f"kn_escala_n{n}_p{pares}.npy" for n in (*ESCALAS, N_EXPLORATORIO)}
+    carga = lambda f: np.load(f) if f.exists() else None
+    filas = []
+    for n in (*ESCALAS, N_EXPLORATORIO):
+        bp, bt, bk = carga(principal[n]) if n in principal else None, carga(triple[n]), carga(kn[n])
+        f = dict(bytes=n, mb=n / 1e6)
+        for nombre, x in (("principal", bp), ("tope_triple", bt), ("kn", bk)):
+            f[f"bits_{nombre}"] = None if x is None else float(x.mean())
+        for nombre, a, b, sem in (("tope_triple_menos_kn", bt, bk, 3), ("principal_menos_kn", bp, bk, 3),
+                                  ("tope_triple_menos_principal", bt, bp, 4)):
+            f[nombre] = None if a is None or b is None else bootstrap_bloques(a - b, sem)
+        f["neuronas_tope_triple"] = (neuronas or {}).get(n)
+        filas.append(f)
+    pasos = []
+    for i in range(1, len(filas)):
+        a, b = carga(triple[filas[i - 1]["bytes"]]), carga(triple[filas[i]["bytes"]])
+        if a is not None and b is not None:
+            pasos.append(dict(de=filas[i - 1]["mb"], a=filas[i]["mb"], cambio_bits=bootstrap_bloques(b - a, 5)))
+    completas = all(filas[i]["bits_tope_triple"] is not None and filas[i]["bits_kn"] is not None
+                    for i in range(len(ESCALAS)))
+    out = dict(regla=("criterio F cumplido si con el tope triple la brecha con KN no se cierra (IC 95 % de red − KN "
+                      "por encima de 0 en 1,8 MB) y la curva no sigue bajando en las 3 escalas (cada paso con su IC "
+                      "por debajo de 0)"),
+               max_neuronas_tope_triple=tope, escalas=filas, pasos_tope_triple=pasos, completa=completas)
+    if completas:
+        g = filas[len(ESCALAS) - 1]["tope_triple_menos_kn"]
+        se_cierra = g["ic95"][1] <= 0.0
+        pasos3 = [p for p in pasos if p["a"] <= ESCALAS[-1] / 1e6]
+        sigue_bajando = len(pasos3) == len(ESCALAS) - 1 and all(p["cambio_bits"]["ic95"][1] < 0.0 for p in pasos3)
+        satura = None if not neuronas else bool(any(v is not None and v >= 0.99 * tope
+                                                     for k, v in neuronas.items() if k <= ESCALAS[-1]))
+        out.update(brecha_se_cierra=bool(se_cierra), sigue_bajando_en_3_escalas=bool(sigue_bajando),
+                   satura_tope_triple=satura, criterio_f_cumplido=bool(not se_cierra and not sigue_bajando),
+                   corresponde_5_4MB=bool(sigue_bajando and satura is False))
+    return out
+
+
 _DESV = [
     "corpus de habla dirigida a niños, muy repetitivo: a estas escalas BLiMP no discrimina (los n-gramas quedan en "
     "el azar) y la comparación que decide es la de bits por byte",
