@@ -97,6 +97,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 
 from .area import FeatureArea
+from .attention import AttentionArea
 from .metacog import Calibrator, SurpriseTracker
 from .network import BioElasticNet
 from .readout import Readout
@@ -123,7 +124,7 @@ class Cortex:
                  seed: int = 0, workers: int = 1, homeostasis: float = 0.0,
                  metacog: dict | None = None, hypercorrection: float = 0.0,
                  hypercorrection_mode: str = "confianza", neuromod: dict | None = None,
-                 feedback: dict | None = None):
+                 feedback: dict | None = None, attention: dict | None = None):
         self._config = dict(input_shape=input_shape, n_outputs=int(n_outputs),
                             areas=[dict(a) for a in areas], heads=[],
                             projection=projection, replay=float(replay),
@@ -310,6 +311,16 @@ class Cortex:
         self.umbral = np.zeros(self.C, dtype=np.float32)          # homeostasis de las salidas
         self.workers = int(workers)    # hilos (no es parte del modelo: no se guarda)
         self._pool = None
+        # Área recurrente de atención sobre el código de un área sensorial (opción; ver
+        # `bioelastic/attention.py`). Vota como un lector más y aprende con su propio error.
+        self.att = None; self._att_src = 0
+        if attention is not None:
+            if not self.areas:
+                raise ValueError("attention necesita al menos un área sensorial")
+            spec = dict(attention); self._att_src = int(spec.pop("source", 0))
+            self.att = AttentionArea(self.areas[self._att_src].out_shape, self.C,
+                                     **dict(dict(seed=seed + 31), **spec))
+            self._config["attention"] = dict(attention)
 
     # ------------------------------------------------------------------ estructura
     def _input_size(self) -> int:
@@ -426,6 +437,8 @@ class Cortex:
             self._zs.append(z)
             if z is not None:
                 votes.append((z, a.clf.temperature))
+        if self.att is not None:                              # área de atención sobre el código de un área
+            votes.append((self.att.forward(codes[self._att_src]), self.att.R.temperature))
         self._votes_last = votes
         if self.arbiter > 0.0 and votes:
             if self.beta is None or len(self.beta) != len(votes):
@@ -896,6 +909,8 @@ class Cortex:
                 self.heads[i].teach(target, pred=self.pred, p=p, **kw)
             else:                                             # cada área aprende de su propio error
                 self.heads[i].teach(target, **kw)
+        if self.att is not None:                              # antes de que cambie el área que mira
+            self.att.learn(target)
         done = self._learn_areas_and(one, target)
         for i in range(len(self.heads)):
             if i not in done:
@@ -1477,6 +1492,7 @@ class Cortex:
             replays=self.replays, recalls=self.recalls, assimilated=self.assimilated,
             tests=self.tests, sleeps=self.sleeps, sleep_replays=self.sleep_replays,
             released=self.released,
+            **({"attention": self.att.stats()} if self.att is not None else {}),
         )
 
     def cost(self) -> dict:
@@ -1502,6 +1518,8 @@ class Cortex:
         if self.proj is not None:
             parts["proj"] = dict(macs=self.C * self.proj.n,          # cota: todas las entradas activas
                                  memory_bytes=self.proj.W.nbytes + self.proj.count.nbytes)
+        if self.att is not None:
+            parts["attention"] = self.att.cost()
         infer = sum(p["macs"] for p in parts.values())
         area_macs = sum(parts[f"area{i}"]["macs"] for i in range(len(self.areas)))
         return dict(parts=parts, macs_per_inference=infer,
@@ -1512,6 +1530,8 @@ class Cortex:
         """Guarda estructura y pesos. El contexto en curso (retardos, trazas) no se guarda."""
         out = {"config": np.array(json.dumps(self._config)),
                "meta": np.array([self.replays], dtype=np.int64)}
+        if self.att is not None:
+            out.update({f"att_{k}": v for k, v in self.att.state().items()})
         for i, a in enumerate(self.areas):
             out.update({f"a{i}_{k}": v for k, v in a.state().items()})
         for i, h in enumerate(self.heads):
@@ -1546,6 +1566,8 @@ class Cortex:
                 net.proj.W[:] = z["proj_W"]; net.proj.count[:] = z["proj_count"]
                 net.proj.baseline = float(z["proj_baseline"])
             net.replays = int(z["meta"][0])
+            if net.att is not None:
+                net.att = AttentionArea.from_state({k[4:]: z[k] for k in z.files if k.startswith("att_")})
             if "beta" in z.files:
                 net.beta = z["beta"].copy()
             if "umbral" in z.files:

@@ -1,0 +1,1346 @@
+{
+ "cmd": "python3 experiments/exp_predictive.py run cifar10 --depths 3 --seeds 0 --train 45000 --val 2000 --test 0 --perturb 0 --tag f7g --diag --ckpt <dir> (cortada en 19 000 pasos, ya en colapso)",
+ "note": "V2 no tiene NaN: su diccionario se vuelve negativo por el error local y muere; prueba causal desde el checkpoint de 15 000 con 4 000 pasos por brazo y ridge sobre c\u00f3digos congelados (2 000 de entrenamiento, 1 000 de validaci\u00f3n)",
+ "timeline": [
+  {
+   "step": 1000,
+   "acc": 0.302,
+   "probe": [
+    0.246,
+    0.3,
+    0.298
+   ],
+   "local": [
+    0.308,
+    0.292
+   ],
+   "features": [
+    256,
+    256
+   ],
+   "secs": 14.4,
+   "health": [
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.0059224204160273075,
+     "neg_mass": 1.0296549589838833e-05,
+     "rows_mostly_neg": 0,
+     "row_norm_min": 0.9999998807907104,
+     "clf_finite": true,
+     "clf_absmax": 0.21565358340740204,
+     "active_feats": 256,
+     "silent_alive": 0,
+     "prunable": 0,
+     "density": 0.054963628029336783,
+     "null_steps": 1,
+     "first_null": 1
+    },
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.021603580564260483,
+     "neg_mass": 0.00017569320334587246,
+     "rows_mostly_neg": 0,
+     "row_norm_min": 0.9999998807907104,
+     "clf_finite": true,
+     "clf_absmax": 0.4424822926521301,
+     "active_feats": 256,
+     "silent_alive": 0,
+     "prunable": 0,
+     "density": 0.03419986979166666,
+     "null_steps": 2,
+     "first_null": 1
+    }
+   ]
+  },
+  {
+   "step": 2000,
+   "acc": 0.408,
+   "probe": [
+    0.309,
+    0.399,
+    0.398
+   ],
+   "local": [
+    0.414,
+    0.39
+   ],
+   "features": [
+    256,
+    256
+   ],
+   "secs": 32.9,
+   "health": [
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.015140490606427193,
+     "neg_mass": 6.558387394761667e-05,
+     "rows_mostly_neg": 0,
+     "row_norm_min": 0.9999999403953552,
+     "clf_finite": true,
+     "clf_absmax": 0.26232969760894775,
+     "active_feats": 256,
+     "silent_alive": 0,
+     "prunable": 0,
+     "density": 0.05625115593112253,
+     "null_steps": 0,
+     "first_null": 1
+    },
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.049703147262334824,
+     "neg_mass": 0.0011829236755147576,
+     "rows_mostly_neg": 0,
+     "row_norm_min": 0.9999998807907104,
+     "clf_finite": true,
+     "clf_absmax": 0.7017624974250793,
+     "active_feats": 240,
+     "silent_alive": 16,
+     "prunable": 0,
+     "density": 0.0357069227430556,
+     "null_steps": 0,
+     "first_null": 1
+    }
+   ]
+  },
+  {
+   "step": 3000,
+   "acc": 0.409,
+   "probe": [
+    0.288,
+    0.403,
+    0.38
+   ],
+   "local": [
+    0.402,
+    0.374
+   ],
+   "features": [
+    256,
+    256
+   ],
+   "secs": 53.7,
+   "health": [
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.013679620809853077,
+     "neg_mass": 9.908903302857652e-05,
+     "rows_mostly_neg": 0,
+     "row_norm_min": 0.9999999403953552,
+     "clf_finite": true,
+     "clf_absmax": 0.35992491245269775,
+     "active_feats": 256,
+     "silent_alive": 0,
+     "prunable": 0,
+     "density": 0.056685467155612235,
+     "null_steps": 0,
+     "first_null": 1
+    },
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.06630390882492065,
+     "neg_mass": 0.0034394878894090652,
+     "rows_mostly_neg": 0,
+     "row_norm_min": 0.9678114056587219,
+     "clf_finite": true,
+     "clf_absmax": 0.7458272576332092,
+     "active_feats": 254,
+     "silent_alive": 2,
+     "prunable": 0,
+     "density": 0.036472873263888865,
+     "null_steps": 0,
+     "first_null": 1
+    }
+   ]
+  },
+  {
+   "step": 4000,
+   "acc": 0.468,
+   "probe": [
+    0.345,
+    0.464,
+    0.447
+   ],
+   "local": [
+    0.471,
+    0.438
+   ],
+   "features": [
+    256,
+    256
+   ],
+   "secs": 81.4,
+   "health": [
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.019016388803720474,
+     "neg_mass": 0.00016163173131644726,
+     "rows_mostly_neg": 0,
+     "row_norm_min": 0.9999998807907104,
+     "clf_finite": true,
+     "clf_absmax": 0.46047303080558777,
+     "active_feats": 256,
+     "silent_alive": 0,
+     "prunable": 0,
+     "density": 0.05708974410076541,
+     "null_steps": 0,
+     "first_null": 1
+    },
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.08614251017570496,
+     "neg_mass": 0.0042304061353206635,
+     "rows_mostly_neg": 0,
+     "row_norm_min": 0.9678114056587219,
+     "clf_finite": true,
+     "clf_absmax": 0.833258330821991,
+     "active_feats": 255,
+     "silent_alive": 1,
+     "prunable": 0,
+     "density": 0.037951931423611154,
+     "null_steps": 0,
+     "first_null": 1
+    }
+   ]
+  },
+  {
+   "step": 5000,
+   "acc": 0.447,
+   "probe": [
+    0.343,
+    0.454,
+    0.436
+   ],
+   "local": [
+    0.447,
+    0.444
+   ],
+   "features": [
+    256,
+    253
+   ],
+   "secs": 122.4,
+   "health": [
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.02010197751224041,
+     "neg_mass": 0.00024279890931211412,
+     "rows_mostly_neg": 0,
+     "row_norm_min": 0.9999998807907104,
+     "clf_finite": true,
+     "clf_absmax": 0.49653148651123047,
+     "active_feats": 256,
+     "silent_alive": 0,
+     "prunable": 0,
+     "density": 0.056387436224489836,
+     "null_steps": 0,
+     "first_null": 1
+    },
+    {
+     "n": 256,
+     "alive": 253,
+     "free": 3,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.08163854479789734,
+     "neg_mass": 0.005428655073046684,
+     "rows_mostly_neg": 0,
+     "row_norm_min": 0.9678114056587219,
+     "clf_finite": true,
+     "clf_absmax": 0.8551743626594543,
+     "active_feats": 255,
+     "silent_alive": 1,
+     "prunable": 0,
+     "density": 0.0379089626736111,
+     "null_steps": 0,
+     "first_null": 1
+    }
+   ]
+  },
+  {
+   "step": 6000,
+   "acc": 0.473,
+   "probe": [
+    0.326,
+    0.466,
+    0.451
+   ],
+   "local": [
+    0.466,
+    0.439
+   ],
+   "features": [
+    256,
+    256
+   ],
+   "secs": 165.0,
+   "health": [
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.05336598679423332,
+     "neg_mass": 0.0006575516308657825,
+     "rows_mostly_neg": 0,
+     "row_norm_min": 0.9999999403953552,
+     "clf_finite": true,
+     "clf_absmax": 0.46285396814346313,
+     "active_feats": 256,
+     "silent_alive": 0,
+     "prunable": 0,
+     "density": 0.05691685267857131,
+     "null_steps": 0,
+     "first_null": 1
+    },
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.08767341077327728,
+     "neg_mass": 0.008471731096506119,
+     "rows_mostly_neg": 0,
+     "row_norm_min": 0.9678114056587219,
+     "clf_finite": true,
+     "clf_absmax": 0.8733223676681519,
+     "active_feats": 253,
+     "silent_alive": 3,
+     "prunable": 0,
+     "density": 0.03833105468750004,
+     "null_steps": 0,
+     "first_null": 1
+    }
+   ]
+  },
+  {
+   "step": 7000,
+   "acc": 0.507,
+   "probe": [
+    0.343,
+    0.508,
+    0.494
+   ],
+   "local": [
+    0.503,
+    0.495
+   ],
+   "features": [
+    256,
+    256
+   ],
+   "secs": 221.9,
+   "health": [
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.04907317832112312,
+     "neg_mass": 0.0007108013378456235,
+     "rows_mostly_neg": 0,
+     "row_norm_min": 0.9999999403953552,
+     "clf_finite": true,
+     "clf_absmax": 0.5578508973121643,
+     "active_feats": 256,
+     "silent_alive": 0,
+     "prunable": 0,
+     "density": 0.05751070232780614,
+     "null_steps": 0,
+     "first_null": 1
+    },
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.0986308753490448,
+     "neg_mass": 0.012343967333436012,
+     "rows_mostly_neg": 0,
+     "row_norm_min": 0.9678114056587219,
+     "clf_finite": true,
+     "clf_absmax": 0.9080600142478943,
+     "active_feats": 254,
+     "silent_alive": 2,
+     "prunable": 0,
+     "density": 0.03868977864583333,
+     "null_steps": 0,
+     "first_null": 1
+    }
+   ]
+  },
+  {
+   "step": 8000,
+   "acc": 0.466,
+   "probe": [
+    0.333,
+    0.475,
+    0.451
+   ],
+   "local": [
+    0.468,
+    0.432
+   ],
+   "features": [
+    256,
+    256
+   ],
+   "secs": 276.0,
+   "health": [
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.05352557450532913,
+     "neg_mass": 0.0009813420474529266,
+     "rows_mostly_neg": 0,
+     "row_norm_min": 0.9999998807907104,
+     "clf_finite": true,
+     "clf_absmax": 0.5277988910675049,
+     "active_feats": 256,
+     "silent_alive": 0,
+     "prunable": 0,
+     "density": 0.05702289939413271,
+     "null_steps": 0,
+     "first_null": 1
+    },
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.1058407723903656,
+     "neg_mass": 0.017852677032351494,
+     "rows_mostly_neg": 0,
+     "row_norm_min": 0.9678114056587219,
+     "clf_finite": true,
+     "clf_absmax": 0.9560945630073547,
+     "active_feats": 254,
+     "silent_alive": 2,
+     "prunable": 0,
+     "density": 0.03849631076388893,
+     "null_steps": 0,
+     "first_null": 1
+    }
+   ]
+  },
+  {
+   "step": 9000,
+   "acc": 0.522,
+   "probe": [
+    0.359,
+    0.479,
+    0.467
+   ],
+   "local": [
+    0.482,
+    0.474
+   ],
+   "features": [
+    256,
+    256
+   ],
+   "secs": 327.9,
+   "health": [
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.07888253778219223,
+     "neg_mass": 0.001615466782823205,
+     "rows_mostly_neg": 0,
+     "row_norm_min": 0.9999998807907104,
+     "clf_finite": true,
+     "clf_absmax": 0.5180666446685791,
+     "active_feats": 256,
+     "silent_alive": 0,
+     "prunable": 0,
+     "density": 0.057509665975765345,
+     "null_steps": 0,
+     "first_null": 1
+    },
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.13461068272590637,
+     "neg_mass": 0.027872473001480103,
+     "rows_mostly_neg": 0,
+     "row_norm_min": 0.9678114056587219,
+     "clf_finite": true,
+     "clf_absmax": 0.9677932858467102,
+     "active_feats": 255,
+     "silent_alive": 1,
+     "prunable": 0,
+     "density": 0.03857996961805557,
+     "null_steps": 0,
+     "first_null": 1
+    }
+   ]
+  },
+  {
+   "step": 10000,
+   "acc": 0.518,
+   "probe": [
+    0.342,
+    0.509,
+    0.476
+   ],
+   "local": [
+    0.481,
+    0.47
+   ],
+   "features": [
+    256,
+    256
+   ],
+   "secs": 384.9,
+   "health": [
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.07006184756755829,
+     "neg_mass": 0.0017098499229177833,
+     "rows_mostly_neg": 0,
+     "row_norm_min": 0.9999998807907104,
+     "clf_finite": true,
+     "clf_absmax": 0.5855709314346313,
+     "active_feats": 256,
+     "silent_alive": 0,
+     "prunable": 0,
+     "density": 0.057229233099489844,
+     "null_steps": 0,
+     "first_null": 1
+    },
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.15320409834384918,
+     "neg_mass": 0.04397468641400337,
+     "rows_mostly_neg": 0,
+     "row_norm_min": 0.9678114056587219,
+     "clf_finite": true,
+     "clf_absmax": 1.022190809249878,
+     "active_feats": 255,
+     "silent_alive": 1,
+     "prunable": 0,
+     "density": 0.038327907986111125,
+     "null_steps": 0,
+     "first_null": 1
+    }
+   ]
+  },
+  {
+   "step": 11000,
+   "acc": 0.54,
+   "probe": [
+    0.375,
+    0.534,
+    0.493
+   ],
+   "local": [
+    0.527,
+    0.506
+   ],
+   "features": [
+    256,
+    256
+   ],
+   "secs": 439.4,
+   "health": [
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.04882637783885002,
+     "neg_mass": 0.001622132956981659,
+     "rows_mostly_neg": 0,
+     "row_norm_min": 0.9999998807907104,
+     "clf_finite": true,
+     "clf_absmax": 0.6071807742118835,
+     "active_feats": 256,
+     "silent_alive": 0,
+     "prunable": 0,
+     "density": 0.05727106584821432,
+     "null_steps": 0,
+     "first_null": 1
+    },
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.1557510793209076,
+     "neg_mass": 0.059610627591609955,
+     "rows_mostly_neg": 0,
+     "row_norm_min": 0.9678114056587219,
+     "clf_finite": true,
+     "clf_absmax": 1.0762946605682373,
+     "active_feats": 254,
+     "silent_alive": 2,
+     "prunable": 0,
+     "density": 0.03816091579861107,
+     "null_steps": 0,
+     "first_null": 1
+    }
+   ]
+  },
+  {
+   "step": 12000,
+   "acc": 0.562,
+   "probe": [
+    0.362,
+    0.559,
+    0.536
+   ],
+   "local": [
+    0.549,
+    0.52
+   ],
+   "features": [
+    256,
+    256
+   ],
+   "secs": 495.0,
+   "health": [
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.056046418845653534,
+     "neg_mass": 0.0020180665887892246,
+     "rows_mostly_neg": 0,
+     "row_norm_min": 0.9999998807907104,
+     "clf_finite": true,
+     "clf_absmax": 0.6610156893730164,
+     "active_feats": 256,
+     "silent_alive": 0,
+     "prunable": 0,
+     "density": 0.057095922353316314,
+     "null_steps": 0,
+     "first_null": 1
+    },
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.15599197149276733,
+     "neg_mass": 0.08112026751041412,
+     "rows_mostly_neg": 0,
+     "row_norm_min": 0.9678114056587219,
+     "clf_finite": true,
+     "clf_absmax": 1.1205133199691772,
+     "active_feats": 255,
+     "silent_alive": 1,
+     "prunable": 0,
+     "density": 0.03791113281249997,
+     "null_steps": 0,
+     "first_null": 1
+    }
+   ]
+  },
+  {
+   "step": 13000,
+   "acc": 0.515,
+   "probe": [
+    0.346,
+    0.51,
+    0.493
+   ],
+   "local": [
+    0.503,
+    0.487
+   ],
+   "features": [
+    256,
+    256
+   ],
+   "secs": 567.3,
+   "health": [
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.07037723809480667,
+     "neg_mass": 0.0032380125485360622,
+     "rows_mostly_neg": 0,
+     "row_norm_min": 0.9999998807907104,
+     "clf_finite": true,
+     "clf_absmax": 0.6843305230140686,
+     "active_feats": 256,
+     "silent_alive": 0,
+     "prunable": 0,
+     "density": 0.05783326690051026,
+     "null_steps": 0,
+     "first_null": 1
+    },
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.1882811039686203,
+     "neg_mass": 0.11912082135677338,
+     "rows_mostly_neg": 2,
+     "row_norm_min": 0.9678114056587219,
+     "clf_finite": true,
+     "clf_absmax": 1.143046259880066,
+     "active_feats": 255,
+     "silent_alive": 1,
+     "prunable": 0,
+     "density": 0.03815603298611113,
+     "null_steps": 0,
+     "first_null": 1
+    }
+   ]
+  },
+  {
+   "step": 14000,
+   "acc": 0.532,
+   "probe": [
+    0.369,
+    0.528,
+    0.473
+   ],
+   "local": [
+    0.518,
+    0.463
+   ],
+   "features": [
+    256,
+    256
+   ],
+   "secs": 648.4,
+   "health": [
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.08999952673912048,
+     "neg_mass": 0.0032683745957911015,
+     "rows_mostly_neg": 0,
+     "row_norm_min": 0.9999998807907104,
+     "clf_finite": true,
+     "clf_absmax": 0.7491254210472107,
+     "active_feats": 256,
+     "silent_alive": 0,
+     "prunable": 0,
+     "density": 0.05743122209821427,
+     "null_steps": 0,
+     "first_null": 1
+    },
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.18675632774829865,
+     "neg_mass": 0.16831767559051514,
+     "rows_mostly_neg": 3,
+     "row_norm_min": 0.9999998807907104,
+     "clf_finite": true,
+     "clf_absmax": 1.0972875356674194,
+     "active_feats": 256,
+     "silent_alive": 0,
+     "prunable": 0,
+     "density": 0.03706336805555552,
+     "null_steps": 0,
+     "first_null": 1
+    }
+   ]
+  },
+  {
+   "step": 15000,
+   "acc": 0.53,
+   "probe": [
+    0.381,
+    0.545,
+    0.465
+   ],
+   "local": [
+    0.535,
+    0.452
+   ],
+   "features": [
+    256,
+    256
+   ],
+   "secs": 736.9,
+   "health": [
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.08665689826011658,
+     "neg_mass": 0.003564701182767749,
+     "rows_mostly_neg": 0,
+     "row_norm_min": 0.9999999403953552,
+     "clf_finite": true,
+     "clf_absmax": 0.7267768383026123,
+     "active_feats": 256,
+     "silent_alive": 0,
+     "prunable": 0,
+     "density": 0.057067183514030645,
+     "null_steps": 0,
+     "first_null": 1
+    },
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.18818946182727814,
+     "neg_mass": 0.23047767579555511,
+     "rows_mostly_neg": 5,
+     "row_norm_min": 0.9999998211860657,
+     "clf_finite": true,
+     "clf_absmax": 1.057011604309082,
+     "active_feats": 256,
+     "silent_alive": 0,
+     "prunable": 0,
+     "density": 0.03607714843750003,
+     "null_steps": 0,
+     "first_null": 1
+    }
+   ]
+  },
+  {
+   "step": 16000,
+   "acc": 0.523,
+   "probe": [
+    0.341,
+    0.511,
+    0.413
+   ],
+   "local": [
+    0.507,
+    0.415
+   ],
+   "features": [
+    256,
+    256
+   ],
+   "secs": 840.6,
+   "health": [
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.0970986858010292,
+     "neg_mass": 0.0044026742689311504,
+     "rows_mostly_neg": 0,
+     "row_norm_min": 0.9999999403953552,
+     "clf_finite": true,
+     "clf_absmax": 0.7608519792556763,
+     "active_feats": 256,
+     "silent_alive": 0,
+     "prunable": 0,
+     "density": 0.05712195073341837,
+     "null_steps": 0,
+     "first_null": 1
+    },
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.18681427836418152,
+     "neg_mass": 0.29337310791015625,
+     "rows_mostly_neg": 8,
+     "row_norm_min": 0.9999998807907104,
+     "clf_finite": true,
+     "clf_absmax": 1.1386531591415405,
+     "active_feats": 255,
+     "silent_alive": 1,
+     "prunable": 0,
+     "density": 0.03481163194444446,
+     "null_steps": 0,
+     "first_null": 1
+    }
+   ]
+  },
+  {
+   "step": 17000,
+   "acc": 0.524,
+   "probe": [
+    0.366,
+    0.515,
+    0.389
+   ],
+   "local": [
+    0.513,
+    0.398
+   ],
+   "features": [
+    256,
+    256
+   ],
+   "secs": 949.4,
+   "health": [
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.11988648027181625,
+     "neg_mass": 0.005169491749256849,
+     "rows_mostly_neg": 0,
+     "row_norm_min": 0.9999998807907104,
+     "clf_finite": true,
+     "clf_absmax": 0.7187529802322388,
+     "active_feats": 256,
+     "silent_alive": 0,
+     "prunable": 0,
+     "density": 0.05733665497448981,
+     "null_steps": 0,
+     "first_null": 1
+    },
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.18851880729198456,
+     "neg_mass": 0.3643910884857178,
+     "rows_mostly_neg": 49,
+     "row_norm_min": 0.9999998807907104,
+     "clf_finite": true,
+     "clf_absmax": 1.0580105781555176,
+     "active_feats": 253,
+     "silent_alive": 3,
+     "prunable": 0,
+     "density": 0.03260481770833332,
+     "null_steps": 0,
+     "first_null": 1
+    }
+   ]
+  },
+  {
+   "step": 18000,
+   "acc": 0.532,
+   "probe": [
+    0.365,
+    0.538,
+    0.36
+   ],
+   "local": [
+    0.528,
+    0.361
+   ],
+   "features": [
+    256,
+    256
+   ],
+   "secs": 1076.6,
+   "health": [
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.09938082844018936,
+     "neg_mass": 0.005186005961149931,
+     "rows_mostly_neg": 0,
+     "row_norm_min": 0.9999998807907104,
+     "clf_finite": true,
+     "clf_absmax": 0.7051089406013489,
+     "active_feats": 256,
+     "silent_alive": 0,
+     "prunable": 0,
+     "density": 0.05728031329719391,
+     "null_steps": 0,
+     "first_null": 1
+    },
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.19176866114139557,
+     "neg_mass": 0.4787074327468872,
+     "rows_mostly_neg": 144,
+     "row_norm_min": 0.9999998807907104,
+     "clf_finite": true,
+     "clf_absmax": 1.02485191822052,
+     "active_feats": 251,
+     "silent_alive": 5,
+     "prunable": 0,
+     "density": 0.025832139756944438,
+     "null_steps": 0,
+     "first_null": 1
+    }
+   ]
+  },
+  {
+   "step": 19000,
+   "acc": 0.539,
+   "probe": [
+    0.352,
+    0.548,
+    0.259
+   ],
+   "local": [
+    0.536,
+    0.256
+   ],
+   "features": [
+    256,
+    256
+   ],
+   "secs": 1217.7,
+   "health": [
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.1321870982646942,
+     "neg_mass": 0.0056649064645171165,
+     "rows_mostly_neg": 0,
+     "row_norm_min": 0.9999998807907104,
+     "clf_finite": true,
+     "clf_absmax": 0.7150387167930603,
+     "active_feats": 256,
+     "silent_alive": 0,
+     "prunable": 0,
+     "density": 0.056976801658163316,
+     "null_steps": 0,
+     "first_null": 1
+    },
+    {
+     "n": 256,
+     "alive": 256,
+     "free": 0,
+     "W_finite": true,
+     "W_nan_rows": 0,
+     "W_min": -0.1964845359325409,
+     "neg_mass": 0.6417206525802612,
+     "rows_mostly_neg": 240,
+     "row_norm_min": 0.9999998807907104,
+     "clf_finite": true,
+     "clf_absmax": 1.1249271631240845,
+     "active_feats": 217,
+     "silent_alive": 39,
+     "prunable": 0,
+     "density": 0.011001736111111115,
+     "null_steps": 4,
+     "first_null": 1
+    }
+   ]
+  }
+ ],
+ "causal": [
+  {
+   "arm": "default",
+   "step": 16000,
+   "acc": 0.52,
+   "local2": 0.407,
+   "dens2": 0.0347446831597222,
+   "null2": 0,
+   "neg_mass": 0.3050728440284729,
+   "mostly_neg": 13,
+   "freed": 0,
+   "created": 346,
+   "secs": 85
+  },
+  {
+   "arm": "default",
+   "step": 17000,
+   "acc": 0.514,
+   "local2": 0.379,
+   "dens2": 0.03206835937499999,
+   "null2": 0,
+   "neg_mass": 0.3942548632621765,
+   "mostly_neg": 66,
+   "freed": 0,
+   "created": 346,
+   "secs": 159
+  },
+  {
+   "arm": "default",
+   "step": 18000,
+   "acc": 0.529,
+   "local2": 0.354,
+   "dens2": 0.024005316840277763,
+   "null2": 0,
+   "neg_mass": 0.5051512718200684,
+   "mostly_neg": 171,
+   "freed": 0,
+   "created": 346,
+   "secs": 229
+  },
+  {
+   "arm": "default",
+   "step": 19000,
+   "acc": 0.539,
+   "local2": 0.213,
+   "dens2": 0.007420030381944454,
+   "null2": 36,
+   "neg_mass": 0.6503781080245972,
+   "mostly_neg": 243,
+   "freed": 0,
+   "created": 346,
+   "secs": 291
+  },
+  {
+   "arm": "default",
+   "final": true,
+   "ridge_V1": 0.492,
+   "ridge_V2": 0.183,
+   "secs": 464
+  },
+  {
+   "arm": "nolocal",
+   "step": 16000,
+   "acc": 0.521,
+   "local2": 0.454,
+   "dens2": 0.03475509982638891,
+   "null2": 0,
+   "neg_mass": 0.22394827008247375,
+   "mostly_neg": 5,
+   "freed": 0,
+   "created": 346,
+   "secs": 75
+  },
+  {
+   "arm": "nolocal",
+   "step": 17000,
+   "acc": 0.513,
+   "local2": 0.446,
+   "dens2": 0.034194878472222225,
+   "null2": 0,
+   "neg_mass": 0.21877264976501465,
+   "mostly_neg": 5,
+   "freed": 0,
+   "created": 346,
+   "secs": 155
+  },
+  {
+   "arm": "nolocal",
+   "step": 18000,
+   "acc": 0.534,
+   "local2": 0.432,
+   "dens2": 0.03351150173611111,
+   "null2": 0,
+   "neg_mass": 0.2147056609392166,
+   "mostly_neg": 5,
+   "freed": 0,
+   "created": 346,
+   "secs": 222
+  },
+  {
+   "arm": "nolocal",
+   "step": 19000,
+   "acc": 0.539,
+   "local2": 0.438,
+   "dens2": 0.03309266493055554,
+   "null2": 0,
+   "neg_mass": 0.2115630805492401,
+   "mostly_neg": 5,
+   "freed": 0,
+   "created": 346,
+   "secs": 311
+  },
+  {
+   "arm": "nolocal",
+   "final": true,
+   "ridge_V1": 0.492,
+   "ridge_V2": 0.453,
+   "secs": 491
+  },
+  {
+   "arm": "nonneg",
+   "step": 16000,
+   "acc": 0.515,
+   "local2": 0.441,
+   "dens2": 0.03754947916666661,
+   "null2": 0,
+   "neg_mass": 0.0,
+   "mostly_neg": 0,
+   "freed": 0,
+   "created": 346,
+   "secs": 71
+  },
+  {
+   "arm": "nonneg",
+   "step": 17000,
+   "acc": 0.514,
+   "local2": 0.471,
+   "dens2": 0.037783962673611074,
+   "null2": 0,
+   "neg_mass": 0.0,
+   "mostly_neg": 0,
+   "freed": 0,
+   "created": 346,
+   "secs": 144
+  },
+  {
+   "arm": "nonneg",
+   "step": 18000,
+   "acc": 0.536,
+   "local2": 0.464,
+   "dens2": 0.03767144097222225,
+   "null2": 0,
+   "neg_mass": 0.0,
+   "mostly_neg": 0,
+   "freed": 0,
+   "created": 346,
+   "secs": 208
+  },
+  {
+   "arm": "nonneg",
+   "step": 19000,
+   "acc": 0.543,
+   "local2": 0.477,
+   "dens2": 0.037337456597222256,
+   "null2": 0,
+   "neg_mass": 0.0,
+   "mostly_neg": 0,
+   "freed": 0,
+   "created": 346,
+   "secs": 278
+  },
+  {
+   "arm": "nonneg",
+   "final": true,
+   "ridge_V1": 0.492,
+   "ridge_V2": 0.449,
+   "secs": 455
+  },
+  {
+   "arm": "recycle",
+   "step": 16000,
+   "acc": 0.52,
+   "local2": 0.407,
+   "dens2": 0.0347446831597222,
+   "null2": 0,
+   "neg_mass": 0.3050728440284729,
+   "mostly_neg": 13,
+   "freed": 0,
+   "created": 346,
+   "secs": 67
+  },
+  {
+   "arm": "recycle",
+   "step": 17000,
+   "acc": 0.508,
+   "local2": 0.39,
+   "dens2": 0.03250368923611111,
+   "null2": 0,
+   "neg_mass": 0.3557831943035126,
+   "mostly_neg": 40,
+   "freed": 2,
+   "created": 348,
+   "secs": 132
+  },
+  {
+   "arm": "recycle",
+   "step": 18000,
+   "acc": 0.536,
+   "local2": 0.361,
+   "dens2": 0.030014105902777803,
+   "null2": 0,
+   "neg_mass": 0.39380303025245667,
+   "mostly_neg": 77,
+   "freed": 11,
+   "created": 352,
+   "secs": 195
+  },
+  {
+   "arm": "recycle",
+   "step": 19000,
+   "acc": 0.536,
+   "local2": 0.358,
+   "dens2": 0.030196289062500003,
+   "null2": 0,
+   "neg_mass": 0.35889244079589844,
+   "mostly_neg": 64,
+   "freed": 42,
+   "created": 372,
+   "secs": 257
+  },
+  {
+   "arm": "recycle",
+   "final": true,
+   "ridge_V1": 0.492,
+   "ridge_V2": 0.439,
+   "secs": 419
+  }
+ ]
+}
