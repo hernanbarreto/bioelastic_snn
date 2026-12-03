@@ -225,3 +225,70 @@ def test_mutual_exclusivity_gives_the_new_symbol_to_the_new_word():
     assert net._know(net._content((1,))) == (7, True)
     assert net._xs_cause(5) == 2
     assert net._xs_cause(6) is None                                # ninguna de las dos explica el 6
+
+
+# ---------------------------------------------------------------------------------------- trayectoria entera (`traj`)
+def _lexicon_given(net, meanings, fin):
+    """Léxico establecido de entrada (palabra -> símbolo) y el juicio «terminé» (FIN) establecido."""
+    from bioelastic.thinker import _key
+    for w, m in meanings.items():
+        for _ in range(3):
+            net.teach_content((w,), m)
+    f = _ptr(((0,),), 0)
+    js = net._base(net._state(0, -1, 0, f, net._recall(f), frozenset()))
+    for _ in range(3):
+        net.judge.forward(js)
+        net.judge.teach(fin)
+    o = int(net.judge.peek(js))
+    net.M.observe(("judge", _key(js)), o)
+    net.M.outcome(("judge", _key(js)), o, True)
+    assert all(net._know(net._content((w,))) == (m, True) for w, m in meanings.items())
+    assert net.M.predict(("judge", _key(js))) == (fin, True)
+
+
+def test_traj_aligns_the_whole_episode_one_to_one_and_reactive():
+    """«1 2 1» -> «5 6 5 FIN» con el léxico dado: la mejor alineación del episodio dice cada
+    posición una sola vez (el segundo 5 sale del segundo «1», no de repetir el primero: sesgo uno a
+    uno) y es reactiva en todo el episodio (en un mismo estado, la misma acción)."""
+    net = _serial(n=10, serial=dict(SER, traj=True, beam=4, reuse=1.0, far=0.5))
+    _lexicon_given(net, {1: 5, 2: 6}, 9)
+    _read(net, [1, 2, 1])
+    for g in (5, 6, 5, 9):
+        net.answer(None)
+        net.feedback(target=g)
+    assert net._beam is not None and net._traj_n == [4, 0]           # explicó los 4 objetivos
+    cost, f, steps, seen = net._beam[0]
+    assert f.said == (1, 1, 1)                                       # cada posición, una vez
+    acts = {}
+    for st, _, a in steps:
+        assert acts.setdefault(st[0].tobytes(), int(a)) == int(a)    # reactiva en todo el episodio
+    W = net.Wc.copy()
+    net.reset()                                                      # al cerrar: imita la trayectoria
+    assert not np.array_equal(W, net.Wc)
+    assert net.traj_stats[("episodios", "3-4")] == 1 and net.traj_stats[("veces que se vació", "3-4")] == 0
+
+
+def test_traj_prefers_moving_the_anchor_to_the_word_it_says():
+    """«1 2» -> «6 5 FIN» con el control sin aprender: desde «2», decir «1» mirando hacia atrás es
+    lo más barato; con `far` (el ancla sobre la palabra que se dice) cuesta más que llevar el ancla
+    a «1» y decirla ahí."""
+    def run(far):
+        net = _serial(n=10, serial=dict(SER, traj=True, beam=4, reuse=1.0, far=far, prior=0.0))
+        _lexicon_given(net, {1: 5, 2: 6}, 9)
+        _read(net, [1, 2])
+        for g in (6, 5, 9):
+            net.answer(None)
+            net.feedback(target=g)
+        return [int(a) for _, _, a in net._beam[0][2]]
+    assert any(a >= _GLANCE for a in run(0.0))
+    moved = run(5.0)
+    assert not any(a >= _GLANCE for a in moved) and (BACK in moved or RETURN in moved)
+
+
+def test_traj_off_changes_nothing():
+    """Sin `traj` la alineación no existe (los otros tests del modo serial cubren lo de antes)."""
+    net = _serial()
+    assert net._traj is False and net._beam is None
+    _read(net, [1, 2])
+    net.answer(None); net.feedback(target=5)
+    assert net._beam is None and net.traj_stats == {}
