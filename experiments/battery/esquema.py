@@ -491,6 +491,102 @@ def escribir_perfiles_csv(filas: list[dict], path: Path):
             w.writerow(fila)
 
 
+# ---------------------------------------------------------------- perfil por especie
+ESPECIES = (("humano", ("humano", "niño", "persona")), ("chimpancé", ("chimpancé",)),
+            ("mono rhesus", ("rhesus",)), ("mono capuchino", ("capuchino",)), ("rata", ("rata",)),
+            ("ardilla", ("ardilla",)), ("tupaya", ("tupaya",)), ("paloma", ("paloma",)),
+            ("cascanueces", ("cascanueces",)), ("córvidos", ("córvido",)), ("abeja", ("abeja",)),
+            ("avispa", ("avispa",)))
+
+
+def especies_de(r: dict) -> list[str]:
+    """Las columnas de especie de una referencia (una referencia puede nombrar varias)."""
+    txt = str(r.get("especie") or "").lower()
+    return [nombre for nombre, claves in ESPECIES if any(c in txt for c in claves)]
+
+
+def por_especie(filas: list[dict]) -> dict:
+    """Comparaciones equivalentes contra cada especie, con la misma métrica: por cada fila
+    equivalente medida o ingerida y cada referencia numérica de animal o humana que la prueba
+    compara con una medida de la red, el índice (red − azar) / (referencia − azar) contra esa
+    especie. Después, por especie, el promedio por prueba (sus variantes y referencias
+    primero) y por dimensión. Las cualitativas se listan aparte, sin índice. Nunca se
+    promedia entre especies."""
+    comps, cualit = [], []
+    for f in filas:
+        if not (f.get("equivalente") or {}).get("valor") or f.get("estado") not in ("medido", "ingerido"):
+            continue
+        if (f.get("perfil") or "defecto") != "defecto":
+            continue
+        azar = (f.get("azar") or {}).get("valor")
+        refs = list(f.get("referencias_animales") or []) + ([f["referencia_humana"]] if f.get("referencia_humana") else []) \
+            + list(f.get("otras_referencias_humanas") or [])
+        for r in refs:
+            if r.get("medida_red") is None:
+                continue
+            for esp in especies_de(r):
+                base = dict(especie=esp, prueba=f["prueba"], variante=f["variante"], dimension=f["dimension"],
+                            medida=r["medida_red"], red=r.get("valor_red"), referencia=r["id"],
+                            comparacion=r.get("comparacion"), cita=r.get("cita", ""))
+                ext = extremos_referencia(r)
+                if ext is None or azar is None or r.get("valor_red") is None:
+                    cualit.append(dict(base, cualitativo=r.get("cualitativo", "")))
+                    continue
+                ix = sorted(x for x in (indice(r["valor_red"], azar, e) for e in ext) if x is not None)
+                if not ix:
+                    continue
+                comps.append(dict(base, valor_referencia=ext[0] if ext[0] == ext[1] else list(ext),
+                                  tipo_valor=r.get("tipo_valor"), indice_min=ix[0], indice_max=ix[-1]))
+    resumen: dict = {}
+    for esp in sorted({c["especie"] for c in comps}):
+        pruebas: dict = {}
+        for c in comps:
+            if c["especie"] == esp:
+                pruebas.setdefault((c["dimension"], c["prueba"]), []).append(c)
+        dims: dict = {}
+        for (d, p), cs in pruebas.items():
+            dims.setdefault(d, []).append(dict(prueba=p, min=float(np.mean([c["indice_min"] for c in cs])),
+                                               max=float(np.mean([c["indice_max"] for c in cs])),
+                                               comparaciones=len(cs)))
+        resumen[esp] = {d: dict(min=float(np.mean([x["min"] for x in ps])), max=float(np.mean([x["max"] for x in ps])),
+                                pruebas=ps) for d, ps in dims.items()}
+    return dict(comparaciones=comps, cualitativas=cualit, por_dimension=resumen,
+                nota=("sólo comparaciones equivalentes (misma entrada y mismo protocolo) con la misma métrica y las "
+                      "opciones por defecto; dentro de una prueba se promedian primero sus variantes y referencias; "
+                      "no se promedia entre especies"))
+
+
+def escribir_especies_csv(pe: dict, path: Path):
+    """Una columna por especie: primero cada comparación (prueba, variante y medida en filas)
+    y después el promedio por dimensión."""
+    especies = [e for e, _ in ESPECIES if any(c["especie"] == e for c in pe["comparaciones"])]
+    filas: dict = {}
+    for c in pe["comparaciones"]:
+        k = ("comparacion", c["dimension"], c["prueba"], c["variante"], c["medida"])
+        fila = filas.setdefault(k, dict(conjunto="comparacion", dimension=c["dimension"], prueba=c["prueba"],
+                                        variante=c["variante"], medida=c["medida"], red=_num(c["red"], 4)))
+        ref = c["valor_referencia"]
+        txt = (f"{ref:.4g}" if not isinstance(ref, list) else f"{ref[0]:.4g}-{ref[1]:.4g}")
+        ix = _ix(dict(min=c["indice_min"], max=c["indice_max"]))
+        prev = fila.get(c["especie"])
+        celda = f"{txt} [{c['referencia']}]: índice {ix}, {c['comparacion']}"
+        fila[c["especie"]] = celda if not prev else prev + " | " + celda
+    for esp, dims in pe["por_dimension"].items():
+        for d, v in dims.items():
+            k = ("dimension", d, "", "", "")
+            fila = filas.setdefault(k, dict(conjunto="promedio por dimensión", dimension=d, prueba="; ".join(
+                sorted({x["prueba"] for e in pe["por_dimension"].values() for x in e.get(d, {}).get("pruebas", [])})),
+                variante="", medida="índice", red=""))
+            fila[esp] = _ix(v) + f" ({', '.join(x['prueba'] for x in v['pruebas'])})"
+    cols = ["conjunto", "dimension", "prueba", "variante", "medida", "red", *especies]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=cols)
+        w.writeheader()
+        for k in sorted(filas, key=lambda k: (k[0] != "comparacion", k[1], k[2], k[3], k[4])):
+            w.writerow({c: filas[k].get(c, "") for c in cols})
+
+
 def escribir_json(obj, path: Path):
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", encoding="utf-8") as fh:

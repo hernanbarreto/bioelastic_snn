@@ -55,9 +55,12 @@ def _elegidas(todas, spec: str):
 
 
 def _herencia(p, info, almacen, escala):
-    """Resultados de otro commit para una prueba que no se corrió en este. Dos casos:
+    """Resultados de otro commit para una prueba que no se corrió en este. Tres casos:
       * «arbol»: el árbol bioelastic/ es idéntico (mismo hash git): vale para toda prueba,
         con su validación y sus controles, porque el código medido es el mismo;
+      * «arbol_equivalente»: los árboles difieren pero una comprobación de identidad.py
+        (percepción bit a bit y las pruebas del Thinker y de perfiles a escala reducida) los
+        declaró equivalentes en results/bateria/equivalencias.json: vale para toda prueba;
       * «percepcion»: misma huella de percepción (o equivalencia comprobada bit a bit) y la
         prueba no usa el Thinker ni un perfil de opciones (la comprobación no los cubre).
     Devuelve (crudos, carpeta del otro commit, caso) o (None, None, None)."""
@@ -70,16 +73,19 @@ def _herencia(p, info, almacen, escala):
         return [c for s in p.semillas if (c := otro.cargar(p.clave, s, p.version, escala)) is not None]
     if not info.get("sucio"):
         propio = version.arbol_bioelastic(info["sha"])
-        for d in otros:
-            if "+" in d.name:
-                continue
-            try:
-                if version.arbol_bioelastic(d.name) != propio:
+        for caso, mismo in (("arbol", lambda t: t == propio),
+                            ("arbol_equivalente",
+                             lambda t: version.arbol_equivalente(t) == version.arbol_equivalente(propio))):
+            for d in otros:
+                if "+" in d.name:
                     continue
-            except Exception:
-                continue
-            if crudos := cargar(d):
-                return crudos, d.name, "arbol"
+                try:
+                    if not mismo(version.arbol_bioelastic(d.name)):
+                        continue
+                except Exception:
+                    continue
+                if crudos := cargar(d):
+                    return crudos, d.name, caso
     if p.perfiles or p.usa_thinker or p.perfil != "defecto":
         return None, None, None
     propia = version.huella_equivalente(version.huella_percepcion(info["sha"]))
@@ -106,7 +112,7 @@ def informe(info: dict, pruebas, almacen, catalogo, resultados: Path, escala: fl
         if not crudos:
             continue
         from battery import almacen as alm
-        fuente = alm.Almacen(heredado, almacen.dir.parent.parent) if caso == "arbol" else almacen
+        fuente = alm.Almacen(heredado, almacen.dir.parent.parent) if caso in ("arbol", "arbol_equivalente") else almacen
         sel = registro.seleccionar(p, fuente, escala, log=lambda *a: None, calcular=False) if p.configs else None
         ctrl = None
         if sel and sel.get("elegida"):
@@ -116,6 +122,12 @@ def informe(info: dict, pruebas, almacen, catalogo, resultados: Path, escala: fl
         if caso == "arbol":
             f["fuente_resultado"] = (f"medicion@{heredado} (heredado: el árbol bioelastic/ de {info['commit']} es "
                                      f"idéntico, mismo hash git)")
+            f["commit"] = heredado
+        elif caso == "arbol_equivalente":
+            f["fuente_resultado"] = (f"medicion@{heredado} (heredado: el árbol bioelastic/ de {info['commit']} es "
+                                     f"equivalente según results/bateria/equivalencias.json: percepción idéntica bit "
+                                     f"a bit y las pruebas del Thinker y de perfiles de opciones idénticas a escala "
+                                     f"reducida)")
             f["commit"] = heredado
         elif caso == "percepcion":
             f["fuente_resultado"] = (f"medicion@{heredado} (heredado: la percepción de {info['commit']} es la misma, "
@@ -130,18 +142,20 @@ def informe(info: dict, pruebas, almacen, catalogo, resultados: Path, escala: fl
             raise RuntimeError(f"fila inválida {f['prueba']}/{f['variante']}: {err}")
     perfil = esquema.perfil(filas, catalogo)
     otros = {po: esquema.perfil(filas, catalogo, po) for po in esquema.perfiles_presentes(filas)[1:]}
+    especies = esquema.por_especie(filas)
     import numpy
     out = dict(meta=dict(commit=info["commit"], sha=info["sha"], sucio=info["sucio"], escala=escala,
                          fecha=time.strftime("%Y-%m-%d %H:%M:%S"), python=platform.python_version(),
                          numpy=numpy.__version__, catalogo=dict(estado=catalogo.get("estado"),
                                                                 actualizado=catalogo.get("actualizado")),
                          convenciones=catalogo["convenciones"]),
-               perfil=perfil, perfiles_de_opciones=otros, filas=filas)
+               perfil=perfil, perfiles_de_opciones=otros, por_especie=especies, filas=filas)
     nombre = f"bateria_{info['commit']}"
     esquema.escribir_json(out, resultados / f"{nombre}.json")
     esquema.escribir_csv(filas, resultados / f"{nombre}.csv")
     esquema.escribir_perfil_csv([perfil, *otros.values()], resultados / f"{nombre}_perfil.csv")
     esquema.escribir_perfiles_csv(filas, resultados / f"{nombre}_perfiles_thinker.csv")
+    esquema.escribir_especies_csv(especies, resultados / f"{nombre}_especies.csv")
     log(esquema.tabla(filas))
     log("")
     for tipo in ("equivalentes", "todas"):
@@ -161,6 +175,11 @@ def informe(info: dict, pruebas, almacen, catalogo, resultados: Path, escala: fl
                 log(f"  promedio entre dimensiones (convención): {g['min']:.2f}"
                     + ("" if f"{g['max']:.2f}" == f"{g['min']:.2f}" else f" a {g['max']:.2f}")
                     + f", {g['dimensiones']} de {g['de']} dimensiones")
+    log("perfil por especie (sólo comparaciones equivalentes, misma métrica, opciones por defecto):")
+    for esp, dims in especies["por_dimension"].items():
+        for d, v in dims.items():
+            log(f"  {esp:16s} {d:28s} {v['min']:.2f}" + ("" if f"{v['max']:.2f}" == f"{v['min']:.2f}" else f" a {v['max']:.2f}")
+                + f"  ({', '.join(x['prueba'] for x in v['pruebas'])})")
     log(f"\n-> {resultados / (nombre + '.json')}")
     return out
 

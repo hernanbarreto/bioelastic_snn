@@ -1,7 +1,7 @@
 {
   "esquema": 1,
-  "estado": "verificado para las corridas de la batería sobre v0.3-dev 80a7870, 8fb949e, 332ce43, a0b909b y dbc5d4b; lo que falta está en `pendiente` de cada prueba",
-  "actualizado": "2026-11-27",
+  "estado": "verificado para las corridas de la batería sobre v0.3-dev 80a7870, 8fb949e, 332ce43, a0b909b, dbc5d4b y 8c85da2 (pruebas de abejas agregadas el 2026-12-03); lo que falta está en `pendiente` de cada prueba",
+  "actualizado": "2026-12-03",
   "convenciones": {
     "indice_normalizado": "(red - azar) / (referencia - azar), sin recortar a [0, 1]; la referencia es la entrada marcada en `referencia_indice`",
     "verificacion": {
@@ -132,14 +132,14 @@
       "referencia_indice": null,
       "humano": [],
       "animales": [
-        {"id": "giurfa2001_abejas", "especie": "abeja", "valor": 0.75, "tipo_valor": "aproximado", "cualitativo": "aprenden la regla y la transfieren a estímulos nuevos y a otra modalidad sensorial", "cita": "Giurfa, Zhang, Jenett, Menzel & Srinivasan (2001), Nature 410:930 (resumen); el promedio poblacional en pruebas y transferencias, «alrededor de 75 %», y los 60 ensayos de entrenamiento se leyeron en Cope et al. (2018), PLoS Comput. Biol. 14:e1006435", "url": "https://eprints.whiterose.ac.uk/id/eprint/137143/1/journal.pcbi.1006435.pdf", "url_original": "https://www.doi.org/10.1038/35073582", "verificacion": "secundaria", "nota": "los porcentajes por experimento del original están en figuras y no se pudieron leer", "releida": "2026-11-26"},
+        {"id": "giurfa2001_abejas", "especie": "abeja", "valor": 0.75, "tipo_valor": "aproximado", "cualitativo": "aprenden la regla y la transfieren a estímulos nuevos y a otra modalidad sensorial", "cita": "Giurfa, Zhang, Jenett, Menzel & Srinivasan (2001), Nature 410:930 (resumen); el promedio poblacional en pruebas y transferencias, «alrededor de 75 %», y los 60 ensayos de entrenamiento se leyeron en Cope et al. (2018), PLoS Comput. Biol. 14:e1006435", "url": "https://eprints.whiterose.ac.uk/id/eprint/137143/1/journal.pcbi.1006435.pdf", "url_original": "https://www.doi.org/10.1038/35073582", "verificacion": "secundaria", "nota": "otro protocolo (igualación demorada a la muestra con dos estímulos), no comparable con el de esta prueba; las cifras por experimento del original, leídas en su texto, están en la prueba dmts_abejas", "releida": "2026-12-03"},
         {"id": "katz2010_8figuras", "especie": "mono rhesus, mono capuchino y paloma", "valor": 0.5, "tipo_valor": "cualitativo", "conjunto": 8, "cualitativo": "con el conjunto inicial de 8 figuras ninguna de las tres especies transfiere a figuras nuevas", "cita": "Katz, Sturz & Wright (2010), Behav. Processes 83:172, que resume a Katz, Wright & Bachevalier (2002), Wright, Rivera, Katz & Bachevalier (2003) y Katz & Wright (2006)", "url": "https://core.ac.uk/download/229167949.pdf", "verificacion": "secundaria", "releida": "2026-11-26"},
         {"id": "wright2016_monos_palomas", "especie": "mono rhesus y capuchino (64 a 128 figuras), paloma (256 figuras)", "valor": null, "tipo_valor": "cualitativo", "cualitativo": "la transferencia a figuras nuevas iguala a la línea de base entre 64 y 128 figuras en monos (como en cascanueces) y con un conjunto algo mayor, 256, en palomas", "cita": "Wright, Magnotti, Katz, Leonard & Kelly (2016), J. Exp. Anal. Behav. 105:76, resumen (compara con monos rhesus, capuchinos y palomas)", "url": "https://pubmed.ncbi.nlm.nih.gov/26615450/", "verificacion": "primaria (resumen)", "releida": "2026-11-26", "nota": "antes citaba a Nakamura et al. (PMC4259154), que no se pudo releer"},
         {"id": "katz2010_reduccion", "especie": "paloma (ya entrenada con 1 024 figuras, conjunto reducido a 8)", "valor": 0.758, "tipo_valor": "media", "conjunto": 8, "cita": "Katz, Sturz & Wright (2010), Behav. Processes 83:172", "url": "https://core.ac.uk/download/229167949.pdf", "verificacion": "primaria", "nota": "transferencia 25,8 puntos sobre el azar; línea de base 93,6 %", "releida": "2026-11-26"},
         {"id": "wright2016_cascanueces", "especie": "cascanueces de Clark", "valor": null, "tipo_valor": "cualitativo", "cualitativo": "transferencia parcial ya con 8 figuras y plena con 128", "cita": "«Concept learning set-size functions for Clark's nutcrackers» (2016), J. Exp. Anal. Behav. 105:76, resumen", "url": "https://pubmed.ncbi.nlm.nih.gov/26615450/", "verificacion": "primaria", "releida": "2026-11-26"}
       ],
       "maquinas": [],
-      "pendiente": ["porcentajes de transferencia por experimento de Giurfa et al. (2001): sin referencia verificada (figuras)", "porcentajes de base y transferencia por tamaño de conjunto en monos (Katz et al. 2002): sin referencia verificada (figuras)", "humanos con el mismo procedimiento: sin referencia verificada"]
+      "pendiente": ["porcentajes de base y transferencia por tamaño de conjunto en monos (Katz et al. 2002): sin referencia verificada (figuras)", "humanos con el mismo procedimiento: sin referencia verificada"]
     },
     "scan": {
       "nombre": "SCAN: composición de instrucciones (divisiones simple, jump y longitud)",
@@ -427,9 +427,86 @@
       "animales": [],
       "maquinas": [],
       "pendiente": ["cifras publicadas de Split-Fashion incremental por clases: sin referencia verificada (la rama consolidacion cita a Sokar et al. 2021, que la batería no leyó)", "no hay referencia humana ni animal"]
+    },
+    "dmts_abejas": {
+      "nombre": "Igualación demorada a la muestra con transferencia a otra clase de estímulos (abejas)",
+      "dimension": "conceptos_abstractos",
+      "corre": "medicion",
+      "metrica": "proporción de elecciones del estímulo igual a la muestra en la transferencia sin premio",
+      "azar": {"valor": 0.5, "derivacion": "dos brazos del laberinto, uno con el estímulo igual a la muestra"},
+      "protocolo_publicado": "Laberinto en Y: una muestra sin premio en la entrada y, adentro, dos estímulos, uno igual a la muestra (con sacarosa); la muestra cambia entre visitas. Experimento 1: entrenamiento con discos azul y amarillo y transferencia sin premio a rejillas blanco y negro vertical y horizontal; experimento 2: al revés. 60 ensayos de entrenamiento (leído en la revisión de Giurfa 2021). Experimento 3: rejillas radial y circular con transferencia a rejillas orientadas; experimento 4: olores (limón y mango) con transferencia a colores; 5 y 6: no igualación.",
+      "datos": {"fuente": "generado por la batería: discos de color y rejillas de 28 x 28"},
+      "referencia_indice": null,
+      "humano": [],
+      "animales": [
+        {"id": "giurfa2001_exp1", "especie": "abeja", "valor": 0.7565, "tipo_valor": "media", "cita": "Giurfa, Zhang, Jenett, Menzel & Srinivasan (2001), Nature 410:930, experimento 1: en la transferencia a las rejillas eligen la igual a la muestra 76,3 % (n = 91, P < 0,001) con la muestra vertical y 75,0 % (n = 70, P < 0,001) con la horizontal; el valor es la media de las dos cifras", "url": "https://www.researchgate.net/publication/234291591_The_concepts_of_sameness%27_and_difference%27_in_an_insect", "url_original": "https://www.doi.org/10.1038/35073582", "verificacion": "primaria", "nota": "texto del original leído en los fragmentos del texto completo que indexa el buscador (ResearchGate); la página de Nature tiene sólo el resumen. n son elecciones sumadas de varias abejas, no abejas", "protocolo": "entrenadas con los colores, probadas con las rejillas", "releida": "2026-12-03"},
+        {"id": "giurfa2001_exp2", "especie": "abeja", "valor": 0.663, "tipo_valor": "media", "cita": "Giurfa et al. (2001), experimento 2: en la transferencia a los colores eligen el igual a la muestra 67,3 % (n = 78, P < 0,005) con la muestra azul y 65,3 % (n = 85, P < 0,005) con la amarilla; el valor es la media de las dos cifras", "url": "https://www.researchgate.net/publication/234291591_The_concepts_of_sameness%27_and_difference%27_in_an_insect", "url_original": "https://www.doi.org/10.1038/35073582", "verificacion": "primaria", "nota": "texto del original leído en los fragmentos del texto completo que indexa el buscador (ResearchGate); la página de Nature tiene sólo el resumen. n son elecciones sumadas de varias abejas, no abejas", "protocolo": "entrenadas con las rejillas, probadas con los colores", "releida": "2026-12-03"},
+        {"id": "giurfa2001_modalidad", "especie": "abeja", "valor": null, "tipo_valor": "cualitativo", "cualitativo": "entrenadas a igualar olores (limón y mango) transfieren la regla a colores (experimento 4)", "cita": "Giurfa et al. (2001), resumen y texto del experimento 4", "url": "https://www.researchgate.net/publication/234291591_The_concepts_of_sameness%27_and_difference%27_in_an_insect", "url_original": "https://www.doi.org/10.1038/35073582", "verificacion": "primaria", "nota": "texto del original leído en los fragmentos del texto completo que indexa el buscador (ResearchGate); la página de Nature tiene sólo el resumen. n son elecciones sumadas de varias abejas, no abejas", "releida": "2026-12-03"}
+      ],
+      "maquinas": [],
+      "pendiente": ["experimento 4 (olores a colores) y 5 y 6 (no igualación): porcentajes sin referencia verificada", "experimento 3: se leyeron fragmentos (adquisición 78,0 %, n = 477, y 77,7 %, n = 491; 63,9 %, n = 119, con la muestra de −45°) sin el contexto completo: no se usan", "cantidad de abejas por experimento y duración de la demora: no se leyeron"]
+    },
+    "numerosidad_cero": {
+      "nombre": "Menos que / más que con 1 a 4 elementos y el conjunto vacío (abejas)",
+      "dimension": "conceptos_abstractos",
+      "corre": "medicion",
+      "metrica": "proporción de elecciones correctas según la regla aprendida, en cada prueba sin premio",
+      "azar": {"valor": 0.5, "derivacion": "dos estímulos"},
+      "protocolo_publicado": "Laberinto en Y, abejas marcadas una por una, condicionamiento diferencial apetitivo-aversivo (sacarosa y quinina) a «menos que» o «más que» con cuadrados blancos con 1 a 4 elementos negros (experimento 1, 10 abejas por grupo). Pruebas sin premio: aprendizaje con estímulos nuevos de 1 a 4, transferencia a 5 contra 2 o 3 y el cuadrado vacío contra uno con elementos. Experimento 2 (25 abejas, «menos que» sin el 1 en el entrenamiento): 1 contra 0 y conflicto 2 contra 0. Experimento 3: efecto de distancia con 0 a 6.",
+      "datos": {"fuente": "generado por la batería: cuadrados blancos de 28 x 28 con elementos negros"},
+      "referencia_indice": null,
+      "humano": [],
+      "animales": [
+        {"id": "howard2018_exp1_menor_cero", "especie": "abeja", "valor": 0.64, "tipo_valor": "media", "cita": "Howard, Avarguès-Weber, Garcia, Greentree & Dyer (2018), Science 360:1124, experimento 1: entrenadas a «menos que», eligen el estímulo vacío 64,0 ± 5,4 % (z = 2,795, P = 0,005, n = 10)", "url": "https://www.science.org/doi/full/10.1126/science.aar4975", "verificacion": "primaria", "nota": "leído en los fragmentos del texto completo de la revista que muestra el buscador (la página no se pudo abrir y los datos de Dryad están bloqueados por el proxy); «±» como en el artículo", "releida": "2026-12-03"},
+        {"id": "howard2018_exp1_mayor_cero", "especie": "abeja", "valor": 0.745, "tipo_valor": "media", "cita": "Howard et al. (2018), experimento 1: entrenadas a «más que», eligen el estímulo con elementos 74,5 ± 2,6 %", "url": "https://www.science.org/doi/full/10.1126/science.aar4975", "verificacion": "primaria", "nota": "leído en los fragmentos del texto completo de la revista que muestra el buscador (la página no se pudo abrir y los datos de Dryad están bloqueados por el proxy); «±» como en el artículo", "releida": "2026-12-03"},
+        {"id": "howard2018_exp1_menor_transf", "especie": "abeja", "valor": 0.68, "tipo_valor": "media", "cita": "Howard et al. (2018), experimento 1: 5 contra 2 o 3, grupo «menos que» 68,0 ± 5,0 % (z = 3,411, P < 0,001, n = 10)", "url": "https://www.science.org/doi/full/10.1126/science.aar4975", "verificacion": "primaria", "nota": "leído en los fragmentos del texto completo de la revista que muestra el buscador (la página no se pudo abrir y los datos de Dryad están bloqueados por el proxy); «±» como en el artículo", "releida": "2026-12-03"},
+        {"id": "howard2018_exp1_mayor_transf", "especie": "abeja", "valor": 0.75, "tipo_valor": "media", "cita": "Howard et al. (2018), experimento 1: 5 contra 2 o 3, grupo «más que» 75,0 ± 3,9 % (z = 5,333, P < 0,001, n = 10)", "url": "https://www.science.org/doi/full/10.1126/science.aar4975", "verificacion": "primaria", "nota": "leído en los fragmentos del texto completo de la revista que muestra el buscador (la página no se pudo abrir y los datos de Dryad están bloqueados por el proxy); «±» como en el artículo", "releida": "2026-12-03"},
+        {"id": "howard2018_exp1_mayor_aprendizaje", "especie": "abeja", "valor": 0.755, "tipo_valor": "media", "cita": "Howard et al. (2018), experimento 1: prueba de aprendizaje con estímulos nuevos de 1 a 4, grupo «más que» 75,5 ± 3,3 % (z = 6,556, P < 0,001, n = 10)", "url": "https://www.science.org/doi/full/10.1126/science.aar4975", "verificacion": "primaria", "nota": "leído en los fragmentos del texto completo de la revista que muestra el buscador (la página no se pudo abrir y los datos de Dryad están bloqueados por el proxy); «±» como en el artículo", "releida": "2026-12-03"},
+        {"id": "howard2018_exp2_uno_cero", "especie": "abeja", "valor": 0.63, "tipo_valor": "media", "cita": "Howard et al. (2018), experimento 2 (n = 25, sin el 1 en el entrenamiento): 1 contra 0, eligen el 0 63,0 ± 2,9 % (z = 4,23, P < 0,001)", "url": "https://www.science.org/doi/full/10.1126/science.aar4975", "verificacion": "primaria", "nota": "leído en los fragmentos del texto completo de la revista que muestra el buscador (la página no se pudo abrir y los datos de Dryad están bloqueados por el proxy); «±» como en el artículo", "releida": "2026-12-03"},
+        {"id": "howard2018_exp2_conflicto", "especie": "abeja", "valor": 0.562, "tipo_valor": "media", "cita": "Howard et al. (2018), experimento 2: 2 (siempre premiado en el entrenamiento) contra 0, eligen el 0 56,2 ± 3,4 % (z = 1,64, P = 0,101): no difiere del azar", "url": "https://www.science.org/doi/full/10.1126/science.aar4975", "verificacion": "primaria", "nota": "leído en los fragmentos del texto completo de la revista que muestra el buscador (la página no se pudo abrir y los datos de Dryad están bloqueados por el proxy); «±» como en el artículo", "releida": "2026-12-03"},
+        {"id": "howard2018_exp3_distancia", "especie": "abeja", "valor": null, "tipo_valor": "cualitativo", "cualitativo": "más exactas con 0 contra 5 y 0 contra 6 que con 0 contra 1: efecto de distancia numérica", "cita": "Howard et al. (2018), experimento 3", "url": "https://www.science.org/doi/full/10.1126/science.aar4975", "verificacion": "primaria", "nota": "leído en los fragmentos del texto completo de la revista que muestra el buscador (la página no se pudo abrir y los datos de Dryad están bloqueados por el proxy); «±» como en el artículo", "releida": "2026-12-03"}
+      ],
+      "maquinas": [],
+      "pendiente": ["prueba de aprendizaje del grupo «menos que» y cantidad de elecciones de entrenamiento: no se leyeron", "rango de entrenamiento del experimento 2: no se leyó (la batería no lo corre)", "controles de área y perímetro de los estímulos: no se leyeron"]
+    },
+    "arriba_abajo_distinto": {
+      "nombre": "Dos conceptos a la vez: arriba/abajo (o izquierda/derecha) y distinto (abejas)",
+      "dimension": "conceptos_abstractos",
+      "corre": "medicion",
+      "metrica": "proporción de elecciones de la relación espacial premiada con figuras nuevas",
+      "azar": {"valor": 0.5, "derivacion": "dos brazos del laberinto"},
+      "protocolo_publicado": "Laberinto en Y; en cada brazo, dos figuras distintas una arriba de la otra o una al lado de la otra; una relación con sacarosa 1 M y la otra con quinina 60 mM. 6 figuras acromáticas y 6 discos de color; 4 para el entrenamiento (los 6 pares, 5 veces cada uno: 30 ensayos) y 2 para las pruebas. Experimento 1: transferencia con figuras nuevas; 2: dos figuras contra una barra grande con la orientación de la relación; 3: distintas contra iguales en cada relación y conflicto (iguales en la relación premiada contra distintas en la otra).",
+      "datos": {"fuente": "generado por la batería"},
+      "referencia_indice": null,
+      "humano": [],
+      "animales": [
+        {"id": "avargues2012_transfer", "especie": "abeja", "valor": null, "tipo_valor": "cualitativo", "cualitativo": "con figuras nuevas eligen la relación premiada por encima del azar (P < 0,001 en los dos grupos, n = 5 por grupo)", "cita": "Avarguès-Weber, Dyer, Combe & Giurfa (2012), PNAS 109:7481, experimento 1", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3358847", "verificacion": "primaria", "nota": "los porcentajes están sólo en las figuras 1 a 3", "releida": "2026-12-03"},
+        {"id": "avargues2012_barra", "especie": "abeja", "valor": null, "tipo_valor": "cualitativo", "cualitativo": "prefieren dos figuras en la relación premiada a una barra grande (P < 0,001); con la relación castigada contra la barra no hay preferencia: no usan la orientación global", "cita": "Avarguès-Weber et al. (2012), experimento 2", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3358847", "verificacion": "primaria", "releida": "2026-12-03"},
+        {"id": "avargues2012_diferencia", "especie": "abeja", "valor": null, "tipo_valor": "cualitativo", "cualitativo": "prefieren las figuras distintas a las iguales en la relación premiada y también en la castigada (P < 0,01, n = 4 por grupo)", "cita": "Avarguès-Weber et al. (2012), experimento 3, pruebas 1 y 2", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3358847", "verificacion": "primaria", "releida": "2026-12-03"},
+        {"id": "avargues2012_conflicto", "especie": "abeja", "valor": null, "tipo_valor": "cualitativo", "cualitativo": "iguales en la relación premiada contra distintas en la castigada: sin preferencia (NS)", "cita": "Avarguès-Weber et al. (2012), experimento 3, prueba 3", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3358847", "verificacion": "primaria", "releida": "2026-12-03"}
+      ],
+      "maquinas": [],
+      "pendiente": ["porcentajes de cada prueba y curva de adquisición: sólo en figuras (sin referencia verificada)"]
+    },
+    "contar_marcas": {
+      "nombre": "Contar marcas en el camino al premio (abejas)",
+      "dimension": "conceptos_abstractos",
+      "corre": "medicion",
+      "metrica": "marca después de la cual la abeja busca el premio",
+      "azar": {"valor": null, "derivacion": "depende de la cantidad de marcas del túnel (no se leyó)"},
+      "protocolo_publicado": "Abejas marcadas vuelan por un túnel con marcas a intervalos; el premio está después de una cantidad fija de marcas (1 a 4) y la distancia cambia entre visitas; en la prueba se saca el premio y se registra dónde buscan; también con marcas nuevas.",
+      "datos": {"fuente": "no aplicable hoy"},
+      "referencia_indice": null,
+      "humano": [],
+      "animales": [
+        {"id": "dacke2008", "especie": "abeja", "valor": null, "tipo_valor": "cualitativo", "cualitativo": "llevan la cuenta de las marcas que pasan mientras no sean más de cuatro, también con marcas que nunca vieron; el conteo es secuencial", "cita": "Dacke & Srinivasan (2008), Anim. Cogn. 11:683, resumen", "url": "https://lup.lub.lu.se/record/1247113", "verificacion": "primaria (resumen)", "releida": "2026-12-03"}
+      ],
+      "maquinas": [],
+      "pendiente": ["porcentajes de búsqueda por marca: sin referencia verificada (el texto completo es de pago)"]
     }
   },
   "registro_verificacion": {
+    "abejas_2026_12_03": {"quien": "agente de medición", "leido": ["Giurfa et al. 2001: experimentos 1 y 2 en el texto del original (fragmentos indexados de ResearchGate); el 60 de los ensayos de entrenamiento, en la revisión de Giurfa 2021 (PMC8772047)", "Howard et al. 2018: experimentos 1 y 2 en el texto de la revista (fragmentos indexados de science.org)", "Avarguès-Weber et al. 2012: texto completo en PMC3358847 (los porcentajes están sólo en figuras)", "Dacke & Srinivasan 2008: resumen (lup.lub.lu.se)"], "no_se_pudo_releer": ["nature.com/articles/35073582 y pnas.org: de pago o sin acceso", "science.org: la página no abrió; datos de Dryad (doi:10.5061/dryad.7187rf5) bloqueados por el proxy (403)", "copias del PDF de Howard et al. 2018 fuera de la revista: no se usaron"]},
     "fecha": "2026-11-26",
     "quien": "agente de medición (continúa el catálogo del agente anterior, 18:45-19:08)",
     "metodo": "cada cifra marcada con `releida` se volvió a leer en línea (WebFetch/WebSearch) o se recalculó de los datos publicados; se corrigió lo que no coincidía",

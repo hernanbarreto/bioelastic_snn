@@ -414,6 +414,26 @@ def test_equivalencias_de_percepcion(tmp_path, monkeypatch):
     f.write_text(json.dumps({"percepcion": {"pX": {"igual_a": "pY"}, "pY": {"igual_a": "pX"}}}))
     assert version.huella_equivalente("pX") in ("pX", "pY")            # un ciclo no cuelga
     assert version.huella_percepcion("HEAD") == version.huella_percepcion("HEAD")
+    f.write_text(json.dumps({"arbol": {"tC": {"igual_a": "tB"}, "tB": {"igual_a": "tA"}}}))
+    assert version.arbol_equivalente("tC") == "tA" and version.arbol_equivalente("tZ") == "tZ"
+    assert version.huella_equivalente("pC") == "pC"                    # las dos tablas no se mezclan
+
+
+def test_comparar_pruebas_ignora_tiempos(tmp_path):
+    from battery import identidad
+    a, b = almacen.Almacen("aaa", tmp_path), almacen.Almacen("bbb", tmp_path)
+    for alm_, seg in ((a, 1.0), (b, 9.0)):
+        alm_.guardar("x__v", 0, dict(puntaje=0.5, segundos=seg, medidas=dict(m=[1, 2], segundos=seg)))
+    r = identidad.comparar_pruebas("aaa", "bbb", tmp_path)
+    assert r["identico"] and r["archivos"] == 1
+    b.guardar("x__v", 0, dict(puntaje=0.6, segundos=1.0, medidas=dict(m=[1, 2])))
+    assert identidad.comparar_pruebas("aaa", "bbb", tmp_path)["distintos"] == ["x__v/s0.json"]
+    b.guardar("y__v", 0, dict(puntaje=0.5))
+    assert identidad.comparar_pruebas("aaa", "bbb", tmp_path)["solo_en_uno"] == ["y__v/s0.json"]
+    assert not identidad.comparar_pruebas("aaa", "zzz", tmp_path)["identico"]
+    ps = [p for p in registro.pruebas() if identidad.no_cubiertas(p)]
+    assert any(p.usa_thinker for p in ps) and any(p.perfil == "metacog" for p in ps)
+    assert not any(p.clave == "omniglot__imagenes" for p in ps)
 
 
 def test_perfiles_del_thinker():
@@ -426,3 +446,64 @@ def test_perfiles_del_thinker():
         assert all(all(v[k] == PERFILES["R3"][k] for k in PERFILES["R3"]) for v in r3.configs.values())
         assert next(iter(ps[base + "+R3+ts"].configs.values()))["task_sets"] is True
     assert ps["auroc_tipo2__imagenes+metacog"].configs["cal"]["metacog"]
+
+
+# ---------------------------------------------------------------- abejas y perfil por especie
+def test_estimulos_de_abejas():
+    from scipy.ndimage import label
+    from battery import abejas
+    rng = np.random.default_rng(0)
+    for n in range(7):
+        for _ in range(20):
+            img = abejas.numerosidad(rng, n)
+            assert img.shape == (28, 28, 1) and label(img[..., 0] == 0)[1] == n
+    az, am = abejas.ESTIMULOS_DMTS["colores"]
+    v, h = abejas.ESTIMULOS_DMTS["rejillas"]
+    assert az[14, 14].tolist() == [0, 0, 255] and am[14, 14].tolist() == [255, 255, 0]
+    assert (v == v[:1]).all() and (h == h[:, :1]).all() and not (v == h).all()
+    c = abejas.composicion_dmts(az, az, am)
+    assert c.shape == (56, 56, 3) and (c[:28, 14:42] == az).all() and (c[28:, 28:] == am).all()
+    a, _ = abejas.figuras_aw(rng)
+    p = abejas.panel_aw(a[0], a[1], True)
+    assert (p[:14, 7:21] == a[0]).all() and (p[14:, 7:21] == a[1]).all()
+
+
+def test_abejas_reproducibles_y_marcas_no_aplicable():
+    from battery import abejas
+    for f in (abejas.correr_menor, abejas.correr_aw_colores):
+        a = f(1); b = f(1)
+        a.pop("segundos"); b.pop("segundos")
+        assert a == b
+    with pytest.raises(NoAplicable):
+        abejas.correr_marcas(0)
+    ps = {p.clave: p for p in registro.pruebas()}
+    assert ps["dmts_abejas__imagenes_colores_a_rejillas"].equivalente
+    cat = esquema.cargar_catalogo()
+    for p in ps.values():
+        if p.id in ("dmts_abejas", "numerosidad_cero", "arriba_abajo_distinto"):
+            ids = {r["id"] for r in esquema.referencias(cat["pruebas"][p.id])}
+            assert set(p.comparar) <= ids, p.clave
+
+
+def test_perfil_por_especie(tmp_path):
+    cat = _cat_falso()
+    cat["pruebas"]["p1"]["animales"].append({"id": "b", "especie": "abeja", "valor": 0.7, "tipo_valor": "media",
+                                             "verificacion": "primaria", "url": "http://x"})
+    cat["pruebas"]["p1"]["animales"].append({"id": "q", "especie": "abeja", "valor": None,
+                                             "tipo_valor": "cualitativo", "verificacion": "primaria",
+                                             "url": "http://x"})
+    import dataclasses
+    p = dataclasses.replace(_prueba()[0], comparar={"a": "puntaje", "b": "puntaje", "q": "puntaje"})
+    crudos, _, _ = registro.correr(p, almacen.Almacen("c0", tmp_path), 1.0, log=lambda *a: None)
+    f = registro.fila(p, crudos, None, cat, "c0")
+    no_eq = dict(f, equivalente=dict(valor=False), variante="otra")
+    pe = esquema.por_especie([f, no_eq])
+    por = {(c["especie"], c["referencia"]): c for c in pe["comparaciones"]}
+    assert set(por) == {("abeja", "b"), ("paloma", "a"), ("humano", "h")}           # la no equivalente no entra
+    assert por[("abeja", "b")]["indice_min"] == pytest.approx((0.6 - 0.5) / (0.7 - 0.5))
+    assert por[("paloma", "a")]["indice_min"] == pytest.approx((0.6 - 0.5) / (0.45 - 0.5))
+    assert [c["referencia"] for c in pe["cualitativas"]] == ["q"]
+    assert pe["por_dimension"]["abeja"]["d1"]["min"] == pytest.approx(0.5)
+    esquema.escribir_especies_csv(pe, tmp_path / "e.csv")
+    cab = (tmp_path / "e.csv").read_text().splitlines()[0].split(",")
+    assert cab[-3:] == ["humano", "paloma", "abeja"]
