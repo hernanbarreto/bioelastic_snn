@@ -6,7 +6,8 @@ import numpy as np
 
 from bioelastic.thinker import _GLANCE, BACK, FOLLOW, JUDGE, RETURN, SAY, Thinker, _ptr, _Ptr
 
-SER = dict(glance=(-3, 0), ctl=(-4, 4), dwell=24, prior=3.0, xsit=0.3, gist=False, realign=True)
+SER = dict(glance=(-3, 0), ctl=(-4, 4), dwell=24, prior=3.0, xsit=0.3, gist=False, realign=True,
+           imitate=1.0, traj=False, reuse=0.0, far=0.0)          # la versión paso a paso (89da0ae)
 
 
 def _serial(n=10, **kw):
@@ -83,7 +84,7 @@ def test_serial_off_keeps_the_previous_layout():
                             (dict(memory=True, judge=True, prev_io=True, back=True, cogmap=True, modulators=True),
                              (10, 198, 9)),
                             (dict(n_cues=2, memory=True, registers=2), (14, 81, 8))):
-        t = Thinker(10, **kw)
+        t = Thinker(10, serial=False, **kw)
         assert (t.D_content, t.D_state, t._n_act) == (dc, ds, na), kw
         assert RETURN not in t.actions
 
@@ -292,3 +293,40 @@ def test_traj_off_changes_nothing():
     _read(net, [1, 2])
     net.answer(None); net.feedback(target=5)
     assert net._beam is None and net.traj_stats == {}
+
+
+def test_one_network_by_default_serial_with_traj_and_the_rest_unchanged():
+    """Por defecto el modo serial con la imitación de la trayectoria está encendido y se activa por
+    episodio (oración leída y `answer(None)`): una misma red aprende a traducir en orden invertido
+    y, en las respuestas con pregunta, se comporta como sin la opción (mismas respuestas, mismas
+    decisiones y los mismos pesos fuera del bloque serial)."""
+    W = 6
+    rev = lambda seq: [w + W for w in seq[::-1]]                   # noqa: E731
+    net = Thinker(2 * W + 1, seed=0, memory=True, judge=True, copy=False, back=True, max_steps=6, budget=128)
+    assert net.serial and net._traj
+    rng = np.random.default_rng(0)
+    for _ in range(200):
+        net.reset()
+        _translate(net, list(rng.integers(0, W, int(rng.integers(2, 4)))), rev, 2 * W, True)
+    net.plastic = False
+    assert _accuracy(net, rng, rev, W, lengths=(2, 3)) >= 0.9
+
+    def run(**kw):
+        r = np.random.default_rng(16)
+        t = Thinker(16, memory=True, seed=0, **kw)
+        outs = []
+        for _ in range(60):
+            keys = r.permutation(8)[:5]; vals = 8 + r.integers(8, size=4)
+            t.reset()
+            for k, v in zip(keys[:4], vals):
+                t.observe(int(k)); t.observe(int(v)); t.observe(None)
+            q = int(keys[r.integers(4)])
+            outs.append(t.answer(q, explore=True)); t.feedback(target=int(vals[list(keys[:4]).index(q)]))
+        return t, outs
+    off, o_off = run(serial=False)
+    on, o_on = run()
+    assert o_on == o_off and on.blame.tolist() == off.blame.tolist()
+    assert on.decisions[:len(off.decisions)].tolist() == off.decisions.tolist()
+    nz = lambda x: np.sort(x[x != 0])                              # noqa: E731
+    mask = np.ones(on.Wc.shape[1], bool); mask[on.o_ser:on._o_ser_end] = False
+    assert np.array_equal(nz(off.Wc), nz(on.Wc[:, mask]))
