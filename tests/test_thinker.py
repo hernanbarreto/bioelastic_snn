@@ -574,3 +574,24 @@ def test_with_judge_available_input_credit_names_the_misperceived_slot():
     assert th.answer((8, 13)) == 1
     th.feedback(target=6, alternatives=[[3, 5], []])
     assert th.input_credit == [(0, 3)] and th.blamed_inputs == 1
+
+
+def test_emit_after_speak_is_credited_to_the_knowledge_that_spoke():
+    """EMITIR justo después de HABLAR responde con lo que dijo el conocimiento: un error se
+    corrige en ese conocimiento como si hubiera sido DECIR. Sin ese crédito (la versión
+    anterior), un control que responde por ese camino deja el conocimiento sin corregir."""
+    def run(emit_credit):
+        net = Thinker(8, memory=True, speak=True, seed=0, emit_credit=emit_credit)
+        net.Wc[SPEAK, net.o_last + 0] = 50.0                   # al empezar: HABLAR
+        net.Wc[EMIT, net.o_last + 1 + SPEAK] = 50.0           # después de HABLAR: EMITIR
+        for _ in range(12):
+            net.reset()
+            out = net.answer(3)
+            net.feedback(target=5)
+        assert list(net._path) == [SPEAK, EMIT]
+        return out, net._know(net._content((3,)))
+    out, (know, sure) = run(True)
+    assert out == 5 and know == 5 and sure
+    out, (know, sure) = run(False)
+    assert out != 5 and not sure
+
