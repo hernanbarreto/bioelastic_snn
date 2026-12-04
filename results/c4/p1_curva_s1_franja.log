@@ -1,0 +1,14 @@
+fix 250 1 val 0.1 token 0.656 len_ok 0.12 nofin 0.1 50s
+fix 500 1 val 0.23 token 0.664 len_ok 0.28 nofin 0.03 130s
+fix 750 1 val 0.27 token 0.662 len_ok 0.32 nofin 0.03 205s
+fix 1000 1 val 0.17 token 0.631 len_ok 0.17 nofin 0.09 280s
+fix 1250 1 val 0.15 token 0.584 len_ok 0.15 nofin 0.03 355s
+fix 1450 1 val 0.13 token 0.545 len_ok 0.13 nofin 0.15 426s
+roto 250 1 val 0.12 token 0.66 len_ok 0.14 nofin 0.1 49s
+roto 500 1 val 0.2 token 0.671 len_ok 0.24 nofin 0.03 117s
+roto 750 1 val 0.24 token 0.703 len_ok 0.34 nofin 0.02 183s
+roto 1000 1 val 0.42 token 0.788 len_ok 0.44 nofin 0.06 251s
+roto 1250 1 val 0.24 token 0.625 len_ok 0.24 nofin 0.06 309s
+roto 1450 1 val 0.14 token 0.591 len_ok 0.14 nofin 0.13 376s
+
+[exited with code 0]
