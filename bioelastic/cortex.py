@@ -83,13 +83,14 @@ Retroalimentación predictiva (opcional; por defecto la vía es sólo hacia adel
 Los pesos generativos de cada área aprenden a predecir la entrada ascendente *antes* del
 contexto (no su propia predicción).
 
-Lecturas centradas (`center` > 0, opcional; por defecto apagado): la proyección directa y
-los lectores locales de las áreas leen h - mu (regla de covarianza, ver `Readout`), con mu
-la media móvil de su entrada de tasa `center`, que se actualiza al aprender (`teach`) y al
-observar sin etiqueta (`observe`), nunca al evaluar. Sobre el código todo positivo de V1, la
-regla delta sin centrar generaliza una enseñanza casi igual a todas las imágenes (medido en
-`experiments/exp_posterior.py gvot`: g/h ≈ 1.6 en la proyección, contra ≈ 12 en el área de
-asociación); centrada, sólo a las que comparten lo que se aparta de la media.
+Lecturas centradas (`center`, por defecto 0.001; 0 las apaga): la proyección directa y los
+lectores locales de las áreas leen h - mu (regla de covarianza, ver `Readout`), con mu la
+media móvil de su entrada de tasa `center`, estimada en línea con todo lo que la red
+aprende u observa (`teach`, `reinforce`, `observe`; no al sólo evaluar). Sobre el código
+todo positivo de V1, la regla delta sin centrar generaliza una enseñanza casi igual a todas
+las imágenes (medido en `experiments/exp_posterior.py gvot`: g/h ≈ 1.6 en la proyección,
+contra ≈ 12 en el área de asociación); centrada, sólo a las que comparten lo que se aparta
+de la media (con mu estimada sobre 2000 imágenes y 3 anclas por dígito: h ≈ 0).
 
 Paralelismo (`workers` > 1): las áreas de asociación que leen la entrada cruda no
 dependen de las áreas sensoriales, así que su pase y su aprendizaje corren en otro hilo
@@ -132,7 +133,7 @@ class Cortex:
                  seed: int = 0, workers: int = 1, homeostasis: float = 0.0,
                  metacog: dict | None = None, hypercorrection: float = 0.0,
                  hypercorrection_mode: str = "confianza", neuromod: dict | None = None,
-                 feedback: dict | None = None, center: float = 0.0, attention: dict | None = None):
+                 feedback: dict | None = None, center: float = 0.001, attention: dict | None = None):
         self._config = dict(input_shape=input_shape, n_outputs=int(n_outputs),
                             areas=[dict(a) for a in areas], heads=[],
                             projection=projection, replay=float(replay),
@@ -318,10 +319,11 @@ class Cortex:
         # Lecturas lineales centradas (regla de covarianza, ver `Readout`): la proyección y los
         # lectores locales de las áreas leen h - mu, con mu la media móvil de su entrada.
         self.center = float(center)
+        self._config["center"] = self.center
         if self.center > 0.0:
-            self._config["center"] = self.center
             for r in self._linear_readouts():
-                r.set_center(self.center)
+                if r.rule == "delta" and r.recon_lock <= 0.0:   # (las otras reglas no se centran)
+                    r.set_center(self.center)
         self._V = None; self.pred = 0; self._pv = None
         self.umbral = np.zeros(self.C, dtype=np.float32)          # homeostasis de las salidas
         self.workers = int(workers)    # hilos (no es parte del modelo: no se guarda)
@@ -837,10 +839,12 @@ class Cortex:
     def _readouts(self):
         return [h.readout for h in self.heads] + ([self.proj] if self.proj is not None else [])
 
-    def _linear_readouts(self):
-        """Lecturas lineales sobre el código de las áreas: la proyección y los lectores locales."""
+    def _linear_readouts(self, centered: bool = False):
+        """Lecturas lineales sobre el código de las áreas: la proyección y los lectores locales
+        (con `centered`, sólo las que están centradas)."""
         out = [self.proj] if self.proj is not None else []
-        return out + [a.clf for a in self.areas if a.local is not None]
+        out = out + [a.clf for a in self.areas if a.local is not None]
+        return [r for r in out if r.mu is not None] if centered else out
 
     def _gained(self, g: float, fn, grow: bool = False):
         """Corre `fn` con la tasa de las lecturas multiplicada por `g` (y, con `grow`, con
@@ -951,7 +955,7 @@ class Cortex:
             if slow_lr != 1.0:
                 kw["lr_scale"] = slow_lr
             self.proj.learn(*self._pv, target, p=pp, **kw)
-            if self.center > 0.0:
+            if self.proj.mu is not None:
                 self.proj.track(*self._pv)
             if self.replay > 0.0:
                 self._replay_debt += self.replay
@@ -1468,6 +1472,9 @@ class Cortex:
     def _reinforce(self, reward: float):
         self._adapt_thresholds()
         p = self._p()
+        if self.center > 0.0:                                 # la media también sigue lo que se refuerza
+            for a in self.areas:
+                a.track_reader()
         one = lambda i: self.heads[i].reinforce(reward, pred=self.pred, p=p)
         done = self._learn_areas_and(one)
         for i in range(len(self.heads)):
@@ -1475,11 +1482,13 @@ class Cortex:
                 one(i)
         if self.proj is not None:
             self.proj.learn_reward(*self._pv, self.pred, reward, p=p)
+            if self.proj.mu is not None:
+                self.proj.track(*self._pv)
 
     def observe(self, x):
         self.forward(x)
         if self.center > 0.0:                                 # la media de las lecturas centradas
-            if self.proj is not None and self._pv is not None:
+            if self.proj is not None and self.proj.mu is not None and self._pv is not None:
                 self.proj.track(*self._pv)
             for a in self.areas:
                 a.track_reader()
@@ -1567,7 +1576,7 @@ class Cortex:
             out.update(proj_W=self.proj.W, proj_count=self.proj.count,
                        proj_baseline=np.float64(self.proj.baseline))
         if self.center > 0.0:
-            for i, r in enumerate(self._linear_readouts()):
+            for i, r in enumerate(self._linear_readouts(centered=True)):
                 out[f"center_mu{i}"] = r.mu; out[f"center_n{i}"] = np.int64(r.mu_updates)
         if self.beta is not None:
             out["beta"] = self.beta
@@ -1597,7 +1606,7 @@ class Cortex:
                 net.proj.baseline = float(z["proj_baseline"])
             net.replays = int(z["meta"][0])
             if net.center > 0.0:
-                for i, r in enumerate(net._linear_readouts()):
+                for i, r in enumerate(net._linear_readouts(centered=True)):
                     if f"center_mu{i}" in z.files:
                         r.mu = z[f"center_mu{i}"].copy(); r.mu_updates = int(z[f"center_n{i}"])
             if net.att is not None:
