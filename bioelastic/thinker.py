@@ -532,13 +532,18 @@ class Thinker:
         self.serial = bool(serial) and memory
         # valores por defecto: los de mini-SCAN (composición 2), con la imitación de la trayectoria
         sc = dict(glance=(-3, 0), ctl=(-4, 4), dwell=10, ret=True, gist=False, prior=3.0, xsit=0.3, realign=True,
-                  imitate=3.0, traj=True, beam=2, reuse=1.0, far=0.5)
+                  imitate=3.0, traj=True, beam=2, reuse=1.0, far=0.5, fit_rounds=5)
         sc.update(serial if isinstance(serial, dict) else {})
         self._sc = sc
         self._glances = [r for r in range(int(sc["glance"][0]), int(sc["glance"][1]) + 1) if r != 0] if self.serial else []
+        # recordar@r: decir el significado que las demostraciones del episodio le dan a la palabra a
+        # distancia r del ancla (memoria episódica; ver `demo`)
+        self._recalls = ([0] + self._glances) if self.serial else []
+        self._a_rec = _GLANCE + len(self._glances)
         if self.serial:
             acts += ([RETURN] if sc["ret"] else []) + [_GLANCE + k for k in range(len(self._glances))]
-        self._n_act = (_GLANCE + len(self._glances)) if self.serial else _N_ACTIONS + (1 if self.back else 0)
+            acts += [self._a_rec + k for k in range(len(self._recalls))]
+        self._n_act = (self._a_rec + len(self._recalls)) if self.serial else _N_ACTIONS + (1 if self.back else 0)
         self.actions = np.array(acts)
         # contenido (lo que ve la memoria de largo plazo): foco | registros. El recuerdo no
         # entra: para usarlo hay que copiarlo o llevarlo al foco (acciones del control).
@@ -588,6 +593,8 @@ class Thinker:
             self._o_ser2 = self._o_cls + (self._cw[1] - self._cw[0] + 1) * 2 * (self._sdmax + 1)
             self._o_vis = self._o_ser2 + (self._sdmax + 1) + 2 + 3 + (N if sc["gist"] else 0)
             o = self._o_vis + (N + 2) * 4
+            self._o_epi = o                                # ¿la palabra tiene significado en las demostraciones?
+            o += (self._cw[1] - self._cw[0] + 1) * 2 * (self._sdmax + 1)
         self._o_ser_end = o
         self._mapc = 0
         if self.cogmap:
@@ -650,6 +657,9 @@ class Thinker:
         self._sent: list = []                              # modo serial: la oración que se está leyendo
         self._instr: tuple = ()                            # la última oración completa (la consigna)
         self._ptr = None                                   # puntero persistente (un `_Ptr`) o None
+        self._demos: list = []                             # demostraciones del episodio (ver `demo`)
+        self._ep_mean: dict = {}                           # palabra -> símbolo, según las demostraciones
+        self._Wf = None                                    # pesos rápidos del control (duran el episodio)
         # imitación de la trayectoria entera del episodio (`serial["traj"]`, ver `_traj_step`)
         self._traj = bool(self.serial and sc.get("traj", False))
         self._beam = None                                  # hipótesis de alineación del episodio
@@ -695,11 +705,74 @@ class Thinker:
         return bool(np.any((i >= self.o_ser) & (i < self._o_ser_end)))
 
     def _glance_of(self, a: int) -> int:
-        """Distancia al ancla de la palabra sobre la que dice la acción `a` (DECIR: 0)."""
+        """Distancia al ancla de la palabra sobre la que dice (o recuerda) la acción `a` (DECIR: 0)."""
+        if self._is_recall(a):
+            return self._recalls[a - self._a_rec]
         return 0 if a == SAY else self._glances[a - _GLANCE]
 
     def _is_say(self, a: int) -> bool:
-        return a == SAY or (self.serial and a >= _GLANCE)
+        return a == SAY or (self.serial and _GLANCE <= a < self._a_rec)
+
+    def _is_recall(self, a: int) -> bool:
+        return self.serial and a >= self._a_rec
+
+    def _says_word(self, a: int) -> bool:
+        """DECIR, una mirada o recordar: la respuesta sale de una palabra de la oración."""
+        return self._is_say(a) or self._is_recall(a)
+
+    # ------------------------------------------------------------------ demostraciones del episodio
+    def demo(self, words, outputs):
+        """Una demostración: una instrucción y lo que produjo (los ejemplos de estudio de Lake y
+        Baroni, 2023). Queda en la memoria episódica del episodio: da el significado de una palabra
+        (`_ep_meaning`) y, alineada con la misma búsqueda que `traj`, una trayectoria que el control
+        imita en pesos rápidos que duran el episodio (`_demo_fit`). Con los pesos lentos
+        congelados, lo nuevo del episodio sale de acá."""
+        w = tuple(int(x) for x in words); o = tuple(int(x) for x in outputs)
+        self._demos.append((w, o))
+        if len(w) == 1 and len(o) == 1:                    # la clave más específica: «w ->» sola
+            self._ep_mean[w[0]] = o[0]
+        self._Wf = None                                    # se vuelve a ajustar con todo lo visto
+
+    def _ep_meaning(self, w: int) -> int:
+        return self._ep_mean.get(int(w), -1)
+
+    def _word_at(self, f, r):
+        q = f.p + r
+        return int(f.s[q][0]) if 0 <= q < len(f.s) and len(f.s[q]) else -1
+
+    def _demo_fit(self):
+        """Pesos rápidos del control (imitación en contexto): cada demostración se alinea como una
+        producción serial (la oración de la instrucción, sus salidas y el juicio «terminé» si ya
+        está establecido) y su trayectoria se imita en `_Wf`, que se borra al cerrar el episodio."""
+        if not self.serial or not self._demos:
+            return
+        self._Wf = np.zeros_like(self.Wc)
+        fin = self._fin_symbol()
+        cue, reg, given = 0, self.reg.copy(), frozenset()
+        for _ in range(int(self._sc.get("fit_rounds", 1))):   # repaso de las demostraciones en el episodio
+            for words, outs in self._demos:
+                if len(words) < 2:                         # las de una palabra ya dan el significado
+                    continue
+                sent = tuple((w,) for w in words)
+                beam = [(0.0, _ptr(sent, 0), [], {})]
+                for t in list(outs) + ([fin] if fin >= 0 else []):
+                    new = self._align_answer(int(t), beam, ((beam[0][1],), cue, reg, given, ()),
+                                             int(self._sc.get("beam", 4)))
+                    if not new:
+                        break
+                    beam = new
+                best = min(beam, key=lambda h: h[0])
+                if best[2]:
+                    self._teach_control([best[2]], fast=True)
+
+    def _fin_symbol(self) -> int:
+        """Lo que el juicio del modo serial da por establecido («terminé»), o -1."""
+        if self.judge is None:
+            return -1
+        f = _ptr(((0,),), 0)
+        js = self._base(self._state(0, -1, 0, f, _NONE, frozenset()))
+        o, sure = self._sim("judge", js)
+        return int(o) if sure else -1
 
     def _glance_content(self, f: _Ptr, r: int):
         """Contenido de DECIR en modo serial: la palabra que está a distancia `r` del ancla, sola
@@ -757,6 +830,12 @@ class Thinker:
         v = min(max(f.vis[p] if p < len(f.vis) else 1, 1), 4) - 1
         w = int(f[0]) if len(f) else N
         out += [self._o_vis + w * 4 + v, self._o_vis + (N + 1) * 4 + v]
+        if self._ep_mean:                                  # ¿cada palabra tiene significado en las demostraciones?
+            for r in range(c0, c1 + 1):                    # (una clase de palabra del episodio, como `cls`)
+                q = p + r
+                if 0 <= q < n and len(s[q]):
+                    has = int(self._ep_meaning(int(s[q][0])) >= 0)
+                    out.append(self._o_epi + ((r - c0) * 2 + has) * D1 + d)
         return out
 
     def _xs_count(self, sent, targets):
@@ -804,7 +883,12 @@ class Thinker:
         respuesta más en esa posición) o, con una oración nueva, su principio. La oración es la
         última que se leyó (`_instr`, se arma en `observe`)."""
         if self._ptr is None or self._ptr.s is not self._instr:
+            if self._beam:                                 # (traj) otra oración: cierra el tramo de la anterior
+                best = min(self._beam, key=lambda h: h[0])
+                self._traj_done.append(best[2]); self._traj_seen = best[3]; self._beam = None
             self._ptr = _ptr(self._instr, 0)
+            if self._demos and self._Wf is None:           # imitación en contexto de las demostraciones
+                self._demo_fit()
         return self._ptr
 
     def _traj_step(self, target: int):
@@ -863,7 +947,7 @@ class Thinker:
             cost, _, kind, focus, i, recall, last, clock, path = heapq.heappop(heap)
             if kind == "s":
                 a = last
-                said = _said(focus, focus.p + self._glance_of(a)) if self._is_say(a) else focus.said
+                said = _said(focus, focus.p + self._glance_of(a)) if self._says_word(a) else focus.said
                 nf = _ptr(focus.s, focus.p, focus.d + 1, focus.ret, focus.vis, said)
                 key = (nf.p, nf.d, nf.ret, nf.vis, nf.said)
                 if key not in out:                         # (sale en orden de costo: el primero es el mejor)
@@ -896,7 +980,7 @@ class Thinker:
                 if self.reliability:
                     ok, n_try = self.rel.get((s[0].tobytes(), a), (0, 0))
                     cst -= self.reliability * float(np.log((ok + 1.0) / (n_try + 2.0)))
-                if isinstance(focus, _Ptr) and self._is_say(a):
+                if isinstance(focus, _Ptr) and self._says_word(a):
                     r = self._glance_of(a)
                     cst += reuse * min(focus.said[focus.p + r], 1) + far * abs(r)
                 heapq.heappush(heap, (cst, next(tie), "s", focus, i, None, a, clock, step))
@@ -913,7 +997,7 @@ class Thinker:
             L = "1-2" if n <= 3 else "3-4" if n <= 5 else "5-8" if n <= 9 else "9-16" if n <= 17 else "17+"
             st = self.traj_stats
             for k, v in (("episodios", 1), ("episodios con el haz vacío", int(dead > 0)), ("veces que se vació", dead),
-                         ("respuestas", n), ("respuestas imitadas", sum(sum(int(a) == JUDGE or self._is_say(int(a))
+                         ("respuestas", n), ("respuestas imitadas", sum(sum(int(a) == JUDGE or self._says_word(int(a))
                                                                             for _, _, a in sg) for sg in segs))):
                 st[(k, L)] = st.get((k, L), 0) + v
             for sg in segs:
@@ -949,6 +1033,7 @@ class Thinker:
             self._xs_count(self._instr, self._xs_ep)
         self._xs_ep = set()
         self._sent = []; self._instr = (); self._ptr = None   # modo serial
+        self._demos = []; self._ep_mean = {}; self._Wf = None
         self._ser_ep = False
         self.say.reset_context()
         if self.judge is not None:
@@ -1104,8 +1189,12 @@ class Thinker:
             if p <= 0:
                 acts = acts[(acts != BACK) & (acts != RETURN)]
             if self._glances:                              # sólo miradas a palabras de la oración
-                acts = acts[[a < _GLANCE or 0 <= p + self._glances[a - _GLANCE] < n for a in acts]]
-        elif self.serial:                                  # miradas y VOLVER sólo sobre la oración
+                acts = acts[[a < _GLANCE or a >= self._a_rec or 0 <= p + self._glances[a - _GLANCE] < n
+                             for a in acts]]
+            # recordar sólo una palabra que las demostraciones del episodio definen
+            acts = acts[[a < self._a_rec or self._ep_meaning(self._word_at(focus, self._recalls[a - self._a_rec])) >= 0
+                         for a in acts]]
+        elif self.serial:                                  # miradas, recordar y VOLVER sólo sobre la oración
             acts = acts[(acts < _GLANCE) & (acts != RETURN)]
         if clock >= self.max_steps:
             return acts[(acts != FOLLOW) & (acts != SPEAK) & (acts != BACK) & (acts != RETURN)]
@@ -1144,7 +1233,10 @@ class Thinker:
         return p / p.sum()
 
     def _policy(self, s_idx, s_val, allowed):
-        return self._softmax(self.Wc[allowed][:, s_idx] @ s_val)
+        z = self.Wc[allowed][:, s_idx] @ s_val
+        if self._Wf is not None:                           # pesos rápidos del episodio (demostraciones)
+            z = z + self._Wf[allowed][:, s_idx] @ s_val
+        return self._softmax(z)
 
     def _decide(self, s_idx, s_val, allowed, explore):
         """Cierra la transición anterior (TD) y elige la acción de control."""
@@ -1527,6 +1619,8 @@ class Thinker:
             out = int(self.say.forward((c_idx, c_val)))
             self._observe_self("say", (c_idx, c_val), out)
             self._cf = (c_idx, c_val)
+        elif self._is_recall(a):                           # lo que las demostraciones del episodio dan a esa palabra
+            out = self._ep_meaning(self._word_at(focus, self._glance_of(a)))
         elif a == COPY:
             used.append(self.fast.certainty(focus))
             out = self._best(recall)
@@ -1549,7 +1643,7 @@ class Thinker:
         self._ls = (s_idx, s_val)                          # estado de la última decisión
         self._out = out
         if isinstance(focus, _Ptr):                        # el ancla queda donde respondió
-            said = _said(focus, focus.p + self._glance_of(a)) if self._is_say(a) else focus.said
+            said = _said(focus, focus.p + self._glance_of(a)) if self._says_word(a) else focus.said
             self._ptr = _ptr(focus.s, focus.p, focus.d + 1, focus.ret, focus.vis, said)
         return out
 
@@ -1626,7 +1720,7 @@ class Thinker:
                         # realineación (modo serial): corregido, el Thinker sigue desde donde lo habría
                         # dejado el camino que explica el objetivo, no desde donde se equivocó
                         a_ = paths[0][-1][2]
-                        said = _said(f, f.p + self._glance_of(a_)) if self._is_say(a_) else f.said
+                        said = _said(f, f.p + self._glance_of(a_)) if self._says_word(a_) else f.said
                         self._ptr = _ptr(f.s, f.p, f.d + 1, f.ret, f.vis, said)
             elif not wrong and self.hindsight and self.model != "perfecto" and not self._reliable():
                 # acertó, pero con una respuesta que el modelo interno no da por fiable: el
@@ -2005,6 +2099,9 @@ class Thinker:
             if isinstance(focus, _Ptr):
                 c = self._glance_content(focus, self._glance_of(a))
             return self._sim("say", c, over)
+        if self._is_recall(a):                             # (memoria episódica: se da por fiable)
+            o = self._ep_meaning(self._word_at(focus, self._glance_of(a)))
+            return o, o >= 0
         if a == COPY:
             return self._best(recall), True
         if a == EMIT:
@@ -2149,7 +2246,7 @@ class Thinker:
                         if self.reliability:
                             ok, n_try = self.rel.get((s[0].tobytes(), a), (0, 0))
                             cst -= self.reliability * float(np.log((ok + 1.0) / (n_try + 2.0)))
-                        if isinstance(focus, _Ptr) and self._is_say(a) and self._sc.get("reuse", 0.0):
+                        if isinstance(focus, _Ptr) and self._says_word(a) and self._sc.get("reuse", 0.0):
                             # correspondencia uno a uno como sesgo declarado de la explicación: decir
                             # otra vez una palabra que ya se dijo en esta producción cuesta más
                             q_ = focus.p + self._glance_of(a)
@@ -2214,7 +2311,7 @@ class Thinker:
                 break
         return None
 
-    def _teach_control(self, paths):
+    def _teach_control(self, paths, fast: bool = False):
         """Corrige el control hacia las secuencias que habrían funcionado (regla delta local,
         repartida entre los caminos)."""
         w0 = self.lr * self._ctl_gain / len(paths)
@@ -2223,7 +2320,31 @@ class Thinker:
             for (s_idx, s_val), allowed, a in path:
                 p = self._policy(s_idx, s_val, allowed)
                 g = -p; g[list(allowed).index(a)] += 1.0
-                self.Wc[allowed[:, None], s_idx[None, :]] += w * g[:, None] * s_val[None, :]
+                W = self._Wf if fast else self.Wc
+                if fast:                                   # (ver `_abstract`)
+                    keep = self._abstract(s_idx)
+                    s_idx, s_val = s_idx[keep], s_val[keep]
+                W[allowed[:, None], s_idx[None, :]] += w * g[:, None] * s_val[None, :]
+
+    def _abstract(self, s_idx):
+        """Qué entradas del estado aprenden los pesos rápidos: no la identidad de las palabras que
+        las demostraciones definen (las primitivas del episodio son variables: lo que se aprende de
+        «dax fep» tiene que valer para «zup fep»), sí la de las demás (las palabras de función, que
+        llevan la regla), la clase de cada palabra y el resto del estado."""
+        i = np.asarray(s_idx) % self.D_base
+        keep = np.ones(len(i), dtype=bool)
+        if not self._ep_mean:
+            return keep
+        N, D1 = self.N, self._sdmax + 1
+        word = (i >= self.o_ser) & (i < self._o_cls)
+        t = ((i - self.o_ser) // D1) % (N + 1)
+        vis = (i >= self._o_vis) & (i < self._o_vis + N * 4)
+        tv = (i - self._o_vis) // 4
+        for k in np.flatnonzero(word | vis):
+            w = int(t[k] if word[k] else tv[k])
+            if w < N and self._ep_meaning(w) >= 0:
+                keep[k] = False
+        return keep
 
     # ------------------------------------------------------------------ mapa cognitivo
     def _judge_candidate(self, target, cue, ep):
@@ -2402,4 +2523,5 @@ class Thinker:
 
     def action_names(self) -> tuple:
         """Nombre de cada acción por su índice (con `serial`, las miradas: «decir@-1», ...)."""
-        return _ALL_NAMES[:min(len(_ALL_NAMES), self._n_act)] + tuple(f"decir@{r:+d}" for r in self._glances)
+        return (_ALL_NAMES[:min(len(_ALL_NAMES), self._n_act)] + tuple(f"decir@{r:+d}" for r in self._glances)
+                + tuple(f"recordar@{r:+d}" for r in self._recalls))

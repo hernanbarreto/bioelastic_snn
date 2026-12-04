@@ -345,3 +345,32 @@ def test_serial_traj_episodes_teach_the_control_only_through_the_alignment():
         W, v = net.Wc.copy(), net.wv.copy()
         net._update(1.0)
         assert np.array_equal(W, net.Wc) == ser and not np.array_equal(v, net.wv)
+
+
+# ---------------------------------------------------------------- demostraciones del episodio (MLC)
+def test_demonstrations_give_word_meanings_and_a_rule_in_context_with_frozen_weights():
+    """Con los pesos lentos congelados y sin entrenamiento previo: «dax -> RED», «wif -> BLUE» y
+    «dax fep -> RED RED RED» como demostraciones; «wif fep» sale «BLUE BLUE BLUE» (el significado de
+    «wif» se recuerda de la demostración y la regla de «fep» se imita en los pesos rápidos, sobre la
+    clase de la palabra y no su identidad). Los pesos rápidos se borran al cerrar el episodio."""
+    DAX, WIF, FEP, RED, BLUE = 0, 1, 2, 5, 6
+    net = Thinker(10, seed=0, memory=True, judge=True, back=True, max_steps=10, budget=128)
+    net.plastic = False
+    net.reset()
+    net.demo([DAX], [RED]); net.demo([WIF], [BLUE]); net.demo([DAX, FEP], [RED, RED, RED])
+    assert net._ep_meaning(WIF) == BLUE and net._ep_meaning(FEP) == -1
+    _read(net, [WIF, FEP])
+    outs = [net.answer(None) for _ in range(3)]
+    assert outs == [BLUE] * 3
+    assert all(net._is_recall(a) for a in [net._path[-1]])
+    assert net._Wf is not None and np.any(net._Wf)
+    W = net.Wc.copy()
+    net.reset()
+    assert net._Wf is None and not net._demos and np.array_equal(W, net.Wc)
+
+
+def test_without_demonstrations_recall_is_not_available():
+    net = _serial()
+    _read(net, [1, 2])
+    f = net._serial_focus()
+    assert not any(net._is_recall(int(a)) for a in net._allowed(0, f))

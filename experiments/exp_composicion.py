@@ -198,6 +198,17 @@ SERIAL_KEYS = ("glance", "ctl", "dwell", "prior", "xsit", "gist", "realign", "re
                "traj", "beam", "far")
 
 
+# La red única (agent/medicion): valores por defecto del Thinker (modo serial con traj, COPIAR
+# encendido) más memoria, juicio (FIN), back, max_steps=10 y budget=128. max_steps y budget dan lo
+# mismo en la batería del Thinker; el juicio por defecto todavía no (choque abierto).
+UNICA = dict(memory=True, judge=True, back=True, max_steps=10, budget=128)
+
+
+def ucfg(**serial_over):
+    """La red única con cambios del modo serial (sólo las claves dadas; el resto, por defecto)."""
+    return dict(UNICA, serial=dict(serial_over)) if serial_over else dict(UNICA)
+
+
 def cfg(**over):
     """Configuración serial con cambios: las claves de `serial` van dentro del dict."""
     c = dict(SERIAL)
@@ -460,7 +471,7 @@ def group_scan_imitate8(gains=(1.0, 3.0, 5.0), seeds=(0, 1, 2), pct=8, passes=10
     for g in gains:
         for sd in seeds:
             def fn(log, g=g, sd=sd):
-                r = scan_serial_run(pct, sd, cfg(imitate=g, **(traj or {})), passes=passes, n_seen=100, val=True,
+                r = scan_serial_run(pct, sd, ucfg(imitate=g) if traj else cfg(imitate=g), passes=passes, n_seen=100, val=True,
                                     curve_every=every, cls=None if traj else _Tally)
                 SYS = f"Thinker serial, {kind}, imitate={g}" + (f", {traj}" if traj else "") + f", semilla {sd}"
                 n_val = sum(n for k, (_, n) in r["val"]["by"].items() if k.startswith("largo"))
@@ -503,6 +514,111 @@ def group_scan_imitate8(gains=(1.0, 3.0, 5.0), seeds=(0, 1, 2), pct=8, passes=10
             fr = [r["blame"][0] / max(sum(r["blame"]), 1) for r in res]
             log.row(HEAD, SYS, f"{passes} pasadas", "errores explicados por estrategia", float(np.mean(fr)), float(np.std(fr)), len(fr))
             st.parts[f"resumen imitate {g}"] = dict(rows=log.rows, summary=dict(val=v, val_curve=c, strategy=fr))
+    st.finish()
+
+
+# ====================================================================== pocos ejemplos (MLC), modo serial
+# Lake y Baroni (2023): episodios con ejemplos de estudio (demostraciones) y consultas. Los ejemplos
+# de estudio entran como demostraciones (`Thinker.demo`): dan el significado de las palabras del
+# episodio y, alineados, una trayectoria que el control imita en pesos rápidos. Las consultas se leen
+# palabra por palabra y se producen en modo serial, un símbolo por respuesta, hasta FIN.
+MLC_PUBLISHED = {"personas": (0.807, 0.244, 0.233), "MLC, muestreo": (0.824, 0.563, 0.138)}   # README de brendenlake/MLC @ 34837cc
+
+
+def mlc_serial_episode(net, sup, qry, V, learn, out_of=lambda o: o, free=False, max_len=X.MLC_MAX):
+    EOS = V["<fin>"]
+    net.reset()
+    for words, out in sup:
+        net.demo([V[w] for w in words], [V[out_of(o)] for o in out])
+    res = []
+    for words, out in qry:
+        for w in words:
+            net.observe(V[w])
+        net.observe(None)
+        gold = [V[out_of(o)] for o in out]
+        outs = []
+        for t in range(max_len + 1 if free else len(gold) + 1):
+            o = net.answer(None, explore=learn and not free)
+            if free:
+                if o == EOS:
+                    break
+                outs.append(o)
+            else:
+                net.feedback(target=(gold + [EOS])[t])
+                if t < len(gold):
+                    outs.append(o)
+        res.append((words, outs, gold))
+    return res
+
+
+def mlc_serial_run(seed, n_meta, conf=None, n_val=30, every=0, test=False):
+    """Meta-entrenamiento con episodios de la familia de exp_external (gramáticas, nombres de
+    palabras y de salidas sorteados en cada episodio) y validación congelada en `n_val` episodios
+    nuevos. Con `test`, además, el episodio de las personas (se toca una vez)."""
+    V = X.mlc_vocab()
+    rng = np.random.default_rng(seed)
+    net = Thinker(len(V), seed=seed, **(conf or ucfg()))
+    val_eps = [X.mlc_random_episode(np.random.default_rng(10_000 + seed * 100 + i)) for i in range(n_val)]
+
+    def validate():
+        fz = copy.deepcopy(net); fz.reset(); fz.plastic = False
+        ok = [o == g for sup, qry in val_eps for _, o, g in mlc_serial_episode(fz, sup, qry, V, False, free=True)]
+        return float(np.mean(ok))
+    t0 = time.process_time(); curve = []; online = []
+    for i in range(n_meta):
+        sup, qry = X.mlc_random_episode(rng)
+        res = mlc_serial_episode(net, sup, qry, V, True)
+        online.append(np.mean([o == g for _, o, g in res]))
+        if every and (i + 1) % every == 0 and i + 1 < n_meta:
+            curve.append((i + 1, validate())); print(f"  episodio {i + 1}: validación {curve[-1][1]:.3f}", flush=True)
+    cpu = time.process_time() - t0
+    out = dict(val=validate(), curve=curve, n_meta=n_meta, cpu_s_per_episode=cpu / max(n_meta, 1),
+               online_last=float(np.mean(online[-max(n_meta // 5, 1):])) if online else 0.0)
+    if test:
+        fz = copy.deepcopy(net); fz.reset(); fz.plastic = False
+        sup, qry = X.mlc_read(X.MLC / "val_gold" / "mini_scan.txt")
+        res = mlc_serial_episode(fz, sup, qry, V, False, out_of=lambda o: f"out:{o}", free=True)
+        errs = [X.mlc_errors(w, o, g, V) + (("after" in w),) for w, o, g in res if o != g]
+        inv = {i: w for w, i in V.items()}
+        out.update(human_task=float(np.mean([o == g for _, o, g in res])),
+                   one2one=float(np.mean([e[0] for e in errs])) if errs else float("nan"),
+                   iconic=float(np.mean([e[1] for e in errs if e[2]])) if any(e[2] for e in errs) else float("nan"),
+                   n_errors=len(errs), outputs={" ".join(w): " ".join(inv.get(x, "?") for x in o) for w, o, g in res})
+    return out
+
+
+def group_mlc_serial(seeds=(0, 1, 2), n_meta=300, every=100):
+    """Composición 2, (c): consulta episódica de significado e imitación en contexto, en la tarea
+    de pocos ejemplos de Lake y Baroni (2023). Meta-entrenamiento con episodios de la familia de
+    exp_external, validación congelada en 30 episodios nuevos por semilla y el episodio de las
+    personas tocado una vez, con el patrón de errores contra personas y MLC."""
+    st = Store("mlc_serial")
+    HEAD = "E2 (c) pocos ejemplos (Lake y Baroni 2023), demostraciones + modo serial"
+    for sd in seeds:
+        def fn(log, sd=sd):
+            r = mlc_serial_run(sd, n_meta, every=every, test=True)
+            SYS = f"Thinker (red única, valores por defecto + memoria, juicio, back), semilla {sd}"
+            T = f"{n_meta} episodios de meta-entrenamiento (10 consultas cada uno)"
+            for ep, v in r["curve"]:
+                log.row(HEAD, SYS, f"{ep} episodios", "secuencia exacta, validación (30 episodios nuevos)", v, 0.0, 1)
+            log.row(HEAD, SYS, T, "secuencia exacta, validación (30 episodios nuevos)", r["val"], 0.0, 1)
+            log.row(HEAD, SYS, T + ", episodio de las personas", "secuencia exacta", r["human_task"], 0.0, 1)
+            log.row(HEAD, SYS, T + ", episodio de las personas", "errores uno a uno (fracción de los errores)", r["one2one"], 0.0, 1)
+            log.row(HEAD, SYS, T + ", episodio de las personas", "errores icónicos (de los errores con «after»)", r["iconic"], 0.0, 1)
+            log.row(HEAD, SYS, T, "s de CPU por episodio", r["cpu_s_per_episode"], 0.0, 1)
+            return r
+        st.run(f"mlc serial semilla {sd}", fn)
+    if all(st.done(f"mlc serial semilla {sd}") for sd in seeds):
+        res = [st.get(f"mlc serial semilla {sd}") for sd in seeds]
+        log = R3.RowLog()
+        for k, lab in (("val", "secuencia exacta, validación"), ("human_task", "secuencia exacta, episodio de las personas"),
+                       ("one2one", "errores uno a uno"), ("iconic", "errores icónicos con «after»")):
+            v = [r[k] for r in res]
+            log.row(HEAD, "Thinker (red única)", f"{n_meta} episodios", lab, float(np.nanmean(v)), float(np.nanstd(v)), len(v))
+        for lab, (a, o, i) in MLC_PUBLISHED.items():
+            for k, v in (("secuencia exacta, episodio de las personas", a), ("errores uno a uno", o), ("errores icónicos con «after»", i)):
+                log.row(HEAD, lab + " (README de brendenlake/MLC @ 34837cc)", "episodio de las personas", k, v, 0.0, 0)
+        st.parts["resumen"] = dict(rows=log.rows, summary={k: [r[k] for r in res] for k in ("val", "human_task", "one2one", "iconic")})
     st.finish()
 
 
@@ -550,7 +666,7 @@ def mini_run(seed=0, frac=0.3, passes=15, conf=None):
                 traj_stats={" | ".join(k): v for k, v in getattr(net, "traj_stats", {}).items()})
 
 
-def group_p1(pct=8, seeds=(0,), passes=10, every=2, imitate=3.0, traj=None):
+def group_p1(pct=8, seeds=(0, 1, 2), passes=10, every=2, imitate=3.0, traj=None):
     """Composición 2, P1 (diagnóstico): techo del control. El léxico de SCAN y el juicio «terminé»
     se dan establecidos de entrada (información de la tarea usada sólo acá, declarada) y el control
     aprende sólo imitando las trayectorias alineadas (sin el actor por TD). Cobertura: fracción de
@@ -562,7 +678,7 @@ def group_p1(pct=8, seeds=(0,), passes=10, every=2, imitate=3.0, traj=None):
     HEAD = f"E2 P1 techo del control, SCAN {pct} % (léxico dado, sólo imitación de la trayectoria)"
     for sd in seeds:
         def fn(log, sd=sd):
-            r = scan_serial_run(pct, sd, cfg(imitate=imitate, td_actor=False, **traj), passes=passes, n_seen=100,
+            r = scan_serial_run(pct, sd, ucfg(imitate=imitate, td_actor=False), passes=passes, n_seen=100,
                                 val=True, curve_every=every, lexicon=SCAN_LEXICON)
             SYS = f"Thinker serial, léxico dado, sólo imitación, imitate={imitate}, {traj}, semilla {sd}" + \
                 (" (exploratorio, 1 semilla)" if len(seeds) == 1 else "")
@@ -633,7 +749,7 @@ def group_mini(seeds=(0, 1, 2), gains=(1.0, 3.0)):
 
 GROUPS = {"diag": group_diag, "scan_exp1": group_scan_exp1, "scan_imitate": group_scan_imitate,
           "mini": group_mini, "scan_imitate8": group_scan_imitate8, "mini_traj": group_mini_traj,
-          "p1": group_p1, "scan_traj8": lambda: group_scan_imitate8(traj=TRAJ)}
+          "p1": group_p1, "scan_traj8": lambda: group_scan_imitate8(traj=TRAJ), "mlc_serial": group_mlc_serial}
 
 
 def main():
