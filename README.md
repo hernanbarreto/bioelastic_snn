@@ -481,6 +481,16 @@ Agregado después, ya por defecto en `main`:
   - El patrón de errores no es humano: 0 de 6 errores son uno a uno, contra 24.4 % en las personas
     y 56.3 % en MLC; los errores son de largo y de «surround».
 
+- **Repaso también al observar** (`Cortex.observe`): lo nombrado se recodifica con el V1 actual.
+  En L3, con anclas, después 2000 observadas y después crédito: 0.781 en validación con 3 semillas;
+  el control sin repaso da 0.154.
+- **El almacén no escribe pseudoetiquetas duras** (`store_inferred=False`). El crédito del
+  razonamiento escribía en el almacén justo donde contradecía a la percepción, y el repaso lo
+  reciclaba: es el sesgo de confirmación de Arazo et al. 2020.
+  - L3, regla desconocida, k = 3 anclas, flujo por defecto:
+    - validación, 0.841 de exacta n = 3 con 3 semillas, antes 0.458;
+    - test, tocado una vez, 0.887, con 0.862, 0.898 y 0.902.
+
 Abierto, medido:
 
 - **Choques del Thinker:** en bloques en orden inverso, `task_sets` deja C4 en 0.01 y todo junto en
@@ -488,7 +498,6 @@ Abierto, medido:
 - **Lenguaje:** el criterio F no se cumple. Con el tope triple, la curva sigue bajando: 3.972,
   3.652 y 3.453 bits por byte. La brecha con KN es 1.568 en 1,8 MB.
 - **Visión:** V2 sano sigue debajo de V1, −4.7 puntos en la sonda de CIFAR-10.
-- **Anclas:** k = 3 da 0.458 en validación con la red por defecto.
 - **Retención en chainF:** lo viejo queda en 0.49, contra 0.79 de ER-ACE con los mismos bytes.
   Causa: un sesgo de la lectura hacia las clases recientes.
 
