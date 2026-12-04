@@ -1,0 +1,142 @@
+prueba,variante,semilla,metrica,valor,referencia,nota
+l3val,compuerta_k3,1,curva crédito de la percepción ep=500,0.0183,,
+l3val,compuerta_k3,1,curva confianza de la regla ep=500,0.2217,0.1000,azar
+l3val,compuerta_k3,1,curva imágenes sólo observadas ep=500,2544,,acumuladas
+l3val,compuerta_k3,1,curva crédito de la percepción ep=1000,0.0566,,
+l3val,compuerta_k3,1,curva confianza de la regla ep=1000,0.3142,0.1000,azar
+l3val,compuerta_k3,1,curva imágenes sólo observadas ep=1000,4938,,acumuladas
+l3val,compuerta_k3,1,curva crédito de la percepción ep=1500,0.0931,,
+l3val,compuerta_k3,1,curva confianza de la regla ep=1500,0.3746,0.1000,azar
+l3val,compuerta_k3,1,curva imágenes sólo observadas ep=1500,7260,,acumuladas
+l3val,compuerta_k3,1,curva crédito de la percepción ep=2000,0.1203,,
+l3val,compuerta_k3,1,curva confianza de la regla ep=2000,0.4121,0.1000,azar
+l3val,compuerta_k3,1,curva imágenes sólo observadas ep=2000,9504,,acumuladas
+l3val,compuerta_k3,1,curva crédito de la percepción ep=2500,0.1332,,
+l3val,compuerta_k3,1,curva confianza de la regla ep=2500,0.4285,0.1000,azar
+l3val,compuerta_k3,1,curva imágenes sólo observadas ep=2500,11677,,acumuladas
+l3val,compuerta_k3,1,curva crédito de la percepción ep=3000,0.1510,,
+l3val,compuerta_k3,1,curva confianza de la regla ep=3000,0.4497,0.1000,azar
+l3val,compuerta_k3,1,curva imágenes sólo observadas ep=3000,13830,,acumuladas
+l3val,compuerta_k3,1,curva crédito de la percepción ep=3500,0.1763,,
+l3val,compuerta_k3,1,curva confianza de la regla ep=3500,0.4779,0.1000,azar
+l3val,compuerta_k3,1,curva imágenes sólo observadas ep=3500,15972,,acumuladas
+l3val,compuerta_k3,1,curva crédito de la percepción ep=4000,0.1840,,
+l3val,compuerta_k3,1,curva confianza de la regla ep=4000,0.4860,0.1000,azar
+l3val,compuerta_k3,1,curva imágenes sólo observadas ep=4000,18067,,acumuladas
+l3val,compuerta_k3,1,curva crédito de la percepción ep=4500,0.2083,,
+l3val,compuerta_k3,1,curva confianza de la regla ep=4500,0.5108,0.1000,azar
+l3val,compuerta_k3,1,curva imágenes sólo observadas ep=4500,20042,,acumuladas
+l3val,compuerta_k3,1,curva crédito de la percepción ep=5000,0.2130,,
+l3val,compuerta_k3,1,curva confianza de la regla ep=5000,0.5154,0.1000,azar
+l3val,compuerta_k3,1,curva imágenes sólo observadas ep=5000,22036,,acumuladas
+l3val,compuerta_k3,1,curva crédito de la percepción ep=5500,0.2419,,
+l3val,compuerta_k3,1,curva confianza de la regla ep=5500,0.5427,0.1000,azar
+l3val,compuerta_k3,1,curva imágenes sólo observadas ep=5500,23911,,acumuladas
+l3val,compuerta_k3,1,curva crédito de la percepción ep=6000,0.2521,,
+l3val,compuerta_k3,1,curva confianza de la regla ep=6000,0.5519,0.1000,azar
+l3val,compuerta_k3,1,curva imágenes sólo observadas ep=6000,25765,,acumuladas
+l3val,compuerta_k3,1,curva crédito de la percepción ep=6500,0.2561,,
+l3val,compuerta_k3,1,curva confianza de la regla ep=6500,0.5554,0.1000,azar
+l3val,compuerta_k3,1,curva imágenes sólo observadas ep=6500,27612,,acumuladas
+l3val,compuerta_k3,1,curva crédito de la percepción ep=7000,0.2894,,
+l3val,compuerta_k3,1,curva confianza de la regla ep=7000,0.5841,0.1000,azar
+l3val,compuerta_k3,1,curva imágenes sólo observadas ep=7000,29441,,acumuladas
+l3val,compuerta_k3,1,curva crédito de la percepción ep=7500,0.3060,,
+l3val,compuerta_k3,1,curva confianza de la regla ep=7500,0.5979,0.1000,azar
+l3val,compuerta_k3,1,curva imágenes sólo observadas ep=7500,31215,,acumuladas
+l3val,compuerta_k3,1,curva crédito de la percepción ep=8000,0.3289,,
+l3val,compuerta_k3,1,curva confianza de la regla ep=8000,0.6161,0.1000,azar
+l3val,compuerta_k3,1,curva imágenes sólo observadas ep=8000,33002,,acumuladas
+l3val,compuerta_k3,1,segundos,2957.4000,,"30 anclas, 8000 episodios"
+l3val,compuerta_k3,1,"imágenes nombradas (total, con repeticiones)",830,,
+l3val,compuerta_k3,1,mu lectura 0: cambio relativo después de nombrar -> final,1.0650,,|mu_b - mu_a| / |mu_a| (0 = no se movió)
+l3val,compuerta_k3,1,mu lectura 0: coseno después de nombrar -> final,0.2481,,
+l3val,compuerta_k3,1,mu lectura 1: cambio relativo después de nombrar -> final,1.0556,,|mu_b - mu_a| / |mu_a| (0 = no se movió)
+l3val,compuerta_k3,1,mu lectura 1: coseno después de nombrar -> final,0.2481,,
+l3val,compuerta_k3,1,curva columna ep=500,0.2638,,
+l3val,compuerta_k3,1,curva pureza ep=500,0.6300,,
+l3val,compuerta_k3,1,curva identidad ep=500,0.6300,,
+l3val,compuerta_k3,1,curva usados ep=500,10,,
+l3val,compuerta_k3,1,curva columna ep=1000,0.3825,,
+l3val,compuerta_k3,1,curva pureza ep=1000,0.6640,,
+l3val,compuerta_k3,1,curva identidad ep=1000,0.6640,,
+l3val,compuerta_k3,1,curva usados ep=1000,10,,
+l3val,compuerta_k3,1,curva columna ep=1500,0.4279,,
+l3val,compuerta_k3,1,curva pureza ep=1500,0.7200,,
+l3val,compuerta_k3,1,curva identidad ep=1500,0.7200,,
+l3val,compuerta_k3,1,curva usados ep=1500,10,,
+l3val,compuerta_k3,1,curva columna ep=2000,0.4694,,
+l3val,compuerta_k3,1,curva pureza ep=2000,0.7540,,
+l3val,compuerta_k3,1,curva identidad ep=2000,0.7540,,
+l3val,compuerta_k3,1,curva usados ep=2000,10,,
+l3val,compuerta_k3,1,curva columna ep=2500,0.5264,,
+l3val,compuerta_k3,1,curva pureza ep=2500,0.7620,,
+l3val,compuerta_k3,1,curva identidad ep=2500,0.7620,,
+l3val,compuerta_k3,1,curva usados ep=2500,10,,
+l3val,compuerta_k3,1,curva columna ep=3000,0.5494,,
+l3val,compuerta_k3,1,curva pureza ep=3000,0.7760,,
+l3val,compuerta_k3,1,curva identidad ep=3000,0.7760,,
+l3val,compuerta_k3,1,curva usados ep=3000,10,,
+l3val,compuerta_k3,1,curva columna ep=3500,0.6091,,
+l3val,compuerta_k3,1,curva pureza ep=3500,0.7960,,
+l3val,compuerta_k3,1,curva identidad ep=3500,0.7960,,
+l3val,compuerta_k3,1,curva usados ep=3500,10,,
+l3val,compuerta_k3,1,curva columna ep=4000,0.6639,,
+l3val,compuerta_k3,1,curva pureza ep=4000,0.8180,,
+l3val,compuerta_k3,1,curva identidad ep=4000,0.8180,,
+l3val,compuerta_k3,1,curva usados ep=4000,10,,
+l3val,compuerta_k3,1,curva columna ep=4500,0.6848,,
+l3val,compuerta_k3,1,curva pureza ep=4500,0.8220,,
+l3val,compuerta_k3,1,curva identidad ep=4500,0.8220,,
+l3val,compuerta_k3,1,curva usados ep=4500,10,,
+l3val,compuerta_k3,1,curva columna ep=5000,0.7129,,
+l3val,compuerta_k3,1,curva pureza ep=5000,0.8300,,
+l3val,compuerta_k3,1,curva identidad ep=5000,0.8300,,
+l3val,compuerta_k3,1,curva usados ep=5000,10,,
+l3val,compuerta_k3,1,curva columna ep=5500,0.7241,,
+l3val,compuerta_k3,1,curva pureza ep=5500,0.8580,,
+l3val,compuerta_k3,1,curva identidad ep=5500,0.8580,,
+l3val,compuerta_k3,1,curva usados ep=5500,10,,
+l3val,compuerta_k3,1,curva columna ep=6000,0.7269,,
+l3val,compuerta_k3,1,curva pureza ep=6000,0.8700,,
+l3val,compuerta_k3,1,curva identidad ep=6000,0.8700,,
+l3val,compuerta_k3,1,curva usados ep=6000,10,,
+l3val,compuerta_k3,1,curva columna ep=6500,0.7439,,
+l3val,compuerta_k3,1,curva pureza ep=6500,0.8700,,
+l3val,compuerta_k3,1,curva identidad ep=6500,0.8700,,
+l3val,compuerta_k3,1,curva usados ep=6500,10,,
+l3val,compuerta_k3,1,curva columna ep=7000,0.7637,,
+l3val,compuerta_k3,1,curva pureza ep=7000,0.8880,,
+l3val,compuerta_k3,1,curva identidad ep=7000,0.8880,,
+l3val,compuerta_k3,1,curva usados ep=7000,10,,
+l3val,compuerta_k3,1,curva columna ep=7500,0.7902,,
+l3val,compuerta_k3,1,curva pureza ep=7500,0.9020,,
+l3val,compuerta_k3,1,curva identidad ep=7500,0.9020,,
+l3val,compuerta_k3,1,curva usados ep=7500,10,,
+l3val,compuerta_k3,1,curva columna ep=8000,0.8001,,
+l3val,compuerta_k3,1,curva pureza ep=8000,0.9140,,
+l3val,compuerta_k3,1,curva identidad ep=8000,0.9140,,
+l3val,compuerta_k3,1,curva usados ep=8000,10,,
+l3val,compuerta_k3,1,pureza percepción (test),0.9125,0.1000,mejor biyección
+l3val,compuerta_k3,1,identidad percepción (test),0.9125,0.1000,símbolo == dígito
+l3val,compuerta_k3,1,símbolos usados,10,10,
+l3val,compuerta_k3,1,código es identidad (dígitos),10,10,dígitos cuyo símbolo en la mejor biyección es el propio dígito
+l3val,compuerta_k3,1,créditos a la percepción,7042,,
+l3val,compuerta_k3,1,precisión del crédito (código final),0.8779,0.1000,
+l3val,compuerta_k3,1,precisión del crédito (identidad),0.8779,0.1000,
+l3val,compuerta_k3,1,"precisión del crédito, 2.a mitad (código final)",0.9105,0.1000,
+l3val,compuerta_k3,1,exacta n=3 (test),0.5460,0.0005,azar
+l3val,compuerta_k3,1,columna n=3 (test),0.7807,0.1000,azar
+l3val,compuerta_k3,1,fin (acarreo) n=3 (test),0.9120,0.5005,mejor constante
+l3val,compuerta_k3,1,exacta n=1 (test),0.8120,0.0550,azar
+l3val,compuerta_k3,1,cota pureza^6 (Thinker perfecto),0.5773,,
+l3val,compuerta_k3,1,exacta n=3 | imágenes bien (código),1.0000,,
+l3val,compuerta_k3,1,fracción episodios con las 6 imágenes bien (código),0.5600,0.5773,pureza^6
+l3val,compuerta_k3,1,Thinker con código-oráculo: exacta n=3,0.9940,,símbolos = código final perfecto
+l3val,compuerta_k3,1,Thinker con código-oráculo: columna n=3,0.9980,0.1000,
+l3val,compuerta_k3,1,clases fundidas (símbolo mayoritario de >=2 dígitos),0,0,
+l3val,compuerta_k3,1,masa en s = d (identidad),0.9125,0.1000,fracción de imágenes
+l3val,compuerta_k3,1,masa en s = d +- 1 (vecinos),0.0110,0.2000,
+l3val,compuerta_k3,1,masa en s = d + 5,0.0350,0.1000,invisible para el dígito módulo 10
+l3val,compuerta_k3,1,converge a una permutación (pureza - identidad),0.0000,,alto: código consistente pero permutado
+l3val,total,1,segundos,3098.6000,,
