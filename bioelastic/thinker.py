@@ -153,8 +153,8 @@ Aprendizaje, todo local:
     su costo (uno a uno, `reuse`; el ancla sobre la palabra que se dice, `far`), y al cerrar el
     episodio el control imita la trayectoria entera (ver `_traj_step`).
 
-  * Orquesta (`orchestra`, por defecto). Los mecanismos (`prev_io`, `back`, `cogmap`, `task_sets` y el
-    juicio) están encendidos en una sola red, pero cada uno es una *franja por consigna*, cerrada al
+  * Orquesta (`orchestra`, por defecto). Los mecanismos (`prev_io`, `back`, `cogmap` y el juicio; `task_sets`
+    con su franja, pero apagado por defecto: ver `_ts_choose`) están encendidos en una sola red, pero cada uno es una *franja por consigna*, cerrada al
     nacer. El control es modulador y no transmisor (Miller y Cohen, 2001): la consigna decide qué
     vías participan. Cerrada, la franja no existe para el control de esa consigna (ni acciones, ni
     señales, ni reglas de crédito); se abre por crédito estructural, como el Go de una franja de
@@ -442,7 +442,7 @@ class Thinker:
                  replacing: bool = True,
                  decay: float = 1e-2, mixed: bool | str = "solo", clock: bool = False,
                  lookahead: bool = False, search: str = "guiada", credit: str = "estricto",
-                 task_sets: bool | dict = True, cogmap: bool | str = True,
+                 task_sets: bool | dict = False, cogmap: bool | str = True,
                  context: bool = False,
                  doubt: float = 0.0, explain: str = "refutadas", reg_credit: str = "simple",
                  reg_reset: str = "cero", prev_io: bool | str = True, back: bool | str = True,
@@ -651,6 +651,7 @@ class Thinker:
         self._alias: dict = {}                              # (consigna, estado) -> {mecanismo: {código: {acción: n}}}
         self._expl: dict = {}                               # (consigna, mecanismo) -> [explicados, promedio]
         self._jtab: dict = {}                               # (consigna, estado del juicio) -> {objetivo: n}
+        self._xfer: dict = {}                               # (consigna, conjunto ajeno) -> desenlaces seguidos que explicó
         self.opened: list = []                              # (episodio, consigna, mecanismo, motivo)
         self._n_ep = 0
         # (con la orquesta, también con conjuntos de tareas la consigna se conjuga: cada conjunto es el
@@ -2666,18 +2667,29 @@ class Thinker:
         return k
 
     def _ts_choose(self, cue) -> int:
-        """El conjunto más probable entre los que la consigna puede usar: los suyos; los de otras
-        consignas mientras ninguno de los suyos explicó con confianza un desenlace (transferencia);
-        y uno nuevo si su franja está abierta o todavía no tiene ninguno. Con plasticidad, elegir
-        uno de otra consigna crea la copia propia."""
+        """El conjunto más probable entre los que la consigna puede usar: los suyos; uno nuevo si su
+        franja está abierta o todavía no tiene ninguno; y el de otra consigna (transferencia) sólo
+        al principio: congelado, si la consigna no tiene ninguno propio (sólo se lee); con
+        plasticidad, una sola vez, si su simulación explicó con confianza `capture` desenlaces
+        seguidos de esta consigna (marca y captura) y el conjunto de la consigna todavía no explicó
+        ninguno: la copia reemplaza a ese conjunto. (Con «el más probable» a secas, en orden inverso
+        C2 copió 10 veces, una tras otra, conjuntos que no la explicaban, y C1 arrancó de la
+        transitiva; y congelada, C1, cuyo conjunto se entrenó antes de que existiera f y nunca
+        explicó un desenlace, pasaba a regir con el de C2: C1 0.01-0.04.) Queda abierto, y por eso
+        `task_sets` sigue apagado por defecto: en orden inverso, semilla 2, C0 copia el conjunto de
+        C4 y C1 termina en 0.00 (sin task_sets, 1.00), aunque C4 en la semilla 0 pasa de 0.00 a 1.00."""
         T = self.task_sets
         b = T._vec(cue).copy()
         K = len(T.sets)
         own = [k for k in range(K) if T.sets[k].owner == cue]
         known = any(T.sets[k].explained for k in own)
+        copied = any(T.sets[k].origin is not None for k in own)
         ok = np.zeros(K + 1, dtype=bool)
         for k in range(K):
-            ok[k] = T.sets[k].owner == cue or (not known and T.sets[k].origin is None)
+            if T.sets[k].owner == cue:
+                ok[k] = True
+            elif not known and T.sets[k].origin is None:
+                ok[k] = (not own) if not self.plastic else (not copied and self._xfer.get((cue, k), 0) >= self.capture)
         ok[K] = (self.plastic and (not own or self._on("task_sets", cue))) or K == 0   # (K == 0: el control con que nace)
         if not ok.any():
             return T.act.get(cue, own[0] if own else 0)
@@ -2688,6 +2700,9 @@ class Thinker:
         if T.sets[k].owner != cue and self.plastic:
             k2 = self._ts_new(cue, origin=k)
             bb = T._vec(cue); bb[k2] += bb[k]; bb[k] = 0.0        # la creencia pasa a la copia
+            for j in own:                                       # y la del conjunto que reemplaza
+                bb[k2] += bb[j]; bb[j] = 0.0
+                T.sets[j].owner = -1                            # (queda fuera de la consigna)
             T.belief[cue] = bb / bb.sum()
             return k2
         return k
@@ -2778,6 +2793,10 @@ class Thinker:
                 if k != act and (T.sets[k].owner == cue or (not known and T.sets[k].origin is None)):
                     o, c = self._ts_rollout(k, ep)
                     lik[k] = T.likelihood(k, o, c, target)
+        for k in range(K):                                 # transferencia: desenlaces seguidos que explicó
+            if T.sets[k].owner != cue and not known and T.sets[k].origin is None:
+                x = (cue, k)
+                self._xfer[x] = self._xfer.get(x, 0) + 1 if lik[k] >= T.explained else 0
         if self.plastic and self.orchestra and target is not None and not self._on("task_sets", cue):
             e = self._expl.setdefault((cue, "task_sets"), [0, 0.0])
             # (la regla tiene que haber sido fiable: con un conjunto que todavía aprende, sus
