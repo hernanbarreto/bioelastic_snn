@@ -2060,9 +2060,41 @@ def phase_f10val(a, data):
         dict(phase="f10val", rule=phase_f10val.__doc__, table=t, checks=checks, adopted=adopted, rows=rows), indent=1, default=float))
 
 
+
+def phase_f10test(a, data):
+    """Prueba única (test, semillas 3-5) de la red por defecto con la reconsolidación del
+    almacén por causa común (elegida en validación, f10val): CD, cambio de etiqueta 10<->12,
+    chainF y renombre 10->18; Split-MNIST y Split-Fashion. Referencias: encoding="error"
+    y la balanceada sin reconsolidación (filas de f9test, mismo código en el camino
+    supervisado: `_reassign` sólo actúa con la balanceada) y ER-ACE de f7b y f6s."""
+    D = split_data(data)["test"]
+    rows: list = []
+    _PHASE["name"] = "f10test"
+    pair_rows(C2, a.seeds, D, tag="f10test", split="test", rows=rows, chain=True, rename=True)
+    _PHASE["name"] = "f10test_split"
+    split_bench([C2], a.seeds, D, rows=rows, tag="f10test")
+    ref = []
+    for line in (CACHE / "f9test.jsonl").read_text().splitlines():
+        d = json.loads(line)
+        k = json.loads(d["key"])
+        if k["seed"] in a.seeds:
+            name = "error" if k["spec"] == C2 + OLD_ENC else "balanceada sin reconsolidación"
+            ref.append(dict(d["row"], model=k["spec"] if name == "error" else C2 + NO_RA, reference="f9test"))
+    for r in rows:
+        r.setdefault("split", "test")
+    ref += [dict(r, reference="f7b") for r in json.loads((RESULTS / "consolidacion_f7b.json").read_text())["rows"]
+            if r["model"].startswith("erace")]
+    ref += [dict(r, reference="f6s") for r in json.loads((RESULTS / "consolidacion_f6_split.json").read_text())["rows"]
+            if r["model"].startswith(("erace", "er+"))]
+    cfg = dict(seeds=a.seeds, default=C2, rule=phase_f10test.__doc__,
+               references="error y balanceada sin reconsolidación de results/consolidacion_cache/f9test.jsonl; "
+                          "ER-ACE de consolidacion_f7b.json y ER/ER-ACE de consolidacion_f6_split.json")
+    finish("f10test", rows + ref, {}, cfg)
+
+
 SCEN_STEPS = {k: sum(p[1] for p in v) for k, v in SCENARIOS.items()}
 
-PHASES = {"f0": phase_f0, "f1": phase_f1, "f1b": phase_f1b, "f2": phase_f2, "f3": phase_f3, "f4": phase_f4, "f5": phase_f5, "f6": phase_f6, "f6s": phase_f6s, "f6cap": phase_f6cap, "f6iid": phase_f6iid, "f6diag": phase_f6diag, "f6fix": phase_f6fix, "f6cap0": phase_f6cap, "f7a": phase_f7a, "f7a2": phase_f7a2, "f7b": phase_f7b, "f7x": phase_f7x, "f7k": phase_f7k, "f7s": phase_f7s, "f7c": phase_f7c, "f8diag": phase_f8diag, "f9bal": phase_f9bal, "f9test": phase_f9test, "f10diag": phase_f10diag, "f10val": phase_f10val}
+PHASES = {"f0": phase_f0, "f1": phase_f1, "f1b": phase_f1b, "f2": phase_f2, "f3": phase_f3, "f4": phase_f4, "f5": phase_f5, "f6": phase_f6, "f6s": phase_f6s, "f6cap": phase_f6cap, "f6iid": phase_f6iid, "f6diag": phase_f6diag, "f6fix": phase_f6fix, "f6cap0": phase_f6cap, "f7a": phase_f7a, "f7a2": phase_f7a2, "f7b": phase_f7b, "f7x": phase_f7x, "f7k": phase_f7k, "f7s": phase_f7s, "f7c": phase_f7c, "f8diag": phase_f8diag, "f9bal": phase_f9bal, "f9test": phase_f9test, "f10diag": phase_f10diag, "f10val": phase_f10val, "f10test": phase_f10test}
 
 
 def main():
@@ -2073,7 +2105,7 @@ def main():
     ap.add_argument("--no-ref", action="store_true", help="f7c: sin la referencia ER-ACE; f7b: sin ablaciones ni superposición")
     a = ap.parse_args()
     if a.seeds is None:                              # las pruebas de F7 usan semillas no contaminadas
-        a.seeds = list(F7_TEST_SEEDS) if a.phase in ("f6s", "f6cap", "f6cap0", "f6iid", "f6diag", "f6fix", "f7b", "f7x", "f7k", "f7s", "f7c", "f9test") else (
+        a.seeds = list(F7_TEST_SEEDS) if a.phase in ("f6s", "f6cap", "f6cap0", "f6iid", "f6diag", "f6fix", "f7b", "f7x", "f7k", "f7s", "f7c", "f9test", "f10test") else (
             list(F8_SEEDS) if a.phase in ("f8diag", "f9bal", "f10diag", "f10val") else [0, 1, 2])
     _PHASE["name"] = a.phase
     PHASES[a.phase](a, load_data())

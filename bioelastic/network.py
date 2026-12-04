@@ -424,8 +424,8 @@ class BioElasticNet:
         sostenida otra etiqueta cambia de etiqueta.)
 
         La inferencia es un test de dos muestras de vecinos más cercanos (Schilling 1986):
-        para cada clase a guardada, se toman submuestras del mismo tamaño de sus episodios y
-        de los de b, y s es la fracción de episodios de a entre los `REASSIGN_K` vecinos de la
+        para cada clase a guardada, se toman submuestras del mismo tamaño de sus episodios
+        anteriores al comienzo del cambio (ver abajo) y de los de b, y s es la fracción de episodios de a entre los `REASSIGN_K` vecinos de la
         entrada. Si las entradas de b vienen de la misma distribución que los episodios de a,
         s vale 0,5 en promedio; si son de otra clase, menos (medido en Fashion, con 150-200
         por lado: el par distinto más difícil, abrigo y camisa, 0,34-0,41). La media de s
@@ -434,8 +434,12 @@ class BioElasticNet:
         causa con otro nombre: los episodios de a guardados antes de que empezara el cambio
         (la última vez que la media estuvo debajo de `REASSIGN_LOW`) se reconsolidan a b:
         etiqueta guardada, columnas de la lectura (el peso hacia a pasa a b) y momento de
-        guarda; la parte de lo visto de a que representaban pasa a b, así lo que quede de a se
-        vuelve a llenar con lo actual (como AMR, Ashrafee et al. 2025). Los escritos después (lo que ahora se llama a) no se tocan. Sin veredicto no
+        guarda. Que el test use sólo lo anterior al cambio importa en un intercambio (10 <-> 12):
+        después del primer veredicto, lo que ahora se llama a (escrito después) y lo que se
+        acaba de reconsolidar (guardado de nuevo) quedan fuera de la muestra de a, y la de b
+        (que ya se volvió a llenar con lo actual) se compara sólo con lo viejo de a. La parte de lo visto de a que representaban pasa a b, así lo que quede de a se
+        vuelve a llenar con lo actual, tomando lugar de la clase más numerosa como una clase
+        nueva del reservorio (como AMR, Ashrafee et al. 2025). Los escritos después (lo que ahora se llama a) no se tocan. Sin veredicto no
         cambia nada (el test usa su propio generador): clases parecidas que llegan de a una
         quedan protegidas por el reservorio balanceado, como antes."""
         n = self.layer.n
@@ -454,14 +458,18 @@ class BioElasticNet:
         Bi = np.flatnonzero(y == b)
         k = self.REASSIGN_K; t = self.layer.t
         for a in cand.tolist():
+            st = self._rstat.get((a, b))
             Ai = np.flatnonzero(y == a)
+            if st is not None:                                # lo de a anterior al comienzo del cambio
+                Ai = Ai[self.ep["t"][Ai] < st[2]]
+                if len(Ai) < self.REASSIGN_MIN:
+                    continue
             m = min(len(Ai), len(Bi))
             As = Ai if len(Ai) == m else self._rrng.choice(Ai, m, replace=False)
             Bs = Bi if len(Bi) == m else self._rrng.choice(Bi, m, replace=False)
             su = np.concatenate([sim[As], sim[Bs]])
             top = np.argpartition(-su, k - 1)[:k]
             s = float(np.mean(top < m))
-            st = self._rstat.get((a, b))
             if st is None:
                 st = self._rstat[(a, b)] = [s, 0.0, t]
             st[1] += 1.0
@@ -469,7 +477,7 @@ class BioElasticNet:
             if st[0] < self.REASSIGN_LOW:
                 st[2] = t
             if st[1] >= self.REASSIGN_N and st[0] >= self.REASSIGN_THETA:
-                self._relabel(Ai[self.ep["t"][Ai] < st[2]], a, b)
+                self._relabel(Ai, a, b)
                 return                                        # los índices de y ya no valen
 
     def _relabel(self, cols: np.ndarray, a: int, b: int):
@@ -480,6 +488,7 @@ class BioElasticNet:
         f = len(cols) / max(float(np.sum(y == a)), 1.0)       # la historia vista de a pasa con ellos a b:
         moved = f * self._seen_n[a]                           # lo que quede de a se vuelve a llenar con lo actual
         self._seen_n[a] -= moved; self._seen_n[b] += moved
+        self._full[a] = False                                 # perdió su parte: vuelve a tomar de la mayor
         R = self.readout
         wa = R.W[a, cols].copy()
         R.W[a, cols] = R.W[b, cols]; R.W[b, cols] = wa
