@@ -400,7 +400,9 @@ def _compare(name: str, got: dict):
 # sólo con la autorización de Hernán: hasta entonces, fallas esperadas (el golden de thinker es
 # el de main df34ea8). La proyección con ace por defecto (continuo3) también cambia cortex_deep y
 # cortex_wide; back encendido por defecto y la búsqueda sin ciclos ni nodos repetidos (red única)
-# cambian thinker. Ningún otro escenario cambia.
+# cambian thinker. La orquesta (prev_io, back y cogmap encendidos por defecto, cada uno
+# con su franja por consigna, y el juicio con franja) cambia thinker, regenerado con autorización.
+# Ningún otro escenario cambia.
 
 
 def _marcar(nombres):

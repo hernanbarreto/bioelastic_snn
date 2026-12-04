@@ -11,7 +11,7 @@ SER = dict(glance=(-3, 0), ctl=(-4, 4), dwell=24, prior=3.0, xsit=0.3, gist=Fals
 
 
 def _serial(n=10, **kw):
-    base = dict(memory=True, judge=True, copy=False, back=True, prev_io=False, cogmap=False, modulators=False,
+    base = dict(memory=True, judge=True, copy=False, back=True, prev_io=False, cogmap=False,
                 serial=dict(SER))
     return Thinker(n, **dict(base, **kw))
 
@@ -80,11 +80,11 @@ def test_serial_off_keeps_the_previous_layout():
     """Sin la opción, la disposición del contenido, del estado y de las acciones es la de antes
     (números de v0.3-dev 8c85da2, con los valores por defecto de entonces, back apagado, y con las
     opciones de R3)."""
-    for kw, (dc, ds, na) in ((dict(memory=True, judge=True, back=False), (10, 22, 8)),
-                            (dict(memory=True, judge=True, back=True), (10, 29, 9)),
-                            (dict(memory=True, judge=True, prev_io=True, back=True, cogmap=True, modulators=True),
+    for kw, (dc, ds, na) in ((dict(memory=True, judge=True, back=False, prev_io=False, cogmap=False), (10, 22, 8)),
+                            (dict(memory=True, judge=True, back=True, prev_io=False, cogmap=False), (10, 29, 9)),
+                            (dict(memory=True, judge=True, prev_io=True, back=True, cogmap=True),
                              (10, 198, 9)),
-                            (dict(n_cues=2, memory=True, registers=2, back=False), (14, 81, 8))):
+                            (dict(n_cues=2, memory=True, registers=2, back=False, prev_io=False, cogmap=False), (14, 81, 8))):
         t = Thinker(10, serial=False, **kw)
         assert (t.D_content, t.D_state, t._n_act) == (dc, ds, na), kw
         assert RETURN not in t.actions
@@ -101,7 +101,7 @@ def test_the_serial_judgment_sees_only_the_cue():
 
 
 # ---------------------------------------------------------------------------------------- FIN y significado por palabra
-_LEX = dict(memory=True, judge=True, copy=False, back=False, prev_io=False, cogmap=False, modulators=False,
+_LEX = dict(memory=True, judge=True, copy=False, back=False, prev_io=False, cogmap=False,
             max_steps=6, serial=dict(SER))
 
 

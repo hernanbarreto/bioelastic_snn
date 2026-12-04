@@ -1,0 +1,32 @@
+{
+ "puntaje": 3.6666666666666665,
+ "medidas": {
+  "errores_discriminacion": 54.0,
+  "errores_reversion1": 20.0,
+  "errores_ultimas3": 3.6666666666666665,
+  "mejora_errores": 16.333333333333332,
+  "pendiente_errores": -1.7575757575757578,
+  "ensayo2_tras_reversion": 0.3,
+  "fases_al_criterio": 1.0,
+  "mejora_con_reversiones": true,
+  "respuestas_invalidas": 0.12034383954154727,
+  "errores_por_fase": [
+   54,
+   20,
+   27,
+   2,
+   6,
+   5,
+   8,
+   7,
+   2,
+   4,
+   5
+  ]
+ },
+ "segundos": 0.43187642097473145,
+ "semilla": 4,
+ "version": 1,
+ "escala": 1.0,
+ "config": "aprender_a_aprender"
+}
