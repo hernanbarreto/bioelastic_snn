@@ -395,13 +395,16 @@ def _compare(name: str, got: dict):
                 np.testing.assert_array_equal(b, a, err_msg=f"{name}:{key}")
 
 
-# center = 0.001 por defecto (posterior c9d525e) cambia cortex_deep y cortex_wide; los golden
-# se regeneran sólo con la autorización de Hernán: hasta entonces, fallas esperadas.
-_GOLDEN_PENDIENTE = pytest.mark.xfail(strict=True, reason="golden pendiente: center=0.001 por defecto")
+# center = 0.001 por defecto (posterior c9d525e) cambia cortex_deep y cortex_wide, y el modo
+# serial encendido por defecto (composicion2 b610149) cambia thinker; los golden se regeneran
+# sólo con la autorización de Hernán: hasta entonces, fallas esperadas (el golden de thinker es
+# el de main df34ea8).
+_GOLDEN_PENDIENTE = pytest.mark.xfail(strict=True, reason="golden pendiente: center y serial por defecto")
 
 
 def _marcar(nombres):
-    return [pytest.param(n, marks=_GOLDEN_PENDIENTE) if n in ("cortex_deep", "cortex_wide") else n for n in nombres]
+    return [pytest.param(n, marks=_GOLDEN_PENDIENTE) if n in ("cortex_deep", "cortex_wide", "thinker") else n
+            for n in nombres]
 
 
 @pytest.mark.parametrize("name", _marcar(sorted(SCENARIOS)))

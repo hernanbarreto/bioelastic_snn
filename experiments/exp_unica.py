@@ -28,6 +28,7 @@ def sistemas() -> dict:
     out = {"base": dict(BASE)}
     for k in OPCIONES:
         out[k] = dict(BASE, **{k: True})
+    out["back_sin_senal"] = dict(BASE, back="sin_senal")         # causal: la acción sin la señal de predecesores
     out["R3"] = dict(BASE, prev_io=True, back=True, cogmap=True, modulators=True)
     out["R3+ts"] = dict(out["R3"], task_sets=True)
     out["todo"] = dict(TODO)
