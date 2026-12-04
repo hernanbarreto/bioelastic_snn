@@ -495,3 +495,26 @@ def test_nonneg_keeps_the_dictionary_excitatory_under_the_local_error():
     live = on.W[:on.n][on.alive[:on.n]]
     nr = np.linalg.norm(live, axis=1)
     assert np.allclose(nr[nr > 0], 1.0, atol=1e-5)
+
+
+def test_recycle_frees_old_features_that_went_silent():
+    """Un rasgo viejo con muchas victorias que deja de activarse: la poda por defecto no lo
+    libera; con `recycle` muere, su lugar queda libre y la neurogénesis lo reusa."""
+    def run(recycle):
+        rng = np.random.default_rng(5)
+        a = FeatureArea((6, 6, 2), rf=3, pool=2, max_features=1, theta=0.9, floor=0.3, k=1,
+                        probation=20, survival_hits=2, maintain_every=10, recycle=recycle)
+        def img(ch):
+            x = np.zeros((6, 6, 2), dtype=np.float32)
+            x[:, :, ch] = 0.5 + 0.5 * rng.random((6, 6))
+            return x
+        for _ in range(150):
+            a.encode(img(0)); a.learn()
+        old = a.alive.copy()
+        for _ in range(300):
+            a.encode(img(1)); a.learn()
+        return a, old
+    off, old_off = run(0)
+    on, old_on = run(60)
+    assert old_off.any() and (off.alive & old_off).sum() == old_off.sum()  # siguen ahí, mudos
+    assert on.recycled > 0 and on.created > off.created
