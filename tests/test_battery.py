@@ -444,7 +444,7 @@ def test_perfiles_del_thinker():
         r3 = ps[base + "+R3"]
         assert r3.perfil == "R3" and "task_sets" not in next(iter(r3.configs.values()))
         assert all(all(v[k] == PERFILES["R3"][k] for k in PERFILES["R3"]) for v in r3.configs.values())
-        assert next(iter(ps[base + "+R3+ts"].configs.values()))["task_sets"] is True
+        assert base + "+R3+ts" not in ps                   # (task_sets se borró en la orquesta)
     assert ps["auroc_tipo2__imagenes+metacog"].configs["cal"]["metacog"]
 
 

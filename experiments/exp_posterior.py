@@ -26,6 +26,10 @@ Fases (cada una escribe results/posterior_<fase>[_<variante>]_seed<S>.csv, forma
          sin etiquetas antes de nombrar (`obs` imágenes observadas), percepción congelada
          después de nombrar (`congelada`: cota de la percepción con sólo las anclas).
          --val evalúa en validación (train[:n_pre], que L3 no usa); sin --val, en test.
+         Variantes *_diag: `Censo` (origen, etiqueta, deriva, parte del repaso e imágenes
+         ganadas de cada neurona del almacén, y acierto por votante, en el tiempo).
+         credito_sin_memoria y repaso_nombrado: pruebas causales con parches en el
+         experimento; red2 y anclas_obs2: la red por defecto con store_inferred=False.
 
   solo   líneas base sin aprendizaje conjunto, con las mismas imágenes nombradas: vecino
          más cercano sobre píxeles codificados y sobre el código de V1 (congelado después de
@@ -211,10 +215,49 @@ def fase_gvot(seed, tam, out, variante):
 
 # ====================================================================== L3 con k anclas
 VARIANTES_L3 = {
-    "base": dict(),                                   # f1a tal cual
+    "base": dict(),                                   # f1a con la red por defecto (desde c9d525e, centrada)
+    "red": dict(),                                    # ídem (nombre de los resultados con la red por defecto)
+    # la red por defecto (conteos en la regla), con las curvas de diagnóstico
+    "conteos": dict(),
+    # (descartada) "em": EM en línea en la regla (ChainRule con g_n = n^-0.75, Cappé y
+    # Moulines 2009), probado sin commit de código; results/posterior_l3val_em_k3_seed{0,1,2}.csv
+    "sin_centro": dict(center=0.0),                   # la red de antes (lecturas sin centrar)
+    # los nombres llegan dentro del flujo (uno cada `cada_ancla` episodios desde el principio,
+    # el mismo ciclo que el renombrado) y no todos antes de ver nada: sin etapa separada
+    "flujo": dict(en_flujo=True),
+    # (descartada) "madurez": compuerta por madurez perceptiva (deriva del diccionario de V1,
+    # `Cortex.credit`), probada sin commit de código; resultados en
+    # results/posterior_l3val_madurez_k3_seed{0,1,2}.csv
+    # (descartada) "compuerta": compuerta del lado perceptivo de 9a8a1b8, revertida; sus
+    # resultados quedan en results/posterior_l3val_compuerta_k3_seed{0,1}.csv
     "c": dict(center=0.001),                          # lecturas centradas
     "obs": dict(obs=2000),                            # etapa sin etiquetas (2000 imágenes)
     "c_obs": dict(center=0.001, obs=2000),            # las dos
+    # prueba causal del techo de pureza (red por defecto): primero las anclas y después las
+    # 2000 observadas sin crédito (el mismo total que obs, otro orden)
+    "anclas_obs": dict(obs=2000, obs_despues=True),
+    # ídem con el repaso también al observar (Cortex por defecto desde este cambio)
+    "anclas_obs_repaso": dict(obs=2000, obs_despues=True),
+    # control sobre el mismo código: sin el repaso al observar (parche sólo en el experimento)
+    "anclas_obs_sin_repaso": dict(obs=2000, obs_despues=True, sin_repaso_obs=True),
+    # diagnóstico (`Censo`): la red por defecto y anclas -> 2000 observadas, instrumentadas
+    "red_diag": dict(diag=True),
+    "anclas_obs_diag": dict(obs=2000, obs_despues=True, diag=True),
+    # pruebas causales sobre la red por defecto (parches sólo en el experimento)
+    "credito_sin_memoria": dict(credito_sin_memoria=True),
+    "repaso_nombrado": dict(repaso_nombrado=True),
+    "repaso_nombrado_original": dict(repaso_nombrado="original"),
+    "credito_sin_memoria_diag": dict(credito_sin_memoria=True, diag=True),
+    # en el Cortex (`teach(inferred=True)` desde el crédito): repaso de lo nombrado
+    # (`replay_named`) y almacén sin pseudoetiquetas (`store_inferred=False`)
+    "nombrado": dict(cortex_kw=dict(replay_named=1.0)),
+    "nombrado_0.5": dict(cortex_kw=dict(replay_named=0.5)),
+    "almacen_nombrado": dict(cortex_kw=dict(store_inferred=False)),
+    # red por defecto desde que el almacén no escribe pseudoetiquetas duras (store_inferred=False)
+    "red2": dict(),
+    "anclas_obs2": dict(obs=2000, obs_despues=True),
+    # control con el mismo código: el almacén vuelve a escribir las pseudoetiquetas
+    "almacen_inferido": dict(cortex_kw=dict(store_inferred=True)),
     "congelada": dict(congelada=True),                # cota: percepción sólo con las anclas
     "c_obs_congelada": dict(center=0.001, obs=2000, congelada=True),
 }
@@ -235,6 +278,140 @@ def _observar(net, E, datos, seed, n):
         net.observe(E(datos.X["train"][int(i)]))
 
 
+def redundancia_v1(net) -> dict:
+    """Redundancia del diccionario de cada área sensorial: coseno de cada rasgo vivo con su
+    vecino más cercano (mediana y fracción > 0.95)."""
+    res = {}
+    for j, a in enumerate(net.areas):
+        idx = np.flatnonzero(a.alive[:a.n]) if hasattr(a, "alive") else np.arange(a.n)
+        W = a.W[idx].astype(np.float64)
+        W = W / np.maximum(np.linalg.norm(W, axis=1, keepdims=True), 1e-12)
+        S = W @ W.T
+        np.fill_diagonal(S, -np.inf)
+        m = S.max(1)
+        res[j] = dict(mediana=float(np.median(m)), frac95=float(np.mean(m > 0.95)), rasgos=int(len(idx)))
+    return res
+
+
+def _log_red(out, variante, net, cuando):
+    for j, r in redundancia_v1(net).items():
+        out("l3", variante, f"V{j + 1}: coseno mediano con el vecino más cercano | {cuando}", r["mediana"], "",
+            f"{r['rasgos']} rasgos vivos")
+        out("l3", variante, f"V{j + 1}: fracción de rasgos con vecino > 0.95 | {cuando}", r["frac95"], "", "")
+
+
+class Censo:
+    """Diagnóstico del flujo de L3 (variantes con diag=True): de dónde sale cada neurona del
+    área de asociación (nombre = ancla, crédito = pseudoetiqueta muestreada del posterior,
+    novedad), con qué dígito verdadero nació, qué etiqueta tiene ahora, cuánto se movió su
+    prototipo desde que nació, qué parte de las imágenes gana y qué parte del repaso le toca;
+    y el acierto de cada votante del Cortex contra el código actual (mejor biyección) y contra
+    la identidad (los nombres). Se engancha a los hooks de la capa (`on_add`, `on_remove`) y
+    a `Percepcion.ensenar` (el crédito); no toca el rng de la red ni el del episodio."""
+
+    ORIG = ("ancla", "credito", "otro")
+
+    def __init__(self, net, per, cfg, E, Xc, yc, out, variante):
+        self.net, self.E, self.Xc, self.yc, self.out, self.var = net, E, Xc, yc, out, variante
+        self.mem = net.heads[0]; L = self.mem.layer
+        self.ctx = [2, -1]                                   # origen y dígito de lo que se enseña ahora
+        self.org = np.zeros(0, dtype=np.int8); self.dig = np.zeros(0, dtype=np.int16)
+        self.w0: list = []
+        add, rem = L.on_add, L.on_remove
+
+        def on_add(j):
+            add(j)
+            if j >= len(self.org):
+                m = max(256, 2 * len(self.org))
+                self.org = np.resize(self.org, m); self.dig = np.resize(self.dig, m)
+                self.w0 += [None] * (m - len(self.w0))
+            self.org[j] = self.ctx[0]; self.dig[j] = self.ctx[1]; self.w0[j] = L.dense(j).astype(np.float32)
+
+        def on_remove(j, last):
+            rem(j, last)
+            self.org[j] = self.org[last]; self.dig[j] = self.dig[last]; self.w0[j] = self.w0[last]
+        L.on_add, L.on_remove = on_add, on_remove
+        ens = per.ensenar
+        post = cfg.get("posterior")
+
+        def ensenar(img, sym, **kw):
+            dg = -1
+            for imgs, _, _, digitos, _ in (post.cols if post is not None else []):
+                for im, d in zip(imgs, digitos):
+                    if im is img:
+                        dg = int(d)
+            self.ctx[:] = [1, dg]
+            try:
+                return ens(img, sym, **kw)
+            finally:
+                self.ctx[:] = [2, -1]
+        per.ensenar = ensenar
+
+    def nombrar(self, d):
+        """Contexto de una enseñanza con nombre (ancla del dígito d)."""
+        self.ctx[:] = [0, int(d)]
+
+    def fin_nombre(self):
+        self.ctx[:] = [2, -1]
+
+    def medir(self, cuando):
+        out, var, net, mem, L = self.out, self.var, self.net, self.mem, self.mem.layer
+        nv = None; ok_c = ok_i = None
+        conf = np.zeros((10, 10), dtype=np.int64)
+        gana = []
+        for x, t in zip(self.Xc, self.yc):
+            s = int(net.forward(self.E(x)))
+            conf[int(t), s] += 1
+            if nv is None:
+                nv = nombres_votantes(net); ok_c = np.zeros(len(nv)); ok_i = np.zeros(len(nv))
+            vt = _logp_votantes(net).argmax(1)
+            ok_i += vt == int(t)
+            gana.append((vt, int(t), -1 if mem._last.v.novel or not len(mem._last.v.winners)
+                         else int(mem._last.v.winners[0])))
+        pi = e3.codigo(conf)
+        for (vt, t, _) in gana:
+            ok_c += vt == pi[t]
+        n = len(self.yc)
+        for vn, a, b in zip(nv, ok_c / n, ok_i / n):
+            out("l3", var, f"diag acierto {vn} (código) | {cuando}", float(a), 0.1, f"{n} imágenes")
+            out("l3", var, f"diag acierto {vn} (nombres) | {cuando}", float(b), 0.1, "")
+        out("l3", var, f"diag dígitos con símbolo ajeno | {cuando}", " ".join(f"{d}->{pi[d]}" for d in range(10)
+                                                                          if pi[d] != d) or "-", "", "")
+        k = L.n
+        lab = mem.readout.preferred(np.arange(k))
+        org, dig = self.org[:k], self.dig[:k]
+        for o, nom in enumerate(self.ORIG):
+            m = org == o
+            out("l3", var, f"diag neuronas {nom} | {cuando}", int(m.sum()), "", f"de {k}")
+            if not m.any():
+                continue
+            dd = dig[m]; ll = lab[m]; ok = dd >= 0
+            if ok.any():
+                out("l3", var, f"diag pureza etiqueta {nom}, código | {cuando}", float(np.mean(ll[ok] == pi[dd[ok]])), "",
+                    "etiqueta de la lectura == código(dígito con que nació)")
+                out("l3", var, f"diag pureza etiqueta {nom}, nombres | {cuando}", float(np.mean(ll[ok] == dd[ok])), "", "")
+            cs = []
+            for j in np.flatnonzero(m):
+                a, b = L.dense(int(j)), self.w0[int(j)]
+                cs.append(float(a @ b / max(np.linalg.norm(a) * np.linalg.norm(b), 1e-12)))
+            cs = np.array(cs)
+            out("l3", var, f"diag deriva {nom}: coseno mediano con el original | {cuando}", float(np.median(cs)), "", "")
+            out("l3", var, f"diag deriva {nom}: coseno mínimo | {cuando}", float(cs.min()), "", "")
+            # parte del repaso: clase pareja entre las etiquetas, neurona pareja dentro de la clase
+            cl = np.unique(lab[lab >= 0])
+            rep = np.mean([np.mean(m[lab == c]) for c in cl]) if len(cl) else 0.0
+            out("l3", var, f"diag parte del repaso {nom} | {cuando}", float(rep), "", "")
+            g = [(vt, t) for vt, t, j in gana if j >= 0 and org[j] == o]
+            out("l3", var, f"diag imágenes ganadas {nom} | {cuando}", len(g) / n, "", f"de {n}")
+            if g:
+                out("l3", var, f"diag acierto área de asociación donde gana {nom} (código) | {cuando}",
+                    float(np.mean([vt[0] == pi[t] for vt, t in g])), "", "")
+                jj = [j for _, _, j in gana if j >= 0 and org[j] == o]
+                tt = [t for _, t, j in gana if j >= 0 and org[j] == o]
+                out("l3", var, f"diag etiqueta de la ganadora {nom} == código | {cuando}",
+                    float(np.mean([lab[j] == pi[t] for j, t in zip(jj, tt)])), "", "")
+
+
 def _mus(net):
     return [r.mu[:r.n].copy() for r in net._linear_readouts()] if getattr(net, "center", 0.0) > 0 else []
 
@@ -252,30 +429,85 @@ def fase_l3(seed, tam, out, variante):
     rng = np.random.default_rng(2000 + seed)
     ei.muestra_test(datos, rng, t3["n_test_pureza"])          # mismo estado del rng que f1a
     vc = dict(e3.VARIANTES_F1C["aprendida_eq"])
-    if op.get("center"):
+    if "center" in op:
         vc["cortex_kw"] = dict(center=op["center"])
+    if "cortex_kw" in op:
+        vc["cortex_kw"] = dict(vc.get("cortex_kw", {}), **op["cortex_kw"])
     v, per, th, cfg = e3.construir(vc, seed, t3)
+    if op.get("sin_repaso_obs"):                       # control: observar sin el repaso
+        orig = v.net.observe
+
+        def _obs(x, net=v.net, orig=orig):
+            r = net.replay; net.replay = 0.0
+            try:
+                orig(x)
+            finally:
+                net.replay = r
+        v.net.observe = _obs
     t0 = time.time()
+    anclas = _anclas(datos, seed, k)
+    marcas = op.get("diag") or op.get("repaso_nombrado") or op.get("credito_sin_memoria")
+    censo = Censo(v.net, per, cfg, E, Xc, yc, out, variante) if marcas else None
+    medir_censo = bool(op.get("diag"))
+    if op.get("credito_sin_memoria"):                  # prueba causal: el crédito no escribe el almacén
+        mem = v.net.heads[0]; tm = mem.teach
+        mem.teach = lambda *a, tm=tm, **kw: tm(*a, **(dict(kw, grow=False) if censo.ctx[0] == 1 else kw))
+    if op.get("repaso_nombrado"):                      # prueba causal: el repaso sólo de lo nombrado
+        lb = v.net._labels
+
+        def _lab(mem, lb=lb):
+            y = lb(mem)
+            return np.where(censo.org[:len(y)] == 0, y, -1)
+        v.net._labels = _lab
+        if op["repaso_nombrado"] == "original":        # ... y con el patrón con que nació, sin deriva
+            ep_ = v.net.heads[0].episode
+            v.net.heads[0].episode = lambda j, ep_=ep_: censo.w0[j] / max(float(censo.w0[j].max()), 1e-8)
+
+    def ensenar_nombre(d, i):
+        if censo is not None:
+            censo.nombrar(d)
+        v.net.forward(E(datos.X["train"][i])); v.net.teach(d)
+        if censo is not None:
+            censo.fin_nombre()
+
+    def nombrar():
+        for d, i in ([] if op.get("en_flujo") else anclas):   # nombrar (todas al principio)
+            ensenar_nombre(d, i)
+    if op.get("obs_despues"):
+        nombrar()
     if op.get("obs"):
         _observar(v.net, E, datos, seed, op["obs"] if tam is TAM["completa"] else 50)
         out("l3", variante, "segundos etapa sin etiquetas", round(time.time() - t0, 1), "", f"{op['obs']} imágenes")
+        _log_red(out, variante, v.net, "después de observar")
     mu0 = _mus(v.net)
-    anclas = _anclas(datos, seed, k)
-    for d, i in anclas:                                       # nombrar
-        v.net.forward(E(datos.X["train"][i])); v.net.teach(d)
+    if not op.get("obs_despues"):
+        nombrar()
     mu1 = _mus(v.net)
+    _log_red(out, variante, v.net, "al empezar los episodios")
+    if medir_censo:
+        censo.medir("ep=0")
     if op.get("congelada"):
         per = e3.Congelada(v)
     ciclo = [0]
 
     def renombrar(e, r):
+        if (e + 1) % 2000 == 0:
+            _log_red(out, variante, v.net, f"ep={e + 1}")
+        if (e + 1) % 1000 == 0 and Xc is not None:       # la regla sola, con el código actual perfecto
+            pi = e3.codigo(v.confusion(Xc, yc))
+            mo = e3.evaluar(th, e3.OraculoP(pi), datos, np.random.default_rng(31_000 + seed + e), 3, 300)
+            out("l3", variante, f"curva regla con código-oráculo: exacta n=3 ep={e + 1}", mo["exacta"], "",
+                "300 episodios, código = mejor biyección actual")
         if anclas and not op.get("congelada") and (e + 1) % t3["cada_ancla"] == 0:
             d, i = anclas[ciclo[0] % len(anclas)]; ciclo[0] += 1
-            v.net.forward(E(datos.X["train"][i])); v.net.teach(d)
+            ensenar_nombre(d, i)
+        if medir_censo and ((e + 1) in (100, 250, 500) or (e + 1) % 1000 == 0):
+            censo.medir(f"ep={e + 1}")
     st: dict = {}; curva: list = []
     e3.entrenar(th, per, datos, rng, t3["ep"], cfg, st, None, curva, t3["cada"], Xc, yc, al_episodio=renombrar)
     out("l3", variante, "segundos", round(time.time() - t0, 1), "", f"{10 * k} anclas, {t3['ep']} episodios")
-    out("l3", variante, "imágenes nombradas (total, con repeticiones)", len(anclas) + ciclo[0], "", "")
+    out("l3", variante, "imágenes nombradas (total, con repeticiones)",
+        (0 if op.get("en_flujo") else len(anclas)) + ciclo[0], "", "")
     for nm, a, b in (("etapa sin etiquetas -> después de nombrar", mu0, mu1), ("etapa sin etiquetas -> final", mu0, _mus(v.net)),
                      ("después de nombrar -> final", mu1, _mus(v.net))):
         for j, (x, z) in enumerate(zip(a, b)):
@@ -355,7 +587,60 @@ def fase_solo(seed, tam, out, variante):
         informar(f"{nombre} | k={k}", lambda x, c=c: int(c.forward(E(x))))
 
 
-FASES = dict(gvot=fase_gvot, l3=fase_l3, solo=fase_solo)
+def fase_orden(seed, tam, out, variante):
+    """Prueba causal del orden (sin episodios): las mismas 3 anclas por dígito de L3 y las
+    mismas 2000 imágenes observadas, en tres estados: (a) sólo anclas, (b) observar y
+    después nombrar, (c) nombrar y después observar. Acierto por votante (argmax de cada
+    lector contra el dígito) en imágenes de validación o test, y redundancia de V1."""
+    from exp_vision import encoder
+    datos = ei.Digitos(tam["n_pre"])
+    E = encoder()
+    k = int(variante or 3)
+    vc = dict(e3.VARIANTES_F1C["aprendida_eq"])
+    v, per, th, cfg = e3.construir(vc, seed, dict(homeostasis=0.0))
+    anclas = _anclas(datos, seed, k)
+    n_obs = tam["g_obs"]
+
+    def nombrar(net):
+        for d, i in anclas:
+            net.forward(E(datos.X["train"][i])); net.teach(d)
+    estados = {}
+    a = copy.deepcopy(v.net); nombrar(a); estados["(a) anclas"] = a
+    b = copy.deepcopy(v.net); _observar(b, E, datos, seed, n_obs); nombrar(b)
+    estados[f"(b) {n_obs} observadas -> anclas"] = b
+    c = copy.deepcopy(v.net); nombrar(c); _observar(c, E, datos, seed, n_obs)
+    estados[f"(c) anclas -> {n_obs} observadas"] = c
+    # (d) como (c), con el repaso del Cortex (`_replay_one`, a su tasa `replay`) también al
+    # observar: los recuerdos nombrados (en el espacio de la entrada) se recodifican con el V1
+    # actual y vuelven a entrenar las lecturas (diagnóstico: hoy el repaso sólo ocurre al enseñar)
+    dd = copy.deepcopy(v.net); nombrar(dd)
+    deuda = 0.0
+    for i in np.random.default_rng(5000 + seed).permutation(len(datos.y["train"]))[:n_obs]:
+        dd.observe(E(datos.X["train"][int(i)]))
+        deuda += dd.replay
+        while deuda >= 1.0:
+            deuda -= 1.0
+            dd._replay_one()
+    estados[f"(d) anclas -> {n_obs} observadas con repaso"] = dd
+    split = SPLIT[0]
+    ev = np.random.default_rng(12000 + seed).choice(len(datos.y[split]), size=1000 if tam is TAM["completa"] else 60,
+                                                   replace=False)
+    for nombre, net in estados.items():
+        net.forward(E(datos.X[split][int(ev[0])]))
+        nv = nombres_votantes(net)
+        ok = np.zeros(len(nv))
+        for i in ev:
+            net.forward(E(datos.X[split][int(i)]))
+            ok += _logp_votantes(net).argmax(1) == int(datos.y[split][int(i)])
+        for vn, x in zip(nv, ok / len(ev)):
+            out("orden", nombre, f"acierto {vn}", float(x), 0.1, f"{len(ev)} imágenes")
+        if net.beta is not None:
+            out("orden", nombre, "pesos del árbitro", " ".join(f"{b_:.3f}" for b_ in net.beta), "", "")
+        for j, r in redundancia_v1(net).items():
+            out("orden", nombre, f"V{j + 1}: coseno mediano con el vecino más cercano", r["mediana"], "", "")
+
+
+FASES = dict(gvot=fase_gvot, l3=fase_l3, solo=fase_solo, orden=fase_orden)
 
 
 def resumen():

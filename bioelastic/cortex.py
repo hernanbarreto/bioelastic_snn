@@ -133,7 +133,8 @@ class Cortex:
                  seed: int = 0, workers: int = 1, homeostasis: float = 0.0,
                  metacog: dict | None = None, hypercorrection: float = 0.0,
                  hypercorrection_mode: str = "confianza", neuromod: dict | None = None,
-                 feedback: dict | None = None, center: float = 0.001, attention: dict | None = None):
+                 feedback: dict | None = None, center: float = 0.001, attention: dict | None = None,
+                 replay_named: float = 0.0, store_inferred: bool = False):
         self._config = dict(input_shape=input_shape, n_outputs=int(n_outputs),
                             areas=[dict(a) for a in areas], heads=[],
                             projection=projection, replay=float(replay),
@@ -160,6 +161,23 @@ class Cortex:
                             replay_contrast=bool(replay_contrast), sleep_focus=str(sleep_focus),
                             sleep_release_check=str(sleep_release_check), cause_slow=bool(cause_slow),
                             seed=int(seed))
+        # Lo nombrado frente a lo inferido (ver `teach(inferred=...)` y `_replay_one`).
+        # store_inferred=False (por defecto): una pseudoetiqueta dura (la muestra o el máximo
+        # del posterior que da el razonamiento) no crea neuronas en el almacén; las lecturas
+        # aprenden de ella igual. El almacén crece ante el error, así que lo que escribiría
+        # una pseudoetiqueta es justo donde contradice a la percepción, que es donde más
+        # suele estar mal, y el repaso lo recicla (sesgo de confirmación, Arazo et al. 2020).
+        # Medido en L3 (`exp_posterior.py l3 --variante red_diag`): 98 % del almacén y del
+        # repaso salía del crédito, con etiquetas 0.29-0.65 correctas contra 0.83 del crédito.
+        # Un objetivo blando ya escribe sólo si es claro (`soft_grow` del área).
+        # replay_named = probabilidad de que un repaso salga de un recuerdo nacido de un
+        # nombre (0 = repaso parejo por clase, como antes).
+        self.replay_named = float(replay_named); self.store_inferred = bool(store_inferred)
+        if self.replay_named != 0.0:
+            self._config["replay_named"] = self.replay_named
+        if self.store_inferred:
+            self._config["store_inferred"] = True
+        self._inferred = False
         self.arbiter = float(arbiter)
         self.beta = None                                      # pesos del árbitro (uno por votante)
         self._L = None
@@ -882,14 +900,19 @@ class Cortex:
         for h in self.heads:
             h.readout.count[:h.readout.n] *= f
 
-    def teach(self, target: int | None = None, soft=None, gain: float = 1.0):
+    def teach(self, target: int | None = None, soft=None, gain: float = 1.0, inferred: bool = False):
         """Aprende de la última decisión con el objetivo `target`, o con un objetivo
         blando `soft` (distribución sobre las salidas, p. ej. el posterior que calcula el
         razonamiento): cada regla local usa soft - p como tercer factor donde usaba
         1[objetivo] - p (lecturas de las áreas de asociación, proyección, lectores locales
         y árbitro). La estructura (neuronas nuevas, STDP) sigue a la clase más probable.
         `gain`: ganancia escalar de la tasa de las lecturas para esta vez (neuromodulador
-        externo: p. ej. más plasticidad mientras el código no es fiable)."""
+        externo: p. ej. más plasticidad mientras el código no es fiable).
+        `inferred=True`: el objetivo es una inferencia propia (la pseudoetiqueta que da el
+        razonamiento), no un nombre recibido de afuera. Las lecturas aprenden igual; en el
+        almacén, lo que nazca no queda como nombrado (ver `replay_named`) y, con
+        `store_inferred=False` (por defecto) y objetivo duro, no nace nada."""
+        self._inferred = bool(inferred)
         if soft is not None:
             soft = np.asarray(soft, dtype=np.float64)
             soft = soft / soft.sum()
@@ -911,6 +934,7 @@ class Cortex:
             return self._teach(target)
         finally:
             self._soft = None
+            self._inferred = False
 
     def _teach(self, target: int):
         self._adapt_thresholds()
@@ -929,10 +953,16 @@ class Cortex:
             grow, slow_lr = self._schema_route(target)
         store = self._store() if grow is not None else None
 
+        mem_src = self._replay_source()[0] if self._inferred else None
+
         def one(i):
             kw = {} if soft is None else dict(soft=soft)
             if grow is not None and self.heads[i] is store:
                 kw["grow"] = grow
+            if self._inferred:
+                kw["named"] = False
+                if not self.store_inferred and soft is None and self.heads[i] is mem_src:
+                    kw["grow"] = False
             if self.joint and not arb:
                 self.heads[i].teach(target, pred=self.pred, p=p, **kw)
             else:                                             # cada área aprende de su propio error
@@ -1277,6 +1307,10 @@ class Cortex:
             return
         L = mem.layer
         pref = self._labels(mem)
+        if self.replay_named > 0.0:                           # lo nombrado tiene su parte del repaso
+            nm = mem.named[:L.n]
+            if (nm & (pref >= 0)).any() and (self.replay_named >= 1.0 or self.rng.random() < self.replay_named):
+                pref = np.where(nm, pref, -1)
         classes = np.unique(pref[pref >= 0])
         if self.replay_focus == "absent" and self.proj.active_window > 0 and len(classes):
             absent = classes[~self.proj.active()[classes]]
@@ -1501,6 +1535,18 @@ class Cortex:
         for i in range(len(self.heads)):
             if i not in done:
                 one(i)
+        # Repaso también al observar (como al enseñar, a la tasa `replay`): los recuerdos
+        # nombrados del área de asociación (en el espacio de la entrada) se recodifican con
+        # las áreas de ahora y vuelven a entrenar la proyección y los lectores locales. Sin
+        # esto, lo nombrado sobre un código que después cambia (V1 y mu todavía formándose)
+        # queda desalineado: en `exp_posterior.py orden`, nombrar y después observar 2000
+        # imágenes deja la proyección en 0.577 de acierto, contra 0.671 observando antes de
+        # nombrar y 0.697 con este repaso (3 semillas).
+        if self.replay > 0.0 and self.proj is not None:
+            self._replay_debt += self.replay
+            while self._replay_debt >= 1.0:
+                self._replay_debt -= 1.0
+                self._replay_one()
 
     def step(self, x, target: int) -> int:
         pred = self.forward(x)

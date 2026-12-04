@@ -400,7 +400,14 @@ def _compare(name: str, got: dict):
 # sólo con la autorización de Hernán: hasta entonces, fallas esperadas (el golden de thinker es
 # el de main df34ea8). La proyección con ace por defecto (continuo3) también cambia cortex_deep y
 # cortex_wide; back encendido por defecto y la búsqueda sin ciclos ni nodos repetidos (red única)
-# cambian thinker. Ningún otro escenario cambia.
+# cambian thinker. La orquesta (prev_io, back y cogmap encendidos por defecto, cada uno
+# con su franja por consigna, y el juicio con franja) cambia thinker, regenerado con autorización.
+# Ningún otro escenario cambia.
+
+
+# La codificación balanceada del almacén por defecto (continuo3, BioElasticNet
+# encoding="balanced") cambia net, cortex_deep y cortex_wide: los golden se regeneran al
+# fusionar en la red única; hasta entonces, fallas esperadas.
 
 
 def _marcar(nombres):

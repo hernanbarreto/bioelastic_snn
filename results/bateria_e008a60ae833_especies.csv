@@ -1,0 +1,8 @@
+conjunto,dimension,prueba,variante,medida,red,humano
+comparacion,percepcion,cifar10,depth2_5000,puntaje,0.4809,"0.9524 [cifar10h_humano]: índice 0.45, especie por encima"
+comparacion,percepcion,cifar10,depth3_5000,puntaje,0.4829,"0.9524 [cifar10h_humano]: índice 0.45, especie por encima"
+comparacion,percepcion,fashion_mnist,depth2,puntaje,0.8953,"0.835 [zalando_humano]: índice 1.08, especie por debajo"
+comparacion,percepcion,fashion_mnist,depth3,puntaje,0.8944,"0.835 [zalando_humano]: índice 1.08, especie por debajo"
+comparacion,percepcion,mnist,depth2,puntaje,0.9886,"0.998 [keysers2007_humano]: índice 0.99, especie por encima"
+comparacion,percepcion,mnist,depth3,puntaje,0.9898,"0.998 [keysers2007_humano]: índice 0.99, especie por encima"
+promedio por dimensión,percepcion,cifar10; fashion_mnist; mnist,,índice,,"0.84 (mnist, fashion_mnist, cifar10)"

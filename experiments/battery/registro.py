@@ -40,7 +40,7 @@ def pruebas() -> list:
     for p in base:                                 # los perfiles quedan al lado de la variante base
         out.append(p)
         if p.perfiles:
-            out += [con_perfil(p, "R3"), con_perfil(p, "R3+ts")]
+            out += [con_perfil(p, "R3")]
     return out
 
 

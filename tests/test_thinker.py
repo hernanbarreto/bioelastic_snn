@@ -595,3 +595,53 @@ def test_emit_after_speak_is_credited_to_the_knowledge_that_spoke():
     out, (know, sure) = run(False)
     assert out != 5 and not sure
 
+
+def _f_episode(net, rng, learn, f):
+    x = int(rng.integers(len(f)))
+    net.reset()
+    out = net.answer(x, explore=learn)
+    net.feedback(target=int(f[x]))
+    return out
+
+
+def test_closed_gates_leave_the_network_without_the_mechanisms():
+    """Orquesta: cada mecanismo es una franja por consigna, cerrada al nacer. Mientras ninguna se
+    abre, la red con los mecanismos encendidos responde y aprende exactamente como la red sin
+    ellos: no agregan acciones ni señales al control de la consigna."""
+    f = np.random.default_rng(5).permutation(12)
+    runs = []
+    for kw in (dict(prev_io=False, back=False, cogmap=False),
+               dict(prev_io=True, back=True, cogmap=True)):
+        rng = np.random.default_rng(0)
+        net = Thinker(12, memory=True, speak=True, seed=0, **kw)
+        outs = [_f_episode(net, rng, True, f) for _ in range(300)]
+        assert not net.opened
+        core = net._mech_of[:net.D_base] < 0 if net._mechs else np.ones(net.D_base, dtype=bool)
+        runs.append((outs, net.Wc[:, :net.D_base][:, core][:, :20]))
+    assert runs[0][0] == runs[1][0]
+    assert np.allclose(runs[0][1], runs[1][1])
+
+
+def test_a_gate_opens_only_for_the_cue_whose_errors_it_explains():
+    """RETROCEDER se abre en la consigna donde explica errores que sin él no se explican (el
+    anterior de X), y no en la otra consigna (f(x)), que sigue sin la acción ni sus señales."""
+    from bioelastic.thinker import BACK
+    rng = np.random.default_rng(0)
+    f = rng.permutation(40)
+    net = Thinker(40, n_cues=2, memory=True, speak=True, judge=True, max_steps=10, seed=0, back=True)
+    for i in range(400):
+        if i % 2:
+            syms = [int(x) for x in rng.permutation(40)[:5]]
+            net.reset()
+            for k in rng.permutation(4):
+                net.observe(syms[k]); net.observe(syms[k + 1]); net.observe(None)
+            j = int(rng.integers(1, 5))
+            net.answer(syms[j], cue=1, explore=True)
+            net.feedback(target=syms[j - 1])
+        else:
+            x = int(rng.integers(40))
+            net.reset(); net.answer(x, cue=0, explore=True); net.feedback(target=int(f[x]))
+    assert 1 in net._open["back"] and 0 not in net._open["back"]
+    assert [m for _, c, m, why in net.opened if c == 1] == ["back"]
+    cols = [(1 + 0) * net.D_base + i for i in range(net.D_base)] if net.mixed else []
+    assert not np.any(net.Wc[BACK][cols])                    # la consigna 0 nunca la usó

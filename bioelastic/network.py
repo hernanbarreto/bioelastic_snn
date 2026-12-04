@@ -47,6 +47,13 @@ class BioElasticNet:
                   ("nm", np.float32), ("v", np.float32))
     KEY_DIMS = 32                    # dimensiones de la expectativa de clave de cada recuerdo
     RATE_EVENTS = 16                 # conflictos recientes con los que se mide el ritmo de un par
+    # Reconsolidación del almacén por causa común (ver `_reassign`)
+    REASSIGN_K = 16                  # vecinos del test de dos muestras
+    REASSIGN_MIN = 150               # episodios por lado (con menos, el test no separa)
+    REASSIGN_THETA = 0.45            # misma causa: fracción media de vecinos de la clase vieja (0,5 si es la misma)
+    REASSIGN_LOW = 0.30              # por debajo, las dos causas están separadas (comienzo del cambio)
+    REASSIGN_N = 50                  # observaciones mínimas del par
+    REASSIGN_CAP = 100               # olvido de la media: a lo sumo las últimas ~100 observaciones
 
     def __init__(self, n_inputs: int, n_outputs: int, *, context: int = 1, delay: float = 0.15,
                  tau: float = 0.0, grow_on_error: bool = True, rho_sup: float = 0.98,
@@ -56,6 +63,7 @@ class BioElasticNet:
                  causes: bool = False, cause_n: float = 10.0, cause_shift: float = 0.04,
                  cause_tau: float = 2000.0, cause_rate: float = 1.0, cause_streak: int = 4,
                  cause_rho: float = 0.7, cause_est: int = 2000, cause_mode: str = "relabel",
+                 encoding: str = "balanced", reassign: bool = True,
                  layer: dict | None = None, readout: dict | None = None, seed: int = 0):
         self._config = dict(n_inputs=int(n_inputs), n_outputs=int(n_outputs), context=int(context),
                             delay=float(delay), tau=float(tau), grow_on_error=bool(grow_on_error),
@@ -67,7 +75,8 @@ class BioElasticNet:
                             cause_shift=float(cause_shift), cause_tau=float(cause_tau),
                             cause_rate=float(cause_rate),
                             cause_streak=int(cause_streak), cause_rho=float(cause_rho),
-                            cause_est=int(cause_est), cause_mode=str(cause_mode),
+                            cause_est=int(cause_est), cause_mode=str(cause_mode), encoding=str(encoding),
+                            reassign=bool(reassign),
                             layer=dict(layer or {}), readout=dict(readout or {}), seed=int(seed))
         self.N = int(n_inputs)
         self.tau = float(tau)
@@ -129,8 +138,38 @@ class BioElasticNet:
         self.layer.extra_bytes = 4 * int(n_outputs) + 24
         self.layer.on_add = self._on_add
         self.layer.on_remove = self._on_remove
-        self.layer.group_of = lambda: self.readout.preferred(np.arange(self.layer.n))
-        self.layer.on_merge = self.readout.merge_inputs
+        self.layer.group_of = self._groups
+        self.layer.on_merge = self._on_merge
+        # Qué neuronas nacieron de un NOMBRE (un objetivo recibido de afuera, `teach` con
+        # named=True) y no de una inferencia propia (pseudoetiqueta del razonamiento) ni de la
+        # observación sin etiqueta. Lo usa el repaso del Cortex (`replay_named`).
+        self.named = np.zeros(0, dtype=bool)
+        self._pending_named = False
+        # Codificación del almacén (con huella y tope de neuronas):
+        #   "balanced"  (por defecto) además de escribir ante un error o algo nuevo, cuota pareja por clase, como el reservorio balanceado por clase
+        #               de Chrysakis y Moens 2020 (CBRS): con lugar libre se guarda todo; lleno,
+        #               una clase que nunca fue la más numerosa reemplaza al azar un episodio de la
+        #               más numerosa, y una que ya lo fue se guarda con probabilidad
+        #               guardados/vistos reemplazando al azar uno propio (muestra uniforme de su
+        #               flujo). El desalojo por error o novedad también sigue la etiqueta guardada
+        #               y no hay poda por edad: un episodio de una clase ausente no tuvo
+        #               oportunidad de volver a usarse. Sin etiqueta, la cuota usa la clase que
+        #               predice el área. Medido en results/consolidacion_f8_*.json: con "error",
+        #               lo primero que se aprende queda con 4 veces menos episodios (con una sola
+        #               clase presente no hay error que dispare la escritura); con "balanced",
+        #               lo viejo de chainF pasa de 0.44 a 0.73 (validación, 3 semillas).
+        #   "error"     sólo se escribe un episodio ante un error o algo nuevo (anterior).
+        if encoding not in ("error", "balanced"):
+            raise ValueError(f"encoding desconocido: {encoding}")
+        self.encoding = encoding
+        self._seen_n = np.zeros(int(n_outputs), dtype=np.float64)
+        self._full = np.zeros(int(n_outputs), dtype=bool)
+        self.encoded = 0
+        # Reconsolidación del almacén por causa común (con "balanced"; ver `_reassign`).
+        self.reassign = bool(reassign)
+        self._rstat: dict = {}                           # (a, b) -> [media de s, n, último paso con media baja]
+        self._rrng = np.random.default_rng([seed, 4711]) # generador propio: sin veredicto, la red no cambia
+        self.reassigned = 0
         self._pending_cls: int | None = None
         self._pending_soft = None
         self.soft_grow = 0.5                # objetivo blando: crecer ante un error sólo si es claro
@@ -162,7 +201,16 @@ class BioElasticNet:
         self._last: _State | None = None
 
     # ------------------------------------------------------------------ hooks estructurales
+    def _on_merge(self, a: int, b: int, alpha: float):
+        self.readout.merge_inputs(a, b, alpha)
+        self.named[a] |= self.named[b]
+
     def _on_add(self, j: int):
+        if j >= len(self.named):
+            m = max(256, 2 * len(self.named))
+            nm = np.zeros(m, dtype=bool); nm[:len(self.named)] = self.named
+            self.named = nm
+        self.named[j] = self._pending_named and self._pending_cls is not None
         if self._pending_soft is not None:                    # nace con la lectura del objetivo blando
             self.readout.add_input(None)
             self.readout.W[:, self.readout.n - 1] = self.readout.w_init * np.asarray(self._pending_soft, dtype=np.float32)
@@ -200,6 +248,7 @@ class BioElasticNet:
 
     def _on_remove(self, j: int, last: int):
         self.readout.remove_input(j, last)
+        self.named[j] = self.named[last]
         if self.episodes is not None and j != last:
             self.episodes[j] = self.episodes[last]
             for arr in self.ep.values():
@@ -343,12 +392,132 @@ class BioElasticNet:
         return out, bool(sure)
 
     # ------------------------------------------------------------------ aprendizaje
+    def _groups(self) -> np.ndarray:
+        """Grupo (clase) de cada neurona para el desalojo balanceado: la clase preferida de la
+        lectura o, con codificación "balanced", la etiqueta guardada en el episodio."""
+        if self.encoding == "balanced" and self.ep is not None:
+            return self.labels(stored=True)
+        return self.readout.preferred(np.arange(self.layer.n))
+
+    def _balanced(self) -> bool:
+        return self.encoding == "balanced" and self.ep is not None and self.layer.limit() is not None
+
+    def _encode(self, v: Volley, cls: int, label: int | None):
+        """Cuota pareja por clase (ver `encoding`): decide si el ejemplo actual, que no
+        disparó neurogénesis, se guarda igual como episodio; `cls` es la clase para la cuota
+        y `label` la que se escribe (None sin etiqueta)."""
+        self._seen_n[cls] += 1.0
+        L = self.layer
+        if v.norm == 0.0 or not L.neurogenesis:
+            return
+        cap = L.limit(); n = L.n
+        if n < cap:
+            j = self._recruit(v, label)
+        else:
+            g = self._groups()
+            cnt = np.bincount(g[g >= 0], minlength=len(self._full))
+            self._full[int(np.argmax(cnt))] = True
+            if not self._full[cls]:
+                victims = np.flatnonzero(g == int(np.argmax(cnt)))
+            elif self.rng.random() <= cnt[cls] / max(self._seen_n[cls], 1.0):
+                victims = np.flatnonzero(g == cls)
+            else:
+                return
+            if len(victims) == 0:
+                return
+            L.remove(int(self.rng.choice(victims))); L.evicted += 1
+            j = self._recruit(v, label)
+        if j >= 0:
+            self.encoded += 1
+
+    def _reassign(self, v: Volley, b: int):
+        """Reconsolidación del almacén por causa común: ¿la etiqueta b nombra ahora lo que el
+        almacén guarda como a? (Gershman, Monfils, Norman y Niv 2017: un recuerdo se modifica
+        si lo nuevo se infiere generado por la misma causa; si no, nace uno nuevo y el viejo
+        se conserva. Nader, Schafe y LeDoux 2000: lo reactivado se vuelve lábil y se vuelve a
+        guardar. Korycki y Krawczyk 2021, RSB: un grupo del buffer que recibe de forma
+        sostenida otra etiqueta cambia de etiqueta.)
+
+        La inferencia es un test de dos muestras de vecinos más cercanos (Schilling 1986):
+        para cada clase a guardada, se toman submuestras del mismo tamaño de sus episodios
+        anteriores al comienzo del cambio (ver abajo) y de los de b, y s es la fracción de episodios de a entre los `REASSIGN_K` vecinos de la
+        entrada. Si las entradas de b vienen de la misma distribución que los episodios de a,
+        s vale 0,5 en promedio; si son de otra clase, menos (medido en Fashion, con 150-200
+        por lado: el par distinto más difícil, abrigo y camisa, 0,34-0,41). La media de s
+        sobre las entradas de b (olvido: ~100 últimas) decide: >= `REASSIGN_THETA` con al
+        menos `REASSIGN_N` observaciones y `REASSIGN_MIN` episodios por lado -> la misma
+        causa con otro nombre: los episodios de a guardados antes de que empezara el cambio
+        (la última vez que la media estuvo debajo de `REASSIGN_LOW`) se reconsolidan a b:
+        etiqueta guardada, columnas de la lectura (el peso hacia a pasa a b) y momento de
+        guarda. Que el test use sólo lo anterior al cambio importa en un intercambio (10 <-> 12):
+        después del primer veredicto, lo que ahora se llama a (escrito después) y lo que se
+        acaba de reconsolidar (guardado de nuevo) quedan fuera de la muestra de a, y la de b
+        (que ya se volvió a llenar con lo actual) se compara sólo con lo viejo de a. La parte de lo visto de a que representaban pasa a b, así lo que quede de a se
+        vuelve a llenar con lo actual, tomando lugar de la clase más numerosa como una clase
+        nueva del reservorio (como AMR, Ashrafee et al. 2025). Los escritos después (lo que ahora se llama a) no se tocan. Sin veredicto no
+        cambia nada (el test usa su propio generador): clases parecidas que llegan de a una
+        quedan protegidas por el reservorio balanceado, como antes."""
+        n = self.layer.n
+        if n == 0 or v.norm == 0.0:
+            return
+        y = self.ep["y"][:n].astype(np.int64)
+        cnt = np.bincount(y[y >= 0], minlength=self.readout.C)
+        if cnt[b] < self.REASSIGN_MIN:
+            return
+        cand = np.flatnonzero(cnt >= self.REASSIGN_MIN)
+        cand = cand[cand != b]
+        if len(cand) == 0:
+            return
+        val = v.val.astype(np.float32)
+        sim = (self.episodes[:n, v.idx].astype(np.float32) @ val) / np.maximum(self.ep["norm"][:n], np.float32(1e-6))
+        Bi = np.flatnonzero(y == b)
+        k = self.REASSIGN_K; t = self.layer.t
+        for a in cand.tolist():
+            st = self._rstat.get((a, b))
+            Ai = np.flatnonzero(y == a)
+            if st is not None:                                # lo de a anterior al comienzo del cambio
+                Ai = Ai[self.ep["t"][Ai] < st[2]]
+                if len(Ai) < self.REASSIGN_MIN:
+                    continue
+            m = min(len(Ai), len(Bi))
+            As = Ai if len(Ai) == m else self._rrng.choice(Ai, m, replace=False)
+            Bs = Bi if len(Bi) == m else self._rrng.choice(Bi, m, replace=False)
+            su = np.concatenate([sim[As], sim[Bs]])
+            top = np.argpartition(-su, k - 1)[:k]
+            s = float(np.mean(top < m))
+            if st is None:
+                st = self._rstat[(a, b)] = [s, 0.0, t]
+            st[1] += 1.0
+            st[0] += (s - st[0]) / min(st[1], float(self.REASSIGN_CAP))
+            if st[0] < self.REASSIGN_LOW:
+                st[2] = t
+            if st[1] >= self.REASSIGN_N and st[0] >= self.REASSIGN_THETA:
+                self._relabel(Ai, a, b)
+                return                                        # los índices de y ya no valen
+
+    def _relabel(self, cols: np.ndarray, a: int, b: int):
+        """Vuelve a guardar los episodios `cols` (de la clase a) con la etiqueta b."""
+        if len(cols) == 0:
+            return
+        y = self.ep["y"][:self.layer.n]
+        f = len(cols) / max(float(np.sum(y == a)), 1.0)       # la historia vista de a pasa con ellos a b:
+        moved = f * self._seen_n[a]                           # lo que quede de a se vuelve a llenar con lo actual
+        self._seen_n[a] -= moved; self._seen_n[b] += moved
+        self._full[a] = False                                 # perdió su parte: vuelve a tomar de la mayor
+        R = self.readout
+        wa = R.W[a, cols].copy()
+        R.W[a, cols] = R.W[b, cols]; R.W[b, cols] = wa
+        rows = np.zeros(R.C, dtype=bool); rows[[a, b]] = True
+        R._scale_rows(rows)
+        self.ep["y"][cols] = b; self.ep["t"][cols] = self.layer.t; self.ep["cc"][cols] = 0
+        self.reassigned += len(cols)
+
     def _after_learning(self):
-        if self.maintain_every and self.layer.t % self.maintain_every == 0:
+        if self.maintain_every and self.layer.t % self.maintain_every == 0 and not self._balanced():
             self.layer.maintain()
 
     def teach(self, target: int, pred: int | None = None, p: np.ndarray | None = None,
-              soft: np.ndarray | None = None, grow: bool | None = None):
+              soft: np.ndarray | None = None, grow: bool | None = None, named: bool = True):
         """Supervisado: corrige la decisión y adapta/crea neuronas ocultas.
 
         `pred` y `p` permiten que varias áreas compartan una misma decisión y un mismo
@@ -360,6 +529,9 @@ class BioElasticNet:
         una clase ausente no cambian ni su lectura ni sus pesos: el error de lo que se
         enseña ahora no reescribe recuerdos que no se pueden contrastar. Si estorban, la
         respuesta es una neurona nueva, no recablear la vieja.
+
+        `named=False`: el objetivo es una inferencia propia (pseudoetiqueta), no un nombre
+        recibido; la neurona que nazca no queda marcada como nombrada (ver `named`).
 
         `soft` (opcional): el objetivo es una distribución sobre las salidas (p. ej. un
         posterior). La lectura aprende con el tercer factor soft - p; `target` es su clase
@@ -399,9 +571,9 @@ class BioElasticNet:
                                       and best_agree < self.rho_sup))
         if grow and self.causes and not v.novel:
             self.new_causes += 1
-        self._pending_soft = soft
+        self._pending_soft = soft; self._pending_named = bool(named) and soft is None
         recruited = grow and self._recruit(v, target) >= 0
-        self._pending_soft = None
+        self._pending_soft = None; self._pending_named = False
         if recruited:
             if self.separation > 0.0 and not v.novel:
                 self._separate(L.n - 1, v, pref, target)
@@ -415,6 +587,13 @@ class BioElasticNet:
                 L.credit(j)
             if pref[0] >= 0 and pref[0] != target and not guard[0]:   # la primera, si se equivoca: anti-STDP
                 L.stdp(int(wn[0]), v, -self.anti)
+        if self._balanced():                                  # al final: el reemplazo mueve índices
+            if self.reassign and soft is None and not v.novel:
+                self._reassign(v, target)
+            if recruited:
+                self._seen_n[target] += 1.0
+            elif soft is None and not relabel.any():
+                self._encode(v, target, target)
         self._after_learning()
 
     # ------------------------------------------------------------------ causas latentes
@@ -617,6 +796,9 @@ class BioElasticNet:
         L.tick()
         if v.novel:
             self._recruit(v, None)
+        elif self._balanced():
+            j = int(v.winners[0]); L.stdp(j, v, +1.0); L.credit(j)
+            self._encode(v, int(self._last.pred), None)
         else:
             j = int(v.winners[0]); L.stdp(j, v, +1.0); L.credit(j)
         self._after_learning()
@@ -700,8 +882,15 @@ class BioElasticNet:
             if self._kq is not None:
                 out["key_expect"] = self._kq[:n]
             out.update({f"ep_{name}": arr[:n] for name, arr in self.ep.items()})
+        if self.named[:n].any():
+            out["named"] = self.named[:n]
         if self.separation > 0.0:
             out["L_vig"] = L.vig[:n] if L.vig is not None else np.zeros(n, dtype=np.float32)
+        if self.encoding == "balanced":
+            out.update(enc_seen=self._seen_n.copy(), enc_full=self._full.copy(),
+                       enc_rstat=np.array([[a, b, *st] for (a, b), st in sorted(self._rstat.items())],
+                                          dtype=np.float64).reshape(-1, 5),
+                       enc_reassigned=np.int64(self.reassigned))
         return out
 
     @classmethod
@@ -720,6 +909,9 @@ class BioElasticNet:
         L.reindex()
         R.W[:, :n] = z["R_W"]; R.count[:n] = z["R_count"]; R.n = n
         R.baseline = float(z["R_baseline"])
+        net.named = np.zeros(cap, dtype=bool)
+        if "named" in z:
+            net.named[:n] = z["named"]
         if "L_vig" in z and np.any(z["L_vig"] > 0):
             L.vig = np.zeros(L.cap, dtype=np.float32)
             L.vig[:n] = z["L_vig"]; L._has_vig = True
@@ -744,6 +936,11 @@ class BioElasticNet:
                 net._kq = np.zeros((cap, cls.KEY_DIMS), dtype=np.float32)
                 if "key_expect" in z:
                     net._kq[:n] = z["key_expect"]
+        if "enc_seen" in z:
+            net._seen_n[:] = z["enc_seen"]; net._full[:] = z["enc_full"]
+        if "enc_rstat" in z:
+            net._rstat = {(int(r[0]), int(r[1])): [float(r[2]), float(r[3]), int(r[4])] for r in z["enc_rstat"]}
+            net.reassigned = int(z["enc_reassigned"])
         return net
 
     def save(self, path):

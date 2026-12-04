@@ -1,0 +1,158 @@
+prueba,variante,semilla,metrica,valor,referencia,nota
+l3val,madurez_k3,2,curva madurez de la percepción ep=500,0.3913,,1 - deriva/tol
+l3val,madurez_k3,2,curva deriva del diccionario ep=500,0.0304,,por ventana
+l3val,madurez_k3,2,curva créditos aprendidos ep=500,151,,acumulados
+l3val,madurez_k3,2,curva créditos sólo observados ep=500,2403,,acumulados
+l3val,madurez_k3,2,curva madurez de la percepción ep=1000,0.6761,,1 - deriva/tol
+l3val,madurez_k3,2,curva deriva del diccionario ep=1000,0.0162,,por ventana
+l3val,madurez_k3,2,curva créditos aprendidos ep=1000,1351,,acumulados
+l3val,madurez_k3,2,curva créditos sólo observados ep=1000,3667,,acumulados
+l3val,madurez_k3,2,curva madurez de la percepción ep=1500,0.6893,,1 - deriva/tol
+l3val,madurez_k3,2,curva deriva del diccionario ep=1500,0.0155,,por ventana
+l3val,madurez_k3,2,curva créditos aprendidos ep=1500,3071,,acumulados
+l3val,madurez_k3,2,curva créditos sólo observados ep=1500,4449,,acumulados
+l3val,madurez_k3,2,curva madurez de la percepción ep=2000,0.6146,,1 - deriva/tol
+l3val,madurez_k3,2,curva deriva del diccionario ep=2000,0.0193,,por ventana
+l3val,madurez_k3,2,curva créditos aprendidos ep=2000,4805,,acumulados
+l3val,madurez_k3,2,curva créditos sólo observados ep=2000,5209,,acumulados
+l3val,madurez_k3,2,curva madurez de la percepción ep=2500,0.7307,,1 - deriva/tol
+l3val,madurez_k3,2,curva deriva del diccionario ep=2500,0.0135,,por ventana
+l3val,madurez_k3,2,curva créditos aprendidos ep=2500,6626,,acumulados
+l3val,madurez_k3,2,curva créditos sólo observados ep=2500,5984,,acumulados
+l3val,madurez_k3,2,curva madurez de la percepción ep=3000,0.7248,,1 - deriva/tol
+l3val,madurez_k3,2,curva deriva del diccionario ep=3000,0.0138,,por ventana
+l3val,madurez_k3,2,curva créditos aprendidos ep=3000,8406,,acumulados
+l3val,madurez_k3,2,curva créditos sólo observados ep=3000,6700,,acumulados
+l3val,madurez_k3,2,curva madurez de la percepción ep=3500,0.6737,,1 - deriva/tol
+l3val,madurez_k3,2,curva deriva del diccionario ep=3500,0.0163,,por ventana
+l3val,madurez_k3,2,curva créditos aprendidos ep=3500,10104,,acumulados
+l3val,madurez_k3,2,curva créditos sólo observados ep=3500,7434,,acumulados
+l3val,madurez_k3,2,curva madurez de la percepción ep=4000,0.6923,,1 - deriva/tol
+l3val,madurez_k3,2,curva deriva del diccionario ep=4000,0.0154,,por ventana
+l3val,madurez_k3,2,curva créditos aprendidos ep=4000,11804,,acumulados
+l3val,madurez_k3,2,curva créditos sólo observados ep=4000,8216,,acumulados
+l3val,madurez_k3,2,curva madurez de la percepción ep=4500,0.7365,,1 - deriva/tol
+l3val,madurez_k3,2,curva deriva del diccionario ep=4500,0.0132,,por ventana
+l3val,madurez_k3,2,curva créditos aprendidos ep=4500,13545,,acumulados
+l3val,madurez_k3,2,curva créditos sólo observados ep=4500,9027,,acumulados
+l3val,madurez_k3,2,curva madurez de la percepción ep=5000,0.7591,,1 - deriva/tol
+l3val,madurez_k3,2,curva deriva del diccionario ep=5000,0.0120,,por ventana
+l3val,madurez_k3,2,curva créditos aprendidos ep=5000,15271,,acumulados
+l3val,madurez_k3,2,curva créditos sólo observados ep=5000,9811,,acumulados
+l3val,madurez_k3,2,curva madurez de la percepción ep=5500,0.7139,,1 - deriva/tol
+l3val,madurez_k3,2,curva deriva del diccionario ep=5500,0.0143,,por ventana
+l3val,madurez_k3,2,curva créditos aprendidos ep=5500,17102,,acumulados
+l3val,madurez_k3,2,curva créditos sólo observados ep=5500,10520,,acumulados
+l3val,madurez_k3,2,curva madurez de la percepción ep=6000,0.6870,,1 - deriva/tol
+l3val,madurez_k3,2,curva deriva del diccionario ep=6000,0.0156,,por ventana
+l3val,madurez_k3,2,curva créditos aprendidos ep=6000,18850,,acumulados
+l3val,madurez_k3,2,curva créditos sólo observados ep=6000,11306,,acumulados
+l3val,madurez_k3,2,curva madurez de la percepción ep=6500,0.7376,,1 - deriva/tol
+l3val,madurez_k3,2,curva deriva del diccionario ep=6500,0.0131,,por ventana
+l3val,madurez_k3,2,curva créditos aprendidos ep=6500,20578,,acumulados
+l3val,madurez_k3,2,curva créditos sólo observados ep=6500,12064,,acumulados
+l3val,madurez_k3,2,curva madurez de la percepción ep=7000,0.6935,,1 - deriva/tol
+l3val,madurez_k3,2,curva deriva del diccionario ep=7000,0.0153,,por ventana
+l3val,madurez_k3,2,curva créditos aprendidos ep=7000,22286,,acumulados
+l3val,madurez_k3,2,curva créditos sólo observados ep=7000,12760,,acumulados
+l3val,madurez_k3,2,curva madurez de la percepción ep=7500,0.6928,,1 - deriva/tol
+l3val,madurez_k3,2,curva deriva del diccionario ep=7500,0.0154,,por ventana
+l3val,madurez_k3,2,curva créditos aprendidos ep=7500,24044,,acumulados
+l3val,madurez_k3,2,curva créditos sólo observados ep=7500,13512,,acumulados
+l3val,madurez_k3,2,curva madurez de la percepción ep=8000,0.6621,,1 - deriva/tol
+l3val,madurez_k3,2,curva deriva del diccionario ep=8000,0.0169,,por ventana
+l3val,madurez_k3,2,curva créditos aprendidos ep=8000,25814,,acumulados
+l3val,madurez_k3,2,curva créditos sólo observados ep=8000,14228,,acumulados
+l3val,madurez_k3,2,segundos,839.6000,,"30 anclas, 8000 episodios"
+l3val,madurez_k3,2,"imágenes nombradas (total, con repeticiones)",830,,
+l3val,madurez_k3,2,mu lectura 0: cambio relativo después de nombrar -> final,1.0381,,|mu_b - mu_a| / |mu_a| (0 = no se movió)
+l3val,madurez_k3,2,mu lectura 0: coseno después de nombrar -> final,0.2882,,
+l3val,madurez_k3,2,mu lectura 1: cambio relativo después de nombrar -> final,1.0295,,|mu_b - mu_a| / |mu_a| (0 = no se movió)
+l3val,madurez_k3,2,mu lectura 1: coseno después de nombrar -> final,0.2882,,
+l3val,madurez_k3,2,curva columna ep=500,0.2651,,
+l3val,madurez_k3,2,curva pureza ep=500,0.7540,,
+l3val,madurez_k3,2,curva identidad ep=500,0.7540,,
+l3val,madurez_k3,2,curva usados ep=500,10,,
+l3val,madurez_k3,2,curva columna ep=1000,0.4417,,
+l3val,madurez_k3,2,curva pureza ep=1000,0.7960,,
+l3val,madurez_k3,2,curva identidad ep=1000,0.7960,,
+l3val,madurez_k3,2,curva usados ep=1000,10,,
+l3val,madurez_k3,2,curva columna ep=1500,0.5020,,
+l3val,madurez_k3,2,curva pureza ep=1500,0.8400,,
+l3val,madurez_k3,2,curva identidad ep=1500,0.8400,,
+l3val,madurez_k3,2,curva usados ep=1500,10,,
+l3val,madurez_k3,2,curva columna ep=2000,0.5421,,
+l3val,madurez_k3,2,curva pureza ep=2000,0.8560,,
+l3val,madurez_k3,2,curva identidad ep=2000,0.8560,,
+l3val,madurez_k3,2,curva usados ep=2000,10,,
+l3val,madurez_k3,2,curva columna ep=2500,0.6457,,
+l3val,madurez_k3,2,curva pureza ep=2500,0.8700,,
+l3val,madurez_k3,2,curva identidad ep=2500,0.8700,,
+l3val,madurez_k3,2,curva usados ep=2500,10,,
+l3val,madurez_k3,2,curva columna ep=3000,0.7008,,
+l3val,madurez_k3,2,curva pureza ep=3000,0.8740,,
+l3val,madurez_k3,2,curva identidad ep=3000,0.8740,,
+l3val,madurez_k3,2,curva usados ep=3000,10,,
+l3val,madurez_k3,2,curva columna ep=3500,0.7156,,
+l3val,madurez_k3,2,curva pureza ep=3500,0.8920,,
+l3val,madurez_k3,2,curva identidad ep=3500,0.8920,,
+l3val,madurez_k3,2,curva usados ep=3500,10,,
+l3val,madurez_k3,2,curva columna ep=4000,0.7582,,
+l3val,madurez_k3,2,curva pureza ep=4000,0.8960,,
+l3val,madurez_k3,2,curva identidad ep=4000,0.8960,,
+l3val,madurez_k3,2,curva usados ep=4000,10,,
+l3val,madurez_k3,2,curva columna ep=4500,0.7759,,
+l3val,madurez_k3,2,curva pureza ep=4500,0.8880,,
+l3val,madurez_k3,2,curva identidad ep=4500,0.8880,,
+l3val,madurez_k3,2,curva usados ep=4500,10,,
+l3val,madurez_k3,2,curva columna ep=5000,0.7601,,
+l3val,madurez_k3,2,curva pureza ep=5000,0.9020,,
+l3val,madurez_k3,2,curva identidad ep=5000,0.9020,,
+l3val,madurez_k3,2,curva usados ep=5000,10,,
+l3val,madurez_k3,2,curva columna ep=5500,0.7785,,
+l3val,madurez_k3,2,curva pureza ep=5500,0.9020,,
+l3val,madurez_k3,2,curva identidad ep=5500,0.9020,,
+l3val,madurez_k3,2,curva usados ep=5500,10,,
+l3val,madurez_k3,2,curva columna ep=6000,0.7997,,
+l3val,madurez_k3,2,curva pureza ep=6000,0.9020,,
+l3val,madurez_k3,2,curva identidad ep=6000,0.9020,,
+l3val,madurez_k3,2,curva usados ep=6000,10,,
+l3val,madurez_k3,2,curva columna ep=6500,0.7837,,
+l3val,madurez_k3,2,curva pureza ep=6500,0.9020,,
+l3val,madurez_k3,2,curva identidad ep=6500,0.9020,,
+l3val,madurez_k3,2,curva usados ep=6500,10,,
+l3val,madurez_k3,2,curva columna ep=7000,0.8043,,
+l3val,madurez_k3,2,curva pureza ep=7000,0.9100,,
+l3val,madurez_k3,2,curva identidad ep=7000,0.9100,,
+l3val,madurez_k3,2,curva usados ep=7000,10,,
+l3val,madurez_k3,2,curva columna ep=7500,0.8097,,
+l3val,madurez_k3,2,curva pureza ep=7500,0.9080,,
+l3val,madurez_k3,2,curva identidad ep=7500,0.9080,,
+l3val,madurez_k3,2,curva usados ep=7500,10,,
+l3val,madurez_k3,2,curva columna ep=8000,0.7952,,
+l3val,madurez_k3,2,curva pureza ep=8000,0.9120,,
+l3val,madurez_k3,2,curva identidad ep=8000,0.9120,,
+l3val,madurez_k3,2,curva usados ep=8000,10,,
+l3val,madurez_k3,2,pureza percepción (test),0.9040,0.1000,mejor biyección
+l3val,madurez_k3,2,identidad percepción (test),0.9040,0.1000,símbolo == dígito
+l3val,madurez_k3,2,símbolos usados,10,10,
+l3val,madurez_k3,2,código es identidad (dígitos),10,10,dígitos cuyo símbolo en la mejor biyección es el propio dígito
+l3val,madurez_k3,2,créditos a la percepción,40042,,
+l3val,madurez_k3,2,precisión del crédito (código final),0.8702,0.1000,
+l3val,madurez_k3,2,precisión del crédito (identidad),0.8702,0.1000,
+l3val,madurez_k3,2,"precisión del crédito, 2.a mitad (código final)",0.9173,0.1000,
+l3val,madurez_k3,2,exacta n=3 (test),0.5480,0.0005,azar
+l3val,madurez_k3,2,columna n=3 (test),0.7733,0.1000,azar
+l3val,madurez_k3,2,fin (acarreo) n=3 (test),0.9280,0.5005,mejor constante
+l3val,madurez_k3,2,exacta n=1 (test),0.8060,0.0550,azar
+l3val,madurez_k3,2,cota pureza^6 (Thinker perfecto),0.5458,,
+l3val,madurez_k3,2,exacta n=3 | imágenes bien (código),0.9791,,
+l3val,madurez_k3,2,fracción episodios con las 6 imágenes bien (código),0.5740,0.5458,pureza^6
+l3val,madurez_k3,2,Thinker con código-oráculo: exacta n=3,0.9760,,símbolos = código final perfecto
+l3val,madurez_k3,2,Thinker con código-oráculo: columna n=3,0.9873,0.1000,
+l3val,madurez_k3,2,clases fundidas (símbolo mayoritario de >=2 dígitos),0,0,
+l3val,madurez_k3,2,masa en s = d (identidad),0.9040,0.1000,fracción de imágenes
+l3val,madurez_k3,2,masa en s = d +- 1 (vecinos),0.0080,0.2000,
+l3val,madurez_k3,2,masa en s = d + 5,0.0600,0.1000,invisible para el dígito módulo 10
+l3val,madurez_k3,2,converge a una permutación (pureza - identidad),0.0000,,alto: código consistente pero permutado
+l3val,total,2,segundos,913.5000,,

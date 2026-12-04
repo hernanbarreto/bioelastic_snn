@@ -135,9 +135,9 @@ class Red:
     def aprender(self, img, q, duro=False, gain=1.0):
         self.net.forward(self.E(img))
         if duro:
-            self.net.teach(int(np.argmax(q)), gain=gain)
+            self.net.teach(int(np.argmax(q)), gain=gain, inferred=True)
         else:
-            self.net.teach(soft=q, gain=gain)
+            self.net.teach(soft=q, gain=gain, inferred=True)
 
 
 def evaluar(red, X, y, pares, meta=None):

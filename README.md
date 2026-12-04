@@ -368,6 +368,7 @@ se prueban todos juntos.
 | Recordar enseña más que releer; el espaciado retiene mejor | Roediger & Karpicke 2006 | **medido**: sin ganancia contra el repaso pasivo con el mismo presupuesto |
 | Sueño: repaso activo y renormalización sináptica global | Klinzing, Niethard & Born 2019 | **medido**: en microfases baja la latencia máxima de 2 107 a 74 ms, sin mejorar la exactitud |
 | Inferir la causa de un cambio antes de actualizar (cambió el nombre, o es algo nuevo) | Gershman et al. 2017 | **medido**: las causas latentes llevan el cambio de etiqueta de 0.118 a 0.528 y el renombre de 0.395 a 0.865, a costa de 0.04 en clases viejas parecidas |
+| Lo reactivado con error se vuelve a guardar; si es la misma causa con otro nombre, se reescribe | Nader, Schafe & LeDoux 2000; Gershman et al. 2017; Korycki & Krawczyk 2021 (RSB); Schilling 1986 | **por defecto** (almacén balanceado por clase, CBRS de Chrysakis & Moens 2020, + reconsolidación por causa común con un test de dos muestras de vecinos): validación, final, cambio de etiqueta 0.900 y renombre 0.923, contra 0.738 y 0.327 con escritura sólo ante error; lo viejo de chainF 0.733 contra 0.440; Split-Fashion igual (0.849). A los 200 pasos del cambio todavía no reacciona: necesita 150 episodios por lado |
 | La dopamina entrena a la prefrontal para que sea un aprendiz rápido propio | Wang et al. 2018 | **medido** (ver resultados) |
 | Mapas cognitivos: estructura relacional reutilizable | Behrens et al. 2018 | **medido** (ver resultados) |
 | Las reglas se agrupan en conjuntos de tareas reutilizables; una causa latente decide cuál rige | Collins & Frank 2013 | **medido** como opción; con todo encendido, abierto |
@@ -481,16 +482,47 @@ Agregado después, ya por defecto en `main`:
   - El patrón de errores no es humano: 0 de 6 errores son uno a uno, contra 24.4 % en las personas
     y 56.3 % en MLC; los errores son de largo y de «surround».
 
+- **Repaso también al observar** (`Cortex.observe`): lo nombrado se recodifica con el V1 actual.
+  En L3, con anclas, después 2000 observadas y después crédito: 0.781 en validación con 3 semillas;
+  el control sin repaso da 0.154.
+- **El almacén no escribe pseudoetiquetas duras** (`store_inferred=False`). El crédito del
+  razonamiento escribía en el almacén justo donde contradecía a la percepción, y el repaso lo
+  reciclaba: es el sesgo de confirmación de Arazo et al. 2020.
+  - L3, regla desconocida, k = 3 anclas, flujo por defecto:
+    - validación, 0.841 de exacta n = 3 con 3 semillas, antes 0.458;
+    - test, tocado una vez, 0.887, con 0.862, 0.898 y 0.902.
+
+- **Thinker como orquesta:** `prev_io`, `back`, `cogmap` y el juicio quedan encendidos, cada uno con
+  una compuerta por consigna que nace cerrada. Se basa en Miller y Cohen 2001, PBWM de O'Reilly y
+  Frank 2006 y CompoNet de 2024.
+  - Cada compuerta se abre solo cuando el mecanismo explica errores que la consigna no explica sin
+    él. Con todas cerradas, la red es idéntica a la red sin mecanismos.
+  - En orden inverso, cada mecanismo solo da idéntico a la base: desaparecen los choques, como
+    `prev_io` C1 0.23 y `back` C1 0.02.
+  - Batería del Thinker: reversión serial 4.0 errores, transitiva 5 0.50 y transitiva 7 0.961,
+    sin la caída que daba el juicio sin compuerta.
+  - `modulators` y `task_sets` se borraron del código por la regla «encendido o borrado».
+  - Abierto: C5 en mezclada, semilla 2, en 0.57; y la base en inverso, con políticas aprendidas
+    antes de que exista f.
+
+- **Almacén con cuota pareja por clase y reconsolidación por causa común.** Es `encoding="balanced"`
+  más `reassign`, según CBRS de Chrysakis y Moens 2020 y Gershman et al. 2017. Lo primero que se
+  aprende ya no queda con 4 veces menos episodios. Si una clase recibe con sostenimiento otro
+  nombre, sus episodios se reconsolidan al nombre nuevo.
+  - Test, semillas 3-5, frente a la codificación anterior:
+    - chainF viejo 0.773 contra 0.517, ER-ACE 0.790;
+    - cambio de etiqueta 0.883 contra 0.747;
+    - renombre 0.627 contra 0.460;
+    - CD 0.826 contra 0.814;
+    - Split-MNIST y Split-Fashion idénticos, 0.972 y 0.846.
+  - Abierto: el umbral del veredicto es fijo. Hay un falso positivo en CD y en la semilla 5 el
+    renombre da 0.07.
+
 Abierto, medido:
 
-- **Choques del Thinker:** en bloques en orden inverso, `task_sets` deja C4 en 0.01 y todo junto en
-  0.00. `back` sigue apagado porque baja la transitiva en 2 de 6 semillas.
 - **Lenguaje:** el criterio F no se cumple. Con el tope triple, la curva sigue bajando: 3.972,
   3.652 y 3.453 bits por byte. La brecha con KN es 1.568 en 1,8 MB.
 - **Visión:** V2 sano sigue debajo de V1, −4.7 puntos en la sonda de CIFAR-10.
-- **Anclas:** k = 3 da 0.458 en validación con la red por defecto.
-- **Retención en chainF:** lo viejo queda en 0.49, contra 0.79 de ER-ACE con los mismos bytes.
-  Causa: un sesgo de la lectura hacia las clases recientes.
 
 Las pruebas de abejas y animales salen de la batería: toda comparación es contra humanos o contra
 los mejores sistemas en cada prueba humana.

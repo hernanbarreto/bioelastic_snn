@@ -153,8 +153,7 @@ def babi_task(task, seed, epochs=5, over=None, limit=None):
     ans_te = Counter(it[2] for st_ in test for it in st_ if it[0] == "q")
     chance = dict(uniforme=1.0 / len(ans_tr), mayoritaria=ans_te.most_common(1)[0][1] / sum(ans_te.values()))
     return dict(name=name, test=test_acc, val=best_acc, curve=curve, ms_per_question=secs / max(n_q, 1) * 1e3, chance=chance,
-                paths={p: v for p, v in top}, say_neurons=int(net.say.layer.n),
-                task_sets=len(net.task_sets.sets) if net.task_sets is not None else 0)
+                paths={p: v for p, v in top}, say_neurons=int(net.say.layer.n))
 
 
 # cifras publicadas con 1 000 ejemplos por tarea (error de test, %), Sukhbaatar et al. 2015,
@@ -188,7 +187,7 @@ def group_babi(tasks=None, seeds=SEEDS, epochs=3):
                     float(np.mean([r["ms_per_question"] for r in res])), 0.0, len(res))
             return dict(test=acc, val=[r["val"] for r in res], curve=[r["curve"] for r in res],
                         paths=[r["paths"] for r in res], say_neurons=[r["say_neurons"] for r in res],
-                        task_sets=[r["task_sets"] for r in res], name=res[0]["name"], chance=res[0]["chance"])
+                        name=res[0]["name"], chance=res[0]["chance"])
         st.run(f"babi {t} semilla {sd}", fn)
     accs = np.array([[st.get(f"babi {t} semilla {sd}")["test"][0] for sd in seeds] for t in files
                      if all(st.done(f"babi {t} semilla {sd}") for sd in seeds)])
@@ -724,7 +723,7 @@ def export(path=None):
     import subprocess
     sig = inspect.signature(Thinker).parameters
     out["opciones"] = dict(
-        thinker_por_defecto={k: sig[k].default for k in ("prev_io", "back", "task_sets", "cogmap", "modulators", "context")},
+        thinker_por_defecto={k: sig[k].default for k in ("prev_io", "back", "cogmap", "context")},
         base_del_experimento=BASE,
         commit=subprocess.run(["git", "-C", str(HERE), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip(),
         nota="Las opciones encendidas son las de la punta de agent/razonamiento3 más BASE (memory, speak, judge, max_steps=10, context=True).")

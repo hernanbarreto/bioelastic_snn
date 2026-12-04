@@ -97,9 +97,10 @@ class Percepcion:
         alts = [int(x) for x in np.argsort(-p)[:self.k] if x != s][:self.k - 1]
         return s, c, alts
 
-    def ensenar(self, img, sym: int):
+    def ensenar(self, img, sym: int, inferida: bool = False):
+        """`inferida`: el símbolo es una inferencia propia (crédito), no un nombre."""
         self.v.net.forward(self.v._E(img))
-        self.v.net.teach(int(sym))
+        self.v.net.teach(int(sym), inferred=inferida)
         self.ensenadas += 1
 
     def reforzar(self, img, sym, r):
@@ -130,7 +131,7 @@ def _credito(th, per, imgs, offs, digitos, st):
         return
     slot, sym = th.input_credit[0]
     s = int(sym) - offs[slot]
-    per.ensenar(imgs[slot], s)
+    per.ensenar(imgs[slot], s, inferida=True)
     st["creditos"] = st.get("creditos", 0) + 1
     st["creditos_bien"] = st.get("creditos_bien", 0) + int(s == int(digitos[slot]))
     st.setdefault("pares", []).append((int(digitos[slot]), s))
