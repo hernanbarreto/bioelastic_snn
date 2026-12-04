@@ -1282,22 +1282,6 @@ class Thinker:
             self.Wc += step * self.Ec
         self.Wr += step * self.Er; self.wv += step * self.ev
 
-    def _l1_off(self) -> bool:
-        """¿Sin contracción L1 del control en cada decisión? Sólo en un episodio serial con la
-        imitación de la trayectoria (`serial["traj"]`) y con `serial["l1"]=False` (por defecto True:
-        en cada decisión, como siempre). La contracción en cada decisión cobra por paso: con
-        trayectorias de un oráculo consistente el control lineal las ajusta 1.000 sin ella y 0.59
-        con ella (test de length 1.000 contra 0.53; `experiments/diag_control.py`), y sin ella P1 sube
-        (0.513 contra 0.44 de media, 17+ 0.36 contra 0.18) y SCAN length también (0.126 contra
-        0.011). Pero en la tarea de pocos ejemplos la validación baja (0.544 contra 0.590 en 6
-        semillas): sin la contracción |Wc| crece unas 3 veces, la política lenta se vuelve
-        demasiado segura frente a los pesos rápidos de las demostraciones, y reducir Wc a la mitad
-        en la evaluación devuelve la validación en 2 de 3 semillas (0.513 -> 0.613, 0.433 -> 0.49 /
-        0.557 con un cuarto). Conflicto abierto: queda apagado hasta resolverlo. Descartado: el
-        escalado homeostático de Wc a un punto fijo (800) al cerrar cada episodio: MLC 0.647 / 0.56 /
-        0.507 (semillas 1, 5, 0; con L1 0.63 / 0.593 / 0.587), pero P1 semilla 0 cae a 0.000."""
-        return self._traj and self._ser_ep and self._sc.get("l1", True) is False
-
     def _softmax(self, logits):
         z = logits / self.temperature
         p = np.exp(z - z.max())
@@ -1312,7 +1296,14 @@ class Thinker:
     def _decide(self, s_idx, s_val, allowed, explore):
         """Cierra la transición anterior (TD) y elige la acción de control."""
         if self.plastic:
-            if self.decay and not self._l1_off():          # L1 local: sólo sinapsis con presináptica activa
+            # L1 local en cada decisión: sólo sinapsis con presináptica activa. Conflicto abierto
+            # (composición 3 y 4): cobra por paso, y sin ella en los episodios seriales con traj suben
+            # P1 (17+ 0.36 contra 0.18) y SCAN length (0.102 / 0.142 / 0.133 contra 0.001 / 0.000 /
+            # 0.033), pero baja la tarea de pocos ejemplos (0.544 contra 0.590 en 6 semillas): sin
+            # ella |Wc| crece unas 3 veces y pesa más que los pesos rápidos de las demostraciones.
+            # Descartados y borrados: L1 por episodio, escalado homeostático de Wc y el arbitraje
+            # por fiabilidad de la política lenta en el episodio (Daw et al., 2005; Lee et al., 2014).
+            if self.decay:
                 W = self.Wc[:, s_idx]
                 self.Wc[:, s_idx] = np.sign(W) * np.maximum(np.abs(W) - self.decay, 0.0)
             V = float(self.wv[s_idx] @ s_val)
