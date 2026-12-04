@@ -464,6 +464,23 @@ Con a182324, la red por defecto trae:
 pytest: 349 passed. Los golden de `cortex_deep`, `cortex_wide` y `thinker` se regeneraron porque
 cambió el comportamiento por defecto.
 
+Agregado después, ya por defecto en `main`:
+
+- **Thinker:** `max_steps=10` y `budget=128`. La batería del Thinker da idéntico semilla por semilla.
+- **Crédito del conocimiento:** EMITIR justo después de HABLAR se acredita como DECIR. En la semilla
+  3, en orden inverso, C0 pasa de 0.61 a 1.00 y C4 de 0.06 a 1.00.
+- **Demostraciones del episodio:** `recordar@r` toma de la memoria episódica el significado de una
+  palabra nueva, y pesos rápidos del control imitan las demostraciones y se borran al cerrar el
+  episodio.
+  - Tarea de pocos ejemplos de Lake y Baroni 2023, con 3 semillas y 300 episodios de
+    meta-entrenamiento:
+    - en el episodio de las personas, tocado una vez, da 0.80 ± 0.08; las personas dan 0.807 y MLC
+      muestreando 0.824, según el README de brendenlake/MLC @ 34837cc; el Thinker anterior daba
+      0.00;
+    - en validación, sobre episodios nuevos, da 0.587 ± 0.036.
+  - El patrón de errores no es humano: 0 de 6 errores son uno a uno, contra 24.4 % en las personas
+    y 56.3 % en MLC; los errores son de largo y de «surround».
+
 Abierto, medido:
 
 - **Choques del Thinker:** en bloques en orden inverso, `task_sets` deja C4 en 0.01 y todo junto en
