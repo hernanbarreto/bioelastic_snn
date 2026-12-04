@@ -1005,6 +1005,7 @@ class Thinker:
             for sg in segs:
                 if sg:
                     self._teach_control([sg])
+            self._homeo()
         self._beam = None; self._traj_done = []; self._traj_seen = {}; self._traj_n = [0, 0]
 
     # ------------------------------------------------------------------ episodio
@@ -1230,15 +1231,30 @@ class Thinker:
                 self.Wc[:, live] = np.sign(W) * np.maximum(np.abs(W) - k, 0.0)
 
     def _l1_off(self) -> bool:
-        """Sin contracción L1 del control en un episodio serial con la imitación de la trayectoria
-        (`serial["traj"]`; `serial["l1"]=True` la devuelve en cada decisión, versión anterior). Ahí
-        el crédito del control lo da la alineación, no TD (ver `_update`), y la contracción en cada
-        decisión cobra por paso: una producción larga gasta más los pesos que la sostienen que una
-        corta. Con trayectorias de un oráculo consistente, el control lineal las ajusta 1.000 sin
-        contracción y 0.59 con ella (test de length: 1.000 contra 0.53; `experiments/diag_control.py`).
-        Descartada: la contracción una vez por episodio sobre las sinapsis activas (oráculo 0.95 /
-        0.97, pero en P1 0.521 / 0.323 contra 0.665 / 0.581 sin contracción, semillas 0 y 2)."""
-        return self._traj and self._ser_ep and self._sc.get("l1", False) is not True
+        """¿Sin contracción L1 del control en cada decisión? Sólo en un episodio serial con la
+        imitación de la trayectoria (`serial["traj"]`) y con `serial["l1"]=False` (por defecto True:
+        en cada decisión, como siempre). La contracción en cada decisión cobra por paso: con
+        trayectorias de un oráculo consistente el control lineal las ajusta 1.000 sin ella y 0.59
+        con ella (test de length 1.000 contra 0.53; `experiments/diag_control.py`), y sin ella P1 sube
+        (0.513 contra 0.44 de media, 17+ 0.36 contra 0.18) y SCAN length también (0.126 contra
+        0.011). Pero en la tarea de pocos ejemplos la validación baja (0.544 contra 0.590 en 6
+        semillas): sin la contracción |Wc| crece unas 3 veces, la política lenta se vuelve
+        demasiado segura frente a los pesos rápidos de las demostraciones, y reducir Wc a la mitad
+        en la evaluación devuelve la validación en 2 de 3 semillas (0.513 -> 0.613, 0.433 -> 0.49 /
+        0.557 con un cuarto). Conflicto abierto: queda apagado hasta resolverlo
+        (`serial["homeo"]`, en prueba)."""
+        return self._traj and self._ser_ep and self._sc.get("l1", True) is False
+
+    def _homeo(self):
+        """Escalado homeostático del control (`serial["homeo"]`, en prueba; 0: apagado): al cerrar un
+        episodio serial con traj, si la suma de |Wc| pasa el punto fijo, Wc se escala
+        multiplicativamente hasta él (escalado sináptico: Turrigiano, 2008). No cambia qué acción
+        gana sólo con Wc; sí cuánto pesa la política lenta frente a los pesos rápidos del episodio."""
+        S = float(self._sc.get("homeo", 0.0))
+        if S > 0 and self.plastic:
+            tot = float(np.abs(self.Wc).sum())
+            if tot > S:
+                self.Wc *= S / tot
 
     def _softmax(self, logits):
         z = logits / self.temperature
