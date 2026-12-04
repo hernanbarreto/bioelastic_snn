@@ -399,8 +399,9 @@ def _compare(name: str, got: dict):
 # serial encendido por defecto (composicion2 b610149) cambia thinker; los golden se regeneran
 # sólo con la autorización de Hernán: hasta entonces, fallas esperadas (el golden de thinker es
 # el de main df34ea8). La proyección con ace por defecto (continuo3) también cambia cortex_deep y
-# cortex_wide.
-_GOLDEN_PENDIENTE = pytest.mark.xfail(strict=True, reason="golden pendiente: center, serial y ace por defecto")
+# cortex_wide; back encendido por defecto y la búsqueda sin ciclos ni nodos repetidos (red única)
+# cambian thinker. Ningún otro escenario cambia.
+_GOLDEN_PENDIENTE = pytest.mark.xfail(strict=True, reason="golden pendiente: center, serial, back y ace por defecto")
 
 
 def _marcar(nombres):

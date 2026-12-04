@@ -189,12 +189,27 @@ def test_chains_generalize_without_clock_or_lookahead():
 
 
 def test_search_is_bounded_by_budget():
+    """El presupuesto es por búsqueda: cada búsqueda retrospectiva expande a lo sumo `budget`
+    nodos. La repetición (Dyna) es aparte: a lo sumo `replay` búsquedas más por respuesta, así
+    que una respuesta cuesta a lo sumo budget x (1 + replay) nodos. (Antes el test pedía
+    `budget` por episodio, que la red nunca garantizó: se cumplía porque sin RETROCEDER las
+    búsquedas casi no fallaban y no había nada que repetir.)"""
     rng = np.random.default_rng(6)
     net = Thinker(32, memory=True, speak=True, max_steps=10, budget=8, seed=6)
+    orig = net._search
+    per_search = []
+
+    def search(*a, **k):
+        before = net.expanded
+        out = orig(*a, **k)
+        per_search.append(net.expanded - before)
+        return out
+    net._search = search
     for _ in range(200):
         before = net.expanded
         _chain_episode(net, rng, True, int(rng.integers(1, 4)))
-        assert net.expanded - before <= 8
+        assert net.expanded - before <= 8 * (1 + net.replay)
+    assert per_search and max(per_search) <= 8
 
 
 def test_consistent_knowledge_survives_one_contradiction():

@@ -58,6 +58,23 @@ class Volley:
     novel: bool            # True si ninguna neurona alcanzó el umbral
 
 
+def available_memory() -> int:
+    """Bytes de memoria disponible (MemAvailable de /proc/meminfo; fuera de Linux, páginas libres
+    por tamaño de página; 0 si no se puede saber)."""
+    try:
+        with open("/proc/meminfo") as fh:
+            for line in fh:
+                if line.startswith("MemAvailable:"):
+                    return int(line.split()[1]) * 1024
+    except OSError:
+        pass
+    try:
+        import os
+        return int(os.sysconf("SC_AVPHYS_PAGES") * os.sysconf("SC_PAGE_SIZE"))
+    except (ValueError, OSError, AttributeError):
+        return 0
+
+
 class ElasticLayer:
     _STATS = ("fill", "wins", "hits", "born", "util", "util_t", "hoff", "hoff_t")
     # Desde qué tamaño se usa el índice invertido (por debajo, el pase denso es más barato).
@@ -81,7 +98,16 @@ class ElasticLayer:
         self.theta_max = float(theta_max)
         self.theta_tau = float(theta_tau)
         self.lr = float(lr); self.lr_min = float(lr_min); self.lr_half = float(lr_half)
+        # tope de neuronas: un entero, None (sin tope) o "memoria" (sale de la memoria disponible:
+        # ver `limit`); `memory_fraction` es la parte de la memoria disponible que puede ocupar y
+        # `extra_bytes`, lo que cada neurona ocupa fuera de la capa (lo fija la red: la lectura,
+        # la huella episódica)
+        if isinstance(max_neurons, str) and max_neurons != "memoria":
+            raise ValueError(f"max_neurons desconocido: {max_neurons}")
         self.max_neurons = max_neurons
+        self.memory_fraction = 0.5
+        self.extra_bytes = 0
+        self._mem_cap: int | None = None
         self.probation = int(probation)
         self.survival_hits = int(survival_hits)
         self.util_tau = float(util_tau)
@@ -475,12 +501,34 @@ class ElasticLayer:
         mark[ids] = -1
         self.w[:n][dead] = 0.0
 
+    def bytes_per_neuron(self) -> int:
+        """Memoria que ocupa cada neurona: sinapsis (aferente int32 y peso float32 por sinapsis),
+        estadísticas, marca de cambio y lo que la red guarda por neurona fuera de la capa
+        (`extra_bytes`); por dos, porque la capacidad crece por duplicación (el pico)."""
+        stats = sum(getattr(self, name).itemsize for name in self._STATS) + 1
+        return 2 * (self.K * 8 + stats + int(self.extra_bytes))
+
+    def limit(self) -> int | None:
+        """El tope vigente. Con `max_neurons="memoria"`, la parte `memory_fraction` de la memoria
+        disponible del sistema dividida por lo que ocupa cada neurona; se recalcula sólo al
+        llegarle (no en cada paso) y nunca queda por debajo de las neuronas vivas (si la memoria
+        disponible baja, no se desaloja por eso). Depende de la máquina: quien necesite
+        reproducir una corrida guarda el tope que resultó (`limit()`) y lo pasa como entero."""
+        if self.max_neurons != "memoria":
+            return self.max_neurons
+        if self._mem_cap is None or self.n >= self._mem_cap:
+            free = available_memory()
+            cap = int(self.memory_fraction * free // self.bytes_per_neuron()) if free else 0
+            self._mem_cap = max(self.n, cap)
+        return self._mem_cap
+
     # ------------------------------------------------------------------ plasticidad estructural
     def recruit(self, v: Volley) -> int:
         """Neurogénesis: imprime la volea en una neurona nueva. Devuelve su índice o -1."""
         if v.norm == 0.0 or not self.neurogenesis:
             return -1
-        if self.max_neurons is not None and self.n >= self.max_neurons:
+        cap = self.limit()
+        if cap is not None and self.n >= cap:
             if not self._evict():
                 return -1
         if self.n == self.cap:

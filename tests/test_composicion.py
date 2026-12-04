@@ -78,12 +78,13 @@ def test_the_control_sees_the_order_and_the_knowledge_sees_single_words():
 
 def test_serial_off_keeps_the_previous_layout():
     """Sin la opción, la disposición del contenido, del estado y de las acciones es la de antes
-    (números de v0.3-dev 8c85da2, con los valores por defecto y con las opciones de R3)."""
-    for kw, (dc, ds, na) in ((dict(memory=True, judge=True), (10, 22, 8)),
+    (números de v0.3-dev 8c85da2, con los valores por defecto de entonces, back apagado, y con las
+    opciones de R3)."""
+    for kw, (dc, ds, na) in ((dict(memory=True, judge=True, back=False), (10, 22, 8)),
                             (dict(memory=True, judge=True, back=True), (10, 29, 9)),
                             (dict(memory=True, judge=True, prev_io=True, back=True, cogmap=True, modulators=True),
                              (10, 198, 9)),
-                            (dict(n_cues=2, memory=True, registers=2), (14, 81, 8))):
+                            (dict(n_cues=2, memory=True, registers=2, back=False), (14, 81, 8))):
         t = Thinker(10, serial=False, **kw)
         assert (t.D_content, t.D_state, t._n_act) == (dc, ds, na), kw
         assert RETURN not in t.actions

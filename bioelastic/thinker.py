@@ -120,8 +120,11 @@ Aprendizaje, todo local:
     se observaron en ese sentido (el anterior de X, el principio de una cadena) se pueden
     inferir con el mismo control ciego a la identidad, y lo aprendido con unos símbolos
     vale para otros (la estructura queda en el control; la identidad, en la memoria del
-    episodio). Con `back="sin_senal"` la acción existe pero el control no ve los
-    predecesores (ablación).
+    episodio). Sólo existe con memoria episódica, y RETROCEDER sólo se puede sobre un foco que
+    está en el mapa del episodio (ver `_allowed`). Todavía apagado por defecto: encendido, la
+    transitiva sola cae en 2 de 6 semillas (0.948 y 0.84 contra 1.0) y C2/C4 en bloques en orden
+    inverso en una de 6. Con
+    `back="sin_senal"` la acción existe pero el control no ve los predecesores (ablación).
 
   * Modo serial (`serial`, escalón E: producir una secuencia a partir de una instrucción; encendido
     por defecto con memoria episódica, con la imitación de la trayectoria). Se activa por episodio:
@@ -338,6 +341,21 @@ class _Stay(tuple):
     contenido, con la marca de que la consulta falló. El control ve la marca, no el contenido."""
 
 
+def _in_map(events, focus) -> bool:
+    """¿Algún símbolo del foco está en el mapa del episodio (como clave o como lo ligado)?"""
+    fs = set(focus)
+    return bool(fs) and any((k & fs) or fs.intersection(toks) for k, toks, _ in events)
+
+
+def _fkey(f):
+    """Identidad de un foco para detectar ciclos en la búsqueda: su contenido y si es el de una
+    consulta fallida (`_Stay`). None con el puntero del modo serial (volver a una posición es parte
+    de la producción: las cuentas de visitas y respuestas cambian)."""
+    if isinstance(f, _Ptr):
+        return None
+    return (isinstance(f, _Stay), tuple(int(x) for x in f))
+
+
 class _Held(frozenset):
     """Lo sostenido, con la copia eferente de la compuerta que lo guardó: qué ítem de la
     pregunta era (el primero o uno posterior). El control no ve el ítem, sólo eso."""
@@ -491,6 +509,11 @@ class Thinker:
         # la transitiva («si X no tiene predecesor, SÍ; si no, juzgar NO») que acierta ~96 % con
         # órdenes de 3-4 y falla los SÍ con órdenes de 8. "automatico": la versión anterior
         # (señal siempre visible, sin coincidencia con lo sostenido), como ablación.
+        # Sin memoria episódica no hay relaciones que recorrer al revés: `back` no existe (ni la
+        # acción ni sus señales). Antes las señales sumaban dimensiones al estado igual, y eso
+        # cambiaba el azar inicial del escritor de registros (el acarreo decimal con un registro,
+        # sin memoria, dependía de si `back` estaba encendido).
+        back = back if memory else False
         self._back_match = bool(back) and back not in ("sin_senal", "automatico")
         self._back_auto = back == "automatico"
         # Consultar lo que precedió no borra lo que se tenía en mente: si nada precedió, el foco
@@ -500,6 +523,7 @@ class Thinker:
         # se ven al retroceder, desde el primero de una cadena no se podía seguir (el inverso a
         # través de la arista no observada de un anillo fallaba siempre).
         self._back_keep = back is True
+        self._back_count = True                    # (prueba causal: cuántos predecesores)
         self.back = back if back == "sin_senal" else bool(back)
         if memory and self.back:
             acts.append(BACK)
@@ -850,7 +874,7 @@ class Thinker:
             n += 1; self.expanded += 1
             bk = rbk(focus)
             s = self._state(cue, last, clock, focus, recall, given, reg, None, prev, bk, mapc)
-            allowed = self._allowed(clock, focus)
+            allowed = self._allowed(clock, focus, events)
             q = (1.0 - self.epsilon) * self._policy(*s, allowed) + self.epsilon / len(allowed)
             c = self._content(focus, reg=reg)
             forced = beam[i][3].get(s[0].tobytes()) if self.reactive else None
@@ -985,7 +1009,8 @@ class Thinker:
             idx += [self.o_prev + i for i in self._prev_code(focus, prev)]
         seen = self.back is True and back is not None and (self._back_auto or last == BACK)
         if seen:                                           # (ver `__init__`: se consulta al retroceder)
-            idx.append(self.o_back + min(len(back[0]), 2))
+            if self._back_count:
+                idx.append(self.o_back + min(len(back[0]), 2))
             if self._back_match and hold:                  # ¿el predecesor es lo sostenido?
                 idx.append(self.o_back + 3 + int(self._best(back) in hold))
             if isinstance(focus, _Stay):                   # la consulta no devolvió nada: el foco quedó
@@ -1057,10 +1082,21 @@ class Thinker:
             return tuple(focus) + tuple(t for t in item if t not in focus), hold
         return focus, _held(item, i)
 
-    def _allowed(self, clock, focus=None):
+    def _allowed(self, clock, focus=None, events=None):
         """Acciones posibles. En modo serial, el puntero no sigue pasado el final ni retrocede o
-        vuelve desde el principio (no hay adónde ir), y sólo se mira a palabras de la oración."""
+        vuelve desde el principio (no hay adónde ir), y sólo se mira a palabras de la oración.
+        Fuera del modo serial, RETROCEDER sólo sobre un foco que está en el mapa del episodio
+        (`events`; por defecto, la memoria episódica actual) y que no salió de un RETROCEDER
+        fallido: sin mapa no hay relación que recorrer al revés. Sin esta regla, RETROCEDER
+        sin nada que consultar era un paso vacío que sólo cambiaba el estado, y el control lo
+        usaba como contador (C4: HABLAR, RETROCEDER, DECIR, sin memoria episódica) y la
+        búsqueda explicaba con él caminos que un control reactivo no distingue de otra forma
+        (en bloques en orden inverso: C1 0.35-0.49, C4 hasta 0.00 en una semilla)."""
         acts = self.actions
+        if self.back and focus is not None and not isinstance(focus, _Ptr) and BACK in acts:
+            evs = events if events is not None else (self.fast.events if self.fast is not None else ())
+            if isinstance(focus, _Stay) or not _in_map(evs, focus):
+                acts = acts[acts != BACK]
         if isinstance(focus, _Ptr):
             n, p = len(focus.s), focus.p
             if p >= n:                                     # pasado el final no hay qué seguir ni qué decir
@@ -2039,23 +2075,37 @@ class Thinker:
             rbk = lambda f: None  # noqa: E731
         mapc = self._map_of(events)
         if self.search == "amplitud":
-            return self._search_bfs(target, items, cue, reg, given, rec, over, refute, prev, rbk, mapc)
+            return self._search_bfs(target, items, cue, reg, given, rec, over, refute, prev, rbk, mapc, events)
         tie = itertools.count()
-        # nodo: (costo, desempate, tipo, foco, sostén, recuerdo, última, reloj/ítem, camino)
+        # nodo: (costo, desempate, tipo, foco, sostén, recuerdo, última, reloj/ítem, camino,
+        # focos ya recorridos en el camino)
         if self.gate:
-            heap = [(0.0, next(tie), "g", (), frozenset(), None, -1, 0, [])]
+            heap = [(0.0, next(tie), "g", (), frozenset(), None, -1, 0, [], frozenset())]
         else:
             f0 = items[0]
-            heap = [(0.0, next(tie), "t", f0, given, rec(f0), -1, 0, [])]
+            heap = [(0.0, next(tie), "t", f0, given, rec(f0), -1, 0, [], frozenset([_fkey(f0)]))]
         n = 0
+        closed: dict = {}                                  # (estado, foco, sostén) expandido -> menor reloj
         while heap and n < self.budget:
-            cost, _, kind, focus, hold, recall, last, clock, path = heapq.heappop(heap)
+            cost, _, kind, focus, hold, recall, last, clock, path, seen = heapq.heappop(heap)
             if kind == "s":                                # se sacó una solución: es la más probable
                 self._sol_focus = focus                    # (dónde terminó: ver la realineación en `feedback`)
                 return [path]
             if kind == "r":                                # refutación: el desenlace más probable
                 sure, out = recall
                 return [path] if sure and out != target else None
+            if kind == "t":
+                bk = rbk(focus)
+                s = self._state(cue, last, clock, focus, recall, hold, reg, over, prev, bk, mapc)
+                kf = _fkey(focus)
+                if kf is not None:
+                    # el mismo nodo ya se expandió por un camino más barato y con no más pasos
+                    # (p. ej. RETROCEDER sin predecesor y después SEGUIR llega al mismo estado que
+                    # SEGUIR): lo que sigue de él es igual o menos y más caro; no gasta presupuesto
+                    node = (s[0].tobytes(), kf, hold)
+                    if closed.get(node, self.max_steps + 1) <= clock:
+                        continue
+                    closed[node] = min(clock, closed.get(node, clock))
             n += 1; self.expanded += 1
             if kind == "g":                                # compuerta del ítem `clock`
                 s = self._gate_state(cue, last, focus, hold, items[clock], prev)
@@ -2066,13 +2116,11 @@ class Thinker:
                     step = path + [(s, _GATE, a)]
                     cst = cost - float(np.log(q[k]))
                     if clock + 1 < len(items):
-                        heapq.heappush(heap, (cst, next(tie), "g", f, h, None, a, clock + 1, step))
+                        heapq.heappush(heap, (cst, next(tie), "g", f, h, None, a, clock + 1, step, seen))
                     else:
-                        heapq.heappush(heap, (cst, next(tie), "t", f, h, rec(f), a, 0, step))
+                        heapq.heappush(heap, (cst, next(tie), "t", f, h, rec(f), a, 0, step, seen | {_fkey(f)}))
                 continue
-            bk = rbk(focus)
-            s = self._state(cue, last, clock, focus, recall, hold, reg, over, prev, bk, mapc)
-            allowed = self._allowed(clock, focus)
+            allowed = self._allowed(clock, focus, events)
             q = (1.0 - self.epsilon) * self._policy(*s, allowed) + self.epsilon / len(allowed)
             c = self._content(focus, reg=reg)
             forced = self._forced(s, path)
@@ -2084,11 +2132,19 @@ class Thinker:
                 cst = cost - float(np.log(q[k]))
                 if a in _INTERNAL:
                     for f in self._successors(a, focus, recall, c, over, bk):
-                        heapq.heappush(heap, (cst, next(tie), "t", f, hold, rec(f), a, clock + 1, step))
+                        kf = _fkey(f)
+                        if a in _MOVES and kf is not None and kf in seen:
+                            # un recorrido que vuelve a un foco del mismo camino (SEGUIR y RETROCEDER
+                            # de ida y vuelta, o RETROCEDER otra vez sin predecesor) es un ciclo: no
+                            # explica nada que el camino sin el ciclo no explique y, con RETROCEDER,
+                            # gastaba el presupuesto (ver `_fkey`)
+                            continue
+                        heapq.heappush(heap, (cst, next(tie), "t", f, hold, rec(f), a, clock + 1, step,
+                                              seen | {kf}))
                 else:
                     out, sure = self._outcome(a, focus, recall, c, s, over)
                     if refute:
-                        heapq.heappush(heap, (cst, next(tie), "r", focus, hold, (sure, out), a, clock, step))
+                        heapq.heappush(heap, (cst, next(tie), "r", focus, hold, (sure, out), a, clock, step, seen))
                     elif sure and out == target:
                         if self.reliability:
                             ok, n_try = self.rel.get((s[0].tobytes(), a), (0, 0))
@@ -2098,7 +2154,7 @@ class Thinker:
                             # otra vez una palabra que ya se dijo en esta producción cuesta más
                             q_ = focus.p + self._glance_of(a)
                             cst += self._sc["reuse"] * min(focus.said[q_], 1)
-                        heapq.heappush(heap, (cst, next(tie), "s", focus, hold, None, a, clock, step))
+                        heapq.heappush(heap, (cst, next(tie), "s", focus, hold, None, a, clock, step, seen))
         return None
 
     def _forced(self, s, path):
@@ -2116,7 +2172,7 @@ class Thinker:
         return None
 
     def _search_bfs(self, target, items, cue, reg, given, rec, over, refute=False, prev=None,
-                    rbk=lambda f: None, mapc=None):
+                    rbk=lambda f: None, mapc=None, events=()):
         if self.gate:                                       # la compuerta, enumerada
             roots = [((), frozenset(), -1, [])]
             for i, it in enumerate(items):
@@ -2136,7 +2192,7 @@ class Thinker:
                 self.expanded += 1
                 bk = rbk(focus)
                 s = self._state(cue, last, clock, focus, recall, hold, reg, over, prev, bk, mapc)
-                allowed = self._allowed(clock, focus)
+                allowed = self._allowed(clock, focus, events)
                 c = self._content(focus, reg=reg)
                 forced = self._forced(s, path)
                 for a in allowed:
@@ -2260,7 +2316,7 @@ class Thinker:
             while True:
                 bk = rbk(focus)
                 s = self._state(cue, last, clock, focus, recall, hold, reg, None, prev, bk, mapc)
-                allowed = self._allowed(clock, focus)
+                allowed = self._allowed(clock, focus, events)
                 p = self._policy(*s, allowed)
                 j = int(np.argmax(p)); conf = min(conf, float(p[j]))
                 a = int(allowed[j])
