@@ -502,8 +502,14 @@ Agregado después, ya por defecto en `main`:
   - Batería del Thinker: reversión serial 4.0 errores, transitiva 5 0.50 y transitiva 7 0.961,
     sin la caída que daba el juicio sin compuerta.
   - `modulators` y `task_sets` se borraron del código por la regla «encendido o borrado».
-  - Abierto: C5 en mezclada, semilla 2, en 0.57; y la base en inverso, con políticas aprendidas
-    antes de que exista f.
+  - La repetición sigue hasta que el control elige el camino con p ≥ 1 − ε, no apenas por argmax. Los
+    episodios no se borran: se reevalúan cuando cambia el modelo, como en Mattar y Daw 2018.
+    Además, una contradicción consistente reconsolida el conocimiento.
+    - Con todo encendido, mezclada, bloques e inverso dan 1.00 con las semillas 0-2. En inverso, las
+      semillas 3-5 quedan en ≥ 0.90, salvo C4 de la semilla 3, en 0.81; antes había casos en 0.00.
+    - La batería no cambia.
+  - Abierto: C4 de la semilla 3, en 0.81. Una adjudicación entre consignas deja establecido un
+    conocimiento que no es ni f ni f∘f.
 
 - **Almacén con cuota pareja por clase y reconsolidación por causa común.** Es `encoding="balanced"`
   más `reassign`, según CBRS de Chrysakis y Moens 2020 y Gershman et al. 2017. Lo primero que se
