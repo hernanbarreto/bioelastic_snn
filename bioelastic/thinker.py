@@ -429,6 +429,7 @@ class Thinker:
         self.capture = int(capture)            # repeticiones consistentes para consolidar una corrección
         self._contra: dict = {}                # contradicciones consistentes pendientes por situación
         self._tags: dict = {}                  # (módulo, contenido, consigna) -> (objetivo, repeticiones)
+        self._jseen: dict = {}                 # estado del juicio -> {contenido: objetivo} (ver `_judge_owns`)
         self._claims: dict = {}                # (módulo, contenido) -> {consigna: [objetivo, episodio, contenido, confirmado]}
         self.replay = int(replay)              # episodios repetidos por respuesta (0 = sin repetición)
         self.replay_size = int(replay_size)
@@ -635,6 +636,32 @@ class Thinker:
         self.reset()
 
     # ------------------------------------------------------------------ modo serial
+    def _judge_owns(self, target: int, cue):
+        """¿De quién es el objetivo de una respuesta juzgada (fuera del modo serial)? El juicio ve
+        el estado del proceso, no el contenido: sólo puede ser la causa de objetivos que son función
+        del estado. Devuelve None si el juicio es el módulo candidato, o "contenido" si la evidencia
+        dice que el objetivo depende del contenido que tenía delante: (a) el conocimiento sobre ese
+        contenido ya da el objetivo, (b) tiene una corrección marcada hacia el objetivo (una revisión
+        en curso), o (c) en este mismo estado del juicio otro contenido tuvo otro objetivo. (Sin esto,
+        con el juicio disponible el control pasaba a JUZGAR cuando DECIR fallaba, y el juicio aprendía
+        objetivos de un contenido sobre un estado ciego al contenido: la revisión del conocimiento no
+        llegaba a consolidarse y contenidos sin confirmar dejaban de refutar alternativas.)"""
+        c = getattr(self, "_jc", None)
+        if c is None or not len(c[0]) or self._js is None:
+            return None
+        ck = _key(c)
+        seen = self._jseen.setdefault(_key(self._js), {})
+        prev = dict(seen)
+        seen[ck] = int(target)
+        if self._know(c)[0] == target:
+            return "contenido"
+        tag = self._tags.get((("say", ck), cue))
+        if tag is not None and tag[0] == target:
+            return "contenido"
+        if any(k != ck and t != target for k, t in prev.items()):
+            return "contenido"
+        return None
+
     def _is_ser_state(self, s_idx) -> bool:
         """¿Es un estado de una respuesta serial (sobre el ancla)? Lo serial se activa por episodio:
         con oración leída y `answer(None)`; el resto de las tareas sigue igual que sin la opción."""
@@ -1054,7 +1081,12 @@ class Thinker:
     # ------------------------------------------------------------------ TD(lambda)
     def _update(self, delta: float):
         step = self.lr * self._ctl_gain * delta          # (ganancia: conjuntos de tareas y moduladores)
-        if self._td_actor:
+        if self._td_actor and not (self._traj and self._ser_ep):
+            # (en un episodio serial con `traj`, el crédito del control lo da la alineación, que
+            # sabe qué pasos fueron correctos; la traza de TD reparte el castigo de una acción
+            # explorada, como COPIAR o EMITIR sobre el ancla, entre las decisiones correctas de las
+            # respuestas anteriores. Con COPIAR disponible, mini-SCAN caía de 1.00 / 0.995 / 1.00 a
+            # 0.895 / 0.971 / 1.00; sin el actor por TD en esos episodios, 1.00 en la semilla 0.)
             self.Wc += step * self.Ec
         self.Wr += step * self.Er; self.wv += step * self.ev
         if self._decay_td and self.decay and delta:
@@ -1469,6 +1501,7 @@ class Thinker:
             out = int(self.judge.forward(js))
             self._observe_self("judge", js, out)
             self._js = js
+            self._jc = (c_idx, c_val)                         # el contenido que tenía delante (no lo ve el juicio)
         # certeza de lo que usó esta respuesta: la pregunta, lo recuperado y los registros
         # que leyó; los que escribe ahora heredan la de la pregunta y lo recuperado
         seen = min([float(certainty)] + used)
@@ -1617,6 +1650,12 @@ class Thinker:
                         self._confirm("say", self._cf, target, cue, ep)
                     if self.R:                              # si el conocimiento está protegido, la sospecha
                         self._hindsight(target)             # recae justamente en lo que leyó de los registros
+                elif last == JUDGE and not self._ser_ep and self._judge_owns(target, cue) is not None:
+                    # el objetivo depende del contenido, que el juicio no ve: la causa es el
+                    # conocimiento sobre el contenido (ver `_judge_owns`)
+                    c_ = self._jc
+                    if wrong and not reg_only and self._know(c_)[0] != target:
+                        conflict = self._correct("say", c_, target, cue, ep, True)
                 elif last == JUDGE:
                     if wrong:
                         if not xs or self._xs_process(target):
