@@ -335,9 +335,9 @@ def completion(net: Cortex, E, Xc, Xo) -> dict:
     el código ascendente de la imagen limpia (referencia). Con y sin el bucle de
     retroalimentación, misma red y mismos pesos. También el coseno global del área de arriba."""
     a = net.areas[0]
-    ry, rx = a.rf; sy, sx = a.stride; py, px = a.pool
+    ry, rx = a.rf; sy, sx = a.stride; py, px = a.pool; qy, qx = a.pool_stride; pp = a.pool_pad
     span_y = (py - 1) * sy + ry; span_x = (px - 1) * sx + rx       # píxeles que ve una compleja
-    yy = np.arange(a.ph) * py * sy; xx = np.arange(a.pw) * px * sx
+    yy = (np.arange(a.ph) * qy - pp) * sy; xx = (np.arange(a.pw) * qx - pp) * sx
     out = dict(region_ff=[], region_fb=[], top_ff=[], top_fb=[], region_clean_fb=[])
     for xc, xo in zip(Xc, Xo):
         d = np.asarray(xc) != np.asarray(xo)
@@ -602,14 +602,13 @@ def _ridge_dual(Ztr, ytr, Zva, yva, C=10, lams=(1e-2, 1e-1, 1.0, 10.0)) -> float
 
 def ridge_levels(net: Cortex, E, Xr, yr, Xv, yv) -> list:
     """Ridge cerrada por nivel sobre los códigos congelados (filas de norma 1): ajustada en
-    (Xr, yr), evaluada en (Xv, yv); mejor lambda en (Xv, yv). Mide la información lineal.
-    Después de los niveles, el código graduado que sube de cada área con `up`."""
+    (Xr, yr), evaluada en (Xv, yv); mejor lambda en (Xv, yv). Mide la información lineal."""
     def codes(X):
         rows = None
         with no_explore(net):
             for x in X:
                 x = E(x); net.predict(x)
-                lv = levels_of(net, x) + [a.upward(None) for a in net.areas if a.up is not None]
+                lv = levels_of(net, x)
                 if rows is None:
                     rows = [[] for _ in lv]
                 for k, L in enumerate(lv):

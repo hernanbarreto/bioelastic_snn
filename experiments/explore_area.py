@@ -12,7 +12,7 @@ import numpy as np
 
 from common import CsvLog
 from bioelastic import FeatureArea
-from exp_vision import V1, V2, encoder, sheet_shape, split
+from exp_vision import V1_V02 as V1, V2_V02 as V2, encoder, sheet_shape, split
 
 
 def main():

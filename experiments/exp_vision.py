@@ -31,22 +31,29 @@ from bioelastic.datasets import load_cifar10, load_fashion, load_mnist
 
 LOG_EVERY = 5000
 N_FIT = 55_000
-V1 = dict(rf=5, pool=2, max_features=256, theta=0.95, floor=0.3, k=8)
-V2 = dict(rf=3, pool=2, max_features=256, theta=0.5, floor=0.2, k=4)
+# Área visual (desde f10, criba en experiments/criba_area.py y docstring de bioelastic/area.py):
+# la capa de SoftHebb (Journé et al. 2023) con lo bio-elástico. Pooling 4x4 con paso 2 y
+# solapamiento, entrada estandarizada por canal (bn), código triángulo denso sobre W x y
+# diccionario que crece por novedad (rasgos que nacen con sinapsis al azar y norma grande),
+# aprende en línea con Hebb de WTA blando y se poda; V2 cuatro veces más ancho que V1.
+POOL = dict(pool=4, pool_stride=2, pool_pad=1)
+V1 = dict(rf=5, **POOL, max_features=256, theta=0.95, soft=dict(eta=0.08), bn={})
+V2 = dict(rf=3, **POOL, max_features=1024, theta=0.5, soft=dict(eta=0.005), bn={})
 DEEP = dict(heads=[dict(source="input")], projection=dict(source="all"), replay=0.5, joint=False)
 
-LOCAL = dict(lr=0.5)                                     # error local por área
+LOCAL = dict(lr=0.5)                                     # lector local por área (no toca el diccionario)
 V1L = dict(V1, local=LOCAL)
-# V2 con pesos no negativos (por defecto desde f7h): sin esto el error local le crea pesos
-# negativos sobre su entrada no negativa y el diccionario muere (CIFAR-10 con 45k: código nulo;
-# Fashion con 55k: sonda de V2 1 punto más baja). Ver `nonneg` en bioelastic/area.py.
-V2L = dict(V2, local=LOCAL, nonneg=True)
+V2L = dict(V2, local=LOCAL)
 DEEP_B = dict(DEEP, projection=dict(source="all", balance=True), arbiter=0.01)
+
+# Áreas de v0.2 a f9 (k-WTA duro, STDP e imprinting): sólo para reproducir resultados viejos.
+V1_V02 = dict(rf=5, pool=2, max_features=256, theta=0.95, floor=0.3, k=8)
+V2_V02 = dict(rf=3, pool=2, max_features=256, theta=0.5, floor=0.2, k=4)
 
 CONFIGS = {
     "depth1": dict(heads=[{}]),
-    "depth2_v02": dict(areas=[V1], **DEEP),
-    "depth3_v02": dict(areas=[V1, V2], **DEEP),
+    "depth2_v02": dict(areas=[V1_V02], **DEEP),
+    "depth3_v02": dict(areas=[V1_V02, V2_V02], **DEEP),
     "depth2": dict(areas=[V1L], **DEEP_B),
     "depth3": dict(areas=[V1L, V2L], **DEEP_B),
 }

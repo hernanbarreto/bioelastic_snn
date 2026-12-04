@@ -337,16 +337,16 @@ def test_cortex_new_sequence_resets_area_traces():
 
 def test_soft_wta_gives_a_graded_code_and_learns():
     rng = np.random.default_rng(12)
-    a = FeatureArea((12, 12, 1), rf=3, pool=2, max_features=16, theta=0.8,
-                    soft=dict(tau=0.1, lr=0.2))
+    a = FeatureArea((12, 12, 1), rf=3, pool=2, max_features=16, theta=0.8, soft={})
     for _ in range(300):
         a.encode(_bar(rng, bool(rng.integers(2)))); a.learn()
     W = a.W[a.alive]
-    assert np.allclose(np.linalg.norm(W, axis=1), 1.0, atol=1e-4)
+    assert np.allclose(np.linalg.norm(W, axis=1), 1.0, atol=1e-4)  # Ŵ; la norma está en gn
+    assert np.all(a.gn[a.alive] < 25.0)                       # nacen con norma R y aprenden
     code = a.encode(_bar(rng, True))
     active = (code > 0).sum(axis=2)
     assert active.max() > a.k                                # más rasgos activos que el k-WTA duro
-    assert code.min() >= 0 and code.max() <= 1.0
+    assert code.min() >= 0
     with pytest.raises(ValueError):
         FeatureArea((12, 12, 1), rf=3, pool=2, soft=dict(tau=0.1), support=4)
 

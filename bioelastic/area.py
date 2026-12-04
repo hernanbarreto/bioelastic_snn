@@ -41,13 +41,28 @@ ese residuo (presináptico = célula compleja de arriba, postsináptico = residu
 abajo): dG_f = lr * sum_q c_q R_q / max(sum_q c_q^2, 1). `pe` es la fracción de la energía
 de la entrada que la predicción no explica.
 
-WTA blando (opcional, `soft=dict(tau, lr, power, anti)`; SoftHebb, Journé et al. 2023): la
-competencia dura (k rasgos por posición sobre un piso fijo) se reemplaza por la activación
-«triángulo» (potencial menos la media de los rasgos en esa posición, rectificado y elevado
-a `power`): un código graduado y denso. El diccionario aprende con la regla de Hebb de WTA
-blando, dW_f = lr * mean_p s_pf y_pf (x̂_p - u_pf W_f), con y = softmax(u / tau) entre los
-rasgos de cada posición y s = +1 para el que más responde y -1 para los demás si `anti`
-(anti-Hebbiano blando). La neurogénesis por novedad sigue creando los rasgos.
+WTA blando (`soft=dict(eta, tau, q, R, power, anti, birth)`; SoftHebb, Journé et al. 2023,
+arXiv 2209.11883; el área visual de la red por defecto): la competencia dura (k rasgos por
+posición sobre un piso fijo) se reemplaza por el código «triángulo» de Coates, Lee y Ng (2011):
+u = W x (el parche sin normalizar), menos la media de u entre los rasgos vivos de esa posición,
+rectificado y elevado a `power`. Es un código graduado y denso (pasa ~la mitad de los rasgos).
+El diccionario aprende con la regla de Hebb de WTA blando: y = softmax(u / tau) entre los rasgos
+de cada posición, el signo de y se invierte para todos menos el que más responde (`anti`), y
+dW_k = eta_k * sum_p y_pk (x_p - u_pk W_k), con el paso dividido por su máximo absoluto y
+eta_k = eta * |r_k - 1|^q, r_k = |W_k| (W = gn * Ŵ, con Ŵ de norma 1 en `W` y la norma en `gn`).
+Un rasgo nace con norma `R` (joven y plástico) y se estabiliza al converger a norma 1: es un
+período crítico por rasgo. Con `birth="random"` nace con sinapsis al azar en vez de copiar el
+parche novedoso: copiados de los parches, sin blanqueo, los rasgos repiten la componente de baja
+frecuencia (Coates et al. 2011: k-means sin blanqueo) y el triángulo sobre ese diccionario pierde
+contra uno aleatorio (criba f10c). El error local no toca este diccionario: sólo aprende el lector
+local del área. La neurogénesis por novedad y la poda siguen igual.
+
+Criba f10c (CIFAR-10, 5 000 imágenes, una pasada, ridge 2000 / val 1000, sonda V1 / V2):
+  k-WTA aprendido (red de antes)                     0.462 / 0.422
+  + pooling 4x4/2 con solapamiento                   0.464 / 0.429
+  + triángulo y BN, diccionario aprendido por STDP   0.399 / 0.384
+  + triángulo y BN, diccionario aleatorio fijo        0.513 / 0.536
+  + triángulo y BN, aprendido con WTA blando          0.536 / 0.554 (nace vacío y crece)
 
 Período crítico (opcional, `critical=N`): después de N láminas el diccionario del área deja
 de cambiar (ni STDP, ni error local sobre los rasgos, ni nacimientos, ni poda) y sólo sigue
@@ -105,33 +120,21 @@ aunque sea viejo y haya ganado mucho. Su lugar queda libre y la neurogénesis vu
 la poda sólo libera rasgos jóvenes y, con el diccionario lleno, un rasgo muerto lo ocupa para
 siempre (en el diagnóstico f7g, reciclar con N = 1000 frenó el colapso de V2).
 
-Código graduado hacia arriba (opcional, `up=dict(power)`; apagado por defecto): el área
-sigue aprendiendo y leyendo su código propio (k-WTA), pero al área siguiente le manda el
-«triángulo» de SoftHebb sobre los mismos potenciales (coseno menos la media de los rasgos vivos
-en esa posición, rectificado y elevado a `power`), con el mismo pooling por máximo. En SoftHebb
-(Journé et al. 2023) las capas se pasan ese código graduado y denso; el k-WTA duro tira la
-magnitud de las perdedoras y hace que dos parches casi iguales den códigos con poco solapamiento.
-El código propio queda en el valor de retorno de `encode`; el que sube, en `upward()`.
+Pooling con solapamiento (`pool_stride`, `pool_pad`): ventanas de `pool` con paso
+`pool_stride` y relleno `pool_pad` (el relleno no cuenta para el máximo). SoftHebb usa 4x4 con
+paso 2; con el triángulo, contra 2x2 sin solapamiento: +5.0 / +6.3 en la criba f10c.
 
-Entrada estandarizada por canal (opcional, `bn=dict(tau, eps)`; apagada por defecto): antes de
+Entrada estandarizada por canal (`bn=dict(tau, eps)`; en el área visual por defecto): antes de
 cortar los parches, cada canal de la lámina de entrada se centra y se escala con su media y su
 varianza móviles (sobre posiciones e imágenes, constante `tau`), como el BatchNorm que SoftHebb
-pone antes de cada capa. Sobre un código graduado y denso de abajo, todos los parches comparten
+pone antes de cada capa (sin BN, V2 pierde 4.1 puntos en la criba f10c). Sobre un código
+graduado y denso de abajo, todos los parches comparten
 una componente común: sin centrar, el mejor rasgo de V2 da coseno 0.91 en la mediana, ningún
 parche es novedoso y V2 no crece (35 rasgos de 1024 en Fashion). Qué posiciones tienen señal se
 decide sobre la entrada cruda: centrado, el fondo vacío sería un mismo vector -mu/sd en todas
 partes y cualquier rasgo lo explicaría. Las estadísticas se actualizan
 sólo al aprender (evaluar no cambia el área). Con entrada centrada el diccionario tiene pesos con
 signo: no se combina con `nonneg`.
-
-Rival penalizado (opcional, `rival=dict(lr, rank)`; apagado por defecto; RPCL de Xu, Krzyzak
-y Oja 1993, y el anti-Hebb de rango k de Krotov y Hopfield 2019): en cada posición reconocida,
-además de que el ganador se acerca al parche, el rasgo de rango `rank` (el rival) se aleja de él
-con la fracción `lr` de su propia tasa, dW_r = -lr * eta_r * (x̂ - W_r). Dos rasgos casi iguales
-no pueden ser ambos útiles: el que pierde por poco se empuja hacia afuera de lo que el otro ya
-cubre. En V1 el diccionario se llena con las primeras ~130 imágenes y la mitad de los rasgos son
-copias casi exactas de tinta plana (coseno mediano con el vecino 0.98); sin una fuerza que los
-separe se quedan así para siempre.
 
 Plasticidad dirigida por el error de predicción (opcional, dentro de `predictive`):
   modulate  exponente b: la tasa del diccionario (STDP y error local) se multiplica por
@@ -174,13 +177,22 @@ class FeatureArea:
                  support: int = 0, passthrough: bool = False, trace: dict | None = None,
                  soft: dict | None = None, critical: int = 0, consolidate: dict | None = None,
                  clapp: dict | None = None, nonneg: bool = False, recycle: int = 0,
-                 up: dict | None = None, bn: dict | None = None, rival: dict | None = None):
+                 bn: dict | None = None, pool_stride=None, pool_pad: int = 0):
         H, W, C = (int(v) for v in in_shape)
         self.in_shape = (H, W, C)
         self.rf = _pair(rf); self.stride = _pair(stride); self.pool = _pair(pool)
+        self.pool_stride = self.pool if pool_stride is None else _pair(pool_stride)
+        self.pool_pad = int(pool_pad)
+        self._overlap = self.pool_stride != self.pool or self.pool_pad > 0
+        if self.pool_pad >= min(self.pool):
+            raise ValueError("pool_pad debe ser menor que el tamaño del pooling")
         self.oh = (H - self.rf[0]) // self.stride[0] + 1
         self.ow = (W - self.rf[1]) // self.stride[1] + 1
-        self.ph = self.oh // self.pool[0]; self.pw = self.ow // self.pool[1]
+        if self._overlap:                                         # pooling con solapamiento y relleno
+            self.ph = (self.oh + 2 * self.pool_pad - self.pool[0]) // self.pool_stride[0] + 1
+            self.pw = (self.ow + 2 * self.pool_pad - self.pool[1]) // self.pool_stride[1] + 1
+        else:
+            self.ph = self.oh // self.pool[0]; self.pw = self.ow // self.pool[1]
         if min(self.ph, self.pw) < 1:
             raise ValueError(f"lámina {in_shape} demasiado chica para rf={rf}, pool={pool}")
         self.F = int(max_features)
@@ -229,9 +241,12 @@ class FeatureArea:
 
         # posición (en la lámina de células simples) de cada desplazamiento dentro del pooling
         a, b = self.pool
-        qy, qx = np.meshgrid(np.arange(self.ph) * a, np.arange(self.pw) * b, indexing="ij")
+        sa, sb = self.pool_stride; pp = self.pool_pad
+        qy, qx = np.meshgrid(np.arange(self.ph) * sa - pp, np.arange(self.pw) * sb - pp, indexing="ij")
         my, mx = np.divmod(np.arange(a * b), b)
-        self._pool_pos = ((qy[:, :, None] + my) * self.ow + (qx[:, :, None] + mx)).reshape(-1, a * b)
+        # el relleno se recorta al borde: la posición repetida ya está en la ventana (mismo máximo)
+        yy = np.clip(qy[:, :, None] + my, 0, self.oh - 1); xx = np.clip(qx[:, :, None] + mx, 0, self.ow - 1)
+        self._pool_pos = (yy * self.ow + xx).reshape(-1, a * b)
         if self.passthrough:                                      # entradas que ve cada célula compleja
             self._pass_idx = np.stack([np.unique(self._gather[pp].ravel()) for pp in self._pool_pos])
 
@@ -263,28 +278,6 @@ class FeatureArea:
             self._cl_prev = None                                     # (contexto, predicción) anteriores
             self.cl_loss = 0.0
 
-        self.up = None; self._up = None
-        if up is not None:
-            spec = dict(power=1.0)
-            unknown = set(up) - set(spec)
-            if unknown:
-                raise ValueError(f"opciones de `up` desconocidas: {sorted(unknown)}")
-            spec.update(up)
-            if soft or self.S or self.floor < 0.0:
-                raise ValueError("up no se combina con soft, support ni floor < 0")
-            self.up = spec
-
-        self.rival = None; self.rivaled = 0
-        if rival is not None:
-            spec = dict(lr=0.4, rank=2)
-            unknown = set(rival) - set(spec)
-            if unknown:
-                raise ValueError(f"opciones de `rival` desconocidas: {sorted(unknown)}")
-            spec.update(rival)
-            if int(spec["rank"]) < 2 or soft or self.S:
-                raise ValueError("rival necesita rank >= 2 y no se combina con soft ni support")
-            self.rival = spec
-
         self.bn = None; self._bnx = None
         if bn is not None:
             spec = dict(tau=1000.0, eps=1e-4)
@@ -299,16 +292,20 @@ class FeatureArea:
             self.bn_m2 = np.ones(C, dtype=np.float32)            # media móvil de x^2
             self.bn_n = 0
 
-        self.soft = None
-        if soft:
-            spec = dict(tau=0.1, lr=0.01, power=1.0, anti=True)
+        self.soft = None; self.gn = None
+        if soft is not None:
+            spec = dict(eta=0.08, tau=1.0, q=0.5, R=25.0, power=1.0, anti=True, birth="random")
             unknown = set(soft) - set(spec)
             if unknown:
                 raise ValueError(f"opciones de `soft` desconocidas: {sorted(unknown)}")
             spec.update(soft)
             if self.floor < 0.0 or lateral or support:
                 raise ValueError("soft no se combina con floor < 0, lateral ni support")
+            if spec["birth"] not in ("random", "patch"):
+                raise ValueError(f"birth desconocido: {spec['birth']}")
             self.soft = spec
+            self.gn = np.ones(self.F, dtype=np.float32)             # norma de cada rasgo (W = gn * Ŵ)
+            self._soft_rng = np.random.default_rng(seed + 4242)
 
         # regla de traza: vecindario 3x3 de cada célula compleja (en células simples)
         self.tr = None
@@ -438,9 +435,10 @@ class FeatureArea:
             else:
                 act = a_rows = full[vr] / np.maximum(norms[vr], 1e-6)[:, None]
             gain = np.float32(1.0 / (1.0 - self.floor))
-            if self.soft is not None:                             # triángulo: sobre la media, graduado
+            if self.soft is not None:                             # triángulo sobre u = W x
                 live = self.alive[:n]
-                out = a_rows - a_rows[:, live].mean(axis=1, keepdims=True)
+                u = a_rows * (norms[rows][:, None] * self.gn[:n])
+                out = u - u[:, live].mean(axis=1, keepdims=True) if live.any() else np.zeros_like(u)
                 np.maximum(out, 0.0, out=out)
                 out[:, ~live] = 0.0
                 if self.soft["power"] != 1.0:
@@ -469,7 +467,11 @@ class FeatureArea:
             else:
                 sheet = out
             ph, pw = self.ph, self.pw; a, b = self.pool
-            if self.local is None and self.pc is None and self.tr is None and self.cl is None:
+            if self._overlap:                                     # ventanas solapadas: por índice
+                o = sheet[self._pool_pos]                         # (ph*pw, a*b, n)
+                arg = o.argmax(axis=1)
+                code[:, :, :n] = np.take_along_axis(o, arg[:, None, :], axis=1).reshape(ph, pw, n)
+            elif self.local is None and self.pc is None and self.tr is None and self.cl is None:
                 o = sheet.reshape(self.oh, self.ow, n)[:ph * a, :pw * b].reshape(ph, a, pw * b * n)
                 code[:, :, :n] = o.max(axis=1).reshape(ph, pw, b, n).max(axis=2)   # células complejas
             else:                                                 # se recuerda qué célula simple ganó
@@ -480,33 +482,11 @@ class FeatureArea:
         if self.passthrough:                                      # máximo de la entrada en el campo de cada compleja
             code[:, :, self.F:] = np.asarray(X, dtype=np.float32).reshape(H * W, C)[self._pass_idx] \
                 .max(axis=1).reshape(self.ph, self.pw, C)
-        if self.up is not None:                                   # lo que sube: triángulo graduado
-            upc = np.zeros(self.out_shape, dtype=np.float32)
-            live = self.alive[:n]
-            if n and mx > 0 and live.any():
-                t = a_rows - a_rows[:, live].mean(axis=1, keepdims=True)
-                np.maximum(t, 0.0, out=t)
-                t[:, ~live] = 0.0
-                if self.up["power"] != 1.0:
-                    t = t ** np.float32(self.up["power"])
-                su = np.zeros((P, n), dtype=np.float32)
-                su[rows] = t
-                ph, pw = self.ph, self.pw; a, b = self.pool
-                o = su.reshape(self.oh, self.ow, n)[:ph * a, :pw * b].reshape(ph, a, pw * b * n)
-                upc[:, :, :n] = o.max(axis=1).reshape(ph, pw, b, n).max(axis=2)
-            if self.passthrough:
-                upc[:, :, self.F:] = code[:, :, self.F:]
-            self._up = upc
         self._cache = (Pm, norms, vr, act, arg, code)
         if self.pc is not None:
             self._x = np.asarray(X, dtype=np.float32).reshape(H * W, C)
             self._pred = None
         return code
-
-    def upward(self, code: np.ndarray) -> np.ndarray:
-        """Lo que el área le manda a la siguiente: su código (`code`, lo que devolvió `encode`)
-        o, con `up`, el código graduado del mismo pase."""
-        return code if self.up is None else self._up
 
     def _lateral(self, a: np.ndarray, gain) -> np.ndarray:
         """k-WTA con inhibición lateral aprendida: entre las `cand`*k candidatas de cada
@@ -638,6 +618,8 @@ class FeatureArea:
             R.track(every, hvn) if self.passthrough else R.track(cols, hn)
         if self.local["grow"]:                                    # dónde duele el error (neurogénesis)
             self._lerr = (wrong, np.bincount(q, weights=np.abs(g), minlength=self.ph * self.pw))
+        if self.soft is not None:                                 # el diccionario aprende sólo por Hebb
+            return
         # célula simple que ganó el pooling: posición y potencial
         pos = self._pool_pos[q, arg[q, f]]
         s = act[pos, f]
@@ -734,23 +716,6 @@ class FeatureArea:
                 Wn = (1.0 - eta)[:, None] * self.W[u] + eta[:, None] * (M / cnt[:, None])
             self.W[u] = Wn / np.maximum(np.linalg.norm(Wn, axis=1, keepdims=True), 1e-8)
             self.wins[u] += 1
-            if self.rival is not None and n >= self.rival["rank"]:  # el rival se aleja del parche
-                rk = int(self.rival["rank"])
-                ao = act[ok]
-                r = np.argpartition(-ao, rk - 1, axis=1)[:, :rk]
-                rv = np.take_along_axis(ao, r, axis=1)
-                riv = np.take_along_axis(r, np.argsort(-rv, axis=1), axis=1)[:, rk - 1]
-                ur, ir = np.unique(riv, return_inverse=True)
-                Mr = np.zeros((len(ur), self.D), dtype=np.float32)
-                np.add.at(Mr, ir, Pm[sel] / norms[sel, None])
-                cr = np.bincount(ir, minlength=len(ur))
-                er = np.maximum(self.lr_min, self.lr / (1.0 + self.wins[ur] / self.lr_half)).astype(np.float32)
-                er = np.float32(self.rival["lr"]) * er
-                if g != 1.0:
-                    er = np.minimum(er * np.float32(g), np.float32(1.0))
-                Wr = self.W[ur] - er[:, None] * (Mr / cr[:, None] - self.W[ur])
-                self.W[ur] = Wr / np.maximum(np.linalg.norm(Wr, axis=1, keepdims=True), 1e-8)
-                self.rivaled += len(ur)
         nov = vr[bc < self.theta]
         if len(nov):                                              # neurogénesis por novedad
             limit = self.recruit_per_step
@@ -924,26 +889,37 @@ class FeatureArea:
             self.phi = 1.0
 
     def _learn_soft(self, Pm, norms, vr, act, g: float = 1.0):
-        """Hebb de WTA blando (SoftHebb): dW_f = lr * mean_p s_pf y_pf (x̂_p - u_pf W_f)."""
+        """SoftHebb: y = softmax(u / tau) entre rasgos vivos en cada posición, anti-Hebb blando
+        para los que no ganan, dW_k = eta_k * sum_p y_pk (x_p - u_pk W_k) con el paso dividido
+        por su máximo absoluto y eta_k = eta * |r_k - 1|^q (r_k = |W_k|: el rasgo joven, de norma
+        grande, aprende rápido; al converger a norma 1 se estabiliza)."""
         n = act.shape[1]
         live = self.alive[:n]
         if not live.any():
             return
-        z = act / np.float32(self.soft["tau"])
+        gn = self.gn[:n]
+        u = act * norms[vr, None] * gn                            # W x sobre el parche sin normalizar
+        z = u / np.float32(self.soft["tau"])
         z[:, ~live] = -np.inf
         z -= z.max(axis=1, keepdims=True)
         y = np.exp(z); y /= y.sum(axis=1, keepdims=True)
         rows = np.arange(len(vr)); top = z.argmax(axis=1)
-        if self.soft["anti"]:                                     # anti-Hebbiano para los que no ganan
+        if self.soft["anti"]:
             sy = -y; sy[rows, top] = y[rows, top]
         else:
             sy = y
-        X = Pm[vr] / norms[vr, None]
-        dW = sy.T @ X - (sy * act).sum(axis=0)[:, None] * self.W[:n]
-        Wn = self.W[:n] + np.float32(self.soft["lr"] * g / len(vr)) * dW
-        Wn[live] /= np.maximum(np.linalg.norm(Wn[live], axis=1, keepdims=True), 1e-8)
-        Wn[~live] = 0.0
-        self.W[:n] = Wn
+        Wt = self.W[:n] * gn[:, None]
+        dW = sy.T @ Pm[vr] - (sy * u).sum(axis=0)[:, None] * Wt
+        m = float(np.abs(dW).max())
+        if m <= 0.0:
+            return
+        eta = np.float32(self.soft["eta"] * g / m) * np.abs(gn - 1.0) ** np.float32(self.soft["q"])
+        Wt += eta[:, None] * dW
+        Wt[~live] = 0.0
+        r = np.linalg.norm(Wt, axis=1)
+        ok = live & (r > 1e-8)
+        self.gn[:n][ok] = r[ok]
+        self.W[:n][ok] = Wt[ok] / r[ok, None]
         self.wins[np.unique(top)] += 1
 
     def _learn_clapp(self, Pm, norms, vr, act, arg, code, g: float = 1.0):
@@ -1072,6 +1048,11 @@ class FeatureArea:
         if f < 0:
             return -1
         self.W[f] = p; self.alive[f] = True
+        if self.soft is not None:                                 # nace joven (norma grande: plástico)
+            if self.soft["birth"] == "random":                      # con sinapsis al azar
+                w = self._soft_rng.standard_normal(self.D).astype(np.float32)
+                self.W[f] = w / np.float32(np.linalg.norm(w))
+            self.gn[f] = np.float32(self.soft["R"])
         if self.S:
             self.M[f] = sup
             ids = np.flatnonzero(sup)
@@ -1130,6 +1111,10 @@ class FeatureArea:
         """El canal de entrada f cambió de significado: se cortan sus sinapsis."""
         C = self.in_shape[2]
         self.W[:, f::C] = 0.0
+        if self.soft is not None:                                 # W = gn * Ŵ: la norma pasa a gn
+            r = np.linalg.norm(self.W, axis=1)
+            ok = r > 1e-8
+            self.gn[ok] *= r[ok]; self.W[ok] /= r[ok, None]
         if self.S:
             self.M[:, f::C] = False
             self.Sv &= self.M[np.arange(self.F)[:, None], self.Si]
@@ -1172,6 +1157,8 @@ class FeatureArea:
             out["last_on"] = self.last_on
         if self.bn is not None:
             out["bn"] = np.stack([self.bn_mu, self.bn_m2]); out["bn_n"] = np.array([self.bn_n])
+        if self.soft is not None:
+            out["gn"] = self.gn
         if self.cl is not None:
             out["Pp"] = self.Pp
         if self.con is not None:
@@ -1197,6 +1184,8 @@ class FeatureArea:
         if self.bn is not None and prefix + "bn" in z:
             self.bn_mu[:], self.bn_m2[:] = z[prefix + "bn"]
             self.bn_n = int(z[prefix + "bn_n"][0])
+        if self.soft is not None and prefix + "gn" in z:
+            self.gn[:] = z[prefix + "gn"]
         if self.local is not None and prefix + "clf" in z:
             self.clf.W[:] = z[prefix + "clf"]
         if self.cl is not None and prefix + "Pp" in z:

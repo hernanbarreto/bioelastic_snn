@@ -1,0 +1,69 @@
+{
+ "tag": "f10c",
+ "cond": "pool_trid",
+ "name": "cifar10",
+ "seed": 0,
+ "n_train": 5000,
+ "n_ridge": 2000,
+ "n_val": 1000,
+ "areas": [
+  {
+   "rf": 5,
+   "max_features": 256,
+   "theta": 0.95,
+   "floor": 0.3,
+   "k": 8,
+   "pool": 4,
+   "pool_stride": 2,
+   "pool_pad": 1,
+   "tri": {
+    "dot": true
+   },
+   "bn": {}
+  },
+  {
+   "rf": 3,
+   "max_features": 256,
+   "theta": 0.5,
+   "floor": 0.2,
+   "k": 4,
+   "pool": 4,
+   "pool_stride": 2,
+   "pool_pad": 1,
+   "tri": {
+    "dot": true
+   },
+   "bn": {}
+  }
+ ],
+ "ridge": {
+  "pix": 0.347,
+  "V1": 0.399,
+  "V2": 0.384
+ },
+ "density": {
+  "pix": 0.45489599609375,
+  "V1": 0.631222975127551,
+  "V2": 0.56983203125
+ },
+ "dims": {
+  "pix": 6144,
+  "V1": 50176,
+  "V2": 9216
+ },
+ "features": [
+  243,
+  190
+ ],
+ "created": [
+  298,
+  315
+ ],
+ "pruned": [
+  55,
+  125
+ ],
+ "train_secs": 167.18180680274963,
+ "ms_per_step": 33.43636136054993,
+ "enc_ms": 27.743064006169636
+}

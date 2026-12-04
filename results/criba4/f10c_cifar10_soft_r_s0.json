@@ -1,0 +1,67 @@
+{
+ "tag": "f10c",
+ "cond": "soft_r",
+ "name": "cifar10",
+ "seed": 0,
+ "n_train": 5000,
+ "n_ridge": 2000,
+ "n_val": 1000,
+ "areas": [
+  {
+   "rf": 5,
+   "max_features": 256,
+   "theta": 0.95,
+   "floor": 0.3,
+   "k": 8,
+   "pool": 4,
+   "pool_stride": 2,
+   "pool_pad": 1,
+   "soft": {},
+   "bn": {},
+   "init": "random"
+  },
+  {
+   "rf": 3,
+   "max_features": 256,
+   "theta": 0.5,
+   "floor": 0.2,
+   "k": 4,
+   "pool": 4,
+   "pool_stride": 2,
+   "pool_pad": 1,
+   "soft": {},
+   "bn": {},
+   "init": "random"
+  }
+ ],
+ "ridge": {
+  "pix": 0.347,
+  "V1": 0.445,
+  "V2": 0.405
+ },
+ "density": {
+  "pix": 0.45489599609375,
+  "V1": 0.08887396364795919,
+  "V2": 0.05775271267361111
+ },
+ "dims": {
+  "pix": 6144,
+  "V1": 50176,
+  "V2": 9216
+ },
+ "features": [
+  218,
+  163
+ ],
+ "created": [
+  256,
+  256
+ ],
+ "pruned": [
+  294,
+  349
+ ],
+ "train_secs": 152.58795142173767,
+ "ms_per_step": 30.517590284347534,
+ "enc_ms": 23.76756262779236
+}

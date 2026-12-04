@@ -11,7 +11,7 @@ from __future__ import annotations
 import argparse
 
 from common import CsvLog
-from exp_vision import DEEP, V1, V2, run
+from exp_vision import DEEP, V1_V02 as V1, V2_V02 as V2, run
 
 B = dict(DEEP, projection=dict(source="all", balance=True))
 
