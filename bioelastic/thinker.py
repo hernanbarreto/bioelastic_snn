@@ -123,7 +123,11 @@ Aprendizaje, todo local:
     episodio). Con `back="sin_senal"` la acción existe pero el control no ve los
     predecesores (ablación).
 
-  * Modo serial (`serial`, escalón E: producir una secuencia a partir de una instrucción). Lo
+  * Modo serial (`serial`, escalón E: producir una secuencia a partir de una instrucción; encendido
+    por defecto con memoria episódica, con la imitación de la trayectoria). Se activa por episodio:
+    sólo las respuestas sin pregunta (`answer(None)`) sobre una oración leída son seriales; con
+    pregunta, el Thinker hace lo mismo que sin la opción (mismas respuestas y pesos; el estado y las
+    acciones sólo suman el bloque serial, que ahí queda en silencio). Lo
     leído con `observe` queda en orden serial; `answer(None)` responde sin pregunta: la pregunta
     es un *ancla* sobre la última oración leída, que persiste entre respuestas del episodio.
     SEGUIR y RETROCEDER mueven el ancla una posición y VOLVER la lleva al principio. DECIR dice el
@@ -399,7 +403,7 @@ class Thinker:
                  doubt: float = 0.0, explain: str = "refutadas", reg_credit: str = "simple",
                  reg_reset: str = "cero", prev_io: bool | str = False, back: bool | str = False,
                  hypercorrect: float = 0.0, neuromod: dict | None = None,
-                 serial: bool | dict = False, seed: int = 0, say: dict | None = None):
+                 serial: bool | dict = True, seed: int = 0, say: dict | None = None):
         N = self.N = int(n_symbols)
         self.R = int(registers)
         self.max_steps = int(max_steps)
@@ -501,7 +505,9 @@ class Thinker:
         # modo serial (`serial`, ver `_serial_focus`): la pregunta de cada respuesta es un ancla
         # sobre la oración leída, que persiste entre respuestas del episodio
         self.serial = bool(serial) and memory
-        sc = dict(glance=(-3, 0), ctl=(-4, 4), dwell=24, ret=True, gist=True, prior=0.0, xsit=0.0)
+        # valores por defecto: los de mini-SCAN (composición 2), con la imitación de la trayectoria
+        sc = dict(glance=(-3, 0), ctl=(-4, 4), dwell=10, ret=True, gist=False, prior=3.0, xsit=0.3, realign=True,
+                  imitate=3.0, traj=True, beam=2, reuse=1.0, far=0.5)
         sc.update(serial if isinstance(serial, dict) else {})
         self._sc = sc
         self._glances = [r for r in range(int(sc["glance"][0]), int(sc["glance"][1]) + 1) if r != 0] if self.serial else []
@@ -557,6 +563,7 @@ class Thinker:
             self._o_ser2 = self._o_cls + (self._cw[1] - self._cw[0] + 1) * 2 * (self._sdmax + 1)
             self._o_vis = self._o_ser2 + (self._sdmax + 1) + 2 + 3 + (N if sc["gist"] else 0)
             o = self._o_vis + (N + 2) * 4
+        self._o_ser_end = o
         self._mapc = 0
         if self.cogmap:
             from .cogmap import SizePrior
@@ -628,6 +635,14 @@ class Thinker:
         self.reset()
 
     # ------------------------------------------------------------------ modo serial
+    def _is_ser_state(self, s_idx) -> bool:
+        """¿Es un estado de una respuesta serial (sobre el ancla)? Lo serial se activa por episodio:
+        con oración leída y `answer(None)`; el resto de las tareas sigue igual que sin la opción."""
+        if not self.serial or not len(s_idx):
+            return False
+        i = np.asarray(s_idx) % self.D_base
+        return bool(np.any((i >= self.o_ser) & (i < self._o_ser_end)))
+
     def _glance_of(self, a: int) -> int:
         """Distancia al ancla de la palabra sobre la que dice la acción `a` (DECIR: 0)."""
         return 0 if a == SAY else self._glances[a - _GLANCE]
@@ -883,6 +898,7 @@ class Thinker:
             self._xs_count(self._instr, self._xs_ep)
         self._xs_ep = set()
         self._sent = []; self._instr = (); self._ptr = None   # modo serial
+        self._ser_ep = False
         self.say.reset_context()
         if self.judge is not None:
             self.judge.reset_context()
@@ -979,7 +995,7 @@ class Thinker:
 
     def _base(self, s):
         """El estado sin las señales de confianza: lo que ve el juicio."""
-        if self.serial:
+        if self._is_ser_state(s[0]):
             # el juicio del modo serial es «terminé»: ve sólo el sesgo y la consigna; cuándo
             # juzgar lo decide el control (si viera la posición, aprendía a adivinar el primer
             # símbolo de la salida por la posición, como el diseño anterior con la posición ordinal)
@@ -1379,6 +1395,7 @@ class Thinker:
                 self._write_start(explore)
         # modo serial sin pregunta: la pregunta es el puntero sobre la oración leída
         items = [self._serial_focus() if (self.serial and tokens is None) else self._tok(tokens)]
+        self._ser_ep = isinstance(items[0], _Ptr)          # esta respuesta es serial (sobre el ancla)
         if probe is not None and self.gate:
             items.append(self._tok(probe))
         if self.gate:
@@ -1487,7 +1504,7 @@ class Thinker:
         `trust` (opcional): cuánto creer, ya con el objetivo a la vista, que lo percibido
         era correcto (p. ej. el posterior de `bioelastic.posterior`). Se combina con la
         certeza de la respuesta (el mínimo) y, como ella, sólo cuenta si `doubt` > 0."""
-        if self.serial and target is not None:
+        if self._ser_ep and target is not None:
             self._xs_ep.add(int(target))                   # lo que hubo que producir en este episodio
         if self.prev_io and (target is not None or reward is not None):   # estado, no plasticidad
             ok = (reward > 0) if reward is not None else (self._out == int(target))
@@ -1521,7 +1538,7 @@ class Thinker:
                 r = self.rel.setdefault(self._key, [0, 0])
                 r[0] += int(not wrong); r[1] += 1
             strategy_error = False
-            if self._traj and self.hindsight:
+            if self._traj and self._ser_ep and self.hindsight:
                 # (modo serial con `traj`) cada objetivo extiende la alineación del episodio; el error
                 # es de estrategia si alguna hipótesis lo explica, el ancla sigue desde la mejor y el
                 # control aprende la trayectoria entera al cerrar el episodio (no paso a paso)
@@ -1550,7 +1567,7 @@ class Thinker:
                 if paths is not None and [a for _, _, a in paths[0]] != list(self._path):
                     self._teach_control(paths)
             self.blame[0 if strategy_error else 1] += int(wrong)
-            if strategy_error and self._path and self._path[-1] == JUDGE and not self.serial:
+            if strategy_error and self._path and self._path[-1] == JUDGE and not self._ser_ep:
                 # el juicio es sobre este estado: si falló, ese estado no basta para juzgar
                 # (aunque otro camino sí habría servido). En modo serial el juicio es «terminé»
                 # y no ve el estado: juzgar a destiempo es de la estrategia.
@@ -1583,7 +1600,7 @@ class Thinker:
                 # símbolo que alguna palabra de la oración explica es de lo de largo plazo sobre esa
                 # palabra (se corrige o se confirma el significado de esa palabra, no el de la que se
                 # miró); uno que ninguna palabra explica (FIN) es del juicio sobre el proceso
-                xs = self.serial and self._sc["xsit"] > 0.0
+                xs = self._ser_ep and self._sc["xsit"] > 0.0
                 cause = self._xs_cause(target) if xs else None
                 if last == SAY:
                     if wrong and not reg_only:             # (si lo explica un registro, el conocimiento no se toca)
@@ -1624,7 +1641,7 @@ class Thinker:
                     self._remember(ep, target)
             if not wrong:                                   # la cadena acertó: sus eslabones también
                 xs_ok = None
-                if self.serial and self._sc["xsit"] > 0.0:  # (modo serial: si la evidencia dice que la
+                if self._ser_ep and self._sc["xsit"] > 0.0:  # (modo serial: si la evidencia dice que la
                     w_ = self._xs_cause(target)             # causa es otra palabra, acertar mirando esta
                     if w_ is not None:                      # es una coincidencia y no la confirma)
                         xs_ok = _key(self._content((w_,)))
@@ -1900,8 +1917,8 @@ class Thinker:
                     if x is e:
                         del q[i]
                         break
-            elif self._traj:                                 # (con `traj` el control sólo aprende
-                e[2] = ver                                   # trayectorias de episodios enteros)
+            elif self._traj and self._is_ser_state(paths[0][0][0][0]):   # (con `traj`, lo serial sólo se aprende
+                e[2] = ver                                   # en trayectorias de episodios enteros)
             else:                                            # lo nuevo todavía no llegó al control:
                 self._teach_control(paths)                   # se repite hasta que lo siga
                 e[2] = None
@@ -2105,8 +2122,9 @@ class Thinker:
     def _teach_control(self, paths):
         """Corrige el control hacia las secuencias que habrían funcionado (regla delta local,
         repartida entre los caminos)."""
-        w = self.lr * self._ctl_gain * self._imitate / len(paths)
+        w0 = self.lr * self._ctl_gain / len(paths)
         for path in paths:
+            w = w0 * (self._imitate if path and self._is_ser_state(path[0][0][0]) else 1.0)
             for (s_idx, s_val), allowed, a in path:
                 p = self._policy(s_idx, s_val, allowed)
                 g = -p; g[list(allowed).index(a)] += 1.0

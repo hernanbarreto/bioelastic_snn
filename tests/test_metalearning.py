@@ -187,12 +187,13 @@ def test_recall_back_returns_what_preceded():
 
 
 def test_back_option_off_keeps_the_state_layout():
-    a = Thinker(20, memory=True, judge=True, speak=True, seed=0)
-    b = Thinker(20, memory=True, judge=True, speak=True, seed=0, back=False, prev_io=False)
+    # (sin el modo serial, encendido por defecto: suma acciones y un bloque al estado; ver test_composicion)
+    a = Thinker(20, memory=True, judge=True, speak=True, seed=0, serial=False)
+    b = Thinker(20, memory=True, judge=True, speak=True, seed=0, serial=False, back=False, prev_io=False)
     assert a.Wc.shape == b.Wc.shape == (8, a.D_state) and a.D_state == b.D_state
-    c = Thinker(20, memory=True, judge=True, speak=True, seed=0, back="automatico")
+    c = Thinker(20, memory=True, judge=True, speak=True, seed=0, serial=False, back="automatico")
     assert c.Wc.shape[0] == 9 and c.D_state == a.D_state + 1 + 3
-    d = Thinker(20, memory=True, judge=True, speak=True, seed=0, back=True)   # + ¿predecesor sostenido?, ¿falló?
+    d = Thinker(20, memory=True, judge=True, speak=True, seed=0, serial=False, back=True)   # + ¿predecesor sostenido?, ¿falló?
     assert d.Wc.shape[0] == 9 and d.D_state == a.D_state + 1 + 6
 
 

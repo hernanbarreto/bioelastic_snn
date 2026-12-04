@@ -193,7 +193,7 @@ def group_diag(pcts=(1,), seed=0):
 SERIAL = dict(memory=True, judge=True, copy=False, speak=False, back=True, prev_io=False, cogmap=False,
               modulators=False, max_steps=10, budget=128,
               serial=dict(glance=(-3, 0), ctl=(-4, 4), dwell=10, prior=3.0, xsit=0.3, gist=False, realign=True,
-                          imitate=3.0))
+                          imitate=3.0, traj=False))     # paso a paso (la trayectoria, por defecto: TRAJ)
 SERIAL_KEYS = ("glance", "ctl", "dwell", "prior", "xsit", "gist", "realign", "ret", "cls", "trial_td", "reuse", "td_actor", "imitate",
                "traj", "beam", "far")
 
