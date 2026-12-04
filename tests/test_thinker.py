@@ -521,18 +521,21 @@ def _dec_episode(net, rng, learn, n):
 def test_one_register_carries_in_decimal_when_its_start_value_is_learned():
     """Suma decimal con un solo registro. Si el registro empieza en 0 (`reg_reset="cero"`)
     y el control adopta la convención 0 = «me llevo una», la primera columna (sin acarreo)
-    la contradice y no converge (semilla 0: 0.01 con 6 dígitos). Si el valor inicial lo
-    escribe el propio escritor (`"escrito"`), el acarreo sale (1.0). Con 5+5 semillas en
-    experiments/exp_integration2.py acarreo."""
+    la contradice. Sin reabrir lo no establecido ante una contradicción consistente
+    (`labile_unsure=False`), el conocimiento mezclado no se corrige (semilla 0: 0.02 con 6
+    dígitos). Reabriéndolo (por defecto), converge también con el registro en 0 (0.98). Si el
+    valor inicial lo escribe el propio escritor (`"escrito"`), el acarreo sale (1.0). Con 5+5
+    semillas en experiments/exp_integration2.py acarreo."""
     res = {}
-    for reset in ("cero", "escrito"):
+    for reset, labile in (("cero", False), ("cero", True), ("escrito", True)):
         rng = np.random.default_rng(1000)
         net = Thinker(21, registers=1, seed=0, reg_reset=reset)
+        net.labile_unsure = labile
         for _ in range(3500):
             _dec_episode(net, rng, True, int(rng.integers(1, 5)))
         net.reset(); net.plastic = False
-        res[reset] = np.mean([_dec_episode(net, rng, False, 6) for _ in range(60)])
-    assert res["cero"] < 0.3 and res["escrito"] > 0.9
+        res[(reset, labile)] = np.mean([_dec_episode(net, rng, False, 6) for _ in range(60)])
+    assert res[("cero", False)] < 0.3 and res[("cero", True)] > 0.9 and res[("escrito", True)] > 0.9
 
 
 def test_input_credit_can_blame_what_was_bound_before_the_question():
@@ -645,3 +648,48 @@ def test_a_gate_opens_only_for_the_cue_whose_errors_it_explains():
     assert [m for _, c, m, why in net.opened if c == 1] == ["back"]
     cols = [(1 + 0) * net.D_base + i for i in range(net.D_base)] if net.mixed else []
     assert not np.any(net.Wc[BACK][cols])                    # la consigna 0 nunca la usó
+
+
+def test_replay_keeps_teaching_until_the_control_follows_with_confidence():
+    """Repetición por ganancia (Mattar y Daw, 2018): con una política estocástica, repetir un episodio
+    rinde mientras el control no llegue al objetivo con probabilidad 1 - épsilon, y el episodio no se
+    borra (se vuelve a evaluar si cambia el modelo). La versión anterior paraba y lo borraba apenas el
+    control lo seguía por argmax: en bloques en orden inverso, C4 quedaba con DECIR 0.51 contra
+    HABLAR 0.49 y daba 0.00 en x no vistos."""
+    f = np.array([5, 6, 10, 11, 8, 4, 7, 0, 1, 15, 2, 3, 13, 14, 9, 12])
+    for gain in (True, False):
+        rng = np.random.default_rng(0)
+        net = Thinker(16, n_cues=2, speak=True, seed=0, replay_gain=gain)
+        for _ in range(600):                                   # f primero; f(f(x)) nunca se entrena
+            _f4_episode(net, f, rng, True, cue=0)
+        net._pending.clear()
+        x = 10; y = int(f[f[x]])
+        net.reset(); net.answer(x, cue=1); ep = net._episode()
+        net._remember(ep, y); net._pending[1][-1][2] = None
+        for _ in range(300):
+            net._replay()
+        paths = net._search(y, start=ep)
+        assert [a for _, _, a in paths[0]] == [SPEAK, SAY]
+        if gain:
+            assert net._success_prob(y, ep) >= 1.0 - net.epsilon and len(net._pending[1]) == 1
+        else:
+            assert net._success_prob(y, ep) < 1.0 - net.epsilon and len(net._pending[1]) == 0
+
+
+def test_consistent_contradiction_reopens_unsure_knowledge():
+    """Una contradicción consistente reabre (reconsolidación) también lo que no está establecido: la
+    dispara el error de predicción, no la confianza. Sin eso, una lectura consolidada por otra
+    consigna no cambiaba con ninguna corrección."""
+    for labile in (True, False):
+        net = Thinker(8, seed=0)
+        net.labile_unsure = labile
+        c = net._content((3,))
+        for _ in range(30):
+            net.say.forward(c); net.say.teach(5)
+        w = net.say.layer.forward(*c).winners
+        before = net.say.readout.count[w].copy()
+        net._know = lambda c, net_=None: (5, False)            # lo que sabe no está establecido
+        for _ in range(net.capture):
+            net._correct("say", c, 2, 0, None, True)
+        after = net.say.readout.count[w]
+        assert (after < before).all() if labile else (after >= before).all()

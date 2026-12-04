@@ -1,0 +1,25 @@
+sistema,plan,n,caso,media,desvio,por_semilla,ms_cpu_por_episodio
+todo,inverso,3000,"C0 f(x), todos los x",0.96,0.0566,0.880 1.000 1.000,4.546
+todo,inverso,3000,"C1 v nunca compuesto, 1-2 saltos",0.9583,0.0589,0.875 1.000 1.000,4.546
+todo,inverso,3000,"C1 v nunca compuesto, 3-4 saltos",0.9767,0.033,0.930 1.000 1.000,4.546
+todo,inverso,3000,C2 x nunca compuesto,0.9733,0.0377,0.920 1.000 1.000,4.546
+todo,inverso,3000,C3 5-8 saltos,1.0,0.0,1.000 1.000 1.000,4.546
+todo,inverso,3000,"C3 5-8 saltos, 16 distractores + 8 ruidos",1.0,0.0,1.000 1.000 1.000,4.546
+todo,inverso,3000,"C3 3 saltos, orden reverso",1.0,0.0,1.000 1.000 1.000,4.546
+todo,inverso,3000,"C3 3 saltos, hecho corregido",1.0,0.0,1.000 1.000 1.000,4.546
+todo,inverso,3000,"C3 3 saltos, distractores que apuntan a la cadena",1.0,0.0,1.000 1.000 1.000,4.546
+todo,inverso,3000,C4 x nunca compuesto,0.9367,0.0896,0.810 1.000 1.000,4.546
+todo,inverso,3000,"C5 orden de 8, distancia >= 4",1.0,0.0,1.000 1.000 1.000,4.546
+todo,inverso,3000,C6 5 eventos,1.0,0.0,1.000 1.000 1.000,4.546
+base,inverso,3000,"C0 f(x), todos los x",0.96,0.0566,0.880 1.000 1.000,3.696
+base,inverso,3000,"C1 v nunca compuesto, 1-2 saltos",0.9583,0.0589,0.875 1.000 1.000,3.696
+base,inverso,3000,"C1 v nunca compuesto, 3-4 saltos",0.9767,0.033,0.930 1.000 1.000,3.696
+base,inverso,3000,C2 x nunca compuesto,0.9733,0.0377,0.920 1.000 1.000,3.696
+base,inverso,3000,C3 5-8 saltos,1.0,0.0,1.000 1.000 1.000,3.696
+base,inverso,3000,"C3 5-8 saltos, 16 distractores + 8 ruidos",1.0,0.0,1.000 1.000 1.000,3.696
+base,inverso,3000,"C3 3 saltos, orden reverso",1.0,0.0,1.000 1.000 1.000,3.696
+base,inverso,3000,"C3 3 saltos, hecho corregido",1.0,0.0,1.000 1.000 1.000,3.696
+base,inverso,3000,"C3 3 saltos, distractores que apuntan a la cadena",1.0,0.0,1.000 1.000 1.000,3.696
+base,inverso,3000,C4 x nunca compuesto,0.9367,0.0896,0.810 1.000 1.000,3.696
+base,inverso,3000,"C5 orden de 8, distancia >= 4",1.0,0.0,1.000 1.000 1.000,3.696
+base,inverso,3000,C6 5 eventos,1.0,0.0,1.000 1.000 1.000,3.696

@@ -71,7 +71,9 @@ Aprendizaje, todo local:
   * Repetición (`replay`, Dyna: Sutton, 1990). Los errores que no se pudieron explicar
     quedan guardados; cuando el conocimiento o el modelo cambian, se vuelven a buscar y,
     si ahora se explican, se enseña el control sin volver a vivir el episodio (ganancia
-    de repetir: Mattar y Daw, 2018).
+    de repetir: Mattar y Daw, 2018). Se repite hasta que el control sigue el camino con
+    probabilidad 1 - épsilon en cada paso, y el episodio no se borra: si el modelo vuelve a
+    cambiar, se vuelve a evaluar (`replay_gain`).
 
   * Percepción que se equivoca (opcional; por defecto todo lo percibido vale como cierto).
     Cada símbolo puede llegar con la certeza con que se percibió (`observe`/`answer` con
@@ -436,7 +438,7 @@ class Thinker:
                  say_sure: float = 0.7, branch: float = 0.0, reliability: float = 3.0,
                  protect: bool = True, patience: int = 3, hindsight: bool = True,
                  consolidate: str = "explicacion", capture: int = 2,
-                 replay: int = 2, replay_size: int = 32, gate: bool = False,
+                 replay: int = 2, replay_size: int = 32, replay_gain: bool = True, gate: bool = False,
                  model: str = "aprendido", confidence: bool = True, reactive: bool = True,
                  replacing: bool = True,
                  decay: float = 1e-2, mixed: bool | str = "solo", clock: bool = False,
@@ -477,6 +479,11 @@ class Thinker:
         self._claims: dict = {}                # (módulo, contenido) -> {consigna: [objetivo, episodio, contenido, confirmado]}
         self.replay = int(replay)              # episodios repetidos por respuesta (0 = sin repetición)
         self.replay_size = int(replay_size)
+        # repetición por ganancia (`replay_gain`, ver `_replay`); False: la versión anterior (un episodio se
+        # repite hasta que el control lo sigue por argmax y entonces se borra)
+        self.replay_gain = bool(replay_gain)
+        self._replay_explained = False
+        self.labile_unsure = True
         self._pending: dict = {}               # consigna -> deque de episodios sin explicar
         self.kver = 0                          # versión del conocimiento (cambia al aprender)
         self.hindsight = bool(hindsight)
@@ -1537,6 +1544,13 @@ class Thinker:
             if self.protect and sure:                      # se reabre lo establecido
                 self.revised[0] += 1
                 self._labilize(mod, c)
+            elif self.labile_unsure:
+                # una contradicción consistente también reabre lo que no está establecido: la
+                # reconsolidación la dispara el error de predicción, no la confianza (Sevenster et al.,
+                # 2013). Sin esto, neuronas idénticas para el mismo contenido, con lecturas ya
+                # consolidadas por otra consigna, no cambiaban con ninguna corrección: en orden inverso,
+                # f(4) se corrigió 12 veces en el bloque de C0 sin efecto (C0 0.89)
+                self._labilize(mod, c)
             self._teach(mod, c, target, refresh)
             return None
         return (mod, cue, others[0])                       # dos consignas sostienen cosas distintas
@@ -1778,6 +1792,8 @@ class Thinker:
                 if paths is not None:                      # se podía con lo que ya sabe:
                     self._teach_control(paths)             # el error es de estrategia
                     strategy_error = True
+                    if self._replay_explained and not self._ser_ep and ep is not None and not reg_only:
+                        self._remember(ep, target)
                     f = self._sol_focus
                     if self._sc.get("realign", False) and isinstance(f, _Ptr) and self.search != "amplitud":
                         # realineación (modo serial): corregido, el Thinker sigue desde donde lo habría
@@ -2162,9 +2178,23 @@ class Thinker:
             if paths is None:
                 e[2] = ver
                 continue
-            greedy = all(int(a) == int(allowed[np.argmax(self._policy(*s, allowed))])
-                         for s, allowed, a in paths[0])
-            if greedy:                                       # nada que ganar: ya lo haría así
+            if self.replay_gain:
+                # ganancia (Mattar y Daw, 2018): con una política estocástica, repetir sigue rindiendo
+                # mientras el control no llegue al objetivo con probabilidad 1 - épsilon (por cualquier
+                # camino: dos caminos equivalentes no compiten, ver `_success_prob`); sin ganancia, el
+                # episodio no se borra: se vuelve a evaluar cuando cambie el modelo (su prioridad se
+                # recalcula, como la de toda experiencia en Mattar y Daw)
+                pr = self._success_prob(target, ep)
+                if pr is None:                               # (compuerta o modo serial: el camino hallado)
+                    pr = float(np.prod([self._policy(*s, allowed)[list(allowed).index(a)]
+                                        for s, allowed, a in paths[0]]))
+                sure = pr >= 1.0 - self.epsilon
+            else:                                            # (versión anterior: argmax, y se borra)
+                sure = all(int(a) == int(allowed[np.argmax(self._policy(*s, allowed))])
+                           for s, allowed, a in paths[0])
+            if sure and self.replay_gain:
+                e[2] = ver
+            elif sure:                                       # nada que ganar: ya lo haría así
                 for i, x in enumerate(q):
                     if x is e:
                         del q[i]
@@ -2174,6 +2204,45 @@ class Thinker:
             else:                                            # lo nuevo todavía no llegó al control:
                 self._teach_control(paths)                   # se repite hasta que lo siga
                 e[2] = None
+
+    def _success_prob(self, target: int, start, floor: float = 1e-3):
+        """Probabilidad de que la política (sin la exploración) llegue al objetivo en un episodio
+        guardado, según el modelo interno: la suma, sobre los caminos que la política puede tomar, de
+        su probabilidad si terminan en una respuesta establecida igual al objetivo (las ramas por
+        debajo de `floor` no se siguen). Es el valor de la política en ese episodio: su ganancia de
+        repetir (Mattar y Daw, 2018) es 1 menos esto. Con varios caminos equivalentes (en C1, DECIR
+        f(v) o HABLAR y EMITIR), la masa de todos cuenta: exigir uno solo hacía competir las
+        imitaciones de los dos y la repetición no terminaba nunca. None con compuerta o en modo serial."""
+        items, cue, reg, given, events = start
+        if self.gate or isinstance(items[0], _Ptr):
+            return None
+        prev = getattr(items, "prev", None)
+        rec = (lambda f: _recall_events(events, f)) if self.fast is not None else (lambda f: _NONE)  # noqa: E731
+        rbk = (lambda f: _recall_back(events, f)) if (self.back and self.fast is not None) else (lambda f: None)  # noqa: E731
+        mapc = self._map_of(events)
+        f0 = items[0]
+        total = 0.0
+        stack = [(1.0, f0, given, rec(f0), -1, 0)]
+        while stack:
+            pr, focus, hold, recall, last, clock = stack.pop()
+            bk = rbk(focus)
+            s = self._state(cue, last, clock, focus, recall, hold, reg, None, prev, bk, mapc)
+            allowed = self._allowed(clock, focus, events, cue)
+            p = self._policy(*s, allowed)
+            c = self._content(focus, reg=reg)
+            for k, a in enumerate(allowed):
+                m = pr * float(p[k])
+                if m < floor:
+                    continue
+                a = int(a)
+                if a in _INTERNAL:
+                    for f in self._successors(a, focus, recall, c, None, bk)[:1]:
+                        stack.append((m, f, hold, rec(f), a, clock + 1))
+                else:
+                    out, sure = self._outcome(a, focus, recall, c, s, None)
+                    if sure and out == target:
+                        total += m
+        return total
 
     # ------------------------------------------------------------------ simulación interna
     def _outcome(self, a, focus, recall, c, s, over=None):
