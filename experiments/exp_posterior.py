@@ -213,7 +213,10 @@ def fase_gvot(seed, tam, out, variante):
 VARIANTES_L3 = {
     "base": dict(),                                   # f1a con la red por defecto (desde c9d525e, centrada)
     "red": dict(),                                    # ídem (nombre de los resultados con la red por defecto)
-    "diag": dict(),                                   # ídem, con la curva de la regla con código-oráculo
+    # la red por defecto (conteos en la regla), con las curvas de diagnóstico
+    "conteos": dict(),
+    # (descartada) "em": EM en línea en la regla (ChainRule con g_n = n^-0.75, Cappé y
+    # Moulines 2009), probado sin commit de código; results/posterior_l3val_em_k3_seed{0,1,2}.csv
     "sin_centro": dict(center=0.0),                   # la red de antes (lecturas sin centrar)
     # los nombres llegan dentro del flujo (uno cada `cada_ancla` episodios desde el principio,
     # el mismo ciclo que el renombrado) y no todos antes de ver nada: sin etapa separada
@@ -226,6 +229,9 @@ VARIANTES_L3 = {
     "c": dict(center=0.001),                          # lecturas centradas
     "obs": dict(obs=2000),                            # etapa sin etiquetas (2000 imágenes)
     "c_obs": dict(center=0.001, obs=2000),            # las dos
+    # prueba causal del techo de pureza (red por defecto): primero las anclas y después las
+    # 2000 observadas sin crédito (el mismo total que obs, otro orden)
+    "anclas_obs": dict(obs=2000, obs_despues=True),
     "congelada": dict(congelada=True),                # cota: percepción sólo con las anclas
     "c_obs_congelada": dict(center=0.001, obs=2000, congelada=True),
 }
@@ -244,6 +250,28 @@ def _observar(net, E, datos, seed, n):
     idx = np.random.default_rng(5000 + seed).permutation(len(datos.y["train"]))[:n]
     for i in idx:
         net.observe(E(datos.X["train"][int(i)]))
+
+
+def redundancia_v1(net) -> dict:
+    """Redundancia del diccionario de cada área sensorial: coseno de cada rasgo vivo con su
+    vecino más cercano (mediana y fracción > 0.95)."""
+    res = {}
+    for j, a in enumerate(net.areas):
+        idx = np.flatnonzero(a.alive[:a.n]) if hasattr(a, "alive") else np.arange(a.n)
+        W = a.W[idx].astype(np.float64)
+        W = W / np.maximum(np.linalg.norm(W, axis=1, keepdims=True), 1e-12)
+        S = W @ W.T
+        np.fill_diagonal(S, -np.inf)
+        m = S.max(1)
+        res[j] = dict(mediana=float(np.median(m)), frac95=float(np.mean(m > 0.95)), rasgos=int(len(idx)))
+    return res
+
+
+def _log_red(out, variante, net, cuando):
+    for j, r in redundancia_v1(net).items():
+        out("l3", variante, f"V{j + 1}: coseno mediano con el vecino más cercano | {cuando}", r["mediana"], "",
+            f"{r['rasgos']} rasgos vivos")
+        out("l3", variante, f"V{j + 1}: fracción de rasgos con vecino > 0.95 | {cuando}", r["frac95"], "", "")
 
 
 def _mus(net):
@@ -267,19 +295,29 @@ def fase_l3(seed, tam, out, variante):
         vc["cortex_kw"] = dict(center=op["center"])
     v, per, th, cfg = e3.construir(vc, seed, t3)
     t0 = time.time()
+    anclas = _anclas(datos, seed, k)
+
+    def nombrar():
+        for d, i in ([] if op.get("en_flujo") else anclas):   # nombrar (todas al principio)
+            v.net.forward(E(datos.X["train"][i])); v.net.teach(d)
+    if op.get("obs_despues"):
+        nombrar()
     if op.get("obs"):
         _observar(v.net, E, datos, seed, op["obs"] if tam is TAM["completa"] else 50)
         out("l3", variante, "segundos etapa sin etiquetas", round(time.time() - t0, 1), "", f"{op['obs']} imágenes")
+        _log_red(out, variante, v.net, "después de observar")
     mu0 = _mus(v.net)
-    anclas = _anclas(datos, seed, k)
-    for d, i in ([] if op.get("en_flujo") else anclas):       # nombrar (todas al principio)
-        v.net.forward(E(datos.X["train"][i])); v.net.teach(d)
+    if not op.get("obs_despues"):
+        nombrar()
     mu1 = _mus(v.net)
+    _log_red(out, variante, v.net, "al empezar los episodios")
     if op.get("congelada"):
         per = e3.Congelada(v)
     ciclo = [0]
 
     def renombrar(e, r):
+        if (e + 1) % 2000 == 0:
+            _log_red(out, variante, v.net, f"ep={e + 1}")
         if (e + 1) % 1000 == 0 and Xc is not None:       # la regla sola, con el código actual perfecto
             pi = e3.codigo(v.confusion(Xc, yc))
             mo = e3.evaluar(th, e3.OraculoP(pi), datos, np.random.default_rng(31_000 + seed + e), 3, 300)
