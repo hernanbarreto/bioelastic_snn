@@ -124,6 +124,15 @@ partes y cualquier rasgo lo explicaría. Las estadísticas se actualizan
 sólo al aprender (evaluar no cambia el área). Con entrada centrada el diccionario tiene pesos con
 signo: no se combina con `nonneg`.
 
+Rival penalizado (opcional, `rival=dict(lr, rank)`; apagado por defecto; RPCL de Xu, Krzyzak
+y Oja 1993, y el anti-Hebb de rango k de Krotov y Hopfield 2019): en cada posición reconocida,
+además de que el ganador se acerca al parche, el rasgo de rango `rank` (el rival) se aleja de él
+con la fracción `lr` de su propia tasa, dW_r = -lr * eta_r * (x̂ - W_r). Dos rasgos casi iguales
+no pueden ser ambos útiles: el que pierde por poco se empuja hacia afuera de lo que el otro ya
+cubre. En V1 el diccionario se llena con las primeras ~130 imágenes y la mitad de los rasgos son
+copias casi exactas de tinta plana (coseno mediano con el vecino 0.98); sin una fuerza que los
+separe se quedan así para siempre.
+
 Plasticidad dirigida por el error de predicción (opcional, dentro de `predictive`):
   modulate  exponente b: la tasa del diccionario (STDP y error local) se multiplica por
             g = clip((s / s_media)^b, gain_min, gain_max), donde s es la sorpresa (por defecto
@@ -165,7 +174,7 @@ class FeatureArea:
                  support: int = 0, passthrough: bool = False, trace: dict | None = None,
                  soft: dict | None = None, critical: int = 0, consolidate: dict | None = None,
                  clapp: dict | None = None, nonneg: bool = False, recycle: int = 0,
-                 up: dict | None = None, bn: dict | None = None):
+                 up: dict | None = None, bn: dict | None = None, rival: dict | None = None):
         H, W, C = (int(v) for v in in_shape)
         self.in_shape = (H, W, C)
         self.rf = _pair(rf); self.stride = _pair(stride); self.pool = _pair(pool)
@@ -264,6 +273,17 @@ class FeatureArea:
             if soft or self.S or self.floor < 0.0:
                 raise ValueError("up no se combina con soft, support ni floor < 0")
             self.up = spec
+
+        self.rival = None; self.rivaled = 0
+        if rival is not None:
+            spec = dict(lr=0.4, rank=2)
+            unknown = set(rival) - set(spec)
+            if unknown:
+                raise ValueError(f"opciones de `rival` desconocidas: {sorted(unknown)}")
+            spec.update(rival)
+            if int(spec["rank"]) < 2 or soft or self.S:
+                raise ValueError("rival necesita rank >= 2 y no se combina con soft ni support")
+            self.rival = spec
 
         self.bn = None; self._bnx = None
         if bn is not None:
@@ -714,6 +734,23 @@ class FeatureArea:
                 Wn = (1.0 - eta)[:, None] * self.W[u] + eta[:, None] * (M / cnt[:, None])
             self.W[u] = Wn / np.maximum(np.linalg.norm(Wn, axis=1, keepdims=True), 1e-8)
             self.wins[u] += 1
+            if self.rival is not None and n >= self.rival["rank"]:  # el rival se aleja del parche
+                rk = int(self.rival["rank"])
+                ao = act[ok]
+                r = np.argpartition(-ao, rk - 1, axis=1)[:, :rk]
+                rv = np.take_along_axis(ao, r, axis=1)
+                riv = np.take_along_axis(r, np.argsort(-rv, axis=1), axis=1)[:, rk - 1]
+                ur, ir = np.unique(riv, return_inverse=True)
+                Mr = np.zeros((len(ur), self.D), dtype=np.float32)
+                np.add.at(Mr, ir, Pm[sel] / norms[sel, None])
+                cr = np.bincount(ir, minlength=len(ur))
+                er = np.maximum(self.lr_min, self.lr / (1.0 + self.wins[ur] / self.lr_half)).astype(np.float32)
+                er = np.float32(self.rival["lr"]) * er
+                if g != 1.0:
+                    er = np.minimum(er * np.float32(g), np.float32(1.0))
+                Wr = self.W[ur] - er[:, None] * (Mr / cr[:, None] - self.W[ur])
+                self.W[ur] = Wr / np.maximum(np.linalg.norm(Wr, axis=1, keepdims=True), 1e-8)
+                self.rivaled += len(ur)
         nov = vr[bc < self.theta]
         if len(nov):                                              # neurogénesis por novedad
             limit = self.recruit_per_step

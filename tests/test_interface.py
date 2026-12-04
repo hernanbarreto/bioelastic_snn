@@ -99,3 +99,41 @@ def test_bn_state_roundtrip(tmp_path):
 def test_bn_rejects_nonneg():
     with pytest.raises(ValueError):
         FeatureArea((6, 6, 2), rf=2, pool=1, bn={}, nonneg=True)
+
+
+def _flat_patches(n, seed=0):
+    """Parches casi uniformes con poca variación: muchos rasgos casi iguales."""
+    rng = np.random.default_rng(seed)
+    return [(0.8 + 0.05 * rng.random((8, 8, 1))).astype(np.float32) for _ in range(n)]
+
+
+def test_rival_separates_near_duplicate_features():
+    def maxcos(a):
+        W = a.W[:a.n][a.alive[:a.n]]; G = W @ W.T; np.fill_diagonal(G, -1.0)
+        return float(np.median(G.max(axis=1)))
+    xs = _flat_patches(300) + _imgs(300, size=8)
+    kw = dict(rf=3, pool=2, max_features=16, theta=0.999, k=2)
+    a = FeatureArea((8, 8, 1), **kw)
+    b = FeatureArea((8, 8, 1), **kw, rival=dict(lr=0.4))
+    for x in xs:
+        a.encode(x); a.learn(); b.encode(x); b.learn()
+    assert b.rivaled > 0
+    assert maxcos(b) < maxcos(a) - 0.01
+    assert np.allclose(np.linalg.norm(b.W[:b.n][b.alive[:b.n]], axis=1), 1.0, atol=1e-5)
+
+
+def test_rival_moves_second_best_away_from_patch():
+    a = FeatureArea((3, 3, 1), rf=3, pool=1, max_features=3, theta=0.5, k=1, neurogenesis=False,
+                    rival=dict(lr=0.5))
+    x = np.ones((3, 3, 1), dtype=np.float32); xh = x.ravel() / 3.0
+    rng = np.random.default_rng(0)
+    for f, c in enumerate((0.99, 0.9, 0.2)):             # coseno con el parche: 0.99, 0.9, 0.2
+        v = rng.standard_normal(9); v -= (v @ xh) * xh; v /= np.linalg.norm(v)
+        a.W[f] = (c * xh + np.sqrt(1 - c * c) * v).astype(np.float32)
+    a.alive[:3] = True; a.n = 3
+    before = a.W[:3] @ xh
+    a.encode(x); a.learn()
+    after = a.W[:3] @ xh
+    assert after[0] > before[0]                          # el ganador se acerca
+    assert after[1] < before[1]                          # el rival se aleja
+    assert np.isclose(after[2], before[2])               # el resto no cambia
