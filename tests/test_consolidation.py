@@ -640,3 +640,46 @@ def test_balanced_encoding_is_inert_without_a_neuron_cap_and_survives_state():
     _stream(c, rng, [(0, 100), (1, 100)])
     back = BioElasticNet.from_state(c.state())
     assert np.array_equal(back._seen_n, c._seen_n) and np.array_equal(back._full, c._full)
+
+
+# ---------------------------------------------------------------- F10: reconsolidación por causa común
+def _labeled_stream(net, rng, phases, D=48):
+    """phases: [(pasos, {clase de la entrada: etiqueta})]; la clase c ocupa el bloque [6c, 6c+8)."""
+    for steps, names in phases:
+        cls = sorted(names)
+        for _ in range(steps):
+            c = int(rng.choice(cls))
+            x = np.zeros(D, dtype=np.float32)
+            x[c * 6:c * 6 + 8] = rng.uniform(0.5, 1.0, 8)
+            x[rng.choice(D, 4, replace=False)] += rng.uniform(0.0, 0.3, 4).astype(np.float32)
+            net.step(np.clip(x, 0, 1), names[c])
+
+
+def test_reassign_relabels_a_renamed_class_and_keeps_a_new_similar_one():
+    """Renombre (la clase 0 pasa a llamarse 5): los episodios viejos de 0 se vuelven a
+    guardar como 5. Una clase nueva parecida (bloque superpuesto) no reescribe a la vieja."""
+    base = {0: 0, 1: 1, 2: 2}
+    out = {}
+    for re in (True, False):
+        net = BioElasticNet(48, 8, episodic=True, reassign=re, layer=dict(max_neurons=900, fan_in=8))
+        _labeled_stream(net, np.random.default_rng(0), [(900, base), (1200, {0: 5, 1: 1, 2: 2})])
+        y = net.ep["y"][:net.layer.n]
+        out[re] = (int(np.sum(y == 0)), int(np.sum(y == 5)), net.reassigned)
+    assert out[False][0] >= 100 and out[False][2] == 0, out
+    assert out[True][2] >= 150 and out[True][0] < 20 and out[True][1] > out[False][1]
+    net = BioElasticNet(48, 8, episodic=True, layer=dict(max_neurons=900, fan_in=8))
+    _labeled_stream(net, np.random.default_rng(1), [(900, base), (1200, {3: 3}), (600, {1: 1, 2: 2, 3: 3})])
+    y = net.ep["y"][:net.layer.n]
+    assert net.reassigned == 0 and min(np.sum(y == c) for c in (0, 1, 2)) >= 150
+
+
+def test_reassign_is_bit_identical_without_a_verdict_and_survives_state():
+    a = BioElasticNet(48, 8, episodic=True, reassign=True, layer=dict(max_neurons=300, fan_in=8))
+    b = BioElasticNet(48, 8, episodic=True, reassign=False, layer=dict(max_neurons=300, fan_in=8))
+    for net in (a, b):
+        _labeled_stream(net, np.random.default_rng(2), [(700, {0: 0, 1: 1}), (700, {2: 2, 3: 3})])
+    assert a.reassigned == 0 and a._rstat
+    assert a.layer.n == b.layer.n and np.array_equal(a.ep["y"][:a.layer.n], b.ep["y"][:b.layer.n])
+    assert np.array_equal(a.readout.W[:, :a.layer.n], b.readout.W[:, :b.layer.n])
+    back = BioElasticNet.from_state(a.state())
+    assert back._rstat.keys() == a._rstat.keys() and back.reassigned == a.reassigned

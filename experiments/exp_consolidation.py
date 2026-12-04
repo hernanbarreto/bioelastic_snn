@@ -199,7 +199,7 @@ def run_scenario(sc: str, spec: str, seed: int, data, n_eval: int = 100, phases=
     if net is not None:
         out["counters"] = counters(net)
         out["causes"] = {k: int(sum(getattr(h, k, 0) for h in net.heads))
-                         for k in ("relabeled", "protected", "new_causes", "superseded")}
+                         for k in ("relabeled", "protected", "new_causes", "superseded", "reassigned")}
     if timing:
         out["latency"] = latency(lat_f, lat_t)
     if keep_agent:
@@ -1265,7 +1265,7 @@ def pair_rows(spec, seeds, data, *, tag, split, rows, cd=True, swap=True, chain=
 
 
 def cause_counters(r) -> dict:
-    return {k: r.get("causes", {}).get(k, 0) for k in ("relabeled", "protected", "new_causes", "superseded")}
+    return {k: r.get("causes", {}).get(k, 0) for k in ("relabeled", "protected", "new_causes", "superseded", "reassigned")}
 
 
 def val_score(rows, spec) -> float:
@@ -1771,6 +1771,7 @@ def f8_run(spec: str, seed: int, D, probe: bool = True) -> dict:
         H = net.heads[0]; n = H.layer.n
         lab = H.labels(stored=net.stored_labels)[:n]
         row["store_by_task"] = [int(np.isin(lab, t).sum()) for t in tasks]
+        row["reassigned"] = int(getattr(H, "reassigned", 0))
         if probe:                                            # sonda ridge sobre V1 final (cota lineal)
             import scipy.sparse as sps
             prng = np.random.default_rng([seed, 777])
@@ -1901,9 +1902,167 @@ def phase_f9test(a, data):
     finish("f9test", rows + ref, {}, cfg)
 
 
+
+# ====================================================================== F10: el almacén ante un cambio de asociación
+class _Tagged(dict):
+    """Pools que anotan la clase verdadera de la imagen que sale (para el diagnóstico)."""
+    cur = [-1]
+
+    def __getitem__(self, c):
+        _Tagged.cur[0] = int(c)
+        return dict.__getitem__(self, c)
+
+
+def f10_drift_diag(spec: str, seed: int, D, phases, name: str, snaps=(3000, 3200, 3500, 4500)) -> dict:
+    """Cambio de etiqueta o renombre con el almacén instrumentado: origen (clase verdadera)
+    de cada episodio guardado, composición por etiqueta guardada en `snaps`, y cuántos
+    repasos (pasivos y dirigidos a la confusión) usan en la fase 2 un episodio «viejo»
+    (su etiqueta guardada ya no es la que el flujo da a su clase)."""
+    pools, test = D
+    tagged = _Tagged(pools)
+    current = {c: c for ph in phases for c in ph[0]}
+    after = dict(current); after.update(phases[-1][2])
+    origin = np.full(1 << 16, -1, dtype=np.int64)
+    out = dict(spec=spec, seed=seed, scenario=name, snaps={}, replay=dict(stale=0, fresh=0, dstale=0, dfresh=0))
+
+    def factory(s):
+        agent = build(spec)(s)
+        net = agent.net; h = net.heads[0]; L = h.layer
+        add, rem = L.on_add, L.on_remove
+
+        def on_add(j):
+            origin[j] = _Tagged.cur[0]; add(j)
+
+        def on_rem(j, last):
+            origin[j] = origin[last]; rem(j, last)
+        L.on_add = on_add; L.on_remove = on_rem
+        orig = net._replay_pattern
+        conf = net._confusion
+        flag = [False]
+
+        def confusion(target, p):
+            r = conf(target, p)
+            flag[0] = r is not None and net.heads[0].watch >= 0
+            return r
+
+        def counted(x, c, space, mem=None, j=-1, **kw):
+            if step_[0] > phases[0][1]:
+                jj = j if j >= 0 else (h.watch if flag[0] else -1)
+                if jj >= 0 and origin[jj] >= 0:
+                    stale = after[int(origin[jj])] != int(c)
+                    key = ("d" if j < 0 else "") + ("stale" if stale else "fresh")
+                    out["replay"][key] += 1
+            return orig(x, c, space, mem, j, **kw)
+        net._confusion = confusion
+        net._replay_pattern = counted
+        return agent
+
+    step_ = [0]
+
+    def on_step(agent, k, t, step):
+        step_[0] = step
+        if step in snaps:
+            h = agent.net.heads[0]; n = h.layer.n
+            y = h.ep["y"][:n]; o = origin[:n]
+            comp = {}
+            for lab in sorted(set(int(v) for v in y if v >= 0)):
+                m = y == lab
+                comp[str(lab)] = {str(int(c)): int(np.sum(o[m] == c)) for c in np.unique(o[m])}
+            out["snaps"][str(step)] = dict(n=int(n), comp=comp, evicted=int(h.layer.evicted),
+                                           encoded=int(getattr(h, "encoded", 0)))
+    r = run_scenario(name, spec, seed, (tagged, test), phases=phases, on_step=on_step, factory=factory)
+    changed = (10, 12) if name == "swap" else (10,)
+    kept = (11, 13) if name == "swap" else (11, 12, 13)
+    row = drift_row(spec, seed, r, changed=changed, kept=kept, scenario=name)
+    row.update(out)
+    return row
+
+
+def phase_f10diag(a, data):
+    """Diagnóstico (validación, semilla 10): ¿por qué con la codificación balanceada el
+    cambio de etiqueta y el renombre caen? Composición del almacén y repasos viejos."""
+    D = split_data(data)["val"]
+    rows = []
+    for sp in (C2 + OLD_ENC, C2):
+        for name, ph in (("swap", DRIFT), ("rename", RENAME)):
+            for seed in a.seeds:
+                row = cached(dict(b="f10diag", sc=name, spec=sp, seed=seed, split="val"),
+                             lambda sp=sp, name=name, ph=ph, seed=seed: f10_drift_diag(sp, seed, D, ph, name))
+                rows.append(row)
+                print(f"[f10diag] {name} {sp} s{seed}: mitad={row['full_swapped_mid']:.3f} final={row['full_swapped_end']:.3f} "
+                      f"lento={row['slow_swapped_end']:.3f} rápido={row['fast_swapped_end']:.3f} repasos={row['replay']}", flush=True)
+                for st, d in row["snaps"].items():
+                    print(f"    {st}: n={d['n']} desalojos={d['evicted']} " +
+                          " ".join(f"{lab}:{c}" for lab, c in d["comp"].items() if lab in ("10", "12", "18")), flush=True)
+    (RESULTS / "consolidacion_f10_diagnostico.json").write_text(json.dumps(dict(phase="f10diag", rows=rows), indent=1, default=float))
+
+
+
+NO_RA = "+head.reassign=false"
+
+
+def phase_f10val(a, data):
+    """Reconsolidación del almacén por causa común (BioElasticNet `_reassign`, por defecto
+    con la codificación balanceada) contra el cambio de etiqueta y el renombre. Validación,
+    semillas 10-12, red única (main 8884bb6 + continuo3). Umbrales del test (k=16, 150 por
+    lado, media >= 0,45, 50 observaciones) fijados antes con la estadística medida fuera
+    del modelo (imágenes de Fashion: misma clase 0,50; par distinto más difícil 0,34-0,41).
+    Regla fijada antes de medir: se adopta si (1) cambio 10<->12 final y (2) renombre
+    10->18 final quedan al menos como con encoding="error"; (3) lo viejo de chainF queda
+    >= +0,20 sobre "error"; (4) Split-Fashion (exactitud final) no baja más de 0,01 contra
+    "error". Si no, encoding vuelve a "error" por defecto y la balanceada se borra.
+    Referencias reutilizadas (mismo código en el camino supervisado; el fusionado de main
+    sólo agrega el repaso al observar): chainF y Split-Fashion con "error" y con la
+    balanceada sin reconsolidación, del registro f8fix (f9bal)."""
+    D = split_data(data)["val"]
+    rows = []
+    _PHASE["name"] = "f10val"
+    for sp in (C2 + OLD_ENC, C2, C2 + NO_RA):
+        pair_rows(sp, a.seeds, D, tag="f10val", split="val", rows=rows, cd=False, swap=True, chain=sp == C2,
+                  rename=True)
+    for seed in a.seeds:
+        r = cached(dict(b="f10val_split", spec=C2, seed=seed, split="val"), lambda seed=seed: f8_run(C2, seed, D, probe=False))
+        rows.append(dict(r, variant=C2, seed=seed))
+        print(f"[f10val] split s{seed}: {r['full_all']:.4f} viejo={r['full_old']:.4f} reconsolidados={r.get('reassigned')}", flush=True)
+    old = [json.loads(l) for l in (CACHE / "f8fix.jsonl").read_text().splitlines()]
+    ref = {}
+    for d in old:
+        k = json.loads(d["key"])
+        if k["spec"] in ("c2", "c2+head.encoding=balanced") and k["seed"] in a.seeds:
+            name = "error" if k["spec"] == "c2" else "balanced"
+            ref.setdefault((name, k["b"]), []).append(d["row"])
+    m = lambda sp, sc, key: float(np.mean([r[key] for r in rows if r.get("model") == sp and r.get("scenario") == sc]))
+    new_split = [r for r in rows if r.get("bench") == "f8diag"]
+    t = dict(
+        swap_end=dict(error=m(C2 + OLD_ENC, "swap10_12", "full_swapped_end"), new=m(C2, "swap10_12", "full_swapped_end"),
+                      balanced=m(C2 + NO_RA, "swap10_12", "full_swapped_end")),
+        swap_mid=dict(error=m(C2 + OLD_ENC, "swap10_12", "full_swapped_mid"), new=m(C2, "swap10_12", "full_swapped_mid"),
+                      balanced=m(C2 + NO_RA, "swap10_12", "full_swapped_mid")),
+        rename_end=dict(error=m(C2 + OLD_ENC, "rename10_18", "full_swapped_end"), new=m(C2, "rename10_18", "full_swapped_end"),
+                        balanced=m(C2 + NO_RA, "rename10_18", "full_swapped_end")),
+        rename_mid=dict(error=m(C2 + OLD_ENC, "rename10_18", "full_swapped_mid"), new=m(C2, "rename10_18", "full_swapped_mid"),
+                        balanced=m(C2 + NO_RA, "rename10_18", "full_swapped_mid")),
+        chainF_old=dict(error=float(np.mean([r["old"] for r in ref[("error", "f8fix_chain")]])), new=m(C2, "chainF", "old"),
+                        balanced=float(np.mean([r["old"] for r in ref[("balanced", "f8fix_chain")]]))),
+        chainF_all=dict(error=float(np.mean([r["all"] for r in ref[("error", "f8fix_chain")]])), new=m(C2, "chainF", "all"),
+                        balanced=float(np.mean([r["all"] for r in ref[("balanced", "f8fix_chain")]]))),
+        split=dict(error=float(np.mean([r["full_all"] for r in ref[("error", "f8fix_split")]])),
+                   new=float(np.mean([r["full_all"] for r in new_split])),
+                   balanced=float(np.mean([r["full_all"] for r in ref[("balanced", "f8fix_split")]]))))
+    checks = dict(swap=t["swap_end"]["new"] >= t["swap_end"]["error"], rename=t["rename_end"]["new"] >= t["rename_end"]["error"],
+                  chainF=t["chainF_old"]["new"] - t["chainF_old"]["error"] >= 0.20,
+                  split=t["split"]["new"] - t["split"]["error"] >= -0.01)
+    adopted = bool(all(checks.values()))
+    for k, d in t.items():
+        print(f"[f10val] {k:11s} error={d['error']:.3f} balanceada={d['balanced']:.3f} nueva={d['new']:.3f}", flush=True)
+    print(f"[f10val] criterios {checks}; adoptado: {adopted}", flush=True)
+    (RESULTS / "consolidacion_f10_validacion.json").write_text(json.dumps(
+        dict(phase="f10val", rule=phase_f10val.__doc__, table=t, checks=checks, adopted=adopted, rows=rows), indent=1, default=float))
+
+
 SCEN_STEPS = {k: sum(p[1] for p in v) for k, v in SCENARIOS.items()}
 
-PHASES = {"f0": phase_f0, "f1": phase_f1, "f1b": phase_f1b, "f2": phase_f2, "f3": phase_f3, "f4": phase_f4, "f5": phase_f5, "f6": phase_f6, "f6s": phase_f6s, "f6cap": phase_f6cap, "f6iid": phase_f6iid, "f6diag": phase_f6diag, "f6fix": phase_f6fix, "f6cap0": phase_f6cap, "f7a": phase_f7a, "f7a2": phase_f7a2, "f7b": phase_f7b, "f7x": phase_f7x, "f7k": phase_f7k, "f7s": phase_f7s, "f7c": phase_f7c, "f8diag": phase_f8diag, "f9bal": phase_f9bal, "f9test": phase_f9test}
+PHASES = {"f0": phase_f0, "f1": phase_f1, "f1b": phase_f1b, "f2": phase_f2, "f3": phase_f3, "f4": phase_f4, "f5": phase_f5, "f6": phase_f6, "f6s": phase_f6s, "f6cap": phase_f6cap, "f6iid": phase_f6iid, "f6diag": phase_f6diag, "f6fix": phase_f6fix, "f6cap0": phase_f6cap, "f7a": phase_f7a, "f7a2": phase_f7a2, "f7b": phase_f7b, "f7x": phase_f7x, "f7k": phase_f7k, "f7s": phase_f7s, "f7c": phase_f7c, "f8diag": phase_f8diag, "f9bal": phase_f9bal, "f9test": phase_f9test, "f10diag": phase_f10diag, "f10val": phase_f10val}
 
 
 def main():
@@ -1915,7 +2074,7 @@ def main():
     a = ap.parse_args()
     if a.seeds is None:                              # las pruebas de F7 usan semillas no contaminadas
         a.seeds = list(F7_TEST_SEEDS) if a.phase in ("f6s", "f6cap", "f6cap0", "f6iid", "f6diag", "f6fix", "f7b", "f7x", "f7k", "f7s", "f7c", "f9test") else (
-            list(F8_SEEDS) if a.phase in ("f8diag", "f9bal") else [0, 1, 2])
+            list(F8_SEEDS) if a.phase in ("f8diag", "f9bal", "f10diag", "f10val") else [0, 1, 2])
     _PHASE["name"] = a.phase
     PHASES[a.phase](a, load_data())
 
