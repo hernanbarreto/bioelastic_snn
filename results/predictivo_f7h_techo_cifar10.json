@@ -1,0 +1,87 @@
+[
+ {
+  "name": "cifar10",
+  "seed": 0,
+  "n_train": 45000,
+  "n_ridge": 5000,
+  "n_val": 2000,
+  "cnn_lr": null,
+  "cnn_val": null,
+  "probe_pix2": 0.3985,
+  "ridge_pix2": 0.4035,
+  "probe_V1": 0.6205,
+  "ridge_V1": 0.5435,
+  "probe_V2": 0.5735,
+  "ridge_V2": 0.5005,
+  "health": [
+   {
+    "n": 256,
+    "alive": 256,
+    "free": 0,
+    "W_finite": true,
+    "W_nan_rows": 0,
+    "W_min": -0.16555480659008026,
+    "neg_mass": 0.02781108021736145,
+    "rows_mostly_neg": 0,
+    "row_norm_min": 0.9999998807907104,
+    "clf_finite": true,
+    "clf_absmax": 1.2154064178466797,
+    "prunable": 0
+   },
+   {
+    "n": 256,
+    "alive": 256,
+    "free": 0,
+    "W_finite": true,
+    "W_nan_rows": 0,
+    "W_min": 0.0,
+    "neg_mass": 0.0,
+    "rows_mostly_neg": 0,
+    "row_norm_min": 0.9999999403953552,
+    "clf_finite": true,
+    "clf_absmax": 1.4726821184158325,
+    "prunable": 0
+   }
+  ],
+  "config": {
+   "areas": [
+    {
+     "rf": 5,
+     "pool": 2,
+     "max_features": 256,
+     "theta": 0.95,
+     "floor": 0.3,
+     "k": 8,
+     "local": {
+      "lr": 0.5
+     }
+    },
+    {
+     "rf": 3,
+     "pool": 2,
+     "max_features": 256,
+     "theta": 0.5,
+     "floor": 0.2,
+     "k": 4,
+     "local": {
+      "lr": 0.5
+     },
+     "nonneg": true
+    }
+   ],
+   "heads": [
+    {
+     "source": "input"
+    }
+   ],
+   "projection": {
+    "source": "all",
+    "balance": true
+   },
+   "replay": 0.5,
+   "joint": false,
+   "arbiter": 0.01
+  },
+  "secs": 7566.911821842194
+ }
+]
