@@ -431,3 +431,97 @@ def test_novedad_aprendida_de_la_propia_historia_separa_lo_nunca_ensenado():
     assert auroc(nov[True] + nov[False], [1] * len(nov[True]) + [0] * len(nov[False])) > 0.8
     assert np.mean(evi[True]) < np.mean(evi[False])
     assert net._taught[3] == 0 and net._taught[:3].sum() == sum(1 for t in y if t != 3)
+
+
+# ---------------------------------------------------------------- crédito templado (posterior4)
+def test_objetivo_de_credito_templado():
+    from bioelastic.posterior import credit_target, tempered
+    p = np.array([0.7, 0.2, 0.1])
+    np.testing.assert_allclose(credit_target(p, tempered(p, 0.3), 0.3), p)   # sin evidencia: no cambia
+    q = np.array([0.5, 0.3, 0.2])
+    np.testing.assert_allclose(credit_target(p, q, 1.0), q)                  # gamma = 1: el posterior
+    u = np.full(3, 1 / 3)                                                    # percepción plana, evidencia
+    t = credit_target(u, np.array([0.0, 0.5, 0.5]), 0.05)                    # sólo de la regla: insesgada
+    assert t[0] == 0.0 and abs(t[1] - t[2]) < 1e-12
+    t = credit_target(np.array([0.98, 0.01, 0.01]), np.array([0.9, 0.05, 0.05]), 0.1)
+    assert t[0] > 0.98                                                       # acotado: no se dispara
+    assert abs(t.sum() - 1) < 1e-12
+
+
+def test_cortex_gamma_uno_es_identico_y_sin_evidencia_no_aplana():
+    from bioelastic.posterior import tempered
+    X, y = _barras(60, seed=7)
+    a = Cortex((28, 28, 1), 3, seed=0, **D2); b = Cortex((28, 28, 1), 3, seed=0, **D2)
+    for x, t in zip(X, y):
+        q = np.full(3, 0.15); q[t] = 0.7
+        a.forward(x); a.teach(soft=q)
+        b.forward(x); b.teach(soft=q, gamma=1.0)
+    np.testing.assert_array_equal(a.heads[0].readout.W, b.heads[0].readout.W)
+    for x, t in zip(X, y):                                         # entrenadas: ¿qué pasa sin evidencia?
+        a.forward(x); a.teach(t); b.forward(x); b.teach(t)
+    def ent(n):
+        out = []
+        for x in X[:20]:
+            n.forward(x); p = n._p()
+            out.append(-float((p * np.log(p + 1e-12)).sum()))
+        return float(np.mean(out))
+    e0a, e0b = ent(a), ent(b)
+    for _ in range(3):
+        for x in X:                                                # objetivo = prior templado (g = 0.1)
+            a.forward(x); a.teach(soft=tempered(a._p(), 0.1))      # crédito anterior: q - p
+            b.forward(x); b.teach(soft=tempered(b._p(), 0.1), gamma=0.1)
+    assert ent(a) > e0a + 0.05                                     # el anterior aplana
+    assert abs(ent(b) - e0b) < 0.5 * (ent(a) - e0a)                # el templado casi no cambia
+    from bioelastic.posterior import credit_target
+    c = Cortex((28, 28, 1), 3, seed=0, evidence_min=0.0, **D2)
+    d = Cortex((28, 28, 1), 3, seed=0, evidence_min=0.0, **D2)
+    rng = np.random.default_rng(0)
+    for x in X[:20]:                                               # `belief`: la creencia del posterior
+        c.forward(x); d.forward(x)
+        pb = rng.dirichlet(np.ones(3)); q = rng.dirichlet(np.ones(3))
+        c.teach(soft=q, gamma=0.2, belief=pb)
+        d.teach(soft=credit_target(pb, q, 0.2), belief=pb)
+    np.testing.assert_array_equal(c.heads[0].readout.W, d.heads[0].readout.W)
+
+
+def test_sin_evidencia_no_se_aprende():
+    X, y = _barras(30, seed=8)
+    net = Cortex((28, 28, 1), 3, seed=0, **D2)
+    assert abs(net.evidence_min - 1 / 6) < 1e-12                   # 1 / (2 C)
+    for x, t in zip(X, y):
+        net.step(x, t)
+    W = net.heads[0].readout.W.copy(); n = net.heads[0].layer.n; k = net.no_evidence
+    for x in X:                                                    # el objetivo es la propia creencia:
+        net.forward(x); p = net._p()                              # el mensaje q / p es plano
+        net.teach(soft=p, inferred=True)
+    np.testing.assert_array_equal(net.heads[0].readout.W, W)
+    assert net.heads[0].layer.n == n and net.no_evidence == k + len(X)
+    net.forward(X[0]); net.teach(soft=np.eye(3)[(int(y[0]) + 1) % 3])   # con evidencia, aprende
+    assert not np.array_equal(net.heads[0].readout.W, W)
+    W = net.heads[0].readout.W.copy()                             # confirmar lo que ya cree también
+    net.forward(X[1]); p = net._p().astype(np.float64)            # es evidencia (mensaje no plano)
+    m = np.full(3, 0.1); m[int(np.argmax(p))] = 0.8
+    net.teach(soft=p * m / (p * m).sum(), inferred=True)
+    assert not np.array_equal(net.heads[0].readout.W, W)
+
+
+def test_posterior_de_cadena_con_oraculo_y_sin_informacion_por_columna():
+    """Con percepción oráculo (80 %) el posterior por cifra apunta a la verdadera en todas
+    las columnas; con percepción uniforme, la cifra de las unidades (mod 10) no informa
+    nada y la de la columna más alta sí (el problema de N cifras)."""
+    from bioelastic.posterior import chain_posterior, known_sum_factor
+    rng = np.random.default_rng(0)
+    u = np.full(10, 0.1); hit = np.zeros(2); kl = np.zeros(2); n = 400
+    for _ in range(n):
+        da, db = rng.integers(0, 10, 2), rng.integers(0, 10, 2)
+        s = int(da @ [1, 10] + db @ [1, 10])
+        digs = [s % 10, (s // 10) % 10]
+        F = [known_sum_factor(d) for d in digs]
+        pa = [np.where(np.arange(10) == d, 0.8, 0.2 / 9) for d in da]
+        pb = [np.where(np.arange(10) == d, 0.8, 0.2 / 9) for d in db]
+        qa, _, _, _, _ = chain_posterior(pa, pb, F, np.eye(2)[s // 100])
+        hit += [int(np.argmax(qa[i])) == da[i] for i in range(2)]
+        qu, _, _, _, _ = chain_posterior([u, u], [u, u], F, np.eye(2)[s // 100])
+        kl += [float(np.sum(q * np.log(np.maximum(q, 1e-12) * 10))) for q in qu]
+    assert (hit / n > 0.95).all()
+    assert kl[0] / n < 0.02 < 0.3 < kl[1] / n

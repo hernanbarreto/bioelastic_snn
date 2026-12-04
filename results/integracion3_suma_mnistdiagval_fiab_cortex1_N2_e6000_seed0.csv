@@ -1,0 +1,71 @@
+prueba,variante,semilla,metrica,valor,referencia,nota
+suma_mnistval,fiab_cortex1,0,N=2 curva suma prequential ej=500,0.0120,,
+suma_mnistval,fiab_cortex1,0,N=2 diag dígito ej=500,0.4000,,300 imágenes de validación
+suma_mnistval,fiab_cortex1,0,N=2 diag gamma ej=500,0.0203,,
+suma_mnistval,fiab_cortex1,0,N=2 diag col0 q[verdad] ej=500,0.1031,,objetivo en la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 diag col0 crédito ej=500,0.0017,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 diag col1 q[verdad] ej=500,0.1863,,objetivo en la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 diag col1 crédito ej=500,0.0450,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 curva suma prequential ej=1000,0.0260,,
+suma_mnistval,fiab_cortex1,0,N=2 diag dígito ej=1000,0.4700,,300 imágenes de validación
+suma_mnistval,fiab_cortex1,0,N=2 diag gamma ej=1000,0.0265,,
+suma_mnistval,fiab_cortex1,0,N=2 diag col0 q[verdad] ej=1000,0.1070,,objetivo en la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 diag col0 crédito ej=1000,0.0032,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 diag col1 q[verdad] ej=1000,0.1936,,objetivo en la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 diag col1 crédito ej=1000,0.0325,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 curva suma prequential ej=1500,0.0580,,
+suma_mnistval,fiab_cortex1,0,N=2 diag dígito ej=1500,0.5167,,300 imágenes de validación
+suma_mnistval,fiab_cortex1,0,N=2 diag gamma ej=1500,0.0521,,
+suma_mnistval,fiab_cortex1,0,N=2 diag col0 q[verdad] ej=1500,0.1159,,objetivo en la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 diag col0 crédito ej=1500,0.0082,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 diag col1 q[verdad] ej=1500,0.2007,,objetivo en la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 diag col1 crédito ej=1500,0.0327,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 curva suma prequential ej=2000,0.0660,,
+suma_mnistval,fiab_cortex1,0,N=2 diag dígito ej=2000,0.5367,,300 imágenes de validación
+suma_mnistval,fiab_cortex1,0,N=2 diag gamma ej=2000,0.0637,,
+suma_mnistval,fiab_cortex1,0,N=2 diag col0 q[verdad] ej=2000,0.1202,,objetivo en la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 diag col0 crédito ej=2000,0.0101,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 diag col1 q[verdad] ej=2000,0.2032,,objetivo en la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 diag col1 crédito ej=2000,0.0271,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 curva suma prequential ej=2500,0.0680,,
+suma_mnistval,fiab_cortex1,0,N=2 diag dígito ej=2500,0.5467,,300 imágenes de validación
+suma_mnistval,fiab_cortex1,0,N=2 diag gamma ej=2500,0.0692,,
+suma_mnistval,fiab_cortex1,0,N=2 diag col0 q[verdad] ej=2500,0.1241,,objetivo en la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 diag col0 crédito ej=2500,0.0113,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 diag col1 q[verdad] ej=2500,0.2145,,objetivo en la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 diag col1 crédito ej=2500,0.0256,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 curva suma prequential ej=3000,0.0860,,
+suma_mnistval,fiab_cortex1,0,N=2 diag dígito ej=3000,0.5567,,300 imágenes de validación
+suma_mnistval,fiab_cortex1,0,N=2 diag gamma ej=3000,0.0809,,
+suma_mnistval,fiab_cortex1,0,N=2 diag col0 q[verdad] ej=3000,0.1263,,objetivo en la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 diag col0 crédito ej=3000,0.0130,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 diag col1 q[verdad] ej=3000,0.2057,,objetivo en la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 diag col1 crédito ej=3000,0.0225,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 curva suma prequential ej=3500,0.0860,,
+suma_mnistval,fiab_cortex1,0,N=2 diag dígito ej=3500,0.5533,,300 imágenes de validación
+suma_mnistval,fiab_cortex1,0,N=2 diag gamma ej=3500,0.0855,,
+suma_mnistval,fiab_cortex1,0,N=2 diag col0 q[verdad] ej=3500,0.1349,,objetivo en la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 diag col0 crédito ej=3500,0.0163,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 diag col1 q[verdad] ej=3500,0.2152,,objetivo en la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 diag col1 crédito ej=3500,0.0196,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 curva suma prequential ej=4000,0.0960,,
+suma_mnistval,fiab_cortex1,0,N=2 diag dígito ej=4000,0.5567,,300 imágenes de validación
+suma_mnistval,fiab_cortex1,0,N=2 diag gamma ej=4000,0.0960,,
+suma_mnistval,fiab_cortex1,0,N=2 diag col0 q[verdad] ej=4000,0.1409,,objetivo en la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 diag col0 crédito ej=4000,0.0199,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 diag col1 q[verdad] ej=4000,0.2166,,objetivo en la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 diag col1 crédito ej=4000,0.0177,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 curva suma prequential ej=4500,0.0900,,
+suma_mnistval,fiab_cortex1,0,N=2 diag dígito ej=4500,0.5567,,300 imágenes de validación
+suma_mnistval,fiab_cortex1,0,N=2 diag gamma ej=4500,0.0946,,
+suma_mnistval,fiab_cortex1,0,N=2 diag col0 q[verdad] ej=4500,0.1433,,objetivo en la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 diag col0 crédito ej=4500,0.0199,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 diag col1 q[verdad] ej=4500,0.2257,,objetivo en la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 diag col1 crédito ej=4500,0.0188,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 curva suma prequential ej=5000,0.0980,,
+suma_mnistval,fiab_cortex1,0,N=2 diag dígito ej=5000,0.5767,,300 imágenes de validación
+suma_mnistval,fiab_cortex1,0,N=2 diag gamma ej=5000,0.0893,,
+suma_mnistval,fiab_cortex1,0,N=2 diag col0 q[verdad] ej=5000,0.1393,,objetivo en la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 diag col0 crédito ej=5000,0.0193,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 diag col1 q[verdad] ej=5000,0.2153,,objetivo en la cifra verdadera
+suma_mnistval,fiab_cortex1,0,N=2 diag col1 crédito ej=5000,0.0171,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera

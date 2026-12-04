@@ -1,0 +1,47 @@
+prueba,variante,semilla,metrica,valor,referencia,nota
+suma_mnistval,fiab_razon,0,N=2 curva suma prequential ej=500,0.0120,,
+suma_mnistval,fiab_razon,0,N=2 diag dígito ej=500,0.3467,,300 imágenes de validación
+suma_mnistval,fiab_razon,0,N=2 diag gamma ej=500,0.0207,,
+suma_mnistval,fiab_razon,0,N=2 diag col0 q[verdad] ej=500,0.1039,,objetivo en la cifra verdadera
+suma_mnistval,fiab_razon,0,N=2 diag col0 crédito ej=500,0.0023,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_razon,0,N=2 diag col1 q[verdad] ej=500,0.1879,,objetivo en la cifra verdadera
+suma_mnistval,fiab_razon,0,N=2 diag col1 crédito ej=500,0.0708,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_razon,0,N=2 curva suma prequential ej=1000,0.0400,,
+suma_mnistval,fiab_razon,0,N=2 diag dígito ej=1000,0.4767,,300 imágenes de validación
+suma_mnistval,fiab_razon,0,N=2 diag gamma ej=1000,0.0326,,
+suma_mnistval,fiab_razon,0,N=2 diag col0 q[verdad] ej=1000,0.1130,,objetivo en la cifra verdadera
+suma_mnistval,fiab_razon,0,N=2 diag col0 crédito ej=1000,0.0058,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_razon,0,N=2 diag col1 q[verdad] ej=1000,0.2000,,objetivo en la cifra verdadera
+suma_mnistval,fiab_razon,0,N=2 diag col1 crédito ej=1000,0.0574,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_razon,0,N=2 curva suma prequential ej=1500,0.0840,,
+suma_mnistval,fiab_razon,0,N=2 diag dígito ej=1500,0.5667,,300 imágenes de validación
+suma_mnistval,fiab_razon,0,N=2 diag gamma ej=1500,0.0808,,
+suma_mnistval,fiab_razon,0,N=2 diag col0 q[verdad] ej=1500,0.1601,,objetivo en la cifra verdadera
+suma_mnistval,fiab_razon,0,N=2 diag col0 crédito ej=1500,0.0249,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_razon,0,N=2 diag col1 q[verdad] ej=1500,0.2402,,objetivo en la cifra verdadera
+suma_mnistval,fiab_razon,0,N=2 diag col1 crédito ej=1500,0.0616,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_razon,0,N=2 curva suma prequential ej=2000,0.1280,,
+suma_mnistval,fiab_razon,0,N=2 diag dígito ej=2000,0.7000,,300 imágenes de validación
+suma_mnistval,fiab_razon,0,N=2 diag gamma ej=2000,0.1175,,
+suma_mnistval,fiab_razon,0,N=2 diag col0 q[verdad] ej=2000,0.2487,,objetivo en la cifra verdadera
+suma_mnistval,fiab_razon,0,N=2 diag col0 crédito ej=2000,0.0401,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_razon,0,N=2 diag col1 q[verdad] ej=2000,0.3265,,objetivo en la cifra verdadera
+suma_mnistval,fiab_razon,0,N=2 diag col1 crédito ej=2000,0.0696,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_razon,0,N=2 curva suma prequential ej=2500,0.2780,,
+suma_mnistval,fiab_razon,0,N=2 diag dígito ej=2500,0.8567,,300 imágenes de validación
+suma_mnistval,fiab_razon,0,N=2 diag gamma ej=2500,0.2252,,
+suma_mnistval,fiab_razon,0,N=2 diag col0 q[verdad] ej=2500,0.5658,,objetivo en la cifra verdadera
+suma_mnistval,fiab_razon,0,N=2 diag col0 crédito ej=2500,0.0836,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_razon,0,N=2 diag col1 q[verdad] ej=2500,0.6092,,objetivo en la cifra verdadera
+suma_mnistval,fiab_razon,0,N=2 diag col1 crédito ej=2500,0.0952,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_razon,0,N=2 curva suma prequential ej=3000,0.6360,,
+suma_mnistval,fiab_razon,0,N=2 diag dígito ej=3000,0.9567,,300 imágenes de validación
+suma_mnistval,fiab_razon,0,N=2 diag gamma ej=3000,0.5790,,
+suma_mnistval,fiab_razon,0,N=2 diag col0 q[verdad] ej=3000,0.9616,,objetivo en la cifra verdadera
+suma_mnistval,fiab_razon,0,N=2 diag col0 crédito ej=3000,0.1122,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_razon,0,N=2 diag col1 q[verdad] ej=3000,0.9610,,objetivo en la cifra verdadera
+suma_mnistval,fiab_razon,0,N=2 diag col1 crédito ej=3000,0.1138,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_razon,0,N=2 segundos entrenamiento,331.9000,,3000 ejemplos
+suma_mnistval,fiab_razon,0,N=2 exactitud suma (validación),0.7992,,1250 ejemplos
+suma_mnistval,fiab_razon,0,N=2 exactitud dígito (validación),0.9442,,
+suma_mnistval,total,0,segundos,374.4000,,

@@ -120,11 +120,13 @@ class Percepcion3(e2.Percepcion):
         return s, c, alts
 
 
-def _ensenar_suave(self, img, q):
-    """La percepción aprende de la imagen con un objetivo blando (posterior): q - p como
-    tercer factor en cada regla local (`Cortex.teach(soft=q)`)."""
+def _ensenar_suave(self, img, q, gamma=1.0, belief=None):
+    """La percepción aprende de la imagen con un objetivo blando (posterior q calculado con
+    la creencia perceptiva elevada a `gamma`): `Cortex.teach(soft=q, gamma=...)` aprende de
+    [p + q - p^gamma / Z]_+, lo que la evidencia movió la creencia templada (`belief`: la
+    p con la que se calculó q, la de cuando se percibió)."""
     self.v.net.forward(self.v._E(img))
-    self.v.net.teach(soft=np.asarray(q, dtype=np.float64), inferred=True)
+    self.v.net.teach(soft=np.asarray(q, dtype=np.float64), inferred=True, gamma=gamma, belief=belief)
     self.ensenadas += 1
 
 
@@ -327,8 +329,12 @@ class CreditoCadena:
     como Abductive Learning)."""
 
     def __init__(self, regla="conocida", modo="blando", gamma=1.0, compuerta_ne=None, equiparticion=0.0,
-                 fiabilidad=None, seed=0):
+                 fiabilidad=None, credito="delta", seed=0):
         self.regla, self.modo, self.gamma = regla, modo, float(gamma)
+        # crédito a la percepción: "delta" (por defecto) = `posterior.credit_target`, lo que
+        # la evidencia movió la creencia templada; "objetivo" = q (control: con gamma < 1
+        # empuja hacia el prior templado donde la evidencia no informa)
+        self.credito = credito
         # fiabilidad (sólo con la regla conocida, donde los símbolos tienen significado
         # fijo): gamma = r^k con r = acierto por columna del razonamiento sobre lo percibido,
         # por encima del azar; dict(k, rate, lo). Ver exp_mnist_addition.Fiabilidad.
@@ -365,6 +371,7 @@ class CreditoCadena:
         if self.eq is not None:
             pa = [self.eq(x) for x in pa]; pb = [self.eq(x) for x in pb]
         digs = [c[2] for c in self.cols]
+        gamma_usado = self.gamma
         if self.regla == "conocida":
             qa, qb, _, _, lik = chain_posterior(pa, pb, [known_sum_factor(d) for d in digs], np.eye(2)[int(y)],
                                                 self.gamma)
@@ -383,14 +390,17 @@ class CreditoCadena:
             self.n["compuerta"] = self.n.get("compuerta", 0) + 1
             self.cols = []
             return
-        for (imgs, _, _, digitos, syms), xa, xb in zip(self.cols, qa, qb):
-            for img, q, dg in zip(imgs, (xa, xb), digitos):
+        g_post = gamma_usado if self.credito == "delta" else 1.0
+        for (imgs, _, _, digitos, syms), xa, xb, ya, yb in zip(self.cols, qa, qb, pa, pb):
+            for img, q, dg, pr in zip(imgs, (xa, xb), digitos, (ya, yb)):  # pr: creencia del posterior
                 if self.modo == "muestreo":
                     j = int(self.rng.choice(10, p=q / q.sum()))
                     per.ensenar(img, j, inferida=True)
                 else:
                     j = int(np.argmax(q))
-                    per.ensenar_suave(img, q)
+                    # crédito = lo que la evidencia movió la creencia templada de la que
+                    # partió el posterior (`Cortex.teach(gamma=...)`)
+                    per.ensenar_suave(img, q, g_post, pr)
                 self.n["ensenadas"] += 1
                 if st is not None:
                     st["creditos"] = st.get("creditos", 0) + 1

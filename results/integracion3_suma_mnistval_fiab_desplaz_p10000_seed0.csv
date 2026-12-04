@@ -1,0 +1,19 @@
+prueba,variante,semilla,metrica,valor,referencia,nota
+suma_mnistval,fiab_desplaz,0,curva suma prequential par=2500,0.3432,,
+suma_mnistval,fiab_desplaz,0,curva gamma par=2500,0.1039,,ACh
+suma_mnistval,fiab_desplaz,0,curva suma prequential par=5000,0.9028,,
+suma_mnistval,fiab_desplaz,0,curva gamma par=5000,0.7885,,ACh
+suma_mnistval,fiab_desplaz,0,curva suma prequential par=7500,0.9448,,
+suma_mnistval,fiab_desplaz,0,curva gamma par=7500,0.8844,,ACh
+suma_mnistval,fiab_desplaz,0,curva suma prequential par=10000,0.9568,,
+suma_mnistval,fiab_desplaz,0,curva gamma par=10000,0.9098,,ACh
+suma_mnistval,fiab_desplaz,0,segundos entrenamiento,292.1000,,10000 pares
+suma_mnistval,fiab_desplaz,0,AUROC error dígito (validación): 1-confianza,0.9771,0.8500,criterio >= 0.85
+suma_mnistval,fiab_desplaz,0,ECE dígito (validación),0.0089,0.0500,criterio <= 0.05
+suma_mnistval,fiab_desplaz,0,AUROC error suma (validación): 1-confianza,0.9611,0.8500,criterio >= 0.85
+suma_mnistval,fiab_desplaz,0,ECE suma (validación),0.0178,0.0500,criterio <= 0.05
+suma_mnistval,fiab_desplaz,0,exactitud suma (validación),0.9700,,DeepProbLog 30k pares: 0.972
+suma_mnistval,fiab_desplaz,0,exactitud dígito (validación),0.9848,0.9500,criterio del proyecto
+suma_mnistval,fiab_desplaz,0,pureza dígito (validación),0.9848,,mejor biyección
+suma_mnistval,fiab_desplaz,0,neuronas,1594,,
+suma_mnistval,total,0,segundos,322.7000,,
