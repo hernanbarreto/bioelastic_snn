@@ -181,7 +181,7 @@ class _VeMalEl3:
     def ver(self, img, d, explore):
         return (8, 0.4, [3]) if int(d) == 3 else (int(d), 0.99, [(int(d) + 1) % 10])
 
-    def ensenar(self, img, sym):
+    def ensenar(self, img, sym, inferida=False):
         self.ensenado.append(int(sym))
 
 
@@ -300,7 +300,7 @@ def test_credito_posterior_en_el_episodio_ensena_a_la_percepcion():
             self.p /= self.p.sum()
             return s, float(self.p[s]), []
 
-        def ensenar(self, img, sym):
+        def ensenar(self, img, sym, inferida=False):
             self.ensenado.append(int(sym))
 
     per = VeMal(); st = {}

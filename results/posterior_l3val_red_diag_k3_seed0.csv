@@ -1,0 +1,440 @@
+prueba,variante,semilla,metrica,valor,referencia,nota
+l3val,red_diag_k3,0,V1: coseno mediano con el vecino más cercano | al empezar los episodios,0.9492,,60 rasgos vivos
+l3val,red_diag_k3,0,V1: fracción de rasgos con vecino > 0.95 | al empezar los episodios,0.4500,,
+l3val,red_diag_k3,0,diag acierto área de asociación 0 (código) | ep=0,0.5540,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto área de asociación 0 (nombres) | ep=0,0.5460,0.1000,
+l3val,red_diag_k3,0,diag acierto proyección (código) | ep=0,0.4600,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto proyección (nombres) | ep=0,0.4540,0.1000,
+l3val,red_diag_k3,0,diag acierto lector local V1 (código) | ep=0,0.4540,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto lector local V1 (nombres) | ep=0,0.4480,0.1000,
+l3val,red_diag_k3,0,diag acierto decisión conjunta (código) | ep=0,0.5820,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto decisión conjunta (nombres) | ep=0,0.5760,0.1000,
+l3val,red_diag_k3,0,diag dígitos con símbolo ajeno | ep=0,3->5 5->3,,
+l3val,red_diag_k3,0,diag neuronas ancla | ep=0,26,,de 26
+l3val,red_diag_k3,0,"diag pureza etiqueta ancla, código | ep=0",0.7692,,etiqueta de la lectura == código(dígito con que nació)
+l3val,red_diag_k3,0,"diag pureza etiqueta ancla, nombres | ep=0",1.0000,,
+l3val,red_diag_k3,0,diag deriva ancla: coseno mediano con el original | ep=0,1.0000,,
+l3val,red_diag_k3,0,diag deriva ancla: coseno mínimo | ep=0,0.9738,,
+l3val,red_diag_k3,0,diag parte del repaso ancla | ep=0,1.0000,,
+l3val,red_diag_k3,0,diag imágenes ganadas ancla | ep=0,0.4260,,de 500
+l3val,red_diag_k3,0,diag acierto área de asociación donde gana ancla (código) | ep=0,0.7465,,
+l3val,red_diag_k3,0,diag etiqueta de la ganadora ancla == código | ep=0,0.7840,,
+l3val,red_diag_k3,0,diag neuronas credito | ep=0,0,,de 26
+l3val,red_diag_k3,0,diag neuronas otro | ep=0,0,,de 26
+l3val,red_diag_k3,0,diag acierto área de asociación 0 (código) | ep=100,0.5460,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto área de asociación 0 (nombres) | ep=100,0.5460,0.1000,
+l3val,red_diag_k3,0,diag acierto proyección (código) | ep=100,0.6180,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto proyección (nombres) | ep=100,0.6180,0.1000,
+l3val,red_diag_k3,0,diag acierto lector local V1 (código) | ep=100,0.6200,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto lector local V1 (nombres) | ep=100,0.6200,0.1000,
+l3val,red_diag_k3,0,diag acierto decisión conjunta (código) | ep=100,0.6200,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto decisión conjunta (nombres) | ep=100,0.6200,0.1000,
+l3val,red_diag_k3,0,diag dígitos con símbolo ajeno | ep=100,-,,
+l3val,red_diag_k3,0,diag neuronas ancla | ep=100,27,,de 239
+l3val,red_diag_k3,0,"diag pureza etiqueta ancla, código | ep=100",0.9630,,etiqueta de la lectura == código(dígito con que nació)
+l3val,red_diag_k3,0,"diag pureza etiqueta ancla, nombres | ep=100",0.9630,,
+l3val,red_diag_k3,0,diag deriva ancla: coseno mediano con el original | ep=100,0.9762,,
+l3val,red_diag_k3,0,diag deriva ancla: coseno mínimo | ep=100,0.8477,,
+l3val,red_diag_k3,0,diag parte del repaso ancla | ep=100,0.1156,,
+l3val,red_diag_k3,0,diag imágenes ganadas ancla | ep=100,0.2920,,de 500
+l3val,red_diag_k3,0,diag acierto área de asociación donde gana ancla (código) | ep=100,0.7534,,
+l3val,red_diag_k3,0,diag etiqueta de la ganadora ancla == código | ep=100,0.7945,,
+l3val,red_diag_k3,0,diag neuronas credito | ep=100,212,,de 239
+l3val,red_diag_k3,0,"diag pureza etiqueta credito, código | ep=100",0.2877,,etiqueta de la lectura == código(dígito con que nació)
+l3val,red_diag_k3,0,"diag pureza etiqueta credito, nombres | ep=100",0.2877,,
+l3val,red_diag_k3,0,diag deriva credito: coseno mediano con el original | ep=100,1.0000,,
+l3val,red_diag_k3,0,diag deriva credito: coseno mínimo | ep=100,0.8638,,
+l3val,red_diag_k3,0,diag parte del repaso credito | ep=100,0.8844,,
+l3val,red_diag_k3,0,diag imágenes ganadas credito | ep=100,0.6120,,de 500
+l3val,red_diag_k3,0,diag acierto área de asociación donde gana credito (código) | ep=100,0.4837,,
+l3val,red_diag_k3,0,diag etiqueta de la ganadora credito == código | ep=100,0.4379,,
+l3val,red_diag_k3,0,diag neuronas otro | ep=100,0,,de 239
+l3val,red_diag_k3,0,diag acierto área de asociación 0 (código) | ep=250,0.6160,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto área de asociación 0 (nombres) | ep=250,0.6160,0.1000,
+l3val,red_diag_k3,0,diag acierto proyección (código) | ep=250,0.6580,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto proyección (nombres) | ep=250,0.6580,0.1000,
+l3val,red_diag_k3,0,diag acierto lector local V1 (código) | ep=250,0.6580,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto lector local V1 (nombres) | ep=250,0.6580,0.1000,
+l3val,red_diag_k3,0,diag acierto decisión conjunta (código) | ep=250,0.6480,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto decisión conjunta (nombres) | ep=250,0.6480,0.1000,
+l3val,red_diag_k3,0,diag dígitos con símbolo ajeno | ep=250,-,,
+l3val,red_diag_k3,0,diag neuronas ancla | ep=250,29,,de 403
+l3val,red_diag_k3,0,"diag pureza etiqueta ancla, código | ep=250",1.0000,,etiqueta de la lectura == código(dígito con que nació)
+l3val,red_diag_k3,0,"diag pureza etiqueta ancla, nombres | ep=250",1.0000,,
+l3val,red_diag_k3,0,diag deriva ancla: coseno mediano con el original | ep=250,0.9465,,
+l3val,red_diag_k3,0,diag deriva ancla: coseno mínimo | ep=250,0.8464,,
+l3val,red_diag_k3,0,diag parte del repaso ancla | ep=250,0.0730,,
+l3val,red_diag_k3,0,diag imágenes ganadas ancla | ep=250,0.2620,,de 500
+l3val,red_diag_k3,0,diag acierto área de asociación donde gana ancla (código) | ep=250,0.8473,,
+l3val,red_diag_k3,0,diag etiqueta de la ganadora ancla == código | ep=250,0.8626,,
+l3val,red_diag_k3,0,diag neuronas credito | ep=250,374,,de 403
+l3val,red_diag_k3,0,"diag pureza etiqueta credito, código | ep=250",0.3342,,etiqueta de la lectura == código(dígito con que nació)
+l3val,red_diag_k3,0,"diag pureza etiqueta credito, nombres | ep=250",0.3342,,
+l3val,red_diag_k3,0,diag deriva credito: coseno mediano con el original | ep=250,1.0000,,
+l3val,red_diag_k3,0,diag deriva credito: coseno mínimo | ep=250,0.7796,,
+l3val,red_diag_k3,0,diag parte del repaso credito | ep=250,0.9270,,
+l3val,red_diag_k3,0,diag imágenes ganadas credito | ep=250,0.6840,,de 500
+l3val,red_diag_k3,0,diag acierto área de asociación donde gana credito (código) | ep=250,0.5556,,
+l3val,red_diag_k3,0,diag etiqueta de la ganadora credito == código | ep=250,0.5205,,
+l3val,red_diag_k3,0,diag neuronas otro | ep=250,0,,de 403
+l3val,red_diag_k3,0,diag acierto área de asociación 0 (código) | ep=500,0.6640,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto área de asociación 0 (nombres) | ep=500,0.6640,0.1000,
+l3val,red_diag_k3,0,diag acierto proyección (código) | ep=500,0.6860,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto proyección (nombres) | ep=500,0.6860,0.1000,
+l3val,red_diag_k3,0,diag acierto lector local V1 (código) | ep=500,0.6860,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto lector local V1 (nombres) | ep=500,0.6860,0.1000,
+l3val,red_diag_k3,0,diag acierto decisión conjunta (código) | ep=500,0.6920,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto decisión conjunta (nombres) | ep=500,0.6920,0.1000,
+l3val,red_diag_k3,0,diag dígitos con símbolo ajeno | ep=500,-,,
+l3val,red_diag_k3,0,diag neuronas ancla | ep=500,31,,de 623
+l3val,red_diag_k3,0,"diag pureza etiqueta ancla, código | ep=500",1.0000,,etiqueta de la lectura == código(dígito con que nació)
+l3val,red_diag_k3,0,"diag pureza etiqueta ancla, nombres | ep=500",1.0000,,
+l3val,red_diag_k3,0,diag deriva ancla: coseno mediano con el original | ep=500,0.9353,,
+l3val,red_diag_k3,0,diag deriva ancla: coseno mínimo | ep=500,0.7962,,
+l3val,red_diag_k3,0,diag parte del repaso ancla | ep=500,0.0508,,
+l3val,red_diag_k3,0,diag imágenes ganadas ancla | ep=500,0.2060,,de 500
+l3val,red_diag_k3,0,diag acierto área de asociación donde gana ancla (código) | ep=500,0.8738,,
+l3val,red_diag_k3,0,diag etiqueta de la ganadora ancla == código | ep=500,0.8835,,
+l3val,red_diag_k3,0,diag neuronas credito | ep=500,592,,de 623
+l3val,red_diag_k3,0,"diag pureza etiqueta credito, código | ep=500",0.3682,,etiqueta de la lectura == código(dígito con que nació)
+l3val,red_diag_k3,0,"diag pureza etiqueta credito, nombres | ep=500",0.3682,,
+l3val,red_diag_k3,0,diag deriva credito: coseno mediano con el original | ep=500,1.0000,,
+l3val,red_diag_k3,0,diag deriva credito: coseno mínimo | ep=500,0.7788,,
+l3val,red_diag_k3,0,diag parte del repaso credito | ep=500,0.9492,,
+l3val,red_diag_k3,0,diag imágenes ganadas credito | ep=500,0.7580,,de 500
+l3val,red_diag_k3,0,diag acierto área de asociación donde gana credito (código) | ep=500,0.6201,,
+l3val,red_diag_k3,0,diag etiqueta de la ganadora credito == código | ep=500,0.5699,,
+l3val,red_diag_k3,0,diag neuronas otro | ep=500,0,,de 623
+l3val,red_diag_k3,0,curva regla con código-oráculo: exacta n=3 ep=1000,0.2300,,"300 episodios, código = mejor biyección actual"
+l3val,red_diag_k3,0,diag acierto área de asociación 0 (código) | ep=1000,0.6960,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto área de asociación 0 (nombres) | ep=1000,0.6960,0.1000,
+l3val,red_diag_k3,0,diag acierto proyección (código) | ep=1000,0.7000,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto proyección (nombres) | ep=1000,0.7000,0.1000,
+l3val,red_diag_k3,0,diag acierto lector local V1 (código) | ep=1000,0.7000,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto lector local V1 (nombres) | ep=1000,0.7000,0.1000,
+l3val,red_diag_k3,0,diag acierto decisión conjunta (código) | ep=1000,0.7140,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto decisión conjunta (nombres) | ep=1000,0.7140,0.1000,
+l3val,red_diag_k3,0,diag dígitos con símbolo ajeno | ep=1000,-,,
+l3val,red_diag_k3,0,diag neuronas ancla | ep=1000,31,,de 1038
+l3val,red_diag_k3,0,"diag pureza etiqueta ancla, código | ep=1000",1.0000,,etiqueta de la lectura == código(dígito con que nació)
+l3val,red_diag_k3,0,"diag pureza etiqueta ancla, nombres | ep=1000",1.0000,,
+l3val,red_diag_k3,0,diag deriva ancla: coseno mediano con el original | ep=1000,0.9322,,
+l3val,red_diag_k3,0,diag deriva ancla: coseno mínimo | ep=1000,0.7910,,
+l3val,red_diag_k3,0,diag parte del repaso ancla | ep=1000,0.0312,,
+l3val,red_diag_k3,0,diag imágenes ganadas ancla | ep=1000,0.1420,,de 500
+l3val,red_diag_k3,0,diag acierto área de asociación donde gana ancla (código) | ep=1000,0.9296,,
+l3val,red_diag_k3,0,diag etiqueta de la ganadora ancla == código | ep=1000,0.9296,,
+l3val,red_diag_k3,0,diag neuronas credito | ep=1000,1007,,de 1038
+l3val,red_diag_k3,0,"diag pureza etiqueta credito, código | ep=1000",0.3932,,etiqueta de la lectura == código(dígito con que nació)
+l3val,red_diag_k3,0,"diag pureza etiqueta credito, nombres | ep=1000",0.3932,,
+l3val,red_diag_k3,0,diag deriva credito: coseno mediano con el original | ep=1000,1.0000,,
+l3val,red_diag_k3,0,diag deriva credito: coseno mínimo | ep=1000,0.7196,,
+l3val,red_diag_k3,0,diag parte del repaso credito | ep=1000,0.9688,,
+l3val,red_diag_k3,0,diag imágenes ganadas credito | ep=1000,0.8280,,de 500
+l3val,red_diag_k3,0,diag acierto área de asociación donde gana credito (código) | ep=1000,0.6667,,
+l3val,red_diag_k3,0,diag etiqueta de la ganadora credito == código | ep=1000,0.6425,,
+l3val,red_diag_k3,0,diag neuronas otro | ep=1000,0,,de 1038
+l3val,red_diag_k3,0,V1: coseno mediano con el vecino más cercano | ep=2000,0.9619,,256 rasgos vivos
+l3val,red_diag_k3,0,V1: fracción de rasgos con vecino > 0.95 | ep=2000,0.8242,,
+l3val,red_diag_k3,0,curva regla con código-oráculo: exacta n=3 ep=2000,0.4733,,"300 episodios, código = mejor biyección actual"
+l3val,red_diag_k3,0,diag acierto área de asociación 0 (código) | ep=2000,0.7700,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto área de asociación 0 (nombres) | ep=2000,0.7700,0.1000,
+l3val,red_diag_k3,0,diag acierto proyección (código) | ep=2000,0.7520,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto proyección (nombres) | ep=2000,0.7520,0.1000,
+l3val,red_diag_k3,0,diag acierto lector local V1 (código) | ep=2000,0.7520,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto lector local V1 (nombres) | ep=2000,0.7520,0.1000,
+l3val,red_diag_k3,0,diag acierto decisión conjunta (código) | ep=2000,0.7800,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto decisión conjunta (nombres) | ep=2000,0.7800,0.1000,
+l3val,red_diag_k3,0,diag dígitos con símbolo ajeno | ep=2000,-,,
+l3val,red_diag_k3,0,diag neuronas ancla | ep=2000,32,,de 1738
+l3val,red_diag_k3,0,"diag pureza etiqueta ancla, código | ep=2000",1.0000,,etiqueta de la lectura == código(dígito con que nació)
+l3val,red_diag_k3,0,"diag pureza etiqueta ancla, nombres | ep=2000",1.0000,,
+l3val,red_diag_k3,0,diag deriva ancla: coseno mediano con el original | ep=2000,0.9367,,
+l3val,red_diag_k3,0,diag deriva ancla: coseno mínimo | ep=2000,0.7742,,
+l3val,red_diag_k3,0,diag parte del repaso ancla | ep=2000,0.0194,,
+l3val,red_diag_k3,0,diag imágenes ganadas ancla | ep=2000,0.1060,,de 500
+l3val,red_diag_k3,0,diag acierto área de asociación donde gana ancla (código) | ep=2000,0.9623,,
+l3val,red_diag_k3,0,diag etiqueta de la ganadora ancla == código | ep=2000,0.9434,,
+l3val,red_diag_k3,0,diag neuronas credito | ep=2000,1706,,de 1738
+l3val,red_diag_k3,0,"diag pureza etiqueta credito, código | ep=2000",0.4396,,etiqueta de la lectura == código(dígito con que nació)
+l3val,red_diag_k3,0,"diag pureza etiqueta credito, nombres | ep=2000",0.4396,,
+l3val,red_diag_k3,0,diag deriva credito: coseno mediano con el original | ep=2000,1.0000,,
+l3val,red_diag_k3,0,diag deriva credito: coseno mínimo | ep=2000,0.7078,,
+l3val,red_diag_k3,0,diag parte del repaso credito | ep=2000,0.9806,,
+l3val,red_diag_k3,0,diag imágenes ganadas credito | ep=2000,0.8740,,de 500
+l3val,red_diag_k3,0,diag acierto área de asociación donde gana credito (código) | ep=2000,0.7529,,
+l3val,red_diag_k3,0,diag etiqueta de la ganadora credito == código | ep=2000,0.7162,,
+l3val,red_diag_k3,0,diag neuronas otro | ep=2000,0,,de 1738
+l3val,red_diag_k3,0,curva regla con código-oráculo: exacta n=3 ep=3000,0.6100,,"300 episodios, código = mejor biyección actual"
+l3val,red_diag_k3,0,diag acierto área de asociación 0 (código) | ep=3000,0.8060,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto área de asociación 0 (nombres) | ep=3000,0.8060,0.1000,
+l3val,red_diag_k3,0,diag acierto proyección (código) | ep=3000,0.8020,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto proyección (nombres) | ep=3000,0.8020,0.1000,
+l3val,red_diag_k3,0,diag acierto lector local V1 (código) | ep=3000,0.8020,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto lector local V1 (nombres) | ep=3000,0.8020,0.1000,
+l3val,red_diag_k3,0,diag acierto decisión conjunta (código) | ep=3000,0.8160,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto decisión conjunta (nombres) | ep=3000,0.8160,0.1000,
+l3val,red_diag_k3,0,diag dígitos con símbolo ajeno | ep=3000,-,,
+l3val,red_diag_k3,0,diag neuronas ancla | ep=3000,32,,de 2325
+l3val,red_diag_k3,0,"diag pureza etiqueta ancla, código | ep=3000",1.0000,,etiqueta de la lectura == código(dígito con que nació)
+l3val,red_diag_k3,0,"diag pureza etiqueta ancla, nombres | ep=3000",1.0000,,
+l3val,red_diag_k3,0,diag deriva ancla: coseno mediano con el original | ep=3000,0.9483,,
+l3val,red_diag_k3,0,diag deriva ancla: coseno mínimo | ep=3000,0.7775,,
+l3val,red_diag_k3,0,diag parte del repaso ancla | ep=3000,0.0146,,
+l3val,red_diag_k3,0,diag imágenes ganadas ancla | ep=3000,0.0920,,de 500
+l3val,red_diag_k3,0,diag acierto área de asociación donde gana ancla (código) | ep=3000,0.9348,,
+l3val,red_diag_k3,0,diag etiqueta de la ganadora ancla == código | ep=3000,0.9348,,
+l3val,red_diag_k3,0,diag neuronas credito | ep=3000,2293,,de 2325
+l3val,red_diag_k3,0,"diag pureza etiqueta credito, código | ep=3000",0.4915,,etiqueta de la lectura == código(dígito con que nació)
+l3val,red_diag_k3,0,"diag pureza etiqueta credito, nombres | ep=3000",0.4915,,
+l3val,red_diag_k3,0,diag deriva credito: coseno mediano con el original | ep=3000,0.9995,,
+l3val,red_diag_k3,0,diag deriva credito: coseno mínimo | ep=3000,0.6951,,
+l3val,red_diag_k3,0,diag parte del repaso credito | ep=3000,0.9854,,
+l3val,red_diag_k3,0,diag imágenes ganadas credito | ep=3000,0.8900,,de 500
+l3val,red_diag_k3,0,diag acierto área de asociación donde gana credito (código) | ep=3000,0.8000,,
+l3val,red_diag_k3,0,diag etiqueta de la ganadora credito == código | ep=3000,0.7506,,
+l3val,red_diag_k3,0,diag neuronas otro | ep=3000,0,,de 2325
+l3val,red_diag_k3,0,V1: coseno mediano con el vecino más cercano | ep=4000,0.9601,,256 rasgos vivos
+l3val,red_diag_k3,0,V1: fracción de rasgos con vecino > 0.95 | ep=4000,0.7461,,
+l3val,red_diag_k3,0,curva regla con código-oráculo: exacta n=3 ep=4000,0.6867,,"300 episodios, código = mejor biyección actual"
+l3val,red_diag_k3,0,diag acierto área de asociación 0 (código) | ep=4000,0.8140,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto área de asociación 0 (nombres) | ep=4000,0.8140,0.1000,
+l3val,red_diag_k3,0,diag acierto proyección (código) | ep=4000,0.7960,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto proyección (nombres) | ep=4000,0.7960,0.1000,
+l3val,red_diag_k3,0,diag acierto lector local V1 (código) | ep=4000,0.7960,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto lector local V1 (nombres) | ep=4000,0.7960,0.1000,
+l3val,red_diag_k3,0,diag acierto decisión conjunta (código) | ep=4000,0.8240,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto decisión conjunta (nombres) | ep=4000,0.8240,0.1000,
+l3val,red_diag_k3,0,diag dígitos con símbolo ajeno | ep=4000,-,,
+l3val,red_diag_k3,0,diag neuronas ancla | ep=4000,32,,de 2714
+l3val,red_diag_k3,0,"diag pureza etiqueta ancla, código | ep=4000",1.0000,,etiqueta de la lectura == código(dígito con que nació)
+l3val,red_diag_k3,0,"diag pureza etiqueta ancla, nombres | ep=4000",1.0000,,
+l3val,red_diag_k3,0,diag deriva ancla: coseno mediano con el original | ep=4000,0.9528,,
+l3val,red_diag_k3,0,diag deriva ancla: coseno mínimo | ep=4000,0.7748,,
+l3val,red_diag_k3,0,diag parte del repaso ancla | ep=4000,0.0129,,
+l3val,red_diag_k3,0,diag imágenes ganadas ancla | ep=4000,0.0660,,de 500
+l3val,red_diag_k3,0,diag acierto área de asociación donde gana ancla (código) | ep=4000,1.0000,,
+l3val,red_diag_k3,0,diag etiqueta de la ganadora ancla == código | ep=4000,1.0000,,
+l3val,red_diag_k3,0,diag neuronas credito | ep=4000,2682,,de 2714
+l3val,red_diag_k3,0,"diag pureza etiqueta credito, código | ep=4000",0.5194,,etiqueta de la lectura == código(dígito con que nació)
+l3val,red_diag_k3,0,"diag pureza etiqueta credito, nombres | ep=4000",0.5194,,
+l3val,red_diag_k3,0,diag deriva credito: coseno mediano con el original | ep=4000,0.9992,,
+l3val,red_diag_k3,0,diag deriva credito: coseno mínimo | ep=4000,0.6660,,
+l3val,red_diag_k3,0,diag parte del repaso credito | ep=4000,0.9871,,
+l3val,red_diag_k3,0,diag imágenes ganadas credito | ep=4000,0.9220,,de 500
+l3val,red_diag_k3,0,diag acierto área de asociación donde gana credito (código) | ep=4000,0.8069,,
+l3val,red_diag_k3,0,diag etiqueta de la ganadora credito == código | ep=4000,0.7766,,
+l3val,red_diag_k3,0,diag neuronas otro | ep=4000,0,,de 2714
+l3val,red_diag_k3,0,curva regla con código-oráculo: exacta n=3 ep=5000,0.6500,,"300 episodios, código = mejor biyección actual"
+l3val,red_diag_k3,0,diag acierto área de asociación 0 (código) | ep=5000,0.8340,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto área de asociación 0 (nombres) | ep=5000,0.8340,0.1000,
+l3val,red_diag_k3,0,diag acierto proyección (código) | ep=5000,0.8140,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto proyección (nombres) | ep=5000,0.8140,0.1000,
+l3val,red_diag_k3,0,diag acierto lector local V1 (código) | ep=5000,0.8140,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto lector local V1 (nombres) | ep=5000,0.8140,0.1000,
+l3val,red_diag_k3,0,diag acierto decisión conjunta (código) | ep=5000,0.8380,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto decisión conjunta (nombres) | ep=5000,0.8380,0.1000,
+l3val,red_diag_k3,0,diag dígitos con símbolo ajeno | ep=5000,-,,
+l3val,red_diag_k3,0,diag neuronas ancla | ep=5000,32,,de 2790
+l3val,red_diag_k3,0,"diag pureza etiqueta ancla, código | ep=5000",1.0000,,etiqueta de la lectura == código(dígito con que nació)
+l3val,red_diag_k3,0,"diag pureza etiqueta ancla, nombres | ep=5000",1.0000,,
+l3val,red_diag_k3,0,diag deriva ancla: coseno mediano con el original | ep=5000,0.9540,,
+l3val,red_diag_k3,0,diag deriva ancla: coseno mínimo | ep=5000,0.7695,,
+l3val,red_diag_k3,0,diag parte del repaso ancla | ep=5000,0.0128,,
+l3val,red_diag_k3,0,diag imágenes ganadas ancla | ep=5000,0.0580,,de 500
+l3val,red_diag_k3,0,diag acierto área de asociación donde gana ancla (código) | ep=5000,1.0000,,
+l3val,red_diag_k3,0,diag etiqueta de la ganadora ancla == código | ep=5000,1.0000,,
+l3val,red_diag_k3,0,diag neuronas credito | ep=5000,2758,,de 2790
+l3val,red_diag_k3,0,"diag pureza etiqueta credito, código | ep=5000",0.5711,,etiqueta de la lectura == código(dígito con que nació)
+l3val,red_diag_k3,0,"diag pureza etiqueta credito, nombres | ep=5000",0.5711,,
+l3val,red_diag_k3,0,diag deriva credito: coseno mediano con el original | ep=5000,0.9966,,
+l3val,red_diag_k3,0,diag deriva credito: coseno mínimo | ep=5000,0.6757,,
+l3val,red_diag_k3,0,diag parte del repaso credito | ep=5000,0.9872,,
+l3val,red_diag_k3,0,diag imágenes ganadas credito | ep=5000,0.9300,,de 500
+l3val,red_diag_k3,0,diag acierto área de asociación donde gana credito (código) | ep=5000,0.8301,,
+l3val,red_diag_k3,0,diag etiqueta de la ganadora credito == código | ep=5000,0.7914,,
+l3val,red_diag_k3,0,diag neuronas otro | ep=5000,0,,de 2790
+l3val,red_diag_k3,0,V1: coseno mediano con el vecino más cercano | ep=6000,0.9603,,256 rasgos vivos
+l3val,red_diag_k3,0,V1: fracción de rasgos con vecino > 0.95 | ep=6000,0.7578,,
+l3val,red_diag_k3,0,curva regla con código-oráculo: exacta n=3 ep=6000,0.7167,,"300 episodios, código = mejor biyección actual"
+l3val,red_diag_k3,0,diag acierto área de asociación 0 (código) | ep=6000,0.8400,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto área de asociación 0 (nombres) | ep=6000,0.8400,0.1000,
+l3val,red_diag_k3,0,diag acierto proyección (código) | ep=6000,0.8200,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto proyección (nombres) | ep=6000,0.8200,0.1000,
+l3val,red_diag_k3,0,diag acierto lector local V1 (código) | ep=6000,0.8200,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto lector local V1 (nombres) | ep=6000,0.8200,0.1000,
+l3val,red_diag_k3,0,diag acierto decisión conjunta (código) | ep=6000,0.8400,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto decisión conjunta (nombres) | ep=6000,0.8400,0.1000,
+l3val,red_diag_k3,0,diag dígitos con símbolo ajeno | ep=6000,-,,
+l3val,red_diag_k3,0,diag neuronas ancla | ep=6000,32,,de 2871
+l3val,red_diag_k3,0,"diag pureza etiqueta ancla, código | ep=6000",1.0000,,etiqueta de la lectura == código(dígito con que nació)
+l3val,red_diag_k3,0,"diag pureza etiqueta ancla, nombres | ep=6000",1.0000,,
+l3val,red_diag_k3,0,diag deriva ancla: coseno mediano con el original | ep=6000,0.9541,,
+l3val,red_diag_k3,0,diag deriva ancla: coseno mínimo | ep=6000,0.7681,,
+l3val,red_diag_k3,0,diag parte del repaso ancla | ep=6000,0.0128,,
+l3val,red_diag_k3,0,diag imágenes ganadas ancla | ep=6000,0.0620,,de 500
+l3val,red_diag_k3,0,diag acierto área de asociación donde gana ancla (código) | ep=6000,1.0000,,
+l3val,red_diag_k3,0,diag etiqueta de la ganadora ancla == código | ep=6000,1.0000,,
+l3val,red_diag_k3,0,diag neuronas credito | ep=6000,2839,,de 2871
+l3val,red_diag_k3,0,"diag pureza etiqueta credito, código | ep=6000",0.6076,,etiqueta de la lectura == código(dígito con que nació)
+l3val,red_diag_k3,0,"diag pureza etiqueta credito, nombres | ep=6000",0.6076,,
+l3val,red_diag_k3,0,diag deriva credito: coseno mediano con el original | ep=6000,0.9893,,
+l3val,red_diag_k3,0,diag deriva credito: coseno mínimo | ep=6000,0.6757,,
+l3val,red_diag_k3,0,diag parte del repaso credito | ep=6000,0.9872,,
+l3val,red_diag_k3,0,diag imágenes ganadas credito | ep=6000,0.9260,,de 500
+l3val,red_diag_k3,0,diag acierto área de asociación donde gana credito (código) | ep=6000,0.8359,,
+l3val,red_diag_k3,0,diag etiqueta de la ganadora credito == código | ep=6000,0.7991,,
+l3val,red_diag_k3,0,diag neuronas otro | ep=6000,0,,de 2871
+l3val,red_diag_k3,0,curva regla con código-oráculo: exacta n=3 ep=7000,0.7333,,"300 episodios, código = mejor biyección actual"
+l3val,red_diag_k3,0,diag acierto área de asociación 0 (código) | ep=7000,0.8380,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto área de asociación 0 (nombres) | ep=7000,0.8380,0.1000,
+l3val,red_diag_k3,0,diag acierto proyección (código) | ep=7000,0.8500,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto proyección (nombres) | ep=7000,0.8500,0.1000,
+l3val,red_diag_k3,0,diag acierto lector local V1 (código) | ep=7000,0.8500,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto lector local V1 (nombres) | ep=7000,0.8500,0.1000,
+l3val,red_diag_k3,0,diag acierto decisión conjunta (código) | ep=7000,0.8580,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto decisión conjunta (nombres) | ep=7000,0.8580,0.1000,
+l3val,red_diag_k3,0,diag dígitos con símbolo ajeno | ep=7000,-,,
+l3val,red_diag_k3,0,diag neuronas ancla | ep=7000,32,,de 2934
+l3val,red_diag_k3,0,"diag pureza etiqueta ancla, código | ep=7000",1.0000,,etiqueta de la lectura == código(dígito con que nació)
+l3val,red_diag_k3,0,"diag pureza etiqueta ancla, nombres | ep=7000",1.0000,,
+l3val,red_diag_k3,0,diag deriva ancla: coseno mediano con el original | ep=7000,0.9571,,
+l3val,red_diag_k3,0,diag deriva ancla: coseno mínimo | ep=7000,0.7703,,
+l3val,red_diag_k3,0,diag parte del repaso ancla | ep=7000,0.0130,,
+l3val,red_diag_k3,0,diag imágenes ganadas ancla | ep=7000,0.0560,,de 500
+l3val,red_diag_k3,0,diag acierto área de asociación donde gana ancla (código) | ep=7000,1.0000,,
+l3val,red_diag_k3,0,diag etiqueta de la ganadora ancla == código | ep=7000,1.0000,,
+l3val,red_diag_k3,0,diag neuronas credito | ep=7000,2902,,de 2934
+l3val,red_diag_k3,0,"diag pureza etiqueta credito, código | ep=7000",0.6320,,etiqueta de la lectura == código(dígito con que nació)
+l3val,red_diag_k3,0,"diag pureza etiqueta credito, nombres | ep=7000",0.6320,,
+l3val,red_diag_k3,0,diag deriva credito: coseno mediano con el original | ep=7000,0.9858,,
+l3val,red_diag_k3,0,diag deriva credito: coseno mínimo | ep=7000,0.6719,,
+l3val,red_diag_k3,0,diag parte del repaso credito | ep=7000,0.9870,,
+l3val,red_diag_k3,0,diag imágenes ganadas credito | ep=7000,0.9320,,de 500
+l3val,red_diag_k3,0,diag acierto área de asociación donde gana credito (código) | ep=7000,0.8326,,
+l3val,red_diag_k3,0,diag etiqueta de la ganadora credito == código | ep=7000,0.8026,,
+l3val,red_diag_k3,0,diag neuronas otro | ep=7000,0,,de 2934
+l3val,red_diag_k3,0,V1: coseno mediano con el vecino más cercano | ep=8000,0.9594,,256 rasgos vivos
+l3val,red_diag_k3,0,V1: fracción de rasgos con vecino > 0.95 | ep=8000,0.7305,,
+l3val,red_diag_k3,0,curva regla con código-oráculo: exacta n=3 ep=8000,0.7533,,"300 episodios, código = mejor biyección actual"
+l3val,red_diag_k3,0,diag acierto área de asociación 0 (código) | ep=8000,0.8520,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto área de asociación 0 (nombres) | ep=8000,0.8520,0.1000,
+l3val,red_diag_k3,0,diag acierto proyección (código) | ep=8000,0.8580,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto proyección (nombres) | ep=8000,0.8580,0.1000,
+l3val,red_diag_k3,0,diag acierto lector local V1 (código) | ep=8000,0.8580,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto lector local V1 (nombres) | ep=8000,0.8580,0.1000,
+l3val,red_diag_k3,0,diag acierto decisión conjunta (código) | ep=8000,0.8540,0.1000,500 imágenes
+l3val,red_diag_k3,0,diag acierto decisión conjunta (nombres) | ep=8000,0.8540,0.1000,
+l3val,red_diag_k3,0,diag dígitos con símbolo ajeno | ep=8000,-,,
+l3val,red_diag_k3,0,diag neuronas ancla | ep=8000,32,,de 3049
+l3val,red_diag_k3,0,"diag pureza etiqueta ancla, código | ep=8000",1.0000,,etiqueta de la lectura == código(dígito con que nació)
+l3val,red_diag_k3,0,"diag pureza etiqueta ancla, nombres | ep=8000",1.0000,,
+l3val,red_diag_k3,0,diag deriva ancla: coseno mediano con el original | ep=8000,0.9604,,
+l3val,red_diag_k3,0,diag deriva ancla: coseno mínimo | ep=8000,0.7692,,
+l3val,red_diag_k3,0,diag parte del repaso ancla | ep=8000,0.0126,,
+l3val,red_diag_k3,0,diag imágenes ganadas ancla | ep=8000,0.0440,,de 500
+l3val,red_diag_k3,0,diag acierto área de asociación donde gana ancla (código) | ep=8000,1.0000,,
+l3val,red_diag_k3,0,diag etiqueta de la ganadora ancla == código | ep=8000,1.0000,,
+l3val,red_diag_k3,0,diag neuronas credito | ep=8000,3017,,de 3049
+l3val,red_diag_k3,0,"diag pureza etiqueta credito, código | ep=8000",0.6487,,etiqueta de la lectura == código(dígito con que nació)
+l3val,red_diag_k3,0,"diag pureza etiqueta credito, nombres | ep=8000",0.6487,,
+l3val,red_diag_k3,0,diag deriva credito: coseno mediano con el original | ep=8000,0.9844,,
+l3val,red_diag_k3,0,diag deriva credito: coseno mínimo | ep=8000,0.6692,,
+l3val,red_diag_k3,0,diag parte del repaso credito | ep=8000,0.9874,,
+l3val,red_diag_k3,0,diag imágenes ganadas credito | ep=8000,0.9440,,de 500
+l3val,red_diag_k3,0,diag acierto área de asociación donde gana credito (código) | ep=8000,0.8496,,
+l3val,red_diag_k3,0,diag etiqueta de la ganadora credito == código | ep=8000,0.8157,,
+l3val,red_diag_k3,0,diag neuronas otro | ep=8000,0,,de 3049
+l3val,red_diag_k3,0,segundos,1385.8000,,"30 anclas, 8000 episodios"
+l3val,red_diag_k3,0,"imágenes nombradas (total, con repeticiones)",830,,
+l3val,red_diag_k3,0,mu lectura 0: cambio relativo después de nombrar -> final,1.0397,,|mu_b - mu_a| / |mu_a| (0 = no se movió)
+l3val,red_diag_k3,0,mu lectura 0: coseno después de nombrar -> final,0.2814,,
+l3val,red_diag_k3,0,mu lectura 1: cambio relativo después de nombrar -> final,1.0312,,|mu_b - mu_a| / |mu_a| (0 = no se movió)
+l3val,red_diag_k3,0,mu lectura 1: coseno después de nombrar -> final,0.2814,,
+l3val,red_diag_k3,0,curva columna ep=500,0.2994,,
+l3val,red_diag_k3,0,curva pureza ep=500,0.6920,,
+l3val,red_diag_k3,0,curva identidad ep=500,0.6920,,
+l3val,red_diag_k3,0,curva usados ep=500,10,,
+l3val,red_diag_k3,0,curva columna ep=1000,0.4465,,
+l3val,red_diag_k3,0,curva pureza ep=1000,0.7140,,
+l3val,red_diag_k3,0,curva identidad ep=1000,0.7140,,
+l3val,red_diag_k3,0,curva usados ep=1000,10,,
+l3val,red_diag_k3,0,curva columna ep=1500,0.5287,,
+l3val,red_diag_k3,0,curva pureza ep=1500,0.7480,,
+l3val,red_diag_k3,0,curva identidad ep=1500,0.7480,,
+l3val,red_diag_k3,0,curva usados ep=1500,10,,
+l3val,red_diag_k3,0,curva columna ep=2000,0.5732,,
+l3val,red_diag_k3,0,curva pureza ep=2000,0.7800,,
+l3val,red_diag_k3,0,curva identidad ep=2000,0.7800,,
+l3val,red_diag_k3,0,curva usados ep=2000,10,,
+l3val,red_diag_k3,0,curva columna ep=2500,0.5901,,
+l3val,red_diag_k3,0,curva pureza ep=2500,0.7880,,
+l3val,red_diag_k3,0,curva identidad ep=2500,0.7880,,
+l3val,red_diag_k3,0,curva usados ep=2500,10,,
+l3val,red_diag_k3,0,curva columna ep=3000,0.6436,,
+l3val,red_diag_k3,0,curva pureza ep=3000,0.8160,,
+l3val,red_diag_k3,0,curva identidad ep=3000,0.8160,,
+l3val,red_diag_k3,0,curva usados ep=3000,10,,
+l3val,red_diag_k3,0,curva columna ep=3500,0.6924,,
+l3val,red_diag_k3,0,curva pureza ep=3500,0.8160,,
+l3val,red_diag_k3,0,curva identidad ep=3500,0.8160,,
+l3val,red_diag_k3,0,curva usados ep=3500,10,,
+l3val,red_diag_k3,0,curva columna ep=4000,0.7169,,
+l3val,red_diag_k3,0,curva pureza ep=4000,0.8240,,
+l3val,red_diag_k3,0,curva identidad ep=4000,0.8240,,
+l3val,red_diag_k3,0,curva usados ep=4000,10,,
+l3val,red_diag_k3,0,curva columna ep=4500,0.6944,,
+l3val,red_diag_k3,0,curva pureza ep=4500,0.8220,,
+l3val,red_diag_k3,0,curva identidad ep=4500,0.8220,,
+l3val,red_diag_k3,0,curva usados ep=4500,10,,
+l3val,red_diag_k3,0,curva columna ep=5000,0.7398,,
+l3val,red_diag_k3,0,curva pureza ep=5000,0.8380,,
+l3val,red_diag_k3,0,curva identidad ep=5000,0.8380,,
+l3val,red_diag_k3,0,curva usados ep=5000,10,,
+l3val,red_diag_k3,0,curva columna ep=5500,0.7490,,
+l3val,red_diag_k3,0,curva pureza ep=5500,0.8400,,
+l3val,red_diag_k3,0,curva identidad ep=5500,0.8400,,
+l3val,red_diag_k3,0,curva usados ep=5500,10,,
+l3val,red_diag_k3,0,curva columna ep=6000,0.7503,,
+l3val,red_diag_k3,0,curva pureza ep=6000,0.8400,,
+l3val,red_diag_k3,0,curva identidad ep=6000,0.8400,,
+l3val,red_diag_k3,0,curva usados ep=6000,10,,
+l3val,red_diag_k3,0,curva columna ep=6500,0.7698,,
+l3val,red_diag_k3,0,curva pureza ep=6500,0.8580,,
+l3val,red_diag_k3,0,curva identidad ep=6500,0.8580,,
+l3val,red_diag_k3,0,curva usados ep=6500,10,,
+l3val,red_diag_k3,0,curva columna ep=7000,0.7719,,
+l3val,red_diag_k3,0,curva pureza ep=7000,0.8580,,
+l3val,red_diag_k3,0,curva identidad ep=7000,0.8580,,
+l3val,red_diag_k3,0,curva usados ep=7000,10,,
+l3val,red_diag_k3,0,curva columna ep=7500,0.7538,,
+l3val,red_diag_k3,0,curva pureza ep=7500,0.8660,,
+l3val,red_diag_k3,0,curva identidad ep=7500,0.8660,,
+l3val,red_diag_k3,0,curva usados ep=7500,10,,
+l3val,red_diag_k3,0,curva columna ep=8000,0.7876,,
+l3val,red_diag_k3,0,curva pureza ep=8000,0.8540,,
+l3val,red_diag_k3,0,curva identidad ep=8000,0.8540,,
+l3val,red_diag_k3,0,curva usados ep=8000,10,,
+l3val,red_diag_k3,0,pureza percepción (test),0.8640,0.1000,mejor biyección
+l3val,red_diag_k3,0,identidad percepción (test),0.8640,0.1000,símbolo == dígito
+l3val,red_diag_k3,0,símbolos usados,10,10,
+l3val,red_diag_k3,0,código es identidad (dígitos),10,10,dígitos cuyo símbolo en la mejor biyección es el propio dígito
+l3val,red_diag_k3,0,créditos a la percepción,40004,,
+l3val,red_diag_k3,0,precisión del crédito (código final),0.8268,0.1000,
+l3val,red_diag_k3,0,precisión del crédito (identidad),0.8268,0.1000,
+l3val,red_diag_k3,0,"precisión del crédito, 2.a mitad (código final)",0.8784,0.1000,
+l3val,red_diag_k3,0,exacta n=3 (test),0.4080,0.0005,azar
+l3val,red_diag_k3,0,columna n=3 (test),0.7100,0.1000,azar
+l3val,red_diag_k3,0,fin (acarreo) n=3 (test),0.9140,0.5005,mejor constante
+l3val,red_diag_k3,0,exacta n=1 (test),0.7400,0.0550,azar
+l3val,red_diag_k3,0,cota pureza^6 (Thinker perfecto),0.4160,,
+l3val,red_diag_k3,0,exacta n=3 | imágenes bien (código),0.8779,,
+l3val,red_diag_k3,0,fracción episodios con las 6 imágenes bien (código),0.4260,0.4160,pureza^6
+l3val,red_diag_k3,0,Thinker con código-oráculo: exacta n=3,0.7420,,símbolos = código final perfecto
+l3val,red_diag_k3,0,Thinker con código-oráculo: columna n=3,0.8980,0.1000,
+l3val,red_diag_k3,0,clases fundidas (símbolo mayoritario de >=2 dígitos),1,0,
+l3val,red_diag_k3,0,masa en s = d (identidad),0.8640,0.1000,fracción de imágenes
+l3val,red_diag_k3,0,masa en s = d +- 1 (vecinos),0.0205,0.2000,
+l3val,red_diag_k3,0,masa en s = d + 5,0.0080,0.1000,invisible para el dígito módulo 10
+l3val,red_diag_k3,0,converge a una permutación (pureza - identidad),0.0000,,alto: código consistente pero permutado
+l3val,total,0,segundos,1449.0000,,

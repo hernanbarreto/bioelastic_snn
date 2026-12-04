@@ -124,7 +124,7 @@ def _ensenar_suave(self, img, q):
     """La percepción aprende de la imagen con un objetivo blando (posterior): q - p como
     tercer factor en cada regla local (`Cortex.teach(soft=q)`)."""
     self.v.net.forward(self.v._E(img))
-    self.v.net.teach(soft=np.asarray(q, dtype=np.float64))
+    self.v.net.teach(soft=np.asarray(q, dtype=np.float64), inferred=True)
     self.ensenadas += 1
 
 
@@ -169,7 +169,7 @@ class Congelada(Percepcion3):
     def ver(self, img, d, explore):
         return super().ver(img, d, False)
 
-    def ensenar(self, img, sym):
+    def ensenar(self, img, sym, inferida=False):
         pass
 
     def reforzar(self, img, sym, r):
@@ -282,7 +282,7 @@ class CreditoPosterior:
             sym, w = t
             reps = 1 if self.peso is None else int(self.peso(sym, s, w))
             for _ in range(reps):
-                per.ensenar(img, sym)
+                per.ensenar(img, sym, inferida=True)
             if reps:
                 st["creditos"] = st.get("creditos", 0) + 1
                 st["creditos_bien"] = st.get("creditos_bien", 0) + int(sym == int(dg))
@@ -308,7 +308,7 @@ class CreditoPosterior:
             if self.pc.mode == "map" and qm[j] < self.pc.tau:
                 continue
             per_ = self._per
-            per_.ensenar(img, j)
+            per_.ensenar(img, j, inferida=True)
             if st is not None:
                 st["creditos"] = st.get("creditos", 0) + 1
                 st["creditos_bien"] = st.get("creditos_bien", 0) + int(j == int(dg))
@@ -387,7 +387,7 @@ class CreditoCadena:
             for img, q, dg in zip(imgs, (xa, xb), digitos):
                 if self.modo == "muestreo":
                     j = int(self.rng.choice(10, p=q / q.sum()))
-                    per.ensenar(img, j)
+                    per.ensenar(img, j, inferida=True)
                 else:
                     j = int(np.argmax(q))
                     per.ensenar_suave(img, q)
@@ -1661,7 +1661,7 @@ class RuidosaDeclarada(RuidosaP):
         self.p = np.full(10, (1 - self.declarada) / 9); self.p[s] = self.declarada
         return s, self.declarada, alts
 
-    def ensenar(self, img, sym):
+    def ensenar(self, img, sym, inferida=False):
         pass
 
     def reforzar(self, img, sym, r):

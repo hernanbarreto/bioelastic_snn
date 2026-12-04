@@ -130,7 +130,12 @@ class BioElasticNet:
         self.layer.on_add = self._on_add
         self.layer.on_remove = self._on_remove
         self.layer.group_of = lambda: self.readout.preferred(np.arange(self.layer.n))
-        self.layer.on_merge = self.readout.merge_inputs
+        self.layer.on_merge = self._on_merge
+        # Qué neuronas nacieron de un NOMBRE (un objetivo recibido de afuera, `teach` con
+        # named=True) y no de una inferencia propia (pseudoetiqueta del razonamiento) ni de la
+        # observación sin etiqueta. Lo usa el repaso del Cortex (`replay_named`).
+        self.named = np.zeros(0, dtype=bool)
+        self._pending_named = False
         self._pending_cls: int | None = None
         self._pending_soft = None
         self.soft_grow = 0.5                # objetivo blando: crecer ante un error sólo si es claro
@@ -162,7 +167,16 @@ class BioElasticNet:
         self._last: _State | None = None
 
     # ------------------------------------------------------------------ hooks estructurales
+    def _on_merge(self, a: int, b: int, alpha: float):
+        self.readout.merge_inputs(a, b, alpha)
+        self.named[a] |= self.named[b]
+
     def _on_add(self, j: int):
+        if j >= len(self.named):
+            m = max(256, 2 * len(self.named))
+            nm = np.zeros(m, dtype=bool); nm[:len(self.named)] = self.named
+            self.named = nm
+        self.named[j] = self._pending_named and self._pending_cls is not None
         if self._pending_soft is not None:                    # nace con la lectura del objetivo blando
             self.readout.add_input(None)
             self.readout.W[:, self.readout.n - 1] = self.readout.w_init * np.asarray(self._pending_soft, dtype=np.float32)
@@ -200,6 +214,7 @@ class BioElasticNet:
 
     def _on_remove(self, j: int, last: int):
         self.readout.remove_input(j, last)
+        self.named[j] = self.named[last]
         if self.episodes is not None and j != last:
             self.episodes[j] = self.episodes[last]
             for arr in self.ep.values():
@@ -348,7 +363,7 @@ class BioElasticNet:
             self.layer.maintain()
 
     def teach(self, target: int, pred: int | None = None, p: np.ndarray | None = None,
-              soft: np.ndarray | None = None, grow: bool | None = None):
+              soft: np.ndarray | None = None, grow: bool | None = None, named: bool = True):
         """Supervisado: corrige la decisión y adapta/crea neuronas ocultas.
 
         `pred` y `p` permiten que varias áreas compartan una misma decisión y un mismo
@@ -360,6 +375,9 @@ class BioElasticNet:
         una clase ausente no cambian ni su lectura ni sus pesos: el error de lo que se
         enseña ahora no reescribe recuerdos que no se pueden contrastar. Si estorban, la
         respuesta es una neurona nueva, no recablear la vieja.
+
+        `named=False`: el objetivo es una inferencia propia (pseudoetiqueta), no un nombre
+        recibido; la neurona que nazca no queda marcada como nombrada (ver `named`).
 
         `soft` (opcional): el objetivo es una distribución sobre las salidas (p. ej. un
         posterior). La lectura aprende con el tercer factor soft - p; `target` es su clase
@@ -399,9 +417,9 @@ class BioElasticNet:
                                       and best_agree < self.rho_sup))
         if grow and self.causes and not v.novel:
             self.new_causes += 1
-        self._pending_soft = soft
+        self._pending_soft = soft; self._pending_named = bool(named) and soft is None
         recruited = grow and self._recruit(v, target) >= 0
-        self._pending_soft = None
+        self._pending_soft = None; self._pending_named = False
         if recruited:
             if self.separation > 0.0 and not v.novel:
                 self._separate(L.n - 1, v, pref, target)
@@ -700,6 +718,8 @@ class BioElasticNet:
             if self._kq is not None:
                 out["key_expect"] = self._kq[:n]
             out.update({f"ep_{name}": arr[:n] for name, arr in self.ep.items()})
+        if self.named[:n].any():
+            out["named"] = self.named[:n]
         if self.separation > 0.0:
             out["L_vig"] = L.vig[:n] if L.vig is not None else np.zeros(n, dtype=np.float32)
         return out
@@ -720,6 +740,9 @@ class BioElasticNet:
         L.reindex()
         R.W[:, :n] = z["R_W"]; R.count[:n] = z["R_count"]; R.n = n
         R.baseline = float(z["R_baseline"])
+        net.named = np.zeros(cap, dtype=bool)
+        if "named" in z:
+            net.named[:n] = z["named"]
         if "L_vig" in z and np.any(z["L_vig"] > 0):
             L.vig = np.zeros(L.cap, dtype=np.float32)
             L.vig[:n] = z["L_vig"]; L._has_vig = True
