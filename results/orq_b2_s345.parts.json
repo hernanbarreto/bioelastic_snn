@@ -1,0 +1,162 @@
+{
+ "todo-task_sets|inverso|3000|3,4,5": {
+  "sistema": "todo-task_sets",
+  "plan": "inverso",
+  "n": 3000,
+  "semillas": [
+   3,
+   4,
+   5
+  ],
+  "opciones": {
+   "prev_io": true,
+   "back": true,
+   "cogmap": true,
+   "task_sets": false,
+   "context": true
+  },
+  "acc": {
+   "C0 f(x), todos los x": [
+    1.0,
+    0.96,
+    1.0
+   ],
+   "C1 v nunca compuesto, 1-2 saltos": [
+    1.0,
+    1.0,
+    0.46
+   ],
+   "C1 v nunca compuesto, 3-4 saltos": [
+    1.0,
+    1.0,
+    0.02
+   ],
+   "C2 x nunca compuesto": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "C3 5-8 saltos": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "C3 5-8 saltos, 16 distractores + 8 ruidos": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "C3 3 saltos, orden reverso": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "C3 3 saltos, hecho corregido": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "C3 3 saltos, distractores que apuntan a la cadena": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "C4 x nunca compuesto": [
+    1.0,
+    0.965,
+    1.0
+   ],
+   "C5 orden de 8, distancia >= 4": [
+    0.46,
+    1.0,
+    1.0
+   ],
+   "C6 5 eventos": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "ms_cpu": 4.1353530190672165
+ },
+ "base|inverso|3000|3,4,5": {
+  "sistema": "base",
+  "plan": "inverso",
+  "n": 3000,
+  "semillas": [
+   3,
+   4,
+   5
+  ],
+  "opciones": {
+   "prev_io": false,
+   "back": false,
+   "task_sets": false,
+   "cogmap": false,
+   "context": false
+  },
+  "acc": {
+   "C0 f(x), todos los x": [
+    1.0,
+    0.96,
+    1.0
+   ],
+   "C1 v nunca compuesto, 1-2 saltos": [
+    1.0,
+    1.0,
+    0.46
+   ],
+   "C1 v nunca compuesto, 3-4 saltos": [
+    1.0,
+    1.0,
+    0.02
+   ],
+   "C2 x nunca compuesto": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "C3 5-8 saltos": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "C3 5-8 saltos, 16 distractores + 8 ruidos": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "C3 3 saltos, orden reverso": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "C3 3 saltos, hecho corregido": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "C3 3 saltos, distractores que apuntan a la cadena": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "C4 x nunca compuesto": [
+    1.0,
+    0.965,
+    1.0
+   ],
+   "C5 orden de 8, distancia >= 4": [
+    0.46,
+    1.0,
+    1.0
+   ],
+   "C6 5 eventos": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "ms_cpu": 3.709285405377229
+ }
+}

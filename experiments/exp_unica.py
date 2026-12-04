@@ -8,7 +8,7 @@ bloques y en bloques en orden inverso), casos no vistos con todo congelado.
   python experiments/exp_unica.py causa_back --semillas 0,1,2   (RETROCEDER prohibida en la prueba)
 
 Sistemas: «base» (todo apagado; con la orquesta, el juicio con su franja), cada opción sola, «R3»
-(prev_io, back y cogmap), «R3+ts» y «todo» (R3 + task_sets + context), «todo-x» (todo menos x) y
+(prev_io, back y cogmap) y «todo» (R3 + context), «todo-x» (todo menos x) y
 «base_sin_orquesta» / «todo_sin_orquesta» (cada mecanismo en todas las consignas, la versión anterior).
 """
 from __future__ import annotations
@@ -22,8 +22,8 @@ import numpy as np
 
 from common import RESULTS
 
-BASE = dict(prev_io=False, back=False, task_sets=False, cogmap=False, context=False)
-OPCIONES = ("prev_io", "back", "cogmap", "task_sets", "context")
+BASE = dict(prev_io=False, back=False, cogmap=False, context=False)
+OPCIONES = ("prev_io", "back", "cogmap", "context")
 TODO = {k: True for k in OPCIONES}
 
 
@@ -36,7 +36,6 @@ def sistemas() -> dict:
     out["back_sin_quedarse"] = dict(BASE, back=True, _post=dict(_back_keep=False))        # causal
     out["back_sin_conteo"] = dict(BASE, back=True, _post=dict(_back_count=False))         # causal
     out["R3"] = dict(BASE, prev_io=True, back=True, cogmap=True)
-    out["R3+ts"] = dict(out["R3"], task_sets=True)
     out["todo"] = dict(TODO)
     for k in OPCIONES:
         out[f"todo-{k}"] = dict(TODO, **{k: False})

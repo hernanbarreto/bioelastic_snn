@@ -7,10 +7,6 @@ los hiperparámetros se eligen con semillas de validación (`VAL_SEEDS`), distin
 prueba (`SEEDS`).
 
 Grupos
-  f1   conjuntos de tareas y causas latentes (`task_sets`): dos familias de reglas opuestas
-       sin consigna (W -> A -> W), recuperación al volver, y con consigna transferencia a
-       familias nuevas que comparten estructura (C-TS).
-  f1v  validación de los hiperparámetros de F1 (semillas de validación).
   f2   estructura del mapa (`cogmap`): cierre del anillo y FIN con preguntas de aprendizaje
        mezcladas, ablaciones y control con sólo premisas.
   f3   `back` sin daño: batería C0-C6 en multitarea (mezclada y en bloques), diagnóstico del
@@ -143,7 +139,7 @@ def run_families(mk, schedule, P, checkpoints, evals, seeds=SEEDS, T=6, n_eval=5
             if i == P:
                 break
             fam, cue = schedule(i)
-            if net.task_sets is not None:
+            if getattr(net, "task_sets", None) is not None:   # (task_sets se borró en la orquesta)
                 fb = net.feedback
                 trace = []
 
@@ -152,7 +148,7 @@ def run_families(mk, schedule, P, checkpoints, evals, seeds=SEEDS, T=6, n_eval=5
                 net.feedback = fb_rec
             hit, _, _ = harlow_problem(net, rng, sup.take(k), T, FAMILIES[fam], perceive, cue=cue, split=True)
             on[i] = hit
-            if net.task_sets is not None:
+            if getattr(net, "task_sets", None) is not None:   # (task_sets se borró en la orquesta)
                 del net.feedback
                 act[i] = net.task_sets.active; actt[i] = trace
         secs.append(time.time() - t0)
@@ -220,86 +216,8 @@ def report_families(log, test, system, res, checkpoints, switches=(), ts_ref=())
     return sm
 
 
-def group_f1():
-    log = CsvLog("razonamiento3_f1", HEADER)
-    summary = {}
-    base = dict(gate=True, prev_io=True)
-    ts = dict(base, task_sets=dict(TS_F1))
-    # F1.1 sin consigna: W 400, A 400, W 200
-    cps = [0, 25, 50, 100, 200, 400, 410, 425, 450, 500, 600, 800, 805, 810, 825, 850, 1000]
-    sched = lambda i: ("W" if i < 400 or i >= 800 else "A", 0)       # noqa: E731
-    ev = [("W (premia un objeto)", "W", 0), ("A (el premio alterna)", "A", 0)]
-    conds = [("línea base: un solo control (prev_io)", make(**base)),
-             ("conjuntos de tareas (task_sets)", make(**ts)),
-             ("ablación: sin autocorrelación (hazard=0.5)", make(**dict(base, task_sets=dict(TS_F1, hazard=0.5)))),
-             ("ablación: sin vigilar alternativas", make(**dict(base, task_sets=dict(TS_F1, explained=0.0))))]
-    for label, mk in conds:
-        res = run_families(mk, sched, 1000, cps, ev)
-        summary["F1.1 " + label] = report_families(log, "F1.1 sin consigna W -> A -> W", label, res, cps,
-                                                   switches=(400, 800), ts_ref=((400, 799), (800, 399)))
-    # F1.2 con consigna: W (0) 300, A (1) 300, W' (2) 100, A' (3) 100; W' y A' comparten
-    # la estructura de W y A con una consigna nunca vista
-    cps2 = [0, 300, 600, 605, 610, 625, 700, 705, 710, 725, 800]
-    fams = [("W", 0, 300), ("A", 1, 300), ("W", 2, 100), ("A", 3, 100)]
-    starts = np.cumsum([0] + [n for _, _, n in fams])
-
-    def sched2(i):
-        j = int(np.searchsorted(starts, i, side="right")) - 1
-        return fams[j][0], fams[j][1]
-    ev2 = [("W (consigna 0)", "W", 0), ("A (consigna 1)", "A", 1), ("W' (consigna 2)", "W", 2), ("A' (consigna 3)", "A", 3)]
-    conds2 = [("línea base: control conjugado con la consigna", make(n_cues=4, **base)),
-              ("línea base: control compartido (mixed=True)", make(n_cues=4, mixed=True, **base)),
-              ("conjuntos de tareas (task_sets)", make(n_cues=4, **ts))]
-    for label, mk in conds2:
-        res = run_families(mk, sched2, 800, cps2, ev2)
-        summary["F1.2 " + label] = report_families(log, "F1.2 con consigna W, A, W', A'", label, res, cps2,
-                                                   switches=(0, 300, 600, 700), ts_ref=((600, 299), (700, 599)))
-    # F1.3 aprender a aprender: A desde cero contra A después de W (consignas distintas),
-    # con un conjunto nuevo que arranca en cero o en el promedio encogido de los existentes
-    cps3 = [0, 10, 25, 50, 100]
-    for label, mk, pre in (("A desde cero", make(**base), 0),
-                           ("A tras W, conjuntos de tareas (nuevo en cero)", make(n_cues=2, **ts), 300),
-                           (f"A tras W, conjuntos de tareas (nuevo = {TS_SHRINK} x promedio)",
-                            make(n_cues=2, **dict(base, task_sets=dict(TS_F1, shrink=TS_SHRINK))), 300)):
-        sched3 = (lambda i, pre=pre: ("W", 0) if i < pre else ("A", 1 if pre else 0))
-        res = run_families(mk, sched3, pre + 100, [pre + c for c in cps3], [("A", "A", 1 if pre else 0)])
-        summary["F1.3 " + label] = report_families(log, "F1.3 aprender A (instantáneas desde que empieza A)", label,
-                                                   res, cps3, switches=(pre,))
-    log.close()
-    dump("f1", summary)
-
-
-TS_F1 = dict(alpha=0.5, hazard=0.03)                  # elegidos en validación (f1v)
-TS_SHRINK = 0.5
-
-
-def group_f1v():
-    """Validación (semillas 10-12) de hazard y alpha en F1.1 y de shrink en F1.3."""
-    log = CsvLog("razonamiento3_f1v", HEADER)
-    summary = {}
-    base = dict(gate=True, prev_io=True)
-    cps = [0, 50, 400, 425, 450, 800, 805, 810]
-    sched = lambda i: ("W" if i < 400 or i >= 800 else "A", 0)       # noqa: E731
-    ev = [("W", "W", 0), ("A", "A", 0)]
-    grid = [(0.03, al, True) for al in (0.5, 1.0, 2.0)] + [(0.01, 1.0, True)]
-    for hz, al, gated in grid:
-        name = f"hazard={hz} alpha={al}" + ("" if gated else " sin ganancia por creencia")
-        res = run_families(make(**dict(base, task_sets=dict(alpha=al, hazard=hz, gated=gated))), sched, 900, cps, ev,
-                           seeds=VAL_SEEDS)
-        if True:
-            sm = report_families(log, "F1v sin consigna", name, res, cps, switches=(400, 800))
-            W, A = sm["W"]["trial2_mean"], sm["A"]["trial2_mean"]
-            score = float(np.mean([W[2:].mean(), A[3:].mean()]))
-            log.row("F1v sin consigna", name, "resumen", "media W tras 400 y A tras 425", score, 0.0, 3)
-            summary[name] = dict(sm, score=score)
-    for sh in ():
-        res = run_families(make(n_cues=2, **dict(base, task_sets=dict(TS_F1, shrink=sh))),
-                           lambda i: ("W", 0) if i < 300 else ("A", 1), 400, [300, 310, 325, 350],
-                           [("A", "A", 1)], seeds=VAL_SEEDS)
-        sm = report_families(log, "F1v A tras W", f"shrink={sh}", res, [0, 10, 25, 50], switches=(300,))
-        summary[f"shrink={sh}"] = sm
-    log.close()
-    dump("f1v", summary)
+# (F1, conjuntos de tareas: `task_sets` se borró del código en la orquesta: con franja por consigna
+# seguía chocando en la batería C0-C6 en orden inverso.)
 
 
 # ---------------------------------------------------------------- F2: mapa con estructura
@@ -426,7 +344,7 @@ def group_f3():
 
 
 # ---------------------------------------------------------------- F5: todo encendido
-OLD = dict(prev_io=False, back=False, task_sets=False, cogmap=False)   # defaults de la v0.3
+OLD = dict(prev_io=False, back=False, cogmap=False)   # defaults de la v0.3
 
 
 def hard_cases(over, seeds=SEEDS, n=3000):
@@ -558,7 +476,7 @@ def group_f5():
     st.finish()
 
 
-GROUPS = {"f1": group_f1, "f1v": group_f1v, "f2": group_f2, "f3": group_f3, "f5": group_f5}
+GROUPS = {"f2": group_f2, "f3": group_f3, "f5": group_f5}
 
 
 def main():

@@ -84,7 +84,7 @@ def test_serial_off_keeps_the_previous_layout():
                             (dict(memory=True, judge=True, back=True, prev_io=False, cogmap=False), (10, 29, 9)),
                             (dict(memory=True, judge=True, prev_io=True, back=True, cogmap=True),
                              (10, 198, 9)),
-                            (dict(n_cues=2, memory=True, registers=2, back=False, prev_io=False, cogmap=False, task_sets=False), (14, 81, 8))):
+                            (dict(n_cues=2, memory=True, registers=2, back=False, prev_io=False, cogmap=False), (14, 81, 8))):
         t = Thinker(10, serial=False, **kw)
         assert (t.D_content, t.D_state, t._n_act) == (dc, ds, na), kw
         assert RETURN not in t.actions

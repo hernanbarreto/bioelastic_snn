@@ -153,8 +153,8 @@ Aprendizaje, todo local:
     su costo (uno a uno, `reuse`; el ancla sobre la palabra que se dice, `far`), y al cerrar el
     episodio el control imita la trayectoria entera (ver `_traj_step`).
 
-  * Orquesta (`orchestra`, por defecto). Los mecanismos (`prev_io`, `back`, `cogmap` y el juicio; `task_sets`
-    con su franja, pero apagado por defecto: ver `_ts_choose`) están encendidos en una sola red, pero cada uno es una *franja por consigna*, cerrada al
+  * Orquesta (`orchestra`, por defecto). Los mecanismos (`prev_io`, `back`, `cogmap` y el juicio) están
+    encendidos en una sola red, pero cada uno es una *franja por consigna*, cerrada al
     nacer. El control es modulador y no transmisor (Miller y Cohen, 2001): la consigna decide qué
     vías participan. Cerrada, la franja no existe para el control de esa consigna (ni acciones, ni
     señales, ni reglas de crédito); se abre por crédito estructural, como el Go de una franja de
@@ -162,11 +162,10 @@ Aprendizaje, todo local:
     control de la consigna confunde, de forma consistente (`_note_alias`); una de acciones, si con
     ella la búsqueda retrospectiva explica la mayoría de los errores que sin ella no explica
     (`_probe_open`, el Go exploratorio hecho en la imaginación); el juicio, si el objetivo de los
-    errores sin explicar es una función del estado (`_probe_judge`); los conjuntos de tareas, si el
-    conjunto de la consigna, ya fiable, se contradice con confianza (`_ts_evidence`). Abrir suma
-    términos con pesos en cero, sin tocar lo que la consigna ya sabe y sin tocar otras consignas (el
-    residuo de CompoNet: Malagón et al., 2024). Una consigna nueva arranca con una copia del conjunto
-    que mejor explica sus primeros ensayos, con sus franjas (transferencia sin interferencia).
+    errores sin explicar es una función del estado (`_probe_judge`). Abrir suma términos con pesos
+    en cero, sin tocar lo que la consigna ya sabe y sin tocar otras consignas (el residuo de CompoNet:
+    Malagón et al., 2024). (`task_sets` y `modulators` se borraron: con franja por consigna seguían
+    chocando en la batería C0-C6 en orden inverso.)
 
 El controlador ve el *estado* del proceso, no el contenido: decide cómo pensar, no qué
 pensar. (En modo serial ve las palabras alrededor del ancla: el orden es estado del proceso.) No ve un reloj absoluto: sabe qué hizo recién (copia eferente) y qué le devuelve
@@ -442,7 +441,7 @@ class Thinker:
                  replacing: bool = True,
                  decay: float = 1e-2, mixed: bool | str = "solo", clock: bool = False,
                  lookahead: bool = False, search: str = "guiada", credit: str = "estricto",
-                 task_sets: bool | dict = False, cogmap: bool | str = True,
+                 cogmap: bool | str = True,
                  context: bool = False,
                  doubt: float = 0.0, explain: str = "refutadas", reg_credit: str = "simple",
                  reg_reset: str = "cero", prev_io: bool | str = True, back: bool | str = True,
@@ -651,12 +650,11 @@ class Thinker:
         self._alias: dict = {}                              # (consigna, estado) -> {mecanismo: {código: {acción: n}}}
         self._expl: dict = {}                               # (consigna, mecanismo) -> [explicados, promedio]
         self._jtab: dict = {}                               # (consigna, estado del juicio) -> {objetivo: n}
-        self._xfer: dict = {}                               # (consigna, conjunto ajeno) -> desenlaces seguidos que explicó
         self.opened: list = []                              # (episodio, consigna, mecanismo, motivo)
         self._n_ep = 0
         # (con la orquesta, también con conjuntos de tareas la consigna se conjuga: cada conjunto es el
         # control de una consigna; sin ella, el conjunto que rige reemplaza a la consigna)
-        self.mixed = mixed if (mixed and self.n_cues > 1 and (orchestra or not task_sets)) else False
+        self.mixed = mixed if (mixed and self.n_cues > 1) else False
         self._shared = self.mixed != "solo"            # "solo": sólo señales conjugadas con la consigna
         self.D_state = self.D_base * (1 + self.n_cues) if self.mixed else self.D_base
         self.say = BioElasticNet(self.D_content, N, seed=seed, **(say or {}))
@@ -693,13 +691,6 @@ class Thinker:
         self._V = None
         self._ctl_gain = 1.0                               # ganancia de la plasticidad del control
         self._trial_td = False                             # TD con horizonte de un ensayo (ver `feedback`)
-        # conjuntos de tareas (`task_sets`, ver `bioelastic.tasksets`): el control que rige
-        # se infiere de la estadística de los desenlaces
-        self.task_sets = None
-        if task_sets:
-            from .tasksets import TaskSets
-            self.task_sets = TaskSets(**(task_sets if isinstance(task_sets, dict) else {}))
-            self._open.setdefault("task_sets", set())
         if self.serial and sc.get("trial_td", False):
             self._trial_td = True                          # TD con horizonte de una respuesta (ver `feedback`)
         if self.fast is not None:
@@ -1123,11 +1114,6 @@ class Thinker:
         mecanismo encendido entra en todas las consignas: la versión anterior.)"""
         if not self.orchestra:
             return True
-        T = self.task_sets
-        if T is not None and cue is not None:              # la consigna rige con el conjunto de otra
-            k = T.act.get(cue)                             # (congelado, sólo leído): sus franjas
-            if k is not None and T.sets[k].owner is not None and T.sets[k].owner != cue:
-                cue = T.sets[k].owner
         return m == self._probe or cue in self._open.get(m, ())
 
     def _finish_state(self, idx, cue):
@@ -1286,7 +1272,7 @@ class Thinker:
 
     # ------------------------------------------------------------------ TD(lambda)
     def _update(self, delta: float):
-        step = self.lr * self._ctl_gain * delta          # (ganancia: conjuntos de tareas y moduladores)
+        step = self.lr * self._ctl_gain * delta
         if self._td_actor and not (self._traj and self._ser_ep):
             # (en un episodio serial con `traj`, el crédito del control lo da la alineación, que
             # sabe qué pasos fueron correctos; la traza de TD reparte el castigo de una acción
@@ -1625,8 +1611,6 @@ class Thinker:
         y la red decide qué hacer con él. `certainty`: con qué certeza se percibió la
         pregunta (ver `doubt`). `extra`: más ítems de la pregunta (sólo con compuerta)."""
         used = []                                             # certeza de lo recuperado que se usó
-        if self.task_sets is not None:                        # qué conjunto de tareas rige
-            self._ts_begin(cue)
         if self._start:
             self._start = False
             if self.reg_reset == "escrito" and self.R:
@@ -1750,8 +1734,6 @@ class Thinker:
         if self.prev_io and (target is not None or reward is not None):   # estado, no plasticidad
             ok = (reward > 0) if reward is not None else (self._out == int(target))
             self._prev = (int(self._out), bool(ok))
-        if self.task_sets is not None and (target is not None or reward is not None):
-            self._ts_evidence(target, reward)              # inferencia: también congelado
 
         if not self.plastic:
             return
@@ -2586,240 +2568,7 @@ class Thinker:
         from .cogmap import map_code
         return map_code(events, self._map_size.expected() if self._cm_size else 0)
 
-    # ------------------------------------------------------------------ conjuntos de tareas
-    # Con la orquesta, un conjunto es el control de UNA consigna (sus columnas del estado conjugado),
-    # no un control compartido entre consignas: compartirlo era la interferencia (C3 en bloques 0.04,
-    # C4 en orden inverso 0.00 en las 3 semillas). Una consigna nueva arranca con una COPIA del
-    # conjunto existente que mejor explica sus primeros ensayos (transferencia) y aprende sólo sobre
-    # su copia: el original no se toca (el residuo de CompoNet aplicado a conjuntos). Conjuntos nuevos
-    # dentro de una consigna (una regla que cambió sin consigna) sólo con su franja abierta (ver
-    # `_ts_evidence`).
-    def _cols(self, cue):
-        if not self.mixed:
-            return slice(0, self.D_state)
-        o = (1 + int(cue)) * self.D_base
-        return slice(o, o + self.D_base)
-
-    def _ts_block(self, k: int):
-        """Pesos (actor, crítico) del conjunto `k`: los vivos si rige en su consigna."""
-        T = self.task_sets; ts = T.sets[k]
-        if T.act.get(ts.owner) == k:
-            c = self._cols(ts.owner)
-            return self.Wc[:, c].copy(), self.wv[c].copy()
-        return ts.Wc, ts.wv
-
-    def _ts_switch(self, k: int, cue):
-        """Pasa a regir, en la consigna `cue`, el conjunto `k` (de la consigna o, congelado, de otra:
-        sólo se lee). La transición TD en curso se corta sin repartir crédito."""
-        T = self.task_sets
-        j = T.act.get(cue)
-        if k != j:
-            self.Ec[:] = 0.0; self.ev[:] = 0.0
-            self._V = None; self._r = 0.0
-            c = self._cols(cue)
-            if j is not None and T.sets[j].owner == cue:       # lo aprendido queda en su conjunto
-                T.sets[j].Wc = self.Wc[:, c].copy(); T.sets[j].wv = self.wv[c].copy()
-            Wb, wb = self._ts_block(k)
-            self.Wc[:, c] = Wb; self.wv[c] = wb
-            if not self.mixed:
-                # con una sola consigna, cada conjunto tiene también su fiabilidad por (estado, acción)
-                # y sus errores pendientes (con varias, las claves ya son de la consigna y se comparten
-                # entre los conjuntos de la misma consigna). Compartirlas: Harlow A tras W, 0.70.
-                if j is not None:
-                    T.sets[j].rel, T.sets[j].pending = self.rel, self._pending
-                self.rel, self._pending = T.sets[k].rel, T.sets[k].pending
-            T.act[cue] = k
-        T.activate(k, cue, self.plastic)
-
-    def _ts_new(self, cue, origin=None) -> int:
-        """Un conjunto propio de la consigna: copia de `origin`, o el control con que nace la
-        consigna (el primero) o pesos nuevos (los siguientes)."""
-        from .tasksets import TaskSet
-        T = self.task_sets
-        c = self._cols(cue)
-        if origin is None and any(ts.owner == cue for ts in T.sets) and T.act.get(cue) is not None:
-            # un conjunto nuevo dentro de la consigna (la regla cambió) arranca como copia del que regía:
-            # lo que las dos reglas comparten (qué ítem enfocar, emitir) no se vuelve a aprender y el
-            # original no se toca. Desde cero (versión anterior), Harlow A tras W quedaba en 0.725 en la
-            # semilla 0 (A todavía aprendiendo al final: 0.85 en los ensayos 2-6); con la copia, 1.00 en
-            # las semillas 0-4 y W 0.975.
-            Wb, wb = (x.copy() for x in self._ts_block(T.act[cue]))
-            k = T.add(TaskSet(Wb, wb), cue)
-            T.sets[k].owner = cue
-            return k
-        if origin is not None:
-            Wb, wb = (x.copy() for x in self._ts_block(origin))
-        elif not any(ts.owner == cue for ts in T.sets):
-            Wb, wb = self.Wc[:, c].copy(), self.wv[c].copy()
-            if not T.sets and not self.mixed:              # el control con que nace: su fiabilidad
-                k = T.add(TaskSet(Wb, wb, self.rel, self._pending), cue)
-                T.sets[k].owner = cue
-                return k
-        else:
-            Wb, wb = np.zeros_like(self.Wc[:, c]), np.zeros_like(self.wv[c])
-        k = T.add(TaskSet(Wb, wb), cue)
-        T.sets[k].owner = cue; T.sets[k].origin = origin
-        if origin is not None:                             # la copia trae las franjas con que se aprendió
-            o = T.sets[origin].owner
-            for m, cs in self._open.items():
-                if o in cs and cue not in cs:
-                    self._open_gate(m, cue, "copia")
-        return k
-
-    def _ts_choose(self, cue) -> int:
-        """El conjunto más probable entre los que la consigna puede usar: los suyos; uno nuevo si su
-        franja está abierta o todavía no tiene ninguno; y el de otra consigna (transferencia) sólo
-        al principio: congelado, si la consigna no tiene ninguno propio (sólo se lee); con
-        plasticidad, una sola vez, si su simulación explicó con confianza `capture` desenlaces
-        seguidos de esta consigna (marca y captura) y el conjunto de la consigna todavía no explicó
-        ninguno: la copia reemplaza a ese conjunto. (Con «el más probable» a secas, en orden inverso
-        C2 copió 10 veces, una tras otra, conjuntos que no la explicaban, y C1 arrancó de la
-        transitiva; y congelada, C1, cuyo conjunto se entrenó antes de que existiera f y nunca
-        explicó un desenlace, pasaba a regir con el de C2: C1 0.01-0.04.) Queda abierto, y por eso
-        `task_sets` sigue apagado por defecto: en orden inverso, semilla 2, C0 copia el conjunto de
-        C4 y C1 termina en 0.00 (sin task_sets, 1.00), aunque C4 en la semilla 0 pasa de 0.00 a 1.00."""
-        T = self.task_sets
-        b = T._vec(cue).copy()
-        K = len(T.sets)
-        own = [k for k in range(K) if T.sets[k].owner == cue]
-        known = any(T.sets[k].explained for k in own)
-        copied = any(T.sets[k].origin is not None for k in own)
-        ok = np.zeros(K + 1, dtype=bool)
-        for k in range(K):
-            if T.sets[k].owner == cue:
-                ok[k] = True
-            elif not known and T.sets[k].origin is None:
-                ok[k] = (not own) if not self.plastic else (not copied and self._xfer.get((cue, k), 0) >= self.capture)
-        ok[K] = (self.plastic and (not own or self._on("task_sets", cue))) or K == 0   # (K == 0: el control con que nace)
-        if not ok.any():
-            return T.act.get(cue, own[0] if own else 0)
-        b[~ok] = -1.0
-        k = int(np.argmax(b))
-        if k == K:
-            return self._ts_new(cue)
-        if T.sets[k].owner != cue and self.plastic:
-            k2 = self._ts_new(cue, origin=k)
-            bb = T._vec(cue); bb[k2] += bb[k]; bb[k] = 0.0        # la creencia pasa a la copia
-            for j in own:                                       # y la del conjunto que reemplaza
-                bb[k2] += bb[j]; bb[j] = 0.0
-                T.sets[j].owner = -1                            # (queda fuera de la consigna)
-            T.belief[cue] = bb / bb.sum()
-            return k2
-        return k
-
-    def _ts_begin(self, cue):
-        """Antes de responder: transición de la creencia y el conjunto más probable."""
-        T = self.task_sets
-        T.predict(cue)
-        self._ts_switch(self._ts_choose(cue), cue)
-
-    def _ts_rollout(self, k: int, ep) -> tuple:
-        """Simulación sin efectos de la política más probable del conjunto `k` en el ensayo
-        `ep` (con el modelo interno, como la búsqueda), puesta en las columnas de la consigna del
-        ensayo. Devuelve (respuesta, confianza): la confianza es la probabilidad del paso más
-        dudoso; respuesta -1 si el camino no lleva a nada establecido."""
-        self.task_sets.simulated += 1
-        W = self.Wc.copy()
-        W[:, self._cols(ep[1])] = self._ts_block(k)[0]
-        return self._rollout(W, ep)
-
-    def _rollout(self, Wc, ep) -> tuple:
-        # la confianza de una predicción no depende de cuánto se esté explorando: temperatura 1
-        W, temp = self.Wc, self.temperature
-        self.Wc = Wc; self.temperature = 1.0
-        try:
-            items, cue, reg, given, events = ep
-            prev = getattr(items, "prev", None)
-            rec = (lambda f: _recall_events(events, f)) if self.fast is not None else (lambda f: _NONE)
-            rbk = (lambda f: _recall_back(events, f)) if (self.back and self.fast is not None) else (lambda f: None)
-            mapc = self._map_of(events)
-            conf = 1.0; last = -1
-            if self.gate:
-                focus, hold = (), frozenset()
-                for i, it in enumerate(items):
-                    s = self._gate_state(cue, last, focus, hold, it, prev)
-                    p = self._policy(*s, _GATE)
-                    j = int(np.argmax(p)); conf = min(conf, float(p[j]))
-                    a = int(_GATE[j])
-                    focus, hold = self._gated(a, it, focus, hold, i)
-                    last = a
-            else:
-                focus, hold = items[0], given
-            recall = rec(focus); clock = 0
-            while True:
-                bk = rbk(focus)
-                s = self._state(cue, last, clock, focus, recall, hold, reg, None, prev, bk, mapc)
-                allowed = self._allowed(clock, focus, events, cue)
-                p = self._policy(*s, allowed)
-                j = int(np.argmax(p)); conf = min(conf, float(p[j]))
-                a = int(allowed[j])
-                c = self._content(focus, reg=reg)
-                if a in _INTERNAL:
-                    succ = self._successors(a, focus, recall, c, None, bk)
-                    if not succ:
-                        return -1, 0.0
-                    focus = succ[0]; recall = rec(focus); clock += 1; last = a
-                    continue
-                out, sure = self._outcome(a, focus, recall, c, s)
-                return (int(out), conf) if sure else (-1, 0.0)
-        finally:
-            self.Wc = W; self.temperature = temp
-
-    def _ts_evidence(self, target, reward):
-        """Tras el desenlace: verosimilitud de cada conjunto (simulación interna), creencia
-        y, si cambió el más probable, cambio de conjunto (o uno nuevo) antes de aprender.
-
-        Franja de la consigna (crédito estructural, como `_probe_open`): un conjunto nuevo dentro
-        de la consigna sólo hace falta si la regla cambió sin consigna, y la evidencia es que su
-        conjunto, que ya fue fiable (`rho` >= `say_sure`), predijo con confianza y se equivocó. Se lleva el promedio (tasa 0.1) de esas
-        contradicciones; con al menos `capture` y la mayoría de los ensayos recientes, se abre.
-        Cerrada, y con la consigna ya en su conjunto, no hay ningún efecto (ni la ganancia)."""
-        T = self.task_sets
-        if target is None:                                 # sólo recompensa: el objetivo es lo
-            target = self._out if (reward or 0.0) > 0 else None   # respondido, si fue premiado
-        ep = self._episode()
-        cue = self._q[1]
-        K = len(T.sets)
-        lik = np.full(K + 1, 0.5)
-        act = T.act.get(cue, T.active)
-        out, conf = self._ts_rollout(act, ep)
-        lik[act] = T.likelihood(act, out, conf, target)
-        if lik[act] >= T.explained and T.sets[act].owner == cue:
-            T.sets[act].explained = True
-        own = [k for k in range(K) if T.sets[k].owner == cue]
-        known = any(T.sets[k].explained for k in own)
-        if lik[act] < T.explained:                         # no lo explicó: se vigila al resto
-            for k in range(K):
-                if k != act and (T.sets[k].owner == cue or (not known and T.sets[k].origin is None)):
-                    o, c = self._ts_rollout(k, ep)
-                    lik[k] = T.likelihood(k, o, c, target)
-        for k in range(K):                                 # transferencia: desenlaces seguidos que explicó
-            if T.sets[k].owner != cue and not known and T.sets[k].origin is None:
-                x = (cue, k)
-                self._xfer[x] = self._xfer.get(x, 0) + 1 if lik[k] >= T.explained else 0
-        if self.plastic and self.orchestra and target is not None and not self._on("task_sets", cue):
-            e = self._expl.setdefault((cue, "task_sets"), [0, 0.0])
-            # (la regla tiene que haber sido fiable: con un conjunto que todavía aprende, sus
-            # predicciones confiadas también fallan, y la franja se abría en el problema 6-16 de W)
-            ts_ = T.sets[act]
-            ts_.reliable = getattr(ts_, "reliable", False) or ts_.rho >= self.say_sure   # (alguna vez fiable)
-            hit = out >= 0 and conf >= T.confident and out != target and ts_.reliable
-            e[1] += 0.1 * (float(hit) - e[1])
-            e[0] += int(hit)
-            if e[0] >= self.capture and e[1] >= 0.5:
-                self._open_gate("task_sets", cue, "contradice")
-        if self.plastic:
-            T.learn_rho(act, out, conf, target)
-            T.sets[act].trials += 1
-        T.update(cue, lik)
-        k = self._ts_choose(cue)
-        self._ts_switch(k, cue)
-        T.count(cue, k, self.plastic)
-        self._ctl_gain = T.gain(cue) if (not self.orchestra or self._on("task_sets", cue)) else 1.0
-
     def stats(self) -> dict:
-        if self.task_sets is not None:
-            return dict(self._stats(), **self.task_sets.stats())
         return self._stats()
 
     def _stats(self) -> dict:
