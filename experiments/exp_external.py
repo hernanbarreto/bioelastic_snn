@@ -724,7 +724,7 @@ def export(path=None):
     import subprocess
     sig = inspect.signature(Thinker).parameters
     out["opciones"] = dict(
-        thinker_por_defecto={k: sig[k].default for k in ("prev_io", "back", "task_sets", "cogmap", "modulators", "context")},
+        thinker_por_defecto={k: sig[k].default for k in ("prev_io", "back", "task_sets", "cogmap", "context")},
         base_del_experimento=BASE,
         commit=subprocess.run(["git", "-C", str(HERE), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip(),
         nota="Las opciones encendidas son las de la punta de agent/razonamiento3 más BASE (memory, speak, judge, max_steps=10, context=True).")

@@ -35,10 +35,10 @@ CONFIGS_ELECCION = {"defecto": {}, "aprender_a_aprender": CONFIG}
 # defecto). Cada perfil se suma a cada configuración candidata de la prueba y la elección en
 # validación se hace dentro del perfil. «R3+ts» agrega los conjuntos de tareas: con todo
 # encendido rompen la multitarea (README de 8fb949e), por eso va aparte y marcado.
-R3 = dict(prev_io=True, back=True, cogmap=True, modulators=True)
+R3 = dict(prev_io=True, back=True, cogmap=True)
 PERFILES = {"defecto": {}, "R3": R3, "R3+ts": dict(R3, task_sets=True)}
 NOTA_PERFIL = {"defecto": "opciones documentadas de v0.3-dev, sin las de razonamiento 3",
-               "R3": "cada configuración candidata + prev_io, back, cogmap y modulators (sin task_sets)",
+               "R3": "cada configuración candidata + prev_io, back y cogmap (sin task_sets; modulators se borró en la orquesta)",
                "R3+ts": "R3 + task_sets (marcado: con todo encendido rompe la multitarea, README de 8fb949e)"}
 P_PRELIM, T_PRELIM = 32, 50
 P_SEIS, T_SEIS = 400, 6

@@ -187,21 +187,22 @@ def test_recall_back_returns_what_preceded():
 
 
 def test_back_option_off_keeps_the_state_layout():
-    """Sin `back` (por defecto) no hay RETROCEDER ni sus señales; con `back` se suma la acción y 3 señales (6 con ¿predecesor sostenido? y ¿falló?). Sin memoria episódica
+    """Sin `back` no hay RETROCEDER ni sus señales (con la orquesta está encendido por defecto, con su
+    franja cerrada en cada consigna hasta que explica algo: ver `Thinker._on`); con `back` se suma la acción y 3 señales (6 con ¿predecesor sostenido? y ¿falló?). Sin memoria episódica
     `back` no existe. Con el modo serial, encendido por defecto, el índice de RETROCEDER ya está
     reservado entre las acciones: la acción nueva no agranda Wc ni la copia eferente; sin él, sí
     (+1 acción y +1 en el estado)."""
     from bioelastic.thinker import BACK
-    a = Thinker(20, memory=True, judge=True, speak=True, seed=0, back=False)
-    b = Thinker(20, memory=True, judge=True, speak=True, seed=0, back=False, prev_io=False)
+    a = Thinker(20, memory=True, judge=True, speak=True, seed=0, back=False, prev_io=False, cogmap=False)
+    b = Thinker(20, memory=True, judge=True, speak=True, seed=0, back=False, prev_io=False, cogmap=False)
     assert a.Wc.shape == b.Wc.shape == (a._n_act, a.D_state) and a.D_state == b.D_state
     assert BACK not in a.actions
-    dflt = Thinker(20, memory=True, judge=True, speak=True, seed=0)
-    assert BACK not in dflt.actions and dflt.D_state == a.D_state          # apagado por defecto
+    dflt = Thinker(20, memory=True, judge=True, speak=True, seed=0, prev_io=False, cogmap=False)
+    assert BACK in dflt.actions and not dflt._on("back", 0)                 # encendido, con la franja cerrada
     sin_mem = (Thinker(20, judge=True, speak=True, seed=0), Thinker(20, judge=True, speak=True, seed=0, back=False))
     assert sin_mem[0].D_state == sin_mem[1].D_state and BACK not in sin_mem[0].actions
-    c = Thinker(20, memory=True, judge=True, speak=True, seed=0, back="automatico")
-    d = Thinker(20, memory=True, judge=True, speak=True, seed=0, back=True)   # + ¿predecesor sostenido?, ¿falló?
+    c = Thinker(20, memory=True, judge=True, speak=True, seed=0, back="automatico", prev_io=False, cogmap=False)
+    d = Thinker(20, memory=True, judge=True, speak=True, seed=0, back=True, prev_io=False, cogmap=False)   # + ¿predecesor sostenido?, ¿falló?
     grow = 0 if a.serial else 1
     assert BACK in c.actions and BACK in d.actions
     assert c.Wc.shape[0] == d.Wc.shape[0] == a.Wc.shape[0] + grow

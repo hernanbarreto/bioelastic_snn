@@ -75,8 +75,8 @@ def test_task_sets_keep_the_first_rule_and_learn_the_second_without_cue():
     w = _eval(net, rng, objs, "W", off=40)
     assert a[:, 1].mean() > 0.9 and w[:, 1].mean() > 0.9
     assert w[1:, 1].all()                                   # desde el segundo problema, todo bien
-    assert np.array_equal(net.task_sets.sets[net.task_sets.active].Wc, net.Wc)
-    assert any(np.array_equal(W, s.Wc) for s in net.task_sets.sets)   # congelado: nada cambió
+    assert np.array_equal(net._ts_block(net.task_sets.active)[0], net.Wc)
+    assert any(np.array_equal(W, net._ts_block(k)[0]) for k in range(len(net.task_sets.sets)))   # congelado: nada cambió
 
 
 def test_without_task_sets_the_second_rule_overwrites_the_first():
@@ -146,7 +146,7 @@ def test_expected_size_makes_a_short_chain_partial():
 
 
 def test_cogmap_state_layout_and_size_learning_only_with_plasticity():
-    a = Thinker(20, memory=True, judge=True, speak=True, back=True, seed=0)
+    a = Thinker(20, memory=True, judge=True, speak=True, back=True, cogmap=False, seed=0)
     b = Thinker(20, memory=True, judge=True, speak=True, back=True, cogmap=True, seed=0)
     c = Thinker(20, memory=True, judge=True, speak=True, back=True, cogmap="sin_posicion", seed=0)
     assert b.D_state == a.D_state + 3 + 36 + 12 * (b._n_act + 1) and c.D_state == a.D_state + 3
@@ -169,6 +169,7 @@ def test_judge_candidate_learns_a_target_tied_to_a_structural_position():
     consolida y el modelo interno lo da por fiable; un objetivo que cambia cada vez, no."""
     from bioelastic.thinker import COPY, _key
     net = Thinker(30, memory=True, judge=True, speak=True, back=True, cogmap=True, seed=0)
+    net._open_gate("cogmap", 0, "prueba")                              # (la franja abierta: ver `_on`)
     FIN = 29
 
     def episode(target):
@@ -191,6 +192,7 @@ def test_predecessors_are_seen_only_after_going_back():
     from bioelastic.thinker import BACK, _recall_back
     for back, always in ((True, False), ("automatico", True)):
         net = Thinker(20, memory=True, judge=True, speak=True, back=back, seed=0)
+        net._open_gate("back", 0, "prueba")                            # (la franja abierta: ver `_on`)
         for a, b in ((1, 2), (2, 3)):
             net.observe(a); net.observe(b); net.observe(None)
         f = (2,); bk = _recall_back(net.fast.events, f)
@@ -210,6 +212,7 @@ def test_going_back_from_the_first_keeps_the_focus_and_marks_the_failure():
     consulta falló (distinta de «retrocedí y llegué al primero»). "automatico" no cambia."""
     from bioelastic.thinker import BACK, FOLLOW, _Stay, _recall_back
     net = Thinker(20, memory=True, judge=True, speak=True, back=True, seed=0)
+    net._open_gate("back", 0, "prueba")                                # (la franja abierta: ver `_on`)
     for a, b in ((1, 2), (2, 3)):
         net.observe(a); net.observe(b); net.observe(None)
     f = (1,); bk = _recall_back(net.fast.events, f)
@@ -252,142 +255,3 @@ def test_transitive_inference_with_back_has_no_positional_shortcut():
         H.TASKS[task](W, net, rng, True, cue)
     net.reset(); net.plastic = False
     assert np.mean([_c5_long(net, rng, W) for _ in range(60)]) > 0.95
-
-
-# ---------------------------------------------------------------- F4: neuromoduladores
-def _bm_recall(m, key):
-    from bioelastic.thinker import _recall_events
-    idx, val = _recall_events(m.events, key)
-    return int(idx[np.argmax(val)]) if len(idx) else -1
-
-
-def _bm_problem(m, rng, a, b, regime, T=12):
-    good = a; ok = []
-    m.reset()
-    for t in range(T):
-        if t:
-            ok.append(_bm_recall(m, (a, b)) == good)
-        y = (good if rng.random() < 0.7 else (b if good == a else a)) if regime == "S" else good
-        m.bind((a, b)); m.bind((y,)); m.bind(())
-        if regime == "V" and rng.random() < 0.2:
-            good = b if good == a else a
-    return np.mean(ok)
-
-
-def test_bayes_memory_lets_the_last_binding_win_without_evidence_of_noise():
-    from bioelastic.modulators import BayesMemory
-    m = BayesMemory(20)
-    for k, v in ((1, 5), (1, 6), (2, 7)):                                # A->B' y después A->B
-        m.bind((k,)); m.bind((v,)); m.bind(())
-    assert _bm_recall(m, (1,)) == 6 and _bm_recall(m, (2,)) == 7
-
-
-def test_bayes_memory_tells_noise_from_volatility():
-    """Desenlaces ruidosos y estables (S) contra deterministas y volátiles (V): la memoria
-    estima el ruido (ACh) y la volatilidad (NE) y con eso integra en S (como contar) y se
-    queda con lo último en V."""
-    from bioelastic.modulators import BayesMemory
-    rng = np.random.default_rng(0)
-    m = BayesMemory(200, prior_q=4.0)
-    accS = np.mean([_bm_problem(m, rng, 2 * i, 2 * i + 1, "S") for i in range(40)][10:])
-    nS, vS = m.noise(), m.volatility()
-    accV = np.mean([_bm_problem(m, rng, 2 * i, 2 * i + 1, "V") for i in range(40, 80)][10:])
-    nV, vV = m.noise(), m.volatility()
-    assert nS > 0.2 and nV < 0.1 and vV > vS
-    assert accS > 0.72 and accV > 0.75                                    # «lo último» en S da ~0.70
-
-
-def _harlow_net(**kw):
-    return Thinker(2 * 1200 + 2, memory=True, speak=True, judge=True, max_steps=10, gate=True,
-                   prev_io=True, seed=0, **kw)
-
-
-def test_neuromodulated_harlow_stays_solved_when_frozen():
-    """Harlow sin resultado percibido (`prev_io`) con los canales: congelado en distintos
-    momentos del entrenamiento, el ensayo 2 queda resuelto. La oscilación de la ronda anterior
-    venía del δ de fin de episodio; con el horizonte de un ensayo quedan caídas raras (2 de 320
-    instantáneas en 16 semillas, 27 de 160 con el horizonte del episodio), así que se pide que
-    a lo sumo una instantánea de las seis esté por debajo de 0.95."""
-    import copy
-
-    def snapshots(**nm):
-        net = _harlow_net(modulators=nm or True)
-        rng = np.random.default_rng(0)
-        objs = rng.permutation(2 * 1200)
-        i = 0
-        snaps = []
-        for p in range(300):
-            _harlow(net, rng, [int(objs[2 * i]), int(objs[2 * i + 1])], "W"); i += 1
-            if (p + 1) % 50 == 0:
-                fz = copy.deepcopy(net); fz.reset(); fz.plastic = False
-                acc = []
-                for _ in range(30):
-                    acc.append(_harlow(fz, rng, [int(objs[2 * i]), int(objs[2 * i + 1])], "W", learn=False)[1]); i += 1
-                snaps.append(np.mean(acc))
-        return net, np.array(snaps)
-    net, snaps = snapshots()
-    assert (snaps < 0.95).sum() <= 1 and snaps.mean() >= 0.95, snaps
-    assert net._V is None                                                  # horizonte de un ensayo
-    assert net.modulators.params["epsilon"] < 0.03                         # nada inesperado: poca exploración
-
-
-def test_ach_gain_ignores_outcomes_known_to_be_random():
-    from bioelastic.modulators import Neuromodulators
-    net = _harlow_net(modulators=True)
-    nm = net.modulators
-    net.reset(); net.answer(5, probe=6, explore=False)
-    net._ls = net._fs
-    gains = []
-    for t in range(200):                                                   # mismo estado, desenlace al azar
-        net._ctl_gain = 1.0
-        ok = t % 2 == 0
-        net._out = 5
-        nm.step(5 if ok else 6, None, (-1, 0.0))
-        gains.append(nm.params["lr"] / net.lr)
-    assert gains[0] > 0.9 and gains[-1] < 0.2
-
-
-def test_candidate_ne_is_unexpected_uncertainty_not_noise():
-    """La señal de NE candidata (`ne="inesperada"`): fallos por encima de los esperados. Con un
-    desenlace ruidoso pero estable (acierta el 70 %) la exploración se apaga; cuando la
-    estrategia deja de rendir lo que rendía, sube. La señal por defecto (fiabilidad de la
-    regla) queda alta con el ruido. (La candidata no es el valor por defecto: con ella la
-    transitiva de la batería deja de resolverse en 1 de 3 semillas.)"""
-    rng = np.random.default_rng(0)
-
-    def run(**nm_kw):
-        net = _harlow_net(modulators=nm_kw or True)
-        nm = net.modulators
-        net.reset(); net.answer(5, probe=6, explore=False)
-        net._ls = net._fs
-        ne = []
-        for t in range(700):
-            net._ctl_gain = 1.0; net._out = 5
-            ok = rng.random() < (0.7 if t < 600 else 0.0)                  # ruido estable y, al final, un cambio
-            nm.step(5 if ok else 6, None, (5, 1.0))
-            ne.append(nm.params["ne"])
-        return np.array(ne)
-    ne = run(ne="inesperada", unexplained_gain=0.0)
-    assert ne[0] > 0.8                                                     # contexto nuevo: explora
-    assert ne[300:600].mean() < 0.2                                        # ruido conocido: no explora
-    assert ne[610:640].max() > 0.8                                         # dejó de rendir: explora
-    assert ne[-1] < ne[610:640].max()                                      # y lo nuevo pasa a ser lo esperado
-    assert run()[300:600].mean() > 0.4                                     # por defecto: sigue explorando
-
-
-def test_regret_gives_full_gain_only_when_the_alternative_does_better():
-    from bioelastic.modulators import Neuromodulators
-    net = _harlow_net(modulators=dict(regret=0.15))
-    nm = net.modulators
-    net.reset(); net.answer(5, probe=6, explore=False)
-    net._ls = net._fs
-    for t in range(100):                                                   # la acción elegida acierta la mitad
-        net._ctl_gain = 1.0; net._out = 5
-        nm.step(5 if t % 2 == 0 else 6, None, (-1, 0.0))
-    low = nm.params["lr"] / net.lr
-    net._ctl_gain = 1.0; nm.step(6, None, (-1, 0.0), explained=0.75)       # la alternativa rinde 0.75 > 0.5 + 0.15
-    high = nm.params["lr"] / net.lr
-    net._ctl_gain = 1.0; nm.step(6, None, (-1, 0.0), explained=0.55)       # no rinde bastante más
-    assert low < 0.2 and high == 1.0 and nm.params["lr"] / net.lr < 0.2
-    off = _harlow_net(modulators=True).modulators
-    assert off.regret >= 1.0                                               # por defecto, apagado

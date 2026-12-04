@@ -55,6 +55,9 @@ class TaskSet:
         self.segments = 1         # veces que pasó a regir (popularidad)
         self.trials = 0           # ensayos en que rigió
         self.cues: set = set()    # consignas en que rigió
+        self.owner = None         # (orquesta) la consigna de la que es el control
+        self.origin = None        # (orquesta) el conjunto del que es copia, o None
+        self.explained = False    # (orquesta) explicó con confianza algún desenlace de su consigna
 
 
 class TaskSets:
@@ -75,6 +78,7 @@ class TaskSets:
         self.sets: list[TaskSet] = []
         self.belief: dict = {}             # consigna -> creencia sobre [conjuntos..., nuevo]
         self.active = -1
+        self.act: dict = {}                # (orquesta) consigna -> conjunto que rige en ella
         self.switches = 0
         self.created = 0
         self.cue_trials: dict = {}         # por consigna: ensayos con plasticidad, cambios de conjunto
@@ -182,7 +186,8 @@ class TaskSets:
     def add(self, ts: TaskSet, cue) -> int:
         """Agrega un conjunto: hereda, en la consigna `cue`, la masa de «uno nuevo»."""
         if len(self.sets) >= self.kmax:                  # reciclar el menos popular que no rige
-            pop = [(p, i) for i, p in enumerate(self.popularity()) if i != self.active]
+            busy = set(self.act.values()) | {self.active}
+            pop = [(p, i) for i, p in enumerate(self.popularity()) if i not in busy]
             _, k = min(pop)
             self.sets[k] = ts
             for c, b in self.belief.items():

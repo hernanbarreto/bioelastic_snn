@@ -153,6 +153,21 @@ Aprendizaje, todo local:
     su costo (uno a uno, `reuse`; el ancla sobre la palabra que se dice, `far`), y al cerrar el
     episodio el control imita la trayectoria entera (ver `_traj_step`).
 
+  * Orquesta (`orchestra`, por defecto). Los mecanismos (`prev_io`, `back`, `cogmap`, `task_sets` y el
+    juicio) están encendidos en una sola red, pero cada uno es una *franja por consigna*, cerrada al
+    nacer. El control es modulador y no transmisor (Miller y Cohen, 2001): la consigna decide qué
+    vías participan. Cerrada, la franja no existe para el control de esa consigna (ni acciones, ni
+    señales, ni reglas de crédito); se abre por crédito estructural, como el Go de una franja de
+    PBWM (O'Reilly y Frank, 2006): una franja de señales, si sus señales separan acciones que el
+    control de la consigna confunde, de forma consistente (`_note_alias`); una de acciones, si con
+    ella la búsqueda retrospectiva explica la mayoría de los errores que sin ella no explica
+    (`_probe_open`, el Go exploratorio hecho en la imaginación); el juicio, si el objetivo de los
+    errores sin explicar es una función del estado (`_probe_judge`); los conjuntos de tareas, si el
+    conjunto de la consigna, ya fiable, se contradice con confianza (`_ts_evidence`). Abrir suma
+    términos con pesos en cero, sin tocar lo que la consigna ya sabe y sin tocar otras consignas (el
+    residuo de CompoNet: Malagón et al., 2024). Una consigna nueva arranca con una copia del conjunto
+    que mejor explica sus primeros ensayos, con sus franjas (transferencia sin interferencia).
+
 El controlador ve el *estado* del proceso, no el contenido: decide cómo pensar, no qué
 pensar. (En modo serial ve las palabras alrededor del ancla: el orden es estado del proceso.) No ve un reloj absoluto: sabe qué hizo recién (copia eferente) y qué le devuelve
 la memoria. Con varias consignas, cada señal llega conjugada con la consigna
@@ -398,6 +413,17 @@ def _said(f, q):
     return f.said[:q] + (f.said[q] + 1,) + f.said[q + 1:] if 0 <= q < len(f.said) else f.said
 
 
+class _S(tuple):
+    """Un estado del control, (índices, valores), que además recuerda las señales de todos los
+    mecanismos, también las de franjas cerradas (`full`, índices base) y su consigna: con eso
+    se mide si una franja cerrada habría distinguido lo que el control confunde."""
+
+    def __new__(cls, s, full=(), cue=0):
+        t = super().__new__(cls, s)
+        t.full = tuple(full); t.cue = cue
+        return t
+
+
 def _key(c) -> bytes:
     return np.sort(c[0]).tobytes()
 
@@ -416,12 +442,12 @@ class Thinker:
                  replacing: bool = True,
                  decay: float = 1e-2, mixed: bool | str = "solo", clock: bool = False,
                  lookahead: bool = False, search: str = "guiada", credit: str = "estricto",
-                 task_sets: bool | dict = False, cogmap: bool | str = False, modulators: bool | dict = False,
+                 task_sets: bool | dict = True, cogmap: bool | str = True,
                  context: bool = False,
                  doubt: float = 0.0, explain: str = "refutadas", reg_credit: str = "simple",
-                 reg_reset: str = "cero", prev_io: bool | str = False, back: bool | str = False,
+                 reg_reset: str = "cero", prev_io: bool | str = True, back: bool | str = True,
                  hypercorrect: float = 0.0, neuromod: dict | None = None,
-                 serial: bool | dict = True, emit_credit: bool = True, seed: int = 0,
+                 serial: bool | dict = True, emit_credit: bool = True, orchestra: bool = True, seed: int = 0,
                  say: dict | None = None):
         N = self.N = int(n_symbols)
         self.R = int(registers)
@@ -603,8 +629,33 @@ class Thinker:
             from .cogmap import SizePrior
             self._map_size = SizePrior()               # tamaño típico de un mapa completo
         self.D_base = o
-        # con conjuntos de tareas la consigna no se conjuga: el conjunto que rige la reemplaza
-        self.mixed = mixed if (mixed and self.n_cues > 1 and not task_sets) else False
+        # orquesta (`orchestra`, ver `_on`): cada mecanismo es una franja por consigna, cerrada al
+        # nacer; cerrada no existe para el control de esa consigna. Rangos del estado de cada uno.
+        self.orchestra = bool(orchestra)
+        self._ranges = {}
+        if self.prev_io:
+            self._ranges["prev_io"] = [(self.o_prev, self.o_prev + 10)]
+        if self.back and BACK in self.actions:
+            self._ranges["back"] = [(self.o_back, self.o_map)]     # (sin señales con back="sin_senal")
+        if self.cogmap:
+            self._ranges["cogmap"] = [(self.o_map, self.o_map + 3)] + ([(self.o_pos, self.o_ser)] if self._cm_pos else [])
+        if judge:                                          # JUZGAR y su señal «¿juicio fiable?»
+            self._ranges["judge"] = [(self.o_conf, self.o_conf + 2)] if self.confidence else []
+        self._mech_of = np.full(self.D_base, -1, dtype=np.int64)   # índice base -> mecanismo (-1: núcleo)
+        self._mechs = tuple(self._ranges)
+        for j, m in enumerate(self._mechs):
+            for lo, hi in self._ranges[m]:
+                self._mech_of[lo:hi] = j
+        self._open: dict = {m: set() for m in self._mechs}    # consignas con la franja abierta
+        self._probe = None                                  # franja abierta a prueba (contrafáctico)
+        self._alias: dict = {}                              # (consigna, estado) -> {mecanismo: {código: {acción: n}}}
+        self._expl: dict = {}                               # (consigna, mecanismo) -> [explicados, promedio]
+        self._jtab: dict = {}                               # (consigna, estado del juicio) -> {objetivo: n}
+        self.opened: list = []                              # (episodio, consigna, mecanismo, motivo)
+        self._n_ep = 0
+        # (con la orquesta, también con conjuntos de tareas la consigna se conjuga: cada conjunto es el
+        # control de una consigna; sin ella, el conjunto que rige reemplaza a la consigna)
+        self.mixed = mixed if (mixed and self.n_cues > 1 and (orchestra or not task_sets)) else False
         self._shared = self.mixed != "solo"            # "solo": sólo señales conjugadas con la consigna
         self.D_state = self.D_base * (1 + self.n_cues) if self.mixed else self.D_base
         self.say = BioElasticNet(self.D_content, N, seed=seed, **(say or {}))
@@ -620,34 +671,34 @@ class Thinker:
         # estado ambiguo quede ambiguo y no herede confianza de los vecinos
         self.judge = BioElasticNet(self.D_state, N, seed=seed + 1) if judge else None
         # escritura de registros: pesos iniciales al azar para romper la simetría
-        self.Wr = self.rng.normal(0.0, 1.0, (self.R, 2, self.D_content + self.D_state))
+        # (con la orquesta, el azar de las entradas que agregan los mecanismos sale de otro generador:
+        # con sus franjas cerradas, el escritor nace igual que en la red sin ellos; si no, encender un
+        # mecanismo cambiaba qué convención adoptaba el acarreo decimal con un registro)
+        add = np.zeros(self.D_base, dtype=bool)
+        for m in ("prev_io", "back", "cogmap"):
+            for lo, hi in self._ranges.get(m, ()):
+                add[lo:hi] = True
+        mask = np.concatenate([np.zeros(self.D_content, dtype=bool), np.tile(add, self.D_state // self.D_base)])
+        if not (self.orchestra and mask.any()):
+            self.Wr = self.rng.normal(0.0, 1.0, (self.R, 2, self.D_content + self.D_state))
+        else:
+            self.Wr = np.zeros((self.R, 2, self.D_content + self.D_state))
+            self.Wr[:, :, ~mask] = self.rng.normal(0.0, 1.0, (self.R, 2, int((~mask).sum())))
+            self.Wr[:, :, mask] = np.random.default_rng(seed + 7).normal(0.0, 1.0, (self.R, 2, int(mask.sum())))
         self.Wr0 = np.zeros((self.R, 2))                   # escritura al inicio (reg_reset="escrito")
         self.wv = np.zeros(self.D_state)                   # crítico
         self.plastic = True
         self.decisions = np.zeros(self._n_act, dtype=np.int64)
         self._V = None
         self._ctl_gain = 1.0                               # ganancia de la plasticidad del control
-        self._beh_temp = None                              # temperatura de la conducta (None: la del Thinker)
-        self._beh_eps = None                               # exploración de la conducta (None: epsilon)
         self._trial_td = False                             # TD con horizonte de un ensayo (ver `feedback`)
-        self._decay_td = False                             # la contracción L1 ocurre con el error de predicción (ver `_update`)
         # conjuntos de tareas (`task_sets`, ver `bioelastic.tasksets`): el control que rige
         # se infiere de la estadística de los desenlaces
         self.task_sets = None
         if task_sets:
             from .tasksets import TaskSets
             self.task_sets = TaskSets(**(task_sets if isinstance(task_sets, dict) else {}))
-        # neuromoduladores (`modulators`, ver `bioelastic.modulators`): cada meta-parámetro lo
-        # fija su canal (DA, ACh, NE, 5-HT) con su propia señal local
-        self.modulators = None
-        if modulators:
-            from .modulators import BayesMemory, Neuromodulators
-            kw = dict(modulators) if isinstance(modulators, dict) else {}
-            mem = kw.pop("memory", {})
-            if self.fast is not None and mem is not None:   # None: memoria episódica de siempre
-                self.fast = BayesMemory(N, **mem)
-            self.modulators = Neuromodulators(self, **kw)
-        self._ts_pred = None
+            self._open.setdefault("task_sets", set())
         if self.serial and sc.get("trial_td", False):
             self._trial_td = True                          # TD con horizonte de una respuesta (ver `feedback`)
         if self.fast is not None:
@@ -960,7 +1011,7 @@ class Thinker:
             n += 1; self.expanded += 1
             bk = rbk(focus)
             s = self._state(cue, last, clock, focus, recall, given, reg, None, prev, bk, mapc)
-            allowed = self._allowed(clock, focus, events)
+            allowed = self._allowed(clock, focus, events, cue)
             q = (1.0 - self.epsilon) * self._policy(*s, allowed) + self.epsilon / len(allowed)
             c = self._content(focus, reg=reg)
             forced = beam[i][3].get(s[0].tobytes()) if self.reactive else None
@@ -1014,6 +1065,7 @@ class Thinker:
             self._update(self._r - self._V)
         self.Ec = np.zeros_like(self.Wc); self.Er = np.zeros_like(self.Wr); self.ev = np.zeros_like(self.wv)
         self._V = None; self._r = 0.0
+        self._n_ep += 1
         # registros al empezar: "cero" (versión anterior: valen 0, un valor con significado)
         # o "silencio" (ninguna de sus dos neuronas activa: todavía no se escribió nada)
         self.reg = np.full(self.R, -1 if self.reg_reset == "silencio" else 0, dtype=np.int64)
@@ -1065,11 +1117,33 @@ class Thinker:
                 idx.append(self.o_reg + 2 * b + int(reg[b])); val.append(1.0)
         return np.array(idx, dtype=np.int64), np.array(val, dtype=np.float32)
 
+    def _on(self, m: str, cue) -> bool:
+        """¿La franja del mecanismo `m` está abierta para la consigna? (Sin `orchestra`, todo
+        mecanismo encendido entra en todas las consignas: la versión anterior.)"""
+        if not self.orchestra:
+            return True
+        T = self.task_sets
+        if T is not None and cue is not None:              # la consigna rige con el conjunto de otra
+            k = T.act.get(cue)                             # (congelado, sólo leído): sus franjas
+            if k is not None and T.sets[k].owner is not None and T.sets[k].owner != cue:
+                cue = T.sets[k].owner
+        return m == self._probe or cue in self._open.get(m, ())
+
     def _finish_state(self, idx, cue):
+        """El estado que ve el control de la consigna. Con `orchestra`, las señales de los
+        mecanismos con la franja cerrada no están: con todas cerradas, el estado es el de la red sin
+        los mecanismos. Abrir una franja suma términos con pesos en cero (un residuo, como un módulo
+        nuevo de CompoNet: Malagón et al., 2024); la escala sigue siendo la de siempre, 1/sqrt(señales
+        activas). (Con la escala fijada sólo por el núcleo, para no achicar los términos que ya había,
+        Harlow congelado con `prev_io` caía de 1.00 a 0.91 en el ensayo 2 en adelante.)"""
+        full = idx
+        if self.orchestra and self._mechs:
+            mo = self._mech_of
+            idx = [i for i in idx if mo[i] < 0 or self._on(self._mechs[mo[i]], cue)]
         if self.mixed:                                     # cada señal, también conjugada con la consigna
             idx = (idx if self._shared else []) + [(1 + cue) * self.D_base + i for i in idx]
         idx = np.array(idx, dtype=np.int64)
-        return idx, np.full(len(idx), 1.0 / np.sqrt(len(idx)), dtype=np.float32)
+        return _S((idx, np.full(len(idx), 1.0 / np.sqrt(len(idx)), dtype=np.float32)), full, cue)
 
     def _prev_code(self, toks, prev) -> list:
         """`prev_io`: [0] sin respuesta previa en el episodio; si no, conjugado: ¿`toks`
@@ -1169,7 +1243,7 @@ class Thinker:
             return tuple(focus) + tuple(t for t in item if t not in focus), hold
         return focus, _held(item, i)
 
-    def _allowed(self, clock, focus=None, events=None):
+    def _allowed(self, clock, focus=None, events=None, cue=None):
         """Acciones posibles. En modo serial, el puntero no sigue pasado el final ni retrocede o
         vuelve desde el principio (no hay adónde ir), y sólo se mira a palabras de la oración.
         Fuera del modo serial, RETROCEDER sólo sobre un foco que está en el mapa del episodio
@@ -1182,8 +1256,12 @@ class Thinker:
         acts = self.actions
         if self.back and focus is not None and not isinstance(focus, _Ptr) and BACK in acts:
             evs = events if events is not None else (self.fast.events if self.fast is not None else ())
-            if isinstance(focus, _Stay) or not _in_map(evs, focus):
+            if (isinstance(focus, _Stay) or not _in_map(evs, focus)
+                    or (cue is not None and not self._on("back", cue))):   # (franja cerrada: ver `_on`)
                 acts = acts[acts != BACK]
+        if (cue is not None and JUDGE in acts and not isinstance(focus, _Ptr) and self.orchestra
+                and "judge" in self._ranges and not self._on("judge", cue)):
+            acts = acts[acts != JUDGE]                     # (franja cerrada; en lo serial, FIN siempre)
         if isinstance(focus, _Ptr):
             n, p = len(focus.s), focus.p
             if p >= n:                                     # pasado el final no hay qué seguir ni qué decir
@@ -1216,18 +1294,6 @@ class Thinker:
             # 0.895 / 0.971 / 1.00; sin el actor por TD en esos episodios, 1.00 en la semilla 0.)
             self.Wc += step * self.Ec
         self.Wr += step * self.Er; self.wv += step * self.ev
-        if self._decay_td and self.decay and delta:
-            # Variante descartada en validación (`modulators`, decay="error"): la contracción L1
-            # sólo con error de predicción y con la misma ganancia, sobre las sinapsis elegibles.
-            # En Harlow determinista deja menos caídas del control congelado (1 de 320
-            # instantáneas contra 6 con la contracción en cada decisión; sin contracción, 0), pero
-            # con desenlaces ruidosos la contracción en cada decisión es el filtro que borra lo
-            # que el azar reforzó: sin ella el control congelado en S/V elige mal (0.55-0.75).
-            k = self.decay * self._ctl_gain * min(abs(delta), 1.0)
-            live = np.flatnonzero(np.abs(self.Ec).max(axis=0) > 1e-3)
-            if len(live):
-                W = self.Wc[:, live]
-                self.Wc[:, live] = np.sign(W) * np.maximum(np.abs(W) - k, 0.0)
 
     def _softmax(self, logits):
         z = logits / self.temperature
@@ -1243,7 +1309,7 @@ class Thinker:
     def _decide(self, s_idx, s_val, allowed, explore):
         """Cierra la transición anterior (TD) y elige la acción de control."""
         if self.plastic:
-            if self.decay and not self._decay_td:         # L1 local: sólo sinapsis con presináptica activa
+            if self.decay:                                 # L1 local: sólo sinapsis con presináptica activa
                 W = self.Wc[:, s_idx]
                 self.Wc[:, s_idx] = np.sign(W) * np.maximum(np.abs(W) - self.decay, 0.0)
             V = float(self.wv[s_idx] @ s_val)
@@ -1263,13 +1329,7 @@ class Thinker:
                 self.ev[s_idx] += s_val
         p = self._policy(s_idx, s_val, allowed)
         if explore:
-            # aleatoriedad de la conducta (`modulators`: la fija NE). El aprendizaje y la búsqueda
-            # interna siguen con la temperatura y el piso de exploración del Thinker: los márgenes no
-            # se encogen al explorar menos y la búsqueda sigue considerando las alternativas
-            pb = p if self._beh_temp is None else self._softmax(
-                self.temperature * np.log(np.clip(p, 1e-300, None)) / self._beh_temp)
-            eps = self.epsilon if self._beh_eps is None else self._beh_eps
-            q = (1.0 - eps) * pb + eps / len(allowed)
+            q = (1.0 - self.epsilon) * p + self.epsilon / len(allowed)
             k = int(self.rng.choice(len(allowed), p=q))
         else:
             k = int(np.argmax(p))
@@ -1603,7 +1663,7 @@ class Thinker:
             s_idx, s_val = self._state(cue, last, clock, focus, recall, hold, prev=prev, back=bk)
             if clock == 0:
                 self._fs = (s_idx, s_val)                     # la situación tal como se planteó
-            a = self._decide(s_idx, s_val, self._allowed(clock, focus), explore)
+            a = self._decide(s_idx, s_val, self._allowed(clock, focus, cue=cue), explore)
             self.decisions[a] += 1
             self._path.append(a)
             c_idx, c_val = self._content(focus)
@@ -1691,8 +1751,6 @@ class Thinker:
             self._prev = (int(self._out), bool(ok))
         if self.task_sets is not None and (target is not None or reward is not None):
             self._ts_evidence(target, reward)              # inferencia: también congelado
-        if self.modulators is not None and (target is not None or reward is not None):
-            self._nm_step(target, reward)                  # neuromoduladores: también congelado
 
         if not self.plastic:
             return
@@ -1718,6 +1776,7 @@ class Thinker:
                 r = self.rel.setdefault(self._key, [0, 0])
                 r[0] += int(not wrong); r[1] += 1
             strategy_error = False
+            judged = None                                  # (estado del juicio que explicaría el error)
             if self._traj and self._ser_ep and self.hindsight:
                 # (modo serial con `traj`) cada objetivo extiende la alineación del episodio; el error
                 # es de estrategia si alguna hipótesis lo explica, el ancla sigue desde la mejor y el
@@ -1729,6 +1788,10 @@ class Thinker:
             elif wrong and self.hindsight:
                 self._sol_focus = None
                 paths = self._cached[0] if self._cached is not None else self._search(target)
+                if paths is None:                          # ¿lo explica una franja cerrada? (ver `_probe_open`)
+                    paths = self._probe_open(target)
+                if paths is None:
+                    judged = self._probe_judge(target)
                 if paths is not None:                      # se podía con lo que ya sabe:
                     self._teach_control(paths)             # el error es de estrategia
                     strategy_error = True
@@ -1753,7 +1816,17 @@ class Thinker:
                 # y no ve el estado: juzgar a destiempo es de la estrategia.
                 self._m_outcome("judge", self._js, False)
             conflict = None
-            if not strategy_error:
+            if judged is not None:
+                # el objetivo es una función del estado (ver `_probe_judge`): es del juicio, no falta
+                # conocimiento sobre el contenido. Con la franja cerrada es evidencia para abrirla; con
+                # la franja abierta, el juicio aprende el objetivo en ese estado (marca y captura). Sin
+                # esto, en la transitiva aprendida después de otras consignas, los primeros errores
+                # enseñaban SÍ/NO al conocimiento del contenido y DECIR competía con el juicio (0.415).
+                if not reg_only:
+                    if self._on("judge", cue):
+                        self._correct("judge", judged, target, cue, ep, True)
+                    self._remember(ep, target)
+            elif not strategy_error:
                 # Se corrige al módulo que respondió, sobre lo que tenía delante al responder.
                 # Si respondió la memoria episódica, no hay conocimiento que corregir.
                 last = self._path[-1] if self._path else -1
@@ -1823,7 +1896,10 @@ class Thinker:
                         self._confirm("judge", self._js, target, cue, ep)
                 elif (wrong and self._cm_judge and self.judge is not None and not reg_only
                       and self._path and self._path[-1] in (COPY, EMIT)):
-                    self._judge_candidate(target, cue, ep)
+                    if self._on("cogmap", cue):
+                        self._judge_candidate(target, cue, ep)
+                    else:                                   # franja cerrada: sólo cuenta si el mapa
+                        self._note_alias(self._fs, ("juicio", target))   # habría distinguido el objetivo
                 if (wrong and xs and cause is None and last != JUDGE and self.judge is not None
                         and not reg_only and self._xs_process(target)):
                     # modo serial: ningún significado de palabra explica el objetivo (FIN): el
@@ -1849,7 +1925,7 @@ class Thinker:
                 self._replay()
         self._r += float(reward or 0.0)
         if self._trial_td and self._V is not None and (target is not None or reward is not None):
-            # horizonte de un ensayo (`modulators`, 5-HT): la recompensa de una respuesta se
+            # horizonte de un ensayo (`serial["trial_td"]`): la recompensa de una respuesta se
             # acredita a las decisiones de esa respuesta. Sin esto, el crítico arrastraba valor
             # entre ensayos y el fin arbitrario del episodio daba un δ de -3 al último ensayo en
             # cada problema de Harlow (castigaba la respuesta correcta). Los registros conservan
@@ -2241,7 +2317,7 @@ class Thinker:
                     else:
                         heapq.heappush(heap, (cst, next(tie), "t", f, h, rec(f), a, 0, step, seen | {_fkey(f)}))
                 continue
-            allowed = self._allowed(clock, focus, events)
+            allowed = self._allowed(clock, focus, events, cue)
             q = (1.0 - self.epsilon) * self._policy(*s, allowed) + self.epsilon / len(allowed)
             c = self._content(focus, reg=reg)
             forced = self._forced(s, path)
@@ -2313,7 +2389,7 @@ class Thinker:
                 self.expanded += 1
                 bk = rbk(focus)
                 s = self._state(cue, last, clock, focus, recall, hold, reg, over, prev, bk, mapc)
-                allowed = self._allowed(clock, focus, events)
+                allowed = self._allowed(clock, focus, events, cue)
                 c = self._content(focus, reg=reg)
                 forced = self._forced(s, path)
                 for a in allowed:
@@ -2341,7 +2417,8 @@ class Thinker:
         w0 = self.lr * self._ctl_gain / len(paths)
         for path in paths:
             w = w0 * (self._imitate if path and self._is_ser_state(path[0][0][0]) else 1.0)
-            for (s_idx, s_val), allowed, a in path:
+            for s, allowed, a in path:
+                s_idx, s_val = s
                 p = self._policy(s_idx, s_val, allowed)
                 g = -p; g[list(allowed).index(a)] += 1.0
                 W = self._Wf if fast else self.Wc
@@ -2349,6 +2426,8 @@ class Thinker:
                     keep = self._abstract(s_idx)
                     s_idx, s_val = s_idx[keep], s_val[keep]
                 W[allowed[:, None], s_idx[None, :]] += w * g[:, None] * s_val[None, :]
+                if not fast:
+                    self._note_alias(s, int(a))
 
     def _abstract(self, s_idx):
         """Qué entradas del estado aprenden los pesos rápidos: no la identidad de las palabras que
@@ -2370,6 +2449,118 @@ class Thinker:
                 keep[k] = False
         return keep
 
+    # ------------------------------------------------------------------ orquesta: franjas por consigna
+    def _note_alias(self, s, a):
+        """Crédito estructural de una franja de señales (como la distinción útil de McCallum: una
+        señal entra al estado sólo si separa lo que el estado sin ella confunde). En el estado `s`
+        que ve el control de la consigna se le enseñó la acción `a` (o, con ("juicio", objetivo), el
+        juicio habría tenido que dar ese objetivo: ver `_judge_candidate`); por cada mecanismo con la
+        franja cerrada se cuenta qué acción se enseñó con cada valor de sus señales. Si dos valores
+        piden, cada uno de forma consistente (`capture` veces y 2/3 de las veces), acciones
+        distintas, ese mecanismo distingue lo que la consigna confunde: se abre su franja."""
+        if not (self.orchestra and self.plastic and isinstance(s, _S) and self._mechs):
+            return
+        cue = s.cue
+        closed = [j for j, m in enumerate(self._mechs) if not self._on(m, cue)]
+        if not closed:
+            return
+        d = self._alias.setdefault((cue, s[0].tobytes()), {})
+        mo = self._mech_of
+        for j in closed:
+            m = self._mechs[j]
+            code = tuple(i for i in s.full if mo[i] == j)
+            cnt = d.setdefault(m, {}).setdefault(code, {})
+            cnt[a] = cnt.get(a, 0) + 1
+            if len(d[m]) < 2:
+                continue
+            best = set()
+            for c in d[m].values():
+                k, n = max(c.items(), key=lambda x: x[1])
+                if n >= self.capture and 3 * n >= 2 * sum(c.values()):
+                    best.add(k)
+            if len(best) >= 2:
+                self._open_gate(m, cue, "distingue")
+
+    def _probe_open(self, target):
+        """Crédito estructural de una franja de acciones (el Go exploratorio de PBWM, O'Reilly y
+        Frank, 2006, hecho en la imaginación): un error de la consigna que la búsqueda no explica se
+        vuelve a buscar con la franja abierta a prueba. Se lleva el promedio (tasa 0.1) de cuántos
+        de esos errores explica; si explicó al menos `capture` y la mayoría de los recientes, se
+        abre y el control aprende el camino (la dopamina positiva de PBWM al abrir). Devuelve los
+        caminos si se abrió; si no, None (cerrada, el mecanismo no tuvo ningún efecto)."""
+        if not (self.orchestra and self.plastic) or "back" not in self._ranges:
+            return None
+        cue = self._q[1]
+        if self._on("back", cue) or self._ser_ep:
+            return None
+        self._probe = "back"
+        try:
+            paths = self._search(target)
+        finally:
+            self._probe = None
+        if paths is not None and paths[0][-1][2] not in (COPY, EMIT):
+            # RETROCEDER es una franja de relaciones del mapa del episodio: explica un error si trae
+            # al foco un símbolo que hacia adelante no se alcanza y la respuesta sale de ahí (de la
+            # memoria). Un camino que termina en JUZGAR o DECIR usa lo de atrás como señal para otro
+            # módulo, que también puede aprender sin la franja: en la transitiva, RETROCEDER explicaba
+            # los primeros errores (antes de que el juicio fuera fiable), se abría y el control
+            # aprendía el atajo posicional (orden de 8: 0.8 en una de 3 semillas).
+            paths = None
+        e = self._expl.setdefault((cue, "back"), [0, 0.0])
+        e[1] += 0.1 * (float(paths is not None) - e[1])
+        if paths is None:
+            return None
+        e[0] += 1
+        if e[0] >= self.capture and e[1] >= 0.5:
+            self._open_gate("back", cue, "explica")
+            return paths
+        return None
+
+    def _probe_judge(self, target):
+        """Crédito estructural de la franja del juicio. El juicio responde con una función del
+        estado del proceso (no ve el contenido): explicaría un error que nada explica si, en el estado
+        con que el control respondió (o con el que empezó), el objetivo de los errores sin explicar de
+        la consigna fue siempre el mismo (`capture` veces y 2/3 de las veces), como FIN al final de
+        una cadena o SÍ cuando el foco alcanzó lo sostenido. Se abre como RETROCEDER (`_probe_open`):
+        si explicó al menos `capture` errores y la mayoría de los recientes. Sin esto, con el juicio
+        disponible en todas las consignas, en las tareas de elección el control elegía JUZGAR y se
+        equivocaba (reversión serial: 76 veces, 64 mal), y el juicio competía con DECIR.
+
+        Devuelve el estado del juicio que lo explicaría (o None). Abierta o cerrada, ese error no es
+        de conocimiento del contenido: con la franja abierta se le enseña al juicio en ese estado (ver
+        `feedback`); sin esto, DECIR aprendía SÍ/NO sobre el contenido (dos SÍ seguidos se consolidan)
+        y competía con el juicio (transitiva con compuerta aprendida: 1 de 4 semillas)."""
+        if not (self.orchestra and self.plastic) or "judge" not in self._ranges or self.judge is None:
+            return None
+        cue = self._q[1]
+        if self._ser_ep or (self._path and self._path[-1] == JUDGE):
+            return None                                    # (si respondió el juicio, su crédito es el de siempre)
+        hit = None
+        for st in {id(x): x for x in (getattr(self, "_ls", None), getattr(self, "_fs", None)) if x is not None}.values():
+            js = self._base(st)
+            t = self._jtab.setdefault((cue, js[0].tobytes()), {})
+            t[target] = t.get(target, 0) + 1
+            n = t[target]
+            if hit is None and n >= self.capture and 3 * n >= 2 * sum(t.values()):
+                hit = js
+        if self._on("judge", cue):
+            return hit
+        e = self._expl.setdefault((cue, "judge"), [0, 0.0])
+        e[1] += 0.1 * (float(hit is not None) - e[1])
+        if hit is not None:
+            e[0] += 1
+            if e[0] >= self.capture and e[1] >= 0.5:
+                self._open_gate("judge", cue, "explica")
+        return hit
+
+    def _open_gate(self, m: str, cue, why: str):
+        if cue in self._open[m]:
+            return
+        self._open[m].add(cue)
+        self.opened.append((self._n_ep, cue, m, why))
+        for e in self._pending.get(cue, ()):                # lo que no se explicaba, a repetir
+            e[2] = None
+
     # ------------------------------------------------------------------ mapa cognitivo
     def _judge_candidate(self, target, cue, ep):
         """`cogmap`: respondió la memoria episódica, no había camino al objetivo y no hay
@@ -2381,7 +2572,7 @@ class Thinker:
         nueva del juicio y la da por confirmada (las repeticiones consistentes son la
         evidencia), así la búsqueda retrospectiva ya puede usar JUZGAR en ese estado."""
         js = self._base(self._fs)
-        self._correct("judge", js, target, cue, ep, False)
+        self._correct("judge", js, target, cue, ep, True)     # (el juicio pudo no haber respondido)
         out, _ = self._know(js, self.judge)
         k = ("judge", _key(js))
         if out == target and not self.M.predict(k)[1]:
@@ -2395,45 +2586,127 @@ class Thinker:
         return map_code(events, self._map_size.expected() if self._cm_size else 0)
 
     # ------------------------------------------------------------------ conjuntos de tareas
-    def _ts_bind(self, k: int):
-        ts = self.task_sets.sets[k]
-        self.Wc, self.wv, self.rel, self._pending = ts.Wc, ts.wv, ts.rel, ts.pending
+    # Con la orquesta, un conjunto es el control de UNA consigna (sus columnas del estado conjugado),
+    # no un control compartido entre consignas: compartirlo era la interferencia (C3 en bloques 0.04,
+    # C4 en orden inverso 0.00 en las 3 semillas). Una consigna nueva arranca con una COPIA del
+    # conjunto existente que mejor explica sus primeros ensayos (transferencia) y aprende sólo sobre
+    # su copia: el original no se toca (el residuo de CompoNet aplicado a conjuntos). Conjuntos nuevos
+    # dentro de una consigna (una regla que cambió sin consigna) sólo con su franja abierta (ver
+    # `_ts_evidence`).
+    def _cols(self, cue):
+        if not self.mixed:
+            return slice(0, self.D_state)
+        o = (1 + int(cue)) * self.D_base
+        return slice(o, o + self.D_base)
+
+    def _ts_block(self, k: int):
+        """Pesos (actor, crítico) del conjunto `k`: los vivos si rige en su consigna."""
+        T = self.task_sets; ts = T.sets[k]
+        if T.act.get(ts.owner) == k:
+            c = self._cols(ts.owner)
+            return self.Wc[:, c].copy(), self.wv[c].copy()
+        return ts.Wc, ts.wv
 
     def _ts_switch(self, k: int, cue):
-        """Pasa a regir el conjunto `k`. La transición TD en curso se corta sin repartir
-        crédito: lo que hizo un conjunto no se enseña a otro."""
+        """Pasa a regir, en la consigna `cue`, el conjunto `k` (de la consigna o, congelado, de otra:
+        sólo se lee). La transición TD en curso se corta sin repartir crédito."""
         T = self.task_sets
-        if k != T.active:
+        j = T.act.get(cue)
+        if k != j:
             self.Ec[:] = 0.0; self.ev[:] = 0.0
             self._V = None; self._r = 0.0
-            self._ts_bind(k)
+            c = self._cols(cue)
+            if j is not None and T.sets[j].owner == cue:       # lo aprendido queda en su conjunto
+                T.sets[j].Wc = self.Wc[:, c].copy(); T.sets[j].wv = self.wv[c].copy()
+            Wb, wb = self._ts_block(k)
+            self.Wc[:, c] = Wb; self.wv[c] = wb
+            if not self.mixed:
+                # con una sola consigna, cada conjunto tiene también su fiabilidad por (estado, acción)
+                # y sus errores pendientes (con varias, las claves ya son de la consigna y se comparten
+                # entre los conjuntos de la misma consigna). Compartirlas: Harlow A tras W, 0.70.
+                if j is not None:
+                    T.sets[j].rel, T.sets[j].pending = self.rel, self._pending
+                self.rel, self._pending = T.sets[k].rel, T.sets[k].pending
+            T.act[cue] = k
         T.activate(k, cue, self.plastic)
 
-    def _ts_new(self, cue) -> int:
+    def _ts_new(self, cue, origin=None) -> int:
+        """Un conjunto propio de la consigna: copia de `origin`, o el control con que nace la
+        consigna (el primero) o pesos nuevos (los siguientes)."""
         from .tasksets import TaskSet
-        Wc, wv = self.task_sets.init_weights(self.Wc, self.wv)
-        return self.task_sets.add(TaskSet(Wc, wv), cue)
+        T = self.task_sets
+        c = self._cols(cue)
+        if origin is None and any(ts.owner == cue for ts in T.sets) and T.act.get(cue) is not None:
+            # un conjunto nuevo dentro de la consigna (la regla cambió) arranca como copia del que regía:
+            # lo que las dos reglas comparten (qué ítem enfocar, emitir) no se vuelve a aprender y el
+            # original no se toca. Desde cero (versión anterior), Harlow A tras W quedaba en 0.725 en la
+            # semilla 0 (A todavía aprendiendo al final: 0.85 en los ensayos 2-6); con la copia, 1.00 en
+            # las semillas 0-4 y W 0.975.
+            Wb, wb = (x.copy() for x in self._ts_block(T.act[cue]))
+            k = T.add(TaskSet(Wb, wb), cue)
+            T.sets[k].owner = cue
+            return k
+        if origin is not None:
+            Wb, wb = (x.copy() for x in self._ts_block(origin))
+        elif not any(ts.owner == cue for ts in T.sets):
+            Wb, wb = self.Wc[:, c].copy(), self.wv[c].copy()
+            if not T.sets and not self.mixed:              # el control con que nace: su fiabilidad
+                k = T.add(TaskSet(Wb, wb, self.rel, self._pending), cue)
+                T.sets[k].owner = cue
+                return k
+        else:
+            Wb, wb = np.zeros_like(self.Wc[:, c]), np.zeros_like(self.wv[c])
+        k = T.add(TaskSet(Wb, wb), cue)
+        T.sets[k].owner = cue; T.sets[k].origin = origin
+        if origin is not None:                             # la copia trae las franjas con que se aprendió
+            o = T.sets[origin].owner
+            for m, cs in self._open.items():
+                if o in cs and cue not in cs:
+                    self._open_gate(m, cue, "copia")
+        return k
+
+    def _ts_choose(self, cue) -> int:
+        """El conjunto más probable entre los que la consigna puede usar: los suyos; los de otras
+        consignas mientras ninguno de los suyos explicó con confianza un desenlace (transferencia);
+        y uno nuevo si su franja está abierta o todavía no tiene ninguno. Con plasticidad, elegir
+        uno de otra consigna crea la copia propia."""
+        T = self.task_sets
+        b = T._vec(cue).copy()
+        K = len(T.sets)
+        own = [k for k in range(K) if T.sets[k].owner == cue]
+        known = any(T.sets[k].explained for k in own)
+        ok = np.zeros(K + 1, dtype=bool)
+        for k in range(K):
+            ok[k] = T.sets[k].owner == cue or (not known and T.sets[k].origin is None)
+        ok[K] = (self.plastic and (not own or self._on("task_sets", cue))) or K == 0   # (K == 0: el control con que nace)
+        if not ok.any():
+            return T.act.get(cue, own[0] if own else 0)
+        b[~ok] = -1.0
+        k = int(np.argmax(b))
+        if k == K:
+            return self._ts_new(cue)
+        if T.sets[k].owner != cue and self.plastic:
+            k2 = self._ts_new(cue, origin=k)
+            bb = T._vec(cue); bb[k2] += bb[k]; bb[k] = 0.0        # la creencia pasa a la copia
+            T.belief[cue] = bb / bb.sum()
+            return k2
+        return k
 
     def _ts_begin(self, cue):
         """Antes de responder: transición de la creencia y el conjunto más probable."""
         T = self.task_sets
-        if not T.sets:                                     # el control con el que nació
-            from .tasksets import TaskSet
-            T.add(TaskSet(self.Wc, self.wv, self.rel, self._pending), cue)
-            T.active = 0
         T.predict(cue)
-        k = T.choose(cue, allow_new=self.plastic)
-        if k == len(T.sets):
-            k = self._ts_new(cue)
-        self._ts_switch(k, cue)
+        self._ts_switch(self._ts_choose(cue), cue)
 
     def _ts_rollout(self, k: int, ep) -> tuple:
         """Simulación sin efectos de la política más probable del conjunto `k` en el ensayo
-        `ep` (con el modelo interno, como la búsqueda). Devuelve (respuesta, confianza): la
-        confianza es la probabilidad del paso más dudoso; respuesta -1 si el camino no lleva
-        a nada establecido."""
+        `ep` (con el modelo interno, como la búsqueda), puesta en las columnas de la consigna del
+        ensayo. Devuelve (respuesta, confianza): la confianza es la probabilidad del paso más
+        dudoso; respuesta -1 si el camino no lleva a nada establecido."""
         self.task_sets.simulated += 1
-        return self._rollout(self.task_sets.sets[k].Wc, ep)
+        W = self.Wc.copy()
+        W[:, self._cols(ep[1])] = self._ts_block(k)[0]
+        return self._rollout(W, ep)
 
     def _rollout(self, Wc, ep) -> tuple:
         # la confianza de una predicción no depende de cuánto se esté explorando: temperatura 1
@@ -2461,7 +2734,7 @@ class Thinker:
             while True:
                 bk = rbk(focus)
                 s = self._state(cue, last, clock, focus, recall, hold, reg, None, prev, bk, mapc)
-                allowed = self._allowed(clock, focus, events)
+                allowed = self._allowed(clock, focus, events, cue)
                 p = self._policy(*s, allowed)
                 j = int(np.argmax(p)); conf = min(conf, float(p[j]))
                 a = int(allowed[j])
@@ -2479,7 +2752,13 @@ class Thinker:
 
     def _ts_evidence(self, target, reward):
         """Tras el desenlace: verosimilitud de cada conjunto (simulación interna), creencia
-        y, si cambió el más probable, cambio de conjunto (o uno nuevo) antes de aprender."""
+        y, si cambió el más probable, cambio de conjunto (o uno nuevo) antes de aprender.
+
+        Franja de la consigna (crédito estructural, como `_probe_open`): un conjunto nuevo dentro
+        de la consigna sólo hace falta si la regla cambió sin consigna, y la evidencia es que su
+        conjunto, que ya fue fiable (`rho` >= `say_sure`), predijo con confianza y se equivocó. Se lleva el promedio (tasa 0.1) de esas
+        contradicciones; con al menos `capture` y la mayoría de los ensayos recientes, se abre.
+        Cerrada, y con la consigna ya en su conjunto, no hay ningún efecto (ni la ganancia)."""
         T = self.task_sets
         if target is None:                                 # sólo recompensa: el objetivo es lo
             target = self._out if (reward or 0.0) > 0 else None   # respondido, si fue premiado
@@ -2487,51 +2766,37 @@ class Thinker:
         cue = self._q[1]
         K = len(T.sets)
         lik = np.full(K + 1, 0.5)
-        act = T.active
+        act = T.act.get(cue, T.active)
         out, conf = self._ts_rollout(act, ep)
-        self._ts_pred = (out, conf)
         lik[act] = T.likelihood(act, out, conf, target)
+        if lik[act] >= T.explained and T.sets[act].owner == cue:
+            T.sets[act].explained = True
+        own = [k for k in range(K) if T.sets[k].owner == cue]
+        known = any(T.sets[k].explained for k in own)
         if lik[act] < T.explained:                         # no lo explicó: se vigila al resto
             for k in range(K):
-                if k != act:
+                if k != act and (T.sets[k].owner == cue or (not known and T.sets[k].origin is None)):
                     o, c = self._ts_rollout(k, ep)
                     lik[k] = T.likelihood(k, o, c, target)
+        if self.plastic and self.orchestra and target is not None and not self._on("task_sets", cue):
+            e = self._expl.setdefault((cue, "task_sets"), [0, 0.0])
+            # (la regla tiene que haber sido fiable: con un conjunto que todavía aprende, sus
+            # predicciones confiadas también fallan, y la franja se abría en el problema 6-16 de W)
+            ts_ = T.sets[act]
+            ts_.reliable = getattr(ts_, "reliable", False) or ts_.rho >= self.say_sure   # (alguna vez fiable)
+            hit = out >= 0 and conf >= T.confident and out != target and ts_.reliable
+            e[1] += 0.1 * (float(hit) - e[1])
+            e[0] += int(hit)
+            if e[0] >= self.capture and e[1] >= 0.5:
+                self._open_gate("task_sets", cue, "contradice")
         if self.plastic:
             T.learn_rho(act, out, conf, target)
             T.sets[act].trials += 1
         T.update(cue, lik)
-        k = T.choose(cue, allow_new=self.plastic)
-        if k == K:
-            k = self._ts_new(cue)
+        k = self._ts_choose(cue)
         self._ts_switch(k, cue)
         T.count(cue, k, self.plastic)
-        self._ctl_gain = T.gain(cue)
-
-    # ------------------------------------------------------------------ neuromoduladores
-    def _nm_step(self, target, reward):
-        """Tras el desenlace y antes de aprender: los canales fijan los meta-parámetros del
-        ensayo. La predicción del control es la de su política más probable (la misma
-        simulación que usan los conjuntos de tareas, si están)."""
-        if self.task_sets is not None and self._ts_pred is not None:
-            pred = self._ts_pred
-        else:
-            self._ctl_gain = 1.0
-            pred = self._rollout(self.Wc, self._episode())
-        if target is None:
-            target = self._out if (reward or 0.0) > 0 else None
-        explained = 0.0
-        if (self.plastic and target is not None and self._out != target and self.hindsight
-                and self._cached is None and self.modulators.control):
-            # ¿el error tiene una explicación fiable? (la búsqueda retrospectiva, que el resto
-            # de `feedback` reutiliza): un error de estrategia con un camino fiable no es ruido
-            paths = self._search(int(target))
-            self._cached = [paths]
-            if paths is not None:
-                (sl, _), _, al = paths[0][-1]
-                ok, n = self.rel.get((sl.tobytes(), al), (0, 0))
-                explained = (ok + 1.0) / (n + 2.0)
-        self.modulators.step(target, reward, pred, explained)
-        self._ts_pred = None
+        self._ctl_gain = T.gain(cue) if (not self.orchestra or self._on("task_sets", cue)) else 1.0
 
     def stats(self) -> dict:
         if self.task_sets is not None:

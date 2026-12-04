@@ -15,7 +15,6 @@ Grupos
        mezcladas, ablaciones y control con sólo premisas.
   f3   `back` sin daño: batería C0-C6 en multitarea (mezclada y en bloques), diagnóstico del
        atajo posicional en la transitiva y relación inversa en la línea.
-  f4   neuromoduladores: regímenes S/V de Harlow y Harlow congelado; f4v, validación.
 
   Cada condición terminada queda en results/razonamiento3_<grupo>.parts.json y se salta al
   volver a correr (resiste reinicios); al final se escriben el CSV y el JSON del grupo.
@@ -422,227 +421,12 @@ def group_f3():
     st.finish()
 
 
-# ---------------------------------------------------------------- F4: neuromoduladores
-NM = {}                                                    # constantes elegidas en validación (f4v)
-NM_KEYS = ("rate", "forget", "sure", "epsilon", "decay", "capture", "lr", "temperature", "volatility", "noise")
-
-
-# la señal de NE candidata (no es el valor por defecto, ver `group_f4`): incertidumbre inesperada,
-# sin el término de errores sin explicación, y aprender del arrepentimiento
-NE_NEW = dict(ne="inesperada", unexplained_gain=0.0, regret=0.15)
-
-
-def _traced_reset(self):
-    """`reset` que antes deja en `self.trace` la media de los meta-parámetros del episodio.
-    Es un método ligado (no una clausura): `copy.deepcopy` lo liga a la copia, así una
-    instantánea congelada no reinicia la red original."""
-    tr = self.modulators.trace
-    if tr:
-        self.trace.append({k: float(np.mean([t[k] for t in tr])) for k in NM_KEYS})
-        self.modulators.trace = []
-    type(self).reset(self)
-
-
-def make_nm(nm=None, **over):
-    """Thinker con los 7 meta-parámetros regulados por neuromoduladores. Para medir, cada
-    episodio deja en `net.trace` la media de los meta-parámetros que fijaron los canales."""
-    import types
-    nm = dict(NM) if nm is None else nm
-    base = make(modulators=(nm or True), **over)
-
-    def mk(seed, n):
-        net = base(seed, n)
-        net.trace = []
-        net.modulators.keep_trace = True
-        net.reset = types.MethodType(_traced_reset, net)
-        return net
-    return mk
-
-
-def harlow_stability(mk, P=800, seeds=SEEDS, cps=(0, 10, 25, 50, 100, 200, 300, 400, 600, 800)):
-    """F2.5 de la ronda anterior: Harlow por la compuerta, sin resultado percibido (`prev_io`),
-    instantáneas congeladas; ensayo 2 sobre 50 problemas nuevos en cada instantánea."""
-    cur, rest, on = M.run_curve(mk, lambda i: ("objeto", 0), P, list(cps), [("W", "objeto", 0)], seeds=seeds,
-                                perceive=False)
-    return cur["W"], on
-
-
-def report_stability(log, name, label, arr, cps, start=50):
-    m, sd = ms(arr)
-    for j, c in enumerate(cps):
-        log.row(name, label, f"instantánea tras {c} problemas", "ensayo 2", float(m[j]), float(sd[j]), len(arr))
-    after = arr[:, list(cps).index(start):]
-    log.row(name, label, f"instantáneas desde {start}", "mínimo por semilla", float(after.min(1).mean()),
-            float(after.min(1).std()), len(arr))
-    log.row(name, label, f"instantáneas desde {start}", "instantáneas < 0.95 (cantidad)",
-            float((after < 0.95).sum()), 0.0, len(arr))
-    return dict(checkpoints=list(cps), trial2_mean=m, trial2_sd=sd, per_seed=arr,
-                min_after=after.min(1), dips=int((after < 0.95).sum()))
-
-
-def group_f4():
-    """Meta-parámetros por neuromoduladores. F4.1 regímenes S/V; F4.2 Harlow congelado; F4.3
-    anillo y FIN con preguntas de aprendizaje; F4.4 batería C0-C6 con `back`.
-
-    «candidata»: NE del control = incertidumbre inesperada (+ aprender del arrepentimiento),
-    elegida en validación (`group_f4w`) por lo que mejora en línea, pero que deja de resolver
-    C5 en 1 de 3 semillas (F4.4): no es el valor por defecto."""
-    from bioelastic.metalearning import PARAMS
-    st = Store("f4")
-    P = 3000
-    plus = ("exito", "sorpresa", "td", "novedad", "persistencia")
-    C1 = "candidata: NE = incertidumbre inesperada + arrepentimiento"
-    C0 = "candidata: NE = incertidumbre inesperada, sin arrepentimiento"
-    conds = [("valores fijos a mano (Thinker, tasa 1)", make()),
-             ("tasa fija 0.15", M.make_meta(fixed={"rate": 0.15})),
-             ("tasa fija 0.3", M.make_meta(fixed={"rate": 0.3})),
-             ("ronda anterior: los 7 aprendidos por perturbación", M.make_meta(meta=tuple(PARAMS), signals=plus)),
-             ("neuromoduladores: los 7 adaptativos", make_nm()),
-             ("ablación: sin memoria bayesiana (tasa 1)", make_nm(dict(NM, memory=None))),
-             ("ablación: sólo la memoria bayesiana (control con valores fijos)", make_nm(dict(NM, control=False))),
-             ("ablación: horizonte del episodio (5-HT sin acortar)", make_nm(dict(NM, horizon="episodio"))),
-             (C1, make_nm(dict(NM, **NE_NEW))), (C0, make_nm(dict(NM, **dict(NE_NEW, regret=2.0))))]
-    for label, mk in conds:
-        st.run("F4.1 " + label, lambda log, mk=mk, label=label: M.report_regimes(
-            log, "F4.1 harlow S/V, todo aprende", label, M.run_regimes(mk, P, pretrain=100)))
-    s15 = st.get("F4.1 tasa fija 0.15"); s10 = st.get("F4.1 valores fijos a mano (Thinker, tasa 1)")
-    s03 = st.get("F4.1 tasa fija 0.3")
-
-    def oracle(log):
-        best_s = [max(a, b, c) for a, b, c in zip(s15["S"]["frozen"], s10["S"]["frozen"], s03["S"]["frozen"])]
-        best_v = [max(a, b, c) for a, b, c in zip(s15["V"]["frozen"], s10["V"]["frozen"], s03["V"]["frozen"])]
-        both = [(a + b) / 2 for a, b in zip(best_s, best_v)]
-        log.row("F4.1 harlow S/V, todo aprende", "óptimo por régimen (mejor tasa fija de cada uno, oráculo)",
-                "congelado", "elige el premiado, promedio S y V", float(np.mean(both)), float(np.std(both)), len(both))
-        return dict(S=best_s, V=best_v, both=both)
-    st.run("F4.1 óptimo por régimen", oracle)
-    cps = (0, 10, 25, 50, 100, 200, 300, 400, 600, 800)
-    for label, mk in (("ronda anterior (prev_io)", make(gate=True, prev_io=True)),
-                      ("neuromoduladores", make_nm(gate=True, prev_io=True)),
-                      ("ablación: horizonte del episodio", make_nm(dict(NM, horizon="episodio"), gate=True, prev_io=True)),
-                      ("ablación: sin temperatura de conducta (NE sólo en epsilon)",
-                       make_nm(dict(NM, temp=(1.0, None)), gate=True, prev_io=True)),
-                      (C1, make_nm(dict(NM, **NE_NEW), gate=True, prev_io=True)),
-                      (C0, make_nm(dict(NM, **dict(NE_NEW, regret=2.0)), gate=True, prev_io=True))):
-        st.run("F4.2 " + label, lambda log, mk=mk, label=label: report_stability(
-            log, "F4.2 harlow congelado (prev_io, sin resultado percibido)", label, harlow_stability(mk, cps=cps)[0], cps))
-    # F4.3 con el control modulado: cierre del anillo y FIN con preguntas de aprendizaje (F2)
-    tests = (("L=8 (más largo que lo entrenado)", dict(L=8)), ("R=1 (cada relación observada una vez)", dict(R=1)))
-    for label, over in (("back + cogmap (F2)", dict(back=True, cogmap=True)),
-                        ("back + cogmap + neuromoduladores", dict(back=True, cogmap=True, modulators=(dict(NM) or True))),
-                        ("ablación: horizonte del episodio", dict(back=True, cogmap=True, modulators=dict(NM, horizon="episodio"))),
-                        (C1, dict(back=True, cogmap=True, modulators=dict(NM, **NE_NEW)))):
-        st.run("F4.3 anillo | " + label, lambda log, over=over, label=label: M.report_line(
-            log, "F4.3 anillo con preguntas de aprendizaje", label,
-            M.run_line(make(n_cues=4, **over), F2_B, struct="anillo", perceive=True, tests=tests), 50))
-        st.run("F4.3 FIN | " + label, lambda log, over=over, label=label: M.report_line(
-            log, "F4.3 línea con FIN y preguntas de aprendizaje", label,
-            M.run_line(make(n_cues=4, **over), F2_B, struct="linea", perceive=True, use_end=True, queries=(2, 3),
-                       tests=(tests[0],)), 50))
-    # F4.4 batería C0-C6 con back (F3), con el RETROCEDER que deja el foco
-    for label, over in (("back + neuromoduladores", dict(back=True, modulators=(dict(NM) or True))),
-                        ("back", dict(back=True)),
-                        (C1, dict(back=True, modulators=dict(NM, **NE_NEW)))):
-        name = {"back": "back (sin neuromoduladores)", C1: "back + " + C1}.get(label, label)
-        st.run("F4.4 batería | " + label, lambda log, over=over, name=name: report_battery(
-            log, "F4.4 batería C0-C6, multitarea mezclada", name, run_battery(over)))
-    st.finish()
-
-
-def group_f4v():
-    """Validación (semillas 10-12) de las constantes de los canales: régimen S/V (1500
-    problemas) y estabilidad de Harlow congelado (400 problemas). Las del control (temperatura
-    mínima, n0) no cambian estas medidas (la memoria decide el régimen S/V y Harlow queda en
-    1.00 con todas); de la memoria se elige prior_q=1.0 y phi=0.02, que son los valores por
-    defecto de `BayesMemory`. (Una validación anterior, con la causa «otro» recibiendo parte
-    del ruido y volatilidades hasta 0.4 en la grilla, dio 0.796 en S/V.)"""
-    st = Store("f4v")
-    grid = [dict(memory=dict(prior_q=2.0)), dict(memory=dict(prior_q=1.0)), dict(memory=dict(prior_q=4.0)),
-            dict(memory=dict(prior_q=2.0, phi=0.01)), dict(memory=dict(prior_q=2.0, phi=0.04)),
-            dict(memory=dict(prior_q=2.0), temp=(0.25, None)), dict(memory=dict(prior_q=2.0), n0=20.0)]
-    for g in grid:
-        name = json.dumps(g)
-
-        def fn(log, g=g, name=name):
-            sm = M.report_regimes(log, "F4v harlow S/V", name, M.run_regimes(make_nm(g), 1500, seeds=VAL_SEEDS,
-                                                                                pretrain=100))
-            arr, _ = harlow_stability(make_nm(g, gate=True, prev_io=True), P=400, seeds=VAL_SEEDS,
-                                      cps=(25, 50, 100, 200, 300, 400))
-            st_ = report_stability(log, "F4v harlow congelado", name, arr, (25, 50, 100, 200, 300, 400))
-            score = float(np.mean(sm["frozen_mean_SV"])) + 0.5 * float(np.mean(st_["min_after"]))
-            log.row("F4v resumen", name, "validación", "S/V + 0.5 x mínimo de Harlow", score, 0.0, len(VAL_SEEDS))
-            return dict(sv=sm["frozen_mean_SV"], harlow_min=st_["min_after"], score=score)
-        st.run(name, fn)
-    st.finish()
-
-
-def group_f4w():
-    """Validación (semillas 10-12) de dos decisiones del control modulado. Cada condición
-    lleva la especificación completa (no depende de los valores por defecto).
-
-    NE: fiabilidad de la regla + errores sin explicación (primera versión: con ruido estable o
-    preguntas imposibles NE queda alta para siempre y la conducta en línea sortea) contra
-    incertidumbre inesperada (fallos por encima de los esperados), con y sin el término de
-    errores sin explicación, ganancia, zona muerta y tasa.
-    Contracción L1 del control: en cada decisión con el nivel que fija 5-HT ("paso", versión
-    anterior), sólo con error de predicción ("error") o en cada decisión con el nivel que fija
-    NE ("ne").
-    Arrepentimiento (`regret`): aprender a pleno de un error cuando el camino que habría
-    acertado rinde más que lo elegido por al menos esa ventaja (2.0 = apagado).
-    Medidas: régimen S/V en línea y congelado (1500 problemas), mínimo de Harlow congelado
-    (400 problemas) y, para las finalistas, anillo y FIN con preguntas de aprendizaje (400
-    bloques, con el RETROCEDER que deja el foco).
-
-    Resultado: con el congelado de S/V entero (0.814) la mejor en línea es NE inesperada, sin
-    el término de errores sin explicación, contracción "paso" y arrepentimiento 0.15 (0.754
-    contra 0.687 de la primera versión; cierre del anillo en línea 0.98 contra 0.41). Las
-    variantes con menos contracción o menos exploración dejan el control congelado de S/V mal
-    en una semilla (0.55-0.75). Esa candidata no quedó por defecto: en la batería C0-C6 con
-    semillas de prueba deja la transitiva (C5) en 0.81 +- 0.27 (`group_f4`, F4.4)."""
-    st = Store("f4w")
-    off = 2.0                                  # arrepentimiento apagado (ninguna ventaja llega a 2)
-    old = dict(ne="fiabilidad", unexplained_gain=4.0, decay="paso", regret=off)
-    new = dict(ne="inesperada", unexplained_gain=0.0, decay="paso", regret=off)
-    err = dict(ne="inesperada", unexplained_gain=0.0, decay="error", regret=off)
-    fin = dict(ne="inesperada", unexplained_gain=0.0, decay="paso", regret=0.15)
-    grid = [old, dict(ne="inesperada", unexplained_gain=4.0, decay="paso", regret=off),
-            dict(ne="inesperada", unexplained_gain=4.0, decay="paso", ne_gain=2.0, regret=off), new, dict(new, ne_gain=8.0),
-            dict(new, ne_floor=0.05), dict(new, ne_floor=0.1), dict(new, beta=0.02), err,
-            dict(old, decay="error"), fin, dict(fin, regret=0.05), dict(fin, regret=0.3), dict(old, regret=0.15),
-            dict(fin, decay="error"), dict(fin, decay="ne"), dict(fin, decay="ne", regret=0.3), dict(new, decay="ne")]
-    for g in grid:
-        name = json.dumps(g)
-
-        def fn(log, g=g, name=name):
-            sm = M.report_regimes(log, "F4w harlow S/V", name, M.run_regimes(make_nm(g), 1500, seeds=VAL_SEEDS,
-                                                                                pretrain=100))
-            arr, _ = harlow_stability(make_nm(g, gate=True, prev_io=True), P=400, seeds=VAL_SEEDS,
-                                      cps=(25, 50, 100, 200, 300, 400))
-            st_ = report_stability(log, "F4w harlow congelado", name, arr, (25, 50, 100, 200, 300, 400))
-            online = float(np.mean(sm["S"]["online_last_third"]) + np.mean(sm["V"]["online_last_third"])) / 2
-            frozen = float(np.mean(sm["frozen_mean_SV"]))
-            score = frozen + online + 0.5 * float(np.mean(st_["min_after"]))
-            log.row("F4w resumen", name, "validación", "S/V en línea (promedio S y V)", online, 0.0, len(VAL_SEEDS))
-            log.row("F4w resumen", name, "validación", "S/V congelado + en línea + 0.5 x mínimo de Harlow", score, 0.0,
-                    len(VAL_SEEDS))
-            return dict(sv=sm["frozen_mean_SV"], online=online, harlow_min=st_["min_after"], score=score)
-        st.run(name, fn)
-    tests = (("L=8 (más largo que lo entrenado)", dict(L=8)),)
-    for g in (old, new, err, fin, dict(fin, decay="error")):
-        name = json.dumps(g)
-        over = dict(back=True, cogmap=True, modulators=dict(g))
-        st.run("anillo " + name, lambda log, over=over, name=name: M.report_line(
-            log, "F4w anillo con preguntas de aprendizaje", name,
-            M.run_line(make(n_cues=4, **over), 400, seeds=VAL_SEEDS, struct="anillo", perceive=True, tests=tests), 50))
-        st.run("FIN " + name, lambda log, over=over, name=name: M.report_line(
-            log, "F4w línea con FIN y preguntas de aprendizaje", name,
-            M.run_line(make(n_cues=4, **over), 400, seeds=VAL_SEEDS, struct="linea", perceive=True, use_end=True,
-                       queries=(2, 3), tests=tests), 50))
-    st.finish()
+# (F4, neuromoduladores: `modulators` se borró del código en la orquesta: chocaba solo en la
+# batería C0-C6 en orden inverso y no tiene contrafáctico por episodio con que abrir su franja.)
 
 
 # ---------------------------------------------------------------- F5: todo encendido
-OLD = dict(prev_io=False, back=False, task_sets=False, cogmap=False, modulators=False)   # defaults de la v0.3
+OLD = dict(prev_io=False, back=False, task_sets=False, cogmap=False)   # defaults de la v0.3
 
 
 def hard_cases(over, seeds=SEEDS, n=3000):
@@ -774,7 +558,7 @@ def group_f5():
     st.finish()
 
 
-GROUPS = {"f1": group_f1, "f1v": group_f1v, "f2": group_f2, "f3": group_f3, "f4": group_f4, "f4v": group_f4v, "f4w": group_f4w, "f5": group_f5}
+GROUPS = {"f1": group_f1, "f1v": group_f1v, "f2": group_f2, "f3": group_f3, "f5": group_f5}
 
 
 def main():
