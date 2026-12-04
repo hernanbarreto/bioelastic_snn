@@ -401,12 +401,10 @@ def _compare(name: str, got: dict):
 # el de main df34ea8). La proyección con ace por defecto (continuo3) también cambia cortex_deep y
 # cortex_wide; back encendido por defecto y la búsqueda sin ciclos ni nodos repetidos (red única)
 # cambian thinker. Ningún otro escenario cambia.
-_GOLDEN_PENDIENTE = pytest.mark.xfail(strict=True, reason="golden pendiente: center, serial, back y ace por defecto")
 
 
 def _marcar(nombres):
-    return [pytest.param(n, marks=_GOLDEN_PENDIENTE) if n in ("cortex_deep", "cortex_wide", "thinker") else n
-            for n in nombres]
+    return list(nombres)
 
 
 @pytest.mark.parametrize("name", _marcar(sorted(SCENARIOS)))

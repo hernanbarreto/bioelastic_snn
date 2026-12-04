@@ -1,0 +1,13 @@
+sistema,plan,n,caso,media,desvio,por_semilla,ms_cpu_por_episodio
+back_sin_senal,inverso,3000,"C0 f(x), todos los x",1.0,0.0,1.000,3.424
+back_sin_senal,inverso,3000,"C1 v nunca compuesto, 1-2 saltos",0.05,0.0,0.050,3.424
+back_sin_senal,inverso,3000,"C1 v nunca compuesto, 3-4 saltos",0.03,0.0,0.030,3.424
+back_sin_senal,inverso,3000,C2 x nunca compuesto,0.875,0.0,0.875,3.424
+back_sin_senal,inverso,3000,C3 5-8 saltos,1.0,0.0,1.000,3.424
+back_sin_senal,inverso,3000,"C3 5-8 saltos, 16 distractores + 8 ruidos",1.0,0.0,1.000,3.424
+back_sin_senal,inverso,3000,"C3 3 saltos, orden reverso",1.0,0.0,1.000,3.424
+back_sin_senal,inverso,3000,"C3 3 saltos, hecho corregido",1.0,0.0,1.000,3.424
+back_sin_senal,inverso,3000,"C3 3 saltos, distractores que apuntan a la cadena",1.0,0.0,1.000,3.424
+back_sin_senal,inverso,3000,C4 x nunca compuesto,1.0,0.0,1.000,3.424
+back_sin_senal,inverso,3000,"C5 orden de 8, distancia >= 4",1.0,0.0,1.000,3.424
+back_sin_senal,inverso,3000,C6 5 eventos,1.0,0.0,1.000,3.424
