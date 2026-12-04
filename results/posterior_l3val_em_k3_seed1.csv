@@ -1,0 +1,102 @@
+prueba,variante,semilla,metrica,valor,referencia,nota
+l3val,em_k3,1,curva regla con código-oráculo: exacta n=3 ep=1000,0.0667,,"300 episodios, código = mejor biyección actual"
+l3val,em_k3,1,curva regla con código-oráculo: exacta n=3 ep=2000,0.3100,,"300 episodios, código = mejor biyección actual"
+l3val,em_k3,1,curva regla con código-oráculo: exacta n=3 ep=3000,0.6600,,"300 episodios, código = mejor biyección actual"
+l3val,em_k3,1,curva regla con código-oráculo: exacta n=3 ep=4000,0.9167,,"300 episodios, código = mejor biyección actual"
+l3val,em_k3,1,curva regla con código-oráculo: exacta n=3 ep=5000,0.9500,,"300 episodios, código = mejor biyección actual"
+l3val,em_k3,1,curva regla con código-oráculo: exacta n=3 ep=6000,0.9733,,"300 episodios, código = mejor biyección actual"
+l3val,em_k3,1,curva regla con código-oráculo: exacta n=3 ep=7000,1.0000,,"300 episodios, código = mejor biyección actual"
+l3val,em_k3,1,curva regla con código-oráculo: exacta n=3 ep=8000,1.0000,,"300 episodios, código = mejor biyección actual"
+l3val,em_k3,1,segundos,1400.7000,,"30 anclas, 8000 episodios"
+l3val,em_k3,1,"imágenes nombradas (total, con repeticiones)",830,,
+l3val,em_k3,1,mu lectura 0: cambio relativo después de nombrar -> final,1.0599,,|mu_b - mu_a| / |mu_a| (0 = no se movió)
+l3val,em_k3,1,mu lectura 0: coseno después de nombrar -> final,0.2563,,
+l3val,em_k3,1,mu lectura 1: cambio relativo después de nombrar -> final,1.0506,,|mu_b - mu_a| / |mu_a| (0 = no se movió)
+l3val,em_k3,1,mu lectura 1: coseno después de nombrar -> final,0.2563,,
+l3val,em_k3,1,curva columna ep=500,0.2576,,
+l3val,em_k3,1,curva pureza ep=500,0.5900,,
+l3val,em_k3,1,curva identidad ep=500,0.5900,,
+l3val,em_k3,1,curva usados ep=500,10,,
+l3val,em_k3,1,curva columna ep=1000,0.3337,,
+l3val,em_k3,1,curva pureza ep=1000,0.6260,,
+l3val,em_k3,1,curva identidad ep=1000,0.6260,,
+l3val,em_k3,1,curva usados ep=1000,10,,
+l3val,em_k3,1,curva columna ep=1500,0.4160,,
+l3val,em_k3,1,curva pureza ep=1500,0.6520,,
+l3val,em_k3,1,curva identidad ep=1500,0.6520,,
+l3val,em_k3,1,curva usados ep=1500,10,,
+l3val,em_k3,1,curva columna ep=2000,0.4415,,
+l3val,em_k3,1,curva pureza ep=2000,0.6800,,
+l3val,em_k3,1,curva identidad ep=2000,0.6800,,
+l3val,em_k3,1,curva usados ep=2000,10,,
+l3val,em_k3,1,curva columna ep=2500,0.4701,,
+l3val,em_k3,1,curva pureza ep=2500,0.7100,,
+l3val,em_k3,1,curva identidad ep=2500,0.7100,,
+l3val,em_k3,1,curva usados ep=2500,10,,
+l3val,em_k3,1,curva columna ep=3000,0.5311,,
+l3val,em_k3,1,curva pureza ep=3000,0.7360,,
+l3val,em_k3,1,curva identidad ep=3000,0.7360,,
+l3val,em_k3,1,curva usados ep=3000,10,,
+l3val,em_k3,1,curva columna ep=3500,0.5635,,
+l3val,em_k3,1,curva pureza ep=3500,0.7580,,
+l3val,em_k3,1,curva identidad ep=3500,0.7580,,
+l3val,em_k3,1,curva usados ep=3500,10,,
+l3val,em_k3,1,curva columna ep=4000,0.5968,,
+l3val,em_k3,1,curva pureza ep=4000,0.7600,,
+l3val,em_k3,1,curva identidad ep=4000,0.7600,,
+l3val,em_k3,1,curva usados ep=4000,10,,
+l3val,em_k3,1,curva columna ep=4500,0.6686,,
+l3val,em_k3,1,curva pureza ep=4500,0.7820,,
+l3val,em_k3,1,curva identidad ep=4500,0.7820,,
+l3val,em_k3,1,curva usados ep=4500,10,,
+l3val,em_k3,1,curva columna ep=5000,0.7123,,
+l3val,em_k3,1,curva pureza ep=5000,0.8180,,
+l3val,em_k3,1,curva identidad ep=5000,0.8180,,
+l3val,em_k3,1,curva usados ep=5000,10,,
+l3val,em_k3,1,curva columna ep=5500,0.7368,,
+l3val,em_k3,1,curva pureza ep=5500,0.8440,,
+l3val,em_k3,1,curva identidad ep=5500,0.8440,,
+l3val,em_k3,1,curva usados ep=5500,10,,
+l3val,em_k3,1,curva columna ep=6000,0.7529,,
+l3val,em_k3,1,curva pureza ep=6000,0.8800,,
+l3val,em_k3,1,curva identidad ep=6000,0.8800,,
+l3val,em_k3,1,curva usados ep=6000,10,,
+l3val,em_k3,1,curva columna ep=6500,0.7978,,
+l3val,em_k3,1,curva pureza ep=6500,0.9080,,
+l3val,em_k3,1,curva identidad ep=6500,0.9080,,
+l3val,em_k3,1,curva usados ep=6500,10,,
+l3val,em_k3,1,curva columna ep=7000,0.8497,,
+l3val,em_k3,1,curva pureza ep=7000,0.9220,,
+l3val,em_k3,1,curva identidad ep=7000,0.9220,,
+l3val,em_k3,1,curva usados ep=7000,10,,
+l3val,em_k3,1,curva columna ep=7500,0.8571,,
+l3val,em_k3,1,curva pureza ep=7500,0.9520,,
+l3val,em_k3,1,curva identidad ep=7500,0.9520,,
+l3val,em_k3,1,curva usados ep=7500,10,,
+l3val,em_k3,1,curva columna ep=8000,0.8746,,
+l3val,em_k3,1,curva pureza ep=8000,0.9540,,
+l3val,em_k3,1,curva identidad ep=8000,0.9540,,
+l3val,em_k3,1,curva usados ep=8000,10,,
+l3val,em_k3,1,pureza percepción (test),0.9515,0.1000,mejor biyección
+l3val,em_k3,1,identidad percepción (test),0.9515,0.1000,símbolo == dígito
+l3val,em_k3,1,símbolos usados,10,10,
+l3val,em_k3,1,código es identidad (dígitos),10,10,dígitos cuyo símbolo en la mejor biyección es el propio dígito
+l3val,em_k3,1,créditos a la percepción,40044,,
+l3val,em_k3,1,precisión del crédito (código final),0.8274,0.1000,
+l3val,em_k3,1,precisión del crédito (identidad),0.8274,0.1000,
+l3val,em_k3,1,"precisión del crédito, 2.a mitad (código final)",0.9409,0.1000,
+l3val,em_k3,1,exacta n=3 (test),0.7600,0.0005,azar
+l3val,em_k3,1,columna n=3 (test),0.8887,0.1000,azar
+l3val,em_k3,1,fin (acarreo) n=3 (test),0.9780,0.5005,mejor constante
+l3val,em_k3,1,exacta n=1 (test),0.9220,0.0550,azar
+l3val,em_k3,1,cota pureza^6 (Thinker perfecto),0.7421,,
+l3val,em_k3,1,exacta n=3 | imágenes bien (código),1.0000,,
+l3val,em_k3,1,fracción episodios con las 6 imágenes bien (código),0.7840,0.7421,pureza^6
+l3val,em_k3,1,Thinker con código-oráculo: exacta n=3,1.0000,,símbolos = código final perfecto
+l3val,em_k3,1,Thinker con código-oráculo: columna n=3,1.0000,0.1000,
+l3val,em_k3,1,clases fundidas (símbolo mayoritario de >=2 dígitos),0,0,
+l3val,em_k3,1,masa en s = d (identidad),0.9515,0.1000,fracción de imágenes
+l3val,em_k3,1,masa en s = d +- 1 (vecinos),0.0090,0.2000,
+l3val,em_k3,1,masa en s = d + 5,0.0065,0.1000,invisible para el dígito módulo 10
+l3val,em_k3,1,converge a una permutación (pureza - identidad),0.0000,,alto: código consistente pero permutado
+l3val,total,1,segundos,1515.7000,,

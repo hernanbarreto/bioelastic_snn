@@ -1504,6 +1504,18 @@ class Cortex:
         for i in range(len(self.heads)):
             if i not in done:
                 one(i)
+        # Repaso también al observar (como al enseñar, a la tasa `replay`): los recuerdos
+        # nombrados del área de asociación (en el espacio de la entrada) se recodifican con
+        # las áreas de ahora y vuelven a entrenar la proyección y los lectores locales. Sin
+        # esto, lo nombrado sobre un código que después cambia (V1 y mu todavía formándose)
+        # queda desalineado: en `exp_posterior.py orden`, nombrar y después observar 2000
+        # imágenes deja la proyección en 0.577 de acierto, contra 0.671 observando antes de
+        # nombrar y 0.697 con este repaso (3 semillas).
+        if self.replay > 0.0 and self.proj is not None:
+            self._replay_debt += self.replay
+            while self._replay_debt >= 1.0:
+                self._replay_debt -= 1.0
+                self._replay_one()
 
     def step(self, x, target: int) -> int:
         pred = self.forward(x)
