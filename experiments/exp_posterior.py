@@ -217,6 +217,10 @@ VARIANTES_L3 = {
     # los nombres llegan dentro del flujo (uno cada `cada_ancla` episodios desde el principio,
     # el mismo ciclo que el renombrado) y no todos antes de ver nada: sin etapa separada
     "flujo": dict(en_flujo=True),
+    # compuerta del lado perceptivo (`ChainRule.credit`, encendida por defecto): la red por
+    # defecto después de agregarla, y la misma sin la compuerta (control)
+    "compuerta": dict(),
+    "sin_compuerta": dict(credit_gate=None),
     "c": dict(center=0.001),                          # lecturas centradas
     "obs": dict(obs=2000),                            # etapa sin etiquetas (2000 imágenes)
     "c_obs": dict(center=0.001, obs=2000),            # las dos
@@ -259,6 +263,8 @@ def fase_l3(seed, tam, out, variante):
     vc = dict(e3.VARIANTES_F1C["aprendida_eq"])
     if "center" in op:
         vc["cortex_kw"] = dict(center=op["center"])
+    if "credit_gate" in op:
+        vc["regla_kw"] = dict(credit_gate=op["credit_gate"])
     v, per, th, cfg = e3.construir(vc, seed, t3)
     t0 = time.time()
     if op.get("obs"):
@@ -274,6 +280,11 @@ def fase_l3(seed, tam, out, variante):
     ciclo = [0]
 
     def renombrar(e, r):
+        if (e + 1) % t3["cada"] == 0 and hasattr(th, "credit"):
+            out("l3", variante, f"curva crédito de la percepción ep={e + 1}", float(th.credit), "", "")
+            out("l3", variante, f"curva confianza de la regla ep={e + 1}", float(th.confidence), 1 / th.base, "azar")
+            out("l3", variante, f"curva imágenes sólo observadas ep={e + 1}", cfg["posterior"].n["observadas"], "",
+                "acumuladas")
         if anclas and not op.get("congelada") and (e + 1) % t3["cada_ancla"] == 0:
             d, i = anclas[ciclo[0] % len(anclas)]; ciclo[0] += 1
             v.net.forward(E(datos.X["train"][i])); v.net.teach(d)
