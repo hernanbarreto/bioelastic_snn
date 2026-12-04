@@ -37,7 +37,10 @@ DEEP = dict(heads=[dict(source="input")], projection=dict(source="all"), replay=
 
 LOCAL = dict(lr=0.5)                                     # error local por área
 V1L = dict(V1, local=LOCAL)
-V2L = dict(V2, local=LOCAL)
+# V2 con pesos no negativos (por defecto desde f7h): sin esto el error local le crea pesos
+# negativos sobre su entrada no negativa y el diccionario muere (CIFAR-10 con 45k: código nulo;
+# Fashion con 55k: sonda de V2 1 punto más baja). Ver `nonneg` en bioelastic/area.py.
+V2L = dict(V2, local=LOCAL, nonneg=True)
 DEEP_B = dict(DEEP, projection=dict(source="all", balance=True), arbiter=0.01)
 
 CONFIGS = {
