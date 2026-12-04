@@ -410,7 +410,60 @@ def fase_solo(seed, tam, out, variante):
         informar(f"{nombre} | k={k}", lambda x, c=c: int(c.forward(E(x))))
 
 
-FASES = dict(gvot=fase_gvot, l3=fase_l3, solo=fase_solo)
+def fase_orden(seed, tam, out, variante):
+    """Prueba causal del orden (sin episodios): las mismas 3 anclas por dígito de L3 y las
+    mismas 2000 imágenes observadas, en tres estados: (a) sólo anclas, (b) observar y
+    después nombrar, (c) nombrar y después observar. Acierto por votante (argmax de cada
+    lector contra el dígito) en imágenes de validación o test, y redundancia de V1."""
+    from exp_vision import encoder
+    datos = ei.Digitos(tam["n_pre"])
+    E = encoder()
+    k = int(variante or 3)
+    vc = dict(e3.VARIANTES_F1C["aprendida_eq"])
+    v, per, th, cfg = e3.construir(vc, seed, dict(homeostasis=0.0))
+    anclas = _anclas(datos, seed, k)
+    n_obs = tam["g_obs"]
+
+    def nombrar(net):
+        for d, i in anclas:
+            net.forward(E(datos.X["train"][i])); net.teach(d)
+    estados = {}
+    a = copy.deepcopy(v.net); nombrar(a); estados["(a) anclas"] = a
+    b = copy.deepcopy(v.net); _observar(b, E, datos, seed, n_obs); nombrar(b)
+    estados[f"(b) {n_obs} observadas -> anclas"] = b
+    c = copy.deepcopy(v.net); nombrar(c); _observar(c, E, datos, seed, n_obs)
+    estados[f"(c) anclas -> {n_obs} observadas"] = c
+    # (d) como (c), con el repaso del Cortex (`_replay_one`, a su tasa `replay`) también al
+    # observar: los recuerdos nombrados (en el espacio de la entrada) se recodifican con el V1
+    # actual y vuelven a entrenar las lecturas (diagnóstico: hoy el repaso sólo ocurre al enseñar)
+    dd = copy.deepcopy(v.net); nombrar(dd)
+    deuda = 0.0
+    for i in np.random.default_rng(5000 + seed).permutation(len(datos.y["train"]))[:n_obs]:
+        dd.observe(E(datos.X["train"][int(i)]))
+        deuda += dd.replay
+        while deuda >= 1.0:
+            deuda -= 1.0
+            dd._replay_one()
+    estados[f"(d) anclas -> {n_obs} observadas con repaso"] = dd
+    split = SPLIT[0]
+    ev = np.random.default_rng(12000 + seed).choice(len(datos.y[split]), size=1000 if tam is TAM["completa"] else 60,
+                                                   replace=False)
+    for nombre, net in estados.items():
+        net.forward(E(datos.X[split][int(ev[0])]))
+        nv = nombres_votantes(net)
+        ok = np.zeros(len(nv))
+        for i in ev:
+            net.forward(E(datos.X[split][int(i)]))
+            ok += _logp_votantes(net).argmax(1) == int(datos.y[split][int(i)])
+        for vn, x in zip(nv, ok / len(ev)):
+            out("orden", nombre, f"acierto {vn}", float(x), 0.1, f"{len(ev)} imágenes")
+        if net.beta is not None:
+            out("orden", nombre, "pesos del árbitro", " ".join(f"{b_:.3f}" for b_ in net.beta), "", "")
+        for j, r in redundancia_v1(net).items():
+            out("orden", nombre, f"V{j + 1}: coseno mediano con el vecino más cercano", r["mediana"], "", "")
+
+
+FASES = dict(gvot=fase_gvot, l3=fase_l3, solo=fase_solo, orden=fase_orden)
 
 
 def resumen():
