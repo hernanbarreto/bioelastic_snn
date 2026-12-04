@@ -444,10 +444,46 @@ se aplana, el límite es de diseño y hay que corregirlo.
 
 ## Estado de las ramas y cómo continuar
 
-`main`, `master` y `v0.3-dev` tienen todo lo integrado. Lo nuevo de cada rama entra como opción
-apagada por defecto. Con la configuración de siempre, la percepción da lo mismo bit a bit que la
-medida por la batería (`experiments/battery/identidad.py`), y el Thinker no cambió. Por eso las
-cifras de la comparación valen para este `main`. Las ramas de trabajo también están publicadas.
+### Red única (3 de diciembre)
+
+Regla nueva: la red es una sola. Los mecanismos no se agregan como opciones apagadas. Cada arreglo
+termina encendido en la red por defecto, o el mecanismo se saca. Las pruebas miden la red completa.
+Con a182324, la red por defecto trae:
+
+- **`center=0.001`:** lecturas centradas, con la media estimada en línea. Corrige la fuga entre
+  dígitos de la lectura lineal sobre un código de V1 todo positivo.
+- **`ace`:** competencia entre las clases presentes, con ventana 200. Baja el olvido en Split-MNIST,
+  Split-Fashion, CD y chainF.
+- **`serial` con imitación de la trayectoria entera:** se activa por episodio, sobre oraciones
+  leídas. En mini-SCAN, no vistos 0.998 ± 0.002 contra 0.848 paso a paso.
+- **Arreglos del juicio y de COPIAR:** crédito del juicio por contenido, y el actor por TD fuera de
+  lo serial.
+- **`nonneg` en V2:** proyecta el diccionario a pesos ≥ 0. Saca a V2 de cero en CIFAR-10, con sonda
+  0.5735 contra 0.0005 y V1 en 0.6205.
+
+pytest: 349 passed. Los golden de `cortex_deep`, `cortex_wide` y `thinker` se regeneraron porque
+cambió el comportamiento por defecto.
+
+Abierto, medido:
+
+- **Choques del Thinker:** en bloques en orden inverso, `task_sets` deja C4 en 0.01 y todo junto en
+  0.00. `back` sigue apagado porque baja la transitiva en 2 de 6 semillas.
+- **Lenguaje:** el criterio F no se cumple. Con el tope triple, la curva sigue bajando: 3.972,
+  3.652 y 3.453 bits por byte. La brecha con KN es 1.568 en 1,8 MB.
+- **Visión:** V2 sano sigue debajo de V1, −4.7 puntos en la sonda de CIFAR-10.
+- **Anclas:** k = 3 da 0.458 en validación con la red por defecto.
+- **Retención en chainF:** lo viejo queda en 0.49, contra 0.79 de ER-ACE con los mismos bytes.
+  Causa: un sesgo de la lectura hacia las clases recientes.
+
+Las pruebas de abejas y animales salen de la batería: toda comparación es contra humanos o contra
+los mejores sistemas en cada prueba humana.
+
+### Antes de la red única
+
+Hasta el 27 de noviembre, lo nuevo de cada rama entraba como opción apagada por defecto, y la
+percepción daba lo mismo bit a bit que la medida por la batería
+(`experiments/battery/identidad.py`). Las cifras de la comparación de arriba son de ese `main` y se
+vuelven a medir sobre la red única. Las ramas de trabajo también están publicadas.
 Todo se corre con `OMP_NUM_THREADS=1`; las corridas largas se reanudan con `--skip-existing`.
 
 | Rama | Último commit | Estado | Qué sigue |
