@@ -491,10 +491,21 @@ Agregado después, ya por defecto en `main`:
     - validación, 0.841 de exacta n = 3 con 3 semillas, antes 0.458;
     - test, tocado una vez, 0.887, con 0.862, 0.898 y 0.902.
 
+- **Thinker como orquesta:** `prev_io`, `back`, `cogmap` y el juicio quedan encendidos, cada uno con
+  una compuerta por consigna que nace cerrada. Se basa en Miller y Cohen 2001, PBWM de O'Reilly y
+  Frank 2006 y CompoNet de 2024.
+  - Cada compuerta se abre solo cuando el mecanismo explica errores que la consigna no explica sin
+    él. Con todas cerradas, la red es idéntica a la red sin mecanismos.
+  - En orden inverso, cada mecanismo solo da idéntico a la base: desaparecen los choques, como
+    `prev_io` C1 0.23 y `back` C1 0.02.
+  - Batería del Thinker: reversión serial 4.0 errores, transitiva 5 0.50 y transitiva 7 0.961,
+    sin la caída que daba el juicio sin compuerta.
+  - `modulators` y `task_sets` se borraron del código por la regla «encendido o borrado».
+  - Abierto: C5 en mezclada, semilla 2, en 0.57; y la base en inverso, con políticas aprendidas
+    antes de que exista f.
+
 Abierto, medido:
 
-- **Choques del Thinker:** en bloques en orden inverso, `task_sets` deja C4 en 0.01 y todo junto en
-  0.00. `back` sigue apagado porque baja la transitiva en 2 de 6 semillas.
 - **Lenguaje:** el criterio F no se cumple. Con el tope triple, la curva sigue bajando: 3.972,
   3.652 y 3.453 bits por byte. La brecha con KN es 1.568 en 1,8 MB.
 - **Visión:** V2 sano sigue debajo de V1, −4.7 puntos en la sonda de CIFAR-10.
