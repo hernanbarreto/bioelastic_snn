@@ -602,13 +602,14 @@ def _ridge_dual(Ztr, ytr, Zva, yva, C=10, lams=(1e-2, 1e-1, 1.0, 10.0)) -> float
 
 def ridge_levels(net: Cortex, E, Xr, yr, Xv, yv) -> list:
     """Ridge cerrada por nivel sobre los códigos congelados (filas de norma 1): ajustada en
-    (Xr, yr), evaluada en (Xv, yv); mejor lambda en (Xv, yv). Mide la información lineal."""
+    (Xr, yr), evaluada en (Xv, yv); mejor lambda en (Xv, yv). Mide la información lineal.
+    Después de los niveles, el código graduado que sube de cada área con `up`."""
     def codes(X):
         rows = None
         with no_explore(net):
             for x in X:
                 x = E(x); net.predict(x)
-                lv = levels_of(net, x)
+                lv = levels_of(net, x) + [a.upward(None) for a in net.areas if a.up is not None]
                 if rows is None:
                     rows = [[] for _ in lv]
                 for k, L in enumerate(lv):

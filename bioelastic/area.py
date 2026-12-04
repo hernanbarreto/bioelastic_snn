@@ -105,6 +105,25 @@ aunque sea viejo y haya ganado mucho. Su lugar queda libre y la neurogénesis vu
 la poda sólo libera rasgos jóvenes y, con el diccionario lleno, un rasgo muerto lo ocupa para
 siempre (en el diagnóstico f7g, reciclar con N = 1000 frenó el colapso de V2).
 
+Código graduado hacia arriba (opcional, `up=dict(power)`; apagado por defecto): el área
+sigue aprendiendo y leyendo su código propio (k-WTA), pero al área siguiente le manda el
+«triángulo» de SoftHebb sobre los mismos potenciales (coseno menos la media de los rasgos vivos
+en esa posición, rectificado y elevado a `power`), con el mismo pooling por máximo. En SoftHebb
+(Journé et al. 2023) las capas se pasan ese código graduado y denso; el k-WTA duro tira la
+magnitud de las perdedoras y hace que dos parches casi iguales den códigos con poco solapamiento.
+El código propio queda en el valor de retorno de `encode`; el que sube, en `upward()`.
+
+Entrada estandarizada por canal (opcional, `bn=dict(tau, eps)`; apagada por defecto): antes de
+cortar los parches, cada canal de la lámina de entrada se centra y se escala con su media y su
+varianza móviles (sobre posiciones e imágenes, constante `tau`), como el BatchNorm que SoftHebb
+pone antes de cada capa. Sobre un código graduado y denso de abajo, todos los parches comparten
+una componente común: sin centrar, el mejor rasgo de V2 da coseno 0.91 en la mediana, ningún
+parche es novedoso y V2 no crece (35 rasgos de 1024 en Fashion). Qué posiciones tienen señal se
+decide sobre la entrada cruda: centrado, el fondo vacío sería un mismo vector -mu/sd en todas
+partes y cualquier rasgo lo explicaría. Las estadísticas se actualizan
+sólo al aprender (evaluar no cambia el área). Con entrada centrada el diccionario tiene pesos con
+signo: no se combina con `nonneg`.
+
 Plasticidad dirigida por el error de predicción (opcional, dentro de `predictive`):
   modulate  exponente b: la tasa del diccionario (STDP y error local) se multiplica por
             g = clip((s / s_media)^b, gain_min, gain_max), donde s es la sorpresa (por defecto
@@ -145,7 +164,8 @@ class FeatureArea:
                  predictive: dict | None = None, lateral: dict | None = None,
                  support: int = 0, passthrough: bool = False, trace: dict | None = None,
                  soft: dict | None = None, critical: int = 0, consolidate: dict | None = None,
-                 clapp: dict | None = None, nonneg: bool = False, recycle: int = 0):
+                 clapp: dict | None = None, nonneg: bool = False, recycle: int = 0,
+                 up: dict | None = None, bn: dict | None = None):
         H, W, C = (int(v) for v in in_shape)
         self.in_shape = (H, W, C)
         self.rf = _pair(rf); self.stride = _pair(stride); self.pool = _pair(pool)
@@ -233,6 +253,31 @@ class FeatureArea:
             self.Pp = np.zeros((self.F, self.F), dtype=np.float32)   # predicción lateral q -> q + fila
             self._cl_prev = None                                     # (contexto, predicción) anteriores
             self.cl_loss = 0.0
+
+        self.up = None; self._up = None
+        if up is not None:
+            spec = dict(power=1.0)
+            unknown = set(up) - set(spec)
+            if unknown:
+                raise ValueError(f"opciones de `up` desconocidas: {sorted(unknown)}")
+            spec.update(up)
+            if soft or self.S or self.floor < 0.0:
+                raise ValueError("up no se combina con soft, support ni floor < 0")
+            self.up = spec
+
+        self.bn = None; self._bnx = None
+        if bn is not None:
+            spec = dict(tau=1000.0, eps=1e-4)
+            unknown = set(bn) - set(spec)
+            if unknown:
+                raise ValueError(f"opciones de `bn` desconocidas: {sorted(unknown)}")
+            spec.update(bn)
+            if nonneg or self.S or passthrough:
+                raise ValueError("bn no se combina con nonneg, support ni passthrough")
+            self.bn = spec
+            self.bn_mu = np.zeros(C, dtype=np.float32)
+            self.bn_m2 = np.ones(C, dtype=np.float32)            # media móvil de x^2
+            self.bn_n = 0
 
         self.soft = None
         if soft:
@@ -328,10 +373,23 @@ class FeatureArea:
         P = self.oh * self.ow
         if self.lat is not None:
             self._lat_y = None
-        Pm = np.asarray(X, dtype=np.float32).reshape(H * W, C)[self._gather].reshape(P, self.D)
+        Xs = np.asarray(X, dtype=np.float32).reshape(H * W, C)
+        raw = None
+        if self.bn is not None:                                   # entrada estandarizada por canal
+            raw = Xs[self._gather].reshape(P, self.D)             # (la validez, sobre la cruda)
+            m = Xs.mean(axis=0); m2 = (Xs * Xs).mean(axis=0)
+            self._bnx = (m, m2)
+            mu, sq = (self.bn_mu, self.bn_m2) if self.bn_n else (m, m2)
+            sd = np.sqrt(np.maximum(sq - mu * mu, 0.0) + np.float32(self.bn["eps"]))
+            Xs = (Xs - mu) / sd
+        Pm = Xs[self._gather].reshape(P, self.D)
         norms = np.sqrt(np.einsum("pd,pd->p", Pm, Pm))
         mx = float(norms.max())
-        valid = norms >= max(self.min_energy * mx, 1e-6)
+        if raw is None:
+            valid = norms >= max(self.min_energy * mx, 1e-6)
+        else:                                                     # sin señal abajo, sin código
+            rn = np.sqrt(np.einsum("pd,pd->p", raw, raw))
+            valid = (rn >= max(self.min_energy * float(rn.max()), 1e-6)) & (norms > 1e-6)
         vr = np.flatnonzero(valid)
         n = self.n
         act = None; arg = None
@@ -402,11 +460,33 @@ class FeatureArea:
         if self.passthrough:                                      # máximo de la entrada en el campo de cada compleja
             code[:, :, self.F:] = np.asarray(X, dtype=np.float32).reshape(H * W, C)[self._pass_idx] \
                 .max(axis=1).reshape(self.ph, self.pw, C)
+        if self.up is not None:                                   # lo que sube: triángulo graduado
+            upc = np.zeros(self.out_shape, dtype=np.float32)
+            live = self.alive[:n]
+            if n and mx > 0 and live.any():
+                t = a_rows - a_rows[:, live].mean(axis=1, keepdims=True)
+                np.maximum(t, 0.0, out=t)
+                t[:, ~live] = 0.0
+                if self.up["power"] != 1.0:
+                    t = t ** np.float32(self.up["power"])
+                su = np.zeros((P, n), dtype=np.float32)
+                su[rows] = t
+                ph, pw = self.ph, self.pw; a, b = self.pool
+                o = su.reshape(self.oh, self.ow, n)[:ph * a, :pw * b].reshape(ph, a, pw * b * n)
+                upc[:, :, :n] = o.max(axis=1).reshape(ph, pw, b, n).max(axis=2)
+            if self.passthrough:
+                upc[:, :, self.F:] = code[:, :, self.F:]
+            self._up = upc
         self._cache = (Pm, norms, vr, act, arg, code)
         if self.pc is not None:
             self._x = np.asarray(X, dtype=np.float32).reshape(H * W, C)
             self._pred = None
         return code
+
+    def upward(self, code: np.ndarray) -> np.ndarray:
+        """Lo que el área le manda a la siguiente: su código (`code`, lo que devolvió `encode`)
+        o, con `up`, el código graduado del mismo pase."""
+        return code if self.up is None else self._up
 
     def _lateral(self, a: np.ndarray, gain) -> np.ndarray:
         """k-WTA con inhibición lateral aprendida: entre las `cand`*k candidatas de cada
@@ -577,6 +657,12 @@ class FeatureArea:
         if self.con is not None:                                  # consolidación: plasticidad adulta
             g *= self.phi; gn *= self.phi
         Pm, norms, vr, act, arg, code = self._cache
+        if self.bn is not None and self._bnx is not None:         # estadísticas de la entrada
+            self.bn_n += 1
+            r = np.float32(1.0 / min(self.bn_n, float(self.bn["tau"])))
+            self.bn_mu += r * (self._bnx[0] - self.bn_mu)
+            self.bn_m2 += r * (self._bnx[1] - self.bn_m2)
+            self._bnx = None
         if self.recycle and self.n:                               # última lámina con actividad
             self.last_on[:self.n][code[:, :, :self.n].reshape(-1, self.n).any(axis=0)] = self.t
         self._cache = None
@@ -1047,6 +1133,8 @@ class FeatureArea:
             out["clf"] = self.clf.W
         if self.recycle:
             out["last_on"] = self.last_on
+        if self.bn is not None:
+            out["bn"] = np.stack([self.bn_mu, self.bn_m2]); out["bn_n"] = np.array([self.bn_n])
         if self.cl is not None:
             out["Pp"] = self.Pp
         if self.con is not None:
@@ -1069,6 +1157,9 @@ class FeatureArea:
         self.n, self.t, self.created, self.pruned = (int(v) for v in z[prefix + "meta"])
         if self.recycle and prefix + "last_on" in z:
             self.last_on[:] = z[prefix + "last_on"]
+        if self.bn is not None and prefix + "bn" in z:
+            self.bn_mu[:], self.bn_m2[:] = z[prefix + "bn"]
+            self.bn_n = int(z[prefix + "bn_n"][0])
         if self.local is not None and prefix + "clf" in z:
             self.clf.W[:] = z[prefix + "clf"]
         if self.cl is not None and prefix + "Pp" in z:

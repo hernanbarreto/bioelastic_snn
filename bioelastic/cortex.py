@@ -437,6 +437,7 @@ class Cortex:
             x0 = X
             for a in self.areas:
                 X = a.encode(X); codes.append(X)
+                X = a.upward(X)                           # lo que sube (código o graduado)
             if self._predictive:
                 codes = self._infer(x0, codes)
         self._codes = codes                                   # códigos del último pase (diagnóstico)
@@ -494,7 +495,7 @@ class Cortex:
         iters = int(fb.get("iters", 0))
         lam = float(fb.get("up", 0.0)); gam = float(fb.get("context", 0.0))
         gmul = float(fb.get("gain", 0.0))
-        bottom = [x0] + codes[:-1]
+        bottom = [x0] + [a.upward(c) for a, c in zip(self.areas[:-1], codes[:-1])]
         for _ in range(iters):
             Q = [a.predict() for a in self.areas]             # con los códigos de la iteración anterior
             X = x0; new = []
@@ -510,6 +511,7 @@ class Cortex:
                             new[i - 1] = rep                  # el nivel de abajo, con contexto
                     up = np.maximum(rep + np.float32(lam) * (rep - q), 0.0) if lam else rep
                 X = a.encode(up); new.append(X)
+                X = a.upward(X)
             codes = new
         for i, a in enumerate(self.areas):
             if a.pc is not None:
@@ -1296,6 +1298,7 @@ class Cortex:
             X = (x / max(float(x.max()), 1e-8)).reshape(self.input_shape)
             for a in self.areas:
                 X = a.encode(X); codes.append(X)
+                X = a.upward(X)
                 a._cache = None                               # el repaso no entrena los rasgos
             idx, h = self._proj_input(codes)
         else:
