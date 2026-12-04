@@ -627,7 +627,7 @@ def _rows_unit(M):
 
 
 def ceiling(name: str, seeds, n_train: int, n_val: int, tag: str, n_ridge: int = 5000,
-            ours: bool = False, cfg: dict | None = None, with_cnn: bool = True):
+            ours: bool = False, cfg: dict | None = None, with_cnn: bool = True, ckpt: str = ""):
     """Control de techo con el presupuesto completo de una pasada: CNN de 2 capas (backprop) y,
     con `ours`, nuestra red depth3 (configuración F0). Por capa: sonda de 3 factores en una
     pasada sobre los rasgos congelados (todo el entrenamiento) y ridge cerrada fuera de línea
@@ -696,8 +696,22 @@ def ceiling(name: str, seeds, n_train: int, n_val: int, tag: str, n_ridge: int =
         print(f"[{tag} techo {name} s{seed}] CNN {json.dumps({k: row[k] for k in row if 'cnn' in k or 'probe' in k or 'ridge' in k}, default=float)}", flush=True)
         if ours:                                          # nuestra red depth3 (F0), una pasada
             net2 = Cortex(sheet_shape(name), 10, seed=seed, **(cfg or build(3)))
-            for i in range(n_train):
+            start = 0
+            ck = Path(ckpt) / f"{tag}_{name}_s{seed}" if ckpt else None
+            if ck is not None:                            # reanudable: el servidor se reinicia
+                ck.mkdir(parents=True, exist_ok=True)
+                done = sorted(int(f.stem[4:]) for f in ck.glob("step*.npz"))
+                if done:
+                    start = done[-1]
+                    net2 = Cortex.load(ck / f"step{start}.npz")
+                    row["resumed_at"] = start
+                    print(f"[{tag} techo {name} s{seed}] reanuda en {start}", flush=True)
+            for i in range(start, n_train):
                 net2.step(E(Xtr[i]), int(ytr[i]))
+                if ck is not None and (i + 1) % 5000 == 0:
+                    net2.save(ck / f"step{i + 1}.npz")
+                    print(f"[{tag} techo {name} s{seed}] paso {i + 1} "
+                          f"{json.dumps([area_health(a) for a in net2.areas], default=float)}", flush=True)
             for a in net2.areas:
                 a._cache = None
             dims = [int(np.prod(sheet_shape(name)))] + [int(np.prod(a.out_shape)) for a in net2.areas]
@@ -1150,7 +1164,7 @@ def main():
         ceiling(args.name, seeds, args.train or N_FULL[args.name], args.val, args.tag,
                 ours=args.views > 1 or args.no_cnn,
                 cfg=build(3, override=json.loads(args.override)) if args.override else None,
-                with_cnn=not args.no_cnn)
+                with_cnn=not args.no_cnn, ckpt=args.ckpt)
         return
     pred = json.loads(args.pred) if args.pred else None
     fb = json.loads(args.fb) if args.fb else None

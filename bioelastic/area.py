@@ -99,6 +99,12 @@ queda bajo el piso en todas partes, deja de activarse (y de aprender) y, con el 
 lleno, la poda no lo libera: en CIFAR-10 con 45 000 imágenes el V2 por defecto termina con
 código nulo (diagnóstico f7g).
 
+Reciclado de rasgos silenciosos (opcional, `recycle=N`; apagado por defecto): en el
+mantenimiento muere también todo rasgo que lleva N láminas sin activarse en ninguna posición,
+aunque sea viejo y haya ganado mucho. Su lugar queda libre y la neurogénesis vuelve. Sin esto
+la poda sólo libera rasgos jóvenes y, con el diccionario lleno, un rasgo muerto lo ocupa para
+siempre (en el diagnóstico f7g, reciclar con N = 1000 frenó el colapso de V2).
+
 Plasticidad dirigida por el error de predicción (opcional, dentro de `predictive`):
   modulate  exponente b: la tasa del diccionario (STDP y error local) se multiplica por
             g = clip((s / s_media)^b, gain_min, gain_max), donde s es la sorpresa (por defecto
@@ -139,7 +145,7 @@ class FeatureArea:
                  predictive: dict | None = None, lateral: dict | None = None,
                  support: int = 0, passthrough: bool = False, trace: dict | None = None,
                  soft: dict | None = None, critical: int = 0, consolidate: dict | None = None,
-                 clapp: dict | None = None, nonneg: bool = False):
+                 clapp: dict | None = None, nonneg: bool = False, recycle: int = 0):
         H, W, C = (int(v) for v in in_shape)
         self.in_shape = (H, W, C)
         self.rf = _pair(rf); self.stride = _pair(stride); self.pool = _pair(pool)
@@ -163,6 +169,9 @@ class FeatureArea:
         self.critical = int(critical)    # > 0: período crítico; después el diccionario no cambia
         self.nonneg = bool(nonneg)       # W >= 0 (ver docstring del módulo)
         self.projected = 0               # rasgos proyectados a W >= 0
+        self.recycle = int(recycle)      # > 0: muere el rasgo que pasa tantas láminas en silencio
+        self.recycled = 0
+        self.last_on = np.zeros(self.F, dtype=np.int64) if self.recycle else None
 
         self.W = np.zeros((self.F, self.D), dtype=np.float32)     # diccionario (lámina 4)
         self.S = int(support)            # > 0: cada rasgo es una conjunción de S aferentes
@@ -568,6 +577,8 @@ class FeatureArea:
         if self.con is not None:                                  # consolidación: plasticidad adulta
             g *= self.phi; gn *= self.phi
         Pm, norms, vr, act, arg, code = self._cache
+        if self.recycle and self.n:                               # última lámina con actividad
+            self.last_on[:self.n][code[:, :, :self.n].reshape(-1, self.n).any(axis=0)] = self.t
         self._cache = None
         if self.lat is not None:
             self._learn_lateral()
@@ -950,6 +961,8 @@ class FeatureArea:
         if self.tr is not None:
             self._trace[:, f] = 0.0
         self.wins[f] = 0; self.born[f] = self.t
+        if self.recycle:
+            self.last_on[f] = self.t
         self.created += 1
         return f
 
@@ -972,6 +985,11 @@ class FeatureArea:
         """Poda de período crítico: mueren los rasgos nuevos que casi no se reutilizaron."""
         age = self.t - self.born
         dead = np.flatnonzero(self.alive & (age > self.probation) & (self.wins < self.survival_hits))
+        if self.recycle:                                          # también los viejos en silencio
+            silent = np.flatnonzero(self.alive & (age > self.recycle) & (self.t - self.last_on > self.recycle))
+            silent = np.setdiff1d(silent, dead)
+            self.recycled += len(silent)
+            dead = np.concatenate([dead, silent]).astype(np.int64)
         for f in dead:
             self.alive[f] = False
             self.W[f] = 0.0
@@ -1027,6 +1045,8 @@ class FeatureArea:
                    meta=np.array([self.n, self.t, self.created, self.pruned], dtype=np.int64))
         if self.local is not None:
             out["clf"] = self.clf.W
+        if self.recycle:
+            out["last_on"] = self.last_on
         if self.cl is not None:
             out["Pp"] = self.Pp
         if self.con is not None:
@@ -1047,6 +1067,8 @@ class FeatureArea:
         self.wins[:] = z[prefix + "wins"]; self.born[:] = z[prefix + "born"]
         self.free = [int(v) for v in z[prefix + "free"]]
         self.n, self.t, self.created, self.pruned = (int(v) for v in z[prefix + "meta"])
+        if self.recycle and prefix + "last_on" in z:
+            self.last_on[:] = z[prefix + "last_on"]
         if self.local is not None and prefix + "clf" in z:
             self.clf.W[:] = z[prefix + "clf"]
         if self.cl is not None and prefix + "Pp" in z:
