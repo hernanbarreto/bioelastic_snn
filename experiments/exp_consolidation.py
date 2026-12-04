@@ -29,6 +29,7 @@ import time
 import numpy as np
 
 from common import RESULTS, CsvLog
+from bioelastic.network import BioElasticNet
 from exp_continual import CortexAgent, build, load_data
 from exp_continual import metrics as continual_metrics
 from exp_continual import run as continual_run
@@ -2092,9 +2093,166 @@ def phase_f10test(a, data):
     finish("f10test", rows + ref, {}, cfg)
 
 
+
+# ====================================================================== F11: umbral calibrado dentro de la red
+def f11_probe(sc: str, spec: str, seed: int, D) -> dict:
+    """Mide dentro del almacén, en cada entrada etiquetada b: s(a, b) para cada clase a
+    candidata (lo mismo que `_reassign`), la referencia de misma causa de b (sus propios
+    episodios viejos contra los recientes, mitades por momento de guarda) y, para cada a,
+    cuánto hace que una entrada de a la confirmó (su vecino más cercano es de a) contra su
+    intervalo medio entre confirmaciones. No cambia nada de la red (corre en paralelo)."""
+    phases = {"rename": RENAME, "swap": DRIFT}.get(sc)
+    k = BioElasticNet.REASSIGN_K; MIN = BioElasticNet.REASSIGN_MIN
+    rng = np.random.default_rng([seed, 99])
+    pair, ref, conf, events = {}, {}, {}, []
+
+    def factory(s_):
+        agent = build(spec)(s_); h = agent.net.heads[0]
+        orig = h._reassign; rel = h._relabel
+
+        def probe(v, b):
+            n = h.layer.n; t = h.layer.t
+            if n and v.norm > 0:
+                y = h.ep["y"][:n].astype(np.int64); et = h.ep["t"][:n]
+                sim = (h.episodes[:n, v.idx].astype(np.float32) @ v.val.astype(np.float32)) / np.maximum(h.ep["norm"][:n], 1e-6)
+                j = int(np.argmax(sim))
+                c = conf.setdefault(b, dict(last=-1, gap=0.0))
+                if y[j] == b:                                    # confirmación de b
+                    if c["last"] >= 0:
+                        g = t - c["last"]; c["gap"] = g if c["gap"] <= 0 else c["gap"] + 0.05 * (g - c["gap"])
+                    c["last"] = t
+                Bi = np.flatnonzero(y == b)
+                if len(Bi) >= 2 * MIN:                           # referencia de misma causa
+                    o = Bi[np.argsort(et[Bi], kind="stable")]
+                    O, N = o[:len(o) // 2], o[len(o) // 2:]
+                    m = min(len(O), len(N))
+                    su = np.concatenate([sim[O[-m:]] if len(O) == m else sim[rng.choice(O, m, replace=False)], sim[N[:m]]])
+                    sr = float(np.mean(np.argpartition(-su, k - 1)[:k] < m))
+                    r = ref.setdefault(b, [0.0, 0.0]); r[1] += 1; r[0] += (sr - r[0]) / min(r[1], 100.0)
+                if len(Bi) >= MIN:
+                    cnt = np.bincount(y[y >= 0], minlength=h.readout.C)
+                    for a in np.flatnonzero(cnt >= MIN).tolist():
+                        if a == b:
+                            continue
+                        Ai = np.flatnonzero(y == a); mm = min(len(Ai), len(Bi))
+                        As = Ai if len(Ai) == mm else rng.choice(Ai, mm, replace=False)
+                        Bs = Bi if len(Bi) == mm else rng.choice(Bi, mm, replace=False)
+                        su = np.concatenate([sim[As], sim[Bs]])
+                        sab = float(np.mean(np.argpartition(-su, k - 1)[:k] < mm))
+                        p = pair.setdefault((a, b), dict(m=0.0, n=0.0, hist=[]))
+                        p["n"] += 1; p["m"] += (sab - p["m"]) / min(p["n"], 100.0)
+                        ca = conf.get(a, dict(last=-1, gap=0.0))
+                        if int(p["n"]) % 25 == 0:
+                            p["hist"].append((t, round(p["m"], 3), round(ref.get(b, [float("nan")])[0], 3),
+                                              t - ca["last"] if ca["last"] >= 0 else -1, round(ca["gap"], 1)))
+            return orig(v, b)
+
+        def r_(cols, a, b):
+            ca = conf.get(a, dict(last=-1, gap=0.0))
+            events.append((h.layer.t, a, b, len(cols), h.layer.t - ca["last"], round(ca["gap"], 1)))
+            return rel(cols, a, b)
+        h._reassign = probe; h._relabel = r_
+        return agent
+
+    r = run_scenario(sc, spec, seed, D, phases=phases, factory=factory)
+    out = dict(scenario=sc, seed=seed, events=events,
+               pairs={f"{a}->{b}": dict(m=round(p["m"], 3), n=int(p["n"]), hist=p["hist"]) for (a, b), p in pair.items()},
+               ref={str(b): round(v[0], 3) for b, v in ref.items()},
+               conf={str(b): dict(gap=round(c["gap"], 1)) for b, c in conf.items()})
+    if phases:
+        out["end"] = drift_row(spec, seed, r, changed=(10, 12) if sc == "swap" else (10,),
+                               kept=(11, 13) if sc == "swap" else (11, 12, 13))["full_swapped_end"]
+    else:
+        out["end"] = scenario_row(sc, spec, seed, r)["all"]
+    return out
+
+
+def phase_f11diag(a, data):
+    """Diagnóstico (validación) para calibrar el veredicto de `_reassign` dentro de la red:
+    distribución de s(a, b), de la referencia de misma causa y de la confirmación de a en
+    renombre, cambio de etiqueta, CD y chainF."""
+    D = split_data(data)["val"]
+    rows = []
+    for sc in ("rename", "swap", "CD", "chainF"):
+        for seed in a.seeds:
+            row = cached(dict(b="f11diag", sc=sc, seed=seed, split="val"), lambda sc=sc, seed=seed: f11_probe(sc, C2, seed, D))
+            rows.append(row)
+            print(f"[f11diag] {sc} s{seed}: final={row['end']:.3f} eventos={row['events']} ref={row['ref']}", flush=True)
+            for k_, p in sorted(row["pairs"].items(), key=lambda kv: -kv[1]["m"])[:4]:
+                print(f"    {k_}: media={p['m']} n={p['n']} últimos={p['hist'][-3:]}", flush=True)
+    (RESULTS / "consolidacion_f11_diagnostico.json").write_text(json.dumps(dict(phase="f11diag", rows=rows), indent=1, default=float))
+
+
+
+FIXED = "+head.reassign=fixed"
+F11_DRIFT_SEEDS = (10, 11, 12, 13, 14)
+
+
+def phase_f11val(a, data):
+    """Veredicto de `_reassign` calibrado dentro de la red (reassign="calibrated": referencia
+    de misma causa = viejos contra recientes de las propias clases; de otra causa = el mayor
+    s de las demás candidatas; decisión por la más cercana; y la clase vieja en silencio más
+    allá de ln(confirmaciones/0,01) veces su intervalo) contra el umbral fijo 0,45 de F10
+    ("fixed", main 1287cfc). Validación: semillas 10-12; cambio de etiqueta y renombre con
+    10-14 (la falla de test fue una semilla sin veredicto).
+    Regla fijada antes de medir; se adopta "calibrated" si:
+      (1) CD todas >= la balanceada sin reconsolidación - 0,005 (sin costo de falsos positivos);
+      (2) en renombre las 5 semillas tienen veredicto, y cambio y renombre finales >= "error";
+      (3) cambio y renombre finales >= "fixed" - 0,02;
+      (4) chainF viejo >= "error" + 0,20;  (5) Split-Fashion >= "error" - 0,01.
+    Si no, queda "fixed" y se borra "calibrated"."""
+    D = split_data(data)["val"]
+    rows = []
+    _PHASE["name"] = "f11val"
+    pair_rows(C2, F11_DRIFT_SEEDS, D, tag="f11val", split="val", rows=rows, cd=False, swap=True, rename=True)
+    pair_rows(C2, a.seeds, D, tag="f11val", split="val", rows=rows, cd=True, swap=False, chain=True)
+    for sp in (C2 + FIXED, C2 + NO_RA):
+        pair_rows(sp, a.seeds, D, tag="f11val", split="val", rows=rows, cd=True, swap=False)
+    for sp in (C2 + FIXED, C2 + OLD_ENC):                 # 10-12 ya están en f10val ("c2" era "fixed")
+        pair_rows(sp, [s_ for s_ in F11_DRIFT_SEEDS if s_ not in a.seeds], D, tag="f11val", split="val", rows=rows,
+                  cd=False, swap=True, rename=True)
+    for seed in a.seeds:
+        r = cached(dict(b="f11val_split", spec=C2, seed=seed, split="val"), lambda seed=seed: f8_run(C2, seed, D, probe=False))
+        rows.append(dict(r, variant=C2, seed=seed))
+        print(f"[f11val] split s{seed}: {r['full_all']:.4f} reconsolidados={r.get('reassigned')}", flush=True)
+    for line in (CACHE / "f10val.jsonl").read_text().splitlines():
+        d = json.loads(line); k = json.loads(d["key"])
+        if k["b"] == "drift":
+            rows.append(dict(d["row"], model=C2 + FIXED if k["spec"] == C2 else k["spec"], reference="f10val"))
+    ref = {}
+    for line in (CACHE / "f8fix.jsonl").read_text().splitlines():
+        d = json.loads(line); k = json.loads(d["key"])
+        if k["spec"] == "c2" and k["seed"] in a.seeds:
+            ref.setdefault(k["b"], []).append(d["row"])
+    m = lambda sp, sc, key: float(np.mean([r[key] for r in rows if r.get("model") == sp and r.get("scenario") == sc
+                                           and r.get("bench") in ("drift", "interf")]))
+    news = [r for r in rows if r.get("model") == C2 and r.get("scenario") == "rename10_18"]
+    t = dict(cd_all=dict(new=m(C2, "CD", "all"), fixed=m(C2 + FIXED, "CD", "all"), balanced=m(C2 + NO_RA, "CD", "all")),
+             swap_end=dict(new=m(C2, "swap10_12", "full_swapped_end"), fixed=m(C2 + FIXED, "swap10_12", "full_swapped_end"),
+                           error=m(C2 + OLD_ENC, "swap10_12", "full_swapped_end")),
+             rename_end=dict(new=m(C2, "rename10_18", "full_swapped_end"), fixed=m(C2 + FIXED, "rename10_18", "full_swapped_end"),
+                             error=m(C2 + OLD_ENC, "rename10_18", "full_swapped_end")),
+             chainF_old=dict(new=m(C2, "chainF", "old"), error=float(np.mean([r["old"] for r in ref["f8fix_chain"]]))),
+             split=dict(new=float(np.mean([r["full_all"] for r in rows if r.get("bench") == "f8diag"])),
+                        error=float(np.mean([r["full_all"] for r in ref["f8fix_split"]]))))
+    checks = {"1_cd": t["cd_all"]["new"] >= t["cd_all"]["balanced"] - 0.005,
+              "2_veredicto": all(r.get("c_reassigned", 0) > 0 for r in news) and len(news) == len(F11_DRIFT_SEEDS)
+              and t["swap_end"]["new"] >= t["swap_end"]["error"] and t["rename_end"]["new"] >= t["rename_end"]["error"],
+              "3_fixed": t["swap_end"]["new"] >= t["swap_end"]["fixed"] - 0.02 and t["rename_end"]["new"] >= t["rename_end"]["fixed"] - 0.02,
+              "4_chainF": t["chainF_old"]["new"] - t["chainF_old"]["error"] >= 0.20,
+              "5_split": t["split"]["new"] - t["split"]["error"] >= -0.01}
+    adopted = bool(all(checks.values()))
+    for k_, d in t.items():
+        print(f"[f11val] {k_:11s} " + " ".join(f"{n_}={v:.3f}" for n_, v in d.items()), flush=True)
+    print(f"[f11val] renombre por semilla: {[(r['seed'], round(r['full_swapped_end'], 3), r.get('c_reassigned')) for r in news]}", flush=True)
+    print(f"[f11val] criterios {checks}; adoptado: {adopted}", flush=True)
+    (RESULTS / "consolidacion_f11_validacion.json").write_text(json.dumps(
+        dict(phase="f11val", rule=phase_f11val.__doc__, table=t, checks=checks, adopted=adopted, rows=rows), indent=1, default=float))
+
+
 SCEN_STEPS = {k: sum(p[1] for p in v) for k, v in SCENARIOS.items()}
 
-PHASES = {"f0": phase_f0, "f1": phase_f1, "f1b": phase_f1b, "f2": phase_f2, "f3": phase_f3, "f4": phase_f4, "f5": phase_f5, "f6": phase_f6, "f6s": phase_f6s, "f6cap": phase_f6cap, "f6iid": phase_f6iid, "f6diag": phase_f6diag, "f6fix": phase_f6fix, "f6cap0": phase_f6cap, "f7a": phase_f7a, "f7a2": phase_f7a2, "f7b": phase_f7b, "f7x": phase_f7x, "f7k": phase_f7k, "f7s": phase_f7s, "f7c": phase_f7c, "f8diag": phase_f8diag, "f9bal": phase_f9bal, "f9test": phase_f9test, "f10diag": phase_f10diag, "f10val": phase_f10val, "f10test": phase_f10test}
+PHASES = {"f0": phase_f0, "f1": phase_f1, "f1b": phase_f1b, "f2": phase_f2, "f3": phase_f3, "f4": phase_f4, "f5": phase_f5, "f6": phase_f6, "f6s": phase_f6s, "f6cap": phase_f6cap, "f6iid": phase_f6iid, "f6diag": phase_f6diag, "f6fix": phase_f6fix, "f6cap0": phase_f6cap, "f7a": phase_f7a, "f7a2": phase_f7a2, "f7b": phase_f7b, "f7x": phase_f7x, "f7k": phase_f7k, "f7s": phase_f7s, "f7c": phase_f7c, "f8diag": phase_f8diag, "f9bal": phase_f9bal, "f9test": phase_f9test, "f10diag": phase_f10diag, "f10val": phase_f10val, "f10test": phase_f10test, "f11diag": phase_f11diag, "f11val": phase_f11val}
 
 
 def main():
@@ -2106,7 +2264,7 @@ def main():
     a = ap.parse_args()
     if a.seeds is None:                              # las pruebas de F7 usan semillas no contaminadas
         a.seeds = list(F7_TEST_SEEDS) if a.phase in ("f6s", "f6cap", "f6cap0", "f6iid", "f6diag", "f6fix", "f7b", "f7x", "f7k", "f7s", "f7c", "f9test", "f10test") else (
-            list(F8_SEEDS) if a.phase in ("f8diag", "f9bal", "f10diag", "f10val") else [0, 1, 2])
+            list(F8_SEEDS) if a.phase in ("f8diag", "f9bal", "f10diag", "f10val", "f11diag", "f11val") else [0, 1, 2])
     _PHASE["name"] = a.phase
     PHASES[a.phase](a, load_data())
 

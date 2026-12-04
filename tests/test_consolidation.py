@@ -1,6 +1,7 @@
 """Consolidación, corrección y refuerzo: dos sistemas (CLS), esquemas, reconsolidación,
 autoexamen espaciado y sueño."""
 import numpy as np
+import pytest
 
 from bioelastic import BioElasticNet, Cortex, Readout
 
@@ -655,22 +656,23 @@ def _labeled_stream(net, rng, phases, D=48):
             net.step(np.clip(x, 0, 1), names[c])
 
 
-def test_reassign_relabels_a_renamed_class_and_keeps_a_new_similar_one():
+@pytest.mark.parametrize("mode", ["calibrated", "fixed"])
+def test_reassign_relabels_a_renamed_class_and_keeps_a_new_similar_one(mode):
     """Renombre (la clase 0 pasa a llamarse 5): los episodios viejos de 0 se vuelven a
     guardar como 5. Una clase nueva parecida (bloque superpuesto) no reescribe a la vieja."""
     base = {0: 0, 1: 1, 2: 2}
     out = {}
-    for re in (True, False):
-        net = BioElasticNet(48, 8, episodic=True, reassign=re, layer=dict(max_neurons=900, fan_in=8))
-        _labeled_stream(net, np.random.default_rng(0), [(900, base), (1200, {0: 5, 1: 1, 2: 2})])
+    for re in (mode, False):
+        net = BioElasticNet(48, 8, episodic=True, reassign=re, layer=dict(max_neurons=1400, fan_in=8))
+        _labeled_stream(net, np.random.default_rng(0), [(1500, base), (1800, {0: 5, 1: 1, 2: 2})])
         y = net.ep["y"][:net.layer.n]
         out[re] = (int(np.sum(y == 0)), int(np.sum(y == 5)), net.reassigned)
     assert out[False][0] >= 100 and out[False][2] == 0, out
-    assert out[True][2] >= 150 and out[True][0] < 20 and out[True][1] > out[False][1]
-    net = BioElasticNet(48, 8, episodic=True, layer=dict(max_neurons=900, fan_in=8))
-    _labeled_stream(net, np.random.default_rng(1), [(900, base), (1200, {3: 3}), (600, {1: 1, 2: 2, 3: 3})])
+    assert out[mode][2] >= 150 and out[mode][0] < 20 and out[mode][1] > out[False][1]
+    net = BioElasticNet(48, 8, episodic=True, reassign=mode, layer=dict(max_neurons=1400, fan_in=8))
+    _labeled_stream(net, np.random.default_rng(1), [(1500, base), (1500, {3: 3}), (900, {1: 1, 2: 2, 3: 3})])
     y = net.ep["y"][:net.layer.n]
-    assert net.reassigned == 0 and min(np.sum(y == c) for c in (0, 1, 2)) >= 150
+    assert net.reassigned == 0 and min(np.sum(y == c) for c in (0, 1, 2)) >= 250
 
 
 def test_reassign_is_bit_identical_without_a_verdict_and_survives_state():
