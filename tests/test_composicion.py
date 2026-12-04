@@ -374,3 +374,19 @@ def test_without_demonstrations_recall_is_not_available():
     _read(net, [1, 2])
     f = net._serial_focus()
     assert not any(net._is_recall(int(a)) for a in net._allowed(0, f))
+
+
+def test_no_l1_contraction_per_decision_in_serial_trajectory_episodes():
+    """En un episodio serial con la imitación de la trayectoria, la contracción L1 del control no va
+    en cada decisión (cobraba por paso: una producción larga gastaba más los pesos que la sostienen);
+    con `l1=True` vuelve la versión anterior. Fuera del modo serial, sigue igual."""
+    for l1, shrinks in ((False, False), (True, True)):
+        net = _serial(n=10, serial=dict(SER, traj=True, beam=2, reuse=1.0, far=0.5, l1=l1))
+        _read(net, [1, 2])
+        net.Wc[:] = 0.5
+        net.answer(None)                                             # decide sin aprender todavía
+        assert bool((net.Wc < 0.5).any()) == shrinks
+    net = _serial(n=10, serial=dict(SER, traj=True))
+    net.Wc[:] = 0.5
+    net.answer((1,))                                                 # con pregunta: no es serial
+    assert (net.Wc < 0.5).any()

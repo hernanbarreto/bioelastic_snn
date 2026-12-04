@@ -1229,6 +1229,17 @@ class Thinker:
                 W = self.Wc[:, live]
                 self.Wc[:, live] = np.sign(W) * np.maximum(np.abs(W) - k, 0.0)
 
+    def _l1_off(self) -> bool:
+        """Sin contracción L1 del control en un episodio serial con la imitación de la trayectoria
+        (`serial["traj"]`; `serial["l1"]=True` la devuelve en cada decisión, versión anterior). Ahí
+        el crédito del control lo da la alineación, no TD (ver `_update`), y la contracción en cada
+        decisión cobra por paso: una producción larga gasta más los pesos que la sostienen que una
+        corta. Con trayectorias de un oráculo consistente, el control lineal las ajusta 1.000 sin
+        contracción y 0.59 con ella (test de length: 1.000 contra 0.53; `experiments/diag_control.py`).
+        Descartada: la contracción una vez por episodio sobre las sinapsis activas (oráculo 0.95 /
+        0.97, pero en P1 0.521 / 0.323 contra 0.665 / 0.581 sin contracción, semillas 0 y 2)."""
+        return self._traj and self._ser_ep and self._sc.get("l1", False) is not True
+
     def _softmax(self, logits):
         z = logits / self.temperature
         p = np.exp(z - z.max())
@@ -1244,8 +1255,9 @@ class Thinker:
         """Cierra la transición anterior (TD) y elige la acción de control."""
         if self.plastic:
             if self.decay and not self._decay_td:         # L1 local: sólo sinapsis con presináptica activa
-                W = self.Wc[:, s_idx]
-                self.Wc[:, s_idx] = np.sign(W) * np.maximum(np.abs(W) - self.decay, 0.0)
+                if not self._l1_off():
+                    W = self.Wc[:, s_idx]
+                    self.Wc[:, s_idx] = np.sign(W) * np.maximum(np.abs(W) - self.decay, 0.0)
             V = float(self.wv[s_idx] @ s_val)
             if self._V is not None:
                 self._update(self._r + self.gamma * V - self._V)

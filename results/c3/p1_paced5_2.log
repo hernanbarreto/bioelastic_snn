@@ -1,0 +1,28 @@
+  pasada 1: validación 0.311, train (100) 0.380
+  pasada 2: validación 0.569, train (100) 0.550
+FINAL paced5 2 val 0.629 seen 0.62 {'largo 17+': 0.48, 'largo 9-16': 0.78, 'largo 5-8': 0.63, 'largo 3-4': 0.64}
+105 ok None
+10 sym->sym en 'right' d=1 camino=decir@-2 ('run around right thrice after turn right', 1, 26)
+6 sym->sym en 'left' d=1 camino=decir@-2 ('look around left thrice after run opposite left twice', 1, 31)
+4 sym->FIN en 'right' d=0 camino=seguir-decir ('walk right thrice after run right thrice', 12, 13)
+3 sym->sym en 'left' d=0 camino=seguir-seguir-decir ('look around left thrice after turn right', 0, 26)
+3 sym->sym en 'left' d=1 camino=decir ('turn opposite left thrice and run left', 7, 9)
+2 sym->sym en 'right' d=0 camino=volver-seguir-seguir-decir ('walk opposite right twice after jump twice', 1, 9)
+2 sym->sym en 'right' d=1 camino=decir ('jump around right thrice and look opposite right twice', 19, 31)
+2 sym->sym en 'left' d=0 camino=volver-seguir-decir ('walk left twice after turn left', 2, 6)
+2 sym->sym en 'right' d=0 camino=retroceder-seguir-seguir-seguir-seguir-seguir-decir ('look around left twice and look right', 12, 19)
+2 sym->sym en 'right' d=0 camino=seguir-seguir-decir ('jump around right thrice after jump left twice', 0, 29)
+2 sym->sym en 'left' d=0 camino=retroceder-seguir-seguir-seguir-seguir-seguir-decir ('run around right twice and look left thrice', 12, 23)
+2 sym->sym en 'left' d=0 camino=volver-seguir-seguir-decir ('walk opposite left twice after jump twice', 1, 9)
+2 FIN->sym en 'jump' d=3 camino=juzgar ('walk opposite left after jump thrice', 3, 7)
+1 sym->sym en 'left' d=0 camino=retroceder-seguir-seguir-seguir-seguir-seguir-seguir-decir ('walk around right thrice and run opposite left', 18, 28)
+1 sym->FIN en 'right' d=0 camino=retroceder-seguir-decir ('turn opposite right thrice after walk left', 8, 9)
+1 sym->sym en 'look' d=0 camino=volver-decir ('look thrice after walk twice', 1, 6)
+1 sym->sym en 'right' d=3 camino=decir@-2 ('turn around right thrice after jump around right twice', 17, 29)
+1 sym->FIN en 'left' d=0 camino=retroceder-seguir-decir ('turn left and turn left twice', 3, 4)
+1 FIN->sym en 'look' d=1 camino=juzgar ('look left and look twice', 3, 5)
+1 sym->sym en 'look' d=0 camino=retroceder-decir ('run around right thrice and look right twice', 19, 29)
+1 sym->sym en 'right' d=4 camino=decir ('walk left twice after turn opposite right twice', 4, 9)
+1 sym->FIN en 'left' d=0 camino=seguir-decir ('run left thrice after turn left twice', 8, 9)
+1 FIN->sym en 'walk' d=3 camino=juzgar ('run opposite left after walk thrice', 3, 7)
+1 sym->sym en 'right' d=0 camino=retroceder-seguir-seguir-seguir-seguir-seguir-seguir-decir ('walk around left thrice and walk around right twice', 18, 41)
