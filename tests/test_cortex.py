@@ -121,11 +121,13 @@ def _blob(rng, c, n=4):
 
 
 def test_replay_protects_the_direct_projection_from_forgetting():
-    def run(replay):
+    """Con la proyección sin centrar (center=0), el repaso evita que olvide; con la lectura
+    centrada (por defecto) en estas clases que sólo comparten la media no olvida ni sin repaso."""
+    def run(replay, center=0.0):
         rng = np.random.default_rng(3)
         net = Cortex((8, 8, 1), 4, areas=[dict(rf=3, pool=2, max_features=16, theta=0.8)],
                      heads=[dict(source="input")], projection=dict(source="all"),
-                     replay=replay, joint=False)
+                     replay=replay, joint=False, center=center)
         for task in ((0, 1), (2, 3)):
             for _ in range(600):
                 c = int(rng.choice(task)); net.step(_blob(rng, c), c)
@@ -136,6 +138,7 @@ def test_replay_protects_the_direct_projection_from_forgetting():
     kept, n1 = run(1.0)
     assert n0 == 0 and n1 > 1000
     assert kept > 0.95 and kept > forgot + 0.2
+    assert run(0.0, center=0.001)[0] > 0.95
 
 
 def test_area_added_to_a_trained_network_does_not_erase_it():

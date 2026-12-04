@@ -1,4 +1,5 @@
-"""Lecturas centradas (regla de covarianza): opción apagada por defecto de `Readout` y `Cortex`."""
+"""Lecturas centradas (regla de covarianza): `Readout` las tiene apagadas por defecto; `Cortex`
+las enciende por defecto en la proyección y los lectores locales (center=0 las apaga)."""
 import numpy as np
 import pytest
 
@@ -19,11 +20,21 @@ def _deep(**kw):
                   replay=0.5, joint=False, arbiter=0.01, **kw)
 
 
-def test_off_by_default():
+def test_defaults():
     r = Readout(3)
     assert r.mu is None and r.center == 0.0
     net = _deep()
-    assert "center" not in net._config and net.proj.mu is None and net.areas[0].clf.mu is None
+    assert net._config["center"] == 0.001 and net.proj.mu is not None and net.areas[0].clf.mu is not None
+    off = _deep(center=0.0)
+    assert off._config["center"] == 0.0 and off.proj.mu is None and off.areas[0].clf.mu is None
+
+
+def test_reinforce_tracks_the_mean():
+    rng = np.random.default_rng(3)
+    net = _deep()
+    for _ in range(10):
+        net.forward(_blob(rng, int(rng.integers(4)))); net.reinforce(1.0)
+    assert net.proj.mu_updates == 10 and net.areas[0].clf.mu_updates == 10
 
 
 def test_centered_potentials_are_w_times_h_minus_mu():
