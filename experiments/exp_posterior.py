@@ -211,7 +211,9 @@ def fase_gvot(seed, tam, out, variante):
 
 # ====================================================================== L3 con k anclas
 VARIANTES_L3 = {
-    "base": dict(),                                   # f1a tal cual
+    "base": dict(),                                   # f1a con la red por defecto (desde c9d525e, centrada)
+    "red": dict(),                                    # ídem (nombre de los resultados con la red por defecto)
+    "sin_centro": dict(center=0.0),                   # la red de antes (lecturas sin centrar)
     "c": dict(center=0.001),                          # lecturas centradas
     "obs": dict(obs=2000),                            # etapa sin etiquetas (2000 imágenes)
     "c_obs": dict(center=0.001, obs=2000),            # las dos
@@ -252,7 +254,7 @@ def fase_l3(seed, tam, out, variante):
     rng = np.random.default_rng(2000 + seed)
     ei.muestra_test(datos, rng, t3["n_test_pureza"])          # mismo estado del rng que f1a
     vc = dict(e3.VARIANTES_F1C["aprendida_eq"])
-    if op.get("center"):
+    if "center" in op:
         vc["cortex_kw"] = dict(center=op["center"])
     v, per, th, cfg = e3.construir(vc, seed, t3)
     t0 = time.time()
