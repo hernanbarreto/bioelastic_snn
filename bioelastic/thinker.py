@@ -405,7 +405,7 @@ def _key(c) -> bytes:
 class Thinker:
     def __init__(self, n_symbols: int, *, n_cues: int = 1, memory: bool = False,
                  speak: bool = False, judge: bool = False, copy: bool = True,
-                 registers: int = 0, max_steps: int = 4, budget: int = 64,
+                 registers: int = 0, max_steps: int = 10, budget: int = 128,
                  gamma: float = 0.95, lam: float = 0.9, lr: float = 0.5,
                  temperature: float = 1.0, epsilon: float = 0.1, reg_lr: float = 0.5,
                  say_sure: float = 0.7, branch: float = 0.0, reliability: float = 3.0,
