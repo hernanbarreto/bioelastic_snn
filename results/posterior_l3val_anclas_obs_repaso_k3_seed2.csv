@@ -1,0 +1,123 @@
+prueba,variante,semilla,metrica,valor,referencia,nota
+l3val,anclas_obs_repaso_k3,2,segundos etapa sin etiquetas,21.7000,,2000 imágenes
+l3val,anclas_obs_repaso_k3,2,V1: coseno mediano con el vecino más cercano | después de observar,0.9640,,256 rasgos vivos
+l3val,anclas_obs_repaso_k3,2,V1: fracción de rasgos con vecino > 0.95 | después de observar,0.8359,,
+l3val,anclas_obs_repaso_k3,2,V1: coseno mediano con el vecino más cercano | al empezar los episodios,0.9640,,256 rasgos vivos
+l3val,anclas_obs_repaso_k3,2,V1: fracción de rasgos con vecino > 0.95 | al empezar los episodios,0.8359,,
+l3val,anclas_obs_repaso_k3,2,curva regla con código-oráculo: exacta n=3 ep=1000,0.4667,,"300 episodios, código = mejor biyección actual"
+l3val,anclas_obs_repaso_k3,2,V1: coseno mediano con el vecino más cercano | ep=2000,0.9618,,256 rasgos vivos
+l3val,anclas_obs_repaso_k3,2,V1: fracción de rasgos con vecino > 0.95 | ep=2000,0.7812,,
+l3val,anclas_obs_repaso_k3,2,curva regla con código-oráculo: exacta n=3 ep=2000,0.8933,,"300 episodios, código = mejor biyección actual"
+l3val,anclas_obs_repaso_k3,2,curva regla con código-oráculo: exacta n=3 ep=3000,0.9833,,"300 episodios, código = mejor biyección actual"
+l3val,anclas_obs_repaso_k3,2,V1: coseno mediano con el vecino más cercano | ep=4000,0.9600,,256 rasgos vivos
+l3val,anclas_obs_repaso_k3,2,V1: fracción de rasgos con vecino > 0.95 | ep=4000,0.7383,,
+l3val,anclas_obs_repaso_k3,2,curva regla con código-oráculo: exacta n=3 ep=4000,1.0000,,"300 episodios, código = mejor biyección actual"
+l3val,anclas_obs_repaso_k3,2,curva regla con código-oráculo: exacta n=3 ep=5000,1.0000,,"300 episodios, código = mejor biyección actual"
+l3val,anclas_obs_repaso_k3,2,V1: coseno mediano con el vecino más cercano | ep=6000,0.9587,,256 rasgos vivos
+l3val,anclas_obs_repaso_k3,2,V1: fracción de rasgos con vecino > 0.95 | ep=6000,0.7227,,
+l3val,anclas_obs_repaso_k3,2,curva regla con código-oráculo: exacta n=3 ep=6000,1.0000,,"300 episodios, código = mejor biyección actual"
+l3val,anclas_obs_repaso_k3,2,curva regla con código-oráculo: exacta n=3 ep=7000,1.0000,,"300 episodios, código = mejor biyección actual"
+l3val,anclas_obs_repaso_k3,2,V1: coseno mediano con el vecino más cercano | ep=8000,0.9575,,256 rasgos vivos
+l3val,anclas_obs_repaso_k3,2,V1: fracción de rasgos con vecino > 0.95 | ep=8000,0.7305,,
+l3val,anclas_obs_repaso_k3,2,curva regla con código-oráculo: exacta n=3 ep=8000,1.0000,,"300 episodios, código = mejor biyección actual"
+l3val,anclas_obs_repaso_k3,2,segundos,942.9000,,"30 anclas, 8000 episodios"
+l3val,anclas_obs_repaso_k3,2,"imágenes nombradas (total, con repeticiones)",830,,
+l3val,anclas_obs_repaso_k3,2,mu lectura 0: cambio relativo etapa sin etiquetas -> después de nombrar,0.0000,,|mu_b - mu_a| / |mu_a| (0 = no se movió)
+l3val,anclas_obs_repaso_k3,2,mu lectura 0: coseno etapa sin etiquetas -> después de nombrar,1.0000,,
+l3val,anclas_obs_repaso_k3,2,mu lectura 1: cambio relativo etapa sin etiquetas -> después de nombrar,0.0000,,|mu_b - mu_a| / |mu_a| (0 = no se movió)
+l3val,anclas_obs_repaso_k3,2,mu lectura 1: coseno etapa sin etiquetas -> después de nombrar,1.0000,,
+l3val,anclas_obs_repaso_k3,2,mu lectura 0: cambio relativo etapa sin etiquetas -> final,0.5650,,|mu_b - mu_a| / |mu_a| (0 = no se movió)
+l3val,anclas_obs_repaso_k3,2,mu lectura 0: coseno etapa sin etiquetas -> final,0.8388,,
+l3val,anclas_obs_repaso_k3,2,mu lectura 1: cambio relativo etapa sin etiquetas -> final,0.5649,,|mu_b - mu_a| / |mu_a| (0 = no se movió)
+l3val,anclas_obs_repaso_k3,2,mu lectura 1: coseno etapa sin etiquetas -> final,0.8388,,
+l3val,anclas_obs_repaso_k3,2,mu lectura 0: cambio relativo después de nombrar -> final,0.5650,,|mu_b - mu_a| / |mu_a| (0 = no se movió)
+l3val,anclas_obs_repaso_k3,2,mu lectura 0: coseno después de nombrar -> final,0.8388,,
+l3val,anclas_obs_repaso_k3,2,mu lectura 1: cambio relativo después de nombrar -> final,0.5649,,|mu_b - mu_a| / |mu_a| (0 = no se movió)
+l3val,anclas_obs_repaso_k3,2,mu lectura 1: coseno después de nombrar -> final,0.8388,,
+l3val,anclas_obs_repaso_k3,2,curva columna ep=500,0.3545,,
+l3val,anclas_obs_repaso_k3,2,curva pureza ep=500,0.7760,,
+l3val,anclas_obs_repaso_k3,2,curva identidad ep=500,0.7760,,
+l3val,anclas_obs_repaso_k3,2,curva usados ep=500,10,,
+l3val,anclas_obs_repaso_k3,2,curva columna ep=1000,0.5497,,
+l3val,anclas_obs_repaso_k3,2,curva pureza ep=1000,0.8380,,
+l3val,anclas_obs_repaso_k3,2,curva identidad ep=1000,0.8380,,
+l3val,anclas_obs_repaso_k3,2,curva usados ep=1000,10,,
+l3val,anclas_obs_repaso_k3,2,curva columna ep=1500,0.6493,,
+l3val,anclas_obs_repaso_k3,2,curva pureza ep=1500,0.8680,,
+l3val,anclas_obs_repaso_k3,2,curva identidad ep=1500,0.8680,,
+l3val,anclas_obs_repaso_k3,2,curva usados ep=1500,10,,
+l3val,anclas_obs_repaso_k3,2,curva columna ep=2000,0.7338,,
+l3val,anclas_obs_repaso_k3,2,curva pureza ep=2000,0.9000,,
+l3val,anclas_obs_repaso_k3,2,curva identidad ep=2000,0.9000,,
+l3val,anclas_obs_repaso_k3,2,curva usados ep=2000,10,,
+l3val,anclas_obs_repaso_k3,2,curva columna ep=2500,0.8142,,
+l3val,anclas_obs_repaso_k3,2,curva pureza ep=2500,0.9120,,
+l3val,anclas_obs_repaso_k3,2,curva identidad ep=2500,0.9120,,
+l3val,anclas_obs_repaso_k3,2,curva usados ep=2500,10,,
+l3val,anclas_obs_repaso_k3,2,curva columna ep=3000,0.8209,,
+l3val,anclas_obs_repaso_k3,2,curva pureza ep=3000,0.9320,,
+l3val,anclas_obs_repaso_k3,2,curva identidad ep=3000,0.9320,,
+l3val,anclas_obs_repaso_k3,2,curva usados ep=3000,10,,
+l3val,anclas_obs_repaso_k3,2,curva columna ep=3500,0.8456,,
+l3val,anclas_obs_repaso_k3,2,curva pureza ep=3500,0.9320,,
+l3val,anclas_obs_repaso_k3,2,curva identidad ep=3500,0.9320,,
+l3val,anclas_obs_repaso_k3,2,curva usados ep=3500,10,,
+l3val,anclas_obs_repaso_k3,2,curva columna ep=4000,0.8690,,
+l3val,anclas_obs_repaso_k3,2,curva pureza ep=4000,0.9500,,
+l3val,anclas_obs_repaso_k3,2,curva identidad ep=4000,0.9500,,
+l3val,anclas_obs_repaso_k3,2,curva usados ep=4000,10,,
+l3val,anclas_obs_repaso_k3,2,curva columna ep=4500,0.8868,,
+l3val,anclas_obs_repaso_k3,2,curva pureza ep=4500,0.9480,,
+l3val,anclas_obs_repaso_k3,2,curva identidad ep=4500,0.9480,,
+l3val,anclas_obs_repaso_k3,2,curva usados ep=4500,10,,
+l3val,anclas_obs_repaso_k3,2,curva columna ep=5000,0.9077,,
+l3val,anclas_obs_repaso_k3,2,curva pureza ep=5000,0.9500,,
+l3val,anclas_obs_repaso_k3,2,curva identidad ep=5000,0.9500,,
+l3val,anclas_obs_repaso_k3,2,curva usados ep=5000,10,,
+l3val,anclas_obs_repaso_k3,2,curva columna ep=5500,0.9096,,
+l3val,anclas_obs_repaso_k3,2,curva pureza ep=5500,0.9680,,
+l3val,anclas_obs_repaso_k3,2,curva identidad ep=5500,0.9680,,
+l3val,anclas_obs_repaso_k3,2,curva usados ep=5500,10,,
+l3val,anclas_obs_repaso_k3,2,curva columna ep=6000,0.9213,,
+l3val,anclas_obs_repaso_k3,2,curva pureza ep=6000,0.9680,,
+l3val,anclas_obs_repaso_k3,2,curva identidad ep=6000,0.9680,,
+l3val,anclas_obs_repaso_k3,2,curva usados ep=6000,10,,
+l3val,anclas_obs_repaso_k3,2,curva columna ep=6500,0.9317,,
+l3val,anclas_obs_repaso_k3,2,curva pureza ep=6500,0.9680,,
+l3val,anclas_obs_repaso_k3,2,curva identidad ep=6500,0.9680,,
+l3val,anclas_obs_repaso_k3,2,curva usados ep=6500,10,,
+l3val,anclas_obs_repaso_k3,2,curva columna ep=7000,0.9313,,
+l3val,anclas_obs_repaso_k3,2,curva pureza ep=7000,0.9720,,
+l3val,anclas_obs_repaso_k3,2,curva identidad ep=7000,0.9720,,
+l3val,anclas_obs_repaso_k3,2,curva usados ep=7000,10,,
+l3val,anclas_obs_repaso_k3,2,curva columna ep=7500,0.9430,,
+l3val,anclas_obs_repaso_k3,2,curva pureza ep=7500,0.9760,,
+l3val,anclas_obs_repaso_k3,2,curva identidad ep=7500,0.9760,,
+l3val,anclas_obs_repaso_k3,2,curva usados ep=7500,10,,
+l3val,anclas_obs_repaso_k3,2,curva columna ep=8000,0.9403,,
+l3val,anclas_obs_repaso_k3,2,curva pureza ep=8000,0.9780,,
+l3val,anclas_obs_repaso_k3,2,curva identidad ep=8000,0.9780,,
+l3val,anclas_obs_repaso_k3,2,curva usados ep=8000,10,,
+l3val,anclas_obs_repaso_k3,2,pureza percepción (test),0.9770,0.1000,mejor biyección
+l3val,anclas_obs_repaso_k3,2,identidad percepción (test),0.9770,0.1000,símbolo == dígito
+l3val,anclas_obs_repaso_k3,2,símbolos usados,10,10,
+l3val,anclas_obs_repaso_k3,2,código es identidad (dígitos),10,10,dígitos cuyo símbolo en la mejor biyección es el propio dígito
+l3val,anclas_obs_repaso_k3,2,créditos a la percepción,40042,,
+l3val,anclas_obs_repaso_k3,2,precisión del crédito (código final),0.9475,0.1000,
+l3val,anclas_obs_repaso_k3,2,precisión del crédito (identidad),0.9475,0.1000,
+l3val,anclas_obs_repaso_k3,2,"precisión del crédito, 2.a mitad (código final)",0.9884,0.1000,
+l3val,anclas_obs_repaso_k3,2,exacta n=3 (test),0.8280,0.0005,azar
+l3val,anclas_obs_repaso_k3,2,columna n=3 (test),0.9220,0.1000,azar
+l3val,anclas_obs_repaso_k3,2,fin (acarreo) n=3 (test),0.9660,0.5005,mejor constante
+l3val,anclas_obs_repaso_k3,2,exacta n=1 (test),0.9520,0.0550,azar
+l3val,anclas_obs_repaso_k3,2,cota pureza^6 (Thinker perfecto),0.8697,,
+l3val,anclas_obs_repaso_k3,2,exacta n=3 | imágenes bien (código),1.0000,,
+l3val,anclas_obs_repaso_k3,2,fracción episodios con las 6 imágenes bien (código),0.8520,0.8697,pureza^6
+l3val,anclas_obs_repaso_k3,2,Thinker con código-oráculo: exacta n=3,1.0000,,símbolos = código final perfecto
+l3val,anclas_obs_repaso_k3,2,Thinker con código-oráculo: columna n=3,1.0000,0.1000,
+l3val,anclas_obs_repaso_k3,2,clases fundidas (símbolo mayoritario de >=2 dígitos),0,0,
+l3val,anclas_obs_repaso_k3,2,masa en s = d (identidad),0.9770,0.1000,fracción de imágenes
+l3val,anclas_obs_repaso_k3,2,masa en s = d +- 1 (vecinos),0.0060,0.2000,
+l3val,anclas_obs_repaso_k3,2,masa en s = d + 5,0.0035,0.1000,invisible para el dígito módulo 10
+l3val,anclas_obs_repaso_k3,2,converge a una permutación (pureza - identidad),0.0000,,alto: código consistente pero permutado
+l3val,total,2,segundos,1006.1000,,

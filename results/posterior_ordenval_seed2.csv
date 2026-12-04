@@ -1,0 +1,26 @@
+prueba,variante,semilla,metrica,valor,referencia,nota
+ordenval,(a) anclas,2,acierto área de asociación 0,0.6150,0.1000,1000 imágenes
+ordenval,(a) anclas,2,acierto proyección,0.6140,0.1000,1000 imágenes
+ordenval,(a) anclas,2,acierto lector local V1,0.6250,0.1000,1000 imágenes
+ordenval,(a) anclas,2,acierto decisión conjunta,0.6350,0.1000,1000 imágenes
+ordenval,(a) anclas,2,pesos del árbitro,0.566 0.974 0.965,,
+ordenval,(a) anclas,2,V1: coseno mediano con el vecino más cercano,0.9527,,
+ordenval,(b) 2000 observadas -> anclas,2,acierto área de asociación 0,0.6810,0.1000,1000 imágenes
+ordenval,(b) 2000 observadas -> anclas,2,acierto proyección,0.6770,0.1000,1000 imágenes
+ordenval,(b) 2000 observadas -> anclas,2,acierto lector local V1,0.6940,0.1000,1000 imágenes
+ordenval,(b) 2000 observadas -> anclas,2,acierto decisión conjunta,0.7220,0.1000,1000 imágenes
+ordenval,(b) 2000 observadas -> anclas,2,pesos del árbitro,1.011 1.009 1.015,,
+ordenval,(b) 2000 observadas -> anclas,2,V1: coseno mediano con el vecino más cercano,0.9653,,
+ordenval,(c) anclas -> 2000 observadas,2,acierto área de asociación 0,0.5390,0.1000,1000 imágenes
+ordenval,(c) anclas -> 2000 observadas,2,acierto proyección,0.6670,0.1000,1000 imágenes
+ordenval,(c) anclas -> 2000 observadas,2,acierto lector local V1,0.6690,0.1000,1000 imágenes
+ordenval,(c) anclas -> 2000 observadas,2,acierto decisión conjunta,0.6700,0.1000,1000 imágenes
+ordenval,(c) anclas -> 2000 observadas,2,pesos del árbitro,0.566 0.974 0.965,,
+ordenval,(c) anclas -> 2000 observadas,2,V1: coseno mediano con el vecino más cercano,0.9640,,
+ordenval,(d) anclas -> 2000 observadas con repaso,2,acierto área de asociación 0,0.5390,0.1000,1000 imágenes
+ordenval,(d) anclas -> 2000 observadas con repaso,2,acierto proyección,0.7140,0.1000,1000 imágenes
+ordenval,(d) anclas -> 2000 observadas con repaso,2,acierto lector local V1,0.7160,0.1000,1000 imágenes
+ordenval,(d) anclas -> 2000 observadas con repaso,2,acierto decisión conjunta,0.7110,0.1000,1000 imágenes
+ordenval,(d) anclas -> 2000 observadas con repaso,2,pesos del árbitro,0.566 0.974 0.965,,
+ordenval,(d) anclas -> 2000 observadas con repaso,2,V1: coseno mediano con el vecino más cercano,0.9640,,
+ordenval,total,2,segundos,68.5000,,

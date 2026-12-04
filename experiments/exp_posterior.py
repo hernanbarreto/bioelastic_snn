@@ -211,10 +211,31 @@ def fase_gvot(seed, tam, out, variante):
 
 # ====================================================================== L3 con k anclas
 VARIANTES_L3 = {
-    "base": dict(),                                   # f1a tal cual
+    "base": dict(),                                   # f1a con la red por defecto (desde c9d525e, centrada)
+    "red": dict(),                                    # ídem (nombre de los resultados con la red por defecto)
+    # la red por defecto (conteos en la regla), con las curvas de diagnóstico
+    "conteos": dict(),
+    # (descartada) "em": EM en línea en la regla (ChainRule con g_n = n^-0.75, Cappé y
+    # Moulines 2009), probado sin commit de código; results/posterior_l3val_em_k3_seed{0,1,2}.csv
+    "sin_centro": dict(center=0.0),                   # la red de antes (lecturas sin centrar)
+    # los nombres llegan dentro del flujo (uno cada `cada_ancla` episodios desde el principio,
+    # el mismo ciclo que el renombrado) y no todos antes de ver nada: sin etapa separada
+    "flujo": dict(en_flujo=True),
+    # (descartada) "madurez": compuerta por madurez perceptiva (deriva del diccionario de V1,
+    # `Cortex.credit`), probada sin commit de código; resultados en
+    # results/posterior_l3val_madurez_k3_seed{0,1,2}.csv
+    # (descartada) "compuerta": compuerta del lado perceptivo de 9a8a1b8, revertida; sus
+    # resultados quedan en results/posterior_l3val_compuerta_k3_seed{0,1}.csv
     "c": dict(center=0.001),                          # lecturas centradas
     "obs": dict(obs=2000),                            # etapa sin etiquetas (2000 imágenes)
     "c_obs": dict(center=0.001, obs=2000),            # las dos
+    # prueba causal del techo de pureza (red por defecto): primero las anclas y después las
+    # 2000 observadas sin crédito (el mismo total que obs, otro orden)
+    "anclas_obs": dict(obs=2000, obs_despues=True),
+    # ídem con el repaso también al observar (Cortex por defecto desde este cambio)
+    "anclas_obs_repaso": dict(obs=2000, obs_despues=True),
+    # control sobre el mismo código: sin el repaso al observar (parche sólo en el experimento)
+    "anclas_obs_sin_repaso": dict(obs=2000, obs_despues=True, sin_repaso_obs=True),
     "congelada": dict(congelada=True),                # cota: percepción sólo con las anclas
     "c_obs_congelada": dict(center=0.001, obs=2000, congelada=True),
 }
@@ -235,6 +256,28 @@ def _observar(net, E, datos, seed, n):
         net.observe(E(datos.X["train"][int(i)]))
 
 
+def redundancia_v1(net) -> dict:
+    """Redundancia del diccionario de cada área sensorial: coseno de cada rasgo vivo con su
+    vecino más cercano (mediana y fracción > 0.95)."""
+    res = {}
+    for j, a in enumerate(net.areas):
+        idx = np.flatnonzero(a.alive[:a.n]) if hasattr(a, "alive") else np.arange(a.n)
+        W = a.W[idx].astype(np.float64)
+        W = W / np.maximum(np.linalg.norm(W, axis=1, keepdims=True), 1e-12)
+        S = W @ W.T
+        np.fill_diagonal(S, -np.inf)
+        m = S.max(1)
+        res[j] = dict(mediana=float(np.median(m)), frac95=float(np.mean(m > 0.95)), rasgos=int(len(idx)))
+    return res
+
+
+def _log_red(out, variante, net, cuando):
+    for j, r in redundancia_v1(net).items():
+        out("l3", variante, f"V{j + 1}: coseno mediano con el vecino más cercano | {cuando}", r["mediana"], "",
+            f"{r['rasgos']} rasgos vivos")
+        out("l3", variante, f"V{j + 1}: fracción de rasgos con vecino > 0.95 | {cuando}", r["frac95"], "", "")
+
+
 def _mus(net):
     return [r.mu[:r.n].copy() for r in net._linear_readouts()] if getattr(net, "center", 0.0) > 0 else []
 
@@ -252,30 +295,56 @@ def fase_l3(seed, tam, out, variante):
     rng = np.random.default_rng(2000 + seed)
     ei.muestra_test(datos, rng, t3["n_test_pureza"])          # mismo estado del rng que f1a
     vc = dict(e3.VARIANTES_F1C["aprendida_eq"])
-    if op.get("center"):
+    if "center" in op:
         vc["cortex_kw"] = dict(center=op["center"])
     v, per, th, cfg = e3.construir(vc, seed, t3)
+    if op.get("sin_repaso_obs"):                       # control: observar sin el repaso
+        orig = v.net.observe
+
+        def _obs(x, net=v.net, orig=orig):
+            r = net.replay; net.replay = 0.0
+            try:
+                orig(x)
+            finally:
+                net.replay = r
+        v.net.observe = _obs
     t0 = time.time()
+    anclas = _anclas(datos, seed, k)
+
+    def nombrar():
+        for d, i in ([] if op.get("en_flujo") else anclas):   # nombrar (todas al principio)
+            v.net.forward(E(datos.X["train"][i])); v.net.teach(d)
+    if op.get("obs_despues"):
+        nombrar()
     if op.get("obs"):
         _observar(v.net, E, datos, seed, op["obs"] if tam is TAM["completa"] else 50)
         out("l3", variante, "segundos etapa sin etiquetas", round(time.time() - t0, 1), "", f"{op['obs']} imágenes")
+        _log_red(out, variante, v.net, "después de observar")
     mu0 = _mus(v.net)
-    anclas = _anclas(datos, seed, k)
-    for d, i in anclas:                                       # nombrar
-        v.net.forward(E(datos.X["train"][i])); v.net.teach(d)
+    if not op.get("obs_despues"):
+        nombrar()
     mu1 = _mus(v.net)
+    _log_red(out, variante, v.net, "al empezar los episodios")
     if op.get("congelada"):
         per = e3.Congelada(v)
     ciclo = [0]
 
     def renombrar(e, r):
+        if (e + 1) % 2000 == 0:
+            _log_red(out, variante, v.net, f"ep={e + 1}")
+        if (e + 1) % 1000 == 0 and Xc is not None:       # la regla sola, con el código actual perfecto
+            pi = e3.codigo(v.confusion(Xc, yc))
+            mo = e3.evaluar(th, e3.OraculoP(pi), datos, np.random.default_rng(31_000 + seed + e), 3, 300)
+            out("l3", variante, f"curva regla con código-oráculo: exacta n=3 ep={e + 1}", mo["exacta"], "",
+                "300 episodios, código = mejor biyección actual")
         if anclas and not op.get("congelada") and (e + 1) % t3["cada_ancla"] == 0:
             d, i = anclas[ciclo[0] % len(anclas)]; ciclo[0] += 1
             v.net.forward(E(datos.X["train"][i])); v.net.teach(d)
     st: dict = {}; curva: list = []
     e3.entrenar(th, per, datos, rng, t3["ep"], cfg, st, None, curva, t3["cada"], Xc, yc, al_episodio=renombrar)
     out("l3", variante, "segundos", round(time.time() - t0, 1), "", f"{10 * k} anclas, {t3['ep']} episodios")
-    out("l3", variante, "imágenes nombradas (total, con repeticiones)", len(anclas) + ciclo[0], "", "")
+    out("l3", variante, "imágenes nombradas (total, con repeticiones)",
+        (0 if op.get("en_flujo") else len(anclas)) + ciclo[0], "", "")
     for nm, a, b in (("etapa sin etiquetas -> después de nombrar", mu0, mu1), ("etapa sin etiquetas -> final", mu0, _mus(v.net)),
                      ("después de nombrar -> final", mu1, _mus(v.net))):
         for j, (x, z) in enumerate(zip(a, b)):
@@ -355,7 +424,60 @@ def fase_solo(seed, tam, out, variante):
         informar(f"{nombre} | k={k}", lambda x, c=c: int(c.forward(E(x))))
 
 
-FASES = dict(gvot=fase_gvot, l3=fase_l3, solo=fase_solo)
+def fase_orden(seed, tam, out, variante):
+    """Prueba causal del orden (sin episodios): las mismas 3 anclas por dígito de L3 y las
+    mismas 2000 imágenes observadas, en tres estados: (a) sólo anclas, (b) observar y
+    después nombrar, (c) nombrar y después observar. Acierto por votante (argmax de cada
+    lector contra el dígito) en imágenes de validación o test, y redundancia de V1."""
+    from exp_vision import encoder
+    datos = ei.Digitos(tam["n_pre"])
+    E = encoder()
+    k = int(variante or 3)
+    vc = dict(e3.VARIANTES_F1C["aprendida_eq"])
+    v, per, th, cfg = e3.construir(vc, seed, dict(homeostasis=0.0))
+    anclas = _anclas(datos, seed, k)
+    n_obs = tam["g_obs"]
+
+    def nombrar(net):
+        for d, i in anclas:
+            net.forward(E(datos.X["train"][i])); net.teach(d)
+    estados = {}
+    a = copy.deepcopy(v.net); nombrar(a); estados["(a) anclas"] = a
+    b = copy.deepcopy(v.net); _observar(b, E, datos, seed, n_obs); nombrar(b)
+    estados[f"(b) {n_obs} observadas -> anclas"] = b
+    c = copy.deepcopy(v.net); nombrar(c); _observar(c, E, datos, seed, n_obs)
+    estados[f"(c) anclas -> {n_obs} observadas"] = c
+    # (d) como (c), con el repaso del Cortex (`_replay_one`, a su tasa `replay`) también al
+    # observar: los recuerdos nombrados (en el espacio de la entrada) se recodifican con el V1
+    # actual y vuelven a entrenar las lecturas (diagnóstico: hoy el repaso sólo ocurre al enseñar)
+    dd = copy.deepcopy(v.net); nombrar(dd)
+    deuda = 0.0
+    for i in np.random.default_rng(5000 + seed).permutation(len(datos.y["train"]))[:n_obs]:
+        dd.observe(E(datos.X["train"][int(i)]))
+        deuda += dd.replay
+        while deuda >= 1.0:
+            deuda -= 1.0
+            dd._replay_one()
+    estados[f"(d) anclas -> {n_obs} observadas con repaso"] = dd
+    split = SPLIT[0]
+    ev = np.random.default_rng(12000 + seed).choice(len(datos.y[split]), size=1000 if tam is TAM["completa"] else 60,
+                                                   replace=False)
+    for nombre, net in estados.items():
+        net.forward(E(datos.X[split][int(ev[0])]))
+        nv = nombres_votantes(net)
+        ok = np.zeros(len(nv))
+        for i in ev:
+            net.forward(E(datos.X[split][int(i)]))
+            ok += _logp_votantes(net).argmax(1) == int(datos.y[split][int(i)])
+        for vn, x in zip(nv, ok / len(ev)):
+            out("orden", nombre, f"acierto {vn}", float(x), 0.1, f"{len(ev)} imágenes")
+        if net.beta is not None:
+            out("orden", nombre, "pesos del árbitro", " ".join(f"{b_:.3f}" for b_ in net.beta), "", "")
+        for j, r in redundancia_v1(net).items():
+            out("orden", nombre, f"V{j + 1}: coseno mediano con el vecino más cercano", r["mediana"], "", "")
+
+
+FASES = dict(gvot=fase_gvot, l3=fase_l3, solo=fase_solo, orden=fase_orden)
 
 
 def resumen():
