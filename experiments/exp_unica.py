@@ -2,8 +2,10 @@
 contra la red sin ellas, en la batería C0-C6 de exp_thinking_hard (multitarea mezclada, en
 bloques y en bloques en orden inverso), casos no vistos con todo congelado.
 
-  python experiments/exp_unica.py choques [--semillas 0,1,2] [--n 3000] [--sistemas a,b]
-  (OMP_NUM_THREADS=1; resultados en results/unica_choques.csv, reanudable por sistema y plan)
+  python experiments/exp_unica.py choques [--semillas 0,1,2] [--n 3000] [--sistemas a,b] [--salida nombre]
+  (OMP_NUM_THREADS=1; resultados en results/<salida>.csv, por defecto unica_choques; reanudable por
+  sistema y plan; dos procesos a la vez, con --salida distinta)
+  python experiments/exp_unica.py causa_back --semillas 0,1,2   (RETROCEDER prohibida en la prueba)
 
 Sistemas: «base» (todo apagado, la v0.3), cada opción sola, «R3» (prev_io, back, cogmap y
 modulators), «R3+ts» y «todo» (R3 + task_sets + context), y «todo-x» (todo menos x).
@@ -29,6 +31,8 @@ def sistemas() -> dict:
     for k in OPCIONES:
         out[k] = dict(BASE, **{k: True})
     out["back_sin_senal"] = dict(BASE, back="sin_senal")         # causal: la acción sin la señal de predecesores
+    out["back_sin_coincidencia"] = dict(BASE, back=True, _post=dict(_back_match=False))   # causal
+    out["back_sin_quedarse"] = dict(BASE, back=True, _post=dict(_back_keep=False))        # causal
     out["R3"] = dict(BASE, prev_io=True, back=True, cogmap=True, modulators=True)
     out["R3+ts"] = dict(out["R3"], task_sets=True)
     out["todo"] = dict(TODO)
@@ -46,8 +50,15 @@ def correr(over: dict, plan: str, semillas, n: int):
         sched = H.plan_mixed(tareas, 7 * n // 2, n // 4)
     else:
         sched = H.plan_blocks(tareas, n // 2, n // 4, reverse=(plan == "inverso"))
+    over = dict(over); post = over.pop("_post", {})
+
+    def hacer(s):
+        net = H.make_thinker(W, 7, seed=s, **over)
+        for k, v in post.items():                  # pruebas causales: apaga un rasgo después de construir
+            setattr(net, k, v)
+        return net
     c0 = time.process_time()
-    out, _ = H.run(W, lambda s: H.make_thinker(W, 7, seed=s, **over), sched, ev, list(semillas), 200)
+    out, _ = H.run(W, hacer, sched, ev, list(semillas), 200)
     n_ep = len(semillas) * (len(sched) + 200 * len(ev))
     return out, (time.process_time() - c0) / n_ep * 1e3
 
@@ -92,13 +103,14 @@ def main():
     ap.add_argument("--n", type=int, default=3000)
     ap.add_argument("--sistemas", default="")
     ap.add_argument("--planes", default="mezclada,bloques,inverso")
+    ap.add_argument("--salida", default="unica_choques", help="nombre de los archivos en results/ (uno por proceso)")
     a = ap.parse_args()
     sem = [int(x) for x in a.semillas.split(",")]
     if a.grupo == "causa_back":
         return causa_back(sem, a.n)
     todos = sistemas()
     elegidos = [s for s in a.sistemas.split(",") if s] or list(todos)
-    partes = RESULTS / "unica_choques.parts.json"
+    partes = RESULTS / f"{a.salida}.parts.json"
     hechas = json.loads(partes.read_text()) if partes.exists() else {}
     for nombre in elegidos:
         for plan in a.planes.split(","):
@@ -106,12 +118,16 @@ def main():
             if clave in hechas:
                 continue
             out, ms = correr(todos[nombre], plan, sem, a.n)
-            hechas[clave] = dict(sistema=nombre, plan=plan, n=a.n, semillas=sem, opciones=todos[nombre],
+            hechas[clave] = dict(sistema=nombre, plan=plan, n=a.n, semillas=sem, opciones=dict(todos[nombre]),
                                  acc={k: [float(x) for x in v] for k, v in out.items()}, ms_cpu=ms)
+            previas = json.loads(partes.read_text()) if partes.exists() else {}   # no pisar lo de otro proceso
+            previas.update({k: v for k, v in hechas.items() if k not in previas})
+            previas[clave] = hechas[clave]
+            hechas = previas
             partes.write_text(json.dumps(hechas, indent=1, ensure_ascii=False))
             peor = min((float(np.mean(v)), k) for k, v in out.items())
             print(f"{nombre:16s} {plan:9s} peor {peor[1]} {peor[0]:.3f}  ms/ep {ms:.2f}", flush=True)
-    with open(RESULTS / "unica_choques.csv", "w", newline="", encoding="utf-8") as fh:
+    with open(RESULTS / f"{a.salida}.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
         w.writerow(["sistema", "plan", "n", "caso", "media", "desvio", "por_semilla", "ms_cpu_por_episodio"])
         for r in hechas.values():
