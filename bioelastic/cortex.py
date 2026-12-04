@@ -17,8 +17,11 @@ No hay backprop: las áreas sensoriales aprenden sin supervisión (o con un erro
 propio, ver `FeatureArea`) y las de asociación con la regla de tres factores. Agregar un
 área nueva no borra lo que saben las demás.
 
-Decisión: por defecto (v0.2) se suman los potenciales de todos los votantes (áreas de
-asociación, proyección directa y, si las hay, lectores locales de las áreas sensoriales).
+Decisión: por defecto se suman los potenciales de todos los votantes (áreas de asociación,
+proyección directa y, si las hay, lectores locales de las áreas sensoriales), cada uno
+pesado por su fiabilidad medida en línea con sus propios errores de predicción (ver
+`_calibrate`; Daw, Niv y Dayan 2005, Lee, Shimojo y O'Doherty 2014). Con un solo votante,
+o antes de la primera enseñanza, es la suma de siempre.
 Con `arbiter > 0` cada votante aprende con su propio error y un árbitro pondera sus
 log-probabilidades, V = sum_i beta_i log p_i, con pesos que aprenden online del error
 global: d beta_i = arbiter * (log p_i[objetivo] - E_p[log p_i]). Es un control de ganancia
@@ -203,6 +206,8 @@ class Cortex:
         self.arbiter = float(arbiter)
         self.beta = None                                      # pesos del árbitro (uno por votante)
         self._L = None
+        # Fiabilidad de cada votante (ver `_calibrate`): ganancia propia, peso en la decisión.
+        self.gain = None; self._w = None; self._vnames = []   # gain: votante -> ganancia
         self._zs = []
         self._codes = []
         self.homeostasis = float(homeostasis)
@@ -486,21 +491,28 @@ class Cortex:
         if job is not None:
             job.result()
         votes = [(head._last.V, head.readout.temperature) for head in self.heads]
+        names = [f"h{i}" for i in range(len(self.heads))]     # identidad de cada votante (su fiabilidad)
         Vp = None
         if self.proj is not None:
             idx, h = self._proj_input(codes)
             self._pv = (idx, h)
             Vp = self.proj.potentials(idx, h)
-            votes.append((Vp, self.proj.temperature))
+            votes.append((Vp, self.proj.temperature)); names.append("proj")
         self._zs = []
-        for a in self.areas:                                  # lectores locales (si hay error local)
+        for i, a in enumerate(self.areas):                    # lectores locales (si hay error local)
             z = a.potentials()
             self._zs.append(z)
             if z is not None:
-                votes.append((z, a.clf.temperature))
+                votes.append((z, a.clf.temperature)); names.append(f"a{i}")
         if self.att is not None:                              # área de atención sobre el código de un área
-            votes.append((self.att.forward(codes[self._att_src]), self.att.R.temperature))
-        self._votes_last = votes
+            votes.append((self.att.forward(codes[self._att_src]), self.att.R.temperature)); names.append("att")
+        self._votes_last = votes; self._vnames = names
+        self._w = None
+        if self.arbiter <= 0.0 and len(votes) > 1:            # peso de cada votante por su fiabilidad
+            if self.gain is None:
+                self.gain = {}
+            g = np.array([self.gain.setdefault(n, 1.0) for n in names])   # uno nuevo empieza en 1
+            self._w = (g / g.max()).astype(np.float32)
         if self.arbiter > 0.0 and votes:
             if self.beta is None or len(self.beta) != len(votes):
                 self.beta = np.ones(len(votes), dtype=np.float32)
@@ -511,8 +523,8 @@ class Cortex:
             V = self.beta @ self._L
         else:
             V = np.zeros(self.C, dtype=np.float32)
-            for z, _ in votes:                                # mismo orden de suma
-                V = V + z
+            for i, (z, _) in enumerate(votes):                # mismo orden de suma
+                V = V + (z if self._w is None else self._w[i] * z)
         self._slow = None; self._fast = None; self._recalled = False
         if self.recall != "off" and self.arbiter <= 0.0:      # (con árbitro, V son log-probabilidades)
             V = self._two_systems(V, Vp)
@@ -685,6 +697,46 @@ class Cortex:
 
     def _arbitrated(self) -> bool:
         return self.arbiter > 0.0 and self._L is not None
+
+    GAIN_LR = 0.005                  # tasa de la fiabilidad de cada votante (~ las últimas 200-1000 enseñanzas)
+    GAIN_MIN = 1e-3
+
+    def _calibrate(self, target: int | None = None, soft=None, wrong: int | None = None):
+        """Fiabilidad de cada votante, medida en línea con sus propios errores de predicción, y
+        su peso en la decisión (arbitraje por fiabilidad: Daw, Niv y Dayan 2005; Lee, Shimojo y
+        O'Doherty 2014).
+
+        Cada votante i (almacén, proyección, lectores locales) tiene una ganancia g_i, su
+        precisión: la que hace que softmax(g_i z_i / T) diga con qué probabilidad acierta. Se
+        aprende por máxima verosimilitud de cada desenlace con el error de predicción propio
+        del votante, d g_i ∝ sum_k (y_k - p_i,k) z_i,k / T (y: el objetivo o el blando); con
+        sólo «la decisión estuvo mal» (recompensa negativa), con la verosimilitud de que no
+        era `wrong`. La decisión suma los votos pesados por g_i / max_j g_j: el más fiable
+        conserva su escala y los demás pesan en proporción a su fiabilidad. Para un votante
+        que vota a una sola clase con precisión r entre C, la ganancia calibrada es
+        g = T log((C - 1) r / (1 - r)): la cuenta bayesiana de un testigo de fiabilidad r
+        (con T = 0,25 y C = 10: r = 0,2 da 0,20; r = 0,9, 1,1; tests/test_fiabilidad.py). Se
+        mide en lo que llega, antes de aprenderlo: lo que la red no vio todavía.
+
+        Sin esto los votos se sumaban crudos y el almacén votaba siempre con potencial 1 a
+        una sola clase, acertara o no: en Split-CIFAR-10 (M = 200, validación) acierta 0.20
+        y le quitaba al lento 0.367 -> 0.310 (results/diag_dos_sistemas)."""
+        if self.gain is None or self._w is None:
+            return
+        T = self.temperature
+        for name, (z, _) in zip(self._vnames, self._votes_last):
+            z = np.asarray(z, dtype=np.float64)
+            a = self.gain[name] * z / T
+            e = np.exp(a - a.max()); p = e / e.sum()
+            Ez = float(p @ z)
+            if wrong is not None:                             # log(1 - p[wrong])
+                pw = min(float(p[wrong]), 1.0 - 1e-9)
+                d = -pw / (1.0 - pw) * pw * (float(z[wrong]) - Ez) / T
+            elif soft is not None:
+                d = (float(soft @ z) - Ez) / T
+            else:
+                d = (float(z[target]) - Ez) / T
+            self.gain[name] = max(self.gain[name] + self.GAIN_LR * d, self.GAIN_MIN)
 
     def _learn_areas(self, target=None):
         """Aprendizaje de las áreas sensoriales. Con `target`, las que tienen error local lo
@@ -985,6 +1037,7 @@ class Cortex:
         p = self._p()                                         # no depende del aprendizaje de las áreas
         arb = self._arbitrated()
         soft = self._soft
+        self._calibrate(target, soft)                         # fiabilidad de cada votante, antes de aprender
         if arb:                                               # el árbitro aprende del error global
             g = (self._L @ soft if soft is not None else self._L[:, target]) - self._L @ p
             self.beta = np.maximum(self.beta + np.float32(self.arbiter) * g.astype(np.float32), 0.0)
@@ -1554,6 +1607,10 @@ class Cortex:
     def _reinforce(self, reward: float):
         self._adapt_thresholds()
         p = self._p()
+        if reward > 0:
+            self._calibrate(self.pred)
+        elif reward < 0:
+            self._calibrate(wrong=self.pred)
         if self.center > 0.0:                                 # la media también sigue lo que se refuerza
             for a in self.areas:
                 a.track_reader()
@@ -1674,6 +1731,8 @@ class Cortex:
                 out[f"center_mu{i}"] = r.mu; out[f"center_n{i}"] = np.int64(r.mu_updates)
         if self.beta is not None:
             out["beta"] = self.beta
+        if self.gain:
+            out["gain_names"] = np.array(list(self.gain)); out["gain"] = np.array(list(self.gain.values()))
         if self.homeostasis > 0.0:
             out["umbral"] = self.umbral
         if self._cal is not None:
@@ -1707,6 +1766,8 @@ class Cortex:
                 net.att = AttentionArea.from_state({k[4:]: z[k] for k in z.files if k.startswith("att_")})
             if "beta" in z.files:
                 net.beta = z["beta"].copy()
+            if "gain" in z.files:
+                net.gain = {str(n): float(v) for n, v in zip(z["gain_names"], z["gain"])}
             if "umbral" in z.files:
                 net.umbral[:] = z["umbral"]
             if "cal" in z.files and net._cal is not None:
