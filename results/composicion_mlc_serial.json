@@ -1,0 +1,120 @@
+{
+ "mlc serial semilla 0": {
+  "val": 0.5866666666666667,
+  "curve": [
+   [
+    100,
+    0.46
+   ],
+   [
+    200,
+    0.58
+   ]
+  ],
+  "n_meta": 300,
+  "cpu_s_per_episode": 0.8387515646033333,
+  "online_last": 0.265,
+  "human_task": 0.9,
+  "one2one": 0.0,
+  "iconic": NaN,
+  "n_errors": 1,
+  "outputs": {
+   "3 after DAX": "out:DAX out:3",
+   "DAX after 1": "out:1 out:DAX",
+   "DAX thrice": "out:DAX out:DAX out:DAX",
+   "1 surround DAX": "out:1 out:DAX out:1",
+   "DAX surround 2": "out:2 out:DAX",
+   "2 after 3 surround DAX": "out:3 out:DAX out:3 out:2",
+   "DAX thrice after 2": "out:2 out:DAX out:DAX out:DAX",
+   "3 after DAX thrice": "out:DAX out:DAX out:DAX out:3",
+   "DAX surround DAX after DAX thrice": "out:DAX out:DAX out:DAX out:DAX out:DAX out:DAX",
+   "DAX surround 3 after 1 thrice": "out:1 out:1 out:1 out:DAX out:3 out:DAX"
+  }
+ },
+ "mlc serial semilla 1": {
+  "val": 0.63,
+  "curve": [
+   [
+    100,
+    0.61
+   ],
+   [
+    200,
+    0.61
+   ]
+  ],
+  "n_meta": 300,
+  "cpu_s_per_episode": 0.8602565577633334,
+  "online_last": 0.2433333333333333,
+  "human_task": 0.7,
+  "one2one": 0.0,
+  "iconic": 0.0,
+  "n_errors": 3,
+  "outputs": {
+   "3 after DAX": "out:DAX out:3",
+   "DAX after 1": "out:1 out:DAX",
+   "DAX thrice": "out:DAX out:DAX out:DAX",
+   "1 surround DAX": "out:DAX out:1",
+   "DAX surround 2": "out:2 out:DAX",
+   "2 after 3 surround DAX": "out:3 out:DAX out:2",
+   "DAX thrice after 2": "out:2 out:DAX out:DAX out:DAX",
+   "3 after DAX thrice": "out:DAX out:DAX out:DAX out:3",
+   "DAX surround DAX after DAX thrice": "out:DAX out:DAX out:DAX out:DAX out:DAX out:DAX",
+   "DAX surround 3 after 1 thrice": "out:1 out:1 out:1 out:DAX out:3 out:DAX"
+  }
+ },
+ "mlc serial semilla 2": {
+  "val": 0.5433333333333333,
+  "curve": [
+   [
+    100,
+    0.5833333333333334
+   ],
+   [
+    200,
+    0.5866666666666667
+   ]
+  ],
+  "n_meta": 300,
+  "cpu_s_per_episode": 0.8467476535666666,
+  "online_last": 0.21333333333333335,
+  "human_task": 0.8,
+  "one2one": 0.0,
+  "iconic": NaN,
+  "n_errors": 2,
+  "outputs": {
+   "3 after DAX": "out:DAX out:3",
+   "DAX after 1": "out:1 out:DAX",
+   "DAX thrice": "out:DAX out:DAX out:DAX",
+   "1 surround DAX": "out:DAX out:1",
+   "DAX surround 2": "out:2 out:DAX",
+   "2 after 3 surround DAX": "out:3 out:DAX out:3 out:2",
+   "DAX thrice after 2": "out:2 out:DAX out:DAX out:DAX",
+   "3 after DAX thrice": "out:DAX out:DAX out:DAX out:3",
+   "DAX surround DAX after DAX thrice": "out:DAX out:DAX out:DAX out:DAX out:DAX out:DAX",
+   "DAX surround 3 after 1 thrice": "out:1 out:1 out:1 out:DAX out:3 out:DAX"
+  }
+ },
+ "resumen": {
+  "val": [
+   0.5866666666666667,
+   0.63,
+   0.5433333333333333
+  ],
+  "human_task": [
+   0.9,
+   0.7,
+   0.8
+  ],
+  "one2one": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "iconic": [
+   NaN,
+   0.0,
+   NaN
+  ]
+ }
+}
