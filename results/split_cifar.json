@@ -1,0 +1,1308 @@
+{
+ "config": {
+  "tasks": {
+   "cifar10": [
+    [
+     0,
+     1
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     8,
+     9
+    ]
+   ],
+   "cifar100": [
+    [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    [
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    [
+     10,
+     11,
+     12,
+     13,
+     14
+    ],
+    [
+     15,
+     16,
+     17,
+     18,
+     19
+    ],
+    [
+     20,
+     21,
+     22,
+     23,
+     24
+    ],
+    [
+     25,
+     26,
+     27,
+     28,
+     29
+    ],
+    [
+     30,
+     31,
+     32,
+     33,
+     34
+    ],
+    [
+     35,
+     36,
+     37,
+     38,
+     39
+    ],
+    [
+     40,
+     41,
+     42,
+     43,
+     44
+    ],
+    [
+     45,
+     46,
+     47,
+     48,
+     49
+    ],
+    [
+     50,
+     51,
+     52,
+     53,
+     54
+    ],
+    [
+     55,
+     56,
+     57,
+     58,
+     59
+    ],
+    [
+     60,
+     61,
+     62,
+     63,
+     64
+    ],
+    [
+     65,
+     66,
+     67,
+     68,
+     69
+    ],
+    [
+     70,
+     71,
+     72,
+     73,
+     74
+    ],
+    [
+     75,
+     76,
+     77,
+     78,
+     79
+    ],
+    [
+     80,
+     81,
+     82,
+     83,
+     84
+    ],
+    [
+     85,
+     86,
+     87,
+     88,
+     89
+    ],
+    [
+     90,
+     91,
+     92,
+     93,
+     94
+    ],
+    [
+     95,
+     96,
+     97,
+     98,
+     99
+    ]
+   ]
+  },
+  "n_small": {
+   "cifar10": 100,
+   "cifar100": 50
+  },
+  "val_frac": 0.1,
+  "test_seeds": [
+   3,
+   4,
+   5
+  ],
+  "val_seeds": [
+   10
+  ],
+  "protocol": "Split-CIFAR-10 y Split-CIFAR-100 por clases, en l\u00ednea y en una sola pasada.\n\nBenchmark est\u00e1ndar del aprendizaje continuo en l\u00ednea (escal\u00f3n D de la hoja de ruta). Se\ncompara la red con las cifras publicadas de ER y ER-ACE, verificadas en la fuente\nprimaria (ver PUBLISHED), y con l\u00edneas base locales corridas ac\u00e1 con las mismas\nim\u00e1genes, el mismo orden y la misma cantidad de im\u00e1genes guardadas.\n\nProtocolo (el de Caccia et al. 2022 y Mai et al. 2022, salvo lo que se declara):\n  tareas     CIFAR-10: 5 de 2 clases (0-1, 2-3, ...); CIFAR-100: 20 de 5 (0-4, 5-9, ...),\n             en el orden de las clases\n  flujo      una sola pasada por todas las im\u00e1genes de entrenamiento de cada tarea\n             (orden dentro de la tarea fijado por la semilla), sin identidad de tarea\n  memoria    M im\u00e1genes guardadas en total: el presupuesto del almac\u00e9n de la red (cada\n             neurona guarda la huella de una imagen) o el reservorio de las referencias\n  prueba     test oficial completo, cabeza \u00fanica (argmax entre todas las clases)\n  m\u00e9tricas   exactitud final (= \u00abAcc\u00bb de Caccia, A_T de Mai), olvido medio (m\u00e1ximo\n             previo - final por tarea, medido al terminar cada tarea con `n_small`\n             im\u00e1genes de prueba por clase) y exactitud de cada tarea al aprenderla\n  split      \"test\": las 50 000 de entrenamiento y el test oficial (como los papers);\n             \"val\": sin las \u00faltimas 10 % por clase del entrenamiento, que hacen de prueba\n             (para elegir hiperpar\u00e1metros de las referencias locales; el test no se mira)\n\nDiferencias declaradas: la percepci\u00f3n de la red es local, sin backprop; la red publicada\nes una ResNet-18 reducida con backprop. La red aprende de a una imagen; las referencias,\nen lotes de 10 (+ 10 del repaso). La huella de la red es la retina codificada (6 144\nbytes por imagen, el doble que la imagen cruda): mismo n\u00famero de im\u00e1genes, m\u00e1s bytes.\n\nModelos:\n  c2+...                      Cortex con la configuraci\u00f3n c2 de exp_continual (mods\n                              iguales; budget=M fija el almac\u00e9n)\n  {mlp,cnn}_{er,erace}+mem=M+lr=X[+iters=N]\n                              ER (Chaudhry et al. 2019) y ER-ACE (Caccia et al. 2022)\n                              locales: MLP 6144-256-C (SGD) o la CNN de 2 capas de\n                              cnn_backprop.py (Adam), sobre la misma retina; reservorio de\n                              M im\u00e1genes; lotes de 10 que llegan + 10 del reservorio\n\n  OMP_NUM_THREADS=1 python experiments/exp_split_cifar.py val_lr cifar10\n  OMP_NUM_THREADS=1 python experiments/exp_split_cifar.py run cifar10 --models c2+proj.ace=true       --mems 200 1000 --seeds 3 4 5\n  python experiments/exp_split_cifar.py summary\nTodo se guarda al terminar cada corrida en results/split_cifar_cache/<fase>.jsonl (se\nreanuda sin repetir lo hecho) y, dentro de cada corrida de la red, en un punto de control\npor tarea (.ckpt/, fuera de git).\n",
+  "published": {
+   "cifar10": {
+    "source": "Caccia, Aljundi, Asadi, Tuytelaars, Pineau y Belilovsky 2022, ICLR, \u00abNew Insights on Reducing Abrupt Representation Change in Online Continual Learning\u00bb (arXiv 2104.05025v3), tabla 1",
+    "protocol": "ResNet-18 reducida (1.09 M par\u00e1metros) con backprop; lotes de 10 + 10 de repaso; una pasada; cabeza \u00fanica; 10 corridas, media \u00b1 error est\u00e1ndar; exactitud final (\u00abAcc\u00bb)",
+    "memory": "M por clase: 5, 20 y 100 = 50, 200 y 1000 im\u00e1genes (inferido de la columna de memoria, 4 a 7 MB = 1.09 M par\u00e1metros + hasta 1000 im\u00e1genes de 3 KB; el texto no dice \u00abpor clase\u00bb)",
+    "values": {
+     "ER": {
+      "50": [
+       19.7,
+       0.3
+      ],
+      "200": [
+       26.7,
+       1.0
+      ],
+      "1000": [
+       38.7,
+       0.8
+      ]
+     },
+     "ER-ACE": {
+      "50": [
+       35.6,
+       1.0
+      ],
+      "200": [
+       42.6,
+       0.7
+      ],
+      "1000": [
+       52.2,
+       0.7
+      ]
+     },
+     "iid, una pasada": {
+      "0": [
+       62.7,
+       0.7
+      ]
+     }
+    },
+    "values_aug": {
+     "ER": {
+      "50": [
+       28.4,
+       1.0
+      ],
+      "200": [
+       40.3,
+       0.6
+      ],
+      "1000": [
+       49.4,
+       1.3
+      ]
+     },
+     "ER-ACE": {
+      "50": [
+       35.1,
+       0.8
+      ],
+      "200": [
+       43.4,
+       1.6
+      ],
+      "1000": [
+       53.7,
+       1.1
+      ]
+     }
+    },
+    "note": "filas sin aumentaci\u00f3n de datos: la de arriba de cada celda (coincide con el ER de su tabla 7, 26.7 a M=20); con aumentaci\u00f3n en values_aug"
+   },
+   "cifar100": {
+    "source": "Caccia et al. 2022 (\u00eddem), tabla 2; Mai, Li, Jeong, Quispe, Kim y Sanner 2022, Neurocomputing 469, \u00abOnline continual learning in image classification: An empirical survey\u00bb (arXiv 2101.10423v4, versi\u00f3n aceptada), tabla 7",
+    "protocol": "ResNet-18 reducida con backprop; lotes de 10 + 10 de repaso; una pasada; 20 tareas de 5 clases. Caccia: 10 corridas, media \u00b1 e.e., mejor resultado entre con y sin aumentaci\u00f3n. Mai: 15 corridas con la composici\u00f3n de las tareas sorteada, sin aumentaci\u00f3n",
+    "values": {
+     "ER (Caccia)": {
+      "10000": [
+       19.8,
+       0.4
+      ]
+     },
+     "ER-ACE (Caccia)": {
+      "10000": [
+       25.8,
+       0.4
+      ]
+     },
+     "ER (Mai)": {
+      "1000": [
+       7.6,
+       0.5
+      ],
+      "5000": [
+       17.0,
+       1.9
+      ],
+      "10000": [
+       18.4,
+       1.4
+      ]
+     }
+    },
+    "note": "Caccia: M=100 por clase = 10 000 im\u00e1genes (35 MB en su columna de memoria)"
+   }
+  },
+  "val_lr": {
+   "cifar10": {
+    "mlp_er": {
+     "lr": 0.01,
+     "scores": {
+      "0.1": 0.3182,
+      "0.01": 0.359,
+      "0.001": 0.2688
+     }
+    },
+    "mlp_erace": {
+     "lr": 0.1,
+     "scores": {
+      "0.1": 0.4086,
+      "0.01": 0.3838,
+      "0.001": 0.3212
+     }
+    },
+    "cnn_er": {
+     "lr": 0.0003,
+     "scores": {
+      "0.0003": 0.4716,
+      "0.001": 0.436,
+      "0.003": 0.4026
+     }
+    },
+    "cnn_erace": {
+     "lr": 0.001,
+     "scores": {
+      "0.0003": 0.4832,
+      "0.001": 0.5246,
+      "0.003": 0.471
+     }
+    }
+   },
+   "rule": "Tasa de las referencias locales elegida en validaci\u00f3n (semilla 10, split \"val\",\nM = 1000): la de mayor exactitud final por (red, m\u00e9todo). Grillas: MLP con SGD, la de\nCaccia et al. (0.1, 0.01, 0.001); CNN con Adam, la de cnn_backprop.py."
+  }
+ },
+ "summary": [
+  {
+   "scenario": "cifar10",
+   "split": "test",
+   "order": "tasks",
+   "memory": 200,
+   "model": "mlp_er+lr=0.01+mem=200",
+   "seeds": 3,
+   "acc": [
+    0.25583333333333336,
+    0.011753439212985002
+   ],
+   "forgetting": [
+    0.6816666666666666,
+    0.022787514856458885
+   ],
+   "learn_acc": [
+    0.8026666666666666,
+    0.0106926766215637
+   ],
+   "neurons": [
+    0.0,
+    0.0
+   ],
+   "stored": [
+    200.0,
+    0.0
+   ],
+   "bytes": [
+    7533160.0,
+    0.0
+   ],
+   "seconds": [
+    62.464976946512856,
+    2.9005008528578013
+   ],
+   "task1": [
+    0.05516666666666667,
+    0.016235249715767643
+   ],
+   "task2": [
+    0.04650000000000001,
+    0.01261942946412396
+   ],
+   "task3": [
+    0.0685,
+    0.03874274125562103
+   ],
+   "task4": [
+    0.314,
+    0.030327380368241494
+   ],
+   "task5": [
+    0.795,
+    0.018681541692269422
+   ]
+  },
+  {
+   "scenario": "cifar10",
+   "split": "test",
+   "order": "tasks",
+   "memory": 200,
+   "model": "mlp_erace+lr=0.1+mem=200",
+   "seeds": 3,
+   "acc": [
+    0.3612,
+    0.017014111789923108
+   ],
+   "forgetting": [
+    0.3541666666666667,
+    0.027166538854505103
+   ],
+   "learn_acc": [
+    0.6483333333333333,
+    0.023115651263447768
+   ],
+   "neurons": [
+    0.0,
+    0.0
+   ],
+   "stored": [
+    200.0,
+    0.0
+   ],
+   "bytes": [
+    7533160.0,
+    0.0
+   ],
+   "seconds": [
+    71.35976545015971,
+    5.914572676574746
+   ],
+   "task1": [
+    0.28550000000000003,
+    0.039736632972611055
+   ],
+   "task2": [
+    0.20400000000000004,
+    0.04818972919616793
+   ],
+   "task3": [
+    0.209,
+    0.02079062288629179
+   ],
+   "task4": [
+    0.5408333333333333,
+    0.060914557647029945
+   ],
+   "task5": [
+    0.5666666666666665,
+    0.07519363891535866
+   ]
+  },
+  {
+   "scenario": "cifar10",
+   "split": "test",
+   "order": "tasks",
+   "memory": 200,
+   "model": "cnn_er+lr=0.0003+mem=200",
+   "seeds": 3,
+   "acc": [
+    0.3287333333333333,
+    0.011782331404833816
+   ],
+   "forgetting": [
+    0.6516666666666667,
+    0.016645820296198453
+   ],
+   "learn_acc": [
+    0.8486666666666665,
+    0.00550757054728607
+   ],
+   "neurons": [
+    0.0,
+    0.0
+   ],
+   "stored": [
+    200.0,
+    0.0
+   ],
+   "bytes": [
+    1415912.0,
+    0.0
+   ],
+   "seconds": [
+    206.94263553619385,
+    19.223744290089382
+   ],
+   "task1": [
+    0.05333333333333334,
+    0.013041600106326424
+   ],
+   "task2": [
+    0.09016666666666667,
+    0.04078091874067251
+   ],
+   "task3": [
+    0.229,
+    0.05160184105242756
+   ],
+   "task4": [
+    0.4076666666666666,
+    0.043601414350148485
+   ],
+   "task5": [
+    0.8635,
+    0.00804673846971555
+   ]
+  },
+  {
+   "scenario": "cifar10",
+   "split": "test",
+   "order": "tasks",
+   "memory": 200,
+   "model": "cnn_erace+lr=0.001+mem=200",
+   "seeds": 3,
+   "acc": [
+    0.45846666666666663,
+    0.008611813591418072
+   ],
+   "forgetting": [
+    0.345,
+    0.00976281209488337
+   ],
+   "learn_acc": [
+    0.7356666666666666,
+    0.026274195198584795
+   ],
+   "neurons": [
+    0.0,
+    0.0
+   ],
+   "stored": [
+    200.0,
+    0.0
+   ],
+   "bytes": [
+    1415912.0,
+    0.0
+   ],
+   "seconds": [
+    170.41967701911926,
+    19.522080390488703
+   ],
+   "task1": [
+    0.458,
+    0.012318684994754905
+   ],
+   "task2": [
+    0.24949999999999997,
+    0.10030329007565005
+   ],
+   "task3": [
+    0.41083333333333333,
+    0.018264263832230766
+   ],
+   "task4": [
+    0.5456666666666666,
+    0.10581390897860894
+   ],
+   "task5": [
+    0.6283333333333333,
+    0.04327913277011606
+   ]
+  },
+  {
+   "scenario": "cifar10",
+   "split": "test",
+   "order": "tasks",
+   "memory": 1000,
+   "model": "mlp_er+lr=0.01+mem=1000",
+   "seeds": 3,
+   "acc": [
+    0.351,
+    0.00737766900856903
+   ],
+   "forgetting": [
+    0.5354166666666668,
+    0.025749190925800587
+   ],
+   "learn_acc": [
+    0.783,
+    0.015524174696260095
+   ],
+   "neurons": [
+    0.0,
+    0.0
+   ],
+   "stored": [
+    1000.0,
+    0.0
+   ],
+   "bytes": [
+    12454760.0,
+    0.0
+   ],
+   "seconds": [
+    55.966491301854454,
+    2.6865703606112077
+   ],
+   "task1": [
+    0.15283333333333335,
+    0.013868429375143144
+   ],
+   "task2": [
+    0.19133333333333333,
+    0.01713427364475464
+   ],
+   "task3": [
+    0.2515,
+    0.019974984355438197
+   ],
+   "task4": [
+    0.3905,
+    0.06528590965897618
+   ],
+   "task5": [
+    0.7688333333333334,
+    0.022892866428940978
+   ]
+  },
+  {
+   "scenario": "cifar10",
+   "split": "test",
+   "order": "tasks",
+   "memory": 1000,
+   "model": "mlp_erace+lr=0.1+mem=1000",
+   "seeds": 3,
+   "acc": [
+    0.40686666666666665,
+    0.005311622476544549
+   ],
+   "forgetting": [
+    0.30041666666666667,
+    0.020552270758564188
+   ],
+   "learn_acc": [
+    0.6503333333333333,
+    0.016802777548171378
+   ],
+   "neurons": [
+    0.0,
+    0.0
+   ],
+   "stored": [
+    1000.0,
+    0.0
+   ],
+   "bytes": [
+    12454760.0,
+    0.0
+   ],
+   "seconds": [
+    54.01164682706197,
+    0.7373452845376585
+   ],
+   "task1": [
+    0.3825,
+    0.03567912554982255
+   ],
+   "task2": [
+    0.24100000000000002,
+    0.025695330315059203
+   ],
+   "task3": [
+    0.3065,
+    0.02128966885604379
+   ],
+   "task4": [
+    0.5171666666666667,
+    0.03651826027254495
+   ],
+   "task5": [
+    0.5871666666666667,
+    0.04554210506040901
+   ]
+  },
+  {
+   "scenario": "cifar10",
+   "split": "test",
+   "order": "tasks",
+   "memory": 1000,
+   "model": "cnn_er+lr=0.0003+mem=1000",
+   "seeds": 3,
+   "acc": [
+    0.46103333333333335,
+    0.012585838602704744
+   ],
+   "forgetting": [
+    0.4775,
+    0.021686689466121834
+   ],
+   "learn_acc": [
+    0.8426666666666666,
+    0.004509249752823009
+   ],
+   "neurons": [
+    0.0,
+    0.0
+   ],
+   "stored": [
+    1000.0,
+    0.0
+   ],
+   "bytes": [
+    6337512.0,
+    0.0
+   ],
+   "seconds": [
+    229.34169824918112,
+    22.537953719547957
+   ],
+   "task1": [
+    0.25066666666666665,
+    0.024105670149019594
+   ],
+   "task2": [
+    0.2548333333333333,
+    0.020033305601755643
+   ],
+   "task3": [
+    0.36000000000000004,
+    0.047929635926011356
+   ],
+   "task4": [
+    0.5913333333333334,
+    0.021061418122560814
+   ],
+   "task5": [
+    0.8483333333333333,
+    0.007023769168568499
+   ]
+  },
+  {
+   "scenario": "cifar10",
+   "split": "test",
+   "order": "tasks",
+   "memory": 1000,
+   "model": "cnn_erace+lr=0.001+mem=1000",
+   "seeds": 3,
+   "acc": [
+    0.5162,
+    0.008842510955605289
+   ],
+   "forgetting": [
+    0.2383333333333333,
+    0.016971176545346932
+   ],
+   "learn_acc": [
+    0.715,
+    0.010816653826391916
+   ],
+   "neurons": [
+    0.0,
+    0.0
+   ],
+   "stored": [
+    1000.0,
+    0.0
+   ],
+   "bytes": [
+    6337512.0,
+    0.0
+   ],
+   "seconds": [
+    236.08813166618347,
+    23.825881362433748
+   ],
+   "task1": [
+    0.5275,
+    0.02847806173179628
+   ],
+   "task2": [
+    0.32083333333333336,
+    0.012003471720020571
+   ],
+   "task3": [
+    0.44416666666666665,
+    0.0234645122117067
+   ],
+   "task4": [
+    0.6285,
+    0.045795742160161614
+   ],
+   "task5": [
+    0.66,
+    0.021546461426415284
+   ]
+  }
+ ],
+ "rows": [
+  {
+   "bench": "split",
+   "scenario": "cifar10",
+   "model": "mlp_er+lr=0.01+mem=200",
+   "seed": 3,
+   "split": "test",
+   "order": "tasks",
+   "memory": 200,
+   "acc": 0.2521,
+   "forgetting": 0.6775,
+   "learn_acc": 0.7969999999999999,
+   "seconds": 61.42407035827637,
+   "neurons": 0,
+   "bytes": 7533160,
+   "stored": 200,
+   "params": 1575690,
+   "task1": 0.0365,
+   "task2": 0.0445,
+   "task3": 0.0325,
+   "task4": 0.349,
+   "task5": 0.798
+  },
+  {
+   "bench": "split",
+   "scenario": "cifar10",
+   "model": "mlp_er+lr=0.01+mem=200",
+   "seed": 4,
+   "split": "test",
+   "order": "tasks",
+   "memory": 200,
+   "acc": 0.269,
+   "forgetting": 0.66125,
+   "learn_acc": 0.7959999999999999,
+   "seconds": 60.22856783866882,
+   "neurons": 0,
+   "bytes": 7533160,
+   "stored": 200,
+   "params": 1575690,
+   "task1": 0.066,
+   "task2": 0.06,
+   "task3": 0.1095,
+   "task4": 0.2975,
+   "task5": 0.812
+  },
+  {
+   "bench": "split",
+   "scenario": "cifar10",
+   "model": "mlp_er+lr=0.01+mem=200",
+   "seed": 5,
+   "split": "test",
+   "order": "tasks",
+   "memory": 200,
+   "acc": 0.2464,
+   "forgetting": 0.70625,
+   "learn_acc": 0.8150000000000001,
+   "seconds": 65.74229264259338,
+   "neurons": 0,
+   "bytes": 7533160,
+   "stored": 200,
+   "params": 1575690,
+   "task1": 0.063,
+   "task2": 0.035,
+   "task3": 0.0635,
+   "task4": 0.2955,
+   "task5": 0.775
+  },
+  {
+   "bench": "split",
+   "scenario": "cifar10",
+   "model": "mlp_erace+lr=0.1+mem=200",
+   "seed": 3,
+   "split": "test",
+   "order": "tasks",
+   "memory": 200,
+   "acc": 0.3438,
+   "forgetting": 0.35875,
+   "learn_acc": 0.636,
+   "seconds": 70.16434383392334,
+   "neurons": 0,
+   "bytes": 7533160,
+   "stored": 200,
+   "params": 1575690,
+   "task1": 0.2435,
+   "task2": 0.164,
+   "task3": 0.185,
+   "task4": 0.611,
+   "task5": 0.5155
+  },
+  {
+   "bench": "split",
+   "scenario": "cifar10",
+   "model": "mlp_erace+lr=0.1+mem=200",
+   "seed": 4,
+   "split": "test",
+   "order": "tasks",
+   "memory": 200,
+   "acc": 0.3778,
+   "forgetting": 0.37875000000000003,
+   "learn_acc": 0.675,
+   "seconds": 77.78073954582214,
+   "neurons": 0,
+   "bytes": 7533160,
+   "stored": 200,
+   "params": 1575690,
+   "task1": 0.3225,
+   "task2": 0.1905,
+   "task3": 0.2215,
+   "task4": 0.5015,
+   "task5": 0.653
+  },
+  {
+   "bench": "split",
+   "scenario": "cifar10",
+   "model": "mlp_erace+lr=0.1+mem=200",
+   "seed": 5,
+   "split": "test",
+   "order": "tasks",
+   "memory": 200,
+   "acc": 0.362,
+   "forgetting": 0.32499999999999996,
+   "learn_acc": 0.634,
+   "seconds": 66.13421297073364,
+   "neurons": 0,
+   "bytes": 7533160,
+   "stored": 200,
+   "params": 1575690,
+   "task1": 0.2905,
+   "task2": 0.2575,
+   "task3": 0.2205,
+   "task4": 0.51,
+   "task5": 0.5315
+  },
+  {
+   "bench": "split",
+   "scenario": "cifar10",
+   "model": "cnn_er+lr=0.0003+mem=200",
+   "seed": 3,
+   "split": "test",
+   "order": "tasks",
+   "memory": 200,
+   "acc": 0.3267,
+   "forgetting": 0.6699999999999999,
+   "learn_acc": 0.8549999999999999,
+   "seconds": 226.8504855632782,
+   "neurons": 0,
+   "bytes": 1415912,
+   "stored": 200,
+   "params": 46378,
+   "task1": 0.0645,
+   "task2": 0.071,
+   "task3": 0.1965,
+   "task4": 0.4465,
+   "task5": 0.855
+  },
+  {
+   "bench": "split",
+   "scenario": "cifar10",
+   "model": "cnn_er+lr=0.0003+mem=200",
+   "seed": 4,
+   "split": "test",
+   "order": "tasks",
+   "memory": 200,
+   "acc": 0.3414,
+   "forgetting": 0.6375,
+   "learn_acc": 0.845,
+   "seconds": 205.49226713180542,
+   "neurons": 0,
+   "bytes": 1415912,
+   "stored": 200,
+   "params": 46378,
+   "task1": 0.0565,
+   "task2": 0.137,
+   "task3": 0.2885,
+   "task4": 0.3605,
+   "task5": 0.8645
+  },
+  {
+   "bench": "split",
+   "scenario": "cifar10",
+   "model": "cnn_er+lr=0.0003+mem=200",
+   "seed": 5,
+   "split": "test",
+   "order": "tasks",
+   "memory": 200,
+   "acc": 0.3181,
+   "forgetting": 0.6475000000000001,
+   "learn_acc": 0.8459999999999999,
+   "seconds": 188.48515391349792,
+   "neurons": 0,
+   "bytes": 1415912,
+   "stored": 200,
+   "params": 46378,
+   "task1": 0.039,
+   "task2": 0.0625,
+   "task3": 0.202,
+   "task4": 0.416,
+   "task5": 0.871
+  },
+  {
+   "bench": "split",
+   "scenario": "cifar10",
+   "model": "cnn_erace+lr=0.001+mem=200",
+   "seed": 3,
+   "split": "test",
+   "order": "tasks",
+   "memory": 200,
+   "acc": 0.4684,
+   "forgetting": 0.35625000000000007,
+   "learn_acc": 0.766,
+   "seconds": 159.0612826347351,
+   "neurons": 0,
+   "bytes": 1415912,
+   "stored": 200,
+   "params": 46378,
+   "task1": 0.4695,
+   "task2": 0.171,
+   "task3": 0.4295,
+   "task4": 0.6085,
+   "task5": 0.6635
+  },
+  {
+   "bench": "split",
+   "scenario": "cifar10",
+   "model": "cnn_erace+lr=0.001+mem=200",
+   "seed": 4,
+   "split": "test",
+   "order": "tasks",
+   "memory": 200,
+   "acc": 0.4531,
+   "forgetting": 0.34,
+   "learn_acc": 0.7209999999999999,
+   "seconds": 192.96160769462585,
+   "neurons": 0,
+   "bytes": 1415912,
+   "stored": 200,
+   "params": 46378,
+   "task1": 0.445,
+   "task2": 0.3625,
+   "task3": 0.393,
+   "task4": 0.4235,
+   "task5": 0.6415
+  },
+  {
+   "bench": "split",
+   "scenario": "cifar10",
+   "model": "cnn_erace+lr=0.001+mem=200",
+   "seed": 5,
+   "split": "test",
+   "order": "tasks",
+   "memory": 200,
+   "acc": 0.4539,
+   "forgetting": 0.33874999999999994,
+   "learn_acc": 0.72,
+   "seconds": 159.23614072799683,
+   "neurons": 0,
+   "bytes": 1415912,
+   "stored": 200,
+   "params": 46378,
+   "task1": 0.4595,
+   "task2": 0.215,
+   "task3": 0.41,
+   "task4": 0.605,
+   "task5": 0.58
+  },
+  {
+   "bench": "split",
+   "scenario": "cifar10",
+   "model": "mlp_er+lr=0.01+mem=1000",
+   "seed": 3,
+   "split": "test",
+   "order": "tasks",
+   "memory": 1000,
+   "acc": 0.3531,
+   "forgetting": 0.5112500000000001,
+   "learn_acc": 0.768,
+   "seconds": 52.987996339797974,
+   "neurons": 0,
+   "bytes": 12454760,
+   "stored": 1000,
+   "params": 1575690,
+   "task1": 0.1565,
+   "task2": 0.1955,
+   "task3": 0.2415,
+   "task4": 0.388,
+   "task5": 0.784
+  },
+  {
+   "bench": "split",
+   "scenario": "cifar10",
+   "model": "mlp_er+lr=0.01+mem=1000",
+   "seed": 4,
+   "split": "test",
+   "order": "tasks",
+   "memory": 1000,
+   "acc": 0.3571,
+   "forgetting": 0.5325,
+   "learn_acc": 0.782,
+   "seconds": 58.20679545402527,
+   "neurons": 0,
+   "bytes": 12454760,
+   "stored": 1000,
+   "params": 1575690,
+   "task1": 0.1375,
+   "task2": 0.1725,
+   "task3": 0.2385,
+   "task4": 0.457,
+   "task5": 0.78
+  },
+  {
+   "bench": "split",
+   "scenario": "cifar10",
+   "model": "mlp_er+lr=0.01+mem=1000",
+   "seed": 5,
+   "split": "test",
+   "order": "tasks",
+   "memory": 1000,
+   "acc": 0.3428,
+   "forgetting": 0.5625,
+   "learn_acc": 0.7990000000000002,
+   "seconds": 56.70468211174011,
+   "neurons": 0,
+   "bytes": 12454760,
+   "stored": 1000,
+   "params": 1575690,
+   "task1": 0.1645,
+   "task2": 0.206,
+   "task3": 0.2745,
+   "task4": 0.3265,
+   "task5": 0.7425
+  },
+  {
+   "bench": "split",
+   "scenario": "cifar10",
+   "model": "mlp_erace+lr=0.1+mem=1000",
+   "seed": 3,
+   "split": "test",
+   "order": "tasks",
+   "memory": 1000,
+   "acc": 0.413,
+   "forgetting": 0.2925,
+   "learn_acc": 0.654,
+   "seconds": 54.65649151802063,
+   "neurons": 0,
+   "bytes": 12454760,
+   "stored": 1000,
+   "params": 1575690,
+   "task1": 0.3585,
+   "task2": 0.253,
+   "task3": 0.308,
+   "task4": 0.538,
+   "task5": 0.6075
+  },
+  {
+   "bench": "split",
+   "scenario": "cifar10",
+   "model": "mlp_erace+lr=0.1+mem=1000",
+   "seed": 4,
+   "split": "test",
+   "order": "tasks",
+   "memory": 1000,
+   "acc": 0.4038,
+   "forgetting": 0.32375,
+   "learn_acc": 0.6649999999999999,
+   "seconds": 53.20775842666626,
+   "neurons": 0,
+   "bytes": 12454760,
+   "stored": 1000,
+   "params": 1575690,
+   "task1": 0.3655,
+   "task2": 0.2115,
+   "task3": 0.2845,
+   "task4": 0.5385,
+   "task5": 0.619
+  },
+  {
+   "bench": "split",
+   "scenario": "cifar10",
+   "model": "mlp_erace+lr=0.1+mem=1000",
+   "seed": 5,
+   "split": "test",
+   "order": "tasks",
+   "memory": 1000,
+   "acc": 0.4038,
+   "forgetting": 0.28500000000000003,
+   "learn_acc": 0.632,
+   "seconds": 54.17069053649902,
+   "neurons": 0,
+   "bytes": 12454760,
+   "stored": 1000,
+   "params": 1575690,
+   "task1": 0.4235,
+   "task2": 0.2585,
+   "task3": 0.327,
+   "task4": 0.475,
+   "task5": 0.535
+  },
+  {
+   "bench": "split",
+   "scenario": "cifar10",
+   "model": "cnn_er+lr=0.0003+mem=1000",
+   "seed": 3,
+   "split": "test",
+   "order": "tasks",
+   "memory": 1000,
+   "acc": 0.4526,
+   "forgetting": 0.50125,
+   "learn_acc": 0.843,
+   "seconds": 204.76518034934998,
+   "neurons": 0,
+   "bytes": 6337512,
+   "stored": 1000,
+   "params": 46378,
+   "task1": 0.2365,
+   "task2": 0.2535,
+   "task3": 0.3225,
+   "task4": 0.5955,
+   "task5": 0.855
+  },
+  {
+   "bench": "split",
+   "scenario": "cifar10",
+   "model": "cnn_er+lr=0.0003+mem=1000",
+   "seed": 4,
+   "split": "test",
+   "order": "tasks",
+   "memory": 1000,
+   "acc": 0.4755,
+   "forgetting": 0.45875,
+   "learn_acc": 0.8470000000000001,
+   "seconds": 249.04315042495728,
+   "neurons": 0,
+   "bytes": 6337512,
+   "stored": 1000,
+   "params": 46378,
+   "task1": 0.2785,
+   "task2": 0.2755,
+   "task3": 0.414,
+   "task4": 0.5685,
+   "task5": 0.841
+  },
+  {
+   "bench": "split",
+   "scenario": "cifar10",
+   "model": "cnn_er+lr=0.0003+mem=1000",
+   "seed": 5,
+   "split": "test",
+   "order": "tasks",
+   "memory": 1000,
+   "acc": 0.455,
+   "forgetting": 0.4725,
+   "learn_acc": 0.8379999999999999,
+   "seconds": 234.21676397323608,
+   "neurons": 0,
+   "bytes": 6337512,
+   "stored": 1000,
+   "params": 46378,
+   "task1": 0.237,
+   "task2": 0.2355,
+   "task3": 0.3435,
+   "task4": 0.61,
+   "task5": 0.849
+  },
+  {
+   "bench": "split",
+   "scenario": "cifar10",
+   "model": "cnn_erace+lr=0.001+mem=1000",
+   "seed": 3,
+   "split": "test",
+   "order": "tasks",
+   "memory": 1000,
+   "acc": 0.5255,
+   "forgetting": 0.21874999999999997,
+   "learn_acc": 0.724,
+   "seconds": 208.9275438785553,
+   "neurons": 0,
+   "bytes": 6337512,
+   "stored": 1000,
+   "params": 46378,
+   "task1": 0.5525,
+   "task2": 0.3345,
+   "task3": 0.434,
+   "task4": 0.671,
+   "task5": 0.6355
+  },
+  {
+   "bench": "split",
+   "scenario": "cifar10",
+   "model": "cnn_erace+lr=0.001+mem=1000",
+   "seed": 4,
+   "split": "test",
+   "order": "tasks",
+   "memory": 1000,
+   "acc": 0.5079,
+   "forgetting": 0.2475,
+   "learn_acc": 0.7030000000000001,
+   "seconds": 253.46308970451355,
+   "neurons": 0,
+   "bytes": 6337512,
+   "stored": 1000,
+   "params": 46378,
+   "task1": 0.4965,
+   "task2": 0.316,
+   "task3": 0.471,
+   "task4": 0.58,
+   "task5": 0.676
+  },
+  {
+   "bench": "split",
+   "scenario": "cifar10",
+   "model": "cnn_erace+lr=0.001+mem=1000",
+   "seed": 5,
+   "split": "test",
+   "order": "tasks",
+   "memory": 1000,
+   "acc": 0.5152,
+   "forgetting": 0.24875,
+   "learn_acc": 0.718,
+   "seconds": 245.87376141548157,
+   "neurons": 0,
+   "bytes": 6337512,
+   "stored": 1000,
+   "params": 46378,
+   "task1": 0.5335,
+   "task2": 0.312,
+   "task3": 0.4275,
+   "task4": 0.6345,
+   "task5": 0.6685
+  }
+ ]
+}
