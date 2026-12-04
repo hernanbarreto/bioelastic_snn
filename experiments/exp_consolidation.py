@@ -2189,7 +2189,9 @@ F11_DRIFT_SEEDS = (10, 11, 12, 13, 14)
 
 
 def phase_f11val(a, data):
-    """Veredicto de `_reassign` calibrado dentro de la red (reassign="calibrated": referencia
+    """(Medido en e331361; "calibrated" se sacó después por la regla: para reproducirlo,
+    volver a ese commit. Con el código actual "c2" es "fixed".)
+    Veredicto de `_reassign` calibrado dentro de la red (reassign="calibrated": referencia
     de misma causa = viejos contra recientes de las propias clases; de otra causa = el mayor
     s de las demás candidatas; decisión por la más cercana; y la clase vieja en silencio más
     allá de ln(confirmaciones/0,01) veces su intervalo) contra el umbral fijo 0,45 de F10

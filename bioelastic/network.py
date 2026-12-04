@@ -44,7 +44,7 @@ class BioElasticNet:
     _EP_FIELDS = (("y", np.int16), ("t", np.int64), ("ctx", np.int32), ("norm", np.float32),
                   ("due", np.int64), ("gap", np.float32), ("fail", np.float32), ("ok", np.int8),
                   ("tests", np.int32), ("m", np.float32), ("m_t", np.int64), ("cc", np.int16),
-                  ("nm", np.float32), ("v", np.float32), ("cf", np.int64))
+                  ("nm", np.float32), ("v", np.float32))
     KEY_DIMS = 32                    # dimensiones de la expectativa de clave de cada recuerdo
     RATE_EVENTS = 16                 # conflictos recientes con los que se mide el ritmo de un par
     # Reconsolidación del almacén por causa común (ver `_reassign`)
@@ -63,7 +63,7 @@ class BioElasticNet:
                  causes: bool = False, cause_n: float = 10.0, cause_shift: float = 0.04,
                  cause_tau: float = 2000.0, cause_rate: float = 1.0, cause_streak: int = 4,
                  cause_rho: float = 0.7, cause_est: int = 2000, cause_mode: str = "relabel",
-                 encoding: str = "balanced", reassign="calibrated",
+                 encoding: str = "balanced", reassign: bool = True,
                  layer: dict | None = None, readout: dict | None = None, seed: int = 0):
         self._config = dict(n_inputs=int(n_inputs), n_outputs=int(n_outputs), context=int(context),
                             delay=float(delay), tau=float(tau), grow_on_error=bool(grow_on_error),
@@ -76,7 +76,7 @@ class BioElasticNet:
                             cause_rate=float(cause_rate),
                             cause_streak=int(cause_streak), cause_rho=float(cause_rho),
                             cause_est=int(cause_est), cause_mode=str(cause_mode), encoding=str(encoding),
-                            reassign=reassign if isinstance(reassign, str) else bool(reassign),
+                            reassign=bool(reassign),
                             layer=dict(layer or {}), readout=dict(readout or {}), seed=int(seed))
         self.N = int(n_inputs)
         self.tau = float(tau)
@@ -160,16 +160,7 @@ class BioElasticNet:
         self._full = np.zeros(int(n_outputs), dtype=bool)
         self.encoded = 0
         # Reconsolidación del almacén por causa común (con "balanced"; ver `_reassign`).
-        # "calibrated" (por defecto): el veredicto sale de la variabilidad de la propia red;
-        # "fixed": umbral fijo REASSIGN_THETA (continuo4, F10); False: sin reconsolidación.
-        if reassign is True:
-            reassign = "calibrated"
-        if reassign not in (False, "calibrated", "fixed"):
-            raise ValueError(f"reassign desconocido: {reassign}")
-        self.reassign = reassign
-        C_ = int(n_outputs)
-        self._cf_n = np.zeros(C_); self._cf_g = np.zeros(C_); self._cf_last = np.full(C_, -1, dtype=np.int64)
-        self._ref = np.zeros((C_, 3))                    # referencia de misma causa por clase: media, M2, n
+        self.reassign = bool(reassign)
         self._rstat: dict = {}                           # (a, b) -> [media de s, n, último paso con media baja]
         self._rrng = np.random.default_rng([seed, 4711]) # generador propio: sin veredicto, la red no cambia
         self.reassigned = 0
@@ -233,7 +224,7 @@ class BioElasticNet:
             ep["norm"][j] = np.float32(np.sqrt(e @ e) / 255.0)
             ep["due"][j] = self.layer.t; ep["gap"][j] = 0.0; ep["fail"][j] = 0.0
             ep["ok"][j] = -1; ep["tests"][j] = 0; ep["m"][j] = -1.0; ep["m_t"][j] = -1
-            ep["cc"][j] = 0; ep["nm"][j] = 1.0; ep["v"][j] = 1.0; ep["cf"][j] = self.layer.t
+            ep["cc"][j] = 0; ep["nm"][j] = 1.0; ep["v"][j] = 1.0
             if self._kq is not None:
                 if j >= len(self._kq):
                     kq = np.zeros((len(self.episodes), self.KEY_DIMS), dtype=np.float32)
@@ -480,114 +471,12 @@ class BioElasticNet:
             top = np.argpartition(-su, k - 1)[:k]
             s = float(np.mean(top < m))
             if st is None:
-                st = self._rstat[(a, b)] = [s, 0.0, t, 0.0]
+                st = self._rstat[(a, b)] = [s, 0.0, t]
             st[1] += 1.0
             st[0] += (s - st[0]) / min(st[1], float(self.REASSIGN_CAP))
             if st[0] < self.REASSIGN_LOW:
                 st[2] = t
             if st[1] >= self.REASSIGN_N and st[0] >= self.REASSIGN_THETA:
-                self._relabel(Ai, a, b)
-                return                                        # los índices de y ya no valen
-
-    REASSIGN_ALPHA = 0.01            # nivel del test de silencio (ver `_reassign_calibrated`)
-
-    @staticmethod
-    def _welford(st, x: float, cap: float, i_mean: int = 0, i_m2: int = 1, i_n: int = 2):
-        """Media y varianza con olvido (a lo sumo las últimas ~`cap` observaciones)."""
-        st[i_n] += 1.0
-        r = 1.0 / min(st[i_n], cap)
-        d = x - st[i_mean]
-        st[i_mean] += r * d
-        st[i_m2] = (1.0 - r) * (st[i_m2] + r * d * d)
-
-    def _reassign_calibrated(self, v: Volley, b: int):
-        """Reconsolidación del almacén por causa común con el veredicto calibrado dentro de la
-        red (sin umbral fijo de parecido). El test de dos muestras es el mismo de `_reassign`:
-        s(a, b) = fracción de episodios viejos de a entre los `REASSIGN_K` vecinos de la entrada
-        con etiqueta b, con submuestras del mismo tamaño. Medido en el almacén (validación,
-        f11diag), la misma causa da 0,44-0,48 y no 0,50 como afuera: lo que se guardó ante error
-        es atípico. Por eso las dos referencias salen de la propia red:
-          misma causa  r = media, sobre las clases con al menos 2 x `REASSIGN_MIN` episodios, de
-                       la misma estadística entre sus propios episodios viejos y recientes (las
-                       dos mitades por momento de guarda) para sus propias entradas;
-          otra causa   d = el mayor s(a', b) entre las demás clases a' candidatas para b.
-        Se decide por la más cercana: misma causa si s(a, b) >= (r + d) / 2 (con al menos
-        `REASSIGN_N` observaciones del par). Sin las dos referencias no hay veredicto.
-        Además a tiene que estar en silencio (Gershman et al. 2017: dos causas que se siguen
-        confirmando a la vez no son la misma). Ningún recuerdo viejo de a se confirmó, es decir,
-        ninguna entrada con etiqueta a lo tuvo como el más parecido, en más de K veces su
-        intervalo medio entre confirmaciones. K = ln(confirmaciones vistas / `REASSIGN_ALPHA`):
-        si las confirmaciones llegan al azar a ese ritmo, la probabilidad de un silencio así en
-        toda su historia es <= alfa. Medido: el falso positivo de CD, zapatilla -> sandalia, tenía
-        la zapatilla confirmada 2 pasos antes, con un intervalo medio de 4.
-        El comienzo del cambio es la última vez que el par se decidió como otra causa: lo de a
-        anterior a ese momento es lo que se reconsolida."""
-        n = self.layer.n
-        if n == 0 or v.norm == 0.0:
-            return
-        t = self.layer.t; ep = self.ep
-        y = ep["y"][:n].astype(np.int64)
-        val = v.val.astype(np.float32)
-        sim = (self.episodes[:n, v.idx].astype(np.float32) @ val) / np.maximum(ep["norm"][:n], np.float32(1e-6))
-        j = int(np.argmax(sim))
-        if y[j] == b:                                         # confirmación de un recuerdo de b
-            ep["cf"][j] = t
-            if self._cf_last[b] >= 0:
-                g = float(t - self._cf_last[b])
-                if self._cf_g[b] <= 0.0:
-                    self._cf_g[b] = g
-                elif g < 20.0 * self._cf_g[b]:                # (una vuelta tras una ausencia no cuenta)
-                    self._cf_g[b] += 0.05 * (g - self._cf_g[b])
-            self._cf_last[b] = t; self._cf_n[b] += 1.0
-        k = self.REASSIGN_K; MIN = self.REASSIGN_MIN; cap = float(self.REASSIGN_CAP)
-        Bi = np.flatnonzero(y == b)
-
-        def frac(Ai, Bs_):
-            m = min(len(Ai), len(Bs_))
-            As = Ai if len(Ai) == m else self._rrng.choice(Ai, m, replace=False)
-            Bs = Bs_ if len(Bs_) == m else self._rrng.choice(Bs_, m, replace=False)
-            su = np.concatenate([sim[As], sim[Bs]])
-            return float(np.mean(np.argpartition(-su, k - 1)[:k] < m))
-        if len(Bi) >= 2 * MIN:                                # referencia de misma causa de b
-            o = Bi[np.argsort(ep["t"][Bi], kind="stable")]
-            h = len(o) // 2
-            self._welford(self._ref[b], frac(o[:h], o[h:]), cap)
-        if len(Bi) < MIN:
-            return
-        cnt = np.bincount(y[y >= 0], minlength=self.readout.C)
-        cand = np.flatnonzero(cnt >= MIN)
-        cand = cand[cand != b]
-        olds = {}
-        for a in cand.tolist():
-            st = self._rstat.get((a, b))
-            Ai = np.flatnonzero(y == a)
-            if st is not None:
-                Ai = Ai[ep["t"][Ai] < st[2]]
-                if len(Ai) < MIN:
-                    continue
-            s = frac(Ai, Bi)
-            if st is None:
-                st = self._rstat[(a, b)] = [s, 0.0, t, 0.0]
-            st[1] += 1.0
-            r = 1.0 / min(st[1], cap); d = s - st[0]
-            st[0] += r * d; st[3] = (1.0 - r) * (st[3] + r * d * d)
-            olds[a] = Ai
-        refs = self._ref[self._ref[:, 2] >= self.REASSIGN_N, 0]
-        if len(refs) == 0:
-            return
-        rbar = float(refs.mean())
-        ready = {a: self._rstat[(a, b)] for a in olds if self._rstat[(a, b)][1] >= self.REASSIGN_N}
-        for a, st in ready.items():
-            others = [o[0] for a2, o in ready.items() if a2 != a]
-            if not others:
-                continue
-            if st[0] < 0.5 * (rbar + max(others)):            # más cerca de otra causa
-                st[2] = t
-                continue
-            Ai = olds[a]
-            quiet = t - int(ep["cf"][Ai].max())
-            K = float(np.log(max(self._cf_n[a], 1.0) / self.REASSIGN_ALPHA))
-            if self._cf_g[a] > 0.0 and quiet > K * self._cf_g[a]:
                 self._relabel(Ai, a, b)
                 return                                        # los índices de y ya no valen
 
@@ -606,7 +495,6 @@ class BioElasticNet:
         rows = np.zeros(R.C, dtype=bool); rows[[a, b]] = True
         R._scale_rows(rows)
         self.ep["y"][cols] = b; self.ep["t"][cols] = self.layer.t; self.ep["cc"][cols] = 0
-        self.ep["cf"][cols] = self.layer.t
         self.reassigned += len(cols)
 
     def _after_learning(self):
@@ -682,10 +570,8 @@ class BioElasticNet:
             if pref[0] >= 0 and pref[0] != target and not guard[0]:   # la primera, si se equivoca: anti-STDP
                 L.stdp(int(wn[0]), v, -self.anti)
         if self._balanced():                                  # al final: el reemplazo mueve índices
-            if self.reassign == "fixed" and soft is None and not v.novel:
+            if self.reassign and soft is None and not v.novel:
                 self._reassign(v, target)
-            elif self.reassign == "calibrated" and soft is None and not v.novel:
-                self._reassign_calibrated(v, target)
             if recruited:
                 self._seen_n[target] += 1.0
             elif soft is None and not relabel.any():
@@ -983,9 +869,7 @@ class BioElasticNet:
         if self.encoding == "balanced":
             out.update(enc_seen=self._seen_n.copy(), enc_full=self._full.copy(),
                        enc_rstat=np.array([[a, b, *st] for (a, b), st in sorted(self._rstat.items())],
-                                          dtype=np.float64).reshape(-1, 6),
-                       enc_cf=np.stack([self._cf_n, self._cf_g, self._cf_last.astype(np.float64)]),
-                       enc_ref=self._ref.copy(),
+                                          dtype=np.float64).reshape(-1, 5),
                        enc_reassigned=np.int64(self.reassigned))
         return out
 
@@ -1032,10 +916,7 @@ class BioElasticNet:
         if "enc_seen" in z:
             net._seen_n[:] = z["enc_seen"]; net._full[:] = z["enc_full"]
         if "enc_rstat" in z:
-            net._rstat = {(int(r[0]), int(r[1])): [float(r[2]), float(r[3]), int(r[4]), float(r[5])]
-                          for r in z["enc_rstat"]}
-            net._cf_n[:] = z["enc_cf"][0]; net._cf_g[:] = z["enc_cf"][1]
-            net._cf_last[:] = z["enc_cf"][2].astype(np.int64); net._ref[:] = z["enc_ref"]
+            net._rstat = {(int(r[0]), int(r[1])): [float(r[2]), float(r[3]), int(r[4])] for r in z["enc_rstat"]}
             net.reassigned = int(z["enc_reassigned"])
         return net
 
