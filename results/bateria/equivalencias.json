@@ -15,6 +15,62 @@
    },
    "fecha": "2026-11-26 23:47",
    "metodo": "battery/identidad.py: depth2 con 1 000 imágenes de MNIST (decisiones y potenciales en 300 del test), V1 con 500 de Omniglot (códigos de 20) y red de texto con 5 000 bytes (decisiones y probabilidades en 1 000), configuración por defecto, idénticos bit a bit"
+  },
+  "p6c17609fdc": {
+   "igual_a": "p41a7198a1d",
+   "commits": [
+    "332ce434959d6bb568641f11794cf134148266b7",
+    "d6ea97d726059cff8a8c5889a9232bbdf1f0feea"
+   ],
+   "comprobacion": {
+    "cortex_pred": true,
+    "cortex_V": true,
+    "v1_codigos": true,
+    "texto_pred": true,
+    "texto_p": true
+   },
+   "fecha": "2026-12-03 17:00",
+   "metodo": "battery/identidad.py: depth2 con 1 000 imágenes de MNIST (decisiones y potenciales en 300 del test), V1 con 500 de Omniglot (códigos de 20) y red de texto con 5 000 bytes (decisiones y probabilidades en 1 000), configuración por defecto, idénticos bit a bit"
+  }
+ },
+ "arbol": {
+  "299bc069695e0960dfca53dcf3aba88cf3e2cf2f": {
+   "igual_a": "aa3e123fa99f2a3820ca8417472d70677ec32aea",
+   "commits": [
+    "dbc5d4bd76bfc04a42be887af08b43cd43cf95d2",
+    "8c85da217a1d94da72985f947a702909052ed7b1"
+   ],
+   "comprobacion": {
+    "percepcion": {
+     "cortex_pred": true,
+     "cortex_V": true,
+     "v1_codigos": true,
+     "texto_pred": true,
+     "texto_p": true
+    },
+    "pruebas": 187
+   },
+   "fecha": "2026-12-03 17:03",
+   "metodo": "battery/identidad.py: la muestra de percepción idéntica bit a bit y las pruebas que usan el Thinker o un perfil de opciones (con validación y controles) repetidas a escala 0.1 con la semilla 0: 187 resultados crudos idénticos salvo los tiempos"
+  },
+  "98d7a72c348ac2786ac218e80b9f635f342f092c": {
+   "igual_a": "aa3e123fa99f2a3820ca8417472d70677ec32aea",
+   "commits": [
+    "dbc5d4bd76bfc04a42be887af08b43cd43cf95d2",
+    "d6ea97d726059cff8a8c5889a9232bbdf1f0feea"
+   ],
+   "comprobacion": {
+    "percepcion": {
+     "cortex_pred": true,
+     "cortex_V": true,
+     "v1_codigos": true,
+     "texto_pred": true,
+     "texto_p": true
+    },
+    "pruebas": 187
+   },
+   "fecha": "2026-12-03 17:15",
+   "metodo": "battery/identidad.py: la muestra de percepción idéntica bit a bit y las pruebas que usan el Thinker o un perfil de opciones (con validación y controles) repetidas a escala 0.1 con la semilla 0: 187 resultados crudos idénticos salvo los tiempos"
   }
  }
 }

@@ -395,13 +395,25 @@ def _compare(name: str, got: dict):
                 np.testing.assert_array_equal(b, a, err_msg=f"{name}:{key}")
 
 
-@pytest.mark.parametrize("name", sorted(SCENARIOS))
+# center = 0.001 por defecto (posterior c9d525e) cambia cortex_deep y cortex_wide, y el modo
+# serial encendido por defecto (composicion2 b610149) cambia thinker; los golden se regeneran
+# sólo con la autorización de Hernán: hasta entonces, fallas esperadas (el golden de thinker es
+# el de main df34ea8).
+_GOLDEN_PENDIENTE = pytest.mark.xfail(strict=True, reason="golden pendiente: center y serial por defecto")
+
+
+def _marcar(nombres):
+    return [pytest.param(n, marks=_GOLDEN_PENDIENTE) if n in ("cortex_deep", "cortex_wide", "thinker") else n
+            for n in nombres]
+
+
+@pytest.mark.parametrize("name", _marcar(sorted(SCENARIOS)))
 def test_identical_to_reference(name):
     _compare(name, SCENARIOS[name]())
 
 
-@pytest.mark.parametrize("name", ["layer_dense", "layer_sparse", "layer_columns", "net", "cortex_deep",
-                                  "cortex_wide", "thinker"])
+@pytest.mark.parametrize("name", _marcar(["layer_dense", "layer_sparse", "layer_columns", "net", "cortex_deep",
+                                          "cortex_wide", "thinker"]))
 def test_identical_with_inverted_index_forced(name, monkeypatch):
     """Con el índice invertido forzado en toda columna, las salidas siguen idénticas."""
     for attr, v in (("SPARSE_MIN_NEURONS", 1), ("SPARSE_MIN_SYNAPSES", 1),
@@ -417,7 +429,7 @@ def test_identical_with_inverted_index_forced(name, monkeypatch):
 
 
 
-@pytest.mark.parametrize("name", ["cortex_deep", "cortex_wide"])
+@pytest.mark.parametrize("name", _marcar(["cortex_deep", "cortex_wide"]))
 def test_identical_with_parallel_workers(name, monkeypatch):
     """Con dos hilos (áreas de asociación sobre la entrada en paralelo con la jerarquía),
     las salidas siguen idénticas."""

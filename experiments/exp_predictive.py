@@ -102,7 +102,33 @@ class Probes:
 
 
 def levels_of(net: Cortex, x) -> list:
-    return [x] + list(net._codes)
+    """Niveles que miden las sondas: píxeles, cada área y, si hay, el área de atención."""
+    out = [x] + list(net._codes)
+    if getattr(net, "att", None) is not None:
+        out.append(net.att.code)
+    return out
+
+
+def level_dims(name: str, net: Cortex) -> list:
+    dims = [int(np.prod(sheet_shape(name)))] + [int(np.prod(a.out_shape)) for a in net.areas]
+    if getattr(net, "att", None) is not None:
+        dims.append(net.att.U)
+    return dims
+
+
+class no_explore:
+    """Contexto: el área de atención mira sin explorar (evaluación)."""
+
+    def __init__(self, net):
+        self.a = getattr(net, "att", None); self.saved = None
+
+    def __enter__(self):
+        if self.a is not None:
+            self.saved = self.a.explore; self.a.explore = False
+
+    def __exit__(self, *exc):
+        if self.a is not None:
+            self.a.explore = self.saved
 
 
 def sub_names(net: Cortex) -> list[str]:
@@ -153,6 +179,8 @@ def parts_of(net: Cortex) -> dict:
         z = a.potentials()
         if z is not None:
             out[f"local{i + 1}"] = z
+    if getattr(net, "att", None) is not None:
+        out["att"] = net.att.potentials()
     return out
 
 
@@ -198,9 +226,14 @@ def evaluate(net: Cortex, probes: Probes, E, X, y, collect: int = 0, extra=None,
     """Exactitud de la red, de sus componentes y de las sondas; pe y densidad por nivel.
     `collect`: guarda los códigos de las primeras `collect` imágenes (CKA) y el uso de rasgos.
     `extra(net, x, i)`: medida adicional por imagen (se acumula en una lista)."""
+    with no_explore(net):
+        return _evaluate(net, probes, E, X, y, collect, extra, subs)
+
+
+def _evaluate(net: Cortex, probes: Probes, E, X, y, collect: int = 0, extra=None, subs=None) -> dict:
     for a in net.areas:
         a._cache = None
-    nL = len(net.areas) + 1
+    nL = len(probes.R)
     hits = {"net": 0}
     phits = np.zeros(nL); dens = np.zeros(nL); pe = np.zeros(len(net.areas))
     pe_parts = np.zeros((len(net.areas), 2))
@@ -233,7 +266,7 @@ def evaluate(net: Cortex, probes: Probes, E, X, y, collect: int = 0, extra=None,
                 idx, h = unit_sparse_vec(L)
                 rows[j].append(sparse.csr_matrix((h, (np.zeros(len(idx), int), idx)), shape=(1, L.size)))
         if collect:
-            for j, c in enumerate(net._codes):
+            for j, c in enumerate(net._codes[:len(net.areas)]):
                 usage[j] += (c.reshape(-1, c.shape[-1]) > 0).sum(axis=0)
                 if i < collect:
                     Cs = sparse.csr_matrix(c.reshape(-1, c.shape[-1]))
@@ -342,18 +375,51 @@ def saccade(img, rng, jitter: int = 2, rot: float = 0.0):
     return out
 
 
+def area_health(a, active: np.ndarray | None = None) -> dict:
+    """Salud numérica y estructural de un área (diagnóstico; no cambia nada).
+    `active`: rasgos que tuvieron actividad en la ventana (máscara sobre F)."""
+    n = a.n
+    W = a.W[:n]
+    alive = a.alive[:n]
+    out = dict(n=int(n), alive=int(a.alive.sum()), free=len(a.free),
+               W_finite=bool(np.isfinite(W).all()),
+               W_nan_rows=int((~np.isfinite(W).all(axis=1)).sum()))
+    Wa = W[alive & np.isfinite(W).all(axis=1)] if n else W
+    if len(Wa):
+        neg = np.minimum(Wa, 0.0)
+        out["W_min"] = float(Wa.min())
+        out["neg_mass"] = float((neg * neg).sum(axis=1).mean())   # fracción de la norma (filas de norma 1)
+        out["rows_mostly_neg"] = int(((neg * neg).sum(axis=1) > 0.5).sum())
+        out["row_norm_min"] = float(np.linalg.norm(Wa, axis=1).min())
+    if a.local is not None:
+        Wc = a.clf.W
+        out["clf_finite"] = bool(np.isfinite(Wc).all())
+        out["clf_absmax"] = float(np.nanmax(np.abs(Wc))) if Wc.size else 0.0
+    if active is not None:
+        out["active_feats"] = int(active[:n].sum())
+        out["silent_alive"] = int((alive & ~active[:n]).sum())
+    age = a.t - a.born[:n]
+    out["prunable"] = int((alive & (age > a.probation) & (a.wins[:n] < a.survival_hits)).sum())
+    return out
+
+
 def run_one(name: str, depth: int, seed: int, n_train: int, n_val: int, n_test: int,
             n_perturb: int, cfg: dict, cond: str, tag: str, log_every: int = 1000,
             n_cka: int = 1000, extra_eval=None, views: int = 1, jitter: int = 2,
-            rot: float = 0.0, perturbs=("noise", "occlude")) -> dict:
+            rot: float = 0.0, perturbs=("noise", "occlude"), diag: bool = False,
+            ckpt: str = "", n_ridge: int = 0) -> dict:
     """Con `views` > 1 cada imagen de entrenamiento se presenta como una secuencia de
     `views` vistas (la original y micro-sacadas); cada vista cuenta como una muestra del
-    presupuesto `n_train` (se ven n_train / views imágenes distintas)."""
+    presupuesto `n_train` (se ven n_train / views imágenes distintas).
+    `diag`: agrega a cada fila de la línea de tiempo la salud de cada área (`area_health`:
+    pesos finitos, masa negativa del diccionario, rasgos silenciosos, densidad del código) y
+    el primer paso en que el código de cada área quedó nulo. `ckpt`: carpeta donde se guarda
+    la red en cada fila (se conservan los múltiplos de 5 000 y la última). No cambian la red."""
     (Xtr, ytr), (Xva, yva), (Xte, yte) = split(name, seed)
     E = encoder(name)
     net = Cortex(sheet_shape(name), 10, seed=seed, **cfg)
     vrng = np.random.default_rng(seed + 12345)
-    dims = [int(np.prod(sheet_shape(name)))] + [int(np.prod(a.out_shape)) for a in net.areas]
+    dims = level_dims(name, net)
     probes = Probes(dims)
     subs = sub_probes(net)
     w_sub = np.zeros(len(subs.R)) if subs is not None else None
@@ -362,6 +428,12 @@ def run_one(name: str, depth: int, seed: int, n_train: int, n_val: int, n_test: 
     w_net = 0; w_probe = np.zeros(nL); w_pe = np.zeros(len(net.areas)); w_n = 0
     w_loc = np.zeros(len(net.areas))                      # aciertos de los lectores locales
     preq = 0
+    if diag:                                              # actividad y densidad por área en la ventana
+        w_act = [np.zeros(a.F, dtype=bool) for a in net.areas]
+        w_dens = np.zeros(len(net.areas)); w_null = np.zeros(len(net.areas), dtype=np.int64)
+        first_null = [None] * len(net.areas)
+    if ckpt:
+        Path(ckpt).mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     for i in range(n_train):
         img, v = divmod(i, views)
@@ -371,6 +443,16 @@ def run_one(name: str, depth: int, seed: int, n_train: int, n_val: int, n_test: 
         pred = net.forward(x)
         pp = probes.predict(levels_of(net, x))
         pe = area_pe(net)
+        if diag:
+            for j, (a, c) in enumerate(zip(net.areas, net._codes)):
+                own = c[:, :, :a.F]
+                nz = np.count_nonzero(own)
+                w_dens[j] += nz / own.size
+                if nz == 0:
+                    w_null[j] += 1
+                    if first_null[j] is None:
+                        first_null[j] = i + 1
+                w_act[j] |= own.reshape(-1, a.F).any(axis=0)
         w_loc += [float(z is not None and int(np.argmax(z)) == t) for z in net._zs]
         if subs is not None:
             w_sub += np.array(subs.predict(sub_levels(net))) == t
@@ -394,6 +476,18 @@ def run_one(name: str, depth: int, seed: int, n_train: int, n_val: int, n_test: 
                 row["pe"] = [float(v) if a.__dict__.get("pc") else float("nan")
                              for v, a in zip(w_pe / w_n, net.areas)]
                 row["gain"] = [float(getattr(a, "gain_avg", np.nan)) for a in net.areas]
+            if diag:
+                row["health"] = [dict(area_health(a, w_act[j]), density=w_dens[j] / w_n,
+                                      null_steps=int(w_null[j]), first_null=first_null[j])
+                                 for j, a in enumerate(net.areas)]
+                for m in w_act:
+                    m[:] = False
+                w_dens[:] = 0; w_null[:] = 0
+            if ckpt:
+                net.save(Path(ckpt) / f"step{i + 1}.npz")
+                prev = (i + 1) - log_every
+                if prev > 0 and prev % 5000:
+                    (Path(ckpt) / f"step{prev}.npz").unlink(missing_ok=True)
             timeline.append(row)
             print(f"[{tag} {name} d{depth} {cond} s{seed}] {json.dumps(row)}", flush=True)
             w_net = 0; w_probe[:] = 0; w_pe[:] = 0; w_n = 0; w_loc[:] = 0
@@ -401,6 +495,10 @@ def run_one(name: str, depth: int, seed: int, n_train: int, n_val: int, n_test: 
                 w_sub[:] = 0
     train_secs = time.time() - t0
     val = evaluate(net, probes, E, Xva[:n_val], yva[:n_val], collect=min(n_cka, n_val), subs=subs)
+    if n_ridge:                                           # ridge fuera de línea sobre la red congelada
+        val["ridge"] = ridge_levels(net, E, Xtr[max(0, n_train // views - n_ridge):n_train // views],
+                                    ytr[max(0, n_train // views - n_ridge):n_train // views],
+                                    Xva[:n_val], yva[:n_val])
     test = evaluate(net, probes, E, Xte[:n_test], yte[:n_test], extra=extra_eval, subs=subs) \
         if n_test else {}
     pert = {}
@@ -502,18 +600,40 @@ def _ridge_dual(Ztr, ytr, Zva, yva, C=10, lams=(1e-2, 1e-1, 1.0, 10.0)) -> float
                  np.asarray(yva, dtype=np.int64), C=C, lams=lams)
 
 
+def ridge_levels(net: Cortex, E, Xr, yr, Xv, yv) -> list:
+    """Ridge cerrada por nivel sobre los códigos congelados (filas de norma 1): ajustada en
+    (Xr, yr), evaluada en (Xv, yv); mejor lambda en (Xv, yv). Mide la información lineal."""
+    def codes(X):
+        rows = None
+        with no_explore(net):
+            for x in X:
+                x = E(x); net.predict(x)
+                lv = levels_of(net, x)
+                if rows is None:
+                    rows = [[] for _ in lv]
+                for k, L in enumerate(lv):
+                    idx, h = unit_sparse_vec(L)
+                    rows[k].append(sparse.csr_matrix((h, (np.zeros(len(idx), int), idx)), shape=(1, L.size)))
+        return [sparse.vstack(r).tocsr() for r in rows]
+    for a in net.areas:
+        a._cache = None
+    A, B = codes(Xr), codes(Xv)
+    return [_ridge_dual(a, yr, b, yv) for a, b in zip(A, B)]
+
+
 def _rows_unit(M):
     M = np.asarray(M, dtype=np.float32)
     return M / np.maximum(np.sqrt((M * M).sum(axis=1, keepdims=True)), 1e-6)
 
 
 def ceiling(name: str, seeds, n_train: int, n_val: int, tag: str, n_ridge: int = 5000,
-            ours: bool = False):
+            ours: bool = False, cfg: dict | None = None, with_cnn: bool = True, ckpt: str = ""):
     """Control de techo con el presupuesto completo de una pasada: CNN de 2 capas (backprop) y,
     con `ours`, nuestra red depth3 (configuración F0). Por capa: sonda de 3 factores en una
     pasada sobre los rasgos congelados (todo el entrenamiento) y ridge cerrada fuera de línea
     sobre los rasgos congelados de las últimas `n_ridge` imágenes de entrenamiento; ambas se
-    evalúan en las `n_val` de validación."""
+    evalúan en las `n_val` de validación. `cfg`: otra configuración de nuestra red (por
+    defecto depth3); `with_cnn=False` omite la CNN (ya medida con la misma semilla)."""
     from cnn_backprop import ARCH, CNN
     from numpy.lib.stride_tricks import sliding_window_view
     E = encoder(name)
@@ -524,9 +644,11 @@ def ceiling(name: str, seeds, n_train: int, n_val: int, tag: str, n_ridge: int =
         Xtr, ytr = Xtr[:n_train], ytr[:n_train]
         yva = yva[:n_val]
         t0 = time.time()
+        ytr_r = ytr[n_train - n_ridge:]
+        row = dict(name=name, seed=seed, n_train=n_train, n_ridge=n_ridge, n_val=n_val)
         Sva = np.stack([E(x) for x in Xva[:n_val]]).astype(np.float32)
         best = None
-        for lr in (3e-4, 1e-3, 3e-3):                      # CNN: tasa elegida en validación
+        for lr in (3e-4, 1e-3, 3e-3) if with_cnn else ():  # CNN: tasa elegida en validación
             net = CNN(ARCH["cnn2"], side=side, channels=channels, lr=lr, seed=seed)
             for i in range(0, n_train, 1000):
                 S = np.stack([E(x) for x in Xtr[i:i + 1000]]).astype(np.float32)
@@ -535,7 +657,7 @@ def ceiling(name: str, seeds, n_train: int, n_val: int, tag: str, n_ridge: int =
             acc = float(np.mean(net.predict(Sva) == yva))
             if best is None or acc > best[0]:
                 best = (acc, lr, net)
-        acc, lr, cnn = best
+        acc, lr, cnn = best if with_cnn else (None, None, None)
 
         def cnn_layers(X):
             feats = [X.reshape(len(X), -1)]
@@ -549,11 +671,10 @@ def ceiling(name: str, seeds, n_train: int, n_val: int, tag: str, n_ridge: int =
                 X = A[:, :ph * 2, :pw * 2].reshape(B, ph, 2, pw, 2, -1).max(axis=(2, 4))
                 feats.append(X.reshape(B, -1))
             return feats
-        row = dict(name=name, seed=seed, n_train=n_train, n_ridge=n_ridge, n_val=n_val,
-                   cnn_lr=lr, cnn_val=acc)
+        row.update(cnn_lr=lr, cnn_val=acc)
         # sondas de 3 factores (una pasada) y ridge (últimas n_ridge) sobre la CNN congelada
         probes = None; keep = [[] for _ in range(3)]
-        for i in range(0, n_train, 1000):
+        for i in range(0, n_train, 1000) if with_cnn else ():
             S = np.stack([E(x) for x in Xtr[i:i + 1000]]).astype(np.float32)
             F = cnn_layers(S)
             if probes is None:
@@ -564,19 +685,33 @@ def ceiling(name: str, seeds, n_train: int, n_val: int, tag: str, n_ridge: int =
                 lo = max(0, n_train - n_ridge - i)
                 for k in range(3):
                     keep[k].append(_rows_unit(F[k][lo:]))
-        Fva = cnn_layers(Sva)
-        hits = np.zeros(3)
-        for j in range(n_val):
-            hits += np.array(probes.predict([f[j] for f in Fva])) == int(yva[j])
-        ytr_r = ytr[n_train - n_ridge:]
-        for k, nm in enumerate(("pix", "cnn1", "cnn2")):
-            row[f"probe_{nm}"] = hits[k] / n_val
-            row[f"ridge_{nm}"] = _ridge_dual(np.concatenate(keep[k]), ytr_r, _rows_unit(Fva[k]), yva)
+        if with_cnn:
+            Fva = cnn_layers(Sva)
+            hits = np.zeros(3)
+            for j in range(n_val):
+                hits += np.array(probes.predict([f[j] for f in Fva])) == int(yva[j])
+            for k, nm in enumerate(("pix", "cnn1", "cnn2")):
+                row[f"probe_{nm}"] = hits[k] / n_val
+                row[f"ridge_{nm}"] = _ridge_dual(np.concatenate(keep[k]), ytr_r, _rows_unit(Fva[k]), yva)
         print(f"[{tag} techo {name} s{seed}] CNN {json.dumps({k: row[k] for k in row if 'cnn' in k or 'probe' in k or 'ridge' in k}, default=float)}", flush=True)
         if ours:                                          # nuestra red depth3 (F0), una pasada
-            net2 = Cortex(sheet_shape(name), 10, seed=seed, **build(3))
-            for i in range(n_train):
+            net2 = Cortex(sheet_shape(name), 10, seed=seed, **(cfg or build(3)))
+            start = 0
+            ck = Path(ckpt) / f"{tag}_{name}_s{seed}" if ckpt else None
+            if ck is not None:                            # reanudable: el servidor se reinicia
+                ck.mkdir(parents=True, exist_ok=True)
+                done = sorted(int(f.stem[4:]) for f in ck.glob("step*.npz"))
+                if done:
+                    start = done[-1]
+                    net2 = Cortex.load(ck / f"step{start}.npz")
+                    row["resumed_at"] = start
+                    print(f"[{tag} techo {name} s{seed}] reanuda en {start}", flush=True)
+            for i in range(start, n_train):
                 net2.step(E(Xtr[i]), int(ytr[i]))
+                if ck is not None and (i + 1) % 5000 == 0:
+                    net2.save(ck / f"step{i + 1}.npz")
+                    print(f"[{tag} techo {name} s{seed}] paso {i + 1} "
+                          f"{json.dumps([area_health(a) for a in net2.areas], default=float)}", flush=True)
             for a in net2.areas:
                 a._cache = None
             dims = [int(np.prod(sheet_shape(name)))] + [int(np.prod(a.out_shape)) for a in net2.areas]
@@ -597,10 +732,12 @@ def ceiling(name: str, seeds, n_train: int, n_val: int, tag: str, n_ridge: int =
                 for k, L in enumerate(lv):
                     idx, h = unit_sparse_vec(L)
                     rows_v[k].append(sparse.csr_matrix((h, (np.zeros(len(idx), int), idx)), shape=(1, L.size)))
-            for k, nm in enumerate(("pix2", "V1", "V2")):
+            for k, nm in enumerate(("pix2", "V1", "V2", "V3")[:len(dims)]):
                 row[f"probe_{nm}"] = hv[k] / n_val
                 row[f"ridge_{nm}"] = _ridge_dual(sparse.vstack(rows_r[k]).tocsr(), ytr_r,
                                                   sparse.vstack(rows_v[k]).tocsr(), yva)
+            row["health"] = [area_health(a) for a in net2.areas]
+            row["config"] = cfg or build(3)
         row["secs"] = time.time() - t0
         print(f"[{tag} techo {name} s{seed}] {json.dumps(row, default=float)}", flush=True)
         out.append(row)
@@ -858,7 +995,7 @@ def summarize(tag: str, out: str | None = None):
         groups.setdefault((r["name"], r["depth"], r["cond"]), []).append(r)
     table = []
     for (name, depth, cond), rs in sorted(groups.items()):
-        nL = depth if depth > 1 else 1
+        nL = len(rs[0]["val"]["probe"])
         row = dict(name=name, depth=depth, cond=cond, seeds=sorted(r["seed"] for r in rs),
                    n_train=rs[0]["n_train"], n_test=rs[0]["n_test"],
                    preq_acc=_ms([r["preq_acc"] for r in rs]),
@@ -1000,6 +1137,11 @@ def main():
     ap.add_argument("--jitter", type=int, default=2, help="desplazamiento máximo de una vista (px)")
     ap.add_argument("--rot", type=float, default=0.0, help="giro máximo de una vista (grados)")
     ap.add_argument("--perturbs", default="noise,occlude")
+    ap.add_argument("--diag", action="store_true", help="salud de cada área en la línea de tiempo")
+    ap.add_argument("--ckpt", default="", help="carpeta para guardar la red en cada fila")
+    ap.add_argument("--att", default="", help="JSON de la opción `attention` de Cortex (depth 2)")
+    ap.add_argument("--no-cnn", action="store_true", help="ceiling: sólo nuestra red (CNN ya medida)")
+    ap.add_argument("--ridge", type=int, default=0, help="ridge por nivel con las últimas N de entrenamiento")
     args = ap.parse_args()
     if args.cmd == "summarize":
         summarize(args.name, args.out or None)
@@ -1020,7 +1162,9 @@ def main():
         return
     if args.cmd == "ceiling":                             # --views > 1 activa nuestra red también
         ceiling(args.name, seeds, args.train or N_FULL[args.name], args.val, args.tag,
-                ours=args.views > 1)
+                ours=args.views > 1 or args.no_cnn,
+                cfg=build(3, override=json.loads(args.override)) if args.override else None,
+                with_cnn=not args.no_cnn, ckpt=args.ckpt)
         return
     pred = json.loads(args.pred) if args.pred else None
     fb = json.loads(args.fb) if args.fb else None
@@ -1044,13 +1188,16 @@ def main():
     for depth in (int(d) for d in args.depths.split(",")):
         for seed in seeds:
             cfg = build(depth, pred, fb, args.pred_levels, over)
+            if args.att:
+                cfg["attention"] = json.loads(args.att)
             if depth == 1 and (pred or fb):
                 continue                                  # sin áreas no hay predicción
             if args.skip_existing and (RUNS / f"{args.tag}_{args.name}_d{depth}_{args.cond}_s{seed}.json").exists():
                 continue
             run_one(args.name, depth, seed, n_train, args.val, args.test, args.perturb, cfg,
                     args.cond, args.tag, views=args.views, jitter=args.jitter, rot=args.rot,
-                    perturbs=tuple(args.perturbs.split(",")))
+                    perturbs=tuple(args.perturbs.split(",")), diag=args.diag, n_ridge=args.ridge,
+                    ckpt=args.ckpt and str(Path(args.ckpt) / f"{args.tag}_{args.name}_d{depth}_s{seed}"))
 
 
 if __name__ == "__main__":

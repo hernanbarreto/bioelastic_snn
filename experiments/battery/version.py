@@ -60,6 +60,20 @@ def huella_equivalente(h: str) -> str:
     return h
 
 
+def arbol_equivalente(h: str) -> str:
+    """El árbol bioelastic/ canónico: si la comprobación de identidad.py (percepción bit a bit
+    y las pruebas que usan el Thinker o un perfil de opciones repetidas a escala reducida, con
+    resultados idénticos) mostró que el árbol `h` da lo mismo que otro, se usa el de ese otro."""
+    import json
+    if not EQUIVALENCIAS.exists():
+        return h
+    eq = json.loads(EQUIVALENCIAS.read_text()).get("arbol", {})
+    vistos = set()
+    while h in eq and h not in vistos:
+        vistos.add(h); h = eq[h]["igual_a"]
+    return h
+
+
 def huella_percepcion(ref: str) -> str:
     """La huella de percepción de un commit, leída con git (sin importar nada)."""
     sha = resolver(ref)

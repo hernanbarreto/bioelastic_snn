@@ -187,14 +187,21 @@ def test_recall_back_returns_what_preceded():
 
 
 def test_back_option_off_keeps_the_state_layout():
+    """Sin `back` (por defecto) no hay RETROCEDER ni sus señales; con `back` se suma la acción y
+    3 señales (6 con ¿predecesor sostenido? y ¿falló?). Con el modo serial, encendido por defecto,
+    el índice de RETROCEDER ya está reservado entre las acciones: la acción nueva no agranda Wc ni
+    la copia eferente; sin él, sí (+1 acción y +1 en el estado)."""
+    from bioelastic.thinker import BACK
     a = Thinker(20, memory=True, judge=True, speak=True, seed=0)
     b = Thinker(20, memory=True, judge=True, speak=True, seed=0, back=False, prev_io=False)
-    assert a.Wc.shape == b.Wc.shape == (8, a.D_state) and a.D_state == b.D_state
+    assert a.Wc.shape == b.Wc.shape == (a._n_act, a.D_state) and a.D_state == b.D_state
+    assert BACK not in a.actions
     c = Thinker(20, memory=True, judge=True, speak=True, seed=0, back="automatico")
-    assert c.Wc.shape[0] == 9 and c.D_state == a.D_state + 1 + 3
     d = Thinker(20, memory=True, judge=True, speak=True, seed=0, back=True)   # + ¿predecesor sostenido?, ¿falló?
-    assert d.Wc.shape[0] == 9 and d.D_state == a.D_state + 1 + 6
-
+    grow = 0 if a.serial else 1
+    assert BACK in c.actions and BACK in d.actions
+    assert c.Wc.shape[0] == d.Wc.shape[0] == a.Wc.shape[0] + grow
+    assert c.D_state == a.D_state + grow + 3 and d.D_state == a.D_state + grow + 6
 
 def _pred_block(net, rng, learn, L=5):
     syms = [int(x) for x in rng.permutation(40)[:L]]

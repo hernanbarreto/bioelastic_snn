@@ -28,7 +28,7 @@ def con_perfil(p, perfil: str):
 def pruebas() -> list:
     from . import harlow, inferencia, memoria_trabajo, reversion
     base = [*harlow.PRUEBAS, *reversion.PRUEBAS, *inferencia.PRUEBAS, *memoria_trabajo.PRUEBAS]
-    for mod in ("omniglot", "igual_distinto", "metacognicion", "lenguaje", "lenguaje_escala"):
+    for mod in ("omniglot", "igual_distinto", "metacognicion", "lenguaje", "lenguaje_escala", "abejas"):
         try:
             m = __import__(f"{__package__}.{mod}", fromlist=["PRUEBAS"])
         except ModuleNotFoundError as e:
