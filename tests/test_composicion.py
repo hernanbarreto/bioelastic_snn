@@ -330,3 +330,17 @@ def test_one_network_by_default_serial_with_traj_and_the_rest_unchanged():
     nz = lambda x: np.sort(x[x != 0])                              # noqa: E731
     mask = np.ones(on.Wc.shape[1], bool); mask[on.o_ser:on._o_ser_end] = False
     assert np.array_equal(nz(off.Wc), nz(on.Wc[:, mask]))
+
+
+def test_serial_traj_episodes_teach_the_control_only_through_the_alignment():
+    """En un episodio serial con `traj`, el actor no aprende por TD (la traza repartía el castigo
+    de una acción explorada, como COPIAR sobre el ancla, entre las decisiones correctas de las
+    respuestas anteriores); el crítico sí. Fuera de lo serial, el actor por TD sigue igual."""
+    net = Thinker(10, memory=True, judge=True)
+    rng = np.random.default_rng(0)
+    for ser in (True, False):
+        net._ser_ep = ser
+        net.Ec = rng.random(net.Wc.shape); net.ev = rng.random(net.wv.shape)
+        W, v = net.Wc.copy(), net.wv.copy()
+        net._update(1.0)
+        assert np.array_equal(W, net.Wc) == ser and not np.array_equal(v, net.wv)

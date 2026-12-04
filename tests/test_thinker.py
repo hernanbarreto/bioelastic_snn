@@ -533,3 +533,29 @@ def test_input_credit_can_blame_what_was_bound_before_the_question():
     assert th.answer(1) == 13
     th.feedback(target=17, alternatives=[[2]])
     assert th.input_credit == [((1, 0), 17)] and th.blamed_inputs == 1
+
+
+# ---------------------------------------------------------------- una sola red: el juicio disponible
+def test_with_judge_available_consistent_contradiction_still_revises_knowledge():
+    """Con el juicio disponible, el control pasa a JUZGAR cuando DECIR falla; el juicio no ve el
+    contenido y no se le atribuye un objetivo que depende de él (`_judge_owns`): la corrección
+    sigue yendo al conocimiento sobre el contenido y la revisión se consolida."""
+    net = Thinker(16, seed=9, judge=True)
+    for _ in range(6):
+        for x in range(4):
+            net.reset(); net.answer(x); net.feedback(target=x + 8)
+    x = (np.array([1]), np.ones(1, dtype=np.float32))
+    for target in (2, 5, 3):
+        net.reset(); net.answer(1); net.feedback(target=target)
+    assert net.say.peek(x) == 9
+    for _ in range(12):
+        net.reset(); net.answer(1); net.feedback(target=4)
+    assert net.say.peek(x) == 4
+
+
+def test_with_judge_available_input_credit_names_the_misperceived_slot():
+    th = _mod_sum_thinker(judge=True)
+    th.reset()
+    assert th.answer((8, 13)) == 1
+    th.feedback(target=6, alternatives=[[3, 5], []])
+    assert th.input_credit == [(0, 3)] and th.blamed_inputs == 1
