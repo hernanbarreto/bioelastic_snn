@@ -51,15 +51,50 @@ def correr(over: dict, plan: str, semillas, n: int):
     return out, (time.process_time() - c0) / n_ep * 1e3
 
 
+def causa_back(semillas, n: int):
+    """Prueba causal del choque de `back` en bloques en orden inverso: después de entrenar, C1
+    se evalúa (a) como siempre y (b) con RETROCEDER prohibida en la prueba. Si (b) recupera C1, la causa es una política
+    de C1 aprendida antes de que exista f, que usa RETROCEDER y nunca se vuelve a entrenar."""
+    import exp_thinking_hard as H
+    from bioelastic import thinker as T
+    W = H.World(32)
+    tareas = (0, 1, 2, 3, 4, 5, 6)
+    sched = H.plan_blocks(tareas, n // 2, n // 4, reverse=True)
+    ev = [(f"C{t} {nombre}", fn) for t in (1, 2, 4) for nombre, fn in H.evals_for(W, t, t)]
+    filas = []
+    for s in semillas:
+        rng = np.random.default_rng(1000 + s)
+        net = H.make_thinker(W, 7, seed=s, **dict(BASE, back=True))
+        for i in range(len(sched)):
+            task, cue = sched[i](rng) if callable(sched[i]) else sched[i]
+            H.TASKS[task](W, net, rng, True, cue)
+        net.reset(); net.plastic = False
+        orig_allowed = T.Thinker._allowed
+        for cond in ("normal", "sin_back"):
+            if cond == "sin_back":
+                T.Thinker._allowed = lambda self, clock, focus=None: (lambda a: a[a != T.BACK])(orig_allowed(self, clock, focus))
+            try:
+                for nombre, fn in ev:
+                    r2 = np.random.default_rng(5000 + s)
+                    acc = float(np.mean([fn(net, r2) for _ in range(200)]))
+                    filas.append((s, cond, nombre, acc))
+                    print(f"s{s} {cond:9s} {nombre:40s} {acc:.3f}", flush=True)
+            finally:
+                T.Thinker._allowed = orig_allowed
+    return filas
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("grupo", choices=("choques",))
+    ap.add_argument("grupo", choices=("choques", "causa_back"))
     ap.add_argument("--semillas", default="0,1,2")
     ap.add_argument("--n", type=int, default=3000)
     ap.add_argument("--sistemas", default="")
     ap.add_argument("--planes", default="mezclada,bloques,inverso")
     a = ap.parse_args()
     sem = [int(x) for x in a.semillas.split(",")]
+    if a.grupo == "causa_back":
+        return causa_back(sem, a.n)
     todos = sistemas()
     elegidos = [s for s in a.sistemas.split(",") if s] or list(todos)
     partes = RESULTS / "unica_choques.parts.json"
