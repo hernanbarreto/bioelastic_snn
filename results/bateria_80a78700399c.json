@@ -4,12 +4,12 @@
   "sha": "80a78700399cd469f4da14a654ad1895de3ada06",
   "sucio": false,
   "escala": 1.0,
-  "fecha": "2026-11-27 03:53:07",
+  "fecha": "2026-12-03 18:36:20",
   "python": "3.13.18",
   "numpy": "2.5.3",
   "catalogo": {
-   "estado": "verificado para las corridas de la batería sobre v0.3-dev 80a7870, 8fb949e, 332ce43, a0b909b y dbc5d4b; lo que falta está en `pendiente` de cada prueba",
-   "actualizado": "2026-11-27"
+   "estado": "verificado para las corridas de la batería sobre v0.3-dev 80a7870, 8fb949e, 332ce43, a0b909b, dbc5d4b y 8c85da2 (pruebas de abejas agregadas el 2026-12-03); lo que falta está en `pendiente` de cada prueba",
+   "actualizado": "2026-12-03"
   },
   "convenciones": {
    "indice_normalizado": "(red - azar) / (referencia - azar), sin recortar a [0, 1]; la referencia es la entrada marcada en `referencia_indice`",
@@ -261,15 +261,23 @@
    "advertencia": "mezcla comparaciones no equivalentes (símbolos frente a objetos vistos, otro procedimiento de prueba o memoria exacta por diseño): no leer como «porcentaje humano»"
   },
   "sin_indice": [
+   "arriba_abajo_distinto/imagenes_acromaticas",
+   "arriba_abajo_distinto/imagenes_colores",
    "auroc_tipo2/apuesta_espera",
    "babi/thinker_defecto_contexto",
    "blimp/curva_escalado",
+   "blimp/curva_escalado_tope_triple",
+   "contar_marcas/imagenes_tunel",
+   "dmts_abejas/imagenes_colores_a_rejillas",
+   "dmts_abejas/imagenes_rejillas_a_colores",
    "igual_distinto/imagenes",
    "igual_distinto/simbolos",
    "inferencia_transitiva_5/simbolos",
    "inferencia_transitiva_7/simbolos",
    "mnist_addition/fiab_27500",
    "mnist_addition/fiab_3000",
+   "numerosidad_cero/imagenes_mayor",
+   "numerosidad_cero/imagenes_menor",
    "reversion_serial/simbolos",
    "reversion_volatil/simbolos",
    "scan/exp1_1pc",
@@ -497,14 +505,22 @@
     "advertencia": "mezcla comparaciones no equivalentes (símbolos frente a objetos vistos, otro procedimiento de prueba o memoria exacta por diseño): no leer como «porcentaje humano»"
    },
    "sin_indice": [
+    "arriba_abajo_distinto/imagenes_acromaticas",
+    "arriba_abajo_distinto/imagenes_colores",
     "babi/thinker_defecto_contexto",
     "blimp/curva_escalado",
+    "blimp/curva_escalado_tope_triple",
+    "contar_marcas/imagenes_tunel",
+    "dmts_abejas/imagenes_colores_a_rejillas",
+    "dmts_abejas/imagenes_rejillas_a_colores",
     "igual_distinto/imagenes",
     "igual_distinto/simbolos",
     "inferencia_transitiva_5/simbolos",
     "inferencia_transitiva_7/simbolos",
     "mnist_addition/fiab_27500",
     "mnist_addition/fiab_3000",
+    "numerosidad_cero/imagenes_mayor",
+    "numerosidad_cero/imagenes_menor",
     "reversion_serial/simbolos",
     "reversion_volatil/simbolos",
     "scan/exp1_1pc",
@@ -517,6 +533,639 @@
     "split_mnist/c2"
    ]
   }
+ },
+ "por_especie": {
+  "comparaciones": [
+   {
+    "especie": "mono rhesus",
+    "prueba": "harlow",
+    "variante": "imagenes",
+    "dimension": "pocos_ejemplos",
+    "medida": "ensayo2_primeros8",
+    "red": 0.5,
+    "referencia": "harlow1949_primeros8",
+    "comparacion": "a la par",
+    "cita": "Harlow (1949), Psychol. Rev. 56:51, resumido por Medin (1972), Psychol. Bull.",
+    "valor_referencia": 0.52,
+    "tipo_valor": "media",
+    "indice_min": 0.0,
+    "indice_max": 0.0
+   },
+   {
+    "especie": "mono rhesus",
+    "prueba": "harlow",
+    "variante": "imagenes",
+    "dimension": "pocos_ejemplos",
+    "medida": "ensayo2_1a100",
+    "red": 0.7000000000000001,
+    "referencia": "harlow1950_1a100",
+    "comparacion": "especie por encima",
+    "cita": "Harlow (1950), J. Exp. Psychol. 40:26, resumen de la APA (versión indexada por scilit)",
+    "valor_referencia": 0.82,
+    "tipo_valor": "media",
+    "indice_min": 0.6250000000000003,
+    "indice_max": 0.6250000000000003
+   },
+   {
+    "especie": "mono rhesus",
+    "prueba": "harlow",
+    "variante": "imagenes",
+    "dimension": "pocos_ejemplos",
+    "medida": "ensayo2_101a200",
+    "red": 0.7233333333333333,
+    "referencia": "harlow1950_101a200",
+    "comparacion": "especie por encima",
+    "cita": "Harlow (1950), J. Exp. Psychol. 40:26, resumen de la APA (versión indexada por scilit)",
+    "valor_referencia": 0.87,
+    "tipo_valor": "media",
+    "indice_min": 0.6036036036036034,
+    "indice_max": 0.6036036036036034
+   },
+   {
+    "especie": "mono rhesus",
+    "prueba": "harlow",
+    "variante": "imagenes",
+    "dimension": "pocos_ejemplos",
+    "medida": "ensayo2_233a344",
+    "red": 0.7202380952380952,
+    "referencia": "harlow1949_ultimos112",
+    "comparacion": "especie por encima",
+    "cita": "Harlow (1949), resumido por Medin (1972)",
+    "valor_referencia": 0.9,
+    "tipo_valor": "cota_inferior",
+    "indice_min": 0.550595238095238,
+    "indice_max": 0.550595238095238
+   },
+   {
+    "especie": "mono rhesus",
+    "prueba": "harlow",
+    "variante": "imagenes",
+    "dimension": "pocos_ejemplos",
+    "medida": "ensayo2_351a400",
+    "red": 0.7666666666666666,
+    "referencia": "warren1965_rhesus",
+    "comparacion": "especie por encima",
+    "cita": "Warren (1965), citado por Thomas (2019)",
+    "valor_referencia": 0.85,
+    "tipo_valor": "media",
+    "indice_min": 0.7619047619047618,
+    "indice_max": 0.7619047619047618
+   },
+   {
+    "especie": "rata",
+    "prueba": "harlow",
+    "variante": "imagenes",
+    "dimension": "pocos_ejemplos",
+    "medida": "ensayo2_351a400",
+    "red": 0.7666666666666666,
+    "referencia": "warren1965_rata_ardilla",
+    "comparacion": "especie por debajo (la red con menos problemas)",
+    "cita": "Warren (1965), citado por Thomas (2019)",
+    "valor_referencia": 0.6,
+    "tipo_valor": "media",
+    "indice_min": 2.6666666666666665,
+    "indice_max": 2.6666666666666665
+   },
+   {
+    "especie": "ardilla",
+    "prueba": "harlow",
+    "variante": "imagenes",
+    "dimension": "pocos_ejemplos",
+    "medida": "ensayo2_351a400",
+    "red": 0.7666666666666666,
+    "referencia": "warren1965_rata_ardilla",
+    "comparacion": "especie por debajo (la red con menos problemas)",
+    "cita": "Warren (1965), citado por Thomas (2019)",
+    "valor_referencia": 0.6,
+    "tipo_valor": "media",
+    "indice_min": 2.6666666666666665,
+    "indice_max": 2.6666666666666665
+   },
+   {
+    "especie": "chimpancé",
+    "prueba": "harlow",
+    "variante": "imagenes",
+    "dimension": "pocos_ejemplos",
+    "medida": "ensayo2_101a200",
+    "red": 0.7233333333333333,
+    "referencia": "thomas2012_chimpance",
+    "comparacion": "especie por encima",
+    "cita": "Thomas (2012), «Learning set formation and conceptualization», Encyclopedia of the Sciences of Learning (sin cita del original)",
+    "valor_referencia": [
+     0.9,
+     1.0
+    ],
+    "tipo_valor": "rango",
+    "indice_min": 0.44666666666666655,
+    "indice_max": 0.5583333333333331
+   },
+   {
+    "especie": "rata",
+    "prueba": "harlow",
+    "variante": "imagenes",
+    "dimension": "pocos_ejemplos",
+    "medida": "ensayo2_351a400",
+    "red": 0.7666666666666666,
+    "referencia": "thomas2012_rata",
+    "comparacion": "especie por debajo (la red con menos problemas)",
+    "cita": "Thomas (2012), ídem (sin cita del original)",
+    "valor_referencia": 0.55,
+    "tipo_valor": "aproximado",
+    "indice_min": 5.333333333333328,
+    "indice_max": 5.333333333333328
+   },
+   {
+    "especie": "humano",
+    "prueba": "harlow",
+    "variante": "imagenes",
+    "dimension": "pocos_ejemplos",
+    "medida": "ensayo2_101a200",
+    "red": 0.7233333333333333,
+    "referencia": "hodos1970_nino",
+    "comparacion": "especie por encima",
+    "cita": "Hodos (1970), citado por Thomas (2019), «Learning to Learn», Encyclopedia of Animal Cognition and Behavior",
+    "valor_referencia": 1.0,
+    "tipo_valor": "media",
+    "indice_min": 0.44666666666666655,
+    "indice_max": 0.44666666666666655
+   },
+   {
+    "especie": "humano",
+    "prueba": "omniglot",
+    "variante": "imagenes",
+    "dimension": "pocos_ejemplos",
+    "medida": "puntaje",
+    "red": 0.2883333333333333,
+    "referencia": "lake2015_humanos",
+    "comparacion": "especie por encima",
+    "cita": "Lake, Salakhutdinov & Tenenbaum (2015), Science 350:1332; cifra tal como la resumen los mismos autores en «The Omniglot challenge: a 3-year progress report» (2019), tabla 1",
+    "valor_referencia": 0.955,
+    "tipo_valor": "cota_inferior",
+    "indice_min": 0.26335174953959484,
+    "indice_max": 0.26335174953959484
+   },
+   {
+    "especie": "humano",
+    "prueba": "omniglot",
+    "variante": "pixeles",
+    "dimension": "pocos_ejemplos",
+    "medida": "puntaje",
+    "red": 0.23749999999999996,
+    "referencia": "lake2015_humanos",
+    "comparacion": "especie por encima",
+    "cita": "Lake, Salakhutdinov & Tenenbaum (2015), Science 350:1332; cifra tal como la resumen los mismos autores en «The Omniglot challenge: a 3-year progress report» (2019), tabla 1",
+    "valor_referencia": 0.955,
+    "tipo_valor": "cota_inferior",
+    "indice_min": 0.20718232044198892,
+    "indice_max": 0.20718232044198892
+   },
+   {
+    "especie": "humano",
+    "prueba": "auroc_tipo2",
+    "variante": "imagenes",
+    "dimension": "metacognicion",
+    "medida": "puntaje",
+    "red": 0.7477065294090529,
+    "referencia": "fleming2010",
+    "comparacion": "a la par",
+    "cita": "Fleming, Weil, Nagy, Dolan & Rees (2010), Science 329:1541",
+    "valor_referencia": [
+     0.55,
+     0.75
+    ],
+    "tipo_valor": "rango",
+    "indice_min": 0.9908261176362116,
+    "indice_max": 4.954130588181054
+   },
+   {
+    "especie": "abeja",
+    "prueba": "dmts_abejas",
+    "variante": "imagenes_colores_a_rejillas",
+    "dimension": "conceptos_abstractos",
+    "medida": "transferencia",
+    "red": 0.25000000000000006,
+    "referencia": "giurfa2001_exp1",
+    "comparacion": "especie por encima",
+    "cita": "Giurfa, Zhang, Jenett, Menzel & Srinivasan (2001), Nature 410:930, experimento 1: en la transferencia a las rejillas eligen la igual a la muestra 76,3 % (n = 91, P < 0,001) con la muestra vertical y 75,0 % (n = 70, P < 0,001) con la horizontal; el valor es la media de las dos cifras",
+    "valor_referencia": 0.7565,
+    "tipo_valor": "media",
+    "indice_min": -0.9746588693957114,
+    "indice_max": -0.9746588693957114
+   },
+   {
+    "especie": "abeja",
+    "prueba": "dmts_abejas",
+    "variante": "imagenes_rejillas_a_colores",
+    "dimension": "conceptos_abstractos",
+    "medida": "transferencia",
+    "red": 0.51,
+    "referencia": "giurfa2001_exp2",
+    "comparacion": "especie por encima",
+    "cita": "Giurfa et al. (2001), experimento 2: en la transferencia a los colores eligen el igual a la muestra 67,3 % (n = 78, P < 0,005) con la muestra azul y 65,3 % (n = 85, P < 0,005) con la amarilla; el valor es la media de las dos cifras",
+    "valor_referencia": 0.663,
+    "tipo_valor": "media",
+    "indice_min": 0.061349693251533784,
+    "indice_max": 0.061349693251533784
+   },
+   {
+    "especie": "abeja",
+    "prueba": "numerosidad_cero",
+    "variante": "imagenes_menor",
+    "dimension": "conceptos_abstractos",
+    "medida": "cero_contra_uno",
+    "red": 0.55,
+    "referencia": "howard2018_exp1_menor_cero",
+    "comparacion": "a la par",
+    "cita": "Howard, Avarguès-Weber, Garcia, Greentree & Dyer (2018), Science 360:1124, experimento 1: entrenadas a «menos que», eligen el estímulo vacío 64,0 ± 5,4 % (z = 2,795, P = 0,005, n = 10)",
+    "valor_referencia": 0.64,
+    "tipo_valor": "media",
+    "indice_min": 0.35714285714285743,
+    "indice_max": 0.35714285714285743
+   },
+   {
+    "especie": "abeja",
+    "prueba": "numerosidad_cero",
+    "variante": "imagenes_menor",
+    "dimension": "conceptos_abstractos",
+    "medida": "transferencia_5",
+    "red": 0.6699999999999999,
+    "referencia": "howard2018_exp1_menor_transf",
+    "comparacion": "a la par",
+    "cita": "Howard et al. (2018), experimento 1: 5 contra 2 o 3, grupo «menos que» 68,0 ± 5,0 % (z = 3,411, P < 0,001, n = 10)",
+    "valor_referencia": 0.68,
+    "tipo_valor": "media",
+    "indice_min": 0.9444444444444438,
+    "indice_max": 0.9444444444444438
+   },
+   {
+    "especie": "abeja",
+    "prueba": "numerosidad_cero",
+    "variante": "imagenes_mayor",
+    "dimension": "conceptos_abstractos",
+    "medida": "cero_contra_uno",
+    "red": 0.5700000000000001,
+    "referencia": "howard2018_exp1_mayor_cero",
+    "comparacion": "especie por encima",
+    "cita": "Howard et al. (2018), experimento 1: entrenadas a «más que», eligen el estímulo con elementos 74,5 ± 2,6 %",
+    "valor_referencia": 0.745,
+    "tipo_valor": "media",
+    "indice_min": 0.285714285714286,
+    "indice_max": 0.285714285714286
+   },
+   {
+    "especie": "abeja",
+    "prueba": "numerosidad_cero",
+    "variante": "imagenes_mayor",
+    "dimension": "conceptos_abstractos",
+    "medida": "transferencia_5",
+    "red": 0.63,
+    "referencia": "howard2018_exp1_mayor_transf",
+    "comparacion": "especie por encima",
+    "cita": "Howard et al. (2018), experimento 1: 5 contra 2 o 3, grupo «más que» 75,0 ± 3,9 % (z = 5,333, P < 0,001, n = 10)",
+    "valor_referencia": 0.75,
+    "tipo_valor": "media",
+    "indice_min": 0.52,
+    "indice_max": 0.52
+   },
+   {
+    "especie": "abeja",
+    "prueba": "numerosidad_cero",
+    "variante": "imagenes_mayor",
+    "dimension": "conceptos_abstractos",
+    "medida": "aprendizaje",
+    "red": 0.7,
+    "referencia": "howard2018_exp1_mayor_aprendizaje",
+    "comparacion": "a la par",
+    "cita": "Howard et al. (2018), experimento 1: prueba de aprendizaje con estímulos nuevos de 1 a 4, grupo «más que» 75,5 ± 3,3 % (z = 6,556, P < 0,001, n = 10)",
+    "valor_referencia": 0.755,
+    "tipo_valor": "media",
+    "indice_min": 0.7843137254901958,
+    "indice_max": 0.7843137254901958
+   },
+   {
+    "especie": "humano",
+    "prueba": "mnist",
+    "variante": "depth2",
+    "dimension": "percepcion",
+    "medida": "puntaje",
+    "red": 0.9885999999999999,
+    "referencia": "keysers2007_humano",
+    "comparacion": "especie por encima",
+    "cita": "Keysers (2007), arXiv:0710.2231, que cita a Simard, LeCun & Denker (1993), NIPS 5:50-58 (su referencia 27)",
+    "valor_referencia": 0.998,
+    "tipo_valor": "aproximado",
+    "indice_min": 0.9895322939866369,
+    "indice_max": 0.9895322939866369
+   },
+   {
+    "especie": "humano",
+    "prueba": "mnist",
+    "variante": "depth3",
+    "dimension": "percepcion",
+    "medida": "puntaje",
+    "red": 0.9897666666666667,
+    "referencia": "keysers2007_humano",
+    "comparacion": "especie por encima",
+    "cita": "Keysers (2007), arXiv:0710.2231, que cita a Simard, LeCun & Denker (1993), NIPS 5:50-58 (su referencia 27)",
+    "valor_referencia": 0.998,
+    "tipo_valor": "aproximado",
+    "indice_min": 0.9908314773570899,
+    "indice_max": 0.9908314773570899
+   },
+   {
+    "especie": "humano",
+    "prueba": "fashion_mnist",
+    "variante": "depth2",
+    "dimension": "percepcion",
+    "medida": "puntaje",
+    "red": 0.8952666666666667,
+    "referencia": "zalando_humano",
+    "comparacion": "especie por debajo",
+    "cita": "tabla de benchmark del README de Fashion-MNIST (fila «Human Performance»)",
+    "valor_referencia": 0.835,
+    "tipo_valor": "media",
+    "indice_min": 1.0819954648526078,
+    "indice_max": 1.0819954648526078
+   },
+   {
+    "especie": "humano",
+    "prueba": "fashion_mnist",
+    "variante": "depth3",
+    "dimension": "percepcion",
+    "medida": "puntaje",
+    "red": 0.8943666666666666,
+    "referencia": "zalando_humano",
+    "comparacion": "especie por debajo",
+    "cita": "tabla de benchmark del README de Fashion-MNIST (fila «Human Performance»)",
+    "valor_referencia": 0.835,
+    "tipo_valor": "media",
+    "indice_min": 1.0807709750566894,
+    "indice_max": 1.0807709750566894
+   },
+   {
+    "especie": "humano",
+    "prueba": "cifar10",
+    "variante": "depth2_5000",
+    "dimension": "percepcion",
+    "medida": "puntaje",
+    "red": 0.4808666666666667,
+    "referencia": "cifar10h_humano",
+    "comparacion": "especie por encima",
+    "cita": "Peterson, Battleday, Griffiths & Russakovsky (2019), ICCV, conjunto CIFAR-10H",
+    "valor_referencia": 0.9524,
+    "tipo_valor": "media",
+    "indice_min": 0.44681683090880653,
+    "indice_max": 0.44681683090880653
+   },
+   {
+    "especie": "humano",
+    "prueba": "cifar10",
+    "variante": "depth3_5000",
+    "dimension": "percepcion",
+    "medida": "puntaje",
+    "red": 0.4828666666666666,
+    "referencia": "cifar10h_humano",
+    "comparacion": "especie por encima",
+    "cita": "Peterson, Battleday, Griffiths & Russakovsky (2019), ICCV, conjunto CIFAR-10H",
+    "valor_referencia": 0.9524,
+    "tipo_valor": "media",
+    "indice_min": 0.4491631471922414,
+    "indice_max": 0.4491631471922414
+   }
+  ],
+  "cualitativas": [
+   {
+    "especie": "tupaya",
+    "prueba": "harlow",
+    "variante": "imagenes",
+    "dimension": "pocos_ejemplos",
+    "medida": "ensayo2_351a400",
+    "red": 0.7666666666666666,
+    "referencia": "hodos1970_tupaya",
+    "comparacion": "especie por debajo (la red con menos problemas)",
+    "cita": "Hodos (1970), citado por Thomas (2019)",
+    "cualitativo": ""
+   },
+   {
+    "especie": "mono rhesus",
+    "prueba": "igual_distinto",
+    "variante": "imagenes",
+    "dimension": "conceptos_abstractos",
+    "medida": "transferencia_8",
+    "red": 0.8533333333333334,
+    "referencia": "katz2010_8figuras",
+    "comparacion": "especie por debajo",
+    "cita": "Katz, Sturz & Wright (2010), Behav. Processes 83:172, que resume a Katz, Wright & Bachevalier (2002), Wright, Rivera, Katz & Bachevalier (2003) y Katz & Wright (2006)",
+    "cualitativo": "con el conjunto inicial de 8 figuras ninguna de las tres especies transfiere a figuras nuevas"
+   },
+   {
+    "especie": "mono capuchino",
+    "prueba": "igual_distinto",
+    "variante": "imagenes",
+    "dimension": "conceptos_abstractos",
+    "medida": "transferencia_8",
+    "red": 0.8533333333333334,
+    "referencia": "katz2010_8figuras",
+    "comparacion": "especie por debajo",
+    "cita": "Katz, Sturz & Wright (2010), Behav. Processes 83:172, que resume a Katz, Wright & Bachevalier (2002), Wright, Rivera, Katz & Bachevalier (2003) y Katz & Wright (2006)",
+    "cualitativo": "con el conjunto inicial de 8 figuras ninguna de las tres especies transfiere a figuras nuevas"
+   },
+   {
+    "especie": "paloma",
+    "prueba": "igual_distinto",
+    "variante": "imagenes",
+    "dimension": "conceptos_abstractos",
+    "medida": "transferencia_8",
+    "red": 0.8533333333333334,
+    "referencia": "katz2010_8figuras",
+    "comparacion": "especie por debajo",
+    "cita": "Katz, Sturz & Wright (2010), Behav. Processes 83:172, que resume a Katz, Wright & Bachevalier (2002), Wright, Rivera, Katz & Bachevalier (2003) y Katz & Wright (2006)",
+    "cualitativo": "con el conjunto inicial de 8 figuras ninguna de las tres especies transfiere a figuras nuevas"
+   },
+   {
+    "especie": "abeja",
+    "prueba": "arriba_abajo_distinto",
+    "variante": "imagenes_acromaticas",
+    "dimension": "conceptos_abstractos",
+    "medida": "transferencia",
+    "red": 0.9,
+    "referencia": "avargues2012_transfer",
+    "comparacion": "cualitativa",
+    "cita": "Avarguès-Weber, Dyer, Combe & Giurfa (2012), PNAS 109:7481, experimento 1",
+    "cualitativo": "con figuras nuevas eligen la relación premiada por encima del azar (P < 0,001 en los dos grupos, n = 5 por grupo)"
+   },
+   {
+    "especie": "abeja",
+    "prueba": "arriba_abajo_distinto",
+    "variante": "imagenes_acromaticas",
+    "dimension": "conceptos_abstractos",
+    "medida": "conflicto_elige_relacion",
+    "red": 0.8699999999999999,
+    "referencia": "avargues2012_conflicto",
+    "comparacion": "cualitativa",
+    "cita": "Avarguès-Weber et al. (2012), experimento 3, prueba 3",
+    "cualitativo": "iguales en la relación premiada contra distintas en la castigada: sin preferencia (NS)"
+   },
+   {
+    "especie": "abeja",
+    "prueba": "arriba_abajo_distinto",
+    "variante": "imagenes_colores",
+    "dimension": "conceptos_abstractos",
+    "medida": "transferencia",
+    "red": 1.0,
+    "referencia": "avargues2012_transfer",
+    "comparacion": "cualitativa",
+    "cita": "Avarguès-Weber, Dyer, Combe & Giurfa (2012), PNAS 109:7481, experimento 1",
+    "cualitativo": "con figuras nuevas eligen la relación premiada por encima del azar (P < 0,001 en los dos grupos, n = 5 por grupo)"
+   },
+   {
+    "especie": "abeja",
+    "prueba": "arriba_abajo_distinto",
+    "variante": "imagenes_colores",
+    "dimension": "conceptos_abstractos",
+    "medida": "conflicto_elige_relacion",
+    "red": 1.0,
+    "referencia": "avargues2012_conflicto",
+    "comparacion": "cualitativa",
+    "cita": "Avarguès-Weber et al. (2012), experimento 3, prueba 3",
+    "cualitativo": "iguales en la relación premiada contra distintas en la castigada: sin preferencia (NS)"
+   }
+  ],
+  "por_dimension": {
+   "abeja": {
+    "conceptos_abstractos": {
+     "min": 0.060834237243133915,
+     "max": 0.060834237243133915,
+     "pruebas": [
+      {
+       "prueba": "dmts_abejas",
+       "min": -0.4566545880720888,
+       "max": -0.4566545880720888,
+       "comparaciones": 2
+      },
+      {
+       "prueba": "numerosidad_cero",
+       "min": 0.5783230625583566,
+       "max": 0.5783230625583566,
+       "comparaciones": 5
+      }
+     ]
+    }
+   },
+   "ardilla": {
+    "pocos_ejemplos": {
+     "min": 2.6666666666666665,
+     "max": 2.6666666666666665,
+     "pruebas": [
+      {
+       "prueba": "harlow",
+       "min": 2.6666666666666665,
+       "max": 2.6666666666666665,
+       "comparaciones": 1
+      }
+     ]
+    }
+   },
+   "chimpancé": {
+    "pocos_ejemplos": {
+     "min": 0.44666666666666655,
+     "max": 0.5583333333333331,
+     "pruebas": [
+      {
+       "prueba": "harlow",
+       "min": 0.44666666666666655,
+       "max": 0.5583333333333331,
+       "comparaciones": 1
+      }
+     ]
+    }
+   },
+   "humano": {
+    "pocos_ejemplos": {
+     "min": 0.34096685082872924,
+     "max": 0.34096685082872924,
+     "pruebas": [
+      {
+       "prueba": "harlow",
+       "min": 0.44666666666666655,
+       "max": 0.44666666666666655,
+       "comparaciones": 1
+      },
+      {
+       "prueba": "omniglot",
+       "min": 0.23526703499079188,
+       "max": 0.23526703499079188,
+       "comparaciones": 2
+      }
+     ]
+    },
+    "metacognicion": {
+     "min": 0.9908261176362116,
+     "max": 4.954130588181054,
+     "pruebas": [
+      {
+       "prueba": "auroc_tipo2",
+       "min": 0.9908261176362116,
+       "max": 4.954130588181054,
+       "comparaciones": 1
+      }
+     ]
+    },
+    "percepcion": {
+     "min": 0.8398516982256785,
+     "max": 0.8398516982256785,
+     "pruebas": [
+      {
+       "prueba": "mnist",
+       "min": 0.9901818856718634,
+       "max": 0.9901818856718634,
+       "comparaciones": 2
+      },
+      {
+       "prueba": "fashion_mnist",
+       "min": 1.0813832199546485,
+       "max": 1.0813832199546485,
+       "comparaciones": 2
+      },
+      {
+       "prueba": "cifar10",
+       "min": 0.44798998905052395,
+       "max": 0.44798998905052395,
+       "comparaciones": 2
+      }
+     ]
+    }
+   },
+   "mono rhesus": {
+    "pocos_ejemplos": {
+     "min": 0.5082207207207208,
+     "max": 0.5082207207207208,
+     "pruebas": [
+      {
+       "prueba": "harlow",
+       "min": 0.5082207207207208,
+       "max": 0.5082207207207208,
+       "comparaciones": 5
+      }
+     ]
+    }
+   },
+   "rata": {
+    "pocos_ejemplos": {
+     "min": 3.9999999999999973,
+     "max": 3.9999999999999973,
+     "pruebas": [
+      {
+       "prueba": "harlow",
+       "min": 3.9999999999999973,
+       "max": 3.9999999999999973,
+       "comparaciones": 2
+      }
+     ]
+    }
+   }
+  },
+  "nota": "sólo comparaciones equivalentes (misma entrada y mismo protocolo) con la misma métrica y las opciones por defecto; dentro de una prueba se promedian primero sus variantes y referencias; no se promedia entre especies"
  },
  "filas": [
   {
@@ -4251,8 +4900,8 @@
      "cita": "Giurfa, Zhang, Jenett, Menzel & Srinivasan (2001), Nature 410:930 (resumen); el promedio poblacional en pruebas y transferencias, «alrededor de 75 %», y los 60 ensayos de entrenamiento se leyeron en Cope et al. (2018), PLoS Comput. Biol. 14:e1006435",
      "url": "https://eprints.whiterose.ac.uk/id/eprint/137143/1/journal.pcbi.1006435.pdf",
      "verificacion": "secundaria",
-     "releida": "2026-11-26",
-     "nota": "los porcentajes por experimento del original están en figuras y no se pudieron leer",
+     "releida": "2026-12-03",
+     "nota": "otro protocolo (igualación demorada a la muestra con dos estímulos), no comparable con el de esta prueba; las cifras por experimento del original, leídas en su texto, están en la prueba dmts_abejas",
      "cualitativo": "aprenden la regla y la transfieren a estímulos nuevos y a otra modalidad sensorial",
      "comparacion": "no comparable (otra métrica o protocolo)"
     },
@@ -4652,8 +5301,8 @@
      "cita": "Giurfa, Zhang, Jenett, Menzel & Srinivasan (2001), Nature 410:930 (resumen); el promedio poblacional en pruebas y transferencias, «alrededor de 75 %», y los 60 ensayos de entrenamiento se leyeron en Cope et al. (2018), PLoS Comput. Biol. 14:e1006435",
      "url": "https://eprints.whiterose.ac.uk/id/eprint/137143/1/journal.pcbi.1006435.pdf",
      "verificacion": "secundaria",
-     "releida": "2026-11-26",
-     "nota": "los porcentajes por experimento del original están en figuras y no se pudieron leer",
+     "releida": "2026-12-03",
+     "nota": "otro protocolo (igualación demorada a la muestra con dos estímulos), no comparable con el de esta prueba; las cifras por experimento del original, leídas en su texto, están en la prueba dmts_abejas",
      "cualitativo": "aprenden la regla y la transfieren a estímulos nuevos y a otra modalidad sensorial",
      "comparacion": "no comparable (otra métrica o protocolo)"
     },
@@ -7148,19 +7797,7 @@
     "maximo": 3.7453636803961676,
     "semillas_en_azar": null
    },
-   "referencia_humana": {
-    "id": "warstadt2020_humanos",
-    "especie": "humano adulto, hablante nativo",
-    "valor": 0.886,
-    "tipo_valor": "media",
-    "cita": "Warstadt et al. (2020), TACL 8:377, tabla 3",
-    "url": "https://alexwarstadt.github.io/assets/pdf/warstadt2020blimp.pdf",
-    "verificacion": "primaria",
-    "releida": "2026-11-26",
-    "protocolo": "acuerdo individual con la etiqueta, unos 100 juicios por paradigma",
-    "nota": "recalculado por la batería con human_validation_summary.csv: 0,8855 de media en los 67 paradigmas del conjunto final (el CSV trae 2 filas más, fuera del conjunto). El acuerdo agregado por voto mayoritario es 96,4 %.",
-    "comparacion": "no comparable (otra métrica o protocolo)"
-   },
+   "referencia_humana": null,
    "referencias_animales": [],
    "referencias_maquinas": [
     {
@@ -7969,7 +8606,2165 @@
     }
    },
    "curva": [],
+   "otras_referencias_humanas": [
+    {
+     "id": "warstadt2020_humanos",
+     "especie": "humano adulto, hablante nativo",
+     "valor": 0.886,
+     "tipo_valor": "media",
+     "cita": "Warstadt et al. (2020), TACL 8:377, tabla 3",
+     "url": "https://alexwarstadt.github.io/assets/pdf/warstadt2020blimp.pdf",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "protocolo": "acuerdo individual con la etiqueta, unos 100 juicios por paradigma",
+     "nota": "recalculado por la batería con human_validation_summary.csv: 0,8855 de media en los 67 paradigmas del conjunto final (el CSV trae 2 filas más, fuera del conjunto). El acuerdo agregado por voto mayoritario es 96,4 %.",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    }
+   ],
+   "configuracion": {
+    "elegida": "única documentada para esta prueba"
+   }
+  },
+  {
+   "prueba": "blimp",
+   "variante": "curva_escalado_tope_triple",
+   "perfil": "defecto",
+   "nombre": "BLiMP: pares mínimos gramaticales tras entrenar con un corpus chico",
+   "dimension": "lenguaje",
+   "condicion_entrada": "texto",
+   "equivalente": {
+    "valor": false,
+    "motivo": "diagnóstico del tope de capacidad"
+   },
+   "metrica": "bits por byte con 1,8 MB, con max_neurons triplicado (serie marcada, una semilla)",
+   "protocolo": "la misma curva con el tope de neuronas triplicado (90 000), desde cero",
+   "desviaciones": [
+    "corpus de habla dirigida a niños, muy repetitivo: a estas escalas BLiMP no discrimina (los n-gramas quedan en el azar) y la comparación que decide es la de bits por byte",
+    "el tramo fijo no visto es el final del corpus, el mismo para todas las escalas",
+    "la red de 1,8 MB continúa la pasada de la de 0,6 MB desde su punto de control final (el contexto de 8 bytes empieza vacío al recargar)",
+    "serie marcada: sólo si la serie principal llega al tope antes de 1,8 MB; una semilla"
+   ],
+   "semillas": [
+    0
+   ],
+   "variabilidad": "",
+   "azar": {
+    "valor": 8.0,
+    "derivacion": "8 bits por byte: distribución uniforme sobre 256 bytes"
+   },
+   "commit": "80a78700399c",
+   "fuente_resultado": "medicion@80a78700399c",
+   "segundos": 1855.7481095790863,
+   "estado": "medido",
+   "motivo": "sin referencia humana verificada con la misma métrica: no hay índice normalizado",
+   "red": {
+    "media": 3.452867164170846,
+    "desvio": 0.0,
+    "por_semilla": [
+     3.452867164170846
+    ],
+    "mediana": 3.452867164170846,
+    "minimo": 3.452867164170846,
+    "maximo": 3.452867164170846,
+    "semillas_en_azar": null
+   },
+   "referencia_humana": null,
+   "referencias_animales": [],
+   "referencias_maquinas": [
+    {
+     "id": "5gramas",
+     "sistema": "5-gramas (Gigaword, 3 100 M de palabras)",
+     "valor": 0.612,
+     "cita": "Warstadt et al. (2020), tabla 3; recalculado con models_summary.jsonl",
+     "url": "https://github.com/alexwarstadt/blimp",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "lstm",
+     "sistema": "LSTM (83 M de palabras de Wikipedia)",
+     "valor": 0.698,
+     "cita": "ídem",
+     "url": "https://github.com/alexwarstadt/blimp",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "txl",
+     "sistema": "Transformer-XL (WikiText-103)",
+     "valor": 0.696,
+     "cita": "ídem",
+     "url": "https://github.com/alexwarstadt/blimp",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "gpt2",
+     "sistema": "GPT-2 grande",
+     "valor": 0.83,
+     "cita": "ídem",
+     "url": "https://github.com/alexwarstadt/blimp",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "babylm_opt",
+     "sistema": "OPT-125m entrenado con 10 M de palabras (BabyLM, pista strict-small)",
+     "valor": 0.626,
+     "cita": "README de babylm/evaluation-pipeline; media sin ponderar de las 12 categorías, calculada a partir de la tabla",
+     "url": "https://github.com/babylm/evaluation-pipeline",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "nota": "BLiMP filtrado al vocabulario del corpus (palabras vistas al menos dos veces); media sin ponderar de las 12 categorías; la página dice «strict-small» sin dar el tamaño en palabras",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "babylm_roberta",
+     "sistema": "RoBERTa-base entrenado con 10 M de palabras (BabyLM, strict-small)",
+     "valor": 0.695,
+     "cita": "ídem",
+     "url": "https://github.com/babylm/evaluation-pipeline",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "nota": "BLiMP filtrado al vocabulario del corpus (palabras vistas al menos dos veces); media sin ponderar de las 12 categorías; la página dice «strict-small» sin dar el tamaño en palabras",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "babylm_t5",
+     "sistema": "T5-base entrenado con 10 M de palabras (BabyLM, strict-small)",
+     "valor": 0.588,
+     "cita": "ídem",
+     "url": "https://github.com/babylm/evaluation-pipeline",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "nota": "BLiMP filtrado al vocabulario del corpus (palabras vistas al menos dos veces); media sin ponderar de las 12 categorías; la página dice «strict-small» sin dar el tamaño en palabras",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    }
+   ],
+   "indice_normalizado": null,
+   "detalle": {
+    "acierto_byte_prueba_0.2MB": {
+     "media": 0.556309271821197,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.556309271821197
+     ]
+    },
+    "acierto_byte_prueba_0.6MB": {
+     "media": 0.5760596009933499,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.5760596009933499
+     ]
+    },
+    "acierto_byte_prueba_1.8MB": {
+     "media": 0.5913098551642527,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.5913098551642527
+     ]
+    },
+    "bits_prueba_0.2MB": {
+     "media": 3.9722217863136056,
+     "desvio": 0.0,
+     "por_semilla": [
+      3.9722217863136056
+     ]
+    },
+    "bits_prueba_0.6MB": {
+     "media": 3.6521503532365336,
+     "desvio": 0.0,
+     "por_semilla": [
+      3.6521503532365336
+     ]
+    },
+    "bits_prueba_1.8MB": {
+     "media": 3.452867164170846,
+     "desvio": 0.0,
+     "por_semilla": [
+      3.452867164170846
+     ]
+    },
+    "bits_prueba_temperatura_validada_0.2MB": {
+     "media": 3.9722217863136056,
+     "desvio": 0.0,
+     "por_semilla": [
+      3.9722217863136056
+     ]
+    },
+    "bits_prueba_temperatura_validada_0.6MB": {
+     "media": 3.6521503532365336,
+     "desvio": 0.0,
+     "por_semilla": [
+      3.6521503532365336
+     ]
+    },
+    "bits_prueba_temperatura_validada_1.8MB": {
+     "media": 3.4337573200563427,
+     "desvio": 0.0,
+     "por_semilla": [
+      3.4337573200563427
+     ]
+    },
+    "bits_validacion_0.2MB": {
+     "media": 3.9445387213311154,
+     "desvio": 0.0,
+     "por_semilla": [
+      3.9445387213311154
+     ]
+    },
+    "bits_validacion_0.6MB": {
+     "media": 3.6106536865767547,
+     "desvio": 0.0,
+     "por_semilla": [
+      3.6106536865767547
+     ]
+    },
+    "bits_validacion_1.8MB": {
+     "media": 3.3934351207231552,
+     "desvio": 0.0,
+     "por_semilla": [
+      3.3934351207231552
+     ]
+    },
+    "blimp_0.2MB": {
+     "media": 0.48402985074626853,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.48402985074626853
+     ]
+    },
+    "blimp_0.6MB": {
+     "media": 0.48104477611940294,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.48104477611940294
+     ]
+    },
+    "blimp_1.8MB": {
+     "media": 0.48104477611940305,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.48104477611940305
+     ]
+    },
+    "bootstrap_kn_ic95_inf_0.2MB": {
+     "media": 2.0832824720586856,
+     "desvio": 0.0,
+     "por_semilla": [
+      2.0832824720586856
+     ]
+    },
+    "bootstrap_kn_ic95_inf_0.6MB": {
+     "media": 1.9298391941632527,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.9298391941632527
+     ]
+    },
+    "bootstrap_kn_ic95_inf_1.8MB": {
+     "media": 1.8434256297575387,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.8434256297575387
+     ]
+    },
+    "bootstrap_kn_ic95_sup_0.2MB": {
+     "media": 2.1761608885677246,
+     "desvio": 0.0,
+     "por_semilla": [
+      2.1761608885677246
+     ]
+    },
+    "bootstrap_kn_ic95_sup_0.6MB": {
+     "media": 2.021086116436475,
+     "desvio": 0.0,
+     "por_semilla": [
+      2.021086116436475
+     ]
+    },
+    "bootstrap_kn_ic95_sup_1.8MB": {
+     "media": 1.9309067022676925,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.9309067022676925
+     ]
+    },
+    "bootstrap_kn_media_0.2MB": {
+     "media": 2.1278962222478826,
+     "desvio": 0.0,
+     "por_semilla": [
+      2.1278962222478826
+     ]
+    },
+    "bootstrap_kn_media_0.6MB": {
+     "media": 1.9742057219181617,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.9742057219181617
+     ]
+    },
+    "bootstrap_kn_media_1.8MB": {
+     "media": 1.8847085405148238,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.8847085405148238
+     ]
+    },
+    "bootstrap_red_ic95_inf_0.2MB": {
+     "media": 3.9173283734449322,
+     "desvio": 0.0,
+     "por_semilla": [
+      3.9173283734449322
+     ]
+    },
+    "bootstrap_red_ic95_inf_0.6MB": {
+     "media": 3.598648869591591,
+     "desvio": 0.0,
+     "por_semilla": [
+      3.598648869591591
+     ]
+    },
+    "bootstrap_red_ic95_inf_1.8MB": {
+     "media": 3.4003646702253953,
+     "desvio": 0.0,
+     "por_semilla": [
+      3.4003646702253953
+     ]
+    },
+    "bootstrap_red_ic95_sup_0.2MB": {
+     "media": 4.0282300922442245,
+     "desvio": 0.0,
+     "por_semilla": [
+      4.0282300922442245
+     ]
+    },
+    "bootstrap_red_ic95_sup_0.6MB": {
+     "media": 3.7074395804287463,
+     "desvio": 0.0,
+     "por_semilla": [
+      3.7074395804287463
+     ]
+    },
+    "bootstrap_red_ic95_sup_1.8MB": {
+     "media": 3.5061931598262333,
+     "desvio": 0.0,
+     "por_semilla": [
+      3.5061931598262333
+     ]
+    },
+    "bootstrap_red_media_0.2MB": {
+     "media": 3.972221783108654,
+     "desvio": 0.0,
+     "por_semilla": [
+      3.972221783108654
+     ]
+    },
+    "bootstrap_red_media_0.6MB": {
+     "media": 3.6521503503617003,
+     "desvio": 0.0,
+     "por_semilla": [
+      3.6521503503617003
+     ]
+    },
+    "bootstrap_red_media_1.8MB": {
+     "media": 3.452867161260112,
+     "desvio": 0.0,
+     "por_semilla": [
+      3.452867161260112
+     ]
+    },
+    "bootstrap_red_menos_kn_ic95_inf_0.2MB": {
+     "media": 1.8219632022812202,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.8219632022812202
+     ]
+    },
+    "bootstrap_red_menos_kn_ic95_inf_0.6MB": {
+     "media": 1.6580490275643534,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.6580490275643534
+     ]
+    },
+    "bootstrap_red_menos_kn_ic95_inf_1.8MB": {
+     "media": 1.5467609332879995,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.5467609332879995
+     ]
+    },
+    "bootstrap_red_menos_kn_ic95_sup_0.2MB": {
+     "media": 1.8663359457711393,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.8663359457711393
+     ]
+    },
+    "bootstrap_red_menos_kn_ic95_sup_0.6MB": {
+     "media": 1.6981756797257566,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.6981756797257566
+     ]
+    },
+    "bootstrap_red_menos_kn_ic95_sup_1.8MB": {
+     "media": 1.5847605974893906,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.5847605974893906
+     ]
+    },
+    "bootstrap_red_menos_kn_media_0.2MB": {
+     "media": 1.8443255608607716,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.8443255608607716
+     ]
+    },
+    "bootstrap_red_menos_kn_media_0.6MB": {
+     "media": 1.677944628443538,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.677944628443538
+     ]
+    },
+    "bootstrap_red_menos_kn_media_1.8MB": {
+     "media": 1.5681586207452878,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.5681586207452878
+     ]
+    },
+    "creadas_0.2MB": {
+     "media": 60919.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      60919.0
+     ]
+    },
+    "creadas_0.6MB": {
+     "media": 166780.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      166780.0
+     ]
+    },
+    "creadas_1.8MB": {
+     "media": 451782.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      451782.0
+     ]
+    },
+    "curva_baja_bits": {
+     "media": 1.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.0
+     ]
+    },
+    "desalojadas_0.2MB": {
+     "media": 0.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.0
+     ]
+    },
+    "desalojadas_0.6MB": {
+     "media": 0.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.0
+     ]
+    },
+    "desalojadas_1.8MB": {
+     "media": 0.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.0
+     ]
+    },
+    "factor_temperatura_0.2MB": {
+     "media": 1.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.0
+     ]
+    },
+    "factor_temperatura_0.6MB": {
+     "media": 1.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.0
+     ]
+    },
+    "factor_temperatura_1.8MB": {
+     "media": 0.5,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.5
+     ]
+    },
+    "kn_bits_prueba_0.2MB": {
+     "media": 2.1278962222478826,
+     "desvio": 0.0,
+     "por_semilla": [
+      2.1278962222478826
+     ]
+    },
+    "kn_bits_prueba_0.6MB": {
+     "media": 1.9742057219181615,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.9742057219181615
+     ]
+    },
+    "kn_bits_prueba_1.8MB": {
+     "media": 1.8847085405148236,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.8847085405148236
+     ]
+    },
+    "kn_blimp_0.2MB": {
+     "media": 0.4986567164179104,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.4986567164179104
+     ]
+    },
+    "kn_blimp_0.6MB": {
+     "media": 0.4986567164179104,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.4986567164179104
+     ]
+    },
+    "kn_blimp_1.8MB": {
+     "media": 0.5201492537313434,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.5201492537313434
+     ]
+    },
+    "kn_orden_0.2MB": {
+     "media": 6.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      6.0
+     ]
+    },
+    "kn_orden_0.6MB": {
+     "media": 7.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      7.0
+     ]
+    },
+    "kn_orden_1.8MB": {
+     "media": 7.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      7.0
+     ]
+    },
+    "kn_p_signo_blimp_0.2MB": {
+     "media": 0.8900537408459195,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.8900537408459195
+     ]
+    },
+    "kn_p_signo_blimp_0.6MB": {
+     "media": 0.8900537408459195,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.8900537408459195
+     ]
+    },
+    "kn_p_signo_blimp_1.8MB": {
+     "media": 0.02057113385577941,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.02057113385577941
+     ]
+    },
+    "max_neuronas": {
+     "media": 90000.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      90000.0
+     ]
+    },
+    "mejora_bits_kn_ultimo_tramo": {
+     "media": 0.08949718140333784,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.08949718140333784
+     ]
+    },
+    "mejora_bits_ultimo_tramo": {
+     "media": 0.19928318906568743,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.19928318906568743
+     ]
+    },
+    "neuronas_0.2MB": {
+     "media": 18857.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      18857.0
+     ]
+    },
+    "neuronas_0.6MB": {
+     "media": 31458.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      31458.0
+     ]
+    },
+    "neuronas_1.8MB": {
+     "media": 68842.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      68842.0
+     ]
+    },
+    "p_signo_blimp_0.2MB": {
+     "media": 0.06698393158907631,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.06698393158907631
+     ]
+    },
+    "p_signo_blimp_0.6MB": {
+     "media": 0.02944505843202434,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.02944505843202434
+     ]
+    },
+    "p_signo_blimp_1.8MB": {
+     "media": 0.02944505843202434,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.02944505843202434
+     ]
+    },
+    "podadas_0.2MB": {
+     "media": 42062.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      42062.0
+     ]
+    },
+    "podadas_0.6MB": {
+     "media": 135322.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      135322.0
+     ]
+    },
+    "podadas_1.8MB": {
+     "media": 382940.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      382940.0
+     ]
+    },
+    "red_menos_bits_que_kn_al_final": {
+     "media": 0.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.0
+     ]
+    },
+    "red_menos_bits_que_kn_al_final_temperatura_validada": {
+     "media": 0.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.0
+     ]
+    },
+    "satura": {
+     "media": 0.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.0
+     ]
+    },
+    "satura_antes_del_final": {
+     "media": 0.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.0
+     ]
+    },
+    "_series": {
+     "curva_bits": [
+      [
+       3.9722217863136056,
+       3.6521503532365336,
+       3.452867164170846
+      ]
+     ],
+     "curva_bits_kn": [
+      [
+       2.1278962222478826,
+       1.9742057219181615,
+       1.8847085405148236
+      ]
+     ],
+     "curva_bits_temperatura_validada": [
+      [
+       3.9722217863136056,
+       3.6521503532365336,
+       3.4337573200563427
+      ]
+     ],
+     "curva_blimp": [
+      [
+       0.48402985074626853,
+       0.48104477611940294,
+       0.48104477611940305
+      ]
+     ],
+     "curva_blimp_kn": [
+      [
+       0.4986567164179104,
+       0.4986567164179104,
+       0.5201492537313434
+      ]
+     ],
+     "curva_neuronas": [
+      [
+       18857.0,
+       31458.0,
+       68842.0
+      ]
+     ],
+     "curva_red_menos_kn": [
+      [
+       1.8443255608607716,
+       1.677944628443538,
+       1.5681586207452878
+      ]
+     ],
+     "curva_red_menos_kn_ic95": [
+      [
+       [
+        1.8219632022812202,
+        1.8663359457711393
+       ],
+       [
+        1.6580490275643534,
+        1.6981756797257566
+       ],
+       [
+        1.5467609332879995,
+        1.5847605974893906
+       ]
+      ]
+     ]
+    }
+   },
+   "firmas": {
+    "curva_baja_bits": {
+     "descripcion": "los bits por byte bajan en las tres escalas",
+     "semillas_con_firma": 1,
+     "semillas": 1
+    },
+    "satura": {
+     "descripcion": "llega al tope",
+     "semillas_con_firma": 0,
+     "semillas": 1
+    }
+   },
+   "curva": [],
+   "otras_referencias_humanas": [
+    {
+     "id": "warstadt2020_humanos",
+     "especie": "humano adulto, hablante nativo",
+     "valor": 0.886,
+     "tipo_valor": "media",
+     "cita": "Warstadt et al. (2020), TACL 8:377, tabla 3",
+     "url": "https://alexwarstadt.github.io/assets/pdf/warstadt2020blimp.pdf",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "protocolo": "acuerdo individual con la etiqueta, unos 100 juicios por paradigma",
+     "nota": "recalculado por la batería con human_validation_summary.csv: 0,8855 de media en los 67 paradigmas del conjunto final (el CSV trae 2 filas más, fuera del conjunto). El acuerdo agregado por voto mayoritario es 96,4 %.",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    }
+   ],
+   "configuracion": {
+    "elegida": "única documentada para esta prueba"
+   }
+  },
+  {
+   "prueba": "dmts_abejas",
+   "variante": "imagenes_colores_a_rejillas",
+   "perfil": "defecto",
+   "nombre": "Igualación demorada a la muestra con transferencia a otra clase de estímulos (abejas)",
+   "dimension": "conceptos_abstractos",
+   "condicion_entrada": "imagenes",
+   "equivalente": {
+    "valor": true,
+    "motivo": "imágenes, mismo procedimiento y mismas pruebas que el estudio"
+   },
+   "metrica": "elecciones correctas en la transferencia a las rejillas, entrenada con los colores (experimento 1)",
+   "protocolo": "DMTS: 60 ensayos con los discos azul y amarillo como muestra; transferencia sin premio a las rejillas vertical y horizontal, 20 ensayos por muestra",
+   "desviaciones": [
+    "la red empieza sin experiencia visual; las abejas son pecoreadoras con experiencia",
+    "las dos opciones se ven en una sola imagen, una a cada lado; la red elige un lado y aprende con el resultado (con dos opciones, el premio o la quinina de la elegida dicen cuál era la correcta)",
+    "las pruebas sin premio se hacen sobre una copia congelada; la cifra de las abejas suma elecciones de varias abejas (n = elecciones) y la de la red promedia semillas",
+    "sin demora: la muestra y las opciones se ven juntas en una imagen de 56 x 56 (la muestra arriba)",
+    "estímulos de la batería: discos azul (0, 0, 255) y amarillo (255, 255, 0) de radio 10 y rejillas blanco y negro de período 6 px a 28 x 28; los colores de las abejas se miden en su espacio de color, no en RGB",
+    "20 ensayos de transferencia por muestra; los 60 ensayos de entrenamiento se leyeron en la revisión de Giurfa (2021), no en el original"
+   ],
+   "semillas": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "variabilidad": "la semilla cambia la red, el orden de los ensayos, los lados y las imágenes",
+   "azar": {
+    "valor": 0.5,
+    "derivacion": "dos brazos del laberinto, uno con el estímulo igual a la muestra"
+   },
+   "commit": "d6ea97d72605",
+   "fuente_resultado": "medicion@d6ea97d72605 (heredado: la percepción de 80a78700399c es la misma, por archivos idénticos o por la comprobación bit a bit de results/bateria/equivalencias.json, y la prueba no usa el Thinker)",
+   "segundos": 15.416011571884155,
+   "estado": "medido",
+   "motivo": "sin referencia humana verificada con la misma métrica: no hay índice normalizado",
+   "red": {
+    "media": 0.25000000000000006,
+    "desvio": 0.044721359549995794,
+    "por_semilla": [
+     0.275,
+     0.325,
+     0.225,
+     0.2,
+     0.225
+    ],
+    "semillas_identicas": false,
+    "mediana": 0.225,
+    "minimo": 0.2,
+    "maximo": 0.325,
+    "semillas_en_azar": 5
+   },
+   "referencia_humana": null,
+   "referencias_animales": [
+    {
+     "id": "giurfa2001_exp1",
+     "especie": "abeja",
+     "valor": 0.7565,
+     "tipo_valor": "media",
+     "cita": "Giurfa, Zhang, Jenett, Menzel & Srinivasan (2001), Nature 410:930, experimento 1: en la transferencia a las rejillas eligen la igual a la muestra 76,3 % (n = 91, P < 0,001) con la muestra vertical y 75,0 % (n = 70, P < 0,001) con la horizontal; el valor es la media de las dos cifras",
+     "url": "https://www.researchgate.net/publication/234291591_The_concepts_of_sameness%27_and_difference%27_in_an_insect",
+     "verificacion": "primaria",
+     "releida": "2026-12-03",
+     "protocolo": "entrenadas con los colores, probadas con las rejillas",
+     "nota": "texto del original leído en los fragmentos del texto completo que indexa el buscador (ResearchGate); la página de Nature tiene sólo el resumen. n son elecciones sumadas de varias abejas, no abejas",
+     "medida_red": "transferencia",
+     "valor_red": 0.25000000000000006,
+     "comparacion": "especie por encima"
+    },
+    {
+     "id": "giurfa2001_exp2",
+     "especie": "abeja",
+     "valor": 0.663,
+     "tipo_valor": "media",
+     "cita": "Giurfa et al. (2001), experimento 2: en la transferencia a los colores eligen el igual a la muestra 67,3 % (n = 78, P < 0,005) con la muestra azul y 65,3 % (n = 85, P < 0,005) con la amarilla; el valor es la media de las dos cifras",
+     "url": "https://www.researchgate.net/publication/234291591_The_concepts_of_sameness%27_and_difference%27_in_an_insect",
+     "verificacion": "primaria",
+     "releida": "2026-12-03",
+     "protocolo": "entrenadas con las rejillas, probadas con los colores",
+     "nota": "texto del original leído en los fragmentos del texto completo que indexa el buscador (ResearchGate); la página de Nature tiene sólo el resumen. n son elecciones sumadas de varias abejas, no abejas",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "giurfa2001_modalidad",
+     "especie": "abeja",
+     "valor": null,
+     "tipo_valor": "cualitativo",
+     "cita": "Giurfa et al. (2001), resumen y texto del experimento 4",
+     "url": "https://www.researchgate.net/publication/234291591_The_concepts_of_sameness%27_and_difference%27_in_an_insect",
+     "verificacion": "primaria",
+     "releida": "2026-12-03",
+     "nota": "texto del original leído en los fragmentos del texto completo que indexa el buscador (ResearchGate); la página de Nature tiene sólo el resumen. n son elecciones sumadas de varias abejas, no abejas",
+     "cualitativo": "entrenadas a igualar olores (limón y mango) transfieren la regla a colores (experimento 4)",
+     "comparacion": "cualitativa"
+    }
+   ],
+   "referencias_maquinas": [],
+   "indice_normalizado": null,
+   "detalle": {
+    "aprendizaje": {
+     "media": 1.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "aprendizaje_muestra_amarilla": {
+     "media": 1.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "aprendizaje_muestra_azul": {
+     "media": 1.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "entrenamiento_primeros_20": {
+     "media": 0.7300000000000001,
+     "desvio": 0.040000000000000036,
+     "por_semilla": [
+      0.75,
+      0.8,
+      0.7,
+      0.7,
+      0.7
+     ]
+    },
+    "entrenamiento_ultimos_20": {
+     "media": 0.9100000000000001,
+     "desvio": 0.019999999999999976,
+     "por_semilla": [
+      0.9,
+      0.9,
+      0.9,
+      0.95,
+      0.9
+     ]
+    },
+    "sesgo_de_lado_transferencia": {
+     "media": 0.25,
+     "desvio": 0.0447213595499958,
+     "por_semilla": [
+      0.22499999999999998,
+      0.175,
+      0.275,
+      0.3,
+      0.275
+     ]
+    },
+    "transferencia": {
+     "media": 0.25000000000000006,
+     "desvio": 0.044721359549995794,
+     "por_semilla": [
+      0.275,
+      0.325,
+      0.225,
+      0.2,
+      0.225
+     ]
+    },
+    "transferencia_muestra_horizontal": {
+     "media": 0.5000000000000001,
+     "desvio": 0.08944271909999159,
+     "por_semilla": [
+      0.55,
+      0.65,
+      0.45,
+      0.4,
+      0.45
+     ]
+    },
+    "transferencia_muestra_vertical": {
+     "media": 0.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "firmas": {},
+   "curva": [],
    "otras_referencias_humanas": [],
+   "configuracion": {
+    "elegida": "única documentada para esta prueba"
+   }
+  },
+  {
+   "prueba": "dmts_abejas",
+   "variante": "imagenes_rejillas_a_colores",
+   "perfil": "defecto",
+   "nombre": "Igualación demorada a la muestra con transferencia a otra clase de estímulos (abejas)",
+   "dimension": "conceptos_abstractos",
+   "condicion_entrada": "imagenes",
+   "equivalente": {
+    "valor": true,
+    "motivo": "imágenes, mismo procedimiento y mismas pruebas que el estudio"
+   },
+   "metrica": "elecciones correctas en la transferencia a los colores, entrenada con las rejillas (experimento 2)",
+   "protocolo": "DMTS: 60 ensayos con las rejillas vertical y horizontal como muestra; transferencia sin premio a los discos azul y amarillo, 20 ensayos por muestra",
+   "desviaciones": [
+    "la red empieza sin experiencia visual; las abejas son pecoreadoras con experiencia",
+    "las dos opciones se ven en una sola imagen, una a cada lado; la red elige un lado y aprende con el resultado (con dos opciones, el premio o la quinina de la elegida dicen cuál era la correcta)",
+    "las pruebas sin premio se hacen sobre una copia congelada; la cifra de las abejas suma elecciones de varias abejas (n = elecciones) y la de la red promedia semillas",
+    "sin demora: la muestra y las opciones se ven juntas en una imagen de 56 x 56 (la muestra arriba)",
+    "estímulos de la batería: discos azul (0, 0, 255) y amarillo (255, 255, 0) de radio 10 y rejillas blanco y negro de período 6 px a 28 x 28; los colores de las abejas se miden en su espacio de color, no en RGB",
+    "20 ensayos de transferencia por muestra; los 60 ensayos de entrenamiento se leyeron en la revisión de Giurfa (2021), no en el original"
+   ],
+   "semillas": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "variabilidad": "la semilla cambia la red, el orden de los ensayos, los lados y las imágenes",
+   "azar": {
+    "valor": 0.5,
+    "derivacion": "dos brazos del laberinto, uno con el estímulo igual a la muestra"
+   },
+   "commit": "d6ea97d72605",
+   "fuente_resultado": "medicion@d6ea97d72605 (heredado: la percepción de 80a78700399c es la misma, por archivos idénticos o por la comprobación bit a bit de results/bateria/equivalencias.json, y la prueba no usa el Thinker)",
+   "segundos": 17.87515616416931,
+   "estado": "medido",
+   "motivo": "sin referencia humana verificada con la misma métrica: no hay índice normalizado",
+   "red": {
+    "media": 0.51,
+    "desvio": 0.05147815070493499,
+    "por_semilla": [
+     0.45,
+     0.45,
+     0.575,
+     0.525,
+     0.55
+    ],
+    "semillas_identicas": false,
+    "mediana": 0.525,
+    "minimo": 0.45,
+    "maximo": 0.575,
+    "semillas_en_azar": 2
+   },
+   "referencia_humana": null,
+   "referencias_animales": [
+    {
+     "id": "giurfa2001_exp1",
+     "especie": "abeja",
+     "valor": 0.7565,
+     "tipo_valor": "media",
+     "cita": "Giurfa, Zhang, Jenett, Menzel & Srinivasan (2001), Nature 410:930, experimento 1: en la transferencia a las rejillas eligen la igual a la muestra 76,3 % (n = 91, P < 0,001) con la muestra vertical y 75,0 % (n = 70, P < 0,001) con la horizontal; el valor es la media de las dos cifras",
+     "url": "https://www.researchgate.net/publication/234291591_The_concepts_of_sameness%27_and_difference%27_in_an_insect",
+     "verificacion": "primaria",
+     "releida": "2026-12-03",
+     "protocolo": "entrenadas con los colores, probadas con las rejillas",
+     "nota": "texto del original leído en los fragmentos del texto completo que indexa el buscador (ResearchGate); la página de Nature tiene sólo el resumen. n son elecciones sumadas de varias abejas, no abejas",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "giurfa2001_exp2",
+     "especie": "abeja",
+     "valor": 0.663,
+     "tipo_valor": "media",
+     "cita": "Giurfa et al. (2001), experimento 2: en la transferencia a los colores eligen el igual a la muestra 67,3 % (n = 78, P < 0,005) con la muestra azul y 65,3 % (n = 85, P < 0,005) con la amarilla; el valor es la media de las dos cifras",
+     "url": "https://www.researchgate.net/publication/234291591_The_concepts_of_sameness%27_and_difference%27_in_an_insect",
+     "verificacion": "primaria",
+     "releida": "2026-12-03",
+     "protocolo": "entrenadas con las rejillas, probadas con los colores",
+     "nota": "texto del original leído en los fragmentos del texto completo que indexa el buscador (ResearchGate); la página de Nature tiene sólo el resumen. n son elecciones sumadas de varias abejas, no abejas",
+     "medida_red": "transferencia",
+     "valor_red": 0.51,
+     "comparacion": "especie por encima"
+    },
+    {
+     "id": "giurfa2001_modalidad",
+     "especie": "abeja",
+     "valor": null,
+     "tipo_valor": "cualitativo",
+     "cita": "Giurfa et al. (2001), resumen y texto del experimento 4",
+     "url": "https://www.researchgate.net/publication/234291591_The_concepts_of_sameness%27_and_difference%27_in_an_insect",
+     "verificacion": "primaria",
+     "releida": "2026-12-03",
+     "nota": "texto del original leído en los fragmentos del texto completo que indexa el buscador (ResearchGate); la página de Nature tiene sólo el resumen. n son elecciones sumadas de varias abejas, no abejas",
+     "cualitativo": "entrenadas a igualar olores (limón y mango) transfieren la regla a colores (experimento 4)",
+     "comparacion": "cualitativa"
+    }
+   ],
+   "referencias_maquinas": [],
+   "indice_normalizado": null,
+   "detalle": {
+    "aprendizaje": {
+     "media": 1.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "aprendizaje_muestra_horizontal": {
+     "media": 1.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "aprendizaje_muestra_vertical": {
+     "media": 1.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "entrenamiento_primeros_20": {
+     "media": 0.72,
+     "desvio": 0.060000000000000005,
+     "por_semilla": [
+      0.75,
+      0.8,
+      0.75,
+      0.65,
+      0.65
+     ]
+    },
+    "entrenamiento_ultimos_20": {
+     "media": 0.9200000000000002,
+     "desvio": 0.024494897427831747,
+     "por_semilla": [
+      0.95,
+      0.9,
+      0.9,
+      0.95,
+      0.9
+     ]
+    },
+    "sesgo_de_lado_transferencia": {
+     "media": 0.05,
+     "desvio": 0.015811388300841875,
+     "por_semilla": [
+      0.04999999999999999,
+      0.04999999999999999,
+      0.07499999999999996,
+      0.025000000000000022,
+      0.050000000000000044
+     ]
+    },
+    "transferencia": {
+     "media": 0.51,
+     "desvio": 0.05147815070493499,
+     "por_semilla": [
+      0.45,
+      0.45,
+      0.575,
+      0.525,
+      0.55
+     ]
+    },
+    "transferencia_muestra_amarilla": {
+     "media": 0.5,
+     "desvio": 0.0894427190999916,
+     "por_semilla": [
+      0.45,
+      0.35,
+      0.55,
+      0.6,
+      0.55
+     ]
+    },
+    "transferencia_muestra_azul": {
+     "media": 0.5200000000000001,
+     "desvio": 0.06,
+     "por_semilla": [
+      0.45,
+      0.55,
+      0.6,
+      0.45,
+      0.55
+     ]
+    }
+   },
+   "firmas": {},
+   "curva": [],
+   "otras_referencias_humanas": [],
+   "configuracion": {
+    "elegida": "única documentada para esta prueba"
+   }
+  },
+  {
+   "prueba": "numerosidad_cero",
+   "variante": "imagenes_menor",
+   "perfil": "defecto",
+   "nombre": "Menos que / más que con 1 a 4 elementos y el conjunto vacío (abejas)",
+   "dimension": "conceptos_abstractos",
+   "condicion_entrada": "imagenes",
+   "equivalente": {
+    "valor": true,
+    "motivo": "imágenes, mismo procedimiento y mismas pruebas que el estudio"
+   },
+   "metrica": "elecciones del conjunto vacío contra 1 elemento, entrenada a «menos que» con 1 a 4 elementos",
+   "protocolo": "50 elecciones con premio entre dos cuadrados con 1 a 4 elementos (elige el menor); pruebas sin premio: 1 a 4 con estímulos nuevos, 5 contra 2 o 3, y 0 contra 1",
+   "desviaciones": [
+    "la red empieza sin experiencia visual; las abejas son pecoreadoras con experiencia",
+    "las dos opciones se ven en una sola imagen, una a cada lado; la red elige un lado y aprende con el resultado (con dos opciones, el premio o la quinina de la elegida dicen cuál era la correcta)",
+    "las pruebas sin premio se hacen sobre una copia congelada; la cifra de las abejas suma elecciones de varias abejas (n = elecciones) y la de la red promedia semillas",
+    "50 elecciones de entrenamiento y 20 por prueba: elegidas por la batería (los números del artículo no se leyeron)",
+    "elementos negros (discos, cuadrados o rombos de radio 2 o 3 px) en un cuadrado blanco de 28 x 28, sin control del área total ni del perímetro (el artículo controla esas claves; la batería no)",
+    "el experimento 2 (entrenado sin el 1) no se corre: el rango de entrenamiento no se leyó"
+   ],
+   "semillas": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "variabilidad": "la semilla cambia la red, el orden de los ensayos, los lados y las imágenes",
+   "azar": {
+    "valor": 0.5,
+    "derivacion": "dos estímulos"
+   },
+   "commit": "d6ea97d72605",
+   "fuente_resultado": "medicion@d6ea97d72605 (heredado: la percepción de 80a78700399c es la misma, por archivos idénticos o por la comprobación bit a bit de results/bateria/equivalencias.json, y la prueba no usa el Thinker)",
+   "segundos": 5.438655853271484,
+   "estado": "medido",
+   "motivo": "sin referencia humana verificada con la misma métrica: no hay índice normalizado",
+   "red": {
+    "media": 0.55,
+    "desvio": 0.1341640786499874,
+    "por_semilla": [
+     0.55,
+     0.4,
+     0.8,
+     0.5,
+     0.5
+    ],
+    "semillas_identicas": false,
+    "mediana": 0.5,
+    "minimo": 0.4,
+    "maximo": 0.8,
+    "semillas_en_azar": 3
+   },
+   "referencia_humana": null,
+   "referencias_animales": [
+    {
+     "id": "howard2018_exp1_menor_cero",
+     "especie": "abeja",
+     "valor": 0.64,
+     "tipo_valor": "media",
+     "cita": "Howard, Avarguès-Weber, Garcia, Greentree & Dyer (2018), Science 360:1124, experimento 1: entrenadas a «menos que», eligen el estímulo vacío 64,0 ± 5,4 % (z = 2,795, P = 0,005, n = 10)",
+     "url": "https://www.science.org/doi/full/10.1126/science.aar4975",
+     "verificacion": "primaria",
+     "releida": "2026-12-03",
+     "nota": "leído en los fragmentos del texto completo de la revista que muestra el buscador (la página no se pudo abrir y los datos de Dryad están bloqueados por el proxy); «±» como en el artículo",
+     "medida_red": "cero_contra_uno",
+     "valor_red": 0.55,
+     "comparacion": "a la par"
+    },
+    {
+     "id": "howard2018_exp1_mayor_cero",
+     "especie": "abeja",
+     "valor": 0.745,
+     "tipo_valor": "media",
+     "cita": "Howard et al. (2018), experimento 1: entrenadas a «más que», eligen el estímulo con elementos 74,5 ± 2,6 %",
+     "url": "https://www.science.org/doi/full/10.1126/science.aar4975",
+     "verificacion": "primaria",
+     "releida": "2026-12-03",
+     "nota": "leído en los fragmentos del texto completo de la revista que muestra el buscador (la página no se pudo abrir y los datos de Dryad están bloqueados por el proxy); «±» como en el artículo",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "howard2018_exp1_menor_transf",
+     "especie": "abeja",
+     "valor": 0.68,
+     "tipo_valor": "media",
+     "cita": "Howard et al. (2018), experimento 1: 5 contra 2 o 3, grupo «menos que» 68,0 ± 5,0 % (z = 3,411, P < 0,001, n = 10)",
+     "url": "https://www.science.org/doi/full/10.1126/science.aar4975",
+     "verificacion": "primaria",
+     "releida": "2026-12-03",
+     "nota": "leído en los fragmentos del texto completo de la revista que muestra el buscador (la página no se pudo abrir y los datos de Dryad están bloqueados por el proxy); «±» como en el artículo",
+     "medida_red": "transferencia_5",
+     "valor_red": 0.6699999999999999,
+     "comparacion": "a la par"
+    },
+    {
+     "id": "howard2018_exp1_mayor_transf",
+     "especie": "abeja",
+     "valor": 0.75,
+     "tipo_valor": "media",
+     "cita": "Howard et al. (2018), experimento 1: 5 contra 2 o 3, grupo «más que» 75,0 ± 3,9 % (z = 5,333, P < 0,001, n = 10)",
+     "url": "https://www.science.org/doi/full/10.1126/science.aar4975",
+     "verificacion": "primaria",
+     "releida": "2026-12-03",
+     "nota": "leído en los fragmentos del texto completo de la revista que muestra el buscador (la página no se pudo abrir y los datos de Dryad están bloqueados por el proxy); «±» como en el artículo",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "howard2018_exp1_mayor_aprendizaje",
+     "especie": "abeja",
+     "valor": 0.755,
+     "tipo_valor": "media",
+     "cita": "Howard et al. (2018), experimento 1: prueba de aprendizaje con estímulos nuevos de 1 a 4, grupo «más que» 75,5 ± 3,3 % (z = 6,556, P < 0,001, n = 10)",
+     "url": "https://www.science.org/doi/full/10.1126/science.aar4975",
+     "verificacion": "primaria",
+     "releida": "2026-12-03",
+     "nota": "leído en los fragmentos del texto completo de la revista que muestra el buscador (la página no se pudo abrir y los datos de Dryad están bloqueados por el proxy); «±» como en el artículo",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "howard2018_exp2_uno_cero",
+     "especie": "abeja",
+     "valor": 0.63,
+     "tipo_valor": "media",
+     "cita": "Howard et al. (2018), experimento 2 (n = 25, sin el 1 en el entrenamiento): 1 contra 0, eligen el 0 63,0 ± 2,9 % (z = 4,23, P < 0,001)",
+     "url": "https://www.science.org/doi/full/10.1126/science.aar4975",
+     "verificacion": "primaria",
+     "releida": "2026-12-03",
+     "nota": "leído en los fragmentos del texto completo de la revista que muestra el buscador (la página no se pudo abrir y los datos de Dryad están bloqueados por el proxy); «±» como en el artículo",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "howard2018_exp2_conflicto",
+     "especie": "abeja",
+     "valor": 0.562,
+     "tipo_valor": "media",
+     "cita": "Howard et al. (2018), experimento 2: 2 (siempre premiado en el entrenamiento) contra 0, eligen el 0 56,2 ± 3,4 % (z = 1,64, P = 0,101): no difiere del azar",
+     "url": "https://www.science.org/doi/full/10.1126/science.aar4975",
+     "verificacion": "primaria",
+     "releida": "2026-12-03",
+     "nota": "leído en los fragmentos del texto completo de la revista que muestra el buscador (la página no se pudo abrir y los datos de Dryad están bloqueados por el proxy); «±» como en el artículo",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "howard2018_exp3_distancia",
+     "especie": "abeja",
+     "valor": null,
+     "tipo_valor": "cualitativo",
+     "cita": "Howard et al. (2018), experimento 3",
+     "url": "https://www.science.org/doi/full/10.1126/science.aar4975",
+     "verificacion": "primaria",
+     "releida": "2026-12-03",
+     "nota": "leído en los fragmentos del texto completo de la revista que muestra el buscador (la página no se pudo abrir y los datos de Dryad están bloqueados por el proxy); «±» como en el artículo",
+     "cualitativo": "más exactas con 0 contra 5 y 0 contra 6 que con 0 contra 1: efecto de distancia numérica",
+     "comparacion": "cualitativa"
+    }
+   ],
+   "referencias_maquinas": [],
+   "indice_normalizado": null,
+   "detalle": {
+    "aprendizaje": {
+     "media": 0.75,
+     "desvio": 0.10000000000000002,
+     "por_semilla": [
+      0.8,
+      0.6,
+      0.9,
+      0.75,
+      0.7
+     ]
+    },
+    "cero_contra_uno": {
+     "media": 0.55,
+     "desvio": 0.1341640786499874,
+     "por_semilla": [
+      0.55,
+      0.4,
+      0.8,
+      0.5,
+      0.5
+     ]
+    },
+    "entrenamiento_primeros_20": {
+     "media": 0.51,
+     "desvio": 0.07999999999999999,
+     "por_semilla": [
+      0.6,
+      0.5,
+      0.6,
+      0.4,
+      0.45
+     ]
+    },
+    "entrenamiento_ultimos_20": {
+     "media": 0.6300000000000001,
+     "desvio": 0.05999999999999997,
+     "por_semilla": [
+      0.6,
+      0.6,
+      0.7,
+      0.55,
+      0.7
+     ]
+    },
+    "transferencia_5": {
+     "media": 0.6699999999999999,
+     "desvio": 0.11224972160321822,
+     "por_semilla": [
+      0.7,
+      0.45,
+      0.75,
+      0.75,
+      0.7
+     ]
+    }
+   },
+   "firmas": {},
+   "curva": [],
+   "otras_referencias_humanas": [],
+   "configuracion": {
+    "elegida": "única documentada para esta prueba"
+   }
+  },
+  {
+   "prueba": "numerosidad_cero",
+   "variante": "imagenes_mayor",
+   "perfil": "defecto",
+   "nombre": "Menos que / más que con 1 a 4 elementos y el conjunto vacío (abejas)",
+   "dimension": "conceptos_abstractos",
+   "condicion_entrada": "imagenes",
+   "equivalente": {
+    "valor": true,
+    "motivo": "imágenes, mismo procedimiento y mismas pruebas que el estudio"
+   },
+   "metrica": "elecciones del estímulo con elementos contra el vacío, entrenada a «más que» con 1 a 4 elementos",
+   "protocolo": "50 elecciones con premio entre dos cuadrados con 1 a 4 elementos (elige el mayor); pruebas sin premio: 1 a 4 con estímulos nuevos, 5 contra 2 o 3, y 0 contra 1",
+   "desviaciones": [
+    "la red empieza sin experiencia visual; las abejas son pecoreadoras con experiencia",
+    "las dos opciones se ven en una sola imagen, una a cada lado; la red elige un lado y aprende con el resultado (con dos opciones, el premio o la quinina de la elegida dicen cuál era la correcta)",
+    "las pruebas sin premio se hacen sobre una copia congelada; la cifra de las abejas suma elecciones de varias abejas (n = elecciones) y la de la red promedia semillas",
+    "50 elecciones de entrenamiento y 20 por prueba: elegidas por la batería (los números del artículo no se leyeron)",
+    "elementos negros (discos, cuadrados o rombos de radio 2 o 3 px) en un cuadrado blanco de 28 x 28, sin control del área total ni del perímetro (el artículo controla esas claves; la batería no)",
+    "el experimento 2 (entrenado sin el 1) no se corre: el rango de entrenamiento no se leyó"
+   ],
+   "semillas": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "variabilidad": "la semilla cambia la red, el orden de los ensayos, los lados y las imágenes",
+   "azar": {
+    "valor": 0.5,
+    "derivacion": "dos estímulos"
+   },
+   "commit": "d6ea97d72605",
+   "fuente_resultado": "medicion@d6ea97d72605 (heredado: la percepción de 80a78700399c es la misma, por archivos idénticos o por la comprobación bit a bit de results/bateria/equivalencias.json, y la prueba no usa el Thinker)",
+   "segundos": 5.148061513900757,
+   "estado": "medido",
+   "motivo": "sin referencia humana verificada con la misma métrica: no hay índice normalizado",
+   "red": {
+    "media": 0.5700000000000001,
+    "desvio": 0.1691153452528776,
+    "por_semilla": [
+     0.55,
+     0.4,
+     0.85,
+     0.65,
+     0.4
+    ],
+    "semillas_identicas": false,
+    "mediana": 0.55,
+    "minimo": 0.4,
+    "maximo": 0.85,
+    "semillas_en_azar": 2
+   },
+   "referencia_humana": null,
+   "referencias_animales": [
+    {
+     "id": "howard2018_exp1_menor_cero",
+     "especie": "abeja",
+     "valor": 0.64,
+     "tipo_valor": "media",
+     "cita": "Howard, Avarguès-Weber, Garcia, Greentree & Dyer (2018), Science 360:1124, experimento 1: entrenadas a «menos que», eligen el estímulo vacío 64,0 ± 5,4 % (z = 2,795, P = 0,005, n = 10)",
+     "url": "https://www.science.org/doi/full/10.1126/science.aar4975",
+     "verificacion": "primaria",
+     "releida": "2026-12-03",
+     "nota": "leído en los fragmentos del texto completo de la revista que muestra el buscador (la página no se pudo abrir y los datos de Dryad están bloqueados por el proxy); «±» como en el artículo",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "howard2018_exp1_mayor_cero",
+     "especie": "abeja",
+     "valor": 0.745,
+     "tipo_valor": "media",
+     "cita": "Howard et al. (2018), experimento 1: entrenadas a «más que», eligen el estímulo con elementos 74,5 ± 2,6 %",
+     "url": "https://www.science.org/doi/full/10.1126/science.aar4975",
+     "verificacion": "primaria",
+     "releida": "2026-12-03",
+     "nota": "leído en los fragmentos del texto completo de la revista que muestra el buscador (la página no se pudo abrir y los datos de Dryad están bloqueados por el proxy); «±» como en el artículo",
+     "medida_red": "cero_contra_uno",
+     "valor_red": 0.5700000000000001,
+     "comparacion": "especie por encima"
+    },
+    {
+     "id": "howard2018_exp1_menor_transf",
+     "especie": "abeja",
+     "valor": 0.68,
+     "tipo_valor": "media",
+     "cita": "Howard et al. (2018), experimento 1: 5 contra 2 o 3, grupo «menos que» 68,0 ± 5,0 % (z = 3,411, P < 0,001, n = 10)",
+     "url": "https://www.science.org/doi/full/10.1126/science.aar4975",
+     "verificacion": "primaria",
+     "releida": "2026-12-03",
+     "nota": "leído en los fragmentos del texto completo de la revista que muestra el buscador (la página no se pudo abrir y los datos de Dryad están bloqueados por el proxy); «±» como en el artículo",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "howard2018_exp1_mayor_transf",
+     "especie": "abeja",
+     "valor": 0.75,
+     "tipo_valor": "media",
+     "cita": "Howard et al. (2018), experimento 1: 5 contra 2 o 3, grupo «más que» 75,0 ± 3,9 % (z = 5,333, P < 0,001, n = 10)",
+     "url": "https://www.science.org/doi/full/10.1126/science.aar4975",
+     "verificacion": "primaria",
+     "releida": "2026-12-03",
+     "nota": "leído en los fragmentos del texto completo de la revista que muestra el buscador (la página no se pudo abrir y los datos de Dryad están bloqueados por el proxy); «±» como en el artículo",
+     "medida_red": "transferencia_5",
+     "valor_red": 0.63,
+     "comparacion": "especie por encima"
+    },
+    {
+     "id": "howard2018_exp1_mayor_aprendizaje",
+     "especie": "abeja",
+     "valor": 0.755,
+     "tipo_valor": "media",
+     "cita": "Howard et al. (2018), experimento 1: prueba de aprendizaje con estímulos nuevos de 1 a 4, grupo «más que» 75,5 ± 3,3 % (z = 6,556, P < 0,001, n = 10)",
+     "url": "https://www.science.org/doi/full/10.1126/science.aar4975",
+     "verificacion": "primaria",
+     "releida": "2026-12-03",
+     "nota": "leído en los fragmentos del texto completo de la revista que muestra el buscador (la página no se pudo abrir y los datos de Dryad están bloqueados por el proxy); «±» como en el artículo",
+     "medida_red": "aprendizaje",
+     "valor_red": 0.7,
+     "comparacion": "a la par"
+    },
+    {
+     "id": "howard2018_exp2_uno_cero",
+     "especie": "abeja",
+     "valor": 0.63,
+     "tipo_valor": "media",
+     "cita": "Howard et al. (2018), experimento 2 (n = 25, sin el 1 en el entrenamiento): 1 contra 0, eligen el 0 63,0 ± 2,9 % (z = 4,23, P < 0,001)",
+     "url": "https://www.science.org/doi/full/10.1126/science.aar4975",
+     "verificacion": "primaria",
+     "releida": "2026-12-03",
+     "nota": "leído en los fragmentos del texto completo de la revista que muestra el buscador (la página no se pudo abrir y los datos de Dryad están bloqueados por el proxy); «±» como en el artículo",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "howard2018_exp2_conflicto",
+     "especie": "abeja",
+     "valor": 0.562,
+     "tipo_valor": "media",
+     "cita": "Howard et al. (2018), experimento 2: 2 (siempre premiado en el entrenamiento) contra 0, eligen el 0 56,2 ± 3,4 % (z = 1,64, P = 0,101): no difiere del azar",
+     "url": "https://www.science.org/doi/full/10.1126/science.aar4975",
+     "verificacion": "primaria",
+     "releida": "2026-12-03",
+     "nota": "leído en los fragmentos del texto completo de la revista que muestra el buscador (la página no se pudo abrir y los datos de Dryad están bloqueados por el proxy); «±» como en el artículo",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "howard2018_exp3_distancia",
+     "especie": "abeja",
+     "valor": null,
+     "tipo_valor": "cualitativo",
+     "cita": "Howard et al. (2018), experimento 3",
+     "url": "https://www.science.org/doi/full/10.1126/science.aar4975",
+     "verificacion": "primaria",
+     "releida": "2026-12-03",
+     "nota": "leído en los fragmentos del texto completo de la revista que muestra el buscador (la página no se pudo abrir y los datos de Dryad están bloqueados por el proxy); «±» como en el artículo",
+     "cualitativo": "más exactas con 0 contra 5 y 0 contra 6 que con 0 contra 1: efecto de distancia numérica",
+     "comparacion": "cualitativa"
+    }
+   ],
+   "referencias_maquinas": [],
+   "indice_normalizado": null,
+   "detalle": {
+    "aprendizaje": {
+     "media": 0.7,
+     "desvio": 0.1643167672515498,
+     "por_semilla": [
+      0.7,
+      0.55,
+      0.95,
+      0.8,
+      0.5
+     ]
+    },
+    "cero_contra_uno": {
+     "media": 0.5700000000000001,
+     "desvio": 0.1691153452528776,
+     "por_semilla": [
+      0.55,
+      0.4,
+      0.85,
+      0.65,
+      0.4
+     ]
+    },
+    "entrenamiento_primeros_20": {
+     "media": 0.48,
+     "desvio": 0.09273618495495704,
+     "por_semilla": [
+      0.65,
+      0.4,
+      0.5,
+      0.45,
+      0.4
+     ]
+    },
+    "entrenamiento_ultimos_20": {
+     "media": 0.62,
+     "desvio": 0.08717797887081345,
+     "por_semilla": [
+      0.55,
+      0.55,
+      0.7,
+      0.55,
+      0.75
+     ]
+    },
+    "transferencia_5": {
+     "media": 0.63,
+     "desvio": 0.10295630140987,
+     "por_semilla": [
+      0.65,
+      0.45,
+      0.7,
+      0.75,
+      0.6
+     ]
+    }
+   },
+   "firmas": {},
+   "curva": [],
+   "otras_referencias_humanas": [],
+   "configuracion": {
+    "elegida": "única documentada para esta prueba"
+   }
+  },
+  {
+   "prueba": "arriba_abajo_distinto",
+   "variante": "imagenes_acromaticas",
+   "perfil": "defecto",
+   "nombre": "Dos conceptos a la vez: arriba/abajo (o izquierda/derecha) y distinto (abejas)",
+   "dimension": "conceptos_abstractos",
+   "condicion_entrada": "imagenes",
+   "equivalente": {
+    "valor": true,
+    "motivo": "imágenes, mismo procedimiento y mismas pruebas que el estudio"
+   },
+   "metrica": "elecciones de la relación espacial premiada con figuras nuevas (transferencia del experimento 1)",
+   "protocolo": "30 ensayos: pares de figuras distintas arriba/abajo contra izquierda/derecha con 4 de 6 figuras acromáticas (6 pares, 5 veces); pruebas sin premio con las 2 figuras restantes: transferencia, dos figuras contra una barra grande en cada relación, distintas contra iguales en cada relación y conflicto (iguales en la relación premiada contra distintas en la otra)",
+   "desviaciones": [
+    "la red empieza sin experiencia visual; las abejas son pecoreadoras con experiencia",
+    "las dos opciones se ven en una sola imagen, una a cada lado; la red elige un lado y aprende con el resultado (con dos opciones, el premio o la quinina de la elegida dicen cuál era la correcta)",
+    "las pruebas sin premio se hacen sobre una copia congelada; la cifra de las abejas suma elecciones de varias abejas (n = elecciones) y la de la red promedia semillas",
+    "figuras de la batería (rejillas, anillo, cruz, damero y seis colores saturados) a 14 x 14, dos por brazo en un panel de 28 x 28; la imagen tiene los dos brazos, uno a cada lado",
+    "20 ensayos por prueba; la relación premiada alterna con la semilla (par: arriba/abajo; impar: izquierda/derecha)",
+    "las cifras de las abejas están sólo en figuras: la comparación es cualitativa (por encima del azar o no)",
+    "control de la orientación global (experimento 2): la barra grande es blanca, de 24 x 6 px, vertical si la relación premiada es arriba/abajo; su color y tamaño en el artículo no se leyeron"
+   ],
+   "semillas": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "variabilidad": "la semilla cambia la red, el orden de los ensayos, los lados y las imágenes",
+   "azar": {
+    "valor": 0.5,
+    "derivacion": "dos brazos del laberinto"
+   },
+   "commit": "d6ea97d72605",
+   "fuente_resultado": "medicion@d6ea97d72605 (heredado: la percepción de 80a78700399c es la misma, por archivos idénticos o por la comprobación bit a bit de results/bateria/equivalencias.json, y la prueba no usa el Thinker)",
+   "segundos": 5.430899381637573,
+   "estado": "medido",
+   "motivo": "sin referencia humana verificada con la misma métrica: no hay índice normalizado",
+   "red": {
+    "media": 0.9,
+    "desvio": 0.1140175425099138,
+    "por_semilla": [
+     0.95,
+     1.0,
+     1.0,
+     0.85,
+     0.7
+    ],
+    "semillas_identicas": false,
+    "mediana": 0.95,
+    "minimo": 0.7,
+    "maximo": 1.0,
+    "semillas_en_azar": 0
+   },
+   "referencia_humana": null,
+   "referencias_animales": [
+    {
+     "id": "avargues2012_transfer",
+     "especie": "abeja",
+     "valor": null,
+     "tipo_valor": "cualitativo",
+     "cita": "Avarguès-Weber, Dyer, Combe & Giurfa (2012), PNAS 109:7481, experimento 1",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3358847",
+     "verificacion": "primaria",
+     "releida": "2026-12-03",
+     "nota": "los porcentajes están sólo en las figuras 1 a 3",
+     "cualitativo": "con figuras nuevas eligen la relación premiada por encima del azar (P < 0,001 en los dos grupos, n = 5 por grupo)",
+     "medida_red": "transferencia",
+     "valor_red": 0.9,
+     "comparacion": "cualitativa"
+    },
+    {
+     "id": "avargues2012_barra",
+     "especie": "abeja",
+     "valor": null,
+     "tipo_valor": "cualitativo",
+     "cita": "Avarguès-Weber et al. (2012), experimento 2",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3358847",
+     "verificacion": "primaria",
+     "releida": "2026-12-03",
+     "cualitativo": "prefieren dos figuras en la relación premiada a una barra grande (P < 0,001); con la relación castigada contra la barra no hay preferencia: no usan la orientación global",
+     "comparacion": "cualitativa"
+    },
+    {
+     "id": "avargues2012_diferencia",
+     "especie": "abeja",
+     "valor": null,
+     "tipo_valor": "cualitativo",
+     "cita": "Avarguès-Weber et al. (2012), experimento 3, pruebas 1 y 2",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3358847",
+     "verificacion": "primaria",
+     "releida": "2026-12-03",
+     "cualitativo": "prefieren las figuras distintas a las iguales en la relación premiada y también en la castigada (P < 0,01, n = 4 por grupo)",
+     "comparacion": "cualitativa"
+    },
+    {
+     "id": "avargues2012_conflicto",
+     "especie": "abeja",
+     "valor": null,
+     "tipo_valor": "cualitativo",
+     "cita": "Avarguès-Weber et al. (2012), experimento 3, prueba 3",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3358847",
+     "verificacion": "primaria",
+     "releida": "2026-12-03",
+     "cualitativo": "iguales en la relación premiada contra distintas en la castigada: sin preferencia (NS)",
+     "medida_red": "conflicto_elige_relacion",
+     "valor_red": 0.8699999999999999,
+     "comparacion": "cualitativa"
+    }
+   ],
+   "referencias_maquinas": [],
+   "indice_normalizado": null,
+   "detalle": {
+    "barra_relacion_castigada": {
+     "media": 0.2,
+     "desvio": 0.4,
+     "por_semilla": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    "barra_relacion_premiada": {
+     "media": 0.45,
+     "desvio": 0.22360679774997896,
+     "por_semilla": [
+      0.4,
+      0.3,
+      0.2,
+      0.85,
+      0.5
+     ]
+    },
+    "conflicto_elige_relacion": {
+     "media": 0.8699999999999999,
+     "desvio": 0.19390719429665315,
+     "por_semilla": [
+      0.85,
+      1.0,
+      1.0,
+      1.0,
+      0.5
+     ]
+    },
+    "distintas_relacion_castigada": {
+     "media": 0.5599999999999999,
+     "desvio": 0.09695359714832656,
+     "por_semilla": [
+      0.55,
+      0.55,
+      0.7,
+      0.6,
+      0.4
+     ]
+    },
+    "distintas_relacion_premiada": {
+     "media": 0.5700000000000001,
+     "desvio": 0.08124038404635958,
+     "por_semilla": [
+      0.6,
+      0.55,
+      0.55,
+      0.7,
+      0.45
+     ]
+    },
+    "entrenamiento_primeros_10": {
+     "media": 0.8400000000000001,
+     "desvio": 0.04898979485566354,
+     "por_semilla": [
+      0.8,
+      0.8,
+      0.9,
+      0.8,
+      0.9
+     ]
+    },
+    "entrenamiento_ultimos_10": {
+     "media": 1.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "transferencia": {
+     "media": 0.9,
+     "desvio": 0.1140175425099138,
+     "por_semilla": [
+      0.95,
+      1.0,
+      1.0,
+      0.85,
+      0.7
+     ]
+    },
+    "transfiere": {
+     "media": 1.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "firmas": {
+    "transfiere": {
+     "descripcion": "elige la relación premiada con figuras nuevas por encima de 0,5",
+     "semillas_con_firma": 5,
+     "semillas": 5
+    }
+   },
+   "curva": [],
+   "otras_referencias_humanas": [],
+   "configuracion": {
+    "elegida": "única documentada para esta prueba"
+   }
+  },
+  {
+   "prueba": "arriba_abajo_distinto",
+   "variante": "imagenes_colores",
+   "perfil": "defecto",
+   "nombre": "Dos conceptos a la vez: arriba/abajo (o izquierda/derecha) y distinto (abejas)",
+   "dimension": "conceptos_abstractos",
+   "condicion_entrada": "imagenes",
+   "equivalente": {
+    "valor": true,
+    "motivo": "imágenes, mismo procedimiento y mismas pruebas que el estudio"
+   },
+   "metrica": "elecciones de la relación espacial premiada con discos de color nuevos (transferencia del experimento 1)",
+   "protocolo": "lo mismo con 4 de 6 discos de color",
+   "desviaciones": [
+    "la red empieza sin experiencia visual; las abejas son pecoreadoras con experiencia",
+    "las dos opciones se ven en una sola imagen, una a cada lado; la red elige un lado y aprende con el resultado (con dos opciones, el premio o la quinina de la elegida dicen cuál era la correcta)",
+    "las pruebas sin premio se hacen sobre una copia congelada; la cifra de las abejas suma elecciones de varias abejas (n = elecciones) y la de la red promedia semillas",
+    "figuras de la batería (rejillas, anillo, cruz, damero y seis colores saturados) a 14 x 14, dos por brazo en un panel de 28 x 28; la imagen tiene los dos brazos, uno a cada lado",
+    "20 ensayos por prueba; la relación premiada alterna con la semilla (par: arriba/abajo; impar: izquierda/derecha)",
+    "las cifras de las abejas están sólo en figuras: la comparación es cualitativa (por encima del azar o no)",
+    "control de la orientación global (experimento 2): la barra grande es blanca, de 24 x 6 px, vertical si la relación premiada es arriba/abajo; su color y tamaño en el artículo no se leyeron"
+   ],
+   "semillas": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "variabilidad": "la semilla cambia la red, el orden de los ensayos, los lados y las imágenes",
+   "azar": {
+    "valor": 0.5,
+    "derivacion": "dos brazos del laberinto"
+   },
+   "commit": "d6ea97d72605",
+   "fuente_resultado": "medicion@d6ea97d72605 (heredado: la percepción de 80a78700399c es la misma, por archivos idénticos o por la comprobación bit a bit de results/bateria/equivalencias.json, y la prueba no usa el Thinker)",
+   "segundos": 5.421046257019043,
+   "estado": "medido",
+   "motivo": "sin referencia humana verificada con la misma métrica: no hay índice normalizado",
+   "red": {
+    "media": 1.0,
+    "desvio": 0.0,
+    "por_semilla": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "semillas_identicas": false,
+    "mediana": 1.0,
+    "minimo": 1.0,
+    "maximo": 1.0,
+    "semillas_en_azar": 0
+   },
+   "referencia_humana": null,
+   "referencias_animales": [
+    {
+     "id": "avargues2012_transfer",
+     "especie": "abeja",
+     "valor": null,
+     "tipo_valor": "cualitativo",
+     "cita": "Avarguès-Weber, Dyer, Combe & Giurfa (2012), PNAS 109:7481, experimento 1",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3358847",
+     "verificacion": "primaria",
+     "releida": "2026-12-03",
+     "nota": "los porcentajes están sólo en las figuras 1 a 3",
+     "cualitativo": "con figuras nuevas eligen la relación premiada por encima del azar (P < 0,001 en los dos grupos, n = 5 por grupo)",
+     "medida_red": "transferencia",
+     "valor_red": 1.0,
+     "comparacion": "cualitativa"
+    },
+    {
+     "id": "avargues2012_barra",
+     "especie": "abeja",
+     "valor": null,
+     "tipo_valor": "cualitativo",
+     "cita": "Avarguès-Weber et al. (2012), experimento 2",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3358847",
+     "verificacion": "primaria",
+     "releida": "2026-12-03",
+     "cualitativo": "prefieren dos figuras en la relación premiada a una barra grande (P < 0,001); con la relación castigada contra la barra no hay preferencia: no usan la orientación global",
+     "comparacion": "cualitativa"
+    },
+    {
+     "id": "avargues2012_diferencia",
+     "especie": "abeja",
+     "valor": null,
+     "tipo_valor": "cualitativo",
+     "cita": "Avarguès-Weber et al. (2012), experimento 3, pruebas 1 y 2",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3358847",
+     "verificacion": "primaria",
+     "releida": "2026-12-03",
+     "cualitativo": "prefieren las figuras distintas a las iguales en la relación premiada y también en la castigada (P < 0,01, n = 4 por grupo)",
+     "comparacion": "cualitativa"
+    },
+    {
+     "id": "avargues2012_conflicto",
+     "especie": "abeja",
+     "valor": null,
+     "tipo_valor": "cualitativo",
+     "cita": "Avarguès-Weber et al. (2012), experimento 3, prueba 3",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3358847",
+     "verificacion": "primaria",
+     "releida": "2026-12-03",
+     "cualitativo": "iguales en la relación premiada contra distintas en la castigada: sin preferencia (NS)",
+     "medida_red": "conflicto_elige_relacion",
+     "valor_red": 1.0,
+     "comparacion": "cualitativa"
+    }
+   ],
+   "referencias_maquinas": [],
+   "indice_normalizado": null,
+   "detalle": {
+    "barra_relacion_castigada": {
+     "media": 0.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "barra_relacion_premiada": {
+     "media": 0.4,
+     "desvio": 0.48989794855663565,
+     "por_semilla": [
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    "conflicto_elige_relacion": {
+     "media": 1.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "distintas_relacion_castigada": {
+     "media": 0.4,
+     "desvio": 0.29832867780352595,
+     "por_semilla": [
+      0.15,
+      0.5,
+      0.85,
+      0.0,
+      0.5
+     ]
+    },
+    "distintas_relacion_premiada": {
+     "media": 0.63,
+     "desvio": 0.19646882704388502,
+     "por_semilla": [
+      0.55,
+      0.45,
+      0.5,
+      1.0,
+      0.65
+     ]
+    },
+    "entrenamiento_primeros_10": {
+     "media": 0.8400000000000001,
+     "desvio": 0.04898979485566354,
+     "por_semilla": [
+      0.8,
+      0.8,
+      0.9,
+      0.8,
+      0.9
+     ]
+    },
+    "entrenamiento_ultimos_10": {
+     "media": 1.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "transferencia": {
+     "media": 1.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "transfiere": {
+     "media": 1.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "firmas": {
+    "transfiere": {
+     "descripcion": "elige la relación premiada con figuras nuevas por encima de 0,5",
+     "semillas_con_firma": 5,
+     "semillas": 5
+    }
+   },
+   "curva": [],
+   "otras_referencias_humanas": [],
+   "configuracion": {
+    "elegida": "única documentada para esta prueba"
+   }
+  },
+  {
+   "prueba": "contar_marcas",
+   "variante": "imagenes_tunel",
+   "perfil": "defecto",
+   "nombre": "Contar marcas en el camino al premio (abejas)",
+   "dimension": "conceptos_abstractos",
+   "condicion_entrada": "imagenes",
+   "equivalente": {
+    "valor": true,
+    "motivo": "imágenes, mismo procedimiento y mismas pruebas que el estudio"
+   },
+   "metrica": "marca después de la cual busca el premio",
+   "protocolo": "no aplicable hoy",
+   "desviaciones": [
+    "la red empieza sin experiencia visual; las abejas son pecoreadoras con experiencia",
+    "las dos opciones se ven en una sola imagen, una a cada lado; la red elige un lado y aprende con el resultado (con dos opciones, el premio o la quinina de la elegida dicen cuál era la correcta)",
+    "las pruebas sin premio se hacen sobre una copia congelada; la cifra de las abejas suma elecciones de varias abejas (n = elecciones) y la de la red promedia semillas"
+   ],
+   "semillas": [
+    0
+   ],
+   "variabilidad": "la semilla cambia la red, el orden de los ensayos, los lados y las imágenes",
+   "azar": {
+    "valor": null,
+    "derivacion": "depende de la cantidad de marcas del túnel (no se leyó)"
+   },
+   "commit": "d6ea97d72605",
+   "fuente_resultado": "medicion@d6ea97d72605 (heredado: la percepción de 80a78700399c es la misma, por archivos idénticos o por la comprobación bit a bit de results/bateria/equivalencias.json, y la prueba no usa el Thinker)",
+   "segundos": 6.031990051269531e-05,
+   "estado": "no aplicable hoy",
+   "motivo": "contar marcas en vuelo: la abeja recorre un túnel, ve pasar las marcas una tras otra y busca el premio después de la n-ésima; con marcas nuevas sigue contando. Hace falta un flujo de imágenes en el tiempo y una acción de detenerse en un lugar; la red percibe una imagen por paso y el Thinker no recibe hoy un flujo visual con una acción de parar, así que no hay versión equivalente sin cambiar la arquitectura",
+   "red": null,
+   "referencia_humana": null,
+   "referencias_animales": [],
+   "referencias_maquinas": [],
+   "indice_normalizado": null,
+   "detalle": {},
+   "firmas": {},
    "configuracion": {
     "elegida": "única documentada para esta prueba"
    }
