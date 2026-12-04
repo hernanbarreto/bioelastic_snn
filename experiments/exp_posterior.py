@@ -214,6 +214,9 @@ VARIANTES_L3 = {
     "base": dict(),                                   # f1a con la red por defecto (desde c9d525e, centrada)
     "red": dict(),                                    # ídem (nombre de los resultados con la red por defecto)
     "sin_centro": dict(center=0.0),                   # la red de antes (lecturas sin centrar)
+    # los nombres llegan dentro del flujo (uno cada `cada_ancla` episodios desde el principio,
+    # el mismo ciclo que el renombrado) y no todos antes de ver nada: sin etapa separada
+    "flujo": dict(en_flujo=True),
     "c": dict(center=0.001),                          # lecturas centradas
     "obs": dict(obs=2000),                            # etapa sin etiquetas (2000 imágenes)
     "c_obs": dict(center=0.001, obs=2000),            # las dos
@@ -263,7 +266,7 @@ def fase_l3(seed, tam, out, variante):
         out("l3", variante, "segundos etapa sin etiquetas", round(time.time() - t0, 1), "", f"{op['obs']} imágenes")
     mu0 = _mus(v.net)
     anclas = _anclas(datos, seed, k)
-    for d, i in anclas:                                       # nombrar
+    for d, i in ([] if op.get("en_flujo") else anclas):       # nombrar (todas al principio)
         v.net.forward(E(datos.X["train"][i])); v.net.teach(d)
     mu1 = _mus(v.net)
     if op.get("congelada"):
@@ -277,7 +280,8 @@ def fase_l3(seed, tam, out, variante):
     st: dict = {}; curva: list = []
     e3.entrenar(th, per, datos, rng, t3["ep"], cfg, st, None, curva, t3["cada"], Xc, yc, al_episodio=renombrar)
     out("l3", variante, "segundos", round(time.time() - t0, 1), "", f"{10 * k} anclas, {t3['ep']} episodios")
-    out("l3", variante, "imágenes nombradas (total, con repeticiones)", len(anclas) + ciclo[0], "", "")
+    out("l3", variante, "imágenes nombradas (total, con repeticiones)",
+        (0 if op.get("en_flujo") else len(anclas)) + ciclo[0], "", "")
     for nm, a, b in (("etapa sin etiquetas -> después de nombrar", mu0, mu1), ("etapa sin etiquetas -> final", mu0, _mus(v.net)),
                      ("después de nombrar -> final", mu1, _mus(v.net))):
         for j, (x, z) in enumerate(zip(a, b)):
