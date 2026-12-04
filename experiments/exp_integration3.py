@@ -131,16 +131,6 @@ def _ensenar_suave(self, img, q):
 Percepcion3.ensenar_suave = _ensenar_suave
 
 
-def _observar(self, img):
-    """La percepción ve la imagen sin crédito (`Cortex.observe`): aprendizaje sin etiqueta
-    y la media de las lecturas centradas."""
-    self.v.net.observe(self.v._E(img))
-    self.observadas = getattr(self, "observadas", 0) + 1
-
-
-Percepcion3.observar = _observar
-
-
 class OraculoP:
     """Percepción perfecta: el símbolo es el dígito (o `pi[dígito]`: el código de otra
     percepción usado como oráculo)."""
@@ -183,9 +173,6 @@ class Congelada(Percepcion3):
         pass
 
     def reforzar(self, img, sym, r):
-        pass
-
-    def observar(self, img):
         pass
 
 
@@ -357,10 +344,7 @@ class CreditoCadena:
         # episodio: la sorpresa inesperada se atribuye a un cambio de la regla, no a lo visto
         self.compuerta_ne = compuerta_ne
         self.rng = np.random.default_rng(20_000 + seed)
-        # compuerta del lado perceptivo (`ChainRule.credit`, encendida por defecto en la red):
-        # con probabilidad 1 - credit la imagen sólo se observa, sin crédito del posterior
-        self.rng_compuerta = np.random.default_rng(21_000 + seed)
-        self.n = dict(episodios=0, ensenadas=0, verosimilitud_media=0.0, observadas=0)
+        self.n = dict(episodios=0, ensenadas=0, verosimilitud_media=0.0)
         self.cols = []
 
     def empezar(self):
@@ -399,16 +383,8 @@ class CreditoCadena:
             self.n["compuerta"] = self.n.get("compuerta", 0) + 1
             self.cols = []
             return
-        credito = float(getattr(th, "credit", 1.0))
-        self.n["credito"] = credito
         for (imgs, _, _, digitos, syms), xa, xb in zip(self.cols, qa, qb):
             for img, q, dg in zip(imgs, (xa, xb), digitos):
-                if credito < 1.0 and self.rng_compuerta.random() >= credito:
-                    obs = getattr(per, "observar", None)  # la regla todavía no explica lo que ve
-                    if obs is not None:
-                        obs(img)
-                    self.n["observadas"] += 1
-                    continue
                 if self.modo == "muestreo":
                     j = int(self.rng.choice(10, p=q / q.sum()))
                     per.ensenar(img, j)

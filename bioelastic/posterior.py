@@ -370,20 +370,8 @@ class ChainRule:
 
     def __init__(self, base: int = 10, alpha: float = 0.1, half_life: float = 0.0, noise: float = 0.05,
                  end_token: int = 20, offset: int = 10, neuromod: dict | None = None, gate: float = 0.0,
-                 credit_gate: dict | None = "default", seed: int = 0):
+                 seed: int = 0):
         self.base = int(base); self.alpha = float(alpha)
-        # Compuerta del lado perceptivo (encendida por defecto): cuánto puede aprender la
-        # percepción del posterior de esta regla. La regla mide si ya explica lo que ve con
-        # su propia confianza: m = promedio móvil (por columna) de max_d P(d | a, b, acarreo)
-        # esperado bajo lo que dice la percepción y la creencia sobre el acarreo, ANTES de
-        # aprender la columna. credit = clip((m - 1/base) / (1 - 1/base), 0, 1) ** k. Una
-        # regla todavía sin aprender (casi uniforme) da ~0: la percepción sólo observa y no
-        # se compromete con símbolos arbitrarios; una regla que ya predice con seguridad
-        # (o la suma conocida, que es determinista) le abre el crédito. No sabe la tarea:
-        # sólo usa su tabla y el tamaño de su alfabeto. None: sin compuerta (credit = 1).
-        cg = dict(k=2.0, rate=0.01) if credit_gate == "default" else credit_gate
-        self.credit_gate = None if cg is None else dict(dict(k=2.0, rate=0.01), **cg)
-        self.confidence = 1.0 / self.base                      # m: confianza media de la regla (chance al nacer)
         self.dec = 1.0 if half_life <= 0 else float(0.5 ** (1.0 / half_life))
         rng = np.random.default_rng(seed)
         B = self.base
@@ -411,25 +399,6 @@ class ChainRule:
             self._surprise = None
         self.resets = 0
         self.reset()
-
-    @property
-    def credit(self) -> float:
-        """Cuánto puede aprender la percepción del posterior de esta regla (0 = sólo observa)."""
-        if self.credit_gate is None:
-            return 1.0
-        ch = 1.0 / self.base
-        rel = float(np.clip((self.confidence - ch) / (1.0 - ch), 0.0, 1.0))
-        return rel ** float(self.credit_gate["k"])
-
-    def _track_confidence(self, alpha_i, pa_i, pb_i):
-        """Confianza de la regla en la columna, antes de aprenderla: E_{a~pa, b~pb}
-        max_d sum_c alpha(c) P(d | a, b, c)."""
-        T = self.T + self.alpha
-        Pd = (T / T.sum(axis=(3, 4), keepdims=True)).sum(4)    # (a, b, c, d)
-        M = np.einsum("c,abcd->abd", alpha_i, Pd).max(2)
-        x = np.asarray(pa_i, dtype=np.float64); z = np.asarray(pb_i, dtype=np.float64)
-        conf = float((x / x.sum()) @ M @ (z / z.sum()))
-        self.confidence += float(self.credit_gate["rate"]) * (conf - self.confidence)
 
     @property
     def unexpected_uncertainty(self) -> float:
@@ -509,9 +478,6 @@ class ChainRule:
             for i in range(n - 1, -1, -1):
                 b = np.einsum("ab,cabd,d->c", _prior2(pa[i], pb[i], gamma), factors[i], beta[i + 1])
                 beta[i] = b / max(b.sum(), 1e-300)
-            if self.credit_gate is not None:                   # antes de aprender el episodio
-                for i in range(n):
-                    self._track_confidence(alpha[i], pa[i], pb[i])
             w = self.column_weights(*(conf if conf is not None else (pa, pb)))
             for i, d in enumerate(digits):
                 xi = np.einsum("c,ab,cabd,d->abcd", alpha[i], _prior2(pa[i], pb[i], gamma), factors[i], beta[i + 1])
