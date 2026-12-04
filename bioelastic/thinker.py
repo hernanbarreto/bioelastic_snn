@@ -1005,7 +1005,6 @@ class Thinker:
             for sg in segs:
                 if sg:
                     self._teach_control([sg])
-            self._homeo()
         self._beam = None; self._traj_done = []; self._traj_seen = {}; self._traj_n = [0, 0]
 
     # ------------------------------------------------------------------ episodio
@@ -1241,20 +1240,10 @@ class Thinker:
         semillas): sin la contracción |Wc| crece unas 3 veces, la política lenta se vuelve
         demasiado segura frente a los pesos rápidos de las demostraciones, y reducir Wc a la mitad
         en la evaluación devuelve la validación en 2 de 3 semillas (0.513 -> 0.613, 0.433 -> 0.49 /
-        0.557 con un cuarto). Conflicto abierto: queda apagado hasta resolverlo
-        (`serial["homeo"]`, en prueba)."""
+        0.557 con un cuarto). Conflicto abierto: queda apagado hasta resolverlo. Descartado: el
+        escalado homeostático de Wc a un punto fijo (800) al cerrar cada episodio: MLC 0.647 / 0.56 /
+        0.507 (semillas 1, 5, 0; con L1 0.63 / 0.593 / 0.587), pero P1 semilla 0 cae a 0.000."""
         return self._traj and self._ser_ep and self._sc.get("l1", True) is False
-
-    def _homeo(self):
-        """Escalado homeostático del control (`serial["homeo"]`, en prueba; 0: apagado): al cerrar un
-        episodio serial con traj, si la suma de |Wc| pasa el punto fijo, Wc se escala
-        multiplicativamente hasta él (escalado sináptico: Turrigiano, 2008). No cambia qué acción
-        gana sólo con Wc; sí cuánto pesa la política lenta frente a los pesos rápidos del episodio."""
-        S = float(self._sc.get("homeo", 0.0))
-        if S > 0 and self.plastic:
-            tot = float(np.abs(self.Wc).sum())
-            if tot > S:
-                self.Wc *= S / tot
 
     def _softmax(self, logits):
         z = logits / self.temperature
