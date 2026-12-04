@@ -421,7 +421,8 @@ class Thinker:
                  doubt: float = 0.0, explain: str = "refutadas", reg_credit: str = "simple",
                  reg_reset: str = "cero", prev_io: bool | str = False, back: bool | str = False,
                  hypercorrect: float = 0.0, neuromod: dict | None = None,
-                 serial: bool | dict = True, seed: int = 0, say: dict | None = None):
+                 serial: bool | dict = True, emit_credit: bool = True, seed: int = 0,
+                 say: dict | None = None):
         N = self.N = int(n_symbols)
         self.R = int(registers)
         self.max_steps = int(max_steps)
@@ -464,6 +465,7 @@ class Thinker:
         # semillas; con "estricto", 5 de 5 bien. Costo: si el control empieza por pasos
         # intermedios, esos episodios no escriben conocimiento (se aprende más lento).
         self.credit = str(credit)
+        self.emit_credit = bool(emit_credit)   # EMITIR tras HABLAR se acredita como DECIR (ver `_spoke_out`)
         self.doubt = float(doubt)              # certeza perceptiva mínima para aprender de una respuesta
         # explicación perceptiva de un error: "refutadas" (una sola alternativa lleva al
         # objetivo y todas las demás están descartadas por conocimiento establecido) o
@@ -1282,9 +1284,24 @@ class Thinker:
         a = self._path[-1] if self._path else -1
         if self._is_say(a):
             return self.M.predict(("say", _key(self._cf)))[1]
+        if self._spoke_out():                              # lo emitido lo dijo el conocimiento
+            return self.M.predict(("say", _key(self._consults[-1][0])))[1]
         if a == JUDGE:
             return self.M.predict(("judge", _key(self._js)))[1]
         return True
+
+    def _spoke_out(self) -> bool:
+        """¿La respuesta fue EMITIR justo después de HABLAR? Entonces respondió el conocimiento:
+        lo emitido es lo que dijo la última consulta, y el crédito es el de DECIR sobre ese
+        contenido. Antes ese camino no tenía módulo responsable (con `credit="estricto"` sólo se
+        corregía si el último paso era DECIR): un control que convergía a HABLAR, EMITIR dejaba el
+        conocimiento sin corregir para siempre. En bloques en orden inverso, la semilla 3 de la
+        base: C0 aprende f por ese camino, 152 errores sin corrección y f nunca reemplaza el f∘f
+        que C4 había consolidado antes (C0 0.61, C4 0.06; con el crédito, 1.00 y 1.00). Fuera del
+        modo serial (ahí lo emitido es del ancla) y sólo con `emit_credit` (False: ablación)."""
+        p = self._path
+        return (self.emit_credit and not self._ser_ep and len(p) >= 2 and p[-1] == EMIT
+                and p[-2] == SPEAK and bool(self._consults))
 
     def _m_outcome(self, mod, c, ok):
         """El modelo interno registra la consecuencia de lo que el módulo respondió."""
@@ -1649,6 +1666,11 @@ class Thinker:
                 if self._is_say(last):                      # (modo serial: una mirada es DECIR)
                     last = SAY
                 refresh = False
+                if self._spoke_out():
+                    # EMITIR justo después de HABLAR responde con lo que acaba de decir el
+                    # conocimiento: esa consulta es la final, no un eslabón (ver `_spoke_out`)
+                    self._cf = self._consults[-1][0]
+                    last = SAY; refresh = True
                 n_think = sum(1 for a in self._path if a not in (FOCUS, HOLD))
                 if self.credit == "percepcion" and wrong and (n_think > 1 or last != SAY):
                     focus0 = self._q[0][0] if not self.gate else ()
@@ -1681,6 +1703,8 @@ class Thinker:
                         else:
                             conflict = self._correct("say", self._cf, target, cue, ep, refresh)
                     elif not xs or (cause is not None and _key(self._content((cause,))) == _key(self._cf)):
+                        if refresh:
+                            self.say.forward(self._cf)
                         self.say.teach(target)
                         self.kver += 1
                         self._confirm("say", self._cf, target, cue, ep)
