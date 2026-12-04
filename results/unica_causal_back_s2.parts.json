@@ -1,0 +1,118 @@
+{
+ "back_sin_conteo|inverso|3000|2": {
+  "sistema": "back_sin_conteo",
+  "plan": "inverso",
+  "n": 3000,
+  "semillas": [
+   2
+  ],
+  "opciones": {
+   "prev_io": false,
+   "back": true,
+   "task_sets": false,
+   "cogmap": false,
+   "modulators": false,
+   "context": false,
+   "_post": {
+    "_back_count": false
+   }
+  },
+  "acc": {
+   "C0 f(x), todos los x": [
+    1.0
+   ],
+   "C1 v nunca compuesto, 1-2 saltos": [
+    0.135
+   ],
+   "C1 v nunca compuesto, 3-4 saltos": [
+    0.235
+   ],
+   "C2 x nunca compuesto": [
+    1.0
+   ],
+   "C3 5-8 saltos": [
+    1.0
+   ],
+   "C3 5-8 saltos, 16 distractores + 8 ruidos": [
+    1.0
+   ],
+   "C3 3 saltos, orden reverso": [
+    1.0
+   ],
+   "C3 3 saltos, hecho corregido": [
+    1.0
+   ],
+   "C3 3 saltos, distractores que apuntan a la cadena": [
+    1.0
+   ],
+   "C4 x nunca compuesto": [
+    1.0
+   ],
+   "C5 orden de 8, distancia >= 4": [
+    1.0
+   ],
+   "C6 5 eventos": [
+    1.0
+   ]
+  },
+  "ms_cpu": 3.7503033809053496
+ },
+ "back_sin_coincidencia|inverso|3000|2": {
+  "sistema": "back_sin_coincidencia",
+  "plan": "inverso",
+  "n": 3000,
+  "semillas": [
+   2
+  ],
+  "opciones": {
+   "prev_io": false,
+   "back": true,
+   "task_sets": false,
+   "cogmap": false,
+   "modulators": false,
+   "context": false,
+   "_post": {
+    "_back_match": false
+   }
+  },
+  "acc": {
+   "C0 f(x), todos los x": [
+    1.0
+   ],
+   "C1 v nunca compuesto, 1-2 saltos": [
+    0.12
+   ],
+   "C1 v nunca compuesto, 3-4 saltos": [
+    0.14
+   ],
+   "C2 x nunca compuesto": [
+    1.0
+   ],
+   "C3 5-8 saltos": [
+    1.0
+   ],
+   "C3 5-8 saltos, 16 distractores + 8 ruidos": [
+    1.0
+   ],
+   "C3 3 saltos, orden reverso": [
+    1.0
+   ],
+   "C3 3 saltos, hecho corregido": [
+    1.0
+   ],
+   "C3 3 saltos, distractores que apuntan a la cadena": [
+    1.0
+   ],
+   "C4 x nunca compuesto": [
+    1.0
+   ],
+   "C5 orden de 8, distancia >= 4": [
+    1.0
+   ],
+   "C6 5 eventos": [
+    1.0
+   ]
+  },
+  "ms_cpu": 3.997062172839507
+ }
+}

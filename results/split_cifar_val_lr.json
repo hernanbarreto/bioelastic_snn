@@ -1,0 +1,37 @@
+{
+ "cifar10": {
+  "mlp_er": {
+   "lr": 0.01,
+   "scores": {
+    "0.1": 0.3182,
+    "0.01": 0.359,
+    "0.001": 0.2688
+   }
+  },
+  "mlp_erace": {
+   "lr": 0.1,
+   "scores": {
+    "0.1": 0.4086,
+    "0.01": 0.3838,
+    "0.001": 0.3212
+   }
+  },
+  "cnn_er": {
+   "lr": 0.0003,
+   "scores": {
+    "0.0003": 0.4716,
+    "0.001": 0.436,
+    "0.003": 0.4026
+   }
+  },
+  "cnn_erace": {
+   "lr": 0.001,
+   "scores": {
+    "0.0003": 0.4832,
+    "0.001": 0.5246,
+    "0.003": 0.471
+   }
+  }
+ },
+ "rule": "Tasa de las referencias locales elegida en validaci\u00f3n (semilla 10, split \"val\",\nM = 1000): la de mayor exactitud final por (red, m\u00e9todo). Grillas: MLP con SGD, la de\nCaccia et al. (0.1, 0.01, 0.001); CNN con Adam, la de cnn_backprop.py."
+}

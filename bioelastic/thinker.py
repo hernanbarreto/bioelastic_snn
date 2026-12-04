@@ -120,8 +120,11 @@ Aprendizaje, todo local:
     se observaron en ese sentido (el anterior de X, el principio de una cadena) se pueden
     inferir con el mismo control ciego a la identidad, y lo aprendido con unos símbolos
     vale para otros (la estructura queda en el control; la identidad, en la memoria del
-    episodio). Con `back="sin_senal"` la acción existe pero el control no ve los
-    predecesores (ablación).
+    episodio). Sólo existe con memoria episódica, y RETROCEDER sólo se puede sobre un foco que
+    está en el mapa del episodio (ver `_allowed`). Todavía apagado por defecto: encendido, la
+    transitiva sola cae en 2 de 6 semillas (0.948 y 0.84 contra 1.0) y C2/C4 en bloques en orden
+    inverso en una de 6. Con
+    `back="sin_senal"` la acción existe pero el control no ve los predecesores (ablación).
 
   * Modo serial (`serial`, escalón E: producir una secuencia a partir de una instrucción; encendido
     por defecto con memoria episódica, con la imitación de la trayectoria). Se activa por episodio:
@@ -338,6 +341,21 @@ class _Stay(tuple):
     contenido, con la marca de que la consulta falló. El control ve la marca, no el contenido."""
 
 
+def _in_map(events, focus) -> bool:
+    """¿Algún símbolo del foco está en el mapa del episodio (como clave o como lo ligado)?"""
+    fs = set(focus)
+    return bool(fs) and any((k & fs) or fs.intersection(toks) for k, toks, _ in events)
+
+
+def _fkey(f):
+    """Identidad de un foco para detectar ciclos en la búsqueda: su contenido y si es el de una
+    consulta fallida (`_Stay`). None con el puntero del modo serial (volver a una posición es parte
+    de la producción: las cuentas de visitas y respuestas cambian)."""
+    if isinstance(f, _Ptr):
+        return None
+    return (isinstance(f, _Stay), tuple(int(x) for x in f))
+
+
 class _Held(frozenset):
     """Lo sostenido, con la copia eferente de la compuerta que lo guardó: qué ítem de la
     pregunta era (el primero o uno posterior). El control no ve el ítem, sólo eso."""
@@ -387,7 +405,7 @@ def _key(c) -> bytes:
 class Thinker:
     def __init__(self, n_symbols: int, *, n_cues: int = 1, memory: bool = False,
                  speak: bool = False, judge: bool = False, copy: bool = True,
-                 registers: int = 0, max_steps: int = 4, budget: int = 64,
+                 registers: int = 0, max_steps: int = 10, budget: int = 128,
                  gamma: float = 0.95, lam: float = 0.9, lr: float = 0.5,
                  temperature: float = 1.0, epsilon: float = 0.1, reg_lr: float = 0.5,
                  say_sure: float = 0.7, branch: float = 0.0, reliability: float = 3.0,
@@ -403,7 +421,8 @@ class Thinker:
                  doubt: float = 0.0, explain: str = "refutadas", reg_credit: str = "simple",
                  reg_reset: str = "cero", prev_io: bool | str = False, back: bool | str = False,
                  hypercorrect: float = 0.0, neuromod: dict | None = None,
-                 serial: bool | dict = True, seed: int = 0, say: dict | None = None):
+                 serial: bool | dict = True, emit_credit: bool = True, seed: int = 0,
+                 say: dict | None = None):
         N = self.N = int(n_symbols)
         self.R = int(registers)
         self.max_steps = int(max_steps)
@@ -429,6 +448,7 @@ class Thinker:
         self.capture = int(capture)            # repeticiones consistentes para consolidar una corrección
         self._contra: dict = {}                # contradicciones consistentes pendientes por situación
         self._tags: dict = {}                  # (módulo, contenido, consigna) -> (objetivo, repeticiones)
+        self._jseen: dict = {}                 # estado del juicio -> {contenido: objetivo} (ver `_judge_owns`)
         self._claims: dict = {}                # (módulo, contenido) -> {consigna: [objetivo, episodio, contenido, confirmado]}
         self.replay = int(replay)              # episodios repetidos por respuesta (0 = sin repetición)
         self.replay_size = int(replay_size)
@@ -445,6 +465,7 @@ class Thinker:
         # semillas; con "estricto", 5 de 5 bien. Costo: si el control empieza por pasos
         # intermedios, esos episodios no escriben conocimiento (se aprende más lento).
         self.credit = str(credit)
+        self.emit_credit = bool(emit_credit)   # EMITIR tras HABLAR se acredita como DECIR (ver `_spoke_out`)
         self.doubt = float(doubt)              # certeza perceptiva mínima para aprender de una respuesta
         # explicación perceptiva de un error: "refutadas" (una sola alternativa lleva al
         # objetivo y todas las demás están descartadas por conocimiento establecido) o
@@ -490,6 +511,11 @@ class Thinker:
         # la transitiva («si X no tiene predecesor, SÍ; si no, juzgar NO») que acierta ~96 % con
         # órdenes de 3-4 y falla los SÍ con órdenes de 8. "automatico": la versión anterior
         # (señal siempre visible, sin coincidencia con lo sostenido), como ablación.
+        # Sin memoria episódica no hay relaciones que recorrer al revés: `back` no existe (ni la
+        # acción ni sus señales). Antes las señales sumaban dimensiones al estado igual, y eso
+        # cambiaba el azar inicial del escritor de registros (el acarreo decimal con un registro,
+        # sin memoria, dependía de si `back` estaba encendido).
+        back = back if memory else False
         self._back_match = bool(back) and back not in ("sin_senal", "automatico")
         self._back_auto = back == "automatico"
         # Consultar lo que precedió no borra lo que se tenía en mente: si nada precedió, el foco
@@ -499,6 +525,7 @@ class Thinker:
         # se ven al retroceder, desde el primero de una cadena no se podía seguir (el inverso a
         # través de la arista no observada de un anillo fallaba siempre).
         self._back_keep = back is True
+        self._back_count = True                    # (prueba causal: cuántos predecesores)
         self.back = back if back == "sin_senal" else bool(back)
         if memory and self.back:
             acts.append(BACK)
@@ -507,13 +534,18 @@ class Thinker:
         self.serial = bool(serial) and memory
         # valores por defecto: los de mini-SCAN (composición 2), con la imitación de la trayectoria
         sc = dict(glance=(-3, 0), ctl=(-4, 4), dwell=10, ret=True, gist=False, prior=3.0, xsit=0.3, realign=True,
-                  imitate=3.0, traj=True, beam=2, reuse=1.0, far=0.5)
+                  imitate=3.0, traj=True, beam=2, reuse=1.0, far=0.5, fit_rounds=5)
         sc.update(serial if isinstance(serial, dict) else {})
         self._sc = sc
         self._glances = [r for r in range(int(sc["glance"][0]), int(sc["glance"][1]) + 1) if r != 0] if self.serial else []
+        # recordar@r: decir el significado que las demostraciones del episodio le dan a la palabra a
+        # distancia r del ancla (memoria episódica; ver `demo`)
+        self._recalls = ([0] + self._glances) if self.serial else []
+        self._a_rec = _GLANCE + len(self._glances)
         if self.serial:
             acts += ([RETURN] if sc["ret"] else []) + [_GLANCE + k for k in range(len(self._glances))]
-        self._n_act = (_GLANCE + len(self._glances)) if self.serial else _N_ACTIONS + (1 if self.back else 0)
+            acts += [self._a_rec + k for k in range(len(self._recalls))]
+        self._n_act = (self._a_rec + len(self._recalls)) if self.serial else _N_ACTIONS + (1 if self.back else 0)
         self.actions = np.array(acts)
         # contenido (lo que ve la memoria de largo plazo): foco | registros. El recuerdo no
         # entra: para usarlo hay que copiarlo o llevarlo al foco (acciones del control).
@@ -563,6 +595,8 @@ class Thinker:
             self._o_ser2 = self._o_cls + (self._cw[1] - self._cw[0] + 1) * 2 * (self._sdmax + 1)
             self._o_vis = self._o_ser2 + (self._sdmax + 1) + 2 + 3 + (N if sc["gist"] else 0)
             o = self._o_vis + (N + 2) * 4
+            self._o_epi = o                                # ¿la palabra tiene significado en las demostraciones?
+            o += (self._cw[1] - self._cw[0] + 1) * 2 * (self._sdmax + 1)
         self._o_ser_end = o
         self._mapc = 0
         if self.cogmap:
@@ -625,6 +659,9 @@ class Thinker:
         self._sent: list = []                              # modo serial: la oración que se está leyendo
         self._instr: tuple = ()                            # la última oración completa (la consigna)
         self._ptr = None                                   # puntero persistente (un `_Ptr`) o None
+        self._demos: list = []                             # demostraciones del episodio (ver `demo`)
+        self._ep_mean: dict = {}                           # palabra -> símbolo, según las demostraciones
+        self._Wf = None                                    # pesos rápidos del control (duran el episodio)
         # imitación de la trayectoria entera del episodio (`serial["traj"]`, ver `_traj_step`)
         self._traj = bool(self.serial and sc.get("traj", False))
         self._beam = None                                  # hipótesis de alineación del episodio
@@ -635,6 +672,32 @@ class Thinker:
         self.reset()
 
     # ------------------------------------------------------------------ modo serial
+    def _judge_owns(self, target: int, cue):
+        """¿De quién es el objetivo de una respuesta juzgada (fuera del modo serial)? El juicio ve
+        el estado del proceso, no el contenido: sólo puede ser la causa de objetivos que son función
+        del estado. Devuelve None si el juicio es el módulo candidato, o "contenido" si la evidencia
+        dice que el objetivo depende del contenido que tenía delante: (a) el conocimiento sobre ese
+        contenido ya da el objetivo, (b) tiene una corrección marcada hacia el objetivo (una revisión
+        en curso), o (c) en este mismo estado del juicio otro contenido tuvo otro objetivo. (Sin esto,
+        con el juicio disponible el control pasaba a JUZGAR cuando DECIR fallaba, y el juicio aprendía
+        objetivos de un contenido sobre un estado ciego al contenido: la revisión del conocimiento no
+        llegaba a consolidarse y contenidos sin confirmar dejaban de refutar alternativas.)"""
+        c = getattr(self, "_jc", None)
+        if c is None or not len(c[0]) or self._js is None:
+            return None
+        ck = _key(c)
+        seen = self._jseen.setdefault(_key(self._js), {})
+        prev = dict(seen)
+        seen[ck] = int(target)
+        if self._know(c)[0] == target:
+            return "contenido"
+        tag = self._tags.get((("say", ck), cue))
+        if tag is not None and tag[0] == target:
+            return "contenido"
+        if any(k != ck and t != target for k, t in prev.items()):
+            return "contenido"
+        return None
+
     def _is_ser_state(self, s_idx) -> bool:
         """¿Es un estado de una respuesta serial (sobre el ancla)? Lo serial se activa por episodio:
         con oración leída y `answer(None)`; el resto de las tareas sigue igual que sin la opción."""
@@ -644,11 +707,74 @@ class Thinker:
         return bool(np.any((i >= self.o_ser) & (i < self._o_ser_end)))
 
     def _glance_of(self, a: int) -> int:
-        """Distancia al ancla de la palabra sobre la que dice la acción `a` (DECIR: 0)."""
+        """Distancia al ancla de la palabra sobre la que dice (o recuerda) la acción `a` (DECIR: 0)."""
+        if self._is_recall(a):
+            return self._recalls[a - self._a_rec]
         return 0 if a == SAY else self._glances[a - _GLANCE]
 
     def _is_say(self, a: int) -> bool:
-        return a == SAY or (self.serial and a >= _GLANCE)
+        return a == SAY or (self.serial and _GLANCE <= a < self._a_rec)
+
+    def _is_recall(self, a: int) -> bool:
+        return self.serial and a >= self._a_rec
+
+    def _says_word(self, a: int) -> bool:
+        """DECIR, una mirada o recordar: la respuesta sale de una palabra de la oración."""
+        return self._is_say(a) or self._is_recall(a)
+
+    # ------------------------------------------------------------------ demostraciones del episodio
+    def demo(self, words, outputs):
+        """Una demostración: una instrucción y lo que produjo (los ejemplos de estudio de Lake y
+        Baroni, 2023). Queda en la memoria episódica del episodio: da el significado de una palabra
+        (`_ep_meaning`) y, alineada con la misma búsqueda que `traj`, una trayectoria que el control
+        imita en pesos rápidos que duran el episodio (`_demo_fit`). Con los pesos lentos
+        congelados, lo nuevo del episodio sale de acá."""
+        w = tuple(int(x) for x in words); o = tuple(int(x) for x in outputs)
+        self._demos.append((w, o))
+        if len(w) == 1 and len(o) == 1:                    # la clave más específica: «w ->» sola
+            self._ep_mean[w[0]] = o[0]
+        self._Wf = None                                    # se vuelve a ajustar con todo lo visto
+
+    def _ep_meaning(self, w: int) -> int:
+        return self._ep_mean.get(int(w), -1)
+
+    def _word_at(self, f, r):
+        q = f.p + r
+        return int(f.s[q][0]) if 0 <= q < len(f.s) and len(f.s[q]) else -1
+
+    def _demo_fit(self):
+        """Pesos rápidos del control (imitación en contexto): cada demostración se alinea como una
+        producción serial (la oración de la instrucción, sus salidas y el juicio «terminé» si ya
+        está establecido) y su trayectoria se imita en `_Wf`, que se borra al cerrar el episodio."""
+        if not self.serial or not self._demos:
+            return
+        self._Wf = np.zeros_like(self.Wc)
+        fin = self._fin_symbol()
+        cue, reg, given = 0, self.reg.copy(), frozenset()
+        for _ in range(int(self._sc.get("fit_rounds", 1))):   # repaso de las demostraciones en el episodio
+            for words, outs in self._demos:
+                if len(words) < 2:                         # las de una palabra ya dan el significado
+                    continue
+                sent = tuple((w,) for w in words)
+                beam = [(0.0, _ptr(sent, 0), [], {})]
+                for t in list(outs) + ([fin] if fin >= 0 else []):
+                    new = self._align_answer(int(t), beam, ((beam[0][1],), cue, reg, given, ()),
+                                             int(self._sc.get("beam", 4)))
+                    if not new:
+                        break
+                    beam = new
+                best = min(beam, key=lambda h: h[0])
+                if best[2]:
+                    self._teach_control([best[2]], fast=True)
+
+    def _fin_symbol(self) -> int:
+        """Lo que el juicio del modo serial da por establecido («terminé»), o -1."""
+        if self.judge is None:
+            return -1
+        f = _ptr(((0,),), 0)
+        js = self._base(self._state(0, -1, 0, f, _NONE, frozenset()))
+        o, sure = self._sim("judge", js)
+        return int(o) if sure else -1
 
     def _glance_content(self, f: _Ptr, r: int):
         """Contenido de DECIR en modo serial: la palabra que está a distancia `r` del ancla, sola
@@ -706,6 +832,12 @@ class Thinker:
         v = min(max(f.vis[p] if p < len(f.vis) else 1, 1), 4) - 1
         w = int(f[0]) if len(f) else N
         out += [self._o_vis + w * 4 + v, self._o_vis + (N + 1) * 4 + v]
+        if self._ep_mean:                                  # ¿cada palabra tiene significado en las demostraciones?
+            for r in range(c0, c1 + 1):                    # (una clase de palabra del episodio, como `cls`)
+                q = p + r
+                if 0 <= q < n and len(s[q]):
+                    has = int(self._ep_meaning(int(s[q][0])) >= 0)
+                    out.append(self._o_epi + ((r - c0) * 2 + has) * D1 + d)
         return out
 
     def _xs_count(self, sent, targets):
@@ -753,7 +885,12 @@ class Thinker:
         respuesta más en esa posición) o, con una oración nueva, su principio. La oración es la
         última que se leyó (`_instr`, se arma en `observe`)."""
         if self._ptr is None or self._ptr.s is not self._instr:
+            if self._beam:                                 # (traj) otra oración: cierra el tramo de la anterior
+                best = min(self._beam, key=lambda h: h[0])
+                self._traj_done.append(best[2]); self._traj_seen = best[3]; self._beam = None
             self._ptr = _ptr(self._instr, 0)
+            if self._demos and self._Wf is None:           # imitación en contexto de las demostraciones
+                self._demo_fit()
         return self._ptr
 
     def _traj_step(self, target: int):
@@ -812,7 +949,7 @@ class Thinker:
             cost, _, kind, focus, i, recall, last, clock, path = heapq.heappop(heap)
             if kind == "s":
                 a = last
-                said = _said(focus, focus.p + self._glance_of(a)) if self._is_say(a) else focus.said
+                said = _said(focus, focus.p + self._glance_of(a)) if self._says_word(a) else focus.said
                 nf = _ptr(focus.s, focus.p, focus.d + 1, focus.ret, focus.vis, said)
                 key = (nf.p, nf.d, nf.ret, nf.vis, nf.said)
                 if key not in out:                         # (sale en orden de costo: el primero es el mejor)
@@ -823,7 +960,7 @@ class Thinker:
             n += 1; self.expanded += 1
             bk = rbk(focus)
             s = self._state(cue, last, clock, focus, recall, given, reg, None, prev, bk, mapc)
-            allowed = self._allowed(clock, focus)
+            allowed = self._allowed(clock, focus, events)
             q = (1.0 - self.epsilon) * self._policy(*s, allowed) + self.epsilon / len(allowed)
             c = self._content(focus, reg=reg)
             forced = beam[i][3].get(s[0].tobytes()) if self.reactive else None
@@ -845,7 +982,7 @@ class Thinker:
                 if self.reliability:
                     ok, n_try = self.rel.get((s[0].tobytes(), a), (0, 0))
                     cst -= self.reliability * float(np.log((ok + 1.0) / (n_try + 2.0)))
-                if isinstance(focus, _Ptr) and self._is_say(a):
+                if isinstance(focus, _Ptr) and self._says_word(a):
                     r = self._glance_of(a)
                     cst += reuse * min(focus.said[focus.p + r], 1) + far * abs(r)
                 heapq.heappush(heap, (cst, next(tie), "s", focus, i, None, a, clock, step))
@@ -862,7 +999,7 @@ class Thinker:
             L = "1-2" if n <= 3 else "3-4" if n <= 5 else "5-8" if n <= 9 else "9-16" if n <= 17 else "17+"
             st = self.traj_stats
             for k, v in (("episodios", 1), ("episodios con el haz vacío", int(dead > 0)), ("veces que se vació", dead),
-                         ("respuestas", n), ("respuestas imitadas", sum(sum(int(a) == JUDGE or self._is_say(int(a))
+                         ("respuestas", n), ("respuestas imitadas", sum(sum(int(a) == JUDGE or self._says_word(int(a))
                                                                             for _, _, a in sg) for sg in segs))):
                 st[(k, L)] = st.get((k, L), 0) + v
             for sg in segs:
@@ -898,6 +1035,7 @@ class Thinker:
             self._xs_count(self._instr, self._xs_ep)
         self._xs_ep = set()
         self._sent = []; self._instr = (); self._ptr = None   # modo serial
+        self._demos = []; self._ep_mean = {}; self._Wf = None
         self._ser_ep = False
         self.say.reset_context()
         if self.judge is not None:
@@ -958,7 +1096,8 @@ class Thinker:
             idx += [self.o_prev + i for i in self._prev_code(focus, prev)]
         seen = self.back is True and back is not None and (self._back_auto or last == BACK)
         if seen:                                           # (ver `__init__`: se consulta al retroceder)
-            idx.append(self.o_back + min(len(back[0]), 2))
+            if self._back_count:
+                idx.append(self.o_back + min(len(back[0]), 2))
             if self._back_match and hold:                  # ¿el predecesor es lo sostenido?
                 idx.append(self.o_back + 3 + int(self._best(back) in hold))
             if isinstance(focus, _Stay):                   # la consulta no devolvió nada: el foco quedó
@@ -1030,10 +1169,21 @@ class Thinker:
             return tuple(focus) + tuple(t for t in item if t not in focus), hold
         return focus, _held(item, i)
 
-    def _allowed(self, clock, focus=None):
+    def _allowed(self, clock, focus=None, events=None):
         """Acciones posibles. En modo serial, el puntero no sigue pasado el final ni retrocede o
-        vuelve desde el principio (no hay adónde ir), y sólo se mira a palabras de la oración."""
+        vuelve desde el principio (no hay adónde ir), y sólo se mira a palabras de la oración.
+        Fuera del modo serial, RETROCEDER sólo sobre un foco que está en el mapa del episodio
+        (`events`; por defecto, la memoria episódica actual) y que no salió de un RETROCEDER
+        fallido: sin mapa no hay relación que recorrer al revés. Sin esta regla, RETROCEDER
+        sin nada que consultar era un paso vacío que sólo cambiaba el estado, y el control lo
+        usaba como contador (C4: HABLAR, RETROCEDER, DECIR, sin memoria episódica) y la
+        búsqueda explicaba con él caminos que un control reactivo no distingue de otra forma
+        (en bloques en orden inverso: C1 0.35-0.49, C4 hasta 0.00 en una semilla)."""
         acts = self.actions
+        if self.back and focus is not None and not isinstance(focus, _Ptr) and BACK in acts:
+            evs = events if events is not None else (self.fast.events if self.fast is not None else ())
+            if isinstance(focus, _Stay) or not _in_map(evs, focus):
+                acts = acts[acts != BACK]
         if isinstance(focus, _Ptr):
             n, p = len(focus.s), focus.p
             if p >= n:                                     # pasado el final no hay qué seguir ni qué decir
@@ -1041,8 +1191,12 @@ class Thinker:
             if p <= 0:
                 acts = acts[(acts != BACK) & (acts != RETURN)]
             if self._glances:                              # sólo miradas a palabras de la oración
-                acts = acts[[a < _GLANCE or 0 <= p + self._glances[a - _GLANCE] < n for a in acts]]
-        elif self.serial:                                  # miradas y VOLVER sólo sobre la oración
+                acts = acts[[a < _GLANCE or a >= self._a_rec or 0 <= p + self._glances[a - _GLANCE] < n
+                             for a in acts]]
+            # recordar sólo una palabra que las demostraciones del episodio definen
+            acts = acts[[a < self._a_rec or self._ep_meaning(self._word_at(focus, self._recalls[a - self._a_rec])) >= 0
+                         for a in acts]]
+        elif self.serial:                                  # miradas, recordar y VOLVER sólo sobre la oración
             acts = acts[(acts < _GLANCE) & (acts != RETURN)]
         if clock >= self.max_steps:
             return acts[(acts != FOLLOW) & (acts != SPEAK) & (acts != BACK) & (acts != RETURN)]
@@ -1054,7 +1208,12 @@ class Thinker:
     # ------------------------------------------------------------------ TD(lambda)
     def _update(self, delta: float):
         step = self.lr * self._ctl_gain * delta          # (ganancia: conjuntos de tareas y moduladores)
-        if self._td_actor:
+        if self._td_actor and not (self._traj and self._ser_ep):
+            # (en un episodio serial con `traj`, el crédito del control lo da la alineación, que
+            # sabe qué pasos fueron correctos; la traza de TD reparte el castigo de una acción
+            # explorada, como COPIAR o EMITIR sobre el ancla, entre las decisiones correctas de las
+            # respuestas anteriores. Con COPIAR disponible, mini-SCAN caía de 1.00 / 0.995 / 1.00 a
+            # 0.895 / 0.971 / 1.00; sin el actor por TD en esos episodios, 1.00 en la semilla 0.)
             self.Wc += step * self.Ec
         self.Wr += step * self.Er; self.wv += step * self.ev
         if self._decay_td and self.decay and delta:
@@ -1076,7 +1235,10 @@ class Thinker:
         return p / p.sum()
 
     def _policy(self, s_idx, s_val, allowed):
-        return self._softmax(self.Wc[allowed][:, s_idx] @ s_val)
+        z = self.Wc[allowed][:, s_idx] @ s_val
+        if self._Wf is not None:                           # pesos rápidos del episodio (demostraciones)
+            z = z + self._Wf[allowed][:, s_idx] @ s_val
+        return self._softmax(z)
 
     def _decide(self, s_idx, s_val, allowed, explore):
         """Cierra la transición anterior (TD) y elige la acción de control."""
@@ -1214,9 +1376,24 @@ class Thinker:
         a = self._path[-1] if self._path else -1
         if self._is_say(a):
             return self.M.predict(("say", _key(self._cf)))[1]
+        if self._spoke_out():                              # lo emitido lo dijo el conocimiento
+            return self.M.predict(("say", _key(self._consults[-1][0])))[1]
         if a == JUDGE:
             return self.M.predict(("judge", _key(self._js)))[1]
         return True
+
+    def _spoke_out(self) -> bool:
+        """¿La respuesta fue EMITIR justo después de HABLAR? Entonces respondió el conocimiento:
+        lo emitido es lo que dijo la última consulta, y el crédito es el de DECIR sobre ese
+        contenido. Antes ese camino no tenía módulo responsable (con `credit="estricto"` sólo se
+        corregía si el último paso era DECIR): un control que convergía a HABLAR, EMITIR dejaba el
+        conocimiento sin corregir para siempre. En bloques en orden inverso, la semilla 3 de la
+        base: C0 aprende f por ese camino, 152 errores sin corrección y f nunca reemplaza el f∘f
+        que C4 había consolidado antes (C0 0.61, C4 0.06; con el crédito, 1.00 y 1.00). Fuera del
+        modo serial (ahí lo emitido es del ancla) y sólo con `emit_credit` (False: ablación)."""
+        p = self._path
+        return (self.emit_credit and not self._ser_ep and len(p) >= 2 and p[-1] == EMIT
+                and p[-2] == SPEAK and bool(self._consults))
 
     def _m_outcome(self, mod, c, ok):
         """El modelo interno registra la consecuencia de lo que el módulo respondió."""
@@ -1459,6 +1636,8 @@ class Thinker:
             out = int(self.say.forward((c_idx, c_val)))
             self._observe_self("say", (c_idx, c_val), out)
             self._cf = (c_idx, c_val)
+        elif self._is_recall(a):                           # lo que las demostraciones del episodio dan a esa palabra
+            out = self._ep_meaning(self._word_at(focus, self._glance_of(a)))
         elif a == COPY:
             used.append(self.fast.certainty(focus))
             out = self._best(recall)
@@ -1469,6 +1648,7 @@ class Thinker:
             out = int(self.judge.forward(js))
             self._observe_self("judge", js, out)
             self._js = js
+            self._jc = (c_idx, c_val)                         # el contenido que tenía delante (no lo ve el juicio)
         # certeza de lo que usó esta respuesta: la pregunta, lo recuperado y los registros
         # que leyó; los que escribe ahora heredan la de la pregunta y lo recuperado
         seen = min([float(certainty)] + used)
@@ -1480,7 +1660,7 @@ class Thinker:
         self._ls = (s_idx, s_val)                          # estado de la última decisión
         self._out = out
         if isinstance(focus, _Ptr):                        # el ancla queda donde respondió
-            said = _said(focus, focus.p + self._glance_of(a)) if self._is_say(a) else focus.said
+            said = _said(focus, focus.p + self._glance_of(a)) if self._says_word(a) else focus.said
             self._ptr = _ptr(focus.s, focus.p, focus.d + 1, focus.ret, focus.vis, said)
         return out
 
@@ -1557,7 +1737,7 @@ class Thinker:
                         # realineación (modo serial): corregido, el Thinker sigue desde donde lo habría
                         # dejado el camino que explica el objetivo, no desde donde se equivocó
                         a_ = paths[0][-1][2]
-                        said = _said(f, f.p + self._glance_of(a_)) if self._is_say(a_) else f.said
+                        said = _said(f, f.p + self._glance_of(a_)) if self._says_word(a_) else f.said
                         self._ptr = _ptr(f.s, f.p, f.d + 1, f.ret, f.vis, said)
             elif not wrong and self.hindsight and self.model != "perfecto" and not self._reliable():
                 # acertó, pero con una respuesta que el modelo interno no da por fiable: el
@@ -1580,6 +1760,11 @@ class Thinker:
                 if self._is_say(last):                      # (modo serial: una mirada es DECIR)
                     last = SAY
                 refresh = False
+                if self._spoke_out():
+                    # EMITIR justo después de HABLAR responde con lo que acaba de decir el
+                    # conocimiento: esa consulta es la final, no un eslabón (ver `_spoke_out`)
+                    self._cf = self._consults[-1][0]
+                    last = SAY; refresh = True
                 n_think = sum(1 for a in self._path if a not in (FOCUS, HOLD))
                 if self.credit == "percepcion" and wrong and (n_think > 1 or last != SAY):
                     focus0 = self._q[0][0] if not self.gate else ()
@@ -1612,11 +1797,19 @@ class Thinker:
                         else:
                             conflict = self._correct("say", self._cf, target, cue, ep, refresh)
                     elif not xs or (cause is not None and _key(self._content((cause,))) == _key(self._cf)):
+                        if refresh:
+                            self.say.forward(self._cf)
                         self.say.teach(target)
                         self.kver += 1
                         self._confirm("say", self._cf, target, cue, ep)
                     if self.R:                              # si el conocimiento está protegido, la sospecha
                         self._hindsight(target)             # recae justamente en lo que leyó de los registros
+                elif last == JUDGE and not self._ser_ep and self._judge_owns(target, cue) is not None:
+                    # el objetivo depende del contenido, que el juicio no ve: la causa es el
+                    # conocimiento sobre el contenido (ver `_judge_owns`)
+                    c_ = self._jc
+                    if wrong and not reg_only and self._know(c_)[0] != target:
+                        conflict = self._correct("say", c_, target, cue, ep, True)
                 elif last == JUDGE:
                     if wrong:
                         if not xs or self._xs_process(target):
@@ -1930,6 +2123,9 @@ class Thinker:
             if isinstance(focus, _Ptr):
                 c = self._glance_content(focus, self._glance_of(a))
             return self._sim("say", c, over)
+        if self._is_recall(a):                             # (memoria episódica: se da por fiable)
+            o = self._ep_meaning(self._word_at(focus, self._glance_of(a)))
+            return o, o >= 0
         if a == COPY:
             return self._best(recall), True
         if a == EMIT:
@@ -2000,23 +2196,37 @@ class Thinker:
             rbk = lambda f: None  # noqa: E731
         mapc = self._map_of(events)
         if self.search == "amplitud":
-            return self._search_bfs(target, items, cue, reg, given, rec, over, refute, prev, rbk, mapc)
+            return self._search_bfs(target, items, cue, reg, given, rec, over, refute, prev, rbk, mapc, events)
         tie = itertools.count()
-        # nodo: (costo, desempate, tipo, foco, sostén, recuerdo, última, reloj/ítem, camino)
+        # nodo: (costo, desempate, tipo, foco, sostén, recuerdo, última, reloj/ítem, camino,
+        # focos ya recorridos en el camino)
         if self.gate:
-            heap = [(0.0, next(tie), "g", (), frozenset(), None, -1, 0, [])]
+            heap = [(0.0, next(tie), "g", (), frozenset(), None, -1, 0, [], frozenset())]
         else:
             f0 = items[0]
-            heap = [(0.0, next(tie), "t", f0, given, rec(f0), -1, 0, [])]
+            heap = [(0.0, next(tie), "t", f0, given, rec(f0), -1, 0, [], frozenset([_fkey(f0)]))]
         n = 0
+        closed: dict = {}                                  # (estado, foco, sostén) expandido -> menor reloj
         while heap and n < self.budget:
-            cost, _, kind, focus, hold, recall, last, clock, path = heapq.heappop(heap)
+            cost, _, kind, focus, hold, recall, last, clock, path, seen = heapq.heappop(heap)
             if kind == "s":                                # se sacó una solución: es la más probable
                 self._sol_focus = focus                    # (dónde terminó: ver la realineación en `feedback`)
                 return [path]
             if kind == "r":                                # refutación: el desenlace más probable
                 sure, out = recall
                 return [path] if sure and out != target else None
+            if kind == "t":
+                bk = rbk(focus)
+                s = self._state(cue, last, clock, focus, recall, hold, reg, over, prev, bk, mapc)
+                kf = _fkey(focus)
+                if kf is not None:
+                    # el mismo nodo ya se expandió por un camino más barato y con no más pasos
+                    # (p. ej. RETROCEDER sin predecesor y después SEGUIR llega al mismo estado que
+                    # SEGUIR): lo que sigue de él es igual o menos y más caro; no gasta presupuesto
+                    node = (s[0].tobytes(), kf, hold)
+                    if closed.get(node, self.max_steps + 1) <= clock:
+                        continue
+                    closed[node] = min(clock, closed.get(node, clock))
             n += 1; self.expanded += 1
             if kind == "g":                                # compuerta del ítem `clock`
                 s = self._gate_state(cue, last, focus, hold, items[clock], prev)
@@ -2027,13 +2237,11 @@ class Thinker:
                     step = path + [(s, _GATE, a)]
                     cst = cost - float(np.log(q[k]))
                     if clock + 1 < len(items):
-                        heapq.heappush(heap, (cst, next(tie), "g", f, h, None, a, clock + 1, step))
+                        heapq.heappush(heap, (cst, next(tie), "g", f, h, None, a, clock + 1, step, seen))
                     else:
-                        heapq.heappush(heap, (cst, next(tie), "t", f, h, rec(f), a, 0, step))
+                        heapq.heappush(heap, (cst, next(tie), "t", f, h, rec(f), a, 0, step, seen | {_fkey(f)}))
                 continue
-            bk = rbk(focus)
-            s = self._state(cue, last, clock, focus, recall, hold, reg, over, prev, bk, mapc)
-            allowed = self._allowed(clock, focus)
+            allowed = self._allowed(clock, focus, events)
             q = (1.0 - self.epsilon) * self._policy(*s, allowed) + self.epsilon / len(allowed)
             c = self._content(focus, reg=reg)
             forced = self._forced(s, path)
@@ -2045,21 +2253,29 @@ class Thinker:
                 cst = cost - float(np.log(q[k]))
                 if a in _INTERNAL:
                     for f in self._successors(a, focus, recall, c, over, bk):
-                        heapq.heappush(heap, (cst, next(tie), "t", f, hold, rec(f), a, clock + 1, step))
+                        kf = _fkey(f)
+                        if a in _MOVES and kf is not None and kf in seen:
+                            # un recorrido que vuelve a un foco del mismo camino (SEGUIR y RETROCEDER
+                            # de ida y vuelta, o RETROCEDER otra vez sin predecesor) es un ciclo: no
+                            # explica nada que el camino sin el ciclo no explique y, con RETROCEDER,
+                            # gastaba el presupuesto (ver `_fkey`)
+                            continue
+                        heapq.heappush(heap, (cst, next(tie), "t", f, hold, rec(f), a, clock + 1, step,
+                                              seen | {kf}))
                 else:
                     out, sure = self._outcome(a, focus, recall, c, s, over)
                     if refute:
-                        heapq.heappush(heap, (cst, next(tie), "r", focus, hold, (sure, out), a, clock, step))
+                        heapq.heappush(heap, (cst, next(tie), "r", focus, hold, (sure, out), a, clock, step, seen))
                     elif sure and out == target:
                         if self.reliability:
                             ok, n_try = self.rel.get((s[0].tobytes(), a), (0, 0))
                             cst -= self.reliability * float(np.log((ok + 1.0) / (n_try + 2.0)))
-                        if isinstance(focus, _Ptr) and self._is_say(a) and self._sc.get("reuse", 0.0):
+                        if isinstance(focus, _Ptr) and self._says_word(a) and self._sc.get("reuse", 0.0):
                             # correspondencia uno a uno como sesgo declarado de la explicación: decir
                             # otra vez una palabra que ya se dijo en esta producción cuesta más
                             q_ = focus.p + self._glance_of(a)
                             cst += self._sc["reuse"] * min(focus.said[q_], 1)
-                        heapq.heappush(heap, (cst, next(tie), "s", focus, hold, None, a, clock, step))
+                        heapq.heappush(heap, (cst, next(tie), "s", focus, hold, None, a, clock, step, seen))
         return None
 
     def _forced(self, s, path):
@@ -2077,7 +2293,7 @@ class Thinker:
         return None
 
     def _search_bfs(self, target, items, cue, reg, given, rec, over, refute=False, prev=None,
-                    rbk=lambda f: None, mapc=None):
+                    rbk=lambda f: None, mapc=None, events=()):
         if self.gate:                                       # la compuerta, enumerada
             roots = [((), frozenset(), -1, [])]
             for i, it in enumerate(items):
@@ -2097,7 +2313,7 @@ class Thinker:
                 self.expanded += 1
                 bk = rbk(focus)
                 s = self._state(cue, last, clock, focus, recall, hold, reg, over, prev, bk, mapc)
-                allowed = self._allowed(clock, focus)
+                allowed = self._allowed(clock, focus, events)
                 c = self._content(focus, reg=reg)
                 forced = self._forced(s, path)
                 for a in allowed:
@@ -2119,7 +2335,7 @@ class Thinker:
                 break
         return None
 
-    def _teach_control(self, paths):
+    def _teach_control(self, paths, fast: bool = False):
         """Corrige el control hacia las secuencias que habrían funcionado (regla delta local,
         repartida entre los caminos)."""
         w0 = self.lr * self._ctl_gain / len(paths)
@@ -2128,7 +2344,31 @@ class Thinker:
             for (s_idx, s_val), allowed, a in path:
                 p = self._policy(s_idx, s_val, allowed)
                 g = -p; g[list(allowed).index(a)] += 1.0
-                self.Wc[allowed[:, None], s_idx[None, :]] += w * g[:, None] * s_val[None, :]
+                W = self._Wf if fast else self.Wc
+                if fast:                                   # (ver `_abstract`)
+                    keep = self._abstract(s_idx)
+                    s_idx, s_val = s_idx[keep], s_val[keep]
+                W[allowed[:, None], s_idx[None, :]] += w * g[:, None] * s_val[None, :]
+
+    def _abstract(self, s_idx):
+        """Qué entradas del estado aprenden los pesos rápidos: no la identidad de las palabras que
+        las demostraciones definen (las primitivas del episodio son variables: lo que se aprende de
+        «dax fep» tiene que valer para «zup fep»), sí la de las demás (las palabras de función, que
+        llevan la regla), la clase de cada palabra y el resto del estado."""
+        i = np.asarray(s_idx) % self.D_base
+        keep = np.ones(len(i), dtype=bool)
+        if not self._ep_mean:
+            return keep
+        N, D1 = self.N, self._sdmax + 1
+        word = (i >= self.o_ser) & (i < self._o_cls)
+        t = ((i - self.o_ser) // D1) % (N + 1)
+        vis = (i >= self._o_vis) & (i < self._o_vis + N * 4)
+        tv = (i - self._o_vis) // 4
+        for k in np.flatnonzero(word | vis):
+            w = int(t[k] if word[k] else tv[k])
+            if w < N and self._ep_meaning(w) >= 0:
+                keep[k] = False
+        return keep
 
     # ------------------------------------------------------------------ mapa cognitivo
     def _judge_candidate(self, target, cue, ep):
@@ -2221,7 +2461,7 @@ class Thinker:
             while True:
                 bk = rbk(focus)
                 s = self._state(cue, last, clock, focus, recall, hold, reg, None, prev, bk, mapc)
-                allowed = self._allowed(clock, focus)
+                allowed = self._allowed(clock, focus, events)
                 p = self._policy(*s, allowed)
                 j = int(np.argmax(p)); conf = min(conf, float(p[j]))
                 a = int(allowed[j])
@@ -2307,4 +2547,5 @@ class Thinker:
 
     def action_names(self) -> tuple:
         """Nombre de cada acción por su índice (con `serial`, las miradas: «decir@-1», ...)."""
-        return _ALL_NAMES[:min(len(_ALL_NAMES), self._n_act)] + tuple(f"decir@{r:+d}" for r in self._glances)
+        return (_ALL_NAMES[:min(len(_ALL_NAMES), self._n_act)] + tuple(f"decir@{r:+d}" for r in self._glances)
+                + tuple(f"recordar@{r:+d}" for r in self._recalls))

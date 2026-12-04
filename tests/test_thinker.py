@@ -189,12 +189,27 @@ def test_chains_generalize_without_clock_or_lookahead():
 
 
 def test_search_is_bounded_by_budget():
+    """El presupuesto es por búsqueda: cada búsqueda retrospectiva expande a lo sumo `budget`
+    nodos. La repetición (Dyna) es aparte: a lo sumo `replay` búsquedas más por respuesta, así
+    que una respuesta cuesta a lo sumo budget x (1 + replay) nodos. (Antes el test pedía
+    `budget` por episodio, que la red nunca garantizó: se cumplía porque sin RETROCEDER las
+    búsquedas casi no fallaban y no había nada que repetir.)"""
     rng = np.random.default_rng(6)
     net = Thinker(32, memory=True, speak=True, max_steps=10, budget=8, seed=6)
+    orig = net._search
+    per_search = []
+
+    def search(*a, **k):
+        before = net.expanded
+        out = orig(*a, **k)
+        per_search.append(net.expanded - before)
+        return out
+    net._search = search
     for _ in range(200):
         before = net.expanded
         _chain_episode(net, rng, True, int(rng.integers(1, 4)))
-        assert net.expanded - before <= 8
+        assert net.expanded - before <= 8 * (1 + net.replay)
+    assert per_search and max(per_search) <= 8
 
 
 def test_consistent_knowledge_survives_one_contradiction():
@@ -533,3 +548,50 @@ def test_input_credit_can_blame_what_was_bound_before_the_question():
     assert th.answer(1) == 13
     th.feedback(target=17, alternatives=[[2]])
     assert th.input_credit == [((1, 0), 17)] and th.blamed_inputs == 1
+
+
+# ---------------------------------------------------------------- una sola red: el juicio disponible
+def test_with_judge_available_consistent_contradiction_still_revises_knowledge():
+    """Con el juicio disponible, el control pasa a JUZGAR cuando DECIR falla; el juicio no ve el
+    contenido y no se le atribuye un objetivo que depende de él (`_judge_owns`): la corrección
+    sigue yendo al conocimiento sobre el contenido y la revisión se consolida."""
+    net = Thinker(16, seed=9, judge=True)
+    for _ in range(6):
+        for x in range(4):
+            net.reset(); net.answer(x); net.feedback(target=x + 8)
+    x = (np.array([1]), np.ones(1, dtype=np.float32))
+    for target in (2, 5, 3):
+        net.reset(); net.answer(1); net.feedback(target=target)
+    assert net.say.peek(x) == 9
+    for _ in range(12):
+        net.reset(); net.answer(1); net.feedback(target=4)
+    assert net.say.peek(x) == 4
+
+
+def test_with_judge_available_input_credit_names_the_misperceived_slot():
+    th = _mod_sum_thinker(judge=True)
+    th.reset()
+    assert th.answer((8, 13)) == 1
+    th.feedback(target=6, alternatives=[[3, 5], []])
+    assert th.input_credit == [(0, 3)] and th.blamed_inputs == 1
+
+
+def test_emit_after_speak_is_credited_to_the_knowledge_that_spoke():
+    """EMITIR justo después de HABLAR responde con lo que dijo el conocimiento: un error se
+    corrige en ese conocimiento como si hubiera sido DECIR. Sin ese crédito (la versión
+    anterior), un control que responde por ese camino deja el conocimiento sin corregir."""
+    def run(emit_credit):
+        net = Thinker(8, memory=True, speak=True, seed=0, emit_credit=emit_credit)
+        net.Wc[SPEAK, net.o_last + 0] = 50.0                   # al empezar: HABLAR
+        net.Wc[EMIT, net.o_last + 1 + SPEAK] = 50.0           # después de HABLAR: EMITIR
+        for _ in range(12):
+            net.reset()
+            out = net.answer(3)
+            net.feedback(target=5)
+        assert list(net._path) == [SPEAK, EMIT]
+        return out, net._know(net._content((3,)))
+    out, (know, sure) = run(True)
+    assert out == 5 and know == 5 and sure
+    out, (know, sure) = run(False)
+    assert out != 5 and not sure
+

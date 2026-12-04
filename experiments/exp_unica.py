@@ -33,6 +33,7 @@ def sistemas() -> dict:
     out["back_sin_senal"] = dict(BASE, back="sin_senal")         # causal: la acción sin la señal de predecesores
     out["back_sin_coincidencia"] = dict(BASE, back=True, _post=dict(_back_match=False))   # causal
     out["back_sin_quedarse"] = dict(BASE, back=True, _post=dict(_back_keep=False))        # causal
+    out["back_sin_conteo"] = dict(BASE, back=True, _post=dict(_back_count=False))         # causal
     out["R3"] = dict(BASE, prev_io=True, back=True, cogmap=True, modulators=True)
     out["R3+ts"] = dict(out["R3"], task_sets=True)
     out["todo"] = dict(TODO)
@@ -84,7 +85,7 @@ def causa_back(semillas, n: int):
         orig_allowed = T.Thinker._allowed
         for cond in ("normal", "sin_back"):
             if cond == "sin_back":
-                T.Thinker._allowed = lambda self, clock, focus=None: (lambda a: a[a != T.BACK])(orig_allowed(self, clock, focus))
+                T.Thinker._allowed = lambda self, *a, **k: (lambda x: x[x != T.BACK])(orig_allowed(self, *a, **k))
             try:
                 for nombre, fn in ev:
                     r2 = np.random.default_rng(5000 + s)
@@ -104,11 +105,14 @@ def main():
     ap.add_argument("--sistemas", default="")
     ap.add_argument("--planes", default="mezclada,bloques,inverso")
     ap.add_argument("--salida", default="unica_choques", help="nombre de los archivos en results/ (uno por proceso)")
+    ap.add_argument("--extra", default="", help='opciones del Thinker sumadas a todos los sistemas, en JSON (p. ej. {"budget": 256})')
     a = ap.parse_args()
     sem = [int(x) for x in a.semillas.split(",")]
     if a.grupo == "causa_back":
         return causa_back(sem, a.n)
     todos = sistemas()
+    if a.extra:
+        todos = {k: dict(v, **json.loads(a.extra)) for k, v in todos.items()}
     elegidos = [s for s in a.sistemas.split(",") if s] or list(todos)
     partes = RESULTS / f"{a.salida}.parts.json"
     hechas = json.loads(partes.read_text()) if partes.exists() else {}

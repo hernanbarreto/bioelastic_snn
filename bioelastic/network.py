@@ -124,6 +124,9 @@ class BioElasticNet:
         self.rng = np.random.default_rng(seed)
         self.layer = ElasticLayer(self.N * self.context, **(layer or {}))
         self.readout = Readout(n_outputs, **(readout or {}))
+        # lo que cada neurona ocupa fuera de la capa, para el tope por memoria (`max_neurons="memoria"`):
+        # su columna de la lectura (float32 por clase y los contadores por entrada)
+        self.layer.extra_bytes = 4 * int(n_outputs) + 24
         self.layer.on_add = self._on_add
         self.layer.on_remove = self._on_remove
         self.layer.group_of = lambda: self.readout.preferred(np.arange(self.layer.n))
@@ -146,6 +149,8 @@ class BioElasticNet:
         #   due, gap, fail, ok, tests   calendario y resultado del autoexamen (Cortex)
         #   m, m_t  último margen del sistema lento al reactivarlo, y cuándo (sueño)
         self.episodic = bool(episodic)
+        if self.episodic:                   # la huella episódica: la volea entera (uint8) y sus campos
+            self.layer.extra_bytes += self.layer.D + sum(np.dtype(dt).itemsize for _, dt in self._EP_FIELDS)
         self.episodes = np.zeros((0, self.layer.D), dtype=np.uint8) if self.episodic else None
         self.ep = {name: np.zeros(0, dtype=dt) for name, dt in self._EP_FIELDS} if self.episodic else None
         self.context_tag = 0

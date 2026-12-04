@@ -456,6 +456,16 @@ def build(spec: str):
                 kw["iters"] = int(kv["iters"])
             return lambda s: cls(s, **kw)
         return lambda s: cls(s, size=size)
+    agent, cfg = cortex_spec(spec)
+    return lambda s: agent(s, **cfg)
+
+
+def cortex_spec(spec: str):
+    """(clase del agente, configuración de `Cortex`) de un nombre «base+mod+mod=valor» con
+    base d1, d2 o c2 (ver `build`). Lo usan los experimentos que arman la red con otra
+    forma de entrada o con otro número de salidas (p. ej. exp_split_cifar.py)."""
+    base, *mods = spec.split("+")
+    kv = dict((m.split("=") + [None])[:2] for m in mods)
     cfg = BASES[base]
     layer, readout, area, top, head = {}, {}, {}, {}, {}
     agent = CortexAgent
@@ -537,7 +547,7 @@ def build(spec: str):
         else:
             raise ValueError(f"modificador desconocido: {m}")
     cfg = _with(cfg, head=head, layer=layer, readout=readout, area=area, **top)
-    return lambda s: agent(s, **cfg)
+    return agent, cfg
 
 
 # ====================================================================== evaluación

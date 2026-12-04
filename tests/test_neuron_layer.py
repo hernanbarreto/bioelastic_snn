@@ -125,3 +125,27 @@ def test_homeostasis_raises_threshold_of_frequent_winner():
     for _ in range(1000):
         layer.tick()
     assert layer.thresholds()[0] == pytest.approx(0.5, abs=1e-3)   # decae al valor base
+
+
+def test_memory_cap_comes_from_available_memory(monkeypatch):
+    """`max_neurons="memoria"`: el tope es la parte `memory_fraction` de la memoria disponible
+    dividida por lo que ocupa cada neurona (capa + lectura, por dos por el crecimiento); se
+    recalcula al llegarle y nunca baja de las neuronas vivas."""
+    from bioelastic import BioElasticNet
+    from bioelastic import layer as LY
+    free = [10_000_000]
+    monkeypatch.setattr(LY, "available_memory", lambda: free[0])
+    net = BioElasticNet(32, 4, layer=dict(max_neurons="memoria", fan_in=8))
+    L = net.layer
+    per = L.bytes_per_neuron()
+    assert per == 2 * (8 * 8 + sum(getattr(L, n).itemsize for n in L._STATS) + 1 + 4 * 4 + 24)
+    assert L.limit() == int(0.5 * free[0] // per)
+    free[0] = 4 * per                                     # poca memoria: tope 2 neuronas
+    L._mem_cap = None
+    rng = np.random.default_rng(0)
+    for _ in range(40):
+        x = rng.random(32).astype(np.float32)
+        net.forward((np.arange(32), x / np.linalg.norm(x))); net.teach(int(rng.integers(4)))
+    assert L.n == 2 and L.limit() == 2 and L.created > 2      # reclutar exigió desalojar
+    with pytest.raises(ValueError):
+        BioElasticNet(32, 4, layer=dict(max_neurons="mucha"))

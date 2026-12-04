@@ -78,12 +78,13 @@ def test_the_control_sees_the_order_and_the_knowledge_sees_single_words():
 
 def test_serial_off_keeps_the_previous_layout():
     """Sin la opción, la disposición del contenido, del estado y de las acciones es la de antes
-    (números de v0.3-dev 8c85da2, con los valores por defecto y con las opciones de R3)."""
-    for kw, (dc, ds, na) in ((dict(memory=True, judge=True), (10, 22, 8)),
+    (números de v0.3-dev 8c85da2, con los valores por defecto de entonces, back apagado, y con las
+    opciones de R3)."""
+    for kw, (dc, ds, na) in ((dict(memory=True, judge=True, back=False), (10, 22, 8)),
                             (dict(memory=True, judge=True, back=True), (10, 29, 9)),
                             (dict(memory=True, judge=True, prev_io=True, back=True, cogmap=True, modulators=True),
                              (10, 198, 9)),
-                            (dict(n_cues=2, memory=True, registers=2), (14, 81, 8))):
+                            (dict(n_cues=2, memory=True, registers=2, back=False), (14, 81, 8))):
         t = Thinker(10, serial=False, **kw)
         assert (t.D_content, t.D_state, t._n_act) == (dc, ds, na), kw
         assert RETURN not in t.actions
@@ -330,3 +331,46 @@ def test_one_network_by_default_serial_with_traj_and_the_rest_unchanged():
     nz = lambda x: np.sort(x[x != 0])                              # noqa: E731
     mask = np.ones(on.Wc.shape[1], bool); mask[on.o_ser:on._o_ser_end] = False
     assert np.array_equal(nz(off.Wc), nz(on.Wc[:, mask]))
+
+
+def test_serial_traj_episodes_teach_the_control_only_through_the_alignment():
+    """En un episodio serial con `traj`, el actor no aprende por TD (la traza repartía el castigo
+    de una acción explorada, como COPIAR sobre el ancla, entre las decisiones correctas de las
+    respuestas anteriores); el crítico sí. Fuera de lo serial, el actor por TD sigue igual."""
+    net = Thinker(10, memory=True, judge=True)
+    rng = np.random.default_rng(0)
+    for ser in (True, False):
+        net._ser_ep = ser
+        net.Ec = rng.random(net.Wc.shape); net.ev = rng.random(net.wv.shape)
+        W, v = net.Wc.copy(), net.wv.copy()
+        net._update(1.0)
+        assert np.array_equal(W, net.Wc) == ser and not np.array_equal(v, net.wv)
+
+
+# ---------------------------------------------------------------- demostraciones del episodio (MLC)
+def test_demonstrations_give_word_meanings_and_a_rule_in_context_with_frozen_weights():
+    """Con los pesos lentos congelados y sin entrenamiento previo: «dax -> RED», «wif -> BLUE» y
+    «dax fep -> RED RED RED» como demostraciones; «wif fep» sale «BLUE BLUE BLUE» (el significado de
+    «wif» se recuerda de la demostración y la regla de «fep» se imita en los pesos rápidos, sobre la
+    clase de la palabra y no su identidad). Los pesos rápidos se borran al cerrar el episodio."""
+    DAX, WIF, FEP, RED, BLUE = 0, 1, 2, 5, 6
+    net = Thinker(10, seed=0, memory=True, judge=True, back=True, max_steps=10, budget=128)
+    net.plastic = False
+    net.reset()
+    net.demo([DAX], [RED]); net.demo([WIF], [BLUE]); net.demo([DAX, FEP], [RED, RED, RED])
+    assert net._ep_meaning(WIF) == BLUE and net._ep_meaning(FEP) == -1
+    _read(net, [WIF, FEP])
+    outs = [net.answer(None) for _ in range(3)]
+    assert outs == [BLUE] * 3
+    assert all(net._is_recall(a) for a in [net._path[-1]])
+    assert net._Wf is not None and np.any(net._Wf)
+    W = net.Wc.copy()
+    net.reset()
+    assert net._Wf is None and not net._demos and np.array_equal(W, net.Wc)
+
+
+def test_without_demonstrations_recall_is_not_available():
+    net = _serial()
+    _read(net, [1, 2])
+    f = net._serial_focus()
+    assert not any(net._is_recall(int(a)) for a in net._allowed(0, f))

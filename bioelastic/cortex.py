@@ -314,7 +314,11 @@ class Cortex:
             spec = dict(projection); self._proj_src = spec.pop("source", "top")
             self._balance = bool(spec.pop("balance", False))
             n_in = sum(self._sizes[i] for i, _ in self._offsets(self._proj_src))
-            self.proj = Readout(self.C, capacity=n_in, **{"consolidation": 0.0, "lr": 0.5, **spec})
+            # Por defecto, error asimétrico con competencia sólo entre las clases presentes
+            # (ace, versión local de ER-ACE): baja el olvido en Split-MNIST/Fashion, CD y chainF
+            # (results/consolidacion_f6_arreglo.json, consolidacion_f7b.json).
+            self.proj = Readout(self.C, capacity=n_in, **{"consolidation": 0.0, "lr": 0.5, "active_window": 200,
+                                                          "ace": True, **spec})
             self.proj.n = n_in
         # Lecturas lineales centradas (regla de covarianza, ver `Readout`): la proyección y los
         # lectores locales de las áreas leen h - mu, con mu la media móvil de su entrada.

@@ -1,0 +1,49 @@
+sistema,plan,n,caso,media,desvio,por_semilla,ms_cpu_por_episodio
+back_sin_senal,inverso,3000,"C0 f(x), todos los x",1.0,0.0,1.000 1.000 1.000,5.57
+back_sin_senal,inverso,3000,"C1 v nunca compuesto, 1-2 saltos",1.0,0.0,1.000 1.000 1.000,5.57
+back_sin_senal,inverso,3000,"C1 v nunca compuesto, 3-4 saltos",1.0,0.0,1.000 1.000 1.000,5.57
+back_sin_senal,inverso,3000,C2 x nunca compuesto,1.0,0.0,1.000 1.000 1.000,5.57
+back_sin_senal,inverso,3000,C3 5-8 saltos,1.0,0.0,1.000 1.000 1.000,5.57
+back_sin_senal,inverso,3000,"C3 5-8 saltos, 16 distractores + 8 ruidos",1.0,0.0,1.000 1.000 1.000,5.57
+back_sin_senal,inverso,3000,"C3 3 saltos, orden reverso",1.0,0.0,1.000 1.000 1.000,5.57
+back_sin_senal,inverso,3000,"C3 3 saltos, hecho corregido",1.0,0.0,1.000 1.000 1.000,5.57
+back_sin_senal,inverso,3000,"C3 3 saltos, distractores que apuntan a la cadena",1.0,0.0,1.000 1.000 1.000,5.57
+back_sin_senal,inverso,3000,C4 x nunca compuesto,1.0,0.0,1.000 1.000 1.000,5.57
+back_sin_senal,inverso,3000,"C5 orden de 8, distancia >= 4",1.0,0.0,1.000 1.000 1.000,5.57
+back_sin_senal,inverso,3000,C6 5 eventos,1.0,0.0,1.000 1.000 1.000,5.57
+back_sin_coincidencia,inverso,3000,"C0 f(x), todos los x",0.89,0.1283,0.960 0.710 1.000,9.973
+back_sin_coincidencia,inverso,3000,"C1 v nunca compuesto, 1-2 saltos",0.6217,0.387,0.090 0.775 1.000,9.973
+back_sin_coincidencia,inverso,3000,"C1 v nunca compuesto, 3-4 saltos",0.625,0.4351,0.015 0.860 1.000,9.973
+back_sin_coincidencia,inverso,3000,C2 x nunca compuesto,0.9033,0.1367,1.000 0.710 1.000,9.973
+back_sin_coincidencia,inverso,3000,C3 5-8 saltos,1.0,0.0,1.000 1.000 1.000,9.973
+back_sin_coincidencia,inverso,3000,"C3 5-8 saltos, 16 distractores + 8 ruidos",1.0,0.0,1.000 1.000 1.000,9.973
+back_sin_coincidencia,inverso,3000,"C3 3 saltos, orden reverso",1.0,0.0,1.000 1.000 1.000,9.973
+back_sin_coincidencia,inverso,3000,"C3 3 saltos, hecho corregido",1.0,0.0,1.000 1.000 1.000,9.973
+back_sin_coincidencia,inverso,3000,"C3 3 saltos, distractores que apuntan a la cadena",1.0,0.0,1.000 1.000 1.000,9.973
+back_sin_coincidencia,inverso,3000,C4 x nunca compuesto,0.85,0.1747,0.945 0.605 1.000,9.973
+back_sin_coincidencia,inverso,3000,"C5 orden de 8, distancia >= 4",1.0,0.0,1.000 1.000 1.000,9.973
+back_sin_coincidencia,inverso,3000,C6 5 eventos,1.0,0.0,1.000 1.000 1.000,9.973
+back_sin_quedarse,inverso,3000,"C0 f(x), todos los x",0.985,0.0212,1.000 1.000 0.955,4.671
+back_sin_quedarse,inverso,3000,"C1 v nunca compuesto, 1-2 saltos",0.7033,0.4196,1.000 1.000 0.110,4.671
+back_sin_quedarse,inverso,3000,"C1 v nunca compuesto, 3-4 saltos",0.735,0.3748,1.000 1.000 0.205,4.671
+back_sin_quedarse,inverso,3000,C2 x nunca compuesto,0.9817,0.0259,1.000 1.000 0.945,4.671
+back_sin_quedarse,inverso,3000,C3 5-8 saltos,1.0,0.0,1.000 1.000 1.000,4.671
+back_sin_quedarse,inverso,3000,"C3 5-8 saltos, 16 distractores + 8 ruidos",1.0,0.0,1.000 1.000 1.000,4.671
+back_sin_quedarse,inverso,3000,"C3 3 saltos, orden reverso",1.0,0.0,1.000 1.000 1.000,4.671
+back_sin_quedarse,inverso,3000,"C3 3 saltos, hecho corregido",1.0,0.0,1.000 1.000 1.000,4.671
+back_sin_quedarse,inverso,3000,"C3 3 saltos, distractores que apuntan a la cadena",1.0,0.0,1.000 1.000 1.000,4.671
+back_sin_quedarse,inverso,3000,C4 x nunca compuesto,0.9567,0.0613,1.000 1.000 0.870,4.671
+back_sin_quedarse,inverso,3000,"C5 orden de 8, distancia >= 4",0.6667,0.4714,1.000 0.000 1.000,4.671
+back_sin_quedarse,inverso,3000,C6 5 eventos,1.0,0.0,1.000 1.000 1.000,4.671
+back,inverso,3000,"C0 f(x), todos los x",0.9467,0.0527,0.875 1.000 0.965,9.927
+back,inverso,3000,"C1 v nunca compuesto, 1-2 saltos",0.4867,0.3259,0.420 0.125 0.915,9.927
+back,inverso,3000,"C1 v nunca compuesto, 3-4 saltos",0.3517,0.4305,0.070 0.025 0.960,9.927
+back,inverso,3000,C2 x nunca compuesto,0.9567,0.0309,0.930 1.000 0.940,9.927
+back,inverso,3000,C3 5-8 saltos,1.0,0.0,1.000 1.000 1.000,9.927
+back,inverso,3000,"C3 5-8 saltos, 16 distractores + 8 ruidos",1.0,0.0,1.000 1.000 1.000,9.927
+back,inverso,3000,"C3 3 saltos, orden reverso",1.0,0.0,1.000 1.000 1.000,9.927
+back,inverso,3000,"C3 3 saltos, hecho corregido",1.0,0.0,1.000 1.000 1.000,9.927
+back,inverso,3000,"C3 3 saltos, distractores que apuntan a la cadena",1.0,0.0,1.000 1.000 1.000,9.927
+back,inverso,3000,C4 x nunca compuesto,0.915,0.0903,0.790 1.000 0.955,9.927
+back,inverso,3000,"C5 orden de 8, distancia >= 4",1.0,0.0,1.000 1.000 1.000,9.927
+back,inverso,3000,C6 5 eventos,1.0,0.0,1.000 1.000 1.000,9.927
