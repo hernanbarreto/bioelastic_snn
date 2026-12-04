@@ -646,7 +646,7 @@ def scan_split_run(split, seed, passes=2, n_test=1000, conf=None):
                 traj_stats={" | ".join(k): v for k, v in getattr(net, "traj_stats", {}).items()})
 
 
-def group_scan_full(splits=("simple", "add jump", "length"), seeds=(0, 1, 2), passes=2):
+def group_scan_full(splits=("simple", "add jump", "length"), seeds=(0, 1, 2), passes=1):
     """SCAN de Lake y Baroni (2018) sobre la red única: una condición por (división, semilla)."""
     st = Store("scan_full")
     HEAD = "E2 SCAN completo, red única (modo serial con traj)"
