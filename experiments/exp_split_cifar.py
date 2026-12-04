@@ -438,7 +438,7 @@ def with_mem(model: str, m: int) -> str:
     return f"{model}+budget={m}"
 
 
-def run_grid(phase, ds, models, mems, seeds, split, iid=False):
+def run_grid(phase, ds, models, mems, seeds, split, iid=False, tag=""):
     rows = []
     for m in mems:
         for model in models:
@@ -446,6 +446,8 @@ def run_grid(phase, ds, models, mems, seeds, split, iid=False):
             for seed in seeds:
                 key = dict(ds=ds, spec=spec, seed=seed, split=split, iid=iid)
                 row = cached(phase, key, lambda ck, spec=spec, seed=seed: split_run(ds, spec, seed, split, iid, ck))
+                if tag:                                # la variante de la red (commit o control) en el resumen
+                    row = dict(row, model=f"{spec}{tag}")
                 rows.append(row)
                 print(f"[{phase}] {ds} {spec} s{seed} {split}: acc={row['acc']:.4f} olvido={row['forgetting']:.3f} "
                       f"al aprender={row['learn_acc']:.3f} {row['seconds']:.0f}s", flush=True)
@@ -495,7 +497,11 @@ def resolve(models, ds):
 
 
 def phase_run(a):
-    run_grid(f"{a.ds}_{a.split}", a.ds, resolve(a.models, a.ds), a.mems, a.seeds, a.split, iid=a.iid)
+    if a.gain_lr is not None:                          # control: 0 = votos sin pesar (la red de antes)
+        Cortex.GAIN_LR = float(a.gain_lr)
+    rows = run_grid(f"{a.ds}_{a.split}{a.tag}", a.ds, resolve(a.models, a.ds), a.mems, a.seeds, a.split,
+                    iid=a.iid, tag=a.tag)
+    return rows
 
 
 def phase_summary(a):
@@ -503,7 +509,8 @@ def phase_summary(a):
     for p in sorted(CACHE.glob("*.jsonl")):
         if p.stem.startswith("val_lr"):
             continue
-        rows += [json.loads(line)["row"] for line in p.read_text().splitlines()]
+        tag = p.stem[p.stem.index("@"):] if "@" in p.stem else ""
+        rows += [dict(r, model=r["model"] + tag) for r in (json.loads(line)["row"] for line in p.read_text().splitlines())]
     keys = ["acc", "forgetting", "learn_acc", "slow_acc", "fast_acc", "neurons", "stored", "evicted", "bytes",
             "seconds"] + [f"task{k}" for k in range(1, 21)]
     summary = agg(rows, ("scenario", "split", "order", "memory", "model"), keys)
@@ -537,6 +544,9 @@ def main():
     ap.add_argument("--split", default="test", choices=("test", "val"))
     ap.add_argument("--iid", action="store_true", help="control sin secuencia: las mismas imágenes mezcladas")
     ap.add_argument("--nets", nargs="+", default=["mlp", "cnn"])
+    ap.add_argument("--tag", default="", help="sufijo de la fase y del modelo (p. ej. @fiab, @base)")
+    ap.add_argument("--gain-lr", type=float, default=None,
+                    help="Cortex.GAIN_LR para esta corrida (0: votos sin pesar, la red de d48dba9)")
     a = ap.parse_args()
     PHASES[a.phase](a)
 

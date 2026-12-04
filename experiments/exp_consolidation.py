@@ -2252,9 +2252,70 @@ def phase_f11val(a, data):
         dict(phase="f11val", rule=phase_f11val.__doc__, table=t, checks=checks, adopted=adopted, rows=rows), indent=1, default=float))
 
 
+
+# ====================================================================== F12: peso de cada sistema por su fiabilidad
+def _cifar_rows(tag: str, split: str = "val") -> list:
+    path = RESULTS / "split_cifar_cache" / f"cifar10_{split}{tag}.jsonl"
+    return [json.loads(line)["row"] for line in path.read_text().splitlines()] if path.exists() else []
+
+
+def phase_f12val(a, data):
+    """Arbitraje por fiabilidad (Cortex._calibrate: cada votante pesa en la decisión según su
+    ganancia calibrada en línea con sus propios errores de predicción) contra los votos sumados
+    sin pesar (la red de d48dba9: Cortex.GAIN_LR = 0, idéntica bit a bit a los golden).
+    Validación, semillas 10-12. Split-CIFAR-10 con M = 200 y 1000 sale de
+    exp_split_cifar.py run cifar10 --split val --seeds 10 11 12 --models c2 --tag @fiab / @base
+    (--gain-lr 0). Regla fijada antes de medir; se adopta si:
+      (1) Split-CIFAR-10, con M = 200 y con M = 1000: exactitud del conjunto >= la del lento
+          solo de la misma corrida y >= la del lento solo de la red de antes;
+      (2) Split-MNIST, Split-Fashion (exactitud final), chainF y CD (todas) no bajan más de 0,01.
+    Si no, se borra el mecanismo."""
+    from bioelastic import Cortex
+    D = split_data(data)["val"]
+    rows = []
+    for variant, lr in (("fiab", Cortex.GAIN_LR), ("base", 0.0)):
+        saved = Cortex.GAIN_LR
+        Cortex.GAIN_LR = lr
+        try:
+            _PHASE["name"] = f"f12val_{variant}"
+            got: list = []
+            pair_rows(C2, a.seeds, D, tag=f"f12val_{variant}", split="val", rows=got, cd=True, swap=False, chain=True)
+            split_bench([C2], a.seeds, D, rows=got, tag=f"f12val_{variant}", split="val")
+        finally:
+            Cortex.GAIN_LR = saved
+        rows += [dict(r, variant=variant) for r in got]
+        rows += [dict(r, variant=variant, bench="split_cifar") for r in _cifar_rows("@" + variant)]
+
+    def m(variant, key, **match):
+        v = [r[key] for r in rows if r["variant"] == variant and all(r.get(k) == x for k, x in match.items())]
+        return float(np.mean(v)) if v else float("nan")
+    t = {}
+    for M in (200, 1000):
+        t[f"cifar_M{M}"] = dict(conjunto=m("fiab", "acc", bench="split_cifar", memory=M),
+                                lento=m("fiab", "slow_acc", bench="split_cifar", memory=M),
+                                rapido=m("fiab", "fast_acc", bench="split_cifar", memory=M),
+                                antes=m("base", "acc", bench="split_cifar", memory=M),
+                                lento_antes=m("base", "slow_acc", bench="split_cifar", memory=M))
+    for ds in ("mnist", "fashion"):
+        t[ds] = dict(fiab=m("fiab", "acc", bench="split", scenario=ds), base=m("base", "acc", bench="split", scenario=ds))
+    for sc in ("chainF", "CD"):
+        t[sc] = dict(fiab=m("fiab", "all", scenario=sc), base=m("base", "all", scenario=sc),
+                     fiab_old=m("fiab", "old", scenario=sc), base_old=m("base", "old", scenario=sc))
+    c = {f"1_cifar_M{M}": t[f"cifar_M{M}"]["conjunto"] >= max(t[f"cifar_M{M}"]["lento"], t[f"cifar_M{M}"]["lento_antes"])
+         for M in (200, 1000)}
+    c.update({f"2_{k}": t[k]["fiab"] - t[k]["base"] >= -0.01 for k in ("mnist", "fashion", "chainF", "CD")})
+    adopted = bool(all(c.values()))
+    for k_, d in t.items():
+        print(f"[f12val] {k_:12s} " + " ".join(f"{n_}={v:.4f}" for n_, v in d.items()), flush=True)
+    print(f"[f12val] criterios {c}; adoptado: {adopted}", flush=True)
+    (RESULTS / "consolidacion_f12_validacion.json").write_text(json.dumps(
+        dict(phase="f12val", rule=phase_f12val.__doc__, table=t, checks=c, adopted=adopted, rows=rows),
+        indent=1, default=float))
+
+
 SCEN_STEPS = {k: sum(p[1] for p in v) for k, v in SCENARIOS.items()}
 
-PHASES = {"f0": phase_f0, "f1": phase_f1, "f1b": phase_f1b, "f2": phase_f2, "f3": phase_f3, "f4": phase_f4, "f5": phase_f5, "f6": phase_f6, "f6s": phase_f6s, "f6cap": phase_f6cap, "f6iid": phase_f6iid, "f6diag": phase_f6diag, "f6fix": phase_f6fix, "f6cap0": phase_f6cap, "f7a": phase_f7a, "f7a2": phase_f7a2, "f7b": phase_f7b, "f7x": phase_f7x, "f7k": phase_f7k, "f7s": phase_f7s, "f7c": phase_f7c, "f8diag": phase_f8diag, "f9bal": phase_f9bal, "f9test": phase_f9test, "f10diag": phase_f10diag, "f10val": phase_f10val, "f10test": phase_f10test, "f11diag": phase_f11diag, "f11val": phase_f11val}
+PHASES = {"f0": phase_f0, "f1": phase_f1, "f1b": phase_f1b, "f2": phase_f2, "f3": phase_f3, "f4": phase_f4, "f5": phase_f5, "f6": phase_f6, "f6s": phase_f6s, "f6cap": phase_f6cap, "f6iid": phase_f6iid, "f6diag": phase_f6diag, "f6fix": phase_f6fix, "f6cap0": phase_f6cap, "f7a": phase_f7a, "f7a2": phase_f7a2, "f7b": phase_f7b, "f7x": phase_f7x, "f7k": phase_f7k, "f7s": phase_f7s, "f7c": phase_f7c, "f8diag": phase_f8diag, "f9bal": phase_f9bal, "f9test": phase_f9test, "f10diag": phase_f10diag, "f10val": phase_f10val, "f10test": phase_f10test, "f11diag": phase_f11diag, "f11val": phase_f11val, "f12val": phase_f12val}
 
 
 def main():
@@ -2266,7 +2327,7 @@ def main():
     a = ap.parse_args()
     if a.seeds is None:                              # las pruebas de F7 usan semillas no contaminadas
         a.seeds = list(F7_TEST_SEEDS) if a.phase in ("f6s", "f6cap", "f6cap0", "f6iid", "f6diag", "f6fix", "f7b", "f7x", "f7k", "f7s", "f7c", "f9test", "f10test") else (
-            list(F8_SEEDS) if a.phase in ("f8diag", "f9bal", "f10diag", "f10val", "f11diag", "f11val") else [0, 1, 2])
+            list(F8_SEEDS) if a.phase in ("f8diag", "f9bal", "f10diag", "f10val", "f11diag", "f11val", "f12val") else [0, 1, 2])
     _PHASE["name"] = a.phase
     PHASES[a.phase](a, load_data())
 
