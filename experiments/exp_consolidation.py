@@ -1243,7 +1243,7 @@ def pair_rows(spec, seeds, data, *, tag, split, rows, cd=True, swap=True, chain=
             row = cached(dict(b="interf", sc="CD", spec=spec, seed=seed, split=split), lambda: cd_row(spec, seed))
             rows.append(row)
             print(f"[{tag}] {split} CD {spec[len(C2):]} s{seed}: " + " ".join(
-                f"{k}={row[k]:.3f}" for k in ("old", "new", "all", "min", "slow_all")) +
+                f"{k}={row[k]:.3f}" for k in ("old", "new", "all", "min", "slow_all") if k in row) +
                 f" causas={[row.get('c_' + k) for k in ('relabeled', 'protected', 'new_causes')]}", flush=True)
         if swap:
             row = cached(dict(b="drift", sc="swap", spec=spec, seed=seed, split=split), lambda: sw_row(spec, seed))
@@ -1486,12 +1486,12 @@ def phase_f7b(a, data):
                       and r["model"] == spec]))
     er = f"erace+bytes={nb}+iters=3"
     pair_rows(er, a.seeds, D, tag="f7b", split="test", rows=rows, chain=True, rename=True)
-    abl = ablations(spec)
+    abl = {} if a.no_ref else ablations(spec)       # --no-ref: sin ablaciones ni superposición
     for name, sp in abl.items():                     # (chainF sólo para el elegido y las referencias)
         pair_rows(sp, a.seeds, D, tag="f7b", split="test", rows=rows)
     ov = []
     s0 = a.seeds[0]
-    for sp in (spec, C2):                            # diagnóstico de representación (primera semilla de test)
+    for sp in (() if a.no_ref else (spec, C2)):     # diagnóstico de representación (primera semilla de test)
         def go(sp=sp):
             r = run_scenario("CD", sp, s0, D, keep_agent=True)
             return dict(bench="overlap", scenario="CD", model=sp, seed=s0, **overlap(r["agent"].net, D[1]))
@@ -1628,22 +1628,222 @@ def phase_f7s(a, data):
 
 def phase_f7c(a, data):
     """Criterio del proyecto: flujo completo de 200 000 pasos, elegido contra ER-ACE con
-    los mismos bytes (3 semillas)."""
+    los mismos bytes (3 semillas). Si lo elegido en f7k no trae `ace` (f6fix), se mide
+    también con `ace`: el criterio se juzga para los dos, sin elegir con el test.
+    --no-ref: sólo las corridas de la red (para lanzar una semilla por proceso); la
+    referencia se corre al final, con los bytes medios de las tres semillas."""
     D = split_data(data)["test"]
     spec = stream_spec()
+    specs = [spec] + ([spec + ACE] if ACE not in spec else [])
     rows: list = []
-    continual((spec,), a.seeds, D, scale=1.0, n_eval=30, log_rows=rows, tag="f7c", split="test")
+    continual(specs, a.seeds, D, scale=1.0, n_eval=30, log_rows=rows, tag="f7c", split="test")
+    if a.no_ref:
+        return
     nb = int(np.mean([r["bytes_end"] for r in rows if r["model"] == spec]))
     continual((f"erace+bytes={nb}+iters=3",), a.seeds, D, scale=1.0, n_eval=30, log_rows=rows, tag="f7c", split="test")
-    cfg = dict(seeds=a.seeds, chosen=spec, erace_bytes=nb, scale=1.0, steps=200000,
+    cfg = dict(seeds=a.seeds, chosen=spec, measured=specs, erace_bytes=nb, scale=1.0, steps=200000,
+               criterion="exactitud final >= ER-ACE y olvido <= ER-ACE",
                protocol="entrenamiento sin las 500 imágenes por clase de validación; evaluación en test "
                         "(30 imágenes por clase y contexto)")
     finish("f7c", rows, {}, cfg)
 
 
+# ====================================================================== F8: olvido residual con ace
+F8_SPECS = {"c2+ace": C2 + ACE, "c2+ace, replay=3 (sonda de dosis)": C2 + ACE + "+replay=3"}
+F8_SEEDS = (10, 11, 12)
+
+
+def _fit_offsets(Z, y, iters: int = 300, lr: float = 0.5) -> np.ndarray:
+    """Sesgo por clase de oráculo: b que minimiza la entropía cruzada de softmax(Z + b)
+    (convexa en b), por descenso de gradiente. Z ya escalado por la temperatura."""
+    b = np.zeros(Z.shape[1])
+    Y = np.eye(Z.shape[1])[y]
+    for _ in range(iters):
+        L = Z + b; L = L - L.max(axis=1, keepdims=True)
+        P = np.exp(L); P /= P.sum(axis=1, keepdims=True)
+        b -= lr * (P - Y).mean(axis=0)
+    return b
+
+
+def _readout_diag(Z: np.ndarray, y: np.ndarray, tasks, prefix: str, seed: int) -> dict:
+    """Z: (imágenes, 10 clases del conjunto, ya en el orden de `tasks`), y en 0..9. Exactitud
+    en tareas viejas: sin restricción, restringida a las clases viejas, dentro de su tarea
+    (de a dos) y con el sesgo por clase de oráculo (ajustado en una mitad balanceada y
+    medido en la otra, las dos vueltas); fracción de los errores que van a clases más nuevas."""
+    T = len(tasks); old = np.arange(2 * (T - 1)); is_old = y < 2 * (T - 1)
+    out = {}
+    pred = Z.argmax(1)
+    out[f"{prefix}_old"] = float(np.mean(pred[is_old] == y[is_old]))
+    out[f"{prefix}_new"] = float(np.mean(pred[~is_old] == y[~is_old]))
+    out[f"{prefix}_all"] = float(np.mean(pred == y))
+    out[f"{prefix}_old_restricted"] = float(np.mean(old[Z[is_old][:, old].argmax(1)] == y[is_old]))
+    pair = (y // 2) * 2
+    within = np.where(Z[np.arange(len(y)), pair] >= Z[np.arange(len(y)), pair + 1], pair, pair + 1)
+    out[f"{prefix}_old_within_task"] = float(np.mean(within[is_old] == y[is_old]))
+    err = is_old & (pred != y)
+    out[f"{prefix}_old_err_to_newer"] = float(np.mean(pred[err] // 2 > y[err] // 2)) if err.any() else 0.0
+    out[f"{prefix}_old_err_to_last"] = float(np.mean(pred[err] // 2 == T - 1)) if err.any() else 0.0
+    rng = np.random.default_rng([seed, 808])
+    fold = np.zeros(len(y), dtype=bool)
+    for c in range(Z.shape[1]):
+        i = np.flatnonzero(y == c); fold[rng.permutation(i)[:len(i) // 2]] = True
+    s = Z.std() + 1e-9
+    hits_cal = np.zeros(len(y), dtype=bool)
+    for f in (fold, ~fold):
+        b = _fit_offsets(Z[f] / s, y[f])
+        hits_cal[~f] = ((Z[~f] / s + b).argmax(1) == y[~f])
+    out[f"{prefix}_old_calibrated"] = float(np.mean(hits_cal[is_old]))
+    out[f"{prefix}_all_calibrated"] = float(np.mean(hits_cal))
+    out[f"{prefix}_mean_logit_by_task"] = [float(np.mean(Z[y // 2 == t][:, 2 * t:2 * t + 2].max(1)))
+                                           for t in range(T)]
+    return out
+
+
+def f8_run(spec: str, seed: int, D, probe: bool = True) -> dict:
+    """Split-Fashion (mismo flujo y mismo consumo del generador que split_run) con el
+    modelo final guardado; repasos por clase y tarea; diagnóstico de la lectura al final."""
+    pools, test = D
+    enc = encoder()
+    ds = "fashion"; tasks = SPLIT[ds]; cls = np.array([c for t in tasks for c in t])
+    rng = np.random.default_rng([seed, 555])
+    small = {c: [enc(test[c][i].astype(np.float32) / 255) for i in rng.choice(len(test[c]), 100, replace=False)]
+             for c in cls}
+    agent = build(spec)(seed)
+    agent.on_phase(0)
+    pos = {int(c): k for k, c in enumerate(cls)}
+    row = dict(bench="f8diag", scenario=ds, model=spec, seed=seed)
+    replays = np.zeros((len(tasks), len(cls)), dtype=np.int64)
+    cortex = isinstance(agent, CortexAgent)
+    cur = [0]
+    if cortex:
+        net = agent.net
+        orig = net._replay_pattern
+
+        def counted(x, c, space, mem=None, j=-1):
+            replays[cur[0], pos[int(c)]] += 1
+            return orig(x, c, space, mem, j)
+        net._replay_pattern = counted
+
+    def zs(s):
+        V = np.asarray(agent.scores(s), dtype=np.float64)
+        if not cortex:
+            return V[cls], None, None
+        Vs, Vq = _parts(agent.net)
+        return V[cls], np.asarray(Vs, dtype=np.float64)[cls], np.asarray(Vq, dtype=np.float64)[cls]
+    learn = {"full": {}, "slow": {}}
+    t0 = time.time()
+    for k, t in enumerate(tasks):
+        cur[0] = k
+        items = [(c, i) for c in t for i in range(len(pools[c]))]
+        for o in rng.permutation(len(items)):
+            c, i = items[o]
+            agent.sup(enc(pools[c][i].astype(np.float32) / 255), int(c))
+        for c in t:
+            r = [zs(s) for s in small[c]]
+            learn["full"][int(c)] = float(np.mean([z[0].argmax() == pos[int(c)] for z in r]))
+            if cortex:
+                learn["slow"][int(c)] = float(np.mean([z[1].argmax() == pos[int(c)] for z in r]))
+    row["seconds"] = time.time() - t0
+    old = [int(c) for t in tasks[:-1] for c in t]
+    for name, d in learn.items():
+        if d:
+            row[f"learn_{name}_old"] = float(np.mean([d[c] for c in old]))
+    X = [(pos[int(c)], enc(x.astype(np.float32) / 255)) for c in cls for x in test[c]]
+    y = np.array([p for p, _ in X])
+    Z = [zs(s) for _, s in X]
+    row.update(_readout_diag(np.array([z[0] for z in Z]), y, tasks, "full", seed))
+    if cortex:
+        Zs = np.array([z[1] for z in Z]); Zq = np.array([z[2] for z in Z]); Zf = np.array([z[0] for z in Z])
+        row.update(_readout_diag(Zs, y, tasks, "slow", seed))
+        row.update(_readout_diag(Zq, y, tasks, "fast", seed))
+        pf, ps, pq = Zf.argmax(1), Zs.argmax(1), Zq.argmax(1)
+        err = (y < 2 * (len(tasks) - 1)) & (pf != y)            # errores del todo en lo viejo: ¿de quién?
+        row["err_old_slow_agrees"] = float(np.mean(ps[err] == pf[err]))
+        row["err_old_fast_agrees"] = float(np.mean(pq[err] == pf[err]))
+        row["err_old_fast_was_right"] = float(np.mean(pq[err] == y[err]))
+        row["err_old_slow_was_right"] = float(np.mean(ps[err] == y[err]))
+        W = net.proj.W[:, :net.proj.n].astype(np.float64)
+        row["proj_row_norm_by_task"] = [float(np.linalg.norm(W[list(t)], axis=1).mean()) for t in tasks]
+        row["replays_by_task"] = replays.tolist()
+        last = replays[-1]
+        row["replay_frac_old_in_last_task"] = float(last[:-2].sum() / max(last.sum(), 1))
+        row["replays_total"] = int(replays.sum())
+        H = net.heads[0]; n = H.layer.n
+        lab = H.labels(stored=net.stored_labels)[:n]
+        row["store_by_task"] = [int(np.isin(lab, t).sum()) for t in tasks]
+        if probe:                                            # sonda ridge sobre V1 final (cota lineal)
+            import scipy.sparse as sps
+            prng = np.random.default_rng([seed, 777])
+            tr = [(pos[int(c)], pools[c][i]) for c in cls
+                  for i in prng.choice(len(pools[c]), min(300, len(pools[c])), replace=False)]
+
+            def rows_of(imgs):
+                ind, dat, ptr = [], [], [0]
+                for x in imgs:
+                    code = net.areas[0].encode(np.asarray(x, dtype=np.float32).reshape(net.input_shape))
+                    idx, val = net._proj_input([code])
+                    ind.append(idx); dat.append(val); ptr.append(ptr[-1] + len(idx))
+                net.areas[0]._cache = None
+                return sps.csr_matrix((np.concatenate(dat).astype(np.float64), np.concatenate(ind), ptr),
+                                      shape=(len(imgs), int(net.proj.W.shape[1])))
+            Xtr = rows_of([enc(x.astype(np.float32) / 255) for _, x in tr])
+            Xte = rows_of([s for _, s in X])
+            p, _ = _ridge_probe(Xtr, np.array([c for c, _ in tr]), Xte, np.arange(len(cls)), seed)
+            is_old = y < 2 * (len(tasks) - 1)
+            row["probe_v1_old"] = float(np.mean(p[is_old] == y[is_old]))
+            row["probe_v1_all"] = float(np.mean(p == y))
+    return row
+
+
+def phase_f8diag(a, data):
+    """Diagnóstico del olvido residual de Split-Fashion con ace, sólo en validación
+    (semillas 10-12; el test no se toca). Reglas fijadas antes de medir, sobre la lectura
+    lenta en las tareas viejas, con G = sonda de V1 - lectura lenta:
+      H1 calibración   si el sesgo por clase de oráculo recupera >= 50 % de G
+      H4 direcciones   si la exactitud dentro de cada tarea vieja (de a dos) también cae
+                       (lejos de la sonda), las filas perdieron dirección, no sólo escala
+      H3 almacén       de los errores del todo en lo viejo, cuántos los decide el rápido
+      H2 repaso        repasos por clase y tarea; dosis-respuesta con replay=3 (lo que
+                       gasta ER-ACE con 3 iteraciones), como sonda y no como mecanismo
+    La misma descomposición (sin las partes) se aplica a ER y ER-ACE con los mismos bytes."""
+    D = split_data(data)["val"]
+    rows = []
+    for name, spec in F8_SPECS.items():
+        for seed in a.seeds:
+            row = cached(dict(b="f8diag", spec=spec, seed=seed, split="val"),
+                         lambda spec=spec, seed=seed: f8_run(spec, seed, D, probe=(spec == C2 + ACE)))
+            row = dict(row, variant=name); rows.append(row)
+            print(f"[f8diag] {name} s{seed}: " + " ".join(f"{k}={row[k]:.3f}" for k in (
+                "full_old", "slow_old", "slow_old_restricted", "slow_old_within_task", "slow_old_calibrated",
+                "probe_v1_old", "fast_old", "err_old_fast_agrees", "replay_frac_old_in_last_task") if k in row),
+                flush=True)
+    nb = int(np.mean([r["bytes"] for r in json.loads((RESULTS / "consolidacion_f6_split.json").read_text())["rows"]
+                      if r["scenario"] == "fashion" and r["model"] == C2]))
+    for base in ("erace", "er"):
+        sp = f"{base}+bytes={nb}+iters=3"
+        for seed in a.seeds:
+            row = cached(dict(b="f8diag", spec=sp, seed=seed, split="val"), lambda sp=sp, seed=seed: f8_run(sp, seed, D))
+            row = dict(row, variant=base); rows.append(row)
+            print(f"[f8diag] {base} s{seed}: " + " ".join(f"{k}={row[k]:.3f}" for k in (
+                "full_old", "full_old_restricted", "full_old_within_task", "full_old_calibrated",
+                "full_old_err_to_newer")), flush=True)
+    keys = sorted({k for r in rows for k in r if isinstance(r[k], (int, float)) and k != "seed"})
+    summary = agg(rows, ("bench", "scenario", "variant"), keys)
+    for d in summary:
+        print(f"  {d['variant']:36s} " + fmt(d, ["full_old", "slow_old", "slow_old_restricted", "slow_old_within_task",
+                                                  "slow_old_calibrated", "probe_v1_old", "fast_old",
+                                                  "full_old_restricted", "full_old_within_task",
+                                                  "full_old_calibrated"]), flush=True)
+    cfg = dict(seeds=a.seeds, split="val", specs=F8_SPECS, rule=phase_f8diag.__doc__,
+               calibration="sesgo por clase que minimiza la entropía cruzada en una mitad balanceada de la "
+                           "validación, medido en la otra mitad (dos vueltas); puntajes divididos por su desvío",
+               probe="ridge dual sobre la volea de la proyección (V1 final), 300 imágenes por clase del flujo")
+    save("f8_diagnostico", dict(phase="f8diag", config=cfg, summary=summary, rows=rows), rows, keys)
+
+
 SCEN_STEPS = {k: sum(p[1] for p in v) for k, v in SCENARIOS.items()}
 
-PHASES = {"f0": phase_f0, "f1": phase_f1, "f1b": phase_f1b, "f2": phase_f2, "f3": phase_f3, "f4": phase_f4, "f5": phase_f5, "f6": phase_f6, "f6s": phase_f6s, "f6cap": phase_f6cap, "f6iid": phase_f6iid, "f6diag": phase_f6diag, "f6fix": phase_f6fix, "f6cap0": phase_f6cap, "f7a": phase_f7a, "f7a2": phase_f7a2, "f7b": phase_f7b, "f7x": phase_f7x, "f7k": phase_f7k, "f7s": phase_f7s, "f7c": phase_f7c}
+PHASES = {"f0": phase_f0, "f1": phase_f1, "f1b": phase_f1b, "f2": phase_f2, "f3": phase_f3, "f4": phase_f4, "f5": phase_f5, "f6": phase_f6, "f6s": phase_f6s, "f6cap": phase_f6cap, "f6iid": phase_f6iid, "f6diag": phase_f6diag, "f6fix": phase_f6fix, "f6cap0": phase_f6cap, "f7a": phase_f7a, "f7a2": phase_f7a2, "f7b": phase_f7b, "f7x": phase_f7x, "f7k": phase_f7k, "f7s": phase_f7s, "f7c": phase_f7c, "f8diag": phase_f8diag}
 
 
 def main():
@@ -1651,9 +1851,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("phase", choices=sorted(PHASES))
     ap.add_argument("--seeds", nargs="+", type=int, default=None)
+    ap.add_argument("--no-ref", action="store_true", help="f7c: sin la referencia ER-ACE; f7b: sin ablaciones ni superposición")
     a = ap.parse_args()
     if a.seeds is None:                              # las pruebas de F7 usan semillas no contaminadas
-        a.seeds = list(F7_TEST_SEEDS) if a.phase in ("f6s", "f6cap", "f6cap0", "f6iid", "f6diag", "f6fix", "f7b", "f7x", "f7k", "f7s", "f7c") else [0, 1, 2]
+        a.seeds = list(F7_TEST_SEEDS) if a.phase in ("f6s", "f6cap", "f6cap0", "f6iid", "f6diag", "f6fix", "f7b", "f7x", "f7k", "f7s", "f7c") else (
+            list(F8_SEEDS) if a.phase == "f8diag" else [0, 1, 2])
     _PHASE["name"] = a.phase
     PHASES[a.phase](a, load_data())
 
