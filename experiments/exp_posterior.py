@@ -213,10 +213,14 @@ def fase_gvot(seed, tam, out, variante):
 VARIANTES_L3 = {
     "base": dict(),                                   # f1a con la red por defecto (desde c9d525e, centrada)
     "red": dict(),                                    # ídem (nombre de los resultados con la red por defecto)
+    "diag": dict(),                                   # ídem, con la curva de la regla con código-oráculo
     "sin_centro": dict(center=0.0),                   # la red de antes (lecturas sin centrar)
     # los nombres llegan dentro del flujo (uno cada `cada_ancla` episodios desde el principio,
     # el mismo ciclo que el renombrado) y no todos antes de ver nada: sin etapa separada
     "flujo": dict(en_flujo=True),
+    # (descartada) "madurez": compuerta por madurez perceptiva (deriva del diccionario de V1,
+    # `Cortex.credit`), probada sin commit de código; resultados en
+    # results/posterior_l3val_madurez_k3_seed{0,1,2}.csv
     # (descartada) "compuerta": compuerta del lado perceptivo de 9a8a1b8, revertida; sus
     # resultados quedan en results/posterior_l3val_compuerta_k3_seed{0,1}.csv
     "c": dict(center=0.001),                          # lecturas centradas
@@ -276,6 +280,11 @@ def fase_l3(seed, tam, out, variante):
     ciclo = [0]
 
     def renombrar(e, r):
+        if (e + 1) % 1000 == 0 and Xc is not None:       # la regla sola, con el código actual perfecto
+            pi = e3.codigo(v.confusion(Xc, yc))
+            mo = e3.evaluar(th, e3.OraculoP(pi), datos, np.random.default_rng(31_000 + seed + e), 3, 300)
+            out("l3", variante, f"curva regla con código-oráculo: exacta n=3 ep={e + 1}", mo["exacta"], "",
+                "300 episodios, código = mejor biyección actual")
         if anclas and not op.get("congelada") and (e + 1) % t3["cada_ancla"] == 0:
             d, i = anclas[ciclo[0] % len(anclas)]; ciclo[0] += 1
             v.net.forward(E(datos.X["train"][i])); v.net.teach(d)
