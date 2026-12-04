@@ -1,0 +1,503 @@
+{
+ "phase": "f10diag",
+ "rows": [
+  {
+   "bench": "drift",
+   "scenario": "swap",
+   "model": "c2+head.encoding=error",
+   "seed": 10,
+   "full_swapped_end": 0.775,
+   "full_swapped_mid": 0.265,
+   "full_kept_end": 0.955,
+   "full_kept_drop": -0.004999999999999949,
+   "full_before": 0.935,
+   "slow_swapped_end": 0.81,
+   "slow_swapped_mid": 0.76,
+   "slow_kept_end": 0.895,
+   "slow_kept_drop": -0.020000000000000018,
+   "slow_before": 0.9124999999999999,
+   "fast_swapped_end": 0.2,
+   "fast_swapped_mid": 0.095,
+   "fast_kept_end": 0.9299999999999999,
+   "fast_kept_drop": 0.0,
+   "fast_before": 0.89,
+   "replays": 9000,
+   "rehearsals": 0,
+   "directed": 1128,
+   "recalls": 0,
+   "assimilated": 0,
+   "sleeps": 0,
+   "sleep_replays": 0,
+   "tests": 0,
+   "test_errors": 0,
+   "released": 0,
+   "seconds": 120.89637637138367,
+   "spec": "c2+head.encoding=error",
+   "snaps": {
+    "3000": {
+     "n": 480,
+     "comp": {
+      "10": {
+       "10": 190
+      },
+      "11": {
+       "11": 64
+      },
+      "12": {
+       "12": 128
+      },
+      "13": {
+       "13": 98
+      }
+     },
+     "evicted": 0,
+     "encoded": 0
+    },
+    "3200": {
+     "n": 576,
+     "comp": {
+      "10": {
+       "10": 190,
+       "12": 44
+      },
+      "11": {
+       "11": 68
+      },
+      "12": {
+       "10": 46,
+       "12": 128
+      },
+      "13": {
+       "13": 100
+      }
+     },
+     "evicted": 0,
+     "encoded": 0
+    },
+    "3500": {
+     "n": 741,
+     "comp": {
+      "10": {
+       "10": 190,
+       "12": 131
+      },
+      "11": {
+       "11": 75
+      },
+      "12": {
+       "10": 114,
+       "12": 128
+      },
+      "13": {
+       "13": 103
+      }
+     },
+     "evicted": 0,
+     "encoded": 0
+    },
+    "4500": {
+     "n": 1257,
+     "comp": {
+      "10": {
+       "10": 190,
+       "12": 385
+      },
+      "11": {
+       "11": 93
+      },
+      "12": {
+       "10": 351,
+       "12": 128
+      },
+      "13": {
+       "13": 110
+      }
+     },
+     "evicted": 0,
+     "encoded": 0
+    }
+   },
+   "replay": {
+    "stale": 589,
+    "fresh": 1751,
+    "dstale": 533,
+    "dfresh": 125
+   }
+  },
+  {
+   "bench": "drift",
+   "scenario": "rename",
+   "model": "c2+head.encoding=error",
+   "seed": 10,
+   "full_swapped_end": 0.43,
+   "full_swapped_mid": 0.26,
+   "full_kept_end": 0.9566666666666667,
+   "full_kept_drop": -0.006666666666666672,
+   "full_before": 0.935,
+   "slow_swapped_end": 0.74,
+   "slow_swapped_mid": 0.71,
+   "slow_kept_end": 0.8966666666666666,
+   "slow_kept_drop": 0.01666666666666668,
+   "slow_before": 0.9124999999999999,
+   "fast_swapped_end": 0.14,
+   "fast_swapped_mid": 0.04,
+   "fast_kept_end": 0.93,
+   "fast_kept_drop": -0.006666666666666636,
+   "fast_before": 0.89,
+   "replays": 9000,
+   "rehearsals": 0,
+   "directed": 962,
+   "recalls": 0,
+   "assimilated": 0,
+   "sleeps": 0,
+   "sleep_replays": 0,
+   "tests": 0,
+   "test_errors": 0,
+   "released": 0,
+   "seconds": 111.04090023040771,
+   "spec": "c2+head.encoding=error",
+   "snaps": {
+    "3000": {
+     "n": 480,
+     "comp": {
+      "10": {
+       "10": 190
+      },
+      "11": {
+       "11": 64
+      },
+      "12": {
+       "12": 128
+      },
+      "13": {
+       "13": 98
+      }
+     },
+     "evicted": 0,
+     "encoded": 0
+    },
+    "3200": {
+     "n": 544,
+     "comp": {
+      "10": {
+       "10": 190
+      },
+      "11": {
+       "11": 68
+      },
+      "12": {
+       "12": 138
+      },
+      "13": {
+       "13": 100
+      },
+      "18": {
+       "10": 48
+      }
+     },
+     "evicted": 0,
+     "encoded": 0
+    },
+    "3500": {
+     "n": 636,
+     "comp": {
+      "10": {
+       "10": 190
+      },
+      "11": {
+       "11": 75
+      },
+      "12": {
+       "12": 151
+      },
+      "13": {
+       "13": 103
+      },
+      "18": {
+       "10": 117
+      }
+     },
+     "evicted": 0,
+     "encoded": 0
+    },
+    "4500": {
+     "n": 932,
+     "comp": {
+      "10": {
+       "10": 190
+      },
+      "11": {
+       "11": 93
+      },
+      "12": {
+       "12": 180
+      },
+      "13": {
+       "13": 110
+      },
+      "18": {
+       "10": 359
+      }
+     },
+     "evicted": 0,
+     "encoded": 0
+    }
+   },
+   "replay": {
+    "stale": 497,
+    "fresh": 2008,
+    "dstale": 374,
+    "dfresh": 119
+   }
+  },
+  {
+   "bench": "drift",
+   "scenario": "swap",
+   "model": "c2",
+   "seed": 10,
+   "full_swapped_end": 0.37,
+   "full_swapped_mid": 0.065,
+   "full_kept_end": 0.965,
+   "full_kept_drop": -0.010000000000000009,
+   "full_before": 0.9475,
+   "slow_swapped_end": 0.7050000000000001,
+   "slow_swapped_mid": 0.245,
+   "slow_kept_end": 0.915,
+   "slow_kept_drop": 0.0050000000000000044,
+   "slow_before": 0.9375,
+   "fast_swapped_end": 0.10500000000000001,
+   "fast_swapped_mid": 0.065,
+   "fast_kept_end": 0.965,
+   "fast_kept_drop": 0.0,
+   "fast_before": 0.8875,
+   "replays": 9000,
+   "rehearsals": 0,
+   "directed": 1203,
+   "recalls": 0,
+   "assimilated": 0,
+   "sleeps": 0,
+   "sleep_replays": 0,
+   "tests": 0,
+   "test_errors": 0,
+   "released": 0,
+   "seconds": 133.92283296585083,
+   "spec": "c2",
+   "snaps": {
+    "3000": {
+     "n": 2000,
+     "comp": {
+      "10": {
+       "10": 500
+      },
+      "11": {
+       "11": 500
+      },
+      "12": {
+       "12": 500
+      },
+      "13": {
+       "13": 500
+      }
+     },
+     "evicted": 833,
+     "encoded": 2338
+    },
+    "3200": {
+     "n": 2000,
+     "comp": {
+      "10": {
+       "10": 459,
+       "12": 41
+      },
+      "11": {
+       "11": 500
+      },
+      "12": {
+       "10": 48,
+       "12": 452
+      },
+      "13": {
+       "13": 500
+      }
+     },
+     "evicted": 991,
+     "encoded": 2405
+    },
+    "3500": {
+     "n": 2000,
+     "comp": {
+      "10": {
+       "10": 366,
+       "12": 133
+      },
+      "11": {
+       "11": 500
+      },
+      "12": {
+       "10": 117,
+       "12": 384
+      },
+      "13": {
+       "13": 500
+      }
+     },
+     "evicted": 1229,
+     "encoded": 2481
+    },
+    "4500": {
+     "n": 2000,
+     "comp": {
+      "10": {
+       "10": 134,
+       "12": 365
+      },
+      "11": {
+       "11": 500
+      },
+      "12": {
+       "10": 295,
+       "12": 206
+      },
+      "13": {
+       "13": 500
+      }
+     },
+     "evicted": 2011,
+     "encoded": 2736
+    }
+   },
+   "replay": {
+    "stale": 690,
+    "fresh": 1503,
+    "dstale": 708,
+    "dfresh": 96
+   }
+  },
+  {
+   "bench": "drift",
+   "scenario": "rename",
+   "model": "c2",
+   "seed": 10,
+   "full_swapped_end": 0.14,
+   "full_swapped_mid": 0.01,
+   "full_kept_end": 0.9466666666666667,
+   "full_kept_drop": 0.006666666666666636,
+   "full_before": 0.9475,
+   "slow_swapped_end": 0.22,
+   "slow_swapped_mid": 0.11,
+   "slow_kept_end": 0.9333333333333332,
+   "slow_kept_drop": 0.003333333333333336,
+   "slow_before": 0.9375,
+   "fast_swapped_end": 0.05,
+   "fast_swapped_mid": 0.0,
+   "fast_kept_end": 0.9333333333333332,
+   "fast_kept_drop": 0.006666666666666672,
+   "fast_before": 0.8875,
+   "replays": 9000,
+   "rehearsals": 0,
+   "directed": 861,
+   "recalls": 0,
+   "assimilated": 0,
+   "sleeps": 0,
+   "sleep_replays": 0,
+   "tests": 0,
+   "test_errors": 0,
+   "released": 0,
+   "seconds": 142.30562448501587,
+   "spec": "c2",
+   "snaps": {
+    "3000": {
+     "n": 2000,
+     "comp": {
+      "10": {
+       "10": 500
+      },
+      "11": {
+       "11": 500
+      },
+      "12": {
+       "12": 500
+      },
+      "13": {
+       "13": 500
+      }
+     },
+     "evicted": 833,
+     "encoded": 2338
+    },
+    "3200": {
+     "n": 2000,
+     "comp": {
+      "10": {
+       "10": 488
+      },
+      "11": {
+       "11": 488
+      },
+      "12": {
+       "12": 488
+      },
+      "13": {
+       "13": 488
+      },
+      "18": {
+       "10": 48
+      }
+     },
+     "evicted": 979,
+     "encoded": 2422
+    },
+    "3500": {
+     "n": 2000,
+     "comp": {
+      "10": {
+       "10": 470
+      },
+      "11": {
+       "11": 471
+      },
+      "12": {
+       "12": 471
+      },
+      "13": {
+       "13": 471
+      },
+      "18": {
+       "10": 117
+      }
+     },
+     "evicted": 1185,
+     "encoded": 2541
+    },
+    "4500": {
+     "n": 2000,
+     "comp": {
+      "10": {
+       "10": 408
+      },
+      "11": {
+       "11": 409
+      },
+      "12": {
+       "12": 409
+      },
+      "13": {
+       "13": 409
+      },
+      "18": {
+       "10": 365
+      }
+     },
+     "evicted": 1803,
+     "encoded": 2855
+    }
+   },
+   "replay": {
+    "stale": 534,
+    "fresh": 2000,
+    "dstale": 378,
+    "dfresh": 86
+   }
+  }
+ ]
+}

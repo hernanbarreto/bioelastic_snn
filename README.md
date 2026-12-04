@@ -368,6 +368,7 @@ se prueban todos juntos.
 | Recordar enseña más que releer; el espaciado retiene mejor | Roediger & Karpicke 2006 | **medido**: sin ganancia contra el repaso pasivo con el mismo presupuesto |
 | Sueño: repaso activo y renormalización sináptica global | Klinzing, Niethard & Born 2019 | **medido**: en microfases baja la latencia máxima de 2 107 a 74 ms, sin mejorar la exactitud |
 | Inferir la causa de un cambio antes de actualizar (cambió el nombre, o es algo nuevo) | Gershman et al. 2017 | **medido**: las causas latentes llevan el cambio de etiqueta de 0.118 a 0.528 y el renombre de 0.395 a 0.865, a costa de 0.04 en clases viejas parecidas |
+| Lo reactivado con error se vuelve a guardar; si es la misma causa con otro nombre, se reescribe | Nader, Schafe & LeDoux 2000; Gershman et al. 2017; Korycki & Krawczyk 2021 (RSB); Schilling 1986 | **por defecto** (almacén balanceado por clase, CBRS de Chrysakis & Moens 2020, + reconsolidación por causa común con un test de dos muestras de vecinos): validación, final, cambio de etiqueta 0.900 y renombre 0.923, contra 0.738 y 0.327 con escritura sólo ante error; lo viejo de chainF 0.733 contra 0.440; Split-Fashion igual (0.849). A los 200 pasos del cambio todavía no reacciona: necesita 150 episodios por lado |
 | La dopamina entrena a la prefrontal para que sea un aprendiz rápido propio | Wang et al. 2018 | **medido** (ver resultados) |
 | Mapas cognitivos: estructura relacional reutilizable | Behrens et al. 2018 | **medido** (ver resultados) |
 | Las reglas se agrupan en conjuntos de tareas reutilizables; una causa latente decide cuál rige | Collins & Frank 2013 | **medido** como opción; con todo encendido, abierto |
@@ -504,13 +505,24 @@ Agregado después, ya por defecto en `main`:
   - Abierto: C5 en mezclada, semilla 2, en 0.57; y la base en inverso, con políticas aprendidas
     antes de que exista f.
 
+- **Almacén con cuota pareja por clase y reconsolidación por causa común.** Es `encoding="balanced"`
+  más `reassign`, según CBRS de Chrysakis y Moens 2020 y Gershman et al. 2017. Lo primero que se
+  aprende ya no queda con 4 veces menos episodios. Si una clase recibe con sostenimiento otro
+  nombre, sus episodios se reconsolidan al nombre nuevo.
+  - Test, semillas 3-5, frente a la codificación anterior:
+    - chainF viejo 0.773 contra 0.517, ER-ACE 0.790;
+    - cambio de etiqueta 0.883 contra 0.747;
+    - renombre 0.627 contra 0.460;
+    - CD 0.826 contra 0.814;
+    - Split-MNIST y Split-Fashion idénticos, 0.972 y 0.846.
+  - Abierto: el umbral del veredicto es fijo. Hay un falso positivo en CD y en la semilla 5 el
+    renombre da 0.07.
+
 Abierto, medido:
 
 - **Lenguaje:** el criterio F no se cumple. Con el tope triple, la curva sigue bajando: 3.972,
   3.652 y 3.453 bits por byte. La brecha con KN es 1.568 en 1,8 MB.
 - **Visión:** V2 sano sigue debajo de V1, −4.7 puntos en la sonda de CIFAR-10.
-- **Retención en chainF:** lo viejo queda en 0.49, contra 0.79 de ER-ACE con los mismos bytes.
-  Causa: un sesgo de la lectura hacia las clases recientes.
 
 Las pruebas de abejas y animales salen de la batería: toda comparación es contra humanos o contra
 los mejores sistemas en cada prueba humana.

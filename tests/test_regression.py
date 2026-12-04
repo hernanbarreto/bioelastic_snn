@@ -405,6 +405,11 @@ def _compare(name: str, got: dict):
 # Ningún otro escenario cambia.
 
 
+# La codificación balanceada del almacén por defecto (continuo3, BioElasticNet
+# encoding="balanced") cambia net, cortex_deep y cortex_wide: los golden se regeneran al
+# fusionar en la red única; hasta entonces, fallas esperadas.
+
+
 def _marcar(nombres):
     return list(nombres)
 

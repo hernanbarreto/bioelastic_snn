@@ -303,24 +303,20 @@ def memory_of(spec: str) -> int:
 
 # ====================================================================== puntos de control
 def _unwire(net: Cortex):
-    saved = [(a, a.on_reuse) for a in net.areas] + [(h.layer, h.layer.group_of) for h in net.heads]
+    saved = [(a, a.on_reuse) for a in net.areas]
     for a in net.areas:
         a.on_reuse = None
-    for h in net.heads:
-        h.layer.group_of = None
     return saved
 
 
 def _rewire(net: Cortex):
     for i, a in enumerate(net.areas):
         a.on_reuse = lambda f, i=i, net=net: net._on_reuse(i, f)
-    for h in net.heads:
-        h.layer.group_of = lambda h=h: h.readout.preferred(np.arange(h.layer.n))
 
 
 def save_ckpt(path: Path, state: dict):
     """El estado entero de la corrida (agente incluido) en un pickle propio. Las dos
-    funciones anónimas que guarda la red se sacan antes y se rehacen al cargar."""
+    función anónima de las áreas se saca antes y se rehacen al cargar."""
     path.parent.mkdir(parents=True, exist_ok=True)
     agent = state["agent"]
     saved = _unwire(agent.net) if isinstance(agent, SheetAgent) else []
@@ -331,10 +327,7 @@ def save_ckpt(path: Path, state: dict):
         os.replace(tmp, path)
     finally:
         for obj, fn in saved:
-            if hasattr(obj, "on_reuse"):
-                obj.on_reuse = fn
-            else:
-                obj.group_of = fn
+            obj.on_reuse = fn
 
 
 def load_ckpt(path: Path) -> dict | None:
