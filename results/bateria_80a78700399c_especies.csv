@@ -1,0 +1,26 @@
+conjunto,dimension,prueba,variante,medida,red,humano,chimpancé,mono rhesus,rata,ardilla,abeja
+comparacion,conceptos_abstractos,dmts_abejas,imagenes_colores_a_rejillas,transferencia,0.2500,,,,,,"0.7565 [giurfa2001_exp1]: índice -0.97, especie por encima"
+comparacion,conceptos_abstractos,dmts_abejas,imagenes_rejillas_a_colores,transferencia,0.5100,,,,,,"0.663 [giurfa2001_exp2]: índice 0.06, especie por encima"
+comparacion,conceptos_abstractos,numerosidad_cero,imagenes_mayor,aprendizaje,0.7000,,,,,,"0.755 [howard2018_exp1_mayor_aprendizaje]: índice 0.78, a la par"
+comparacion,conceptos_abstractos,numerosidad_cero,imagenes_mayor,cero_contra_uno,0.5700,,,,,,"0.745 [howard2018_exp1_mayor_cero]: índice 0.29, especie por encima"
+comparacion,conceptos_abstractos,numerosidad_cero,imagenes_mayor,transferencia_5,0.6300,,,,,,"0.75 [howard2018_exp1_mayor_transf]: índice 0.52, especie por encima"
+comparacion,conceptos_abstractos,numerosidad_cero,imagenes_menor,cero_contra_uno,0.5500,,,,,,"0.64 [howard2018_exp1_menor_cero]: índice 0.36, a la par"
+comparacion,conceptos_abstractos,numerosidad_cero,imagenes_menor,transferencia_5,0.6700,,,,,,"0.68 [howard2018_exp1_menor_transf]: índice 0.94, a la par"
+comparacion,metacognicion,auroc_tipo2,imagenes,puntaje,0.7477,"0.55-0.75 [fleming2010]: índice 0.99 a 4.95, a la par",,,,,
+comparacion,percepcion,cifar10,depth2_5000,puntaje,0.4809,"0.9524 [cifar10h_humano]: índice 0.45, especie por encima",,,,,
+comparacion,percepcion,cifar10,depth3_5000,puntaje,0.4829,"0.9524 [cifar10h_humano]: índice 0.45, especie por encima",,,,,
+comparacion,percepcion,fashion_mnist,depth2,puntaje,0.8953,"0.835 [zalando_humano]: índice 1.08, especie por debajo",,,,,
+comparacion,percepcion,fashion_mnist,depth3,puntaje,0.8944,"0.835 [zalando_humano]: índice 1.08, especie por debajo",,,,,
+comparacion,percepcion,mnist,depth2,puntaje,0.9886,"0.998 [keysers2007_humano]: índice 0.99, especie por encima",,,,,
+comparacion,percepcion,mnist,depth3,puntaje,0.9898,"0.998 [keysers2007_humano]: índice 0.99, especie por encima",,,,,
+comparacion,pocos_ejemplos,harlow,imagenes,ensayo2_101a200,0.7233,"1 [hodos1970_nino]: índice 0.45, especie por encima","0.9-1 [thomas2012_chimpance]: índice 0.45 a 0.56, especie por encima","0.87 [harlow1950_101a200]: índice 0.60, especie por encima",,,
+comparacion,pocos_ejemplos,harlow,imagenes,ensayo2_1a100,0.7000,,,"0.82 [harlow1950_1a100]: índice 0.63, especie por encima",,,
+comparacion,pocos_ejemplos,harlow,imagenes,ensayo2_233a344,0.7202,,,"0.9 [harlow1949_ultimos112]: índice 0.55, especie por encima",,,
+comparacion,pocos_ejemplos,harlow,imagenes,ensayo2_351a400,0.7667,,,"0.85 [warren1965_rhesus]: índice 0.76, especie por encima","0.6 [warren1965_rata_ardilla]: índice 2.67, especie por debajo (la red con menos problemas) | 0.55 [thomas2012_rata]: índice 5.33, especie por debajo (la red con menos problemas)","0.6 [warren1965_rata_ardilla]: índice 2.67, especie por debajo (la red con menos problemas)",
+comparacion,pocos_ejemplos,harlow,imagenes,ensayo2_primeros8,0.5000,,,"0.52 [harlow1949_primeros8]: índice 0.00, a la par",,,
+comparacion,pocos_ejemplos,omniglot,imagenes,puntaje,0.2883,"0.955 [lake2015_humanos]: índice 0.26, especie por encima",,,,,
+comparacion,pocos_ejemplos,omniglot,pixeles,puntaje,0.2375,"0.955 [lake2015_humanos]: índice 0.21, especie por encima",,,,,
+promedio por dimensión,conceptos_abstractos,dmts_abejas; numerosidad_cero,,índice,,,,,,,"0.06 (dmts_abejas, numerosidad_cero)"
+promedio por dimensión,metacognicion,auroc_tipo2,,índice,,0.99 a 4.95 (auroc_tipo2),,,,,
+promedio por dimensión,percepcion,cifar10; fashion_mnist; mnist,,índice,,"0.84 (mnist, fashion_mnist, cifar10)",,,,,
+promedio por dimensión,pocos_ejemplos,harlow; omniglot,,índice,,"0.34 (harlow, omniglot)",0.45 a 0.56 (harlow),0.51 (harlow),4.00 (harlow),2.67 (harlow),

@@ -6,7 +6,7 @@ mismo núcleo procesa imagen, voz, texto o sensores (sólo cambia el encoder). S
 corre un **Thinker**: un lazo de razonamiento sobre símbolos con memoria rápida, registros y
 aprendizaje por refuerzo.
 
-NumPy (y SciPy para el encoder de imagen). **307 tests**, incluidos tests de regresión
+NumPy (y SciPy para el encoder de imagen). **316 tests**, incluidos tests de regresión
 bit a bit. Todo lo que figura abajo está medido con los scripts de `experiments/`, y los CSV de
 cada corrida están en `results/`.
 
@@ -394,7 +394,7 @@ sin calibrar.
 | B. Símbolos anclados en lo que ve | crédito conjunto entre percepción y razonamiento | MNIST-addition (DeepProbLog: 97.2 % con 30 000 pares); después con la regla desconocida | regla conocida: 97.6 ± 0.2 % en test (3 semillas, una pasada), a la par de lo publicado. Regla desconocida: sin ancla no funciona; con 10 imágenes nombradas por dígito, 75.7 ± 20.9 % (2 de 3 semillas ≥ 80 %) |
 | C. Abstracción por niveles | que cada nivel aporte; invariancia | CIFAR-10 contra Hebb local publicado (SoftHebb: 80.3 %, con otro protocolo); sonda por nivel; desplazamientos | criterio de abandono **no cumplido** en el régimen válido. Con todo el presupuesto de una pasada, el backprop sí gana con la segunda capa (Fashion +1.1, CIFAR-10 +4.5 puntos); nuestro V2 queda 2.7 puntos debajo de V1 en Fashion (1 semilla), y la ridge fuera de línea da lo mismo (−3.0). Ningún objetivo local probado le da información propia: ancho, decorrelación, residuo, traza, CLAPP, WTA blando. Aprobado para la próxima sesión: un área recurrente de atención en lugar de V2/V3 |
 | D. Memoria sin interferencia | actualizar o crear según la causa inferida | Split-MNIST y Split-Fashion incremental por clases; ER-ACE con los mismos bytes | Split-MNIST: 97.0 %, por encima de ER-ACE (95.0). Split-Fashion: 83.3 % con `ace`, 1 punto debajo de ER-ACE (84.3), y olvida más (0.152 contra 0.092). La causa es el sesgo de la lectura lenta, no la capacidad (curva plana de 1 000 a 8 000 neuronas) |
-| E. Razonamiento composicional | generalizar a combinaciones nuevas | SCAN, bAbI; datos de personas de Lake y Baroni 2023 | medido, falla: SCAN 0 %, MLC 0 %, bAbI 52.8 % de error. Modo serial (rama `agent/composicion`, opción apagada): aprende el léxico y a decir FIN; en una gramática de juguete propia generaliza a comandos nuevos (84.8 ± 2.6 %), en SCAN al 1 % todavía no (0–10 % en validación, 1 semilla) |
+| E. Razonamiento composicional | generalizar a combinaciones nuevas | SCAN, bAbI; datos de personas de Lake y Baroni 2023 | medido, falla: SCAN 0 %, MLC 0 %, bAbI 52.8 % de error. Modo serial (opción `serial` del Thinker, apagada por defecto): aprende el léxico y a decir FIN; en una gramática de juguete propia generaliza a comandos nuevos (84.8 ± 2.6 %), en SCAN al 1 % todavía no (0–10 % en validación, 1 semilla) |
 | F. Lenguaje | predecir y componer sobre secuencias | BabyLM (10 M de palabras, escala de un niño) a escala reducida | medido en 0.2, 0.6 y 1.8 MB: la red queda 1.7–1.9 bits/byte por encima de un n-grama con los mismos datos en las tres escalas. Ya en 0.2 MB, sin llegar al tope de neuronas (18 857 de 30 000), la brecha es 1.84, y de 0.6 a 1.8 MB no mejora (tope alcanzado). Criterio F: no supera a los n-gramas; falta la serie con tope triple para separar capacidad de mecanismo |
 | G. Razonar con neuronas | memoria de trabajo y ligadura en neuronas de spikes, no en estructuras programadas | las pruebas de E, sin pérdida | sin empezar |
 | H. Actuar y explorar | elegir qué mirar y qué preguntar; metas propias | pruebas de cognición animal (igual/distinto, inferencia transitiva, Harlow); BabyAI | las pruebas animales ya se miden en la batería (ver la comparación); el mecanismo de actuar y explorar, sin empezar |
@@ -452,7 +452,7 @@ Todo se corre con `OMP_NUM_THREADS=1`; las corridas largas se reanudan con `--sk
 
 | Rama | Último commit | Estado | Qué sigue |
 |---|---|---|---|
-| `agent/composicion` | 89da0ae | **no fusionada**: se apoya en `agent/razonamiento3` (10eed10), que enciende por defecto opciones con regresiones (F5). Sus resultados están en `results/composicion_*` | Que el control fije lo que halla la búsqueda: imitar la trayectoria entera alineada en retrospectiva. Después la curva del experimento 1 de SCAN con 3 semillas, MLC, add-jump y length, bAbI, y las regresiones de F5 (`back` primero, en bloques en orden inverso) |
+| `agent/composicion2` | b9cac3d | fusionada: el modo serial de `agent/composicion` (89da0ae) portado a `main` como opción apagada, sin los cambios de F5; mini-SCAN da idéntico semilla por semilla | Que el control fije lo que halla la búsqueda: imitar la trayectoria entera alineada en retrospectiva. Después la curva del experimento 1 de SCAN con 3 semillas, MLC, add-jump y length, bAbI, y las regresiones de F5 (`back` primero, en bloques en orden inverso) |
 | `integracion3` | 246cf9b | fusionada | Tercer punto de presupuesto en la curva de anclas (16 000 episodios). Generalización por dígito antes de ligar (g/h ≫ 2, medido con `f0g`). Una compuerta que solo deje aprender la regla con percepción confiable |
 | `agent/consolidacion` | 276ff1b | fusionada | Medir `ace` en el flujo de 200 000 pasos, en clases parecidas, en cadenas y en cambio de etiqueta (fases `f7b`, `f7x`, `f7s`, `f7k`, `f7c`); el punto de capacidad sin tope (`f6cap0`) |
 | `agent/predictivo` | 0a535bb | fusionada | **Área recurrente de atención en lugar de V2 y V3** (aprobada). Criterios: sonda ≥ V1 + 1 punto, red ≥ profundidad 2 + 0.5, 3 px en Fashion ≥ 56 %, latencia ≤ 2×. Diagnosticar el V2 nulo en CIFAR-10 con 45k. Que la poda libere rasgos viejos poco usados |
@@ -465,7 +465,7 @@ secuencias del escalón F, si la serie de tope triple confirma el criterio.
 Comandos para retomar:
 
 ```bash
-# composición (escalón E), desde la rama agent/composicion
+# composición (escalón E), en main (opción serial)
 python3 -I experiments/exp_composicion.py scan_imitate      # imitación en validación (cambiar gains)
 python3 -I experiments/exp_composicion.py mini              # mini-SCAN, 3 semillas
 python3 -I experiments/exp_composicion.py scan_exp1         # curva 1-2-4-8 %; toca el test una vez
@@ -519,7 +519,7 @@ sección de resultados, no esta tabla.
 
 ```bash
 pip install -e ".[dev]"
-pytest                                          # 307 tests
+pytest                                          # 316 tests
 python experiments/exp_vision.py mnist          # idem: fashion, cifar10
 python experiments/exp_fsdd.py                  # voz
 python experiments/exp_continual.py             # flujo continuo no estacionario

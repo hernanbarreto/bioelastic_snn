@@ -1,0 +1,318 @@
+{
+ "puntaje": 3.452867164170846,
+ "medidas": {
+  "bits_prueba_0.2MB": 3.9722217863136056,
+  "acierto_byte_prueba_0.2MB": 0.556309271821197,
+  "bits_validacion_0.2MB": 3.9445387213311154,
+  "factor_temperatura_0.2MB": 1.0,
+  "bits_prueba_temperatura_validada_0.2MB": 3.9722217863136056,
+  "blimp_0.2MB": 0.48402985074626853,
+  "p_signo_blimp_0.2MB": 0.06698393158907631,
+  "neuronas_0.2MB": 18857.0,
+  "creadas_0.2MB": 60919.0,
+  "podadas_0.2MB": 42062.0,
+  "desalojadas_0.2MB": 0.0,
+  "bootstrap_red_media_0.2MB": 3.972221783108654,
+  "bootstrap_red_ic95_inf_0.2MB": 3.9173283734449322,
+  "bootstrap_red_ic95_sup_0.2MB": 4.0282300922442245,
+  "bootstrap_kn_media_0.2MB": 2.1278962222478826,
+  "bootstrap_kn_ic95_inf_0.2MB": 2.0832824720586856,
+  "bootstrap_kn_ic95_sup_0.2MB": 2.1761608885677246,
+  "bootstrap_red_menos_kn_media_0.2MB": 1.8443255608607716,
+  "bootstrap_red_menos_kn_ic95_inf_0.2MB": 1.8219632022812202,
+  "bootstrap_red_menos_kn_ic95_sup_0.2MB": 1.8663359457711393,
+  "kn_bits_prueba_0.2MB": 2.1278962222478826,
+  "kn_orden_0.2MB": 6.0,
+  "kn_blimp_0.2MB": 0.4986567164179104,
+  "kn_p_signo_blimp_0.2MB": 0.8900537408459195,
+  "bits_prueba_0.6MB": 3.6521503532365336,
+  "acierto_byte_prueba_0.6MB": 0.5760596009933499,
+  "bits_validacion_0.6MB": 3.6106536865767547,
+  "factor_temperatura_0.6MB": 1.0,
+  "bits_prueba_temperatura_validada_0.6MB": 3.6521503532365336,
+  "blimp_0.6MB": 0.48104477611940294,
+  "p_signo_blimp_0.6MB": 0.02944505843202434,
+  "neuronas_0.6MB": 31458.0,
+  "creadas_0.6MB": 166780.0,
+  "podadas_0.6MB": 135322.0,
+  "desalojadas_0.6MB": 0.0,
+  "bootstrap_red_media_0.6MB": 3.6521503503617003,
+  "bootstrap_red_ic95_inf_0.6MB": 3.598648869591591,
+  "bootstrap_red_ic95_sup_0.6MB": 3.7074395804287463,
+  "bootstrap_kn_media_0.6MB": 1.9742057219181617,
+  "bootstrap_kn_ic95_inf_0.6MB": 1.9298391941632527,
+  "bootstrap_kn_ic95_sup_0.6MB": 2.021086116436475,
+  "bootstrap_red_menos_kn_media_0.6MB": 1.677944628443538,
+  "bootstrap_red_menos_kn_ic95_inf_0.6MB": 1.6580490275643534,
+  "bootstrap_red_menos_kn_ic95_sup_0.6MB": 1.6981756797257566,
+  "kn_bits_prueba_0.6MB": 1.9742057219181615,
+  "kn_orden_0.6MB": 7.0,
+  "kn_blimp_0.6MB": 0.4986567164179104,
+  "kn_p_signo_blimp_0.6MB": 0.8900537408459195,
+  "bits_prueba_1.8MB": 3.452867164170846,
+  "acierto_byte_prueba_1.8MB": 0.5913098551642527,
+  "bits_validacion_1.8MB": 3.3934351207231552,
+  "factor_temperatura_1.8MB": 0.5,
+  "bits_prueba_temperatura_validada_1.8MB": 3.4337573200563427,
+  "blimp_1.8MB": 0.48104477611940305,
+  "p_signo_blimp_1.8MB": 0.02944505843202434,
+  "neuronas_1.8MB": 68842.0,
+  "creadas_1.8MB": 451782.0,
+  "podadas_1.8MB": 382940.0,
+  "desalojadas_1.8MB": 0.0,
+  "bootstrap_red_media_1.8MB": 3.452867161260112,
+  "bootstrap_red_ic95_inf_1.8MB": 3.4003646702253953,
+  "bootstrap_red_ic95_sup_1.8MB": 3.5061931598262333,
+  "bootstrap_kn_media_1.8MB": 1.8847085405148238,
+  "bootstrap_kn_ic95_inf_1.8MB": 1.8434256297575387,
+  "bootstrap_kn_ic95_sup_1.8MB": 1.9309067022676925,
+  "bootstrap_red_menos_kn_media_1.8MB": 1.5681586207452878,
+  "bootstrap_red_menos_kn_ic95_inf_1.8MB": 1.5467609332879995,
+  "bootstrap_red_menos_kn_ic95_sup_1.8MB": 1.5847605974893906,
+  "kn_bits_prueba_1.8MB": 1.8847085405148236,
+  "kn_orden_1.8MB": 7.0,
+  "kn_blimp_1.8MB": 0.5201492537313434,
+  "kn_p_signo_blimp_1.8MB": 0.02057113385577941,
+  "max_neuronas": 90000.0,
+  "satura_antes_del_final": false,
+  "satura": false,
+  "curva_baja_bits": true,
+  "red_menos_bits_que_kn_al_final": false,
+  "mejora_bits_ultimo_tramo": 0.19928318906568743,
+  "mejora_bits_kn_ultimo_tramo": 0.08949718140333784,
+  "curva_bits": [
+   3.9722217863136056,
+   3.6521503532365336,
+   3.452867164170846
+  ],
+  "curva_bits_kn": [
+   2.1278962222478826,
+   1.9742057219181615,
+   1.8847085405148236
+  ],
+  "curva_bits_temperatura_validada": [
+   3.9722217863136056,
+   3.6521503532365336,
+   3.4337573200563427
+  ],
+  "curva_red_menos_kn": [
+   1.8443255608607716,
+   1.677944628443538,
+   1.5681586207452878
+  ],
+  "curva_red_menos_kn_ic95": [
+   [
+    1.8219632022812202,
+    1.8663359457711393
+   ],
+   [
+    1.6580490275643534,
+    1.6981756797257566
+   ],
+   [
+    1.5467609332879995,
+    1.5847605974893906
+   ]
+  ],
+  "red_menos_bits_que_kn_al_final_temperatura_validada": false,
+  "curva_blimp": [
+   0.48402985074626853,
+   0.48104477611940294,
+   0.48104477611940305
+  ],
+  "curva_blimp_kn": [
+   0.4986567164179104,
+   0.4986567164179104,
+   0.5201492537313434
+  ],
+  "curva_neuronas": [
+   18857.0,
+   31458.0,
+   68842.0
+  ]
+ },
+ "segundos": 1855.7481095790863,
+ "curva": [
+  {
+   "bytes": 200000,
+   "red": {
+    "bits_prueba": 3.9722217863136056,
+    "acierto_byte_prueba": 0.556309271821197,
+    "bits_validacion": 3.9445387213311154,
+    "factor_temperatura": 1.0,
+    "bits_prueba_temperatura_validada": 3.9722217863136056,
+    "blimp": 0.48402985074626853,
+    "p_signo_blimp": 0.06698393158907631,
+    "neuronas": 18857.0,
+    "creadas": 60919.0,
+    "podadas": 42062.0,
+    "desalojadas": 0.0,
+    "bootstrap_red": {
+     "media": 3.972221783108654,
+     "ic95": [
+      3.9173283734449322,
+      4.0282300922442245
+     ],
+     "bloques": 59
+    },
+    "bootstrap_kn": {
+     "media": 2.1278962222478826,
+     "ic95": [
+      2.0832824720586856,
+      2.1761608885677246
+     ],
+     "bloques": 59
+    },
+    "bootstrap_red_menos_kn": {
+     "media": 1.8443255608607716,
+     "ic95": [
+      1.8219632022812202,
+      1.8663359457711393
+     ],
+     "bloques": 59
+    }
+   },
+   "kn": {
+    "orden": 6,
+    "bits_prueba": 2.1278962222478826,
+    "bits_por_posicion": "/home/claude/wt/medicion/ext_data/cache/kn_escala_n200000_p3350.npy",
+    "validacion": {
+     "1": 4.296617688341471,
+     "2": 3.2373209549393724,
+     "3": 2.546027366392742,
+     "4": 2.201911928683296,
+     "5": 2.117690523227132,
+     "6": 2.0965969006379663,
+     "7": 2.1011015403286786,
+     "8": 2.1139494629051545,
+     "9": 2.118540903914293,
+     "10": 2.1164215190040387
+    },
+    "blimp": 0.4986567164179104,
+    "p_signo_blimp": 0.8900537408459195
+   }
+  },
+  {
+   "bytes": 600000,
+   "red": {
+    "bits_prueba": 3.6521503532365336,
+    "acierto_byte_prueba": 0.5760596009933499,
+    "bits_validacion": 3.6106536865767547,
+    "factor_temperatura": 1.0,
+    "bits_prueba_temperatura_validada": 3.6521503532365336,
+    "blimp": 0.48104477611940294,
+    "p_signo_blimp": 0.02944505843202434,
+    "neuronas": 31458.0,
+    "creadas": 166780.0,
+    "podadas": 135322.0,
+    "desalojadas": 0.0,
+    "bootstrap_red": {
+     "media": 3.6521503503617003,
+     "ic95": [
+      3.598648869591591,
+      3.7074395804287463
+     ],
+     "bloques": 59
+    },
+    "bootstrap_kn": {
+     "media": 1.9742057219181617,
+     "ic95": [
+      1.9298391941632527,
+      2.021086116436475
+     ],
+     "bloques": 59
+    },
+    "bootstrap_red_menos_kn": {
+     "media": 1.677944628443538,
+     "ic95": [
+      1.6580490275643534,
+      1.6981756797257566
+     ],
+     "bloques": 59
+    }
+   },
+   "kn": {
+    "orden": 7,
+    "bits_prueba": 1.9742057219181615,
+    "bits_por_posicion": "/home/claude/wt/medicion/ext_data/cache/kn_escala_n600000_p3350.npy",
+    "validacion": {
+     "1": 4.28987890872316,
+     "2": 3.2246547784197137,
+     "3": 2.509913250658053,
+     "4": 2.1153184200738044,
+     "5": 1.991679503763598,
+     "6": 1.948914206050162,
+     "7": 1.9454167609095439,
+     "8": 1.9629779421436955,
+     "9": 1.9711769232455338,
+     "10": 1.9762044620225556
+    },
+    "blimp": 0.4986567164179104,
+    "p_signo_blimp": 0.8900537408459195
+   }
+  },
+  {
+   "bytes": 1800000,
+   "red": {
+    "bits_prueba": 3.452867164170846,
+    "acierto_byte_prueba": 0.5913098551642527,
+    "bits_validacion": 3.3934351207231552,
+    "factor_temperatura": 0.5,
+    "bits_prueba_temperatura_validada": 3.4337573200563427,
+    "blimp": 0.48104477611940305,
+    "p_signo_blimp": 0.02944505843202434,
+    "neuronas": 68842.0,
+    "creadas": 451782.0,
+    "podadas": 382940.0,
+    "desalojadas": 0.0,
+    "bootstrap_red": {
+     "media": 3.452867161260112,
+     "ic95": [
+      3.4003646702253953,
+      3.5061931598262333
+     ],
+     "bloques": 59
+    },
+    "bootstrap_kn": {
+     "media": 1.8847085405148238,
+     "ic95": [
+      1.8434256297575387,
+      1.9309067022676925
+     ],
+     "bloques": 59
+    },
+    "bootstrap_red_menos_kn": {
+     "media": 1.5681586207452878,
+     "ic95": [
+      1.5467609332879995,
+      1.5847605974893906
+     ],
+     "bloques": 59
+    }
+   },
+   "kn": {
+    "orden": 7,
+    "bits_prueba": 1.8847085405148236,
+    "bits_por_posicion": "/home/claude/wt/medicion/ext_data/cache/kn_escala_n1800000_p3350.npy",
+    "validacion": {
+     "1": 4.287126150141788,
+     "2": 3.2155894799525755,
+     "3": 2.4791881526865835,
+     "4": 2.065408805528415,
+     "5": 1.9097075153559877,
+     "6": 1.8486460568032164,
+     "7": 1.8339444198507953,
+     "8": 1.8434483149593932,
+     "9": 1.8551024619119323,
+     "10": 1.865705364412475
+    },
+    "blimp": 0.5201492537313434,
+    "p_signo_blimp": 0.02057113385577941
+   }
+  }
+ ],
+ "semilla": 0,
+ "version": 1,
+ "escala": 1.0,
+ "config": null
+}

@@ -475,3 +475,46 @@ def test_local_reader_shock_reopens_a_consolidated_area():
             break
     assert net.areas[0].phi > 0.9 and net.areas[0].reopens == 1 and t < 150
     assert net.areas[1].phi > 0.9                            # y el área de arriba con ella
+
+
+def test_nonneg_keeps_the_dictionary_excitatory_under_the_local_error():
+    """El error local aleja rasgos de parches no negativos: sin `nonneg` aparecen pesos
+    negativos; con `nonneg` el diccionario queda en W >= 0 con filas de norma 1."""
+    def run(nonneg):
+        rng = np.random.default_rng(3)
+        a = FeatureArea((8, 8, 2), rf=3, pool=2, max_features=6, theta=0.6, floor=0.2, k=2,
+                        local=dict(lr=0.5), n_classes=3, nonneg=nonneg, seed=1)
+        for t in range(300):
+            x = (rng.random((8, 8, 2)) * (rng.random((8, 8, 2)) < 0.4)).astype(np.float32)
+            a.encode(x)
+            a.learn(int(rng.integers(3)))
+        return a
+    off, on = run(False), run(True)
+    assert (off.W[:off.n] < 0).any() and off.projected == 0
+    assert (on.W[:on.n] >= 0).all() and on.projected > 0
+    live = on.W[:on.n][on.alive[:on.n]]
+    nr = np.linalg.norm(live, axis=1)
+    assert np.allclose(nr[nr > 0], 1.0, atol=1e-5)
+
+
+def test_recycle_frees_old_features_that_went_silent():
+    """Un rasgo viejo con muchas victorias que deja de activarse: la poda por defecto no lo
+    libera; con `recycle` muere, su lugar queda libre y la neurogénesis lo reusa."""
+    def run(recycle):
+        rng = np.random.default_rng(5)
+        a = FeatureArea((6, 6, 2), rf=3, pool=2, max_features=1, theta=0.9, floor=0.3, k=1,
+                        probation=20, survival_hits=2, maintain_every=10, recycle=recycle)
+        def img(ch):
+            x = np.zeros((6, 6, 2), dtype=np.float32)
+            x[:, :, ch] = 0.5 + 0.5 * rng.random((6, 6))
+            return x
+        for _ in range(150):
+            a.encode(img(0)); a.learn()
+        old = a.alive.copy()
+        for _ in range(300):
+            a.encode(img(1)); a.learn()
+        return a, old
+    off, old_off = run(0)
+    on, old_on = run(60)
+    assert old_off.any() and (off.alive & old_off).sum() == old_off.sum()  # siguen ahí, mudos
+    assert on.recycled > 0 and on.created > off.created

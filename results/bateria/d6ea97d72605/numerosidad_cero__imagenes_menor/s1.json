@@ -1,0 +1,15 @@
+{
+ "puntaje": 0.4,
+ "medidas": {
+  "aprendizaje": 0.6,
+  "transferencia_5": 0.45,
+  "cero_contra_uno": 0.4,
+  "entrenamiento_ultimos_20": 0.6,
+  "entrenamiento_primeros_20": 0.5
+ },
+ "segundos": 1.1182684898376465,
+ "semilla": 1,
+ "version": 1,
+ "escala": 1.0,
+ "config": null
+}

@@ -1,0 +1,14 @@
+prueba,variante,semilla,metrica,valor,referencia,nota
+soloval,"vecino más cercano, píxeles codificados | k=3",0,acierto por imagen,0.5635,0.1000,2000 imágenes
+soloval,"vecino más cercano, píxeles codificados | k=3",0,exacta n=3 con la regla conocida,0.0340,0.0320,acierto^6 en referencia
+soloval,"vecino más cercano, código de V1 tras observar | k=3",0,acierto por imagen,0.6210,0.1000,2000 imágenes
+soloval,"vecino más cercano, código de V1 tras observar | k=3",0,exacta n=3 con la regla conocida,0.0860,0.0574,acierto^6 en referencia
+soloval,"vecino más cercano, código de V1 centrado tras observar | k=3",0,acierto por imagen,0.6290,0.1000,2000 imágenes
+soloval,"vecino más cercano, código de V1 centrado tras observar | k=3",0,exacta n=3 con la regla conocida,0.0680,0.0619,acierto^6 en referencia
+soloval,Cortex con sólo las anclas | k=3,0,acierto por imagen,0.5695,0.1000,2000 imágenes
+soloval,Cortex con sólo las anclas | k=3,0,exacta n=3 con la regla conocida,0.0460,0.0341,acierto^6 en referencia
+soloval,"Cortex con sólo las anclas, centrado | k=3",0,acierto por imagen,0.5700,0.1000,2000 imágenes
+soloval,"Cortex con sólo las anclas, centrado | k=3",0,exacta n=3 con la regla conocida,0.0420,0.0343,acierto^6 en referencia
+soloval,"Cortex observa 2000 y después las anclas, centrado | k=3",0,acierto por imagen,0.6805,0.1000,2000 imágenes
+soloval,"Cortex observa 2000 y después las anclas, centrado | k=3",0,exacta n=3 con la regla conocida,0.1200,0.0993,acierto^6 en referencia
+soloval,total,0,segundos,196.5000,,

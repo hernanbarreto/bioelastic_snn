@@ -83,6 +83,15 @@ Retroalimentación predictiva (opcional; por defecto la vía es sólo hacia adel
 Los pesos generativos de cada área aprenden a predecir la entrada ascendente *antes* del
 contexto (no su propia predicción).
 
+Lecturas centradas (`center`, por defecto 0.001; 0 las apaga): la proyección directa y los
+lectores locales de las áreas leen h - mu (regla de covarianza, ver `Readout`), con mu la
+media móvil de su entrada de tasa `center`, estimada en línea con todo lo que la red
+aprende u observa (`teach`, `reinforce`, `observe`; no al sólo evaluar). Sobre el código
+todo positivo de V1, la regla delta sin centrar generaliza una enseñanza casi igual a todas
+las imágenes (medido en `experiments/exp_posterior.py gvot`: g/h ≈ 1.6 en la proyección,
+contra ≈ 12 en el área de asociación); centrada, sólo a las que comparten lo que se aparta
+de la media (con mu estimada sobre 2000 imágenes y 3 anclas por dígito: h ≈ 0).
+
 Paralelismo (`workers` > 1): las áreas de asociación que leen la entrada cruda no
 dependen de las áreas sensoriales, así que su pase y su aprendizaje corren en otro hilo
 mientras la jerarquía codifica o aprende. Los resultados no cambian: cada hilo toca sólo
@@ -97,6 +106,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 
 from .area import FeatureArea
+from .attention import AttentionArea
 from .metacog import Calibrator, SurpriseTracker
 from .network import BioElasticNet
 from .readout import Readout
@@ -123,7 +133,7 @@ class Cortex:
                  seed: int = 0, workers: int = 1, homeostasis: float = 0.0,
                  metacog: dict | None = None, hypercorrection: float = 0.0,
                  hypercorrection_mode: str = "confianza", neuromod: dict | None = None,
-                 feedback: dict | None = None):
+                 feedback: dict | None = None, center: float = 0.001, attention: dict | None = None):
         self._config = dict(input_shape=input_shape, n_outputs=int(n_outputs),
                             areas=[dict(a) for a in areas], heads=[],
                             projection=projection, replay=float(replay),
@@ -306,10 +316,28 @@ class Cortex:
             n_in = sum(self._sizes[i] for i, _ in self._offsets(self._proj_src))
             self.proj = Readout(self.C, capacity=n_in, **{"consolidation": 0.0, "lr": 0.5, **spec})
             self.proj.n = n_in
+        # Lecturas lineales centradas (regla de covarianza, ver `Readout`): la proyección y los
+        # lectores locales de las áreas leen h - mu, con mu la media móvil de su entrada.
+        self.center = float(center)
+        self._config["center"] = self.center
+        if self.center > 0.0:
+            for r in self._linear_readouts():
+                if r.rule == "delta" and r.recon_lock <= 0.0:   # (las otras reglas no se centran)
+                    r.set_center(self.center)
         self._V = None; self.pred = 0; self._pv = None
         self.umbral = np.zeros(self.C, dtype=np.float32)          # homeostasis de las salidas
         self.workers = int(workers)    # hilos (no es parte del modelo: no se guarda)
         self._pool = None
+        # Área recurrente de atención sobre el código de un área sensorial (opción; ver
+        # `bioelastic/attention.py`). Vota como un lector más y aprende con su propio error.
+        self.att = None; self._att_src = 0
+        if attention is not None:
+            if not self.areas:
+                raise ValueError("attention necesita al menos un área sensorial")
+            spec = dict(attention); self._att_src = int(spec.pop("source", 0))
+            self.att = AttentionArea(self.areas[self._att_src].out_shape, self.C,
+                                     **dict(dict(seed=seed + 31), **spec))
+            self._config["attention"] = dict(attention)
 
     # ------------------------------------------------------------------ estructura
     def _input_size(self) -> int:
@@ -426,6 +454,8 @@ class Cortex:
             self._zs.append(z)
             if z is not None:
                 votes.append((z, a.clf.temperature))
+        if self.att is not None:                              # área de atención sobre el código de un área
+            votes.append((self.att.forward(codes[self._att_src]), self.att.R.temperature))
         self._votes_last = votes
         if self.arbiter > 0.0 and votes:
             if self.beta is None or len(self.beta) != len(votes):
@@ -809,6 +839,13 @@ class Cortex:
     def _readouts(self):
         return [h.readout for h in self.heads] + ([self.proj] if self.proj is not None else [])
 
+    def _linear_readouts(self, centered: bool = False):
+        """Lecturas lineales sobre el código de las áreas: la proyección y los lectores locales
+        (con `centered`, sólo las que están centradas)."""
+        out = [self.proj] if self.proj is not None else []
+        out = out + [a.clf for a in self.areas if a.local is not None]
+        return [r for r in out if r.mu is not None] if centered else out
+
     def _gained(self, g: float, fn, grow: bool = False):
         """Corre `fn` con la tasa de las lecturas multiplicada por `g` (y, con `grow`, con
         las áreas de asociación creciendo ante cualquier error)."""
@@ -896,6 +933,8 @@ class Cortex:
                 self.heads[i].teach(target, pred=self.pred, p=p, **kw)
             else:                                             # cada área aprende de su propio error
                 self.heads[i].teach(target, **kw)
+        if self.att is not None:                              # antes de que cambie el área que mira
+            self.att.learn(target)
         done = self._learn_areas_and(one, target)
         for i in range(len(self.heads)):
             if i not in done:
@@ -916,6 +955,8 @@ class Cortex:
             if slow_lr != 1.0:
                 kw["lr_scale"] = slow_lr
             self.proj.learn(*self._pv, target, p=pp, **kw)
+            if self.proj.mu is not None:
+                self.proj.track(*self._pv)
             if self.replay > 0.0:
                 self._replay_debt += self.replay
                 aimed = conf is not None and self.replay_focus == "confusion"
@@ -1431,6 +1472,9 @@ class Cortex:
     def _reinforce(self, reward: float):
         self._adapt_thresholds()
         p = self._p()
+        if self.center > 0.0:                                 # la media también sigue lo que se refuerza
+            for a in self.areas:
+                a.track_reader()
         one = lambda i: self.heads[i].reinforce(reward, pred=self.pred, p=p)
         done = self._learn_areas_and(one)
         for i in range(len(self.heads)):
@@ -1438,9 +1482,16 @@ class Cortex:
                 one(i)
         if self.proj is not None:
             self.proj.learn_reward(*self._pv, self.pred, reward, p=p)
+            if self.proj.mu is not None:
+                self.proj.track(*self._pv)
 
     def observe(self, x):
         self.forward(x)
+        if self.center > 0.0:                                 # la media de las lecturas centradas
+            if self.proj is not None and self.proj.mu is not None and self._pv is not None:
+                self.proj.track(*self._pv)
+            for a in self.areas:
+                a.track_reader()
         one = lambda i: self.heads[i].observe()
         done = self._learn_areas_and(one)
         for i in range(len(self.heads)):
@@ -1477,6 +1528,7 @@ class Cortex:
             replays=self.replays, recalls=self.recalls, assimilated=self.assimilated,
             tests=self.tests, sleeps=self.sleeps, sleep_replays=self.sleep_replays,
             released=self.released,
+            **({"attention": self.att.stats()} if self.att is not None else {}),
         )
 
     def cost(self) -> dict:
@@ -1502,6 +1554,8 @@ class Cortex:
         if self.proj is not None:
             parts["proj"] = dict(macs=self.C * self.proj.n,          # cota: todas las entradas activas
                                  memory_bytes=self.proj.W.nbytes + self.proj.count.nbytes)
+        if self.att is not None:
+            parts["attention"] = self.att.cost()
         infer = sum(p["macs"] for p in parts.values())
         area_macs = sum(parts[f"area{i}"]["macs"] for i in range(len(self.areas)))
         return dict(parts=parts, macs_per_inference=infer,
@@ -1512,6 +1566,8 @@ class Cortex:
         """Guarda estructura y pesos. El contexto en curso (retardos, trazas) no se guarda."""
         out = {"config": np.array(json.dumps(self._config)),
                "meta": np.array([self.replays], dtype=np.int64)}
+        if self.att is not None:
+            out.update({f"att_{k}": v for k, v in self.att.state().items()})
         for i, a in enumerate(self.areas):
             out.update({f"a{i}_{k}": v for k, v in a.state().items()})
         for i, h in enumerate(self.heads):
@@ -1519,6 +1575,9 @@ class Cortex:
         if self.proj is not None:
             out.update(proj_W=self.proj.W, proj_count=self.proj.count,
                        proj_baseline=np.float64(self.proj.baseline))
+        if self.center > 0.0:
+            for i, r in enumerate(self._linear_readouts(centered=True)):
+                out[f"center_mu{i}"] = r.mu; out[f"center_n{i}"] = np.int64(r.mu_updates)
         if self.beta is not None:
             out["beta"] = self.beta
         if self.homeostasis > 0.0:
@@ -1546,6 +1605,12 @@ class Cortex:
                 net.proj.W[:] = z["proj_W"]; net.proj.count[:] = z["proj_count"]
                 net.proj.baseline = float(z["proj_baseline"])
             net.replays = int(z["meta"][0])
+            if net.center > 0.0:
+                for i, r in enumerate(net._linear_readouts(centered=True)):
+                    if f"center_mu{i}" in z.files:
+                        r.mu = z[f"center_mu{i}"].copy(); r.mu_updates = int(z[f"center_n{i}"])
+            if net.att is not None:
+                net.att = AttentionArea.from_state({k[4:]: z[k] for k in z.files if k.startswith("att_")})
             if "beta" in z.files:
                 net.beta = z["beta"].copy()
             if "umbral" in z.files:

@@ -1,0 +1,19 @@
+{
+ "puntaje": 0.7,
+ "medidas": {
+  "transferencia": 0.7,
+  "barra_relacion_premiada": 0.5,
+  "barra_relacion_castigada": 1.0,
+  "distintas_relacion_premiada": 0.45,
+  "distintas_relacion_castigada": 0.4,
+  "conflicto_elige_relacion": 0.5,
+  "entrenamiento_ultimos_10": 1.0,
+  "entrenamiento_primeros_10": 0.9,
+  "transfiere": true
+ },
+ "segundos": 1.0704948902130127,
+ "semilla": 4,
+ "version": 1,
+ "escala": 1.0,
+ "config": null
+}

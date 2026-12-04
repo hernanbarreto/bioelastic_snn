@@ -90,6 +90,21 @@ mejor le responde ahora en el vecindario 3x3 de q: dW_f ∝ traza * (x̂ - W_f).
 transformadas de lo mismo quedan en el mismo rasgo (invariancia por continuidad temporal).
 `reset_trace()` marca el comienzo de otra secuencia.
 
+Pesos no negativos (opcional, `nonneg=True`; apagado por defecto): después de cada
+aprendizaje del diccionario, los rasgos con algún peso negativo se proyectan a W >= 0 y se
+renormalizan, la misma restricción que la ElasticLayer aplica en su anti-STDP (una sinapsis
+excitatoria no cambia de signo). Sin ella, el error local que aleja un rasgo de parches no
+negativos le crea pesos negativos sobre el soporte de la entrada; con el tiempo el rasgo
+queda bajo el piso en todas partes, deja de activarse (y de aprender) y, con el diccionario
+lleno, la poda no lo libera: en CIFAR-10 con 45 000 imágenes el V2 por defecto termina con
+código nulo (diagnóstico f7g).
+
+Reciclado de rasgos silenciosos (opcional, `recycle=N`; apagado por defecto): en el
+mantenimiento muere también todo rasgo que lleva N láminas sin activarse en ninguna posición,
+aunque sea viejo y haya ganado mucho. Su lugar queda libre y la neurogénesis vuelve. Sin esto
+la poda sólo libera rasgos jóvenes y, con el diccionario lleno, un rasgo muerto lo ocupa para
+siempre (en el diagnóstico f7g, reciclar con N = 1000 frenó el colapso de V2).
+
 Plasticidad dirigida por el error de predicción (opcional, dentro de `predictive`):
   modulate  exponente b: la tasa del diccionario (STDP y error local) se multiplica por
             g = clip((s / s_media)^b, gain_min, gain_max), donde s es la sorpresa (por defecto
@@ -130,7 +145,7 @@ class FeatureArea:
                  predictive: dict | None = None, lateral: dict | None = None,
                  support: int = 0, passthrough: bool = False, trace: dict | None = None,
                  soft: dict | None = None, critical: int = 0, consolidate: dict | None = None,
-                 clapp: dict | None = None):
+                 clapp: dict | None = None, nonneg: bool = False, recycle: int = 0):
         H, W, C = (int(v) for v in in_shape)
         self.in_shape = (H, W, C)
         self.rf = _pair(rf); self.stride = _pair(stride); self.pool = _pair(pool)
@@ -152,6 +167,11 @@ class FeatureArea:
         self.maintain_every = int(maintain_every)
         self.neurogenesis = bool(neurogenesis)   # False: no nacen rasgos nuevos
         self.critical = int(critical)    # > 0: período crítico; después el diccionario no cambia
+        self.nonneg = bool(nonneg)       # W >= 0 (ver docstring del módulo)
+        self.projected = 0               # rasgos proyectados a W >= 0
+        self.recycle = int(recycle)      # > 0: muere el rasgo que pasa tantas láminas en silencio
+        self.recycled = 0
+        self.last_on = np.zeros(self.F, dtype=np.int64) if self.recycle else None
 
         self.W = np.zeros((self.F, self.D), dtype=np.float32)     # diccionario (lámina 4)
         self.S = int(support)            # > 0: cada rasgo es una conjunción de S aferentes
@@ -453,6 +473,15 @@ class FeatureArea:
         h = c[idx]
         return self.clf.potentials(idx, h / np.float32(np.sqrt(h @ h)))
 
+    def track_reader(self):
+        """Lector local centrado: suma el último código a la media de su entrada (para la
+        etapa sin etiquetas; al aprender con error local ya lo hace `_learn_local`)."""
+        if self.local is None or self.clf.mu is None or self._cache is None:
+            return
+        c = self._cache[5].ravel(); idx = np.flatnonzero(c)  # la misma entrada que `potentials`
+        h = c[idx]
+        self.clf.track(idx, h / np.float32(np.sqrt(h @ h)) if len(idx) else h)
+
     def learn_readout(self, target: int, code: np.ndarray):
         """Sólo el lector local aprende (el diccionario no cambia): lo usa el repaso."""
         if self.local is None or self.local["feedback"] != "sym":
@@ -504,6 +533,9 @@ class FeatureArea:
             g = (g - hn * float(hn @ g)) / nrm                    # derivada de la normalización del código
             if self.local["feedback"] == "sym":
                 R.W[:, cols] += (R.lr * err)[:, None] * hn[None, :]
+        if R.mu is not None and self.local["feedback"] == "sym":  # lector centrado (regla de covarianza)
+            R._mu_term(R.lr * err, consolidated=False)
+            R.track(every, hvn) if self.passthrough else R.track(cols, hn)
         if self.local["grow"]:                                    # dónde duele el error (neurogénesis)
             self._lerr = (wrong, np.bincount(q, weights=np.abs(g), minlength=self.ph * self.pw))
         # célula simple que ganó el pooling: posición y potencial
@@ -545,6 +577,8 @@ class FeatureArea:
         if self.con is not None:                                  # consolidación: plasticidad adulta
             g *= self.phi; gn *= self.phi
         Pm, norms, vr, act, arg, code = self._cache
+        if self.recycle and self.n:                               # última lámina con actividad
+            self.last_on[:self.n][code[:, :, :self.n].reshape(-1, self.n).any(axis=0)] = self.t
         self._cache = None
         if self.lat is not None:
             self._learn_lateral()
@@ -644,6 +678,8 @@ class FeatureArea:
                 made.append(f)
             self.grown += len(made)
         self._lerr = None
+        if self.nonneg:                                           # sinapsis excitatorias: no cambian de signo
+            self._project_nonneg()
         if self.con is not None:                                  # señal medida: error de cuantización
             if self.con["signal"] == "pe" and self.pc is not None:
                 self._consolidate(self.pe)
@@ -651,6 +687,16 @@ class FeatureArea:
                 self._consolidate(1.0 - float(bc.mean()))
         if self.maintain_every and self.t % self.maintain_every == 0:
             self.maintain()
+
+    def _project_nonneg(self):
+        """Los rasgos con pesos negativos se proyectan a W >= 0 y vuelven a norma 1."""
+        W = self.W[:self.n]
+        bad = np.flatnonzero((W < 0.0).any(axis=1))
+        if len(bad):
+            Wb = np.maximum(W[bad], 0.0)
+            nr = np.linalg.norm(Wb, axis=1, keepdims=True)
+            W[bad] = Wb / np.maximum(nr, 1e-8)
+            self.projected += len(bad)
 
     # ------------------------------------------------------------------ predicción descendente
     def predict(self) -> np.ndarray | None:
@@ -915,6 +961,8 @@ class FeatureArea:
         if self.tr is not None:
             self._trace[:, f] = 0.0
         self.wins[f] = 0; self.born[f] = self.t
+        if self.recycle:
+            self.last_on[f] = self.t
         self.created += 1
         return f
 
@@ -937,6 +985,11 @@ class FeatureArea:
         """Poda de período crítico: mueren los rasgos nuevos que casi no se reutilizaron."""
         age = self.t - self.born
         dead = np.flatnonzero(self.alive & (age > self.probation) & (self.wins < self.survival_hits))
+        if self.recycle:                                          # también los viejos en silencio
+            silent = np.flatnonzero(self.alive & (age > self.recycle) & (self.t - self.last_on > self.recycle))
+            silent = np.setdiff1d(silent, dead)
+            self.recycled += len(silent)
+            dead = np.concatenate([dead, silent]).astype(np.int64)
         for f in dead:
             self.alive[f] = False
             self.W[f] = 0.0
@@ -992,6 +1045,8 @@ class FeatureArea:
                    meta=np.array([self.n, self.t, self.created, self.pruned], dtype=np.int64))
         if self.local is not None:
             out["clf"] = self.clf.W
+        if self.recycle:
+            out["last_on"] = self.last_on
         if self.cl is not None:
             out["Pp"] = self.Pp
         if self.con is not None:
@@ -1012,6 +1067,8 @@ class FeatureArea:
         self.wins[:] = z[prefix + "wins"]; self.born[:] = z[prefix + "born"]
         self.free = [int(v) for v in z[prefix + "free"]]
         self.n, self.t, self.created, self.pruned = (int(v) for v in z[prefix + "meta"])
+        if self.recycle and prefix + "last_on" in z:
+            self.last_on[:] = z[prefix + "last_on"]
         if self.local is not None and prefix + "clf" in z:
             self.clf.W[:] = z[prefix + "clf"]
         if self.cl is not None and prefix + "Pp" in z:

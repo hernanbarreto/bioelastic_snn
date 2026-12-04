@@ -10,6 +10,10 @@ jobs:
     timeout-minutes: 60
     env:
       OMP_NUM_THREADS: "1"
+      # Los golden se generaron en una CPU con AVX-512; en runners con otra CPU, NumPy
+      # despacha otras rutas SIMD y difiere en el último bit. En CI se comparan con
+      # tolerancia; la identidad bit a bit se exige en la máquina de referencia.
+      BIOELASTIC_GOLDEN_RTOL: "1e-4"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

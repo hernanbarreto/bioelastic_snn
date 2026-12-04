@@ -369,7 +369,8 @@ class ChainRule:
     la inferencia conjunta del episodio y devuelve las marginales para la percepción."""
 
     def __init__(self, base: int = 10, alpha: float = 0.1, half_life: float = 0.0, noise: float = 0.05,
-                 end_token: int = 20, offset: int = 10, neuromod: dict | None = None, seed: int = 0):
+                 end_token: int = 20, offset: int = 10, neuromod: dict | None = None, gate: float = 0.0,
+                 seed: int = 0):
         self.base = int(base); self.alpha = float(alpha)
         self.dec = 1.0 if half_life <= 0 else float(0.5 ** (1.0 / half_life))
         rng = np.random.default_rng(seed)
@@ -378,6 +379,12 @@ class ChainRule:
         self.E = rng.random((2, 2)) * noise
         self.end_token = int(end_token); self.offset = int(offset)
         self.plastic = True
+        # Compuerta de la regla (opcional, apagada): las cuentas de cada columna se ponderan
+        # por (p_a p_b)^gate, la certeza que la percepción SOLA (antes de combinarla con la
+        # regla) le da a lo que eligió en esa columna: la regla aprende de lo que se ve con
+        # confianza y no consolida lo que resulta de una percepción que todavía duda.
+        self.gate = float(gate)
+        self.gated = 0.0                                       # suma de los pesos aplicados (diagnóstico)
         # NE (opcional): la sorpresa de cada episodio (-log de su verosimilitud por columna
         # bajo la regla actual) se compara con la esperada (ACh); si el exceso pasa
         # `ne_reset`, la evidencia vieja se olvida más rápido (`forget` por episodio):
@@ -441,8 +448,16 @@ class ChainRule:
     def feedback(self, target=None, reward=None, alternatives=None, trust=None):
         self.input_credit = []                                 # aprende al final del episodio (`learn`)
 
-    def learn(self, pa, pb, digits, final: int, gamma: float = 1.0):
-        """Inferencia conjunta del episodio y aprendizaje de la regla (cuentas esperadas)."""
+    def column_weights(self, pa, pb) -> np.ndarray:
+        """Peso de cada columna para la compuerta: (max p_a * max p_b)^gate (1 sin compuerta)."""
+        if self.gate <= 0.0:
+            return np.ones(len(pa))
+        return np.array([(float(np.max(x)) * float(np.max(z))) ** self.gate for x, z in zip(pa, pb)])
+
+    def learn(self, pa, pb, digits, final: int, gamma: float = 1.0, conf=None):
+        """Inferencia conjunta del episodio y aprendizaje de la regla (cuentas esperadas).
+        `conf`: distribuciones de la percepción sola, (pa, pb), para la compuerta (si no se
+        dan, las mismas pa, pb)."""
         factors = [self.factor(d) for d in digits]
         qa, qb, Q, cin, lik = chain_posterior(pa, pb, factors, self.end_lik(final), gamma)
         if self._surprise is not None and self.plastic:
@@ -463,12 +478,15 @@ class ChainRule:
             for i in range(n - 1, -1, -1):
                 b = np.einsum("ab,cabd,d->c", _prior2(pa[i], pb[i], gamma), factors[i], beta[i + 1])
                 beta[i] = b / max(b.sum(), 1e-300)
+            w = self.column_weights(*(conf if conf is not None else (pa, pb)))
             for i, d in enumerate(digits):
                 xi = np.einsum("c,ab,cabd,d->abcd", alpha[i], _prior2(pa[i], pb[i], gamma), factors[i], beta[i + 1])
                 xi /= max(xi.sum(), 1e-300)
-                self.T[:, :, :, int(d), :] += xi
+                self.T[:, :, :, int(d), :] += xi if self.gate <= 0.0 else xi * w[i]
             cf = alpha[n] * beta[n]
-            self.E[:, int(final)] += cf / max(cf.sum(), 1e-300)
+            cf = cf / max(cf.sum(), 1e-300)
+            self.E[:, int(final)] += cf if self.gate <= 0.0 or n == 0 else cf * w[-1]
+            self.gated += float(w.sum())
         return qa, qb, Q, cin, lik
 
     def stats(self) -> dict:

@@ -1,0 +1,8 @@
+{
+ "semilla": 0,
+ "version": 1,
+ "escala": 1.0,
+ "config": null,
+ "no_aplicable": "contar marcas en vuelo: la abeja recorre un túnel, ve pasar las marcas una tras otra y busca el premio después de la n-ésima; con marcas nuevas sigue contando. Hace falta un flujo de imágenes en el tiempo y una acción de detenerse en un lugar; la red percibe una imagen por paso y el Thinker no recibe hoy un flujo visual con una acción de parar, así que no hay versión equivalente sin cambiar la arquitectura",
+ "segundos": 6.031990051269531e-05
+}

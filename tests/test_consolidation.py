@@ -128,7 +128,10 @@ def test_slow_system_can_learn_from_its_own_error():
     S = own.proj.potentials(*own._pv)
     e = np.exp((S - S.max()) / own.temperature)
     ref = own.proj.W.copy()
-    ref[:, own._pv[0]] += (own.proj.lr * (np.eye(4)[c] - e / e.sum()))[:, None].astype(np.float32) * own._pv[1][None, :]
+    err = (own.proj.lr * (np.eye(4)[c] - e / e.sum()))[:, None].astype(np.float32)
+    if own.proj.mu is not None:                         # lectura centrada (por defecto): W (h - mu)
+        ref[:, :own.proj.n] -= err * own.proj.mu[None, :own.proj.n]
+    ref[:, own._pv[0]] += err * own._pv[1][None, :]
     own.teach(c)
     assert np.allclose(own.proj.W, ref, atol=1e-6)      # error del lento solo, sin el voto de la memoria
     j = nets["joint"]
