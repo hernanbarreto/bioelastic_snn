@@ -232,6 +232,10 @@ VARIANTES_L3 = {
     # prueba causal del techo de pureza (red por defecto): primero las anclas y después las
     # 2000 observadas sin crédito (el mismo total que obs, otro orden)
     "anclas_obs": dict(obs=2000, obs_despues=True),
+    # ídem con el repaso también al observar (Cortex por defecto desde este cambio)
+    "anclas_obs_repaso": dict(obs=2000, obs_despues=True),
+    # control sobre el mismo código: sin el repaso al observar (parche sólo en el experimento)
+    "anclas_obs_sin_repaso": dict(obs=2000, obs_despues=True, sin_repaso_obs=True),
     "congelada": dict(congelada=True),                # cota: percepción sólo con las anclas
     "c_obs_congelada": dict(center=0.001, obs=2000, congelada=True),
 }
@@ -294,6 +298,16 @@ def fase_l3(seed, tam, out, variante):
     if "center" in op:
         vc["cortex_kw"] = dict(center=op["center"])
     v, per, th, cfg = e3.construir(vc, seed, t3)
+    if op.get("sin_repaso_obs"):                       # control: observar sin el repaso
+        orig = v.net.observe
+
+        def _obs(x, net=v.net, orig=orig):
+            r = net.replay; net.replay = 0.0
+            try:
+                orig(x)
+            finally:
+                net.replay = r
+        v.net.observe = _obs
     t0 = time.time()
     anclas = _anclas(datos, seed, k)
 
