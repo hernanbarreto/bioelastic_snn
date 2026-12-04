@@ -1719,9 +1719,9 @@ def f8_run(spec: str, seed: int, D, probe: bool = True) -> dict:
         net = agent.net
         orig = net._replay_pattern
 
-        def counted(x, c, space, mem=None, j=-1):
+        def counted(x, c, space, mem=None, j=-1, **kw):
             replays[cur[0], pos[int(c)]] += 1
-            return orig(x, c, space, mem, j)
+            return orig(x, c, space, mem, j, **kw)
         net._replay_pattern = counted
 
     def zs(s):
@@ -1841,9 +1841,69 @@ def phase_f8diag(a, data):
     save("f8_diagnostico", dict(phase="f8diag", config=cfg, summary=summary, rows=rows), rows, keys)
 
 
+BAL = "+head.encoding=balanced"               # (ya es el valor por defecto: explícito para comparar)
+OLD_ENC = "+head.encoding=error"
+
+
+def phase_f9bal(a, data):
+    """Codificación balanceada del almacén (BioElasticNet encoding="balanced", reservorio
+    balanceado por clase de Chrysakis y Moens 2020) contra la causa medida en chainF (la
+    primera clase queda con 160 episodios contra ~570 de las siguientes: con una sola
+    clase presente no hay error que dispare la escritura) y en Split-Fashion (tareas 1-5:
+    133, 282, 240, 527 y 818 episodios, con poda por edad). Sólo validación, semillas
+    10-12, sobre la red única. Regla fijada antes: se adopta si lo viejo de chainF sube
+    >= 0.05 y Split-Fashion (exactitud final) no baja más de 0.01; si no, se descarta."""
+    _PHASE["name"] = "f8fix"                          # caché de f8fix (ahí está la corrida de validación,
+                                                      # con «c2» = encoding="error", el valor de entonces)
+    D = split_data(data)["val"]
+    rows = []
+    for sp in (C2 + OLD_ENC, C2 + BAL):
+        for seed in F8_SEEDS:
+            r1 = cached(dict(b="f8fix_split", spec=sp, seed=seed, split="val"), lambda sp=sp, seed=seed: f8_run(sp, seed, D, probe=False))
+            r2 = cached(dict(b="f8fix_chain", spec=sp, seed=seed, split="val"),
+                        lambda sp=sp, seed=seed: scenario_row("chainF", sp, seed, run_scenario("chainF", sp, seed, D)))
+            rows.append(dict(r1, variant=sp, seed=seed)); rows.append(dict(r2, variant=sp, seed=seed))
+            print(f"[f9bal] s{seed} {sp}: split={r1['full_all']:.3f} viejo={r1['full_old']:.3f} "
+                  f"aprender={r1['learn_full_old']:.3f} chainF={r2['all']:.3f} chainF viejo={r2['old']:.3f} "
+                  f"chainF mín={r2['min']:.3f}", flush=True)
+    m = lambda sp, b, k: float(np.mean([r[k] for r in rows if r["variant"] == sp and r["bench"] == b]))
+    d_chain = m(C2 + BAL, "interf", "old") - m(C2 + OLD_ENC, "interf", "old")
+    d_split = m(C2 + BAL, "f8diag", "full_all") - m(C2 + OLD_ENC, "f8diag", "full_all")
+    adopted = bool(d_chain >= 0.05 and d_split >= -0.01)
+    out = dict(phase="f9bal", rule=phase_f9bal.__doc__, chainF_old_gain=d_chain, split_gain=d_split, adopted=adopted,
+               summary={sp: {k: m(sp, b, k) for b, ks in (("f8diag", ("full_all", "full_old", "full_new",
+                                                                     "learn_full_old", "slow_old", "fast_old")),
+                                                         ("interf", ("all", "old", "new", "min", "drop")))
+                             for k in ks} for sp in (C2 + OLD_ENC, C2 + BAL)}, rows=rows)
+    (RESULTS / "consolidacion_f9_validacion.json").write_text(json.dumps(out, indent=1, default=float))
+    print(f"[f9bal] chainF viejo {d_chain:+.3f}; Split-Fashion {d_split:+.3f}; adoptado: {adopted}", flush=True)
+
+
+def phase_f9test(a, data):
+    """Prueba única (test, semillas 3-5) de la codificación balanceada, ya por defecto,
+    elegida en validación (f9bal): CD, cambio de etiqueta, chainF y renombre con y sin ella;
+    Split-MNIST y Split-Fashion con la red por defecto. Referencias: ER-ACE con los mismos
+    bytes de f7b y de f6s (corridas acá, las mismas imágenes)."""
+    D = split_data(data)["test"]
+    rows: list = []
+    for sp in (C2, C2 + OLD_ENC):
+        pair_rows(sp, a.seeds, D, tag="f9test", split="test", rows=rows, chain=True, rename=True)
+    _PHASE["name"] = "f9test_split"
+    split_bench([C2], a.seeds, D, rows=rows, tag="f9test")
+    for r in rows:
+        r.setdefault("split", "test")
+    ref = [dict(r, reference="f7b") for r in json.loads((RESULTS / "consolidacion_f7b.json").read_text())["rows"]
+           if r["model"].startswith("erace")]
+    ref += [dict(r, reference="f6s") for r in json.loads((RESULTS / "consolidacion_f6_split.json").read_text())["rows"]
+            if r["model"].startswith(("erace", "er+"))]
+    cfg = dict(seeds=a.seeds, default=C2, previous=C2 + OLD_ENC, rule=phase_f9test.__doc__,
+               references="ER-ACE de consolidacion_f7b.json y ER/ER-ACE de consolidacion_f6_split.json")
+    finish("f9test", rows + ref, {}, cfg)
+
+
 SCEN_STEPS = {k: sum(p[1] for p in v) for k, v in SCENARIOS.items()}
 
-PHASES = {"f0": phase_f0, "f1": phase_f1, "f1b": phase_f1b, "f2": phase_f2, "f3": phase_f3, "f4": phase_f4, "f5": phase_f5, "f6": phase_f6, "f6s": phase_f6s, "f6cap": phase_f6cap, "f6iid": phase_f6iid, "f6diag": phase_f6diag, "f6fix": phase_f6fix, "f6cap0": phase_f6cap, "f7a": phase_f7a, "f7a2": phase_f7a2, "f7b": phase_f7b, "f7x": phase_f7x, "f7k": phase_f7k, "f7s": phase_f7s, "f7c": phase_f7c, "f8diag": phase_f8diag}
+PHASES = {"f0": phase_f0, "f1": phase_f1, "f1b": phase_f1b, "f2": phase_f2, "f3": phase_f3, "f4": phase_f4, "f5": phase_f5, "f6": phase_f6, "f6s": phase_f6s, "f6cap": phase_f6cap, "f6iid": phase_f6iid, "f6diag": phase_f6diag, "f6fix": phase_f6fix, "f6cap0": phase_f6cap, "f7a": phase_f7a, "f7a2": phase_f7a2, "f7b": phase_f7b, "f7x": phase_f7x, "f7k": phase_f7k, "f7s": phase_f7s, "f7c": phase_f7c, "f8diag": phase_f8diag, "f9bal": phase_f9bal, "f9test": phase_f9test}
 
 
 def main():
@@ -1854,8 +1914,8 @@ def main():
     ap.add_argument("--no-ref", action="store_true", help="f7c: sin la referencia ER-ACE; f7b: sin ablaciones ni superposición")
     a = ap.parse_args()
     if a.seeds is None:                              # las pruebas de F7 usan semillas no contaminadas
-        a.seeds = list(F7_TEST_SEEDS) if a.phase in ("f6s", "f6cap", "f6cap0", "f6iid", "f6diag", "f6fix", "f7b", "f7x", "f7k", "f7s", "f7c") else (
-            list(F8_SEEDS) if a.phase == "f8diag" else [0, 1, 2])
+        a.seeds = list(F7_TEST_SEEDS) if a.phase in ("f6s", "f6cap", "f6cap0", "f6iid", "f6diag", "f6fix", "f7b", "f7x", "f7k", "f7s", "f7c", "f9test") else (
+            list(F8_SEEDS) if a.phase in ("f8diag", "f9bal") else [0, 1, 2])
     _PHASE["name"] = a.phase
     PHASES[a.phase](a, load_data())
 

@@ -56,6 +56,7 @@ class BioElasticNet:
                  causes: bool = False, cause_n: float = 10.0, cause_shift: float = 0.04,
                  cause_tau: float = 2000.0, cause_rate: float = 1.0, cause_streak: int = 4,
                  cause_rho: float = 0.7, cause_est: int = 2000, cause_mode: str = "relabel",
+                 encoding: str = "balanced",
                  layer: dict | None = None, readout: dict | None = None, seed: int = 0):
         self._config = dict(n_inputs=int(n_inputs), n_outputs=int(n_outputs), context=int(context),
                             delay=float(delay), tau=float(tau), grow_on_error=bool(grow_on_error),
@@ -67,7 +68,7 @@ class BioElasticNet:
                             cause_shift=float(cause_shift), cause_tau=float(cause_tau),
                             cause_rate=float(cause_rate),
                             cause_streak=int(cause_streak), cause_rho=float(cause_rho),
-                            cause_est=int(cause_est), cause_mode=str(cause_mode),
+                            cause_est=int(cause_est), cause_mode=str(cause_mode), encoding=str(encoding),
                             layer=dict(layer or {}), readout=dict(readout or {}), seed=int(seed))
         self.N = int(n_inputs)
         self.tau = float(tau)
@@ -129,7 +130,27 @@ class BioElasticNet:
         self.layer.extra_bytes = 4 * int(n_outputs) + 24
         self.layer.on_add = self._on_add
         self.layer.on_remove = self._on_remove
-        self.layer.group_of = lambda: self.readout.preferred(np.arange(self.layer.n))
+        self.layer.group_of = self._groups
+        # Codificación del almacén (con huella y tope de neuronas):
+        #   "balanced"  (por defecto) además de escribir ante un error o algo nuevo, cuota pareja por clase, como el reservorio balanceado por clase
+        #               de Chrysakis y Moens 2020 (CBRS): con lugar libre se guarda todo; lleno,
+        #               una clase que nunca fue la más numerosa reemplaza al azar un episodio de la
+        #               más numerosa, y una que ya lo fue se guarda con probabilidad
+        #               guardados/vistos reemplazando al azar uno propio (muestra uniforme de su
+        #               flujo). El desalojo por error o novedad también sigue la etiqueta guardada
+        #               y no hay poda por edad: un episodio de una clase ausente no tuvo
+        #               oportunidad de volver a usarse. Sin etiqueta, la cuota usa la clase que
+        #               predice el área. Medido en results/consolidacion_f8_*.json: con "error",
+        #               lo primero que se aprende queda con 4 veces menos episodios (con una sola
+        #               clase presente no hay error que dispare la escritura); con "balanced",
+        #               lo viejo de chainF pasa de 0.44 a 0.73 (validación, 3 semillas).
+        #   "error"     sólo se escribe un episodio ante un error o algo nuevo (anterior).
+        if encoding not in ("error", "balanced"):
+            raise ValueError(f"encoding desconocido: {encoding}")
+        self.encoding = encoding
+        self._seen_n = np.zeros(int(n_outputs), dtype=np.float64)
+        self._full = np.zeros(int(n_outputs), dtype=bool)
+        self.encoded = 0
         self.layer.on_merge = self.readout.merge_inputs
         self._pending_cls: int | None = None
         self._pending_soft = None
@@ -343,8 +364,46 @@ class BioElasticNet:
         return out, bool(sure)
 
     # ------------------------------------------------------------------ aprendizaje
+    def _groups(self) -> np.ndarray:
+        """Grupo (clase) de cada neurona para el desalojo balanceado: la clase preferida de la
+        lectura o, con codificación "balanced", la etiqueta guardada en el episodio."""
+        if self.encoding == "balanced" and self.ep is not None:
+            return self.labels(stored=True)
+        return self.readout.preferred(np.arange(self.layer.n))
+
+    def _balanced(self) -> bool:
+        return self.encoding == "balanced" and self.ep is not None and self.layer.limit() is not None
+
+    def _encode(self, v: Volley, cls: int, label: int | None):
+        """Cuota pareja por clase (ver `encoding`): decide si el ejemplo actual, que no
+        disparó neurogénesis, se guarda igual como episodio; `cls` es la clase para la cuota
+        y `label` la que se escribe (None sin etiqueta)."""
+        self._seen_n[cls] += 1.0
+        L = self.layer
+        if v.norm == 0.0 or not L.neurogenesis:
+            return
+        cap = L.limit(); n = L.n
+        if n < cap:
+            j = self._recruit(v, label)
+        else:
+            g = self._groups()
+            cnt = np.bincount(g[g >= 0], minlength=len(self._full))
+            self._full[int(np.argmax(cnt))] = True
+            if not self._full[cls]:
+                victims = np.flatnonzero(g == int(np.argmax(cnt)))
+            elif self.rng.random() <= cnt[cls] / max(self._seen_n[cls], 1.0):
+                victims = np.flatnonzero(g == cls)
+            else:
+                return
+            if len(victims) == 0:
+                return
+            L.remove(int(self.rng.choice(victims))); L.evicted += 1
+            j = self._recruit(v, label)
+        if j >= 0:
+            self.encoded += 1
+
     def _after_learning(self):
-        if self.maintain_every and self.layer.t % self.maintain_every == 0:
+        if self.maintain_every and self.layer.t % self.maintain_every == 0 and not self._balanced():
             self.layer.maintain()
 
     def teach(self, target: int, pred: int | None = None, p: np.ndarray | None = None,
@@ -415,6 +474,11 @@ class BioElasticNet:
                 L.credit(j)
             if pref[0] >= 0 and pref[0] != target and not guard[0]:   # la primera, si se equivoca: anti-STDP
                 L.stdp(int(wn[0]), v, -self.anti)
+        if self._balanced():                                  # al final: el reemplazo mueve índices
+            if recruited:
+                self._seen_n[target] += 1.0
+            elif soft is None and not relabel.any():
+                self._encode(v, target, target)
         self._after_learning()
 
     # ------------------------------------------------------------------ causas latentes
@@ -617,6 +681,9 @@ class BioElasticNet:
         L.tick()
         if v.novel:
             self._recruit(v, None)
+        elif self._balanced():
+            j = int(v.winners[0]); L.stdp(j, v, +1.0); L.credit(j)
+            self._encode(v, int(self._last.pred), None)
         else:
             j = int(v.winners[0]); L.stdp(j, v, +1.0); L.credit(j)
         self._after_learning()
@@ -702,6 +769,8 @@ class BioElasticNet:
             out.update({f"ep_{name}": arr[:n] for name, arr in self.ep.items()})
         if self.separation > 0.0:
             out["L_vig"] = L.vig[:n] if L.vig is not None else np.zeros(n, dtype=np.float32)
+        if self.encoding == "balanced":
+            out.update(enc_seen=self._seen_n.copy(), enc_full=self._full.copy())
         return out
 
     @classmethod
@@ -744,6 +813,8 @@ class BioElasticNet:
                 net._kq = np.zeros((cap, cls.KEY_DIMS), dtype=np.float32)
                 if "key_expect" in z:
                     net._kq[:n] = z["key_expect"]
+        if "enc_seen" in z:
+            net._seen_n[:] = z["enc_seen"]; net._full[:] = z["enc_full"]
         return net
 
     def save(self, path):

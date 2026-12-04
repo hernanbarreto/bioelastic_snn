@@ -604,3 +604,39 @@ def test_weak_sleep_replays_the_least_consolidated_and_redundant_release_keeps_u
     for j in range(n):                                   # lo que quedó sigue cubierto
         assert lab[j] >= 0
     assert set(np.unique(lab)) == set(range(4))
+
+
+# ---------------------------------------------------------------- F9: codificación balanceada
+def _stream(net, rng, phases, D=40):
+    for c, steps in phases:
+        for _ in range(steps):
+            x = np.zeros(D, dtype=np.float32)
+            x[c * 8:c * 8 + 8] = rng.uniform(0.5, 1.0, 8)
+            x[rng.choice(D, 4, replace=False)] += rng.uniform(0.0, 0.3, 4).astype(np.float32)
+            net.step(np.clip(x, 0, 1), c)
+
+
+def test_balanced_encoding_keeps_an_even_share_for_a_class_learned_alone():
+    """Con una sola clase presente no hay error: con "error" la primera queda con pocos
+    episodios; con "balanced" (reservorio balanceado por clase) queda con su parte."""
+    counts = {}
+    for enc in ("error", "balanced"):
+        net = BioElasticNet(40, 4, episodic=True, encoding=enc, layer=dict(max_neurons=60, fan_in=8))
+        _stream(net, np.random.default_rng(0), [(0, 200), (1, 200), (2, 200)])
+        y = net.ep["y"][:net.layer.n]
+        counts[enc] = np.bincount(y[y >= 0], minlength=4)[:3]
+    assert counts["balanced"].sum() == 60 and counts["balanced"].min() >= 19
+    assert counts["error"][0] < counts["balanced"][0]
+
+
+def test_balanced_encoding_is_inert_without_a_neuron_cap_and_survives_state():
+    rng = np.random.default_rng(1)
+    a = BioElasticNet(40, 4, episodic=True, layer=dict(fan_in=8))
+    b = BioElasticNet(40, 4, episodic=True, encoding="balanced", layer=dict(fan_in=8))
+    _stream(a, np.random.default_rng(1), [(0, 80), (1, 80)])
+    _stream(b, np.random.default_rng(1), [(0, 80), (1, 80)])
+    assert a.layer.n == b.layer.n and np.array_equal(a.layer.pre[:a.layer.n], b.layer.pre[:b.layer.n])
+    c = BioElasticNet(40, 4, episodic=True, encoding="balanced", layer=dict(max_neurons=30, fan_in=8))
+    _stream(c, rng, [(0, 100), (1, 100)])
+    back = BioElasticNet.from_state(c.state())
+    assert np.array_equal(back._seen_n, c._seen_n) and np.array_equal(back._full, c._full)
