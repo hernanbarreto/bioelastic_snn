@@ -482,7 +482,6 @@ class Thinker:
         # repetición por ganancia (`replay_gain`, ver `_replay`); False: la versión anterior (un episodio se
         # repite hasta que el control lo sigue por argmax y entonces se borra)
         self.replay_gain = bool(replay_gain)
-        self._replay_explained = False
         self.labile_unsure = True
         self._pending: dict = {}               # consigna -> deque de episodios sin explicar
         self.kver = 0                          # versión del conocimiento (cambia al aprender)
@@ -1792,8 +1791,6 @@ class Thinker:
                 if paths is not None:                      # se podía con lo que ya sabe:
                     self._teach_control(paths)             # el error es de estrategia
                     strategy_error = True
-                    if self._replay_explained and not self._ser_ep and ep is not None and not reg_only:
-                        self._remember(ep, target)
                     f = self._sol_focus
                     if self._sc.get("realign", False) and isinstance(f, _Ptr) and self.search != "amplitud":
                         # realineación (modo serial): corregido, el Thinker sigue desde donde lo habría
@@ -2163,7 +2160,11 @@ class Thinker:
         nueva) y se lo sigue repitiendo hasta que el control lo siga; entonces se olvida.
         Sólo se guardan errores que en su momento no tenían explicación: repetir también los
         explicados en el momento desestabilizó el control (transitiva en secuencia cayó a
-        0.0-0.69 en 3 de 10 semillas)."""
+        0.0-0.69 en 3 de 10 semillas). Medido otra vez con la repetición por ganancia
+        (orquesta3): con dos consignas incompatibles sobre el mismo contenido, las
+        explicaciones por composición son coincidencias, repetirlas hasta 1 - épsilon lleva el
+        control a HABLAR, DECIR, y las correcciones caen en contenidos intermedios (semilla 15:
+        errores de estrategia 87 -> 340, contenidos con basura 0 -> 5 de 16)."""
         ver = self._version()
         todo = [(e[3], i, q, e) for i, q in enumerate(self._pending.values()) for e in q
                 if e[2] is None or e[2] != ver]
