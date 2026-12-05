@@ -1,0 +1,31 @@
+{
+ "puntaje": 0.48095238095238096,
+ "medidas": {
+  "exactitud_fase3": 0.48095238095238096,
+  "primera_vez_no_vistos": 0.8333333333333334,
+  "primera_vez_validas": 1.0,
+  "pendiente_distancia": 0.008146335457259837,
+  "efecto_distancia": true,
+  "adyacentes_por_debajo": true,
+  "validas_fase3": 0.8904761904761904,
+  "exactitud_por_distancia": [
+   0.4444444444444444,
+   0.5370370370370371,
+   0.4117647058823529,
+   0.6071428571428571,
+   0.3076923076923077,
+   0.6
+  ],
+  "distancia_1": 0.4444444444444444,
+  "distancia_2": 0.5370370370370371,
+  "distancia_3": 0.4117647058823529,
+  "distancia_4": 0.6071428571428571,
+  "distancia_5": 0.3076923076923077,
+  "distancia_6": 0.6
+ },
+ "segundos": 0.5700411796569824,
+ "semilla": 1,
+ "version": 2,
+ "escala": 1.0,
+ "config": "aprender_a_aprender"
+}
