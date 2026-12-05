@@ -1,0 +1,32 @@
+{
+ "name": "cifar10",
+ "areas": "nuevo",
+ "seed": 0,
+ "n_train": 5000,
+ "n_val": 1000,
+ "preq": [
+  {
+   "centro": 0.4778,
+   "zscore": 0.4914,
+   "decor": 0.5124
+  },
+  {
+   "centro": 0.4862,
+   "zscore": 0.4962,
+   "decor": 0.5554
+  }
+ ],
+ "val": [
+  {
+   "centro": 0.55,
+   "zscore": 0.565,
+   "decor": 0.608
+  },
+  {
+   "centro": 0.542,
+   "zscore": 0.552,
+   "decor": 0.653
+  }
+ ],
+ "secs": 1095.8396711349487
+}

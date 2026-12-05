@@ -400,6 +400,8 @@ class Cortex:
         """Volea normalizada que recibe la proyección directa. Con `balance`, cada área se
         normaliza por separado (misma voz para todas, aunque una tenga muchas más unidades
         activas que otra); si no, se normaliza la concatenación."""
+        if any(a.dec is not None for a in self.areas):     # lo que leen las lecturas (ver FeatureArea)
+            codes = [a.readable(c) for a, c in zip(self.areas, codes)] + list(codes[len(self.areas):])
         if not self._balance:
             idx, val = self._volley(self._proj_src, None, codes)
             return idx, val / np.float32(max(float(np.sqrt(val @ val)), 1e-6))

@@ -1,0 +1,63 @@
+{
+ "tag": "f10c",
+ "cond": "soft_x4",
+ "name": "fashion",
+ "seed": 0,
+ "n_train": 10000,
+ "n_ridge": 2000,
+ "n_val": 2000,
+ "areas": [
+  {
+   "rf": 5,
+   "max_features": 256,
+   "theta": 0.95,
+   "pool": 4,
+   "pool_stride": 2,
+   "pool_pad": 1,
+   "soft": {},
+   "bn": {}
+  },
+  {
+   "rf": 3,
+   "max_features": 1024,
+   "theta": 0.5,
+   "pool": 4,
+   "pool_stride": 2,
+   "pool_pad": 1,
+   "soft": {
+    "eta": 0.005
+   },
+   "bn": {}
+  }
+ ],
+ "ridge": {
+  "pix": 0.79,
+  "V1": 0.867,
+  "V2": 0.863
+ },
+ "density": {
+  "pix": 0.4628954081632653,
+  "V1": 0.7511361897786458,
+  "V2": 0.84333728515625
+ },
+ "dims": {
+  "pix": 784,
+  "V1": 36864,
+  "V2": 25600
+ },
+ "features": [
+  256,
+  1024
+ ],
+ "created": [
+  256,
+  1051
+ ],
+ "pruned": [
+  0,
+  27
+ ],
+ "train_secs": 965.3538784980774,
+ "ms_per_step": 96.53538784980773,
+ "enc_ms": 22.118068635463715
+}

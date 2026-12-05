@@ -36,9 +36,15 @@ N_FIT = 55_000
 # solapamiento, entrada estandarizada por canal (bn), código triángulo denso sobre W x y
 # diccionario que crece por novedad (rasgos que nacen con sinapsis al azar y norma grande),
 # aprende en línea con Hebb de WTA blando y se poda; V2 cuatro veces más ancho que V1.
+# Desde f10b: los rasgos nacen con sinapsis al azar pero suaves en el espacio (sin alta frecuencia:
+# ruido de CIFAR-10 en ridge V1/V2 0.27/0.26 -> 0.37/0.37; f10r) y las lecturas leen el código
+# decorrelacionado entre canales (lectura en línea de una pasada, CIFAR-10 V2 0.542 -> 0.653,
+# Fashion V2 0.824 -> 0.890; f10l).
 POOL = dict(pool=4, pool_stride=2, pool_pad=1)
-V1 = dict(rf=5, **POOL, max_features=256, theta=0.95, soft=dict(eta=0.08), bn={})
-V2 = dict(rf=3, **POOL, max_features=1024, theta=0.5, soft=dict(eta=0.005), bn={})
+V1 = dict(rf=5, **POOL, max_features=256, theta=0.95, soft=dict(eta=0.08, birth="smooth"), bn={},
+          decor={})
+V2 = dict(rf=3, **POOL, max_features=1024, theta=0.5, soft=dict(eta=0.005, birth="smooth"), bn={},
+          decor={})
 DEEP = dict(heads=[dict(source="input")], projection=dict(source="all"), replay=0.5, joint=False)
 
 LOCAL = dict(lr=0.5)                                     # lector local por área (no toca el diccionario)

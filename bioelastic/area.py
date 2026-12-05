@@ -120,6 +120,17 @@ aunque sea viejo y haya ganado mucho. Su lugar queda libre y la neurogénesis vu
 la poda sólo libera rasgos jóvenes y, con el diccionario lleno, un rasgo muerto lo ocupa para
 siempre (en el diagnóstico f7g, reciclar con N = 1000 frenó el colapso de V2).
 
+Lectura decorrelacionada (`decor=dict(eta, every, rate, warm)`): las lecturas lineales (el lector
+local y la proyección de Cortex) no leen el código tal cual sino y_p = R (c_p - mu) / s en cada
+posición p, con R una matriz lateral entre los canales del área (compartida entre posiciones)
+que aprende en línea a blanquearlos, R <- R + eta (I - <y y^T>) R (Dalm et al. 2024, por parche
+en capas convolucionales; inhibición lateral anti-Hebbiana, Földiák 1990). La regla delta de
+una lectura converge lento cuando su entrada está correlacionada (LeCun et al. 1998): sobre el
+código triángulo, denso, la lectura en línea de una pasada pierde lo que una ridge sí encuentra
+(Fashion, V1: ridge 0.867, lectura centrada 0.866, decorrelacionada 0.889; f10l). Cada canal
+se centra y se escala por su desvío antes de R (un canal recién nacido entra sin mezcla). Lo que sube
+al área siguiente sigue siendo el código.
+
 Pooling con solapamiento (`pool_stride`, `pool_pad`): ventanas de `pool` con paso
 `pool_stride` y relleno `pool_pad` (el relleno no cuenta para el máximo). SoftHebb usa 4x4 con
 paso 2; con el triángulo, contra 2x2 sin solapamiento: +5.0 / +6.3 en la criba f10c.
@@ -177,7 +188,8 @@ class FeatureArea:
                  support: int = 0, passthrough: bool = False, trace: dict | None = None,
                  soft: dict | None = None, critical: int = 0, consolidate: dict | None = None,
                  clapp: dict | None = None, nonneg: bool = False, recycle: int = 0,
-                 bn: dict | None = None, pool_stride=None, pool_pad: int = 0):
+                 bn: dict | None = None, pool_stride=None, pool_pad: int = 0,
+                 decor: dict | None = None):
         H, W, C = (int(v) for v in in_shape)
         self.in_shape = (H, W, C)
         self.rf = _pair(rf); self.stride = _pair(stride); self.pool = _pair(pool)
@@ -292,6 +304,22 @@ class FeatureArea:
             self.bn_m2 = np.ones(C, dtype=np.float32)            # media móvil de x^2
             self.bn_n = 0
 
+        self.dec = None
+        if decor is not None:
+            spec = dict(eta=1e-3, every=0, rate=1e-3, warm=50)
+            unknown = set(decor) - set(spec)
+            if unknown:
+                raise ValueError(f"opciones de `decor` desconocidas: {sorted(unknown)}")
+            spec.update(decor)
+            if not spec["every"]:                                 # costo F^3 por actualización
+                spec["every"] = 1 if self.Fo <= 256 else 8
+            self.dec = spec
+            self.Rd = np.eye(self.Fo, dtype=np.float32)
+            self.dmu = np.zeros(self.Fo, dtype=np.float32)
+            self.dvar = np.zeros(self.Fo, dtype=np.float32)
+            self._dsc = np.zeros(self.Fo, dtype=np.float32); self._dn = 0
+            self._dacc = np.zeros((self.Fo, self.Fo), dtype=np.float32); self._dk = 0
+
         self.soft = None; self.gn = None
         if soft is not None:
             spec = dict(eta=0.08, tau=1.0, q=0.5, R=25.0, power=1.0, anti=True, birth="random")
@@ -301,7 +329,7 @@ class FeatureArea:
             spec.update(soft)
             if self.floor < 0.0 or lateral or support:
                 raise ValueError("soft no se combina con floor < 0, lateral ni support")
-            if spec["birth"] not in ("random", "patch"):
+            if spec["birth"] not in ("random", "smooth", "patch"):
                 raise ValueError(f"birth desconocido: {spec['birth']}")
             self.soft = spec
             self.gn = np.ones(self.F, dtype=np.float32)             # norma de cada rasgo (W = gn * Ŵ)
@@ -539,6 +567,59 @@ class FeatureArea:
         self._lat_y = None
 
     # ------------------------------------------------------------------ plasticidad
+    # ------------------------------------------------------------------ lo que leen las lecturas
+    def readable(self, code: np.ndarray) -> np.ndarray:
+        """Lo que ven las lecturas lineales (lector local y proyección de Cortex): el código o,
+        con `decor`, los canales de cada posición centrados y decorrelacionados por la matriz
+        lateral aprendida, y = R (c_p - mu) / s (ver docstring del módulo). Plano (ph*pw*F)."""
+        if self.dec is None:
+            return code.ravel()
+        P = code.reshape(-1, self.Fo)
+        return (((P - self.dmu) * self._dsc) @ self.Rd.T).ravel()
+
+    def _read_vec(self, code: np.ndarray):
+        """(índices, valores de norma 1) de lo que lee el lector local."""
+        c = self.readable(code)
+        idx = np.arange(len(c)) if self.dec is not None else np.flatnonzero(c)
+        h = c[idx]
+        nh = float(np.sqrt(h @ h)) if len(idx) else 0.0
+        return idx, (h / np.float32(max(nh, 1e-12))).astype(np.float32)
+
+    def _dscale(self) -> np.ndarray:
+        """1 / sd por canal, con piso en el 1 % de la varianza media de los canales activos (un
+        canal casi mudo no se amplifica sin límite); 0 para los canales sin actividad."""
+        on = self.dvar > 1e-12
+        if not on.any():
+            return np.zeros(self.Fo, dtype=np.float32)
+        v = np.maximum(self.dvar, np.float32(0.01) * self.dvar[on].mean())
+        return np.where(on, 1.0 / np.sqrt(v), 0.0).astype(np.float32)
+
+    def _learn_decor(self, code: np.ndarray):
+        """Decorrelación lateral en línea entre los canales del área (blanqueo simétrico;
+        Dalm et al. 2024 lo usan por parche en capas convolucionales): con
+        y = R (c_p - mu) / sd en cada posición, R <- R + eta (I - <y y^T>) R, promediado sobre las
+        posiciones y sobre `every` láminas. mu y sd (por canal) son móviles; un canal sin
+        actividad (sd = 0) no entra."""
+        d = self.dec
+        P = code.reshape(-1, self.Fo)
+        self._dn += 1
+        r = np.float32(max(float(d["rate"]), 1.0 / self._dn))
+        self.dmu += r * (P.mean(axis=0) - self.dmu)
+        Pc = P - self.dmu
+        self.dvar += r * ((Pc * Pc).mean(axis=0) - self.dvar)
+        self._dsc = self._dscale()
+        if self._dn <= int(d["warm"]):
+            return
+        Y = (Pc * self._dsc) @ self.Rd.T
+        self._dacc += (Y.T @ Y) / np.float32(len(Y)); self._dk += 1
+        if self._dk >= int(d["every"]):
+            C = self._dacc / np.float32(self._dk)
+            step = float(d["eta"]) * self._dk
+            gersh = float(np.abs(C).sum(axis=1).max())           # cota de su mayor autovalor
+            step = np.float32(min(step, 0.5 / max(gersh, 1e-12)))   # (I - step C) estable
+            self.Rd += step * (np.eye(self.Fo, dtype=np.float32) - C) @ self.Rd
+            self._dacc[:] = 0.0; self._dk = 0
+
     def potentials(self, code: np.ndarray | None = None) -> np.ndarray | None:
         """Potenciales del lector local sobre el último código (None si no hay error local)."""
         if self.local is None:
@@ -547,34 +628,59 @@ class FeatureArea:
             if self._cache is None:
                 return None
             code = self._cache[5]
-        c = code.ravel(); idx = np.flatnonzero(c)
+        idx, h = self._read_vec(code)
         if len(idx) == 0:
             return np.zeros(self.clf.C, dtype=np.float32)
-        h = c[idx]
-        return self.clf.potentials(idx, h / np.float32(np.sqrt(h @ h)))
+        return self.clf.potentials(idx, h)
 
     def track_reader(self):
         """Lector local centrado: suma el último código a la media de su entrada (para la
         etapa sin etiquetas; al aprender con error local ya lo hace `_learn_local`)."""
         if self.local is None or self.clf.mu is None or self._cache is None:
             return
-        c = self._cache[5].ravel(); idx = np.flatnonzero(c)  # la misma entrada que `potentials`
-        h = c[idx]
-        self.clf.track(idx, h / np.float32(np.sqrt(h @ h)) if len(idx) else h)
+        self.clf.track(*self._read_vec(self._cache[5]))      # la misma entrada que `potentials`
 
     def learn_readout(self, target: int, code: np.ndarray):
         """Sólo el lector local aprende (el diccionario no cambia): lo usa el repaso."""
         if self.local is None or self.local["feedback"] != "sym":
             return
-        c = code.ravel(); idx = np.flatnonzero(c)
+        idx, h = self._read_vec(code)
         if len(idx):
-            h = c[idx]
-            self.clf.learn(idx, h / np.float32(np.sqrt(h @ h)), int(target))
+            self.clf.learn(idx, h, int(target))
+
+    def _learn_local_reader(self, target: int, code, prior=None, soft=None):
+        """Error local cuando el diccionario no lo usa (WTA blando): sólo el lector local
+        aprende, con la regla delta de 3 factores sobre lo que lee (`_read_vec`)."""
+        idx, h = self._read_vec(code)
+        if len(idx) == 0:
+            return
+        R = self.clf
+        V = R.potentials(idx, h)
+        if prior is not None:
+            V = V + prior
+        p = R.probs(V)
+        self.local_seen += 1; self.local_hits += int(np.argmax(V) == target)
+        if self.con is not None:
+            self._lmiss = 1.0 - float(p[target])
+        err = -p
+        if soft is None:
+            err[target] += 1.0
+        else:
+            err = err + np.asarray(soft, dtype=err.dtype)
+        err = err.astype(np.float32)
+        if self.local["feedback"] == "sym":
+            R.W[:, idx] += (R.lr * err)[:, None] * h[None, :]
+            if R.mu is not None:
+                R._mu_term(R.lr * err, consolidated=False)
+                R.track(idx, h)
 
     def _learn_local(self, target: int, Pm, norms, act, arg, code, prior=None, soft=None,
                      scale: float = 1.0):
         """Error local de 3 factores: lector propio + rasgos ganadores (ver docstring del módulo).
         `prior`: potenciales de los lectores de las áreas anteriores (error residual)."""
+        if self.soft is not None:                                 # el diccionario aprende sólo por Hebb
+            self._learn_local_reader(target, code, prior, soft)
+            return
         n = self.n
         c = code[:, :, :n].reshape(-1)                            # (ph*pw*n) sobre rasgos usados
         act_i = np.flatnonzero(c)
@@ -618,8 +724,6 @@ class FeatureArea:
             R.track(every, hvn) if self.passthrough else R.track(cols, hn)
         if self.local["grow"]:                                    # dónde duele el error (neurogénesis)
             self._lerr = (wrong, np.bincount(q, weights=np.abs(g), minlength=self.ph * self.pw))
-        if self.soft is not None:                                 # el diccionario aprende sólo por Hebb
-            return
         # célula simple que ganó el pooling: posición y potencial
         pos = self._pool_pos[q, arg[q, f]]
         s = act[pos, f]
@@ -659,6 +763,8 @@ class FeatureArea:
         if self.con is not None:                                  # consolidación: plasticidad adulta
             g *= self.phi; gn *= self.phi
         Pm, norms, vr, act, arg, code = self._cache
+        if self.dec is not None:                                  # decorrelación de lo que se lee
+            self._learn_decor(code)
         if self.bn is not None and self._bnx is not None:         # estadísticas de la entrada
             self.bn_n += 1
             r = np.float32(1.0 / min(self.bn_n, float(self.bn["tau"])))
@@ -1048,9 +1154,16 @@ class FeatureArea:
         if f < 0:
             return -1
         self.W[f] = p; self.alive[f] = True
+        if self.dec is not None:                                  # canal nuevo: sin decorrelación aprendida
+            self.Rd[f, :] = 0.0; self.Rd[:, f] = 0.0; self.Rd[f, f] = 1.0
+            self.dmu[f] = 0.0; self.dvar[f] = 0.0; self._dsc[f] = 0.0
         if self.soft is not None:                                 # nace joven (norma grande: plástico)
-            if self.soft["birth"] == "random":                      # con sinapsis al azar
+            if self.soft["birth"] in ("random", "smooth"):        # con sinapsis al azar
                 w = self._soft_rng.standard_normal(self.D).astype(np.float32)
+                if self.soft["birth"] == "smooth":                # vecinas parecidas (sin alta frecuencia)
+                    r0, r1 = self.rf
+                    v = np.pad(w.reshape(r0, r1, -1), ((1, 1), (1, 1), (0, 0)), mode="edge")
+                    w = sum(v[i:i + r0, j:j + r1] for i in range(3) for j in range(3)).ravel()
                 self.W[f] = w / np.float32(np.linalg.norm(w))
             self.gn[f] = np.float32(self.soft["R"])
         if self.S:
@@ -1159,6 +1272,10 @@ class FeatureArea:
             out["bn"] = np.stack([self.bn_mu, self.bn_m2]); out["bn_n"] = np.array([self.bn_n])
         if self.soft is not None:
             out["gn"] = self.gn
+        if self.dec is not None:
+            out["Rd"] = self.Rd; out["dmu"] = self.dmu; out["dvar"] = self.dvar
+            out["dstat"] = np.array([self._dn, self._dk], dtype=np.float64)
+            out["dacc"] = self._dacc
         if self.cl is not None:
             out["Pp"] = self.Pp
         if self.con is not None:
@@ -1186,6 +1303,11 @@ class FeatureArea:
             self.bn_n = int(z[prefix + "bn_n"][0])
         if self.soft is not None and prefix + "gn" in z:
             self.gn[:] = z[prefix + "gn"]
+        if self.dec is not None and prefix + "Rd" in z:
+            self.Rd[:] = z[prefix + "Rd"]; self.dmu[:] = z[prefix + "dmu"]; self._dacc[:] = z[prefix + "dacc"]
+            self.dvar[:] = z[prefix + "dvar"]
+            self._dsc = self._dscale()
+            self._dn, self._dk = (int(v) for v in z[prefix + "dstat"])
         if self.local is not None and prefix + "clf" in z:
             self.clf.W[:] = z[prefix + "clf"]
         if self.cl is not None and prefix + "Pp" in z:

@@ -108,3 +108,37 @@ def test_cortex_with_visual_areas_learns():
         net.step(x, y)
     assert net.areas[1].alive.sum() > 0
     assert all(c.shape == a.out_shape for c, a in zip(net._codes, net.areas))
+
+
+def test_decor_whitens_channels_and_feeds_the_readers():
+    a = FeatureArea((14, 14, 1), **dict(SOFT, decor=dict(eta=0.02, warm=5)), local=dict(lr=0.5), n_classes=2)
+    xs = _imgs(400, seed=4)
+    for i, x in enumerate(xs):
+        a.encode(x); a.learn(i % 2)
+    Y = np.stack([a.readable(a.encode(x)).reshape(-1, a.Fo) for x in xs[:200]]).reshape(-1, a.Fo)
+    P = np.stack([a.encode(x).reshape(-1, a.Fo) for x in xs[:200]]).reshape(-1, a.Fo)
+    live = a.alive
+    def offdiag(M):
+        C = np.corrcoef(M[:, live].T); np.fill_diagonal(C, 0.0)
+        return float(np.nanmean(np.abs(C)))
+    assert offdiag(Y) < offdiag(P)                                   # canales menos correlacionados
+    idx, h = a._read_vec(a.encode(xs[0]))
+    assert len(idx) == a.ph * a.pw * a.Fo and np.isclose(h @ h, 1.0, atol=1e-4)
+    b = FeatureArea((14, 14, 1), **dict(SOFT, decor=dict(eta=0.02, warm=5)), local=dict(lr=0.5), n_classes=2)
+    b.restore(a.state())
+    assert np.allclose(a.potentials(a.encode(xs[1])), b.potentials(b.encode(xs[1])), atol=1e-5)
+
+
+def test_cortex_projection_reads_decorrelated_code():
+    areas = [dict(SOFT, decor=dict(warm=2), local=dict(lr=0.5))]
+    net = Cortex((14, 14, 1), 2, areas=areas, heads=[dict(source="input")],
+                 projection=dict(source="all", balance=True), arbiter=0.01)
+    xs = _imgs(60, seed=5)
+    for i, x in enumerate(xs):
+        net.step(x, i % 2)
+    net.forward(xs[0])
+    a = net.areas[0]
+    idx, h = net._pv
+    y = a.readable(net._codes[0])
+    assert len(idx) == np.count_nonzero(y)
+    assert np.allclose(h, y[idx] / np.linalg.norm(y[idx]), atol=1e-5)

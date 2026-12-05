@@ -1,0 +1,38 @@
+{
+ "name": "fashion",
+ "areas": "nuevo",
+ "seed": 0,
+ "n_train": 10000,
+ "n_val": 2000,
+ "preq": [
+  {
+   "plano": 0.8006,
+   "centro": 0.8401,
+   "zscore": 0.8394,
+   "topk": 0.8577,
+   "decor": 0.8643
+  },
+  {
+   "plano": 0.7587,
+   "centro": 0.8016,
+   "zscore": 0.8139,
+   "topk": 0.8013
+  }
+ ],
+ "val": [
+  {
+   "plano": 0.8385,
+   "centro": 0.866,
+   "zscore": 0.8665,
+   "topk": 0.8765,
+   "decor": 0.889
+  },
+  {
+   "plano": 0.7995,
+   "centro": 0.824,
+   "zscore": 0.835,
+   "topk": 0.834
+  }
+ ],
+ "secs": 1653.5401973724365
+}

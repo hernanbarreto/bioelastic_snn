@@ -1,0 +1,32 @@
+{
+ "name": "fashion",
+ "areas": "nuevo",
+ "seed": 0,
+ "n_train": 10000,
+ "n_val": 2000,
+ "preq": [
+  {
+   "centro": 0.8401,
+   "zscore": 0.8394,
+   "decor": 0.8643
+  },
+  {
+   "centro": 0.8016,
+   "zscore": 0.8139,
+   "decor": 0.8528
+  }
+ ],
+ "val": [
+  {
+   "centro": 0.866,
+   "zscore": 0.8665,
+   "decor": 0.889
+  },
+  {
+   "centro": 0.824,
+   "zscore": 0.835,
+   "decor": 0.89
+  }
+ ],
+ "secs": 2248.9624729156494
+}
