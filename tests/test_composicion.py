@@ -374,3 +374,32 @@ def test_without_demonstrations_recall_is_not_available():
     _read(net, [1, 2])
     f = net._serial_focus()
     assert not any(net._is_recall(int(a)) for a in net._allowed(0, f))
+
+
+def test_in_serial_episodes_the_orchestra_changes_nothing_without_prev_io_and_cogmap():
+    """Guardia del modo serial ante la orquesta: en lo serial JUZGAR y RETROCEDER están siempre, y
+    con ellos sus señales (franjas abiertas en los episodios seriales); fuera de lo serial siguen
+    cerradas al nacer. Sin prev_io ni cogmap, una corrida serial con traj (mini-SCAN, léxico
+    aprendido en línea) da exactamente lo mismo con la orquesta que sin ella."""
+    net = Thinker(10, seed=0, memory=True, judge=True, back=True)
+    for m in ("judge", "back"):
+        lo, hi = net._ranges[m][0]
+        for ser, n in ((False, 0), (True, hi - lo)):
+            net._ser_ep = ser
+            assert net._on(m, 0) == ser
+            assert len(net._finish_state(list(range(lo, hi)), 0)[0]) == n
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "experiments"))
+    import exp_composicion as C
+    cmds = C.mini_commands()
+    words = list(C.MINI_U) + ["left", "twice", "and", "after"]
+    V = {w: i for i, w in enumerate(words + ["A", "B", "C", "D", "L", "<fin>"])}
+    items = [cmds[i] for i in np.random.default_rng(0).permutation(len(cmds))[:40]]
+    res = {}
+    for orq in (True, False):
+        net = Thinker(len(V), seed=0, memory=True, judge=True, back=True, prev_io=False, cogmap=False,
+                      max_steps=10, budget=128, orchestra=orq)
+        outs = [C.serial_item(net, c, o, V, True, max_len=12)[1] for c, o in items + items]
+        res[orq] = (outs, net.Wc.copy())
+    assert res[True][0] == res[False][0] and np.array_equal(res[True][1], res[False][1])

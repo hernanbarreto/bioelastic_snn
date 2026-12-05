@@ -1120,6 +1120,15 @@ class Thinker:
         mecanismo encendido entra en todas las consignas: la versión anterior.)"""
         if not self.orchestra:
             return True
+        if self._ser_ep and m in ("judge", "back"):
+            # en lo serial JUZGAR («terminé», FIN) y RETROCEDER están siempre (ver `_allowed`): con la
+            # acción van sus señales («¿juicio fiable?», lo que trae RETROCEDER). Media franja abierta
+            # (la acción sin sus señales) cambiaba el estado del control de lo serial respecto de la
+            # red sin la orquesta; abiertas, sin prev_io ni cogmap, lo serial es idéntico a
+            # orchestra=False (P1 semilla 1, una pasada: 0.174 las dos; 0.036 con las franjas cerradas,
+            # pero una pasada de P1 oscila entre 0.13 y 0.42 en la misma corrida: no es una medida
+            # del efecto).
+            return True
         return m == self._probe or cue in self._open.get(m, ())
 
     def _finish_state(self, idx, cue):
@@ -1302,7 +1311,14 @@ class Thinker:
     def _decide(self, s_idx, s_val, allowed, explore):
         """Cierra la transición anterior (TD) y elige la acción de control."""
         if self.plastic:
-            if self.decay:                                 # L1 local: sólo sinapsis con presináptica activa
+            # L1 local en cada decisión: sólo sinapsis con presináptica activa. Conflicto abierto
+            # (composición 3 y 4): cobra por paso, y sin ella en los episodios seriales con traj suben
+            # P1 (17+ 0.36 contra 0.18) y SCAN length (0.102 / 0.142 / 0.133 contra 0.001 / 0.000 /
+            # 0.033), pero baja la tarea de pocos ejemplos (0.544 contra 0.590 en 6 semillas): sin
+            # ella |Wc| crece unas 3 veces y pesa más que los pesos rápidos de las demostraciones.
+            # Descartados y borrados: L1 por episodio, escalado homeostático de Wc y el arbitraje
+            # por fiabilidad de la política lenta en el episodio (Daw et al., 2005; Lee et al., 2014).
+            if self.decay:
                 W = self.Wc[:, s_idx]
                 self.Wc[:, s_idx] = np.sign(W) * np.maximum(np.abs(W) - self.decay, 0.0)
             V = float(self.wv[s_idx] @ s_val)

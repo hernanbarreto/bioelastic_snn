@@ -1,0 +1,8 @@
+  pasada 1: validación 0.509, train (100) 0.590
+  pasada 2: validación 0.449, train (100) 0.510
+FINAL sinl1 0 val 0.665 seen 0.61 {'largo 9-16': 0.7, 'largo 3-4': 0.71, 'largo 5-8': 0.9, 'largo 17+': 0.39, 'largo 1-2': 1.0}
+Traceback (most recent call last):
+  File "/tmp/c3_p1.py", line 17, in <module>
+    pickle.dump(net, open(f'/home/claude/wt/logs_c3/p1_{tag}_{seed}.pkl', 'wb'))
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: Can't get local object 'BioElasticNet.__init__.<locals>.<lambda>'
