@@ -1,6 +1,6 @@
 import numpy as np
 
-from bioelastic.thinker import COPY, EMIT, FOCUS, FOLLOW, HOLD, JUDGE, SAY, SPEAK, FastMemory, Thinker
+from bioelastic.thinker import COPY, EMIT, FOCUS, FOLLOW, HOLD, JUDGE, SAY, SPEAK, FastMemory, Thinker, _key
 
 
 def test_fast_memory_binds_successors_and_silence_breaks_adjacency():
@@ -693,3 +693,44 @@ def test_consistent_contradiction_reopens_unsure_knowledge():
             net._correct("say", c, 2, 0, None, True)
         after = net.say.readout.count[w]
         assert (after < before).all() if labile else (after >= before).all()
+
+
+def _sure(net, x):
+    return net.M.predict(("say", _key(net._content((x,)))))
+
+
+def test_a_claim_that_loses_its_premises_stops_being_established():
+    """Mantenimiento por dependencias (Doyle, 1979): lo que una consigna afirma sobre un contenido al que
+    llegó por HABLAR sobre otro vale mientras ese otro siga respondiendo lo mismo. Si cambia, la
+    afirmación se retira y el modelo interno deja de darla por establecida (el recuerdo no se reescribe)."""
+    net = Thinker(16, n_cues=2, speak=True, seed=0)
+    net.teach_content((1,), 4); net.teach_content((4,), 9)
+    assert _sure(net, 4) == (9, True)
+    net.reset(); net.answer(1, cue=1)                          # camino HABLAR (1 -> 4), DECIR (4 -> 9)
+    net._consults = [(net._content((1,)), True), (net._content((4,)), True)]; net._couts = [4, 9]
+    net._confirm("say", net._content((4,)), 9, 1, None)
+    k = ("say", _key(net._content((4,))))
+    assert net._claims[k][1][4][0][2] == 4                     # premisa: (1,) respondía 4
+    for _ in range(4):
+        net.teach_content((1,), 7)                             # la premisa cambia
+    assert 1 not in net._claims[k] and net.retracted == 1
+    assert _sure(net, 4) == (9, False)
+    assert net.say.peek(net._content((4,))) == 9               # el conocimiento no se tocó
+
+
+def test_an_explanation_that_loses_its_premises_becomes_evidence_against_knowledge():
+    """Un error explicado por estrategia («el conocimiento estaba bien, falló el camino») depende de lo
+    que el camino que lo explica daba por establecido. Si eso cambia y ya no hay otra explicación, el
+    error pasa a ser evidencia contra el conocimiento que respondió (con marca y captura). Causa medida:
+    en bloques en orden inverso, C4 semilla 3, los errores de C0 sobre x = 4 se explicaban con un f∘f
+    viejo y nunca corregían (4,)."""
+    net = Thinker(16, n_cues=2, speak=True, seed=0, capture=1)   # (con una sola marca alcanza)
+    net.teach_content((2,), 5); net.teach_content((5,), 11)
+    net.reset(); assert net.answer(2, cue=0) == 5              # control sin experiencia: DECIR directo
+    net.feedback(target=11)                                    # se explica por HABLAR (2 -> 5), DECIR (5 -> 11)
+    assert net.blame[0] == 1 and len(net._explained[0]) == 1
+    assert net.say.peek(net._content((2,))) == 5
+    for _ in range(4):
+        net.teach_content((5,), 13)                            # la premisa del camino cambia
+    assert net.reexamined == 1 and len(net._explained[0]) == 0
+    assert net.say.peek(net._content((2,))) == 11              # el error ya es evidencia: se corrige (2,)

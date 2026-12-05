@@ -58,6 +58,12 @@ Aprendizaje, todo local:
     versiones son hipótesis rivales (causas latentes: Gershman et al., 2017): gana la que
     deja explicada por estrategia la evidencia de la otra, probándolo con la búsqueda
     sobre los episodios que las sostienen; si ninguna explica a la otra, no se cambia.
+  * Mantenimiento por dependencias (Doyle, 1979; ver `_maintain`). Lo que una consigna afirma sobre un
+    contenido guarda sus premisas: las consultas por las que el camino llegó a él (HABLAR sobre otro
+    contenido). Un error explicado por estrategia guarda las premisas del camino que lo explica. Si
+    una premisa cambia, la afirmación pierde su sostén (no cuenta en las adjudicaciones y el modelo
+    interno deja de darla por establecida) y el error se vuelve a examinar: sin otra explicación,
+    pasa a ser evidencia contra el conocimiento que respondió.
   * Crédito retrospectivo también en los aciertos (como en «hindsight credit assignment»:
     Harutyunyan et al., 2019, el crédito va a lo que hizo probable el resultado). Si una
     respuesta acertó pero salió de algo que el modelo interno no da por fiable, el acierto
@@ -313,6 +319,7 @@ class SelfModel:
         self.T: dict = {}
         self.sure = float(sure)
         self.version = 0                                   # cambia cuando cambia lo que el modelo daría por cierto
+        self.changed: set = set()                          # claves cuyo «establecido» cambió (ver `Thinker._maintain`)
 
     def _is_sure(self, e) -> bool:
         return e[1] >= 1 and e[1] >= self.sure * (e[1] + e[2])
@@ -323,6 +330,7 @@ class SelfModel:
         if e is None or e[0] != out:
             if e is not None and self._is_sure(e):
                 self.version += 1
+                self.changed.add(key)
             self.T[key] = [int(out), 0, 0]
 
     def outcome(self, key, out: int, ok: bool):
@@ -334,6 +342,7 @@ class SelfModel:
         e[1 if ok else 2] += 1
         if self._is_sure(e) != was:
             self.version += 1
+            self.changed.add(key)
 
     def predict(self, key):
         e = self.T.get(key)
@@ -476,7 +485,15 @@ class Thinker:
         self._contra: dict = {}                # contradicciones consistentes pendientes por situación
         self._tags: dict = {}                  # (módulo, contenido, consigna) -> (objetivo, repeticiones)
         self._jseen: dict = {}                 # estado del juicio -> {contenido: objetivo} (ver `_judge_owns`)
-        self._claims: dict = {}                # (módulo, contenido) -> {consigna: [objetivo, episodio, contenido, confirmado]}
+        # (módulo, contenido) -> {consigna: [objetivo, episodio, contenido, confirmado, premisas]}; las premisas
+        # son las consultas intermedias del camino que llevó a ese contenido (ver `_maintain`)
+        self._claims: dict = {}
+        self._deps: dict = {}                  # premisa (contenido) -> {(módulo, contenido, consigna)} que se apoyan en ella
+        self._touched: set = set()             # contenidos del conocimiento reescritos en esta respuesta
+        self._consults: list = []; self._couts: list = []   # consultas de la última respuesta y lo que dieron
+        self.retracted = 0                     # afirmaciones que perdieron sus premisas
+        self._explained: dict = {}             # consigna -> errores explicados por estrategia, con sus premisas
+        self.reexamined = 0                    # errores cuya explicación perdió sus premisas y quedó sin otra
         self.replay = int(replay)              # episodios repetidos por respuesta (0 = sin repetición)
         self.replay_size = int(replay_size)
         # repetición por ganancia (`replay_gain`, ver `_replay`); False: la versión anterior (un episodio se
@@ -1504,6 +1521,8 @@ class Thinker:
         else:
             net.teach(int(target))
         self.kver += 1
+        if mod == "say":
+            self._touched.add(_key(c))
 
     def _confirm(self, mod, c, out, cue, episode):
         """La respuesta del módulo resultó correcta en esta consigna: queda registrada como
@@ -1513,10 +1532,161 @@ class Thinker:
             return
         k = (mod, _key(c))
         self._tags.pop((k, cue), None)
-        self._claims.setdefault(k, {})[cue] = [int(out), episode, c, True]
+        self._claims.setdefault(k, {})[cue] = [int(out), episode, c, True, self._premises(mod, k, cue)]
 
-    def _correct(self, mod, c, target, cue, episode, refresh):
-        """Corrección de conocimiento ante un error que no se explicó por estrategia."""
+    def _premises(self, mod, k, cue):
+        """Justificación de una afirmación sobre el contenido `k` (Doyle, 1979): las consultas al
+        conocimiento que el camino hizo antes de llegar a ese contenido, con lo que respondieron. Si el
+        camino fue HABLAR y después DECIR, lo que se afirma sobre el segundo contenido vale sólo
+        mientras el primero siga respondiendo lo mismo. Sin consultas previas (DECIR directo), la
+        afirmación no depende de otro conocimiento. (Sólo `say` fuera del modo serial: ahí el contenido
+        lo elige el crédito transituacional, no el camino.)"""
+        if mod != "say" or self._ser_ep or not self._consults:
+            return ()
+        keys = [_key(c) for c, _ in self._consults]
+        n = len(keys) - 1 - keys[::-1].index(k[1]) if k[1] in keys else len(keys)
+        prem = tuple((keys[i], self._consults[i][0], int(self._couts[i])) for i in range(n) if keys[i] != k[1])
+        return self._depend(mod, k, cue, prem)
+
+    def _depend(self, mod, k, cue, prem):
+        for pk, _, _ in prem:
+            self._deps.setdefault(pk, set()).add((mod, k[1], cue))
+        return prem
+
+    def _maintain(self):
+        """Mantenimiento de la verdad por dependencias (Doyle, 1979). Cuando el conocimiento sobre un
+        contenido cambia, cada afirmación que lo usó como premisa (lo que una consigna sostiene sobre otro
+        contenido, aprendido por un camino que pasaba por éste) pierde su justificación: deja de contar
+        como evidencia en las adjudicaciones y, si nada más la sostiene, el modelo interno deja de darla
+        por establecida. No se reescribe ni se reabre el recuerdo: un recuerdo asociado no se vuelve lábil
+        por una reactivación indirecta (Debiec et al., 2006); se reabre cuando él mismo se contradice. Lo
+        que cambia es la confianza, y con ella la búsqueda ya no puede explicar con él un error ajeno
+        (como en la reevaluación retrospectiva, el valor de lo asociado se recalcula). La pérdida se
+        propaga: lo que se apoyaba en una afirmación retirada también la pierde.
+
+        Causa medida (bloques en orden inverso, C4 semilla 3): en el bloque de C1, antes de f, C1 llegó a
+        (4,) por SEGUIR, HABLAR, DECIR, con HABLAR sobre (1,) dando 4 (el f∘f de C4), y afirmó (4,) -> 26.
+        La adjudicación de C1 contra C4 reescribió (1,) y estableció (4,) -> 26 a la vez. En C0, los 22
+        errores sobre x = 4 se explicaban por estrategia con ese conocimiento y nunca lo revisaban."""
+        for _ in range(4):                                 # (lo que se corrige al reexaminar vuelve a propagar)
+            changed = self._retract_unsupported()
+            changed |= {k for m, k in self.M.changed if m == "say"}
+            self.M.changed = set()
+            if not changed or not self._reexamine(changed):
+                break
+
+    def _retract_unsupported(self) -> set:
+        """Retira las afirmaciones cuyas premisas ya no responden lo que respondían (y lo que se
+        apoyaba en ellas). Devuelve los contenidos reescritos o que perdieron su sostén."""
+        seen = set()
+        queue = list(self._touched)
+        changed = set(queue)
+        self._touched = set()
+        while queue:
+            pk = queue.pop()
+            for mod, k1, cue in list(self._deps.get(pk, ())):
+                cl = self._claims.get((mod, k1), {}).get(cue)
+                if cl is None or not any(p[0] == pk for p in cl[4]):
+                    self._deps[pk].discard((mod, k1, cue))
+                    continue
+                if all(q not in seen and self._know(c_)[0] == o_ for q, c_, o_ in cl[4]):
+                    continue
+                del self._claims[(mod, k1)][cue]
+                self._deps[pk].discard((mod, k1, cue))
+                self.retracted += 1
+                out = self._know(cl[2], self._net(mod))[0]
+                held = any(o[0] == out for o in self._claims[(mod, k1)].values())
+                if out == cl[0] and not held:              # nada más la sostiene: deja de estar establecida
+                    e = self.M.T.get((mod, k1))
+                    if e is not None and e[0] == out:
+                        if self.M._is_sure(e):
+                            self.M.version += 1
+                        e[1] = e[2] = 0
+                    if k1 not in seen:
+                        seen.add(k1); changed.add(k1)
+                        queue.append(k1)
+        return changed
+
+    def _reexamine(self, changed) -> bool:
+        """Un error explicado por estrategia es una creencia derrotable: «el conocimiento estaba bien,
+        falló el camino», justificada por lo que el modelo interno daba por establecido en el camino que
+        lo explicaba. Si una de esas premisas cambió, se vuelve a buscar; con otra explicación, queda con
+        las premisas nuevas (sin volver a enseñar el control: repetir explicaciones que pueden ser
+        coincidencias rompe el conocimiento, ver `_replay`); sin ninguna, el error pasa a ser evidencia
+        contra el conocimiento que respondió, como si recién ocurriera (marca y captura incluidas), y
+        queda para repetir. Devuelve si se corrigió algo."""
+        did = False
+        for cue, q in list(self._explained.items()):
+            for e in list(q):
+                if not any(pk in changed for pk, _, _ in e[4]):
+                    continue
+                if all(self.M.predict(("say", pk)) == (o, True) for pk, _, o in e[4]):
+                    continue
+                p = self._search(e[1], start=e[0])
+                pr = self._path_premises(p[0], e[0]) if p is not None else None
+                if pr is not None:
+                    e[4] = pr
+                    continue
+                for i, x in enumerate(q):
+                    if x is e:
+                        del q[i]
+                        break
+                if p is not None:                          # (explicado, pero sin premisas que seguir)
+                    continue
+                self.reexamined += 1; did = True
+                conflict = self._correct("say", e[2], e[1], cue, e[0], True, prem=e[3])
+                if conflict is not None:
+                    self._adjudicate(*conflict)
+                self._remember(e[0], e[1])
+        return did
+
+    def _hold_explained(self, ep, target, path):
+        """Guarda un error recién explicado por estrategia con su justificación (ver `_reexamine`): el
+        contenido que lo habría pagado si no hubiera explicación (el de la última consulta, con el crédito
+        estricto) y las premisas del camino que lo explica."""
+        if not self._consults or not (self._is_say(self._path[-1]) or self._spoke_out()):
+            return
+        weak = [i for i, (_, sure) in enumerate(self._consults) if not sure]
+        if weak and weak[0] < len(self._consults) - 1:     # un eslabón intermedio débil: nadie paga
+            return
+        prem = self._path_premises(path, ep)
+        if not prem:
+            return
+        c = self._consults[-1][0]
+        keys = [_key(x) for x, _ in self._consults]
+        aprem = tuple((keys[i], self._consults[i][0], int(self._couts[i])) for i in range(len(keys) - 1)
+                      if keys[i] != keys[-1])
+        self._explained.setdefault(ep[1], deque(maxlen=self.replay_size)).append([ep, target, c, aprem, prem])
+
+    def _path_premises(self, path, ep):
+        """Lo que el modelo interno daba por establecido en cada consulta de un camino de la búsqueda
+        sobre un episodio guardado: [(contenido, clave, salida)]. None con compuerta o en modo serial."""
+        items, cue, reg, given, events = ep
+        if self.gate or isinstance(items[0], _Ptr):
+            return None
+        rec = (lambda f: _recall_events(events, f)) if self.fast is not None else (lambda f: _NONE)  # noqa: E731
+        focus = items[0]
+        recall = rec(focus)
+        prem = []
+        for _, _, a in path:
+            a = int(a)
+            c = self._content(focus, reg=reg)
+            if a == SPEAK or self._is_say(a):
+                o = self.M.predict(("say", _key(c)))[0]
+                prem.append((_key(c), c, o))
+                if a == SPEAK:
+                    focus = (o,); recall = rec(focus)
+            elif a in _INTERNAL:
+                bk = _recall_back(events, focus) if (self.back and self.fast is not None) else None
+                nxt = self._successors(a, focus, recall, c, None, bk)
+                if not nxt:
+                    return None
+                focus = nxt[0]; recall = rec(focus)
+        return tuple(prem)
+
+    def _correct(self, mod, c, target, cue, episode, refresh, prem=None):
+        """Corrección de conocimiento ante un error que no se explicó por estrategia. `prem`: las
+        premisas de la respuesta, si no es la última (un error que se vuelve a examinar, ver `_maintain`)."""
         net = self._net(mod)
         if self.consolidate != "explicacion":
             if not (self.protect and self._protected(c, net, target)):
@@ -1538,7 +1708,8 @@ class Thinker:
         out, sure = self._know(c, net)
         mine = claims.get(cue)
         others = [q for q, cl in claims.items() if q != cue and cl[3] and cl[0] == out]
-        claims[cue] = [int(target), episode, c, False]
+        claims[cue] = [int(target), episode, c, False,
+                       self._premises(mod, k, cue) if prem is None else self._depend(mod, k, cue, prem)]
         if not (self.protect and sure) or not others or (mine is not None and mine[3] and mine[0] == out):
             if self.protect and sure:                      # se reabre lo establecido
                 self.revised[0] += 1
@@ -1639,7 +1810,7 @@ class Thinker:
         self._prev_wx = self._wx
         prev = self._prev if self.prev_io else None
         self._q = (_items(tuple(items), prev) if self.prev_io else tuple(items), cue, self.reg.copy(), given)
-        self._path = []; self._consults = []
+        self._path = []; self._consults = []; self._couts = []
         last = -1
         if self.gate:                                         # compuerta de la memoria de trabajo
             focus, hold = (), frozenset()
@@ -1674,6 +1845,7 @@ class Thinker:
             elif a == SPEAK:                                  # habla interna
                 self._consults.append(((c_idx, c_val), self._know((c_idx, c_val))[1]))
                 o = int(self.say.forward((c_idx, c_val)))
+                self._couts.append(o)
                 self._observe_self("say", (c_idx, c_val), o)
                 focus = (o,)
             elif a == BACK:                                   # la relación al revés
@@ -1692,6 +1864,7 @@ class Thinker:
                 c_idx, c_val = self._glance_content(focus, self._glance_of(a))
             self._consults.append(((c_idx, c_val), self._know((c_idx, c_val))[1]))
             out = int(self.say.forward((c_idx, c_val)))
+            self._couts.append(out)
             self._observe_self("say", (c_idx, c_val), out)
             self._cf = (c_idx, c_val)
         elif self._is_recall(a):                           # lo que las demostraciones del episodio dan a esa palabra
@@ -1791,6 +1964,8 @@ class Thinker:
                 if paths is not None:                      # se podía con lo que ya sabe:
                     self._teach_control(paths)             # el error es de estrategia
                     strategy_error = True
+                    if not self._ser_ep and ep is not None and not reg_only:
+                        self._hold_explained(ep, target, paths[0])
                     f = self._sol_focus
                     if self._sc.get("realign", False) and isinstance(f, _Ptr) and self.search != "amplitud":
                         # realineación (modo serial): corregido, el Thinker sigue desde donde lo habría
@@ -1870,6 +2045,7 @@ class Thinker:
                             self.say.forward(self._cf)
                         self.say.teach(target)
                         self.kver += 1
+                        self._touched.add(_key(self._cf))
                         self._confirm("say", self._cf, target, cue, ep)
                     if self.R:                              # si el conocimiento está protegido, la sospecha
                         self._hindsight(target)             # recae justamente en lo que leyó de los registros
@@ -1917,6 +2093,8 @@ class Thinker:
                     self._m_outcome("judge", self._js, True)
             if conflict is not None:
                 self._adjudicate(*conflict)
+            if self._touched or self.M.changed:
+                self._maintain()
             if self.replay:
                 self._replay()
         self._r += float(reward or 0.0)
@@ -2131,6 +2309,7 @@ class Thinker:
         self.M.observe(("say", _key(c)), o)
         if confirm and o == int(target):
             self.M.outcome(("say", _key(c)), o, True)
+        self._maintain()                                   # lo que dependía de ese contenido (ver `_maintain`)
 
     def _abstain(self):
         """No aprende de la última respuesta: se descartan las trazas (TD no la cierra ni
