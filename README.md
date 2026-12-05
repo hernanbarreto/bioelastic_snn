@@ -513,6 +513,10 @@ Agregado después, ya por defecto en `main`:
     `prev_io` C1 0.23 y `back` C1 0.02.
   - Batería del Thinker: reversión serial 4.0 errores, transitiva 5 0.50 y transitiva 7 0.961,
     sin la caída que daba el juicio sin compuerta.
+  - En lo serial (P1), la franja de `prev_io` se abre en las 3 semillas. Antes, en la producción
+    libre, sin maestro, cada paso decía «sin respuesta previa», y la validación caía a 0.048 /
+    0.114 / 0.054. Ahora la respuesta previa es una copia eferente con el veredicto propio, y da
+    0.443 / 0.647 / 0.455. MLC queda igual: 0.600 / 0.607 / 0.560.
   - `modulators` y `task_sets` se borraron del código por la regla «encendido o borrado».
   - La repetición sigue hasta que el control elige el camino con p ≥ 1 − ε, no apenas por argmax. Los
     episodios no se borran: se reevalúan cuando cambia el modelo, como en Mattar y Daw 2018.

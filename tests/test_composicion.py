@@ -403,3 +403,26 @@ def test_in_serial_episodes_the_orchestra_changes_nothing_without_prev_io_and_co
         outs = [C.serial_item(net, c, o, V, True, max_len=12)[1] for c, o in items + items]
         res[orq] = (outs, net.Wc.copy())
     assert res[True][0] == res[False][0] and np.array_equal(res[True][1], res[False][1])
+
+
+def test_previous_answer_is_known_without_a_verdict():
+    """prev_io: la respuesta previa es una copia eferente. Sin maestro (producción libre), la segunda
+    respuesta del episodio ve que hubo una primera, con el veredicto propio (¿salió de conocimiento
+    establecido?); con maestro, el veredicto es el de afuera. Antes, sin `feedback`, cada paso decía
+    «sin respuesta previa», una señal que en el entrenamiento sólo tenía la primera respuesta (P1 con
+    la franja abierta: 0.048 / 0.114 / 0.054; con el veredicto propio, 0.443 / 0.647 / 0.455)."""
+    net = _serial(prev_io=True)
+    for _ in range(3):
+        net.teach_content((1,), 7)
+    net.plastic = False
+    net.reset(); _read(net, [1, 2])
+    o = net.answer(None)
+    sure = net.answer_confidence()[1]
+    assert net._q[0].prev is None                                  # primera respuesta: no hay previa
+    net.answer(None)
+    assert net._q[0].prev == (o, sure)                             # la segunda la ve, sin maestro
+    net.plastic = True
+    net.reset(); _read(net, [1, 2])
+    o = net.answer(None)
+    net.feedback(target=o + 1)                                     # el maestro dice que no
+    assert net._prev == (o, False)

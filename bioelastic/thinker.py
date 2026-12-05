@@ -120,7 +120,9 @@ Aprendizaje, todo local:
     cambiá si perdiste» que vale para objetos que nunca vio. No hay identidad de símbolos:
     sólo la coincidencia. Esa regla es un O exclusivo de las dos señales: un control lineal
     sólo la representa con la conjunción (`prev_io="separado"`, las dos señales por
-    separado, queda como ablación).
+    separado, queda como ablación). La respuesta previa es una copia eferente: sin veredicto de
+    afuera (producción libre), el veredicto es el propio, si la respuesta salió de conocimiento
+    establecido.
   * Mapa relacional recorrible en los dos sentidos (`back`). Cada ligadura de la memoria
     episódica es una relación entre símbolos, no sólo «qué vino después»: la acción
     RETROCEDER lleva al foco lo que precedió al foco (la relación al revés) y el control ve,
@@ -1909,6 +1911,16 @@ class Thinker:
         if isinstance(focus, _Ptr):                        # el ancla queda donde respondió
             said = _said(focus, focus.p + self._glance_of(a)) if self._says_word(a) else focus.said
             self._ptr = _ptr(focus.s, focus.p, focus.d + 1, focus.ret, focus.vis, said)
+        if self.prev_io:
+            # la respuesta previa es una copia eferente: la red sabe que respondió y qué, haya o no
+            # veredicto. Hasta que llegue el de afuera (`feedback` lo reemplaza), el veredicto es el
+            # propio: si la respuesta salió de conocimiento establecido (como la detección de errores
+            # sin retroalimentación: Yeung, Botvinick y Cohen, 2004). Antes `_prev` sólo lo escribía
+            # `feedback`, y en la producción libre (sin maestro) cada paso decía «sin respuesta previa»,
+            # una señal que en el entrenamiento sólo tenía la primera respuesta. En P1, con la franja de
+            # prev_io abierta en las 3 semillas, la validación era 0.048 / 0.114 / 0.054; las mismas
+            # redes con el veredicto propio dan 0.443 / 0.647 / 0.455.
+            self._prev = (int(out), bool(self.answer_confidence()[1]))
         return out
 
     def _episode(self):

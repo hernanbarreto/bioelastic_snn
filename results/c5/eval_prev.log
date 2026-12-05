@@ -1,0 +1,10 @@
+# P1 (SCAN 8 %, léxico dado, 3 pasadas, validación del 10 %). Red de la línea de base (bd2a1c1) ya
+# entrenada (pickle), evaluada en la validación con distintos `prev` en la producción libre:
+#   libre    como siempre: sin feedback _prev queda None -> «sin respuesta previa» en cada paso
+#   maestro  prev = (respuesta, acertó según el oro), el veredicto del entrenamiento
+#   acierto  prev = (respuesta, True)
+#   propio   prev = (respuesta, ¿salió de conocimiento establecido?), el cambio B
+semilla  franjas abiertas                               libre  maestro  acierto  propio
+1        prev_io (ep. 2214)                             0.048  0.443    0.443    0.443
+0        prev_io (ep. 1021)                             0.114  0.647    0.647    0.647
+2        cogmap (ep. 918), prev_io (ep. 1783)           0.054  0.455    0.455    0.455

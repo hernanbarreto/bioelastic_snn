@@ -1,0 +1,3 @@
+MLC base 1 val 0.607 personas 0.7 uno a uno 0.0 errores 3 |Wc| 736.2 abiertas [(245, 0, 'prev_io', 'distingue', True)]
+MLC base 5 val 0.607 personas 0.9 uno a uno 0.0 errores 1 |Wc| 773.5 abiertas []
+MLC base 0 val 0.56 personas 0.8 uno a uno 0.0 errores 2 |Wc| 802.7 abiertas []

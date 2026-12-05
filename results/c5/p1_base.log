@@ -1,0 +1,3 @@
+FINAL base 1 val 0.048 seen 0.07 curva [(1, 0.174), (2, 0.234)] abiertas [(2214, 0, 'prev_io', 'distingue', True)] {'largo 17+': 0.0, 'largo 9-16': 0.04, 'largo 5-8': 0.14, 'largo 3-4': 0.0}
+FINAL base 0 val 0.114 seen 0.12 curva [(1, 0.257), (2, 0.281)] abiertas [(1021, 0, 'prev_io', 'distingue', True)] {'largo 9-16': 0.07, 'largo 3-4': 0.29, 'largo 5-8': 0.18, 'largo 17+': 0.07, 'largo 1-2': 0.0}
+FINAL base 2 val 0.054 seen 0.01 curva [(1, 0.269), (2, 0.144)] abiertas [(918, 0, 'cogmap', 'distingue', True), (1783, 0, 'prev_io', 'distingue', True)] {'largo 17+': 0.0, 'largo 9-16': 0.06, 'largo 5-8': 0.02, 'largo 3-4': 0.36}

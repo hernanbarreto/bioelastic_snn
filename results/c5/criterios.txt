@@ -1,0 +1,17 @@
+Criterio fijado antes de medir (composicion5, 18:38, antes de tener la línea de base):
+Cambio: _note_alias no cuenta estados seriales.
+Pasa (queda por defecto) si:
+ 1. P1 (SCAN 8 %, léxico dado, 3 pasadas, validación del 10 %, semillas 0/1/2): media de validación
+    mayor que la de la línea de base, y ninguna semilla más de 0.05 por debajo de su línea de base.
+ 2. MLC (300 episodios, validación de 30, semillas 1/5/0): media >= base - 0.02 y personas (media) >= base.
+    Si en la línea de base ninguna franja se abre por estados seriales en MLC, la corrida es idéntica
+    por construcción y no se repite.
+ 3. Matriz del Thinker: pytest con los golden sin regenerar pasa (lo no serial queda idéntico).
+Si 1 falla: no se adopta; queda el diagnóstico.
+Criterio B (composicion5, fijado antes de correr MLC y pytest; P1 ya conocido por eval_prev "propio"):
+Cambio B: en answer(), con prev_io, _prev = (respuesta, ¿establecida?) (copia eferente + veredicto propio);
+feedback lo reemplaza con el del maestro. El entrenamiento es idéntico; cambia sólo la producción sin veredicto.
+Pasa si: P1 media > base (0.072) y ninguna semilla < base - 0.05 [ya medido: 0.443/0.647/0.455];
+MLC (1/5/0) media >= base - 0.02 (0.571) y personas media >= base (0.8) [semillas 5 y 0 idénticas
+por construcción: prev_io no se abre]; pytest completo verde con los golden sin regenerar
+(si el golden thinker cambia, hay que correr la batería del Thinker antes de adoptarlo).

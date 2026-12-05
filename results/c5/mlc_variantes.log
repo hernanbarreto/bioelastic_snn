@@ -1,0 +1,2 @@
+MLC var 1 val 0.653 personas 0.6 uno a uno 0.0 errores 4 |Wc| 734.3 abiertas []
+MLC B 1 val 0.6 personas 0.7 uno a uno 0.0 errores 3 |Wc| 736.2 abiertas [(245, 0, 'prev_io', 'distingue', True)]
