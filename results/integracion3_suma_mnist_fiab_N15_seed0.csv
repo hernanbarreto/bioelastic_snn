@@ -1,0 +1,8 @@
+prueba,variante,semilla,metrica,valor,referencia,nota
+suma_mnist,fiab,0,N=15 curva suma prequential ej=500,0.0000,,
+suma_mnist,fiab,0,N=15 curva suma prequential ej=1000,0.0000,,
+suma_mnist,fiab,0,N=15 curva suma prequential ej=1500,0.0000,,
+suma_mnist,fiab,0,N=15 segundos entrenamiento,623.2000,,1833 ejemplos
+suma_mnist,fiab,0,N=15 exactitud suma (test),0.0000,,333 ejemplos
+suma_mnist,fiab,0,N=15 exactitud dígito (test),0.5043,,
+suma_mnist,total,0,segundos,697.4000,,

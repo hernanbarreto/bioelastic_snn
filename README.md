@@ -182,7 +182,8 @@ Qué explica cada mejora, según las ablaciones:
 | L0: identidad aprendida sólo con el crédito del Thinker | pureza de la percepción 88–90 % |
 | **L3: suma completa aprendida desde cero, todo junto** | **1.5 % exacta (0–4 %), 24 % por columna (azar: 10 %)** |
 | **Suma con imágenes, regla conocida (MNIST-addition): crédito conjunto entre lo que ve y la suma; 27 500 pares, una pasada, test, 3 semillas** | **97.6 ± 0.2 % de sumas, 98.8 ± 0.1 % por dígito.** Error del dígito: AUROC 0.984, ECE 0.002. Publicado, con 30 000 pares y backprop: DeepProbLog 97.2 ± 0.5, A-NeSI 97.66, DeepStochLog 97.9 (citado en la tabla 1 de A-NeSI). Queda por encima de DeepProbLog, a la par de A-NeSI y por debajo de DeepStochLog |
-| **MNIST-addition con N cifras por sumando (regla conocida, una pasada, validación)** | N = 2: **suma 95.0 % (94.6 / 94.6 / 95.9; semilla nueva 3: 95.8), dígito 98.8 %**. Antes de `credit_target` y la compuerta de evidencia: 9–12 % de sumas y ~55 % por dígito. Test con N = 2, 4 y 15: ver abajo |
+| **MNIST-addition con N cifras por sumando (regla conocida, una pasada, validación)** | N = 2: **suma 95.0 % (94.6 / 94.6 / 95.9; semilla nueva 3: 95.8), dígito 98.8 %**. Antes de `credit_target` y la compuerta de evidencia: 9–12 % de sumas y ~55 % por dígito |
+| **MNIST-addition con N cifras, test, 3 semillas, una pasada (55 000 / 2N ejemplos)** | N = 2: **92.9 ± 1.7 %** (91.6 / 92.3 / 94.9), dígito 98.2 % (antes 10.6 %). N = 4: 88.2 / 89.3 / **0.3** %: la semilla 2 no sale de la meseta en la pasada (dígito 0.43). N = 15: **0 %** en las tres, dígito 0.46–0.62: con 1 833 ejemplos no sale de la meseta. Publicado (A-NeSI, tabla 1, 100 épocas con backprop): 95.96 ± 0.38, 92.56 ± 0.79 y 75.90 ± 2.21; DeepStochLog 96.4 y 92.7. No es equivalente: una pasada contra 100 épocas |
 | Atajo de razonamiento con 3 000 pares (8 semillas, test) | sin la compuerta de fiabilidad caen 4 de 8 (dígito ≈ 0.01); con ella, 0 de 8: suma 93.8 ± 0.6 %, dígito 96.8 ± 0.3 %. DeepProbLog con 3 000 pares, otro protocolo: 92.2 ± 1.6 |
 | L3 por etapas: categorías sin etiquetas y después ligadura, regla desconocida (validación, 1 semilla) | las categorías llegan a una pureza de 0.79 (hace falta ≥ 0.965); después de ligar, símbolos 0.33 y 0.2 % exacta |
 | **L3 con 10 imágenes nombradas por dígito y la regla desconocida** (test, 3 semillas, 8 000 episodios) | **75.7 ± 20.9 % exacta** (87.6, 88.0 y 51.6 %); pureza de los símbolos 0.950; con 4 000 episodios, 67.6 ± 20.0 %. Con 0, 1, 3 y 5 nombradas no llega (validación: 0.2, 0.0, 6.4 y 0.4 %). En la semilla floja, la regla aprendida da 73.8 % aun con los dígitos correctos |
@@ -241,6 +242,7 @@ Los archivos son `results/bateria_dbc5d4bd76bf.*`.
 | Harlow con objetos vistos, misma cantidad de problemas que los monos | 0.72 ± 0.04; con R3, 0.94 ± 0.02 (el techo es ~0.94 por colisiones de la percepción) | monos rhesus: 0.52 en los primeros 8 problemas (Harlow 1949) y 0.82 en los problemas 33–132 (Harlow 1950). En esos tramos la red da 0.50 y 0.70 por defecto, y 0.79 y 0.94 con R3 | — |
 | Saber cuándo se equivoca: AUROC de tipo 2 en una decisión visual con dificultad igualada | 0.748 ± 0.007 | personas 0.55–0.75 (Fleming et al. 2010) | dentro del rango, en el borde superior |
 | Igual/distinto con figuras nuevas; «igual» es una copia idéntica, como con los animales | 0.85 ± 0.03 (azar 0.5); con la copia corrida 2 px, 0.68; con dos dibujos del mismo carácter, 0.62 | con 8 figuras, rhesus, capuchinos y palomas no transfieren (Katz, Sturz & Wright 2010) | — |
+| MNIST-addition con N cifras, una pasada (test, 3 semillas) | N = 2: 92.9 %; N = 4: 88.2 / 89.3 / 0.3 %; N = 15: 0 % | A-NeSI (predicción simbólica, 100 épocas): 95.96, 92.56, 75.90; DeepStochLog 96.4 y 92.7 (N = 15: sin dato) | — |
 | MNIST-addition: 27 500 pares, una pasada | 97.6 % | DeepProbLog 97.2 ± 0.5; A-NeSI 97.66; DeepStochLog 97.9 (citado en la tabla 1 de A-NeSI); todos con backprop | — |
 | Split-MNIST por clases, una pasada | 96.6 %; 97.0 % con `ace` | publicado, con otros presupuestos de memoria y ~21 pasadas por tarea (van de Ven, Tuytelaars & Tolias 2022): entrenamiento conjunto 98.2, BI-R 94.4, iCaRL 92.5, ER 88.8, EWC 20.6. Línea base local con los mismos bytes: ER-ACE 95.0 | — |
 | Split-Fashion por clases, una pasada | 80.9 %; 83.3 % con `ace` | sin cifra publicada con un protocolo comparable. Línea base local con los mismos bytes: ER-ACE 84.3, ER 85.2 | — |
@@ -279,7 +281,8 @@ lento como el del mono.
     el objetivo templado q^g la empujaba hacia el uniforme. Ahora la percepción aprende lo que la
     evidencia movió su creencia (`posterior.credit_target`), y sin evidencia no aprende nada
     (`Cortex(evidence_min=1/(2C))`). Validación N = 2: 95.0 %. Lo frágil es la salida de la meseta
-    de ~0.5 por dígito: según la semilla, ocurre entre los ejemplos 1 500 y 10 000.
+    de ~0.5 por dígito: según la semilla, ocurre entre los ejemplos 1 500 y 10 000. Test: N = 2,
+    92.9 % (A-NeSI 95.96 con 100 épocas); N = 4, 2 de 3 semillas cerca de 89 %; N = 15, 0 %.
   - **Con la regla desconocida y sin ningún ejemplo nombrado, tampoco funciona por etapas.** Las
     categorías sin etiquetas no son lo bastante puras (0.79 contra 0.965), y ligarlas a símbolos
     no llega a la cota.
@@ -438,7 +441,9 @@ se aplana, el límite es de diseño y hay que corregirlo.
 2. **Crédito posterior entre percepción y razonamiento** (escalón B), como línea principal.
    - Bajar de 10 a 3 o menos imágenes nombradas por dígito, atacando la causa medida: desde
      cero, enseñar una imagen generaliza igual a su dígito que a los demás (g = h).
-   - MNIST-addition con 2, 4 y 15 cifras contra A-NeSI publicado.
+   - MNIST-addition con N cifras: salir antes de la meseta de ~0.5 por dígito. Hoy sale
+     entre el ejemplo 1 500 y el 10 000 según la semilla, así que N = 4 a veces y N = 15 nunca
+     llegan en una pasada.
    - Reglas desconocidas que no sean la suma, y conceptos nuevos.
 3. **Lenguaje:** la serie con tope triple decide el criterio F. Si se cumple, se reemplaza el
    mecanismo de secuencias.
