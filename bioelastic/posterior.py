@@ -311,7 +311,15 @@ def known_sum_factor(d: int, base: int = 10) -> np.ndarray:
     return F
 
 
-def chain_posterior(pa, pb, factors, end_lik, gamma: float = 1.0):
+def _slot_gammas(gamma, n: int):
+    """gamma escalar -> ([gamma] * n, [gamma] * n); un par (ga, gb) -> tal cual."""
+    if np.isscalar(gamma):
+        return [float(gamma)] * n, [float(gamma)] * n
+    ga, gb = gamma
+    return [float(g) for g in ga], [float(g) for g in gb]
+
+
+def chain_posterior(pa, pb, factors, end_lik, gamma=1.0):
     """Posterior conjunto sobre todas las asignaciones de un episodio de varias columnas
     con acarreo (inferencia exacta hacia adelante y hacia atrás por la cadena de acarreos).
 
@@ -319,13 +327,16 @@ def chain_posterior(pa, pb, factors, end_lik, gamma: float = 1.0):
     columna i. factors[i][c, a, b, c']: P(lo observado en la columna i, acarreo de salida
     c' | a, b, acarreo de entrada c) según la regla (conocida, `known_sum_factor`, o
     aprendida, `ChainRule.factor`). end_lik[c]: P(lo observado al final | acarreo final).
-    El acarreo de la primera columna es 0. Devuelve (marginales de a, marginales de b,
-    q conjunto por columna, P(acarreo de entrada) por columna, verosimilitud total)."""
+    El acarreo de la primera columna es 0. `gamma`: el exponente de la percepción, uno solo
+    o uno por ranura, (gammas de a, gammas de b) (`SymbolReliability`). Devuelve
+    (marginales de a, marginales de b, q conjunto por columna, P(acarreo de entrada) por
+    columna, verosimilitud total)."""
     n = len(factors)
+    ga, gb = _slot_gammas(gamma, n)
     P = []
-    for x, z in zip(pa, pb):
-        x = np.maximum(np.asarray(x, dtype=np.float64), 1e-12) ** gamma
-        z = np.maximum(np.asarray(z, dtype=np.float64), 1e-12) ** gamma
+    for x, z, g1, g2 in zip(pa, pb, ga, gb):
+        x = np.maximum(np.asarray(x, dtype=np.float64), 1e-12) ** g1
+        z = np.maximum(np.asarray(z, dtype=np.float64), 1e-12) ** g2
         P.append((x / x.sum())[:, None] * (z / z.sum())[None, :])
     alpha = [np.array([1.0, 0.0])]
     for i in range(n):
@@ -566,6 +577,123 @@ class ReliabilityGate:
         return g
 
 
+def column_check(a: int, b: int, d: int, carry_out=None, carry_in=None, base: int = 10):
+    """Desenlace observable de una columna de una suma, sin pasar por el prior de la
+    percepción: ¿los símbolos percibidos a y b son consistentes con la cifra d de la suma
+    (y con el acarreo de salida, si se conoce) para algún acarreo de entrada permitido?
+    `carry_in`: None = 0 o 1 (no se sabe); 0 = la primera columna. Devuelve (consistente,
+    azar), con azar = la probabilidad de que un par de símbolos al azar lo sea."""
+    cins = (0, 1) if carry_in is None else (int(carry_in),)
+    A = np.arange(base)
+    s = A[:, None] + A[None, :]
+    ok = np.zeros((base, base), dtype=bool)
+    for c in cins:
+        t = s + c
+        m = (t % base) == int(d)
+        if carry_out is not None:
+            m &= (t // base) == int(carry_out)
+        ok |= m
+    return bool(ok[int(a), int(b)]), float(ok.mean())
+
+
+class SymbolReliability:
+    """Fiabilidad por símbolo de la percepción, medida con desenlaces que no pasan por su
+    prior: la compuerta de fiabilidad (`ReliabilityGate`) de a un símbolo.
+
+    Con una sola fiabilidad global, la percepción no pesa en el posterior hasta que acierta
+    casi todo: en una suma de N cifras el desenlace es la suma entera (2N símbolos), y los
+    símbolos que ya se ven bien (0 y 9, por los bordes de la suma) no pueden explicar a sus
+    compañeros de columna (si a es un 0 seguro, b es la cifra de la suma). Las columnas sin
+    borde quedan sin evidencia y sólo aprende la más significativa: la meseta de ~0.5 por
+    cifra, más larga cuanto más larga la suma (medido: el mensaje de la columna de las
+    unidades pone 0.10 en la cifra verdadera, el azar, hasta que sale de la meseta).
+
+    Cada columna da un desenlace observable (`column_check`): sus dos símbolos percibidos
+    son consistentes con la cifra de la suma, o no. El modelo: si los dos símbolos están
+    bien, la columna es consistente; si no, lo es con la probabilidad del azar. La
+    precisión rho_c = P(lo que percibo como c es c) se estima en línea con EM, como la
+    fiabilidad de cada anotador sin conocer la verdad (Dawid y Skene, 1979): la
+    responsabilidad de que a estuviera bien dado el desenlace y las precisiones actuales,
+
+        ok:    (rho_a rho_b + rho_a (1 - rho_b) azar) / (rho_a rho_b + (1 - rho_a rho_b) azar)
+        no ok: rho_a (1 - rho_b) / (1 - rho_a rho_b)
+
+    y rho_a se mueve hacia ella con tasa `rate` (por evento de símbolo: con 10 símbolos y 2
+    por columna, la misma constante de tiempo que la compuerta global con 0.01).
+
+    El exponente de cada imagen en el posterior sale de la precisión de su símbolo más
+    probable c (`gamma`). Por defecto (mode="calibrate") es el que lleva la certeza que
+    declara a rho_c (`gamma_for`): la imagen aporta la razón de verosimilitud que demostró
+    y, con la precisión del azar (1/C, el arranque), ninguna (gamma = lo). Control
+    mode="power": rho_c^(2k), lo mismo que la compuerta global cuando todos los símbolos
+    son igual de fiables. Un símbolo que demuestra acertar pesa aunque los demás todavía
+    no, y la suma larga se vuelve un currículum de columnas que arma la propia red: los
+    compañeros de los símbolos seguros reciben evidencia, se vuelven seguros a su vez, y
+    así (currículum por clase según el estado de aprendizaje, como Curriculum Pseudo
+    Labeling, Zhang et al. 2021, pero con desenlaces observados y no con la confianza
+    declarada).
+
+    Medido (MNIST-addition, validación, dígito >= 0.9 en 300 imágenes fijas): N = 4 sale
+    a los 500 / 500 / 750 ejemplos (compuerta global: ~3 500 y más; gamma = 1: 250, pero
+    la semilla 2 cae en el atajo d+-1); N = 15 sale a los 500 en una sola pasada."""
+
+    def __init__(self, n_symbols: int = 10, k: float = 2.0, rate: float = 0.01, lo: float = 0.02,
+                 hi: float = 1.0, rho0: float | None = None, mode: str = "calibrate"):
+        if mode not in ("power", "calibrate"):
+            raise ValueError(f"modo desconocido: {mode}")
+        self.mode = mode
+        self.n = int(n_symbols); self.k, self.rate = float(k), float(rate)
+        self.lo, self.hi = float(lo), float(hi)
+        self.rho = np.full(self.n, 1.0 / self.n if rho0 is None else float(rho0))
+        self.events = 0
+
+    def gammas(self) -> np.ndarray:
+        return np.clip(self.rho ** (2.0 * self.k), self.lo, self.hi)
+
+    def gamma(self, p) -> float:
+        """El exponente de una imagen con creencia p, según la precisión de su símbolo más
+        probable c. "power": rho_c^(2k). "calibrate": el que lleva la certeza declarada
+        p_c a la precisión medida rho_c (`gamma_for`): la imagen aporta al posterior la
+        razón de verosimilitud que demostró, ninguna con precisión de azar (1/C)."""
+        c = int(np.argmax(p))
+        if self.mode == "power":
+            return float(self.gammas()[c])
+        rho = float(self.rho[c])
+        if rho <= 1.0 / self.n:
+            return self.lo
+        return float(np.clip(gamma_for(float(np.max(p)), rho, lo=self.lo, hi=max(self.hi, 1.0)), self.lo, self.hi))
+
+    def observe_sum(self, pa, pb, digits, carry_out: int):
+        """Los desenlaces de una suma columna por columna (cifra menos significativa
+        primero): `pa[i]`, `pb[i]` las creencias de la columna i, `digits[i]` su cifra de la
+        suma y `carry_out` el acarreo final (con una sola columna, a + b = la suma)."""
+        n = len(digits)
+        for i, (x, z, d) in enumerate(zip(pa, pb, digits)):
+            a, b = int(np.argmax(x)), int(np.argmax(z))
+            ok, ch = column_check(a, b, int(d), carry_out=int(carry_out) if i == n - 1 else None,
+                                  carry_in=0 if i == 0 else None)
+            self.update(a, b, ok, ch)
+
+    def update(self, a: int, b: int, ok: bool, chance: float):
+        """Un desenlace de columna con los símbolos percibidos a y b."""
+        ra, rb = float(self.rho[a]), float(self.rho[b])
+        ch = min(max(float(chance), 1e-6), 1.0 - 1e-6)
+        if ok:
+            den = ra * rb + (1.0 - ra * rb) * ch
+            pa = (ra * rb + ra * (1.0 - rb) * ch) / den
+            pb = (ra * rb + rb * (1.0 - ra) * ch) / den
+        else:
+            den = max(1.0 - ra * rb, 1e-12)
+            pa = ra * (1.0 - rb) / den
+            pb = rb * (1.0 - ra) / den
+        if a == b:                                       # el mismo símbolo dos veces: un paso con la media
+            self.rho[a] += self.rate * (0.5 * (pa + pb) - ra)
+        else:
+            self.rho[a] += self.rate * (pa - ra)
+            self.rho[b] += self.rate * (pb - rb)
+        self.events += 1
+
+
 class Equipartition:
     """Prior de equipartición sobre los símbolos (regularización de la entropía de la
     distribución marginal de conceptos: Marconato et al., 2023, contra los atajos de
@@ -595,4 +723,4 @@ def entropy(p: np.ndarray) -> float:
 __all__ = ["CoOccurrence", "PosteriorCredit", "top_candidates", "joint_posterior",
            "status_likelihood", "predictive_conflict", "state_key", "gamma_for", "entropy", "product",
            "known_sum_factor", "chain_posterior", "ChainRule", "Equipartition", "ReliabilityGate", "tempered",
-           "credit_target"]
+           "credit_target", "column_check", "SymbolReliability"]

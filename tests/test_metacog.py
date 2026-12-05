@@ -525,3 +525,62 @@ def test_posterior_de_cadena_con_oraculo_y_sin_informacion_por_columna():
         kl += [float(np.sum(q * np.log(np.maximum(q, 1e-12) * 10))) for q in qu]
     assert (hit / n > 0.95).all()
     assert kl[0] / n < 0.02 < 0.3 < kl[1] / n
+
+
+def test_desenlace_de_columna_y_su_azar():
+    from bioelastic.posterior import column_check
+    assert column_check(3, 4, 7, carry_in=0) == (True, 0.1)      # primera columna: sin acarreo de entrada
+    assert column_check(3, 4, 8) == (True, 0.2)                  # acarreo de entrada desconocido
+    assert column_check(3, 4, 9)[0] is False
+    ok, azar = column_check(9, 9, 9, carry_out=1)                # 9 + 9 + 1 = 19
+    assert ok and azar == 0.01
+    ok, azar = column_check(2, 3, 5, carry_out=0, carry_in=0)    # la suma de dos cifras: a + b = 5
+    assert ok and azar == 0.06
+
+
+def test_fiabilidad_por_simbolo_separa_los_simbolos_fiables_sin_conocer_la_verdad():
+    """EM en línea (Dawid y Skene): sólo se observa si la columna es consistente; la
+    precisión de cada símbolo se recupera aunque sus compañeros fallen."""
+    from bioelastic.posterior import SymbolReliability
+    rng = np.random.default_rng(0)
+    prec = np.array([1.0, 0.9, 0.4, 0.8, 0.2, 0.2, 0.4, 0.1, 0.05, 0.9])
+    sr = SymbolReliability(rate=0.05, mode="power")
+    assert np.allclose(sr.gammas(), sr.lo)                       # sin evidencia: nadie pesa
+    for _ in range(6000):
+        a, b = rng.integers(10, size=2)
+        ok = (rng.random() < prec[a] and rng.random() < prec[b]) or rng.random() < 0.2
+        sr.update(int(a), int(b), bool(ok), 0.2)
+    assert np.corrcoef(sr.rho, prec)[0, 1] > 0.95
+    assert sr.rho[0] > 0.9 and sr.rho[8] < 0.2
+    g = sr.gammas()
+    assert g[0] > 0.6 and g[8] == sr.lo
+    p = np.full(10, 0.05); p[0] = 0.55
+    assert sr.gamma(p) == g[0]                                    # el de su símbolo más probable
+
+
+def test_posterior_de_cadena_con_un_gamma_por_ranura():
+    """Un 0 seguro y con peso explica a su compañero: si a = 0, b es la cifra de la suma;
+    con el mismo 0 sin peso (gamma bajo) la columna no informa."""
+    from bioelastic.posterior import chain_posterior, known_sum_factor
+    u = np.full(10, 0.1); cero = np.where(np.arange(10) == 0, 0.9, 0.1 / 9)
+    F = [known_sum_factor(7), known_sum_factor(2)]                # 2? + 0? ... suma 27 (sin acarreo final)
+    _, qb, _, _, _ = chain_posterior([cero, u], [u, u], F, np.eye(2)[0], gamma=([1.0, 1.0], [1.0, 1.0]))
+    assert int(np.argmax(qb[0])) == 7 and qb[0][7] > 0.5
+    _, qb2, _, _, _ = chain_posterior([cero, u], [u, u], F, np.eye(2)[0], gamma=([0.02, 0.02], [0.02, 0.02]))
+    assert qb2[0][7] < 0.15
+    _, qb3, _, _, _ = chain_posterior([cero, u], [u, u], F, np.eye(2)[0], gamma=1.0)
+    np.testing.assert_allclose(qb3[0], qb[0])
+
+
+def test_fiabilidad_por_simbolo_calibrada_no_pesa_con_precision_de_azar():
+    """Por defecto el gamma de una imagen lleva su certeza declarada a la precisión medida
+    de su símbolo: con precisión de azar (el arranque) no aporta nada; con la certeza
+    igual a la precisión, se le cree lo que declara; si declara de más, se la descuenta."""
+    from bioelastic.posterior import SymbolReliability
+    sr = SymbolReliability()
+    p = np.full(10, 0.05); p[3] = 0.55
+    assert sr.mode == "calibrate" and sr.gamma(p) == sr.lo
+    sr.rho[3] = 0.55
+    assert abs(sr.gamma(p) - 1.0) < 1e-3
+    sr.rho[3] = 0.3
+    assert sr.lo < sr.gamma(p) < 0.8

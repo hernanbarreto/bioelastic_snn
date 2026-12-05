@@ -1,0 +1,84 @@
+prueba,variante,semilla,metrica,valor,referencia,nota
+suma_mnistval,simbolo_cal,6,diag identidad par=250,0.5833,,
+suma_mnistval,simbolo_cal,6,diag vecinos d+-1 par=250,0.0467,,
+suma_mnistval,simbolo_cal,6,diag certeza declarada par=250,0.3799,,
+suma_mnistval,simbolo_cal,6,diag suma prequential par=250,0.1040,,
+suma_mnistval,simbolo_cal,6,diag gamma par=250,0.0700,,
+suma_mnistval,simbolo_cal,6,"diag anclas (0, 18) acumuladas par=250",8,10,"casi anclas (1, 17) en referencia"
+suma_mnistval,simbolo_cal,6,diag identidad par=500,0.8333,,
+suma_mnistval,simbolo_cal,6,diag vecinos d+-1 par=500,0.0400,,
+suma_mnistval,simbolo_cal,6,diag certeza declarada par=500,0.8166,,
+suma_mnistval,simbolo_cal,6,diag suma prequential par=500,0.4240,,
+suma_mnistval,simbolo_cal,6,diag gamma par=500,0.3186,,
+suma_mnistval,simbolo_cal,6,"diag anclas (0, 18) acumuladas par=500",12,14,"casi anclas (1, 17) en referencia"
+suma_mnistval,simbolo_cal,6,diag identidad par=750,0.9367,,
+suma_mnistval,simbolo_cal,6,diag vecinos d+-1 par=750,0.0133,,
+suma_mnistval,simbolo_cal,6,diag certeza declarada par=750,0.9286,,
+suma_mnistval,simbolo_cal,6,diag suma prequential par=750,0.8280,,
+suma_mnistval,simbolo_cal,6,diag gamma par=750,0.5436,,
+suma_mnistval,simbolo_cal,6,"diag anclas (0, 18) acumuladas par=750",14,23,"casi anclas (1, 17) en referencia"
+suma_mnistval,simbolo_cal,6,diag identidad par=1000,0.9533,,
+suma_mnistval,simbolo_cal,6,diag vecinos d+-1 par=1000,0.0100,,
+suma_mnistval,simbolo_cal,6,diag certeza declarada par=1000,0.9413,,
+suma_mnistval,simbolo_cal,6,diag suma prequential par=1000,0.8600,,
+suma_mnistval,simbolo_cal,6,diag gamma par=1000,0.6453,,
+suma_mnistval,simbolo_cal,6,"diag anclas (0, 18) acumuladas par=1000",19,31,"casi anclas (1, 17) en referencia"
+suma_mnistval,simbolo_cal,6,diag identidad par=1250,0.9500,,
+suma_mnistval,simbolo_cal,6,diag vecinos d+-1 par=1250,0.0133,,
+suma_mnistval,simbolo_cal,6,diag certeza declarada par=1250,0.9587,,
+suma_mnistval,simbolo_cal,6,diag suma prequential par=1250,0.8720,,
+suma_mnistval,simbolo_cal,6,diag gamma par=1250,0.6802,,
+suma_mnistval,simbolo_cal,6,"diag anclas (0, 18) acumuladas par=1250",21,46,"casi anclas (1, 17) en referencia"
+suma_mnistval,simbolo_cal,6,diag identidad par=1500,0.9600,,
+suma_mnistval,simbolo_cal,6,diag vecinos d+-1 par=1500,0.0100,,
+suma_mnistval,simbolo_cal,6,diag certeza declarada par=1500,0.9681,,
+suma_mnistval,simbolo_cal,6,diag suma prequential par=1500,0.9080,,
+suma_mnistval,simbolo_cal,6,diag gamma par=1500,0.6772,,
+suma_mnistval,simbolo_cal,6,"diag anclas (0, 18) acumuladas par=1500",26,57,"casi anclas (1, 17) en referencia"
+suma_mnistval,simbolo_cal,6,diag identidad par=1750,0.9633,,
+suma_mnistval,simbolo_cal,6,diag vecinos d+-1 par=1750,0.0100,,
+suma_mnistval,simbolo_cal,6,diag certeza declarada par=1750,0.9649,,
+suma_mnistval,simbolo_cal,6,diag suma prequential par=1750,0.9040,,
+suma_mnistval,simbolo_cal,6,diag gamma par=1750,0.6873,,
+suma_mnistval,simbolo_cal,6,"diag anclas (0, 18) acumuladas par=1750",33,66,"casi anclas (1, 17) en referencia"
+suma_mnistval,simbolo_cal,6,diag identidad par=2000,0.9600,,
+suma_mnistval,simbolo_cal,6,diag vecinos d+-1 par=2000,0.0067,,
+suma_mnistval,simbolo_cal,6,diag certeza declarada par=2000,0.9557,,
+suma_mnistval,simbolo_cal,6,diag suma prequential par=2000,0.9000,,
+suma_mnistval,simbolo_cal,6,diag gamma par=2000,0.6906,,
+suma_mnistval,simbolo_cal,6,"diag anclas (0, 18) acumuladas par=2000",36,79,"casi anclas (1, 17) en referencia"
+suma_mnistval,simbolo_cal,6,diag identidad par=2250,0.9667,,
+suma_mnistval,simbolo_cal,6,diag vecinos d+-1 par=2250,0.0067,,
+suma_mnistval,simbolo_cal,6,diag certeza declarada par=2250,0.9635,,
+suma_mnistval,simbolo_cal,6,diag suma prequential par=2250,0.9280,,
+suma_mnistval,simbolo_cal,6,diag gamma par=2250,0.7148,,
+suma_mnistval,simbolo_cal,6,"diag anclas (0, 18) acumuladas par=2250",37,85,"casi anclas (1, 17) en referencia"
+suma_mnistval,simbolo_cal,6,diag identidad par=2500,0.9700,,
+suma_mnistval,simbolo_cal,6,diag vecinos d+-1 par=2500,0.0033,,
+suma_mnistval,simbolo_cal,6,diag certeza declarada par=2500,0.9680,,
+suma_mnistval,simbolo_cal,6,diag suma prequential par=2500,0.9200,,
+suma_mnistval,simbolo_cal,6,diag gamma par=2500,0.7456,,
+suma_mnistval,simbolo_cal,6,"diag anclas (0, 18) acumuladas par=2500",41,96,"casi anclas (1, 17) en referencia"
+suma_mnistval,simbolo_cal,6,curva suma prequential par=2500,0.7648,,
+suma_mnistval,simbolo_cal,6,diag identidad par=2750,0.9667,,
+suma_mnistval,simbolo_cal,6,diag vecinos d+-1 par=2750,0.0067,,
+suma_mnistval,simbolo_cal,6,diag certeza declarada par=2750,0.9667,,
+suma_mnistval,simbolo_cal,6,diag suma prequential par=2750,0.9360,,
+suma_mnistval,simbolo_cal,6,diag gamma par=2750,0.7259,,
+suma_mnistval,simbolo_cal,6,"diag anclas (0, 18) acumuladas par=2750",45,105,"casi anclas (1, 17) en referencia"
+suma_mnistval,simbolo_cal,6,diag identidad par=3000,0.9667,,
+suma_mnistval,simbolo_cal,6,diag vecinos d+-1 par=3000,0.0067,,
+suma_mnistval,simbolo_cal,6,diag certeza declarada par=3000,0.9646,,
+suma_mnistval,simbolo_cal,6,diag suma prequential par=3000,0.9400,,
+suma_mnistval,simbolo_cal,6,diag gamma par=3000,0.7487,,
+suma_mnistval,simbolo_cal,6,"diag anclas (0, 18) acumuladas par=3000",48,118,"casi anclas (1, 17) en referencia"
+suma_mnistval,simbolo_cal,6,segundos entrenamiento,73.1000,,3000 pares
+suma_mnistval,simbolo_cal,6,AUROC error dígito (validación): 1-confianza,0.9679,0.8500,criterio >= 0.85
+suma_mnistval,simbolo_cal,6,ECE dígito (validación),0.0133,0.0500,criterio <= 0.05
+suma_mnistval,simbolo_cal,6,AUROC error suma (validación): 1-confianza,0.9506,0.8500,criterio >= 0.85
+suma_mnistval,simbolo_cal,6,ECE suma (validación),0.0242,0.0500,criterio <= 0.05
+suma_mnistval,simbolo_cal,6,exactitud suma (validación),0.9564,,DeepProbLog 30k pares: 0.972
+suma_mnistval,simbolo_cal,6,exactitud dígito (validación),0.9776,0.9500,criterio del proyecto
+suma_mnistval,simbolo_cal,6,pureza dígito (validación),0.9776,,mejor biyección
+suma_mnistval,simbolo_cal,6,neuronas,846,,
+suma_mnistval,total,6,segundos,85.7000,,

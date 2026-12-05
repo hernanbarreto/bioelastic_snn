@@ -1,0 +1,84 @@
+prueba,variante,semilla,metrica,valor,referencia,nota
+suma_mnistval,base,3,diag identidad par=250,0.0733,,
+suma_mnistval,base,3,diag vecinos d+-1 par=250,0.8367,,
+suma_mnistval,base,3,diag certeza declarada par=250,0.6106,,
+suma_mnistval,base,3,diag suma prequential par=250,0.1960,,
+suma_mnistval,base,3,diag gamma par=250,1.0000,,
+suma_mnistval,base,3,"diag anclas (0, 18) acumuladas par=250",5,9,"casi anclas (1, 17) en referencia"
+suma_mnistval,base,3,diag identidad par=500,0.0167,,
+suma_mnistval,base,3,diag vecinos d+-1 par=500,0.9467,,
+suma_mnistval,base,3,diag certeza declarada par=500,0.7017,,
+suma_mnistval,base,3,diag suma prequential par=500,0.4440,,
+suma_mnistval,base,3,diag gamma par=500,1.0000,,
+suma_mnistval,base,3,"diag anclas (0, 18) acumuladas par=500",10,20,"casi anclas (1, 17) en referencia"
+suma_mnistval,base,3,diag identidad par=750,0.0400,,
+suma_mnistval,base,3,diag vecinos d+-1 par=750,0.9300,,
+suma_mnistval,base,3,diag certeza declarada par=750,0.7451,,
+suma_mnistval,base,3,diag suma prequential par=750,0.4160,,
+suma_mnistval,base,3,diag gamma par=750,1.0000,,
+suma_mnistval,base,3,"diag anclas (0, 18) acumuladas par=750",14,30,"casi anclas (1, 17) en referencia"
+suma_mnistval,base,3,diag identidad par=1000,0.0100,,
+suma_mnistval,base,3,diag vecinos d+-1 par=1000,0.9667,,
+suma_mnistval,base,3,diag certeza declarada par=1000,0.6855,,
+suma_mnistval,base,3,diag suma prequential par=1000,0.4560,,
+suma_mnistval,base,3,diag gamma par=1000,1.0000,,
+suma_mnistval,base,3,"diag anclas (0, 18) acumuladas par=1000",17,39,"casi anclas (1, 17) en referencia"
+suma_mnistval,base,3,diag identidad par=1250,0.0100,,
+suma_mnistval,base,3,diag vecinos d+-1 par=1250,0.9667,,
+suma_mnistval,base,3,diag certeza declarada par=1250,0.7728,,
+suma_mnistval,base,3,diag suma prequential par=1250,0.5200,,
+suma_mnistval,base,3,diag gamma par=1250,1.0000,,
+suma_mnistval,base,3,"diag anclas (0, 18) acumuladas par=1250",26,56,"casi anclas (1, 17) en referencia"
+suma_mnistval,base,3,diag identidad par=1500,0.0100,,
+suma_mnistval,base,3,diag vecinos d+-1 par=1500,0.9733,,
+suma_mnistval,base,3,diag certeza declarada par=1500,0.7173,,
+suma_mnistval,base,3,diag suma prequential par=1500,0.5160,,
+suma_mnistval,base,3,diag gamma par=1500,1.0000,,
+suma_mnistval,base,3,"diag anclas (0, 18) acumuladas par=1500",30,66,"casi anclas (1, 17) en referencia"
+suma_mnistval,base,3,diag identidad par=1750,0.0233,,
+suma_mnistval,base,3,diag vecinos d+-1 par=1750,0.9600,,
+suma_mnistval,base,3,diag certeza declarada par=1750,0.7227,,
+suma_mnistval,base,3,diag suma prequential par=1750,0.4920,,
+suma_mnistval,base,3,diag gamma par=1750,1.0000,,
+suma_mnistval,base,3,"diag anclas (0, 18) acumuladas par=1750",31,81,"casi anclas (1, 17) en referencia"
+suma_mnistval,base,3,diag identidad par=2000,0.0067,,
+suma_mnistval,base,3,diag vecinos d+-1 par=2000,0.9700,,
+suma_mnistval,base,3,diag certeza declarada par=2000,0.7537,,
+suma_mnistval,base,3,diag suma prequential par=2000,0.5080,,
+suma_mnistval,base,3,diag gamma par=2000,1.0000,,
+suma_mnistval,base,3,"diag anclas (0, 18) acumuladas par=2000",35,90,"casi anclas (1, 17) en referencia"
+suma_mnistval,base,3,diag identidad par=2250,0.0167,,
+suma_mnistval,base,3,diag vecinos d+-1 par=2250,0.9667,,
+suma_mnistval,base,3,diag certeza declarada par=2250,0.7200,,
+suma_mnistval,base,3,diag suma prequential par=2250,0.4840,,
+suma_mnistval,base,3,diag gamma par=2250,1.0000,,
+suma_mnistval,base,3,"diag anclas (0, 18) acumuladas par=2250",41,98,"casi anclas (1, 17) en referencia"
+suma_mnistval,base,3,diag identidad par=2500,0.0033,,
+suma_mnistval,base,3,diag vecinos d+-1 par=2500,0.9900,,
+suma_mnistval,base,3,diag certeza declarada par=2500,0.7223,,
+suma_mnistval,base,3,diag suma prequential par=2500,0.5240,,
+suma_mnistval,base,3,diag gamma par=2500,1.0000,,
+suma_mnistval,base,3,"diag anclas (0, 18) acumuladas par=2500",46,105,"casi anclas (1, 17) en referencia"
+suma_mnistval,base,3,curva suma prequential par=2500,0.4556,,
+suma_mnistval,base,3,diag identidad par=2750,0.0067,,
+suma_mnistval,base,3,diag vecinos d+-1 par=2750,0.9800,,
+suma_mnistval,base,3,diag certeza declarada par=2750,0.7189,,
+suma_mnistval,base,3,diag suma prequential par=2750,0.5200,,
+suma_mnistval,base,3,diag gamma par=2750,1.0000,,
+suma_mnistval,base,3,"diag anclas (0, 18) acumuladas par=2750",48,114,"casi anclas (1, 17) en referencia"
+suma_mnistval,base,3,diag identidad par=3000,0.0133,,
+suma_mnistval,base,3,diag vecinos d+-1 par=3000,0.9833,,
+suma_mnistval,base,3,diag certeza declarada par=3000,0.7241,,
+suma_mnistval,base,3,diag suma prequential par=3000,0.6080,,
+suma_mnistval,base,3,diag gamma par=3000,1.0000,,
+suma_mnistval,base,3,"diag anclas (0, 18) acumuladas par=3000",51,127,"casi anclas (1, 17) en referencia"
+suma_mnistval,base,3,segundos entrenamiento,116.1000,,3000 pares
+suma_mnistval,base,3,AUROC error dígito (validación): 1-confianza,0.2324,0.8500,criterio >= 0.85
+suma_mnistval,base,3,ECE dígito (validación),0.7093,0.0500,criterio <= 0.05
+suma_mnistval,base,3,AUROC error suma (validación): 1-confianza,0.4856,0.8500,criterio >= 0.85
+suma_mnistval,base,3,ECE suma (validación),0.1401,0.0500,criterio <= 0.05
+suma_mnistval,base,3,exactitud suma (validación),0.5512,,DeepProbLog 30k pares: 0.972
+suma_mnistval,base,3,exactitud dígito (validación),0.0134,0.9500,criterio del proyecto
+suma_mnistval,base,3,pureza dígito (validación),0.6410,,mejor biyección
+suma_mnistval,base,3,neuronas,2336,,
+suma_mnistval,total,3,segundos,147.7000,,

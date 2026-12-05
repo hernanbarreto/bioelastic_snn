@@ -1,0 +1,84 @@
+prueba,variante,semilla,metrica,valor,referencia,nota
+suma_mnistval,simbolo_cal,4,diag identidad par=250,0.3800,,
+suma_mnistval,simbolo_cal,4,diag vecinos d+-1 par=250,0.0600,,
+suma_mnistval,simbolo_cal,4,diag certeza declarada par=250,0.3290,,
+suma_mnistval,simbolo_cal,4,diag suma prequential par=250,0.0760,,
+suma_mnistval,simbolo_cal,4,diag gamma par=250,0.0370,,
+suma_mnistval,simbolo_cal,4,"diag anclas (0, 18) acumuladas par=250",3,14,"casi anclas (1, 17) en referencia"
+suma_mnistval,simbolo_cal,4,diag identidad par=500,0.6500,,
+suma_mnistval,simbolo_cal,4,diag vecinos d+-1 par=500,0.0233,,
+suma_mnistval,simbolo_cal,4,diag certeza declarada par=500,0.6531,,
+suma_mnistval,simbolo_cal,4,diag suma prequential par=500,0.3000,,
+suma_mnistval,simbolo_cal,4,diag gamma par=500,0.3282,,
+suma_mnistval,simbolo_cal,4,"diag anclas (0, 18) acumuladas par=500",5,23,"casi anclas (1, 17) en referencia"
+suma_mnistval,simbolo_cal,4,diag identidad par=750,0.9300,,
+suma_mnistval,simbolo_cal,4,diag vecinos d+-1 par=750,0.0133,,
+suma_mnistval,simbolo_cal,4,diag certeza declarada par=750,0.9210,,
+suma_mnistval,simbolo_cal,4,diag suma prequential par=750,0.6560,,
+suma_mnistval,simbolo_cal,4,diag gamma par=750,0.5032,,
+suma_mnistval,simbolo_cal,4,"diag anclas (0, 18) acumuladas par=750",7,36,"casi anclas (1, 17) en referencia"
+suma_mnistval,simbolo_cal,4,diag identidad par=1000,0.9533,,
+suma_mnistval,simbolo_cal,4,diag vecinos d+-1 par=1000,0.0067,,
+suma_mnistval,simbolo_cal,4,diag certeza declarada par=1000,0.9457,,
+suma_mnistval,simbolo_cal,4,diag suma prequential par=1000,0.8120,,
+suma_mnistval,simbolo_cal,4,diag gamma par=1000,0.6083,,
+suma_mnistval,simbolo_cal,4,"diag anclas (0, 18) acumuladas par=1000",13,51,"casi anclas (1, 17) en referencia"
+suma_mnistval,simbolo_cal,4,diag identidad par=1250,0.9533,,
+suma_mnistval,simbolo_cal,4,diag vecinos d+-1 par=1250,0.0033,,
+suma_mnistval,simbolo_cal,4,diag certeza declarada par=1250,0.9526,,
+suma_mnistval,simbolo_cal,4,diag suma prequential par=1250,0.9240,,
+suma_mnistval,simbolo_cal,4,diag gamma par=1250,0.6804,,
+suma_mnistval,simbolo_cal,4,"diag anclas (0, 18) acumuladas par=1250",18,64,"casi anclas (1, 17) en referencia"
+suma_mnistval,simbolo_cal,4,diag identidad par=1500,0.9667,,
+suma_mnistval,simbolo_cal,4,diag vecinos d+-1 par=1500,0.0067,,
+suma_mnistval,simbolo_cal,4,diag certeza declarada par=1500,0.9618,,
+suma_mnistval,simbolo_cal,4,diag suma prequential par=1500,0.9080,,
+suma_mnistval,simbolo_cal,4,diag gamma par=1500,0.7049,,
+suma_mnistval,simbolo_cal,4,"diag anclas (0, 18) acumuladas par=1500",20,81,"casi anclas (1, 17) en referencia"
+suma_mnistval,simbolo_cal,4,diag identidad par=1750,0.9700,,
+suma_mnistval,simbolo_cal,4,diag vecinos d+-1 par=1750,0.0067,,
+suma_mnistval,simbolo_cal,4,diag certeza declarada par=1750,0.9482,,
+suma_mnistval,simbolo_cal,4,diag suma prequential par=1750,0.8800,,
+suma_mnistval,simbolo_cal,4,diag gamma par=1750,0.6972,,
+suma_mnistval,simbolo_cal,4,"diag anclas (0, 18) acumuladas par=1750",23,92,"casi anclas (1, 17) en referencia"
+suma_mnistval,simbolo_cal,4,diag identidad par=2000,0.9733,,
+suma_mnistval,simbolo_cal,4,diag vecinos d+-1 par=2000,0.0067,,
+suma_mnistval,simbolo_cal,4,diag certeza declarada par=2000,0.9536,,
+suma_mnistval,simbolo_cal,4,diag suma prequential par=2000,0.9200,,
+suma_mnistval,simbolo_cal,4,diag gamma par=2000,0.7073,,
+suma_mnistval,simbolo_cal,4,"diag anclas (0, 18) acumuladas par=2000",27,100,"casi anclas (1, 17) en referencia"
+suma_mnistval,simbolo_cal,4,diag identidad par=2250,0.9700,,
+suma_mnistval,simbolo_cal,4,diag vecinos d+-1 par=2250,0.0100,,
+suma_mnistval,simbolo_cal,4,diag certeza declarada par=2250,0.9624,,
+suma_mnistval,simbolo_cal,4,diag suma prequential par=2250,0.9400,,
+suma_mnistval,simbolo_cal,4,diag gamma par=2250,0.6984,,
+suma_mnistval,simbolo_cal,4,"diag anclas (0, 18) acumuladas par=2250",29,106,"casi anclas (1, 17) en referencia"
+suma_mnistval,simbolo_cal,4,diag identidad par=2500,0.9833,,
+suma_mnistval,simbolo_cal,4,diag vecinos d+-1 par=2500,0.0100,,
+suma_mnistval,simbolo_cal,4,diag certeza declarada par=2500,0.9589,,
+suma_mnistval,simbolo_cal,4,diag suma prequential par=2500,0.9160,,
+suma_mnistval,simbolo_cal,4,diag gamma par=2500,0.7330,,
+suma_mnistval,simbolo_cal,4,"diag anclas (0, 18) acumuladas par=2500",31,113,"casi anclas (1, 17) en referencia"
+suma_mnistval,simbolo_cal,4,curva suma prequential par=2500,0.7332,,
+suma_mnistval,simbolo_cal,4,diag identidad par=2750,0.9800,,
+suma_mnistval,simbolo_cal,4,diag vecinos d+-1 par=2750,0.0100,,
+suma_mnistval,simbolo_cal,4,diag certeza declarada par=2750,0.9651,,
+suma_mnistval,simbolo_cal,4,diag suma prequential par=2750,0.9400,,
+suma_mnistval,simbolo_cal,4,diag gamma par=2750,0.7350,,
+suma_mnistval,simbolo_cal,4,"diag anclas (0, 18) acumuladas par=2750",36,124,"casi anclas (1, 17) en referencia"
+suma_mnistval,simbolo_cal,4,diag identidad par=3000,0.9800,,
+suma_mnistval,simbolo_cal,4,diag vecinos d+-1 par=3000,0.0100,,
+suma_mnistval,simbolo_cal,4,diag certeza declarada par=3000,0.9651,,
+suma_mnistval,simbolo_cal,4,diag suma prequential par=3000,0.9280,,
+suma_mnistval,simbolo_cal,4,diag gamma par=3000,0.7539,,
+suma_mnistval,simbolo_cal,4,"diag anclas (0, 18) acumuladas par=3000",40,134,"casi anclas (1, 17) en referencia"
+suma_mnistval,simbolo_cal,4,segundos entrenamiento,124.9000,,3000 pares
+suma_mnistval,simbolo_cal,4,AUROC error dígito (validación): 1-confianza,0.9725,0.8500,criterio >= 0.85
+suma_mnistval,simbolo_cal,4,ECE dígito (validación),0.0131,0.0500,criterio <= 0.05
+suma_mnistval,simbolo_cal,4,AUROC error suma (validación): 1-confianza,0.9538,0.8500,criterio >= 0.85
+suma_mnistval,simbolo_cal,4,ECE suma (validación),0.0247,0.0500,criterio <= 0.05
+suma_mnistval,simbolo_cal,4,exactitud suma (validación),0.9608,,DeepProbLog 30k pares: 0.972
+suma_mnistval,simbolo_cal,4,exactitud dígito (validación),0.9802,0.9500,criterio del proyecto
+suma_mnistval,simbolo_cal,4,pureza dígito (validación),0.9802,,mejor biyección
+suma_mnistval,simbolo_cal,4,neuronas,847,,
+suma_mnistval,total,4,segundos,150.8000,,

@@ -336,13 +336,12 @@ class CreditoCadena:
         # empuja hacia el prior templado donde la evidencia no informa)
         self.credito = credito
         # fiabilidad (sólo con la regla conocida, donde los símbolos tienen significado
-        # fijo): gamma = r^k con r = acierto por columna del razonamiento sobre lo percibido,
-        # por encima del azar; dict(k, rate, lo). Ver exp_mnist_addition.Fiabilidad.
+        # fijo): un gamma por imagen según la precisión medida de su símbolo más probable
+        # (`posterior.SymbolReliability`, la de MNIST-addition); dict(rate, lo, hi, mode, k)
         self.fiab = None
         if fiabilidad is not None:
-            from bioelastic.posterior import ReliabilityGate
-            self.fiab = ReliabilityGate(**dict(dict(chance=0.1, k=2.0, rate=0.01, lo=0.02), **fiabilidad))
-            self.gamma = self.fiab.gamma
+            from bioelastic.posterior import SymbolReliability
+            self.fiab = SymbolReliability(**dict(dict(rate=0.05, lo=0.02, hi=1.0, mode="calibrate"), **fiabilidad))
         from bioelastic.posterior import Equipartition
         # prior de equipartición sobre los símbolos (contra fusiones de conceptos)
         self.eq = Equipartition(10, equiparticion) if equiparticion > 0 else None
@@ -357,8 +356,6 @@ class CreditoCadena:
         self.cols = []
 
     def columna(self, th, per, imgs, syms, priors, y, alts, st, digitos):
-        if self.fiab is not None:
-            self.fiab.update(th._out == y)
         th.feedback(target=y)
         self.cols.append((imgs, priors, int(y), digitos, syms))
 
@@ -371,10 +368,15 @@ class CreditoCadena:
         if self.eq is not None:
             pa = [self.eq(x) for x in pa]; pb = [self.eq(x) for x in pb]
         digs = [c[2] for c in self.cols]
-        gamma_usado = self.gamma
+        n_c = len(digs)
+        g_img = [self.gamma] * (2 * n_c)                  # (a de cada columna, después b)
+        if self.fiab is not None and self.regla == "conocida":
+            g_img = [self.fiab.gamma(x) for x in pa + pb]  # antes de ver el desenlace
+            self.fiab.observe_sum(pa, pb, digs, int(y))
+            self.n["gamma"] = float(np.mean(g_img))
         if self.regla == "conocida":
             qa, qb, _, _, lik = chain_posterior(pa, pb, [known_sum_factor(d) for d in digs], np.eye(2)[int(y)],
-                                                self.gamma)
+                                                (g_img[:n_c], g_img[n_c:]))
         else:
             conf = None
             if getattr(th, "gate", 0.0) > 0.0:             # compuerta: la percepción sola, sin equipartición
@@ -382,17 +384,14 @@ class CreditoCadena:
             qa, qb, _, _, lik = th.learn(pa, pb, digs, int(y), self.gamma, conf=conf)
         self.n["episodios"] += 1
         self.n["verosimilitud_media"] += (lik - self.n["verosimilitud_media"]) / self.n["episodios"]
-        if self.fiab is not None:
-            self.gamma = self.fiab.gamma
-            self.n["gamma"] = self.gamma
         per = self._per
         if self.compuerta_ne is not None and getattr(th, "unexpected_uncertainty", 0.0) > self.compuerta_ne:
             self.n["compuerta"] = self.n.get("compuerta", 0) + 1
             self.cols = []
             return
-        g_post = gamma_usado if self.credito == "delta" else 1.0
-        for (imgs, _, _, digitos, syms), xa, xb, ya, yb in zip(self.cols, qa, qb, pa, pb):
-            for img, q, dg, pr in zip(imgs, (xa, xb), digitos, (ya, yb)):  # pr: creencia del posterior
+        for i_c, ((imgs, _, _, digitos, syms), xa, xb, ya, yb) in enumerate(zip(self.cols, qa, qb, pa, pb)):
+            for img, q, dg, pr, g_ in zip(imgs, (xa, xb), digitos, (ya, yb), (g_img[i_c], g_img[n_c + i_c])):
+                g_post = g_ if self.credito == "delta" else 1.0   # pr: creencia del posterior
                 if self.modo == "muestreo":
                     j = int(self.rng.choice(10, p=q / q.sum()))
                     per.ensenar(img, j, inferida=True)

@@ -1,0 +1,600 @@
+prueba,variante,semilla,metrica,valor,referencia,nota
+suma_mnistval,simbolo_cal,0,N=15 curva suma prequential ej=250,0.0000,,
+suma_mnistval,simbolo_cal,0,N=15 diag pureza ej=250,0.7000,,mejor biyección dígito -> salida
+suma_mnistval,simbolo_cal,0,N=15 diag min por clase ej=250,0.0690,,1.00 1.00 0.83 0.07 0.24 0.88 0.69 0.65 0.74 0.93
+suma_mnistval,simbolo_cal,0,N=15 diag precisión por salida ej=250,0.7719,,0.94 0.94 0.93 0.33 1.00 0.33 0.96 1.00 0.84 0.46
+suma_mnistval,simbolo_cal,0,N=15 diag uso salidas (entropía/ln10) ej=250,0.9218,,
+suma_mnistval,simbolo_cal,0,N=15 diag certeza ej=250,0.6830,,
+suma_mnistval,simbolo_cal,0,N=15 diag 1-NN código ej=250,0.8933,,"código del área más alta, coseno"
+suma_mnistval,simbolo_cal,0,N=15 diag dígito ej=250,0.7000,,300 imágenes de validación
+suma_mnistval,simbolo_cal,0,N=15 diag gamma ej=250,0.0941,,
+suma_mnistval,simbolo_cal,0,N=15 diag rho min ej=250,0.1175,,0.59 0.44 0.23 0.12 0.12 0.19 0.14 0.18 0.27 0.39
+suma_mnistval,simbolo_cal,0,N=15 diag col0 evidencia TV ej=250,0.0459,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col0 con evidencia ej=250,0.1860,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col0 mensaje[verdad] ej=250,0.1188,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col1 evidencia TV ej=250,0.0378,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col1 con evidencia ej=250,0.1800,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col1 mensaje[verdad] ej=250,0.1143,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col2 evidencia TV ej=250,0.0381,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col2 con evidencia ej=250,0.1760,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col2 mensaje[verdad] ej=250,0.1141,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col3 evidencia TV ej=250,0.0417,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col3 con evidencia ej=250,0.1980,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col3 mensaje[verdad] ej=250,0.1160,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col4 evidencia TV ej=250,0.0378,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col4 con evidencia ej=250,0.1820,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col4 mensaje[verdad] ej=250,0.1122,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col5 evidencia TV ej=250,0.0362,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col5 con evidencia ej=250,0.1780,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col5 mensaje[verdad] ej=250,0.1168,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col6 evidencia TV ej=250,0.0417,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col6 con evidencia ej=250,0.1940,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col6 mensaje[verdad] ej=250,0.1155,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col7 evidencia TV ej=250,0.0415,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col7 con evidencia ej=250,0.1860,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col7 mensaje[verdad] ej=250,0.1167,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col8 evidencia TV ej=250,0.0417,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col8 con evidencia ej=250,0.1740,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col8 mensaje[verdad] ej=250,0.1175,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col9 evidencia TV ej=250,0.0396,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col9 con evidencia ej=250,0.1880,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col9 mensaje[verdad] ej=250,0.1135,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col10 evidencia TV ej=250,0.0430,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col10 con evidencia ej=250,0.2080,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col10 mensaje[verdad] ej=250,0.1159,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col11 evidencia TV ej=250,0.0363,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col11 con evidencia ej=250,0.1780,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col11 mensaje[verdad] ej=250,0.1119,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col12 evidencia TV ej=250,0.0395,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col12 con evidencia ej=250,0.1880,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col12 mensaje[verdad] ej=250,0.1149,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col13 evidencia TV ej=250,0.0636,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col13 con evidencia ej=250,0.2940,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col13 mensaje[verdad] ej=250,0.1170,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col14 evidencia TV ej=250,0.3194,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col14 con evidencia ej=250,0.9220,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col14 mensaje[verdad] ej=250,0.1993,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col0 q[verdad] ej=250,0.1415,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col0 crédito ej=250,0.0170,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col1 q[verdad] ej=250,0.1352,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col1 crédito ej=250,0.0101,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col2 q[verdad] ej=250,0.1337,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col2 crédito ej=250,0.0120,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col3 q[verdad] ej=250,0.1408,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col3 crédito ej=250,0.0122,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col4 q[verdad] ej=250,0.1294,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col4 crédito ej=250,0.0099,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col5 q[verdad] ej=250,0.1431,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col5 crédito ej=250,0.0131,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col6 q[verdad] ej=250,0.1389,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col6 crédito ej=250,0.0131,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col7 q[verdad] ej=250,0.1405,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col7 crédito ej=250,0.0137,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col8 q[verdad] ej=250,0.1431,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col8 crédito ej=250,0.0110,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col9 q[verdad] ej=250,0.1326,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col9 crédito ej=250,0.0103,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col10 q[verdad] ej=250,0.1380,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col10 crédito ej=250,0.0145,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col11 q[verdad] ej=250,0.1315,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col11 crédito ej=250,0.0095,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col12 q[verdad] ej=250,0.1361,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col12 crédito ej=250,0.0121,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col13 q[verdad] ej=250,0.1407,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col13 crédito ej=250,0.0112,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col14 q[verdad] ej=250,0.2226,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col14 crédito ej=250,0.0535,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 curva suma prequential ej=500,0.2720,,
+suma_mnistval,simbolo_cal,0,N=15 diag pureza ej=500,0.9700,,mejor biyección dígito -> salida
+suma_mnistval,simbolo_cal,0,N=15 diag min por clase ej=500,0.9310,,0.97 1.00 0.93 0.93 0.93 1.00 0.97 1.00 0.97 1.00
+suma_mnistval,simbolo_cal,0,N=15 diag precisión por salida ej=500,0.9705,,0.97 1.00 0.93 1.00 1.00 0.86 1.00 0.97 0.97 1.00
+suma_mnistval,simbolo_cal,0,N=15 diag uso salidas (entropía/ln10) ej=500,0.9981,,
+suma_mnistval,simbolo_cal,0,N=15 diag certeza ej=500,0.9798,,
+suma_mnistval,simbolo_cal,0,N=15 diag 1-NN código ej=500,0.8933,,"código del área más alta, coseno"
+suma_mnistval,simbolo_cal,0,N=15 diag dígito ej=500,0.9700,,300 imágenes de validación
+suma_mnistval,simbolo_cal,0,N=15 diag gamma ej=500,0.6814,,
+suma_mnistval,simbolo_cal,0,N=15 diag rho min ej=500,0.9314,,0.99 0.99 1.00 0.93 0.94 0.95 1.00 0.98 0.99 0.99
+suma_mnistval,simbolo_cal,0,N=15 diag col0 evidencia TV ej=500,0.8103,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col0 con evidencia ej=500,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col0 mensaje[verdad] ej=500,0.8747,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col1 evidencia TV ej=500,0.8141,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col1 con evidencia ej=500,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col1 mensaje[verdad] ej=500,0.8739,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col2 evidencia TV ej=500,0.8158,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col2 con evidencia ej=500,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col2 mensaje[verdad] ej=500,0.8808,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col3 evidencia TV ej=500,0.8136,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col3 con evidencia ej=500,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col3 mensaje[verdad] ej=500,0.8738,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col4 evidencia TV ej=500,0.8074,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col4 con evidencia ej=500,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col4 mensaje[verdad] ej=500,0.8691,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col5 evidencia TV ej=500,0.8136,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col5 con evidencia ej=500,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col5 mensaje[verdad] ej=500,0.8712,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col6 evidencia TV ej=500,0.8180,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col6 con evidencia ej=500,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col6 mensaje[verdad] ej=500,0.8836,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col7 evidencia TV ej=500,0.8108,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col7 con evidencia ej=500,0.9980,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col7 mensaje[verdad] ej=500,0.8682,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col8 evidencia TV ej=500,0.8110,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col8 con evidencia ej=500,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col8 mensaje[verdad] ej=500,0.8766,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col9 evidencia TV ej=500,0.8157,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col9 con evidencia ej=500,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col9 mensaje[verdad] ej=500,0.8776,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col10 evidencia TV ej=500,0.8171,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col10 con evidencia ej=500,0.9980,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col10 mensaje[verdad] ej=500,0.8821,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col11 evidencia TV ej=500,0.8143,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col11 con evidencia ej=500,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col11 mensaje[verdad] ej=500,0.8744,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col12 evidencia TV ej=500,0.8122,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col12 con evidencia ej=500,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col12 mensaje[verdad] ej=500,0.8621,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col13 evidencia TV ej=500,0.8086,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col13 con evidencia ej=500,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col13 mensaje[verdad] ej=500,0.8638,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col14 evidencia TV ej=500,0.8244,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col14 con evidencia ej=500,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col14 mensaje[verdad] ej=500,0.8902,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col0 q[verdad] ej=500,0.9727,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col0 crédito ej=500,0.0702,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col1 q[verdad] ej=500,0.9689,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col1 crédito ej=500,0.0673,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col2 q[verdad] ej=500,0.9684,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col2 crédito ej=500,0.0548,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col3 q[verdad] ej=500,0.9660,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col3 crédito ej=500,0.0680,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col4 q[verdad] ej=500,0.9669,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col4 crédito ej=500,0.0698,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col5 q[verdad] ej=500,0.9667,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col5 crédito ej=500,0.0711,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col6 q[verdad] ej=500,0.9682,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col6 crédito ej=500,0.0642,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col7 q[verdad] ej=500,0.9636,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col7 crédito ej=500,0.0766,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col8 q[verdad] ej=500,0.9677,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col8 crédito ej=500,0.0672,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col9 q[verdad] ej=500,0.9674,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col9 crédito ej=500,0.0677,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col10 q[verdad] ej=500,0.9691,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col10 crédito ej=500,0.0572,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col11 q[verdad] ej=500,0.9670,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col11 crédito ej=500,0.0693,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col12 q[verdad] ej=500,0.9707,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col12 crédito ej=500,0.0784,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col13 q[verdad] ej=500,0.9681,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col13 crédito ej=500,0.0822,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col14 q[verdad] ej=500,0.9699,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col14 crédito ej=500,0.0609,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 curva suma prequential ej=750,0.5080,,
+suma_mnistval,simbolo_cal,0,N=15 diag pureza ej=750,0.9833,,mejor biyección dígito -> salida
+suma_mnistval,simbolo_cal,0,N=15 diag min por clase ej=750,0.9310,,0.97 1.00 1.00 0.93 0.97 1.00 0.97 1.00 1.00 1.00
+suma_mnistval,simbolo_cal,0,N=15 diag precisión por salida ej=750,0.9836,,1.00 1.00 0.94 1.00 1.00 0.96 1.00 1.00 0.97 0.96
+suma_mnistval,simbolo_cal,0,N=15 diag uso salidas (entropía/ln10) ej=750,0.9978,,
+suma_mnistval,simbolo_cal,0,N=15 diag certeza ej=750,0.9799,,
+suma_mnistval,simbolo_cal,0,N=15 diag 1-NN código ej=750,0.8867,,"código del área más alta, coseno"
+suma_mnistval,simbolo_cal,0,N=15 diag dígito ej=750,0.9833,,300 imágenes de validación
+suma_mnistval,simbolo_cal,0,N=15 diag gamma ej=750,0.7080,,
+suma_mnistval,simbolo_cal,0,N=15 diag rho min ej=750,0.9140,,1.00 0.96 0.96 1.00 0.95 0.97 0.96 0.95 0.91 0.96
+suma_mnistval,simbolo_cal,0,N=15 diag col0 evidencia TV ej=750,0.8755,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col0 con evidencia ej=750,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col0 mensaje[verdad] ej=750,0.9591,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col1 evidencia TV ej=750,0.8762,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col1 con evidencia ej=750,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col1 mensaje[verdad] ej=750,0.9585,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col2 evidencia TV ej=750,0.8794,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col2 con evidencia ej=750,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col2 mensaje[verdad] ej=750,0.9709,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col3 evidencia TV ej=750,0.8784,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col3 con evidencia ej=750,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col3 mensaje[verdad] ej=750,0.9708,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col4 evidencia TV ej=750,0.8767,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col4 con evidencia ej=750,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col4 mensaje[verdad] ej=750,0.9578,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col5 evidencia TV ej=750,0.8777,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col5 con evidencia ej=750,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col5 mensaje[verdad] ej=750,0.9587,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col6 evidencia TV ej=750,0.8762,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col6 con evidencia ej=750,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col6 mensaje[verdad] ej=750,0.9644,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col7 evidencia TV ej=750,0.8773,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col7 con evidencia ej=750,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col7 mensaje[verdad] ej=750,0.9634,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col8 evidencia TV ej=750,0.8790,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col8 con evidencia ej=750,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col8 mensaje[verdad] ej=750,0.9679,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col9 evidencia TV ej=750,0.8790,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col9 con evidencia ej=750,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col9 mensaje[verdad] ej=750,0.9680,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col10 evidencia TV ej=750,0.8773,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col10 con evidencia ej=750,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col10 mensaje[verdad] ej=750,0.9583,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col11 evidencia TV ej=750,0.8761,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col11 con evidencia ej=750,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col11 mensaje[verdad] ej=750,0.9612,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col12 evidencia TV ej=750,0.8761,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col12 con evidencia ej=750,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col12 mensaje[verdad] ej=750,0.9561,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col13 evidencia TV ej=750,0.8748,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col13 con evidencia ej=750,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col13 mensaje[verdad] ej=750,0.9622,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col14 evidencia TV ej=750,0.8748,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col14 con evidencia ej=750,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col14 mensaje[verdad] ej=750,0.9554,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col0 q[verdad] ej=750,0.9963,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col0 crédito ej=750,0.0374,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col1 q[verdad] ej=750,0.9995,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col1 crédito ej=750,0.0347,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col2 q[verdad] ej=750,0.9997,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col2 crédito ej=750,0.0282,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col3 q[verdad] ej=750,0.9996,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col3 crédito ej=750,0.0244,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col4 q[verdad] ej=750,0.9992,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col4 crédito ej=750,0.0398,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col5 q[verdad] ej=750,0.9989,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col5 crédito ej=750,0.0357,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col6 q[verdad] ej=750,0.9956,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col6 crédito ej=750,0.0316,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col7 q[verdad] ej=750,0.9957,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col7 crédito ej=750,0.0318,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col8 q[verdad] ej=750,0.9987,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col8 crédito ej=750,0.0307,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col9 q[verdad] ej=750,0.9984,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col9 crédito ej=750,0.0356,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col10 q[verdad] ej=750,0.9964,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col10 crédito ej=750,0.0332,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col11 q[verdad] ej=750,0.9963,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col11 crédito ej=750,0.0390,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col12 q[verdad] ej=750,0.9963,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col12 crédito ej=750,0.0361,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col13 q[verdad] ej=750,0.9972,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col13 crédito ej=750,0.0365,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col14 q[verdad] ej=750,0.9987,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col14 crédito ej=750,0.0405,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 curva suma prequential ej=1000,0.6120,,
+suma_mnistval,simbolo_cal,0,N=15 diag pureza ej=1000,0.9933,,mejor biyección dígito -> salida
+suma_mnistval,simbolo_cal,0,N=15 diag min por clase ej=1000,0.9429,,1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 0.94 1.00
+suma_mnistval,simbolo_cal,0,N=15 diag precisión por salida ej=1000,0.9928,,1.00 1.00 1.00 0.97 1.00 0.96 1.00 1.00 1.00 1.00
+suma_mnistval,simbolo_cal,0,N=15 diag uso salidas (entropía/ln10) ej=1000,0.9986,,
+suma_mnistval,simbolo_cal,0,N=15 diag certeza ej=1000,0.9792,,
+suma_mnistval,simbolo_cal,0,N=15 diag 1-NN código ej=1000,0.8833,,"código del área más alta, coseno"
+suma_mnistval,simbolo_cal,0,N=15 diag dígito ej=1000,0.9933,,300 imágenes de validación
+suma_mnistval,simbolo_cal,0,N=15 diag gamma ej=1000,0.7555,,
+suma_mnistval,simbolo_cal,0,N=15 diag rho min ej=1000,0.9098,,0.98 0.99 0.98 0.95 0.97 0.99 0.91 0.98 0.98 0.97
+suma_mnistval,simbolo_cal,0,N=15 diag col0 evidencia TV ej=1000,0.8837,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col0 con evidencia ej=1000,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col0 mensaje[verdad] ej=1000,0.9730,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col1 evidencia TV ej=1000,0.8836,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col1 con evidencia ej=1000,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col1 mensaje[verdad] ej=1000,0.9711,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col2 evidencia TV ej=1000,0.8841,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col2 con evidencia ej=1000,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col2 mensaje[verdad] ej=1000,0.9761,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col3 evidencia TV ej=1000,0.8845,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col3 con evidencia ej=1000,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col3 mensaje[verdad] ej=1000,0.9742,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col4 evidencia TV ej=1000,0.8818,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col4 con evidencia ej=1000,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col4 mensaje[verdad] ej=1000,0.9649,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col5 evidencia TV ej=1000,0.8824,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col5 con evidencia ej=1000,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col5 mensaje[verdad] ej=1000,0.9718,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col6 evidencia TV ej=1000,0.8825,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col6 con evidencia ej=1000,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col6 mensaje[verdad] ej=1000,0.9691,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col7 evidencia TV ej=1000,0.8818,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col7 con evidencia ej=1000,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col7 mensaje[verdad] ej=1000,0.9659,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col8 evidencia TV ej=1000,0.8829,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col8 con evidencia ej=1000,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col8 mensaje[verdad] ej=1000,0.9680,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col9 evidencia TV ej=1000,0.8809,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col9 con evidencia ej=1000,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col9 mensaje[verdad] ej=1000,0.9680,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col10 evidencia TV ej=1000,0.8816,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col10 con evidencia ej=1000,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col10 mensaje[verdad] ej=1000,0.9666,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col11 evidencia TV ej=1000,0.8837,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col11 con evidencia ej=1000,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col11 mensaje[verdad] ej=1000,0.9737,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col12 evidencia TV ej=1000,0.8821,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col12 con evidencia ej=1000,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col12 mensaje[verdad] ej=1000,0.9728,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col13 evidencia TV ej=1000,0.8823,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col13 con evidencia ej=1000,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col13 mensaje[verdad] ej=1000,0.9701,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col14 evidencia TV ej=1000,0.8823,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col14 con evidencia ej=1000,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col14 mensaje[verdad] ej=1000,0.9671,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col0 q[verdad] ej=1000,0.9995,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col0 crédito ej=1000,0.0230,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col1 q[verdad] ej=1000,0.9996,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col1 crédito ej=1000,0.0244,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col2 q[verdad] ej=1000,0.9996,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col2 crédito ej=1000,0.0241,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col3 q[verdad] ej=1000,0.9998,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col3 crédito ej=1000,0.0210,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col4 q[verdad] ej=1000,0.9959,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col4 crédito ej=1000,0.0309,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col5 q[verdad] ej=1000,0.9992,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col5 crédito ej=1000,0.0244,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col6 q[verdad] ej=1000,0.9992,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col6 crédito ej=1000,0.0300,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col7 q[verdad] ej=1000,0.9992,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col7 crédito ej=1000,0.0364,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col8 q[verdad] ej=1000,0.9996,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col8 crédito ej=1000,0.0311,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col9 q[verdad] ej=1000,0.9928,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col9 crédito ej=1000,0.0249,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col10 q[verdad] ej=1000,0.9969,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col10 crédito ej=1000,0.0256,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col11 q[verdad] ej=1000,0.9998,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col11 crédito ej=1000,0.0301,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col12 q[verdad] ej=1000,0.9998,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col12 crédito ej=1000,0.0244,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col13 q[verdad] ej=1000,0.9993,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col13 crédito ej=1000,0.0232,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col14 q[verdad] ej=1000,0.9991,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col14 crédito ej=1000,0.0274,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 curva suma prequential ej=1250,0.5960,,
+suma_mnistval,simbolo_cal,0,N=15 diag pureza ej=1250,0.9967,,mejor biyección dígito -> salida
+suma_mnistval,simbolo_cal,0,N=15 diag min por clase ej=1250,0.9655,,1.00 1.00 1.00 0.97 1.00 1.00 1.00 1.00 1.00 1.00
+suma_mnistval,simbolo_cal,0,N=15 diag precisión por salida ej=1250,0.9968,,1.00 1.00 0.97 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+suma_mnistval,simbolo_cal,0,N=15 diag uso salidas (entropía/ln10) ej=1250,0.9979,,
+suma_mnistval,simbolo_cal,0,N=15 diag certeza ej=1250,0.9826,,
+suma_mnistval,simbolo_cal,0,N=15 diag 1-NN código ej=1250,0.8833,,"código del área más alta, coseno"
+suma_mnistval,simbolo_cal,0,N=15 diag dígito ej=1250,0.9967,,300 imágenes de validación
+suma_mnistval,simbolo_cal,0,N=15 diag gamma ej=1250,0.7653,,
+suma_mnistval,simbolo_cal,0,N=15 diag rho min ej=1250,0.9308,,0.97 1.00 0.99 1.00 0.98 0.97 1.00 0.93 0.98 0.99
+suma_mnistval,simbolo_cal,0,N=15 diag col0 evidencia TV ej=1250,0.8855,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col0 con evidencia ej=1250,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col0 mensaje[verdad] ej=1250,0.9745,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col1 evidencia TV ej=1250,0.8856,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col1 con evidencia ej=1250,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col1 mensaje[verdad] ej=1250,0.9766,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col2 evidencia TV ej=1250,0.8870,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col2 con evidencia ej=1250,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col2 mensaje[verdad] ej=1250,0.9791,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col3 evidencia TV ej=1250,0.8865,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col3 con evidencia ej=1250,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col3 mensaje[verdad] ej=1250,0.9834,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col4 evidencia TV ej=1250,0.8848,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col4 con evidencia ej=1250,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col4 mensaje[verdad] ej=1250,0.9729,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col5 evidencia TV ej=1250,0.8835,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col5 con evidencia ej=1250,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col5 mensaje[verdad] ej=1250,0.9670,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col6 evidencia TV ej=1250,0.8827,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col6 con evidencia ej=1250,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col6 mensaje[verdad] ej=1250,0.9732,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col7 evidencia TV ej=1250,0.8855,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col7 con evidencia ej=1250,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col7 mensaje[verdad] ej=1250,0.9754,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col8 evidencia TV ej=1250,0.8861,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col8 con evidencia ej=1250,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col8 mensaje[verdad] ej=1250,0.9725,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col9 evidencia TV ej=1250,0.8851,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col9 con evidencia ej=1250,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col9 mensaje[verdad] ej=1250,0.9692,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col10 evidencia TV ej=1250,0.8867,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col10 con evidencia ej=1250,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col10 mensaje[verdad] ej=1250,0.9767,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col11 evidencia TV ej=1250,0.8844,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col11 con evidencia ej=1250,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col11 mensaje[verdad] ej=1250,0.9739,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col12 evidencia TV ej=1250,0.8839,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col12 con evidencia ej=1250,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col12 mensaje[verdad] ej=1250,0.9694,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col13 evidencia TV ej=1250,0.8820,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col13 con evidencia ej=1250,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col13 mensaje[verdad] ej=1250,0.9727,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col14 evidencia TV ej=1250,0.8841,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col14 con evidencia ej=1250,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col14 mensaje[verdad] ej=1250,0.9723,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col0 q[verdad] ej=1250,0.9992,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col0 crédito ej=1250,0.0257,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col1 q[verdad] ej=1250,0.9994,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col1 crédito ej=1250,0.0210,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col2 q[verdad] ej=1250,0.9999,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col2 crédito ej=1250,0.0226,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col3 q[verdad] ej=1250,0.9999,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col3 crédito ej=1250,0.0172,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col4 q[verdad] ej=1250,0.9998,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col4 crédito ej=1250,0.0260,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col5 q[verdad] ej=1250,0.9992,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col5 crédito ej=1250,0.0313,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col6 q[verdad] ej=1250,0.9959,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col6 crédito ej=1250,0.0227,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col7 q[verdad] ej=1250,0.9997,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col7 crédito ej=1250,0.0269,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col8 q[verdad] ej=1250,0.9989,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col8 crédito ej=1250,0.0287,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col9 q[verdad] ej=1250,0.9987,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col9 crédito ej=1250,0.0218,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col10 q[verdad] ej=1250,0.9990,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col10 crédito ej=1250,0.0201,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col11 q[verdad] ej=1250,0.9998,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col11 crédito ej=1250,0.0283,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col12 q[verdad] ej=1250,0.9986,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col12 crédito ej=1250,0.0320,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col13 q[verdad] ej=1250,0.9966,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col13 crédito ej=1250,0.0250,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col14 q[verdad] ej=1250,0.9971,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col14 crédito ej=1250,0.0227,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 curva suma prequential ej=1500,0.6200,,
+suma_mnistval,simbolo_cal,0,N=15 diag pureza ej=1500,0.9967,,mejor biyección dígito -> salida
+suma_mnistval,simbolo_cal,0,N=15 diag min por clase ej=1500,0.9655,,1.00 1.00 1.00 0.97 1.00 1.00 1.00 1.00 1.00 1.00
+suma_mnistval,simbolo_cal,0,N=15 diag precisión por salida ej=1500,0.9968,,1.00 1.00 0.97 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+suma_mnistval,simbolo_cal,0,N=15 diag uso salidas (entropía/ln10) ej=1500,0.9979,,
+suma_mnistval,simbolo_cal,0,N=15 diag certeza ej=1500,0.9888,,
+suma_mnistval,simbolo_cal,0,N=15 diag 1-NN código ej=1500,0.8867,,"código del área más alta, coseno"
+suma_mnistval,simbolo_cal,0,N=15 diag dígito ej=1500,0.9967,,300 imágenes de validación
+suma_mnistval,simbolo_cal,0,N=15 diag gamma ej=1500,0.7684,,
+suma_mnistval,simbolo_cal,0,N=15 diag rho min ej=1500,0.9542,,1.00 0.99 0.99 1.00 0.95 0.98 0.99 0.97 0.99 0.98
+suma_mnistval,simbolo_cal,0,N=15 diag col0 evidencia TV ej=1500,0.8850,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col0 con evidencia ej=1500,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col0 mensaje[verdad] ej=1500,0.9751,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col1 evidencia TV ej=1500,0.8871,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col1 con evidencia ej=1500,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col1 mensaje[verdad] ej=1500,0.9763,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col2 evidencia TV ej=1500,0.8845,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col2 con evidencia ej=1500,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col2 mensaje[verdad] ej=1500,0.9721,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col3 evidencia TV ej=1500,0.8858,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col3 con evidencia ej=1500,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col3 mensaje[verdad] ej=1500,0.9744,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col4 evidencia TV ej=1500,0.8853,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col4 con evidencia ej=1500,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col4 mensaje[verdad] ej=1500,0.9748,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col5 evidencia TV ej=1500,0.8841,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col5 con evidencia ej=1500,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col5 mensaje[verdad] ej=1500,0.9735,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col6 evidencia TV ej=1500,0.8848,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col6 con evidencia ej=1500,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col6 mensaje[verdad] ej=1500,0.9713,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col7 evidencia TV ej=1500,0.8828,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col7 con evidencia ej=1500,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col7 mensaje[verdad] ej=1500,0.9638,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col8 evidencia TV ej=1500,0.8822,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col8 con evidencia ej=1500,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col8 mensaje[verdad] ej=1500,0.9687,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col9 evidencia TV ej=1500,0.8865,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col9 con evidencia ej=1500,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col9 mensaje[verdad] ej=1500,0.9833,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col10 evidencia TV ej=1500,0.8844,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col10 con evidencia ej=1500,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col10 mensaje[verdad] ej=1500,0.9701,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col11 evidencia TV ej=1500,0.8873,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col11 con evidencia ej=1500,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col11 mensaje[verdad] ej=1500,0.9839,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col12 evidencia TV ej=1500,0.8844,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col12 con evidencia ej=1500,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col12 mensaje[verdad] ej=1500,0.9775,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col13 evidencia TV ej=1500,0.8838,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col13 con evidencia ej=1500,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col13 mensaje[verdad] ej=1500,0.9689,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col14 evidencia TV ej=1500,0.8857,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col14 con evidencia ej=1500,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col14 mensaje[verdad] ej=1500,0.9735,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col0 q[verdad] ej=1500,0.9999,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col0 crédito ej=1500,0.0252,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col1 q[verdad] ej=1500,0.9999,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col1 crédito ej=1500,0.0205,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col2 q[verdad] ej=1500,0.9991,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col2 crédito ej=1500,0.0244,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col3 q[verdad] ej=1500,0.9988,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col3 crédito ej=1500,0.0249,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col4 q[verdad] ej=1500,0.9996,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col4 crédito ej=1500,0.0219,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col5 q[verdad] ej=1500,0.9998,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col5 crédito ej=1500,0.0268,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col6 q[verdad] ej=1500,0.9997,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col6 crédito ej=1500,0.0279,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col7 q[verdad] ej=1500,0.9993,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col7 crédito ej=1500,0.0314,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col8 q[verdad] ej=1500,0.9974,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col8 crédito ej=1500,0.0263,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col9 q[verdad] ej=1500,0.9999,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col9 crédito ej=1500,0.0140,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col10 q[verdad] ej=1500,0.9990,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col10 crédito ej=1500,0.0299,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col11 q[verdad] ej=1500,1.0000,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col11 crédito ej=1500,0.0173,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col12 q[verdad] ej=1500,0.9997,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col12 crédito ej=1500,0.0226,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col13 q[verdad] ej=1500,0.9995,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col13 crédito ej=1500,0.0338,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col14 q[verdad] ej=1500,0.9988,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col14 crédito ej=1500,0.0222,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 curva suma prequential ej=1750,0.6600,,
+suma_mnistval,simbolo_cal,0,N=15 diag pureza ej=1750,0.9967,,mejor biyección dígito -> salida
+suma_mnistval,simbolo_cal,0,N=15 diag min por clase ej=1750,0.9714,,1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 0.97 1.00
+suma_mnistval,simbolo_cal,0,N=15 diag precisión por salida ej=1750,0.9967,,1.00 1.00 1.00 0.97 1.00 1.00 1.00 1.00 1.00 1.00
+suma_mnistval,simbolo_cal,0,N=15 diag uso salidas (entropía/ln10) ej=1750,0.9983,,
+suma_mnistval,simbolo_cal,0,N=15 diag certeza ej=1750,0.9890,,
+suma_mnistval,simbolo_cal,0,N=15 diag 1-NN código ej=1750,0.8833,,"código del área más alta, coseno"
+suma_mnistval,simbolo_cal,0,N=15 diag dígito ej=1750,0.9967,,300 imágenes de validación
+suma_mnistval,simbolo_cal,0,N=15 diag gamma ej=1750,0.7489,,
+suma_mnistval,simbolo_cal,0,N=15 diag rho min ej=1750,0.9649,,0.96 1.00 0.98 0.99 1.00 1.00 0.97 1.00 0.97 0.99
+suma_mnistval,simbolo_cal,0,N=15 diag col0 evidencia TV ej=1750,0.8874,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col0 con evidencia ej=1750,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col0 mensaje[verdad] ej=1750,0.9748,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col1 evidencia TV ej=1750,0.8847,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col1 con evidencia ej=1750,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col1 mensaje[verdad] ej=1750,0.9713,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col2 evidencia TV ej=1750,0.8885,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col2 con evidencia ej=1750,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col2 mensaje[verdad] ej=1750,0.9765,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col3 evidencia TV ej=1750,0.8873,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col3 con evidencia ej=1750,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col3 mensaje[verdad] ej=1750,0.9786,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col4 evidencia TV ej=1750,0.8874,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col4 con evidencia ej=1750,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col4 mensaje[verdad] ej=1750,0.9811,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col5 evidencia TV ej=1750,0.8855,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col5 con evidencia ej=1750,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col5 mensaje[verdad] ej=1750,0.9708,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col6 evidencia TV ej=1750,0.8888,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col6 con evidencia ej=1750,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col6 mensaje[verdad] ej=1750,0.9830,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col7 evidencia TV ej=1750,0.8877,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col7 con evidencia ej=1750,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col7 mensaje[verdad] ej=1750,0.9803,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col8 evidencia TV ej=1750,0.8868,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col8 con evidencia ej=1750,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col8 mensaje[verdad] ej=1750,0.9782,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col9 evidencia TV ej=1750,0.8851,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col9 con evidencia ej=1750,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col9 mensaje[verdad] ej=1750,0.9779,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col10 evidencia TV ej=1750,0.8865,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col10 con evidencia ej=1750,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col10 mensaje[verdad] ej=1750,0.9773,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col11 evidencia TV ej=1750,0.8874,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col11 con evidencia ej=1750,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col11 mensaje[verdad] ej=1750,0.9764,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col12 evidencia TV ej=1750,0.8879,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col12 con evidencia ej=1750,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col12 mensaje[verdad] ej=1750,0.9800,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col13 evidencia TV ej=1750,0.8873,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col13 con evidencia ej=1750,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col13 mensaje[verdad] ej=1750,0.9815,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col14 evidencia TV ej=1750,0.8867,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,simbolo_cal,0,N=15 diag col14 con evidencia ej=1750,1.0000,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,simbolo_cal,0,N=15 diag col14 mensaje[verdad] ej=1750,0.9834,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,simbolo_cal,0,N=15 diag col0 q[verdad] ej=1750,0.9996,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col0 crédito ej=1750,0.0238,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col1 q[verdad] ej=1750,0.9971,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col1 crédito ej=1750,0.0242,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col2 q[verdad] ej=1750,0.9983,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col2 crédito ej=1750,0.0206,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col3 q[verdad] ej=1750,0.9988,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col3 crédito ej=1750,0.0241,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col4 q[verdad] ej=1750,0.9997,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col4 crédito ej=1750,0.0176,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col5 q[verdad] ej=1750,0.9997,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col5 crédito ej=1750,0.0278,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col6 q[verdad] ej=1750,0.9992,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col6 crédito ej=1750,0.0144,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col7 q[verdad] ej=1750,0.9996,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col7 crédito ej=1750,0.0216,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col8 q[verdad] ej=1750,0.9994,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col8 crédito ej=1750,0.0205,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col9 q[verdad] ej=1750,0.9986,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col9 crédito ej=1750,0.0222,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col10 q[verdad] ej=1750,0.9998,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col10 crédito ej=1750,0.0226,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col11 q[verdad] ej=1750,0.9999,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col11 crédito ej=1750,0.0218,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col12 q[verdad] ej=1750,0.9984,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col12 crédito ej=1750,0.0170,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col13 q[verdad] ej=1750,0.9998,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col13 crédito ej=1750,0.0193,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col14 q[verdad] ej=1750,0.9999,,objetivo en la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 diag col14 crédito ej=1750,0.0184,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,simbolo_cal,0,N=15 segundos entrenamiento,1053.5000,,1833 ejemplos
+suma_mnistval,simbolo_cal,0,N=15 exactitud suma (validación),0.7289,,166 ejemplos
+suma_mnistval,simbolo_cal,0,N=15 exactitud dígito (validación),0.9892,,
+suma_mnistval,total,0,segundos,1087.1000,,
