@@ -471,6 +471,10 @@ abierto lo siguiente; cada rama tiene en su último commit el estado y los próx
 | Razonamiento | `agent/orquesta3`, fusionada | Sin pendientes de matriz: 1.00 en las semillas 0-5. Sigue abierta la tensión entre C5 y las cadenas, en las reglas del actor |
 | Lenguaje | — | Sin trabajar en esta etapa. La brecha con KN es de 1.57 bits por byte |
 
+Próximo paso cuando haya tarjeta gráfica: pasar la red COMPLETA a GPU, sin dejar partes en CPU.
+Es un solo backend para todas las áreas, el Thinker, el almacén y el aprendizaje en línea. Se
+verifica contra la versión de CPU con los golden, con tolerancia, antes de medir nada nuevo.
+
 Reglas de trabajo:
 
 - La red es una sola y todo va encendido.
