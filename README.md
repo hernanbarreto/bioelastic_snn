@@ -508,8 +508,12 @@ Agregado después, ya por defecto en `main`:
     - Con todo encendido, mezclada, bloques e inverso dan 1.00 con las semillas 0-2. En inverso, las
       semillas 3-5 quedan en ≥ 0.90, salvo C4 de la semilla 3, en 0.81; antes había casos en 0.00.
     - La batería no cambia.
-  - Abierto: C4 de la semilla 3, en 0.81. Una adjudicación entre consignas deja establecido un
-    conocimiento que no es ni f ni f∘f.
+  - Mantenimiento por dependencias, como en Doyle 1979. Cada afirmación guarda las consultas que la
+    sostienen y se retira si alguna cambia. Un error explicado por estrategia se vuelve a explicar
+    cuando cambian sus premisas.
+    - Inverso, semillas 0-5: 1.00 en todo; antes, C4 de la semilla 3 daba 0.81.
+    - Bloques y mezclada: 1.00.
+    - La batería es idéntica.
 
 - **Almacén con cuota pareja por clase y reconsolidación por causa común.** Es `encoding="balanced"`
   más `reassign`, según CBRS de Chrysakis y Moens 2020 y Gershman et al. 2017. Lo primero que se
