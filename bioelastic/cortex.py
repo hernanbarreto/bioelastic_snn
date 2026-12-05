@@ -629,6 +629,22 @@ class Cortex:
         self.recalls += 1
         return S + np.float32(self.recall_gain) * self._fast
 
+    def _recall_others(self, mem, j: int, x) -> np.ndarray:
+        """Lo que el almacén votaría por el recuerdo j sin el propio j: la lectura del recuerdo
+        más parecido de los demás (huella contra huella), como si fuera la única ganadora.
+        Es la predicción del almacén sobre algo que no guarda (validación dejando uno afuera)."""
+        n = mem.layer.n
+        if n < 2:
+            return np.zeros(self.C, dtype=np.float32)
+        nz = np.flatnonzero(x)
+        if 4 * len(nz) > len(x):                              # denso: el producto entero es más barato
+            dot = mem.episodes[:n].astype(np.float32) @ np.asarray(x, dtype=np.float32)
+        else:
+            dot = mem.episodes[:n, nz].astype(np.float32) @ x[nz]
+        sim = dot / np.maximum(mem.ep["norm"][:n], np.float32(1e-6))
+        sim[j] = -np.inf
+        return mem.readout.W[:, int(np.argmax(sim))].astype(np.float32)
+
     def _recall_vote(self, store) -> np.ndarray:
         if self.recall_source == "readout":
             return store._last.V.astype(np.float32)
@@ -679,7 +695,7 @@ class Cortex:
     GAIN_LR = 0.005                  # tasa de la fiabilidad de cada votante (~ las últimas 200-1000 enseñanzas)
     GAIN_MIN = 1e-3
 
-    def _calibrate(self, target: int | None = None, soft=None, wrong: int | None = None):
+    def _calibrate(self, target: int | None = None, soft=None, wrong: int | None = None, votes=None):
         """Fiabilidad de cada votante, medida en línea con sus propios errores de predicción, y
         su peso en la decisión (arbitraje por fiabilidad: Daw, Niv y Dayan 2005; Lee, Shimojo y
         O'Doherty 2014).
@@ -693,16 +709,28 @@ class Cortex:
         conserva su escala y los demás pesan en proporción a su fiabilidad. Para un votante
         que vota a una sola clase con precisión r entre C, la ganancia calibrada es
         g = T log((C - 1) r / (1 - r)): la cuenta bayesiana de un testigo de fiabilidad r
-        (con T = 0,25 y C = 10: r = 0,2 da 0,20; r = 0,9, 1,1; tests/test_fiabilidad.py). Se
-        mide en lo que llega, antes de aprenderlo: lo que la red no vio todavía.
+        (con T = 0,25 y C = 10: r = 0,2 da 0,20; r = 0,9, 1,1; tests/test_fiabilidad.py).
+        Se mide en todo lo que la red vive, antes de aprenderlo: lo que llega y lo que repasa
+        (`_replay_pattern`: la proyección sobre el recuerdo reactivado y el almacén sin ese
+        recuerdo, `_recall_others`). Sólo con lo que llega, la medida queda sesgada en un flujo
+        por clases: lo que llega es siempre lo último, donde el lento (con su sesgo a lo
+        reciente) acierta casi todo y el almacén, que guarda todas las clases, se confunde con
+        las viejas parecidas. En chainF (una clase por fase) eso le quitaba peso justo al
+        sistema que cuida lo viejo: todas 0,759 contra 0,776 sumando sin pesar (validación,
+        3 semillas; results/consolidacion_cache/f12val_fiab_v1.jsonl). El repaso es parejo
+        por clase: es la muestra de todo lo visto.
 
         Sin esto los votos se sumaban crudos y el almacén votaba siempre con potencial 1 a
         una sola clase, acertara o no: en Split-CIFAR-10 (M = 200, validación) acierta 0.20
         y le quitaba al lento 0.367 -> 0.310 (results/diag_dos_sistemas)."""
-        if self.gain is None or self._w is None:
-            return
+        if votes is None:
+            if self.gain is None or self._w is None:
+                return
+            votes = [(name, z) for name, (z, _) in zip(self._vnames, self._votes_last)]
         T = self.temperature
-        for name, (z, _) in zip(self._vnames, self._votes_last):
+        for name, z in votes:
+            if name not in self.gain:
+                continue
             z = np.asarray(z, dtype=np.float64)
             a = self.gain[name] * z / T
             e = np.exp(a - a.max()); p = e / e.sum()
@@ -1411,6 +1439,8 @@ class Cortex:
         q = e / e.sum()
         if mem is not None and j >= 0 and mem.ep is not None:
             self._note_margin(mem, j, q, c)
+            if self.gain and self.GAIN_LR > 0.0:              # fiabilidad también en lo que se repasa
+                self._calibrate(c, votes=[("proj", V), (f"h{self.heads.index(mem)}", self._recall_others(mem, j, x))])
         self.proj.learn(idx, h, c, p=q, replay=True)
         self.replays += 1
 
