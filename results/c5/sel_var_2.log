@@ -1,0 +1,9 @@
+  pasada 1: validación 0.293, train (100) 0.250
+  pasada 2: validación 0.257, train (100) 0.340
+FINAL var 2 val 0.371 {'largo 17+': 0.03, 'conjunción: after': 0.35, 'largo 9-16': 0.46, 'conjunción: and': 0.39, 'largo 5-8': 0.66, 'largo 3-4': 0.57, 'conjunción: sin conjunción': 0.5}
+primer sexto igual al oráculo 0.0 {'after': '0/84', 'after/around': '0/118', 'after/around/opp': '0/75', 'after/opp': '0/117', 'and': '0/63', 'and/around': '0/131', 'and/around/opp': '0/47', 'and/opp': '0/114', 'simple': '0/3', 'simple/around': '0/1'}
+último sexto igual al oráculo 0.0 {'after': '0/84', 'after/around': '0/128', 'after/around/opp': '0/67', 'after/opp': '0/125', 'and': '0/50', 'and/around': '0/127', 'and/around/opp': '0/59', 'and/opp': '0/108', 'simple': '0/2', 'simple/opp': '0/3'}
+último tercio: estados 27390 pasos 34706 pasos en conflicto con la mayoría de su estado 82 0.0024
+primer tercio revisitas 7105 cambios de acción imitada 183 0.0258
+segundo tercio revisitas 7298 cambios de acción imitada 91 0.0125
+último tercio revisitas 7316 cambios de acción imitada 96 0.0131
