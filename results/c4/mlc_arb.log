@@ -1,0 +1,3 @@
+MLC arb 1 val 0.603 personas 0.3 uno a uno 0.0 errores 7 |Wc| 2785.7 rel media 0.724 p10 0.570 p90 0.857 ult100 0.813
+MLC arb 5 val 0.507 personas 0.8 uno a uno 0.0 errores 2 |Wc| 2917.2 rel media 0.685 p10 0.562 p90 0.803 ult100 0.702
+MLC arb 0 val 0.467 personas 0.8 uno a uno 0.0 errores 2 |Wc| 2821.8 rel media 0.693 p10 0.590 p90 0.789 ult100 0.755

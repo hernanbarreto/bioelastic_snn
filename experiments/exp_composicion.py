@@ -622,6 +622,54 @@ def group_mlc_serial(seeds=(0, 1, 2), n_meta=300, every=100):
     st.finish()
 
 
+# ====================================================================== SCAN completo, red única
+def scan_split_run(split, seed, passes=2, n_test=1000, conf=None):
+    """División del artículo (simple, add jump, length): el train completo, `passes` pasadas en
+    línea (presentaciones = comandos x pasadas), y el test congelado sobre una muestra fija de
+    `n_test` comandos (desviación declarada: el artículo usa el test completo), tocado una vez."""
+    ftr, fte = X.SCAN_SPLITS[split]
+    train = X.scan_read(X.SCAN / ftr); test = X.scan_read(X.SCAN / fte)
+    rng = np.random.default_rng(seed)
+    V = scan_vocab_serial()
+    net = Thinker(len(V), seed=seed, **(conf or ucfg()))
+    t0 = time.process_time(); steps = 0; online = []
+    for ps in range(passes):
+        for j in rng.permutation(len(train)):
+            cmd, acts = train[int(j)]
+            online.append(serial_item(net, cmd, acts, V, True)[0]); steps += len(acts) + 1
+    cpu = time.process_time() - t0
+    net.reset(); net.plastic = False
+    te = [test[int(i)] for i in np.random.default_rng(20_000).permutation(len(test))[:n_test]]
+    return dict(test=scan_eval(net, te, V), n_train=len(train), n_test=len(te), n_test_total=len(test), passes=passes,
+                presentations=len(online), cpu_ms_per_step=cpu / max(steps, 1) * 1e3,
+                online_last=float(np.mean(online[-max(len(online) // 5, 1):])),
+                traj_stats={" | ".join(k): v for k, v in getattr(net, "traj_stats", {}).items()})
+
+
+def group_scan_full(splits=("simple", "add jump", "length"), seeds=(0, 1, 2), passes=1):
+    """SCAN de Lake y Baroni (2018) sobre la red única: una condición por (división, semilla)."""
+    st = Store("scan_full")
+    HEAD = "E2 SCAN completo, red única (modo serial con traj)"
+    for split in splits:
+        for sd in seeds:
+            def fn(log, split=split, sd=sd):
+                r = scan_split_run(split, sd, passes)
+                SYS = f"Thinker (red única + memoria, juicio, back), semilla {sd}"
+                T = (f"{split}: {r['n_train']} comandos x {passes} pasadas = {r['presentations']} presentaciones; "
+                     f"test, muestra fija de {r['n_test']} de {r['n_test_total']}")
+                for k in ("exact", "token", "length_ok", "no_fin"):
+                    log.row(HEAD, SYS, T, k, float(r["test"][k]), 0.0, 1)
+                for t_, (v, n) in sorted(r["test"]["by"].items()):
+                    log.row(HEAD, SYS, T + ", por tipo", f"{t_} (n={n})", v, 0.0, 1)
+                log.row(HEAD, SYS, T, "ms de CPU por símbolo (entrenamiento)", r["cpu_ms_per_step"], 0.0, 1)
+                for lab, acc in X.SCAN_PUBLISHED[split].items():
+                    log.row(HEAD, lab + " (de exp_external; 100 000 presentaciones, test completo; no equivalente)",
+                            split, "secuencia exacta", acc / 100.0, 0.0, 0)
+                return r
+            st.run(f"scan {split} semilla {sd}", fn)
+    st.finish()
+
+
 # ====================================================================== mini-SCAN (juguete propio)
 # Gramática chica para iterar rápido sobre el mecanismo, no una prueba externa: U en {a, b, c, d}
 # -> {A, B, C, D}; V = U | U left (L U) | U twice (U U); C = V | V and V | V after V (V2 V1).
@@ -749,7 +797,8 @@ def group_mini(seeds=(0, 1, 2), gains=(1.0, 3.0)):
 
 GROUPS = {"diag": group_diag, "scan_exp1": group_scan_exp1, "scan_imitate": group_scan_imitate,
           "mini": group_mini, "scan_imitate8": group_scan_imitate8, "mini_traj": group_mini_traj,
-          "p1": group_p1, "scan_traj8": lambda: group_scan_imitate8(traj=TRAJ), "mlc_serial": group_mlc_serial}
+          "p1": group_p1, "scan_traj8": lambda: group_scan_imitate8(traj=TRAJ), "mlc_serial": group_mlc_serial,
+          "scan_full": group_scan_full}
 
 
 def main():

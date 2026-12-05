@@ -1,0 +1,3 @@
+  pasada 1: validación 0.174, train (100) 0.230
+  pasada 2: validación 0.329, train (100) 0.390
+FINAL sinl1 1 val 0.293 seen 0.35 {'largo 17+': 0.18, 'largo 9-16': 0.29, 'largo 5-8': 0.37, 'largo 3-4': 0.75}

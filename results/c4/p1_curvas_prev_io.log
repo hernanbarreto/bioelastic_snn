@@ -1,0 +1,7 @@
+# P1 (SCAN 8 %, léxico dado), una pasada sobre 1450 comandos, 100 de validación fija por semilla, cada 250 comandos.
+# Red por defecto de 084f2f8 (orquesta, franjas del juicio y RETROCEDER abiertas en lo serial).
+semilla 1, por defecto (prev_io abre en el ep. 476, "distingue"): 0.10 0.23 0.27 0.17 0.15 0.13
+semilla 1, prev_io=False:                                          0.10 0.21 0.29 0.42 0.33 0.49
+semilla 0, por defecto (prev_io abre entre 1250 y 1450):           0.04 0.06 0.08 0.22 0.27 0.11
+semilla 0, prev_io=False:                                          0.04 0.06 0.08 0.22 0.27 0.19
+# cogmap no abre en ninguna. En mini-SCAN (40 comandos x 2) prev_io y cogmap cerrados no cambian nada (salidas idénticas).
