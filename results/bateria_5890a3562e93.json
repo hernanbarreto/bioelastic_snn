@@ -1,0 +1,4846 @@
+{
+ "meta": {
+  "commit": "5890a3562e93",
+  "sha": "5890a3562e93f73e8869e976973c03ceb1b741ca",
+  "sucio": false,
+  "escala": 1.0,
+  "fecha": "2026-12-04 18:30:17",
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "catalogo": {
+   "estado": "verificado para las corridas de la batería sobre v0.3-dev 80a7870, 8fb949e, 332ce43, a0b909b, dbc5d4b y 8c85da2 (pruebas de abejas agregadas el 2026-12-03); lo que falta está en `pendiente` de cada prueba",
+   "actualizado": "2026-12-03"
+  },
+  "convenciones": {
+   "indice_normalizado": "(red - azar) / (referencia - azar), sin recortar a [0, 1]; la referencia es la entrada marcada en `referencia_indice`",
+   "verificacion": {
+    "primaria": "cifra leída en el artículo original, su resumen oficial o su repositorio, o recalculada de sus datos publicados",
+    "secundaria": "cifra leída en una revisión o en otro artículo que cita al original (se nombra dónde)",
+    "sin_verificar": "no se pudo leer la cifra en línea: el valor queda vacío y no se usa"
+   },
+   "tipo_valor": {
+    "media": "valor central publicado",
+    "cota_inferior": "el original da un mínimo (p. ej. «más de 90 %»)",
+    "rango": "el original sólo da mínimo y máximo entre sujetos",
+    "aproximado": "el texto leído da un valor redondeado («alrededor de»)",
+    "cualitativo": "el original da un signo o una prueba estadística, sin valor central legible"
+   },
+   "regla": "ninguna cifra de este archivo viene de memoria; lo que no se pudo leer en línea figura en `pendiente` como «sin referencia verificada»",
+   "releida": "fecha en que el agente de medición volvió a leer la cifra en la fuente; las entradas sin ese campo conservan la lectura anterior y no se usan como `referencia_indice`",
+   "referencia_rango": "si la referencia es un rango entre sujetos, el índice se informa contra los dos extremos",
+   "referencia_cota": "si la referencia humana es una cota inferior, el índice calculado es una cota superior del índice real",
+   "comparacion_especies": "por prueba, cada referencia numérica con la misma métrica queda «por encima» o «por debajo» de la media de la red; «a la par» si la diferencia es menor que el desvío entre semillas; las cualitativas no se ordenan",
+   "indice_global": "promedio simple de los promedios por dimensión que tienen al menos un índice; es una convención, sin pesos, y se informa siempre junto al perfil",
+   "condicion_entrada": "simbolos (identidades perfectas), imagenes (píxeles), texto (bytes): se declara en cada resultado; con símbolos la comparación con animales que ven objetos reales no es equivalente"
+  }
+ },
+ "perfil": {
+  "perfil_opciones": "defecto",
+  "pruebas_con_el_perfil": [],
+  "equivalentes": {
+   "por_dimension": {
+    "percepcion": {
+     "nombre": "Percepción",
+     "min": 0.8398516982256786,
+     "max": 0.8398516982256786,
+     "pruebas": [
+      {
+       "prueba": "mnist",
+       "variantes": [
+        "depth2",
+        "depth3"
+       ],
+       "min": 0.9901818856718634,
+       "max": 0.9901818856718634
+      },
+      {
+       "prueba": "fashion_mnist",
+       "variantes": [
+        "depth2",
+        "depth3"
+       ],
+       "min": 1.0813832199546487,
+       "max": 1.0813832199546487
+      },
+      {
+       "prueba": "cifar10",
+       "variantes": [
+        "depth2_5000",
+        "depth3_5000"
+       ],
+       "min": 0.44798998905052395,
+       "max": 0.44798998905052395
+      }
+     ]
+    }
+   },
+   "global_": {
+    "min": 0.8398516982256786,
+    "max": 0.8398516982256786,
+    "dimensiones": 1,
+    "de": 10,
+    "convencion": "promedio simple de los promedios por dimensión que tienen al menos un índice; es una convención, sin pesos, y se informa siempre junto al perfil"
+   }
+  },
+  "todas": {
+   "por_dimension": {
+    "pocos_ejemplos": {
+     "nombre": "Aprender de pocos ejemplos",
+     "min": 0.536,
+     "max": 0.536,
+     "pruebas": [
+      {
+       "prueba": "harlow",
+       "variantes": [
+        "simbolos"
+       ],
+       "min": 0.536,
+       "max": 0.536
+      }
+     ]
+    },
+    "percepcion": {
+     "nombre": "Percepción",
+     "min": 0.8398516982256786,
+     "max": 0.8398516982256786,
+     "pruebas": [
+      {
+       "prueba": "mnist",
+       "variantes": [
+        "depth2",
+        "depth3"
+       ],
+       "min": 0.9901818856718634,
+       "max": 0.9901818856718634
+      },
+      {
+       "prueba": "fashion_mnist",
+       "variantes": [
+        "depth2",
+        "depth3"
+       ],
+       "min": 1.0813832199546487,
+       "max": 1.0813832199546487
+      },
+      {
+       "prueba": "cifar10",
+       "variantes": [
+        "depth2_5000",
+        "depth3_5000"
+       ],
+       "min": 0.44798998905052395,
+       "max": 0.44798998905052395
+      }
+     ]
+    },
+    "razonamiento_relacional": {
+     "nombre": "Razonamiento relacional y composición",
+     "min": 0.0,
+     "max": 0.0,
+     "pruebas": [
+      {
+       "prueba": "instrucciones_pocos_ejemplos",
+       "variantes": [
+        "thinker_r3_contexto"
+       ],
+       "min": 0.0,
+       "max": 0.0
+      }
+     ]
+    }
+   },
+   "global_": {
+    "min": 0.45861723274189287,
+    "max": 0.45861723274189287,
+    "dimensiones": 3,
+    "de": 10,
+    "convencion": "promedio simple de los promedios por dimensión que tienen al menos un índice; es una convención, sin pesos, y se informa siempre junto al perfil"
+   },
+   "advertencia": "mezcla comparaciones no equivalentes (símbolos frente a objetos vistos, otro procedimiento de prueba o memoria exacta por diseño): no leer como «porcentaje humano»"
+  },
+  "sin_indice": [
+   "babi/thinker_defecto_contexto",
+   "inferencia_transitiva_5/simbolos",
+   "inferencia_transitiva_7/simbolos",
+   "mnist_addition/fiab_27500",
+   "mnist_addition/fiab_3000",
+   "reversion_serial/simbolos",
+   "scan/exp1_1pc",
+   "scan/exp1_1pc_3pasadas",
+   "scan/exp1_2pc",
+   "scan/exp1_4pc",
+   "scan/exp1_8pc",
+   "scan/jump",
+   "split_fashion/c2",
+   "split_mnist/c2"
+  ]
+ },
+ "perfiles_de_opciones": {
+  "metacog": {
+   "perfil_opciones": "metacog",
+   "pruebas_con_el_perfil": [
+    "auroc_tipo2"
+   ],
+   "equivalentes": {
+    "por_dimension": {
+     "percepcion": {
+      "nombre": "Percepción",
+      "min": 0.8398516982256786,
+      "max": 0.8398516982256786,
+      "pruebas": [
+       {
+        "prueba": "mnist",
+        "variantes": [
+         "depth2",
+         "depth3"
+        ],
+        "min": 0.9901818856718634,
+        "max": 0.9901818856718634
+       },
+       {
+        "prueba": "fashion_mnist",
+        "variantes": [
+         "depth2",
+         "depth3"
+        ],
+        "min": 1.0813832199546487,
+        "max": 1.0813832199546487
+       },
+       {
+        "prueba": "cifar10",
+        "variantes": [
+         "depth2_5000",
+         "depth3_5000"
+        ],
+        "min": 0.44798998905052395,
+        "max": 0.44798998905052395
+       }
+      ]
+     }
+    },
+    "global_": {
+     "min": 0.8398516982256786,
+     "max": 0.8398516982256786,
+     "dimensiones": 1,
+     "de": 10,
+     "convencion": "promedio simple de los promedios por dimensión que tienen al menos un índice; es una convención, sin pesos, y se informa siempre junto al perfil"
+    }
+   },
+   "todas": {
+    "por_dimension": {
+     "pocos_ejemplos": {
+      "nombre": "Aprender de pocos ejemplos",
+      "min": 0.536,
+      "max": 0.536,
+      "pruebas": [
+       {
+        "prueba": "harlow",
+        "variantes": [
+         "simbolos"
+        ],
+        "min": 0.536,
+        "max": 0.536
+       }
+      ]
+     },
+     "percepcion": {
+      "nombre": "Percepción",
+      "min": 0.8398516982256786,
+      "max": 0.8398516982256786,
+      "pruebas": [
+       {
+        "prueba": "mnist",
+        "variantes": [
+         "depth2",
+         "depth3"
+        ],
+        "min": 0.9901818856718634,
+        "max": 0.9901818856718634
+       },
+       {
+        "prueba": "fashion_mnist",
+        "variantes": [
+         "depth2",
+         "depth3"
+        ],
+        "min": 1.0813832199546487,
+        "max": 1.0813832199546487
+       },
+       {
+        "prueba": "cifar10",
+        "variantes": [
+         "depth2_5000",
+         "depth3_5000"
+        ],
+        "min": 0.44798998905052395,
+        "max": 0.44798998905052395
+       }
+      ]
+     },
+     "metacognicion": {
+      "nombre": "Metacognición",
+      "min": 1.5418666666666667,
+      "max": 7.709333333333326,
+      "pruebas": [
+       {
+        "prueba": "auroc_tipo2",
+        "variantes": [
+         "flujo_continuo_integracion3"
+        ],
+        "min": 1.5418666666666667,
+        "max": 7.709333333333326
+       }
+      ]
+     },
+     "razonamiento_relacional": {
+      "nombre": "Razonamiento relacional y composición",
+      "min": 0.0,
+      "max": 0.0,
+      "pruebas": [
+       {
+        "prueba": "instrucciones_pocos_ejemplos",
+        "variantes": [
+         "thinker_r3_contexto"
+        ],
+        "min": 0.0,
+        "max": 0.0
+       }
+      ]
+     }
+    },
+    "global_": {
+     "min": 0.7294295912230864,
+     "max": 2.2712962578897513,
+     "dimensiones": 4,
+     "de": 10,
+     "convencion": "promedio simple de los promedios por dimensión que tienen al menos un índice; es una convención, sin pesos, y se informa siempre junto al perfil"
+    },
+    "advertencia": "mezcla comparaciones no equivalentes (símbolos frente a objetos vistos, otro procedimiento de prueba o memoria exacta por diseño): no leer como «porcentaje humano»"
+   },
+   "sin_indice": [
+    "babi/thinker_defecto_contexto",
+    "inferencia_transitiva_5/simbolos",
+    "inferencia_transitiva_7/simbolos",
+    "mnist_addition/fiab_27500",
+    "mnist_addition/fiab_3000",
+    "reversion_serial/simbolos",
+    "scan/exp1_1pc",
+    "scan/exp1_1pc_3pasadas",
+    "scan/exp1_2pc",
+    "scan/exp1_4pc",
+    "scan/exp1_8pc",
+    "scan/jump",
+    "split_fashion/c2",
+    "split_mnist/c2"
+   ]
+  }
+ },
+ "por_especie": {
+  "comparaciones": [
+   {
+    "especie": "humano",
+    "prueba": "mnist",
+    "variante": "depth2",
+    "dimension": "percepcion",
+    "medida": "puntaje",
+    "red": 0.9885999999999999,
+    "referencia": "keysers2007_humano",
+    "comparacion": "especie por encima",
+    "cita": "Keysers (2007), arXiv:0710.2231, que cita a Simard, LeCun & Denker (1993), NIPS 5:50-58 (su referencia 27)",
+    "valor_referencia": 0.998,
+    "tipo_valor": "aproximado",
+    "indice_min": 0.9895322939866369,
+    "indice_max": 0.9895322939866369
+   },
+   {
+    "especie": "humano",
+    "prueba": "mnist",
+    "variante": "depth3",
+    "dimension": "percepcion",
+    "medida": "puntaje",
+    "red": 0.9897666666666667,
+    "referencia": "keysers2007_humano",
+    "comparacion": "especie por encima",
+    "cita": "Keysers (2007), arXiv:0710.2231, que cita a Simard, LeCun & Denker (1993), NIPS 5:50-58 (su referencia 27)",
+    "valor_referencia": 0.998,
+    "tipo_valor": "aproximado",
+    "indice_min": 0.9908314773570899,
+    "indice_max": 0.9908314773570899
+   },
+   {
+    "especie": "humano",
+    "prueba": "fashion_mnist",
+    "variante": "depth2",
+    "dimension": "percepcion",
+    "medida": "puntaje",
+    "red": 0.8952666666666667,
+    "referencia": "zalando_humano",
+    "comparacion": "especie por debajo",
+    "cita": "tabla de benchmark del README de Fashion-MNIST (fila «Human Performance»)",
+    "valor_referencia": 0.835,
+    "tipo_valor": "media",
+    "indice_min": 1.0819954648526078,
+    "indice_max": 1.0819954648526078
+   },
+   {
+    "especie": "humano",
+    "prueba": "fashion_mnist",
+    "variante": "depth3",
+    "dimension": "percepcion",
+    "medida": "puntaje",
+    "red": 0.8943666666666666,
+    "referencia": "zalando_humano",
+    "comparacion": "especie por debajo",
+    "cita": "tabla de benchmark del README de Fashion-MNIST (fila «Human Performance»)",
+    "valor_referencia": 0.835,
+    "tipo_valor": "media",
+    "indice_min": 1.0807709750566894,
+    "indice_max": 1.0807709750566894
+   },
+   {
+    "especie": "humano",
+    "prueba": "cifar10",
+    "variante": "depth2_5000",
+    "dimension": "percepcion",
+    "medida": "puntaje",
+    "red": 0.4808666666666667,
+    "referencia": "cifar10h_humano",
+    "comparacion": "especie por encima",
+    "cita": "Peterson, Battleday, Griffiths & Russakovsky (2019), ICCV, conjunto CIFAR-10H",
+    "valor_referencia": 0.9524,
+    "tipo_valor": "media",
+    "indice_min": 0.44681683090880653,
+    "indice_max": 0.44681683090880653
+   },
+   {
+    "especie": "humano",
+    "prueba": "cifar10",
+    "variante": "depth3_5000",
+    "dimension": "percepcion",
+    "medida": "puntaje",
+    "red": 0.4828666666666666,
+    "referencia": "cifar10h_humano",
+    "comparacion": "especie por encima",
+    "cita": "Peterson, Battleday, Griffiths & Russakovsky (2019), ICCV, conjunto CIFAR-10H",
+    "valor_referencia": 0.9524,
+    "tipo_valor": "media",
+    "indice_min": 0.4491631471922414,
+    "indice_max": 0.4491631471922414
+   }
+  ],
+  "cualitativas": [],
+  "por_dimension": {
+   "humano": {
+    "percepcion": {
+     "min": 0.8398516982256785,
+     "max": 0.8398516982256785,
+     "pruebas": [
+      {
+       "prueba": "mnist",
+       "min": 0.9901818856718634,
+       "max": 0.9901818856718634,
+       "comparaciones": 2
+      },
+      {
+       "prueba": "fashion_mnist",
+       "min": 1.0813832199546485,
+       "max": 1.0813832199546485,
+       "comparaciones": 2
+      },
+      {
+       "prueba": "cifar10",
+       "min": 0.44798998905052395,
+       "max": 0.44798998905052395,
+       "comparaciones": 2
+      }
+     ]
+    }
+   }
+  },
+  "nota": "sólo comparaciones equivalentes (misma entrada y mismo protocolo) con la misma métrica y las opciones por defecto; dentro de una prueba se promedian primero sus variantes y referencias; no se promedia entre especies"
+ },
+ "filas": [
+  {
+   "prueba": "harlow",
+   "variante": "simbolos",
+   "perfil": "defecto",
+   "nombre": "Conjuntos de aprendizaje de Harlow: acierto en el ensayo 2 de problemas de discriminación con objetos nuevos",
+   "dimension": "pocos_ejemplos",
+   "condicion_entrada": "simbolos",
+   "equivalente": {
+    "valor": false,
+    "motivo": "con símbolos la red no tiene que percibir ni reconocer los objetos"
+   },
+   "metrica": "acierto en el ensayo 2, problemas de 6 ensayos 101 a 200 (en línea, tras 32 preliminares de 50 ensayos)",
+   "protocolo": "32 problemas de 50 ensayos y 400 de 6 ensayos, dos símbolos nunca vistos por problema, uno premiado al azar, orden al azar en cada ensayo; la red aprende en línea con su exploración; prueba congelada con 100 problemas nuevos tras 200 y tras 400 problemas de 6 ensayos",
+   "desviaciones": [
+    "condición de entrada: símbolos con identidad perfecta, no objetos reales vistos en el aparato de Wisconsin; la red no tiene que reconocer el objeto ni separarlo de la posición",
+    "el resultado llega como recompensa en el estado (`prev_io`), no como percepción del premio bajo el objeto",
+    "sin los 112 problemas de discriminación con reversión de Harlow (su procedimiento no se pudo verificar): los problemas 233 a 344 de la red son de 6 ensayos, comparados con el ensayo 2 de los últimos 112 de Harlow",
+    "los problemas 201 a 400 son una extensión de la batería para comparar con Warren (1965)",
+    "los monos tuvieron entrenamiento previo con el aparato; la red empieza sin nada"
+   ],
+   "semillas": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "variabilidad": "la semilla cambia el Thinker (pesos iniciales del escritor de registros y la exploración) y el entorno (qué objeto se premia, el orden en cada ensayo)",
+   "azar": {
+    "valor": 0.5,
+    "derivacion": "dos objetos; antes de aprender a aprender, el ensayo 2 no supera al 1"
+   },
+   "commit": "5890a3562e93",
+   "fuente_resultado": "medicion@5890a3562e93",
+   "segundos": 828.2229979038239,
+   "estado": "medido",
+   "motivo": "",
+   "red": {
+    "media": 0.768,
+    "desvio": 0.04400000000000004,
+    "por_semilla": [
+     0.81,
+     0.8,
+     0.69,
+     0.79,
+     0.75
+    ],
+    "semillas_identicas": false,
+    "mediana": 0.79,
+    "minimo": 0.69,
+    "maximo": 0.81,
+    "semillas_en_azar": 0
+   },
+   "referencia_humana": {
+    "id": "hodos1970_nino",
+    "especie": "niño (CI 136), un sujeto",
+    "valor": 1.0,
+    "tipo_valor": "media",
+    "cita": "Hodos (1970), citado por Thomas (2019), «Learning to Learn», Encyclopedia of Animal Cognition and Behavior",
+    "url": "https://psychology.uga.edu/sites/default/files/inline-files/Learning%20ro%20learn%20Final%20Proof%203%20Feb%202019.pdf",
+    "verificacion": "secundaria",
+    "releida": "2026-11-26",
+    "protocolo": "curva comparada entre 16 especies; no se pudo leer el protocolo original",
+    "nota": "un solo niño; no hay cifra de adultos verificada",
+    "tras_problemas": 100,
+    "medida_red": "ensayo2_101a200",
+    "valor_red": 0.768,
+    "comparacion": "especie por encima",
+    "referencia_del_indice": true
+   },
+   "referencias_animales": [
+    {
+     "id": "harlow1949_primeros8",
+     "especie": "mono rhesus",
+     "valor": 0.52,
+     "tipo_valor": "media",
+     "cita": "Harlow (1949), Psychol. Rev. 56:51, resumido por Medin (1972), Psychol. Bull.",
+     "url": "https://groups.psych.northwestern.edu/medin/documents/Medin1972PsychBull.pdf",
+     "verificacion": "secundaria",
+     "releida": "2026-11-26",
+     "tramo": "primeros 8 problemas",
+     "medida_red": "ensayo2_primeros8",
+     "valor_red": 0.6,
+     "comparacion": "a la par"
+    },
+    {
+     "id": "harlow1950_1a100",
+     "especie": "mono rhesus",
+     "valor": 0.82,
+     "tipo_valor": "media",
+     "cita": "Harlow (1950), J. Exp. Psychol. 40:26, resumen de la APA (versión indexada por scilit)",
+     "url": "https://scilit.com/publications/d5853446e00b40505db0bdeed003ca44",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "nota": "11 monos; mismo conjunto de datos que Harlow 1949",
+     "tramo": "problemas de 6 ensayos 1 a 100 (después de los 32 preliminares)",
+     "medida_red": "ensayo2_1a100",
+     "valor_red": 0.758,
+     "comparacion": "especie por encima"
+    },
+    {
+     "id": "harlow1950_101a200",
+     "especie": "mono rhesus",
+     "valor": 0.87,
+     "tipo_valor": "media",
+     "cita": "Harlow (1950), J. Exp. Psychol. 40:26, resumen de la APA (versión indexada por scilit)",
+     "url": "https://scilit.com/publications/d5853446e00b40505db0bdeed003ca44",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "tramo": "problemas de 6 ensayos 101 a 200",
+     "medida_red": "ensayo2_101a200",
+     "valor_red": 0.768,
+     "comparacion": "especie por encima"
+    },
+    {
+     "id": "harlow1949_ultimos112",
+     "especie": "mono rhesus",
+     "valor": 0.9,
+     "tipo_valor": "cota_inferior",
+     "cita": "Harlow (1949), resumido por Medin (1972)",
+     "url": "https://groups.psych.northwestern.edu/medin/documents/Medin1972PsychBull.pdf",
+     "verificacion": "secundaria",
+     "releida": "2026-11-26",
+     "nota": "Medin dice «más de 90 %»; no se pudo leer la cifra exacta del original",
+     "tramo": "últimos 112 problemas de 344",
+     "medida_red": "ensayo2_233a344",
+     "valor_red": 0.7678571428571429,
+     "comparacion": "especie por encima"
+    },
+    {
+     "id": "warren1965_rhesus",
+     "especie": "mono rhesus (el mejor de la comparación)",
+     "valor": 0.85,
+     "tipo_valor": "media",
+     "cita": "Warren (1965), citado por Thomas (2019)",
+     "url": "https://psychology.uga.edu/sites/default/files/inline-files/Learning%20ro%20learn%20Final%20Proof%203%20Feb%202019.pdf",
+     "verificacion": "secundaria",
+     "releida": "2026-11-26",
+     "tras_problemas": 400,
+     "medida_red": "ensayo2_351a400",
+     "valor_red": 0.776,
+     "comparacion": "especie por encima"
+    },
+    {
+     "id": "warren1965_rata_ardilla",
+     "especie": "rata y ardilla (las peores de la comparación)",
+     "valor": 0.6,
+     "tipo_valor": "media",
+     "cita": "Warren (1965), citado por Thomas (2019)",
+     "url": "https://psychology.uga.edu/sites/default/files/inline-files/Learning%20ro%20learn%20Final%20Proof%203%20Feb%202019.pdf",
+     "verificacion": "secundaria",
+     "releida": "2026-11-26",
+     "tras_problemas": 1800,
+     "medida_red": "ensayo2_351a400",
+     "valor_red": 0.776,
+     "comparacion": "especie por debajo (la red con menos problemas)"
+    },
+    {
+     "id": "hodos1970_tupaya",
+     "especie": "tupaya (musaraña arborícola)",
+     "valor": 0.5,
+     "tipo_valor": "media",
+     "cita": "Hodos (1970), citado por Thomas (2019)",
+     "url": "https://psychology.uga.edu/sites/default/files/inline-files/Learning%20ro%20learn%20Final%20Proof%203%20Feb%202019.pdf",
+     "verificacion": "secundaria",
+     "releida": "2026-11-26",
+     "tras_problemas": 1000,
+     "medida_red": "ensayo2_351a400",
+     "valor_red": 0.776,
+     "comparacion": "especie por debajo (la red con menos problemas)"
+    },
+    {
+     "id": "thomas2012_chimpance",
+     "especie": "chimpancé",
+     "valor_min": 0.9,
+     "valor_max": 1.0,
+     "tipo_valor": "rango",
+     "cita": "Thomas (2012), «Learning set formation and conceptualization», Encyclopedia of the Sciences of Learning (sin cita del original)",
+     "url": "https://www.psychology.uga.edu/sites/default/files/inline-files/LSFvCLPreprint.pdf",
+     "verificacion": "secundaria",
+     "releida": "2026-11-26",
+     "tras_problemas": 200,
+     "medida_red": "ensayo2_101a200",
+     "valor_red": 0.768,
+     "comparacion": "especie por encima"
+    },
+    {
+     "id": "thomas2012_rata",
+     "especie": "rata (objetos visuales)",
+     "valor": 0.55,
+     "tipo_valor": "aproximado",
+     "cita": "Thomas (2012), ídem (sin cita del original)",
+     "url": "https://www.psychology.uga.edu/sites/default/files/inline-files/LSFvCLPreprint.pdf",
+     "verificacion": "secundaria",
+     "releida": "2026-11-26",
+     "tras_problemas": 1000,
+     "medida_red": "ensayo2_351a400",
+     "valor_red": 0.776,
+     "comparacion": "especie por debajo (la red con menos problemas)"
+    },
+    {
+     "id": "bailey1998_ratas",
+     "especie": "rata (tres)",
+     "valor": 0.87,
+     "tipo_valor": "media",
+     "cita": "Bailey & Thomas (1998), citado por Thomas (2019)",
+     "url": "https://psychology.uga.edu/sites/default/files/inline-files/Learning%20ro%20learn%20Final%20Proof%203%20Feb%202019.pdf",
+     "verificacion": "secundaria",
+     "releida": "2026-11-26",
+     "nota": "81 % en los problemas 16 a 60; la modalidad de los estímulos no se pudo leer en la revisión, así que no se compara con la red",
+     "tramo": "problemas 16 a 30",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    }
+   ],
+   "referencias_maquinas": [],
+   "indice_normalizado": {
+    "contra": "hodos1970_nino",
+    "min": 0.536,
+    "max": 0.536,
+    "media": 0.536,
+    "desvio": 0.08800000000000008,
+    "por_semilla": [
+     0.6200000000000001,
+     0.6000000000000001,
+     0.3799999999999999,
+     0.5800000000000001,
+     0.5
+    ],
+    "por_semilla_min": null,
+    "por_semilla_max": null,
+    "referencia": 1.0,
+    "tipo_valor": "media"
+   },
+   "detalle": {
+    "congelado_tras200": {
+     "media": 0.952,
+     "desvio": 0.09599999999999999,
+     "por_semilla": [
+      1.0,
+      0.76,
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "congelado_tras400": {
+     "media": 1.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "ensayo1_101a200": {
+     "media": 0.44000000000000006,
+     "desvio": 0.010954451150103331,
+     "por_semilla": [
+      0.45,
+      0.44,
+      0.44,
+      0.42,
+      0.45
+     ]
+    },
+    "ensayo2_101a200": {
+     "media": 0.768,
+     "desvio": 0.04400000000000004,
+     "por_semilla": [
+      0.81,
+      0.8,
+      0.69,
+      0.79,
+      0.75
+     ]
+    },
+    "ensayo2_1a100": {
+     "media": 0.758,
+     "desvio": 0.03310589071449373,
+     "por_semilla": [
+      0.8,
+      0.79,
+      0.71,
+      0.75,
+      0.74
+     ]
+    },
+    "ensayo2_233a344": {
+     "media": 0.7678571428571429,
+     "desvio": 0.04187871214128065,
+     "por_semilla": [
+      0.75,
+      0.7232142857142857,
+      0.8303571428571429,
+      0.7321428571428571,
+      0.8035714285714286
+     ]
+    },
+    "ensayo2_351a400": {
+     "media": 0.776,
+     "desvio": 0.008000000000000007,
+     "por_semilla": [
+      0.78,
+      0.78,
+      0.78,
+      0.78,
+      0.76
+     ]
+    },
+    "ensayo2_preliminares": {
+     "media": 0.73125,
+     "desvio": 0.11625672023586421,
+     "por_semilla": [
+      0.78125,
+      0.53125,
+      0.875,
+      0.6875,
+      0.78125
+     ]
+    },
+    "ensayo2_primeros8": {
+     "media": 0.6,
+     "desvio": 0.24238399287081647,
+     "por_semilla": [
+      0.75,
+      0.25,
+      0.875,
+      0.375,
+      0.75
+     ]
+    },
+    "_series": {
+     "curva_ensayo2_por25": [
+      [
+       0.76,
+       0.84,
+       0.8,
+       0.8,
+       0.92,
+       0.84,
+       0.76,
+       0.72,
+       0.8,
+       0.64,
+       0.84,
+       0.76,
+       0.76,
+       0.8,
+       0.64,
+       0.92
+      ],
+      [
+       0.72,
+       0.8,
+       0.8,
+       0.84,
+       0.8,
+       0.8,
+       0.72,
+       0.88,
+       0.64,
+       0.68,
+       0.8,
+       0.72,
+       0.76,
+       0.76,
+       0.76,
+       0.8
+      ],
+      [
+       0.68,
+       0.84,
+       0.68,
+       0.64,
+       0.76,
+       0.64,
+       0.84,
+       0.52,
+       0.8,
+       0.84,
+       0.92,
+       0.8,
+       0.72,
+       0.6,
+       0.8,
+       0.76
+      ],
+      [
+       0.88,
+       0.72,
+       0.72,
+       0.68,
+       0.76,
+       0.72,
+       0.84,
+       0.84,
+       0.56,
+       0.88,
+       0.64,
+       0.88,
+       0.6,
+       0.84,
+       0.76,
+       0.8
+      ],
+      [
+       0.64,
+       0.64,
+       0.84,
+       0.84,
+       0.64,
+       0.72,
+       0.8,
+       0.84,
+       0.72,
+       0.8,
+       0.72,
+       0.92,
+       0.76,
+       0.92,
+       0.8,
+       0.72
+      ]
+     ]
+    }
+   },
+   "firmas": {},
+   "curva": [
+    {
+     "tramo": "problemas 1-8 (de 50 ensayos)",
+     "medida": "ensayo2_primeros8",
+     "red_media": 0.6,
+     "red_desvio": 0.24238399287081647,
+     "referencia": "harlow1949_primeros8",
+     "especie": "mono rhesus",
+     "valor": 0.52,
+     "tipo_valor": "media",
+     "comparacion": "a la par"
+    },
+    {
+     "tramo": "problemas 33-132 (1-100 de 6 ensayos)",
+     "medida": "ensayo2_1a100",
+     "red_media": 0.758,
+     "red_desvio": 0.03310589071449373,
+     "referencia": "harlow1950_1a100",
+     "especie": "mono rhesus",
+     "valor": 0.82,
+     "tipo_valor": "media",
+     "comparacion": "especie por encima"
+    },
+    {
+     "tramo": "problemas 133-232 (101-200 de 6 ensayos)",
+     "medida": "ensayo2_101a200",
+     "red_media": 0.768,
+     "red_desvio": 0.04400000000000004,
+     "referencia": "harlow1950_101a200",
+     "especie": "mono rhesus",
+     "valor": 0.87,
+     "tipo_valor": "media",
+     "comparacion": "especie por encima"
+    },
+    {
+     "tramo": "problemas 233-344 (los últimos 112 de Harlow)",
+     "medida": "ensayo2_233a344",
+     "red_media": 0.7678571428571429,
+     "red_desvio": 0.04187871214128065,
+     "referencia": "harlow1949_ultimos112",
+     "especie": "mono rhesus",
+     "valor": 0.9,
+     "tipo_valor": "cota_inferior",
+     "comparacion": "especie por encima"
+    },
+    {
+     "tramo": "problemas 383-432 (351-400 de 6 ensayos)",
+     "medida": "ensayo2_351a400",
+     "red_media": 0.776,
+     "red_desvio": 0.008000000000000007,
+     "referencia": "warren1965_rhesus",
+     "especie": "mono rhesus (el mejor de la comparación)",
+     "valor": 0.85,
+     "tipo_valor": "media",
+     "comparacion": "especie por encima"
+    }
+   ],
+   "otras_referencias_humanas": [],
+   "configuracion": {
+    "elegida": "única documentada para esta prueba"
+   }
+  },
+  {
+   "prueba": "reversion_serial",
+   "variante": "simbolos",
+   "perfil": "defecto",
+   "nombre": "Reversión serial: la misma discriminación se invierte muchas veces",
+   "dimension": "flexibilidad",
+   "condicion_entrada": "simbolos",
+   "equivalente": {
+    "valor": false,
+    "motivo": "símbolos en lugar de estímulos percibidos"
+   },
+   "metrica": "errores hasta el criterio (9 de 10) en las últimas 3 reversiones; menos es mejor",
+   "protocolo": "dos símbolos fijos, discriminación hasta 9 aciertos en 10 ensayos (máximo 200 por fase) y 10 reversiones seguidas en una sesión continua, sin aviso; red sin experiencia previa",
+   "desviaciones": [
+    "condición de entrada: símbolos, no estímulos visuales u olfativos",
+    "criterio (9 de 10) y número de reversiones (10) elegidos por la batería: los de los artículos no se pudieron leer",
+    "sin sesiones diarias: una sesión continua"
+   ],
+   "semillas": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "variabilidad": "la semilla cambia el entorno (lados y objeto premiado al empezar) y el Thinker; con la configuración por defecto (sólo DECIR) el Thinker no usa la semilla: el ± es del entorno",
+   "azar": {
+    "valor": 70.41,
+    "derivacion": "errores esperados por fase de quien elige al azar con el mismo criterio y tope de 200 ensayos (cálculo exacto); en el ensayo 2 tras una reversión el azar es 0,5"
+   },
+   "commit": "5890a3562e93",
+   "fuente_resultado": "medicion@5890a3562e93",
+   "segundos": 0.9816319942474365,
+   "estado": "medido",
+   "motivo": "sin referencia humana verificada con la misma métrica: no hay índice normalizado",
+   "red": {
+    "media": 4.0,
+    "desvio": 0.0,
+    "por_semilla": [
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0
+    ],
+    "semillas_identicas": false,
+    "mediana": 4.0,
+    "minimo": 4.0,
+    "maximo": 4.0,
+    "semillas_en_azar": null
+   },
+   "referencia_humana": null,
+   "referencias_animales": [
+    {
+     "id": "bond2007_corvidos",
+     "especie": "tres córvidos (arrendajo piñonero, cascanueces de Clark, charas)",
+     "valor": null,
+     "tipo_valor": "cualitativo",
+     "cita": "Bond, Kamil & Balda (2007), J. Comp. Psychol. 121:372, resumen",
+     "url": "https://digitalcommons.unl.edu/bioscibehavior/20",
+     "verificacion": "primaria",
+     "cualitativo": "las tres especies mejoran con las reversiones sucesivas; el arrendajo piñonero comete menos errores después de cada reversión",
+     "comparacion": "cualitativa"
+    },
+    {
+     "id": "komischke2002_abejas",
+     "especie": "abeja",
+     "valor": null,
+     "tipo_valor": "cualitativo",
+     "cita": "Komischke, Giurfa, Lachnit & Malun (2002), Learn. Mem. 9:122, resumen",
+     "url": "https://scilit.com/publications/a1b379dd1cf90ca1202c296b3cf0f369",
+     "verificacion": "primaria (resumen)",
+     "releida": "2026-11-26",
+     "protocolo": "reversión sucesiva: pares de olores distintos y solapados (A+B-, B+C-, ...), no la misma pareja; condicionamiento del reflejo de extensión de la probóscide",
+     "cualitativo": "grupos con 3, 2, 1 o 0 reversiones previas pasan por una fase final con dos reversiones más; el resumen dice que la experiencia con reversiones parece mejorar el desempeño",
+     "comparacion": "cualitativa"
+    },
+    {
+     "id": "mota2010_abejas",
+     "especie": "abeja",
+     "valor": null,
+     "tipo_valor": "cualitativo",
+     "cita": "Mota & Giurfa (2010), Front. Behav. Neurosci. 4:48, resumen",
+     "url": "https://www.frontiersin.org/articles/10.3389/fnbeh.2010.00048",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "protocolo": "cuatro fases con el mismo par de olores (A+B-, A-B+, A+B-, A-B+), 5 ensayos premiados y 5 sin premio por fase, 111 abejas; reflejo de extensión de la probóscide",
+     "cualitativo": "con reversiones múltiples del mismo par de olores la discriminación y la reversión empeoran de fase en fase: no hay aprender a aprender",
+     "comparacion": "cualitativa"
+    },
+    {
+     "id": "harlow1950_reversion",
+     "especie": "mono rhesus",
+     "valor": null,
+     "tipo_valor": "cualitativo",
+     "cita": "Harlow (1950), resumen de la APA",
+     "url": "https://scilit.com/publications/d5853446e00b40505db0bdeed003ca44",
+     "verificacion": "primaria",
+     "cualitativo": "8 monos hicieron 112 problemas de discriminación con reversión; la cifra del ensayo 2 tras la reversión no se pudo leer",
+     "comparacion": "cualitativa"
+    }
+   ],
+   "referencias_maquinas": [],
+   "indice_normalizado": null,
+   "detalle": {
+    "ensayo2_tras_reversion": {
+     "media": 0.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "errores_discriminacion": {
+     "media": 1.2,
+     "desvio": 0.9797958971132713,
+     "por_semilla": [
+      2.0,
+      2.0,
+      0.0,
+      0.0,
+      2.0
+     ]
+    },
+    "errores_reversion1": {
+     "media": 2.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0
+     ]
+    },
+    "errores_ultimas3": {
+     "media": 4.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      4.0,
+      4.0,
+      4.0,
+      4.0,
+      4.0
+     ]
+    },
+    "fases_al_criterio": {
+     "media": 1.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "mejora_con_reversiones": {
+     "media": 0.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "mejora_errores": {
+     "media": -2.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      -2.0,
+      -2.0,
+      -2.0,
+      -2.0,
+      -2.0
+     ]
+    },
+    "pendiente_errores": {
+     "media": 0.19393939393939383,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.19393939393939383,
+      0.19393939393939383,
+      0.19393939393939383,
+      0.19393939393939383,
+      0.19393939393939383
+     ]
+    },
+    "respuestas_invalidas": {
+     "media": 0.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "_series": {
+     "errores_por_fase": [
+      [
+       2,
+       2,
+       2,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4
+      ],
+      [
+       2,
+       2,
+       2,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4
+      ],
+      [
+       0,
+       2,
+       2,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4
+      ],
+      [
+       0,
+       2,
+       2,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4
+      ],
+      [
+       2,
+       2,
+       2,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4
+      ]
+     ]
+    }
+   },
+   "firmas": {
+    "mejora_con_reversiones": {
+     "descripcion": "menos errores en las últimas reversiones que en la primera (córvidos; las abejas con el mismo par empeoran)",
+     "semillas_con_firma": 0,
+     "semillas": 5
+    }
+   },
+   "curva": [],
+   "otras_referencias_humanas": [],
+   "configuracion": {
+    "elegida": "defecto",
+    "puntajes": {
+     "defecto": {
+      "media": 3.393939393939394,
+      "desvio": 0.08570991287109658,
+      "por_semilla": [
+       3.4545454545454546,
+       3.4545454545454546,
+       3.272727272727273
+      ]
+     },
+     "aprender_a_aprender": {
+      "media": 11.545454545454547,
+      "desvio": 1.8953328207408355,
+      "por_semilla": [
+       14.090909090909092,
+       11.0,
+       9.545454545454545
+      ]
+     }
+    },
+    "criterio": "errores por fase en semillas de validación (menos es mejor)",
+    "semillas": [
+     100,
+     101,
+     102
+    ],
+    "opciones": {
+     "defecto": {},
+     "aprender_a_aprender": {
+      "memory": true,
+      "speak": true,
+      "judge": true,
+      "max_steps": 10,
+      "gate": true,
+      "prev_io": true
+     }
+    },
+    "controles": {
+     "aprender_a_aprender": {
+      "media": 6.066666666666667,
+      "desvio": 2.7276363393971716,
+      "por_semilla": [
+       4.333333333333333,
+       5.666666666666667,
+       11.333333333333334,
+       5.333333333333333,
+       3.6666666666666665
+      ],
+      "semillas": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "detalle": {
+       "ensayo2_tras_reversion": {
+        "media": 0.5999999999999999,
+        "desvio": 0.15491933384829668
+       },
+       "errores_discriminacion": {
+        "media": 29.6,
+        "desvio": 21.443880245888334
+       },
+       "errores_reversion1": {
+        "media": 37.2,
+        "desvio": 28.72211691362599
+       },
+       "errores_ultimas3": {
+        "media": 6.066666666666667,
+        "desvio": 2.7276363393971716
+       },
+       "fases_al_criterio": {
+        "media": 1.0,
+        "desvio": 0.0
+       },
+       "mejora_con_reversiones": {
+        "media": 1.0,
+        "desvio": 0.0
+       },
+       "mejora_errores": {
+        "media": 31.133333333333333,
+        "desvio": 27.021472942828265
+       },
+       "pendiente_errores": {
+        "media": -1.8860606060606053,
+        "desvio": 1.1544994821038868
+       },
+       "respuestas_invalidas": {
+        "media": 0.10354369550561442,
+        "desvio": 0.01027757448766204
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "prueba": "inferencia_transitiva_5",
+   "variante": "simbolos",
+   "perfil": "defecto",
+   "nombre": "Inferencia transitiva, serie de 5 (A+B-, B+C-, C+D-, D+E-; prueba BD sin refuerzo)",
+   "dimension": "razonamiento_relacional",
+   "condicion_entrada": "simbolos",
+   "equivalente": {
+    "valor": false,
+    "motivo": "símbolos en lugar de estímulos visuales"
+   },
+   "metrica": "proporción de elecciones de B en el par BD (12 pruebas sin refuerzo por semilla)",
+   "protocolo": "sesiones de 10 presentaciones de cada par adyacente hasta 80 % en cada par (máximo 125); después 6 sesiones con 2 pruebas BD intercaladas",
+   "desviaciones": [
+    "una respuesta que no es ninguno de los dos ítems cuenta como error (el animal no tiene esa opción); se informa también la proporción entre las respuestas válidas",
+    "condición de entrada: símbolos con identidad perfecta, no figuras vistas (palomas: estímulos visuales en teclas; personas: polígonos o figuras en un juego de computadora)",
+    "con dos opciones el objetivo equivale a la recompensa; la red recibe el objetivo",
+    "la prueba sin refuerzo se hace sobre una copia congelada de la red, sin exploración",
+    "largo de la sesión (10 por par) elegido por la batería: el del artículo no se leyó"
+   ],
+   "semillas": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "variabilidad": "la semilla cambia qué símbolo ocupa cada lugar del orden, el orden de los ensayos y el Thinker (con la configuración por defecto, sólo el entorno)",
+   "azar": {
+    "valor": 0.5,
+    "derivacion": "elección entre dos"
+   },
+   "commit": "5890a3562e93",
+   "fuente_resultado": "medicion@5890a3562e93",
+   "segundos": 2.8931825160980225,
+   "estado": "medido",
+   "motivo": "sin referencia humana verificada con la misma métrica: no hay índice normalizado",
+   "red": {
+    "media": 0.5,
+    "desvio": 0.5,
+    "por_semilla": [
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0
+    ],
+    "semillas_identicas": false,
+    "mediana": 0.5,
+    "minimo": 0.0,
+    "maximo": 1.0,
+    "semillas_en_azar": 4
+   },
+   "referencia_humana": null,
+   "referencias_animales": [
+    {
+     "id": "vonfersen1991_palomas",
+     "especie": "paloma",
+     "valor": 0.875,
+     "tipo_valor": "media",
+     "n": 4,
+     "cita": "von Fersen, Wynne, Delius & Staddon (1991), J. Exp. Psychol. Anim. Behav. Process. 17:334",
+     "url": "https://kops.uni-konstanz.de/server/api/core/bitstreams/6fc63c82-72a2-4131-863e-84308a0f09ab/content",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "protocolo": "4 palomas que llegaron a 80 % o más en los pares de premisa tras 125 sesiones; 12 presentaciones sin refuerzo del par BD por paloma",
+     "par": "BD, serie de 5",
+     "medida_red": "puntaje",
+     "valor_red": 0.5,
+     "comparacion": "a la par"
+    },
+    {
+     "id": "benard2004_abejas",
+     "especie": "abeja",
+     "valor": 0.5,
+     "tipo_valor": "cualitativo",
+     "cita": "Benard & Giurfa (2004), Learn. Mem. 11:328, resumen",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC419736",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "cualitativo": "en el par BD la primera elección favorece a D (prueba binomial, p = 0,01) y las elecciones acumuladas no difieren de 50 %; prefieren A sobre E: no hay inferencia transitiva, pesa el último par entrenado (D+E-)",
+     "par": "BD, serie de 5",
+     "medida_red": "puntaje",
+     "valor_red": 0.5,
+     "comparacion": "a la par"
+    },
+    {
+     "id": "tibbetts2019_avispas",
+     "especie": "avispa papelera (Polistes dominula y P. metricus)",
+     "valor": null,
+     "tipo_valor": "cualitativo",
+     "cita": "Tibbetts, Agudelo, Pandit & Riojas (2019), Biol. Lett. 15:20190015",
+     "url": "https://ameisenhaltung.de/attachment/6256-rsbl-2019-0015-pdf",
+     "verificacion": "primaria",
+     "cualitativo": "eligen B más que D: t(22) = 8,5 y t(16) = 4,12 contra 50 %, p <= 0,001; las medias sólo están en la figura 2",
+     "par": "BD, serie de 5",
+     "comparacion": "cualitativa"
+    }
+   ],
+   "referencias_maquinas": [],
+   "indice_normalizado": null,
+   "detalle": {
+    "eleccion_A_en_AE": {
+     "media": 0.25,
+     "desvio": 0.4330127018922193,
+     "por_semilla": [
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    "eleccion_B_en_BD": {
+     "media": 0.5,
+     "desvio": 0.5,
+     "por_semilla": [
+      0.0,
+      1.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      1.0
+     ]
+    },
+    "eleccion_B_entre_validas": {
+     "media": 0.6666666666666666,
+     "desvio": 0.4714045207910317,
+     "por_semilla": [
+      0.0,
+      1.0,
+      0.0,
+      1.0,
+      null,
+      null,
+      1.0,
+      1.0
+     ]
+    },
+    "llego_al_criterio": {
+     "media": 1.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "premisas_ultimas10": {
+     "media": 0.83125,
+     "desvio": 0.024206145913796374,
+     "por_semilla": [
+      0.8500000000000001,
+      0.8500000000000001,
+      0.8500000000000001,
+      0.8,
+      0.8500000000000001,
+      0.8,
+      0.8,
+      0.8500000000000001
+     ]
+    },
+    "sesiones_al_criterio": {
+     "media": 1.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "validas_BD": {
+     "media": 0.75,
+     "desvio": 0.4330127018922193,
+     "por_semilla": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "firmas": {},
+   "curva": [],
+   "otras_referencias_humanas": [],
+   "configuracion": {
+    "elegida": "defecto",
+    "puntajes": {
+     "defecto": {
+      "media": 0.8333333333333334,
+      "desvio": 0.023570226039551608,
+      "por_semilla": [
+       0.8,
+       0.8500000000000001,
+       0.8500000000000001
+      ]
+     },
+     "aprender_a_aprender": {
+      "media": 0.47333333333333333,
+      "desvio": 0.017360555546666375,
+      "por_semilla": [
+       0.4725,
+       0.4525,
+       0.495
+      ]
+     }
+    },
+    "criterio": "exactitud en los pares entrenados al final del entrenamiento (semillas de validación)",
+    "semillas": [
+     100,
+     101,
+     102
+    ],
+    "opciones": {
+     "defecto": {},
+     "aprender_a_aprender": {
+      "memory": true,
+      "speak": true,
+      "judge": true,
+      "max_steps": 10,
+      "gate": true,
+      "prev_io": true
+     }
+    },
+    "controles": {
+     "aprender_a_aprender": {
+      "media": 0.3333333333333333,
+      "desvio": 0.11023963796102461,
+      "por_semilla": [
+       0.3333333333333333,
+       0.3333333333333333,
+       0.5,
+       0.25,
+       0.25,
+       0.3333333333333333,
+       0.16666666666666666,
+       0.5
+      ],
+      "semillas": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "detalle": {
+       "eleccion_A_en_AE": {
+        "media": 0.5520833333333334,
+        "desvio": 0.20385818532063466
+       },
+       "eleccion_B_en_BD": {
+        "media": 0.3333333333333333,
+        "desvio": 0.11023963796102461
+       },
+       "eleccion_B_entre_validas": {
+        "media": 0.3333333333333333,
+        "desvio": 0.11023963796102461
+       },
+       "llego_al_criterio": {
+        "media": 0.0,
+        "desvio": 0.0
+       },
+       "premisas_ultimas10": {
+        "media": 0.5059375,
+        "desvio": 0.05763486222547948
+       },
+       "sesiones_al_criterio": {
+        "media": 125.0,
+        "desvio": 0.0
+       },
+       "validas_BD": {
+        "media": 1.0,
+        "desvio": 0.0
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "prueba": "inferencia_transitiva_7",
+   "variante": "simbolos",
+   "perfil": "defecto",
+   "nombre": "Inferencia transitiva, serie de 7: efecto de distancia simbólica",
+   "dimension": "razonamiento_relacional",
+   "condicion_entrada": "simbolos",
+   "equivalente": {
+    "valor": false,
+    "motivo": "símbolos en lugar de fotografías"
+   },
+   "metrica": "exactitud en la fase 3 (los 21 pares, con premio); el efecto de distancia es la firma",
+   "protocolo": "una sesión con la lista de 7: FG 20 ensayos, adyacentes y pares con F o G 150, los 21 pares 210",
+   "desviaciones": [
+    "una respuesta que no es ninguno de los dos ítems cuenta como error (el animal no tiene esa opción); se informa también la proporción entre las respuestas válidas",
+    "condición de entrada: símbolos con identidad perfecta, no figuras vistas (palomas: estímulos visuales en teclas; personas: polígonos o figuras en un juego de computadora)",
+    "una sesión, como las personas; los monos tuvieron decenas de sesiones con listas nuevas"
+   ],
+   "semillas": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "variabilidad": "la semilla cambia la lista, los pares sorteados en cada fase y el Thinker (con la configuración por defecto, sólo el entorno)",
+   "azar": {
+    "valor": 0.5,
+    "derivacion": "elección entre dos"
+   },
+   "commit": "5890a3562e93",
+   "fuente_resultado": "medicion@5890a3562e93",
+   "segundos": 3.782417058944702,
+   "estado": "medido",
+   "motivo": "sin referencia humana verificada con la misma métrica: no hay índice normalizado",
+   "red": {
+    "media": 0.9607142857142856,
+    "desvio": 0.011104022682248593,
+    "por_semilla": [
+     0.9428571428571428,
+     0.9619047619047619,
+     0.9619047619047619,
+     0.9619047619047619,
+     0.9714285714285714,
+     0.9523809523809523,
+     0.9523809523809523,
+     0.9809523809523809
+    ],
+    "semillas_identicas": false,
+    "mediana": 0.9619047619047619,
+    "minimo": 0.9428571428571428,
+    "maximo": 0.9809523809523809,
+    "semillas_en_azar": 0
+   },
+   "referencia_humana": {
+    "id": "jensen2017_humanos",
+    "especie": "humano adulto",
+    "valor": null,
+    "tipo_valor": "cualitativo",
+    "cita": "Jensen, Alkan, Muñoz, Ferrera & Terrace (2017), J. Comp. Psychol., «Transitive inference in humans and rhesus macaques after massed training of the last two list items»",
+    "url": "https://psychology.columbia.edu/sites/default/files/content/2017-13232-001.pdf",
+    "verificacion": "primaria",
+    "releida": "2026-11-26",
+    "nota": "las exactitudes por par y por distancia sólo están en figuras",
+    "cualitativo": "33 estudiantes sin experiencia, una sesión con lista de 7: el efecto de distancia simbólica no se ve en la exactitud; el efecto del ítem terminal es marcado (sobre todo en AB)",
+    "comparacion": "cualitativa"
+   },
+   "referencias_animales": [
+    {
+     "id": "jensen2017_rhesus",
+     "especie": "mono rhesus",
+     "valor": null,
+     "tipo_valor": "cualitativo",
+     "cita": "Jensen et al. (2017), J. Comp. Psychol., ídem",
+     "url": "https://psychology.columbia.edu/sites/default/files/content/2017-13232-001.pdf",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "nota": "las exactitudes sólo están en figuras",
+     "cualitativo": "3 monos, lista nueva de 7 en cada sesión: efecto de distancia simbólica en la exactitud (distancia 1 la más baja, 5 la más alta), descrito sin cifras en el texto",
+     "comparacion": "cualitativa"
+    }
+   ],
+   "referencias_maquinas": [
+    {
+     "id": "jensen2015_q",
+     "sistema": "Q-learning (error de predicción de recompensa)",
+     "valor": 0.5,
+     "tipo_valor": "cualitativo",
+     "cita": "Jensen, Muñoz, Alkan, Ferrera & Terrace (2015), PLoS Comput. Biol. 11:e1004523, resumen",
+     "url": "https://doaj.org/article/8ac934abb3ae4b62bc89af239dcb9b0d",
+     "verificacion": "primaria",
+     "nota": "es el único de los comparados que no supera el azar en los pares críticos",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    }
+   ],
+   "indice_normalizado": null,
+   "detalle": {
+    "adyacentes_por_debajo": {
+     "media": 0.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "distancia_1": {
+     "media": 1.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "distancia_2": {
+     "media": 0.916212824901403,
+     "desvio": 0.0282780390109765,
+     "por_semilla": [
+      0.8723404255319149,
+      0.9259259259259259,
+      0.92,
+      0.9365079365079365,
+      0.9272727272727272,
+      0.8695652173913043,
+      0.9215686274509803,
+      0.9565217391304348
+     ]
+    },
+    "distancia_3": {
+     "media": 0.9235277214709745,
+     "desvio": 0.022847849858896718,
+     "por_semilla": [
+      0.9024390243902439,
+      0.9215686274509803,
+      0.8947368421052632,
+      0.9393939393939394,
+      0.9285714285714286,
+      0.9512195121951219,
+      0.8947368421052632,
+      0.9555555555555556
+     ]
+    },
+    "distancia_4": {
+     "media": 0.9705352520007692,
+     "desvio": 0.02975827239256255,
+     "por_semilla": [
+      0.9444444444444444,
+      1.0,
+      1.0,
+      0.9459459459459459,
+      1.0,
+      0.9428571428571428,
+      0.9310344827586207,
+      1.0
+     ]
+    },
+    "distancia_5": {
+     "media": 1.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "distancia_6": {
+     "media": 1.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "efecto_distancia": {
+     "media": 1.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "exactitud_fase3": {
+     "media": 0.9607142857142856,
+     "desvio": 0.011104022682248593,
+     "por_semilla": [
+      0.9428571428571428,
+      0.9619047619047619,
+      0.9619047619047619,
+      0.9619047619047619,
+      0.9714285714285714,
+      0.9523809523809523,
+      0.9523809523809523,
+      0.9809523809523809
+     ]
+    },
+    "pendiente_distancia": {
+     "media": 0.008524830166445282,
+     "desvio": 0.0022968852236409884,
+     "por_semilla": [
+      0.012142404098812983,
+      0.008590102707749734,
+      0.00986466165413533,
+      0.005629377057948506,
+      0.00827458256029683,
+      0.010941199385374462,
+      0.007759764522869031,
+      0.004996549344375376
+     ]
+    },
+    "primera_vez_no_vistos": {
+     "media": 0.3125,
+     "desvio": 0.1943203969393503,
+     "por_semilla": [
+      0.0,
+      0.3333333333333333,
+      0.3333333333333333,
+      0.3333333333333333,
+      0.5,
+      0.16666666666666666,
+      0.16666666666666666,
+      0.6666666666666666
+     ]
+    },
+    "primera_vez_validas": {
+     "media": 0.7083333333333333,
+     "desvio": 0.13819269959814168,
+     "por_semilla": [
+      1.0,
+      0.6666666666666666,
+      0.5,
+      0.6666666666666666,
+      0.8333333333333334,
+      0.6666666666666666,
+      0.6666666666666666,
+      0.6666666666666666
+     ]
+    },
+    "validas_fase3": {
+     "media": 0.9833333333333334,
+     "desvio": 0.007896725691322394,
+     "por_semilla": [
+      1.0,
+      0.9809523809523809,
+      0.9714285714285714,
+      0.9809523809523809,
+      0.9904761904761905,
+      0.9809523809523809,
+      0.9809523809523809,
+      0.9809523809523809
+     ]
+    },
+    "_series": {
+     "exactitud_por_distancia": [
+      [
+       1.0,
+       0.8723404255319149,
+       0.9024390243902439,
+       0.9444444444444444,
+       1.0,
+       1.0
+      ],
+      [
+       1.0,
+       0.9259259259259259,
+       0.9215686274509803,
+       1.0,
+       1.0,
+       1.0
+      ],
+      [
+       1.0,
+       0.92,
+       0.8947368421052632,
+       1.0,
+       1.0,
+       1.0
+      ],
+      [
+       1.0,
+       0.9365079365079365,
+       0.9393939393939394,
+       0.9459459459459459,
+       1.0,
+       1.0
+      ],
+      [
+       1.0,
+       0.9272727272727272,
+       0.9285714285714286,
+       1.0,
+       1.0,
+       1.0
+      ],
+      [
+       1.0,
+       0.8695652173913043,
+       0.9512195121951219,
+       0.9428571428571428,
+       1.0,
+       1.0
+      ],
+      [
+       1.0,
+       0.9215686274509803,
+       0.8947368421052632,
+       0.9310344827586207,
+       1.0,
+       1.0
+      ],
+      [
+       1.0,
+       0.9565217391304348,
+       0.9555555555555556,
+       1.0,
+       1.0,
+       1.0
+      ]
+     ]
+    }
+   },
+   "firmas": {
+    "efecto_distancia": {
+     "descripcion": "pendiente positiva de la exactitud contra la distancia simbólica (monos rhesus sí; personas: no se ve en la exactitud, Jensen et al. 2017)",
+     "semillas_con_firma": 8,
+     "semillas": 8
+    },
+    "adyacentes_por_debajo": {
+     "descripcion": "los pares adyacentes con menos exactitud que los no adyacentes, como describe Jensen et al. (2017) el efecto de distancia (firma agregada después de ver que la pendiente sola no distingue un techo)",
+     "semillas_con_firma": 0,
+     "semillas": 8
+    }
+   },
+   "curva": [],
+   "otras_referencias_humanas": [],
+   "configuracion": {
+    "elegida": "defecto",
+    "puntajes": {
+     "defecto": {
+      "media": 1.0,
+      "desvio": 0.0,
+      "por_semilla": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "aprender_a_aprender": {
+      "media": 0.41333333333333333,
+      "desvio": 0.02494438257849294,
+      "por_semilla": [
+       0.42,
+       0.38,
+       0.44
+      ]
+     }
+    },
+    "criterio": "exactitud en los pares entrenados al final del entrenamiento (semillas de validación)",
+    "semillas": [
+     100,
+     101,
+     102
+    ],
+    "opciones": {
+     "defecto": {},
+     "aprender_a_aprender": {
+      "memory": true,
+      "speak": true,
+      "judge": true,
+      "max_steps": 10,
+      "gate": true,
+      "prev_io": true
+     }
+    },
+    "controles": {
+     "aprender_a_aprender": {
+      "media": 0.45476190476190476,
+      "desvio": 0.019777675864090658,
+      "por_semilla": [
+       0.45714285714285713,
+       0.48095238095238096,
+       0.4380952380952381,
+       0.44285714285714284,
+       0.49047619047619045,
+       0.44761904761904764,
+       0.4523809523809524,
+       0.42857142857142855
+      ],
+      "semillas": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "detalle": {
+       "adyacentes_por_debajo": {
+        "media": 0.5,
+        "desvio": 0.5
+       },
+       "distancia_1": {
+        "media": 0.4526611877624629,
+        "desvio": 0.043573792517875506
+       },
+       "distancia_2": {
+        "media": 0.4773590817390132,
+        "desvio": 0.0398522828999389
+       },
+       "distancia_3": {
+        "media": 0.394843398031403,
+        "desvio": 0.05733585434388529
+       },
+       "distancia_4": {
+        "media": 0.5148941870655233,
+        "desvio": 0.0889232836531244
+       },
+       "distancia_5": {
+        "media": 0.4380079929128842,
+        "desvio": 0.07994310842033629
+       },
+       "distancia_6": {
+        "media": 0.40665202852702853,
+        "desvio": 0.1823915972279053
+       },
+       "efecto_distancia": {
+        "media": 0.375,
+        "desvio": 0.4841229182759271
+       },
+       "exactitud_fase3": {
+        "media": 0.45476190476190476,
+        "desvio": 0.019777675864090658
+       },
+       "pendiente_distancia": {
+        "media": -0.006515664960612526,
+        "desvio": 0.026324415633349238
+       },
+       "primera_vez_no_vistos": {
+        "media": 0.5,
+        "desvio": 0.16666666666666669
+       },
+       "primera_vez_validas": {
+        "media": 0.875,
+        "desvio": 0.13819269959814168
+       },
+       "validas_fase3": {
+        "media": 0.8904761904761904,
+        "desvio": 0.015612948867385706
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "prueba": "mnist",
+   "variante": "depth2",
+   "perfil": "defecto",
+   "nombre": "MNIST: clasificación de dígitos manuscritos",
+   "dimension": "percepcion",
+   "condicion_entrada": "imagenes",
+   "equivalente": {
+    "valor": true,
+    "motivo": "la red y las personas ven las mismas imágenes de 28 x 28"
+   },
+   "metrica": "exactitud en el test de 10 000 (tocado una vez)",
+   "protocolo": "exp_vision depth2: una pasada en línea por 55 000 imágenes de entrenamiento en el orden de la semilla; hiperparámetros elegidos en validación (últimas 5 000)",
+   "desviaciones": [
+    "la red ve cada imagen de entrenamiento una sola vez, en línea; las personas no entrenan con el conjunto: reconocen con su experiencia previa",
+    "MNIST: la referencia humana es una estimación de 0,2 % de error que no se midió sobre todo el test (Keysers 2007, citando a Simard et al. 1993)"
+   ],
+   "semillas": [
+    0,
+    1,
+    2
+   ],
+   "variabilidad": "la semilla de exp_vision cambia el orden de las 55 000 imágenes y la semilla de la red; el test es siempre el mismo",
+   "azar": {
+    "valor": 0.1,
+    "derivacion": "10 clases balanceadas"
+   },
+   "commit": "6128169",
+   "fuente_resultado": "v0.3-dev@6128169: /home/claude/wt/orquesta3/results/mnist_final_summary.csv",
+   "segundos": 0.0,
+   "estado": "ingerido",
+   "motivo": "",
+   "red": {
+    "media": 0.9885999999999999,
+    "desvio": 0.000993310961716751,
+    "por_semilla": [
+     0.9894,
+     0.9892,
+     0.9872
+    ],
+    "semillas_identicas": false,
+    "mediana": 0.9892,
+    "minimo": 0.9872,
+    "maximo": 0.9894,
+    "semillas_en_azar": 0
+   },
+   "referencia_humana": {
+    "id": "keysers2007_humano",
+    "especie": "humano adulto",
+    "valor": 0.998,
+    "tipo_valor": "aproximado",
+    "cita": "Keysers (2007), arXiv:0710.2231, que cita a Simard, LeCun & Denker (1993), NIPS 5:50-58 (su referencia 27)",
+    "url": "https://www.arxiv.org/pdf/0710.2231",
+    "verificacion": "secundaria",
+    "releida": "2026-11-26",
+    "nota": "error humano estimado en alrededor de 0,2 %, «aunque no se determinó para todo el test»; no se pudo leer la fuente original",
+    "medida_red": "puntaje",
+    "valor_red": 0.9885999999999999,
+    "comparacion": "especie por encima",
+    "referencia_del_indice": true
+   },
+   "referencias_animales": [],
+   "referencias_maquinas": [],
+   "indice_normalizado": {
+    "contra": "keysers2007_humano",
+    "min": 0.989532293986637,
+    "max": 0.989532293986637,
+    "media": 0.989532293986637,
+    "desvio": 0.0011061369284150822,
+    "por_semilla": [
+     0.9904231625835189,
+     0.9902004454342984,
+     0.9879732739420936
+    ],
+    "por_semilla_min": null,
+    "por_semilla_max": null,
+    "referencia": 0.998,
+    "tipo_valor": "aproximado"
+   },
+   "detalle": {
+    "imagenes_entrenamiento": {
+     "media": 55000.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      55000.0,
+      55000.0,
+      55000.0
+     ]
+    },
+    "test_desplazamiento3": {
+     "media": 0.5441333333333334,
+     "desvio": 0.010530379332620835,
+     "por_semilla": [
+      0.5548,
+      0.5298,
+      0.5478
+     ]
+    },
+    "test_oclusion": {
+     "media": 0.8681333333333333,
+     "desvio": 0.005084180257316685,
+     "por_semilla": [
+      0.8688,
+      0.874,
+      0.8616
+     ]
+    },
+    "test_ruido": {
+     "media": 0.9811333333333333,
+     "desvio": 0.0015860503004493894,
+     "por_semilla": [
+      0.9828,
+      0.9816,
+      0.979
+     ]
+    },
+    "validacion": {
+     "media": 0.9896666666666666,
+     "desvio": 0.000524933858267448,
+     "por_semilla": [
+      0.9904,
+      0.9894,
+      0.9892
+     ]
+    }
+   },
+   "firmas": {},
+   "curva": [],
+   "otras_referencias_humanas": []
+  },
+  {
+   "prueba": "mnist",
+   "variante": "depth3",
+   "perfil": "defecto",
+   "nombre": "MNIST: clasificación de dígitos manuscritos",
+   "dimension": "percepcion",
+   "condicion_entrada": "imagenes",
+   "equivalente": {
+    "valor": true,
+    "motivo": "la red y las personas ven las mismas imágenes de 28 x 28"
+   },
+   "metrica": "exactitud en el test de 10 000 (tocado una vez)",
+   "protocolo": "exp_vision depth3: una pasada en línea por 55 000 imágenes de entrenamiento en el orden de la semilla; hiperparámetros elegidos en validación (últimas 5 000)",
+   "desviaciones": [
+    "la red ve cada imagen de entrenamiento una sola vez, en línea; las personas no entrenan con el conjunto: reconocen con su experiencia previa",
+    "MNIST: la referencia humana es una estimación de 0,2 % de error que no se midió sobre todo el test (Keysers 2007, citando a Simard et al. 1993)"
+   ],
+   "semillas": [
+    0,
+    1,
+    2
+   ],
+   "variabilidad": "la semilla de exp_vision cambia el orden de las 55 000 imágenes y la semilla de la red; el test es siempre el mismo",
+   "azar": {
+    "valor": 0.1,
+    "derivacion": "10 clases balanceadas"
+   },
+   "commit": "6128169",
+   "fuente_resultado": "v0.3-dev@6128169: /home/claude/wt/orquesta3/results/mnist_final_summary.csv",
+   "segundos": 0.0,
+   "estado": "ingerido",
+   "motivo": "",
+   "red": {
+    "media": 0.9897666666666667,
+    "desvio": 0.0005436502143433287,
+    "por_semilla": [
+     0.9901,
+     0.9902,
+     0.989
+    ],
+    "semillas_identicas": false,
+    "mediana": 0.9901,
+    "minimo": 0.989,
+    "maximo": 0.9902,
+    "semillas_en_azar": 0
+   },
+   "referencia_humana": {
+    "id": "keysers2007_humano",
+    "especie": "humano adulto",
+    "valor": 0.998,
+    "tipo_valor": "aproximado",
+    "cita": "Keysers (2007), arXiv:0710.2231, que cita a Simard, LeCun & Denker (1993), NIPS 5:50-58 (su referencia 27)",
+    "url": "https://www.arxiv.org/pdf/0710.2231",
+    "verificacion": "secundaria",
+    "releida": "2026-11-26",
+    "nota": "error humano estimado en alrededor de 0,2 %, «aunque no se determinó para todo el test»; no se pudo leer la fuente original",
+    "medida_red": "puntaje",
+    "valor_red": 0.9897666666666667,
+    "comparacion": "especie por encima",
+    "referencia_del_indice": true
+   },
+   "referencias_animales": [],
+   "referencias_maquinas": [],
+   "indice_normalizado": {
+    "contra": "keysers2007_humano",
+    "min": 0.9908314773570899,
+    "max": 0.9908314773570899,
+    "media": 0.9908314773570899,
+    "desvio": 0.0006054011295582898,
+    "por_semilla": [
+     0.9912026726057906,
+     0.9913140311804008,
+     0.9899777282850779
+    ],
+    "por_semilla_min": null,
+    "por_semilla_max": null,
+    "referencia": 0.998,
+    "tipo_valor": "aproximado"
+   },
+   "detalle": {
+    "imagenes_entrenamiento": {
+     "media": 55000.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      55000.0,
+      55000.0,
+      55000.0
+     ]
+    },
+    "test_desplazamiento3": {
+     "media": 0.6389333333333332,
+     "desvio": 0.01117178986952804,
+     "por_semilla": [
+      0.6492,
+      0.6234,
+      0.6442
+     ]
+    },
+    "test_oclusion": {
+     "media": 0.8491333333333334,
+     "desvio": 0.0075017035102405575,
+     "por_semilla": [
+      0.8424,
+      0.8596,
+      0.8454
+     ]
+    },
+    "test_ruido": {
+     "media": 0.9837333333333333,
+     "desvio": 0.0017913371790059325,
+     "por_semilla": [
+      0.985,
+      0.985,
+      0.9812
+     ]
+    },
+    "validacion": {
+     "media": 0.9905333333333334,
+     "desvio": 0.0011813363431112643,
+     "por_semilla": [
+      0.9922,
+      0.9898,
+      0.9896
+     ]
+    }
+   },
+   "firmas": {},
+   "curva": [],
+   "otras_referencias_humanas": []
+  },
+  {
+   "prueba": "fashion_mnist",
+   "variante": "depth2",
+   "perfil": "defecto",
+   "nombre": "Fashion-MNIST: clasificación de prendas",
+   "dimension": "percepcion",
+   "condicion_entrada": "imagenes",
+   "equivalente": {
+    "valor": true,
+    "motivo": "la red y las personas ven las mismas imágenes de 28 x 28"
+   },
+   "metrica": "exactitud en el test de 10 000 (tocado una vez)",
+   "protocolo": "exp_vision depth2: una pasada en línea por 55 000 imágenes de entrenamiento en el orden de la semilla; hiperparámetros elegidos en validación (últimas 5 000)",
+   "desviaciones": [
+    "la red ve cada imagen de entrenamiento una sola vez, en línea; las personas no entrenan con el conjunto: reconocen con su experiencia previa",
+    "Fashion: 1 000 imágenes al azar del test, 3 etiquetas por imagen y voto mayoritario; los mantenedores no verificaron esa fila"
+   ],
+   "semillas": [
+    0,
+    1,
+    2
+   ],
+   "variabilidad": "la semilla de exp_vision cambia el orden de las 55 000 imágenes y la semilla de la red; el test es siempre el mismo",
+   "azar": {
+    "valor": 0.1,
+    "derivacion": "10 clases balanceadas"
+   },
+   "commit": "6128169",
+   "fuente_resultado": "v0.3-dev@6128169: /home/claude/wt/orquesta3/results/fashion_final_summary.csv",
+   "segundos": 0.0,
+   "estado": "ingerido",
+   "motivo": "",
+   "red": {
+    "media": 0.8952666666666667,
+    "desvio": 0.003704351795148798,
+    "por_semilla": [
+     0.8971,
+     0.8986,
+     0.8901
+    ],
+    "semillas_identicas": false,
+    "mediana": 0.8971,
+    "minimo": 0.8901,
+    "maximo": 0.8986,
+    "semillas_en_azar": 0
+   },
+   "referencia_humana": {
+    "id": "zalando_humano",
+    "especie": "humano adulto sin experiencia en moda",
+    "valor": 0.835,
+    "tipo_valor": "media",
+    "cita": "tabla de benchmark del README de Fashion-MNIST (fila «Human Performance»)",
+    "url": "https://github.com/zalandoresearch/fashion-mnist",
+    "verificacion": "primaria",
+    "releida": "2026-11-26",
+    "protocolo": "evaluación colaborativa: 1 000 imágenes de test al azar, 3 etiquetas por imagen, voto mayoritario",
+    "nota": "los mantenedores avisan que no comprobaron los resultados enviados a esa tabla; el humano ve la misma imagen de 28 x 28 que la red",
+    "medida_red": "puntaje",
+    "valor_red": 0.8952666666666667,
+    "comparacion": "especie por debajo",
+    "referencia_del_indice": true
+   },
+   "referencias_animales": [],
+   "referencias_maquinas": [],
+   "indice_normalizado": {
+    "contra": "zalando_humano",
+    "min": 1.0819954648526078,
+    "max": 1.0819954648526078,
+    "media": 1.0819954648526078,
+    "desvio": 0.0050399344151683765,
+    "por_semilla": [
+     1.0844897959183675,
+     1.0865306122448979,
+     1.074965986394558
+    ],
+    "por_semilla_min": null,
+    "por_semilla_max": null,
+    "referencia": 0.835,
+    "tipo_valor": "media"
+   },
+   "detalle": {
+    "imagenes_entrenamiento": {
+     "media": 55000.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      55000.0,
+      55000.0,
+      55000.0
+     ]
+    },
+    "test_desplazamiento3": {
+     "media": 0.5113333333333333,
+     "desvio": 0.002719477073916128,
+     "por_semilla": [
+      0.514,
+      0.5076,
+      0.5124
+     ]
+    },
+    "test_oclusion": {
+     "media": 0.8399333333333333,
+     "desvio": 0.005367391255432096,
+     "por_semilla": [
+      0.8388,
+      0.847,
+      0.834
+     ]
+    },
+    "test_ruido": {
+     "media": 0.8485333333333333,
+     "desvio": 0.007923523346480513,
+     "por_semilla": [
+      0.8374,
+      0.853,
+      0.8552
+     ]
+    },
+    "validacion": {
+     "media": 0.8967999999999999,
+     "desvio": 0.0021969676071045786,
+     "por_semilla": [
+      0.8998,
+      0.896,
+      0.8946
+     ]
+    }
+   },
+   "firmas": {},
+   "curva": [],
+   "otras_referencias_humanas": []
+  },
+  {
+   "prueba": "fashion_mnist",
+   "variante": "depth3",
+   "perfil": "defecto",
+   "nombre": "Fashion-MNIST: clasificación de prendas",
+   "dimension": "percepcion",
+   "condicion_entrada": "imagenes",
+   "equivalente": {
+    "valor": true,
+    "motivo": "la red y las personas ven las mismas imágenes de 28 x 28"
+   },
+   "metrica": "exactitud en el test de 10 000 (tocado una vez)",
+   "protocolo": "exp_vision depth3: una pasada en línea por 55 000 imágenes de entrenamiento en el orden de la semilla; hiperparámetros elegidos en validación (últimas 5 000)",
+   "desviaciones": [
+    "la red ve cada imagen de entrenamiento una sola vez, en línea; las personas no entrenan con el conjunto: reconocen con su experiencia previa",
+    "Fashion: 1 000 imágenes al azar del test, 3 etiquetas por imagen y voto mayoritario; los mantenedores no verificaron esa fila"
+   ],
+   "semillas": [
+    0,
+    1,
+    2
+   ],
+   "variabilidad": "la semilla de exp_vision cambia el orden de las 55 000 imágenes y la semilla de la red; el test es siempre el mismo",
+   "azar": {
+    "valor": 0.1,
+    "derivacion": "10 clases balanceadas"
+   },
+   "commit": "6128169",
+   "fuente_resultado": "v0.3-dev@6128169: /home/claude/wt/orquesta3/results/fashion_final_summary.csv",
+   "segundos": 0.0,
+   "estado": "ingerido",
+   "motivo": "",
+   "red": {
+    "media": 0.8943666666666666,
+    "desvio": 0.0030136725472788895,
+    "por_semilla": [
+     0.895,
+     0.8977,
+     0.8904
+    ],
+    "semillas_identicas": false,
+    "mediana": 0.895,
+    "minimo": 0.8904,
+    "maximo": 0.8977,
+    "semillas_en_azar": 0
+   },
+   "referencia_humana": {
+    "id": "zalando_humano",
+    "especie": "humano adulto sin experiencia en moda",
+    "valor": 0.835,
+    "tipo_valor": "media",
+    "cita": "tabla de benchmark del README de Fashion-MNIST (fila «Human Performance»)",
+    "url": "https://github.com/zalandoresearch/fashion-mnist",
+    "verificacion": "primaria",
+    "releida": "2026-11-26",
+    "protocolo": "evaluación colaborativa: 1 000 imágenes de test al azar, 3 etiquetas por imagen, voto mayoritario",
+    "nota": "los mantenedores avisan que no comprobaron los resultados enviados a esa tabla; el humano ve la misma imagen de 28 x 28 que la red",
+    "medida_red": "puntaje",
+    "valor_red": 0.8943666666666666,
+    "comparacion": "especie por debajo",
+    "referencia_del_indice": true
+   },
+   "referencias_animales": [],
+   "referencias_maquinas": [],
+   "indice_normalizado": {
+    "contra": "zalando_humano",
+    "min": 1.0807709750566896,
+    "max": 1.0807709750566896,
+    "media": 1.0807709750566896,
+    "desvio": 0.004100234758202605,
+    "por_semilla": [
+     1.0816326530612246,
+     1.0853061224489797,
+     1.0753741496598639
+    ],
+    "por_semilla_min": null,
+    "por_semilla_max": null,
+    "referencia": 0.835,
+    "tipo_valor": "media"
+   },
+   "detalle": {
+    "imagenes_entrenamiento": {
+     "media": 55000.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      55000.0,
+      55000.0,
+      55000.0
+     ]
+    },
+    "test_desplazamiento3": {
+     "media": 0.5122666666666666,
+     "desvio": 0.0045087569117095855,
+     "por_semilla": [
+      0.517,
+      0.5062,
+      0.5136
+     ]
+    },
+    "test_oclusion": {
+     "media": 0.8383333333333334,
+     "desvio": 0.005319983291535997,
+     "por_semilla": [
+      0.8354,
+      0.8458,
+      0.8338
+     ]
+    },
+    "test_ruido": {
+     "media": 0.8492666666666667,
+     "desvio": 0.006462885492478513,
+     "por_semilla": [
+      0.8402,
+      0.8528,
+      0.8548
+     ]
+    },
+    "validacion": {
+     "media": 0.8957333333333334,
+     "desvio": 0.0008993825042155076,
+     "por_semilla": [
+      0.8958,
+      0.8968,
+      0.8946
+     ]
+    }
+   },
+   "firmas": {},
+   "curva": [],
+   "otras_referencias_humanas": []
+  },
+  {
+   "prueba": "cifar10",
+   "variante": "depth2_5000",
+   "perfil": "defecto",
+   "nombre": "CIFAR-10: clasificación de imágenes naturales",
+   "dimension": "percepcion",
+   "condicion_entrada": "imagenes",
+   "equivalente": {
+    "valor": true,
+    "motivo": "la red y las personas ven las mismas imágenes de 32 x 32"
+   },
+   "metrica": "exactitud en las primeras 5 000 imágenes del test",
+   "protocolo": "rama predictivo, fase F0, condición «ff» (la jerarquía de v0.3-dev sin los mecanismos nuevos), profundidad 2: una pasada en línea por 5 000 imágenes de entrenamiento",
+   "desviaciones": [
+    "sólo 5 000 imágenes de entrenamiento (de 50 000) y las primeras 5 000 del test (de 10 000)",
+    "las personas de CIFAR-10H clasifican sin entrenar con el conjunto; la red aprende de él",
+    "la fuente publica media ± desvío de 3 semillas, sin los valores por semilla"
+   ],
+   "semillas": [
+    0,
+    1,
+    2
+   ],
+   "variabilidad": "semillas 0 a 2 de la rama predictivo: orden de las imágenes y semilla de la red",
+   "azar": {
+    "valor": 0.1,
+    "derivacion": "10 clases balanceadas"
+   },
+   "commit": "2f06c5e",
+   "fuente_resultado": "predictivo@2f06c5e: /home/claude/wt/predictivo/results/predictivo_f0.json",
+   "segundos": 0.0,
+   "estado": "ingerido",
+   "motivo": "",
+   "red": {
+    "media": 0.4808666666666667,
+    "desvio": 0.004196824196143216,
+    "por_semilla": null,
+    "n": 3,
+    "nota": "la fuente publica media ± desvío; sin valores por semilla"
+   },
+   "referencia_humana": {
+    "id": "cifar10h_humano",
+    "especie": "humano adulto",
+    "valor": 0.9524,
+    "tipo_valor": "media",
+    "cita": "Peterson, Battleday, Griffiths & Russakovsky (2019), ICCV, conjunto CIFAR-10H",
+    "url": "https://arxiv.org/pdf/1908.07086",
+    "verificacion": "primaria",
+    "releida": "2026-11-26",
+    "protocolo": "511 400 clasificaciones de 2 571 participantes (Mechanical Turk) sobre las 10 000 imágenes del test; cada persona clasifica 200 imágenes (20 por categoría) tras una fase de entrenamiento, «tan rápido y preciso como pueda» pero sin límite de tiempo; cada 20 ensayos una imagen obvia de control (se excluyeron 14 personas con menos de 75 %); 51 juicios por imagen en promedio",
+    "nota": "valor recalculado por la batería con cifar10h-counts.npy y las etiquetas del test: proporción de juicios individuales que coinciden con la etiqueta (511 000 juicios en el archivo). El voto mayoritario por imagen acierta 99,21 %.",
+    "medida_red": "puntaje",
+    "valor_red": 0.4808666666666667,
+    "comparacion": "especie por encima",
+    "referencia_del_indice": true
+   },
+   "referencias_animales": [],
+   "referencias_maquinas": [],
+   "indice_normalizado": {
+    "contra": "cifar10h_humano",
+    "min": 0.44681683090880653,
+    "max": 0.44681683090880653,
+    "media": 0.44681683090880653,
+    "desvio": 0.004923538475062431,
+    "por_semilla": null,
+    "por_semilla_min": null,
+    "por_semilla_max": null,
+    "referencia": 0.9524,
+    "tipo_valor": "media"
+   },
+   "detalle": {
+    "imagenes_entrenamiento": {
+     "media": 5000.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      5000.0
+     ]
+    },
+    "imagenes_test": {
+     "media": 5000.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      5000.0
+     ]
+    },
+    "validacion": {
+     "media": 0.48183333333333334,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.48183333333333334
+     ]
+    }
+   },
+   "firmas": {},
+   "curva": [],
+   "otras_referencias_humanas": []
+  },
+  {
+   "prueba": "cifar10",
+   "variante": "depth3_5000",
+   "perfil": "defecto",
+   "nombre": "CIFAR-10: clasificación de imágenes naturales",
+   "dimension": "percepcion",
+   "condicion_entrada": "imagenes",
+   "equivalente": {
+    "valor": true,
+    "motivo": "la red y las personas ven las mismas imágenes de 32 x 32"
+   },
+   "metrica": "exactitud en las primeras 5 000 imágenes del test",
+   "protocolo": "rama predictivo, fase F0, condición «ff» (la jerarquía de v0.3-dev sin los mecanismos nuevos), profundidad 3: una pasada en línea por 5 000 imágenes de entrenamiento",
+   "desviaciones": [
+    "sólo 5 000 imágenes de entrenamiento (de 50 000) y las primeras 5 000 del test (de 10 000)",
+    "las personas de CIFAR-10H clasifican sin entrenar con el conjunto; la red aprende de él",
+    "la fuente publica media ± desvío de 3 semillas, sin los valores por semilla"
+   ],
+   "semillas": [
+    0,
+    1,
+    2
+   ],
+   "variabilidad": "semillas 0 a 2 de la rama predictivo: orden de las imágenes y semilla de la red",
+   "azar": {
+    "valor": 0.1,
+    "derivacion": "10 clases balanceadas"
+   },
+   "commit": "2f06c5e",
+   "fuente_resultado": "predictivo@2f06c5e: /home/claude/wt/predictivo/results/predictivo_f0.json",
+   "segundos": 0.0,
+   "estado": "ingerido",
+   "motivo": "",
+   "red": {
+    "media": 0.4828666666666666,
+    "desvio": 0.005514828495368925,
+    "por_semilla": null,
+    "n": 3,
+    "nota": "la fuente publica media ± desvío; sin valores por semilla"
+   },
+   "referencia_humana": {
+    "id": "cifar10h_humano",
+    "especie": "humano adulto",
+    "valor": 0.9524,
+    "tipo_valor": "media",
+    "cita": "Peterson, Battleday, Griffiths & Russakovsky (2019), ICCV, conjunto CIFAR-10H",
+    "url": "https://arxiv.org/pdf/1908.07086",
+    "verificacion": "primaria",
+    "releida": "2026-11-26",
+    "protocolo": "511 400 clasificaciones de 2 571 participantes (Mechanical Turk) sobre las 10 000 imágenes del test; cada persona clasifica 200 imágenes (20 por categoría) tras una fase de entrenamiento, «tan rápido y preciso como pueda» pero sin límite de tiempo; cada 20 ensayos una imagen obvia de control (se excluyeron 14 personas con menos de 75 %); 51 juicios por imagen en promedio",
+    "nota": "valor recalculado por la batería con cifar10h-counts.npy y las etiquetas del test: proporción de juicios individuales que coinciden con la etiqueta (511 000 juicios en el archivo). El voto mayoritario por imagen acierta 99,21 %.",
+    "medida_red": "puntaje",
+    "valor_red": 0.4828666666666666,
+    "comparacion": "especie por encima",
+    "referencia_del_indice": true
+   },
+   "referencias_animales": [],
+   "referencias_maquinas": [],
+   "indice_normalizado": {
+    "contra": "cifar10h_humano",
+    "min": 0.4491631471922414,
+    "max": 0.4491631471922414,
+    "media": 0.4491631471922414,
+    "desvio": 0.006469765949517744,
+    "por_semilla": null,
+    "por_semilla_min": null,
+    "por_semilla_max": null,
+    "referencia": 0.9524,
+    "tipo_valor": "media"
+   },
+   "detalle": {
+    "imagenes_entrenamiento": {
+     "media": 5000.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      5000.0
+     ]
+    },
+    "imagenes_test": {
+     "media": 5000.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      5000.0
+     ]
+    },
+    "validacion": {
+     "media": 0.4848333333333333,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.4848333333333333
+     ]
+    }
+   },
+   "firmas": {},
+   "curva": [],
+   "otras_referencias_humanas": []
+  },
+  {
+   "prueba": "mnist_addition",
+   "variante": "fiab_27500",
+   "perfil": "defecto",
+   "nombre": "MNIST-addition: sumar dos dígitos vistos como imágenes, con la suma como única señal",
+   "dimension": "integracion",
+   "condicion_entrada": "imagenes",
+   "equivalente": {
+    "valor": true,
+    "motivo": "la misma tarea de pares de MNIST que las cifras publicadas (sin referencia humana)"
+   },
+   "metrica": "exactitud de la suma en 5 000 pares del test (t10k)",
+   "protocolo": "rama integracion3, variante «fiab» (compuerta de fiabilidad): 27500 pares de entrenamiento, una pasada en línea, reglas locales, la suma como única etiqueta (posterior conjunto como objetivo blando)",
+   "desviaciones": [
+    "una pasada en línea; las cifras publicadas usan varias épocas con backprop",
+    "27500 pares de entrenamiento (las publicadas, 30 000)"
+   ],
+   "semillas": [
+    0,
+    1,
+    2
+   ],
+   "variabilidad": "semillas de la rama integracion3: armado de los pares, orden y semilla de la red; el test (5 000 pares) es el mismo",
+   "azar": {
+    "valor": 0.1,
+    "derivacion": "responder siempre la suma más probable (9) acierta 10 de 100 pares con dígitos uniformes"
+   },
+   "commit": "f3405fc",
+   "fuente_resultado": "integracion3@f3405fc: /home/claude/wt/integracion3/results/integracion3_suma_mnist_fiab_p27500_seed0.csv",
+   "segundos": 0.0,
+   "estado": "ingerido",
+   "motivo": "sin referencia humana verificada con la misma métrica: no hay índice normalizado",
+   "red": {
+    "media": 0.9757333333333333,
+    "desvio": 0.0015173075568987945,
+    "por_semilla": [
+     0.977,
+     0.9766,
+     0.9736
+    ],
+    "semillas_identicas": false,
+    "mediana": 0.9766,
+    "minimo": 0.9736,
+    "maximo": 0.977,
+    "semillas_en_azar": 0
+   },
+   "referencia_humana": null,
+   "referencias_animales": [],
+   "referencias_maquinas": [
+    {
+     "id": "deepproblog",
+     "sistema": "DeepProbLog",
+     "valor": 0.972,
+     "cita": "Manhaeve et al. (2021), Artif. Intell., arXiv:1907.08194, tabla 1 (T1)",
+     "url": "https://arxiv.org/pdf/1907.08194",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "nota": "Adam para la red, lote 2, tasa 1e-3; la cantidad de corridas no se informa",
+     "medida_red": "puntaje",
+     "valor_red": 0.9757333333333333,
+     "comparacion": "sistema por debajo"
+    },
+    {
+     "id": "cnn_base",
+     "sistema": "red convolucional sin lógica (la suma como 19 clases)",
+     "valor": 0.9346,
+     "cita": "ídem, tabla 1",
+     "url": "https://arxiv.org/pdf/1907.08194",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "medida_red": "puntaje",
+     "valor_red": 0.9757333333333333,
+     "comparacion": "sistema por debajo"
+    },
+    {
+     "id": "deepstochlog",
+     "sistema": "DeepStochLog",
+     "valor": 0.979,
+     "cita": "tabla 1 de van Krieken et al. (2023), A-NeSI, arXiv:2212.12393",
+     "url": "https://arxiv.org/pdf/2212.12393",
+     "verificacion": "secundaria",
+     "releida": "2026-11-26",
+     "medida_red": "puntaje",
+     "valor_red": 0.9757333333333333,
+     "comparacion": "sistema por encima"
+    },
+    {
+     "id": "anesi",
+     "sistema": "A-NeSI (predict)",
+     "valor": 0.9766,
+     "cita": "van Krieken et al. (2023), arXiv:2212.12393, tabla 1, N = 1",
+     "url": "https://arxiv.org/pdf/2212.12393",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "nota": "10 corridas",
+     "medida_red": "puntaje",
+     "valor_red": 0.9757333333333333,
+     "comparacion": "a la par"
+    },
+    {
+     "id": "referencia_099",
+     "sistema": "techo de un clasificador de dígitos de 99 % (0,99 al cuadrado)",
+     "valor": 0.9801,
+     "cita": "ídem, fila «Reference»",
+     "url": "https://arxiv.org/pdf/2212.12393",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "medida_red": "puntaje",
+     "valor_red": 0.9757333333333333,
+     "comparacion": "sistema por encima"
+    }
+   ],
+   "indice_normalizado": null,
+   "detalle": {
+    "auroc_error_suma": {
+     "media": 0.9695333333333335,
+     "desvio": 0.0013224556283251692,
+     "por_semilla": [
+      0.9685,
+      0.9714,
+      0.9687
+     ]
+    },
+    "ece_suma": {
+     "media": 0.004033333333333333,
+     "desvio": 0.0009104333522498442,
+     "por_semilla": [
+      0.0053,
+      0.0032,
+      0.0036
+     ]
+    },
+    "exactitud_digito": {
+     "media": 0.9876333333333333,
+     "desvio": 0.0009568466729605196,
+     "por_semilla": [
+      0.9885,
+      0.9881,
+      0.9863
+     ]
+    }
+   },
+   "firmas": {},
+   "curva": [],
+   "otras_referencias_humanas": []
+  },
+  {
+   "prueba": "mnist_addition",
+   "variante": "fiab_3000",
+   "perfil": "defecto",
+   "nombre": "MNIST-addition: sumar dos dígitos vistos como imágenes, con la suma como única señal",
+   "dimension": "integracion",
+   "condicion_entrada": "imagenes",
+   "equivalente": {
+    "valor": true,
+    "motivo": "la misma tarea de pares de MNIST que las cifras publicadas (sin referencia humana)"
+   },
+   "metrica": "exactitud de la suma en 5 000 pares del test (t10k)",
+   "protocolo": "rama integracion3, variante «fiab» (compuerta de fiabilidad): 3000 pares de entrenamiento, una pasada en línea, reglas locales, la suma como única etiqueta (posterior conjunto como objetivo blando)",
+   "desviaciones": [
+    "una pasada en línea; las cifras publicadas usan varias épocas con backprop",
+    "3000 pares de entrenamiento (las publicadas, 30 000)"
+   ],
+   "semillas": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "variabilidad": "semillas de la rama integracion3: armado de los pares, orden y semilla de la red; el test (5 000 pares) es el mismo",
+   "azar": {
+    "valor": 0.1,
+    "derivacion": "responder siempre la suma más probable (9) acierta 10 de 100 pares con dígitos uniformes"
+   },
+   "commit": "d9d0ce8",
+   "fuente_resultado": "integracion3@d9d0ce8: /home/claude/wt/integracion3/results/integracion3_suma_mnist_fiab_p3000_seed0.csv",
+   "segundos": 0.0,
+   "estado": "ingerido",
+   "motivo": "sin referencia humana verificada con la misma métrica: no hay índice normalizado",
+   "red": {
+    "media": 0.9381250000000001,
+    "desvio": 0.005411965908983528,
+    "por_semilla": [
+     0.9438,
+     0.9422,
+     0.9376,
+     0.9368,
+     0.935,
+     0.9294,
+     0.9468,
+     0.9334
+    ],
+    "semillas_identicas": false,
+    "mediana": 0.9372,
+    "minimo": 0.9294,
+    "maximo": 0.9468,
+    "semillas_en_azar": 0
+   },
+   "referencia_humana": null,
+   "referencias_animales": [],
+   "referencias_maquinas": [
+    {
+     "id": "deepproblog",
+     "sistema": "DeepProbLog",
+     "valor": 0.972,
+     "cita": "Manhaeve et al. (2021), Artif. Intell., arXiv:1907.08194, tabla 1 (T1)",
+     "url": "https://arxiv.org/pdf/1907.08194",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "nota": "Adam para la red, lote 2, tasa 1e-3; la cantidad de corridas no se informa",
+     "medida_red": "puntaje",
+     "valor_red": 0.9381250000000001,
+     "comparacion": "sistema por encima"
+    },
+    {
+     "id": "cnn_base",
+     "sistema": "red convolucional sin lógica (la suma como 19 clases)",
+     "valor": 0.9346,
+     "cita": "ídem, tabla 1",
+     "url": "https://arxiv.org/pdf/1907.08194",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "medida_red": "puntaje",
+     "valor_red": 0.9381250000000001,
+     "comparacion": "a la par"
+    },
+    {
+     "id": "deepstochlog",
+     "sistema": "DeepStochLog",
+     "valor": 0.979,
+     "cita": "tabla 1 de van Krieken et al. (2023), A-NeSI, arXiv:2212.12393",
+     "url": "https://arxiv.org/pdf/2212.12393",
+     "verificacion": "secundaria",
+     "releida": "2026-11-26",
+     "medida_red": "puntaje",
+     "valor_red": 0.9381250000000001,
+     "comparacion": "sistema por encima"
+    },
+    {
+     "id": "anesi",
+     "sistema": "A-NeSI (predict)",
+     "valor": 0.9766,
+     "cita": "van Krieken et al. (2023), arXiv:2212.12393, tabla 1, N = 1",
+     "url": "https://arxiv.org/pdf/2212.12393",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "nota": "10 corridas",
+     "medida_red": "puntaje",
+     "valor_red": 0.9381250000000001,
+     "comparacion": "sistema por encima"
+    },
+    {
+     "id": "referencia_099",
+     "sistema": "techo de un clasificador de dígitos de 99 % (0,99 al cuadrado)",
+     "valor": 0.9801,
+     "cita": "ídem, fila «Reference»",
+     "url": "https://arxiv.org/pdf/2212.12393",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "medida_red": "puntaje",
+     "valor_red": 0.9381250000000001,
+     "comparacion": "sistema por encima"
+    }
+   ],
+   "indice_normalizado": null,
+   "detalle": {
+    "auroc_error_suma": {
+     "media": 0.933025,
+     "desvio": 0.006806201216537765,
+     "por_semilla": [
+      0.9328,
+      0.9437,
+      0.9345,
+      0.9289,
+      0.9298,
+      0.9236,
+      0.9434,
+      0.9275
+     ]
+    },
+    "ece_suma": {
+     "media": 0.009587499999999999,
+     "desvio": 0.0037770482853678213,
+     "por_semilla": [
+      0.0076,
+      0.0129,
+      0.0088,
+      0.0079,
+      0.0135,
+      0.0069,
+      0.0156,
+      0.0035
+     ]
+    },
+    "exactitud_digito": {
+     "media": 0.9681875,
+     "desvio": 0.0029365956054587996,
+     "por_semilla": [
+      0.9712,
+      0.9705,
+      0.9683,
+      0.9672,
+      0.9664,
+      0.9634,
+      0.9728,
+      0.9657
+     ]
+    }
+   },
+   "firmas": {},
+   "curva": [],
+   "otras_referencias_humanas": []
+  },
+  {
+   "prueba": "auroc_tipo2",
+   "variante": "flujo_continuo_integracion3",
+   "perfil": "metacog",
+   "nombre": "Sensibilidad metacognitiva: área bajo la curva ROC de tipo 2 con dificultad igualada",
+   "dimension": "metacognicion",
+   "condicion_entrada": "imagenes",
+   "equivalente": {
+    "valor": false,
+    "motivo": "dificultad no igualada y flujo con clases nuevas: otro procedimiento que Fleming et al."
+   },
+   "metrica": "AUROC del error propio con la confianza calibrada (flujo continuo, escala 0,1)",
+   "protocolo": "rama integracion3, metacognición en Cortex solo sobre el flujo continuo de exp_continual a escala 0,1 (20 000 pasos), confianza calibrada de `Cortex.signals()`",
+   "desviaciones": [
+    "sin escalera: la dificultad no se iguala (acierto de ~84 %, no 71 %) y aparecen clases nuevas en el flujo; el AUROC de tipo 2 depende del nivel de acierto",
+    "la confianza es una señal de la red calibrada en línea, no un juicio de 1 a 6"
+   ],
+   "semillas": [
+    0,
+    1,
+    2
+   ],
+   "variabilidad": "semillas 0 a 2 de la rama integracion3: el flujo continuo (orden de las muestras) y la red",
+   "azar": {
+    "valor": 0.5,
+    "derivacion": "confianza sin relación con el acierto"
+   },
+   "commit": "dee0911",
+   "fuente_resultado": "integracion3@dee0911: /home/claude/wt/integracion3/results/integracion3_metacogx0.1_cal_seed0.csv",
+   "segundos": 0.0,
+   "estado": "ingerido",
+   "motivo": "",
+   "red": {
+    "media": 0.8854666666666667,
+    "desvio": 0.0006599663291074239,
+    "por_semilla": [
+     0.885,
+     0.885,
+     0.8864
+    ],
+    "semillas_identicas": false,
+    "mediana": 0.885,
+    "minimo": 0.885,
+    "maximo": 0.8864,
+    "semillas_en_azar": 0
+   },
+   "referencia_humana": {
+    "id": "fleming2010",
+    "especie": "humano adulto",
+    "valor": null,
+    "valor_min": 0.55,
+    "valor_max": 0.75,
+    "tipo_valor": "rango",
+    "n": 32,
+    "cita": "Fleming, Weil, Nagy, Dolan & Rees (2010), Science 329:1541",
+    "url": "https://pdodds.w3.uvm.edu/files/papers/others/2010/fleming2010a.pdf",
+    "verificacion": "primaria",
+    "releida": "2026-11-26",
+    "nota": "el artículo da sólo el rango entre sujetos (0,55 a 0,75), no la media; el acierto quedó entre 70 y 74 %. El índice de la red se informa contra los dos extremos.",
+    "medida_red": "puntaje",
+    "valor_red": 0.8854666666666667,
+    "comparacion": "especie por debajo",
+    "referencia_del_indice": true
+   },
+   "referencias_animales": [
+    {
+     "id": "kepecs2008_ratas",
+     "especie": "rata",
+     "valor": null,
+     "tipo_valor": "cualitativo",
+     "cita": "Kepecs, Uchida, Zariwala & Mainen (2008), Nature 455:227",
+     "url": "https://www.nature.com/articles/nature07200.pdf",
+     "verificacion": "primaria (resumen)",
+     "releida": "2026-11-26",
+     "nota": "el texto completo es pago: no se leyeron cifras",
+     "cualitativo": "en una versión con recompensa demorada, la disposición de las ratas a esperar el premio aumenta con la confianza, como predice el modelo; tarea de categorizar mezclas de olores con dificultad variable",
+     "comparacion": "cualitativa"
+    },
+    {
+     "id": "lak2014_ratas",
+     "especie": "rata",
+     "valor": null,
+     "tipo_valor": "cualitativo",
+     "n": 10,
+     "cita": "Lak, Costa, Romberg, Koulakov, Mainen & Kepecs (2014), Neuron 84:190",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4364549",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "protocolo": "mezclas binarias de dos odorantes (20:80, 40:60, 44:56, 50:50 y sus conjugadas); demora del premio exponencial; premio omitido en 10 a 15 % de los aciertos (ensayos de captura) para medir cuánto esperan",
+     "nota": "las medias y las áreas bajo la curva sólo están en figuras",
+     "cualitativo": "firmas de la confianza en el tiempo de espera: la relación entre dificultad y espera es opuesta en aciertos y errores, y la exactitud condicionada a la espera crece de forma monótona desde el azar hasta casi perfecta",
+     "comparacion": "cualitativa"
+    }
+   ],
+   "referencias_maquinas": [],
+   "indice_normalizado": {
+    "contra": "fleming2010",
+    "min": 1.5418666666666667,
+    "max": 7.709333333333326,
+    "media": null,
+    "desvio": null,
+    "por_semilla": null,
+    "por_semilla_min": [
+     1.54,
+     1.54,
+     1.5455999999999999
+    ],
+    "por_semilla_max": [
+     7.699999999999993,
+     7.699999999999993,
+     7.727999999999993
+    ],
+    "referencia": [
+     0.55,
+     0.75
+    ],
+    "tipo_valor": "rango"
+   },
+   "detalle": {
+    "auroc_apuesta_kepecs": {
+     "media": 0.8695666666666666,
+     "desvio": 0.014762414737734797,
+     "por_semilla": [
+      0.8899,
+      0.8635,
+      0.8553
+     ]
+    },
+    "ece_calibrada": {
+     "media": 0.0121,
+     "desvio": 0.0005887840577551899,
+     "por_semilla": [
+      0.0127,
+      0.0123,
+      0.0113
+     ]
+    },
+    "pendiente_apuesta_aciertos": {
+     "media": 0.22946666666666668,
+     "desvio": 0.023707710888138393,
+     "por_semilla": [
+      0.1963,
+      0.2503,
+      0.2418
+     ]
+    },
+    "pendiente_apuesta_errores": {
+     "media": -0.1082,
+     "desvio": 0.03772929895982696,
+     "por_semilla": [
+      -0.1157,
+      -0.1502,
+      -0.0587
+     ]
+    }
+   },
+   "firmas": {},
+   "curva": [],
+   "otras_referencias_humanas": []
+  },
+  {
+   "prueba": "split_mnist",
+   "variante": "c2",
+   "perfil": "defecto",
+   "nombre": "Split-MNIST incremental por clases",
+   "dimension": "memoria_sin_interferencia",
+   "condicion_entrada": "imagenes",
+   "equivalente": {
+    "valor": true,
+    "motivo": "el mismo escenario incremental por clases sobre las mismas imágenes (sin referencia humana)"
+   },
+   "metrica": "exactitud final sobre las 10 clases (test oficial), incremental por clases",
+   "protocolo": "rama consolidacion, F6: 5 tareas de 2 clases, un solo pase en línea por las imágenes de entrenamiento de cada tarea (sin 500 por clase de validación), test oficial, argmax entre las 10 clases",
+   "desviaciones": [
+    "un solo pase; las cifras publicadas: MLP 2x400 con 2 000 iteraciones de lotes de 128 por contexto",
+    "memoria: el almacén de c2 ocupa ~8,8 MB (unas 10 000 imágenes en uint8), diez veces el repaso de 100 por clase de la tabla publicada",
+    "semillas 3 a 5 (las de la rama)"
+   ],
+   "semillas": [
+    3,
+    4,
+    5
+   ],
+   "variabilidad": "semillas 3 a 5 de la rama consolidacion: asignación de dígitos a tareas, orden y red",
+   "azar": {
+    "valor": 0.1,
+    "derivacion": "10 clases balanceadas"
+   },
+   "commit": "1c02d61",
+   "fuente_resultado": "consolidacion@1c02d61: /home/claude/wt/consolidacion/results/consolidacion_f6_split.csv",
+   "segundos": 0.0,
+   "estado": "ingerido",
+   "motivo": "sin referencia humana verificada con la misma métrica: no hay índice normalizado",
+   "red": {
+    "media": 0.9662666666666667,
+    "desvio": 0.0011614167593455992,
+    "por_semilla": [
+     0.9656,
+     0.9653,
+     0.9679
+    ],
+    "semillas_identicas": false,
+    "mediana": 0.9656,
+    "minimo": 0.9653,
+    "maximo": 0.9679,
+    "semillas_en_azar": 0
+   },
+   "referencia_humana": null,
+   "referencias_animales": [],
+   "referencias_maquinas": [
+    {
+     "id": "conjunto",
+     "sistema": "entrenamiento conjunto (cota superior)",
+     "valor": 0.9817,
+     "cita": "van de Ven, Tuytelaars & Tolias (2022), Nat. Mach. Intell. 4:1185, tabla 2",
+     "url": "https://www.nature.com/articles/s42256-022-00568-3.pdf",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "medida_red": "puntaje",
+     "valor_red": 0.9662666666666667,
+     "comparacion": "sistema por encima"
+    },
+    {
+     "id": "ninguno",
+     "sistema": "sin método (cota inferior)",
+     "valor": 0.1989,
+     "cita": "ídem",
+     "url": "https://www.nature.com/articles/s42256-022-00568-3.pdf",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "medida_red": "puntaje",
+     "valor_red": 0.9662666666666667,
+     "comparacion": "sistema por debajo"
+    },
+    {
+     "id": "ewc",
+     "sistema": "EWC",
+     "valor": 0.2064,
+     "cita": "ídem",
+     "url": "https://www.nature.com/articles/s42256-022-00568-3.pdf",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "medida_red": "puntaje",
+     "valor_red": 0.9662666666666667,
+     "comparacion": "sistema por debajo"
+    },
+    {
+     "id": "si",
+     "sistema": "SI",
+     "valor": 0.212,
+     "cita": "ídem",
+     "url": "https://www.nature.com/articles/s42256-022-00568-3.pdf",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "medida_red": "puntaje",
+     "valor_red": 0.9662666666666667,
+     "comparacion": "sistema por debajo"
+    },
+    {
+     "id": "lwf",
+     "sistema": "LwF",
+     "valor": 0.2189,
+     "cita": "ídem",
+     "url": "https://www.nature.com/articles/s42256-022-00568-3.pdf",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "medida_red": "puntaje",
+     "valor_red": 0.9662666666666667,
+     "comparacion": "sistema por debajo"
+    },
+    {
+     "id": "agem",
+     "sistema": "A-GEM",
+     "valor": 0.651,
+     "cita": "ídem",
+     "url": "https://www.nature.com/articles/s42256-022-00568-3.pdf",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "medida_red": "puntaje",
+     "valor_red": 0.9662666666666667,
+     "comparacion": "sistema por debajo"
+    },
+    {
+     "id": "fromp",
+     "sistema": "FROMP",
+     "valor": 0.7738,
+     "cita": "ídem",
+     "url": "https://www.nature.com/articles/s42256-022-00568-3.pdf",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "medida_red": "puntaje",
+     "valor_red": 0.9662666666666667,
+     "comparacion": "sistema por debajo"
+    },
+    {
+     "id": "er",
+     "sistema": "repaso de experiencias (ER), 100 ejemplos por clase",
+     "valor": 0.8879,
+     "cita": "ídem",
+     "url": "https://www.nature.com/articles/s42256-022-00568-3.pdf",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "medida_red": "puntaje",
+     "valor_red": 0.9662666666666667,
+     "comparacion": "sistema por debajo"
+    },
+    {
+     "id": "dgr",
+     "sistema": "repaso generativo (DGR)",
+     "valor": 0.9035,
+     "cita": "ídem",
+     "url": "https://www.nature.com/articles/s42256-022-00568-3.pdf",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "medida_red": "puntaje",
+     "valor_red": 0.9662666666666667,
+     "comparacion": "sistema por debajo"
+    },
+    {
+     "id": "icarl",
+     "sistema": "iCaRL",
+     "valor": 0.9249,
+     "cita": "ídem",
+     "url": "https://www.nature.com/articles/s42256-022-00568-3.pdf",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "medida_red": "puntaje",
+     "valor_red": 0.9662666666666667,
+     "comparacion": "sistema por debajo"
+    },
+    {
+     "id": "clasificador_generativo",
+     "sistema": "clasificador generativo",
+     "valor": 0.9382,
+     "cita": "ídem",
+     "url": "https://www.nature.com/articles/s42256-022-00568-3.pdf",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "medida_red": "puntaje",
+     "valor_red": 0.9662666666666667,
+     "comparacion": "sistema por debajo"
+    },
+    {
+     "id": "bir",
+     "sistema": "repaso inspirado en el cerebro (BI-R)",
+     "valor": 0.9441,
+     "cita": "ídem",
+     "url": "https://www.nature.com/articles/s42256-022-00568-3.pdf",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "medida_red": "puntaje",
+     "valor_red": 0.9662666666666667,
+     "comparacion": "sistema por debajo"
+    }
+   ],
+   "indice_normalizado": null,
+   "detalle": {
+    "bytes": {
+     "media": 8768629.333333334,
+     "desvio": 9001.592352961163,
+     "por_semilla": [
+      8760864.0,
+      8781248.0,
+      8763776.0
+     ]
+    },
+    "neuronas": {
+     "media": 1989.6666666666667,
+     "desvio": 3.0912061651652345,
+     "por_semilla": [
+      1987.0,
+      1994.0,
+      1988.0
+     ]
+    },
+    "olvido": {
+     "media": 0.0342,
+     "desvio": 0.0021181753153756335,
+     "por_semilla": [
+      0.0363,
+      0.0313,
+      0.035
+     ]
+    }
+   },
+   "firmas": {},
+   "curva": [],
+   "otras_referencias_humanas": []
+  },
+  {
+   "prueba": "split_fashion",
+   "variante": "c2",
+   "perfil": "defecto",
+   "nombre": "Split-Fashion-MNIST incremental por clases",
+   "dimension": "memoria_sin_interferencia",
+   "condicion_entrada": "imagenes",
+   "equivalente": {
+    "valor": true,
+    "motivo": "el mismo escenario incremental por clases (sin referencia humana ni de máquina verificada)"
+   },
+   "metrica": "exactitud final sobre las 10 clases (test oficial), incremental por clases",
+   "protocolo": "rama consolidacion, F6: el mismo procedimiento que Split-MNIST sobre Fashion-MNIST",
+   "desviaciones": [
+    "sin referencias publicadas verificadas por la batería"
+   ],
+   "semillas": [
+    3,
+    4,
+    5
+   ],
+   "variabilidad": "semillas 3 a 5 de la rama consolidacion",
+   "azar": {
+    "valor": 0.1,
+    "derivacion": "10 clases balanceadas"
+   },
+   "commit": "1c02d61",
+   "fuente_resultado": "consolidacion@1c02d61: /home/claude/wt/consolidacion/results/consolidacion_f6_split.csv",
+   "segundos": 0.0,
+   "estado": "ingerido",
+   "motivo": "sin referencia humana verificada con la misma métrica: no hay índice normalizado",
+   "red": {
+    "media": 0.8087,
+    "desvio": 0.007963667496825848,
+    "por_semilla": [
+     0.809,
+     0.7988,
+     0.8183
+    ],
+    "semillas_identicas": false,
+    "mediana": 0.809,
+    "minimo": 0.7988,
+    "maximo": 0.8183,
+    "semillas_en_azar": 0
+   },
+   "referencia_humana": null,
+   "referencias_animales": [],
+   "referencias_maquinas": [],
+   "indice_normalizado": null,
+   "detalle": {
+    "bytes": {
+     "media": 8798720.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      8798720.0,
+      8798720.0,
+      8798720.0
+     ]
+    },
+    "neuronas": {
+     "media": 2000.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      2000.0,
+      2000.0,
+      2000.0
+     ]
+    },
+    "olvido": {
+     "media": 0.18706666666666663,
+     "desvio": 0.009680335164078199,
+     "por_semilla": [
+      0.1987,
+      0.1875,
+      0.175
+     ]
+    }
+   },
+   "firmas": {},
+   "curva": [],
+   "otras_referencias_humanas": []
+  },
+  {
+   "prueba": "babi",
+   "variante": "thinker_defecto_contexto",
+   "perfil": "defecto",
+   "nombre": "bAbI: 20 tareas de preguntas y respuestas, 1 000 ejemplos de entrenamiento",
+   "dimension": "razonamiento_relacional",
+   "condicion_entrada": "simbolos",
+   "equivalente": {
+    "valor": false,
+    "motivo": "sin referencia humana medida; las palabras llegan como símbolos"
+   },
+   "metrica": "exactitud media de las 20 tareas (1 000 ejemplos de entrenamiento por tarea, test congelado)",
+   "protocolo": "rama razonamiento3, F6c (en curso, exploratorio): Thinker con valores por defecto + contexto temporal, entrenado por tarea con los 1 000 ejemplos y medido congelado en el test",
+   "desviaciones": [
+    "una sola semilla (exploratorio, según la rama)",
+    "las palabras llegan como símbolos ya separados; las cifras publicadas son de redes que leen texto",
+    "azar: respuesta mayoritaria por tarea, tomada de la misma tabla de la rama"
+   ],
+   "semillas": [
+    0
+   ],
+   "variabilidad": "una sola semilla: no hay ± entre semillas",
+   "azar": {
+    "valor": null,
+    "derivacion": "respuesta mayoritaria por tarea (de la tabla de la rama)"
+   },
+   "commit": "1735441",
+   "fuente_resultado": "razonamiento3@1735441: /home/claude/wt/razonamiento3/results/razonamiento3_f6_babi.csv",
+   "segundos": 0.0,
+   "estado": "ingerido",
+   "motivo": "sin referencia humana verificada con la misma métrica: no hay índice normalizado",
+   "red": {
+    "media": 0.4716,
+    "desvio": 0.0,
+    "por_semilla": [
+     0.4716
+    ],
+    "mediana": 0.4716,
+    "minimo": 0.4716,
+    "maximo": 0.4716
+   },
+   "referencia_humana": {
+    "id": "weston2015_humano",
+    "especie": "humano",
+    "valor": null,
+    "tipo_valor": "cualitativo",
+    "cita": "Weston et al. (2015), arXiv:1502.05698",
+    "url": "https://ar5iv.arxiv.org/html/1502.05698",
+    "verificacion": "primaria",
+    "releida": "2026-11-26",
+    "cualitativo": "los autores afirman que las tareas no tienen ruido y que una persona que lea el idioma puede llegar a 100 %; es una afirmación de diseño, no una medición",
+    "comparacion": "cualitativa"
+   },
+   "referencias_animales": [],
+   "referencias_maquinas": [
+    {
+     "id": "memnn",
+     "sistema": "MemNN con memoria adaptativa, n-gramas y no linealidad (con hechos de apoyo como supervisión)",
+     "valor": 0.93,
+     "cita": "Weston et al. (2015), tabla 3",
+     "url": "https://ar5iv.arxiv.org/html/1502.05698",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "medida_red": "puntaje",
+     "valor_red": 0.4716,
+     "comparacion": "sistema por encima"
+    },
+    {
+     "id": "lstm",
+     "sistema": "LSTM (sólo respuestas como supervisión)",
+     "valor": 0.49,
+     "cita": "ídem",
+     "url": "https://ar5iv.arxiv.org/html/1502.05698",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "medida_red": "puntaje",
+     "valor_red": 0.4716,
+     "comparacion": "sistema por encima"
+    },
+    {
+     "id": "ngramas",
+     "sistema": "clasificador de n-gramas",
+     "valor": 0.34,
+     "cita": "ídem",
+     "url": "https://ar5iv.arxiv.org/html/1502.05698",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "medida_red": "puntaje",
+     "valor_red": 0.4716,
+     "comparacion": "sistema por debajo"
+    }
+   ],
+   "indice_normalizado": null,
+   "detalle": {
+    "azar_mayoritaria_media": {
+     "media": 0.30074999999999996,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.30074999999999996
+     ]
+    },
+    "tarea_1": {
+     "media": 0.982,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.982
+     ]
+    },
+    "tarea_10": {
+     "media": 0.408,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.408
+     ]
+    },
+    "tarea_11": {
+     "media": 0.532,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.532
+     ]
+    },
+    "tarea_12": {
+     "media": 0.99,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.99
+     ]
+    },
+    "tarea_13": {
+     "media": 0.409,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.409
+     ]
+    },
+    "tarea_14": {
+     "media": 0.173,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.173
+     ]
+    },
+    "tarea_15": {
+     "media": 0.33,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.33
+     ]
+    },
+    "tarea_16": {
+     "media": 0.335,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.335
+     ]
+    },
+    "tarea_17": {
+     "media": 0.531,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.531
+     ]
+    },
+    "tarea_18": {
+     "media": 0.533,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.533
+     ]
+    },
+    "tarea_19": {
+     "media": 0.081,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.081
+     ]
+    },
+    "tarea_2": {
+     "media": 0.233,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.233
+     ]
+    },
+    "tarea_20": {
+     "media": 0.723,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.723
+     ]
+    },
+    "tarea_3": {
+     "media": 0.169,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.169
+     ]
+    },
+    "tarea_4": {
+     "media": 0.438,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.438
+     ]
+    },
+    "tarea_5": {
+     "media": 0.467,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.467
+     ]
+    },
+    "tarea_6": {
+     "media": 0.49,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.49
+     ]
+    },
+    "tarea_7": {
+     "media": 0.488,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.488
+     ]
+    },
+    "tarea_8": {
+     "media": 0.544,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.544
+     ]
+    },
+    "tarea_9": {
+     "media": 0.576,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.576
+     ]
+    },
+    "tareas_resueltas_95": {
+     "media": 2.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      2.0
+     ]
+    }
+   },
+   "firmas": {},
+   "curva": [],
+   "otras_referencias_humanas": []
+  },
+  {
+   "prueba": "instrucciones_pocos_ejemplos",
+   "variante": "thinker_r3_contexto",
+   "perfil": "defecto",
+   "nombre": "Instrucciones en un pseudolenguaje con pocos ejemplos (Lake & Baroni 2023)",
+   "dimension": "razonamiento_relacional",
+   "condicion_entrada": "simbolos",
+   "equivalente": {
+    "valor": false,
+    "motivo": "símbolos en lugar de palabras y colores vistos; meta-entrenamiento mínimo"
+   },
+   "metrica": "proporción de salidas idénticas a la algebraica en el episodio de las personas (300 episodios de meta-entrenamiento)",
+   "protocolo": "rama razonamiento3, F6b (en curso): Thinker con todo encendido + contexto temporal, meta-entrenado con 0, 30, 100 y 300 episodios de la familia y probado en el episodio de las 25 personas",
+   "desviaciones": [
+    "las personas ven pseudopalabras y círculos de colores y traen su lenguaje; el Thinker recibe símbolos",
+    "MLC se meta-entrenó con 100 000 episodios; acá, 300 como máximo",
+    "la fuente publica media ± desvío de 3 semillas, sin los valores por semilla"
+   ],
+   "semillas": [
+    0,
+    1,
+    2
+   ],
+   "variabilidad": "3 semillas del Thinker en la rama razonamiento3; el episodio de prueba es el mismo (el de las personas)",
+   "azar": {
+    "valor": 0.0,
+    "derivacion": "salida exacta de una secuencia"
+   },
+   "commit": "c884631",
+   "fuente_resultado": "razonamiento3@c884631: /home/claude/wt/razonamiento3/results/razonamiento3_f6_mlc.csv",
+   "segundos": 0.0,
+   "estado": "ingerido",
+   "motivo": "",
+   "red": {
+    "media": 0.0,
+    "desvio": 0.0,
+    "por_semilla": null,
+    "n": 3,
+    "nota": "la fuente publica media ± desvío; sin valores por semilla"
+   },
+   "referencia_humana": {
+    "id": "lake2023_humanos",
+    "especie": "humano adulto",
+    "valor": 0.807,
+    "tipo_valor": "media",
+    "n": 25,
+    "cita": "Lake & Baroni (2023), Nature 623:115",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10620072",
+    "verificacion": "primaria",
+    "releida": "2026-11-26",
+    "nota": "14 instrucciones de estudio y 10 de consulta; además generalizan bien a salidas más largas que las vistas en el 72,5 % de los casos",
+    "medida_red": "puntaje",
+    "valor_red": 0.0,
+    "comparacion": "especie por encima",
+    "referencia_del_indice": true
+   },
+   "referencias_animales": [],
+   "referencias_maquinas": [
+    {
+     "id": "mlc",
+     "sistema": "MLC (transformer con meta-aprendizaje), corrida típica",
+     "valor": 0.929,
+     "cita": "Lake & Baroni (2023), información suplementaria",
+     "url": "https://www.cs.princeton.edu/~bl8144/papers/LakeBaroniNatureSI.pdf",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "nota": "desvío 8,2 entre corridas; 95,3 % (desvío 0,4) en los episodios de validación",
+     "medida_red": "puntaje",
+     "valor_red": 0.0,
+     "comparacion": "sistema por encima"
+    }
+   ],
+   "indice_normalizado": {
+    "contra": "lake2023_humanos",
+    "min": 0.0,
+    "max": 0.0,
+    "media": 0.0,
+    "desvio": 0.0,
+    "por_semilla": null,
+    "por_semilla_min": null,
+    "por_semilla_max": null,
+    "referencia": 0.807,
+    "tipo_valor": "media"
+   },
+   "detalle": {
+    "episodios_meta": {
+     "media": 300.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      300.0
+     ]
+    }
+   },
+   "firmas": {},
+   "curva": [],
+   "otras_referencias_humanas": []
+  },
+  {
+   "prueba": "scan",
+   "variante": "exp1_1pc",
+   "perfil": "defecto",
+   "nombre": "SCAN: composición de instrucciones (divisiones simple, jump y longitud)",
+   "dimension": "razonamiento_relacional",
+   "condicion_entrada": "simbolos",
+   "equivalente": {
+    "valor": false,
+    "motivo": "1 pasada(s) en línea contra 100 000 presentaciones; se compara con un sistema"
+   },
+   "metrica": "exactitud de secuencia exacta en una muestra de 1 000 comandos del test (1 % para entrenar)",
+   "protocolo": "rama razonamiento3, F6a (exploratorio): Thinker con valores por defecto + contexto temporal; 1 pasada(s) en línea por el 1 % de los comandos (división al azar del experimento 1 de Lake & Baroni 2018) y prueba congelada en 1 000 de los comandos restantes",
+   "desviaciones": [
+    "una sola semilla (exploratorio, según la rama)",
+    "1 pasada(s) en línea por los comandos de entrenamiento; el seq2seq publicado ve 100 000 presentaciones con reemplazo",
+    "muestra de 1 000 comandos del test en lugar de todos los restantes",
+    "palabras y acciones como símbolos, igual que en el seq2seq publicado"
+   ],
+   "semillas": [
+    0
+   ],
+   "variabilidad": "una sola semilla: no hay ± entre semillas",
+   "azar": {
+    "valor": 0.0,
+    "derivacion": "salida exacta de una secuencia: el azar es despreciable"
+   },
+   "commit": "7839e7b",
+   "fuente_resultado": "razonamiento3@7839e7b: /home/claude/wt/razonamiento3/results/razonamiento3_f6_scan_exp1.csv",
+   "segundos": 0.0,
+   "estado": "ingerido",
+   "motivo": "sin referencia humana verificada con la misma métrica: no hay índice normalizado",
+   "red": {
+    "media": 0.0,
+    "desvio": 0.0,
+    "por_semilla": [
+     0.0
+    ],
+    "mediana": 0.0,
+    "minimo": 0.0,
+    "maximo": 0.0,
+    "semillas_en_azar": 1
+   },
+   "referencia_humana": null,
+   "referencias_animales": [],
+   "referencias_maquinas": [
+    {
+     "id": "lake2018_exp1_1pc",
+     "sistema": "LSTM seq2seq de 2 capas (200 unidades, sin atención, dropout 0,5), el mejor en conjunto del experimento 1, con 1 % de los comandos",
+     "valor": 0.05,
+     "tipo_valor": "aproximado",
+     "cita": "Lake & Baroni (2018), ICML, arXiv:1711.00350, experimento 1, texto («about 5% correct»)",
+     "url": "https://ar5iv.labs.arxiv.org/html/1711.00350",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "protocolo": "división al azar de los 20 910 comandos; entrenamiento con 100 000 presentaciones con reemplazo; 5 corridas por configuración; test: todos los comandos restantes",
+     "medida_red": "puntaje",
+     "valor_red": 0.0,
+     "comparacion": "sistema por encima"
+    },
+    {
+     "id": "lake2018_exp1_2pc",
+     "sistema": "LSTM seq2seq de 2 capas (200 unidades, sin atención, dropout 0,5), el mejor en conjunto del experimento 1, con 2 % de los comandos",
+     "valor": 0.54,
+     "tipo_valor": "aproximado",
+     "cita": "Lake & Baroni (2018), ICML, arXiv:1711.00350, experimento 1, texto («about 54% correct»)",
+     "url": "https://ar5iv.labs.arxiv.org/html/1711.00350",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "protocolo": "división al azar de los 20 910 comandos; entrenamiento con 100 000 presentaciones con reemplazo; 5 corridas por configuración; test: todos los comandos restantes",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "lake2018_exp1_4pc",
+     "sistema": "LSTM seq2seq de 2 capas (200 unidades, sin atención, dropout 0,5), el mejor en conjunto del experimento 1, con 4 % de los comandos",
+     "valor": 0.93,
+     "tipo_valor": "aproximado",
+     "cita": "Lake & Baroni (2018), ICML, arXiv:1711.00350, experimento 1, texto («about 93% correct»)",
+     "url": "https://ar5iv.labs.arxiv.org/html/1711.00350",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "protocolo": "división al azar de los 20 910 comandos; entrenamiento con 100 000 presentaciones con reemplazo; 5 corridas por configuración; test: todos los comandos restantes",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "lstm_simple",
+     "sistema": "LSTM seq2seq, división simple",
+     "valor": 0.998,
+     "cita": "tabla 2 de Dessì & Baroni (2019), arXiv:1905.08527",
+     "url": "https://arxiv.org/pdf/1905.08527",
+     "verificacion": "secundaria",
+     "releida": "2026-11-26",
+     "nota": "la tabla reúne resultados de trabajos anteriores con LSTM y GRU",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "lstm_jump",
+     "sistema": "LSTM seq2seq, división jump",
+     "valor": 0.012,
+     "cita": "ídem",
+     "url": "https://arxiv.org/pdf/1905.08527",
+     "verificacion": "secundaria",
+     "releida": "2026-11-26",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "cnn_jump",
+     "sistema": "CNN seq2seq, división jump",
+     "valor": 0.692,
+     "cita": "Dessì & Baroni (2019), arXiv:1905.08527",
+     "url": "https://arxiv.org/pdf/1905.08527",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "nota": "más o menos 8,2 entre corridas",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    }
+   ],
+   "indice_normalizado": null,
+   "detalle": {
+    "entrenamiento_secuencia_exacta": {
+     "media": 0.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.0
+     ]
+    },
+    "test_ambiguos_como_bolsa_de_palabras": {
+     "media": 0.257,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.257
+     ]
+    },
+    "test_largo_correcto": {
+     "media": 0.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.0
+     ]
+    },
+    "test_nunca_dijo_FIN": {
+     "media": 1.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.0
+     ]
+    },
+    "test_primer_símbolo": {
+     "media": 0.427,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.427
+     ]
+    },
+    "test_símbolos_en_su_posición": {
+     "media": 0.2881,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.2881
+     ]
+    }
+   },
+   "firmas": {},
+   "curva": [],
+   "otras_referencias_humanas": []
+  },
+  {
+   "prueba": "scan",
+   "variante": "exp1_2pc",
+   "perfil": "defecto",
+   "nombre": "SCAN: composición de instrucciones (divisiones simple, jump y longitud)",
+   "dimension": "razonamiento_relacional",
+   "condicion_entrada": "simbolos",
+   "equivalente": {
+    "valor": false,
+    "motivo": "1 pasada(s) en línea contra 100 000 presentaciones; se compara con un sistema"
+   },
+   "metrica": "exactitud de secuencia exacta en una muestra de 1 000 comandos del test (2 % para entrenar)",
+   "protocolo": "rama razonamiento3, F6a (exploratorio): Thinker con valores por defecto + contexto temporal; 1 pasada(s) en línea por el 2 % de los comandos (división al azar del experimento 1 de Lake & Baroni 2018) y prueba congelada en 1 000 de los comandos restantes",
+   "desviaciones": [
+    "una sola semilla (exploratorio, según la rama)",
+    "1 pasada(s) en línea por los comandos de entrenamiento; el seq2seq publicado ve 100 000 presentaciones con reemplazo",
+    "muestra de 1 000 comandos del test en lugar de todos los restantes",
+    "palabras y acciones como símbolos, igual que en el seq2seq publicado"
+   ],
+   "semillas": [
+    0
+   ],
+   "variabilidad": "una sola semilla: no hay ± entre semillas",
+   "azar": {
+    "valor": 0.0,
+    "derivacion": "salida exacta de una secuencia: el azar es despreciable"
+   },
+   "commit": "7839e7b",
+   "fuente_resultado": "razonamiento3@7839e7b: /home/claude/wt/razonamiento3/results/razonamiento3_f6_scan_exp1.csv",
+   "segundos": 0.0,
+   "estado": "ingerido",
+   "motivo": "sin referencia humana verificada con la misma métrica: no hay índice normalizado",
+   "red": {
+    "media": 0.0,
+    "desvio": 0.0,
+    "por_semilla": [
+     0.0
+    ],
+    "mediana": 0.0,
+    "minimo": 0.0,
+    "maximo": 0.0,
+    "semillas_en_azar": 1
+   },
+   "referencia_humana": null,
+   "referencias_animales": [],
+   "referencias_maquinas": [
+    {
+     "id": "lake2018_exp1_1pc",
+     "sistema": "LSTM seq2seq de 2 capas (200 unidades, sin atención, dropout 0,5), el mejor en conjunto del experimento 1, con 1 % de los comandos",
+     "valor": 0.05,
+     "tipo_valor": "aproximado",
+     "cita": "Lake & Baroni (2018), ICML, arXiv:1711.00350, experimento 1, texto («about 5% correct»)",
+     "url": "https://ar5iv.labs.arxiv.org/html/1711.00350",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "protocolo": "división al azar de los 20 910 comandos; entrenamiento con 100 000 presentaciones con reemplazo; 5 corridas por configuración; test: todos los comandos restantes",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "lake2018_exp1_2pc",
+     "sistema": "LSTM seq2seq de 2 capas (200 unidades, sin atención, dropout 0,5), el mejor en conjunto del experimento 1, con 2 % de los comandos",
+     "valor": 0.54,
+     "tipo_valor": "aproximado",
+     "cita": "Lake & Baroni (2018), ICML, arXiv:1711.00350, experimento 1, texto («about 54% correct»)",
+     "url": "https://ar5iv.labs.arxiv.org/html/1711.00350",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "protocolo": "división al azar de los 20 910 comandos; entrenamiento con 100 000 presentaciones con reemplazo; 5 corridas por configuración; test: todos los comandos restantes",
+     "medida_red": "puntaje",
+     "valor_red": 0.0,
+     "comparacion": "sistema por encima"
+    },
+    {
+     "id": "lake2018_exp1_4pc",
+     "sistema": "LSTM seq2seq de 2 capas (200 unidades, sin atención, dropout 0,5), el mejor en conjunto del experimento 1, con 4 % de los comandos",
+     "valor": 0.93,
+     "tipo_valor": "aproximado",
+     "cita": "Lake & Baroni (2018), ICML, arXiv:1711.00350, experimento 1, texto («about 93% correct»)",
+     "url": "https://ar5iv.labs.arxiv.org/html/1711.00350",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "protocolo": "división al azar de los 20 910 comandos; entrenamiento con 100 000 presentaciones con reemplazo; 5 corridas por configuración; test: todos los comandos restantes",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "lstm_simple",
+     "sistema": "LSTM seq2seq, división simple",
+     "valor": 0.998,
+     "cita": "tabla 2 de Dessì & Baroni (2019), arXiv:1905.08527",
+     "url": "https://arxiv.org/pdf/1905.08527",
+     "verificacion": "secundaria",
+     "releida": "2026-11-26",
+     "nota": "la tabla reúne resultados de trabajos anteriores con LSTM y GRU",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "lstm_jump",
+     "sistema": "LSTM seq2seq, división jump",
+     "valor": 0.012,
+     "cita": "ídem",
+     "url": "https://arxiv.org/pdf/1905.08527",
+     "verificacion": "secundaria",
+     "releida": "2026-11-26",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "cnn_jump",
+     "sistema": "CNN seq2seq, división jump",
+     "valor": 0.692,
+     "cita": "Dessì & Baroni (2019), arXiv:1905.08527",
+     "url": "https://arxiv.org/pdf/1905.08527",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "nota": "más o menos 8,2 entre corridas",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    }
+   ],
+   "indice_normalizado": null,
+   "detalle": {
+    "entrenamiento_secuencia_exacta": {
+     "media": 0.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.0
+     ]
+    },
+    "test_ambiguos_como_bolsa_de_palabras": {
+     "media": 0.251,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.251
+     ]
+    },
+    "test_largo_correcto": {
+     "media": 0.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.0
+     ]
+    },
+    "test_nunca_dijo_FIN": {
+     "media": 1.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.0
+     ]
+    },
+    "test_primer_símbolo": {
+     "media": 0.426,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.426
+     ]
+    },
+    "test_símbolos_en_su_posición": {
+     "media": 0.3075,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.3075
+     ]
+    }
+   },
+   "firmas": {},
+   "curva": [],
+   "otras_referencias_humanas": []
+  },
+  {
+   "prueba": "scan",
+   "variante": "exp1_4pc",
+   "perfil": "defecto",
+   "nombre": "SCAN: composición de instrucciones (divisiones simple, jump y longitud)",
+   "dimension": "razonamiento_relacional",
+   "condicion_entrada": "simbolos",
+   "equivalente": {
+    "valor": false,
+    "motivo": "1 pasada(s) en línea contra 100 000 presentaciones; se compara con un sistema"
+   },
+   "metrica": "exactitud de secuencia exacta en una muestra de 1 000 comandos del test (4 % para entrenar)",
+   "protocolo": "rama razonamiento3, F6a (exploratorio): Thinker con valores por defecto + contexto temporal; 1 pasada(s) en línea por el 4 % de los comandos (división al azar del experimento 1 de Lake & Baroni 2018) y prueba congelada en 1 000 de los comandos restantes",
+   "desviaciones": [
+    "una sola semilla (exploratorio, según la rama)",
+    "1 pasada(s) en línea por los comandos de entrenamiento; el seq2seq publicado ve 100 000 presentaciones con reemplazo",
+    "muestra de 1 000 comandos del test en lugar de todos los restantes",
+    "palabras y acciones como símbolos, igual que en el seq2seq publicado"
+   ],
+   "semillas": [
+    0
+   ],
+   "variabilidad": "una sola semilla: no hay ± entre semillas",
+   "azar": {
+    "valor": 0.0,
+    "derivacion": "salida exacta de una secuencia: el azar es despreciable"
+   },
+   "commit": "7839e7b",
+   "fuente_resultado": "razonamiento3@7839e7b: /home/claude/wt/razonamiento3/results/razonamiento3_f6_scan_exp1.csv",
+   "segundos": 0.0,
+   "estado": "ingerido",
+   "motivo": "sin referencia humana verificada con la misma métrica: no hay índice normalizado",
+   "red": {
+    "media": 0.0,
+    "desvio": 0.0,
+    "por_semilla": [
+     0.0
+    ],
+    "mediana": 0.0,
+    "minimo": 0.0,
+    "maximo": 0.0,
+    "semillas_en_azar": 1
+   },
+   "referencia_humana": null,
+   "referencias_animales": [],
+   "referencias_maquinas": [
+    {
+     "id": "lake2018_exp1_1pc",
+     "sistema": "LSTM seq2seq de 2 capas (200 unidades, sin atención, dropout 0,5), el mejor en conjunto del experimento 1, con 1 % de los comandos",
+     "valor": 0.05,
+     "tipo_valor": "aproximado",
+     "cita": "Lake & Baroni (2018), ICML, arXiv:1711.00350, experimento 1, texto («about 5% correct»)",
+     "url": "https://ar5iv.labs.arxiv.org/html/1711.00350",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "protocolo": "división al azar de los 20 910 comandos; entrenamiento con 100 000 presentaciones con reemplazo; 5 corridas por configuración; test: todos los comandos restantes",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "lake2018_exp1_2pc",
+     "sistema": "LSTM seq2seq de 2 capas (200 unidades, sin atención, dropout 0,5), el mejor en conjunto del experimento 1, con 2 % de los comandos",
+     "valor": 0.54,
+     "tipo_valor": "aproximado",
+     "cita": "Lake & Baroni (2018), ICML, arXiv:1711.00350, experimento 1, texto («about 54% correct»)",
+     "url": "https://ar5iv.labs.arxiv.org/html/1711.00350",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "protocolo": "división al azar de los 20 910 comandos; entrenamiento con 100 000 presentaciones con reemplazo; 5 corridas por configuración; test: todos los comandos restantes",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "lake2018_exp1_4pc",
+     "sistema": "LSTM seq2seq de 2 capas (200 unidades, sin atención, dropout 0,5), el mejor en conjunto del experimento 1, con 4 % de los comandos",
+     "valor": 0.93,
+     "tipo_valor": "aproximado",
+     "cita": "Lake & Baroni (2018), ICML, arXiv:1711.00350, experimento 1, texto («about 93% correct»)",
+     "url": "https://ar5iv.labs.arxiv.org/html/1711.00350",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "protocolo": "división al azar de los 20 910 comandos; entrenamiento con 100 000 presentaciones con reemplazo; 5 corridas por configuración; test: todos los comandos restantes",
+     "medida_red": "puntaje",
+     "valor_red": 0.0,
+     "comparacion": "sistema por encima"
+    },
+    {
+     "id": "lstm_simple",
+     "sistema": "LSTM seq2seq, división simple",
+     "valor": 0.998,
+     "cita": "tabla 2 de Dessì & Baroni (2019), arXiv:1905.08527",
+     "url": "https://arxiv.org/pdf/1905.08527",
+     "verificacion": "secundaria",
+     "releida": "2026-11-26",
+     "nota": "la tabla reúne resultados de trabajos anteriores con LSTM y GRU",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "lstm_jump",
+     "sistema": "LSTM seq2seq, división jump",
+     "valor": 0.012,
+     "cita": "ídem",
+     "url": "https://arxiv.org/pdf/1905.08527",
+     "verificacion": "secundaria",
+     "releida": "2026-11-26",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "cnn_jump",
+     "sistema": "CNN seq2seq, división jump",
+     "valor": 0.692,
+     "cita": "Dessì & Baroni (2019), arXiv:1905.08527",
+     "url": "https://arxiv.org/pdf/1905.08527",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "nota": "más o menos 8,2 entre corridas",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    }
+   ],
+   "indice_normalizado": null,
+   "detalle": {
+    "entrenamiento_secuencia_exacta": {
+     "media": 0.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.0
+     ]
+    },
+    "test_ambiguos_como_bolsa_de_palabras": {
+     "media": 0.235,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.235
+     ]
+    },
+    "test_largo_correcto": {
+     "media": 0.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.0
+     ]
+    },
+    "test_nunca_dijo_FIN": {
+     "media": 1.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.0
+     ]
+    },
+    "test_primer_símbolo": {
+     "media": 0.278,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.278
+     ]
+    },
+    "test_símbolos_en_su_posición": {
+     "media": 0.3226,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.3226
+     ]
+    }
+   },
+   "firmas": {},
+   "curva": [],
+   "otras_referencias_humanas": []
+  },
+  {
+   "prueba": "scan",
+   "variante": "exp1_8pc",
+   "perfil": "defecto",
+   "nombre": "SCAN: composición de instrucciones (divisiones simple, jump y longitud)",
+   "dimension": "razonamiento_relacional",
+   "condicion_entrada": "simbolos",
+   "equivalente": {
+    "valor": false,
+    "motivo": "1 pasada(s) en línea contra 100 000 presentaciones; se compara con un sistema"
+   },
+   "metrica": "exactitud de secuencia exacta en una muestra de 1 000 comandos del test (8 % para entrenar)",
+   "protocolo": "rama razonamiento3, F6a (exploratorio): Thinker con valores por defecto + contexto temporal; 1 pasada(s) en línea por el 8 % de los comandos (división al azar del experimento 1 de Lake & Baroni 2018) y prueba congelada en 1 000 de los comandos restantes",
+   "desviaciones": [
+    "una sola semilla (exploratorio, según la rama)",
+    "1 pasada(s) en línea por los comandos de entrenamiento; el seq2seq publicado ve 100 000 presentaciones con reemplazo",
+    "muestra de 1 000 comandos del test en lugar de todos los restantes",
+    "palabras y acciones como símbolos, igual que en el seq2seq publicado",
+    "con 8 % no hay cifra publicada verificada (sólo en la figura 3)"
+   ],
+   "semillas": [
+    0
+   ],
+   "variabilidad": "una sola semilla: no hay ± entre semillas",
+   "azar": {
+    "valor": 0.0,
+    "derivacion": "salida exacta de una secuencia: el azar es despreciable"
+   },
+   "commit": "7839e7b",
+   "fuente_resultado": "razonamiento3@7839e7b: /home/claude/wt/razonamiento3/results/razonamiento3_f6_scan_exp1.csv",
+   "segundos": 0.0,
+   "estado": "ingerido",
+   "motivo": "sin referencia humana verificada con la misma métrica: no hay índice normalizado",
+   "red": {
+    "media": 0.0,
+    "desvio": 0.0,
+    "por_semilla": [
+     0.0
+    ],
+    "mediana": 0.0,
+    "minimo": 0.0,
+    "maximo": 0.0,
+    "semillas_en_azar": 1
+   },
+   "referencia_humana": null,
+   "referencias_animales": [],
+   "referencias_maquinas": [
+    {
+     "id": "lake2018_exp1_1pc",
+     "sistema": "LSTM seq2seq de 2 capas (200 unidades, sin atención, dropout 0,5), el mejor en conjunto del experimento 1, con 1 % de los comandos",
+     "valor": 0.05,
+     "tipo_valor": "aproximado",
+     "cita": "Lake & Baroni (2018), ICML, arXiv:1711.00350, experimento 1, texto («about 5% correct»)",
+     "url": "https://ar5iv.labs.arxiv.org/html/1711.00350",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "protocolo": "división al azar de los 20 910 comandos; entrenamiento con 100 000 presentaciones con reemplazo; 5 corridas por configuración; test: todos los comandos restantes",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "lake2018_exp1_2pc",
+     "sistema": "LSTM seq2seq de 2 capas (200 unidades, sin atención, dropout 0,5), el mejor en conjunto del experimento 1, con 2 % de los comandos",
+     "valor": 0.54,
+     "tipo_valor": "aproximado",
+     "cita": "Lake & Baroni (2018), ICML, arXiv:1711.00350, experimento 1, texto («about 54% correct»)",
+     "url": "https://ar5iv.labs.arxiv.org/html/1711.00350",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "protocolo": "división al azar de los 20 910 comandos; entrenamiento con 100 000 presentaciones con reemplazo; 5 corridas por configuración; test: todos los comandos restantes",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "lake2018_exp1_4pc",
+     "sistema": "LSTM seq2seq de 2 capas (200 unidades, sin atención, dropout 0,5), el mejor en conjunto del experimento 1, con 4 % de los comandos",
+     "valor": 0.93,
+     "tipo_valor": "aproximado",
+     "cita": "Lake & Baroni (2018), ICML, arXiv:1711.00350, experimento 1, texto («about 93% correct»)",
+     "url": "https://ar5iv.labs.arxiv.org/html/1711.00350",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "protocolo": "división al azar de los 20 910 comandos; entrenamiento con 100 000 presentaciones con reemplazo; 5 corridas por configuración; test: todos los comandos restantes",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "lstm_simple",
+     "sistema": "LSTM seq2seq, división simple",
+     "valor": 0.998,
+     "cita": "tabla 2 de Dessì & Baroni (2019), arXiv:1905.08527",
+     "url": "https://arxiv.org/pdf/1905.08527",
+     "verificacion": "secundaria",
+     "releida": "2026-11-26",
+     "nota": "la tabla reúne resultados de trabajos anteriores con LSTM y GRU",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "lstm_jump",
+     "sistema": "LSTM seq2seq, división jump",
+     "valor": 0.012,
+     "cita": "ídem",
+     "url": "https://arxiv.org/pdf/1905.08527",
+     "verificacion": "secundaria",
+     "releida": "2026-11-26",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "cnn_jump",
+     "sistema": "CNN seq2seq, división jump",
+     "valor": 0.692,
+     "cita": "Dessì & Baroni (2019), arXiv:1905.08527",
+     "url": "https://arxiv.org/pdf/1905.08527",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "nota": "más o menos 8,2 entre corridas",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    }
+   ],
+   "indice_normalizado": null,
+   "detalle": {
+    "entrenamiento_secuencia_exacta": {
+     "media": 0.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.0
+     ]
+    },
+    "test_ambiguos_como_bolsa_de_palabras": {
+     "media": 0.231,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.231
+     ]
+    },
+    "test_largo_correcto": {
+     "media": 0.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.0
+     ]
+    },
+    "test_nunca_dijo_FIN": {
+     "media": 0.985,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.985
+     ]
+    },
+    "test_primer_símbolo": {
+     "media": 0.543,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.543
+     ]
+    },
+    "test_símbolos_en_su_posición": {
+     "media": 0.3456,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.3456
+     ]
+    }
+   },
+   "firmas": {},
+   "curva": [],
+   "otras_referencias_humanas": []
+  },
+  {
+   "prueba": "scan",
+   "variante": "exp1_1pc_3pasadas",
+   "perfil": "defecto",
+   "nombre": "SCAN: composición de instrucciones (divisiones simple, jump y longitud)",
+   "dimension": "razonamiento_relacional",
+   "condicion_entrada": "simbolos",
+   "equivalente": {
+    "valor": false,
+    "motivo": "3 pasada(s) en línea contra 100 000 presentaciones; se compara con un sistema"
+   },
+   "metrica": "exactitud de secuencia exacta en una muestra de 1 000 comandos del test (1 % para entrenar)",
+   "protocolo": "rama razonamiento3, F6a (exploratorio): Thinker con valores por defecto + contexto temporal; 3 pasada(s) en línea por el 1 % de los comandos (división al azar del experimento 1 de Lake & Baroni 2018) y prueba congelada en 1 000 de los comandos restantes",
+   "desviaciones": [
+    "una sola semilla (exploratorio, según la rama)",
+    "3 pasada(s) en línea por los comandos de entrenamiento; el seq2seq publicado ve 100 000 presentaciones con reemplazo",
+    "muestra de 1 000 comandos del test en lugar de todos los restantes",
+    "palabras y acciones como símbolos, igual que en el seq2seq publicado"
+   ],
+   "semillas": [
+    0
+   ],
+   "variabilidad": "una sola semilla: no hay ± entre semillas",
+   "azar": {
+    "valor": 0.0,
+    "derivacion": "salida exacta de una secuencia: el azar es despreciable"
+   },
+   "commit": "7839e7b",
+   "fuente_resultado": "razonamiento3@7839e7b: /home/claude/wt/razonamiento3/results/razonamiento3_f6_scan_exp1.csv",
+   "segundos": 0.0,
+   "estado": "ingerido",
+   "motivo": "sin referencia humana verificada con la misma métrica: no hay índice normalizado",
+   "red": {
+    "media": 0.0,
+    "desvio": 0.0,
+    "por_semilla": [
+     0.0
+    ],
+    "mediana": 0.0,
+    "minimo": 0.0,
+    "maximo": 0.0,
+    "semillas_en_azar": 1
+   },
+   "referencia_humana": null,
+   "referencias_animales": [],
+   "referencias_maquinas": [
+    {
+     "id": "lake2018_exp1_1pc",
+     "sistema": "LSTM seq2seq de 2 capas (200 unidades, sin atención, dropout 0,5), el mejor en conjunto del experimento 1, con 1 % de los comandos",
+     "valor": 0.05,
+     "tipo_valor": "aproximado",
+     "cita": "Lake & Baroni (2018), ICML, arXiv:1711.00350, experimento 1, texto («about 5% correct»)",
+     "url": "https://ar5iv.labs.arxiv.org/html/1711.00350",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "protocolo": "división al azar de los 20 910 comandos; entrenamiento con 100 000 presentaciones con reemplazo; 5 corridas por configuración; test: todos los comandos restantes",
+     "medida_red": "puntaje",
+     "valor_red": 0.0,
+     "comparacion": "sistema por encima"
+    },
+    {
+     "id": "lake2018_exp1_2pc",
+     "sistema": "LSTM seq2seq de 2 capas (200 unidades, sin atención, dropout 0,5), el mejor en conjunto del experimento 1, con 2 % de los comandos",
+     "valor": 0.54,
+     "tipo_valor": "aproximado",
+     "cita": "Lake & Baroni (2018), ICML, arXiv:1711.00350, experimento 1, texto («about 54% correct»)",
+     "url": "https://ar5iv.labs.arxiv.org/html/1711.00350",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "protocolo": "división al azar de los 20 910 comandos; entrenamiento con 100 000 presentaciones con reemplazo; 5 corridas por configuración; test: todos los comandos restantes",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "lake2018_exp1_4pc",
+     "sistema": "LSTM seq2seq de 2 capas (200 unidades, sin atención, dropout 0,5), el mejor en conjunto del experimento 1, con 4 % de los comandos",
+     "valor": 0.93,
+     "tipo_valor": "aproximado",
+     "cita": "Lake & Baroni (2018), ICML, arXiv:1711.00350, experimento 1, texto («about 93% correct»)",
+     "url": "https://ar5iv.labs.arxiv.org/html/1711.00350",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "protocolo": "división al azar de los 20 910 comandos; entrenamiento con 100 000 presentaciones con reemplazo; 5 corridas por configuración; test: todos los comandos restantes",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "lstm_simple",
+     "sistema": "LSTM seq2seq, división simple",
+     "valor": 0.998,
+     "cita": "tabla 2 de Dessì & Baroni (2019), arXiv:1905.08527",
+     "url": "https://arxiv.org/pdf/1905.08527",
+     "verificacion": "secundaria",
+     "releida": "2026-11-26",
+     "nota": "la tabla reúne resultados de trabajos anteriores con LSTM y GRU",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "lstm_jump",
+     "sistema": "LSTM seq2seq, división jump",
+     "valor": 0.012,
+     "cita": "ídem",
+     "url": "https://arxiv.org/pdf/1905.08527",
+     "verificacion": "secundaria",
+     "releida": "2026-11-26",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    },
+    {
+     "id": "cnn_jump",
+     "sistema": "CNN seq2seq, división jump",
+     "valor": 0.692,
+     "cita": "Dessì & Baroni (2019), arXiv:1905.08527",
+     "url": "https://arxiv.org/pdf/1905.08527",
+     "verificacion": "primaria",
+     "releida": "2026-11-26",
+     "nota": "más o menos 8,2 entre corridas",
+     "comparacion": "no comparable (otra métrica o protocolo)"
+    }
+   ],
+   "indice_normalizado": null,
+   "detalle": {
+    "entrenamiento_secuencia_exacta": {
+     "media": 0.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.0
+     ]
+    },
+    "test_ambiguos_como_bolsa_de_palabras": {
+     "media": 0.237,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.237
+     ]
+    },
+    "test_largo_correcto": {
+     "media": 0.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.0
+     ]
+    },
+    "test_nunca_dijo_FIN": {
+     "media": 1.0,
+     "desvio": 0.0,
+     "por_semilla": [
+      1.0
+     ]
+    },
+    "test_primer_símbolo": {
+     "media": 0.331,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.331
+     ]
+    },
+    "test_símbolos_en_su_posición": {
+     "media": 0.2492,
+     "desvio": 0.0,
+     "por_semilla": [
+      0.2492
+     ]
+    }
+   },
+   "firmas": {},
+   "curva": [],
+   "otras_referencias_humanas": []
+  },
+  {
+   "prueba": "scan",
+   "variante": "jump",
+   "perfil": "defecto",
+   "nombre": "SCAN: composición de instrucciones (divisiones simple, jump y longitud)",
+   "dimension": "razonamiento_relacional",
+   "condicion_entrada": "simbolos",
+   "equivalente": {
+    "valor": false,
+    "motivo": ""
+   },
+   "metrica": "exactitud de secuencia exacta (división jump)",
+   "protocolo": "SCAN, división jump: la rama razonamiento3 no la corrió todavía",
+   "desviaciones": [],
+   "semillas": [],
+   "variabilidad": "",
+   "azar": {
+    "valor": 0.0,
+    "derivacion": "salida exacta de una secuencia: el azar es despreciable"
+   },
+   "commit": "c884631",
+   "fuente_resultado": "razonamiento3: /home/claude/wt/razonamiento3/results/razonamiento3_f6_scan.parts.json",
+   "segundos": 0.0,
+   "estado": "pendiente",
+   "motivo": "SCAN división jump: todavía no hay resultados en la rama razonamiento3",
+   "red": null,
+   "referencia_humana": null,
+   "referencias_animales": [],
+   "referencias_maquinas": [],
+   "indice_normalizado": null,
+   "detalle": {},
+   "firmas": {}
+  }
+ ]
+}

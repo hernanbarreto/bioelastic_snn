@@ -1,0 +1,41 @@
+{
+ "puntaje": 0.75,
+ "medidas": {
+  "ensayo2_primeros8": 0.75,
+  "ensayo2_preliminares": 0.78125,
+  "ensayo2_1a100": 0.74,
+  "ensayo2_101a200": 0.75,
+  "ensayo2_233a344": 0.8035714285714286,
+  "ensayo2_351a400": 0.76,
+  "ensayo1_101a200": 0.45,
+  "congelado_tras200": 1.0,
+  "congelado_tras400": 1.0,
+  "curva_ensayo2_por25": [
+   0.64,
+   0.64,
+   0.84,
+   0.84,
+   0.64,
+   0.72,
+   0.8,
+   0.84,
+   0.72,
+   0.8,
+   0.72,
+   0.92,
+   0.76,
+   0.92,
+   0.8,
+   0.72
+  ]
+ },
+ "segundos": 258.88820719718933,
+ "problemas": {
+  "preliminares": 32,
+  "seis": 400
+ },
+ "semilla": 4,
+ "version": 2,
+ "escala": 1.0,
+ "config": null
+}
