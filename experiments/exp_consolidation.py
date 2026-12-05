@@ -2280,6 +2280,9 @@ def phase_f12val(a, data):
             _PHASE["name"] = f"f12val_{variant}"
             got: list = []
             pair_rows(C2, a.seeds, D, tag=f"f12val_{variant}", split="val", rows=got, cd=True, swap=False, chain=True)
+            # (medición extra, no entra en la regla: cambio y renombre, para el veredicto de F13)
+            pair_rows(C2, F11_DRIFT_SEEDS, D, tag=f"f12val_{variant}", split="val", rows=got, cd=False, swap=True,
+                      rename=True)
             split_bench([C2], a.seeds, D, rows=got, tag=f"f12val_{variant}", split="val")
         finally:
             Cortex.GAIN_LR = saved

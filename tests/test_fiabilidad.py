@@ -92,3 +92,24 @@ def test_gain_is_saved_and_a_new_voter_starts_at_one(tmp_path):
     net.forward(_blob(rng, 1))
     assert net._vnames == ["h0", "h1", "proj"]
     assert net.gain["h1"] == 1.0 and net.gain["h0"] == g["h0"] and net.gain["proj"] == g["proj"]
+
+
+def test_replay_also_measures_reliability_leaving_the_memory_out():
+    """En el repaso, el almacén vota por el recuerdo sin el propio recuerdo (el más parecido de
+    los demás) y la proyección por lo reactivado: los dos calibran su fiabilidad ahí también."""
+    rng = np.random.default_rng(3)
+    net = Cortex((8, 8, 1), 10, areas=[dict(rf=3, pool=2, max_features=16, theta=0.8)],
+                 heads=[dict(source="input", episodic=True, layer=dict(max_neurons=60))],
+                 projection=dict(source="all"), joint=False, replay=1.0)
+    for _ in range(200):
+        c = int(rng.integers(10)); net.step(_blob(rng, c), c)
+    mem = net.heads[0]
+    x = mem.episode(0)
+    z = net._recall_others(mem, 0, x)
+    n = mem.layer.n
+    sim = (mem.episodes[:n].astype(np.float32) @ x) / np.maximum(mem.ep["norm"][:n], 1e-6)
+    sim[0] = -np.inf
+    assert np.array_equal(z, mem.readout.W[:, int(np.argmax(sim))])
+    g = dict(net.gain)
+    net._replay_pattern(x, int(mem.ep["y"][0]), "input", mem, 0)
+    assert net.gain["h0"] != g["h0"] and net.gain["proj"] != g["proj"]
