@@ -457,6 +457,29 @@ se aplana, el límite es de diseño y hay que corregirlo.
 
 ## Estado de las ramas y cómo continuar
 
+### Pausa del 4 de diciembre: cómo retomar
+
+`main = master = v0.3-dev` tiene la red única y pasan 363 tests. En cada línea de trabajo quedó
+abierto lo siguiente; cada rama tiene en su último commit el estado y los próximos pasos:
+
+| Línea | Rama | Abierto, con lo último medido |
+|---|---|---|
+| Visión | `agent/jerarquia4` | Área SoftHebb bio-elástica, sin fusionar.<br>- CIFAR-10: test d3 0.518, contra 0.481 de la base; V2 suma.<br>- Fashion: baja 2.4 puntos, porque la lectura en línea de 3 factores no aprovecha el código denso; la ridge es igual.<br>- Ruido: más frágil, 0.283 contra 0.462.<br>Corregir esas dos cosas y repetir f10 en MNIST, Fashion y CIFAR-10 |
+| Sumas con imágenes | `agent/posterior5` | `SymbolReliability`: fiabilidad por símbolo con Dawid-Skene en línea. En validación con N=4 sale de la meseta en los ejemplos 500 / 500 / 750, antes entre 1 500 y 10 000.<br>Falta N=15, las guardas N=1, N=2 y L3, y el test |
+| Olvido continuo | `agent/continuo5` | `Cortex._calibrate`: ganancia por votante según su fiabilidad, para que el almacén rápido no le reste al lento. CIFAR M=200, semilla 10: 0.387 contra 0.382 del lento; antes, 0.310.<br>Falta la validación completa y el test |
+| Composición | `agent/composicion5` | prev_io ya está en main, con P1 0.515, antes 0.072.<br>Falta volver a medir SCAN simple, add jump y length, y el conflicto de la L1 entre SCAN y MLC, sobre esta red. Después, la inestabilidad de P1 entre semillas |
+| Razonamiento | `agent/orquesta3`, fusionada | Sin pendientes de matriz: 1.00 en las semillas 0-5. Sigue abierta la tensión entre C5 y las cadenas, en las reglas del actor |
+| Lenguaje | — | Sin trabajar en esta etapa. La brecha con KN es de 1.57 bits por byte |
+
+Reglas de trabajo:
+
+- La red es una sola y todo va encendido.
+- Cada bloque termina en un cambio por defecto o en borrar el mecanismo.
+- Antes de cada cambio, leer los originales.
+- Fijar el criterio antes de medir.
+- Validación separada del test, con 3 semillas.
+- Un proceso pesado a la vez, porque la máquina tiene 2 CPU.
+
 ### Red única (3 de diciembre)
 
 Regla nueva: la red es una sola. Los mecanismos no se agregan como opciones apagadas. Cada arreglo
