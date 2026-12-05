@@ -2374,21 +2374,30 @@ class Thinker:
             if paths is None:
                 e[2] = ver
                 continue
-            if self.replay_gain:
+            serial = isinstance(ep[0][0], _Ptr)
+            # En lo serial (paso a paso), la versión anterior: argmax, y se borra. La ganancia necesita la
+            # probabilidad de éxito del episodio; en lo serial `_success_prob` no la da, y la probabilidad
+            # del camino hallado (un producto de 2 a 4 pasos sobre estados que comparten otras
+            # producciones) no llegaba a 1 - épsilon: es la falla de un solo camino que la masa resolvió
+            # fuera de lo serial. Medido en el contador y en «a b c» -> «A B C FIN» (test_composicion):
+            # 108 situaciones repetidas una mediana de 16.5 veces y hasta 216 (4458 enseñanzas contra 91),
+            # con la mejor probabilidad media en 0.86; generalización 0.40 contra 1.00, contador 0.795
+            # contra 0.987. La masa por el mismo recorrido en lo serial era peor (0.62 y 0.641).
+            if self.replay_gain and not serial:
                 # ganancia (Mattar y Daw, 2018): con una política estocástica, repetir sigue rindiendo
                 # mientras el control no llegue al objetivo con probabilidad 1 - épsilon (por cualquier
                 # camino: dos caminos equivalentes no compiten, ver `_success_prob`); sin ganancia, el
                 # episodio no se borra: se vuelve a evaluar cuando cambie el modelo (su prioridad se
                 # recalcula, como la de toda experiencia en Mattar y Daw)
                 pr = self._success_prob(target, ep)
-                if pr is None:                               # (compuerta o modo serial: el camino hallado)
+                if pr is None:                               # (compuerta: el camino hallado)
                     pr = float(np.prod([self._policy(*s, allowed)[list(allowed).index(a)]
                                         for s, allowed, a in paths[0]]))
                 sure = pr >= 1.0 - self.epsilon
             else:                                            # (versión anterior: argmax, y se borra)
                 sure = all(int(a) == int(allowed[np.argmax(self._policy(*s, allowed))])
                            for s, allowed, a in paths[0])
-            if sure and self.replay_gain:
+            if sure and self.replay_gain and not serial:
                 e[2] = ver
             elif sure:                                       # nada que ganar: ya lo haría así
                 for i, x in enumerate(q):
