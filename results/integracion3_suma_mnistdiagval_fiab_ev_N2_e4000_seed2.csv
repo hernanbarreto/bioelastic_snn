@@ -1,0 +1,77 @@
+prueba,variante,semilla,metrica,valor,referencia,nota
+suma_mnistval,fiab_ev,2,N=2 curva suma prequential ej=500,0.0240,,
+suma_mnistval,fiab_ev,2,N=2 diag dígito ej=500,0.3467,,300 imágenes de validación
+suma_mnistval,fiab_ev,2,N=2 diag gamma ej=500,0.0228,,
+suma_mnistval,fiab_ev,2,N=2 diag col0 q[verdad] ej=500,0.1035,,objetivo en la cifra verdadera
+suma_mnistval,fiab_ev,2,N=2 diag col0 crédito ej=500,0.0016,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_ev,2,N=2 diag col1 q[verdad] ej=500,0.1858,,objetivo en la cifra verdadera
+suma_mnistval,fiab_ev,2,N=2 diag col1 crédito ej=500,0.0373,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_ev,2,N=2 diag col0 sin evidencia ej=500,0.8730,,fracción de imágenes que no aprenden
+suma_mnistval,fiab_ev,2,N=2 diag col1 sin evidencia ej=500,0.1270,,fracción de imágenes que no aprenden
+suma_mnistval,fiab_ev,2,N=2 curva suma prequential ej=1000,0.0440,,
+suma_mnistval,fiab_ev,2,N=2 diag dígito ej=1000,0.4500,,300 imágenes de validación
+suma_mnistval,fiab_ev,2,N=2 diag gamma ej=1000,0.0449,,
+suma_mnistval,fiab_ev,2,N=2 diag col0 q[verdad] ej=1000,0.1137,,objetivo en la cifra verdadera
+suma_mnistval,fiab_ev,2,N=2 diag col0 crédito ej=1000,0.0068,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_ev,2,N=2 diag col1 q[verdad] ej=1000,0.1994,,objetivo en la cifra verdadera
+suma_mnistval,fiab_ev,2,N=2 diag col1 crédito ej=1000,0.0325,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_ev,2,N=2 diag col0 sin evidencia ej=1000,0.8220,,fracción de imágenes que no aprenden
+suma_mnistval,fiab_ev,2,N=2 diag col1 sin evidencia ej=1000,0.1540,,fracción de imágenes que no aprenden
+suma_mnistval,fiab_ev,2,N=2 curva suma prequential ej=1500,0.0700,,
+suma_mnistval,fiab_ev,2,N=2 diag dígito ej=1500,0.4800,,300 imágenes de validación
+suma_mnistval,fiab_ev,2,N=2 diag gamma ej=1500,0.0604,,
+suma_mnistval,fiab_ev,2,N=2 diag col0 q[verdad] ej=1500,0.1190,,objetivo en la cifra verdadera
+suma_mnistval,fiab_ev,2,N=2 diag col0 crédito ej=1500,0.0100,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_ev,2,N=2 diag col1 q[verdad] ej=1500,0.1961,,objetivo en la cifra verdadera
+suma_mnistval,fiab_ev,2,N=2 diag col1 crédito ej=1500,0.0233,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_ev,2,N=2 diag col0 sin evidencia ej=1500,0.7810,,fracción de imágenes que no aprenden
+suma_mnistval,fiab_ev,2,N=2 diag col1 sin evidencia ej=1500,0.1740,,fracción de imágenes que no aprenden
+suma_mnistval,fiab_ev,2,N=2 curva suma prequential ej=2000,0.0900,,
+suma_mnistval,fiab_ev,2,N=2 diag dígito ej=2000,0.5533,,300 imágenes de validación
+suma_mnistval,fiab_ev,2,N=2 diag gamma ej=2000,0.0899,,
+suma_mnistval,fiab_ev,2,N=2 diag col0 q[verdad] ej=2000,0.1362,,objetivo en la cifra verdadera
+suma_mnistval,fiab_ev,2,N=2 diag col0 crédito ej=2000,0.0173,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_ev,2,N=2 diag col1 q[verdad] ej=2000,0.2195,,objetivo en la cifra verdadera
+suma_mnistval,fiab_ev,2,N=2 diag col1 crédito ej=2000,0.0250,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_ev,2,N=2 diag col0 sin evidencia ej=2000,0.6410,,fracción de imágenes que no aprenden
+suma_mnistval,fiab_ev,2,N=2 diag col1 sin evidencia ej=2000,0.1290,,fracción de imágenes que no aprenden
+suma_mnistval,fiab_ev,2,N=2 curva suma prequential ej=2500,0.1160,,
+suma_mnistval,fiab_ev,2,N=2 diag dígito ej=2500,0.6533,,300 imágenes de validación
+suma_mnistval,fiab_ev,2,N=2 diag gamma ej=2500,0.1079,,
+suma_mnistval,fiab_ev,2,N=2 diag col0 q[verdad] ej=2500,0.1451,,objetivo en la cifra verdadera
+suma_mnistval,fiab_ev,2,N=2 diag col0 crédito ej=2500,0.0218,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_ev,2,N=2 diag col1 q[verdad] ej=2500,0.2200,,objetivo en la cifra verdadera
+suma_mnistval,fiab_ev,2,N=2 diag col1 crédito ej=2500,0.0174,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_ev,2,N=2 diag col0 sin evidencia ej=2500,0.5080,,fracción de imágenes que no aprenden
+suma_mnistval,fiab_ev,2,N=2 diag col1 sin evidencia ej=2500,0.1200,,fracción de imágenes que no aprenden
+suma_mnistval,fiab_ev,2,N=2 curva suma prequential ej=3000,0.1660,,
+suma_mnistval,fiab_ev,2,N=2 diag dígito ej=3000,0.7467,,300 imágenes de validación
+suma_mnistval,fiab_ev,2,N=2 diag gamma ej=3000,0.1530,,
+suma_mnistval,fiab_ev,2,N=2 diag col0 q[verdad] ej=3000,0.2128,,objetivo en la cifra verdadera
+suma_mnistval,fiab_ev,2,N=2 diag col0 crédito ej=3000,0.0422,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_ev,2,N=2 diag col1 q[verdad] ej=3000,0.2865,,objetivo en la cifra verdadera
+suma_mnistval,fiab_ev,2,N=2 diag col1 crédito ej=3000,0.0239,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_ev,2,N=2 diag col0 sin evidencia ej=3000,0.2200,,fracción de imágenes que no aprenden
+suma_mnistval,fiab_ev,2,N=2 diag col1 sin evidencia ej=3000,0.0950,,fracción de imágenes que no aprenden
+suma_mnistval,fiab_ev,2,N=2 curva suma prequential ej=3500,0.5260,,
+suma_mnistval,fiab_ev,2,N=2 diag dígito ej=3500,0.9467,,300 imágenes de validación
+suma_mnistval,fiab_ev,2,N=2 diag gamma ej=3500,0.4263,,
+suma_mnistval,fiab_ev,2,N=2 diag col0 q[verdad] ej=3500,0.7582,,objetivo en la cifra verdadera
+suma_mnistval,fiab_ev,2,N=2 diag col0 crédito ej=3500,0.0935,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_ev,2,N=2 diag col1 q[verdad] ej=3500,0.7678,,objetivo en la cifra verdadera
+suma_mnistval,fiab_ev,2,N=2 diag col1 crédito ej=3500,0.0905,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_ev,2,N=2 diag col0 sin evidencia ej=3500,0.4760,,fracción de imágenes que no aprenden
+suma_mnistval,fiab_ev,2,N=2 diag col1 sin evidencia ej=3500,0.4630,,fracción de imágenes que no aprenden
+suma_mnistval,fiab_ev,2,N=2 curva suma prequential ej=4000,0.8120,,
+suma_mnistval,fiab_ev,2,N=2 diag dígito ej=4000,0.9700,,300 imágenes de validación
+suma_mnistval,fiab_ev,2,N=2 diag gamma ej=4000,0.7823,,
+suma_mnistval,fiab_ev,2,N=2 diag col0 q[verdad] ej=4000,0.9951,,objetivo en la cifra verdadera
+suma_mnistval,fiab_ev,2,N=2 diag col0 crédito ej=4000,0.0701,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_ev,2,N=2 diag col1 q[verdad] ej=4000,0.9903,,objetivo en la cifra verdadera
+suma_mnistval,fiab_ev,2,N=2 diag col1 crédito ej=4000,0.0764,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab_ev,2,N=2 diag col0 sin evidencia ej=4000,0.7600,,fracción de imágenes que no aprenden
+suma_mnistval,fiab_ev,2,N=2 diag col1 sin evidencia ej=4000,0.7730,,fracción de imágenes que no aprenden
+suma_mnistval,fiab_ev,2,N=2 segundos entrenamiento,340.1000,,4000 ejemplos
+suma_mnistval,fiab_ev,2,N=2 exactitud suma (validación),0.8960,,1250 ejemplos
+suma_mnistval,fiab_ev,2,N=2 exactitud dígito (validación),0.9732,,
+suma_mnistval,total,2,segundos,389.9000,,

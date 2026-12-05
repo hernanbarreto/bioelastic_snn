@@ -493,6 +493,37 @@ class ChainRule:
         return dict(evidence=float(self.T.sum()))
 
 
+def tempered(p, gamma: float = 1.0) -> np.ndarray:
+    """La creencia perceptiva tal como entra al posterior: p^gamma / Z (con el mismo piso
+    que `joint_posterior` y `chain_posterior`)."""
+    x = np.maximum(np.asarray(p, dtype=np.float64), 1e-12) ** float(gamma)
+    return x / x.sum()
+
+
+def credit_target(p, q, gamma: float = 1.0) -> np.ndarray:
+    """Objetivo de la percepción cuando el posterior q se calculó con su creencia elevada a
+    gamma (q ∝ p^gamma L): la creencia actual desplazada por lo que la evidencia movió la
+    creencia templada, t = [p + q - p^gamma / Z]_+ renormalizado.
+
+    Con gamma = 1 es q (el gradiente exacto de log p(y | x), q_i - p_i por cifra, como
+    DeepProbLog, DeepStochLog y A-NeSI). Con gamma < 1, el objetivo q a secas tiene su punto
+    fijo en p^gamma / Z, casi plano: donde la evidencia no dice nada (la cifra de las
+    unidades de una suma de varias cifras con la percepción todavía uniforme) q - p empuja
+    la percepción hacia el uniforme. Con t, sin evidencia t = p y no cambia nada; con
+    evidencia y gamma -> 0 el desplazamiento q - p^gamma / Z sale de la regla y la respuesta
+    (insesgado, sin el prior de la percepción: lo que protege la compuerta de fiabilidad).
+    El recorte y la renormalización dan un punto fijo acotado: si p ya pone toda su masa
+    donde la evidencia apunta, t = p. (Llevar q - p^gamma / Z a cada lectura con su propio
+    p, sin recorte, no tiene punto fijo acotado: p se afila sin límite y el código se
+    compromete en las primeras centenas de ejemplos; medido, dígito 0.07 a los 500.)"""
+    p = np.asarray(p, dtype=np.float64); p = p / p.sum()
+    q = np.asarray(q, dtype=np.float64); q = q / q.sum()
+    if gamma == 1.0:
+        return q
+    t = np.maximum(p + q - tempered(p, gamma), 0.0)
+    z = t.sum()
+    return t / z if z > 0 else p
+
 def _prior2(x, z, gamma=1.0):
     x = np.maximum(np.asarray(x, dtype=np.float64), 1e-12) ** gamma
     z = np.maximum(np.asarray(z, dtype=np.float64), 1e-12) ** gamma
@@ -563,4 +594,5 @@ def entropy(p: np.ndarray) -> float:
 
 __all__ = ["CoOccurrence", "PosteriorCredit", "top_candidates", "joint_posterior",
            "status_likelihood", "predictive_conflict", "state_key", "gamma_for", "entropy", "product",
-           "known_sum_factor", "chain_posterior", "ChainRule", "Equipartition", "ReliabilityGate"]
+           "known_sum_factor", "chain_posterior", "ChainRule", "Equipartition", "ReliabilityGate", "tempered",
+           "credit_target"]

@@ -9,7 +9,8 @@ calcula, como inferencia interna acotada, el posterior conjunto
     q(a, b) ∝ p(a | x1)^gamma p(b | x2)^gamma 1[a + b = y]
 
 y la percepción (Cortex) aprende de cada imagen con su marginal como objetivo blando:
-cada regla local usa q - p como tercer factor (`Cortex.teach(soft=q)`). Online, una sola
+aprende de [p + q - p^gamma/Z]_+ (`Cortex.teach(soft=q, gamma=gamma)`, `posterior.credit_target`:
+lo que la evidencia movió la creencia templada; con gamma = 1, q - p como DeepProbLog). Online, una sola
 pasada, test-then-train (la suma predicha se mide antes de aprender del par).
 
 Referencias publicadas: DeepProbLog 97.2 ± 0.45 % de exactitud en la suma con 30 000
@@ -34,6 +35,7 @@ import numpy as np
 from common import RESULTS, CsvLog
 from bioelastic import Cortex
 from bioelastic.datasets import load_mnist
+from bioelastic.posterior import credit_target, tempered
 from exp_vision import CONFIGS, encoder
 
 HEADER = ["prueba", "variante", "semilla", "metrica", "valor", "referencia", "nota"]
@@ -73,6 +75,31 @@ VARIANTES["fiab_tardia"] = dict(VARIANTES["fiab"], desde=2500)
 # (Cortex.labilize) y la tasa sube: tasa x (1 + 3 (1 - gamma)), liberación 0.01 (1 - gamma) por par
 VARIANTES["fiab_labil"] = dict(VARIANTES["fiab"], labil=dict(tasa=3.0, libera=0.01))
 VARIANTES["fiab_tardia_labil"] = dict(VARIANTES["fiab_labil"], desde=2500)
+# --- crédito a la percepción (posterior4). Por defecto "delta": la percepción aprende de
+# [p + q^g - p^g/Z]_+ (`Cortex.teach(soft=q, gamma=g)`, `posterior.credit_target`): lo que la
+# evidencia movió la creencia templada, aplicado a la creencia actual; sin información sobre
+# una imagen (cifras bajas de una suma de N cifras con la percepción todavía uniforme) no
+# cambia nada. Controles:
+#   "objetivo": q^g (lo anterior: con g < 1 empuja hacia p^g/Z, casi plano)
+#   "delta_aprox": lo mismo que "delta", calculado en el experimento (la prueba causal)
+#   "templado_local" (registro, ya no está en el código): q^g - p_r^g/Z en cada lectura con
+#   su propio p_r y sin recorte: sin punto fijo acotado, el código se compromete temprano
+VARIANTES["fiab_objetivo"] = dict(VARIANTES["fiab"], credito="objetivo")
+# sólo la columna más significativa enseña (con el crédito anterior): ¿los objetivos
+# casi planos de las columnas bajas frenan a la percepción?
+VARIANTES["fiab_top"] = dict(VARIANTES["fiab_objetivo"], solo_top=True)
+VARIANTES["fiab_delta"] = dict(VARIANTES["fiab"], credito="delta_aprox")
+# razón de evidencia: p * (q^g / p^g/Z), la creencia propia sin templar actualizada con el
+# mensaje del resto (calculado con las creencias templadas de las otras cifras)
+VARIANTES["fiab_razon"] = dict(VARIANTES["fiab"], credito="razon")
+# sin evidencia no se enseña: si lo que la evidencia movió la creencia (distancia de
+# variación total entre el objetivo y la creencia) es menor que ev_min, esa imagen no
+# aprende nada (tampoco estructura ni repaso). fiab_ev: la prueba causal, en el
+# experimento; ahora es la red por defecto (`Cortex(evidence_min=1/(2C))`). Control:
+# fiab_sin_ev, la red sin esa regla.
+VARIANTES["fiab_ev"] = dict(VARIANTES["fiab"], ev_min=0.05)
+VARIANTES["fiab_sin_ev"] = dict(VARIANTES["fiab"], kw=dict(evidence_min=0.0))
+VARIANTES["fiab_top_delta"] = dict(VARIANTES["fiab"], solo_top=True)
 AZAR_PAR = 0.067        # P(dos dígitos al azar sumen lo observado) = sum_y P(y)^2
 
 
@@ -132,12 +159,15 @@ class Red:
         self.net.forward(self.E(img))
         return self.net._p().astype(np.float64)
 
-    def aprender(self, img, q, duro=False, gain=1.0):
+    def aprender(self, img, q, duro=False, gain=1.0, gamma=1.0, belief=None):
+        """`gamma`: con qué exponente de la percepción se calculó el posterior q, y `belief`
+        la creencia con la que se calculó (`Cortex.teach(gamma=..., belief=...)`,
+        `posterior.credit_target`; gamma = 1: q)."""
         self.net.forward(self.E(img))
         if duro:
             self.net.teach(int(np.argmax(q)), gain=gain, inferred=True)
         else:
-            self.net.teach(soft=q, gain=gain, inferred=True)
+            self.net.teach(soft=q, gain=gain, inferred=True, gamma=gamma, belief=belief)
 
 
 def evaluar(red, X, y, pares, meta=None):
@@ -196,8 +226,9 @@ def correr(var, seed, n_pares, test, out, extra, cada=2500, diag=0):
             lb = cfg["labil"]
             gan = 1.0 + lb["tasa"] * (1.0 - g)
             red.net.labilize(lb["libera"] * (1.0 - g))
-        red.aprender(x1, q1, cfg.get("duro", False), gan)
-        red.aprender(x2, q2, cfg.get("duro", False), gan)
+        dl = cfg.get("credito", "delta") == "delta" and not cfg.get("muestreo")
+        red.aprender(x1, q1, cfg.get("duro", False), gan, g if dl else 1.0, p1)
+        red.aprender(x2, q2, cfg.get("duro", False), gan, g if dl else 1.0, p2)
         if diag:
             anclas[0] += s in (0, 18); anclas[1] += s in (1, 17)
             if (i + 1) % diag == 0:
@@ -231,7 +262,7 @@ def correr(var, seed, n_pares, test, out, extra, cada=2500, diag=0):
     extra[var] = dict(confusion=conf.tolist())
 
 
-def correr_n(var, seed, N, test, out, extra, cada=500, max_ej=None):
+def correr_n(var, seed, N, test, out, extra, cada=500, max_ej=None, diag=0):
     """MNIST-addition de N cifras (protocolo de DeepProbLog y sucesores): dos números de N
     cifras, cada cifra una imagen; la etiqueta es la suma entera. Una sola pasada: cada
     imagen de train[:55000] se usa una vez (55000 // (2N) ejemplos). El razonamiento
@@ -251,6 +282,9 @@ def correr_n(var, seed, N, test, out, extra, cada=500, max_ej=None):
     hits = []; t0 = time.time()
     ach = cfg.get("ach") if (cfg.get("ach") or {}).get("modo") == "potencia" else None
     r_ej = 0.0; gamma = ach["lo"] if ach else cfg["gamma"]
+    cada = int(diag) if diag else cada
+    Xd, yd = Xtr[55000:55300], ytr[55000:55300].astype(int)
+    cred = np.zeros((N, 3)); gam = []; saltos = np.zeros(N)
     for k in range(n_ej):
         idx = np.arange(2 * N * k, 2 * N * (k + 1))
         da, db = yf[idx[:N]].astype(int), yf[idx[N:]].astype(int)       # cifra menos significativa primero
@@ -261,13 +295,57 @@ def correr_n(var, seed, N, test, out, extra, cada=500, max_ej=None):
         digs = [(s // 10 ** i) % 10 for i in range(N)]
         qa, qb, _, _, _ = chain_posterior(pa, pb, [known_sum_factor(d) for d in digs], np.eye(2)[s // 10 ** N],
                                           gamma)
+        ps_all = pa + pb
+        credito = cfg.get("credito", "delta")
+        g_post = gamma                          # el gamma con que se calculó el posterior
+        if credito == "delta_aprox":            # q^g - pi^g sobre el p global (prueba causal)
+            tg = []
+            for p_, q_ in zip(ps_all, list(qa) + list(qb)):
+                t_ = np.maximum(p_ + q_ - tempered(p_, gamma), 0.0)
+                tg.append(t_ / t_.sum())
+        elif credito == "razon":
+            tg = []
+            for p_, q_ in zip(ps_all, list(qa) + list(qb)):
+                t_ = np.maximum(p_, 1e-12) * q_ / tempered(p_, gamma)
+                tg.append(t_ / t_.sum())
+        else:
+            tg = list(qa) + list(qb)
+        if diag:                                # crédito por posición (las etiquetas sólo miden)
+            for j, (p_, q_, t_) in enumerate(zip(ps_all, list(qa) + list(qb), tg)):
+                d_ = int(yf[idx[j]]); col = j % N
+                cr = (credit_target(p_, q_, gamma)[d_] if credito == "delta" else t_[d_]) - p_[d_]
+                cred[col] += (q_[d_], cr, 1.0)
+        gam.append(gamma)
         if ach:                                 # fiabilidad por par de cifras: r_ej^(1/N); gamma = eso^k
             r_ej += ach["rate"] * (float(pred == s) - r_ej)
             gamma = float(np.clip(max(r_ej, 0.0) ** (ach["k"] / N), ach["lo"], ach["hi"]))
-        for i, q in zip(idx, list(qa) + list(qb)):
-            red.aprender(Xf[i], q, cfg.get("duro", False))
+        for j, (i, q) in enumerate(zip(idx, tg)):
+            if cfg.get("solo_top") and j % N != N - 1:
+                continue
+            if cfg.get("ev_min"):
+                t_ = credit_target(ps_all[j], q, g_post) if credito == "delta" else q
+                if 0.5 * float(np.abs(t_ - ps_all[j]).sum()) < cfg["ev_min"]:
+                    saltos[j % N] += 1
+                    continue
+            red.aprender(Xf[i], q, cfg.get("duro", False), gamma=g_post if credito == "delta" else 1.0,
+                         belief=ps_all[j])
         if (k + 1) % cada == 0:
             out("suma_mnist", var, f"N={N} curva suma prequential ej={k + 1}", float(np.mean(hits[-cada:])), "", "")
+            if diag:
+                acc = float(np.mean([int(np.argmax(red.p(x))) == t for x, t in zip(Xd, yd)]))
+                out("suma_mnist", var, f"N={N} diag dígito ej={k + 1}", acc, "", "300 imágenes de validación")
+                out("suma_mnist", var, f"N={N} diag gamma ej={k + 1}", float(np.mean(gam[-cada:])), "", "")
+                for col in range(N):
+                    c_ = cred[col] / max(cred[col, 2], 1.0)
+                    out("suma_mnist", var, f"N={N} diag col{col} q[verdad] ej={k + 1}", float(c_[0]), "", "objetivo en la cifra verdadera")
+                    out("suma_mnist", var, f"N={N} diag col{col} crédito ej={k + 1}", float(c_[1]), "",
+                        "media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera")
+                cred[:] = 0.0
+                if cfg.get("ev_min"):
+                    for col in range(N):
+                        out("suma_mnist", var, f"N={N} diag col{col} sin evidencia ej={k + 1}",
+                            float(saltos[col] / (2 * cada)), "", "fracción de imágenes que no aprenden")
+                    saltos[:] = 0.0
     out("suma_mnist", var, f"N={N} segundos entrenamiento", round(time.time() - t0, 1), "", f"{n_ej} ejemplos")
     n_t = len(ye) // (2 * N) if test else 2500 // N
     if max_ej is not None:
@@ -293,10 +371,11 @@ def main():
     ap.add_argument("--skip-existing", action="store_true", help="no correr si la salida ya está completa")
     ap.add_argument("--cifras", type=int, default=1, help="cifras de cada sumando (1 = el par original)")
     ap.add_argument("--diag", type=int, default=0, help="diagnóstico del compromiso cada tantos pares")
+    ap.add_argument("--ejemplos", type=int, default=None, help="N cifras: tope de ejemplos (validación corta)")
     a = ap.parse_args()
     tag = "" if a.test else "val"
     nombre = f"integracion3_suma_mnist{tag}_{a.variante}_p{a.pares}_seed{a.seed}" if a.cifras == 1 else \
-        f"integracion3_suma_mnist{tag}_{a.variante}_N{a.cifras}_seed{a.seed}"
+        f"integracion3_suma_mnist{tag}_{a.variante}_N{a.cifras}" + (f"_e{a.ejemplos}" if a.ejemplos else "") + f"_seed{a.seed}"
     if a.diag:
         nombre = nombre.replace("suma_mnist", "suma_mnistdiag", 1)
     from exp_integration3 import completo
@@ -310,7 +389,7 @@ def main():
     if a.cifras == 1:
         correr(a.variante, a.seed, a.pares, a.test, fn, extra, diag=a.diag)
     else:
-        correr_n(a.variante, a.seed, a.cifras, a.test, fn, extra)
+        correr_n(a.variante, a.seed, a.cifras, a.test, fn, extra, max_ej=a.ejemplos, diag=a.diag)
     log.row("suma_mnist" + tag, "total", a.seed, "segundos", round(time.time() - t0, 1), "", "")
     log.close()
     (RESULTS / f"{nombre}.json").write_text(json.dumps(extra))

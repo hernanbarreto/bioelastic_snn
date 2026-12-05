@@ -109,6 +109,7 @@ from .area import FeatureArea
 from .attention import AttentionArea
 from .metacog import Calibrator, SurpriseTracker
 from .network import BioElasticNet
+from .posterior import credit_target, tempered
 from .readout import Readout
 
 
@@ -134,7 +135,8 @@ class Cortex:
                  metacog: dict | None = None, hypercorrection: float = 0.0,
                  hypercorrection_mode: str = "confianza", neuromod: dict | None = None,
                  feedback: dict | None = None, center: float = 0.001, attention: dict | None = None,
-                 replay_named: float = 0.0, store_inferred: bool = False):
+                 replay_named: float = 0.0, store_inferred: bool = False,
+                 evidence_min: float | None = None):
         self._config = dict(input_shape=input_shape, n_outputs=int(n_outputs),
                             areas=[dict(a) for a in areas], heads=[],
                             projection=projection, replay=float(replay),
@@ -177,6 +179,26 @@ class Cortex:
             self._config["replay_named"] = self.replay_named
         if self.store_inferred:
             self._config["store_inferred"] = True
+        # Sin evidencia no hay aprendizaje (regla de tres factores: sin tercer factor no cambia
+        # nada, tampoco la estructura ni el repaso). Con un objetivo blando q calculado desde
+        # la creencia p (q ∝ p^gamma m), la evidencia sobre esta entrada es el mensaje
+        # m ∝ q / p^gamma: lo que la respuesta y el resto del episodio dicen de ella, sin su
+        # propia creencia. Si m está a menos de `evidence_min` del uniforme (variación
+        # total), `teach` no hace nada. Por defecto 1 / (2 C): la mitad de la evidencia más
+        # chica posible (descartar uno de C símbolos deja un mensaje a 1 / C del uniforme).
+        # Se mide el mensaje y no cuánto se movió la creencia: una evidencia que confirma lo
+        # que la red ya cree casi no la mueve, pero es evidencia (consolida). Con el
+        # desplazamiento como medida, MNIST-addition N = 1 (validación, semillas 0 y 2) daba
+        # 0.970 / 0.968; con el mensaje, 0.973 / 0.969 (antes de este cambio, 0.975 / 0.976).
+        # Sin esta regla, las imágenes de las que la respuesta no dice nada (las cifras bajas
+        # de una suma de varias cifras, mod 10, con la percepción todavía insegura) aprenden
+        # igual su clase más probable (STDP, neuronas nuevas, repaso): autoconfirmación.
+        # Medido en MNIST-addition N = 2, semilla 2: dígito 0.43 a los 3000 ejemplos sin la
+        # regla y 0.75 con ella; al final de la pasada, 0.57 sin ella.
+        if evidence_min is not None:
+            self._config["evidence_min"] = float(evidence_min)
+        self.evidence_min = 0.5 / int(n_outputs) if evidence_min is None else float(evidence_min)
+        self.no_evidence = 0                                  # enseñanzas blandas omitidas
         self._inferred = False
         self.arbiter = float(arbiter)
         self.beta = None                                      # pesos del árbitro (uno por votante)
@@ -900,7 +922,8 @@ class Cortex:
         for h in self.heads:
             h.readout.count[:h.readout.n] *= f
 
-    def teach(self, target: int | None = None, soft=None, gain: float = 1.0, inferred: bool = False):
+    def teach(self, target: int | None = None, soft=None, gain: float = 1.0, inferred: bool = False,
+              gamma: float = 1.0, belief=None):
         """Aprende de la última decisión con el objetivo `target`, o con un objetivo
         blando `soft` (distribución sobre las salidas, p. ej. el posterior que calcula el
         razonamiento): cada regla local usa soft - p como tercer factor donde usaba
@@ -911,11 +934,32 @@ class Cortex:
         `inferred=True`: el objetivo es una inferencia propia (la pseudoetiqueta que da el
         razonamiento), no un nombre recibido de afuera. Las lecturas aprenden igual; en el
         almacén, lo que nazca no queda como nombrado (ver `replay_named`) y, con
-        `store_inferred=False` (por defecto) y objetivo duro, no nace nada."""
+        `store_inferred=False` (por defecto) y objetivo duro, no nace nada.
+        `gamma` (con `soft`): el posterior `soft` se calculó con la creencia de la red elevada
+        a gamma (q ∝ p^gamma L, la compuerta de fiabilidad). El objetivo pasa a ser
+        `posterior.credit_target(p, q, gamma)` = [p + q - p^gamma / Z]_+: lo que la evidencia
+        movió la creencia templada, aplicado a esa misma creencia. Sin evidencia sobre esta
+        entrada no cambia nada (q a secas la empujaría hacia p^gamma / Z, casi plano); con
+        gamma = 1 es q. Si la evidencia sobre esta entrada (el mensaje q / p^gamma) está a
+        menos de `evidence_min` del uniforme, no se aprende nada. `belief`: la creencia p con la que se
+        calculó q (la de cuando se percibió la entrada); si no se da, la del último pase. Cuando el posterior abarca
+        varias entradas que se enseñan una tras otra hay que darla: lo aprendido de las
+        primeras ya cambió la creencia sobre las siguientes, y usar la actual mete en el
+        objetivo la generalización recién hecha por la propia red (autoconfirmación; medido
+        en MNIST-addition N = 2: dígito 0.23 contra 0.42 a los 250 ejemplos, y se traba en 0.55)."""
         self._inferred = bool(inferred)
         if soft is not None:
             soft = np.asarray(soft, dtype=np.float64)
             soft = soft / soft.sum()
+            b = self._p().astype(np.float64) if belief is None else np.asarray(belief, dtype=np.float64)
+            m = soft / tempered(b, gamma)                     # el mensaje: la evidencia sin la creencia
+            m = m / m.sum()
+            if 0.5 * float(np.abs(m - 1.0 / len(m)).sum()) < self.evidence_min:
+                self.no_evidence += 1                          # sin evidencia no se aprende
+                self._inferred = False
+                return None
+            if gamma != 1.0:
+                soft = credit_target(b, soft, gamma)
             if target is None:
                 target = int(np.argmax(soft))
         self._soft = soft
