@@ -478,6 +478,25 @@ Línea de base sobre e4d47b2, con 5 semillas:
   - transitiva 6: 0.33 / 0.33 / 0 / 0 / 0.67.
 - **Hallazgo:** la configuración del Thinker no es la misma en todas las pruebas. Hay que unificarla.
 
+#### Suma con 3000 pares: regresión resuelta (agent/estabilidad2-suma)
+
+La bisección con la semilla 3, sobre los primeros padres desde 28f7876, encontró el commit
+dbeddd5 (posterior4).
+
+Causa, con prueba causal sobre e4d47b2 y 5 semillas: `credit_target` con gamma < 1. En N=1,
+mientras la compuerta global tiene gamma bajo, la creencia acumula q − p^g/Z, casi sin el término
+que la frena, y el código se compromete en el atajo d±1. Sin `credit_target`, las 5 semillas dan
+entre 0.954 y 0.963. Sin `evidence_min` siguen cayendo, a 0.30-0.90.
+
+El arreglo es `SymbolReliability`, de posterior5 d847460: una fiabilidad por símbolo, calibrada,
+en lugar de la compuerta global. Ahora es la variante por defecto (`exp_mnist_addition.DEFECTO`) y
+la usa la batería. Resultados:
+
+- suma 0.953 / 0.957 / 0.947 / 0.951 / 0.961 y dígito 0.973-0.980: la prueba pasa a estable;
+- el resto de la batería, idéntico semilla por semilla.
+
+Falta la guarda de N=2, que es la que arregló dbeddd5. Se mide en el modo completo.
+
 #### Thinker unificado (agent/estabilidad2)
 
 Ahora hay una sola configuración: la de `Thinker()`, que trae memoria, habla interna y juicio
