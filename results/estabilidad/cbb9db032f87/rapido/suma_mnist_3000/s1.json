@@ -1,0 +1,32 @@
+{
+ "version": 1,
+ "prueba": "suma_mnist_3000",
+ "modo": "rapido",
+ "semilla": 1,
+ "commit": "cbb9db032f87",
+ "tam": {
+  "pares": 3000,
+  "cada": 500
+ },
+ "metricas": {
+  "suma": 0.9572,
+  "digito": 0.9778,
+  "auroc_digito": 0.9696072632255901,
+  "ece_digito": 0.009682384407520308
+ },
+ "ventanas": [
+  0.14,
+  0.766,
+  0.88,
+  0.904,
+  0.936,
+  0.918
+ ],
+ "extra": {},
+ "segundos": 71.84508681297302,
+ "cpu_segundos": 71.29636482100001,
+ "fecha": "2026-12-08 13:41:04",
+ "python": "3.13.18",
+ "numpy": "2.5.3",
+ "particion": "validación"
+}

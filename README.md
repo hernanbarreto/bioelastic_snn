@@ -567,15 +567,13 @@ de transitiva_6 (0.45; 0.43 en main): son pruebas congeladas sobre pares nunca v
 tiene un valor ordinal por ítem.
 
 Las pruebas unitarias que aíslan un mecanismo declaran la ablación con `SOLO`. Con la red completa
-fallan estas propiedades, que quedan abiertas:
-
-- el acarreo en registros, en `test_carry...`, `test_one_register...` y la suma decimal con
-  oráculo;
-- la transitiva con distancias no vistas, si HABLAR está disponible;
-- la marca y captura de objetivos episódicos;
-- el crédito perceptivo de una ranura mal percibida;
-- el crédito de EMITIR tras HABLAR, si el juicio está disponible;
-- la repetición por ganancia.
+(agent/estabilidad3) ya pasan: la transitiva con distancias no vistas con HABLAR disponible
+(«juicio_falla»), la marca y captura de objetivos episódicos (regla «eco»), el crédito de EMITIR tras
+HABLAR con el juicio disponible (regla «en_curso»), el crédito perceptivo de una ranura (con 4 pasadas
+de entrenamiento: con 3 quedaban 21 de 100 contenidos sin establecer) y la repetición por ganancia (con
+x = 12; con x = 10, f(f(x)) = x y el eco lo explica). Sigue abierto el acarreo en registros
+(`test_carry...`, `test_one_register...` y la suma decimal con oráculo): con la red completa da 0.0 con
+50 cifras, también en main; el control usa HABLAR y EMITIR, que no escriben conocimiento.
 
 ### Pausa del 4 de diciembre: cómo retomar
 
