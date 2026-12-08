@@ -609,6 +609,13 @@ usaron para elegir: 0.760, 0.788 y 0.816 (antes 0.79, 0.80 y 0.79). Exacta n=3 d
 - el neuromod de la regla: nunca dispara;
 - gamma = 0.5 en el posterior: s4 colapsa a 0.002.
 
+Batería rápida sobre a32af62 contra cbb9db0 (`results/estabilidad_cmp_cbb9db032f87_a32af62a8286_rapido.md`):
+
+- anclas_L3_k3 pasa a estable: 0.777 ± 0.025, peor semilla 0.756, pureza 0.949-0.966.
+- El resto da idéntico semilla por semilla. `comparar` marca mini_scan ms_simbolo, de 4.78 a 4.22
+  ms: es tiempo, menos es mejor, y bajó.
+- Siguen sin ser estables, igual que en main: transitiva_6, P1 y MLC s0.
+
 ### Pausa del 4 de diciembre: cómo retomar
 
 `main = master = v0.3-dev` tiene la red única y pasan 363 tests. En cada línea de trabajo quedó
