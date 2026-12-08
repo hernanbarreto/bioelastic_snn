@@ -177,6 +177,36 @@ Aprendizaje, todo local:
     Malagón et al., 2024). (`task_sets` y `modulators` se borraron: con franja por consigna seguían
     chocando en la batería C0-C6 en orden inverso.)
 
+  * Crédito en las tareas de elección (agent/estabilidad3). Con memoria, habla interna y juicio
+    disponibles, en una elección («A o B») el control puede responder de varias maneras, y la exploración
+    de esas maneras no tiene que reescribir lo que la red sabe ni dejarla trabada. Seis reglas, cada una
+    con su causa medida (`experiments/diag_eleccion.py`; `ablate` apaga cada una, sólo para esa prueba):
+      - "cerrar": la franja del juicio se abre cuando en ciertos estados el objetivo de los errores fue
+        siempre el mismo (`_probe_judge`); se cierra si la contingencia de *todos* los ensayos que pasan por
+        esos estados la refuta (dos preguntas distintas, objetivos distintos: el objetivo depende del
+        contenido, que el juicio no ve). Sin esto, en la transitiva de 7 la fase 1 (sólo FG, objetivo F
+        siempre) abría el juicio para siempre: en la fase 2 el control seguía juzgando y en la fase 3 la
+        exploración de JUZGAR costaba ~6 errores (0.948 contra 0.986).
+      - "juicio_falla": si respondió el juicio y el objetivo resultó del contenido (`_judge_owns`), la
+        corrección va al conocimiento del contenido, pero el modelo interno igual registra que el juicio
+        falló en ese estado. Sin esto la señal «¿juicio fiable?» seguía encendida y el control seguía
+        juzgando (transitiva de 7, semilla 3: 60 errores con JUZGAR en la fase 2).
+      - "horizonte": fuera del modo serial, TD con horizonte de una respuesta (como `serial["trial_td"]`;
+        la serotonina fija la escala temporal de la predicción: Doya, 2002). En una elección la respuesta
+        no causa la recompensa del ensayo siguiente; con la traza de elegibilidad cruzando ensayos, el δ
+        de un acierto reforzaba las elecciones equivocadas de los ensayos anteriores (reversión serial:
+        con aciertos seguidos, la acción correcta bajaba de 0.89 a 0.72).
+      - "sustituir": un error guardado para repetir se borra cuando la misma situación (contenido,
+        consigna, sostén, memoria del episodio y respuesta previa) vuelve con otro objetivo: la
+        experiencia nueva la sustituye. Sin esto, tras cada reversión la repetición volvía a enseñar el
+        camino de la fase anterior y el control oscilaba.
+      - "seguir": un error explicado cuya situación ya tuvo un error explicado con otro objetivo (el mundo
+        cambió en la misma situación) se enseña hasta que el control siga el camino con probabilidad
+        1 - épsilon (ver `_follow`). Antes se enseñaba un paso y cada reversión costaba 4-8 errores
+        mientras la política se daba vuelta. Enseñar así *todo* error explicado rompe las cadenas
+        (test_chains_generalize_without_clock_or_lookahead: 0.0), porque el control oscila entre
+        explicaciones de situaciones distintas que su estado confunde.
+
 El controlador ve el *estado* del proceso, no el contenido: decide cómo pensar, no qué
 pensar. (En modo serial ve las palabras alrededor del ancla: el orden es estado del proceso.) No ve un reloj absoluto: sabe qué hizo recién (copia eferente) y qué le devuelve
 la memoria. Con varias consignas, cada señal llega conjugada con la consigna
@@ -205,6 +235,8 @@ _INTERNAL = (FOLLOW, SPEAK, BACK, RETURN)
 _MOVES = (FOLLOW, BACK, RETURN)
 _GATE = np.array([FOCUS, HOLD])
 _NONE = (np.empty(0, dtype=np.int64), np.empty(0, dtype=np.float32))
+# reglas de crédito de las tareas de elección (ver `ablate`)
+_ABLATIONS = ("juicio_falla", "horizonte", "sustituir", "seguir", "cerrar")
 
 
 def _recall_events(events, keys):
@@ -459,7 +491,8 @@ class Thinker:
                  doubt: float = 0.0, explain: str = "refutadas", reg_credit: str = "simple",
                  reg_reset: str = "cero", prev_io: bool | str = True, back: bool | str = True,
                  hypercorrect: float = 0.0, neuromod: dict | None = None,
-                 serial: bool | dict = True, emit_credit: bool = True, orchestra: bool = True, seed: int = 0,
+                 serial: bool | dict = True, emit_credit: bool = True, orchestra: bool = True,
+                 ablate: tuple = (), seed: int = 0,
                  say: dict | None = None):
         N = self.N = int(n_symbols)
         self.R = int(registers)
@@ -541,6 +574,10 @@ class Thinker:
         self.gate = bool(gate)
         self.model = str(model)                # "aprendido" (SelfModel) o "perfecto" (ejecuta la red)
         self.confidence = bool(confidence)     # el control ve la confianza del modelo interno
+        # `ablate`: apaga reglas de crédito, sólo para las pruebas causales (ver `_ABLATIONS` y el docstring)
+        self.ablate = frozenset(ablate)
+        if self.ablate - set(_ABLATIONS):
+            raise ValueError(f"ablaciones desconocidas: {sorted(self.ablate - set(_ABLATIONS))}")
         self.reactive = bool(reactive)         # la búsqueda sólo acepta caminos que un control reactivo puede seguir
         self.replacing = bool(replacing)       # la traza del crítico se reemplaza
         self.M = SelfModel(say_sure)
@@ -675,6 +712,10 @@ class Thinker:
         self._alias: dict = {}                              # (consigna, estado) -> {mecanismo: {código: {acción: n}}}
         self._expl: dict = {}                               # (consigna, mecanismo) -> [explicados, promedio]
         self._jtab: dict = {}                               # (consigna, estado del juicio) -> {objetivo: n}
+        self._jctx: dict = {}                               # (consigna, estado del juicio) -> {pregunta: último objetivo}
+        self._sit_expl: dict = {}                           # situación -> objetivo del último error explicado (`_follow`)
+        self._sit = None
+        self._jhits: dict = {}                              # consigna -> estados del juicio que explicaron errores
         self.opened: list = []                              # (episodio, consigna, mecanismo, motivo)
         self._n_ep = 0
         # (con la orquesta, también con conjuntos de tareas la consigna se conjuga: cada conjunto es el
@@ -718,6 +759,7 @@ class Thinker:
         self._trial_td = False                             # TD con horizonte de un ensayo (ver `feedback`)
         if self.serial and sc.get("trial_td", False):
             self._trial_td = True                          # TD con horizonte de una respuesta (ver `feedback`)
+        self._trial_choice = "horizonte" not in self.ablate   # lo mismo fuera del modo serial (ver `feedback`)
         if self.fast is not None:
             self.fast.context = bool(context)              # contexto temporal (ver `FastMemory`)
         # crédito transituacional (`serial["xsit"]`): en cuántos episodios apareció cada palabra en la
@@ -1994,11 +2036,17 @@ class Thinker:
             wrong = self._out != target
             cue = self._q[1]
             ep = self._episode() if self.consolidate == "explicacion" or self.replay else None
+            if ep is not None and self.replay and "sustituir" not in self.ablate:
+                self._supersede(ep, target)
+            self._sit = self._situation(ep, prev=False) if ep is not None else None
             if self.reliability:
                 r = self.rel.setdefault(self._key, [0, 0])
                 r[0] += int(not wrong); r[1] += 1
             strategy_error = False
             judged = None                                  # (estado del juicio que explicaría el error)
+            if not self._ser_ep and self.judge is not None:
+                self._note_context(target, cue)
+                self._close_judge(cue)
             if self._traj and self._ser_ep and self.hindsight:
                 # (modo serial con `traj`) cada objetivo extiende la alineación del episodio; el error
                 # es de estrategia si alguna hipótesis lo explica, el ancla sigue desde la mejor y el
@@ -2016,6 +2064,7 @@ class Thinker:
                     judged = self._probe_judge(target)
                 if paths is not None:                      # se podía con lo que ya sabe:
                     self._teach_control(paths)             # el error es de estrategia
+                    self._follow(paths, target)
                     strategy_error = True
                     if not self._ser_ep and ep is not None and not reg_only:
                         self._hold_explained(ep, target, paths[0])
@@ -2056,6 +2105,7 @@ class Thinker:
                             # trabado: reversión serial con memory, speak y judge, semilla 0, más de
                             # 300 ensayos seguidos con DECIR y 0 de 20 aciertos por bloque.
                             self._teach_control([[(self._fs, self._fa, JUDGE)]])
+                            self._follow([[(self._fs, self._fa, JUDGE)]], target)
                     self._remember(ep, target)
             elif not strategy_error:
                 # Se corrige al módulo que respondió, sobre lo que tenía delante al responder.
@@ -2113,6 +2163,10 @@ class Thinker:
                     # el objetivo depende del contenido, que el juicio no ve: la causa es el
                     # conocimiento sobre el contenido (ver `_judge_owns`)
                     c_ = self._jc
+                    if wrong and "juicio_falla" not in self.ablate:
+                        # el juicio respondió y falló en este estado: el modelo interno lo registra,
+                        # aunque la corrección vaya al conocimiento del contenido (ver docstring)
+                        self._m_outcome("judge", self._js, False)
                     if wrong and not reg_only and self._know(c_)[0] != target:
                         conflict = self._correct("say", c_, target, cue, ep, True)
                 elif last == JUDGE:
@@ -2158,7 +2212,8 @@ class Thinker:
             if self.replay:
                 self._replay()
         self._r += float(reward or 0.0)
-        if self._trial_td and self._V is not None and (target is not None or reward is not None):
+        if ((self._trial_td or (self._trial_choice and not self._ser_ep)) and self._V is not None
+                and (target is not None or reward is not None)):
             # horizonte de un ensayo (`serial["trial_td"]`): la recompensa de una respuesta se
             # acredita a las decisiones de esa respuesta. Sin esto, el crítico arrastraba valor
             # entre ensayos y el fin arbitrario del episodio daba un δ de -3 al último ensayo en
@@ -2390,6 +2445,26 @@ class Thinker:
             return
         q = self._pending.setdefault(ep[1], deque(maxlen=self.replay_size))
         q.append([ep, target, self._version(), self.replayed])   # episodio, objetivo, versión, última vez
+
+    def _situation(self, ep, prev: bool = True):
+        """La situación de un episodio guardado: contenido, consigna, sostén, memoria del episodio y (con
+        `prev`) la respuesta previa. None con compuerta o en modo serial."""
+        items, cue, reg, given, events = ep
+        if isinstance(items[0], _Ptr) or self.gate:
+            return None
+        return (_key(self._content(items[0], reg=reg)), cue, given, events,
+                getattr(items, "prev", None) if prev else None)
+
+    def _supersede(self, ep, target):
+        sit = self._situation(ep)
+        if sit is None:
+            return
+        q = self._pending.get(ep[1])
+        if not q:
+            return
+        keep = [e for e in q if e[1] == target or self._situation(e[0]) != sit]
+        if len(keep) != len(q):
+            q.clear(); q.extend(keep)
 
     def _replay(self):
         """Repetición prioritaria (Dyna; ganancia según Mattar y Daw): vuelve a buscar, con
@@ -2712,7 +2787,7 @@ class Thinker:
                 break
         return None
 
-    def _teach_control(self, paths, fast: bool = False):
+    def _teach_control(self, paths, fast: bool = False, note: bool = True):
         """Corrige el control hacia las secuencias que habrían funcionado (regla delta local,
         repartida entre los caminos)."""
         w0 = self.lr * self._ctl_gain / len(paths)
@@ -2727,8 +2802,30 @@ class Thinker:
                     keep = self._abstract(s_idx)
                     s_idx, s_val = s_idx[keep], s_val[keep]
                 W[allowed[:, None], s_idx[None, :]] += w * g[:, None] * s_val[None, :]
-                if not fast:
+                if not fast and note:
                     self._note_alias(s, int(a))
+
+    def _follow(self, paths, target, cap: int = 30):
+        """Un error explicado cuya situación ya tuvo un error explicado con *otro* objetivo es un cambio del
+        mundo en la misma situación (no la variabilidad entre situaciones distintas que el estado del
+        control confunde): se enseña el camino que lo explica hasta que el control lo siga con probabilidad
+        1 - épsilon, la ganancia de la repetición (`_replay`, Mattar y Daw, 2018) aplicada a lo recién
+        vivido. Cualquier otro error explicado se enseña un paso, como siempre: el control promedia entre
+        situaciones que su estado no distingue (cadenas de 1 y 2 saltos), y aprenderlas de una sola vez lo
+        haría oscilar entre explicaciones incompatibles. (Sólo el primer paso cuenta para abrir franjas.)"""
+        sit = self._sit
+        if "seguir" in self.ablate or sit is None or self._ser_ep or self.gate:
+            return
+        last = self._sit_expl.get(sit)
+        self._sit_expl[sit] = int(target)
+        if last is None or last == int(target):
+            return
+        path = paths[0]
+        for _ in range(cap):
+            pr = float(np.prod([self._policy(*s_, al)[list(al).index(a)] for s_, al, a in path]))
+            if pr >= 1.0 - self.epsilon:
+                break
+            self._teach_control(paths, note=False)
 
     def _abstract(self, s_idx):
         """Qué entradas del estado aprenden los pesos rápidos: no la identidad de las palabras que
@@ -2844,6 +2941,7 @@ class Thinker:
             n = t[target]
             if hit is None and n >= self.capture and 3 * n >= 2 * sum(t.values()):
                 hit = js
+                self._jhits.setdefault(cue, set()).add(js[0].tobytes())
         if self._on("judge", cue):
             return hit
         e = self._expl.setdefault((cue, "judge"), [0, 0.0])
@@ -2853,6 +2951,31 @@ class Thinker:
             if e[0] >= self.capture and e[1] >= 0.5:
                 self._open_gate("judge", cue, "explica")
         return hit
+
+    def _note_context(self, target: int, cue):
+        """Registro de contingencia para el juicio: en cada estado del juicio por el que pasó la respuesta
+        (el de la situación planteada y el de la última decisión), qué objetivo tuvo cada pregunta (el
+        último). Se anota en todos los ensayos, no sólo en los errores sin explicar."""
+        if self.gate:
+            return
+        q = (_key(self._content(self._q[0][0], reg=self._q[2])), self._q[3])
+        for st in {id(x): x for x in (getattr(self, "_ls", None), getattr(self, "_fs", None)) if x is not None}.values():
+            self._jctx.setdefault((cue, self._base(st)[0].tobytes()), {})[q] = int(target)
+
+    def _close_judge(self, cue):
+        """La franja del juicio se abrió porque en ciertos estados el objetivo era una función del estado
+        (`_probe_judge`). Si la contingencia de todos los ensayos refuta eso en todos esos estados (en cada
+        uno, dos preguntas distintas tuvieron objetivos distintos), la razón por la que se abrió ya no vale
+        y se cierra: el juicio deja de participar en esa consigna hasta que vuelva a explicar errores."""
+        if "cerrar" in self.ablate or not self.orchestra or cue not in self._open.get("judge", ()):
+            return
+        hits = self._jhits.get(cue)
+        if not hits:
+            return
+        if all(len(set(self._jctx.get((cue, h), {}).values())) > 1 for h in hits):
+            self._open["judge"].discard(cue)
+            self._jhits[cue] = set()
+            self.opened.append((self._n_ep, cue, "judge", "cierra"))
 
     def _open_gate(self, m: str, cue, why: str):
         if cue in self._open[m]:
