@@ -289,7 +289,7 @@ def t_l3(semilla, tam):
 def _suma(semilla: int, pares: int, cada: int) -> dict:
     import exp_mnist_addition as A
     filas: list = []
-    A.correr("fiab", semilla, pares, False, lambda *r: filas.append(r), {}, cada=cada)
+    A.correr(getattr(A, "DEFECTO", "fiab"), semilla, pares, False, lambda *r: filas.append(r), {}, cada=cada)
     v = {r[2]: r[3] for r in filas}
     m = dict(suma=v["exactitud suma (validación)"], digito=v["exactitud dígito (validación)"],
              auroc_digito=v["AUROC error dígito (validación): 1-confianza"], ece_digito=v["ECE dígito (validación)"])
@@ -322,7 +322,7 @@ def t_suma27500(semilla, tam):
 def t_suma_n2(semilla, tam):
     import exp_mnist_addition as A
     filas: list = []
-    A.correr_n("fiab", semilla, 2, False, lambda *r: filas.append(r), {})
+    A.correr_n(getattr(A, "DEFECTO", "fiab"), semilla, 2, False, lambda *r: filas.append(r), {})
     v = {r[2]: r[3] for r in filas}
     serie = [float(r[3]) for r in filas if str(r[2]).startswith("N=2 curva suma prequential")]
     return dict(metricas=dict(suma=float(v["N=2 exactitud suma (validación)"]),

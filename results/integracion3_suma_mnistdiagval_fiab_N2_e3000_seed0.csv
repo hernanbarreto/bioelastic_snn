@@ -1,0 +1,221 @@
+prueba,variante,semilla,metrica,valor,referencia,nota
+suma_mnistval,fiab,0,N=2 curva suma prequential ej=250,0.0000,,
+suma_mnistval,fiab,0,N=2 diag pureza ej=250,0.2433,,mejor biyección dígito -> salida
+suma_mnistval,fiab,0,N=2 diag min por clase ej=250,0.0000,,0.77 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.59
+suma_mnistval,fiab,0,N=2 diag uso salidas (entropía/ln10) ej=250,0.4607,,
+suma_mnistval,fiab,0,N=2 diag certeza ej=250,0.2912,,
+suma_mnistval,fiab,0,N=2 diag 1-NN código ej=250,0.8933,,"código del área más alta, coseno"
+suma_mnistval,fiab,0,N=2 diag dígito ej=250,0.1300,,300 imágenes de validación
+suma_mnistval,fiab,0,N=2 diag gamma ej=250,0.0200,,
+suma_mnistval,fiab,0,N=2 diag col0 evidencia TV ej=250,0.0335,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,fiab,0,N=2 diag col0 con evidencia ej=250,0.1360,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,fiab,0,N=2 diag col0 mensaje[verdad] ej=250,0.1013,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,fiab,0,N=2 diag col1 evidencia TV ej=250,0.3111,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,fiab,0,N=2 diag col1 con evidencia ej=250,0.9040,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,fiab,0,N=2 diag col1 mensaje[verdad] ej=250,0.1762,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,fiab,0,N=2 diag col0 q[verdad] ej=250,0.1019,,objetivo en la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col0 crédito ej=250,0.0007,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col1 q[verdad] ej=250,0.1768,,objetivo en la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col1 crédito ej=250,0.0446,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab,0,N=2 curva suma prequential ej=500,0.0080,,
+suma_mnistval,fiab,0,N=2 diag pureza ej=500,0.3933,,mejor biyección dígito -> salida
+suma_mnistval,fiab,0,N=2 diag min por clase ej=500,0.0000,,1.00 0.21 0.00 0.41 0.00 0.08 0.38 0.00 0.00 0.74
+suma_mnistval,fiab,0,N=2 diag uso salidas (entropía/ln10) ej=500,0.7402,,
+suma_mnistval,fiab,0,N=2 diag certeza ej=500,0.3433,,
+suma_mnistval,fiab,0,N=2 diag 1-NN código ej=500,0.8967,,"código del área más alta, coseno"
+suma_mnistval,fiab,0,N=2 diag dígito ej=500,0.2733,,300 imágenes de validación
+suma_mnistval,fiab,0,N=2 diag gamma ej=500,0.0200,,
+suma_mnistval,fiab,0,N=2 diag col0 evidencia TV ej=500,0.0341,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,fiab,0,N=2 diag col0 con evidencia ej=500,0.1420,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,fiab,0,N=2 diag col0 mensaje[verdad] ej=500,0.1020,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,fiab,0,N=2 diag col1 evidencia TV ej=500,0.3280,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,fiab,0,N=2 diag col1 con evidencia ej=500,0.9160,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,fiab,0,N=2 diag col1 mensaje[verdad] ej=500,0.1931,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,fiab,0,N=2 diag col0 q[verdad] ej=500,0.1032,,objetivo en la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col0 crédito ej=500,0.0018,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col1 q[verdad] ej=500,0.1944,,objetivo en la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col1 crédito ej=500,0.0460,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab,0,N=2 curva suma prequential ej=750,0.0320,,
+suma_mnistval,fiab,0,N=2 diag pureza ej=750,0.4867,,mejor biyección dígito -> salida
+suma_mnistval,fiab,0,N=2 diag min por clase ej=750,0.0000,,1.00 0.69 0.03 0.55 0.00 0.04 0.38 0.00 0.00 0.81
+suma_mnistval,fiab,0,N=2 diag uso salidas (entropía/ln10) ej=750,0.8402,,
+suma_mnistval,fiab,0,N=2 diag certeza ej=750,0.3787,,
+suma_mnistval,fiab,0,N=2 diag 1-NN código ej=750,0.9033,,"código del área más alta, coseno"
+suma_mnistval,fiab,0,N=2 diag dígito ej=750,0.3400,,300 imágenes de validación
+suma_mnistval,fiab,0,N=2 diag gamma ej=750,0.0257,,
+suma_mnistval,fiab,0,N=2 diag col0 evidencia TV ej=750,0.0351,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,fiab,0,N=2 diag col0 con evidencia ej=750,0.1580,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,fiab,0,N=2 diag col0 mensaje[verdad] ej=750,0.1031,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,fiab,0,N=2 diag col1 evidencia TV ej=750,0.3245,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,fiab,0,N=2 diag col1 con evidencia ej=750,0.8720,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,fiab,0,N=2 diag col1 mensaje[verdad] ej=750,0.1943,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,fiab,0,N=2 diag col0 q[verdad] ej=750,0.1056,,objetivo en la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col0 crédito ej=750,0.0026,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col1 q[verdad] ej=750,0.1967,,objetivo en la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col1 crédito ej=750,0.0382,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab,0,N=2 curva suma prequential ej=1000,0.0240,,
+suma_mnistval,fiab,0,N=2 diag pureza ej=1000,0.5033,,mejor biyección dígito -> salida
+suma_mnistval,fiab,0,N=2 diag min por clase ej=1000,0.0000,,1.00 0.83 0.20 0.48 0.07 0.00 0.44 0.03 0.00 0.89
+suma_mnistval,fiab,0,N=2 diag uso salidas (entropía/ln10) ej=1000,0.8620,,
+suma_mnistval,fiab,0,N=2 diag certeza ej=1000,0.4080,,
+suma_mnistval,fiab,0,N=2 diag 1-NN código ej=1000,0.8967,,"código del área más alta, coseno"
+suma_mnistval,fiab,0,N=2 diag dígito ej=1000,0.3833,,300 imágenes de validación
+suma_mnistval,fiab,0,N=2 diag gamma ej=1000,0.0301,,
+suma_mnistval,fiab,0,N=2 diag col0 evidencia TV ej=1000,0.0381,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,fiab,0,N=2 diag col0 con evidencia ej=1000,0.1360,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,fiab,0,N=2 diag col0 mensaje[verdad] ej=1000,0.1055,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,fiab,0,N=2 diag col1 evidencia TV ej=1000,0.3088,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,fiab,0,N=2 diag col1 con evidencia ej=1000,0.8700,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,fiab,0,N=2 diag col1 mensaje[verdad] ej=1000,0.1864,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,fiab,0,N=2 diag col0 q[verdad] ej=1000,0.1088,,objetivo en la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col0 crédito ej=1000,0.0038,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col1 q[verdad] ej=1000,0.1897,,objetivo en la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col1 crédito ej=1000,0.0289,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab,0,N=2 curva suma prequential ej=1250,0.0200,,
+suma_mnistval,fiab,0,N=2 diag pureza ej=1250,0.5300,,mejor biyección dígito -> salida
+suma_mnistval,fiab,0,N=2 diag min por clase ej=1250,0.0000,,1.00 0.86 0.33 0.52 0.07 0.08 0.38 0.09 0.00 0.89
+suma_mnistval,fiab,0,N=2 diag uso salidas (entropía/ln10) ej=1250,0.8870,,
+suma_mnistval,fiab,0,N=2 diag certeza ej=1250,0.3594,,
+suma_mnistval,fiab,0,N=2 diag 1-NN código ej=1250,0.9000,,"código del área más alta, coseno"
+suma_mnistval,fiab,0,N=2 diag dígito ej=1250,0.4100,,300 imágenes de validación
+suma_mnistval,fiab,0,N=2 diag gamma ej=1250,0.0210,,
+suma_mnistval,fiab,0,N=2 diag col0 evidencia TV ej=1250,0.0363,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,fiab,0,N=2 diag col0 con evidencia ej=1250,0.1600,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,fiab,0,N=2 diag col0 mensaje[verdad] ej=1250,0.1056,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,fiab,0,N=2 diag col1 evidencia TV ej=1250,0.3311,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,fiab,0,N=2 diag col1 con evidencia ej=1250,0.9360,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,fiab,0,N=2 diag col1 mensaje[verdad] ej=1250,0.1862,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,fiab,0,N=2 diag col0 q[verdad] ej=1250,0.1080,,objetivo en la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col0 crédito ej=1250,0.0045,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col1 q[verdad] ej=1250,0.1885,,objetivo en la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col1 crédito ej=1250,0.0266,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab,0,N=2 curva suma prequential ej=1500,0.0360,,
+suma_mnistval,fiab,0,N=2 diag pureza ej=1500,0.5600,,mejor biyección dígito -> salida
+suma_mnistval,fiab,0,N=2 diag min por clase ej=1500,0.0000,,1.00 0.86 0.30 0.72 0.07 0.16 0.38 0.12 0.00 0.85
+suma_mnistval,fiab,0,N=2 diag uso salidas (entropía/ln10) ej=1500,0.8956,,
+suma_mnistval,fiab,0,N=2 diag certeza ej=1500,0.4372,,
+suma_mnistval,fiab,0,N=2 diag 1-NN código ej=1500,0.8933,,"código del área más alta, coseno"
+suma_mnistval,fiab,0,N=2 diag dígito ej=1500,0.4333,,300 imágenes de validación
+suma_mnistval,fiab,0,N=2 diag gamma ej=1500,0.0305,,
+suma_mnistval,fiab,0,N=2 diag col0 evidencia TV ej=1500,0.0363,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,fiab,0,N=2 diag col0 con evidencia ej=1500,0.1280,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,fiab,0,N=2 diag col0 mensaje[verdad] ej=1500,0.1052,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,fiab,0,N=2 diag col1 evidencia TV ej=1500,0.3180,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,fiab,0,N=2 diag col1 con evidencia ej=1500,0.8880,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,fiab,0,N=2 diag col1 mensaje[verdad] ej=1500,0.1955,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,fiab,0,N=2 diag col0 q[verdad] ej=1500,0.1091,,objetivo en la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col0 crédito ej=1500,0.0044,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col1 q[verdad] ej=1500,0.1987,,objetivo en la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col1 crédito ej=1500,0.0339,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab,0,N=2 curva suma prequential ej=1750,0.0600,,
+suma_mnistval,fiab,0,N=2 diag pureza ej=1750,0.5567,,mejor biyección dígito -> salida
+suma_mnistval,fiab,0,N=2 diag min por clase ej=1750,0.0000,,1.00 0.59 0.30 0.72 0.10 0.16 0.28 0.12 0.00 0.89
+suma_mnistval,fiab,0,N=2 diag uso salidas (entropía/ln10) ej=1750,0.8892,,
+suma_mnistval,fiab,0,N=2 diag certeza ej=1750,0.3965,,
+suma_mnistval,fiab,0,N=2 diag 1-NN código ej=1750,0.8933,,"código del área más alta, coseno"
+suma_mnistval,fiab,0,N=2 diag dígito ej=1750,0.4033,,300 imágenes de validación
+suma_mnistval,fiab,0,N=2 diag gamma ej=1750,0.0471,,
+suma_mnistval,fiab,0,N=2 diag col0 evidencia TV ej=1750,0.0350,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,fiab,0,N=2 diag col0 con evidencia ej=1750,0.1780,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,fiab,0,N=2 diag col0 mensaje[verdad] ej=1750,0.1069,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,fiab,0,N=2 diag col1 evidencia TV ej=1750,0.3236,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,fiab,0,N=2 diag col1 con evidencia ej=1750,0.8960,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,fiab,0,N=2 diag col1 mensaje[verdad] ej=1750,0.1826,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,fiab,0,N=2 diag col0 q[verdad] ej=1750,0.1131,,objetivo en la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col0 crédito ej=1750,0.0069,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col1 q[verdad] ej=1750,0.1884,,objetivo en la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col1 crédito ej=1750,0.0235,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab,0,N=2 curva suma prequential ej=2000,0.0680,,
+suma_mnistval,fiab,0,N=2 diag pureza ej=2000,0.5400,,mejor biyección dígito -> salida
+suma_mnistval,fiab,0,N=2 diag min por clase ej=2000,0.0000,,1.00 0.76 0.33 0.69 0.10 0.20 0.31 0.18 0.00 0.96
+suma_mnistval,fiab,0,N=2 diag uso salidas (entropía/ln10) ej=2000,0.8903,,
+suma_mnistval,fiab,0,N=2 diag certeza ej=2000,0.4497,,
+suma_mnistval,fiab,0,N=2 diag 1-NN código ej=2000,0.8933,,"código del área más alta, coseno"
+suma_mnistval,fiab,0,N=2 diag dígito ej=2000,0.4400,,300 imágenes de validación
+suma_mnistval,fiab,0,N=2 diag gamma ej=2000,0.0713,,
+suma_mnistval,fiab,0,N=2 diag col0 evidencia TV ej=2000,0.0460,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,fiab,0,N=2 diag col0 con evidencia ej=2000,0.2860,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,fiab,0,N=2 diag col0 mensaje[verdad] ej=2000,0.1117,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,fiab,0,N=2 diag col1 evidencia TV ej=2000,0.3319,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,fiab,0,N=2 diag col1 con evidencia ej=2000,0.9380,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,fiab,0,N=2 diag col1 mensaje[verdad] ej=2000,0.2016,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,fiab,0,N=2 diag col0 q[verdad] ej=2000,0.1221,,objetivo en la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col0 crédito ej=2000,0.0111,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col1 q[verdad] ej=2000,0.2119,,objetivo en la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col1 crédito ej=2000,0.0329,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab,0,N=2 curva suma prequential ej=2250,0.0320,,
+suma_mnistval,fiab,0,N=2 diag pureza ej=2250,0.5600,,mejor biyección dígito -> salida
+suma_mnistval,fiab,0,N=2 diag min por clase ej=2250,0.0000,,1.00 0.79 0.33 0.76 0.14 0.20 0.38 0.09 0.00 0.96
+suma_mnistval,fiab,0,N=2 diag uso salidas (entropía/ln10) ej=2250,0.9012,,
+suma_mnistval,fiab,0,N=2 diag certeza ej=2250,0.4634,,
+suma_mnistval,fiab,0,N=2 diag 1-NN código ej=2250,0.8933,,"código del área más alta, coseno"
+suma_mnistval,fiab,0,N=2 diag dígito ej=2250,0.4500,,300 imágenes de validación
+suma_mnistval,fiab,0,N=2 diag gamma ej=2250,0.0369,,
+suma_mnistval,fiab,0,N=2 diag col0 evidencia TV ej=2250,0.0364,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,fiab,0,N=2 diag col0 con evidencia ej=2250,0.1480,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,fiab,0,N=2 diag col0 mensaje[verdad] ej=2250,0.1066,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,fiab,0,N=2 diag col1 evidencia TV ej=2250,0.3245,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,fiab,0,N=2 diag col1 con evidencia ej=2250,0.8720,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,fiab,0,N=2 diag col1 mensaje[verdad] ej=2250,0.2013,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,fiab,0,N=2 diag col0 q[verdad] ej=2250,0.1117,,objetivo en la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col0 crédito ej=2250,0.0055,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col1 q[verdad] ej=2250,0.2068,,objetivo en la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col1 crédito ej=2250,0.0273,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab,0,N=2 curva suma prequential ej=2500,0.0560,,
+suma_mnistval,fiab,0,N=2 diag pureza ej=2500,0.5833,,mejor biyección dígito -> salida
+suma_mnistval,fiab,0,N=2 diag min por clase ej=2500,0.0000,,1.00 0.86 0.40 0.72 0.17 0.12 0.38 0.06 0.00 0.93
+suma_mnistval,fiab,0,N=2 diag uso salidas (entropía/ln10) ej=2500,0.9132,,
+suma_mnistval,fiab,0,N=2 diag certeza ej=2500,0.4374,,
+suma_mnistval,fiab,0,N=2 diag 1-NN código ej=2500,0.8967,,"código del área más alta, coseno"
+suma_mnistval,fiab,0,N=2 diag dígito ej=2500,0.4500,,300 imágenes de validación
+suma_mnistval,fiab,0,N=2 diag gamma ej=2500,0.0580,,
+suma_mnistval,fiab,0,N=2 diag col0 evidencia TV ej=2500,0.0421,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,fiab,0,N=2 diag col0 con evidencia ej=2500,0.2160,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,fiab,0,N=2 diag col0 mensaje[verdad] ej=2500,0.1092,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,fiab,0,N=2 diag col1 evidencia TV ej=2500,0.3334,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,fiab,0,N=2 diag col1 con evidencia ej=2500,0.9160,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,fiab,0,N=2 diag col1 mensaje[verdad] ej=2500,0.1970,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,fiab,0,N=2 diag col0 q[verdad] ej=2500,0.1185,,objetivo en la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col0 crédito ej=2500,0.0084,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col1 q[verdad] ej=2500,0.2056,,objetivo en la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col1 crédito ej=2500,0.0258,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab,0,N=2 curva suma prequential ej=2750,0.0560,,
+suma_mnistval,fiab,0,N=2 diag pureza ej=2750,0.5967,,mejor biyección dígito -> salida
+suma_mnistval,fiab,0,N=2 diag min por clase ej=2750,0.0000,,1.00 0.86 0.37 0.83 0.21 0.20 0.34 0.00 0.00 0.93
+suma_mnistval,fiab,0,N=2 diag uso salidas (entropía/ln10) ej=2750,0.9055,,
+suma_mnistval,fiab,0,N=2 diag certeza ej=2750,0.4656,,
+suma_mnistval,fiab,0,N=2 diag 1-NN código ej=2750,0.8933,,"código del área más alta, coseno"
+suma_mnistval,fiab,0,N=2 diag dígito ej=2750,0.4567,,300 imágenes de validación
+suma_mnistval,fiab,0,N=2 diag gamma ej=2750,0.0553,,
+suma_mnistval,fiab,0,N=2 diag col0 evidencia TV ej=2750,0.0388,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,fiab,0,N=2 diag col0 con evidencia ej=2750,0.1840,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,fiab,0,N=2 diag col0 mensaje[verdad] ej=2750,0.1083,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,fiab,0,N=2 diag col1 evidencia TV ej=2750,0.3299,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,fiab,0,N=2 diag col1 con evidencia ej=2750,0.9120,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,fiab,0,N=2 diag col1 mensaje[verdad] ej=2750,0.1905,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,fiab,0,N=2 diag col0 q[verdad] ej=2750,0.1163,,objetivo en la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col0 crédito ej=2750,0.0080,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col1 q[verdad] ej=2750,0.1988,,objetivo en la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col1 crédito ej=2750,0.0243,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab,0,N=2 curva suma prequential ej=3000,0.0680,,
+suma_mnistval,fiab,0,N=2 diag pureza ej=3000,0.6300,,mejor biyección dígito -> salida
+suma_mnistval,fiab,0,N=2 diag min por clase ej=3000,0.0000,,1.00 0.90 0.43 0.83 0.24 0.16 0.38 0.03 0.00 0.89
+suma_mnistval,fiab,0,N=2 diag uso salidas (entropía/ln10) ej=3000,0.9282,,
+suma_mnistval,fiab,0,N=2 diag certeza ej=3000,0.4214,,
+suma_mnistval,fiab,0,N=2 diag 1-NN código ej=3000,0.8867,,"código del área más alta, coseno"
+suma_mnistval,fiab,0,N=2 diag dígito ej=3000,0.4700,,300 imágenes de validación
+suma_mnistval,fiab,0,N=2 diag gamma ej=3000,0.0598,,
+suma_mnistval,fiab,0,N=2 diag col0 evidencia TV ej=3000,0.0402,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,fiab,0,N=2 diag col0 con evidencia ej=3000,0.2020,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,fiab,0,N=2 diag col0 mensaje[verdad] ej=3000,0.1103,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,fiab,0,N=2 diag col1 evidencia TV ej=3000,0.3049,,variación total media del mensaje q / p^g respecto del uniforme
+suma_mnistval,fiab,0,N=2 diag col1 con evidencia ej=3000,0.8740,,fracción de imágenes con mensaje >= evidence_min (las que aprenden)
+suma_mnistval,fiab,0,N=2 diag col1 mensaje[verdad] ej=3000,0.1820,,masa del mensaje en la cifra verdadera (azar 0.1)
+suma_mnistval,fiab,0,N=2 diag col0 q[verdad] ej=3000,0.1193,,objetivo en la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col0 crédito ej=3000,0.0098,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col1 q[verdad] ej=3000,0.1910,,objetivo en la cifra verdadera
+suma_mnistval,fiab,0,N=2 diag col1 crédito ej=3000,0.0230,,media de (objetivo - p)[verdad]: > 0 empuja hacia la cifra verdadera
+suma_mnistval,fiab,0,N=2 segundos entrenamiento,220.2000,,3000 ejemplos
+suma_mnistval,fiab,0,N=2 exactitud suma (validación),0.0696,,1250 ejemplos
+suma_mnistval,fiab,0,N=2 exactitud dígito (validación),0.4792,,
+suma_mnistval,total,0,segundos,242.1000,,
