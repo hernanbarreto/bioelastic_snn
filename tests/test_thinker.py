@@ -172,7 +172,7 @@ def test_transitive_inference_on_unseen_distances():
     sostenido?), no de los símbolos."""
     for seed in (0, 1, 2):
         rng = np.random.default_rng(seed)
-        net = Thinker(34, memory=True, judge=True, speak=False, max_steps=10, seed=seed)
+        net = Thinker(34, max_steps=10, seed=seed)            # la red completa (con HABLAR: regla "juicio_falla")
         for _ in range(1500):
             _ti_episode(net, rng, True, int(rng.integers(3, 5)))
         net.reset(); net.plastic = False
@@ -318,8 +318,10 @@ def test_composition_without_curriculum():
 
 def test_episodic_targets_are_not_consolidated_but_consistent_ones_are():
     """Marca y captura: un objetivo que cambia cada vez para el mismo contenido no se
-    escribe en el conocimiento; el mismo objetivo repetido, sí (a la segunda)."""
-    net = Thinker(16, seed=11, **SOLO)
+    escribe en el conocimiento; el mismo objetivo repetido, sí (a la segunda). Con la red completa el
+    control también responde con EMITIR (el eco de la pregunta): un error del eco es evidencia sobre el
+    conocimiento del contenido (regla "eco")."""
+    net = Thinker(16, seed=11)
     c = (np.array([3]), np.ones(1, dtype=np.float32))
     for t in (8, 9, 10, 11, 12, 13):                       # objetivos episódicos
         net.reset(); net.answer(3); net.feedback(target=t)
@@ -434,9 +436,12 @@ def test_contradicting_cues_without_reconciling_strategy_do_not_corrupt_knowledg
 
 
 # ---------------------------------------------------------------- percepción que duda (integración r2)
-def _mod_sum_thinker(seed=0, passes=3, **kw):
-    """Thinker que sabe (a, 10+b) -> (a+b) mod 10 con símbolos perfectos, establecido."""
-    th = Thinker(20, seed=seed, **dict(SOLO, **kw))
+def _mod_sum_thinker(seed=0, passes=4, **kw):
+    """Thinker que sabe (a, 10+b) -> (a+b) mod 10 con símbolos perfectos, establecido. La red completa:
+    con 3 pasadas quedaban 21 de 100 sin establecer en el modelo interno (los episodios en que el control
+    exploró HABLAR no escriben conocimiento: con el crédito estricto, un eslabón intermedio débil no paga);
+    con 4, ninguno."""
+    th = Thinker(20, seed=seed, **kw)
     rng = np.random.default_rng(seed)
     for _ in range(passes):
         for i in rng.permutation(100):
@@ -548,7 +553,7 @@ def test_input_credit_can_blame_what_was_bound_before_the_question():
     17, con 17 como segunda opción). Al preguntar por 1 el control copia 13; el objetivo es
     17. Sólo la pregunta como hipótesis no explica nada (ninguna otra clave da 17); con lo
     ligado antes, la única explicación es la observación del valor."""
-    th = Thinker(20, memory=True, speak=False, judge=False, seed=0)
+    th = Thinker(20, seed=0)
     th.Wc[COPY, 0] = 5.0                                 # el control copia
     th.reset()
     # (la clave 1 se percibió sin alternativas: con la clave dudosa, la hipótesis «se ligó 2» deja a 1
@@ -594,7 +599,7 @@ def test_emit_after_speak_is_credited_to_the_knowledge_that_spoke():
     corrige en ese conocimiento como si hubiera sido DECIR. Sin ese crédito (la versión
     anterior), un control que responde por ese camino deja el conocimiento sin corregir."""
     def run(emit_credit):
-        net = Thinker(8, memory=True, speak=True, judge=False, seed=0, emit_credit=emit_credit)
+        net = Thinker(8, seed=0, emit_credit=emit_credit)    # la red completa (con el juicio: regla "en_curso")
         net.Wc[SPEAK, net.o_last + 0] = 50.0                   # al empezar: HABLAR
         net.Wc[EMIT, net.o_last + 1 + SPEAK] = 50.0           # después de HABLAR: EMITIR
         for _ in range(12):
@@ -669,11 +674,12 @@ def test_replay_keeps_teaching_until_the_control_follows_with_confidence():
     f = np.array([5, 6, 10, 11, 8, 4, 7, 0, 1, 15, 2, 3, 13, 14, 9, 12])
     for gain in (True, False):
         rng = np.random.default_rng(0)
-        net = Thinker(16, n_cues=2, speak=True, memory=False, judge=False, seed=0, replay_gain=gain)
+        net = Thinker(16, n_cues=2, seed=0, replay_gain=gain)  # la red completa
         for _ in range(600):                                   # f primero; f(f(x)) nunca se entrena
             _f4_episode(net, f, rng, True, cue=0)
         net._pending.clear()
-        x = 10; y = int(f[f[x]])
+        # (x = 12: con x = 10, f(f(10)) = 10 y con memoria el eco, EMITIR, explica el objetivo legítimamente)
+        x = 12; y = int(f[f[x]])
         net.reset(); net.answer(x, cue=1); ep = net._episode()
         net._remember(ep, y); net._pending[1][-1][2] = None
         for _ in range(300):

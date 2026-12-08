@@ -179,7 +179,7 @@ Aprendizaje, todo local:
 
   * Crédito en las tareas de elección (agent/estabilidad3). Con memoria, habla interna y juicio
     disponibles, en una elección («A o B») el control puede responder de varias maneras, y la exploración
-    de esas maneras no tiene que reescribir lo que la red sabe ni dejarla trabada. Seis reglas, cada una
+    de esas maneras no tiene que reescribir lo que la red sabe ni dejarla trabada. Siete reglas, cada una
     con su causa medida (`experiments/diag_eleccion.py`; `ablate` apaga cada una, sólo para esa prueba):
       - "cerrar": la franja del juicio se abre cuando en ciertos estados el objetivo de los errores fue
         siempre el mismo (`_probe_judge`); se cierra si la contingencia de *todos* los ensayos que pasan por
@@ -208,6 +208,13 @@ Aprendizaje, todo local:
         mientras la política se daba vuelta. Enseñar así *todo* error explicado rompe las cadenas
         (test_chains_generalize_without_clock_or_lookahead: 0.0), porque el control oscila entre
         explicaciones de situaciones distintas que su estado confunde.
+      - "eco": un error sin explicar de EMITIR sobre la pregunta tal cual (el eco no es conocimiento) se
+        acredita al conocimiento de ese contenido, con marca y captura.
+      - "en_curso": el juicio no se lleva un error si el conocimiento del contenido ya da el objetivo o
+        tiene una corrección marcada hacia él (ver `_in_progress`).
+    Las dos últimas hacen que la red completa cumpla dos propiedades que antes se probaban sólo con el
+    mecanismo aislado (marca y captura de objetivos episódicos; crédito de EMITIR tras HABLAR con el
+    juicio disponible).
 
 El controlador ve el *estado* del proceso, no el contenido: decide cómo pensar, no qué
 pensar. (En modo serial ve las palabras alrededor del ancla: el orden es estado del proceso.) No ve un reloj absoluto: sabe qué hizo recién (copia eferente) y qué le devuelve
@@ -238,7 +245,7 @@ _MOVES = (FOLLOW, BACK, RETURN)
 _GATE = np.array([FOCUS, HOLD])
 _NONE = (np.empty(0, dtype=np.int64), np.empty(0, dtype=np.float32))
 # reglas de crédito de las tareas de elección (ver `ablate`)
-_ABLATIONS = ("juicio_falla", "horizonte", "sustituir", "seguir", "cerrar")
+_ABLATIONS = ("juicio_falla", "horizonte", "sustituir", "seguir", "cerrar", "eco", "en_curso")
 
 
 def _recall_events(events, keys):
@@ -717,6 +724,7 @@ class Thinker:
         self._jctx: dict = {}                               # (consigna, estado del juicio) -> {pregunta: último objetivo}
         self._sit_expl: dict = {}                           # situación -> objetivo del último error explicado (`_follow`)
         self._sit = None
+        self._jrefuted: set = set()                         # consignas donde el juicio se cerró por refutación
         self._jhits: dict = {}                              # consigna -> estados del juicio que explicaron errores
         self.opened: list = []                              # (episodio, consigna, mecanismo, motivo)
         self._n_ep = 0
@@ -2121,6 +2129,16 @@ class Thinker:
                     # conocimiento: esa consulta es la final, no un eslabón (ver `_spoke_out`)
                     self._cf = self._consults[-1][0]
                     last = SAY; refresh = True
+                if (wrong and "eco" not in self.ablate and not self._ser_ep and not self.gate
+                        and list(self._path) == [EMIT]):
+                    # el eco (EMITIR la pregunta tal cual) no es conocimiento: un error del eco sin explicar
+                    # es evidencia sobre lo que el conocimiento debe decir de ese contenido, como un error
+                    # del juicio cuyo objetivo depende del contenido (`_judge_owns`). Marca y captura
+                    # incluidas: un objetivo que cambia cada vez no se escribe. Sin esto, con EMITIR
+                    # disponible el control alternaba DECIR y EMITIR y la segunda repetición del mismo
+                    # objetivo nunca llegaba a la marca (test_episodic_targets..., red completa).
+                    self._cf = self._content(self._q[0][0], reg=self._q[2])
+                    last = SAY; refresh = True
                 n_think = sum(1 for a in self._path if a not in (FOCUS, HOLD))
                 if self.credit == "percepcion" and wrong and (n_think > 1 or last != SAY):
                     focus0 = self._q[0][0] if not self.gate else ()
@@ -2941,7 +2959,10 @@ class Thinker:
             t = self._jtab.setdefault((cue, js[0].tobytes()), {})
             t[target] = t.get(target, 0) + 1
             n = t[target]
-            if hit is None and n >= self.capture and 3 * n >= 2 * sum(t.values()):
+            if (hit is None and n >= self.capture and 3 * n >= 2 * sum(t.values()) and not self._in_progress(target)
+                    and not (cue in self._jrefuted and self._refuted(cue, js[0].tobytes()))):
+                # (una consigna donde el juicio ya se cerró por refutación no lo reabre desde un estado refutado:
+                # sin esto la franja se abría y se cerraba en cada ensayo, acarreo binario con un registro)
                 hit = js
                 self._jhits.setdefault(cue, set()).add(js[0].tobytes())
         if self._on("judge", cue):
@@ -2964,6 +2985,28 @@ class Thinker:
         for st in {id(x): x for x in (getattr(self, "_ls", None), getattr(self, "_fs", None)) if x is not None}.values():
             self._jctx.setdefault((cue, self._base(st)[0].tobytes()), {})[q] = int(target)
 
+    def _in_progress(self, target) -> bool:
+        """¿El conocimiento del contenido ya explica el objetivo o lo está aprendiendo (tiene una corrección
+        marcada hacia él en esta consigna)? Entonces el juicio no se lleva el error: una franja se abre por
+        lo que el núcleo no explica (como el caso b de `_judge_owns`). Sin esto, con la misma pregunta y el
+        mismo objetivo repetidos, el juicio «explicaba» el segundo error (el objetivo parecía función del
+        estado), la marca nunca llegaba a la captura y el conocimiento no aprendía (test_emit_after_speak...,
+        red completa)."""
+        if "en_curso" in self.ablate or self._ser_ep or self.gate:
+            return False
+        cue = self._q[1]
+        cs = [self._content(self._q[0][0], reg=self._q[2])] + [c for c, _ in self._consults[-1:]]
+        for c in cs:
+            if not len(c[0]):
+                continue
+            tag = self._tags.get((("say", _key(c)), cue))
+            if (tag is not None and tag[0] == target) or self._know(c)[0] == target:
+                return True
+        return False
+
+    def _refuted(self, cue, h) -> bool:
+        return len(set(self._jctx.get((cue, h), {}).values())) > 1
+
     def _close_judge(self, cue):
         """La franja del juicio se abrió porque en ciertos estados el objetivo era una función del estado
         (`_probe_judge`). Si la contingencia de todos los ensayos refuta eso en todos esos estados (en cada
@@ -2974,8 +3017,9 @@ class Thinker:
         hits = self._jhits.get(cue)
         if not hits:
             return
-        if all(len(set(self._jctx.get((cue, h), {}).values())) > 1 for h in hits):
+        if all(self._refuted(cue, h) for h in hits):
             self._open["judge"].discard(cue)
+            self._jrefuted.add(cue)
             self._jhits[cue] = set()
             self.opened.append((self._n_ep, cue, "judge", "cierra"))
 
