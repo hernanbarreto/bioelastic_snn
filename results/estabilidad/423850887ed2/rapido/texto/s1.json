@@ -1,0 +1,51 @@
+{
+ "version": 1,
+ "prueba": "texto",
+ "modo": "rapido",
+ "semilla": 1,
+ "commit": "423850887ed2",
+ "tam": {
+  "n": 200000,
+  "val": 20000,
+  "w": 10000
+ },
+ "metricas": {
+  "bits": 3.792617499480337,
+  "acierto_byte": 0.5775788789439472,
+  "bits_kn": 1.9068104793880765,
+  "brecha_kn": 1.8858070200922605,
+  "orden_kn": 7.0,
+  "neuronas": 17799.0
+ },
+ "ventanas": [
+  0.4585,
+  0.5256,
+  0.5371,
+  0.5476,
+  0.5645,
+  0.5653,
+  0.5538,
+  0.5724,
+  0.5701,
+  0.5797,
+  0.5773,
+  0.5852,
+  0.5818,
+  0.5882,
+  0.5813,
+  0.5893,
+  0.5941,
+  0.5959,
+  0.5924,
+  0.6010601060106011
+ ],
+ "extra": {
+  "copiado_de": "e4d47b208aa8 (no usa el Thinker: thinker.py no se importa en esta prueba)"
+ },
+ "segundos": 134.94400906562805,
+ "cpu_segundos": 133.745541313,
+ "fecha": "2026-12-08 03:25:01",
+ "python": "3.13.18",
+ "numpy": "2.5.3",
+ "particion": "validación"
+}

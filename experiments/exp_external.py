@@ -32,8 +32,8 @@ de las células de tiempo; no depende de la tarea).
 Las cifras de results/razonamiento3_f6_* se midieron en agent/razonamiento3 (hasta 10eed10), donde
 el Thinker tenía por defecto prev_io, back, cogmap y moduladores encendidos, con los arreglos de F5.
 En una rama que sale de v0.3-dev (como agent/composicion2) esas opciones están apagadas por defecto
-y los arreglos de F5 no están: BASE corre con los valores por defecto de v0.3-dev más el contexto
-temporal, y no reproduce esas cifras.
+y los arreglos de F5 no están. Desde agent/estabilidad2, BASE es la red única (los valores por
+defecto de Thinker(), sin el contexto temporal, que está apagado por defecto), y no reproduce esas cifras.
 """
 from __future__ import annotations
 
@@ -57,7 +57,7 @@ BABI = EXT / "babi_repo" / "src" / "task_implementations" / "bAbI" / "tasks_1-20
 SCAN = EXT / "scan"
 MLC = EXT / "mlc" / "data_human" / "few_shot"
 NAMES = ACTION_NAMES + ("retroceder",)
-BASE = dict(memory=True, speak=True, judge=True, max_steps=10, context=True)
+BASE: dict = {}            # la red es una sola: la configuración por defecto de Thinker()
 
 
 def path_name(path) -> str:
@@ -177,13 +177,13 @@ def group_babi(tasks=None, seeds=SEEDS, epochs=3):
             res = [babi_task(t, sd, epochs)]
             acc = [r["test"] for r in res]
             name = f"{t}: {res[0]['name']}"
-            log.row(HEAD, f"Thinker (valores por defecto + contexto temporal), semilla {sd}", "test, congelado", name,
+            log.row(HEAD, f"Thinker (valores por defecto), semilla {sd}", "test, congelado", name,
                     float(np.mean(acc)), 0.0, 1)
             for label, errs in BABI_PUBLISHED.items():
                 log.row(HEAD, label + " (publicado)", "test", name, 1.0 - errs[t - 1] / 100.0, 0.0, 0)
             for kind, v in res[0]["chance"].items():
                 log.row(HEAD, f"azar ({kind})", "test", name, float(v), 0.0, 0)
-            log.row(HEAD, "Thinker (todo encendido + contexto temporal)", "costo", name + " | ms por pregunta",
+            log.row(HEAD, "Thinker (valores por defecto)", "costo", name + " | ms por pregunta",
                     float(np.mean([r["ms_per_question"] for r in res])), 0.0, len(res))
             return dict(test=acc, val=[r["val"] for r in res], curve=[r["curve"] for r in res],
                         paths=[r["paths"] for r in res], say_neurons=[r["say_neurons"] for r in res],
@@ -194,10 +194,10 @@ def group_babi(tasks=None, seeds=SEEDS, epochs=3):
     if len(accs) == len(files) and len(seeds) == len(SEEDS):
         def summary(log):
             m = accs.mean(0)                                 # por semilla
-            log.row(HEAD, "Thinker (todo encendido + contexto temporal)", "test, congelado", "error medio (20 tareas)",
+            log.row(HEAD, "Thinker (valores por defecto)", "test, congelado", "error medio (20 tareas)",
                     float(1 - m.mean()), float(m.std()), len(m))
             failed = (accs.mean(1) < 0.95).sum()
-            log.row(HEAD, "Thinker (todo encendido + contexto temporal)", "test, congelado", "tareas falladas (error > 5 %)",
+            log.row(HEAD, "Thinker (valores por defecto)", "test, congelado", "tareas falladas (error > 5 %)",
                     float(failed), 0.0, len(m))
             for label, errs in BABI_PUBLISHED.items():
                 log.row(HEAD, label + " (publicado)", "test", "error medio (20 tareas)", float(np.mean(errs)) / 100.0, 0.0, 0)
@@ -336,7 +336,7 @@ def group_scan_curve(sizes=(100, 300, 1000), seeds=SEEDS, n_test=200, splits=("s
     completo). Quedó medida para «simple» antes de pasar al protocolo completo."""
     st = Store("f6_scan")
     HEAD = "F6a SCAN"
-    SYS = "Thinker (todo encendido + contexto temporal)"
+    SYS = "Thinker (valores por defecto)"
     for split in splits:
         for n in sizes:
             def fn(log, split=split, n=n):
@@ -363,7 +363,7 @@ def group_scan(seeds=SEEDS, splits=("add jump", "length", "simple")):
         for sd in seeds:
             def fn(log, split=split, sd=sd):
                 r = scan_run(split, sd, None, n_test=None)
-                SYS = f"Thinker (valores por defecto + contexto temporal), semilla {sd}"
+                SYS = f"Thinker (valores por defecto), semilla {sd}"
                 T = f"train completo ({r['n_train']} comandos, una pasada), test completo ({r['n_test']})"
                 for key, what in (("exact", "secuencia exacta"), ("token", "símbolos en su posición"),
                                   ("online_last", "secuencia exacta en línea, último quinto del entrenamiento")):
@@ -454,7 +454,7 @@ def group_scan_sizes(pcts=(1, 2, 4, 8), seeds=(0,), passes=(1,)):
             for sd in seeds:
                 def fn(log, pct=pct, ps=ps, sd=sd):
                     r = scan_size_run(pct, sd, ps)
-                    SYS = f"Thinker (valores por defecto + contexto temporal), semilla {sd}" + (" (exploratorio, 1 semilla)" if len(seeds) == 1 else "")
+                    SYS = f"Thinker (valores por defecto), semilla {sd}" + (" (exploratorio, 1 semilla)" if len(seeds) == 1 else "")
                     T = f"{pct} % ({r['n_train']} comandos), {ps} pasada(s)"
                     for part in ("train", "test"):
                         for key, what in (("exact", "secuencia exacta"), ("token", "símbolos en su posición"), ("first", "primer símbolo"),
@@ -635,7 +635,7 @@ def mlc_run(seed, n_meta, over=None):
 def group_mlc(sizes=(0, 30, 100, 300), seeds=SEEDS):
     st = Store("f6_mlc")
     HEAD = "F6b pocos ejemplos (tarea de Lake y Baroni 2023)"
-    SYS = "Thinker (todo encendido + contexto temporal)"
+    SYS = "Thinker (valores por defecto)"
 
     def human(log):
         h = mlc_human()
@@ -726,7 +726,7 @@ def export(path=None):
         thinker_por_defecto={k: sig[k].default for k in ("prev_io", "back", "cogmap", "context")},
         base_del_experimento=BASE,
         commit=subprocess.run(["git", "-C", str(HERE), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip(),
-        nota="Las opciones encendidas son las de la punta de agent/razonamiento3 más BASE (memory, speak, judge, max_steps=10, context=True).")
+        nota="La configuración es la de Thinker() (BASE vacío: la red única).")
     out["azar"] = {"SCAN": "secuencia exacta: ~0 (hasta 48 símbolos de 6 acciones)",
                    "MLC": "secuencia exacta: ~0 (2-6 símbolos de 4)", "bAbI": "por tarea: uniforme sobre las respuestas del train y clase mayoritaria del test (filas «azar»)"}
     for group, key in (("f6_scan", "SCAN"), ("f6_mlc", "MLC"), ("f6_babi", "bAbI")):

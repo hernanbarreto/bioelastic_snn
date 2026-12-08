@@ -437,14 +437,15 @@ def test_comparar_pruebas_ignora_tiempos(tmp_path):
 
 
 def test_perfiles_del_thinker():
-    from battery.harlow import PERFILES
+    """La red es una sola: las pruebas del Thinker usan Thinker() sin configuraciones candidatas
+    ni perfiles (el perfil R3 y «aprender a aprender» se borraron en agent/estabilidad2)."""
+    from battery.harlow import CONFIG, CONFIGS_ELECCION, PERFILES
+    assert CONFIG == {} and CONFIGS_ELECCION == {"defecto": {}} and PERFILES == {"defecto": {}}
     ps = {p.clave: p for p in registro.pruebas()}
     for base in ("harlow__simbolos", "reversion_volatil__simbolos", "inferencia_transitiva_5__simbolos",
                  "deteccion_de_cambio__simbolos"):
-        r3 = ps[base + "+R3"]
-        assert r3.perfil == "R3" and "task_sets" not in next(iter(r3.configs.values()))
-        assert all(all(v[k] == PERFILES["R3"][k] for k in PERFILES["R3"]) for v in r3.configs.values())
-        assert base + "+R3+ts" not in ps                   # (task_sets se borró en la orquesta)
+        assert base in ps and base + "+R3" not in ps
+        assert all(v == {} for v in (ps[base].configs or {}).values())
     assert ps["auroc_tipo2__imagenes+metacog"].configs["cal"]["metacog"]
 
 

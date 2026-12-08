@@ -27,6 +27,7 @@ def con_perfil(p, perfil: str):
 
 def pruebas() -> list:
     from . import harlow, inferencia, memoria_trabajo, reversion
+    from .harlow import PERFILES
     base = [*harlow.PRUEBAS, *reversion.PRUEBAS, *inferencia.PRUEBAS, *memoria_trabajo.PRUEBAS]
     for mod in ("omniglot", "igual_distinto", "metacognicion", "lenguaje", "lenguaje_escala", "abejas"):
         try:
@@ -40,7 +41,7 @@ def pruebas() -> list:
     for p in base:                                 # los perfiles quedan al lado de la variante base
         out.append(p)
         if p.perfiles:
-            out += [con_perfil(p, "R3")]
+            out += [con_perfil(p, k) for k in PERFILES if k != "defecto"]
     return out
 
 

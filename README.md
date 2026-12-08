@@ -478,6 +478,55 @@ Línea de base sobre e4d47b2, con 5 semillas:
   - transitiva 6: 0.33 / 0.33 / 0 / 0 / 0.67.
 - **Hallazgo:** la configuración del Thinker no es la misma en todas las pruebas. Hay que unificarla.
 
+#### Thinker unificado (agent/estabilidad2)
+
+Ahora hay una sola configuración: la de `Thinker()`, que trae memoria, habla interna y juicio
+por defecto. La usan todas las pruebas: la batería, la composición, la matriz, la batería animal,
+`exp_external` y `exp_metalearning`. Se borraron `UNICA`, `SERIAL`, la base de `make_thinker`,
+«aprender a aprender» y el perfil R3.
+
+Ninguna de las tres configuraciones anteriores servía para todo:
+
+- `{}`, sin memoria, no corre la composición, porque el modo serial necesita memoria.
+- Con `memory` y `judge`, la matriz da 0 en C2 y C4, porque les falta HABLAR.
+- Con las tres opciones, la composición se rompía con un error en `_align_answer`.
+
+Arreglos en el Thinker, cada uno con su causa medida:
+
+- **EMITIR sólo con un ítem en el foco.** Con dos ítems emitía el primero de la pregunta, un
+  atajo de posición. Sin este arreglo, transitiva_7 daba 0.22-0.81.
+- **HABLAR no está disponible sobre el ancla serial.**
+- **Cuando el error es del juicio en la situación planteada, el control va al juicio.** Antes la
+  reversión quedaba trabada: más de 300 ensayos con DECIR, a 0 de 20 aciertos.
+- **COPIAR y SEGUIR sólo cuando hay recuerdo.** Sin recuerdo son pasos vacíos, como RETROCEDER sin
+  mapa.
+
+Batería contra e4d47b2:
+
+- Composición idéntica semilla por semilla.
+- Matriz en 1.00, en inverso y en mezclada, en las semillas 0-9.
+- L3 idéntica, porque usa ChainRule y no el Thinker.
+- Batería del Thinker, la primera medición de la red completa:
+  - transitiva_7 da 0.857 / 0.895 / 0.981 / 0.924 / 0.938;
+  - la reversión da 6.7 / 5.0 / 2.0 / 4.7 / 3.3 errores;
+  - quedan bajo el piso transitiva_7 en s0 y s1 y la reversión en s0.
+
+Los pisos anteriores se habían fijado sobre un Thinker sin memoria, que sólo podía DECIR. Causa
+medida del resto: en las elecciones, el control explora HABLAR-DECIR, es decir, decir lo que el
+conocimiento dice del ítem elegido. Esos errores reescriben el conocimiento de ítems sueltos, y la
+búsqueda, guiada por la política, refuerza ese camino. Es el próximo punto de estabilidad.
+
+Las pruebas unitarias que aíslan un mecanismo declaran la ablación con `SOLO`. Con la red completa
+fallan estas propiedades, que quedan abiertas:
+
+- el acarreo en registros, en `test_carry...`, `test_one_register...` y la suma decimal con
+  oráculo;
+- la transitiva con distancias no vistas, si HABLAR está disponible;
+- la marca y captura de objetivos episódicos;
+- el crédito perceptivo de una ranura mal percibida;
+- el crédito de EMITIR tras HABLAR, si el juicio está disponible;
+- la repetición por ganancia.
+
 ### Pausa del 4 de diciembre: cómo retomar
 
 `main = master = v0.3-dev` tiene la red única y pasan 363 tests. En cada línea de trabajo quedó

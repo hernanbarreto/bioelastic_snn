@@ -226,8 +226,8 @@ def evaluar_suma(th, ver, datos, rng, n, episodios) -> dict:
                 exacta_si_alguna_mal=float(ex[~ok].mean()) if (~ok).any() else float("nan"))
 
 
-def thinker_suma(seed, registers=2):
-    return Thinker(21, registers=registers, seed=seed)
+def thinker_suma(seed, registers=2, **kw):
+    return Thinker(21, registers=registers, seed=seed, **kw)
 
 
 def prueba_suma(seed, tam, out):

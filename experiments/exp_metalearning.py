@@ -60,7 +60,7 @@ from common import RESULTS, CsvLog
 from bioelastic.thinker import Thinker
 
 SEEDS = (0, 1, 2)
-BASE = dict(memory=True, speak=True, judge=True, max_steps=10)
+BASE: dict = {}            # la red es una sola: la configuración por defecto de Thinker()
 
 
 # ---------------------------------------------------------------- utilidades
@@ -804,9 +804,7 @@ def group_f4():
 
     def mk_meta(**kw):
         def make(s):
-            base = dict(memory=True, speak=True, judge=True, max_steps=10)
-            base.update(kw)
-            return MetaThinker(Wd.S, n_cues=7, seed=s, **base)
+            return MetaThinker(Wd.S, n_cues=7, seed=s, **kw)
         return make
     conds = [("Thinker por defecto", mk()), ("prev_io", mk(prev_io=True)), ("back", mk(back=True)),
              ("prev_io + back", mk(prev_io=True, back=True)),

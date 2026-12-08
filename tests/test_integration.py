@@ -97,7 +97,7 @@ def test_el_refuerzo_llega_con_el_acierto_de_cada_columna():
 def test_thinker_con_oraculo_aprende_la_suma_decimal_con_dos_registros():
     datos = _sinteticos(4)
     rng = np.random.default_rng(0)
-    th = ei.thinker_suma(0, registers=2)
+    th = ei.thinker_suma(0, registers=2, memory=False, speak=False, judge=False)   # el mecanismo solo
     ei.entrenar_suma(th, ei.oraculo, datos, rng, 1500)       # 0.70-0.87 con 4 semillas
     assert ei.evaluar_suma(th, ei.oraculo, datos, rng, 2, 200)["exacta"] > 0.5
 

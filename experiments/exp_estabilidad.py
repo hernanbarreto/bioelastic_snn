@@ -333,7 +333,7 @@ def t_suma_n2(semilla, tam):
 def _matriz(plan: str, semilla: int, n: int) -> dict:
     import numpy as np
     import exp_unica as U
-    out, ms = U.correr({}, plan, [semilla], n)          # {}: el Thinker por defecto de exp_thinking_hard
+    out, ms = U.correr({}, plan, [semilla], n)          # {}: el Thinker por defecto, Thinker()
     m = {k: float(v[0]) for k, v in out.items()}
     vals = list(m.values())
     m = dict({"peor": float(min(vals)), "media": float(np.mean(vals)), "casos_bajo_0.95": float(sum(x < 0.95 for x in vals)),

@@ -190,35 +190,25 @@ def group_diag(pcts=(1,), seed=0):
 # entre respuestas del episodio (ver el docstring de `bioelastic.thinker`). El entorno ya no le
 # muestra la posición ordinal del símbolo que toca. Se entrena sin exploración: los errores los
 # explica la búsqueda retrospectiva.
-SERIAL = dict(memory=True, judge=True, copy=False, speak=False, back=True, prev_io=False, cogmap=False,
-              max_steps=10, budget=128,
-              serial=dict(glance=(-3, 0), ctl=(-4, 4), dwell=10, prior=3.0, xsit=0.3, gist=False, realign=True,
-                          imitate=3.0, traj=False))     # paso a paso (la trayectoria, por defecto: TRAJ)
 SERIAL_KEYS = ("glance", "ctl", "dwell", "prior", "xsit", "gist", "realign", "ret", "cls", "trial_td", "reuse", "td_actor", "imitate",
                "traj", "beam", "far")
 
 
-# La red única (agent/medicion): valores por defecto del Thinker (modo serial con traj, COPIAR
-# encendido) más memoria, juicio (FIN), back, max_steps=10 y budget=128. max_steps y budget dan lo
-# mismo en la batería del Thinker; el juicio por defecto todavía no (choque abierto).
-UNICA = dict(memory=True, judge=True, back=True, max_steps=10, budget=128)
-
-
+# La red es una sola: la configuración es la de `Thinker()` (memoria, juicio, back, COPIAR, modo
+# serial con la trayectoria entera, max_steps=10, budget=128). Las pruebas sólo cambian, si hace
+# falta, opciones del modo serial (ablaciones declaradas), nunca el resto de la red.
 def ucfg(**serial_over):
-    """La red única con cambios del modo serial (sólo las claves dadas; el resto, por defecto)."""
-    return dict(UNICA, serial=dict(serial_over)) if serial_over else dict(UNICA)
+    """La red por defecto con cambios del modo serial (sólo las claves dadas; el resto, por defecto)."""
+    bad = [k for k in serial_over if k not in SERIAL_KEYS]
+    if bad:
+        raise ValueError(f"no son opciones del modo serial: {bad}")
+    return dict(serial=dict(serial_over)) if serial_over else {}
 
 
-def cfg(**over):
-    """Configuración serial con cambios: las claves de `serial` van dentro del dict."""
-    c = dict(SERIAL)
-    sc = dict(c["serial"])
-    for k in list(over):
-        if k in SERIAL_KEYS:
-            sc[k] = over.pop(k)
-    c.update(over)
-    c["serial"] = sc
-    return c
+def cfg(**serial_over):
+    """Ablación «paso a paso»: la red por defecto sin la imitación de la trayectoria entera
+    (`traj=False`), con los cambios del modo serial dados."""
+    return ucfg(**dict(dict(traj=False), **serial_over))
 
 
 class _Tally(Thinker):
@@ -355,7 +345,7 @@ def scan_serial_run(pct, seed, conf=None, passes=1, n_test=1000, n_seen=300, val
         train = [train[int(i)] for i in order[n_val:]]
     else:
         train = [train[int(i)] for i in order]
-    net = (cls or Thinker)(len(V), seed=seed, **(conf or SERIAL))
+    net = (cls or Thinker)(len(V), seed=seed, **(conf or {}))
     if lexicon:
         give_lexicon(net, V, lexicon)
     t0 = time.time(); c0 = time.process_time(); steps = 0; online = []; curve = []; per_pass = []
@@ -408,7 +398,7 @@ def group_scan_exp1(pcts=(1, 2, 4, 8), seeds=(0, 1, 2), passes=SCAN_PASSES):
     for pct in pcts:
         for sd in seeds:
             def fn(log, pct=pct, sd=sd):
-                r = scan_serial_run(pct, sd, SERIAL, passes=passes, n_test=1000, n_seen=300)
+                r = scan_serial_run(pct, sd, ucfg(), passes=passes, n_test=1000, n_seen=300)
                 SYS = f"Thinker serial, semilla {sd}"
                 T = f"{pct} % ({r['n_train']} comandos x {passes} pasadas = {r['n_train'] * passes} presentaciones)"
                 for part, label in (("seen", "comandos vistos (300)"), ("test", "test (muestra de 1000)")):
@@ -557,7 +547,7 @@ def mlc_serial_run(seed, n_meta, conf=None, n_val=30, every=0, test=False):
     nuevos. Con `test`, además, el episodio de las personas (se toca una vez)."""
     V = X.mlc_vocab()
     rng = np.random.default_rng(seed)
-    net = Thinker(len(V), seed=seed, **(conf or ucfg()))
+    net = Thinker(len(V), seed=seed, **(conf or {}))
     val_eps = [X.mlc_random_episode(np.random.default_rng(10_000 + seed * 100 + i)) for i in range(n_val)]
 
     def validate():
@@ -631,7 +621,7 @@ def scan_split_run(split, seed, passes=2, n_test=1000, conf=None):
     train = X.scan_read(X.SCAN / ftr); test = X.scan_read(X.SCAN / fte)
     rng = np.random.default_rng(seed)
     V = scan_vocab_serial()
-    net = Thinker(len(V), seed=seed, **(conf or ucfg()))
+    net = Thinker(len(V), seed=seed, **(conf or {}))
     t0 = time.process_time(); steps = 0; online = []
     for ps in range(passes):
         for j in rng.permutation(len(train)):
@@ -697,7 +687,7 @@ def mini_run(seed=0, frac=0.3, passes=15, conf=None):
     idx = rng.permutation(len(cmds))
     k = int(frac * len(cmds))
     tr, te = [cmds[i] for i in idx[:k]], [cmds[i] for i in idx[k:]]
-    net = Thinker(len(V), seed=seed, **(conf or SERIAL))
+    net = Thinker(len(V), seed=seed, **(conf or {}))
     t0 = time.process_time(); steps = 0
     for _ in range(passes):
         for i in rng.permutation(len(tr)):

@@ -1,0 +1,36 @@
+{
+ "version": 1,
+ "prueba": "thinker_matriz_mezclada",
+ "modo": "rapido",
+ "semilla": 4,
+ "commit": "167e57418d01",
+ "tam": {
+  "n": 3000
+ },
+ "metricas": {
+  "peor": 0.0,
+  "media": 0.8333333333333334,
+  "casos_bajo_0.95": 2.0,
+  "ms_por_episodio": 3.2544768101550385,
+  "caso C0 f(x), todos los x": 1.0,
+  "caso C1 v nunca compuesto, 1-2 saltos": 1.0,
+  "caso C1 v nunca compuesto, 3-4 saltos": 1.0,
+  "caso C2 x nunca compuesto": 0.0,
+  "caso C3 5-8 saltos": 1.0,
+  "caso C3 5-8 saltos, 16 distractores + 8 ruidos": 1.0,
+  "caso C3 3 saltos, orden reverso": 1.0,
+  "caso C3 3 saltos, hecho corregido": 1.0,
+  "caso C3 3 saltos, distractores que apuntan a la cadena": 1.0,
+  "caso C4 x nunca compuesto": 0.0,
+  "caso C5 orden de 8, distancia >= 4": 1.0,
+  "caso C6 5 eventos": 1.0
+ },
+ "ventanas": [],
+ "extra": {},
+ "segundos": 42.67184114456177,
+ "cpu_segundos": 42.088940799,
+ "fecha": "2026-12-08 04:13:44",
+ "python": "3.13.18",
+ "numpy": "2.5.3",
+ "particion": "validación"
+}

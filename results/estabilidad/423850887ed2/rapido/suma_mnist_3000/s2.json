@@ -1,0 +1,34 @@
+{
+ "version": 1,
+ "prueba": "suma_mnist_3000",
+ "modo": "rapido",
+ "semilla": 2,
+ "commit": "423850887ed2",
+ "tam": {
+  "pares": 3000,
+  "cada": 500
+ },
+ "metricas": {
+  "suma": 0.4492,
+  "digito": 0.6524,
+  "auroc_digito": 0.72376298119222,
+  "ece_digito": 0.10442793260514735
+ },
+ "ventanas": [
+  0.08,
+  0.22,
+  0.234,
+  0.286,
+  0.332,
+  0.42
+ ],
+ "extra": {
+  "copiado_de": "e4d47b208aa8 (no usa el Thinker: thinker.py no se importa en esta prueba)"
+ },
+ "segundos": 61.85888385772705,
+ "cpu_segundos": 61.19190862,
+ "fecha": "2026-12-08 02:36:00",
+ "python": "3.13.18",
+ "numpy": "2.5.3",
+ "particion": "validación"
+}

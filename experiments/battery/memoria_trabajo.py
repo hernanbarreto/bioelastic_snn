@@ -62,8 +62,7 @@ def ajustar_K(hfa: dict) -> float:
     return float(grid[int(np.argmin(err))])
 
 
-CONFIGS = {"aprender_a_aprender": CONFIG,
-           "compuerta": {k: v for k, v in CONFIG.items() if k != "prev_io"}}
+CONFIGS = {"defecto": CONFIG}              # la red única (ver harlow.CONFIG)
 
 
 def correr(semilla: int, escala: float = 1.0, config: dict | None = None, solo_entrenar: bool = False) -> dict:

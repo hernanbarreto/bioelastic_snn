@@ -199,7 +199,7 @@ def test_back_option_off_keeps_the_state_layout():
     assert BACK not in a.actions
     dflt = Thinker(20, memory=True, judge=True, speak=True, seed=0, prev_io=False, cogmap=False)
     assert BACK in dflt.actions and not dflt._on("back", 0)                 # encendido, con la franja cerrada
-    sin_mem = (Thinker(20, judge=True, speak=True, seed=0), Thinker(20, judge=True, speak=True, seed=0, back=False))
+    sin_mem = (Thinker(20, memory=False, seed=0), Thinker(20, memory=False, seed=0, back=False))
     assert sin_mem[0].D_state == sin_mem[1].D_state and BACK not in sin_mem[0].actions
     c = Thinker(20, memory=True, judge=True, speak=True, seed=0, back="automatico", prev_io=False, cogmap=False)
     d = Thinker(20, memory=True, judge=True, speak=True, seed=0, back=True, prev_io=False, cogmap=False)   # + ¿predecesor sostenido?, ¿falló?

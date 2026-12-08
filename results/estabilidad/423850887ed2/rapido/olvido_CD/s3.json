@@ -1,0 +1,42 @@
+{
+ "version": 1,
+ "prueba": "olvido_CD",
+ "modo": "rapido",
+ "semilla": 3,
+ "commit": "423850887ed2",
+ "tam": {
+  "w": 500
+ },
+ "metricas": {
+  "all": 0.835,
+  "old": 0.82,
+  "new": 0.8499999999999999,
+  "min": 0.67,
+  "drop": 0.11249999999999996,
+  "slow_all": 0.8312499999999999,
+  "fast_all": 0.73875,
+  "neuronas": 2000.0
+ },
+ "ventanas": [
+  0.5,
+  0.49,
+  0.62,
+  0.728,
+  0.794,
+  0.86
+ ],
+ "extra": {
+  "viejas_por_evaluacion": [
+   0.9275,
+   0.9175,
+   0.8200000000000001
+  ],
+  "copiado_de": "e4d47b208aa8 (no usa el Thinker: thinker.py no se importa en esta prueba)"
+ },
+ "segundos": 64.34651064872742,
+ "cpu_segundos": 63.734381547,
+ "fecha": "2026-12-08 02:11:56",
+ "python": "3.13.18",
+ "numpy": "2.5.3",
+ "particion": "validación"
+}

@@ -441,8 +441,8 @@ def _key(c) -> bytes:
 
 
 class Thinker:
-    def __init__(self, n_symbols: int, *, n_cues: int = 1, memory: bool = False,
-                 speak: bool = False, judge: bool = False, copy: bool = True,
+    def __init__(self, n_symbols: int, *, n_cues: int = 1, memory: bool = True,
+                 speak: bool = True, judge: bool = True, copy: bool = True,
                  registers: int = 0, max_steps: int = 10, budget: int = 128,
                  gamma: float = 0.95, lam: float = 0.9, lr: float = 0.5,
                  temperature: float = 1.0, epsilon: float = 0.1, reg_lr: float = 0.5,
@@ -1295,8 +1295,31 @@ class Thinker:
             # recordar sólo una palabra que las demostraciones del episodio definen
             acts = acts[[a < self._a_rec or self._ep_meaning(self._word_at(focus, self._recalls[a - self._a_rec])) >= 0
                          for a in acts]]
-        elif self.serial:                                  # miradas, recordar y VOLVER sólo sobre la oración
-            acts = acts[(acts < _GLANCE) & (acts != RETURN)]
+            # HABLAR reemplaza el foco por lo que dice el conocimiento: en un episodio serial el foco
+            # es el ancla sobre la oración, y hablar la perdería (el ancla no tiene adónde volver y la
+            # alineación de la trayectoria no la puede seguir). Lo que el conocimiento dice de una
+            # palabra de la oración se dice con DECIR o con una mirada. Antes, con HABLAR disponible
+            # (memory, speak y judge por defecto), mini-SCAN, P1 y MLC fallaban en `_align_answer`.
+            acts = acts[acts != SPEAK]
+        else:
+            if self.serial:                                # miradas, recordar y VOLVER sólo sobre la oración
+                acts = acts[(acts < _GLANCE) & (acts != RETURN)]
+            if focus is not None and len(focus) != 1:
+                # EMITIR responde con el foco tal cual: sólo tiene sentido si el foco es un ítem. Con
+                # dos o más (una elección: «A o B») no hay cuál emitir, y antes salía el primero de la
+                # pregunta, que es el orden de presentación: un atajo de posición que acierta la mitad
+                # de las veces, que la búsqueda acreditaba y que tapaba al conocimiento (batería del
+                # Thinker con memory, speak y judge: transitiva_7 0.22-0.81, con esta regla 0.82-0.93).
+                acts = acts[acts != EMIT]
+            if self.fast is not None and focus is not None and (COPY in acts or FOLLOW in acts):
+                # COPIAR y SEGUIR usan lo que la memoria episódica recupera desde el foco: sin recuerdo
+                # son pasos vacíos (COPIAR responde nada, SEGUIR vacía el foco), como RETROCEDER sin
+                # mapa (ver arriba). En las tareas de elección sin oración leída la memoria está vacía y
+                # esos pasos sólo cambiaban el estado; la búsqueda los usaba de contador y el control
+                # quedaba en COPIAR: reversión serial, semilla 0, 100 ensayos con COPIAR y 0 aciertos.
+                evs = events if events is not None else self.fast.events
+                if not len(_recall_events(evs, tuple(focus))[0]):
+                    acts = acts[(acts != COPY) & (acts != FOLLOW)]
         if clock >= self.max_steps:
             return acts[(acts != FOLLOW) & (acts != SPEAK) & (acts != BACK) & (acts != RETURN)]
         return acts
@@ -1848,9 +1871,11 @@ class Thinker:
         clock = 0
         while True:
             s_idx, s_val = self._state(cue, last, clock, focus, recall, hold, prev=prev, back=bk)
+            allowed = self._allowed(clock, focus, cue=cue)
             if clock == 0:
                 self._fs = (s_idx, s_val)                     # la situación tal como se planteó
-            a = self._decide(s_idx, s_val, self._allowed(clock, focus, cue=cue), explore)
+                self._fa = allowed
+            a = self._decide(s_idx, s_val, allowed, explore)
             self.decisions[a] += 1
             self._path.append(a)
             c_idx, c_val = self._content(focus)
@@ -2024,6 +2049,13 @@ class Thinker:
                 if not reg_only:
                     if self._on("judge", cue):
                         self._correct("judge", judged, target, cue, ep, True)
+                        if JUDGE in self._fa and np.array_equal(self._base(self._fs)[0], judged[0]):
+                            # el error es del juicio en la situación planteada: el control va al juicio.
+                            # Sin esto el control seguía con el módulo que respondió (DECIR), al que ya
+                            # no se corregía (el error no es de conocimiento del contenido), y quedaba
+                            # trabado: reversión serial con memory, speak y judge, semilla 0, más de
+                            # 300 ensayos seguidos con DECIR y 0 de 20 aciertos por bloque.
+                            self._teach_control([[(self._fs, self._fa, JUDGE)]])
                     self._remember(ep, target)
             elif not strategy_error:
                 # Se corrige al módulo que respondió, sobre lo que tenía delante al responder.

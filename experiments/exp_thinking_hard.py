@@ -218,9 +218,8 @@ def evals_for(W, task, cue=None):
 
 # ---------------------------------------------------------------- arnés
 def make_thinker(W, n_cues=1, pair_memory=False, **kw):
-    base = dict(memory=True, speak=True, judge=True, max_steps=10)
-    base.update(kw)
-    net = Thinker(W.S, n_cues=n_cues, **base)
+    """El Thinker por defecto (`Thinker()`, la red única) para el mundo `W`; `kw`: ablaciones declaradas."""
+    net = Thinker(W.S, n_cues=n_cues, **kw)
     if pair_memory:
         net.fast = PairMemory(W.S)
     return net

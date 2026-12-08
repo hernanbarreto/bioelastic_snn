@@ -1,0 +1,445 @@
+{
+ "commit": "725be412cf31",
+ "sha": "725be412cf31639a9285dc49e571aa3ce030baca",
+ "modos": {
+  "rapido": {
+   "commit": "725be412cf31",
+   "modo": "rapido",
+   "fecha": "2026-12-08 04:19:42",
+   "particion": "validación",
+   "semillas": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "pruebas": [
+    {
+     "id": "anclas_L3_k3",
+     "area": "anclas y símbolos",
+     "que_mide": "L3: suma de 3 cifras con la regla DESCONOCIDA, 3 imágenes nombradas por dígito, percepción y regla aprendidas juntas; exacta n=3 en validación (train[:10000], que L3 no usa)",
+     "referencia": "README: 0.841 en validación (3 semillas, 8000 episodios), 0.887 en test; DeepProbLog/A-NeSI no tienen la regla desconocida (sin cifra publicada equivalente)",
+     "principal": "exacta_n3",
+     "semillas": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "metricas": {
+      "exacta_n3": {
+       "media": 0.6712,
+       "desvio": 0.17727154311958818,
+       "min": 0.4,
+       "max": 0.798,
+       "por_semilla": {
+        "0": 0.79,
+        "1": 0.58,
+        "2": 0.798,
+        "3": 0.788,
+        "4": 0.4
+       },
+       "menor_es_mejor": false
+      },
+      "columna_n3": {
+       "media": 0.8462666666666667,
+       "desvio": 0.09328403459923414,
+       "min": 0.6973333333333334,
+       "max": 0.91,
+       "por_semilla": {
+        "0": 0.9073333333333333,
+        "1": 0.8106666666666666,
+        "2": 0.91,
+        "3": 0.906,
+        "4": 0.6973333333333334
+       },
+       "menor_es_mejor": false
+      },
+      "exacta_n1": {
+       "media": 0.8784000000000001,
+       "desvio": 0.07357173370255726,
+       "min": 0.766,
+       "max": 0.938,
+       "por_semilla": {
+        "0": 0.938,
+        "1": 0.842,
+        "2": 0.932,
+        "3": 0.914,
+        "4": 0.766
+       },
+       "menor_es_mejor": false
+      },
+      "pureza": {
+       "media": 0.9339999999999999,
+       "desvio": 0.04071701118697197,
+       "min": 0.865,
+       "max": 0.9695,
+       "por_semilla": {
+        "0": 0.955,
+        "1": 0.9335,
+        "2": 0.9695,
+        "3": 0.947,
+        "4": 0.865
+       },
+       "menor_es_mejor": false
+      },
+      "regla_con_oraculo": {
+       "media": 0.938,
+       "desvio": 0.08117881497040963,
+       "min": 0.834,
+       "max": 1.0,
+       "por_semilla": {
+        "0": 0.998,
+        "1": 0.866,
+        "2": 1.0,
+        "3": 0.992,
+        "4": 0.834
+       },
+       "menor_es_mejor": false
+      }
+     },
+     "ventanas": {
+      "que": "pureza de la percepción en validación cada 500 episodios",
+      "finales": {
+       "0": 0.952,
+       "1": 0.924,
+       "2": 0.97,
+       "3": 0.944,
+       "4": 0.86
+      },
+      "deterioro": {
+       "0": 0.0,
+       "1": 0.0,
+       "2": 0.0,
+       "3": 0.0,
+       "4": 0.0
+      },
+      "deterioro_max": 0.0,
+      "deterioro_media": 0.0,
+      "ultimas3": {
+       "0": [
+        0.934,
+        0.948,
+        0.952
+       ],
+       "1": [
+        0.874,
+        0.902,
+        0.924
+       ],
+       "2": [
+        0.95,
+        0.96,
+        0.97
+       ],
+       "3": [
+        0.932,
+        0.94,
+        0.944
+       ],
+       "4": [
+        0.836,
+        0.85,
+        0.86
+       ]
+      }
+     },
+     "costo": {
+      "min_por_semilla": 2.7191832439104715,
+      "min_total": 13.595916219552358
+     },
+     "particion": "validación",
+     "veredicto": {
+      "estable": false,
+      "fallas": [
+       "exacta_n3 s1 = 0.58 < 0.7",
+       "exacta_n3 s4 = 0.4 < 0.7",
+       "pureza s4 = 0.865 < 0.9",
+       "desvío de exacta_n3 = 0.1773 > 0.05"
+      ]
+     }
+    },
+    {
+     "id": "thinker_matriz_inverso",
+     "area": "razonamiento (Thinker)",
+     "que_mide": "C0-C6 multitarea (inverso), casos nunca vistos, todo congelado; peor caso de los 12",
+     "referencia": "propia (sin referencia externa): orquesta3, «todo» encendido, daba 1.00 en los 12 casos con las semillas 0-5 en inverso y 0-2 en mezclada y bloques (results/orq3_b.parts.json)",
+     "principal": "peor",
+     "semillas": [
+      0
+     ],
+     "metricas": {
+      "peor": {
+       "media": 1.0,
+       "desvio": 0.0,
+       "min": 1.0,
+       "max": 1.0,
+       "por_semilla": {
+        "0": 1.0
+       },
+       "menor_es_mejor": false
+      },
+      "media": {
+       "media": 1.0,
+       "desvio": 0.0,
+       "min": 1.0,
+       "max": 1.0,
+       "por_semilla": {
+        "0": 1.0
+       },
+       "menor_es_mejor": false
+      },
+      "casos_bajo_0.95": {
+       "media": 0.0,
+       "desvio": 0.0,
+       "min": 0.0,
+       "max": 0.0,
+       "por_semilla": {
+        "0": 0.0
+       },
+       "menor_es_mejor": true
+      },
+      "ms_por_episodio": {
+       "media": 4.517292607736626,
+       "desvio": 0.0,
+       "min": 4.517292607736626,
+       "max": 4.517292607736626,
+       "por_semilla": {
+        "0": 4.517292607736626
+       },
+       "menor_es_mejor": true
+      },
+      "caso C0 f(x), todos los x": {
+       "media": 1.0,
+       "desvio": 0.0,
+       "min": 1.0,
+       "max": 1.0,
+       "por_semilla": {
+        "0": 1.0
+       },
+       "menor_es_mejor": false
+      },
+      "caso C1 v nunca compuesto, 1-2 saltos": {
+       "media": 1.0,
+       "desvio": 0.0,
+       "min": 1.0,
+       "max": 1.0,
+       "por_semilla": {
+        "0": 1.0
+       },
+       "menor_es_mejor": false
+      },
+      "caso C1 v nunca compuesto, 3-4 saltos": {
+       "media": 1.0,
+       "desvio": 0.0,
+       "min": 1.0,
+       "max": 1.0,
+       "por_semilla": {
+        "0": 1.0
+       },
+       "menor_es_mejor": false
+      },
+      "caso C2 x nunca compuesto": {
+       "media": 1.0,
+       "desvio": 0.0,
+       "min": 1.0,
+       "max": 1.0,
+       "por_semilla": {
+        "0": 1.0
+       },
+       "menor_es_mejor": false
+      },
+      "caso C3 5-8 saltos": {
+       "media": 1.0,
+       "desvio": 0.0,
+       "min": 1.0,
+       "max": 1.0,
+       "por_semilla": {
+        "0": 1.0
+       },
+       "menor_es_mejor": false
+      },
+      "caso C3 5-8 saltos, 16 distractores + 8 ruidos": {
+       "media": 1.0,
+       "desvio": 0.0,
+       "min": 1.0,
+       "max": 1.0,
+       "por_semilla": {
+        "0": 1.0
+       },
+       "menor_es_mejor": false
+      },
+      "caso C3 3 saltos, orden reverso": {
+       "media": 1.0,
+       "desvio": 0.0,
+       "min": 1.0,
+       "max": 1.0,
+       "por_semilla": {
+        "0": 1.0
+       },
+       "menor_es_mejor": false
+      },
+      "caso C3 3 saltos, hecho corregido": {
+       "media": 1.0,
+       "desvio": 0.0,
+       "min": 1.0,
+       "max": 1.0,
+       "por_semilla": {
+        "0": 1.0
+       },
+       "menor_es_mejor": false
+      },
+      "caso C3 3 saltos, distractores que apuntan a la cadena": {
+       "media": 1.0,
+       "desvio": 0.0,
+       "min": 1.0,
+       "max": 1.0,
+       "por_semilla": {
+        "0": 1.0
+       },
+       "menor_es_mejor": false
+      },
+      "caso C4 x nunca compuesto": {
+       "media": 1.0,
+       "desvio": 0.0,
+       "min": 1.0,
+       "max": 1.0,
+       "por_semilla": {
+        "0": 1.0
+       },
+       "menor_es_mejor": false
+      },
+      "caso C5 orden de 8, distancia >= 4": {
+       "media": 1.0,
+       "desvio": 0.0,
+       "min": 1.0,
+       "max": 1.0,
+       "por_semilla": {
+        "0": 1.0
+       },
+       "menor_es_mejor": false
+      },
+      "caso C6 5 eventos": {
+       "media": 1.0,
+       "desvio": 0.0,
+       "min": 1.0,
+       "max": 1.0,
+       "por_semilla": {
+        "0": 1.0
+       },
+       "menor_es_mejor": false
+      }
+     },
+     "ventanas": {},
+     "costo": {
+      "min_por_semilla": 0.9269321680068969,
+      "min_total": 0.9269321680068969
+     },
+     "particion": "validación",
+     "veredicto": {
+      "estable": true,
+      "fallas": []
+     }
+    },
+    {
+     "id": "thinker_bateria",
+     "area": "razonamiento (Thinker)",
+     "que_mide": "batería del Thinker con la configuración por defecto: inferencia transitiva de 6 (BD, BE, CE) y de 7 (fase 3), reversión serial (errores hasta el criterio)",
+     "referencia": "transitiva 6: personas 0.743 (Siemann y Delius 1996); transitiva 7 y reversión: guardas propias (README: 0.961 y 4.0 errores)",
+     "principal": "transitiva_7",
+     "semillas": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "metricas": {
+      "transitiva_6": {
+       "media": 0.42666666666666664,
+       "desvio": 0.433589667773576,
+       "min": 0.0,
+       "max": 1.0,
+       "por_semilla": {
+        "0": 0.0,
+        "1": 1.0,
+        "2": 0.0,
+        "3": 0.4666666666666666,
+        "4": 0.6666666666666666
+       },
+       "menor_es_mejor": false
+      },
+      "transitiva_7": {
+       "media": 0.52,
+       "desvio": 0.20920972129180135,
+       "min": 0.22380952380952382,
+       "max": 0.8142857142857143,
+       "por_semilla": {
+        "0": 0.5095238095238095,
+        "1": 0.5095238095238095,
+        "2": 0.8142857142857143,
+        "3": 0.5428571428571428,
+        "4": 0.22380952380952382
+       },
+       "menor_es_mejor": false
+      },
+      "reversion_errores": {
+       "media": 26.866666666666667,
+       "desvio": 18.827580242234472,
+       "min": 4.0,
+       "max": 44.333333333333336,
+       "por_semilla": {
+        "0": 38.666666666666664,
+        "1": 9.0,
+        "2": 44.333333333333336,
+        "3": 38.333333333333336,
+        "4": 4.0
+       },
+       "menor_es_mejor": true
+      }
+     },
+     "ventanas": {},
+     "costo": {
+      "min_por_semilla": 0.01936609586079915,
+      "min_total": 0.09683047930399577
+     },
+     "particion": "validación",
+     "veredicto": {
+      "estable": false,
+      "fallas": [
+       "transitiva_7 s0 = 0.5095 < 0.9",
+       "transitiva_7 s1 = 0.5095 < 0.9",
+       "transitiva_7 s2 = 0.8143 < 0.9",
+       "transitiva_7 s3 = 0.5429 < 0.9",
+       "transitiva_7 s4 = 0.2238 < 0.9",
+       "reversion_errores s0 = 38.6667 > 6.0",
+       "reversion_errores s1 = 9.0 > 6.0",
+       "reversion_errores s2 = 44.3333 > 6.0",
+       "reversion_errores s3 = 38.3333 > 6.0",
+       "desvío de transitiva_7 = 0.2092 > 0.02",
+       "desvío de transitiva_6 = 0.4336 > 0.15"
+      ]
+     }
+    }
+   ],
+   "criterios": "estabilidad_criterios.json (aprobado el 2026-12-08 por el coordinador, con la autorización de Hernán, sobre la línea de base e4d47b2 (rápido, 5 semillas))",
+   "faltan": [
+    "vision_fashion",
+    "olvido_CD",
+    "olvido_chainF",
+    "suma_mnist_3000",
+    "thinker_matriz_mezclada",
+    "mini_scan",
+    "scan_p1",
+    "mlc",
+    "texto"
+   ],
+   "incompletas": [
+    "thinker_matriz_inverso"
+   ],
+   "costo_total_min": 14.61967886686325
+  }
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "version": 1,
+ "prueba": "mini_scan",
+ "modo": "rapido",
+ "semilla": 0,
+ "commit": "167e57418d01",
+ "tam": {},
+ "metricas": {
+  "val": 1.0,
+  "train": 1.0,
+  "ms_simbolo": 4.0689146599828625
+ },
+ "ventanas": [],
+ "extra": {},
+ "segundos": 24.713879108428955,
+ "cpu_segundos": 24.441486225,
+ "fecha": "2026-12-08 04:14:15",
+ "python": "3.13.18",
+ "numpy": "2.5.3",
+ "particion": "validación"
+}

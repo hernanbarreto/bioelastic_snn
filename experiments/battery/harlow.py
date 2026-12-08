@@ -11,10 +11,9 @@ problemas» de Warren (1965). Al final de los 200 y de los 400, una copia congel
 (`plastic = False`, sin exploración) resuelve 100 problemas nuevos: es la medida que usa
 el README («pesos congelados»).
 
-Red: `Thinker` con la configuración de aprender a aprender documentada en v0.3-dev
-(memoria, habla interna, juicio, 10 pasos, compuerta y `prev_io`: el estado ve, conjugadas,
-la última respuesta y si fue premiada). Los objetos llegan como dos ítems separados por la
-compuerta, en el orden del ensayo. El resultado no se muestra como percepción: la única
+Red: el `Thinker` por defecto (la red única; antes, la configuración de aprender a aprender con
+habla interna y compuerta). Sin compuerta, los dos objetos llegan juntos al foco (ver `elegir`).
+El resultado no se muestra como percepción: la única
 información del resultado es la recompensa (que con dos objetos equivale al objetivo).
 """
 from __future__ import annotations
@@ -26,19 +25,14 @@ import numpy as np
 
 from .base import NoAplicable, Prueba
 
-CONFIG = dict(memory=True, speak=True, judge=True, max_steps=10, gate=True, prev_io=True)
-# Configuraciones documentadas del Thinker entre las que se elige en validación (pruebas de
-# elección con recompensa que no son la de Harlow): la de v0.3-dev por defecto (sólo DECIR,
-# sin memoria rápida) y la de aprender a aprender.
-CONFIGS_ELECCION = {"defecto": {}, "aprender_a_aprender": CONFIG}
-# Perfiles de opciones de la rama razonamiento 3 (fusionadas en v0.3-dev 8fb949e, apagadas por
-# defecto). Cada perfil se suma a cada configuración candidata de la prueba y la elección en
-# validación se hace dentro del perfil. (Con la orquesta, prev_io, back y cogmap están encendidos
-# por defecto con su franja por consigna; task_sets y modulators se borraron.)
-R3 = dict(prev_io=True, back=True, cogmap=True)
-PERFILES = {"defecto": {}, "R3": R3}
-NOTA_PERFIL = {"defecto": "opciones documentadas de v0.3-dev, sin las de razonamiento 3",
-               "R3": "cada configuración candidata + prev_io, back y cogmap (task_sets y modulators se borraron en la orquesta)"}
+# La red es una sola: todas las pruebas usan el Thinker por defecto (`Thinker()`). Antes había una
+# configuración de «aprender a aprender» (habla interna, compuerta), otra «por defecto» elegida en
+# validación y el perfil R3 (prev_io, back y cogmap, hoy encendidos por defecto); se borraron en
+# agent/estabilidad2. Quedan los nombres para el registro de la batería.
+CONFIG: dict = {}
+CONFIGS_ELECCION = {"defecto": CONFIG}
+PERFILES = {"defecto": {}}
+NOTA_PERFIL = {"defecto": "el Thinker por defecto (la red única)"}
 P_PRELIM, T_PRELIM = 32, 50
 P_SEIS, T_SEIS = 400, 6
 N_CONGELADO = 100
