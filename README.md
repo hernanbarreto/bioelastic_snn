@@ -457,6 +457,27 @@ se aplana, el límite es de diseño y hay que corregirlo.
 
 ## Estado de las ramas y cómo continuar
 
+### Batería de estabilidad (8 de diciembre)
+
+`experiments/exp_estabilidad.py` corre la red por defecto en todas las áreas, con 5 semillas y
+siempre en validación. Tiene dos modos: `rapido`, de unos 91 minutos, que se corre antes de cada
+fusión, y `completo`. Los criterios están en `experiments/estabilidad_criterios.json` y fijan tres
+cosas por prueba: un piso que tiene que pasar cada semilla, un desvío máximo entre semillas y un
+deterioro máximo. El inventario de las 30 pruebas está en `experiments/estabilidad_inventario.json`.
+
+Línea de base sobre e4d47b2, con 5 semillas:
+
+- **Estable:** Fashion 0.885 ± 0.003, CD 0.836 ± 0.006, chainF 0.772 ± 0.021, la matriz del
+  Thinker en 1.00, mini-SCAN 0.989 y texto 3.775 ± 0.016 bits por byte.
+- **No estable:**
+  - suma con 3000 pares: 0.930 / 0.946 / 0.449 / 0.351 / 0.474. Es una regresión: el 26 de
+    noviembre daba entre 0.93 y 0.95;
+  - L3 con 3 anclas: 0.79 / 0.58 / 0.80 / 0.79 / 0.40;
+  - P1: 0.64 / 0.36 / 0.32 / 0.16 / 0.16;
+  - MLC: la semilla 0 da 0.463;
+  - transitiva 6: 0.33 / 0.33 / 0 / 0 / 0.67.
+- **Hallazgo:** la configuración del Thinker no es la misma en todas las pruebas. Hay que unificarla.
+
 ### Pausa del 4 de diciembre: cómo retomar
 
 `main = master = v0.3-dev` tiene la red única y pasan 363 tests. En cada línea de trabajo quedó
