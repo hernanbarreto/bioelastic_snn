@@ -379,8 +379,24 @@ class ChainRule:
     `answer(END)` -> respuesta final más probable. `learn(pa, pb, digitos, final)` hace
     la inferencia conjunta del episodio y devuelve las marginales para la percepción."""
 
-    def __init__(self, base: int = 10, alpha: float = 0.1, half_life: float = 0.0, noise: float = 0.05,
-                 end_token: int = 20, offset: int = 10, neuromod: dict | None = None, gate: float = 0.0,
+    # Por defecto (estabilidad4): compuerta gate = 3 y olvido half_life = 3000 episodios.
+    # Con una regla desconocida, cualquier permutación de los símbolos explica igual los
+    # resultados; sólo los nombres (las anclas) la rompen. Sin compuerta ni olvido, la regla
+    # junta sus cuentas cuando la percepción todavía acierta 0.5-0.6 y absorbe esa confusión
+    # como una permutación parcial (L3 con 3 anclas, validación, s4: 4<->9, lo que la
+    # percepción confundía al empezar), que contradice a los nombres; el crédito la devuelve
+    # a la percepción y las dos quedan trabadas (el 4 partido 0.44 / 0.54). Con el crédito
+    # correcto (regla conocida u oráculo), la misma percepción separa el par en 250-500
+    # episodios (`experiments/diag_l3_p1.py`). La compuerta deja que la regla aprenda sobre
+    # todo de lo que la percepción ya ve con certeza, que es lo que las anclas fijaron (como
+    # el umbral de confianza de las pseudoetiquetas en FixMatch, Sohn et al. 2020); el olvido
+    # suelta lo que quedó de la etapa temprana (EM en línea con un paso que no es 1/n, Cappé
+    # y Moulines 2009). Olvido más corto (500-1000) deja a la regla seguir a la percepción
+    # mientras está permutada y s4 se queda en el intercambio (0.43-0.45); compuerta más
+    # fuerte (6) la deja sin evidencia. Elegido en s4 y s1; decidido en s0, s2 y s3:
+    # exacta n=3 0.760 / 0.764 / 0.788 / 0.816 / 0.756 (antes 0.79 / 0.58 / 0.80 / 0.79 / 0.40).
+    def __init__(self, base: int = 10, alpha: float = 0.1, half_life: float = 3000.0, noise: float = 0.05,
+                 end_token: int = 20, offset: int = 10, neuromod: dict | None = None, gate: float = 3.0,
                  seed: int = 0):
         self.base = int(base); self.alpha = float(alpha)
         self.dec = 1.0 if half_life <= 0 else float(0.5 ** (1.0 / half_life))
@@ -390,7 +406,7 @@ class ChainRule:
         self.E = rng.random((2, 2)) * noise
         self.end_token = int(end_token); self.offset = int(offset)
         self.plastic = True
-        # Compuerta de la regla (opcional, apagada): las cuentas de cada columna se ponderan
+        # Compuerta de la regla (por defecto gate = 3; 0 la apaga): las cuentas de cada columna se ponderan
         # por (p_a p_b)^gate, la certeza que la percepción SOLA (antes de combinarla con la
         # regla) le da a lo que eligió en esa columna: la regla aprende de lo que se ve con
         # confianza y no consolida lo que resulta de una percepción que todavía duda.

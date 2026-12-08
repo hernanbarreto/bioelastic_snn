@@ -472,7 +472,7 @@ Línea de base sobre e4d47b2, con 5 semillas:
 - **No estable:**
   - suma con 3000 pares: 0.930 / 0.946 / 0.449 / 0.351 / 0.474. Es una regresión: el 26 de
     noviembre daba entre 0.93 y 0.95;
-  - L3 con 3 anclas: 0.79 / 0.58 / 0.80 / 0.79 / 0.40;
+  - L3 con 3 anclas: 0.79 / 0.58 / 0.80 / 0.79 / 0.40 (resuelto en agent/estabilidad4, ver abajo);
   - P1: 0.64 / 0.36 / 0.32 / 0.16 / 0.16;
   - MLC: la semilla 0 da 0.463;
   - transitiva 6: 0.33 / 0.33 / 0 / 0 / 0.67.
@@ -574,6 +574,40 @@ de entrenamiento: con 3 quedaban 21 de 100 contenidos sin establecer) y la repet
 x = 12; con x = 10, f(f(x)) = x y el eco lo explica). Sigue abierto el acarreo en registros
 (`test_carry...`, `test_one_register...` y la suma decimal con oráculo): con la red completa da 0.0 con
 50 cifras, también en main; el control usa HABLAR y EMITIR, que no escriben conocimiento.
+
+#### L3 con 3 anclas: la regla absorbía una permutación (agent/estabilidad4)
+
+Con la regla desconocida, cualquier permutación de los símbolos explica igual las sumas: sólo los
+nombres de las anclas la rompen. Medido con `experiments/diag_l3_p1.py` (validación, 3000 episodios):
+
+- **La percepción no está trabada por sí sola.** Con las mismas 3 anclas y el crédito de la regla
+  conocida, s4 separa el 4 y el 5 (0.48 y 0.11 al empezar) a 0.98 y 1.00 en 500 episodios. s1 separa
+  el 5 en 250. Con el crédito oráculo, la exacta da 0.864 en s4 y 0.866 en s1.
+- **La regla junta sus cuentas cuando la percepción acierta 0.5-0.6.** Absorbe la confusión del
+  principio como una permutación parcial (en s4, 4↔9: al empezar, el 4 se veía como 9 el 42 % de
+  las veces). Esa permutación contradice a los nombres, el crédito la devuelve a la percepción y el
+  4 queda partido entre los dos símbolos (0.44 / 0.54).
+- **El arreglo:** `ChainRule` con su compuerta (`gate`, que ya existía apagada) y olvido
+  (`half_life`), ahora por defecto con gate = 3 y half_life = 3000. La regla aprende sobre todo de lo
+  que la percepción ve con certeza, que es lo que las anclas fijaron. Lo de la etapa temprana se
+  suelta.
+
+| ChainRule (elegido en s4 y s1) | s4 | s1 |
+|---|---|---|
+| sin compuerta ni olvido (antes) | 0.400 | 0.580 |
+| half_life = 1000 | 0.566 | 0.544 |
+| gate = 3 | 0.758 | 0.668 |
+| gate = 3, half_life = 1000 / 500 | 0.446 / 0.430 | 0.774 / 0.772 |
+| gate = 6 | 0.360 | 0.402 |
+| **gate = 3, half_life = 3000** | **0.756** | **0.764** |
+
+Con olvido corto, s4 se queda en el intercambio. La decisión se tomó con s0, s2 y s3, que no se
+usaron para elegir: 0.760, 0.788 y 0.816 (antes 0.79, 0.80 y 0.79). Exacta n=3 de s0 a s4: 0.760 /
+0.764 / 0.788 / 0.816 / 0.756, con pureza 0.949-0.966. Probadas y descartadas:
+
+- el chequeo de evidencia en el crédito por muestreo: omite el 1 % de las enseñanzas;
+- el neuromod de la regla: nunca dispara;
+- gamma = 0.5 en el posterior: s4 colapsa a 0.002.
 
 ### Pausa del 4 de diciembre: cómo retomar
 
