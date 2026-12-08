@@ -404,7 +404,8 @@ def _compare(name: str, got: dict):
 # con su franja por consigna, y el juicio con franja) cambia thinker, regenerado con autorización.
 # La red única del Thinker (agent/estabilidad2: memory, speak y judge por defecto, EMITIR sólo con un
 # ítem, HABLAR fuera de lo serial, COPIAR y SEGUIR sólo con recuerdo) cambia thinker, regenerado con
-# autorización.
+# autorización. Las reglas de crédito de las tareas de elección (agent/estabilidad3: cerrar, juicio_falla,
+# horizonte, sustituir, seguir) cambian thinker, regenerado con autorización.
 # Ningún otro escenario cambia.
 
 

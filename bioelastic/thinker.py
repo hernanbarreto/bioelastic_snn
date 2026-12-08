@@ -187,10 +187,12 @@ Aprendizaje, todo local:
         contenido, que el juicio no ve). Sin esto, en la transitiva de 7 la fase 1 (sólo FG, objetivo F
         siempre) abría el juicio para siempre: en la fase 2 el control seguía juzgando y en la fase 3 la
         exploración de JUZGAR costaba ~6 errores (0.948 contra 0.986).
-      - "juicio_falla": si respondió el juicio y el objetivo resultó del contenido (`_judge_owns`), la
-        corrección va al conocimiento del contenido, pero el modelo interno igual registra que el juicio
-        falló en ese estado. Sin esto la señal «¿juicio fiable?» seguía encendida y el control seguía
-        juzgando (transitiva de 7, semilla 3: 60 errores con JUZGAR en la fase 2).
+      - "juicio_falla": si respondió el juicio, falló, y el conocimiento del contenido ya daba el objetivo,
+        el modelo interno registra que el juicio falló en ese estado. Sin esto, en la reversión el juicio
+        seguía «fiable» y la búsqueda no encontraba el camino por DECIR (semilla 0: 7.3 errores contra 1.3).
+        Registrarlo también cuando sólo otra pregunta del mismo estado tuvo otro objetivo (`_judge_owns`,
+        caso c) rompía la matriz C0-C6 en orden inverso (semillas 0, 2, 3, 4): en C5 el juicio es el dueño
+        legítimo del SÍ/NO, y en estados que todavía no separan los casos esa evidencia es ruido.
       - "horizonte": fuera del modo serial, TD con horizonte de una respuesta (como `serial["trial_td"]`;
         la serotonina fija la escala temporal de la predicción: Doya, 2002). En una elección la respuesta
         no causa la recompensa del ensayo siguiente; con la traza de elegibilidad cruzando ensayos, el δ
@@ -2163,7 +2165,7 @@ class Thinker:
                     # el objetivo depende del contenido, que el juicio no ve: la causa es el
                     # conocimiento sobre el contenido (ver `_judge_owns`)
                     c_ = self._jc
-                    if wrong and "juicio_falla" not in self.ablate:
+                    if wrong and "juicio_falla" not in self.ablate and self._know(c_)[0] == target:
                         # el juicio respondió y falló en este estado: el modelo interno lo registra,
                         # aunque la corrección vaya al conocimiento del contenido (ver docstring)
                         self._m_outcome("judge", self._js, False)
