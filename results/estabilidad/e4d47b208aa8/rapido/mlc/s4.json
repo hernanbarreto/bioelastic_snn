@@ -1,0 +1,28 @@
+{
+ "version": 1,
+ "prueba": "mlc",
+ "modo": "rapido",
+ "semilla": 4,
+ "commit": "e4d47b208aa8",
+ "tam": {
+  "n": 100
+ },
+ "metricas": {
+  "val": 0.5366666666666666,
+  "en_linea_final": 0.295
+ },
+ "ventanas": [
+  0.26999999999999996,
+  0.25,
+  0.225,
+  0.23500000000000001,
+  0.295
+ ],
+ "extra": {},
+ "segundos": 129.83360314369202,
+ "cpu_segundos": 128.57888241499998,
+ "fecha": "2026-12-08 03:20:17",
+ "python": "3.13.18",
+ "numpy": "2.5.3",
+ "particion": "validación"
+}

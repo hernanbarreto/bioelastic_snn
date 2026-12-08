@@ -663,7 +663,8 @@ def informe(etiqueta: str, modo: str) -> dict:
     faltan = [p.id for p in elegidas(modo) if p.id not in {f["id"] for f in filas}]
     incompletas = [f["id"] for f in filas if len(f["semillas"]) < len(SEMILLAS)]
     return dict(commit=etiqueta, modo=modo, fecha=time.strftime("%Y-%m-%d %H:%M:%S"), particion="validación",
-                semillas=list(SEMILLAS), criterios=str(CRITERIOS.name) if crit else None, pruebas=filas,
+                semillas=list(SEMILLAS), pruebas=filas,
+                criterios=(f"{CRITERIOS.name} ({criterios().get('estado', 'sin estado')})" if crit else None),
                 faltan=faltan, incompletas=incompletas,
                 costo_total_min=sum(f["costo"]["min_total"] for f in filas))
 
@@ -675,7 +676,7 @@ def _fmt(x, nd=3):
 def tabla_md(inf: dict) -> str:
     L = [f"### Modo {inf['modo']} — {inf['commit']} ({inf['fecha']}, validación, semillas "
          f"{','.join(map(str, inf['semillas']))})", "",
-         "| Área | Prueba | Métrica | Media ± desvío | Mín. por semilla | Ventana final | Deterioro máx. | "
+         "| Área | Prueba | Métrica | Media ± desvío | Peor semilla | Ventana final | Deterioro máx. | "
          "Min/semilla | Estable |", "|---|---|---|---|---|---|---|---|---|"]
     for f in inf["pruebas"]:
         d = f["metricas"][f["principal"]]
@@ -689,7 +690,8 @@ def tabla_md(inf: dict) -> str:
                  f"{_fmt(peor)} | {_fmt(sum(fin) / len(fin)) if fin else '—'} | {_fmt(v.get('deterioro_max'))} | "
                  f"{f['costo']['min_por_semilla']:.1f} | {est} |")
     L.append("")
-    L.append(f"Costo total medido: {inf['costo_total_min']:.0f} min (un proceso, 2 CPU).")
+    L.append(f"Costo total medido: {inf['costo_total_min']:.0f} min (un proceso, 2 CPU). "
+             f"Criterios: {inf.get('criterios') or 'sin fijar (sólo se mide)'}.")
     if inf["faltan"] or inf["incompletas"]:
         L.append(f"Sin correr: {', '.join(inf['faltan']) or '—'}. Incompletas: {', '.join(inf['incompletas']) or '—'}.")
     fallas = [(f["id"], x) for f in inf["pruebas"] for x in f["veredicto"]["fallas"]]

@@ -1,0 +1,19 @@
+{
+ "estado": "propuesto el 2026-12-08 sobre la línea de base e4d47b2 (rápido, 5 semillas); falta la aprobación",
+ "regla": "piso: cada semilla tiene que pasarlo (en las métricas «menos es mejor», no superarlo); desvio_max: desvío entre semillas (n-1) de la métrica; deterioro_max: mejor ventana menos la última, en cada semilla, puesto a ~4 desvíos binomiales de una ventana para no marcar ruido. Pisos puestos en el nivel que ya dan las semillas sanas (y el README) menos un margen: miden colapso de semillas, no la distancia con la referencia humana.",
+ "rapido": {
+  "vision_fashion": {"piso": {"val": 0.87}, "desvio_max": {"val": 0.01}, "deterioro_max": 0.04},
+  "olvido_CD": {"piso": {"all": 0.80, "old": 0.78}, "desvio_max": {"all": 0.02}, "deterioro_max": 0.07},
+  "olvido_chainF": {"piso": {"all": 0.72, "old": 0.70}, "desvio_max": {"all": 0.03}, "deterioro_max": 0.10},
+  "anclas_L3_k3": {"piso": {"exacta_n3": 0.70, "pureza": 0.90}, "desvio_max": {"exacta_n3": 0.05}, "deterioro_max": 0.03},
+  "suma_mnist_3000": {"piso": {"suma": 0.90, "digito": 0.95}, "desvio_max": {"suma": 0.02}, "deterioro_max": 0.05},
+  "thinker_matriz_inverso": {"piso": {"peor": 0.95}, "desvio_max": {"peor": 0.02}},
+  "thinker_matriz_mezclada": {"piso": {"peor": 0.95}, "desvio_max": {"peor": 0.02}},
+  "thinker_bateria": {"piso": {"transitiva_7": 0.90, "reversion_errores": 6.0}, "desvio_max": {"transitiva_7": 0.02, "transitiva_6": 0.15}},
+  "mini_scan": {"piso": {"val": 0.95}, "desvio_max": {"val": 0.03}},
+  "scan_p1": {"piso": {"val": 0.40}, "desvio_max": {"val": 0.07}, "deterioro_max": 0.05},
+  "mlc": {"piso": {"val": 0.50}, "desvio_max": {"val": 0.06}, "deterioro_max": 0.15},
+  "texto": {"piso": {"bits": 3.85, "brecha_kn": 1.95}, "desvio_max": {"bits": 0.03}, "deterioro_max": 0.03}
+ },
+ "completo": {}
+}
