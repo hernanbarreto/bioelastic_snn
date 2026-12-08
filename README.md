@@ -535,6 +535,37 @@ medida del resto: en las elecciones, el control explora HABLAR-DECIR, es decir, 
 conocimiento dice del ítem elegido. Esos errores reescriben el conocimiento de ítems sueltos, y la
 búsqueda, guiada por la política, refuerza ese camino. Es el próximo punto de estabilidad.
 
+#### Tareas de elección (agent/estabilidad3)
+
+Con la red completa, en una elección («A o B») el control puede responder de varias maneras. Cinco
+reglas de crédito en el Thinker, cada una con su causa medida (`experiments/diag_eleccion.py`;
+`Thinker(ablate=...)` apaga cada una sólo para la prueba causal):
+
+- **cerrar**: la franja del juicio se cierra si la contingencia de todos los ensayos refuta que el
+  objetivo sea función de su estado. En la transitiva de 7, la fase 1 (sólo FG) la abría para siempre.
+- **juicio_falla**: si juzgó, falló y el conocimiento del contenido ya daba el objetivo, el modelo
+  interno registra la falla del juicio en ese estado.
+- **horizonte**: fuera de lo serial, TD con horizonte de una respuesta; la traza de elegibilidad
+  cruzaba ensayos y un acierto reforzaba las elecciones equivocadas de antes.
+- **sustituir**: un error guardado para repetir se borra si la misma situación vuelve con otro objetivo.
+- **seguir**: si la misma situación ya tuvo un error explicado con otro objetivo (el mundo cambió), el
+  camino se enseña hasta que el control lo siga con 1 − ε; los demás errores, un paso.
+
+| Red | transitiva_7 s0-s4 | reversión s0-s4 (máx. s0-s9) |
+|---|---|---|
+| main 40b995b | 0.857 / 0.895 / 0.981 / 0.924 / 0.938 | 6.7 / 5.0 / 2.0 / 4.7 / 3.3 (9.33) |
+| con las cinco | 0.986 / 0.986 / 1.000 / 0.976 / 0.967 | 1.3 / 1.7 / 3.3 / 1.7 / 2.7 (3.33) |
+
+Sin cerrar, transitiva_7 cae a 0.805; sin juicio_falla, la reversión a 7.3; sin horizonte, 0.857 y
+5.33; sin sustituir, 6.0; sin seguir, 6.0 (7.67 en s0-s9). Probadas y descartadas: la confianza de la
+cadena (rompe la matriz en inverso), la contingencia dentro de `_probe_judge` (con «cerrar» sobra y
+rompía la matriz) y «seguir» en todo error explicado (las cadenas caen a 0.0).
+
+Batería rápida contra 5a08bb0 (mismo código que 40b995b fuera de diag_l3): todo idéntico semilla por
+semilla salvo la batería del Thinker, que mejora. thinker_bateria sigue sin ser estable por el desvío
+de transitiva_6 (0.45; 0.43 en main): son pruebas congeladas sobre pares nunca vistos y la red no
+tiene un valor ordinal por ítem.
+
 Las pruebas unitarias que aíslan un mecanismo declaran la ablación con `SOLO`. Con la red completa
 fallan estas propiedades, que quedan abiertas:
 
