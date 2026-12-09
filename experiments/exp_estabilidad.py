@@ -11,6 +11,10 @@ un conjunto chico y representativo de cada área, siempre con la partición de V
   python3 -I experiments/exp_estabilidad.py comparar SHA_A SHA_B [--modo rapido]
   python3 -I experiments/exp_estabilidad.py listar  [--modo rapido]
 
+Ablación (poda): `correr --ablacion NOMBRE` mide el commit con un mecanismo apagado por un parche
+de `experiments/poda.py` (el código del commit no cambia); lo medido queda bajo la etiqueta
+<sha12>~NOMBRE, y `comparar SHA SHA~NOMBRE` lo compara con el commit sin parche.
+
 Modos: «rapido» (menos de 2 h con 2 CPU, para cada fusión) y «completo» (para cerrar una
 etapa; muchas horas, reanudable). `--commit` es cualquier referencia de git: si es el HEAD de
 este árbol sin cambios se mide este árbol; si no, se extraen `bioelastic/` y `experiments/` de
@@ -460,7 +464,12 @@ def _git(*args, cwd=ROOT) -> str:
 
 
 def preparar(ref: str) -> dict:
-    """La raíz desde la que se importan `bioelastic` y `experiments` del commit `ref`."""
+    """La raíz desde la que se importan `bioelastic` y `experiments` del commit `ref`
+    (`ref~ablacion`: el mismo commit con un mecanismo apagado por `experiments/poda.py`)."""
+    if "~" in ref and ref.rsplit("~", 1)[1] and not ref.rsplit("~", 1)[1].isdigit():
+        ref, abl = ref.rsplit("~", 1)
+        info = preparar(ref)
+        return dict(info, etiqueta=f"{info['etiqueta']}~{abl}", ablacion=abl)
     sha = _git("rev-parse", "--verify", f"{ref}^{{commit}}")
     head = _git("rev-parse", "HEAD")
     if sha == head:
@@ -518,6 +527,11 @@ def uno(a) -> int:
     import numpy as np
     p = _por_id()[a.prueba]
     tam = p.tam[a.modo]
+    if getattr(a, "ablacion", ""):                       # el parche es el de este árbol (el adaptador)
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("poda", HERE / "poda.py")
+        poda = importlib.util.module_from_spec(spec); spec.loader.exec_module(poda)
+        poda.aplicar(a.ablacion)
     t0 = time.time(); c0 = time.process_time()
     r = p.fn(int(a.semilla), dict(tam))
     seg = time.time() - t0
@@ -525,6 +539,7 @@ def uno(a) -> int:
     if not Path(bioelastic.__file__).resolve().is_relative_to(raiz.resolve()):
         raise RuntimeError(f"bioelastic se importó desde {bioelastic.__file__}, no desde {raiz}")
     d = dict(version=VERSION, prueba=p.id, modo=a.modo, semilla=int(a.semilla), commit=a.etiqueta, tam=tam,
+             ablacion=getattr(a, "ablacion", "") or None,
              metricas={k: (None if v is None or (isinstance(v, float) and math.isnan(v)) else float(v))
                        for k, v in r["metricas"].items()},
              ventanas=[float(x) for x in r.get("ventanas", [])], extra=r.get("extra", {}),
@@ -547,7 +562,7 @@ def costo_estimado(p, modo, etiqueta) -> float:
 
 
 def correr(a) -> int:
-    info = preparar(a.commit)
+    info = preparar(a.commit + (f"~{a.ablacion}" if a.ablacion else ""))
     if info["sucio"] and not a.sucio:
         raise SystemExit("el árbol tiene cambios sin commitear en bioelastic/ o experiments/ (usar --sucio para medirlo)")
     semillas = [int(s) for s in a.semillas.split(",")] if a.semillas else list(SEMILLAS)
@@ -565,11 +580,14 @@ def correr(a) -> int:
                 continue
             cmd = ["nice", "-n", "10", sys.executable, "-I", str(Path(__file__).resolve()), "_uno", "--prueba", p.id,
                    "--modo", a.modo, "--semilla", str(s), "--raiz", info["raiz"], "--etiqueta", info["etiqueta"]]
+            if a.ablacion:
+                cmd += ["--ablacion", a.ablacion]
             print(f"  {time.strftime('%H:%M:%S')} {p.id} s{s} (estimado {est:.1f} min)", flush=True)
             rc = subprocess.run(cmd, cwd="/tmp", env=env).returncode
             if rc != 0:
                 fallas.append(f"{p.id} s{s} (rc={rc})")
-    informe_cmd(argparse.Namespace(commit=a.commit, modo=a.modo, quiet=False))
+    informe_cmd(argparse.Namespace(commit=a.commit + (f"~{a.ablacion}" if a.ablacion else ""), modo=a.modo,
+                                   quiet=bool(a.ablacion)))
     if fallas:
         print("FALLARON:", ", ".join(fallas), flush=True)
     print(f"pendientes por tiempo: {pendientes}" if pendientes else "completo", flush=True)
@@ -710,6 +728,13 @@ def tabla_md(inf: dict) -> str:
 def informe_cmd(a) -> int:
     info = preparar(a.commit)
     et = info["etiqueta"]
+    if info.get("ablacion"):                         # (las ablaciones las resume experiments/poda.py)
+        if not getattr(a, "quiet", False):
+            for m in ([a.modo] if a.modo else list(MODOS)):
+                inf = informe(et, m)
+                if inf["pruebas"]:
+                    print(tabla_md(inf))
+        return 0
     salida = RESULTS / f"estabilidad_{et}.json"
     todo = json.loads(salida.read_text()) if salida.exists() else dict(commit=et, sha=info["sha"], modos={})
     modos = [a.modo] if a.modo else list(MODOS)
@@ -795,7 +820,9 @@ def comparar_cmd(a) -> int:
         L.append(f"| {f['prueba']} | {f['metrica']} | {_fmt(f['a'])} | {_fmt(f['b'])} | {_fmt(f['caida'])} | "
                  f"{_fmt(f['ruido'])} | {marca} |")
     texto = "\n".join(L) + "\n"
-    (RESULTS / f"estabilidad_cmp_{ia['etiqueta']}_{ib['etiqueta']}_{a.modo}.md").write_text(texto)
+    dest = RESULTS / "poda" if (ia.get("ablacion") or ib.get("ablacion")) else RESULTS
+    dest.mkdir(parents=True, exist_ok=True)
+    (dest / f"estabilidad_cmp_{ia['etiqueta']}_{ib['etiqueta']}_{a.modo}.md").write_text(texto)
     print(texto)
     print(f"{len(peor)} métricas empeoraron más que su ruido" if peor else "ninguna métrica empeoró más que su ruido")
     return 1 if peor else 0
@@ -827,6 +854,7 @@ def main(argv=None) -> int:
     c.add_argument("--semillas", default="")
     c.add_argument("--minutos", type=float, default=None)
     c.add_argument("--sucio", action="store_true")
+    c.add_argument("--ablacion", default="", help="mecanismo apagado con un parche de experiments/poda.py")
     i = sub.add_parser("informe")
     i.add_argument("--modo", choices=MODOS, default=None)
     i.add_argument("--commit", default="HEAD")
@@ -840,6 +868,7 @@ def main(argv=None) -> int:
     u = sub.add_parser("_uno")
     for x in ("--prueba", "--modo", "--semilla", "--raiz", "--etiqueta"):
         u.add_argument(x, required=True)
+    u.add_argument("--ablacion", default="")
     a = ap.parse_args(argv)
     return dict(correr=correr, informe=informe_cmd, comparar=comparar_cmd, listar=listar, _uno=uno)[a.accion](a)
 
