@@ -633,6 +633,10 @@ Batería rápida sobre b4afec3 contra ef6666b (`results/estabilidad_cmp_ef6666bd
   ventana en línea da 0.790 contra 0.792 de la anterior, un acierto en 500. La base no tiene
   deterioro en ninguna semilla, así que el ruido es 0 y se marca cualquier diferencia. El criterio
   es 0.07.
+- **A vigilar:** CD baja en 4 de 5 semillas, en promedio 0.002 (s0 0.8325 → 0.8275, s1 0.839 →
+  0.836, s2 0.830 → 0.826, s4 0.845 → 0.844; s3 sube de 0.835 a 0.836). En la validación, CD
+  todas baja 0.001 y CD viejas 0.009, fuera de la regla. Está dentro del ruido, pero el signo se
+  repite.
 
 ### Pausa del 4 de diciembre: cómo retomar
 
