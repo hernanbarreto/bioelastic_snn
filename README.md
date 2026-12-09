@@ -638,6 +638,28 @@ Batería rápida sobre b4afec3 contra ef6666b (`results/estabilidad_cmp_ef6666bd
   todas baja 0.001 y CD viejas 0.009, fuera de la regla. Está dentro del ruido, pero el signo se
   repite.
 
+Veredicto con silencio de la causa vieja (`BioElasticNet._silent`, be2dd05 de
+`agent/continuo5-veredicto`) sobre la red con `_calibrate`. Validación con 5 semillas, fase
+`f13val5` (`results/consolidacion_f13_validacion5.json`). **No pasa y se borró.**
+
+- Cumple lo que promete. En CD reconsolida 0 recuerdos por semilla, contra 150-180 sin el silencio,
+  y CD sube de 0.838 a 0.848. Todas las semillas de cambio y de renombre siguen teniendo veredicto.
+- Falla en el cambio final: 0.838 contra 0.904, fuera de la regla de −0.01. La caída sale de una
+  semilla: s11 da 0.58 contra 0.885. El resto queda entre −0.005 y 0.
+- Causa (`experiments/diag_silencio.py`, `results/diag_silencio/`): en un intercambio el segundo
+  veredicto (12 -> 10) llega tarde aun sin el silencio, en el paso 4479 de una fase que termina en
+  el 4500. Para callar por la causa, la prueba pide m >= ln(alfa / entradas) / ln(1 - f) entradas
+  seguidas sin confirmar un recuerdo viejo. Con f = 0.33 (207 viejos de 631) y 1041 entradas,
+  son unas 29, unos 116 pasos. Al primer intento, m valía 2: una prenda parecida había confirmado
+  un recuerdo viejo dos entradas antes. La fase terminó sin el segundo veredicto.
+- Hay dos supuestos que no se cumplen:
+  - Bajo «otra causa» la prueba espera 0 confirmaciones, pero clases confundibles confirman a la
+    tasa de confusión del vecino más cercano.
+  - El nivel alfa / entradas, sobre toda la historia, alarga la racha exigida justo cuando el
+    veredicto ya llega al final.
+- Dirección posible, sin implementar: una prueba de razón de verosimilitud entre la tasa f y la
+  tasa de confusión medida. Igual queda pendiente el punto 3b, el veredicto que llega tarde.
+
 ### Pausa del 4 de diciembre: cómo retomar
 
 `main = master = v0.3-dev` tiene la red única y pasan 363 tests. En cada línea de trabajo quedó

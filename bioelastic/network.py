@@ -44,7 +44,7 @@ class BioElasticNet:
     _EP_FIELDS = (("y", np.int16), ("t", np.int64), ("ctx", np.int32), ("norm", np.float32),
                   ("due", np.int64), ("gap", np.float32), ("fail", np.float32), ("ok", np.int8),
                   ("tests", np.int32), ("m", np.float32), ("m_t", np.int64), ("cc", np.int16),
-                  ("nm", np.float32), ("v", np.float32), ("cf", np.int64))
+                  ("nm", np.float32), ("v", np.float32))
     KEY_DIMS = 32                    # dimensiones de la expectativa de clave de cada recuerdo
     RATE_EVENTS = 16                 # conflictos recientes con los que se mide el ritmo de un par
     # Reconsolidación del almacén por causa común (ver `_reassign`)
@@ -54,7 +54,6 @@ class BioElasticNet:
     REASSIGN_LOW = 0.30              # por debajo, las dos causas están separadas (comienzo del cambio)
     REASSIGN_N = 50                  # observaciones mínimas del par
     REASSIGN_CAP = 100               # olvido de la media: a lo sumo las últimas ~100 observaciones
-    REASSIGN_ALPHA = 0.01            # nivel del test de silencio de la clase vieja
 
     def __init__(self, n_inputs: int, n_outputs: int, *, context: int = 1, delay: float = 0.15,
                  tau: float = 0.0, grow_on_error: bool = True, rho_sup: float = 0.98,
@@ -171,11 +170,6 @@ class BioElasticNet:
         self._rstat: dict = {}                           # (a, b) -> [media de s, n, último paso con media baja]
         self._rrng = np.random.default_rng([seed, 4711]) # generador propio: sin veredicto, la red no cambia
         self.reassigned = 0
-        C_ = int(n_outputs)                              # uso de cada nombre (silencio, ver `_silent`):
-        self._cf_n = np.zeros(C_); self._cf_g = np.zeros(C_); self._cf_last = np.full(C_, -1, dtype=np.int64)
-        # entradas con ese nombre, intervalo medio entre ellas y la última; ep["cf"] de cada
-        # recuerdo: cuántas entradas con su nombre iban cuando fue el más parecido de una
-        self.silenced = 0                                # veredictos frenados porque la clase vieja seguía confirmada
         self._pending_cls: int | None = None
         self._pending_soft = None
         self.soft_grow = 0.5                # objetivo blando: crecer ante un error sólo si es claro
@@ -245,7 +239,6 @@ class BioElasticNet:
             ep["due"][j] = self.layer.t; ep["gap"][j] = 0.0; ep["fail"][j] = 0.0
             ep["ok"][j] = -1; ep["tests"][j] = 0; ep["m"][j] = -1.0; ep["m_t"][j] = -1
             ep["cc"][j] = 0; ep["nm"][j] = 1.0; ep["v"][j] = 1.0
-            ep["cf"][j] = int(self._cf_n[self._pending_cls]) if self._pending_cls is not None else 0
             if self._kq is not None:
                 if j >= len(self._kq):
                     kq = np.zeros((len(self.episodes), self.KEY_DIMS), dtype=np.float32)
@@ -468,19 +461,6 @@ class BioElasticNet:
         if n == 0 or v.norm == 0.0:
             return
         y = self.ep["y"][:n].astype(np.int64)
-        val = v.val.astype(np.float32)
-        sim = (self.episodes[:n, v.idx].astype(np.float32) @ val) / np.maximum(self.ep["norm"][:n], np.float32(1e-6))
-        t = self.layer.t
-        if self._cf_last[b] >= 0:                             # uso del nombre b
-            g = float(t - self._cf_last[b])
-            if self._cf_g[b] <= 0.0:
-                self._cf_g[b] = g
-            elif g < 20.0 * self._cf_g[b]:                    # (una vuelta tras una ausencia no cuenta)
-                self._cf_g[b] += 0.05 * (g - self._cf_g[b])
-        self._cf_last[b] = t; self._cf_n[b] += 1.0
-        Ball = np.flatnonzero(y == b)
-        if len(Ball):                                         # el recuerdo de b más parecido: confirmado
-            self.ep["cf"][Ball[int(np.argmax(sim[Ball]))]] = int(self._cf_n[b])
         cnt = np.bincount(y[y >= 0], minlength=self.readout.C)
         if cnt[b] < self.REASSIGN_MIN:
             return
@@ -488,8 +468,10 @@ class BioElasticNet:
         cand = cand[cand != b]
         if len(cand) == 0:
             return
+        val = v.val.astype(np.float32)
+        sim = (self.episodes[:n, v.idx].astype(np.float32) @ val) / np.maximum(self.ep["norm"][:n], np.float32(1e-6))
         Bi = np.flatnonzero(y == b)
-        k = self.REASSIGN_K
+        k = self.REASSIGN_K; t = self.layer.t
         for a in cand.tolist():
             st = self._rstat.get((a, b))
             Ai = np.flatnonzero(y == a)
@@ -510,40 +492,8 @@ class BioElasticNet:
             if st[0] < self.REASSIGN_LOW:
                 st[2] = t
             if st[1] >= self.REASSIGN_N and st[0] >= self.REASSIGN_THETA:
-                if not self._silent(a, Ai):                   # a se sigue confirmando: otra causa
-                    self.silenced += 1
-                    continue
                 self._relabel(Ai, a, b)
                 return                                        # los índices de y ya no valen
-
-    def _silent(self, a: int, Ai: np.ndarray) -> bool:
-        """¿Calló la causa vieja de a? Dos causas que se siguen confirmando a la vez no son la
-        misma (Gershman, Monfils, Norman y Niv 2017): si lo que sigue llegando con el nombre a
-        sale de lo mismo que los recuerdos viejos de a (`Ai`), b no es a con otro nombre. Calla
-        si pasa una de dos cosas, cada una con nivel alfa sobre toda su historia:
-          el nombre    no llegó ninguna entrada con el nombre a en K veces su intervalo medio,
-                       K = ln(entradas / `REASSIGN_ALPHA`) (renombre: a deja de usarse);
-          la causa     llegan entradas con el nombre a, pero las últimas m no tuvieron como más
-                       parecido, entre los recuerdos de a, a uno viejo. Si salieran de lo mismo,
-                       cada una caería en uno viejo con probabilidad f = |Ai| / |recuerdos de a|:
-                       calla si (1 - f)^m <= alfa / entradas (intercambio: con el nombre a llega
-                       otra cosa y se parece más a lo recién guardado).
-        Del veredicto calibrado de F11 (e331361), que con el silencio sacó el falso positivo de
-        CD, zapatilla -> sandalia, con la zapatilla confirmada 2 pasos antes (intervalo medio 4).
-        Ahí la confirmación era de cualquier recuerdo viejo: si la clase vieja sigue y escribe
-        recuerdos nuevos, los viejos dejan de ser los más parecidos y parecía callada."""
-        n_a = float(self._cf_n[a])
-        if len(Ai) == 0 or n_a <= 0.0:
-            return True
-        if self._cf_g[a] > 0.0 and self.layer.t - self._cf_last[a] > \
-                float(np.log(n_a / self.REASSIGN_ALPHA)) * self._cf_g[a]:
-            return True
-        y = self.ep["y"][:self.layer.n]
-        f = len(Ai) / max(float(np.sum(y == a)), 1.0)
-        m = n_a - float(self.ep["cf"][Ai].max())
-        if f >= 1.0:
-            return False
-        return m * np.log1p(-f) <= np.log(self.REASSIGN_ALPHA / n_a)
 
     def _relabel(self, cols: np.ndarray, a: int, b: int):
         """Vuelve a guardar los episodios `cols` (de la clase a) con la etiqueta b."""
@@ -560,7 +510,6 @@ class BioElasticNet:
         rows = np.zeros(R.C, dtype=bool); rows[[a, b]] = True
         R._scale_rows(rows)
         self.ep["y"][cols] = b; self.ep["t"][cols] = self.layer.t; self.ep["cc"][cols] = 0
-        self.ep["cf"][cols] = int(self._cf_n[b])
         self.reassigned += len(cols)
 
     def _after_learning(self):
@@ -941,7 +890,6 @@ class BioElasticNet:
             out.update(enc_seen=self._seen_n.copy(), enc_full=self._full.copy(),
                        enc_rstat=np.array([[a, b, *st] for (a, b), st in sorted(self._rstat.items())],
                                           dtype=np.float64).reshape(-1, 5),
-                       enc_cf=np.stack([self._cf_n, self._cf_g, self._cf_last.astype(np.float64)]),
                        enc_reassigned=np.int64(self.reassigned))
         return out
 
@@ -993,9 +941,6 @@ class BioElasticNet:
         if "enc_rstat" in z:
             net._rstat = {(int(r[0]), int(r[1])): [float(r[2]), float(r[3]), int(r[4])] for r in z["enc_rstat"]}
             net.reassigned = int(z["enc_reassigned"])
-        if "enc_cf" in z:
-            net._cf_n[:] = z["enc_cf"][0]; net._cf_g[:] = z["enc_cf"][1]
-            net._cf_last[:] = z["enc_cf"][2].astype(np.int64)
         return net
 
     def save(self, path):

@@ -683,18 +683,3 @@ def test_reassign_is_bit_identical_without_a_verdict_and_survives_state():
     assert np.array_equal(a.readout.W[:, :a.layer.n], b.readout.W[:, :b.layer.n])
     back = BioElasticNet.from_state(a.state())
     assert back._rstat.keys() == a._rstat.keys() and back.reassigned == a.reassigned
-
-
-def test_reassign_waits_for_the_old_name_to_go_silent():
-    """Si lo que llega con el nombre viejo sigue confirmando los recuerdos viejos, el nombre
-    nuevo no es la misma causa con otro nombre: no se reescribe (el falso positivo de CD,
-    zapatilla -> sandalia, con la zapatilla confirmada 2 pasos antes). Que cuando el nombre
-    viejo calla el renombre sí se reconsolida lo prueba el test de arriba."""
-    net = BioElasticNet(48, 8, episodic=True, layer=dict(max_neurons=900, fan_in=8))
-    rng = np.random.default_rng(0)
-    _labeled_stream(net, rng, [(900, {0: 0, 1: 1, 2: 2})])
-    for _ in range(600):                                  # la clase 0 se nombra 0 y 5 a la vez
-        _labeled_stream(net, rng, [(1, {0: 0, 1: 1, 2: 2}), (1, {0: 5})])
-    assert net.reassigned == 0 and net.silenced > 0
-    back = BioElasticNet.from_state(net.state())
-    assert np.array_equal(back._cf_g, net._cf_g) and np.array_equal(back.ep["cf"][:net.layer.n], net.ep["cf"][:net.layer.n])

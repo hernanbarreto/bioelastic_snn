@@ -409,6 +409,9 @@ def split_run(ds: str, spec: str, seed: int, split: str, iid: bool = False, ckpt
                seconds=state["secs"], **{k: v for k, v in st.items()})
     if hs:
         row["slow_acc"] = float(np.mean(hs)); row["fast_acc"] = float(np.mean(hq))
+    if getattr(agent, "net", None) is not None and hasattr(agent.net, "heads"):   # veredictos (y los frenados)
+        for k in ("reassigned", "silenced"):
+            row[k] = int(sum(getattr(h, k, 0) for h in agent.net.heads))
     row.update({f"task{k + 1}": v for k, v in enumerate(per_task)})
     if ckpt_key and path.exists():
         path.unlink()

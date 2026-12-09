@@ -200,7 +200,7 @@ def run_scenario(sc: str, spec: str, seed: int, data, n_eval: int = 100, phases=
     if net is not None:
         out["counters"] = counters(net)
         out["causes"] = {k: int(sum(getattr(h, k, 0) for h in net.heads))
-                         for k in ("relabeled", "protected", "new_causes", "superseded", "reassigned")}
+                         for k in ("relabeled", "protected", "new_causes", "superseded", "reassigned", "silenced")}
     if timing:
         out["latency"] = latency(lat_f, lat_t)
     if keep_agent:
@@ -816,6 +816,9 @@ def split_run(ds: str, spec: str, seed: int, D, n_small: int = 100, iid: bool = 
         row["evicted"] = int(st["evicted"])
     if hs:
         row["slow_acc"] = float(np.mean(hs)); row["fast_acc"] = float(np.mean(hq))
+    if net is not None:                                  # veredictos de la reconsolidación (y los frenados)
+        for k in ("reassigned", "silenced"):
+            row[k] = int(sum(getattr(h, k, 0) for h in net.heads))
     row.update({f"task{k + 1}": v for k, v in enumerate(per_task)})
     return row
 
@@ -1266,7 +1269,8 @@ def pair_rows(spec, seeds, data, *, tag, split, rows, cd=True, swap=True, chain=
 
 
 def cause_counters(r) -> dict:
-    return {k: r.get("causes", {}).get(k, 0) for k in ("relabeled", "protected", "new_causes", "superseded", "reassigned")}
+    return {k: r.get("causes", {}).get(k, 0) for k in ("relabeled", "protected", "new_causes", "superseded", "reassigned",
+                                                        "silenced")}
 
 
 def val_score(rows, spec) -> float:
@@ -2403,6 +2407,100 @@ def phase_f12val5(a, data):
         raise SystemExit(3)
 
 
+def phase_f13val5(a, data):
+    """Veredicto de la reconsolidación con silencio de la causa vieja (BioElasticNet._silent,
+    de agent/continuo5-veredicto be2dd05) sobre la red de agent/estabilidad5 (main ef6666b con
+    Cortex._calibrate), contra esa misma red sin el silencio («fijo»: los registros de
+    f12val_fiab, mismo código salvo el silencio). Validación, semillas 10-14, el mismo
+    procedimiento que f12val5. Split-CIFAR-10 sale de exp_split_cifar.py run cifar10 --models c2
+    --split val --seeds 10 11 12 13 14 --tag @silencio. Regla fijada antes de medir; queda por
+    defecto si:
+      (1) Split-CIFAR-10, M = 200 y 1000: conjunto >= lento solo (misma corrida), y el conjunto
+          no baja más de 0,01 contra fijo;
+      (2) cambio y renombre (cambiadas a los 200 pasos y al final, vecinas al final),
+          Split-MNIST, Split-Fashion, chainF y CD (todas): no bajan más de 0,01 contra fijo;
+      (3) lo que el silencio promete (regla de F13): CD con 0 recuerdos reconsolidados en cada
+          semilla, y toda semilla de cambio y de renombre con veredicto en fijo lo tiene también.
+    Si no, se borra el silencio. `--part`: interf, drift, split o report."""
+    D = split_data(data)["val"]
+    seeds = list(F12_SEEDS5)
+    _PHASE["name"] = "f13val5_silencio"
+    got: list = []
+    for part in ("interf", "drift", "split"):
+        run = a.part in (None, "all", part)
+        if part == "interf":
+            pair_rows(C2, seeds, D, tag="f13val5", split="val", rows=got, cd=True, swap=False, chain=True) \
+                if run else got.extend(_cached_rows("f13val5_silencio", "interf"))
+        elif part == "drift":
+            pair_rows(C2, seeds, D, tag="f13val5", split="val", rows=got, cd=False, swap=True, rename=True) \
+                if run else got.extend(_cached_rows("f13val5_silencio", "drift"))
+        else:
+            split_bench([C2], seeds, D, rows=got, tag="f13val5", split="val") if run else \
+                got.extend(_cached_rows("f13val5_silencio", "split"))
+    rows = [dict(r, variant="silencio") for r in got if r.get("seed") in seeds]
+    rows += [dict(r, variant="silencio", bench="split_cifar") for r in _cifar_rows("@silencio") if r.get("seed") in seeds]
+    for b in ("interf", "drift", "split"):
+        rows += [dict(r, variant="fijo") for r in _cached_rows("f12val_fiab", b) if r.get("seed") in seeds]
+    rows += [dict(r, variant="fijo", bench="split_cifar") for r in _cifar_rows("@fiab") if r.get("seed") in seeds]
+
+    def m(variant, key, **match):
+        v = [r[key] for r in rows if r["variant"] == variant and key in r
+             and all(r.get(k) == x for k, x in match.items())]
+        return (float(np.mean(v)) if v else float("nan")), len(v)
+
+    def both(key, **match):
+        (f, nf), (b, nb) = m("silencio", key, **match), m("fijo", key, **match)
+        return dict(silencio=f, fijo=b), (nf, nb)
+    t, n = {}, {}
+    for M in (200, 1000):
+        t[f"cifar_M{M}"], n[f"cifar_M{M}"] = both("acc", bench="split_cifar", memory=M)
+        t[f"cifar_M{M}"]["lento"] = m("silencio", "slow_acc", bench="split_cifar", memory=M)[0]
+    for ds in ("mnist", "fashion"):
+        t[ds], n[ds] = both("acc", bench="split", scenario=ds)
+    for sc in ("chainF", "CD"):
+        t[sc], n[sc] = both("all", scenario=sc)
+    for sc, name in (("swap10_12", "cambio"), ("rename10_18", "renombre")):
+        for key, short in (("full_swapped_mid", "200"), ("full_swapped_end", "final"), ("full_kept_end", "vecinas")):
+            t[f"{name}_{short}"], n[f"{name}_{short}"] = both(key, scenario=sc)
+
+    def reas(variant, sc, key="c_reassigned"):
+        return {r["seed"]: int(r.get(key, 0) or 0) for r in rows if r["variant"] == variant and r.get("scenario") == sc}
+    ver = {f"{sc}_{v}": reas(v, sc) for sc in ("CD", "swap10_12", "rename10_18", "chainF") for v in ("silencio", "fijo")}
+    ver["frenados"] = {sc: reas("silencio", sc, "c_silenced") for sc in ("CD", "swap10_12", "rename10_18", "chainF")}
+    ver["split_reconsolidados"] = {f"{r['scenario']}_s{r['seed']}_{r['variant']}": r.get("reassigned")
+                                  for r in rows if r.get("bench") in ("split", "split_cifar")}
+    full = len(seeds)
+    c = {}
+    for M in (200, 1000):
+        if n[f"cifar_M{M}"] == (full, full):
+            d = t[f"cifar_M{M}"]
+            c[f"1_cifar_M{M}"] = d["silencio"] >= d["lento"] and d["silencio"] - d["fijo"] >= -0.01
+    for k in t:
+        if not k.startswith("cifar") and n[k] == (full, full):
+            c[f"2_{k}"] = t[k]["silencio"] - t[k]["fijo"] >= -0.01
+    if len(ver["CD_silencio"]) == full:
+        c["3_cd_sin_reconsolidar"] = all(x == 0 for x in ver["CD_silencio"].values())
+    for sc in ("swap10_12", "rename10_18"):
+        if len(ver[f"{sc}_silencio"]) == full:
+            c[f"3_{sc}_veredicto"] = all(ver[f"{sc}_silencio"].get(s_, 0) > 0
+                                         for s_, x in ver[f"{sc}_fijo"].items() if x > 0)
+    n_rules = 2 + len([k for k in t if not k.startswith("cifar")]) + 3
+    complete = len(c) == n_rules
+    adopted = bool(complete and all(c.values()))
+    for k_, d in t.items():
+        print(f"[f13val5] {k_:16s} n={n[k_]} " + " ".join(f"{n_}={v:.4f}" for n_, v in d.items()), flush=True)
+    for k_, d in ver.items():
+        print(f"[f13val5] veredictos {k_}: {d}", flush=True)
+    fails = [k for k, v in c.items() if not v]
+    print(f"[f13val5] criterios {c}; completo: {complete}; no pasan: {fails}; adoptado: {adopted}", flush=True)
+    (RESULTS / "consolidacion_f13_validacion5.json").write_text(json.dumps(
+        dict(phase="f13val5", rule=phase_f13val5.__doc__, table=t, n=n, verdicts=ver, checks=c, complete=complete,
+             failing=fails, adopted=adopted, rows=rows), indent=1, default=float))
+    if fails:
+        print("F13VAL5_NO_PASA", flush=True)
+        raise SystemExit(3)
+
+
 def _cached_rows(phase: str, bench: str) -> list:
     path = CACHE / f"{phase}.jsonl"
     if not path.exists():
@@ -2418,7 +2516,7 @@ def _cached_rows(phase: str, bench: str) -> list:
 
 SCEN_STEPS = {k: sum(p[1] for p in v) for k, v in SCENARIOS.items()}
 
-PHASES = {"f0": phase_f0, "f1": phase_f1, "f1b": phase_f1b, "f2": phase_f2, "f3": phase_f3, "f4": phase_f4, "f5": phase_f5, "f6": phase_f6, "f6s": phase_f6s, "f6cap": phase_f6cap, "f6iid": phase_f6iid, "f6diag": phase_f6diag, "f6fix": phase_f6fix, "f6cap0": phase_f6cap, "f7a": phase_f7a, "f7a2": phase_f7a2, "f7b": phase_f7b, "f7x": phase_f7x, "f7k": phase_f7k, "f7s": phase_f7s, "f7c": phase_f7c, "f8diag": phase_f8diag, "f9bal": phase_f9bal, "f9test": phase_f9test, "f10diag": phase_f10diag, "f10val": phase_f10val, "f10test": phase_f10test, "f11diag": phase_f11diag, "f11val": phase_f11val, "f12val": phase_f12val, "f12val5": phase_f12val5}
+PHASES = {"f0": phase_f0, "f1": phase_f1, "f1b": phase_f1b, "f2": phase_f2, "f3": phase_f3, "f4": phase_f4, "f5": phase_f5, "f6": phase_f6, "f6s": phase_f6s, "f6cap": phase_f6cap, "f6iid": phase_f6iid, "f6diag": phase_f6diag, "f6fix": phase_f6fix, "f6cap0": phase_f6cap, "f7a": phase_f7a, "f7a2": phase_f7a2, "f7b": phase_f7b, "f7x": phase_f7x, "f7k": phase_f7k, "f7s": phase_f7s, "f7c": phase_f7c, "f8diag": phase_f8diag, "f9bal": phase_f9bal, "f9test": phase_f9test, "f10diag": phase_f10diag, "f10val": phase_f10val, "f10test": phase_f10test, "f11diag": phase_f11diag, "f11val": phase_f11val, "f12val": phase_f12val, "f12val5": phase_f12val5, "f13val5": phase_f13val5}
 
 
 def main():
@@ -2426,7 +2524,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("phase", choices=sorted(PHASES))
     ap.add_argument("--seeds", nargs="+", type=int, default=None)
-    ap.add_argument("--part", default=None, help="f12val5: interf, drift, split, report o all")
+    ap.add_argument("--part", default=None, help="f12val5 y f13val5: interf, drift, split, report o all")
     ap.add_argument("--no-ref", action="store_true", help="f7c: sin la referencia ER-ACE; f7b: sin ablaciones ni superposición")
     a = ap.parse_args()
     if a.seeds is None:                              # las pruebas de F7 usan semillas no contaminadas
