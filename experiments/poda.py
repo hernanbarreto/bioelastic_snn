@@ -184,6 +184,10 @@ ABLACIONES = {
                       "bioelastic/thinker.py:1649-1700, 2231, 2447",
                       lambda: _noop(_cls("bioelastic.thinker", "Thinker"), "_maintain"), THK,
                       ["thinker_matriz_bloques"]),
+    "arbitro": ("árbitro de votantes en depth2 (arbiter=0.01, que apaga _calibrate); ablación: arbiter=0, "
+                "la decisión pasa a la fiabilidad de _calibrate como en c2", "bioelastic/cortex.py:25-28, 206-207, "
+                "526-540, 714-718, 1069-1071; experiments/exp_vision.py:43", lambda: _cortex(arbiter=0.0),
+                ["suma_mnist_3000", "vision_fashion", "anclas_L3_k3"], []),
     "equiparticion": ("prior de equipartición en L3 (posterior.Equipartition)", "bioelastic/posterior.py:713-740",
                       _sin_equiparticion, ["anclas_L3_k3"], []),
     "prev_io": ("respuesta y recompensa previas como entrada (prev_io)", "bioelastic/thinker.py:666-668, 706, 1222-1242",
