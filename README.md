@@ -616,6 +616,24 @@ Batería rápida sobre a32af62 contra cbb9db0 (`results/estabilidad_cmp_cbb9db03
   ms: es tiempo, menos es mejor, y bajó.
 - Siguen sin ser estables, igual que en main: transitiva_6, P1 y MLC s0.
 
+Votos pesados por fiabilidad (`Cortex._calibrate`, F12 v2 de `agent/continuo5`) sobre ef6666b,
+rama `agent/estabilidad5`. Validación con 5 semillas (10-14), fase `f12val5`, contra la misma red
+con votos sin pesar (`results/consolidacion_f12_validacion5.json`):
+
+- Split-CIFAR-10: el conjunto ya no pierde contra el lento. M=200 0.384 contra 0.381; M=1000 0.451
+  contra 0.445.
+- Split-MNIST 0.971 contra 0.969, Split-Fashion 0.852 contra 0.847, chainF 0.786 contra 0.782.
+- CD 0.838 contra 0.839, cambio final 0.904 contra 0.911, renombre final 0.924 contra 0.922.
+
+Batería rápida sobre b4afec3 contra ef6666b (`results/estabilidad_cmp_ef6666bda637_b4afec3e0f0c_rapido.md`):
+
+- Todo igual salvo CD y chainF, que usan el Cortex con dos sistemas: CD 0.834 contra 0.836 (ruido
+  0.007), chainF 0.774 contra 0.772.
+- `comparar` marca el deterioro de CD, de 0.000 a 0.002: es una sola semilla (s2), cuya última
+  ventana en línea da 0.790 contra 0.792 de la anterior, un acierto en 500. La base no tiene
+  deterioro en ninguna semilla, así que el ruido es 0 y se marca cualquier diferencia. El criterio
+  es 0.07.
+
 ### Pausa del 4 de diciembre: cómo retomar
 
 `main = master = v0.3-dev` tiene la red única y pasan 363 tests. En cada línea de trabajo quedó
