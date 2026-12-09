@@ -2316,9 +2316,109 @@ def phase_f12val(a, data):
         indent=1, default=float))
 
 
+F12_SEEDS5 = (10, 11, 12, 13, 14)
+
+
+def phase_f12val5(a, data):
+    """F12 v2 sobre main ef6666b (estabilidad5), validación con 5 semillas (10-14). Mismas
+    claves de caché que f12val (f12val_fiab / f12val_base): lo ya medido con 10-12 se reusa
+    (la red base de main con Cortex.GAIN_LR = 0 es la de d48dba9 para enseñanzas duras: los
+    golden net, cortex_deep y cortex_wide no cambiaron entre d48dba9 y ef6666b).
+    Split-CIFAR-10 sale de exp_split_cifar.py run cifar10 --models c2 --split val
+    --seeds 10 11 12 13 14 --tag @fiab. Regla de Hernán, fijada antes de medir; se adopta si:
+      (1) Split-CIFAR-10, con M = 200 y con M = 1000: conjunto >= lento solo (misma corrida);
+      (2) cambio de etiqueta y renombre (cambiadas a los 200 pasos y al final, vecinas al
+          final), Split-MNIST y Split-Fashion (exactitud final), chainF y CD (todas): la media
+          con fiabilidad no baja más de 0,01 contra la base.
+    Corre por bloques, de lo barato a lo caro, y se detiene en el primero que ya no pasa
+    (`--part`: interf, drift, split o report)."""
+    from bioelastic import Cortex
+    D = split_data(data)["val"]
+    seeds = list(F12_SEEDS5)
+    parts = ("interf", "drift", "split") if a.part in (None, "all") else ((a.part,) if a.part != "report" else ())
+    rows = []
+    for variant, lr in (("fiab", Cortex.GAIN_LR), ("base", 0.0)):
+        saved = Cortex.GAIN_LR
+        Cortex.GAIN_LR = lr
+        try:
+            _PHASE["name"] = f"f12val_{variant}"
+            got: list = []
+            for part in ("interf", "drift", "split"):
+                run = part in parts
+                if part == "interf":
+                    pair_rows(C2, seeds, D, tag=f"f12val_{variant}", split="val", rows=got, cd=True, swap=False,
+                              chain=True) if run else got.extend(_cached_rows(f"f12val_{variant}", "interf"))
+                elif part == "drift":
+                    pair_rows(C2, seeds, D, tag=f"f12val_{variant}", split="val", rows=got, cd=False, swap=True,
+                              rename=True) if run else got.extend(_cached_rows(f"f12val_{variant}", "drift"))
+                else:
+                    split_bench([C2], seeds, D, rows=got, tag=f"f12val_{variant}", split="val") if run else \
+                        got.extend(_cached_rows(f"f12val_{variant}", "split"))
+        finally:
+            Cortex.GAIN_LR = saved
+        rows += [dict(r, variant=variant) for r in got if r.get("seed") in seeds]
+        if variant == "fiab":
+            rows += [dict(r, variant=variant, bench="split_cifar") for r in _cifar_rows("@fiab")
+                     if r.get("seed") in seeds]
+
+    def m(variant, key, **match):
+        v = [r[key] for r in rows if r["variant"] == variant and key in r
+             and all(r.get(k) == x for k, x in match.items())]
+        return (float(np.mean(v)) if v else float("nan")), len(v)
+    t, n = {}, {}
+    for M in (200, 1000):
+        t[f"cifar_M{M}"] = {k: m("fiab", key, bench="split_cifar", memory=M)[0]
+                            for k, key in (("conjunto", "acc"), ("lento", "slow_acc"), ("rapido", "fast_acc"))}
+        n[f"cifar_M{M}"] = m("fiab", "acc", bench="split_cifar", memory=M)[1]
+    for ds in ("mnist", "fashion"):
+        t[ds] = dict(fiab=m("fiab", "acc", bench="split", scenario=ds)[0],
+                     base=m("base", "acc", bench="split", scenario=ds)[0])
+        n[ds] = (m("fiab", "acc", bench="split", scenario=ds)[1], m("base", "acc", bench="split", scenario=ds)[1])
+    for sc in ("chainF", "CD"):
+        t[sc] = dict(fiab=m("fiab", "all", scenario=sc)[0], base=m("base", "all", scenario=sc)[0],
+                     fiab_old=m("fiab", "old", scenario=sc)[0], base_old=m("base", "old", scenario=sc)[0])
+        n[sc] = (m("fiab", "all", scenario=sc)[1], m("base", "all", scenario=sc)[1])
+    for sc, name in (("swap10_12", "cambio"), ("rename10_18", "renombre")):
+        for key, short in (("full_swapped_mid", "200"), ("full_swapped_end", "final"), ("full_kept_end", "vecinas")):
+            t[f"{name}_{short}"] = dict(fiab=m("fiab", key, scenario=sc)[0], base=m("base", key, scenario=sc)[0])
+            n[f"{name}_{short}"] = (m("fiab", key, scenario=sc)[1], m("base", key, scenario=sc)[1])
+    c = {}
+    for M in (200, 1000):
+        if n[f"cifar_M{M}"] == len(seeds):
+            c[f"1_cifar_M{M}"] = t[f"cifar_M{M}"]["conjunto"] >= t[f"cifar_M{M}"]["lento"]
+    for k in t:
+        if not k.startswith("cifar") and n[k] == (len(seeds), len(seeds)):
+            c[f"2_{k}"] = t[k]["fiab"] - t[k]["base"] >= -0.01
+    complete = len(c) == 2 + len([k for k in t if not k.startswith("cifar")])
+    adopted = bool(complete and all(c.values()))
+    for k_, d in t.items():
+        print(f"[f12val5] {k_:16s} n={n[k_]} " + " ".join(f"{n_}={v:.4f}" for n_, v in d.items()), flush=True)
+    fails = [k for k, v in c.items() if not v]
+    print(f"[f12val5] criterios {c}; completo: {complete}; no pasan: {fails}; adoptado: {adopted}", flush=True)
+    (RESULTS / "consolidacion_f12_validacion5.json").write_text(json.dumps(
+        dict(phase="f12val5", rule=phase_f12val5.__doc__, table=t, n=n, checks=c, complete=complete,
+             failing=fails, adopted=adopted, rows=rows), indent=1, default=float))
+    if fails:
+        print("F12VAL5_NO_PASA", flush=True)
+        raise SystemExit(3)
+
+
+def _cached_rows(phase: str, bench: str) -> list:
+    path = CACHE / f"{phase}.jsonl"
+    if not path.exists():
+        return []
+    out = []
+    for line in path.read_text().splitlines():
+        d = json.loads(line)
+        if json.loads(d["key"]).get("b") == bench and json.loads(d["key"]).get("split") == "val" \
+                and json.loads(d["key"]).get("spec") == C2:
+            out.append(d["row"])
+    return out
+
+
 SCEN_STEPS = {k: sum(p[1] for p in v) for k, v in SCENARIOS.items()}
 
-PHASES = {"f0": phase_f0, "f1": phase_f1, "f1b": phase_f1b, "f2": phase_f2, "f3": phase_f3, "f4": phase_f4, "f5": phase_f5, "f6": phase_f6, "f6s": phase_f6s, "f6cap": phase_f6cap, "f6iid": phase_f6iid, "f6diag": phase_f6diag, "f6fix": phase_f6fix, "f6cap0": phase_f6cap, "f7a": phase_f7a, "f7a2": phase_f7a2, "f7b": phase_f7b, "f7x": phase_f7x, "f7k": phase_f7k, "f7s": phase_f7s, "f7c": phase_f7c, "f8diag": phase_f8diag, "f9bal": phase_f9bal, "f9test": phase_f9test, "f10diag": phase_f10diag, "f10val": phase_f10val, "f10test": phase_f10test, "f11diag": phase_f11diag, "f11val": phase_f11val, "f12val": phase_f12val}
+PHASES = {"f0": phase_f0, "f1": phase_f1, "f1b": phase_f1b, "f2": phase_f2, "f3": phase_f3, "f4": phase_f4, "f5": phase_f5, "f6": phase_f6, "f6s": phase_f6s, "f6cap": phase_f6cap, "f6iid": phase_f6iid, "f6diag": phase_f6diag, "f6fix": phase_f6fix, "f6cap0": phase_f6cap, "f7a": phase_f7a, "f7a2": phase_f7a2, "f7b": phase_f7b, "f7x": phase_f7x, "f7k": phase_f7k, "f7s": phase_f7s, "f7c": phase_f7c, "f8diag": phase_f8diag, "f9bal": phase_f9bal, "f9test": phase_f9test, "f10diag": phase_f10diag, "f10val": phase_f10val, "f10test": phase_f10test, "f11diag": phase_f11diag, "f11val": phase_f11val, "f12val": phase_f12val, "f12val5": phase_f12val5}
 
 
 def main():
@@ -2326,6 +2426,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("phase", choices=sorted(PHASES))
     ap.add_argument("--seeds", nargs="+", type=int, default=None)
+    ap.add_argument("--part", default=None, help="f12val5: interf, drift, split, report o all")
     ap.add_argument("--no-ref", action="store_true", help="f7c: sin la referencia ER-ACE; f7b: sin ablaciones ni superposición")
     a = ap.parse_args()
     if a.seeds is None:                              # las pruebas de F7 usan semillas no contaminadas

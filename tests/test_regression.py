@@ -412,6 +412,8 @@ def _compare(name: str, got: dict):
 # La codificación balanceada del almacén por defecto (continuo3, BioElasticNet
 # encoding="balanced") cambia net, cortex_deep y cortex_wide: los golden se regeneran al
 # fusionar en la red única; hasta entonces, fallas esperadas.
+# Los votos pesados por fiabilidad (Cortex._calibrate, F12 v2, agent/estabilidad5) cambian
+# cortex_deep y cortex_wide: regenerados con autorización tras la validación con 5 semillas.
 
 
 def _marcar(nombres):
