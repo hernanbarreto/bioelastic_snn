@@ -1,0 +1,22 @@
+{
+ "version": 1,
+ "prueba": "mini_scan",
+ "modo": "rapido",
+ "semilla": 0,
+ "commit": "1f1680d36a92~juicio_falla",
+ "tam": {},
+ "ablacion": "juicio_falla",
+ "metricas": {
+  "val": 1.0,
+  "train": 1.0,
+  "ms_simbolo": 3.4320542784918593
+ },
+ "ventanas": [],
+ "extra": {},
+ "segundos": 20.622812271118164,
+ "cpu_segundos": 20.59547976,
+ "fecha": "2026-12-10 17:31:49",
+ "python": "3.13.18",
+ "numpy": "2.5.3",
+ "particion": "validación"
+}
