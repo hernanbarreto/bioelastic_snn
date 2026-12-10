@@ -21,6 +21,8 @@ Procedimiento (fijado antes de medir):
      (`estabilidad_criterios.json`) deja de pasarlo (agregado tras juicio_falla: la reversión de
      la semilla 0 pasa de 1.3 a 7.3 errores, sobre el piso de 6, y la caída media no superaba el
      desvío porque esa misma semilla infla el desvío de la ablación).
+  5. Antes de borrar: si la prueba cambia con el parche y cuesta menos de medio minuto por semilla,
+     la misma regla con 20 semillas (0-19).
   4. Si alguna prueba empeora más que su ruido, el mecanismo se queda (y se deja de medir: la
      decisión ya está); si ninguna empeora, se borra.
 Lo medido queda en results/estabilidad/<sha12>~<ablación>/ (caché por condición, reanudable) y
@@ -191,7 +193,7 @@ ABLACIONES = {
     "arbitro": ("árbitro de votantes en depth2 (arbiter=0.01, que apaga _calibrate); ablación: arbiter=0, "
                 "la decisión pasa a la fiabilidad de _calibrate como en c2", "bioelastic/cortex.py:25-28, 206-207, "
                 "526-540, 714-718, 1069-1071; experiments/exp_vision.py:43", lambda: _cortex(arbiter=0.0),
-                ["suma_mnist_3000", "vision_fashion", "anclas_L3_k3"], []),
+                ["sin_etiquetas", "suma_mnist_3000", "vision_fashion", "anclas_L3_k3"], []),
     "arbitro_c2": ("(medición, no ablación) c2 con el árbitro de depth2 (arbiter=0.01): ¿sirve un único default "
                    "con árbitro?", "experiments/exp_continual.py:369-372", lambda: _cortex(arbiter=0.01),
                    ["olvido_CD", "olvido_chainF"], ["split_cifar10_M200"]),
@@ -259,22 +261,11 @@ def _cuentan(X, prueba, modo) -> list:
     return list(dict.fromkeys([p.principal] + list(crit.get("piso", {}))))
 
 
-def evaluar(X, nombre, base_et, modo, prueba, correr_ok=True, base_ref=BASE) -> dict:
-    """Estado de una (ablación, prueba): 'sin_uso', 'empeora', 'no_empeora' o 'pendiente'."""
-    et = f"{base_et}~{nombre}"
-    sem = list(X.SEMILLAS)
-    for fase in ((0, 1), tuple(s for s in sem if s not in (0, 1))):
-        if correr_ok:
-            for s in fase:
-                if X.cargar(base_et, modo, prueba, s) is None:
-                    _correr(modo, base_ref, prueba, [s])
-                if X.cargar(et, modo, prueba, s) is None:
-                    _correr(modo, base_ref, prueba, [s], nombre)
-        pares = [(X.cargar(base_et, modo, prueba, s), X.cargar(et, modo, prueba, s)) for s in fase]
-        if any(a is None or b is None for a, b in pares):
-            return dict(estado="pendiente")
-        if fase == (0, 1) and all(_iguales(a, b) for a, b in pares):
-            return dict(estado="sin_uso", nota="idéntico en las semillas 0 y 1")
+SEMILLAS_EXT = tuple(range(5, 20))                  # confirmación en las pruebas baratas
+BARATA_MIN = 0.5                                    # minutos por semilla
+
+
+def _juzgar(X, base_et, et, modo, prueba, sem) -> dict:
     p = X._por_id()[prueba]
     fa = X.agregar(p, [X.cargar(base_et, modo, prueba, s) for s in sem])
     fb = X.agregar(p, [X.cargar(et, modo, prueba, s) for s in sem])
@@ -290,14 +281,48 @@ def evaluar(X, nombre, base_et, modo, prueba, correr_ok=True, base_ref=BASE) -> 
     cruza = []
     for met, piso in crit.get("piso", {}).items():
         menor = met in p.menor_es_mejor
+        falla = lambda v: v is None or (v > piso if menor else v < piso)
         for s in sem:
             va = X.cargar(base_et, modo, prueba, s)["metricas"].get(met)
             vb = X.cargar(et, modo, prueba, s)["metricas"].get(met)
-            falla = lambda v: v is None or (v > piso if menor else v < piso)
             if not falla(va) and falla(vb):
                 cruza.append(dict(metrica=met, semilla=s, a=va, b=vb, piso=piso))
     peor = any(d["empeoro"] for d in dec) or bool(cruza)
-    return dict(estado="empeora" if peor else "no_empeora", decide=dec, cruza_piso=cruza, otras_marcadas=otras)
+    return dict(estado="empeora" if peor else "no_empeora", semillas=len(sem), decide=dec, cruza_piso=cruza,
+                otras_marcadas=otras)
+
+
+def evaluar(X, nombre, base_et, modo, prueba, correr_ok=True, base_ref=BASE) -> dict:
+    """Estado de una (ablación, prueba): 'sin_uso', 'empeora', 'no_empeora' o 'pendiente'."""
+    et = f"{base_et}~{nombre}"
+    sem = list(X.SEMILLAS)
+
+    def asegurar(fase):
+        if correr_ok:
+            for s in fase:
+                if X.cargar(base_et, modo, prueba, s) is None:
+                    _correr(modo, base_ref, prueba, [s])
+                if X.cargar(et, modo, prueba, s) is None:
+                    _correr(modo, base_ref, prueba, [s], nombre)
+        pares = [(X.cargar(base_et, modo, prueba, s), X.cargar(et, modo, prueba, s)) for s in fase]
+        return None if any(a is None or b is None for a, b in pares) else pares
+    for fase in ((0, 1), tuple(s for s in sem if s not in (0, 1))):
+        pares = asegurar(fase)
+        if pares is None:
+            return dict(estado="pendiente")
+        if fase == (0, 1) and all(_iguales(a, b) for a, b in pares):
+            return dict(estado="sin_uso", nota="idéntico en las semillas 0 y 1")
+    r = _juzgar(X, base_et, et, modo, prueba, sem)
+    # (c) antes de borrar: en una prueba barata que el mecanismo cambia, la misma regla con 20 semillas
+    # (agregado tras sustituir y cerrar: con 5 semillas no empeoraban; con 20, la reversión de una
+    # semilla pasa de 9.7 a 61 errores sin sustituir y tres semillas caen debajo de 0.90 en la
+    # transitiva de 7 sin cerrar)
+    if r["estado"] == "no_empeora" and X.costo_estimado(X._por_id()[prueba], modo, base_et) < BARATA_MIN:
+        if asegurar(SEMILLAS_EXT) is None:
+            return dict(r, estado="pendiente")
+        r20 = _juzgar(X, base_et, et, modo, prueba, sem + list(SEMILLAS_EXT))
+        r = dict(r20, cinco_semillas=r)
+    return r
 
 
 def correr(a) -> int:
