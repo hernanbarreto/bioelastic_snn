@@ -1,0 +1,22 @@
+{
+ "version": 1,
+ "prueba": "thinker_bateria",
+ "modo": "rapido",
+ "semilla": 2,
+ "commit": "1f1680d36a92~horizonte",
+ "tam": {},
+ "ablacion": "horizonte",
+ "metricas": {
+  "transitiva_6": 0.0,
+  "transitiva_7": 0.9809523809523809,
+  "reversion_errores": 2.6666666666666665
+ },
+ "ventanas": [],
+ "extra": {},
+ "segundos": 0.5933711528778076,
+ "cpu_segundos": 0.5934429779999999,
+ "fecha": "2026-12-10 17:38:01",
+ "python": "3.13.18",
+ "numpy": "2.5.3",
+ "particion": "validación"
+}

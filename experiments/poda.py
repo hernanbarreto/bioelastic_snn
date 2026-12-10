@@ -145,7 +145,7 @@ def _cls(mod, nombre):
 
 THK = ["thinker_bateria", "mini_scan", "thinker_matriz_inverso", "thinker_matriz_mezclada", "mlc", "scan_p1"]
 SER = ["mini_scan", "mlc", "scan_p1"]
-CTX = ["suma_mnist_3000", "olvido_CD", "olvido_chainF", "vision_fashion", "anclas_L3_k3"]
+CTX = ["sin_etiquetas", "suma_mnist_3000", "olvido_CD", "olvido_chainF", "vision_fashion", "anclas_L3_k3"]
 
 # nombre -> (qué apaga, dónde está, parche, pruebas rápidas candidatas, pruebas completas candidatas)
 ABLACIONES = {
@@ -162,7 +162,7 @@ ABLACIONES = {
     "cerrar": ("regla «cerrar» (la franja del juicio se cierra por refutación)", "bioelastic/thinker.py:184, 3015",
                lambda: _thinker_ablate("cerrar"), THK, []),
     "repaso_obs": ("repaso al observar (Cortex.observe a la tasa `replay`)", "bioelastic/cortex.py:1669-1680",
-                   _sin_repaso_obs, [], ["flujo_continuo"]),
+                   _sin_repaso_obs, ["sin_etiquetas"], ["flujo_continuo"]),
     "store_inferred": ("almacén sin pseudoetiquetas duras (store_inferred=False); ablación: True",
                        "bioelastic/cortex.py:141, 169-184, 1094-1096", lambda: _cortex(store_inferred=True),
                        ["anclas_L3_k3"], []),
