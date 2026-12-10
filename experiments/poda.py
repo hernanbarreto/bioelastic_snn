@@ -17,6 +17,10 @@ Procedimiento (fijado antes de medir):
   3. Si no, semillas 2-4 y la comparación de `exp_estabilidad.comparar` (caída media pareada por
      semilla contra el desvío entre semillas). Cuentan la métrica principal y las que tienen
      piso en `estabilidad_criterios.json` para esa prueba.
+     También empeora una prueba si alguna semilla que con main pasa su piso de estabilidad
+     (`estabilidad_criterios.json`) deja de pasarlo (agregado tras juicio_falla: la reversión de
+     la semilla 0 pasa de 1.3 a 7.3 errores, sobre el piso de 6, y la caída media no superaba el
+     desvío porque esa misma semilla infla el desvío de la ablación).
   4. Si alguna prueba empeora más que su ruido, el mecanismo se queda (y se deja de medir: la
      decisión ya está); si ninguna empeora, se borra.
 Lo medido queda en results/estabilidad/<sha12>~<ablación>/ (caché por condición, reanudable) y
@@ -280,8 +284,20 @@ def evaluar(X, nombre, base_et, modo, prueba, correr_ok=True, base_ref=BASE) -> 
                 mejoro=f["mejoro"]) for f in filas if f["metrica"] in cuentan]
     otras = [dict(metrica=f["metrica"], a=f["a"], b=f["b"], caida=f["caida"], ruido=f["ruido"])
              for f in filas if f["metrica"] not in cuentan and (f["empeoro"] or f["mejoro"])]
-    return dict(estado="empeora" if any(d["empeoro"] for d in dec) else "no_empeora", decide=dec,
-                otras_marcadas=otras)
+    # (b) una semilla que con main pasa su piso de estabilidad y sin el mecanismo no lo pasa también es
+    # empeorar, aunque la caída media no supere el desvío (el desvío de la ablación lo infla esa semilla)
+    crit = X.criterios().get(modo, {}).get(prueba, {})
+    cruza = []
+    for met, piso in crit.get("piso", {}).items():
+        menor = met in p.menor_es_mejor
+        for s in sem:
+            va = X.cargar(base_et, modo, prueba, s)["metricas"].get(met)
+            vb = X.cargar(et, modo, prueba, s)["metricas"].get(met)
+            falla = lambda v: v is None or (v > piso if menor else v < piso)
+            if not falla(va) and falla(vb):
+                cruza.append(dict(metrica=met, semilla=s, a=va, b=vb, piso=piso))
+    peor = any(d["empeoro"] for d in dec) or bool(cruza)
+    return dict(estado="empeora" if peor else "no_empeora", decide=dec, cruza_piso=cruza, otras_marcadas=otras)
 
 
 def correr(a) -> int:
