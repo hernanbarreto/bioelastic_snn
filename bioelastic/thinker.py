@@ -179,7 +179,7 @@ Aprendizaje, todo local:
 
   * Crédito en las tareas de elección (agent/estabilidad3). Con memoria, habla interna y juicio
     disponibles, en una elección («A o B») el control puede responder de varias maneras, y la exploración
-    de esas maneras no tiene que reescribir lo que la red sabe ni dejarla trabada. Siete reglas, cada una
+    de esas maneras no tiene que reescribir lo que la red sabe ni dejarla trabada. Seis reglas, cada una
     con su causa medida (`experiments/diag_eleccion.py`; `ablate` apaga cada una, sólo para esa prueba):
       - "cerrar": la franja del juicio se abre cuando en ciertos estados el objetivo de los errores fue
         siempre el mismo (`_probe_judge`); se cierra si la contingencia de *todos* los ensayos que pasan por
@@ -208,13 +208,13 @@ Aprendizaje, todo local:
         mientras la política se daba vuelta. Enseñar así *todo* error explicado rompe las cadenas
         (test_chains_generalize_without_clock_or_lookahead: 0.0), porque el control oscila entre
         explicaciones de situaciones distintas que su estado confunde.
-      - "eco": un error sin explicar de EMITIR sobre la pregunta tal cual (el eco no es conocimiento) se
-        acredita al conocimiento de ese contenido, con marca y captura.
       - "en_curso": el juicio no se lleva un error si el conocimiento del contenido ya da el objetivo o
         tiene una corrección marcada hacia él (ver `_in_progress`).
-    Las dos últimas hacen que la red completa cumpla dos propiedades que antes se probaban sólo con el
-    mecanismo aislado (marca y captura de objetivos episódicos; crédito de EMITIR tras HABLAR con el
-    juicio disponible).
+    La última hace que la red completa cumpla una propiedad que antes se probaba sólo con el mecanismo
+    aislado (crédito de EMITIR tras HABLAR con el juicio disponible). (La regla "eco" se borró en la poda
+    por ablación, agent/estabilidad7: ninguna prueba de la batería pasaba por ella; sin ella, un objetivo
+    repetido para el mismo contenido se consolida a la tercera repetición en vez de a la segunda, porque el
+    primer error, si lo respondió EMITIR con la pregunta tal cual, no se acredita a nadie.)
 
 El controlador ve el *estado* del proceso, no el contenido: decide cómo pensar, no qué
 pensar. (En modo serial ve las palabras alrededor del ancla: el orden es estado del proceso.) No ve un reloj absoluto: sabe qué hizo recién (copia eferente) y qué le devuelve
@@ -245,7 +245,7 @@ _MOVES = (FOLLOW, BACK, RETURN)
 _GATE = np.array([FOCUS, HOLD])
 _NONE = (np.empty(0, dtype=np.int64), np.empty(0, dtype=np.float32))
 # reglas de crédito de las tareas de elección (ver `ablate`)
-_ABLATIONS = ("juicio_falla", "horizonte", "sustituir", "seguir", "cerrar", "eco", "en_curso")
+_ABLATIONS = ("juicio_falla", "horizonte", "sustituir", "seguir", "cerrar", "en_curso")
 
 
 def _recall_events(events, keys):
@@ -2128,16 +2128,6 @@ class Thinker:
                     # EMITIR justo después de HABLAR responde con lo que acaba de decir el
                     # conocimiento: esa consulta es la final, no un eslabón (ver `_spoke_out`)
                     self._cf = self._consults[-1][0]
-                    last = SAY; refresh = True
-                if (wrong and "eco" not in self.ablate and not self._ser_ep and not self.gate
-                        and list(self._path) == [EMIT]):
-                    # el eco (EMITIR la pregunta tal cual) no es conocimiento: un error del eco sin explicar
-                    # es evidencia sobre lo que el conocimiento debe decir de ese contenido, como un error
-                    # del juicio cuyo objetivo depende del contenido (`_judge_owns`). Marca y captura
-                    # incluidas: un objetivo que cambia cada vez no se escribe. Sin esto, con EMITIR
-                    # disponible el control alternaba DECIR y EMITIR y la segunda repetición del mismo
-                    # objetivo nunca llegaba a la marca (test_episodic_targets..., red completa).
-                    self._cf = self._content(self._q[0][0], reg=self._q[2])
                     last = SAY; refresh = True
                 n_think = sum(1 for a in self._path if a not in (FOCUS, HOLD))
                 if self.credit == "percepcion" and wrong and (n_think > 1 or last != SAY):

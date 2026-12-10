@@ -143,6 +143,41 @@ def t_vision_cifar(semilla, tam):
     return _vision("cifar10", "depth3", semilla, tam["n"], tam["val"], tam["w"])
 
 
+@prueba(id="sin_etiquetas", area="percepción", que_mide="aprendizaje sin etiquetas: la red depth2 de L3 nombra 3 "
+        "imágenes por dígito y después observa 2000 sin etiqueta (Cortex.observe: STDP, rasgos nuevos, media de "
+        "las lecturas centradas y repaso); exactitud de la decisión en 1000 imágenes de validación (train[:10000], "
+        "que no se usa para nada más); `ganancia` = lo que sumó observar respecto de sólo las anclas, y `val_antes` "
+        "el orden inverso (observar y después nombrar)",
+        referencia="propia: exp_posterior.py orden (proyección 0.577 nombrando antes de observar sin el repaso, "
+                   "0.697 con el repaso al observar; README)", principal="val",
+        tam=dict(rapido=dict(k=3, obs=2000, val=1000), completo=dict(k=3, obs=2000, val=1000)),
+        costo_min=dict(rapido=1.5, completo=1.5))
+def t_sin_etiquetas(semilla, tam):
+    import copy
+    import numpy as np
+    import exp_integration as ei
+    import exp_posterior as P
+    from exp_vision import encoder
+    datos = ei.Digitos(10_000)                       # pre = train[:10000]: validación; train[10000:]: anclas y flujo
+    E = encoder()
+    net0 = ei.Vista(semilla).net
+    anclas = P._anclas(datos, semilla, tam["k"])
+    ev = np.random.default_rng(12_000 + semilla).choice(len(datos.y["pre"]), size=tam["val"], replace=False)
+
+    def nombrar(net):
+        for d, i in anclas:
+            net.forward(E(datos.X["train"][i])); net.teach(d)
+
+    def exactitud(net):
+        return float(np.mean([net.forward(E(datos.X["pre"][int(i)])) == int(datos.y["pre"][int(i)]) for i in ev]))
+    a = copy.deepcopy(net0); nombrar(a)
+    c = copy.deepcopy(net0); nombrar(c); P._observar(c, E, datos, semilla, tam["obs"])
+    b = net0; P._observar(b, E, datos, semilla, tam["obs"]); nombrar(b)
+    va, vc, vb = exactitud(a), exactitud(c), exactitud(b)
+    return dict(metricas=dict(val=vc, val_anclas=va, ganancia=vc - va, val_antes=vb,
+                              neuronas=float(c.stats()["neurons"])))
+
+
 # ---------------------------------------------------------------------- memoria y olvido
 def _datos_val():
     import exp_consolidation as K

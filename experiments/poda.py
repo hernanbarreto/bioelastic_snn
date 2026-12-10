@@ -188,6 +188,9 @@ ABLACIONES = {
                 "la decisión pasa a la fiabilidad de _calibrate como en c2", "bioelastic/cortex.py:25-28, 206-207, "
                 "526-540, 714-718, 1069-1071; experiments/exp_vision.py:43", lambda: _cortex(arbiter=0.0),
                 ["suma_mnist_3000", "vision_fashion", "anclas_L3_k3"], []),
+    "arbitro_c2": ("(medición, no ablación) c2 con el árbitro de depth2 (arbiter=0.01): ¿sirve un único default "
+                   "con árbitro?", "experiments/exp_continual.py:369-372", lambda: _cortex(arbiter=0.01),
+                   ["olvido_CD", "olvido_chainF"], ["split_cifar10_M200"]),
     "equiparticion": ("prior de equipartición en L3 (posterior.Equipartition)", "bioelastic/posterior.py:713-740",
                       _sin_equiparticion, ["anclas_L3_k3"], []),
     "prev_io": ("respuesta y recompensa previas como entrada (prev_io)", "bioelastic/thinker.py:666-668, 706, 1222-1242",
@@ -215,7 +218,8 @@ ABLACIONES = {
     "traj": ("imitación de la trayectoria entera en lo serial (serial traj=True)", "bioelastic/thinker.py:629-631, 786-790, 1016",
              _sin_traj, SER, []),
 }
-ORDEN = list(ABLACIONES)
+EXTRA = {"arbitro_c2"}                            # se corren a pedido (--ablaciones), no en la tanda
+ORDEN = [n for n in ABLACIONES if n not in EXTRA]
 
 
 def aplicar(nombre: str):
@@ -308,7 +312,7 @@ def informe(a, quiet=False) -> int:
     X = _est()
     base_et = X.preparar(a.base)["etiqueta"]
     res = {}
-    for nombre in ORDEN:
+    for nombre in ORDEN + sorted(EXTRA):
         que, donde, _, rap, comp = ABLACIONES[nombre]
         pr = {}
         for modo, lista in (("rapido", rap), ("completo", comp)):

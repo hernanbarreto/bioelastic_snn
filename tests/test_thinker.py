@@ -318,18 +318,21 @@ def test_composition_without_curriculum():
 
 def test_episodic_targets_are_not_consolidated_but_consistent_ones_are():
     """Marca y captura: un objetivo que cambia cada vez para el mismo contenido no se
-    escribe en el conocimiento; el mismo objetivo repetido, sí (a la segunda). Con la red completa el
-    control también responde con EMITIR (el eco de la pregunta): un error del eco es evidencia sobre el
-    conocimiento del contenido (regla "eco")."""
+    escribe en el conocimiento; el mismo objetivo repetido, sí. Con la red completa el control también
+    responde con EMITIR (el eco de la pregunta), y un error del eco no se acredita a nadie: la primera
+    repetición se va en el eco, la segunda marca y la tercera consolida (antes de la poda, la regla
+    "eco" lo acreditaba al conocimiento y consolidaba a la segunda)."""
     net = Thinker(16, seed=11)
     c = (np.array([3]), np.ones(1, dtype=np.float32))
     for t in (8, 9, 10, 11, 12, 13):                       # objetivos episódicos
         net.reset(); net.answer(3); net.feedback(target=t)
     assert net.say.layer.n == 0
     net.reset(); net.answer(3); net.feedback(target=7)
-    assert net.say.layer.n == 0                            # una vez: sólo la marca
+    assert net.say.layer.n == 0                            # una vez: nada
     net.reset(); net.answer(3); net.feedback(target=7)
-    assert net.say.peek(c) == 7                            # dos veces seguidas: se consolida
+    assert net.say.layer.n == 0                            # dos veces: sólo la marca
+    net.reset(); net.answer(3); net.feedback(target=7)
+    assert net.say.peek(c) == 7                            # tres veces seguidas: se consolida
 
 
 def test_search_only_returns_paths_a_reactive_control_can_follow():
