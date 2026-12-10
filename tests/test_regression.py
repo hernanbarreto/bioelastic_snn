@@ -406,7 +406,7 @@ def _compare(name: str, got: dict):
 # ítem, HABLAR fuera de lo serial, COPIAR y SEGUIR sólo con recuerdo) cambia thinker, regenerado con
 # autorización. Las reglas de crédito de las tareas de elección (agent/estabilidad3: cerrar, juicio_falla,
 # horizonte, sustituir, seguir, eco, en_curso) cambian thinker, regenerado con autorización.
-# La poda por ablación (agent/estabilidad7) cambia thinker al borrar cada mecanismo que no aporta (eco, ...):
+# La poda por ablación (agent/estabilidad7) cambia thinker al borrar cada mecanismo que no aporta (eco, en_curso, ...):
 # regenerado con autorización (regla de la poda: tests verdes y goldens regenerados si hace falta).
 # Ningún otro escenario cambia.
 
