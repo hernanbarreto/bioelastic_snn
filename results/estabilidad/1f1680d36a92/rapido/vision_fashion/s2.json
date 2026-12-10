@@ -1,0 +1,40 @@
+{
+ "version": 1,
+ "prueba": "vision_fashion",
+ "modo": "rapido",
+ "semilla": 2,
+ "commit": "1f1680d36a92",
+ "tam": {
+  "n": 10000,
+  "val": 2000,
+  "w": 1000
+ },
+ "metricas": {
+  "val": 0.89,
+  "prequential": 0.8622,
+  "rasgos": 256.0,
+  "neuronas": 2597.0,
+  "val_memory": 0.7915,
+  "val_proj": 0.885,
+  "val_local1": 0.8855
+ },
+ "ventanas": [
+  0.77,
+  0.825,
+  0.868,
+  0.88,
+  0.87,
+  0.89,
+  0.868,
+  0.881,
+  0.891,
+  0.879
+ ],
+ "extra": {},
+ "segundos": 79.67668414115906,
+ "cpu_segundos": 78.71714610800001,
+ "fecha": "2026-12-09 07:07:20",
+ "python": "3.13.18",
+ "numpy": "2.5.3",
+ "particion": "validación"
+}
