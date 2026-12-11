@@ -2,7 +2,7 @@
 
 Uso (siempre con nice -n 19 y un hilo):
     python experiments/exp_mundo.py fase1
-    python experiments/exp_mundo.py fase3 [--exp saciedad,falsa,gk,curiosidad,retro] [--semillas 0,1,2,3,4]
+    python experiments/exp_mundo.py fase3 [--exp saciedad,falsa,gk,miedo,curiosidad] [--semillas 0,1,2,3,4]
     python experiments/exp_mundo.py fase4_minima
     python experiments/exp_mundo.py fase4 ...        (corrida larga: NO lanzar sin coordinar el CPU)
 
@@ -523,52 +523,14 @@ def exp_curiosidad(semilla: int, pasos: int = 8000, modo: str = "progreso") -> d
 
 
 # ---------------------------------------------------------------- consolidación retroactiva
-def _pesos(red, parte="w"):
-    """Sinapsis específicas de la señal 1: de esa entrada a la capa oculta (su captura depende
-    de las proteínas de la neurona postsináptica, es decir, del ensamble activo)."""
-    return getattr(red.W_in, parte)[:, IDX_SENAL + 1].copy()
-
-
-def exp_retro(semilla: int, demora_fuerte: int = 40, retencion: int = 1500) -> dict:
-    """Retención = fracción de la huella del evento débil que pasó al peso tardío (permanente):
-    proyección del cambio del peso tardío de las sinapsis señal 1 -> oculta sobre el cambio
-    temprano que dejó el evento débil. Esas sinapsis sólo cambian su peso tardío por captura de su
-    marca, así que la medida no se contamina con la deriva de los pesos previos (la medida sobre el
-    peso total se reporta aparte como 'retencion_peso_total')."""
-    out = {}
-    for cond in ("control", "fuerte_mismo_ctx", "fuerte_otro_ctx"):
-        v = Vida(semilla, cfg=config(amenaza=False))
-        v.m.contexto = 0
-        v.paso(DESARROLLO)
-        w0, l0 = _pesos(v.ag.red), _pesos(v.ag.red, "tardio")
-        for _ in range(3):                       # evento débil: señal 1 con un pago chico, 3 veces
-            v.m.senal_global[1] = 1.0
-            v.paso(3)
-            v.m.pagar(v.i, 0.02)
-            v.paso(2)
-            v.m.senal_global[1] = 0.0
-            v.paso(5)
-        d_debil = _pesos(v.ag.red) - w0
-        n2 = float(d_debil @ d_debil)
-        l_debil = float((_pesos(v.ag.red, "tardio") - l0) @ d_debil / n2) if n2 > 0 else None
-        v.paso(demora_fuerte)
-        if cond != "control":
-            if cond == "fuerte_otro_ctx":
-                v.m.contexto = 1
-                v.paso(5)
-            v.m.choque(v.i, 0.2)
-            v.paso(5)
-            v.m.contexto = 0
-        v.paso(retencion)
-        ret = float((_pesos(v.ag.red, "tardio") - l0) @ d_debil / n2) if n2 > 0 else None
-        tot = float((_pesos(v.ag.red) - w0) @ d_debil / n2) if n2 > 0 else None
-        out[cond] = {"norma_cambio_debil": n2 ** 0.5, "tardio_tras_debil": l_debil, "retencion": ret,
-                     "retencion_peso_total": tot, "vivio": v.viva}
-    return out
+# La consolidación retroactiva (exp_retro) midió el marcado y captura del aprendiz; el mecanismo se
+# borró el 11 dic por la regla fijada en criterios_fase3c.json (ver el registro negativo del README).
+# Sus resultados quedan en results/mundo/f3*_retro_*.json; el protocolo está en la historia de git
+# (commit 68e27fc).
 
 
 EXPERIMENTOS = {"saciedad": exp_saciedad, "falsa": exp_falsa, "gk": exp_gk, "miedo": exp_miedo,
-                "curiosidad": exp_curiosidad, "retro": exp_retro,
+                "curiosidad": exp_curiosidad,
                 "curiosidad_error": lambda s: exp_curiosidad(s, modo="error")}
 
 
@@ -684,6 +646,13 @@ def main():
     sem = tuple(int(x) for x in a.semillas.split(","))
     if a.cmd == "fase1":
         fase1(sem)
+    elif a.cmd == "criterios_c":
+        _guardar("criterios_fase3c", {
+            "prefijo": "f3c", "experimento": "retro",
+            "cambio": "sólo la LTP hebbiana marca; la normalización de Oja no (diagnóstico: en las semillas 1, 3 y 10 de f3b la retención negativa venía de marcas hebbianas capturadas: -0.95, -1.59, -1.01)",
+            "semillas": "0 en adelante hasta 8 o más evaluables (todas las condiciones vivas)",
+            "reglas_de_fracaso": CRITERIOS["retro"],
+            "regla_final": "por semilla evaluable, 'retiene' si retención(fuerte, mismo contexto) > 0 y retención(fuerte, mismo contexto) - retención(control) >= 0.1; si 'retiene' no ocurre en más de la mitad de las evaluables, el marcado y captura se borra del aprendiz y va al registro negativo"})
     elif a.cmd == "criterios_b":
         _guardar("criterios_fase3b", {"semillas_finales": [0, 1, 2, 3, 4], "semillas_piloto": "100+",
                                       "prefijo": "f3b", "reglas_de_fracaso": CRITERIOS, "cambios": CAMBIOS_B})

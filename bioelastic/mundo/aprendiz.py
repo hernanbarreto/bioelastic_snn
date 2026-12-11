@@ -1,7 +1,6 @@
 """Aprendiz mínimo: neuronas LIF con trazas y una regla local de tres factores.
 
-    peso = tardío + temprano
-    Δtemprano = η · ganancia · tercer_factor · elegibilidad        (sólo si |Δ| >= resolución)
+    Δw = η · ganancia · tercer_factor · elegibilidad        (sólo si |Δ| >= resolución)
     elegibilidad = traza local pre x post (la sinapsis no sabe nada más)
 
 Capa oculta: LIF estocástica con umbral adaptativo (plasticidad intrínseca hacia una tasa objetivo)
@@ -10,13 +9,11 @@ y un sesgo fijo de contexto que asigna ensambles distintos a A y B (remapeo). El
 Salidas: un actor (6 neuronas de acción, elegibilidad (elegida - probabilidad) x presináptica) y un
 crítico (elegibilidad = presináptica), ambos leyendo [entrada, traza oculta].
 
-Marcado y captura (Redondo y Morris 2011): todo cambio (de tres factores o hebbiano) va al peso
-temprano, que decae, y deja en la sinapsis una marca con su huella firmada (la marca decae); la
-captura convierte en tardía esa huella, no lo que el peso temprano haga después. Capa oculta escasa
-(k-WTA, inhibición tipo PV) con ensambles separados por el contexto. Las proteínas de plasticidad (PRP) se sintetizan sólo
-cuando la relevancia supera un umbral, en las neuronas activas en ese momento (por eso la captura
-depende del ensamble, y del contexto). Una sinapsis marcada en una neurona con PRP convierte su
-cambio temprano en tardío, aunque la marca se haya puesto antes del evento relevante.
+Capa oculta escasa (k-WTA, inhibición tipo PV) con ensambles separados por el contexto.
+
+Marcado y captura (Redondo y Morris 2011) estuvo aquí y se borró el 11 dic por la regla fijada antes
+de medir: con 8 semillas evaluables el evento relevante dejó retención sobre el control sólo en 3
+(ver el registro negativo del README).
 
 El gasto se cuenta aquí: spikes emitidos y sinapsis efectivamente modificadas. El mundo lo cobra.
 
@@ -25,7 +22,6 @@ implementar la misma):
     percibir(x, ctx) -> V            calcula la actividad y el valor del estado
     aprender(delta, ganancia)        aplica el tercer factor a las elegibilidades acumuladas
     actuar(sesgo, temperatura) -> a  elige y actualiza las elegibilidades
-    consolidar(exceso_relevancia)    síntesis de PRP, captura y decaimiento
     actividad() -> (spikes, sinapsis)
 """
 from __future__ import annotations
@@ -45,21 +41,15 @@ class AprendizTresFactores:
 
     def actuar(self, sesgo: np.ndarray, temperatura: float) -> int: ...
 
-    def consolidar(self, exceso: float) -> None: ...
-
     def actividad(self) -> tuple[int, int]: ...
 
 
 class _Plastica:
-    """Matriz de pesos con parte temprana, tardía, marca y elegibilidad. `w` = tardío + temprano
-    se mantiene al día en cada cambio."""
+    """Matriz de pesos con su elegibilidad."""
 
-    __slots__ = ("tardio", "temprano", "marca", "eleg", "w")
+    __slots__ = ("eleg", "w")
 
     def __init__(self, w0: np.ndarray):
-        self.tardio = w0.copy()
-        self.temprano = np.zeros_like(w0)
-        self.marca = np.zeros_like(w0)
         self.eleg = np.zeros_like(w0)
         self.w = w0.copy()
 
@@ -94,15 +84,12 @@ class AprendizLIF(AprendizTresFactores):
         self.s = np.zeros(n_oculta)
         self.p = np.zeros(n_oculta)
         self.phi = np.zeros(nf)
-        self.prp = np.zeros(nf)            # PRP por unidad (entrada u oculta)
         self.e_post = np.zeros(n_oculta)
         self.e_pre = np.zeros(n_entrada)
         self.pi = np.ones(n_acciones) / n_acciones
         self.valor = 0.0
         self._spk = 0
         self._syn = 0
-        self._paso = 0
-        self.cada = 10                     # la consolidación (lenta) se integra cada 10 pasos
         self.leak = 0.6
         self.ruido = 0.25
 
@@ -143,18 +130,14 @@ class AprendizLIF(AprendizTresFactores):
         return float(self.w_c.w[0] @ phi)
 
     def _aplicar(self, M: _Plastica, d: np.ndarray):
-        """Cambio sináptico: va al peso temprano y deja una marca con la huella firmada
-        de ese cambio (lo que se capturará es la huella del momento, no lo que el peso temprano
-        haga después)."""
+        """Cambio sináptico de tres factores (contado como gasto si supera la resolución)."""
         if self.congelado:
             return
         m = np.abs(d) >= self.resolucion
         n = int(m.sum())
         if n:
             d = d * m
-            M.temprano += d
             M.w += d
-            M.marca += d
             self._syn += n
 
     def aprender(self, delta: float, ganancia: float) -> None:
@@ -201,36 +184,9 @@ class AprendizLIF(AprendizTresFactores):
                 d = g.hebb * 10.0 * (self.xn[None, :] - y[:, None] * wa)
                 m = np.abs(d) >= self.resolucion
                 d *= m
-                M.temprano[act] += d          # la LTP hebbiana también marca (con su huella)
                 M.w[act] += d
-                M.marca[act] += d
                 self._syn += int(m.sum())
         return a
-
-    def consolidar(self, exceso: float) -> None:
-        g = self.g
-        self.prp *= np.exp(-1.0 / g.tau_prp)
-        if exceso > 0:
-            act = np.clip(self.phi, 0.0, 1.0)
-            self.prp = np.minimum(self.prp + exceso * act, 1.0)
-        self._paso += 1
-        if self._paso % self.cada:
-            return
-        k = self.cada
-        de = np.exp(-k / g.tau_temprano)
-        dm = np.exp(-k / g.tau_marca)
-        kap = min(1.0, g.captura * k)
-        q_out = self.prp[None, :]                       # lectura: PRP del ensamble presináptico
-        q_in = self.prp[self.n_entrada:, None]          # oculta: PRP de la neurona postsináptica
-        for M, q in ((self.w_c, q_out), (self.W_a, q_out), (self.W_in, q_in)):
-            if kap > 0:
-                tr = kap * q * M.marca                     # se captura la huella marcada
-                M.tardio += tr
-                M.temprano -= tr
-                M.marca -= tr
-            M.w -= M.temprano * (1.0 - de)
-            M.temprano *= de
-            M.marca *= dm
 
     def actividad(self) -> tuple[int, int]:
         return self._spk, self._syn

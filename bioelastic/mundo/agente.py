@@ -254,7 +254,6 @@ class Agente:
             self.red.aprender(self.delta, s.ganancia)
         self.V_prev = V
         a = self.red.actuar(self._sesgo(o, s, k), s.temperatura)
-        self.red.consolidar(s.exceso)
         if o.recuerdo.any():
             resp = int(np.argmax(o.recuerdo))
         else:
