@@ -212,7 +212,8 @@ def measure(variants: dict, seeds, data, split: str, tag: str, phases=None) -> l
             if phases is JOINT:                               # conjunto: las mismas clases que CD
                 _SETS["old"], _SETS["new"] = OLD, NEW
             if phases is JOINT_CHAIN:                         # conjunto de chainF: la primera y la última
-                    row = cached(key, lambda: row_of(name, spec, sched, seed, run(spec, seed, data, sched, phases=phases)))
+                _SETS["old"], _SETS["new"] = (12,), (13,)
+            row = cached(key, lambda: row_of(name, spec, sched, seed, run(spec, seed, data, sched, phases=phases)))
             rows.append(row)
             print(f"[{tag}] {name} s{seed} {split}: " + " ".join(
                 f"{k}={row[k]:.3f}" for k in ("all", "old", "slow_old", "e5749_slow_old", "e5750_slow_old",
