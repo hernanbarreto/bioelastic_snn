@@ -93,6 +93,10 @@ pub struct Net {
     pub cout_idx: *mut *mut c_int,
     pub cin_ptr: *mut *mut c_int,
     pub cin_idx: *mut *mut c_int,
+    /// Plasticidad heterosináptica de suma cero (1) en W: en cada evento postsináptico, el cambio
+    /// de cada sinapsis usa la traza presináptica menos su media sobre las sinapsis de esa
+    /// neurona, así la suma de los pesos de entrada no deriva (0: regla original).
+    pub hetero: c_int,
 }
 
 /// Conectividad local de una capa.
@@ -140,6 +144,7 @@ pub struct Params {
     pub eta_v: f32,
     pub stp: bool,
     pub learn_from: usize,
+    pub hetero: bool,
 }
 
 /// Estado de una capa: slices sobre los arrays de numpy (o vacíos donde el núcleo no los usa).
@@ -608,6 +613,16 @@ fn steps<A: Azar>(ly: &mut [Layer], p: &Params, rng: &mut A, x: &[f32], label: i
             let (n, ml, uu) = (y.n, y.m, y.units());
             let xp = &s.xb[l - 1][..up];
             let wt = &mut y.wt[..up * uu];
+            // media de la traza presináptica (heterosináptica, red densa): una vez por paso
+            let xm_densa = if p.hetero && y.conn.cin_ptr.is_empty() && y.conn.mask.is_none() {
+                let mut a = 0.0f32;
+                for &v in xp.iter() {
+                    a += v;
+                }
+                a / up as f32
+            } else {
+                0.0
+            };
             for &i in &s.ev[l] {
                 let v = i / ml;
                 assert!(v < uu);
@@ -615,18 +630,39 @@ fn steps<A: Azar>(ly: &mut [Layer], p: &Params, rng: &mut A, x: &[f32], label: i
                 if !y.conn.cin_ptr.is_empty() {
                     // sólo las sinapsis existentes (mismo orden de j que la máscara)
                     let (a0, a1) = (y.conn.cin_ptr[v] as usize, y.conn.cin_ptr[v + 1] as usize);
+                    let xm = if p.hetero {
+                        let mut a = 0.0f32;
+                        for &j in &y.conn.cin_idx[a0..a1] {
+                            a += xp[j as usize];
+                        }
+                        a / (a1 - a0).max(1) as f32
+                    } else {
+                        0.0
+                    };
                     for &j in &y.conn.cin_idx[a0..a1] {
                         let j = j as usize;
-                        wt[j * uu + v] += d * xp[j];
+                        wt[j * uu + v] += d * (xp[j] - xm);
                         if p.decay > 0.0 {
                             wt[j * uu + v] *= 1.0 - p.decay / ml as f32;
                         }
                     }
                 } else if let Some(mk) = y.conn.mask {
                     // densa con las sinapsis ausentes congeladas en 0 (referencia de la local)
+                    let xm = if p.hetero {
+                        let (mut a, mut k) = (0.0f32, 0usize);
+                        for j in 0..up {
+                            if mk[j * uu + v] != 0 {
+                                a += xp[j];
+                                k += 1;
+                            }
+                        }
+                        a / k.max(1) as f32
+                    } else {
+                        0.0
+                    };
                     for j in 0..up {
                         if mk[j * uu + v] != 0 {
-                            wt[j * uu + v] += d * xp[j];
+                            wt[j * uu + v] += d * (xp[j] - xm);
                         }
                     }
                     if p.decay > 0.0 {
@@ -634,6 +670,15 @@ fn steps<A: Azar>(ly: &mut [Layer], p: &Params, rng: &mut A, x: &[f32], label: i
                             if mk[j * uu + v] != 0 {
                                 wt[j * uu + v] *= 1.0 - p.decay / ml as f32;
                             }
+                        }
+                    }
+                } else if p.hetero {
+                    for j in 0..up {
+                        wt[j * uu + v] += d * (xp[j] - xm_densa);
+                    }
+                    if p.decay > 0.0 {
+                        for row in wt.chunks_exact_mut(uu) {
+                            row[v] *= 1.0 - p.decay / ml as f32;
                         }
                     }
                 } else {
@@ -839,6 +884,7 @@ unsafe fn run_con(net: *mut Net, x: *const f32, label: c_int, classes: c_int, le
         eta_v: nt.eta_v,
         stp: nt.stp != 0,
         learn_from: nt.learn_from.max(0) as usize,
+        hetero: nt.hetero != 0,
     };
     let xs = std::slice::from_raw_parts(x, nn[0] as usize);
     if contador {
@@ -883,7 +929,7 @@ pub unsafe extern "C" fn seed_xorshift(net: *mut Net, s: u64) {
 #[no_mangle]
 pub unsafe extern "C" fn nucleo_layout(out: *mut u64, cap: c_int) -> c_int {
     use std::mem::offset_of;
-    let v: [usize; 64] = [
+    let v: [usize; 65] = [
         std::mem::size_of::<Net>(),
         offset_of!(Net, l), offset_of!(Net, t), offset_of!(Net, n), offset_of!(Net, m),
         offset_of!(Net, wt), offset_of!(Net, yt), offset_of!(Net, st), offset_of!(Net, bias),
@@ -900,7 +946,7 @@ pub unsafe extern "C" fn nucleo_layout(out: *mut u64, cap: c_int) -> c_int {
         offset_of!(Net, noise), offset_of!(Net, fb_learn), offset_of!(Net, graded), offset_of!(Net, gnorm),
         offset_of!(Net, eta_v), offset_of!(Net, avar), offset_of!(Net, stp), offset_of!(Net, learn_from),
         offset_of!(Net, rng), offset_of!(Net, mask), offset_of!(Net, cout_ptr), offset_of!(Net, cout_idx),
-        offset_of!(Net, cin_ptr), offset_of!(Net, cin_idx), 0,
+        offset_of!(Net, cin_ptr), offset_of!(Net, cin_idx), offset_of!(Net, hetero), 0,
     ];
     let k = v.len() - 1;
     for (i, &x) in v[..k].iter().enumerate().take(cap.max(0) as usize) {

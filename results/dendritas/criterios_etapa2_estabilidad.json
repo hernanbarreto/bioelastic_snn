@@ -1,0 +1,10 @@
+{
+ "fecha": "2026-12-12",
+ "problema": "Con meseta graduada K 3 + gnorm la tasa media de la capa sube 21 % (MNIST) y 33 % (Fashion) entre el primer y el último 10 % del flujo; la condición de estabilidad de la etapa 2 no se cumple.",
+ "diagnostico": "Fashion, semilla 0, trazas cada 5 000 ejemplos (results/dendritas/e2deriva_*). En todas las variantes el peso PV crece de 1.5 a 19-29 y, sin meseta, el sesgo intrínseco de 0.3 a 3.6: los dos homeostatos persiguen la misma tasa objetivo con signo opuesto y derivan juntos. Con la meseta, la media de W pasa de negativa (-0.048 sin meseta) a positiva (+0.0045 con K 3 + gnorm): la plasticidad deja una componente neta de LTP sobre la dirección media de la entrada, y la tasa sube de 3.9 a 5.3 aunque la fracción de ráfagas se mantiene en 0.300.",
+ "hipotesis": "La deriva es la componente de modo común de la regla (el cambio de pesos proyectado sobre la media de la entrada). Una plasticidad heterosináptica de suma cero por neurona (la traza presináptica centrada en su media sobre las sinapsis de la neurona) la elimina sin tocar la componente informativa.",
+ "correccion": "hetero = 1 (nucleo/src/lib.rs), única corrección; ablación: la misma red con hetero = 0.",
+ "criterio_estabilidad": "razón de tasas (último 10 % / primer 10 % del flujo) en [0.9, 1.1] en 10 de 10 semillas, en MNIST y Fashion",
+ "criterio_rendimiento": "con hetero = 1 se mantiene el criterio de la etapa 2 (supera al reservorio del mismo tamaño en 10 de 10 con IC 95 % > 0; spikes <= 2 veces la regla sin meseta)",
+ "protocolo": "el de criterios_etapa2.json; semilla 0 como piloto de la traza, semillas 0 a 9 de medición"
+}

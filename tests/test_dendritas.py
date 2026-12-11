@@ -228,3 +228,21 @@ def test_full_mask_equals_dense():
         res = [net.step(r.random(20).astype(np.float32), int(r.integers(3))).copy() for _ in range(10)]
         out.append((np.array(res), net.W[1].copy()))
     assert np.array_equal(out[0][0], out[1][0]) and np.array_equal(out[0][1], out[1][1])
+
+
+@pytest.mark.parametrize("local", [False, True])
+def test_hetero_keeps_input_weight_sum(local):
+    """Con plasticidad heterosináptica de suma cero, la suma de los pesos de entrada de cada
+    neurona de la capa plástica no cambia al aprender (dentro del redondeo)."""
+    rng = np.random.default_rng(0)
+    conn = [_local_mask(20, 12, 6, rng), None] if local else None
+    net = DendriticNet([20, 12, 6], 3, Params(T=40, hetero=1), seed=2, conn=conn)
+    s0 = net.W[1].sum(0).copy()
+    r = np.random.default_rng(1)
+    W0 = net.W[1].copy()
+    for _ in range(20):
+        net.step(r.random(20).astype(np.float32), int(r.integers(3)))
+    assert not np.array_equal(W0, net.W[1])
+    np.testing.assert_allclose(net.W[1].sum(0), s0, atol=1e-4)
+    if local:
+        assert np.all(net.W[1][~conn[0]] == 0)
