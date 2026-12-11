@@ -1,0 +1,15 @@
+{
+ "data": "mnist",
+ "model": "hebb",
+ "seed": 9,
+ "kw": {},
+ "H": 300,
+ "synapses": 235200,
+ "probe": 0.733,
+ "probe_noise": 0.6936,
+ "val_acc": null,
+ "dim": 11.924566910451174,
+ "spikes_per_inference": null,
+ "rate_drift": null,
+ "seconds": 7.5
+}

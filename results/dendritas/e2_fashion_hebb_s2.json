@@ -1,0 +1,15 @@
+{
+ "data": "fashion",
+ "model": "hebb",
+ "seed": 2,
+ "kw": {},
+ "H": 300,
+ "synapses": 235200,
+ "probe": 0.608,
+ "probe_noise": 0.5854,
+ "val_acc": null,
+ "dim": 5.157769959126331,
+ "spikes_per_inference": null,
+ "rate_drift": null,
+ "seconds": 6.3
+}

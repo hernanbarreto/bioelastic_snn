@@ -1,0 +1,21 @@
+{
+ "data": "mnist",
+ "model": "spk",
+ "seed": 2,
+ "kw": {
+  "eta": 0.0005,
+  "eta_out": 0.0005,
+  "T": 100,
+  "graded": 3,
+  "gnorm": 1
+ },
+ "H": 300,
+ "synapses": 235200,
+ "probe": 0.9282,
+ "probe_noise": 0.9126,
+ "val_acc": 0.9256,
+ "dim": 6.797166171149024,
+ "spikes_per_inference": 3230.7277971191406,
+ "rate_drift": 1.2093410697264562,
+ "seconds": 227.4
+}

@@ -174,7 +174,7 @@ def resumen(data, kw_spk, kw_base):
     tag = lambda kw: "_".join(f"{k}{v}" for k, v in sorted(_kw(kw).items()))
     def L(m, t):
         R = {}
-        for f in glob.glob(str(OUT / f"e2_{data}_{m}" + (f"_{t}" if t else "") + "_s*.json")):
+        for f in glob.glob(str(OUT / (f"e2_{data}_{m}" + (f"_{t}" if t else "") + "_s*.json"))):
             r = json.loads(Path(f).read_text()); R[r["seed"]] = r
         return R
     spk, res, base, hebb = L("spk", tag(kw_spk)), L("spk_res", tag(kw_spk)), L("spk", tag(kw_base)), L("hebb", "")
