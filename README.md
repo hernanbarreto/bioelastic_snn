@@ -103,7 +103,7 @@ estructura es su punto fijo.
 - **Un lazo con el mundo.** Aprender prediciendo las consecuencias de las propias acciones, con
   copia eferente ([Held y Hein 1963](https://doi.org/10.1037/h0040546), [Keller 2012](https://doi.org/10.1016/j.neuron.2012.03.040)).
 
-**5. Motivaciones, cuerpo, evolución y desafíos.**
+**5. Motivaciones, evolución y desafíos.**
 - El cerebro no recibe la recompensa: **la fabrica** a partir de un cuerpo que no puede escribir.
   - La recompensa es acercarse al equilibrio interno, con techo en lo que falta
     ([Keramati y Gutkin 2014](https://elifesciences.org/articles/04811)). Así la saciedad evita que se engañe a sí mismo.
@@ -186,17 +186,55 @@ experiencia subjetiva.
   - **Al despertar:** evocación espaciada. Un episodio se libera del índice solo tras dos
     evocaciones exitosas separadas por un sueño.
 
+**8. Mente igual, interfaces distintas** (decisión de Hernán, 10 de diciembre).
+- Los sentidos y los órganos son la interfaz de un cerebro con el mundo **físico**:
+  - oír y ver para entender el entorno y detectar peligros;
+  - el gusto para saber qué se ingiere;
+  - los órganos para procesar el alimento y el oxígeno;
+  - el tacto para manipular con precisión.
+- Esta red vive en un mundo **digital**. Su mente sigue los mismos principios, pero sus interfaces
+  son otras:
+  - **Sentidos:** sus canales de entrada, como imágenes, sonido, texto o números, cada uno con
+    su codificador.
+  - **«Gusto»:** saber si lo que recibe la nutre, es decir, si una fuente paga o engaña.
+  - **«Órganos»:** la gestión de sus propios recursos, que son la energía de cómputo, la memoria y
+    la reorganización.
+  - **Manos:** sus salidas, es decir, qué responde, a qué atiende y qué pregunta.
+- **No se copia el cuerpo humano.** Se conserva su función: variables vitales que la red no puede
+  escribir, actos con consecuencias, y la evolución sobre reglas e impulsos.
+- **Respaldo:** la misma corteza procesa la entrada que le llegue. En hurones con la vía visual
+  desviada a la corteza auditiva, esta aprende a ver ([Sharma, Angelucci y Sur 2000](https://doi.org/10.1038/35009043)). En
+  ciegos, la corteza visual procesa lenguaje ([Bedny et al. 2011](https://doi.org/10.1073/pnas.1014818108)).
+
 ### Filtro de diseño
 
 Todo mecanismo debe cumplir las cinco a la vez. Si viola una, no entra aunque pase una prueba.
 
 1. Cada neurona usa solo información local: no hay error global.
 2. Pagar por spike: casi siempre en silencio.
-3. Sin etiquetas: aprende prediciendo y por las consecuencias de sus actos y de su cuerpo.
+3. Sin etiquetas: aprende prediciendo y por las consecuencias de sus actos sobre sus propios recursos.
 4. Lo que se diseña son reglas, impulsos y calendario, no la red adulta.
 5. Aprende toda la vida sin borrar lo anterior, reorganizando.
 
 Además, todo mecanismo debe ganarle a un **reservorio al azar del mismo tamaño**.
+
+**Principio de Hernán:** nada permanece en la arquitectura porque alguien decidió incorporarlo:
+todo se gana su lugar con evidencia, y lo que no la tiene se borra. Los fracasos se celebran igual
+que los aciertos, porque saber que algo no funciona vale tanto como saber que sí. Cada resultado
+negativo queda registrado abajo con su causa.
+
+### Registro de resultados negativos
+
+| Fecha | Qué se probó | Qué pasó | Causa |
+|---|---|---|---|
+| 4 dic | Área visual SoftHebb | Con ruido cae muy por debajo de la base: CIFAR 0.361 contra 0.457 | El diccionario no converge en una pasada: SNR 0.68 contra 1.59 |
+| 8 dic | Silencio de la causa vieja (F13) | La semilla 11 cae de 0.885 a 0.58 | Ver la sección de la batería de estabilidad |
+| 10 dic | Reglas de crédito `eco` y `en_curso` | No aportan nada medible: borradas | Resultados idénticos bit a bit sin ellas |
+| 10 dic | Compuerta `gate` encendida por defecto | La transitiva_7 cae de 0.978 a 0.436 en las 5 semillas | Cambia cómo entran las elecciones en todo el Thinker; se borra del código |
+| 10 dic | Prueba de Harlow (aprender a aprender) | Da 0.0 desde 2580101 | Se midió sin compuerta: los dos objetos llegan juntos al foco y EMITIR solo responde con uno. Queda como regresión conocida y como guarda en la batería |
+| 11 dic | Sueño en bloque de la red actual | El +0.09 de f5 no se reproduce en main; justo después de dormir, el sistema lento baja | f5 se midió con una versión vieja de la red, y el escenario CD ya está en el techo del entrenamiento conjunto |
+| 11 dic | Profundidad de la red actual | Cada área pierde información: V1 88.1, V2 85.6, V3 77.3 en 5 semillas | Punto de partida del experimento `agent/dendritas` |
+| 11 dic | Regla de ráfagas sin compuerta postsináptica | No resuelve la paridad de 4 bits | Las neuronas saturadas siguen aprendiendo; se corrige con una SST local que deriva el apical según la tasa propia |
 
 ### Arquitectura objetivo
 
@@ -205,7 +243,7 @@ flowchart TB
     EV["Evolución: se heredan reglas e impulsos, nunca conexiones"] --> G["Genoma compacto<br/>reglas de plasticidad · impulsos · calendario"]
     G --> V
     subgraph V["Una vida"]
-        M["Mundo con desafíos que cambian"] <--> C["Cuerpo: energía, dolor, amenaza"]
+        M["Mundo digital con desafíos que cambian<br/>fuentes de datos y problemas"] <--> C["Interfaces digitales y recursos propios<br/>energía de cómputo · memoria"]
         C --> N["Neuromoduladores: recompensa, sorpresa, incertidumbre"]
         M --> R["Corteza: columna repetida de neuronas de dos compartimentos<br/>ráfaga · inhibición PV/SST/VIP"]
         R <--> T["Tálamo: enruta y sostiene"]
@@ -224,7 +262,7 @@ flowchart TB
 | Rama | Qué prueba | Fracaso fijado antes de medir |
 |---|---|---|
 | `agent/dendritas` | Con neuronas de dos compartimentos y plasticidad por ráfaga, ¿la tercera capa suma con aprendizaje local y online? Fases: reproducir la falla actual, implementar, XOR y paridad, Fashion con 5 semillas, y después sin etiquetas. | 3 capas no superan a 1 por más que el desvío en las 5 semillas, o no superan al reservorio, o dependen de ajuste fino. |
-| `agent/mundo` | Mundo con cuerpo, energía acoplada al gasto real de la red, comida falsa, amenaza, contextos, ruido y tasa de cambio ajustable. Señales internas como tercer factor. Evolución de genomas con desafíos que coevolucionan. | Torpor, persistencia de la comida falsa, sin renovación del miedo, quedarse en el ruido, plasticidad que evoluciona a 0, estancamiento. |
+| `agent/mundo` | Mundo digital sin cuerpo físico: la energía de cómputo baja con cada spike y cada cambio de sinapsis, y el mundo paga por predecir bien y responder útil. Hay fuentes que parecen informativas y no pagan, datos engañosos que pagan al principio y dañan después, señales de pérdida, competidores, contextos, una fuente de ruido y una tasa de cambio ajustable. Señales internas como tercer factor. Evolución de genomas con desafíos que coevolucionan. | Torpor, persistencia de la comida falsa, sin renovación del miedo, quedarse en el ruido, plasticidad que evoluciona a 0, estancamiento. |
 | `agent/sueno` | Sueño que hace algo que la vigilia no hace, sobre el escenario CD de la red actual: A despierto, B bloque con la evaluación a distancia fija del sueño, C con escalado selectivo, D con liberación por evocación espaciada, E con desaprendizaje desde ruido. Más una tarea de regla oculta tipo Wagner. | `slow_old` no supera a A + 0.05 con `all` ≥ A y p99 ≤ 2× A; o C, D y E no suman sobre B; o el insight no difiere del control despierto. Si falla, el sueño de la red actual se borra. |
 | `agent/estabilidad7` | Poda por ablación de la red actual, que queda como **vara de comparación**. | Ver la sección de la poda. |
 
