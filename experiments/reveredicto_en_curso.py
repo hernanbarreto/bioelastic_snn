@@ -88,9 +88,11 @@ def informe() -> int:
                 ref = {k: v for k, v in json.loads(f.read_text())["metricas"].items() if not k.startswith("ms_")}
                 control[f"{prueba}/s{s}"] = ref == {k: v for k, v in b["metricas"].items() if not k.startswith("ms_")}
     empeora = [p for p, r in res.items() if r["estado"] == "empeora"]
-    dec = ("pendiente" if pend else ("se restaura" if empeora else "queda borrado"))
+    # como poda.py (paso 4): si una prueba empeora, la decisión ya está y el resto no se mide
+    dec = "se restaura" if empeora else ("pendiente" if pend else "queda borrado")
     out = dict(criterio="results/poda/criterios_en_curso.json", A=base, B=et, decision=dec, empeoran=empeora,
-               pendientes=pend, control_B_igual_a_265ff0f=control, pruebas=res)
+               pendientes=pend, nota=("pruebas sin medir completas: la decisión ya estaba (poda.py, paso 4)"
+                                      if empeora and pend else ""), control_B_igual_a_265ff0f=control, pruebas=res)
     SALIDA.write_text(json.dumps(out, ensure_ascii=False, indent=1, default=float) + "\n")
     print(f"decisión: {dec}; empeoran: {empeora}; pendientes: {pend}")
     print(f"control B = 265ff0f: {sum(control.values())}/{len(control)} iguales")
