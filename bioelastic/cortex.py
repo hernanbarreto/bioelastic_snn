@@ -134,6 +134,7 @@ class Cortex:
                  sleep_scope: str = "proj", sleep_prune: float = 0.0, sleep_release: float = 0.0,
                  sleep_keep: int = 10, replay_contrast: bool = False, sleep_focus: str = "uniform",
                  sleep_release_check: str = "margin", cause_slow: bool = True,
+                 sleep_scale: float = 0.0, sleep_spare: float = 0.8, sleep_probe: int = 160,
                  seed: int = 0, workers: int = 1, homeostasis: float = 0.0,
                  metacog: dict | None = None, hypercorrection: float = 0.0,
                  hypercorrection_mode: str = "confianza", neuromod: dict | None = None,
@@ -329,6 +330,14 @@ class Cortex:
         # "redundant": un episodio sólo deja el almacén si, además, los demás recuerdos del
         # almacén lo siguen reconociendo con su etiqueta (no se pierde lo único que lo cubría).
         self.sleep_focus = sleep_focus; self.sleep_release_check = sleep_release_check
+        # Escalado selectivo en lazo cerrado (ver `_selective_scaling`): tope de lambda por
+        # sueño (0 = apagado), percentil desde el que se respeta una sinapsis y tamaño de la sonda.
+        self.sleep_scale = float(sleep_scale); self.sleep_spare = float(sleep_spare)
+        self.sleep_probe = int(sleep_probe)
+        if self.sleep_scale > 0.0:
+            self._config.update(sleep_scale=self.sleep_scale, sleep_spare=self.sleep_spare,
+                                sleep_probe=self.sleep_probe)
+        self.scale_lambda = []                                # lambda medio de cada sueño (diagnóstico)
         # Con un área que infiere causas latentes: lo que ella protege (causa nueva junto a
         # un recuerdo dormido) tampoco se deprime en el sistema lento.
         self.cause_slow = bool(cause_slow)
@@ -1190,6 +1199,8 @@ class Cortex:
         self.sleeping = False; self.sleeps += 1
         if self.schema_frozen > 0 and self.proj is not None:
             self._freeze()                                    # lo consolidado en el sueño
+        if self.sleep_scale > 0.0 and self.proj is not None:
+            self._selective_scaling()
         d = self.sleep_downscale
         if d > 0.0:
             f = np.float32(1.0 - d)
@@ -1198,7 +1209,7 @@ class Cortex:
             if self.sleep_scope == "all":
                 for h in self.heads:
                     h.readout.W[:, :h.readout.n] *= f
-        if self.sleep_prune > 0.0 and self.proj is not None:
+        if self.sleep_prune > 0.0 and self.proj is not None and self.sleep_scale <= 0.0:
             W = self.proj.W[:, :self.proj.n]
             thr = self.sleep_prune * float(np.abs(W).max()) if W.size else 0.0
             small = (np.abs(W) < thr) & (W != 0.0)
@@ -1209,6 +1220,95 @@ class Cortex:
             self._release(store)
         if store is not None:
             self._created_at_sleep = store.layer.created
+
+    def _sleep_probe(self, n: int):
+        """Sonda del sueño: hasta `n` recuerdos del almacén, parejos por clase, recodificados
+        por las áreas de ahora. [(idx, h, clase)]. No hay entrada de afuera."""
+        mem, space = self._replay_source()
+        if mem is None:
+            return []
+        lab = self._labels(mem)
+        classes = np.unique(lab[lab >= 0])
+        if len(classes) == 0:
+            return []
+        per = max(1, n // len(classes))
+        out = []
+        for c in classes:
+            js = np.flatnonzero(lab == c)
+            for j in self.rng.choice(js, min(per, len(js)), replace=False):
+                r = self._reactivate(mem.episode(int(j)), space)
+                if r is not None:
+                    out.append((r[0], r[1], int(c)))
+        return out
+
+    def _selective_scaling(self):
+        """Escalado sináptico selectivo en lazo cerrado (de Vivo et al. 2017: en el sueño las
+        sinapsis bajan ~18 % en proporción a su tamaño y las más grandes se respetan;
+        Torrado Pacheco et al. 2021: la tasa de disparo vuelve a su punto fijo hacia abajo
+        sólo durmiendo; Turrigiano 2008: el escalado es propio de cada neurona).
+
+        Cada salida o de la proyección es una neurona: w <- w - lambda_o w (1 - kappa_w), con
+        kappa_w = 1 para sus sinapsis por encima del percentil `sleep_spare` de |w| (se
+        respetan) y 0 para las demás. Su tasa es la probabilidad media con que dispara (la
+        competencia softmax del sistema lento) sobre una sonda pareja de recuerdos del
+        almacén; el punto fijo es la parte que le toca entre las K clases guardadas, 1 / K.
+        lambda_o in [0, `sleep_scale`] es el más chico que la devuelve a su punto fijo (sólo
+        hacia abajo: una neurona que dispara de menos no se toca). Como cada neurona se escala
+        distinto, y dentro de ella sólo las sinapsis chicas, el orden de las clases sí puede
+        cambiar: una renormalización uniforme de una lectura lineal (W -> a W) no lo cambia
+        nunca. Después, poda: |w| < `sleep_prune` x el máximo de su fila."""
+        R = self.proj
+        items = self._sleep_probe(self.sleep_probe)
+        if not items:
+            return
+        W = R.W[:, :R.n]
+        known = np.unique([c for _, _, c in items])
+        K = len(known)
+        A = np.abs(W[known])
+        top = np.zeros_like(W, dtype=bool)
+        for i, o in enumerate(known):
+            nz = A[i] > 0
+            if nz.any():
+                top[o] = A[i] >= np.quantile(A[i][nz], self.sleep_spare)
+        Wt = np.where(top, W, np.float32(0.0)); Wr = W - Wt
+        mu = R.mu[:R.n] if R.mu is not None else None
+        Vt = np.empty((len(items), K), dtype=np.float64); Vr = np.empty_like(Vt)
+        for m, (idx, h, _) in enumerate(items):
+            Vt[m] = Wt[known][:, idx] @ h; Vr[m] = Wr[known][:, idx] @ h
+            if mu is not None:
+                Vt[m] -= Wt[known] @ mu; Vr[m] -= Wr[known] @ mu
+        T = self.temperature
+        lam = np.zeros(K)
+        grid = np.linspace(0.0, self.sleep_scale, 21)
+
+        def rates(l):
+            Z = (Vt + (1.0 - l)[None, :] * Vr) / T
+            Z = Z - Z.max(axis=1, keepdims=True)
+            P = np.exp(Z); P /= P.sum(axis=1, keepdims=True)
+            return P.mean(axis=0)
+        target = 1.0 / K
+        for _ in range(3):                                    # cada neurona, con las demás fijas
+            for i in range(K):
+                if rates(lam)[i] <= target:
+                    continue
+                best, bi = None, None
+                for g in grid:
+                    l2 = lam.copy(); l2[i] = g
+                    r = rates(l2)[i]
+                    if r <= target:
+                        best = g; break
+                    if bi is None or r < bi[1]:
+                        bi = (g, r)
+                lam[i] = best if best is not None else bi[0]
+        for i, o in enumerate(known):
+            if lam[i] > 0.0:
+                W[o] = Wt[o] + np.float32(1.0 - lam[i]) * Wr[o]
+        self.scale_lambda.append(float(lam.mean()))
+        if self.sleep_prune > 0.0:
+            mx = np.abs(W).max(axis=1, keepdims=True)
+            small = (np.abs(W) < self.sleep_prune * mx) & (W != 0.0)
+            self.pruned_synapses += int(small.sum())
+            W[small] = 0.0
 
     def _replay_weak(self):
         """Repaso priorizado del sueño: entre 64 episodios al azar, el de menor margen del

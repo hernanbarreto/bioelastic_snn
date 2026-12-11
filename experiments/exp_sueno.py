@@ -74,6 +74,14 @@ class BlockSleep:
 SCHEDS = {"block250": lambda: BlockSleep(500, 250, 500)}
 
 
+def make_sched(name: str):
+    """"block250" o "block250:R" (R repasos por sueño)."""
+    base, _, r = name.partition(":")
+    if base == "block250":
+        return BlockSleep(500, 250, int(r) if r else 500)
+    return SCHEDS[name]()
+
+
 # ====================================================================== corrida
 def run(spec: str, seed: int, data, sched: str | None = None, n_eval: int = 100,
         evals=(5749, 5750, 5875), phases=None, probe=None) -> dict:
@@ -88,7 +96,7 @@ def run(spec: str, seed: int, data, sched: str | None = None, n_eval: int = 100,
               for i in rng.choice(len(test[c]), n_eval, replace=False)] for c in classes}
     agent = build(spec)(seed)
     net = agent.net
-    hook = SCHEDS[sched]() if sched else None
+    hook = make_sched(sched) if sched else None
 
     def evaluate():
         full, slow, fast = {}, {}, {}
@@ -150,12 +158,17 @@ def row_of(name: str, spec: str, sched, seed: int, r: dict) -> dict:
     row.update(part_metrics(r["hist"][0][2], "C_"))           # final de la fase C
     for st, e in r["extra"].items():
         row.update(part_metrics(e, f"e{st}_"))
+    for part in ("", "slow_", "fast_"):                     # promedio en el último ciclo (4 evaluaciones)
+        for m in ("old", "new", "all"):
+            pts = [row.get(f"e{st}_{part}{m}") for st in (5749, 5750, 5875)] + [row[f"{part}{m}"]]
+            if all(v is not None for v in pts):
+                row[f"{part}{m}_ciclo"] = float(np.mean(pts))
     row.update({f"lat_{k}": v for k, v in r["lat"].items()})
     row.update(r["counters"]); row["neurons"] = r["stats"]["neurons"]; row["seconds"] = r["seconds"]
     return row
 
 
-KEYS = ["all", "old", "new", "slow_old", "slow_new", "slow_all", "fast_old", "fast_all", "min",
+KEYS = ["slow_old_ciclo", "old_ciclo", "all_ciclo", "all", "old", "new", "slow_old", "slow_new", "slow_all", "fast_old", "fast_all", "min",
         "C_slow_old", "e5749_slow_old", "e5750_slow_old", "e5875_slow_old",
         "e5749_old", "e5750_old", "e5875_old", "lat_p50", "lat_p99", "lat_max", "replays",
         "sleep_replays", "sleeps", "seconds"]
@@ -296,7 +309,25 @@ def phase_diag(a, data):
     save("diag", dict(phase="diag", classes=OLD + NEW, out=out))
 
 
-PHASES = {"f1": phase_f1, "f1ref": phase_f1ref, "diag": phase_diag}
+FRACS = {"1/2": 0.5, "1/4": 0.25, "1/8": 0.125, "1/16": 0.0625}
+
+
+def phase_f2cal(a, data):
+    """Calibración de los escenarios con margen (sin sueño): A(f) en CD y J(f) conjunto con
+    replay = 2f por paso. Elige f según experiments/sueno_criterios.json."""
+    out = {}
+    D = K.split_data(data)["val"]
+    rows = []
+    for fr in a.fracs:
+        f = FRACS[fr]
+        spec = f"c2+top.replay={2 * f:g}"
+        rows += measure({f"A({fr})": (spec, None)}, a.seeds, D, "val", "f2cal")
+        rows += measure({f"J({fr})": (spec, None)}, a.seeds, D, "val", "f2cal", phases=JOINT)
+    out["val"] = dict(rows=rows, summary=agg(rows))
+    save("f2cal", dict(phase="f2cal", fracs=a.fracs, seeds=a.seeds, **out))
+
+
+PHASES = {"f1": phase_f1, "f1ref": phase_f1ref, "diag": phase_diag, "f2cal": phase_f2cal}
 
 
 def main():
@@ -305,6 +336,7 @@ def main():
     ap.add_argument("phase", choices=sorted(PHASES))
     ap.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2])
     ap.add_argument("--splits", nargs="+", default=["val"])
+    ap.add_argument("--fracs", nargs="+", default=["1/2", "1/4", "1/8"])
     a = ap.parse_args()
     _PHASE["name"] = a.phase
     PHASES[a.phase](a, load_data())

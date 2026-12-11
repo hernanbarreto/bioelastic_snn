@@ -683,3 +683,35 @@ def test_reassign_is_bit_identical_without_a_verdict_and_survives_state():
     assert np.array_equal(a.readout.W[:, :a.layer.n], b.readout.W[:, :b.layer.n])
     back = BioElasticNet.from_state(a.state())
     assert back._rstat.keys() == a._rstat.keys() and back.reassigned == a.reassigned
+
+
+def test_selective_scaling_spares_large_synapses_and_brings_overfiring_neuron_back():
+    """Escalado selectivo en lazo cerrado: la salida que dispara de más (potenciada a mano,
+    como lo reciente) baja hacia su parte 1/K sobre la sonda; sus sinapsis grandes quedan
+    intactas, sólo bajan las chicas, y una salida que dispara de menos no se toca."""
+    rng = np.random.default_rng(21)
+    net = _cortex(stored_labels=True, sleep_replays=1, sleep_scale=0.5, sleep_spare=0.8, sleep_probe=200)
+    for _ in range(200):
+        c = int(rng.integers(4)); net.step(_blob(rng, c), c)
+    net.sleep_replays_n = 0
+    net.proj.learn = lambda *a, **k: None
+    W = net.proj.W[:, :net.proj.n]
+    W[3] += np.float32(0.9) * W[2]                         # la 3 invade lo de la 2 (como lo reciente)
+    items = net._sleep_probe(200)
+    def rate():                                             # probabilidad media de la salida 3
+        P = []
+        for i, h, _ in items:
+            V = net.proj.potentials(i, h)[:4].astype(np.float64) / net.temperature
+            e = np.exp(V - V.max()); P.append(e[3] / e.sum())
+        return float(np.mean(P))
+    r0 = rate()
+    W0 = W.copy()
+    net.sleep(0)
+    W1 = net.proj.W[:, :net.proj.n]
+    a = np.abs(W0[3]); big = a >= np.quantile(a[a > 0], 0.8)
+    assert np.array_equal(W1[3][big], W0[3][big])           # lo grande se respeta
+    assert np.all(np.abs(W1[3][~big]) <= np.abs(W0[3][~big]) + 1e-7)
+    assert net.scale_lambda and net.scale_lambda[-1] > 0.0
+    assert r0 > 0.25 and rate() < r0                        # disparaba de más y ahora menos
+    changed = [o for o in range(4) if not np.array_equal(W1[o], W0[o])]
+    assert 3 in changed and len(changed) < 4                # no es una renormalización uniforme
