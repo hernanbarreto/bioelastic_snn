@@ -147,7 +147,7 @@ def _kw(spec: str):
     out = {}
     for a in filter(None, spec.split(",")):
         k, v = a.split("=")
-        out[k] = int(v) if k == "T" else (v if k in ("gate", "fb") else float(v))
+        out[k] = int(v) if k in ("T", "pop", "stp") else (v if k in ("gate", "fb") else float(v))
     return out
 
 
@@ -309,6 +309,69 @@ def fase3_parity(models, nbs, depths, seeds, H, n_it, kw):
                     cached(name, lambda: parity_run(m, nb, d, H, s, n_it, kw))
 
 
+# --------------------------------------------------------------------------------------------
+# Fase 3b: tareas donde la profundidad tiene que ganar (verificado antes con bp)
+# --------------------------------------------------------------------------------------------
+
+_PROTO = np.random.default_rng(99).random((8, 2, 10)).round().astype(np.float32)
+
+
+def task_sample(task, rng):
+    """par<N>: paridad de N bits, cada bit por dos líneas (1 y 0).
+    jer: XOR de XOR de XOR sobre 8 bits latentes; cada bit llega como un patrón binario de
+    10 líneas (uno por valor) con ruido gaussiano 0.3, recortado a [0, 1]. La primera capa tiene
+    que extraer los bits, la segunda los XOR de pares, y así."""
+    if task.startswith("par"):
+        b = rng.integers(0, 2, int(task[3:])).astype(np.float32)
+        return np.concatenate([b, 1 - b]), int(b.sum()) % 2
+    b = rng.integers(0, 2, 8)
+    x = np.clip(_PROTO[np.arange(8), b].ravel() + rng.normal(0, 0.3, 80), 0, 1)
+    return x.astype(np.float32), int(b.sum()) % 2
+
+
+def task_run(task, model, depth, H, seed, n_it, kw, n_eval=1000):
+    from bioelastic.dendritas import DendriticNet, Params
+    rng = np.random.default_rng(seed)
+    n_in = len(task_sample(task, np.random.default_rng(0))[0])
+    if model.startswith("spk"):
+        kw = dict(dict(rate_in=0.3), **kw)
+        p = Params(**kw)
+        hid = [H * depth] if model == "spk_wide" else [H] * depth
+        net = DendriticNet([n_in] + hid + [2 * OUT_PER_CLASS], 2, p, seed=seed,
+                           reservoir=model != "spk")
+        learn = lambda x, t: net.step(x, t)
+        pred = lambda x: int(np.argmax(net.step(x, -1, learn=False) + 1e-3 * rng.random(2)))
+    else:
+        net = build(model, depth, H, seed, kw, n_in=n_in, classes=2)
+        learn = lambda x, t: net.step(x, np.eye(2, dtype=np.float32)[t])
+        pred = net.predict
+    def acc():
+        te = np.random.default_rng(10_000 + seed)
+        return float(np.mean([pred(x) == t for x, t in (task_sample(task, te) for _ in range(n_eval))]))
+    curve = []
+    t0 = time.time()
+    for it in range(n_it):
+        learn(*task_sample(task, rng))
+        if (it + 1) % (n_it // 5) == 0:
+            curve.append(acc())
+    res = dict(task=task, model=model, depth=depth, H=H, seed=seed, n_it=n_it, kw=kw,
+               acc=curve[-1], curve=curve, seconds_train=round(time.time() - t0, 1))
+    if model == "spk":
+        xs, ys = zip(*(task_sample(task, np.random.default_rng(20_000 + seed)) for _ in range(300)))
+        res["credit_corr"] = credit_signal(net, np.array(xs), np.array(ys))
+    return res
+
+
+def fase3b(tasks, models, depths, seeds, H, n_it, kw):
+    for task in tasks:
+        for m in models:
+            for d in depths:
+                for s in seeds:
+                    extra = "_".join(f"{k}{v}" for k, v in sorted(kw.items()))
+                    name = f"f3b_{task}_{m}_d{d}_H{H}_it{n_it}" + (f"_{extra}" if extra else "") + f"_s{s}"
+                    cached(name, lambda: task_run(task, m, d, H, s, n_it, kw))
+
+
 # Cola preinscrita de la fase 3 (constantes fijadas antes de medir; ver el informe):
 #   spikes: eta = eta_out = 5e-4 (elegido en la semilla 0, validación, entre 2e-3 y 5e-4)
 #   tasas:  eta = 0.01 (elegido en la semilla 0 entre 0.05 y 0.01)
@@ -429,6 +492,7 @@ def main():
     ap.add_argument("--n", type=int, default=N_TRAIN)
     ap.add_argument("--nb", default="2,4,6")
     ap.add_argument("--it", type=int, default=100_000)
+    ap.add_argument("--tasks", default="par8")
     args, rest = ap.parse_known_args()
     seeds = [int(s) for s in args.seeds.split(",")]
     models = args.models.split(","); depths = [int(d) for d in args.depths.split(",")]
@@ -439,6 +503,8 @@ def main():
     elif args.fase == "snr":
         for s_ in seeds:
             cached(f"snr_s{s_}", lambda: snr_run(s_))
+    elif args.fase == "tareas":
+        fase3b(args.tasks.split(","), models, depths, seeds, args.H or 8, args.it, _kw(args.kw))
     elif args.fase == "resumen":
         resumen()
     elif args.fase == "cola":

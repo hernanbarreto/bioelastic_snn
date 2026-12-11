@@ -69,7 +69,7 @@ class _Net(C.Structure):
                 ("r_lo", C.c_float), ("rate_in", C.c_float), ("eta", FP),
                 ("eta_s", C.c_float), ("eta_pv", C.c_float), ("eta_ip", C.c_float),
                 ("eta_y", C.c_float), ("decay", C.c_float), ("rho", FP),
-                ("pv_gain", C.c_float), ("e_max", C.c_float), ("g_soma", C.c_float), ("eta_a", C.c_float), ("noise", C.c_float), ("fb_learn", C.c_int), ("learn_from", C.c_int),
+                ("pv_gain", C.c_float), ("e_max", C.c_float), ("g_soma", C.c_float), ("eta_a", C.c_float), ("noise", C.c_float), ("fb_learn", C.c_int), ("stp", C.c_int), ("learn_from", C.c_int),
                 ("rng", C.c_uint64 * 2)]
 
 
@@ -107,6 +107,7 @@ class Params:
     w0: float = 1.0             # escala inicial de W (por 1/sqrt(fan-in))
     y0: float = 0.5             # escala inicial de Y
     bias0: float = 0.06
+    stp: int = 1                # 1: STD adelante / STF atrás (demultiplexado); 0: sin STP
     pop: int = 1                # neuronas por unidad (ensamble)
     noise: float = 0.0          # ruido de membrana por ms (desvío), independiente por neurona
 
@@ -179,6 +180,7 @@ class DendriticNet:
             setattr(s, k, getattr(p, k))
         s.eta = self.eta.ctypes.data_as(FP); s.rho = self.rho.ctypes.data_as(FP)
         s.fb_learn = int(p.fb_learn)
+        s.stp = int(p.stp)
         s.learn_from = self.L if reservoir else plastic_from
 
     def record(self, on: bool = True):

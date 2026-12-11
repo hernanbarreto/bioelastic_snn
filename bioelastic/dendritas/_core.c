@@ -64,6 +64,7 @@ typedef struct {
     const float *rho;
     float pv_gain, e_max, g_soma, eta_a, noise;
     int fb_learn;
+    int stp;            /* 1: demultiplexado ideal por STD/STF; 0: sin plasticidad de corto plazo */
     int learn_from;
     uint64_t rng[2];
 } Net;
@@ -119,7 +120,9 @@ int run(Net *N, const float *x, int label, int classes, int learn) {
             memset(Iu, 0, sizeof(float) * U);
             for (int q = 0; q < ne[l - 1]; q++) {           /* sinapsis por eventos */
                 const float *w = WT + (size_t)(ev[l - 1][q] / mp) * U;
-                for (int v = 0; v < U; v++) Iu[v] += w[v];
+                /* sin STD la ráfaga entra como sus 2 spikes */
+                const float k = (!N->stp && isb[l - 1][ev[l - 1][q]]) ? 2.f : 1.f;
+                for (int v = 0; v < U; v++) Iu[v] += k * w[v];
             }
             float pv = 0.f;                                  /* PV: actividad de la capa */
             for (int i = 0; i < n; i++) pv += N->erate[l][i];
@@ -166,9 +169,11 @@ int run(Net *N, const float *x, int label, int classes, int learn) {
                 const int k = ev[l + 1][q], w = k / mu;
                 const float *s = N->ST[l] + (size_t)w * U;
                 for (int v = 0; v < U; v++) Au[v] -= s[v];
-                if (isb[l + 1][k]) {
+                /* con STF sólo pasa la ráfaga; sin STP pasan todos los spikes (ráfaga = 2) */
+                const float kb = N->stp ? (isb[l + 1][k] ? 1.f : 0.f) : (isb[l + 1][k] ? 2.f : 1.f);
+                if (kb > 0.f) {
                     const float *y = N->YT[l] + (size_t)w * U;
-                    for (int v = 0; v < U; v++) Au[v] += y[v];
+                    for (int v = 0; v < U; v++) Au[v] += kb * y[v];
                 }
             }
             float *u = N->u[l];
