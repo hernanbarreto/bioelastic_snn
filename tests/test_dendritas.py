@@ -42,19 +42,27 @@ def test_plasticity_sign(c, label, sign):
     # ráfaga con traza presináptica: LTP; spike aislado: LTD; sin traza: nada.
     # Con enseñanza fuerte el apical queda muy por encima de c (casi todo evento es ráfaga);
     # con c = 0 y sin enseñanza el apical no se despolariza (todo evento es aislado).
-    net, x = _single(c=c, alpha=4.0, r_hi=10.0, e_max=0.0, g_soma=0.0)
-    x[10:] = 0.0
-    W0 = net.W[1].copy()
-    net.step(x, label, learn=True)
-    if sign > 0:
-        assert net.cnt_b[1].sum() == net.cnt_e[1].sum()
-    dW = net.W[1] - W0
-    active = net.cnt_e[1] > 0
-    assert active.any()
-    dWa = dW[:10][:, active]                       # sin traza aún en el evento: dW = 0
-    assert np.all(np.sign(dWa) != -sign) and np.mean(dWa != 0) > 0.9
-    assert np.all(dW[10:] == 0)                    # presinápticas mudas no cambian
-    assert np.all(dW[:, ~active] == 0)             # postsinápticas sin evento no cambian
+    # Estadístico sobre 40 semillas (criterio fijado antes de correr en
+    # results/corte_rust/criterios.json): lo estructural se exige en cada semilla; la fracción de
+    # sinapsis activas que cambian (las que no, son de neuronas que dispararon antes del primer
+    # spike de esa entrada) tiene media >= 0.90 y percentil 10 >= 0.80.
+    frac = []
+    for seed in range(40):
+        net, x = _single(c=c, alpha=4.0, r_hi=10.0, e_max=0.0, g_soma=0.0, seed=seed)
+        x[10:] = 0.0
+        W0 = net.W[1].copy()
+        net.step(x, label, learn=True)
+        if sign > 0:
+            assert net.cnt_b[1].sum() == net.cnt_e[1].sum()
+        dW = net.W[1] - W0
+        active = net.cnt_e[1] > 0
+        assert active.any()
+        dWa = dW[:10][:, active]                   # sin traza aún en el evento: dW = 0
+        assert np.all(np.sign(dWa) != -sign)
+        assert np.all(dW[10:] == 0)                # presinápticas mudas no cambian
+        assert np.all(dW[:, ~active] == 0)         # postsinápticas sin evento no cambian
+        frac.append(np.mean(dWa != 0))
+    assert np.mean(frac) >= 0.90 and np.percentile(frac, 10) >= 0.80, (np.mean(frac), np.percentile(frac, 10))
 
 
 @pytest.mark.parametrize("fb_learn,extra", [(False, {}), (True, {}),
