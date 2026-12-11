@@ -22,7 +22,11 @@ HERE = Path(__file__).resolve().parent
 CORE = HERE / "ref" / "dendritas" / "_core.c"
 RUST_SO = HERE / "target" / "release" / "libnucleo_dendritas.so"
 FLAGS = {"c-fast": ["-O3", "-march=native", "-ffast-math"],
-         "c": ["-O3", "-march=native", "-ffp-contract=off"]}
+         "c": ["-O3", "-march=native", "-ffp-contract=off"],
+         # AVX2, para contar instrucciones con valgrind (que no decodifica AVX-512)
+         "c-fast-v3": ["-O3", "-march=x86-64-v3", "-mtune=native", "-ffast-math"],
+         "c-v3": ["-O3", "-march=x86-64-v3", "-mtune=native", "-ffp-contract=off"]}
+RUST_V3_SO = HERE / "target-v3" / "release" / "libnucleo_dendritas.so"
 
 COMPARACIONES = {"run": 0, "seed": 0}
 
@@ -45,6 +49,14 @@ def _rust():
         env = dict(os.environ, PATH=f"/root/.cargo/bin:{os.environ.get('PATH', '')}")
         subprocess.run(["nice", "-n", "19", "cargo", "build", "--release", "--quiet"], cwd=HERE, env=env, check=True)
     return str(RUST_SO)
+
+
+def _rust_v3():
+    if not RUST_V3_SO.exists():
+        env = dict(os.environ, PATH=f"/root/.cargo/bin:{os.environ.get('PATH', '')}",
+                   RUSTFLAGS="-C target-cpu=x86-64-v3", CARGO_TARGET_DIR=str(HERE / "target-v3"))
+        subprocess.run(["nice", "-n", "19", "cargo", "build", "--release", "--quiet"], cwd=HERE, env=env, check=True)
+    return str(RUST_V3_SO)
 
 
 def _cdll(path):
@@ -130,4 +142,6 @@ def cargar(modo):
         return Dual()
     if modo == "rust":
         return _cdll(_rust())
+    if modo == "rust-v3":
+        return _cdll(_rust_v3())
     return _cdll(_compile_c(modo))

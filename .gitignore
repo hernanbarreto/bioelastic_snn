@@ -15,3 +15,4 @@ bench/lenguaje/rust/target/
 bench/lenguaje/rust/target*/
 nucleo/target*/
 nucleo/build/
+nucleo/target-v3/

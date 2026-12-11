@@ -183,7 +183,10 @@ fn sigm(x: f32) -> f32 {
     1.0 / (1.0 + (-x).exp())
 }
 
-/// Memoria de trabajo de una presentación (en C eran arrays estáticos de MAXL x MAXN).
+/// Memoria de trabajo de una presentación (en C eran arrays estáticos de MAXL x MAXN). Se
+/// reutiliza entre llamadas del mismo hilo (como los estáticos del C, que tampoco se limpian:
+/// `isb` sólo se lee en los eventos del paso, que lo escriben antes).
+#[derive(Default)]
 struct Scratch {
     ev: Vec<Vec<usize>>,
     isb: Vec<Vec<f32>>,
@@ -225,13 +228,34 @@ pub fn run_layers(ly: &mut [Layer], p: &Params, rng: &mut [u64; 2], x: &[f32], l
     }
     let per = (ly[ll].n / classes as usize) as i32;
     let maxu = ly.iter().map(|y| y.units()).max().unwrap_or(0);
-    let mut s = Scratch {
-        ev: ly.iter().map(|y| Vec::with_capacity(y.n)).collect(),
-        isb: ly.iter().map(|y| vec![0.0; y.n]).collect(),
-        xb: ly.iter().map(|y| vec![0.0; y.n]).collect(),
-        iu: vec![0.0; maxu],
-        au: vec![0.0; maxu],
-    };
+    let mut s = SCRATCH.with(|c| c.take());
+    s.ev.resize_with(ll + 1, Vec::new);
+    s.isb.resize_with(ll + 1, Vec::new);
+    s.xb.resize_with(ll + 1, Vec::new);
+    for (l, y) in ly.iter().enumerate() {
+        s.ev[l].reserve(y.n);
+        if s.isb[l].len() < y.n {
+            s.isb[l].resize(y.n, 0.0);
+            s.xb[l].resize(y.n, 0.0);
+        }
+    }
+    if s.iu.len() < maxu {
+        s.iu.resize(maxu, 0.0);
+        s.au.resize(maxu, 0.0);
+    }
+    let r = steps(ly, p, rng, x, label, ll, per, &mut s, (dm, dp, da, de, dth, lpb, kx), learn);
+    SCRATCH.with(|c| c.replace(s));
+    r
+}
+
+thread_local! {
+    static SCRATCH: std::cell::RefCell<Scratch> = std::cell::RefCell::new(Scratch::default());
+}
+
+#[allow(clippy::too_many_arguments)]
+fn steps(ly: &mut [Layer], p: &Params, rng: &mut [u64; 2], x: &[f32], label: i32, ll: usize, per: i32, s: &mut Scratch,
+         k: (f32, f32, f32, f32, f32, f32, f32), learn: bool) -> i32 {
+    let (dm, dp, da, de, dth, lpb, kx) = k;
     let tgt_of = |i: usize| if per > 0 && (i as i32) / per == label { p.r_hi } else { p.r_lo };
 
     for t in 0..p.t {
@@ -263,36 +287,40 @@ pub fn run_layers(ly: &mut [Layer], p: &Params, rng: &mut [u64; 2], x: &[f32], l
                 pv += e;
             }
             pv *= p.pv_gain / n as f32;
-            let (ev, isb) = (&mut s.ev[l], &mut s.isb[l]);
+            let (ev, isb) = (&mut s.ev[l], &mut s.isb[l][..n]);
             ev.clear();
+            let (thr, refr, bias, wpv) = (&mut y.thr[..n], &mut y.refr[..n], &y.bias[..n], &y.wpv[..n]);
+            let (vm, um, er, abias, avar) = (&mut y.v[..n], &y.u[..n], &y.erate[..n], &y.abias[..n], &mut y.avar[..n]);
+            let (ce, cb) = (&mut y.cnt_e[..n], &mut y.cnt_b[..n]);
+            let teach = l == ll && label >= 0 && p.g_soma != 0.0;
             for i in 0..n {
-                y.thr[i] *= dth;
-                if y.refr[i] > 0 {
-                    y.refr[i] -= 1;
+                thr[i] *= dth;
+                if refr[i] > 0 {
+                    refr[i] -= 1;
                     continue;
                 }
-                let mut cur = y.bias[i] + iu[i / ml] * inv - y.wpv[i] * pv;
-                if l == ll && label >= 0 && p.g_soma != 0.0 {
-                    cur += p.g_soma * (tgt_of(i) - y.erate[i]) / p.r_hi;
+                let mut cur = bias[i] + iu[i / ml] * inv - wpv[i] * pv;
+                if teach {
+                    cur += p.g_soma * (tgt_of(i) - er[i]) / p.r_hi;
                 }
                 if p.noise > 0.0 {
                     cur += p.noise * gauss(rng);
                 }
-                y.v[i] = y.v[i] * dm + cur;
-                if y.v[i] >= 1.0 + y.thr[i] {
-                    y.v[i] = 0.0;
-                    y.refr[i] = p.refr_ms as c_int;
-                    y.thr[i] += p.thr_inc;
-                    let mut h = if p.e_max > 0.0 { 1.0 - y.erate[i] / p.e_max } else { 1.0 };
+                vm[i] = vm[i] * dm + cur;
+                if vm[i] >= 1.0 + thr[i] {
+                    vm[i] = 0.0;
+                    refr[i] = p.refr_ms as c_int;
+                    thr[i] += p.thr_inc;
+                    let mut h = if p.e_max > 0.0 { 1.0 - er[i] / p.e_max } else { 1.0 };
                     if h < 0.0 {
                         h = 0.0;
                     }
                     let mut pr = 0.0f32;
-                    if y.u[i] > 0.0 {
-                        let mut z = y.u[i] - p.c - y.abias[i];
+                    if um[i] > 0.0 {
+                        let mut z = um[i] - p.c - abias[i];
                         if p.gnorm && l < ll {
-                            y.avar[i] += p.eta_v * (z * z - y.avar[i]);
-                            z /= (y.avar[i] + 1e-3).sqrt();
+                            avar[i] += p.eta_v * (z * z - avar[i]);
+                            z /= (avar[i] + 1e-3).sqrt();
                         }
                         pr = sigm(p.alpha * h * z + lpb);
                     }
@@ -307,8 +335,8 @@ pub fn run_layers(ly: &mut [Layer], p: &Params, rng: &mut [u64; 2], x: &[f32], l
                     };
                     ev.push(i);
                     isb[i] = b;
-                    y.cnt_e[i] += 1.0;
-                    y.cnt_b[i] += b;
+                    ce[i] += 1.0;
+                    cb[i] += b;
                 }
             }
         }
@@ -402,15 +430,19 @@ pub fn run_layers(ly: &mut [Layer], p: &Params, rng: &mut [u64; 2], x: &[f32], l
             let y = &mut ly[l];
             let (n, ml, uu) = (y.n, y.m, y.units());
             let xp = &s.xb[l - 1][..up];
+            let wt = &mut y.wt[..up * uu];
             for &i in &s.ev[l] {
                 let v = i / ml;
+                assert!(v < uu);
                 let d = y.eta * (s.isb[l][i] - p.pb - p.lam) / ml as f32;
-                for (j, &xj) in xp.iter().enumerate() {
-                    y.wt[j * uu + v] += d * xj;
+                // columna v de W (fila = presináptica). Probadas sin unsafe: step_by e índice
+                // explícito ejecutan más instrucciones que chunks_exact_mut + zip.
+                for (row, &xj) in wt.chunks_exact_mut(uu).zip(xp) {
+                    row[v] += d * xj;
                 }
                 if p.decay > 0.0 {
-                    for j in 0..up {
-                        y.wt[j * uu + v] *= 1.0 - p.decay / ml as f32;
+                    for row in wt.chunks_exact_mut(uu) {
+                        row[v] *= 1.0 - p.decay / ml as f32;
                     }
                 }
             }
@@ -437,12 +469,14 @@ pub fn run_layers(ly: &mut [Layer], p: &Params, rng: &mut [u64; 2], x: &[f32], l
             let y = &mut ly[l];
             let (ml, uu) = (y.m, y.units());
             let xu = &s.xb[l + 1][..uu_up];
+            let st = &mut y.st[..uu_up * uu];
             for &i in &s.ev[l] {
                 let v = i / ml;
+                assert!(v < uu);
                 let db = s.isb[l][i] - p.pb;
                 let d = p.eta_s * db / ml as f32;
-                for (k, &xk) in xu.iter().enumerate() {
-                    y.st[k * uu + v] += d * xk;
+                for (row, &xk) in st.chunks_exact_mut(uu).zip(xu) {
+                    row[v] += d * xk;
                 }
                 y.abias[i] += p.eta_a * db;
             }
