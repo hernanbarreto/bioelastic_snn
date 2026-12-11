@@ -423,6 +423,27 @@ def snr_run(seed, n_train=10_000, Ts=(50, 100, 200, 400, 800)):
     return dict(seed=seed, n_train=n_train, credit_corr_by_T=out)
 
 
+def credito_run(seed, pop, stp, H=100, n_train=5000, Ts=(100, 400)):
+    """Señal de crédito por capa (3 ocultas) según tamaño de ensamble, demultiplexado por
+    plasticidad de corto plazo (stp) y tiempo de integración T. Fashion, H unidades por capa."""
+    from bioelastic.datasets import load_fashion
+    Xall, yall, _, _ = load_fashion()
+    Xall = Xall.reshape(len(Xall), -1).astype(np.float32) / 255.0
+    order = np.random.default_rng(seed).permutation(N_TRAIN)
+    kw = dict(_kw(SPK), pop=pop, stp=stp, noise=0.05 if pop > 1 else 0.0)
+    net = build("spk", 3, H, seed, kw)
+    t0 = time.time()
+    for i in order[:n_train]:
+        net.step(Xall[i], int(yall[i]))
+    out = {}
+    idx = order[n_train:n_train + 300]
+    for T in Ts:
+        net.p.T = T; net._s.T = T
+        out[str(T)] = credit_signal(net, Xall[idx], yall[idx])
+    return dict(seed=seed, pop=pop, stp=stp, H=H, n_train=n_train, credit_corr_by_T=out,
+                train_seconds=round(time.time() - t0, 1))
+
+
 def _load(pattern):
     out = {}
     for f in sorted(OUT.glob(pattern)):
@@ -505,6 +526,11 @@ def main():
             cached(f"snr_s{s_}", lambda: snr_run(s_))
     elif args.fase == "tareas":
         fase3b(args.tasks.split(","), models, depths, seeds, args.H or 8, args.it, _kw(args.kw))
+    elif args.fase == "credito":
+        for pop in (1, 4, 16):
+            for stp in (1, 0):
+                for s_ in seeds:
+                    cached(f"credito_pop{pop}_stp{stp}_s{s_}", lambda: credito_run(s_, pop, stp))
     elif args.fase == "resumen":
         resumen()
     elif args.fase == "cola":
