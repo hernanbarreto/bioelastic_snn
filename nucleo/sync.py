@@ -14,7 +14,7 @@ El agente dendritas sigue cambiando su núcleo en origin/agent/dendritas. Este s
 Si el C cambió, los tests fallan y dicen en qué array y capa: el puerto hay que actualizarlo
 a mano (y volver a correr esto). Salida: 0 si todo es igual.
 
-python nucleo/sync.py [--sin-fetch]
+python nucleo/sync.py [--sin-fetch] [--rama R]
 """
 from __future__ import annotations
 
@@ -34,14 +34,16 @@ FILES = {"bioelastic/dendritas/__init__.py": "dendritas/__init__.py",
          "bioelastic/dendritas/net.py": "dendritas/net.py",
          "bioelastic/dendritas/rate.py": "dendritas/rate.py",
          "tests/test_dendritas.py": "test_dendritas.py"}
-BRANCH = "agent/dendritas"
+BRANCH = "main"   # desde la fusión de dendritas (25e1c64); antes, agent/dendritas
 
 
 def git(*a):
     return subprocess.run(["git", "-C", str(REPO), *a], check=True, capture_output=True, text=True).stdout
 
 
-def sync(fetch=True):
+def sync(fetch=True, rama=None):
+    global BRANCH
+    BRANCH = rama or BRANCH
     if fetch:
         git("fetch", "-q", "origin", f"+refs/heads/{BRANCH}:refs/remotes/origin/{BRANCH}")
     rev = git("rev-parse", f"origin/{BRANCH}").strip()
@@ -138,7 +140,7 @@ def build_rust():
 
 
 def main(argv):
-    sync(fetch="--sin-fetch" not in argv)
+    sync(fetch="--sin-fetch" not in argv, rama=argv[argv.index("--rama") + 1] if "--rama" in argv else None)
     build_rust()
     r = subprocess.run(["nice", "-n", "19", sys.executable, "-m", "pytest", "-q", str(HERE)], cwd=REPO)
     print("IGUALES bit a bit" if r.returncode == 0 else "DIFERENCIAS o fallas: ver arriba")
