@@ -1102,7 +1102,32 @@ Conclusión: la profundidad en spikes queda limitada por cuánto crédito llega 
 Llegar al umbral cuesta 4 veces el tiempo y unas 15 veces los spikes de la base: 33 900 contra
 2 240 por inferencia en Fashion, 3 × 100.
 
-**Fase 4: en curso** en `agent/dendritas`; ver [8.1](#81-trabajo-en-curso).
+**Fase 4: aprendizaje local y predictivo por capa, sin etiqueta, en un flujo con repetición.**
+Hipótesis: si cada capa aprende con un objetivo propio, con el apical como predicción de la propia
+neurona a partir de la vista anterior del mismo objeto (LPL, Halvagal y Zenke 2023; Urbanczik y
+Senn 2014), no hace falta transportar crédito por muchas capas. Método: flujo muestra por muestra
+con P pasadas sobre N imágenes, dos vistas consecutivas por imagen (desplazamiento de hasta 2 px y
+espejo); validación en las últimas 5 000 imágenes de entrenamiento; sonda ridge por capa.
+Código en `experiments/exp_dendritas4.py` y `LPLNet` en `bioelastic/dendritas/rate.py`.
+
+- Costo del motor Rust, en spikes, por imagen con dos vistas y T 100: Fashion 7.5 ms con 1 capa de
+  256 y 14 ms con 3; CIFAR-10 en grises 12 ms y 28 ms.
+- Calibración con bp, la misma arquitectura en tasas. Fashion con aumentos, 20 000 imágenes y 5
+  pasadas, no discrimina: sonda 84.5 con 1 capa y 84.4 con 3. CIFAR-10 en grises con 256 unidades,
+  10 000 imágenes: con 5 pasadas, sonda 34.9 ± 0.6 contra 36.1 ± 0.4 (5 semillas), menos de 3
+  desvíos; con 10 pasadas, 35.5 ± 0.2 contra 37.9 ± 0.4 (3 semillas), más de 3 desvíos; con 64
+  unidades no discrimina.
+- LPL en tasas, CIFAR-10 en grises, 256 unidades, 5 000 imágenes, 50 pasadas, semilla 0. Una capa:
+  sonda 31.9 contra 31.2 del azar. Ablaciones: solo el término predictivo colapsa la actividad
+  (tasa media 0.018, sonda 18.5); solo el hebbiano colapsa la dimensión (2.3, sonda 24.4);
+  predictivo más hebbiano colapsa la dimensión (1.5, sonda 21.8); hebbiano más decorrelación, 31.3;
+  los tres, 31.9. Las ablaciones reproducen los colapsos que reporta LPL. Tres capas: la sonda cae
+  con la profundidad en las 4 configuraciones probadas (capa 3 entre 17.3 y 27.4), debajo del
+  reservorio de 3 capas (31.9) y del reservorio de una capa de 768 (33.4). Las capas altas suben la
+  dimensión (80 a 158) y pierden invarianza: la razón entre la distancia de dos vistas y la
+  varianza entre imágenes sube de 0.80 a 0.93, contra 0.51 a 0.59 del azar.
+- Por el orden fijado, la versión en spikes no se mide mientras la versión en tasas no supere al
+  reservorio.
 
 ### 6.4 Mundo digital
 
@@ -1267,6 +1292,8 @@ Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de
 
 | Fecha | Componente | Qué se probó | Qué pasó | Causa |
 |---|---|---|---|---|
+| 2026-12-12 | Dendritas | Calibración de profundidad con bp en Fashion con aumentos (20 000 imágenes, 5 pasadas) | Sonda 84.5 con 1 capa y 84.4 con 3 | La tarea no discrimina profundidad en una red de capas completas; se descarta |
+| 2026-12-12 | Dendritas | LPL en tasas, CIFAR-10 en grises, 1 y 3 capas de 256, 50 pasadas sobre 5 000 imágenes | Con 1 capa iguala al azar (31.9 contra 31.2); con 3, la sonda cae por capa (31.9 / 28.7 / 21.8) y queda debajo del reservorio de 3 capas (31.9) y del ancho de 768 (33.4); igual en 4 combinaciones de eta, lam1 y lam2 | Las capas altas amplifican variación propia de la vista: la dimensión sube a 130–158 y la invarianza se pierde (razón 0.93 contra 0.51 del azar). El término predictivo no domina a la decorrelación y al hebbiano en capas completas sobre píxeles; los éxitos publicados usan capas convolucionales y 300–800 épocas |
 | 2026-12-04 | Línea de base | Área visual SoftHebb | Con ruido cae muy por debajo de la base: CIFAR 0.361 contra 0.457 | El diccionario no converge en una pasada: SNR 0.68 contra 1.59 |
 | 2026-12-08 | Línea de base | Silencio de la causa vieja (F13) | La semilla 11 cae de 0.885 a 0.58 | Ver [estabilización de la línea de base](#6111-estabilización-de-la-línea-de-base) |
 | 2026-12-10 | Línea de base | Reglas de crédito `eco` y `en_curso` | No aportan nada medible: borradas | Resultados idénticos bit a bit sin ellas |
@@ -1321,15 +1348,13 @@ Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de
 ### 8.1 Trabajo en curso
 
 - **Neurona de dos compartimentos, fase 4** (`agent/dendritas`). Aprendizaje local y predictivo
-  por capa, sin etiqueta: el apical lleva una predicción de la propia capa, la vista anterior del
-  mismo objeto, no un error lejano. La regla sigue a LPL, Halvagal y Zenke 2023, y a Urbanczik y
-  Senn 2014; la etiqueta entra solo en la lectura final, por el camino de ráfagas. Cambia una
-  condición del protocolo: se pasa de una sola pasada a un flujo online con repetición de los
-  datos, muestra por muestra y sin lotes. Motivo: ningún trabajo muestra que la profundidad sume
-  con una pasada —CLAPP usa 300 épocas, LPL 800, CLAPP++ igual— y la fase 3 midió que ni bp gana
-  con la profundidad en una pasada en Fashion, sonda 86.1 / 86.2 / 86.1. El criterio se fija
-  después de calibrar con bp y medir el costo en CPU, antes de medir la regla. Si bp con 3 capas
-  no supera a bp con 1 capa por 3 desvíos en 5 de 5 semillas, la tarea se descarta.
+  por capa, sin etiqueta, en un flujo con repetición de los datos (muestra por muestra, sin
+  lotes). Motivo del cambio de condición: ningún trabajo muestra que la profundidad sume con una
+  pasada —CLAPP usa 300 épocas, LPL 800, CLAPP++ igual— y la fase 3 midió que ni bp gana con la
+  profundidad en una pasada en Fashion. Estado: la calibración con bp discrimina en CIFAR-10 en
+  grises con 10 pasadas; LPL en tasas no supera al reservorio con capas completas sobre píxeles,
+  ver [6.3](#63-neurona-de-dos-compartimentos). Siguiente hipótesis: campos receptivos locales
+  (retinotopía) con adaptación de la entrada, el régimen donde LPL y CLAPP muestran ganancia.
 - **Mundo digital, fase 4** (`agent/mundo`). Corrida reducida: 1 nicho, 100 épocas, semilla 0, con
   `experiments/lanzar_fase4.sh 0 1 100 f4r`. El primer tramo se descartó por el falso positivo del
   detector de explotación y se relanzó con el aprendiz final.

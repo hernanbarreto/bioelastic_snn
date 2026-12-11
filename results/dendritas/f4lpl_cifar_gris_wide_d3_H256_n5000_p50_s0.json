@@ -1,0 +1,24 @@
+{
+ "task": "cifar_gris",
+ "model": "wide",
+ "depth": 3,
+ "seed": 0,
+ "H": 256,
+ "n_img": 5000,
+ "passes": 50,
+ "kw": {},
+ "invariance_ratio": [
+  0.6037627458572388
+ ],
+ "probe": [
+  0.3338
+ ],
+ "dim": [
+  10.337681213454964
+ ],
+ "mean_rate": [
+  0.23662762343883514
+ ],
+ "train_seconds": 1.6,
+ "seconds": 2.0
+}
