@@ -4,7 +4,7 @@ Uso (siempre con nice -n 19 y un hilo):
     python experiments/exp_mundo.py fase1
     python experiments/exp_mundo.py fase3 [--exp saciedad,falsa,gk,miedo,curiosidad] [--semillas 0,1,2,3,4]
     python experiments/exp_mundo.py fase4_minima
-    python experiments/exp_mundo.py fase4 ...        (corrida larga: NO lanzar sin coordinar el CPU)
+    python experiments/exp_mundo.py fase4 ...        (corrida larga: ~1 h de CPU por corrida)
 
 Cada experimento de la fase 3 tiene su regla de fracaso escrita en CRITERIOS antes de medir; el
 archivo results/mundo/criterios_fase3.json se commitea antes de correr. Los resultados por semilla
@@ -819,7 +819,7 @@ def fase4_minima():
 
 
 def fase4(semillas=(0, 1, 2), limite_cpu_s=540.0, nichos=2, epocas=200, prefijo="f4"):
-    """Corrida larga: NO lanzar sin coordinar el CPU. Población 32 por nicho, vidas de 10^4 pasos,
+    """Corrida larga (~1 h de CPU por corrida). Población 32 por nicho, vidas de 10^4 pasos,
     épocas de 1000 pasos; barrido de la tasa de cambio y controles. Cada proceso trabaja hasta
     ~9 min de CPU y sale con la caché guardada; un lazo de shell lo relanza hasta terminar."""
     # p_regen 0.3: con el 0.08 de la fase 3 el mundo sostiene ~8 agentes y la población de 32
