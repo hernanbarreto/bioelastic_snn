@@ -8,3 +8,8 @@ results/continual/
 
 # datos externos descargados para F6 (SCAN, MLC, bAbI): fuente y versión en experiments/exp_external.py
 ext_data/
+results/mundo/*.pkl
+results/mundo/*.tmp
+bench/lenguaje/build/
+bench/lenguaje/rust/target/
+bench/lenguaje/rust/target*/

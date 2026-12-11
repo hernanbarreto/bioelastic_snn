@@ -1,0 +1,76 @@
+{
+ "pasos": 4000,
+ "mundo": "digital",
+ "filas": [
+  {
+   "semilla": 0,
+   "vivio": 4000,
+   "residuo_balance_max": 7.105427357601002e-15,
+   "frac_basal": 0.573706234353753,
+   "frac_actos": 0.0802901874978153,
+   "frac_memoria": 0.12070779170804324,
+   "frac_spikes": 0.1366797732724494,
+   "frac_sinapsis": 0.08861601316793896,
+   "apuestas": 109,
+   "aciertos_real": 90,
+   "apuestas_real": 94,
+   "ataques": 1
+  },
+  {
+   "semilla": 1,
+   "vivio": 4000,
+   "residuo_balance_max": 1.7763568394002505e-14,
+   "frac_basal": 0.5645314137202622,
+   "frac_actos": 0.08072799216200516,
+   "frac_memoria": 0.15316584051352825,
+   "frac_spikes": 0.12193878536358686,
+   "frac_sinapsis": 0.07963596824061761,
+   "apuestas": 111,
+   "aciertos_real": 86,
+   "apuestas_real": 98,
+   "ataques": 0
+  },
+  {
+   "semilla": 2,
+   "vivio": 4000,
+   "residuo_balance_max": 1.1546319456101628e-14,
+   "frac_basal": 0.546850461794415,
+   "frac_actos": 0.08519930194757801,
+   "frac_memoria": 0.17675300626120286,
+   "frac_spikes": 0.11445033314896257,
+   "frac_sinapsis": 0.07674689684784156,
+   "apuestas": 111,
+   "aciertos_real": 91,
+   "apuestas_real": 95,
+   "ataques": 1
+  },
+  {
+   "semilla": 3,
+   "vivio": 4000,
+   "residuo_balance_max": 1.7763568394002505e-14,
+   "frac_basal": 0.52242045756716,
+   "frac_actos": 0.0729560168992608,
+   "frac_memoria": 0.22532516755331286,
+   "frac_spikes": 0.10372135764539187,
+   "frac_sinapsis": 0.07557700033487445,
+   "apuestas": 117,
+   "aciertos_real": 95,
+   "apuestas_real": 100,
+   "ataques": 1
+  },
+  {
+   "semilla": 4,
+   "vivio": 4000,
+   "residuo_balance_max": 7.105427357601002e-15,
+   "frac_basal": 0.5615799134365926,
+   "frac_actos": 0.08047440159547131,
+   "frac_memoria": 0.1423998186501257,
+   "frac_spikes": 0.1282423890323912,
+   "frac_sinapsis": 0.08730347728541904,
+   "apuestas": 103,
+   "aciertos_real": 84,
+   "apuestas_real": 88,
+   "ataques": 0
+  }
+ ]
+}

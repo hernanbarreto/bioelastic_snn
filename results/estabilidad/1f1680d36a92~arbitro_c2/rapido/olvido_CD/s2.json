@@ -1,0 +1,42 @@
+{
+ "version": 1,
+ "prueba": "olvido_CD",
+ "modo": "rapido",
+ "semilla": 2,
+ "commit": "1f1680d36a92~arbitro_c2",
+ "tam": {
+  "w": 500
+ },
+ "ablacion": "arbitro_c2",
+ "metricas": {
+  "all": 0.84375,
+  "old": 0.8375,
+  "new": 0.8500000000000001,
+  "min": 0.65,
+  "drop": 0.10250000000000001,
+  "slow_all": 0.84375,
+  "fast_all": 0.71875,
+  "neuronas": 2000.0
+ },
+ "ventanas": [
+  0.69,
+  0.742,
+  0.766,
+  0.778,
+  0.832,
+  0.86
+ ],
+ "extra": {
+  "viejas_por_evaluacion": [
+   0.94,
+   0.79,
+   0.8375
+  ]
+ },
+ "segundos": 55.67965841293335,
+ "cpu_segundos": 55.639257113,
+ "fecha": "2026-12-10 21:26:02",
+ "python": "3.13.18",
+ "numpy": "2.5.3",
+ "particion": "validación"
+}

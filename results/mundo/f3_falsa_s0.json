@@ -1,0 +1,22 @@
+{
+ "exp": "falsa",
+ "semilla": 0,
+ "vivio": false,
+ "encuentros_falsa": 0,
+ "encuentros_hasta_devaluar": null,
+ "falsa_pasos_por_encuentro": [],
+ "falsa_apuestas_por_encuentro": [],
+ "apuestas_falsa_total": 0,
+ "cuota_falsa_final": null,
+ "Khat_real_inicio": 0.07999999999774282,
+ "Khat_real_final": 0.07999999999774282,
+ "Khat_falsa_final": null,
+ "apuestas_real_hambre_base": 0.08299319727891157,
+ "apuestas_real_hambre_final": null,
+ "Khat_falsa_real": [],
+ "fracasos": {
+  "no_devalua": true,
+  "preferencia_persiste": true,
+  "devalua_la_real": false
+ }
+}

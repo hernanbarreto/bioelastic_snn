@@ -1,0 +1,54 @@
+{
+  "fijada": "2026-12-11, antes de escribir los núcleos y antes de cualquier medición (agent/lenguaje)",
+  "entorno_verificado_antes_de_medir": {
+    "cpu": "Intel Xeon @ 2.30GHz (KVM), 2 CPU compartidas con otros cuatro agentes",
+    "rapl": "no disponible: /sys/class/powercap no existe y /dev/cpu/*/msr no existe",
+    "contadores_hw": "no disponibles: perf_event_open(PERF_TYPE_HARDWARE) devuelve ENOENT (la VM no expone PMU)",
+    "sustitutos": "tiempo de CPU de usuario con getrusage (en el propio proceso, sólo el lazo medido) e instrucciones contadas por valgrind/callgrind sólo dentro de la función medida (determinista, insensible a la contención). No hay ciclos."
+  },
+  "elegibilidad": "Un lenguaje compite sólo si su versión optimizada da resultados bit a bit iguales a la referencia en los tres núcleos (test de equivalencia en verde). Python/numpy no compite: es la vara de la brecha.",
+  "metrica_de_rendimiento": {
+    "por_configuracion": "mediana del tiempo de CPU de usuario por paso, 1 hilo, de la mejor variante del lenguaje (C: mejor de gcc y clang; C++: mejor de g++ y clang++; Rust: rustc). Se repite 5 veces en el mismo proceso tras un calentamiento; se reporta mediana y dispersión (mín, máx).",
+    "por_nucleo": "media geométrica sobre todas las configuraciones (N, K) del núcleo.",
+    "energia": "sin RAPL, la energía se aproxima por el tiempo de CPU (misma máquina, mismo núcleo, frecuencia fija), así que el criterio de energía coincide con el de velocidad. Las instrucciones se reportan pero no deciden."
+  },
+  "regla": [
+    "1. Para cada lenguaje L y cada núcleo X en {a, b}: ventaja(L, X) = min sobre los otros lenguajes M de t(M, X) / t(L, X).",
+    "2. Si existe L con ventaja(L, a) > 1.15 y ventaja(L, b) > 1.15, L gana por rendimiento.",
+    "3. Si no, decide el puntaje cualitativo de abajo, fijado ahora. Gana el puntaje más alto; si empatan, gana el más rápido en la media geométrica de a y b.",
+    "4. El núcleo c (mundo) y el escalado a 2 hilos se reportan pero no entran en la regla."
+  ],
+  "puntaje_cualitativo": {
+    "pesos": {"seguridad": 0.30, "camino_gpu": 0.30, "interoperabilidad": 0.20, "mantenibilidad": 0.20},
+    "escala": "1 a 5",
+    "puntajes": {
+      "C":    {"seguridad": 1, "camino_gpu": 4, "interoperabilidad": 5, "mantenibilidad": 3},
+      "C++":  {"seguridad": 2, "camino_gpu": 5, "interoperabilidad": 4, "mantenibilidad": 3},
+      "Rust": {"seguridad": 5, "camino_gpu": 3, "interoperabilidad": 4, "mantenibilidad": 4}
+    },
+    "argumentos": {
+      "seguridad": {
+        "C": "memoria manual, sin control de límites, carreras de datos sin detección: un desborde o una fuga en un proceso que corre días se descubre tarde. Sólo sanitizers y valgrind, en pruebas.",
+        "C++": "RAII, std::vector y std::span reducen fugas, pero el comportamiento indefinido, la invalidación de iteradores y las carreras siguen siendo posibles y silenciosas.",
+        "Rust": "seguridad de memoria y ausencia de carreras de datos verificadas por el compilador en el código seguro; lo inseguro queda acotado a bloques unsafe que se pueden auditar y contar."
+      },
+      "camino_gpu": {
+        "C": "el núcleo en C pasa casi tal cual a un kernel CUDA o OpenCL; sin plantillas, lo genérico se duplica.",
+        "C++": "CUDA C++ es nativo: el mismo código con __host__ __device__ compila para CPU y GPU; Thrust y CUB para scans y ordenamientos; además HIP, SYCL y Kokkos. Es el camino más maduro y con mejores perfiladores.",
+        "Rust": "el anfitrión en Rust es sólido (cust o cudarc cargan PTX), pero escribir los kernels en Rust (rust-cuda, rust-gpu, CubeCL) todavía es inmaduro; wgpu/WGSL es portátil pero obliga a otro lenguaje de kernel y no tiene suma atómica de float en todas las plataformas. En la práctica, kernels en CUDA C++ con anfitrión Rust."
+      },
+      "interoperabilidad": {
+        "C": "ctypes directo, sin dependencias ni paso de compilación especial; es lo que ya usa agent/dendritas con arrays de numpy.",
+        "C++": "extern C más ctypes, o pybind11/nanobind con una dependencia extra.",
+        "Rust": "PyO3 con maturin y el crate numpy es muy bueno, pero agrega toolchain y crates; también extern C más ctypes."
+      },
+      "mantenibilidad": {
+        "C": "lenguaje chico y legible, pero sin abstracciones ni tipos que atrapen errores; cada estructura nueva es código manual.",
+        "C++": "potente pero enorme; plantillas, sistemas de construcción y reglas de UB elevan el costo de cada cambio hecho por agentes distintos.",
+        "Rust": "tipos fuertes, cargo, tests integrados y refactors seguros; la fricción del préstamo con grafos de índices es real pero se resuelve con arrays e índices."
+      }
+    },
+    "totales_ponderados": {"C": 3.1, "C++": 3.5, "Rust": 4.0}
+  },
+  "brecha_numpy": "Se reporta t(numpy optimizado) / t(mejor compilado) por configuración y núcleo."
+}

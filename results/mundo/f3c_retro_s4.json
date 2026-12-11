@@ -1,0 +1,35 @@
+{
+ "exp": "retro",
+ "semilla": 4,
+ "control": {
+  "norma_cambio_debil": 0.0770189488216252,
+  "tardio_tras_debil": 0.0912358715946061,
+  "retencion": 0.2572042066964246,
+  "captura_tres_factores": 0.1492614386601518,
+  "captura_hebbiana": 0.10794276803627337,
+  "retencion_peso_total": 0.20281966647189761,
+  "vivio": true
+ },
+ "fuerte_mismo_ctx": {
+  "norma_cambio_debil": 0.0770189488216252,
+  "tardio_tras_debil": 0.0912358715946061,
+  "retencion": 0.2930227754881717,
+  "captura_tres_factores": 0.16813397209889105,
+  "captura_hebbiana": 0.12488880338928,
+  "retencion_peso_total": -0.11648844270407471,
+  "vivio": true
+ },
+ "fuerte_otro_ctx": {
+  "norma_cambio_debil": 0.0770189488216252,
+  "tardio_tras_debil": 0.0912358715946061,
+  "retencion": 0.40688806020171164,
+  "captura_tres_factores": 0.23409601654313444,
+  "captura_hebbiana": 0.17279204365857642,
+  "retencion_peso_total": -0.032808675597891836,
+  "vivio": true
+ },
+ "fracasos": {
+  "sin_consolidacion": true,
+  "sin_especificidad_de_contexto": true
+ }
+}

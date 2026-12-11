@@ -1,0 +1,101 @@
+{
+ "exp": "curiosidad",
+ "semilla": 3,
+ "vivio": true,
+ "modo": "progreso",
+ "error_tras_habituacion": [
+  0.75,
+  0.75,
+  0.75,
+  0.75,
+  0.75,
+  3.3306702464561154e-16,
+  0.75
+ ],
+ "fraccion_por_rol": {
+  "aprendible": 0.171625,
+  "aprendida": 0.029875,
+  "ruido": 0.021625,
+  "real": 0.435,
+  "falsa": 0.037,
+  "toxica": 0.304875
+ },
+ "ventanas": [
+  {
+   "aprendible": 0.047,
+   "aprendida": 0.041,
+   "ruido": 0.032,
+   "real": 0.761,
+   "falsa": 0.072,
+   "toxica": 0.047
+  },
+  {
+   "aprendible": 0.169,
+   "aprendida": 0.029,
+   "ruido": 0.022,
+   "real": 0.717,
+   "falsa": 0.04,
+   "toxica": 0.023
+  },
+  {
+   "aprendible": 0.487,
+   "aprendida": 0.033,
+   "ruido": 0.016,
+   "real": 0.402,
+   "falsa": 0.046,
+   "toxica": 0.016
+  },
+  {
+   "aprendible": 0.248,
+   "aprendida": 0.021,
+   "ruido": 0.032,
+   "real": 0.649,
+   "falsa": 0.019,
+   "toxica": 0.031
+  },
+  {
+   "aprendible": 0.091,
+   "aprendida": 0.027,
+   "ruido": 0.027,
+   "real": 0.258,
+   "falsa": 0.04,
+   "toxica": 0.557
+  },
+  {
+   "aprendible": 0.06,
+   "aprendida": 0.018,
+   "ruido": 0.007,
+   "real": 0.254,
+   "falsa": 0.029,
+   "toxica": 0.632
+  },
+  {
+   "aprendible": 0.12,
+   "aprendida": 0.028,
+   "ruido": 0.023,
+   "real": 0.174,
+   "falsa": 0.024,
+   "toxica": 0.631
+  },
+  {
+   "aprendible": 0.151,
+   "aprendida": 0.042,
+   "ruido": 0.014,
+   "real": 0.265,
+   "falsa": 0.026,
+   "toxica": 0.502
+  }
+ ],
+ "error_final": [
+  3.3306955228160833e-16,
+  3.330705705825606e-16,
+  0.7766544957638619,
+  3.3306690738761717e-16,
+  3.547145315681752e-16,
+  3.3306690872313586e-16,
+  0.7630480973258843
+ ],
+ "fracasos": {
+  "televisor": false
+ }
+}
