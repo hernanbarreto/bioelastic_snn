@@ -219,6 +219,10 @@ def fashion_run(model, depth, seed, kw, H=H_FASHION, n_train=N_TRAIN):
                probe=[ridge_dense(a, ytr, b, yva) for a, b in zip(Ztr, Zva)],
                dW_rel=[float(np.linalg.norm(w - w0) / np.linalg.norm(w0))
                        for w, w0 in zip(net.W[1:], W0[1:])])
+    def _pr(Z):
+        Z = np.asarray(Z, float); Z = Z - Z.mean(0); ev = np.clip(np.linalg.eigvalsh(np.cov(Z.T)), 0, None)
+        return float(ev.sum() ** 2 / (np.sum(ev ** 2) + 1e-12))
+    res["dim"] = [_pr(z) for z in Zva]
     if spk and model == "spk":
         idx = order[:300]
         res["credit_corr"] = credit_signal(net, Xall[idx], yall[idx])
@@ -230,12 +234,6 @@ def fashion_run(model, depth, seed, kw, H=H_FASHION, n_train=N_TRAIN):
         res["spikes_per_inference"] = float(sva.mean())
         res["rate_per_layer"] = [float(z.mean()) for z in Zva]
         res["silent_frac"] = [float(np.mean(z.sum(0) == 0)) for z in Zva]
-        # dimensión efectiva (razón de participación) y fracción de neuronas cerca del techo
-        def _pr(Z):
-            Z = Z - Z.mean(0); ev = np.clip(np.linalg.eigvalsh(np.cov(Z.T)), 0, None)
-            return float(ev.sum() ** 2 / (np.sum(ev ** 2) + 1e-12))
-        res["dim"] = [_pr(np.asarray(z, float)) for z in Zva]
-        Tm = net.p.T * (1 + 1.0 / max(net.p.refr_ms, 1))
         res["near_max_frac"] = [float(np.mean(np.asarray(z).mean(0) > 0.5 * net.p.T / max(net.p.refr_ms, 1))) for z in Zva]
     return res
 
