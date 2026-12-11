@@ -1,0 +1,191 @@
+{
+ "config": {
+  "poblacion": 32,
+  "nichos": 1,
+  "edad_max": 10000,
+  "epoca": 1000,
+  "epocas": 200,
+  "tasa_cambio": 0.0003,
+  "periodo_contexto": 500,
+  "parasitos": true,
+  "recompensa": "interna",
+  "congelado": false,
+  "tasa_mutacion": 1.0,
+  "sigma_log_plast": 0.2,
+  "p_regen": 0.3,
+  "mc_bajo": 0.6,
+  "mc_alto": 1.6,
+  "migrantes": 2,
+  "semilla": 0,
+  "fundadores": {
+   "E_eq": 0.85,
+   "umbral_repro": 0.8
+  }
+ },
+ "serie": [
+  {
+   "epoca": 1,
+   "residuo_balance": 7.993605777301127e-15,
+   "conducta_invalida": null,
+   "genoma_medio": {
+    "E_eq": 0.86956,
+    "imp_n": 4.02285,
+    "imp_m": 3.28632,
+    "M_eq": 0.59302,
+    "w_memoria": 1.17065,
+    "w_corrupcion": 1.79966,
+    "g_recompensa": 22.789,
+    "w_lp": 1.46543,
+    "w_amenaza": 1.28232,
+    "w_social": 0.0419,
+    "w_cultura": 0.12422,
+    "s_r": 1.07,
+    "s_amenaza": 1.08467,
+    "s_novedad": 0.549,
+    "s_umbral": 2.74295,
+    "prep_gusto_malestar": 0.87514,
+    "prep_gusto_dolor": 0.02234,
+    "prep_gusto_nutriente": 0.9289,
+    "prep_senal_malestar": 0.12504,
+    "prep_senal_dolor": 0.97302,
+    "prep_senal_nutriente": 0.05313,
+    "prep_ctx_malestar": 0.0,
+    "prep_ctx_dolor": 0.24738,
+    "prep_ctx_nutriente": 0.02457,
+    "tau_malestar": 30.83897,
+    "tau_dolor": 3.74841,
+    "huida_umbral": 0.08813,
+    "huida_fuga": 0.76958,
+    "huida_fuerza": 2.81101,
+    "innato_aprox": 3.38335,
+    "innato_inercia": 1.3363,
+    "innato_ingesta": 1.74918,
+    "innato_rechazo": 4.0076,
+    "innato_paralisis": 4.14209,
+    "innato_guardar": 0.9687,
+    "innato_reorg": 1.82166,
+    "Khat_innato": 0.06062,
+    "eta_actor": 0.02531,
+    "eta_critico": 0.02183,
+    "eta_oculta": 0.00198,
+    "hebb": 0.00064,
+    "eta_insula": 0.37884,
+    "eta_pavlov": 0.54977,
+    "eta_extincion": 0.17523,
+    "ext_contexto": 0.53013,
+    "eta_pred": 0.12953,
+    "lam": 0.91281,
+    "gamma": 0.94645,
+    "g_relevancia": 3.91908,
+    "tau_valencia": 144.76307,
+    "tau_activacion": 37.70851,
+    "k_temp_valencia": 1.10169,
+    "k_temp_activacion": 0.60028,
+    "k_plast_activacion": 0.82848,
+    "temperatura": 0.61851,
+    "umbral_repro": 0.80822
+   },
+   "plasticidad_rel": 0.9839303257482037,
+   "plasticidad_log": -0.04319237717037696,
+   "poblacion": [
+    2
+   ],
+   "nacimientos": 6,
+   "muertes": 20,
+   "spikes_medio": 5.5,
+   "generacion_max": 1,
+   "generacion_media": 0.5,
+   "apertura": {
+    "muertes_medidas": 19,
+    "novedad": 3,
+    "cambio": 3,
+    "archivo": 3,
+    "complejidad": 1.7777551393653237,
+    "diversidad_conductual": 0.7659373365785205,
+    "dominante": 0.6842105263157895,
+    "diversidad_genetica": 0.014953679329898993,
+    "epocas_sin_novedad": 0,
+    "epocas_con_dominio": 0
+   },
+   "fracasos": {
+    "colapso": {
+     "primera": 1,
+     "ultima": 1,
+     "epocas": 1
+    }
+   }
+  },
+  {
+   "epoca": 2,
+   "residuo_balance": 6.439293542825908e-15,
+   "conducta_invalida": null,
+   "poblacion": [
+    0
+   ],
+   "nacimientos": 3,
+   "muertes": 22,
+   "spikes_medio": 0.0,
+   "generacion_max": 0,
+   "generacion_media": 0.0,
+   "apertura": {
+    "muertes_medidas": 1,
+    "novedad": 0,
+    "cambio": 0,
+    "archivo": 3,
+    "complejidad": 2.8725854345556545,
+    "diversidad_conductual": -0.0,
+    "dominante": 1.0,
+    "diversidad_genetica": 0.0,
+    "epocas_sin_novedad": 1,
+    "epocas_con_dominio": 1
+   },
+   "fracasos": {
+    "colapso": {
+     "primera": 1,
+     "ultima": 2,
+     "epocas": 2
+    }
+   }
+  }
+ ],
+ "fracasos": {
+  "colapso": 2
+ },
+ "nichos": [
+  [
+   {
+    "epoca": 1,
+    "nacimientos": 6,
+    "muertes": 20,
+    "poblacion": 2,
+    "amb": [
+     0.3,
+     0.1,
+     0.3,
+     0.01,
+     0.6
+    ],
+    "parasitos": 1,
+    "parasito_vel": 0.6,
+    "parasito_sigilo": 1.0
+   },
+   {
+    "epoca": 2,
+    "nacimientos": 3,
+    "muertes": 22,
+    "poblacion": 0,
+    "amb": [
+     0.3,
+     0.1,
+     0.3,
+     0.01,
+     0.6
+    ],
+    "parasitos": 1,
+    "parasito_vel": 0.6,
+    "parasito_sigilo": 1.0
+   }
+  ]
+ ],
+ "terminada": true
+}

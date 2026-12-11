@@ -113,7 +113,7 @@ anterior.
 
 | Etapa | Objetivo | Criterio de salida | Estado |
 |---|---|---|---|
-| 0. Referencia reproducible | Congelar el estado y etiquetarlo; separar línea de base, prototipos y arquitectura objetivo; documentar datos, preprocesamiento, semillas, hiperparámetros, hardware, métricas y tiempos | Los resultados principales se reproducen desde cero y se comparan contra una referencia inmutable | En curso |
+| 0. Referencia reproducible | Congelar el estado y etiquetarlo; separar línea de base, prototipos y arquitectura objetivo; documentar datos, preprocesamiento, semillas, hiperparámetros, hardware, métricas y tiempos | Los resultados principales se reproducen desde cero y se comparan contra una referencia inmutable | Parcial. Referencia: 265ff0f, rama `referencia-2026-12-11`; `experiments/reproducir.py`, ver [10.5](#105-reproducción-de-la-referencia-etapa-0). Modo rápido: 67 de 69 comparaciones pasan, con 26 min de CPU; las 2 que no pasan son `thinker_bateria` en las semillas 2 y 4, con causa identificada y registrada. Falta correr el modo completo |
 | 1. Neurona | Validar la dinámica basal y apical, spikes y ráfagas, plasticidad basal, modulación SST y PV y señal apical de enseñanza; estabilidad, sensibilidad a hiperparámetros y ablaciones | Aprendizaje estable y reproducible, no solo dinámica plausible | Parcial: dinámica y signo de la plasticidad verificados por test; falta la sensibilidad sistemática a hiperparámetros |
 | 2. Una capa | Representaciones útiles sin supervisión global, contra un reservorio aleatorio y contra Hebb convencional, en XOR, MNIST, Fashion-MNIST y CIFAR-10 en grises | Superar al reservorio del mismo tamaño en todas las semillas, con 10 semillas e intervalos de confianza en los resultados importantes | **No cumplido; en medición.** Con el reservorio del mismo tamaño (300) la capa en spikes empata (79.6 contra 79.3, semilla 0); la causa medida es el ruido de muestreo de la ráfaga, y la meseta graduada K 3 con ganancia normalizada da 81.5 con 1.78 veces los spikes. Medición con 10 semillas en curso. LPL con una capa empata con el azar en CIFAR gris |
 | 3. Crédito entre capas | Transmisión del crédito por capa, conservación de información, estabilidad dimensional y escalabilidad, con bp, fa, reservorio y la regla con y sin componente predictivo como controles | Tres capas superan al reservorio de tres capas y la señal de aprendizaje sigue informativa hasta la capa inferior | No cumplido: crédito en spikes de 0.006 a 0.07 contra un umbral cercano a 0.6; LPL colapsa con conectividad completa y con conectividad local |
@@ -1062,7 +1062,7 @@ resumen en `results/poda/resumen.json`.
 
 | Mecanismo | Decisión | Qué sostiene, medido al apagarlo |
 |---|---|---|
-| Reglas de crédito `eco` y `en_curso` | borrados | nada: la batería da idéntico bit a bit sin ellas |
+| Reglas de crédito `eco` y `en_curso` | borrados | nada en las semillas 0 y 1, las únicas medidas en la ablación; sin `en_curso`, `thinker_bateria` cambia en las semillas 2 y 4 (ver el [registro](#7-registro-de-resultados-negativos)) |
 | Compuerta `gate` | borrada | apagada no hacía nada; encendida rompe la transitiva de 7, de 0.978 a 0.436; se borró sin cambiar un bit de la red por defecto |
 | `juicio_falla`, `horizonte`, `sustituir`, `seguir` y `cerrar` | se quedan | ver [tareas de elección](#6111-estabilización-de-la-línea-de-base) |
 | Repaso al observar | se queda | sin_etiquetas, de 0.719 a 0.628 |
@@ -1271,10 +1271,35 @@ de aprendizaje; relevancia relativa a lo habitual; estado emocional lento. Detal
 **Fase 4: evolución.** Dos lazos anidados: en vida aprende la red, entre vidas evoluciona el genoma,
 nunca los pesos. Desafíos que crecen con la población: tasa de cambio del mundo ajustable, con la
 predicción de una U invertida de la plasticidad; parásitos que coevolucionan; nichos con criterio
-mínimo y ambientes que mutan con la población. Controles: recompensa igual a la aptitud y
-plasticidad congelada. El pago se ajustó para sostener una población de 32, p_regen 0.3; con 0.08
-la capacidad era ~8 y el criterio mínimo nunca endurecía el nicho. La fase 4 reducida, 1 nicho, 100
-épocas y semilla 0, está en curso; ver [8.1](#81-trabajo-en-curso).
+mínimo y ambientes que mutan con la población. Controles: recompensa igual a la aptitud
+(Singh-Barto) y plasticidad congelada (Baldwin). El pago se ajustó para sostener una población de 32
+(p_regen 0.3).
+
+- **f4r** (1 nicho, 100 épocas, semilla 0; `results/mundo/f4r_informe_s0.json`). La U invertida
+  fracasa por la regla preinscrita: máximo en la tasa 0 (3.74; 0.3: 2.50; 1: 2.48; 3: 3.12;
+  10: 1.44), y las tasas 30 y 100 colapsan. Baldwin, la referencia neutra empírica, da 3.69: la
+  deriva domina. ¿Paga la plasticidad? Ambiguo: con la tasa 3, la población media es 18.4
+  (completo), 21.8 (Baldwin) y 24.1 (aptitud). Sin explotación real, sin plasticidad a 0 y sin
+  hiperactividad.
+- **Análisis de poder** (`experiments/poder_fase4.py`, `results/mundo/f4_poder*.json`). El diseño
+  f4r no tenía poder. El diseño f4b (`results/mundo/criterios_fase4b.json`) alcanza poder 0.89
+  para un gradiente de selección de 0.15 o más por unidad log y generación, y 0.73 para 0.1. Con
+  gradientes de 0.05 o menos no alcanza el presupuesto de CPU.
+- **f4b, semilla 0** (diseño y enmienda en `results/mundo/criterios_fase4b.json`; 200 épocas por
+  corrida; sin veredicto hasta completar las 4 semillas). z = media poblacional de log(gen / valor
+  inicial) de los genes de plasticidad en las últimas 20 épocas; población media de las últimas
+  100 épocas; nacimientos por cabeza y época:
+
+  | Condición | Intento aceptado (extinción previa) | z | Población | Nacimientos por cabeza | Generación media |
+  |---|---|---|---|---|---|
+  | tasa 0 | 0 | −0.030 | 18.2 | 2.48 | 43.4 |
+  | tasa 3 | 1 (época 2) | −0.253 | 30.5 | 0.92 | 38.4 |
+  | tasa 10 | 1 (época 2) | +0.201 | 21.4 | 2.89 | 70.5 |
+  | Baldwin | 1 (época 3) | −0.490 | 17.5 | 2.36 | 60.1 |
+  | Singh-Barto | 0 | +0.110 | 24.6 | 2.36 | 43.3 |
+
+  Estancamiento detectado en las 5 condiciones (primera detección entre las épocas 58 y 131);
+  sin explotación del simulador, plasticidad a 0, hiperactividad ni conductas inválidas.
 
 ### 6.5 Sueño
 
@@ -1393,10 +1418,11 @@ Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de
 | 2026-12-12 | Dendritas | Homeostasis intrínseca por neurona como corrección de la saturación en ráfagas locales | 3 capas bajan a 31.2; la saturación de la capa 1 sube de 0.48 a 0.58 | La saturación no era la causa de la falla de profundidad |
 | 2026-12-04 | Línea de base | Área visual SoftHebb | Con ruido cae muy por debajo de la base: CIFAR 0.361 contra 0.457 | El diccionario no converge en una pasada: SNR 0.68 contra 1.59 |
 | 2026-12-08 | Línea de base | Silencio de la causa vieja (F13) | La semilla 11 cae de 0.885 a 0.58 | Ver [estabilización de la línea de base](#6111-estabilización-de-la-línea-de-base) |
-| 2026-12-10 | Línea de base | Reglas de crédito `eco` y `en_curso` | No aportan nada medible: borradas | Resultados idénticos bit a bit sin ellas |
+| 2026-12-10 | Línea de base | Reglas de crédito `eco` y `en_curso` | No aportan nada medible: borradas | Resultados idénticos bit a bit sin ellas en las semillas 0 y 1; sin `en_curso`, las semillas 2 y 4 de `thinker_bateria` cambian (fila de la reproducción, 2026-12-11) |
 | 2026-12-10 | Línea de base | Compuerta `gate` encendida por defecto | La transitiva_7 cae de 0.978 a 0.436 en las 5 semillas | Cambia cómo entran las elecciones en todo el Thinker; se borra del código |
 | 2026-12-10 | Línea de base | Prueba de Harlow (aprender a aprender) | Da 0.0 desde 2580101 | Se midió sin compuerta: los dos objetos llegan juntos al foco y EMITIR solo responde con uno. Queda como regresión conocida y como guarda en la batería |
 | 2026-12-11 | Línea de base | Cierre del anillo con preguntas de aprendizaje (`cogmap`) | La red única da cierre 0.0 con y sin `cogmap` (100 bloques, semilla 0, idénticos bit a bit); la versión anterior de este documento daba 1.00 | El 1.00 se midió con `cogmap` + neuromoduladores (borrados en la orquesta) y la configuración previa a la red única; con la orquesta, la franja de `cogmap` no se abre (en 100 bloques se abren `back` y `prev_io`). Sin bisección todavía |
+| 2026-12-11 | Línea de base | Reproducción de la batería rápida registrada en 1f1680d con el código de la referencia 265ff0f (etapa 0, `experiments/reproducir.py`, tolerancia bit a bit) | `thinker_bateria` no se reproduce en las semillas 2 y 4: transitiva_7 da 1.000 contra 0.986 (s2) y 0.967 contra 0.957 (s4), y transitiva_6 en s4 da 0.00 contra 1.00. Las semillas 0, 1 y 3 y la reversión en las 5 son idénticas; la media de transitiva_7 pasa de 0.978 a 0.983 | Bisección sobre los commits entre 1f1680d y 265ff0f con la semilla 4: el cambio entra con 71fa3ec, que borra la regla de crédito `en_curso` del Thinker. La ablación que justificó el borrado se midió solo con las semillas 0 y 1 (`results/estabilidad/1f1680d36a92~en_curso/`), donde da idéntico. La batería registrada en la referencia quedó desactualizada respecto de su propio código |
 | 2026-12-11 | Sueño | Sueño en bloque de la línea de base | El +0.09 de f5 no se reproduce en main; justo después de dormir, el sistema lento baja | f5 se midió con una versión vieja de la red, y el escenario CD ya está en el techo del entrenamiento conjunto |
 | 2026-12-11 | Sueño | Sueño con presupuesto de repaso reducido y eficiencia (CD, `agent/sueno`) | No discriminan. Con menos repaso, A retiene igual o mejor lo viejo: `slow_old` en el ciclo 0.838 (repaso completo), 0.856 (1/2), 0.867 (1/4) y 0.859 (1/8). El conjunto queda por debajo de A: 0.814, 0.800 y 0.782 | Con `ace` la vigilia no deprime lo viejo, así que no hay olvido que consolidar. El lento no está sesgado hacia lo reciente: cada salida dispara entre 0.105 y 0.136 contra 0.125. Los errores son la frontera pulóver/abrigo y remera/camisa. El repaso equilibra esa frontera a favor de lo nuevo |
 | 2026-12-11 | Sueño | Desaprendizaje desde ruido (Hopfield 1983) en el almacén (`agent/sueno`) | Se descarta en esta red | La relajación desde ruido cae siempre en un episodio verdadero (coseno ≥ 0.9; 0 espurios de 56): la memoria de prototipos no tiene atractores espurios sobre los que actuar |
@@ -1436,6 +1462,18 @@ Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de
 | 2026-12-11 | Mundo | Marcado y captura (Redondo y Morris 2011) en el aprendiz | Borrado por la regla fijada antes de medir. Primero, 4 de 8 evaluables (semillas 0 a 10, 3 murieron), con retención negativa en varias: se consolidaba el olvido, porque la normalización de Oja marcaba (marcas hebbianas capturadas de −0.95, −1.59 y −1.01 en las semillas 1, 3 y 10). Corregido, con solo la LTP marcando (semillas 0 a 8): el evento fuerte deja 0.1 o más sobre el control solo en 3 de 8, y la especificidad de contexto falla 8 de 8 | El control retiene de 0.10 a 0.58: con relevancia relativa a lo habitual, la proteína ambiental aparece a tasa fija, y esa tasa por la vida de la marca es mayor que 1, así que casi toda huella débil se captura sin evento fuerte |
 | 2026-12-11 | Mundo | Fase 4: detector de explotación del simulador con tolerancia absoluta | Se disparó en la época 35 sin ninguna explotación | El redondeo acumulado del balance (entradas de 2·10³) pasó 1e-9; ahora la tolerancia es relativa (1e-11 por la escala). El primer tramo de la fase 4 reducida se descarta y se relanza con el aprendiz final |
 | 2026-12-11 | Mundo | Fase 3d: re-medición con el aprendiz final (sin marcado y captura), semillas 0 a 4 | Sobre los agentes vivos: la fuente falsa persiste en 1 de 5 (cuota 0.29 contra un umbral de 0.25) y aparece miedo generalizado en 1 de 4; saciedad, Garcia-Koelling (dolor: señal 0.52 a 0.75 contra firma 0.06 a 0.09) y curiosidad, 0 fracasos. Murieron: miedo 1 de 5 y curiosidad por error 2 de 5 | Sin el decaimiento del peso temprano, todo lo aprendido queda. No se volvió a ajustar nada |
+| 2026-12-11 | Mundo | Fase 4 reducida (f4r, semilla 0): detector de explotación del simulador | Marcado en las tasas 0, 0.3, 3 y 10 y en el control de aptitud, primera detección entre las épocas 92 y 100; sin conductas inválidas | Falso positivo por redondeo del libro de energía (~10⁵ términos por época sobre totales de 10³–10⁴). Con suma compensada en paralelo, residuo de 1e-13 contra 3e-10 en float simple a las 15 épocas. Entrada y disipación pasan a `Libro` (Neumaier); cada fracaso registra primera época, última y conteo |
+| 2026-12-11 | Mundo | f4r: plasticidad de 3.57 con la tasa 0 | La métrica de plasticidad relativa sube sin selección | Deriva por el borde en 0 de los genes con valor inicial cerca del piso (paso de mutación ~100 % del valor). Referencia neutra empírica, el control de Baldwin: 3.69; sólo la tasa 0 queda apenas por encima |
+| 2026-12-11 | Mundo | f4r: U invertida de la plasticidad (Stephens 1991; Dunlap y Stephens 2009) | Fracasa por la regla preinscrita: máximo en la tasa 0 (3.74; 0.3: 2.50; 1: 2.48; 3: 3.12; 10: 1.44); tasas 30 y 100 colapsan. Con 1 semilla la condición de 2 desvíos no es evaluable | La deriva domina: con ~30 generaciones y mutación aditiva el diseño no tiene poder |
+| 2026-12-11 | Mundo | f4r: ¿paga la plasticidad? (tasa 3) | Población media: completo 18.4, Baldwin 21.8, aptitud 24.1; nacimientos por cabeza: 3.47, 1.92, 2.45 | Con recurso limitado la plasticidad sube la renovación sin agrandar la población; resultado ambiguo con 1 semilla |
+| 2026-12-11 | Mundo | f4r: tasas de 30 y 100 cambios por vida | Colapso de la población en las épocas 4 y 2 | Con cambios cada ~330 o ~100 pasos los fundadores no aprenden una fuente antes de que cambie |
+| 2026-12-11 | Mundo | f4r: estancamiento | Detectado desde la época 86 (tasa 0), 80 (tasa 10), 60 (aptitud) y 55 (Baldwin); con la tasa 1 una estrategia ocupa 0.89 de la población | El descriptor de conducta es grueso (10 números en 3 niveles) |
+| 2026-12-11 | Mundo | f4r: lanzador ante una corrida extinguida | La tasa 30 extinguida se relanzaba sin fin | Faltaba marcar como terminada una corrida sin agentes |
+| 2026-12-11 | Mundo | f4r: conteo de generaciones | La generación máxima subestimaba la profundidad real de los linajes (20–35 contra 27–47) | Las madres nacidas y muertas dentro de una época no se registraban; el mundo registra ahora la generación al nacer |
+| 2026-12-11 | Mundo | f4r: historia de fracasos por época | Las épocas viejas mostraban la última detección | Copia superficial del registro; ahora es profunda |
+| 2026-12-11 | Mundo | f4r: semillas 1 y 2 | Se interrumpieron en la época 13 de la tasa 0 de la semilla 1: con el diseño original solo confirmaban la deriva | Ver el análisis de poder |
+| 2026-12-11 | Mundo | Análisis de poder de la fase 4 (Wright-Fisher, sin red) | El diseño f4r no tenía poder. El rediseño preinscrito f4b alcanza poder 0.89 con gradiente de selección ≥ 0.15 por unidad log y generación, 0.73 con 0.1; falsos positivos 0.00 | Gradientes empíricos de f4r (Lande y Arnold): −0.24 a 0.34 por unidad log, con errores estándar del mismo tamaño (Baldwin, neutro, da −0.17). Con gradiente ≤ 0.05 harían falta 100–200 generaciones y 8 semillas (> 100 h de CPU) |
+| 2026-12-11 | Mundo | Fase 4b, semilla 0: establecimiento de la población fundadora | Las tasas 3 y 10 se extinguieron en la época 2 y Baldwin en la 3; la tasa 0 y el control de aptitud se establecieron | Extinción estocástica: los 16 fundadores nacen con pesos al azar y casi todos mueren de inanición entre los pasos 190 y 270, antes de reproducirse. El criterio preinscrito no preveía este caso. Se agregó una enmienda antes de computar cualquier veredicto (`criterios_fase4b.json`, «enmienda_2026-12-11»): refundación dentro de las primeras 10 épocas, hasta 5 intentos con subsemilla determinista por (semilla, condición, intento); la tasa de fracasos de establecimiento por condición se reporta aparte. Alternativa descartada: fundadores con E0 = E_eq, porque cambia la biología del nacimiento |
 | 2026-12-11 | Motor Rust | Núcleo de dendritas: bloque Philox compartido por 4 entradas de Poisson (palabra j % 4 del bloque j / 4), con ahorro estimado de ~15 % de instrucciones | El ahorro medido fue −0.3 a −7.5 % en el C y −0.2 a −2.4 % en Rust (cachegrind, 5 configuraciones). Se queda: no cambia la calidad del azar, no cuesta nada y en GPU es neutro | La estimación supuso que se sortean todas las entradas, pero solo se sortean las activas (x > 0, cerca de la mitad en estas imágenes): un bloque con alguna entrada activa ahorra ~53 % de los Philox de entrada, no 75 %. En Rust, además, el Philox de entrada pesaba menos de lo calculado |
 | 2026-12-11 | Motor Rust | Núcleo de dendritas: recorrer la columna de plasticidad sin `unsafe` con `step_by` o con índice explícito | Más instrucciones que `chunks_exact_mut` + `zip`: 216k y 175k contra 137k por paso (784-300-10) | El compilador no elimina el control de límites en esos recorridos; la versión con `unsafe` acotado entró por la regla fijada (ganancia 19 % de CPU) |
 | 2026-12-11 | Motor Rust | Corte a Rust: `test_plasticity_sign` estadístico, criterio fijado antes de correr | Una aserción clasificada como estructural ('en LTP todo evento es ráfaga') falló en 12 de 40 semillas; los umbrales estadísticos pasaron (media 0.967, percentil 10 0.879) | Los 15 eventos sin ráfaga están todos en t = 0: en el primer paso el apical de salida todavía está en c (la enseñanza se aplica después), así que p = pb. Desde t = 1 los 2105 eventos son ráfaga. Afecta también al signo de esas neuronas (LTD en t = 0 y LTP después). Se corrigieron las dos aserciones (ráfaga desde t ≥ 1; signo en las neuronas sin ese evento) y se registró el desvío en results/corte_rust/criterios.json |
@@ -1452,9 +1490,10 @@ Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de
   grises con 10 pasadas; LPL en tasas no supera al reservorio con capas completas sobre píxeles,
   ver [6.3](#63-neurona-de-dos-compartimentos). Con campos receptivos locales sin pesos compartidos, LPL tampoco supera
   al reservorio local y la capa 3 colapsa; bp en la misma arquitectura sí suma con la profundidad.
-- **Mundo digital, fase 4** (`agent/mundo`). Corrida reducida: 1 nicho, 100 épocas, semilla 0, con
-  `experiments/lanzar_fase4.sh 0 1 100 f4r`. El primer tramo se descartó por el falso positivo del
-  detector de explotación y se relanzó con el aprendiz final.
+- **Mundo digital, fase 4b** (`agent/mundo`), en pausa. Fase 4b del mundo en pausa en la época
+  123 de `f4b_tasa0_s1`; la semilla 0 está completa; se retoma con `experiments/lanzar_fase4b.sh`
+  (caché reanudable) cuando las etapas previas del plan se cumplan. Diseño preinscrito y enmienda
+  en `results/mundo/criterios_fase4b.json`.
 - **Poda por ablación**: decisiones pendientes sobre `evidence_min`, `credit_target`, `prev_io`,
   `cogmap`, `emit_credit` y el árbitro, ver [6.2](#62-poda-por-ablación).
 - **Línea de base, puntos abiertos:** la guarda de N=2 y N=15 de la suma con imágenes; el
@@ -1747,7 +1786,7 @@ experiments/lanzar_fase4.sh 0 1 100 f4r                     # mundo, fase 4 redu
 |---|---|---|
 | `main` (= `master`, v0.3-dev) | red única, batería de estabilidad, prototipos de dendritas, mundo y sueño, motor Rust | integración |
 | `agent/dendritas` | neurona de dos compartimentos, fases 1 a 4 | fases 1 a 3 fusionadas; fase 4 en curso |
-| `agent/mundo` | mundo digital, fases 1 a 4 | fases 1 a 3d fusionadas; fase 4 reducida en curso |
+| `agent/mundo` | mundo digital, fases 1 a 4 | fases 1 a 3d y f4r fusionadas; fase 4b en curso |
 | `agent/sueno` | sueño sobre CD, chainF, cambio de etiqueta y regla oculta | fusionada; el sueño se borró de `Cortex` |
 | `agent/lenguaje` | banco de C, C++ y Rust | fusionada; ganó Rust por el puntaje fijado |
 | `agent/rust-nucleo` | puerto a Rust del núcleo de dendritas, Philox, regla del `unsafe` | fusionada en `agent/corte-rust` |
@@ -1785,6 +1824,77 @@ Los datos externos de la batería no están versionados; las fuentes están en e
 
 - SCAN, MLC y bAbI, en `ext_data/`;
 - AO-CHILDES, BLiMP, Omniglot y CIFAR-10H, en los datos de la batería.
+
+### 10.5 Reproducción de la referencia (etapa 0)
+
+La referencia inmutable es el commit 265ff0f, publicado como la rama `referencia-2026-12-11`.
+`experiments/reproducir.py` extrae ese commit con `git archive` a
+`ext_data/referencia/arbol_265ff0fd3ca7/`, sin `results/` y con `ext_data/cache` vacío: ningún
+resultado ni caché guardados se reutilizan. Los valores registrados se leen del mismo commit con
+`git show`, de modo que la comparación no depende del árbol de trabajo.
+
+```bash
+python3 -I experiments/reproducir.py correr --modo rapido      # menos de 30 min de CPU
+python3 -I experiments/reproducir.py correr --modo completo    # unas 4 h de CPU, reanudable
+python3 -I experiments/reproducir.py listar --modo completo    # condiciones, costo y estado
+python3 -I experiments/reproducir.py informe --modo rapido     # compara lo ya medido
+rm -rf results/referencia/crudo ext_data/referencia            # para volver a empezar de cero
+```
+
+- **Requisitos.** `data/` y `ext_data/` con los datos de [10.4](#104-datos); cargo, gcc, g++ y
+  clang para el núcleo Rust y el banco de lenguajes.
+- **Ejecución.** Cada condición (resultado, modelo y semilla) corre en su propio proceso con
+  `nice -n 19` y un hilo. Lo terminado queda en `results/referencia/crudo/`, con su tiempo de
+  CPU en `crudo/_costo/`, y se salta al volver a correr: tras un reinicio, la misma orden sigue
+  donde quedó. `--minutos M` no empieza una condición que no entre en M minutos.
+- **Salidas.** `results/referencia/entorno.json`: versiones de Python, numpy, scipy, BLAS, rustc,
+  cargo y compiladores; CPU; banderas de compilación; semillas; origen, ruta, preprocesamiento y
+  partición de validación de cada dataset, tomados del código, y sha256 de los archivos de datos.
+  `results/referencia/resultados.json`: por cada número, el valor registrado, el reproducido, la
+  tolerancia y si pasa.
+
+**Tolerancias.**
+
+- **Bit a bit**, con tolerancia 0, cuando el código del camino medido no cambió desde el registro:
+  la semilla fija el orden de los datos y el azar, y todo corre con un hilo.
+- **Desvío entre semillas** cuando el motor cambió desde el registro: los resultados de dendritas
+  en spikes anteriores al corte a Rust ([4.3](#43-motor-rust-y-corte-de-comparabilidad)). Se compara
+  la media sobre semillas con tolerancia 2 · s · √(1/n_rep + 1/n_reg), donde s es el desvío entre
+  semillas registrado; es una cota de alrededor del 95 % para la diferencia de dos medias.
+
+| Resultado | Registro en 265ff0f | Rápido | Completo | Tolerancia |
+|---|---|---|---|---|
+| Batería de estabilidad, todas las métricas salvo tiempos | `results/estabilidad/1f1680d36a92/rapido/`, la última batería registrada | `thinker_bateria` con 5 semillas; `sin_etiquetas`, `mini_scan`, `suma_mnist_3000` y `thinker_matriz_inverso` con la semilla 0 | las 13 pruebas del modo rápido de la batería, 5 semillas | bit a bit |
+| Dendritas, fase 1: sonda por profundidad de la línea de base | `results/dendritas/fase1_s*.json` | semilla 0 | 5 semillas | bit a bit |
+| XOR en spikes, regla de base con 1 y 3 capas y reservorio; meseta K 16 con T 100 | `f3par_*` y `hip_xor_grad16_gnorm_*`, motor C | 5 semillas | 5 semillas | desvío |
+| XOR con 3 capas, T 400, control del corte a Rust | `results/corte_rust/` | 5 semillas, más el criterio de 2 a 4 resueltas | ídem | bit a bit |
+| Fashion en spikes, una capa contra el reservorio ancho de 900 | `f3_spk_d1_*` y `f3_spk_wide_d3_*`, motor C | semilla 0 | 5 semillas | desvío; signo de la diferencia |
+| bp en CIFAR-10 en grises con campos receptivos locales, 1 y 3 capas | `f4loc_cifar_gris_bp_*` | semilla 0 | 5 semillas y diferencia media, +3.98 | bit a bit |
+| Mundo, fase 3d con el aprendiz final | `results/mundo/f3d_*` | 6 protocolos, 5 semillas, más el resumen de reglas | ídem | bit a bit, JSON completo |
+| Banco de lenguajes, test de equivalencia, sin tiempos | 6.6: 271 tests | `bench/lenguaje/test_equivalencia.py` | ídem | igualdad exacta |
+
+**Resultado del modo rápido**, en 2 CPU Xeon a 2.3 GHz, Python 3.13.18, numpy 2.5.3 y rustc 1.97.0:
+26.1 min de CPU; 67 de 69 comparaciones pasan.
+
+- **Bit a bit.** Fase 1, V1 / V2 / V3 de la semilla 0: 87.70 / 85.34 / 77.88. XOR con T 400 en
+  Rust: las 5 semillas, con curva y crédito por capa; 4 de 5 resueltas. bp local, semilla 0: 42.14
+  con 1 capa, 45.86 con 3 capas, +3.72. El mundo: los 30 registros y el resumen de reglas, con la
+  fuente falsa que persiste en 1 de 5, el miedo generalizado en 1 de 4 y las muertes. Banco de
+  lenguajes: 271 tests pasan y 126 se saltan por diseño. Batería: `sin_etiquetas`, `mini_scan`,
+  `suma_mnist_3000`, `thinker_matriz_inverso` y las semillas 0, 1 y 3 de `thinker_bateria`.
+- **Dentro del desvío**, con el motor Rust y Philox contra el registro del motor C:
+  - XOR de base: 1 capa 5 de 5, igual que antes; 3 capas 0 de 5, media 0.65 contra 0.60; el
+    reservorio 1 de 5, 0.70 contra 0.75.
+  - Meseta con T 100: 1 capa 3 de 5, contra 4 de 5, media 0.921 contra 0.923; 3 capas 2 de 5,
+    contra 1 de 5, media 0.823 contra 0.728. Los conteos cambian y las medias quedan dentro de la
+    tolerancia.
+  - Fashion, semilla 0: una capa 79.6 contra 79.8 ± 0.5; el reservorio ancho, 81.4 contra
+    81.5 ± 0.3. La capa sigue perdiendo contra el reservorio.
+- **No pasa.** `thinker_bateria` en las semillas 2 y 4: el borrado de `en_curso` (71fa3ec) cambió
+  esas semillas después del registro. Está en el
+  [registro de resultados negativos](#7-registro-de-resultados-negativos).
+
+El modo completo, con las 5 semillas de cada resultado, todavía no se corrió.
 
 ## 11. Referencias
 

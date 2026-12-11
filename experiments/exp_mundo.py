@@ -587,12 +587,286 @@ def _correr_evo(nombre: str, limite_cpu_s: float | None = None, **kw):
         print(nombre, "época", f["epoca"], "pob", f["poblacion"], "nac", f["nacimientos"], "gen", f["generacion_max"],
               "plast %.2f" % f.get("plasticidad_rel", float("nan")), "nov", ap["novedad"],
               "div %.2f" % ap["diversidad_conductual"], "fracasos", f["fracasos"], flush=True)
-    if _hecho(nombre) is not None and ev.t_epoca >= ev.ce.epocas:
+    if _hecho(nombre) is not None and (ev.t_epoca >= ev.ce.epocas or
+                                      sum(len(n.mundo.agentes) for n in ev.nichos) == 0):
+        d = _hecho(nombre)
+        d["terminada"] = True
+        _guardar(nombre, d)
         return ev
     ev.correr(ruta_cache=str(cache), al_terminar_epoca=informe, limite_cpu_s=limite_cpu_s)
+    vivos = sum(len(n.mundo.agentes) for n in ev.nichos)
     _guardar(nombre, {"config": ev.ce.__dict__, "serie": ev.serie, "fracasos": ev.fracasos,
-                      "nichos": [n.historia for n in ev.nichos]})
+                      "nichos": [n.historia for n in ev.nichos],
+                      # una corrida extinguida también terminó (si no, el lanzador la relanzaba sin fin)
+                      "terminada": ev.t_epoca >= ev.ce.epocas or vivos == 0})
     return ev
+
+
+def analizar_fase4(prefijo="f4r", semilla=0, muestras=2000):
+    """Plasticidad evolucionada contra la deriva neutra. La métrica plasticidad_rel (media de gen /
+    valor inicial) sube sola bajo mutación sin selección: los genes con valor inicial cerca del
+    piso (eta_oculta, hebb: paso de mutación ~100 % del valor) derivan hacia arriba por el borde
+    en 0. Se compara cada corrida con la distribución neutra (sólo mutación) para el mismo número
+    de generaciones; se usa la generación máxima, que da la deriva neutra más grande (conservador)."""
+    from bioelastic.mundo.genoma import DEFECTO, NOMBRES, PLASTICIDAD, Genoma
+    idx = [NOMBRES.index(p) for p in PLASTICIDAD]
+    rng = np.random.default_rng(12345)
+    g0 = Genoma.defecto().con(E_eq=0.85, umbral_repro=0.8)
+    cache = {}
+
+    def neutra(G):
+        if G not in cache:
+            R = []
+            for _ in range(muestras):
+                g = g0.mutar(rng)
+                for _ in range(G):
+                    g = g.mutar(rng)
+                R.append(g.vector()[idx] / DEFECTO[idx])
+            R = np.array(R)
+            cache[G] = (R.mean(0), R.std(0), float(np.percentile(R.mean(1), 95)), float(R.mean(1).mean()))
+        return cache[G]
+    out = {}
+    for r in TASAS_POR_VIDA:
+        d = _hecho(f"{prefijo}_tasa{r:g}_s{semilla}")
+        if d is None or not d["serie"]:
+            continue
+        S = [f for f in d["serie"] if "genoma_medio" in f]
+        if not S:
+            out[f"{r:g}"] = {"epocas": len(d["serie"]), "nota": "sin población medible"}
+            continue
+        f = S[-1]
+        G = int(max(1, f["generacion_max"]))
+        m, sd, p95, med = neutra(G)
+        obs = np.array([f["genoma_medio"][p] for p in PLASTICIDAD]) / DEFECTO[idx]
+        out[f"{r:g}"] = {"epocas": len(d["serie"]), "generacion_max": G,
+                         "plasticidad_rel": float(obs.mean()), "neutra_media": med, "neutra_p95": p95,
+                         "z_por_gen": dict(zip(PLASTICIDAD, ((obs - m) / sd).round(2).tolist())),
+                         "fracasos": d["fracasos"]}
+    _guardar(f"{prefijo}_analisis_s{semilla}", out)
+    print(json.dumps(out, indent=1, ensure_ascii=False))
+
+
+def informe_fase4(prefijo="f4r", semilla=0):
+    """Resumen por corrida contra los criterios preinscritos. Referencia neutra empírica: el control
+    de Baldwin (plasticidad congelada: los genes de plasticidad no se expresan, su evolución es
+    deriva pura con la misma demografía). La referencia simulada de analizar_fase4 usa la
+    generación máxima, que estaba subcontada (madres nacidas y muertas dentro de una época no se
+    registraban), así que subestima la deriva."""
+    def fila_corrida(nombre):
+        d = _hecho(nombre)
+        if d is None:
+            return None
+        S = d["serie"]
+        pob = [sum(f["poblacion"]) for f in S]
+        nac = [f["nacimientos"] for f in S]
+        ap = [f["apertura"] for f in S]
+        pl = [f["plasticidad_rel"] for f in S if f.get("plasticidad_rel") is not None]
+        ult = S[-10:]
+        return {"epocas": len(S), "poblacion_media": float(np.mean(pob)), "poblacion_final": pob[-1],
+                "nacimientos_por_epoca": float(np.mean(nac)),
+                "nacimientos_per_capita": float(np.mean(nac) / max(np.mean(pob), 1e-9)),
+                "generacion_max": S[-1]["generacion_max"],
+                "plasticidad_final": pl[-1] if pl else None,
+                "plasticidad_ultimas10": float(np.nanmean([f.get("plasticidad_rel", np.nan) for f in ult])) if pl else None,
+                "archivo_conductas": ap[-1]["archivo"], "novedad_total": int(sum(a["novedad"] for a in ap)),
+                "complejidad_ultimas10": float(np.mean([a["complejidad"] for a in ap[-10:]])),
+                "diversidad_conductual_ultimas10": float(np.mean([a["diversidad_conductual"] for a in ap[-10:]])),
+                "diversidad_genetica_final": ap[-1]["diversidad_genetica"], "dominante_final": ap[-1]["dominante"],
+                "fracasos": d["fracasos"]}
+    out = {"tasas": {}, "controles": {}}
+    for r in TASAS_POR_VIDA:
+        f = fila_corrida(f"{prefijo}_tasa{r:g}_s{semilla}")
+        if f:
+            out["tasas"][f"{r:g}"] = f
+    for c in ("aptitud", "baldwin"):
+        f = fila_corrida(f"{prefijo}_{c}_s{semilla}")
+        if f:
+            out["controles"][c] = f
+    vivas = {k: v["plasticidad_ultimas10"] for k, v in out["tasas"].items()
+             if v["epocas"] >= 100 and v["plasticidad_ultimas10"] is not None}
+    if vivas:
+        kmax = max(vivas, key=vivas.get)
+        extremo = kmax in (min(vivas, key=float), max(vivas, key=float))
+        neutra = out["controles"].get("baldwin", {}).get("plasticidad_ultimas10")
+        out["prediccion_U"] = {
+            "regla": PREDICCION_U, "plasticidad_por_tasa": vivas, "maximo_en": kmax,
+            "maximo_en_extremo": extremo,
+            "referencia_neutra_baldwin": neutra,
+            "tasas_sobre_neutra": [k for k, v in vivas.items() if neutra is not None and v > neutra],
+            "veredicto": ("fracasa (máximo en un extremo)" if extremo else "máximo interior") +
+                         "; la condición de 2 desvíos entre semillas no es evaluable con 1 semilla"}
+    _guardar(f"{prefijo}_informe_s{semilla}", out)
+    print(json.dumps(out.get("prediccion_U"), indent=1, ensure_ascii=False, default=str))
+
+
+# ---------------------------------------------------------------- fase 4b: rediseño preinscrito
+# Fijado el 11 dic antes de correr, a partir del análisis de poder (experiments/poder_fase4.py,
+# results/mundo/f4_poder.json y f4_poder_3tasas.json).
+TASAS_4B = (0.0, 3.0, 10.0)          # cambios por vida de 10^4 pasos: extremo, intermedia, extremo
+SEMILLAS_4B = (0, 1, 2, 3)
+BASE_4B = dict(poblacion=32, nichos=1, edad_max=10_000, epoca=1000, epocas=200, p_regen=0.3,
+               sigma_log_plast=0.2)
+CRITERIOS_4B = {
+    "diseno": "1 nicho, población de hasta 32, vidas de 10^4 pasos, 200 épocas de 1000 pasos (~40-75 generaciones con "
+              "el tiempo generacional medido en la semilla 0 de f4r: 2600-4800 pasos); genes de plasticidad con mutación "
+              "logarítmica sigma 0.2; tasas 0, 3 y 10 cambios por vida; por semilla, además, Baldwin (plasticidad "
+              "congelada, referencia neutra) y Singh-Barto (recompensa = aptitud), ambos con la tasa 3; semillas 0-3",
+    "medida": "plasticidad = media poblacional de z = media de log(gen / valor inicial) de los genes de plasticidad, "
+              "promediada en las últimas 20 épocas",
+    "U_invertida": "se detecta si (i) la media entre semillas en la tasa 3 supera a la de la tasa 0 y a la de la tasa 10 "
+                   "por más de 2 errores estándar de la diferencia pareada por semilla, y (ii) supera a Baldwin por más de "
+                   "2 errores estándar; si no se detecta, la predicción de Stephens fracasa en este diseño",
+    "paga_la_plasticidad": "población media de las últimas 100 épocas: la plasticidad paga si sistema completo (tasa 3) - "
+                           "Baldwin > 2 errores estándar pareados; la recompensa interna paga si sistema completo - Singh-Barto "
+                           "> 2 errores estándar pareados; se reportan también los nacimientos por cabeza",
+    "desarrollo_abierto": "fracasa si en 3 o más de las 4 semillas del sistema completo (tasa 3) hay estancamiento (20 épocas "
+                          "sin conducta nueva) en el último tercio o una estrategia domina 20 épocas o más; se reportan "
+                          "novedad del último tercio, complejidad y diversidad, junto a Baldwin",
+    "poder": "simulación Wright-Fisher (N=20, 50 generaciones, sigma 0.2, 3 tasas): con 4 semillas, poder 0.73 si el "
+             "gradiente de selección es 0.1 por unidad log por generación, 0.89 si es 0.15, 0.93 si es 0.2; falsos "
+             "positivos 0.00 (beta 0). Gradientes empíricos de la semilla 0 de f4r: -0.24 a 0.34 por unidad log, con "
+             "errores estándar del mismo tamaño. Si el gradiente real es 0.05 o menos, este diseño no tiene poder "
+             "(haría falta G de 100 a 200 y 8 semillas: más de 100 h de CPU) y queda para GPU",
+    "presupuesto": "~1.3 h de CPU por corrida (1.2 ms por agente-paso, ~20 agentes, 2e5 pasos); 5 corridas por semilla "
+                   "y 4 semillas: ~26 h",
+}
+
+
+CRITERIOS_4B["enmienda_2026-12-11"] = (
+    "Caso no previsto: extinción estocástica de los fundadores antes de reproducirse (semilla 0: tasas 3 y 10 "
+    "extinguidas en la época 2 y Baldwin en la 3; los 16 fundadores mueren de inanición entre los pasos 190 y 270, "
+    "sin ataques). Se agrega antes de computar cualquier veredicto y aplica igual a todas las condiciones: si la "
+    "población se extingue dentro de las primeras 10 épocas (establecimiento), se refunda con una nueva tirada de "
+    "fundadores, hasta 5 intentos por corrida; el intento 0 usa la semilla original y el intento k >= 1 una "
+    "subsemilla determinista derivada de (semilla, condición, intento). Se reporta el número de intentos de cada "
+    "corrida y la tasa de fracasos de establecimiento por condición como resultado aparte. Si se agotan los 5 "
+    "intentos, la corrida es un colapso y la semilla no es evaluable para la U ni para 'paga la plasticidad'. Las "
+    "extinciones después de la época 10 no se refundan: son resultado, y la semilla tampoco es evaluable para esas "
+    "reglas (no hay población que medir). Alternativa descartada: fundadores con E0 = E_eq, porque cambia la "
+    "biología del nacimiento respecto del diseño f4r.")
+CONDICIONES_4B = ("tasa0", "tasa3", "tasa10", "baldwin", "aptitud")
+ESTABLECIMIENTO_EPOCAS = 10
+MAX_INTENTOS = 5
+
+
+def subsemilla(semilla: int, condicion: str, intento: int) -> int:
+    """Intento 0: la semilla original; intento k >= 1: derivada de (semilla, condición, intento)."""
+    if intento == 0:
+        return semilla
+    ss = np.random.SeedSequence([semilla, CONDICIONES_4B.index(condicion), intento])
+    return int(ss.generate_state(1)[0] % (2 ** 31 - 1))
+
+
+def _colapso_temprano(d) -> bool:
+    S = d["serie"]
+    return bool(d.get("terminada")) and len(S) <= ESTABLECIMIENTO_EPOCAS and sum(S[-1]["poblacion"]) == 0
+
+
+def fase4b(semillas=SEMILLAS_4B, limite_cpu_s=540.0):
+    corridas = []
+    for s_ in semillas:
+        for r in TASAS_4B:
+            corridas.append((f"f4b_tasa{r:g}_s{s_}", f"tasa{r:g}", s_, dict(tasa_cambio=r / 10_000)))
+        corridas.append((f"f4b_baldwin_s{s_}", "baldwin", s_, dict(tasa_cambio=3 / 10_000, congelado=True)))
+        corridas.append((f"f4b_aptitud_s{s_}", "aptitud", s_, dict(tasa_cambio=3 / 10_000, recompensa="aptitud")))
+    for nombre, cond, s_, extra in corridas:
+        d = _hecho(nombre)
+        if d is not None and _colapso_temprano(d) and d.get("intento", 0) < MAX_INTENTOS - 1:
+            # fracaso de establecimiento: se archiva el intento y se refunda (enmienda del 2026-12-11)
+            k = d.get("intento", 0)
+            previos = d.get("intentos_previos", []) + [{"intento": k, "semilla": subsemilla(s_, cond, k),
+                                                        "extinta_en_epoca": len(d["serie"])}]
+            for ext in ("json", "pkl"):
+                f = SALIDA / f"{nombre}.{ext}"
+                if f.exists():
+                    os.replace(f, SALIDA / f"{nombre}_intento{k}.{ext}")
+            _guardar(nombre + "_pendiente", {"intento": k + 1, "intentos_previos": previos})
+            d = None
+        if d is not None and (len(d["serie"]) >= BASE_4B["epocas"] or d.get("terminada")):
+            continue
+        pend = _hecho(nombre + "_pendiente") or {"intento": 0, "intentos_previos": []}
+        _correr_evo(nombre, limite_cpu_s=limite_cpu_s, **BASE_4B, **extra,
+                    semilla=subsemilla(s_, cond, pend["intento"]))
+        d = _hecho(nombre)
+        if d is not None:
+            d.update({"intento": pend["intento"], "intentos_previos": pend["intentos_previos"],
+                      "semilla_base": s_, "condicion": cond})
+            _guardar(nombre, d)
+        return False
+    return True
+
+
+def veredicto_fase4b(semillas=SEMILLAS_4B):
+    """Aplica las reglas preinscritas de CRITERIOS_4B a lo que haya corrido."""
+    def serie(n):
+        d = _hecho(n)
+        return d["serie"] if d else None
+
+    def plast(S):
+        v = [f.get("plasticidad_log") for f in S[-20:] if f.get("plasticidad_log") is not None]
+        return float(np.mean(v)) if v else np.nan
+
+    def pob(S):
+        return float(np.mean([sum(f["poblacion"]) for f in S[-100:]]))
+
+    def dif(a, b):
+        d = np.array(a) - np.array(b)
+        d = d[~np.isnan(d)]
+        if len(d) < 2:
+            return {"media": float(d.mean()) if len(d) else None, "ee": None, "supera_2ee": None}
+        ee = float(d.std(ddof=1) / np.sqrt(len(d)))
+        return {"media": float(d.mean()), "ee": ee, "supera_2ee": bool(d.mean() > 2 * ee)}
+    P = {r: [] for r in TASAS_4B}
+    B, A, F = [], [], []
+    filas = {}
+    no_evaluables = {}
+    establecimiento = {c: {"intentos": 0, "fracasos": 0, "agotadas": 0} for c in CONDICIONES_4B}
+    for s_ in semillas:
+        for c in CONDICIONES_4B:
+            d = _hecho(f"f4b_{c}_s{s_}")
+            if d is None:
+                continue
+            prev = d.get("intentos_previos", [])
+            establecimiento[c]["intentos"] += len(prev) + 1
+            establecimiento[c]["fracasos"] += len(prev) + (1 if _colapso_temprano(d) else 0)
+            establecimiento[c]["agotadas"] += int(_colapso_temprano(d))
+        S = {r: serie(f"f4b_tasa{r:g}_s{s_}") for r in TASAS_4B}
+        Sb, Sa = serie(f"f4b_baldwin_s{s_}"), serie(f"f4b_aptitud_s{s_}")
+        if any(v is None for v in S.values()) or Sb is None or Sa is None:
+            no_evaluables[s_] = "faltan corridas"
+            continue
+        cortas = [n for n, x in list(zip([f"tasa{r:g}" for r in TASAS_4B], S.values())) + [("baldwin", Sb), ("aptitud", Sa)]
+                  if len(x) < BASE_4B["epocas"]]
+        if cortas:
+            no_evaluables[s_] = "colapso (sin población que medir) en: " + ", ".join(cortas)
+            continue
+        for r in TASAS_4B:
+            P[r].append(plast(S[r]))
+        B.append(plast(Sb))
+        F.append(pob(S[3.0]))
+        A.append((pob(Sb), pob(Sa)))
+        ap = [f["apertura"] for f in S[3.0]]
+        tercio = ap[2 * len(ap) // 3:]
+        filas[s_] = {"plasticidad": {f"{r:g}": P[r][-1] for r in TASAS_4B}, "baldwin": B[-1],
+                     "poblacion": {"completo": F[-1], "baldwin": A[-1][0], "aptitud": A[-1][1]},
+                     "estancado_ultimo_tercio": any(a["epocas_sin_novedad"] >= 20 for a in tercio),
+                     "dominio_20": any(a["epocas_con_dominio"] >= 20 for a in ap),
+                     "novedad_ultimo_tercio": int(sum(a["novedad"] for a in tercio))}
+    K = len(filas)
+    for c, v in establecimiento.items():
+        v["tasa_fracaso"] = v["fracasos"] / v["intentos"] if v["intentos"] else None
+    out = {"semillas_evaluables": K, "no_evaluables": no_evaluables, "establecimiento_por_condicion": establecimiento,
+           "por_semilla": filas, "criterios": CRITERIOS_4B}
+    if K:
+        d30, d310, d3b = dif(P[3.0], P[0.0]), dif(P[3.0], P[10.0]), dif(P[3.0], B)
+        out["U_invertida"] = {"3_menos_0": d30, "3_menos_10": d310, "3_menos_baldwin": d3b,
+                              "detectada": bool(d30["supera_2ee"] and d310["supera_2ee"] and d3b["supera_2ee"])}
+        out["paga_la_plasticidad"] = dif(F, [a[0] for a in A])
+        out["paga_la_recompensa_interna"] = dif(F, [a[1] for a in A])
+        malos = sum(1 for f in filas.values() if f["estancado_ultimo_tercio"] or f["dominio_20"])
+        out["desarrollo_abierto"] = {"semillas_con_fracaso": malos, "fracasa": malos >= 3}
+    _guardar("f4b_veredicto", out)
+    print(json.dumps({k: v for k, v in out.items() if k != "criterios"}, indent=1, ensure_ascii=False))
 
 
 def fase4_minima():
@@ -626,7 +900,8 @@ def fase4(semillas=(0, 1, 2), limite_cpu_s=540.0, nichos=2, epocas=200, prefijo=
         corridas.append((f"{prefijo}_baldwin_s{s}", dict(tasa_cambio=3 / 10_000, congelado=True, semilla=s)))
     for nombre, extra in corridas:
         d = _hecho(nombre)
-        if d is not None and len(d["serie"]) >= epocas:
+        if d is not None and (len(d["serie"]) >= epocas or d.get("terminada") or
+                              any(f.get("poblacion") == [0] * nichos for f in d["serie"][-1:])):
             continue
         _correr_evo(nombre, limite_cpu_s=limite_cpu_s, **base, **extra)
         return False                      # un tramo por proceso
@@ -673,6 +948,16 @@ def main():
         resumen(a.prefijo, sem)
     elif a.cmd == "resumen":
         resumen(a.prefijo, sem)
+    elif a.cmd == "criterios_4b":
+        _guardar("criterios_fase4b", CRITERIOS_4B)
+    elif a.cmd == "fase4b":
+        raise SystemExit(0 if fase4b() else 3)
+    elif a.cmd == "veredicto_fase4b":
+        veredicto_fase4b()
+    elif a.cmd == "informe_fase4":
+        informe_fase4(a.prefijo4, sem[0])
+    elif a.cmd == "analizar_fase4":
+        analizar_fase4(a.prefijo4, sem[0])
     elif a.cmd == "fase4_minima":
         fase4_minima()
     elif a.cmd == "fase4":

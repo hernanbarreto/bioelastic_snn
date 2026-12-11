@@ -1,0 +1,10 @@
+{
+ "intento": 1,
+ "intentos_previos": [
+  {
+   "intento": 0,
+   "semilla": 0,
+   "extinta_en_epoca": 2
+  }
+ ]
+}

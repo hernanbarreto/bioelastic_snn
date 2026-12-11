@@ -100,6 +100,14 @@ PLASTICIDAD = ["eta_actor", "eta_critico", "eta_oculta", "hebb", "eta_insula", "
                "eta_extincion", "eta_pred"]
 
 assert N_GENES <= 64, N_GENES
+IDX_PLAST = np.array([_IDX[p] for p in PLASTICIDAD])
+PISO_PLAST = 1e-3 * DEFECTO[IDX_PLAST]
+
+
+def plasticidad_log(g) -> float:
+    """Rasgo compuesto de plasticidad: media de log(gen / valor inicial) de los genes de plasticidad."""
+    v = np.maximum(np.asarray(g.v)[IDX_PLAST], PISO_PLAST)
+    return float(np.mean(np.log(v / DEFECTO[IDX_PLAST])))
 
 
 @dataclass(frozen=True)
@@ -136,9 +144,18 @@ class Genoma:
     def vector(self) -> np.ndarray:
         return np.array(self.v, dtype=np.float64)
 
-    def mutar(self, rng: np.random.Generator, tasa: float = 1.0) -> "Genoma":
-        """Mutación gaussiana proporcional al rango de cada gen (la hace el mundo, no el agente)."""
+    def mutar(self, rng: np.random.Generator, tasa: float = 1.0, sigma_log_plast: float = 0.0) -> "Genoma":
+        """Mutación (la hace el mundo, no el agente). Gaussiana proporcional al rango de cada gen.
+        Con sigma_log_plast > 0, los genes de plasticidad mutan en escala logarítmica:
+        x' = x * exp(N(0, sigma)), con piso 1e-3 del valor inicial. Con la mutación aditiva, los
+        genes cuyo valor inicial está cerca del piso (paso ~100 % del valor) derivaban hacia arriba
+        por el borde en 0 y la deriva tapaba cualquier selección (fase 4 reducida, semilla 0)."""
         vec = self.vector() + rng.normal(0.0, 1.0, N_GENES) * ESCALA * tasa
+        if sigma_log_plast > 0:
+            v0 = self.vector()[IDX_PLAST]
+            v0 = np.maximum(v0, PISO_PLAST)
+            vec[IDX_PLAST] = np.clip(v0 * np.exp(rng.normal(0.0, sigma_log_plast * tasa, len(IDX_PLAST))),
+                                     PISO_PLAST, MAXIMO[IDX_PLAST])
         return Genoma.desde(vec)
 
     def valores(self) -> "Valores":

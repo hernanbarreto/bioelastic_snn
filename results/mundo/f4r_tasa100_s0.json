@@ -1,0 +1,179 @@
+{
+ "config": {
+  "poblacion": 32,
+  "nichos": 1,
+  "edad_max": 10000,
+  "epoca": 1000,
+  "epocas": 100,
+  "tasa_cambio": 0.01,
+  "periodo_contexto": 500,
+  "parasitos": true,
+  "recompensa": "interna",
+  "congelado": false,
+  "tasa_mutacion": 1.0,
+  "p_regen": 0.3,
+  "mc_bajo": 0.6,
+  "mc_alto": 1.6,
+  "migrantes": 2,
+  "semilla": 0,
+  "fundadores": {
+   "E_eq": 0.85,
+   "umbral_repro": 0.8
+  }
+ },
+ "serie": [
+  {
+   "epoca": 1,
+   "residuo_balance": 2.948752353404416e-13,
+   "conducta_invalida": null,
+   "genoma_medio": {
+    "E_eq": 0.85256,
+    "imp_n": 4.07084,
+    "imp_m": 2.80648,
+    "M_eq": 0.56528,
+    "w_memoria": 1.07176,
+    "w_corrupcion": 1.76111,
+    "g_recompensa": 27.37904,
+    "w_lp": 2.16284,
+    "w_amenaza": 1.50521,
+    "w_social": 0.03401,
+    "w_cultura": 0.22851,
+    "s_r": 0.5613,
+    "s_amenaza": 1.01889,
+    "s_novedad": 0.99755,
+    "s_umbral": 2.18662,
+    "prep_gusto_malestar": 0.97211,
+    "prep_gusto_dolor": 0.03554,
+    "prep_gusto_nutriente": 0.62837,
+    "prep_senal_malestar": 0.07436,
+    "prep_senal_dolor": 0.91011,
+    "prep_senal_nutriente": 0.13463,
+    "prep_ctx_malestar": 0.1788,
+    "prep_ctx_dolor": 0.39986,
+    "prep_ctx_nutriente": 0.02496,
+    "tau_malestar": 53.19186,
+    "tau_dolor": 4.7588,
+    "huida_umbral": 0.16553,
+    "huida_fuga": 0.73546,
+    "huida_fuerza": 4.1039,
+    "innato_aprox": 3.47869,
+    "innato_inercia": 1.68733,
+    "innato_ingesta": 1.80409,
+    "innato_rechazo": 4.69659,
+    "innato_paralisis": 3.46926,
+    "innato_guardar": 1.90112,
+    "innato_reorg": 1.41946,
+    "Khat_innato": 0.04618,
+    "eta_actor": 0.03721,
+    "eta_critico": 0.00528,
+    "eta_oculta": 0.00116,
+    "hebb": 0.00174,
+    "eta_insula": 0.46682,
+    "eta_pavlov": 0.62763,
+    "eta_extincion": 0.21525,
+    "ext_contexto": 0.49383,
+    "eta_pred": 0.01404,
+    "lam": 0.84769,
+    "gamma": 0.99329,
+    "g_relevancia": 4.18154,
+    "tau_valencia": 389.68508,
+    "tau_activacion": 118.95896,
+    "k_temp_valencia": 1.12449,
+    "k_temp_activacion": 0.50766,
+    "k_plast_activacion": 0.57178,
+    "temperatura": 0.84074,
+    "umbral_repro": 0.80064
+   },
+   "plasticidad_rel": 1.0206377046920987,
+   "poblacion": [
+    2
+   ],
+   "nacimientos": 8,
+   "muertes": 22,
+   "spikes_medio": 7.0,
+   "generacion_max": 2,
+   "apertura": {
+    "muertes_medidas": 22,
+    "novedad": 6,
+    "cambio": 6,
+    "archivo": 6,
+    "complejidad": 1.8564362365352063,
+    "diversidad_conductual": 1.2882523050229002,
+    "dominante": 0.45454545454545453,
+    "diversidad_genetica": 0.017836728917960117,
+    "epocas_sin_novedad": 0,
+    "epocas_con_dominio": 0
+   },
+   "fracasos": {
+    "colapso": 1
+   }
+  },
+  {
+   "epoca": 2,
+   "residuo_balance": 6.252776074688882e-13,
+   "conducta_invalida": null,
+   "poblacion": [
+    0
+   ],
+   "nacimientos": 2,
+   "muertes": 16,
+   "spikes_medio": 0.0,
+   "generacion_max": 0,
+   "apertura": {
+    "muertes_medidas": 2,
+    "novedad": 0,
+    "cambio": 0,
+    "archivo": 6,
+    "complejidad": 2.905930340174745,
+    "diversidad_conductual": -0.0,
+    "dominante": 1.0,
+    "diversidad_genetica": 0.0,
+    "epocas_sin_novedad": 1,
+    "epocas_con_dominio": 1
+   },
+   "fracasos": {
+    "colapso": 2
+   }
+  }
+ ],
+ "fracasos": {
+  "colapso": 2
+ },
+ "nichos": [
+  [
+   {
+    "epoca": 1,
+    "nacimientos": 8,
+    "muertes": 22,
+    "poblacion": 2,
+    "amb": [
+     0.3,
+     0.1,
+     0.3,
+     0.01,
+     0.6
+    ],
+    "parasitos": 1,
+    "parasito_vel": 0.6,
+    "parasito_sigilo": 1.0
+   },
+   {
+    "epoca": 2,
+    "nacimientos": 2,
+    "muertes": 16,
+    "poblacion": 0,
+    "amb": [
+     0.3,
+     0.1,
+     0.3,
+     0.01,
+     0.6
+    ],
+    "parasitos": 1,
+    "parasito_vel": 0.6,
+    "parasito_sigilo": 1.0
+   }
+  ]
+ ],
+ "terminada": true
+}

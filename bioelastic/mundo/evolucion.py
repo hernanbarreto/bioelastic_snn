@@ -41,7 +41,7 @@ from dataclasses import asdict, dataclass, field, replace
 import numpy as np
 
 from .agente import Agente
-from .genoma import DEFECTO, MAXIMO, MINIMO, NOMBRES, PLASTICIDAD, Genoma
+from .genoma import DEFECTO, MAXIMO, MINIMO, NOMBRES, PLASTICIDAD, Genoma, plasticidad_log
 from .mundo import ConductaInvalida, Mundo, config
 
 
@@ -58,6 +58,7 @@ class ConfigEvolucion:
     recompensa: str = "interna"       # "aptitud" = control de Singh, Lewis y Barto
     congelado: bool = False           # control de Baldwin
     tasa_mutacion: float = 1.0
+    sigma_log_plast: float = 0.0
     p_regen: float = 0.08
     # criterio mínimo de los nichos: fracción de nacimientos sobre muertes en la época
     mc_bajo: float = 0.6
@@ -115,6 +116,7 @@ def _cfg_mundo(ce: ConfigEvolucion, amb: np.ndarray):
     return config(reproduccion=True, n_max_agentes=ce.poblacion, edad_max=ce.edad_max,
                   tasa_cambio=ce.tasa_cambio, periodo_contexto=ce.periodo_contexto,
                   parasitos=ce.parasitos, amenaza=not ce.parasitos, tasa_mutacion=ce.tasa_mutacion,
+                  sigma_log_plast=ce.sigma_log_plast,
                   p_regen=float(amb[0]), par_robo=float(amb[1]), corrupcion_toxica=float(amb[2]),
                   p_ruido_senal=float(amb[3]), vel_amenaza=float(amb[4]))
 
@@ -193,7 +195,7 @@ class Evolucion:
             # fundadores: media capacidad (hay lugar para nacer) y edades escalonadas (si no, la
             # cohorte entera muere de vieja a la vez)
             for _ in range(max(2, ce.poblacion // 2)):
-                g = g0.mutar(self.rng, 1.0)
+                g = g0.mutar(self.rng, 1.0, ce.sigma_log_plast)
                 m.agregar_agente(self.fab(g, int(self.rng.integers(2 ** 31 - 1))), genoma=g,
                                  edad0=int(self.rng.integers(0, ce.edad_max // 2)))
             self.nichos.append(Nicho(m, base.copy(), base.copy()))
@@ -270,24 +272,35 @@ class Evolucion:
             fila["genoma_medio"] = dict(zip(NOMBRES, media.round(5).tolist()))
             idx = [NOMBRES.index(p) for p in PLASTICIDAD]
             fila["plasticidad_rel"] = float(np.mean(media[idx] / DEFECTO[idx]))
+            fila["plasticidad_log"] = float(np.mean([plasticidad_log(g) for g in vivos_g]))
         fila.update({"poblacion": poblaciones, "nacimientos": nacimientos, "muertes": muertes,
                      "spikes_medio": float(np.mean(spikes)) if spikes else 0.0,
                      "generacion_max": self._generacion_max()})
+        fila["generacion_media"] = getattr(self, "_gen_media", 0.0)
         fila["apertura"] = self.apertura.epoca(descriptores, vivos_g)
         self._detectar(fila)
-        fila["fracasos"] = dict(self.fracasos)
+        # copia profunda: los registros de fracaso se siguen modificando en épocas posteriores
+        fila["fracasos"] = {k: (dict(v) if isinstance(v, dict) else v) for k, v in self.fracasos.items()}
         self.serie.append(fila)
         return fila
 
     def _generacion_max(self) -> int:
-        gmax = 0
+        # la generación la registra el mundo al nacer cada agente; antes se reconstruía al final de
+        # cada época y se perdían las madres nacidas y muertas dentro de la época (subconteo)
+        gmax, gs = 0, []
         for n in self.nichos:
-            gen = getattr(n.mundo, "_gen", {})
-            for i, a in n.mundo.agentes.items():
-                g = gen.get(a.madre, 0) + 1 if a.madre >= 0 else 0
-                gen[i] = g
+            gen = getattr(n.mundo, "generacion", None)
+            if gen is None:
+                gen = getattr(n.mundo, "_gen", {})
+                for i, a in n.mundo.agentes.items():
+                    if i not in gen:
+                        gen[i] = gen.get(a.madre, 0) + 1 if a.madre >= 0 else 0
+                n.mundo._gen = gen
+            for i in n.mundo.agentes:
+                g = gen.get(i, 0)
                 gmax = max(gmax, g)
-            n.mundo._gen = gen
+                gs.append(g)
+        self._gen_media = float(np.mean(gs)) if gs else 0.0
         return gmax
 
     def _migrar(self):
@@ -300,11 +313,21 @@ class Evolucion:
                     dest.agregar_agente(self.fab(a.genoma, int(self.rng.integers(2 ** 31 - 1))),
                                         E0=dest.cfg.E_hijo, genoma=a.genoma)
 
+    def _marcar(self, regla: str):
+        """Cada fracaso guarda la primera y la última época en que se detectó y cuántas veces
+        (antes guardaba sólo la última: '100' se leía como 'las 100 épocas')."""
+        r = self.fracasos.get(regla)
+        if not isinstance(r, dict):
+            r = {"primera": r if isinstance(r, int) else self.t_epoca, "ultima": None, "epocas": 0}
+        r["ultima"] = self.t_epoca
+        r["epocas"] += 1
+        self.fracasos[regla] = r
+
     def _detectar(self, fila: dict):
-        f = self.fracasos
+        f = _Marcador(self)
         # tolerancia relativa: la suma de entradas crece con la corrida (2e3 a las 36 épocas) y el
         # redondeo acumulado pasó 1e-9 absoluto sin ninguna explotación (falso positivo, 11 dic)
-        escala = max(1.0, max(n.mundo.entrada for n in self.nichos))
+        escala = max(1.0, max(float(n.mundo.entrada) for n in self.nichos))
         if fila["residuo_balance"] > 1e-11 * escala or fila["conducta_invalida"]:
             f["explotacion_del_simulador"] = self.t_epoca
         if sum(fila["poblacion"]) < 4:
@@ -348,6 +371,16 @@ class Evolucion:
             if ruta_cache and self.t_epoca % cada == 0:
                 self.guardar(ruta_cache)
         return self.serie
+
+
+class _Marcador:
+    """f["regla"] = época  ->  registra la detección con primera, última y cantidad."""
+
+    def __init__(self, ev):
+        self.ev = ev
+
+    def __setitem__(self, regla, _epoca):
+        self.ev._marcar(regla)
 
 
 def config_evolucion(**kw) -> ConfigEvolucion:
