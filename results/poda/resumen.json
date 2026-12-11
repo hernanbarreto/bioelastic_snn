@@ -1,6 +1,6 @@
 {
  "base": "1f1680d36a92",
- "fecha": "2026-12-10 22:57:16",
+ "fecha": "2026-12-10 23:17:29",
  "ablaciones": {
   "eco": {
    "que": "regla de crédito de elección «eco» (EMITIR sin explicar se acredita al conocimiento)",
@@ -1368,7 +1368,7 @@
   "cogmap": {
    "que": "mapa cognitivo (cogmap)",
    "donde": "bioelastic/thinker.py:680-690",
-   "decision": "se borra (ninguna prueba lo usa)",
+   "decision": "pendiente",
    "pruebas": {
     "rapido/thinker_bateria": {
      "estado": "sin_uso",
@@ -1393,6 +1393,9 @@
     "rapido/scan_p1": {
      "estado": "sin_uso",
      "nota": "idéntico en las semillas 0 y 1"
+    },
+    "completo/thinker_matriz_bloques": {
+     "estado": "pendiente"
     }
    }
   },
@@ -1472,7 +1475,7 @@
   "emit_credit": {
    "que": "EMITIR tras HABLAR se acredita como DECIR (emit_credit)",
    "donde": "bioelastic/thinker.py:548, 1548",
-   "decision": "se borra",
+   "decision": "pendiente",
    "pruebas": {
     "rapido/thinker_bateria": {
      "estado": "no_empeora",
@@ -1553,6 +1556,9 @@
     "rapido/scan_p1": {
      "estado": "sin_uso",
      "nota": "idéntico en las semillas 0 y 1"
+    },
+    "completo/thinker_matriz_bloques": {
+     "estado": "pendiente"
     }
    }
   },
@@ -1833,6 +1839,108 @@
      "estado": "pendiente"
     },
     "completo/split_cifar10_M200": {
+     "estado": "pendiente"
+    }
+   }
+  },
+  "gate": {
+   "que": "(medición) compuerta de la memoria de trabajo encendida en toda red (Thinker gate=True), camino (A) para Harlow",
+   "donde": "bioelastic/thinker.py:595 (gate), 1898-1915",
+   "decision": "se queda",
+   "pruebas": {
+    "rapido/thinker_bateria": {
+     "estado": "empeora",
+     "semillas": 5,
+     "decide": [
+      {
+       "metrica": "transitiva_7",
+       "a": 0.9780952380952381,
+       "b": 0.43619047619047624,
+       "caida": 0.5419047619047619,
+       "ruido": 0.02442072648563443,
+       "empeoro": true,
+       "mejoro": false
+      },
+      {
+       "metrica": "reversion_errores",
+       "a": 2.1333333333333333,
+       "b": 3.3333333333333335,
+       "caida": 1.2,
+       "ruido": 2.697735676039774,
+       "empeoro": false,
+       "mejoro": false
+      }
+     ],
+     "cruza_piso": [
+      {
+       "metrica": "transitiva_7",
+       "semilla": 0,
+       "a": 0.9857142857142858,
+       "b": 0.4380952380952381,
+       "piso": 0.9
+      },
+      {
+       "metrica": "transitiva_7",
+       "semilla": 1,
+       "a": 0.9857142857142858,
+       "b": 0.4142857142857143,
+       "piso": 0.9
+      },
+      {
+       "metrica": "transitiva_7",
+       "semilla": 2,
+       "a": 0.9857142857142858,
+       "b": 0.47619047619047616,
+       "piso": 0.9
+      },
+      {
+       "metrica": "transitiva_7",
+       "semilla": 3,
+       "a": 0.9761904761904762,
+       "b": 0.43333333333333335,
+       "piso": 0.9
+      },
+      {
+       "metrica": "transitiva_7",
+       "semilla": 4,
+       "a": 0.9571428571428572,
+       "b": 0.41904761904761906,
+       "piso": 0.9
+      },
+      {
+       "metrica": "reversion_errores",
+       "semilla": 1,
+       "a": 1.6666666666666667,
+       "b": 8.0,
+       "piso": 6.0
+      }
+     ],
+     "otras_marcadas": [
+      {
+       "metrica": "costo (min por semilla)",
+       "a": 0.01734295129776001,
+       "b": 0.11647671381632488,
+       "caida": 0.09913376251856487,
+       "ruido": 0.01734295129776001
+      }
+     ]
+    },
+    "rapido/mini_scan": {
+     "estado": "pendiente"
+    },
+    "rapido/thinker_matriz_inverso": {
+     "estado": "pendiente"
+    },
+    "rapido/thinker_matriz_mezclada": {
+     "estado": "pendiente"
+    },
+    "rapido/mlc": {
+     "estado": "pendiente"
+    },
+    "rapido/scan_p1": {
+     "estado": "pendiente"
+    },
+    "completo/harlow": {
      "estado": "pendiente"
     }
    }
