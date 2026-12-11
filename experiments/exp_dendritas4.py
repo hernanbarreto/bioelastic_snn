@@ -127,8 +127,18 @@ def lpl_run(task, depth, seed, H, n_img, passes, kw, model="lpl"):
     tr = np.arange(min(N_PROBE, n_img))
     Ztr = [np.array(z) for z in zip(*[net.codes(x.ravel()) for x in X[tr]])]
     Zva = [np.array(z) for z in zip(*[net.codes(x.ravel()) for x in Xva])]
+    # invarianza: distancia entre dos vistas de la misma imagen sobre la varianza entre imágenes
+    vr = np.random.default_rng(99)
+    inv = []
+    for l in range(len(Zva)):
+        d = []
+        for x in Xva[:500]:
+            a = net.codes(view(x, vr))[l]; b = net.codes(view(x, vr))[l]
+            d.append(np.sum((a - b) ** 2))
+        inv.append(float(np.mean(d) / (np.sum(Zva[l].var(0)) * 2 + 1e-12)))
     return dict(task=task, model=model, depth=depth, seed=seed, H=H, n_img=n_img, passes=passes,
                 kw={k: (list(v) if isinstance(v, tuple) else v) for k, v in kw.items()},
+                invariance_ratio=inv,
                 probe=[ridge_dense(a, y[tr], b, yva) for a, b in zip(Ztr, Zva)],
                 dim=[part_ratio(z) for z in Zva], mean_rate=[float(z.mean()) for z in Zva],
                 train_seconds=round(time.time() - t0, 1))

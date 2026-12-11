@@ -135,7 +135,7 @@ class LPLNet:
     """
 
     def __init__(self, sizes, eta=0.01, lam1=1.0, lam2=1.0, tau=0.001, gain=4.0, seed=0,
-                 terms=("pred", "hebb", "dec"), eps=1e-3):
+                 terms=("pred", "hebb", "dec"), eps=1e-3, center=False):
         rng = np.random.default_rng(seed)
         self.sizes, self.eta, self.lam1, self.lam2, self.tau, self.gain = sizes, eta, lam1, lam2, tau, gain
         self.terms, self.eps = set(terms), eps
@@ -147,11 +147,23 @@ class LPLNet:
         self.zbar = [None] + [np.full(sizes[l], 0.12, f32) for l in range(1, L + 1)]
         self.var = [None] + [np.full(sizes[l], 0.01, f32) for l in range(1, L + 1)]
         self.Q = [None] + [np.zeros((sizes[l], sizes[l]), f32) for l in range(1, L + 1)]
+        # center: cada línea presináptica transmite su desvío respecto de su media móvil
+        # (adaptación presináptica, como la de la retina); la media de la entrada es local a cada
+        # píxel y la de las capas es zbar, que ya lleva cada neurona.
+        self.center = center
+        self.xbar = np.full(sizes[0], 0.5, f32)
+
+    def _pre(self, e, l):
+        if not self.center:
+            return e
+        return e - (self.xbar if l == 1 else self.zbar[l - 1])
 
     def forward(self, x):
-        e = [np.asarray(x, np.float32)]
+        e = [np.asarray(x, np.float32)]; pre = []
         for l in range(1, self.L + 1):
-            e.append(_sig(self.gain * (self.W[l] @ e[-1] + self.b[l]) - 2.0).astype(np.float32))
+            pre.append(self._pre(e[-1], l))
+            e.append(_sig(self.gain * (self.W[l] @ pre[-1] + self.b[l]) - 2.0).astype(np.float32))
+        self._last_pre = pre
         return e
 
     def codes(self, x):
@@ -160,8 +172,11 @@ class LPLNet:
     def pair_step(self, v1, v2):
         z1 = self.forward(v1)                 # la predicción apical: la vista anterior
         z2 = self.forward(v2)
+        pre = self._last_pre
+        if self.center:
+            self.xbar += self.tau * (z2[0] - self.xbar)
         for l in range(1, self.L + 1):
-            z, x = z2[l], z2[l - 1]
+            z, x = z2[l], pre[l - 1]
             fp = self.gain * z * (1 - z)
             c = z - self.zbar[l]
             sig = np.zeros_like(z)
