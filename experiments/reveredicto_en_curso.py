@@ -28,9 +28,9 @@ SALIDA = ROOT / "results" / "poda" / "reveredicto_en_curso.json"
 
 
 def _mod(nombre):
-    spec = importlib.util.spec_from_file_location(nombre, HERE / f"{nombre}.py")
-    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
-    return m
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
+    return importlib.import_module(nombre)
 
 
 def correr() -> int:
