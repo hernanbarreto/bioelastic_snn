@@ -1,6 +1,6 @@
 {
  "base": "1f1680d36a92",
- "fecha": "2026-12-10 17:58:17",
+ "fecha": "2026-12-10 21:08:38",
  "ablaciones": {
   "eco": {
    "que": "regla de crédito de elección «eco» (EMITIR sin explicar se acredita al conocimiento)",
@@ -423,10 +423,32 @@
   "repaso_obs": {
    "que": "repaso al observar (Cortex.observe a la tasa `replay`)",
    "donde": "bioelastic/cortex.py:1669-1680",
-   "decision": "pendiente",
+   "decision": "se queda",
    "pruebas": {
     "rapido/sin_etiquetas": {
-     "estado": "pendiente"
+     "estado": "empeora",
+     "semillas": 5,
+     "decide": [
+      {
+       "metrica": "val",
+       "a": 0.719,
+       "b": 0.628,
+       "caida": 0.09099999999999997,
+       "ruido": 0.04544777222262935,
+       "empeoro": true,
+       "mejoro": false
+      }
+     ],
+     "cruza_piso": [],
+     "otras_marcadas": [
+      {
+       "metrica": "ganancia",
+       "a": 0.1092,
+       "b": 0.01820000000000004,
+       "caida": 0.09099999999999997,
+       "ruido": 0.039226266709948325
+      }
+     ]
     },
     "completo/flujo_continuo": {
      "estado": "pendiente"
@@ -436,10 +458,119 @@
   "store_inferred": {
    "que": "almacén sin pseudoetiquetas duras (store_inferred=False); ablación: True",
    "donde": "bioelastic/cortex.py:141, 169-184, 1094-1096",
-   "decision": "pendiente",
+   "decision": "se queda",
    "pruebas": {
     "rapido/anclas_L3_k3": {
-     "estado": "pendiente"
+     "estado": "empeora",
+     "semillas": 5,
+     "decide": [
+      {
+       "metrica": "exacta_n3",
+       "a": 0.7767999999999999,
+       "b": 0.3016,
+       "caida": 0.47519999999999996,
+       "ruido": 0.22668656775380408,
+       "empeoro": true,
+       "mejoro": false
+      },
+      {
+       "metrica": "pureza",
+       "a": 0.9568,
+       "b": 0.7884,
+       "caida": 0.16840000000000002,
+       "ruido": 0.13565922379256046,
+       "empeoro": true,
+       "mejoro": false
+      }
+     ],
+     "cruza_piso": [
+      {
+       "metrica": "exacta_n3",
+       "semilla": 0,
+       "a": 0.76,
+       "b": 0.504,
+       "piso": 0.7
+      },
+      {
+       "metrica": "exacta_n3",
+       "semilla": 1,
+       "a": 0.764,
+       "b": 0.178,
+       "piso": 0.7
+      },
+      {
+       "metrica": "exacta_n3",
+       "semilla": 2,
+       "a": 0.788,
+       "b": 0.26,
+       "piso": 0.7
+      },
+      {
+       "metrica": "exacta_n3",
+       "semilla": 3,
+       "a": 0.816,
+       "b": 0.554,
+       "piso": 0.7
+      },
+      {
+       "metrica": "exacta_n3",
+       "semilla": 4,
+       "a": 0.756,
+       "b": 0.012,
+       "piso": 0.7
+      },
+      {
+       "metrica": "pureza",
+       "semilla": 0,
+       "a": 0.9485,
+       "b": 0.891,
+       "piso": 0.9
+      },
+      {
+       "metrica": "pureza",
+       "semilla": 1,
+       "a": 0.958,
+       "b": 0.775,
+       "piso": 0.9
+      },
+      {
+       "metrica": "pureza",
+       "semilla": 2,
+       "a": 0.9655,
+       "b": 0.8005,
+       "piso": 0.9
+      },
+      {
+       "metrica": "pureza",
+       "semilla": 4,
+       "a": 0.9535,
+       "b": 0.568,
+       "piso": 0.9
+      }
+     ],
+     "otras_marcadas": [
+      {
+       "metrica": "columna_n3",
+       "a": 0.9014666666666666,
+       "b": 0.5857333333333334,
+       "caida": 0.3157333333333333,
+       "ruido": 0.20465722019459218
+      },
+      {
+       "metrica": "exacta_n1",
+       "a": 0.9200000000000002,
+       "b": 0.6123999999999999,
+       "caida": 0.30760000000000004,
+       "ruido": 0.24700364369782077
+      },
+      {
+       "metrica": "deterioro_max (ventanas)",
+       "a": 0.0,
+       "b": 0.008000000000000007,
+       "caida": 0.008000000000000007,
+       "ruido": 1e-09
+      }
+     ]
     }
    }
   },
@@ -449,6 +580,32 @@
    "decision": "pendiente",
    "pruebas": {
     "rapido/suma_mnist_3000": {
+     "estado": "no_empeora",
+     "semillas": 5,
+     "decide": [
+      {
+       "metrica": "suma",
+       "a": 0.95368,
+       "b": 0.9543200000000001,
+       "caida": -0.0006400000000000184,
+       "ruido": 0.005465528336766737,
+       "empeoro": false,
+       "mejoro": false
+      },
+      {
+       "metrica": "digito",
+       "a": 0.97632,
+       "b": 0.9766400000000001,
+       "caida": -0.00032000000000003136,
+       "ruido": 0.0027770487932335585,
+       "empeoro": false,
+       "mejoro": false
+      }
+     ],
+     "cruza_piso": [],
+     "otras_marcadas": []
+    },
+    "completo/suma_mnist_N2": {
      "estado": "pendiente"
     }
    }
@@ -459,6 +616,40 @@
    "decision": "pendiente",
    "pruebas": {
     "rapido/suma_mnist_3000": {
+     "estado": "no_empeora",
+     "semillas": 5,
+     "decide": [
+      {
+       "metrica": "suma",
+       "a": 0.95368,
+       "b": 0.9583999999999999,
+       "caida": -0.004720000000000035,
+       "ruido": 0.005465528336766737,
+       "empeoro": false,
+       "mejoro": false
+      },
+      {
+       "metrica": "digito",
+       "a": 0.97632,
+       "b": 0.97868,
+       "caida": -0.0023599999999999845,
+       "ruido": 0.0027770487932335585,
+       "empeoro": false,
+       "mejoro": false
+      }
+     ],
+     "cruza_piso": [],
+     "otras_marcadas": [
+      {
+       "metrica": "auroc_digito",
+       "a": 0.9678611712776191,
+       "b": 0.9727798839892653,
+       "caida": -0.004918712711646256,
+       "ruido": 0.003206376673454111
+      }
+     ]
+    },
+    "completo/suma_mnist_N2": {
      "estado": "pendiente"
     }
    }
@@ -466,13 +657,72 @@
   "recordar": {
    "que": "acciones recordar@r del modo serial",
    "donde": "bioelastic/thinker.py:637-644, 1347-1349, 1965, 2598",
-   "decision": "pendiente",
+   "decision": "se queda",
    "pruebas": {
     "rapido/mini_scan": {
-     "estado": "pendiente"
+     "estado": "sin_uso",
+     "nota": "idéntico en las semillas 0 y 1"
     },
     "rapido/mlc": {
-     "estado": "pendiente"
+     "estado": "empeora",
+     "semillas": 5,
+     "decide": [
+      {
+       "metrica": "val",
+       "a": 0.5533333333333333,
+       "b": 0.0,
+       "caida": 0.5533333333333333,
+       "ruido": 0.0559761854124889,
+       "empeoro": true,
+       "mejoro": false
+      }
+     ],
+     "cruza_piso": [
+      {
+       "metrica": "val",
+       "semilla": 1,
+       "a": 0.6033333333333334,
+       "b": 0.0,
+       "piso": 0.5
+      },
+      {
+       "metrica": "val",
+       "semilla": 2,
+       "a": 0.5766666666666667,
+       "b": 0.0,
+       "piso": 0.5
+      },
+      {
+       "metrica": "val",
+       "semilla": 3,
+       "a": 0.5866666666666667,
+       "b": 0.0,
+       "piso": 0.5
+      },
+      {
+       "metrica": "val",
+       "semilla": 4,
+       "a": 0.5366666666666666,
+       "b": 0.0,
+       "piso": 0.5
+      }
+     ],
+     "otras_marcadas": [
+      {
+       "metrica": "en_linea_final",
+       "a": 0.24,
+       "b": 0.015000000000000003,
+       "caida": 0.225,
+       "ruido": 0.03605551275463988
+      },
+      {
+       "metrica": "costo (min por semilla)",
+       "a": 2.1636998383204142,
+       "b": 5.3512116996447245,
+       "caida": 3.1875118613243103,
+       "ruido": 2.1636998383204142
+      }
+     ]
     },
     "rapido/scan_p1": {
      "estado": "pendiente"
@@ -482,42 +732,214 @@
   "pesos_rapidos": {
    "que": "pesos rápidos del control por demostraciones (`_demo_fit`, `_Wf`)",
    "donde": "bioelastic/thinker.py:784, 865-1013, 1401",
-   "decision": "pendiente",
+   "decision": "se queda",
    "pruebas": {
     "rapido/mlc": {
-     "estado": "pendiente"
+     "estado": "empeora",
+     "semillas": 5,
+     "decide": [
+      {
+       "metrica": "val",
+       "a": 0.5533333333333333,
+       "b": 0.2166666666666667,
+       "caida": 0.33666666666666667,
+       "ruido": 0.0559761854124889,
+       "empeoro": true,
+       "mejoro": false
+      }
+     ],
+     "cruza_piso": [
+      {
+       "metrica": "val",
+       "semilla": 1,
+       "a": 0.6033333333333334,
+       "b": 0.27,
+       "piso": 0.5
+      },
+      {
+       "metrica": "val",
+       "semilla": 2,
+       "a": 0.5766666666666667,
+       "b": 0.23,
+       "piso": 0.5
+      },
+      {
+       "metrica": "val",
+       "semilla": 3,
+       "a": 0.5866666666666667,
+       "b": 0.22,
+       "piso": 0.5
+      },
+      {
+       "metrica": "val",
+       "semilla": 4,
+       "a": 0.5366666666666666,
+       "b": 0.16,
+       "piso": 0.5
+      }
+     ],
+     "otras_marcadas": [
+      {
+       "metrica": "en_linea_final",
+       "a": 0.24,
+       "b": 0.11400000000000002,
+       "caida": 0.12599999999999997,
+       "ruido": 0.03605551275463988
+      }
+     ]
     }
    }
   },
   "calibrate": {
    "que": "votos pesados por fiabilidad (Cortex._calibrate); ablación: suma cruda",
    "donde": "bioelastic/cortex.py:518-525, 720-767, 1068, 1487, 1640-1643",
-   "decision": "pendiente",
+   "decision": "se queda",
    "pruebas": {
     "rapido/olvido_CD": {
-     "estado": "pendiente"
+     "estado": "no_empeora",
+     "semillas": 5,
+     "decide": [
+      {
+       "metrica": "all",
+       "a": 0.834,
+       "b": 0.83625,
+       "caida": -0.002250000000000041,
+       "ruido": 0.007202430145443998,
+       "empeoro": false,
+       "mejoro": false
+      },
+      {
+       "metrica": "old",
+       "a": 0.853,
+       "b": 0.8494999999999999,
+       "caida": 0.003499999999999992,
+       "ruido": 0.019953069939234902,
+       "empeoro": false,
+       "mejoro": false
+      }
+     ],
+     "cruza_piso": [],
+     "otras_marcadas": []
     },
     "rapido/olvido_chainF": {
-     "estado": "pendiente"
+     "estado": "no_empeora",
+     "semillas": 5,
+     "decide": [
+      {
+       "metrica": "all",
+       "a": 0.7736,
+       "b": 0.772,
+       "caida": 0.0015999999999999793,
+       "ruido": 0.020591260281974066,
+       "empeoro": false,
+       "mejoro": false
+      },
+      {
+       "metrica": "old",
+       "a": 0.778,
+       "b": 0.7899999999999999,
+       "caida": -0.011999999999999966,
+       "ruido": 0.04582575694955838,
+       "empeoro": false,
+       "mejoro": false
+      }
+     ],
+     "cruza_piso": [],
+     "otras_marcadas": []
     },
     "completo/split_cifar10_M200": {
-     "estado": "pendiente"
+     "estado": "empeora",
+     "semillas": 5,
+     "decide": [
+      {
+       "metrica": "acc",
+       "a": 0.37228,
+       "b": 0.29844,
+       "caida": 0.07383999999999999,
+       "ruido": 0.008691835249243973,
+       "empeoro": true,
+       "mejoro": false
+      }
+     ],
+     "cruza_piso": [],
+     "otras_marcadas": [
+      {
+       "metrica": "forgetting",
+       "a": 0.39775,
+       "b": 0.33499999999999996,
+       "caida": -0.06275,
+       "ruido": 0.023634588001486285
+      },
+      {
+       "metrica": "learn_acc",
+       "a": 0.6894,
+       "b": 0.5702,
+       "caida": 0.11920000000000004,
+       "ruido": 0.017386776584519637
+      }
+     ]
     }
    }
   },
   "reassign": {
    "que": "reconsolidación del almacén por causa común (reassign=True)",
    "donde": "bioelastic/network.py:66, 168-172, 433-513, 591-592",
-   "decision": "pendiente",
+   "decision": "se queda",
    "pruebas": {
     "rapido/olvido_CD": {
-     "estado": "pendiente"
+     "estado": "no_empeora",
+     "semillas": 5,
+     "decide": [
+      {
+       "metrica": "all",
+       "a": 0.834,
+       "b": 0.83575,
+       "caida": -0.0017500000000000514,
+       "ruido": 0.012796483892069738,
+       "empeoro": false,
+       "mejoro": false
+      },
+      {
+       "metrica": "old",
+       "a": 0.853,
+       "b": 0.852,
+       "caida": 0.0009999999999999564,
+       "ruido": 0.01814869141288152,
+       "empeoro": false,
+       "mejoro": false
+      }
+     ],
+     "cruza_piso": [],
+     "otras_marcadas": [
+      {
+       "metrica": "deterioro_max (ventanas)",
+       "a": 0.0020000000000000018,
+       "b": 0.005999999999999894,
+       "caida": 0.0039999999999998925,
+       "ruido": 0.0020000000000000018
+      }
+     ]
     },
     "rapido/olvido_chainF": {
-     "estado": "pendiente"
+     "estado": "sin_uso",
+     "nota": "idéntico en las semillas 0 y 1"
     },
     "completo/olvido_cambio_etiqueta": {
-     "estado": "pendiente"
+     "estado": "empeora",
+     "semillas": 5,
+     "decide": [
+      {
+       "metrica": "full_swapped_end",
+       "a": 0.833,
+       "b": 0.356,
+       "caida": 0.47700000000000004,
+       "ruido": 0.11579075956223797,
+       "empeoro": true,
+       "mejoro": false
+      }
+     ],
+     "cruza_piso": [],
+     "otras_marcadas": []
     },
     "completo/olvido_renombre": {
      "estado": "pendiente"
@@ -527,19 +949,44 @@
   "mantenimiento": {
    "que": "mantenimiento de la verdad por dependencias (Thinker._maintain)",
    "donde": "bioelastic/thinker.py:1649-1700, 2231, 2447",
-   "decision": "pendiente",
+   "decision": "se queda",
    "pruebas": {
     "rapido/thinker_bateria": {
-     "estado": "pendiente"
+     "estado": "sin_uso",
+     "nota": "idéntico en las semillas 0 y 1"
     },
     "rapido/mini_scan": {
-     "estado": "pendiente"
+     "estado": "sin_uso",
+     "nota": "idéntico en las semillas 0 y 1"
     },
     "rapido/thinker_matriz_inverso": {
-     "estado": "pendiente"
+     "estado": "empeora",
+     "semillas": 5,
+     "decide": [
+      {
+       "metrica": "peor",
+       "a": 1.0,
+       "b": 0.9890000000000001,
+       "caida": 0.01100000000000001,
+       "ruido": 0.02459674775249771,
+       "empeoro": false,
+       "mejoro": false
+      }
+     ],
+     "cruza_piso": [
+      {
+       "metrica": "peor",
+       "semilla": 0,
+       "a": 1.0,
+       "b": 0.945,
+       "piso": 0.95
+      }
+     ],
+     "otras_marcadas": []
     },
     "rapido/thinker_matriz_mezclada": {
-     "estado": "pendiente"
+     "estado": "sin_uso",
+     "nota": "idéntico en las semillas 0 y 1"
     },
     "rapido/mlc": {
      "estado": "pendiente"
@@ -558,7 +1005,38 @@
    "decision": "pendiente",
    "pruebas": {
     "rapido/sin_etiquetas": {
-     "estado": "pendiente"
+     "estado": "no_empeora",
+     "semillas": 20,
+     "decide": [
+      {
+       "metrica": "val",
+       "a": 0.7096,
+       "b": 0.7093,
+       "caida": 0.00030000000000000024,
+       "ruido": 0.044647626211432444,
+       "empeoro": false,
+       "mejoro": false
+      }
+     ],
+     "cruza_piso": [],
+     "otras_marcadas": [],
+     "cinco_semillas": {
+      "estado": "no_empeora",
+      "semillas": 5,
+      "decide": [
+       {
+        "metrica": "val",
+        "a": 0.719,
+        "b": 0.7186,
+        "caida": 0.00040000000000000034,
+        "ruido": 0.04568697845119547,
+        "empeoro": false,
+        "mejoro": false
+       }
+      ],
+      "cruza_piso": [],
+      "otras_marcadas": []
+     }
     },
     "rapido/suma_mnist_3000": {
      "estado": "pendiente"
