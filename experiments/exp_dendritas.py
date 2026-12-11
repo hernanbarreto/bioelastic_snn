@@ -339,6 +339,64 @@ def cola():
         run("fashion", "--models", "spk", "--depths", "1,3", "--seeds", "0,1,2", "--kw", kw)
 
 
+def _load(pattern):
+    out = {}
+    for f in sorted(OUT.glob(pattern)):
+        r = json.loads(f.read_text())
+        out.setdefault(f.name.rsplit("_s", 1)[0], {})[r["seed"]] = r
+    return out
+
+
+def regla(d1, d3, res3, metric):
+    """Regla de éxito preinscrita (ver la docstring del módulo y el informe de la fase 3)."""
+    seeds = sorted(set(d1) & set(d3) & set(res3))
+    if len(seeds) < 5:
+        return dict(ok=None, motivo=f"{len(seeds)} semillas")
+    m = lambda R: np.array([R[s][metric] if metric != "probe" else R[s]["probe"][-1] for s in seeds])
+    a, b, r = m(d1), m(d3), m(res3)
+    sd = max(a.std(), b.std())
+    gana_prof = bool(np.all(b > a) and (b - a).mean() > sd)
+    gana_res = bool(np.all(b > r))
+    return dict(ok=gana_prof and gana_res, d3_menos_d1=round(float((b - a).mean()) * 100, 2),
+                desvio=round(float(sd) * 100, 2), d3_mayor_d1_en=int(np.sum(b > a)),
+                d3_mayor_res_en=int(np.sum(b > r)))
+
+
+def resumen():
+    R = _load("f3_*_s*.json")
+    rows = []
+    for name, by in sorted(R.items()):
+        v = np.array([r["val_acc"] for r in by.values()])
+        pr = np.array([r["probe"] for r in by.values()])
+        extra = ""
+        r0 = next(iter(by.values()))
+        if "spikes_per_inference" in r0:
+            extra += f"  spikes/inf {np.mean([r['spikes_per_inference'] for r in by.values()]):.0f}"
+        if "credit_corr" in r0:
+            extra += f"  crédito {np.round(np.mean([r['credit_corr'] for r in by.values()], 0), 3).tolist()}"
+        if "align_bp_second_half" in r0:
+            extra += f"  cos(bp) {np.round(np.mean([r['align_bp_second_half'] for r in by.values()], 0), 3).tolist()}"
+        print(f"{name:<52} n={len(v)}  acc {100 * v.mean():.2f}±{100 * v.std():.2f}  sonda "
+              + " ".join(f"{100 * m:.2f}±{100 * s:.2f}" for m, s in zip(pr.mean(0), pr.std(0))) + extra)
+        rows.append(dict(name=name, seeds=sorted(by), acc=v.tolist(), probe=pr.tolist()))
+    verdict = {}
+    for fam, tag in (("spk", f"H{H_FASHION}_eta0.0005_eta_out0.0005"), ("rate", f"H{H_FASHION}_eta0.01"),
+                     ("fa", f"H{H_FASHION}_eta0.01"), ("bp", f"H{H_FASHION}_eta0.01")):
+        res = "spk_res" if fam == "spk" else "rate_res"
+        d1, d3 = R.get(f"f3_{fam}_d1_{tag}", {}), R.get(f"f3_{fam}_d3_{tag}", {})
+        r3 = R.get(f"f3_{res}_d3_{tag}", {})
+        for metric in ("probe", "val_acc"):
+            verdict[f"{fam}:{metric}"] = regla(d1, d3, r3, metric)
+    for k, v in verdict.items():
+        print("regla", k, v)
+    P = _load("f3par_*_s*.json")
+    for name, by in sorted(P.items()):
+        a = np.array([r["acc"] for r in by.values()])
+        print(f"{name:<52} n={len(a)}  acc {100 * a.mean():.1f}±{100 * a.std():.1f}  "
+              f"resueltas {int(np.sum(a == 1.0))}/{len(a)}")
+    (OUT / "resumen_fase3.json").write_text(json.dumps(dict(rows=rows, regla=verdict), indent=1))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("fase")
@@ -357,6 +415,8 @@ def main():
         fase1(seeds)
     elif args.fase == "fashion":
         fase3_fashion(models, depths, seeds, _kw(args.kw), args.H or H_FASHION, args.n)
+    elif args.fase == "resumen":
+        resumen()
     elif args.fase == "cola":
         cola()
     elif args.fase == "parity":
