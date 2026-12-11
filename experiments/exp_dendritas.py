@@ -522,6 +522,24 @@ def resumen():
         a = np.array([r["acc"] for r in by.values()])
         print(f"{name:<52} n={len(a)}  acc {100 * a.mean():.1f}±{100 * a.std():.1f}  "
               f"resueltas {int(np.sum(a == 1.0))}/{len(a)}")
+    B = _load("f3b_*_s*.json")
+    b3 = {}
+    for name, by in sorted(B.items()):
+        a = np.array([r["acc"] for r in by.values()])
+        cc = [r["credit_corr"] for r in by.values() if "credit_corr" in r]
+        b3[name] = a.tolist()
+        print(f"{name:<70} n={len(a)}  acc {100 * a.mean():.1f}±{100 * a.std():.1f}  "
+              f"resueltas(>0.9) {int(np.sum(a > 0.9))}/{len(a)}"
+              + (f"  crédito {np.round(np.mean(cc, 0), 3).tolist()}" if cc else ""))
+    Hh = _load("hip_*_s*.json")
+    for name, by in sorted(Hh.items()):
+        r0 = next(iter(by.values()))
+        if "credit_corr_by_T" in r0:
+            print(name, {T: np.round(v, 3).tolist() for T, v in r0["credit_corr_by_T"].items()},
+                  "spikes/inf", r0.get("spikes_per_inference_by_T"))
+        else:
+            a = np.array([r["acc"] for r in by.values()])
+            print(f"{name:<40} n={len(a)} acc {100 * a.mean():.1f}  resueltas(>0.9) {int(np.sum(a > 0.9))}/{len(a)}")
     (OUT / "resumen_fase3.json").write_text(json.dumps(dict(rows=rows, regla=verdict), indent=1))
 
 
