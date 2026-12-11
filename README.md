@@ -1128,6 +1128,26 @@ Código en `experiments/exp_dendritas4.py` y `LPLNet` en `bioelastic/dendritas/r
   varianza entre imágenes sube de 0.80 a 0.93, contra 0.51 a 0.59 del azar.
 - Por el orden fijado, la versión en spikes no se mide mientras la versión en tasas no supere al
   reservorio.
+- Campos receptivos locales con pesos propios por neurona, sin pesos compartidos
+  (`bioelastic/dendritas/local.py`). CIFAR-10 en grises: capa 1 de 7 × 7 posiciones × 16 neuronas
+  (parche 8, 64 sinapsis cada una), capa 2 de 3 × 3 × 64 (144 sinapsis), capa 3 de 256 (576
+  sinapsis); 280 576 sinapsis en total. Flujo de 10 000 imágenes y 10 pasadas. Criterios en
+  `results/dendritas/criterios_fase4_local.json`, fijados antes de medir.
+  - bp en la misma arquitectura local discrimina profundidad: sonda 42.5 ± 0.5 con 1 capa y
+    46.5 ± 0.4 con 3, en 5 de 5 semillas, diferencia +4.0 contra 1.6 de 3 desvíos. La conectividad
+    local sin pesos compartidos no impide que la profundidad sume con gradiente exacto.
+  - LPL con adaptación de la entrada, 5 semillas: sonda de la capa 1 32.4 ± 0.5, debajo de la
+    primera capa del reservorio local (35.1); por capa en la red de 3: 32.4 / 24.0 / 20.6. El
+    reservorio local de 3 capas da 35.1 / 34.1 / 31.4 y el reservorio ancho de 1 617 neuronas,
+    37.4 ± 0.1. Barrido con eta 0.005 y 0.02 (semillas 0 a 2): capa 3 entre 16.2 y 17.6. La capa 3
+    colapsa en todas las corridas: dimensión menor que 1e-5 y tasa media 0.77 (saturación).
+  - Ablaciones (semilla 0, 3 capas): sin adaptación de la entrada, capa 1 35.7 (igual al azar) y
+    capa 3 colapsa; sin término predictivo, capa 1 31.1; sin hebbiano, capa 1 26.7; sin
+    decorrelación, capa 1 24.9 con dimensión 7.2. La capa 3 colapsa en las cuatro.
+  - Costo en tasas: 2.5 ms de CPU por par de vistas para LPL de 3 capas contra 3.2 ms de bp.
+  - La lectura online (regla delta, una pasada) diverge con códigos de 784 y 1 617 dimensiones
+    (precisión 10 %); la métrica preinscrita es la sonda ridge.
+  - Por el orden fijado, la versión en spikes no se mide.
 
 ### 6.4 Mundo digital
 
@@ -1294,6 +1314,7 @@ Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de
 |---|---|---|---|---|
 | 2026-12-12 | Dendritas | Calibración de profundidad con bp en Fashion con aumentos (20 000 imágenes, 5 pasadas) | Sonda 84.5 con 1 capa y 84.4 con 3 | La tarea no discrimina profundidad en una red de capas completas; se descarta |
 | 2026-12-12 | Dendritas | LPL en tasas, CIFAR-10 en grises, 1 y 3 capas de 256, 50 pasadas sobre 5 000 imágenes | Con 1 capa iguala al azar (31.9 contra 31.2); con 3, la sonda cae por capa (31.9 / 28.7 / 21.8) y queda debajo del reservorio de 3 capas (31.9) y del ancho de 768 (33.4); igual en 4 combinaciones de eta, lam1 y lam2 | Las capas altas amplifican variación propia de la vista: la dimensión sube a 130–158 y la invarianza se pierde (razón 0.93 contra 0.51 del azar). El término predictivo no domina a la decorrelación y al hebbiano en capas completas sobre píxeles; los éxitos publicados usan capas convolucionales y 300–800 épocas |
+| 2026-12-12 | Dendritas | LPL con campos receptivos locales y pesos propios (sin compartir), CIFAR-10 en grises, 3 capas, 10 pasadas, 5 semillas | Capa 1 debajo del azar local (32.4 contra 35.1); capa 3 colapsa a una salida constante (20.6, dimensión < 1e-5); debajo del reservorio ancho (37.4). Igual con eta ×0.5 y ×2 y en las 4 ablaciones | El objetivo por capa no construye invarianza útil: la capa 1 sube la dimensión (68 contra 17 del azar) con variación propia de la vista, y la capa 3 satura. bp en la misma arquitectura local sí gana con la profundidad (42.5 a 46.5), así que la falla es de la regla y no de la conectividad local. Los éxitos publicados de LPL usan pesos compartidos: cada filtro recibe 49 veces más actualizaciones por imagen que una neurona local |
 | 2026-12-04 | Línea de base | Área visual SoftHebb | Con ruido cae muy por debajo de la base: CIFAR 0.361 contra 0.457 | El diccionario no converge en una pasada: SNR 0.68 contra 1.59 |
 | 2026-12-08 | Línea de base | Silencio de la causa vieja (F13) | La semilla 11 cae de 0.885 a 0.58 | Ver [estabilización de la línea de base](#6111-estabilización-de-la-línea-de-base) |
 | 2026-12-10 | Línea de base | Reglas de crédito `eco` y `en_curso` | No aportan nada medible: borradas | Resultados idénticos bit a bit sin ellas |
@@ -1353,8 +1374,8 @@ Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de
   pasada —CLAPP usa 300 épocas, LPL 800, CLAPP++ igual— y la fase 3 midió que ni bp gana con la
   profundidad en una pasada en Fashion. Estado: la calibración con bp discrimina en CIFAR-10 en
   grises con 10 pasadas; LPL en tasas no supera al reservorio con capas completas sobre píxeles,
-  ver [6.3](#63-neurona-de-dos-compartimentos). Siguiente hipótesis: campos receptivos locales
-  (retinotopía) con adaptación de la entrada, el régimen donde LPL y CLAPP muestran ganancia.
+  ver [6.3](#63-neurona-de-dos-compartimentos). Con campos receptivos locales sin pesos compartidos, LPL tampoco supera
+  al reservorio local y la capa 3 colapsa; bp en la misma arquitectura sí suma con la profundidad.
 - **Mundo digital, fase 4** (`agent/mundo`). Corrida reducida: 1 nicho, 100 épocas, semilla 0, con
   `experiments/lanzar_fase4.sh 0 1 100 f4r`. El primer tramo se descartó por el falso positivo del
   detector de explotación y se relanzó con el aprendiz final.
