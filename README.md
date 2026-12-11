@@ -14,6 +14,9 @@ una prueba; en la neurona de dos compartimentos, la profundidad en spikes queda 
 crédito que llega a la capa más baja; el sueño de la línea de base se borró por falta de evidencia;
 el mundo digital cumplió la mayoría de los criterios de la fase 3.
 
+El trabajo sigue un [plan por etapas](#25-plan-de-investigación-por-etapas) con criterios de salida;
+la etapa actual es la 2: que una capa en spikes supere al reservorio del mismo tamaño.
+
 Todo lo que figura abajo está medido con los scripts de `experiments/`, y los archivos de cada
 corrida están en `results/`. El documento separa lo **medido** de lo que sigue siendo
 **hipótesis**, y la sección [Registro de resultados negativos](#7-registro-de-resultados-negativos)
@@ -22,7 +25,7 @@ tiene el mismo peso que los resultados positivos.
 **Contenido**
 
 1. [Resumen](#1-resumen)
-2. [Hipótesis y principios de diseño](#2-hipótesis-y-principios-de-diseño)
+2. [Hipótesis, principios de diseño y plan por etapas](#2-hipótesis-y-principios-de-diseño)
 3. [Fundamentos biológicos](#3-fundamentos-biológicos)
 4. [Arquitectura](#4-arquitectura)
 5. [Métodos](#5-métodos)
@@ -94,6 +97,55 @@ La mente sigue los mismos principios que la de un cerebro, pero sus interfaces s
 - **Respaldo:** la misma corteza procesa la entrada que le llegue. En hurones con la vía visual
   desviada a la corteza auditiva, esta aprende a ver ([Sharma, Angelucci y Sur 2000](https://doi.org/10.1038/35009043)). En
   ciegos, la corteza visual procesa lenguaje ([Bedny et al. 2011](https://doi.org/10.1073/pnas.1014818108)).
+
+### 2.5 Plan de investigación por etapas
+
+**Principio rector.** No se implementa una capacidad nueva hasta que la anterior esté demostrada
+experimentalmente, tenga una explicación causal y supere controles competitivos. El objetivo
+científico no es construir una arquitectura parecida al cerebro, sino demostrar un principio:
+que una red puede aprender, organizar conocimiento, transmitir crédito, adaptarse y conservar lo
+aprendido mediante mecanismos locales, con estabilidad y un costo computacional medible. La
+eficiencia energética, la estabilidad y el aprendizaje permanente son condiciones de aceptación
+desde la primera etapa, no métricas finales.
+
+**Orden de dependencias.** Una etapa no empieza hasta que se cumple el criterio de salida de la
+anterior.
+
+| Etapa | Objetivo | Criterio de salida | Estado |
+|---|---|---|---|
+| 0. Referencia reproducible | Congelar el estado y etiquetarlo; separar línea de base, prototipos y arquitectura objetivo; documentar datos, preprocesamiento, semillas, hiperparámetros, hardware, métricas y tiempos | Los resultados principales se reproducen desde cero y se comparan contra una referencia inmutable | En curso |
+| 1. Neurona | Validar la dinámica basal y apical, spikes y ráfagas, plasticidad basal, modulación SST y PV y señal apical de enseñanza; estabilidad, sensibilidad a hiperparámetros y ablaciones | Aprendizaje estable y reproducible, no solo dinámica plausible | Parcial: dinámica y signo de la plasticidad verificados por test; falta la sensibilidad sistemática a hiperparámetros |
+| 2. Una capa | Representaciones útiles sin supervisión global, contra un reservorio aleatorio y contra Hebb convencional, en XOR, MNIST, Fashion-MNIST y CIFAR-10 en grises | Superar al reservorio del mismo tamaño en todas las semillas, con 10 semillas e intervalos de confianza en los resultados importantes | **No cumplido.** En spikes, una capa pierde contra el reservorio ancho en Fashion (79.8 contra 81.5); LPL con una capa empata con el azar en CIFAR gris |
+| 3. Crédito entre capas | Transmisión del crédito por capa, conservación de información, estabilidad dimensional y escalabilidad, con bp, fa, reservorio y la regla con y sin componente predictivo como controles | Tres capas superan al reservorio de tres capas y la señal de aprendizaje sigue informativa hasta la capa inferior | No cumplido: crédito en spikes de 0.006 a 0.07 contra un umbral cercano a 0.6; LPL colapsa con conectividad completa y con conectividad local |
+| 4. Aprendizaje profundo | Integrar de a una pieza: dos compartimentos, columnas, comunicación entre columnas, plasticidad temporal, predicción local, competencia | Jerarquía de varias capas sin backprop ni etiquetas globales, que supere controles equivalentes y sea estable | Bloqueada por la etapa 3 |
+| 5. Memoria y aprendizaje continuo | Memoria asociativa y episódica, consolidación, recuperación contextual, aprendizaje incremental, protección contra la interferencia, en secuencias de tareas | Aprender tareas nuevas sin destruir de forma significativa las anteriores | Bloqueada; el sueño probado en la línea de base queda como antecedente |
+| 6. Regulación y acción | Tálamo, ganglios basales, cerebelo y neuromoduladores, cada uno con una función y una hipótesis propias | Cada componente mejora de forma cuantificable su función y el sistema integrado | Bloqueada |
+| 7. Aprendizaje autónomo | El mundo digital como banco de pruebas: percepción, estado, predicción de consecuencias, exploración, objetivos, acción, evaluación y actualización de modelos | Resolver tareas nuevas por experiencia, predicción y adaptación, sin que cada paso esté programado | Prototipo construido (fases 1 a 3) con un aprendiz mínimo; la fase 4b está en pausa |
+| 8. Evolución de la arquitectura | Primero parámetros y reglas locales; después conectividad, columnas, recursos, plasticidad, topología y estrategias, con selección multiobjetivo | Arquitecturas que superen sistemáticamente diseños de referencia, no solo en una tarea | Bloqueada como etapa. Como herramienta, la búsqueda evolutiva de reglas locales puede usarse dentro de la etapa 3 |
+
+**Excepción a la secuencia.** La evolución de reglas de plasticidad, no de arquitectura, es un
+método para resolver la etapa 3: el genoma codifica reglas y no conexiones
+([Zador 2019](https://www.nature.com/articles/s41467-019-11786-6)), y la búsqueda evolutiva redescubre reglas biológicas
+([Jordan et al. 2021](https://elifesciences.org/articles/66273)). Si las reglas diseñadas a mano no cumplen la etapa 3, se
+habilita esa búsqueda dentro de la misma etapa.
+
+**Reglas científicas para todo el proyecto.**
+
+1. **Hipótesis antes que implementación.** Cada mecanismo responde a una limitación concreta y
+   tiene una predicción que puede resultar falsa.
+2. **Controles antes que conclusiones.** Siempre contra reservorios, ablaciones y controles de
+   capacidad equivalente.
+3. **Separar evidencia de interpretación.** Una mejora de precisión no demuestra que el mecanismo
+   funcione como su equivalente biológico.
+4. **No esconder resultados negativos.** Un mecanismo que falla se documenta, se explica y queda en
+   el [registro](#7-registro-de-resultados-negativos).
+5. **No aumentar complejidad para ocultar una limitación.** Si una capa no aprende, agregar
+   hipocampo, neuromoduladores o cerebelo no resuelve el problema.
+
+**Consecuencia inmediata.** El trabajo vuelve a la etapa 2. En spikes, una sola capa tiene que
+superar al reservorio del mismo tamaño antes de volver a medir profundidad. La medición en curso
+de la regla de ráfagas en valor esperado en la arquitectura local de CIFAR gris se completa,
+porque informa la etapa 3 a bajo costo.
 
 ## 3. Fundamentos biológicos
 
