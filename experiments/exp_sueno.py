@@ -382,6 +382,8 @@ def phase_f2(a, data):
     for fr in a.fracs:
         if a.escenario in ("R", "CD"):
             rows += measure(sleep_variants(fr, a.pieces), a.seeds, D, "val", f"f2/{a.escenario}")
+        elif a.escenario == "R2":
+            rows += measure(sleep_variants(fr, a.pieces), a.seeds, D, "val", "f2/R2", phases=CHAIN)
         elif a.escenario == "L":
             for name, ph, kw in (("drift", K.DRIFT, {}),
                                  ("rename", K.RENAME, dict(changed=(10,), kept=(11, 12, 13), scenario="rename10_18"))):
