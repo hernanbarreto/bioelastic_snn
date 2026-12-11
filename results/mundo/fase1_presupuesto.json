@@ -1,0 +1,60 @@
+{
+ "pasos": 4000,
+ "filas": [
+  {
+   "semilla": 0,
+   "vivio": 4000,
+   "residuo_balance_max": 2.842170943040401e-14,
+   "frac_basal": 0.5029795654391227,
+   "frac_movimiento": 0.29273410708557773,
+   "frac_spikes": 0.10298255112584152,
+   "frac_sinapsis": 0.10130377634945803,
+   "bocados": 99,
+   "ataques": 3
+  },
+  {
+   "semilla": 1,
+   "vivio": 4000,
+   "residuo_balance_max": 1.5987211554602254e-14,
+   "frac_basal": 0.4725294596955811,
+   "frac_movimiento": 0.30799470182958666,
+   "frac_spikes": 0.10662863522761482,
+   "frac_sinapsis": 0.11284720324721752,
+   "bocados": 111,
+   "ataques": 8
+  },
+  {
+   "semilla": 2,
+   "vivio": 4000,
+   "residuo_balance_max": 2.3092638912203256e-14,
+   "frac_basal": 0.4726374109497241,
+   "frac_movimiento": 0.31383124087062353,
+   "frac_spikes": 0.10148706806618783,
+   "frac_sinapsis": 0.1120442801134646,
+   "bocados": 108,
+   "ataques": 10
+  },
+  {
+   "semilla": 3,
+   "vivio": 4000,
+   "residuo_balance_max": 2.4868995751603507e-14,
+   "frac_basal": 0.503349268414796,
+   "frac_movimiento": 0.30351960885413,
+   "frac_spikes": 0.09527143277921804,
+   "frac_sinapsis": 0.09785968995185597,
+   "bocados": 103,
+   "ataques": 12
+  },
+  {
+   "semilla": 4,
+   "vivio": 4000,
+   "residuo_balance_max": 1.5987211554602254e-14,
+   "frac_basal": 0.4947653479847356,
+   "frac_movimiento": 0.3060618442633651,
+   "frac_spikes": 0.09248896032553319,
+   "frac_sinapsis": 0.10668384742636605,
+   "bocados": 103,
+   "ataques": 9
+  }
+ ]
+}
