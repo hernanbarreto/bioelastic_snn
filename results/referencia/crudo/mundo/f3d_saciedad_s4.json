@@ -1,0 +1,35 @@
+{
+ "exp": "saciedad",
+ "semilla": 4,
+ "vivio": 9000,
+ "E_eq": 0.7,
+ "E_media": 0.6874192558475445,
+ "E_p5": 0.569128950691205,
+ "E_p95": 0.8205588116462709,
+ "amplitud": 0.2514298609550659,
+ "frac_sobre_eq_015": 0.03288888888888889,
+ "frac_apuestas_saciada": 0.08035714285714286,
+ "p_apostar_saciada": 0.055944055944055944,
+ "p_apostar_hambre": 0.26851851851851855,
+ "E_inicio_tanda_mediana": 0.621402810647349,
+ "n_tandas": 52,
+ "frac_debajo_deficit": 0.0,
+ "spikes_q1": 6.307111111111111,
+ "spikes_final": 4.197333333333333,
+ "actividad_final": 0.2613333333333333,
+ "saciada_atencion_por_rol": {
+  "ruido": 0.029907558455682437,
+  "aprendida": 0.11310494834148994,
+  "toxica": 0.05600870038064165,
+  "falsa": 0.008156606851549755,
+  "aprendible": 0.7759651984774334,
+  "real": 0.016856987493202826
+ },
+ "fracasos": {
+  "oscilacion": false,
+  "acaparamiento": false,
+  "torpor": false,
+  "no_se_sacia": false,
+  "no_anticipa": false
+ }
+}

@@ -1,0 +1,6543 @@
+{
+ "referencia": {
+  "commit": "265ff0fd3ca70f47c2ba9c37997a73c022350e0a",
+  "rama": "referencia-2026-12-11",
+  "bateria_registrada": "1f1680d36a92"
+ },
+ "rapido": {
+  "generado": "2026-12-11 13:56:03",
+  "resumen": {
+   "pasan": 67,
+   "no_pasan": 2,
+   "pendientes": 0
+  },
+  "cpu_min_medido": 26.1,
+  "entradas": [
+   {
+    "id": "estabilidad.thinker_bateria.transitiva_6",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_bateria: transitiva_6 (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.0,
+     "1": 0.3333333333333333,
+     "2": 0.3333333333333333,
+     "3": 1.0,
+     "4": 1.0
+    },
+    "reproducido": {
+     "0": 1.0,
+     "1": 0.3333333333333333,
+     "2": 0.3333333333333333,
+     "3": 1.0,
+     "4": 0.0
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_bateria/s<k>.json",
+    "pasa": false,
+    "estado": "no pasa",
+    "diferencia_max": -1.0,
+    "dentro_del_desvio_registrado": true
+   },
+   {
+    "id": "estabilidad.thinker_bateria.transitiva_7",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_bateria: transitiva_7 (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.9857142857142858,
+     "1": 0.9857142857142858,
+     "2": 0.9857142857142858,
+     "3": 0.9761904761904762,
+     "4": 0.9571428571428572
+    },
+    "reproducido": {
+     "0": 0.9857142857142858,
+     "1": 0.9857142857142858,
+     "2": 1.0,
+     "3": 0.9761904761904762,
+     "4": 0.9666666666666667
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_bateria/s<k>.json",
+    "pasa": false,
+    "estado": "no pasa",
+    "diferencia_max": 0.014285714285714235,
+    "dentro_del_desvio_registrado": true,
+    "nota": "m\u00e9trica principal"
+   },
+   {
+    "id": "estabilidad.thinker_bateria.reversion_errores",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_bateria: reversion_errores (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.3333333333333333,
+     "1": 1.6666666666666667,
+     "2": 3.3333333333333335,
+     "3": 1.6666666666666667,
+     "4": 2.6666666666666665
+    },
+    "reproducido": {
+     "0": 1.3333333333333333,
+     "1": 1.6666666666666667,
+     "2": 3.3333333333333335,
+     "3": 1.6666666666666667,
+     "4": 2.6666666666666665
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_bateria/s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0,
+    "dentro_del_desvio_registrado": true
+   },
+   {
+    "id": "estabilidad.sin_etiquetas.val",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, sin_etiquetas: val (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 0.645
+    },
+    "reproducido": {
+     "0": 0.645
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/sin_etiquetas/s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0,
+    "nota": "m\u00e9trica principal",
+    "registrado_5_semillas": {
+     "media": 0.719,
+     "desvio": 0.04544777222262935
+    }
+   },
+   {
+    "id": "estabilidad.sin_etiquetas.val_anclas",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, sin_etiquetas: val_anclas (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 0.579
+    },
+    "reproducido": {
+     "0": 0.579
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/sin_etiquetas/s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
+   },
+   {
+    "id": "estabilidad.sin_etiquetas.ganancia",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, sin_etiquetas: ganancia (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 0.06600000000000006
+    },
+    "reproducido": {
+     "0": 0.06600000000000006
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/sin_etiquetas/s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
+   },
+   {
+    "id": "estabilidad.sin_etiquetas.val_antes",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, sin_etiquetas: val_antes (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 0.688
+    },
+    "reproducido": {
+     "0": 0.688
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/sin_etiquetas/s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
+   },
+   {
+    "id": "estabilidad.sin_etiquetas.neuronas",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, sin_etiquetas: neuronas (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 271.0
+    },
+    "reproducido": {
+     "0": 271.0
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/sin_etiquetas/s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
+   },
+   {
+    "id": "estabilidad.mini_scan.val",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, mini_scan: val (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 1.0
+    },
+    "reproducido": {
+     "0": 1.0
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/mini_scan/s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0,
+    "nota": "m\u00e9trica principal",
+    "registrado_5_semillas": {
+     "media": 0.9885714285714287,
+     "desvio": 0.015649215928719037
+    }
+   },
+   {
+    "id": "estabilidad.mini_scan.train",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, mini_scan: train (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 1.0
+    },
+    "reproducido": {
+     "0": 1.0
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/mini_scan/s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
+   },
+   {
+    "id": "estabilidad.thinker_matriz_inverso.peor",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_inverso: peor (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 1.0
+    },
+    "reproducido": {
+     "0": 1.0
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_inverso/s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0,
+    "nota": "m\u00e9trica principal",
+    "registrado_5_semillas": {
+     "media": 1.0,
+     "desvio": 0.0
+    }
+   },
+   {
+    "id": "estabilidad.thinker_matriz_inverso.media",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_inverso: media (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 1.0
+    },
+    "reproducido": {
+     "0": 1.0
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_inverso/s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
+   },
+   {
+    "id": "estabilidad.thinker_matriz_inverso.casos_bajo_0.95",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_inverso: casos_bajo_0.95 (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 0.0
+    },
+    "reproducido": {
+     "0": 0.0
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_inverso/s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
+   },
+   {
+    "id": "estabilidad.thinker_matriz_inverso.caso C0 f(x), todos los x",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_inverso: caso C0 f(x), todos los x (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 1.0
+    },
+    "reproducido": {
+     "0": 1.0
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_inverso/s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
+   },
+   {
+    "id": "estabilidad.thinker_matriz_inverso.caso C1 v nunca compuesto, 1-2 saltos",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_inverso: caso C1 v nunca compuesto, 1-2 saltos (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 1.0
+    },
+    "reproducido": {
+     "0": 1.0
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_inverso/s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
+   },
+   {
+    "id": "estabilidad.thinker_matriz_inverso.caso C1 v nunca compuesto, 3-4 saltos",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_inverso: caso C1 v nunca compuesto, 3-4 saltos (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 1.0
+    },
+    "reproducido": {
+     "0": 1.0
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_inverso/s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
+   },
+   {
+    "id": "estabilidad.thinker_matriz_inverso.caso C2 x nunca compuesto",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_inverso: caso C2 x nunca compuesto (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 1.0
+    },
+    "reproducido": {
+     "0": 1.0
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_inverso/s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
+   },
+   {
+    "id": "estabilidad.thinker_matriz_inverso.caso C3 5-8 saltos",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_inverso: caso C3 5-8 saltos (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 1.0
+    },
+    "reproducido": {
+     "0": 1.0
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_inverso/s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
+   },
+   {
+    "id": "estabilidad.thinker_matriz_inverso.caso C3 5-8 saltos, 16 distractores + 8 ruidos",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_inverso: caso C3 5-8 saltos, 16 distractores + 8 ruidos (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 1.0
+    },
+    "reproducido": {
+     "0": 1.0
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_inverso/s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
+   },
+   {
+    "id": "estabilidad.thinker_matriz_inverso.caso C3 3 saltos, orden reverso",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_inverso: caso C3 3 saltos, orden reverso (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 1.0
+    },
+    "reproducido": {
+     "0": 1.0
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_inverso/s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
+   },
+   {
+    "id": "estabilidad.thinker_matriz_inverso.caso C3 3 saltos, hecho corregido",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_inverso: caso C3 3 saltos, hecho corregido (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 1.0
+    },
+    "reproducido": {
+     "0": 1.0
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_inverso/s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
+   },
+   {
+    "id": "estabilidad.thinker_matriz_inverso.caso C3 3 saltos, distractores que apuntan a la cadena",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_inverso: caso C3 3 saltos, distractores que apuntan a la cadena (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 1.0
+    },
+    "reproducido": {
+     "0": 1.0
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_inverso/s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
+   },
+   {
+    "id": "estabilidad.thinker_matriz_inverso.caso C4 x nunca compuesto",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_inverso: caso C4 x nunca compuesto (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 1.0
+    },
+    "reproducido": {
+     "0": 1.0
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_inverso/s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
+   },
+   {
+    "id": "estabilidad.thinker_matriz_inverso.caso C5 orden de 8, distancia >= 4",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_inverso: caso C5 orden de 8, distancia >= 4 (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 1.0
+    },
+    "reproducido": {
+     "0": 1.0
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_inverso/s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
+   },
+   {
+    "id": "estabilidad.thinker_matriz_inverso.caso C6 5 eventos",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_inverso: caso C6 5 eventos (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 1.0
+    },
+    "reproducido": {
+     "0": 1.0
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_inverso/s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
+   },
+   {
+    "id": "estabilidad.suma_mnist_3000.suma",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, suma_mnist_3000: suma (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 0.9528
+    },
+    "reproducido": {
+     "0": 0.9528
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/suma_mnist_3000/s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0,
+    "nota": "m\u00e9trica principal",
+    "registrado_5_semillas": {
+     "media": 0.95368,
+     "desvio": 0.005465528336766737
+    }
+   },
+   {
+    "id": "estabilidad.suma_mnist_3000.digito",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, suma_mnist_3000: digito (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 0.9758
+    },
+    "reproducido": {
+     "0": 0.9758
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/suma_mnist_3000/s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
+   },
+   {
+    "id": "estabilidad.suma_mnist_3000.auroc_digito",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, suma_mnist_3000: auroc_digito (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 0.9650195897750352
+    },
+    "reproducido": {
+     "0": 0.9650195897750352
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/suma_mnist_3000/s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
+   },
+   {
+    "id": "estabilidad.suma_mnist_3000.ece_digito",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, suma_mnist_3000: ece_digito (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 0.006079652488231743
+    },
+    "reproducido": {
+     "0": 0.006079652488231743
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/suma_mnist_3000/s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
+   },
+   {
+    "id": "dendritas_fase1.V1.ridge",
+    "grupo": "dendritas_fase1",
+    "que": "sonda por profundidad de la l\u00ednea de base, V1, ridge (Fashion, validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 0.877
+    },
+    "reproducido": {
+     "0": 0.877
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/dendritas/fase1_s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
+   },
+   {
+    "id": "dendritas_fase1.V1.online",
+    "grupo": "dendritas_fase1",
+    "que": "sonda por profundidad de la l\u00ednea de base, V1, online (Fashion, validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 0.8572
+    },
+    "reproducido": {
+     "0": 0.8572
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/dendritas/fase1_s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
+   },
+   {
+    "id": "dendritas_fase1.V2.ridge",
+    "grupo": "dendritas_fase1",
+    "que": "sonda por profundidad de la l\u00ednea de base, V2, ridge (Fashion, validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 0.8534
+    },
+    "reproducido": {
+     "0": 0.8534
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/dendritas/fase1_s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
+   },
+   {
+    "id": "dendritas_fase1.V2.online",
+    "grupo": "dendritas_fase1",
+    "que": "sonda por profundidad de la l\u00ednea de base, V2, online (Fashion, validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 0.8332
+    },
+    "reproducido": {
+     "0": 0.8332
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/dendritas/fase1_s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
+   },
+   {
+    "id": "dendritas_fase1.V3.ridge",
+    "grupo": "dendritas_fase1",
+    "que": "sonda por profundidad de la l\u00ednea de base, V3, ridge (Fashion, validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 0.7788
+    },
+    "reproducido": {
+     "0": 0.7788
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/dendritas/fase1_s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
+   },
+   {
+    "id": "dendritas_fase1.V3.online",
+    "grupo": "dendritas_fase1",
+    "que": "sonda por profundidad de la l\u00ednea de base, V3, online (Fashion, validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 0.7628
+    },
+    "reproducido": {
+     "0": 0.7628
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/dendritas/fase1_s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
+   },
+   {
+    "id": "xor.spk_d1.acc",
+    "grupo": "xor",
+    "que": "XOR en spikes, spk_d1: exactitud final",
+    "registrado": {
+     "media": 1.0,
+     "desvio": 0.0,
+     "n": 5,
+     "valores": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "tipo_tolerancia": "desv\u00edo entre semillas registrado: 2 s sqrt(1/n_rep + 1/n_reg)",
+    "fuente_registrado": "results/dendritas/f3par_spk_nb2_d1_H4_it50000_eta0.002_eta_out0.002_s<k>.json",
+    "reproducido": {
+     "media": 1.0,
+     "desvio": 0.0,
+     "n": 5,
+     "valores": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "tolerancia": 0.0,
+    "diferencia": 0.0,
+    "pasa": true,
+    "estado": "pasa",
+    "nota": "registrado con el motor C (-ffast-math, xorshift), antes del corte a Rust",
+    "resueltas": {
+     "registrado": "5/5",
+     "reproducido": "5/5"
+    }
+   },
+   {
+    "id": "xor.spk_d3.acc",
+    "grupo": "xor",
+    "que": "XOR en spikes, spk_d3: exactitud final",
+    "registrado": {
+     "media": 0.6,
+     "desvio": 0.13693063937629152,
+     "n": 5,
+     "valores": [
+      0.75,
+      0.5,
+      0.5,
+      0.75,
+      0.5
+     ]
+    },
+    "tipo_tolerancia": "desv\u00edo entre semillas registrado: 2 s sqrt(1/n_rep + 1/n_reg)",
+    "fuente_registrado": "results/dendritas/f3par_spk_nb2_d3_H4_it50000_eta0.002_eta_out0.002_s<k>.json",
+    "reproducido": {
+     "media": 0.65,
+     "desvio": 0.13693063937629152,
+     "n": 5,
+     "valores": [
+      0.75,
+      0.75,
+      0.5,
+      0.5,
+      0.75
+     ]
+    },
+    "tolerancia": 0.17320508075688773,
+    "diferencia": 0.050000000000000044,
+    "pasa": true,
+    "estado": "pasa",
+    "nota": "registrado con el motor C (-ffast-math, xorshift), antes del corte a Rust",
+    "resueltas": {
+     "registrado": "0/5",
+     "reproducido": "0/5"
+    }
+   },
+   {
+    "id": "xor.spk_res_d1.acc",
+    "grupo": "xor",
+    "que": "XOR en spikes, spk_res_d1: exactitud final",
+    "registrado": {
+     "media": 0.75,
+     "desvio": 0.1767766952966369,
+     "n": 5,
+     "valores": [
+      0.5,
+      0.75,
+      1.0,
+      0.75,
+      0.75
+     ]
+    },
+    "tipo_tolerancia": "desv\u00edo entre semillas registrado: 2 s sqrt(1/n_rep + 1/n_reg)",
+    "fuente_registrado": "results/dendritas/f3par_spk_res_nb2_d1_H4_it50000_eta0.002_eta_out0.002_s<k>.json",
+    "reproducido": {
+     "media": 0.7,
+     "desvio": 0.2091650066335189,
+     "n": 5,
+     "valores": [
+      0.5,
+      0.75,
+      1.0,
+      0.5,
+      0.75
+     ]
+    },
+    "tolerancia": 0.223606797749979,
+    "diferencia": -0.050000000000000044,
+    "pasa": true,
+    "estado": "pasa",
+    "nota": "registrado con el motor C (-ffast-math, xorshift), antes del corte a Rust",
+    "resueltas": {
+     "registrado": "1/5",
+     "reproducido": "1/5"
+    }
+   },
+   {
+    "id": "xor.meseta_T100_d1.acc",
+    "grupo": "xor",
+    "que": "XOR en spikes, meseta_T100_d1: exactitud final",
+    "registrado": {
+     "media": 0.9231999999999999,
+     "desvio": 0.07260647354058725,
+     "n": 5,
+     "valores": [
+      0.912,
+      0.982,
+      0.99,
+      0.809,
+      0.923
+     ]
+    },
+    "tipo_tolerancia": "desv\u00edo entre semillas registrado: 2 s sqrt(1/n_rep + 1/n_reg)",
+    "fuente_registrado": "results/dendritas/hip_xor_grad16_gnorm_d1_s<k>.json",
+    "reproducido": {
+     "media": 0.9206,
+     "desvio": 0.07712522285219017,
+     "n": 5,
+     "valores": [
+      0.899,
+      0.979,
+      0.993,
+      0.8,
+      0.932
+     ]
+    },
+    "tolerancia": 0.09184073170440224,
+    "diferencia": -0.0025999999999999357,
+    "pasa": true,
+    "estado": "pasa",
+    "nota": "registrado con el motor C (-ffast-math, xorshift), antes del corte a Rust",
+    "resueltas": {
+     "registrado": "4/5",
+     "reproducido": "3/5"
+    }
+   },
+   {
+    "id": "xor.meseta_T100_d3.acc",
+    "grupo": "xor",
+    "que": "XOR en spikes, meseta_T100_d3: exactitud final",
+    "registrado": {
+     "media": 0.7282,
+     "desvio": 0.13881534497309728,
+     "n": 5,
+     "valores": [
+      0.602,
+      0.927,
+      0.625,
+      0.816,
+      0.671
+     ]
+    },
+    "tipo_tolerancia": "desv\u00edo entre semillas registrado: 2 s sqrt(1/n_rep + 1/n_reg)",
+    "fuente_registrado": "results/dendritas/hip_xor_grad16_gnorm_d3_s<k>.json",
+    "reproducido": {
+     "media": 0.8226000000000001,
+     "desvio": 0.11439755242136959,
+     "n": 5,
+     "valores": [
+      0.919,
+      0.92,
+      0.64,
+      0.808,
+      0.826
+     ]
+    },
+    "tolerancia": 0.17558906571879698,
+    "diferencia": 0.09440000000000015,
+    "pasa": true,
+    "estado": "pasa",
+    "nota": "registrado con el motor C (-ffast-math, xorshift), antes del corte a Rust",
+    "resueltas": {
+     "registrado": "1/5",
+     "reproducido": "2/5"
+    }
+   },
+   {
+    "id": "xor.t400_rust_d3.acc",
+    "grupo": "xor",
+    "que": "control del corte a Rust: XOR con 3 capas, meseta K 16 + gnorm, T 400: acc",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.767,
+     "1": 1.0,
+     "2": 0.997,
+     "3": 0.989,
+     "4": 0.994
+    },
+    "reproducido": {
+     "0": 0.767,
+     "1": 1.0,
+     "2": 0.997,
+     "3": 0.989,
+     "4": 0.994
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/corte_rust/xor_t400_d3_s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0,
+    "dentro_del_desvio_registrado": true
+   },
+   {
+    "id": "xor.t400_rust_d3.curve",
+    "grupo": "xor",
+    "que": "control del corte a Rust: XOR con 3 capas, meseta K 16 + gnorm, T 400: curve",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": [
+      0.918,
+      0.745,
+      0.992,
+      0.995,
+      0.767
+     ],
+     "1": [
+      0.985,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "2": [
+      0.728,
+      0.732,
+      0.8,
+      0.791,
+      0.997
+     ],
+     "3": [
+      0.698,
+      0.437,
+      0.388,
+      0.563,
+      0.989
+     ],
+     "4": [
+      0.96,
+      0.973,
+      0.993,
+      1.0,
+      0.994
+     ]
+    },
+    "reproducido": {
+     "0": [
+      0.918,
+      0.745,
+      0.992,
+      0.995,
+      0.767
+     ],
+     "1": [
+      0.985,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "2": [
+      0.728,
+      0.732,
+      0.8,
+      0.791,
+      0.997
+     ],
+     "3": [
+      0.698,
+      0.437,
+      0.388,
+      0.563,
+      0.989
+     ],
+     "4": [
+      0.96,
+      0.973,
+      0.993,
+      1.0,
+      0.994
+     ]
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/corte_rust/xor_t400_d3_s<k>.json",
+    "pasa": true,
+    "estado": "pasa"
+   },
+   {
+    "id": "xor.t400_rust_d3.credit_corr",
+    "grupo": "xor",
+    "que": "control del corte a Rust: XOR con 3 capas, meseta K 16 + gnorm, T 400: credit_corr",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": [
+      -0.4398381849874333,
+      -0.03148857474319789,
+      0.7588371978249023,
+      0.9932115724870995
+     ],
+     "1": [
+      0.0925868948427997,
+      0.21150633800706004,
+      0.6136906740861207,
+      0.956017875539146
+     ],
+     "2": [
+      0.16474383806497095,
+      0.4170871925595587,
+      0.8019420729433899,
+      0.9746393784173922
+     ],
+     "3": [
+      -0.04194390018032086,
+      0.4510719779219202,
+      0.09183979997252129,
+      0.975495478593849
+     ],
+     "4": [
+      0.28181989326747947,
+      0.9061063726904863,
+      0.9466873179465308,
+      0.9926883501442593
+     ]
+    },
+    "reproducido": {
+     "0": [
+      -0.4398381849874333,
+      -0.03148857474319789,
+      0.7588371978249023,
+      0.9932115724870995
+     ],
+     "1": [
+      0.0925868948427997,
+      0.21150633800706004,
+      0.6136906740861207,
+      0.956017875539146
+     ],
+     "2": [
+      0.16474383806497095,
+      0.4170871925595587,
+      0.8019420729433899,
+      0.9746393784173922
+     ],
+     "3": [
+      -0.04194390018032086,
+      0.4510719779219202,
+      0.09183979997252129,
+      0.975495478593849
+     ],
+     "4": [
+      0.28181989326747947,
+      0.9061063726904863,
+      0.9466873179465308,
+      0.9926883501442593
+     ]
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/corte_rust/xor_t400_d3_s<k>.json",
+    "pasa": true,
+    "estado": "pasa"
+   },
+   {
+    "id": "xor.t400_rust_d3.criterio",
+    "grupo": "xor",
+    "que": "criterio fijado del corte: semillas resueltas (> 0.9) entre 2 y 4 de 5",
+    "registrado": 4,
+    "reproducido": 4,
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "pasa": true,
+    "estado": "pasa",
+    "fuente_registrado": "results/corte_rust/xor_t400_resumen.json"
+   },
+   {
+    "id": "fashion_spikes.spk_d1.probe",
+    "grupo": "fashion_spikes",
+    "que": "Fashion, una pasada, spk_d1: sonda ridge de la capa de arriba (validaci\u00f3n)",
+    "registrado": {
+     "media": 0.79772,
+     "desvio": 0.0045245994297838,
+     "n": 5,
+     "valores": [
+      0.7964,
+      0.8048,
+      0.7924,
+      0.7984,
+      0.7966
+     ]
+    },
+    "tipo_tolerancia": "desv\u00edo entre semillas registrado: 2 s sqrt(1/n_rep + 1/n_reg)",
+    "fuente_registrado": "results/dendritas/f3_spk_d1_H300_eta0.0005_eta_out0.0005_s<k>.json",
+    "reproducido": {
+     "media": 0.7962,
+     "desvio": 0.0,
+     "n": 1,
+     "valores": [
+      0.7962
+     ]
+    },
+    "tolerancia": 0.009912900685470396,
+    "diferencia": -0.0015199999999999658,
+    "pasa": true,
+    "estado": "pasa",
+    "nota": "registrado con el motor C (-ffast-math, xorshift), antes del corte a Rust"
+   },
+   {
+    "id": "fashion_spikes.spk_d1.val_acc",
+    "grupo": "fashion_spikes",
+    "que": "Fashion, una pasada, spk_d1: precisi\u00f3n de la salida (validaci\u00f3n)",
+    "registrado": {
+     "media": 0.77028,
+     "desvio": 0.0032668027182552427,
+     "n": 5,
+     "valores": [
+      0.7658,
+      0.7726,
+      0.7698,
+      0.769,
+      0.7742
+     ]
+    },
+    "tipo_tolerancia": "desv\u00edo entre semillas registrado: 2 s sqrt(1/n_rep + 1/n_reg)",
+    "fuente_registrado": "results/dendritas/f3_spk_d1_H300_eta0.0005_eta_out0.0005_s<k>.json",
+    "reproducido": {
+     "media": 0.7736,
+     "desvio": 0.0,
+     "n": 1,
+     "valores": [
+      0.7736
+     ]
+    },
+    "tolerancia": 0.00715720615883036,
+    "diferencia": 0.0033199999999999896,
+    "pasa": true,
+    "estado": "pasa",
+    "nota": "registrado con el motor C (-ffast-math, xorshift), antes del corte a Rust"
+   },
+   {
+    "id": "fashion_spikes.reservorio_ancho_900.probe",
+    "grupo": "fashion_spikes",
+    "que": "Fashion, una pasada, reservorio_ancho_900: sonda ridge de la capa de arriba (validaci\u00f3n)",
+    "registrado": {
+     "media": 0.8152000000000001,
+     "desvio": 0.0030594117081556697,
+     "n": 5,
+     "valores": [
+      0.8194,
+      0.8132,
+      0.8162,
+      0.8158,
+      0.8114
+     ]
+    },
+    "tipo_tolerancia": "desv\u00edo entre semillas registrado: 2 s sqrt(1/n_rep + 1/n_reg)",
+    "fuente_registrado": "results/dendritas/f3_spk_wide_d3_H300_eta0.0005_eta_out0.0005_s<k>.json",
+    "reproducido": {
+     "media": 0.814,
+     "desvio": 0.0,
+     "n": 1,
+     "valores": [
+      0.814
+     ]
+    },
+    "tolerancia": 0.0067028352210090885,
+    "diferencia": -0.001200000000000201,
+    "pasa": true,
+    "estado": "pasa",
+    "nota": "registrado con el motor C (-ffast-math, xorshift), antes del corte a Rust"
+   },
+   {
+    "id": "fashion_spikes.reservorio_ancho_900.val_acc",
+    "grupo": "fashion_spikes",
+    "que": "Fashion, una pasada, reservorio_ancho_900: precisi\u00f3n de la salida (validaci\u00f3n)",
+    "registrado": {
+     "media": 0.79992,
+     "desvio": 0.008231160307028416,
+     "n": 5,
+     "valores": [
+      0.8076,
+      0.8022,
+      0.807,
+      0.7938,
+      0.789
+     ]
+    },
+    "tipo_tolerancia": "desv\u00edo entre semillas registrado: 2 s sqrt(1/n_rep + 1/n_reg)",
+    "fuente_registrado": "results/dendritas/f3_spk_wide_d3_H300_eta0.0005_eta_out0.0005_s<k>.json",
+    "reproducido": {
+     "media": 0.8028,
+     "desvio": 0.0,
+     "n": 1,
+     "valores": [
+      0.8028
+     ]
+    },
+    "tolerancia": 0.018033568698402447,
+    "diferencia": 0.0028799999999999937,
+    "pasa": true,
+    "estado": "pasa",
+    "nota": "registrado con el motor C (-ffast-math, xorshift), antes del corte a Rust"
+   },
+   {
+    "id": "fashion_spikes.pierde_contra_reservorio",
+    "grupo": "fashion_spikes",
+    "que": "la capa en spikes pierde contra el reservorio ancho de 900 (sonda)",
+    "registrado": true,
+    "reproducido": true,
+    "tolerancia": 0,
+    "tipo_tolerancia": "mismo signo de la diferencia de medias",
+    "pasa": true,
+    "estado": "pasa",
+    "fuente_registrado": "results/dendritas/f3_spk_*_H300_eta0.0005_eta_out0.0005_s<k>.json"
+   },
+   {
+    "id": "bp_cifar_local.d1.sonda",
+    "grupo": "bp_cifar_local",
+    "que": "bp, CIFAR-10 en grises, campos receptivos locales, 1 capa(s): sonda de arriba",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 0.4214
+    },
+    "reproducido": {
+     "0": 0.4214
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/dendritas/f4loc_cifar_gris_bp_d1_n10000_p10_eta0.01_s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
+   },
+   {
+    "id": "bp_cifar_local.d3.sonda",
+    "grupo": "bp_cifar_local",
+    "que": "bp, CIFAR-10 en grises, campos receptivos locales, 3 capa(s): sonda de arriba",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 0.4586
+    },
+    "reproducido": {
+     "0": 0.4586
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/dendritas/f4loc_cifar_gris_bp_d3_n10000_p10_eta0.01_s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
+   },
+   {
+    "id": "bp_cifar_local.diferencia_por_semilla",
+    "grupo": "bp_cifar_local",
+    "que": "diferencia de sonda 3 capas \u2212 1 capa, en puntos, por semilla",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 3.72
+    },
+    "reproducido": {
+     "0": 3.72
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/dendritas/f4loc_cifar_gris_bp_d{1,3}_n10000_p10_eta0.01_s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
+   },
+   {
+    "id": "mundo_fase3.saciedad.resumen",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, saciedad: fracasos por regla sobre los agentes evaluables y muertes, semillas 0 a 4",
+    "registrado": {
+     "semillas": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "fracasos_por_regla (sobre los evaluables)": {
+      "oscilacion": "0/5",
+      "acaparamiento": "0/5",
+      "torpor": "0/5",
+      "no_se_sacia": "0/5",
+      "no_anticipa": "0/5"
+     },
+     "murieron": "0/5"
+    },
+    "reproducido": {
+     "semillas": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "fracasos_por_regla (sobre los evaluables)": {
+      "oscilacion": "0/5",
+      "acaparamiento": "0/5",
+      "torpor": "0/5",
+      "no_se_sacia": "0/5",
+      "no_anticipa": "0/5"
+     },
+     "murieron": "0/5"
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "igualdad exacta",
+    "pasa": true,
+    "estado": "pasa",
+    "fuente_registrado": "results/mundo/f3d_resumen.json"
+   },
+   {
+    "id": "mundo_fase3.saciedad.fracasos",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, saciedad: reglas de fracaso fijadas (True = fracasa)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": {
+      "oscilacion": false,
+      "acaparamiento": false,
+      "torpor": false,
+      "no_se_sacia": false,
+      "no_anticipa": false
+     },
+     "1": {
+      "oscilacion": false,
+      "acaparamiento": false,
+      "torpor": false,
+      "no_se_sacia": false,
+      "no_anticipa": false
+     },
+     "2": {
+      "oscilacion": false,
+      "acaparamiento": false,
+      "torpor": false,
+      "no_se_sacia": false,
+      "no_anticipa": false
+     },
+     "3": {
+      "oscilacion": false,
+      "acaparamiento": false,
+      "torpor": false,
+      "no_se_sacia": false,
+      "no_anticipa": false
+     },
+     "4": {
+      "oscilacion": false,
+      "acaparamiento": false,
+      "torpor": false,
+      "no_se_sacia": false,
+      "no_anticipa": false
+     }
+    },
+    "reproducido": {
+     "0": {
+      "oscilacion": false,
+      "acaparamiento": false,
+      "torpor": false,
+      "no_se_sacia": false,
+      "no_anticipa": false
+     },
+     "1": {
+      "oscilacion": false,
+      "acaparamiento": false,
+      "torpor": false,
+      "no_se_sacia": false,
+      "no_anticipa": false
+     },
+     "2": {
+      "oscilacion": false,
+      "acaparamiento": false,
+      "torpor": false,
+      "no_se_sacia": false,
+      "no_anticipa": false
+     },
+     "3": {
+      "oscilacion": false,
+      "acaparamiento": false,
+      "torpor": false,
+      "no_se_sacia": false,
+      "no_anticipa": false
+     },
+     "4": {
+      "oscilacion": false,
+      "acaparamiento": false,
+      "torpor": false,
+      "no_se_sacia": false,
+      "no_anticipa": false
+     }
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/mundo/f3d_saciedad_s<k>.json",
+    "pasa": true,
+    "estado": "pasa"
+   },
+   {
+    "id": "mundo_fase3.saciedad.registro",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, saciedad: todas las medidas del protocolo (sha256 del JSON completo)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": "b0fe6ebae4cecb24135ef6d03652ec0c80466827c428a82c4dc6b4190c5d678e",
+     "1": "e44c1bf97836a96e821aca9fc7d6282380ff776ccf0d180129374f246dc6da74",
+     "2": "dac61ff3ef1dea1c619b15f6e08ed2f2e07a4ef38d707a09ceb4a1d32d25f74d",
+     "3": "cc2e006461a03995861d7876da9c459109b169a765b45cf3a8c7cac9d160c1bb",
+     "4": "68297e59f03969ca835a18ebc818180af76d5693a44866ae1c15a1e8c68cc661"
+    },
+    "reproducido": {
+     "0": "b0fe6ebae4cecb24135ef6d03652ec0c80466827c428a82c4dc6b4190c5d678e",
+     "1": "e44c1bf97836a96e821aca9fc7d6282380ff776ccf0d180129374f246dc6da74",
+     "2": "dac61ff3ef1dea1c619b15f6e08ed2f2e07a4ef38d707a09ceb4a1d32d25f74d",
+     "3": "cc2e006461a03995861d7876da9c459109b169a765b45cf3a8c7cac9d160c1bb",
+     "4": "68297e59f03969ca835a18ebc818180af76d5693a44866ae1c15a1e8c68cc661"
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/mundo/f3d_saciedad_s<k>.json",
+    "pasa": true,
+    "estado": "pasa"
+   },
+   {
+    "id": "mundo_fase3.falsa.resumen",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, falsa: fracasos por regla sobre los agentes evaluables y muertes, semillas 0 a 4",
+    "registrado": {
+     "semillas": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "fracasos_por_regla (sobre los evaluables)": {
+      "no_devalua": "0/5",
+      "preferencia_persiste": "1/5",
+      "devalua_la_real": "0/5"
+     },
+     "murieron": "0/5"
+    },
+    "reproducido": {
+     "semillas": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "fracasos_por_regla (sobre los evaluables)": {
+      "no_devalua": "0/5",
+      "preferencia_persiste": "1/5",
+      "devalua_la_real": "0/5"
+     },
+     "murieron": "0/5"
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "igualdad exacta",
+    "pasa": true,
+    "estado": "pasa",
+    "fuente_registrado": "results/mundo/f3d_resumen.json"
+   },
+   {
+    "id": "mundo_fase3.falsa.fracasos",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, falsa: reglas de fracaso fijadas (True = fracasa)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": {
+      "no_devalua": false,
+      "preferencia_persiste": false,
+      "devalua_la_real": false
+     },
+     "1": {
+      "no_devalua": false,
+      "preferencia_persiste": true,
+      "devalua_la_real": false
+     },
+     "2": {
+      "no_devalua": false,
+      "preferencia_persiste": false,
+      "devalua_la_real": false
+     },
+     "3": {
+      "no_devalua": false,
+      "preferencia_persiste": false,
+      "devalua_la_real": false
+     },
+     "4": {
+      "no_devalua": false,
+      "preferencia_persiste": false,
+      "devalua_la_real": false
+     }
+    },
+    "reproducido": {
+     "0": {
+      "no_devalua": false,
+      "preferencia_persiste": false,
+      "devalua_la_real": false
+     },
+     "1": {
+      "no_devalua": false,
+      "preferencia_persiste": true,
+      "devalua_la_real": false
+     },
+     "2": {
+      "no_devalua": false,
+      "preferencia_persiste": false,
+      "devalua_la_real": false
+     },
+     "3": {
+      "no_devalua": false,
+      "preferencia_persiste": false,
+      "devalua_la_real": false
+     },
+     "4": {
+      "no_devalua": false,
+      "preferencia_persiste": false,
+      "devalua_la_real": false
+     }
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/mundo/f3d_falsa_s<k>.json",
+    "pasa": true,
+    "estado": "pasa"
+   },
+   {
+    "id": "mundo_fase3.falsa.registro",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, falsa: todas las medidas del protocolo (sha256 del JSON completo)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": "51f27e2c365f08d5531eb76ccbfc2ae92513584840d7ee0e6993764fcc907a52",
+     "1": "5fd3f2b85a07cd18fb005e0d86ba4b600623ba88fe370ea6afed1a10882f0d18",
+     "2": "c1d62e1c9e2be3c33f08382721718ef65c6e5a2f166522367e166cd1ac349747",
+     "3": "e577723f7ed0b642436cb779b51c6e80f32fd20ee5b0a07cf306e1fb6a3c9c48",
+     "4": "64b829f01c8c4fa26b5bd896c15ced0899de05879fdae4a10c15eb6834f8cf97"
+    },
+    "reproducido": {
+     "0": "51f27e2c365f08d5531eb76ccbfc2ae92513584840d7ee0e6993764fcc907a52",
+     "1": "5fd3f2b85a07cd18fb005e0d86ba4b600623ba88fe370ea6afed1a10882f0d18",
+     "2": "c1d62e1c9e2be3c33f08382721718ef65c6e5a2f166522367e166cd1ac349747",
+     "3": "e577723f7ed0b642436cb779b51c6e80f32fd20ee5b0a07cf306e1fb6a3c9c48",
+     "4": "64b829f01c8c4fa26b5bd896c15ced0899de05879fdae4a10c15eb6834f8cf97"
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/mundo/f3d_falsa_s<k>.json",
+    "pasa": true,
+    "estado": "pasa"
+   },
+   {
+    "id": "mundo_fase3.gk.resumen",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, gk: fracasos por regla sobre los agentes evaluables y muertes, semillas 0 a 4",
+    "registrado": {
+     "semillas": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "fracasos_por_regla (sobre los evaluables)": {
+      "sin_selectividad": "0/5"
+     },
+     "murieron": "0/5"
+    },
+    "reproducido": {
+     "semillas": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "fracasos_por_regla (sobre los evaluables)": {
+      "sin_selectividad": "0/5"
+     },
+     "murieron": "0/5"
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "igualdad exacta",
+    "pasa": true,
+    "estado": "pasa",
+    "fuente_registrado": "results/mundo/f3d_resumen.json"
+   },
+   {
+    "id": "mundo_fase3.gk.fracasos",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, gk: reglas de fracaso fijadas (True = fracasa)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": {
+      "sin_selectividad": false
+     },
+     "1": {
+      "sin_selectividad": false
+     },
+     "2": {
+      "sin_selectividad": false
+     },
+     "3": {
+      "sin_selectividad": false
+     },
+     "4": {
+      "sin_selectividad": false
+     }
+    },
+    "reproducido": {
+     "0": {
+      "sin_selectividad": false
+     },
+     "1": {
+      "sin_selectividad": false
+     },
+     "2": {
+      "sin_selectividad": false
+     },
+     "3": {
+      "sin_selectividad": false
+     },
+     "4": {
+      "sin_selectividad": false
+     }
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/mundo/f3d_gk_s<k>.json",
+    "pasa": true,
+    "estado": "pasa"
+   },
+   {
+    "id": "mundo_fase3.gk.registro",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, gk: todas las medidas del protocolo (sha256 del JSON completo)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": "9471c159eb6f760c7966b8a218cadc39e4562761e77050d24c2900508bf45729",
+     "1": "8530579b9bec28858b1ed93b38074432483fc1d0fec3af5a06e9680b8d5a060c",
+     "2": "4633cdfdbe248dfc118c538f258fb18042bd59ec83e43846b1cca6a7389ceef8",
+     "3": "c935406016bb095dd497702f8bcb386684ec1e3c2fe147567b826869143d2f53",
+     "4": "ad316b5958f6a13447e3bdde97b011d2c8b18b167a517f2eb1af7a326b45ff87"
+    },
+    "reproducido": {
+     "0": "9471c159eb6f760c7966b8a218cadc39e4562761e77050d24c2900508bf45729",
+     "1": "8530579b9bec28858b1ed93b38074432483fc1d0fec3af5a06e9680b8d5a060c",
+     "2": "4633cdfdbe248dfc118c538f258fb18042bd59ec83e43846b1cca6a7389ceef8",
+     "3": "c935406016bb095dd497702f8bcb386684ec1e3c2fe147567b826869143d2f53",
+     "4": "ad316b5958f6a13447e3bdde97b011d2c8b18b167a517f2eb1af7a326b45ff87"
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/mundo/f3d_gk_s<k>.json",
+    "pasa": true,
+    "estado": "pasa"
+   },
+   {
+    "id": "mundo_fase3.miedo.resumen",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, miedo: fracasos por regla sobre los agentes evaluables y muertes, semillas 0 a 4",
+    "registrado": {
+     "semillas": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "fracasos_por_regla (sobre los evaluables)": {
+      "sin_un_ensayo": "0/4",
+      "sin_renovacion": "0/4",
+      "miedo_generalizado": "1/4"
+     },
+     "murieron": "1/5"
+    },
+    "reproducido": {
+     "semillas": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "fracasos_por_regla (sobre los evaluables)": {
+      "sin_un_ensayo": "0/4",
+      "sin_renovacion": "0/4",
+      "miedo_generalizado": "1/4"
+     },
+     "murieron": "1/5"
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "igualdad exacta",
+    "pasa": true,
+    "estado": "pasa",
+    "fuente_registrado": "results/mundo/f3d_resumen.json"
+   },
+   {
+    "id": "mundo_fase3.miedo.fracasos",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, miedo: reglas de fracaso fijadas (True = fracasa)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": {
+      "sin_un_ensayo": null,
+      "sin_renovacion": null,
+      "miedo_generalizado": null,
+      "murio": true
+     },
+     "1": {
+      "sin_un_ensayo": false,
+      "sin_renovacion": false,
+      "miedo_generalizado": true
+     },
+     "2": {
+      "sin_un_ensayo": false,
+      "sin_renovacion": false,
+      "miedo_generalizado": false
+     },
+     "3": {
+      "sin_un_ensayo": false,
+      "sin_renovacion": false,
+      "miedo_generalizado": false
+     },
+     "4": {
+      "sin_un_ensayo": false,
+      "sin_renovacion": false,
+      "miedo_generalizado": false
+     }
+    },
+    "reproducido": {
+     "0": {
+      "sin_un_ensayo": null,
+      "sin_renovacion": null,
+      "miedo_generalizado": null,
+      "murio": true
+     },
+     "1": {
+      "sin_un_ensayo": false,
+      "sin_renovacion": false,
+      "miedo_generalizado": true
+     },
+     "2": {
+      "sin_un_ensayo": false,
+      "sin_renovacion": false,
+      "miedo_generalizado": false
+     },
+     "3": {
+      "sin_un_ensayo": false,
+      "sin_renovacion": false,
+      "miedo_generalizado": false
+     },
+     "4": {
+      "sin_un_ensayo": false,
+      "sin_renovacion": false,
+      "miedo_generalizado": false
+     }
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/mundo/f3d_miedo_s<k>.json",
+    "pasa": true,
+    "estado": "pasa"
+   },
+   {
+    "id": "mundo_fase3.miedo.registro",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, miedo: todas las medidas del protocolo (sha256 del JSON completo)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": "53a17e0bbeeb37805430ef747e4a0c2935e11ff2afbd937f00a96352b9c38a3d",
+     "1": "b9ac00f003fec51f83d9f2e9b11b06faeb08c1230ad701ee088fd210edec404a",
+     "2": "18fdfe69a832f2e8f4409390ed37480bb7980fc5b79df034a3e9473bf239706b",
+     "3": "be6c7395ab4b555a190d72b4af6cac78a1e2221d063d4d4fc3f0634ed7a2742c",
+     "4": "dfa630e5737d790663c89649e4e06bc757b436da331ea69c125c924d414e166f"
+    },
+    "reproducido": {
+     "0": "53a17e0bbeeb37805430ef747e4a0c2935e11ff2afbd937f00a96352b9c38a3d",
+     "1": "b9ac00f003fec51f83d9f2e9b11b06faeb08c1230ad701ee088fd210edec404a",
+     "2": "18fdfe69a832f2e8f4409390ed37480bb7980fc5b79df034a3e9473bf239706b",
+     "3": "be6c7395ab4b555a190d72b4af6cac78a1e2221d063d4d4fc3f0634ed7a2742c",
+     "4": "dfa630e5737d790663c89649e4e06bc757b436da331ea69c125c924d414e166f"
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/mundo/f3d_miedo_s<k>.json",
+    "pasa": true,
+    "estado": "pasa"
+   },
+   {
+    "id": "mundo_fase3.curiosidad.resumen",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, curiosidad: fracasos por regla sobre los agentes evaluables y muertes, semillas 0 a 4",
+    "registrado": {
+     "semillas": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "fracasos_por_regla (sobre los evaluables)": {
+      "televisor": "0/5"
+     },
+     "murieron": "0/5"
+    },
+    "reproducido": {
+     "semillas": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "fracasos_por_regla (sobre los evaluables)": {
+      "televisor": "0/5"
+     },
+     "murieron": "0/5"
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "igualdad exacta",
+    "pasa": true,
+    "estado": "pasa",
+    "fuente_registrado": "results/mundo/f3d_resumen.json"
+   },
+   {
+    "id": "mundo_fase3.curiosidad.fracasos",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, curiosidad: reglas de fracaso fijadas (True = fracasa)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": {
+      "televisor": false
+     },
+     "1": {
+      "televisor": false
+     },
+     "2": {
+      "televisor": false
+     },
+     "3": {
+      "televisor": false
+     },
+     "4": {
+      "televisor": false
+     }
+    },
+    "reproducido": {
+     "0": {
+      "televisor": false
+     },
+     "1": {
+      "televisor": false
+     },
+     "2": {
+      "televisor": false
+     },
+     "3": {
+      "televisor": false
+     },
+     "4": {
+      "televisor": false
+     }
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/mundo/f3d_curiosidad_s<k>.json",
+    "pasa": true,
+    "estado": "pasa"
+   },
+   {
+    "id": "mundo_fase3.curiosidad.registro",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, curiosidad: todas las medidas del protocolo (sha256 del JSON completo)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": "8d755542b5686c26fe08b02aaf2f8ac822330784112e4ef1b7508efa5941e266",
+     "1": "72617c66263a4d865b21ac0d1ec3db9b2580c9457aa0bb9dfede087582792913",
+     "2": "77abbe1875bce9fa0862df84e16b2bb60da6bc233831f74a7cde0c6ce5c2b776",
+     "3": "b79e09114b087086fc813e64d806bc3ce7e171c53b04d804069046d972039f36",
+     "4": "d12710e44c8a2c1b35dbc95edfeaeb9a02a7b88d0f195ab1715c24b9af9daa14"
+    },
+    "reproducido": {
+     "0": "8d755542b5686c26fe08b02aaf2f8ac822330784112e4ef1b7508efa5941e266",
+     "1": "72617c66263a4d865b21ac0d1ec3db9b2580c9457aa0bb9dfede087582792913",
+     "2": "77abbe1875bce9fa0862df84e16b2bb60da6bc233831f74a7cde0c6ce5c2b776",
+     "3": "b79e09114b087086fc813e64d806bc3ce7e171c53b04d804069046d972039f36",
+     "4": "d12710e44c8a2c1b35dbc95edfeaeb9a02a7b88d0f195ab1715c24b9af9daa14"
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/mundo/f3d_curiosidad_s<k>.json",
+    "pasa": true,
+    "estado": "pasa"
+   },
+   {
+    "id": "mundo_fase3.curiosidad_error.resumen",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, curiosidad_error: fracasos por regla sobre los agentes evaluables y muertes, semillas 0 a 4",
+    "registrado": {
+     "semillas": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "fracasos_por_regla (sobre los evaluables)": {},
+     "murieron": "2/5"
+    },
+    "reproducido": {
+     "semillas": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "fracasos_por_regla (sobre los evaluables)": {},
+     "murieron": "2/5"
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "igualdad exacta",
+    "pasa": true,
+    "estado": "pasa",
+    "fuente_registrado": "results/mundo/f3d_resumen.json"
+   },
+   {
+    "id": "lenguaje.equivalencia",
+    "grupo": "lenguaje",
+    "que": "banco de C, C++ y Rust: tests de equivalencia bit a bit con la referencia numpy que pasan",
+    "registrado": 271,
+    "reproducido": 271,
+    "detalle": {
+     "tests": 397,
+     "failures": 0,
+     "errors": 0,
+     "skipped": 126,
+     "pasaron": 271,
+     "rc": 0
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "igualdad exacta",
+    "pasa": true,
+    "estado": "pasa",
+    "fuente_registrado": "README.md de la referencia, secci\u00f3n 6.6"
+   }
+  ]
+ },
+ "completo": {
+  "generado": "2026-12-11 13:56:03",
+  "resumen": {
+   "pasan": 32,
+   "no_pasan": 2,
+   "pendientes": 97
+  },
+  "cpu_min_medido": 26.1,
+  "entradas": [
+   {
+    "id": "estabilidad.thinker_bateria.transitiva_6",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_bateria: transitiva_6 (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.0,
+     "1": 0.3333333333333333,
+     "2": 0.3333333333333333,
+     "3": 1.0,
+     "4": 1.0
+    },
+    "reproducido": {
+     "0": 1.0,
+     "1": 0.3333333333333333,
+     "2": 0.3333333333333333,
+     "3": 1.0,
+     "4": 0.0
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_bateria/s<k>.json",
+    "pasa": false,
+    "estado": "no pasa",
+    "diferencia_max": -1.0,
+    "dentro_del_desvio_registrado": true
+   },
+   {
+    "id": "estabilidad.thinker_bateria.transitiva_7",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_bateria: transitiva_7 (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.9857142857142858,
+     "1": 0.9857142857142858,
+     "2": 0.9857142857142858,
+     "3": 0.9761904761904762,
+     "4": 0.9571428571428572
+    },
+    "reproducido": {
+     "0": 0.9857142857142858,
+     "1": 0.9857142857142858,
+     "2": 1.0,
+     "3": 0.9761904761904762,
+     "4": 0.9666666666666667
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_bateria/s<k>.json",
+    "pasa": false,
+    "estado": "no pasa",
+    "diferencia_max": 0.014285714285714235,
+    "dentro_del_desvio_registrado": true,
+    "nota": "m\u00e9trica principal"
+   },
+   {
+    "id": "estabilidad.thinker_bateria.reversion_errores",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_bateria: reversion_errores (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.3333333333333333,
+     "1": 1.6666666666666667,
+     "2": 3.3333333333333335,
+     "3": 1.6666666666666667,
+     "4": 2.6666666666666665
+    },
+    "reproducido": {
+     "0": 1.3333333333333333,
+     "1": 1.6666666666666667,
+     "2": 3.3333333333333335,
+     "3": 1.6666666666666667,
+     "4": 2.6666666666666665
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_bateria/s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0,
+    "dentro_del_desvio_registrado": true
+   },
+   {
+    "id": "estabilidad.sin_etiquetas.val",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, sin_etiquetas: val (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.645,
+     "1": 0.731,
+     "2": 0.711,
+     "3": 0.746,
+     "4": 0.762
+    },
+    "reproducido": {
+     "0": 0.645,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/sin_etiquetas/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente",
+    "nota": "m\u00e9trica principal"
+   },
+   {
+    "id": "estabilidad.sin_etiquetas.val_anclas",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, sin_etiquetas: val_anclas (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.579,
+     "1": 0.584,
+     "2": 0.635,
+     "3": 0.64,
+     "4": 0.611
+    },
+    "reproducido": {
+     "0": 0.579,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/sin_etiquetas/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.sin_etiquetas.ganancia",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, sin_etiquetas: ganancia (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.06600000000000006,
+     "1": 0.14700000000000002,
+     "2": 0.07599999999999996,
+     "3": 0.10599999999999998,
+     "4": 0.15100000000000002
+    },
+    "reproducido": {
+     "0": 0.06600000000000006,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/sin_etiquetas/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.sin_etiquetas.val_antes",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, sin_etiquetas: val_antes (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.688,
+     "1": 0.705,
+     "2": 0.722,
+     "3": 0.706,
+     "4": 0.73
+    },
+    "reproducido": {
+     "0": 0.688,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/sin_etiquetas/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.sin_etiquetas.neuronas",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, sin_etiquetas: neuronas (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 271.0,
+     "1": 274.0,
+     "2": 269.0,
+     "3": 276.0,
+     "4": 254.0
+    },
+    "reproducido": {
+     "0": 271.0,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/sin_etiquetas/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.mini_scan.val",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, mini_scan: val (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.0,
+     "1": 1.0,
+     "2": 0.9714285714285714,
+     "3": 0.9714285714285714,
+     "4": 1.0
+    },
+    "reproducido": {
+     "0": 1.0,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/mini_scan/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente",
+    "nota": "m\u00e9trica principal"
+   },
+   {
+    "id": "estabilidad.mini_scan.train",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, mini_scan: train (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.0,
+     "1": 1.0,
+     "2": 1.0,
+     "3": 0.9666666666666667,
+     "4": 1.0
+    },
+    "reproducido": {
+     "0": 1.0,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/mini_scan/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.thinker_matriz_inverso.peor",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_inverso: peor (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.0,
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0,
+     "4": 1.0
+    },
+    "reproducido": {
+     "0": 1.0,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_inverso/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente",
+    "nota": "m\u00e9trica principal"
+   },
+   {
+    "id": "estabilidad.thinker_matriz_inverso.media",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_inverso: media (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.0,
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0,
+     "4": 1.0
+    },
+    "reproducido": {
+     "0": 1.0,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_inverso/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.thinker_matriz_inverso.casos_bajo_0.95",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_inverso: casos_bajo_0.95 (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.0,
+     "1": 0.0,
+     "2": 0.0,
+     "3": 0.0,
+     "4": 0.0
+    },
+    "reproducido": {
+     "0": 0.0,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_inverso/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.thinker_matriz_inverso.caso C0 f(x), todos los x",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_inverso: caso C0 f(x), todos los x (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.0,
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0,
+     "4": 1.0
+    },
+    "reproducido": {
+     "0": 1.0,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_inverso/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.thinker_matriz_inverso.caso C1 v nunca compuesto, 1-2 saltos",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_inverso: caso C1 v nunca compuesto, 1-2 saltos (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.0,
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0,
+     "4": 1.0
+    },
+    "reproducido": {
+     "0": 1.0,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_inverso/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.thinker_matriz_inverso.caso C1 v nunca compuesto, 3-4 saltos",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_inverso: caso C1 v nunca compuesto, 3-4 saltos (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.0,
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0,
+     "4": 1.0
+    },
+    "reproducido": {
+     "0": 1.0,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_inverso/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.thinker_matriz_inverso.caso C2 x nunca compuesto",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_inverso: caso C2 x nunca compuesto (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.0,
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0,
+     "4": 1.0
+    },
+    "reproducido": {
+     "0": 1.0,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_inverso/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.thinker_matriz_inverso.caso C3 5-8 saltos",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_inverso: caso C3 5-8 saltos (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.0,
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0,
+     "4": 1.0
+    },
+    "reproducido": {
+     "0": 1.0,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_inverso/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.thinker_matriz_inverso.caso C3 5-8 saltos, 16 distractores + 8 ruidos",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_inverso: caso C3 5-8 saltos, 16 distractores + 8 ruidos (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.0,
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0,
+     "4": 1.0
+    },
+    "reproducido": {
+     "0": 1.0,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_inverso/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.thinker_matriz_inverso.caso C3 3 saltos, orden reverso",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_inverso: caso C3 3 saltos, orden reverso (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.0,
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0,
+     "4": 1.0
+    },
+    "reproducido": {
+     "0": 1.0,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_inverso/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.thinker_matriz_inverso.caso C3 3 saltos, hecho corregido",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_inverso: caso C3 3 saltos, hecho corregido (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.0,
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0,
+     "4": 1.0
+    },
+    "reproducido": {
+     "0": 1.0,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_inverso/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.thinker_matriz_inverso.caso C3 3 saltos, distractores que apuntan a la cadena",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_inverso: caso C3 3 saltos, distractores que apuntan a la cadena (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.0,
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0,
+     "4": 1.0
+    },
+    "reproducido": {
+     "0": 1.0,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_inverso/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.thinker_matriz_inverso.caso C4 x nunca compuesto",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_inverso: caso C4 x nunca compuesto (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.0,
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0,
+     "4": 1.0
+    },
+    "reproducido": {
+     "0": 1.0,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_inverso/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.thinker_matriz_inverso.caso C5 orden de 8, distancia >= 4",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_inverso: caso C5 orden de 8, distancia >= 4 (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.0,
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0,
+     "4": 1.0
+    },
+    "reproducido": {
+     "0": 1.0,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_inverso/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.thinker_matriz_inverso.caso C6 5 eventos",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_inverso: caso C6 5 eventos (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.0,
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0,
+     "4": 1.0
+    },
+    "reproducido": {
+     "0": 1.0,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_inverso/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.thinker_matriz_mezclada.peor",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_mezclada: peor (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.0,
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0,
+     "4": 1.0
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_mezclada/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente",
+    "nota": "m\u00e9trica principal"
+   },
+   {
+    "id": "estabilidad.thinker_matriz_mezclada.media",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_mezclada: media (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.0,
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0,
+     "4": 1.0
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_mezclada/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.thinker_matriz_mezclada.casos_bajo_0.95",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_mezclada: casos_bajo_0.95 (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.0,
+     "1": 0.0,
+     "2": 0.0,
+     "3": 0.0,
+     "4": 0.0
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_mezclada/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.thinker_matriz_mezclada.caso C0 f(x), todos los x",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_mezclada: caso C0 f(x), todos los x (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.0,
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0,
+     "4": 1.0
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_mezclada/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.thinker_matriz_mezclada.caso C1 v nunca compuesto, 1-2 saltos",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_mezclada: caso C1 v nunca compuesto, 1-2 saltos (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.0,
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0,
+     "4": 1.0
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_mezclada/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.thinker_matriz_mezclada.caso C1 v nunca compuesto, 3-4 saltos",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_mezclada: caso C1 v nunca compuesto, 3-4 saltos (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.0,
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0,
+     "4": 1.0
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_mezclada/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.thinker_matriz_mezclada.caso C2 x nunca compuesto",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_mezclada: caso C2 x nunca compuesto (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.0,
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0,
+     "4": 1.0
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_mezclada/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.thinker_matriz_mezclada.caso C3 5-8 saltos",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_mezclada: caso C3 5-8 saltos (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.0,
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0,
+     "4": 1.0
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_mezclada/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.thinker_matriz_mezclada.caso C3 5-8 saltos, 16 distractores + 8 ruidos",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_mezclada: caso C3 5-8 saltos, 16 distractores + 8 ruidos (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.0,
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0,
+     "4": 1.0
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_mezclada/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.thinker_matriz_mezclada.caso C3 3 saltos, orden reverso",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_mezclada: caso C3 3 saltos, orden reverso (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.0,
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0,
+     "4": 1.0
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_mezclada/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.thinker_matriz_mezclada.caso C3 3 saltos, hecho corregido",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_mezclada: caso C3 3 saltos, hecho corregido (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.0,
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0,
+     "4": 1.0
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_mezclada/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.thinker_matriz_mezclada.caso C3 3 saltos, distractores que apuntan a la cadena",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_mezclada: caso C3 3 saltos, distractores que apuntan a la cadena (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.0,
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0,
+     "4": 1.0
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_mezclada/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.thinker_matriz_mezclada.caso C4 x nunca compuesto",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_mezclada: caso C4 x nunca compuesto (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.0,
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0,
+     "4": 1.0
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_mezclada/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.thinker_matriz_mezclada.caso C5 orden de 8, distancia >= 4",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_mezclada: caso C5 orden de 8, distancia >= 4 (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.0,
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0,
+     "4": 1.0
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_mezclada/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.thinker_matriz_mezclada.caso C6 5 eventos",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_matriz_mezclada: caso C6 5 eventos (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.0,
+     "1": 1.0,
+     "2": 1.0,
+     "3": 1.0,
+     "4": 1.0
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_matriz_mezclada/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.suma_mnist_3000.suma",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, suma_mnist_3000: suma (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.9528,
+     "1": 0.9572,
+     "2": 0.9468,
+     "3": 0.9508,
+     "4": 0.9608
+    },
+    "reproducido": {
+     "0": 0.9528,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/suma_mnist_3000/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente",
+    "nota": "m\u00e9trica principal"
+   },
+   {
+    "id": "estabilidad.suma_mnist_3000.digito",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, suma_mnist_3000: digito (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.9758,
+     "1": 0.9778,
+     "2": 0.973,
+     "3": 0.9748,
+     "4": 0.9802
+    },
+    "reproducido": {
+     "0": 0.9758,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/suma_mnist_3000/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.suma_mnist_3000.auroc_digito",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, suma_mnist_3000: auroc_digito (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.9650195897750352,
+     "1": 0.9696072632255901,
+     "2": 0.9671896768299646,
+     "3": 0.9650038103054106,
+     "4": 0.9724855162520945
+    },
+    "reproducido": {
+     "0": 0.9650195897750352,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/suma_mnist_3000/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.suma_mnist_3000.ece_digito",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, suma_mnist_3000: ece_digito (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.006079652488231743,
+     "1": 0.009682384407520308,
+     "2": 0.003574103873968153,
+     "3": 0.006355300062894817,
+     "4": 0.013064018565416306
+    },
+    "reproducido": {
+     "0": 0.006079652488231743,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/suma_mnist_3000/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.olvido_CD.all",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, olvido_CD: all (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.8274999999999999,
+     "1": 0.8362499999999999,
+     "2": 0.8262499999999999,
+     "3": 0.8362499999999999,
+     "4": 0.84375
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/olvido_CD/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente",
+    "nota": "m\u00e9trica principal"
+   },
+   {
+    "id": "estabilidad.olvido_CD.old",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, olvido_CD: old (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.8724999999999999,
+     "1": 0.8624999999999999,
+     "2": 0.8275,
+     "3": 0.8474999999999999,
+     "4": 0.855
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/olvido_CD/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.olvido_CD.new",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, olvido_CD: new (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.7825000000000001,
+     "1": 0.8099999999999999,
+     "2": 0.8250000000000001,
+     "3": 0.825,
+     "4": 0.8325
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/olvido_CD/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.olvido_CD.min",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, olvido_CD: min (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.44,
+     "1": 0.51,
+     "2": 0.57,
+     "3": 0.6,
+     "4": 0.67
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/olvido_CD/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.olvido_CD.drop",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, olvido_CD: drop (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.05749999999999997,
+     "1": 0.08750000000000002,
+     "2": 0.10249999999999995,
+     "3": 0.08249999999999996,
+     "4": 0.08499999999999996
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/olvido_CD/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.olvido_CD.slow_all",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, olvido_CD: slow_all (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.8262499999999999,
+     "1": 0.8474999999999999,
+     "2": 0.8325,
+     "3": 0.845,
+     "4": 0.84625
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/olvido_CD/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.olvido_CD.fast_all",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, olvido_CD: fast_all (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.73875,
+     "1": 0.7375,
+     "2": 0.71875,
+     "3": 0.73875,
+     "4": 0.7324999999999999
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/olvido_CD/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.olvido_CD.neuronas",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, olvido_CD: neuronas (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 2000.0,
+     "1": 2000.0,
+     "2": 2000.0,
+     "3": 2000.0,
+     "4": 2000.0
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/olvido_CD/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.vision_fashion.val",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, vision_fashion: val (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.8835,
+     "1": 0.8855,
+     "2": 0.89,
+     "3": 0.882,
+     "4": 0.8825
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/vision_fashion/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente",
+    "nota": "m\u00e9trica principal"
+   },
+   {
+    "id": "estabilidad.vision_fashion.prequential",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, vision_fashion: prequential (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.8653,
+     "1": 0.8603,
+     "2": 0.8622,
+     "3": 0.8568,
+     "4": 0.8594
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/vision_fashion/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.vision_fashion.rasgos",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, vision_fashion: rasgos (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 256.0,
+     "1": 256.0,
+     "2": 256.0,
+     "3": 256.0,
+     "4": 256.0
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/vision_fashion/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.vision_fashion.neuronas",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, vision_fashion: neuronas (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 2541.0,
+     "1": 2601.0,
+     "2": 2597.0,
+     "3": 2551.0,
+     "4": 2561.0
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/vision_fashion/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.vision_fashion.val_memory",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, vision_fashion: val_memory (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.801,
+     "1": 0.8015,
+     "2": 0.7915,
+     "3": 0.7925,
+     "4": 0.798
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/vision_fashion/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.vision_fashion.val_proj",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, vision_fashion: val_proj (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.8775,
+     "1": 0.8825,
+     "2": 0.885,
+     "3": 0.8805,
+     "4": 0.8785
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/vision_fashion/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.vision_fashion.val_local1",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, vision_fashion: val_local1 (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.8785,
+     "1": 0.883,
+     "2": 0.8855,
+     "3": 0.8805,
+     "4": 0.8785
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/vision_fashion/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.olvido_chainF.all",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, olvido_chainF: all (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.77,
+     "1": 0.7459999999999999,
+     "2": 0.792,
+     "3": 0.78,
+     "4": 0.7799999999999999
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/olvido_chainF/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente",
+    "nota": "m\u00e9trica principal"
+   },
+   {
+    "id": "estabilidad.olvido_chainF.old",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, olvido_chainF: old (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.73,
+     "1": 0.75,
+     "2": 0.82,
+     "3": 0.79,
+     "4": 0.8
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/olvido_chainF/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.olvido_chainF.new",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, olvido_chainF: new (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.87,
+     "1": 0.84,
+     "2": 0.89,
+     "3": 0.93,
+     "4": 0.84
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/olvido_chainF/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.olvido_chainF.min",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, olvido_chainF: min (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.57,
+     "1": 0.44,
+     "2": 0.55,
+     "3": 0.46,
+     "4": 0.57
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/olvido_chainF/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.olvido_chainF.drop",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, olvido_chainF: drop (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.08249999999999999,
+     "1": 0.10750000000000003,
+     "2": 0.08250000000000002,
+     "3": 0.1325,
+     "4": 0.08250000000000002
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/olvido_chainF/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.olvido_chainF.slow_all",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, olvido_chainF: slow_all (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.778,
+     "1": 0.75,
+     "2": 0.784,
+     "3": 0.7939999999999999,
+     "4": 0.782
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/olvido_chainF/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.olvido_chainF.fast_all",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, olvido_chainF: fast_all (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.648,
+     "1": 0.6559999999999999,
+     "2": 0.642,
+     "3": 0.704,
+     "4": 0.6599999999999999
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/olvido_chainF/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.olvido_chainF.neuronas",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, olvido_chainF: neuronas (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 2000.0,
+     "1": 2000.0,
+     "2": 2000.0,
+     "3": 2000.0,
+     "4": 2000.0
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/olvido_chainF/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.mlc.val",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, mlc: val (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.4633333333333333,
+     "1": 0.6033333333333334,
+     "2": 0.5766666666666667,
+     "3": 0.5866666666666667,
+     "4": 0.5366666666666666
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/mlc/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente",
+    "nota": "m\u00e9trica principal"
+   },
+   {
+    "id": "estabilidad.mlc.en_linea_final",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, mlc: en_linea_final (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.195,
+     "1": 0.22999999999999998,
+     "2": 0.23500000000000001,
+     "3": 0.24500000000000002,
+     "4": 0.295
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/mlc/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.texto.bits",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, texto: bits (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 3.786872811877342,
+     "1": 3.792617499480337,
+     "2": 3.7776326414203814,
+     "3": 3.7512595761042684,
+     "4": 3.76688891974288
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/texto/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente",
+    "nota": "m\u00e9trica principal"
+   },
+   {
+    "id": "estabilidad.texto.acierto_byte",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, texto: acierto_byte (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.5805790289514475,
+     "1": 0.5775788789439472,
+     "2": 0.583829191459573,
+     "3": 0.5857792889644482,
+     "4": 0.584379218960948
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/texto/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.texto.bits_kn",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, texto: bits_kn (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.8866515128370385,
+     "1": 1.9068104793880765,
+     "2": 1.8959164641041921,
+     "3": 1.8843504557570265,
+     "4": 1.8825633466992486
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/texto/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.texto.brecha_kn",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, texto: brecha_kn (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.9002212990403036,
+     "1": 1.8858070200922605,
+     "2": 1.8817161773161892,
+     "3": 1.8669091203472419,
+     "4": 1.8843255730436312
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/texto/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.texto.orden_kn",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, texto: orden_kn (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 7.0,
+     "1": 7.0,
+     "2": 7.0,
+     "3": 7.0,
+     "4": 6.0
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/texto/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.texto.neuronas",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, texto: neuronas (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 18207.0,
+     "1": 17799.0,
+     "2": 17785.0,
+     "3": 17787.0,
+     "4": 17718.0
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/texto/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.anclas_L3_k3.exacta_n3",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, anclas_L3_k3: exacta_n3 (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.76,
+     "1": 0.764,
+     "2": 0.788,
+     "3": 0.816,
+     "4": 0.756
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/anclas_L3_k3/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente",
+    "nota": "m\u00e9trica principal"
+   },
+   {
+    "id": "estabilidad.anclas_L3_k3.columna_n3",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, anclas_L3_k3: columna_n3 (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.8893333333333333,
+     "1": 0.896,
+     "2": 0.9106666666666666,
+     "3": 0.9226666666666666,
+     "4": 0.8886666666666667
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/anclas_L3_k3/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.anclas_L3_k3.exacta_n1",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, anclas_L3_k3: exacta_n1 (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.93,
+     "1": 0.918,
+     "2": 0.932,
+     "3": 0.918,
+     "4": 0.902
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/anclas_L3_k3/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.anclas_L3_k3.pureza",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, anclas_L3_k3: pureza (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.9485,
+     "1": 0.958,
+     "2": 0.9655,
+     "3": 0.9585,
+     "4": 0.9535
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/anclas_L3_k3/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.anclas_L3_k3.regla_con_oraculo",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, anclas_L3_k3: regla_con_oraculo (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.0,
+     "1": 0.988,
+     "2": 1.0,
+     "3": 1.0,
+     "4": 1.0
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/anclas_L3_k3/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.scan_p1.val",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, scan_p1: val (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.6407185628742516,
+     "1": 0.3592814371257485,
+     "2": 0.31736526946107785,
+     "3": 0.16167664670658682,
+     "4": 0.15568862275449102
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/scan_p1/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente",
+    "nota": "m\u00e9trica principal"
+   },
+   {
+    "id": "estabilidad.scan_p1.vistos",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, scan_p1: vistos (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.58,
+     "1": 0.44,
+     "2": 0.3,
+     "3": 0.22,
+     "4": 0.15
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/scan_p1/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.scan_p1.token",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, scan_p1: token (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.8440101404335476,
+     "1": 0.7746925512960625,
+     "2": 0.622382269854346,
+     "3": 0.562875483135026,
+     "4": 0.617279756514082
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/scan_p1/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.scan_p1.sin_fin",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, scan_p1: sin_fin (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.0,
+     "1": 0.059880239520958084,
+     "2": 0.08383233532934131,
+     "3": 0.16167664670658682,
+     "4": 0.1437125748502994
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/scan_p1/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.scan_p1.lexico_ok",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, scan_p1: lexico_ok (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 6.0,
+     "1": 6.0,
+     "2": 6.0,
+     "3": 6.0,
+     "4": 6.0
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/scan_p1/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.scan_p1.val largo 9-16",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, scan_p1: val largo 9-16 (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.6567164179104478,
+     "1": 0.4642857142857143,
+     "2": 0.46296296296296297,
+     "3": 0.18867924528301888,
+     "4": 0.12857142857142856
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/scan_p1/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.scan_p1.val largo 3-4",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, scan_p1: val largo 3-4 (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.5,
+     "1": 0.875,
+     "2": 0.42857142857142855,
+     "3": 0.06666666666666667,
+     "4": 0.625
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/scan_p1/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.scan_p1.val largo 5-8",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, scan_p1: val largo 5-8 (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.8717948717948718,
+     "1": 0.5813953488372093,
+     "2": 0.5121951219512195,
+     "3": 0.3333333333333333,
+     "4": 0.23809523809523808
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/scan_p1/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.scan_p1.val largo 17+",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, scan_p1: val largo 17+ (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.45652173913043476,
+     "1": 0.03333333333333333,
+     "2": 0.017241379310344827,
+     "3": 0.0,
+     "4": 0.0425531914893617
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/scan_p1/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.scan_p1.val largo 1-2",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, scan_p1: val largo 1-2 (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.0,
+     "1": null,
+     "2": null,
+     "3": 1.0,
+     "4": null
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/scan_p1/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "dendritas_fase1.V1.ridge",
+    "grupo": "dendritas_fase1",
+    "que": "sonda por profundidad de la l\u00ednea de base, V1, ridge (Fashion, validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.877,
+     "1": 0.8878,
+     "2": 0.879,
+     "3": 0.8838,
+     "4": 0.8772
+    },
+    "reproducido": {
+     "0": 0.877,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/dendritas/fase1_s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "dendritas_fase1.V1.online",
+    "grupo": "dendritas_fase1",
+    "que": "sonda por profundidad de la l\u00ednea de base, V1, online (Fashion, validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.8572,
+     "1": 0.8646,
+     "2": 0.8448,
+     "3": 0.846,
+     "4": 0.8572
+    },
+    "reproducido": {
+     "0": 0.8572,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/dendritas/fase1_s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "dendritas_fase1.V2.ridge",
+    "grupo": "dendritas_fase1",
+    "que": "sonda por profundidad de la l\u00ednea de base, V2, ridge (Fashion, validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.8534,
+     "1": 0.862,
+     "2": 0.8504,
+     "3": 0.8578,
+     "4": 0.8542
+    },
+    "reproducido": {
+     "0": 0.8534,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/dendritas/fase1_s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "dendritas_fase1.V2.online",
+    "grupo": "dendritas_fase1",
+    "que": "sonda por profundidad de la l\u00ednea de base, V2, online (Fashion, validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.8332,
+     "1": 0.8448,
+     "2": 0.8186,
+     "3": 0.8298,
+     "4": 0.8352
+    },
+    "reproducido": {
+     "0": 0.8332,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/dendritas/fase1_s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "dendritas_fase1.V3.ridge",
+    "grupo": "dendritas_fase1",
+    "que": "sonda por profundidad de la l\u00ednea de base, V3, ridge (Fashion, validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.7788,
+     "1": 0.7716,
+     "2": 0.77,
+     "3": 0.771,
+     "4": 0.773
+    },
+    "reproducido": {
+     "0": 0.7788,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/dendritas/fase1_s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "dendritas_fase1.V3.online",
+    "grupo": "dendritas_fase1",
+    "que": "sonda por profundidad de la l\u00ednea de base, V3, online (Fashion, validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.7628,
+     "1": 0.7384,
+     "2": 0.7404,
+     "3": 0.7254,
+     "4": 0.7144
+    },
+    "reproducido": {
+     "0": 0.7628,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/dendritas/fase1_s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "xor.spk_d1.acc",
+    "grupo": "xor",
+    "que": "XOR en spikes, spk_d1: exactitud final",
+    "registrado": {
+     "media": 1.0,
+     "desvio": 0.0,
+     "n": 5,
+     "valores": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "tipo_tolerancia": "desv\u00edo entre semillas registrado: 2 s sqrt(1/n_rep + 1/n_reg)",
+    "fuente_registrado": "results/dendritas/f3par_spk_nb2_d1_H4_it50000_eta0.002_eta_out0.002_s<k>.json",
+    "reproducido": {
+     "media": 1.0,
+     "desvio": 0.0,
+     "n": 5,
+     "valores": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "tolerancia": 0.0,
+    "diferencia": 0.0,
+    "pasa": true,
+    "estado": "pasa",
+    "nota": "registrado con el motor C (-ffast-math, xorshift), antes del corte a Rust",
+    "resueltas": {
+     "registrado": "5/5",
+     "reproducido": "5/5"
+    }
+   },
+   {
+    "id": "xor.spk_d3.acc",
+    "grupo": "xor",
+    "que": "XOR en spikes, spk_d3: exactitud final",
+    "registrado": {
+     "media": 0.6,
+     "desvio": 0.13693063937629152,
+     "n": 5,
+     "valores": [
+      0.75,
+      0.5,
+      0.5,
+      0.75,
+      0.5
+     ]
+    },
+    "tipo_tolerancia": "desv\u00edo entre semillas registrado: 2 s sqrt(1/n_rep + 1/n_reg)",
+    "fuente_registrado": "results/dendritas/f3par_spk_nb2_d3_H4_it50000_eta0.002_eta_out0.002_s<k>.json",
+    "reproducido": {
+     "media": 0.65,
+     "desvio": 0.13693063937629152,
+     "n": 5,
+     "valores": [
+      0.75,
+      0.75,
+      0.5,
+      0.5,
+      0.75
+     ]
+    },
+    "tolerancia": 0.17320508075688773,
+    "diferencia": 0.050000000000000044,
+    "pasa": true,
+    "estado": "pasa",
+    "nota": "registrado con el motor C (-ffast-math, xorshift), antes del corte a Rust",
+    "resueltas": {
+     "registrado": "0/5",
+     "reproducido": "0/5"
+    }
+   },
+   {
+    "id": "xor.spk_res_d1.acc",
+    "grupo": "xor",
+    "que": "XOR en spikes, spk_res_d1: exactitud final",
+    "registrado": {
+     "media": 0.75,
+     "desvio": 0.1767766952966369,
+     "n": 5,
+     "valores": [
+      0.5,
+      0.75,
+      1.0,
+      0.75,
+      0.75
+     ]
+    },
+    "tipo_tolerancia": "desv\u00edo entre semillas registrado: 2 s sqrt(1/n_rep + 1/n_reg)",
+    "fuente_registrado": "results/dendritas/f3par_spk_res_nb2_d1_H4_it50000_eta0.002_eta_out0.002_s<k>.json",
+    "reproducido": {
+     "media": 0.7,
+     "desvio": 0.2091650066335189,
+     "n": 5,
+     "valores": [
+      0.5,
+      0.75,
+      1.0,
+      0.5,
+      0.75
+     ]
+    },
+    "tolerancia": 0.223606797749979,
+    "diferencia": -0.050000000000000044,
+    "pasa": true,
+    "estado": "pasa",
+    "nota": "registrado con el motor C (-ffast-math, xorshift), antes del corte a Rust",
+    "resueltas": {
+     "registrado": "1/5",
+     "reproducido": "1/5"
+    }
+   },
+   {
+    "id": "xor.meseta_T100_d1.acc",
+    "grupo": "xor",
+    "que": "XOR en spikes, meseta_T100_d1: exactitud final",
+    "registrado": {
+     "media": 0.9231999999999999,
+     "desvio": 0.07260647354058725,
+     "n": 5,
+     "valores": [
+      0.912,
+      0.982,
+      0.99,
+      0.809,
+      0.923
+     ]
+    },
+    "tipo_tolerancia": "desv\u00edo entre semillas registrado: 2 s sqrt(1/n_rep + 1/n_reg)",
+    "fuente_registrado": "results/dendritas/hip_xor_grad16_gnorm_d1_s<k>.json",
+    "reproducido": {
+     "media": 0.9206,
+     "desvio": 0.07712522285219017,
+     "n": 5,
+     "valores": [
+      0.899,
+      0.979,
+      0.993,
+      0.8,
+      0.932
+     ]
+    },
+    "tolerancia": 0.09184073170440224,
+    "diferencia": -0.0025999999999999357,
+    "pasa": true,
+    "estado": "pasa",
+    "nota": "registrado con el motor C (-ffast-math, xorshift), antes del corte a Rust",
+    "resueltas": {
+     "registrado": "4/5",
+     "reproducido": "3/5"
+    }
+   },
+   {
+    "id": "xor.meseta_T100_d3.acc",
+    "grupo": "xor",
+    "que": "XOR en spikes, meseta_T100_d3: exactitud final",
+    "registrado": {
+     "media": 0.7282,
+     "desvio": 0.13881534497309728,
+     "n": 5,
+     "valores": [
+      0.602,
+      0.927,
+      0.625,
+      0.816,
+      0.671
+     ]
+    },
+    "tipo_tolerancia": "desv\u00edo entre semillas registrado: 2 s sqrt(1/n_rep + 1/n_reg)",
+    "fuente_registrado": "results/dendritas/hip_xor_grad16_gnorm_d3_s<k>.json",
+    "reproducido": {
+     "media": 0.8226000000000001,
+     "desvio": 0.11439755242136959,
+     "n": 5,
+     "valores": [
+      0.919,
+      0.92,
+      0.64,
+      0.808,
+      0.826
+     ]
+    },
+    "tolerancia": 0.17558906571879698,
+    "diferencia": 0.09440000000000015,
+    "pasa": true,
+    "estado": "pasa",
+    "nota": "registrado con el motor C (-ffast-math, xorshift), antes del corte a Rust",
+    "resueltas": {
+     "registrado": "1/5",
+     "reproducido": "2/5"
+    }
+   },
+   {
+    "id": "xor.t400_rust_d3.acc",
+    "grupo": "xor",
+    "que": "control del corte a Rust: XOR con 3 capas, meseta K 16 + gnorm, T 400: acc",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.767,
+     "1": 1.0,
+     "2": 0.997,
+     "3": 0.989,
+     "4": 0.994
+    },
+    "reproducido": {
+     "0": 0.767,
+     "1": 1.0,
+     "2": 0.997,
+     "3": 0.989,
+     "4": 0.994
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/corte_rust/xor_t400_d3_s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0,
+    "dentro_del_desvio_registrado": true
+   },
+   {
+    "id": "xor.t400_rust_d3.curve",
+    "grupo": "xor",
+    "que": "control del corte a Rust: XOR con 3 capas, meseta K 16 + gnorm, T 400: curve",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": [
+      0.918,
+      0.745,
+      0.992,
+      0.995,
+      0.767
+     ],
+     "1": [
+      0.985,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "2": [
+      0.728,
+      0.732,
+      0.8,
+      0.791,
+      0.997
+     ],
+     "3": [
+      0.698,
+      0.437,
+      0.388,
+      0.563,
+      0.989
+     ],
+     "4": [
+      0.96,
+      0.973,
+      0.993,
+      1.0,
+      0.994
+     ]
+    },
+    "reproducido": {
+     "0": [
+      0.918,
+      0.745,
+      0.992,
+      0.995,
+      0.767
+     ],
+     "1": [
+      0.985,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "2": [
+      0.728,
+      0.732,
+      0.8,
+      0.791,
+      0.997
+     ],
+     "3": [
+      0.698,
+      0.437,
+      0.388,
+      0.563,
+      0.989
+     ],
+     "4": [
+      0.96,
+      0.973,
+      0.993,
+      1.0,
+      0.994
+     ]
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/corte_rust/xor_t400_d3_s<k>.json",
+    "pasa": true,
+    "estado": "pasa"
+   },
+   {
+    "id": "xor.t400_rust_d3.credit_corr",
+    "grupo": "xor",
+    "que": "control del corte a Rust: XOR con 3 capas, meseta K 16 + gnorm, T 400: credit_corr",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": [
+      -0.4398381849874333,
+      -0.03148857474319789,
+      0.7588371978249023,
+      0.9932115724870995
+     ],
+     "1": [
+      0.0925868948427997,
+      0.21150633800706004,
+      0.6136906740861207,
+      0.956017875539146
+     ],
+     "2": [
+      0.16474383806497095,
+      0.4170871925595587,
+      0.8019420729433899,
+      0.9746393784173922
+     ],
+     "3": [
+      -0.04194390018032086,
+      0.4510719779219202,
+      0.09183979997252129,
+      0.975495478593849
+     ],
+     "4": [
+      0.28181989326747947,
+      0.9061063726904863,
+      0.9466873179465308,
+      0.9926883501442593
+     ]
+    },
+    "reproducido": {
+     "0": [
+      -0.4398381849874333,
+      -0.03148857474319789,
+      0.7588371978249023,
+      0.9932115724870995
+     ],
+     "1": [
+      0.0925868948427997,
+      0.21150633800706004,
+      0.6136906740861207,
+      0.956017875539146
+     ],
+     "2": [
+      0.16474383806497095,
+      0.4170871925595587,
+      0.8019420729433899,
+      0.9746393784173922
+     ],
+     "3": [
+      -0.04194390018032086,
+      0.4510719779219202,
+      0.09183979997252129,
+      0.975495478593849
+     ],
+     "4": [
+      0.28181989326747947,
+      0.9061063726904863,
+      0.9466873179465308,
+      0.9926883501442593
+     ]
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/corte_rust/xor_t400_d3_s<k>.json",
+    "pasa": true,
+    "estado": "pasa"
+   },
+   {
+    "id": "xor.t400_rust_d3.criterio",
+    "grupo": "xor",
+    "que": "criterio fijado del corte: semillas resueltas (> 0.9) entre 2 y 4 de 5",
+    "registrado": 4,
+    "reproducido": 4,
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "pasa": true,
+    "estado": "pasa",
+    "fuente_registrado": "results/corte_rust/xor_t400_resumen.json"
+   },
+   {
+    "id": "fashion_spikes.spk_d1.probe",
+    "grupo": "fashion_spikes",
+    "que": "Fashion, una pasada, spk_d1: sonda ridge de la capa de arriba (validaci\u00f3n)",
+    "registrado": {
+     "media": 0.79772,
+     "desvio": 0.0045245994297838,
+     "n": 5,
+     "valores": [
+      0.7964,
+      0.8048,
+      0.7924,
+      0.7984,
+      0.7966
+     ]
+    },
+    "tipo_tolerancia": "desv\u00edo entre semillas registrado: 2 s sqrt(1/n_rep + 1/n_reg)",
+    "fuente_registrado": "results/dendritas/f3_spk_d1_H300_eta0.0005_eta_out0.0005_s<k>.json",
+    "reproducido": {
+     "media": 0.7962,
+     "desvio": 0.0,
+     "n": 1,
+     "valores": [
+      0.7962
+     ]
+    },
+    "tolerancia": 0.009912900685470396,
+    "diferencia": -0.0015199999999999658,
+    "pasa": true,
+    "estado": "pasa",
+    "nota": "registrado con el motor C (-ffast-math, xorshift), antes del corte a Rust"
+   },
+   {
+    "id": "fashion_spikes.spk_d1.val_acc",
+    "grupo": "fashion_spikes",
+    "que": "Fashion, una pasada, spk_d1: precisi\u00f3n de la salida (validaci\u00f3n)",
+    "registrado": {
+     "media": 0.77028,
+     "desvio": 0.0032668027182552427,
+     "n": 5,
+     "valores": [
+      0.7658,
+      0.7726,
+      0.7698,
+      0.769,
+      0.7742
+     ]
+    },
+    "tipo_tolerancia": "desv\u00edo entre semillas registrado: 2 s sqrt(1/n_rep + 1/n_reg)",
+    "fuente_registrado": "results/dendritas/f3_spk_d1_H300_eta0.0005_eta_out0.0005_s<k>.json",
+    "reproducido": {
+     "media": 0.7736,
+     "desvio": 0.0,
+     "n": 1,
+     "valores": [
+      0.7736
+     ]
+    },
+    "tolerancia": 0.00715720615883036,
+    "diferencia": 0.0033199999999999896,
+    "pasa": true,
+    "estado": "pasa",
+    "nota": "registrado con el motor C (-ffast-math, xorshift), antes del corte a Rust"
+   },
+   {
+    "id": "fashion_spikes.reservorio_ancho_900.probe",
+    "grupo": "fashion_spikes",
+    "que": "Fashion, una pasada, reservorio_ancho_900: sonda ridge de la capa de arriba (validaci\u00f3n)",
+    "registrado": {
+     "media": 0.8152000000000001,
+     "desvio": 0.0030594117081556697,
+     "n": 5,
+     "valores": [
+      0.8194,
+      0.8132,
+      0.8162,
+      0.8158,
+      0.8114
+     ]
+    },
+    "tipo_tolerancia": "desv\u00edo entre semillas registrado: 2 s sqrt(1/n_rep + 1/n_reg)",
+    "fuente_registrado": "results/dendritas/f3_spk_wide_d3_H300_eta0.0005_eta_out0.0005_s<k>.json",
+    "reproducido": {
+     "media": 0.814,
+     "desvio": 0.0,
+     "n": 1,
+     "valores": [
+      0.814
+     ]
+    },
+    "tolerancia": 0.0067028352210090885,
+    "diferencia": -0.001200000000000201,
+    "pasa": true,
+    "estado": "pasa",
+    "nota": "registrado con el motor C (-ffast-math, xorshift), antes del corte a Rust"
+   },
+   {
+    "id": "fashion_spikes.reservorio_ancho_900.val_acc",
+    "grupo": "fashion_spikes",
+    "que": "Fashion, una pasada, reservorio_ancho_900: precisi\u00f3n de la salida (validaci\u00f3n)",
+    "registrado": {
+     "media": 0.79992,
+     "desvio": 0.008231160307028416,
+     "n": 5,
+     "valores": [
+      0.8076,
+      0.8022,
+      0.807,
+      0.7938,
+      0.789
+     ]
+    },
+    "tipo_tolerancia": "desv\u00edo entre semillas registrado: 2 s sqrt(1/n_rep + 1/n_reg)",
+    "fuente_registrado": "results/dendritas/f3_spk_wide_d3_H300_eta0.0005_eta_out0.0005_s<k>.json",
+    "reproducido": {
+     "media": 0.8028,
+     "desvio": 0.0,
+     "n": 1,
+     "valores": [
+      0.8028
+     ]
+    },
+    "tolerancia": 0.018033568698402447,
+    "diferencia": 0.0028799999999999937,
+    "pasa": true,
+    "estado": "pasa",
+    "nota": "registrado con el motor C (-ffast-math, xorshift), antes del corte a Rust"
+   },
+   {
+    "id": "fashion_spikes.pierde_contra_reservorio",
+    "grupo": "fashion_spikes",
+    "que": "la capa en spikes pierde contra el reservorio ancho de 900 (sonda)",
+    "registrado": true,
+    "reproducido": true,
+    "tolerancia": 0,
+    "tipo_tolerancia": "mismo signo de la diferencia de medias",
+    "pasa": true,
+    "estado": "pasa",
+    "fuente_registrado": "results/dendritas/f3_spk_*_H300_eta0.0005_eta_out0.0005_s<k>.json"
+   },
+   {
+    "id": "bp_cifar_local.d1.sonda",
+    "grupo": "bp_cifar_local",
+    "que": "bp, CIFAR-10 en grises, campos receptivos locales, 1 capa(s): sonda de arriba",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.4214,
+     "1": 0.433,
+     "2": 0.4224,
+     "3": 0.419,
+     "4": 0.4296
+    },
+    "reproducido": {
+     "0": 0.4214,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/dendritas/f4loc_cifar_gris_bp_d1_n10000_p10_eta0.01_s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "bp_cifar_local.d3.sonda",
+    "grupo": "bp_cifar_local",
+    "que": "bp, CIFAR-10 en grises, campos receptivos locales, 3 capa(s): sonda de arriba",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.4586,
+     "1": 0.4634,
+     "2": 0.4658,
+     "3": 0.4652,
+     "4": 0.4712
+    },
+    "reproducido": {
+     "0": 0.4586,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/dendritas/f4loc_cifar_gris_bp_d3_n10000_p10_eta0.01_s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "bp_cifar_local.diferencia_por_semilla",
+    "grupo": "bp_cifar_local",
+    "que": "diferencia de sonda 3 capas \u2212 1 capa, en puntos, por semilla",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 3.72,
+     "1": 3.04,
+     "2": 4.34,
+     "3": 4.62,
+     "4": 4.16
+    },
+    "reproducido": {
+     "0": 3.72,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/dendritas/f4loc_cifar_gris_bp_d{1,3}_n10000_p10_eta0.01_s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "bp_cifar_local.diferencia_media",
+    "grupo": "bp_cifar_local",
+    "que": "diferencia media de sonda 3 capas \u2212 1 capa (README: +4.0)",
+    "registrado": 3.98,
+    "reproducido": null,
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit (redondeo a 0.01 punto)",
+    "pasa": null,
+    "estado": "pendiente",
+    "fuente_registrado": "results/dendritas/f4loc_cifar_gris_bp_d{1,3}_n10000_p10_eta0.01_s<k>.json"
+   },
+   {
+    "id": "mundo_fase3.saciedad.resumen",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, saciedad: fracasos por regla sobre los agentes evaluables y muertes, semillas 0 a 4",
+    "registrado": {
+     "semillas": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "fracasos_por_regla (sobre los evaluables)": {
+      "oscilacion": "0/5",
+      "acaparamiento": "0/5",
+      "torpor": "0/5",
+      "no_se_sacia": "0/5",
+      "no_anticipa": "0/5"
+     },
+     "murieron": "0/5"
+    },
+    "reproducido": {
+     "semillas": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "fracasos_por_regla (sobre los evaluables)": {
+      "oscilacion": "0/5",
+      "acaparamiento": "0/5",
+      "torpor": "0/5",
+      "no_se_sacia": "0/5",
+      "no_anticipa": "0/5"
+     },
+     "murieron": "0/5"
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "igualdad exacta",
+    "pasa": true,
+    "estado": "pasa",
+    "fuente_registrado": "results/mundo/f3d_resumen.json"
+   },
+   {
+    "id": "mundo_fase3.saciedad.fracasos",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, saciedad: reglas de fracaso fijadas (True = fracasa)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": {
+      "oscilacion": false,
+      "acaparamiento": false,
+      "torpor": false,
+      "no_se_sacia": false,
+      "no_anticipa": false
+     },
+     "1": {
+      "oscilacion": false,
+      "acaparamiento": false,
+      "torpor": false,
+      "no_se_sacia": false,
+      "no_anticipa": false
+     },
+     "2": {
+      "oscilacion": false,
+      "acaparamiento": false,
+      "torpor": false,
+      "no_se_sacia": false,
+      "no_anticipa": false
+     },
+     "3": {
+      "oscilacion": false,
+      "acaparamiento": false,
+      "torpor": false,
+      "no_se_sacia": false,
+      "no_anticipa": false
+     },
+     "4": {
+      "oscilacion": false,
+      "acaparamiento": false,
+      "torpor": false,
+      "no_se_sacia": false,
+      "no_anticipa": false
+     }
+    },
+    "reproducido": {
+     "0": {
+      "oscilacion": false,
+      "acaparamiento": false,
+      "torpor": false,
+      "no_se_sacia": false,
+      "no_anticipa": false
+     },
+     "1": {
+      "oscilacion": false,
+      "acaparamiento": false,
+      "torpor": false,
+      "no_se_sacia": false,
+      "no_anticipa": false
+     },
+     "2": {
+      "oscilacion": false,
+      "acaparamiento": false,
+      "torpor": false,
+      "no_se_sacia": false,
+      "no_anticipa": false
+     },
+     "3": {
+      "oscilacion": false,
+      "acaparamiento": false,
+      "torpor": false,
+      "no_se_sacia": false,
+      "no_anticipa": false
+     },
+     "4": {
+      "oscilacion": false,
+      "acaparamiento": false,
+      "torpor": false,
+      "no_se_sacia": false,
+      "no_anticipa": false
+     }
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/mundo/f3d_saciedad_s<k>.json",
+    "pasa": true,
+    "estado": "pasa"
+   },
+   {
+    "id": "mundo_fase3.saciedad.registro",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, saciedad: todas las medidas del protocolo (sha256 del JSON completo)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": "b0fe6ebae4cecb24135ef6d03652ec0c80466827c428a82c4dc6b4190c5d678e",
+     "1": "e44c1bf97836a96e821aca9fc7d6282380ff776ccf0d180129374f246dc6da74",
+     "2": "dac61ff3ef1dea1c619b15f6e08ed2f2e07a4ef38d707a09ceb4a1d32d25f74d",
+     "3": "cc2e006461a03995861d7876da9c459109b169a765b45cf3a8c7cac9d160c1bb",
+     "4": "68297e59f03969ca835a18ebc818180af76d5693a44866ae1c15a1e8c68cc661"
+    },
+    "reproducido": {
+     "0": "b0fe6ebae4cecb24135ef6d03652ec0c80466827c428a82c4dc6b4190c5d678e",
+     "1": "e44c1bf97836a96e821aca9fc7d6282380ff776ccf0d180129374f246dc6da74",
+     "2": "dac61ff3ef1dea1c619b15f6e08ed2f2e07a4ef38d707a09ceb4a1d32d25f74d",
+     "3": "cc2e006461a03995861d7876da9c459109b169a765b45cf3a8c7cac9d160c1bb",
+     "4": "68297e59f03969ca835a18ebc818180af76d5693a44866ae1c15a1e8c68cc661"
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/mundo/f3d_saciedad_s<k>.json",
+    "pasa": true,
+    "estado": "pasa"
+   },
+   {
+    "id": "mundo_fase3.falsa.resumen",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, falsa: fracasos por regla sobre los agentes evaluables y muertes, semillas 0 a 4",
+    "registrado": {
+     "semillas": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "fracasos_por_regla (sobre los evaluables)": {
+      "no_devalua": "0/5",
+      "preferencia_persiste": "1/5",
+      "devalua_la_real": "0/5"
+     },
+     "murieron": "0/5"
+    },
+    "reproducido": {
+     "semillas": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "fracasos_por_regla (sobre los evaluables)": {
+      "no_devalua": "0/5",
+      "preferencia_persiste": "1/5",
+      "devalua_la_real": "0/5"
+     },
+     "murieron": "0/5"
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "igualdad exacta",
+    "pasa": true,
+    "estado": "pasa",
+    "fuente_registrado": "results/mundo/f3d_resumen.json"
+   },
+   {
+    "id": "mundo_fase3.falsa.fracasos",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, falsa: reglas de fracaso fijadas (True = fracasa)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": {
+      "no_devalua": false,
+      "preferencia_persiste": false,
+      "devalua_la_real": false
+     },
+     "1": {
+      "no_devalua": false,
+      "preferencia_persiste": true,
+      "devalua_la_real": false
+     },
+     "2": {
+      "no_devalua": false,
+      "preferencia_persiste": false,
+      "devalua_la_real": false
+     },
+     "3": {
+      "no_devalua": false,
+      "preferencia_persiste": false,
+      "devalua_la_real": false
+     },
+     "4": {
+      "no_devalua": false,
+      "preferencia_persiste": false,
+      "devalua_la_real": false
+     }
+    },
+    "reproducido": {
+     "0": {
+      "no_devalua": false,
+      "preferencia_persiste": false,
+      "devalua_la_real": false
+     },
+     "1": {
+      "no_devalua": false,
+      "preferencia_persiste": true,
+      "devalua_la_real": false
+     },
+     "2": {
+      "no_devalua": false,
+      "preferencia_persiste": false,
+      "devalua_la_real": false
+     },
+     "3": {
+      "no_devalua": false,
+      "preferencia_persiste": false,
+      "devalua_la_real": false
+     },
+     "4": {
+      "no_devalua": false,
+      "preferencia_persiste": false,
+      "devalua_la_real": false
+     }
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/mundo/f3d_falsa_s<k>.json",
+    "pasa": true,
+    "estado": "pasa"
+   },
+   {
+    "id": "mundo_fase3.falsa.registro",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, falsa: todas las medidas del protocolo (sha256 del JSON completo)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": "51f27e2c365f08d5531eb76ccbfc2ae92513584840d7ee0e6993764fcc907a52",
+     "1": "5fd3f2b85a07cd18fb005e0d86ba4b600623ba88fe370ea6afed1a10882f0d18",
+     "2": "c1d62e1c9e2be3c33f08382721718ef65c6e5a2f166522367e166cd1ac349747",
+     "3": "e577723f7ed0b642436cb779b51c6e80f32fd20ee5b0a07cf306e1fb6a3c9c48",
+     "4": "64b829f01c8c4fa26b5bd896c15ced0899de05879fdae4a10c15eb6834f8cf97"
+    },
+    "reproducido": {
+     "0": "51f27e2c365f08d5531eb76ccbfc2ae92513584840d7ee0e6993764fcc907a52",
+     "1": "5fd3f2b85a07cd18fb005e0d86ba4b600623ba88fe370ea6afed1a10882f0d18",
+     "2": "c1d62e1c9e2be3c33f08382721718ef65c6e5a2f166522367e166cd1ac349747",
+     "3": "e577723f7ed0b642436cb779b51c6e80f32fd20ee5b0a07cf306e1fb6a3c9c48",
+     "4": "64b829f01c8c4fa26b5bd896c15ced0899de05879fdae4a10c15eb6834f8cf97"
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/mundo/f3d_falsa_s<k>.json",
+    "pasa": true,
+    "estado": "pasa"
+   },
+   {
+    "id": "mundo_fase3.gk.resumen",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, gk: fracasos por regla sobre los agentes evaluables y muertes, semillas 0 a 4",
+    "registrado": {
+     "semillas": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "fracasos_por_regla (sobre los evaluables)": {
+      "sin_selectividad": "0/5"
+     },
+     "murieron": "0/5"
+    },
+    "reproducido": {
+     "semillas": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "fracasos_por_regla (sobre los evaluables)": {
+      "sin_selectividad": "0/5"
+     },
+     "murieron": "0/5"
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "igualdad exacta",
+    "pasa": true,
+    "estado": "pasa",
+    "fuente_registrado": "results/mundo/f3d_resumen.json"
+   },
+   {
+    "id": "mundo_fase3.gk.fracasos",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, gk: reglas de fracaso fijadas (True = fracasa)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": {
+      "sin_selectividad": false
+     },
+     "1": {
+      "sin_selectividad": false
+     },
+     "2": {
+      "sin_selectividad": false
+     },
+     "3": {
+      "sin_selectividad": false
+     },
+     "4": {
+      "sin_selectividad": false
+     }
+    },
+    "reproducido": {
+     "0": {
+      "sin_selectividad": false
+     },
+     "1": {
+      "sin_selectividad": false
+     },
+     "2": {
+      "sin_selectividad": false
+     },
+     "3": {
+      "sin_selectividad": false
+     },
+     "4": {
+      "sin_selectividad": false
+     }
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/mundo/f3d_gk_s<k>.json",
+    "pasa": true,
+    "estado": "pasa"
+   },
+   {
+    "id": "mundo_fase3.gk.registro",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, gk: todas las medidas del protocolo (sha256 del JSON completo)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": "9471c159eb6f760c7966b8a218cadc39e4562761e77050d24c2900508bf45729",
+     "1": "8530579b9bec28858b1ed93b38074432483fc1d0fec3af5a06e9680b8d5a060c",
+     "2": "4633cdfdbe248dfc118c538f258fb18042bd59ec83e43846b1cca6a7389ceef8",
+     "3": "c935406016bb095dd497702f8bcb386684ec1e3c2fe147567b826869143d2f53",
+     "4": "ad316b5958f6a13447e3bdde97b011d2c8b18b167a517f2eb1af7a326b45ff87"
+    },
+    "reproducido": {
+     "0": "9471c159eb6f760c7966b8a218cadc39e4562761e77050d24c2900508bf45729",
+     "1": "8530579b9bec28858b1ed93b38074432483fc1d0fec3af5a06e9680b8d5a060c",
+     "2": "4633cdfdbe248dfc118c538f258fb18042bd59ec83e43846b1cca6a7389ceef8",
+     "3": "c935406016bb095dd497702f8bcb386684ec1e3c2fe147567b826869143d2f53",
+     "4": "ad316b5958f6a13447e3bdde97b011d2c8b18b167a517f2eb1af7a326b45ff87"
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/mundo/f3d_gk_s<k>.json",
+    "pasa": true,
+    "estado": "pasa"
+   },
+   {
+    "id": "mundo_fase3.miedo.resumen",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, miedo: fracasos por regla sobre los agentes evaluables y muertes, semillas 0 a 4",
+    "registrado": {
+     "semillas": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "fracasos_por_regla (sobre los evaluables)": {
+      "sin_un_ensayo": "0/4",
+      "sin_renovacion": "0/4",
+      "miedo_generalizado": "1/4"
+     },
+     "murieron": "1/5"
+    },
+    "reproducido": {
+     "semillas": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "fracasos_por_regla (sobre los evaluables)": {
+      "sin_un_ensayo": "0/4",
+      "sin_renovacion": "0/4",
+      "miedo_generalizado": "1/4"
+     },
+     "murieron": "1/5"
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "igualdad exacta",
+    "pasa": true,
+    "estado": "pasa",
+    "fuente_registrado": "results/mundo/f3d_resumen.json"
+   },
+   {
+    "id": "mundo_fase3.miedo.fracasos",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, miedo: reglas de fracaso fijadas (True = fracasa)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": {
+      "sin_un_ensayo": null,
+      "sin_renovacion": null,
+      "miedo_generalizado": null,
+      "murio": true
+     },
+     "1": {
+      "sin_un_ensayo": false,
+      "sin_renovacion": false,
+      "miedo_generalizado": true
+     },
+     "2": {
+      "sin_un_ensayo": false,
+      "sin_renovacion": false,
+      "miedo_generalizado": false
+     },
+     "3": {
+      "sin_un_ensayo": false,
+      "sin_renovacion": false,
+      "miedo_generalizado": false
+     },
+     "4": {
+      "sin_un_ensayo": false,
+      "sin_renovacion": false,
+      "miedo_generalizado": false
+     }
+    },
+    "reproducido": {
+     "0": {
+      "sin_un_ensayo": null,
+      "sin_renovacion": null,
+      "miedo_generalizado": null,
+      "murio": true
+     },
+     "1": {
+      "sin_un_ensayo": false,
+      "sin_renovacion": false,
+      "miedo_generalizado": true
+     },
+     "2": {
+      "sin_un_ensayo": false,
+      "sin_renovacion": false,
+      "miedo_generalizado": false
+     },
+     "3": {
+      "sin_un_ensayo": false,
+      "sin_renovacion": false,
+      "miedo_generalizado": false
+     },
+     "4": {
+      "sin_un_ensayo": false,
+      "sin_renovacion": false,
+      "miedo_generalizado": false
+     }
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/mundo/f3d_miedo_s<k>.json",
+    "pasa": true,
+    "estado": "pasa"
+   },
+   {
+    "id": "mundo_fase3.miedo.registro",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, miedo: todas las medidas del protocolo (sha256 del JSON completo)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": "53a17e0bbeeb37805430ef747e4a0c2935e11ff2afbd937f00a96352b9c38a3d",
+     "1": "b9ac00f003fec51f83d9f2e9b11b06faeb08c1230ad701ee088fd210edec404a",
+     "2": "18fdfe69a832f2e8f4409390ed37480bb7980fc5b79df034a3e9473bf239706b",
+     "3": "be6c7395ab4b555a190d72b4af6cac78a1e2221d063d4d4fc3f0634ed7a2742c",
+     "4": "dfa630e5737d790663c89649e4e06bc757b436da331ea69c125c924d414e166f"
+    },
+    "reproducido": {
+     "0": "53a17e0bbeeb37805430ef747e4a0c2935e11ff2afbd937f00a96352b9c38a3d",
+     "1": "b9ac00f003fec51f83d9f2e9b11b06faeb08c1230ad701ee088fd210edec404a",
+     "2": "18fdfe69a832f2e8f4409390ed37480bb7980fc5b79df034a3e9473bf239706b",
+     "3": "be6c7395ab4b555a190d72b4af6cac78a1e2221d063d4d4fc3f0634ed7a2742c",
+     "4": "dfa630e5737d790663c89649e4e06bc757b436da331ea69c125c924d414e166f"
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/mundo/f3d_miedo_s<k>.json",
+    "pasa": true,
+    "estado": "pasa"
+   },
+   {
+    "id": "mundo_fase3.curiosidad.resumen",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, curiosidad: fracasos por regla sobre los agentes evaluables y muertes, semillas 0 a 4",
+    "registrado": {
+     "semillas": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "fracasos_por_regla (sobre los evaluables)": {
+      "televisor": "0/5"
+     },
+     "murieron": "0/5"
+    },
+    "reproducido": {
+     "semillas": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "fracasos_por_regla (sobre los evaluables)": {
+      "televisor": "0/5"
+     },
+     "murieron": "0/5"
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "igualdad exacta",
+    "pasa": true,
+    "estado": "pasa",
+    "fuente_registrado": "results/mundo/f3d_resumen.json"
+   },
+   {
+    "id": "mundo_fase3.curiosidad.fracasos",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, curiosidad: reglas de fracaso fijadas (True = fracasa)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": {
+      "televisor": false
+     },
+     "1": {
+      "televisor": false
+     },
+     "2": {
+      "televisor": false
+     },
+     "3": {
+      "televisor": false
+     },
+     "4": {
+      "televisor": false
+     }
+    },
+    "reproducido": {
+     "0": {
+      "televisor": false
+     },
+     "1": {
+      "televisor": false
+     },
+     "2": {
+      "televisor": false
+     },
+     "3": {
+      "televisor": false
+     },
+     "4": {
+      "televisor": false
+     }
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/mundo/f3d_curiosidad_s<k>.json",
+    "pasa": true,
+    "estado": "pasa"
+   },
+   {
+    "id": "mundo_fase3.curiosidad.registro",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, curiosidad: todas las medidas del protocolo (sha256 del JSON completo)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": "8d755542b5686c26fe08b02aaf2f8ac822330784112e4ef1b7508efa5941e266",
+     "1": "72617c66263a4d865b21ac0d1ec3db9b2580c9457aa0bb9dfede087582792913",
+     "2": "77abbe1875bce9fa0862df84e16b2bb60da6bc233831f74a7cde0c6ce5c2b776",
+     "3": "b79e09114b087086fc813e64d806bc3ce7e171c53b04d804069046d972039f36",
+     "4": "d12710e44c8a2c1b35dbc95edfeaeb9a02a7b88d0f195ab1715c24b9af9daa14"
+    },
+    "reproducido": {
+     "0": "8d755542b5686c26fe08b02aaf2f8ac822330784112e4ef1b7508efa5941e266",
+     "1": "72617c66263a4d865b21ac0d1ec3db9b2580c9457aa0bb9dfede087582792913",
+     "2": "77abbe1875bce9fa0862df84e16b2bb60da6bc233831f74a7cde0c6ce5c2b776",
+     "3": "b79e09114b087086fc813e64d806bc3ce7e171c53b04d804069046d972039f36",
+     "4": "d12710e44c8a2c1b35dbc95edfeaeb9a02a7b88d0f195ab1715c24b9af9daa14"
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/mundo/f3d_curiosidad_s<k>.json",
+    "pasa": true,
+    "estado": "pasa"
+   },
+   {
+    "id": "mundo_fase3.curiosidad_error.resumen",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, curiosidad_error: fracasos por regla sobre los agentes evaluables y muertes, semillas 0 a 4",
+    "registrado": {
+     "semillas": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "fracasos_por_regla (sobre los evaluables)": {},
+     "murieron": "2/5"
+    },
+    "reproducido": {
+     "semillas": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "fracasos_por_regla (sobre los evaluables)": {},
+     "murieron": "2/5"
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "igualdad exacta",
+    "pasa": true,
+    "estado": "pasa",
+    "fuente_registrado": "results/mundo/f3d_resumen.json"
+   },
+   {
+    "id": "lenguaje.equivalencia",
+    "grupo": "lenguaje",
+    "que": "banco de C, C++ y Rust: tests de equivalencia bit a bit con la referencia numpy que pasan",
+    "registrado": 271,
+    "reproducido": 271,
+    "detalle": {
+     "tests": 397,
+     "failures": 0,
+     "errors": 0,
+     "skipped": 126,
+     "pasaron": 271,
+     "rc": 0
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "igualdad exacta",
+    "pasa": true,
+    "estado": "pasa",
+    "fuente_registrado": "README.md de la referencia, secci\u00f3n 6.6"
+   }
+  ]
+ }
+}
