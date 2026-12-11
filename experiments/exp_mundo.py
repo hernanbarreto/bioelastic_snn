@@ -653,7 +653,9 @@ def fase4(semillas=(0, 1, 2), limite_cpu_s=540.0, nichos=2, epocas=200, prefijo=
     """Corrida larga: NO lanzar sin coordinar el CPU. Población 32 por nicho, vidas de 10^4 pasos,
     épocas de 1000 pasos; barrido de la tasa de cambio y controles. Cada proceso trabaja hasta
     ~9 min de CPU y sale con la caché guardada; un lazo de shell lo relanza hasta terminar."""
-    base = dict(poblacion=32, nichos=nichos, edad_max=10_000, epoca=1000, epocas=epocas)
+    # p_regen 0.3: con el 0.08 de la fase 3 el mundo sostiene ~8 agentes y la población de 32
+    # nunca se alcanza (ni el criterio mínimo endurece el nicho)
+    base = dict(poblacion=32, nichos=nichos, edad_max=10_000, epoca=1000, epocas=epocas, p_regen=0.3)
     corridas = []
     for s in semillas:
         for r in TASAS_POR_VIDA:
