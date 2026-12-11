@@ -1,0 +1,26 @@
+{
+ "model": "fa",
+ "depth": 1,
+ "seed": 4,
+ "H": 300,
+ "kw": {
+  "eta": 0.01
+ },
+ "n_train": 55000,
+ "train_seconds": 17.0,
+ "val_acc": 0.8436,
+ "probe": [
+  0.848
+ ],
+ "dW_rel": [
+  0.3436189591884613,
+  1.5206935405731201
+ ],
+ "align_bp_first_half": [
+  0.3918
+ ],
+ "align_bp_second_half": [
+  0.4953
+ ],
+ "seconds": 17.7
+}
