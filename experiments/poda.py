@@ -339,6 +339,9 @@ def _cuentan(X, prueba, modo) -> list:
     return list(dict.fromkeys([p.principal] + list(crit.get("piso", {}))))
 
 
+# pruebas completas sin criterios propios que toman el piso de su par del modo rápido (agregado tras
+# emit_credit: la matriz en bloques, s0, pasa de 1.000 a 0.735 y sin piso nada lo marcaba)
+PISO_DE = {"thinker_matriz_bloques": "thinker_matriz_inverso"}
 SEMILLAS_EXT = tuple(range(5, 20))                  # confirmación en las pruebas baratas
 BARATA_MIN = 0.5                                    # minutos por semilla
 
@@ -355,7 +358,7 @@ def _juzgar(X, base_et, et, modo, prueba, sem) -> dict:
              for f in filas if f["metrica"] not in cuentan and (f["empeoro"] or f["mejoro"])]
     # (b) una semilla que con main pasa su piso de estabilidad y sin el mecanismo no lo pasa también es
     # empeorar, aunque la caída media no supere el desvío (el desvío de la ablación lo infla esa semilla)
-    crit = X.criterios().get(modo, {}).get(prueba, {})
+    crit = X.criterios().get(modo, {}).get(prueba, {}) or X.criterios().get("rapido", {}).get(PISO_DE.get(prueba, ""), {})
     cruza = []
     for met, piso in crit.get("piso", {}).items():
         menor = met in p.menor_es_mejor
