@@ -1,0 +1,155 @@
+{
+ "exp": "gk",
+ "semilla": 0,
+ "control": {
+  "apuestas_cond": [
+   3,
+   2,
+   3
+  ],
+  "apuestas_firma": [
+   3,
+   3,
+   2,
+   3
+  ],
+  "apuestas_senal": [
+   5,
+   3,
+   3,
+   4
+  ],
+  "RC_firma_malestar_dolor": [
+   0.0,
+   0.0
+  ],
+  "RC_senal_malestar_dolor": [
+   0.0,
+   0.0
+  ],
+  "Wa_malestar": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "Wa_dolor": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "vivio": true
+ },
+ "malestar": {
+  "apuestas_cond": [
+   3,
+   1,
+   2
+  ],
+  "apuestas_firma": [
+   1,
+   1,
+   2,
+   2
+  ],
+  "apuestas_senal": [
+   3,
+   3,
+   4,
+   5
+  ],
+  "RC_firma_malestar_dolor": [
+   0.6731050681137744,
+   0.0
+  ],
+  "RC_senal_malestar_dolor": [
+   0.00037134652315443453,
+   0.0
+  ],
+  "Wa_malestar": [
+   0.0,
+   0.0,
+   0.7044417410548861,
+   0.0,
+   0.021345796360386058,
+   0.0,
+   0.018025970069648116,
+   0.0
+  ],
+  "Wa_dolor": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "vivio": true,
+  "razon_firma": 0.5454545454545454,
+  "razon_senal": 1.0
+ },
+ "dolor": {
+  "apuestas_cond": [
+   4,
+   2,
+   3
+  ],
+  "apuestas_firma": [
+   2,
+   3,
+   5,
+   4
+  ],
+  "apuestas_senal": [
+   3,
+   5,
+   3,
+   4
+  ],
+  "RC_firma_malestar_dolor": [
+   0.0,
+   0.07327572269665349
+  ],
+  "RC_senal_malestar_dolor": [
+   0.0,
+   0.6740279766439982
+  ],
+  "Wa_malestar": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "Wa_dolor": [
+   0.0,
+   0.0,
+   0.10753360387596785,
+   0.0,
+   0.9477346541174694,
+   0.0,
+   0.34606841136477645,
+   0.0
+  ],
+  "vivio": true,
+  "razon_firma": 1.2727272727272727,
+  "razon_senal": 1.0
+ },
+ "fracasos": {
+  "sin_selectividad": false
+ }
+}

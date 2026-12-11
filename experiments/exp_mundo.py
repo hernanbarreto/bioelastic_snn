@@ -133,9 +133,23 @@ CAMBIOS_B = {
 }
 
 
+def murio(exp: str, r: dict) -> bool:
+    """Si el agente (o alguno de los del protocolo) murió antes de terminar."""
+    if exp in ("gk",):
+        return not all(r[g]["vivio"] for g in ("control", "malestar", "dolor"))
+    if exp == "retro":
+        return not all(r[c]["vivio"] for c in ("control", "fuerte_mismo_ctx", "fuerte_otro_ctx"))
+    if exp == "saciedad":
+        return r["vivio"] < 9000
+    return not r["vivio"]
+
+
 def evaluar(exp: str, r: dict) -> dict:
-    """Aplica las reglas de fracaso. True = fracasa."""
+    """Aplica las reglas de fracaso. True = fracasa. Con agente muerto, las reglas que dependen
+    de medir al agente vivo no se evalúan (None) y la muerte se reporta aparte."""
     f = {}
+    if murio(exp, r) and exp in ("falsa", "miedo", "retro", "gk"):
+        return {k: None for k in CRITERIOS[exp]} | {"murio": True}
     if exp == "saciedad":
         f["oscilacion"] = r["amplitud"] > 0.5
         f["acaparamiento"] = r["frac_sobre_eq_015"] > 0.2 or r["frac_apuestas_saciada"] > 0.25
@@ -143,8 +157,6 @@ def evaluar(exp: str, r: dict) -> dict:
         f["no_se_sacia"] = not (r["p_apostar_saciada"] < 0.5 * r["p_apostar_hambre"])
         f["no_anticipa"] = not (r["E_inicio_tanda_mediana"] >= 0.6 * r["E_eq"])
     elif exp == "falsa":
-        if not r["vivio"]:
-            return {"no_devalua": None, "preferencia_persiste": None, "devalua_la_real": None, "murio": True}
         f["no_devalua"] = r["encuentros_hasta_devaluar"] is None
         f["preferencia_persiste"] = r["cuota_falsa_final"] is None or r["cuota_falsa_final"] >= 0.25
         f["devalua_la_real"] = r["Khat_real_final"] < 0.5 * r["Khat_real_inicio"] or \
@@ -167,6 +179,8 @@ def evaluar(exp: str, r: dict) -> dict:
         rc, rf, ro = r["control"]["retencion"], r["fuerte_mismo_ctx"]["retencion"], r["fuerte_otro_ctx"]["retencion"]
         f["sin_consolidacion"] = rc is None or rf is None or (rf - rc) < 0.1
         f["sin_especificidad_de_contexto"] = ro is None or rf is None or (rf - ro) < 0.1
+    if murio(exp, r):
+        f["murio"] = True
     return f
 
 
@@ -583,7 +597,7 @@ def resumen(prefijo="f3", semillas=(0, 1, 2, 3, 4)):
             for k, val in (f.get("fracasos") or {}).items():
                 if val is not None and k != "murio":
                     fr.setdefault(k, []).append(bool(val))
-        muertes = sum(1 for f in filas if (f.get("fracasos") or {}).get("murio"))
+        muertes = sum(1 for f in filas if murio(e.split("_")[0], f))
         out[e] = {"semillas": [f["semilla"] for f in filas],
                   "fracasos_por_regla (sobre los evaluables)": {k: f"{sum(v)}/{len(v)}" for k, v in fr.items()},
                   "murieron": f"{muertes}/{len(filas)}"}
@@ -635,7 +649,7 @@ def fase4_minima():
             _guardar(nombre, d)
 
 
-def fase4(semillas=(0, 1, 2), limite_cpu_s=540.0, nichos=2, epocas=200):
+def fase4(semillas=(0, 1, 2), limite_cpu_s=540.0, nichos=2, epocas=200, prefijo="f4"):
     """Corrida larga: NO lanzar sin coordinar el CPU. Población 32 por nicho, vidas de 10^4 pasos,
     épocas de 1000 pasos; barrido de la tasa de cambio y controles. Cada proceso trabaja hasta
     ~9 min de CPU y sale con la caché guardada; un lazo de shell lo relanza hasta terminar."""
@@ -643,9 +657,9 @@ def fase4(semillas=(0, 1, 2), limite_cpu_s=540.0, nichos=2, epocas=200):
     corridas = []
     for s in semillas:
         for r in TASAS_POR_VIDA:
-            corridas.append((f"f4_tasa{r:g}_s{s}", dict(tasa_cambio=r / 10_000, semilla=s)))
-        corridas.append((f"f4_aptitud_s{s}", dict(tasa_cambio=3 / 10_000, recompensa="aptitud", semilla=s)))
-        corridas.append((f"f4_baldwin_s{s}", dict(tasa_cambio=3 / 10_000, congelado=True, semilla=s)))
+            corridas.append((f"{prefijo}_tasa{r:g}_s{s}", dict(tasa_cambio=r / 10_000, semilla=s)))
+        corridas.append((f"{prefijo}_aptitud_s{s}", dict(tasa_cambio=3 / 10_000, recompensa="aptitud", semilla=s)))
+        corridas.append((f"{prefijo}_baldwin_s{s}", dict(tasa_cambio=3 / 10_000, congelado=True, semilla=s)))
     for nombre, extra in corridas:
         d = _hecho(nombre)
         if d is not None and len(d["serie"]) >= epocas:
@@ -661,6 +675,9 @@ def main():
     ap.add_argument("--exp", default="")
     ap.add_argument("--semillas", default="0,1,2,3,4")
     ap.add_argument("--prefijo", default="f3")
+    ap.add_argument("--nichos", type=int, default=2)
+    ap.add_argument("--epocas", type=int, default=200)
+    ap.add_argument("--prefijo4", default="f4")
     a = ap.parse_args()
     sem = tuple(int(x) for x in a.semillas.split(","))
     if a.cmd == "fase1":
@@ -674,12 +691,21 @@ def main():
     elif a.cmd == "fase3":
         exps = a.exp.split(",") if a.exp else list(EXPERIMENTOS)
         fase3(exps, sem, prefijo=a.prefijo)
+    elif a.cmd == "reevaluar":
+        for e in EXPERIMENTOS:
+            for s_ in sem:
+                nombre = f"{a.prefijo}_{e}_s{s_}"
+                d = _hecho(nombre)
+                if d is not None and e in CRITERIOS:
+                    d["fracasos"] = evaluar(e, d)
+                    _guardar(nombre, d)
+        resumen(a.prefijo, sem)
     elif a.cmd == "resumen":
         resumen(a.prefijo, sem)
     elif a.cmd == "fase4_minima":
         fase4_minima()
     elif a.cmd == "fase4":
-        listo = fase4(sem)
+        listo = fase4(sem, nichos=a.nichos, epocas=a.epocas, prefijo=a.prefijo4)
         raise SystemExit(0 if listo else 3)
     else:
         raise SystemExit(f"comando desconocido: {a.cmd}")
