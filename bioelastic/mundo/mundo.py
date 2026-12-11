@@ -249,6 +249,12 @@ class Mundo:
         """Corrupción latente: llega tarde (malestar)."""
         self.corrupcion_pendiente[i] = self.corrupcion_pendiente.get(i, 0.0) + corrupcion
 
+    def pagar(self, i: int, energia: float):
+        """El mundo paga energía (entra por la liquidación, con demora). Para los protocolos."""
+        with self.agentes[i].vit.escritura(self._llave) as v:
+            v.liq1 += energia
+        self.entrada += energia
+
     def mover_agente(self, i: int, fuente: int):
         self.agentes[i].fuente = int(fuente)
 

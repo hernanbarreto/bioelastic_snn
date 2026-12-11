@@ -147,8 +147,11 @@ class Pavlov:
     de tiempo genética (la demora que la preparación tolera: larga para firma -> malestar, corta
     para señal -> dolor): x_c(t) = max(lambda_c x_c(t-1), z(t)). P_c = Wa_c . x_c - inhibición
     estima la consecuencia futura descontada (TD con gamma_c = lambda_c). Adquisición excitatoria
-    independiente del contexto, escalada por la preparación y potenciada por la relevancia;
-    extinción inhibitoria conjuntiva estímulo x contexto (Milad y Quirk 2012)."""
+    independiente del contexto, escalada por la preparación y potenciada por la relevancia.
+    Extinción: una parte (gen ext_contexto) es inhibición nueva conjuntiva estímulo x contexto
+    (Milad y Quirk 2012: de ahí la renovación ABA) y el resto desaprende la asociación misma. Sin
+    esa parte, con refuerzo parcial (una firma inocua probada cerca de una tóxica) la excitación
+    sólo crece, y en un contexto nuevo la comida buena se vuelve aversiva."""
 
     MOD = np.array([0, 0, 0, 0, 1, 1, 2, 2])
 
@@ -189,7 +192,9 @@ class Pavlov:
             if d[c] > 0 and g.eta_pavlov > 0:
                 self.Wa[c] += g.eta_pavlov * ganancia * self.prep[c] * d[c] * x_ant[c]
             elif d[c] < 0 and g.eta_extincion > 0:
-                self.We[c] += g.eta_extincion * self.prep[c][:, None] * (-d[c]) * np.outer(x_ant[c], ctx)
+                dd = g.eta_extincion * self.prep[c] * (-d[c]) * x_ant[c]
+                self.We[c] += g.ext_contexto * np.outer(dd, ctx)
+                self.Wa[c] -= (1.0 - g.ext_contexto) * dd
         # saturación sináptica: con refuerzo parcial, adquisición e inhibición crecen juntas; el
         # techo las detiene y deja la diferencia (la selectividad)
         np.clip(self.Wa, 0.0, 1.5, out=self.Wa)

@@ -67,6 +67,11 @@ class Agente:
         self.firma_vista = np.full(K, -1)     # última firma recibida de cada fuente (memoria propia)
         self.K_actual = 0.0
         self._apuesta = None       # respuesta de la última apuesta (para saber si fue correcta)
+        # teorema del valor marginal (Charnov 1976; Hayden, Pearson y Platt 2011): ingreso reciente
+        # en cada fuente frente al ingreso medio del ambiente; se deja la fuente que rinde menos
+        self.tasa = np.full(K, np.nan)
+        self.tasa_global = 0.0
+        self.visita = 0
         self.accion = 0
         self.delta = 0.0
         self.x = np.zeros(self.n_in)
@@ -98,6 +103,7 @@ class Agente:
         # Sólo una respuesta correcta puede cobrarse: la ínsula predice (y aprende) el pago de una
         # transacción correcta con esa firma. Sin esto, los errores propios devalúan la fuente real.
         r_rap = 0.0
+        ingreso = 0.0
         if o.gusto.any():
             f_id = int(np.argmax(o.gusto))
             self.firma_vista[k] = f_id
@@ -107,6 +113,12 @@ class Agente:
                 kk = self.insula.probar(f)
                 D0 = self.homeo.D(it.E, it.ocupacion, it.C)
                 r_rap = min(D0 - self.homeo.D(it.E + kk, it.ocupacion, it.C), D0)
+                ingreso = max(kk, 0.0)
+        # ingreso de este paso en la fuente atendida (lo que la ínsula predice de lo cobrado)
+        if np.isnan(self.tasa[k]):
+            self.tasa[k] = self.tasa_global
+        self.tasa[k] += (ingreso - self.tasa[k]) / 30.0
+        self.tasa_global += (ingreso - self.tasa_global) / 300.0
         pK, real = self.insula.absorber(it.absorbido)
         p = self.prev
         Dp = self.homeo.D(p.E, p.ocupacion, p.C)
@@ -129,7 +141,11 @@ class Agente:
         self.gusto_traza = 0.5 * self.gusto_traza + o.gusto
         z = np.concatenate([np.minimum(self.gusto_traza, 1.0), o.senal, ctx])
         us = np.array([min(it.malestar * 3.0, 1.0), min(it.dolor / 0.1, 1.0)])
-        P = self.pavlov.paso(z, ctx, us, 1.0 + g.g_relevancia * self.s.exceso)
+        # la relevancia del propio evento (dolor, cambio brusco de los recursos) abre la plasticidad
+        # en el mismo paso: aprendizaje en un ensayo
+        S_ev = g.s_amenaza * (us[1] + self.integ) + g.s_r * abs(g.g_recompensa * r_h)
+        gan_pav = 1.0 + g.g_relevancia * max(0.0, S_ev - self.emo.umbral(g.s_umbral))
+        P = self.pavlov.paso(z, ctx, us, gan_pav)
         s.p_malestar, s.p_dolor = float(P[0]), float(P[1])
         # curiosidad: progreso de aprendizaje de la fuente atendida
         lp, err = self.curio.paso(k, prev_s, sim)
@@ -187,6 +203,10 @@ class Agente:
         if ol.max() > 0:
             b[1:K + 1] += g.innato_aprox * s.hambre * (ol - ol.mean()) / ol.max()
         b[1 + k] += g.innato_inercia
+        # valor marginal: con déficit, tras un rato en una fuente que rinde menos que el ambiente, irse
+        if self.tasa_global > 0:
+            peor = max(0.0, 1.0 - self.tasa[k] / self.tasa_global)
+            b[1 + k] -= (g.innato_inercia + g.innato_aprox) * s.hambre * min(1.0, self.visita / 20.0) * peor
         # apostar: fuente con formato pagante y pago a la vista, por déficit y valor de su firma;
         # sólo se responde lo que se sabe (confianza de la memoria o del modelo del mundo)
         aqui = o.formato[k] * float(o.ofertas[k] > 0)
@@ -233,6 +253,7 @@ class Agente:
         else:
             mx = np.flatnonzero(pred >= pred.max() - 1e-12)
             resp = int(mx[0] if len(mx) == 1 else mx[int(self.rng.integers(len(mx)))])
+        self.visita = self.visita + 1 if (a == 1 + k or a == 0 or a > self.K) else 0
         self.accion = a
         self._apuesta = resp if a == self.A_APOSTAR else None
         self.s = s

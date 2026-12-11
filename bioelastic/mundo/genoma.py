@@ -70,7 +70,8 @@ _GENES = [
     ("hebb", 0.001, 0.0, 0.02, 0.05),          # término hebbiano (Oja) de la capa oculta
     ("eta_insula", 0.5, 0.0, 1.5, 0.05),       # valor aprendido de cada firma (Livneh 2020)
     ("eta_pavlov", 0.5, 0.0, 1.5, 0.05),       # adquisición miedo/asco
-    ("eta_extincion", 0.15, 0.0, 1.0, 0.05),   # extinción (aprendizaje nuevo, dependiente del contexto)
+    ("eta_extincion", 0.15, 0.0, 1.0, 0.05),   # extinción
+    ("ext_contexto", 0.5, 0.0, 1.0, 0.05),     # parte de la extinción que es inhibición nueva ligada al contexto
     ("eta_pred", 0.15, 0.0, 1.0, 0.05),        # modelo del mundo (curiosidad)
     ("lam", 0.85, 0.0, 0.99, 0.05),            # traza de elegibilidad
     ("gamma", 0.97, 0.5, 0.995, 0.02),         # descuento
