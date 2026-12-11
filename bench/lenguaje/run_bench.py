@@ -5,7 +5,9 @@ Cada proceso: construye, calienta, mide 3 repeticiones de `pasos` en el propio p
 CPU de usuario de todos los hilos; también pared). Se agregan líneas JSON a
 results/lenguaje/crudo/<núcleo>.jsonl (una por proceso, con su ronda), así nada se pierde si se corta.
 
-python run_bench.py [--rondas 5] [--nucleos a,b,c] [--solo nombre1,nombre2]
+python run_bench.py [--rondas 5] [--nucleos a,b,c] [--solo nombre1,nombre2] [--un-hilo]
+  --un-hilo: sin las corridas de 2 hilos (no entran en la regla; con la máquina cargada su
+  escalado en pared no es interpretable y le quitan CPU a los otros agentes).
 """
 from __future__ import annotations
 
@@ -97,6 +99,7 @@ def main(argv):
     rondas = int(argv[argv.index("--rondas") + 1]) if "--rondas" in argv else 5
     kerns = argv[argv.index("--nucleos") + 1].split(",") if "--nucleos" in argv else ["a", "b", "c"]
     solo = argv[argv.index("--solo") + 1].split(",") if "--solo" in argv else None
+    un_hilo = "--un-hilo" in argv
     RAW.mkdir(parents=True, exist_ok=True)
     steps = calibrate(kerns)
     names = [n for n in _build.targets()] + ["numpy"]
@@ -109,7 +112,7 @@ def main(argv):
             items = []
             for n in names:
                 items.append((n, 1))
-                if kern != "c" and variant_of(n) in ("opt", "opt-unchecked"):
+                if not un_hilo and kern != "c" and variant_of(n) in ("opt", "opt-unchecked"):
                     items.append((n, 2))
             for r in range(rondas):
                 rng.shuffle(items)
