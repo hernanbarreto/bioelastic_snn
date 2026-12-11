@@ -15,8 +15,9 @@ Procedimiento (fijado antes de medir):
   2. Semillas 0 y 1 con el parche. Si en las dos todas las métricas dan exactamente lo mismo que
      sin el parche, la prueba no usa el mecanismo (el código es determinista por semilla).
   3. Si no, semillas 2-4 y la comparación de `exp_estabilidad.comparar` (caída media pareada por
-     semilla contra el desvío entre semillas). Cuentan la métrica principal y las que tienen
-     piso en `estabilidad_criterios.json` para esa prueba.
+     semilla contra el desvío entre semillas de main; hasta ceb9208, el mayor de los dos desvíos).
+     Cuentan la métrica principal y las que tienen piso en `estabilidad_criterios.json` para esa
+     prueba (las completas sin piso propio toman el de su par rápido, `PISO_DE`).
      También empeora una prueba si alguna semilla que con main pasa su piso de estabilidad
      (`estabilidad_criterios.json`) deja de pasarlo (agregado tras juicio_falla: la reversión de
      la semilla 0 pasa de 1.3 a 7.3 errores, sobre el piso de 6, y la caída media no superaba el
@@ -350,24 +351,14 @@ def _juzgar(X, base_et, et, modo, prueba, sem) -> dict:
     p = X._por_id()[prueba]
     fa = X.agregar(p, [X.cargar(base_et, modo, prueba, s) for s in sem])
     fb = X.agregar(p, [X.cargar(et, modo, prueba, s) for s in sem])
-    filas = X.comparar(dict(pruebas=[fa]), dict(pruebas=[fb]))
+    crit = X.criterios().get(modo, {}).get(prueba, {}) or X.criterios().get("rapido", {}).get(PISO_DE.get(prueba, ""), {})
+    filas = X.comparar(dict(pruebas=[fa]), dict(pruebas=[fb]), crit={prueba: crit})
     cuentan = _cuentan(X, prueba, modo)
     dec = [dict(metrica=f["metrica"], a=f["a"], b=f["b"], caida=f["caida"], ruido=f["ruido"], empeoro=f["empeoro"],
-                mejoro=f["mejoro"]) for f in filas if f["metrica"] in cuentan]
+                mejoro=f["mejoro"], cruza_piso=f.get("cruza_piso", [])) for f in filas if f["metrica"] in cuentan]
     otras = [dict(metrica=f["metrica"], a=f["a"], b=f["b"], caida=f["caida"], ruido=f["ruido"])
              for f in filas if f["metrica"] not in cuentan and (f["empeoro"] or f["mejoro"])]
-    # (b) una semilla que con main pasa su piso de estabilidad y sin el mecanismo no lo pasa también es
-    # empeorar, aunque la caída media no supere el desvío (el desvío de la ablación lo infla esa semilla)
-    crit = X.criterios().get(modo, {}).get(prueba, {}) or X.criterios().get("rapido", {}).get(PISO_DE.get(prueba, ""), {})
-    cruza = []
-    for met, piso in crit.get("piso", {}).items():
-        menor = met in p.menor_es_mejor
-        falla = lambda v: v is None or (v > piso if menor else v < piso)
-        for s in sem:
-            va = X.cargar(base_et, modo, prueba, s)["metricas"].get(met)
-            vb = X.cargar(et, modo, prueba, s)["metricas"].get(met)
-            if not falla(va) and falla(vb):
-                cruza.append(dict(metrica=met, semilla=s, a=va, b=vb, piso=piso))
+    cruza = [dict(metrica=d["metrica"], semillas=d["cruza_piso"]) for d in dec if d["cruza_piso"]]
     peor = any(d["empeoro"] for d in dec) or bool(cruza)
     return dict(estado="empeora" if peor else "no_empeora", semillas=len(sem), decide=dec, cruza_piso=cruza,
                 otras_marcadas=otras)
