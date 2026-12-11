@@ -6,7 +6,8 @@ pruebas para romperlo. Todo en casos no vistos y con >= 5 semillas.
              restricción reactiva y con el sostén dado por la pregunta.
   despues    la de ahora (consolidación por repetición, revisión por explicación,
              repetición de errores, modelo interno aprendido, confianza, búsqueda
-             reactiva). El sostén aprendido (`gate`) se mide aparte.
+             reactiva). El sostén aprendido (`gate`) se medía aparte: la compuerta se borró del
+             Thinker en la poda (agent/estabilidad7) y esos grupos ya no corren.
 
 Grupos (cada uno corre en <= 10 minutos en un núcleo):
   fallos        T4 sin currículo; bloques en orden inverso (f al final).
@@ -38,7 +39,7 @@ import exp_thinking_hard as H
 from bioelastic.thinker import Thinker
 
 ANTES = dict(consolidate="paciencia", replay=0, model="perfecto", confidence=False,
-             reactive=False, gate=False, replacing=False, credit="eslabon")
+             reactive=False, replacing=False, credit="eslabon")
 DESPUES: dict = {}
 SEEDS = (0, 1, 2, 3, 4)
 TASKS = (0, 1, 2, 3, 4, 5, 6)
@@ -225,7 +226,7 @@ def main():
             blocks(log, label, W, kw, reverse=True)
             c5_single(log, label, W, dict(kw, gate=True), test="C5 transitiva sola, sostén aprendido")
         if group == "sosten":
-            for label, kw in (("sostén dado (probe)", dict(gate=False)), ("sostén aprendido", dict(gate=True))):
+            for label, kw in (("sostén dado (probe)", {}), ("sostén aprendido", dict(gate=True))):
                 c5_single(log, label, W, kw)
             c5_single(log, "sostén aprendido", W, dict(gate=True), n=6000, test="C5 transitiva sola, 6000 episodios")
             mixed(log, "sostén aprendido", W, dict(gate=True))

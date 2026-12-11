@@ -14,13 +14,12 @@ Piezas:
     vez la recuperación es conjuntiva (gana lo ligado a más claves): ligadura de roles.
   * Habla interna: lo que la red se dice vuelve a entrar por el mismo canal que la
     percepción. Por eso lo aprendido sobre la percepción sirve para encadenar.
-  * Compuerta de la memoria de trabajo (`gate`, como PBWM: O'Reilly y Frank, 2006). La
-    pregunta llega como una secuencia de ítems; para cada uno el control elige ENFOCAR
-    (sumarlo al foco) o SOSTENER (guardarlo aparte). Nadie le dice cuál es el término a
-    sostener: la compuerta se aprende con la misma señal que el resto del control. El
-    controlador no ve qué se sostiene: sólo si el foco o el recuerdo coinciden con eso
-    (detección de coincidencia). Sin `gate`, lo que se sostiene lo da la pregunta
-    (`probe`), como en la versión anterior.
+  * Lo que se sostiene lo da la pregunta (`probe`). El controlador no ve qué se sostiene: sólo si
+    el foco o el recuerdo coinciden con eso (detección de coincidencia). (La compuerta aprendida
+    de la memoria de trabajo, `gate`, como PBWM, se borró en la poda, agent/estabilidad7: encendida
+    en la red única, la transitiva de 7 caía de 0.978 a 0.436; ENFOCAR y SOSTENER conservan su
+    número de acción para no cambiar el estado del control. Con ella, Harlow con símbolos daba
+    0.70-0.82; sin ella da 0.0, regresión conocida desde 2580101: ver el README.)
   * Control aprendido. En cada paso interno elige:
         DECIR    responder con su conocimiento de largo plazo sobre el contenido
         COPIAR   responder con lo recordado
@@ -233,7 +232,7 @@ import numpy as np
 from .metacog import SurpriseTracker
 from .network import BioElasticNet
 
-SAY, COPY, FOLLOW, SPEAK, EMIT, JUDGE, FOCUS, HOLD = range(8)
+SAY, COPY, FOLLOW, SPEAK, EMIT, JUDGE, FOCUS, HOLD = range(8)   # (FOCUS y HOLD: de la compuerta borrada)
 BACK = 8                                   # sólo con `back` (no cambia nada sin la opción)
 RETURN = 9                                 # sólo con `serial` (volver al principio de la oración)
 _GLANCE = 10                               # con `serial`: DECIR sobre la palabra a otra distancia del ancla
@@ -242,7 +241,6 @@ _ALL_NAMES = ACTION_NAMES + ("retroceder", "volver")
 _N_ACTIONS = len(ACTION_NAMES)
 _INTERNAL = (FOLLOW, SPEAK, BACK, RETURN)
 _MOVES = (FOLLOW, BACK, RETURN)
-_GATE = np.array([FOCUS, HOLD])
 _NONE = (np.empty(0, dtype=np.int64), np.empty(0, dtype=np.float32))
 # reglas de crédito de las tareas de elección (ver `ablate`)
 _ABLATIONS = ("juicio_falla", "horizonte", "sustituir", "seguir", "cerrar")
@@ -490,7 +488,7 @@ class Thinker:
                  say_sure: float = 0.7, branch: float = 0.0, reliability: float = 3.0,
                  protect: bool = True, patience: int = 3, hindsight: bool = True,
                  consolidate: str = "explicacion", capture: int = 2,
-                 replay: int = 2, replay_size: int = 32, replay_gain: bool = True, gate: bool = False,
+                 replay: int = 2, replay_size: int = 32, replay_gain: bool = True,
                  model: str = "aprendido", confidence: bool = True, reactive: bool = True,
                  replacing: bool = True,
                  decay: float = 1e-2, mixed: bool | str = "solo", clock: bool = False,
@@ -580,7 +578,6 @@ class Thinker:
         self._trust = 1.0                      # certeza de lo que usó la última respuesta
         self._reg_cert = 1.0                   # certeza de lo que escribió los registros
         self._cached = None                    # búsqueda retrospectiva ya hecha para esta respuesta
-        self.gate = bool(gate)
         self.model = str(model)                # "aprendido" (SelfModel) o "perfecto" (ejecuta la red)
         self.confidence = bool(confidence)     # el control ve la confianza del modelo interno
         # `ablate`: apaga reglas de crédito, sólo para las pruebas causales (ver `_ABLATIONS` y el docstring)
@@ -660,10 +657,9 @@ class Thinker:
         self.o_sreg = o; o += 2 * self.R
         self.o_clock = o; o += (self.max_steps + 1) if self.clock else 0
         self.o_look = o; o += 2 if self.lookahead else 0
-        # compuerta: [es compuerta] ¿foco vacío? ¿sostén vacío? | sostén: nada / 1.er ítem / posterior
-        self.o_gate = o; o += 8 if self.gate else 0
         self.o_conf = o; o += 4 if self.confidence else 0   # confianza: ¿juicio fiable? ¿conocimiento fiable?
-        # respuesta y recompensa previas (`prev_io`): 5 para el foco y 5 para el ítem de la compuerta
+        # respuesta y recompensa previas (`prev_io`): 5 para el foco (y 5 que usaba el ítem de la
+        # compuerta borrada: se conservan para no cambiar el estado ni el azar inicial)
         self.prev_io = prev_io if prev_io == "separado" else bool(prev_io)
         self.o_prev = o; o += 10 if self.prev_io else 0
         # predecesores: nada / uno / varios (`back`), ¿es lo sostenido?, ¿la consulta falló?
@@ -1237,8 +1233,6 @@ class Thinker:
         if hold:
             idx.append(self.o_match + int(any(t in hold for t in focus)))
             idx.append(self.o_match + 2 + int(best in hold))
-        if self.gate:                                      # qué ítem de la pregunta se sostuvo
-            idx.append(self.o_gate + 5 + (0 if not hold else 1 + min(getattr(hold, "origin", 0), 1)))
         if self.prev_io:
             idx += [self.o_prev + i for i in self._prev_code(focus, prev)]
         seen = self.back is True and back is not None and (self._back_auto or last == BACK)
@@ -1299,22 +1293,6 @@ class Thinker:
             keep &= (i < lo) | (i >= hi)
         idx = s[0][keep]
         return idx, np.full(len(idx), 1.0 / np.sqrt(len(idx)), dtype=np.float32)
-
-    def _gate_state(self, cue, last, focus, hold, item=(), prev=None):
-        """Estado de la compuerta ante un ítem de la pregunta: la consigna, qué hizo con el
-        ítem anterior (copia eferente) y si el foco y el sostén están ocupados. No ve el ítem
-        (con `prev_io`, sólo si coincide con la última respuesta)."""
-        idx = [0, self.o_cue + cue, self.o_last + last + 1, self.o_gate,
-               self.o_gate + 1 + int(bool(focus)), self.o_gate + 3 + int(bool(hold))]
-        if self.prev_io:
-            idx += [self.o_prev + 5 + i for i in self._prev_code(item, prev)]
-        return self._finish_state(idx, cue)
-
-    @staticmethod
-    def _gated(a, item, focus, hold, i=0):
-        if a == FOCUS:
-            return tuple(focus) + tuple(t for t in item if t not in focus), hold
-        return focus, _held(item, i)
 
     def _allowed(self, clock, focus=None, events=None, cue=None):
         """Acciones posibles. En modo serial, el puntero no sigue pasado el final ni retrocede o
@@ -1753,9 +1731,9 @@ class Thinker:
 
     def _path_premises(self, path, ep):
         """Lo que el modelo interno daba por establecido en cada consulta de un camino de la búsqueda
-        sobre un episodio guardado: [(contenido, clave, salida)]. None con compuerta o en modo serial."""
+        sobre un episodio guardado: [(contenido, clave, salida)]. None en modo serial."""
         items, cue, reg, given, events = ep
-        if self.gate or isinstance(items[0], _Ptr):
+        if isinstance(items[0], _Ptr):
             return None
         rec = (lambda f: _recall_events(events, f)) if self.fast is not None else (lambda f: _NONE)  # noqa: E731
         focus = items[0]
@@ -1881,12 +1859,11 @@ class Thinker:
                 self._sent = []
 
     def answer(self, tokens, cue: int = 0, explore: bool = False, probe=None,
-               certainty: float = 1.0, extra=()) -> int:
+               certainty: float = 1.0) -> int:
         """Percibe la pregunta, piensa los pasos que decida y responde. Devuelve el símbolo
         (-1 = nada). `probe`: un segundo término de la pregunta (p. ej. Y en «¿X > Y?»).
-        Sin compuerta, es lo que se sostiene; con compuerta, es un ítem más de la pregunta
-        y la red decide qué hacer con él. `certainty`: con qué certeza se percibió la
-        pregunta (ver `doubt`). `extra`: más ítems de la pregunta (sólo con compuerta)."""
+        Es lo que se sostiene. `certainty`: con qué certeza se percibió la pregunta (ver
+        `doubt`)."""
         used = []                                             # certeza de lo recuperado que se usó
         if self._start:
             self._start = False
@@ -1895,27 +1872,13 @@ class Thinker:
         # modo serial sin pregunta: la pregunta es el puntero sobre la oración leída
         items = [self._serial_focus() if (self.serial and tokens is None) else self._tok(tokens)]
         self._ser_ep = isinstance(items[0], _Ptr)          # esta respuesta es serial (sobre el ancla)
-        if probe is not None and self.gate:
-            items.append(self._tok(probe))
-        if self.gate:
-            items += [self._tok(e) for e in extra]
-        given = frozenset() if self.gate else frozenset(self._tok(probe))
+        given = frozenset(self._tok(probe))
         self._prev_wx = self._wx
         prev = self._prev if self.prev_io else None
         self._q = (_items(tuple(items), prev) if self.prev_io else tuple(items), cue, self.reg.copy(), given)
         self._path = []; self._consults = []; self._couts = []
         last = -1
-        if self.gate:                                         # compuerta de la memoria de trabajo
-            focus, hold = (), frozenset()
-            for i, it in enumerate(items):
-                s_idx, s_val = self._gate_state(cue, last, focus, hold, it, prev)
-                a = self._decide(s_idx, s_val, _GATE, explore)
-                self.decisions[a] += 1
-                self._path.append(a)
-                focus, hold = self._gated(a, it, focus, hold, i)
-                last = a
-        else:
-            focus, hold = items[0], given
+        focus, hold = items[0], given
         recall = self._recall(focus)
         bk = self._recall_back(focus) if self.back else None
         if self.cogmap:                                       # completitud del mapa (no cambia al pensar)
@@ -2131,7 +2094,7 @@ class Thinker:
                     last = SAY; refresh = True
                 n_think = sum(1 for a in self._path if a not in (FOCUS, HOLD))
                 if self.credit == "percepcion" and wrong and (n_think > 1 or last != SAY):
-                    focus0 = self._q[0][0] if not self.gate else ()
+                    focus0 = self._q[0][0]
                     self._cf = self._content(focus0, reg=self._q[2])
                     last = SAY; refresh = True
                 elif self.credit in ("eslabon", "estricto") and wrong and self._consults:
@@ -2458,9 +2421,9 @@ class Thinker:
 
     def _situation(self, ep, prev: bool = True):
         """La situación de un episodio guardado: contenido, consigna, sostén, memoria del episodio y (con
-        `prev`) la respuesta previa. None con compuerta o en modo serial."""
+        `prev`) la respuesta previa. None en modo serial."""
         items, cue, reg, given, events = ep
-        if isinstance(items[0], _Ptr) or self.gate:
+        if isinstance(items[0], _Ptr):
             return None
         return (_key(self._content(items[0], reg=reg)), cue, given, events,
                 getattr(items, "prev", None) if prev else None)
@@ -2546,9 +2509,9 @@ class Thinker:
         debajo de `floor` no se siguen). Es el valor de la política en ese episodio: su ganancia de
         repetir (Mattar y Daw, 2018) es 1 menos esto. Con varios caminos equivalentes (en C1, DECIR
         f(v) o HABLAR y EMITIR), la masa de todos cuenta: exigir uno solo hacía competir las
-        imitaciones de los dos y la repetición no terminaba nunca. None con compuerta o en modo serial."""
+        imitaciones de los dos y la repetición no terminaba nunca. None en modo serial."""
         items, cue, reg, given, events = start
-        if self.gate or isinstance(items[0], _Ptr):
+        if isinstance(items[0], _Ptr):
             return None
         prev = getattr(items, "prev", None)
         rec = (lambda f: _recall_events(events, f)) if self.fast is not None else (lambda f: _NONE)  # noqa: E731
@@ -2662,11 +2625,8 @@ class Thinker:
         tie = itertools.count()
         # nodo: (costo, desempate, tipo, foco, sostén, recuerdo, última, reloj/ítem, camino,
         # focos ya recorridos en el camino)
-        if self.gate:
-            heap = [(0.0, next(tie), "g", (), frozenset(), None, -1, 0, [], frozenset())]
-        else:
-            f0 = items[0]
-            heap = [(0.0, next(tie), "t", f0, given, rec(f0), -1, 0, [], frozenset([_fkey(f0)]))]
+        f0 = items[0]
+        heap = [(0.0, next(tie), "t", f0, given, rec(f0), -1, 0, [], frozenset([_fkey(f0)]))]
         n = 0
         closed: dict = {}                                  # (estado, foco, sostén) expandido -> menor reloj
         while heap and n < self.budget:
@@ -2690,19 +2650,6 @@ class Thinker:
                         continue
                     closed[node] = min(clock, closed.get(node, clock))
             n += 1; self.expanded += 1
-            if kind == "g":                                # compuerta del ítem `clock`
-                s = self._gate_state(cue, last, focus, hold, items[clock], prev)
-                q = (1.0 - self.epsilon) * self._policy(*s, _GATE) + self.epsilon / 2
-                for k, a in enumerate(_GATE):
-                    a = int(a)
-                    f, h = self._gated(a, items[clock], focus, hold, clock)
-                    step = path + [(s, _GATE, a)]
-                    cst = cost - float(np.log(q[k]))
-                    if clock + 1 < len(items):
-                        heapq.heappush(heap, (cst, next(tie), "g", f, h, None, a, clock + 1, step, seen))
-                    else:
-                        heapq.heappush(heap, (cst, next(tie), "t", f, h, rec(f), a, 0, step, seen | {_fkey(f)}))
-                continue
             allowed = self._allowed(clock, focus, events, cue)
             q = (1.0 - self.epsilon) * self._policy(*s, allowed) + self.epsilon / len(allowed)
             c = self._content(focus, reg=reg)
@@ -2756,18 +2703,7 @@ class Thinker:
 
     def _search_bfs(self, target, items, cue, reg, given, rec, over, refute=False, prev=None,
                     rbk=lambda f: None, mapc=None, events=()):
-        if self.gate:                                       # la compuerta, enumerada
-            roots = [((), frozenset(), -1, [])]
-            for i, it in enumerate(items):
-                nxt = []
-                for focus, hold, last, path in roots:
-                    s = self._gate_state(cue, last, focus, hold, it, prev)
-                    for a in _GATE:
-                        f, h = self._gated(int(a), it, focus, hold, i)
-                        nxt.append((f, h, int(a), path + [(s, _GATE, int(a))]))
-                roots = nxt
-        else:
-            roots = [(items[0], given, -1, [])]
+        roots = [(items[0], given, -1, [])]
         frontier = [(f, h, rec(f), last, path) for f, h, last, path in roots]
         for clock in range(self.max_steps + 1):
             nxt = []; found = []
@@ -2824,7 +2760,7 @@ class Thinker:
         situaciones que su estado no distingue (cadenas de 1 y 2 saltos), y aprenderlas de una sola vez lo
         haría oscilar entre explicaciones incompatibles. (Sólo el primer paso cuenta para abrir franjas.)"""
         sit = self._sit
-        if "seguir" in self.ablate or sit is None or self._ser_ep or self.gate:
+        if "seguir" in self.ablate or sit is None or self._ser_ep:
             return
         last = self._sit_expl.get(sit)
         self._sit_expl[sit] = int(target)
@@ -2969,8 +2905,6 @@ class Thinker:
         """Registro de contingencia para el juicio: en cada estado del juicio por el que pasó la respuesta
         (el de la situación planteada y el de la última decisión), qué objetivo tuvo cada pregunta (el
         último). Se anota en todos los ensayos, no sólo en los errores sin explicar."""
-        if self.gate:
-            return
         q = (_key(self._content(self._q[0][0], reg=self._q[2])), self._q[3])
         for st in {id(x): x for x in (getattr(self, "_ls", None), getattr(self, "_fs", None)) if x is not None}.values():
             self._jctx.setdefault((cue, self._base(st)[0].tobytes()), {})[q] = int(target)

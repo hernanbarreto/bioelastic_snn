@@ -141,9 +141,8 @@ def harlow_problem(net, rng, objs, T=6, mode="objeto", perceive=True, cue=0, exp
         if net.fast is not None:
             mem.append(net._best(net.fast.recall(tuple(q))) == want)
         if split:
-            out = net.answer(q[0], cue=cue, explore=explore, probe=q[1], extra=tuple((x,) for x in q[2:]))
-        else:
-            out = net.answer(tuple(q), cue=cue, explore=explore)
+            raise SystemExit("la compuerta de la memoria de trabajo (`gate`) se borró del Thinker en la poda (agent/estabilidad7): los objetos ya no pueden llegar como ítems separados")
+        out = net.answer(tuple(q), cue=cue, explore=explore)
         hit.append(out == y)
         best.append(out == want)
         if learn:
@@ -382,6 +381,8 @@ HEADER = ["prueba", "sistema", "tramo", "medida", "media", "desvio", "semillas"]
 
 
 def make_base(**over):
+    if "gate" in over:
+        raise SystemExit("la compuerta de la memoria de trabajo (`gate`) se borró del Thinker en la poda (agent/estabilidad7): este grupo midió la red con compuerta; sus resultados quedan en results/")
     def make(seed, n):
         kw = dict(BASE); kw.update(over)
         return Thinker(n, seed=seed, **kw)
