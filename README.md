@@ -288,6 +288,39 @@ flowchart TB
 | `agent/sueno` | Sueño que hace algo que la vigilia no hace, sobre el escenario CD de la red actual: A despierto, B bloque con la evaluación a distancia fija del sueño, C con escalado selectivo, D con liberación por evocación espaciada, E con desaprendizaje desde ruido. Más una tarea de regla oculta tipo Wagner. | `slow_old` no supera a A + 0.05 con `all` ≥ A y p99 ≤ 2× A; o C, D y E no suman sobre B; o el insight no difiere del control despierto. Si falla, el sueño de la red actual se borra. |
 | `agent/estabilidad7` | Poda por ablación de la red actual, que queda como **vara de comparación**. | Ver la sección de la poda. |
 
+### Lenguaje de la red nueva: Rust (11 de diciembre, `agent/lenguaje`)
+
+Pedido de Hernán: un lenguaje compilado elegido por el mejor equilibrio entre energía y velocidad,
+contando el camino a GPU. La regla se fijó y se commiteó antes de escribir código
+(`results/lenguaje/regla_decision.json`): si un lenguaje supera a los demás por más del 15 %, gana;
+si no, decide un puntaje cualitativo fijado de antemano.
+
+| Núcleo | C | C++ | Rust | Brecha con numpy |
+|---|---|---|---|---|
+| a, red de dos compartimentos por eventos | 637 µs | 712 µs | 617 µs | de 12.5× en tamaño chico a 1.3× a N=10⁵ |
+| b, sinapsis dispersas con 3 factores | 3787 µs | 3903 µs | 4236 µs | de 9 a 11× |
+| c, mundo digital | 42.7 µs | 42.2 µs | 53.3 µs | de 12 a 83× |
+
+- Las implementaciones son bit a bit iguales entre lenguajes, con 271 tests.
+- La VM no tiene contadores de energía (RAPL) ni de hardware (PMU), así que se usaron tiempo de CPU
+  e instrucciones.
+- En velocidad hay empate técnico: ninguno supera a los demás por más del 15 %. Decidió el puntaje
+  fijado de antemano: Rust 4.0, C++ 3.5, C 3.1. Pesaron la seguridad de memoria, para una red que
+  corre días sin parar, y la integración.
+- **Hallazgo principal:** el cuello de botella no es el lenguaje sino la memoria y el orden de los
+  datos. La versión optimizada gana hasta 2.3× sobre la idiomática en todos los lenguajes.
+- **Matiz:** Rust estrictamente seguro queda 13–15 % detrás. La versión rápida usa `unsafe` acotado
+  al reparto entre hilos. En el mundo, Rust es 25 % más lento por el control de límites.
+- **Migración, en orden:**
+  1. el núcleo de la neurona de dos compartimentos en Rust, expuesto con `extern "C"`;
+  2. sinapsis, poda, crecimiento y sueño;
+  3. columna, tálamo e hipocampo.
+
+  El mundo, la orquestación y la evolución siguen en Python mientras no sean el cuello de botella.
+- **GPU:** el azar es por contador y cada hilo es dueño de un rango de neuronas, así que el diseño
+  ya es portable. Primero kernels CUDA C++ cargados desde Rust; después, Rust nativo cuando madure.
+- **Pendiente:** el escalado a 2 hilos no se pudo medir con la máquina cargada.
+
 ### Qué pasa con la red actual
 
 Sigue como vara. Una pieza nueva reemplaza a una vieja solo cuando le gana en la batería de
