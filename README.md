@@ -185,6 +185,46 @@ experiencia subjetiva.
       consolidado.
   - **Al despertar:** evocación espaciada. Un episodio se libera del índice solo tras dos
     evocaciones exitosas separadas por un sueño.
+- **Resultado en la red actual (`agent/sueno`, 11 de diciembre): el sueño se borró de `Cortex`.**
+  Criterios fijados antes de medir en `experiments/sueno_criterios.json`; validación, pares
+  por semilla, `slow_old` promediado en 4 puntos del último ciclo (`results/sueno/informe.json`).
+  - **Artefacto de f5.** El +0.09 no se reproduce en main. En CD, A despierto da 0.838; el bloque
+    B a distancia fija del sueño, 0.826; el bloque como en f5, 0.849. Justo después de dormir el
+    lento baja: 0.843 antes, 0.813 después.
+  - **Piezas en CD** (presupuesto completo): escalado selectivo en lazo cerrado (C) 0.840, más
+    repaso priorizado, evocación y liberación (D) 0.838, más REM (E) 0.830. Ninguna llega a
+    A + 0.05, y D y E no suman sobre la anterior.
+  - **Escenarios con margen.**
+    - CD con repaso reducido y eficiencia no discriminan: con menos repaso, A retiene igual o
+      mejor lo viejo (0.867 con 1/4), por encima del conjunto.
+    - chainF con 1/16 del repaso (conjunto 0.754, A 0.608): ninguna pieza cierra el 30 % de la
+      brecha en las 3 semillas. C da +0.114 en promedio ([−0.027, +0.257, +0.112]), pero el
+      placebo E − D, que solo cambia la secuencia aleatoria porque el REM no encontró ni un
+      espurio, da +0.05 a +0.135 en las 3. El ruido del escenario es de ±0.13.
+      Como descripción, sin cambiar el criterio, se agregaron 5 semillas de A, B y C. Con 8
+      semillas, C le gana a A en el lento por +0.078 (6 de 8 semillas) y a B por +0.053
+      (6 de 8), pero la red completa solo mejora +0.015 en lo viejo y pierde 0.007 en `all`.
+      Es la única pieza con un indicio, y hay que volver a medirla en la red nueva.
+    - Cambio de etiqueta y renombre: A ya está en el techo (0.93 a los 200 pasos, sin daño a los
+      vecinos), y ninguna pieza lo mejora.
+    - Regla oculta tipo Wagner, con la clave calibrada sin sueño: 0 de 20 semillas adoptan el
+      atajo, despiertas o con cualquier sueño. La clave se aprende de una vez con la regla delta
+      (intensidad 0.2: 0.70; 0.3: 1.00) o no se aprende (0.1: 0.05); no hay franja implícita.
+    - El desaprendizaje de Hopfield no tiene sobre qué actuar: la relajación desde ruido cayó
+      siempre en un episodio verdadero (0 espurios en 1344 sueños).
+  - **Causa.** La red actual esquiva el olvido con ingeniería: el error asimétrico `ace` y el
+    almacén parejo por clase. Así no hay sesgo hacia lo reciente (cada salida dispara entre
+    0.105 y 0.136 contra 0.125). Lo que queda es la frontera pulóver/abrigo y remera/camisa,
+    que es la misma del entrenamiento conjunto. El sueño biológico resuelve un problema que
+    esta red tapó por otro camino.
+  - **Lección para la red nueva.** Todo el sueño probado era repaso supervisado más escalado, y
+    ninguna pieza aprende por correlación. El insight necesita conocimiento implícito previo
+    ([Verleger et al. 2013](https://doi.org/10.2478/v10053-008-0143-8): el sueño profundo actúa sobre quienes ya habían adquirido la regularidad de forma implícita), que es aprendizaje no
+    supervisado de correlaciones; la regla delta no lo da, porque una clave redundante no deja
+    error que corregir. En la red de `agent/dendritas`, el período fuera de línea tiene que
+    incluir plasticidad hebbiana o por ráfagas sin etiqueta sobre lo repasado. Las piezas
+    quedan en `bioelastic/sueno.py` como funciones independientes. El requisito está en
+    `sueno.faltantes` y `sueno.aprende_por_correlacion`, con su test.
 
 **8. Mente igual, interfaces distintas** (decisión de Hernán, 10 de diciembre).
 - Los sentidos y los órganos son la interfaz de un cerebro con el mundo **físico**:
@@ -233,6 +273,13 @@ negativo queda registrado abajo con su causa.
 | 10 dic | Compuerta `gate` encendida por defecto | La transitiva_7 cae de 0.978 a 0.436 en las 5 semillas | Cambia cómo entran las elecciones en todo el Thinker; se borra del código |
 | 10 dic | Prueba de Harlow (aprender a aprender) | Da 0.0 desde 2580101 | Se midió sin compuerta: los dos objetos llegan juntos al foco y EMITIR solo responde con uno. Queda como regresión conocida y como guarda en la batería |
 | 11 dic | Sueño en bloque de la red actual | El +0.09 de f5 no se reproduce en main; justo después de dormir, el sistema lento baja | f5 se midió con una versión vieja de la red, y el escenario CD ya está en el techo del entrenamiento conjunto |
+| 11 dic | Sueño con presupuesto de repaso reducido y eficiencia (CD, `agent/sueno`) | No discriminan. Con menos repaso, A retiene igual o mejor lo viejo: `slow_old` en el ciclo 0.838 (repaso completo), 0.856 (1/2), 0.867 (1/4) y 0.859 (1/8). El conjunto queda por debajo de A: 0.814, 0.800 y 0.782 | Con `ace` la vigilia no deprime lo viejo, así que no hay olvido que consolidar. El lento no está sesgado hacia lo reciente: cada salida dispara entre 0.105 y 0.136 contra 0.125. Los errores son la frontera pulóver/abrigo y remera/camisa. El repaso equilibra esa frontera a favor de lo nuevo |
+| 11 dic | Desaprendizaje desde ruido (Hopfield 1983) en el almacén (`agent/sueno`) | Se descarta en esta red | La relajación desde ruido cae siempre en un episodio verdadero (coseno ≥ 0.9; 0 espurios de 56): la memoria de prototipos no tiene atractores espurios sobre los que actuar |
+| 11 dic | Piezas del sueño C, D y E en CD (`agent/sueno`) | `slow_old` en el ciclo: A 0.838, B 0.826, C 0.840, D 0.838, E 0.830; ninguna llega a A + 0.05 ni suma sobre la anterior | CD está en el techo del entrenamiento conjunto: no hay olvido que consolidar |
+| 11 dic | Sueño en chainF con 1/16 del repaso (`agent/sueno`) | Ninguna pieza cierra el 30 % de la brecha con el conjunto en las 3 semillas (C +0.114 en promedio, −0.027 en una) | Dentro del ruido: el placebo E − D, que solo cambia la secuencia aleatoria, da hasta +0.135 |
+| 11 dic | Cambio de etiqueta y renombre con sueño (`agent/sueno`) | Ninguna pieza mejora a A | A ya está en el techo: 0.93 a los 200 pasos, sin daño a los vecinos |
+| 11 dic | Regla oculta tipo Wagner (`agent/sueno`) | 0 de 20 semillas adoptan el atajo, despiertas o dormidas | La clave se aprende de una vez con la regla delta o no se aprende: no hay conocimiento implícito que el sueño pueda cruzar, y ninguna pieza aprende por correlación |
+| 11 dic | Sueño de `Cortex` | Se borra: ninguna pieza cumplió su criterio en ningún escenario | La red esquiva el olvido con `ace` y el almacén parejo. Las piezas quedan en `bioelastic/sueno.py` para la red nueva, que debe sumar plasticidad sin etiqueta |
 | 11 dic | Profundidad de la red actual | Cada área pierde información: V1 88.1, V2 85.6, V3 77.3 en 5 semillas | Punto de partida del experimento `agent/dendritas` |
 | 11 dic | Cierre del anillo con preguntas de aprendizaje (`cogmap`) | La red única da cierre 0.0 con y sin `cogmap` (100 bloques, semilla 0, idénticos bit a bit); el README daba 1.00 | El 1.00 se midió con `cogmap` + neuromoduladores (borrados en la orquesta) y la configuración previa a la red única; con la orquesta, la franja de `cogmap` no se abre (en 100 bloques se abren `back` y `prev_io`). Sin bisección todavía |
 | 11 dic | Regla de ráfagas sin compuerta postsináptica | No resuelve la paridad de 4 bits | Las neuronas saturadas siguen aprendiendo; se corrige con una SST local que deriva el apical según la tasa propia |
@@ -291,7 +338,7 @@ flowchart TB
 | `agent/dendritas` | Con neuronas de dos compartimentos y plasticidad por ráfaga, ¿la tercera capa suma con aprendizaje local y online? Fases: reproducir la falla actual, implementar, XOR y paridad, Fashion con 5 semillas, y después sin etiquetas. | 3 capas no superan a 1 por más que el desvío en las 5 semillas, o no superan al reservorio, o dependen de ajuste fino. |
 | `agent/mundo` | Mundo digital sin cuerpo físico: la energía de cómputo baja con cada spike y cada cambio de sinapsis, y el mundo paga por predecir bien y responder útil. Hay fuentes que parecen informativas y no pagan, datos engañosos que pagan al principio y dañan después, señales de pérdida, competidores, contextos, una fuente de ruido y una tasa de cambio ajustable. Señales internas como tercer factor. Evolución de genomas con desafíos que coevolucionan. | Torpor, persistencia de la comida falsa, sin renovación del miedo, quedarse en el ruido, plasticidad que evoluciona a 0, estancamiento. |
 | `agent/mundo` (resultados, 11 dic) | Fase 3, semillas 0 a 4, con criterios fijados antes: saciedad, aprender a desconfiar de la fuente falsa en 2–24 encuentros, Garcia-Koelling selectivo en 5/5, miedo en un ensayo con renovación por contexto (0.22–0.25 en A, 0 en B) y curiosidad que no cae en el ruido. La red guiada solo por sorpresa pasa 0.59–0.74 del tiempo en ruido. Fase 4 reducida, semilla 0, en marcha. | No pasaron: la consolidación retroactiva, con evidencia débil; la supresión de la conducta por dolor; y la alostasis, que quedó como no demostrada. Ver el registro negativo. |
-| `agent/sueno` | Sueño que hace algo que la vigilia no hace, sobre el escenario CD de la red actual: A despierto, B bloque con la evaluación a distancia fija del sueño, C con escalado selectivo, D con liberación por evocación espaciada, E con desaprendizaje desde ruido. Más una tarea de regla oculta tipo Wagner. | `slow_old` no supera a A + 0.05 con `all` ≥ A y p99 ≤ 2× A; o C, D y E no suman sobre B; o el insight no difiere del control despierto. Si falla, el sueño de la red actual se borra. |
+| `agent/sueno` | Sueño que hace algo que la vigilia no hace, sobre el escenario CD de la red actual: A despierto, B bloque con la evaluación a distancia fija del sueño, C con escalado selectivo, D con liberación por evocación espaciada, E con desaprendizaje desde ruido. Más una tarea de regla oculta tipo Wagner. | `slow_old` no supera a A + 0.05 con `all` ≥ A y p99 ≤ 2× A; o C, D y E no suman sobre B; o el insight no difiere del control despierto. Si falla, el sueño de la red actual se borra. **Resultado (11 dic): falló.** Ninguna pieza cumplió su criterio en CD, chainF, cambio de etiqueta ni la regla oculta; el sueño se borró de `Cortex` (ver el punto 7). |
 | `agent/estabilidad7` | Poda por ablación de la red actual, que queda como **vara de comparación**. | Ver la sección de la poda. |
 
 ### Lenguaje de la red nueva: Rust (11 de diciembre, `agent/lenguaje`)
@@ -373,7 +420,8 @@ flowchart LR
 | Ligadura rápida tipo cabeza de inducción | `FastMemory` (por eventos, conjuntiva) | hecho |
 | Láminas 6 y 1 (predicción descendente) | `predictive` de `FeatureArea`, `feedback` de `Cortex` | opción; no hace que la profundidad sume |
 | Cingulado anterior (detección del propio error), ACh/NE | `Cortex.signals()`, `metacog` (`metacog.py`), compuerta de fiabilidad (`posterior.py`) | opción; medido |
-| Consolidación en sueño, reconsolidación, esquemas, causas latentes | opciones de `Cortex`, `BioElasticNet` y `Readout` | opción; medido |
+| Reconsolidación, esquemas, causas latentes | opciones de `Cortex`, `BioElasticNet` y `Readout` | opción; medido |
+| Consolidación en sueño | `bioelastic/sueno.py` (funciones; ya no están en `Cortex`) | borrado de la red el 11 de diciembre (`agent/sueno`) |
 | Aprender a aprender (prefrontal como meta-RL) | `prev_io` del Thinker, `MetaThinker` | hecho (ver resultados) |
 | Mapa cognitivo recorrible en ambos sentidos | `back` del Thinker | hecho (opción); ya no daña la transitiva |
 | Prefrontal: conjuntos de tareas y causa latente de cada regla | `task_sets` del Thinker (`tasksets.py`) | opción; falla con todo encendido |
@@ -709,7 +757,7 @@ se prueban todos juntos.
 | Lo que encaja en un esquema se consolida en un ensayo | Tse et al. 2007 | **medido**: asimila rápido solo con un esquema que encaja (0.81 contra 0.68 con uno inconsistente); los ítems en conflicto dañan lo viejo (−0.21) |
 | Un recuerdo consolidado sólo se modifica si hay error de predicción | Sevenster, Beckers & Kindt 2013–2014 (y la replicación fallida de 2022) | **medido**: actualiza rápido sin romper vecinos, pero queda debajo de la consolidación fija (0.764 contra 0.775) |
 | Recordar enseña más que releer; el espaciado retiene mejor | Roediger & Karpicke 2006 | **medido**: sin ganancia contra el repaso pasivo con el mismo presupuesto |
-| Sueño: repaso activo y renormalización sináptica global | Klinzing, Niethard & Born 2019 | **medido**: en microfases baja la latencia máxima de 2 107 a 74 ms, sin mejorar la exactitud |
+| Sueño: repaso activo y renormalización sináptica global | Klinzing, Niethard & Born 2019 | **medido y borrado**: en microfases bajaba la latencia máxima de 2 107 a 74 ms, sin mejorar la exactitud. En `agent/sueno` ninguna pieza (escalado selectivo, repaso priorizado, evocación, REM) cumplió su criterio |
 | Inferir la causa de un cambio antes de actualizar (cambió el nombre, o es algo nuevo) | Gershman et al. 2017 | **medido**: las causas latentes llevan el cambio de etiqueta de 0.118 a 0.528 y el renombre de 0.395 a 0.865, a costa de 0.04 en clases viejas parecidas |
 | Lo reactivado con error se vuelve a guardar; si es la misma causa con otro nombre, se reescribe | Nader, Schafe & LeDoux 2000; Gershman et al. 2017; Korycki & Krawczyk 2021 (RSB); Schilling 1986 | **por defecto** (almacén balanceado por clase, CBRS de Chrysakis & Moens 2020, + reconsolidación por causa común con un test de dos muestras de vecinos): validación, final, cambio de etiqueta 0.900 y renombre 0.923, contra 0.738 y 0.327 con escritura sólo ante error; lo viejo de chainF 0.733 contra 0.440; Split-Fashion igual (0.849). A los 200 pasos del cambio todavía no reacciona: necesita 150 episodios por lado |
 | La dopamina entrena a la prefrontal para que sea un aprendiz rápido propio | Wang et al. 2018 | **medido** (ver resultados) |
