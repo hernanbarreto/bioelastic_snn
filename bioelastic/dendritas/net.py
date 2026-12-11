@@ -7,11 +7,13 @@ mientras lo presenta (una sola fase: la enseñanza está encendida todo el tiemp
 Qué es local, por construcción (ver _core.c):
   - W (basal, de abajo): dW_ij = eta (B_i - pb - lambda) x_j en cada evento de i; x_j es la
     traza presináptica. No hay gradiente ni acceso a pesos o errores de otras capas.
-  - S (SST sobre el apical): dS_ik = eta_s (u_i - c) en cada evento de k (u_i: apical propio).
+  - S (SST sobre el apical): dS_ik = eta_s (B_i - pb) x_k en cada evento de i (regula la
+    fracción de ráfagas a pb; x_k: traza del flujo de arriba que excita a la SST).
   - Y (feedback de ráfagas): fijo al azar o, con fb_learn, dY_ki = eta_y (B_k - pb - lambda) x_i
     en cada evento de k (señal del terminal presináptico por traza postsináptica).
   - PV y umbral: homeostasis de la tasa propia.
-  - Salida: el apical recibe objetivo_i - tasa propia_i; es la única señal de enseñanza.
+  - Salida: el apical (y, con g_soma, el soma) recibe objetivo_i - tasa propia_i; es la única
+    señal de enseñanza.
 """
 from __future__ import annotations
 
@@ -55,7 +57,7 @@ FPP = C.POINTER(FP)
 
 class _Net(C.Structure):
     _fields_ = [("L", C.c_int), ("T", C.c_int), ("n", C.POINTER(C.c_int)),
-                ("WT", FPP), ("YT", FPP), ("ST", FPP), ("bias", FPP), ("wpv", FPP),
+                ("WT", FPP), ("YT", FPP), ("ST", FPP), ("bias", FPP), ("wpv", FPP), ("abias", FPP),
                 ("v", FPP), ("u", FPP), ("thr", FPP), ("xpre", FPP), ("erate", FPP),
                 ("refr", C.POINTER(C.POINTER(C.c_int))),
                 ("cnt_e", FPP), ("cnt_b", FPP),
@@ -67,13 +69,13 @@ class _Net(C.Structure):
                 ("r_lo", C.c_float), ("rate_in", C.c_float), ("eta", FP),
                 ("eta_s", C.c_float), ("eta_pv", C.c_float), ("eta_ip", C.c_float),
                 ("eta_y", C.c_float), ("decay", C.c_float), ("rho", FP),
-                ("pv_gain", C.c_float), ("e_max", C.c_float), ("fb_learn", C.c_int), ("learn_from", C.c_int),
+                ("pv_gain", C.c_float), ("e_max", C.c_float), ("g_soma", C.c_float), ("eta_a", C.c_float), ("fb_learn", C.c_int), ("learn_from", C.c_int),
                 ("rng", C.c_uint64 * 2)]
 
 
 @dataclass
 class Params:
-    T: int = 50                 # ms por presentación
+    T: int = 100                # ms por presentación (con 50, el ruido de ráfagas no alcanza: paridad-4)
     tau_m: float = 20.0
     tau_pre: float = 10.0       # traza de elegibilidad presináptica
     tau_a: float = 10.0         # apical
@@ -98,7 +100,9 @@ class Params:
     decay: float = 0.0
     rho: float = 0.04           # tasa objetivo de las ocultas (eventos/ms)
     pv_gain: float = 1.0
-    e_max: float = 0.12         # tasa a la que el SST local anula la ganancia apical
+    g_soma: float = 0.05        # empuje somático de la enseñanza (Urbanczik y Senn 2014)
+    eta_a: float = 1e-3         # SST tónica: fracción media de ráfagas de cada neurona -> pb
+    e_max: float = 0.12         # tasa (eventos/ms) a la que el SST local anula la ganancia apical
     fb_learn: bool = False
     w0: float = 1.0             # escala inicial de W (por 1/sqrt(fan-in))
     y0: float = 0.5             # escala inicial de Y
@@ -123,6 +127,7 @@ class DendriticNet:
         self.bias = [np.zeros(sizes[0], f32)] + [np.full(sizes[l], p.bias0, f32) for l in range(1, L + 1)]
         self.wpv = [np.zeros(sizes[0], f32)] + [np.full(sizes[l], 1.0, f32) for l in range(1, L + 1)]
         mk = lambda: [np.zeros(s, f32) for s in sizes]
+        self.abias = mk()
         self.v, self.u, self.thr, self.xpre, self.erate = mk(), mk(), mk(), mk(), mk()
         self.cnt_e, self.cnt_b = mk(), mk()
         self.refr = [np.zeros(s, np.int32) for s in sizes]
@@ -150,7 +155,7 @@ class DendriticNet:
         s.L, s.T = self.L, p.T
         s.n = self._n.ctypes.data_as(C.POINTER(C.c_int))
         s.WT, s.YT, s.ST = P("W", self.W), P("Y", self.Y), P("S", self.S)
-        s.bias, s.wpv = P("b", self.bias), P("pv", self.wpv)
+        s.bias, s.wpv, s.abias = P("b", self.bias), P("pv", self.wpv), P("ab", self.abias)
         s.v, s.u, s.thr, s.xpre, s.erate = (P(k, getattr(self, k)) for k in ("v", "u", "thr", "xpre", "erate"))
         r = (C.POINTER(C.c_int) * len(self.refr))()
         for i, x in enumerate(self.refr):
@@ -159,7 +164,7 @@ class DendriticNet:
         s.cnt_e, s.cnt_b = P("ce", self.cnt_e), P("cb", self.cnt_b)
         for k in ("tau_m", "tau_pre", "tau_a", "tau_e", "tau_thr", "thr_inc", "refr_ms", "alpha", "c",
                   "pb", "lam", "g", "r_hi", "r_lo", "rate_in", "eta_s", "eta_pv", "eta_ip", "eta_y",
-                  "decay", "pv_gain", "e_max"):
+                  "decay", "pv_gain", "e_max", "g_soma", "eta_a"):
             setattr(s, k, getattr(p, k))
         s.eta = self.eta.ctypes.data_as(FP); s.rho = self.rho.ctypes.data_as(FP)
         s.fb_learn = int(p.fb_learn)

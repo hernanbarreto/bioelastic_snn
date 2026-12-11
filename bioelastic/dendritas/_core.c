@@ -10,7 +10,11 @@
  *   hacia adelante viajan eventos (sinapsis con depresión de corto plazo: la ráfaga pesa como
  *   un evento); hacia atrás viajan ráfagas (sinapsis con facilitación: sólo pasa la ráfaga).
  *   SST: el flujo de eventos de arriba excita interneuronas que inhiben el apical; su peso
- *   aprende a llevar el apical a su punto fijo c (cancela la parte predecible del feedback).
+ *   aprende a que la fracción de ráfagas promedie pb (cancela la parte predecible del
+ *   feedback y la deriva que produce la curvatura de p(u)). Una componente tónica de la SST
+ *   (abias, por neurona) lleva la fracción media de ráfagas de cada neurona a pb: sin ella, la
+ *   parte media del error de arriba, con la compuerta de eventos, produce una deriva que se
+ *   realimenta (la neurona que recibe LTP dispara más y recibe más LTP).
  *   PV: inhibición del soma proporcional a la actividad de la capa; peso por neurona con la
  *   regla de Vogels (homeostasis de tasa) más plasticidad intrínseca del umbral.
  *   Costo por spike (Denève & Machens): cada spike sube el umbral (adaptación) y resta
@@ -36,6 +40,7 @@ typedef struct {
     float **ST;         /* ST[l] (l=1..L-1): n[l+1] x n[l] SST sobre el apical */
     float **bias;       /* bias[l]: n[l] corriente tónica del soma (plasticidad intrínseca) */
     float **wpv;        /* wpv[l]: n[l] peso PV -> soma */
+    float **abias;      /* abias[l]: inhibición tónica (SST) del apical, homeostasis de ráfagas */
     /* estado (se reinicia en cada presentación salvo los pesos) */
     float **v, **u, **thr, **xpre, **erate;
     int **refr;
@@ -49,7 +54,7 @@ typedef struct {
     const float *eta;   /* eta[l] */
     float eta_s, eta_pv, eta_ip, eta_y, decay;
     const float *rho;   /* tasa objetivo por capa (eventos / ms) */
-    float pv_gain, e_max;
+    float pv_gain, e_max, g_soma, eta_a;
     int fb_learn;       /* 1: feedback Y aprende (Kolen-Pollack local) */
     int learn_from;     /* primera capa plástica (1 = todas; L = sólo salida: reservorio) */
     uint64_t rng[2];
@@ -101,6 +106,11 @@ int run(Net *N, const float *x, int label, int classes, int learn) {
             const int n = N->n[l], m = N->n[l - 1];
             float *WT = N->WT[l];
             for (int i = 0; i < n; i++) I[i] = N->bias[l][i];
+            if (l == L && label >= 0 && N->g_soma != 0.f)   /* empuje somático del maestro */
+                for (int i = 0; i < n; i++) {
+                    float tgt = (i / per == label) ? N->r_hi : N->r_lo;
+                    I[i] += N->g_soma * (tgt - N->erate[L][i]) / N->r_hi;
+                }
             for (int q = 0; q < ne[l - 1]; q++) {           /* sinapsis por eventos */
                 const float *w = WT + (size_t)ev[l - 1][q] * n;
                 for (int i = 0; i < n; i++) I[i] += w[i];
@@ -120,9 +130,9 @@ int run(Net *N, const float *x, int label, int classes, int learn) {
                     /* SST local (sinapsis facilitadoras desde la propia piramidal) deriva el
                        apical en proporción a la tasa propia: la ganancia apical cae a cero
                        cuando la neurona satura (sin esto, las saturadas aprenden sin fin). */
-                    float h = (l < L && N->e_max > 0.f) ? 1.f - N->erate[l][i] / N->e_max : 1.f;
+                    float h = (N->e_max > 0.f) ? 1.f - N->erate[l][i] / N->e_max : 1.f;
                     if (h < 0.f) h = 0.f;
-                    if (u[i] > 0.f) p = sigm(N->alpha * h * (u[i] - N->c) + lpb);
+                    if (u[i] > 0.f) p = sigm(N->alpha * h * (u[i] - N->c - N->abias[l][i]) + lpb);
                     unsigned char b = (p > 0.f && unif(N->rng) < p);
                     ev[l][ne[l]++] = i; isb[l][i] = b;
                     N->cnt_e[l][i] += 1.f; N->cnt_b[l][i] += b;
@@ -201,16 +211,25 @@ int run(Net *N, const float *x, int label, int classes, int learn) {
                 N->bias[l][i] -= N->eta_ip * err;
             }
         }
-        /* SST: lleva el apical a su punto fijo; feedback opcional Kolen-Pollack */
+        /* SST: regula la tasa de ráfagas. En cada evento de la piramidal i, la sinapsis
+           SST(k) -> apical i cambia según si el evento fue ráfaga, por la traza del flujo de
+           eventos de arriba que excita a la SST: dS_ik = eta_s (B_i - pb) x_k. En equilibrio
+           la fracción de ráfagas promedio es pb (no hay deriva por la curvatura de p(u)).
+           Feedback opcional Kolen-Pollack. */
         for (int l = 1; l <= L - 1; l++) {
             if (l < N->learn_from) continue;
-            const int n = N->n[l];
-            const float *u = N->u[l];
-            for (int q = 0; q < ne[l + 1]; q++) {
-                const int k = ev[l + 1][q];
-                float *s = N->ST[l] + (size_t)k * n;
-                for (int i = 0; i < n; i++) s[i] += N->eta_s * (u[i] - N->c);
-                if (N->fb_learn) {
+            const int n = N->n[l], nu = N->n[l + 1];
+            const float *xu = N->xpre[l + 1];
+            for (int q = 0; q < ne[l]; q++) {
+                const int i = ev[l][q];
+                const float db = (isb[l][i] ? 1.f : 0.f) - N->pb;
+                const float d = N->eta_s * db;
+                for (int k = 0; k < nu; k++) N->ST[l][(size_t)k * n + i] += d * xu[k];
+                N->abias[l][i] += N->eta_a * db;     /* componente tónica de la SST */
+            }
+            if (N->fb_learn) {
+                for (int q = 0; q < ne[l + 1]; q++) {
+                    const int k = ev[l + 1][q];
                     /* sinapsis de feedback k -> apical i: señal presináptica (ráfaga o no de k)
                        por traza postsináptica de i: el mismo producto que la sinapsis i -> k */
                     const float d = N->eta_y * ((isb[l + 1][k] ? 1.f : 0.f) - N->pb - N->lam);

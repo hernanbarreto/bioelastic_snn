@@ -42,7 +42,7 @@ def test_plasticity_sign(c, label, sign):
     # ráfaga con traza presináptica: LTP; spike aislado: LTD; sin traza: nada.
     # Con enseñanza fuerte el apical queda muy por encima de c (casi todo evento es ráfaga);
     # con c = 0 y sin enseñanza el apical no se despolariza (todo evento es aislado).
-    net, x = _single(c=c, alpha=4.0, r_hi=10.0)
+    net, x = _single(c=c, alpha=4.0, r_hi=10.0, e_max=0.0, g_soma=0.0)
     x[10:] = 0.0
     W0 = net.W[1].copy()
     net.step(x, label, learn=True)
@@ -62,7 +62,7 @@ def test_updates_are_local_by_construction(fb_learn):
     """Cada cambio de peso se reconstruye exactamente con señales de sus dos extremos.
 
     W_l: traza presináptica (capa l-1) y evento/ráfaga postsináptico (capa l).
-    S_l: apical postsináptico (capa l) y evento presináptico (capa l+1).
+    S_l: evento/ráfaga postsináptico (capa l) y traza presináptica de la SST (capa l+1).
     Y_l: evento/ráfaga presináptico (capa l+1) y traza postsináptica (capa l).
     La etiqueta, los pesos de otras capas y los errores de arriba no aparecen en la cuenta.
     """
@@ -82,7 +82,7 @@ def test_updates_are_local_by_construction(fb_learn):
         exp = net.eta[l] * r["x"][l - 1].T @ d               # (n_{l-1}, n_l)
         np.testing.assert_allclose(net.W[l] - W0[l], exp, rtol=1e-3, atol=1e-6)
     for l in range(1, net.L):
-        expS = p.eta_s * r["e"][l + 1].T @ (r["u"][l] - p.c)  # (n_{l+1}, n_l)
+        expS = p.eta_s * r["x"][l + 1].T @ ((r["b"][l] - p.pb) * r["e"][l])  # (n_{l+1}, n_l)
         np.testing.assert_allclose(net.S[l] - S0[l], expS, rtol=1e-3, atol=1e-6)
         dY = net.Y[l] - Y0[l]
         if fb_learn:
