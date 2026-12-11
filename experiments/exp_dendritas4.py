@@ -164,13 +164,15 @@ def local_run(task, depth, seed, n_img, passes, kw, model):
     kw = dict(kw)
     if "terms" in kw:
         kw["terms"] = tuple(kw["terms"].split("+"))
-    mode = {"bp": "bp", "lpl": "lpl", "res": "fixed", "wide": "fixed"}[model]
+    mode = {"bp": "bp", "lpl": "lpl", "res": "fixed", "wide": "fixed", "burst": "burst", "fa": "fa"}[model]
     net = LocalNet(X[0].shape, local_specs(depth, model), mode=mode, seed=seed, **kw)
     eye = np.eye(10, dtype=np.float32)
     t0 = time.time()
     for i, v1, v2 in stream(X, n_img, passes, rng):
         if model == "lpl":
             net.pair_step(v1, v2)
+        elif model in ("burst", "fa"):
+            net.step_sup(v1, eye[y[i]]); net.step_sup(v2, eye[y[i]])
         else:
             net.step_bp(v1, eye[y[i]]); net.step_bp(v2, eye[y[i]])
     t_train = time.time() - t0
@@ -188,7 +190,9 @@ def local_run(task, depth, seed, n_img, passes, kw, model):
     return dict(task=task, model=model, depth=depth, seed=seed, n_img=n_img, passes=passes,
                 kw={k: (list(v) if isinstance(v, tuple) else v) for k, v in kw.items()},
                 specs=local_specs(depth, model), neurons=net.n[1:], synapses=net.synapses(),
-                val_acc=float(np.mean([net.predict(x) == t for x, t in zip(Xva, yva)])),
+                val_acc=float(np.mean([(net.predict_out(x) if model in ("burst", "fa") else net.predict(x)) == t
+                                       for x, t in zip(Xva, yva)])),
+                saturation=[float(np.mean((z > 0.95) | (z < 0.05))) for z in Zva],
                 probe=[ridge_dense(a, y[tr], b, yva) for a, b in zip(Ztr, Zva)],
                 dim=[part_ratio(z) for z in Zva], invariance_ratio=inv,
                 mean_rate=[float(z.mean()) for z in Zva], train_seconds=round(t_train, 1))
