@@ -3,43 +3,43 @@
  "resumen": {
   "fashion_784-300-10": {
    "instr_por_paso": {
-    "c-fast-v3": 88456.42333333334,
-    "c-contador-v3": 133261.93333333332,
-    "rust-v3": 160994.42
+    "c-fast-v3": 87360.79333333333,
+    "c-contador-v3": 123304.53333333334,
+    "rust-v3": 160711.71333333335
    },
-   "rust_sobre_c_estricto": 1.208105090275843
+   "rust_sobre_c_estricto": 1.3033723009913667
   },
   "fashion_d3_784-300x3-10": {
    "instr_por_paso": {
-    "c-fast-v3": 199659.21666666667,
-    "c-contador-v3": 260576.78,
-    "rust-v3": 355783.23333333334
+    "c-fast-v3": 199653.24333333335,
+    "c-contador-v3": 253965.32,
+    "rust-v3": 348780.55333333334
    },
-   "rust_sobre_c_estricto": 1.3653681396068111
+   "rust_sobre_c_estricto": 1.373339294252197
   },
   "fashion_pop4_784-100-10": {
    "instr_por_paso": {
-    "c-fast-v3": 135828.41,
-    "c-contador-v3": 210820.22666666665,
-    "rust-v3": 254887.25666666665
+    "c-fast-v3": 135833.66,
+    "c-contador-v3": 203752.85666666666,
+    "rust-v3": 248763.93333333332
    },
-   "rust_sobre_c_estricto": 1.2090265753754053
+   "rust_sobre_c_estricto": 1.2209101624538368
   },
   "paridad8_graduada_8-8x3-2": {
    "instr_por_paso": {
-    "c-fast-v3": 4767.5,
-    "c-contador-v3": 5433.27,
-    "rust-v3": 6600.233333333334
+    "c-fast-v3": 4766.463333333333,
+    "c-contador-v3": 5415.993333333333,
+    "rust-v3": 6564.416666666667
    },
-   "rust_sobre_c_estricto": 1.214781031189934
+   "rust_sobre_c_estricto": 1.2120429739573781
   },
   "fb_learn_784-300-300-10": {
    "instr_por_paso": {
-    "c-fast-v3": 149338.18666666668,
-    "c-contador-v3": 201734.53666666665,
-    "rust-v3": 263674.04
+    "c-fast-v3": 149341.28,
+    "c-contador-v3": 196009.64666666667,
+    "rust-v3": 258311.15666666668
    },
-   "rust_sobre_c_estricto": 1.3070347019245308
+   "rust_sobre_c_estricto": 1.3178492031361586
   }
  }
 }

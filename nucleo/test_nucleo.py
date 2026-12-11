@@ -81,7 +81,7 @@ def test_control_negativo_el_comparador_detecta_diferencias():
     net = DendriticNet([784, 300, 10], 10, Params(), seed=0)
     net._lib = d
     rng = np.random.default_rng(0)
-    with pytest.raises(AssertionError, match="difieren"):
+    with pytest.raises(dual.Diferencia, match="difieren"):
         for k in range(10):
             net.step(rng.random(784).astype(np.float32), k % 10)
 
@@ -125,3 +125,24 @@ def test_columna_segura_y_debug_iguales_al_c(perfil, azar):
         rng = np.random.default_rng(1)
         for k in range(4):
             net.step(rng.random(20).astype(np.float32), k % 2)
+
+
+def test_entradas_del_mismo_bloque_son_independientes(azar):
+    """Las cuatro entradas que comparten un bloque Philox no están correlacionadas más que dos
+    entradas de bloques distintos (y la tasa es la pedida)."""
+    if azar != "contador":
+        pytest.skip("sólo para el azar por contador")
+    lib = dual.cargar("rust")
+    _net._lib, _net._load = lib, (lambda: lib)
+    net = DendriticNet([16, 4], 1, Params(T=200), seed=21)
+    spikes = []
+    for _ in range(25):
+        net.record(True)
+        net.step(np.full(16, 0.5, np.float32), -1, learn=False)
+        spikes.append(net.rec["e"][0].copy())
+    s = np.concatenate(spikes)                                    # (5000, 16)
+    assert abs(s.mean() - 0.2 * 0.5) < 0.01                       # rate_in * x
+    cc = np.corrcoef(s.T)
+    mismo = [cc[a, b] for a in range(16) for b in range(16) if a < b and a // 4 == b // 4]
+    otro = [cc[a, b] for a in range(16) for b in range(16) if a < b and a // 4 != b // 4]
+    assert max(abs(c) for c in mismo) < 0.05 and max(abs(c) for c in otro) < 0.05

@@ -113,6 +113,16 @@ static inline float ctr_gauss(const Net *N, int t, uint32_t flujo, int i) {
     return (ctr_u01(c[0]) + ctr_u01(c[1]) + ctr_u01(c[2]) + ctr_u01(c[3]) - 2.0f) * 1.7320508f;
 }
 #define CTR_ENTRADA 1u
+/* entrada de Poisson: la entrada j usa la palabra j % 4 del bloque j / 4; el último bloque se
+ * guarda (función pura de clave, presentación, paso y bloque: el caché no cambia resultados) */
+static inline float ctr_entrada(const Net *N, int t, int j) {
+    static uint64_t c0 = ~0ULL, c1 = ~0ULL; static int ct = -1, cb = -1; static uint32_t cw[4];
+    const int b = j >> 2;
+    if (ct != t || cb != b || c0 != N->rng[0] || c1 != N->rng[1]) {
+        ctr_bloque(N, t, CTR_ENTRADA, b, cw); ct = t; cb = b; c0 = N->rng[0]; c1 = N->rng[1];
+    }
+    return ctr_u01(cw[j & 3]);
+}
 #define CTR_RAFAGA(l) (2u | ((uint32_t)(l) << 8))
 #define CTR_RUIDO(l) (3u | ((uint32_t)(l) << 8))
 
@@ -149,7 +159,7 @@ int run(Net *N, const float *x, int label, int classes, int learn) {
         /* 1. entrada de Poisson */
         ne[0] = 0;
         for (int j = 0; j < N->n[0]; j++)
-            if (x[j] > 0.f && ctr_unif(N, t, CTR_ENTRADA, j) < N->rate_in * x[j]) { ev[0][ne[0]++] = j; isb[0][j] = 0; }
+            if (x[j] > 0.f && ctr_entrada(N, t, j) < N->rate_in * x[j]) { ev[0][ne[0]++] = j; isb[0][j] = 0; }
         /* 2. de abajo hacia arriba: soma, eventos y ráfagas */
         for (int l = 1; l <= L; l++) {
             const int n = N->n[l], ml = N->m[l], U = n / ml, mp = N->m[l - 1];

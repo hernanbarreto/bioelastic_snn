@@ -35,6 +35,11 @@ RUST_V3_SO = HERE / "target-v3" / "release" / "libnucleo_dendritas.so"
 COMPARACIONES = {"run": 0, "seed": 0}
 
 
+class Diferencia(Exception):
+    """C y Rust no dieron lo mismo. No es AssertionError a propósito: así ningún xfail de una
+    aserción estadística de los tests de dendritas puede taparla."""
+
+
 def _compile_c(modo, core=None):
     core = core or CORE
     src = core.read_bytes()
@@ -140,7 +145,8 @@ class Dual:
         self.c.seed(ref, s)
         rc = tuple(st.rng)
         self.r.seed(ref, s)
-        assert tuple(st.rng) == rc, f"seed: rng C {rc} != Rust {tuple(st.rng)}"
+        if tuple(st.rng) != rc:
+            raise Diferencia(f"seed: rng C {rc} != Rust {tuple(st.rng)}")
         COMPARACIONES["seed"] += 1
 
     def run(self, ref, x, label, classes, learn):
@@ -155,16 +161,18 @@ class Dual:
             a[...] = snap[k]
         st.rng[0], st.rng[1] = rng0
         code_r = self.r.run(ref, x, label, classes, learn)
-        assert code_r == code_c, f"código de retorno: C {code_c}, Rust {code_r}"
+        if code_r != code_c:
+            raise Diferencia(f"código de retorno: C {code_c}, Rust {code_r}")
         diff = []
         for k, a in arr.items():
             b = res_c[k]
             if a.view(np.uint32).tobytes() != b.view(np.uint32).tobytes():
                 bad = np.flatnonzero(a.view(np.uint32) != b.view(np.uint32))
                 diff.append(f"{k}: {bad.size} elementos (primero {bad[0]}: C {b[bad[0]]!r}, Rust {a[bad[0]]!r})")
-        assert tuple(st.rng) == rng_c or not diff, f"rng distinto: C {rng_c}, Rust {tuple(st.rng)}"
-        assert not diff, "C y Rust difieren:\n  " + "\n  ".join(diff)
-        assert tuple(st.rng) == rng_c, f"rng distinto: C {rng_c}, Rust {tuple(st.rng)}"
+        if diff:
+            raise Diferencia("C y Rust difieren:\n  " + "\n  ".join(diff))
+        if tuple(st.rng) != rng_c:
+            raise Diferencia(f"rng distinto: C {rng_c}, Rust {tuple(st.rng)}")
         COMPARACIONES["run"] += 1
         return code_c
 

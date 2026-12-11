@@ -246,11 +246,18 @@ pub mod philox {
     }
 
     /// clave = semilla (64 bits); contador = (índice, paso, flujo | capa << 8, presentación).
+    /// Entrada de Poisson: la entrada j usa la palabra j % 4 del bloque j / 4 (las cuatro
+    /// palabras de Philox son independientes); el último bloque se guarda para no recalcularlo.
     pub struct Contador {
         pub clave: u64,
         pub presentacion: u64,
+        cache_tb: (usize, usize),
+        cache_w: [u32; 4],
     }
     impl Contador {
+        pub fn new(clave: u64, presentacion: u64) -> Self {
+            Contador { clave, presentacion, cache_tb: (usize::MAX, usize::MAX), cache_w: [0; 4] }
+        }
         #[inline(always)]
         pub fn bloque(&self, t: usize, flujo: u32, i: usize) -> [u32; 4] {
             let c = [i as u32, t as u32, flujo, self.presentacion as u32];
@@ -261,7 +268,12 @@ pub mod philox {
     impl super::Azar for Contador {
         #[inline(always)]
         fn entrada(&mut self, t: usize, j: usize) -> f32 {
-            u01(self.bloque(t, ENTRADA, j)[0])
+            let b = j / 4;
+            if self.cache_tb != (t, b) {
+                self.cache_w = self.bloque(t, ENTRADA, b);
+                self.cache_tb = (t, b);
+            }
+            u01(self.cache_w[j % 4])
         }
         #[inline(always)]
         fn rafaga(&mut self, t: usize, l: usize, i: usize) -> f32 {
@@ -750,7 +762,7 @@ unsafe fn run_con(net: *mut Net, x: *const f32, label: c_int, classes: c_int, le
     };
     let xs = std::slice::from_raw_parts(x, nn[0] as usize);
     if contador {
-        let mut az = Contador { clave: nt.rng[0], presentacion: nt.rng[1] };
+        let mut az = Contador::new(nt.rng[0], nt.rng[1]);
         let r = run_layers(&mut ly, &p, &mut az, xs, label, classes, learn != 0);
         if r == 0 {
             nt.rng[1] = nt.rng[1].wrapping_add(1);

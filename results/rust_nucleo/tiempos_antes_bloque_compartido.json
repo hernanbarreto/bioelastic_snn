@@ -1,0 +1,207 @@
+{
+ "nota": "Tiempo de CPU por paso (1 ms simulado) del núcleo: C -ffast-math con xorshift (como corre\ndendritas hoy), C IEEE estricto con azar por contador (la referencia bit a bit del cambio) y\nRust con azar por contador (lo que entra en el cambio). Un proceso por medición, nice 19, de a\nuno, rondas intercaladas en orden al azar. Mediana de 5 rondas; cada ronda: 2 presentaciones de\ncalentamiento y 20 medidas (getrusage, CPU de usuario).\n\npython nucleo/bench.py           ->  results/rust_nucleo/tiempos.json\npython nucleo/bench.py --instr   ->  results/rust_nucleo/instrucciones.json: instrucciones por paso\n    contadas por valgrind/cachegrind (deterministas, insensibles a la contención), como diferencia\n    entre una corrida con 3 presentaciones medidas y otra con 0 (mismo proceso de Python, misma\n    construcción), con bibliotecas AVX2 (x86-64-v3) porque valgrind 3.22 no decodifica AVX-512.\n    callgrind --toggle-collect=run no atribuye el costo de una biblioteca cargada con ctypes.",
+ "crudo": {
+  "fashion_784-300-10|c-fast": [
+   17.3805,
+   24.186999999999994,
+   17.482000000000003,
+   17.718999999999998,
+   17.1585
+  ],
+  "fashion_784-300-10|c-contador": [
+   21.0415,
+   20.139999999999997,
+   20.443999999999996,
+   22.630999999999997,
+   20.668
+  ],
+  "fashion_784-300-10|rust": [
+   19.848499999999998,
+   21.135,
+   19.636,
+   19.714000000000002,
+   19.438499999999998
+  ],
+  "fashion_d3_784-300x3-10|c-fast": [
+   77.327,
+   72.901,
+   54.999,
+   61.971499999999985,
+   51.399499999999996
+  ],
+  "fashion_d3_784-300x3-10|c-contador": [
+   77.726,
+   62.26199999999999,
+   56.257999999999996,
+   61.671499999999995,
+   56.2785
+  ],
+  "fashion_d3_784-300x3-10|rust": [
+   77.3,
+   61.1935,
+   58.2795,
+   58.03849999999999,
+   66.0425
+  ],
+  "fashion_pop4_784-100-10|c-fast": [
+   17.855500000000003,
+   17.863499999999995,
+   17.7835,
+   18.97,
+   18.014999999999997
+  ],
+  "fashion_pop4_784-100-10|c-contador": [
+   23.971000000000004,
+   23.399000000000004,
+   23.354499999999994,
+   23.608999999999998,
+   23.24
+  ],
+  "fashion_pop4_784-100-10|rust": [
+   23.711,
+   33.8475,
+   23.595,
+   32.0335,
+   23.6455
+  ],
+  "paridad8_graduada_8-8x3-2|c-fast": [
+   0.3415000000000015,
+   0.33299999999999996,
+   0.2955000000000041,
+   0.36299999999999527,
+   0.3835000000000019
+  ],
+  "paridad8_graduada_8-8x3-2|c-contador": [
+   0.3259999999999999,
+   0.3610000000000002,
+   0.3434999999999966,
+   0.41350000000000414,
+   0.3645000000000037
+  ],
+  "paridad8_graduada_8-8x3-2|rust": [
+   0.3625000000000017,
+   0.29950000000000115,
+   0.3990000000000035,
+   0.3415000000000015,
+   0.47000000000000514
+  ],
+  "fb_learn_784-300-300-10|c-fast": [
+   46.716499999999996,
+   36.983999999999995,
+   33.02999999999999,
+   33.644,
+   32.531000000000006
+  ],
+  "fb_learn_784-300-300-10|c-contador": [
+   40.122,
+   51.840500000000006,
+   35.318000000000005,
+   35.7215,
+   35.887
+  ],
+  "fb_learn_784-300-300-10|rust": [
+   40.3715,
+   36.491499999999995,
+   34.96150000000001,
+   36.8865,
+   37.144000000000005
+  ]
+ },
+ "resumen": {
+  "fashion_784-300-10": {
+   "c-fast": {
+    "mediana_us_por_paso": 17.482000000000003,
+    "min": 17.1585,
+    "max": 24.186999999999994
+   },
+   "c-contador": {
+    "mediana_us_por_paso": 20.668,
+    "min": 20.139999999999997,
+    "max": 22.630999999999997
+   },
+   "rust": {
+    "mediana_us_por_paso": 19.714000000000002,
+    "min": 19.438499999999998,
+    "max": 21.135
+   },
+   "rust_sobre_c_estricto": 0.9538416876330561,
+   "rust_sobre_c_fast": 1.127674179155703
+  },
+  "fashion_d3_784-300x3-10": {
+   "c-fast": {
+    "mediana_us_por_paso": 61.971499999999985,
+    "min": 51.399499999999996,
+    "max": 77.327
+   },
+   "c-contador": {
+    "mediana_us_por_paso": 61.671499999999995,
+    "min": 56.257999999999996,
+    "max": 77.726
+   },
+   "rust": {
+    "mediana_us_por_paso": 61.1935,
+    "min": 58.03849999999999,
+    "max": 77.3
+   },
+   "rust_sobre_c_estricto": 0.9922492561393838,
+   "rust_sobre_c_fast": 0.987445842040293
+  },
+  "fashion_pop4_784-100-10": {
+   "c-fast": {
+    "mediana_us_por_paso": 17.863499999999995,
+    "min": 17.7835,
+    "max": 18.97
+   },
+   "c-contador": {
+    "mediana_us_por_paso": 23.399000000000004,
+    "min": 23.24,
+    "max": 23.971000000000004
+   },
+   "rust": {
+    "mediana_us_por_paso": 23.711,
+    "min": 23.595,
+    "max": 33.8475
+   },
+   "rust_sobre_c_estricto": 1.0133339031582544,
+   "rust_sobre_c_fast": 1.3273434657262018
+  },
+  "paridad8_graduada_8-8x3-2": {
+   "c-fast": {
+    "mediana_us_por_paso": 0.3415000000000015,
+    "min": 0.2955000000000041,
+    "max": 0.3835000000000019
+   },
+   "c-contador": {
+    "mediana_us_por_paso": 0.3610000000000002,
+    "min": 0.3259999999999999,
+    "max": 0.41350000000000414
+   },
+   "rust": {
+    "mediana_us_por_paso": 0.3625000000000017,
+    "min": 0.29950000000000115,
+    "max": 0.47000000000000514
+   },
+   "rust_sobre_c_estricto": 1.0041551246537437,
+   "rust_sobre_c_fast": 1.0614934114202053
+  },
+  "fb_learn_784-300-300-10": {
+   "c-fast": {
+    "mediana_us_por_paso": 33.644,
+    "min": 32.531000000000006,
+    "max": 46.716499999999996
+   },
+   "c-contador": {
+    "mediana_us_por_paso": 35.887,
+    "min": 35.318000000000005,
+    "max": 51.840500000000006
+   },
+   "rust": {
+    "mediana_us_por_paso": 36.8865,
+    "min": 34.96150000000001,
+    "max": 40.3715
+   },
+   "rust_sobre_c_estricto": 1.0278513110597152,
+   "rust_sobre_c_fast": 1.0963767685174177
+  }
+ }
+}
