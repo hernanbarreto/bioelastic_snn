@@ -1,0 +1,133 @@
+"""Bibliotecas del núcleo y comparación bit a bit en cada llamada.
+
+Bibliotecas (todas con la misma API C: run, seed):
+  c-fast   el C como lo compila net.py de dendritas (-O3 -march=native -ffast-math)
+  c        el C en IEEE estricto (-O3 -march=native -ffp-contract=off): la referencia exacta
+  rust     el puerto (nucleo/target/release/libnucleo_dendritas.so)
+  dual     ejecuta c y rust sobre copias idénticas del estado y compara todo bit a bit
+
+Uso con el envoltorio de dendritas: reemplazar `net._load` por `lambda: cargar(modo)`.
+"""
+from __future__ import annotations
+
+import ctypes as C
+import hashlib
+import os
+import subprocess
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+CORE = HERE / "ref" / "dendritas" / "_core.c"
+RUST_SO = HERE / "target" / "release" / "libnucleo_dendritas.so"
+FLAGS = {"c-fast": ["-O3", "-march=native", "-ffast-math"],
+         "c": ["-O3", "-march=native", "-ffp-contract=off"]}
+
+COMPARACIONES = {"run": 0, "seed": 0}
+
+
+def _compile_c(modo):
+    src = CORE.read_bytes()
+    tag = hashlib.sha1(src + " ".join(FLAGS[modo]).encode()).hexdigest()[:12]
+    out = HERE / "build"
+    out.mkdir(exist_ok=True)
+    so = out / f"core_{modo}_{tag}.so"
+    if not so.exists():
+        tmp = so.with_suffix(f".{os.getpid()}.so")
+        subprocess.check_call(["nice", "-n", "19", "gcc", *FLAGS[modo], "-shared", "-fPIC", str(CORE), "-o", str(tmp), "-lm"])
+        tmp.replace(so)
+    return str(so)
+
+
+def _rust():
+    if not RUST_SO.exists():
+        env = dict(os.environ, PATH=f"/root/.cargo/bin:{os.environ.get('PATH', '')}")
+        subprocess.run(["nice", "-n", "19", "cargo", "build", "--release", "--quiet"], cwd=HERE, env=env, check=True)
+    return str(RUST_SO)
+
+
+def _cdll(path):
+    lib = C.CDLL(path)
+    lib.run.restype = C.c_int
+    lib.run.argtypes = [C.c_void_p, C.POINTER(C.c_float), C.c_int, C.c_int, C.c_int]
+    lib.seed.argtypes = [C.c_void_p, C.c_uint64]
+    return lib
+
+
+def _arrays(s):
+    """Vistas numpy de todos los arrays que el núcleo puede leer o escribir, a partir del struct."""
+    L, T = s.L, s.T
+    n = [s.n[i] for i in range(L + 1)]
+    m = [s.m[i] for i in range(L + 1)]
+    U = [n[i] // m[i] for i in range(L + 1)]
+    out = {}
+
+    def add(name, pp, l, size, ctype=C.c_float):
+        if not pp:
+            return
+        p = pp[l]
+        if p and size > 0:
+            out[f"{name}[{l}]"] = np.ctypeslib.as_array(C.cast(p, C.POINTER(ctype)), (size,))
+
+    for l in range(L + 1):
+        for f in ("bias", "wpv", "abias", "v", "u", "thr", "xpre", "erate", "cnt_e", "cnt_b", "avar"):
+            add(f, getattr(s, f), l, n[l])
+        add("refr", s.refr, l, n[l], C.c_int)
+        for f in ("rec_e", "rec_b", "rec_u", "rec_x"):
+            add(f, getattr(s, f), l, T * n[l])
+        if l >= 1:
+            add("WT", s.WT, l, U[l - 1] * U[l])
+        if 1 <= l <= L - 1:
+            add("YT", s.YT, l, U[l + 1] * U[l])
+            add("ST", s.ST, l, U[l + 1] * U[l])
+    return out
+
+
+class Dual:
+    """Corre C estricto y Rust sobre el mismo estado; deja en el estado el resultado (igual)."""
+
+    def __init__(self):
+        self.c = _cdll(_compile_c("c"))
+        self.r = _cdll(_rust())
+
+    def seed(self, ref, s):
+        st = ref._obj
+        self.c.seed(ref, s)
+        rc = tuple(st.rng)
+        self.r.seed(ref, s)
+        assert tuple(st.rng) == rc, f"seed: rng C {rc} != Rust {tuple(st.rng)}"
+        COMPARACIONES["seed"] += 1
+
+    def run(self, ref, x, label, classes, learn):
+        st = ref._obj
+        arr = _arrays(st)
+        snap = {k: a.copy() for k, a in arr.items()}
+        rng0 = tuple(st.rng)
+        code_c = self.c.run(ref, x, label, classes, learn)
+        res_c = {k: a.copy() for k, a in arr.items()}
+        rng_c = tuple(st.rng)
+        for k, a in arr.items():
+            a[...] = snap[k]
+        st.rng[0], st.rng[1] = rng0
+        code_r = self.r.run(ref, x, label, classes, learn)
+        assert code_r == code_c, f"código de retorno: C {code_c}, Rust {code_r}"
+        diff = []
+        for k, a in arr.items():
+            b = res_c[k]
+            if a.view(np.uint32).tobytes() != b.view(np.uint32).tobytes():
+                bad = np.flatnonzero(a.view(np.uint32) != b.view(np.uint32))
+                diff.append(f"{k}: {bad.size} elementos (primero {bad[0]}: C {b[bad[0]]!r}, Rust {a[bad[0]]!r})")
+        assert tuple(st.rng) == rng_c or not diff, f"rng distinto: C {rng_c}, Rust {tuple(st.rng)}"
+        assert not diff, "C y Rust difieren:\n  " + "\n  ".join(diff)
+        assert tuple(st.rng) == rng_c, f"rng distinto: C {rng_c}, Rust {tuple(st.rng)}"
+        COMPARACIONES["run"] += 1
+        return code_c
+
+
+def cargar(modo):
+    if modo == "dual":
+        return Dual()
+    if modo == "rust":
+        return _cdll(_rust())
+    return _cdll(_compile_c(modo))

@@ -1,0 +1,90 @@
+"""Tests propios del puerto a Rust (además de los de dendritas, que corren en nucleo/ref con la
+comparación bit a bit en cada llamada a run)."""
+import ctypes as C
+import os
+
+import numpy as np
+import pytest
+
+import dual
+from ref.dendritas import DendriticNet, Params
+from ref.dendritas import net as _net
+
+
+def test_mismo_struct():
+    """Tamaño y desplazamiento de cada campo de Net iguales a los de ctypes en net.py."""
+    lib = C.CDLL(dual._rust())
+    out = (C.c_uint64 * 64)()
+    k = lib.nucleo_layout(out, 64)
+    fields = [f[0] for f in _net._Net._fields_]
+    assert k == len(fields) + 1, f"Rust tiene {k - 1} campos, net.py {len(fields)}"
+    assert out[0] == C.sizeof(_net._Net)
+    for i, f in enumerate(fields):
+        assert out[i + 1] == getattr(_net._Net, f).offset, f"campo {f}"
+
+
+GRID = [dict(), dict(stp=0), dict(graded=4), dict(graded=3, gnorm=1), dict(gnorm=1, stp=0),
+        dict(pop=3, noise=0.05), dict(pop=2, noise=0.1, graded=2, gnorm=1, stp=0),
+        dict(fb_learn=True, decay=1e-3, lam=0.05), dict(fb_learn=True, pop=2, noise=0.02),
+        dict(e_max=0.0, g_soma=0.0), dict(T=7, eta_s=1e-2, eta_a=1e-2)]
+
+
+@pytest.mark.skipif(os.environ.get("NUCLEO_MODO", "dual") != "dual", reason="sólo en modo dual")
+@pytest.mark.parametrize("kw", GRID, ids=lambda d: ",".join(f"{k}={v}" for k, v in d.items()) or "defecto")
+@pytest.mark.parametrize("arq", [[12, 16, 4], [10, 9, 7, 6, 3]], ids=["2capas", "4capas"])
+def test_combinaciones_bit_a_bit(kw, arq):
+    p = Params(**({"T": 25} | kw))
+    classes = arq[-1] if arq[-1] < 4 else 2
+    net = DendriticNet(arq, classes, p, seed=11)
+    rng = np.random.default_rng(2)
+    n0 = dual.COMPARACIONES["run"]
+    for it in range(8):
+        x = (rng.random(arq[0]) * (rng.random(arq[0]) > 0.3)).astype(np.float32)
+        label = int(rng.integers(-1, classes))
+        net.step(x, label, learn=bool(it % 4 != 3))
+        if it == 4:
+            net.record(True)
+    assert dual.COMPARACIONES["run"] - n0 == 8
+
+
+@pytest.mark.skipif(os.environ.get("NUCLEO_MODO", "dual") != "dual", reason="sólo en modo dual")
+@pytest.mark.parametrize("extra", [dict(reservoir=True), dict(plastic_from=2)])
+def test_reservorio_y_ablacion(extra):
+    net = DendriticNet([12, 10, 8, 4], 2, Params(T=20), seed=4, **extra)
+    for k in range(6):
+        net.step(np.linspace(0, 1, 12, dtype=np.float32), k % 2)
+
+
+@pytest.mark.skipif(os.environ.get("NUCLEO_MODO", "dual") != "dual", reason="sólo en modo dual")
+def test_tamano_real_y_largo():
+    """Tamaño de los experimentos (784-300-10, T=100) durante 20 presentaciones."""
+    net = DendriticNet([784, 300, 300, 10], 10, Params(), seed=0)
+    rng = np.random.default_rng(0)
+    for k in range(20):
+        net.step(rng.random(784).astype(np.float32) * (rng.random(784) > 0.8), int(k % 10))
+
+
+@pytest.mark.skipif(os.environ.get("NUCLEO_MODO", "dual") != "dual", reason="sólo en modo dual")
+def test_errores_iguales():
+    """Capa de más de MAXN neuronas: el mismo código de error (-2) en C y Rust."""
+    net = DendriticNet([8, 8200, 2], 2, Params(T=2), seed=0)
+    with pytest.raises(RuntimeError, match="-2"):
+        net.step(np.ones(8, np.float32), 0)
+
+
+def test_control_negativo_el_comparador_detecta_diferencias():
+    """El mismo comparador, con C -ffast-math en lugar de Rust, tiene que encontrar diferencias:
+    si no, la igualdad de los demás tests no probaría nada."""
+    d = dual.Dual.__new__(dual.Dual)
+    d.c = dual._cdll(dual._compile_c("c"))
+    d.r = dual._cdll(dual._compile_c("c-fast"))
+    net = DendriticNet([784, 300, 10], 10, Params(), seed=0)
+    net._lib = d
+    rng = np.random.default_rng(0)
+    with pytest.raises(AssertionError, match="difieren"):
+        for k in range(10):
+            net.step(rng.random(784).astype(np.float32), k % 10)
+
+
+def test_hubo_comparaciones():
+    assert os.environ.get("NUCLEO_MODO", "dual") != "dual" or dual.COMPARACIONES["run"] > 100

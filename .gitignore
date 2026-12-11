@@ -13,3 +13,5 @@ results/mundo/*.tmp
 bench/lenguaje/build/
 bench/lenguaje/rust/target/
 bench/lenguaje/rust/target*/
+nucleo/target*/
+nucleo/build/

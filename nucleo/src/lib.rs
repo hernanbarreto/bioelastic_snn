@@ -1,0 +1,624 @@
+//! Núcleo de la red de piramidales de dos compartimentos, en Rust.
+//!
+//! Puerto bit a bit de `bioelastic/dendritas/_core.c` (rama agent/dendritas; el commit de origen
+//! está en `nucleo/ref/origen.json`). Expone la misma API C: `run(Net*, x, label, classes, learn)`
+//! y `seed(Net*, s)`, con el mismo struct `Net` en memoria, así que el envoltorio de Python
+//! (`net.py`) sólo cambia la biblioteca que carga.
+//!
+//! Igualdad bit a bit: contra el núcleo C compilado en IEEE estricto (`-O3 -march=native
+//! -ffp-contract=off`, sin `-ffast-math`). Con `-ffast-math` gcc reordena sumas y productos a su
+//! criterio y ningún otro compilador (ni el mismo gcc con otras banderas) lo puede reproducir.
+//!
+//! Lo inseguro está sólo en la frontera (`run`, `seed`): convertir los punteros que manda Python
+//! en slices. Todo el cálculo (`Core::run`) es Rust seguro sobre esos slices.
+//!
+//! Semántica: ver el comentario de cabecera de `_core.c`; aquí se repite el mismo orden de
+//! operaciones de punto flotante, operación por operación.
+
+pub mod gpu;
+
+use std::os::raw::c_int;
+
+pub const MAXN: usize = 8192;
+pub const MAXL: usize = 16;
+
+/// El mismo struct que `Net` en `_core.c` y `_Net` en `net.py` (mismo orden y tipos).
+#[repr(C)]
+pub struct Net {
+    pub l: c_int,
+    pub t: c_int,
+    pub n: *const c_int,
+    pub m: *const c_int,
+    pub wt: *mut *mut f32,
+    pub yt: *mut *mut f32,
+    pub st: *mut *mut f32,
+    pub bias: *mut *mut f32,
+    pub wpv: *mut *mut f32,
+    pub abias: *mut *mut f32,
+    pub v: *mut *mut f32,
+    pub u: *mut *mut f32,
+    pub thr: *mut *mut f32,
+    pub xpre: *mut *mut f32,
+    pub erate: *mut *mut f32,
+    pub refr: *mut *mut c_int,
+    pub cnt_e: *mut *mut f32,
+    pub cnt_b: *mut *mut f32,
+    pub rec_e: *mut *mut f32,
+    pub rec_b: *mut *mut f32,
+    pub rec_u: *mut *mut f32,
+    pub rec_x: *mut *mut f32,
+    pub tau_m: f32,
+    pub tau_pre: f32,
+    pub tau_a: f32,
+    pub tau_e: f32,
+    pub tau_thr: f32,
+    pub thr_inc: f32,
+    pub refr_ms: f32,
+    pub alpha: f32,
+    pub c: f32,
+    pub pb: f32,
+    pub lam: f32,
+    pub g: f32,
+    pub r_hi: f32,
+    pub r_lo: f32,
+    pub rate_in: f32,
+    pub eta: *const f32,
+    pub eta_s: f32,
+    pub eta_pv: f32,
+    pub eta_ip: f32,
+    pub eta_y: f32,
+    pub decay: f32,
+    pub rho: *const f32,
+    pub pv_gain: f32,
+    pub e_max: f32,
+    pub g_soma: f32,
+    pub eta_a: f32,
+    pub noise: f32,
+    pub fb_learn: c_int,
+    pub graded: c_int,
+    pub gnorm: c_int,
+    pub eta_v: f32,
+    pub avar: *mut *mut f32,
+    pub stp: c_int,
+    pub learn_from: c_int,
+    pub rng: [u64; 2],
+}
+
+/// Parámetros escalares, copiados del struct.
+#[derive(Clone, Copy)]
+pub struct Params {
+    pub t: usize,
+    pub tau_m: f32,
+    pub tau_pre: f32,
+    pub tau_a: f32,
+    pub tau_e: f32,
+    pub tau_thr: f32,
+    pub thr_inc: f32,
+    pub refr_ms: f32,
+    pub alpha: f32,
+    pub c: f32,
+    pub pb: f32,
+    pub lam: f32,
+    pub g: f32,
+    pub r_hi: f32,
+    pub r_lo: f32,
+    pub rate_in: f32,
+    pub eta_s: f32,
+    pub eta_pv: f32,
+    pub eta_ip: f32,
+    pub eta_y: f32,
+    pub decay: f32,
+    pub pv_gain: f32,
+    pub e_max: f32,
+    pub g_soma: f32,
+    pub eta_a: f32,
+    pub noise: f32,
+    pub fb_learn: bool,
+    pub graded: i32,
+    pub gnorm: bool,
+    pub eta_v: f32,
+    pub stp: bool,
+    pub learn_from: usize,
+}
+
+/// Estado de una capa: slices sobre los arrays de numpy (o vacíos donde el núcleo no los usa).
+#[derive(Default)]
+pub struct Layer<'a> {
+    pub n: usize,
+    pub m: usize,
+    pub eta: f32,
+    pub rho: f32,
+    pub wt: &'a mut [f32],
+    pub yt: &'a mut [f32],
+    pub st: &'a mut [f32],
+    pub bias: &'a mut [f32],
+    pub wpv: &'a mut [f32],
+    pub abias: &'a mut [f32],
+    pub v: &'a mut [f32],
+    pub u: &'a mut [f32],
+    pub thr: &'a mut [f32],
+    pub xpre: &'a mut [f32],
+    pub erate: &'a mut [f32],
+    pub refr: &'a mut [c_int],
+    pub cnt_e: &'a mut [f32],
+    pub cnt_b: &'a mut [f32],
+    pub avar: &'a mut [f32],
+    pub rec_e: Option<&'a mut [f32]>,
+    pub rec_b: Option<&'a mut [f32]>,
+    pub rec_u: Option<&'a mut [f32]>,
+    pub rec_x: Option<&'a mut [f32]>,
+}
+
+impl Layer<'_> {
+    fn units(&self) -> usize {
+        self.n / self.m
+    }
+}
+
+#[inline(always)]
+fn xs(s: &mut [u64; 2]) -> u64 {
+    let (mut a, b) = (s[0], s[1]);
+    s[0] = b;
+    a ^= a << 23;
+    a ^= a >> 17;
+    a ^= b ^ (b >> 26);
+    s[1] = a;
+    a.wrapping_add(b)
+}
+#[inline(always)]
+fn unif(s: &mut [u64; 2]) -> f32 {
+    ((xs(s) >> 40) as f64 * (1.0 / 16777216.0)) as f32
+}
+#[inline(always)]
+fn gauss(s: &mut [u64; 2]) -> f32 {
+    // mismo orden de llamadas que gcc en _core.c (izquierda a derecha); verificado por los tests
+    let a = unif(s);
+    let b = unif(s);
+    let c = unif(s);
+    let d = unif(s);
+    (a + b + c + d - 2.0) * 1.7320508
+}
+#[inline(always)]
+fn sigm(x: f32) -> f32 {
+    1.0 / (1.0 + (-x).exp())
+}
+
+/// Memoria de trabajo de una presentación (en C eran arrays estáticos de MAXL x MAXN).
+struct Scratch {
+    ev: Vec<Vec<usize>>,
+    isb: Vec<Vec<f32>>,
+    xb: Vec<Vec<f32>>,
+    iu: Vec<f32>,
+    au: Vec<f32>,
+}
+
+/// Una presentación de T pasos. Devuelve 0, o el mismo código de error que el C.
+pub fn run_layers(ly: &mut [Layer], p: &Params, rng: &mut [u64; 2], x: &[f32], label: i32, classes: i32, learn: bool) -> i32 {
+    let ll = ly.len() - 1;
+    let dm = (-1.0f32 / p.tau_m).exp();
+    let dp = (-1.0f32 / p.tau_pre).exp();
+    let da = (-1.0f32 / p.tau_a).exp();
+    let de = (-1.0f32 / p.tau_e).exp();
+    let dth = (-1.0f32 / p.tau_thr).exp();
+    let lpb = (p.pb / (1.0 - p.pb)).ln();
+    let kx = if p.graded > 0 { p.graded as f32 } else { 1.0 };
+    if ll >= MAXL {
+        return -1;
+    }
+    for (l, y) in ly.iter_mut().enumerate() {
+        if y.n > MAXN {
+            return -2;
+        }
+        if l > 0 {
+            y.v.fill(0.0);
+            y.thr.fill(0.0);
+            y.erate.fill(0.0);
+            y.refr.fill(0);
+            y.cnt_e.fill(0.0);
+            y.cnt_b.fill(0.0);
+            y.u.fill(p.c);
+        }
+        y.xpre.fill(0.0);
+    }
+    if classes <= 0 {
+        return -4; // en C: división por cero
+    }
+    let per = (ly[ll].n / classes as usize) as i32;
+    let maxu = ly.iter().map(|y| y.units()).max().unwrap_or(0);
+    let mut s = Scratch {
+        ev: ly.iter().map(|y| Vec::with_capacity(y.n)).collect(),
+        isb: ly.iter().map(|y| vec![0.0; y.n]).collect(),
+        xb: ly.iter().map(|y| vec![0.0; y.n]).collect(),
+        iu: vec![0.0; maxu],
+        au: vec![0.0; maxu],
+    };
+    let tgt_of = |i: usize| if per > 0 && (i as i32) / per == label { p.r_hi } else { p.r_lo };
+
+    for t in 0..p.t {
+        // 1. entrada de Poisson
+        s.ev[0].clear();
+        for (j, &xj) in x.iter().enumerate() {
+            if xj > 0.0 && unif(rng) < p.rate_in * xj {
+                s.ev[0].push(j);
+                s.isb[0][j] = 0.0;
+            }
+        }
+        // 2. de abajo hacia arriba
+        for l in 1..=ll {
+            let (lo, hi) = ly.split_at_mut(l);
+            let (prev, y) = (&lo[l - 1], &mut hi[0]);
+            let (n, ml, uu, mp) = (y.n, y.m, y.units(), prev.m);
+            let inv = 1.0f32 / mp as f32;
+            let iu = &mut s.iu[..uu];
+            iu.fill(0.0);
+            for &j in &s.ev[l - 1] {
+                let w = &y.wt[(j / mp) * uu..(j / mp + 1) * uu];
+                let k = if p.stp { 1.0 } else { 1.0 + kx * s.isb[l - 1][j] };
+                for (a, &b) in iu.iter_mut().zip(w) {
+                    *a += k * b;
+                }
+            }
+            let mut pv = 0.0f32;
+            for &e in y.erate.iter() {
+                pv += e;
+            }
+            pv *= p.pv_gain / n as f32;
+            let (ev, isb) = (&mut s.ev[l], &mut s.isb[l]);
+            ev.clear();
+            for i in 0..n {
+                y.thr[i] *= dth;
+                if y.refr[i] > 0 {
+                    y.refr[i] -= 1;
+                    continue;
+                }
+                let mut cur = y.bias[i] + iu[i / ml] * inv - y.wpv[i] * pv;
+                if l == ll && label >= 0 && p.g_soma != 0.0 {
+                    cur += p.g_soma * (tgt_of(i) - y.erate[i]) / p.r_hi;
+                }
+                if p.noise > 0.0 {
+                    cur += p.noise * gauss(rng);
+                }
+                y.v[i] = y.v[i] * dm + cur;
+                if y.v[i] >= 1.0 + y.thr[i] {
+                    y.v[i] = 0.0;
+                    y.refr[i] = p.refr_ms as c_int;
+                    y.thr[i] += p.thr_inc;
+                    let mut h = if p.e_max > 0.0 { 1.0 - y.erate[i] / p.e_max } else { 1.0 };
+                    if h < 0.0 {
+                        h = 0.0;
+                    }
+                    let mut pr = 0.0f32;
+                    if y.u[i] > 0.0 {
+                        let mut z = y.u[i] - p.c - y.abias[i];
+                        if p.gnorm && l < ll {
+                            y.avar[i] += p.eta_v * (z * z - y.avar[i]);
+                            z /= (y.avar[i] + 1e-3).sqrt();
+                        }
+                        pr = sigm(p.alpha * h * z + lpb);
+                    }
+                    let b = if p.graded > 0 {
+                        let kp = p.graded as f32 * pr;
+                        let f = kp.floor();
+                        (f + if unif(rng) < kp - f { 1.0 } else { 0.0 }) / p.graded as f32
+                    } else if pr > 0.0 && unif(rng) < pr {
+                        1.0
+                    } else {
+                        0.0
+                    };
+                    ev.push(i);
+                    isb[i] = b;
+                    y.cnt_e[i] += 1.0;
+                    y.cnt_b[i] += b;
+                }
+            }
+        }
+        // 3. de arriba hacia abajo: apicales
+        {
+            let y = &mut ly[ll];
+            for i in 0..y.n {
+                y.u[i] = if label >= 0 { p.c + p.g * (tgt_of(i) - y.erate[i]) / p.r_hi } else { p.c };
+            }
+        }
+        for l in (1..ll).rev() {
+            let up_m = ly[l + 1].m;
+            let y = &mut ly[l];
+            let (n, ml, uu) = (y.n, y.m, y.units());
+            let inv = 1.0f32 / up_m as f32;
+            let au = &mut s.au[..uu];
+            au.fill(0.0);
+            for &k in &s.ev[l + 1] {
+                let w = k / up_m;
+                for (a, &sv) in au.iter_mut().zip(&y.st[w * uu..(w + 1) * uu]) {
+                    *a -= sv;
+                }
+                let kb = if p.stp { s.isb[l + 1][k] } else { 1.0 + kx * s.isb[l + 1][k] };
+                if kb > 0.0 {
+                    for (a, &yv) in au.iter_mut().zip(&y.yt[w * uu..(w + 1) * uu]) {
+                        *a += kb * yv;
+                    }
+                }
+            }
+            for i in 0..n {
+                y.u[i] = y.u[i] * da + (1.0 - da) * p.c + au[i / ml] * inv;
+            }
+        }
+        // 4. trazas presinápticas (y su media por ensamble) y tasas propias
+        for (l, y) in ly.iter_mut().enumerate() {
+            let (ml, uu) = (y.m, y.units());
+            for xp in y.xpre.iter_mut() {
+                *xp *= dp;
+            }
+            for &i in &s.ev[l] {
+                y.xpre[i] += 1.0;
+            }
+            let xb = &mut s.xb[l];
+            if ml == 1 {
+                xb[..y.n].copy_from_slice(y.xpre);
+            } else {
+                xb[..uu].fill(0.0);
+                for (i, &xp) in y.xpre.iter().enumerate() {
+                    xb[i / ml] += xp;
+                }
+                for v in xb[..uu].iter_mut() {
+                    *v /= ml as f32;
+                }
+            }
+            if l > 0 {
+                for e in y.erate.iter_mut() {
+                    *e *= de;
+                }
+                for &i in &s.ev[l] {
+                    y.erate[i] += 1.0 - de;
+                }
+            }
+        }
+        // registro (tests)
+        for (l, y) in ly.iter_mut().enumerate() {
+            let n = y.n;
+            if let (Some(re), Some(rb)) = (y.rec_e.as_deref_mut(), y.rec_b.as_deref_mut()) {
+                let (re, rb) = (&mut re[t * n..(t + 1) * n], &mut rb[t * n..(t + 1) * n]);
+                re.fill(0.0);
+                rb.fill(0.0);
+                for &i in &s.ev[l] {
+                    re[i] = 1.0;
+                    rb[i] = s.isb[l][i];
+                }
+            }
+            if let Some(rx) = y.rec_x.as_deref_mut() {
+                rx[t * n..(t + 1) * n].copy_from_slice(y.xpre);
+            }
+            if l > 0 {
+                if let Some(ru) = y.rec_u.as_deref_mut() {
+                    ru[t * n..(t + 1) * n].copy_from_slice(y.u);
+                }
+            }
+        }
+        if !learn {
+            continue;
+        }
+        // 5. plasticidad: sólo señales locales de cada sinapsis
+        for l in p.learn_from.max(1)..=ll {
+            let up = ly[l - 1].units();
+            let y = &mut ly[l];
+            let (n, ml, uu) = (y.n, y.m, y.units());
+            let xp = &s.xb[l - 1][..up];
+            for &i in &s.ev[l] {
+                let v = i / ml;
+                let d = y.eta * (s.isb[l][i] - p.pb - p.lam) / ml as f32;
+                for (j, &xj) in xp.iter().enumerate() {
+                    y.wt[j * uu + v] += d * xj;
+                }
+                if p.decay > 0.0 {
+                    for j in 0..up {
+                        y.wt[j * uu + v] *= 1.0 - p.decay / ml as f32;
+                    }
+                }
+            }
+            let mut pv = 0.0f32;
+            for &e in y.erate.iter() {
+                pv += e;
+            }
+            pv /= n as f32;
+            for i in 0..n {
+                let err = y.erate[i] - y.rho;
+                y.wpv[i] += p.eta_pv * err * pv;
+                if y.wpv[i] < 0.0 {
+                    y.wpv[i] = 0.0;
+                }
+                y.bias[i] -= p.eta_ip * err;
+            }
+        }
+        // SST (fásica por unidad y tónica por neurona); feedback opcional Kolen-Pollack
+        for l in 1..ll {
+            if l < p.learn_from {
+                continue;
+            }
+            let (uu_up, mu) = (ly[l + 1].units(), ly[l + 1].m);
+            let y = &mut ly[l];
+            let (ml, uu) = (y.m, y.units());
+            let xu = &s.xb[l + 1][..uu_up];
+            for &i in &s.ev[l] {
+                let v = i / ml;
+                let db = s.isb[l][i] - p.pb;
+                let d = p.eta_s * db / ml as f32;
+                for (k, &xk) in xu.iter().enumerate() {
+                    y.st[k * uu + v] += d * xk;
+                }
+                y.abias[i] += p.eta_a * db;
+            }
+            if p.fb_learn {
+                let xp = &s.xb[l][..uu];
+                for &k in &s.ev[l + 1] {
+                    let w = k / mu;
+                    let d = p.eta_y * (s.isb[l + 1][k] - p.pb - p.lam) / mu as f32;
+                    let keep = 1.0 - p.decay / mu as f32;
+                    for (yv, &xv) in y.yt[w * uu..(w + 1) * uu].iter_mut().zip(xp) {
+                        *yv = *yv * keep + d * xv;
+                    }
+                }
+            }
+        }
+    }
+    0
+}
+
+// ----------------------------------------------------------------------------- frontera C
+
+/// SAFETY: `pp` es null o apunta a `len` punteros; `pp[l]`, si no es null, a `n` floats válidos
+/// y sin alias con ningún otro array que se convierta en esta llamada.
+unsafe fn slice<'a, T>(pp: *mut *mut T, l: usize, n: usize) -> Option<&'a mut [T]> {
+    if pp.is_null() {
+        return None;
+    }
+    let p = *pp.add(l);
+    if p.is_null() {
+        None
+    } else {
+        Some(std::slice::from_raw_parts_mut(p, n))
+    }
+}
+
+/// # Safety
+/// `net` apunta a un `Net` armado como lo hace `net.py`: `n` y `m` con L+1 enteros; los arrays
+/// por neurona de cada capa con n[l] floats; WT[l] con U[l-1] x U[l]; YT[l] y ST[l] (l = 1..L-1)
+/// con U[l+1] x U[l]; los registros, si están, con T x n[l]; `x` con n[0] floats. Ningún array
+/// comparte memoria con otro.
+#[no_mangle]
+pub unsafe extern "C" fn run(net: *mut Net, x: *const f32, label: c_int, classes: c_int, learn: c_int) -> c_int {
+    let nt = &mut *net;
+    if nt.l < 0 || nt.l as usize >= MAXL {
+        return -1;
+    }
+    let ll = nt.l as usize;
+    let nn = std::slice::from_raw_parts(nt.n, ll + 1);
+    let mm = std::slice::from_raw_parts(nt.m, ll + 1);
+    let eta = std::slice::from_raw_parts(nt.eta, ll + 1);
+    let rho = std::slice::from_raw_parts(nt.rho, ll + 1);
+    let t = nt.t.max(0) as usize;
+    let mut ly: Vec<Layer> = Vec::with_capacity(ll + 1);
+    for l in 0..=ll {
+        let (n, m) = (nn[l] as usize, (mm[l] as usize).max(1));
+        let u = n / m;
+        let mut y = Layer { n, m, eta: eta[l], rho: rho[l], ..Default::default() };
+        y.xpre = slice(nt.xpre, l, n).unwrap_or_default();
+        if y.xpre.len() != n {
+            return -3;
+        }
+        y.rec_e = slice(nt.rec_e, l, t * n);
+        y.rec_b = if y.rec_e.is_some() { slice(nt.rec_b, l, t * n) } else { None };
+        y.rec_x = slice(nt.rec_x, l, t * n);
+        if l > 0 {
+            if nt.wt.is_null() || nt.v.is_null() {
+                return -3;
+            }
+            let up = nn[l - 1] as usize / (mm[l - 1] as usize).max(1);
+            y.wt = slice(nt.wt, l, up * u).unwrap_or_default();
+            if l < ll {
+                let uu = nn[l + 1] as usize / (mm[l + 1] as usize).max(1);
+                y.yt = slice(nt.yt, l, uu * u).unwrap_or_default();
+                y.st = slice(nt.st, l, uu * u).unwrap_or_default();
+            }
+            y.bias = slice(nt.bias, l, n).unwrap_or_default();
+            y.wpv = slice(nt.wpv, l, n).unwrap_or_default();
+            y.abias = slice(nt.abias, l, n).unwrap_or_default();
+            y.v = slice(nt.v, l, n).unwrap_or_default();
+            y.u = slice(nt.u, l, n).unwrap_or_default();
+            y.thr = slice(nt.thr, l, n).unwrap_or_default();
+            y.erate = slice(nt.erate, l, n).unwrap_or_default();
+            y.refr = slice(nt.refr, l, n).unwrap_or_default();
+            y.cnt_e = slice(nt.cnt_e, l, n).unwrap_or_default();
+            y.cnt_b = slice(nt.cnt_b, l, n).unwrap_or_default();
+            y.avar = slice(nt.avar, l, n).unwrap_or_default();
+            y.rec_u = slice(nt.rec_u, l, t * n);
+            let per_neuron = [&y.bias, &y.wpv, &y.abias, &y.v, &y.u, &y.thr, &y.erate, &y.cnt_e, &y.cnt_b, &y.avar];
+            let fb_ok = l == ll || (y.yt.len() == y.st.len() && !y.st.is_empty());
+            if y.wt.len() != up * u || y.refr.len() != n || per_neuron.iter().any(|a| a.len() != n) || !fb_ok {
+                return -3; // en C: puntero nulo, acceso inválido
+            }
+        }
+        ly.push(y);
+    }
+    let p = Params {
+        t,
+        tau_m: nt.tau_m,
+        tau_pre: nt.tau_pre,
+        tau_a: nt.tau_a,
+        tau_e: nt.tau_e,
+        tau_thr: nt.tau_thr,
+        thr_inc: nt.thr_inc,
+        refr_ms: nt.refr_ms,
+        alpha: nt.alpha,
+        c: nt.c,
+        pb: nt.pb,
+        lam: nt.lam,
+        g: nt.g,
+        r_hi: nt.r_hi,
+        r_lo: nt.r_lo,
+        rate_in: nt.rate_in,
+        eta_s: nt.eta_s,
+        eta_pv: nt.eta_pv,
+        eta_ip: nt.eta_ip,
+        eta_y: nt.eta_y,
+        decay: nt.decay,
+        pv_gain: nt.pv_gain,
+        e_max: nt.e_max,
+        g_soma: nt.g_soma,
+        eta_a: nt.eta_a,
+        noise: nt.noise,
+        fb_learn: nt.fb_learn != 0,
+        graded: nt.graded,
+        gnorm: nt.gnorm != 0,
+        eta_v: nt.eta_v,
+        stp: nt.stp != 0,
+        learn_from: nt.learn_from.max(0) as usize,
+    };
+    let xs = std::slice::from_raw_parts(x, nn[0] as usize);
+    let mut rng = nt.rng;
+    let r = run_layers(&mut ly, &p, &mut rng, xs, label, classes, learn != 0);
+    nt.rng = rng;
+    r
+}
+
+/// # Safety
+/// `net` apunta a un `Net` válido.
+#[no_mangle]
+pub unsafe extern "C" fn seed(net: *mut Net, s: u64) {
+    let nt = &mut *net;
+    nt.rng = [s.wrapping_mul(0x9E37_79B9_7F4A_7C15).wrapping_add(1), (s.wrapping_add(7)).wrapping_mul(0xBF58_476D_1CE4_E5B9).wrapping_add(3)];
+    for _ in 0..20 {
+        xs(&mut nt.rng);
+    }
+}
+
+/// Tamaño del struct y desplazamiento de cada campo, en el orden de `_fields_` de net.py. Los
+/// tests lo comparan con ctypes para detectar a tiempo un cambio del struct en dendritas.
+///
+/// # Safety
+/// `out` apunta a `cap` enteros de 64 bits.
+#[no_mangle]
+pub unsafe extern "C" fn nucleo_layout(out: *mut u64, cap: c_int) -> c_int {
+    use std::mem::offset_of;
+    let v: [usize; 59] = [
+        std::mem::size_of::<Net>(),
+        offset_of!(Net, l), offset_of!(Net, t), offset_of!(Net, n), offset_of!(Net, m),
+        offset_of!(Net, wt), offset_of!(Net, yt), offset_of!(Net, st), offset_of!(Net, bias),
+        offset_of!(Net, wpv), offset_of!(Net, abias), offset_of!(Net, v), offset_of!(Net, u),
+        offset_of!(Net, thr), offset_of!(Net, xpre), offset_of!(Net, erate), offset_of!(Net, refr),
+        offset_of!(Net, cnt_e), offset_of!(Net, cnt_b), offset_of!(Net, rec_e), offset_of!(Net, rec_b),
+        offset_of!(Net, rec_u), offset_of!(Net, rec_x), offset_of!(Net, tau_m), offset_of!(Net, tau_pre),
+        offset_of!(Net, tau_a), offset_of!(Net, tau_e), offset_of!(Net, tau_thr), offset_of!(Net, thr_inc),
+        offset_of!(Net, refr_ms), offset_of!(Net, alpha), offset_of!(Net, c), offset_of!(Net, pb),
+        offset_of!(Net, lam), offset_of!(Net, g), offset_of!(Net, r_hi), offset_of!(Net, r_lo),
+        offset_of!(Net, rate_in), offset_of!(Net, eta), offset_of!(Net, eta_s), offset_of!(Net, eta_pv),
+        offset_of!(Net, eta_ip), offset_of!(Net, eta_y), offset_of!(Net, decay), offset_of!(Net, rho),
+        offset_of!(Net, pv_gain), offset_of!(Net, e_max), offset_of!(Net, g_soma), offset_of!(Net, eta_a),
+        offset_of!(Net, noise), offset_of!(Net, fb_learn), offset_of!(Net, graded), offset_of!(Net, gnorm),
+        offset_of!(Net, eta_v), offset_of!(Net, avar), offset_of!(Net, stp), offset_of!(Net, learn_from),
+        offset_of!(Net, rng), 0,
+    ];
+    let k = v.len() - 1;
+    for (i, &x) in v[..k].iter().enumerate().take(cap.max(0) as usize) {
+        *out.add(i) = x as u64;
+    }
+    k as c_int
+}
