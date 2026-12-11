@@ -164,3 +164,42 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def resumen(data, kw_spk, kw_base):
+    """Regla preinscrita de la etapa 2 para un conjunto de datos (results/dendritas/e2_*)."""
+    import glob
+    import json
+    from exp_dendritas import OUT
+    tag = lambda kw: "_".join(f"{k}{v}" for k, v in sorted(_kw(kw).items()))
+    def L(m, t):
+        R = {}
+        for f in glob.glob(str(OUT / f"e2_{data}_{m}" + (f"_{t}" if t else "") + "_s*.json")):
+            r = json.loads(Path(f).read_text()); R[r["seed"]] = r
+        return R
+    spk, res, base, hebb = L("spk", tag(kw_spk)), L("spk_res", tag(kw_spk)), L("spk", tag(kw_base)), L("hebb", "")
+    seeds = sorted(set(spk) & set(res) & set(hebb) & set(base))
+    def arr(R, k):
+        return np.array([R[s][k] for s in seeds], float)
+    def ci(d):
+        from scipy import stats
+        m, se = d.mean(), d.std(ddof=1) / np.sqrt(len(d))
+        h = se * stats.t.ppf(0.975, len(d) - 1)
+        return [float(m - h), float(m + h)]
+    out = dict(data=data, seeds=seeds)
+    for name, R in (("spk", spk), ("spk_res", res), ("spk_base", base), ("hebb", hebb)):
+        out[name] = {k: [float(np.mean(arr(R, k))), float(np.std(arr(R, k), ddof=1))]
+                     for k in ("probe", "probe_noise", "dim") }
+        if name != "hebb":
+            for k in ("val_acc", "spikes_per_inference", "rate_drift"):
+                out[name][k] = [float(np.mean(arr(R, k))), float(np.std(arr(R, k), ddof=1))]
+    d_res = arr(spk, "probe") - arr(res, "probe"); d_hebb = arr(spk, "probe") - arr(hebb, "probe")
+    d_base = arr(spk, "probe") - arr(base, "probe")
+    cost = float(np.mean(arr(spk, "spikes_per_inference")) / np.mean(arr(base, "spikes_per_inference")))
+    out["dif_vs_res"] = dict(media=float(d_res.mean()), ic95=ci(d_res), gana_en=int((d_res > 0).sum()))
+    out["dif_vs_hebb"] = dict(media=float(d_hebb.mean()), ic95=ci(d_hebb), gana_en=int((d_hebb > 0).sum()))
+    out["dif_vs_base"] = dict(media=float(d_base.mean()), ic95=ci(d_base), gana_en=int((d_base > 0).sum()))
+    out["costo_vs_base"] = cost
+    out["cumple"] = bool(len(seeds) == 10 and (d_res > 0).all() and ci(d_res)[0] > 0 and (d_hebb > 0).all() and cost <= 2.0)
+    (OUT / f"resumen_etapa2_{data}.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    return out
