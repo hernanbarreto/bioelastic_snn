@@ -41,9 +41,23 @@ H = 300
 
 
 def load(name):
-    from bioelastic.datasets import load_fashion, load_mnist
+    from bioelastic.datasets import load_cifar10, load_fashion, load_mnist
+    if name == "cifar_local":
+        X, y, _, _ = load_cifar10()
+        return X.astype(np.float32).mean(3).reshape(len(X), -1) / 255.0, y
     X, y, _, _ = load_mnist() if name == "mnist" else load_fashion()
     return X.reshape(len(X), -1).astype(np.float32) / 255.0, y
+
+
+def local_mask(C=16, patch=8, stride=4):
+    """CIFAR en grises 32 x 32: 7 x 7 posiciones x C neuronas, cada una con su parche de 8 x 8
+    y sus propios pesos (conectividad local, sin compartir). Máscara 1024 x (49 C)."""
+    from bioelastic.dendritas.local import grid_layer
+    idx, _ = grid_layer((32, 32), 1, patch, stride, C)
+    mk = np.zeros((1024, len(idx)), bool)
+    for v, row in enumerate(idx):
+        mk[row, v] = True
+    return mk
 
 
 def part_ratio(Z):
@@ -72,29 +86,40 @@ class HebbKWTA:
         _, top = self.code(x)
         xn = x / (np.linalg.norm(x) + 1e-6)
         self.W[top] += self.eta * (xn - self.W[top])
+        if getattr(self, "mask", None) is not None:
+            self.W[top] *= self.mask[top]
 
 
 def run(data, model, seed, kw):
     from bioelastic.dendritas import DendriticNet, Params
     X, y = load(data)
-    order = np.random.default_rng(seed).permutation(N_TRAIN)
-    va = np.arange(N_TRAIN, N_TRAIN + 5000)
+    n_tr = len(X) - 5000
+    order = np.random.default_rng(seed).permutation(n_tr)
+    va = np.arange(n_tr, n_tr + 5000)
+    n_in = X.shape[1]
+    mask = local_mask() if data == "cifar_local" else None
+    Hn = mask.shape[1] if mask is not None else H
     noise = np.random.default_rng(1000 + seed)
     Xn = np.clip(X[va] + noise.normal(0, 0.2, X[va].shape).astype(np.float32), 0, 1)
     t0 = time.time()
     rates = []
     if model == "hebb":
-        net = HebbKWTA(784, H, seed=seed, **{k: v for k, v in kw.items() if k in ("k", "eta")})
+        net = HebbKWTA(n_in, Hn, seed=seed, **{k: v for k, v in kw.items() if k in ("k", "eta")})
+        if mask is not None:
+            net.W *= mask.T
+            net.W /= np.linalg.norm(net.W, axis=1, keepdims=True)
+            net.mask = mask.T
         for i in order:
             net.learn(X[i])
         enc = lambda x: net.code(x)[0]
         acc, spikes = None, None
     else:
         p = Params(**kw)
-        net = DendriticNet([784, H, 100], 10, p, seed=seed, reservoir=(model == "spk_res"))
+        net = DendriticNet([n_in, Hn, 100], 10, p, seed=seed, reservoir=(model == "spk_res"),
+                           conn=None if mask is None else [mask, None])
         for n, i in enumerate(order):
             net.step(X[i], int(y[i]))
-            if n < 5500 or n >= N_TRAIN - 5500:
+            if n < 5500 or n >= n_tr - 5500:
                 rates.append(float(net.cnt_e[1].mean()))
         def enc(x):
             net.step(x, -1, learn=False)
@@ -109,7 +134,8 @@ def run(data, model, seed, kw):
     tr = order[-N_PROBE:]
     Ztr = np.array([enc(X[i]) for i in tr]); Zva = np.array([enc(X[i]) for i in va])
     Zn = np.array([enc(x) for x in Xn])
-    res = dict(data=data, model=model, seed=seed, kw=kw, H=H, synapses=784 * H,
+    res = dict(data=data, model=model, seed=seed, kw=kw, H=Hn,
+               synapses=int(mask.sum()) if mask is not None else n_in * Hn,
                probe=ridge_dense(Ztr, y[tr], Zva, y[va]),
                probe_noise=ridge_dense(Ztr, y[tr], Zn, y[va]),
                val_acc=acc, dim=part_ratio(Zva), spikes_per_inference=spikes,
