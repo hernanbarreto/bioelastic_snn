@@ -1,6 +1,6 @@
 {
  "base": "1f1680d36a92",
- "fecha": "2026-12-10 21:33:31",
+ "fecha": "2026-12-10 22:01:43",
  "ablaciones": {
   "eco": {
    "que": "regla de crédito de elección «eco» (EMITIR sin explicar se acredita al conocimiento)",
@@ -1202,7 +1202,7 @@
   "prev_io": {
    "que": "respuesta y recompensa previas como entrada (prev_io)",
    "donde": "bioelastic/thinker.py:666-668, 706, 1222-1242",
-   "decision": "pendiente",
+   "decision": "se borra",
    "pruebas": {
     "rapido/thinker_bateria": {
      "estado": "no_empeora",
@@ -1257,29 +1257,93 @@
      }
     },
     "rapido/mini_scan": {
-     "estado": "pendiente"
+     "estado": "sin_uso",
+     "nota": "idéntico en las semillas 0 y 1"
     },
     "rapido/thinker_matriz_inverso": {
-     "estado": "pendiente"
+     "estado": "sin_uso",
+     "nota": "idéntico en las semillas 0 y 1"
     },
     "rapido/thinker_matriz_mezclada": {
-     "estado": "pendiente"
+     "estado": "sin_uso",
+     "nota": "idéntico en las semillas 0 y 1"
     },
     "rapido/mlc": {
-     "estado": "pendiente"
+     "estado": "sin_uso",
+     "nota": "idéntico en las semillas 0 y 1"
     },
     "rapido/scan_p1": {
-     "estado": "pendiente"
+     "estado": "no_empeora",
+     "semillas": 5,
+     "decide": [
+      {
+       "metrica": "val",
+       "a": 0.3269461077844312,
+       "b": 0.2359281437125748,
+       "caida": 0.09101796407185632,
+       "ruido": 0.19763200683557328,
+       "empeoro": false,
+       "mejoro": false
+      }
+     ],
+     "cruza_piso": [],
+     "otras_marcadas": [
+      {
+       "metrica": "deterioro_max (ventanas)",
+       "a": 0.0,
+       "b": 0.09580838323353297,
+       "caida": 0.09580838323353297,
+       "ruido": 1e-09
+      }
+     ]
     }
    }
   },
   "orquesta": {
    "que": "franjas por consigna (orchestra)",
    "donde": "bioelastic/thinker.py:166, 699-720, 1189",
-   "decision": "pendiente",
+   "decision": "se queda",
    "pruebas": {
     "rapido/thinker_bateria": {
-     "estado": "pendiente"
+     "estado": "empeora",
+     "semillas": 5,
+     "decide": [
+      {
+       "metrica": "transitiva_7",
+       "a": 0.9780952380952381,
+       "b": 0.9485714285714286,
+       "caida": 0.029523809523809553,
+       "ruido": 0.023666235504360353,
+       "empeoro": true,
+       "mejoro": false
+      },
+      {
+       "metrica": "reversion_errores",
+       "a": 2.1333333333333333,
+       "b": 7.066666666666667,
+       "caida": 4.933333333333334,
+       "ruido": 7.293071293281652,
+       "empeoro": false,
+       "mejoro": false
+      }
+     ],
+     "cruza_piso": [
+      {
+       "metrica": "reversion_errores",
+       "semilla": 2,
+       "a": 3.3333333333333335,
+       "b": 19.666666666666668,
+       "piso": 6.0
+      },
+      {
+       "metrica": "reversion_errores",
+       "semilla": 4,
+       "a": 2.6666666666666665,
+       "b": 6.666666666666667,
+       "piso": 6.0
+      }
+     ],
+     "otras_marcadas": []
     },
     "rapido/mini_scan": {
      "estado": "pendiente"
@@ -1307,7 +1371,8 @@
    "decision": "pendiente",
    "pruebas": {
     "rapido/thinker_bateria": {
-     "estado": "pendiente"
+     "estado": "sin_uso",
+     "nota": "idéntico en las semillas 0 y 1"
     },
     "rapido/mini_scan": {
      "estado": "pendiente"
@@ -1595,6 +1660,62 @@
        "ruido": 0.022360679774997897
       }
      ]
+    },
+    "completo/split_cifar10_M200": {
+     "estado": "pendiente"
+    }
+   }
+  },
+  "arbitro_unico_logp": {
+   "que": "(medición) un único default: arbiter=0 en toda red y la decisión en log-probabilidades pesadas por _calibrate",
+   "donde": "bioelastic/cortex.py:509-527, 709-712",
+   "decision": "pendiente",
+   "pruebas": {
+    "rapido/sin_etiquetas": {
+     "estado": "pendiente"
+    },
+    "rapido/suma_mnist_3000": {
+     "estado": "pendiente"
+    },
+    "rapido/olvido_CD": {
+     "estado": "pendiente"
+    },
+    "rapido/olvido_chainF": {
+     "estado": "pendiente"
+    },
+    "rapido/vision_fashion": {
+     "estado": "pendiente"
+    },
+    "rapido/anclas_L3_k3": {
+     "estado": "pendiente"
+    },
+    "completo/split_cifar10_M200": {
+     "estado": "pendiente"
+    }
+   }
+  },
+  "arbitro_unico_repaso": {
+   "que": "(medición) un único default: arbiter=0.01 en toda red y beta aprende también en el repaso",
+   "donde": "bioelastic/cortex.py:516-523, 1066-1071, 1472-1490",
+   "decision": "pendiente",
+   "pruebas": {
+    "rapido/sin_etiquetas": {
+     "estado": "pendiente"
+    },
+    "rapido/suma_mnist_3000": {
+     "estado": "pendiente"
+    },
+    "rapido/olvido_CD": {
+     "estado": "pendiente"
+    },
+    "rapido/olvido_chainF": {
+     "estado": "pendiente"
+    },
+    "rapido/vision_fashion": {
+     "estado": "pendiente"
+    },
+    "rapido/anclas_L3_k3": {
+     "estado": "pendiente"
     },
     "completo/split_cifar10_M200": {
      "estado": "pendiente"

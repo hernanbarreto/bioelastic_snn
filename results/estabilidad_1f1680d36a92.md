@@ -2,7 +2,7 @@
 
 Generado por `experiments/exp_estabilidad.py`; partición de validación, nunca test.
 
-### Modo rapido — 1f1680d36a92 (2026-12-10 21:34:23, validación, semillas 0,1,2,3,4)
+### Modo rapido — 1f1680d36a92 (2026-12-10 22:01:43, validación, semillas 0,1,2,3,4)
 
 | Área | Prueba | Métrica | Media ± desvío | Peor semilla | Ventana final | Deterioro máx. | Min/semilla | Estable |
 |---|---|---|---|---|---|---|---|---|

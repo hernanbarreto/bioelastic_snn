@@ -1,0 +1,33 @@
+{
+ "version": 1,
+ "prueba": "scan_p1",
+ "modo": "rapido",
+ "semilla": 4,
+ "commit": "1f1680d36a92~prev_io",
+ "tam": {
+  "pasadas": 2
+ },
+ "ablacion": "prev_io",
+ "metricas": {
+  "val": 0.05389221556886228,
+  "vistos": 0.06,
+  "token": 0.46640305668053583,
+  "sin_fin": 0.25149700598802394,
+  "lexico_ok": 6.0,
+  "val largo 9-16": 0.05714285714285714,
+  "val largo 5-8": 0.047619047619047616,
+  "val largo 17+": 0.0,
+  "val largo 3-4": 0.375
+ },
+ "ventanas": [
+  0.0658682634730539,
+  0.05389221556886228
+ ],
+ "extra": {},
+ "segundos": 165.58455538749695,
+ "cpu_segundos": 164.854773261,
+ "fecha": "2026-12-10 21:56:59",
+ "python": "3.13.18",
+ "numpy": "2.5.3",
+ "particion": "validación"
+}
