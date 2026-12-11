@@ -273,6 +273,8 @@ ABLACIONES = {
                            "pesadas por _calibrate", "bioelastic/cortex.py:509-527, 709-712", _arbitro_logp,
                            ["sin_etiquetas", "suma_mnist_3000", "olvido_CD", "olvido_chainF", "vision_fashion",
                             "anclas_L3_k3"], ["split_cifar10_M200"]),
+    "gate": ("(medición) compuerta de la memoria de trabajo encendida en toda red (Thinker gate=True), camino (A) "
+             "para Harlow", "bioelastic/thinker.py:595 (gate), 1898-1915", lambda: _thinker(gate=True), THK, ["harlow"]),
     "equiparticion": ("prior de equipartición en L3 (posterior.Equipartition)", "bioelastic/posterior.py:713-740",
                       _sin_equiparticion, ["anclas_L3_k3"], []),
     "prev_io": ("respuesta y recompensa previas como entrada (prev_io)", "bioelastic/thinker.py:666-668, 706, 1222-1242",
@@ -300,7 +302,7 @@ ABLACIONES = {
     "traj": ("imitación de la trayectoria entera en lo serial (serial traj=True)", "bioelastic/thinker.py:629-631, 786-790, 1016",
              _sin_traj, SER, []),
 }
-EXTRA = {"arbitro_c2", "arbitro_unico_repaso", "arbitro_unico_logp"}                            # se corren a pedido (--ablaciones), no en la tanda
+EXTRA = {"gate", "arbitro_c2", "arbitro_unico_repaso", "arbitro_unico_logp"}                            # se corren a pedido (--ablaciones), no en la tanda
 ORDEN = [n for n in ABLACIONES if n not in EXTRA]
 
 

@@ -406,6 +406,19 @@ def t_thinker_bateria(semilla, tam):
                               reversion_errores=float(rv["puntaje"])))
 
 
+@prueba(id="harlow", area="razonamiento (Thinker)", que_mide="guarda de regresión: aprender a aprender (problemas "
+        "de Harlow con símbolos nunca vistos, 32 preliminares de 50 ensayos y 400 de 6); acierto en el ensayo 2 de "
+        "los problemas 101-200 (azar 0.5; sin aprender a aprender, 0)",
+        referencia="guarda propia, no comparación animal: 0.72-0.82 hasta 2580101^, 0.0 desde 2580101 (Thinker() sin "
+                   "compuerta; results/poda/harlow_biseccion.json); monos rhesus 0.82 en 33-132 (Harlow 1950)",
+        principal="ensayo2_101a200", tam=dict(completo=dict()), costo_min=dict(completo=1.0))
+def t_harlow(semilla, tam):
+    from battery import harlow as H
+    r = H.correr(semilla)
+    return dict(metricas={k: float(v) for k, v in r["medidas"].items() if isinstance(v, (int, float))},
+                ventanas=[float(x) for x in r["medidas"].get("curva_ensayo2_por25", [])])
+
+
 # ---------------------------------------------------------------------- composición
 @prueba(id="mini_scan", area="composición", que_mide="mini-SCAN (gramática de juguete propia, 30 % de 300 comandos, "
         "15 pasadas); exacta congelada en la primera mitad de los no vistos (la segunda no se mira)",
