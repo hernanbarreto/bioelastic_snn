@@ -188,3 +188,43 @@ def test_sin_cargo_ni_biblioteca_falla_con_mensaje_claro(monkeypatch, tmp_path):
     monkeypatch.delenv("DENDRITAS_LIB", raising=False)
     with pytest.raises(RuntimeError, match="Falta cargo"):
         N._load()
+
+
+def _local_mask(up, uu, fan, rng):
+    mk = np.zeros((up, uu), bool)
+    for v in range(uu):
+        mk[rng.choice(up, fan, replace=False), v] = True
+    return mk
+
+
+@pytest.mark.parametrize("extra", [{}, dict(graded=3, gnorm=1), dict(pop=2, noise=0.05, decay=1e-3)])
+def test_local_list_equals_dense_with_frozen_zeros(extra):
+    """La red local (listas) da bit a bit lo mismo que la densa con máscara, donde las sinapsis
+    fuera del parche están en 0 y congeladas; y esas sinapsis siguen en 0 después de aprender."""
+    rng = np.random.default_rng(0)
+    conn = [_local_mask(20, 12, 6, rng), None]
+    out = {}
+    for mode in ("lista", "mascara"):
+        net = DendriticNet([20, 12, 6], 3, Params(T=40, **extra), seed=4, conn=conn, conn_mode=mode)
+        r = np.random.default_rng(1)
+        res = []
+        for _ in range(15):
+            res.append(net.step(r.random(20).astype(np.float32), int(r.integers(3))).copy())
+        out[mode] = (np.array(res), [w.copy() for w in net.W[1:]], [c.copy() for c in net.cnt_e[1:]])
+    a, b = out["lista"], out["mascara"]
+    assert np.array_equal(a[0], b[0])
+    assert all(np.array_equal(x, y) for x, y in zip(a[1], b[1]))
+    assert all(np.array_equal(x, y) for x, y in zip(a[2], b[2]))
+    assert np.all(a[1][0][~conn[0]] == 0)                 # sinapsis ausentes congeladas en 0
+    assert np.any(a[1][0][conn[0]] != 0)
+
+
+def test_full_mask_equals_dense():
+    """Con todas las sinapsis presentes, la red local es bit a bit la densa de siempre."""
+    out = []
+    for conn in (None, [np.ones((20, 12), bool), None]):
+        net = DendriticNet([20, 12, 6], 3, Params(T=40), seed=4, conn=conn)
+        r = np.random.default_rng(1)
+        res = [net.step(r.random(20).astype(np.float32), int(r.integers(3))).copy() for _ in range(10)]
+        out.append((np.array(res), net.W[1].copy()))
+    assert np.array_equal(out[0][0], out[1][0]) and np.array_equal(out[0][1], out[1][1])

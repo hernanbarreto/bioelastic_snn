@@ -87,7 +87,10 @@ class _Net(C.Structure):
                 ("eta_s", C.c_float), ("eta_pv", C.c_float), ("eta_ip", C.c_float),
                 ("eta_y", C.c_float), ("decay", C.c_float), ("rho", FP),
                 ("pv_gain", C.c_float), ("e_max", C.c_float), ("g_soma", C.c_float), ("eta_a", C.c_float), ("noise", C.c_float), ("fb_learn", C.c_int), ("graded", C.c_int), ("gnorm", C.c_int), ("eta_v", C.c_float), ("avar", FPP), ("stp", C.c_int), ("learn_from", C.c_int),
-                ("rng", C.c_uint64 * 2)]
+                ("rng", C.c_uint64 * 2),
+                ("mask", C.POINTER(C.POINTER(C.c_uint8))),
+                ("cout_ptr", C.POINTER(C.POINTER(C.c_int))), ("cout_idx", C.POINTER(C.POINTER(C.c_int))),
+                ("cin_ptr", C.POINTER(C.POINTER(C.c_int))), ("cin_idx", C.POINTER(C.POINTER(C.c_int)))]
 
 
 @dataclass
@@ -137,10 +140,14 @@ class DendriticNet:
     Cada unidad oculta o de salida es un ensamble de p.pop neuronas (Payeur et al. 2021):
     mismas conexiones, ruido de membrana independiente (p.noise). Las listas de estado y los
     contadores son por neurona; W, Y y S, por unidad.
-    reservoir: sólo aprende la salida. plastic_from: primera capa plástica (ablación)."""
+    reservoir: sólo aprende la salida. plastic_from: primera capa plástica (ablación).
+    conn: lista por capa (l = 1..L) de None (densa) o una máscara booleana U[l-1] x U[l] de
+    conectividad local; los pesos ausentes se ponen en 0 y la plasticidad no los toca.
+    conn_mode: "lista" (recorre sólo las sinapsis existentes) o "mascara" (densa con máscara,
+    referencia: bit a bit iguales)."""
 
     def __init__(self, sizes, classes, params: Params | None = None, seed: int = 0,
-                 reservoir: bool = False, plastic_from: int = 1):
+                 reservoir: bool = False, plastic_from: int = 1, conn=None, conn_mode: str = "lista"):
         self.p = p = params or Params()
         self.units = list(sizes); self.classes = classes
         L = len(sizes) - 1; self.L = L
@@ -166,6 +173,11 @@ class DendriticNet:
         self.eta = np.array([0] + [p.eta] * (L - 1) + [p.eta_out], f32)
         self.rho = np.array([0] + [p.rho] * (L - 1) + [(p.r_hi + (classes - 1) * p.r_lo) / classes], f32)
         self._n = np.array(sizes, np.int32)
+        self.conn = conn; self.conn_mode = conn_mode
+        if conn is not None:
+            for l, mk in enumerate(conn, start=1):
+                if mk is not None:
+                    self.W[l][~np.asarray(mk, bool)] = 0.0
         self._s = _Net()
         self._lib = _load()
         self._build(reservoir, plastic_from)
@@ -205,6 +217,31 @@ class DendriticNet:
         s.graded = int(p.graded); s.gnorm = int(p.gnorm); s.eta_v = p.eta_v
         s.avar = P("av", self.avar)
         s.learn_from = self.L if reservoir else plastic_from
+        if self.conn is not None:
+            L = self.L
+            U8 = C.POINTER(C.c_uint8); IP = C.POINTER(C.c_int)
+            masks = [None] * (L + 1); lists = {k: [None] * (L + 1) for k in ("op", "oi", "ip", "ii")}
+            for l, mk in enumerate(self.conn, start=1):
+                if mk is None:
+                    continue
+                mk = np.ascontiguousarray(mk, np.uint8)
+                masks[l] = mk
+                up, uu = mk.shape
+                lists["op"][l] = np.concatenate([[0], np.cumsum(mk.sum(1))]).astype(np.int32)
+                lists["oi"][l] = np.concatenate([np.flatnonzero(mk[j]) for j in range(up)]).astype(np.int32)
+                lists["ip"][l] = np.concatenate([[0], np.cumsum(mk.sum(0))]).astype(np.int32)
+                lists["ii"][l] = np.concatenate([np.flatnonzero(mk[:, v]) for v in range(uu)]).astype(np.int32)
+            self._conn_arrays = (masks, lists)
+            def PP(arrs, T):
+                a = (C.POINTER(T) * len(arrs))()
+                for i, x in enumerate(arrs):
+                    a[i] = x.ctypes.data_as(C.POINTER(T)) if x is not None else C.POINTER(T)()
+                return a
+            if self.conn_mode == "mascara":
+                s.mask = PP(masks, C.c_uint8); self._keep["mask"] = s.mask
+            else:
+                for f, k in (("cout_ptr", "op"), ("cout_idx", "oi"), ("cin_ptr", "ip"), ("cin_idx", "ii")):
+                    arr = PP(lists[k], C.c_int); self._keep[f] = arr; setattr(s, f, arr)
 
     def record(self, on: bool = True):
         """Registra spikes, ráfagas, apicales y trazas de cada paso (sólo para tests)."""

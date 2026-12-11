@@ -82,6 +82,27 @@ pub struct Net {
     pub stp: c_int,
     pub learn_from: c_int,
     pub rng: [u64; 2],
+    /// Conectividad local (opcional, por capa l = 1..L; null = densa). Máscara U[l-1] x U[l]
+    /// (1 = sinapsis existente): la plasticidad no toca las sinapsis ausentes, que quedan en 0.
+    pub mask: *mut *mut u8,
+    /// La misma conectividad en listas (CSR): para cada unidad presináptica, sus unidades
+    /// postsinápticas (cout_ptr con U[l-1]+1 entradas); para cada postsináptica, sus
+    /// presinápticas (cin_ptr con U[l]+1). Con listas, el núcleo recorre sólo las sinapsis
+    /// existentes; el resultado es bit a bit el de la máscara (sumar 0.0 no cambia nada).
+    pub cout_ptr: *mut *mut c_int,
+    pub cout_idx: *mut *mut c_int,
+    pub cin_ptr: *mut *mut c_int,
+    pub cin_idx: *mut *mut c_int,
+}
+
+/// Conectividad local de una capa.
+#[derive(Default)]
+pub struct Conn<'a> {
+    pub mask: Option<&'a [u8]>,
+    pub cout_ptr: &'a [c_int],
+    pub cout_idx: &'a [c_int],
+    pub cin_ptr: &'a [c_int],
+    pub cin_idx: &'a [c_int],
 }
 
 /// Parámetros escalares, copiados del struct.
@@ -147,6 +168,7 @@ pub struct Layer<'a> {
     pub rec_b: Option<&'a mut [f32]>,
     pub rec_u: Option<&'a mut [f32]>,
     pub rec_x: Option<&'a mut [f32]>,
+    pub conn: Conn<'a>,
 }
 
 impl Layer<'_> {
@@ -421,11 +443,20 @@ fn steps<A: Azar>(ly: &mut [Layer], p: &Params, rng: &mut A, x: &[f32], label: i
             let inv = 1.0f32 / mp as f32;
             let iu = &mut s.iu[..uu];
             iu.fill(0.0);
+            let lista = !y.conn.cout_ptr.is_empty();
             for &j in &s.ev[l - 1] {
-                let w = &y.wt[(j / mp) * uu..(j / mp + 1) * uu];
+                let pj = j / mp;
+                let w = &y.wt[pj * uu..(pj + 1) * uu];
                 let k = if p.stp { 1.0 } else { 1.0 + kx * s.isb[l - 1][j] };
-                for (a, &b) in iu.iter_mut().zip(w) {
-                    *a += k * b;
+                if lista {
+                    let (a0, a1) = (y.conn.cout_ptr[pj] as usize, y.conn.cout_ptr[pj + 1] as usize);
+                    for &v in &y.conn.cout_idx[a0..a1] {
+                        iu[v as usize] += k * w[v as usize];
+                    }
+                } else {
+                    for (a, &b) in iu.iter_mut().zip(w) {
+                        *a += k * b;
+                    }
                 }
             }
             let mut pv = 0.0f32;
@@ -581,10 +612,36 @@ fn steps<A: Azar>(ly: &mut [Layer], p: &Params, rng: &mut A, x: &[f32], label: i
                 let v = i / ml;
                 assert!(v < uu);
                 let d = y.eta * (s.isb[l][i] - p.pb - p.lam) / ml as f32;
-                columna(wt, uu, v, xp, d);
-                if p.decay > 0.0 {
-                    for row in wt.chunks_exact_mut(uu) {
-                        row[v] *= 1.0 - p.decay / ml as f32;
+                if !y.conn.cin_ptr.is_empty() {
+                    // sólo las sinapsis existentes (mismo orden de j que la máscara)
+                    let (a0, a1) = (y.conn.cin_ptr[v] as usize, y.conn.cin_ptr[v + 1] as usize);
+                    for &j in &y.conn.cin_idx[a0..a1] {
+                        let j = j as usize;
+                        wt[j * uu + v] += d * xp[j];
+                        if p.decay > 0.0 {
+                            wt[j * uu + v] *= 1.0 - p.decay / ml as f32;
+                        }
+                    }
+                } else if let Some(mk) = y.conn.mask {
+                    // densa con las sinapsis ausentes congeladas en 0 (referencia de la local)
+                    for j in 0..up {
+                        if mk[j * uu + v] != 0 {
+                            wt[j * uu + v] += d * xp[j];
+                        }
+                    }
+                    if p.decay > 0.0 {
+                        for j in 0..up {
+                            if mk[j * uu + v] != 0 {
+                                wt[j * uu + v] *= 1.0 - p.decay / ml as f32;
+                            }
+                        }
+                    }
+                } else {
+                    columna(wt, uu, v, xp, d);
+                    if p.decay > 0.0 {
+                        for row in wt.chunks_exact_mut(uu) {
+                            row[v] *= 1.0 - p.decay / ml as f32;
+                        }
                     }
                 }
             }
@@ -718,6 +775,29 @@ unsafe fn run_con(net: *mut Net, x: *const f32, label: c_int, classes: c_int, le
             y.cnt_b = slice(nt.cnt_b, l, n).unwrap_or_default();
             y.avar = slice(nt.avar, l, n).unwrap_or_default();
             y.rec_u = slice(nt.rec_u, l, t * n);
+            if !nt.mask.is_null() {
+                y.conn.mask = slice(nt.mask, l, up * u).map(|m| &*m);
+            }
+            if !nt.cout_ptr.is_null() {
+                if let (Some(op), Some(ip)) = (slice(nt.cout_ptr, l, up + 1), slice(nt.cin_ptr, l, u + 1)) {
+                    let mono = |v: &[c_int]| v[0] == 0 && v.windows(2).all(|w| w[0] <= w[1]);
+                    if !mono(op) || !mono(ip) {
+                        return -3;
+                    }
+                    let (no, ni) = (op[up] as usize, ip[u] as usize);
+                    let oi = slice(nt.cout_idx, l, no);
+                    let ii = slice(nt.cin_idx, l, ni);
+                    match (oi, ii) {
+                        (Some(oi), Some(ii)) => {
+                            if oi.iter().any(|&v| v < 0 || v as usize >= u) || ii.iter().any(|&j| j < 0 || j as usize >= up) {
+                                return -3;
+                            }
+                            y.conn.cout_ptr = op; y.conn.cout_idx = oi; y.conn.cin_ptr = ip; y.conn.cin_idx = ii;
+                        }
+                        _ => return -3,
+                    }
+                }
+            }
             let per_neuron = [&y.bias, &y.wpv, &y.abias, &y.v, &y.u, &y.thr, &y.erate, &y.cnt_e, &y.cnt_b, &y.avar];
             let fb_ok = l == ll || (y.yt.len() == y.st.len() && !y.st.is_empty());
             if y.wt.len() != up * u || y.refr.len() != n || per_neuron.iter().any(|a| a.len() != n) || !fb_ok {
@@ -803,7 +883,7 @@ pub unsafe extern "C" fn seed_xorshift(net: *mut Net, s: u64) {
 #[no_mangle]
 pub unsafe extern "C" fn nucleo_layout(out: *mut u64, cap: c_int) -> c_int {
     use std::mem::offset_of;
-    let v: [usize; 59] = [
+    let v: [usize; 64] = [
         std::mem::size_of::<Net>(),
         offset_of!(Net, l), offset_of!(Net, t), offset_of!(Net, n), offset_of!(Net, m),
         offset_of!(Net, wt), offset_of!(Net, yt), offset_of!(Net, st), offset_of!(Net, bias),
@@ -819,7 +899,8 @@ pub unsafe extern "C" fn nucleo_layout(out: *mut u64, cap: c_int) -> c_int {
         offset_of!(Net, pv_gain), offset_of!(Net, e_max), offset_of!(Net, g_soma), offset_of!(Net, eta_a),
         offset_of!(Net, noise), offset_of!(Net, fb_learn), offset_of!(Net, graded), offset_of!(Net, gnorm),
         offset_of!(Net, eta_v), offset_of!(Net, avar), offset_of!(Net, stp), offset_of!(Net, learn_from),
-        offset_of!(Net, rng), 0,
+        offset_of!(Net, rng), offset_of!(Net, mask), offset_of!(Net, cout_ptr), offset_of!(Net, cout_idx),
+        offset_of!(Net, cin_ptr), offset_of!(Net, cin_idx), 0,
     ];
     let k = v.len() - 1;
     for (i, &x) in v[..k].iter().enumerate().take(cap.max(0) as usize) {

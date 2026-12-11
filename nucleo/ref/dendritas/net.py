@@ -70,7 +70,12 @@ class _Net(C.Structure):
                 ("eta_s", C.c_float), ("eta_pv", C.c_float), ("eta_ip", C.c_float),
                 ("eta_y", C.c_float), ("decay", C.c_float), ("rho", FP),
                 ("pv_gain", C.c_float), ("e_max", C.c_float), ("g_soma", C.c_float), ("eta_a", C.c_float), ("noise", C.c_float), ("fb_learn", C.c_int), ("graded", C.c_int), ("gnorm", C.c_int), ("eta_v", C.c_float), ("avar", FPP), ("stp", C.c_int), ("learn_from", C.c_int),
-                ("rng", C.c_uint64 * 2)]
+                ("rng", C.c_uint64 * 2),
+                # campos de conectividad local del núcleo Rust (el C de referencia no los lee;
+                # quedan en null: red densa)
+                ("mask", C.POINTER(C.POINTER(C.c_uint8))),
+                ("cout_ptr", C.POINTER(C.POINTER(C.c_int))), ("cout_idx", C.POINTER(C.POINTER(C.c_int))),
+                ("cin_ptr", C.POINTER(C.POINTER(C.c_int))), ("cin_idx", C.POINTER(C.POINTER(C.c_int)))]
 
 
 @dataclass
