@@ -1,16 +1,17 @@
-"""Señales internas: el cuerpo fabrica el tercer factor.
+"""Señales internas: los recursos propios fabrican el tercer factor.
 
 Ninguna señal viene de afuera. Todas se calculan con circuitos de parámetros genéticos (no aprendidos)
-a partir de lo que el cuerpo reporta, salvo las predicciones explícitamente aprendidas (ínsula,
-Pavlov, modelo del mundo), que tampoco pueden escribir el cuerpo.
+a partir de lo que reportan las variables vitales, salvo las predicciones explícitamente aprendidas
+(ínsula, Pavlov, modelo del mundo), que tampoco pueden escribir los recursos.
 
-* Homeostasis (Keramati y Gutkin 2014): D(H) = (sum w_i |h*_i - h_i|^n)^(1/m); r = D(t) - D(t+1),
-  con techo en el déficit actual D(t).
-* Valor en dos escalas: al probar un bocado la ínsula (Livneh 2020) predice su valor nutritivo K^
-  y entrega en el acto r^ = D(E) - D(E + K^) (la inhibición sensorial rápida de AgRP: Chen 2015,
-  Betley 2015). La reducción real llega con la absorción (Su 2017; Grove 2022: dopamina
-  post-ingestiva); se entrega la diferencia entre lo absorbido y lo que la ínsula había predicho.
-  K^ se corrige con esa diferencia (LMS sobre trazas con la cinética intestinal).
+* Homeostasis (Keramati y Gutkin 2014): D(H) = (sum w_i |h*_i - h_i|^n)^(1/m) sobre energía,
+  memoria ocupada y corrupción; r = D(t) - D(t+1), con techo en el déficit actual D(t).
+* Valor en dos escalas: al apostar, el acuse trae una firma; la ínsula (Livneh 2020) predice con
+  ella el pago K^ y entrega en el acto r^ = D(E) - D(E + K^) (análogo de la inhibición sensorial
+  rápida de AgRP: Chen 2015, Betley 2015). El pago real llega con la liquidación (análogo
+  post-ingestivo: Su 2017; Grove 2022); se entrega la diferencia entre lo liquidado y lo que la
+  ínsula había predicho. K^ se corrige con esa diferencia (LMS sobre trazas con la cinética de la
+  liquidación, que es innata).
 * Pavlov: predicciones de malestar y de dolor por modalidad, con elegibilidad de demora genética y
   aprendizaje escalado por la matriz de preparación (Garcia y Koelling 1966; Dunlap y Stephens
   2014). La adquisición es independiente del contexto; la extinción es aprendizaje nuevo,
@@ -29,7 +30,9 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .cuerpo import N_SABORES, impulso
+from .vitales import N_FIRMAS, impulso
+
+N_SABORES = N_FIRMAS
 
 K_REF = 0.08       # bocado de referencia para normalizar la palatabilidad
 
@@ -66,14 +69,14 @@ class Homeostasis:
     def __init__(self, g):
         self.g = g
 
-    def D(self, E, H, T) -> float:
+    def D(self, E, ocupacion, C) -> float:
         g = self.g
-        return impulso(E, H, T, g.E_eq, g.imp_n, g.imp_m, g.w_integridad, g.w_toxina)
+        return impulso(E, ocupacion, C, g.E_eq, g.M_eq, g.imp_n, g.imp_m, g.w_memoria, g.w_corrupcion)
 
     def r(self, prev, now) -> tuple[float, float]:
         """r = D(t) - D(t+1), con techo D(t)."""
-        Dp = self.D(prev.E, prev.H, prev.T)
-        Dn = self.D(now.E, now.H, now.T)
+        Dp = self.D(prev.E, prev.ocupacion, prev.C)
+        Dn = self.D(now.E, now.ocupacion, now.C)
         return min(Dp - Dn, Dp), Dn
 
 
@@ -137,9 +140,15 @@ class Insula:
 
 
 class Pavlov:
-    """Predicciones de malestar (c=0) y de dolor (c=1) a partir de estímulos z = [gusto(4),
-    señal(2), contexto(2)]. TD por consecuencia; adquisición excitatoria independiente del
-    contexto; extinción inhibitoria conjuntiva estímulo x contexto."""
+    """Predicciones de malestar (c=0) y de dolor (c=1) a partir de estímulos z = [firma(4),
+    señal(2), contexto(2)].
+
+    Cada consecuencia ve los estímulos a través de una traza que perdura con su propia constante
+    de tiempo genética (la demora que la preparación tolera: larga para firma -> malestar, corta
+    para señal -> dolor): x_c(t) = max(lambda_c x_c(t-1), z(t)). P_c = Wa_c . x_c - inhibición
+    estima la consecuencia futura descontada (TD con gamma_c = lambda_c). Adquisición excitatoria
+    independiente del contexto, escalada por la preparación y potenciada por la relevancia;
+    extinción inhibitoria conjuntiva estímulo x contexto (Milad y Quirk 2012)."""
 
     MOD = np.array([0, 0, 0, 0, 1, 1, 2, 2])
 
@@ -148,80 +157,84 @@ class Pavlov:
         P = g.prep()
         self.prep = np.stack([P[self.MOD, 0], P[self.MOD, 1]])          # (2, 8)
         self.lam = np.array([np.exp(-1.0 / g.tau_malestar), np.exp(-1.0 / g.tau_dolor)])
-        self.gam = np.array([0.5, 0.7])
         self.Wa = np.zeros((2, 8))
         self.We = np.zeros((2, 8, 2))
-        self.e = np.zeros((2, 8))
+        self.x = np.zeros((2, 8))
         self.P = np.zeros(2)
 
+    def _pred(self, x, ctx) -> np.ndarray:
+        exc = np.einsum("ci,ci->c", self.Wa, x)
+        inh = np.einsum("cij,ci,j->c", self.We, x, ctx)
+        return np.maximum(0.0, exc - inh)
+
     def predecir(self, z, ctx) -> np.ndarray:
-        inh = np.einsum("cij,i,j->c", self.We, z, ctx)
-        return np.maximum(0.0, self.Wa @ z - inh)
+        """Predicción para un estímulo presente ahora (sin tocar el estado)."""
+        x = np.maximum(self.lam[:, None] * self.x, z[None, :])
+        return self._pred(x, ctx)
 
     def paso(self, z, ctx, us: np.ndarray, ganancia: float) -> np.ndarray:
         g = self.g
-        Pn = self.predecir(z, ctx)
-        d = us + self.gam * Pn - self.P
+        x_ant = self.x
+        x = np.maximum(self.lam[:, None] * x_ant, z[None, :])
+        Pn = self._pred(x, ctx)
+        d = us + self.lam * Pn - self.P
         for c in range(2):
-            if d[c] > 0:
-                self.Wa[c] += g.eta_pavlov * ganancia * self.prep[c] * d[c] * self.e[c]
-            elif d[c] < 0:
-                self.We[c] += g.eta_extincion * self.prep[c][:, None] * (-d[c]) * np.outer(self.e[c], ctx)
-        np.clip(self.Wa, 0.0, 3.0, out=self.Wa)
-        np.clip(self.We, 0.0, 3.0, out=self.We)
-        self.e = self.lam[:, None] * self.e + z[None, :]
-        self.P = self.predecir(z, ctx)
+            if d[c] > 0 and g.eta_pavlov > 0:
+                self.Wa[c] += g.eta_pavlov * ganancia * self.prep[c] * d[c] * x_ant[c]
+            elif d[c] < 0 and g.eta_extincion > 0:
+                self.We[c] += g.eta_extincion * self.prep[c][:, None] * (-d[c]) * np.outer(x_ant[c], ctx)
+        # saturación sináptica: con refuerzo parcial, adquisición e inhibición crecen juntas; el
+        # techo las detiene y deja la diferencia (la selectividad)
+        np.clip(self.Wa, 0.0, 1.5, out=self.Wa)
+        np.clip(self.We, 0.0, 1.5, out=self.We)
+        self.x = x
+        self.P = self._pred(x, ctx)
         return self.P
 
 
 class Curiosidad:
-    """Modelo del mundo tabular de las pantallas (tinte x símbolo anterior x símbolo x acción ->
-    símbolo siguiente)
-    y progreso de aprendizaje por zona.
+    """Modelo del mundo: tabla plástica (fuente x símbolo anterior x símbolo -> siguiente). Da la
+    predicción con la que se apuesta y el progreso de aprendizaje por fuente.
 
     LP = max(0, error_lento - error_rapido - 2 * error_estandar_del_rapido). Sin el último término,
     el ruido del propio error (finito, fluctuante) produce un "progreso" rectificado positivo en la
-    zona de ruido: un descenso aparente que no es aprendizaje. El descenso tiene que superar lo que
+    fuente de ruido: un descenso aparente que no es aprendizaje. El descenso tiene que superar lo que
     la fluctuación del error explicaría por azar."""
 
     TAU_R, TAU_L = 30.0, 150.0
 
-    def __init__(self, g, n_acciones=6):
+    def __init__(self, g, K: int):
         self.g = g
-        self.T = np.full((3, 4, 4, n_acciones, 4), 0.25)
-        self.ultimo = np.zeros(3, dtype=int)
-        self.rapido = np.full(3, 0.75)
-        self.lento = np.full(3, 0.75)
-        self.var = np.full(3, 0.19)
+        self.T = np.full((K, 4, 4, 4), 0.25)
+        self.rapido = np.full(K, 0.75)
+        self.lento = np.full(K, 0.75)
+        self.var = np.full(K, 0.19)
         self.prev = None
-        self.lp = np.zeros(3)
+        self.lp = np.zeros(K)
+        self.actualizaciones = 0
 
-    def paso(self, tinte, pantalla, accion_prev) -> tuple[float, float, int]:
-        """Evalúa la predicción hecha en el paso anterior; devuelve (lp, error, zona)."""
-        z = int(np.argmax(tinte)) if tinte.any() else -1
-        s = int(np.argmax(pantalla)) if pantalla.any() else -1
+    def paso(self, k: int, previo: int, simbolo: int) -> tuple[float, float]:
+        """Evalúa la predicción hecha en el paso anterior sobre la misma fuente; devuelve (lp, error)."""
         err = 0.0
-        if self.prev is not None and z >= 0 and self.prev[0] == z:
-            pz, pp, ps, pa = self.prev
-            p = self.T[pz, pp, ps, pa]
-            err = 1.0 - p[s]
-            oh = np.zeros(4)
-            oh[s] = 1.0
-            self.T[pz, pp, ps, pa] = p + self.g.eta_pred * (oh - p)
-            self.var[z] += ((err - self.rapido[z]) ** 2 - self.var[z]) / self.TAU_R
-            self.rapido[z] += (err - self.rapido[z]) / self.TAU_R
-            self.lento[z] += (err - self.lento[z]) / self.TAU_L
-            ee = 2.0 * np.sqrt(self.var[z] / self.TAU_R)
-            self.lp[z] = max(0.0, self.lento[z] - self.rapido[z] - ee)
-        self.prev = None
-        lp = float(self.lp[z]) if z >= 0 else 0.0
-        return lp, err, z
+        if self.prev is not None and self.prev[0] == k:
+            _, pp, ps = self.prev
+            p = self.T[k, pp, ps]
+            err = 1.0 - p[simbolo]
+            if self.g.eta_pred > 0:
+                oh = np.zeros(4)
+                oh[simbolo] = 1.0
+                self.T[k, pp, ps] = p + self.g.eta_pred * (oh - p)
+                self.actualizaciones += 4
+            self.var[k] += ((err - self.rapido[k]) ** 2 - self.var[k]) / self.TAU_R
+            self.rapido[k] += (err - self.rapido[k]) / self.TAU_R
+            self.lento[k] += (err - self.lento[k]) / self.TAU_L
+            ee = 2.0 * np.sqrt(self.var[k] / self.TAU_R)
+            self.lp[k] = max(0.0, self.lento[k] - self.rapido[k] - ee)
+        self.prev = (k, previo, simbolo)
+        return float(self.lp[k]), err
 
-    def recordar(self, tinte, pantalla, accion):
-        if tinte.any() and pantalla.any():
-            z, s = int(np.argmax(tinte)), int(np.argmax(pantalla))
-            self.prev = (z, int(self.ultimo[z]), s, int(accion))
-            self.ultimo[z] = s
+    def prediccion(self, k: int, previo: int, simbolo: int) -> np.ndarray:
+        return self.T[k, previo, simbolo]
 
 
 class Novedad:

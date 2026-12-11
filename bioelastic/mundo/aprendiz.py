@@ -148,7 +148,9 @@ class AprendizLIF(AprendizTresFactores):
         delta = float(np.clip(delta, -5.0, 5.0))
         if delta == 0.0:
             return
-        k = ganancia * delta / (1.0 + float(self.phi @ self.phi) * 0.1)
+        # paso normalizado por la actividad presináptica (sin esto, con trazas largas, el crítico
+        # diverge: el paso efectivo ~ eta * |phi|^2 / (1 - gamma*lambda) supera 1)
+        k = ganancia * delta / (1.0 + float(self.phi @ self.phi))
         self._aplicar(self.w_c, g.eta_critico * k * self.w_c.eleg)
         self._aplicar(self.W_a, g.eta_actor * k * self.W_a.eleg)
         k_in = g.eta_oculta * ganancia * delta

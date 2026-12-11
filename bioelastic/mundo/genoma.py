@@ -4,9 +4,9 @@ Cada gen tiene un nombre, un valor por defecto (el "instinto de partida" que usa
 un rango y una escala de mutación. El vector completo tiene <= 64 entradas.
 
 Lo que se hereda:
-  * cuerpo deseado: puntos de equilibrio y exponentes del impulso (Keramati y Gutkin 2014);
+  * recursos deseados: puntos de equilibrio y exponentes del impulso (Keramati y Gutkin 2014);
   * pesos de las señales internas: progreso de aprendizaje, amenaza innata, contacto social;
-  * preparación (Garcia y Koelling 1966; Dunlap y Stephens 2014): cuánto aprende cada modalidad
+  * preparación (Garcia y Koelling 1966; Dunlap y Stephens 2014, PNAS): cuánto aprende cada modalidad
     sobre cada consecuencia, y con qué demora tolera el apareamiento;
   * reflejos: umbral y fuerza de huida (Evans 2018), sesgos innatos de aproximación e ingesta;
   * plasticidad: coeficientes de las reglas locales (Najarro y Risi 2020), marcado y captura;
@@ -21,23 +21,25 @@ import numpy as np
 
 # (nombre, defecto, mínimo, máximo, escala de mutación relativa al rango)
 _GENES = [
-    # cuerpo deseado
+    # recursos deseados
     ("E_eq", 0.70, 0.30, 0.95, 0.05),        # punto de equilibrio de energía (E_max = 1)
     ("imp_n", 4.0, 1.0, 6.0, 0.05),          # exponente n del impulso
     ("imp_m", 3.0, 1.0, 6.0, 0.05),          # exponente m del impulso
-    ("w_integridad", 1.0, 0.0, 4.0, 0.05),   # peso de la integridad del tejido en el impulso
-    ("w_toxina", 1.5, 0.0, 4.0, 0.05),       # peso de la carga tóxica en el impulso
+    ("M_eq", 0.6, 0.1, 1.0, 0.05),           # ocupación de memoria tolerada sin déficit
+    ("w_memoria", 1.0, 0.0, 4.0, 0.05),      # peso de la memoria llena en el impulso
+    ("w_corrupcion", 1.5, 0.0, 4.0, 0.05),   # peso de la corrupción de datos en el impulso
     ("g_recompensa", 20.0, 1.0, 60.0, 0.05), # ganancia de la reducción del impulso
     # señales internas
     ("w_lp", 2.0, 0.0, 4.0, 0.05),           # progreso de aprendizaje
     ("w_amenaza", 1.0, 0.0, 4.0, 0.05),      # aversión innata a la expansión visual
-    ("w_social", 0.05, -0.5, 0.5, 0.05),     # contacto con congéneres
-    ("w_cultura", 0.1, 0.0, 1.0, 0.05),      # transmisión social de preferencia (aliento del otro)
+    ("w_social", 0.05, -0.5, 0.5, 0.05),     # coincidir con congéneres en una fuente
+    ("w_cultura", 0.1, 0.0, 1.0, 0.05),      # transmisión social de preferencia (acuse del otro)
     ("s_r", 1.0, 0.0, 4.0, 0.05),            # relevancia: |r|
     ("s_amenaza", 1.0, 0.0, 4.0, 0.05),      # relevancia: amenaza
     ("s_novedad", 0.5, 0.0, 4.0, 0.05),      # relevancia: novedad
     ("s_umbral", 0.6, 0.05, 3.0, 0.05),      # umbral de relevancia para síntesis de proteínas
-    # preparación: filas = gusto, señal exteroceptiva, contexto; columnas = malestar, dolor, nutriente
+    # preparación: filas = firma del acuse ("gusto"), señal exteroceptiva, contexto;
+    # columnas = malestar (corrupción tardía), dolor (pérdida inmediata), nutriente (pago)
     ("prep_gusto_malestar", 1.0, 0.0, 1.5, 0.05),
     ("prep_gusto_dolor", 0.05, 0.0, 1.5, 0.05),
     ("prep_gusto_nutriente", 1.0, 0.0, 1.5, 0.05),
@@ -47,23 +49,25 @@ _GENES = [
     ("prep_ctx_malestar", 0.05, 0.0, 1.5, 0.05),
     ("prep_ctx_dolor", 0.25, 0.0, 1.5, 0.05),
     ("prep_ctx_nutriente", 0.05, 0.0, 1.5, 0.05),
-    ("tau_malestar", 40.0, 2.0, 120.0, 0.05),  # demora tolerada gusto -> malestar (pasos)
+    ("tau_malestar", 40.0, 2.0, 120.0, 0.05),  # demora tolerada firma -> malestar (pasos)
     ("tau_dolor", 3.0, 1.0, 30.0, 0.05),       # demora tolerada señal -> dolor
     # reflejos innatos
     ("huida_umbral", 0.12, 0.01, 1.0, 0.05),  # umbral del integrador de expansión (Evans 2018)
     ("huida_fuga", 0.80, 0.30, 0.99, 0.05),   # factor de retención del integrador
     ("huida_fuerza", 4.0, 0.0, 10.0, 0.05),   # sesgo de acción de huida
-    ("innato_aprox", 1.5, 0.0, 5.0, 0.05),    # aproximación innata al olor de comida, por hambre
-    ("innato_ingesta", 2.0, 0.0, 6.0, 0.05),  # ingesta innata ante sabor valioso, por hambre
-    ("innato_rechazo", 4.0, 0.0, 10.0, 0.05), # rechazo ante sabor que predice malestar
-    ("innato_paralisis", 3.0, 0.0, 10.0, 0.05),  # inmovilidad ante señal que predice dolor
-    ("Khat_innato", 0.08, -0.1, 0.2, 0.05),   # valor nutritivo innato de "sabe a comida"
+    ("innato_aprox", 1.5, 0.0, 5.0, 0.05),    # ir a fuentes con pago a la vista, por déficit
+    ("innato_ingesta", 2.0, 0.0, 6.0, 0.05),  # apostar en fuente pagante, por déficit y valor de la firma
+    ("innato_rechazo", 4.0, 0.0, 10.0, 0.05), # no apostar ante firma que predice malestar
+    ("innato_paralisis", 3.0, 0.0, 10.0, 0.05),  # esperar ante señal que predice dolor
+    ("innato_guardar", 1.0, 0.0, 5.0, 0.05),  # guardar lo que la memoria no tiene, en fuente pagante
+    ("innato_reorg", 2.0, 0.0, 10.0, 0.05),   # reorganizar cuando la memoria pasa su equilibrio
+    ("Khat_innato", 0.08, -0.1, 0.2, 0.05),   # valor innato de "una fuente acusó recibo"
     # plasticidad
-    ("eta_actor", 0.005, 0.0, 0.2, 0.05),
+    ("eta_actor", 0.02, 0.0, 0.2, 0.05),
     ("eta_critico", 0.02, 0.0, 0.2, 0.05),
     ("eta_oculta", 0.002, 0.0, 0.05, 0.05),
     ("hebb", 0.001, 0.0, 0.02, 0.05),          # término hebbiano (Oja) de la capa oculta
-    ("eta_insula", 0.5, 0.0, 1.5, 0.05),       # valor nutritivo aprendido (Livneh 2020)
+    ("eta_insula", 0.5, 0.0, 1.5, 0.05),       # valor aprendido de cada firma (Livneh 2020)
     ("eta_pavlov", 0.5, 0.0, 1.5, 0.05),       # adquisición miedo/asco
     ("eta_extincion", 0.15, 0.0, 1.0, 0.05),   # extinción (aprendizaje nuevo, dependiente del contexto)
     ("eta_pred", 0.15, 0.0, 1.0, 0.05),        # modelo del mundo (curiosidad)
