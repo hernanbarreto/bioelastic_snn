@@ -2916,7 +2916,7 @@ class Thinker:
         mismo objetivo repetidos, el juicio «explicaba» el segundo error (el objetivo parecía función del
         estado), la marca nunca llegaba a la captura y el conocimiento no aprendía (test_emit_after_speak...,
         red completa)."""
-        if "en_curso" in self.ablate or self._ser_ep or self.gate:
+        if "en_curso" in self.ablate or self._ser_ep:
             return False
         cue = self._q[1]
         cs = [self._content(self._q[0][0], reg=self._q[2])] + [c for c, _ in self._consults[-1:]]
