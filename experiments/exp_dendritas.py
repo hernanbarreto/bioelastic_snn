@@ -318,14 +318,15 @@ _PROTO = np.random.default_rng(99).random((8, 2, 10)).round().astype(np.float32)
 
 def task_sample(task, rng):
     """par<N>: paridad de N bits, cada bit por dos líneas (1 y 0).
-    jer: XOR de XOR de XOR sobre 8 bits latentes; cada bit llega como un patrón binario de
-    10 líneas (uno por valor) con ruido gaussiano 0.3, recortado a [0, 1]. La primera capa tiene
-    que extraer los bits, la segunda los XOR de pares, y así."""
+    jer<N>: árbol de XOR (XOR de XOR...) sobre N bits latentes; cada bit llega como un patrón
+    binario de 10 líneas (uno por valor) con ruido gaussiano 0.3, recortado a [0, 1]. La primera
+    capa tiene que extraer los bits, la segunda los XOR de pares, y así."""
     if task.startswith("par"):
         b = rng.integers(0, 2, int(task[3:])).astype(np.float32)
         return np.concatenate([b, 1 - b]), int(b.sum()) % 2
-    b = rng.integers(0, 2, 8)
-    x = np.clip(_PROTO[np.arange(8), b].ravel() + rng.normal(0, 0.3, 80), 0, 1)
+    nl = int(task[3:]) if len(task) > 3 else 8
+    b = rng.integers(0, 2, nl)
+    x = np.clip(_PROTO[np.arange(nl), b].ravel() + rng.normal(0, 0.3, 10 * nl), 0, 1)
     return x.astype(np.float32), int(b.sum()) % 2
 
 
