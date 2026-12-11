@@ -142,13 +142,16 @@ def run(spec: str, seed: int, data, sched: str | None = None, n_eval: int = 100,
     return out
 
 
+_SETS = {"old": OLD, "new": NEW}
+
+
 def part_metrics(e: dict, prefix: str) -> dict:
     out = {}
     for part in ("full", "slow", "fast"):
         d = e[part]
         tag = "" if part == "full" else f"{part}_"
-        out[f"{prefix}{tag}old"] = float(np.mean([d[c] for c in OLD]))
-        out[f"{prefix}{tag}new"] = float(np.mean([d[c] for c in NEW]))
+        out[f"{prefix}{tag}old"] = float(np.mean([d[c] for c in _SETS["old"]]))
+        out[f"{prefix}{tag}new"] = float(np.mean([d[c] for c in _SETS["new"]]))
         out[f"{prefix}{tag}all"] = float(np.mean(list(d.values())))
     return out
 
@@ -204,7 +207,12 @@ def measure(variants: dict, seeds, data, split: str, tag: str, phases=None) -> l
             key = dict(name=name, spec=spec, sched=sched, seed=seed, split=split, v=1)
             if phases is not None:
                 key["phases"] = str(phases)
-            row = cached(key, lambda: row_of(name, spec, sched, seed, run(spec, seed, data, sched, phases=phases)))
+            ph = phases or CD
+            _SETS["old"], _SETS["new"] = tuple(ph[0][0]), tuple(ph[-1][0])
+            if phases is JOINT:                               # conjunto: las mismas clases que CD
+                _SETS["old"], _SETS["new"] = OLD, NEW
+            if phases is JOINT_CHAIN:                         # conjunto de chainF: la primera y la última
+                    row = cached(key, lambda: row_of(name, spec, sched, seed, run(spec, seed, data, sched, phases=phases)))
             rows.append(row)
             print(f"[{tag}] {name} s{seed} {split}: " + " ".join(
                 f"{k}={row[k]:.3f}" for k in ("all", "old", "slow_old", "e5749_slow_old", "e5750_slow_old",
@@ -314,6 +322,23 @@ def phase_diag(a, data):
 
 
 FRACS = {"1": 1.0, "1/2": 0.5, "1/4": 0.25, "1/8": 0.125, "1/16": 0.0625}
+
+
+CHAIN = SCENARIOS["chainF"]
+JOINT_CHAIN = [(tuple(sorted({c for p in CHAIN for c in p[0]})), STEPS)]
+
+
+def phase_f2calchain(a, data):
+    """Calibración de chainF (cinco prendas de a una, 1200 pasos cada una; old = la primera, 12):
+    A(f) y J(f) (las cinco juntas 6000 pasos), sin sueño."""
+    D = K.split_data(data)["val"]
+    rows = []
+    for fr in a.fracs:
+        f = FRACS[fr]
+        spec = "c2" if f == 1.0 else f"c2+top.replay={2 * f:g}"
+        rows += measure({f"A({fr}) chainF": (spec, None)}, a.seeds, D, "val", "f2calchain", phases=CHAIN)
+        rows += measure({f"J({fr}) chainF": (spec, None)}, a.seeds, D, "val", "f2calchain", phases=JOINT_CHAIN)
+    save("f2calchain", dict(phase="f2calchain", fracs=a.fracs, seeds=a.seeds, rows=rows, summary=agg(rows)))
 
 
 def phase_f2cal(a, data):
@@ -470,7 +495,8 @@ def phase_w(a, data):
                          "1500 pasos; adopción = acierto del lento con la clave sola >= 0.75; 500 repasos fuera de línea"))
 
 
-PHASES = {"w": phase_w, "f1": phase_f1, "f1ref": phase_f1ref, "diag": phase_diag, "f2cal": phase_f2cal, "f2": phase_f2}
+PHASES = {"w": phase_w, "f1": phase_f1, "f1ref": phase_f1ref, "diag": phase_diag, "f2cal": phase_f2cal, "f2": phase_f2,
+          "f2calchain": phase_f2calchain}
 
 
 def main():

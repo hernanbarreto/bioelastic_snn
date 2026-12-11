@@ -45,6 +45,18 @@
   "P_privacion": {
    "que": "solo si alguna pieza cumple un criterio anterior: bloquear la reorganizacion global",
    "criterio_exito": "con privacion cae lo nuevo (preq de las primeras 500 de la fase D, o new_ciclo) al menos 0.03 en las 3 semillas, aumentan las pausas locales y aparece rebote (mas sueño al levantar el bloqueo)"
+  },
+  "R2_chainF": {
+   "agregado": "2026-12-11, despues de la calibracion de R (A no queda debajo de J en CD a ningun presupuesto) y antes de medir cualquier variante con sueño en chainF",
+   "que": "chainF de exp_interference (prendas 12, 14, 16, 10, 13 de a una, 1200 pasos cada una); old = la primera (12), new = la ultima (13); J(f) = las cinco juntas 6000 pasos",
+   "eleccion_de_f": "el primer f de (1, 1/4) con J(f) - A(f) >= 0.10 en slow_old_ciclo (media de 3 semillas); si ninguno, el escenario no discrimina y se informa asi",
+   "criterio_exito": "igual que R: en las 3 semillas slow_old_ciclo(S) - slow_old_ciclo(A) >= 0.30 (J - A), media de all_ciclo(S) >= media de all_ciclo(A) - 0.01, p99(S) <= 2 p99(A)",
+   "semillas": [
+    0,
+    1,
+    2
+   ],
+   "particion": "val"
   }
  },
  "piezas": "C (escalado selectivo en lazo cerrado), D (= C + repaso priorizado, liberacion por dos evocaciones separadas por un sueño, evocacion espaciada al despertar), E (= D + REM: desaprendizaje desde ruido y alternancia NREM decreciente / REM creciente). Cada pieza tiene que sumar sobre la anterior (B -> C -> D -> E) en el escenario donde se evalua; si no suma, se borra.",
