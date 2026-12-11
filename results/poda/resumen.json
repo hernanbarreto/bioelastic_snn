@@ -1,6 +1,6 @@
 {
  "base": "1f1680d36a92",
- "fecha": "2026-12-10 21:08:38",
+ "fecha": "2026-12-10 21:23:21",
  "ablaciones": {
   "eco": {
    "que": "regla de crédito de elección «eco» (EMITIR sin explicar se acredita al conocimiento)",
@@ -1002,7 +1002,7 @@
   "arbitro": {
    "que": "árbitro de votantes en depth2 (arbiter=0.01, que apaga _calibrate); ablación: arbiter=0, la decisión pasa a la fiabilidad de _calibrate como en c2",
    "donde": "bioelastic/cortex.py:25-28, 206-207, 526-540, 714-718, 1069-1071; experiments/exp_vision.py:43",
-   "decision": "pendiente",
+   "decision": "se queda",
    "pruebas": {
     "rapido/sin_etiquetas": {
      "estado": "no_empeora",
@@ -1039,7 +1039,38 @@
      }
     },
     "rapido/suma_mnist_3000": {
-     "estado": "pendiente"
+     "estado": "empeora",
+     "semillas": 5,
+     "decide": [
+      {
+       "metrica": "suma",
+       "a": 0.95368,
+       "b": 0.9427999999999999,
+       "caida": 0.010880000000000023,
+       "ruido": 0.005858327406350731,
+       "empeoro": true,
+       "mejoro": false
+      },
+      {
+       "metrica": "digito",
+       "a": 0.97632,
+       "b": 0.9703200000000001,
+       "caida": 0.005999999999999983,
+       "ruido": 0.002865658737533137,
+       "empeoro": true,
+       "mejoro": false
+      }
+     ],
+     "cruza_piso": [],
+     "otras_marcadas": [
+      {
+       "metrica": "auroc_digito",
+       "a": 0.9678611712776191,
+       "b": 0.9597567120693423,
+       "caida": 0.008104459208276649,
+       "ruido": 0.004691173863823835
+      }
+     ]
     },
     "rapido/vision_fashion": {
      "estado": "pendiente"
@@ -1052,10 +1083,119 @@
   "equiparticion": {
    "que": "prior de equipartición en L3 (posterior.Equipartition)",
    "donde": "bioelastic/posterior.py:713-740",
-   "decision": "pendiente",
+   "decision": "se queda",
    "pruebas": {
     "rapido/anclas_L3_k3": {
-     "estado": "pendiente"
+     "estado": "empeora",
+     "semillas": 5,
+     "decide": [
+      {
+       "metrica": "exacta_n3",
+       "a": 0.7767999999999999,
+       "b": 0.3508,
+       "caida": 0.426,
+       "ruido": 0.16380231988589172,
+       "empeoro": true,
+       "mejoro": false
+      },
+      {
+       "metrica": "pureza",
+       "a": 0.9568,
+       "b": 0.8398,
+       "caida": 0.11699999999999997,
+       "ruido": 0.07154596424676939,
+       "empeoro": true,
+       "mejoro": false
+      }
+     ],
+     "cruza_piso": [
+      {
+       "metrica": "exacta_n3",
+       "semilla": 0,
+       "a": 0.76,
+       "b": 0.156,
+       "piso": 0.7
+      },
+      {
+       "metrica": "exacta_n3",
+       "semilla": 1,
+       "a": 0.764,
+       "b": 0.548,
+       "piso": 0.7
+      },
+      {
+       "metrica": "exacta_n3",
+       "semilla": 2,
+       "a": 0.788,
+       "b": 0.41,
+       "piso": 0.7
+      },
+      {
+       "metrica": "exacta_n3",
+       "semilla": 3,
+       "a": 0.816,
+       "b": 0.432,
+       "piso": 0.7
+      },
+      {
+       "metrica": "exacta_n3",
+       "semilla": 4,
+       "a": 0.756,
+       "b": 0.208,
+       "piso": 0.7
+      },
+      {
+       "metrica": "pureza",
+       "semilla": 0,
+       "a": 0.9485,
+       "b": 0.737,
+       "piso": 0.9
+      },
+      {
+       "metrica": "pureza",
+       "semilla": 2,
+       "a": 0.9655,
+       "b": 0.8635,
+       "piso": 0.9
+      },
+      {
+       "metrica": "pureza",
+       "semilla": 3,
+       "a": 0.9585,
+       "b": 0.8725,
+       "piso": 0.9
+      },
+      {
+       "metrica": "pureza",
+       "semilla": 4,
+       "a": 0.9535,
+       "b": 0.803,
+       "piso": 0.9
+      }
+     ],
+     "otras_marcadas": [
+      {
+       "metrica": "columna_n3",
+       "a": 0.9014666666666666,
+       "b": 0.6432,
+       "caida": 0.25826666666666664,
+       "ruido": 0.12077104141492051
+      },
+      {
+       "metrica": "exacta_n1",
+       "a": 0.9200000000000002,
+       "b": 0.6956,
+       "caida": 0.22440000000000007,
+       "ruido": 0.09950276378071113
+      },
+      {
+       "metrica": "regla_con_oraculo",
+       "a": 0.9975999999999999,
+       "b": 0.43479999999999996,
+       "caida": 0.5628,
+       "ruido": 0.30778109103712004
+      }
+     ]
     }
    }
   },
