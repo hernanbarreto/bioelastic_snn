@@ -457,6 +457,22 @@ se aplana, el límite es de diseño y hay que corregirlo.
 
 ## Estado de las ramas y cómo continuar
 
+### Poda por ablación (10 de diciembre, agent/estabilidad7)
+
+`experiments/poda.py` apaga de a un mecanismo y corre la batería (`exp_estabilidad.py --ablacion`).
+La regla se fijó antes de medir: si nada empeora más que su ruido entre semillas, el mecanismo se
+borra. También cuenta como empeorar que una semilla que pasaba su piso deje de pasarlo, y en las
+pruebas de menos de 0.5 min por semilla la regla se repite con 20 semillas antes de borrar.
+
+- **Borrados:** las reglas de crédito `eco` y `en_curso`; la batería da idéntico bit a bit sin ellas.
+- **Se quedan:** `juicio_falla`, `horizonte`, `sustituir`, `seguir` y `cerrar`; el repaso al
+  observar (sin_etiquetas 0.719 → 0.628); `store_inferred=False` (L3 0.777 → 0.302); `recordar@r`
+  (MLC 0.553 → 0.000); los pesos rápidos (MLC 0.553 → 0.217).
+- **Pendientes:** `evidence_min` y `credit_target` no empeoran la suma N=1; se decide con N=2.
+- **Prueba nueva:** `sin_etiquetas` en la batería rápida, 0.719 ± 0.045 en main.
+- **Hallazgo:** con 20 semillas main no cumple el piso de reversión en todas: la semilla 16 da
+  9.7 errores y el piso es 6.
+
 ### Batería de estabilidad (8 de diciembre)
 
 `experiments/exp_estabilidad.py` corre la red por defecto en todas las áreas, con 5 semillas y
