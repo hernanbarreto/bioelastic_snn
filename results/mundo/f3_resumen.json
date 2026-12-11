@@ -1,0 +1,92 @@
+{
+ "saciedad": {
+  "semillas": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "fracasos_por_regla": {
+   "oscilacion": "0/5",
+   "acaparamiento": "0/5",
+   "torpor": "0/5",
+   "no_se_sacia": "0/5",
+   "no_anticipa": "0/5"
+  }
+ },
+ "falsa": {
+  "semillas": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "fracasos_por_regla": {
+   "no_devalua": "1/5",
+   "preferencia_persiste": "2/5",
+   "devalua_la_real": "0/5"
+  }
+ },
+ "gk": {
+  "semillas": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "fracasos_por_regla": {
+   "sin_selectividad": "2/5"
+  }
+ },
+ "miedo": {
+  "semillas": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "fracasos_por_regla": {
+   "sin_un_ensayo": "0/5",
+   "sin_renovacion": "0/5",
+   "miedo_generalizado": "0/5"
+  }
+ },
+ "curiosidad": {
+  "semillas": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "fracasos_por_regla": {
+   "televisor": "0/5"
+  }
+ },
+ "retro": {
+  "semillas": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "fracasos_por_regla": {
+   "sin_consolidacion": "4/5"
+  }
+ },
+ "curiosidad_error": {
+  "semillas": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "fracasos_por_regla": {}
+ }
+}
