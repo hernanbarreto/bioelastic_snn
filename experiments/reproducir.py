@@ -18,8 +18,9 @@ final escribe results/referencia/entorno.json y results/referencia/resultados.js
 `--minutos`: no empieza una condición si su costo estimado excede el tiempo restante.
 
 Modos:
-  rapido    un subconjunto con costo de CPU menor que 30 min (las condiciones baratas y la
-            semilla 0 de las caras); cada número se compara semilla por semilla.
+  rapido    un subconjunto con costo de CPU menor que 30 min: las condiciones baratas con todas
+            sus semillas (XOR, mundo, banco de lenguajes, batería del Thinker) y la semilla 0 de
+            las caras; cada número se compara semilla por semilla.
   completo  todas las semillas registradas de cada resultado (horas de CPU).
 
 Tolerancias:
@@ -120,13 +121,13 @@ def preparar() -> Path:
 BATERIA = ["thinker_bateria", "sin_etiquetas", "mini_scan", "thinker_matriz_inverso", "thinker_matriz_mezclada",
            "suma_mnist_3000", "olvido_CD", "vision_fashion", "olvido_chainF", "mlc", "texto", "anclas_L3_k3",
            "scan_p1"]
-BATERIA_RAPIDO = {"thinker_bateria": SEMILLAS, "sin_etiquetas": (0,), "mini_scan": (0,), "suma_mnist_3000": (0,)}
+BATERIA_RAPIDO = {"thinker_bateria": SEMILLAS, "sin_etiquetas": (0,), "mini_scan": (0,), "suma_mnist_3000": (0,),
+                  "thinker_matriz_inverso": (0,)}
 KW_BASE = dict(eta=2e-3, eta_out=2e-3)                             # XOR, regla de base (fase 3)
 KW_T100 = dict(eta=2e-3, eta_out=2e-3, T=100, graded=16, gnorm=1)  # XOR, meseta K 16 + gnorm, T 100
 KW_T400 = dict(eta=2e-3, eta_out=2e-3, T=400, graded=16, gnorm=1)  # control del corte a Rust
 KW_FASHION = dict(eta=0.0005, eta_out=0.0005)
 MUNDO = ["saciedad", "falsa", "gk", "miedo", "curiosidad", "curiosidad_error"]
-MUNDO_RAPIDO = ("gk", "miedo")
 
 
 def _extra(kw: dict) -> str:
@@ -170,8 +171,8 @@ def condiciones() -> list:
                 f"dendritas/{n}.json", fn="local", prof=d, semilla=s, nombre=n)
     for e in MUNDO:
         for s in SEMILLAS:
-            add(f"mundo/{e}/s{s}", "mundo_fase3", R if (e in MUNDO_RAPIDO and s == 0) else F,
-                COSTO_MUNDO.get(e, 1.0), f"mundo/f3d_{e}_s{s}.json", fn="mundo", exp=e, semilla=s)
+            add(f"mundo/{e}/s{s}", "mundo_fase3", R, COSTO_MUNDO.get(e, 0.2), f"mundo/f3d_{e}_s{s}.json",
+                fn="mundo", exp=e, semilla=s)
     add("lenguaje/equivalencia", "lenguaje", R, 3.0, "lenguaje/equivalencia.json", fn="lenguaje")
     return C
 
@@ -179,7 +180,7 @@ def condiciones() -> list:
 COSTO_BAT = dict(anclas_L3_k3=2.9, mini_scan=0.5, mlc=2.2, olvido_CD=1.3, olvido_chainF=1.4, scan_p1=4.3,
                  sin_etiquetas=0.3, suma_mnist_3000=1.1, texto=2.3, thinker_bateria=0.02,
                  thinker_matriz_inverso=0.9, thinker_matriz_mezclada=0.9, vision_fashion=1.4)
-COSTO_MUNDO = {}
+COSTO_MUNDO = dict(gk=0.2, saciedad=0.1, falsa=0.1, miedo=0.1, curiosidad=0.1, curiosidad_error=0.1)
 PRINCIPAL = dict(vision_fashion="val", sin_etiquetas="val", olvido_CD="all", olvido_chainF="all",
                  anclas_L3_k3="exacta_n3", suma_mnist_3000="suma", thinker_bateria="transitiva_7",
                  thinker_matriz_inverso="peor", thinker_matriz_mezclada="peor", mini_scan="val", scan_p1="val",
@@ -513,6 +514,17 @@ def comparar(modo: str) -> list:
             continue
         regs = {s: registrado(f"results/mundo/f3d_{e_}_s{s}.json") for s in ss}
         reps = {s: _rep(por[f"mundo/{e_}/s{s}"]) for s in ss}
+        if len(ss) == len(SEMILLAS):                 # resumen como exp_mundo.resumen: reglas y muertes
+            rr = registrado("results/mundo/f3d_resumen.json")[e_]
+            rp = None if None in reps.values() else _resumen_mundo(e_, [reps[s] for s in ss])
+            out.append(dict(id=f"mundo_fase3.{e_}.resumen", grupo="mundo_fase3",
+                            que=f"mundo, fase 3d, {e_}: fracasos por regla sobre los agentes evaluables y muertes, "
+                                "semillas 0 a 4", registrado=rr, reproducido=rp, tolerancia=0,
+                            tipo_tolerancia="igualdad exacta", pasa=None if rp is None else rp == rr,
+                            estado="pendiente" if rp is None else ("pasa" if rp == rr else "no pasa"),
+                            fuente_registrado="results/mundo/f3d_resumen.json"))
+        if all(regs[s].get("fracasos") is None for s in ss):
+            continue                                 # diagnóstico sin reglas de fracaso (curiosidad por error)
         out.append(entrada_bits(f"mundo_fase3.{e_}.fracasos", "mundo_fase3",
                                 f"mundo, fase 3d, {e_}: reglas de fracaso fijadas (True = fracasa)",
                                 {s: regs[s].get("fracasos") for s in ss},
@@ -537,6 +549,28 @@ def comparar(modo: str) -> list:
                         pasa=ok, estado="pendiente" if ok is None else ("pasa" if ok else "no pasa"),
                         fuente_registrado="README.md de la referencia, sección 6.6"))
     return out
+
+
+def _murio_mundo(e: str, r: dict) -> bool:
+    """Como exp_mundo.murio."""
+    b = e.split("_")[0]
+    if b == "gk":
+        return not all(r[g]["vivio"] for g in ("control", "malestar", "dolor"))
+    if b == "saciedad":
+        return r["vivio"] < 9000
+    return not r["vivio"]
+
+
+def _resumen_mundo(e: str, filas: list) -> dict:
+    """Como exp_mundo.resumen, para un experimento."""
+    fr = {}
+    for f in filas:
+        for k, v in (f.get("fracasos") or {}).items():
+            if v is not None and k != "murio":
+                fr.setdefault(k, []).append(bool(v))
+    return {"semillas": [f["semilla"] for f in filas],
+            "fracasos_por_regla (sobre los evaluables)": {k: f"{sum(v)}/{len(v)}" for k, v in fr.items()},
+            "murieron": f"{sum(_murio_mundo(e, f) for f in filas)}/{len(filas)}"}
 
 
 def _sin_tiempo(d: dict) -> dict:
