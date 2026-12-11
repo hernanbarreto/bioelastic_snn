@@ -2,7 +2,7 @@
 
 Generado por `experiments/exp_estabilidad.py`; partición de validación, nunca test.
 
-### Modo rapido — 1f1680d36a92 (2026-12-10 23:16:51, validación, semillas 0,1,2,3,4)
+### Modo rapido — 1f1680d36a92 (2026-12-10 23:22:14, validación, semillas 0,1,2,3,4)
 
 | Área | Prueba | Métrica | Media ± desvío | Peor semilla | Ventana final | Deterioro máx. | Min/semilla | Estable |
 |---|---|---|---|---|---|---|---|---|
@@ -46,16 +46,18 @@ Otras métricas (media ± desvío; mín.–máx.):
 - mlc: en_linea_final 0.240 ± 0.036 (0.195–0.295)
 - texto: acierto_byte 0.582 ± 0.003 (0.578–0.586); bits_kn 1.891 ± 0.010 (1.883–1.907); brecha_kn 1.884 ± 0.012 (1.867–1.900); orden_kn 6.800 ± 0.447 (6.000–7.000); neuronas 17859.200 ± 197.006 (17718.000–18207.000)
 
-### Modo completo — 1f1680d36a92 (2026-12-10 20:29:34, validación, semillas 0,1,2,3,4)
+### Modo completo — 1f1680d36a92 (2026-12-10 23:31:20, validación, semillas 0,1,2,3,4)
 
 | Área | Prueba | Métrica | Media ± desvío | Peor semilla | Ventana final | Deterioro máx. | Min/semilla | Estable |
 |---|---|---|---|---|---|---|---|---|
 | memoria y olvido | olvido_cambio_etiqueta (n=5) | full_swapped_end | 0.833 ± 0.116 | 0.635 | 0.898 | 0.012 | 0.8 | — |
 | memoria y olvido | split_cifar10_M200 (n=5) | acc | 0.372 ± 0.007 | 0.363 | — | — | 7.2 | — |
+| razonamiento (Thinker) | thinker_matriz_bloques (n=3) | peor | 1.000 ± 0.000 | 1.000 | — | — | 1.6 | — |
 
-Costo total medido: 40 min (un proceso, 2 CPU). Criterios: sin fijar (sólo se mide).
-Sin correr: vision_fashion, vision_mnist, vision_cifar10_d3, sin_etiquetas, olvido_CD, olvido_chainF, olvido_renombre, split_fashion, flujo_continuo, anclas_L3_k3, suma_mnist_27500, suma_mnist_N2, thinker_matriz_inverso, thinker_matriz_mezclada, thinker_matriz_bloques, thinker_bateria, mini_scan, scan_p1, mlc, texto. Incompletas: —.
+Costo total medido: 44 min (un proceso, 2 CPU). Criterios: sin fijar (sólo se mide).
+Sin correr: vision_fashion, vision_mnist, vision_cifar10_d3, sin_etiquetas, olvido_CD, olvido_chainF, olvido_renombre, split_fashion, flujo_continuo, anclas_L3_k3, suma_mnist_27500, suma_mnist_N2, thinker_matriz_inverso, thinker_matriz_mezclada, thinker_bateria, harlow, mini_scan, scan_p1, mlc, texto. Incompletas: thinker_matriz_bloques.
 
 Otras métricas (media ± desvío; mín.–máx.):
 - olvido_cambio_etiqueta: full_swapped_mid 0.048 ± 0.014 (0.025–0.065); full_kept_end 0.952 ± 0.014 (0.935–0.970); full_kept_drop -0.005 ± 0.005 (-0.010–0.000); neuronas 2000.000 ± 0.000 (2000.000–2000.000)
 - split_cifar10_M200: forgetting 0.398 ± 0.017 (0.381–0.426); learn_acc 0.689 ± 0.017 (0.667–0.715); slow_acc 0.371 ± 0.011 (0.364–0.390); fast_acc 0.193 ± 0.016 (0.176–0.210)
+- thinker_matriz_bloques: media 1.000 ± 0.000 (1.000–1.000); casos_bajo_0.95 0.000 ± 0.000 (0.000–0.000); ms_por_episodio 4.204 ± 0.154 (4.034–4.335); caso C0 f(x), todos los x 1.000 ± 0.000 (1.000–1.000); caso C1 v nunca compuesto, 1-2 saltos 1.000 ± 0.000 (1.000–1.000); caso C1 v nunca compuesto, 3-4 saltos 1.000 ± 0.000 (1.000–1.000); caso C2 x nunca compuesto 1.000 ± 0.000 (1.000–1.000); caso C3 5-8 saltos 1.000 ± 0.000 (1.000–1.000); caso C3 5-8 saltos, 16 distractores + 8 ruidos 1.000 ± 0.000 (1.000–1.000); caso C3 3 saltos, orden reverso 1.000 ± 0.000 (1.000–1.000); caso C3 3 saltos, hecho corregido 1.000 ± 0.000 (1.000–1.000); caso C3 3 saltos, distractores que apuntan a la cadena 1.000 ± 0.000 (1.000–1.000); caso C4 x nunca compuesto 1.000 ± 0.000 (1.000–1.000); caso C5 orden de 8, distancia >= 4 1.000 ± 0.000 (1.000–1.000); caso C6 5 eventos 1.000 ± 0.000 (1.000–1.000)

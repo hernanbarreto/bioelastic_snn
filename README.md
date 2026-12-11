@@ -378,6 +378,16 @@ validación y se midió una sola vez en test.
 
 ### Aprender a aprender (Thinker, 3 semillas)
 
+**Regresión conocida.** Todo lo de esta sección se midió con la compuerta de la memoria de trabajo
+(`gate`) y `prev_io` encendidos, un perfil que existió hasta 2580101. La red única (`Thinker()`)
+no tiene compuerta: los dos objetos llegan juntos al foco, EMITIR sólo responde con un ítem y la
+única forma de elegir es DECIR sobre el par, que consolida a la segunda vez. En un problema nuevo
+el ensayo 2 no puede acertar: Harlow con símbolos da **0.0** desde 2580101 (bisección:
+`results/poda/harlow_biseccion.json`). Encender la compuerta en la red única lo recupera (0.70 /
+0.64) pero rompe la transitiva de 7 (0.978 → 0.436), así que la compuerta se borró en la poda. La
+guarda `harlow` de la batería completa vigila la regresión. Aprender a aprender queda para la red
+nueva por la vía biológica (dinámica recurrente entrenada por dopamina, Wang et al. 2018).
+
 Problemas al estilo Harlow: en cada uno aparecen 2 objetos nunca vistos, uno premiado, 6 ensayos.
 El Thinker no ve el resultado como percepción: sólo recibe, como parte de su estado, cuál fue su
 última respuesta y si fue premiada (`prev_io`). Después de entrenar, **se congelan los pesos** y se
@@ -483,7 +493,7 @@ Los archivos son `results/bateria_dbc5d4bd76bf.*`.
 | Fashion-MNIST, 2 niveles | 89.5 % | personas 83.5 % (Zalando) | 1.08 |
 | CIFAR-10, 2 niveles; 5 000 imágenes de entrenamiento de 50 000 y las primeras 5 000 del test | 48.1 ± 0.4 % | personas 95.2 % (CIFAR-10H) | 0.45 |
 | Omniglot: un solo ejemplo, 20 opciones; imágenes de 28 × 28 en lugar de 105 × 105, lector de la batería sobre V1 | 28.8 ± 0.9 % | personas ≥ 95.5 % (Lake, Salakhutdinov & Tenenbaum 2015) | ≤ 0.26 |
-| Harlow con objetos vistos, misma cantidad de problemas que los monos | 0.72 ± 0.04; con R3, 0.94 ± 0.02 (el techo es ~0.94 por colisiones de la percepción) | monos rhesus: 0.52 en los primeros 8 problemas (Harlow 1949) y 0.82 en los problemas 33–132 (Harlow 1950). En esos tramos la red da 0.50 y 0.70 por defecto, y 0.79 y 0.94 con R3 | — |
+| Harlow con objetos vistos, misma cantidad de problemas que los monos (con la compuerta, antes de 2580101; sin re-medir con la red única) | 0.72 ± 0.04; con R3, 0.94 ± 0.02 (el techo es ~0.94 por colisiones de la percepción) | monos rhesus: 0.52 en los primeros 8 problemas (Harlow 1949) y 0.82 en los problemas 33–132 (Harlow 1950). En esos tramos la red da 0.50 y 0.70 por defecto, y 0.79 y 0.94 con R3 | — |
 | Saber cuándo se equivoca: AUROC de tipo 2 en una decisión visual con dificultad igualada | 0.748 ± 0.007 | personas 0.55–0.75 (Fleming et al. 2010) | dentro del rango, en el borde superior |
 | Igual/distinto con figuras nuevas; «igual» es una copia idéntica, como con los animales | 0.85 ± 0.03 (azar 0.5); con la copia corrida 2 px, 0.68; con dos dibujos del mismo carácter, 0.62 | con 8 figuras, rhesus, capuchinos y palomas no transfieren (Katz, Sturz & Wright 2010) | — |
 | MNIST-addition con N cifras, una pasada (test, 3 semillas) | N = 2: 92.9 %; N = 4: 88.2 / 89.3 / 0.3 %; N = 15: 0 % | A-NeSI (predicción simbólica, 100 épocas): 95.96, 92.56, 75.90; DeepStochLog 96.4 y 92.7 (N = 15: sin dato) | — |
@@ -501,7 +511,7 @@ lento como el del mono.
 
 | Prueba | Red | Referencia | Por qué no es equivalente |
 |---|---|---|---|
-| Harlow con símbolos | 0.76 ± 0.05; con R3, 1.00 | — | símbolos en lugar de objetos vistos |
+| Harlow con símbolos | 0.0 con la red única (desde 2580101: sin compuerta; antes, con compuerta y `prev_io`, 0.76 ± 0.05, y con R3 1.00) | — | símbolos en lugar de objetos vistos |
 | Inferencia transitiva, serie de 5 (par BD) | 0.50 ± 0.50 | palomas 0.875 (von Fersen et al. 1991) | ídem |
 | Inferencia transitiva, serie de 6 | 0.25 ± 0.22 | personas 0.743 (Siemann & Delius 1996) | ídem |
 | Inferencia transitiva, serie de 7, fase 3 (los 21 pares, con premio) | 0.961 ± 0.011 | sin cifra verificada (Jensen et al. 2017) | ídem |
@@ -708,12 +718,24 @@ La regla se fijó antes de medir: si nada empeora más que su ruido entre semill
 borra. También cuenta como empeorar que una semilla que pasaba su piso deje de pasarlo, y en las
 pruebas de menos de 0.5 min por semilla la regla se repite con 20 semillas antes de borrar.
 
-- **Borrados:** las reglas de crédito `eco` y `en_curso`; la batería da idéntico bit a bit sin ellas.
+- **Borrados:** las reglas de crédito `eco` y `en_curso` (la batería da idéntico bit a bit sin
+  ellas) y la compuerta `gate` (encendida rompe la transitiva de 7: 0.978 → 0.436; apagada no
+  hacía nada; se borró sin cambiar un bit de la red por defecto).
 - **Se quedan:** `juicio_falla`, `horizonte`, `sustituir`, `seguir` y `cerrar`; el repaso al
   observar (sin_etiquetas 0.719 → 0.628); `store_inferred=False` (L3 0.777 → 0.302); `recordar@r`
-  (MLC 0.553 → 0.000); los pesos rápidos (MLC 0.553 → 0.217).
+  (MLC 0.553 → 0.000); los pesos rápidos (MLC 0.553 → 0.217); `_calibrate` (Split-CIFAR-10 0.372
+  → 0.298); `reassign` (cambio de etiqueta 0.833 → 0.356); el mantenimiento por dependencias
+  (matriz inverso, una semilla 0.945 bajo el piso); la equipartición (L3 0.777 → 0.351); la
+  orquesta (transitiva_7 0.978 → 0.949); `back` (P1, s0 0.641 → 0.162).
+- **Árbitro:** depth2 sin árbitro pierde en la suma (0.954 → 0.943) y c2 con árbitro pierde en
+  chainF (0.774 → 0.687): hoy no hay un único valor. Al final de la cola se miden dos variantes de
+  un único default (árbitro que aprende también en el repaso; combinación en log-probabilidades).
 - **Pendientes:** `evidence_min` y `credit_target` no empeoran la suma N=1; se decide con N=2.
-- **Prueba nueva:** `sin_etiquetas` en la batería rápida, 0.719 ± 0.045 en main.
+  `prev_io`: por la regla se borraría, pero P1 baja en 4 de 5 semillas; se re-mide con P1 de 10
+  semillas y la reversión de 20. `cogmap` y `emit_credit` no los usa ninguna prueba rápida; se
+  miden en la matriz en bloques (donde se motivaron) antes de decidir.
+- **Pruebas nuevas:** `sin_etiquetas` en la batería rápida (0.719 ± 0.045 en main) y la guarda
+  `harlow` en la completa (aprender a aprender: 0.0 desde 2580101).
 - **Hallazgo:** con 20 semillas main no cumple el piso de reversión en todas: la semilla 16 da
   9.7 errores y el piso es 6.
 
