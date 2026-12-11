@@ -1,0 +1,21 @@
+{
+ "task": "par8",
+ "model": "rate_res",
+ "depth": 3,
+ "H": 8,
+ "seed": 2,
+ "n_it": 200000,
+ "kw": {
+  "eta": 0.1
+ },
+ "acc": 0.497,
+ "curve": [
+  0.516,
+  0.503,
+  0.503,
+  0.503,
+  0.497
+ ],
+ "seconds_train": 22.1,
+ "seconds": 22.1
+}

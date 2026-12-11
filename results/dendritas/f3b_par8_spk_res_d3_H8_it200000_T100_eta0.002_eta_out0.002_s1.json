@@ -1,0 +1,24 @@
+{
+ "task": "par8",
+ "model": "spk_res",
+ "depth": 3,
+ "H": 8,
+ "seed": 1,
+ "n_it": 200000,
+ "kw": {
+  "rate_in": 0.3,
+  "eta": 0.002,
+  "eta_out": 0.002,
+  "T": 100
+ },
+ "acc": 0.49,
+ "curve": [
+  0.507,
+  0.511,
+  0.479,
+  0.492,
+  0.49
+ ],
+ "seconds_train": 23.5,
+ "seconds": 23.5
+}
