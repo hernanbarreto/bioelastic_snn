@@ -18,7 +18,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-A_REF = "a3517b4"
+A_REF = "2c47ac1"
 ABL = "en_curso"
 MODO = "rapido"
 PRUEBAS = {"thinker_bateria": range(20), "mini_scan": range(20), "thinker_matriz_inverso": range(5),
