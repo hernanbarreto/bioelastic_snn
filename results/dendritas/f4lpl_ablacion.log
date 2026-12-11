@@ -1,0 +1,14 @@
+f4lpl_cifar_gris_res_d1_H256_n5000_p50_s0 {"task": "cifar_gris", "model": "res", "depth": 1, "seed": 0, "H": 256, "n_img": 5000, "passes": 50, "kw": {}, "invariance_ratio": [0.5899794101715088], "probe": [0.312], "dim": [10.129026502260647], "mean_rate": [0.23029692471027374], "train_seconds": 0.4, "seconds": 1.2}
+f4lpl_cifar_gris_lpl_d1_H256_n5000_p50_center1.0_termspred_s0 {"task": "cifar_gris", "model": "lpl", "depth": 1, "seed": 0, "H": 256, "n_img": 5000, "passes": 50, "kw": {"center": 1.0, "terms": ["pred"]}, "invariance_ratio": [0.9518337845802307], "probe": [0.185], "dim": [148.3725752270293], "mean_rate": [0.01833275519311428], "train_seconds": 155.7, "seconds": 156.4}
+/home/claude/wt/dendritas/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+f4lpl_cifar_gris_lpl_d1_H256_n5000_p50_center1.0_termshebb_s0 {"task": "cifar_gris", "model": "lpl", "depth": 1, "seed": 0, "H": 256, "n_img": 5000, "passes": 50, "kw": {"center": 1.0, "terms": ["hebb"]}, "invariance_ratio": [0.30894026160240173], "probe": [0.2442], "dim": [2.2624283385760746], "mean_rate": [0.372801274061203], "train_seconds": 157.5, "seconds": 158.3}
+/home/claude/wt/dendritas/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+f4lpl_cifar_gris_lpl_d1_H256_n5000_p50_center1.0_termspred+hebb_s0 {"task": "cifar_gris", "model": "lpl", "depth": 1, "seed": 0, "H": 256, "n_img": 5000, "passes": 50, "kw": {"center": 1.0, "terms": ["pred", "hebb"]}, "invariance_ratio": [0.11102140694856644], "probe": [0.2178], "dim": [1.4503228285929397], "mean_rate": [0.4689127504825592], "train_seconds": 153.2, "seconds": 153.8}
+/home/claude/wt/dendritas/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+f4lpl_cifar_gris_lpl_d1_H256_n5000_p50_center1.0_termshebb+dec_s0 {"task": "cifar_gris", "model": "lpl", "depth": 1, "seed": 0, "H": 256, "n_img": 5000, "passes": 50, "kw": {"center": 1.0, "terms": ["hebb", "dec"]}, "invariance_ratio": [0.837948203086853], "probe": [0.3128], "dim": [49.926638387372954], "mean_rate": [0.19013047218322754], "train_seconds": 176.7, "seconds": 177.3}
+/home/claude/wt/dendritas/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+f4lpl_cifar_gris_lpl_d1_H256_n5000_p50_center1.0_termspred+hebb+dec_s0 {"task": "cifar_gris", "model": "lpl", "depth": 1, "seed": 0, "H": 256, "n_img": 5000, "passes": 50, "kw": {"center": 1.0, "terms": ["pred", "hebb", "dec"]}, "invariance_ratio": [0.8036612272262573], "probe": [0.3186], "dim": [48.117697528710565], "mean_rate": [0.18799492716789246], "train_seconds": 177.0, "seconds": 177.7}

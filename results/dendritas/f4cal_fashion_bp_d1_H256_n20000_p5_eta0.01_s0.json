@@ -1,0 +1,29 @@
+{
+ "val_acc": 0.801,
+ "probe": [
+  0.8454
+ ],
+ "task": "fashion",
+ "depth": 1,
+ "seed": 0,
+ "H": 256,
+ "n_img": 20000,
+ "passes": 5,
+ "eta": 0.01,
+ "curve": [
+  {
+   "val_acc": 0.7538,
+   "probe": [
+    0.83
+   ]
+  },
+  {
+   "val_acc": 0.727,
+   "probe": [
+    0.836
+   ]
+  }
+ ],
+ "train_seconds": 69.9,
+ "seconds": 70.3
+}

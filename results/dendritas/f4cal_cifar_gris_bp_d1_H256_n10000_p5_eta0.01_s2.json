@@ -1,0 +1,29 @@
+{
+ "val_acc": 0.1996,
+ "probe": [
+  0.3414
+ ],
+ "task": "cifar_gris",
+ "depth": 1,
+ "seed": 2,
+ "H": 256,
+ "n_img": 10000,
+ "passes": 5,
+ "eta": 0.01,
+ "curve": [
+  {
+   "val_acc": 0.2724,
+   "probe": [
+    0.3292
+   ]
+  },
+  {
+   "val_acc": 0.1978,
+   "probe": [
+    0.3294
+   ]
+  }
+ ],
+ "train_seconds": 39.0,
+ "seconds": 39.5
+}

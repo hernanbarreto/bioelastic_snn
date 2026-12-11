@@ -1,0 +1,24 @@
+{
+ "task": "cifar_gris",
+ "model": "lpl",
+ "depth": 1,
+ "seed": 0,
+ "H": 256,
+ "n_img": 5000,
+ "passes": 50,
+ "kw": {
+  "center": 1.0,
+  "eta": 0.003
+ },
+ "probe": [
+  0.302
+ ],
+ "dim": [
+  76.87526308760198
+ ],
+ "mean_rate": [
+  0.11707364767789841
+ ],
+ "train_seconds": 188.6,
+ "seconds": 189.2
+}

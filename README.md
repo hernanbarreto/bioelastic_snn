@@ -14,6 +14,9 @@ una prueba; en la neurona de dos compartimentos, la profundidad en spikes queda 
 crédito que llega a la capa más baja; el sueño de la línea de base se borró por falta de evidencia;
 el mundo digital cumplió la mayoría de los criterios de la fase 3.
 
+El trabajo sigue un [plan por etapas](#25-plan-de-investigación-por-etapas) con criterios de salida;
+la etapa actual es la 2: que una capa en spikes supere al reservorio del mismo tamaño.
+
 Todo lo que figura abajo está medido con los scripts de `experiments/`, y los archivos de cada
 corrida están en `results/`. El documento separa lo **medido** de lo que sigue siendo
 **hipótesis**, y la sección [Registro de resultados negativos](#7-registro-de-resultados-negativos)
@@ -22,7 +25,7 @@ tiene el mismo peso que los resultados positivos.
 **Contenido**
 
 1. [Resumen](#1-resumen)
-2. [Hipótesis y principios de diseño](#2-hipótesis-y-principios-de-diseño)
+2. [Hipótesis, principios de diseño y plan por etapas](#2-hipótesis-y-principios-de-diseño)
 3. [Fundamentos biológicos](#3-fundamentos-biológicos)
 4. [Arquitectura](#4-arquitectura)
 5. [Métodos](#5-métodos)
@@ -94,6 +97,55 @@ La mente sigue los mismos principios que la de un cerebro, pero sus interfaces s
 - **Respaldo:** la misma corteza procesa la entrada que le llegue. En hurones con la vía visual
   desviada a la corteza auditiva, esta aprende a ver ([Sharma, Angelucci y Sur 2000](https://doi.org/10.1038/35009043)). En
   ciegos, la corteza visual procesa lenguaje ([Bedny et al. 2011](https://doi.org/10.1073/pnas.1014818108)).
+
+### 2.5 Plan de investigación por etapas
+
+**Principio rector.** No se implementa una capacidad nueva hasta que la anterior esté demostrada
+experimentalmente, tenga una explicación causal y supere controles competitivos. El objetivo
+científico no es construir una arquitectura parecida al cerebro, sino demostrar un principio:
+que una red puede aprender, organizar conocimiento, transmitir crédito, adaptarse y conservar lo
+aprendido mediante mecanismos locales, con estabilidad y un costo computacional medible. La
+eficiencia energética, la estabilidad y el aprendizaje permanente son condiciones de aceptación
+desde la primera etapa, no métricas finales.
+
+**Orden de dependencias.** Una etapa no empieza hasta que se cumple el criterio de salida de la
+anterior.
+
+| Etapa | Objetivo | Criterio de salida | Estado |
+|---|---|---|---|
+| 0. Referencia reproducible | Congelar el estado y etiquetarlo; separar línea de base, prototipos y arquitectura objetivo; documentar datos, preprocesamiento, semillas, hiperparámetros, hardware, métricas y tiempos | Los resultados principales se reproducen desde cero y se comparan contra una referencia inmutable | En curso |
+| 1. Neurona | Validar la dinámica basal y apical, spikes y ráfagas, plasticidad basal, modulación SST y PV y señal apical de enseñanza; estabilidad, sensibilidad a hiperparámetros y ablaciones | Aprendizaje estable y reproducible, no solo dinámica plausible | Parcial: dinámica y signo de la plasticidad verificados por test; falta la sensibilidad sistemática a hiperparámetros |
+| 2. Una capa | Representaciones útiles sin supervisión global, contra un reservorio aleatorio y contra Hebb convencional, en XOR, MNIST, Fashion-MNIST y CIFAR-10 en grises | Superar al reservorio del mismo tamaño en todas las semillas, con 10 semillas e intervalos de confianza en los resultados importantes | **No cumplido.** En spikes, una capa pierde contra el reservorio ancho en Fashion (79.8 contra 81.5); LPL con una capa empata con el azar en CIFAR gris |
+| 3. Crédito entre capas | Transmisión del crédito por capa, conservación de información, estabilidad dimensional y escalabilidad, con bp, fa, reservorio y la regla con y sin componente predictivo como controles | Tres capas superan al reservorio de tres capas y la señal de aprendizaje sigue informativa hasta la capa inferior | No cumplido: crédito en spikes de 0.006 a 0.07 contra un umbral cercano a 0.6; LPL colapsa con conectividad completa y con conectividad local |
+| 4. Aprendizaje profundo | Integrar de a una pieza: dos compartimentos, columnas, comunicación entre columnas, plasticidad temporal, predicción local, competencia | Jerarquía de varias capas sin backprop ni etiquetas globales, que supere controles equivalentes y sea estable | Bloqueada por la etapa 3 |
+| 5. Memoria y aprendizaje continuo | Memoria asociativa y episódica, consolidación, recuperación contextual, aprendizaje incremental, protección contra la interferencia, en secuencias de tareas | Aprender tareas nuevas sin destruir de forma significativa las anteriores | Bloqueada; el sueño probado en la línea de base queda como antecedente |
+| 6. Regulación y acción | Tálamo, ganglios basales, cerebelo y neuromoduladores, cada uno con una función y una hipótesis propias | Cada componente mejora de forma cuantificable su función y el sistema integrado | Bloqueada |
+| 7. Aprendizaje autónomo | El mundo digital como banco de pruebas: percepción, estado, predicción de consecuencias, exploración, objetivos, acción, evaluación y actualización de modelos | Resolver tareas nuevas por experiencia, predicción y adaptación, sin que cada paso esté programado | Prototipo construido (fases 1 a 3) con un aprendiz mínimo; la fase 4b está en pausa |
+| 8. Evolución de la arquitectura | Primero parámetros y reglas locales; después conectividad, columnas, recursos, plasticidad, topología y estrategias, con selección multiobjetivo | Arquitecturas que superen sistemáticamente diseños de referencia, no solo en una tarea | Bloqueada como etapa. Como herramienta, la búsqueda evolutiva de reglas locales puede usarse dentro de la etapa 3 |
+
+**Excepción a la secuencia.** La evolución de reglas de plasticidad, no de arquitectura, es un
+método para resolver la etapa 3: el genoma codifica reglas y no conexiones
+([Zador 2019](https://www.nature.com/articles/s41467-019-11786-6)), y la búsqueda evolutiva redescubre reglas biológicas
+([Jordan et al. 2021](https://elifesciences.org/articles/66273)). Si las reglas diseñadas a mano no cumplen la etapa 3, se
+habilita esa búsqueda dentro de la misma etapa.
+
+**Reglas científicas para todo el proyecto.**
+
+1. **Hipótesis antes que implementación.** Cada mecanismo responde a una limitación concreta y
+   tiene una predicción que puede resultar falsa.
+2. **Controles antes que conclusiones.** Siempre contra reservorios, ablaciones y controles de
+   capacidad equivalente.
+3. **Separar evidencia de interpretación.** Una mejora de precisión no demuestra que el mecanismo
+   funcione como su equivalente biológico.
+4. **No esconder resultados negativos.** Un mecanismo que falla se documenta, se explica y queda en
+   el [registro](#7-registro-de-resultados-negativos).
+5. **No aumentar complejidad para ocultar una limitación.** Si una capa no aprende, agregar
+   hipocampo, neuromoduladores o cerebelo no resuelve el problema.
+
+**Consecuencia inmediata.** El trabajo vuelve a la etapa 2. En spikes, una sola capa tiene que
+superar al reservorio del mismo tamaño antes de volver a medir profundidad. La medición en curso
+de la regla de ráfagas en valor esperado en la arquitectura local de CIFAR gris se completa,
+porque informa la etapa 3 a bajo costo.
 
 ## 3. Fundamentos biológicos
 
@@ -1102,7 +1154,52 @@ Conclusión: la profundidad en spikes queda limitada por cuánto crédito llega 
 Llegar al umbral cuesta 4 veces el tiempo y unas 15 veces los spikes de la base: 33 900 contra
 2 240 por inferencia en Fashion, 3 × 100.
 
-**Fase 4: en curso** en `agent/dendritas`; ver [8.1](#81-trabajo-en-curso).
+**Fase 4: aprendizaje local y predictivo por capa, sin etiqueta, en un flujo con repetición.**
+Hipótesis: si cada capa aprende con un objetivo propio, con el apical como predicción de la propia
+neurona a partir de la vista anterior del mismo objeto (LPL, Halvagal y Zenke 2023; Urbanczik y
+Senn 2014), no hace falta transportar crédito por muchas capas. Método: flujo muestra por muestra
+con P pasadas sobre N imágenes, dos vistas consecutivas por imagen (desplazamiento de hasta 2 px y
+espejo); validación en las últimas 5 000 imágenes de entrenamiento; sonda ridge por capa.
+Código en `experiments/exp_dendritas4.py` y `LPLNet` en `bioelastic/dendritas/rate.py`.
+
+- Costo del motor Rust, en spikes, por imagen con dos vistas y T 100: Fashion 7.5 ms con 1 capa de
+  256 y 14 ms con 3; CIFAR-10 en grises 12 ms y 28 ms.
+- Calibración con bp, la misma arquitectura en tasas. Fashion con aumentos, 20 000 imágenes y 5
+  pasadas, no discrimina: sonda 84.5 con 1 capa y 84.4 con 3. CIFAR-10 en grises con 256 unidades,
+  10 000 imágenes: con 5 pasadas, sonda 34.9 ± 0.6 contra 36.1 ± 0.4 (5 semillas), menos de 3
+  desvíos; con 10 pasadas, 35.5 ± 0.2 contra 37.9 ± 0.4 (3 semillas), más de 3 desvíos; con 64
+  unidades no discrimina.
+- LPL en tasas, CIFAR-10 en grises, 256 unidades, 5 000 imágenes, 50 pasadas, semilla 0. Una capa:
+  sonda 31.9 contra 31.2 del azar. Ablaciones: solo el término predictivo colapsa la actividad
+  (tasa media 0.018, sonda 18.5); solo el hebbiano colapsa la dimensión (2.3, sonda 24.4);
+  predictivo más hebbiano colapsa la dimensión (1.5, sonda 21.8); hebbiano más decorrelación, 31.3;
+  los tres, 31.9. Las ablaciones reproducen los colapsos que reporta LPL. Tres capas: la sonda cae
+  con la profundidad en las 4 configuraciones probadas (capa 3 entre 17.3 y 27.4), debajo del
+  reservorio de 3 capas (31.9) y del reservorio de una capa de 768 (33.4). Las capas altas suben la
+  dimensión (80 a 158) y pierden invarianza: la razón entre la distancia de dos vistas y la
+  varianza entre imágenes sube de 0.80 a 0.93, contra 0.51 a 0.59 del azar.
+- Por el orden fijado, la versión en spikes no se mide mientras la versión en tasas no supere al
+  reservorio.
+- Campos receptivos locales con pesos propios por neurona, sin pesos compartidos
+  (`bioelastic/dendritas/local.py`). CIFAR-10 en grises: capa 1 de 7 × 7 posiciones × 16 neuronas
+  (parche 8, 64 sinapsis cada una), capa 2 de 3 × 3 × 64 (144 sinapsis), capa 3 de 256 (576
+  sinapsis); 280 576 sinapsis en total. Flujo de 10 000 imágenes y 10 pasadas. Criterios en
+  `results/dendritas/criterios_fase4_local.json`, fijados antes de medir.
+  - bp en la misma arquitectura local discrimina profundidad: sonda 42.5 ± 0.5 con 1 capa y
+    46.5 ± 0.4 con 3, en 5 de 5 semillas, diferencia +4.0 contra 1.6 de 3 desvíos. La conectividad
+    local sin pesos compartidos no impide que la profundidad sume con gradiente exacto.
+  - LPL con adaptación de la entrada, 5 semillas: sonda de la capa 1 32.4 ± 0.5, debajo de la
+    primera capa del reservorio local (35.1); por capa en la red de 3: 32.4 / 24.0 / 20.6. El
+    reservorio local de 3 capas da 35.1 / 34.1 / 31.4 y el reservorio ancho de 1 617 neuronas,
+    37.4 ± 0.1. Barrido con eta 0.005 y 0.02 (semillas 0 a 2): capa 3 entre 16.2 y 17.6. La capa 3
+    colapsa en todas las corridas: dimensión menor que 1e-5 y tasa media 0.77 (saturación).
+  - Ablaciones (semilla 0, 3 capas): sin adaptación de la entrada, capa 1 35.7 (igual al azar) y
+    capa 3 colapsa; sin término predictivo, capa 1 31.1; sin hebbiano, capa 1 26.7; sin
+    decorrelación, capa 1 24.9 con dimensión 7.2. La capa 3 colapsa en las cuatro.
+  - Costo en tasas: 2.5 ms de CPU por par de vistas para LPL de 3 capas contra 3.2 ms de bp.
+  - La lectura online (regla delta, una pasada) diverge con códigos de 784 y 1 617 dimensiones
+    (precisión 10 %); la métrica preinscrita es la sonda ridge.
+  - Por el orden fijado, la versión en spikes no se mide.
 
 ### 6.4 Mundo digital
 
@@ -1166,6 +1263,21 @@ mínimo y ambientes que mutan con la población. Controles: recompensa igual a l
   f4r no tenía poder. El diseño f4b (`results/mundo/criterios_fase4b.json`) alcanza poder 0.89
   para un gradiente de selección de 0.15 o más por unidad log y generación, y 0.73 para 0.1. Con
   gradientes de 0.05 o menos no alcanza el presupuesto de CPU.
+- **f4b, semilla 0** (diseño y enmienda en `results/mundo/criterios_fase4b.json`; 200 épocas por
+  corrida; sin veredicto hasta completar las 4 semillas). z = media poblacional de log(gen / valor
+  inicial) de los genes de plasticidad en las últimas 20 épocas; población media de las últimas
+  100 épocas; nacimientos por cabeza y época:
+
+  | Condición | Intento aceptado (extinción previa) | z | Población | Nacimientos por cabeza | Generación media |
+  |---|---|---|---|---|---|
+  | tasa 0 | 0 | −0.030 | 18.2 | 2.48 | 43.4 |
+  | tasa 3 | 1 (época 2) | −0.253 | 30.5 | 0.92 | 38.4 |
+  | tasa 10 | 1 (época 2) | +0.201 | 21.4 | 2.89 | 70.5 |
+  | Baldwin | 1 (época 3) | −0.490 | 17.5 | 2.36 | 60.1 |
+  | Singh-Barto | 0 | +0.110 | 24.6 | 2.36 | 43.3 |
+
+  Estancamiento detectado en las 5 condiciones (primera detección entre las épocas 58 y 131);
+  sin explotación del simulador, plasticidad a 0, hiperactividad ni conductas inválidas.
 
 ### 6.5 Sueño
 
@@ -1277,6 +1389,9 @@ Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de
 
 | Fecha | Componente | Qué se probó | Qué pasó | Causa |
 |---|---|---|---|---|
+| 2026-12-12 | Dendritas | Calibración de profundidad con bp en Fashion con aumentos (20 000 imágenes, 5 pasadas) | Sonda 84.5 con 1 capa y 84.4 con 3 | La tarea no discrimina profundidad en una red de capas completas; se descarta |
+| 2026-12-12 | Dendritas | LPL en tasas, CIFAR-10 en grises, 1 y 3 capas de 256, 50 pasadas sobre 5 000 imágenes | Con 1 capa iguala al azar (31.9 contra 31.2); con 3, la sonda cae por capa (31.9 / 28.7 / 21.8) y queda debajo del reservorio de 3 capas (31.9) y del ancho de 768 (33.4); igual en 4 combinaciones de eta, lam1 y lam2 | Las capas altas amplifican variación propia de la vista: la dimensión sube a 130–158 y la invarianza se pierde (razón 0.93 contra 0.51 del azar). El término predictivo no domina a la decorrelación y al hebbiano en capas completas sobre píxeles; los éxitos publicados usan capas convolucionales y 300–800 épocas |
+| 2026-12-12 | Dendritas | LPL con campos receptivos locales y pesos propios (sin compartir), CIFAR-10 en grises, 3 capas, 10 pasadas, 5 semillas | Capa 1 debajo del azar local (32.4 contra 35.1); capa 3 colapsa a una salida constante (20.6, dimensión < 1e-5); debajo del reservorio ancho (37.4). Igual con eta ×0.5 y ×2 y en las 4 ablaciones | El objetivo por capa no construye invarianza útil: la capa 1 sube la dimensión (68 contra 17 del azar) con variación propia de la vista, y la capa 3 satura. bp en la misma arquitectura local sí gana con la profundidad (42.5 a 46.5), así que la falla es de la regla y no de la conectividad local. Los éxitos publicados de LPL usan pesos compartidos: cada filtro recibe 49 veces más actualizaciones por imagen que una neurona local |
 | 2026-12-04 | Línea de base | Área visual SoftHebb | Con ruido cae muy por debajo de la base: CIFAR 0.361 contra 0.457 | El diccionario no converge en una pasada: SNR 0.68 contra 1.59 |
 | 2026-12-08 | Línea de base | Silencio de la causa vieja (F13) | La semilla 11 cae de 0.885 a 0.58 | Ver [estabilización de la línea de base](#6111-estabilización-de-la-línea-de-base) |
 | 2026-12-10 | Línea de base | Reglas de crédito `eco` y `en_curso` | No aportan nada medible: borradas | Resultados idénticos bit a bit sin ellas |
@@ -1343,24 +1458,17 @@ Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de
 ### 8.1 Trabajo en curso
 
 - **Neurona de dos compartimentos, fase 4** (`agent/dendritas`). Aprendizaje local y predictivo
-  por capa, sin etiqueta: el apical lleva una predicción de la propia capa, la vista anterior del
-  mismo objeto, no un error lejano. La regla sigue a LPL, Halvagal y Zenke 2023, y a Urbanczik y
-  Senn 2014; la etiqueta entra solo en la lectura final, por el camino de ráfagas. Cambia una
-  condición del protocolo: se pasa de una sola pasada a un flujo online con repetición de los
-  datos, muestra por muestra y sin lotes. Motivo: ningún trabajo muestra que la profundidad sume
-  con una pasada —CLAPP usa 300 épocas, LPL 800, CLAPP++ igual— y la fase 3 midió que ni bp gana
-  con la profundidad en una pasada en Fashion, sonda 86.1 / 86.2 / 86.1. El criterio se fija
-  después de calibrar con bp y medir el costo en CPU, antes de medir la regla. Si bp con 3 capas
-  no supera a bp con 1 capa por 3 desvíos en 5 de 5 semillas, la tarea se descarta.
-- **Mundo digital, fase 4b** (`agent/mundo`). Diseño preinscrito en
-  `results/mundo/criterios_fase4b.json`: mutación logarítmica de los genes de plasticidad (σ 0.2);
-  tasas 0, 3 y 10 cambios por vida; 200 épocas (~40–75 generaciones); Baldwin y Singh-Barto en
-  cada una de 4 semillas; reglas fijadas para la U invertida, para si paga la plasticidad y para
-  el desarrollo abierto. Costo estimado: ~26 h de CPU. Se corre con
-  `experiments/lanzar_fase4b.sh`, que al final aplica las reglas (`veredicto_fase4b`). Enmienda
-  previa al veredicto: refundación de las poblaciones extinguidas en las primeras 10 épocas, con
-  la tasa de fracasos de establecimiento por condición reportada aparte; las semillas con colapso
-  posterior no son evaluables para la U ni para el pago de la plasticidad.
+  por capa, sin etiqueta, en un flujo con repetición de los datos (muestra por muestra, sin
+  lotes). Motivo del cambio de condición: ningún trabajo muestra que la profundidad sume con una
+  pasada —CLAPP usa 300 épocas, LPL 800, CLAPP++ igual— y la fase 3 midió que ni bp gana con la
+  profundidad en una pasada en Fashion. Estado: la calibración con bp discrimina en CIFAR-10 en
+  grises con 10 pasadas; LPL en tasas no supera al reservorio con capas completas sobre píxeles,
+  ver [6.3](#63-neurona-de-dos-compartimentos). Con campos receptivos locales sin pesos compartidos, LPL tampoco supera
+  al reservorio local y la capa 3 colapsa; bp en la misma arquitectura sí suma con la profundidad.
+- **Mundo digital, fase 4b** (`agent/mundo`), en pausa. Fase 4b del mundo en pausa en la época
+  123 de `f4b_tasa0_s1`; la semilla 0 está completa; se retoma con `experiments/lanzar_fase4b.sh`
+  (caché reanudable) cuando las etapas previas del plan se cumplan. Diseño preinscrito y enmienda
+  en `results/mundo/criterios_fase4b.json`.
 - **Poda por ablación**: decisiones pendientes sobre `evidence_min`, `credit_target`, `prev_io`,
   `cogmap`, `emit_credit` y el árbitro, ver [6.2](#62-poda-por-ablación).
 - **Línea de base, puntos abiertos:** la guarda de N=2 y N=15 de la suma con imágenes; el

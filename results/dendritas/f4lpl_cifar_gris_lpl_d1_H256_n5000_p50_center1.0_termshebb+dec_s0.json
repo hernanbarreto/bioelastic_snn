@@ -1,0 +1,30 @@
+{
+ "task": "cifar_gris",
+ "model": "lpl",
+ "depth": 1,
+ "seed": 0,
+ "H": 256,
+ "n_img": 5000,
+ "passes": 50,
+ "kw": {
+  "center": 1.0,
+  "terms": [
+   "hebb",
+   "dec"
+  ]
+ },
+ "invariance_ratio": [
+  0.837948203086853
+ ],
+ "probe": [
+  0.3128
+ ],
+ "dim": [
+  49.926638387372954
+ ],
+ "mean_rate": [
+  0.19013047218322754
+ ],
+ "train_seconds": 176.7,
+ "seconds": 177.3
+}

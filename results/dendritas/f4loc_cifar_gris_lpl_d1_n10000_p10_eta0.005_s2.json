@@ -1,0 +1,37 @@
+{
+ "task": "cifar_gris",
+ "model": "lpl",
+ "depth": 1,
+ "seed": 2,
+ "n_img": 10000,
+ "passes": 10,
+ "kw": {
+  "eta": 0.005
+ },
+ "specs": [
+  [
+   8,
+   4,
+   16
+  ]
+ ],
+ "neurons": [
+  784
+ ],
+ "synapses": 50176,
+ "val_acc": 0.1334,
+ "probe": [
+  0.3216
+ ],
+ "dim": [
+  63.55521920816715
+ ],
+ "invariance_ratio": [
+  0.7158279418945312
+ ],
+ "mean_rate": [
+  0.44952717423439026
+ ],
+ "train_seconds": 32.4,
+ "seconds": 35.2
+}
