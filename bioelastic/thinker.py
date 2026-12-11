@@ -1216,7 +1216,7 @@ class Thinker:
         if self.mixed:                                     # cada señal, también conjugada con la consigna
             idx = (idx if self._shared else []) + [(1 + cue) * self.D_base + i for i in idx]
         idx = np.array(idx, dtype=np.int64)
-        return _S((idx, np.full(len(idx), 1.0 / np.sqrt(len(idx)), dtype=np.float32)), full, cue)
+        return _S((idx, np.full(len(idx), 1.0 / np.sqrt(max(len(idx), 1)), dtype=np.float32)), full, cue)   # (vacío: sin 1/0)
 
     def _prev_code(self, toks, prev) -> list:
         """`prev_io`: [0] sin respuesta previa en el episodio; si no, conjugado: ¿`toks`
