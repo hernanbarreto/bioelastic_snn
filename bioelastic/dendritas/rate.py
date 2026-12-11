@@ -41,9 +41,9 @@ class RateNet:
         self.eta_l = eta_layers or [1.0] * (L + 1)
 
     def forward(self, x):
-        e = [np.asarray(x, np.float32)]
+        e = [np.asarray(x, self.W[1].dtype)]
         for l in range(1, self.L + 1):
-            e.append(_sig(self.gain * (self.W[l] @ e[-1] + self.b[l]) - 2.0).astype(np.float32))
+            e.append(_sig(self.gain * (self.W[l] @ e[-1] + self.b[l]) - 2.0).astype(self.W[l].dtype))
         return e
 
     def predict(self, x):

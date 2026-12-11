@@ -110,9 +110,11 @@ def test_reservoir_only_trains_output():
 
 def test_rate_bp_gradient_matches_numeric():
     net = RateNet([5, 4, 3], mode="bp", eta=1e-3, seed=0)
+    net.W = [None] + [w.astype(np.float64) for w in net.W[1:]]   # precisión para la derivada
+    net.b = [None] + [b.astype(np.float64) for b in net.b[1:]]
     x = np.random.default_rng(0).random(5); t = np.array([1.0, 0.0, 0.0])
     loss = lambda: 0.5 * np.sum((t - net.forward(x)[-1]) ** 2)
-    W = net.W[1]; i, j, h = 2, 3, 1e-6
+    W = net.W[1]; i, j, h = 2, 3, 1e-5
     W[i, j] += h; lp = loss(); W[i, j] -= 2 * h; lm = loss(); W[i, j] += h
     num = -(lp - lm) / (2 * h)
     W0 = W.copy(); net.step(x, t)
