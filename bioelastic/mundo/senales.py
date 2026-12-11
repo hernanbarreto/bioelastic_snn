@@ -20,7 +20,9 @@ a partir de lo que reportan las variables vitales, salvo las predicciones explí
   que, al cruzar un umbral, sesga la acción hacia la huida. No se aprende.
 * Progreso de aprendizaje (Oudeyer 2018; Gottlieb y Oudeyer 2018): descenso suavizado del error
   de predicción por zona; la zona de ruido tiene error alto y progreso nulo.
-* Relevancia S = combinación de |r|, amenaza y novedad: abre la ventana de consolidación.
+* Relevancia S = combinación de |r|, amenaza y novedad, relativa a lo habitual: potencia el
+  aprendizaje pavloviano en un ensayo. (Abría además una ventana de marcado y captura en el
+  aprendiz; ese mecanismo se borró el 11 dic por falta de evidencia.)
 * Estado emocional: valencia y activación, lentas; modulan temperatura, ganancia de plasticidad y
   umbrales (de relevancia y de huida; McGaugh 2004).
 """
