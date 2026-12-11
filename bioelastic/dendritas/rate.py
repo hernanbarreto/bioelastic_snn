@@ -128,7 +128,7 @@ class LPLNet:
                               - lam2 sum_k Q_ik (z_k - zbar_k) ]     decorrelación (lateral)
 
     zbar, var: medias móviles de la propia neurona. Q: inhibición lateral cuyo peso aprende la
-    covarianza (anti-hebbiana), así la decorrelación es local. Nada viaja entre capas hacia
+    correlación (anti-hebbiana), así la decorrelación es local. Nada viaja entre capas hacia
     abajo: cada capa aprende con su objetivo propio. pair_step(v1, v2): dos vistas del mismo
     objeto; el término predictivo usa la vista 1 como predicción de la 2 (sólo dentro del objeto).
     terms: subconjunto de {"pred", "hebb", "dec"} (ablaciones).
@@ -169,14 +169,16 @@ class LPLNet:
                 sig += z1[l] - z
             if "hebb" in self.terms:
                 sig += self.lam1 * c / (self.var[l] + self.eps)
-            if "dec" in self.terms:
-                sig -= self.lam2 * (self.Q[l] @ c)
+            if "dec" in self.terms:      # sobre correlaciones (normalizadas por el desvío)
+                sd = np.sqrt(self.var[l] + self.eps)
+                sig -= self.lam2 * (self.Q[l] @ (c / sd)) / sd
             d = sig * fp
             self.W[l] += self.eta * np.outer(d, x)
             self.b[l] += self.eta * d
             # estadísticas propias y covarianza lateral (anti-hebbiana), con fuga
             self.zbar[l] += self.tau * (z - self.zbar[l])
             self.var[l] += self.tau * (c * c - self.var[l])
-            C = np.outer(c, c); np.fill_diagonal(C, 0.0)
+            cn = c / np.sqrt(self.var[l] + self.eps)
+            C = np.outer(cn, cn); np.fill_diagonal(C, 0.0)
             self.Q[l] += self.tau * (C - self.Q[l])
         return z2

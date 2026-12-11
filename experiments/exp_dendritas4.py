@@ -102,6 +102,38 @@ def cal_run(task, depth, seed, H, n_img, passes, eta):
     return res
 
 
+def part_ratio(Z):
+    """Dimensionalidad efectiva (razón de participación) de los códigos de una capa."""
+    Z = Z - Z.mean(0)
+    ev = np.clip(np.linalg.eigvalsh(np.cov(Z.T)), 0, None)
+    return float(ev.sum() ** 2 / (np.sum(ev ** 2) + 1e-12))
+
+
+def lpl_run(task, depth, seed, H, n_img, passes, kw, model="lpl"):
+    """LPL en tasas sin etiqueta. model: lpl (aprende) | res (fija al azar, misma arquitectura) |
+    wide (fija al azar, una capa de depth*H). Se mide la sonda por capa y la dimensionalidad."""
+    from bioelastic.dendritas.rate import LPLNet
+    X, y, Xva, yva = load(task)
+    rng = np.random.default_rng(seed)
+    sizes = [X[0].size] + ([H * depth] if model == "wide" else [H] * depth)
+    kw = dict(kw)
+    if "terms" in kw:
+        kw["terms"] = tuple(kw["terms"].split("+"))
+    net = LPLNet(sizes, seed=seed, **kw)
+    t0 = time.time()
+    if model == "lpl":
+        for i, v1, v2 in stream(X, n_img, passes, rng):
+            net.pair_step(v1, v2)
+    tr = np.arange(min(N_PROBE, n_img))
+    Ztr = [np.array(z) for z in zip(*[net.codes(x.ravel()) for x in X[tr]])]
+    Zva = [np.array(z) for z in zip(*[net.codes(x.ravel()) for x in Xva])]
+    return dict(task=task, model=model, depth=depth, seed=seed, H=H, n_img=n_img, passes=passes,
+                kw={k: (list(v) if isinstance(v, tuple) else v) for k, v in kw.items()},
+                probe=[ridge_dense(a, y[tr], b, yva) for a, b in zip(Ztr, Zva)],
+                dim=[part_ratio(z) for z in Zva], mean_rate=[float(z.mean()) for z in Zva],
+                train_seconds=round(time.time() - t0, 1))
+
+
 def costo_run(task, depth, H, n_img, T, pop=1, extra=None):
     """Segundos de CPU de la red de spikes por imagen (dos vistas, con aprendizaje)."""
     from bioelastic.dendritas import DendriticNet, Params
@@ -127,6 +159,8 @@ def main():
     ap.add_argument("--passes", type=int, default=10)
     ap.add_argument("--eta", type=float, default=0.01)
     ap.add_argument("--T", type=int, default=100)
+    ap.add_argument("--kw", default="")
+    ap.add_argument("--models", default="lpl")
     a = ap.parse_args()
     depths = [int(d) for d in a.depths.split(",")]
     seeds = [int(s) for s in a.seeds.split(",")]
@@ -135,6 +169,16 @@ def main():
             for s in seeds:
                 cached(f"f4cal_{a.task}_bp_d{d}_H{a.H}_n{a.n_img}_p{a.passes}_eta{a.eta}_s{s}",
                        lambda: cal_run(a.task, d, s, a.H, a.n_img, a.passes, a.eta))
+    elif a.fase == "lpl":
+        kw = {}
+        for it in filter(None, a.kw.split(",")):
+            k, v = it.split("="); kw[k] = v if k == "terms" else float(v)
+        tag = "_".join(f"{k}{v}" for k, v in sorted(kw.items()))
+        for m in a.models.split(","):
+            for d in depths:
+                for s in seeds:
+                    cached(f"f4lpl_{a.task}_{m}_d{d}_H{a.H}_n{a.n_img}_p{a.passes}" + (f"_{tag}" if tag else "") + f"_s{s}",
+                           lambda: lpl_run(a.task, d, s, a.H, a.n_img, a.passes, kw, m))
     elif a.fase == "costo":
         for d in depths:
             cached(f"f4costo_{a.task}_d{d}_H{a.H}_T{a.T}",
