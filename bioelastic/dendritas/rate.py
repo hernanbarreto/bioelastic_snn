@@ -55,16 +55,16 @@ class RateNet:
     def codes(self, x):
         return self.forward(x)[1:-1]
 
-    def step(self, x, target):
-        e = self.forward(x)
+    def deltas(self, e, target, mode=None):
+        mode = mode or self.mode
         L = self.L
         d = [None] * (L + 1)
         fp = lambda a: self.gain * a * (1 - a)
-        if self.mode == "bp":
+        if mode == "bp":
             d[L] = (target - e[L]) * fp(e[L])
             for l in range(L - 1, 0, -1):
                 d[l] = (self.W[l + 1].T @ d[l + 1]) * fp(e[l])
-        elif self.mode == "fa":                  # límite lineal de la regla: alineamiento de feedback
+        elif mode == "fa":                  # límite lineal de la regla: alineamiento de feedback
             d[L] = (target - e[L]) * fp(e[L])
             for l in range(L - 1, 0, -1):
                 d[l] = (self.Y[l] @ d[l + 1]) * fp(e[l])
@@ -76,6 +76,20 @@ class RateNet:
                 h = self.gain * (1 - e[l]) if self.gate == "fp" else 1.0
                 p = _sig(self.alpha * h * (self.Y[l] @ d[l + 1]) + self.lpb)
                 d[l] = (p - self.pb) * e[l]
+        return d
+
+    def alignment(self, x, target):
+        """Coseno, por capa oculta, entre el cambio que pide la regla local y el gradiente
+        exacto en el mismo estado (diagnóstico: no se usa para aprender)."""
+        e = self.forward(x)
+        d, g = self.deltas(e, target), self.deltas(e, target, "bp")
+        return [float(d[l] @ g[l] / (np.linalg.norm(d[l]) * np.linalg.norm(g[l]) + 1e-12))
+                for l in range(1, self.L)]
+
+    def step(self, x, target):
+        e = self.forward(x)
+        L = self.L
+        d = self.deltas(e, target)
         first = L if self.mode == "fixed" else 1
         for l in range(first, L + 1):
             eta = self.eta * self.eta_l[l]

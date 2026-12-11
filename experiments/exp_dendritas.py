@@ -185,11 +185,15 @@ def fashion_run(model, depth, seed, kw, H=H_FASHION, n_train=N_TRAIN):
     spk = model.startswith("spk")
     W0 = [None if w is None else w.copy() for w in net.W]
     t0 = time.time()
+    align = []
     for n, i in enumerate(order):                      # una sola pasada, ejemplo por ejemplo
         if spk:
             net.step(Xall[i], int(yall[i]))
         else:
-            net.step(Xall[i], np.eye(10, dtype=np.float32)[yall[i]])
+            tgt = np.eye(10, dtype=np.float32)[yall[i]]
+            if depth > 0 and n % 200 == 0 and model != "bp":   # diagnóstico, no aprende
+                align.append(net.alignment(Xall[i], tgt))
+            net.step(Xall[i], tgt)
     t_train = time.time() - t0
 
     def codes(idx):
@@ -215,6 +219,10 @@ def fashion_run(model, depth, seed, kw, H=H_FASHION, n_train=N_TRAIN):
                probe=[ridge_dense(a, ytr, b, yva) for a, b in zip(Ztr, Zva)],
                dW_rel=[float(np.linalg.norm(w - w0) / np.linalg.norm(w0))
                        for w, w0 in zip(net.W[1:], W0[1:])])
+    if align:
+        A = np.array(align); h = len(A) // 2
+        res["align_bp_first_half"] = A[:h].mean(0).round(4).tolist()
+        res["align_bp_second_half"] = A[h:].mean(0).round(4).tolist()
     if spk:
         res["spikes_per_inference"] = float(sva.mean())
         res["rate_per_layer"] = [float(z.mean()) for z in Zva]
