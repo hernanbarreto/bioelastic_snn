@@ -147,7 +147,7 @@ def _kw(spec: str):
     out = {}
     for a in filter(None, spec.split(",")):
         k, v = a.split("=")
-        out[k] = int(v) if k in ("T", "pop", "stp") else (v if k in ("gate", "fb") else float(v))
+        out[k] = int(v) if k in ("T", "pop", "stp", "graded", "gnorm") else (v if k in ("gate", "fb") else float(v))
     return out
 
 
@@ -230,6 +230,13 @@ def fashion_run(model, depth, seed, kw, H=H_FASHION, n_train=N_TRAIN):
         res["spikes_per_inference"] = float(sva.mean())
         res["rate_per_layer"] = [float(z.mean()) for z in Zva]
         res["silent_frac"] = [float(np.mean(z.sum(0) == 0)) for z in Zva]
+        # dimensión efectiva (razón de participación) y fracción de neuronas cerca del techo
+        def _pr(Z):
+            Z = Z - Z.mean(0); ev = np.clip(np.linalg.eigvalsh(np.cov(Z.T)), 0, None)
+            return float(ev.sum() ** 2 / (np.sum(ev ** 2) + 1e-12))
+        res["dim"] = [_pr(np.asarray(z, float)) for z in Zva]
+        Tm = net.p.T * (1 + 1.0 / max(net.p.refr_ms, 1))
+        res["near_max_frac"] = [float(np.mean(np.asarray(z).mean(0) > 0.5 * net.p.T / max(net.p.refr_ms, 1))) for z in Zva]
     return res
 
 
