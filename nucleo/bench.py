@@ -80,6 +80,33 @@ def instr():
                                                         "callgrind, bibliotecas AVX2", "resumen": res}, indent=1))
 
 
+def unsafe_decision():
+    """Aplica results/rust_nucleo/regla_unsafe.json (fijada antes de medir)."""
+    import math
+    rnd = random.Random(11)
+    modos = ["rust-seguro", "rust"]
+    raw = {f"{c}|{m}": [] for c in CONFIGS for m in modos}
+    for r in range(7):
+        items = [(c, m) for c in CONFIGS for m in modos]
+        rnd.shuffle(items)
+        for c, m in items:
+            out = subprocess.run(["nice", "-n", "19", sys.executable, __file__, "--una", m, c],
+                                 capture_output=True, text=True, check=True).stdout
+            raw[f"{c}|{m}"].append(json.loads(out.strip().splitlines()[-1])["us_por_paso"])
+        print("ronda", r, "lista", flush=True)
+    med = {k: st.median(v) for k, v in raw.items()}
+    ratio = {c: med[f"{c}|rust-seguro"] / med[f"{c}|rust"] for c in CONFIGS}
+    gan = math.exp(sum(math.log(x) for x in ratio.values()) / len(ratio)) - 1
+    dec = "entra la insegura" if gan >= 0.05 else "se queda la segura"
+    RES.mkdir(parents=True, exist_ok=True)
+    (RES / "unsafe.json").write_text(json.dumps({"regla": "results/rust_nucleo/regla_unsafe.json", "crudo": raw,
+                                                 "mediana_us_por_paso": med, "segura_sobre_insegura": ratio,
+                                                 "ganancia": gan, "decision": dec}, indent=1, ensure_ascii=False))
+    for c in CONFIGS:
+        print(c, round(med[f"{c}|rust-seguro"], 2), round(med[f"{c}|rust"], 2), round(ratio[c], 3))
+    print("ganancia", round(gan, 4), "->", dec)
+
+
 def Params_T(cfg):
     sys.path.insert(0, str(HERE))
     from ref.dendritas import Params
@@ -91,6 +118,8 @@ def main(argv):
         return una(argv[1], argv[2], int(argv[3]) if len(argv) > 3 else 20)
     if argv and argv[0] == "--instr":
         return instr()
+    if argv and argv[0] == "--unsafe":
+        return unsafe_decision()
     rnd = random.Random(7)
     raw = {f"{c}|{m}": [] for c in CONFIGS for m in MODOS}
     for r in range(5):
