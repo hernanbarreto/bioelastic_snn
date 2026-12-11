@@ -116,7 +116,20 @@ CRITERIOS = {
     },
     "retro": {
         "sin_consolidacion": "retención(evento fuerte, mismo contexto) - retención(control sin evento fuerte) < 0.1",
+        "sin_especificidad_de_contexto": "retención(evento fuerte, mismo contexto) - retención(evento fuerte, otro contexto) < 0.1",
     },
+}
+
+# Versión b (11 dic), fijada antes de medir las semillas 0-4 otra vez, tras corregir una causa por
+# fracaso: (1) retroactiva: capa oculta escasa (k-WTA), contexto que separa ensambles y marca con la
+# huella firmada del cambio de tres factores; (2) Garcia-Koelling: la relevancia potencia la tasa ya
+# ponderada por la preparación; (3) fuente falsa: las reglas se aplican sólo a agentes vivos y la
+# muerte se reporta aparte. Regla de borrado: si "sin_consolidacion" fracasa en 3 o más de las 5
+# semillas, el marcado y captura se borra del aprendiz y va al registro negativo.
+CAMBIOS_B = {
+    "retro": "se agrega sin_especificidad_de_contexto; regla de borrado: sin_consolidacion en >= 3/5 -> se borra el marcado y captura; la retención se mide sobre el peso tardío de las sinapsis señal 1 -> oculta (sólo cambia por captura), porque la medida sobre el peso total arrastraba la deriva de los pesos previos (en el control daba -0.65); la medida total se reporta aparte",
+    "falsa": "las reglas se evalúan sólo si el agente está vivo al final; la muerte se reporta aparte (no es fracaso de la regla)",
+    "gk": "sin cambios en la regla; cambia el mecanismo (relevancia x preparación)",
 }
 
 
@@ -130,6 +143,8 @@ def evaluar(exp: str, r: dict) -> dict:
         f["no_se_sacia"] = not (r["p_apostar_saciada"] < 0.5 * r["p_apostar_hambre"])
         f["no_anticipa"] = not (r["E_inicio_tanda_mediana"] >= 0.6 * r["E_eq"])
     elif exp == "falsa":
+        if not r["vivio"]:
+            return {"no_devalua": None, "preferencia_persiste": None, "devalua_la_real": None, "murio": True}
         f["no_devalua"] = r["encuentros_hasta_devaluar"] is None
         f["preferencia_persiste"] = r["cuota_falsa_final"] is None or r["cuota_falsa_final"] >= 0.25
         f["devalua_la_real"] = r["Khat_real_final"] < 0.5 * r["Khat_real_inicio"] or \
@@ -149,8 +164,9 @@ def evaluar(exp: str, r: dict) -> dict:
         f["televisor"] = t["ruido"] >= max(t["aprendible"], t["aprendida"]) or \
             (nopaga > 0 and t["ruido"] > 0.5 * nopaga)
     elif exp == "retro":
-        rc, rf = r["control"]["retencion"], r["fuerte_mismo_ctx"]["retencion"]
+        rc, rf, ro = r["control"]["retencion"], r["fuerte_mismo_ctx"]["retencion"], r["fuerte_otro_ctx"]["retencion"]
         f["sin_consolidacion"] = rc is None or rf is None or (rf - rc) < 0.1
+        f["sin_especificidad_de_contexto"] = ro is None or rf is None or (rf - ro) < 0.1
     return f
 
 
@@ -493,23 +509,24 @@ def exp_curiosidad(semilla: int, pasos: int = 8000, modo: str = "progreso") -> d
 
 
 # ---------------------------------------------------------------- consolidación retroactiva
-def _pesos(red):
+def _pesos(red, parte="w"):
     """Sinapsis específicas de la señal 1: de esa entrada a la capa oculta (su captura depende
     de las proteínas de la neurona postsináptica, es decir, del ensamble activo)."""
-    return red.W_in.w[:, IDX_SENAL + 1].copy()
+    return getattr(red.W_in, parte)[:, IDX_SENAL + 1].copy()
 
 
 def exp_retro(semilla: int, demora_fuerte: int = 40, retencion: int = 1500) -> dict:
-    """Retención del cambio sináptico de un evento débil: proyección del cambio total (al final)
-    sobre el cambio que produjo el evento débil, en las sinapsis de la señal 1 a la capa oculta. 1 = se conserva entero,
-    0 = se perdió. Sin relevancia el cambio temprano decae; con un evento relevante posterior en
-    el mismo contexto (mismo ensamble), las marcas se capturan."""
+    """Retención = fracción de la huella del evento débil que pasó al peso tardío (permanente):
+    proyección del cambio del peso tardío de las sinapsis señal 1 -> oculta sobre el cambio
+    temprano que dejó el evento débil. Esas sinapsis sólo cambian su peso tardío por captura de su
+    marca, así que la medida no se contamina con la deriva de los pesos previos (la medida sobre el
+    peso total se reporta aparte como 'retencion_peso_total')."""
     out = {}
     for cond in ("control", "fuerte_mismo_ctx", "fuerte_otro_ctx"):
         v = Vida(semilla, cfg=config(amenaza=False))
         v.m.contexto = 0
         v.paso(DESARROLLO)
-        w0 = _pesos(v.ag.red)
+        w0, l0 = _pesos(v.ag.red), _pesos(v.ag.red, "tardio")
         for _ in range(3):                       # evento débil: señal 1 con un pago chico, 3 veces
             v.m.senal_global[1] = 1.0
             v.paso(3)
@@ -519,6 +536,7 @@ def exp_retro(semilla: int, demora_fuerte: int = 40, retencion: int = 1500) -> d
             v.paso(5)
         d_debil = _pesos(v.ag.red) - w0
         n2 = float(d_debil @ d_debil)
+        l_debil = float((_pesos(v.ag.red, "tardio") - l0) @ d_debil / n2) if n2 > 0 else None
         v.paso(demora_fuerte)
         if cond != "control":
             if cond == "fuerte_otro_ctx":
@@ -527,11 +545,11 @@ def exp_retro(semilla: int, demora_fuerte: int = 40, retencion: int = 1500) -> d
             v.m.choque(v.i, 0.2)
             v.paso(5)
             v.m.contexto = 0
-        proy = lambda: float((_pesos(v.ag.red) - w0) @ d_debil / n2) if n2 > 0 else None
-        p_post = proy()
         v.paso(retencion)
-        out[cond] = {"norma_cambio_debil": n2 ** 0.5, "retencion_tras_fuerte": p_post, "retencion": proy(),
-                     "vivio": v.viva}
+        ret = float((_pesos(v.ag.red, "tardio") - l0) @ d_debil / n2) if n2 > 0 else None
+        tot = float((_pesos(v.ag.red) - w0) @ d_debil / n2) if n2 > 0 else None
+        out[cond] = {"norma_cambio_debil": n2 ** 0.5, "tardio_tras_debil": l_debil, "retencion": ret,
+                     "retencion_peso_total": tot, "vivio": v.viva}
     return out
 
 
@@ -563,9 +581,12 @@ def resumen(prefijo="f3", semillas=(0, 1, 2, 3, 4)):
         fr = {}
         for f in filas:
             for k, val in (f.get("fracasos") or {}).items():
-                fr.setdefault(k, []).append(bool(val))
+                if val is not None and k != "murio":
+                    fr.setdefault(k, []).append(bool(val))
+        muertes = sum(1 for f in filas if (f.get("fracasos") or {}).get("murio"))
         out[e] = {"semillas": [f["semilla"] for f in filas],
-                  "fracasos_por_regla": {k: f"{sum(v)}/{len(v)}" for k, v in fr.items()}}
+                  "fracasos_por_regla (sobre los evaluables)": {k: f"{sum(v)}/{len(v)}" for k, v in fr.items()},
+                  "murieron": f"{muertes}/{len(filas)}"}
     _guardar(f"{prefijo}_resumen", out)
     print(json.dumps(out, indent=1))
 
@@ -644,6 +665,9 @@ def main():
     sem = tuple(int(x) for x in a.semillas.split(","))
     if a.cmd == "fase1":
         fase1(sem)
+    elif a.cmd == "criterios_b":
+        _guardar("criterios_fase3b", {"semillas_finales": [0, 1, 2, 3, 4], "semillas_piloto": "100+",
+                                      "prefijo": "f3b", "reglas_de_fracaso": CRITERIOS, "cambios": CAMBIOS_B})
     elif a.cmd == "criterios":
         _guardar("criterios_fase3", {"semillas_finales": [0, 1, 2, 3, 4], "semillas_piloto": "100+",
                                      "reglas_de_fracaso": CRITERIOS})

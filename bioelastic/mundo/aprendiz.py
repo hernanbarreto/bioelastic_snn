@@ -10,8 +10,10 @@ y un sesgo fijo de contexto que asigna ensambles distintos a A y B (remapeo). El
 Salidas: un actor (6 neuronas de acción, elegibilidad (elegida - probabilidad) x presináptica) y un
 crítico (elegibilidad = presináptica), ambos leyendo [entrada, traza oculta].
 
-Marcado y captura (Redondo y Morris 2011): todo cambio va al peso temprano, que decae; cada sinapsis
-que cambió queda marcada (la marca decae). Las proteínas de plasticidad (PRP) se sintetizan sólo
+Marcado y captura (Redondo y Morris 2011): todo cambio (de tres factores o hebbiano) va al peso
+temprano, que decae, y deja en la sinapsis una marca con su huella firmada (la marca decae); la
+captura convierte en tardía esa huella, no lo que el peso temprano haga después. Capa oculta escasa
+(k-WTA, inhibición tipo PV) con ensambles separados por el contexto. Las proteínas de plasticidad (PRP) se sintetizan sólo
 cuando la relevancia supera un umbral, en las neuronas activas en ese momento (por eso la captura
 depende del ensamble, y del contexto). Una sinapsis marcada en una neurona con PRP convierte su
 cambio temprano en tardío, aunque la marca se haya puesto antes del evento relevante.
@@ -78,7 +80,10 @@ class AprendizLIF(AprendizTresFactores):
         w0 = rng.normal(0, 1.0, (n_oculta, n_entrada))
         self.W_in = _Plastica(w0 / np.linalg.norm(w0, axis=1, keepdims=True))
         self.ganancia_in = 4.0
-        self.G_ctx = rng.choice([-0.5, 0.5], size=(n_oculta, 2))          # remapeo por contexto (fijo)
+        # el contexto entra como sesgo fuerte que separa ensambles: cada neurona prefiere A o B
+        pref = rng.permutation(np.arange(n_oculta) % 2)
+        self.G_ctx = np.where(np.eye(2)[pref] > 0, 1.5, -1.5)
+        self.k = max(1, int(round(tasa_objetivo * n_oculta)))
         self.W_a = _Plastica(np.zeros((n_acciones, nf)))
         self.w_c = _Plastica(np.zeros((1, nf)))
         self.V = np.zeros(n_oculta)
@@ -111,6 +116,12 @@ class AprendizLIF(AprendizTresFactores):
         z = np.clip((self.V - self.theta) / self.ruido, -30, 30)
         self.p = 1.0 / (1.0 + np.exp(-z))
         self.s = (self.rng.random(self.n_oculta) < self.p).astype(np.float64)
+        # inhibición tipo PV (k-WTA): a lo sumo k neuronas disparan por paso, las de mayor potencial
+        if self.s.sum() > self.k:
+            cand = np.nonzero(self.s)[0]
+            gan = cand[np.argsort(self.V[cand])[-self.k:]]
+            self.s[:] = 0.0
+            self.s[gan] = 1.0
         self.V -= self.s * self.theta
         self.theta += 0.02 * (self.s - self.tasa_obj)
         np.clip(self.theta, 0.05, 20.0, out=self.theta)
@@ -132,6 +143,9 @@ class AprendizLIF(AprendizTresFactores):
         return float(self.w_c.w[0] @ phi)
 
     def _aplicar(self, M: _Plastica, d: np.ndarray):
+        """Cambio sináptico: va al peso temprano y deja una marca con la huella firmada
+        de ese cambio (lo que se capturará es la huella del momento, no lo que el peso temprano
+        haga después)."""
         if self.congelado:
             return
         m = np.abs(d) >= self.resolucion
@@ -140,7 +154,7 @@ class AprendizLIF(AprendizTresFactores):
             d = d * m
             M.temprano += d
             M.w += d
-            M.marca += np.abs(d)
+            M.marca += d
             self._syn += n
 
     def aprender(self, delta: float, ganancia: float) -> None:
@@ -187,9 +201,9 @@ class AprendizLIF(AprendizTresFactores):
                 d = g.hebb * 10.0 * (self.xn[None, :] - y[:, None] * wa)
                 m = np.abs(d) >= self.resolucion
                 d *= m
-                M.temprano[act] += d
+                M.temprano[act] += d          # la LTP hebbiana también marca (con su huella)
                 M.w[act] += d
-                M.marca[act] += np.abs(d)
+                M.marca[act] += d
                 self._syn += int(m.sum())
         return a
 
@@ -210,9 +224,10 @@ class AprendizLIF(AprendizTresFactores):
         q_in = self.prp[self.n_entrada:, None]          # oculta: PRP de la neurona postsináptica
         for M, q in ((self.w_c, q_out), (self.W_a, q_out), (self.W_in, q_in)):
             if kap > 0:
-                tr = (kap * M.marca / (M.marca + 1e-4)) * q * M.temprano
+                tr = kap * q * M.marca                     # se captura la huella marcada
                 M.tardio += tr
                 M.temprano -= tr
+                M.marca -= tr
             M.w -= M.temprano * (1.0 - de)
             M.temprano *= de
             M.marca *= dm

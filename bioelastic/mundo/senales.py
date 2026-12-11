@@ -209,7 +209,10 @@ class Pavlov:
                 # contexto, siempre presente, se reparte entre muchas)
                 zz = zz / np.maximum(1.0, self._z[c][edad >= 0].sum(0))
                 if d > 0 and g.eta_pavlov > 0:
-                    self.Wa[c] += g.eta_pavlov * self._g[c][j] * self.prep[c] * d * zz
+                    # la relevancia potencia la tasa ya ponderada por la preparación: un apareamiento
+                    # no preparado (firma -> dolor) no se vuelve aprendible por un choque fuerte
+                    pr = self.prep[c]
+                    self.Wa[c] += g.eta_pavlov * pr * (1.0 + (self._g[c][j] - 1.0) * pr) * d * zz
                 elif d < 0 and g.eta_extincion > 0:
                     dd = g.eta_extincion * self.prep[c] * (-d) * zz
                     self.We[c] += g.ext_contexto * np.outer(dd, cc)

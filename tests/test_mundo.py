@@ -59,6 +59,11 @@ def test_conservacion_de_energia_en_cada_paso():
     g = Genoma.defecto().con(umbral_repro=0.6)
     for k in range(4):
         m.agregar_agente(Agente(g, semilla=k), genoma=g)
+
+    class Apostador:                     # apuesta siempre (correcta o no) en la fuente 0
+        def paso(self, o):
+            return Salida(m.cfg.K + 1, int(np.argmax(o.simbolo)), 0, 0)
+    m.agregar_agente(Apostador(), fuente=0)
     for t in range(800):
         if t % 50 == 0 and m.agentes:
             i = min(m.agentes)
