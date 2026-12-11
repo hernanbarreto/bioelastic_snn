@@ -24,7 +24,7 @@ cada corrida están en `results/`.
 
 Hernán preguntó si el diagrama en bloques de la red es, en esencia, el cerebro humano. La respuesta
 honesta es que no. Esta sección resume la investigación que se hizo para responderlo y el rumbo
-que sale de ella. Fueron ocho investigaciones con fuentes primarias, más tres experimentos en curso.
+que sale de ella. Fueron ocho investigaciones con fuentes primarias, más los experimentos en curso.
 Desde ahora, todo lo que entre a la red pasa por este filtro.
 
 ### Por qué cambiar: auditoría de la red actual (main 58ddf63)
@@ -103,7 +103,7 @@ estructura es su punto fijo.
 - **Un lazo con el mundo.** Aprender prediciendo las consecuencias de las propias acciones, con
   copia eferente ([Held y Hein 1963](https://doi.org/10.1037/h0040546), [Keller 2012](https://doi.org/10.1016/j.neuron.2012.03.040)).
 
-**5. Motivaciones, cuerpo, evolución y desafíos.**
+**5. Motivaciones, evolución y desafíos.**
 - El cerebro no recibe la recompensa: **la fabrica** a partir de un cuerpo que no puede escribir.
   - La recompensa es acercarse al equilibrio interno, con techo en lo que falta
     ([Keramati y Gutkin 2014](https://elifesciences.org/articles/04811)). Así la saciedad evita que se engañe a sí mismo.
@@ -138,15 +138,73 @@ experiencia subjetiva.
   ([Nature](https://doi.org/10.1038/s41586-025-08888-1)). El inconsciente freudiano no tiene apoyo.
 
 **7. Sueño y reorganización.**
-- Ningún ser vivo aprende sin reorganizar; hasta la medusa sin cerebro duerme.
-- **De noche:**
-  - se rebajan las sinapsis potenciadas durante el día y así se recupera la capacidad de aprender;
-  - el hipocampo repasa y le enseña a la corteza;
-  - otra fase combina, abstrae y olvida lo espurio.
-- **Después hay que repasar** para fijar lo aprendido, con espaciado y evocación.
-- **No hace falta apagar la máquina:** delfines y aves duermen con medio cerebro, y en ratas
-  despiertas grupos de neuronas se apagan localmente ([Vyazovskiy et al. 2011](https://doi.org/10.1038/nature10009)).
-- La investigación de este punto está en curso.
+- **Es anterior al cerebro.** La medusa Cassiopea, sin sistema nervioso central, duerme con rebote
+  tras privación ([Nath 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5653286)). La función ancestral sería pagar el costo de estar activo
+  ([Aguillon et al. 2026](https://doi.org/10.1038/s41467-025-67400-5)); la memoria se montó encima.
+- **Fase lenta.**
+  - Rebaja las sinapsis de forma **selectiva**: ~18 % en proporción a su tamaño, respetando las
+    grandes ([de Vivo 2017](https://pubmed.ncbi.nlm.nih.gov/28154076/)). Bajar la tasa de disparo ocurre solo durmiendo
+    ([Torrado Pacheco 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC7864886)).
+  - El hipocampo repasa en ráfagas acopladas a husos y oscilaciones lentas. Suprimirlo empeora la
+    memoria ([Girardeau 2009](https://doi.org/10.1038/nn.2384)); reactivarlo con sonidos la mejora ([Hu 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7144680), meta-análisis).
+    Beneficia más a lo débil ([Petzka 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC7805594)).
+- **Fase REM.**
+  - Recombina con la corteza desacoplada. Sin REM, la corteza sobrescribe lo viejo
+    ([Singh, Norman y Schapiro 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9636926)).
+  - Poda espinas nuevas y fortalece otras ([Li 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5535798)).
+  - Olvida activamente ([Izawa 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC7378274)).
+  - Desaprende atractores falsos ([Hopfield, Feinstein y Palmer 1983](https://doi.org/10.1038/304158a0)).
+  - El 59 % descubre una regla oculta tras dormir, contra el 25 % despierto ([Wagner 2004](https://pubmed.ncbi.nlm.nih.gov/14737168/)).
+- **Presión.** Se acumula con el uso y se disipa con el trabajo hecho, no con el tiempo
+  ([Borbély 2016](https://pubmed.ncbi.nlm.nih.gov/26762182/)). Sin dormir, lo nuevo se codifica un 19 % peor ([Yoo 2007](https://pubmed.ncbi.nlm.nih.gov/17293859/)).
+- **Después hay que fijar.**
+  - A una semana, evocar gana a releer: 61 % contra 40 % ([Roediger y Karpicke 2006](https://pubmed.ncbi.nlm.nih.gov/16507066/)).
+  - El espaciado óptimo es ~20 % del horizonte de retención ([Cepeda 2008](https://doi.org/10.1111/j.1467-9280.2008.02209.x)).
+  - Dormir entre sesiones reduce a la mitad la práctica necesaria ([Mazza 2016](https://www.psychologicalscience.org/journals/psychological-science/0956797616659930/)).
+- **Sin apagar la máquina.** Delfines y aves duermen con medio cerebro ([Lyamin 2008](https://doi.org/10.1016/j.neubiorev.2008.05.023)). En
+  ratas despiertas privadas de sueño, regiones sueltas se apagan un momento
+  ([Vyazovskiy 2011](https://doi.org/10.1038/nature10009)). Hace falta redundancia: dos subpoblaciones que se turnan.
+- **Por qué falló el sueño de la red actual** (`results/consolidacion_f5.json`):
+  - hacía el mismo repaso supervisado que en vigilia, solo movido en el tiempo;
+  - la renormalización uniforme de una lectura lineal no podía tener efecto, por construcción;
+  - liberó episodios con un margen medido una sola vez.
+
+  Lección común de los modelos que sí ganaron ([Tadros 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9755223/), [González 2020](https://elifesciences.org/articles/51005),
+  [van de Ven 2020](https://doi.org/10.1038/s41467-020-17866-2)): el período fuera de línea tiene que hacer algo que la vigilia no hace.
+  Puede ser repasar sin entrada que compita, aplicar otra regla (escalado selectivo, generación,
+  desaprendizaje) o respetar el orden de las fases.
+- **Diseño adoptado.**
+  - **Presión por región.** Suma potenciación neta, episodios sin consolidar ponderados por
+    sorpresa, gasto de energía y exceso de tasa. Se disipa solo con trabajo hecho.
+  - **Pausas locales en vigilia.** Cada área tiene dos mitades que nunca se apagan juntas.
+  - **Ciclos completos** cuando el mundo lo permite.
+  - **Fases:**
+    - tipo N2: repaso por región;
+    - tipo N3: escalado selectivo en lazo cerrado y repaso comprimido priorizado por debilidad;
+    - tipo REM: generación y recombinación, desaprendizaje desde ruido y olvido lento de lo ya
+      consolidado.
+  - **Al despertar:** evocación espaciada. Un episodio se libera del índice solo tras dos
+    evocaciones exitosas separadas por un sueño.
+
+**8. Mente igual, interfaces distintas** (decisión de Hernán, 10 de diciembre).
+- Los sentidos y los órganos son la interfaz de un cerebro con el mundo **físico**:
+  - oír y ver para entender el entorno y detectar peligros;
+  - el gusto para saber qué se ingiere;
+  - los órganos para procesar el alimento y el oxígeno;
+  - el tacto para manipular con precisión.
+- Esta red vive en un mundo **digital**. Su mente sigue los mismos principios, pero sus interfaces
+  son otras:
+  - **Sentidos:** sus canales de entrada, como imágenes, sonido, texto o números, cada uno con
+    su codificador.
+  - **«Gusto»:** saber si lo que recibe la nutre, es decir, si una fuente paga o engaña.
+  - **«Órganos»:** la gestión de sus propios recursos, que son la energía de cómputo, la memoria y
+    la reorganización.
+  - **Manos:** sus salidas, es decir, qué responde, a qué atiende y qué pregunta.
+- **No se copia el cuerpo humano.** Se conserva su función: variables vitales que la red no puede
+  escribir, actos con consecuencias, y la evolución sobre reglas e impulsos.
+- **Respaldo:** la misma corteza procesa la entrada que le llegue. En hurones con la vía visual
+  desviada a la corteza auditiva, esta aprende a ver ([Sharma, Angelucci y Sur 2000](https://doi.org/10.1038/35009043)). En
+  ciegos, la corteza visual procesa lenguaje ([Bedny et al. 2011](https://doi.org/10.1073/pnas.1014818108)).
 
 ### Filtro de diseño
 
@@ -154,7 +212,7 @@ Todo mecanismo debe cumplir las cinco a la vez. Si viola una, no entra aunque pa
 
 1. Cada neurona usa solo información local: no hay error global.
 2. Pagar por spike: casi siempre en silencio.
-3. Sin etiquetas: aprende prediciendo y por las consecuencias de sus actos y de su cuerpo.
+3. Sin etiquetas: aprende prediciendo y por las consecuencias de sus actos sobre sus propios recursos.
 4. Lo que se diseña son reglas, impulsos y calendario, no la red adulta.
 5. Aprende toda la vida sin borrar lo anterior, reorganizando.
 
@@ -167,7 +225,7 @@ flowchart TB
     EV["Evolución: se heredan reglas e impulsos, nunca conexiones"] --> G["Genoma compacto<br/>reglas de plasticidad · impulsos · calendario"]
     G --> V
     subgraph V["Una vida"]
-        M["Mundo con desafíos que cambian"] <--> C["Cuerpo: energía, dolor, amenaza"]
+        M["Mundo digital con desafíos que cambian<br/>fuentes de datos y problemas"] <--> C["Interfaces digitales y recursos propios<br/>energía de cómputo · memoria"]
         C --> N["Neuromoduladores: recompensa, sorpresa, incertidumbre"]
         M --> R["Corteza: columna repetida de neuronas de dos compartimentos<br/>ráfaga · inhibición PV/SST/VIP"]
         R <--> T["Tálamo: enruta y sostiene"]
@@ -186,7 +244,8 @@ flowchart TB
 | Rama | Qué prueba | Fracaso fijado antes de medir |
 |---|---|---|
 | `agent/dendritas` | Con neuronas de dos compartimentos y plasticidad por ráfaga, ¿la tercera capa suma con aprendizaje local y online? Fases: reproducir la falla actual, implementar, XOR y paridad, Fashion con 5 semillas, y después sin etiquetas. | 3 capas no superan a 1 por más que el desvío en las 5 semillas, o no superan al reservorio, o dependen de ajuste fino. |
-| `agent/mundo` | Mundo con cuerpo, energía acoplada al gasto real de la red, comida falsa, amenaza, contextos, ruido y tasa de cambio ajustable. Señales internas como tercer factor. Evolución de genomas con desafíos que coevolucionan. | Torpor, persistencia de la comida falsa, sin renovación del miedo, quedarse en el ruido, plasticidad que evoluciona a 0, estancamiento. |
+| `agent/mundo` | Mundo digital sin cuerpo físico: la energía de cómputo baja con cada spike y cada cambio de sinapsis, y el mundo paga por predecir bien y responder útil. Hay fuentes que parecen informativas y no pagan, datos engañosos que pagan al principio y dañan después, señales de pérdida, competidores, contextos, una fuente de ruido y una tasa de cambio ajustable. Señales internas como tercer factor. Evolución de genomas con desafíos que coevolucionan. | Torpor, persistencia de la comida falsa, sin renovación del miedo, quedarse en el ruido, plasticidad que evoluciona a 0, estancamiento. |
+| `agent/sueno` | Sueño que hace algo que la vigilia no hace, sobre el escenario CD de la red actual: A despierto, B bloque con la evaluación a distancia fija del sueño, C con escalado selectivo, D con liberación por evocación espaciada, E con desaprendizaje desde ruido. Más una tarea de regla oculta tipo Wagner. | `slow_old` no supera a A + 0.05 con `all` ≥ A y p99 ≤ 2× A; o C, D y E no suman sobre B; o el insight no difiere del control despierto. Si falla, el sueño de la red actual se borra. |
 | `agent/estabilidad7` | Poda por ablación de la red actual, que queda como **vara de comparación**. | Ver la sección de la poda. |
 
 ### Qué pasa con la red actual
