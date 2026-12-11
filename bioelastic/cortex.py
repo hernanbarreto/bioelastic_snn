@@ -114,6 +114,7 @@ from .metacog import Calibrator, SurpriseTracker
 from .network import BioElasticNet
 from .posterior import credit_target, tempered
 from .readout import Readout
+from . import sueno as Z
 
 
 class Cortex:
@@ -1194,12 +1195,7 @@ class Cortex:
         E = int(round(self.sleep_evoke * replays))            # reservados para evocar al despertar
         N = replays - E
         if self.sleep_rem > 0.0 and N > 0:                    # ciclos: NREM decreciente, REM creciente
-            k = max(1, self.sleep_cycles)
-            wn = np.arange(k, 0, -1, dtype=np.float64); wr = np.arange(1, k + 1, dtype=np.float64)
-            nn = np.diff(np.round(np.concatenate([[0], np.cumsum(wn)]) / wn.sum() * N)).astype(int)
-            R = int(round(self.sleep_rem * N))
-            nr = np.diff(np.round(np.concatenate([[0], np.cumsum(wr)]) / wr.sum() * R)).astype(int)
-            self._plan = [x for i in range(k) for x in (["N", int(nn[i])], ["R", int(nr[i])]) if x[1] > 0]
+            self._plan = Z.plan_ciclos(N, int(round(self.sleep_rem * N)), self.sleep_cycles)
             store = self._store()
             self._dream_mean = (store.episodes[:store.layer.n].mean(axis=0) / np.float32(255.0)
                                 if store is not None and store.layer.n else None)
@@ -1325,52 +1321,21 @@ class Cortex:
             return
         W = R.W[:, :R.n]
         known = np.unique([c for _, _, c in items])
-        K = len(known)
-        A = np.abs(W[known])
-        top = np.zeros_like(W, dtype=bool)
-        for i, o in enumerate(known):
-            nz = A[i] > 0
-            if nz.any():
-                top[o] = A[i] >= np.quantile(A[i][nz], self.sleep_spare)
+        top = Z.mascara_respetada(W, known, self.sleep_spare)
         Wt = np.where(top, W, np.float32(0.0)); Wr = W - Wt
+        Wtk, Wrk = Wt[known], Wr[known]
         mu = R.mu[:R.n] if R.mu is not None else None
-        Vt = np.empty((len(items), K), dtype=np.float64); Vr = np.empty_like(Vt)
+        Vt = np.empty((len(items), len(known))); Vr = np.empty_like(Vt)
         for m, (idx, h, _) in enumerate(items):
-            Vt[m] = Wt[known][:, idx] @ h; Vr[m] = Wr[known][:, idx] @ h
+            Vt[m] = Wtk[:, idx] @ h; Vr[m] = Wrk[:, idx] @ h
             if mu is not None:
-                Vt[m] -= Wt[known] @ mu; Vr[m] -= Wr[known] @ mu
-        T = self.temperature
-        lam = np.zeros(K)
-        grid = np.linspace(0.0, self.sleep_scale, 21)
-
-        def rates(l):
-            Z = (Vt + (1.0 - l)[None, :] * Vr) / T
-            Z = Z - Z.max(axis=1, keepdims=True)
-            P = np.exp(Z); P /= P.sum(axis=1, keepdims=True)
-            return P.mean(axis=0)
-        target = 1.0 / K
-        for _ in range(3):                                    # cada neurona, con las demás fijas
-            for i in range(K):
-                if rates(lam)[i] <= target:
-                    continue
-                best, bi = None, None
-                for g in grid:
-                    l2 = lam.copy(); l2[i] = g
-                    r = rates(l2)[i]
-                    if r <= target:
-                        best = g; break
-                    if bi is None or r < bi[1]:
-                        bi = (g, r)
-                lam[i] = best if best is not None else bi[0]
+                Vt[m] -= Wtk @ mu; Vr[m] -= Wrk @ mu
+        lam = Z.escalado_selectivo(Vt, Vr, self.temperature, self.sleep_scale)
         for i, o in enumerate(known):
             if lam[i] > 0.0:
                 W[o] = Wt[o] + np.float32(1.0 - lam[i]) * Wr[o]
         self.scale_lambda.append(float(lam.mean()))
-        if self.sleep_prune > 0.0:
-            mx = np.abs(W).max(axis=1, keepdims=True)
-            small = (np.abs(W) < self.sleep_prune * mx) & (W != 0.0)
-            self.pruned_synapses += int(small.sum())
-            W[small] = 0.0
+        self.pruned_synapses += Z.podar(W, self.sleep_prune)
 
     def _replay_weak(self):
         """Repaso priorizado del sueño: entre 64 episodios al azar, el de menor margen del
@@ -1403,9 +1368,7 @@ class Cortex:
         c = int(self.rng.choice(classes))
         js = np.flatnonzero(lab == c)
         ep = mem.ep
-        m = np.clip(ep["m"][js], -1.0, 1.0)
-        w = (1.0 - m) * (0.5 + np.clip(ep["s"][js], 0.0, 1.0)) / (1.0 + ep["ev"][js]) + 1e-3
-        j = int(self.rng.choice(js, p=w / w.sum()))
+        j = int(self.rng.choice(js, p=Z.pesos_prioridad(ep["m"][js], ep["s"][js], ep["ev"][js])))
         self._replay_pattern(mem.episode(j), c, space, mem, j)
 
     def _evoke_one(self):
@@ -1456,20 +1419,10 @@ class Cortex:
         if store is None or self._dream_mean is None or store.layer.n == 0:
             return
         x = (self.rng.random(len(self._dream_mean)) < self._dream_mean).astype(np.float32)
-        ids = None
-        for _ in range(6):
-            idx = np.flatnonzero(x > 0)
-            if len(idx) == 0:
-                return
-            new, sim = store.recall(idx, x[idx], self.recall_k)
-            if len(new) == 0:
-                return
-            w = np.exp((sim - sim.max()) / max(self.recall_tau, 1e-6)); w /= w.sum()
-            x = (w[:, None] * store.episodes[new].astype(np.float32)).sum(axis=0)
-            x /= max(float(x.max()), 1e-6)
-            if ids is not None and np.array_equal(np.sort(ids), np.sort(new)):
-                break
-            ids = new
+        r = Z.relajar(x, lambda i, v: store.recall(i, v, self.recall_k), store.episodes, tau=self.recall_tau)
+        if r is None:
+            return
+        x, new, w = r
         idx = np.flatnonzero(x > 0)
         best, sim = store.recall(idx, x[idx], 1)
         if len(best) and float(sim[0]) >= self.sleep_dream_match:
