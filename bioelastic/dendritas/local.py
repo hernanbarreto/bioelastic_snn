@@ -157,6 +157,33 @@ class LocalNet:
                 self.zbar[l] += self.tau * (zl - self.zbar[l])
                 self.b[l] -= self.homeo * (self.zbar[l] - self.rho)
 
+    def alignment(self, x, target):
+        """Coseno por capa entre el cambio que pide la regla (burst o fa) y el gradiente exacto
+        del mismo error de salida en el mismo estado (diagnóstico: no aprende)."""
+        z = self.forward(x)
+        zo = _sig(self.gain * (self.Wo @ z[-1] + self.bo) - 2.0)
+        fpo = self.gain * zo * (1 - zo)
+        g_do = (target - zo) * fpo
+        if self.mode == "fa":
+            do = g_do
+        else:
+            p = _sig(self.alpha * self.gain * (1 - zo) * (target - zo) + self.lpb)
+            do = (p - self.pb) * zo
+        u, g = self.Bo.T @ do, self.Wo.T @ g_do
+        out = [0.0] * self.L
+        for l in range(self.L - 1, -1, -1):
+            zl = z[l + 1]; fp = self.gain * zl * (1 - zl)
+            gd = g * fp
+            if self.mode == "fa":
+                d = u * fp
+            else:
+                d = (_sig(self.alpha * self.gain * (1 - zl) * u + self.lpb) - self.pb) * zl
+            out[l] = float(d @ gd / (np.linalg.norm(d) * np.linalg.norm(gd) + 1e-12))
+            if l > 0:
+                u = np.bincount(self.idx[l].ravel(), weights=(self.B[l] * d[:, None]).ravel(), minlength=self.n[l])
+                g = np.bincount(self.idx[l].ravel(), weights=(self.W[l] * gd[:, None]).ravel(), minlength=self.n[l])
+        return out
+
     def pair_step(self, v1, v2):
         """Dos vistas del mismo objeto, sin etiqueta: LPL por capa."""
         self._adapt_stats(v2)

@@ -198,6 +198,22 @@ def local_run(task, depth, seed, n_img, passes, kw, model):
                 mean_rate=[float(z.mean()) for z in Zva], train_seconds=round(t_train, 1))
 
 
+def align_run(task, model, n_img, passes, seed=0):
+    """Alineamiento por capa de la regla (burst o fa) con el gradiente exacto, a lo largo del
+    aprendizaje, en la red local de 3 capas."""
+    from bioelastic.dendritas.local import LocalNet
+    X, y, _, _ = load(task)
+    rng = np.random.default_rng(seed)
+    net = LocalNet(X[0].shape, LOCAL_SPECS, mode=model, seed=seed, eta=0.01)
+    eye = np.eye(10, dtype=np.float32)
+    curve = []
+    for k, (i, v1, v2) in enumerate(stream(X, n_img, passes, rng)):
+        if k % 500 == 0:
+            curve.append(np.mean([net.alignment(X[j], eye[y[j]]) for j in rng.integers(0, n_img, 20)], 0).tolist())
+        net.step_sup(v1, eye[y[i]]); net.step_sup(v2, eye[y[i]])
+    return dict(task=task, model=model, n_img=n_img, passes=passes, every=500, cos_bp_by_layer=curve)
+
+
 def costo_run(task, depth, H, n_img, T, pop=1, extra=None):
     """Segundos de CPU de la red de spikes por imagen (dos vistas, con aprendizaje)."""
     from bioelastic.dendritas import DendriticNet, Params
@@ -255,6 +271,9 @@ def main():
                 for s in seeds:
                     cached(f"f4loc_{a.task}_{m}_d{d}_n{a.n_img}_p{a.passes}" + (f"_{tag}" if tag else "") + f"_s{s}",
                            lambda: local_run(a.task, d, s, a.n_img, a.passes, kw, m))
+    elif a.fase == "alineamiento":
+        for m in a.models.split(","):
+            cached(f"f4align_{a.task}_{m}_d3_n{a.n_img}_p{a.passes}_s0", lambda: align_run(a.task, m, a.n_img, a.passes))
     elif a.fase == "costo":
         for d in depths:
             cached(f"f4costo_{a.task}_d{d}_H{a.H}_T{a.T}",
