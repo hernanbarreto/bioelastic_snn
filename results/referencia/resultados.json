@@ -5,13 +5,13 @@
   "bateria_registrada": "1f1680d36a92"
  },
  "rapido": {
-  "generado": "2026-12-11 13:14:49",
+  "generado": "2026-12-11 13:44:55",
   "resumen": {
-   "pasan": 9,
-   "no_pasan": 0,
-   "pendientes": 33
+   "pasan": 40,
+   "no_pasan": 2,
+   "pendientes": 0
   },
-  "cpu_min_medido": 2.4,
+  "cpu_min_medido": 22.8,
   "entradas": [
    {
     "id": "estabilidad.thinker_bateria.transitiva_6",
@@ -32,17 +32,19 @@
      "4": 1.0
     },
     "reproducido": {
-     "0": null,
-     "1": null,
-     "2": null,
-     "3": null,
-     "4": null
+     "0": 1.0,
+     "1": 0.3333333333333333,
+     "2": 0.3333333333333333,
+     "3": 1.0,
+     "4": 0.0
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_bateria/s<k>.json",
-    "pasa": null,
-    "estado": "pendiente"
+    "pasa": false,
+    "estado": "no pasa",
+    "diferencia_max": -1.0,
+    "dentro_del_desvio_registrado": true
    },
    {
     "id": "estabilidad.thinker_bateria.transitiva_7",
@@ -63,17 +65,19 @@
      "4": 0.9571428571428572
     },
     "reproducido": {
-     "0": null,
-     "1": null,
-     "2": null,
-     "3": null,
-     "4": null
+     "0": 0.9857142857142858,
+     "1": 0.9857142857142858,
+     "2": 1.0,
+     "3": 0.9761904761904762,
+     "4": 0.9666666666666667
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_bateria/s<k>.json",
-    "pasa": null,
-    "estado": "pendiente",
+    "pasa": false,
+    "estado": "no pasa",
+    "diferencia_max": 0.014285714285714235,
+    "dentro_del_desvio_registrado": true,
     "nota": "m\u00e9trica principal"
    },
    {
@@ -95,17 +99,19 @@
      "4": 2.6666666666666665
     },
     "reproducido": {
-     "0": null,
-     "1": null,
-     "2": null,
-     "3": null,
-     "4": null
+     "0": 1.3333333333333333,
+     "1": 1.6666666666666667,
+     "2": 3.3333333333333335,
+     "3": 1.6666666666666667,
+     "4": 2.6666666666666665
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_bateria/s<k>.json",
-    "pasa": null,
-    "estado": "pendiente"
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0,
+    "dentro_del_desvio_registrado": true
    },
    {
     "id": "estabilidad.sin_etiquetas.val",
@@ -118,13 +124,14 @@
      "0": 0.645
     },
     "reproducido": {
-     "0": null
+     "0": 0.645
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/sin_etiquetas/s<k>.json",
-    "pasa": null,
-    "estado": "pendiente",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0,
     "nota": "m\u00e9trica principal",
     "registrado_5_semillas": {
      "media": 0.719,
@@ -142,13 +149,14 @@
      "0": 0.579
     },
     "reproducido": {
-     "0": null
+     "0": 0.579
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/sin_etiquetas/s<k>.json",
-    "pasa": null,
-    "estado": "pendiente"
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
    },
    {
     "id": "estabilidad.sin_etiquetas.ganancia",
@@ -161,13 +169,14 @@
      "0": 0.06600000000000006
     },
     "reproducido": {
-     "0": null
+     "0": 0.06600000000000006
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/sin_etiquetas/s<k>.json",
-    "pasa": null,
-    "estado": "pendiente"
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
    },
    {
     "id": "estabilidad.sin_etiquetas.val_antes",
@@ -180,13 +189,14 @@
      "0": 0.688
     },
     "reproducido": {
-     "0": null
+     "0": 0.688
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/sin_etiquetas/s<k>.json",
-    "pasa": null,
-    "estado": "pendiente"
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
    },
    {
     "id": "estabilidad.sin_etiquetas.neuronas",
@@ -199,13 +209,14 @@
      "0": 271.0
     },
     "reproducido": {
-     "0": null
+     "0": 271.0
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/sin_etiquetas/s<k>.json",
-    "pasa": null,
-    "estado": "pendiente"
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
    },
    {
     "id": "estabilidad.mini_scan.val",
@@ -218,13 +229,14 @@
      "0": 1.0
     },
     "reproducido": {
-     "0": null
+     "0": 1.0
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/mini_scan/s<k>.json",
-    "pasa": null,
-    "estado": "pendiente",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0,
     "nota": "m\u00e9trica principal",
     "registrado_5_semillas": {
      "media": 0.9885714285714287,
@@ -242,13 +254,14 @@
      "0": 1.0
     },
     "reproducido": {
-     "0": null
+     "0": 1.0
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/mini_scan/s<k>.json",
-    "pasa": null,
-    "estado": "pendiente"
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
    },
    {
     "id": "estabilidad.suma_mnist_3000.suma",
@@ -261,13 +274,14 @@
      "0": 0.9528
     },
     "reproducido": {
-     "0": null
+     "0": 0.9528
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/suma_mnist_3000/s<k>.json",
-    "pasa": null,
-    "estado": "pendiente",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0,
     "nota": "m\u00e9trica principal",
     "registrado_5_semillas": {
      "media": 0.95368,
@@ -285,13 +299,14 @@
      "0": 0.9758
     },
     "reproducido": {
-     "0": null
+     "0": 0.9758
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/suma_mnist_3000/s<k>.json",
-    "pasa": null,
-    "estado": "pendiente"
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
    },
    {
     "id": "estabilidad.suma_mnist_3000.auroc_digito",
@@ -304,13 +319,14 @@
      "0": 0.9650195897750352
     },
     "reproducido": {
-     "0": null
+     "0": 0.9650195897750352
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/suma_mnist_3000/s<k>.json",
-    "pasa": null,
-    "estado": "pendiente"
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
    },
    {
     "id": "estabilidad.suma_mnist_3000.ece_digito",
@@ -323,13 +339,14 @@
      "0": 0.006079652488231743
     },
     "reproducido": {
-     "0": null
+     "0": 0.006079652488231743
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/suma_mnist_3000/s<k>.json",
-    "pasa": null,
-    "estado": "pendiente"
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
    },
    {
     "id": "dendritas_fase1.V1.ridge",
@@ -342,13 +359,14 @@
      "0": 0.877
     },
     "reproducido": {
-     "0": null
+     "0": 0.877
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/dendritas/fase1_s<k>.json",
-    "pasa": null,
-    "estado": "pendiente"
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
    },
    {
     "id": "dendritas_fase1.V1.online",
@@ -361,13 +379,14 @@
      "0": 0.8572
     },
     "reproducido": {
-     "0": null
+     "0": 0.8572
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/dendritas/fase1_s<k>.json",
-    "pasa": null,
-    "estado": "pendiente"
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
    },
    {
     "id": "dendritas_fase1.V2.ridge",
@@ -380,13 +399,14 @@
      "0": 0.8534
     },
     "reproducido": {
-     "0": null
+     "0": 0.8534
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/dendritas/fase1_s<k>.json",
-    "pasa": null,
-    "estado": "pendiente"
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
    },
    {
     "id": "dendritas_fase1.V2.online",
@@ -399,13 +419,14 @@
      "0": 0.8332
     },
     "reproducido": {
-     "0": null
+     "0": 0.8332
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/dendritas/fase1_s<k>.json",
-    "pasa": null,
-    "estado": "pendiente"
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
    },
    {
     "id": "dendritas_fase1.V3.ridge",
@@ -418,13 +439,14 @@
      "0": 0.7788
     },
     "reproducido": {
-     "0": null
+     "0": 0.7788
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/dendritas/fase1_s<k>.json",
-    "pasa": null,
-    "estado": "pendiente"
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
    },
    {
     "id": "dendritas_fase1.V3.online",
@@ -437,13 +459,14 @@
      "0": 0.7628
     },
     "reproducido": {
-     "0": null
+     "0": 0.7628
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/dendritas/fase1_s<k>.json",
-    "pasa": null,
-    "estado": "pendiente"
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
    },
    {
     "id": "xor.spk_d1.acc",
@@ -880,10 +903,18 @@
     },
     "tipo_tolerancia": "desv\u00edo entre semillas registrado: 2 s sqrt(1/n_rep + 1/n_reg)",
     "fuente_registrado": "results/dendritas/f3_spk_d1_H300_eta0.0005_eta_out0.0005_s<k>.json",
-    "reproducido": null,
-    "tolerancia": null,
-    "pasa": null,
-    "estado": "pendiente",
+    "reproducido": {
+     "media": 0.7962,
+     "desvio": 0.0,
+     "n": 1,
+     "valores": [
+      0.7962
+     ]
+    },
+    "tolerancia": 0.009912900685470396,
+    "diferencia": -0.0015199999999999658,
+    "pasa": true,
+    "estado": "pasa",
     "nota": "registrado con el motor C (-ffast-math, xorshift), antes del corte a Rust"
    },
    {
@@ -904,10 +935,18 @@
     },
     "tipo_tolerancia": "desv\u00edo entre semillas registrado: 2 s sqrt(1/n_rep + 1/n_reg)",
     "fuente_registrado": "results/dendritas/f3_spk_d1_H300_eta0.0005_eta_out0.0005_s<k>.json",
-    "reproducido": null,
-    "tolerancia": null,
-    "pasa": null,
-    "estado": "pendiente",
+    "reproducido": {
+     "media": 0.7736,
+     "desvio": 0.0,
+     "n": 1,
+     "valores": [
+      0.7736
+     ]
+    },
+    "tolerancia": 0.00715720615883036,
+    "diferencia": 0.0033199999999999896,
+    "pasa": true,
+    "estado": "pasa",
     "nota": "registrado con el motor C (-ffast-math, xorshift), antes del corte a Rust"
    },
    {
@@ -928,10 +967,18 @@
     },
     "tipo_tolerancia": "desv\u00edo entre semillas registrado: 2 s sqrt(1/n_rep + 1/n_reg)",
     "fuente_registrado": "results/dendritas/f3_spk_wide_d3_H300_eta0.0005_eta_out0.0005_s<k>.json",
-    "reproducido": null,
-    "tolerancia": null,
-    "pasa": null,
-    "estado": "pendiente",
+    "reproducido": {
+     "media": 0.814,
+     "desvio": 0.0,
+     "n": 1,
+     "valores": [
+      0.814
+     ]
+    },
+    "tolerancia": 0.0067028352210090885,
+    "diferencia": -0.001200000000000201,
+    "pasa": true,
+    "estado": "pasa",
     "nota": "registrado con el motor C (-ffast-math, xorshift), antes del corte a Rust"
    },
    {
@@ -952,10 +999,18 @@
     },
     "tipo_tolerancia": "desv\u00edo entre semillas registrado: 2 s sqrt(1/n_rep + 1/n_reg)",
     "fuente_registrado": "results/dendritas/f3_spk_wide_d3_H300_eta0.0005_eta_out0.0005_s<k>.json",
-    "reproducido": null,
-    "tolerancia": null,
-    "pasa": null,
-    "estado": "pendiente",
+    "reproducido": {
+     "media": 0.8028,
+     "desvio": 0.0,
+     "n": 1,
+     "valores": [
+      0.8028
+     ]
+    },
+    "tolerancia": 0.018033568698402447,
+    "diferencia": 0.0028799999999999937,
+    "pasa": true,
+    "estado": "pasa",
     "nota": "registrado con el motor C (-ffast-math, xorshift), antes del corte a Rust"
    },
    {
@@ -963,11 +1018,11 @@
     "grupo": "fashion_spikes",
     "que": "la capa en spikes pierde contra el reservorio ancho de 900 (sonda)",
     "registrado": true,
-    "reproducido": null,
+    "reproducido": true,
     "tolerancia": 0,
     "tipo_tolerancia": "mismo signo de la diferencia de medias",
-    "pasa": null,
-    "estado": "pendiente",
+    "pasa": true,
+    "estado": "pasa",
     "fuente_registrado": "results/dendritas/f3_spk_*_H300_eta0.0005_eta_out0.0005_s<k>.json"
    },
    {
@@ -981,13 +1036,14 @@
      "0": 0.4214
     },
     "reproducido": {
-     "0": null
+     "0": 0.4214
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/dendritas/f4loc_cifar_gris_bp_d1_n10000_p10_eta0.01_s<k>.json",
-    "pasa": null,
-    "estado": "pendiente"
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
    },
    {
     "id": "bp_cifar_local.d3.sonda",
@@ -1000,13 +1056,14 @@
      "0": 0.4586
     },
     "reproducido": {
-     "0": null
+     "0": 0.4586
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/dendritas/f4loc_cifar_gris_bp_d3_n10000_p10_eta0.01_s<k>.json",
-    "pasa": null,
-    "estado": "pendiente"
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
    },
    {
     "id": "bp_cifar_local.diferencia_por_semilla",
@@ -1019,13 +1076,14 @@
      "0": 3.72
     },
     "reproducido": {
-     "0": null
+     "0": 3.72
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/dendritas/f4loc_cifar_gris_bp_d{1,3}_n10000_p10_eta0.01_s<k>.json",
-    "pasa": null,
-    "estado": "pendiente"
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
    },
    {
     "id": "mundo_fase3.gk.fracasos",
@@ -1040,13 +1098,15 @@
      }
     },
     "reproducido": {
-     "0": null
+     "0": {
+      "sin_selectividad": false
+     }
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/mundo/f3d_gk_s<k>.json",
-    "pasa": null,
-    "estado": "pendiente"
+    "pasa": true,
+    "estado": "pasa"
    },
    {
     "id": "mundo_fase3.gk.registro",
@@ -1213,13 +1273,167 @@
      }
     },
     "reproducido": {
-     "0": null
+     "0": {
+      "exp": "gk",
+      "semilla": 0,
+      "control": {
+       "apuestas_cond": [
+        2,
+        5,
+        1
+       ],
+       "apuestas_firma": [
+        6,
+        4,
+        5,
+        8
+       ],
+       "apuestas_senal": [
+        3,
+        3,
+        4,
+        7
+       ],
+       "RC_firma_malestar_dolor": [
+        0.0,
+        0.0
+       ],
+       "RC_senal_malestar_dolor": [
+        0.0,
+        0.0
+       ],
+       "Wa_malestar": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "Wa_dolor": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "vivio": true
+      },
+      "malestar": {
+       "apuestas_cond": [
+        4,
+        3,
+        1
+       ],
+       "apuestas_firma": [
+        2,
+        3,
+        1,
+        3
+       ],
+       "apuestas_senal": [
+        6,
+        4,
+        1,
+        3
+       ],
+       "RC_firma_malestar_dolor": [
+        0.4251801764436576,
+        0.0
+       ],
+       "RC_senal_malestar_dolor": [
+        0.0012219824556771817,
+        0.0
+       ],
+       "Wa_malestar": [
+        0.0,
+        0.0,
+        0.4306927347009803,
+        0.0,
+        0.014901419523390465,
+        0.0,
+        0.01853149998998202,
+        0.0
+       ],
+       "Wa_dolor": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "vivio": true,
+       "razon_firma": 0.391304347826087,
+       "razon_senal": 0.8235294117647058
+      },
+      "dolor": {
+       "apuestas_cond": [
+        4,
+        4,
+        7
+       ],
+       "apuestas_firma": [
+        7,
+        3,
+        5,
+        6
+       ],
+       "apuestas_senal": [
+        4,
+        3,
+        3,
+        4
+       ],
+       "RC_firma_malestar_dolor": [
+        0.0,
+        0.0712600716109265
+       ],
+       "RC_senal_malestar_dolor": [
+        0.0,
+        0.6835287216133047
+       ],
+       "Wa_malestar": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "Wa_dolor": [
+        0.0,
+        0.0,
+        0.1245544883703701,
+        0.0,
+        0.9615758437257641,
+        0.0,
+        0.47316415174618137,
+        0.0
+       ],
+       "vivio": true,
+       "razon_firma": 0.9130434782608695,
+       "razon_senal": 0.8235294117647058
+      },
+      "fracasos": {
+       "sin_selectividad": false
+      }
+     }
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/mundo/f3d_gk_s<k>.json",
-    "pasa": null,
-    "estado": "pendiente"
+    "pasa": true,
+    "estado": "pasa"
    },
    {
     "id": "mundo_fase3.miedo.fracasos",
@@ -1237,13 +1451,18 @@
      }
     },
     "reproducido": {
-     "0": null
+     "0": {
+      "sin_un_ensayo": null,
+      "sin_renovacion": null,
+      "miedo_generalizado": null,
+      "murio": true
+     }
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/mundo/f3d_miedo_s<k>.json",
-    "pasa": null,
-    "estado": "pendiente"
+    "pasa": true,
+    "estado": "pasa"
    },
    {
     "id": "mundo_fase3.miedo.registro",
@@ -1434,25 +1653,210 @@
      }
     },
     "reproducido": {
-     "0": null
+     "0": {
+      "exp": "miedo",
+      "semilla": 0,
+      "vivio": false,
+      "pre": [
+       0.0,
+       0.0
+      ],
+      "un_ensayo": [
+       1.5962938984527597,
+       1.0
+      ],
+      "extincion": [
+       [
+        1.2266866054869812,
+        1.0
+       ],
+       [
+        0.7950462561812498,
+        0.4
+       ],
+       [
+        0.515289354787271,
+        0.8
+       ],
+       [
+        0.333971904099334,
+        0.0
+       ],
+       [
+        0.21645525690720388,
+        0.0
+       ],
+       [
+        0.14029019811798757,
+        0.2
+       ],
+       [
+        0.09089247684520271,
+        0.0
+       ],
+       [
+        0.06558824311897335,
+        0.0
+       ],
+       [
+        0.036348688193938196,
+        0.0
+       ],
+       [
+        0.02357804062032811,
+        0.0
+       ],
+       [
+        0.015585281921205807,
+        0.0
+       ],
+       [
+        0.009799944011547646,
+        0.2
+       ],
+       [
+        0.019917296629811076,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ]
+      ],
+      "test_B": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ]
+      ],
+      "test_A": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ]
+      ],
+      "miedo_A": 0.0,
+      "miedo_B": 0.0,
+      "paralisis_A": 0.0,
+      "paralisis_B": 0.0,
+      "actividad_pre": 0.15,
+      "actividad_post": 0.16333333333333333,
+      "We_dolor": [
+       [
+        0.0022090987079010555,
+        0.00038904191755842563
+       ],
+       [
+        3.401173452180644e-115,
+        0.0011631470443314836
+       ],
+       [
+        0.0001298969403283172,
+        4.235961517832922e-37
+       ],
+       [
+        2.051921849753539e-301,
+        0.0
+       ],
+       [
+        0.27331339451301895,
+        0.5980377045423909
+       ],
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.046315697677023225,
+        0.0
+       ],
+       [
+        0.0,
+        0.03271358950238468
+       ]
+      ],
+      "Wa_dolor": [
+       0.027103946391226475,
+       0.0,
+       0.0,
+       3.9757092311917384e-296,
+       0.6286489009445902,
+       0.0,
+       0.06370014496581679,
+       0.0
+      ],
+      "fracasos": {
+       "sin_un_ensayo": null,
+       "sin_renovacion": null,
+       "miedo_generalizado": null,
+       "murio": true
+      }
+     }
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/mundo/f3d_miedo_s<k>.json",
-    "pasa": null,
-    "estado": "pendiente"
+    "pasa": true,
+    "estado": "pasa"
    },
    {
     "id": "lenguaje.equivalencia",
     "grupo": "lenguaje",
     "que": "banco de C, C++ y Rust: tests de equivalencia bit a bit con la referencia numpy que pasan",
     "registrado": 271,
-    "reproducido": null,
-    "detalle": null,
+    "reproducido": 271,
+    "detalle": {
+     "tests": 397,
+     "failures": 0,
+     "errors": 0,
+     "skipped": 126,
+     "pasaron": 271,
+     "rc": 0
+    },
     "tolerancia": 0,
     "tipo_tolerancia": "igualdad exacta",
-    "pasa": null,
-    "estado": "pendiente",
+    "pasa": true,
+    "estado": "pasa",
     "fuente_registrado": "README.md de la referencia, secci\u00f3n 6.6"
    }
   ]
