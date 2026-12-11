@@ -1,0 +1,99 @@
+{
+ "referencia": {
+  "commit": "265ff0fd3ca70f47c2ba9c37997a73c022350e0a",
+  "rama": "referencia-2026-12-11",
+  "arbol_extraido": "ext_data/referencia/arbol_265ff0fd3ca7"
+ },
+ "python": "3.13.18",
+ "implementacion": "CPython",
+ "numpy": "2.5.3",
+ "scipy": "1.18.1",
+ "blas": "scipy-openblas 0.3.34.106.0",
+ "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+ "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+ "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+ "gpp": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+ "clang": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+ "sistema": "Linux-6.18.44-fc-v1523-x86_64-with-glibc2.39",
+ "cpu": {
+  "Architecture": "x86_64",
+  "CPU(s)": "2",
+  "Model name": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "Thread(s) per core": "1",
+  "L2 cache": "4 MiB (2 instances)",
+  "L3 cache": "504 MiB (1 instance)",
+  "avx2": true,
+  "avx512f": true,
+  "fma": true
+ },
+ "hilos": {
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "prioridad": "nice -n 19, un proceso a la vez",
+ "compilacion": {
+  "nucleo_rust": "nucleo/Cargo.toml [profile.release]: opt-level 3, codegen-units 1, lto fat, panic abort; nucleo/.cargo/config.toml: -C target-cpu=native; IEEE estricto (Rust no contrae a FMA); la compila bioelastic/dendritas/net.py con `cargo build --release`",
+  "nucleo_referencia_c": "nucleo/ref: referencia C congelada solo para tests (python nucleo/sync.py)",
+  "banco_c_cpp": "-O3 -march=native -ffp-contract=off (y -march=x86-64-v3 -mtune=native para callgrind); C++ con -std=c++20; gcc, clang, g++ y clang++ (bench/lenguaje/build.py)",
+  "banco_rust": "release, -C target-cpu=native (y x86-64-v3), lto fat, codegen-units 1 (bench/lenguaje/rust/Cargo.toml, .cargo/config.toml)"
+ },
+ "semillas": {
+  "bateria": "0 a 4 (experiments/exp_estabilidad.py SEMILLAS); el orden de los datos de cada prueba sale de la semilla",
+  "dendritas": "0 a 4; np.random.default_rng(semilla) para el orden; Philox por contador en el n\u00facleo Rust",
+  "xor_evaluacion": "default_rng(10 000 + semilla) para la evaluaci\u00f3n, 20 000 + semilla para el cr\u00e9dito",
+  "mundo": "mundo con semilla s, agente con 10 000 + s; medici\u00f3n final con 0 a 4, pilotos desde 100 (results/mundo/criterios_fase3.json)",
+  "lenguaje": "casos (n\u00facleo, N, K, pasos, semilla) fijos en bench/lenguaje/test_equivalencia.py"
+ },
+ "datos": {
+  "MNIST": {
+   "origen": "https://raw.githubusercontent.com/fgnt/mnist/master/ (bioelastic/datasets.py, load_mnist)",
+   "ruta": "data/mnist/*-ubyte.gz",
+   "forma": "uint8 28x28; 60 000 de entrenamiento y 10 000 de test",
+   "usos": "bater\u00eda: suma_mnist_3000 (pares de train[:55000] en el orden de la semilla; validaci\u00f3n: pares de train[55000:]); sin_etiquetas y anclas_L3_k3 (exp_integration.Digitos: validaci\u00f3n train[:10000]); olvido (clases 0-9 de exp_continual.load_data)"
+  },
+  "Fashion-MNIST": {
+   "origen": "https://raw.githubusercontent.com/zalandoresearch/fashion-mnist/master/data/fashion/ (load_fashion)",
+   "ruta": "data/fashion/*-ubyte.gz",
+   "forma": "uint8 28x28; 60 000 de entrenamiento y 10 000 de test",
+   "preprocesamiento": {
+    "bateria_y_fase1": "ImageEncoder((28, 28), blur=0.4): x / max, filtro gaussiano sigma 0.4 y otra vez / max (exp_vision.encoder, diag_depth.encoder)",
+    "dendritas_fase3": "x / 255 como vector de 784 en float32 (exp_dendritas.fashion_run)"
+   },
+   "particion": "flujo: train[:55000] en el orden de default_rng(semilla).permutation; validaci\u00f3n: train[55000:] (\u00faltimas 5 000); sonda ridge entrenada sobre las \u00faltimas 5 000 im\u00e1genes del flujo con la red congelada; el test no se usa",
+   "olvido": "exp_consolidation.split_data: 500 im\u00e1genes por clase de train como validaci\u00f3n, permutaci\u00f3n fija default_rng([1234, clase]), clases 10-19 = Fashion"
+  },
+  "CIFAR-10": {
+   "origen": "https://raw.githubusercontent.com/NTU-ALComLab/IWLS2021/main/data/raw_bin/ (load_cifar10)",
+   "ruta": "data/cifar10/data_batch_{1..5}.bin y test_batch.bin",
+   "forma": "uint8 32x32x3",
+   "preprocesamiento": "cifar_gris (exp_dendritas4.load): media de los 3 canales / 255, float32; vistas con desplazamiento entero de hasta 2 px (relleno 0) y espejo horizontal al azar",
+   "particion": "flujo: train[:45000][:10000] en el orden de la semilla, 10 pasadas; validaci\u00f3n: \u00faltimas 5 000 de train; sonda ridge sobre 5 000 im\u00e1genes del flujo sin aumento; el test no se usa"
+  },
+  "AO-CHILDES": {
+   "origen": "corpus de BabyBERTa (ver experiments/battery/catalogo.json), sha1 277c8fd2da6417da66a490321369718cc5476a22 (battery/lenguaje.py CORPUS_SHA1)",
+   "ruta": "ext_data/corpus/babyberta/aochildes.txt",
+   "particion": "validaci\u00f3n: bytes [-120 000, -60 000) del corpus; prueba: \u00faltimos 60 000 (no se usa); flujo: emisiones del resto en el orden de default_rng(1000 + semilla), primeros n bytes (battery/lenguaje_escala.py)"
+  },
+  "SCAN": {
+   "origen": "github.com/brendenlake/SCAN, commit c4b756cbc010d75c912f16c42c8f15dc6b7e6c8f",
+   "ruta": "ext_data/scan",
+   "usos": "scan_p1 (experiments/exp_external.py, exp_composicion.py)"
+  },
+  "MLC": {
+   "origen": "github.com/brendenlake/MLC, commit 34837ccb06c855bb29558ad99bb1cef70debd559 (data_human/few_shot)",
+   "ruta": "ext_data/mlc",
+   "usos": "prueba mlc"
+  },
+  "mini-SCAN y Thinker": {
+   "origen": "generados por el c\u00f3digo con la semilla (sin archivos)"
+  },
+  "mundo digital": {
+   "origen": "simulado por bioelastic/mundo con la semilla (sin archivos)"
+  },
+  "banco de lenguajes": {
+   "origen": "estados sint\u00e9ticos generados por bench/lenguaje/ref_numpy.py con la semilla del caso"
+  },
+  "cach\u00e9s": "el \u00e1rbol extra\u00eddo tiene ext_data/cache vac\u00edo: no se reutiliza ninguna cach\u00e9 de resultados"
+ }
+}

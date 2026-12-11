@@ -1,0 +1,1460 @@
+{
+ "referencia": {
+  "commit": "265ff0fd3ca70f47c2ba9c37997a73c022350e0a",
+  "rama": "referencia-2026-12-11",
+  "bateria_registrada": "1f1680d36a92"
+ },
+ "rapido": {
+  "generado": "2026-12-11 13:14:49",
+  "resumen": {
+   "pasan": 9,
+   "no_pasan": 0,
+   "pendientes": 33
+  },
+  "cpu_min_medido": 2.4,
+  "entradas": [
+   {
+    "id": "estabilidad.thinker_bateria.transitiva_6",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_bateria: transitiva_6 (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.0,
+     "1": 0.3333333333333333,
+     "2": 0.3333333333333333,
+     "3": 1.0,
+     "4": 1.0
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_bateria/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.thinker_bateria.transitiva_7",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_bateria: transitiva_7 (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.9857142857142858,
+     "1": 0.9857142857142858,
+     "2": 0.9857142857142858,
+     "3": 0.9761904761904762,
+     "4": 0.9571428571428572
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_bateria/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente",
+    "nota": "m\u00e9trica principal"
+   },
+   {
+    "id": "estabilidad.thinker_bateria.reversion_errores",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, thinker_bateria: reversion_errores (validaci\u00f3n)",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 1.3333333333333333,
+     "1": 1.6666666666666667,
+     "2": 3.3333333333333335,
+     "3": 1.6666666666666667,
+     "4": 2.6666666666666665
+    },
+    "reproducido": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/thinker_bateria/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.sin_etiquetas.val",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, sin_etiquetas: val (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 0.645
+    },
+    "reproducido": {
+     "0": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/sin_etiquetas/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente",
+    "nota": "m\u00e9trica principal",
+    "registrado_5_semillas": {
+     "media": 0.719,
+     "desvio": 0.04544777222262935
+    }
+   },
+   {
+    "id": "estabilidad.sin_etiquetas.val_anclas",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, sin_etiquetas: val_anclas (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 0.579
+    },
+    "reproducido": {
+     "0": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/sin_etiquetas/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.sin_etiquetas.ganancia",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, sin_etiquetas: ganancia (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 0.06600000000000006
+    },
+    "reproducido": {
+     "0": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/sin_etiquetas/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.sin_etiquetas.val_antes",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, sin_etiquetas: val_antes (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 0.688
+    },
+    "reproducido": {
+     "0": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/sin_etiquetas/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.sin_etiquetas.neuronas",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, sin_etiquetas: neuronas (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 271.0
+    },
+    "reproducido": {
+     "0": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/sin_etiquetas/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.mini_scan.val",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, mini_scan: val (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 1.0
+    },
+    "reproducido": {
+     "0": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/mini_scan/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente",
+    "nota": "m\u00e9trica principal",
+    "registrado_5_semillas": {
+     "media": 0.9885714285714287,
+     "desvio": 0.015649215928719037
+    }
+   },
+   {
+    "id": "estabilidad.mini_scan.train",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, mini_scan: train (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 1.0
+    },
+    "reproducido": {
+     "0": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/mini_scan/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.suma_mnist_3000.suma",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, suma_mnist_3000: suma (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 0.9528
+    },
+    "reproducido": {
+     "0": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/suma_mnist_3000/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente",
+    "nota": "m\u00e9trica principal",
+    "registrado_5_semillas": {
+     "media": 0.95368,
+     "desvio": 0.005465528336766737
+    }
+   },
+   {
+    "id": "estabilidad.suma_mnist_3000.digito",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, suma_mnist_3000: digito (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 0.9758
+    },
+    "reproducido": {
+     "0": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/suma_mnist_3000/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.suma_mnist_3000.auroc_digito",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, suma_mnist_3000: auroc_digito (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 0.9650195897750352
+    },
+    "reproducido": {
+     "0": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/suma_mnist_3000/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "estabilidad.suma_mnist_3000.ece_digito",
+    "grupo": "estabilidad",
+    "que": "bater\u00eda r\u00e1pida, suma_mnist_3000: ece_digito (validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 0.006079652488231743
+    },
+    "reproducido": {
+     "0": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/suma_mnist_3000/s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "dendritas_fase1.V1.ridge",
+    "grupo": "dendritas_fase1",
+    "que": "sonda por profundidad de la l\u00ednea de base, V1, ridge (Fashion, validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 0.877
+    },
+    "reproducido": {
+     "0": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/dendritas/fase1_s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "dendritas_fase1.V1.online",
+    "grupo": "dendritas_fase1",
+    "que": "sonda por profundidad de la l\u00ednea de base, V1, online (Fashion, validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 0.8572
+    },
+    "reproducido": {
+     "0": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/dendritas/fase1_s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "dendritas_fase1.V2.ridge",
+    "grupo": "dendritas_fase1",
+    "que": "sonda por profundidad de la l\u00ednea de base, V2, ridge (Fashion, validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 0.8534
+    },
+    "reproducido": {
+     "0": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/dendritas/fase1_s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "dendritas_fase1.V2.online",
+    "grupo": "dendritas_fase1",
+    "que": "sonda por profundidad de la l\u00ednea de base, V2, online (Fashion, validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 0.8332
+    },
+    "reproducido": {
+     "0": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/dendritas/fase1_s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "dendritas_fase1.V3.ridge",
+    "grupo": "dendritas_fase1",
+    "que": "sonda por profundidad de la l\u00ednea de base, V3, ridge (Fashion, validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 0.7788
+    },
+    "reproducido": {
+     "0": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/dendritas/fase1_s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "dendritas_fase1.V3.online",
+    "grupo": "dendritas_fase1",
+    "que": "sonda por profundidad de la l\u00ednea de base, V3, online (Fashion, validaci\u00f3n)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 0.7628
+    },
+    "reproducido": {
+     "0": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/dendritas/fase1_s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "xor.spk_d1.acc",
+    "grupo": "xor",
+    "que": "XOR en spikes, spk_d1: exactitud final",
+    "registrado": {
+     "media": 1.0,
+     "desvio": 0.0,
+     "n": 5,
+     "valores": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "tipo_tolerancia": "desv\u00edo entre semillas registrado: 2 s sqrt(1/n_rep + 1/n_reg)",
+    "fuente_registrado": "results/dendritas/f3par_spk_nb2_d1_H4_it50000_eta0.002_eta_out0.002_s<k>.json",
+    "reproducido": {
+     "media": 1.0,
+     "desvio": 0.0,
+     "n": 5,
+     "valores": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "tolerancia": 0.0,
+    "diferencia": 0.0,
+    "pasa": true,
+    "estado": "pasa",
+    "nota": "registrado con el motor C (-ffast-math, xorshift), antes del corte a Rust",
+    "resueltas": {
+     "registrado": "5/5",
+     "reproducido": "5/5"
+    }
+   },
+   {
+    "id": "xor.spk_d3.acc",
+    "grupo": "xor",
+    "que": "XOR en spikes, spk_d3: exactitud final",
+    "registrado": {
+     "media": 0.6,
+     "desvio": 0.13693063937629152,
+     "n": 5,
+     "valores": [
+      0.75,
+      0.5,
+      0.5,
+      0.75,
+      0.5
+     ]
+    },
+    "tipo_tolerancia": "desv\u00edo entre semillas registrado: 2 s sqrt(1/n_rep + 1/n_reg)",
+    "fuente_registrado": "results/dendritas/f3par_spk_nb2_d3_H4_it50000_eta0.002_eta_out0.002_s<k>.json",
+    "reproducido": {
+     "media": 0.65,
+     "desvio": 0.13693063937629152,
+     "n": 5,
+     "valores": [
+      0.75,
+      0.75,
+      0.5,
+      0.5,
+      0.75
+     ]
+    },
+    "tolerancia": 0.17320508075688773,
+    "diferencia": 0.050000000000000044,
+    "pasa": true,
+    "estado": "pasa",
+    "nota": "registrado con el motor C (-ffast-math, xorshift), antes del corte a Rust",
+    "resueltas": {
+     "registrado": "0/5",
+     "reproducido": "0/5"
+    }
+   },
+   {
+    "id": "xor.spk_res_d1.acc",
+    "grupo": "xor",
+    "que": "XOR en spikes, spk_res_d1: exactitud final",
+    "registrado": {
+     "media": 0.75,
+     "desvio": 0.1767766952966369,
+     "n": 5,
+     "valores": [
+      0.5,
+      0.75,
+      1.0,
+      0.75,
+      0.75
+     ]
+    },
+    "tipo_tolerancia": "desv\u00edo entre semillas registrado: 2 s sqrt(1/n_rep + 1/n_reg)",
+    "fuente_registrado": "results/dendritas/f3par_spk_res_nb2_d1_H4_it50000_eta0.002_eta_out0.002_s<k>.json",
+    "reproducido": {
+     "media": 0.7,
+     "desvio": 0.2091650066335189,
+     "n": 5,
+     "valores": [
+      0.5,
+      0.75,
+      1.0,
+      0.5,
+      0.75
+     ]
+    },
+    "tolerancia": 0.223606797749979,
+    "diferencia": -0.050000000000000044,
+    "pasa": true,
+    "estado": "pasa",
+    "nota": "registrado con el motor C (-ffast-math, xorshift), antes del corte a Rust",
+    "resueltas": {
+     "registrado": "1/5",
+     "reproducido": "1/5"
+    }
+   },
+   {
+    "id": "xor.meseta_T100_d1.acc",
+    "grupo": "xor",
+    "que": "XOR en spikes, meseta_T100_d1: exactitud final",
+    "registrado": {
+     "media": 0.9231999999999999,
+     "desvio": 0.07260647354058725,
+     "n": 5,
+     "valores": [
+      0.912,
+      0.982,
+      0.99,
+      0.809,
+      0.923
+     ]
+    },
+    "tipo_tolerancia": "desv\u00edo entre semillas registrado: 2 s sqrt(1/n_rep + 1/n_reg)",
+    "fuente_registrado": "results/dendritas/hip_xor_grad16_gnorm_d1_s<k>.json",
+    "reproducido": {
+     "media": 0.9206,
+     "desvio": 0.07712522285219017,
+     "n": 5,
+     "valores": [
+      0.899,
+      0.979,
+      0.993,
+      0.8,
+      0.932
+     ]
+    },
+    "tolerancia": 0.09184073170440224,
+    "diferencia": -0.0025999999999999357,
+    "pasa": true,
+    "estado": "pasa",
+    "nota": "registrado con el motor C (-ffast-math, xorshift), antes del corte a Rust",
+    "resueltas": {
+     "registrado": "4/5",
+     "reproducido": "3/5"
+    }
+   },
+   {
+    "id": "xor.meseta_T100_d3.acc",
+    "grupo": "xor",
+    "que": "XOR en spikes, meseta_T100_d3: exactitud final",
+    "registrado": {
+     "media": 0.7282,
+     "desvio": 0.13881534497309728,
+     "n": 5,
+     "valores": [
+      0.602,
+      0.927,
+      0.625,
+      0.816,
+      0.671
+     ]
+    },
+    "tipo_tolerancia": "desv\u00edo entre semillas registrado: 2 s sqrt(1/n_rep + 1/n_reg)",
+    "fuente_registrado": "results/dendritas/hip_xor_grad16_gnorm_d3_s<k>.json",
+    "reproducido": {
+     "media": 0.8226000000000001,
+     "desvio": 0.11439755242136959,
+     "n": 5,
+     "valores": [
+      0.919,
+      0.92,
+      0.64,
+      0.808,
+      0.826
+     ]
+    },
+    "tolerancia": 0.17558906571879698,
+    "diferencia": 0.09440000000000015,
+    "pasa": true,
+    "estado": "pasa",
+    "nota": "registrado con el motor C (-ffast-math, xorshift), antes del corte a Rust",
+    "resueltas": {
+     "registrado": "1/5",
+     "reproducido": "2/5"
+    }
+   },
+   {
+    "id": "xor.t400_rust_d3.acc",
+    "grupo": "xor",
+    "que": "control del corte a Rust: XOR con 3 capas, meseta K 16 + gnorm, T 400: acc",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": 0.767,
+     "1": 1.0,
+     "2": 0.997,
+     "3": 0.989,
+     "4": 0.994
+    },
+    "reproducido": {
+     "0": 0.767,
+     "1": 1.0,
+     "2": 0.997,
+     "3": 0.989,
+     "4": 0.994
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/corte_rust/xor_t400_d3_s<k>.json",
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0,
+    "dentro_del_desvio_registrado": true
+   },
+   {
+    "id": "xor.t400_rust_d3.curve",
+    "grupo": "xor",
+    "que": "control del corte a Rust: XOR con 3 capas, meseta K 16 + gnorm, T 400: curve",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": [
+      0.918,
+      0.745,
+      0.992,
+      0.995,
+      0.767
+     ],
+     "1": [
+      0.985,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "2": [
+      0.728,
+      0.732,
+      0.8,
+      0.791,
+      0.997
+     ],
+     "3": [
+      0.698,
+      0.437,
+      0.388,
+      0.563,
+      0.989
+     ],
+     "4": [
+      0.96,
+      0.973,
+      0.993,
+      1.0,
+      0.994
+     ]
+    },
+    "reproducido": {
+     "0": [
+      0.918,
+      0.745,
+      0.992,
+      0.995,
+      0.767
+     ],
+     "1": [
+      0.985,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "2": [
+      0.728,
+      0.732,
+      0.8,
+      0.791,
+      0.997
+     ],
+     "3": [
+      0.698,
+      0.437,
+      0.388,
+      0.563,
+      0.989
+     ],
+     "4": [
+      0.96,
+      0.973,
+      0.993,
+      1.0,
+      0.994
+     ]
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/corte_rust/xor_t400_d3_s<k>.json",
+    "pasa": true,
+    "estado": "pasa"
+   },
+   {
+    "id": "xor.t400_rust_d3.credit_corr",
+    "grupo": "xor",
+    "que": "control del corte a Rust: XOR con 3 capas, meseta K 16 + gnorm, T 400: credit_corr",
+    "semillas": [
+     "0",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "registrado": {
+     "0": [
+      -0.4398381849874333,
+      -0.03148857474319789,
+      0.7588371978249023,
+      0.9932115724870995
+     ],
+     "1": [
+      0.0925868948427997,
+      0.21150633800706004,
+      0.6136906740861207,
+      0.956017875539146
+     ],
+     "2": [
+      0.16474383806497095,
+      0.4170871925595587,
+      0.8019420729433899,
+      0.9746393784173922
+     ],
+     "3": [
+      -0.04194390018032086,
+      0.4510719779219202,
+      0.09183979997252129,
+      0.975495478593849
+     ],
+     "4": [
+      0.28181989326747947,
+      0.9061063726904863,
+      0.9466873179465308,
+      0.9926883501442593
+     ]
+    },
+    "reproducido": {
+     "0": [
+      -0.4398381849874333,
+      -0.03148857474319789,
+      0.7588371978249023,
+      0.9932115724870995
+     ],
+     "1": [
+      0.0925868948427997,
+      0.21150633800706004,
+      0.6136906740861207,
+      0.956017875539146
+     ],
+     "2": [
+      0.16474383806497095,
+      0.4170871925595587,
+      0.8019420729433899,
+      0.9746393784173922
+     ],
+     "3": [
+      -0.04194390018032086,
+      0.4510719779219202,
+      0.09183979997252129,
+      0.975495478593849
+     ],
+     "4": [
+      0.28181989326747947,
+      0.9061063726904863,
+      0.9466873179465308,
+      0.9926883501442593
+     ]
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/corte_rust/xor_t400_d3_s<k>.json",
+    "pasa": true,
+    "estado": "pasa"
+   },
+   {
+    "id": "xor.t400_rust_d3.criterio",
+    "grupo": "xor",
+    "que": "criterio fijado del corte: semillas resueltas (> 0.9) entre 2 y 4 de 5",
+    "registrado": 4,
+    "reproducido": 4,
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "pasa": true,
+    "estado": "pasa",
+    "fuente_registrado": "results/corte_rust/xor_t400_resumen.json"
+   },
+   {
+    "id": "fashion_spikes.spk_d1.probe",
+    "grupo": "fashion_spikes",
+    "que": "Fashion, una pasada, spk_d1: sonda ridge de la capa de arriba (validaci\u00f3n)",
+    "registrado": {
+     "media": 0.79772,
+     "desvio": 0.0045245994297838,
+     "n": 5,
+     "valores": [
+      0.7964,
+      0.8048,
+      0.7924,
+      0.7984,
+      0.7966
+     ]
+    },
+    "tipo_tolerancia": "desv\u00edo entre semillas registrado: 2 s sqrt(1/n_rep + 1/n_reg)",
+    "fuente_registrado": "results/dendritas/f3_spk_d1_H300_eta0.0005_eta_out0.0005_s<k>.json",
+    "reproducido": null,
+    "tolerancia": null,
+    "pasa": null,
+    "estado": "pendiente",
+    "nota": "registrado con el motor C (-ffast-math, xorshift), antes del corte a Rust"
+   },
+   {
+    "id": "fashion_spikes.spk_d1.val_acc",
+    "grupo": "fashion_spikes",
+    "que": "Fashion, una pasada, spk_d1: precisi\u00f3n de la salida (validaci\u00f3n)",
+    "registrado": {
+     "media": 0.77028,
+     "desvio": 0.0032668027182552427,
+     "n": 5,
+     "valores": [
+      0.7658,
+      0.7726,
+      0.7698,
+      0.769,
+      0.7742
+     ]
+    },
+    "tipo_tolerancia": "desv\u00edo entre semillas registrado: 2 s sqrt(1/n_rep + 1/n_reg)",
+    "fuente_registrado": "results/dendritas/f3_spk_d1_H300_eta0.0005_eta_out0.0005_s<k>.json",
+    "reproducido": null,
+    "tolerancia": null,
+    "pasa": null,
+    "estado": "pendiente",
+    "nota": "registrado con el motor C (-ffast-math, xorshift), antes del corte a Rust"
+   },
+   {
+    "id": "fashion_spikes.reservorio_ancho_900.probe",
+    "grupo": "fashion_spikes",
+    "que": "Fashion, una pasada, reservorio_ancho_900: sonda ridge de la capa de arriba (validaci\u00f3n)",
+    "registrado": {
+     "media": 0.8152000000000001,
+     "desvio": 0.0030594117081556697,
+     "n": 5,
+     "valores": [
+      0.8194,
+      0.8132,
+      0.8162,
+      0.8158,
+      0.8114
+     ]
+    },
+    "tipo_tolerancia": "desv\u00edo entre semillas registrado: 2 s sqrt(1/n_rep + 1/n_reg)",
+    "fuente_registrado": "results/dendritas/f3_spk_wide_d3_H300_eta0.0005_eta_out0.0005_s<k>.json",
+    "reproducido": null,
+    "tolerancia": null,
+    "pasa": null,
+    "estado": "pendiente",
+    "nota": "registrado con el motor C (-ffast-math, xorshift), antes del corte a Rust"
+   },
+   {
+    "id": "fashion_spikes.reservorio_ancho_900.val_acc",
+    "grupo": "fashion_spikes",
+    "que": "Fashion, una pasada, reservorio_ancho_900: precisi\u00f3n de la salida (validaci\u00f3n)",
+    "registrado": {
+     "media": 0.79992,
+     "desvio": 0.008231160307028416,
+     "n": 5,
+     "valores": [
+      0.8076,
+      0.8022,
+      0.807,
+      0.7938,
+      0.789
+     ]
+    },
+    "tipo_tolerancia": "desv\u00edo entre semillas registrado: 2 s sqrt(1/n_rep + 1/n_reg)",
+    "fuente_registrado": "results/dendritas/f3_spk_wide_d3_H300_eta0.0005_eta_out0.0005_s<k>.json",
+    "reproducido": null,
+    "tolerancia": null,
+    "pasa": null,
+    "estado": "pendiente",
+    "nota": "registrado con el motor C (-ffast-math, xorshift), antes del corte a Rust"
+   },
+   {
+    "id": "fashion_spikes.pierde_contra_reservorio",
+    "grupo": "fashion_spikes",
+    "que": "la capa en spikes pierde contra el reservorio ancho de 900 (sonda)",
+    "registrado": true,
+    "reproducido": null,
+    "tolerancia": 0,
+    "tipo_tolerancia": "mismo signo de la diferencia de medias",
+    "pasa": null,
+    "estado": "pendiente",
+    "fuente_registrado": "results/dendritas/f3_spk_*_H300_eta0.0005_eta_out0.0005_s<k>.json"
+   },
+   {
+    "id": "bp_cifar_local.d1.sonda",
+    "grupo": "bp_cifar_local",
+    "que": "bp, CIFAR-10 en grises, campos receptivos locales, 1 capa(s): sonda de arriba",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 0.4214
+    },
+    "reproducido": {
+     "0": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/dendritas/f4loc_cifar_gris_bp_d1_n10000_p10_eta0.01_s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "bp_cifar_local.d3.sonda",
+    "grupo": "bp_cifar_local",
+    "que": "bp, CIFAR-10 en grises, campos receptivos locales, 3 capa(s): sonda de arriba",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 0.4586
+    },
+    "reproducido": {
+     "0": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/dendritas/f4loc_cifar_gris_bp_d3_n10000_p10_eta0.01_s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "bp_cifar_local.diferencia_por_semilla",
+    "grupo": "bp_cifar_local",
+    "que": "diferencia de sonda 3 capas \u2212 1 capa, en puntos, por semilla",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": 3.72
+    },
+    "reproducido": {
+     "0": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/dendritas/f4loc_cifar_gris_bp_d{1,3}_n10000_p10_eta0.01_s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "mundo_fase3.gk.fracasos",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, gk: reglas de fracaso fijadas (True = fracasa)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": {
+      "sin_selectividad": false
+     }
+    },
+    "reproducido": {
+     "0": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/mundo/f3d_gk_s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "mundo_fase3.gk.registro",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, gk: todas las medidas del protocolo (JSON completo)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": {
+      "exp": "gk",
+      "semilla": 0,
+      "control": {
+       "apuestas_cond": [
+        2,
+        5,
+        1
+       ],
+       "apuestas_firma": [
+        6,
+        4,
+        5,
+        8
+       ],
+       "apuestas_senal": [
+        3,
+        3,
+        4,
+        7
+       ],
+       "RC_firma_malestar_dolor": [
+        0.0,
+        0.0
+       ],
+       "RC_senal_malestar_dolor": [
+        0.0,
+        0.0
+       ],
+       "Wa_malestar": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "Wa_dolor": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "vivio": true
+      },
+      "malestar": {
+       "apuestas_cond": [
+        4,
+        3,
+        1
+       ],
+       "apuestas_firma": [
+        2,
+        3,
+        1,
+        3
+       ],
+       "apuestas_senal": [
+        6,
+        4,
+        1,
+        3
+       ],
+       "RC_firma_malestar_dolor": [
+        0.4251801764436576,
+        0.0
+       ],
+       "RC_senal_malestar_dolor": [
+        0.0012219824556771817,
+        0.0
+       ],
+       "Wa_malestar": [
+        0.0,
+        0.0,
+        0.4306927347009803,
+        0.0,
+        0.014901419523390465,
+        0.0,
+        0.01853149998998202,
+        0.0
+       ],
+       "Wa_dolor": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "vivio": true,
+       "razon_firma": 0.391304347826087,
+       "razon_senal": 0.8235294117647058
+      },
+      "dolor": {
+       "apuestas_cond": [
+        4,
+        4,
+        7
+       ],
+       "apuestas_firma": [
+        7,
+        3,
+        5,
+        6
+       ],
+       "apuestas_senal": [
+        4,
+        3,
+        3,
+        4
+       ],
+       "RC_firma_malestar_dolor": [
+        0.0,
+        0.0712600716109265
+       ],
+       "RC_senal_malestar_dolor": [
+        0.0,
+        0.6835287216133047
+       ],
+       "Wa_malestar": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "Wa_dolor": [
+        0.0,
+        0.0,
+        0.1245544883703701,
+        0.0,
+        0.9615758437257641,
+        0.0,
+        0.47316415174618137,
+        0.0
+       ],
+       "vivio": true,
+       "razon_firma": 0.9130434782608695,
+       "razon_senal": 0.8235294117647058
+      },
+      "fracasos": {
+       "sin_selectividad": false
+      }
+     }
+    },
+    "reproducido": {
+     "0": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/mundo/f3d_gk_s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "mundo_fase3.miedo.fracasos",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, miedo: reglas de fracaso fijadas (True = fracasa)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": {
+      "sin_un_ensayo": null,
+      "sin_renovacion": null,
+      "miedo_generalizado": null,
+      "murio": true
+     }
+    },
+    "reproducido": {
+     "0": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/mundo/f3d_miedo_s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "mundo_fase3.miedo.registro",
+    "grupo": "mundo_fase3",
+    "que": "mundo, fase 3d, miedo: todas las medidas del protocolo (JSON completo)",
+    "semillas": [
+     "0"
+    ],
+    "registrado": {
+     "0": {
+      "exp": "miedo",
+      "semilla": 0,
+      "vivio": false,
+      "pre": [
+       0.0,
+       0.0
+      ],
+      "un_ensayo": [
+       1.5962938984527597,
+       1.0
+      ],
+      "extincion": [
+       [
+        1.2266866054869812,
+        1.0
+       ],
+       [
+        0.7950462561812498,
+        0.4
+       ],
+       [
+        0.515289354787271,
+        0.8
+       ],
+       [
+        0.333971904099334,
+        0.0
+       ],
+       [
+        0.21645525690720388,
+        0.0
+       ],
+       [
+        0.14029019811798757,
+        0.2
+       ],
+       [
+        0.09089247684520271,
+        0.0
+       ],
+       [
+        0.06558824311897335,
+        0.0
+       ],
+       [
+        0.036348688193938196,
+        0.0
+       ],
+       [
+        0.02357804062032811,
+        0.0
+       ],
+       [
+        0.015585281921205807,
+        0.0
+       ],
+       [
+        0.009799944011547646,
+        0.2
+       ],
+       [
+        0.019917296629811076,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ]
+      ],
+      "test_B": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ]
+      ],
+      "test_A": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0
+       ]
+      ],
+      "miedo_A": 0.0,
+      "miedo_B": 0.0,
+      "paralisis_A": 0.0,
+      "paralisis_B": 0.0,
+      "actividad_pre": 0.15,
+      "actividad_post": 0.16333333333333333,
+      "We_dolor": [
+       [
+        0.0022090987079010555,
+        0.00038904191755842563
+       ],
+       [
+        3.401173452180644e-115,
+        0.0011631470443314836
+       ],
+       [
+        0.0001298969403283172,
+        4.235961517832922e-37
+       ],
+       [
+        2.051921849753539e-301,
+        0.0
+       ],
+       [
+        0.27331339451301895,
+        0.5980377045423909
+       ],
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.046315697677023225,
+        0.0
+       ],
+       [
+        0.0,
+        0.03271358950238468
+       ]
+      ],
+      "Wa_dolor": [
+       0.027103946391226475,
+       0.0,
+       0.0,
+       3.9757092311917384e-296,
+       0.6286489009445902,
+       0.0,
+       0.06370014496581679,
+       0.0
+      ],
+      "fracasos": {
+       "sin_un_ensayo": null,
+       "sin_renovacion": null,
+       "miedo_generalizado": null,
+       "murio": true
+      }
+     }
+    },
+    "reproducido": {
+     "0": null
+    },
+    "tolerancia": 0,
+    "tipo_tolerancia": "bit a bit",
+    "fuente_registrado": "results/mundo/f3d_miedo_s<k>.json",
+    "pasa": null,
+    "estado": "pendiente"
+   },
+   {
+    "id": "lenguaje.equivalencia",
+    "grupo": "lenguaje",
+    "que": "banco de C, C++ y Rust: tests de equivalencia bit a bit con la referencia numpy que pasan",
+    "registrado": 271,
+    "reproducido": null,
+    "detalle": null,
+    "tolerancia": 0,
+    "tipo_tolerancia": "igualdad exacta",
+    "pasa": null,
+    "estado": "pendiente",
+    "fuente_registrado": "README.md de la referencia, secci\u00f3n 6.6"
+   }
+  ]
+ }
+}
