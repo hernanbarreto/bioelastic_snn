@@ -113,7 +113,7 @@ anterior.
 
 | Etapa | Objetivo | Criterio de salida | Estado |
 |---|---|---|---|
-| 0. Referencia reproducible | Congelar el estado y etiquetarlo; separar línea de base, prototipos y arquitectura objetivo; documentar datos, preprocesamiento, semillas, hiperparámetros, hardware, métricas y tiempos | Los resultados principales se reproducen desde cero y se comparan contra una referencia inmutable | En curso |
+| 0. Referencia reproducible | Congelar el estado y etiquetarlo; separar línea de base, prototipos y arquitectura objetivo; documentar datos, preprocesamiento, semillas, hiperparámetros, hardware, métricas y tiempos | Los resultados principales se reproducen desde cero y se comparan contra una referencia inmutable | Parcial. Referencia: 265ff0f, rama `referencia-2026-12-11`; `experiments/reproducir.py`, ver [10.5](#105-reproducción-de-la-referencia-etapa-0). Modo rápido: 67 de 69 comparaciones pasan, con 26 min de CPU; las 2 que no pasan son `thinker_bateria` en las semillas 2 y 4, con causa identificada y registrada. Falta correr el modo completo |
 | 1. Neurona | Validar la dinámica basal y apical, spikes y ráfagas, plasticidad basal, modulación SST y PV y señal apical de enseñanza; estabilidad, sensibilidad a hiperparámetros y ablaciones | Aprendizaje estable y reproducible, no solo dinámica plausible | Parcial: dinámica y signo de la plasticidad verificados por test; falta la sensibilidad sistemática a hiperparámetros |
 | 2. Una capa | Representaciones útiles sin supervisión global, contra un reservorio aleatorio y contra Hebb convencional, en XOR, MNIST, Fashion-MNIST y CIFAR-10 en grises | Superar al reservorio del mismo tamaño en todas las semillas, con 10 semillas e intervalos de confianza en los resultados importantes | **No cumplido.** En spikes, una capa pierde contra el reservorio ancho en Fashion (79.8 contra 81.5); LPL con una capa empata con el azar en CIFAR gris |
 | 3. Crédito entre capas | Transmisión del crédito por capa, conservación de información, estabilidad dimensional y escalabilidad, con bp, fa, reservorio y la regla con y sin componente predictivo como controles | Tres capas superan al reservorio de tres capas y la señal de aprendizaje sigue informativa hasta la capa inferior | No cumplido: crédito en spikes de 0.006 a 0.07 contra un umbral cercano a 0.6; LPL colapsa con conectividad completa y con conectividad local |
@@ -1762,6 +1762,77 @@ Los datos externos de la batería no están versionados; las fuentes están en e
 
 - SCAN, MLC y bAbI, en `ext_data/`;
 - AO-CHILDES, BLiMP, Omniglot y CIFAR-10H, en los datos de la batería.
+
+### 10.5 Reproducción de la referencia (etapa 0)
+
+La referencia inmutable es el commit 265ff0f, publicado como la rama `referencia-2026-12-11`.
+`experiments/reproducir.py` extrae ese commit con `git archive` a
+`ext_data/referencia/arbol_265ff0fd3ca7/`, sin `results/` y con `ext_data/cache` vacío: ningún
+resultado ni caché guardados se reutilizan. Los valores registrados se leen del mismo commit con
+`git show`, de modo que la comparación no depende del árbol de trabajo.
+
+```bash
+python3 -I experiments/reproducir.py correr --modo rapido      # menos de 30 min de CPU
+python3 -I experiments/reproducir.py correr --modo completo    # unas 4 h de CPU, reanudable
+python3 -I experiments/reproducir.py listar --modo completo    # condiciones, costo y estado
+python3 -I experiments/reproducir.py informe --modo rapido     # compara lo ya medido
+rm -rf results/referencia/crudo ext_data/referencia            # para volver a empezar de cero
+```
+
+- **Requisitos.** `data/` y `ext_data/` con los datos de [10.4](#104-datos); cargo, gcc, g++ y
+  clang para el núcleo Rust y el banco de lenguajes.
+- **Ejecución.** Cada condición (resultado, modelo y semilla) corre en su propio proceso con
+  `nice -n 19` y un hilo. Lo terminado queda en `results/referencia/crudo/`, con su tiempo de
+  CPU en `crudo/_costo/`, y se salta al volver a correr: tras un reinicio, la misma orden sigue
+  donde quedó. `--minutos M` no empieza una condición que no entre en M minutos.
+- **Salidas.** `results/referencia/entorno.json`: versiones de Python, numpy, scipy, BLAS, rustc,
+  cargo y compiladores; CPU; banderas de compilación; semillas; origen, ruta, preprocesamiento y
+  partición de validación de cada dataset, tomados del código, y sha256 de los archivos de datos.
+  `results/referencia/resultados.json`: por cada número, el valor registrado, el reproducido, la
+  tolerancia y si pasa.
+
+**Tolerancias.**
+
+- **Bit a bit**, con tolerancia 0, cuando el código del camino medido no cambió desde el registro:
+  la semilla fija el orden de los datos y el azar, y todo corre con un hilo.
+- **Desvío entre semillas** cuando el motor cambió desde el registro: los resultados de dendritas
+  en spikes anteriores al corte a Rust ([4.3](#43-motor-rust-y-corte-de-comparabilidad)). Se compara
+  la media sobre semillas con tolerancia 2 · s · √(1/n_rep + 1/n_reg), donde s es el desvío entre
+  semillas registrado; es una cota de alrededor del 95 % para la diferencia de dos medias.
+
+| Resultado | Registro en 265ff0f | Rápido | Completo | Tolerancia |
+|---|---|---|---|---|
+| Batería de estabilidad, todas las métricas salvo tiempos | `results/estabilidad/1f1680d36a92/rapido/`, la última batería registrada | `thinker_bateria` con 5 semillas; `sin_etiquetas`, `mini_scan`, `suma_mnist_3000` y `thinker_matriz_inverso` con la semilla 0 | las 13 pruebas del modo rápido de la batería, 5 semillas | bit a bit |
+| Dendritas, fase 1: sonda por profundidad de la línea de base | `results/dendritas/fase1_s*.json` | semilla 0 | 5 semillas | bit a bit |
+| XOR en spikes, regla de base con 1 y 3 capas y reservorio; meseta K 16 con T 100 | `f3par_*` y `hip_xor_grad16_gnorm_*`, motor C | 5 semillas | 5 semillas | desvío |
+| XOR con 3 capas, T 400, control del corte a Rust | `results/corte_rust/` | 5 semillas, más el criterio de 2 a 4 resueltas | ídem | bit a bit |
+| Fashion en spikes, una capa contra el reservorio ancho de 900 | `f3_spk_d1_*` y `f3_spk_wide_d3_*`, motor C | semilla 0 | 5 semillas | desvío; signo de la diferencia |
+| bp en CIFAR-10 en grises con campos receptivos locales, 1 y 3 capas | `f4loc_cifar_gris_bp_*` | semilla 0 | 5 semillas y diferencia media, +3.98 | bit a bit |
+| Mundo, fase 3d con el aprendiz final | `results/mundo/f3d_*` | 6 protocolos, 5 semillas, más el resumen de reglas | ídem | bit a bit, JSON completo |
+| Banco de lenguajes, test de equivalencia, sin tiempos | 6.6: 271 tests | `bench/lenguaje/test_equivalencia.py` | ídem | igualdad exacta |
+
+**Resultado del modo rápido**, en 2 CPU Xeon a 2.3 GHz, Python 3.13.18, numpy 2.5.3 y rustc 1.97.0:
+26.1 min de CPU; 67 de 69 comparaciones pasan.
+
+- **Bit a bit.** Fase 1, V1 / V2 / V3 de la semilla 0: 87.70 / 85.34 / 77.88. XOR con T 400 en
+  Rust: las 5 semillas, con curva y crédito por capa; 4 de 5 resueltas. bp local, semilla 0: 42.14
+  con 1 capa, 45.86 con 3 capas, +3.72. El mundo: los 30 registros y el resumen de reglas, con la
+  fuente falsa que persiste en 1 de 5, el miedo generalizado en 1 de 4 y las muertes. Banco de
+  lenguajes: 271 tests pasan y 126 se saltan por diseño. Batería: `sin_etiquetas`, `mini_scan`,
+  `suma_mnist_3000`, `thinker_matriz_inverso` y las semillas 0, 1 y 3 de `thinker_bateria`.
+- **Dentro del desvío**, con el motor Rust y Philox contra el registro del motor C:
+  - XOR de base: 1 capa 5 de 5, igual que antes; 3 capas 0 de 5, media 0.65 contra 0.60; el
+    reservorio 1 de 5, 0.70 contra 0.75.
+  - Meseta con T 100: 1 capa 3 de 5, contra 4 de 5, media 0.921 contra 0.923; 3 capas 2 de 5,
+    contra 1 de 5, media 0.823 contra 0.728. Los conteos cambian y las medias quedan dentro de la
+    tolerancia.
+  - Fashion, semilla 0: una capa 79.6 contra 79.8 ± 0.5; el reservorio ancho, 81.4 contra
+    81.5 ± 0.3. La capa sigue perdiendo contra el reservorio.
+- **No pasa.** `thinker_bateria` en las semillas 2 y 4: el borrado de `en_curso` (71fa3ec) cambió
+  esas semillas después del registro. Está en el
+  [registro de resultados negativos](#7-registro-de-resultados-negativos).
+
+El modo completo, con las 5 semillas de cada resultado, todavía no se corrió.
 
 ## 11. Referencias
 

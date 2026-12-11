@@ -643,9 +643,24 @@ def entorno_cmd(a=None) -> int:
             mundo="mundo con semilla s, agente con 10 000 + s; medición final con 0 a 4, pilotos desde 100 "
                   "(results/mundo/criterios_fase3.json)",
             lenguaje="casos (núcleo, N, K, pasos, semilla) fijos en bench/lenguaje/test_equivalencia.py"),
-        datos=DATOS)
+        datos=DATOS, huellas_sha256=_huellas())
     _guardar(SALIDA / "entorno.json", ent)
     return 0
+
+
+def _huellas() -> dict:
+    """sha256 de los archivos de datos que leen las condiciones medidas."""
+    import hashlib
+    pats = ["data/mnist/*.gz", "data/fashion/*.gz", "data/cifar10/*.bin", "ext_data/corpus/babyberta/aochildes.txt"]
+    out = {}
+    for pat in pats:
+        for f in sorted(ROOT.glob(pat)):
+            h = hashlib.sha256()
+            with open(f, "rb") as fh:
+                for b in iter(lambda: fh.read(1 << 20), b""):
+                    h.update(b)
+            out[str(f.relative_to(ROOT))] = h.hexdigest()
+    return out
 
 
 def _git_free(cmd):
