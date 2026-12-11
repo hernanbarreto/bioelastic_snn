@@ -732,18 +732,66 @@ CRITERIOS_4B = {
 }
 
 
+CRITERIOS_4B["enmienda_2026-12-11"] = (
+    "Caso no previsto: extinción estocástica de los fundadores antes de reproducirse (semilla 0: tasas 3 y 10 "
+    "extinguidas en la época 2 y Baldwin en la 3; los 16 fundadores mueren de inanición entre los pasos 190 y 270, "
+    "sin ataques). Se agrega antes de computar cualquier veredicto y aplica igual a todas las condiciones: si la "
+    "población se extingue dentro de las primeras 10 épocas (establecimiento), se refunda con una nueva tirada de "
+    "fundadores, hasta 5 intentos por corrida; el intento 0 usa la semilla original y el intento k >= 1 una "
+    "subsemilla determinista derivada de (semilla, condición, intento). Se reporta el número de intentos de cada "
+    "corrida y la tasa de fracasos de establecimiento por condición como resultado aparte. Si se agotan los 5 "
+    "intentos, la corrida es un colapso y la semilla no es evaluable para la U ni para 'paga la plasticidad'. Las "
+    "extinciones después de la época 10 no se refundan: son resultado, y la semilla tampoco es evaluable para esas "
+    "reglas (no hay población que medir). Alternativa descartada: fundadores con E0 = E_eq, porque cambia la "
+    "biología del nacimiento respecto del diseño f4r.")
+CONDICIONES_4B = ("tasa0", "tasa3", "tasa10", "baldwin", "aptitud")
+ESTABLECIMIENTO_EPOCAS = 10
+MAX_INTENTOS = 5
+
+
+def subsemilla(semilla: int, condicion: str, intento: int) -> int:
+    """Intento 0: la semilla original; intento k >= 1: derivada de (semilla, condición, intento)."""
+    if intento == 0:
+        return semilla
+    ss = np.random.SeedSequence([semilla, CONDICIONES_4B.index(condicion), intento])
+    return int(ss.generate_state(1)[0] % (2 ** 31 - 1))
+
+
+def _colapso_temprano(d) -> bool:
+    S = d["serie"]
+    return bool(d.get("terminada")) and len(S) <= ESTABLECIMIENTO_EPOCAS and sum(S[-1]["poblacion"]) == 0
+
+
 def fase4b(semillas=SEMILLAS_4B, limite_cpu_s=540.0):
     corridas = []
     for s_ in semillas:
         for r in TASAS_4B:
-            corridas.append((f"f4b_tasa{r:g}_s{s_}", dict(tasa_cambio=r / 10_000, semilla=s_)))
-        corridas.append((f"f4b_baldwin_s{s_}", dict(tasa_cambio=3 / 10_000, congelado=True, semilla=s_)))
-        corridas.append((f"f4b_aptitud_s{s_}", dict(tasa_cambio=3 / 10_000, recompensa="aptitud", semilla=s_)))
-    for nombre, extra in corridas:
+            corridas.append((f"f4b_tasa{r:g}_s{s_}", f"tasa{r:g}", s_, dict(tasa_cambio=r / 10_000)))
+        corridas.append((f"f4b_baldwin_s{s_}", "baldwin", s_, dict(tasa_cambio=3 / 10_000, congelado=True)))
+        corridas.append((f"f4b_aptitud_s{s_}", "aptitud", s_, dict(tasa_cambio=3 / 10_000, recompensa="aptitud")))
+    for nombre, cond, s_, extra in corridas:
         d = _hecho(nombre)
+        if d is not None and _colapso_temprano(d) and d.get("intento", 0) < MAX_INTENTOS - 1:
+            # fracaso de establecimiento: se archiva el intento y se refunda (enmienda del 2026-12-11)
+            k = d.get("intento", 0)
+            previos = d.get("intentos_previos", []) + [{"intento": k, "semilla": subsemilla(s_, cond, k),
+                                                        "extinta_en_epoca": len(d["serie"])}]
+            for ext in ("json", "pkl"):
+                f = SALIDA / f"{nombre}.{ext}"
+                if f.exists():
+                    os.replace(f, SALIDA / f"{nombre}_intento{k}.{ext}")
+            _guardar(nombre + "_pendiente", {"intento": k + 1, "intentos_previos": previos})
+            d = None
         if d is not None and (len(d["serie"]) >= BASE_4B["epocas"] or d.get("terminada")):
             continue
-        _correr_evo(nombre, limite_cpu_s=limite_cpu_s, **BASE_4B, **extra)
+        pend = _hecho(nombre + "_pendiente") or {"intento": 0, "intentos_previos": []}
+        _correr_evo(nombre, limite_cpu_s=limite_cpu_s, **BASE_4B, **extra,
+                    semilla=subsemilla(s_, cond, pend["intento"]))
+        d = _hecho(nombre)
+        if d is not None:
+            d.update({"intento": pend["intento"], "intentos_previos": pend["intentos_previos"],
+                      "semilla_base": s_, "condicion": cond})
+            _guardar(nombre, d)
         return False
     return True
 
@@ -771,10 +819,26 @@ def veredicto_fase4b(semillas=SEMILLAS_4B):
     P = {r: [] for r in TASAS_4B}
     B, A, F = [], [], []
     filas = {}
+    no_evaluables = {}
+    establecimiento = {c: {"intentos": 0, "fracasos": 0, "agotadas": 0} for c in CONDICIONES_4B}
     for s_ in semillas:
+        for c in CONDICIONES_4B:
+            d = _hecho(f"f4b_{c}_s{s_}")
+            if d is None:
+                continue
+            prev = d.get("intentos_previos", [])
+            establecimiento[c]["intentos"] += len(prev) + 1
+            establecimiento[c]["fracasos"] += len(prev) + (1 if _colapso_temprano(d) else 0)
+            establecimiento[c]["agotadas"] += int(_colapso_temprano(d))
         S = {r: serie(f"f4b_tasa{r:g}_s{s_}") for r in TASAS_4B}
         Sb, Sa = serie(f"f4b_baldwin_s{s_}"), serie(f"f4b_aptitud_s{s_}")
         if any(v is None for v in S.values()) or Sb is None or Sa is None:
+            no_evaluables[s_] = "faltan corridas"
+            continue
+        cortas = [n for n, x in list(zip([f"tasa{r:g}" for r in TASAS_4B], S.values())) + [("baldwin", Sb), ("aptitud", Sa)]
+                  if len(x) < BASE_4B["epocas"]]
+        if cortas:
+            no_evaluables[s_] = "colapso (sin población que medir) en: " + ", ".join(cortas)
             continue
         for r in TASAS_4B:
             P[r].append(plast(S[r]))
@@ -789,7 +853,10 @@ def veredicto_fase4b(semillas=SEMILLAS_4B):
                      "dominio_20": any(a["epocas_con_dominio"] >= 20 for a in ap),
                      "novedad_ultimo_tercio": int(sum(a["novedad"] for a in tercio))}
     K = len(filas)
-    out = {"semillas_completas": K, "por_semilla": filas, "criterios": CRITERIOS_4B}
+    for c, v in establecimiento.items():
+        v["tasa_fracaso"] = v["fracasos"] / v["intentos"] if v["intentos"] else None
+    out = {"semillas_evaluables": K, "no_evaluables": no_evaluables, "establecimiento_por_condicion": establecimiento,
+           "por_semilla": filas, "criterios": CRITERIOS_4B}
     if K:
         d30, d310, d3b = dif(P[3.0], P[0.0]), dif(P[3.0], P[10.0]), dif(P[3.0], B)
         out["U_invertida"] = {"3_menos_0": d30, "3_menos_10": d310, "3_menos_baldwin": d3b,
