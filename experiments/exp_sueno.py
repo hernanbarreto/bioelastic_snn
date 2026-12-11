@@ -238,7 +238,7 @@ def slow_snapshot(net, X, Y) -> dict:
     """Estado del sistema lento sobre imágenes X (clases Y): confusión, probabilidad media de
     cada salida (¿alguna salida dispara de más?), norma de cada fila de la proyección,
     composición del almacén y hacia dónde quedó la media mu de la lectura centrada."""
-    cls = OLD + NEW
+    cls = list(OLD + NEW)
     conf = np.zeros((len(cls), net.C)); pm = np.zeros(net.C); Vm = np.zeros(net.C)
     H = []
     for x, y in zip(X, Y):
