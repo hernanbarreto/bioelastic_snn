@@ -72,7 +72,16 @@ def main():
     bit_exact = {f"{k}-{N}-{K}": len(s) == 1 for (k, N, K), s in by_cfg.items()}
 
     regla = json.loads((RES / "regla_decision.json").read_text())
-    out = {"regla": "results/lenguaje/regla_decision.json", "bit_a_bit_en_el_banco": bit_exact, "omitidos": skipped}
+    out = {"regla": "results/lenguaje/regla_decision.json", "bit_a_bit_en_el_banco": bit_exact, "omitidos": skipped,
+           "desvios_de_lo_fijado": [
+               "La regla decía 5 repeticiones en el mismo proceso. Se hicieron 5 procesos independientes por variante "
+               "(rondas intercaladas entre lenguajes en orden al azar), cada uno con 3 repeticiones; el valor por "
+               "proceso es la mediana de sus 3 y el valor final la mediana de los 5 procesos. Es más exigente, no menos.",
+               "Los núcleos b y c se midieron sólo con 1 hilo: el escalado a 2 hilos no entra en la regla, con la "
+               "máquina cargada (load ~6 en 2 CPU) su tiempo de pared no se puede interpretar y el coordinador pidió "
+               "no quitar CPU a los otros agentes.",
+               "Instrucciones contadas en binarios AVX2 (x86-64-v3), no en los -march=native medidos: valgrind 3.22 "
+               "no decodifica AVX-512."]}
     best = {}
     for kern in ("a", "b", "c"):
         cfgs = sorted({(N, K) for (b, k, N, K, th) in rows if k == kern})
