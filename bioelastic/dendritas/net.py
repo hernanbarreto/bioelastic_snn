@@ -110,10 +110,11 @@ class Params:
 
 
 class DendriticNet:
-    """sizes = [entrada, oculta_1, ..., oculta_{L-1}, salida]; classes: clases de salida."""
+    """sizes = [entrada, oculta_1, ..., oculta_{L-1}, salida]; classes: clases de salida.
+    reservoir: sólo aprende la salida. plastic_from: primera capa plástica (ablación)."""
 
     def __init__(self, sizes, classes, params: Params | None = None, seed: int = 0,
-                 reservoir: bool = False):
+                 reservoir: bool = False, plastic_from: int = 1):
         self.p = p = params or Params()
         self.sizes = list(sizes); self.classes = classes
         L = len(sizes) - 1; self.L = L
@@ -136,7 +137,7 @@ class DendriticNet:
         self._n = np.array(sizes, np.int32)
         self._s = _Net()
         self._lib = _load()
-        self._build(reservoir)
+        self._build(reservoir, plastic_from)
         self._lib.seed(C.byref(self._s), C.c_uint64(seed + 12345))
         self.rec = None
 
@@ -147,7 +148,7 @@ class DendriticNet:
             a[i] = x.ctypes.data_as(FP) if x is not None else FP()
         return a
 
-    def _build(self, reservoir=False):
+    def _build(self, reservoir=False, plastic_from=1):
         s, p = self._s, self.p
         self._keep = {}
         def P(name, arrs):
@@ -168,7 +169,7 @@ class DendriticNet:
             setattr(s, k, getattr(p, k))
         s.eta = self.eta.ctypes.data_as(FP); s.rho = self.rho.ctypes.data_as(FP)
         s.fb_learn = int(p.fb_learn)
-        s.learn_from = self.L if reservoir else 1
+        s.learn_from = self.L if reservoir else plastic_from
 
     def record(self, on: bool = True):
         """Registra spikes, ráfagas, apicales y trazas de cada paso (sólo para tests)."""

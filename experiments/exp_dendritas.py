@@ -219,6 +219,9 @@ def fashion_run(model, depth, seed, kw, H=H_FASHION, n_train=N_TRAIN):
                probe=[ridge_dense(a, ytr, b, yva) for a, b in zip(Ztr, Zva)],
                dW_rel=[float(np.linalg.norm(w - w0) / np.linalg.norm(w0))
                        for w, w0 in zip(net.W[1:], W0[1:])])
+    if spk and model == "spk":
+        idx = order[:300]
+        res["credit_corr"] = credit_signal(net, Xall[idx], yall[idx])
     if align:
         A = np.array(align); h = len(A) // 2
         res["align_bp_first_half"] = A[:h].mean(0).round(4).tolist()
@@ -228,6 +231,32 @@ def fashion_run(model, depth, seed, kw, H=H_FASHION, n_train=N_TRAIN):
         res["rate_per_layer"] = [float(z.mean()) for z in Zva]
         res["silent_frac"] = [float(np.mean(z.sum(0) == 0)) for z in Zva]
     return res
+
+
+def credit_signal(net, xs, ys):
+    """Correlación, por capa oculta, entre la desviación de ráfagas medida (B - pb E, por
+    presentación) y la señal de crédito ideal que manda la regla en valor esperado:
+      ideal_L = E_L (objetivo - tasa)       ideal_l = E_l h_l (Y_l ideal_{l+1})
+    Mide cuánto del error de arriba llega, por los apicales, a cada capa (diagnóstico)."""
+    p = net.p; L = net.L
+    D = [[] for _ in range(L + 1)]; I = [[] for _ in range(L + 1)]
+    per = net.sizes[-1] // net.classes
+    for x, y in zip(xs, ys):
+        net.step(x, int(y), learn=False)
+        E = [None] + [c.copy() for c in net.cnt_e[1:]]
+        B = [None] + [c.copy() for c in net.cnt_b[1:]]
+        tgt = np.where(np.arange(net.sizes[-1]) // per == y, p.r_hi, p.r_lo) * p.T
+        ideal = E[L] * (tgt - E[L])
+        D[L].append(B[L] - p.pb * E[L]); I[L].append(ideal)
+        for l in range(L - 1, 0, -1):
+            h = np.clip(1 - E[l] / p.T / p.e_max, 0, 1) if p.e_max > 0 else 1.0
+            ideal = E[l] * h * (net.Y[l].T @ ideal)
+            D[l].append(B[l] - p.pb * E[l]); I[l].append(ideal)
+    out = []
+    for l in range(1, L + 1):
+        a, b = np.ravel(D[l]), np.ravel(I[l])
+        out.append(float(np.corrcoef(a, b)[0, 1]) if a.std() > 0 and b.std() > 0 else 0.0)
+    return out
 
 
 def fase3_fashion(models, depths, seeds, kw, H, n_train):
