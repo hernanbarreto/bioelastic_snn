@@ -115,7 +115,7 @@ anterior.
 |---|---|---|---|
 | 0. Referencia reproducible | Congelar el estado y etiquetarlo; separar línea de base, prototipos y arquitectura objetivo; documentar datos, preprocesamiento, semillas, hiperparámetros, hardware, métricas y tiempos | Los resultados principales se reproducen desde cero y se comparan contra una referencia inmutable | En curso |
 | 1. Neurona | Validar la dinámica basal y apical, spikes y ráfagas, plasticidad basal, modulación SST y PV y señal apical de enseñanza; estabilidad, sensibilidad a hiperparámetros y ablaciones | Aprendizaje estable y reproducible, no solo dinámica plausible | Parcial: dinámica y signo de la plasticidad verificados por test; falta la sensibilidad sistemática a hiperparámetros |
-| 2. Una capa | Representaciones útiles sin supervisión global, contra un reservorio aleatorio y contra Hebb convencional, en XOR, MNIST, Fashion-MNIST y CIFAR-10 en grises | Superar al reservorio del mismo tamaño en todas las semillas, con 10 semillas e intervalos de confianza en los resultados importantes | **No cumplido.** En spikes, una capa pierde contra el reservorio ancho en Fashion (79.8 contra 81.5); LPL con una capa empata con el azar en CIFAR gris |
+| 2. Una capa | Representaciones útiles sin supervisión global, contra un reservorio aleatorio y contra Hebb convencional, en XOR, MNIST, Fashion-MNIST y CIFAR-10 en grises | Superar al reservorio del mismo tamaño en todas las semillas, con 10 semillas e intervalos de confianza en los resultados importantes | **No cumplido; en medición.** Con el reservorio del mismo tamaño (300) la capa en spikes empata (79.6 contra 79.3, semilla 0); la causa medida es el ruido de muestreo de la ráfaga, y la meseta graduada K 3 con ganancia normalizada da 81.5 con 1.78 veces los spikes. Medición con 10 semillas en curso. LPL con una capa empata con el azar en CIFAR gris |
 | 3. Crédito entre capas | Transmisión del crédito por capa, conservación de información, estabilidad dimensional y escalabilidad, con bp, fa, reservorio y la regla con y sin componente predictivo como controles | Tres capas superan al reservorio de tres capas y la señal de aprendizaje sigue informativa hasta la capa inferior | No cumplido: crédito en spikes de 0.006 a 0.07 contra un umbral cercano a 0.6; LPL colapsa con conectividad completa y con conectividad local |
 | 4. Aprendizaje profundo | Integrar de a una pieza: dos compartimentos, columnas, comunicación entre columnas, plasticidad temporal, predicción local, competencia | Jerarquía de varias capas sin backprop ni etiquetas globales, que supere controles equivalentes y sea estable | Bloqueada por la etapa 3 |
 | 5. Memoria y aprendizaje continuo | Memoria asociativa y episódica, consolidación, recuperación contextual, aprendizaje incremental, protección contra la interferencia, en secuencias de tareas | Aprender tareas nuevas sin destruir de forma significativa las anteriores | Bloqueada; el sueño probado en la línea de base queda como antecedente |
@@ -1200,6 +1200,28 @@ Código en `experiments/exp_dendritas4.py` y `LPLNet` en `bioelastic/dendritas/r
   - La lectura online (regla delta, una pasada) diverge con códigos de 784 y 1 617 dimensiones
     (precisión 10 %); la métrica preinscrita es la sonda ridge.
   - Por el orden fijado, la versión en spikes no se mide.
+- Regla de ráfagas y fa en valor esperado en la misma arquitectura local, con enseñanza sólo en la
+  salida y feedback fijo al azar con la conectividad local de W (sin transporte de pesos), 5
+  semillas. Criterios en `results/dendritas/criterios_fase4_rafagas_local.json`.
+  - Ráfagas: sonda de la capa de arriba 34.7 ± 0.4 con 1 capa y 33.6 ± 0.2 con 3 (0 de 5);
+    precisión 29.8 contra 27.8. No cumple.
+  - fa: 35.7 ± 0.4 con 1 capa y 38.2 ± 0.4 con 3, +2.5 contra 1.2 de 3 desvíos, 5 de 5; supera al
+    reservorio local de 3 capas (31.4) y al reservorio ancho (37.4) en 5 de 5; precisión 29.1
+    contra 32.8. Cumple el criterio de profundidad en tasas.
+  - Alineamiento con el gradiente exacto (coseno por capa, semilla 0, tras 2 pasadas): ráfagas
+    0.009 / 0.016 / 0.109; fa 0.035 / 0.083 / 0.189. La no linealidad de la probabilidad de
+    ráfaga degrada el crédito que llega a las capas bajas aun sin ruido de spikes.
+  - Saturación (fracción de neuronas con tasa > 0.95 o < 0.05): capa 1 0.48 en ráfagas y 0.49 en
+    fa; capa 3 0.32 y 0.57. Homeostasis intrínseca por neurona en ráfagas (rho 0.2, 5 semillas):
+    1 capa 36.2, 3 capas 31.2 en la capa de arriba; la saturación de la capa 1 sube a 0.58. No
+    corrige la profundidad.
+- Etapa 2, diagnóstico causal de una capa en spikes (Fashion, una pasada, 300 ocultas, semilla 0):
+  reservorio en tasas 81.3, reservorio en spikes 79.3 con T 100 y 81.2 con T 400 (el muestreo del
+  código cuesta unos 2 puntos); capa aprendida en spikes 79.6 con crédito 0.035 en la oculta. La
+  meseta graduada con ganancia apical normalizada sube la sonda a 81.2–81.5 (K 2: 2 635 spikes por
+  inferencia; K 3: 3 445; K 4: 3 939; base 1 936); la ganancia normalizada sola no cambia (79.8).
+  La causa es el ruido de muestreo binario de la ráfaga en la señal de crédito. Medición con 10
+  semillas en MNIST y Fashion en curso; criterios en `results/dendritas/criterios_etapa2.json`.
 
 ### 6.4 Mundo digital
 
@@ -1367,6 +1389,8 @@ Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de
 | 2026-12-12 | Dendritas | Calibración de profundidad con bp en Fashion con aumentos (20 000 imágenes, 5 pasadas) | Sonda 84.5 con 1 capa y 84.4 con 3 | La tarea no discrimina profundidad en una red de capas completas; se descarta |
 | 2026-12-12 | Dendritas | LPL en tasas, CIFAR-10 en grises, 1 y 3 capas de 256, 50 pasadas sobre 5 000 imágenes | Con 1 capa iguala al azar (31.9 contra 31.2); con 3, la sonda cae por capa (31.9 / 28.7 / 21.8) y queda debajo del reservorio de 3 capas (31.9) y del ancho de 768 (33.4); igual en 4 combinaciones de eta, lam1 y lam2 | Las capas altas amplifican variación propia de la vista: la dimensión sube a 130–158 y la invarianza se pierde (razón 0.93 contra 0.51 del azar). El término predictivo no domina a la decorrelación y al hebbiano en capas completas sobre píxeles; los éxitos publicados usan capas convolucionales y 300–800 épocas |
 | 2026-12-12 | Dendritas | LPL con campos receptivos locales y pesos propios (sin compartir), CIFAR-10 en grises, 3 capas, 10 pasadas, 5 semillas | Capa 1 debajo del azar local (32.4 contra 35.1); capa 3 colapsa a una salida constante (20.6, dimensión < 1e-5); debajo del reservorio ancho (37.4). Igual con eta ×0.5 y ×2 y en las 4 ablaciones | El objetivo por capa no construye invarianza útil: la capa 1 sube la dimensión (68 contra 17 del azar) con variación propia de la vista, y la capa 3 satura. bp en la misma arquitectura local sí gana con la profundidad (42.5 a 46.5), así que la falla es de la regla y no de la conectividad local. Los éxitos publicados de LPL usan pesos compartidos: cada filtro recibe 49 veces más actualizaciones por imagen que una neurona local |
+| 2026-12-12 | Dendritas | Regla de ráfagas en valor esperado con conectividad local, CIFAR-10 en grises, 1 y 3 capas, 5 semillas | 3 capas debajo de 1 capa (33.6 contra 34.7, 0 de 5); fa en la misma arquitectura sí gana (38.2 contra 35.7) | Crédito mal alineado en las capas bajas: coseno con el gradiente exacto 0.009 y 0.016 en las capas 1 y 2 contra 0.035 y 0.083 de fa |
+| 2026-12-12 | Dendritas | Homeostasis intrínseca por neurona como corrección de la saturación en ráfagas locales | 3 capas bajan a 31.2; la saturación de la capa 1 sube de 0.48 a 0.58 | La saturación no era la causa de la falla de profundidad |
 | 2026-12-04 | Línea de base | Área visual SoftHebb | Con ruido cae muy por debajo de la base: CIFAR 0.361 contra 0.457 | El diccionario no converge en una pasada: SNR 0.68 contra 1.59 |
 | 2026-12-08 | Línea de base | Silencio de la causa vieja (F13) | La semilla 11 cae de 0.885 a 0.58 | Ver [estabilización de la línea de base](#6111-estabilización-de-la-línea-de-base) |
 | 2026-12-10 | Línea de base | Reglas de crédito `eco` y `en_curso` | No aportan nada medible: borradas | Resultados idénticos bit a bit sin ellas |
