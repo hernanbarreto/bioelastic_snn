@@ -18,16 +18,14 @@
 //!   4. trazas y tasas                 un hilo por neurona; media por ensamble con reducción
 //!   5. plasticidad                    un hilo por sinapsis de las columnas de los eventos
 //!
-//! Dos cambios que hacen falta antes de implementar, y que hay que acordar con dendritas
-//! porque cambian los resultados (no la semántica):
-//!   a. Azar: el núcleo usa un único xorshift128+ secuencial (el orden de las llamadas define
-//!      los números). En GPU cada hilo necesita su número sin esperar a los demás: azar por
-//!      contador, h(semilla, flujo, paso, neurona), como en bench/lenguaje. Con eso la CPU y la
-//!      GPU pueden volver a ser bit a bit iguales.
+//! Requisitos para que la GPU sea bit a bit igual a la CPU:
+//!   a. Azar por contador (hecho: `Contador`, Philox4x32-10): cada número depende sólo de
+//!      (semilla, presentación, paso, flujo, capa, neurona), no del orden de las llamadas. Un
+//!      kernel puede calcular el mismo bloque Philox en cada hilo (es el de cuRAND).
 //!   b. Reducciones (PV, sumas de corriente): en orden secuencial fijo o en árbol fijo, el mismo
 //!      en CPU y GPU; y nvcc con -fmad=false (sin contracción a FMA), como aquí -ffp-contract=off.
 
-use crate::{Layer, Params};
+use crate::{Contador, Layer, Params};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Error {
@@ -38,7 +36,7 @@ pub enum Error {
 pub trait Backend {
     fn nombre(&self) -> &'static str;
     /// Una presentación completa de `p.t` pasos (equivalente a `run_layers`).
-    fn presentacion(&mut self, ly: &mut [Layer], p: &Params, rng: &mut [u64; 2], x: &[f32], label: i32, classes: i32, learn: bool) -> Result<i32, Error>;
+    fn presentacion(&mut self, ly: &mut [Layer], p: &Params, rng: &mut Contador, x: &[f32], label: i32, classes: i32, learn: bool) -> Result<i32, Error>;
 }
 
 /// Referencia: el núcleo de CPU.
@@ -48,7 +46,7 @@ impl Backend for Cpu {
     fn nombre(&self) -> &'static str {
         "cpu"
     }
-    fn presentacion(&mut self, ly: &mut [Layer], p: &Params, rng: &mut [u64; 2], x: &[f32], label: i32, classes: i32, learn: bool) -> Result<i32, Error> {
+    fn presentacion(&mut self, ly: &mut [Layer], p: &Params, rng: &mut Contador, x: &[f32], label: i32, classes: i32, learn: bool) -> Result<i32, Error> {
         Ok(crate::run_layers(ly, p, rng, x, label, classes, learn))
     }
 }
@@ -66,7 +64,7 @@ impl Backend for Cuda {
     fn nombre(&self) -> &'static str {
         "cuda"
     }
-    fn presentacion(&mut self, _ly: &mut [Layer], _p: &Params, _rng: &mut [u64; 2], _x: &[f32], _label: i32, _classes: i32, _learn: bool) -> Result<i32, Error> {
+    fn presentacion(&mut self, _ly: &mut [Layer], _p: &Params, _rng: &mut Contador, _x: &[f32], _label: i32, _classes: i32, _learn: bool) -> Result<i32, Error> {
         Err(Error::NoImplementado)
     }
 }

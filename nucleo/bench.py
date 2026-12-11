@@ -1,5 +1,6 @@
-"""Tiempo de CPU por paso (1 ms simulado) del núcleo: C -ffast-math (como lo compila dendritas
-hoy), C IEEE estricto (la referencia bit a bit) y Rust. Un proceso por medición, nice 19, de a
+"""Tiempo de CPU por paso (1 ms simulado) del núcleo: C -ffast-math con xorshift (como corre
+dendritas hoy), C IEEE estricto con azar por contador (la referencia bit a bit del cambio) y
+Rust con azar por contador (lo que entra en el cambio). Un proceso por medición, nice 19, de a
 uno, rondas intercaladas en orden al azar. Mediana de 5 rondas; cada ronda: 2 presentaciones de
 calentamiento y 20 medidas (getrusage, CPU de usuario).
 
@@ -29,7 +30,7 @@ CONFIGS = {
     "paridad8_graduada_8-8x3-2": ([8, 8, 8, 8, 2], {"graded": 4, "gnorm": 1}),
     "fb_learn_784-300-300-10": ([784, 300, 300, 10], {"fb_learn": True}),
 }
-MODOS = ["c-fast", "c", "rust"]
+MODOS = ["c-fast", "c-contador", "rust"]
 
 
 def una(modo, cfg, nmed=20):
@@ -61,7 +62,7 @@ def instr():
     import re
     out = {}
     for c in CONFIGS:
-        for m in ("c-fast-v3", "c-v3", "rust-v3"):
+        for m in ("c-fast-v3", "c-contador-v3", "rust-v3"):
             # la primera presentación (calentamiento) entra en la cuenta de una corrida de 0 medidas
             def cg(nmed):
                 pr = subprocess.run(["nice", "-n", "19", "valgrind", "--tool=cachegrind", "--cache-sim=no",
@@ -72,8 +73,8 @@ def instr():
             ins = (cg(3) - cg(0)) / (3 * T)
             out[f"{c}|{m}"] = ins
             print(c, m, f"{ins:.4g} instr/paso", flush=True)
-    res = {c: {"instr_por_paso": {m: out[f"{c}|{m}"] for m in ("c-fast-v3", "c-v3", "rust-v3")},
-               "rust_sobre_c_estricto": out[f"{c}|rust-v3"] / out[f"{c}|c-v3"]} for c in CONFIGS}
+    res = {c: {"instr_por_paso": {m: out[f"{c}|{m}"] for m in ("c-fast-v3", "c-contador-v3", "rust-v3")},
+               "rust_sobre_c_estricto": out[f"{c}|rust-v3"] / out[f"{c}|c-contador-v3"]} for c in CONFIGS}
     RES.mkdir(parents=True, exist_ok=True)
     (RES / "instrucciones.json").write_text(json.dumps({"nota": "instrucciones por paso (1 ms) dentro de run(), "
                                                         "callgrind, bibliotecas AVX2", "resumen": res}, indent=1))
@@ -104,7 +105,7 @@ def main(argv):
     for c in CONFIGS:
         res[c] = {m: {"mediana_us_por_paso": st.median(raw[f"{c}|{m}"]), "min": min(raw[f"{c}|{m}"]),
                       "max": max(raw[f"{c}|{m}"])} for m in MODOS}
-        res[c]["rust_sobre_c_estricto"] = res[c]["rust"]["mediana_us_por_paso"] / res[c]["c"]["mediana_us_por_paso"]
+        res[c]["rust_sobre_c_estricto"] = res[c]["rust"]["mediana_us_por_paso"] / res[c]["c-contador"]["mediana_us_por_paso"]
         res[c]["rust_sobre_c_fast"] = res[c]["rust"]["mediana_us_por_paso"] / res[c]["c-fast"]["mediana_us_por_paso"]
     RES.mkdir(parents=True, exist_ok=True)
     (RES / "tiempos.json").write_text(json.dumps({"nota": __doc__.strip(), "crudo": raw, "resumen": res}, indent=1, ensure_ascii=False))

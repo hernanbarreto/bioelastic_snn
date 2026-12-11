@@ -4,7 +4,9 @@ El agente dendritas sigue cambiando su núcleo en origin/agent/dendritas. Este s
   1. trae esa rama (sólo lectura: no la toca),
   2. copia _core.c, net.py, rate.py, __init__.py y tests/test_dendritas.py a nucleo/ref/
      (los tests con la importación cambiada a la copia),
-  3. anota el commit de origen en nucleo/ref/origen.json,
+  3. anota el commit de origen en nucleo/ref/origen.json y deriva _core_contador.c: el mismo
+     núcleo con el azar por contador (Philox4x32-10), reescribiendo cada sorteo con su contexto;
+     si aparece un sorteo que no se sabe reescribir, falla (hay que agregarlo aquí y en Rust),
   4. compila el puerto en Rust y corre nucleo/ con pytest: en cada llamada a run() se ejecutan
      el C (IEEE estricto) y el Rust sobre copias idénticas del estado y se comparan todos los
      arrays bit a bit; además pasan los asserts propios de los tests de dendritas.
@@ -51,6 +53,7 @@ def sync(fetch=True):
             txt = txt.replace("bioelastic.dendritas", "ref.dendritas")
         (REF / dst).write_text(txt)
     core = (REF / "dendritas" / "_core.c").read_bytes()
+    (REF / "dendritas" / "_core_contador.c").write_text(derivar_contador(core.decode()))
     old = json.loads((REF / "origen.json").read_text()) if (REF / "origen.json").exists() else {}
     info = {"rama": BRANCH, "commit": rev, "sha1_core": hashlib.sha1(core).hexdigest(),
             "sincronizado": time.strftime("%Y-%m-%d %H:%M:%S")}
@@ -59,6 +62,64 @@ def sync(fetch=True):
     estado = "primera sincronización" if not old else ("CAMBIÓ desde la última sincronización" if changed else "sin cambios")
     print(f"origen {rev[:10]}; _core.c: {estado}")
     return info
+
+
+PHILOX_C = r"""
+/* ---- azar por contador (agregado por nucleo/sync.py; ver nucleo/src/lib.rs, mod philox) ----
+ * Philox4x32-10 (Random123). clave = rng[0]; contador = (índice, paso, flujo | capa << 8,
+ * presentación); rng[1] cuenta las presentaciones. */
+static inline void philox4x32_10(uint32_t c[4], uint32_t k0, uint32_t k1) {
+    for (int r = 0; r < 10; r++) {
+        if (r > 0) { k0 += 0x9E3779B9u; k1 += 0xBB67AE85u; }
+        uint64_t p0 = (uint64_t)0xD2511F53u * c[0], p1 = (uint64_t)0xCD9E8D57u * c[2];
+        uint32_t n0 = (uint32_t)(p1 >> 32) ^ c[1] ^ k0, n2 = (uint32_t)(p0 >> 32) ^ c[3] ^ k1;
+        c[0] = n0; c[1] = (uint32_t)p1; c[2] = n2; c[3] = (uint32_t)p0;
+    }
+}
+static inline void ctr_bloque(const Net *N, int t, uint32_t flujo, int i, uint32_t c[4]) {
+    c[0] = (uint32_t)i; c[1] = (uint32_t)t; c[2] = flujo; c[3] = (uint32_t)N->rng[1];
+    philox4x32_10(c, (uint32_t)N->rng[0], (uint32_t)(N->rng[0] >> 32) ^ (uint32_t)(N->rng[1] >> 32));
+}
+static inline float ctr_u01(uint32_t w) { return (float)(w >> 8) * (1.0f / 16777216.0f); }
+static inline float ctr_unif(const Net *N, int t, uint32_t flujo, int i) {
+    uint32_t c[4]; ctr_bloque(N, t, flujo, i, c); return ctr_u01(c[0]);
+}
+static inline float ctr_gauss(const Net *N, int t, uint32_t flujo, int i) {
+    uint32_t c[4]; ctr_bloque(N, t, flujo, i, c);
+    return (ctr_u01(c[0]) + ctr_u01(c[1]) + ctr_u01(c[2]) + ctr_u01(c[3]) - 2.0f) * 1.7320508f;
+}
+#define CTR_ENTRADA 1u
+#define CTR_RAFAGA(l) (2u | ((uint32_t)(l) << 8))
+#define CTR_RUIDO(l) (3u | ((uint32_t)(l) << 8))
+"""
+
+
+def derivar_contador(src: str) -> str:
+    """El núcleo de dendritas con el azar por contador. Cada sorteo se reescribe según su
+    contexto; cualquier sorteo que no esté en la lista hace fallar la sincronización."""
+    import re
+    ancla = "static inline float sigm(float x) { return 1.0f / (1.0f + expf(-x)); }"
+    if ancla not in src:
+        raise SystemExit("sync: no encuentro la sigmoide donde insertar el azar por contador")
+    out = src.replace(ancla, ancla + "\n" + PHILOX_C)
+    reglas = [("unif(N->rng) < N->rate_in * x[j]", "ctr_unif(N, t, CTR_ENTRADA, j) < N->rate_in * x[j]"),
+              ("gauss(N->rng)", "ctr_gauss(N, t, CTR_RUIDO(l), i)"),
+              ("unif(N->rng) < kp - f", "ctr_unif(N, t, CTR_RAFAGA(l), i) < kp - f"),
+              ("unif(N->rng) < p)", "ctr_unif(N, t, CTR_RAFAGA(l), i) < p)")]
+    for a, b in reglas:
+        if out.count(a) != 1:
+            raise SystemExit(f"sync: el sorteo {a!r} aparece {out.count(a)} veces (se esperaba 1)")
+        out = out.replace(a, b)
+    cuerpo = out.split("int run(", 1)[1].split("\nvoid seed(", 1)[0]
+    resto = re.findall(r"\b(unif|gauss|xs)\(N->rng\)", cuerpo)
+    if resto:
+        raise SystemExit(f"sync: quedan sorteos sin reescribir en run(): {resto}")
+    fin = "    return 0;\n}\n\nvoid seed("
+    if out.count(fin) != 1:
+        raise SystemExit("sync: no encuentro el final de run()")
+    out = out.replace(fin, "    N->rng[1]++;   /* una presentación más (azar por contador) */\n    return 0;\n}\n\nvoid seed(")
+    out = re.sub(r"void seed\(Net \*N, uint64_t s\) \{.*?\n\}", "void seed(Net *N, uint64_t s) { N->rng[0] = s; N->rng[1] = 0; }", out, flags=re.S)
+    return "/* DERIVADO de _core.c por nucleo/sync.py (azar por contador). No editar a mano. */\n" + out
 
 
 def build_rust():

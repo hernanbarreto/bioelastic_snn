@@ -183,6 +183,98 @@ fn sigm(x: f32) -> f32 {
     1.0 / (1.0 + (-x).exp())
 }
 
+/// Fuente de azar de una presentación. Cada sorteo dice para qué es (entrada j, ráfaga o ruido
+/// de la neurona i de la capa l, en el paso t): con xorshift el contexto se ignora y manda el
+/// orden de las llamadas; con el contador el número depende sólo del contexto (paralelizable).
+pub trait Azar {
+    fn entrada(&mut self, t: usize, j: usize) -> f32;
+    fn rafaga(&mut self, t: usize, l: usize, i: usize) -> f32;
+    fn ruido(&mut self, t: usize, l: usize, i: usize) -> f32;
+}
+
+/// El generador original del núcleo de dendritas (xorshift128+ secuencial).
+pub struct Xorshift<'a>(pub &'a mut [u64; 2]);
+impl Azar for Xorshift<'_> {
+    #[inline(always)]
+    fn entrada(&mut self, _t: usize, _j: usize) -> f32 {
+        unif(self.0)
+    }
+    #[inline(always)]
+    fn rafaga(&mut self, _t: usize, _l: usize, _i: usize) -> f32 {
+        unif(self.0)
+    }
+    #[inline(always)]
+    fn ruido(&mut self, _t: usize, _l: usize, _i: usize) -> f32 {
+        gauss(self.0)
+    }
+}
+
+pub use philox::Contador;
+
+/// Azar por contador: Philox4x32-10 (Salmon et al. 2011, Random123; el de cuRAND y JAX).
+pub mod philox {
+    const M0: u32 = 0xD251_1F53;
+    const M1: u32 = 0xCD9E_8D57;
+    const W0: u32 = 0x9E37_79B9;
+    const W1: u32 = 0xBB67_AE85;
+    pub const ENTRADA: u32 = 1;
+    pub const RAFAGA: u32 = 2;
+    pub const RUIDO: u32 = 3;
+
+    #[inline(always)]
+    fn mulhilo(a: u32, b: u32) -> (u32, u32) {
+        let p = a as u64 * b as u64;
+        ((p >> 32) as u32, p as u32)
+    }
+    /// Philox4x32 con 10 rondas.
+    #[inline(always)]
+    pub fn philox4x32_10(mut c: [u32; 4], mut k: [u32; 2]) -> [u32; 4] {
+        for r in 0..10 {
+            if r > 0 {
+                k[0] = k[0].wrapping_add(W0);
+                k[1] = k[1].wrapping_add(W1);
+            }
+            let (h0, l0) = mulhilo(M0, c[0]);
+            let (h1, l1) = mulhilo(M1, c[2]);
+            c = [h1 ^ c[1] ^ k[0], l1, h0 ^ c[3] ^ k[1], l0];
+        }
+        c
+    }
+    #[inline(always)]
+    pub fn u01(w: u32) -> f32 {
+        (w >> 8) as f32 * (1.0 / 16_777_216.0)
+    }
+
+    /// clave = semilla (64 bits); contador = (índice, paso, flujo | capa << 8, presentación).
+    pub struct Contador {
+        pub clave: u64,
+        pub presentacion: u64,
+    }
+    impl Contador {
+        #[inline(always)]
+        pub fn bloque(&self, t: usize, flujo: u32, i: usize) -> [u32; 4] {
+            let c = [i as u32, t as u32, flujo, self.presentacion as u32];
+            let k = [self.clave as u32, (self.clave >> 32) as u32 ^ (self.presentacion >> 32) as u32];
+            philox4x32_10(c, k)
+        }
+    }
+    impl super::Azar for Contador {
+        #[inline(always)]
+        fn entrada(&mut self, t: usize, j: usize) -> f32 {
+            u01(self.bloque(t, ENTRADA, j)[0])
+        }
+        #[inline(always)]
+        fn rafaga(&mut self, t: usize, l: usize, i: usize) -> f32 {
+            u01(self.bloque(t, RAFAGA | (l as u32) << 8, i)[0])
+        }
+        #[inline(always)]
+        fn ruido(&mut self, t: usize, l: usize, i: usize) -> f32 {
+            let w = self.bloque(t, RUIDO | (l as u32) << 8, i);
+            (u01(w[0]) + u01(w[1]) + u01(w[2]) + u01(w[3]) - 2.0) * 1.7320508
+        }
+    }
+}
+
 /// Memoria de trabajo de una presentación (en C eran arrays estáticos de MAXL x MAXN). Se
 /// reutiliza entre llamadas del mismo hilo (como los estáticos del C, que tampoco se limpian:
 /// `isb` sólo se lee en los eventos del paso, que lo escriben antes).
@@ -196,7 +288,7 @@ struct Scratch {
 }
 
 /// Una presentación de T pasos. Devuelve 0, o el mismo código de error que el C.
-pub fn run_layers(ly: &mut [Layer], p: &Params, rng: &mut [u64; 2], x: &[f32], label: i32, classes: i32, learn: bool) -> i32 {
+pub fn run_layers<A: Azar>(ly: &mut [Layer], p: &Params, rng: &mut A, x: &[f32], label: i32, classes: i32, learn: bool) -> i32 {
     let ll = ly.len() - 1;
     let dm = (-1.0f32 / p.tau_m).exp();
     let dp = (-1.0f32 / p.tau_pre).exp();
@@ -253,7 +345,7 @@ thread_local! {
 }
 
 #[allow(clippy::too_many_arguments)]
-fn steps(ly: &mut [Layer], p: &Params, rng: &mut [u64; 2], x: &[f32], label: i32, ll: usize, per: i32, s: &mut Scratch,
+fn steps<A: Azar>(ly: &mut [Layer], p: &Params, rng: &mut A, x: &[f32], label: i32, ll: usize, per: i32, s: &mut Scratch,
          k: (f32, f32, f32, f32, f32, f32, f32), learn: bool) -> i32 {
     let (dm, dp, da, de, dth, lpb, kx) = k;
     let tgt_of = |i: usize| if per > 0 && (i as i32) / per == label { p.r_hi } else { p.r_lo };
@@ -262,7 +354,7 @@ fn steps(ly: &mut [Layer], p: &Params, rng: &mut [u64; 2], x: &[f32], label: i32
         // 1. entrada de Poisson
         s.ev[0].clear();
         for (j, &xj) in x.iter().enumerate() {
-            if xj > 0.0 && unif(rng) < p.rate_in * xj {
+            if xj > 0.0 && rng.entrada(t, j) < p.rate_in * xj {
                 s.ev[0].push(j);
                 s.isb[0][j] = 0.0;
             }
@@ -304,7 +396,7 @@ fn steps(ly: &mut [Layer], p: &Params, rng: &mut [u64; 2], x: &[f32], label: i32
                     cur += p.g_soma * (tgt_of(i) - er[i]) / p.r_hi;
                 }
                 if p.noise > 0.0 {
-                    cur += p.noise * gauss(rng);
+                    cur += p.noise * rng.ruido(t, l, i);
                 }
                 vm[i] = vm[i] * dm + cur;
                 if vm[i] >= 1.0 + thr[i] {
@@ -327,8 +419,8 @@ fn steps(ly: &mut [Layer], p: &Params, rng: &mut [u64; 2], x: &[f32], label: i32
                     let b = if p.graded > 0 {
                         let kp = p.graded as f32 * pr;
                         let f = kp.floor();
-                        (f + if unif(rng) < kp - f { 1.0 } else { 0.0 }) / p.graded as f32
-                    } else if pr > 0.0 && unif(rng) < pr {
+                        (f + if rng.rafaga(t, l, i) < kp - f { 1.0 } else { 0.0 }) / p.graded as f32
+                    } else if pr > 0.0 && rng.rafaga(t, l, i) < pr {
                         1.0
                     } else {
                         0.0
@@ -517,8 +609,22 @@ unsafe fn slice<'a, T>(pp: *mut *mut T, l: usize, n: usize) -> Option<&'a mut [T
 /// por neurona de cada capa con n[l] floats; WT[l] con U[l-1] x U[l]; YT[l] y ST[l] (l = 1..L-1)
 /// con U[l+1] x U[l]; los registros, si están, con T x n[l]; `x` con n[0] floats. Ningún array
 /// comparte memoria con otro.
+/// Azar por contador (Philox): `rng[0]` es la clave y `rng[1]` cuenta las presentaciones.
 #[no_mangle]
 pub unsafe extern "C" fn run(net: *mut Net, x: *const f32, label: c_int, classes: c_int, learn: c_int) -> c_int {
+    run_con(net, x, label, classes, learn, true)
+}
+
+/// El azar original (xorshift secuencial): para verificar el puerto contra el C de dendritas.
+///
+/// # Safety
+/// Como `run`.
+#[no_mangle]
+pub unsafe extern "C" fn run_xorshift(net: *mut Net, x: *const f32, label: c_int, classes: c_int, learn: c_int) -> c_int {
+    run_con(net, x, label, classes, learn, false)
+}
+
+unsafe fn run_con(net: *mut Net, x: *const f32, label: c_int, classes: c_int, learn: c_int, contador: bool) -> c_int {
     let nt = &mut *net;
     if nt.l < 0 || nt.l as usize >= MAXL {
         return -1;
@@ -607,16 +713,33 @@ pub unsafe extern "C" fn run(net: *mut Net, x: *const f32, label: c_int, classes
         learn_from: nt.learn_from.max(0) as usize,
     };
     let xs = std::slice::from_raw_parts(x, nn[0] as usize);
-    let mut rng = nt.rng;
-    let r = run_layers(&mut ly, &p, &mut rng, xs, label, classes, learn != 0);
-    nt.rng = rng;
-    r
+    if contador {
+        let mut az = Contador { clave: nt.rng[0], presentacion: nt.rng[1] };
+        let r = run_layers(&mut ly, &p, &mut az, xs, label, classes, learn != 0);
+        if r == 0 {
+            nt.rng[1] = nt.rng[1].wrapping_add(1);
+        }
+        r
+    } else {
+        let mut rng = nt.rng;
+        let r = run_layers(&mut ly, &p, &mut Xorshift(&mut rng), xs, label, classes, learn != 0);
+        nt.rng = rng;
+        r
+    }
+}
+
+/// # Safety
+/// `net` apunta a un `Net` válido.
+/// Azar por contador: la clave es la semilla y el contador de presentaciones vuelve a 0.
+#[no_mangle]
+pub unsafe extern "C" fn seed(net: *mut Net, s: u64) {
+    (*net).rng = [s, 0];
 }
 
 /// # Safety
 /// `net` apunta a un `Net` válido.
 #[no_mangle]
-pub unsafe extern "C" fn seed(net: *mut Net, s: u64) {
+pub unsafe extern "C" fn seed_xorshift(net: *mut Net, s: u64) {
     let nt = &mut *net;
     nt.rng = [s.wrapping_mul(0x9E37_79B9_7F4A_7C15).wrapping_add(1), (s.wrapping_add(7)).wrapping_mul(0xBF58_476D_1CE4_E5B9).wrapping_add(3)];
     for _ in 0..20 {

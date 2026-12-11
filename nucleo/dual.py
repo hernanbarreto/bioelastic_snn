@@ -1,10 +1,13 @@
 """Bibliotecas del núcleo y comparación bit a bit en cada llamada.
 
 Bibliotecas (todas con la misma API C: run, seed):
-  c-fast   el C como lo compila net.py de dendritas (-O3 -march=native -ffast-math)
-  c        el C en IEEE estricto (-O3 -march=native -ffp-contract=off): la referencia exacta
-  rust     el puerto (nucleo/target/release/libnucleo_dendritas.so)
-  dual     ejecuta c y rust sobre copias idénticas del estado y compara todo bit a bit
+  c-fast       el C de dendritas como lo compila su net.py (-O3 -march=native -ffast-math)
+  c            el C de dendritas en IEEE estricto (-O3 -march=native -ffp-contract=off)
+  c-contador   el mismo C estricto con el azar por contador (_core_contador.c, derivado por sync.py)
+  rust         el puerto, azar por contador (símbolos run/seed: lo que cargará net.py)
+  rust-xorshift  el puerto con el azar original (run_xorshift/seed_xorshift)
+  dual-xorshift  c contra rust-xorshift; dual-contador: c-contador contra rust. Cada llamada
+               corre las dos sobre copias idénticas del estado y compara todo bit a bit.
 
 Uso con el envoltorio de dendritas: reemplazar `net._load` por `lambda: cargar(modo)`.
 """
@@ -20,6 +23,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 CORE = HERE / "ref" / "dendritas" / "_core.c"
+CORE_CTR = HERE / "ref" / "dendritas" / "_core_contador.c"
 RUST_SO = HERE / "target" / "release" / "libnucleo_dendritas.so"
 FLAGS = {"c-fast": ["-O3", "-march=native", "-ffast-math"],
          "c": ["-O3", "-march=native", "-ffp-contract=off"],
@@ -31,15 +35,16 @@ RUST_V3_SO = HERE / "target-v3" / "release" / "libnucleo_dendritas.so"
 COMPARACIONES = {"run": 0, "seed": 0}
 
 
-def _compile_c(modo):
-    src = CORE.read_bytes()
+def _compile_c(modo, core=None):
+    core = core or CORE
+    src = core.read_bytes()
     tag = hashlib.sha1(src + " ".join(FLAGS[modo]).encode()).hexdigest()[:12]
     out = HERE / "build"
     out.mkdir(exist_ok=True)
-    so = out / f"core_{modo}_{tag}.so"
+    so = out / f"{core.stem}_{modo}_{tag}.so"
     if not so.exists():
         tmp = so.with_suffix(f".{os.getpid()}.so")
-        subprocess.check_call(["nice", "-n", "19", "gcc", *FLAGS[modo], "-shared", "-fPIC", str(CORE), "-o", str(tmp), "-lm"])
+        subprocess.check_call(["nice", "-n", "19", "gcc", *FLAGS[modo], "-shared", "-fPIC", str(core), "-o", str(tmp), "-lm"])
         tmp.replace(so)
     return str(so)
 
@@ -59,12 +64,20 @@ def _rust_v3():
     return str(RUST_V3_SO)
 
 
-def _cdll(path):
-    lib = C.CDLL(path)
-    lib.run.restype = C.c_int
-    lib.run.argtypes = [C.c_void_p, C.POINTER(C.c_float), C.c_int, C.c_int, C.c_int]
-    lib.seed.argtypes = [C.c_void_p, C.c_uint64]
-    return lib
+class _Lib:
+    """run/seed de una biblioteca (con sufijo opcional: run_xorshift, seed_xorshift)."""
+
+    def __init__(self, path, sufijo=""):
+        self.cdll = C.CDLL(path)
+        self.run = getattr(self.cdll, "run" + sufijo)
+        self.run.restype = C.c_int
+        self.run.argtypes = [C.c_void_p, C.POINTER(C.c_float), C.c_int, C.c_int, C.c_int]
+        self.seed = getattr(self.cdll, "seed" + sufijo)
+        self.seed.argtypes = [C.c_void_p, C.c_uint64]
+
+
+def _cdll(path, sufijo=""):
+    return _Lib(path, sufijo)
 
 
 def _arrays(s):
@@ -99,9 +112,13 @@ def _arrays(s):
 class Dual:
     """Corre C estricto y Rust sobre el mismo estado; deja en el estado el resultado (igual)."""
 
-    def __init__(self):
-        self.c = _cdll(_compile_c("c"))
-        self.r = _cdll(_rust())
+    def __init__(self, azar="contador"):
+        if azar == "contador":
+            self.c = _cdll(_compile_c("c", CORE_CTR))
+            self.r = _cdll(_rust())
+        else:
+            self.c = _cdll(_compile_c("c"))
+            self.r = _cdll(_rust(), "_xorshift")
 
     def seed(self, ref, s):
         st = ref._obj
@@ -138,10 +155,16 @@ class Dual:
 
 
 def cargar(modo):
-    if modo == "dual":
-        return Dual()
+    if modo.startswith("dual"):
+        return Dual(modo.split("-", 1)[1] if "-" in modo else "contador")
     if modo == "rust":
         return _cdll(_rust())
+    if modo == "rust-xorshift":
+        return _cdll(_rust(), "_xorshift")
     if modo == "rust-v3":
         return _cdll(_rust_v3())
+    if modo == "c-contador":
+        return _cdll(_compile_c("c", CORE_CTR))
+    if modo == "c-contador-v3":
+        return _cdll(_compile_c("c-v3", CORE_CTR))
     return _cdll(_compile_c(modo))

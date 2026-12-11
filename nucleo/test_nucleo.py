@@ -88,3 +88,23 @@ def test_control_negativo_el_comparador_detecta_diferencias():
 
 def test_hubo_comparaciones():
     assert os.environ.get("NUCLEO_MODO", "dual") != "dual" or dual.COMPARACIONES["run"] > 100
+
+
+def test_contador_reproducible_y_distinto_del_xorshift(azar):
+    """Con el azar por contador, misma semilla da el mismo estado; y el estado no es el del
+    xorshift (si lo fuera, el contador no estaría en uso)."""
+    if azar != "contador":
+        pytest.skip("sólo para el azar por contador")
+    rng = np.random.default_rng(3)
+    xs = [rng.random(12).astype(np.float32) for _ in range(4)]
+
+    def corre(lib):
+        _net._lib, _net._load = lib, (lambda: lib)
+        net = DendriticNet([12, 10, 3], 3, Params(T=30, pop=2, noise=0.05, graded=3), seed=9)
+        for k, x in enumerate(xs):
+            net.step(x, k % 3)
+        return np.concatenate([w.ravel() for w in net.W[1:]] + [c.ravel() for c in net.cnt_e[1:]])
+
+    a, b = corre(dual.cargar("rust")), corre(dual.cargar("rust"))
+    assert a.tobytes() == b.tobytes()
+    assert a.tobytes() != corre(dual.cargar("rust-xorshift")).tobytes()
