@@ -1,0 +1,26 @@
+{
+ "antes_C_fastmath_xorshift": {
+  "acc": [
+   0.745,
+   1.0,
+   0.511,
+   0.967,
+   0.997
+  ],
+  "resueltas": 3,
+  "media": 0.844
+ },
+ "despues_rust_philox": {
+  "acc": [
+   0.767,
+   1.0,
+   0.997,
+   0.989,
+   0.994
+  ],
+  "resueltas": 4,
+  "media": 0.9494
+ },
+ "criterio": "resueltas entre 2 y 4 de 5",
+ "pasa": true
+}

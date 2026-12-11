@@ -1,0 +1,20 @@
+[package]
+name = "nucleo_dendritas"
+version = "0.1.0"
+edition = "2021"
+description = "Núcleo de la neurona de dos compartimentos (puerto a Rust de bioelastic/dendritas/_core.c)"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+# esqueleto del backend CUDA (sin implementar): compila los tipos, no enlaza nada
+cuda = []
+# plasticidad de columnas con control de límites también en release (para medir el unsafe)
+columna_segura = []
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+lto = "fat"
+panic = "abort"

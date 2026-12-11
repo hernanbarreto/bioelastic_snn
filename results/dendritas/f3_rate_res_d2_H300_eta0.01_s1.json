@@ -1,0 +1,30 @@
+{
+ "model": "rate_res",
+ "depth": 2,
+ "seed": 1,
+ "H": 300,
+ "kw": {
+  "eta": 0.01
+ },
+ "n_train": 55000,
+ "train_seconds": 17.8,
+ "val_acc": 0.7422,
+ "probe": [
+  0.817,
+  0.8152
+ ],
+ "dW_rel": [
+  0.0,
+  0.0,
+  1.8869903087615967
+ ],
+ "align_bp_first_half": [
+  0.0058,
+  0.0381
+ ],
+ "align_bp_second_half": [
+  -0.002,
+  -0.0126
+ ],
+ "seconds": 19.0
+}

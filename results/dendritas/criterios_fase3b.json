@@ -1,0 +1,19 @@
+{
+ "fecha": "2026-12-11, antes de medir la regla de ráfagas en estas tareas",
+ "motivo": "Fashion con una pasada no discrimina: bp no gana con la profundidad (semilla 0: sonda 86.4 / 86.4 / 86.2). Se fija el criterio en tareas donde bp sí gana con 3 capas.",
+ "tarea_par8": {
+  "definicion": "paridad de 8 bits, cada bit por dos líneas; flujo online de 200000 ejemplos al azar; 8 unidades por capa oculta; evaluación en 1000 ejemplos",
+  "bp_medido": "d1 0.499 ± 0.017 (5/5 en azar); d2 0.824; d3 0.739 ± 0.21 (3/5 resueltas). Ganancia de bp G = d3 - d1 = 0.240",
+  "modelos": ["spk pop=1", "spk pop=16 noise=0.05", "rate (valor esperado de la regla)", "fa (límite lineal)"],
+  "constantes": "spikes: eta = eta_out = 2e-3, T = 100, rate_in 0.3; tasas: eta 0.1. Sin ajuste por tarea.",
+  "reservorios": "la misma arquitectura con ocultas fijas (res d3) y una sola capa de 24 unidades (wide)",
+  "exito": [
+   "R = (media d3 - media d1) / G >= 0.5 (recupera al menos la mitad de la ganancia de bp)",
+   "d3 > d1 en al menos tantas semillas como bp (3 de 5)",
+   "media d3 > media de cada reservorio del mismo tamaño por más que el desvío entre semillas",
+   "no depende de un punto aislado: se cumple con eta x0.5 y x2 en al menos uno de los dos"
+  ],
+  "fracaso": "cualquiera de los anteriores falla; el entregable es la causa medida"
+ },
+ "credito": "correlación entre desviación de ráfagas medida e ideal por capa, Fashion 3 capas de 100 unidades, 5000 ejemplos, ensambles 1/4/16, stp 1/0, T 100/400"
+}

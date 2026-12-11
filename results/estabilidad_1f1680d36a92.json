@@ -5,7 +5,7 @@
   "rapido": {
    "commit": "1f1680d36a92",
    "modo": "rapido",
-   "fecha": "2026-12-09 08:39:36",
+   "fecha": "2026-12-10 23:22:14",
    "particion": "validación",
    "semillas": [
     0,
@@ -181,6 +181,102 @@
      "particion": "validación",
      "veredicto": {
       "estable": true,
+      "fallas": []
+     }
+    },
+    {
+     "id": "sin_etiquetas",
+     "area": "percepción",
+     "que_mide": "aprendizaje sin etiquetas: la red depth2 de L3 nombra 3 imágenes por dígito y después observa 2000 sin etiqueta (Cortex.observe: STDP, rasgos nuevos, media de las lecturas centradas y repaso); exactitud de la decisión en 1000 imágenes de validación (train[:10000], que no se usa para nada más); `ganancia` = lo que sumó observar respecto de sólo las anclas, y `val_antes` el orden inverso (observar y después nombrar)",
+     "referencia": "propia: exp_posterior.py orden (proyección 0.577 nombrando antes de observar sin el repaso, 0.697 con el repaso al observar; README)",
+     "principal": "val",
+     "semillas": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "metricas": {
+      "val": {
+       "media": 0.719,
+       "desvio": 0.04544777222262935,
+       "min": 0.645,
+       "max": 0.762,
+       "por_semilla": {
+        "0": 0.645,
+        "1": 0.731,
+        "2": 0.711,
+        "3": 0.746,
+        "4": 0.762
+       },
+       "menor_es_mejor": false
+      },
+      "val_anclas": {
+       "media": 0.6098,
+       "desvio": 0.028119388329051566,
+       "min": 0.579,
+       "max": 0.64,
+       "por_semilla": {
+        "0": 0.579,
+        "1": 0.584,
+        "2": 0.635,
+        "3": 0.64,
+        "4": 0.611
+       },
+       "menor_es_mejor": false
+      },
+      "ganancia": {
+       "media": 0.1092,
+       "desvio": 0.039226266709948325,
+       "min": 0.06600000000000006,
+       "max": 0.15100000000000002,
+       "por_semilla": {
+        "0": 0.06600000000000006,
+        "1": 0.14700000000000002,
+        "2": 0.07599999999999996,
+        "3": 0.10599999999999998,
+        "4": 0.15100000000000002
+       },
+       "menor_es_mejor": false
+      },
+      "val_antes": {
+       "media": 0.7101999999999999,
+       "desvio": 0.016346253393362053,
+       "min": 0.688,
+       "max": 0.73,
+       "por_semilla": {
+        "0": 0.688,
+        "1": 0.705,
+        "2": 0.722,
+        "3": 0.706,
+        "4": 0.73
+       },
+       "menor_es_mejor": false
+      },
+      "neuronas": {
+       "media": 268.8,
+       "desvio": 8.700574693662482,
+       "min": 254.0,
+       "max": 276.0,
+       "por_semilla": {
+        "0": 271.0,
+        "1": 274.0,
+        "2": 269.0,
+        "3": 276.0,
+        "4": 254.0
+       },
+       "menor_es_mejor": false
+      }
+     },
+     "ventanas": {},
+     "costo": {
+      "min_por_semilla": 0.30594757556915286,
+      "min_total": 1.5297378778457642
+     },
+     "particion": "validación",
+     "veredicto": {
+      "estable": null,
       "fallas": []
      }
     },
@@ -1925,10 +2021,537 @@
      }
     }
    ],
-   "criterios": "estabilidad_criterios.json (aprobado el 2026-12-08 por el coordinador, con la autorización de Hernán, sobre la línea de base e4d47b2 (rápido, 5 semillas))",
+   "criterios": "estabilidad_criterios.json (aprobado el 2026-12-08 sobre la línea de base e4d47b2 (rápido, 5 semillas))",
    "faltan": [],
    "incompletas": [],
-   "costo_total_min": 95.75684740146
+   "costo_total_min": 97.28658527930577
+  },
+  "completo": {
+   "commit": "1f1680d36a92",
+   "modo": "completo",
+   "fecha": "2026-12-10 23:35:21",
+   "particion": "validación",
+   "semillas": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "pruebas": [
+    {
+     "id": "olvido_cambio_etiqueta",
+     "area": "memoria y olvido",
+     "que_mide": "cambio de etiqueta 10<->12 después de 3000 pasos; exactitud con la etiqueta nueva a los 200 pasos y al final, y vecinos intactos",
+     "referencia": "main f11val (validación): 0.88-0.915 al final; con escritura sólo ante error, 0.68-0.78",
+     "principal": "full_swapped_end",
+     "semillas": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "metricas": {
+      "full_swapped_mid": {
+       "media": 0.048,
+       "desvio": 0.014404860290887934,
+       "min": 0.025,
+       "max": 0.065,
+       "por_semilla": {
+        "0": 0.049999999999999996,
+        "1": 0.025,
+        "2": 0.065,
+        "3": 0.05,
+        "4": 0.05
+       },
+       "menor_es_mejor": false
+      },
+      "full_swapped_end": {
+       "media": 0.833,
+       "desvio": 0.11579075956223797,
+       "min": 0.635,
+       "max": 0.935,
+       "por_semilla": {
+        "0": 0.635,
+        "1": 0.935,
+        "2": 0.88,
+        "3": 0.875,
+        "4": 0.8400000000000001
+       },
+       "menor_es_mejor": false
+      },
+      "full_kept_end": {
+       "media": 0.952,
+       "desvio": 0.013509256086106272,
+       "min": 0.935,
+       "max": 0.97,
+       "por_semilla": {
+        "0": 0.945,
+        "1": 0.95,
+        "2": 0.935,
+        "3": 0.96,
+        "4": 0.97
+       },
+       "menor_es_mejor": false
+      },
+      "full_kept_drop": {
+       "media": -0.004999999999999982,
+       "desvio": 0.0050000000000000044,
+       "min": -0.010000000000000009,
+       "max": 5.551115123125783e-17,
+       "por_semilla": {
+        "0": 5.551115123125783e-17,
+        "1": -0.009999999999999953,
+        "2": 0.0,
+        "3": -0.0050000000000000044,
+        "4": -0.010000000000000009
+       },
+       "menor_es_mejor": true
+      },
+      "neuronas": {
+       "media": 2000.0,
+       "desvio": 0.0,
+       "min": 2000.0,
+       "max": 2000.0,
+       "por_semilla": {
+        "0": 2000.0,
+        "1": 2000.0,
+        "2": 2000.0,
+        "3": 2000.0,
+        "4": 2000.0
+       },
+       "menor_es_mejor": false
+      }
+     },
+     "ventanas": {
+      "que": "acierto en línea después del cambio, ventanas de 250",
+      "finales": {
+       "0": 0.796,
+       "1": 0.948,
+       "2": 0.88,
+       "3": 0.932,
+       "4": 0.932
+      },
+      "deterioro": {
+       "0": 0.008000000000000007,
+       "1": 0.0,
+       "2": 0.0,
+       "3": 0.0,
+       "4": 0.0119999999999999
+      },
+      "deterioro_max": 0.0119999999999999,
+      "deterioro_media": 0.003999999999999981,
+      "ultimas3": {
+       "0": [
+        0.776,
+        0.804,
+        0.796
+       ],
+       "1": [
+        0.768,
+        0.924,
+        0.948
+       ],
+       "2": [
+        0.772,
+        0.812,
+        0.88
+       ],
+       "3": [
+        0.804,
+        0.904,
+        0.932
+       ],
+       "4": [
+        0.796,
+        0.944,
+        0.932
+       ]
+      }
+     },
+     "costo": {
+      "min_por_semilla": 0.7509351571400961,
+      "min_total": 3.75467578570048
+     },
+     "particion": "validación",
+     "veredicto": {
+      "estable": null,
+      "fallas": []
+     }
+    },
+    {
+     "id": "split_cifar10_M200",
+     "area": "memoria y olvido",
+     "que_mide": "Split-CIFAR-10 por clases (5 tareas de 2), una pasada, almacén de 200 imágenes; exactitud final (validación: el 10 % final de train por clase) y olvido",
+     "referencia": "ER-ACE 42.6 ± 0.7 %, ER 26.7 ± 1.0 % con M=200 (Caccia et al. 2022, tabla 1, ResNet-18 con backprop); README/continuo5: la red 0.30-0.31 en test",
+     "principal": "acc",
+     "semillas": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "metricas": {
+      "acc": {
+       "media": 0.37228,
+       "desvio": 0.0072740635136077855,
+       "min": 0.363,
+       "max": 0.383,
+       "por_semilla": {
+        "0": 0.3714,
+        "1": 0.3698,
+        "2": 0.363,
+        "3": 0.3742,
+        "4": 0.383
+       },
+       "menor_es_mejor": false
+      },
+      "forgetting": {
+       "media": 0.39775,
+       "desvio": 0.016849517797254576,
+       "min": 0.38125,
+       "max": 0.4262499999999999,
+       "por_semilla": {
+        "0": 0.38125,
+        "1": 0.4262499999999999,
+        "2": 0.395,
+        "3": 0.39375000000000004,
+        "4": 0.3925
+       },
+       "menor_es_mejor": true
+      },
+      "learn_acc": {
+       "media": 0.6894,
+       "desvio": 0.017386776584519637,
+       "min": 0.667,
+       "max": 0.7150000000000001,
+       "por_semilla": {
+        "0": 0.685,
+        "1": 0.7150000000000001,
+        "2": 0.667,
+        "3": 0.694,
+        "4": 0.686
+       },
+       "menor_es_mejor": false
+      },
+      "slow_acc": {
+       "media": 0.37092,
+       "desvio": 0.011068513902055696,
+       "min": 0.3638,
+       "max": 0.3904,
+       "por_semilla": {
+        "0": 0.3684,
+        "1": 0.3638,
+        "2": 0.3644,
+        "3": 0.3676,
+        "4": 0.3904
+       },
+       "menor_es_mejor": false
+      },
+      "fast_acc": {
+       "media": 0.19316,
+       "desvio": 0.01563675158081115,
+       "min": 0.1762,
+       "max": 0.2102,
+       "por_semilla": {
+        "0": 0.1762,
+        "1": 0.2102,
+        "2": 0.1772,
+        "3": 0.198,
+        "4": 0.2042
+       },
+       "menor_es_mejor": false
+      }
+     },
+     "ventanas": {},
+     "costo": {
+      "min_por_semilla": 7.168729617595672,
+      "min_total": 35.843648087978366
+     },
+     "particion": "validación",
+     "veredicto": {
+      "estable": null,
+      "fallas": []
+     }
+    },
+    {
+     "id": "thinker_matriz_bloques",
+     "area": "razonamiento (Thinker)",
+     "que_mide": "C0-C6 multitarea (bloques), casos nunca vistos, todo congelado; peor caso de los 12",
+     "referencia": "propia (sin referencia externa): orquesta3, «todo» encendido, daba 1.00 en los 12 casos con las semillas 0-5 en inverso y 0-2 en mezclada y bloques (results/orq3_b.parts.json)",
+     "principal": "peor",
+     "semillas": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "metricas": {
+      "peor": {
+       "media": 1.0,
+       "desvio": 0.0,
+       "min": 1.0,
+       "max": 1.0,
+       "por_semilla": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0
+       },
+       "menor_es_mejor": false
+      },
+      "media": {
+       "media": 1.0,
+       "desvio": 0.0,
+       "min": 1.0,
+       "max": 1.0,
+       "por_semilla": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0
+       },
+       "menor_es_mejor": false
+      },
+      "casos_bajo_0.95": {
+       "media": 0.0,
+       "desvio": 0.0,
+       "min": 0.0,
+       "max": 0.0,
+       "por_semilla": {
+        "0": 0.0,
+        "1": 0.0,
+        "2": 0.0,
+        "3": 0.0,
+        "4": 0.0
+       },
+       "menor_es_mejor": true
+      },
+      "ms_por_episodio": {
+       "media": 4.050007113794239,
+       "desvio": 0.35732271118660947,
+       "min": 3.4411796142386835,
+       "max": 4.334704729794239,
+       "por_semilla": {
+        "0": 4.0342908643621405,
+        "1": 4.242287789711934,
+        "2": 4.334704729794239,
+        "3": 4.197572570864197,
+        "4": 3.4411796142386835
+       },
+       "menor_es_mejor": true
+      },
+      "caso C0 f(x), todos los x": {
+       "media": 1.0,
+       "desvio": 0.0,
+       "min": 1.0,
+       "max": 1.0,
+       "por_semilla": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0
+       },
+       "menor_es_mejor": false
+      },
+      "caso C1 v nunca compuesto, 1-2 saltos": {
+       "media": 1.0,
+       "desvio": 0.0,
+       "min": 1.0,
+       "max": 1.0,
+       "por_semilla": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0
+       },
+       "menor_es_mejor": false
+      },
+      "caso C1 v nunca compuesto, 3-4 saltos": {
+       "media": 1.0,
+       "desvio": 0.0,
+       "min": 1.0,
+       "max": 1.0,
+       "por_semilla": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0
+       },
+       "menor_es_mejor": false
+      },
+      "caso C2 x nunca compuesto": {
+       "media": 1.0,
+       "desvio": 0.0,
+       "min": 1.0,
+       "max": 1.0,
+       "por_semilla": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0
+       },
+       "menor_es_mejor": false
+      },
+      "caso C3 5-8 saltos": {
+       "media": 1.0,
+       "desvio": 0.0,
+       "min": 1.0,
+       "max": 1.0,
+       "por_semilla": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0
+       },
+       "menor_es_mejor": false
+      },
+      "caso C3 5-8 saltos, 16 distractores + 8 ruidos": {
+       "media": 1.0,
+       "desvio": 0.0,
+       "min": 1.0,
+       "max": 1.0,
+       "por_semilla": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0
+       },
+       "menor_es_mejor": false
+      },
+      "caso C3 3 saltos, orden reverso": {
+       "media": 1.0,
+       "desvio": 0.0,
+       "min": 1.0,
+       "max": 1.0,
+       "por_semilla": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0
+       },
+       "menor_es_mejor": false
+      },
+      "caso C3 3 saltos, hecho corregido": {
+       "media": 1.0,
+       "desvio": 0.0,
+       "min": 1.0,
+       "max": 1.0,
+       "por_semilla": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0
+       },
+       "menor_es_mejor": false
+      },
+      "caso C3 3 saltos, distractores que apuntan a la cadena": {
+       "media": 1.0,
+       "desvio": 0.0,
+       "min": 1.0,
+       "max": 1.0,
+       "por_semilla": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0
+       },
+       "menor_es_mejor": false
+      },
+      "caso C4 x nunca compuesto": {
+       "media": 1.0,
+       "desvio": 0.0,
+       "min": 1.0,
+       "max": 1.0,
+       "por_semilla": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0
+       },
+       "menor_es_mejor": false
+      },
+      "caso C5 orden de 8, distancia >= 4": {
+       "media": 1.0,
+       "desvio": 0.0,
+       "min": 1.0,
+       "max": 1.0,
+       "por_semilla": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0
+       },
+       "menor_es_mejor": false
+      },
+      "caso C6 5 eventos": {
+       "media": 1.0,
+       "desvio": 0.0,
+       "min": 1.0,
+       "max": 1.0,
+       "por_semilla": {
+        "0": 1.0,
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0
+       },
+       "menor_es_mejor": false
+      }
+     },
+     "ventanas": {},
+     "costo": {
+      "min_por_semilla": 1.3138715807596844,
+      "min_total": 6.569357903798421
+     },
+     "particion": "validación",
+     "veredicto": {
+      "estable": null,
+      "fallas": []
+     }
+    }
+   ],
+   "criterios": null,
+   "faltan": [
+    "vision_fashion",
+    "vision_mnist",
+    "vision_cifar10_d3",
+    "sin_etiquetas",
+    "olvido_CD",
+    "olvido_chainF",
+    "olvido_renombre",
+    "split_fashion",
+    "flujo_continuo",
+    "anclas_L3_k3",
+    "suma_mnist_27500",
+    "suma_mnist_N2",
+    "thinker_matriz_inverso",
+    "thinker_matriz_mezclada",
+    "thinker_bateria",
+    "harlow",
+    "mini_scan",
+    "scan_p1",
+    "mlc",
+    "texto"
+   ],
+   "incompletas": [],
+   "costo_total_min": 46.16768177747727
   }
  }
 }

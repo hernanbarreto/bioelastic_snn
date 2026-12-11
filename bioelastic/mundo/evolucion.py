@@ -1,5 +1,5 @@
 """Fase 4: dos lazos anidados. En vida aprende la red (pesos); entre vidas evoluciona el genoma
-(impulsos y reglas, nunca pesos).
+(impulsos y reglas, nunca pesos). La corrida larga se lanza con experiments/lanzar_fase4.sh.
 
 Reproducción: cuando la energía de un agente supera su umbral genético, el mundo copia su genoma
 con mutación y cobra el costo; el hijo nace con pesos al azar. La selección actúa sólo sobre el

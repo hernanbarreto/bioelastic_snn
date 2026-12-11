@@ -2329,7 +2329,7 @@ def phase_f12val5(a, data):
     (la red base de main con Cortex.GAIN_LR = 0 es la de d48dba9 para enseñanzas duras: los
     golden net, cortex_deep y cortex_wide no cambiaron entre d48dba9 y ef6666b).
     Split-CIFAR-10 sale de exp_split_cifar.py run cifar10 --models c2 --split val
-    --seeds 10 11 12 13 14 --tag @fiab. Regla de Hernán, fijada antes de medir; se adopta si:
+    --seeds 10 11 12 13 14 --tag @fiab. Regla fijada antes de medir; se adopta si:
       (1) Split-CIFAR-10, con M = 200 y con M = 1000: conjunto >= lento solo (misma corrida);
       (2) cambio de etiqueta y renombre (cambiadas a los 200 pasos y al final, vecinas al
           final), Split-MNIST y Split-Fashion (exactitud final), chainF y CD (todas): la media

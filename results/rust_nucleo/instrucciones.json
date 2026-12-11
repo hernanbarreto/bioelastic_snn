@@ -1,0 +1,45 @@
+{
+ "nota": "instrucciones por paso (1 ms) dentro de run(), callgrind, bibliotecas AVX2",
+ "resumen": {
+  "fashion_784-300-10": {
+   "instr_por_paso": {
+    "c-fast-v3": 87360.79333333333,
+    "c-contador-v3": 123304.53333333334,
+    "rust-v3": 160711.71333333335
+   },
+   "rust_sobre_c_estricto": 1.3033723009913667
+  },
+  "fashion_d3_784-300x3-10": {
+   "instr_por_paso": {
+    "c-fast-v3": 199653.24333333335,
+    "c-contador-v3": 253965.32,
+    "rust-v3": 348780.55333333334
+   },
+   "rust_sobre_c_estricto": 1.373339294252197
+  },
+  "fashion_pop4_784-100-10": {
+   "instr_por_paso": {
+    "c-fast-v3": 135833.66,
+    "c-contador-v3": 203752.85666666666,
+    "rust-v3": 248763.93333333332
+   },
+   "rust_sobre_c_estricto": 1.2209101624538368
+  },
+  "paridad8_graduada_8-8x3-2": {
+   "instr_por_paso": {
+    "c-fast-v3": 4766.463333333333,
+    "c-contador-v3": 5415.993333333333,
+    "rust-v3": 6564.416666666667
+   },
+   "rust_sobre_c_estricto": 1.2120429739573781
+  },
+  "fb_learn_784-300-300-10": {
+   "instr_por_paso": {
+    "c-fast-v3": 149341.28,
+    "c-contador-v3": 196009.64666666667,
+    "rust-v3": 258311.15666666668
+   },
+   "rust_sobre_c_estricto": 1.3178492031361586
+  }
+ }
+}

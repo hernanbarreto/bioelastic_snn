@@ -15,8 +15,9 @@ Procedimiento (fijado antes de medir):
   2. Semillas 0 y 1 con el parche. Si en las dos todas las métricas dan exactamente lo mismo que
      sin el parche, la prueba no usa el mecanismo (el código es determinista por semilla).
   3. Si no, semillas 2-4 y la comparación de `exp_estabilidad.comparar` (caída media pareada por
-     semilla contra el desvío entre semillas). Cuentan la métrica principal y las que tienen
-     piso en `estabilidad_criterios.json` para esa prueba.
+     semilla contra el desvío entre semillas de main; hasta ceb9208, el mayor de los dos desvíos).
+     Cuentan la métrica principal y las que tienen piso en `estabilidad_criterios.json` para esa
+     prueba (las completas sin piso propio toman el de su par rápido, `PISO_DE`).
      También empeora una prueba si alguna semilla que con main pasa su piso de estabilidad
      (`estabilidad_criterios.json`) deja de pasarlo (agregado tras juicio_falla: la reversión de
      la semilla 0 pasa de 1.3 a 7.3 errores, sobre el piso de 6, y la caída media no superaba el
@@ -115,6 +116,74 @@ def _sin_fiab_simbolo():
     A.VARIANTES[A.DEFECTO] = v                         # gamma = 1: el posterior sin descontar la percepción
 
 
+
+def _arbitro_repaso():
+    """Variante A del árbitro único: arbiter=0.01 en toda red y beta aprende también en el repaso
+    (la corrección de _calibrate): sobre el recuerdo reactivado, los votantes que se pueden evaluar
+    (proyección, el almacén sin ese recuerdo y los lectores locales) con la clase repasada."""
+    import numpy as np
+    from bioelastic.cortex import Cortex
+    _cortex(arbiter=0.01)
+    orig = Cortex._replay_pattern
+
+    def replay_pattern(self, x, c, space, mem=None, j=-1):
+        if self.arbiter > 0.0 and self.beta is not None and mem is not None and j >= 0 and mem.ep is not None:
+            r = self._reactivate(x, space)
+            if r is not None:
+                idx, h, codes = r
+                H = len(self.heads)
+                ev = [(self.heads.index(mem), self._recall_others(mem, j, x), mem.readout.temperature),
+                      (H, self.proj.potentials(idx, h), self.proj.temperature)]
+                k = H + 1
+                for a, X in zip(self.areas, codes):
+                    z = a.potentials(X)
+                    if z is not None:
+                        ev.append((k, z, a.clf.temperature)); k += 1
+                ev = [e for e in ev if e[0] < len(self.beta)]
+                L = np.stack([np.asarray(z, dtype=np.float64) / float(T) for _, z, T in ev])
+                L = L - L.max(axis=1, keepdims=True)
+                L = L - np.log(np.exp(L).sum(axis=1, keepdims=True))
+                b = np.array([self.beta[i] for i, _, _ in ev], dtype=np.float64)
+                V = b @ L; e = np.exp(V - V.max()); pj = e / e.sum()
+                g = L[:, int(c)] - L @ pj
+                for (i, _, _), gi in zip(ev, g):
+                    self.beta[i] = max(float(self.beta[i]) + self.arbiter * float(gi), 0.0)
+        return orig(self, x, c, space, mem, j)
+    Cortex._replay_pattern = replay_pattern
+
+
+def _arbitro_logp():
+    """Variante B: sin árbitro en toda red (arbiter=0) y la decisión combina log-probabilidades
+    de cada votante pesadas por la fiabilidad de _calibrate (V = sum w_i log softmax(z_i / T_i));
+    la creencia sale de V con temperatura 1, como con el árbitro."""
+    import numpy as np
+    from bioelastic.cortex import Cortex
+    _cortex(arbiter=0.0)
+    orig_f, orig_p = Cortex.forward, Cortex._p
+
+    def forward(self, x, explore=False):
+        pred = orig_f(self, x, explore=False)
+        if self.arbiter <= 0.0 and len(self._votes_last) > 1 and self.recall == "off" and self.homeostasis <= 0.0:
+            w = self._w if self._w is not None else np.ones(len(self._votes_last), dtype=np.float32)
+            V = np.zeros(self.C, dtype=np.float64)
+            for wi, (z, T) in zip(w, self._votes_last):
+                a = np.asarray(z, dtype=np.float64) / float(T); a = a - a.max()
+                V += float(wi) * (a - np.log(np.exp(a).sum()))
+            self._V = V.astype(np.float32); self._logp = True
+            pred = int(np.argmax(self._V))
+        else:
+            self._logp = False
+        if explore:
+            pred = int(self.rng.choice(self.C, p=self._p()))
+        self.pred = pred
+        return pred
+
+    def _p(self):
+        if getattr(self, "_logp", False):
+            e = np.exp(self._V - self._V.max()); return e / e.sum()
+        return orig_p(self)
+    Cortex.forward = forward; Cortex.predict = forward; Cortex._p = _p
+
 def _cortex(**kw):
     from bioelastic.cortex import Cortex
     _forzar(Cortex, **kw)
@@ -197,16 +266,26 @@ ABLACIONES = {
     "arbitro_c2": ("(medición, no ablación) c2 con el árbitro de depth2 (arbiter=0.01): ¿sirve un único default "
                    "con árbitro?", "experiments/exp_continual.py:369-372", lambda: _cortex(arbiter=0.01),
                    ["olvido_CD", "olvido_chainF"], ["split_cifar10_M200"]),
+    "arbitro_unico_repaso": ("(medición) un único default: arbiter=0.01 en toda red y beta aprende también en el repaso",
+                             "bioelastic/cortex.py:516-523, 1066-1071, 1472-1490", _arbitro_repaso,
+                             ["sin_etiquetas", "suma_mnist_3000", "olvido_CD", "olvido_chainF", "vision_fashion",
+                              "anclas_L3_k3"], ["split_cifar10_M200"]),
+    "arbitro_unico_logp": ("(medición) un único default: arbiter=0 en toda red y la decisión en log-probabilidades "
+                           "pesadas por _calibrate", "bioelastic/cortex.py:509-527, 709-712", _arbitro_logp,
+                           ["sin_etiquetas", "suma_mnist_3000", "olvido_CD", "olvido_chainF", "vision_fashion",
+                            "anclas_L3_k3"], ["split_cifar10_M200"]),
+    "gate": ("(medición) compuerta de la memoria de trabajo encendida en toda red (Thinker gate=True), camino (A) "
+             "para Harlow", "bioelastic/thinker.py:595 (gate), 1898-1915", lambda: _thinker(gate=True), THK, ["harlow"]),
     "equiparticion": ("prior de equipartición en L3 (posterior.Equipartition)", "bioelastic/posterior.py:713-740",
                       _sin_equiparticion, ["anclas_L3_k3"], []),
     "prev_io": ("respuesta y recompensa previas como entrada (prev_io)", "bioelastic/thinker.py:666-668, 706, 1222-1242",
                 lambda: _thinker(prev_io=False), THK, []),
     "orquesta": ("franjas por consigna (orchestra)", "bioelastic/thinker.py:166, 699-720, 1189",
                  lambda: _thinker(orchestra=False), THK, ["thinker_matriz_bloques"]),
-    "cogmap": ("mapa cognitivo (cogmap)", "bioelastic/thinker.py:680-690", lambda: _thinker(cogmap=False), THK, []),
+    "cogmap": ("mapa cognitivo (cogmap)", "bioelastic/thinker.py:680-690", lambda: _thinker(cogmap=False), THK, ["thinker_matriz_bloques"]),
     "back": ("RETROCEDER y sus señales (back)", "bioelastic/thinker.py:605-625", lambda: _thinker(back=False), THK, []),
     "emit_credit": ("EMITIR tras HABLAR se acredita como DECIR (emit_credit)", "bioelastic/thinker.py:548, 1548",
-                    lambda: _thinker(emit_credit=False), THK, []),
+                    lambda: _thinker(emit_credit=False), THK, ["thinker_matriz_bloques"]),
     "ace": ("ER-ACE local en la proyección (Readout ace=True con active_window)", "bioelastic/cortex.py:357-363; readout.py:91, 252",
             lambda: _readout(ace=False), ["olvido_CD", "olvido_chainF"], []),
     "center": ("lecturas centradas (Cortex center=0.001)", "bioelastic/cortex.py:89-96, 140, 364-370, 1659-1663; readout.py:113-140",
@@ -224,7 +303,7 @@ ABLACIONES = {
     "traj": ("imitación de la trayectoria entera en lo serial (serial traj=True)", "bioelastic/thinker.py:629-631, 786-790, 1016",
              _sin_traj, SER, []),
 }
-EXTRA = {"arbitro_c2"}                            # se corren a pedido (--ablaciones), no en la tanda
+EXTRA = {"gate", "arbitro_c2", "arbitro_unico_repaso", "arbitro_unico_logp"}                            # se corren a pedido (--ablaciones), no en la tanda
 ORDEN = [n for n in ABLACIONES if n not in EXTRA]
 
 
@@ -261,6 +340,9 @@ def _cuentan(X, prueba, modo) -> list:
     return list(dict.fromkeys([p.principal] + list(crit.get("piso", {}))))
 
 
+# pruebas completas sin criterios propios que toman el piso de su par del modo rápido (agregado tras
+# emit_credit: la matriz en bloques, s0, pasa de 1.000 a 0.735 y sin piso nada lo marcaba)
+PISO_DE = {"thinker_matriz_bloques": "thinker_matriz_inverso"}
 SEMILLAS_EXT = tuple(range(5, 20))                  # confirmación en las pruebas baratas
 BARATA_MIN = 0.5                                    # minutos por semilla
 
@@ -269,24 +351,14 @@ def _juzgar(X, base_et, et, modo, prueba, sem) -> dict:
     p = X._por_id()[prueba]
     fa = X.agregar(p, [X.cargar(base_et, modo, prueba, s) for s in sem])
     fb = X.agregar(p, [X.cargar(et, modo, prueba, s) for s in sem])
-    filas = X.comparar(dict(pruebas=[fa]), dict(pruebas=[fb]))
+    crit = X.criterios().get(modo, {}).get(prueba, {}) or X.criterios().get("rapido", {}).get(PISO_DE.get(prueba, ""), {})
+    filas = X.comparar(dict(pruebas=[fa]), dict(pruebas=[fb]), crit={prueba: crit})
     cuentan = _cuentan(X, prueba, modo)
     dec = [dict(metrica=f["metrica"], a=f["a"], b=f["b"], caida=f["caida"], ruido=f["ruido"], empeoro=f["empeoro"],
-                mejoro=f["mejoro"]) for f in filas if f["metrica"] in cuentan]
+                mejoro=f["mejoro"], cruza_piso=f.get("cruza_piso", [])) for f in filas if f["metrica"] in cuentan]
     otras = [dict(metrica=f["metrica"], a=f["a"], b=f["b"], caida=f["caida"], ruido=f["ruido"])
              for f in filas if f["metrica"] not in cuentan and (f["empeoro"] or f["mejoro"])]
-    # (b) una semilla que con main pasa su piso de estabilidad y sin el mecanismo no lo pasa también es
-    # empeorar, aunque la caída media no supere el desvío (el desvío de la ablación lo infla esa semilla)
-    crit = X.criterios().get(modo, {}).get(prueba, {})
-    cruza = []
-    for met, piso in crit.get("piso", {}).items():
-        menor = met in p.menor_es_mejor
-        falla = lambda v: v is None or (v > piso if menor else v < piso)
-        for s in sem:
-            va = X.cargar(base_et, modo, prueba, s)["metricas"].get(met)
-            vb = X.cargar(et, modo, prueba, s)["metricas"].get(met)
-            if not falla(va) and falla(vb):
-                cruza.append(dict(metrica=met, semilla=s, a=va, b=vb, piso=piso))
+    cruza = [dict(metrica=d["metrica"], semillas=d["cruza_piso"]) for d in dec if d["cruza_piso"]]
     peor = any(d["empeoro"] for d in dec) or bool(cruza)
     return dict(estado="empeora" if peor else "no_empeora", semillas=len(sem), decide=dec, cruza_piso=cruza,
                 otras_marcadas=otras)

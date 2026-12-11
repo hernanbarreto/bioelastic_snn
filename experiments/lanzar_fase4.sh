@@ -1,8 +1,8 @@
 #!/bin/bash
-# Fase 4 (diseño f4r). ~1 h de CPU por corrida.
+# Fase 4 larga: ocupa un CPU durante horas; no correr en paralelo con otras corridas pesadas (la máquina tiene 2 CPU).
 # Un proceso por tramo de ~9 min de CPU (caché reanudable); se relanza hasta que fase4 devuelve 0.
 # Uso: nohup experiments/lanzar_fase4.sh 0,1,2 [nichos] [epocas] [prefijo] > results/mundo/fase4.log 2>&1 &
-# Diseño reducido f4r: experiments/lanzar_fase4.sh 0 1 100 f4r
+# Opción reducida: experiments/lanzar_fase4.sh 0 1 100 f4r
 cd "$(dirname "$0")/.."
 SEM=${1:-0,1,2}
 NICHOS=${2:-2}

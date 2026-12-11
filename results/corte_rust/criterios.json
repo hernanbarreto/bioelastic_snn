@@ -1,0 +1,22 @@
+{
+  "fijado": "2026-12-11, antes del corte y antes de correr (agent/corte-rust)",
+  "test_plasticity_sign_estadistico": {
+    "antes": "una sola realización (semilla 0): más del 90 % de las sinapsis activas cambian",
+    "ahora": "semillas 0 a 39 en cada uno de los dos casos (c = 2 con enseñanza: LTP; c = 0 sin enseñanza: LTD)",
+    "en_cada_semilla": "las mismas aserciones estructurales de antes, que no dependen del azar: ningún cambio del signo contrario, las presinápticas mudas no cambian, las postsinápticas sin evento no cambian, hay neuronas activas, y en el caso LTP todo evento es ráfaga",
+    "estadistica_por_caso": "fracción de sinapsis activas que cambian: media >= 0.90 y percentil 10 >= 0.80",
+    "justificacion": "medido en 80 realizaciones (40 semillas x 2 casos), con las dos fuentes de azar: xorshift media 0.971, p10 0.911; contador (Philox, bloque compartido) media 0.967, p10 0.879; 7 y 10 de 80 bajo 0.9. Las sinapsis que no cambian son las de neuronas que dispararon antes del primer spike de esa entrada (traza 0), como dice el propio test",
+    "desvio_registrado": {
+      "cuando": "2026-12-11, después de correr el test por primera vez con el núcleo Rust",
+      "que": "el criterio fijado incluía 'en el caso LTP todo evento es ráfaga' entre las aserciones estructurales; no lo es. Falló en 12 de 40 semillas. La misma causa afecta la aserción de signo en el caso LTP: una neurona cuyo evento de t = 0 no fue ráfaga recibe LTD en ese evento (si la entrada ya disparó) y LTP después, así que su signo neto no está determinado",
+      "causa_medida": "los 15 eventos sin ráfaga (de 2127, en 12 semillas) están todos en t = 0. En el primer paso el apical de salida está en c porque la enseñanza se aplica después de la fase 2 (u = c, p = pb = 0.3); desde t = 1 los 2105 eventos son ráfaga. Es así en el C y en el Rust; con la semilla 0 no había eventos en t = 0",
+      "correccion": "la aserción pasa a 'todo evento con t >= 1 es ráfaga' (lo que sí es estructural). Los umbrales estadísticos no se tocan: media 0.967 y percentil 10 0.879 en los dos casos, sobre 0.90 y 0.80. La aserción de signo se exige en las neuronas sin un evento sin ráfaga en t = 0 (en el caso LTD, en todas)"
+    }
+  },
+  "control_xor": {
+    "que": "XOR con 3 capas ocultas de 4 unidades, meseta graduada K 16 + gnorm, T 400, eta 2e-3, 50 000 ejemplos, semillas 0 a 4 (experiments/exp_dendritas.py, hipotesis_t400, d = 3), con el núcleo Rust y el azar Philox",
+    "antes_del_corte": "3 de 5 resueltas (exactitud > 0.9), media 84.4 % (0.745, 1.0, 0.511, 0.967, 0.997), C -ffast-math con xorshift",
+    "criterio": "el corte no cambió la ciencia si el número de semillas resueltas (> 0.9) está entre 2 y 4 de 5. No se espera igualdad bit a bit: cambió el azar",
+    "si_falla": "se reporta como resultado negativo con su causa; no se ajusta nada para que pase"
+  }
+}

@@ -1,0 +1,28 @@
+{
+ "version": 1,
+ "prueba": "sin_etiquetas",
+ "modo": "rapido",
+ "semilla": 2,
+ "commit": "1f1680d36a92~arbitro",
+ "tam": {
+  "k": 3,
+  "obs": 2000,
+  "val": 1000
+ },
+ "ablacion": "arbitro",
+ "metricas": {
+  "val": 0.711,
+  "val_anclas": 0.621,
+  "ganancia": 0.08999999999999997,
+  "val_antes": 0.729,
+  "neuronas": 269.0
+ },
+ "ventanas": [],
+ "extra": {},
+ "segundos": 16.464914560317993,
+ "cpu_segundos": 16.439569355,
+ "fecha": "2026-12-10 20:38:08",
+ "python": "3.13.18",
+ "numpy": "2.5.3",
+ "particion": "validación"
+}

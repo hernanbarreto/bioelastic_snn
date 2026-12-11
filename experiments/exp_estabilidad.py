@@ -406,6 +406,19 @@ def t_thinker_bateria(semilla, tam):
                               reversion_errores=float(rv["puntaje"])))
 
 
+@prueba(id="harlow", area="razonamiento (Thinker)", que_mide="guarda de regresión: aprender a aprender (problemas "
+        "de Harlow con símbolos nunca vistos, 32 preliminares de 50 ensayos y 400 de 6); acierto en el ensayo 2 de "
+        "los problemas 101-200 (azar 0.5; sin aprender a aprender, 0)",
+        referencia="guarda propia, no comparación animal: 0.72-0.82 hasta 2580101^, 0.0 desde 2580101 (Thinker() sin "
+                   "compuerta; results/poda/harlow_biseccion.json); monos rhesus 0.82 en 33-132 (Harlow 1950)",
+        principal="ensayo2_101a200", tam=dict(completo=dict()), costo_min=dict(completo=1.0))
+def t_harlow(semilla, tam):
+    from battery import harlow as H
+    r = H.correr(semilla)
+    return dict(metricas={k: float(v) for k, v in r["medidas"].items() if isinstance(v, (int, float))},
+                ventanas=[float(x) for x in r["medidas"].get("curva_ensayo2_por25", [])])
+
+
 # ---------------------------------------------------------------------- composición
 @prueba(id="mini_scan", area="composición", que_mide="mini-SCAN (gramática de juguete propia, 30 % de 300 comandos, "
         "15 pasadas); exacta congelada en la primera mitad de los no vistos (la segunda no se mira)",
@@ -792,11 +805,15 @@ def informe_cmd(a) -> int:
 
 
 # ====================================================================== comparar dos commits
-def comparar(inf_a: dict, inf_b: dict, k: float = 1.0, piso: float = 1e-6) -> list:
+def comparar(inf_a: dict, inf_b: dict, k: float = 1.0, piso: float = 1e-6, crit: dict | None = None) -> list:
     """Para cada prueba y métrica común: diferencia pareada por semilla (b - a, en el sentido de
-    «peor») y ruido entre semillas = el mayor de los dos desvíos. Empeoró si la caída media pasa
-    k veces el ruido (y un piso numérico, para las pruebas deterministas, cuyo ruido es 0). También
-    marca el deterioro de las ventanas y el costo (más del doble)."""
+    «peor») y ruido entre semillas = el desvío de A, la referencia (no el mayor de los dos: una
+    semilla que colapsa en B inflaba su propio ruido y escondía el colapso; poda, emit_credit).
+    Empeoró si la caída media pasa k veces el ruido (y un piso numérico, para las pruebas
+    deterministas, cuyo ruido es 0), o si alguna semilla que en A pasa su piso de estabilidad
+    (`crit`: los criterios del modo, {prueba: {"piso": {métrica: valor}}}) en B no lo pasa
+    (`cruza_piso`). También marca el deterioro de las ventanas y el costo (más del doble)."""
+    crit = crit or {}
     A = {f["id"]: f for f in inf_a["pruebas"]}
     out = []
     for fb in inf_b["pruebas"]:
@@ -815,11 +832,16 @@ def comparar(inf_a: dict, inf_b: dict, k: float = 1.0, piso: float = 1e-6) -> li
                 caida = sum(caidas) / len(caidas)
             else:
                 caida = signo * (da["media"] - db["media"])
-            ruido = max(da["desvio"] or 0.0, db["desvio"] or 0.0)
+            ruido = da["desvio"] or 0.0
             umbral = max(k * ruido, piso * max(1.0, abs(da["media"])))
+            cruza = []
+            pm = crit.get(fb["id"], {}).get("piso", {}).get(met)
+            if pm is not None:
+                falla = (lambda v: v is None or v > pm) if db["menor_es_mejor"] else (lambda v: v is None or v < pm)
+                cruza = [s for s in comunes if not falla(da["por_semilla"][s]) and falla(db["por_semilla"][s])]
             out.append(dict(prueba=fb["id"], metrica=met, principal=met == fb["principal"], a=da["media"],
-                            b=db["media"], caida=caida, ruido=ruido, semillas=len(comunes),
-                            empeoro=caida > umbral, mejoro=-caida > umbral))
+                            b=db["media"], caida=caida, ruido=ruido, semillas=len(comunes), cruza_piso=cruza,
+                            empeoro=caida > umbral or bool(cruza), mejoro=-caida > umbral and not cruza))
         va, vb = fa.get("ventanas") or {}, fb.get("ventanas") or {}
         if va.get("deterioro_max") is not None and vb.get("deterioro_max") is not None:
             ruido = max(abs(x) for x in list(va["deterioro"].values()) + [1e-9] if x is not None)
@@ -841,9 +863,10 @@ def comparar_cmd(a) -> int:
         if not inf["pruebas"]:
             raise SystemExit(f"no hay resultados de {i['etiqueta']} en modo {a.modo}: correr primero")
         infs.append(inf)
-    filas = comparar(*infs, k=a.k)
+    filas = comparar(*infs, k=a.k, crit=criterios().get(a.modo, {}))
     L = [f"# Estabilidad: {ia['etiqueta']} → {ib['etiqueta']} (modo {a.modo})", "",
-         f"Empeoró = la caída media pareada por semilla pasa {a.k:g} × el desvío entre semillas (el mayor de los dos).",
+         f"Empeoró = la caída media pareada por semilla pasa {a.k:g} × el desvío entre semillas de A, o una semilla que "
+         "en A pasa su piso de estabilidad en B no lo pasa.",
          "", "| Prueba | Métrica | A | B | Caída | Ruido | Marca |", "|---|---|---|---|---|---|---|"]
     peor = []
     for f in filas:

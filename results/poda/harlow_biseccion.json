@@ -1,0 +1,122 @@
+{
+ "a0b909b72c10:arnes s0": {
+  "puntaje": 0.72,
+  "medidas": {
+   "ensayo2_primeros8": 0.625,
+   "ensayo2_preliminares": 0.65625,
+   "ensayo2_1a100": 0.7,
+   "ensayo2_101a200": 0.72,
+   "ensayo2_233a344": 0.8482142857142857,
+   "ensayo2_351a400": 0.7,
+   "ensayo1_101a200": 0.39,
+   "congelado_tras200": 0.75,
+   "congelado_tras400": 1.0
+  },
+  "segundos": 1.7815182209014893
+ },
+ "a0b909b72c10:arnes s1": {
+  "puntaje": 0.82,
+  "medidas": {
+   "ensayo2_primeros8": 0.375,
+   "ensayo2_preliminares": 0.59375,
+   "ensayo2_1a100": 0.79,
+   "ensayo2_101a200": 0.82,
+   "ensayo2_233a344": 0.7410714285714286,
+   "ensayo2_351a400": 0.68,
+   "ensayo1_101a200": 0.43,
+   "congelado_tras200": 0.76,
+   "congelado_tras400": 1.0
+  },
+  "segundos": 1.7848625183105469
+ },
+ "73cd8aaaa2a9:arnes s0": {
+  "puntaje": 0.81,
+  "medidas": {
+   "ensayo2_primeros8": 0.75,
+   "ensayo2_preliminares": 0.78125,
+   "ensayo2_1a100": 0.8,
+   "ensayo2_101a200": 0.81,
+   "ensayo2_233a344": 0.75,
+   "ensayo2_351a400": 0.78,
+   "ensayo1_101a200": 0.45,
+   "congelado_tras200": 1.0,
+   "congelado_tras400": 1.0
+  },
+  "segundos": 96.75450420379639
+ },
+ "73cd8aaaa2a9:arnes s1": {
+  "puntaje": 0.8,
+  "medidas": {
+   "ensayo2_primeros8": 0.25,
+   "ensayo2_preliminares": 0.53125,
+   "ensayo2_1a100": 0.79,
+   "ensayo2_101a200": 0.8,
+   "ensayo2_233a344": 0.7232142857142857,
+   "ensayo2_351a400": 0.78,
+   "ensayo1_101a200": 0.44,
+   "congelado_tras200": 0.76,
+   "congelado_tras400": 1.0
+  },
+  "segundos": 109.32206177711487
+ },
+ "2580101a3bb4:arnes s0": {
+  "puntaje": 0.0,
+  "medidas": {
+   "ensayo2_primeros8": 0.0,
+   "ensayo2_preliminares": 0.0,
+   "ensayo2_1a100": 0.0,
+   "ensayo2_101a200": 0.0,
+   "ensayo2_233a344": 0.0,
+   "ensayo2_351a400": 0.0,
+   "ensayo1_101a200": 0.0,
+   "congelado_tras200": 0.0,
+   "congelado_tras400": 0.0
+  },
+  "segundos": 99.61131525039673
+ },
+ "2580101a3bb4:arnes s1": {
+  "puntaje": 0.0,
+  "medidas": {
+   "ensayo2_primeros8": 0.0,
+   "ensayo2_preliminares": 0.0,
+   "ensayo2_1a100": 0.0,
+   "ensayo2_101a200": 0.0,
+   "ensayo2_233a344": 0.0,
+   "ensayo2_351a400": 0.0,
+   "ensayo1_101a200": 0.0,
+   "congelado_tras200": 0.0,
+   "congelado_tras400": 0.0
+  },
+  "segundos": 103.22213220596313
+ },
+ "1f1680d36a92:viejo s0": {
+  "puntaje": 0.7,
+  "medidas": {
+   "ensayo2_primeros8": 0.875,
+   "ensayo2_preliminares": 0.78125,
+   "ensayo2_1a100": 0.69,
+   "ensayo2_101a200": 0.7,
+   "ensayo2_233a344": 0.6785714285714286,
+   "ensayo2_351a400": 0.76,
+   "ensayo1_101a200": 0.47,
+   "congelado_tras200": 1.0,
+   "congelado_tras400": 1.0
+  },
+  "segundos": 244.5520203113556
+ },
+ "1f1680d36a92:viejo s1": {
+  "puntaje": 0.64,
+  "medidas": {
+   "ensayo2_primeros8": 0.375,
+   "ensayo2_preliminares": 0.625,
+   "ensayo2_1a100": 0.63,
+   "ensayo2_101a200": 0.64,
+   "ensayo2_233a344": 0.6696428571428571,
+   "ensayo2_351a400": 0.62,
+   "ensayo1_101a200": 0.36,
+   "congelado_tras200": 0.76,
+   "congelado_tras400": 1.0
+  },
+  "segundos": 195.882089138031
+ }
+}

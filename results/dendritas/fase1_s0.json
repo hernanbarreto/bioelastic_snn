@@ -1,0 +1,29 @@
+{
+ "seed": 0,
+ "n_train": 55000,
+ "train_seconds": 328.0,
+ "levels": {
+  "V1": {
+   "dims": 36864,
+   "density": 0.04585949435763889,
+   "alive": 256,
+   "ridge": 0.877,
+   "online": 0.8572
+  },
+  "V2": {
+   "dims": 6400,
+   "density": 0.036425625,
+   "alive": 256,
+   "ridge": 0.8534,
+   "online": 0.8332
+  },
+  "V3": {
+   "dims": 256,
+   "density": 0.04628671875,
+   "alive": 244,
+   "ridge": 0.7788,
+   "online": 0.7628
+  }
+ },
+ "seconds": 430.1
+}

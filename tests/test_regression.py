@@ -397,8 +397,8 @@ def _compare(name: str, got: dict):
 
 # center = 0.001 por defecto (posterior c9d525e) cambia cortex_deep y cortex_wide, y el modo
 # serial encendido por defecto (composicion2 b610149) cambia thinker; los golden se regeneran
-# sólo con la autorización de Hernán: hasta entonces, fallas esperadas (el golden de thinker es
-# el de main df34ea8). La proyección con ace por defecto (continuo3) también cambia cortex_deep y
+# sólo en un commit aprobado que registre el cambio de comportamiento: hasta entonces, fallas
+# esperadas (el golden de thinker es el de main df34ea8). La proyección con ace por defecto (continuo3) también cambia cortex_deep y
 # cortex_wide; back encendido por defecto y la búsqueda sin ciclos ni nodos repetidos (red única)
 # cambian thinker. La orquesta (prev_io, back y cogmap encendidos por defecto, cada uno
 # con su franja por consigna, y el juicio con franja) cambia thinker, regenerado con autorización.

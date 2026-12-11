@@ -19,7 +19,7 @@ Generado por `experiments/exp_estabilidad.py`; partición de validación, nunca 
 | composición | mlc (n=5) | val | 0.553 ± 0.056 | 0.463 | 0.240 | 0.060 | 2.1 | **NO** |
 | lenguaje | texto (n=5) | bits (menos es mejor) | 3.775 ± 0.016 | 3.793 | 0.594 | 0.018 | 2.6 | sí |
 
-Costo total medido: 93 min (un proceso, 2 CPU). Criterios: estabilidad_criterios.json (aprobado el 2026-12-08 por el coordinador, con la autorización de Hernán, sobre la línea de base e4d47b2 (rápido, 5 semillas)).
+Costo total medido: 93 min (un proceso, 2 CPU). Criterios: estabilidad_criterios.json (aprobado el 2026-12-08 sobre la línea de base e4d47b2 (rápido, 5 semillas)).
 
 No estable:
 - anclas_L3_k3: exacta_n3 s1 = 0.58 < 0.7
