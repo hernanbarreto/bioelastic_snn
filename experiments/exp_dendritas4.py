@@ -144,6 +144,56 @@ def lpl_run(task, depth, seed, H, n_img, passes, kw, model="lpl"):
                 train_seconds=round(time.time() - t0, 1))
 
 
+# Arquitectura local (CIFAR-10 en grises, 32 x 32): (parche, paso, neuronas por posición)
+LOCAL_SPECS = [(8, 4, 16), (3, 2, 64), (3, 1, 256)]        # 784, 576 y 256 neuronas
+LOCAL_WIDE_C = 33                                          # una capa de 7 x 7 x 33 = 1 617
+
+
+def local_specs(depth, model):
+    if model == "wide":
+        return [(8, 4, LOCAL_WIDE_C)]
+    return LOCAL_SPECS[:depth]
+
+
+def local_run(task, depth, seed, n_img, passes, kw, model):
+    """model: bp (con etiqueta) | lpl (sin etiqueta) | res (al azar) | wide (al azar, 1 capa ancha).
+    Sonda ridge por capa, precisión de la lectura online, dimensionalidad e invarianza."""
+    from bioelastic.dendritas.local import LocalNet
+    X, y, Xva, yva = load(task)
+    rng = np.random.default_rng(seed)
+    kw = dict(kw)
+    if "terms" in kw:
+        kw["terms"] = tuple(kw["terms"].split("+"))
+    mode = {"bp": "bp", "lpl": "lpl", "res": "fixed", "wide": "fixed"}[model]
+    net = LocalNet(X[0].shape, local_specs(depth, model), mode=mode, seed=seed, **kw)
+    eye = np.eye(10, dtype=np.float32)
+    t0 = time.time()
+    for i, v1, v2 in stream(X, n_img, passes, rng):
+        if model == "lpl":
+            net.pair_step(v1, v2)
+        else:
+            net.step_bp(v1, eye[y[i]]); net.step_bp(v2, eye[y[i]])
+    t_train = time.time() - t0
+    if model == "lpl":                 # lectura online sobre la capa de arriba, una pasada
+        for i in rng.permutation(n_img):
+            net.step_bp(X[i], eye[y[i]])
+    tr = np.arange(min(N_PROBE, n_img))
+    Ztr = [np.array(z) for z in zip(*[net.codes(x) for x in X[tr]])]
+    Zva = [np.array(z) for z in zip(*[net.codes(x) for x in Xva])]
+    vr = np.random.default_rng(99)
+    inv = []
+    for l in range(len(Zva)):
+        d = [np.sum((net.codes(view(x, vr))[l] - net.codes(view(x, vr))[l]) ** 2) for x in Xva[:300]]
+        inv.append(float(np.mean(d) / (np.sum(Zva[l].var(0)) * 2 + 1e-12)))
+    return dict(task=task, model=model, depth=depth, seed=seed, n_img=n_img, passes=passes,
+                kw={k: (list(v) if isinstance(v, tuple) else v) for k, v in kw.items()},
+                specs=local_specs(depth, model), neurons=net.n[1:], synapses=net.synapses(),
+                val_acc=float(np.mean([net.predict(x) == t for x, t in zip(Xva, yva)])),
+                probe=[ridge_dense(a, y[tr], b, yva) for a, b in zip(Ztr, Zva)],
+                dim=[part_ratio(z) for z in Zva], invariance_ratio=inv,
+                mean_rate=[float(z.mean()) for z in Zva], train_seconds=round(t_train, 1))
+
+
 def costo_run(task, depth, H, n_img, T, pop=1, extra=None):
     """Segundos de CPU de la red de spikes por imagen (dos vistas, con aprendizaje)."""
     from bioelastic.dendritas import DendriticNet, Params
@@ -189,6 +239,18 @@ def main():
                 for s in seeds:
                     cached(f"f4lpl_{a.task}_{m}_d{d}_H{a.H}_n{a.n_img}_p{a.passes}" + (f"_{tag}" if tag else "") + f"_s{s}",
                            lambda: lpl_run(a.task, d, s, a.H, a.n_img, a.passes, kw, m))
+    elif a.fase == "local":
+        kw = {}
+        for it in filter(None, a.kw.split(",")):
+            k, v = it.split("="); kw[k] = v if k == "terms" else float(v)
+        if "adapt" in kw:
+            kw["adapt"] = bool(kw["adapt"])
+        tag = "_".join(f"{k}{v}" for k, v in sorted(kw.items()))
+        for m in a.models.split(","):
+            for d in depths:
+                for s in seeds:
+                    cached(f"f4loc_{a.task}_{m}_d{d}_n{a.n_img}_p{a.passes}" + (f"_{tag}" if tag else "") + f"_s{s}",
+                           lambda: local_run(a.task, d, s, a.n_img, a.passes, kw, m))
     elif a.fase == "costo":
         for d in depths:
             cached(f"f4costo_{a.task}_d{d}_H{a.H}_T{a.T}",
