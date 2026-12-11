@@ -1,6 +1,6 @@
 {
  "base": "1f1680d36a92",
- "fecha": "2026-12-10 23:36:57",
+ "fecha": "2026-12-10 23:38:31",
  "ablaciones": {
   "eco": {
    "que": "regla de crédito de elección «eco» (EMITIR sin explicar se acredita al conocimiento)",
@@ -1368,7 +1368,7 @@
   "cogmap": {
    "que": "mapa cognitivo (cogmap)",
    "donde": "bioelastic/thinker.py:680-690",
-   "decision": "pendiente",
+   "decision": "se borra (ninguna prueba lo usa)",
    "pruebas": {
     "rapido/thinker_bateria": {
      "estado": "sin_uso",
@@ -1395,7 +1395,8 @@
      "nota": "idéntico en las semillas 0 y 1"
     },
     "completo/thinker_matriz_bloques": {
-     "estado": "pendiente"
+     "estado": "sin_uso",
+     "nota": "idéntico en las semillas 0 y 1"
     }
    }
   },
@@ -1475,7 +1476,7 @@
   "emit_credit": {
    "que": "EMITIR tras HABLAR se acredita como DECIR (emit_credit)",
    "donde": "bioelastic/thinker.py:548, 1548",
-   "decision": "se queda",
+   "decision": "se borra",
    "pruebas": {
     "rapido/thinker_bateria": {
      "estado": "no_empeora",
@@ -1558,7 +1559,7 @@
      "nota": "idéntico en las semillas 0 y 1"
     },
     "completo/thinker_matriz_bloques": {
-     "estado": "empeora",
+     "estado": "no_empeora",
      "semillas": 5,
      "decide": [
       {
@@ -1571,15 +1572,7 @@
        "mejoro": false
       }
      ],
-     "cruza_piso": [
-      {
-       "metrica": "peor",
-       "semilla": 0,
-       "a": 1.0,
-       "b": 0.735,
-       "piso": 0.95
-      }
-     ],
+     "cruza_piso": [],
      "otras_marcadas": []
     }
    }
