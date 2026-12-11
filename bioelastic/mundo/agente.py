@@ -66,6 +66,7 @@ class Agente:
         self.gusto_traza = np.zeros(N_FIRMAS)
         self.firma_vista = np.full(K, -1)     # última firma recibida de cada fuente (memoria propia)
         self.K_actual = 0.0
+        self._apuesta = None       # respuesta de la última apuesta (para saber si fue correcta)
         self.accion = 0
         self.delta = 0.0
         self.x = np.zeros(self.n_in)
@@ -93,15 +94,19 @@ class Agente:
         s.D = D
         s.hambre = float(np.clip(2.0 * (g.E_eq - it.E) / g.E_eq, 0.0, 1.0))
         # dos escalas: predicción al recibir el acuse y corrección al liquidarse el pago
+        # el acuse trae la firma; el símbolo que llega dice en el acto si la respuesta fue correcta.
+        # Sólo una respuesta correcta puede cobrarse: la ínsula predice (y aprende) el pago de una
+        # transacción correcta con esa firma. Sin esto, los errores propios devalúan la fuente real.
         r_rap = 0.0
         if o.gusto.any():
             f_id = int(np.argmax(o.gusto))
             self.firma_vista[k] = f_id
-            f = self.insula.rasgos(f_id, o.senal, ctx)
-            kk = self.insula.probar(f)
-            self.K_actual = kk
-            D0 = self.homeo.D(it.E, it.ocupacion, it.C)
-            r_rap = min(D0 - self.homeo.D(it.E + kk, it.ocupacion, it.C), D0)
+            self.K_actual = self.insula.K(self.insula.rasgos(f_id, o.senal, ctx))
+            if self._apuesta is not None and self._apuesta == sim:
+                f = self.insula.rasgos(f_id, o.senal, ctx)
+                kk = self.insula.probar(f)
+                D0 = self.homeo.D(it.E, it.ocupacion, it.C)
+                r_rap = min(D0 - self.homeo.D(it.E + kk, it.ocupacion, it.C), D0)
         pK, real = self.insula.absorber(it.absorbido)
         p = self.prev
         Dp = self.homeo.D(p.E, p.ocupacion, p.C)
@@ -166,24 +171,27 @@ class Agente:
         g = self.g
         K = self.K
         b = np.zeros(self.n_acc)
-        # ir a otra fuente con pago a la vista, proporcional al déficit (quedarse lo decide la apuesta)
-        ol = o.ofertas * o.formato
+        # palatabilidad de cada fuente: pago que predice la ínsula para la firma vista allí, menos el
+        # malestar que esa firma predice (el giro hedónico de la aversión condicionada); sin firma
+        # conocida, el valor innato
+        ins = self.insula
+        pal = np.full(K, ins.w[0] / K_REF)
+        for j in range(K):
+            f = int(self.firma_vista[j])
+            if f >= 0:
+                pal[j] = ins.K(ins.rasgos(f, o.senal, o.contexto)) / K_REF - \
+                    0.5 * g.innato_rechazo * self.pavlov.malestar_de_firma(f, o.contexto)
+        pal_k = self.K_actual / K_REF if self.gusto_traza.max() > 0.2 else pal[k]
+        # ir (o quedarse) donde hay pago a la vista y valor esperado, proporcional al déficit
+        ol = o.ofertas * o.formato * np.clip(0.5 + pal, 0.0, 2.0)
         if ol.max() > 0:
-            ap = g.innato_aprox * s.hambre * (ol - ol.mean()) / ol.max()
-            ap[k] = 0.0
-            b[1:K + 1] += ap
-        # apostar: fuente con formato pagante y pago a la vista, por déficit y valor de su firma
+            b[1:K + 1] += g.innato_aprox * s.hambre * (ol - ol.mean()) / ol.max()
+        b[1 + k] += g.innato_inercia
+        # apostar: fuente con formato pagante y pago a la vista, por déficit y valor de su firma;
+        # sólo se responde lo que se sabe (confianza de la memoria o del modelo del mundo)
         aqui = o.formato[k] * float(o.ofertas[k] > 0)
-        fv = self.firma_vista[k]
-        if self.gusto_traza.max() > 0.2:
-            pal = self.K_actual / K_REF
-        elif fv >= 0:
-            pal = self.insula.K(self.insula.rasgos(int(fv), o.senal, o.contexto)) / K_REF
-        else:
-            pal = self.insula.w[0] / K_REF
-        # sólo se responde lo que se sabe: confianza de la memoria o del modelo del mundo
         conf = 1.0 if o.recuerdo.any() else max(0.0, (float(self._pred.max()) - 0.25) / 0.75)
-        b[self.A_APOSTAR] += g.innato_ingesta * s.hambre * aqui * conf * np.clip(0.5 + pal, -2.0, 2.0)
+        b[self.A_APOSTAR] += g.innato_ingesta * s.hambre * aqui * conf * np.clip(0.5 + pal_k, -2.0, 2.0)
         # rechazo (aversión condicionada) y parálisis (miedo condicionado)
         b[self.A_APOSTAR] -= g.innato_rechazo * s.p_malestar
         b[0] += g.innato_paralisis * s.p_dolor
@@ -226,6 +234,7 @@ class Agente:
             mx = np.flatnonzero(pred >= pred.max() - 1e-12)
             resp = int(mx[0] if len(mx) == 1 else mx[int(self.rng.integers(len(mx)))])
         self.accion = a
+        self._apuesta = resp if a == self.A_APOSTAR else None
         self.s = s
         spk, syn = self.red.actividad()
         syn += self.curio.actualizaciones - u0

@@ -55,7 +55,8 @@ _GENES = [
     ("huida_umbral", 0.12, 0.01, 1.0, 0.05),  # umbral del integrador de expansión (Evans 2018)
     ("huida_fuga", 0.80, 0.30, 0.99, 0.05),   # factor de retención del integrador
     ("huida_fuerza", 4.0, 0.0, 10.0, 0.05),   # sesgo de acción de huida
-    ("innato_aprox", 1.5, 0.0, 5.0, 0.05),    # ir a fuentes con pago a la vista, por déficit
+    ("innato_aprox", 3.0, 0.0, 6.0, 0.05),    # ir a fuentes con pago a la vista, por déficit
+    ("innato_inercia", 1.5, 0.0, 5.0, 0.05),  # seguir en la fuente atendida (la atención tiene inercia)
     ("innato_ingesta", 2.0, 0.0, 6.0, 0.05),  # apostar en fuente pagante, por déficit y valor de la firma
     ("innato_rechazo", 4.0, 0.0, 10.0, 0.05), # no apostar ante firma que predice malestar
     ("innato_paralisis", 3.0, 0.0, 10.0, 0.05),  # esperar ante señal que predice dolor

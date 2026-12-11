@@ -167,6 +167,13 @@ class Pavlov:
         inh = np.einsum("cij,ci,j->c", self.We, x, ctx)
         return np.maximum(0.0, exc - inh)
 
+    def malestar_de_firma(self, firma: int, ctx) -> float:
+        """Malestar que predice una firma sola, en este contexto (la palatabilidad aprendida)."""
+        x = np.zeros(8)
+        x[firma] = 1.0
+        x[6:] = ctx
+        return float(max(0.0, self.Wa[0] @ x - np.einsum("ij,i,j->", self.We[0], x, ctx)))
+
     def predecir(self, z, ctx) -> np.ndarray:
         """Predicción para un estímulo presente ahora (sin tocar el estado)."""
         x = np.maximum(self.lam[:, None] * self.x, z[None, :])
