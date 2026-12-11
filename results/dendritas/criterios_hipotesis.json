@@ -1,0 +1,13 @@
+{
+ "fecha": "2026-12-11, antes de medir",
+ "hipotesis": {
+  "H1_ganancia": "La atenuación por capa se debe en parte a la ganancia apical baja (alpha h (u - c) pequeño frente al ruido binario). gnorm divide el apical por su desvío propio (control de ganancia local). BurstCCN fija alpha = 4 para no achicar el error por capa (no normaliza por capa); Payeur usa inhibición recurrente para mantener p en el rango lineal.",
+  "H2_graduada": "El ruido de muestreo binario de la ráfaga es la causa principal. Una meseta graduada (0..K spikes extra según p) baja el ruido sin pagar m T.",
+  "H3_costo": "Se reporta spikes por inferencia junto con la correlación."
+ },
+ "medicion": "correlación de crédito por capa (Fashion, 3 ocultas de 100 unidades, 5000 ejemplos, semilla 0, pop 1, T 100 y 400) y XOR con 1 y 3 capas de 4 unidades, 50000 ejemplos, 5 semillas, eta 2e-3, T 100",
+ "referencias_medidas": "pop 1 T 100: [0.019, 0.036, 0.14, 0.59]; pop 16 T 100: [0.027, 0.156, 0.44, 0.74]; XOR 3 capas binaria: 0/5; tasas: 5/5",
+ "exito_H2": "con grad16, pop 1, T 100, las ocultas 2 y 3 alcanzan la correlación de pop 16 T 100 (>= 0.156 y >= 0.44) con menos spikes por inferencia que pop 16, y XOR con 3 capas se resuelve en >= 4/5 semillas",
+ "exito_H1": "gnorm sube la correlación de las ocultas 1 y 2 al menos x2 sobre la base, y XOR con 3 capas pasa de 0/5 a >= 3/5",
+ "fracaso": "si no, se reporta la causa medida"
+}

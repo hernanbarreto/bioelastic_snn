@@ -424,25 +424,47 @@ def snr_run(seed, n_train=10_000, Ts=(50, 100, 200, 400, 800)):
     return dict(seed=seed, n_train=n_train, credit_corr_by_T=out)
 
 
-def credito_run(seed, pop, stp, H=100, n_train=5000, Ts=(100, 400)):
+def credito_run(seed, pop, stp, H=100, n_train=5000, Ts=(100, 400), extra=None):
     """Señal de crédito por capa (3 ocultas) según tamaño de ensamble, demultiplexado por
     plasticidad de corto plazo (stp) y tiempo de integración T. Fashion, H unidades por capa."""
     from bioelastic.datasets import load_fashion
     Xall, yall, _, _ = load_fashion()
     Xall = Xall.reshape(len(Xall), -1).astype(np.float32) / 255.0
     order = np.random.default_rng(seed).permutation(N_TRAIN)
-    kw = dict(_kw(SPK), pop=pop, stp=stp, noise=0.05 if pop > 1 else 0.0)
+    kw = dict(_kw(SPK), pop=pop, stp=stp, noise=0.05 if pop > 1 else 0.0, **(extra or {}))
     net = build("spk", 3, H, seed, kw)
     t0 = time.time()
     for i in order[:n_train]:
         net.step(Xall[i], int(yall[i]))
     out = {}
     idx = order[n_train:n_train + 300]
+    spikes = {}
     for T in Ts:
         net.p.T = T; net._s.T = T
         out[str(T)] = credit_signal(net, Xall[idx], yall[idx])
-    return dict(seed=seed, pop=pop, stp=stp, H=H, n_train=n_train, credit_corr_by_T=out,
+        sp = []
+        for i in idx[:100]:
+            net.step(Xall[i], -1, learn=False); sp.append(net.spikes())
+        spikes[str(T)] = float(np.mean(sp))
+    return dict(seed=seed, pop=pop, stp=stp, H=H, n_train=n_train, extra=extra or {},
+                credit_corr_by_T=out, spikes_per_inference_by_T=spikes,
                 train_seconds=round(time.time() - t0, 1))
+
+
+HIPOTESIS = {           # criterios en results/dendritas/criterios_hipotesis.json
+    "base": {}, "grad4": dict(graded=4), "grad16": dict(graded=16), "gnorm": dict(gnorm=1),
+    "grad16_gnorm": dict(graded=16, gnorm=1),
+}
+
+
+def hipotesis():
+    for name, ex in HIPOTESIS.items():
+        cached(f"hip_credito_{name}_s0", lambda: credito_run(0, 1, 1, extra=ex))
+    for name, ex in HIPOTESIS.items():
+        kw = dict(dict(eta=2e-3, eta_out=2e-3, T=100), **ex)
+        for d in (1, 3):
+            for s_ in range(5):
+                cached(f"hip_xor_{name}_d{d}_s{s_}", lambda: task_run("par2", "spk", d, 4, s_, 50_000, kw))
 
 
 def _load(pattern):
@@ -549,6 +571,8 @@ def main():
             for stp in (1, 0):
                 for s_ in seeds:
                     cached(f"credito_pop{pop}_stp{stp}_s{s_}", lambda: credito_run(s_, pop, stp))
+    elif args.fase == "hipotesis":
+        hipotesis()
     elif args.fase == "resumen":
         resumen()
     elif args.fase == "cola3b":
