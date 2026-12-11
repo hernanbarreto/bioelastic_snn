@@ -218,6 +218,24 @@ Todo mecanismo debe cumplir las cinco a la vez. Si viola una, no entra aunque pa
 
 Además, todo mecanismo debe ganarle a un **reservorio al azar del mismo tamaño**.
 
+**Principio de Hernán:** nada permanece en la arquitectura porque alguien decidió incorporarlo:
+todo se gana su lugar con evidencia, y lo que no la tiene se borra. Los fracasos se celebran igual
+que los aciertos, porque saber que algo no funciona vale tanto como saber que sí. Cada resultado
+negativo queda registrado abajo con su causa.
+
+### Registro de resultados negativos
+
+| Fecha | Qué se probó | Qué pasó | Causa |
+|---|---|---|---|
+| 4 dic | Área visual SoftHebb | Con ruido cae muy por debajo de la base: CIFAR 0.361 contra 0.457 | El diccionario no converge en una pasada: SNR 0.68 contra 1.59 |
+| 8 dic | Silencio de la causa vieja (F13) | La semilla 11 cae de 0.885 a 0.58 | Ver la sección de la batería de estabilidad |
+| 10 dic | Reglas de crédito `eco` y `en_curso` | No aportan nada medible: borradas | Resultados idénticos bit a bit sin ellas |
+| 10 dic | Compuerta `gate` encendida por defecto | La transitiva_7 cae de 0.978 a 0.436 en las 5 semillas | Cambia cómo entran las elecciones en todo el Thinker; se borra del código |
+| 10 dic | Prueba de Harlow (aprender a aprender) | Da 0.0 desde 2580101 | Se midió sin compuerta: los dos objetos llegan juntos al foco y EMITIR solo responde con uno. Queda como regresión conocida y como guarda en la batería |
+| 11 dic | Sueño en bloque de la red actual | El +0.09 de f5 no se reproduce en main; justo después de dormir, el sistema lento baja | f5 se midió con una versión vieja de la red, y el escenario CD ya está en el techo del entrenamiento conjunto |
+| 11 dic | Profundidad de la red actual | Cada área pierde información: V1 88.1, V2 85.6, V3 77.3 en 5 semillas | Punto de partida del experimento `agent/dendritas` |
+| 11 dic | Regla de ráfagas sin compuerta postsináptica | No resuelve la paridad de 4 bits | Las neuronas saturadas siguen aprendiendo; se corrige con una SST local que deriva el apical según la tasa propia |
+
 ### Arquitectura objetivo
 
 ```mermaid
