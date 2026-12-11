@@ -71,6 +71,28 @@ def test_comparar_pareado_por_semilla_y_ruido():
     assert [f for f in E.comparar(d0, d1) if f["metrica"] == "val"][0]["empeoro"]
 
 
+def test_comparar_una_semilla_que_colapsa_no_infla_su_ruido():
+    """El caso de emit_credit en la matriz en bloques: main da 1.000 en las 5 semillas y sin el
+    mecanismo la semilla 0 cae a 0.735. Con el ruido = el mayor de los dos desvíos (0.119, el de B,
+    inflado por esa misma semilla) la caída media (0.053) no contaba; con el desvío de main (0) y con
+    el piso por semilla, empeora."""
+    p = _p(principal="peor")
+    a = dict(pruebas=[E.agregar(p, [dict(_crudo(s, 0.0), metricas=dict(peor=1.0)) for s in range(5)])])
+    b = dict(pruebas=[E.agregar(p, [dict(_crudo(s, 0.0), metricas=dict(peor=0.735 if s == 0 else 1.0))
+                                    for s in range(5)])])
+    f = [f for f in E.comparar(a, b) if f["metrica"] == "peor"][0]
+    assert f["ruido"] == 0.0 and f["caida"] == pytest.approx(0.053) and f["empeoro"]
+    # un ruido real en main: la caída (0.053) no lo pasa, pero la semilla cruza el piso
+    a2 = dict(pruebas=[E.agregar(p, [dict(_crudo(s, 0.0), metricas=dict(peor=v))
+                                     for s, v in enumerate((0.96, 1.0, 0.85, 1.0, 1.0))])])
+    b2 = dict(pruebas=[E.agregar(p, [dict(_crudo(s, 0.0), metricas=dict(peor=v))
+                                     for s, v in enumerate((0.70, 1.0, 0.85, 1.0, 1.0))])])
+    sin_piso = [f for f in E.comparar(a2, b2) if f["metrica"] == "peor"][0]
+    assert not sin_piso["empeoro"] and sin_piso["ruido"] == pytest.approx(0.0654, abs=1e-3)
+    con_piso = [f for f in E.comparar(a2, b2, crit={"x": dict(piso=dict(peor=0.95))}) if f["metrica"] == "peor"][0]
+    assert con_piso["empeoro"] and con_piso["cruza_piso"] == ["0"]      # s2 ya fallaba en main: no cuenta
+
+
 def test_comparar_menor_es_mejor_y_costo():
     p = _p(principal="bits", menor_es_mejor=("bits",))
     a = dict(pruebas=[E.agregar(p, [dict(_crudo(s, 0.0), metricas=dict(bits=3.0 + 0.01 * s)) for s in range(3)])])

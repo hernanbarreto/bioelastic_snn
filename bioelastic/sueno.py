@@ -12,6 +12,19 @@ misma pieza se puede probar en otra red (p. ej. la de neuronas de dos compartime
   plan_ciclos          E: ciclos NREM decreciente / REM creciente
   relajar              E: relajación de una memoria de episodios desde un estado inicial
                        (atractor = suma de los k más parecidos pesada por softmax(coseno / tau))
+
+Estado (agent/sueno, 11 de diciembre): medidas en `Cortex` (CD, chainF, cambio de etiqueta y
+una regla oculta tipo Wagner), ninguna pieza cumplió su criterio fijado antes de medir y el
+sueño se borró de `Cortex`. Estas funciones quedan para la red nueva. Lección de causa: todo
+el sueño probado era repaso supervisado más escalado, y ninguna pieza aprendía por
+correlación. El insight (Wagner et al. 2004) necesita conocimiento implícito previo (Verleger
+et al. 2013), que es aprendizaje no supervisado de correlaciones; la regla delta no lo da,
+porque una clave redundante no deja error que corregir (bloqueo).
+
+REQUISITO para enchufar el sueño en otra red (`faltantes` y `aprende_por_correlacion`): la
+red tiene que ofrecer, además de `repasar(x, etiqueta)` (repaso con error), una
+`plasticidad_sin_etiqueta(x)` (hebbiana o por ráfagas, sin etiqueta) que se aplique sobre lo
+repasado y que fortalezca una clave redundante que el error ya no corrige.
 """
 from __future__ import annotations
 
@@ -111,3 +124,31 @@ def relajar(x: np.ndarray, recall, episodios: np.ndarray, iters: int = 6, tau: f
             break
         ids = new
     return x, new, w
+
+
+REQUISITOS = ("repasar", "plasticidad_sin_etiqueta")
+
+
+def faltantes(red) -> list:
+    """Métodos que le faltan a `red` para que el período fuera de línea pueda hacer algo que
+    la vigilia supervisada no hace (ver el docstring del módulo)."""
+    return [m for m in REQUISITOS if not callable(getattr(red, m, None))]
+
+
+def aprende_por_correlacion(red, patrones, etiquetas, peso_clave, veces: int = 20) -> bool:
+    """Prueba funcional del requisito. `patrones` llevan una clave redundante con la etiqueta;
+    `peso_clave()` mide lo que la red asocia la clave a su etiqueta. Primero se repasa con
+    error hasta que deja de cambiar (la clave queda bloqueada); después, la plasticidad sin
+    etiqueta sobre los mismos patrones tiene que subir `peso_clave()` y el repaso con error,
+    por sí solo, no."""
+    for _ in range(veces):
+        for x, y in zip(patrones, etiquetas):
+            red.repasar(x, y)
+    w0 = peso_clave()
+    for x, y in zip(patrones, etiquetas):
+        red.repasar(x, y)
+    solo_error = peso_clave() - w0
+    w1 = peso_clave()
+    for x in patrones:
+        red.plasticidad_sin_etiqueta(x)
+    return bool(peso_clave() - w1 > max(10 * abs(solo_error), 1e-6))

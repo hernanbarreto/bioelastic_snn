@@ -1,0 +1,39 @@
+{
+ "version": 1,
+ "prueba": "olvido_cambio_etiqueta",
+ "modo": "completo",
+ "semilla": 1,
+ "commit": "1f1680d36a92~reassign",
+ "tam": {
+  "w": 250
+ },
+ "ablacion": "reassign",
+ "metricas": {
+  "full_swapped_mid": 0.025,
+  "full_swapped_end": 0.235,
+  "full_kept_end": 0.95,
+  "full_kept_drop": -0.009999999999999953,
+  "neuronas": 2000.0
+ },
+ "ventanas": [
+  0.504,
+  0.548,
+  0.516,
+  0.552,
+  0.616,
+  0.712
+ ],
+ "extra": {
+  "viejas_por_evaluacion": [
+   0.9425,
+   0.485,
+   0.5925
+  ]
+ },
+ "segundos": 40.07158303260803,
+ "cpu_segundos": 40.005347471,
+ "fecha": "2026-12-10 20:26:09",
+ "python": "3.13.18",
+ "numpy": "2.5.3",
+ "particion": "validación"
+}
