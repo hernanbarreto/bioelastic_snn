@@ -275,6 +275,48 @@ pub mod philox {
     }
 }
 
+/// Plasticidad de una columna: m[j * uu + v] += d * x[j] para j = 0..x.len(), con m guardada
+/// por filas de ancho uu (fila = presináptica, columna = unidad postsináptica). Es el lazo más
+/// caliente del núcleo (una columna por evento postsináptico) y el mismo para W y para S.
+///
+/// En depuración (o con la característica `columna_segura`) corre la versión con control de
+/// límites; en release, la que no lo tiene. Las dos dan lo mismo bit a bit (tests/columna.rs):
+/// hacen la misma operación, en el mismo orden, sobre los mismos elementos.
+#[inline(always)]
+fn columna(m: &mut [f32], uu: usize, v: usize, x: &[f32], d: f32) {
+    #[cfg(any(debug_assertions, feature = "columna_segura"))]
+    columna_segura(m, uu, v, x, d);
+    #[cfg(not(any(debug_assertions, feature = "columna_segura")))]
+    columna_rapida(m, uu, v, x, d);
+}
+
+/// Versión con control de límites (la de referencia).
+#[inline(always)]
+pub fn columna_segura(m: &mut [f32], uu: usize, v: usize, x: &[f32], d: f32) {
+    assert!(uu > 0 && v < uu && x.len() * uu <= m.len());
+    for (fila, &xj) in m.chunks_exact_mut(uu).zip(x) {
+        fila[v] += d * xj;
+    }
+}
+
+/// Versión sin control de límites por elemento. Es el único `unsafe` del cálculo.
+#[inline(always)]
+pub fn columna_rapida(m: &mut [f32], uu: usize, v: usize, x: &[f32], d: f32) {
+    // Límites, una vez, antes del lazo (fallan con pánico, nunca con acceso inválido):
+    assert!(uu > 0, "columna: ancho de fila 0");
+    assert!(v < uu, "columna: columna {v} fuera de [0, {uu})");
+    let filas = x.len();
+    assert!(filas.checked_mul(uu).is_some_and(|n| n <= m.len()), "columna: {filas} filas de {uu} no caben en {}", m.len());
+    let p = m.as_mut_ptr();
+    for (j, &xj) in x.iter().enumerate() {
+        // SAFETY: j < filas y v < uu, así que j * uu + v <= (filas - 1) * uu + (uu - 1)
+        // = filas * uu - 1 < m.len() (por la tercera aserción; filas * uu no desborda). El
+        // puntero es de `m`, prestado en exclusiva (&mut) durante toda la función, así que
+        // nadie más lee ni escribe ese elemento mientras tanto.
+        unsafe { *p.add(j * uu + v) += d * xj };
+    }
+}
+
 /// Memoria de trabajo de una presentación (en C eran arrays estáticos de MAXL x MAXN). Se
 /// reutiliza entre llamadas del mismo hilo (como los estáticos del C, que tampoco se limpian:
 /// `isb` sólo se lee en los eventos del paso, que lo escriben antes).
@@ -527,11 +569,7 @@ fn steps<A: Azar>(ly: &mut [Layer], p: &Params, rng: &mut A, x: &[f32], label: i
                 let v = i / ml;
                 assert!(v < uu);
                 let d = y.eta * (s.isb[l][i] - p.pb - p.lam) / ml as f32;
-                // columna v de W (fila = presináptica). Probadas sin unsafe: step_by e índice
-                // explícito ejecutan más instrucciones que chunks_exact_mut + zip.
-                for (row, &xj) in wt.chunks_exact_mut(uu).zip(xp) {
-                    row[v] += d * xj;
-                }
+                columna(wt, uu, v, xp, d);
                 if p.decay > 0.0 {
                     for row in wt.chunks_exact_mut(uu) {
                         row[v] *= 1.0 - p.decay / ml as f32;
@@ -567,9 +605,7 @@ fn steps<A: Azar>(ly: &mut [Layer], p: &Params, rng: &mut A, x: &[f32], label: i
                 assert!(v < uu);
                 let db = s.isb[l][i] - p.pb;
                 let d = p.eta_s * db / ml as f32;
-                for (row, &xk) in st.chunks_exact_mut(uu).zip(xu) {
-                    row[v] += d * xk;
-                }
+                columna(st, uu, v, xu, d);
                 y.abias[i] += p.eta_a * db;
             }
             if p.fb_learn {

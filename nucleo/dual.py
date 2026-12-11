@@ -76,6 +76,21 @@ class _Lib:
         self.seed.argtypes = [C.c_void_p, C.c_uint64]
 
 
+def _rust_perfil(perfil):
+    """'debug' (control de límites en todo, columna_segura) o 'seguro' (release con la
+    característica columna_segura)."""
+    env = dict(os.environ, PATH=f"/root/.cargo/bin:{os.environ.get('PATH', '')}")
+    if perfil == "debug":
+        so = HERE / "target" / "debug" / "libnucleo_dendritas.so"
+        cmd = ["cargo", "build", "--quiet"]
+    else:
+        so = HERE / "target-seguro" / "release" / "libnucleo_dendritas.so"
+        cmd = ["cargo", "build", "--release", "--quiet", "--features", "columna_segura"]
+        env["CARGO_TARGET_DIR"] = str(HERE / "target-seguro")
+    subprocess.run(["nice", "-n", "19", *cmd], cwd=HERE, env=env, check=True)
+    return str(so)
+
+
 def _cdll(path, sufijo=""):
     return _Lib(path, sufijo)
 
@@ -159,6 +174,8 @@ def cargar(modo):
         return Dual(modo.split("-", 1)[1] if "-" in modo else "contador")
     if modo == "rust":
         return _cdll(_rust())
+    if modo in ("rust-debug", "rust-seguro"):
+        return _cdll(_rust_perfil(modo.split("-")[1]))
     if modo == "rust-xorshift":
         return _cdll(_rust(), "_xorshift")
     if modo == "rust-v3":

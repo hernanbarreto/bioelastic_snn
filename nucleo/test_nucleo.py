@@ -108,3 +108,20 @@ def test_contador_reproducible_y_distinto_del_xorshift(azar):
     a, b = corre(dual.cargar("rust")), corre(dual.cargar("rust"))
     assert a.tobytes() == b.tobytes()
     assert a.tobytes() != corre(dual.cargar("rust-xorshift")).tobytes()
+
+
+@pytest.mark.parametrize("perfil", ["debug", "seguro"])
+def test_columna_segura_y_debug_iguales_al_c(perfil, azar):
+    """La biblioteca de depuración y la release con columna_segura (control de límites en la
+    plasticidad) dan lo mismo que el C de referencia, igual que la release con columna_rapida."""
+    if azar != "contador":
+        pytest.skip("una vez alcanza")
+    d = dual.Dual.__new__(dual.Dual)
+    d.c = dual._cdll(dual._compile_c("c", dual.CORE_CTR))
+    d.r = dual._cdll(dual._rust_perfil(perfil))
+    _net._lib, _net._load = d, (lambda: d)
+    for kw in (dict(), dict(pop=2, noise=0.05, graded=3, gnorm=1), dict(fb_learn=True, decay=1e-3)):
+        net = DendriticNet([20, 12, 9, 4], 2, Params(T=20, eta_s=1e-2, **kw), seed=5)
+        rng = np.random.default_rng(1)
+        for k in range(4):
+            net.step(rng.random(20).astype(np.float32), k % 2)

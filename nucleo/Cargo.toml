@@ -10,6 +10,8 @@ crate-type = ["cdylib", "rlib"]
 [features]
 # esqueleto del backend CUDA (sin implementar): compila los tipos, no enlaza nada
 cuda = []
+# plasticidad de columnas con control de límites también en release (para medir el unsafe)
+columna_segura = []
 
 [profile.release]
 opt-level = 3
