@@ -1,6 +1,9 @@
 """Compila todas las variantes en bench/lenguaje/build/ y mide el tiempo de compilación desde cero.
 
 python build.py            compila una vez (lo que usan los tests y el banco)
+python build.py --v3       compila además en build/v3/ con -march=x86-64-v3 (AVX2, sin AVX-512):
+                           son los binarios que se pasan por valgrind/callgrind para contar
+                           instrucciones, porque valgrind 3.22 no decodifica AVX-512 (EVEX).
 python build.py --medir 3  además mide 3 compilaciones desde cero de cada binario y escribe
                            results/lenguaje/compilacion.json (CPU de los procesos hijos y pared),
                            junto con líneas de código y cantidad de bloques unsafe por variante.
@@ -23,25 +26,30 @@ BUILD = HERE / "build"
 RES = HERE.parents[1] / "results" / "lenguaje"
 CARGO = shutil.which("cargo") or "/root/.cargo/bin/cargo"
 CFLAGS = ["-O3", "-march=native", "-ffp-contract=off"]
+ARCH = {"native": (["-march=native"], None, ""), "v3": (["-march=x86-64-v3", "-mtune=native"], "-C target-cpu=x86-64-v3", "v3")}
 
 C_SRC = {"opt": "c/kernels_opt.c", "idiom": "c/kernels_idiom.c"}
 CPP_SRC = {"opt": "cpp/kernels_opt.cpp", "idiom": "cpp/kernels_idiom.cpp"}
 
 
-def targets():
+def targets(arch="native"):
+    flags, rustflags, sub = ARCH[arch]
+    out = BUILD / sub if sub else BUILD
+    cf = ["-O3", *flags, "-ffp-contract=off"]
+    rs = f"-{sub}" if sub else ""
     t = {}
     for cc in ("gcc", "clang"):
         for v, src in C_SRC.items():
-            t[f"c_{cc}_{v}"] = ([cc, *CFLAGS, f'-DLANG_NAME="c-{cc}"', f'-DVARIANT="{v}"', "c/harness.c", src,
-                                 "-o", str(BUILD / f"c_{cc}_{v}"), "-lm", "-lpthread"], None)
+            t[f"c_{cc}_{v}"] = ([cc, *cf, f'-DLANG_NAME="c-{cc}"', f'-DVARIANT="{v}"', "c/harness.c", src,
+                                 "-o", str(out / f"c_{cc}_{v}"), "-lm", "-lpthread"], None)
     for cxx, tag in (("g++", "gpp"), ("clang++", "clangpp")):
         for v, src in CPP_SRC.items():
-            t[f"cpp_{tag}_{v}"] = ([cxx, "-std=c++20", *CFLAGS, f'-DLANG_NAME="cpp-{cxx}"', f'-DVARIANT="{v}"',
-                                    "cpp/harness.cpp", src, "-o", str(BUILD / f"cpp_{tag}_{v}"), "-lpthread"], None)
-    t["rust_opt"] = ([CARGO, "build", "--release", "--quiet", "--bin", "opt"], ("target", "opt"))
-    t["rust_idiom"] = ([CARGO, "build", "--release", "--quiet", "--bin", "idiom"], ("target", "idiom"))
+            t[f"cpp_{tag}_{v}"] = ([cxx, "-std=c++20", *cf, f'-DLANG_NAME="cpp-{cxx}"', f'-DVARIANT="{v}"',
+                                    "cpp/harness.cpp", src, "-o", str(out / f"cpp_{tag}_{v}"), "-lpthread"], None)
+    t["rust_opt"] = ([CARGO, "build", "--release", "--quiet", "--bin", "opt"], (f"target{rs}", "opt", rustflags, out))
+    t["rust_idiom"] = ([CARGO, "build", "--release", "--quiet", "--bin", "idiom"], (f"target{rs}", "idiom", rustflags, out))
     t["rust_opt_unchecked"] = ([CARGO, "build", "--release", "--quiet", "--bin", "opt", "--features", "unchecked"],
-                               ("target-unchecked", "opt"))
+                               (f"target{rs}-unchecked", "opt", rustflags, out))
     return t
 
 
@@ -51,6 +59,8 @@ def build_one(name, cmd, rust, clean=False):
     if rust:
         cwd = HERE / "rust"
         env["CARGO_TARGET_DIR"] = str(cwd / rust[0])
+        if rust[2]:
+            env["RUSTFLAGS"] = rust[2]
         if clean:
             shutil.rmtree(cwd / rust[0], ignore_errors=True)
     c0 = resource.getrusage(resource.RUSAGE_CHILDREN)
@@ -59,7 +69,7 @@ def build_one(name, cmd, rust, clean=False):
     w = time.perf_counter() - w0
     c1 = resource.getrusage(resource.RUSAGE_CHILDREN)
     if rust:
-        shutil.copy2(cwd / rust[0] / "release" / rust[1], BUILD / name)
+        shutil.copy2(cwd / rust[0] / "release" / rust[1], rust[3] / name)
     return {"cpu": (c1.ru_utime - c0.ru_utime) + (c1.ru_stime - c0.ru_stime), "wall": w}
 
 
@@ -83,6 +93,10 @@ def code_stats():
 
 def main(argv):
     BUILD.mkdir(exist_ok=True)
+    if "--v3" in argv:
+        (BUILD / "v3").mkdir(exist_ok=True)
+        for name, (cmd, rust) in targets("v3").items():
+            build_one(name, cmd, rust)
     n = int(argv[argv.index("--medir") + 1]) if "--medir" in argv else 0
     res = {}
     for name, (cmd, rust) in targets().items():

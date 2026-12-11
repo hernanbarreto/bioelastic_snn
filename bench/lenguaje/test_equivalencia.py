@@ -22,6 +22,8 @@ import build as _build  # noqa: E402
 import ref_numpy  # noqa: E402
 
 BINS = list(_build.targets())
+# binarios AVX2 (x86-64-v3) que se usan para contar instrucciones con callgrind: deben ser iguales
+BINS += [f"v3/{b}" for b in _build.targets("v3")]
 # (núcleo, N, K, pasos, semilla)
 CASES = [("a", 1000, 100, 40, 7), ("a", 777, 37, 60, 11), ("a", 2000, 1000, 15, 3),
          ("b", 1000, 100, 20, 7), ("b", 777, 37, 30, 11), ("b", 1500, 1000, 5, 3),
@@ -31,7 +33,7 @@ CASES = [("a", 1000, 100, 40, 7), ("a", 777, 37, 60, 11), ("a", 2000, 1000, 15, 
 @lru_cache(maxsize=None)
 def _built():
     if not all((BUILD / b).exists() for b in BINS):
-        _build.main([])
+        _build.main(["--v3"])
     return True
 
 

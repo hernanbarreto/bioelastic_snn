@@ -10,3 +10,4 @@ results/continual/
 ext_data/
 bench/lenguaje/build/
 bench/lenguaje/rust/target/
+bench/lenguaje/rust/target*/
