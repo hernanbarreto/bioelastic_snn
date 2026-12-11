@@ -646,6 +646,59 @@ def analizar_fase4(prefijo="f4r", semilla=0, muestras=2000):
     print(json.dumps(out, indent=1, ensure_ascii=False))
 
 
+def informe_fase4(prefijo="f4r", semilla=0):
+    """Resumen por corrida contra los criterios preinscritos. Referencia neutra empírica: el control
+    de Baldwin (plasticidad congelada: los genes de plasticidad no se expresan, su evolución es
+    deriva pura con la misma demografía). La referencia simulada de analizar_fase4 usa la
+    generación máxima, que estaba subcontada (madres nacidas y muertas dentro de una época no se
+    registraban), así que subestima la deriva."""
+    def fila_corrida(nombre):
+        d = _hecho(nombre)
+        if d is None:
+            return None
+        S = d["serie"]
+        pob = [sum(f["poblacion"]) for f in S]
+        nac = [f["nacimientos"] for f in S]
+        ap = [f["apertura"] for f in S]
+        pl = [f["plasticidad_rel"] for f in S if f.get("plasticidad_rel") is not None]
+        ult = S[-10:]
+        return {"epocas": len(S), "poblacion_media": float(np.mean(pob)), "poblacion_final": pob[-1],
+                "nacimientos_por_epoca": float(np.mean(nac)),
+                "nacimientos_per_capita": float(np.mean(nac) / max(np.mean(pob), 1e-9)),
+                "generacion_max": S[-1]["generacion_max"],
+                "plasticidad_final": pl[-1] if pl else None,
+                "plasticidad_ultimas10": float(np.nanmean([f.get("plasticidad_rel", np.nan) for f in ult])) if pl else None,
+                "archivo_conductas": ap[-1]["archivo"], "novedad_total": int(sum(a["novedad"] for a in ap)),
+                "complejidad_ultimas10": float(np.mean([a["complejidad"] for a in ap[-10:]])),
+                "diversidad_conductual_ultimas10": float(np.mean([a["diversidad_conductual"] for a in ap[-10:]])),
+                "diversidad_genetica_final": ap[-1]["diversidad_genetica"], "dominante_final": ap[-1]["dominante"],
+                "fracasos": d["fracasos"]}
+    out = {"tasas": {}, "controles": {}}
+    for r in TASAS_POR_VIDA:
+        f = fila_corrida(f"{prefijo}_tasa{r:g}_s{semilla}")
+        if f:
+            out["tasas"][f"{r:g}"] = f
+    for c in ("aptitud", "baldwin"):
+        f = fila_corrida(f"{prefijo}_{c}_s{semilla}")
+        if f:
+            out["controles"][c] = f
+    vivas = {k: v["plasticidad_ultimas10"] for k, v in out["tasas"].items()
+             if v["epocas"] >= 100 and v["plasticidad_ultimas10"] is not None}
+    if vivas:
+        kmax = max(vivas, key=vivas.get)
+        extremo = kmax in (min(vivas, key=float), max(vivas, key=float))
+        neutra = out["controles"].get("baldwin", {}).get("plasticidad_ultimas10")
+        out["prediccion_U"] = {
+            "regla": PREDICCION_U, "plasticidad_por_tasa": vivas, "maximo_en": kmax,
+            "maximo_en_extremo": extremo,
+            "referencia_neutra_baldwin": neutra,
+            "tasas_sobre_neutra": [k for k, v in vivas.items() if neutra is not None and v > neutra],
+            "veredicto": ("fracasa (máximo en un extremo)" if extremo else "máximo interior") +
+                         "; la condición de 2 desvíos entre semillas no es evaluable con 1 semilla"}
+    _guardar(f"{prefijo}_informe_s{semilla}", out)
+    print(json.dumps(out.get("prediccion_U"), indent=1, ensure_ascii=False, default=str))
+
+
 def fase4_minima():
     """Corrida mínima (2+ generaciones) de la evolución con todo encendido y de los dos controles."""
     base = dict(poblacion=8, nichos=2, edad_max=1500, epoca=500, epocas=8, p_regen=0.15,
@@ -725,6 +778,8 @@ def main():
         resumen(a.prefijo, sem)
     elif a.cmd == "resumen":
         resumen(a.prefijo, sem)
+    elif a.cmd == "informe_fase4":
+        informe_fase4(a.prefijo4, sem[0])
     elif a.cmd == "analizar_fase4":
         analizar_fase4(a.prefijo4, sem[0])
     elif a.cmd == "fase4_minima":

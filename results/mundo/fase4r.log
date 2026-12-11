@@ -1,0 +1,723 @@
+f4r_tasa0_s0 época 1 pob [16] nac 35 gen 2 plast 1.01 nov 4 div 0.94 fracasos {}
+f4r_tasa0_s0 época 2 pob [23] nac 37 gen 4 plast 1.03 nov 4 div 1.45 fracasos {}
+f4r_tasa0_s0 época 3 pob [21] nac 43 gen 4 plast 1.17 nov 4 div 1.40 fracasos {}
+f4r_tasa0_s0 época 4 pob [22] nac 51 gen 5 plast 1.22 nov 2 div 1.24 fracasos {}
+f4r_tasa0_s0 época 5 pob [24] nac 47 gen 7 plast 1.19 nov 1 div 1.26 fracasos {}
+f4r_tasa0_s0 época 6 pob [18] nac 64 gen 6 plast 1.32 nov 1 div 1.76 fracasos {}
+f4r_tasa0_s0 época 7 pob [26] nac 62 gen 6 plast 1.35 nov 2 div 1.67 fracasos {}
+f4r_tasa0_s0 época 8 pob [22] nac 60 gen 6 plast 1.23 nov 1 div 1.23 fracasos {}
+f4r_tasa0_s0 época 9 pob [27] nac 65 gen 7 plast 1.26 nov 1 div 1.18 fracasos {}
+f4r_tasa0_s0 época 10 pob [27] nac 54 gen 7 plast 1.23 nov 0 div 1.47 fracasos {}
+f4r_tasa0_s0 época 11 pob [21] nac 68 gen 7 plast 1.45 nov 1 div 1.15 fracasos {}
+f4r_tasa0_s0 época 12 pob [22] nac 62 gen 8 plast 1.37 nov 1 div 1.68 fracasos {}
+f4r_tasa0_s0 época 13 pob [21] nac 47 gen 7 plast 1.47 nov 2 div 1.49 fracasos {}
+f4r_tasa0_s0 época 14 pob [21] nac 44 gen 8 plast 1.51 nov 0 div 0.30 fracasos {}
+f4r_tasa0_s0 época 15 pob [22] nac 34 gen 7 plast 1.46 nov 1 div 1.01 fracasos {}
+f4r_tasa0_s0 época 16 pob [23] nac 41 gen 7 plast 1.44 nov 1 div 0.90 fracasos {}
+f4r_tasa0_s0 época 17 pob [27] nac 47 gen 7 plast 1.45 nov 0 div 1.18 fracasos {}
+f4r_tasa0_s0 época 18 pob [21] nac 41 gen 7 plast 1.59 nov 1 div 1.44 fracasos {}
+f4r_tasa0_s0 época 19 pob [29] nac 43 gen 7 plast 1.56 nov 1 div 1.28 fracasos {}
+f4r_tasa0_s0 época 20 pob [25] nac 55 gen 7 plast 1.68 nov 0 div 1.70 fracasos {}
+f4r_tasa0_s0 época 21 pob [26] nac 63 gen 7 plast 1.54 nov 1 div 1.80 fracasos {}
+f4r_tasa0_s0 época 22 pob [23] nac 57 gen 7 plast 1.62 nov 3 div 1.62 fracasos {}
+f4r_tasa0_s0 época 23 pob [21] nac 62 gen 7 plast 1.72 nov 3 div 2.06 fracasos {}
+f4r_tasa0_s0 época 24 pob [21] nac 63 gen 8 plast 1.76 nov 1 div 1.83 fracasos {}
+f4r_tasa0_s0 época 25 pob [19] nac 66 gen 8 plast 1.82 nov 0 div 1.65 fracasos {}
+f4r_tasa0_s0 época 26 pob [17] nac 65 gen 7 plast 1.73 nov 0 div 1.50 fracasos {}
+f4r_tasa0_s0 época 27 pob [22] nac 63 gen 7 plast 1.91 nov 0 div 1.82 fracasos {}
+f4r_tasa0_s0 época 28 pob [20] nac 73 gen 8 plast 1.88 nov 1 div 1.82 fracasos {}
+f4r_tasa0_s0 época 29 pob [21] nac 76 gen 7 plast 1.95 nov 0 div 1.93 fracasos {}
+f4r_tasa0_s0 época 30 pob [19] nac 74 gen 8 plast 1.91 nov 1 div 1.92 fracasos {}
+f4r_tasa0_s0 época 31 pob [23] nac 63 gen 9 plast 1.94 nov 1 div 1.68 fracasos {}
+f4r_tasa0_s0 época 32 pob [20] nac 76 gen 8 plast 2.25 nov 0 div 1.66 fracasos {}
+f4r_tasa0_s0 época 33 pob [23] nac 61 gen 9 plast 2.43 nov 1 div 1.82 fracasos {}
+f4r_tasa0_s0 época 34 pob [15] nac 72 gen 10 plast 2.54 nov 0 div 1.78 fracasos {}
+f4r_tasa0_s0 época 35 pob [20] nac 66 gen 10 plast 2.69 nov 1 div 2.34 fracasos {}
+f4r_tasa0_s0 época 36 pob [16] nac 69 gen 11 plast 2.88 nov 4 div 2.46 fracasos {}
+f4r_tasa0_s0 época 37 pob [22] nac 77 gen 11 plast 2.75 nov 0 div 2.10 fracasos {}
+/home/claude/wt/mundo/bioelastic/mundo/aprendiz.py:184: RuntimeWarning: overflow encountered in multiply
+  d = g.hebb * 10.0 * (self.xn[None, :] - y[:, None] * wa)
+/home/claude/wt/mundo/bioelastic/mundo/aprendiz.py:101: RuntimeWarning: invalid value encountered in matmul
+  I = self.ganancia_in * (self.W_in.w @ xn) + self.G_ctx @ ctx
+f4r_tasa0_s0 época 38 pob [22] nac 79 gen 12 plast 2.62 nov 2 div 2.51 fracasos {}
+f4r_tasa0_s0 época 39 pob [24] nac 76 gen 11 plast 2.81 nov 1 div 2.28 fracasos {}
+f4r_tasa0_s0 época 40 pob [28] nac 63 gen 12 plast 2.79 nov 2 div 2.40 fracasos {}
+f4r_tasa0_s0 época 41 pob [23] nac 73 gen 12 plast 2.88 nov 1 div 2.09 fracasos {}
+f4r_tasa0_s0 época 42 pob [21] nac 75 gen 12 plast 2.89 nov 1 div 2.41 fracasos {}
+f4r_tasa0_s0 época 43 pob [26] nac 72 gen 12 plast 2.86 nov 0 div 1.89 fracasos {}
+f4r_tasa0_s0 época 44 pob [19] nac 75 gen 12 plast 2.93 nov 3 div 2.55 fracasos {}
+f4r_tasa0_s0 época 45 pob [23] nac 82 gen 12 plast 3.02 nov 2 div 2.08 fracasos {}
+f4r_tasa0_s0 época 46 pob [21] nac 78 gen 12 plast 3.12 nov 2 div 2.24 fracasos {}
+/home/claude/wt/mundo/bioelastic/mundo/aprendiz.py:184: RuntimeWarning: overflow encountered in multiply
+  d = g.hebb * 10.0 * (self.xn[None, :] - y[:, None] * wa)
+/home/claude/wt/mundo/bioelastic/mundo/aprendiz.py:101: RuntimeWarning: invalid value encountered in matmul
+  I = self.ganancia_in * (self.W_in.w @ xn) + self.G_ctx @ ctx
+f4r_tasa0_s0 época 47 pob [22] nac 75 gen 12 plast 3.10 nov 2 div 2.32 fracasos {}
+f4r_tasa0_s0 época 48 pob [20] nac 76 gen 12 plast 3.11 nov 1 div 2.08 fracasos {}
+f4r_tasa0_s0 época 49 pob [21] nac 77 gen 12 plast 3.03 nov 2 div 2.50 fracasos {}
+f4r_tasa0_s0 época 50 pob [21] nac 78 gen 12 plast 3.25 nov 1 div 2.08 fracasos {}
+f4r_tasa0_s0 época 51 pob [18] nac 62 gen 12 plast 3.34 nov 0 div 2.05 fracasos {}
+f4r_tasa0_s0 época 52 pob [16] nac 60 gen 12 plast 3.24 nov 3 div 1.98 fracasos {}
+f4r_tasa0_s0 época 53 pob [18] nac 58 gen 13 plast 3.20 nov 1 div 1.95 fracasos {}
+f4r_tasa0_s0 época 54 pob [20] nac 61 gen 13 plast 3.19 nov 0 div 1.97 fracasos {}
+f4r_tasa0_s0 época 55 pob [20] nac 74 gen 12 plast 3.20 nov 0 div 2.05 fracasos {}
+f4r_tasa0_s0 época 56 pob [21] nac 67 gen 13 plast 3.23 nov 0 div 1.96 fracasos {}
+f4r_tasa0_s0 época 57 pob [23] nac 71 gen 13 plast 3.27 nov 1 div 2.17 fracasos {}
+f4r_tasa0_s0 época 58 pob [19] nac 63 gen 13 plast 3.25 nov 0 div 1.97 fracasos {}
+f4r_tasa0_s0 época 59 pob [19] nac 76 gen 13 plast 3.27 nov 0 div 2.01 fracasos {}
+f4r_tasa0_s0 época 60 pob [27] nac 66 gen 13 plast 3.30 nov 0 div 1.79 fracasos {}
+f4r_tasa0_s0 época 61 pob [24] nac 72 gen 14 plast 3.31 nov 0 div 1.71 fracasos {}
+f4r_tasa0_s0 época 62 pob [25] nac 78 gen 14 plast 3.64 nov 1 div 1.82 fracasos {}
+f4r_tasa0_s0 época 63 pob [22] nac 81 gen 14 plast 3.63 nov 0 div 1.56 fracasos {}
+f4r_tasa0_s0 época 64 pob [20] nac 80 gen 14 plast 3.64 nov 1 div 1.51 fracasos {}
+f4r_tasa0_s0 época 65 pob [24] nac 82 gen 14 plast 3.64 nov 0 div 1.25 fracasos {}
+f4r_tasa0_s0 época 66 pob [24] nac 85 gen 14 plast 3.67 nov 1 div 1.71 fracasos {}
+f4r_tasa0_s0 época 67 pob [21] nac 81 gen 15 plast 3.88 nov 0 div 1.71 fracasos {}
+f4r_tasa0_s0 época 68 pob [22] nac 73 gen 15 plast 3.87 nov 0 div 1.65 fracasos {}
+f4r_tasa0_s0 época 69 pob [19] nac 72 gen 15 plast 3.91 nov 0 div 1.52 fracasos {}
+f4r_tasa0_s0 época 70 pob [17] nac 65 gen 15 plast 3.85 nov 0 div 1.47 fracasos {}
+f4r_tasa0_s0 época 71 pob [22] nac 68 gen 16 plast 3.66 nov 0 div 1.15 fracasos {}
+f4r_tasa0_s0 época 72 pob [21] nac 59 gen 15 plast 3.53 nov 0 div 1.06 fracasos {}
+f4r_tasa0_s0 época 73 pob [19] nac 66 gen 15 plast 3.56 nov 0 div 1.31 fracasos {}
+f4r_tasa0_s0 época 74 pob [25] nac 62 gen 16 plast 3.51 nov 0 div 1.47 fracasos {}
+f4r_tasa0_s0 época 75 pob [24] nac 74 gen 16 plast 3.56 nov 0 div 1.74 fracasos {}
+f4r_tasa0_s0 época 76 pob [20] nac 83 gen 15 plast 3.52 nov 0 div 1.55 fracasos {}
+f4r_tasa0_s0 época 77 pob [19] nac 55 gen 16 plast 3.52 nov 0 div 1.68 fracasos {}
+f4r_tasa0_s0 época 78 pob [26] nac 62 gen 16 plast 3.60 nov 0 div 1.67 fracasos {}
+f4r_tasa0_s0 época 79 pob [23] nac 76 gen 17 plast 3.57 nov 0 div 1.35 fracasos {}
+f4r_tasa0_s0 época 80 pob [19] nac 74 gen 17 plast 3.82 nov 0 div 1.47 fracasos {}
+f4r_tasa0_s0 época 81 pob [15] nac 68 gen 17 plast 3.89 nov 0 div 1.16 fracasos {}
+f4r_tasa0_s0 época 82 pob [24] nac 79 gen 18 plast 4.00 nov 0 div 1.05 fracasos {}
+f4r_tasa0_s0 época 83 pob [19] nac 63 gen 17 plast 4.05 nov 0 div 0.82 fracasos {}
+f4r_tasa0_s0 época 84 pob [17] nac 68 gen 17 plast 3.89 nov 0 div 0.88 fracasos {}
+f4r_tasa0_s0 época 85 pob [16] nac 80 gen 17 plast 3.92 nov 0 div 1.37 fracasos {}
+f4r_tasa0_s0 época 86 pob [23] nac 66 gen 18 plast 3.79 nov 0 div 1.38 fracasos {'estancamiento': 86}
+f4r_tasa0_s0 época 87 pob [20] nac 67 gen 19 plast 3.86 nov 0 div 1.70 fracasos {'estancamiento': 87}
+f4r_tasa0_s0 época 88 pob [25] nac 79 gen 19 plast 3.70 nov 0 div 1.33 fracasos {'estancamiento': 88}
+f4r_tasa0_s0 época 89 pob [25] nac 84 gen 19 plast 3.79 nov 0 div 1.56 fracasos {'estancamiento': 89}
+f4r_tasa0_s0 época 90 pob [22] nac 91 gen 19 plast 3.76 nov 0 div 1.57 fracasos {'estancamiento': 90}
+f4r_tasa0_s0 época 91 pob [26] nac 81 gen 18 plast 3.70 nov 0 div 1.29 fracasos {'estancamiento': 91}
+f4r_tasa0_s0 época 92 pob [18] nac 80 gen 18 plast 3.64 nov 0 div 1.15 fracasos {'estancamiento': 92}
+f4r_tasa0_s0 época 93 pob [20] nac 75 gen 18 plast 3.77 nov 0 div 1.53 fracasos {'estancamiento': 93}
+f4r_tasa0_s0 época 94 pob [19] nac 85 gen 18 plast 3.69 nov 0 div 2.02 fracasos {'estancamiento': 94}
+f4r_tasa0_s0 época 95 pob [22] nac 69 gen 18 plast 3.81 nov 0 div 1.76 fracasos {'estancamiento': 95}
+f4r_tasa0_s0 época 96 pob [17] nac 61 gen 19 plast 3.91 nov 0 div 1.61 fracasos {'estancamiento': 96}
+f4r_tasa0_s0 época 97 pob [17] nac 57 gen 19 plast 3.74 nov 0 div 1.33 fracasos {'estancamiento': 97}
+f4r_tasa0_s0 época 98 pob [19] nac 76 gen 19 plast 3.82 nov 2 div 1.85 fracasos {'estancamiento': 97}
+/home/claude/wt/mundo/bioelastic/mundo/aprendiz.py:184: RuntimeWarning: overflow encountered in multiply
+  d = g.hebb * 10.0 * (self.xn[None, :] - y[:, None] * wa)
+/home/claude/wt/mundo/bioelastic/mundo/aprendiz.py:101: RuntimeWarning: invalid value encountered in matmul
+  I = self.ganancia_in * (self.W_in.w @ xn) + self.G_ctx @ ctx
+f4r_tasa0_s0 época 99 pob [16] nac 67 gen 20 plast 3.71 nov 0 div 1.78 fracasos {'estancamiento': 97, 'explotacion_del_simulador': 99}
+f4r_tasa0_s0 época 100 pob [20] nac 70 gen 20 plast 3.57 nov 0 div 1.67 fracasos {'estancamiento': 97, 'explotacion_del_simulador': 100}
+f4r_tasa0.3_s0 época 1 pob [14] nac 24 gen 3 plast 1.22 nov 5 div 1.13 fracasos {}
+f4r_tasa0.3_s0 época 2 pob [27] nac 38 gen 4 plast 1.36 nov 5 div 2.03 fracasos {}
+f4r_tasa0.3_s0 época 3 pob [24] nac 42 gen 5 plast 1.34 nov 6 div 2.12 fracasos {}
+f4r_tasa0.3_s0 época 4 pob [28] nac 61 gen 6 plast 1.60 nov 3 div 2.29 fracasos {}
+f4r_tasa0.3_s0 época 5 pob [26] nac 62 gen 7 plast 1.38 nov 0 div 1.77 fracasos {}
+f4r_tasa0.3_s0 época 6 pob [24] nac 70 gen 5 plast 1.54 nov 1 div 1.75 fracasos {}
+f4r_tasa0.3_s0 época 7 pob [15] nac 58 gen 5 plast 1.66 nov 1 div 1.55 fracasos {}
+f4r_tasa0.3_s0 época 8 pob [23] nac 58 gen 5 plast 1.51 nov 2 div 1.82 fracasos {}
+f4r_tasa0.3_s0 época 9 pob [22] nac 63 gen 6 plast 1.62 nov 1 div 1.58 fracasos {}
+f4r_tasa0.3_s0 época 10 pob [17] nac 62 gen 6 plast 1.78 nov 1 div 1.72 fracasos {}
+f4r_tasa0.3_s0 época 11 pob [20] nac 40 gen 6 plast 1.76 nov 1 div 1.89 fracasos {}
+f4r_tasa0.3_s0 época 12 pob [19] nac 39 gen 7 plast 1.84 nov 2 div 1.83 fracasos {}
+f4r_tasa0.3_s0 época 13 pob [16] nac 42 gen 6 plast 1.88 nov 1 div 2.20 fracasos {}
+f4r_tasa0.3_s0 época 14 pob [19] nac 52 gen 7 plast 1.74 nov 2 div 1.71 fracasos {}
+f4r_tasa0.3_s0 época 15 pob [20] nac 52 gen 7 plast 1.96 nov 5 div 2.12 fracasos {}
+f4r_tasa0.3_s0 época 16 pob [19] nac 62 gen 7 plast 1.83 nov 1 div 1.82 fracasos {}
+f4r_tasa0.3_s0 época 17 pob [15] nac 56 gen 7 plast 1.71 nov 2 div 1.84 fracasos {}
+f4r_tasa0.3_s0 época 18 pob [21] nac 65 gen 7 plast 1.83 nov 3 div 1.80 fracasos {}
+f4r_tasa0.3_s0 época 19 pob [22] nac 57 gen 7 plast 1.63 nov 2 div 2.44 fracasos {}
+f4r_tasa0.3_s0 época 20 pob [14] nac 42 gen 8 plast 1.70 nov 3 div 1.87 fracasos {}
+f4r_tasa0.3_s0 época 21 pob [16] nac 34 gen 9 plast 2.18 nov 5 div 1.95 fracasos {}
+f4r_tasa0.3_s0 época 22 pob [17] nac 42 gen 9 plast 2.12 nov 0 div 1.20 fracasos {}
+f4r_tasa0.3_s0 época 23 pob [14] nac 52 gen 9 plast 2.00 nov 1 div 1.34 fracasos {}
+f4r_tasa0.3_s0 época 24 pob [16] nac 52 gen 9 plast 2.14 nov 0 div 1.66 fracasos {}
+f4r_tasa0.3_s0 época 25 pob [19] nac 58 gen 9 plast 1.87 nov 2 div 1.92 fracasos {}
+f4r_tasa0.3_s0 época 26 pob [16] nac 62 gen 9 plast 1.71 nov 0 div 1.62 fracasos {}
+f4r_tasa0.3_s0 época 27 pob [14] nac 62 gen 9 plast 1.86 nov 2 div 1.94 fracasos {}
+f4r_tasa0.3_s0 época 28 pob [21] nac 66 gen 9 plast 1.94 nov 0 div 1.65 fracasos {}
+f4r_tasa0.3_s0 época 29 pob [17] nac 53 gen 9 plast 1.95 nov 2 div 1.92 fracasos {}
+f4r_tasa0.3_s0 época 30 pob [11] nac 24 gen 9 plast 1.82 nov 4 div 2.30 fracasos {}
+f4r_tasa0.3_s0 época 31 pob [19] nac 33 gen 9 plast 1.88 nov 5 div 2.68 fracasos {}
+f4r_tasa0.3_s0 época 32 pob [13] nac 39 gen 9 plast 2.14 nov 2 div 2.41 fracasos {}
+f4r_tasa0.3_s0 época 33 pob [17] nac 51 gen 10 plast 2.24 nov 1 div 1.76 fracasos {}
+f4r_tasa0.3_s0 época 34 pob [12] nac 44 gen 9 plast 2.20 nov 2 div 2.01 fracasos {}
+f4r_tasa0.3_s0 época 35 pob [19] nac 38 gen 10 plast 2.16 nov 0 div 1.66 fracasos {}
+f4r_tasa0.3_s0 época 36 pob [19] nac 45 gen 10 plast 2.23 nov 2 div 2.43 fracasos {}
+f4r_tasa0.3_s0 época 37 pob [15] nac 32 gen 10 plast 2.13 nov 2 div 1.90 fracasos {}
+f4r_tasa0.3_s0 época 38 pob [14] nac 43 gen 10 plast 2.10 nov 2 div 2.19 fracasos {}
+f4r_tasa0.3_s0 época 39 pob [14] nac 32 gen 10 plast 2.06 nov 1 div 2.07 fracasos {}
+f4r_tasa0.3_s0 época 40 pob [12] nac 35 gen 10 plast 2.12 nov 2 div 2.00 fracasos {}
+f4r_tasa0.3_s0 época 41 pob [14] nac 48 gen 11 plast 2.32 nov 5 div 2.19 fracasos {}
+f4r_tasa0.3_s0 época 42 pob [17] nac 68 gen 11 plast 2.20 nov 2 div 2.23 fracasos {}
+f4r_tasa0.3_s0 época 43 pob [19] nac 69 gen 11 plast 2.16 nov 1 div 1.77 fracasos {}
+f4r_tasa0.3_s0 época 44 pob [18] nac 41 gen 12 plast 2.33 nov 2 div 2.02 fracasos {}
+f4r_tasa0.3_s0 época 45 pob [21] nac 40 gen 13 plast 1.89 nov 0 div 1.99 fracasos {}
+f4r_tasa0.3_s0 época 46 pob [24] nac 64 gen 12 plast 2.13 nov 1 div 2.08 fracasos {}
+f4r_tasa0.3_s0 época 47 pob [20] nac 69 gen 12 plast 2.23 nov 0 div 1.88 fracasos {}
+f4r_tasa0.3_s0 época 48 pob [18] nac 61 gen 13 plast 2.22 nov 0 div 1.85 fracasos {}
+f4r_tasa0.3_s0 época 49 pob [17] nac 59 gen 13 plast 2.16 nov 2 div 2.03 fracasos {}
+f4r_tasa0.3_s0 época 50 pob [14] nac 46 gen 13 plast 2.24 nov 3 div 2.26 fracasos {}
+f4r_tasa0.3_s0 época 51 pob [19] nac 52 gen 12 plast 2.59 nov 1 div 1.98 fracasos {}
+f4r_tasa0.3_s0 época 52 pob [17] nac 64 gen 13 plast 2.17 nov 0 div 1.79 fracasos {}
+f4r_tasa0.3_s0 época 53 pob [15] nac 73 gen 13 plast 2.12 nov 1 div 1.95 fracasos {}
+f4r_tasa0.3_s0 época 54 pob [26] nac 65 gen 13 plast 1.98 nov 2 div 2.39 fracasos {}
+f4r_tasa0.3_s0 época 55 pob [19] nac 70 gen 13 plast 1.91 nov 0 div 2.08 fracasos {}
+f4r_tasa0.3_s0 época 56 pob [29] nac 75 gen 13 plast 2.03 nov 3 div 2.38 fracasos {}
+f4r_tasa0.3_s0 época 57 pob [22] nac 64 gen 13 plast 2.26 nov 1 div 2.46 fracasos {}
+f4r_tasa0.3_s0 época 58 pob [24] nac 79 gen 13 plast 1.99 nov 2 div 2.47 fracasos {}
+f4r_tasa0.3_s0 época 59 pob [18] nac 47 gen 14 plast 2.04 nov 0 div 1.90 fracasos {}
+f4r_tasa0.3_s0 época 60 pob [17] nac 29 gen 15 plast 1.64 nov 1 div 2.48 fracasos {}
+f4r_tasa0.3_s0 época 61 pob [22] nac 63 gen 15 plast 1.61 nov 0 div 1.57 fracasos {}
+f4r_tasa0.3_s0 época 62 pob [16] nac 57 gen 15 plast 1.63 nov 1 div 1.82 fracasos {}
+f4r_tasa0.3_s0 época 63 pob [22] nac 57 gen 15 plast 1.67 nov 0 div 1.31 fracasos {}
+f4r_tasa0.3_s0 época 64 pob [15] nac 45 gen 15 plast 1.74 nov 0 div 1.38 fracasos {}
+f4r_tasa0.3_s0 época 65 pob [16] nac 64 gen 14 plast 2.04 nov 1 div 1.79 fracasos {}
+f4r_tasa0.3_s0 época 66 pob [20] nac 71 gen 14 plast 2.12 nov 1 div 2.02 fracasos {}
+f4r_tasa0.3_s0 época 67 pob [15] nac 73 gen 14 plast 2.22 nov 0 div 1.85 fracasos {}
+f4r_tasa0.3_s0 época 68 pob [24] nac 72 gen 14 plast 2.14 nov 0 div 1.74 fracasos {}
+f4r_tasa0.3_s0 época 69 pob [19] nac 44 gen 16 plast 2.33 nov 0 div 2.51 fracasos {}
+f4r_tasa0.3_s0 época 70 pob [23] nac 65 gen 16 plast 2.40 nov 1 div 2.42 fracasos {}
+f4r_tasa0.3_s0 época 71 pob [18] nac 85 gen 16 plast 2.20 nov 0 div 1.68 fracasos {}
+f4r_tasa0.3_s0 época 72 pob [20] nac 78 gen 17 plast 2.26 nov 0 div 1.77 fracasos {}
+f4r_tasa0.3_s0 época 73 pob [17] nac 83 gen 17 plast 2.29 nov 0 div 1.61 fracasos {}
+f4r_tasa0.3_s0 época 74 pob [18] nac 85 gen 17 plast 2.22 nov 1 div 2.09 fracasos {}
+f4r_tasa0.3_s0 época 75 pob [17] nac 92 gen 17 plast 2.26 nov 0 div 1.75 fracasos {}
+f4r_tasa0.3_s0 época 76 pob [20] nac 81 gen 17 plast 2.28 nov 0 div 1.86 fracasos {}
+f4r_tasa0.3_s0 época 77 pob [20] nac 91 gen 17 plast 2.28 nov 1 div 2.18 fracasos {}
+f4r_tasa0.3_s0 época 78 pob [21] nac 79 gen 17 plast 2.15 nov 1 div 1.95 fracasos {}
+f4r_tasa0.3_s0 época 79 pob [18] nac 99 gen 18 plast 2.69 nov 1 div 1.50 fracasos {}
+/home/claude/wt/mundo/bioelastic/mundo/aprendiz.py:184: RuntimeWarning: overflow encountered in multiply
+  d = g.hebb * 10.0 * (self.xn[None, :] - y[:, None] * wa)
+/home/claude/wt/mundo/bioelastic/mundo/aprendiz.py:101: RuntimeWarning: invalid value encountered in matmul
+  I = self.ganancia_in * (self.W_in.w @ xn) + self.G_ctx @ ctx
+f4r_tasa0.3_s0 época 80 pob [17] nac 98 gen 18 plast 2.66 nov 0 div 1.09 fracasos {}
+f4r_tasa0.3_s0 época 81 pob [18] nac 99 gen 19 plast 2.61 nov 0 div 1.23 fracasos {}
+f4r_tasa0.3_s0 época 82 pob [18] nac 101 gen 19 plast 2.59 nov 0 div 1.07 fracasos {}
+f4r_tasa0.3_s0 época 83 pob [16] nac 94 gen 19 plast 2.47 nov 0 div 0.91 fracasos {}
+f4r_tasa0.3_s0 época 84 pob [15] nac 105 gen 19 plast 2.51 nov 0 div 1.44 fracasos {}
+f4r_tasa0.3_s0 época 85 pob [15] nac 98 gen 19 plast 2.52 nov 0 div 1.31 fracasos {}
+f4r_tasa0.3_s0 época 86 pob [24] nac 98 gen 19 plast 2.61 nov 0 div 0.97 fracasos {}
+f4r_tasa0.3_s0 época 87 pob [25] nac 94 gen 20 plast 2.48 nov 0 div 1.68 fracasos {}
+f4r_tasa0.3_s0 época 88 pob [23] nac 102 gen 20 plast 2.53 nov 1 div 1.84 fracasos {}
+f4r_tasa0.3_s0 época 89 pob [13] nac 94 gen 20 plast 2.52 nov 1 div 0.91 fracasos {}
+f4r_tasa0.3_s0 época 90 pob [16] nac 96 gen 20 plast 2.56 nov 1 div 1.56 fracasos {}
+f4r_tasa0.3_s0 época 91 pob [19] nac 96 gen 20 plast 2.53 nov 0 div 1.41 fracasos {}
+f4r_tasa0.3_s0 época 92 pob [29] nac 100 gen 21 plast 2.49 nov 0 div 1.46 fracasos {}
+f4r_tasa0.3_s0 época 93 pob [22] nac 99 gen 21 plast 2.58 nov 0 div 1.81 fracasos {}
+f4r_tasa0.3_s0 época 94 pob [21] nac 103 gen 21 plast 2.48 nov 0 div 1.80 fracasos {}
+f4r_tasa0.3_s0 época 95 pob [27] nac 99 gen 21 plast 2.53 nov 0 div 1.51 fracasos {}
+f4r_tasa0.3_s0 época 96 pob [19] nac 87 gen 22 plast 2.34 nov 1 div 1.95 fracasos {}
+f4r_tasa0.3_s0 época 97 pob [23] nac 90 gen 23 plast 2.38 nov 0 div 1.89 fracasos {}
+f4r_tasa0.3_s0 época 98 pob [22] nac 70 gen 23 plast 2.47 nov 1 div 2.06 fracasos {}
+f4r_tasa0.3_s0 época 99 pob [18] nac 81 gen 22 plast 2.51 nov 2 div 1.98 fracasos {}
+f4r_tasa0.3_s0 época 100 pob [25] nac 86 gen 22 plast 2.65 nov 1 div 2.20 fracasos {'explotacion_del_simulador': 100}
+f4r_tasa1_s0 época 1 pob [14] nac 24 gen 3 plast 1.22 nov 5 div 1.13 fracasos {}
+f4r_tasa1_s0 época 2 pob [27] nac 38 gen 4 plast 1.36 nov 5 div 2.03 fracasos {}
+f4r_tasa1_s0 época 3 pob [24] nac 42 gen 5 plast 1.34 nov 6 div 2.12 fracasos {}
+f4r_tasa1_s0 época 4 pob [28] nac 61 gen 6 plast 1.60 nov 3 div 2.29 fracasos {}
+f4r_tasa1_s0 época 5 pob [26] nac 62 gen 7 plast 1.38 nov 0 div 1.77 fracasos {}
+f4r_tasa1_s0 época 6 pob [24] nac 70 gen 5 plast 1.54 nov 1 div 1.75 fracasos {}
+f4r_tasa1_s0 época 7 pob [15] nac 58 gen 5 plast 1.66 nov 1 div 1.55 fracasos {}
+f4r_tasa1_s0 época 8 pob [23] nac 58 gen 5 plast 1.51 nov 2 div 1.82 fracasos {}
+f4r_tasa1_s0 época 9 pob [22] nac 63 gen 6 plast 1.62 nov 1 div 1.58 fracasos {}
+f4r_tasa1_s0 época 10 pob [17] nac 62 gen 6 plast 1.78 nov 1 div 1.72 fracasos {}
+f4r_tasa1_s0 época 11 pob [20] nac 40 gen 6 plast 1.76 nov 1 div 1.89 fracasos {}
+f4r_tasa1_s0 época 12 pob [19] nac 39 gen 7 plast 1.84 nov 2 div 1.83 fracasos {}
+f4r_tasa1_s0 época 13 pob [16] nac 42 gen 6 plast 1.88 nov 1 div 2.20 fracasos {}
+f4r_tasa1_s0 época 14 pob [19] nac 52 gen 7 plast 1.74 nov 2 div 1.71 fracasos {}
+f4r_tasa1_s0 época 15 pob [20] nac 52 gen 7 plast 1.96 nov 5 div 2.12 fracasos {}
+f4r_tasa1_s0 época 16 pob [15] nac 61 gen 7 plast 1.91 nov 2 div 1.75 fracasos {}
+f4r_tasa1_s0 época 17 pob [16] nac 46 gen 7 plast 1.66 nov 2 div 2.25 fracasos {}
+f4r_tasa1_s0 época 18 pob [18] nac 30 gen 8 plast 1.68 nov 2 div 1.94 fracasos {}
+f4r_tasa1_s0 época 19 pob [15] nac 29 gen 7 plast 1.84 nov 3 div 2.02 fracasos {}
+f4r_tasa1_s0 época 20 pob [17] nac 43 gen 7 plast 1.81 nov 1 div 1.73 fracasos {}
+f4r_tasa1_s0 época 21 pob [18] nac 32 gen 8 plast 2.10 nov 2 div 2.18 fracasos {}
+f4r_tasa1_s0 época 22 pob [13] nac 52 gen 8 plast 1.79 nov 3 div 1.90 fracasos {}
+f4r_tasa1_s0 época 23 pob [20] nac 37 gen 9 plast 1.63 nov 4 div 1.73 fracasos {}
+f4r_tasa1_s0 época 24 pob [17] nac 46 gen 9 plast 1.71 nov 1 div 1.90 fracasos {}
+f4r_tasa1_s0 época 25 pob [19] nac 57 gen 10 plast 1.84 nov 2 div 1.87 fracasos {}
+f4r_tasa1_s0 época 26 pob [16] nac 56 gen 11 plast 1.69 nov 0 div 1.66 fracasos {}
+f4r_tasa1_s0 época 27 pob [20] nac 53 gen 11 plast 1.60 nov 3 div 1.61 fracasos {}
+f4r_tasa1_s0 época 28 pob [18] nac 57 gen 12 plast 1.60 nov 1 div 1.94 fracasos {}
+f4r_tasa1_s0 época 29 pob [22] nac 55 gen 12 plast 1.68 nov 4 div 2.23 fracasos {}
+f4r_tasa1_s0 época 30 pob [16] nac 55 gen 13 plast 1.82 nov 4 div 2.02 fracasos {}
+f4r_tasa1_s0 época 31 pob [19] nac 43 gen 14 plast 1.74 nov 1 div 1.86 fracasos {}
+f4r_tasa1_s0 época 32 pob [19] nac 38 gen 14 plast 1.80 nov 1 div 1.58 fracasos {}
+f4r_tasa1_s0 época 33 pob [19] nac 42 gen 13 plast 1.69 nov 3 div 2.04 fracasos {}
+f4r_tasa1_s0 época 34 pob [24] nac 45 gen 13 plast 1.89 nov 1 div 1.66 fracasos {}
+f4r_tasa1_s0 época 35 pob [27] nac 60 gen 13 plast 1.88 nov 0 div 1.07 fracasos {}
+f4r_tasa1_s0 época 36 pob [20] nac 62 gen 13 plast 1.83 nov 1 div 1.48 fracasos {}
+f4r_tasa1_s0 época 37 pob [25] nac 52 gen 13 plast 1.86 nov 1 div 1.38 fracasos {}
+f4r_tasa1_s0 época 38 pob [29] nac 55 gen 13 plast 1.69 nov 0 div 1.20 fracasos {}
+f4r_tasa1_s0 época 39 pob [19] nac 60 gen 13 plast 1.67 nov 0 div 1.05 fracasos {}
+f4r_tasa1_s0 época 40 pob [21] nac 50 gen 14 plast 1.63 nov 0 div 1.45 fracasos {}
+f4r_tasa1_s0 época 41 pob [17] nac 49 gen 14 plast 1.83 nov 0 div 1.16 fracasos {}
+f4r_tasa1_s0 época 42 pob [22] nac 48 gen 14 plast 1.76 nov 0 div 1.34 fracasos {}
+f4r_tasa1_s0 época 43 pob [24] nac 64 gen 14 plast 2.00 nov 0 div 0.96 fracasos {}
+f4r_tasa1_s0 época 44 pob [22] nac 61 gen 15 plast 2.00 nov 0 div 1.22 fracasos {}
+f4r_tasa1_s0 época 45 pob [22] nac 56 gen 15 plast 2.06 nov 0 div 1.49 fracasos {}
+f4r_tasa1_s0 época 46 pob [17] nac 55 gen 15 plast 2.03 nov 2 div 1.57 fracasos {}
+f4r_tasa1_s0 época 47 pob [16] nac 49 gen 16 plast 2.11 nov 2 div 1.57 fracasos {}
+f4r_tasa1_s0 época 48 pob [21] nac 56 gen 16 plast 2.06 nov 0 div 1.66 fracasos {}
+f4r_tasa1_s0 época 49 pob [20] nac 48 gen 16 plast 2.06 nov 0 div 1.09 fracasos {}
+f4r_tasa1_s0 época 50 pob [16] nac 48 gen 16 plast 1.96 nov 1 div 1.82 fracasos {}
+f4r_tasa1_s0 época 51 pob [18] nac 55 gen 16 plast 2.04 nov 2 div 2.03 fracasos {}
+f4r_tasa1_s0 época 52 pob [13] nac 49 gen 16 plast 2.01 nov 1 div 1.73 fracasos {}
+f4r_tasa1_s0 época 53 pob [16] nac 52 gen 16 plast 1.95 nov 0 div 1.83 fracasos {}
+f4r_tasa1_s0 época 54 pob [15] nac 59 gen 16 plast 1.94 nov 0 div 1.96 fracasos {}
+f4r_tasa1_s0 época 55 pob [15] nac 54 gen 16 plast 1.97 nov 0 div 1.68 fracasos {}
+f4r_tasa1_s0 época 56 pob [15] nac 68 gen 17 plast 2.06 nov 1 div 1.07 fracasos {}
+f4r_tasa1_s0 época 57 pob [16] nac 68 gen 17 plast 2.17 nov 0 div 1.23 fracasos {}
+f4r_tasa1_s0 época 58 pob [14] nac 67 gen 17 plast 2.11 nov 0 div 1.02 fracasos {}
+f4r_tasa1_s0 época 59 pob [18] nac 59 gen 17 plast 2.07 nov 1 div 0.70 fracasos {}
+f4r_tasa1_s0 época 60 pob [19] nac 64 gen 18 plast 2.05 nov 0 div 0.89 fracasos {}
+f4r_tasa1_s0 época 61 pob [19] nac 59 gen 18 plast 2.02 nov 0 div 0.79 fracasos {}
+f4r_tasa1_s0 época 62 pob [14] nac 73 gen 18 plast 2.12 nov 0 div 0.87 fracasos {}
+f4r_tasa1_s0 época 63 pob [18] nac 71 gen 18 plast 2.12 nov 0 div 0.85 fracasos {}
+f4r_tasa1_s0 época 64 pob [15] nac 56 gen 19 plast 2.15 nov 2 div 0.97 fracasos {}
+f4r_tasa1_s0 época 65 pob [18] nac 36 gen 19 plast 1.90 nov 2 div 1.68 fracasos {}
+f4r_tasa1_s0 época 66 pob [13] nac 48 gen 19 plast 1.99 nov 0 div 1.64 fracasos {}
+f4r_tasa1_s0 época 67 pob [13] nac 57 gen 20 plast 1.91 nov 0 div 1.21 fracasos {}
+f4r_tasa1_s0 época 68 pob [15] nac 69 gen 19 plast 1.94 nov 1 div 1.05 fracasos {}
+f4r_tasa1_s0 época 69 pob [20] nac 71 gen 20 plast 1.98 nov 0 div 1.12 fracasos {}
+f4r_tasa1_s0 época 70 pob [20] nac 69 gen 19 plast 1.93 nov 0 div 1.03 fracasos {}
+f4r_tasa1_s0 época 71 pob [15] nac 73 gen 19 plast 1.94 nov 0 div 1.12 fracasos {}
+f4r_tasa1_s0 época 72 pob [20] nac 69 gen 19 plast 1.98 nov 0 div 1.21 fracasos {}
+f4r_tasa1_s0 época 73 pob [13] nac 71 gen 19 plast 1.93 nov 0 div 0.84 fracasos {}
+f4r_tasa1_s0 época 74 pob [14] nac 34 gen 20 plast 2.25 nov 0 div 1.23 fracasos {}
+f4r_tasa1_s0 época 75 pob [18] nac 51 gen 21 plast 2.26 nov 0 div 0.78 fracasos {}
+f4r_tasa1_s0 época 76 pob [21] nac 67 gen 21 plast 2.34 nov 0 div 1.04 fracasos {}
+f4r_tasa1_s0 época 77 pob [24] nac 62 gen 20 plast 2.25 nov 0 div 1.04 fracasos {}
+f4r_tasa1_s0 época 78 pob [15] nac 62 gen 21 plast 2.26 nov 0 div 0.89 fracasos {}
+f4r_tasa1_s0 época 79 pob [21] nac 61 gen 20 plast 2.26 nov 0 div 1.02 fracasos {}
+f4r_tasa1_s0 época 80 pob [19] nac 84 gen 21 plast 2.23 nov 0 div 0.85 fracasos {}
+f4r_tasa1_s0 época 81 pob [14] nac 66 gen 20 plast 2.22 nov 0 div 0.65 fracasos {}
+f4r_tasa1_s0 época 82 pob [23] nac 83 gen 20 plast 2.23 nov 0 div 0.78 fracasos {}
+f4r_tasa1_s0 época 83 pob [21] nac 61 gen 21 plast 2.42 nov 1 div 1.00 fracasos {}
+f4r_tasa1_s0 época 84 pob [20] nac 40 gen 21 plast 2.42 nov 0 div 0.58 fracasos {}
+f4r_tasa1_s0 época 85 pob [20] nac 58 gen 21 plast 2.39 nov 1 div 1.16 fracasos {}
+f4r_tasa1_s0 época 86 pob [18] nac 47 gen 22 plast 2.31 nov 0 div 1.08 fracasos {}
+f4r_tasa1_s0 época 87 pob [23] nac 56 gen 22 plast 2.32 nov 0 div 0.80 fracasos {}
+f4r_tasa1_s0 época 88 pob [25] nac 69 gen 22 plast 2.56 nov 1 div 0.77 fracasos {}
+f4r_tasa1_s0 época 89 pob [20] nac 81 gen 21 plast 2.59 nov 0 div 0.48 fracasos {}
+f4r_tasa1_s0 época 90 pob [19] nac 82 gen 21 plast 2.57 nov 0 div 0.25 fracasos {}
+f4r_tasa1_s0 época 91 pob [22] nac 79 gen 21 plast 2.57 nov 0 div -0.00 fracasos {}
+f4r_tasa1_s0 época 92 pob [17] nac 77 gen 21 plast 2.57 nov 0 div 0.25 fracasos {}
+f4r_tasa1_s0 época 93 pob [15] nac 39 gen 23 plast 2.52 nov 0 div 0.72 fracasos {}
+f4r_tasa1_s0 época 94 pob [20] nac 32 gen 23 plast 2.49 nov 0 div 0.84 fracasos {}
+f4r_tasa1_s0 época 95 pob [19] nac 37 gen 23 plast 2.39 nov 0 div 0.43 fracasos {}
+f4r_tasa1_s0 época 96 pob [21] nac 57 gen 23 plast 2.46 nov 0 div 0.44 fracasos {}
+f4r_tasa1_s0 época 97 pob [23] nac 73 gen 22 plast 2.38 nov 0 div 0.42 fracasos {}
+f4r_tasa1_s0 época 98 pob [20] nac 68 gen 22 plast 2.48 nov 0 div 0.31 fracasos {}
+f4r_tasa1_s0 época 99 pob [22] nac 54 gen 23 plast 2.47 nov 1 div 0.20 fracasos {}
+f4r_tasa1_s0 época 100 pob [22] nac 63 gen 23 plast 2.52 nov 0 div 0.40 fracasos {}
+f4r_tasa3_s0 época 1 pob [14] nac 24 gen 3 plast 1.22 nov 5 div 1.13 fracasos {}
+f4r_tasa3_s0 época 2 pob [27] nac 38 gen 4 plast 1.36 nov 5 div 2.03 fracasos {}
+f4r_tasa3_s0 época 3 pob [24] nac 42 gen 5 plast 1.34 nov 6 div 2.12 fracasos {}
+f4r_tasa3_s0 época 4 pob [28] nac 61 gen 6 plast 1.60 nov 3 div 2.29 fracasos {}
+f4r_tasa3_s0 época 5 pob [26] nac 62 gen 7 plast 1.38 nov 0 div 1.77 fracasos {}
+f4r_tasa3_s0 época 6 pob [24] nac 70 gen 5 plast 1.54 nov 1 div 1.75 fracasos {}
+f4r_tasa3_s0 época 7 pob [15] nac 58 gen 5 plast 1.66 nov 1 div 1.55 fracasos {}
+f4r_tasa3_s0 época 8 pob [23] nac 58 gen 5 plast 1.51 nov 2 div 1.82 fracasos {}
+f4r_tasa3_s0 época 9 pob [27] nac 61 gen 4 plast 1.40 nov 0 div 1.72 fracasos {}
+f4r_tasa3_s0 época 10 pob [20] nac 64 gen 4 plast 1.44 nov 3 div 1.58 fracasos {}
+f4r_tasa3_s0 época 11 pob [22] nac 67 gen 6 plast 1.57 nov 1 div 1.54 fracasos {}
+f4r_tasa3_s0 época 12 pob [27] nac 42 gen 8 plast 1.68 nov 1 div 2.12 fracasos {}
+f4r_tasa3_s0 época 13 pob [22] nac 66 gen 9 plast 1.95 nov 4 div 1.62 fracasos {}
+f4r_tasa3_s0 época 14 pob [18] nac 54 gen 10 plast 2.03 nov 4 div 2.13 fracasos {}
+f4r_tasa3_s0 época 15 pob [24] nac 65 gen 10 plast 2.34 nov 4 div 2.07 fracasos {}
+f4r_tasa3_s0 época 16 pob [18] nac 48 gen 12 plast 2.70 nov 1 div 2.14 fracasos {}
+f4r_tasa3_s0 época 17 pob [24] nac 63 gen 11 plast 2.55 nov 3 div 2.33 fracasos {}
+f4r_tasa3_s0 época 18 pob [24] nac 81 gen 11 plast 2.61 nov 2 div 1.75 fracasos {}
+f4r_tasa3_s0 época 19 pob [22] nac 67 gen 12 plast 2.59 nov 2 div 1.76 fracasos {}
+f4r_tasa3_s0 época 20 pob [23] nac 82 gen 12 plast 2.55 nov 0 div 1.67 fracasos {}
+f4r_tasa3_s0 época 21 pob [23] nac 56 gen 13 plast 2.72 nov 1 div 2.15 fracasos {}
+f4r_tasa3_s0 época 22 pob [17] nac 76 gen 13 plast 2.57 nov 1 div 1.86 fracasos {}
+f4r_tasa3_s0 época 23 pob [15] nac 64 gen 14 plast 2.36 nov 2 div 2.20 fracasos {}
+f4r_tasa3_s0 época 24 pob [17] nac 75 gen 13 plast 2.49 nov 1 div 1.81 fracasos {}
+f4r_tasa3_s0 época 25 pob [21] nac 69 gen 13 plast 2.41 nov 1 div 1.99 fracasos {}
+f4r_tasa3_s0 época 26 pob [19] nac 69 gen 14 plast 2.37 nov 0 div 1.59 fracasos {}
+f4r_tasa3_s0 época 27 pob [16] nac 53 gen 13 plast 2.25 nov 0 div 2.35 fracasos {}
+f4r_tasa3_s0 época 28 pob [19] nac 44 gen 15 plast 2.20 nov 1 div 2.10 fracasos {}
+f4r_tasa3_s0 época 29 pob [18] nac 56 gen 15 plast 2.38 nov 0 div 1.90 fracasos {}
+f4r_tasa3_s0 época 30 pob [19] nac 60 gen 14 plast 2.38 nov 1 div 1.93 fracasos {}
+f4r_tasa3_s0 época 31 pob [16] nac 55 gen 15 plast 2.50 nov 1 div 1.66 fracasos {}
+f4r_tasa3_s0 época 32 pob [22] nac 63 gen 15 plast 2.68 nov 0 div 1.69 fracasos {}
+f4r_tasa3_s0 época 33 pob [21] nac 70 gen 15 plast 2.73 nov 0 div 1.41 fracasos {}
+f4r_tasa3_s0 época 34 pob [19] nac 65 gen 16 plast 2.90 nov 0 div 1.73 fracasos {}
+f4r_tasa3_s0 época 35 pob [15] nac 67 gen 17 plast 3.11 nov 0 div 1.45 fracasos {}
+f4r_tasa3_s0 época 36 pob [16] nac 77 gen 17 plast 2.77 nov 2 div 1.87 fracasos {}
+f4r_tasa3_s0 época 37 pob [16] nac 71 gen 16 plast 2.89 nov 0 div 1.11 fracasos {}
+f4r_tasa3_s0 época 38 pob [15] nac 73 gen 16 plast 2.85 nov 1 div 1.40 fracasos {}
+f4r_tasa3_s0 época 39 pob [22] nac 72 gen 16 plast 2.86 nov 1 div 1.42 fracasos {}
+f4r_tasa3_s0 época 40 pob [15] nac 59 gen 17 plast 2.94 nov 0 div 1.26 fracasos {}
+f4r_tasa3_s0 época 41 pob [13] nac 80 gen 17 plast 2.91 nov 1 div 1.77 fracasos {}
+f4r_tasa3_s0 época 42 pob [19] nac 80 gen 17 plast 2.96 nov 0 div 1.35 fracasos {}
+f4r_tasa3_s0 época 43 pob [21] nac 75 gen 17 plast 2.92 nov 0 div 1.26 fracasos {}
+f4r_tasa3_s0 época 44 pob [14] nac 56 gen 18 plast 2.73 nov 1 div 1.96 fracasos {}
+f4r_tasa3_s0 época 45 pob [13] nac 62 gen 18 plast 2.77 nov 0 div 1.55 fracasos {}
+f4r_tasa3_s0 época 46 pob [22] nac 80 gen 19 plast 2.84 nov 0 div 1.34 fracasos {}
+f4r_tasa3_s0 época 47 pob [21] nac 88 gen 20 plast 2.90 nov 0 div 0.87 fracasos {}
+f4r_tasa3_s0 época 48 pob [18] nac 72 gen 20 plast 2.86 nov 0 div 1.71 fracasos {}
+f4r_tasa3_s0 época 49 pob [21] nac 73 gen 19 plast 2.90 nov 0 div 1.11 fracasos {}
+f4r_tasa3_s0 época 50 pob [20] nac 73 gen 20 plast 2.73 nov 1 div 1.34 fracasos {}
+f4r_tasa3_s0 época 51 pob [16] nac 81 gen 20 plast 2.83 nov 0 div 1.28 fracasos {}
+f4r_tasa3_s0 época 52 pob [22] nac 80 gen 19 plast 2.89 nov 0 div 1.98 fracasos {}
+f4r_tasa3_s0 época 53 pob [19] nac 77 gen 20 plast 2.93 nov 1 div 1.55 fracasos {}
+f4r_tasa3_s0 época 54 pob [18] nac 68 gen 21 plast 2.86 nov 0 div 1.19 fracasos {}
+f4r_tasa3_s0 época 55 pob [17] nac 66 gen 21 plast 2.96 nov 1 div 1.34 fracasos {}
+f4r_tasa3_s0 época 56 pob [13] nac 69 gen 21 plast 2.85 nov 0 div 1.37 fracasos {}
+f4r_tasa3_s0 época 57 pob [17] nac 73 gen 21 plast 2.93 nov 0 div 1.15 fracasos {}
+f4r_tasa3_s0 época 58 pob [14] nac 66 gen 22 plast 2.87 nov 1 div 1.44 fracasos {}
+f4r_tasa3_s0 época 59 pob [15] nac 74 gen 21 plast 2.88 nov 0 div 1.06 fracasos {}
+f4r_tasa3_s0 época 60 pob [15] nac 70 gen 22 plast 2.83 nov 1 div 0.86 fracasos {}
+f4r_tasa3_s0 época 61 pob [20] nac 85 gen 22 plast 2.93 nov 1 div 0.99 fracasos {}
+f4r_tasa3_s0 época 62 pob [20] nac 79 gen 22 plast 2.93 nov 1 div 1.07 fracasos {}
+f4r_tasa3_s0 época 63 pob [21] nac 33 gen 23 plast 2.90 nov 1 div 0.96 fracasos {}
+f4r_tasa3_s0 época 64 pob [18] nac 48 gen 25 plast 2.96 nov 4 div 1.47 fracasos {}
+f4r_tasa3_s0 época 65 pob [18] nac 67 gen 24 plast 3.19 nov 1 div 1.17 fracasos {}
+f4r_tasa3_s0 época 66 pob [17] nac 58 gen 26 plast 3.37 nov 1 div 1.18 fracasos {}
+f4r_tasa3_s0 época 67 pob [20] nac 66 gen 25 plast 3.21 nov 0 div 0.82 fracasos {}
+f4r_tasa3_s0 época 68 pob [21] nac 83 gen 25 plast 3.23 nov 0 div 0.91 fracasos {}
+f4r_tasa3_s0 época 69 pob [21] nac 90 gen 25 plast 3.27 nov 0 div 0.93 fracasos {}
+f4r_tasa3_s0 época 70 pob [20] nac 77 gen 25 plast 3.27 nov 1 div 1.01 fracasos {}
+f4r_tasa3_s0 época 71 pob [19] nac 59 gen 25 plast 3.24 nov 2 div 1.52 fracasos {}
+f4r_tasa3_s0 época 72 pob [11] nac 59 gen 26 plast 3.23 nov 2 div 1.67 fracasos {}
+f4r_tasa3_s0 época 73 pob [14] nac 47 gen 27 plast 3.22 nov 0 div 1.64 fracasos {}
+f4r_tasa3_s0 época 74 pob [15] nac 71 gen 27 plast 3.17 nov 1 div 2.08 fracasos {}
+f4r_tasa3_s0 época 75 pob [17] nac 63 gen 27 plast 3.08 nov 2 div 2.04 fracasos {}
+f4r_tasa3_s0 época 76 pob [22] nac 66 gen 26 plast 3.10 nov 0 div 2.40 fracasos {}
+f4r_tasa3_s0 época 77 pob [14] nac 69 gen 27 plast 3.12 nov 2 div 2.33 fracasos {}
+f4r_tasa3_s0 época 78 pob [14] nac 64 gen 28 plast 3.19 nov 2 div 2.49 fracasos {}
+f4r_tasa3_s0 época 79 pob [16] nac 56 gen 28 plast 3.36 nov 2 div 1.88 fracasos {}
+f4r_tasa3_s0 época 80 pob [18] nac 61 gen 28 plast 3.36 nov 2 div 2.02 fracasos {}
+f4r_tasa3_s0 época 81 pob [22] nac 69 gen 29 plast 3.41 nov 2 div 1.55 fracasos {}
+f4r_tasa3_s0 época 82 pob [14] nac 65 gen 27 plast 3.41 nov 2 div 2.17 fracasos {}
+f4r_tasa3_s0 época 83 pob [18] nac 57 gen 29 plast 3.26 nov 3 div 2.29 fracasos {}
+f4r_tasa3_s0 época 84 pob [19] nac 72 gen 29 plast 3.34 nov 1 div 1.99 fracasos {}
+f4r_tasa3_s0 época 85 pob [12] nac 44 gen 29 plast 3.24 nov 0 div 2.16 fracasos {}
+f4r_tasa3_s0 época 86 pob [18] nac 63 gen 29 plast 3.35 nov 1 div 2.27 fracasos {}
+f4r_tasa3_s0 época 87 pob [14] nac 43 gen 31 plast 3.34 nov 4 div 2.43 fracasos {}
+f4r_tasa3_s0 época 88 pob [14] nac 50 gen 31 plast 3.22 nov 1 div 2.69 fracasos {}
+f4r_tasa3_s0 época 89 pob [18] nac 61 gen 31 plast 3.21 nov 4 div 2.72 fracasos {}
+f4r_tasa3_s0 época 90 pob [14] nac 50 gen 31 plast 3.22 nov 3 div 2.84 fracasos {}
+f4r_tasa3_s0 época 91 pob [13] nac 52 gen 31 plast 3.23 nov 4 div 2.63 fracasos {}
+f4r_tasa3_s0 época 92 pob [10] nac 44 gen 31 plast 3.26 nov 1 div 2.63 fracasos {}
+f4r_tasa3_s0 época 93 pob [15] nac 41 gen 31 plast 3.27 nov 3 div 2.55 fracasos {}
+f4r_tasa3_s0 época 94 pob [13] nac 48 gen 32 plast 3.09 nov 6 div 2.90 fracasos {}
+f4r_tasa3_s0 época 95 pob [14] nac 45 gen 32 plast 3.09 nov 1 div 2.39 fracasos {}
+f4r_tasa3_s0 época 96 pob [15] nac 52 gen 34 plast 3.03 nov 1 div 2.66 fracasos {'explotacion_del_simulador': 96}
+f4r_tasa3_s0 época 97 pob [20] nac 65 gen 34 plast 3.01 nov 3 div 2.27 fracasos {'explotacion_del_simulador': 97}
+f4r_tasa3_s0 época 98 pob [20] nac 74 gen 34 plast 3.13 nov 0 div 2.14 fracasos {'explotacion_del_simulador': 98}
+f4r_tasa3_s0 época 99 pob [21] nac 77 gen 34 plast 3.04 nov 0 div 2.04 fracasos {'explotacion_del_simulador': 99}
+f4r_tasa3_s0 época 100 pob [16] nac 76 gen 35 plast 3.01 nov 1 div 2.31 fracasos {'explotacion_del_simulador': 100}
+f4r_tasa10_s0 época 1 pob [7] nac 8 gen 1 plast 0.76 nov 4 div 0.96 fracasos {}
+f4r_tasa10_s0 época 2 pob [24] nac 35 gen 3 plast 0.91 nov 3 div 1.35 fracasos {}
+f4r_tasa10_s0 época 3 pob [30] nac 37 gen 4 plast 0.95 nov 2 div 1.34 fracasos {}
+f4r_tasa10_s0 época 4 pob [21] nac 35 gen 5 plast 0.96 nov 1 div 1.28 fracasos {}
+f4r_tasa10_s0 época 5 pob [23] nac 31 gen 5 plast 1.13 nov 1 div 1.20 fracasos {}
+f4r_tasa10_s0 época 6 pob [24] nac 37 gen 5 plast 1.01 nov 0 div 1.32 fracasos {}
+f4r_tasa10_s0 época 7 pob [25] nac 40 gen 5 plast 1.12 nov 1 div 1.30 fracasos {}
+f4r_tasa10_s0 época 8 pob [24] nac 39 gen 5 plast 1.09 nov 1 div 1.28 fracasos {}
+f4r_tasa10_s0 época 9 pob [22] nac 35 gen 7 plast 1.13 nov 1 div 1.69 fracasos {}
+f4r_tasa10_s0 época 10 pob [23] nac 39 gen 7 plast 1.14 nov 1 div 1.04 fracasos {}
+f4r_tasa10_s0 época 11 pob [24] nac 40 gen 8 plast 1.21 nov 1 div 0.78 fracasos {}
+f4r_tasa10_s0 época 12 pob [26] nac 43 gen 8 plast 1.15 nov 2 div 1.27 fracasos {}
+f4r_tasa10_s0 época 13 pob [21] nac 44 gen 10 plast 1.18 nov 2 div 1.11 fracasos {}
+f4r_tasa10_s0 época 14 pob [26] nac 43 gen 11 plast 1.17 nov 0 div 0.41 fracasos {}
+f4r_tasa10_s0 época 15 pob [19] nac 34 gen 13 plast 1.45 nov 1 div 0.73 fracasos {}
+f4r_tasa10_s0 época 16 pob [22] nac 47 gen 13 plast 1.40 nov 1 div 0.89 fracasos {}
+f4r_tasa10_s0 época 17 pob [23] nac 44 gen 14 plast 1.40 nov 0 div 1.36 fracasos {}
+f4r_tasa10_s0 época 18 pob [21] nac 50 gen 15 plast 1.56 nov 4 div 1.73 fracasos {}
+f4r_tasa10_s0 época 19 pob [27] nac 60 gen 15 plast 1.83 nov 1 div 1.59 fracasos {}
+f4r_tasa10_s0 época 20 pob [29] nac 61 gen 16 plast 1.84 nov 1 div 1.62 fracasos {}
+f4r_tasa10_s0 época 21 pob [25] nac 48 gen 16 plast 1.67 nov 1 div 2.03 fracasos {}
+f4r_tasa10_s0 época 22 pob [18] nac 44 gen 17 plast 2.10 nov 0 div 1.87 fracasos {}
+f4r_tasa10_s0 época 23 pob [27] nac 50 gen 17 plast 2.13 nov 1 div 1.79 fracasos {}
+f4r_tasa10_s0 época 24 pob [28] nac 54 gen 17 plast 2.30 nov 1 div 1.58 fracasos {}
+f4r_tasa10_s0 época 25 pob [24] nac 51 gen 18 plast 2.20 nov 0 div 1.84 fracasos {}
+f4r_tasa10_s0 época 26 pob [27] nac 52 gen 19 plast 2.08 nov 1 div 2.10 fracasos {}
+f4r_tasa10_s0 época 27 pob [25] nac 47 gen 17 plast 2.00 nov 0 div 1.70 fracasos {}
+f4r_tasa10_s0 época 28 pob [27] nac 44 gen 18 plast 2.16 nov 0 div 1.83 fracasos {}
+f4r_tasa10_s0 época 29 pob [24] nac 55 gen 17 plast 2.01 nov 0 div 1.59 fracasos {}
+f4r_tasa10_s0 época 30 pob [26] nac 52 gen 18 plast 2.06 nov 0 div 1.84 fracasos {}
+f4r_tasa10_s0 época 31 pob [24] nac 42 gen 19 plast 2.24 nov 1 div 1.58 fracasos {}
+f4r_tasa10_s0 época 32 pob [26] nac 51 gen 18 plast 2.12 nov 1 div 1.42 fracasos {}
+f4r_tasa10_s0 época 33 pob [26] nac 53 gen 19 plast 2.16 nov 0 div 1.66 fracasos {}
+f4r_tasa10_s0 época 34 pob [32] nac 47 gen 18 plast 2.11 nov 1 div 2.08 fracasos {}
+f4r_tasa10_s0 época 35 pob [26] nac 51 gen 19 plast 2.12 nov 0 div 1.72 fracasos {}
+f4r_tasa10_s0 época 36 pob [27] nac 40 gen 19 plast 2.11 nov 0 div 1.61 fracasos {}
+f4r_tasa10_s0 época 37 pob [24] nac 48 gen 19 plast 1.94 nov 0 div 1.63 fracasos {}
+f4r_tasa10_s0 época 38 pob [30] nac 67 gen 19 plast 1.96 nov 1 div 1.97 fracasos {}
+f4r_tasa10_s0 época 39 pob [24] nac 58 gen 19 plast 1.80 nov 1 div 1.64 fracasos {}
+f4r_tasa10_s0 época 40 pob [24] nac 47 gen 19 plast 1.81 nov 0 div 1.45 fracasos {}
+f4r_tasa10_s0 época 41 pob [28] nac 53 gen 19 plast 1.74 nov 0 div 1.66 fracasos {}
+f4r_tasa10_s0 época 42 pob [21] nac 59 gen 19 plast 1.74 nov 0 div 1.60 fracasos {}
+f4r_tasa10_s0 época 43 pob [22] nac 56 gen 19 plast 1.69 nov 1 div 1.55 fracasos {}
+f4r_tasa10_s0 época 44 pob [24] nac 43 gen 20 plast 1.72 nov 0 div 1.56 fracasos {}
+f4r_tasa10_s0 época 45 pob [32] nac 45 gen 21 plast 1.72 nov 0 div 1.68 fracasos {}
+f4r_tasa10_s0 época 46 pob [28] nac 57 gen 21 plast 1.54 nov 0 div 1.96 fracasos {}
+f4r_tasa10_s0 época 47 pob [25] nac 40 gen 21 plast 1.55 nov 0 div 1.48 fracasos {}
+f4r_tasa10_s0 época 48 pob [27] nac 45 gen 22 plast 1.40 nov 0 div 1.31 fracasos {}
+f4r_tasa10_s0 época 49 pob [32] nac 52 gen 22 plast 1.56 nov 0 div 1.34 fracasos {}
+f4r_tasa10_s0 época 50 pob [32] nac 61 gen 23 plast 1.42 nov 0 div 1.62 fracasos {}
+f4r_tasa10_s0 época 51 pob [27] nac 52 gen 23 plast 1.43 nov 0 div 1.49 fracasos {}
+f4r_tasa10_s0 época 52 pob [29] nac 52 gen 22 plast 1.39 nov 0 div 1.28 fracasos {}
+f4r_tasa10_s0 época 53 pob [22] nac 47 gen 23 plast 1.28 nov 0 div 1.28 fracasos {}
+f4r_tasa10_s0 época 54 pob [32] nac 51 gen 23 plast 1.26 nov 0 div 1.46 fracasos {}
+f4r_tasa10_s0 época 55 pob [31] nac 49 gen 24 plast 1.20 nov 0 div 1.28 fracasos {}
+f4r_tasa10_s0 época 56 pob [25] nac 42 gen 24 plast 1.21 nov 0 div 1.71 fracasos {}
+f4r_tasa10_s0 época 57 pob [28] nac 47 gen 25 plast 1.12 nov 0 div 1.35 fracasos {}
+f4r_tasa10_s0 época 58 pob [32] nac 50 gen 25 plast 1.04 nov 0 div 1.22 fracasos {}
+f4r_tasa10_s0 época 59 pob [32] nac 52 gen 26 plast 0.96 nov 0 div 1.33 fracasos {}
+f4r_tasa10_s0 época 60 pob [27] nac 58 gen 27 plast 0.93 nov 1 div 1.49 fracasos {}
+f4r_tasa10_s0 época 61 pob [22] nac 55 gen 27 plast 1.11 nov 0 div 1.32 fracasos {}
+f4r_tasa10_s0 época 62 pob [29] nac 60 gen 27 plast 1.15 nov 0 div 1.40 fracasos {}
+f4r_tasa10_s0 época 63 pob [28] nac 64 gen 27 plast 1.12 nov 0 div 1.11 fracasos {}
+f4r_tasa10_s0 época 64 pob [21] nac 51 gen 27 plast 1.12 nov 0 div 0.76 fracasos {}
+f4r_tasa10_s0 época 65 pob [24] nac 65 gen 27 plast 1.18 nov 0 div 0.94 fracasos {}
+f4r_tasa10_s0 época 66 pob [29] nac 70 gen 27 plast 1.15 nov 0 div 1.48 fracasos {}
+f4r_tasa10_s0 época 67 pob [24] nac 65 gen 27 plast 1.17 nov 0 div 1.46 fracasos {}
+f4r_tasa10_s0 época 68 pob [22] nac 60 gen 27 plast 1.17 nov 0 div 1.08 fracasos {}
+f4r_tasa10_s0 época 69 pob [24] nac 59 gen 28 plast 1.25 nov 0 div 1.58 fracasos {}
+f4r_tasa10_s0 época 70 pob [23] nac 64 gen 28 plast 1.22 nov 0 div 1.35 fracasos {}
+f4r_tasa10_s0 época 71 pob [25] nac 65 gen 28 plast 1.24 nov 0 div 1.51 fracasos {}
+f4r_tasa10_s0 época 72 pob [20] nac 65 gen 28 plast 1.12 nov 0 div 1.27 fracasos {}
+f4r_tasa10_s0 época 73 pob [19] nac 64 gen 28 plast 1.17 nov 0 div 1.44 fracasos {}
+f4r_tasa10_s0 época 74 pob [21] nac 60 gen 28 plast 1.04 nov 0 div 0.99 fracasos {}
+f4r_tasa10_s0 época 75 pob [22] nac 60 gen 28 plast 1.08 nov 0 div 1.29 fracasos {}
+f4r_tasa10_s0 época 76 pob [26] nac 67 gen 29 plast 1.10 nov 0 div 1.51 fracasos {}
+f4r_tasa10_s0 época 77 pob [18] nac 61 gen 29 plast 1.13 nov 0 div 1.08 fracasos {}
+f4r_tasa10_s0 época 78 pob [24] nac 54 gen 30 plast 1.14 nov 0 div 1.28 fracasos {}
+f4r_tasa10_s0 época 79 pob [25] nac 68 gen 30 plast 1.08 nov 0 div 1.62 fracasos {}
+f4r_tasa10_s0 época 80 pob [25] nac 61 gen 29 plast 1.07 nov 0 div 1.32 fracasos {'estancamiento': 80}
+f4r_tasa10_s0 época 81 pob [21] nac 68 gen 29 plast 1.06 nov 0 div 1.60 fracasos {'estancamiento': 81}
+f4r_tasa10_s0 época 82 pob [21] nac 69 gen 28 plast 1.03 nov 0 div 1.23 fracasos {'estancamiento': 82}
+f4r_tasa10_s0 época 83 pob [21] nac 69 gen 30 plast 1.19 nov 0 div 1.16 fracasos {'estancamiento': 83}
+f4r_tasa10_s0 época 84 pob [19] nac 69 gen 30 plast 1.13 nov 0 div 1.06 fracasos {'estancamiento': 84}
+f4r_tasa10_s0 época 85 pob [22] nac 70 gen 30 plast 1.15 nov 0 div 1.47 fracasos {'estancamiento': 85}
+f4r_tasa10_s0 época 86 pob [26] nac 69 gen 31 plast 1.14 nov 0 div 1.32 fracasos {'estancamiento': 86}
+f4r_tasa10_s0 época 87 pob [24] nac 72 gen 30 plast 1.15 nov 0 div 1.22 fracasos {'estancamiento': 87}
+f4r_tasa10_s0 época 88 pob [21] nac 71 gen 30 plast 1.02 nov 0 div 1.13 fracasos {'estancamiento': 88}
+f4r_tasa10_s0 época 89 pob [23] nac 68 gen 31 plast 1.20 nov 0 div 1.15 fracasos {'estancamiento': 89}
+f4r_tasa10_s0 época 90 pob [24] nac 68 gen 30 plast 1.16 nov 0 div 1.40 fracasos {'estancamiento': 90}
+f4r_tasa10_s0 época 91 pob [23] nac 79 gen 30 plast 1.31 nov 0 div 1.40 fracasos {'estancamiento': 91}
+f4r_tasa10_s0 época 92 pob [22] nac 70 gen 30 plast 1.09 nov 0 div 1.50 fracasos {'estancamiento': 92, 'explotacion_del_simulador': 92}
+f4r_tasa10_s0 época 93 pob [21] nac 67 gen 30 plast 1.36 nov 0 div 1.21 fracasos {'estancamiento': 93, 'explotacion_del_simulador': 93}
+f4r_tasa10_s0 época 94 pob [20] nac 69 gen 30 plast 1.38 nov 0 div 0.98 fracasos {'estancamiento': 94, 'explotacion_del_simulador': 94}
+f4r_tasa10_s0 época 95 pob [21] nac 75 gen 31 plast 1.11 nov 1 div 1.33 fracasos {'estancamiento': 94, 'explotacion_del_simulador': 95}
+f4r_tasa10_s0 época 96 pob [20] nac 69 gen 31 plast 1.40 nov 0 div 1.48 fracasos {'estancamiento': 94, 'explotacion_del_simulador': 96}
+f4r_tasa10_s0 época 97 pob [18] nac 77 gen 31 plast 1.54 nov 0 div 1.09 fracasos {'estancamiento': 94, 'explotacion_del_simulador': 97}
+f4r_tasa10_s0 época 98 pob [21] nac 82 gen 31 plast 1.63 nov 0 div 1.27 fracasos {'estancamiento': 94, 'explotacion_del_simulador': 98}
+f4r_tasa10_s0 época 99 pob [24] nac 85 gen 32 plast 1.80 nov 0 div 1.20 fracasos {'estancamiento': 94, 'explotacion_del_simulador': 99}
+f4r_tasa10_s0 época 100 pob [23] nac 71 gen 32 plast 1.74 nov 0 div 1.32 fracasos {'estancamiento': 94, 'explotacion_del_simulador': 100}
+f4r_tasa30_s0 época 1 pob [1] nac 4 gen 0 plast 0.72 nov 3 div 0.87 fracasos {'colapso': 1}
+f4r_tasa30_s0 época 2 pob [3] nac 2 gen 1 plast 0.84 nov 0 div 0.00 fracasos {'colapso': 2}
+f4r_tasa30_s0 época 3 pob [5] nac 9 gen 1 plast 0.93 nov 3 div 0.80 fracasos {'colapso': 2}
+f4r_tasa30_s0 época 4 pob [0] nac 7 gen 0 plast nan nov 0 div 1.05 fracasos {'colapso': 4}
+f4r_tasa100_s0 época 1 pob [2] nac 8 gen 2 plast 1.02 nov 6 div 1.29 fracasos {'colapso': 1}
+f4r_tasa100_s0 época 2 pob [0] nac 2 gen 0 plast nan nov 0 div -0.00 fracasos {'colapso': 2}
+f4r_aptitud_s0 época 1 pob [5] nac 2 gen 1 plast 0.97 nov 3 div 0.54 fracasos {}
+f4r_aptitud_s0 época 2 pob [22] nac 28 gen 3 plast 1.49 nov 3 div 1.36 fracasos {}
+f4r_aptitud_s0 época 3 pob [25] nac 29 gen 4 plast 1.65 nov 3 div 1.68 fracasos {}
+f4r_aptitud_s0 época 4 pob [25] nac 25 gen 4 plast 1.58 nov 0 div 0.17 fracasos {}
+f4r_aptitud_s0 época 5 pob [29] nac 22 gen 4 plast 1.62 nov 1 div 0.43 fracasos {}
+f4r_aptitud_s0 época 6 pob [32] nac 33 gen 5 plast 1.61 nov 0 div 0.15 fracasos {}
+f4r_aptitud_s0 época 7 pob [32] nac 36 gen 6 plast 1.61 nov 0 div 0.45 fracasos {}
+f4r_aptitud_s0 época 8 pob [32] nac 34 gen 6 plast 1.76 nov 0 div 0.55 fracasos {}
+f4r_aptitud_s0 época 9 pob [27] nac 38 gen 6 plast 1.71 nov 0 div 0.69 fracasos {}
+f4r_aptitud_s0 época 10 pob [27] nac 42 gen 6 plast 1.71 nov 2 div 0.98 fracasos {}
+f4r_aptitud_s0 época 11 pob [30] nac 42 gen 7 plast 1.82 nov 0 div 0.90 fracasos {}
+f4r_aptitud_s0 época 12 pob [30] nac 37 gen 7 plast 1.79 nov 2 div 1.02 fracasos {}
+f4r_aptitud_s0 época 13 pob [27] nac 39 gen 7 plast 1.80 nov 0 div 0.80 fracasos {}
+f4r_aptitud_s0 época 14 pob [32] nac 41 gen 7 plast 1.78 nov 1 div 0.99 fracasos {}
+f4r_aptitud_s0 época 15 pob [32] nac 43 gen 7 plast 1.91 nov 0 div 0.79 fracasos {}
+f4r_aptitud_s0 época 16 pob [28] nac 40 gen 8 plast 1.88 nov 0 div 1.06 fracasos {}
+f4r_aptitud_s0 época 17 pob [30] nac 44 gen 8 plast 1.87 nov 0 div 0.86 fracasos {}
+f4r_aptitud_s0 época 18 pob [29] nac 51 gen 8 plast 1.85 nov 3 div 1.32 fracasos {}
+f4r_aptitud_s0 época 19 pob [29] nac 41 gen 9 plast 1.92 nov 1 div 1.16 fracasos {}
+f4r_aptitud_s0 época 20 pob [30] nac 43 gen 9 plast 1.73 nov 0 div 1.16 fracasos {}
+f4r_aptitud_s0 época 21 pob [32] nac 46 gen 9 plast 1.63 nov 0 div 1.08 fracasos {}
+f4r_aptitud_s0 época 22 pob [32] nac 52 gen 10 plast 1.76 nov 0 div 0.92 fracasos {}
+f4r_aptitud_s0 época 23 pob [32] nac 54 gen 11 plast 1.72 nov 0 div 1.05 fracasos {}
+f4r_aptitud_s0 época 24 pob [32] nac 57 gen 10 plast 1.61 nov 0 div 1.06 fracasos {}
+f4r_aptitud_s0 época 25 pob [32] nac 61 gen 10 plast 1.62 nov 0 div 1.16 fracasos {}
+f4r_aptitud_s0 época 26 pob [28] nac 55 gen 11 plast 1.73 nov 1 div 1.38 fracasos {}
+f4r_aptitud_s0 época 27 pob [26] nac 46 gen 11 plast 1.64 nov 0 div 1.21 fracasos {}
+f4r_aptitud_s0 época 28 pob [32] nac 55 gen 12 plast 1.68 nov 0 div 1.08 fracasos {}
+f4r_aptitud_s0 época 29 pob [27] nac 59 gen 12 plast 1.71 nov 0 div 1.25 fracasos {}
+f4r_aptitud_s0 época 30 pob [32] nac 55 gen 12 plast 1.70 nov 1 div 1.08 fracasos {}
+f4r_aptitud_s0 época 31 pob [29] nac 53 gen 13 plast 1.68 nov 2 div 1.29 fracasos {}
+f4r_aptitud_s0 época 32 pob [30] nac 66 gen 12 plast 1.63 nov 0 div 1.24 fracasos {}
+f4r_aptitud_s0 época 33 pob [29] nac 67 gen 13 plast 1.56 nov 0 div 1.28 fracasos {}
+f4r_aptitud_s0 época 34 pob [31] nac 63 gen 14 plast 1.60 nov 1 div 1.14 fracasos {}
+f4r_aptitud_s0 época 35 pob [25] nac 75 gen 13 plast 1.62 nov 1 div 1.23 fracasos {}
+f4r_aptitud_s0 época 36 pob [22] nac 64 gen 13 plast 1.35 nov 0 div 1.17 fracasos {}
+f4r_aptitud_s0 época 37 pob [26] nac 75 gen 12 plast 1.34 nov 0 div 1.31 fracasos {}
+f4r_aptitud_s0 época 38 pob [22] nac 76 gen 13 plast 1.42 nov 0 div 1.24 fracasos {}
+f4r_aptitud_s0 época 39 pob [27] nac 76 gen 13 plast 1.44 nov 0 div 1.26 fracasos {}
+f4r_aptitud_s0 época 40 pob [27] nac 76 gen 13 plast 1.35 nov 1 div 1.53 fracasos {}
+f4r_aptitud_s0 época 41 pob [19] nac 54 gen 12 plast 1.51 nov 0 div 1.29 fracasos {}
+f4r_aptitud_s0 época 42 pob [15] nac 45 gen 11 plast 1.63 nov 0 div 1.26 fracasos {}
+f4r_aptitud_s0 época 43 pob [18] nac 68 gen 13 plast 1.81 nov 0 div 1.57 fracasos {}
+f4r_aptitud_s0 época 44 pob [21] nac 65 gen 15 plast 2.15 nov 0 div 1.22 fracasos {}
+f4r_aptitud_s0 época 45 pob [24] nac 61 gen 15 plast 2.14 nov 0 div 1.25 fracasos {}
+f4r_aptitud_s0 época 46 pob [18] nac 46 gen 16 plast 2.26 nov 0 div 1.04 fracasos {}
+f4r_aptitud_s0 época 47 pob [23] nac 60 gen 15 plast 2.00 nov 0 div 0.94 fracasos {}
+f4r_aptitud_s0 época 48 pob [21] nac 57 gen 15 plast 2.15 nov 0 div 0.73 fracasos {}
+f4r_aptitud_s0 época 49 pob [18] nac 62 gen 16 plast 2.20 nov 0 div 1.00 fracasos {}
+f4r_aptitud_s0 época 50 pob [20] nac 80 gen 17 plast 2.18 nov 0 div 1.13 fracasos {}
+f4r_aptitud_s0 época 51 pob [21] nac 67 gen 16 plast 2.07 nov 0 div 1.10 fracasos {}
+f4r_aptitud_s0 época 52 pob [19] nac 58 gen 17 plast 2.01 nov 0 div 0.78 fracasos {}
+f4r_aptitud_s0 época 53 pob [17] nac 57 gen 19 plast 1.99 nov 0 div 0.73 fracasos {}
+f4r_aptitud_s0 época 54 pob [14] nac 72 gen 18 plast 2.06 nov 0 div 1.38 fracasos {}
+f4r_aptitud_s0 época 55 pob [25] nac 70 gen 19 plast 2.10 nov 0 div 1.26 fracasos {}
+f4r_aptitud_s0 época 56 pob [21] nac 72 gen 19 plast 2.10 nov 0 div 1.07 fracasos {}
+f4r_aptitud_s0 época 57 pob [19] nac 79 gen 19 plast 2.18 nov 0 div 1.11 fracasos {}
+f4r_aptitud_s0 época 58 pob [21] nac 89 gen 19 plast 2.14 nov 0 div 1.10 fracasos {}
+f4r_aptitud_s0 época 59 pob [21] nac 87 gen 19 plast 2.15 nov 0 div 1.13 fracasos {}
+f4r_aptitud_s0 época 60 pob [14] nac 88 gen 19 plast 2.22 nov 0 div 1.27 fracasos {'estancamiento': {'primera': 60, 'ultima': 60, 'epocas': 1}}
+f4r_aptitud_s0 época 61 pob [20] nac 87 gen 21 plast 2.26 nov 0 div 1.10 fracasos {'estancamiento': {'primera': 60, 'ultima': 61, 'epocas': 2}}
+f4r_aptitud_s0 época 62 pob [17] nac 72 gen 23 plast 2.09 nov 0 div 0.95 fracasos {'estancamiento': {'primera': 60, 'ultima': 62, 'epocas': 3}}
+f4r_aptitud_s0 época 63 pob [26] nac 66 gen 20 plast 1.89 nov 0 div 0.96 fracasos {'estancamiento': {'primera': 60, 'ultima': 63, 'epocas': 4}}
+f4r_aptitud_s0 época 64 pob [25] nac 66 gen 20 plast 1.89 nov 0 div 0.55 fracasos {'estancamiento': {'primera': 60, 'ultima': 64, 'epocas': 5}}
+f4r_aptitud_s0 época 65 pob [17] nac 57 gen 21 plast 1.99 nov 0 div 0.85 fracasos {'estancamiento': {'primera': 60, 'ultima': 65, 'epocas': 6}}
+f4r_aptitud_s0 época 66 pob [24] nac 68 gen 22 plast 1.98 nov 0 div 0.81 fracasos {'estancamiento': {'primera': 60, 'ultima': 66, 'epocas': 7}}
+f4r_aptitud_s0 época 67 pob [21] nac 62 gen 20 plast 2.19 nov 0 div 0.86 fracasos {'estancamiento': {'primera': 60, 'ultima': 67, 'epocas': 8}}
+f4r_aptitud_s0 época 68 pob [21] nac 67 gen 20 plast 2.16 nov 0 div 0.81 fracasos {'estancamiento': {'primera': 60, 'ultima': 68, 'epocas': 9}}
+f4r_aptitud_s0 época 69 pob [22] nac 60 gen 21 plast 2.14 nov 0 div 1.00 fracasos {'estancamiento': {'primera': 60, 'ultima': 69, 'epocas': 10}}
+f4r_aptitud_s0 época 70 pob [23] nac 70 gen 21 plast 2.11 nov 0 div 1.20 fracasos {'estancamiento': {'primera': 60, 'ultima': 70, 'epocas': 11}}
+f4r_aptitud_s0 época 71 pob [24] nac 71 gen 22 plast 2.02 nov 0 div 0.78 fracasos {'estancamiento': {'primera': 60, 'ultima': 71, 'epocas': 12}}
+f4r_aptitud_s0 época 72 pob [20] nac 65 gen 22 plast 2.18 nov 0 div 0.85 fracasos {'estancamiento': {'primera': 60, 'ultima': 72, 'epocas': 13}}
+f4r_aptitud_s0 época 73 pob [20] nac 64 gen 22 plast 2.15 nov 0 div 1.11 fracasos {'estancamiento': {'primera': 60, 'ultima': 73, 'epocas': 14}}
+f4r_aptitud_s0 época 74 pob [20] nac 74 gen 22 plast 2.53 nov 0 div 1.21 fracasos {'estancamiento': {'primera': 60, 'ultima': 74, 'epocas': 15}}
+f4r_aptitud_s0 época 75 pob [23] nac 64 gen 22 plast 2.54 nov 0 div 1.14 fracasos {'estancamiento': {'primera': 60, 'ultima': 75, 'epocas': 16}}
+f4r_aptitud_s0 época 76 pob [16] nac 59 gen 22 plast 2.36 nov 0 div 1.13 fracasos {'estancamiento': {'primera': 60, 'ultima': 76, 'epocas': 17}}
+f4r_aptitud_s0 época 77 pob [20] nac 62 gen 22 plast 2.56 nov 0 div 1.18 fracasos {'estancamiento': {'primera': 60, 'ultima': 77, 'epocas': 18}}
+f4r_aptitud_s0 época 78 pob [17] nac 68 gen 22 plast 2.55 nov 0 div 1.21 fracasos {'estancamiento': {'primera': 60, 'ultima': 78, 'epocas': 19}}
+f4r_aptitud_s0 época 79 pob [17] nac 62 gen 22 plast 2.28 nov 0 div 0.93 fracasos {'estancamiento': {'primera': 60, 'ultima': 79, 'epocas': 20}}
+f4r_aptitud_s0 época 80 pob [20] nac 66 gen 22 plast 2.27 nov 0 div 1.33 fracasos {'estancamiento': {'primera': 60, 'ultima': 80, 'epocas': 21}}
+f4r_aptitud_s0 época 81 pob [20] nac 66 gen 23 plast 1.99 nov 0 div 1.20 fracasos {'estancamiento': {'primera': 60, 'ultima': 81, 'epocas': 22}}
+f4r_aptitud_s0 época 82 pob [17] nac 63 gen 22 plast 2.04 nov 0 div 1.08 fracasos {'estancamiento': {'primera': 60, 'ultima': 82, 'epocas': 23}}
+f4r_aptitud_s0 época 83 pob [22] nac 65 gen 23 plast 2.31 nov 1 div 1.64 fracasos {'estancamiento': {'primera': 60, 'ultima': 82, 'epocas': 23}}
+f4r_aptitud_s0 época 84 pob [22] nac 55 gen 23 plast 2.42 nov 0 div 1.23 fracasos {'estancamiento': {'primera': 60, 'ultima': 82, 'epocas': 23}}
+f4r_aptitud_s0 época 85 pob [21] nac 78 gen 23 plast 2.12 nov 0 div 1.35 fracasos {'estancamiento': {'primera': 60, 'ultima': 82, 'epocas': 23}}
+f4r_aptitud_s0 época 86 pob [17] nac 65 gen 23 plast 2.10 nov 0 div 1.40 fracasos {'estancamiento': {'primera': 60, 'ultima': 82, 'epocas': 23}}
+f4r_aptitud_s0 época 87 pob [27] nac 70 gen 24 plast 1.81 nov 0 div 1.18 fracasos {'estancamiento': {'primera': 60, 'ultima': 82, 'epocas': 23}}
+f4r_aptitud_s0 época 88 pob [28] nac 72 gen 25 plast 1.95 nov 0 div 1.47 fracasos {'estancamiento': {'primera': 60, 'ultima': 82, 'epocas': 23}}
+f4r_aptitud_s0 época 89 pob [26] nac 70 gen 25 plast 1.98 nov 0 div 1.35 fracasos {'estancamiento': {'primera': 60, 'ultima': 82, 'epocas': 23}}
+f4r_aptitud_s0 época 90 pob [31] nac 62 gen 25 plast 2.02 nov 0 div 1.37 fracasos {'estancamiento': {'primera': 60, 'ultima': 82, 'epocas': 23}}
+f4r_aptitud_s0 época 91 pob [31] nac 66 gen 25 plast 2.12 nov 0 div 1.58 fracasos {'estancamiento': {'primera': 60, 'ultima': 82, 'epocas': 23}}
+f4r_aptitud_s0 época 92 pob [27] nac 70 gen 25 plast 2.02 nov 0 div 1.36 fracasos {'estancamiento': {'primera': 60, 'ultima': 82, 'epocas': 23}, 'explotacion_del_simulador': {'primera': 92, 'ultima': 92, 'epocas': 1}}
+f4r_aptitud_s0 época 93 pob [18] nac 66 gen 25 plast 1.91 nov 0 div 1.49 fracasos {'estancamiento': {'primera': 60, 'ultima': 82, 'epocas': 23}, 'explotacion_del_simulador': {'primera': 92, 'ultima': 93, 'epocas': 2}}
+f4r_aptitud_s0 época 94 pob [23] nac 53 gen 26 plast 1.78 nov 0 div 1.28 fracasos {'estancamiento': {'primera': 60, 'ultima': 82, 'epocas': 23}, 'explotacion_del_simulador': {'primera': 92, 'ultima': 94, 'epocas': 3}}
+f4r_aptitud_s0 época 95 pob [20] nac 60 gen 26 plast 1.80 nov 0 div 1.64 fracasos {'estancamiento': {'primera': 60, 'ultima': 82, 'epocas': 23}, 'explotacion_del_simulador': {'primera': 92, 'ultima': 95, 'epocas': 4}}
+f4r_aptitud_s0 época 96 pob [26] nac 69 gen 27 plast 1.88 nov 0 div 1.70 fracasos {'estancamiento': {'primera': 60, 'ultima': 82, 'epocas': 23}, 'explotacion_del_simulador': {'primera': 92, 'ultima': 96, 'epocas': 5}}
+f4r_aptitud_s0 época 97 pob [25] nac 54 gen 27 plast 1.85 nov 0 div 1.61 fracasos {'estancamiento': {'primera': 60, 'ultima': 82, 'epocas': 23}, 'explotacion_del_simulador': {'primera': 92, 'ultima': 97, 'epocas': 6}}
+f4r_aptitud_s0 época 98 pob [23] nac 54 gen 27 plast 1.84 nov 0 div 1.60 fracasos {'estancamiento': {'primera': 60, 'ultima': 82, 'epocas': 23}, 'explotacion_del_simulador': {'primera': 92, 'ultima': 98, 'epocas': 7}}
+f4r_aptitud_s0 época 99 pob [25] nac 67 gen 27 plast 1.73 nov 0 div 1.52 fracasos {'estancamiento': {'primera': 60, 'ultima': 82, 'epocas': 23}, 'explotacion_del_simulador': {'primera': 92, 'ultima': 99, 'epocas': 8}}
+f4r_aptitud_s0 época 100 pob [29] nac 72 gen 28 plast 1.71 nov 0 div 1.60 fracasos {'estancamiento': {'primera': 60, 'ultima': 82, 'epocas': 23}, 'explotacion_del_simulador': {'primera': 92, 'ultima': 100, 'epocas': 9}}
+f4r_baldwin_s0 época 1 pob [11] nac 11 gen 2 plast 0.89 nov 3 div 0.51 fracasos {}
+f4r_baldwin_s0 época 2 pob [24] nac 29 gen 5 plast 1.03 nov 2 div 1.25 fracasos {}
+f4r_baldwin_s0 época 3 pob [26] nac 31 gen 6 plast 1.08 nov 0 div 1.07 fracasos {}
+f4r_baldwin_s0 época 4 pob [24] nac 26 gen 6 plast 1.15 nov 1 div 0.98 fracasos {}
+f4r_baldwin_s0 época 5 pob [27] nac 32 gen 7 plast 1.14 nov 1 div 0.71 fracasos {}
+f4r_baldwin_s0 época 6 pob [25] nac 29 gen 7 plast 1.19 nov 2 div 1.24 fracasos {}
+f4r_baldwin_s0 época 7 pob [26] nac 36 gen 8 plast 1.18 nov 2 div 0.83 fracasos {}
+f4r_baldwin_s0 época 8 pob [25] nac 43 gen 10 plast 1.41 nov 0 div 1.26 fracasos {}
+f4r_baldwin_s0 época 9 pob [28] nac 47 gen 10 plast 1.40 nov 1 div 1.57 fracasos {}
+f4r_baldwin_s0 época 10 pob [27] nac 46 gen 10 plast 1.55 nov 1 div 1.68 fracasos {}
+f4r_baldwin_s0 época 11 pob [19] nac 31 gen 11 plast 1.62 nov 1 div 1.87 fracasos {}
+f4r_baldwin_s0 época 12 pob [24] nac 43 gen 11 plast 1.62 nov 0 div 1.75 fracasos {}
+f4r_baldwin_s0 época 13 pob [27] nac 43 gen 10 plast 1.45 nov 0 div 1.54 fracasos {}
+f4r_baldwin_s0 época 14 pob [31] nac 49 gen 11 plast 1.63 nov 1 div 1.57 fracasos {}
+f4r_baldwin_s0 época 15 pob [30] nac 54 gen 10 plast 1.79 nov 0 div 1.82 fracasos {}
+f4r_baldwin_s0 época 16 pob [29] nac 56 gen 11 plast 1.80 nov 0 div 1.88 fracasos {}
+f4r_baldwin_s0 época 17 pob [26] nac 30 gen 12 plast 1.56 nov 0 div 1.43 fracasos {}
+f4r_baldwin_s0 época 18 pob [28] nac 34 gen 11 plast 1.50 nov 0 div 1.62 fracasos {}
+f4r_baldwin_s0 época 19 pob [23] nac 37 gen 10 plast 1.25 nov 1 div 1.67 fracasos {}
+f4r_baldwin_s0 época 20 pob [27] nac 45 gen 9 plast 1.52 nov 0 div 1.37 fracasos {}
+f4r_baldwin_s0 época 21 pob [26] nac 43 gen 10 plast 1.38 nov 0 div 1.64 fracasos {}
+f4r_baldwin_s0 época 22 pob [23] nac 42 gen 10 plast 1.59 nov 0 div 1.43 fracasos {}
+f4r_baldwin_s0 época 23 pob [29] nac 52 gen 11 plast 1.61 nov 1 div 1.92 fracasos {}
+f4r_baldwin_s0 época 24 pob [24] nac 52 gen 12 plast 1.59 nov 1 div 1.81 fracasos {}
+f4r_baldwin_s0 época 25 pob [29] nac 49 gen 13 plast 1.56 nov 0 div 2.00 fracasos {}
+f4r_baldwin_s0 época 26 pob [27] nac 58 gen 14 plast 1.68 nov 0 div 1.91 fracasos {}
+f4r_baldwin_s0 época 27 pob [27] nac 56 gen 14 plast 1.77 nov 0 div 1.99 fracasos {}
+f4r_baldwin_s0 época 28 pob [23] nac 52 gen 15 plast 1.91 nov 0 div 1.74 fracasos {}
+f4r_baldwin_s0 época 29 pob [19] nac 46 gen 10 plast 1.69 nov 1 div 1.83 fracasos {}
+f4r_baldwin_s0 época 30 pob [24] nac 43 gen 9 plast 1.90 nov 1 div 1.68 fracasos {}
+f4r_baldwin_s0 época 31 pob [22] nac 46 gen 8 plast 1.57 nov 0 div 1.72 fracasos {}
+f4r_baldwin_s0 época 32 pob [23] nac 53 gen 8 plast 1.95 nov 0 div 1.63 fracasos {}
+f4r_baldwin_s0 época 33 pob [24] nac 48 gen 9 plast 1.79 nov 0 div 1.71 fracasos {}
+f4r_baldwin_s0 época 34 pob [23] nac 55 gen 10 plast 1.87 nov 1 div 1.82 fracasos {}
+f4r_baldwin_s0 época 35 pob [16] nac 54 gen 11 plast 2.12 nov 1 div 1.51 fracasos {}
+f4r_baldwin_s0 época 36 pob [21] nac 69 gen 11 plast 2.28 nov 0 div 1.61 fracasos {}
+f4r_baldwin_s0 época 37 pob [21] nac 54 gen 12 plast 2.01 nov 0 div 1.44 fracasos {}
+f4r_baldwin_s0 época 38 pob [17] nac 47 gen 12 plast 2.10 nov 0 div 1.83 fracasos {}
+f4r_baldwin_s0 época 39 pob [17] nac 39 gen 13 plast 2.12 nov 0 div 1.40 fracasos {}
+f4r_baldwin_s0 época 40 pob [16] nac 36 gen 14 plast 2.02 nov 0 div 1.15 fracasos {}
+f4r_baldwin_s0 época 41 pob [22] nac 32 gen 14 plast 2.02 nov 0 div 1.16 fracasos {}
+f4r_baldwin_s0 época 42 pob [27] nac 48 gen 15 plast 2.34 nov 0 div 1.36 fracasos {}
+f4r_baldwin_s0 época 43 pob [29] nac 68 gen 15 plast 2.14 nov 0 div 1.55 fracasos {}
+f4r_baldwin_s0 época 44 pob [29] nac 50 gen 17 plast 2.10 nov 0 div 1.32 fracasos {}
+f4r_baldwin_s0 época 45 pob [17] nac 34 gen 19 plast 2.41 nov 0 div 1.47 fracasos {}
+f4r_baldwin_s0 época 46 pob [16] nac 44 gen 5 plast 2.90 nov 0 div 1.61 fracasos {}
+f4r_baldwin_s0 época 47 pob [14] nac 56 gen 6 plast 3.06 nov 0 div 1.73 fracasos {}
+f4r_baldwin_s0 época 48 pob [16] nac 35 gen 7 plast 2.87 nov 0 div 1.33 fracasos {}
+f4r_baldwin_s0 época 49 pob [13] nac 37 gen 8 plast 2.82 nov 0 div 1.28 fracasos {}
+f4r_baldwin_s0 época 50 pob [20] nac 48 gen 6 plast 2.88 nov 0 div 1.64 fracasos {}
+f4r_baldwin_s0 época 51 pob [21] nac 51 gen 7 plast 3.01 nov 0 div 1.93 fracasos {}
+f4r_baldwin_s0 época 52 pob [17] nac 33 gen 7 plast 3.10 nov 0 div 1.61 fracasos {}
+f4r_baldwin_s0 época 53 pob [18] nac 32 gen 8 plast 3.03 nov 0 div 1.53 fracasos {}
+f4r_baldwin_s0 época 54 pob [14] nac 27 gen 7 plast 2.92 nov 0 div 1.54 fracasos {}
+f4r_baldwin_s0 época 55 pob [18] nac 34 gen 9 plast 3.03 nov 0 div 1.41 fracasos {'estancamiento': {'primera': 55, 'ultima': 55, 'epocas': 1}}
+f4r_baldwin_s0 época 56 pob [16] nac 41 gen 10 plast 3.10 nov 0 div 1.24 fracasos {'estancamiento': {'primera': 55, 'ultima': 56, 'epocas': 2}}
+f4r_baldwin_s0 época 57 pob [18] nac 33 gen 10 plast 2.99 nov 1 div 1.71 fracasos {'estancamiento': {'primera': 55, 'ultima': 56, 'epocas': 2}}
+f4r_baldwin_s0 época 58 pob [20] nac 45 gen 11 plast 3.04 nov 0 div 1.46 fracasos {'estancamiento': {'primera': 55, 'ultima': 56, 'epocas': 2}}
+f4r_baldwin_s0 época 59 pob [20] nac 41 gen 10 plast 3.10 nov 0 div 1.88 fracasos {'estancamiento': {'primera': 55, 'ultima': 56, 'epocas': 2}}
+f4r_baldwin_s0 época 60 pob [21] nac 41 gen 11 plast 3.16 nov 0 div 1.49 fracasos {'estancamiento': {'primera': 55, 'ultima': 56, 'epocas': 2}}
+f4r_baldwin_s0 época 61 pob [19] nac 39 gen 12 plast 3.16 nov 0 div 1.62 fracasos {'estancamiento': {'primera': 55, 'ultima': 56, 'epocas': 2}}
+f4r_baldwin_s0 época 62 pob [15] nac 32 gen 11 plast 3.04 nov 0 div 1.68 fracasos {'estancamiento': {'primera': 55, 'ultima': 56, 'epocas': 2}}
+f4r_baldwin_s0 época 63 pob [21] nac 39 gen 12 plast 3.18 nov 0 div 1.20 fracasos {'estancamiento': {'primera': 55, 'ultima': 56, 'epocas': 2}}
+f4r_baldwin_s0 época 64 pob [20] nac 32 gen 12 plast 3.19 nov 0 div 1.75 fracasos {'estancamiento': {'primera': 55, 'ultima': 56, 'epocas': 2}}
+f4r_baldwin_s0 época 65 pob [21] nac 34 gen 11 plast 3.15 nov 0 div 1.28 fracasos {'estancamiento': {'primera': 55, 'ultima': 56, 'epocas': 2}}
+f4r_baldwin_s0 época 66 pob [19] nac 35 gen 11 plast 3.25 nov 0 div 1.34 fracasos {'estancamiento': {'primera': 55, 'ultima': 56, 'epocas': 2}}
+f4r_baldwin_s0 época 67 pob [23] nac 34 gen 9 plast 3.21 nov 0 div 0.87 fracasos {'estancamiento': {'primera': 55, 'ultima': 56, 'epocas': 2}}
+f4r_baldwin_s0 época 68 pob [19] nac 25 gen 9 plast 3.20 nov 0 div 1.30 fracasos {'estancamiento': {'primera': 55, 'ultima': 56, 'epocas': 2}}
+f4r_baldwin_s0 época 69 pob [16] nac 36 gen 9 plast 3.08 nov 0 div 1.10 fracasos {'estancamiento': {'primera': 55, 'ultima': 56, 'epocas': 2}}
+f4r_baldwin_s0 época 70 pob [23] nac 24 gen 9 plast 3.10 nov 0 div 1.12 fracasos {'estancamiento': {'primera': 55, 'ultima': 56, 'epocas': 2}}
+f4r_baldwin_s0 época 71 pob [19] nac 29 gen 10 plast 3.06 nov 0 div 1.42 fracasos {'estancamiento': {'primera': 55, 'ultima': 56, 'epocas': 2}}
+f4r_baldwin_s0 época 72 pob [21] nac 23 gen 10 plast 3.14 nov 0 div 1.16 fracasos {'estancamiento': {'primera': 55, 'ultima': 56, 'epocas': 2}}
+f4r_baldwin_s0 época 73 pob [20] nac 29 gen 9 plast 3.20 nov 0 div 1.21 fracasos {'estancamiento': {'primera': 55, 'ultima': 56, 'epocas': 2}}
+f4r_baldwin_s0 época 74 pob [24] nac 34 gen 10 plast 3.16 nov 0 div 1.23 fracasos {'estancamiento': {'primera': 55, 'ultima': 56, 'epocas': 2}}
+f4r_baldwin_s0 época 75 pob [20] nac 32 gen 11 plast 3.25 nov 0 div 1.47 fracasos {'estancamiento': {'primera': 55, 'ultima': 56, 'epocas': 2}}
+f4r_baldwin_s0 época 76 pob [22] nac 33 gen 10 plast 3.25 nov 0 div 1.42 fracasos {'estancamiento': {'primera': 55, 'ultima': 56, 'epocas': 2}}
+f4r_baldwin_s0 época 77 pob [23] nac 34 gen 11 plast 3.34 nov 0 div 1.29 fracasos {'estancamiento': {'primera': 55, 'ultima': 77, 'epocas': 3}}
+f4r_baldwin_s0 época 78 pob [24] nac 40 gen 12 plast 3.23 nov 0 div 1.71 fracasos {'estancamiento': {'primera': 55, 'ultima': 78, 'epocas': 4}}
+f4r_baldwin_s0 época 79 pob [26] nac 31 gen 14 plast 3.22 nov 0 div 1.10 fracasos {'estancamiento': {'primera': 55, 'ultima': 79, 'epocas': 5}}
+f4r_baldwin_s0 época 80 pob [22] nac 40 gen 15 plast 3.22 nov 0 div 1.50 fracasos {'estancamiento': {'primera': 55, 'ultima': 80, 'epocas': 6}}
+f4r_baldwin_s0 época 81 pob [24] nac 45 gen 14 plast 3.17 nov 0 div 1.52 fracasos {'estancamiento': {'primera': 55, 'ultima': 81, 'epocas': 7}}
+f4r_baldwin_s0 época 82 pob [22] nac 35 gen 13 plast 3.11 nov 0 div 1.58 fracasos {'estancamiento': {'primera': 55, 'ultima': 82, 'epocas': 8}}
+f4r_baldwin_s0 época 83 pob [19] nac 50 gen 14 plast 3.16 nov 0 div 1.36 fracasos {'estancamiento': {'primera': 55, 'ultima': 83, 'epocas': 9}}
+f4r_baldwin_s0 época 84 pob [22] nac 52 gen 15 plast 3.21 nov 0 div 1.51 fracasos {'estancamiento': {'primera': 55, 'ultima': 84, 'epocas': 10}}
+f4r_baldwin_s0 época 85 pob [23] nac 41 gen 16 plast 3.33 nov 0 div 1.72 fracasos {'estancamiento': {'primera': 55, 'ultima': 85, 'epocas': 11}}
+f4r_baldwin_s0 época 86 pob [27] nac 49 gen 17 plast 3.30 nov 0 div 1.56 fracasos {'estancamiento': {'primera': 55, 'ultima': 86, 'epocas': 12}}
+f4r_baldwin_s0 época 87 pob [25] nac 47 gen 17 plast 3.45 nov 0 div 1.78 fracasos {'estancamiento': {'primera': 55, 'ultima': 87, 'epocas': 13}}
+f4r_baldwin_s0 época 88 pob [29] nac 57 gen 17 plast 3.46 nov 0 div 1.56 fracasos {'estancamiento': {'primera': 55, 'ultima': 88, 'epocas': 14}}
+f4r_baldwin_s0 época 89 pob [31] nac 59 gen 18 plast 3.60 nov 0 div 1.64 fracasos {'estancamiento': {'primera': 55, 'ultima': 89, 'epocas': 15}}
+f4r_baldwin_s0 época 90 pob [25] nac 62 gen 19 plast 3.40 nov 0 div 1.37 fracasos {'estancamiento': {'primera': 55, 'ultima': 90, 'epocas': 16}}
+f4r_baldwin_s0 época 91 pob [18] nac 54 gen 18 plast 3.41 nov 0 div 1.28 fracasos {'estancamiento': {'primera': 55, 'ultima': 91, 'epocas': 17}}
+f4r_baldwin_s0 época 92 pob [18] nac 36 gen 17 plast 3.54 nov 0 div 1.32 fracasos {'estancamiento': {'primera': 55, 'ultima': 92, 'epocas': 18}}
+f4r_baldwin_s0 época 93 pob [18] nac 60 gen 18 plast 3.42 nov 0 div 1.23 fracasos {'estancamiento': {'primera': 55, 'ultima': 93, 'epocas': 19}}
+f4r_baldwin_s0 época 94 pob [16] nac 36 gen 19 plast 3.33 nov 0 div 1.25 fracasos {'estancamiento': {'primera': 55, 'ultima': 94, 'epocas': 20}}
+f4r_baldwin_s0 época 95 pob [19] nac 44 gen 21 plast 3.43 nov 0 div 1.41 fracasos {'estancamiento': {'primera': 55, 'ultima': 95, 'epocas': 21}}
+f4r_baldwin_s0 época 96 pob [18] nac 45 gen 22 plast 3.68 nov 0 div 1.49 fracasos {'estancamiento': {'primera': 55, 'ultima': 96, 'epocas': 22}}
+f4r_baldwin_s0 época 97 pob [17] nac 43 gen 22 plast 3.70 nov 0 div 1.27 fracasos {'estancamiento': {'primera': 55, 'ultima': 97, 'epocas': 23}}
+f4r_baldwin_s0 época 98 pob [20] nac 37 gen 24 plast 4.08 nov 0 div 1.23 fracasos {'estancamiento': {'primera': 55, 'ultima': 98, 'epocas': 24}}
+f4r_baldwin_s0 época 99 pob [15] nac 45 gen 24 plast 4.14 nov 0 div 1.65 fracasos {'estancamiento': {'primera': 55, 'ultima': 99, 'epocas': 25}}
+f4r_baldwin_s0 época 100 pob [16] nac 50 gen 24 plast 4.15 nov 0 div 1.71 fracasos {'estancamiento': {'primera': 55, 'ultima': 100, 'epocas': 26}}
+FIN

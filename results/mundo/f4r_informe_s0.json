@@ -1,0 +1,207 @@
+{
+ "tasas": {
+  "0": {
+   "epocas": 100,
+   "poblacion_media": 21.34,
+   "poblacion_final": 20,
+   "nacimientos_por_epoca": 66.97,
+   "nacimientos_per_capita": 3.1382380506091847,
+   "generacion_max": 20,
+   "plasticidad_final": 3.570661561337812,
+   "plasticidad_ultimas10": 3.7356512960654045,
+   "archivo_conductas": 75,
+   "novedad_total": 75,
+   "complejidad_ultimas10": 2.712361621865301,
+   "diversidad_conductual_ultimas10": 1.5993571248990937,
+   "diversidad_genetica_final": 0.05018825933450251,
+   "dominante_final": 0.5,
+   "fracasos": {
+    "estancamiento": 97,
+    "explotacion_del_simulador": 100
+   }
+  },
+  "0.3": {
+   "epocas": 100,
+   "poblacion_media": 18.94,
+   "poblacion_final": 25,
+   "nacimientos_por_epoca": 64.99,
+   "nacimientos_per_capita": 3.4313621964097143,
+   "generacion_max": 22,
+   "plasticidad_final": 2.6509998680751563,
+   "plasticidad_ultimas10": 2.495441472157312,
+   "archivo_conductas": 125,
+   "novedad_total": 125,
+   "complejidad_ultimas10": 1.9113459882471333,
+   "diversidad_conductual_ultimas10": 1.8063007198522467,
+   "diversidad_genetica_final": 0.0563633426211479,
+   "dominante_final": 0.36363636363636365,
+   "fracasos": {
+    "explotacion_del_simulador": 100
+   }
+  },
+  "1": {
+   "epocas": 100,
+   "poblacion_media": 19.01,
+   "poblacion_final": 22,
+   "nacimientos_por_epoca": 55.73,
+   "nacimientos_per_capita": 2.931614939505523,
+   "generacion_max": 23,
+   "plasticidad_final": 2.517342816792245,
+   "plasticidad_ultimas10": 2.4849657427142247,
+   "archivo_conductas": 97,
+   "novedad_total": 97,
+   "complejidad_ultimas10": 3.259612677638599,
+   "diversidad_conductual_ultimas10": 0.4018112451602442,
+   "diversidad_genetica_final": 0.06375728037300271,
+   "dominante_final": 0.8888888888888888,
+   "fracasos": {}
+  },
+  "3": {
+   "epocas": 100,
+   "poblacion_media": 18.37,
+   "poblacion_final": 16,
+   "nacimientos_por_epoca": 63.79,
+   "nacimientos_per_capita": 3.472509526401742,
+   "generacion_max": 35,
+   "plasticidad_final": 3.011544914905687,
+   "plasticidad_ultimas10": 3.1160454518442764,
+   "archivo_conductas": 134,
+   "novedad_total": 134,
+   "complejidad_ultimas10": 3.8595922469245907,
+   "diversidad_conductual_ultimas10": 2.4533447849206076,
+   "diversidad_genetica_final": 0.062301534878239195,
+   "dominante_final": 0.35714285714285715,
+   "fracasos": {
+    "explotacion_del_simulador": 100
+   }
+  },
+  "10": {
+   "epocas": 100,
+   "poblacion_media": 24.37,
+   "poblacion_final": 23,
+   "nacimientos_por_epoca": 54.89,
+   "nacimientos_per_capita": 2.2523594583504307,
+   "generacion_max": 32,
+   "plasticidad_final": 1.7351791921860413,
+   "plasticidad_ultimas10": 1.4360161614800275,
+   "archivo_conductas": 40,
+   "novedad_total": 40,
+   "complejidad_ultimas10": 2.4706508571548667,
+   "diversidad_conductual_ultimas10": 1.2783237121630253,
+   "diversidad_genetica_final": 0.04628767952109359,
+   "dominante_final": 0.3448275862068966,
+   "fracasos": {
+    "estancamiento": 94,
+    "explotacion_del_simulador": 100
+   }
+  },
+  "30": {
+   "epocas": 4,
+   "poblacion_media": 2.25,
+   "poblacion_final": 0,
+   "nacimientos_por_epoca": 5.5,
+   "nacimientos_per_capita": 2.4444444444444446,
+   "generacion_max": 0,
+   "plasticidad_final": 0.9333625818775894,
+   "plasticidad_ultimas10": 0.8303060052043126,
+   "archivo_conductas": 6,
+   "novedad_total": 6,
+   "complejidad_ultimas10": 1.3401679046434711,
+   "diversidad_conductual_ultimas10": 0.6799878727685555,
+   "diversidad_genetica_final": 0.0,
+   "dominante_final": 0.4,
+   "fracasos": {
+    "colapso": 4
+   }
+  },
+  "100": {
+   "epocas": 2,
+   "poblacion_media": 1.0,
+   "poblacion_final": 0,
+   "nacimientos_por_epoca": 5.0,
+   "nacimientos_per_capita": 5.0,
+   "generacion_max": 0,
+   "plasticidad_final": 1.0206377046920987,
+   "plasticidad_ultimas10": 1.0206377046920987,
+   "archivo_conductas": 6,
+   "novedad_total": 6,
+   "complejidad_ultimas10": 2.3811832883549755,
+   "diversidad_conductual_ultimas10": 0.6441261525114501,
+   "diversidad_genetica_final": 0.0,
+   "dominante_final": 1.0,
+   "fracasos": {
+    "colapso": 2
+   }
+  }
+ },
+ "controles": {
+  "aptitud": {
+   "epocas": 100,
+   "poblacion_media": 24.06,
+   "poblacion_final": 29,
+   "nacimientos_por_epoca": 59.05,
+   "nacimientos_per_capita": 2.454280964256027,
+   "generacion_max": 28,
+   "plasticidad_final": 1.7103745867429154,
+   "plasticidad_ultimas10": 1.8632186763195122,
+   "archivo_conductas": 27,
+   "novedad_total": 27,
+   "complejidad_ultimas10": 2.4144443135151885,
+   "diversidad_conductual_ultimas10": 1.5372267411277718,
+   "diversidad_genetica_final": 0.08266551406965002,
+   "dominante_final": 0.4444444444444444,
+   "fracasos": {
+    "estancamiento": {
+     "primera": 60,
+     "ultima": 82,
+     "epocas": 23
+    },
+    "explotacion_del_simulador": {
+     "primera": 92,
+     "ultima": 100,
+     "epocas": 9
+    }
+   }
+  },
+  "baldwin": {
+   "epocas": 100,
+   "poblacion_media": 21.83,
+   "poblacion_final": 16,
+   "nacimientos_por_epoca": 41.78,
+   "nacimientos_per_capita": 1.9138799816765921,
+   "generacion_max": 24,
+   "plasticidad_final": 4.150992646107033,
+   "plasticidad_ultimas10": 3.690134508648728,
+   "archivo_conductas": 23,
+   "novedad_total": 23,
+   "complejidad_ultimas10": 2.597187738560951,
+   "diversidad_conductual_ultimas10": 1.3845234025226265,
+   "diversidad_genetica_final": 0.0654629630462482,
+   "dominante_final": 0.4166666666666667,
+   "fracasos": {
+    "estancamiento": {
+     "primera": 55,
+     "ultima": 100,
+     "epocas": 26
+    }
+   }
+  }
+ },
+ "prediccion_U": {
+  "regla": "U invertida (Stephens 1991; Dunlap y Stephens 2009): la plasticidad evolucionada (media de los genes de plasticidad relativa al valor inicial, \u00faltimas 10 \u00e9pocas) es m\u00e1xima en una tasa intermedia; fracasa si el m\u00e1ximo est\u00e1 en un extremo del barrido o si el m\u00e1ximo no supera a ambos extremos en m\u00e1s de 2 desv\u00edos entre semillas",
+  "plasticidad_por_tasa": {
+   "0": 3.7356512960654045,
+   "0.3": 2.495441472157312,
+   "1": 2.4849657427142247,
+   "3": 3.1160454518442764,
+   "10": 1.4360161614800275
+  },
+  "maximo_en": "0",
+  "maximo_en_extremo": true,
+  "referencia_neutra_baldwin": 3.690134508648728,
+  "tasas_sobre_neutra": [
+   "0"
+  ],
+  "veredicto": "fracasa (m\u00e1ximo en un extremo); la condici\u00f3n de 2 desv\u00edos entre semillas no es evaluable con 1 semilla"
+ }
+}

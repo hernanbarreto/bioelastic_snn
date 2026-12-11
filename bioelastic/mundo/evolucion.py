@@ -276,20 +276,27 @@ class Evolucion:
         fila["generacion_media"] = getattr(self, "_gen_media", 0.0)
         fila["apertura"] = self.apertura.epoca(descriptores, vivos_g)
         self._detectar(fila)
-        fila["fracasos"] = dict(self.fracasos)
+        # copia profunda: los registros de fracaso se siguen modificando en épocas posteriores
+        fila["fracasos"] = {k: (dict(v) if isinstance(v, dict) else v) for k, v in self.fracasos.items()}
         self.serie.append(fila)
         return fila
 
     def _generacion_max(self) -> int:
+        # la generación la registra el mundo al nacer cada agente; antes se reconstruía al final de
+        # cada época y se perdían las madres nacidas y muertas dentro de la época (subconteo)
         gmax, gs = 0, []
         for n in self.nichos:
-            gen = getattr(n.mundo, "_gen", {})
-            for i, a in n.mundo.agentes.items():
-                if i not in gen:
-                    gen[i] = gen.get(a.madre, 0) + 1 if a.madre >= 0 else 0
-                gmax = max(gmax, gen[i])
-                gs.append(gen[i])
-            n.mundo._gen = gen
+            gen = getattr(n.mundo, "generacion", None)
+            if gen is None:
+                gen = getattr(n.mundo, "_gen", {})
+                for i, a in n.mundo.agentes.items():
+                    if i not in gen:
+                        gen[i] = gen.get(a.madre, 0) + 1 if a.madre >= 0 else 0
+                n.mundo._gen = gen
+            for i in n.mundo.agentes:
+                g = gen.get(i, 0)
+                gmax = max(gmax, g)
+                gs.append(g)
         self._gen_media = float(np.mean(gs)) if gs else 0.0
         return gmax
 

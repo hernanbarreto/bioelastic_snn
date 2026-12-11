@@ -277,6 +277,10 @@ class Mundo:
         self.entrada += E0
         f = int(self.rng.integers(self.cfg.K)) if fuente is None else int(fuente)
         self.agentes[i] = _Agente(v, mente, f, genoma=genoma, madre=madre, nacimiento=self.t)
+        # generación registrada al nacer (contabilidad del mundo; no afecta la dinámica)
+        if not hasattr(self, "generacion"):
+            self.generacion = {}
+        self.generacion[i] = self.generacion.get(madre, -1) + 1 if madre >= 0 else 0
         return i
 
     def semilla_hija(self) -> int:
