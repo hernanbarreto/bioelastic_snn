@@ -339,6 +339,25 @@ def cola():
         run("fashion", "--models", "spk", "--depths", "1,3", "--seeds", "0,1,2", "--kw", kw)
 
 
+def snr_run(seed, n_train=10_000, Ts=(50, 100, 200, 400, 800)):
+    """Causa medida: cuánto del error llega a cada capa en función del tiempo de integración.
+    Red de spikes de 3 capas ocultas entrenada n_train ejemplos; después, con los mismos pesos,
+    la correlación entre la desviación de ráfagas medida y la ideal por capa, para cada T."""
+    from bioelastic.datasets import load_fashion
+    Xall, yall, _, _ = load_fashion()
+    Xall = Xall.reshape(len(Xall), -1).astype(np.float32) / 255.0
+    order = np.random.default_rng(seed).permutation(N_TRAIN)
+    net = build("spk", 3, H_FASHION, seed, _kw(SPK))
+    for i in order[:n_train]:
+        net.step(Xall[i], int(yall[i]))
+    out = {}
+    idx = order[n_train:n_train + 300]
+    for T in Ts:
+        net.p.T = T; net._s.T = T
+        out[str(T)] = credit_signal(net, Xall[idx], yall[idx])
+    return dict(seed=seed, n_train=n_train, credit_corr_by_T=out)
+
+
 def _load(pattern):
     out = {}
     for f in sorted(OUT.glob(pattern)):
@@ -415,6 +434,9 @@ def main():
         fase1(seeds)
     elif args.fase == "fashion":
         fase3_fashion(models, depths, seeds, _kw(args.kw), args.H or H_FASHION, args.n)
+    elif args.fase == "snr":
+        for s_ in seeds:
+            cached(f"snr_s{s_}", lambda: snr_run(s_))
     elif args.fase == "resumen":
         resumen()
     elif args.fase == "cola":
