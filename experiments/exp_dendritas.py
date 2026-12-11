@@ -271,20 +271,26 @@ def parity_run(model, nb, depth, H, seed, n_it, kw):
     """Paridad de nb bits (nb = 2: XOR). Cada bit entra por dos líneas (1 y 0), así el
     silencio no es ambiguo. Flujo online de ejemplos al azar; enseñanza sólo en la salida."""
     from bioelastic.dendritas import DendriticNet, Params
-    kw = dict(dict(rate_in=0.3, T=100), **kw)
-    p = Params(**kw)
-    hid = [H * depth] if model == "spk_wide" else [H] * depth
-    net = DendriticNet([2 * nb] + hid + [2 * OUT_PER_CLASS], 2, p, seed=seed,
-                       reservoir=model != "spk")
     rng = np.random.default_rng(seed)
     bits = np.array([[(i >> k) & 1 for k in range(nb)] for i in range(2 ** nb)], np.float32)
     X = np.hstack([bits, 1 - bits]); y = bits.sum(1).astype(int) % 2
     curve = []
-    def acc():
-        out = np.array([[net.step(x, -1, learn=False) for _ in range(10)] for x in X]).mean(1)
-        return float(np.mean(out.argmax(1) == y))
+    if model.startswith("spk"):
+        kw = dict(dict(rate_in=0.3, T=100), **kw)
+        p = Params(**kw)
+        hid = [H * depth] if model == "spk_wide" else [H] * depth
+        net = DendriticNet([2 * nb] + hid + [2 * OUT_PER_CLASS], 2, p, seed=seed,
+                           reservoir=model != "spk")
+        def acc():
+            out = np.array([[net.step(x, -1, learn=False) for _ in range(10)] for x in X]).mean(1)
+            return float(np.mean(out.argmax(1) == y))
+        learn = lambda i: net.step(X[i], int(y[i]))
+    else:
+        net = build(model, depth, H, seed, kw, n_in=2 * nb, classes=2)
+        acc = lambda: float(np.mean([net.predict(x) == t for x, t in zip(X, y)]))
+        learn = lambda i: net.step(X[i], np.eye(2, dtype=np.float32)[y[i]])
     for it in range(n_it):
-        i = rng.integers(len(X)); net.step(X[i], int(y[i]))
+        i = rng.integers(len(X)); learn(i)
         if (it + 1) % (n_it // 5) == 0:
             curve.append(acc())
     return dict(model=model, nb=nb, depth=depth, H=H, seed=seed, n_it=n_it, kw=kw,
@@ -299,6 +305,38 @@ def fase3_parity(models, nbs, depths, seeds, H, n_it, kw):
                     extra = "_".join(f"{k}{v}" for k, v in sorted(kw.items()))
                     name = f"f3par_{m}_nb{nb}_d{d}_H{H}_it{n_it}" + (f"_{extra}" if extra else "") + f"_s{s}"
                     cached(name, lambda: parity_run(m, nb, d, H, s, n_it, kw))
+
+
+# Cola preinscrita de la fase 3 (constantes fijadas antes de medir; ver el informe):
+#   spikes: eta = eta_out = 5e-4 (elegido en la semilla 0, validación, entre 2e-3 y 5e-4)
+#   tasas:  eta = 0.01 (elegido en la semilla 0 entre 0.05 y 0.01)
+SPK = "eta=5e-4,eta_out=5e-4"
+RATE = "eta=0.01"
+
+
+def cola():
+    import subprocess
+    py = [sys.executable, str(Path(__file__).resolve())]
+    def run(*a):
+        subprocess.run(py + list(a), check=False)
+    def fashion_seed(s):
+        run("fashion", "--models", "spk,spk_res", "--depths", "1,3", "--seeds", s, "--kw", SPK)
+        run("fashion", "--models", "fa,rate,bp,rate_res", "--depths", "1,2,3", "--seeds", s, "--kw", RATE)
+        run("fashion", "--models", "spk,spk_res", "--depths", "2", "--seeds", s, "--kw", SPK)
+        run("fashion", "--models", "spk_wide", "--depths", "3", "--seeds", s, "--kw", SPK)
+    fashion_seed("0")
+    # paridad: XOR (1 y 3 capas), 4 y 6 bits (1, 2 y 3 capas); spikes y tasas
+    for nb, H, deps in ((2, 4, "1,3"), (4, 8, "1,2,3"), (6, 12, "1,2,3")):
+        run("parity", "--models", "spk,spk_res,spk_wide", "--nb", str(nb), "--H", str(H),
+            "--depths", deps, "--it", "50000", "--kw", "eta=2e-3,eta_out=2e-3")
+        run("parity", "--models", "bp,fa,rate,rate_res", "--nb", str(nb), "--H", str(H),
+            "--depths", deps, "--it", "50000", "--kw", "eta=0.1")
+    for s in "1234":
+        fashion_seed(s)
+    # barrido chico de constantes (1 contra 3 capas, semillas 0-2)
+    for kw in ("eta=2.5e-4,eta_out=2.5e-4", "eta=1e-3,eta_out=1e-3",
+               SPK + ",alpha=0.5", SPK + ",alpha=2.0", SPK + ",T=200"):
+        run("fashion", "--models", "spk", "--depths", "1,3", "--seeds", "0,1,2", "--kw", kw)
 
 
 def main():
@@ -319,6 +357,8 @@ def main():
         fase1(seeds)
     elif args.fase == "fashion":
         fase3_fashion(models, depths, seeds, _kw(args.kw), args.H or H_FASHION, args.n)
+    elif args.fase == "cola":
+        cola()
     elif args.fase == "parity":
         fase3_parity(models, [int(b) for b in args.nb.split(",")], depths, seeds,
                      args.H or 16, args.it, _kw(args.kw))
