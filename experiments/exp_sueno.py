@@ -1,6 +1,10 @@
 """Sueño y reorganización (rama agent/sueno): ¿el período fuera de línea hace algo que la
 vigilia no hace?
 
+Resultado: ninguna pieza cumplió su criterio (experiments/sueno_criterios.json) y el sueño se
+borró de `Cortex`. Para volver a correr las variantes con sueño (B a E, la regla oculta), usar
+el commit 56bffd7, el último con el sueño en `Cortex`. Las tablas: experiments/sueno_informe.py.
+
 Escenario CD de exp_consolidation (prendas 10-13 durante 3000 pasos y después 14-17 durante
 3000), red c2 por defecto, mismo flujo y mismos conjuntos de evaluación por semilla. Todas las
 variantes gastan el mismo presupuesto: 6000 pasos y 12 000 repasos.

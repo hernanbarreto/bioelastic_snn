@@ -201,6 +201,10 @@ experiencia subjetiva.
       brecha en las 3 semillas. C da +0.114 en promedio ([−0.027, +0.257, +0.112]), pero el
       placebo E − D, que solo cambia la secuencia aleatoria porque el REM no encontró ni un
       espurio, da +0.05 a +0.135 en las 3. El ruido del escenario es de ±0.13.
+      Como descripción, sin cambiar el criterio, se agregaron 5 semillas de A, B y C. Con 8
+      semillas, C le gana a A en el lento por +0.078 (6 de 8 semillas) y a B por +0.053
+      (6 de 8), pero la red completa solo mejora +0.015 en lo viejo y pierde 0.007 en `all`.
+      Es la única pieza con un indicio, y hay que volver a medirla en la red nueva.
     - Cambio de etiqueta y renombre: A ya está en el techo (0.93 a los 200 pasos, sin daño a los
       vecinos), y ninguna pieza lo mejora.
     - Regla oculta tipo Wagner, con la clave calibrada sin sueño: 0 de 20 semillas adoptan el
