@@ -6,5 +6,8 @@
  "correccion": "hetero = 1 (nucleo/src/lib.rs), única corrección; ablación: la misma red con hetero = 0.",
  "criterio_estabilidad": "razón de tasas (último 10 % / primer 10 % del flujo) en [0.9, 1.1] en 10 de 10 semillas, en MNIST y Fashion",
  "criterio_rendimiento": "con hetero = 1 se mantiene el criterio de la etapa 2 (supera al reservorio del mismo tamaño en 10 de 10 con IC 95 % > 0; spikes <= 2 veces la regla sin meseta)",
- "protocolo": "el de criterios_etapa2.json; semilla 0 como piloto de la traza, semillas 0 a 9 de medición"
+ "protocolo": "el de criterios_etapa2.json; semilla 0 como piloto de la traza, semillas 0 a 9 de medición",
+ "resultado_piloto_hetero": "Fashion, semilla 0: la media de W queda en 0.0001 (antes +0.0045), pero la tasa sube igual de 4.3 a 5.0 (razón 1.16, fuera de [0.9, 1.1]); sonda 81.4 (81.8 sin hetero). Falla en el piloto: la componente de modo común no es la causa principal.",
+ "diagnostico_2": "La raíz cuadrática media de W crece de 0.077 a 0.11 a lo largo del flujo con o sin hetero: la varianza de la corriente de entrada sube y las neuronas disparan más por fluctuaciones con la misma media. El peso PV crece (17 a 29) sin alcanzar a compensarlo.",
+ "correccion_2": "escalado sináptico multiplicativo dependiente de la actividad (decay: cada evento postsináptico multiplica la fila de pesos de entrada por 1 - decay), sin hetero; piloto en la semilla 0 con decay 3e-5 y 1e-4; se elige el valor que deje la razón de tasas en [0.9, 1.1] con menor pérdida de sonda y se mide con 10 semillas"
 }

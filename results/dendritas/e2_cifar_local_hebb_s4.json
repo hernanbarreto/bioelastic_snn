@@ -1,0 +1,15 @@
+{
+ "data": "cifar_local",
+ "model": "hebb",
+ "seed": 4,
+ "kw": {},
+ "H": 784,
+ "synapses": 50176,
+ "probe": 0.1846,
+ "probe_noise": 0.1806,
+ "val_acc": null,
+ "dim": 24.72907209491268,
+ "spikes_per_inference": null,
+ "rate_drift": null,
+ "seconds": 18.3
+}
