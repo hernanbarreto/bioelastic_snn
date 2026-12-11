@@ -113,3 +113,70 @@ class RateNet:
                     self.Y[l - 1] *= (1 - eta * self.decay)
                 self.Y[l - 1] += eta * np.outer(e[l - 1], d[l])
         return e
+
+
+class LPLNet:
+    """Aprendizaje local y predictivo por capa (tasas), sin etiqueta.
+
+    Cada capa es una lámina de piramidales de dos compartimentos: el basal recibe la capa de
+    abajo; el apical lleva la predicción de la propia neurona, su actividad en la vista anterior
+    del mismo objeto (Urbanczik y Senn 2014: la dendrita predice al soma). La plasticidad basal de
+    cada capa sigue a LPL (Halvagal y Zenke 2023), con señales sólo de la neurona y su sinapsis:
+
+      dW_ij = eta f'(a_i) x_j [ (zpred_i - z_i)                     predictivo (apical - soma)
+                              + lam1 (z_i - zbar_i) / (var_i + eps)  hebbiano (evita colapso)
+                              - lam2 sum_k Q_ik (z_k - zbar_k) ]     decorrelación (lateral)
+
+    zbar, var: medias móviles de la propia neurona. Q: inhibición lateral cuyo peso aprende la
+    covarianza (anti-hebbiana), así la decorrelación es local. Nada viaja entre capas hacia
+    abajo: cada capa aprende con su objetivo propio. pair_step(v1, v2): dos vistas del mismo
+    objeto; el término predictivo usa la vista 1 como predicción de la 2 (sólo dentro del objeto).
+    terms: subconjunto de {"pred", "hebb", "dec"} (ablaciones).
+    """
+
+    def __init__(self, sizes, eta=0.01, lam1=1.0, lam2=1.0, tau=0.001, gain=4.0, seed=0,
+                 terms=("pred", "hebb", "dec"), eps=1e-3):
+        rng = np.random.default_rng(seed)
+        self.sizes, self.eta, self.lam1, self.lam2, self.tau, self.gain = sizes, eta, lam1, lam2, tau, gain
+        self.terms, self.eps = set(terms), eps
+        L = len(sizes) - 1; self.L = L
+        f32 = np.float32
+        self.W = [None] + [(rng.standard_normal((sizes[l], sizes[l - 1])) / np.sqrt(sizes[l - 1])).astype(f32)
+                           for l in range(1, L + 1)]
+        self.b = [None] + [np.zeros(sizes[l], f32) for l in range(1, L + 1)]
+        self.zbar = [None] + [np.full(sizes[l], 0.12, f32) for l in range(1, L + 1)]
+        self.var = [None] + [np.full(sizes[l], 0.01, f32) for l in range(1, L + 1)]
+        self.Q = [None] + [np.zeros((sizes[l], sizes[l]), f32) for l in range(1, L + 1)]
+
+    def forward(self, x):
+        e = [np.asarray(x, np.float32)]
+        for l in range(1, self.L + 1):
+            e.append(_sig(self.gain * (self.W[l] @ e[-1] + self.b[l]) - 2.0).astype(np.float32))
+        return e
+
+    def codes(self, x):
+        return self.forward(x)[1:]
+
+    def pair_step(self, v1, v2):
+        z1 = self.forward(v1)                 # la predicción apical: la vista anterior
+        z2 = self.forward(v2)
+        for l in range(1, self.L + 1):
+            z, x = z2[l], z2[l - 1]
+            fp = self.gain * z * (1 - z)
+            c = z - self.zbar[l]
+            sig = np.zeros_like(z)
+            if "pred" in self.terms:
+                sig += z1[l] - z
+            if "hebb" in self.terms:
+                sig += self.lam1 * c / (self.var[l] + self.eps)
+            if "dec" in self.terms:
+                sig -= self.lam2 * (self.Q[l] @ c)
+            d = sig * fp
+            self.W[l] += self.eta * np.outer(d, x)
+            self.b[l] += self.eta * d
+            # estadísticas propias y covarianza lateral (anti-hebbiana), con fuga
+            self.zbar[l] += self.tau * (z - self.zbar[l])
+            self.var[l] += self.tau * (c * c - self.var[l])
+            C = np.outer(c, c); np.fill_diagonal(C, 0.0)
+            self.Q[l] += self.tau * (C - self.Q[l])
+        return z2
