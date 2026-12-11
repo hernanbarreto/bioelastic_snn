@@ -135,6 +135,8 @@ class Cortex:
                  sleep_keep: int = 10, replay_contrast: bool = False, sleep_focus: str = "uniform",
                  sleep_release_check: str = "margin", cause_slow: bool = True,
                  sleep_scale: float = 0.0, sleep_spare: float = 0.8, sleep_probe: int = 160,
+                 sleep_evoke: float = 0.0, sleep_rem: float = 0.0, sleep_cycles: int = 3,
+                 sleep_unlearn: float = 0.01, sleep_dream_match: float = 0.9,
                  seed: int = 0, workers: int = 1, homeostasis: float = 0.0,
                  metacog: dict | None = None, hypercorrection: float = 0.0,
                  hypercorrection_mode: str = "confianza", neuromod: dict | None = None,
@@ -321,9 +323,9 @@ class Cortex:
         self.sleep_micro = int(sleep_micro); self.sleep_downscale = float(sleep_downscale)
         self.sleep_scope = sleep_scope; self.sleep_prune = float(sleep_prune)
         self.sleep_release = float(sleep_release); self.sleep_keep = int(sleep_keep)
-        if sleep_focus not in ("uniform", "weak"):
+        if sleep_focus not in ("uniform", "weak", "priority"):
             raise ValueError(f"sleep_focus desconocido: {sleep_focus}")
-        if sleep_release_check not in ("margin", "redundant"):
+        if sleep_release_check not in ("margin", "redundant", "evoked"):
             raise ValueError(f"sleep_release_check desconocido: {sleep_release_check}")
         # "weak": el sueño repasa primero lo que el lento resuelve peor (margen más bajo
         # medido; lo nunca medido, antes), entre 64 candidatos al azar (repaso priorizado).
@@ -338,6 +340,23 @@ class Cortex:
             self._config.update(sleep_scale=self.sleep_scale, sleep_spare=self.sleep_spare,
                                 sleep_probe=self.sleep_probe)
         self.scale_lambda = []                                # lambda medio de cada sueño (diagnóstico)
+        # Evocación espaciada al despertar (`sleep_evoke`: fracción del presupuesto de cada
+        # sueño que se gasta despierto, en dos tandas a ~10 % y ~20 % del ciclo; Cepeda et al.
+        # 2008) y fase tipo REM (`sleep_rem`: sueños desde ruido por repaso NREM, en
+        # `sleep_cycles` ciclos con NREM decreciente y REM creciente; desaprendizaje anti-Hebb
+        # con `sleep_unlearn` x la tasa del almacén cuando la relajación no cae en ningún
+        # episodio: Hopfield, Feinstein y Palmer 1983). Ver `_evoke_one` y `_dream`.
+        self.sleep_evoke = float(sleep_evoke); self.sleep_rem = float(sleep_rem)
+        self.sleep_cycles = int(sleep_cycles); self.sleep_unlearn = float(sleep_unlearn)
+        self.sleep_dream_match = float(sleep_dream_match)
+        for k in ("sleep_evoke", "sleep_rem"):
+            if getattr(self, k) > 0.0:
+                self._config.update(sleep_evoke=self.sleep_evoke, sleep_rem=self.sleep_rem,
+                                    sleep_cycles=self.sleep_cycles, sleep_unlearn=self.sleep_unlearn,
+                                    sleep_dream_match=self.sleep_dream_match)
+        self._plan = []; self._evoke_q = []; self._evoke_res = 0; self._prev_start = 0
+        self.evocations = 0; self.evoked_ok = 0; self.dreams = 0; self.spurious = 0
+        self._dream_mean = None
         # Con un área que infiere causas latentes: lo que ella protege (causa nueva junto a
         # un recuerdo dormido) tampoco se deprime en el sistema lento.
         self.cause_slow = bool(cause_slow)
@@ -1109,6 +1128,11 @@ class Cortex:
                 one(i)
         self._taught[target] += 1
         self._steps += 1
+        st = self._store()
+        if st is not None and st.ep is not None and "s" in st.ep:   # saliencia de lo recién escrito
+            new = np.flatnonzero(st.ep["s"][:st.layer.n] < 0.0)
+            if len(new):
+                st.ep["s"][new] = np.float32(1.0 - float(p[target]))
         if self.proj is not None:
             pp = None if arb else p
             prot = [c for h in self.heads if self.cause_slow and getattr(h, "causes", False)
@@ -1151,6 +1175,10 @@ class Cortex:
                     self._rehearse_one()
         if conf is not None:
             conf[2].watch = -1
+        while self._evoke_q and self._evoke_q[0][0] <= self._steps:
+            _, k = self._evoke_q.pop(0)
+            for _ in range(k):
+                self._evoke_one()
         if self.sleep_replays_n > 0 and (self.sleep_every > 0 or self.sleep_trigger == "load"):
             self._sleep_tick(self.sleep_micro if self.sleep_micro > 0 else None)
 
@@ -1162,7 +1190,24 @@ class Cortex:
         return self._steps - self._last_sleep >= self.sleep_every
 
     def _start_sleep(self, replays: int):
-        self.sleeping = True; self._sleep_debt = int(replays)
+        replays = int(replays)
+        E = int(round(self.sleep_evoke * replays))            # reservados para evocar al despertar
+        N = replays - E
+        if self.sleep_rem > 0.0 and N > 0:                    # ciclos: NREM decreciente, REM creciente
+            k = max(1, self.sleep_cycles)
+            wn = np.arange(k, 0, -1, dtype=np.float64); wr = np.arange(1, k + 1, dtype=np.float64)
+            nn = np.diff(np.round(np.concatenate([[0], np.cumsum(wn)]) / wn.sum() * N)).astype(int)
+            R = int(round(self.sleep_rem * N))
+            nr = np.diff(np.round(np.concatenate([[0], np.cumsum(wr)]) / wr.sum() * R)).astype(int)
+            self._plan = [x for i in range(k) for x in (["N", int(nn[i])], ["R", int(nr[i])]) if x[1] > 0]
+            store = self._store()
+            self._dream_mean = (store.episodes[:store.layer.n].mean(axis=0) / np.float32(255.0)
+                                if store is not None and store.layer.n else None)
+        else:
+            self._plan = [["N", N]] if N > 0 else []
+        self._evoke_res = E
+        self.sleeping = True; self._sleep_debt = int(sum(x[1] for x in self._plan))
+        self._prev_start = self._sleep_start if self.sleeps else 0
         self._sleep_start = self._steps; self._last_sleep = self._steps
 
     def _sleep_tick(self, budget: int | None):
@@ -1186,17 +1231,34 @@ class Cortex:
             self._start_sleep(self.sleep_replays_n)
         k = self._sleep_debt if budget is None else min(int(budget), self._sleep_debt)
         for _ in range(k):
+            while self._plan and self._plan[0][1] <= 0:
+                self._plan.pop(0)
+            phase = self._plan[0][0] if self._plan else "N"
+            if self._plan:
+                self._plan[0][1] -= 1
+            if phase == "R":
+                self._dream()
+                continue
             if self.sleep_focus == "weak":
                 self._replay_weak()
+            elif self.sleep_focus == "priority":
+                self._replay_priority()
             else:
                 self._replay_one()
-        self.sleep_replays += k; self._sleep_debt -= k
+            self.sleep_replays += 1
+        self._sleep_debt -= k
         if self._sleep_debt <= 0:
             self._end_sleep()
         return k
 
     def _end_sleep(self):
         self.sleeping = False; self.sleeps += 1
+        if self._evoke_res > 0:                               # evocación espaciada al despertar
+            P = self._sleep_start - self._prev_start if self._sleep_start > self._prev_start else (self.sleep_every or 500)
+            a = self._evoke_res // 2
+            self._evoke_q = [(self._steps + max(1, int(round(0.1 * P))), a),
+                             (self._steps + max(2, int(round(0.2 * P))), self._evoke_res - a)]
+            self._evoke_res = 0
         if self.schema_frozen > 0 and self.proj is not None:
             self._freeze()                                    # lo consolidado en el sueño
         if self.sleep_scale > 0.0 and self.proj is not None:
@@ -1325,6 +1387,100 @@ class Cortex:
         j = int(cand[int(np.argmin(mem.ep["m"][cand]))])
         self._replay_pattern(mem.episode(j), int(lab[j]), space, mem, j)
 
+    def _replay_priority(self):
+        """Repaso priorizado del sueño: clase pareja y, dentro de ella, un recuerdo con
+        probabilidad proporcional a (1 - margen del lento) x (0.5 + saliencia) / (1 + evocaciones
+        exitosas). Lo nunca medido tiene margen -1 (primero). Lo débil y lo que sorprendió
+        se repasa más (Petzka et al. 2021; McGaugh 2004); lo ya evocado con éxito, menos."""
+        mem, space = self._replay_source()
+        if mem is None or mem.ep is None:
+            self._replay_one(passive=True)
+            return
+        lab = self._labels(mem)
+        classes = np.unique(lab[lab >= 0])
+        if len(classes) == 0:
+            return
+        c = int(self.rng.choice(classes))
+        js = np.flatnonzero(lab == c)
+        ep = mem.ep
+        m = np.clip(ep["m"][js], -1.0, 1.0)
+        w = (1.0 - m) * (0.5 + np.clip(ep["s"][js], 0.0, 1.0)) / (1.0 + ep["ev"][js]) + 1e-3
+        j = int(self.rng.choice(js, p=w / w.sum()))
+        self._replay_pattern(mem.episode(j), c, space, mem, j)
+
+    def _evoke_one(self):
+        """Evocación al despertar con el índice enmascarado: un recuerdo repasado en el último
+        sueño (clase pareja) se presenta al sistema lento solo. Acierto con margen >=
+        `recall_margin`: cuenta como evocación exitosa si es de un sueño distinto al de la
+        anterior (ep["ev"]); si falla, aprende con el error completo (reestudio). Gasta un
+        repaso del presupuesto del sueño (Roediger y Karpicke 2006)."""
+        mem, space = self._replay_source()
+        if mem is None or mem.ep is None or self.proj is None:
+            return
+        lab = self._labels(mem); n = mem.layer.n; ep = mem.ep
+        ok = (lab >= 0) & (ep["m_t"][:n] >= self._sleep_start)
+        if not ok.any():
+            ok = lab >= 0
+        classes = np.unique(lab[ok])
+        if len(classes) == 0:
+            return
+        c = int(self.rng.choice(classes))
+        j = int(self.rng.choice(np.flatnonzero(ok & (lab == c))))
+        r = self._reactivate(mem.episode(j), space)
+        if r is None:
+            return
+        idx, h, codes = r
+        V = self.proj.potentials(idx, h)
+        e = np.exp((V - V.max()) / self.temperature); q = e / e.sum()
+        self._note_margin(mem, j, q, c)
+        self.evocations += 1; self.replays += 1
+        if int(np.argmax(q)) == c and float(ep["m"][j]) >= self.recall_margin:
+            self.evoked_ok += 1
+            if ep["ev_s"][j] < self.sleeps:
+                ep["ev"][j] += 1; ep["ev_s"][j] = self.sleeps
+            return
+        self._replay_local(c, codes)
+        self.proj.learn(idx, h, c, p=q, replay=True)
+
+    def _dream(self):
+        """Fase tipo REM: desde ruido (cada aferente encendida con la probabilidad de su
+        intensidad media en el almacén, como en Tadros et al. 2022) el almacén se relaja
+        hacia un atractor: x <- suma de sus `recall_k` episodios más parecidos pesados por
+        softmax(coseno / `recall_tau`), hasta que deja de cambiar. Si el atractor no coincide
+        con ningún episodio (coseno < `sleep_dream_match`: una mezcla espuria), desaprende:
+        anti-Hebb sobre la lectura del almacén de los recuerdos que lo forman, con
+        `sleep_unlearn` x su tasa (Hopfield, Feinstein y Palmer 1983). El lento no aprende
+        acá: la corteza está desacoplada del almacén."""
+        store = self._store()
+        self.dreams += 1
+        if store is None or self._dream_mean is None or store.layer.n == 0:
+            return
+        x = (self.rng.random(len(self._dream_mean)) < self._dream_mean).astype(np.float32)
+        ids = None
+        for _ in range(6):
+            idx = np.flatnonzero(x > 0)
+            if len(idx) == 0:
+                return
+            new, sim = store.recall(idx, x[idx], self.recall_k)
+            if len(new) == 0:
+                return
+            w = np.exp((sim - sim.max()) / max(self.recall_tau, 1e-6)); w /= w.sum()
+            x = (w[:, None] * store.episodes[new].astype(np.float32)).sum(axis=0)
+            x /= max(float(x.max()), 1e-6)
+            if ids is not None and np.array_equal(np.sort(ids), np.sort(new)):
+                break
+            ids = new
+        idx = np.flatnonzero(x > 0)
+        best, sim = store.recall(idx, x[idx], 1)
+        if len(best) and float(sim[0]) >= self.sleep_dream_match:
+            return                                            # cayó en un recuerdo verdadero
+        self.spurious += 1
+        R = store.readout
+        h = w.astype(np.float32)
+        V = R.W[:, new] @ h
+        o = int(np.argmax(V))
+        R.W[o, new] -= np.float32(self.sleep_unlearn * R.lr) * h
+
     def _redundant(self, store, j: int, y: int) -> bool:
         """¿Los demás recuerdos del almacén reconocen el episodio j con su etiqueta?"""
         x = store.episode(j)
@@ -1343,7 +1499,10 @@ class Cortex:
         `sleep_release`) dejan el almacén rápido; quedan al menos `sleep_keep` por clase."""
         n = store.layer.n; ep = store.ep
         lab = self._labels(store)
-        cand = np.flatnonzero((ep["m_t"][:n] >= self._sleep_start) & (ep["m"][:n] >= self.sleep_release))
+        if self.sleep_release_check == "evoked":              # dos evocaciones en sueños distintos
+            cand = np.flatnonzero(ep["ev"][:n] >= 2)
+        else:
+            cand = np.flatnonzero((ep["m_t"][:n] >= self._sleep_start) & (ep["m"][:n] >= self.sleep_release))
         if len(cand) == 0:
             return
         cnt = np.bincount(lab[lab >= 0], minlength=self.C)

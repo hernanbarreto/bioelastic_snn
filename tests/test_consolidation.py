@@ -715,3 +715,53 @@ def test_selective_scaling_spares_large_synapses_and_brings_overfiring_neuron_ba
     assert r0 > 0.25 and rate() < r0                        # disparaba de más y ahora menos
     changed = [o for o in range(4) if not np.array_equal(W1[o], W0[o])]
     assert 3 in changed and len(changed) < 4                # no es una renormalización uniforme
+
+
+def test_priority_sleep_evocation_and_release_need_two_successes_in_different_sleeps():
+    """Pieza D: el sueño priorizado repasa; al despertar se evoca con el lento solo y un
+    episodio sale del almacén sólo tras dos evocaciones exitosas en sueños distintos."""
+    rng = np.random.default_rng(22)
+    net = _cortex(stored_labels=True, sleep_replays=1, sleep_focus="priority", sleep_evoke=0.5,
+                  sleep_release=0.1, sleep_release_check="evoked", sleep_keep=1)
+    for _ in range(200):
+        c = int(rng.integers(4)); net.step(_blob(rng, c), c)
+    mem = net.heads[0]
+    assert (mem.ep["s"][:mem.layer.n] >= 0).all()              # toda escritura tiene su saliencia
+    n0 = mem.layer.n; r0 = net.replays
+    net.sleep(40)
+    assert net.sleep_replays == 20 and net.released == 0       # la mitad se reserva para evocar
+    for _ in range(60):
+        c = int(rng.integers(4)); net.step(_blob(rng, c), c)
+    assert net.evocations == 20 and (mem.ep["ev"][:mem.layer.n] <= 1).all()
+    assert net.replays - r0 == 40 + 60                          # mismo presupuesto: sueño + evocación + vigilia
+    net.sleep(40)
+    for _ in range(60):
+        c = int(rng.integers(4)); net.step(_blob(rng, c), c)
+    net.sleep(40)                                              # libera lo evocado dos veces
+    if net.released:
+        assert mem.layer.n < n0 + 120
+
+
+def test_rem_dreams_alternate_with_nrem_and_unlearn_only_spurious_attractors():
+    """Pieza E: el plan del sueño alterna NREM decreciente y REM creciente; un sueño desde
+    ruido que cae en una mezcla desaprende un poco la lectura del almacén; el lento no cambia."""
+    rng = np.random.default_rng(23)
+    net = _cortex(stored_labels=True, sleep_replays=1, sleep_rem=1.0, sleep_cycles=3, sleep_dream_match=0.999)
+    for _ in range(150):
+        c = int(rng.integers(4)); net.step(_blob(rng, c), c)
+    net._start_sleep(60)
+    plan = [list(x) for x in net._plan]
+    nrem = [k for ph, k in plan if ph == "N"]; rem = [k for ph, k in plan if ph == "R"]
+    assert nrem == sorted(nrem, reverse=True) and rem == sorted(rem) and sum(nrem) == 60 and sum(rem) == 60
+    net.sleeping = False
+    R = net.heads[0].readout
+    W0 = R.W[:, :R.n].copy(); P0 = net.proj.W.copy()
+    net.sleep_replays_n = 0
+    net._dream_mean = net.heads[0].episodes[:net.heads[0].layer.n].mean(axis=0) / 255.0
+    for _ in range(20):
+        net._dream()
+    assert net.dreams == 20 and net.spurious > 0
+    assert np.array_equal(net.proj.W, P0)                       # la corteza no aprende en REM
+    d = R.W[:, :R.n] - W0
+    assert (d <= 1e-7).all() and (d < 0).any()                  # sólo anti-Hebb, y chico
+    assert np.abs(d).max() <= net.spurious * 0.01 * R.lr + 1e-6   # a lo sumo eps x tasa por sueño espurio

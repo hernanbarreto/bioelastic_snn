@@ -130,8 +130,12 @@ def run(spec: str, seed: int, data, sched: str | None = None, n_eval: int = 100,
             if t == MID and k > 0:
                 hist.append((k, t, evaluate()))
         hist.append((k, steps, evaluate()))
-    out = dict(hist=hist, extra=extra, seconds=time.time() - t0, stats=agent.stats(),
-               counters=K.counters(net))
+    cnt = K.counters(net)
+    for k in ("evocations", "evoked_ok", "dreams", "spurious", "pruned_synapses"):
+        cnt[k] = int(getattr(net, k, 0))
+    if getattr(net, "scale_lambda", None):
+        cnt["scale_lambda"] = float(np.mean(net.scale_lambda))
+    out = dict(hist=hist, extra=extra, seconds=time.time() - t0, stats=agent.stats(), counters=cnt)
     L = np.array(lat) * 1e3
     out["lat"] = dict(p50=float(np.percentile(L, 50)), p99=float(np.percentile(L, 99)),
                       max=float(L.max()), mean=float(L.mean()))
