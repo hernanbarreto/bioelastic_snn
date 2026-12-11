@@ -467,6 +467,34 @@ def hipotesis():
                 cached(f"hip_xor_{name}_d{d}_s{s_}", lambda: task_run("par2", "spk", d, 4, s_, 50_000, kw))
 
 
+def umbral_corr(net, task, n=300, seed=0):
+    """Correlación por capa entre la señal de crédito con ruido y la misma sin ruido."""
+    rng = np.random.default_rng(30_000 + seed)
+    a = [[] for _ in range(net.L + 1)]; b = [[] for _ in range(net.L + 1)]
+    sigma = net.credit_noise
+    for _ in range(n):
+        x, t = task_sample(task, rng)
+        e = net.forward(x); tgt = np.eye(2, dtype=np.float32)[t]
+        net.credit_noise = 0.0; clean = net.deltas(e, tgt)
+        net.credit_noise = sigma; noisy = net.deltas(e, tgt)
+        for l in range(1, net.L + 1):
+            a[l].append(clean[l]); b[l].append(noisy[l])
+    return [float(np.corrcoef(np.ravel(a[l]), np.ravel(b[l]))[0, 1]) for l in range(1, net.L + 1)]
+
+
+def umbral():
+    """Cuánta correlación de crédito por capa necesita la regla (en tasas) para XOR con 3 capas
+    de 4 unidades: se inyecta ruido controlado en la señal de cada capa (incluida la salida)."""
+    for sigma in (0.0, 0.5, 1.0, 2.0, 4.0, 8.0):
+        for s_ in range(5):
+            def f():
+                r = task_run("par2", "rate", 3, 4, s_, 50_000, dict(eta=0.1, credit_noise=sigma))
+                net = build("rate", 3, 4, s_, dict(eta=0.1, credit_noise=sigma), n_in=4, classes=2)
+                r["credit_corr_vs_clean"] = umbral_corr(net, "par2", seed=s_)
+                return r
+            cached(f"umbral_xor_rate_d3_sigma{sigma}_s{s_}", f)
+
+
 def _load(pattern):
     out = {}
     for f in sorted(OUT.glob(pattern)):
@@ -591,6 +619,8 @@ def main():
                     cached(f"credito_pop{pop}_stp{stp}_s{s_}", lambda: credito_run(s_, pop, stp))
     elif args.fase == "hipotesis":
         hipotesis()
+    elif args.fase == "umbral":
+        umbral()
     elif args.fase == "resumen":
         resumen()
     elif args.fase == "cola3b":

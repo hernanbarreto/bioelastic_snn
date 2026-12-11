@@ -29,7 +29,8 @@ def _sig(x):
 
 class RateNet:
     def __init__(self, sizes, mode="burst", eta=0.05, alpha=4.76, g=1.0, pb=0.3, y0=1.0,
-                 seed=0, gain=4.0, gate="fp", fb="random", decay=0.0, eta_layers=None):
+                 seed=0, gain=4.0, gate="fp", fb="random", decay=0.0, eta_layers=None,
+                 credit_noise=0.0):
         rng = np.random.default_rng(seed)
         self.sizes, self.mode, self.eta, self.alpha, self.g, self.pb = sizes, mode, eta, alpha, g, pb
         self.gain, self.gate, self.fb, self.decay = gain, gate, fb, decay
@@ -42,6 +43,10 @@ class RateNet:
                            for l in range(1, L)]
         self.lpb = np.log(pb / (1 - pb))
         self.eta_l = eta_layers or [1.0] * (L + 1)
+        # diagnóstico: ruido gaussiano en la señal de crédito de cada capa (desvío relativo a
+        # su norma), para medir cuánta correlación hace falta (umbral de señal)
+        self.credit_noise = credit_noise
+        self._nrng = np.random.default_rng(seed + 777)
 
     def forward(self, x):
         e = [np.asarray(x, self.W[1].dtype)]
@@ -71,12 +76,18 @@ class RateNet:
         else:
             h = self.gain * (1 - e[L]) if self.gate == "fp" else 1.0
             p = _sig(self.alpha * h * self.g * (target - e[L]) + self.lpb)
-            d[L] = (p - self.pb) * e[L]
+            d[L] = self._noisy((p - self.pb) * e[L])
             for l in range(L - 1, 0, -1):
                 h = self.gain * (1 - e[l]) if self.gate == "fp" else 1.0
                 p = _sig(self.alpha * h * (self.Y[l] @ d[l + 1]) + self.lpb)
-                d[l] = (p - self.pb) * e[l]
+                d[l] = self._noisy((p - self.pb) * e[l])
         return d
+
+    def _noisy(self, d):
+        if not self.credit_noise:
+            return d
+        rms = np.sqrt(np.mean(d ** 2)) + 1e-12
+        return d + self.credit_noise * rms * self._nrng.standard_normal(d.shape).astype(d.dtype)
 
     def alignment(self, x, target):
         """Coseno, por capa oculta, entre el cambio que pide la regla local y el gradiente
