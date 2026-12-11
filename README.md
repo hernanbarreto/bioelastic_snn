@@ -6,7 +6,7 @@ mismo núcleo procesa imagen, voz, texto o sensores (sólo cambia el encoder). S
 corre un **Thinker**: un lazo de razonamiento sobre símbolos con memoria rápida, registros y
 aprendizaje por refuerzo.
 
-NumPy (y SciPy para el encoder de imagen). **316 tests**, incluidos tests de regresión
+NumPy (y SciPy para el encoder de imagen). **381 tests**, incluidos tests de regresión
 bit a bit. Todo lo que figura abajo está medido con los scripts de `experiments/`, y los CSV de
 cada corrida están en `results/`.
 
@@ -16,6 +16,191 @@ cada corrida están en `results/`.
 > Hay rondas en curso que implementan mecanismos del aprendizaje humano
 > (ver [En curso](#en-curso-mecanismos-del-aprendizaje-humano)) y una
 > [hoja de ruta](#hoja-de-ruta-hacia-el-aprendizaje-humano) con criterios de abandono.
+>
+> **Desde el 10 de diciembre el rumbo cambió:** ver
+> [Nueva dirección: hacia el cerebro biológico](#nueva-dirección-hacia-el-cerebro-biológico-10-de-diciembre).
+
+## Nueva dirección: hacia el cerebro biológico (10 de diciembre)
+
+Hernán preguntó si el diagrama en bloques de la red es, en esencia, el cerebro humano. La respuesta
+honesta es que no. Esta sección resume la investigación que se hizo para responderlo y el rumbo
+que sale de ella. Fueron ocho investigaciones con fuentes primarias, más tres experimentos en curso.
+Desde ahora, todo lo que entre a la red pasa por este filtro.
+
+### Por qué cambiar: auditoría de la red actual (main 58ddf63)
+
+- **Origen de los mecanismos.** De los 37 mecanismos encendidos por defecto:
+  - 4 son biológicos con respaldo, y ninguno sin reservas;
+  - 10 son análogos funcionales: resuelven el problema del cerebro con otro método;
+  - 16 son algoritmos de ingeniería sin correlato: mantenimiento de dependencias (Doyle 1979),
+    Dawid-Skene, árbitro, búsqueda en heap, reglas de crédito simbólicas;
+  - 7 se agregaron para pasar una prueba concreta.
+- **Razonamiento.** Todo el que funciona sale de esos 23 mecanismos de ingeniería o de prueba.
+- **Código.** El 74 % del núcleo es maquinaria especializada y el 26 % es sustrato genérico.
+  Solo `thinker.py` supera a todo el sustrato junto. En el cerebro la proporción es la inversa.
+- **«Red única».** No es un solo objeto: cada experimento une las piezas por su cuenta.
+- **Falta lo esencial:** microcircuito repetido con recurrencia, tálamo, ganglios basales como
+  compuerta, cerebelo, dendritas activas, tipos de inhibición y tiempo interno.
+- **Inversión.** La red aprende creando neuronas, cuando la corteza adulta no crea neuronas: cambia
+  sinapsis.
+
+Conclusión: lo que hay es un programa con partes que aprenden, no un cerebro. Agregar una caja por
+cada falla lleva a una colección de soluciones, no a un principio.
+
+### Lo que dice la evidencia
+
+**1. Corteza y tálamo.**
+- La pieza central es la piramidal de **dos compartimentos**:
+  - la zona basal recibe lo que viene de abajo y la apical recibe contexto y feedback;
+  - cuando coinciden, la neurona dispara una **ráfaga** ([Larkum 2013](https://www.projekte.hu-berlin.de/en/larkum/research/larkum_tins_2013)).
+- La ráfaga decide la plasticidad: ráfaga con traza presináptica da LTP y spike aislado da LTD
+  ([Payeur et al. 2021](https://www.biorxiv.org/content/10.1101/2020.03.30.015511.full.pdf)). La misma neurona lleva la información y la señal de
+  enseñanza, sin error global.
+- En 2026 se midió que el apical de L5 recibe una señal de error propia de cada neurona
+  ([Francioni et al., Nature 2026](https://mcgovern.mit.edu/2026/02/25/neurons-learn)).
+- Tres inhibiciones por compartimento:
+  - PV estabiliza;
+  - SST decide cuándo se puede aprender;
+  - VIP desinhibe según la tarea.
+- La memoria de corto plazo necesita el bucle con el tálamo ([Guo et al. 2017](https://pmc.ncbi.nlm.nih.gov/articles/6431254)).
+- La STDP de pares no induce cambios con calcio fisiológico ([Inglebert et al. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7777146)).
+- Las seis láminas literales, las oscilaciones como mecanismo central y la biofísica de canales
+  parecen secundarias. El circuito y las reglas se conservan entre especies.
+
+**2. Memoria, razonamiento y aprender a aprender.**
+- El hipocampo guarda un **índice**, no el contenido. Aprende en un ensayo con BTSP
+  ([Bittner et al. 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC7289271)) y enseña a la corteza repasando: si se bloquea el repaso, el
+  recuerdo se pierde ([Girardeau et al. 2009](https://pubmed.ncbi.nlm.nih.gov/19749750/)).
+- El cerebro separa **estructura de contenido** ([Whittington et al. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7707106)).
+- No hay módulo simbólico: una persona con afasia grave sigue razonando
+  ([Fedorenko et al. 2024](https://doi.org/10.1038/s41586-024-07522-w)).
+- El cerebelo tiene 69 de los 86 mil millones de neuronas y predice lo que viene, también en
+  cognición ([Buckner 2013](https://nmr.mgh.harvard.edu/publications/journal_articles/3592)).
+- Un niño aprende con unas mil veces menos datos que un modelo de lenguaje
+  ([Frank 2023](https://doi.org/10.1016/j.tics.2023.08.007)).
+
+**3. Otros intentos de cerebro artificial.**
+- Copiar la estructura no dio función: Blue Brain, Human Brain Project, la corteza de ratón en
+  Fugaku.
+- Donde hubo capacidad, vino de diseño a mano por tarea (Spaun), de entrenamiento clásico por
+  fuera (V1 del Allen con BPTT) o de un módulo repetido en un dominio chico (Monty).
+- Hebb solo tiene techo bajo ([SoftHebb](https://arxiv.org/abs/2209.11883): 27 % en ImageNet). Con una señal local de predicción
+  o de error, avanza ([Halvagal y Zenke 2023](https://doi.org/10.1038/s41593-023-01460-y), [e-prop](https://pmc.ncbi.nlm.nih.gov/articles/PMC7367848)).
+- **La pared común:** nadie logró un aprendizaje local, online y sin maestro que reparta el crédito
+  en profundidad y en el tiempo. Ningún proyecto con arquitectura cerebral llegó a razonar como una
+  persona.
+
+**4. Cómo construye la naturaleza.** No diseña el circuito adulto; especifica cuatro cosas, y la
+estructura es su punto fijo.
+- **Un costo.** El presupuesto de energía obliga a la escasez: menos del 1 % de neuronas activas a
+  la vez ([Lennie 2003](https://www2.bcs.rochester.edu/sites/plennie/pdfs/Lennie03a.pdf)). Minimizando error más costo por spike emergen el balance
+  E/I, la escasez y las unidades de error ([Denève y Machens 2016](https://doi.org/10.1038/nn.4243)).
+- **Reglas, no conexiones.** El genoma no alcanza para las sinapsis: codifica reglas de crecimiento
+  y de aprendizaje ([Zador 2019](https://www.nature.com/articles/s41467-019-11786-6)).
+- **Un calendario.** Actividad espontánea antes de la experiencia, conectar de más, poda con tasa
+  decreciente y cierre de períodos críticos por la inhibición ([Petanjek 2011](https://doi.org/10.1073/pnas.1105108108),
+  [Hensch 2005](https://doi.org/10.1038/nrn1787)).
+- **Un lazo con el mundo.** Aprender prediciendo las consecuencias de las propias acciones, con
+  copia eferente ([Held y Hein 1963](https://doi.org/10.1037/h0040546), [Keller 2012](https://doi.org/10.1016/j.neuron.2012.03.040)).
+
+**5. Motivaciones, cuerpo, evolución y desafíos.**
+- El cerebro no recibe la recompensa: **la fabrica** a partir de un cuerpo que no puede escribir.
+  - La recompensa es acercarse al equilibrio interno, con techo en lo que falta
+    ([Keramati y Gutkin 2014](https://elifesciences.org/articles/04811)). Así la saciedad evita que se engañe a sí mismo.
+  - El cuerpo confirma tarde si lo comido sirvió ([Grove et al. 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9365689)).
+- **Miedo.** Hay defensa innata ante lo que se acerca ([Yilmaz y Meister 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC3809337)) y aprendizaje en
+  un ensayo. La extinción tapa el recuerdo, no lo borra ([Milad y Quirk 2012](https://pmc.ncbi.nlm.nih.gov/articles/PMC4942586)).
+- **Instinto.** El genoma fija qué se puede asociar con qué ([Garcia y Koelling 1966](https://link.springer.com/article/10.3758/BF03342209)).
+- **Curiosidad.** Atrae el progreso al aprender, no la sorpresa ([Gottlieb y Oudeyer 2018](https://dx.doi.org/10.1038/s41583-018-0078-0)).
+- **Emoción.** Decide qué se consolida ([McGaugh 2004](https://pubmed.ncbi.nlm.nih.gov/15217324/)).
+- **Existir y reproducirse.** Es el objetivo único de la evolución, pero el individuo no lo siente:
+  ejecuta aproximaciones (hambre, dolor, miedo, apego, curiosidad) que la selección calibró
+  ([Singh, Lewis y Barto 2009](https://escholarship.org/content/qt2v29r0b6/qt2v29r0b6.pdf)). De ahí salen **dos lazos anidados**:
+  - afuera, la selección hereda reglas e impulsos, nunca conexiones;
+  - adentro, cada vida aprende guiada por esos impulsos.
+- **Sin desafíos no hay desarrollo.** La capacidad de aprender evoluciona solo con cambio
+  intermedio del mundo: con estabilidad gana el instinto, con caos no hay nada que aprender
+  ([Dunlap y Stephens 2009, Proc R Soc B](https://doi.org/10.1098/rspb.2009.0602)). Los desafíos tienen que crecer con la población
+  ([POET, Wang et al. 2019](https://arxiv.org/abs/1901.01753)).
+
+**6. Consciente, preconsciente, subconsciente e inconsciente.** Medible es el acceso, no la
+experiencia subjetiva.
+- **Consciente:** la ignición todo o nada que difunde el contenido a toda la corteza
+  ([Del Cul et al. 2007](https://doi.org/10.1371/journal.pbio.0050260)).
+- **Preconsciente:** contenido local fuerte que espera atención y puede rescatarse hasta unos
+  400 ms después ([Sergent et al. 2013](https://doi.org/10.1016/j.cub.2012.12.006)).
+- **Subconsciente:** influye sin reporte, como la visión ciega o la memoria procedimental.
+- **Inconsciente:** nunca accesible, como el hábito, el aprendizaje estadístico y las reglas mismas.
+- **Puente con la neurona de dos compartimentos:** tres anestésicos distintos desacoplan el apical
+  del soma en L5 ([Suzuki y Larkum 2020](https://doi.org/10.1016/j.cell.2020.01.024)). La misma pieza sostendría aprendizaje y acceso.
+- Sin acceso se ejecuta una operación pero no dos encadenadas ([Sackur y Dehaene 2009](https://doi.org/10.1016/j.cognition.2009.01.010)).
+- Cogitate 2025 refutó partes de las dos teorías principales
+  ([Nature](https://doi.org/10.1038/s41586-025-08888-1)). El inconsciente freudiano no tiene apoyo.
+
+**7. Sueño y reorganización.**
+- Ningún ser vivo aprende sin reorganizar; hasta la medusa sin cerebro duerme.
+- **De noche:**
+  - se rebajan las sinapsis potenciadas durante el día y así se recupera la capacidad de aprender;
+  - el hipocampo repasa y le enseña a la corteza;
+  - otra fase combina, abstrae y olvida lo espurio.
+- **Después hay que repasar** para fijar lo aprendido, con espaciado y evocación.
+- **No hace falta apagar la máquina:** delfines y aves duermen con medio cerebro, y en ratas
+  despiertas grupos de neuronas se apagan localmente ([Vyazovskiy et al. 2011](https://doi.org/10.1038/nature10009)).
+- La investigación de este punto está en curso.
+
+### Filtro de diseño
+
+Todo mecanismo debe cumplir las cinco a la vez. Si viola una, no entra aunque pase una prueba.
+
+1. Cada neurona usa solo información local: no hay error global.
+2. Pagar por spike: casi siempre en silencio.
+3. Sin etiquetas: aprende prediciendo y por las consecuencias de sus actos y de su cuerpo.
+4. Lo que se diseña son reglas, impulsos y calendario, no la red adulta.
+5. Aprende toda la vida sin borrar lo anterior, reorganizando.
+
+Además, todo mecanismo debe ganarle a un **reservorio al azar del mismo tamaño**.
+
+### Arquitectura objetivo
+
+```mermaid
+flowchart TB
+    EV["Evolución: se heredan reglas e impulsos, nunca conexiones"] --> G["Genoma compacto<br/>reglas de plasticidad · impulsos · calendario"]
+    G --> V
+    subgraph V["Una vida"]
+        M["Mundo con desafíos que cambian"] <--> C["Cuerpo: energía, dolor, amenaza"]
+        C --> N["Neuromoduladores: recompensa, sorpresa, incertidumbre"]
+        M --> R["Corteza: columna repetida de neuronas de dos compartimentos<br/>ráfaga · inhibición PV/SST/VIP"]
+        R <--> T["Tálamo: enruta y sostiene"]
+        R <--> H["Hipocampo: índice rápido en un ensayo"]
+        R <--> B["Ganglios basales: compuerta y hábito"]
+        R <--> CB["Cerebelo: predicción"]
+        N --> R
+        R --> A["Acción y copia eferente"] --> M
+        H -. "reorganización local por presión" .-> R
+    end
+    V -->|"sobrevivir y reproducirse"| EV
+```
+
+### Experimentos en curso
+
+| Rama | Qué prueba | Fracaso fijado antes de medir |
+|---|---|---|
+| `agent/dendritas` | Con neuronas de dos compartimentos y plasticidad por ráfaga, ¿la tercera capa suma con aprendizaje local y online? Fases: reproducir la falla actual, implementar, XOR y paridad, Fashion con 5 semillas, y después sin etiquetas. | 3 capas no superan a 1 por más que el desvío en las 5 semillas, o no superan al reservorio, o dependen de ajuste fino. |
+| `agent/mundo` | Mundo con cuerpo, energía acoplada al gasto real de la red, comida falsa, amenaza, contextos, ruido y tasa de cambio ajustable. Señales internas como tercer factor. Evolución de genomas con desafíos que coevolucionan. | Torpor, persistencia de la comida falsa, sin renovación del miedo, quedarse en el ruido, plasticidad que evoluciona a 0, estancamiento. |
+| `agent/estabilidad7` | Poda por ablación de la red actual, que queda como **vara de comparación**. | Ver la sección de la poda. |
+
+### Qué pasa con la red actual
+
+Sigue como vara. Una pieza nueva reemplaza a una vieja solo cuando le gana en la batería de
+estabilidad. No hay opciones apagadas: cada bloque termina como default o borrado.
+
+### Límites honestos
+
+- Ningún proyecto con arquitectura cerebral llegó a razonar como una persona; este camino no tiene
+  el éxito garantizado.
+- Con 2 CPU se prueba el principio a escala chica. Aun pagando solo por spike, un cerebro humano
+  en tiempo real necesita entre 10⁷ y 10⁹ veces más eventos por segundo que esta máquina.
+- Las firmas de acceso consciente se pueden medir; la experiencia subjetiva, no.
 
 ## Arquitectura
 
