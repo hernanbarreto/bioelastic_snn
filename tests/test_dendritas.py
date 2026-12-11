@@ -177,3 +177,14 @@ def test_graded_burst_size_and_coincidence():
     net, x = _single(c=0.0, graded=K)                  # sin apical: tamaño 0 siempre
     net.step(x, -1, learn=False)
     assert net.cnt_e[1].sum() > 0 and net.cnt_b[1].sum() == 0
+
+
+def test_sin_cargo_ni_biblioteca_falla_con_mensaje_claro(monkeypatch, tmp_path):
+    """Si el núcleo Rust no está compilado y no hay cargo, el error dice qué hacer."""
+    from bioelastic.dendritas import net as N
+    monkeypatch.setattr(N, "_lib", None)
+    monkeypatch.setattr(N, "_cargo", lambda: None)
+    monkeypatch.setattr(N, "_SO", tmp_path / "no_existe.so")
+    monkeypatch.delenv("DENDRITAS_LIB", raising=False)
+    with pytest.raises(RuntimeError, match="Falta cargo"):
+        N._load()
