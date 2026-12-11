@@ -1,0 +1,86 @@
+{
+ "saciedad": {
+  "semillas": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "fracasos_por_regla (sobre los evaluables)": {
+   "oscilacion": "0/5",
+   "acaparamiento": "0/5",
+   "torpor": "0/5",
+   "no_se_sacia": "0/5",
+   "no_anticipa": "0/5"
+  },
+  "murieron": "0/5"
+ },
+ "falsa": {
+  "semillas": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "fracasos_por_regla (sobre los evaluables)": {
+   "no_devalua": "0/5",
+   "preferencia_persiste": "1/5",
+   "devalua_la_real": "0/5"
+  },
+  "murieron": "0/5"
+ },
+ "gk": {
+  "semillas": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "fracasos_por_regla (sobre los evaluables)": {
+   "sin_selectividad": "0/5"
+  },
+  "murieron": "0/5"
+ },
+ "miedo": {
+  "semillas": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "fracasos_por_regla (sobre los evaluables)": {
+   "sin_un_ensayo": "0/4",
+   "sin_renovacion": "0/4",
+   "miedo_generalizado": "1/4"
+  },
+  "murieron": "1/5"
+ },
+ "curiosidad": {
+  "semillas": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "fracasos_por_regla (sobre los evaluables)": {
+   "televisor": "0/5"
+  },
+  "murieron": "0/5"
+ },
+ "curiosidad_error": {
+  "semillas": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "fracasos_por_regla (sobre los evaluables)": {},
+  "murieron": "2/5"
+ }
+}
