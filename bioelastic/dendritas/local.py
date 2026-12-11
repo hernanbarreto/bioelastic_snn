@@ -12,6 +12,12 @@ Modos de aprendizaje:
          normalizado por la varianza propia y decorrelación por inhibición lateral entre las C
          neuronas de la misma posición (local)
   fixed  pesos al azar (reservorio local)
+  burst  regla de ráfagas en valor esperado (la misma de rate.RateNet, ganancia unitaria):
+         enseñanza en el apical de la salida; cada oculta recibe por su apical las desviaciones
+         de ráfagas de arriba a través de un feedback fijo al azar con la misma conectividad
+         local que W (sin transporte de pesos): u = B^T d_arriba, p = sig(alpha h u + logit pb),
+         d = (p - pb) z, h = gain (1 - z) (SST local según la tasa propia)
+  fa     límite lineal de la anterior (alineamiento de feedback con compuerta f')
 
 Adaptación de la entrada (adapt): cada píxel transmite su desvío respecto de su media móvil,
 dividido por su desvío móvil (adaptación de luminancia y de contraste, local a cada línea).
@@ -46,7 +52,7 @@ class LocalNet:
 
     def __init__(self, img_hw, specs, mode="lpl", n_out=10, eta=0.01, lam1=1.0, lam2=1.0,
                  tau=0.001, gain=4.0, seed=0, terms=("pred", "hebb", "dec"), eps=1e-3,
-                 adapt=True):
+                 adapt=True, alpha=4.76, pb=0.3, homeo=0.0, rho=0.2):
         rng = np.random.default_rng(seed)
         self.mode, self.eta, self.lam1, self.lam2, self.tau, self.gain = mode, eta, lam1, lam2, tau, gain
         self.terms, self.eps, self.adapt = set(terms), eps, adapt
@@ -65,6 +71,14 @@ class LocalNet:
         self.var = [np.full(n, 0.01, np.float32) for n in self.n[1:]]
         self.Q = [np.zeros((n // C, C, C), np.float32) for n, C in zip(self.n[1:], self.C)]
         self.xbar = np.full(self.n[0], 0.45, np.float32); self.xvar = np.full(self.n[0], 0.06, np.float32)
+        # feedback fijo al azar: misma conectividad local que W, valores independientes
+        self.B = [(rng.standard_normal(w.shape) / np.sqrt(w.shape[1])).astype(np.float32) for w in self.W]
+        self.Wo = (rng.standard_normal((n_out, self.n[-1])) / np.sqrt(self.n[-1])).astype(np.float32)
+        self.bo = np.zeros(n_out, np.float32)
+        self.Bo = (rng.standard_normal((n_out, self.n[-1])) / np.sqrt(self.n[-1])).astype(np.float32)
+        self.alpha, self.pb, self.lpb = alpha, pb, float(np.log(pb / (1 - pb)))
+        # homeostasis intrínseca por neurona: el sesgo lleva la tasa media propia a rho
+        self.homeo, self.rho = homeo, rho
 
     def synapses(self):
         return int(sum(w.size for w in self.W))
@@ -109,6 +123,66 @@ class LocalNet:
                                 minlength=self.n[l]).astype(np.float32)
             self.W[l] += self.eta * d[:, None] * z[l][self.idx[l]]
             self.b[l] += self.eta * d
+
+    def predict_out(self, x):
+        z = self.forward(x)[-1]
+        return int(np.argmax(self.Wo @ z + self.bo))
+
+    def step_sup(self, x, target):
+        """Un ejemplo con etiqueta, regla burst o fa: enseñanza sólo en la salida."""
+        self._adapt_stats(x)
+        z = self.forward(x)
+        zo = _sig(self.gain * (self.Wo @ z[-1] + self.bo) - 2.0)
+        fpo = self.gain * zo * (1 - zo)
+        if self.mode == "fa":
+            do = (target - zo) * fpo
+        else:
+            p = _sig(self.alpha * self.gain * (1 - zo) * (target - zo) + self.lpb)
+            do = (p - self.pb) * zo
+        u = self.Bo.T @ do                         # apical de la capa de arriba
+        self.Wo += self.eta * np.outer(do, z[-1]); self.bo += self.eta * do
+        for l in range(self.L - 1, -1, -1):
+            zl = z[l + 1]
+            if self.mode == "fa":
+                d = u * self.gain * zl * (1 - zl)
+            else:
+                p = _sig(self.alpha * self.gain * (1 - zl) * u + self.lpb)
+                d = (p - self.pb) * zl
+            if l > 0:                              # apical de la capa de abajo (feedback local)
+                u = np.bincount(self.idx[l].ravel(), weights=(self.B[l] * d[:, None]).ravel(),
+                                minlength=self.n[l]).astype(np.float32)
+            self.W[l] += self.eta * d[:, None] * z[l][self.idx[l]]
+            self.b[l] += self.eta * d
+            if self.homeo:
+                self.zbar[l] += self.tau * (zl - self.zbar[l])
+                self.b[l] -= self.homeo * (self.zbar[l] - self.rho)
+
+    def alignment(self, x, target):
+        """Coseno por capa entre el cambio que pide la regla (burst o fa) y el gradiente exacto
+        del mismo error de salida en el mismo estado (diagnóstico: no aprende)."""
+        z = self.forward(x)
+        zo = _sig(self.gain * (self.Wo @ z[-1] + self.bo) - 2.0)
+        fpo = self.gain * zo * (1 - zo)
+        g_do = (target - zo) * fpo
+        if self.mode == "fa":
+            do = g_do
+        else:
+            p = _sig(self.alpha * self.gain * (1 - zo) * (target - zo) + self.lpb)
+            do = (p - self.pb) * zo
+        u, g = self.Bo.T @ do, self.Wo.T @ g_do
+        out = [0.0] * self.L
+        for l in range(self.L - 1, -1, -1):
+            zl = z[l + 1]; fp = self.gain * zl * (1 - zl)
+            gd = g * fp
+            if self.mode == "fa":
+                d = u * fp
+            else:
+                d = (_sig(self.alpha * self.gain * (1 - zl) * u + self.lpb) - self.pb) * zl
+            out[l] = float(d @ gd / (np.linalg.norm(d) * np.linalg.norm(gd) + 1e-12))
+            if l > 0:
+                u = np.bincount(self.idx[l].ravel(), weights=(self.B[l] * d[:, None]).ravel(), minlength=self.n[l])
+                g = np.bincount(self.idx[l].ravel(), weights=(self.W[l] * gd[:, None]).ravel(), minlength=self.n[l])
+        return out
 
     def pair_step(self, v1, v2):
         """Dos vistas del mismo objeto, sin etiqueta: LPL por capa."""

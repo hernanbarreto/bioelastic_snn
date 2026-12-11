@@ -1,0 +1,9 @@
+{
+ "fecha": "2026-12-12",
+ "hipotesis": "La regla de ráfagas en valor esperado (enseñanza sólo en la salida, crédito por el apical con feedback fijo al azar de conectividad local) gana con la profundidad en la tarea donde bp gana (+4.0 de sonda).",
+ "arquitectura_y_flujo": "Los de criterios_fase4_local.json (CIFAR-10 en grises, 784/576/256 neuronas locales sin pesos compartidos, 10 000 imágenes, 10 pasadas, dos vistas por imagen con etiqueta).",
+ "modelos": "burst (alpha 4.76, pb 0.3, h = gain (1 - z)) y fa (límite lineal), eta 0.01, 1 y 3 capas, semillas 0 a 4.",
+ "exito": "para cada regla: sonda de la capa de arriba o precisión de la salida con 3 capas > 1 capa en 5 de 5 semillas por más de 3 veces el mayor desvío; y sonda de la capa 3 > reservorio local de 3 capas (31.4) y > reservorio ancho (37.4) en 5 de 5.",
+ "saturacion": "se mide la fracción de neuronas con z > 0.95 o z < 0.05 por capa. Si en la red de 3 capas alguna capa supera 0.5, se corre una única corrección: homeostasis intrínseca por neurona (el sesgo lleva la tasa media propia a rho = 0.2, coeficiente 0.001), con las mismas 5 semillas y el mismo criterio.",
+ "spikes": "sólo si las tasas cumplen: meseta graduada, criterio de costo <= 2 veces los spikes de la base de 1 capa."
+}

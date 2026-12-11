@@ -1,0 +1,20 @@
+{
+ "fecha": "2026-12-12",
+ "hipotesis": "Una capa de piramidales de dos compartimentos en spikes, con crédito local por el apical (regla de ráfagas con meseta graduada K 3 y ganancia apical normalizada), supera al reservorio del mismo número de neuronas y sinapsis y a Hebb con k-WTA, con costo acotado.",
+ "diagnostico_causal_previo": "Fashion, una pasada, 300 ocultas, semilla 0 (piloto). Reservorio en tasas 81.3 contra reservorio en spikes 79.3 con T 100 y 81.2 con T 400: el muestreo de spikes del código cuesta ~2 puntos. Capa aprendida en spikes: 79.6, crédito en la oculta 0.035. Con meseta graduada: K2+gnorm 81.2 (crédito 0.051, 2 635 spikes), K3+gnorm 81.5 (0.081, 3 445), K4+gnorm 81.3 (0.079, 3 939), K16 81.2 (0.12, 9 882); gnorm sola 79.8 (0.019). Con T 400 sin meseta: 81.5 contra reservorio 81.2 (crédito 0.075). Causa: ruido de muestreo binario de la ráfaga en la señal de crédito. Corrección elegida en el piloto: K 3 + gnorm (1.78 veces los spikes de la base).",
+ "datos_en_orden": [
+  "XOR (par2)",
+  "MNIST",
+  "Fashion-MNIST",
+  "CIFAR-10 en grises con conectividad local (requiere conectividad local en el núcleo Rust; pendiente)"
+ ],
+ "protocolo": "MNIST y Fashion: una pasada online sobre 55 000 imágenes, validación 5 000, sonda ridge sobre 5 000 vistas. XOR: 4 unidades, 50 000 ejemplos, 1 000 de evaluación. Semillas de medición 0 a 9 (la semilla 0 fue piloto del diagnóstico; se mantiene y se informa).",
+ "modelos": {
+  "spk": "eta 5e-4, eta_out 5e-4, T 100, graded 3, gnorm 1",
+  "spk_base": "la misma sin meseta ni gnorm (ablación de la corrección)",
+  "spk_res": "misma red con la capa oculta fija al azar, mismas constantes que spk",
+  "hebb": "Hebb con k-WTA, k 15, eta 0.02 (mejor de 6 pilotos en la semilla 0, 60.2)"
+ },
+ "exito": "sonda de spk > spk_res en 10 de 10 semillas, con intervalo de confianza del 95 % de la diferencia por encima de 0; sonda de spk > hebb en 10 de 10; spikes por inferencia de spk <= 2 veces los de spk_base. Se reportan también dimensión efectiva, sonda con ruido gaussiano 0.2, deriva de la tasa media y precisión de la salida.",
+ "fracaso": "cualquiera de las condiciones de éxito no se cumple en un conjunto de datos."
+}

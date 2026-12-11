@@ -1,0 +1,40 @@
+{
+ "task": "cifar_gris",
+ "model": "burst",
+ "depth": 1,
+ "seed": 3,
+ "n_img": 10000,
+ "passes": 10,
+ "kw": {
+  "eta": 0.01
+ },
+ "specs": [
+  [
+   8,
+   4,
+   16
+  ]
+ ],
+ "neurons": [
+  784
+ ],
+ "synapses": 50176,
+ "val_acc": 0.288,
+ "saturation": [
+  0.503294387755102
+ ],
+ "probe": [
+  0.3414
+ ],
+ "dim": [
+  14.22592606064665
+ ],
+ "invariance_ratio": [
+  0.5268430113792419
+ ],
+ "mean_rate": [
+  0.32075753808021545
+ ],
+ "train_seconds": 58.3,
+ "seconds": 61.0
+}
