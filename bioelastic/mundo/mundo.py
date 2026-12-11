@@ -88,6 +88,7 @@ class ConfigMundo:
     n_parasitos_max: int = 6
     par_gasto: float = 0.002
     par_robo: float = 0.1
+    par_reposo: int = 150            # pasos que el parásito digiere tras un ataque (no acecha)
     par_umbral_repro: float = 1.6
     par_inmigracion: bool = True
     p_ruido_senal: float = 0.01
@@ -160,6 +161,7 @@ class _Atacante:
     E: float = 0.0
     edad: int = 0
     guionado: bool = True
+    reposo: int = 0
 
 
 class Mundo:
@@ -227,11 +229,15 @@ class Mundo:
         self.entrada += self.energia_fuentes() - antes
 
     # ------------------------------------------------------------------ población
-    def agregar_agente(self, mente, fuente: int | None = None, E0=None, genoma=None, madre=-1) -> int:
+    def agregar_agente(self, mente, fuente: int | None = None, E0=None, genoma=None, madre=-1,
+                       edad0: int = 0) -> int:
         E0 = self.cfg.E0 if E0 is None else E0
         i = self._sig_id
         self._sig_id += 1
         v = Vitales(self._llave, E0, self.cfg.E_max, self.cfg.capacidad)
+        if edad0:
+            with v.escritura(self._llave):
+                v.edad = int(edad0)
         self.entrada += E0
         f = int(self.rng.integers(self.cfg.K)) if fuente is None else int(fuente)
         self.agentes[i] = _Agente(v, mente, f, genoma=genoma, madre=madre, nacimiento=self.t)
@@ -549,6 +555,9 @@ class Mundo:
             elif x.edad > x.persistencia:
                 self.atacantes.remove(x)
                 continue
+            if x.reposo > 0:
+                x.reposo -= 1
+                continue
             if self.rng.random() < x.vel:
                 x.dist -= 1
             if x.dist <= 0:
@@ -569,6 +578,7 @@ class Mundo:
                     self.atacantes.remove(x)
                     continue
                 x.E += robado
+                x.reposo = cfg.par_reposo
                 x.dist = cfg.distancia_amenaza
                 x.fuente = int(self.rng.integers(cfg.K))
                 if x.E > cfg.par_umbral_repro and len(self.atacantes) + len(nuevos) < cfg.n_parasitos_max:

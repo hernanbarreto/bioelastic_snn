@@ -570,6 +570,70 @@ def resumen(prefijo="f3", semillas=(0, 1, 2, 3, 4)):
     print(json.dumps(out, indent=1))
 
 
+# ================================================================ fase 4: dos lazos anidados
+# Barrido de la tasa de cambio del mundo (cambios por vida de 10^4 pasos): 0, 0.3, 1, 3, 10, 30, 100.
+TASAS_POR_VIDA = (0.0, 0.3, 1.0, 3.0, 10.0, 30.0, 100.0)
+PREDICCION_U = ("U invertida (Stephens 1991; Dunlap y Stephens 2009): la plasticidad evolucionada "
+                "(media de los genes de plasticidad relativa al valor inicial, últimas 10 épocas) es "
+                "máxima en una tasa intermedia; fracasa si el máximo está en un extremo del barrido o si "
+                "el máximo no supera a ambos extremos en más de 2 desvíos entre semillas")
+
+
+def _correr_evo(nombre: str, limite_cpu_s: float | None = None, **kw):
+    from bioelastic.mundo.evolucion import Evolucion, config_evolucion
+    cache = SALIDA / f"{nombre}.pkl"
+    SALIDA.mkdir(parents=True, exist_ok=True)
+    ev = Evolucion.cargar(str(cache)) if cache.exists() else Evolucion(config_evolucion(**kw))
+
+    def informe(f):
+        ap = f["apertura"]
+        print(nombre, "época", f["epoca"], "pob", f["poblacion"], "nac", f["nacimientos"], "gen", f["generacion_max"],
+              "plast %.2f" % f.get("plasticidad_rel", float("nan")), "nov", ap["novedad"],
+              "div %.2f" % ap["diversidad_conductual"], "fracasos", f["fracasos"], flush=True)
+    if _hecho(nombre) is not None and ev.t_epoca >= ev.ce.epocas:
+        return ev
+    ev.correr(ruta_cache=str(cache), al_terminar_epoca=informe, limite_cpu_s=limite_cpu_s)
+    _guardar(nombre, {"config": ev.ce.__dict__, "serie": ev.serie, "fracasos": ev.fracasos,
+                      "nichos": [n.historia for n in ev.nichos]})
+    return ev
+
+
+def fase4_minima():
+    """Corrida mínima (2+ generaciones) de la evolución con todo encendido y de los dos controles."""
+    base = dict(poblacion=8, nichos=2, edad_max=1500, epoca=500, epocas=8, p_regen=0.15,
+                tasa_cambio=1e-3, semilla=0)
+    for nombre, extra in (("f4_minima", {}), ("f4_minima_aptitud", {"recompensa": "aptitud"}),
+                          ("f4_minima_baldwin", {"congelado": True})):
+        if _hecho(nombre) is None:
+            t0 = os.times()
+            ev = _correr_evo(nombre, **base, **extra)
+            cpu = os.times().user - t0.user
+            d = _hecho(nombre)
+            d["cpu_s"] = cpu
+            d["pasos_agente"] = int(sum(sum(f["poblacion"]) for f in ev.serie) * base["epoca"] / len(ev.nichos))
+            _guardar(nombre, d)
+
+
+def fase4(semillas=(0, 1, 2), limite_cpu_s=540.0, nichos=2, epocas=200):
+    """Corrida larga: NO lanzar sin coordinar el CPU. Población 32 por nicho, vidas de 10^4 pasos,
+    épocas de 1000 pasos; barrido de la tasa de cambio y controles. Cada proceso trabaja hasta
+    ~9 min de CPU y sale con la caché guardada; un lazo de shell lo relanza hasta terminar."""
+    base = dict(poblacion=32, nichos=nichos, edad_max=10_000, epoca=1000, epocas=epocas)
+    corridas = []
+    for s in semillas:
+        for r in TASAS_POR_VIDA:
+            corridas.append((f"f4_tasa{r:g}_s{s}", dict(tasa_cambio=r / 10_000, semilla=s)))
+        corridas.append((f"f4_aptitud_s{s}", dict(tasa_cambio=3 / 10_000, recompensa="aptitud", semilla=s)))
+        corridas.append((f"f4_baldwin_s{s}", dict(tasa_cambio=3 / 10_000, congelado=True, semilla=s)))
+    for nombre, extra in corridas:
+        d = _hecho(nombre)
+        if d is not None and len(d["serie"]) >= epocas:
+            continue
+        _correr_evo(nombre, limite_cpu_s=limite_cpu_s, **base, **extra)
+        return False                      # un tramo por proceso
+    return True
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd")
@@ -588,6 +652,11 @@ def main():
         fase3(exps, sem, prefijo=a.prefijo)
     elif a.cmd == "resumen":
         resumen(a.prefijo, sem)
+    elif a.cmd == "fase4_minima":
+        fase4_minima()
+    elif a.cmd == "fase4":
+        listo = fase4(sem)
+        raise SystemExit(0 if listo else 3)
     else:
         raise SystemExit(f"comando desconocido: {a.cmd}")
 

@@ -515,3 +515,85 @@ def test_todo_encendido_en_una_sola_red():
     assert np.abs(h[:, 12]).max() > 0 and h[:, 13].max() > 0   # valencia y activación
     assert abs(ag.insula.w[1:5]).max() > 0           # valor aprendido de firmas
     assert ag.red.W_a.tardio.any() or ag.red.W_a.temprano.any()
+
+
+# ---------------------------------------------------------------- fase 4: dos lazos anidados (preparada)
+from bioelastic.mundo.evolucion import Apertura, Evolucion, aislado, config_evolucion  # noqa: E402
+
+
+def _evo(**kw):
+    base = dict(poblacion=8, nichos=2, edad_max=1500, epoca=300, epocas=8, p_regen=0.3,
+                tasa_cambio=0.002, semilla=3)
+    base.update(kw)
+    return Evolucion(config_evolucion(**base))
+
+
+def test_evolucion_minima_dos_generaciones():
+    ev = _evo()
+    serie = ev.correr()
+    assert max(f["generacion_max"] for f in serie) >= 2
+    assert all(f["residuo_balance"] < 1e-9 and f["conducta_invalida"] is None for f in serie)
+    assert sum(f["nacimientos"] for f in serie) > 0
+    # el genoma se hereda con mutación; los pesos no se heredan
+    m = ev.nichos[0].mundo
+    hijos = [a for a in m.agentes.values() if a.madre >= 0]
+    assert hijos
+    for h in hijos:
+        assert len(h.genoma.v) <= 64
+        fresco = Agente(h.genoma, semilla=0, K=7)
+        assert h.mente.red.W_in.w.shape == fresco.red.W_in.w.shape
+    madres = {r["id"]: r["genoma"] for r in m.muertos}
+    madres.update({i: a.genoma for i, a in m.agentes.items()})
+    assert any(h.genoma != madres.get(h.madre) for h in hijos if h.madre in madres)
+    for clave in ("novedad", "cambio", "complejidad", "diversidad_conductual", "diversidad_genetica"):
+        assert clave in serie[-1]["apertura"]
+
+
+def test_evolucion_reanudable_bit_a_bit(tmp_path):
+    a = _evo(epocas=3)
+    a.correr()
+    b = _evo(epocas=3)
+    b.ce = config_evolucion(**{**b.ce.__dict__, "epocas": 2})
+    b.correr(ruta_cache=str(tmp_path / "c.pkl"))
+    c = Evolucion.cargar(str(tmp_path / "c.pkl"))
+    c.ce = config_evolucion(**{**c.ce.__dict__, "epocas": 3})
+    c.correr()
+    import json
+    assert json.dumps(a.serie, default=str) == json.dumps(c.serie, default=str)
+
+
+def test_controles_baldwin_y_aptitud():
+    m = Mundo(config(), semilla=0)
+    ag = Agente(semilla=0, congelado=True)
+    i = m.agregar_agente(ag)
+    w0 = ag.red.W_a.w.copy(), ag.red.w_c.w.copy(), ag.insula.w.copy(), ag.curio.T.copy()
+    for _ in range(300):
+        if i in m.agentes:
+            m.paso()
+    assert np.array_equal(w0[0], ag.red.W_a.w) and np.array_equal(w0[1], ag.red.w_c.w)
+    assert np.array_equal(w0[2], ag.insula.w) and np.array_equal(w0[3], ag.curio.T)
+    m = Mundo(config(), semilla=0)
+    ag = Agente(semilla=0, recompensa="aptitud", registrar=True)
+    i = m.agregar_agente(ag)
+    for _ in range(300):
+        if i in m.agentes:
+            m.paso()
+    assert set(np.unique(np.array(ag.hist)[:, 2])) <= {0.0, 1.0}
+
+
+def test_metricas_de_apertura_detectan_novedad_y_dominio():
+    ap = Apertura()
+    rng = np.random.default_rng(0)
+    f1 = ap.epoca([rng.random(10) for _ in range(30)], [])
+    assert f1["novedad"] > 5 and f1["diversidad_conductual"] > 1.0
+    for _ in range(25):
+        f = ap.epoca([np.full(10, 0.1) for _ in range(30)], [])
+    assert f["dominante"] == 1.0 and f["epocas_con_dominio"] >= 20 and f["epocas_sin_novedad"] >= 20
+
+
+def test_la_vida_evolutiva_corre_sin_canales_externos():
+    with aislado():
+        with pytest.raises(PermissionError):
+            open("/tmp/x", "w")
+        with pytest.raises(PermissionError):
+            time.time()

@@ -127,6 +127,8 @@ class Genoma:
         return Genoma.desde(vec)
 
     def __getattr__(self, k):
+        if k.startswith("_") or k == "v":
+            raise AttributeError(k)
         try:
             return self.v[_IDX[k]]
         except KeyError:

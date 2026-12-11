@@ -72,6 +72,13 @@ class Vitales:
             self.aliento_edad = 10 ** 9
             self.E_max = float(E_max)
 
+    def __getstate__(self):
+        return {k: object.__getattribute__(self, k) for k in self.__slots__}
+
+    def __setstate__(self, estado):
+        for k, v in estado.items():
+            object.__setattr__(self, k, v)
+
     def __setattr__(self, k, v):
         if not object.__getattribute__(self, "_abierto"):
             raise EscrituraProhibida(f"los recursos sólo los escribe el mundo ({k})")
