@@ -204,7 +204,7 @@ def fashion_run(model, depth, seed, kw, H=H_FASHION, n_train=N_TRAIN):
                 out = net.step(Xall[i], -1, learn=False)
                 pred.append(int(np.argmax(out + 1e-3 * np.random.default_rng(int(i)).random(10))))
                 spikes.append(net.spikes())
-                cs = [c.copy() for c in net.cnt_e[1:-1]]
+                cs = [net.unit_counts(l)[0] for l in range(1, net.L)]
             else:
                 e = net.forward(Xall[i]); pred.append(int(np.argmax(e[-1]))); cs = e[1:-1]
             for z, c in zip(Z, cs):
@@ -240,12 +240,14 @@ def credit_signal(net, xs, ys):
     Mide cuánto del error de arriba llega, por los apicales, a cada capa (diagnóstico)."""
     p = net.p; L = net.L
     D = [[] for _ in range(L + 1)]; I = [[] for _ in range(L + 1)]
-    per = net.sizes[-1] // net.classes
+    per = net.units[-1] // net.classes
     for x, y in zip(xs, ys):
         net.step(x, int(y), learn=False)
-        E = [None] + [c.copy() for c in net.cnt_e[1:]]
-        B = [None] + [c.copy() for c in net.cnt_b[1:]]
-        tgt = np.where(np.arange(net.sizes[-1]) // per == y, p.r_hi, p.r_lo) * p.T
+        E = [None]; B = [None]
+        for l in range(1, L + 1):
+            e, b = net.unit_counts(l); m = net.m[l]
+            E.append(e / m); B.append(b / m)        # por neurona del ensamble
+        tgt = np.where(np.arange(net.units[-1]) // per == y, p.r_hi, p.r_lo) * p.T
         ideal = E[L] * (tgt - E[L])
         D[L].append(B[L] - p.pb * E[L]); I[L].append(ideal)
         for l in range(L - 1, 0, -1):

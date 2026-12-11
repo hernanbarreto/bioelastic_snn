@@ -119,3 +119,32 @@ def test_rate_bp_gradient_matches_numeric():
     num = -(lp - lm) / (2 * h)
     W0 = W.copy(); net.step(x, t)
     assert np.isclose((net.W[1][i, j] - W0[i, j]) / 1e-3, num, rtol=1e-3)
+
+
+def test_population_updates_are_ensemble_averages():
+    """Con ensambles de m neuronas, el cambio de W de cada unidad es el promedio, sobre el
+    ensamble, de los mismos productos locales (traza presináptica media por evento/ráfaga)."""
+    m = 3
+    p = Params(T=30, pop=m, noise=0.05)
+    net = DendriticNet([12, 8, 6, 4], 2, p, seed=5)
+    rng = np.random.default_rng(1)
+    for _ in range(3):
+        net.step(rng.random(12).astype(np.float32), int(rng.integers(2)))
+    W0 = [None] + [w.copy() for w in net.W[1:]]
+    net.record(True)
+    net.step(rng.random(12).astype(np.float32), 1, learn=True)
+    r = net.rec
+    for l in range(1, net.L + 1):
+        mp = int(net.m[l - 1]); ml = int(net.m[l])
+        xb = r["x"][l - 1].reshape(p.T, -1, mp).mean(2)                 # (T, U_{l-1})
+        d = ((r["b"][l] - p.pb - p.lam) * r["e"][l]).reshape(p.T, -1, ml).sum(2) / ml
+        np.testing.assert_allclose(net.W[l] - W0[l], net.eta[l] * xb.T @ d, rtol=1e-3, atol=1e-6)
+
+
+def test_population_neurons_are_not_clones():
+    # con ruido de membrana independiente, las neuronas de un ensamble no disparan igual
+    p = Params(pop=4, noise=0.1)
+    net = DendriticNet([20, 5, 4], 2, p, seed=0)
+    net.step(np.ones(20, np.float32), -1, learn=False)
+    e = net.cnt_e[1].reshape(5, 4)
+    assert np.any(e.std(1) > 0)

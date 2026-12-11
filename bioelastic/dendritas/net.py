@@ -56,7 +56,7 @@ FPP = C.POINTER(FP)
 
 
 class _Net(C.Structure):
-    _fields_ = [("L", C.c_int), ("T", C.c_int), ("n", C.POINTER(C.c_int)),
+    _fields_ = [("L", C.c_int), ("T", C.c_int), ("n", C.POINTER(C.c_int)), ("m", C.POINTER(C.c_int)),
                 ("WT", FPP), ("YT", FPP), ("ST", FPP), ("bias", FPP), ("wpv", FPP), ("abias", FPP),
                 ("v", FPP), ("u", FPP), ("thr", FPP), ("xpre", FPP), ("erate", FPP),
                 ("refr", C.POINTER(C.POINTER(C.c_int))),
@@ -69,7 +69,7 @@ class _Net(C.Structure):
                 ("r_lo", C.c_float), ("rate_in", C.c_float), ("eta", FP),
                 ("eta_s", C.c_float), ("eta_pv", C.c_float), ("eta_ip", C.c_float),
                 ("eta_y", C.c_float), ("decay", C.c_float), ("rho", FP),
-                ("pv_gain", C.c_float), ("e_max", C.c_float), ("g_soma", C.c_float), ("eta_a", C.c_float), ("fb_learn", C.c_int), ("learn_from", C.c_int),
+                ("pv_gain", C.c_float), ("e_max", C.c_float), ("g_soma", C.c_float), ("eta_a", C.c_float), ("noise", C.c_float), ("fb_learn", C.c_int), ("learn_from", C.c_int),
                 ("rng", C.c_uint64 * 2)]
 
 
@@ -107,17 +107,25 @@ class Params:
     w0: float = 1.0             # escala inicial de W (por 1/sqrt(fan-in))
     y0: float = 0.5             # escala inicial de Y
     bias0: float = 0.06
+    pop: int = 1                # neuronas por unidad (ensamble)
+    noise: float = 0.0          # ruido de membrana por ms (desvío), independiente por neurona
 
 
 class DendriticNet:
-    """sizes = [entrada, oculta_1, ..., oculta_{L-1}, salida]; classes: clases de salida.
+    """sizes = unidades [entrada, oculta_1, ..., oculta_{L-1}, salida]; classes: clases.
+    Cada unidad oculta o de salida es un ensamble de p.pop neuronas (Payeur et al. 2021):
+    mismas conexiones, ruido de membrana independiente (p.noise). Las listas de estado y los
+    contadores son por neurona; W, Y y S, por unidad.
     reservoir: sólo aprende la salida. plastic_from: primera capa plástica (ablación)."""
 
     def __init__(self, sizes, classes, params: Params | None = None, seed: int = 0,
                  reservoir: bool = False, plastic_from: int = 1):
         self.p = p = params or Params()
-        self.sizes = list(sizes); self.classes = classes
+        self.units = list(sizes); self.classes = classes
         L = len(sizes) - 1; self.L = L
+        self.m = np.array([1] + [int(p.pop)] * L, np.int32)
+        neurons = [sizes[0]] + [sizes[l] * int(p.pop) for l in range(1, L + 1)]
+        self.sizes = neurons
         rng = np.random.default_rng(seed)
         f32 = np.float32
         self.W = [None] + [(rng.standard_normal((sizes[l - 1], sizes[l])) * p.w0 /
@@ -125,6 +133,7 @@ class DendriticNet:
         self.Y = [None] + [(rng.standard_normal((sizes[l + 1], sizes[l])) * p.y0).astype(f32)
                            for l in range(1, L)] + [None]
         self.S = [None] + [np.zeros((sizes[l + 1], sizes[l]), f32) for l in range(1, L)] + [None]
+        sizes = neurons
         self.bias = [np.zeros(sizes[0], f32)] + [np.full(sizes[l], p.bias0, f32) for l in range(1, L + 1)]
         self.wpv = [np.zeros(sizes[0], f32)] + [np.full(sizes[l], 1.0, f32) for l in range(1, L + 1)]
         mk = lambda: [np.zeros(s, f32) for s in sizes]
@@ -155,6 +164,7 @@ class DendriticNet:
             a = self._pp(arrs); self._keep[name] = a; return a
         s.L, s.T = self.L, p.T
         s.n = self._n.ctypes.data_as(C.POINTER(C.c_int))
+        s.m = self.m.ctypes.data_as(C.POINTER(C.c_int))
         s.WT, s.YT, s.ST = P("W", self.W), P("Y", self.Y), P("S", self.S)
         s.bias, s.wpv, s.abias = P("b", self.bias), P("pv", self.wpv), P("ab", self.abias)
         s.v, s.u, s.thr, s.xpre, s.erate = (P(k, getattr(self, k)) for k in ("v", "u", "thr", "xpre", "erate"))
@@ -165,7 +175,7 @@ class DendriticNet:
         s.cnt_e, s.cnt_b = P("ce", self.cnt_e), P("cb", self.cnt_b)
         for k in ("tau_m", "tau_pre", "tau_a", "tau_e", "tau_thr", "thr_inc", "refr_ms", "alpha", "c",
                   "pb", "lam", "g", "r_hi", "r_lo", "rate_in", "eta_s", "eta_pv", "eta_ip", "eta_y",
-                  "decay", "pv_gain", "e_max", "g_soma", "eta_a"):
+                  "decay", "pv_gain", "e_max", "g_soma", "eta_a", "noise"):
             setattr(s, k, getattr(p, k))
         s.eta = self.eta.ctypes.data_as(FP); s.rho = self.rho.ctypes.data_as(FP)
         s.fb_learn = int(p.fb_learn)
@@ -191,13 +201,18 @@ class DendriticNet:
             raise RuntimeError(f"núcleo: código {r}")
         return self.cnt_e[self.L].reshape(self.classes, -1).sum(1)
 
+    def unit_counts(self, l):
+        """Eventos y ráfagas por unidad (suma sobre el ensamble) de la capa l."""
+        m = int(self.m[l])
+        return self.cnt_e[l].reshape(-1, m).sum(1), self.cnt_b[l].reshape(-1, m).sum(1)
+
     def predict(self, x):
         return int(np.argmax(self.step(x, -1, learn=False) + 1e-3 * np.random.rand(self.classes)))
 
     def counts(self, x):
         """Eventos por capa (sin aprendizaje ni enseñanza): códigos para la sonda lineal."""
         self.step(x, -1, learn=False)
-        return [c.copy() for c in self.cnt_e[1:]]
+        return [self.unit_counts(l)[0] for l in range(1, self.L + 1)]
 
     def spikes(self):
         """Spikes emitidos en la última presentación (una ráfaga = 2 spikes)."""
