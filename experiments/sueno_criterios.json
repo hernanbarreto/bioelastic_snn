@@ -1,0 +1,52 @@
+{
+ "fijado": "2026-12-11, antes de correr cualquier variante con sueño nueva (C, D, E) y antes de calibrar los escenarios con margen",
+ "motivo": "En CD con el presupuesto completo, A (slow_old 0.828) ya esta en el techo del entrenamiento conjunto (J 0.871 al final, ~0.85 promediado en el ciclo): CD no discrimina. El criterio original de CD queda reportado tal cual (B no le gana a A). Estos criterios no lo reemplazan: agregan escenarios con margen.",
+ "metrica_ciclo": "slow_old_ciclo = media de slow_old en los pasos 5749, 5750, 5875 y 6000 (antes, justo despues, 125 y 250 pasos despues del ultimo sueno de B). Lo mismo para old_ciclo, all_ciclo. Reduce el ruido de una sola evaluacion (+-0.03-0.05 entre puntos separados 125-250 pasos).",
+ "presupuesto": "Toda variante con sueño gasta exactamente los mismos repasos que su A: A(f) = c2 con replay = 2f por paso (12000 f repasos); con sueño, replay = f por paso + 500 f repasos por sueño cada 500 pasos (12 sueños), primer sueño en el paso 250.",
+ "escenarios": {
+  "R_presupuesto_reducido": {
+   "que": "CD con presupuesto de repaso f del actual. J(f) = las 8 clases juntas 6000 pasos con replay 2f.",
+   "eleccion_de_f": "el primer f de (1/4, 1/8) con J(f) - A(f) >= 0.10 en slow_old_ciclo (media de 3 semillas). Si ninguno, f = 1/16. Se elige midiendo solo A y J, sin sueño.",
+   "criterio_exito": "en las 3 semillas: slow_old_ciclo(S) - slow_old_ciclo(A) >= 0.30 (slow_old_ciclo(J) - slow_old_ciclo(A)), pareado por semilla; ademas media de all_ciclo(S) >= media de all_ciclo(A) - 0.01 y p99(S) <= 2 p99(A). Confirmacion con 5 semillas en test antes de cambiar defaults.",
+   "semillas": [
+    0,
+    1,
+    2
+   ],
+   "particion": "val"
+  },
+  "E_eficiencia": {
+   "que": "la misma retencion que A con como mucho la mitad de los repasos (Mazza 2016)",
+   "condicion_de_validez": "se usa la pareja A(g) contra S(g/2) con el g mas grande de (1, 1/2, 1/4) para el que A(g/2) queda por debajo de A(g) en mas de 0.03 de slow_old_ciclo (media de 3 semillas); si ninguno cumple, el escenario no discrimina y se informa asi",
+   "criterio_exito": "en las 3 semillas: slow_old_ciclo(S(g/2)) >= slow_old_ciclo(A(g)) - 0.02, y media de all_ciclo(S(g/2)) >= media de all_ciclo(A(g)) - 0.01",
+   "semillas": [
+    0,
+    1,
+    2
+   ],
+   "particion": "val"
+  },
+  "L_cambio_de_etiqueta": {
+   "que": "analogo AB-AC con la misma entrada: DRIFT (10<->12 tras 3000 pasos, 1500 pasos) y RENAME (10->18) de exp_consolidation, presupuesto completo",
+   "criterio_exito": "en las 3 semillas, en DRIFT o en RENAME: full_swapped_mid(S) >= full_swapped_mid(A) + 0.05, o full_kept_drop(S) <= 0.7 full_kept_drop(A) con full_kept_drop(A) >= 0.03; y en ninguno de los dos el otro indicador empeora mas de 0.02",
+   "semillas": [
+    0,
+    1,
+    2
+   ],
+   "particion": "val"
+  },
+  "W_regla_oculta": {
+   "que": "tarea de regla oculta tipo Wagner 2004: una clave redundante que predice la respuesta y permite un atajo; adopcion = acierto del sistema lento con solo la clave (sin la clave principal) >= 0.75 (azar 0.25)",
+   "control": "misma red copiada (deepcopy) antes del periodo fuera de linea: sueño contra despierto con el mismo presupuesto de repasos; conocimiento implicito previo = acierto con solo la clave antes del periodo (se informa y se compara entre semillas que no adoptaron antes)",
+   "criterio_exito": "fraccion de semillas que adoptan tras el sueño >= 2 x fraccion tras despierto, con al menos 4 semillas de diferencia, entre 20 semillas que no habian adoptado antes",
+   "semillas": "0..19"
+  },
+  "P_privacion": {
+   "que": "solo si alguna pieza cumple un criterio anterior: bloquear la reorganizacion global",
+   "criterio_exito": "con privacion cae lo nuevo (preq de las primeras 500 de la fase D, o new_ciclo) al menos 0.03 en las 3 semillas, aumentan las pausas locales y aparece rebote (mas sueño al levantar el bloqueo)"
+  }
+ },
+ "piezas": "C (escalado selectivo en lazo cerrado), D (= C + repaso priorizado, liberacion por dos evocaciones separadas por un sueño, evocacion espaciada al despertar), E (= D + REM: desaprendizaje desde ruido y alternancia NREM decreciente / REM creciente). Cada pieza tiene que sumar sobre la anterior (B -> C -> D -> E) en el escenario donde se evalua; si no suma, se borra.",
+ "cierre": "si en ninguno de los escenarios R, E, L, W alguna pieza cumple su criterio, el sueño de la red se borra (codigo de Cortex y tests) y la causa se documenta en el README."
+}
