@@ -10,3 +10,6 @@ results/continual/
 ext_data/
 results/mundo/*.pkl
 results/mundo/*.tmp
+bench/lenguaje/build/
+bench/lenguaje/rust/target/
+bench/lenguaje/rust/target*/
