@@ -29,7 +29,7 @@ _GENES = [
     ("w_toxina", 1.5, 0.0, 4.0, 0.05),       # peso de la carga tóxica en el impulso
     ("g_recompensa", 20.0, 1.0, 60.0, 0.05), # ganancia de la reducción del impulso
     # señales internas
-    ("w_lp", 1.0, 0.0, 4.0, 0.05),           # progreso de aprendizaje
+    ("w_lp", 2.0, 0.0, 4.0, 0.05),           # progreso de aprendizaje
     ("w_amenaza", 1.0, 0.0, 4.0, 0.05),      # aversión innata a la expansión visual
     ("w_social", 0.05, -0.5, 0.5, 0.05),     # contacto con congéneres
     ("w_cultura", 0.1, 0.0, 1.0, 0.05),      # transmisión social de preferencia (aliento del otro)

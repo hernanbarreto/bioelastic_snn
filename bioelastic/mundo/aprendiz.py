@@ -121,6 +121,16 @@ class AprendizLIF(AprendizTresFactores):
         self._syn = 0
         return self.valor
 
+    def sondear(self, x: np.ndarray, ctx: np.ndarray) -> float:
+        """Valor de una entrada sin tocar el estado (oculta determinista: probabilidad de disparo
+        de una neurona en reposo)."""
+        xn = x / (np.linalg.norm(x) + 1e-9)
+        I = self.ganancia_in * (self.W_in.w @ xn) + self.G_ctx @ ctx
+        z = np.clip((I / (1 - self.leak) - self.theta) / self.ruido, -30, 30)
+        p = 1.0 / (1.0 + np.exp(-z))
+        phi = np.concatenate([3.0 * xn, 0.5 * 2 * p])
+        return float(self.w_c.w[0] @ phi)
+
     def _aplicar(self, M: _Plastica, d: np.ndarray):
         if self.congelado:
             return

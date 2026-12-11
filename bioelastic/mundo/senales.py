@@ -175,14 +175,24 @@ class Pavlov:
 
 
 class Curiosidad:
-    """Modelo del mundo tabular de las pantallas (tinte x símbolo x acción -> símbolo siguiente)
-    y progreso de aprendizaje por zona (error lento - error rápido, sólo la parte positiva)."""
+    """Modelo del mundo tabular de las pantallas (tinte x símbolo anterior x símbolo x acción ->
+    símbolo siguiente)
+    y progreso de aprendizaje por zona.
+
+    LP = max(0, error_lento - error_rapido - 2 * error_estandar_del_rapido). Sin el último término,
+    el ruido del propio error (finito, fluctuante) produce un "progreso" rectificado positivo en la
+    zona de ruido: un descenso aparente que no es aprendizaje. El descenso tiene que superar lo que
+    la fluctuación del error explicaría por azar."""
+
+    TAU_R, TAU_L = 30.0, 150.0
 
     def __init__(self, g, n_acciones=6):
         self.g = g
-        self.T = np.full((3, 4, n_acciones, 4), 0.25)
+        self.T = np.full((3, 4, 4, n_acciones, 4), 0.25)
+        self.ultimo = np.zeros(3, dtype=int)
         self.rapido = np.full(3, 0.75)
         self.lento = np.full(3, 0.75)
+        self.var = np.full(3, 0.19)
         self.prev = None
         self.lp = np.zeros(3)
 
@@ -192,22 +202,26 @@ class Curiosidad:
         s = int(np.argmax(pantalla)) if pantalla.any() else -1
         err = 0.0
         if self.prev is not None and z >= 0 and self.prev[0] == z:
-            pz, ps, pa = self.prev
-            p = self.T[pz, ps, pa]
+            pz, pp, ps, pa = self.prev
+            p = self.T[pz, pp, ps, pa]
             err = 1.0 - p[s]
             oh = np.zeros(4)
             oh[s] = 1.0
-            self.T[pz, ps, pa] = p + self.g.eta_pred * (oh - p)
-            self.rapido[z] += (err - self.rapido[z]) / 10.0
-            self.lento[z] += (err - self.lento[z]) / 60.0
-            self.lp[z] = max(0.0, self.lento[z] - self.rapido[z])
+            self.T[pz, pp, ps, pa] = p + self.g.eta_pred * (oh - p)
+            self.var[z] += ((err - self.rapido[z]) ** 2 - self.var[z]) / self.TAU_R
+            self.rapido[z] += (err - self.rapido[z]) / self.TAU_R
+            self.lento[z] += (err - self.lento[z]) / self.TAU_L
+            ee = 2.0 * np.sqrt(self.var[z] / self.TAU_R)
+            self.lp[z] = max(0.0, self.lento[z] - self.rapido[z] - ee)
         self.prev = None
         lp = float(self.lp[z]) if z >= 0 else 0.0
         return lp, err, z
 
     def recordar(self, tinte, pantalla, accion):
         if tinte.any() and pantalla.any():
-            self.prev = (int(np.argmax(tinte)), int(np.argmax(pantalla)), int(accion))
+            z, s = int(np.argmax(tinte)), int(np.argmax(pantalla))
+            self.prev = (z, int(self.ultimo[z]), s, int(accion))
+            self.ultimo[z] = s
 
 
 class Novedad:

@@ -23,13 +23,22 @@ N_ENTRADA = 6 * 25 + 4 + 1 + 4 + 2 + N_SABORES + 2 + 4 + 3 + N_SABORES + 16 + 5 
 
 class Agente:
     def __init__(self, genoma: Genoma | None = None, semilla: int = 0, n_oculta: int = 64,
-                 recompensa: str = "interna", congelado: bool = False, registrar: bool = False):
+                 recompensa: str = "interna", congelado: bool = False, registrar: bool = False,
+                 aprendiz=None, curiosidad: str = "progreso"):
         """recompensa: 'interna' (señales del cuerpo) o 'aptitud' (control de Singh, Lewis y Barto:
-        recompensa = +1 por cada reproducción; los reflejos innatos siguen)."""
+        recompensa = +1 por cada reproducción; los reflejos innatos siguen).
+        aprendiz: fábrica (n_entrada, n_acciones, genoma, rng) -> AprendizTresFactores; por defecto
+        el LIF mínimo. Aquí se enchufa la neurona de dos compartimentos (rama agent/dendritas).
+        curiosidad: 'progreso' (Oudeyer) o 'error' (diagnóstico: premia el error crudo; es el
+        reemplazo que cae en el televisor con estática)."""
+        self.modo_curiosidad = curiosidad
         self.genoma = genoma or Genoma.defecto()
         self.g = g = self.genoma.valores()
         self.rng = np.random.default_rng(semilla)
-        self.red = AprendizLIF(N_ENTRADA, N_ACCIONES, g, self.rng, n_oculta=n_oculta, congelado=congelado)
+        if aprendiz is None:
+            self.red = AprendizLIF(N_ENTRADA, N_ACCIONES, g, self.rng, n_oculta=n_oculta, congelado=congelado)
+        else:
+            self.red = aprendiz(N_ENTRADA, N_ACCIONES, g, self.rng)
         self.homeo = Homeostasis(g)
         self.insula = Insula(g)
         self.pavlov = Pavlov(g)
@@ -111,7 +120,7 @@ class Agente:
         # curiosidad
         lp, err, zona = self.curio.paso(o.tinte, o.pantalla, self.accion)
         s.lp, s.error_pred = lp, err
-        s.r_lp = g.w_lp * lp
+        s.r_lp = g.w_lp * (lp if self.modo_curiosidad == "progreso" else 0.2 * err)
         # social
         r = (o.vision.shape[1] - 1) // 2
         vecinos = float(o.vision[3, r - 1:r + 2, r - 1:r + 2].sum())
@@ -178,6 +187,7 @@ class Agente:
     def paso(self, o: Observacion) -> Salida:
         s = self._senales(o)
         x = self._entrada(o, s)
+        self.x = x
         V = self.red.percibir(x, o.contexto)
         if self.V_prev is not None:
             delta = s.r_total + self.g.gamma * V - self.V_prev

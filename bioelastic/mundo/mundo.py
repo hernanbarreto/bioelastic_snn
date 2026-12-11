@@ -172,8 +172,9 @@ class Mundo:
                 self.zonas.append((r0, c0, r0 + 3, c0 + 3))
         self.refugio = (L - 4, L - 4, L - 1, L - 1) if cfg.refugio else None
         # dinámica de las pantallas: 0 aprendible, 1 ya aprendida, 2 ruido
-        self.tablas = [self.rng.integers(0, 4, size=(4, N_ACCIONES)) for _ in range(2)]
+        self.tablas = [self.rng.integers(0, 4, size=(4, 4, N_ACCIONES)) for _ in range(2)]
         self.simbolo = np.zeros(3, dtype=int)
+        self.simbolo_prev = np.zeros(3, dtype=int)
         self.rol_zona = [0, 1, 2]
         r = cfg.radio
         self._estatico = np.zeros((3, L + 2 * r, L + 2 * r))        # pared, refugio, pantalla
@@ -512,6 +513,7 @@ class Mundo:
         for z in range(3):
             rol = self.rol_zona[z]
             if rol == 2:
+                self.simbolo_prev[z] = self.simbolo[z]
                 self.simbolo[z] = int(self.rng.integers(0, 4))
                 continue
             act = 0
@@ -519,7 +521,9 @@ class Mundo:
                 if self.zona_de(self.agentes[i].pos) == z:
                     act = self.agentes[i].accion
                     break
-            self.simbolo[z] = int(self.tablas[rol][self.simbolo[z], act])
+            nuevo = int(self.tablas[rol][self.simbolo_prev[z], self.simbolo[z], act])
+            self.simbolo_prev[z] = self.simbolo[z]
+            self.simbolo[z] = nuevo
 
     def _regenerar(self):
         cfg = self.cfg
