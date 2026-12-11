@@ -1,0 +1,198 @@
+"""Red de piramidales de dos compartimentos con plasticidad por ráfagas (envoltorio del núcleo C).
+
+Capas: entrada (spikes de Poisson), L-1 capas ocultas y una capa de salida con neuronas
+agrupadas por clase. Todo es online: `step(x, y)` presenta un ejemplo durante T ms y aprende
+mientras lo presenta (una sola fase: la enseñanza está encendida todo el tiempo).
+
+Qué es local, por construcción (ver _core.c):
+  - W (basal, de abajo): dW_ij = eta (B_i - pb - lambda) x_j en cada evento de i; x_j es la
+    traza presináptica. No hay gradiente ni acceso a pesos o errores de otras capas.
+  - S (SST sobre el apical): dS_ik = eta_s (u_i - c) en cada evento de k (u_i: apical propio).
+  - Y (feedback de ráfagas): fijo al azar o, con fb_learn, dY_ki = eta_y (B_k - pb - lambda) x_i
+    en cada evento de k (señal del terminal presináptico por traza postsináptica).
+  - PV y umbral: homeostasis de la tasa propia.
+  - Salida: el apical recibe objetivo_i - tasa propia_i; es la única señal de enseñanza.
+"""
+from __future__ import annotations
+
+import ctypes as C
+import hashlib
+import os
+import subprocess
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+
+_SRC = Path(__file__).with_name("_core.c")
+_lib = None
+
+
+def _load():
+    global _lib
+    if _lib is not None:
+        return _lib
+    src = _SRC.read_bytes()
+    tag = hashlib.sha1(src).hexdigest()[:12]
+    cache = Path(os.environ.get("DENDRITAS_BUILD", Path.home() / ".cache" / "dendritas"))
+    cache.mkdir(parents=True, exist_ok=True)
+    so = cache / f"core_{tag}.so"
+    if not so.exists():
+        tmp = so.with_suffix(f".{os.getpid()}.so")
+        subprocess.check_call(["gcc", "-O3", "-march=native", "-ffast-math", "-shared", "-fPIC",
+                               str(_SRC), "-o", str(tmp), "-lm"])
+        tmp.replace(so)
+    _lib = C.CDLL(str(so))
+    _lib.run.restype = C.c_int
+    _lib.run.argtypes = [C.c_void_p, C.POINTER(C.c_float), C.c_int, C.c_int, C.c_int]
+    _lib.seed.argtypes = [C.c_void_p, C.c_uint64]
+    return _lib
+
+
+FP = C.POINTER(C.c_float)
+FPP = C.POINTER(FP)
+
+
+class _Net(C.Structure):
+    _fields_ = [("L", C.c_int), ("T", C.c_int), ("n", C.POINTER(C.c_int)),
+                ("WT", FPP), ("YT", FPP), ("ST", FPP), ("bias", FPP), ("wpv", FPP),
+                ("v", FPP), ("u", FPP), ("thr", FPP), ("xpre", FPP), ("erate", FPP),
+                ("refr", C.POINTER(C.POINTER(C.c_int))),
+                ("cnt_e", FPP), ("cnt_b", FPP),
+                ("rec_e", FPP), ("rec_b", FPP), ("rec_u", FPP), ("rec_x", FPP),
+                ("tau_m", C.c_float), ("tau_pre", C.c_float), ("tau_a", C.c_float),
+                ("tau_e", C.c_float), ("tau_thr", C.c_float), ("thr_inc", C.c_float),
+                ("refr_ms", C.c_float), ("alpha", C.c_float), ("c", C.c_float),
+                ("pb", C.c_float), ("lam", C.c_float), ("g", C.c_float), ("r_hi", C.c_float),
+                ("r_lo", C.c_float), ("rate_in", C.c_float), ("eta", FP),
+                ("eta_s", C.c_float), ("eta_pv", C.c_float), ("eta_ip", C.c_float),
+                ("eta_y", C.c_float), ("decay", C.c_float), ("rho", FP),
+                ("pv_gain", C.c_float), ("e_max", C.c_float), ("fb_learn", C.c_int), ("learn_from", C.c_int),
+                ("rng", C.c_uint64 * 2)]
+
+
+@dataclass
+class Params:
+    T: int = 50                 # ms por presentación
+    tau_m: float = 20.0
+    tau_pre: float = 10.0       # traza de elegibilidad presináptica
+    tau_a: float = 10.0         # apical
+    tau_e: float = 20.0         # tasa propia (homeostasis, enseñanza)
+    tau_thr: float = 50.0       # adaptación del umbral
+    thr_inc: float = 0.1        # costo por spike: subida del umbral
+    refr_ms: float = 2.0
+    alpha: float = 1.0          # pendiente de la probabilidad de ráfaga
+    c: float = 2.0              # punto fijo del apical (despolarización tónica)
+    pb: float = 0.3             # probabilidad de ráfaga de referencia
+    lam: float = 0.0            # costo por spike en la plasticidad
+    g: float = 4.0              # ganancia de la enseñanza en el apical de salida
+    r_hi: float = 0.10          # tasa objetivo de la clase correcta (eventos/ms)
+    r_lo: float = 0.01
+    rate_in: float = 0.2        # spikes/ms de un píxel blanco
+    eta: float = 2e-3           # tasa de aprendizaje basal (por capa: eta * eta_layer[l])
+    eta_out: float = 2e-3
+    eta_s: float = 1e-3
+    eta_pv: float = 1e-2
+    eta_ip: float = 1e-4
+    eta_y: float = 2e-3
+    decay: float = 0.0
+    rho: float = 0.04           # tasa objetivo de las ocultas (eventos/ms)
+    pv_gain: float = 1.0
+    e_max: float = 0.12         # tasa a la que el SST local anula la ganancia apical
+    fb_learn: bool = False
+    w0: float = 1.0             # escala inicial de W (por 1/sqrt(fan-in))
+    y0: float = 0.5             # escala inicial de Y
+    bias0: float = 0.06
+
+
+class DendriticNet:
+    """sizes = [entrada, oculta_1, ..., oculta_{L-1}, salida]; classes: clases de salida."""
+
+    def __init__(self, sizes, classes, params: Params | None = None, seed: int = 0,
+                 reservoir: bool = False):
+        self.p = p = params or Params()
+        self.sizes = list(sizes); self.classes = classes
+        L = len(sizes) - 1; self.L = L
+        rng = np.random.default_rng(seed)
+        f32 = np.float32
+        self.W = [None] + [(rng.standard_normal((sizes[l - 1], sizes[l])) * p.w0 /
+                            np.sqrt(sizes[l - 1] * 0.25)).astype(f32) for l in range(1, L + 1)]
+        self.Y = [None] + [(rng.standard_normal((sizes[l + 1], sizes[l])) * p.y0).astype(f32)
+                           for l in range(1, L)] + [None]
+        self.S = [None] + [np.zeros((sizes[l + 1], sizes[l]), f32) for l in range(1, L)] + [None]
+        self.bias = [np.zeros(sizes[0], f32)] + [np.full(sizes[l], p.bias0, f32) for l in range(1, L + 1)]
+        self.wpv = [np.zeros(sizes[0], f32)] + [np.full(sizes[l], 1.0, f32) for l in range(1, L + 1)]
+        mk = lambda: [np.zeros(s, f32) for s in sizes]
+        self.v, self.u, self.thr, self.xpre, self.erate = mk(), mk(), mk(), mk(), mk()
+        self.cnt_e, self.cnt_b = mk(), mk()
+        self.refr = [np.zeros(s, np.int32) for s in sizes]
+        self.eta = np.array([0] + [p.eta] * (L - 1) + [p.eta_out], f32)
+        self.rho = np.array([0] + [p.rho] * (L - 1) + [(p.r_hi + (classes - 1) * p.r_lo) / classes], f32)
+        self._n = np.array(sizes, np.int32)
+        self._s = _Net()
+        self._lib = _load()
+        self._build(reservoir)
+        self._lib.seed(C.byref(self._s), C.c_uint64(seed + 12345))
+        self.rec = None
+
+    @staticmethod
+    def _pp(arrs):
+        a = (FP * len(arrs))()
+        for i, x in enumerate(arrs):
+            a[i] = x.ctypes.data_as(FP) if x is not None else FP()
+        return a
+
+    def _build(self, reservoir=False):
+        s, p = self._s, self.p
+        self._keep = {}
+        def P(name, arrs):
+            a = self._pp(arrs); self._keep[name] = a; return a
+        s.L, s.T = self.L, p.T
+        s.n = self._n.ctypes.data_as(C.POINTER(C.c_int))
+        s.WT, s.YT, s.ST = P("W", self.W), P("Y", self.Y), P("S", self.S)
+        s.bias, s.wpv = P("b", self.bias), P("pv", self.wpv)
+        s.v, s.u, s.thr, s.xpre, s.erate = (P(k, getattr(self, k)) for k in ("v", "u", "thr", "xpre", "erate"))
+        r = (C.POINTER(C.c_int) * len(self.refr))()
+        for i, x in enumerate(self.refr):
+            r[i] = x.ctypes.data_as(C.POINTER(C.c_int))
+        self._keep["refr"] = r; s.refr = r
+        s.cnt_e, s.cnt_b = P("ce", self.cnt_e), P("cb", self.cnt_b)
+        for k in ("tau_m", "tau_pre", "tau_a", "tau_e", "tau_thr", "thr_inc", "refr_ms", "alpha", "c",
+                  "pb", "lam", "g", "r_hi", "r_lo", "rate_in", "eta_s", "eta_pv", "eta_ip", "eta_y",
+                  "decay", "pv_gain", "e_max"):
+            setattr(s, k, getattr(p, k))
+        s.eta = self.eta.ctypes.data_as(FP); s.rho = self.rho.ctypes.data_as(FP)
+        s.fb_learn = int(p.fb_learn)
+        s.learn_from = self.L if reservoir else 1
+
+    def record(self, on: bool = True):
+        """Registra spikes, ráfagas, apicales y trazas de cada paso (sólo para tests)."""
+        s = self._s
+        if not on:
+            s.rec_e = s.rec_b = s.rec_u = s.rec_x = FPP(); self.rec = None; return
+        T = self.p.T
+        self.rec = {k: [np.zeros((T, n), np.float32) for n in self.sizes] for k in ("e", "b", "u", "x")}
+        self._keep["re"] = self._pp(self.rec["e"]); s.rec_e = self._keep["re"]
+        self._keep["rb"] = self._pp(self.rec["b"]); s.rec_b = self._keep["rb"]
+        self._keep["ru"] = self._pp(self.rec["u"]); s.rec_u = self._keep["ru"]
+        self._keep["rx"] = self._pp(self.rec["x"]); s.rec_x = self._keep["rx"]
+
+    def step(self, x, label: int = -1, learn: bool = True):
+        """Presenta x (en [0,1]) durante T ms. Devuelve los eventos por clase de la salida."""
+        x = np.ascontiguousarray(x, np.float32).ravel()
+        r = self._lib.run(C.byref(self._s), x.ctypes.data_as(FP), int(label), self.classes, int(learn))
+        if r != 0:
+            raise RuntimeError(f"núcleo: código {r}")
+        return self.cnt_e[self.L].reshape(self.classes, -1).sum(1)
+
+    def predict(self, x):
+        return int(np.argmax(self.step(x, -1, learn=False) + 1e-3 * np.random.rand(self.classes)))
+
+    def counts(self, x):
+        """Eventos por capa (sin aprendizaje ni enseñanza): códigos para la sonda lineal."""
+        self.step(x, -1, learn=False)
+        return [c.copy() for c in self.cnt_e[1:]]
+
+    def spikes(self):
+        """Spikes emitidos en la última presentación (una ráfaga = 2 spikes)."""
+        return float(sum(e.sum() + b.sum() for e, b in zip(self.cnt_e[1:], self.cnt_b[1:])))

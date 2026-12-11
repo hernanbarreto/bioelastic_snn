@@ -1,0 +1,119 @@
+"""Tests del prototipo de piramidales de dos compartimentos (bioelastic.dendritas)."""
+import numpy as np
+import pytest
+
+from bioelastic.dendritas import DendriticNet, Params
+from bioelastic.dendritas.rate import RateNet
+
+
+def _single(c, x_on=True, bias=0.06, alpha=1.0, seed=0, **kw):
+    p = Params(c=c, alpha=alpha, eta_ip=0.0, eta_pv=0.0, bias0=bias, **kw)
+    net = DendriticNet([20, 10], 1, p, seed=seed)
+    x = np.full(20, 1.0 if x_on else 0.0, np.float32)
+    return net, x
+
+
+def test_burst_requires_basal_and_apical():
+    # apical sin despolarizar (c = 0, sin enseñanza): hay eventos pero ninguna ráfaga
+    net, x = _single(c=0.0)
+    net.step(x, -1, learn=False)
+    assert net.cnt_e[1].sum() > 0 and net.cnt_b[1].sum() == 0
+    # apical despolarizado sin entrada basal (ni corriente tónica): ni eventos ni ráfagas
+    net, x = _single(c=4.0, x_on=False, bias=0.0)
+    net.step(x, -1, learn=False)
+    assert net.cnt_e[1].sum() == 0 and net.cnt_b[1].sum() == 0
+    # coincidencia: hay ráfagas, y nunca más que eventos
+    net, x = _single(c=4.0, alpha=3.0)
+    net.step(x, -1, learn=False)
+    assert net.cnt_b[1].sum() > 0
+    assert np.all(net.cnt_b[1] <= net.cnt_e[1])
+
+
+def test_burst_in_hidden_layer_needs_feedback():
+    # sin despolarización tónica ni enseñanza, la capa oculta no recibe ráfagas de arriba
+    p = Params(c=0.0, eta_ip=0.0, eta_pv=0.0)
+    net = DendriticNet([20, 30, 10], 1, p, seed=1)
+    net.step(np.ones(20, np.float32), -1, learn=False)
+    assert net.cnt_e[1].sum() > 0 and net.cnt_b[1].sum() == 0
+
+
+@pytest.mark.parametrize("c,label,sign", [(2.0, 0, 1), (0.0, -1, -1)])
+def test_plasticity_sign(c, label, sign):
+    # ráfaga con traza presináptica: LTP; spike aislado: LTD; sin traza: nada.
+    # Con enseñanza fuerte el apical queda muy por encima de c (casi todo evento es ráfaga);
+    # con c = 0 y sin enseñanza el apical no se despolariza (todo evento es aislado).
+    net, x = _single(c=c, alpha=4.0, r_hi=10.0)
+    x[10:] = 0.0
+    W0 = net.W[1].copy()
+    net.step(x, label, learn=True)
+    if sign > 0:
+        assert net.cnt_b[1].sum() == net.cnt_e[1].sum()
+    dW = net.W[1] - W0
+    active = net.cnt_e[1] > 0
+    assert active.any()
+    dWa = dW[:10][:, active]                       # sin traza aún en el evento: dW = 0
+    assert np.all(np.sign(dWa) != -sign) and np.mean(dWa != 0) > 0.9
+    assert np.all(dW[10:] == 0)                    # presinápticas mudas no cambian
+    assert np.all(dW[:, ~active] == 0)             # postsinápticas sin evento no cambian
+
+
+@pytest.mark.parametrize("fb_learn", [False, True])
+def test_updates_are_local_by_construction(fb_learn):
+    """Cada cambio de peso se reconstruye exactamente con señales de sus dos extremos.
+
+    W_l: traza presináptica (capa l-1) y evento/ráfaga postsináptico (capa l).
+    S_l: apical postsináptico (capa l) y evento presináptico (capa l+1).
+    Y_l: evento/ráfaga presináptico (capa l+1) y traza postsináptica (capa l).
+    La etiqueta, los pesos de otras capas y los errores de arriba no aparecen en la cuenta.
+    """
+    p = Params(fb_learn=fb_learn, T=30, lam=0.05, eta_s=1e-2)
+    net = DendriticNet([12, 16, 14, 6], 3, p, seed=3)
+    rng = np.random.default_rng(0)
+    for _ in range(5):                               # estado no trivial
+        net.step(rng.random(12).astype(np.float32), int(rng.integers(3)))
+    W0 = [None] + [w.copy() for w in net.W[1:]]
+    S0 = [None] + [s.copy() for s in net.S[1:-1]]
+    Y0 = [None] + [y.copy() for y in net.Y[1:-1]]
+    net.record(True)
+    net.step(rng.random(12).astype(np.float32), 1, learn=True)
+    r = net.rec
+    for l in range(1, net.L + 1):
+        d = (r["b"][l] - p.pb - p.lam) * r["e"][l]           # (T, n_l), sólo en eventos
+        exp = net.eta[l] * r["x"][l - 1].T @ d               # (n_{l-1}, n_l)
+        np.testing.assert_allclose(net.W[l] - W0[l], exp, rtol=1e-3, atol=1e-6)
+    for l in range(1, net.L):
+        expS = p.eta_s * r["e"][l + 1].T @ (r["u"][l] - p.c)  # (n_{l+1}, n_l)
+        np.testing.assert_allclose(net.S[l] - S0[l], expS, rtol=1e-3, atol=1e-6)
+        dY = net.Y[l] - Y0[l]
+        if fb_learn:
+            expY = p.eta_y * ((r["b"][l + 1] - p.pb - p.lam) * r["e"][l + 1]).T @ r["x"][l]
+            np.testing.assert_allclose(dY, expY, rtol=1e-3, atol=1e-6)
+        else:
+            assert np.all(dY == 0)
+
+
+def test_no_learning_in_inference():
+    p = Params()
+    net = DendriticNet([12, 16, 4], 2, p, seed=0)
+    W = [w.copy() for w in net.W[1:]]
+    net.step(np.ones(12, np.float32), -1, learn=False)
+    assert all(np.array_equal(a, b) for a, b in zip(W, net.W[1:]))
+
+
+def test_reservoir_only_trains_output():
+    net = DendriticNet([12, 16, 4], 2, Params(), seed=0, reservoir=True)
+    W1 = net.W[1].copy(); W2 = net.W[2].copy()
+    for _ in range(5):
+        net.step(np.ones(12, np.float32), 0)
+    assert np.array_equal(W1, net.W[1]) and not np.array_equal(W2, net.W[2])
+
+
+def test_rate_bp_gradient_matches_numeric():
+    net = RateNet([5, 4, 3], mode="bp", eta=1e-3, seed=0)
+    x = np.random.default_rng(0).random(5); t = np.array([1.0, 0.0, 0.0])
+    loss = lambda: 0.5 * np.sum((t - net.forward(x)[-1]) ** 2)
+    W = net.W[1]; i, j, h = 2, 3, 1e-6
+    W[i, j] += h; lp = loss(); W[i, j] -= 2 * h; lm = loss(); W[i, j] += h
+    num = -(lp - lm) / (2 * h)
+    W0 = W.copy(); net.step(x, t)
+    assert np.isclose((net.W[1][i, j] - W0[i, j]) / 1e-3, num, rtol=1e-3)
