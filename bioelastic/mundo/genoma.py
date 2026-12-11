@@ -37,7 +37,7 @@ _GENES = [
     ("s_r", 1.0, 0.0, 4.0, 0.05),            # relevancia: |r|
     ("s_amenaza", 1.0, 0.0, 4.0, 0.05),      # relevancia: amenaza
     ("s_novedad", 0.5, 0.0, 4.0, 0.05),      # relevancia: novedad
-    ("s_umbral", 0.6, 0.05, 3.0, 0.05),      # umbral de relevancia para síntesis de proteínas
+    ("s_umbral", 2.5, 0.5, 6.0, 0.05),       # umbral (en desvíos sobre lo habitual) de relevancia para PRP
     # preparación: filas = firma del acuse ("gusto"), señal exteroceptiva, contexto;
     # columnas = malestar (corrupción tardía), dolor (pérdida inmediata), nutriente (pago)
     ("prep_gusto_malestar", 1.0, 0.0, 1.5, 0.05),

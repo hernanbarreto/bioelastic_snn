@@ -251,6 +251,8 @@ class Mundo:
 
     def pagar(self, i: int, energia: float):
         """El mundo paga energía (entra por la liquidación, con demora). Para los protocolos."""
+        if i not in self.agentes:
+            return
         with self.agentes[i].vit.escritura(self._llave) as v:
             v.liq1 += energia
         self.entrada += energia

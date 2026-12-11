@@ -140,18 +140,22 @@ class Insula:
 
 
 class Pavlov:
-    """Predicciones de malestar (c=0) y de dolor (c=1) a partir de estímulos z = [firma(4),
-    señal(2), contexto(2)].
+    """Predicciones de malestar (c=0) y de dolor (c=1) a partir de los estímulos presentes
+    z = [firma(4), señal(2), contexto(2)].
 
-    Cada consecuencia ve los estímulos a través de una traza que perdura con su propia constante
-    de tiempo genética (la demora que la preparación tolera: larga para firma -> malestar, corta
-    para señal -> dolor): x_c(t) = max(lambda_c x_c(t-1), z(t)). P_c = Wa_c . x_c - inhibición
-    estima la consecuencia futura descontada (TD con gamma_c = lambda_c). Adquisición excitatoria
-    independiente del contexto, escalada por la preparación y potenciada por la relevancia.
-    Extinción: una parte (gen ext_contexto) es inhibición nueva conjuntiva estímulo x contexto
-    (Milad y Quirk 2012: de ahí la renovación ABA) y el resto desaprende la asociación misma. Sin
-    esa parte, con refuerzo parcial (una firma inocua probada cerca de una tóxica) la excitación
-    sólo crece, y en un contexto nuevo la comida buena se vuelve aversiva."""
+    P_c(t) = Wa_c . z(t) - inhibición: la consecuencia descontada que se espera dentro de una
+    ventana H_c = 3 tau_c (tau genético: la demora que la preparación tolera; larga para
+    firma -> malestar, corta para señal -> dolor). El aprendizaje compara cada predicción con lo
+    que efectivamente llegó en su ventana (Monte Carlo, gamma_c = exp(-1/tau_c)), cuando la ventana
+    se cierra. Así una demora larga se puentea sin estado intermedio y la desaparición del
+    estímulo no cuenta como omisión (con TD de un paso sobre trazas, cada final de estímulo
+    extinguía la asociación).
+
+    Adquisición excitatoria independiente del contexto, escalada por la preparación y potenciada
+    por la relevancia. Extinción: una parte (gen ext_contexto) es inhibición nueva conjuntiva
+    estímulo x contexto (Milad y Quirk 2012: de ahí la renovación ABA) y el resto desaprende la
+    asociación misma. Sin esa parte, con refuerzo parcial (una firma inocua probada cerca de una
+    tóxica) la excitación sólo crece y en un contexto nuevo la comida buena se vuelve aversiva."""
 
     MOD = np.array([0, 0, 0, 0, 1, 1, 2, 2])
 
@@ -159,49 +163,68 @@ class Pavlov:
         self.g = g
         P = g.prep()
         self.prep = np.stack([P[self.MOD, 0], P[self.MOD, 1]])          # (2, 8)
-        self.lam = np.array([np.exp(-1.0 / g.tau_malestar), np.exp(-1.0 / g.tau_dolor)])
+        self.tau = np.array([g.tau_malestar, g.tau_dolor])
+        self.gam = np.exp(-1.0 / self.tau)
+        self.H = [int(3 * t) + 1 for t in self.tau]
         self.Wa = np.zeros((2, 8))
         self.We = np.zeros((2, 8, 2))
-        self.x = np.zeros((2, 8))
         self.P = np.zeros(2)
+        # ventanas abiertas por consecuencia: estímulos, contexto, predicción, desenlace, edad
+        self._z = [np.zeros((h, 8)) for h in self.H]
+        self._c = [np.zeros((h, 2)) for h in self.H]
+        self._p = [np.zeros(h) for h in self.H]
+        self._g = [np.zeros(h) for h in self.H]        # ganancia (relevancia) de cada entrada
+        self._o = [np.zeros(h) for h in self.H]
+        self._edad = [np.full(h, -1) for h in self.H]
+        self._pos = [0, 0]
 
-    def _pred(self, x, ctx) -> np.ndarray:
-        exc = np.einsum("ci,ci->c", self.Wa, x)
-        inh = np.einsum("cij,ci,j->c", self.We, x, ctx)
-        return np.maximum(0.0, exc - inh)
+    def _pred_c(self, c, z, ctx) -> float:
+        return float(max(0.0, self.Wa[c] @ z - np.einsum("ij,i,j->", self.We[c], z, ctx)))
 
     def malestar_de_firma(self, firma: int, ctx) -> float:
         """Malestar que predice una firma sola, en este contexto (la palatabilidad aprendida)."""
-        x = np.zeros(8)
-        x[firma] = 1.0
-        x[6:] = ctx
-        return float(max(0.0, self.Wa[0] @ x - np.einsum("ij,i,j->", self.We[0], x, ctx)))
+        z = np.zeros(8)
+        z[firma] = 1.0
+        z[6:] = ctx
+        return self._pred_c(0, z, ctx) - self._pred_c(0, np.concatenate([np.zeros(6), ctx]), ctx)
 
     def predecir(self, z, ctx) -> np.ndarray:
-        """Predicción para un estímulo presente ahora (sin tocar el estado)."""
-        x = np.maximum(self.lam[:, None] * self.x, z[None, :])
-        return self._pred(x, ctx)
+        return np.array([self._pred_c(0, z, ctx), self._pred_c(1, z, ctx)])
 
     def paso(self, z, ctx, us: np.ndarray, ganancia: float) -> np.ndarray:
+        """us: consecuencia de este paso; ganancia: relevancia de este paso (la ventana guarda la
+        mayor que vio: el evento relevante potencia lo que lo precedió)."""
         g = self.g
-        x_ant = self.x
-        x = np.maximum(self.lam[:, None] * x_ant, z[None, :])
-        Pn = self._pred(x, ctx)
-        d = us + self.lam * Pn - self.P
         for c in range(2):
-            if d[c] > 0 and g.eta_pavlov > 0:
-                self.Wa[c] += g.eta_pavlov * ganancia * self.prep[c] * d[c] * x_ant[c]
-            elif d[c] < 0 and g.eta_extincion > 0:
-                dd = g.eta_extincion * self.prep[c] * (-d[c]) * x_ant[c]
-                self.We[c] += g.ext_contexto * np.outer(dd, ctx)
-                self.Wa[c] -= (1.0 - g.ext_contexto) * dd
-        # saturación sináptica: con refuerzo parcial, adquisición e inhibición crecen juntas; el
-        # techo las detiene y deja la diferencia (la selectividad)
-        np.clip(self.Wa, 0.0, 1.5, out=self.Wa)
-        np.clip(self.We, 0.0, 1.5, out=self.We)
-        self.x = x
-        self.P = self._pred(x, ctx)
-        return self.P
+            edad = self._edad[c]
+            vivas = edad >= 0
+            self._o[c][vivas] += us[c] * self.gam[c] ** edad[vivas]
+            self._g[c][vivas] = np.maximum(self._g[c][vivas], ganancia)
+            edad[vivas] += 1
+            j = self._pos[c]
+            if edad[j] >= self.H[c]:                      # se cierra la ventana más vieja
+                zz, cc, d = self._z[c][j], self._c[c][j], self._o[c][j] - self._p[c][j]
+                # cada consecuencia cae en todas las ventanas abiertas: se reparte entre las
+                # ventanas en que estuvo cada estímulo (un estímulo breve se lleva todo; el
+                # contexto, siempre presente, se reparte entre muchas)
+                zz = zz / np.maximum(1.0, self._z[c][edad >= 0].sum(0))
+                if d > 0 and g.eta_pavlov > 0:
+                    self.Wa[c] += g.eta_pavlov * self._g[c][j] * self.prep[c] * d * zz
+                elif d < 0 and g.eta_extincion > 0:
+                    dd = g.eta_extincion * self.prep[c] * (-d) * zz
+                    self.We[c] += g.ext_contexto * np.outer(dd, cc)
+                    self.Wa[c] -= (1.0 - g.ext_contexto) * dd
+                np.clip(self.Wa[c], 0.0, 1.5, out=self.Wa[c])
+                np.clip(self.We[c], 0.0, 1.5, out=self.We[c])
+            self.P[c] = self._pred_c(c, z, ctx)
+            self._z[c][j] = z
+            self._c[c][j] = ctx
+            self._p[c][j] = self.P[c]
+            self._o[c][j] = us[c]
+            self._g[c][j] = ganancia
+            edad[j] = 0
+            self._pos[c] = (j + 1) % self.H[c]
+        return self.P.copy()
 
 
 class Curiosidad:

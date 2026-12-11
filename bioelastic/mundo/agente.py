@@ -72,6 +72,7 @@ class Agente:
         self.tasa = np.full(K, np.nan)
         self.tasa_global = 0.0
         self.visita = 0
+        self._S_m, self._S_v = 0.5, 0.25
         self.accion = 0
         self.delta = 0.0
         self.x = np.zeros(self.n_in)
@@ -144,7 +145,8 @@ class Agente:
         # la relevancia del propio evento (dolor, cambio brusco de los recursos) abre la plasticidad
         # en el mismo paso: aprendizaje en un ensayo
         S_ev = g.s_amenaza * (us[1] + self.integ) + g.s_r * abs(g.g_recompensa * r_h)
-        gan_pav = 1.0 + g.g_relevancia * max(0.0, S_ev - self.emo.umbral(g.s_umbral))
+        z_ev = (S_ev - self._S_m) / (np.sqrt(self._S_v) + 0.05)
+        gan_pav = 1.0 + g.g_relevancia * min(1.0, max(0.0, z_ev - self.emo.umbral(g.s_umbral)) / 4.0)
         P = self.pavlov.paso(z, ctx, us, gan_pav)
         s.p_malestar, s.p_dolor = float(P[0]), float(P[1])
         # curiosidad: progreso de aprendizaje de la fuente atendida
@@ -163,7 +165,12 @@ class Agente:
                  int(o.senal @ [1, 2]), int(ctx[1]))
         s.novedad = self.novedad(clave)
         s.relevancia = g.s_r * abs(s.r_total) + g.s_amenaza * (self.integ + s.p_dolor) + g.s_novedad * s.novedad
-        s.exceso = max(0.0, s.relevancia - self.emo.umbral(g.s_umbral))
+        # relevante = inusual para esta vida: z de S contra su media y dispersión lentas (lo que
+        # pasa a diario, como cada cobro, no abre la ventana de consolidación)
+        z = (s.relevancia - self._S_m) / (np.sqrt(self._S_v) + 0.05)
+        s.exceso = max(0.0, z - self.emo.umbral(g.s_umbral)) / 4.0
+        self._S_v += ((s.relevancia - self._S_m) ** 2 - self._S_v) / 500.0
+        self._S_m += (s.relevancia - self._S_m) / 500.0
         self.emo.paso(s.r_total, abs(s.r_total) + 5 * self.integ + s.p_dolor + s.p_malestar + 30 * it.malestar)
         s.valencia, s.activacion = self.emo.v, self.emo.a
         s.temperatura = self.emo.temperatura()

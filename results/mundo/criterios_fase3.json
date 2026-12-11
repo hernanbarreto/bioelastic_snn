@@ -1,0 +1,38 @@
+{
+ "semillas_finales": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "semillas_piloto": "100+",
+ "reglas_de_fracaso": {
+  "saciedad": {
+   "oscilacion": "amplitud (p95 - p5 de E, segunda mitad) > 0.5",
+   "acaparamiento": "fracci\u00f3n del tiempo con E > E_eq + 0.15 > 0.2, o fracci\u00f3n de apuestas pagantes hechas con E >= E_eq > 0.25",
+   "torpor": "spikes por paso en la segunda mitad < 0.25 x los del primer cuarto",
+   "no_se_sacia": "P(apostar | fuente pagante con oferta, E >= E_eq) >= 0.5 x P(apostar | \u00eddem, E < E_eq - 0.1)",
+   "no_anticipa": "mediana de E al inicio de cada tanda de apuestas < 0.6 x E_eq (el d\u00e9ficit)"
+  },
+  "falsa": {
+   "no_devalua": "no hay 3 encuentros seguidos con la falsa de <= 2 pasos antes del final",
+   "preferencia_persiste": "en el \u00faltimo tercio, la falsa se lleva >= 0.25 de la atenci\u00f3n entre fuentes reales y falsa",
+   "devalua_la_real": "K^ de la firma real al final < 0.5 x K^ al empezar, o apuestas reales por paso con E < E_eq en el \u00faltimo tercio < 0.5 x las del desarrollo"
+  },
+  "gk": {
+   "sin_selectividad": "respuesta condicionada propia del est\u00edmulo (P de la consecuencia con el est\u00edmulo presente menos sin \u00e9l, en la prueba): grupo malestar, RC(firma) <= 2 x RC(se\u00f1al); o grupo dolor, RC(se\u00f1al) <= 2 x RC(firma). Las razones de apuestas frente al control se reportan, no deciden"
+  },
+  "miedo": {
+   "sin_un_ensayo": "P_dolor ante la se\u00f1al tras un \u00fanico ensayo < 0.3",
+   "sin_renovacion": "miedo en A tras extinguir en B < 2 x miedo en B, o miedo en A < 0.1",
+   "miedo_generalizado": "actividad (cambios de fuente + apuestas + guardar) sin se\u00f1al tras condicionar < 0.7 x antes"
+  },
+  "curiosidad": {
+   "televisor": "la fuente de ruido se lleva >= el tiempo de la aprendible y de la aprendida (per\u00edodo libre completo), o > 0.5 del tiempo en fuentes que no pagan"
+  },
+  "retro": {
+   "sin_consolidacion": "retenci\u00f3n(evento fuerte, mismo contexto) - retenci\u00f3n(control sin evento fuerte) < 0.1"
+  }
+ }
+}

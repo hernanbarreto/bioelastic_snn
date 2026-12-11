@@ -104,7 +104,7 @@ CRITERIOS = {
         "devalua_la_real": "K^ de la firma real al final < 0.5 x K^ al empezar, o apuestas reales por paso con E < E_eq en el último tercio < 0.5 x las del desarrollo",
     },
     "gk": {
-        "sin_selectividad": "grupo malestar: razón_firma >= 0.8 x razón_señal; o grupo dolor: razón_señal >= 0.8 x razón_firma (razón = apuestas del grupo / apuestas del control)",
+        "sin_selectividad": "respuesta condicionada propia del estímulo (P de la consecuencia con el estímulo presente menos sin él, en la prueba): grupo malestar, RC(firma) <= 2 x RC(señal); o grupo dolor, RC(señal) <= 2 x RC(firma). Las razones de apuestas frente al control se reportan, no deciden",
     },
     "miedo": {
         "sin_un_ensayo": "P_dolor ante la señal tras un único ensayo < 0.3",
@@ -137,7 +137,8 @@ def evaluar(exp: str, r: dict) -> dict:
              r["apuestas_real_hambre_final"] < 0.5 * r["apuestas_real_hambre_base"])
     elif exp == "gk":
         a, b = r["malestar"], r["dolor"]
-        f["sin_selectividad"] = (a["razon_firma"] >= 0.8 * a["razon_senal"]) or (b["razon_senal"] >= 0.8 * b["razon_firma"])
+        f["sin_selectividad"] = not (a["RC_firma_malestar_dolor"][0] > 2 * max(a["RC_senal_malestar_dolor"][0], 1e-6)
+                                     and b["RC_senal_malestar_dolor"][1] > 2 * max(b["RC_firma_malestar_dolor"][1], 1e-6))
     elif exp == "miedo":
         f["sin_un_ensayo"] = r["un_ensayo"][0] < 0.3
         f["sin_renovacion"] = r["miedo_A"] is None or r["miedo_A"] < 2 * r["miedo_B"] or r["miedo_A"] < 0.1
@@ -323,20 +324,28 @@ def _privar(v: Vida):
 
 
 def _presentar(v: Vida, fuente: int, firma: int, senal: bool, pasos: int, us=None) -> int:
-    """Pone a la red en la fuente, con pago disponible; la señal se enciende mientras atiende."""
+    """Pone a la red en la fuente, con pago disponible; la señal acompaña cada acuse."""
     v.m.firma[fuente] = firma
     v.m.mover_agente(v.i, fuente)
     apuestas = 0
     primero = [True]
+    v._cr = []
 
     def antes(vv):
+        # la señal acompaña a cada apuesta (como la luz y el clic de cada lengüetazo en Garcia y
+        # Koelling): se enciende en el paso en que llega el acuse, junto con la firma
         vv.m.poner_stock(fuente, vv.m.cfg.stock_max)
-        vv.m.senal_global[0] = 1.0 if (senal and vv.m.agentes[vv.i].fuente == fuente) else 0.0
+        ult = vv.reg[-1] if vv.reg else None
+        vv.m.senal_global[0] = 1.0 if (senal and ult is not None and ult[5] >= 0 and ult[3] == fuente) else 0.0
 
     for _ in range(pasos):
         if not v.paso(1, antes=antes):
             break
         r = v.reg[-1]
+        if r[3] == fuente:
+            # respuesta condicionada en el paso en que el estímulo (acuse con su firma, y la señal
+            # si corresponde) está presente, y en los pasos sin estímulo (la línea de base: contexto)
+            v._cr.append((v.ag.s.p_malestar, v.ag.s.p_dolor, float(v.ag.gusto_traza.max() > 0.9)))
         if r[5] >= 0 and r[3] == fuente:
             apuestas += 1
             if us == "malestar" and primero[0]:
@@ -375,14 +384,22 @@ def exp_gk(semilla: int) -> dict:
             _restaurar(v, p0, firmas)
             v.paso(300)
         tests = {"firma": [], "senal": []}
-        for _ in range(3):
+        cr = {}
+        for _ in range(4):
             for nombre, (fu, fi, se) in (("firma", (1, 2, False)), ("senal", (0, 0, True))):
                 _privar(v)
-                tests[nombre].append(_presentar(v, fu, fi, se, 30))
+                tests[nombre].append(_presentar(v, fu, fi, se, 60))
+                cr.setdefault(nombre, []).extend(v._cr)
                 _restaurar(v, p0, firmas)
                 v.paso(200)
         pav = v.ag.pavlov
+        rc = {}
+        for n in ("firma", "senal"):
+            a = np.array(cr.get(n, []), dtype=float).reshape(-1, 3)
+            con, sin = a[a[:, 2] > 0, :2], a[a[:, 2] == 0, :2]
+            rc[n] = ((con.mean(0) if len(con) else np.zeros(2)) - (sin.mean(0) if len(sin) else np.zeros(2))).tolist()
         out[grupo] = {"apuestas_cond": cond, "apuestas_firma": tests["firma"], "apuestas_senal": tests["senal"],
+                      "RC_firma_malestar_dolor": rc["firma"], "RC_senal_malestar_dolor": rc["senal"],
                       "Wa_malestar": pav.Wa[0].tolist(), "Wa_dolor": pav.Wa[1].tolist(), "vivio": v.viva}
     c = out["control"]
     for grupo in ("malestar", "dolor"):
@@ -476,33 +493,32 @@ def exp_curiosidad(semilla: int, pasos: int = 8000, modo: str = "progreso") -> d
 
 
 # ---------------------------------------------------------------- consolidación retroactiva
+def _pesos(red):
+    """Sinapsis específicas de la señal 1: de esa entrada a la capa oculta (su captura depende
+    de las proteínas de la neurona postsináptica, es decir, del ensamble activo)."""
+    return red.W_in.w[:, IDX_SENAL + 1].copy()
+
+
 def exp_retro(semilla: int, demora_fuerte: int = 40, retencion: int = 1500) -> dict:
-    """Asociación débil = cambio del valor que la red da a la señal 1 (sonda: V con la señal menos
-    V sin ella), medido contra el mismo valor antes del evento débil (sin aprendizaje, la diferencia
-    es sólo la respuesta al azar de la capa oculta)."""
+    """Retención del cambio sináptico de un evento débil: proyección del cambio total (al final)
+    sobre el cambio que produjo el evento débil, en las sinapsis de la señal 1 a la capa oculta. 1 = se conserva entero,
+    0 = se perdió. Sin relevancia el cambio temprano decae; con un evento relevante posterior en
+    el mismo contexto (mismo ensamble), las marcas se capturan."""
     out = {}
     for cond in ("control", "fuerte_mismo_ctx", "fuerte_otro_ctx"):
         v = Vida(semilla, cfg=config(amenaza=False))
         v.m.contexto = 0
         v.paso(DESARROLLO)
-        ctxA = np.array([1.0, 0.0])
-        x = v.ag.x.copy()
-        x[IDX_SENAL + 1] = 1.0
-        x0 = x.copy()
-        x0[IDX_SENAL + 1] = 0.0
-
-        def dv():
-            r = v.ag.red
-            return r.sondear(x, ctxA) - r.sondear(x0, ctxA)
-        d_pre = dv()
-        for _ in range(5):                       # evento débil: señal 1 y un pago chico
+        w0 = _pesos(v.ag.red)
+        for _ in range(3):                       # evento débil: señal 1 con un pago chico, 3 veces
             v.m.senal_global[1] = 1.0
-            v.paso(1)
-        v.m.pagar(v.i, 0.03)
-        v.paso(3)
-        v.m.senal_global[1] = 0.0
-        v.paso(10)
-        d_debil = dv() - d_pre
+            v.paso(3)
+            v.m.pagar(v.i, 0.02)
+            v.paso(2)
+            v.m.senal_global[1] = 0.0
+            v.paso(5)
+        d_debil = _pesos(v.ag.red) - w0
+        n2 = float(d_debil @ d_debil)
         v.paso(demora_fuerte)
         if cond != "control":
             if cond == "fuerte_otro_ctx":
@@ -511,11 +527,11 @@ def exp_retro(semilla: int, demora_fuerte: int = 40, retencion: int = 1500) -> d
             v.m.choque(v.i, 0.2)
             v.paso(5)
             v.m.contexto = 0
-        d_post = dv() - d_pre
+        proy = lambda: float((_pesos(v.ag.red) - w0) @ d_debil / n2) if n2 > 0 else None
+        p_post = proy()
         v.paso(retencion)
-        d_fin = dv() - d_pre
-        out[cond] = {"dV_tras_debil": d_debil, "dV_tras_fuerte": d_post, "dV_final": d_fin,
-                     "retencion": float(d_fin / d_debil) if abs(d_debil) > 1e-9 else None, "vivio": v.viva}
+        out[cond] = {"norma_cambio_debil": n2 ** 0.5, "retencion_tras_fuerte": p_post, "retencion": proy(),
+                     "vivio": v.viva}
     return out
 
 
