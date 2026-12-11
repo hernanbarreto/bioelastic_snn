@@ -1,6 +1,6 @@
 {
  "base": "1f1680d36a92",
- "fecha": "2026-12-10 21:23:21",
+ "fecha": "2026-12-10 21:33:31",
  "ablaciones": {
   "eco": {
    "que": "regla de crédito de elección «eco» (EMITIR sin explicar se acredita al conocimiento)",
@@ -1205,7 +1205,56 @@
    "decision": "pendiente",
    "pruebas": {
     "rapido/thinker_bateria": {
-     "estado": "pendiente"
+     "estado": "no_empeora",
+     "semillas": 20,
+     "decide": [
+      {
+       "metrica": "transitiva_7",
+       "a": 0.9752380952380953,
+       "b": 0.9752380952380953,
+       "caida": 0.0,
+       "ruido": 0.01646675668324987,
+       "empeoro": false,
+       "mejoro": false
+      },
+      {
+       "metrica": "reversion_errores",
+       "a": 3.1333333333333333,
+       "b": 2.65,
+       "caida": -0.4833333333333332,
+       "ruido": 1.9267279781417994,
+       "empeoro": false,
+       "mejoro": false
+      }
+     ],
+     "cruza_piso": [],
+     "otras_marcadas": [],
+     "cinco_semillas": {
+      "estado": "no_empeora",
+      "semillas": 5,
+      "decide": [
+       {
+        "metrica": "transitiva_7",
+        "a": 0.9780952380952381,
+        "b": 0.9780952380952381,
+        "caida": 0.0,
+        "ruido": 0.012417528390862194,
+        "empeoro": false,
+        "mejoro": false
+       },
+       {
+        "metrica": "reversion_errores",
+        "a": 2.1333333333333333,
+        "b": 2.1333333333333337,
+        "caida": 4.4408920985006264e-17,
+        "ruido": 0.8366600265340756,
+        "empeoro": false,
+        "mejoro": false
+       }
+      ],
+      "cruza_piso": [],
+      "otras_marcadas": []
+     }
     },
     "rapido/mini_scan": {
      "estado": "pendiente"
@@ -1427,13 +1476,125 @@
   "arbitro_c2": {
    "que": "(medición, no ablación) c2 con el árbitro de depth2 (arbiter=0.01): ¿sirve un único default con árbitro?",
    "donde": "experiments/exp_continual.py:369-372",
-   "decision": "pendiente",
+   "decision": "se queda",
    "pruebas": {
     "rapido/olvido_CD": {
-     "estado": "pendiente"
+     "estado": "no_empeora",
+     "semillas": 5,
+     "decide": [
+      {
+       "metrica": "all",
+       "a": 0.834,
+       "b": 0.8470000000000001,
+       "caida": -0.013000000000000057,
+       "ruido": 0.007202430145443998,
+       "empeoro": false,
+       "mejoro": true
+      },
+      {
+       "metrica": "old",
+       "a": 0.853,
+       "b": 0.851,
+       "caida": 0.0019999999999999797,
+       "ruido": 0.016992645467966406,
+       "empeoro": false,
+       "mejoro": false
+      }
+     ],
+     "cruza_piso": [],
+     "otras_marcadas": [
+      {
+       "metrica": "new",
+       "a": 0.8150000000000001,
+       "b": 0.843,
+       "caida": -0.02799999999999998,
+       "ruido": 0.01992172181313651
+      }
+     ]
     },
     "rapido/olvido_chainF": {
-     "estado": "pendiente"
+     "estado": "empeora",
+     "semillas": 5,
+     "decide": [
+      {
+       "metrica": "all",
+       "a": 0.7736,
+       "b": 0.6868000000000001,
+       "caida": 0.08679999999999999,
+       "ruido": 0.01728583234906557,
+       "empeoro": true,
+       "mejoro": false
+      },
+      {
+       "metrica": "old",
+       "a": 0.778,
+       "b": 0.742,
+       "caida": 0.03599999999999999,
+       "ruido": 0.05761944116355175,
+       "empeoro": false,
+       "mejoro": false
+      }
+     ],
+     "cruza_piso": [
+      {
+       "metrica": "all",
+       "semilla": 0,
+       "a": 0.77,
+       "b": 0.6739999999999999,
+       "piso": 0.72
+      },
+      {
+       "metrica": "all",
+       "semilla": 1,
+       "a": 0.7459999999999999,
+       "b": 0.6839999999999999,
+       "piso": 0.72
+      },
+      {
+       "metrica": "all",
+       "semilla": 2,
+       "a": 0.792,
+       "b": 0.684,
+       "piso": 0.72
+      },
+      {
+       "metrica": "all",
+       "semilla": 3,
+       "a": 0.78,
+       "b": 0.708,
+       "piso": 0.72
+      },
+      {
+       "metrica": "all",
+       "semilla": 4,
+       "a": 0.7799999999999999,
+       "b": 0.684,
+       "piso": 0.72
+      },
+      {
+       "metrica": "old",
+       "semilla": 0,
+       "a": 0.73,
+       "b": 0.67,
+       "piso": 0.7
+      }
+     ],
+     "otras_marcadas": [
+      {
+       "metrica": "min",
+       "a": 0.518,
+       "b": 0.31,
+       "caida": 0.20800000000000002,
+       "ruido": 0.06300793600809344
+      },
+      {
+       "metrica": "drop",
+       "a": 0.0975,
+       "b": 0.24,
+       "caida": 0.1425,
+       "ruido": 0.022360679774997897
+      }
+     ]
     },
     "completo/split_cifar10_M200": {
      "estado": "pendiente"
