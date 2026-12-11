@@ -57,7 +57,33 @@ def main():
     cd = table({k: v for k, v in g.items() if v})
     print("CD, presupuesto completo (Δ contra A):"); show(cd, "A")
     print("CD (Δ contra B):"); show(cd, "B")
-    OUT.write_text(json.dumps(dict(CD=cd), indent=1))
+    res = dict(CD=cd)
+    r2 = rows("f2"); cal = rows("f2calchain")
+    g = {k: [r for r in r2 if r["variant"] == f"{k}(1/16)" and r.get("old") is not None and "chain" not in r["variant"]]
+         for k in "ABCDE"}
+    g = {k: [r for r in v if r["spec"].startswith("c2+top.replay=0.0625") or (k == "A" and r["spec"] == "c2+top.replay=0.125")]
+         for k, v in g.items()}
+    g["J"] = [r for r in cal if r["variant"] == "J(1/16) chainF"]
+    if all(g.values()):
+        t = table(g)
+        print("R2 chainF, presupuesto 1/16 (Δ contra A):"); show(t, "A")
+        print("R2 (Δ contra la pieza anterior):")
+        for a, b in (("B", "A"), ("C", "B"), ("D", "C"), ("E", "D")):
+            show({b + "->" + a: t[a], b: t[b]}, b) if False else None
+            d = [t[a]["slow_old_ciclo"][s] - t[b]["slow_old_ciclo"][s] for s in t[a]["seeds"]]
+            print(f"  {a} - {b}: " + ", ".join(f"{x:+.3f}" for x in d))
+        crit = {}
+        for k in "BCDE":
+            ok = []
+            for s in t["A"]["seeds"]:
+                A, J, S = (t[x]["slow_old_ciclo"][s] for x in ("A", "J", k))
+                ok.append(dict(seed=s, cierre=(S - A) / (J - A) if J != A else float("nan"), cumple=bool(S - A >= 0.3 * (J - A))))
+            allc = np.mean(list(t[k]["all_ciclo"].values())) >= np.mean(list(t["A"]["all_ciclo"].values())) - 0.01
+            crit[k] = dict(por_semilla=ok, all_ok=bool(allc), exito=bool(all(o["cumple"] for o in ok) and allc))
+            print(f"  criterio R2 {k}: " + ", ".join(f"s{o['seed']} cierre={o['cierre']:+.2f}" for o in ok) +
+                  f" all_ok={allc} -> {'CUMPLE' if crit[k]['exito'] else 'no cumple'}")
+        res["R2"] = dict(tabla=t, criterio=crit)
+    OUT.write_text(json.dumps(res, indent=1))
 
 
 if __name__ == "__main__":
