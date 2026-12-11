@@ -115,6 +115,74 @@ def _sin_fiab_simbolo():
     A.VARIANTES[A.DEFECTO] = v                         # gamma = 1: el posterior sin descontar la percepción
 
 
+
+def _arbitro_repaso():
+    """Variante A del árbitro único: arbiter=0.01 en toda red y beta aprende también en el repaso
+    (la corrección de _calibrate): sobre el recuerdo reactivado, los votantes que se pueden evaluar
+    (proyección, el almacén sin ese recuerdo y los lectores locales) con la clase repasada."""
+    import numpy as np
+    from bioelastic.cortex import Cortex
+    _cortex(arbiter=0.01)
+    orig = Cortex._replay_pattern
+
+    def replay_pattern(self, x, c, space, mem=None, j=-1):
+        if self.arbiter > 0.0 and self.beta is not None and mem is not None and j >= 0 and mem.ep is not None:
+            r = self._reactivate(x, space)
+            if r is not None:
+                idx, h, codes = r
+                H = len(self.heads)
+                ev = [(self.heads.index(mem), self._recall_others(mem, j, x), mem.readout.temperature),
+                      (H, self.proj.potentials(idx, h), self.proj.temperature)]
+                k = H + 1
+                for a, X in zip(self.areas, codes):
+                    z = a.potentials(X)
+                    if z is not None:
+                        ev.append((k, z, a.clf.temperature)); k += 1
+                ev = [e for e in ev if e[0] < len(self.beta)]
+                L = np.stack([np.asarray(z, dtype=np.float64) / float(T) for _, z, T in ev])
+                L = L - L.max(axis=1, keepdims=True)
+                L = L - np.log(np.exp(L).sum(axis=1, keepdims=True))
+                b = np.array([self.beta[i] for i, _, _ in ev], dtype=np.float64)
+                V = b @ L; e = np.exp(V - V.max()); pj = e / e.sum()
+                g = L[:, int(c)] - L @ pj
+                for (i, _, _), gi in zip(ev, g):
+                    self.beta[i] = max(float(self.beta[i]) + self.arbiter * float(gi), 0.0)
+        return orig(self, x, c, space, mem, j)
+    Cortex._replay_pattern = replay_pattern
+
+
+def _arbitro_logp():
+    """Variante B: sin árbitro en toda red (arbiter=0) y la decisión combina log-probabilidades
+    de cada votante pesadas por la fiabilidad de _calibrate (V = sum w_i log softmax(z_i / T_i));
+    la creencia sale de V con temperatura 1, como con el árbitro."""
+    import numpy as np
+    from bioelastic.cortex import Cortex
+    _cortex(arbiter=0.0)
+    orig_f, orig_p = Cortex.forward, Cortex._p
+
+    def forward(self, x, explore=False):
+        pred = orig_f(self, x, explore=False)
+        if self.arbiter <= 0.0 and len(self._votes_last) > 1 and self.recall == "off" and self.homeostasis <= 0.0:
+            w = self._w if self._w is not None else np.ones(len(self._votes_last), dtype=np.float32)
+            V = np.zeros(self.C, dtype=np.float64)
+            for wi, (z, T) in zip(w, self._votes_last):
+                a = np.asarray(z, dtype=np.float64) / float(T); a = a - a.max()
+                V += float(wi) * (a - np.log(np.exp(a).sum()))
+            self._V = V.astype(np.float32); self._logp = True
+            pred = int(np.argmax(self._V))
+        else:
+            self._logp = False
+        if explore:
+            pred = int(self.rng.choice(self.C, p=self._p()))
+        self.pred = pred
+        return pred
+
+    def _p(self):
+        if getattr(self, "_logp", False):
+            e = np.exp(self._V - self._V.max()); return e / e.sum()
+        return orig_p(self)
+    Cortex.forward = forward; Cortex.predict = forward; Cortex._p = _p
+
 def _cortex(**kw):
     from bioelastic.cortex import Cortex
     _forzar(Cortex, **kw)
@@ -197,6 +265,14 @@ ABLACIONES = {
     "arbitro_c2": ("(medición, no ablación) c2 con el árbitro de depth2 (arbiter=0.01): ¿sirve un único default "
                    "con árbitro?", "experiments/exp_continual.py:369-372", lambda: _cortex(arbiter=0.01),
                    ["olvido_CD", "olvido_chainF"], ["split_cifar10_M200"]),
+    "arbitro_unico_repaso": ("(medición) un único default: arbiter=0.01 en toda red y beta aprende también en el repaso",
+                             "bioelastic/cortex.py:516-523, 1066-1071, 1472-1490", _arbitro_repaso,
+                             ["sin_etiquetas", "suma_mnist_3000", "olvido_CD", "olvido_chainF", "vision_fashion",
+                              "anclas_L3_k3"], ["split_cifar10_M200"]),
+    "arbitro_unico_logp": ("(medición) un único default: arbiter=0 en toda red y la decisión en log-probabilidades "
+                           "pesadas por _calibrate", "bioelastic/cortex.py:509-527, 709-712", _arbitro_logp,
+                           ["sin_etiquetas", "suma_mnist_3000", "olvido_CD", "olvido_chainF", "vision_fashion",
+                            "anclas_L3_k3"], ["split_cifar10_M200"]),
     "equiparticion": ("prior de equipartición en L3 (posterior.Equipartition)", "bioelastic/posterior.py:713-740",
                       _sin_equiparticion, ["anclas_L3_k3"], []),
     "prev_io": ("respuesta y recompensa previas como entrada (prev_io)", "bioelastic/thinker.py:666-668, 706, 1222-1242",
@@ -224,7 +300,7 @@ ABLACIONES = {
     "traj": ("imitación de la trayectoria entera en lo serial (serial traj=True)", "bioelastic/thinker.py:629-631, 786-790, 1016",
              _sin_traj, SER, []),
 }
-EXTRA = {"arbitro_c2"}                            # se corren a pedido (--ablaciones), no en la tanda
+EXTRA = {"arbitro_c2", "arbitro_unico_repaso", "arbitro_unico_logp"}                            # se corren a pedido (--ablaciones), no en la tanda
 ORDEN = [n for n in ABLACIONES if n not in EXTRA]
 
 
