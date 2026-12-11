@@ -1,0 +1,11 @@
+{
+ "prefijo": "f3c",
+ "experimento": "retro",
+ "cambio": "s\u00f3lo la LTP hebbiana marca; la normalizaci\u00f3n de Oja no (diagn\u00f3stico: en las semillas 1, 3 y 10 de f3b la retenci\u00f3n negativa ven\u00eda de marcas hebbianas capturadas: -0.95, -1.59, -1.01)",
+ "semillas": "0 en adelante hasta 8 o m\u00e1s evaluables (todas las condiciones vivas)",
+ "reglas_de_fracaso": {
+  "sin_consolidacion": "retenci\u00f3n(evento fuerte, mismo contexto) - retenci\u00f3n(control sin evento fuerte) < 0.1",
+  "sin_especificidad_de_contexto": "retenci\u00f3n(evento fuerte, mismo contexto) - retenci\u00f3n(evento fuerte, otro contexto) < 0.1"
+ },
+ "regla_final": "por semilla evaluable, 'retiene' si retenci\u00f3n(fuerte, mismo contexto) > 0 y retenci\u00f3n(fuerte, mismo contexto) - retenci\u00f3n(control) >= 0.1; si 'retiene' no ocurre en m\u00e1s de la mitad de las evaluables, el marcado y captura se borra del aprendiz y va al registro negativo"
+}

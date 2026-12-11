@@ -541,6 +541,7 @@ def exp_retro(semilla: int, demora_fuerte: int = 40, retencion: int = 1500) -> d
         v.m.contexto = 0
         v.paso(DESARROLLO)
         w0, l0 = _pesos(v.ag.red), _pesos(v.ag.red, "tardio")
+        c3_0, ch_0 = _pesos(v.ag.red, "capt_3f"), _pesos(v.ag.red, "capt_h")
         for _ in range(3):                       # evento débil: señal 1 con un pago chico, 3 veces
             v.m.senal_global[1] = 1.0
             v.paso(3)
@@ -561,8 +562,13 @@ def exp_retro(semilla: int, demora_fuerte: int = 40, retencion: int = 1500) -> d
             v.m.contexto = 0
         v.paso(retencion)
         ret = float((_pesos(v.ag.red, "tardio") - l0) @ d_debil / n2) if n2 > 0 else None
+        # de dónde viene lo capturado (desde antes del evento débil): marcas de tres factores o
+        # marcas hebbianas (Oja), proyectado sobre la huella débil
+        c3 = float((_pesos(v.ag.red, "capt_3f") - c3_0) @ d_debil / n2) if n2 > 0 else None
+        ch = float((_pesos(v.ag.red, "capt_h") - ch_0) @ d_debil / n2) if n2 > 0 else None
         tot = float((_pesos(v.ag.red) - w0) @ d_debil / n2) if n2 > 0 else None
         out[cond] = {"norma_cambio_debil": n2 ** 0.5, "tardio_tras_debil": l_debil, "retencion": ret,
+                     "captura_tres_factores": c3, "captura_hebbiana": ch,
                      "retencion_peso_total": tot, "vivio": v.viva}
     return out
 
@@ -684,6 +690,13 @@ def main():
     sem = tuple(int(x) for x in a.semillas.split(","))
     if a.cmd == "fase1":
         fase1(sem)
+    elif a.cmd == "criterios_c":
+        _guardar("criterios_fase3c", {
+            "prefijo": "f3c", "experimento": "retro",
+            "cambio": "sólo la LTP hebbiana marca; la normalización de Oja no (diagnóstico: en las semillas 1, 3 y 10 de f3b la retención negativa venía de marcas hebbianas capturadas: -0.95, -1.59, -1.01)",
+            "semillas": "0 en adelante hasta 8 o más evaluables (todas las condiciones vivas)",
+            "reglas_de_fracaso": CRITERIOS["retro"],
+            "regla_final": "por semilla evaluable, 'retiene' si retención(fuerte, mismo contexto) > 0 y retención(fuerte, mismo contexto) - retención(control) >= 0.1; si 'retiene' no ocurre en más de la mitad de las evaluables, el marcado y captura se borra del aprendiz y va al registro negativo"})
     elif a.cmd == "criterios_b":
         _guardar("criterios_fase3b", {"semillas_finales": [0, 1, 2, 3, 4], "semillas_piloto": "100+",
                                       "prefijo": "f3b", "reglas_de_fracaso": CRITERIOS, "cambios": CAMBIOS_B})

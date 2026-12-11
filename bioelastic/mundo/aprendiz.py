@@ -54,14 +54,17 @@ class _Plastica:
     """Matriz de pesos con parte temprana, tardía, marca y elegibilidad. `w` = tardío + temprano
     se mantiene al día en cada cambio."""
 
-    __slots__ = ("tardio", "temprano", "marca", "eleg", "w")
+    __slots__ = ("tardio", "temprano", "marca", "eleg", "w", "marca_h", "capt_3f", "capt_h")
 
     def __init__(self, w0: np.ndarray):
         self.tardio = w0.copy()
         self.temprano = np.zeros_like(w0)
-        self.marca = np.zeros_like(w0)
+        self.marca = np.zeros_like(w0)       # marca de cambios de tres factores
+        self.marca_h = np.zeros_like(w0)     # marca de cambios hebbianos (Oja)
         self.eleg = np.zeros_like(w0)
         self.w = w0.copy()
+        self.capt_3f = np.zeros_like(w0)     # contabilidad: lo capturado según el origen de la marca
+        self.capt_h = np.zeros_like(w0)
 
 
 class AprendizLIF(AprendizTresFactores):
@@ -198,12 +201,16 @@ class AprendizLIF(AprendizTresFactores):
                 M = self.W_in
                 wa = M.w[act]
                 y = wa @ self.xn
-                d = g.hebb * 10.0 * (self.xn[None, :] - y[:, None] * wa)
+                ltp = g.hebb * 10.0 * np.broadcast_to(self.xn, wa.shape)     # término hebbiano: LTP
+                norma = -g.hebb * 10.0 * y[:, None] * wa                     # normalización de Oja
+                d = ltp + norma
                 m = np.abs(d) >= self.resolucion
                 d *= m
-                M.temprano[act] += d          # la LTP hebbiana también marca (con su huella)
+                M.temprano[act] += d
                 M.w[act] += d
-                M.marca[act] += d
+                # sólo la LTP marca; la normalización mantiene la norma, no es una huella (sin esto
+                # la proteína ambiental capturaba el olvido: retención negativa, semillas 1, 3 y 10)
+                M.marca_h[act] += ltp * m
                 self._syn += int(m.sum())
         return a
 
@@ -224,10 +231,15 @@ class AprendizLIF(AprendizTresFactores):
         q_in = self.prp[self.n_entrada:, None]          # oculta: PRP de la neurona postsináptica
         for M, q in ((self.w_c, q_out), (self.W_a, q_out), (self.W_in, q_in)):
             if kap > 0:
-                tr = kap * q * M.marca                     # se captura la huella marcada
-                M.tardio += tr
-                M.temprano -= tr
-                M.marca -= tr
+                t3 = kap * q * M.marca                     # se captura la huella marcada
+                th = kap * q * M.marca_h
+                M.tardio += t3 + th
+                M.temprano -= t3 + th
+                M.marca -= t3
+                M.marca_h -= th
+                M.capt_3f += t3
+                M.capt_h += th
+            M.marca_h *= dm
             M.w -= M.temprano * (1.0 - de)
             M.temprano *= de
             M.marca *= dm
