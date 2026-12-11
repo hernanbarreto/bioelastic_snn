@@ -69,7 +69,7 @@ class _Net(C.Structure):
                 ("r_lo", C.c_float), ("rate_in", C.c_float), ("eta", FP),
                 ("eta_s", C.c_float), ("eta_pv", C.c_float), ("eta_ip", C.c_float),
                 ("eta_y", C.c_float), ("decay", C.c_float), ("rho", FP),
-                ("pv_gain", C.c_float), ("e_max", C.c_float), ("g_soma", C.c_float), ("eta_a", C.c_float), ("noise", C.c_float), ("fb_learn", C.c_int), ("stp", C.c_int), ("learn_from", C.c_int),
+                ("pv_gain", C.c_float), ("e_max", C.c_float), ("g_soma", C.c_float), ("eta_a", C.c_float), ("noise", C.c_float), ("fb_learn", C.c_int), ("graded", C.c_int), ("gnorm", C.c_int), ("eta_v", C.c_float), ("avar", FPP), ("stp", C.c_int), ("learn_from", C.c_int),
                 ("rng", C.c_uint64 * 2)]
 
 
@@ -108,6 +108,9 @@ class Params:
     y0: float = 0.5             # escala inicial de Y
     bias0: float = 0.06
     stp: int = 1                # 1: STD adelante / STF atrás (demultiplexado); 0: sin STP
+    graded: int = 0             # 0: ráfaga sí/no; K: meseta graduada con hasta K spikes extra
+    gnorm: int = 0              # 1: apical normalizado por su desvío propio
+    eta_v: float = 1e-3
     pop: int = 1                # neuronas por unidad (ensamble)
     noise: float = 0.0          # ruido de membrana por ms (desvío), independiente por neurona
 
@@ -139,6 +142,7 @@ class DendriticNet:
         self.wpv = [np.zeros(sizes[0], f32)] + [np.full(sizes[l], 1.0, f32) for l in range(1, L + 1)]
         mk = lambda: [np.zeros(s, f32) for s in sizes]
         self.abias = mk()
+        self.avar = [np.ones(n, f32) for n in sizes]
         self.v, self.u, self.thr, self.xpre, self.erate = mk(), mk(), mk(), mk(), mk()
         self.cnt_e, self.cnt_b = mk(), mk()
         self.refr = [np.zeros(s, np.int32) for s in sizes]
@@ -181,6 +185,8 @@ class DendriticNet:
         s.eta = self.eta.ctypes.data_as(FP); s.rho = self.rho.ctypes.data_as(FP)
         s.fb_learn = int(p.fb_learn)
         s.stp = int(p.stp)
+        s.graded = int(p.graded); s.gnorm = int(p.gnorm); s.eta_v = p.eta_v
+        s.avar = P("av", self.avar)
         s.learn_from = self.L if reservoir else plastic_from
 
     def record(self, on: bool = True):
@@ -217,5 +223,7 @@ class DendriticNet:
         return [self.unit_counts(l)[0] for l in range(1, self.L + 1)]
 
     def spikes(self):
-        """Spikes emitidos en la última presentación (una ráfaga = 2 spikes)."""
-        return float(sum(e.sum() + b.sum() for e, b in zip(self.cnt_e[1:], self.cnt_b[1:])))
+        """Spikes emitidos en la última presentación (evento + spikes extra de la ráfaga:
+        1 en la binaria, K b en la graduada)."""
+        K = max(int(self.p.graded), 1)
+        return float(sum(e.sum() + K * b.sum() for e, b in zip(self.cnt_e[1:], self.cnt_b[1:])))

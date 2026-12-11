@@ -57,8 +57,9 @@ def test_plasticity_sign(c, label, sign):
     assert np.all(dW[:, ~active] == 0)             # postsinápticas sin evento no cambian
 
 
-@pytest.mark.parametrize("fb_learn", [False, True])
-def test_updates_are_local_by_construction(fb_learn):
+@pytest.mark.parametrize("fb_learn,extra", [(False, {}), (True, {}),
+                                             (False, dict(graded=4, gnorm=1))])
+def test_updates_are_local_by_construction(fb_learn, extra):
     """Cada cambio de peso se reconstruye exactamente con señales de sus dos extremos.
 
     W_l: traza presináptica (capa l-1) y evento/ráfaga postsináptico (capa l).
@@ -66,7 +67,7 @@ def test_updates_are_local_by_construction(fb_learn):
     Y_l: evento/ráfaga presináptico (capa l+1) y traza postsináptica (capa l).
     La etiqueta, los pesos de otras capas y los errores de arriba no aparecen en la cuenta.
     """
-    p = Params(fb_learn=fb_learn, T=30, lam=0.05, eta_s=1e-2)
+    p = Params(fb_learn=fb_learn, T=30, lam=0.05, eta_s=1e-2, **extra)
     net = DendriticNet([12, 16, 14, 6], 3, p, seed=3)
     rng = np.random.default_rng(0)
     for _ in range(5):                               # estado no trivial
@@ -148,3 +149,16 @@ def test_population_neurons_are_not_clones():
     net.step(np.ones(20, np.float32), -1, learn=False)
     e = net.cnt_e[1].reshape(5, 4)
     assert np.any(e.std(1) > 0)
+
+
+def test_graded_burst_size_and_coincidence():
+    K = 4
+    net, x = _single(c=4.0, alpha=3.0, graded=K)
+    net.record(True)
+    net.step(x, -1, learn=False)
+    b = net.rec["b"][1][net.rec["e"][1] > 0]
+    assert b.size > 0 and np.allclose(b * K, np.round(b * K)) and b.min() >= 0 and b.max() <= 1
+    assert set(np.unique(b).tolist()) - {0.0, 1.0}     # graduada, no sí/no
+    net, x = _single(c=0.0, graded=K)                  # sin apical: tamaño 0 siempre
+    net.step(x, -1, learn=False)
+    assert net.cnt_e[1].sum() > 0 and net.cnt_b[1].sum() == 0

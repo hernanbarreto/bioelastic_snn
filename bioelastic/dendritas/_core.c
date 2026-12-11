@@ -10,6 +10,10 @@
  * suma las contribuciones de las neuronas del ensamble divididas por m[l] (promedio).
  * Con m = 1 es una red de neuronas sueltas.
  *
+ *   Meseta graduada (graded = K): el tamaño de la ráfaga es K p redondeado al azar (0..K spikes
+ *   extra), en lugar de una ráfaga sí/no; la regla y el feedback usan ese tamaño en [0, 1].
+ *   gnorm: el apical se divide por su desvío propio (control de ganancia local por neurona).
+ *
  *   evento   cruce de umbral del soma (spike aislado o primer spike de una ráfaga)
  *   ráfaga   evento que coincide con el apical despolarizado (meseta de Ca, Larkum 2013):
  *            p = 0 si u <= 0, si no p = sigmoide(alpha h (u - c - a) + logit(pb))
@@ -64,6 +68,10 @@ typedef struct {
     const float *rho;
     float pv_gain, e_max, g_soma, eta_a, noise;
     int fb_learn;
+    int graded;         /* 0: ráfaga sí/no; K > 0: meseta graduada, 0..K spikes extra */
+    int gnorm;          /* 1: el apical se divide por su desvío propio (ganancia por neurona) */
+    float eta_v;
+    float **avar;
     int stp;            /* 1: demultiplexado ideal por STD/STF; 0: sin plasticidad de corto plazo */
     int learn_from;
     uint64_t rng[2];
@@ -86,12 +94,13 @@ static inline float sigm(float x) { return 1.0f / (1.0f + expf(-x)); }
 int run(Net *N, const float *x, int label, int classes, int learn) {
     const int L = N->L;
     static int ev[MAXL][MAXN], ne[MAXL];
-    static unsigned char isb[MAXL][MAXN];
+    static float isb[MAXL][MAXN];   /* tamaño de la ráfaga en [0, 1] (binaria: 0 o 1) */
     static float Iu[MAXN], Au[MAXN], xb[MAXL][MAXN];
     const float dm = expf(-1.0f / N->tau_m), dp = expf(-1.0f / N->tau_pre);
     const float da = expf(-1.0f / N->tau_a), de = expf(-1.0f / N->tau_e);
     const float dth = expf(-1.0f / N->tau_thr);
     const float lpb = logf(N->pb / (1.0f - N->pb));
+    const float Kx = N->graded > 0 ? (float)N->graded : 1.f;   /* spikes extra de una ráfaga plena */
     if (L >= MAXL) return -1;
     for (int l = 0; l <= L; l++) {
         if (N->n[l] > MAXN) return -2;
@@ -121,7 +130,7 @@ int run(Net *N, const float *x, int label, int classes, int learn) {
             for (int q = 0; q < ne[l - 1]; q++) {           /* sinapsis por eventos */
                 const float *w = WT + (size_t)(ev[l - 1][q] / mp) * U;
                 /* sin STD la ráfaga entra como sus 2 spikes */
-                const float k = (!N->stp && isb[l - 1][ev[l - 1][q]]) ? 2.f : 1.f;
+                const float k = N->stp ? 1.f : 1.f + Kx * isb[l - 1][ev[l - 1][q]];
                 for (int v = 0; v < U; v++) Iu[v] += k * w[v];
             }
             float pv = 0.f;                                  /* PV: actividad de la capa */
@@ -144,8 +153,19 @@ int run(Net *N, const float *x, int label, int classes, int learn) {
                     float h = (N->e_max > 0.f) ? 1.f - N->erate[l][i] / N->e_max : 1.f;
                     if (h < 0.f) h = 0.f;
                     float p = 0.f;
-                    if (u[i] > 0.f) p = sigm(N->alpha * h * (u[i] - N->c - N->abias[l][i]) + lpb);
-                    unsigned char b = (p > 0.f && unif(N->rng) < p);
+                    if (u[i] > 0.f) {
+                        float z = u[i] - N->c - N->abias[l][i];
+                        if (N->gnorm && l < L) {        /* ganancia apical normalizada */
+                            N->avar[l][i] += N->eta_v * (z * z - N->avar[l][i]);
+                            z /= sqrtf(N->avar[l][i] + 1e-3f);
+                        }
+                        p = sigm(N->alpha * h * z + lpb);
+                    }
+                    float b;
+                    if (N->graded > 0) {             /* meseta graduada: K spikes extra a lo sumo */
+                        float kp = N->graded * p, f = floorf(kp);
+                        b = (f + (unif(N->rng) < kp - f ? 1.f : 0.f)) / N->graded;
+                    } else b = (p > 0.f && unif(N->rng) < p) ? 1.f : 0.f;
                     ev[l][ne[l]++] = i; isb[l][i] = b;
                     N->cnt_e[l][i] += 1.f; N->cnt_b[l][i] += b;
                 }
@@ -170,7 +190,7 @@ int run(Net *N, const float *x, int label, int classes, int learn) {
                 const float *s = N->ST[l] + (size_t)w * U;
                 for (int v = 0; v < U; v++) Au[v] -= s[v];
                 /* con STF sólo pasa la ráfaga; sin STP pasan todos los spikes (ráfaga = 2) */
-                const float kb = N->stp ? (isb[l + 1][k] ? 1.f : 0.f) : (isb[l + 1][k] ? 2.f : 1.f);
+                const float kb = N->stp ? isb[l + 1][k] : 1.f + Kx * isb[l + 1][k];
                 if (kb > 0.f) {
                     const float *y = N->YT[l] + (size_t)w * U;
                     for (int v = 0; v < U; v++) Au[v] += kb * y[v];
@@ -216,7 +236,7 @@ int run(Net *N, const float *x, int label, int classes, int learn) {
             const float *xp = xb[l - 1];
             for (int q = 0; q < ne[l]; q++) {
                 const int i = ev[l][q], v = i / ml;
-                const float d = N->eta[l] * ((isb[l][i] ? 1.f : 0.f) - N->pb - N->lam) / ml;
+                const float d = N->eta[l] * (isb[l][i] - N->pb - N->lam) / ml;
                 for (int j = 0; j < Up; j++) WT[(size_t)j * U + v] += d * xp[j];
                 if (N->decay > 0.f)
                     for (int j = 0; j < Up; j++) WT[(size_t)j * U + v] *= (1.f - N->decay / ml);
@@ -240,7 +260,7 @@ int run(Net *N, const float *x, int label, int classes, int learn) {
             const float *xu = xb[l + 1];
             for (int q = 0; q < ne[l]; q++) {
                 const int i = ev[l][q], v = i / ml;
-                const float db = (isb[l][i] ? 1.f : 0.f) - N->pb;
+                const float db = isb[l][i] - N->pb;
                 const float d = N->eta_s * db / ml;
                 for (int k = 0; k < Uu; k++) N->ST[l][(size_t)k * U + v] += d * xu[k];
                 N->abias[l][i] += N->eta_a * db;
@@ -251,7 +271,7 @@ int run(Net *N, const float *x, int label, int classes, int learn) {
                     const int k = ev[l + 1][q], w = k / mu;
                     /* sinapsis de feedback w -> apical v: señal presináptica (ráfaga o no de k)
                        por traza postsináptica de v: el mismo producto que la sinapsis v -> w */
-                    const float d = N->eta_y * ((isb[l + 1][k] ? 1.f : 0.f) - N->pb - N->lam) / mu;
+                    const float d = N->eta_y * (isb[l + 1][k] - N->pb - N->lam) / mu;
                     float *y = N->YT[l] + (size_t)w * U;
                     for (int v = 0; v < U; v++) y[v] = y[v] * (1.f - N->decay / mu) + d * xp[v];
                 }
