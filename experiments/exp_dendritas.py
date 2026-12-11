@@ -169,7 +169,7 @@ def build(model, depth, H, seed, kw, n_in=784, classes=10):
         hid = [H * depth] if model == "spk_wide" else [H] * depth
         return DendriticNet([n_in] + hid + [classes * OUT_PER_CLASS], classes, p, seed=seed,
                             reservoir=model != "spk")
-    mode = {"rate": "burst", "rate_res": "fixed", "bp": "bp", "rate_kp": "burst"}[model]
+    mode = {"rate": "burst", "rate_res": "fixed", "bp": "bp", "rate_kp": "burst", "fa": "fa"}[model]
     if model == "rate_kp":
         kw = dict(dict(fb="kp", decay=1e-3), **kw)
     return RateNet([n_in] + [H] * depth + [classes], mode=mode, seed=seed, **kw)

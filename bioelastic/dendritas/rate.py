@@ -8,10 +8,13 @@ lo que falla acá también es la regla (o el alineamiento del feedback).
   oculta: u_l - c = Y_l (b_{l+1} - pb e_{l+1}),  p_l = sigmoide(alpha h_l (u_l - c) + logit pb)
   regla:  dW_l = eta (p_l - pb) e_l  e_{l-1}^T      (ráfagas menos pb por eventos)
 
+Y ~ N(0, y0^2 / n_l), la escala de W_{l+1}^T. Con alpha pb (1 - pb) = 1 la regla tiene, en su
+régimen lineal, la misma escala que el gradiente (ganancia unitaria).
 h_l es la ganancia apical. gate="fp": h = gain (1 - e), el SST local que deriva el apical
 según la tasa propia (así e h = f'); gate="e": h = 1 (sin ese SST).
 
 mode="bp": la misma arquitectura con el gradiente exacto del error cuadrático (referencia).
+mode="fa": el límite lineal (alineamiento de feedback con compuerta f').
 mode="fixed": sólo aprende la salida (reservorio al azar).
 fb="kp": Y aprende con el mismo producto local que W (Kolen-Pollack) y ambos decaen.
 """
@@ -25,7 +28,7 @@ def _sig(x):
 
 
 class RateNet:
-    def __init__(self, sizes, mode="burst", eta=0.05, alpha=1.0, g=4.0, pb=0.3, y0=0.5,
+    def __init__(self, sizes, mode="burst", eta=0.05, alpha=4.76, g=1.0, pb=0.3, y0=1.0,
                  seed=0, gain=4.0, gate="fp", fb="random", decay=0.0, eta_layers=None):
         rng = np.random.default_rng(seed)
         self.sizes, self.mode, self.eta, self.alpha, self.g, self.pb = sizes, mode, eta, alpha, g, pb
@@ -35,7 +38,7 @@ class RateNet:
         self.W = [None] + [(rng.standard_normal((sizes[l], sizes[l - 1])) / np.sqrt(sizes[l - 1])).astype(f32)
                            for l in range(1, L + 1)]
         self.b = [None] + [np.zeros(sizes[l], f32) for l in range(1, L + 1)]
-        self.Y = [None] + [(rng.standard_normal((sizes[l], sizes[l + 1])) * y0).astype(f32)
+        self.Y = [None] + [(rng.standard_normal((sizes[l], sizes[l + 1])) * y0 / np.sqrt(sizes[l])).astype(f32)
                            for l in range(1, L)]
         self.lpb = np.log(pb / (1 - pb))
         self.eta_l = eta_layers or [1.0] * (L + 1)
@@ -61,8 +64,13 @@ class RateNet:
             d[L] = (target - e[L]) * fp(e[L])
             for l in range(L - 1, 0, -1):
                 d[l] = (self.W[l + 1].T @ d[l + 1]) * fp(e[l])
+        elif self.mode == "fa":                  # límite lineal de la regla: alineamiento de feedback
+            d[L] = (target - e[L]) * fp(e[L])
+            for l in range(L - 1, 0, -1):
+                d[l] = (self.Y[l] @ d[l + 1]) * fp(e[l])
         else:
-            p = _sig(self.alpha * self.g * (target - e[L]) + self.lpb)
+            h = self.gain * (1 - e[L]) if self.gate == "fp" else 1.0
+            p = _sig(self.alpha * h * self.g * (target - e[L]) + self.lpb)
             d[L] = (p - self.pb) * e[L]
             for l in range(L - 1, 0, -1):
                 h = self.gain * (1 - e[l]) if self.gate == "fp" else 1.0
@@ -75,7 +83,7 @@ class RateNet:
                 self.W[l] *= (1 - eta * self.decay)
             self.W[l] += eta * np.outer(d[l], e[l - 1])
             self.b[l] += eta * d[l]
-            if self.fb == "kp" and l > 1 and self.mode == "burst":
+            if self.fb == "kp" and l > 1 and self.mode in ("burst", "fa"):
                 if self.decay:
                     self.Y[l - 1] *= (1 - eta * self.decay)
                 self.Y[l - 1] += eta * np.outer(e[l - 1], d[l])
