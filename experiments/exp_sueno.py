@@ -422,7 +422,8 @@ def with_cue(img: np.ndarray, k: int, strength: float = 0.5) -> np.ndarray:
     return x
 
 
-def wagner_seed(seed: int, data, n_train: int = 1500, offline: int = 500) -> list:
+def wagner_seed(seed: int, data, n_train: int = 1500, offline: int = 500, strength: float = 0.5,
+                pre_only: bool = False) -> list:
     """Entrenamiento con imagen + clave (la clave nunca se enseña sola); antes y después del
     período fuera de línea se mide el acierto del sistema lento (y de la red) con la clave
     sola (imagen en blanco): adopción del atajo = acierto >= 0.75 (azar 0.25). El período
@@ -439,9 +440,9 @@ def wagner_seed(seed: int, data, n_train: int = 1500, offline: int = 500) -> lis
     for t in range(n_train):
         k = int(rng.integers(4)); c = W_CLASSES[k]
         img = pools[c][int(rng.integers(len(pools[c])))].astype(np.float32) / 255
-        net.forward(enc(with_cue(img, k))); net.teach(c)
+        net.forward(enc(with_cue(img, k, strength))); net.teach(c)
     blank = np.zeros((28, 28), dtype=np.float32)
-    probes = [(enc(with_cue(blank, k)), W_CLASSES[k]) for k in range(4)]
+    probes = [(enc(with_cue(blank, k, strength)), W_CLASSES[k]) for k in range(4)]
     imgs = [(enc(test[c][i].astype(np.float32) / 255), c) for c in W_CLASSES
             for i in rng.choice(len(test[c]), 25, replace=False)]
 
@@ -454,6 +455,8 @@ def wagner_seed(seed: int, data, n_train: int = 1500, offline: int = 500) -> lis
         return slow / 4, full / 4, float(acc)
 
     pre = measure_net(net)
+    if pre_only:
+        return [dict(seed=seed, strength=strength, pre_slow=pre[0], pre_full=pre[1], pre_img=pre[2])]
     rows = []
     conds = {"despierto": None, "B": {}, "C": dict(sleep_scale=0.5, sleep_prune=0.01),
              "D": dict(sleep_scale=0.5, sleep_prune=0.01, sleep_focus="priority"),
@@ -474,11 +477,36 @@ def wagner_seed(seed: int, data, n_train: int = 1500, offline: int = 500) -> lis
     return rows
 
 
+W_STRENGTHS = (0.3, 0.2, 0.1, 0.05)
+
+
+def phase_wcal(a, data):
+    """Calibración de la clave (sin período fuera de línea, semillas 100-104 que no se usan
+    después): la intensidad más grande de W_STRENGTHS con acierto medio del lento con la clave
+    sola <= 0.5 antes de dormir (conocimiento implícito posible, sin adopción)."""
+    D = K.split_data(data)["val"]
+    rows, chosen = [], None
+    for st in W_STRENGTHS:
+        rs = []
+        for seed in (100, 101, 102, 103, 104):
+            rs += cached(dict(b="wcal", seed=seed, strength=st, v=1),
+                         lambda: wagner_seed(seed, D, strength=st, pre_only=True))
+        m = float(np.mean([r["pre_slow"] for r in rs]))
+        print(f"[wcal] clave {st}: lento con la clave sola {m:.3f} " +
+              str([r["pre_slow"] for r in rs]), flush=True)
+        rows += rs
+        if chosen is None and m <= 0.5:
+            chosen = st
+    save("wcal", dict(phase="wcal", rows=rows, chosen=chosen))
+
+
 def phase_w(a, data):
     D = K.split_data(data)["val"]
     rows = []
+    st = a.strength
     for seed in a.seeds:
-        rs = cached(dict(b="wagner", seed=seed, v=1), lambda: wagner_seed(seed, D))
+        key = dict(b="wagner", seed=seed, v=1) if st == 0.5 else dict(b="wagner", seed=seed, v=1, strength=st)
+        rs = cached(key, lambda: wagner_seed(seed, D, strength=st))
         rows += rs
         print(f"[w] s{seed}: " + " ".join(f"{r['cond']}:{r['pre_slow']:.2f}->{r['post_slow']:.2f}" for r in rs)
               + f" img={rs[0]['pre_img']:.2f}", flush=True)
@@ -490,12 +518,12 @@ def phase_w(a, data):
                           pre_slow_media=float(np.mean([r["pre_slow"] for r in rs])) if rs else float("nan"),
                           post_slow_media=float(np.mean([r["post_slow"] for r in rs])) if rs else float("nan"))
         print(f"  {cond:9s} {summ[cond]}", flush=True)
-    save("w", dict(phase="w", seeds=a.seeds, rows=rows, summary=summ,
+    save("w" if st == 0.5 else f"w_{st:g}", dict(phase="w", strength=st, seeds=a.seeds, rows=rows, summary=summ,
                    tarea="4 prendas (10-13) con una clave tenue de 3x3 en el borde izquierdo que predice la clase; "
                          "1500 pasos; adopción = acierto del lento con la clave sola >= 0.75; 500 repasos fuera de línea"))
 
 
-PHASES = {"w": phase_w, "f1": phase_f1, "f1ref": phase_f1ref, "diag": phase_diag, "f2cal": phase_f2cal, "f2": phase_f2,
+PHASES = {"w": phase_w, "wcal": phase_wcal, "f1": phase_f1, "f1ref": phase_f1ref, "diag": phase_diag, "f2cal": phase_f2cal, "f2": phase_f2,
           "f2calchain": phase_f2calchain}
 
 
@@ -507,6 +535,7 @@ def main():
     ap.add_argument("--splits", nargs="+", default=["val"])
     ap.add_argument("--fracs", nargs="+", default=["1/2", "1/4", "1/8"])
     ap.add_argument("--escenario", default="R")
+    ap.add_argument("--strength", type=float, default=0.5)
     ap.add_argument("--pieces", nargs="+", default=["A", "B", "C", "D", "E"])
     a = ap.parse_args()
     _PHASE["name"] = a.phase

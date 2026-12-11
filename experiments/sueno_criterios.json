@@ -40,7 +40,8 @@
    "que": "tarea de regla oculta tipo Wagner 2004: una clave redundante que predice la respuesta y permite un atajo; adopcion = acierto del sistema lento con solo la clave (sin la clave principal) >= 0.75 (azar 0.25)",
    "control": "misma red copiada (deepcopy) antes del periodo fuera de linea: sueño contra despierto con el mismo presupuesto de repasos; conocimiento implicito previo = acierto con solo la clave antes del periodo (se informa y se compara entre semillas que no adoptaron antes)",
    "criterio_exito": "fraccion de semillas que adoptan tras el sueño >= 2 x fraccion tras despierto, con al menos 4 semillas de diferencia, entre 20 semillas que no habian adoptado antes",
-   "semillas": "0..19"
+   "semillas": "0..19",
+   "calibracion": "agregado 2026-12-11 tras la primera corrida (clave 0.5: las 20 semillas ya adoptaban antes del periodo fuera de linea, acierto 1.00; el escenario no discrimina). La intensidad de la clave se elige sin sueño, con las semillas 100-104 que no se usan despues: la mas grande de (0.3, 0.2, 0.1, 0.05) con acierto medio del lento con la clave sola <= 0.5. El criterio de exito no cambia."
   },
   "P_privacion": {
    "que": "solo si alguna pieza cumple un criterio anterior: bloquear la reorganizacion global",
