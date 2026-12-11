@@ -313,7 +313,7 @@ def phase_diag(a, data):
     save("diag", dict(phase="diag", classes=OLD + NEW, out=out))
 
 
-FRACS = {"1/2": 0.5, "1/4": 0.25, "1/8": 0.125, "1/16": 0.0625}
+FRACS = {"1": 1.0, "1/2": 0.5, "1/4": 0.25, "1/8": 0.125, "1/16": 0.0625}
 
 
 def phase_f2cal(a, data):
@@ -331,7 +331,146 @@ def phase_f2cal(a, data):
     save("f2cal", dict(phase="f2cal", fracs=a.fracs, seeds=a.seeds, **out))
 
 
-PHASES = {"f1": phase_f1, "f1ref": phase_f1ref, "diag": phase_diag, "f2cal": phase_f2cal}
+# Piezas del sueño (cada una suma sobre la anterior: B -> C -> D -> E)
+PIECE_C = "+top.sleep_scale=0.5+top.sleep_spare=0.8+top.sleep_prune=0.01"
+PIECE_D = "+top.sleep_focus=priority+top.sleep_evoke=0.1+top.sleep_release=0.2+top.sleep_release_check=evoked"
+PIECE_E = "+top.sleep_rem=0.25+top.sleep_cycles=3"
+
+
+def sleep_variants(fr: str, pieces=("A", "B", "C", "D", "E")) -> dict:
+    f = FRACS.get(fr, 1.0)
+    reps = int(round(500 * f))
+    sched = f"block250:{reps}"
+    base = f"c2+top.replay={f:g}"
+    out = {"A": (f"c2+top.replay={2 * f:g}" if f != 1.0 else "c2", None),
+           "B": (base, sched), "C": (base + PIECE_C, sched), "D": (base + PIECE_C + PIECE_D, sched),
+           "E": (base + PIECE_C + PIECE_D + PIECE_E, sched)}
+    return {f"{k}({fr})": out[k] for k in pieces}
+
+
+def phase_f2(a, data):
+    """Piezas C, D y E en un escenario de experiments/sueno_criterios.json.
+    --escenario R (CD con presupuesto f), CD (presupuesto completo), L (cambio de etiqueta)."""
+    D = K.split_data(data)["val"]
+    rows = []
+    for fr in a.fracs:
+        if a.escenario in ("R", "CD"):
+            rows += measure(sleep_variants(fr, a.pieces), a.seeds, D, "val", f"f2/{a.escenario}")
+        elif a.escenario == "L":
+            for name, ph, kw in (("drift", K.DRIFT, {}),
+                                 ("rename", K.RENAME, dict(changed=(10,), kept=(11, 12, 13), scenario="rename10_18"))):
+                for vname, (spec, sched) in sleep_variants(fr, a.pieces).items():
+                    for seed in a.seeds:
+                        key = dict(name=vname, spec=spec, sched=sched, seed=seed, split="val", sc=name, v=1)
+
+                        def go():
+                            r = run(spec, seed, D, sched, evals=(), phases=ph)
+                            row = K.drift_row(spec, seed, r, **kw)
+                            row.update(variant=f"{name}/{vname}", spec=spec, sched=sched or "")
+                            row.update({k: v for k, v in r["counters"].items() if isinstance(v, (int, float))})
+                            row.update({f"lat_{k}": v for k, v in r["lat"].items()})
+                            return row
+                        row = cached(key, go)
+                        rows.append(row)
+                        print(f"[f2/L] {name} {vname} s{seed}: " + " ".join(
+                            f"{k}={row[k]:.3f}" for k in ("full_swapped_mid", "full_swapped_end", "full_kept_end",
+                                                           "full_kept_drop") if k in row), flush=True)
+    keys = KEYS if a.escenario != "L" else ["full_swapped_mid", "full_swapped_end", "full_kept_end", "full_kept_drop",
+                                            "lat_p99"]
+    summ = agg(rows, keys)
+    save(f"f2_{a.escenario}_{'_'.join(x.replace('/', '-') for x in a.fracs)}",
+         dict(phase="f2", escenario=a.escenario, fracs=a.fracs, pieces=a.pieces, seeds=a.seeds,
+              piezas=dict(C=PIECE_C, D=PIECE_D, E=PIECE_E), rows=rows, summary=summ))
+
+
+# ====================================================================== regla oculta (tipo Wagner 2004)
+W_CLASSES = (10, 11, 12, 13)
+W_ROWS = (2, 9, 16, 23)                       # posición de la clave de cada clase (borde izquierdo)
+
+
+def with_cue(img: np.ndarray, k: int, strength: float = 0.5) -> np.ndarray:
+    """Imagen 28x28 en [0, 1] con la clave oculta de la clase k: un cuadrado de 3x3 tenue en el
+    borde izquierdo, a la altura W_ROWS[k]. La clave predice la respuesta igual que la imagen."""
+    x = img.copy()
+    r = W_ROWS[k]
+    x[r:r + 3, 0:3] = np.maximum(x[r:r + 3, 0:3], strength)
+    return x
+
+
+def wagner_seed(seed: int, data, n_train: int = 1500, offline: int = 500) -> list:
+    """Entrenamiento con imagen + clave (la clave nunca se enseña sola); antes y después del
+    período fuera de línea se mide el acierto del sistema lento (y de la red) con la clave
+    sola (imagen en blanco): adopción del atajo = acierto >= 0.75 (azar 0.25). El período
+    fuera de línea parte de la misma red copiada: despierto (el mismo número de repasos de
+    vigilia, sin entrada) o dormido con las piezas B, C, D o E."""
+    import copy
+    pools, test = data
+    enc = encoder()
+    rng = np.random.default_rng([seed, 2004])
+    spec = "c2+top.replay=1" + PIECE_C + PIECE_D + PIECE_E
+    net = build(spec)(seed).net
+    net.sleep_scale = 0.0; net.sleep_focus = "uniform"; net.sleep_evoke = 0.0; net.sleep_rem = 0.0
+    net.sleep_release = 0.0
+    for t in range(n_train):
+        k = int(rng.integers(4)); c = W_CLASSES[k]
+        img = pools[c][int(rng.integers(len(pools[c])))].astype(np.float32) / 255
+        net.forward(enc(with_cue(img, k))); net.teach(c)
+    blank = np.zeros((28, 28), dtype=np.float32)
+    probes = [(enc(with_cue(blank, k)), W_CLASSES[k]) for k in range(4)]
+    imgs = [(enc(test[c][i].astype(np.float32) / 255), c) for c in W_CLASSES
+            for i in rng.choice(len(test[c]), 25, replace=False)]
+
+    def measure_net(n):
+        slow = full = 0
+        for x, c in probes:
+            full += int(n.forward(x) == c)
+            S, _ = K._parts(n); slow += int(int(np.argmax(S)) == c)
+        acc = np.mean([int(n.forward(x) == c) for x, c in imgs])     # la tarea con la imagen sin clave
+        return slow / 4, full / 4, float(acc)
+
+    pre = measure_net(net)
+    rows = []
+    conds = {"despierto": None, "B": {}, "C": dict(sleep_scale=0.5, sleep_prune=0.01),
+             "D": dict(sleep_scale=0.5, sleep_prune=0.01, sleep_focus="priority"),
+             "E": dict(sleep_scale=0.5, sleep_prune=0.01, sleep_focus="priority", sleep_rem=0.25)}
+    for name, cfg in conds.items():
+        n = copy.deepcopy(net)
+        if cfg is None:
+            for _ in range(offline):
+                n._replay_one(passive=True)
+        else:
+            for kk, vv in cfg.items():
+                setattr(n, kk, vv)
+            n.sleep(offline)
+        post = measure_net(n)
+        rows.append(dict(seed=seed, cond=name, pre_slow=pre[0], pre_full=pre[1], pre_img=pre[2],
+                         post_slow=post[0], post_full=post[1], post_img=post[2],
+                         adopted_pre=bool(pre[0] >= 0.75), adopted_post=bool(post[0] >= 0.75)))
+    return rows
+
+
+def phase_w(a, data):
+    D = K.split_data(data)["val"]
+    rows = []
+    for seed in a.seeds:
+        rs = cached(dict(b="wagner", seed=seed, v=1), lambda: wagner_seed(seed, D))
+        rows += rs
+        print(f"[w] s{seed}: " + " ".join(f"{r['cond']}:{r['pre_slow']:.2f}->{r['post_slow']:.2f}" for r in rs)
+              + f" img={rs[0]['pre_img']:.2f}", flush=True)
+    summ = {}
+    for cond in ("despierto", "B", "C", "D", "E"):
+        rs = [r for r in rows if r["cond"] == cond and not r["adopted_pre"]]
+        summ[cond] = dict(n_no_adoptaron_antes=len(rs), adoptaron_despues=int(sum(r["adopted_post"] for r in rs)),
+                          fraccion=float(np.mean([r["adopted_post"] for r in rs])) if rs else float("nan"),
+                          pre_slow_media=float(np.mean([r["pre_slow"] for r in rs])) if rs else float("nan"),
+                          post_slow_media=float(np.mean([r["post_slow"] for r in rs])) if rs else float("nan"))
+        print(f"  {cond:9s} {summ[cond]}", flush=True)
+    save("w", dict(phase="w", seeds=a.seeds, rows=rows, summary=summ,
+                   tarea="4 prendas (10-13) con una clave tenue de 3x3 en el borde izquierdo que predice la clase; "
+                         "1500 pasos; adopción = acierto del lento con la clave sola >= 0.75; 500 repasos fuera de línea"))
+
+
+PHASES = {"w": phase_w, "f1": phase_f1, "f1ref": phase_f1ref, "diag": phase_diag, "f2cal": phase_f2cal, "f2": phase_f2}
 
 
 def main():
@@ -341,6 +480,8 @@ def main():
     ap.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2])
     ap.add_argument("--splits", nargs="+", default=["val"])
     ap.add_argument("--fracs", nargs="+", default=["1/2", "1/4", "1/8"])
+    ap.add_argument("--escenario", default="R")
+    ap.add_argument("--pieces", nargs="+", default=["A", "B", "C", "D", "E"])
     a = ap.parse_args()
     _PHASE["name"] = a.phase
     PHASES[a.phase](a, load_data())
