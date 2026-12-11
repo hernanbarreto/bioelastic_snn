@@ -53,14 +53,19 @@ def test_plasticity_sign(c, label, sign):
         W0 = net.W[1].copy()
         net.record(True)
         net.step(x, label, learn=True)
-        if sign > 0:   # desde t = 1 todo evento es ráfaga (en t = 0 el apical aún no recibió la
-            e, b = net.rec["e"][1][1:], net.rec["b"][1][1:]   # enseñanza: p = pb; ver criterios)
-            assert np.all(b[e > 0] == 1.0)
+        e, b = net.rec["e"][1], net.rec["b"][1]
         dW = net.W[1] - W0
         active = net.cnt_e[1] > 0
         assert active.any()
         dWa = dW[:10][:, active]                   # sin traza aún en el evento: dW = 0
-        assert np.all(np.sign(dWa) != -sign)
+        # En t = 0 el apical de salida todavía no recibió la enseñanza (p = pb): un evento sin
+        # ráfaga ahí deja LTD antes de la LTP. Desde t = 1, con enseñanza, todo evento es ráfaga,
+        # y el signo se exige en las neuronas sin ese evento (ver results/corte_rust/criterios.json).
+        limpio = np.ones(active.sum(), bool)
+        if sign > 0:
+            assert np.all(b[1:][e[1:] > 0] == 1.0)
+            limpio = ~((e[0] > 0) & (b[0] == 0))[active]
+        assert np.all(np.sign(dWa[:, limpio]) != -sign)
         assert np.all(dW[10:] == 0)                # presinápticas mudas no cambian
         assert np.all(dW[:, ~active] == 0)         # postsinápticas sin evento no cambian
         frac.append(np.mean(dWa != 0))
