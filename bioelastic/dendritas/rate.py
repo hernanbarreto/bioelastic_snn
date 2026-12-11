@@ -5,11 +5,15 @@ lo que falla acá también es la regla (o el alineamiento del feedback).
 
   e_l = f(W_l e_{l-1} + b_l)          tasa de eventos (f: sigmoide de tasa máxima 1)
   salida: p_k = sigmoide(alpha g (y_k - e_k) + logit pb)          enseñanza en el apical
-  oculta: u_l - c = Y_l (b_{l+1} - pb e_{l+1}),  p_l = sigmoide(alpha (u_l - c) + logit pb)
+  oculta: u_l - c = Y_l (b_{l+1} - pb e_{l+1}),  p_l = sigmoide(alpha h_l (u_l - c) + logit pb)
   regla:  dW_l = eta (p_l - pb) e_l  e_{l-1}^T      (ráfagas menos pb por eventos)
+
+h_l es la ganancia apical. gate="fp": h = gain (1 - e), el SST local que deriva el apical
+según la tasa propia (así e h = f'); gate="e": h = 1 (sin ese SST).
 
 mode="bp": la misma arquitectura con el gradiente exacto del error cuadrático (referencia).
 mode="fixed": sólo aprende la salida (reservorio al azar).
+fb="kp": Y aprende con el mismo producto local que W (Kolen-Pollack) y ambos decaen.
 """
 from __future__ import annotations
 
@@ -22,22 +26,24 @@ def _sig(x):
 
 class RateNet:
     def __init__(self, sizes, mode="burst", eta=0.05, alpha=1.0, g=4.0, pb=0.3, y0=0.5,
-                 seed=0, gain=4.0, gate="e"):
-        self.gate = gate
+                 seed=0, gain=4.0, gate="fp", fb="random", decay=0.0, eta_layers=None):
         rng = np.random.default_rng(seed)
         self.sizes, self.mode, self.eta, self.alpha, self.g, self.pb = sizes, mode, eta, alpha, g, pb
-        self.gain = gain
+        self.gain, self.gate, self.fb, self.decay = gain, gate, fb, decay
         L = len(sizes) - 1; self.L = L
-        self.W = [None] + [rng.standard_normal((sizes[l], sizes[l - 1])) / np.sqrt(sizes[l - 1])
+        f32 = np.float32
+        self.W = [None] + [(rng.standard_normal((sizes[l], sizes[l - 1])) / np.sqrt(sizes[l - 1])).astype(f32)
                            for l in range(1, L + 1)]
-        self.b = [None] + [np.zeros(sizes[l]) for l in range(1, L + 1)]
-        self.Y = [None] + [rng.standard_normal((sizes[l], sizes[l + 1])) * y0 for l in range(1, L)]
+        self.b = [None] + [np.zeros(sizes[l], f32) for l in range(1, L + 1)]
+        self.Y = [None] + [(rng.standard_normal((sizes[l], sizes[l + 1])) * y0).astype(f32)
+                           for l in range(1, L)]
         self.lpb = np.log(pb / (1 - pb))
+        self.eta_l = eta_layers or [1.0] * (L + 1)
 
     def forward(self, x):
-        e = [np.asarray(x, float)]
+        e = [np.asarray(x, np.float32)]
         for l in range(1, self.L + 1):
-            e.append(_sig(self.gain * (self.W[l] @ e[-1] + self.b[l]) - 2.0))
+            e.append(_sig(self.gain * (self.W[l] @ e[-1] + self.b[l]) - 2.0).astype(np.float32))
         return e
 
     def predict(self, x):
@@ -50,8 +56,8 @@ class RateNet:
         e = self.forward(x)
         L = self.L
         d = [None] * (L + 1)
+        fp = lambda a: self.gain * a * (1 - a)
         if self.mode == "bp":
-            fp = lambda a: self.gain * a * (1 - a)
             d[L] = (target - e[L]) * fp(e[L])
             for l in range(L - 1, 0, -1):
                 d[l] = (self.W[l + 1].T @ d[l + 1]) * fp(e[l])
@@ -59,10 +65,18 @@ class RateNet:
             p = _sig(self.alpha * self.g * (target - e[L]) + self.lpb)
             d[L] = (p - self.pb) * e[L]
             for l in range(L - 1, 0, -1):
-                p = _sig(self.alpha * (self.Y[l] @ d[l + 1]) + self.lpb)
-                d[l] = (p - self.pb) * (e[l] if self.gate == "e" else self.gain * e[l] * (1 - e[l]))
+                h = self.gain * (1 - e[l]) if self.gate == "fp" else 1.0
+                p = _sig(self.alpha * h * (self.Y[l] @ d[l + 1]) + self.lpb)
+                d[l] = (p - self.pb) * e[l]
         first = L if self.mode == "fixed" else 1
         for l in range(first, L + 1):
-            self.W[l] += self.eta * np.outer(d[l], e[l - 1])
-            self.b[l] += self.eta * d[l]
+            eta = self.eta * self.eta_l[l]
+            if self.decay:
+                self.W[l] *= (1 - eta * self.decay)
+            self.W[l] += eta * np.outer(d[l], e[l - 1])
+            self.b[l] += eta * d[l]
+            if self.fb == "kp" and l > 1 and self.mode == "burst":
+                if self.decay:
+                    self.Y[l - 1] *= (1 - eta * self.decay)
+                self.Y[l - 1] += eta * np.outer(e[l - 1], d[l])
         return e

@@ -134,14 +134,157 @@ def fase1(seeds):
               f"online {100 * o.mean():.2f} ± {100 * o.std():.2f}  ({len(rows)} semillas)")
 
 
+# --------------------------------------------------------------------------------------------
+# Fase 3: red dendrítica por profundidad y comparaciones al mismo tamaño
+# --------------------------------------------------------------------------------------------
+
+H_FASHION = 300          # neuronas por capa oculta
+OUT_PER_CLASS = 10       # neuronas de salida por clase (spikes)
+
+
+def _kw(spec: str):
+    """'eta=1e-3,T=100' -> dict (para barridos)."""
+    out = {}
+    for a in filter(None, spec.split(",")):
+        k, v = a.split("=")
+        out[k] = int(v) if k == "T" else (v if k in ("gate", "fb") else float(v))
+    return out
+
+
+def tag_of(model, depth, kw, H):
+    extra = "_".join(f"{k}{v}" for k, v in sorted(kw.items()))
+    return f"f3_{model}_d{depth}_H{H}" + (f"_{extra}" if extra else "")
+
+
+def build(model, depth, H, seed, kw, n_in=784, classes=10):
+    """depth = capas ocultas. Modelos:
+       spk      red de spikes dendrítica          spk_res   la misma, ocultas fijas al azar
+       spk_wide reservorio de spikes de 1 capa con depth*H neuronas
+       rate     versión de tasas (regla de ráfagas) rate_res  tasas, ocultas fijas
+       bp       la misma arquitectura de tasas con retropropagación (techo)"""
+    from bioelastic.dendritas import DendriticNet, Params
+    from bioelastic.dendritas.rate import RateNet
+    if model.startswith("spk"):
+        p = Params(**{k: v for k, v in kw.items()})
+        hid = [H * depth] if model == "spk_wide" else [H] * depth
+        return DendriticNet([n_in] + hid + [classes * OUT_PER_CLASS], classes, p, seed=seed,
+                            reservoir=model != "spk")
+    mode = {"rate": "burst", "rate_res": "fixed", "bp": "bp", "rate_kp": "burst"}[model]
+    if model == "rate_kp":
+        kw = dict(dict(fb="kp", decay=1e-3), **kw)
+    return RateNet([n_in] + [H] * depth + [classes], mode=mode, seed=seed, **kw)
+
+
+def fashion_run(model, depth, seed, kw, H=H_FASHION, n_train=N_TRAIN):
+    from bioelastic.datasets import load_fashion
+    Xall, yall, _, _ = load_fashion()
+    Xall = Xall.reshape(len(Xall), -1).astype(np.float32) / 255.0
+    order = np.random.default_rng(seed).permutation(N_TRAIN)[:n_train]
+    va = np.arange(N_TRAIN, N_TRAIN + 5000)
+    net = build(model, depth, H, seed, kw)
+    spk = model.startswith("spk")
+    W0 = [None if w is None else w.copy() for w in net.W]
+    t0 = time.time()
+    for n, i in enumerate(order):                      # una sola pasada, ejemplo por ejemplo
+        if spk:
+            net.step(Xall[i], int(yall[i]))
+        else:
+            net.step(Xall[i], np.eye(10, dtype=np.float32)[yall[i]])
+    t_train = time.time() - t0
+
+    def codes(idx):
+        Z = [[] for _ in range(depth if model != "spk_wide" else 1)]
+        pred, spikes = [], []
+        for i in idx:
+            if spk:
+                out = net.step(Xall[i], -1, learn=False)
+                pred.append(int(np.argmax(out + 1e-3 * np.random.default_rng(int(i)).random(10))))
+                spikes.append(net.spikes())
+                cs = [c.copy() for c in net.cnt_e[1:-1]]
+            else:
+                e = net.forward(Xall[i]); pred.append(int(np.argmax(e[-1]))); cs = e[1:-1]
+            for z, c in zip(Z, cs):
+                z.append(c)
+        return [np.array(z) for z in Z], np.array(pred), np.array(spikes)
+
+    Ztr, _, _ = codes(order[-N_PROBE:])
+    Zva, pva, sva = codes(va)
+    yva, ytr = yall[va], yall[order[-N_PROBE:]]
+    res = dict(model=model, depth=depth, seed=seed, H=H, kw=kw, n_train=int(n_train),
+               train_seconds=round(t_train, 1), val_acc=float(np.mean(pva == yva)),
+               probe=[ridge_dense(a, ytr, b, yva) for a, b in zip(Ztr, Zva)],
+               dW_rel=[float(np.linalg.norm(w - w0) / np.linalg.norm(w0))
+                       for w, w0 in zip(net.W[1:], W0[1:])])
+    if spk:
+        res["spikes_per_inference"] = float(sva.mean())
+        res["rate_per_layer"] = [float(z.mean()) for z in Zva]
+        res["silent_frac"] = [float(np.mean(z.sum(0) == 0)) for z in Zva]
+    return res
+
+
+def fase3_fashion(models, depths, seeds, kw, H, n_train):
+    for m in models:
+        for d in depths:
+            for s in seeds:
+                name = tag_of(m, d, kw, H) + (f"_n{n_train}" if n_train != N_TRAIN else "") + f"_s{s}"
+                cached(name, lambda: fashion_run(m, d, s, kw, H, n_train))
+
+
+def parity_run(model, nb, depth, H, seed, n_it, kw):
+    """Paridad de nb bits (nb = 2: XOR). Cada bit entra por dos líneas (1 y 0), así el
+    silencio no es ambiguo. Flujo online de ejemplos al azar; enseñanza sólo en la salida."""
+    from bioelastic.dendritas import DendriticNet, Params
+    kw = dict(dict(rate_in=0.3, T=100), **kw)
+    p = Params(**kw)
+    hid = [H * depth] if model == "spk_wide" else [H] * depth
+    net = DendriticNet([2 * nb] + hid + [2 * OUT_PER_CLASS], 2, p, seed=seed,
+                       reservoir=model != "spk")
+    rng = np.random.default_rng(seed)
+    bits = np.array([[(i >> k) & 1 for k in range(nb)] for i in range(2 ** nb)], np.float32)
+    X = np.hstack([bits, 1 - bits]); y = bits.sum(1).astype(int) % 2
+    curve = []
+    def acc():
+        out = np.array([[net.step(x, -1, learn=False) for _ in range(10)] for x in X]).mean(1)
+        return float(np.mean(out.argmax(1) == y))
+    for it in range(n_it):
+        i = rng.integers(len(X)); net.step(X[i], int(y[i]))
+        if (it + 1) % (n_it // 5) == 0:
+            curve.append(acc())
+    return dict(model=model, nb=nb, depth=depth, H=H, seed=seed, n_it=n_it, kw=kw,
+                acc=curve[-1], curve=curve)
+
+
+def fase3_parity(models, nbs, depths, seeds, H, n_it, kw):
+    for nb in nbs:
+        for m in models:
+            for d in depths:
+                for s in seeds:
+                    extra = "_".join(f"{k}{v}" for k, v in sorted(kw.items()))
+                    name = f"f3par_{m}_nb{nb}_d{d}_H{H}_it{n_it}" + (f"_{extra}" if extra else "") + f"_s{s}"
+                    cached(name, lambda: parity_run(m, nb, d, H, s, n_it, kw))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("fase")
     ap.add_argument("--seeds", default="0,1,2,3,4")
+    ap.add_argument("--models", default="spk,spk_res")
+    ap.add_argument("--depths", default="1,2,3")
+    ap.add_argument("--kw", default="")
+    ap.add_argument("--H", type=int, default=0)
+    ap.add_argument("--n", type=int, default=N_TRAIN)
+    ap.add_argument("--nb", default="2,4,6")
+    ap.add_argument("--it", type=int, default=100_000)
     args, rest = ap.parse_known_args()
     seeds = [int(s) for s in args.seeds.split(",")]
+    models = args.models.split(","); depths = [int(d) for d in args.depths.split(",")]
     if args.fase == "fase1":
         fase1(seeds)
+    elif args.fase == "fashion":
+        fase3_fashion(models, depths, seeds, _kw(args.kw), args.H or H_FASHION, args.n)
+    elif args.fase == "parity":
+        fase3_parity(models, [int(b) for b in args.nb.split(",")], depths, seeds,
+                     args.H or 16, args.it, _kw(args.kw))
     else:
         raise SystemExit(f"fase desconocida: {args.fase}")
 
