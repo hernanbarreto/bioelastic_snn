@@ -145,6 +145,8 @@ def row_of(name: str, spec: str, sched, seed: int, r: dict) -> dict:
     row = dict(variant=name, spec=spec, sched=sched or "", seed=seed)
     row.update(part_metrics(r["hist"][-1][2], ""))
     row["min"] = float(min(r["hist"][-1][2]["full"].values()))
+    for part in ("full", "slow", "fast"):                   # por clase, al final
+        row.update({f"pc_{part}_{c}": v for c, v in r["hist"][-1][2][part].items()})
     row.update(part_metrics(r["hist"][0][2], "C_"))           # final de la fase C
     for st, e in r["extra"].items():
         row.update(part_metrics(e, f"e{st}_"))
@@ -232,7 +234,69 @@ def phase_f1ref(a, data):
     save("f1ref", dict(phase="f1ref", phases=JOINT, seeds=a.seeds, **out))
 
 
-PHASES = {"f1": phase_f1, "f1ref": phase_f1ref}
+def slow_snapshot(net, X, Y) -> dict:
+    """Estado del sistema lento sobre imágenes X (clases Y): confusión, probabilidad media de
+    cada salida (¿alguna salida dispara de más?), norma de cada fila de la proyección,
+    composición del almacén y hacia dónde quedó la media mu de la lectura centrada."""
+    cls = OLD + NEW
+    conf = np.zeros((len(cls), net.C)); pm = np.zeros(net.C); Vm = np.zeros(net.C)
+    H = []
+    for x, y in zip(X, Y):
+        net.forward(x)
+        S, _ = K._parts(net)
+        conf[cls.index(y), int(np.argmax(S))] += 1
+        e = np.exp((S - S.max()) / net.temperature); pm += e / e.sum(); Vm += S
+        H.append(net._pv)
+    conf /= conf.sum(1, keepdims=True); pm /= len(X); Vm /= len(X)
+    W = net.proj.W[:, :net.proj.n]
+    store = net._store()
+    lab = net._labels(store)
+    out = dict(conf=conf[:, cls].round(3).tolist(), p_mean=pm[cls].round(3).tolist(),
+               V_mean=Vm[cls].round(3).tolist(), row_norm=np.linalg.norm(W[cls], axis=1).round(3).tolist(),
+               store=[int((lab == c).sum()) for c in cls], store_n=int(store.layer.n))
+    if net.proj.mu is not None:                       # mu contra la media de C y de D en este conjunto
+        def mean_of(cs):
+            m = np.zeros(net.proj.n, dtype=np.float32); k = 0
+            for (idx, h), y in zip(H, Y):
+                if y in cs:
+                    m[idx] += h; k += 1
+            return m / max(k, 1)
+        mu = net.proj.mu[:net.proj.n]
+        cos = lambda a, b: float(a @ b / max(np.linalg.norm(a) * np.linalg.norm(b), 1e-12))
+        out["mu_cos_C"] = cos(mu, mean_of(OLD)); out["mu_cos_D"] = cos(mu, mean_of(NEW))
+        # sesgo por clase que pone el centro: -W mu
+        out["bias_mu"] = (-(W[cls] @ mu)).round(3).tolist()
+    return out
+
+
+def phase_diag(a, data):
+    D = K.split_data(data)["val"]
+    pools, test = D
+    enc = encoder()
+    rng = np.random.default_rng(99)
+    X, Y = [], []
+    for c in OLD + NEW:
+        for i in rng.choice(len(test[c]), 50, replace=False):
+            X.append(enc(test[c][i].astype(np.float32) / 255)); Y.append(c)
+    out = {}
+    for name, (spec, sched) in (("A", A), ("B", F1["B bloque, evaluación a distancia 250"])):
+        for seed in a.seeds:
+            snaps = {}
+
+            def probe(net, step, snaps=snaps):
+                if step in (3000, 3500, 5749, 5750, 6000):
+                    snaps[step] = slow_snapshot(net, X, Y)
+            run(spec, seed, D, sched, evals=(), probe=probe)
+            out[f"{name}/s{seed}"] = snaps
+            for st, sn in snaps.items():
+                print(f"[diag] {name} s{seed} paso {st}: p_mean={sn['p_mean']} norma={sn['row_norm']} "
+                      f"almacén={sn['store']} mu·C={sn.get('mu_cos_C', 0):.3f} mu·D={sn.get('mu_cos_D', 0):.3f} "
+                      f"sesgo_mu={sn.get('bias_mu')}", flush=True)
+                print("   confusión (filas C+D, lento):", sn["conf"], flush=True)
+    save("diag", dict(phase="diag", classes=OLD + NEW, out=out))
+
+
+PHASES = {"f1": phase_f1, "f1ref": phase_f1ref, "diag": phase_diag}
 
 
 def main():
