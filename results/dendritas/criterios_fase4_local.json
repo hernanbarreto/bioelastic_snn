@@ -6,5 +6,7 @@
  "paso_1_discriminacion": "bp en la misma arquitectura local, 1 contra 3 capas, 5 semillas. La tarea discrimina si la sonda de la capa de arriba con 3 capas supera a la de 1 capa en 5 de 5 semillas y la diferencia media supera 3 veces el mayor desvío entre semillas. Si no discrimina, la tarea se descarta antes de medir LPL.",
  "paso_2_tasas": "LPL con adaptación de la entrada. Éxito en tasas: sonda de la capa 3 > sonda de la capa 1 de la red de 1 capa por más que el desvío en 5 de 5 semillas, y > reservorio local de 3 capas y > reservorio ancho, ambos en 5 de 5. Ablaciones: sin adaptación de la entrada, sin término predictivo, sin hebbiano, sin decorrelación (semilla 0). Barrido: eta x0.5 y x2 (semillas 0 a 2); si sólo funciona en un punto, cuenta como fracaso.",
  "paso_3_spikes": "Sólo si el paso 2 tiene éxito: misma regla en spikes. Éxito: 3 capas > 1 capa por más que el desvío en 5/5, > reservorio ancho del mismo número de neuronas, y spikes por inferencia <= 2 veces los de la base de 1 capa.",
- "costo": "Se reportan sinapsis, tiempo de CPU por par de vistas y, en spikes, spikes por inferencia."
+ "costo": "Se reportan sinapsis, tiempo de CPU por par de vistas y, en spikes, spikes por inferencia.",
+ "resultado_paso_1": "bp local, 5 semillas: sonda capa de arriba 1 capa 42.5 ± 0.5, 3 capas 46.5 ± 0.4; diferencia +3.98 > 3 desvíos (1.59), 5 de 5. Precisión de la lectura 39.4 contra 43.4. La tarea discrimina.",
+ "constantes_lpl_fijadas_antes_de_medir": "eta 0.01, lam1 1, lam2 1, tau 0.001, adapt sí; barrido eta 0.005 y 0.02"
 }
