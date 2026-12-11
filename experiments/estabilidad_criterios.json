@@ -1,5 +1,5 @@
 {
- "estado": "aprobado el 2026-12-08 por el coordinador, con la autorización de Hernán, sobre la línea de base e4d47b2 (rápido, 5 semillas)",
+ "estado": "aprobado el 2026-12-08 sobre la línea de base e4d47b2 (rápido, 5 semillas)",
  "regla": "piso: cada semilla tiene que pasarlo (en las métricas «menos es mejor», no superarlo); desvio_max: desvío entre semillas (n-1) de la métrica; deterioro_max: mejor ventana menos la última, en cada semilla, puesto a ~4 desvíos binomiales de una ventana para no marcar ruido. Pisos puestos en el nivel que ya dan las semillas sanas (y el README) menos un margen: miden colapso de semillas, no la distancia con la referencia humana.",
  "rapido": {
   "vision_fashion": {"piso": {"val": 0.87}, "desvio_max": {"val": 0.01}, "deterioro_max": 0.04},

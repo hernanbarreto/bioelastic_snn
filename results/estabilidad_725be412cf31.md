@@ -10,7 +10,7 @@ Generado por `experiments/exp_estabilidad.py`; partición de validación, nunca 
 | razonamiento (Thinker) | thinker_matriz_inverso (n=1) | peor | 1.000 ± 0.000 | 1.000 | — | — | 0.9 | sí |
 | razonamiento (Thinker) | thinker_bateria (n=5) | transitiva_7 | 0.520 ± 0.209 | 0.224 | — | — | 0.0 | **NO** |
 
-Costo total medido: 15 min (un proceso, 2 CPU). Criterios: estabilidad_criterios.json (aprobado el 2026-12-08 por el coordinador, con la autorización de Hernán, sobre la línea de base e4d47b2 (rápido, 5 semillas)).
+Costo total medido: 15 min (un proceso, 2 CPU). Criterios: estabilidad_criterios.json (aprobado el 2026-12-08 sobre la línea de base e4d47b2 (rápido, 5 semillas)).
 Sin correr: vision_fashion, olvido_CD, olvido_chainF, suma_mnist_3000, thinker_matriz_mezclada, mini_scan, scan_p1, mlc, texto. Incompletas: thinker_matriz_inverso.
 
 No estable:

@@ -15,7 +15,7 @@ Generado por `experiments/exp_estabilidad.py`; partición de validación, nunca 
 | composición | scan_p1 (n=5) | val | 0.327 ± 0.198 | 0.156 | 0.327 | 0.000 | 3.5 | **NO** |
 | composición | mlc (n=5) | val | 0.553 ± 0.056 | 0.463 | 0.240 | 0.060 | 1.6 | **NO** |
 
-Costo total medido: 57 min (un proceso, 2 CPU). Criterios: estabilidad_criterios.json (aprobado el 2026-12-08 por el coordinador, con la autorización de Hernán, sobre la línea de base e4d47b2 (rápido, 5 semillas)).
+Costo total medido: 57 min (un proceso, 2 CPU). Criterios: estabilidad_criterios.json (aprobado el 2026-12-08 sobre la línea de base e4d47b2 (rápido, 5 semillas)).
 Sin correr: vision_fashion, olvido_CD, olvido_chainF, texto. Incompletas: —.
 
 No estable:

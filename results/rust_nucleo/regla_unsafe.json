@@ -1,6 +1,6 @@
 {
   "fijada": "2026-12-11, antes de escribir la versión insegura y antes de medir (agent/rust-nucleo)",
-  "condiciones_del_coordinador": [
+  "condiciones": [
     "límites validados una vez a la entrada del lazo, con aserciones explícitas",
     "el unsafe en una sola función, con un comentario que demuestre por qué cada índice está en rango",
     "en la compilación de depuración corre la versión con control de límites; un test compara las dos bit a bit",
