@@ -135,6 +135,7 @@ class ConfigMundo:
     E_hijo: float = 0.4
     n_max_agentes: int = 32
     tasa_mutacion: float = 1.0
+    sigma_log_plast: float = 0.0     # > 0: genes de plasticidad mutan en escala logarítmica
 
     @property
     def K(self) -> int:
@@ -661,7 +662,8 @@ class Mundo:
                     v.E -= cfg.E_hijo + cfg.costo_repro
                     v.reproducciones += 1
                 self.disipada += cfg.costo_repro
-                hg = g.mutar(self.rng, cfg.tasa_mutacion) if g is not None else None
+                hg = g.mutar(self.rng, cfg.tasa_mutacion, getattr(cfg, "sigma_log_plast", 0.0)) \
+                    if g is not None else None
                 mente = self.fabrica(hg, self.semilla_hija())
                 self.entrada -= cfg.E_hijo     # agregar_agente la suma: es transferencia, no entrada
                 self.agregar_agente(mente, fuente=a.fuente, E0=cfg.E_hijo, genoma=hg, madre=i)

@@ -590,3 +590,21 @@ def test_libro_de_energia_con_suma_compensada():
         f += 1e-3
     assert abs(float(lib) - 6000.0) < 1e-9
     assert abs(f - 6000.0) > abs(float(lib) - 6000.0)
+
+
+def test_mutacion_logaritmica_de_la_plasticidad_es_neutra_en_log():
+    """Lejos de los bordes, la mutación logarítmica no empuja el rasgo log en ninguna dirección;
+    la aditiva sube la métrica relativa (media de gen / valor inicial) por el borde en 0. Cerca de
+    los bordes la deriva existe igual: por eso la referencia neutra es Baldwin en cada semilla."""
+    from bioelastic.mundo.genoma import plasticidad_log, IDX_PLAST, DEFECTO
+    rng = np.random.default_rng(0)
+    L, R = [], []
+    for _ in range(400):
+        g = h = Genoma.defecto()
+        for _ in range(10):
+            g = g.mutar(rng, 1.0, 0.1)
+            h = h.mutar(rng, 1.0)
+        L.append(plasticidad_log(g))
+        R.append(np.mean(np.asarray(h.v)[IDX_PLAST] / DEFECTO[IDX_PLAST]))
+    assert abs(np.mean(L)) < 0.02
+    assert np.mean(R) > 1.3
