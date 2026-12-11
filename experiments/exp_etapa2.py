@@ -150,20 +150,22 @@ def main():
     ap.add_argument("--models", default="spk,spk_res,hebb")
     ap.add_argument("--seeds", default="0-9")
     ap.add_argument("--kw", default="")
+    ap.add_argument("--deriva", action="store_true")
     a = ap.parse_args()
     lo, hi = (a.seeds.split("-") + [None])[:2]
     seeds = list(range(int(lo), int(hi) + 1)) if hi else [int(s) for s in a.seeds.split(",")]
     kw = _kw(a.kw)
     tag = "_".join(f"{k}{v}" for k, v in sorted(kw.items()))
+    if a.deriva:
+        for s in seeds:
+            cached(f"e2deriva_{a.data}_{tag}_s{s}", lambda: deriva_run(a.data, s, kw))
+        return
     for m in a.models.split(","):
         k = {} if m == "hebb" else kw
         t = "" if m == "hebb" else tag
         for s in seeds:
             cached(f"e2_{a.data}_{m}" + (f"_{t}" if t else "") + f"_s{s}", lambda: run(a.data, m, s, k))
 
-
-if __name__ == "__main__":
-    main()
 
 
 def resumen(data, kw_spk, kw_base):
@@ -203,3 +205,26 @@ def resumen(data, kw_spk, kw_base):
     out["cumple"] = bool(len(seeds) == 10 and (d_res > 0).all() and ci(d_res)[0] > 0 and (d_hebb > 0).all() and cost <= 2.0)
     (OUT / f"resumen_etapa2_{data}.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
     return out
+
+
+def deriva_run(data, seed, kw, every=5000):
+    """Diagnóstico de la deriva de tasa: cada `every` ejemplos, tasa media de la oculta, fracción
+    de ráfagas, media de W, sesgo intrínseco, peso PV y SST tónica."""
+    from bioelastic.dendritas import DendriticNet, Params
+    X, y = load(data)
+    order = np.random.default_rng(seed).permutation(len(X) - 5000)
+    net = DendriticNet([X.shape[1], H, 100], 10, Params(**kw), seed=seed)
+    tr, E, B = [], [], []
+    for n, i in enumerate(order):
+        net.step(X[i], int(y[i]))
+        E.append(net.cnt_e[1].mean()); B.append(net.cnt_b[1].sum() / max(net.cnt_e[1].sum(), 1))
+        if (n + 1) % every == 0:
+            tr.append(dict(n=n + 1, rate=float(np.mean(E[-every:])), burst_frac=float(np.mean(B[-every:])),
+                           W_mean=float(net.W[1].mean()), W_rms=float(np.sqrt((net.W[1] ** 2).mean())),
+                           bias=float(net.bias[1].mean()), wpv=float(net.wpv[1].mean()),
+                           abias=float(net.abias[1].mean()), avar=float(net.avar[1].mean())))
+    return dict(data=data, seed=seed, kw=kw, traza=tr)
+
+
+if __name__ == "__main__":
+    main()
