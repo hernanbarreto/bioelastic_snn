@@ -1,0 +1,16 @@
+{
+  "fijada": "2026-12-11, antes de escribir la versión insegura y antes de medir (agent/rust-nucleo)",
+  "condiciones_del_coordinador": [
+    "límites validados una vez a la entrada del lazo, con aserciones explícitas",
+    "el unsafe en una sola función, con un comentario que demuestre por qué cada índice está en rango",
+    "en la compilación de depuración corre la versión con control de límites; un test compara las dos bit a bit",
+    "si la ganancia medida en tiempo de CPU es menor al 5 %, no entra"
+  ],
+  "medicion": {
+    "variantes": "dos bibliotecas Rust en release, ambas con azar por contador: 'insegura' (la función columna_rapida) y 'segura' (característica columna_segura: chunks_exact_mut + zip, la versión actual)",
+    "configuraciones": "las 5 de nucleo/bench.py (784-300-10, 784-300x3-10, pop 4 784-100-10, paridad 8 graduada, fb_learn 784-300-300-10)",
+    "protocolo": "tiempo de CPU de usuario por paso, nice 19, un proceso por medición, 7 rondas intercaladas en orden al azar; mediana por configuración",
+    "ganancia": "media geométrica sobre las 5 configuraciones de t(segura) / t(insegura), menos 1"
+  },
+  "regla": "Si la ganancia es >= 0,05 entra la versión insegura en release; si es < 0,05 se queda la segura y la insegura se borra. Las instrucciones (cachegrind) se reportan pero no deciden."
+}
