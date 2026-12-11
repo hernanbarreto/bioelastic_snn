@@ -44,8 +44,7 @@ class BioElasticNet:
     _EP_FIELDS = (("y", np.int16), ("t", np.int64), ("ctx", np.int32), ("norm", np.float32),
                   ("due", np.int64), ("gap", np.float32), ("fail", np.float32), ("ok", np.int8),
                   ("tests", np.int32), ("m", np.float32), ("m_t", np.int64), ("cc", np.int16),
-                  ("nm", np.float32), ("v", np.float32), ("s", np.float32), ("ev", np.int16),
-                  ("ev_s", np.int32))
+                  ("nm", np.float32), ("v", np.float32))
     KEY_DIMS = 32                    # dimensiones de la expectativa de clave de cada recuerdo
     RATE_EVENTS = 16                 # conflictos recientes con los que se mide el ritmo de un par
     # Reconsolidación del almacén por causa común (ver `_reassign`)
@@ -188,8 +187,6 @@ class BioElasticNet:
         #   norm   norma del episodio (para recuperar por coseno, ver `recall`)
         #   due, gap, fail, ok, tests   calendario y resultado del autoexamen (Cortex)
         #   m, m_t  último margen del sistema lento al reactivarlo, y cuándo (sueño)
-        #   s      saliencia al escribirse: 1 - p(objetivo) de la red en ese momento (sorpresa)
-        #   ev, ev_s  evocaciones exitosas del lento solo (en sueños distintos) y el último sueño contado
         self.episodic = bool(episodic)
         if self.episodic:                   # la huella episódica: la volea entera (uint8) y sus campos
             self.layer.extra_bytes += self.layer.D + sum(np.dtype(dt).itemsize for _, dt in self._EP_FIELDS)
@@ -242,7 +239,6 @@ class BioElasticNet:
             ep["due"][j] = self.layer.t; ep["gap"][j] = 0.0; ep["fail"][j] = 0.0
             ep["ok"][j] = -1; ep["tests"][j] = 0; ep["m"][j] = -1.0; ep["m_t"][j] = -1
             ep["cc"][j] = 0; ep["nm"][j] = 1.0; ep["v"][j] = 1.0
-            ep["s"][j] = -1.0; ep["ev"][j] = 0; ep["ev_s"][j] = -1   # saliencia (la pone Cortex), evocaciones
             if self._kq is not None:
                 if j >= len(self._kq):
                     kq = np.zeros((len(self.episodes), self.KEY_DIMS), dtype=np.float32)
@@ -930,10 +926,8 @@ class BioElasticNet:
                     arr[:n] = R.preferred(np.arange(n))
                 elif name in ("m", "m_t"):
                     arr[:n] = -1
-                elif name in ("v", "s"):
+                elif name == "v":
                     arr[:n] = 1.0
-                elif name == "ev_s":
-                    arr[:n] = -1
                 elif name == "norm":
                     e = net.episodes[:n].astype(np.float32)
                     arr[:n] = np.sqrt(np.einsum("ij,ij->i", e, e)) / 255.0
