@@ -1,0 +1,29 @@
+{
+ "version": 1,
+ "prueba": "mlc",
+ "modo": "rapido",
+ "semilla": 0,
+ "commit": "1f1680d36a92~recordar",
+ "tam": {
+  "n": 100
+ },
+ "ablacion": "recordar",
+ "metricas": {
+  "val": 0.0,
+  "en_linea_final": 0.015000000000000003
+ },
+ "ventanas": [
+  0.005,
+  0.005,
+  0.02,
+  0.005,
+  0.015000000000000003
+ ],
+ "extra": {},
+ "segundos": 326.7109453678131,
+ "cpu_segundos": 325.817793998,
+ "fecha": "2026-12-10 18:29:29",
+ "python": "3.13.18",
+ "numpy": "2.5.3",
+ "particion": "validación"
+}

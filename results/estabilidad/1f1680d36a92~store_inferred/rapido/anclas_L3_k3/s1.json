@@ -1,0 +1,35 @@
+{
+ "version": 1,
+ "prueba": "anclas_L3_k3",
+ "modo": "rapido",
+ "semilla": 1,
+ "commit": "1f1680d36a92~store_inferred",
+ "tam": {
+  "ep": 3000
+ },
+ "ablacion": "store_inferred",
+ "metricas": {
+  "exacta_n3": 0.178,
+  "columna_n3": 0.534,
+  "exacta_n1": 0.578,
+  "pureza": 0.775,
+  "regla_con_oraculo": 0.634
+ },
+ "ventanas": [
+  0.582,
+  0.62,
+  0.662,
+  0.69,
+  0.712,
+  0.744
+ ],
+ "extra": {
+  "nota": "las métricas «(test)» de exp_posterior son de validación con SPLIT='pre'"
+ },
+ "segundos": 160.1270613670349,
+ "cpu_segundos": 159.899673651,
+ "fecha": "2026-12-10 18:04:12",
+ "python": "3.13.18",
+ "numpy": "2.5.3",
+ "particion": "validación"
+}
