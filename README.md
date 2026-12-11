@@ -234,6 +234,7 @@ negativo queda registrado abajo con su causa.
 | 10 dic | Prueba de Harlow (aprender a aprender) | Da 0.0 desde 2580101 | Se midió sin compuerta: los dos objetos llegan juntos al foco y EMITIR solo responde con uno. Queda como regresión conocida y como guarda en la batería |
 | 11 dic | Sueño en bloque de la red actual | El +0.09 de f5 no se reproduce en main; justo después de dormir, el sistema lento baja | f5 se midió con una versión vieja de la red, y el escenario CD ya está en el techo del entrenamiento conjunto |
 | 11 dic | Profundidad de la red actual | Cada área pierde información: V1 88.1, V2 85.6, V3 77.3 en 5 semillas | Punto de partida del experimento `agent/dendritas` |
+| 11 dic | Cierre del anillo con preguntas de aprendizaje (`cogmap`) | La red única da cierre 0.0 con y sin `cogmap` (100 bloques, semilla 0, idénticos bit a bit); el README daba 1.00 | El 1.00 se midió con `cogmap` + neuromoduladores (borrados en la orquesta) y la configuración previa a la red única; con la orquesta, la franja de `cogmap` no se abre (en 100 bloques se abren `back` y `prev_io`). Sin bisección todavía |
 | 11 dic | Regla de ráfagas sin compuerta postsináptica | No resuelve la paridad de 4 bits | Las neuronas saturadas siguen aprendiendo; se corrige con una SST local que deriva el apical según la tasa propia |
 | 10 dic | Mundo `agent/mundo`: crítico del aprendiz de tres factores | V oscilaba ±70 y la política quedaba fija en una acción | Paso efectivo η·\|φ\|²/(1−γλ) mayor que 1 con trazas largas; se normaliza por 1+\|φ\|² |
 | 10 dic | Mundo: ínsula (valor de la firma del acuse) | 3 de cada 10 agentes morían de hambre frente a una fuente real con pago a la vista | Aprendía "esta firma no paga" de sus propias apuestas erradas y devaluaba la fuente real; ahora sólo una transacción correcta (visible en el acto) entra a la predicción rápida |
@@ -452,7 +453,7 @@ aviso; configuración elegida en validación y medida una vez con otras semillas
 | Volver a una regla sin consigna después de 400 problemas de otra (`task_sets`, como en Collins & Frank 2013) | 0.08 ± 0.11 | 1.00 ± 0.00 |
 | Batería C0–C6 mezclada, 12 medidas (`back`: los predecesores se ven sólo al retroceder) | `back` anterior: peor medida 0.72 (orden de 8, distancia ≥ 4) | las 12 en 1.00 |
 | Harlow sin ver el resultado, peor instantánea por semilla desde el problema 50 (neuromoduladores) | 0.75 ± 0.05, 4 instantáneas bajo 0.95 | 1.00 ± 0.00, ninguna |
-| Cierre de un anillo con relaciones mezcladas con preguntas (`cogmap` + neuromoduladores) | 0.67 ± 0.47 | 1.00 ± 0.00 |
+| Cierre de un anillo con relaciones mezcladas con preguntas (`cogmap` + neuromoduladores) | 0.67 ± 0.47 | ~~1.00 ± 0.00~~ **obsoleto**: con la red única el cierre da 0.0 con y sin `cogmap` (poda, `results/poda/anillo_cogmap_B100_s0.json`); los neuromoduladores ya se borraron |
 | Dos regímenes, estable y volátil: elige el premiado | valores a mano 0.773 ± 0.005; los 7 ajustados por perturbación 0.50 ± 0.36 | 0.828 ± 0.010 (oráculo por régimen: 0.831 ± 0.010) |
 
 Qué explica cada mejora, según las ablaciones:
