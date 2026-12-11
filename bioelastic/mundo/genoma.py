@@ -9,7 +9,7 @@ Lo que se hereda:
   * preparación (Garcia y Koelling 1966; Dunlap y Stephens 2014, PNAS): cuánto aprende cada modalidad
     sobre cada consecuencia, y con qué demora tolera el apareamiento;
   * reflejos: umbral y fuerza de huida (Evans 2018), sesgos innatos de aproximación e ingesta;
-  * plasticidad: coeficientes de las reglas locales (Najarro y Risi 2020), marcado y captura;
+  * plasticidad: coeficientes de las reglas locales (Najarro y Risi 2020);
   * estado emocional: constantes de tiempo y ganancias;
   * reproducción: umbral de energía.
 """
@@ -76,10 +76,6 @@ _GENES = [
     ("lam", 0.85, 0.0, 0.99, 0.05),            # traza de elegibilidad
     ("gamma", 0.97, 0.5, 0.995, 0.02),         # descuento
     ("g_relevancia", 4.0, 0.0, 20.0, 0.05),    # ganancia de plasticidad por relevancia (un ensayo)
-    ("tau_temprano", 400.0, 20.0, 3000.0, 0.05),  # vida del cambio temprano (LTP temprana)
-    ("tau_marca", 150.0, 10.0, 1000.0, 0.05),     # vida de la marca sináptica
-    ("tau_prp", 100.0, 10.0, 1000.0, 0.05),       # vida de las proteínas de plasticidad
-    ("captura", 0.05, 0.0, 0.5, 0.05),            # tasa de captura por paso
     # estado emocional
     ("tau_valencia", 300.0, 20.0, 3000.0, 0.05),
     ("tau_activacion", 80.0, 5.0, 1000.0, 0.05),

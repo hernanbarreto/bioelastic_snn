@@ -1,0 +1,24 @@
+{
+ "version": 1,
+ "prueba": "split_cifar10_M200",
+ "modo": "completo",
+ "semilla": 1,
+ "commit": "1f1680d36a92~calibrate",
+ "tam": {},
+ "ablacion": "calibrate",
+ "metricas": {
+  "acc": 0.3088,
+  "forgetting": 0.335,
+  "learn_acc": 0.587,
+  "slow_acc": 0.364,
+  "fast_acc": 0.2102
+ },
+ "ventanas": [],
+ "extra": {},
+ "segundos": 427.4584422111511,
+ "cpu_segundos": 426.67863095300004,
+ "fecha": "2026-12-10 19:32:04",
+ "python": "3.13.18",
+ "numpy": "2.5.3",
+ "particion": "validación"
+}

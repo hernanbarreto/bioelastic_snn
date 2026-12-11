@@ -48,12 +48,8 @@ def thinker(n: int, seed: int, config: dict | None = None):
 
 
 def elegir(th, a: int, b: int, explore: bool) -> int:
-    """Elección entre dos ítems. Con compuerta llegan como dos ítems separados (la red decide
-    qué enfocar y qué sostener); sin compuerta, juntos en el foco (como B0 en
-    exp_metalearning), porque sin compuerta el segundo término sólo se sostiene y el
-    conocimiento no lo ve."""
-    if getattr(th, "gate", False):
-        return th.answer(a, probe=b, explore=explore)
+    """Elección entre dos ítems: juntos en el foco (como B0 en exp_metalearning). (Con la
+    compuerta, borrada en la poda, llegaban como dos ítems separados.)"""
     return th.answer((a, b), explore=explore)
 
 

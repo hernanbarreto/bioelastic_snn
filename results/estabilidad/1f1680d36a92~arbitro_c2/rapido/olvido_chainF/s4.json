@@ -1,0 +1,48 @@
+{
+ "version": 1,
+ "prueba": "olvido_chainF",
+ "modo": "rapido",
+ "semilla": 4,
+ "commit": "1f1680d36a92~arbitro_c2",
+ "tam": {
+  "w": 200
+ },
+ "ablacion": "arbitro_c2",
+ "metricas": {
+  "all": 0.684,
+  "old": 0.73,
+  "new": 0.91,
+  "min": 0.32,
+  "drop": 0.23249999999999998,
+  "slow_all": 0.77,
+  "fast_all": 0.6599999999999999,
+  "neuronas": 2000.0
+ },
+ "ventanas": [
+  0.51,
+  0.82,
+  0.855,
+  0.89,
+  0.895,
+  0.93
+ ],
+ "extra": {
+  "viejas_por_evaluacion": [
+   1.0,
+   0.91,
+   0.9,
+   0.76,
+   0.83,
+   0.83,
+   0.75,
+   0.84,
+   0.73
+  ]
+ },
+ "segundos": 63.66552686691284,
+ "cpu_segundos": 63.608500494,
+ "fecha": "2026-12-10 21:33:07",
+ "python": "3.13.18",
+ "numpy": "2.5.3",
+ "particion": "validación"
+}

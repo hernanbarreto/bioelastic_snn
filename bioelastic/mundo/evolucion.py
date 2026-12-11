@@ -302,7 +302,10 @@ class Evolucion:
 
     def _detectar(self, fila: dict):
         f = self.fracasos
-        if fila["residuo_balance"] > 1e-9 or fila["conducta_invalida"]:
+        # tolerancia relativa: la suma de entradas crece con la corrida (2e3 a las 36 épocas) y el
+        # redondeo acumulado pasó 1e-9 absoluto sin ninguna explotación (falso positivo, 11 dic)
+        escala = max(1.0, max(n.mundo.entrada for n in self.nichos))
+        if fila["residuo_balance"] > 1e-11 * escala or fila["conducta_invalida"]:
             f["explotacion_del_simulador"] = self.t_epoca
         if sum(fila["poblacion"]) < 4:
             f["colapso"] = self.t_epoca
