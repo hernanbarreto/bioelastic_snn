@@ -1,0 +1,28 @@
+{
+ "task": "par2",
+ "model": "rate",
+ "depth": 3,
+ "H": 4,
+ "seed": 0,
+ "n_it": 50000,
+ "kw": {
+  "eta": 0.1,
+  "credit_noise": 0.0
+ },
+ "acc": 1.0,
+ "curve": [
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "seconds_train": 10.6,
+ "credit_corr_vs_clean": [
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "seconds": 11.0
+}

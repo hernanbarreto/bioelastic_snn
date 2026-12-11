@@ -467,6 +467,15 @@ def hipotesis():
                 cached(f"hip_xor_{name}_d{d}_s{s_}", lambda: task_run("par2", "spk", d, 4, s_, 50_000, kw))
 
 
+def hipotesis_t400():
+    """XOR con 3 capas con meseta graduada K 16 + ganancia normalizada y T 400 ms (crédito
+    medido en Fashion: 0.30 / 0.61 / 0.82). Dosis-respuesta contra el umbral de umbral()."""
+    kw = dict(eta=2e-3, eta_out=2e-3, T=400, graded=16, gnorm=1)
+    for d in (1, 3):
+        for s_ in range(5):
+            cached(f"hip_xor_grad16_gnorm_T400_d{d}_s{s_}", lambda: task_run("par2", "spk", d, 4, s_, 50_000, kw))
+
+
 def umbral_corr(net, task, n=300, seed=0):
     """Correlación por capa entre la señal de crédito con ruido y la misma sin ruido."""
     rng = np.random.default_rng(30_000 + seed)
@@ -619,6 +628,8 @@ def main():
                     cached(f"credito_pop{pop}_stp{stp}_s{s_}", lambda: credito_run(s_, pop, stp))
     elif args.fase == "hipotesis":
         hipotesis()
+    elif args.fase == "hipotesis_t400":
+        hipotesis_t400()
     elif args.fase == "umbral":
         umbral()
     elif args.fase == "resumen":
