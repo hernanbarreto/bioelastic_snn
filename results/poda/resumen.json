@@ -1,6 +1,6 @@
 {
  "base": "1f1680d36a92",
- "fecha": "2026-12-10 22:01:43",
+ "fecha": "2026-12-10 22:47:07",
  "ablaciones": {
   "eco": {
    "que": "regla de crédito de elección «eco» (EMITIR sin explicar se acredita al conocimiento)",
@@ -1368,51 +1368,104 @@
   "cogmap": {
    "que": "mapa cognitivo (cogmap)",
    "donde": "bioelastic/thinker.py:680-690",
-   "decision": "pendiente",
+   "decision": "se borra (ninguna prueba lo usa)",
    "pruebas": {
     "rapido/thinker_bateria": {
      "estado": "sin_uso",
      "nota": "idéntico en las semillas 0 y 1"
     },
     "rapido/mini_scan": {
-     "estado": "pendiente"
+     "estado": "sin_uso",
+     "nota": "idéntico en las semillas 0 y 1"
     },
     "rapido/thinker_matriz_inverso": {
-     "estado": "pendiente"
+     "estado": "sin_uso",
+     "nota": "idéntico en las semillas 0 y 1"
     },
     "rapido/thinker_matriz_mezclada": {
-     "estado": "pendiente"
+     "estado": "sin_uso",
+     "nota": "idéntico en las semillas 0 y 1"
     },
     "rapido/mlc": {
-     "estado": "pendiente"
+     "estado": "sin_uso",
+     "nota": "idéntico en las semillas 0 y 1"
     },
     "rapido/scan_p1": {
-     "estado": "pendiente"
+     "estado": "sin_uso",
+     "nota": "idéntico en las semillas 0 y 1"
     }
    }
   },
   "back": {
    "que": "RETROCEDER y sus señales (back)",
    "donde": "bioelastic/thinker.py:605-625",
-   "decision": "pendiente",
+   "decision": "se queda",
    "pruebas": {
     "rapido/thinker_bateria": {
-     "estado": "pendiente"
+     "estado": "sin_uso",
+     "nota": "idéntico en las semillas 0 y 1"
     },
     "rapido/mini_scan": {
-     "estado": "pendiente"
+     "estado": "sin_uso",
+     "nota": "idéntico en las semillas 0 y 1"
     },
     "rapido/thinker_matriz_inverso": {
-     "estado": "pendiente"
+     "estado": "sin_uso",
+     "nota": "idéntico en las semillas 0 y 1"
     },
     "rapido/thinker_matriz_mezclada": {
-     "estado": "pendiente"
+     "estado": "sin_uso",
+     "nota": "idéntico en las semillas 0 y 1"
     },
     "rapido/mlc": {
-     "estado": "pendiente"
+     "estado": "no_empeora",
+     "semillas": 5,
+     "decide": [
+      {
+       "metrica": "val",
+       "a": 0.5533333333333333,
+       "b": 0.5446666666666666,
+       "caida": 0.008666666666666689,
+       "ruido": 0.0559761854124889,
+       "empeoro": false,
+       "mejoro": false
+      }
+     ],
+     "cruza_piso": [],
+     "otras_marcadas": []
     },
     "rapido/scan_p1": {
-     "estado": "pendiente"
+     "estado": "empeora",
+     "semillas": 5,
+     "decide": [
+      {
+       "metrica": "val",
+       "a": 0.3269461077844312,
+       "b": 0.23473053892215567,
+       "caida": 0.09221556886227547,
+       "ruido": 0.19763200683557328,
+       "empeoro": false,
+       "mejoro": false
+      }
+     ],
+     "cruza_piso": [
+      {
+       "metrica": "val",
+       "semilla": 0,
+       "a": 0.6407185628742516,
+       "b": 0.16167664670658682,
+       "piso": 0.4
+      }
+     ],
+     "otras_marcadas": [
+      {
+       "metrica": "deterioro_max (ventanas)",
+       "a": 0.0,
+       "b": 0.10778443113772457,
+       "caida": 0.10778443113772457,
+       "ruido": 1e-09
+      }
+     ]
     }
    }
   },
@@ -1422,16 +1475,76 @@
    "decision": "pendiente",
    "pruebas": {
     "rapido/thinker_bateria": {
-     "estado": "pendiente"
+     "estado": "no_empeora",
+     "semillas": 20,
+     "decide": [
+      {
+       "metrica": "transitiva_7",
+       "a": 0.9752380952380953,
+       "b": 0.9652380952380952,
+       "caida": 0.010000000000000009,
+       "ruido": 0.01873808648049399,
+       "empeoro": false,
+       "mejoro": false
+      },
+      {
+       "metrica": "reversion_errores",
+       "a": 3.1333333333333333,
+       "b": 2.5,
+       "caida": -0.6333333333333332,
+       "ruido": 1.9267279781417994,
+       "empeoro": false,
+       "mejoro": false
+      }
+     ],
+     "cruza_piso": [],
+     "otras_marcadas": [],
+     "cinco_semillas": {
+      "estado": "no_empeora",
+      "semillas": 5,
+      "decide": [
+       {
+        "metrica": "transitiva_7",
+        "a": 0.9780952380952381,
+        "b": 0.9657142857142856,
+        "caida": 0.012380952380952404,
+        "ruido": 0.030003779051473077,
+        "empeoro": false,
+        "mejoro": false
+       },
+       {
+        "metrica": "reversion_errores",
+        "a": 2.1333333333333333,
+        "b": 2.066666666666667,
+        "caida": -0.06666666666666661,
+        "ruido": 0.8366600265340756,
+        "empeoro": false,
+        "mejoro": false
+       }
+      ],
+      "cruza_piso": [],
+      "otras_marcadas": [
+       {
+        "metrica": "transitiva_6",
+        "a": 0.7333333333333333,
+        "b": 0.3333333333333333,
+        "caida": 0.4,
+        "ruido": 0.3651483716701107
+       }
+      ]
+     }
     },
     "rapido/mini_scan": {
-     "estado": "pendiente"
+     "estado": "sin_uso",
+     "nota": "idéntico en las semillas 0 y 1"
     },
     "rapido/thinker_matriz_inverso": {
-     "estado": "pendiente"
+     "estado": "sin_uso",
+     "nota": "idéntico en las semillas 0 y 1"
     },
     "rapido/thinker_matriz_mezclada": {
-     "estado": "pendiente"
+     "estado": "sin_uso",
+     "nota": "idéntico en las semillas 0 y 1"
     },
     "rapido/mlc": {
      "estado": "pendiente"
