@@ -380,6 +380,44 @@ si no, decide un puntaje cualitativo fijado de antemano.
   ya es portable. Primero kernels CUDA C++ cargados desde Rust; después, Rust nativo cuando madure.
 - **Pendiente:** el escalado a 2 hilos no se pudo medir con la máquina cargada.
 
+### Corte a Rust del núcleo de dendritas (11 de diciembre, `agent/corte-rust`)
+
+**Desde este corte, los resultados de dendritas no son bit a bit comparables con los anteriores.**
+Cambiaron tres cosas a la vez, en un solo corte:
+
+| | Antes | Desde el corte |
+|---|---|---|
+| Motor | C | Rust (`nucleo/`), misma API C y mismo struct |
+| Punto flotante | `-ffast-math` | IEEE estricto, sin contracción a FMA |
+| Azar | xorshift secuencial | Philox4x32-10 por contador |
+
+Por qué:
+
+- **Reproducibilidad.** Con `-ffast-math` gcc reordena las operaciones a su criterio, y ningún
+  otro compilador ni otra combinación de banderas da lo mismo. El test lo confirma: el comparador
+  encuentra diferencias entre el C fast-math y el C estricto.
+- **GPU.** Con el contador, cada número depende sólo de la semilla, la presentación, el paso, la
+  capa y la neurona, y no del orden de las llamadas. Así una GPU puede dar exactamente lo mismo que
+  la CPU. Philox es el generador de cuRAND y de JAX.
+
+Cómo se verifica:
+
+- El C quedó congelado como referencia de test en `nucleo/ref/` (main 25e1c64, `_core.c`
+  9e5d4bd). Hay dos versiones: la original con xorshift y la derivada con Philox.
+- En cada llamada, el Rust y el C dan lo mismo bit a bit, con los dos azares: 86 tests y un
+  control negativo. Se corre con `python nucleo/sync.py`.
+- Lo único inseguro del cálculo es la columna de plasticidad: entró porque ganó 19 % de CPU,
+  según la regla fijada antes.
+
+Costo: con el mismo azar, el Rust y el C están a la par. Philox cuesta más que el xorshift: entre
+−1 y +33 % de tiempo contra el C fast-math, y el peor caso es el ruido por neurona.
+
+Para compilar: `bioelastic/dendritas/net.py` compila `nucleo/` con cargo. Si no hay cargo ni la
+biblioteca, falla con un mensaje claro.
+
+Cambio en los tests: `test_plasticity_sign` pasó a ser estadístico, sobre 40 semillas. Hubo un
+desvío del criterio fijado; está registrado en la tabla de resultados negativos.
+
 ### Qué pasa con la red actual
 
 Sigue como vara. Una pieza nueva reemplaza a una vieja solo cuando le gana en la batería de
