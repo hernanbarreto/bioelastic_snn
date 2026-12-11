@@ -6,7 +6,7 @@ mismo núcleo procesa imagen, voz, texto o sensores (sólo cambia el encoder). S
 corre un **Thinker**: un lazo de razonamiento sobre símbolos con memoria rápida, registros y
 aprendizaje por refuerzo.
 
-NumPy (y SciPy para el encoder de imagen). **316 tests**, incluidos tests de regresión
+NumPy (y SciPy para el encoder de imagen). **381 tests**, incluidos tests de regresión
 bit a bit. Todo lo que figura abajo está medido con los scripts de `experiments/`, y los CSV de
 cada corrida están en `results/`.
 
@@ -16,6 +16,286 @@ cada corrida están en `results/`.
 > Hay rondas en curso que implementan mecanismos del aprendizaje humano
 > (ver [En curso](#en-curso-mecanismos-del-aprendizaje-humano)) y una
 > [hoja de ruta](#hoja-de-ruta-hacia-el-aprendizaje-humano) con criterios de abandono.
+>
+> **Desde el 10 de diciembre el rumbo cambió:** ver
+> [Nueva dirección: hacia el cerebro biológico](#nueva-dirección-hacia-el-cerebro-biológico-10-de-diciembre).
+
+## Nueva dirección: hacia el cerebro biológico (10 de diciembre)
+
+Hernán preguntó si el diagrama en bloques de la red es, en esencia, el cerebro humano. La respuesta
+honesta es que no. Esta sección resume la investigación que se hizo para responderlo y el rumbo
+que sale de ella. Fueron ocho investigaciones con fuentes primarias, más los experimentos en curso.
+Desde ahora, todo lo que entre a la red pasa por este filtro.
+
+### Por qué cambiar: auditoría de la red actual (main 58ddf63)
+
+- **Origen de los mecanismos.** De los 37 mecanismos encendidos por defecto:
+  - 4 son biológicos con respaldo, y ninguno sin reservas;
+  - 10 son análogos funcionales: resuelven el problema del cerebro con otro método;
+  - 16 son algoritmos de ingeniería sin correlato: mantenimiento de dependencias (Doyle 1979),
+    Dawid-Skene, árbitro, búsqueda en heap, reglas de crédito simbólicas;
+  - 7 se agregaron para pasar una prueba concreta.
+- **Razonamiento.** Todo el que funciona sale de esos 23 mecanismos de ingeniería o de prueba.
+- **Código.** El 74 % del núcleo es maquinaria especializada y el 26 % es sustrato genérico.
+  Solo `thinker.py` supera a todo el sustrato junto. En el cerebro la proporción es la inversa.
+- **«Red única».** No es un solo objeto: cada experimento une las piezas por su cuenta.
+- **Falta lo esencial:** microcircuito repetido con recurrencia, tálamo, ganglios basales como
+  compuerta, cerebelo, dendritas activas, tipos de inhibición y tiempo interno.
+- **Inversión.** La red aprende creando neuronas, cuando la corteza adulta no crea neuronas: cambia
+  sinapsis.
+
+Conclusión: lo que hay es un programa con partes que aprenden, no un cerebro. Agregar una caja por
+cada falla lleva a una colección de soluciones, no a un principio.
+
+### Lo que dice la evidencia
+
+**1. Corteza y tálamo.**
+- La pieza central es la piramidal de **dos compartimentos**:
+  - la zona basal recibe lo que viene de abajo y la apical recibe contexto y feedback;
+  - cuando coinciden, la neurona dispara una **ráfaga** ([Larkum 2013](https://www.projekte.hu-berlin.de/en/larkum/research/larkum_tins_2013)).
+- La ráfaga decide la plasticidad: ráfaga con traza presináptica da LTP y spike aislado da LTD
+  ([Payeur et al. 2021](https://www.biorxiv.org/content/10.1101/2020.03.30.015511.full.pdf)). La misma neurona lleva la información y la señal de
+  enseñanza, sin error global.
+- En 2026 se midió que el apical de L5 recibe una señal de error propia de cada neurona
+  ([Francioni et al., Nature 2026](https://mcgovern.mit.edu/2026/02/25/neurons-learn)).
+- Tres inhibiciones por compartimento:
+  - PV estabiliza;
+  - SST decide cuándo se puede aprender;
+  - VIP desinhibe según la tarea.
+- La memoria de corto plazo necesita el bucle con el tálamo ([Guo et al. 2017](https://pmc.ncbi.nlm.nih.gov/articles/6431254)).
+- La STDP de pares no induce cambios con calcio fisiológico ([Inglebert et al. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7777146)).
+- Las seis láminas literales, las oscilaciones como mecanismo central y la biofísica de canales
+  parecen secundarias. El circuito y las reglas se conservan entre especies.
+
+**2. Memoria, razonamiento y aprender a aprender.**
+- El hipocampo guarda un **índice**, no el contenido. Aprende en un ensayo con BTSP
+  ([Bittner et al. 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC7289271)) y enseña a la corteza repasando: si se bloquea el repaso, el
+  recuerdo se pierde ([Girardeau et al. 2009](https://pubmed.ncbi.nlm.nih.gov/19749750/)).
+- El cerebro separa **estructura de contenido** ([Whittington et al. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7707106)).
+- No hay módulo simbólico: una persona con afasia grave sigue razonando
+  ([Fedorenko et al. 2024](https://doi.org/10.1038/s41586-024-07522-w)).
+- El cerebelo tiene 69 de los 86 mil millones de neuronas y predice lo que viene, también en
+  cognición ([Buckner 2013](https://nmr.mgh.harvard.edu/publications/journal_articles/3592)).
+- Un niño aprende con unas mil veces menos datos que un modelo de lenguaje
+  ([Frank 2023](https://doi.org/10.1016/j.tics.2023.08.007)).
+
+**3. Otros intentos de cerebro artificial.**
+- Copiar la estructura no dio función: Blue Brain, Human Brain Project, la corteza de ratón en
+  Fugaku.
+- Donde hubo capacidad, vino de diseño a mano por tarea (Spaun), de entrenamiento clásico por
+  fuera (V1 del Allen con BPTT) o de un módulo repetido en un dominio chico (Monty).
+- Hebb solo tiene techo bajo ([SoftHebb](https://arxiv.org/abs/2209.11883): 27 % en ImageNet). Con una señal local de predicción
+  o de error, avanza ([Halvagal y Zenke 2023](https://doi.org/10.1038/s41593-023-01460-y), [e-prop](https://pmc.ncbi.nlm.nih.gov/articles/PMC7367848)).
+- **La pared común:** nadie logró un aprendizaje local, online y sin maestro que reparta el crédito
+  en profundidad y en el tiempo. Ningún proyecto con arquitectura cerebral llegó a razonar como una
+  persona.
+
+**4. Cómo construye la naturaleza.** No diseña el circuito adulto; especifica cuatro cosas, y la
+estructura es su punto fijo.
+- **Un costo.** El presupuesto de energía obliga a la escasez: menos del 1 % de neuronas activas a
+  la vez ([Lennie 2003](https://www2.bcs.rochester.edu/sites/plennie/pdfs/Lennie03a.pdf)). Minimizando error más costo por spike emergen el balance
+  E/I, la escasez y las unidades de error ([Denève y Machens 2016](https://doi.org/10.1038/nn.4243)).
+- **Reglas, no conexiones.** El genoma no alcanza para las sinapsis: codifica reglas de crecimiento
+  y de aprendizaje ([Zador 2019](https://www.nature.com/articles/s41467-019-11786-6)).
+- **Un calendario.** Actividad espontánea antes de la experiencia, conectar de más, poda con tasa
+  decreciente y cierre de períodos críticos por la inhibición ([Petanjek 2011](https://doi.org/10.1073/pnas.1105108108),
+  [Hensch 2005](https://doi.org/10.1038/nrn1787)).
+- **Un lazo con el mundo.** Aprender prediciendo las consecuencias de las propias acciones, con
+  copia eferente ([Held y Hein 1963](https://doi.org/10.1037/h0040546), [Keller 2012](https://doi.org/10.1016/j.neuron.2012.03.040)).
+
+**5. Motivaciones, evolución y desafíos.**
+- El cerebro no recibe la recompensa: **la fabrica** a partir de un cuerpo que no puede escribir.
+  - La recompensa es acercarse al equilibrio interno, con techo en lo que falta
+    ([Keramati y Gutkin 2014](https://elifesciences.org/articles/04811)). Así la saciedad evita que se engañe a sí mismo.
+  - El cuerpo confirma tarde si lo comido sirvió ([Grove et al. 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9365689)).
+- **Miedo.** Hay defensa innata ante lo que se acerca ([Yilmaz y Meister 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC3809337)) y aprendizaje en
+  un ensayo. La extinción tapa el recuerdo, no lo borra ([Milad y Quirk 2012](https://pmc.ncbi.nlm.nih.gov/articles/PMC4942586)).
+- **Instinto.** El genoma fija qué se puede asociar con qué ([Garcia y Koelling 1966](https://link.springer.com/article/10.3758/BF03342209)).
+- **Curiosidad.** Atrae el progreso al aprender, no la sorpresa ([Gottlieb y Oudeyer 2018](https://dx.doi.org/10.1038/s41583-018-0078-0)).
+- **Emoción.** Decide qué se consolida ([McGaugh 2004](https://pubmed.ncbi.nlm.nih.gov/15217324/)).
+- **Existir y reproducirse.** Es el objetivo único de la evolución, pero el individuo no lo siente:
+  ejecuta aproximaciones (hambre, dolor, miedo, apego, curiosidad) que la selección calibró
+  ([Singh, Lewis y Barto 2009](https://escholarship.org/content/qt2v29r0b6/qt2v29r0b6.pdf)). De ahí salen **dos lazos anidados**:
+  - afuera, la selección hereda reglas e impulsos, nunca conexiones;
+  - adentro, cada vida aprende guiada por esos impulsos.
+- **Sin desafíos no hay desarrollo.** La capacidad de aprender evoluciona solo con cambio
+  intermedio del mundo: con estabilidad gana el instinto, con caos no hay nada que aprender
+  ([Dunlap y Stephens 2009, Proc R Soc B](https://doi.org/10.1098/rspb.2009.0602)). Los desafíos tienen que crecer con la población
+  ([POET, Wang et al. 2019](https://arxiv.org/abs/1901.01753)).
+
+**6. Consciente, preconsciente, subconsciente e inconsciente.** Medible es el acceso, no la
+experiencia subjetiva.
+- **Consciente:** la ignición todo o nada que difunde el contenido a toda la corteza
+  ([Del Cul et al. 2007](https://doi.org/10.1371/journal.pbio.0050260)).
+- **Preconsciente:** contenido local fuerte que espera atención y puede rescatarse hasta unos
+  400 ms después ([Sergent et al. 2013](https://doi.org/10.1016/j.cub.2012.12.006)).
+- **Subconsciente:** influye sin reporte, como la visión ciega o la memoria procedimental.
+- **Inconsciente:** nunca accesible, como el hábito, el aprendizaje estadístico y las reglas mismas.
+- **Puente con la neurona de dos compartimentos:** tres anestésicos distintos desacoplan el apical
+  del soma en L5 ([Suzuki y Larkum 2020](https://doi.org/10.1016/j.cell.2020.01.024)). La misma pieza sostendría aprendizaje y acceso.
+- Sin acceso se ejecuta una operación pero no dos encadenadas ([Sackur y Dehaene 2009](https://doi.org/10.1016/j.cognition.2009.01.010)).
+- Cogitate 2025 refutó partes de las dos teorías principales
+  ([Nature](https://doi.org/10.1038/s41586-025-08888-1)). El inconsciente freudiano no tiene apoyo.
+
+**7. Sueño y reorganización.**
+- **Es anterior al cerebro.** La medusa Cassiopea, sin sistema nervioso central, duerme con rebote
+  tras privación ([Nath 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5653286)). La función ancestral sería pagar el costo de estar activo
+  ([Aguillon et al. 2026](https://doi.org/10.1038/s41467-025-67400-5)); la memoria se montó encima.
+- **Fase lenta.**
+  - Rebaja las sinapsis de forma **selectiva**: ~18 % en proporción a su tamaño, respetando las
+    grandes ([de Vivo 2017](https://pubmed.ncbi.nlm.nih.gov/28154076/)). Bajar la tasa de disparo ocurre solo durmiendo
+    ([Torrado Pacheco 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC7864886)).
+  - El hipocampo repasa en ráfagas acopladas a husos y oscilaciones lentas. Suprimirlo empeora la
+    memoria ([Girardeau 2009](https://doi.org/10.1038/nn.2384)); reactivarlo con sonidos la mejora ([Hu 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7144680), meta-análisis).
+    Beneficia más a lo débil ([Petzka 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC7805594)).
+- **Fase REM.**
+  - Recombina con la corteza desacoplada. Sin REM, la corteza sobrescribe lo viejo
+    ([Singh, Norman y Schapiro 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9636926)).
+  - Poda espinas nuevas y fortalece otras ([Li 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5535798)).
+  - Olvida activamente ([Izawa 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC7378274)).
+  - Desaprende atractores falsos ([Hopfield, Feinstein y Palmer 1983](https://doi.org/10.1038/304158a0)).
+  - El 59 % descubre una regla oculta tras dormir, contra el 25 % despierto ([Wagner 2004](https://pubmed.ncbi.nlm.nih.gov/14737168/)).
+- **Presión.** Se acumula con el uso y se disipa con el trabajo hecho, no con el tiempo
+  ([Borbély 2016](https://pubmed.ncbi.nlm.nih.gov/26762182/)). Sin dormir, lo nuevo se codifica un 19 % peor ([Yoo 2007](https://pubmed.ncbi.nlm.nih.gov/17293859/)).
+- **Después hay que fijar.**
+  - A una semana, evocar gana a releer: 61 % contra 40 % ([Roediger y Karpicke 2006](https://pubmed.ncbi.nlm.nih.gov/16507066/)).
+  - El espaciado óptimo es ~20 % del horizonte de retención ([Cepeda 2008](https://doi.org/10.1111/j.1467-9280.2008.02209.x)).
+  - Dormir entre sesiones reduce a la mitad la práctica necesaria ([Mazza 2016](https://www.psychologicalscience.org/journals/psychological-science/0956797616659930/)).
+- **Sin apagar la máquina.** Delfines y aves duermen con medio cerebro ([Lyamin 2008](https://doi.org/10.1016/j.neubiorev.2008.05.023)). En
+  ratas despiertas privadas de sueño, regiones sueltas se apagan un momento
+  ([Vyazovskiy 2011](https://doi.org/10.1038/nature10009)). Hace falta redundancia: dos subpoblaciones que se turnan.
+- **Por qué falló el sueño de la red actual** (`results/consolidacion_f5.json`):
+  - hacía el mismo repaso supervisado que en vigilia, solo movido en el tiempo;
+  - la renormalización uniforme de una lectura lineal no podía tener efecto, por construcción;
+  - liberó episodios con un margen medido una sola vez.
+
+  Lección común de los modelos que sí ganaron ([Tadros 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9755223/), [González 2020](https://elifesciences.org/articles/51005),
+  [van de Ven 2020](https://doi.org/10.1038/s41467-020-17866-2)): el período fuera de línea tiene que hacer algo que la vigilia no hace.
+  Puede ser repasar sin entrada que compita, aplicar otra regla (escalado selectivo, generación,
+  desaprendizaje) o respetar el orden de las fases.
+- **Diseño adoptado.**
+  - **Presión por región.** Suma potenciación neta, episodios sin consolidar ponderados por
+    sorpresa, gasto de energía y exceso de tasa. Se disipa solo con trabajo hecho.
+  - **Pausas locales en vigilia.** Cada área tiene dos mitades que nunca se apagan juntas.
+  - **Ciclos completos** cuando el mundo lo permite.
+  - **Fases:**
+    - tipo N2: repaso por región;
+    - tipo N3: escalado selectivo en lazo cerrado y repaso comprimido priorizado por debilidad;
+    - tipo REM: generación y recombinación, desaprendizaje desde ruido y olvido lento de lo ya
+      consolidado.
+  - **Al despertar:** evocación espaciada. Un episodio se libera del índice solo tras dos
+    evocaciones exitosas separadas por un sueño.
+
+**8. Mente igual, interfaces distintas** (decisión de Hernán, 10 de diciembre).
+- Los sentidos y los órganos son la interfaz de un cerebro con el mundo **físico**:
+  - oír y ver para entender el entorno y detectar peligros;
+  - el gusto para saber qué se ingiere;
+  - los órganos para procesar el alimento y el oxígeno;
+  - el tacto para manipular con precisión.
+- Esta red vive en un mundo **digital**. Su mente sigue los mismos principios, pero sus interfaces
+  son otras:
+  - **Sentidos:** sus canales de entrada, como imágenes, sonido, texto o números, cada uno con
+    su codificador.
+  - **«Gusto»:** saber si lo que recibe la nutre, es decir, si una fuente paga o engaña.
+  - **«Órganos»:** la gestión de sus propios recursos, que son la energía de cómputo, la memoria y
+    la reorganización.
+  - **Manos:** sus salidas, es decir, qué responde, a qué atiende y qué pregunta.
+- **No se copia el cuerpo humano.** Se conserva su función: variables vitales que la red no puede
+  escribir, actos con consecuencias, y la evolución sobre reglas e impulsos.
+- **Respaldo:** la misma corteza procesa la entrada que le llegue. En hurones con la vía visual
+  desviada a la corteza auditiva, esta aprende a ver ([Sharma, Angelucci y Sur 2000](https://doi.org/10.1038/35009043)). En
+  ciegos, la corteza visual procesa lenguaje ([Bedny et al. 2011](https://doi.org/10.1073/pnas.1014818108)).
+
+### Filtro de diseño
+
+Todo mecanismo debe cumplir las cinco a la vez. Si viola una, no entra aunque pase una prueba.
+
+1. Cada neurona usa solo información local: no hay error global.
+2. Pagar por spike: casi siempre en silencio.
+3. Sin etiquetas: aprende prediciendo y por las consecuencias de sus actos sobre sus propios recursos.
+4. Lo que se diseña son reglas, impulsos y calendario, no la red adulta.
+5. Aprende toda la vida sin borrar lo anterior, reorganizando.
+
+Además, todo mecanismo debe ganarle a un **reservorio al azar del mismo tamaño**.
+
+**Principio de Hernán:** nada permanece en la arquitectura porque alguien decidió incorporarlo:
+todo se gana su lugar con evidencia, y lo que no la tiene se borra. Los fracasos se celebran igual
+que los aciertos, porque saber que algo no funciona vale tanto como saber que sí. Cada resultado
+negativo queda registrado abajo con su causa.
+
+### Registro de resultados negativos
+
+| Fecha | Qué se probó | Qué pasó | Causa |
+|---|---|---|---|
+| 4 dic | Área visual SoftHebb | Con ruido cae muy por debajo de la base: CIFAR 0.361 contra 0.457 | El diccionario no converge en una pasada: SNR 0.68 contra 1.59 |
+| 8 dic | Silencio de la causa vieja (F13) | La semilla 11 cae de 0.885 a 0.58 | Ver la sección de la batería de estabilidad |
+| 10 dic | Reglas de crédito `eco` y `en_curso` | No aportan nada medible: borradas | Resultados idénticos bit a bit sin ellas |
+| 10 dic | Compuerta `gate` encendida por defecto | La transitiva_7 cae de 0.978 a 0.436 en las 5 semillas | Cambia cómo entran las elecciones en todo el Thinker; se borra del código |
+| 10 dic | Prueba de Harlow (aprender a aprender) | Da 0.0 desde 2580101 | Se midió sin compuerta: los dos objetos llegan juntos al foco y EMITIR solo responde con uno. Queda como regresión conocida y como guarda en la batería |
+| 11 dic | Sueño en bloque de la red actual | El +0.09 de f5 no se reproduce en main; justo después de dormir, el sistema lento baja | f5 se midió con una versión vieja de la red, y el escenario CD ya está en el techo del entrenamiento conjunto |
+| 11 dic | Profundidad de la red actual | Cada área pierde información: V1 88.1, V2 85.6, V3 77.3 en 5 semillas | Punto de partida del experimento `agent/dendritas` |
+| 11 dic | Regla de ráfagas sin compuerta postsináptica | No resuelve la paridad de 4 bits | Las neuronas saturadas siguen aprendiendo; se corrige con una SST local que deriva el apical según la tasa propia |
+| 10 dic | Mundo `agent/mundo`: crítico del aprendiz de tres factores | V oscilaba ±70 y la política quedaba fija en una acción | Paso efectivo η·\|φ\|²/(1−γλ) mayor que 1 con trazas largas; se normaliza por 1+\|φ\|² |
+| 10 dic | Mundo: ínsula (valor de la firma del acuse) | 3 de cada 10 agentes morían de hambre frente a una fuente real con pago a la vista | Aprendía "esta firma no paga" de sus propias apuestas erradas y devaluaba la fuente real; ahora sólo una transacción correcta (visible en el acto) entra a la predicción rápida |
+| 10 dic | Mundo: progreso de aprendizaje rectificado | Daba progreso a la fuente de ruido puro | El ruido del propio error, rectificado, parece descenso; se descuentan 2 errores estándar |
+| 10 dic | Mundo: Pavlov con TD de un paso sobre trazas | Saturaba y extinguía en cada final de estímulo | Sin estado durante la demora la omisión aparece al apagarse el estímulo; se aprende por ventana (Monte Carlo) con H = 3τ |
+| 11 dic | Mundo: extinción sólo contextual | En el contexto B la comida real se volvía aversiva y el agente moría | Con refuerzo parcial (firmas reales probadas cerca de la tóxica) la excitación sólo crece; ahora una parte desaprende (gen `ext_contexto`) |
+| 11 dic | Mundo: umbral absoluto de relevancia | Todo se consolidaba: cada cobro abría la ventana de PRP | La relevancia es relativa a lo habitual (z contra media y dispersión lentas) |
+| 11 dic | Mundo: aproximación innata a lo que ofrece pago | El agente quedaba mirando la fuente falsa (ofertas intactas, no la sabe predecir) hasta morir | Faltaba el valor marginal (Charnov; Hayden 2011): con déficit, dejar la fuente que rinde menos que el ambiente |
+| 11 dic | Mundo, fase 3: consolidación retroactiva | Fracasa en 4 de 5 semillas: el evento fuerte no retiene más que el control | El choque sí captura (45 de 55 neuronas marcadas reciben PRP), pero el código oculto es denso y el contexto no separa ensambles, la huella temprana sigue moviéndose 40 pasos antes de capturarse y la novedad del evento débil ya dispara PRP en el control |
+| 11 dic | Mundo, fase 3: Garcia-Koelling, grupo dolor | Sin selectividad en 2 de 5 semillas (señal / firma = 1.6 a 3.0 contra un umbral de 2); la conducta no se suprime ante la señal | La ganancia por relevancia del choque (hasta ×5) multiplica también la firma pese a su preparación 0.05. El grupo malestar sí es selectivo en 5 de 5 |
+| 11 dic | Mundo, fase 3: fuente falsa | Fracasa en 2 de 5 semillas (una murió en el desarrollo; otra murió atendiendo la falsa) | Mortalidad: el agente mínimo todavía muere en ~1 de 5 vidas largas |
+| 11 dic | Mundo, fase 3: alostasis | No demostrada aunque la regla no fracasa: las tandas empiezan con E mediana 0.61 a 0.63 frente al equilibrio 0.70 | Lo explica el hambre innata, que crece apenas E baja del equilibrio |
+| 11 dic | Mundo, fase 3: curiosidad por error crudo (diagnóstico) | 0.74 a 0.76 del tiempo en la fuente falsa, que es ruido con formato de señal | Es la trampa del televisor; con progreso de aprendizaje el ruido se lleva 0.01 a 0.05 |
+| 11 dic | Mundo, fase 4: genoma por defecto en evolución | Nadie se reproducía y la población colapsaba | La homeostasis (equilibrio 0.70) frena la acumulación por encima del umbral de reproducción (0.90); los fundadores parten de 0.85 y 0.80, y ambos genes evolucionan |
+| 11 dic | Mundo, fase 4: parásitos sin reposo | Colapso en 1000 pasos | Robaban ~0.01 de energía por paso, el doble del ingreso; ahora digieren 150 pasos tras cada ataque |
+| 11 dic | Mundo, fase 3b: Garcia-Koelling corregido | El grupo dolor pasa a ser selectivo en 5 de 5 (señal 0.55 a 0.75 contra firma 0.07 a 0.09); el malestar sigue selectivo en 5 de 5. La conducta del grupo dolor no se suprime ante la señal (razón 0.87 a 1.5) | Corrección: la relevancia potencia la tasa ya ponderada por la preparación; un choque fuerte ya no vuelve aprendible firma → dolor |
+| 11 dic | Mundo, fase 3b: consolidación retroactiva con capa escasa (k-WTA), contexto que separa ensambles y marca con la huella del momento | Con la regla fijada pasa en 2 de 3 semillas evaluables y no se borra (regla de borrado: 3 o más de 5). La evidencia es débil: en las dos que pasan, la retención es negativa en todas las condiciones (fuerte −0.45 y −0.52 contra control −0.93 y −1.61); el choque reduce la pérdida, no retiene. 2 de 5 semillas murieron en el protocolo | Hipótesis sin verificar: el término de olvido de Oja sobre las sinapsis de la señal deja marcas negativas que la proteína ambiental captura (se consolida el olvido). Ahora el choque sí cae en el mismo ensamble: todas las neuronas activas en la señal y en el choque prefieren el contexto A |
+| 11 dic | Mundo, fase 3b: mortalidad del agente mínimo, reportada aparte de las reglas | Murieron saciedad 2/5 (cerca del final), miedo 1/5 y retroactiva 2/5; fuente falsa 0/5, Garcia-Koelling 0/5, curiosidad 0/5 | Con los agentes vivos, la fuente falsa se devalúa en 2 a 24 encuentros sin devaluar la real (0/5 fracasos) |
+
+### Arquitectura objetivo
+
+```mermaid
+flowchart TB
+    EV["Evolución: se heredan reglas e impulsos, nunca conexiones"] --> G["Genoma compacto<br/>reglas de plasticidad · impulsos · calendario"]
+    G --> V
+    subgraph V["Una vida"]
+        M["Mundo digital con desafíos que cambian<br/>fuentes de datos y problemas"] <--> C["Interfaces digitales y recursos propios<br/>energía de cómputo · memoria"]
+        C --> N["Neuromoduladores: recompensa, sorpresa, incertidumbre"]
+        M --> R["Corteza: columna repetida de neuronas de dos compartimentos<br/>ráfaga · inhibición PV/SST/VIP"]
+        R <--> T["Tálamo: enruta y sostiene"]
+        R <--> H["Hipocampo: índice rápido en un ensayo"]
+        R <--> B["Ganglios basales: compuerta y hábito"]
+        R <--> CB["Cerebelo: predicción"]
+        N --> R
+        R --> A["Acción y copia eferente"] --> M
+        H -. "reorganización local por presión" .-> R
+    end
+    V -->|"sobrevivir y reproducirse"| EV
+```
+
+### Experimentos en curso
+
+| Rama | Qué prueba | Fracaso fijado antes de medir |
+|---|---|---|
+| `agent/dendritas` | Con neuronas de dos compartimentos y plasticidad por ráfaga, ¿la tercera capa suma con aprendizaje local y online? Fases: reproducir la falla actual, implementar, XOR y paridad, Fashion con 5 semillas, y después sin etiquetas. | 3 capas no superan a 1 por más que el desvío en las 5 semillas, o no superan al reservorio, o dependen de ajuste fino. |
+| `agent/mundo` | Mundo digital sin cuerpo físico: la energía de cómputo baja con cada spike y cada cambio de sinapsis, y el mundo paga por predecir bien y responder útil. Hay fuentes que parecen informativas y no pagan, datos engañosos que pagan al principio y dañan después, señales de pérdida, competidores, contextos, una fuente de ruido y una tasa de cambio ajustable. Señales internas como tercer factor. Evolución de genomas con desafíos que coevolucionan. | Torpor, persistencia de la comida falsa, sin renovación del miedo, quedarse en el ruido, plasticidad que evoluciona a 0, estancamiento. |
+| `agent/mundo` (resultados, 11 dic) | Fase 3, semillas 0 a 4, con criterios fijados antes: saciedad, aprender a desconfiar de la fuente falsa en 2–24 encuentros, Garcia-Koelling selectivo en 5/5, miedo en un ensayo con renovación por contexto (0.22–0.25 en A, 0 en B) y curiosidad que no cae en el ruido. La red guiada solo por sorpresa pasa 0.59–0.74 del tiempo en ruido. Fase 4 reducida, semilla 0, en marcha. | No pasaron: la consolidación retroactiva, con evidencia débil; la supresión de la conducta por dolor; y la alostasis, que quedó como no demostrada. Ver el registro negativo. |
+| `agent/sueno` | Sueño que hace algo que la vigilia no hace, sobre el escenario CD de la red actual: A despierto, B bloque con la evaluación a distancia fija del sueño, C con escalado selectivo, D con liberación por evocación espaciada, E con desaprendizaje desde ruido. Más una tarea de regla oculta tipo Wagner. | `slow_old` no supera a A + 0.05 con `all` ≥ A y p99 ≤ 2× A; o C, D y E no suman sobre B; o el insight no difiere del control despierto. Si falla, el sueño de la red actual se borra. |
+| `agent/estabilidad7` | Poda por ablación de la red actual, que queda como **vara de comparación**. | Ver la sección de la poda. |
+
+### Qué pasa con la red actual
+
+Sigue como vara. Una pieza nueva reemplaza a una vieja solo cuando le gana en la batería de
+estabilidad. No hay opciones apagadas: cada bloque termina como default o borrado.
+
+### Límites honestos
+
+- Ningún proyecto con arquitectura cerebral llegó a razonar como una persona; este camino no tiene
+  el éxito garantizado.
+- Con 2 CPU se prueba el principio a escala chica. Aun pagando solo por spike, un cerebro humano
+  en tiempo real necesita entre 10⁷ y 10⁹ veces más eventos por segundo que esta máquina.
+- Las firmas de acceso consciente se pueden medir; la experiencia subjetiva, no.
 
 ## Arquitectura
 
