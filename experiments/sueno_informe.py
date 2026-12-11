@@ -64,6 +64,8 @@ def main():
     g = {k: [r for r in v if r["spec"].startswith("c2+top.replay=0.0625") or (k == "A" and r["spec"] == "c2+top.replay=0.125")]
          for k, v in g.items()}
     g["J"] = [r for r in cal if r["variant"] == "J(1/16) chainF"]
+    extra = {k: v for k, v in g.items() if k in "ABC"}
+    g = {k: [r for r in v if r["seed"] in (0, 1, 2)] for k, v in g.items()}     # el criterio: 3 semillas
     if all(g.values()):
         t = table(g)
         print("R2 chainF, presupuesto 1/16 (Δ contra A):"); show(t, "A")
@@ -83,6 +85,32 @@ def main():
             print(f"  criterio R2 {k}: " + ", ".join(f"s{o['seed']} cierre={o['cierre']:+.2f}" for o in ok) +
                   f" all_ok={allc} -> {'CUMPLE' if crit[k]['exito'] else 'no cumple'}")
         res["R2"] = dict(tabla=t, criterio=crit)
+        te = table(extra)
+        if len(te["A"]["seeds"]) > 3:
+            print(f"R2, descriptivo con {len(te['A']['seeds'])} semillas (no cambia el criterio):"); show(te, "A")
+            res["R2_descriptivo"] = te
+    L = [r for r in rows("f2") if r["variant"].startswith(("drift/", "rename/"))]
+    if L:
+        res["L"] = {}
+        for sc in ("drift", "rename"):
+            by = {}
+            for r in L:
+                if r["variant"].startswith(sc + "/"):
+                    by.setdefault(r["variant"].split("/")[1][0], {})[r["seed"]] = r
+            if "A" not in by:
+                continue
+            print(f"L {sc}:")
+            for k, d in sorted(by.items()):
+                mid = {s: d[s]["full_swapped_mid"] for s in d}; drop = {s: d[s]["full_kept_drop"] for s in d}
+                line = f"  {k}: swapped_mid={np.mean(list(mid.values())):.3f} kept_drop={np.mean(list(drop.values())):+.3f}"
+                if k != "A" and len(d) == len(by["A"]):
+                    dm = [mid[s] - by["A"][s]["full_swapped_mid"] for s in d]
+                    a_drop = [by["A"][s]["full_kept_drop"] for s in d]
+                    ok_mid = all(x >= 0.05 for x in dm)
+                    ok_drop = all(a >= 0.03 and drop[s] <= 0.7 * a for s, a in zip(d, a_drop))
+                    line += f" Δmid=[{', '.join(f'{x:+.3f}' for x in dm)}] -> {'CUMPLE' if ok_mid or ok_drop else 'no cumple'}"
+                    res["L"].setdefault(sc, {})[k] = dict(d_mid=dm, cumple=bool(ok_mid or ok_drop))
+                print(line)
     OUT.write_text(json.dumps(res, indent=1))
 
 

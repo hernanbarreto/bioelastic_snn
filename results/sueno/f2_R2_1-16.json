@@ -7,14 +7,14 @@
  "pieces": [
   "A",
   "B",
-  "C",
-  "D",
-  "E"
+  "C"
  ],
  "seeds": [
-  0,
-  1,
-  2
+  3,
+  4,
+  5,
+  6,
+  7
  ],
  "piezas": {
   "C": "+top.sleep_scale=0.5+top.sleep_spare=0.8+top.sleep_prune=0.01",
@@ -26,81 +26,81 @@
    "variant": "A(1/16)",
    "spec": "c2+top.replay=0.125",
    "sched": "",
-   "seed": 0,
-   "old": 0.71,
-   "new": 0.84,
-   "all": 0.716,
-   "slow_old": 0.77,
-   "slow_new": 0.57,
-   "slow_all": 0.6859999999999999,
-   "fast_old": 0.65,
-   "fast_new": 0.88,
-   "fast_all": 0.648,
-   "min": 0.37,
-   "pc_full_10": 0.84,
-   "pc_full_12": 0.71,
-   "pc_full_13": 0.84,
-   "pc_full_14": 0.82,
-   "pc_full_16": 0.37,
-   "pc_slow_10": 0.84,
-   "pc_slow_12": 0.77,
-   "pc_slow_13": 0.57,
-   "pc_slow_14": 0.82,
-   "pc_slow_16": 0.43,
-   "pc_fast_10": 0.76,
-   "pc_fast_12": 0.65,
-   "pc_fast_13": 0.88,
-   "pc_fast_14": 0.67,
-   "pc_fast_16": 0.28,
+   "seed": 3,
+   "old": 0.84,
+   "new": 0.92,
+   "all": 0.75,
+   "slow_old": 0.8,
+   "slow_new": 0.62,
+   "slow_all": 0.678,
+   "fast_old": 0.78,
+   "fast_new": 0.97,
+   "fast_all": 0.704,
+   "min": 0.32,
+   "pc_full_10": 0.86,
+   "pc_full_12": 0.84,
+   "pc_full_13": 0.92,
+   "pc_full_14": 0.81,
+   "pc_full_16": 0.32,
+   "pc_slow_10": 0.86,
+   "pc_slow_12": 0.8,
+   "pc_slow_13": 0.62,
+   "pc_slow_14": 0.79,
+   "pc_slow_16": 0.32,
+   "pc_fast_10": 0.75,
+   "pc_fast_12": 0.78,
+   "pc_fast_13": 0.97,
+   "pc_fast_14": 0.71,
+   "pc_fast_16": 0.31,
    "C_old": 1.0,
    "C_new": 0.0,
    "C_all": 0.2,
-   "C_slow_old": 0.99,
+   "C_slow_old": 0.94,
    "C_slow_new": 0.0,
-   "C_slow_all": 0.198,
+   "C_slow_all": 0.188,
    "C_fast_old": 1.0,
    "C_fast_new": 0.0,
    "C_fast_all": 0.2,
-   "e5749_old": 0.7,
-   "e5749_new": 0.85,
-   "e5749_all": 0.716,
-   "e5749_slow_old": 0.72,
-   "e5749_slow_new": 0.66,
-   "e5749_slow_all": 0.678,
-   "e5749_fast_old": 0.65,
-   "e5749_fast_new": 0.89,
-   "e5749_fast_all": 0.6540000000000001,
-   "e5750_old": 0.7,
-   "e5750_new": 0.85,
-   "e5750_all": 0.714,
-   "e5750_slow_old": 0.72,
-   "e5750_slow_new": 0.66,
+   "e5749_old": 0.81,
+   "e5749_new": 0.93,
+   "e5749_all": 0.746,
+   "e5749_slow_old": 0.7,
+   "e5749_slow_new": 0.65,
+   "e5749_slow_all": 0.6759999999999999,
+   "e5749_fast_old": 0.78,
+   "e5749_fast_new": 0.98,
+   "e5749_fast_all": 0.71,
+   "e5750_old": 0.81,
+   "e5750_new": 0.93,
+   "e5750_all": 0.746,
+   "e5750_slow_old": 0.7,
+   "e5750_slow_new": 0.65,
    "e5750_slow_all": 0.6759999999999999,
-   "e5750_fast_old": 0.65,
-   "e5750_fast_new": 0.89,
-   "e5750_fast_all": 0.6540000000000001,
-   "e5875_old": 0.7,
-   "e5875_new": 0.84,
-   "e5875_all": 0.726,
-   "e5875_slow_old": 0.71,
-   "e5875_slow_new": 0.61,
-   "e5875_slow_all": 0.6839999999999999,
-   "e5875_fast_old": 0.65,
-   "e5875_fast_new": 0.89,
-   "e5875_fast_all": 0.6540000000000001,
-   "old_ciclo": 0.7024999999999999,
-   "new_ciclo": 0.845,
-   "all_ciclo": 0.718,
-   "slow_old_ciclo": 0.73,
-   "slow_new_ciclo": 0.625,
-   "slow_all_ciclo": 0.681,
-   "fast_old_ciclo": 0.65,
-   "fast_new_ciclo": 0.8875,
-   "fast_all_ciclo": 0.6525000000000001,
-   "lat_p50": 6.409164500837505,
-   "lat_p99": 20.069719509829163,
-   "lat_max": 76.34063499972399,
-   "lat_mean": 7.603317337003621,
+   "e5750_fast_old": 0.78,
+   "e5750_fast_new": 0.98,
+   "e5750_fast_all": 0.71,
+   "e5875_old": 0.85,
+   "e5875_new": 0.93,
+   "e5875_all": 0.746,
+   "e5875_slow_old": 0.82,
+   "e5875_slow_new": 0.64,
+   "e5875_slow_all": 0.6719999999999999,
+   "e5875_fast_old": 0.78,
+   "e5875_fast_new": 0.97,
+   "e5875_fast_all": 0.706,
+   "old_ciclo": 0.8275,
+   "new_ciclo": 0.9275,
+   "all_ciclo": 0.747,
+   "slow_old_ciclo": 0.7549999999999999,
+   "slow_new_ciclo": 0.64,
+   "slow_all_ciclo": 0.6755,
+   "fast_old_ciclo": 0.78,
+   "fast_new_ciclo": 0.9749999999999999,
+   "fast_all_ciclo": 0.7075,
+   "lat_p50": 5.993518499963102,
+   "lat_p99": 18.160750908573394,
+   "lat_max": 36.02696400048444,
+   "lat_mean": 7.018748384671501,
    "replays": 750,
    "rehearsals": 0,
    "directed": 305,
@@ -117,38 +117,135 @@
    "spurious": 0,
    "pruned_synapses": 0,
    "neurons": 2000,
-   "seconds": 67.96392798423767
+   "seconds": 63.83661675453186
   },
   {
    "variant": "A(1/16)",
    "spec": "c2+top.replay=0.125",
    "sched": "",
-   "seed": 1,
-   "old": 0.58,
-   "new": 0.83,
-   "all": 0.6980000000000001,
-   "slow_old": 0.39,
-   "slow_new": 0.51,
-   "slow_all": 0.66,
-   "fast_old": 0.66,
-   "fast_new": 0.86,
-   "fast_all": 0.6559999999999999,
-   "min": 0.37,
-   "pc_full_10": 0.84,
-   "pc_full_12": 0.58,
-   "pc_full_13": 0.83,
-   "pc_full_14": 0.87,
-   "pc_full_16": 0.37,
-   "pc_slow_10": 0.86,
-   "pc_slow_12": 0.39,
-   "pc_slow_13": 0.51,
-   "pc_slow_14": 0.86,
-   "pc_slow_16": 0.68,
-   "pc_fast_10": 0.76,
-   "pc_fast_12": 0.66,
-   "pc_fast_13": 0.86,
+   "seed": 4,
+   "old": 0.77,
+   "new": 0.84,
+   "all": 0.734,
+   "slow_old": 0.68,
+   "slow_new": 0.58,
+   "slow_all": 0.6980000000000001,
+   "fast_old": 0.72,
+   "fast_new": 0.91,
+   "fast_all": 0.6599999999999999,
+   "min": 0.4,
+   "pc_full_10": 0.81,
+   "pc_full_12": 0.77,
+   "pc_full_13": 0.84,
+   "pc_full_14": 0.85,
+   "pc_full_16": 0.4,
+   "pc_slow_10": 0.88,
+   "pc_slow_12": 0.68,
+   "pc_slow_13": 0.58,
+   "pc_slow_14": 0.8,
+   "pc_slow_16": 0.55,
+   "pc_fast_10": 0.64,
+   "pc_fast_12": 0.72,
+   "pc_fast_13": 0.91,
    "pc_fast_14": 0.75,
-   "pc_fast_16": 0.25,
+   "pc_fast_16": 0.28,
+   "C_old": 1.0,
+   "C_new": 0.0,
+   "C_all": 0.2,
+   "C_slow_old": 1.0,
+   "C_slow_new": 0.0,
+   "C_slow_all": 0.2,
+   "C_fast_old": 1.0,
+   "C_fast_new": 0.0,
+   "C_fast_all": 0.2,
+   "e5749_old": 0.81,
+   "e5749_new": 0.84,
+   "e5749_all": 0.7319999999999999,
+   "e5749_slow_old": 0.72,
+   "e5749_slow_new": 0.63,
+   "e5749_slow_all": 0.6599999999999999,
+   "e5749_fast_old": 0.71,
+   "e5749_fast_new": 0.89,
+   "e5749_fast_all": 0.6540000000000001,
+   "e5750_old": 0.81,
+   "e5750_new": 0.84,
+   "e5750_all": 0.7339999999999999,
+   "e5750_slow_old": 0.72,
+   "e5750_slow_new": 0.63,
+   "e5750_slow_all": 0.6599999999999999,
+   "e5750_fast_old": 0.71,
+   "e5750_fast_new": 0.89,
+   "e5750_fast_all": 0.6540000000000001,
+   "e5875_old": 0.77,
+   "e5875_new": 0.83,
+   "e5875_all": 0.7340000000000001,
+   "e5875_slow_old": 0.7,
+   "e5875_slow_new": 0.61,
+   "e5875_slow_all": 0.704,
+   "e5875_fast_old": 0.71,
+   "e5875_fast_new": 0.91,
+   "e5875_fast_all": 0.6599999999999999,
+   "old_ciclo": 0.79,
+   "new_ciclo": 0.8374999999999999,
+   "all_ciclo": 0.7334999999999999,
+   "slow_old_ciclo": 0.705,
+   "slow_new_ciclo": 0.6125,
+   "slow_all_ciclo": 0.6805,
+   "fast_old_ciclo": 0.7124999999999999,
+   "fast_new_ciclo": 0.9,
+   "fast_all_ciclo": 0.657,
+   "lat_p50": 6.331714500447561,
+   "lat_p99": 20.22894987087058,
+   "lat_max": 94.09513199898356,
+   "lat_mean": 7.505362443338527,
+   "replays": 750,
+   "rehearsals": 0,
+   "directed": 309,
+   "recalls": 0,
+   "assimilated": 0,
+   "sleeps": 0,
+   "sleep_replays": 0,
+   "tests": 0,
+   "test_errors": 0,
+   "released": 0,
+   "evocations": 0,
+   "evoked_ok": 0,
+   "dreams": 0,
+   "spurious": 0,
+   "pruned_synapses": 0,
+   "neurons": 2000,
+   "seconds": 68.2067813873291
+  },
+  {
+   "variant": "A(1/16)",
+   "spec": "c2+top.replay=0.125",
+   "sched": "",
+   "seed": 5,
+   "old": 0.82,
+   "new": 0.9,
+   "all": 0.726,
+   "slow_old": 0.67,
+   "slow_new": 0.68,
+   "slow_all": 0.68,
+   "fast_old": 0.78,
+   "fast_new": 0.92,
+   "fast_all": 0.636,
+   "min": 0.34,
+   "pc_full_10": 0.79,
+   "pc_full_12": 0.82,
+   "pc_full_13": 0.9,
+   "pc_full_14": 0.78,
+   "pc_full_16": 0.34,
+   "pc_slow_10": 0.86,
+   "pc_slow_12": 0.67,
+   "pc_slow_13": 0.68,
+   "pc_slow_14": 0.74,
+   "pc_slow_16": 0.45,
+   "pc_fast_10": 0.64,
+   "pc_fast_12": 0.78,
+   "pc_fast_13": 0.92,
+   "pc_fast_14": 0.68,
+   "pc_fast_16": 0.16,
    "C_old": 1.0,
    "C_new": 0.0,
    "C_all": 0.2,
@@ -158,46 +255,143 @@
    "C_fast_old": 1.0,
    "C_fast_new": 0.0,
    "C_fast_all": 0.2,
-   "e5749_old": 0.63,
-   "e5749_new": 0.84,
-   "e5749_all": 0.71,
-   "e5749_slow_old": 0.47,
-   "e5749_slow_new": 0.54,
-   "e5749_slow_all": 0.6519999999999999,
-   "e5749_fast_old": 0.66,
-   "e5749_fast_new": 0.87,
-   "e5749_fast_all": 0.648,
-   "e5750_old": 0.63,
-   "e5750_new": 0.84,
-   "e5750_all": 0.71,
-   "e5750_slow_old": 0.47,
-   "e5750_slow_new": 0.54,
-   "e5750_slow_all": 0.6519999999999999,
-   "e5750_fast_old": 0.66,
-   "e5750_fast_new": 0.87,
-   "e5750_fast_all": 0.648,
-   "e5875_old": 0.59,
-   "e5875_new": 0.83,
-   "e5875_all": 0.7,
-   "e5875_slow_old": 0.42,
-   "e5875_slow_new": 0.52,
-   "e5875_slow_all": 0.6519999999999999,
-   "e5875_fast_old": 0.66,
-   "e5875_fast_new": 0.88,
-   "e5875_fast_all": 0.6599999999999999,
-   "old_ciclo": 0.6075,
-   "new_ciclo": 0.835,
-   "all_ciclo": 0.7045,
-   "slow_old_ciclo": 0.4375,
-   "slow_new_ciclo": 0.5275000000000001,
-   "slow_all_ciclo": 0.6539999999999999,
-   "fast_old_ciclo": 0.66,
-   "fast_new_ciclo": 0.87,
-   "fast_all_ciclo": 0.653,
-   "lat_p50": 8.958845500274037,
-   "lat_p99": 25.027728120294345,
-   "lat_max": 85.26996000000509,
-   "lat_mean": 10.129430235323525,
+   "e5749_old": 0.85,
+   "e5749_new": 0.9,
+   "e5749_all": 0.7,
+   "e5749_slow_old": 0.86,
+   "e5749_slow_new": 0.7,
+   "e5749_slow_all": 0.6899999999999998,
+   "e5749_fast_old": 0.78,
+   "e5749_fast_new": 0.94,
+   "e5749_fast_all": 0.6380000000000001,
+   "e5750_old": 0.85,
+   "e5750_new": 0.9,
+   "e5750_all": 0.6980000000000001,
+   "e5750_slow_old": 0.86,
+   "e5750_slow_new": 0.7,
+   "e5750_slow_all": 0.6899999999999998,
+   "e5750_fast_old": 0.78,
+   "e5750_fast_new": 0.94,
+   "e5750_fast_all": 0.6380000000000001,
+   "e5875_old": 0.84,
+   "e5875_new": 0.9,
+   "e5875_all": 0.706,
+   "e5875_slow_old": 0.79,
+   "e5875_slow_new": 0.69,
+   "e5875_slow_all": 0.698,
+   "e5875_fast_old": 0.78,
+   "e5875_fast_new": 0.93,
+   "e5875_fast_all": 0.636,
+   "old_ciclo": 0.84,
+   "new_ciclo": 0.9,
+   "all_ciclo": 0.7075,
+   "slow_old_ciclo": 0.7949999999999999,
+   "slow_new_ciclo": 0.6925,
+   "slow_all_ciclo": 0.6894999999999999,
+   "fast_old_ciclo": 0.78,
+   "fast_new_ciclo": 0.9325,
+   "fast_all_ciclo": 0.6370000000000001,
+   "lat_p50": 6.012728500536468,
+   "lat_p99": 17.96238112834545,
+   "lat_max": 60.66915699921083,
+   "lat_mean": 7.120866124332072,
+   "replays": 750,
+   "rehearsals": 0,
+   "directed": 276,
+   "recalls": 0,
+   "assimilated": 0,
+   "sleeps": 0,
+   "sleep_replays": 0,
+   "tests": 0,
+   "test_errors": 0,
+   "released": 0,
+   "evocations": 0,
+   "evoked_ok": 0,
+   "dreams": 0,
+   "spurious": 0,
+   "pruned_synapses": 0,
+   "neurons": 2000,
+   "seconds": 64.5730152130127
+  },
+  {
+   "variant": "A(1/16)",
+   "spec": "c2+top.replay=0.125",
+   "sched": "",
+   "seed": 6,
+   "old": 0.82,
+   "new": 0.82,
+   "all": 0.726,
+   "slow_old": 0.79,
+   "slow_new": 0.6,
+   "slow_all": 0.688,
+   "fast_old": 0.78,
+   "fast_new": 0.92,
+   "fast_all": 0.666,
+   "min": 0.3,
+   "pc_full_10": 0.86,
+   "pc_full_12": 0.82,
+   "pc_full_13": 0.82,
+   "pc_full_14": 0.83,
+   "pc_full_16": 0.3,
+   "pc_slow_10": 0.89,
+   "pc_slow_12": 0.79,
+   "pc_slow_13": 0.6,
+   "pc_slow_14": 0.82,
+   "pc_slow_16": 0.34,
+   "pc_fast_10": 0.72,
+   "pc_fast_12": 0.78,
+   "pc_fast_13": 0.92,
+   "pc_fast_14": 0.71,
+   "pc_fast_16": 0.2,
+   "C_old": 1.0,
+   "C_new": 0.0,
+   "C_all": 0.2,
+   "C_slow_old": 0.97,
+   "C_slow_new": 0.0,
+   "C_slow_all": 0.194,
+   "C_fast_old": 1.0,
+   "C_fast_new": 0.0,
+   "C_fast_all": 0.2,
+   "e5749_old": 0.8,
+   "e5749_new": 0.85,
+   "e5749_all": 0.724,
+   "e5749_slow_old": 0.75,
+   "e5749_slow_new": 0.59,
+   "e5749_slow_all": 0.6719999999999999,
+   "e5749_fast_old": 0.78,
+   "e5749_fast_new": 0.92,
+   "e5749_fast_all": 0.666,
+   "e5750_old": 0.79,
+   "e5750_new": 0.85,
+   "e5750_all": 0.7220000000000001,
+   "e5750_slow_old": 0.75,
+   "e5750_slow_new": 0.59,
+   "e5750_slow_all": 0.6719999999999999,
+   "e5750_fast_old": 0.78,
+   "e5750_fast_new": 0.92,
+   "e5750_fast_all": 0.666,
+   "e5875_old": 0.75,
+   "e5875_new": 0.84,
+   "e5875_all": 0.716,
+   "e5875_slow_old": 0.69,
+   "e5875_slow_new": 0.62,
+   "e5875_slow_all": 0.678,
+   "e5875_fast_old": 0.78,
+   "e5875_fast_new": 0.93,
+   "e5875_fast_all": 0.664,
+   "old_ciclo": 0.7899999999999999,
+   "new_ciclo": 0.84,
+   "all_ciclo": 0.722,
+   "slow_old_ciclo": 0.745,
+   "slow_new_ciclo": 0.6,
+   "slow_all_ciclo": 0.6775,
+   "fast_old_ciclo": 0.78,
+   "fast_new_ciclo": 0.9225,
+   "fast_all_ciclo": 0.6655,
+   "lat_p50": 6.473241000094276,
+   "lat_p99": 18.47615181057336,
+   "lat_max": 74.79556600083015,
+   "lat_mean": 7.440206859332648,
    "replays": 750,
    "rehearsals": 0,
    "directed": 260,
@@ -214,90 +408,90 @@
    "spurious": 0,
    "pruned_synapses": 0,
    "neurons": 2000,
-   "seconds": 92.96860575675964
+   "seconds": 67.83472633361816
   },
   {
    "variant": "A(1/16)",
    "spec": "c2+top.replay=0.125",
    "sched": "",
-   "seed": 2,
+   "seed": 7,
    "old": 0.81,
-   "new": 0.86,
-   "all": 0.7180000000000001,
-   "slow_old": 0.63,
-   "slow_new": 0.59,
-   "slow_all": 0.658,
-   "fast_old": 0.77,
-   "fast_new": 0.91,
-   "fast_all": 0.642,
-   "min": 0.31,
-   "pc_full_10": 0.81,
+   "new": 0.81,
+   "all": 0.7300000000000001,
+   "slow_old": 0.59,
+   "slow_new": 0.52,
+   "slow_all": 0.64,
+   "fast_old": 0.84,
+   "fast_new": 0.88,
+   "fast_all": 0.6699999999999999,
+   "min": 0.45,
+   "pc_full_10": 0.83,
    "pc_full_12": 0.81,
-   "pc_full_13": 0.86,
-   "pc_full_14": 0.8,
-   "pc_full_16": 0.31,
-   "pc_slow_10": 0.82,
-   "pc_slow_12": 0.63,
-   "pc_slow_13": 0.59,
-   "pc_slow_14": 0.81,
-   "pc_slow_16": 0.44,
-   "pc_fast_10": 0.74,
-   "pc_fast_12": 0.77,
-   "pc_fast_13": 0.91,
-   "pc_fast_14": 0.56,
-   "pc_fast_16": 0.23,
+   "pc_full_13": 0.81,
+   "pc_full_14": 0.75,
+   "pc_full_16": 0.45,
+   "pc_slow_10": 0.88,
+   "pc_slow_12": 0.59,
+   "pc_slow_13": 0.52,
+   "pc_slow_14": 0.65,
+   "pc_slow_16": 0.56,
+   "pc_fast_10": 0.73,
+   "pc_fast_12": 0.84,
+   "pc_fast_13": 0.88,
+   "pc_fast_14": 0.61,
+   "pc_fast_16": 0.29,
    "C_old": 1.0,
    "C_new": 0.0,
    "C_all": 0.2,
-   "C_slow_old": 0.96,
+   "C_slow_old": 0.99,
    "C_slow_new": 0.0,
-   "C_slow_all": 0.192,
+   "C_slow_all": 0.198,
    "C_fast_old": 1.0,
    "C_fast_new": 0.0,
    "C_fast_all": 0.2,
-   "e5749_old": 0.82,
-   "e5749_new": 0.88,
-   "e5749_all": 0.704,
-   "e5749_slow_old": 0.67,
-   "e5749_slow_new": 0.63,
+   "e5749_old": 0.87,
+   "e5749_new": 0.81,
+   "e5749_all": 0.724,
+   "e5749_slow_old": 0.77,
+   "e5749_slow_new": 0.61,
    "e5749_slow_all": 0.67,
-   "e5749_fast_old": 0.77,
-   "e5749_fast_new": 0.92,
-   "e5749_fast_all": 0.644,
-   "e5750_old": 0.82,
-   "e5750_new": 0.88,
-   "e5750_all": 0.704,
-   "e5750_slow_old": 0.67,
-   "e5750_slow_new": 0.64,
-   "e5750_slow_all": 0.6719999999999999,
-   "e5750_fast_old": 0.77,
-   "e5750_fast_new": 0.92,
-   "e5750_fast_all": 0.644,
-   "e5875_old": 0.82,
-   "e5875_new": 0.88,
-   "e5875_all": 0.716,
-   "e5875_slow_old": 0.66,
-   "e5875_slow_new": 0.62,
-   "e5875_slow_all": 0.666,
-   "e5875_fast_old": 0.77,
-   "e5875_fast_new": 0.92,
-   "e5875_fast_all": 0.644,
-   "old_ciclo": 0.8175,
-   "new_ciclo": 0.875,
-   "all_ciclo": 0.7104999999999999,
-   "slow_old_ciclo": 0.6575,
-   "slow_new_ciclo": 0.62,
-   "slow_all_ciclo": 0.6665,
-   "fast_old_ciclo": 0.77,
-   "fast_new_ciclo": 0.9175000000000001,
-   "fast_all_ciclo": 0.6435,
-   "lat_p50": 10.48408700080472,
-   "lat_p99": 26.984240569472664,
-   "lat_max": 110.41121599919279,
-   "lat_mean": 12.10491675266197,
+   "e5749_fast_old": 0.84,
+   "e5749_fast_new": 0.86,
+   "e5749_fast_all": 0.666,
+   "e5750_old": 0.87,
+   "e5750_new": 0.81,
+   "e5750_all": 0.724,
+   "e5750_slow_old": 0.77,
+   "e5750_slow_new": 0.61,
+   "e5750_slow_all": 0.67,
+   "e5750_fast_old": 0.84,
+   "e5750_fast_new": 0.86,
+   "e5750_fast_all": 0.666,
+   "e5875_old": 0.85,
+   "e5875_new": 0.81,
+   "e5875_all": 0.7220000000000001,
+   "e5875_slow_old": 0.73,
+   "e5875_slow_new": 0.55,
+   "e5875_slow_all": 0.682,
+   "e5875_fast_old": 0.84,
+   "e5875_fast_new": 0.88,
+   "e5875_fast_all": 0.6699999999999999,
+   "old_ciclo": 0.85,
+   "new_ciclo": 0.81,
+   "all_ciclo": 0.725,
+   "slow_old_ciclo": 0.715,
+   "slow_new_ciclo": 0.5725,
+   "slow_all_ciclo": 0.6655000000000001,
+   "fast_old_ciclo": 0.84,
+   "fast_new_ciclo": 0.87,
+   "fast_all_ciclo": 0.6679999999999999,
+   "lat_p50": 6.004401499922096,
+   "lat_p99": 17.676664361424628,
+   "lat_max": 63.55059599991364,
+   "lat_mean": 6.8462967746560635,
    "replays": 750,
    "rehearsals": 0,
-   "directed": 288,
+   "directed": 285,
    "recalls": 0,
    "assimilated": 0,
    "sleeps": 0,
@@ -311,525 +505,38 @@
    "spurious": 0,
    "pruned_synapses": 0,
    "neurons": 2000,
-   "seconds": 107.38034844398499
+   "seconds": 62.9421169757843
   },
   {
    "variant": "B(1/16)",
    "spec": "c2+top.replay=0.0625",
    "sched": "block250:31",
-   "seed": 0,
-   "old": 0.69,
-   "new": 0.83,
-   "all": 0.716,
-   "slow_old": 0.73,
-   "slow_new": 0.63,
-   "slow_all": 0.682,
-   "fast_old": 0.65,
-   "fast_new": 0.88,
-   "fast_all": 0.648,
-   "min": 0.42,
-   "pc_full_10": 0.82,
-   "pc_full_12": 0.69,
-   "pc_full_13": 0.83,
-   "pc_full_14": 0.82,
-   "pc_full_16": 0.42,
-   "pc_slow_10": 0.8,
-   "pc_slow_12": 0.73,
-   "pc_slow_13": 0.63,
-   "pc_slow_14": 0.8,
-   "pc_slow_16": 0.45,
-   "pc_fast_10": 0.76,
-   "pc_fast_12": 0.65,
-   "pc_fast_13": 0.88,
-   "pc_fast_14": 0.67,
-   "pc_fast_16": 0.28,
-   "C_old": 1.0,
-   "C_new": 0.0,
-   "C_all": 0.2,
-   "C_slow_old": 0.95,
-   "C_slow_new": 0.0,
-   "C_slow_all": 0.19,
-   "C_fast_old": 1.0,
-   "C_fast_new": 0.0,
-   "C_fast_all": 0.2,
-   "e5749_old": 0.73,
-   "e5749_new": 0.85,
-   "e5749_all": 0.7100000000000001,
-   "e5749_slow_old": 0.84,
-   "e5749_slow_new": 0.6,
-   "e5749_slow_all": 0.6599999999999999,
-   "e5749_fast_old": 0.65,
-   "e5749_fast_new": 0.89,
-   "e5749_fast_all": 0.6540000000000001,
-   "e5750_old": 0.68,
-   "e5750_new": 0.86,
-   "e5750_all": 0.7300000000000001,
-   "e5750_slow_old": 0.71,
-   "e5750_slow_new": 0.67,
-   "e5750_slow_all": 0.692,
-   "e5750_fast_old": 0.65,
-   "e5750_fast_new": 0.89,
-   "e5750_fast_all": 0.6540000000000001,
-   "e5875_old": 0.69,
-   "e5875_new": 0.84,
-   "e5875_all": 0.726,
-   "e5875_slow_old": 0.71,
-   "e5875_slow_new": 0.65,
-   "e5875_slow_all": 0.6859999999999999,
-   "e5875_fast_old": 0.65,
-   "e5875_fast_new": 0.89,
-   "e5875_fast_all": 0.6540000000000001,
-   "old_ciclo": 0.6975,
-   "new_ciclo": 0.845,
-   "all_ciclo": 0.7205000000000001,
-   "slow_old_ciclo": 0.7474999999999999,
-   "slow_new_ciclo": 0.6375,
-   "slow_all_ciclo": 0.6799999999999999,
-   "fast_old_ciclo": 0.65,
-   "fast_new_ciclo": 0.8875,
-   "fast_all_ciclo": 0.6525000000000001,
-   "lat_p50": 9.535165500892617,
-   "lat_p99": 23.0414275898329,
-   "lat_max": 295.7599729998037,
-   "lat_mean": 11.109253134328355,
-   "replays": 747,
-   "rehearsals": 0,
-   "directed": 136,
-   "recalls": 0,
-   "assimilated": 0,
-   "sleeps": 12,
-   "sleep_replays": 372,
-   "tests": 0,
-   "test_errors": 0,
-   "released": 0,
-   "evocations": 0,
-   "evoked_ok": 0,
-   "dreams": 0,
-   "spurious": 0,
-   "pruned_synapses": 0,
-   "neurons": 2000,
-   "seconds": 98.3974084854126
-  },
-  {
-   "variant": "B(1/16)",
-   "spec": "c2+top.replay=0.0625",
-   "sched": "block250:31",
-   "seed": 1,
-   "old": 0.71,
-   "new": 0.84,
-   "all": 0.706,
-   "slow_old": 0.69,
-   "slow_new": 0.62,
-   "slow_all": 0.6960000000000001,
-   "fast_old": 0.66,
-   "fast_new": 0.86,
-   "fast_all": 0.6559999999999999,
-   "min": 0.33,
-   "pc_full_10": 0.84,
-   "pc_full_12": 0.71,
-   "pc_full_13": 0.84,
-   "pc_full_14": 0.81,
-   "pc_full_16": 0.33,
-   "pc_slow_10": 0.89,
-   "pc_slow_12": 0.69,
-   "pc_slow_13": 0.62,
-   "pc_slow_14": 0.77,
-   "pc_slow_16": 0.51,
-   "pc_fast_10": 0.76,
-   "pc_fast_12": 0.66,
-   "pc_fast_13": 0.86,
-   "pc_fast_14": 0.75,
-   "pc_fast_16": 0.25,
-   "C_old": 1.0,
-   "C_new": 0.0,
-   "C_all": 0.2,
-   "C_slow_old": 0.93,
-   "C_slow_new": 0.0,
-   "C_slow_all": 0.186,
-   "C_fast_old": 1.0,
-   "C_fast_new": 0.0,
-   "C_fast_all": 0.2,
-   "e5749_old": 0.68,
-   "e5749_new": 0.84,
-   "e5749_all": 0.712,
-   "e5749_slow_old": 0.6,
-   "e5749_slow_new": 0.63,
-   "e5749_slow_all": 0.6900000000000001,
-   "e5749_fast_old": 0.66,
-   "e5749_fast_new": 0.87,
-   "e5749_fast_all": 0.648,
-   "e5750_old": 0.71,
-   "e5750_new": 0.85,
-   "e5750_all": 0.7080000000000001,
-   "e5750_slow_old": 0.68,
-   "e5750_slow_new": 0.68,
-   "e5750_slow_all": 0.7020000000000001,
-   "e5750_fast_old": 0.66,
-   "e5750_fast_new": 0.87,
-   "e5750_fast_all": 0.648,
-   "e5875_old": 0.7,
-   "e5875_new": 0.86,
-   "e5875_all": 0.704,
-   "e5875_slow_old": 0.69,
-   "e5875_slow_new": 0.65,
-   "e5875_slow_all": 0.696,
-   "e5875_fast_old": 0.66,
-   "e5875_fast_new": 0.88,
-   "e5875_fast_all": 0.6599999999999999,
-   "old_ciclo": 0.7,
-   "new_ciclo": 0.8474999999999999,
-   "all_ciclo": 0.7074999999999999,
-   "slow_old_ciclo": 0.665,
-   "slow_new_ciclo": 0.645,
-   "slow_all_ciclo": 0.6960000000000001,
-   "fast_old_ciclo": 0.66,
-   "fast_new_ciclo": 0.87,
-   "fast_all_ciclo": 0.653,
-   "lat_p50": 8.01820000015141,
-   "lat_p99": 21.86262078052096,
-   "lat_max": 223.19615200103726,
-   "lat_mean": 8.97976129666919,
-   "replays": 747,
-   "rehearsals": 0,
-   "directed": 139,
-   "recalls": 0,
-   "assimilated": 0,
-   "sleeps": 12,
-   "sleep_replays": 372,
-   "tests": 0,
-   "test_errors": 0,
-   "released": 0,
-   "evocations": 0,
-   "evoked_ok": 0,
-   "dreams": 0,
-   "spurious": 0,
-   "pruned_synapses": 0,
-   "neurons": 2000,
-   "seconds": 80.93885016441345
-  },
-  {
-   "variant": "B(1/16)",
-   "spec": "c2+top.replay=0.0625",
-   "sched": "block250:31",
-   "seed": 2,
-   "old": 0.73,
-   "new": 0.87,
-   "all": 0.736,
-   "slow_old": 0.48,
-   "slow_new": 0.62,
-   "slow_all": 0.642,
-   "fast_old": 0.77,
-   "fast_new": 0.91,
-   "fast_all": 0.642,
-   "min": 0.46,
-   "pc_full_10": 0.83,
-   "pc_full_12": 0.73,
-   "pc_full_13": 0.87,
-   "pc_full_14": 0.79,
-   "pc_full_16": 0.46,
-   "pc_slow_10": 0.87,
-   "pc_slow_12": 0.48,
-   "pc_slow_13": 0.62,
-   "pc_slow_14": 0.67,
-   "pc_slow_16": 0.57,
-   "pc_fast_10": 0.74,
-   "pc_fast_12": 0.77,
-   "pc_fast_13": 0.91,
-   "pc_fast_14": 0.56,
-   "pc_fast_16": 0.23,
-   "C_old": 1.0,
-   "C_new": 0.0,
-   "C_all": 0.2,
-   "C_slow_old": 0.97,
-   "C_slow_new": 0.0,
-   "C_slow_all": 0.194,
-   "C_fast_old": 1.0,
-   "C_fast_new": 0.0,
-   "C_fast_all": 0.2,
-   "e5749_old": 0.81,
-   "e5749_new": 0.88,
-   "e5749_all": 0.7140000000000001,
-   "e5749_slow_old": 0.65,
-   "e5749_slow_new": 0.6,
-   "e5749_slow_all": 0.674,
-   "e5749_fast_old": 0.77,
-   "e5749_fast_new": 0.92,
-   "e5749_fast_all": 0.644,
-   "e5750_old": 0.74,
-   "e5750_new": 0.89,
-   "e5750_all": 0.728,
-   "e5750_slow_old": 0.52,
-   "e5750_slow_new": 0.69,
-   "e5750_slow_all": 0.67,
-   "e5750_fast_old": 0.77,
-   "e5750_fast_new": 0.92,
-   "e5750_fast_all": 0.644,
-   "e5875_old": 0.72,
-   "e5875_new": 0.87,
-   "e5875_all": 0.73,
-   "e5875_slow_old": 0.5,
-   "e5875_slow_new": 0.65,
-   "e5875_slow_all": 0.6619999999999999,
-   "e5875_fast_old": 0.77,
-   "e5875_fast_new": 0.92,
-   "e5875_fast_all": 0.644,
-   "old_ciclo": 0.75,
-   "new_ciclo": 0.8775000000000001,
-   "all_ciclo": 0.7270000000000001,
-   "slow_old_ciclo": 0.5375,
-   "slow_new_ciclo": 0.64,
-   "slow_all_ciclo": 0.662,
-   "fast_old_ciclo": 0.77,
-   "fast_new_ciclo": 0.9175000000000001,
-   "fast_all_ciclo": 0.6435,
-   "lat_p50": 7.023156999821367,
-   "lat_p99": 21.43669029162993,
-   "lat_max": 236.1968170007458,
-   "lat_mean": 8.068098281832741,
-   "replays": 747,
-   "rehearsals": 0,
-   "directed": 135,
-   "recalls": 0,
-   "assimilated": 0,
-   "sleeps": 12,
-   "sleep_replays": 372,
-   "tests": 0,
-   "test_errors": 0,
-   "released": 0,
-   "evocations": 0,
-   "evoked_ok": 0,
-   "dreams": 0,
-   "spurious": 0,
-   "pruned_synapses": 0,
-   "neurons": 2000,
-   "seconds": 74.10076403617859
-  },
-  {
-   "variant": "C(1/16)",
-   "spec": "c2+top.replay=0.0625+top.sleep_scale=0.5+top.sleep_spare=0.8+top.sleep_prune=0.01",
-   "sched": "block250:31",
-   "seed": 0,
-   "old": 0.68,
-   "new": 0.84,
-   "all": 0.726,
-   "slow_old": 0.64,
-   "slow_new": 0.66,
-   "slow_all": 0.6500000000000001,
-   "fast_old": 0.65,
-   "fast_new": 0.88,
-   "fast_all": 0.648,
-   "min": 0.49,
+   "seed": 3,
+   "old": 0.82,
+   "new": 0.93,
+   "all": 0.76,
+   "slow_old": 0.76,
+   "slow_new": 0.68,
+   "slow_all": 0.714,
+   "fast_old": 0.78,
+   "fast_new": 0.97,
+   "fast_all": 0.704,
+   "min": 0.37,
    "pc_full_10": 0.86,
-   "pc_full_12": 0.68,
-   "pc_full_13": 0.84,
-   "pc_full_14": 0.76,
-   "pc_full_16": 0.49,
-   "pc_slow_10": 0.88,
-   "pc_slow_12": 0.64,
-   "pc_slow_13": 0.66,
-   "pc_slow_14": 0.51,
-   "pc_slow_16": 0.56,
-   "pc_fast_10": 0.76,
-   "pc_fast_12": 0.65,
-   "pc_fast_13": 0.88,
-   "pc_fast_14": 0.67,
-   "pc_fast_16": 0.28,
-   "C_old": 1.0,
-   "C_new": 0.0,
-   "C_all": 0.2,
-   "C_slow_old": 1.0,
-   "C_slow_new": 0.0,
-   "C_slow_all": 0.2,
-   "C_fast_old": 1.0,
-   "C_fast_new": 0.0,
-   "C_fast_all": 0.2,
-   "e5749_old": 0.67,
-   "e5749_new": 0.84,
-   "e5749_all": 0.732,
-   "e5749_slow_old": 0.63,
-   "e5749_slow_new": 0.69,
-   "e5749_slow_all": 0.67,
-   "e5749_fast_old": 0.65,
-   "e5749_fast_new": 0.89,
-   "e5749_fast_all": 0.6540000000000001,
-   "e5750_old": 0.74,
-   "e5750_new": 0.84,
-   "e5750_all": 0.7220000000000001,
-   "e5750_slow_old": 0.79,
-   "e5750_slow_new": 0.74,
-   "e5750_slow_all": 0.684,
-   "e5750_fast_old": 0.65,
-   "e5750_fast_new": 0.89,
-   "e5750_fast_all": 0.6540000000000001,
-   "e5875_old": 0.71,
-   "e5875_new": 0.83,
-   "e5875_all": 0.7280000000000001,
-   "e5875_slow_old": 0.75,
-   "e5875_slow_new": 0.69,
-   "e5875_slow_all": 0.6719999999999999,
-   "e5875_fast_old": 0.65,
-   "e5875_fast_new": 0.89,
-   "e5875_fast_all": 0.6540000000000001,
-   "old_ciclo": 0.7000000000000001,
-   "new_ciclo": 0.8374999999999999,
-   "all_ciclo": 0.7270000000000001,
-   "slow_old_ciclo": 0.7025,
-   "slow_new_ciclo": 0.6950000000000001,
-   "slow_all_ciclo": 0.669,
-   "fast_old_ciclo": 0.65,
-   "fast_new_ciclo": 0.8875,
-   "fast_all_ciclo": 0.6525000000000001,
-   "lat_p50": 6.958348000807746,
-   "lat_p99": 19.974474409827966,
-   "lat_max": 454.4505409994599,
-   "lat_mean": 8.31617911351077,
-   "replays": 747,
-   "rehearsals": 0,
-   "directed": 137,
-   "recalls": 0,
-   "assimilated": 0,
-   "sleeps": 12,
-   "sleep_replays": 372,
-   "tests": 0,
-   "test_errors": 0,
-   "released": 0,
-   "evocations": 0,
-   "evoked_ok": 0,
-   "dreams": 0,
-   "spurious": 0,
-   "pruned_synapses": 3323412,
-   "scale_lambda": 0.18611111111111112,
-   "neurons": 2000,
-   "seconds": 72.10240602493286
-  },
-  {
-   "variant": "C(1/16)",
-   "spec": "c2+top.replay=0.0625+top.sleep_scale=0.5+top.sleep_spare=0.8+top.sleep_prune=0.01",
-   "sched": "block250:31",
-   "seed": 1,
-   "old": 0.7,
-   "new": 0.83,
-   "all": 0.6839999999999999,
-   "slow_old": 0.72,
-   "slow_new": 0.5,
-   "slow_all": 0.664,
-   "fast_old": 0.66,
-   "fast_new": 0.86,
-   "fast_all": 0.6559999999999999,
-   "min": 0.32,
-   "pc_full_10": 0.84,
-   "pc_full_12": 0.7,
-   "pc_full_13": 0.83,
-   "pc_full_14": 0.73,
-   "pc_full_16": 0.32,
-   "pc_slow_10": 0.92,
-   "pc_slow_12": 0.72,
-   "pc_slow_13": 0.5,
-   "pc_slow_14": 0.67,
-   "pc_slow_16": 0.51,
-   "pc_fast_10": 0.76,
-   "pc_fast_12": 0.66,
-   "pc_fast_13": 0.86,
-   "pc_fast_14": 0.75,
-   "pc_fast_16": 0.25,
-   "C_old": 1.0,
-   "C_new": 0.0,
-   "C_all": 0.2,
-   "C_slow_old": 0.99,
-   "C_slow_new": 0.0,
-   "C_slow_all": 0.198,
-   "C_fast_old": 1.0,
-   "C_fast_new": 0.0,
-   "C_fast_all": 0.2,
-   "e5749_old": 0.67,
-   "e5749_new": 0.84,
-   "e5749_all": 0.7020000000000001,
-   "e5749_slow_old": 0.64,
-   "e5749_slow_new": 0.54,
-   "e5749_slow_all": 0.66,
-   "e5749_fast_old": 0.66,
-   "e5749_fast_new": 0.87,
-   "e5749_fast_all": 0.648,
-   "e5750_old": 0.69,
-   "e5750_new": 0.83,
-   "e5750_all": 0.6940000000000001,
-   "e5750_slow_old": 0.7,
-   "e5750_slow_new": 0.57,
-   "e5750_slow_all": 0.6739999999999998,
-   "e5750_fast_old": 0.66,
-   "e5750_fast_new": 0.87,
-   "e5750_fast_all": 0.648,
-   "e5875_old": 0.7,
-   "e5875_new": 0.85,
-   "e5875_all": 0.692,
-   "e5875_slow_old": 0.72,
-   "e5875_slow_new": 0.58,
-   "e5875_slow_all": 0.6799999999999999,
-   "e5875_fast_old": 0.66,
-   "e5875_fast_new": 0.88,
-   "e5875_fast_all": 0.6599999999999999,
-   "old_ciclo": 0.69,
-   "new_ciclo": 0.8375,
-   "all_ciclo": 0.6930000000000001,
-   "slow_old_ciclo": 0.6949999999999998,
-   "slow_new_ciclo": 0.5475,
-   "slow_all_ciclo": 0.6695,
-   "fast_old_ciclo": 0.66,
-   "fast_new_ciclo": 0.87,
-   "fast_all_ciclo": 0.653,
-   "lat_p50": 6.7846735000784975,
-   "lat_p99": 20.8845573700819,
-   "lat_max": 536.6835409986379,
-   "lat_mean": 8.308393853005327,
-   "replays": 747,
-   "rehearsals": 0,
-   "directed": 151,
-   "recalls": 0,
-   "assimilated": 0,
-   "sleeps": 12,
-   "sleep_replays": 372,
-   "tests": 0,
-   "test_errors": 0,
-   "released": 0,
-   "evocations": 0,
-   "evoked_ok": 0,
-   "dreams": 0,
-   "spurious": 0,
-   "pruned_synapses": 2990891,
-   "scale_lambda": 0.19166666666666665,
-   "neurons": 2000,
-   "seconds": 73.48660063743591
-  },
-  {
-   "variant": "C(1/16)",
-   "spec": "c2+top.replay=0.0625+top.sleep_scale=0.5+top.sleep_spare=0.8+top.sleep_prune=0.01",
-   "sched": "block250:31",
-   "seed": 2,
-   "old": 0.83,
-   "new": 0.86,
-   "all": 0.6900000000000001,
-   "slow_old": 0.82,
-   "slow_new": 0.66,
-   "slow_all": 0.648,
-   "fast_old": 0.77,
-   "fast_new": 0.91,
-   "fast_all": 0.642,
-   "min": 0.26,
-   "pc_full_10": 0.83,
-   "pc_full_12": 0.83,
-   "pc_full_13": 0.86,
-   "pc_full_14": 0.67,
-   "pc_full_16": 0.26,
+   "pc_full_12": 0.82,
+   "pc_full_13": 0.93,
+   "pc_full_14": 0.82,
+   "pc_full_16": 0.37,
    "pc_slow_10": 0.85,
-   "pc_slow_12": 0.82,
-   "pc_slow_13": 0.66,
-   "pc_slow_14": 0.6,
-   "pc_slow_16": 0.31,
-   "pc_fast_10": 0.74,
-   "pc_fast_12": 0.77,
-   "pc_fast_13": 0.91,
-   "pc_fast_14": 0.56,
-   "pc_fast_16": 0.23,
+   "pc_slow_12": 0.76,
+   "pc_slow_13": 0.68,
+   "pc_slow_14": 0.82,
+   "pc_slow_16": 0.46,
+   "pc_fast_10": 0.75,
+   "pc_fast_12": 0.78,
+   "pc_fast_13": 0.97,
+   "pc_fast_14": 0.71,
+   "pc_fast_16": 0.31,
    "C_old": 1.0,
    "C_new": 0.0,
    "C_all": 0.2,
@@ -839,46 +546,46 @@
    "C_fast_old": 1.0,
    "C_fast_new": 0.0,
    "C_fast_all": 0.2,
-   "e5749_old": 0.84,
-   "e5749_new": 0.87,
-   "e5749_all": 0.6920000000000001,
-   "e5749_slow_old": 0.81,
-   "e5749_slow_new": 0.67,
-   "e5749_slow_all": 0.6599999999999999,
-   "e5749_fast_old": 0.77,
-   "e5749_fast_new": 0.92,
-   "e5749_fast_all": 0.644,
-   "e5750_old": 0.82,
-   "e5750_new": 0.86,
-   "e5750_all": 0.702,
-   "e5750_slow_old": 0.71,
-   "e5750_slow_new": 0.7,
-   "e5750_slow_all": 0.6859999999999999,
-   "e5750_fast_old": 0.77,
-   "e5750_fast_new": 0.92,
-   "e5750_fast_all": 0.644,
-   "e5875_old": 0.83,
-   "e5875_new": 0.87,
-   "e5875_all": 0.702,
-   "e5875_slow_old": 0.74,
-   "e5875_slow_new": 0.67,
-   "e5875_slow_all": 0.654,
-   "e5875_fast_old": 0.77,
-   "e5875_fast_new": 0.92,
-   "e5875_fast_all": 0.644,
-   "old_ciclo": 0.83,
-   "new_ciclo": 0.865,
-   "all_ciclo": 0.6965,
-   "slow_old_ciclo": 0.7699999999999999,
-   "slow_new_ciclo": 0.675,
-   "slow_all_ciclo": 0.662,
-   "fast_old_ciclo": 0.77,
-   "fast_new_ciclo": 0.9175000000000001,
-   "fast_all_ciclo": 0.6435,
-   "lat_p50": 7.371914999566798,
-   "lat_p99": 21.632763730376624,
-   "lat_max": 828.9436629984266,
-   "lat_mean": 8.996266727980583,
+   "e5749_old": 0.77,
+   "e5749_new": 0.93,
+   "e5749_all": 0.756,
+   "e5749_slow_old": 0.57,
+   "e5749_slow_new": 0.7,
+   "e5749_slow_all": 0.696,
+   "e5749_fast_old": 0.78,
+   "e5749_fast_new": 0.98,
+   "e5749_fast_all": 0.71,
+   "e5750_old": 0.81,
+   "e5750_new": 0.92,
+   "e5750_all": 0.7579999999999999,
+   "e5750_slow_old": 0.74,
+   "e5750_slow_new": 0.72,
+   "e5750_slow_all": 0.718,
+   "e5750_fast_old": 0.78,
+   "e5750_fast_new": 0.98,
+   "e5750_fast_all": 0.71,
+   "e5875_old": 0.82,
+   "e5875_new": 0.93,
+   "e5875_all": 0.754,
+   "e5875_slow_old": 0.82,
+   "e5875_slow_new": 0.7,
+   "e5875_slow_all": 0.726,
+   "e5875_fast_old": 0.78,
+   "e5875_fast_new": 0.97,
+   "e5875_fast_all": 0.706,
+   "old_ciclo": 0.8049999999999999,
+   "new_ciclo": 0.9275000000000001,
+   "all_ciclo": 0.7569999999999999,
+   "slow_old_ciclo": 0.7224999999999999,
+   "slow_new_ciclo": 0.7000000000000001,
+   "slow_all_ciclo": 0.7134999999999999,
+   "fast_old_ciclo": 0.78,
+   "fast_new_ciclo": 0.9749999999999999,
+   "fast_all_ciclo": 0.7075,
+   "lat_p50": 5.4883734992472455,
+   "lat_p99": 18.78771004054215,
+   "lat_max": 220.19430299951637,
+   "lat_mean": 6.978806899673752,
    "replays": 747,
    "rehearsals": 0,
    "directed": 136,
@@ -893,41 +600,234 @@
    "evoked_ok": 0,
    "dreams": 0,
    "spurious": 0,
-   "pruned_synapses": 3219473,
-   "scale_lambda": 0.20555555555555557,
+   "pruned_synapses": 0,
    "neurons": 2000,
-   "seconds": 79.73724842071533
+   "seconds": 63.1209192276001
   },
   {
-   "variant": "D(1/16)",
-   "spec": "c2+top.replay=0.0625+top.sleep_scale=0.5+top.sleep_spare=0.8+top.sleep_prune=0.01+top.sleep_focus=priority+top.sleep_evoke=0.1+top.sleep_release=0.2+top.sleep_release_check=evoked",
+   "variant": "B(1/16)",
+   "spec": "c2+top.replay=0.0625",
    "sched": "block250:31",
-   "seed": 0,
-   "old": 0.67,
-   "new": 0.83,
-   "all": 0.726,
-   "slow_old": 0.6,
-   "slow_new": 0.67,
-   "slow_all": 0.704,
-   "fast_old": 0.65,
-   "fast_new": 0.88,
-   "fast_all": 0.648,
-   "min": 0.47,
-   "pc_full_10": 0.85,
-   "pc_full_12": 0.67,
-   "pc_full_13": 0.83,
-   "pc_full_14": 0.81,
-   "pc_full_16": 0.47,
-   "pc_slow_10": 0.81,
-   "pc_slow_12": 0.6,
-   "pc_slow_13": 0.67,
-   "pc_slow_14": 0.8,
+   "seed": 4,
+   "old": 0.77,
+   "new": 0.84,
+   "all": 0.74,
+   "slow_old": 0.52,
+   "slow_new": 0.54,
+   "slow_all": 0.652,
+   "fast_old": 0.72,
+   "fast_new": 0.91,
+   "fast_all": 0.6599999999999999,
+   "min": 0.49,
+   "pc_full_10": 0.8,
+   "pc_full_12": 0.77,
+   "pc_full_13": 0.84,
+   "pc_full_14": 0.8,
+   "pc_full_16": 0.49,
+   "pc_slow_10": 0.9,
+   "pc_slow_12": 0.52,
+   "pc_slow_13": 0.54,
+   "pc_slow_14": 0.66,
    "pc_slow_16": 0.64,
-   "pc_fast_10": 0.76,
-   "pc_fast_12": 0.65,
-   "pc_fast_13": 0.88,
-   "pc_fast_14": 0.67,
+   "pc_fast_10": 0.64,
+   "pc_fast_12": 0.72,
+   "pc_fast_13": 0.91,
+   "pc_fast_14": 0.75,
    "pc_fast_16": 0.28,
+   "C_old": 1.0,
+   "C_new": 0.0,
+   "C_all": 0.2,
+   "C_slow_old": 0.98,
+   "C_slow_new": 0.0,
+   "C_slow_all": 0.196,
+   "C_fast_old": 1.0,
+   "C_fast_new": 0.0,
+   "C_fast_all": 0.2,
+   "e5749_old": 0.82,
+   "e5749_new": 0.81,
+   "e5749_all": 0.702,
+   "e5749_slow_old": 0.8,
+   "e5749_slow_new": 0.53,
+   "e5749_slow_all": 0.65,
+   "e5749_fast_old": 0.71,
+   "e5749_fast_new": 0.89,
+   "e5749_fast_all": 0.6540000000000001,
+   "e5750_old": 0.77,
+   "e5750_new": 0.81,
+   "e5750_all": 0.732,
+   "e5750_slow_old": 0.58,
+   "e5750_slow_new": 0.55,
+   "e5750_slow_all": 0.664,
+   "e5750_fast_old": 0.71,
+   "e5750_fast_new": 0.89,
+   "e5750_fast_all": 0.6540000000000001,
+   "e5875_old": 0.77,
+   "e5875_new": 0.82,
+   "e5875_all": 0.73,
+   "e5875_slow_old": 0.55,
+   "e5875_slow_new": 0.56,
+   "e5875_slow_all": 0.664,
+   "e5875_fast_old": 0.71,
+   "e5875_fast_new": 0.91,
+   "e5875_fast_all": 0.6599999999999999,
+   "old_ciclo": 0.7825,
+   "new_ciclo": 0.82,
+   "all_ciclo": 0.726,
+   "slow_old_ciclo": 0.6125,
+   "slow_new_ciclo": 0.545,
+   "slow_all_ciclo": 0.6575000000000001,
+   "fast_old_ciclo": 0.7124999999999999,
+   "fast_new_ciclo": 0.9,
+   "fast_all_ciclo": 0.657,
+   "lat_p50": 5.7855180002661655,
+   "lat_p99": 18.21650805899481,
+   "lat_max": 203.50437900015095,
+   "lat_mean": 7.273032755155327,
+   "replays": 747,
+   "rehearsals": 0,
+   "directed": 133,
+   "recalls": 0,
+   "assimilated": 0,
+   "sleeps": 12,
+   "sleep_replays": 372,
+   "tests": 0,
+   "test_errors": 0,
+   "released": 0,
+   "evocations": 0,
+   "evoked_ok": 0,
+   "dreams": 0,
+   "spurious": 0,
+   "pruned_synapses": 0,
+   "neurons": 2000,
+   "seconds": 68.23607182502747
+  },
+  {
+   "variant": "B(1/16)",
+   "spec": "c2+top.replay=0.0625",
+   "sched": "block250:31",
+   "seed": 5,
+   "old": 0.84,
+   "new": 0.9,
+   "all": 0.714,
+   "slow_old": 0.84,
+   "slow_new": 0.62,
+   "slow_all": 0.6659999999999999,
+   "fast_old": 0.78,
+   "fast_new": 0.92,
+   "fast_all": 0.636,
+   "min": 0.35,
+   "pc_full_10": 0.81,
+   "pc_full_12": 0.84,
+   "pc_full_13": 0.9,
+   "pc_full_14": 0.67,
+   "pc_full_16": 0.35,
+   "pc_slow_10": 0.84,
+   "pc_slow_12": 0.84,
+   "pc_slow_13": 0.62,
+   "pc_slow_14": 0.55,
+   "pc_slow_16": 0.48,
+   "pc_fast_10": 0.64,
+   "pc_fast_12": 0.78,
+   "pc_fast_13": 0.92,
+   "pc_fast_14": 0.68,
+   "pc_fast_16": 0.16,
+   "C_old": 1.0,
+   "C_new": 0.0,
+   "C_all": 0.2,
+   "C_slow_old": 0.96,
+   "C_slow_new": 0.0,
+   "C_slow_all": 0.192,
+   "C_fast_old": 1.0,
+   "C_fast_new": 0.0,
+   "C_fast_all": 0.2,
+   "e5749_old": 0.85,
+   "e5749_new": 0.9,
+   "e5749_all": 0.7,
+   "e5749_slow_old": 0.85,
+   "e5749_slow_new": 0.7,
+   "e5749_slow_all": 0.694,
+   "e5749_fast_old": 0.78,
+   "e5749_fast_new": 0.94,
+   "e5749_fast_all": 0.6380000000000001,
+   "e5750_old": 0.84,
+   "e5750_new": 0.91,
+   "e5750_all": 0.718,
+   "e5750_slow_old": 0.77,
+   "e5750_slow_new": 0.71,
+   "e5750_slow_all": 0.674,
+   "e5750_fast_old": 0.78,
+   "e5750_fast_new": 0.94,
+   "e5750_fast_all": 0.6380000000000001,
+   "e5875_old": 0.83,
+   "e5875_new": 0.91,
+   "e5875_all": 0.7080000000000001,
+   "e5875_slow_old": 0.8,
+   "e5875_slow_new": 0.68,
+   "e5875_slow_all": 0.67,
+   "e5875_fast_old": 0.78,
+   "e5875_fast_new": 0.93,
+   "e5875_fast_all": 0.636,
+   "old_ciclo": 0.84,
+   "new_ciclo": 0.905,
+   "all_ciclo": 0.71,
+   "slow_old_ciclo": 0.815,
+   "slow_new_ciclo": 0.6775,
+   "slow_all_ciclo": 0.6759999999999999,
+   "fast_old_ciclo": 0.78,
+   "fast_new_ciclo": 0.9325,
+   "fast_all_ciclo": 0.6370000000000001,
+   "lat_p50": 5.422694999651867,
+   "lat_p99": 17.657820520125835,
+   "lat_max": 248.1957850013714,
+   "lat_mean": 6.8869574343404265,
+   "replays": 747,
+   "rehearsals": 0,
+   "directed": 144,
+   "recalls": 0,
+   "assimilated": 0,
+   "sleeps": 12,
+   "sleep_replays": 372,
+   "tests": 0,
+   "test_errors": 0,
+   "released": 0,
+   "evocations": 0,
+   "evoked_ok": 0,
+   "dreams": 0,
+   "spurious": 0,
+   "pruned_synapses": 0,
+   "neurons": 2000,
+   "seconds": 62.93119502067566
+  },
+  {
+   "variant": "B(1/16)",
+   "spec": "c2+top.replay=0.0625",
+   "sched": "block250:31",
+   "seed": 6,
+   "old": 0.87,
+   "new": 0.84,
+   "all": 0.712,
+   "slow_old": 0.86,
+   "slow_new": 0.62,
+   "slow_all": 0.6540000000000001,
+   "fast_old": 0.78,
+   "fast_new": 0.92,
+   "fast_all": 0.666,
+   "min": 0.35,
+   "pc_full_10": 0.8,
+   "pc_full_12": 0.87,
+   "pc_full_13": 0.84,
+   "pc_full_14": 0.7,
+   "pc_full_16": 0.35,
+   "pc_slow_10": 0.78,
+   "pc_slow_12": 0.86,
+   "pc_slow_13": 0.62,
+   "pc_slow_14": 0.54,
+   "pc_slow_16": 0.47,
+   "pc_fast_10": 0.72,
+   "pc_fast_12": 0.78,
+   "pc_fast_13": 0.92,
+   "pc_fast_14": 0.71,
+   "pc_fast_16": 0.2,
    "C_old": 1.0,
    "C_new": 0.0,
    "C_all": 0.2,
@@ -937,389 +837,387 @@
    "C_fast_old": 1.0,
    "C_fast_new": 0.0,
    "C_fast_all": 0.2,
-   "e5749_old": 0.7,
-   "e5749_new": 0.83,
-   "e5749_all": 0.716,
+   "e5749_old": 0.81,
+   "e5749_new": 0.84,
+   "e5749_all": 0.7100000000000001,
    "e5749_slow_old": 0.74,
-   "e5749_slow_new": 0.66,
-   "e5749_slow_all": 0.7060000000000001,
-   "e5749_fast_old": 0.65,
+   "e5749_slow_new": 0.62,
+   "e5749_slow_all": 0.6439999999999999,
+   "e5749_fast_old": 0.78,
+   "e5749_fast_new": 0.92,
+   "e5749_fast_all": 0.666,
+   "e5750_old": 0.88,
+   "e5750_new": 0.83,
+   "e5750_all": 0.7020000000000001,
+   "e5750_slow_old": 0.88,
+   "e5750_slow_new": 0.62,
+   "e5750_slow_all": 0.656,
+   "e5750_fast_old": 0.78,
+   "e5750_fast_new": 0.92,
+   "e5750_fast_all": 0.666,
+   "e5875_old": 0.86,
+   "e5875_new": 0.87,
+   "e5875_all": 0.708,
+   "e5875_slow_old": 0.9,
+   "e5875_slow_new": 0.63,
+   "e5875_slow_all": 0.662,
+   "e5875_fast_old": 0.78,
+   "e5875_fast_new": 0.93,
+   "e5875_fast_all": 0.664,
+   "old_ciclo": 0.855,
+   "new_ciclo": 0.845,
+   "all_ciclo": 0.708,
+   "slow_old_ciclo": 0.845,
+   "slow_new_ciclo": 0.6225,
+   "slow_all_ciclo": 0.6539999999999999,
+   "fast_old_ciclo": 0.78,
+   "fast_new_ciclo": 0.9225,
+   "fast_all_ciclo": 0.6655,
+   "lat_p50": 5.709471999580273,
+   "lat_p99": 18.43398860990419,
+   "lat_max": 261.4674169999489,
+   "lat_mean": 7.154266764015726,
+   "replays": 747,
+   "rehearsals": 0,
+   "directed": 133,
+   "recalls": 0,
+   "assimilated": 0,
+   "sleeps": 12,
+   "sleep_replays": 372,
+   "tests": 0,
+   "test_errors": 0,
+   "released": 0,
+   "evocations": 0,
+   "evoked_ok": 0,
+   "dreams": 0,
+   "spurious": 0,
+   "pruned_synapses": 0,
+   "neurons": 2000,
+   "seconds": 65.05874466896057
+  },
+  {
+   "variant": "B(1/16)",
+   "spec": "c2+top.replay=0.0625",
+   "sched": "block250:31",
+   "seed": 7,
+   "old": 0.85,
+   "new": 0.8,
+   "all": 0.724,
+   "slow_old": 0.72,
+   "slow_new": 0.55,
+   "slow_all": 0.6779999999999999,
+   "fast_old": 0.84,
+   "fast_new": 0.88,
+   "fast_all": 0.6699999999999999,
+   "min": 0.33,
+   "pc_full_10": 0.83,
+   "pc_full_12": 0.85,
+   "pc_full_13": 0.8,
+   "pc_full_14": 0.81,
+   "pc_full_16": 0.33,
+   "pc_slow_10": 0.87,
+   "pc_slow_12": 0.72,
+   "pc_slow_13": 0.55,
+   "pc_slow_14": 0.92,
+   "pc_slow_16": 0.33,
+   "pc_fast_10": 0.73,
+   "pc_fast_12": 0.84,
+   "pc_fast_13": 0.88,
+   "pc_fast_14": 0.61,
+   "pc_fast_16": 0.29,
+   "C_old": 1.0,
+   "C_new": 0.0,
+   "C_all": 0.2,
+   "C_slow_old": 0.97,
+   "C_slow_new": 0.0,
+   "C_slow_all": 0.194,
+   "C_fast_old": 1.0,
+   "C_fast_new": 0.0,
+   "C_fast_all": 0.2,
+   "e5749_old": 0.89,
+   "e5749_new": 0.8,
+   "e5749_all": 0.72,
+   "e5749_slow_old": 0.82,
+   "e5749_slow_new": 0.58,
+   "e5749_slow_all": 0.696,
+   "e5749_fast_old": 0.84,
+   "e5749_fast_new": 0.86,
+   "e5749_fast_all": 0.666,
+   "e5750_old": 0.89,
+   "e5750_new": 0.8,
+   "e5750_all": 0.72,
+   "e5750_slow_old": 0.83,
+   "e5750_slow_new": 0.61,
+   "e5750_slow_all": 0.702,
+   "e5750_fast_old": 0.84,
+   "e5750_fast_new": 0.86,
+   "e5750_fast_all": 0.666,
+   "e5875_old": 0.88,
+   "e5875_new": 0.8,
+   "e5875_all": 0.716,
+   "e5875_slow_old": 0.8,
+   "e5875_slow_new": 0.61,
+   "e5875_slow_all": 0.72,
+   "e5875_fast_old": 0.84,
+   "e5875_fast_new": 0.88,
+   "e5875_fast_all": 0.6699999999999999,
+   "old_ciclo": 0.8775000000000001,
+   "new_ciclo": 0.8,
+   "all_ciclo": 0.72,
+   "slow_old_ciclo": 0.7925,
+   "slow_new_ciclo": 0.5874999999999999,
+   "slow_all_ciclo": 0.699,
+   "fast_old_ciclo": 0.84,
+   "fast_new_ciclo": 0.87,
+   "fast_all_ciclo": 0.6679999999999999,
+   "lat_p50": 5.846191499585984,
+   "lat_p99": 17.745144099080793,
+   "lat_max": 258.2580299986148,
+   "lat_mean": 7.002118002494171,
+   "replays": 747,
+   "rehearsals": 0,
+   "directed": 131,
+   "recalls": 0,
+   "assimilated": 0,
+   "sleeps": 12,
+   "sleep_replays": 372,
+   "tests": 0,
+   "test_errors": 0,
+   "released": 0,
+   "evocations": 0,
+   "evoked_ok": 0,
+   "dreams": 0,
+   "spurious": 0,
+   "pruned_synapses": 0,
+   "neurons": 2000,
+   "seconds": 64.37548756599426
+  },
+  {
+   "variant": "C(1/16)",
+   "spec": "c2+top.replay=0.0625+top.sleep_scale=0.5+top.sleep_spare=0.8+top.sleep_prune=0.01",
+   "sched": "block250:31",
+   "seed": 3,
+   "old": 0.84,
+   "new": 0.92,
+   "all": 0.74,
+   "slow_old": 0.9,
+   "slow_new": 0.66,
+   "slow_all": 0.7060000000000001,
+   "fast_old": 0.78,
+   "fast_new": 0.97,
+   "fast_all": 0.704,
+   "min": 0.31,
+   "pc_full_10": 0.83,
+   "pc_full_12": 0.84,
+   "pc_full_13": 0.92,
+   "pc_full_14": 0.8,
+   "pc_full_16": 0.31,
+   "pc_slow_10": 0.85,
+   "pc_slow_12": 0.9,
+   "pc_slow_13": 0.66,
+   "pc_slow_14": 0.78,
+   "pc_slow_16": 0.34,
+   "pc_fast_10": 0.75,
+   "pc_fast_12": 0.78,
+   "pc_fast_13": 0.97,
+   "pc_fast_14": 0.71,
+   "pc_fast_16": 0.31,
+   "C_old": 1.0,
+   "C_new": 0.0,
+   "C_all": 0.2,
+   "C_slow_old": 0.99,
+   "C_slow_new": 0.0,
+   "C_slow_all": 0.198,
+   "C_fast_old": 1.0,
+   "C_fast_new": 0.0,
+   "C_fast_all": 0.2,
+   "e5749_old": 0.83,
+   "e5749_new": 0.93,
+   "e5749_all": 0.748,
+   "e5749_slow_old": 0.84,
+   "e5749_slow_new": 0.7,
+   "e5749_slow_all": 0.71,
+   "e5749_fast_old": 0.78,
+   "e5749_fast_new": 0.98,
+   "e5749_fast_all": 0.71,
+   "e5750_old": 0.81,
+   "e5750_new": 0.92,
+   "e5750_all": 0.758,
+   "e5750_slow_old": 0.77,
+   "e5750_slow_new": 0.71,
+   "e5750_slow_all": 0.726,
+   "e5750_fast_old": 0.78,
+   "e5750_fast_new": 0.98,
+   "e5750_fast_all": 0.71,
+   "e5875_old": 0.82,
+   "e5875_new": 0.93,
+   "e5875_all": 0.75,
+   "e5875_slow_old": 0.82,
+   "e5875_slow_new": 0.68,
+   "e5875_slow_all": 0.712,
+   "e5875_fast_old": 0.78,
+   "e5875_fast_new": 0.97,
+   "e5875_fast_all": 0.706,
+   "old_ciclo": 0.825,
+   "new_ciclo": 0.925,
+   "all_ciclo": 0.7490000000000001,
+   "slow_old_ciclo": 0.8324999999999999,
+   "slow_new_ciclo": 0.6875,
+   "slow_all_ciclo": 0.7134999999999999,
+   "fast_old_ciclo": 0.78,
+   "fast_new_ciclo": 0.9749999999999999,
+   "fast_all_ciclo": 0.7075,
+   "lat_p50": 5.841837499247049,
+   "lat_p99": 18.01534492922656,
+   "lat_max": 521.053700000266,
+   "lat_mean": 7.580228855837656,
+   "replays": 747,
+   "rehearsals": 0,
+   "directed": 142,
+   "recalls": 0,
+   "assimilated": 0,
+   "sleeps": 12,
+   "sleep_replays": 372,
+   "tests": 0,
+   "test_errors": 0,
+   "released": 0,
+   "evocations": 0,
+   "evoked_ok": 0,
+   "dreams": 0,
+   "spurious": 0,
+   "pruned_synapses": 2926957,
+   "scale_lambda": 0.17777777777777778,
+   "neurons": 2000,
+   "seconds": 67.65259146690369
+  },
+  {
+   "variant": "C(1/16)",
+   "spec": "c2+top.replay=0.0625+top.sleep_scale=0.5+top.sleep_spare=0.8+top.sleep_prune=0.01",
+   "sched": "block250:31",
+   "seed": 4,
+   "old": 0.81,
+   "new": 0.84,
+   "all": 0.736,
+   "slow_old": 0.73,
+   "slow_new": 0.45,
+   "slow_all": 0.684,
+   "fast_old": 0.72,
+   "fast_new": 0.91,
+   "fast_all": 0.6599999999999999,
+   "min": 0.44,
+   "pc_full_10": 0.78,
+   "pc_full_12": 0.81,
+   "pc_full_13": 0.84,
+   "pc_full_14": 0.81,
+   "pc_full_16": 0.44,
+   "pc_slow_10": 0.87,
+   "pc_slow_12": 0.73,
+   "pc_slow_13": 0.45,
+   "pc_slow_14": 0.73,
+   "pc_slow_16": 0.64,
+   "pc_fast_10": 0.64,
+   "pc_fast_12": 0.72,
+   "pc_fast_13": 0.91,
+   "pc_fast_14": 0.75,
+   "pc_fast_16": 0.28,
+   "C_old": 1.0,
+   "C_new": 0.0,
+   "C_all": 0.2,
+   "C_slow_old": 0.94,
+   "C_slow_new": 0.0,
+   "C_slow_all": 0.188,
+   "C_fast_old": 1.0,
+   "C_fast_new": 0.0,
+   "C_fast_all": 0.2,
+   "e5749_old": 0.79,
+   "e5749_new": 0.83,
+   "e5749_all": 0.7380000000000001,
+   "e5749_slow_old": 0.69,
+   "e5749_slow_new": 0.48,
+   "e5749_slow_all": 0.678,
+   "e5749_fast_old": 0.71,
    "e5749_fast_new": 0.89,
    "e5749_fast_all": 0.6540000000000001,
-   "e5750_old": 0.62,
-   "e5750_new": 0.83,
-   "e5750_all": 0.72,
-   "e5750_slow_old": 0.4,
-   "e5750_slow_new": 0.69,
-   "e5750_slow_all": 0.6519999999999999,
-   "e5750_fast_old": 0.65,
+   "e5750_old": 0.8,
+   "e5750_new": 0.82,
+   "e5750_all": 0.7460000000000001,
+   "e5750_slow_old": 0.69,
+   "e5750_slow_new": 0.5,
+   "e5750_slow_all": 0.6839999999999999,
+   "e5750_fast_old": 0.71,
    "e5750_fast_new": 0.89,
    "e5750_fast_all": 0.6540000000000001,
-   "e5875_old": 0.68,
-   "e5875_new": 0.82,
-   "e5875_all": 0.7300000000000001,
-   "e5875_slow_old": 0.59,
-   "e5875_slow_new": 0.66,
-   "e5875_slow_all": 0.6920000000000001,
-   "e5875_fast_old": 0.65,
-   "e5875_fast_new": 0.89,
-   "e5875_fast_all": 0.6540000000000001,
-   "old_ciclo": 0.6675,
-   "new_ciclo": 0.8275,
-   "all_ciclo": 0.723,
-   "slow_old_ciclo": 0.5825,
-   "slow_new_ciclo": 0.67,
-   "slow_all_ciclo": 0.6885000000000001,
-   "fast_old_ciclo": 0.65,
-   "fast_new_ciclo": 0.8875,
-   "fast_all_ciclo": 0.6525000000000001,
-   "lat_p50": 8.199130999855697,
-   "lat_p99": 21.83296464989326,
-   "lat_max": 517.6167760000681,
-   "lat_mean": 9.604274476000379,
+   "e5875_old": 0.81,
+   "e5875_new": 0.8,
+   "e5875_all": 0.728,
+   "e5875_slow_old": 0.74,
+   "e5875_slow_new": 0.47,
+   "e5875_slow_all": 0.688,
+   "e5875_fast_old": 0.71,
+   "e5875_fast_new": 0.91,
+   "e5875_fast_all": 0.6599999999999999,
+   "old_ciclo": 0.8025000000000001,
+   "new_ciclo": 0.8225,
+   "all_ciclo": 0.7370000000000001,
+   "slow_old_ciclo": 0.7125,
+   "slow_new_ciclo": 0.475,
+   "slow_all_ciclo": 0.6835,
+   "fast_old_ciclo": 0.7124999999999999,
+   "fast_new_ciclo": 0.9,
+   "fast_all_ciclo": 0.657,
+   "lat_p50": 6.014818000039668,
+   "lat_p99": 18.236404238577972,
+   "lat_max": 420.0966989992594,
+   "lat_mean": 7.77768736550964,
    "replays": 747,
    "rehearsals": 0,
    "directed": 137,
    "recalls": 0,
    "assimilated": 0,
    "sleeps": 12,
-   "sleep_replays": 336,
+   "sleep_replays": 372,
    "tests": 0,
    "test_errors": 0,
    "released": 0,
-   "evocations": 36,
-   "evoked_ok": 30,
+   "evocations": 0,
+   "evoked_ok": 0,
    "dreams": 0,
    "spurious": 0,
-   "pruned_synapses": 3114458,
-   "scale_lambda": 0.18958333333333335,
+   "pruned_synapses": 2890221,
+   "scale_lambda": 0.19843750000000002,
    "neurons": 2000,
-   "seconds": 84.81066393852234
+   "seconds": 69.02321290969849
   },
   {
-   "variant": "D(1/16)",
-   "spec": "c2+top.replay=0.0625+top.sleep_scale=0.5+top.sleep_spare=0.8+top.sleep_prune=0.01+top.sleep_focus=priority+top.sleep_evoke=0.1+top.sleep_release=0.2+top.sleep_release_check=evoked",
+   "variant": "C(1/16)",
+   "spec": "c2+top.replay=0.0625+top.sleep_scale=0.5+top.sleep_spare=0.8+top.sleep_prune=0.01",
    "sched": "block250:31",
-   "seed": 1,
-   "old": 0.73,
-   "new": 0.84,
-   "all": 0.698,
-   "slow_old": 0.65,
-   "slow_new": 0.53,
-   "slow_all": 0.674,
-   "fast_old": 0.66,
-   "fast_new": 0.86,
-   "fast_all": 0.6559999999999999,
-   "min": 0.32,
-   "pc_full_10": 0.86,
-   "pc_full_12": 0.73,
-   "pc_full_13": 0.84,
-   "pc_full_14": 0.74,
-   "pc_full_16": 0.32,
-   "pc_slow_10": 0.94,
-   "pc_slow_12": 0.65,
-   "pc_slow_13": 0.53,
-   "pc_slow_14": 0.72,
-   "pc_slow_16": 0.53,
-   "pc_fast_10": 0.76,
-   "pc_fast_12": 0.66,
-   "pc_fast_13": 0.86,
-   "pc_fast_14": 0.75,
-   "pc_fast_16": 0.25,
-   "C_old": 1.0,
-   "C_new": 0.0,
-   "C_all": 0.2,
-   "C_slow_old": 0.99,
-   "C_slow_new": 0.0,
-   "C_slow_all": 0.198,
-   "C_fast_old": 1.0,
-   "C_fast_new": 0.0,
-   "C_fast_all": 0.2,
-   "e5749_old": 0.7,
-   "e5749_new": 0.85,
-   "e5749_all": 0.716,
-   "e5749_slow_old": 0.64,
-   "e5749_slow_new": 0.59,
-   "e5749_slow_all": 0.69,
-   "e5749_fast_old": 0.66,
-   "e5749_fast_new": 0.87,
-   "e5749_fast_all": 0.648,
-   "e5750_old": 0.63,
-   "e5750_new": 0.86,
-   "e5750_all": 0.72,
-   "e5750_slow_old": 0.47,
-   "e5750_slow_new": 0.59,
-   "e5750_slow_all": 0.67,
-   "e5750_fast_old": 0.66,
-   "e5750_fast_new": 0.87,
-   "e5750_fast_all": 0.648,
-   "e5875_old": 0.68,
-   "e5875_new": 0.84,
-   "e5875_all": 0.716,
-   "e5875_slow_old": 0.5,
-   "e5875_slow_new": 0.55,
-   "e5875_slow_all": 0.66,
-   "e5875_fast_old": 0.66,
-   "e5875_fast_new": 0.88,
-   "e5875_fast_all": 0.6599999999999999,
-   "old_ciclo": 0.685,
-   "new_ciclo": 0.8474999999999999,
-   "all_ciclo": 0.7125,
-   "slow_old_ciclo": 0.565,
-   "slow_new_ciclo": 0.565,
-   "slow_all_ciclo": 0.6735,
-   "fast_old_ciclo": 0.66,
-   "fast_new_ciclo": 0.87,
-   "fast_all_ciclo": 0.653,
-   "lat_p50": 7.978466999702505,
-   "lat_p99": 19.568544030298717,
-   "lat_max": 594.4503120008449,
-   "lat_mean": 8.893220934173465,
-   "replays": 747,
-   "rehearsals": 0,
-   "directed": 153,
-   "recalls": 0,
-   "assimilated": 0,
-   "sleeps": 12,
-   "sleep_replays": 336,
-   "tests": 0,
-   "test_errors": 0,
-   "released": 0,
-   "evocations": 36,
-   "evoked_ok": 26,
-   "dreams": 0,
-   "spurious": 0,
-   "pruned_synapses": 2918487,
-   "scale_lambda": 0.1875,
-   "neurons": 2000,
-   "seconds": 81.95056009292603
-  },
-  {
-   "variant": "D(1/16)",
-   "spec": "c2+top.replay=0.0625+top.sleep_scale=0.5+top.sleep_spare=0.8+top.sleep_prune=0.01+top.sleep_focus=priority+top.sleep_evoke=0.1+top.sleep_release=0.2+top.sleep_release_check=evoked",
-   "sched": "block250:31",
-   "seed": 2,
-   "old": 0.79,
+   "seed": 5,
+   "old": 0.86,
    "new": 0.88,
-   "all": 0.726,
-   "slow_old": 0.63,
-   "slow_new": 0.56,
-   "slow_all": 0.652,
-   "fast_old": 0.77,
-   "fast_new": 0.91,
-   "fast_all": 0.642,
-   "min": 0.41,
-   "pc_full_10": 0.84,
-   "pc_full_12": 0.79,
+   "all": 0.682,
+   "slow_old": 0.92,
+   "slow_new": 0.66,
+   "slow_all": 0.662,
+   "fast_old": 0.78,
+   "fast_new": 0.92,
+   "fast_all": 0.636,
+   "min": 0.16,
+   "pc_full_10": 0.77,
+   "pc_full_12": 0.86,
    "pc_full_13": 0.88,
-   "pc_full_14": 0.71,
-   "pc_full_16": 0.41,
-   "pc_slow_10": 0.88,
-   "pc_slow_12": 0.63,
-   "pc_slow_13": 0.56,
-   "pc_slow_14": 0.65,
-   "pc_slow_16": 0.54,
-   "pc_fast_10": 0.74,
-   "pc_fast_12": 0.77,
-   "pc_fast_13": 0.91,
-   "pc_fast_14": 0.56,
-   "pc_fast_16": 0.23,
-   "C_old": 1.0,
-   "C_new": 0.0,
-   "C_all": 0.2,
-   "C_slow_old": 0.99,
-   "C_slow_new": 0.0,
-   "C_slow_all": 0.198,
-   "C_fast_old": 1.0,
-   "C_fast_new": 0.0,
-   "C_fast_all": 0.2,
-   "e5749_old": 0.82,
-   "e5749_new": 0.89,
-   "e5749_all": 0.7100000000000001,
-   "e5749_slow_old": 0.73,
-   "e5749_slow_new": 0.57,
-   "e5749_slow_all": 0.6639999999999999,
-   "e5749_fast_old": 0.77,
-   "e5749_fast_new": 0.92,
-   "e5749_fast_all": 0.644,
-   "e5750_old": 0.76,
-   "e5750_new": 0.88,
-   "e5750_all": 0.722,
-   "e5750_slow_old": 0.58,
-   "e5750_slow_new": 0.65,
-   "e5750_slow_all": 0.682,
-   "e5750_fast_old": 0.77,
-   "e5750_fast_new": 0.92,
-   "e5750_fast_all": 0.644,
-   "e5875_old": 0.75,
-   "e5875_new": 0.88,
-   "e5875_all": 0.736,
-   "e5875_slow_old": 0.55,
-   "e5875_slow_new": 0.61,
-   "e5875_slow_all": 0.666,
-   "e5875_fast_old": 0.77,
-   "e5875_fast_new": 0.92,
-   "e5875_fast_all": 0.644,
-   "old_ciclo": 0.78,
-   "new_ciclo": 0.8825,
-   "all_ciclo": 0.7235,
-   "slow_old_ciclo": 0.6225,
-   "slow_new_ciclo": 0.5975,
-   "slow_all_ciclo": 0.666,
-   "fast_old_ciclo": 0.77,
-   "fast_new_ciclo": 0.9175000000000001,
-   "fast_all_ciclo": 0.6435,
-   "lat_p50": 9.311935998994159,
-   "lat_p99": 25.26343936016929,
-   "lat_max": 791.9435989988415,
-   "lat_mean": 12.305204345334156,
-   "replays": 747,
-   "rehearsals": 0,
-   "directed": 121,
-   "recalls": 0,
-   "assimilated": 0,
-   "sleeps": 12,
-   "sleep_replays": 336,
-   "tests": 0,
-   "test_errors": 0,
-   "released": 0,
-   "evocations": 36,
-   "evoked_ok": 27,
-   "dreams": 0,
-   "spurious": 0,
-   "pruned_synapses": 3055898,
-   "scale_lambda": 0.19791666666666666,
-   "neurons": 2000,
-   "seconds": 108.41202306747437
-  },
-  {
-   "variant": "E(1/16)",
-   "spec": "c2+top.replay=0.0625+top.sleep_scale=0.5+top.sleep_spare=0.8+top.sleep_prune=0.01+top.sleep_focus=priority+top.sleep_evoke=0.1+top.sleep_release=0.2+top.sleep_release_check=evoked+top.sleep_rem=0.25+top.sleep_cycles=3",
-   "sched": "block250:31",
-   "seed": 0,
-   "old": 0.68,
-   "new": 0.86,
-   "all": 0.736,
-   "slow_old": 0.6,
-   "slow_new": 0.63,
-   "slow_all": 0.702,
-   "fast_old": 0.65,
-   "fast_new": 0.88,
-   "fast_all": 0.648,
-   "min": 0.48,
-   "pc_full_10": 0.85,
-   "pc_full_12": 0.68,
-   "pc_full_13": 0.86,
-   "pc_full_14": 0.81,
-   "pc_full_16": 0.48,
-   "pc_slow_10": 0.88,
-   "pc_slow_12": 0.6,
-   "pc_slow_13": 0.63,
-   "pc_slow_14": 0.75,
-   "pc_slow_16": 0.65,
-   "pc_fast_10": 0.76,
-   "pc_fast_12": 0.65,
-   "pc_fast_13": 0.88,
-   "pc_fast_14": 0.67,
-   "pc_fast_16": 0.28,
-   "C_old": 1.0,
-   "C_new": 0.0,
-   "C_all": 0.2,
-   "C_slow_old": 0.99,
-   "C_slow_new": 0.0,
-   "C_slow_all": 0.198,
-   "C_fast_old": 1.0,
-   "C_fast_new": 0.0,
-   "C_fast_all": 0.2,
-   "e5749_old": 0.7,
-   "e5749_new": 0.85,
-   "e5749_all": 0.74,
-   "e5749_slow_old": 0.72,
-   "e5749_slow_new": 0.72,
-   "e5749_slow_all": 0.7180000000000001,
-   "e5749_fast_old": 0.65,
-   "e5749_fast_new": 0.89,
-   "e5749_fast_all": 0.6540000000000001,
-   "e5750_old": 0.68,
-   "e5750_new": 0.85,
-   "e5750_all": 0.73,
-   "e5750_slow_old": 0.67,
-   "e5750_slow_new": 0.72,
-   "e5750_slow_all": 0.728,
-   "e5750_fast_old": 0.65,
-   "e5750_fast_new": 0.89,
-   "e5750_fast_all": 0.6540000000000001,
-   "e5875_old": 0.65,
-   "e5875_new": 0.86,
-   "e5875_all": 0.736,
-   "e5875_slow_old": 0.55,
-   "e5875_slow_new": 0.65,
-   "e5875_slow_all": 0.6980000000000001,
-   "e5875_fast_old": 0.65,
-   "e5875_fast_new": 0.89,
-   "e5875_fast_all": 0.6540000000000001,
-   "old_ciclo": 0.6775,
-   "new_ciclo": 0.855,
-   "all_ciclo": 0.7355,
-   "slow_old_ciclo": 0.635,
-   "slow_new_ciclo": 0.6799999999999999,
-   "slow_all_ciclo": 0.7115,
-   "fast_old_ciclo": 0.65,
-   "fast_new_ciclo": 0.8875,
-   "fast_all_ciclo": 0.6525000000000001,
-   "lat_p50": 9.112255000218283,
-   "lat_p99": 23.112274560480728,
-   "lat_max": 1016.1869209987344,
-   "lat_mean": 11.6475508886712,
-   "replays": 747,
-   "rehearsals": 0,
-   "directed": 148,
-   "recalls": 0,
-   "assimilated": 0,
-   "sleeps": 12,
-   "sleep_replays": 336,
-   "tests": 0,
-   "test_errors": 0,
-   "released": 0,
-   "evocations": 36,
-   "evoked_ok": 24,
-   "dreams": 84,
-   "spurious": 0,
-   "pruned_synapses": 3153670,
-   "scale_lambda": 0.17500000000000002,
-   "neurons": 2000,
-   "seconds": 103.78146147727966
-  },
-  {
-   "variant": "E(1/16)",
-   "spec": "c2+top.replay=0.0625+top.sleep_scale=0.5+top.sleep_spare=0.8+top.sleep_prune=0.01+top.sleep_focus=priority+top.sleep_evoke=0.1+top.sleep_release=0.2+top.sleep_release_check=evoked+top.sleep_rem=0.25+top.sleep_cycles=3",
-   "sched": "block250:31",
-   "seed": 1,
-   "old": 0.65,
-   "new": 0.83,
-   "all": 0.694,
-   "slow_old": 0.56,
-   "slow_new": 0.53,
-   "slow_all": 0.6700000000000002,
-   "fast_old": 0.66,
-   "fast_new": 0.86,
-   "fast_all": 0.6559999999999999,
-   "min": 0.26,
-   "pc_full_10": 0.86,
-   "pc_full_12": 0.65,
-   "pc_full_13": 0.83,
-   "pc_full_14": 0.87,
-   "pc_full_16": 0.26,
-   "pc_slow_10": 0.93,
-   "pc_slow_12": 0.56,
-   "pc_slow_13": 0.53,
-   "pc_slow_14": 0.9,
-   "pc_slow_16": 0.43,
-   "pc_fast_10": 0.76,
-   "pc_fast_12": 0.66,
-   "pc_fast_13": 0.86,
-   "pc_fast_14": 0.75,
-   "pc_fast_16": 0.25,
+   "pc_full_14": 0.74,
+   "pc_full_16": 0.16,
+   "pc_slow_10": 0.77,
+   "pc_slow_12": 0.92,
+   "pc_slow_13": 0.66,
+   "pc_slow_14": 0.74,
+   "pc_slow_16": 0.22,
+   "pc_fast_10": 0.64,
+   "pc_fast_12": 0.78,
+   "pc_fast_13": 0.92,
+   "pc_fast_14": 0.68,
+   "pc_fast_16": 0.16,
    "C_old": 1.0,
    "C_new": 0.0,
    "C_all": 0.2,
@@ -1329,95 +1227,193 @@
    "C_fast_old": 1.0,
    "C_fast_new": 0.0,
    "C_fast_all": 0.2,
-   "e5749_old": 0.73,
-   "e5749_new": 0.84,
-   "e5749_all": 0.698,
-   "e5749_slow_old": 0.67,
-   "e5749_slow_new": 0.54,
-   "e5749_slow_all": 0.67,
-   "e5749_fast_old": 0.66,
-   "e5749_fast_new": 0.87,
-   "e5749_fast_all": 0.648,
-   "e5750_old": 0.73,
-   "e5750_new": 0.84,
-   "e5750_all": 0.7,
-   "e5750_slow_old": 0.69,
-   "e5750_slow_new": 0.57,
-   "e5750_slow_all": 0.6699999999999999,
-   "e5750_fast_old": 0.66,
-   "e5750_fast_new": 0.87,
-   "e5750_fast_all": 0.648,
-   "e5875_old": 0.69,
-   "e5875_new": 0.84,
-   "e5875_all": 0.7059999999999998,
-   "e5875_slow_old": 0.59,
-   "e5875_slow_new": 0.56,
-   "e5875_slow_all": 0.6779999999999999,
-   "e5875_fast_old": 0.66,
-   "e5875_fast_new": 0.88,
-   "e5875_fast_all": 0.6599999999999999,
-   "old_ciclo": 0.7,
-   "new_ciclo": 0.8375,
-   "all_ciclo": 0.6994999999999999,
-   "slow_old_ciclo": 0.6275,
-   "slow_new_ciclo": 0.55,
-   "slow_all_ciclo": 0.6719999999999999,
-   "fast_old_ciclo": 0.66,
-   "fast_new_ciclo": 0.87,
-   "fast_all_ciclo": 0.653,
-   "lat_p50": 9.149589000116976,
-   "lat_p99": 23.419250049901176,
-   "lat_max": 845.5308310003602,
-   "lat_mean": 11.74117489432956,
+   "e5749_old": 0.85,
+   "e5749_new": 0.89,
+   "e5749_all": 0.6900000000000001,
+   "e5749_slow_old": 0.82,
+   "e5749_slow_new": 0.67,
+   "e5749_slow_all": 0.654,
+   "e5749_fast_old": 0.78,
+   "e5749_fast_new": 0.94,
+   "e5749_fast_all": 0.6380000000000001,
+   "e5750_old": 0.88,
+   "e5750_new": 0.89,
+   "e5750_all": 0.68,
+   "e5750_slow_old": 0.94,
+   "e5750_slow_new": 0.72,
+   "e5750_slow_all": 0.6759999999999999,
+   "e5750_fast_old": 0.78,
+   "e5750_fast_new": 0.94,
+   "e5750_fast_all": 0.6380000000000001,
+   "e5875_old": 0.87,
+   "e5875_new": 0.89,
+   "e5875_all": 0.6839999999999999,
+   "e5875_slow_old": 0.94,
+   "e5875_slow_new": 0.7,
+   "e5875_slow_all": 0.674,
+   "e5875_fast_old": 0.78,
+   "e5875_fast_new": 0.93,
+   "e5875_fast_all": 0.636,
+   "old_ciclo": 0.865,
+   "new_ciclo": 0.8875,
+   "all_ciclo": 0.684,
+   "slow_old_ciclo": 0.9049999999999999,
+   "slow_new_ciclo": 0.6875,
+   "slow_all_ciclo": 0.6665,
+   "fast_old_ciclo": 0.78,
+   "fast_new_ciclo": 0.9325,
+   "fast_all_ciclo": 0.6370000000000001,
+   "lat_p50": 5.442489499728254,
+   "lat_p99": 18.01582012110887,
+   "lat_max": 452.8566699991643,
+   "lat_mean": 7.4250026441714,
    "replays": 747,
    "rehearsals": 0,
    "directed": 147,
    "recalls": 0,
    "assimilated": 0,
    "sleeps": 12,
-   "sleep_replays": 336,
+   "sleep_replays": 372,
    "tests": 0,
    "test_errors": 0,
    "released": 0,
-   "evocations": 36,
-   "evoked_ok": 25,
-   "dreams": 84,
+   "evocations": 0,
+   "evoked_ok": 0,
+   "dreams": 0,
    "spurious": 0,
-   "pruned_synapses": 2730579,
-   "scale_lambda": 0.1923611111111111,
+   "pruned_synapses": 3162628,
+   "scale_lambda": 0.1975,
    "neurons": 2000,
-   "seconds": 101.96489834785461
+   "seconds": 65.64148569107056
   },
   {
-   "variant": "E(1/16)",
-   "spec": "c2+top.replay=0.0625+top.sleep_scale=0.5+top.sleep_spare=0.8+top.sleep_prune=0.01+top.sleep_focus=priority+top.sleep_evoke=0.1+top.sleep_release=0.2+top.sleep_release_check=evoked+top.sleep_rem=0.25+top.sleep_cycles=3",
+   "variant": "C(1/16)",
+   "spec": "c2+top.replay=0.0625+top.sleep_scale=0.5+top.sleep_spare=0.8+top.sleep_prune=0.01",
    "sched": "block250:31",
-   "seed": 2,
-   "old": 0.84,
-   "new": 0.87,
-   "all": 0.716,
-   "slow_old": 0.79,
-   "slow_new": 0.71,
-   "slow_all": 0.696,
-   "fast_old": 0.77,
-   "fast_new": 0.91,
-   "fast_all": 0.642,
-   "min": 0.32,
-   "pc_full_10": 0.84,
-   "pc_full_12": 0.84,
-   "pc_full_13": 0.87,
-   "pc_full_14": 0.71,
-   "pc_full_16": 0.32,
-   "pc_slow_10": 0.9,
-   "pc_slow_12": 0.79,
-   "pc_slow_13": 0.71,
-   "pc_slow_14": 0.71,
+   "seed": 6,
+   "old": 0.83,
+   "new": 0.85,
+   "all": 0.7120000000000001,
+   "slow_old": 0.91,
+   "slow_new": 0.55,
+   "slow_all": 0.6840000000000002,
+   "fast_old": 0.78,
+   "fast_new": 0.92,
+   "fast_all": 0.666,
+   "min": 0.28,
+   "pc_full_10": 0.81,
+   "pc_full_12": 0.83,
+   "pc_full_13": 0.85,
+   "pc_full_14": 0.79,
+   "pc_full_16": 0.28,
+   "pc_slow_10": 0.81,
+   "pc_slow_12": 0.91,
+   "pc_slow_13": 0.55,
+   "pc_slow_14": 0.78,
    "pc_slow_16": 0.37,
-   "pc_fast_10": 0.74,
-   "pc_fast_12": 0.77,
-   "pc_fast_13": 0.91,
-   "pc_fast_14": 0.56,
-   "pc_fast_16": 0.23,
+   "pc_fast_10": 0.72,
+   "pc_fast_12": 0.78,
+   "pc_fast_13": 0.92,
+   "pc_fast_14": 0.71,
+   "pc_fast_16": 0.2,
+   "C_old": 1.0,
+   "C_new": 0.0,
+   "C_all": 0.2,
+   "C_slow_old": 1.0,
+   "C_slow_new": 0.0,
+   "C_slow_all": 0.2,
+   "C_fast_old": 1.0,
+   "C_fast_new": 0.0,
+   "C_fast_all": 0.2,
+   "e5749_old": 0.84,
+   "e5749_new": 0.84,
+   "e5749_all": 0.698,
+   "e5749_slow_old": 0.92,
+   "e5749_slow_new": 0.56,
+   "e5749_slow_all": 0.6780000000000002,
+   "e5749_fast_old": 0.78,
+   "e5749_fast_new": 0.92,
+   "e5749_fast_all": 0.666,
+   "e5750_old": 0.82,
+   "e5750_new": 0.83,
+   "e5750_all": 0.706,
+   "e5750_slow_old": 0.82,
+   "e5750_slow_new": 0.58,
+   "e5750_slow_all": 0.678,
+   "e5750_fast_old": 0.78,
+   "e5750_fast_new": 0.92,
+   "e5750_fast_all": 0.666,
+   "e5875_old": 0.83,
+   "e5875_new": 0.85,
+   "e5875_all": 0.714,
+   "e5875_slow_old": 0.87,
+   "e5875_slow_new": 0.55,
+   "e5875_slow_all": 0.6799999999999999,
+   "e5875_fast_old": 0.78,
+   "e5875_fast_new": 0.93,
+   "e5875_fast_all": 0.664,
+   "old_ciclo": 0.83,
+   "new_ciclo": 0.8425,
+   "all_ciclo": 0.7075,
+   "slow_old_ciclo": 0.88,
+   "slow_new_ciclo": 0.56,
+   "slow_all_ciclo": 0.6800000000000002,
+   "fast_old_ciclo": 0.78,
+   "fast_new_ciclo": 0.9225,
+   "fast_all_ciclo": 0.6655,
+   "lat_p50": 5.796865500087733,
+   "lat_p99": 18.89107077984591,
+   "lat_max": 437.01223700008995,
+   "lat_mean": 7.590366167351021,
+   "replays": 747,
+   "rehearsals": 0,
+   "directed": 131,
+   "recalls": 0,
+   "assimilated": 0,
+   "sleeps": 12,
+   "sleep_replays": 372,
+   "tests": 0,
+   "test_errors": 0,
+   "released": 0,
+   "evocations": 0,
+   "evoked_ok": 0,
+   "dreams": 0,
+   "spurious": 0,
+   "pruned_synapses": 2966370,
+   "scale_lambda": 0.19166666666666668,
+   "neurons": 2000,
+   "seconds": 65.04305481910706
+  },
+  {
+   "variant": "C(1/16)",
+   "spec": "c2+top.replay=0.0625+top.sleep_scale=0.5+top.sleep_spare=0.8+top.sleep_prune=0.01",
+   "sched": "block250:31",
+   "seed": 7,
+   "old": 0.76,
+   "new": 0.81,
+   "all": 0.718,
+   "slow_old": 0.63,
+   "slow_new": 0.59,
+   "slow_all": 0.682,
+   "fast_old": 0.84,
+   "fast_new": 0.88,
+   "fast_all": 0.6699999999999999,
+   "min": 0.33,
+   "pc_full_10": 0.85,
+   "pc_full_12": 0.76,
+   "pc_full_13": 0.81,
+   "pc_full_14": 0.84,
+   "pc_full_16": 0.33,
+   "pc_slow_10": 0.92,
+   "pc_slow_12": 0.63,
+   "pc_slow_13": 0.59,
+   "pc_slow_14": 0.88,
+   "pc_slow_16": 0.39,
+   "pc_fast_10": 0.73,
+   "pc_fast_12": 0.84,
+   "pc_fast_13": 0.88,
+   "pc_fast_14": 0.61,
+   "pc_fast_16": 0.29,
    "C_old": 1.0,
    "C_new": 0.0,
    "C_all": 0.2,
@@ -1427,64 +1423,64 @@
    "C_fast_old": 1.0,
    "C_fast_new": 0.0,
    "C_fast_all": 0.2,
-   "e5749_old": 0.79,
-   "e5749_new": 0.89,
-   "e5749_all": 0.726,
-   "e5749_slow_old": 0.66,
-   "e5749_slow_new": 0.73,
-   "e5749_slow_all": 0.696,
-   "e5749_fast_old": 0.77,
-   "e5749_fast_new": 0.92,
-   "e5749_fast_all": 0.644,
-   "e5750_old": 0.83,
-   "e5750_new": 0.89,
-   "e5750_all": 0.7220000000000001,
-   "e5750_slow_old": 0.77,
-   "e5750_slow_new": 0.8,
-   "e5750_slow_all": 0.7260000000000001,
-   "e5750_fast_old": 0.77,
-   "e5750_fast_new": 0.92,
-   "e5750_fast_all": 0.644,
-   "e5875_old": 0.85,
-   "e5875_new": 0.88,
-   "e5875_all": 0.708,
-   "e5875_slow_old": 0.81,
-   "e5875_slow_new": 0.73,
-   "e5875_slow_all": 0.696,
-   "e5875_fast_old": 0.77,
-   "e5875_fast_new": 0.92,
-   "e5875_fast_all": 0.644,
-   "old_ciclo": 0.8275,
-   "new_ciclo": 0.8825000000000001,
+   "e5749_old": 0.87,
+   "e5749_new": 0.8,
+   "e5749_all": 0.722,
+   "e5749_slow_old": 0.74,
+   "e5749_slow_new": 0.59,
+   "e5749_slow_all": 0.6819999999999999,
+   "e5749_fast_old": 0.84,
+   "e5749_fast_new": 0.86,
+   "e5749_fast_all": 0.666,
+   "e5750_old": 0.82,
+   "e5750_new": 0.81,
+   "e5750_all": 0.72,
+   "e5750_slow_old": 0.68,
+   "e5750_slow_new": 0.66,
+   "e5750_slow_all": 0.696,
+   "e5750_fast_old": 0.84,
+   "e5750_fast_new": 0.86,
+   "e5750_fast_all": 0.666,
+   "e5875_old": 0.75,
+   "e5875_new": 0.81,
+   "e5875_all": 0.712,
+   "e5875_slow_old": 0.62,
+   "e5875_slow_new": 0.63,
+   "e5875_slow_all": 0.678,
+   "e5875_fast_old": 0.84,
+   "e5875_fast_new": 0.88,
+   "e5875_fast_all": 0.6699999999999999,
+   "old_ciclo": 0.8,
+   "new_ciclo": 0.8075,
    "all_ciclo": 0.718,
-   "slow_old_ciclo": 0.7575000000000001,
-   "slow_new_ciclo": 0.7424999999999999,
-   "slow_all_ciclo": 0.7035,
-   "fast_old_ciclo": 0.77,
-   "fast_new_ciclo": 0.9175000000000001,
-   "fast_all_ciclo": 0.6435,
-   "lat_p50": 9.298763499828056,
-   "lat_p99": 23.144319190178074,
-   "lat_max": 768.1306970007427,
-   "lat_mean": 11.586656774005556,
+   "slow_old_ciclo": 0.6675,
+   "slow_new_ciclo": 0.6174999999999999,
+   "slow_all_ciclo": 0.6845,
+   "fast_old_ciclo": 0.84,
+   "fast_new_ciclo": 0.87,
+   "fast_all_ciclo": 0.6679999999999999,
+   "lat_p50": 5.381724000471877,
+   "lat_p99": 17.759960080802564,
+   "lat_max": 421.8109320008807,
+   "lat_mean": 7.208519098160953,
    "replays": 747,
    "rehearsals": 0,
-   "directed": 138,
+   "directed": 132,
    "recalls": 0,
    "assimilated": 0,
    "sleeps": 12,
-   "sleep_replays": 336,
+   "sleep_replays": 372,
    "tests": 0,
    "test_errors": 0,
    "released": 0,
-   "evocations": 36,
-   "evoked_ok": 25,
-   "dreams": 84,
+   "evocations": 0,
+   "evoked_ok": 0,
+   "dreams": 0,
    "spurious": 0,
-   "pruned_synapses": 3234811,
-   "scale_lambda": 0.21875,
+   "pruned_synapses": 2803510,
+   "scale_lambda": 0.19791666666666666,
    "neurons": 2000,
-   "seconds": 101.89148426055908
+   "seconds": 66.6426134109497
   }
  ],
  "summary": [
@@ -1493,17 +1489,19 @@
    "spec": "c2+top.replay=0.125",
    "sched": "",
    "seeds": [
-    0,
-    1,
-    2
+    3,
+    4,
+    5,
+    6,
+    7
    ],
    "C_all": [
-    0.20000000000000004,
-    3.3993498887762956e-17
+    0.2,
+    0.0
    ],
    "C_fast_all": [
-    0.20000000000000004,
-    3.3993498887762956e-17
+    0.2,
+    0.0
    ],
    "C_fast_new": [
     0.0,
@@ -1522,144 +1520,144 @@
     0.0
    ],
    "C_slow_all": [
-    0.19600000000000004,
-    0.0034641016151377574
+    0.1956,
+    0.004774934554525333
    ],
    "C_slow_new": [
     0.0,
     0.0
    ],
    "C_slow_old": [
-    0.98,
-    0.01732050807568879
+    0.978,
+    0.023874672772626667
    ],
    "all": [
-    0.7106666666666667,
-    0.011015141094572188
+    0.7332,
+    0.009959919678390985
    ],
    "all_ciclo": [
-    0.711,
-    0.006763874629234323
+    0.727,
+    0.01459023646141486
    ],
    "assimilated": [
     0.0,
     0.0
    ],
    "directed": [
-    284.3333333333333,
-    22.72296928953902
+    287.0,
+    20.38381711063951
    ],
    "dreams": [
     0.0,
     0.0
    ],
    "e5749_all": [
-    0.71,
-    0.006000000000000005
+    0.7252000000000001,
+    0.01670927885936434
    ],
    "e5749_fast_all": [
-    0.6486666666666667,
-    0.0050332229568472294
+    0.6668000000000001,
+    0.026743223440714784
    ],
    "e5749_fast_new": [
-    0.8933333333333334,
-    0.025166114784235857
+    0.9179999999999999,
+    0.046043457732885346
    ],
    "e5749_fast_old": [
-    0.6933333333333334,
-    0.06658328118479392
+    0.7779999999999999,
+    0.04604345773288536
    ],
    "e5749_new": [
-    0.8566666666666666,
-    0.020816659994661344
+    0.866,
+    0.0482700735445887
    ],
    "e5749_old": [
-    0.7166666666666667,
-    0.09609023536933048
+    0.8280000000000001,
+    0.03033150177620617
    ],
    "e5749_slow_all": [
-    0.6666666666666666,
-    0.01331665623695886
+    0.6735999999999999,
+    0.010899541274750929
    ],
    "e5749_slow_new": [
-    0.61,
-    0.06244997998398397
+    0.6359999999999999,
+    0.04219004621945797
    ],
    "e5749_slow_old": [
-    0.62,
-    0.13228756555322954
+    0.76,
+    0.06204836822995429
    ],
    "e5750_all": [
-    0.7093333333333334,
-    0.0050332229568471705
+    0.7247999999999999,
+    0.01775387281693767
    ],
    "e5750_fast_all": [
-    0.6486666666666667,
-    0.0050332229568472294
+    0.6668000000000001,
+    0.026743223440714784
    ],
    "e5750_fast_new": [
-    0.8933333333333334,
-    0.025166114784235857
+    0.9179999999999999,
+    0.046043457732885346
    ],
    "e5750_fast_old": [
-    0.6933333333333334,
-    0.06658328118479392
+    0.7779999999999999,
+    0.04604345773288536
    ],
    "e5750_new": [
-    0.8566666666666666,
-    0.020816659994661344
+    0.866,
+    0.0482700735445887
    ],
    "e5750_old": [
-    0.7166666666666667,
-    0.09609023536933048
+    0.826,
+    0.03286335345030994
    ],
    "e5750_slow_all": [
-    0.6666666666666666,
-    0.012858201014657285
+    0.6735999999999999,
+    0.010899541274750929
    ],
    "e5750_slow_new": [
-    0.6133333333333334,
-    0.06429100507328636
+    0.6359999999999999,
+    0.04219004621945797
    ],
    "e5750_slow_old": [
-    0.62,
-    0.13228756555322954
+    0.76,
+    0.06204836822995429
    ],
    "e5875_all": [
-    0.714,
-    0.013114877048604012
+    0.7248,
+    0.015594870951694368
    ],
    "e5875_fast_all": [
-    0.6526666666666667,
-    0.008082903768654727
+    0.6672,
+    0.02524282076155514
    ],
    "e5875_fast_new": [
-    0.8966666666666666,
-    0.020816659994661344
+    0.924,
+    0.032863353450309954
    ],
    "e5875_fast_old": [
-    0.6933333333333334,
-    0.06658328118479392
+    0.7779999999999999,
+    0.04604345773288536
    ],
    "e5875_new": [
-    0.85,
-    0.02645751311064593
+    0.8620000000000001,
+    0.050695167422546324
    ],
    "e5875_old": [
-    0.7033333333333333,
-    0.11503622617824931
+    0.8119999999999999,
+    0.04816637831516917
    ],
    "e5875_slow_all": [
-    0.6673333333333332,
-    0.016041612554021294
+    0.6868,
+    0.013608820668963184
    ],
    "e5875_slow_new": [
-    0.5833333333333334,
-    0.05507570547286101
+    0.6220000000000001,
+    0.05069516742254627
    ],
    "e5875_slow_old": [
-    0.5966666666666667,
-    0.1550268793897798
+    0.746,
+    0.0568330889535313
    ],
    "evocations": [
     0.0,
@@ -1670,128 +1668,128 @@
     0.0
    ],
    "fast_all": [
-    0.6486666666666666,
-    0.007023769168568441
+    0.6672,
+    0.024437675830569473
    ],
    "fast_all_ciclo": [
-    0.6496666666666667,
-    0.005346338310781865
+    0.667,
+    0.025707489181170502
    ],
    "fast_new": [
-    0.8833333333333333,
-    0.025166114784235857
+    0.9199999999999999,
+    0.03240370349203929
    ],
    "fast_new_ciclo": [
-    0.8916666666666666,
-    0.02402255884233268
+    0.9199999999999999,
+    0.039011216335818034
    ],
    "fast_old": [
-    0.6933333333333334,
-    0.06658328118479392
+    0.78,
+    0.042426406871192854
    ],
    "fast_old_ciclo": [
-    0.6933333333333334,
-    0.06658328118479392
+    0.7785,
+    0.045124826869474
    ],
    "lat_max": [
-    90.67393699964062,
-    17.66644695375342
+    65.82748299988452,
+    21.209372732483054
    ],
    "lat_mean": [
-    9.945888108329704,
-    2.256405351227912
+    7.186296117266162,
+    0.28027971074372116
    ],
    "lat_p50": [
-    8.617365667305421,
-    2.0588114781174043
+    6.163120800192701,
+    0.22426155180395393
    ],
    "lat_p99": [
-    24.02722939986539,
-    3.5641827447885372
+    18.500979615957483,
+    1.008939686605003
    ],
    "min": [
-    0.35000000000000003,
-    0.034641016151377546
+    0.362,
+    0.06180614856144978
    ],
    "neurons": [
     2000.0,
     0.0
    ],
    "new": [
-    0.8433333333333333,
-    0.01527525231651948
+    0.858,
+    0.049193495504995396
    ],
    "new_ciclo": [
-    0.8516666666666666,
-    0.020816659994661344
+    0.8629999999999999,
+    0.0487788376245273
    ],
    "old": [
-    0.7000000000000001,
-    0.115325625946708
+    0.8119999999999999,
+    0.025884358211089545
    ],
    "old_ciclo": [
-    0.7091666666666666,
-    0.10515861036231569
+    0.8195,
+    0.028084693339967236
    ],
    "pc_fast_10": [
-    0.7533333333333333,
-    0.011547005383792525
+    0.696,
+    0.05224940191045251
    ],
    "pc_fast_12": [
-    0.6933333333333334,
-    0.06658328118479392
+    0.78,
+    0.042426406871192854
    ],
    "pc_fast_13": [
-    0.8833333333333333,
-    0.025166114784235857
+    0.9199999999999999,
+    0.03240370349203929
    ],
    "pc_fast_14": [
-    0.66,
-    0.09539392014169452
+    0.692,
+    0.05215361924162119
    ],
    "pc_fast_16": [
-    0.25333333333333335,
-    0.025166114784235843
+    0.24800000000000005,
+    0.06457553716385175
    ],
    "pc_full_10": [
-    0.8300000000000001,
-    0.017320508075688724
+    0.8299999999999998,
+    0.030822070014844855
    ],
    "pc_full_12": [
-    0.7000000000000001,
-    0.115325625946708
+    0.8119999999999999,
+    0.025884358211089545
    ],
    "pc_full_13": [
-    0.8433333333333333,
-    0.01527525231651948
+    0.858,
+    0.049193495504995396
    ],
    "pc_full_14": [
-    0.8300000000000001,
-    0.03605551275463988
+    0.804,
+    0.03974921382870357
    ],
    "pc_full_16": [
-    0.35000000000000003,
-    0.034641016151377546
+    0.362,
+    0.06180614856144978
    ],
    "pc_slow_10": [
-    0.84,
-    0.020000000000000018
+    0.874,
+    0.01341640786499875
    ],
    "pc_slow_12": [
-    0.5966666666666667,
-    0.19218047073866099
+    0.706,
+    0.08848728722251578
    ],
    "pc_slow_13": [
-    0.5566666666666666,
-    0.041633319989322626
+    0.6,
+    0.058309518948453015
    ],
    "pc_slow_14": [
-    0.8300000000000001,
-    0.026457513110645887
+    0.76,
+    0.06819090848492927
    ],
    "pc_slow_16": [
-    0.5166666666666667,
-    0.14153915830374766
+    0.44400000000000006,
+    0.11282730166054669
    ],
    "pruned_synapses": [
     0.0,
@@ -1814,8 +1812,8 @@
     0.0
    ],
    "seconds": [
-    89.4376273949941,
-    19.94403185437536
+    65.47865133285522,
+    2.395007509691668
    ],
    "sleep_replays": [
     0.0,
@@ -1826,28 +1824,28 @@
     0.0
    ],
    "slow_all": [
-    0.668,
-    0.015620499351813259
+    0.6768,
+    0.02202725584361339
    ],
    "slow_all_ciclo": [
-    0.6671666666666667,
-    0.013512340039139599
+    0.6777,
+    0.00867179335547145
    ],
    "slow_new": [
-    0.5566666666666666,
-    0.041633319989322626
+    0.6,
+    0.058309518948453015
    ],
    "slow_new_ciclo": [
-    0.5908333333333333,
-    0.05490522136676373
+    0.6234999999999999,
+    0.04557274404729213
    ],
    "slow_old": [
-    0.5966666666666667,
-    0.19218047073866099
+    0.706,
+    0.08848728722251578
    ],
    "slow_old_ciclo": [
-    0.6083333333333333,
-    0.1523223008404657
+    0.743,
+    0.035637059362410906
    ],
    "spurious": [
     0.0,
@@ -1867,17 +1865,19 @@
    "spec": "c2+top.replay=0.0625",
    "sched": "block250:31",
    "seeds": [
-    0,
-    1,
-    2
+    3,
+    4,
+    5,
+    6,
+    7
    ],
    "C_all": [
-    0.20000000000000004,
-    3.3993498887762956e-17
+    0.2,
+    0.0
    ],
    "C_fast_all": [
-    0.20000000000000004,
-    3.3993498887762956e-17
+    0.2,
+    0.0
    ],
    "C_fast_new": [
     0.0,
@@ -1896,144 +1896,144 @@
     0.0
    ],
    "C_slow_all": [
-    0.19000000000000003,
-    0.0040000000000000036
+    0.1948,
+    0.0033466401061363056
    ],
    "C_slow_new": [
     0.0,
     0.0
    ],
    "C_slow_old": [
-    0.9499999999999998,
-    0.019999999999999962
+    0.974,
+    0.016733200530681527
    ],
    "all": [
-    0.7193333333333333,
-    0.01527525231651948
+    0.7300000000000001,
+    0.0200997512422418
    ],
    "all_ciclo": [
-    0.7183333333333334,
-    0.009928914005737758
+    0.7242,
+    0.019753480705941392
    ],
    "assimilated": [
     0.0,
     0.0
    ],
    "directed": [
-    136.66666666666666,
-    2.081665999466133
+    135.4,
+    5.128352561983235
    ],
    "dreams": [
     0.0,
     0.0
    ],
    "e5749_all": [
-    0.7120000000000001,
-    0.0020000000000000018
+    0.7176,
+    0.022864820139244492
    ],
    "e5749_fast_all": [
-    0.6486666666666667,
-    0.0050332229568472294
+    0.6668000000000001,
+    0.026743223440714784
    ],
    "e5749_fast_new": [
-    0.8933333333333334,
-    0.025166114784235857
+    0.9179999999999999,
+    0.046043457732885346
    ],
    "e5749_fast_old": [
-    0.6933333333333334,
-    0.06658328118479392
+    0.7779999999999999,
+    0.04604345773288536
    ],
    "e5749_new": [
-    0.8566666666666666,
-    0.020816659994661344
+    0.8560000000000001,
+    0.056833088953531286
    ],
    "e5749_old": [
-    0.7400000000000001,
-    0.06557438524302002
+    0.828,
+    0.04494441010848846
    ],
    "e5749_slow_all": [
-    0.6746666666666666,
-    0.015011106998930338
+    0.6759999999999999,
+    0.026570660511172843
    ],
    "e5749_slow_new": [
-    0.61,
-    0.017320508075688787
+    0.626,
+    0.07469939758793237
    ],
    "e5749_slow_old": [
-    0.6966666666666667,
-    0.12662279942148386
+    0.756,
+    0.11148990985734988
    ],
    "e5750_all": [
-    0.7220000000000001,
-    0.012165525060596422
+    0.726,
+    0.0208326666559996
    ],
    "e5750_fast_all": [
-    0.6486666666666667,
-    0.0050332229568472294
+    0.6668000000000001,
+    0.026743223440714784
    ],
    "e5750_fast_new": [
-    0.8933333333333334,
-    0.025166114784235857
+    0.9179999999999999,
+    0.046043457732885346
    ],
    "e5750_fast_old": [
-    0.6933333333333334,
-    0.06658328118479392
+    0.7779999999999999,
+    0.04604345773288536
    ],
    "e5750_new": [
-    0.8666666666666667,
-    0.020816659994661344
+    0.8540000000000001,
+    0.05683308895353129
    ],
    "e5750_old": [
-    0.71,
-    0.02999999999999997
+    0.8379999999999999,
+    0.0496990945591567
    ],
    "e5750_slow_all": [
-    0.6880000000000001,
-    0.0163707055437449
+    0.6828000000000001,
+    0.02625261891697661
    ],
    "e5750_slow_new": [
-    0.68,
-    0.009999999999999953
+    0.642,
+    0.07190271204899017
    ],
    "e5750_slow_old": [
-    0.6366666666666667,
-    0.10214368964029706
+    0.76,
+    0.11423659658795865
    ],
    "e5875_all": [
-    0.7200000000000001,
-    0.014000000000000014
+    0.7232000000000001,
+    0.01942163741809634
    ],
    "e5875_fast_all": [
-    0.6526666666666667,
-    0.008082903768654727
+    0.6672,
+    0.02524282076155514
    ],
    "e5875_fast_new": [
-    0.8966666666666666,
-    0.020816659994661344
+    0.924,
+    0.032863353450309954
    ],
    "e5875_fast_old": [
-    0.6933333333333334,
-    0.06658328118479392
+    0.7779999999999999,
+    0.04604345773288536
    ],
    "e5875_new": [
-    0.8566666666666666,
-    0.01527525231651948
+    0.866,
+    0.05594640292279748
    ],
    "e5875_old": [
-    0.7033333333333333,
-    0.01527525231651948
+    0.8320000000000001,
+    0.04207136793592526
    ],
    "e5875_slow_all": [
-    0.6813333333333332,
-    0.017473789896108226
+    0.6884,
+    0.03179308100829484
    ],
    "e5875_slow_new": [
-    0.65,
-    0.0
+    0.6359999999999999,
+    0.05594640292279745
    ],
    "e5875_slow_old": [
-    0.6333333333333333,
-    0.11590225767142472
+    0.774,
+    0.13183322798141597
    ],
    "evocations": [
     0.0,
@@ -2044,128 +2044,128 @@
     0.0
    ],
    "fast_all": [
-    0.6486666666666666,
-    0.007023769168568441
+    0.6672,
+    0.024437675830569473
    ],
    "fast_all_ciclo": [
-    0.6496666666666667,
-    0.005346338310781865
+    0.667,
+    0.025707489181170502
    ],
    "fast_new": [
-    0.8833333333333333,
-    0.025166114784235857
+    0.9199999999999999,
+    0.03240370349203929
    ],
    "fast_new_ciclo": [
-    0.8916666666666666,
-    0.02402255884233268
+    0.9199999999999999,
+    0.039011216335818034
    ],
    "fast_old": [
-    0.6933333333333334,
-    0.06658328118479392
+    0.78,
+    0.042426406871192854
    ],
    "fast_old_ciclo": [
-    0.6933333333333334,
-    0.06658328118479392
+    0.7785,
+    0.045124826869474
    ],
    "lat_max": [
-    251.71764733386226,
-    38.69171952960085
+    238.3239827999205,
+    25.35511467847018
    ],
    "lat_mean": [
-    9.385704237610094,
-    1.5606882977357197
+    7.05903637113588,
+    0.15342010084244836
    ],
    "lat_p50": [
-    8.192174166955132,
-    1.265008670088804
+    5.650449999666307,
+    0.1858647546405452
    ],
    "lat_p99": [
-    22.113579553994597,
-    0.8312825503692989
+    18.168234265729556,
+    0.4733480344734913
    ],
    "min": [
-    0.4033333333333333,
-    0.06658328118479392
+    0.378,
+    0.06418722614352486
    ],
    "neurons": [
     2000.0,
     0.0
    ],
    "new": [
-    0.8466666666666667,
-    0.020816659994661344
+    0.8619999999999999,
+    0.0521536192416212
    ],
    "new_ciclo": [
-    0.8566666666666666,
-    0.01808544534517565
+    0.8594999999999999,
+    0.05478366544874488
    ],
    "old": [
-    0.71,
-    0.020000000000000018
+    0.8299999999999998,
+    0.038078865529319536
    ],
    "old_ciclo": [
-    0.7158333333333333,
-    0.029615592739861443
+    0.8320000000000001,
+    0.03821812397279598
    ],
    "pc_fast_10": [
-    0.7533333333333333,
-    0.011547005383792525
+    0.696,
+    0.05224940191045251
    ],
    "pc_fast_12": [
-    0.6933333333333334,
-    0.06658328118479392
+    0.78,
+    0.042426406871192854
    ],
    "pc_fast_13": [
-    0.8833333333333333,
-    0.025166114784235857
+    0.9199999999999999,
+    0.03240370349203929
    ],
    "pc_fast_14": [
-    0.66,
-    0.09539392014169452
+    0.692,
+    0.05215361924162119
    ],
    "pc_fast_16": [
-    0.25333333333333335,
-    0.025166114784235843
+    0.24800000000000005,
+    0.06457553716385175
    ],
    "pc_full_10": [
-    0.83,
-    0.010000000000000009
+    0.8200000000000001,
+    0.025495097567963892
    ],
    "pc_full_12": [
-    0.71,
-    0.020000000000000018
+    0.8299999999999998,
+    0.038078865529319536
    ],
    "pc_full_13": [
-    0.8466666666666667,
-    0.020816659994661344
+    0.8619999999999999,
+    0.0521536192416212
    ],
    "pc_full_14": [
-    0.8066666666666666,
-    0.015275252316519432
+    0.76,
+    0.0696419413859206
    ],
    "pc_full_16": [
-    0.4033333333333333,
-    0.06658328118479392
+    0.378,
+    0.06418722614352486
    ],
    "pc_slow_10": [
-    0.8533333333333334,
-    0.047258156262526066
+    0.8480000000000001,
+    0.044384682042344296
    ],
    "pc_slow_12": [
-    0.6333333333333333,
-    0.13428824718989124
+    0.74,
+    0.13564659966250536
    ],
    "pc_slow_13": [
-    0.6233333333333334,
-    0.005773502691896263
+    0.6020000000000001,
+    0.05761944116355173
    ],
    "pc_slow_14": [
-    0.7466666666666667,
-    0.06806859285554046
+    0.6980000000000001,
+    0.16769019053003664
    ],
    "pc_slow_16": [
-    0.5099999999999999,
-    0.05999999999999997
+    0.476,
+    0.11013627921806692
    ],
    "pruned_synapses": [
     0.0,
@@ -2188,8 +2188,8 @@
     0.0
    ],
    "seconds": [
-    84.47900756200154,
-    12.529216602521354
+    64.74448366165161,
+    2.1418498528702363
    ],
    "sleep_replays": [
     372.0,
@@ -2200,28 +2200,28 @@
     0.0
    ],
    "slow_all": [
-    0.6733333333333333,
-    0.02802379940931163
+    0.6728,
+    0.02528240494889673
    ],
    "slow_all_ciclo": [
-    0.6793333333333332,
-    0.01700980109623078
+    0.6799999999999999,
+    0.025891600954749752
    ],
    "slow_new": [
-    0.6233333333333334,
-    0.005773502691896263
+    0.6020000000000001,
+    0.05761944116355173
    ],
    "slow_new_ciclo": [
-    0.6408333333333333,
-    0.0038188130791298944
+    0.6265,
+    0.06360522777256601
    ],
    "slow_old": [
-    0.6333333333333333,
-    0.13428824718989124
+    0.74,
+    0.13564659966250536
    ],
    "slow_old_ciclo": [
-    0.65,
-    0.10580051984749413
+    0.7575000000000001,
+    0.09278671779947816
    ],
    "spurious": [
     0.0,
@@ -2241,17 +2241,19 @@
    "spec": "c2+top.replay=0.0625+top.sleep_scale=0.5+top.sleep_spare=0.8+top.sleep_prune=0.01",
    "sched": "block250:31",
    "seeds": [
-    0,
-    1,
-    2
+    3,
+    4,
+    5,
+    6,
+    7
    ],
    "C_all": [
-    0.20000000000000004,
-    3.3993498887762956e-17
+    0.2,
+    0.0
    ],
    "C_fast_all": [
-    0.20000000000000004,
-    3.3993498887762956e-17
+    0.2,
+    0.0
    ],
    "C_fast_new": [
     0.0,
@@ -2270,144 +2272,144 @@
     0.0
    ],
    "C_slow_all": [
-    0.19666666666666668,
-    0.0041633319989322695
+    0.1968,
+    0.005019960159204457
    ],
    "C_slow_new": [
     0.0,
     0.0
    ],
    "C_slow_old": [
-    0.9833333333333334,
-    0.020816659994661344
+    0.984,
+    0.02509980079602229
    ],
    "all": [
-    0.7000000000000001,
-    0.02271563338320109
+    0.7176,
+    0.023125743231299588
    ],
    "all_ciclo": [
-    0.7055000000000001,
-    0.018701604209265074
+    0.7191000000000001,
+    0.02540767600549097
    ],
    "assimilated": [
     0.0,
     0.0
    ],
    "directed": [
-    141.33333333333334,
-    8.386497083606082
+    137.8,
+    6.760177512462228
    ],
    "dreams": [
     0.0,
     0.0
    ],
    "e5749_all": [
-    0.7086666666666668,
-    0.020816659994661285
+    0.7192000000000001,
+    0.02496397404260789
    ],
    "e5749_fast_all": [
-    0.6486666666666667,
-    0.0050332229568472294
+    0.6668000000000001,
+    0.026743223440714784
    ],
    "e5749_fast_new": [
-    0.8933333333333334,
-    0.025166114784235857
+    0.9179999999999999,
+    0.046043457732885346
    ],
    "e5749_fast_old": [
-    0.6933333333333334,
-    0.06658328118479392
+    0.7779999999999999,
+    0.04604345773288536
    ],
    "e5749_new": [
-    0.85,
-    0.01732050807568879
+    0.858,
+    0.051672042731055266
    ],
    "e5749_old": [
-    0.7266666666666667,
-    0.09814954576223633
+    0.836,
+    0.029664793948382635
    ],
    "e5749_slow_all": [
-    0.6633333333333333,
-    0.005773502691896294
+    0.6803999999999999,
+    0.019919839356781942
    ],
    "e5749_slow_new": [
-    0.6333333333333333,
-    0.08144527815247074
+    0.6,
+    0.08803408430829504
    ],
    "e5749_slow_old": [
-    0.6933333333333334,
-    0.1011599393699568
+    0.8019999999999999,
+    0.08955445270895247
    ],
    "e5750_all": [
-    0.7060000000000001,
-    0.014422205101855986
+    0.7220000000000001,
+    0.031208973068654482
    ],
    "e5750_fast_all": [
-    0.6486666666666667,
-    0.0050332229568472294
+    0.6668000000000001,
+    0.026743223440714784
    ],
    "e5750_fast_new": [
-    0.8933333333333334,
-    0.025166114784235857
+    0.9179999999999999,
+    0.046043457732885346
    ],
    "e5750_fast_old": [
-    0.6933333333333334,
-    0.06658328118479392
+    0.7779999999999999,
+    0.04604345773288536
    ],
    "e5750_new": [
-    0.8433333333333333,
-    0.01527525231651948
+    0.8539999999999999,
+    0.0482700735445887
    ],
    "e5750_old": [
-    0.75,
-    0.06557438524302
+    0.826,
+    0.03130495168499705
    ],
    "e5750_slow_all": [
-    0.6813333333333332,
-    0.006429100507328729
+    0.692,
+    0.020542638584174135
    ],
    "e5750_slow_new": [
-    0.6699999999999999,
-    0.0888819441731559
+    0.634,
+    0.09316651759081691
    ],
    "e5750_slow_old": [
-    0.7333333333333334,
-    0.04932882862316252
+    0.78,
+    0.10653637876331257
    ],
    "e5875_all": [
-    0.7073333333333333,
-    0.01858314648635522
+    0.7176,
+    0.024141251003210275
    ],
    "e5875_fast_all": [
-    0.6526666666666667,
-    0.008082903768654727
+    0.6672,
+    0.02524282076155514
    ],
    "e5875_fast_new": [
-    0.8966666666666666,
-    0.020816659994661344
+    0.924,
+    0.032863353450309954
    ],
    "e5875_fast_old": [
-    0.6933333333333334,
-    0.06658328118479392
+    0.7779999999999999,
+    0.04604345773288536
    ],
    "e5875_new": [
-    0.85,
-    0.020000000000000018
+    0.8560000000000001,
+    0.05458937625582472
    ],
    "e5875_old": [
-    0.7466666666666666,
-    0.07234178138070235
+    0.8160000000000001,
+    0.043358966777357594
    ],
    "e5875_slow_all": [
-    0.6686666666666666,
-    0.013316656236958737
+    0.6863999999999999,
+    0.01519210321186633
    ],
    "e5875_slow_new": [
-    0.6466666666666666,
-    0.058594652770823166
+    0.606,
+    0.09555103348473003
    ],
    "e5875_slow_old": [
-    0.7366666666666667,
-    0.01527525231651948
+    0.798,
+    0.12336936410632908
    ],
    "evocations": [
     0.0,
@@ -2418,132 +2420,132 @@
     0.0
    ],
    "fast_all": [
-    0.6486666666666666,
-    0.007023769168568441
+    0.6672,
+    0.024437675830569473
    ],
    "fast_all_ciclo": [
-    0.6496666666666667,
-    0.005346338310781865
+    0.667,
+    0.025707489181170502
    ],
    "fast_new": [
-    0.8833333333333333,
-    0.025166114784235857
+    0.9199999999999999,
+    0.03240370349203929
    ],
    "fast_new_ciclo": [
-    0.8916666666666666,
-    0.02402255884233268
+    0.9199999999999999,
+    0.039011216335818034
    ],
    "fast_old": [
-    0.6933333333333334,
-    0.06658328118479392
+    0.78,
+    0.042426406871192854
    ],
    "fast_old_ciclo": [
-    0.6933333333333334,
-    0.06658328118479392
+    0.7785,
+    0.045124826869474
    ],
    "lat_max": [
-    606.6925816655081,
-    196.8177429437063
+    450.56604759993206,
+    41.57132350228543
    ],
    "lat_mean": [
-    8.54027989816556,
-    0.39491536345633627
+    7.516360826206134,
+    0.2126971572576051
    ],
    "lat_p50": [
-    7.03831216681768,
-    0.30167672360420034
+    5.695546899914916,
+    0.2720860587998178
    ],
    "lat_p99": [
-    20.83059850342883,
-    0.8304604368236305
+    18.183720029912376,
+    0.42989352101741113
    ],
    "min": [
-    0.3566666666666667,
-    0.11930353445448853
+    0.304,
+    0.10064790112068905
    ],
    "neurons": [
     2000.0,
     0.0
    ],
    "new": [
-    0.8433333333333333,
-    0.01527525231651948
+    0.8600000000000001,
+    0.041833001326703784
    ],
    "new_ciclo": [
-    0.8466666666666667,
-    0.01587713240271472
+    0.857,
+    0.04848968962573384
    ],
    "old": [
-    0.7366666666666667,
-    0.08144527815247074
+    0.82,
+    0.03807886552931952
    ],
    "old_ciclo": [
-    0.7400000000000001,
-    0.07810249675906653
+    0.8244999999999999,
+    0.026244046944021382
    ],
    "pc_fast_10": [
-    0.7533333333333333,
-    0.011547005383792525
+    0.696,
+    0.05224940191045251
    ],
    "pc_fast_12": [
-    0.6933333333333334,
-    0.06658328118479392
+    0.78,
+    0.042426406871192854
    ],
    "pc_fast_13": [
-    0.8833333333333333,
-    0.025166114784235857
+    0.9199999999999999,
+    0.03240370349203929
    ],
    "pc_fast_14": [
-    0.66,
-    0.09539392014169452
+    0.692,
+    0.05215361924162119
    ],
    "pc_fast_16": [
-    0.25333333333333335,
-    0.025166114784235843
+    0.24800000000000005,
+    0.06457553716385175
    ],
    "pc_full_10": [
-    0.8433333333333333,
-    0.01527525231651948
+    0.808,
+    0.033466401061363
    ],
    "pc_full_12": [
-    0.7366666666666667,
-    0.08144527815247074
+    0.82,
+    0.03807886552931952
    ],
    "pc_full_13": [
-    0.8433333333333333,
-    0.01527525231651948
+    0.8600000000000001,
+    0.041833001326703784
    ],
    "pc_full_14": [
-    0.7200000000000001,
-    0.04582575694955838
+    0.796,
+    0.03646916505762094
    ],
    "pc_full_16": [
-    0.3566666666666667,
-    0.11930353445448853
+    0.304,
+    0.10064790112068905
    ],
    "pc_slow_10": [
-    0.8833333333333333,
-    0.03511884584284249
+    0.8440000000000001,
+    0.05727128425310541
    ],
    "pc_slow_12": [
-    0.7266666666666666,
-    0.09018499505645786
+    0.818,
+    0.13103434664239755
    ],
    "pc_slow_13": [
-    0.6066666666666668,
-    0.09237604307034014
+    0.5820000000000001,
+    0.08757853618324526
    ],
    "pc_slow_14": [
-    0.5933333333333334,
-    0.08020806277010645
+    0.782,
+    0.05932958789676531
    ],
    "pc_slow_16": [
-    0.46,
-    0.13228756555322954
+    0.392,
+    0.15352524222420236
    ],
    "pruned_synapses": [
-    3177925.3333333335,
-    170109.406895484
+    2949937.2,
+    133268.95020483955
    ],
    "recalls": [
     0.0,
@@ -2562,12 +2564,12 @@
     0.0
    ],
    "scale_lambda": [
-    0.19444444444444445,
-    0.010015420209622204
+    0.19265972222222222,
+    0.008759350713542615
    ],
    "seconds": [
-    75.10875169436137,
-    4.067706373464367
+    66.8005916595459,
+    1.5908620628492585
    ],
    "sleep_replays": [
     372.0,
@@ -2578,784 +2580,28 @@
     0.0
    ],
    "slow_all": [
-    0.654,
-    0.00871779788708133
+    0.6836,
+    0.015582040944625978
    ],
    "slow_all_ciclo": [
-    0.6668333333333334,
-    0.004193248541803028
+    0.6856,
+    0.017177019531921085
    ],
    "slow_new": [
-    0.6066666666666668,
-    0.09237604307034014
+    0.5820000000000001,
+    0.08757853618324526
    ],
    "slow_new_ciclo": [
-    0.6391666666666668,
-    0.08001301977386767
+    0.6054999999999999,
+    0.09040533723182496
    ],
    "slow_old": [
-    0.7266666666666666,
-    0.09018499505645786
+    0.818,
+    0.13103434664239755
    ],
    "slow_old_ciclo": [
-    0.7225,
-    0.041306779104645766
-   ],
-   "spurious": [
-    0.0,
-    0.0
-   ],
-   "test_errors": [
-    0.0,
-    0.0
-   ],
-   "tests": [
-    0.0,
-    0.0
-   ]
-  },
-  {
-   "variant": "D(1/16)",
-   "spec": "c2+top.replay=0.0625+top.sleep_scale=0.5+top.sleep_spare=0.8+top.sleep_prune=0.01+top.sleep_focus=priority+top.sleep_evoke=0.1+top.sleep_release=0.2+top.sleep_release_check=evoked",
-   "sched": "block250:31",
-   "seeds": [
-    0,
-    1,
-    2
-   ],
-   "C_all": [
-    0.20000000000000004,
-    3.3993498887762956e-17
-   ],
-   "C_fast_all": [
-    0.20000000000000004,
-    3.3993498887762956e-17
-   ],
-   "C_fast_new": [
-    0.0,
-    0.0
-   ],
-   "C_fast_old": [
-    1.0,
-    0.0
-   ],
-   "C_new": [
-    0.0,
-    0.0
-   ],
-   "C_old": [
-    1.0,
-    0.0
-   ],
-   "C_slow_all": [
-    0.19866666666666669,
-    0.0011547005383792527
-   ],
-   "C_slow_new": [
-    0.0,
-    0.0
-   ],
-   "C_slow_old": [
-    0.9933333333333333,
-    0.005773502691896262
-   ],
-   "all": [
-    0.7166666666666667,
-    0.016165807537309534
-   ],
-   "all_ciclo": [
-    0.7196666666666666,
-    0.006211548384528065
-   ],
-   "assimilated": [
-    0.0,
-    0.0
-   ],
-   "directed": [
-    137.0,
-    16.0
-   ],
-   "dreams": [
-    0.0,
-    0.0
-   ],
-   "e5749_all": [
-    0.714,
-    0.0034641016151376936
-   ],
-   "e5749_fast_all": [
-    0.6486666666666667,
-    0.0050332229568472294
-   ],
-   "e5749_fast_new": [
-    0.8933333333333334,
-    0.025166114784235857
-   ],
-   "e5749_fast_old": [
-    0.6933333333333334,
-    0.06658328118479392
-   ],
-   "e5749_new": [
-    0.8566666666666666,
-    0.03055050463303896
-   ],
-   "e5749_old": [
-    0.7399999999999999,
-    0.06928203230275509
-   ],
-   "e5749_slow_all": [
-    0.6866666666666665,
-    0.021197484127446264
-   ],
-   "e5749_slow_new": [
-    0.6066666666666666,
-    0.04725815626252612
-   ],
-   "e5749_slow_old": [
-    0.7033333333333333,
-    0.05507570547286101
-   ],
-   "e5750_all": [
-    0.7206666666666667,
-    0.0011547005383792527
-   ],
-   "e5750_fast_all": [
-    0.6486666666666667,
-    0.0050332229568472294
-   ],
-   "e5750_fast_new": [
-    0.8933333333333334,
-    0.025166114784235857
-   ],
-   "e5750_fast_old": [
-    0.6933333333333334,
-    0.06658328118479392
-   ],
-   "e5750_new": [
-    0.8566666666666666,
-    0.025166114784235857
-   ],
-   "e5750_old": [
-    0.6699999999999999,
-    0.07810249675906655
-   ],
-   "e5750_slow_all": [
-    0.668,
-    0.015099668870541571
-   ],
-   "e5750_slow_new": [
-    0.6433333333333332,
-    0.05033222956847166
-   ],
-   "e5750_slow_old": [
-    0.48333333333333334,
-    0.09073771725877464
-   ],
-   "e5875_all": [
-    0.7273333333333335,
-    0.010263202878893792
-   ],
-   "e5875_fast_all": [
-    0.6526666666666667,
-    0.008082903768654727
-   ],
-   "e5875_fast_new": [
-    0.8966666666666666,
-    0.020816659994661344
-   ],
-   "e5875_fast_old": [
-    0.6933333333333334,
-    0.06658328118479392
-   ],
-   "e5875_new": [
-    0.8466666666666667,
-    0.03055050463303896
-   ],
-   "e5875_old": [
-    0.7033333333333335,
-    0.040414518843273774
-   ],
-   "e5875_slow_all": [
-    0.6726666666666667,
-    0.017009801096230782
-   ],
-   "e5875_slow_new": [
-    0.6066666666666666,
-    0.05507570547286102
-   ],
-   "e5875_slow_old": [
-    0.5466666666666666,
-    0.045092497528228935
-   ],
-   "evocations": [
-    36.0,
-    0.0
-   ],
-   "evoked_ok": [
-    27.666666666666668,
-    2.081665999466133
-   ],
-   "fast_all": [
-    0.6486666666666666,
-    0.007023769168568441
-   ],
-   "fast_all_ciclo": [
-    0.6496666666666667,
-    0.005346338310781865
-   ],
-   "fast_new": [
-    0.8833333333333333,
-    0.025166114784235857
-   ],
-   "fast_new_ciclo": [
-    0.8916666666666666,
-    0.02402255884233268
-   ],
-   "fast_old": [
-    0.6933333333333334,
-    0.06658328118479392
-   ],
-   "fast_old_ciclo": [
-    0.6933333333333334,
-    0.06658328118479392
-   ],
-   "lat_max": [
-    634.6702289999181,
-    141.51689915592888
-   ],
-   "lat_mean": [
-    10.267566585169334,
-    1.8001041681173025
-   ],
-   "lat_p50": [
-    8.496511332850787,
-    0.7147455420337884
-   ],
-   "lat_p99": [
-    22.22164934678709,
-    2.8672748472626406
-   ],
-   "min": [
-    0.39999999999999997,
-    0.07549834435270747
-   ],
-   "neurons": [
-    2000.0,
-    0.0
-   ],
-   "new": [
-    0.85,
-    0.02645751311064593
-   ],
-   "new_ciclo": [
-    0.8524999999999999,
-    0.027838821814150084
-   ],
-   "old": [
-    0.73,
-    0.06
-   ],
-   "old_ciclo": [
-    0.7108333333333334,
-    0.06053580207888002
-   ],
-   "pc_fast_10": [
-    0.7533333333333333,
-    0.011547005383792525
-   ],
-   "pc_fast_12": [
-    0.6933333333333334,
-    0.06658328118479392
-   ],
-   "pc_fast_13": [
-    0.8833333333333333,
-    0.025166114784235857
-   ],
-   "pc_fast_14": [
-    0.66,
-    0.09539392014169452
-   ],
-   "pc_fast_16": [
-    0.25333333333333335,
-    0.025166114784235843
-   ],
-   "pc_full_10": [
-    0.85,
-    0.010000000000000009
-   ],
-   "pc_full_12": [
-    0.73,
-    0.06
-   ],
-   "pc_full_13": [
-    0.85,
-    0.02645751311064593
-   ],
-   "pc_full_14": [
-    0.7533333333333333,
-    0.05131601439446889
-   ],
-   "pc_full_16": [
-    0.39999999999999997,
-    0.07549834435270747
-   ],
-   "pc_slow_10": [
-    0.8766666666666666,
-    0.06506407098647707
-   ],
-   "pc_slow_12": [
-    0.6266666666666666,
-    0.025166114784235857
-   ],
-   "pc_slow_13": [
-    0.5866666666666668,
-    0.07371114795831994
-   ],
-   "pc_slow_14": [
-    0.7233333333333333,
-    0.07505553499465137
-   ],
-   "pc_slow_16": [
-    0.57,
-    0.060827625302982184
-   ],
-   "pruned_synapses": [
-    3029614.3333333335,
-    100594.6398190944
-   ],
-   "recalls": [
-    0.0,
-    0.0
-   ],
-   "rehearsals": [
-    0.0,
-    0.0
-   ],
-   "released": [
-    0.0,
-    0.0
-   ],
-   "replays": [
-    747.0,
-    0.0
-   ],
-   "scale_lambda": [
-    0.19166666666666665,
-    0.005511981898051221
-   ],
-   "seconds": [
-    91.72441569964091,
-    14.522473213923506
-   ],
-   "sleep_replays": [
-    336.0,
-    0.0
-   ],
-   "sleeps": [
-    12.0,
-    0.0
-   ],
-   "slow_all": [
-    0.6766666666666667,
-    0.02610236260060249
-   ],
-   "slow_all_ciclo": [
-    0.676,
-    0.011456439237389645
-   ],
-   "slow_new": [
-    0.5866666666666668,
-    0.07371114795831994
-   ],
-   "slow_new_ciclo": [
-    0.6108333333333333,
-    0.0537548447429005
-   ],
-   "slow_old": [
-    0.6266666666666666,
-    0.025166114784235857
-   ],
-   "slow_old_ciclo": [
-    0.59,
-    0.02947456530637904
-   ],
-   "spurious": [
-    0.0,
-    0.0
-   ],
-   "test_errors": [
-    0.0,
-    0.0
-   ],
-   "tests": [
-    0.0,
-    0.0
-   ]
-  },
-  {
-   "variant": "E(1/16)",
-   "spec": "c2+top.replay=0.0625+top.sleep_scale=0.5+top.sleep_spare=0.8+top.sleep_prune=0.01+top.sleep_focus=priority+top.sleep_evoke=0.1+top.sleep_release=0.2+top.sleep_release_check=evoked+top.sleep_rem=0.25+top.sleep_cycles=3",
-   "sched": "block250:31",
-   "seeds": [
-    0,
-    1,
-    2
-   ],
-   "C_all": [
-    0.20000000000000004,
-    3.3993498887762956e-17
-   ],
-   "C_fast_all": [
-    0.20000000000000004,
-    3.3993498887762956e-17
-   ],
-   "C_fast_new": [
-    0.0,
-    0.0
-   ],
-   "C_fast_old": [
-    1.0,
-    0.0
-   ],
-   "C_new": [
-    0.0,
-    0.0
-   ],
-   "C_old": [
-    1.0,
-    0.0
-   ],
-   "C_slow_all": [
-    0.19866666666666669,
-    0.0011547005383792527
-   ],
-   "C_slow_new": [
-    0.0,
-    0.0
-   ],
-   "C_slow_old": [
-    0.9933333333333333,
-    0.005773502691896262
-   ],
-   "all": [
-    0.7153333333333333,
-    0.021007935008784992
-   ],
-   "all_ciclo": [
-    0.7176666666666667,
-    0.01800231466599048
-   ],
-   "assimilated": [
-    0.0,
-    0.0
-   ],
-   "directed": [
-    144.33333333333334,
-    5.507570547286102
-   ],
-   "dreams": [
-    84.0,
-    0.0
-   ],
-   "e5749_all": [
-    0.7213333333333333,
-    0.02138535324312727
-   ],
-   "e5749_fast_all": [
-    0.6486666666666667,
-    0.0050332229568472294
-   ],
-   "e5749_fast_new": [
-    0.8933333333333334,
-    0.025166114784235857
-   ],
-   "e5749_fast_old": [
-    0.6933333333333334,
-    0.06658328118479392
-   ],
-   "e5749_new": [
-    0.86,
-    0.02645751311064593
-   ],
-   "e5749_old": [
-    0.7399999999999999,
-    0.04582575694955844
-   ],
-   "e5749_slow_all": [
-    0.6946666666666667,
-    0.024027761721253486
-   ],
-   "e5749_slow_new": [
-    0.6633333333333333,
-    0.10692676621563624
-   ],
-   "e5749_slow_old": [
-    0.6833333333333335,
-    0.03214550253664315
-   ],
-   "e5750_all": [
-    0.7173333333333334,
-    0.015534906930308089
-   ],
-   "e5750_fast_all": [
-    0.6486666666666667,
-    0.0050332229568472294
-   ],
-   "e5750_fast_new": [
-    0.8933333333333334,
-    0.025166114784235857
-   ],
-   "e5750_fast_old": [
-    0.6933333333333334,
-    0.06658328118479392
-   ],
-   "e5750_new": [
-    0.86,
-    0.02645751311064593
-   ],
-   "e5750_old": [
-    0.7466666666666667,
-    0.07637626158259729
-   ],
-   "e5750_slow_all": [
-    0.7080000000000001,
-    0.032924155266308715
-   ],
-   "e5750_slow_new": [
-    0.6966666666666667,
-    0.11676186592091334
-   ],
-   "e5750_slow_old": [
-    0.71,
-    0.052915026221291815
-   ],
-   "e5875_all": [
-    0.7166666666666665,
-    0.016772994167212216
-   ],
-   "e5875_fast_all": [
-    0.6526666666666667,
-    0.008082903768654727
-   ],
-   "e5875_fast_new": [
-    0.8966666666666666,
-    0.020816659994661344
-   ],
-   "e5875_fast_old": [
-    0.6933333333333334,
-    0.06658328118479392
-   ],
-   "e5875_new": [
-    0.86,
-    0.020000000000000018
-   ],
-   "e5875_old": [
-    0.73,
-    0.10583005244258362
-   ],
-   "e5875_slow_all": [
-    0.6906666666666667,
-    0.011015141094572252
-   ],
-   "e5875_slow_new": [
-    0.6466666666666666,
-    0.0850490054811538
-   ],
-   "e5875_slow_old": [
-    0.65,
-    0.14
-   ],
-   "evocations": [
-    36.0,
-    0.0
-   ],
-   "evoked_ok": [
-    24.666666666666668,
-    0.5773502691896258
-   ],
-   "fast_all": [
-    0.6486666666666666,
-    0.007023769168568441
-   ],
-   "fast_all_ciclo": [
-    0.6496666666666667,
-    0.005346338310781865
-   ],
-   "fast_new": [
-    0.8833333333333333,
-    0.025166114784235857
-   ],
-   "fast_new_ciclo": [
-    0.8916666666666666,
-    0.02402255884233268
-   ],
-   "fast_old": [
-    0.6933333333333334,
-    0.06658328118479392
-   ],
-   "fast_old_ciclo": [
-    0.6933333333333334,
-    0.06658328118479392
-   ],
-   "lat_max": [
-    876.6161496666124,
-    126.91609568322019
-   ],
-   "lat_mean": [
-    11.658460852335438,
-    0.07783465075069165
-   ],
-   "lat_p50": [
-    9.186869166721104,
-    0.09868491892480745
-   ],
-   "lat_p99": [
-    23.22528126685333,
-    0.16874427744640133
-   ],
-   "min": [
-    0.35333333333333333,
-    0.11372481406154653
-   ],
-   "neurons": [
-    2000.0,
-    0.0
-   ],
-   "new": [
-    0.8533333333333334,
-    0.020816659994661344
-   ],
-   "new_ciclo": [
-    0.8583333333333334,
-    0.02268442931469369
-   ],
-   "old": [
-    0.7233333333333333,
-    0.10214368964029705
-   ],
-   "old_ciclo": [
-    0.735,
-    0.0808934484368172
-   ],
-   "pc_fast_10": [
-    0.7533333333333333,
-    0.011547005383792525
-   ],
-   "pc_fast_12": [
-    0.6933333333333334,
-    0.06658328118479392
-   ],
-   "pc_fast_13": [
-    0.8833333333333333,
-    0.025166114784235857
-   ],
-   "pc_fast_14": [
-    0.66,
-    0.09539392014169452
-   ],
-   "pc_fast_16": [
-    0.25333333333333335,
-    0.025166114784235843
-   ],
-   "pc_full_10": [
-    0.85,
-    0.010000000000000009
-   ],
-   "pc_full_12": [
-    0.7233333333333333,
-    0.10214368964029705
-   ],
-   "pc_full_13": [
-    0.8533333333333334,
-    0.020816659994661344
-   ],
-   "pc_full_14": [
-    0.7966666666666667,
-    0.08082903768654763
-   ],
-   "pc_full_16": [
-    0.35333333333333333,
-    0.11372481406154653
-   ],
-   "pc_slow_10": [
-    0.9033333333333333,
-    0.025166114784235853
-   ],
-   "pc_slow_12": [
-    0.65,
-    0.12288205727444508
-   ],
-   "pc_slow_13": [
-    0.6233333333333334,
-    0.09018499505645786
-   ],
-   "pc_slow_14": [
-    0.7866666666666666,
-    0.10016652800877815
-   ],
-   "pc_slow_16": [
-    0.4833333333333334,
-    0.14742229591663988
-   ],
-   "pruned_synapses": [
-    3039686.6666666665,
-    270751.96705533523
-   ],
-   "recalls": [
-    0.0,
-    0.0
-   ],
-   "rehearsals": [
-    0.0,
-    0.0
-   ],
-   "released": [
-    0.0,
-    0.0
-   ],
-   "replays": [
-    747.0,
-    0.0
-   ],
-   "scale_lambda": [
-    0.1953703703703704,
-    0.022029692598106717
-   ],
-   "seconds": [
-    102.54594802856445,
-    1.070615485840025
-   ],
-   "sleep_replays": [
-    336.0,
-    0.0
-   ],
-   "sleeps": [
-    12.0,
-    0.0
-   ],
-   "slow_all": [
-    0.6893333333333334,
-    0.017009801096230653
-   ],
-   "slow_all_ciclo": [
-    0.6956666666666665,
-    0.020882608393908444
-   ],
-   "slow_new": [
-    0.6233333333333334,
-    0.09018499505645786
-   ],
-   "slow_new_ciclo": [
-    0.6575,
-    0.09820259670701172
-   ],
-   "slow_old": [
-    0.65,
-    0.12288205727444508
-   ],
-   "slow_old_ciclo": [
-    0.6733333333333333,
-    0.07298687096549174
+    0.7994999999999999,
+    0.104513755075588
    ],
    "spurious": [
     0.0,
