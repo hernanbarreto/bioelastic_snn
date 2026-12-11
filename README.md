@@ -1,55 +1,107 @@
 # bioelastic_snn
 
-Red neuronal de spikes **bio-elástica**: aprende online, muestra por muestra, sin backprop ni
-gradientes globales. **Crea y elimina neuronas según lo que recibe**, nunca deja de aprender y el
-mismo núcleo procesa imagen, voz, texto o sensores (sólo cambia el encoder). Sobre la percepción
-corre un **Thinker**: un lazo de razonamiento sobre símbolos con memoria rápida, registros y
-aprendizaje por refuerzo.
+## 1. Resumen
 
-NumPy (y SciPy para el encoder de imagen). **381 tests**, incluidos tests de regresión
-bit a bit. Todo lo que figura abajo está medido con los scripts de `experiments/`, y los CSV de
-cada corrida están en `results/`.
+BioElastic SNN es una red neuronal de spikes que aprende online, muestra por muestra, sin backprop
+ni gradientes globales. La hipótesis que se prueba es que un sistema construido con los principios
+del cerebro puede repartir el crédito en profundidad y en el tiempo con información local, sin
+etiquetas y sin olvidar. El repositorio contiene dos generaciones. La **línea de base**, `Cortex`
+con el `Thinker`, crea y elimina neuronas según lo que recibe y razona sobre símbolos; queda como
+vara de comparación. La **arquitectura objetivo** se construye por piezas: piramidales de dos
+compartimentos con plasticidad por ráfagas, un mundo digital con recursos propios y evolución de
+reglas. Estado en 77eca36: 23 de los 37 mecanismos de la línea de base son ingeniería o ajustes a
+una prueba; en la neurona de dos compartimentos, la profundidad en spikes queda limitada por el
+crédito que llega a la capa más baja; el sueño de la línea de base se borró por falta de evidencia;
+el mundo digital cumplió la mayoría de los criterios de la fase 3.
 
-> **Estado (v0.3-dev, noviembre 2026).** Este README separa lo **medido** de lo que sigue
-> siendo **hipótesis**. El objetivo del proyecto es encontrar dónde falla: la sección
-> [Dónde falla](#dónde-falla) importa tanto como los resultados.
-> Hay rondas en curso que implementan mecanismos del aprendizaje humano
-> (ver [En curso](#en-curso-mecanismos-del-aprendizaje-humano)) y una
-> [hoja de ruta](#hoja-de-ruta-hacia-el-aprendizaje-humano) con criterios de abandono.
->
-> **Desde el 10 de diciembre el rumbo cambió:** ver
-> [Nueva dirección: hacia el cerebro biológico](#nueva-dirección-hacia-el-cerebro-biológico-10-de-diciembre).
+Todo lo que figura abajo está medido con los scripts de `experiments/`, y los archivos de cada
+corrida están en `results/`. El documento separa lo **medido** de lo que sigue siendo
+**hipótesis**, y la sección [Registro de resultados negativos](#7-registro-de-resultados-negativos)
+tiene el mismo peso que los resultados positivos.
 
-## Nueva dirección: hacia el cerebro biológico (10 de diciembre)
+**Contenido**
 
-Hernán preguntó si el diagrama en bloques de la red es, en esencia, el cerebro humano. La respuesta
-honesta es que no. Esta sección resume la investigación que se hizo para responderlo y el rumbo
-que sale de ella. Fueron ocho investigaciones con fuentes primarias, más los experimentos en curso.
-Desde ahora, todo lo que entre a la red pasa por este filtro.
+1. [Resumen](#1-resumen)
+2. [Hipótesis y principios de diseño](#2-hipótesis-y-principios-de-diseño)
+3. [Fundamentos biológicos](#3-fundamentos-biológicos)
+4. [Arquitectura](#4-arquitectura)
+5. [Métodos](#5-métodos)
+6. [Resultados por componente](#6-resultados-por-componente)
+7. [Registro de resultados negativos](#7-registro-de-resultados-negativos)
+8. [Trabajo en curso y limitaciones](#8-trabajo-en-curso-y-limitaciones)
+9. [Comparación con referencias publicadas](#9-comparación-con-referencias-publicadas)
+10. [Reproducibilidad y uso](#10-reproducibilidad-y-uso)
+11. [Referencias](#11-referencias)
 
-### Por qué cambiar: auditoría de la red actual (main 58ddf63)
+## 2. Hipótesis y principios de diseño
 
-- **Origen de los mecanismos.** De los 37 mecanismos encendidos por defecto:
-  - 4 son biológicos con respaldo, y ninguno sin reservas;
-  - 10 son análogos funcionales: resuelven el problema del cerebro con otro método;
-  - 16 son algoritmos de ingeniería sin correlato: mantenimiento de dependencias (Doyle 1979),
-    Dawid-Skene, árbitro, búsqueda en heap, reglas de crédito simbólicas;
-  - 7 se agregaron para pasar una prueba concreta.
-- **Razonamiento.** Todo el que funciona sale de esos 23 mecanismos de ingeniería o de prueba.
-- **Código.** El 74 % del núcleo es maquinaria especializada y el 26 % es sustrato genérico.
-  Solo `thinker.py` supera a todo el sustrato junto. En el cerebro la proporción es la inversa.
-- **«Red única».** No es un solo objeto: cada experimento une las piezas por su cuenta.
-- **Falta lo esencial:** microcircuito repetido con recurrencia, tálamo, ganglios basales como
-  compuerta, cerebelo, dendritas activas, tipos de inhibición y tiempo interno.
-- **Inversión.** La red aprende creando neuronas, cuando la corteza adulta no crea neuronas: cambia
-  sinapsis.
+### 2.1 Hipótesis
 
-Conclusión: lo que hay es un programa con partes que aprenden, no un cerebro. Agregar una caja por
-cada falla lleva a una colección de soluciones, no a un principio.
+Un aprendizaje local, online y sin maestro puede repartir el crédito en profundidad y en el tiempo
+si se apoya en las piezas que el cerebro conserva entre especies: la piramidal de dos
+compartimentos, la plasticidad decidida por ráfagas, los tipos de inhibición, el bucle con el
+tálamo, un índice hipocampal y un lazo con el mundo. Ningún proyecto con arquitectura cerebral
+logró todavía ese aprendizaje ni un razonamiento comparable al humano; la hipótesis puede fallar.
 
-### Lo que dice la evidencia
+### 2.2 Filtro de diseño
 
-**1. Corteza y tálamo.**
+Todo mecanismo debe cumplir las cinco condiciones a la vez. Si viola una, no entra aunque pase una
+prueba.
+
+1. Cada neurona usa solo información local: no hay error global.
+2. Pagar por spike: casi siempre en silencio.
+3. Sin etiquetas: aprende prediciendo y por las consecuencias de sus actos sobre sus propios recursos.
+4. Lo que se diseña son reglas, impulsos y calendario, no la red adulta.
+5. Aprende toda la vida sin borrar lo anterior, reorganizando.
+
+### 2.3 Reglas de evidencia
+
+- **Regla de evidencia.** Ningún mecanismo permanece sin evidencia medida; los resultados negativos
+  se registran con su causa. Nada permanece en la arquitectura porque se decidió incorporarlo: lo
+  que no tiene evidencia se borra. Un resultado negativo tiene el mismo valor informativo que uno
+  positivo, y cada uno queda en el [registro](#7-registro-de-resultados-negativos).
+- **Regla del reservorio.** Todo mecanismo debe ganarle a un reservorio al azar del mismo tamaño.
+- **Red única.** La red es una sola. Los mecanismos no se agregan como opciones apagadas: cada
+  bloque de trabajo termina con el mecanismo encendido en la red por defecto o borrado, y las
+  pruebas miden la red completa. Una pieza nueva reemplaza a una vieja solo cuando le gana en la
+  batería de estabilidad.
+- **Regla de atribución de crédito**, derivada de lo medido en la línea de base. Antes de cambiar un
+  peso, inferir qué causó el resultado —qué módulo, qué recuerdo, qué causa latente, error o
+  novedad— y aplicar la plasticidad local en proporción a esa responsabilidad. Lo que funcionó la
+  cumple: error local por área, crédito conjunto en la suma con imágenes, conjuntos de tareas,
+  búsqueda contrafáctica que separa estrategia de conocimiento. Lo que falló la viola: crédito
+  casilla por casilla, reconsolidación ante cualquier error, compuertas gobernadas por una
+  confianza sin calibrar.
+
+### 2.4 Regla de mente con interfaces digitales
+
+La mente sigue los mismos principios que la de un cerebro, pero sus interfaces son digitales.
+
+- Los sentidos y los órganos son la interfaz de un cerebro con el mundo **físico**:
+  - oír y ver para entender el entorno y detectar peligros;
+  - el gusto para saber qué se ingiere;
+  - los órganos para procesar el alimento y el oxígeno;
+  - el tacto para manipular con precisión.
+- Esta red vive en un mundo **digital**:
+  - **Sentidos:** sus canales de entrada, como imágenes, sonido, texto o números, cada uno con
+    su codificador.
+  - **«Gusto»:** saber si lo que recibe la nutre, es decir, si una fuente paga o engaña.
+  - **«Órganos»:** la gestión de sus propios recursos, que son la energía de cómputo, la memoria y
+    la reorganización.
+  - **Manos:** sus salidas, es decir, qué responde, a qué atiende y qué pregunta.
+- **No se copia el cuerpo humano.** Se conserva su función: variables vitales que la red no puede
+  escribir, actos con consecuencias, y la evolución sobre reglas e impulsos.
+- **Respaldo:** la misma corteza procesa la entrada que le llegue. En hurones con la vía visual
+  desviada a la corteza auditiva, esta aprende a ver ([Sharma, Angelucci y Sur 2000](https://doi.org/10.1038/35009043)). En
+  ciegos, la corteza visual procesa lenguaje ([Bedny et al. 2011](https://doi.org/10.1073/pnas.1014818108)).
+
+## 3. Fundamentos biológicos
+
+Síntesis de ocho revisiones con fuentes primarias. Las conclusiones de diseño que salen de cada
+punto están en la [arquitectura objetivo](#41-arquitectura-objetivo).
+
+### 3.1 Corteza y tálamo
+
 - La pieza central es la piramidal de **dos compartimentos**:
   - la zona basal recibe lo que viene de abajo y la apical recibe contexto y feedback;
   - cuando coinciden, la neurona dispara una **ráfaga** ([Larkum 2013](https://www.projekte.hu-berlin.de/en/larkum/research/larkum_tins_2013)).
@@ -67,7 +119,8 @@ cada falla lleva a una colección de soluciones, no a un principio.
 - Las seis láminas literales, las oscilaciones como mecanismo central y la biofísica de canales
   parecen secundarias. El circuito y las reglas se conservan entre especies.
 
-**2. Memoria, razonamiento y aprender a aprender.**
+### 3.2 Memoria, razonamiento y aprender a aprender
+
 - El hipocampo guarda un **índice**, no el contenido. Aprende en un ensayo con BTSP
   ([Bittner et al. 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC7289271)) y enseña a la corteza repasando: si se bloquea el repaso, el
   recuerdo se pierde ([Girardeau et al. 2009](https://pubmed.ncbi.nlm.nih.gov/19749750/)).
@@ -79,7 +132,8 @@ cada falla lleva a una colección de soluciones, no a un principio.
 - Un niño aprende con unas mil veces menos datos que un modelo de lenguaje
   ([Frank 2023](https://doi.org/10.1016/j.tics.2023.08.007)).
 
-**3. Otros intentos de cerebro artificial.**
+### 3.3 Otros intentos de cerebro artificial
+
 - Copiar la estructura no dio función: Blue Brain, Human Brain Project, la corteza de ratón en
   Fugaku.
 - Donde hubo capacidad, vino de diseño a mano por tarea (Spaun), de entrenamiento clásico por
@@ -90,8 +144,11 @@ cada falla lleva a una colección de soluciones, no a un principio.
   en profundidad y en el tiempo. Ningún proyecto con arquitectura cerebral llegó a razonar como una
   persona.
 
-**4. Cómo construye la naturaleza.** No diseña el circuito adulto; especifica cuatro cosas, y la
-estructura es su punto fijo.
+### 3.4 Cómo construye la naturaleza
+
+La naturaleza no diseña el circuito adulto; especifica cuatro cosas, y la estructura es su punto
+fijo.
+
 - **Un costo.** El presupuesto de energía obliga a la escasez: menos del 1 % de neuronas activas a
   la vez ([Lennie 2003](https://www2.bcs.rochester.edu/sites/plennie/pdfs/Lennie03a.pdf)). Minimizando error más costo por spike emergen el balance
   E/I, la escasez y las unidades de error ([Denève y Machens 2016](https://doi.org/10.1038/nn.4243)).
@@ -103,7 +160,8 @@ estructura es su punto fijo.
 - **Un lazo con el mundo.** Aprender prediciendo las consecuencias de las propias acciones, con
   copia eferente ([Held y Hein 1963](https://doi.org/10.1037/h0040546), [Keller 2012](https://doi.org/10.1016/j.neuron.2012.03.040)).
 
-**5. Motivaciones, evolución y desafíos.**
+### 3.5 Motivaciones, evolución y desafíos
+
 - El cerebro no recibe la recompensa: **la fabrica** a partir de un cuerpo que no puede escribir.
   - La recompensa es acercarse al equilibrio interno, con techo en lo que falta
     ([Keramati y Gutkin 2014](https://elifesciences.org/articles/04811)). Así la saciedad evita que se engañe a sí mismo.
@@ -114,7 +172,7 @@ estructura es su punto fijo.
 - **Curiosidad.** Atrae el progreso al aprender, no la sorpresa ([Gottlieb y Oudeyer 2018](https://dx.doi.org/10.1038/s41583-018-0078-0)).
 - **Emoción.** Decide qué se consolida ([McGaugh 2004](https://pubmed.ncbi.nlm.nih.gov/15217324/)).
 - **Existir y reproducirse.** Es el objetivo único de la evolución, pero el individuo no lo siente:
-  ejecuta aproximaciones (hambre, dolor, miedo, apego, curiosidad) que la selección calibró
+  ejecuta aproximaciones como hambre, dolor, miedo, apego y curiosidad, que la selección calibró
   ([Singh, Lewis y Barto 2009](https://escholarship.org/content/qt2v29r0b6/qt2v29r0b6.pdf)). De ahí salen **dos lazos anidados**:
   - afuera, la selección hereda reglas e impulsos, nunca conexiones;
   - adentro, cada vida aprende guiada por esos impulsos.
@@ -123,8 +181,10 @@ estructura es su punto fijo.
   ([Dunlap y Stephens 2009, Proc R Soc B](https://doi.org/10.1098/rspb.2009.0602)). Los desafíos tienen que crecer con la población
   ([POET, Wang et al. 2019](https://arxiv.org/abs/1901.01753)).
 
-**6. Consciente, preconsciente, subconsciente e inconsciente.** Medible es el acceso, no la
-experiencia subjetiva.
+### 3.6 Consciente, preconsciente, subconsciente e inconsciente
+
+Medible es el acceso, no la experiencia subjetiva.
+
 - **Consciente:** la ignición todo o nada que difunde el contenido a toda la corteza
   ([Del Cul et al. 2007](https://doi.org/10.1371/journal.pbio.0050260)).
 - **Preconsciente:** contenido local fuerte que espera atención y puede rescatarse hasta unos
@@ -137,7 +197,8 @@ experiencia subjetiva.
 - Cogitate 2025 refutó partes de las dos teorías principales
   ([Nature](https://doi.org/10.1038/s41586-025-08888-1)). El inconsciente freudiano no tiene apoyo.
 
-**7. Sueño y reorganización.**
+### 3.7 Sueño y reorganización
+
 - **Es anterior al cerebro.** La medusa Cassiopea, sin sistema nervioso central, duerme con rebote
   tras privación ([Nath 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5653286)). La función ancestral sería pagar el costo de estar activo
   ([Aguillon et al. 2026](https://doi.org/10.1038/s41467-025-67400-5)); la memoria se montó encima.
@@ -146,7 +207,7 @@ experiencia subjetiva.
     grandes ([de Vivo 2017](https://pubmed.ncbi.nlm.nih.gov/28154076/)). Bajar la tasa de disparo ocurre solo durmiendo
     ([Torrado Pacheco 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC7864886)).
   - El hipocampo repasa en ráfagas acopladas a husos y oscilaciones lentas. Suprimirlo empeora la
-    memoria ([Girardeau 2009](https://doi.org/10.1038/nn.2384)); reactivarlo con sonidos la mejora ([Hu 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7144680), meta-análisis).
+    memoria ([Girardeau 2009](https://doi.org/10.1038/nn.2384)); reactivarlo con sonidos la mejora, según el meta-análisis de [Hu 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7144680).
     Beneficia más a lo débil ([Petzka 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC7805594)).
 - **Fase REM.**
   - Recombina con la corteza desacoplada. Sin REM, la corteza sobrescribe lo viejo
@@ -164,159 +225,18 @@ experiencia subjetiva.
 - **Sin apagar la máquina.** Delfines y aves duermen con medio cerebro ([Lyamin 2008](https://doi.org/10.1016/j.neubiorev.2008.05.023)). En
   ratas despiertas privadas de sueño, regiones sueltas se apagan un momento
   ([Vyazovskiy 2011](https://doi.org/10.1038/nature10009)). Hace falta redundancia: dos subpoblaciones que se turnan.
-- **Por qué falló el sueño de la red actual** (`results/consolidacion_f5.json`):
-  - hacía el mismo repaso supervisado que en vigilia, solo movido en el tiempo;
-  - la renormalización uniforme de una lectura lineal no podía tener efecto, por construcción;
-  - liberó episodios con un margen medido una sola vez.
-
-  Lección común de los modelos que sí ganaron ([Tadros 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9755223/), [González 2020](https://elifesciences.org/articles/51005),
+- **Lección común de los modelos de sueño que sí ganaron** ([Tadros 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9755223/), [González 2020](https://elifesciences.org/articles/51005),
   [van de Ven 2020](https://doi.org/10.1038/s41467-020-17866-2)): el período fuera de línea tiene que hacer algo que la vigilia no hace.
-  Puede ser repasar sin entrada que compita, aplicar otra regla (escalado selectivo, generación,
-  desaprendizaje) o respetar el orden de las fases.
-- **Diseño adoptado.**
-  - **Presión por región.** Suma potenciación neta, episodios sin consolidar ponderados por
-    sorpresa, gasto de energía y exceso de tasa. Se disipa solo con trabajo hecho.
-  - **Pausas locales en vigilia.** Cada área tiene dos mitades que nunca se apagan juntas.
-  - **Ciclos completos** cuando el mundo lo permite.
-  - **Fases:**
-    - tipo N2: repaso por región;
-    - tipo N3: escalado selectivo en lazo cerrado y repaso comprimido priorizado por debilidad;
-    - tipo REM: generación y recombinación, desaprendizaje desde ruido y olvido lento de lo ya
-      consolidado.
-  - **Al despertar:** evocación espaciada. Un episodio se libera del índice solo tras dos
-    evocaciones exitosas separadas por un sueño.
-- **Resultado en la red actual (`agent/sueno`, 11 de diciembre): el sueño se borró de `Cortex`.**
-  Criterios fijados antes de medir en `experiments/sueno_criterios.json`; validación, pares
-  por semilla, `slow_old` promediado en 4 puntos del último ciclo (`results/sueno/informe.json`).
-  - **Artefacto de f5.** El +0.09 no se reproduce en main. En CD, A despierto da 0.838; el bloque
-    B a distancia fija del sueño, 0.826; el bloque como en f5, 0.849. Justo después de dormir el
-    lento baja: 0.843 antes, 0.813 después.
-  - **Piezas en CD** (presupuesto completo): escalado selectivo en lazo cerrado (C) 0.840, más
-    repaso priorizado, evocación y liberación (D) 0.838, más REM (E) 0.830. Ninguna llega a
-    A + 0.05, y D y E no suman sobre la anterior.
-  - **Escenarios con margen.**
-    - CD con repaso reducido y eficiencia no discriminan: con menos repaso, A retiene igual o
-      mejor lo viejo (0.867 con 1/4), por encima del conjunto.
-    - chainF con 1/16 del repaso (conjunto 0.754, A 0.608): ninguna pieza cierra el 30 % de la
-      brecha en las 3 semillas. C da +0.114 en promedio ([−0.027, +0.257, +0.112]), pero el
-      placebo E − D, que solo cambia la secuencia aleatoria porque el REM no encontró ni un
-      espurio, da +0.05 a +0.135 en las 3. El ruido del escenario es de ±0.13.
-      Como descripción, sin cambiar el criterio, se agregaron 5 semillas de A, B y C. Con 8
-      semillas, C le gana a A en el lento por +0.078 (6 de 8 semillas) y a B por +0.053
-      (6 de 8), pero la red completa solo mejora +0.015 en lo viejo y pierde 0.007 en `all`.
-      Es la única pieza con un indicio, y hay que volver a medirla en la red nueva.
-    - Cambio de etiqueta y renombre: A ya está en el techo (0.93 a los 200 pasos, sin daño a los
-      vecinos), y ninguna pieza lo mejora.
-    - Regla oculta tipo Wagner, con la clave calibrada sin sueño: 0 de 20 semillas adoptan el
-      atajo, despiertas o con cualquier sueño. La clave se aprende de una vez con la regla delta
-      (intensidad 0.2: 0.70; 0.3: 1.00) o no se aprende (0.1: 0.05); no hay franja implícita.
-    - El desaprendizaje de Hopfield no tiene sobre qué actuar: la relajación desde ruido cayó
-      siempre en un episodio verdadero (0 espurios en 1344 sueños).
-  - **Causa.** La red actual esquiva el olvido con ingeniería: el error asimétrico `ace` y el
-    almacén parejo por clase. Así no hay sesgo hacia lo reciente (cada salida dispara entre
-    0.105 y 0.136 contra 0.125). Lo que queda es la frontera pulóver/abrigo y remera/camisa,
-    que es la misma del entrenamiento conjunto. El sueño biológico resuelve un problema que
-    esta red tapó por otro camino.
-  - **Lección para la red nueva.** Todo el sueño probado era repaso supervisado más escalado, y
-    ninguna pieza aprende por correlación. El insight necesita conocimiento implícito previo
-    ([Verleger et al. 2013](https://doi.org/10.2478/v10053-008-0143-8): el sueño profundo actúa sobre quienes ya habían adquirido la regularidad de forma implícita), que es aprendizaje no
-    supervisado de correlaciones; la regla delta no lo da, porque una clave redundante no deja
-    error que corregir. En la red de `agent/dendritas`, el período fuera de línea tiene que
-    incluir plasticidad hebbiana o por ráfagas sin etiqueta sobre lo repasado. Las piezas
-    quedan en `bioelastic/sueno.py` como funciones independientes. El requisito está en
-    `sueno.faltantes` y `sueno.aprende_por_correlacion`, con su test.
+  Puede ser repasar sin entrada que compita, aplicar otra regla —escalado selectivo, generación,
+  desaprendizaje— o respetar el orden de las fases.
+- **El insight necesita conocimiento implícito previo** ([Verleger et al. 2013](https://doi.org/10.2478/v10053-008-0143-8): el sueño profundo actúa sobre quienes ya habían adquirido la regularidad de forma implícita).
 
-**8. Mente igual, interfaces distintas** (decisión de Hernán, 10 de diciembre).
-- Los sentidos y los órganos son la interfaz de un cerebro con el mundo **físico**:
-  - oír y ver para entender el entorno y detectar peligros;
-  - el gusto para saber qué se ingiere;
-  - los órganos para procesar el alimento y el oxígeno;
-  - el tacto para manipular con precisión.
-- Esta red vive en un mundo **digital**. Su mente sigue los mismos principios, pero sus interfaces
-  son otras:
-  - **Sentidos:** sus canales de entrada, como imágenes, sonido, texto o números, cada uno con
-    su codificador.
-  - **«Gusto»:** saber si lo que recibe la nutre, es decir, si una fuente paga o engaña.
-  - **«Órganos»:** la gestión de sus propios recursos, que son la energía de cómputo, la memoria y
-    la reorganización.
-  - **Manos:** sus salidas, es decir, qué responde, a qué atiende y qué pregunta.
-- **No se copia el cuerpo humano.** Se conserva su función: variables vitales que la red no puede
-  escribir, actos con consecuencias, y la evolución sobre reglas e impulsos.
-- **Respaldo:** la misma corteza procesa la entrada que le llegue. En hurones con la vía visual
-  desviada a la corteza auditiva, esta aprende a ver ([Sharma, Angelucci y Sur 2000](https://doi.org/10.1038/35009043)). En
-  ciegos, la corteza visual procesa lenguaje ([Bedny et al. 2011](https://doi.org/10.1073/pnas.1014818108)).
+## 4. Arquitectura
 
-### Filtro de diseño
+### 4.1 Arquitectura objetivo
 
-Todo mecanismo debe cumplir las cinco a la vez. Si viola una, no entra aunque pase una prueba.
-
-1. Cada neurona usa solo información local: no hay error global.
-2. Pagar por spike: casi siempre en silencio.
-3. Sin etiquetas: aprende prediciendo y por las consecuencias de sus actos sobre sus propios recursos.
-4. Lo que se diseña son reglas, impulsos y calendario, no la red adulta.
-5. Aprende toda la vida sin borrar lo anterior, reorganizando.
-
-Además, todo mecanismo debe ganarle a un **reservorio al azar del mismo tamaño**.
-
-**Principio de Hernán:** nada permanece en la arquitectura porque alguien decidió incorporarlo:
-todo se gana su lugar con evidencia, y lo que no la tiene se borra. Los fracasos se celebran igual
-que los aciertos, porque saber que algo no funciona vale tanto como saber que sí. Cada resultado
-negativo queda registrado abajo con su causa.
-
-### Registro de resultados negativos
-
-| Fecha | Qué se probó | Qué pasó | Causa |
-|---|---|---|---|
-| 4 dic | Área visual SoftHebb | Con ruido cae muy por debajo de la base: CIFAR 0.361 contra 0.457 | El diccionario no converge en una pasada: SNR 0.68 contra 1.59 |
-| 8 dic | Silencio de la causa vieja (F13) | La semilla 11 cae de 0.885 a 0.58 | Ver la sección de la batería de estabilidad |
-| 10 dic | Reglas de crédito `eco` y `en_curso` | No aportan nada medible: borradas | Resultados idénticos bit a bit sin ellas |
-| 10 dic | Compuerta `gate` encendida por defecto | La transitiva_7 cae de 0.978 a 0.436 en las 5 semillas | Cambia cómo entran las elecciones en todo el Thinker; se borra del código |
-| 10 dic | Prueba de Harlow (aprender a aprender) | Da 0.0 desde 2580101 | Se midió sin compuerta: los dos objetos llegan juntos al foco y EMITIR solo responde con uno. Queda como regresión conocida y como guarda en la batería |
-| 11 dic | Sueño en bloque de la red actual | El +0.09 de f5 no se reproduce en main; justo después de dormir, el sistema lento baja | f5 se midió con una versión vieja de la red, y el escenario CD ya está en el techo del entrenamiento conjunto |
-| 11 dic | Sueño con presupuesto de repaso reducido y eficiencia (CD, `agent/sueno`) | No discriminan. Con menos repaso, A retiene igual o mejor lo viejo: `slow_old` en el ciclo 0.838 (repaso completo), 0.856 (1/2), 0.867 (1/4) y 0.859 (1/8). El conjunto queda por debajo de A: 0.814, 0.800 y 0.782 | Con `ace` la vigilia no deprime lo viejo, así que no hay olvido que consolidar. El lento no está sesgado hacia lo reciente: cada salida dispara entre 0.105 y 0.136 contra 0.125. Los errores son la frontera pulóver/abrigo y remera/camisa. El repaso equilibra esa frontera a favor de lo nuevo |
-| 11 dic | Desaprendizaje desde ruido (Hopfield 1983) en el almacén (`agent/sueno`) | Se descarta en esta red | La relajación desde ruido cae siempre en un episodio verdadero (coseno ≥ 0.9; 0 espurios de 56): la memoria de prototipos no tiene atractores espurios sobre los que actuar |
-| 11 dic | Piezas del sueño C, D y E en CD (`agent/sueno`) | `slow_old` en el ciclo: A 0.838, B 0.826, C 0.840, D 0.838, E 0.830; ninguna llega a A + 0.05 ni suma sobre la anterior | CD está en el techo del entrenamiento conjunto: no hay olvido que consolidar |
-| 11 dic | Sueño en chainF con 1/16 del repaso (`agent/sueno`) | Ninguna pieza cierra el 30 % de la brecha con el conjunto en las 3 semillas (C +0.114 en promedio, −0.027 en una) | Dentro del ruido: el placebo E − D, que solo cambia la secuencia aleatoria, da hasta +0.135 |
-| 11 dic | Cambio de etiqueta y renombre con sueño (`agent/sueno`) | Ninguna pieza mejora a A | A ya está en el techo: 0.93 a los 200 pasos, sin daño a los vecinos |
-| 11 dic | Regla oculta tipo Wagner (`agent/sueno`) | 0 de 20 semillas adoptan el atajo, despiertas o dormidas | La clave se aprende de una vez con la regla delta o no se aprende: no hay conocimiento implícito que el sueño pueda cruzar, y ninguna pieza aprende por correlación |
-| 11 dic | Sueño de `Cortex` | Se borra: ninguna pieza cumplió su criterio en ningún escenario | La red esquiva el olvido con `ace` y el almacén parejo. Las piezas quedan en `bioelastic/sueno.py` para la red nueva, que debe sumar plasticidad sin etiqueta |
-| 11 dic | Profundidad de la red actual | Cada área pierde información: V1 88.1, V2 85.6, V3 77.3 en 5 semillas | Punto de partida del experimento `agent/dendritas` |
-| 11 dic | Cierre del anillo con preguntas de aprendizaje (`cogmap`) | La red única da cierre 0.0 con y sin `cogmap` (100 bloques, semilla 0, idénticos bit a bit); el README daba 1.00 | El 1.00 se midió con `cogmap` + neuromoduladores (borrados en la orquesta) y la configuración previa a la red única; con la orquesta, la franja de `cogmap` no se abre (en 100 bloques se abren `back` y `prev_io`). Sin bisección todavía |
-| 11 dic | Regla de ráfagas sin compuerta postsináptica | No resuelve la paridad de 4 bits | Las neuronas saturadas siguen aprendiendo; se corrige con una SST local que deriva el apical según la tasa propia |
-| 11 dic | Ráfagas en spikes, XOR con 3 capas ocultas (`agent/dendritas`) | 0 de 5 semillas; con 1 capa, 5 de 5 (reservorio 1 de 5). La misma regla en valor esperado (tasas) resuelve 5 de 5 con 3 capas | Ruido de muestreo de las ráfagas: la correlación entre la desviación medida y el crédito ideal cae por capa (Fashion, 3 ocultas, pop 1, T 100: 0.019, 0.036, 0.14; salida 0.59) |
-| 11 dic | Ráfagas sin plasticidad de corto plazo (sin STD adelante ni STF atrás) | Ninguna oculta recibe crédito: correlación entre −0.05 y 0.02 con ensambles de 1, 4 y 16 | El error viaja mezclado con la tasa de eventos; el demultiplexado de Payeur 2021 es necesario |
-| 11 dic | Ensambles de 16 neuronas por unidad y T 400 ms | La primera de 3 ocultas sigue con 0.064 de correlación (0.31 y 0.70 en las otras dos) | La señal crece como √(m·T), pero la atenuación por capa (×0.2–0.45) sigue. BurstCCN usa 500 neuronas por población y 8 s por ejemplo para su XOR en spikes |
-| 11 dic | XOR jerárquico con ruido (árbol de XOR sobre 6 y 8 bits latentes) como prueba de profundidad | bp no lo resuelve con ninguna profundidad (0.50) | No discrimina: se descarta como prueba |
-| 11 dic | Paridad de 8 bits con 8 unidades por capa como prueba de profundidad | bp: 1 capa 0.50, 3 capas 0.74. Pero fa con 1 capa resuelve 5 de 5 (0.96) | La tarea no exige profundidad: con 8 unidades una capa alcanza; lo de bp con 1 capa es una meseta de optimización. Ráfagas en spikes: azar con 1 y 3 capas; en tasas: 1 de 5 con 1 capa |
-| 11 dic | Meseta graduada (0–16 spikes extra según el apical) y ganancia apical normalizada, contra el ruido de ráfagas | Sube el crédito por capa con pop 1 y T 100: de 0.019 / 0.036 / 0.14 a 0.141 / 0.357 / 0.564, con 9 750 spikes por inferencia contra 2 240. Pero XOR con 3 capas sigue sin resolverse: 1 de 5 (72.8 %); con 1 capa, 4 de 5 | La señal llega más limpia, pero no alcanza para que aprendan 3 capas de 4 unidades. La ganancia normalizada sola no cambia nada (0.016 / 0.056 / 0.163). La meseta de 4 spikes iguala el crédito de ensambles de 16 con 1.7 veces los spikes de la base |
-| 11 dic | Umbral de crédito: la regla en tasas con ruido controlado en la señal de cada capa, XOR con 3 capas de 4 | Con correlación ~0.6 por capa resuelve 5 de 5; con ~0.3, 1 de 5; con menos de 0.16, 0 de 5. En spikes, con meseta K 16 + ganancia normalizada: T 100 da 1 de 5 (crédito 0.14 / 0.36 / 0.56) y T 400 da 3 de 5 (0.30 / 0.61 / 0.82), lo que predecía el umbral | La profundidad en spikes queda limitada por cuánto crédito llega a la capa más baja. Llegar al umbral cuesta 4 veces el tiempo y unas 15 veces los spikes de la base (33 900 contra 2 240 por inferencia en Fashion, 3 × 100) |
-| 11 dic | Ráfagas en spikes, Fashion con una pasada, 1 / 2 / 3 capas de 300 (5 semillas, regla preinscrita) | Sonda de la capa de arriba: 79.8 / 78.9 / 78.8; precisión 77.0 / 71.7 / 73.6. La tercera capa no suma (0 de 5) y pierde contra el reservorio de una capa de 900 (sonda 81.5, precisión 80.0). Sí le gana al reservorio de 3 capas (74.1) | Crédito por capa con 3 capas: 0.006 / 0.025 / 0.067 (salida 0.36), lejos del ~0.6 que hace falta. Además, la prueba no discrimina: con una pasada, ni bp gana con la profundidad (sonda 86.1 / 86.2 / 86.1). En valor esperado, la regla le gana al reservorio por 1.6 puntos de sonda con 1 capa, pero tampoco suma con 3 (83.3 / 82.8) |
-| 11 dic | Barrido de constantes en Fashion (eta ×0.5 y ×2, alpha 0.5 y 2, T 200), 1 contra 3 capas. **Desvío del protocolo preinscrito:** se corrió sólo la semilla 0 en lugar de 0 a 2, por decisión de coordinación, porque Fashion con una pasada no discrimina profundidad ni con bp | En las 6 configuraciones, 3 capas quedan debajo de 1 capa: sonda de arriba de 3 capas contra 1 capa entre −0.3 (alpha 2: 80.8 contra 81.1) y −3.5 (eta ×2: 74.4 contra 77.9). Ninguna alcanza al reservorio de una capa de 900 (81.5) | La falla no depende del punto elegido. El crédito de la oculta más baja queda debajo de 0.008 en todas |
-| 10 dic | Mundo `agent/mundo`: crítico del aprendiz de tres factores | V oscilaba ±70 y la política quedaba fija en una acción | Paso efectivo η·\|φ\|²/(1−γλ) mayor que 1 con trazas largas; se normaliza por 1+\|φ\|² |
-| 10 dic | Mundo: ínsula (valor de la firma del acuse) | 3 de cada 10 agentes morían de hambre frente a una fuente real con pago a la vista | Aprendía "esta firma no paga" de sus propias apuestas erradas y devaluaba la fuente real; ahora sólo una transacción correcta (visible en el acto) entra a la predicción rápida |
-| 10 dic | Mundo: progreso de aprendizaje rectificado | Daba progreso a la fuente de ruido puro | El ruido del propio error, rectificado, parece descenso; se descuentan 2 errores estándar |
-| 10 dic | Mundo: Pavlov con TD de un paso sobre trazas | Saturaba y extinguía en cada final de estímulo | Sin estado durante la demora la omisión aparece al apagarse el estímulo; se aprende por ventana (Monte Carlo) con H = 3τ |
-| 11 dic | Mundo: extinción sólo contextual | En el contexto B la comida real se volvía aversiva y el agente moría | Con refuerzo parcial (firmas reales probadas cerca de la tóxica) la excitación sólo crece; ahora una parte desaprende (gen `ext_contexto`) |
-| 11 dic | Mundo: umbral absoluto de relevancia | Todo se consolidaba: cada cobro abría la ventana de PRP | La relevancia es relativa a lo habitual (z contra media y dispersión lentas) |
-| 11 dic | Mundo: aproximación innata a lo que ofrece pago | El agente quedaba mirando la fuente falsa (ofertas intactas, no la sabe predecir) hasta morir | Faltaba el valor marginal (Charnov; Hayden 2011): con déficit, dejar la fuente que rinde menos que el ambiente |
-| 11 dic | Mundo, fase 3: consolidación retroactiva | Fracasa en 4 de 5 semillas: el evento fuerte no retiene más que el control | El choque sí captura (45 de 55 neuronas marcadas reciben PRP), pero el código oculto es denso y el contexto no separa ensambles, la huella temprana sigue moviéndose 40 pasos antes de capturarse y la novedad del evento débil ya dispara PRP en el control |
-| 11 dic | Mundo, fase 3: Garcia-Koelling, grupo dolor | Sin selectividad en 2 de 5 semillas (señal / firma = 1.6 a 3.0 contra un umbral de 2); la conducta no se suprime ante la señal | La ganancia por relevancia del choque (hasta ×5) multiplica también la firma pese a su preparación 0.05. El grupo malestar sí es selectivo en 5 de 5 |
-| 11 dic | Mundo, fase 3: fuente falsa | Fracasa en 2 de 5 semillas (una murió en el desarrollo; otra murió atendiendo la falsa) | Mortalidad: el agente mínimo todavía muere en ~1 de 5 vidas largas |
-| 11 dic | Mundo, fase 3: alostasis | No demostrada aunque la regla no fracasa: las tandas empiezan con E mediana 0.61 a 0.63 frente al equilibrio 0.70 | Lo explica el hambre innata, que crece apenas E baja del equilibrio |
-| 11 dic | Mundo, fase 3: curiosidad por error crudo (diagnóstico) | 0.74 a 0.76 del tiempo en la fuente falsa, que es ruido con formato de señal | Es la trampa del televisor; con progreso de aprendizaje el ruido se lleva 0.01 a 0.05 |
-| 11 dic | Mundo, fase 4: genoma por defecto en evolución | Nadie se reproducía y la población colapsaba | La homeostasis (equilibrio 0.70) frena la acumulación por encima del umbral de reproducción (0.90); los fundadores parten de 0.85 y 0.80, y ambos genes evolucionan |
-| 11 dic | Mundo, fase 4: parásitos sin reposo | Colapso en 1000 pasos | Robaban ~0.01 de energía por paso, el doble del ingreso; ahora digieren 150 pasos tras cada ataque |
-| 11 dic | Mundo, fase 3b: Garcia-Koelling corregido | El grupo dolor pasa a ser selectivo en 5 de 5 (señal 0.55 a 0.75 contra firma 0.07 a 0.09); el malestar sigue selectivo en 5 de 5. La conducta del grupo dolor no se suprime ante la señal (razón 0.87 a 1.5) | Corrección: la relevancia potencia la tasa ya ponderada por la preparación; un choque fuerte ya no vuelve aprendible firma → dolor |
-| 11 dic | Mundo, fase 3b: consolidación retroactiva con capa escasa (k-WTA), contexto que separa ensambles y marca con la huella del momento | Con la regla fijada pasa en 2 de 3 semillas evaluables y no se borra (regla de borrado: 3 o más de 5). La evidencia es débil: en las dos que pasan, la retención es negativa en todas las condiciones (fuerte −0.45 y −0.52 contra control −0.93 y −1.61); el choque reduce la pérdida, no retiene. 2 de 5 semillas murieron en el protocolo | Hipótesis sin verificar: el término de olvido de Oja sobre las sinapsis de la señal deja marcas negativas que la proteína ambiental captura (se consolida el olvido). Ahora el choque sí cae en el mismo ensamble: todas las neuronas activas en la señal y en el choque prefieren el contexto A |
-| 11 dic | Mundo, fase 3b: mortalidad del agente mínimo, reportada aparte de las reglas | Murieron saciedad 2/5 (cerca del final), miedo 1/5 y retroactiva 2/5; fuente falsa 0/5, Garcia-Koelling 0/5, curiosidad 0/5 | Con los agentes vivos, la fuente falsa se devalúa en 2 a 24 encuentros sin devaluar la real (0/5 fracasos) |
-| 11 dic | Mundo: marcado y captura (Redondo y Morris 2011) en el aprendiz | Borrado por la regla fijada antes de medir. Primero, 4 de 8 evaluables (semillas 0 a 10, 3 murieron), con retención negativa en varias: se consolidaba el olvido, porque la normalización de Oja marcaba (marcas hebbianas capturadas de −0.95, −1.59 y −1.01 en las semillas 1, 3 y 10). Corregido, con sólo la LTP marcando (semillas 0 a 8): el evento fuerte deja 0.1 o más sobre el control sólo en 3 de 8, y la especificidad de contexto falla 8 de 8 | El control retiene de 0.10 a 0.58: con relevancia relativa a lo habitual, la proteína ambiental aparece a tasa fija, y esa tasa por la vida de la marca es mayor que 1, así que casi toda huella débil se captura sin evento fuerte |
-| 11 dic | Mundo, fase 4: detector de explotación del simulador con tolerancia absoluta | Se disparó en la época 35 sin ninguna explotación | El redondeo acumulado del balance (entradas de 2·10³) pasó 1e-9; ahora la tolerancia es relativa (1e-11 por la escala). El primer tramo de la fase 4 reducida se descarta y se relanza con el aprendiz final |
-| 11 dic | Mundo, fase 3d: re-medición con el aprendiz final (sin marcado y captura), semillas 0 a 4 | Sobre los agentes vivos: la fuente falsa persiste en 1 de 5 (cuota 0.29 contra un umbral de 0.25) y aparece miedo generalizado en 1 de 4; saciedad, Garcia-Koelling (dolor: señal 0.52 a 0.75 contra firma 0.06 a 0.09) y curiosidad, 0 fracasos. Murieron: miedo 1 de 5 y curiosidad por error 2 de 5 | Sin el decaimiento del peso temprano, todo lo aprendido queda. No se volvió a ajustar nada |
-| 11 dic | Rust, núcleo de dendritas: bloque Philox compartido por 4 entradas de Poisson (palabra j % 4 del bloque j / 4), con ahorro estimado de ~15 % de instrucciones | El ahorro medido fue −0.3 a −7.5 % en el C y −0.2 a −2.4 % en Rust (cachegrind, 5 configuraciones). Se queda: no cambia la calidad del azar, no cuesta nada y en GPU es neutro | La estimación supuso que se sortean todas las entradas, pero sólo se sortean las activas (x > 0, cerca de la mitad en estas imágenes): un bloque con alguna entrada activa ahorra ~53 % de los Philox de entrada, no 75 %. En Rust, además, el Philox de entrada pesaba menos de lo calculado |
-| 11 dic | Rust, núcleo de dendritas: recorrer la columna de plasticidad sin `unsafe` con `step_by` o con índice explícito | Más instrucciones que `chunks_exact_mut` + `zip`: 216k y 175k contra 137k por paso (784-300-10) | El compilador no elimina el control de límites en esos recorridos; la versión con `unsafe` acotado entró por la regla fijada (ganancia 19 % de CPU) |
-| 11 dic | Corte a Rust: `test_plasticity_sign` estadístico, criterio fijado antes de correr | Una aserción que clasifiqué como estructural ('en LTP todo evento es ráfaga') falló en 12 de 40 semillas; los umbrales estadísticos pasaron (media 0.967, percentil 10 0.879) | Los 15 eventos sin ráfaga están todos en t = 0: en el primer paso el apical de salida todavía está en c (la enseñanza se aplica después), así que p = pb. Desde t = 1 los 2105 eventos son ráfaga. Afecta también al signo de esas neuronas (LTD en t = 0 y LTP después). Se corrigieron las dos aserciones (ráfaga desde t ≥ 1; signo en las neuronas sin ese evento) y se registró el desvío en results/corte_rust/criterios.json |
-
-### Arquitectura objetivo
+Diagrama de la red hacia la que se trabaja. Los bloques marcados «objetivo, no implementado» no
+tienen código todavía.
 
 ```mermaid
 flowchart TB
@@ -326,10 +246,10 @@ flowchart TB
         M["Mundo digital con desafíos que cambian<br/>fuentes de datos y problemas"] <--> C["Interfaces digitales y recursos propios<br/>energía de cómputo · memoria"]
         C --> N["Neuromoduladores: recompensa, sorpresa, incertidumbre"]
         M --> R["Corteza: columna repetida de neuronas de dos compartimentos<br/>ráfaga · inhibición PV/SST/VIP"]
-        R <--> T["Tálamo: enruta y sostiene"]
-        R <--> H["Hipocampo: índice rápido en un ensayo"]
-        R <--> B["Ganglios basales: compuerta y hábito"]
-        R <--> CB["Cerebelo: predicción"]
+        R <--> T["Tálamo: enruta y sostiene<br/>objetivo, no implementado"]
+        R <--> H["Hipocampo: índice rápido en un ensayo<br/>objetivo, no implementado"]
+        R <--> B["Ganglios basales: compuerta y hábito<br/>objetivo, no implementado"]
+        R <--> CB["Cerebelo: predicción<br/>objetivo, no implementado"]
         N --> R
         R --> A["Acción y copia eferente"] --> M
         H -. "reorganización local por presión" .-> R
@@ -337,102 +257,20 @@ flowchart TB
     V -->|"sobrevivir y reproducirse"| EV
 ```
 
-### Experimentos en curso
-
-| Rama | Qué prueba | Fracaso fijado antes de medir |
+| Bloque | Estado | Dónde |
 |---|---|---|
-| `agent/dendritas` | Con neuronas de dos compartimentos y plasticidad por ráfaga, ¿la tercera capa suma con aprendizaje local y online? Fases: reproducir la falla actual, implementar, XOR y paridad, Fashion con 5 semillas, y después sin etiquetas. | 3 capas no superan a 1 por más que el desvío en las 5 semillas, o no superan al reservorio, o dependen de ajuste fino. |
-| `agent/dendritas`, fase 4 (desde el 11 dic) | Aprendizaje local y predictivo por capa, sin etiqueta: el apical lleva una predicción de la propia capa (la vista anterior del mismo objeto), no un error lejano. La regla sigue a LPL (Halvagal y Zenke 2023) y a Urbanczik y Senn (2014); la etiqueta entra sólo en la lectura final, por el camino de ráfagas. **Cambia una condición del proyecto:** se pasa de una sola pasada a un flujo online con repetición de los datos, como en la vida. Sigue siendo muestra por muestra, sin lotes. El motivo: ningún trabajo muestra que la profundidad sume con una pasada (CLAPP usa 300 épocas, LPL 800, CLAPP++ igual), y la fase 3 midió que ni bp gana con la profundidad en una pasada en Fashion (sonda 86.1 / 86.2 / 86.1). | Se fija después de calibrar con bp y medir el costo en CPU, antes de medir la regla. Si bp con 3 capas no supera a bp con 1 capa por 3 desvíos en 5 de 5 semillas, la tarea se descarta. |
-| `agent/mundo` | Mundo digital sin cuerpo físico: la energía de cómputo baja con cada spike y cada cambio de sinapsis, y el mundo paga por predecir bien y responder útil. Hay fuentes que parecen informativas y no pagan, datos engañosos que pagan al principio y dañan después, señales de pérdida, competidores, contextos, una fuente de ruido y una tasa de cambio ajustable. Señales internas como tercer factor. Evolución de genomas con desafíos que coevolucionan. | Torpor, persistencia de la comida falsa, sin renovación del miedo, quedarse en el ruido, plasticidad que evoluciona a 0, estancamiento. |
-| `agent/mundo` (resultados, 11 dic) | Fase 3, semillas 0 a 4, con criterios fijados antes: saciedad, aprender a desconfiar de la fuente falsa en 2–24 encuentros, Garcia-Koelling selectivo en 5/5, miedo en un ensayo con renovación por contexto (0.22–0.25 en A, 0 en B) y curiosidad que no cae en el ruido. La red guiada solo por sorpresa pasa 0.59–0.74 del tiempo en ruido. Fase 4 reducida, semilla 0, en marcha. | No pasaron: la consolidación retroactiva, con evidencia débil; la supresión de la conducta por dolor; y la alostasis, que quedó como no demostrada. Ver el registro negativo. |
-| `agent/sueno` | Sueño que hace algo que la vigilia no hace, sobre el escenario CD de la red actual: A despierto, B bloque con la evaluación a distancia fija del sueño, C con escalado selectivo, D con liberación por evocación espaciada, E con desaprendizaje desde ruido. Más una tarea de regla oculta tipo Wagner. | `slow_old` no supera a A + 0.05 con `all` ≥ A y p99 ≤ 2× A; o C, D y E no suman sobre B; o el insight no difiere del control despierto. Si falla, el sueño de la red actual se borra. **Resultado (11 dic): falló.** Ninguna pieza cumplió su criterio en CD, chainF, cambio de etiqueta ni la regla oculta; el sueño se borró de `Cortex` (ver el punto 7). |
-| `agent/estabilidad7` | Poda por ablación de la red actual, que queda como **vara de comparación**. | Ver la sección de la poda. |
+| Evolución de genomas con desafíos que coevolucionan | prototipo, fase 4 en curso | `bioelastic/mundo/evolucion.py`, [6.4](#64-mundo-digital) |
+| Mundo digital, interfaces y recursos propios | prototipo medido en las fases 1 a 3 | `bioelastic/mundo/`, [6.4](#64-mundo-digital) |
+| Neuromoduladores como señales internas fabricadas por los recursos | prototipo en el mundo digital | `bioelastic/mundo/senales.py` |
+| Neurona de dos compartimentos, ráfagas, PV y SST | prototipo aparte, sin integrar en una columna | `bioelastic/dendritas/`, `nucleo/`, [6.3](#63-neurona-de-dos-compartimentos) |
+| Columna repetida e inhibición VIP | objetivo, no implementado | — |
+| Tálamo, hipocampo como índice, ganglios basales, cerebelo | objetivo, no implementado | — |
+| Sueño con presión por región | piezas como funciones independientes, sin red que las use | `bioelastic/sueno.py`, [6.5](#65-sueño) |
 
-### Lenguaje de la red nueva: Rust (11 de diciembre, `agent/lenguaje`)
+### 4.2 Arquitectura implementada: la línea de base
 
-Pedido de Hernán: un lenguaje compilado elegido por el mejor equilibrio entre energía y velocidad,
-contando el camino a GPU. La regla se fijó y se commiteó antes de escribir código
-(`results/lenguaje/regla_decision.json`): si un lenguaje supera a los demás por más del 15 %, gana;
-si no, decide un puntaje cualitativo fijado de antemano.
-
-| Núcleo | C | C++ | Rust | Brecha con numpy |
-|---|---|---|---|---|
-| a, red de dos compartimentos por eventos | 637 µs | 712 µs | 617 µs | de 12.5× en tamaño chico a 1.3× a N=10⁵ |
-| b, sinapsis dispersas con 3 factores | 3787 µs | 3903 µs | 4236 µs | de 9 a 11× |
-| c, mundo digital | 42.7 µs | 42.2 µs | 53.3 µs | de 12 a 83× |
-
-- Las implementaciones son bit a bit iguales entre lenguajes, con 271 tests.
-- La VM no tiene contadores de energía (RAPL) ni de hardware (PMU), así que se usaron tiempo de CPU
-  e instrucciones.
-- En velocidad hay empate técnico: ninguno supera a los demás por más del 15 %. Decidió el puntaje
-  fijado de antemano: Rust 4.0, C++ 3.5, C 3.1. Pesaron la seguridad de memoria, para una red que
-  corre días sin parar, y la integración.
-- **Hallazgo principal:** el cuello de botella no es el lenguaje sino la memoria y el orden de los
-  datos. La versión optimizada gana hasta 2.3× sobre la idiomática en todos los lenguajes.
-- **Matiz:** Rust estrictamente seguro queda 13–15 % detrás. La versión rápida usa `unsafe` acotado
-  al reparto entre hilos. En el mundo, Rust es 25 % más lento por el control de límites.
-- **Migración, en orden:**
-  1. el núcleo de la neurona de dos compartimentos en Rust, expuesto con `extern "C"`;
-  2. sinapsis, poda, crecimiento y sueño;
-  3. columna, tálamo e hipocampo.
-
-  El mundo, la orquestación y la evolución siguen en Python mientras no sean el cuello de botella.
-- **GPU:** el azar es por contador y cada hilo es dueño de un rango de neuronas, así que el diseño
-  ya es portable. Primero kernels CUDA C++ cargados desde Rust; después, Rust nativo cuando madure.
-- **Pendiente:** el escalado a 2 hilos no se pudo medir con la máquina cargada.
-
-### Corte a Rust del núcleo de dendritas (11 de diciembre, `agent/corte-rust`)
-
-**Desde este corte, los resultados de dendritas no son bit a bit comparables con los anteriores.**
-Cambiaron tres cosas a la vez, en un solo corte:
-
-| | Antes | Desde el corte |
-|---|---|---|
-| Motor | C | Rust (`nucleo/`), misma API C y mismo struct |
-| Punto flotante | `-ffast-math` | IEEE estricto, sin contracción a FMA |
-| Azar | xorshift secuencial | Philox4x32-10 por contador |
-
-Por qué:
-
-- **Reproducibilidad.** Con `-ffast-math` gcc reordena las operaciones a su criterio, y ningún
-  otro compilador ni otra combinación de banderas da lo mismo. El test lo confirma: el comparador
-  encuentra diferencias entre el C fast-math y el C estricto.
-- **GPU.** Con el contador, cada número depende sólo de la semilla, la presentación, el paso, la
-  capa y la neurona, y no del orden de las llamadas. Así una GPU puede dar exactamente lo mismo que
-  la CPU. Philox es el generador de cuRAND y de JAX.
-
-Cómo se verifica:
-
-- El C quedó congelado como referencia de test en `nucleo/ref/` (main 25e1c64, `_core.c`
-  9e5d4bd). Hay dos versiones: la original con xorshift y la derivada con Philox.
-- En cada llamada, el Rust y el C dan lo mismo bit a bit, con los dos azares: 86 tests y un
-  control negativo. Se corre con `python nucleo/sync.py`.
-- Lo único inseguro del cálculo es la columna de plasticidad: entró porque ganó 19 % de CPU,
-  según la regla fijada antes.
-
-Costo: con el mismo azar, el Rust y el C están a la par. Philox cuesta más que el xorshift: entre
-−1 y +33 % de tiempo contra el C fast-math, y el peor caso es el ruido por neurona.
-
-Para compilar: `bioelastic/dendritas/net.py` compila `nucleo/` con cargo. Si no hay cargo ni la
-biblioteca, falla con un mensaje claro.
-
-Cambio en los tests: `test_plasticity_sign` pasó a ser estadístico, sobre 40 semillas. Hubo un
-desvío del criterio fijado; está registrado en la tabla de resultados negativos.
-
-### Qué pasa con la red actual
-
-Sigue como vara. Una pieza nueva reemplaza a una vieja solo cuando le gana en la batería de
-estabilidad. No hay opciones apagadas: cada bloque termina como default o borrado.
-
-### Límites honestos
-
-- Ningún proyecto con arquitectura cerebral llegó a razonar como una persona; este camino no tiene
-  el éxito garantizado.
-- Con 2 CPU se prueba el principio a escala chica. Aun pagando solo por spike, un cerebro humano
-  en tiempo real necesita entre 10⁷ y 10⁹ veces más eventos por segundo que esta máquina.
-- Las firmas de acceso consciente se pueden medir; la experiencia subjetiva, no.
-
-## Arquitectura
+La red actual es la línea de base. Una pieza nueva reemplaza a una vieja solo cuando le gana en la
+batería de estabilidad.
 
 ```mermaid
 flowchart LR
@@ -452,41 +290,229 @@ flowchart LR
     T -. "crédito simbólico<br/>(qué símbolo explicaría el error)" .-> AR
 ```
 
+Red de spikes **bio-elástica**: crea y elimina neuronas según lo que recibe, nunca deja de aprender
+y el mismo núcleo procesa imagen, voz, texto o sensores; solo cambia el encoder. Sobre la
+percepción corre el **Thinker**, un lazo de razonamiento sobre símbolos con memoria rápida,
+registros y aprendizaje por refuerzo. Implementación en NumPy, con SciPy para el encoder de imagen.
+
+**Correspondencia entre cerebro y código.** La columna «Estado» está corregida con respecto a la
+versión anterior de esta tabla, que daba como opciones apagadas mecanismos que hoy están
+encendidos o borrados.
+
 | Cerebro | En el código | Estado |
 |---|---|---|
 | Retina, cóclea, tálamo | `encoders.py`: código de latencia | hecho |
 | Corteza sensorial, lámina 4 | `FeatureArea`: diccionario elástico de rasgos locales | hecho |
-| Láminas 2/3 (inhibición lateral, salida al área siguiente) | k-WTA + pooling en `FeatureArea` | hecho |
-| Error local por área | readout de 3 factores por área (estilo Nøkland) | hecho |
-| Lámina 5 (salida hacia la decisión) | `Cortex.proj` | hecho |
-| Hipocampo (memoria rápida) y repaso | `BioElasticNet` + huella episódica + repaso dirigido | hecho |
+| Láminas 2/3: inhibición lateral, salida al área siguiente | k-WTA + pooling en `FeatureArea` | hecho |
+| Error local por área | readout de 3 factores por área, estilo Nøkland | hecho |
+| Lámina 5: salida hacia la decisión | `Cortex.proj` | hecho |
+| Hipocampo: memoria rápida, y repaso | `BioElasticNet` + huella episódica + repaso dirigido | hecho |
 | Dopamina: error de predicción de recompensa | TD(λ) con trazas en el Thinker; tercer factor en la percepción | hecho |
 | Corteza prefrontal: memoria de trabajo | registros del Thinker, aprendidos en retrospectiva | hecho |
-| Ligadura rápida tipo cabeza de inducción | `FastMemory` (por eventos, conjuntiva) | hecho |
-| Láminas 6 y 1 (predicción descendente) | `predictive` de `FeatureArea`, `feedback` de `Cortex` | opción; no hace que la profundidad sume |
-| Cingulado anterior (detección del propio error), ACh/NE | `Cortex.signals()`, `metacog` (`metacog.py`), compuerta de fiabilidad (`posterior.py`) | opción; medido |
-| Reconsolidación, esquemas, causas latentes | opciones de `Cortex`, `BioElasticNet` y `Readout` | opción; medido |
-| Consolidación en sueño | `bioelastic/sueno.py` (funciones; ya no están en `Cortex`) | borrado de la red el 11 de diciembre (`agent/sueno`) |
-| Aprender a aprender (prefrontal como meta-RL) | `prev_io` del Thinker, `MetaThinker` | hecho (ver resultados) |
-| Mapa cognitivo recorrible en ambos sentidos | `back` del Thinker | hecho (opción); ya no daña la transitiva |
-| Prefrontal: conjuntos de tareas y causa latente de cada regla | `task_sets` del Thinker (`tasksets.py`) | opción; falla con todo encendido |
-| Estructura del mapa separada de lo sensorial (entorrinal) | `cogmap` del Thinker (`cogmap.py`) | opción |
-| Dopamina, serotonina, acetilcolina y noradrenalina como meta-parámetros | `modulators` del Thinker (`modulators.py`) | opción |
-| Cerebelo (69 de los 86 mil millones de neuronas) | — | no modelado |
+| Ligadura rápida tipo cabeza de inducción | `FastMemory`, por eventos y conjuntiva | hecho |
+| Láminas 6 y 1: predicción descendente | `predictive` de `FeatureArea`, `feedback` de `Cortex` | opción apagada; no hace que la profundidad sume |
+| Cingulado anterior: detección del propio error; ACh/NE | `Cortex.signals()`, `metacog` en `metacog.py`, fiabilidad por símbolo `SymbolReliability` en `posterior.py` | `metacog`: opción medida; `SymbolReliability`: por defecto en la suma con imágenes |
+| Reconsolidación, esquemas, causas latentes | almacén con cuota pareja por clase y `reassign` en `BioElasticNet`; el resto, opciones de `Cortex`, `BioElasticNet` y `Readout` | almacén y `reassign` por defecto; el resto, opción medida |
+| Consolidación en sueño | `bioelastic/sueno.py`: funciones; ya no están en `Cortex` | borrado de la red el 2026-12-11, ver [6.5](#65-sueño) |
+| Aprender a aprender: prefrontal como meta-RL | `prev_io` del Thinker, `MetaThinker` | `prev_io` por defecto con franja por consigna; Harlow con símbolos da 0.0 en la red única, ver [6.1.4](#614-aprender-a-aprender) |
+| Mapa cognitivo recorrible en ambos sentidos | `back` del Thinker | por defecto con franja por consigna; ya no daña la transitiva |
+| Prefrontal: conjuntos de tareas y causa latente de cada regla | `task_sets` del Thinker, `tasksets.py` | **borrado** por la regla de red única: con todo encendido fallaba |
+| Estructura del mapa separada de lo sensorial: entorrinal | `cogmap` del Thinker, `cogmap.py` | por defecto con franja por consigna; ninguna prueba rápida lo usa |
+| Dopamina, serotonina, acetilcolina y noradrenalina como meta-parámetros | `modulators` del Thinker, `modulators.py` | **borrado** por la regla de red única |
+| Cerebelo: 69 de los 86 mil millones de neuronas | — | no modelado |
 
-## Resultados medidos
+**Mecanismos encendidos en la red por defecto** desde a182324, con su efecto medido:
+
+- **`center=0.001`:** lecturas centradas, con la media estimada en línea. Corrige la fuga entre
+  dígitos de la lectura lineal sobre un código de V1 todo positivo.
+- **`ace`:** competencia entre las clases presentes, con ventana 200. Baja el olvido en Split-MNIST,
+  Split-Fashion, CD y chainF.
+- **`serial` con imitación de la trayectoria entera:** se activa por episodio, sobre oraciones
+  leídas. En mini-SCAN, no vistos 0.998 ± 0.002 contra 0.848 paso a paso.
+- **Juicio y COPIAR:** crédito del juicio por contenido, y el actor por TD fuera de lo serial.
+- **`nonneg` en V2:** proyecta el diccionario a pesos ≥ 0. Saca a V2 de cero en CIFAR-10, con sonda
+  0.5735 contra 0.0005 y V1 en 0.6205.
+- **Thinker:** `max_steps=10` y `budget=128`. La batería del Thinker da idéntico semilla por semilla.
+- **Crédito del conocimiento:** EMITIR justo después de HABLAR se acredita como DECIR. En la semilla
+  3, en orden inverso, C0 pasa de 0.61 a 1.00 y C4 de 0.06 a 1.00.
+- **Demostraciones del episodio:** `recordar@r` toma de la memoria episódica el significado de una
+  palabra nueva, y pesos rápidos del control imitan las demostraciones y se borran al cerrar el
+  episodio. Resultados en [6.1.2](#612-razonamiento-sobre-símbolos).
+- **Repaso también al observar** (`Cortex.observe`): lo nombrado se recodifica con el V1 actual.
+- **El almacén no escribe pseudoetiquetas duras** (`store_inferred=False`).
+- **Thinker como orquesta:** `prev_io`, `back`, `cogmap` y el juicio quedan encendidos, cada uno con
+  una compuerta por consigna que nace cerrada. Se basa en Miller y Cohen 2001, PBWM de O'Reilly y
+  Frank 2006 y CompoNet de 2024. Cada compuerta se abre solo cuando el mecanismo explica errores
+  que la consigna no explica sin él; con todas cerradas, la red es idéntica a la red sin
+  mecanismos. Incluye el mantenimiento por dependencias, como en Doyle 1979: cada afirmación guarda
+  las consultas que la sostienen y se retira si alguna cambia.
+- **Almacén con cuota pareja por clase y reconsolidación por causa común:** `encoding="balanced"`
+  más `reassign`, según CBRS de Chrysakis y Moens 2020 y Gershman et al. 2017.
+- **Una sola configuración del Thinker**, la de `Thinker()`, con memoria, habla interna y juicio
+  por defecto; ver [6.1.11](#6111-estabilización-de-la-línea-de-base).
+- **`SymbolReliability`**, fiabilidad por símbolo en la suma con imágenes, y **`Cortex._calibrate`**,
+  votos pesados por fiabilidad.
+
+**Auditoría de la línea de base (main 58ddf63).** La pregunta fue si el diagrama en bloques de la
+red corresponde, en esencia, al cerebro humano. No corresponde.
+
+- **Origen de los mecanismos.** De los 37 mecanismos encendidos por defecto:
+  - 4 son biológicos con respaldo, y ninguno sin reservas;
+  - 10 son análogos funcionales: resuelven el problema del cerebro con otro método;
+  - 16 son algoritmos de ingeniería sin correlato: mantenimiento de dependencias (Doyle 1979),
+    Dawid-Skene, árbitro, búsqueda en heap, reglas de crédito simbólicas;
+  - 7 se agregaron para pasar una prueba concreta.
+- **Razonamiento.** Todo el que funciona sale de esos 23 mecanismos de ingeniería o de prueba.
+- **Código.** El 74 % del núcleo es maquinaria especializada y el 26 % es sustrato genérico.
+  Solo `thinker.py` supera a todo el sustrato junto. En el cerebro la proporción es la inversa.
+- **«Red única».** No es un solo objeto: cada experimento une las piezas por su cuenta.
+- **Falta lo esencial:** microcircuito repetido con recurrencia, tálamo, ganglios basales como
+  compuerta, cerebelo, dendritas activas, tipos de inhibición y tiempo interno.
+- **Inversión.** La red aprende creando neuronas, cuando la corteza adulta no crea neuronas: cambia
+  sinapsis.
+
+Conclusión: la línea de base es un programa con partes que aprenden, no un cerebro. Agregar una
+caja por cada falla lleva a una colección de soluciones, no a un principio.
+
+### 4.3 Motor Rust y corte de comparabilidad
+
+**Desde el corte a Rust del núcleo de dendritas (`agent/corte-rust`), los resultados de dendritas
+no son bit a bit comparables con los anteriores.** Cambiaron tres cosas a la vez, en un solo corte:
+
+| | Antes | Desde el corte |
+|---|---|---|
+| Motor | C | Rust (`nucleo/`), misma API C y mismo struct |
+| Punto flotante | `-ffast-math` | IEEE estricto, sin contracción a FMA |
+| Azar | xorshift secuencial | Philox4x32-10 por contador |
+
+Motivos:
+
+- **Reproducibilidad.** Con `-ffast-math` gcc reordena las operaciones a su criterio, y ningún
+  otro compilador ni otra combinación de banderas da lo mismo. El test lo confirma: el comparador
+  encuentra diferencias entre el C fast-math y el C estricto.
+- **GPU.** Con el contador, cada número depende solo de la semilla, la presentación, el paso, la
+  capa y la neurona, y no del orden de las llamadas. Así una GPU puede dar exactamente lo mismo que
+  la CPU. Philox es el generador de cuRAND y de JAX.
+
+Verificación:
+
+- El C quedó congelado como referencia de test en `nucleo/ref/` (main 25e1c64, `_core.c`
+  9e5d4bd). Hay dos versiones: la original con xorshift y la derivada con Philox.
+- En cada llamada, el Rust y el C dan lo mismo bit a bit, con los dos azares: 86 tests y un
+  control negativo. Se corre con `python nucleo/sync.py`.
+- Lo único inseguro del cálculo es la columna de plasticidad: entró porque ganó 19 % de CPU,
+  según la regla fijada antes de medir (`results/rust_nucleo/regla_unsafe.json`).
+- Control de la tarea con el motor nuevo: XOR con 3 capas, meseta K 16, ganancia normalizada y
+  T 400. Antes del corte resolvía 3 de 5 semillas, con media 84.4 %; con Rust y Philox resuelve
+  4 de 5, con media 94.9 %, dentro del criterio fijado de 2 a 4
+  (`results/corte_rust/xor_t400_resumen.json`).
+
+Costo: con el mismo azar, el Rust y el C están a la par. Philox cuesta más que el xorshift: entre
+−1 y +33 % de tiempo contra el C fast-math, y el peor caso es el ruido por neurona.
+
+Compilación: `bioelastic/dendritas/net.py` compila `nucleo/` con cargo. Si no hay cargo ni la
+biblioteca, falla con un mensaje claro.
+
+Cambio en los tests: `test_plasticity_sign` pasó a ser estadístico, sobre 40 semillas. Hubo un
+desvío del criterio fijado; está en el registro de resultados negativos y en
+`results/corte_rust/criterios.json`.
+
+## 5. Métodos
+
+### 5.1 Batería de estabilidad
+
+`experiments/exp_estabilidad.py` corre la red por defecto en todas las áreas, con 5 semillas y
+siempre en validación. Tiene dos modos: `rapido`, de unos 91 minutos, que se corre antes de cada
+fusión, y `completo`. Los criterios están en `experiments/estabilidad_criterios.json` y fijan tres
+cosas por prueba: un piso que tiene que pasar cada semilla, un desvío máximo entre semillas y un
+deterioro máximo. Los pisos miden colapso de semillas, no la distancia con la referencia humana.
+El inventario de las 30 pruebas está en `experiments/estabilidad_inventario.json`. Los criterios
+se aprobaron el 2026-12-08 sobre la línea de base e4d47b2, en modo rápido y con 5 semillas.
+
+### 5.2 Regla de comparación
+
+`exp_estabilidad.py comparar` compara dos commits prueba por prueba. Para cada métrica calcula la
+diferencia pareada por semilla en el sentido de «peor» y la contrasta con el ruido, que es el
+desvío entre semillas de la línea de base A. Una prueba empeora si:
+
+- la caída media pareada supera k veces ese desvío, con un piso numérico para las pruebas
+  deterministas, cuyo ruido es 0; o
+- alguna semilla que en A pasa su piso de estabilidad en B no lo pasa.
+
+El ruido es el desvío de A y no el mayor de los dos desvíos: una semilla que colapsa en B inflaba
+su propio ruido y escondía el colapso. Hasta ceb9208 se usaba el mayor de los dos. La regla del
+piso por semilla se agregó al medir `juicio_falla`: la reversión de la semilla 0 pasaba de 1.3 a
+7.3 errores, sobre el piso de 6, y la caída media no superaba el desvío porque esa misma semilla
+inflaba el desvío de la ablación.
+
+### 5.3 Repetición con 20 semillas en pruebas cortas
+
+Antes de borrar un mecanismo por ablación, si la prueba cambia con el parche y cuesta menos de medio
+minuto por semilla, la misma regla se repite con 20 semillas, de la 0 a la 19.
+
+### 5.4 Preinscripción de criterios
+
+- Todo criterio de éxito o de fracaso se fija y se commitea antes de medir: el JSON de criterios
+  de cada experimento está en `experiments/` o en `results/<experimento>/`.
+- Todo desvío del protocolo fijado se registra con su causa, en el JSON de criterios y en el
+  registro de resultados negativos.
+- No entra ningún mecanismo nuevo sin dos cosas fijadas antes de implementarlo: un criterio de
+  abandono y un benchmark externo con cifra publicada o línea base local con los mismos datos.
+- **Hardware o arquitectura.** Una capacidad solo se da por «limitada por el hardware» si su
+  curva de escalado, exactitud contra neuronas y datos en 3 escalas o más, sigue subiendo. Si se
+  aplana, el límite es de diseño y hay que corregirlo.
+
+### 5.5 Semillas piloto, de selección y de medición
+
+- En el mundo digital, los pilotos usan semillas desde la 100 y la medición final usa las semillas
+  0 a 4 (`results/mundo/criterios_fase3.json`).
+- En la línea de base, la configuración se elige en validación con unas semillas y se mide una sola
+  vez en test con otras: por ejemplo, Split por clases en test con las semillas 3 a 5, la
+  validación de votos calibrados con las semillas 10 a 14, y en L3 la elección con s4 y s1 y la
+  decisión con s0, s2 y s3.
+- Validación separada del test, con 3 semillas como mínimo.
+
+### 5.6 Reglas de trabajo
+
+- La red es una sola y todo va encendido.
+- Cada bloque termina en un cambio por defecto o en borrar el mecanismo.
+- Antes de cada cambio, leer los originales.
+- Fijar el criterio antes de medir.
+- Un proceso pesado a la vez, porque la máquina tiene 2 CPU. Todo se corre con
+  `OMP_NUM_THREADS=1`; las corridas largas se reanudan con `--skip-existing`.
+- Compuerta de integración: con todo encendido, la red rinde al menos lo mismo que con cada
+  mecanismo solo, y el arbitraje elige solo. Elegir mecanismos a mano según la tarea no vale. El
+  mecanismo que no pasa la compuerta se saca.
+- Las líneas se prueban por separado antes de integrarlas: núcleo de aprendizaje continuo,
+  sistema cognitivo e integración entre percepción y razonamiento.
+
+### 5.7 Criterios de abandono de la línea de base
+
+- C: si con ancho creciente por nivel y aprendizaje de invariancia por continuidad temporal la
+  sonda del nivel 2 no supera a la del 1, la pila de áreas hacia adelante es el diseño
+  equivocado y se reemplaza.
+- F: si a escala reducida no supera a un modelo de n-gramas con los mismos datos, el mecanismo
+  de secuencias es el equivocado.
+- G: si al pasar la memoria de trabajo a neuronas se pierde el razonamiento ya logrado, el
+  Thinker es un programa con control aprendido y no una red.
+
+## 6. Resultados por componente
 
 ![resultados v0.3](results/v03.png)
 
-### Percepción (3 semillas, una sola pasada online)
+### 6.1 Línea de base: percepción y razonamiento
+
+#### 6.1.1 Percepción
+
+Tres semillas, una sola pasada online.
 
 | Test 10k | 1 nivel | 2 niveles | 3 niveles | CNN con backprop, misma pasada |
 |---|---|---|---|---|
-| MNIST | 96.9 ± 0.1 % | 98.9 ± 0.1 % | **99.0 ± 0.1 %** | 98.5 % (la mejor de 2) |
-| Fashion-MNIST | 82.4 ± 0.3 % | **89.5 ± 0.4 %** | 89.4 ± 0.4 % | 88.3 % (la mejor de 2) |
+| MNIST | 96.9 ± 0.1 % | 98.9 ± 0.1 % | **99.0 ± 0.1 %** | 98.5 %, la mejor de 2 |
+| Fashion-MNIST | 82.4 ± 0.3 % | **89.5 ± 0.4 %** | 89.4 ± 0.4 % | 88.3 %, la mejor de 2 |
 
-Robustez con perturbaciones que la red nunca vio. En Fashion-MNIST, 2 niveles contra las dos CNN
-(1 y 2 capas convolucionales):
+Robustez con perturbaciones que la red nunca vio. En Fashion-MNIST, 2 niveles contra las dos CNN,
+de 1 y 2 capas convolucionales:
 
 | Perturbación | BioElastic | CNN de 1 capa | CNN de 2 capas |
 |---|---|---|---|
@@ -494,10 +520,12 @@ Robustez con perturbaciones que la red nunca vio. En Fashion-MNIST, 2 niveles co
 | Oclusión | **84.0 %** | 77.4 % | 72.8 % |
 | Desplazamiento de 3 px | 51.1 % | 46.9 % | **56.0 %** |
 
-En MNIST, con 3 niveles y contra la mejor CNN, la red gana en ruido (98.4 % contra 97.1 %) y en
-oclusión (84.9 % contra 81.1 %). El desplazamiento la deja pareja con las CNN.
+En MNIST, con 3 niveles y contra la mejor CNN, la red gana en ruido, 98.4 % contra 97.1 %, y en
+oclusión, 84.9 % contra 81.1 %. El desplazamiento la deja pareja con las CNN.
 
-### Razonamiento sobre símbolos (Thinker, símbolos perfectos, 3–5 semillas)
+#### 6.1.2 Razonamiento sobre símbolos
+
+Thinker con símbolos perfectos, de 3 a 5 semillas.
 
 | Prueba | Resultado | Azar |
 |---|---|---|
@@ -507,7 +535,38 @@ oclusión (84.9 % contra 81.1 %). El desplazamiento la deja pareja con las CNN.
 | Composición de 5 a 8 saltos, con 16 distractores y 8 ruidos, vocabulario de 256 | 100 % | — |
 | Suma decimal con acarreo aprendida desde cero (12 000 episodios), 8 dígitos exacta | 94.2 % (74.2–100 %) | ~0 % |
 
-### Aprendizaje continuo (flujo no estacionario de 200 000 pasos, 3 semillas)
+**Instrucciones con pocos ejemplos** (Lake y Baroni 2023), con las demostraciones del episodio
+(`recordar@r` y pesos rápidos), 3 semillas y 300 episodios de meta-entrenamiento:
+
+- en el episodio de las personas, tocado una vez, da 0.80 ± 0.08; las personas dan 0.807 y MLC
+  muestreando 0.824, según el README de brendenlake/MLC @ 34837cc; el Thinker anterior daba 0.00;
+- en validación, sobre episodios nuevos, da 0.587 ± 0.036;
+- el patrón de errores no es humano: 0 de 6 errores son uno a uno, contra 24.4 % en las personas
+  y 56.3 % en MLC; los errores son de largo y de «surround».
+
+**Thinker como orquesta**, medido al encender las compuertas por consigna:
+
+- En orden inverso, cada mecanismo solo da idéntico a la base: desaparecen los choques, como
+  `prev_io` C1 0.23 y `back` C1 0.02.
+- Batería del Thinker: reversión serial 4.0 errores, transitiva 5 0.50 y transitiva 7 0.961,
+  sin la caída que daba el juicio sin compuerta.
+- En lo serial (P1), la franja de `prev_io` se abre en las 3 semillas. Antes, en la producción
+  libre, sin maestro, cada paso decía «sin respuesta previa», y la validación caía a 0.048 /
+  0.114 / 0.054. Ahora la respuesta previa es una copia eferente con el veredicto propio, y da
+  0.443 / 0.647 / 0.455. MLC queda igual: 0.600 / 0.607 / 0.560.
+- La repetición sigue hasta que el control elige el camino con p ≥ 1 − ε, no apenas por argmax. Los
+  episodios no se borran: se reevalúan cuando cambia el modelo, como en Mattar y Daw 2018. Además,
+  una contradicción consistente reconsolida el conocimiento. Con todo encendido, mezclada, bloques
+  e inverso dan 1.00 con las semillas 0-2. En inverso, las semillas 3-5 quedan en ≥ 0.90, salvo C4
+  de la semilla 3, en 0.81; antes había casos en 0.00. La batería no cambia.
+- Con el mantenimiento por dependencias, un error explicado por estrategia se vuelve a explicar
+  cuando cambian sus premisas. Inverso, semillas 0-5: 1.00 en todo; antes, C4 de la semilla 3 daba
+  0.81. Bloques y mezclada: 1.00. La batería es idéntica.
+- `modulators` y `task_sets` se borraron del código por la regla «encendido o borrado».
+
+#### 6.1.3 Aprendizaje continuo
+
+Flujo no estacionario de 200 000 pasos, 3 semillas.
 
 | Modelo | Exactitud final | Olvido |
 |---|---|---|
@@ -517,15 +576,15 @@ oclusión (84.9 % contra 81.1 %). El desplazamiento la deja pareja con las CNN.
 | kNN + buffer | 61.3 ± 1.9 % | 49.4 ± 0.9 % |
 
 SLDA olvida menos pero aprende menos. Sin neurogénesis, la exactitud final cae a entre 31 % y 57 %
-(flujo a escala 0.1): la plasticidad depende de crear neuronas.
+con el flujo a escala 0.1: la plasticidad depende de crear neuronas.
 
-**Clases parecidas (ronda continuo 2, 3 semillas).** Se entrenan primero unas prendas (C) y
-después otras (D). Con la huella episódica, el repaso dirigido a la clase que más compite y la
-separación al reclutar, el resultado sobre todas las clases sube de 0.651 a **0.776**, a la par de
-ER-ACE con los mismos bytes (0.784). El pulóver, que antes se olvidaba por completo (~0.01), queda
-en 0.42.
+**Clases parecidas**, ronda continuo 2, 3 semillas. Se entrenan primero unas prendas, C, y después
+otras, D. Con la huella episódica, el repaso dirigido a la clase que más compite y la separación al
+reclutar, el resultado sobre todas las clases sube de 0.651 a **0.776**, a la par de ER-ACE con los
+mismos bytes, 0.784. El pulóver, que antes se olvidaba por completo (~0.01), queda en 0.42.
 
-**Split por clases, una pasada** (test, semillas 3–5; ER y ER-ACE corridos acá con los mismos bytes):
+**Split por clases, una pasada**, test, semillas 3–5; ER y ER-ACE corridos en este repositorio con
+los mismos bytes:
 
 | | c2 | c2 + `ace` | ER-ACE | ER |
 |---|---|---|---|---|
@@ -538,8 +597,8 @@ Por qué perdía en Split-Fashion:
 
 - **No es capacidad.** Con 1 000 a 8 000 neuronas da 0.805, 0.809, 0.805 y 0.799, contra 0.84 de
   ER-ACE en todas. Los desalojos caen 5 veces sin que se mueva la exactitud.
-- **No es el aprendiz.** Con las mismas imágenes mezcladas llega a 0.883, por encima de ER-ACE
-  (0.855). La secuencia le cuesta 7.4 puntos; a ER-ACE, 1.2.
+- **No es el aprendiz.** Con las mismas imágenes mezcladas llega a 0.883, por encima de ER-ACE,
+  0.855. La secuencia le cuesta 7.4 puntos; a ER-ACE, 1.2.
 - **Es la lectura lenta, que se inclina hacia lo reciente.** Los rasgos de V1 no derivan: la sonda
   da 0.852 al aprender y 0.847 al final. La lectura sobre esos rasgos cae de 0.967 a 0.717, y el
   82 % de sus errores va a clases más nuevas.
@@ -548,20 +607,36 @@ Por qué perdía en Split-Fashion:
 clases presentes. Es la versión local de la entropía cruzada enmascarada de ER-ACE. Se eligió en
 validación y se midió una sola vez en test.
 
-### Aprender a aprender (Thinker, 3 semillas)
+**Almacén con cuota pareja por clase y reconsolidación por causa común.** Lo primero que se
+aprende ya no queda con 4 veces menos episodios. Si una clase recibe con sostenimiento otro
+nombre, sus episodios se reconsolidan al nombre nuevo. Test, semillas 3-5, frente a la
+codificación anterior:
 
-**Regresión conocida.** Todo lo de esta sección se midió con la compuerta de la memoria de trabajo
-(`gate`) y `prev_io` encendidos, un perfil que existió hasta 2580101. La red única (`Thinker()`)
-no tiene compuerta: los dos objetos llegan juntos al foco, EMITIR sólo responde con un ítem y la
+- chainF viejo 0.773 contra 0.517, ER-ACE 0.790;
+- cambio de etiqueta 0.883 contra 0.747;
+- renombre 0.627 contra 0.460;
+- CD 0.826 contra 0.814;
+- Split-MNIST y Split-Fashion idénticos, 0.972 y 0.846.
+
+Abierto: el umbral del veredicto es fijo. Hay un falso positivo en CD y en la semilla 5 el
+renombre da 0.07.
+
+#### 6.1.4 Aprender a aprender
+
+Thinker, 3 semillas.
+
+**Regresión conocida.** Todo lo de esta sección se midió con la compuerta de la memoria de trabajo,
+`gate`, y `prev_io` encendidos, un perfil que existió hasta 2580101. La red única, `Thinker()`,
+no tiene compuerta: los dos objetos llegan juntos al foco, EMITIR solo responde con un ítem y la
 única forma de elegir es DECIR sobre el par, que consolida a la segunda vez. En un problema nuevo
-el ensayo 2 no puede acertar: Harlow con símbolos da **0.0** desde 2580101 (bisección:
-`results/poda/harlow_biseccion.json`). Encender la compuerta en la red única lo recupera (0.70 /
-0.64) pero rompe la transitiva de 7 (0.978 → 0.436), así que la compuerta se borró en la poda. La
-guarda `harlow` de la batería completa vigila la regresión. Aprender a aprender queda para la red
-nueva por la vía biológica (dinámica recurrente entrenada por dopamina, Wang et al. 2018).
+el ensayo 2 no puede acertar: Harlow con símbolos da **0.0** desde 2580101, según la bisección de
+`results/poda/harlow_biseccion.json`. Encender la compuerta en la red única lo recupera, 0.70 /
+0.64, pero rompe la transitiva de 7, de 0.978 a 0.436, así que la compuerta se borró en la poda.
+La guarda `harlow` de la batería completa vigila la regresión. Aprender a aprender queda para la
+red nueva por la vía biológica: dinámica recurrente entrenada por dopamina, Wang et al. 2018.
 
 Problemas al estilo Harlow: en cada uno aparecen 2 objetos nunca vistos, uno premiado, 6 ensayos.
-El Thinker no ve el resultado como percepción: sólo recibe, como parte de su estado, cuál fue su
+El Thinker no ve el resultado como percepción: solo recibe, como parte de su estado, cuál fue su
 última respuesta y si fue premiada (`prev_io`). Después de entrenar, **se congelan los pesos** y se
 mide en problemas nuevos.
 
@@ -570,23 +645,25 @@ mide en problemas nuevos.
 | Acierto en el ensayo 2, pesos congelados | 0.52 ± 0.03 | 0.90 ± 0.07 | 1.00 ± 0.00 | 0.82 ± 0.13 |
 
 Con los pesos fijos resuelve problemas nuevos en un ensayo: el aprendizaje rápido ocurre en el
-estado, no en los pesos (como propone Wang et al. 2018 para la corteza prefrontal). Con 3 objetos
-acierta 0.35, 0.66 y 0.82 en los ensayos 1 a 3, el óptimo de una memoria de un ensayo (0.33, 0.67, 0.83). Una reversión nunca vista se
-corrige en un ensayo (0.83 en el ensayo siguiente). Control: si las dos señales entran por separado y no conjugadas,
-queda en azar (0.50).
+estado, no en los pesos, como propone Wang et al. 2018 para la corteza prefrontal. Con 3 objetos
+acierta 0.35, 0.66 y 0.82 en los ensayos 1 a 3, el óptimo de una memoria de un ensayo: 0.33, 0.67
+y 0.83. Una reversión nunca vista se corrige en un ensayo: 0.83 en el ensayo siguiente. Control:
+si las dos señales entran por separado y no conjugadas, queda en azar, 0.50.
 
-Mapa relacional: con la acción RETROCEDER (`back`) la relación inversa pasa de 0 % a 100 %
-(pesos congelados, también con 8 elementos y cada relación vista una sola vez).
+Mapa relacional: con la acción RETROCEDER (`back`) la relación inversa pasa de 0 % a 100 %, con
+pesos congelados, también con 8 elementos y cada relación vista una sola vez.
 
-### Reglas que no se pisan, mapa del episodio y neuromoduladores (Thinker, 3 semillas)
+#### 6.1.5 Reglas que no se pisan, mapa del episodio y neuromoduladores
 
-Cada mecanismo es una opción apagada por defecto. Pesos congelados y problemas nuevos, salvo
-aviso; configuración elegida en validación y medida una vez con otras semillas.
+Thinker, 3 semillas. Pesos congelados y problemas nuevos, salvo aviso; configuración elegida en
+validación y medida una vez con otras semillas. **Obsoleto en parte:** cuando se midió, cada
+mecanismo era una opción apagada por defecto. Desde la orquesta, `back` y `cogmap` van encendidos
+con franja por consigna, y `task_sets` y los neuromoduladores se borraron.
 
 | Prueba | Sin el mecanismo | Con el mecanismo |
 |---|---|---|
 | Volver a una regla sin consigna después de 400 problemas de otra (`task_sets`, como en Collins & Frank 2013) | 0.08 ± 0.11 | 1.00 ± 0.00 |
-| Batería C0–C6 mezclada, 12 medidas (`back`: los predecesores se ven sólo al retroceder) | `back` anterior: peor medida 0.72 (orden de 8, distancia ≥ 4) | las 12 en 1.00 |
+| Batería C0–C6 mezclada, 12 medidas (`back`: los predecesores se ven solo al retroceder) | `back` anterior: peor medida 0.72 (orden de 8, distancia ≥ 4) | las 12 en 1.00 |
 | Harlow sin ver el resultado, peor instantánea por semilla desde el problema 50 (neuromoduladores) | 0.75 ± 0.05, 4 instantáneas bajo 0.95 | 1.00 ± 0.00, ninguna |
 | Cierre de un anillo con relaciones mezcladas con preguntas (`cogmap` + neuromoduladores) | 0.67 ± 0.47 | ~~1.00 ± 0.00~~ **obsoleto**: con la red única el cierre da 0.0 con y sin `cogmap` (poda, `results/poda/anillo_cogmap_B100_s0.json`); los neuromoduladores ya se borraron |
 | Dos regímenes, estable y volátil: elige el premiado | valores a mano 0.773 ± 0.005; los 7 ajustados por perturbación 0.50 ± 0.36 | 0.828 ± 0.010 (oráculo por régimen: 0.831 ± 0.010) |
@@ -597,15 +674,15 @@ Qué explica cada mejora, según las ablaciones:
 - En Harlow, la mejora viene del horizonte de un ensayo que fija la serotonina: sin él, 0.49 ± 0.41.
   La causa de las caídas era el error de predicción de fin de episodio.
 - En el anillo, los neuromoduladores bajan la relación inversa de 1.00 a 0.82.
-- Mientras aprende (en línea, bloques 750–799), el cierre queda en 0.55 ± 0.02 en el anillo y en
+- Mientras aprende, en línea, bloques 750–799, el cierre queda en 0.55 ± 0.02 en el anillo y en
   0.76 ± 0.03 en la línea con final.
 
-### Percepción + razonamiento
+#### 6.1.6 Percepción y razonamiento juntos
 
 | Prueba | Resultado |
 |---|---|
 | Percepción entrenada aparte, Thinker aprende a sumar sobre lo percibido (3 dígitos) | 71.9 % exacta (76.1 % con crédito simbólico); con símbolos perfectos, 97.4 % |
-| L0: identidad aprendida sólo con el crédito del Thinker | pureza de la percepción 88–90 % |
+| L0: identidad aprendida solo con el crédito del Thinker | pureza de la percepción 88–90 % |
 | **L3: suma completa aprendida desde cero, todo junto** | **1.5 % exacta (0–4 %), 24 % por columna (azar: 10 %)** |
 | **Suma con imágenes, regla conocida (MNIST-addition): crédito conjunto entre lo que ve y la suma; 27 500 pares, una pasada, test, 3 semillas** | **97.4 ± 0.1 % de sumas, 98.7 ± 0.1 % por dígito** (con la red por defecto de posterior4; antes, 97.6 ± 0.2 y 98.8). Error del dígito: AUROC 0.984, ECE 0.002. Publicado, con 30 000 pares y backprop: DeepProbLog 97.2 ± 0.5, A-NeSI 97.66, DeepStochLog 97.9 (citado en la tabla 1 de A-NeSI). Queda por encima de DeepProbLog, apenas por debajo de A-NeSI y por debajo de DeepStochLog |
 | **MNIST-addition con N cifras por sumando (regla conocida, una pasada, validación)** | N = 2: **suma 95.0 % (94.6 / 94.6 / 95.9; semilla nueva 3: 95.8), dígito 98.8 %**. Antes de `credit_target` y la compuerta de evidencia: 9–12 % de sumas y ~55 % por dígito |
@@ -615,7 +692,18 @@ Qué explica cada mejora, según las ablaciones:
 | **L3 con 10 imágenes nombradas por dígito y la regla desconocida** (test, 3 semillas, 8 000 episodios) | **75.7 ± 20.9 % exacta** (87.6, 88.0 y 51.6 %); pureza de los símbolos 0.950; con 4 000 episodios, 67.6 ± 20.0 %. Con 0, 1, 3 y 5 nombradas no llega (validación: 0.2, 0.0, 6.4 y 0.4 %). En la semilla floja, la regla aprendida da 73.8 % aun con los dígitos correctos |
 | El Thinker sabe cuándo se equivoca al razonar (3 semillas) | AUROC de sus errores de cálculo 0.923 con percepción perfecta y 0.831 con percepción de 80 %; de los símbolos mal percibidos que recibe, solo 0.627. ECE calibrada 0.04 |
 
-### Saber cuándo se equivoca (`Cortex` con `metacog`, flujo continuo, 3 semillas)
+**Repaso al observar y almacén sin pseudoetiquetas duras.**
+
+- Con `Cortex.observe`, en L3 con anclas, después 2000 observadas y después crédito: 0.781 en
+  validación con 3 semillas; el control sin repaso da 0.154.
+- Con `store_inferred=False`: el crédito del razonamiento escribía en el almacén justo donde
+  contradecía a la percepción, y el repaso lo reciclaba; es el sesgo de confirmación de Arazo et
+  al. 2020. L3, regla desconocida, k = 3 anclas, flujo por defecto: validación, 0.841 de exacta
+  n = 3 con 3 semillas, antes 0.458; test, tocado una vez, 0.887, con 0.862, 0.898 y 0.902.
+
+#### 6.1.7 Saber cuándo se equivoca
+
+`Cortex` con `metacog`, flujo continuo, 3 semillas.
 
 | Medida | Escala 0.05 | Escala 0.1 |
 |---|---|---|
@@ -628,26 +716,780 @@ Qué explica cada mejora, según las ablaciones:
 - **Firma de Kepecs:** reproduce la que se midió en ratas. En los aciertos, la apuesta sube con la
   facilidad; en los errores, baja.
 - **Error contra novedad:** la confianza no distingue un error en algo conocido de uno ante algo
-  nuevo (0.52). La señal NE sí los distingue.
-- **Hipercorrección:** no tiene efecto propio. Lo que acelera la corrección (de 102.5 a 82.7 pasos)
+  nuevo, 0.52. La señal NE sí los distingue.
+- **Hipercorrección:** no tiene efecto propio. Lo que acelera la corrección, de 102.5 a 82.7 pasos,
   es aplicar más plasticidad en los errores. El control con la misma ganancia, sin ponderar por
-  confianza, da lo mismo (82.0).
+  confianza, da lo mismo, 82.0.
 
-### Rendimiento
+#### 6.1.8 Mecanismos del aprendizaje humano probados
+
+Cada mecanismo se implementó como opción del código, con tests, ≥3 semillas y ablación, y al final
+se probaron todos juntos.
+
+| Cómo aprende un humano | Fuente | Resultado |
+|---|---|---|
+| Predicción de arriba hacia abajo; sube el error residual; plasticidad por error en cada nivel | Rao & Ballard 1999 | **medido**: subir el residuo empeora (Fashion −4.4 puntos); modular la plasticidad con el error no gana al control barajado. El error de predicción sí detecta lo nuevo (AUROC 0.81 en V2) |
+| Detección del propio error por conflicto entre respuestas | Yeung, Botvinick & Cohen 2004 | **medido**: el conflicto predice el error (AUROC 0.874) |
+| Los errores cometidos con mucha confianza se corrigen más | Butterfield & Metcalfe 2001, 2006 | **medido**: sin efecto propio |
+| Incertidumbre esperada (ACh) e inesperada (NE) modulan inferencia y plasticidad | Yu & Dayan 2005 | **medido**: NE separa error de novedad (0.89) |
+| Aprender pares palabra-objeto acumulando evidencia de escenas ambiguas | Smith & Yu 2008 | **medido**: con la regla conocida liga (97.4 %); sin ancla no |
+| Etapas: "uno", "dos", "tres" y después el principio cardinal | Carey; Le Corre; Elman 1993 contra Rohde & Plaut 1999 | **medido**: contar primero los números chicos rinde peor que el orden aleatorio (pureza 0.30 contra 0.43) |
+| Dos sistemas: memoria rápida y conocimiento lento intercalado | Kumaran, Hassabis & McClelland 2016 | **medido**: con el sistema lento aprendiendo de su propio error, 0.791 contra 0.784 de ER-ACE en clases parecidas; las compuertas de recuerdo empeoran |
+| Lo que encaja en un esquema se consolida en un ensayo | Tse et al. 2007 | **medido**: asimila rápido solo con un esquema que encaja (0.81 contra 0.68 con uno inconsistente); los ítems en conflicto dañan lo viejo (−0.21) |
+| Un recuerdo consolidado solo se modifica si hay error de predicción | Sevenster, Beckers & Kindt 2013–2014 (y la replicación fallida de 2022) | **medido**: actualiza rápido sin romper vecinos, pero queda debajo de la consolidación fija (0.764 contra 0.775) |
+| Recordar enseña más que releer; el espaciado retiene mejor | Roediger & Karpicke 2006 | **medido**: sin ganancia contra el repaso pasivo con el mismo presupuesto |
+| Sueño: repaso activo y renormalización sináptica global | Klinzing, Niethard & Born 2019 | **medido y borrado**: en microfases bajaba la latencia máxima de 2 107 a 74 ms, sin mejorar la exactitud. En `agent/sueno` ninguna pieza (escalado selectivo, repaso priorizado, evocación, REM) cumplió su criterio |
+| Inferir la causa de un cambio antes de actualizar (cambió el nombre, o es algo nuevo) | Gershman et al. 2017 | **medido**: las causas latentes llevan el cambio de etiqueta de 0.118 a 0.528 y el renombre de 0.395 a 0.865, a costa de 0.04 en clases viejas parecidas |
+| Lo reactivado con error se vuelve a guardar; si es la misma causa con otro nombre, se reescribe | Nader, Schafe & LeDoux 2000; Gershman et al. 2017; Korycki & Krawczyk 2021 (RSB); Schilling 1986 | **por defecto** (almacén balanceado por clase, CBRS de Chrysakis & Moens 2020, + reconsolidación por causa común con un test de dos muestras de vecinos): validación, final, cambio de etiqueta 0.900 y renombre 0.923, contra 0.738 y 0.327 con escritura solo ante error; lo viejo de chainF 0.733 contra 0.440; Split-Fashion igual (0.849). A los 200 pasos del cambio todavía no reacciona: necesita 150 episodios por lado |
+| La dopamina entrena a la prefrontal para que sea un aprendiz rápido propio | Wang et al. 2018 | **medido**, ver [6.1.4](#614-aprender-a-aprender) |
+| Mapas cognitivos: estructura relacional reutilizable | Behrens et al. 2018 | **medido**, ver [6.1.4](#614-aprender-a-aprender) |
+| Las reglas se agrupan en conjuntos de tareas reutilizables; una causa latente decide cuál rige | Collins & Frank 2013 | **medido** como opción; con todo encendido falló y `task_sets` se borró |
+| Los neuromoduladores fijan los meta-parámetros del aprendizaje | Doya 2002 | **medido** como opción; en los dos regímenes no suma; `modulators` se borró |
+
+#### 6.1.9 Estado por escalón hacia el aprendizaje humano
+
+Nadie tiene hoy un camino demostrado hasta la inteligencia humana con aprendizaje local y online:
+es un problema abierto. Los escalones ordenan el trabajo de la línea de base por dependencias,
+miden cada uno contra un benchmark externo y fijan de antemano qué resultado obliga a cambiar el
+diseño.
+
+| Escalón | Qué tiene que lograr | Medida externa | Estado |
+|---|---|---|---|
+| A. Saber cuándo se equivoca | confianza calibrada; separar error de novedad | apuesta por confianza (ratas, Kepecs 2008); ECE ≤ 0.05; AUROC ≥ 0.85 | cumplido en el flujo continuo de `Cortex`, que no es equivalente: AUROC 0.855, 0.886 y 0.909 en tres escalas; ECE 0.010; firma de Kepecs; NE separa error de novedad (0.89). Con el protocolo equivalente de Fleming da 0.748, dentro del rango humano (0.55–0.75), donde el umbral de 0.85 no aplica. En el Thinker: AUROC 0.83 de sus errores de cálculo, 0.63 de los símbolos mal percibidos que recibe |
+| B. Símbolos anclados en lo que ve | crédito conjunto entre percepción y razonamiento | MNIST-addition (DeepProbLog: 97.2 % con 30 000 pares); después con la regla desconocida | regla conocida: 97.4 ± 0.1 % en test (3 semillas, una pasada), a la par de lo publicado. Regla desconocida: sin ancla no funciona; con 10 imágenes nombradas por dígito, 75.7 ± 20.9 % (2 de 3 semillas ≥ 80 %) |
+| C. Abstracción por niveles | que cada nivel aporte; invariancia | CIFAR-10 contra Hebb local publicado (SoftHebb: 80.3 %, con otro protocolo); sonda por nivel; desplazamientos | criterio de abandono **no cumplido** en el régimen válido. Con todo el presupuesto de una pasada, el backprop sí gana con la segunda capa (Fashion +1.1, CIFAR-10 +4.5 puntos); el V2 de la red queda 2.7 puntos debajo de V1 en Fashion (1 semilla), y la ridge fuera de línea da lo mismo (−3.0). Ningún objetivo local probado le da información propia: ancho, decorrelación, residuo, traza, CLAPP, WTA blando. Siguiente prueba aprobada: un área recurrente de atención en lugar de V2/V3, sin resultado registrado. La línea de la profundidad sigue en la neurona de dos compartimentos, [6.3](#63-neurona-de-dos-compartimentos) |
+| D. Memoria sin interferencia | actualizar o crear según la causa inferida | Split-MNIST y Split-Fashion incremental por clases; ER-ACE con los mismos bytes | Split-MNIST: 97.0 %, por encima de ER-ACE (95.0). Split-Fashion: 83.3 % con `ace`, 1 punto debajo de ER-ACE (84.3), y olvida más (0.152 contra 0.092). La causa es el sesgo de la lectura lenta, no la capacidad (curva plana de 1 000 a 8 000 neuronas) |
+| E. Razonamiento composicional | generalizar a combinaciones nuevas | SCAN, bAbI; datos de personas de Lake y Baroni 2023 | medido, falla: SCAN 0 %, MLC 0 %, bAbI 52.8 % de error. Modo serial: aprende el léxico y a decir FIN; en una gramática de juguete propia generaliza a comandos nuevos (84.8 ± 2.6 %), en SCAN al 1 % todavía no (0–10 % en validación, 1 semilla). **Obsoleto en parte:** cuando se midió, `serial` era una opción apagada; hoy está encendido por defecto y MLC con demostraciones da 0.80 ± 0.08 en el episodio de las personas |
+| F. Lenguaje | predecir y componer sobre secuencias | BabyLM (10 M de palabras, escala de un niño) a escala reducida | medido en 0.2, 0.6 y 1.8 MB: la red queda 1.7–1.9 bits/byte por encima de un n-grama con los mismos datos en las tres escalas. Ya en 0.2 MB, sin llegar al tope de neuronas (18 857 de 30 000), la brecha es 1.84, y de 0.6 a 1.8 MB no mejora (tope alcanzado). Con el tope triple la curva sigue bajando, 3.972, 3.652 y 3.453 bits por byte, y la brecha con KN queda en 1.568 en 1,8 MB: **el criterio F no se cumple** |
+| G. Razonar con neuronas | memoria de trabajo y ligadura en neuronas de spikes, no en estructuras programadas | las pruebas de E, sin pérdida | sin empezar |
+| H. Actuar y explorar | elegir qué mirar y qué preguntar; metas propias | pruebas de cognición animal (igual/distinto, inferencia transitiva, Harlow); BabyAI | las pruebas animales ya se miden en la batería, ver la [comparación](#9-comparación-con-referencias-publicadas); el mecanismo de actuar y explorar, sin empezar |
+
+#### 6.1.10 Rendimiento, escala y costo
 
 El índice invertido exacto de la capa dispersa es idéntico bit a bit a la pasada densa y da entre
 1.2 y 3 veces más velocidad. Una imagen con 2 niveles tarda ~4 ms en un núcleo de Python/NumPy.
 
-## Comparación con referencias publicadas
+| | Cerebro humano | Transformer abierto de referencia | Esta red |
+|---|---|---|---|
+| Unidades | 86 mil millones de neuronas (16 mil millones en la corteza) | Llama 3.1 405B: 126 capas × 16 384 de ancho | 10 millones instanciadas: memoria medida, 3.2 GB de RSS (`results/scaling.csv`) |
+| Conexiones | ~1.5 × 10¹⁴ sinapsis en la neocorteza | 4.05 × 10¹¹ parámetros | 3.2 × 10⁸ sinapsis instanciadas (medido) |
+| Organización | 180 áreas por hemisferio, 6 láminas, ~10 niveles en la jerarquía visual | capas idénticas en serie | áreas apilables; probado hasta 3 sensoriales + asociación + Thinker |
+
+Cada neurona guarda a lo sumo `fan_in` sinapsis y las columnas son independientes. El costo por
+sinapsis es constante, 2.8–3.0 ns, de 100 mil a 10 millones de neuronas, con la máquina libre
+(`python experiments/exp_scaling.py 10000000`). Con la máquina cargada por otros procesos
+subió a 5.5–7.4 ns.
+
+- **Medido:** la memoria y el RSS de la lámina entera, y el tiempo sobre una muestra de hasta
+  2 000 columnas.
+- **Extrapolado:** el tiempo del paso completo, como costo por columna × columnas.
+
+![escala](results/scaling.png)
+
+| Escala | Neuronas | Sinapsis | Memoria | Núcleo-segundos por paso |
+|---|---|---|---|---|
+| 10⁻⁴ | 1.6 M | 11.2 mil M | 89.6 GB | 31 |
+| 10⁻² | 160 M | 1.12 × 10¹² | 8.96 TB | 3 120 |
+| **1 (corteza humana)** | **16 mil M** | **1.12 × 10¹⁴** | **896 TB** | **312 000** |
+
+Igualar la cantidad no iguala la capacidad. Lo que mide la profundidad útil de esta red son los
+resultados de esta sección, no la tabla.
+
+#### 6.1.11 Estabilización de la línea de base
+
+**Medición inicial con la batería**, sobre e4d47b2, con 5 semillas:
+
+- **Estable:** Fashion 0.885 ± 0.003, CD 0.836 ± 0.006, chainF 0.772 ± 0.021, la matriz del
+  Thinker en 1.00, mini-SCAN 0.989 y texto 3.775 ± 0.016 bits por byte.
+- **No estable:**
+  - suma con 3000 pares: 0.930 / 0.946 / 0.449 / 0.351 / 0.474. Era una regresión: la versión del
+    26 de noviembre daba entre 0.93 y 0.95;
+  - L3 con 3 anclas: 0.79 / 0.58 / 0.80 / 0.79 / 0.40, resuelto abajo;
+  - P1: 0.64 / 0.36 / 0.32 / 0.16 / 0.16;
+  - MLC: la semilla 0 da 0.463;
+  - transitiva 6: 0.33 / 0.33 / 0 / 0 / 0.67.
+- **Hallazgo:** la configuración del Thinker no era la misma en todas las pruebas; se unificó.
+
+**Suma con 3000 pares: regresión resuelta** (`agent/estabilidad2-suma`). La bisección con la
+semilla 3, sobre los primeros padres desde 28f7876, encontró el commit dbeddd5 (posterior4).
+Causa, con prueba causal sobre e4d47b2 y 5 semillas: `credit_target` con gamma < 1. En N=1,
+mientras la compuerta global tiene gamma bajo, la creencia acumula q − p^g/Z, casi sin el término
+que la frena, y el código se compromete en el atajo d±1. Sin `credit_target`, las 5 semillas dan
+entre 0.954 y 0.963. Sin `evidence_min` siguen cayendo, a 0.30-0.90. El arreglo es
+`SymbolReliability`, de posterior5 d847460: una fiabilidad por símbolo, calibrada con Dawid-Skene
+en línea, en lugar de la compuerta global. Es la variante por defecto
+(`exp_mnist_addition.DEFECTO`) y la usa la batería. En validación con N=4 sale de la meseta en los
+ejemplos 500 / 500 / 750, antes entre 1 500 y 10 000. Resultados en la batería:
+
+- suma 0.953 / 0.957 / 0.947 / 0.951 / 0.961 y dígito 0.973-0.980: la prueba pasa a estable;
+- el resto de la batería, idéntico semilla por semilla.
+
+Falta la guarda de N=2, que es la que arregló dbeddd5, y N=15; se miden en el modo completo.
+
+**Thinker unificado** (`agent/estabilidad2`). Hay una sola configuración, la de `Thinker()`. La
+usan todas las pruebas: la batería, la composición, la matriz, la batería animal, `exp_external` y
+`exp_metalearning`. Se borraron `UNICA`, `SERIAL`, la base de `make_thinker`, «aprender a
+aprender» y el perfil R3. Ninguna de las tres configuraciones anteriores servía para todo:
+
+- `{}`, sin memoria, no corre la composición, porque el modo serial necesita memoria.
+- Con `memory` y `judge`, la matriz da 0 en C2 y C4, porque les falta HABLAR.
+- Con las tres opciones, la composición se rompía con un error en `_align_answer`.
+
+Arreglos en el Thinker, cada uno con su causa medida:
+
+- **EMITIR solo con un ítem en el foco.** Con dos ítems emitía el primero de la pregunta, un
+  atajo de posición. Sin este arreglo, transitiva_7 daba 0.22-0.81.
+- **HABLAR no está disponible sobre el ancla serial.**
+- **Cuando el error es del juicio en la situación planteada, el control va al juicio.** Antes la
+  reversión quedaba trabada: más de 300 ensayos con DECIR, a 0 de 20 aciertos.
+- **COPIAR y SEGUIR solo cuando hay recuerdo.** Sin recuerdo son pasos vacíos, como RETROCEDER sin
+  mapa.
+
+Batería contra e4d47b2:
+
+- Composición idéntica semilla por semilla.
+- Matriz en 1.00, en inverso y en mezclada, en las semillas 0-9.
+- L3 idéntica, porque usa ChainRule y no el Thinker.
+- Batería del Thinker, la primera medición de la red completa:
+  - transitiva_7 da 0.857 / 0.895 / 0.981 / 0.924 / 0.938;
+  - la reversión da 6.7 / 5.0 / 2.0 / 4.7 / 3.3 errores;
+  - quedan bajo el piso transitiva_7 en s0 y s1 y la reversión en s0.
+
+Los pisos anteriores se habían fijado sobre un Thinker sin memoria, que solo podía DECIR. Causa
+medida del resto: en las elecciones, el control explora HABLAR-DECIR, es decir, decir lo que el
+conocimiento dice del ítem elegido. Esos errores reescriben el conocimiento de ítems sueltos, y la
+búsqueda, guiada por la política, refuerza ese camino.
+
+**Tareas de elección** (`agent/estabilidad3`). Con la red completa, en una elección «A o B» el
+control puede responder de varias maneras. Cinco reglas de crédito en el Thinker, cada una con su
+causa medida (`experiments/diag_eleccion.py`; `Thinker(ablate=...)` apaga cada una solo para la
+prueba causal):
+
+- **cerrar**: la franja del juicio se cierra si la contingencia de todos los ensayos refuta que el
+  objetivo sea función de su estado. En la transitiva de 7, la fase 1, solo FG, la abría para siempre.
+- **juicio_falla**: si juzgó, falló y el conocimiento del contenido ya daba el objetivo, el modelo
+  interno registra la falla del juicio en ese estado.
+- **horizonte**: fuera de lo serial, TD con horizonte de una respuesta; la traza de elegibilidad
+  cruzaba ensayos y un acierto reforzaba las elecciones equivocadas de antes.
+- **sustituir**: un error guardado para repetir se borra si la misma situación vuelve con otro objetivo.
+- **seguir**: si la misma situación ya tuvo un error explicado con otro objetivo, porque el mundo
+  cambió, el camino se enseña hasta que el control lo siga con 1 − ε; los demás errores, un paso.
+
+| Red | transitiva_7 s0-s4 | reversión s0-s4 (máx. s0-s9) |
+|---|---|---|
+| main 40b995b | 0.857 / 0.895 / 0.981 / 0.924 / 0.938 | 6.7 / 5.0 / 2.0 / 4.7 / 3.3 (9.33) |
+| con las cinco | 0.986 / 0.986 / 1.000 / 0.976 / 0.967 | 1.3 / 1.7 / 3.3 / 1.7 / 2.7 (3.33) |
+
+Sin cerrar, transitiva_7 cae a 0.805; sin juicio_falla, la reversión a 7.3; sin horizonte, 0.857 y
+5.33; sin sustituir, 6.0; sin seguir, 6.0 (7.67 en s0-s9). Probadas y descartadas: la confianza de la
+cadena, que rompe la matriz en inverso; la contingencia dentro de `_probe_judge`, que con «cerrar»
+sobra y rompía la matriz; y «seguir» en todo error explicado, con el que las cadenas caen a 0.0.
+
+Batería rápida contra 5a08bb0, mismo código que 40b995b fuera de diag_l3: todo idéntico semilla por
+semilla salvo la batería del Thinker, que mejora. thinker_bateria sigue sin ser estable por el desvío
+de transitiva_6, 0.45 contra 0.43 en main: son pruebas congeladas sobre pares nunca vistos y la red
+no tiene un valor ordinal por ítem.
+
+Las pruebas unitarias que aíslan un mecanismo declaran la ablación con `SOLO`. Con la red completa
+ya pasan: la transitiva con distancias no vistas con HABLAR disponible («juicio_falla»), la marca y
+captura de objetivos episódicos (regla «eco»), el crédito de EMITIR tras HABLAR con el juicio
+disponible (regla «en_curso»), el crédito perceptivo de una ranura —con 4 pasadas de
+entrenamiento; con 3 quedaban 21 de 100 contenidos sin establecer— y la repetición por ganancia,
+con x = 12; con x = 10, f(f(x)) = x y el eco lo explica. Sigue abierto el acarreo en registros
+(`test_carry...`, `test_one_register...` y la suma decimal con oráculo): con la red completa da 0.0
+con 50 cifras, también en main; el control usa HABLAR y EMITIR, que no escriben conocimiento.
+
+**L3 con 3 anclas: la regla absorbía una permutación** (`agent/estabilidad4`). Con la regla
+desconocida, cualquier permutación de los símbolos explica igual las sumas: solo los nombres de las
+anclas la rompen. Medido con `experiments/diag_l3_p1.py`, validación, 3000 episodios:
+
+- **La percepción no está trabada por sí sola.** Con las mismas 3 anclas y el crédito de la regla
+  conocida, s4 separa el 4 y el 5, 0.48 y 0.11 al empezar, a 0.98 y 1.00 en 500 episodios. s1
+  separa el 5 en 250. Con el crédito oráculo, la exacta da 0.864 en s4 y 0.866 en s1.
+- **La regla junta sus cuentas cuando la percepción acierta 0.5-0.6.** Absorbe la confusión del
+  principio como una permutación parcial: en s4, 4↔9; al empezar, el 4 se veía como 9 el 42 % de
+  las veces. Esa permutación contradice a los nombres, el crédito la devuelve a la percepción y el
+  4 queda partido entre los dos símbolos, 0.44 / 0.54.
+- **El arreglo:** `ChainRule` con su compuerta, `gate`, que ya existía apagada, y olvido,
+  `half_life`, ahora por defecto con gate = 3 y half_life = 3000. La regla aprende sobre todo de lo
+  que la percepción ve con certeza, que es lo que las anclas fijaron. Lo de la etapa temprana se
+  suelta.
+
+| ChainRule (elegido en s4 y s1) | s4 | s1 |
+|---|---|---|
+| sin compuerta ni olvido (antes) | 0.400 | 0.580 |
+| half_life = 1000 | 0.566 | 0.544 |
+| gate = 3 | 0.758 | 0.668 |
+| gate = 3, half_life = 1000 / 500 | 0.446 / 0.430 | 0.774 / 0.772 |
+| gate = 6 | 0.360 | 0.402 |
+| **gate = 3, half_life = 3000** | **0.756** | **0.764** |
+
+Con olvido corto, s4 se queda en el intercambio. La decisión se tomó con s0, s2 y s3, que no se
+usaron para elegir: 0.760, 0.788 y 0.816, antes 0.79, 0.80 y 0.79. Exacta n=3 de s0 a s4: 0.760 /
+0.764 / 0.788 / 0.816 / 0.756, con pureza 0.949-0.966. Probadas y descartadas:
+
+- el chequeo de evidencia en el crédito por muestreo: omite el 1 % de las enseñanzas;
+- el neuromod de la regla: nunca dispara;
+- gamma = 0.5 en el posterior: s4 colapsa a 0.002.
+
+Batería rápida sobre a32af62 contra cbb9db0 (`results/estabilidad_cmp_cbb9db032f87_a32af62a8286_rapido.md`):
+
+- anclas_L3_k3 pasa a estable: 0.777 ± 0.025, peor semilla 0.756, pureza 0.949-0.966.
+- El resto da idéntico semilla por semilla. `comparar` marca mini_scan ms_simbolo, de 4.78 a 4.22
+  ms: es tiempo, menos es mejor, y bajó.
+- Siguen sin ser estables, igual que en main: transitiva_6, P1 y MLC s0.
+
+**Votos pesados por fiabilidad** (`Cortex._calibrate`, F12 v2 de `agent/continuo5`), sobre
+ef6666b, rama `agent/estabilidad5`. Es una ganancia por votante según su fiabilidad, para que el
+almacén rápido no le reste al lento. Primera medición, CIFAR M=200, semilla 10: 0.387 contra 0.382
+del lento; antes, 0.310. Validación con 5 semillas, 10-14, fase `f12val5`, contra la misma red con
+votos sin pesar (`results/consolidacion_f12_validacion5.json`):
+
+- Split-CIFAR-10: el conjunto ya no pierde contra el lento. M=200 0.384 contra 0.381; M=1000 0.451
+  contra 0.445.
+- Split-MNIST 0.971 contra 0.969, Split-Fashion 0.852 contra 0.847, chainF 0.786 contra 0.782.
+- CD 0.838 contra 0.839, cambio final 0.904 contra 0.911, renombre final 0.924 contra 0.922.
+
+Batería rápida sobre b4afec3 contra ef6666b (`results/estabilidad_cmp_ef6666bda637_b4afec3e0f0c_rapido.md`):
+
+- Todo igual salvo CD y chainF, que usan el Cortex con dos sistemas: CD 0.834 contra 0.836, con
+  ruido 0.007; chainF 0.774 contra 0.772.
+- `comparar` marca el deterioro de CD, de 0.000 a 0.002: es una sola semilla, s2, cuya última
+  ventana en línea da 0.790 contra 0.792 de la anterior, un acierto en 500. La base no tiene
+  deterioro en ninguna semilla, así que el ruido es 0 y se marca cualquier diferencia. El criterio
+  es 0.07.
+- **A vigilar:** CD baja en 4 de 5 semillas, en promedio 0.002: s0 0.8325 → 0.8275, s1 0.839 →
+  0.836, s2 0.830 → 0.826, s4 0.845 → 0.844; s3 sube de 0.835 a 0.836. En la validación, CD
+  todas baja 0.001 y CD viejas 0.009, fuera de la regla. Está dentro del ruido, pero el signo se
+  repite.
+
+**Silencio de la causa vieja** (`BioElasticNet._silent`, be2dd05 de `agent/continuo5-veredicto`)
+sobre la red con `_calibrate`. Validación con 5 semillas, fase `f13val5`
+(`results/consolidacion_f13_validacion5.json`). **No pasa y se borró.**
+
+- Cumple lo que promete. En CD reconsolida 0 recuerdos por semilla, contra 150-180 sin el silencio,
+  y CD sube de 0.838 a 0.848. Todas las semillas de cambio y de renombre siguen teniendo veredicto.
+- Falla en el cambio final: 0.838 contra 0.904, fuera de la regla de −0.01. La caída sale de una
+  semilla: s11 da 0.58 contra 0.885. El resto queda entre −0.005 y 0.
+- Causa (`experiments/diag_silencio.py`, `results/diag_silencio/`): en un intercambio el segundo
+  veredicto, 12 -> 10, llega tarde aun sin el silencio, en el paso 4479 de una fase que termina en
+  el 4500. Para callar por la causa, la prueba pide m >= ln(alfa / entradas) / ln(1 - f) entradas
+  seguidas sin confirmar un recuerdo viejo. Con f = 0.33, 207 viejos de 631, y 1041 entradas, son
+  unas 29, unos 116 pasos. Al primer intento, m valía 2: una prenda parecida había confirmado un
+  recuerdo viejo dos entradas antes. La fase terminó sin el segundo veredicto.
+- Hay dos supuestos que no se cumplen:
+  - Bajo «otra causa» la prueba espera 0 confirmaciones, pero clases confundibles confirman a la
+    tasa de confusión del vecino más cercano.
+  - El nivel alfa / entradas, sobre toda la historia, alarga la racha exigida justo cuando el
+    veredicto ya llega al final.
+- Dirección posible, sin implementar: una prueba de razón de verosimilitud entre la tasa f y la
+  tasa de confusión medida. Queda pendiente igual el punto 3b, el veredicto que llega tarde.
+
+**Visión: área SoftHebb bio-elástica, descartada** (`agent/jerarquia4` → `agent/estabilidad6`).
+Validación e6v: 2000 de validación, ruido sobre validación, base = main 4a56db4 con 3 semillas. No
+pasa el criterio de ruido: ninguna variante deja el ruido a menos de 2 puntos de la base sin perder
+en limpio.
+
+- CIFAR-10 d3 s0 sin decorrelación: 0.5115 contra 0.475 en limpio, y V2 suma; con ruido, 0.361
+  contra 0.457.
+- Fashion d2 s0: con decorrelación, 0.8885 / 0.829, contra 0.8835 / 0.866 de la base; sin ella,
+  0.8575 / 0.849.
+- Causa: con una pasada, SoftHebb no converge, gn 2.85 en V1 y 17.8 en V2. Los rasgos se quedan en
+  direcciones de poca varianza de la imagen y la SNR por canal es 0.68, contra 1.59 de main. Sin
+  éxito: blanqueo regularizado, sin decorrelación, nacimiento copiando el parche, eta x3 y k-WTA.
+  Detalle en el último commit de `agent/estabilidad6`.
+
+### 6.2 Poda por ablación
+
+`experiments/poda.py` apaga de a un mecanismo y corre la batería (`exp_estabilidad.py --ablacion`),
+en `agent/estabilidad7`. La regla se fijó antes de medir: si nada empeora más que su ruido entre
+semillas, el mecanismo se borra. También cuenta como empeorar que una semilla que pasaba su piso
+deje de pasarlo, y en las pruebas de menos de 0.5 min por semilla la regla se repite con 20
+semillas antes de borrar. El procedimiento completo está en el docstring de `poda.py` y el
+resumen en `results/poda/resumen.json`.
+
+| Mecanismo | Decisión | Qué sostiene, medido al apagarlo |
+|---|---|---|
+| Reglas de crédito `eco` y `en_curso` | borrados | nada: la batería da idéntico bit a bit sin ellas |
+| Compuerta `gate` | borrada | apagada no hacía nada; encendida rompe la transitiva de 7, de 0.978 a 0.436; se borró sin cambiar un bit de la red por defecto |
+| `juicio_falla`, `horizonte`, `sustituir`, `seguir` y `cerrar` | se quedan | ver [tareas de elección](#6111-estabilización-de-la-línea-de-base) |
+| Repaso al observar | se queda | sin_etiquetas, de 0.719 a 0.628 |
+| `store_inferred=False` | se queda | L3, de 0.777 a 0.302 |
+| `recordar@r` | se queda | MLC, de 0.553 a 0.000 |
+| Pesos rápidos | se quedan | MLC, de 0.553 a 0.217 |
+| `_calibrate` | se queda | Split-CIFAR-10, de 0.372 a 0.298 |
+| `reassign` | se queda | cambio de etiqueta, de 0.833 a 0.356 |
+| Mantenimiento por dependencias | se queda | matriz inverso: una semilla, 0.945, bajo el piso |
+| Equipartición | se queda | L3, de 0.777 a 0.351 |
+| Orquesta | se queda | transitiva_7, de 0.978 a 0.949 |
+| `back` | se queda | P1, s0, de 0.641 a 0.162 |
+| Árbitro | sin un único valor | depth2 sin árbitro pierde en la suma, de 0.954 a 0.943, y c2 con árbitro pierde en chainF, de 0.774 a 0.687. Al final de la cola se miden dos variantes de un único default: árbitro que aprende también en el repaso, y combinación en log-probabilidades |
+| `evidence_min` y `credit_target` | pendientes | no empeoran la suma N=1; se decide con N=2 |
+| `prev_io` | pendiente | por la regla se borraría, pero P1 baja en 4 de 5 semillas; se vuelve a medir con P1 de 10 semillas y la reversión de 20 |
+| `cogmap` y `emit_credit` | pendientes | ninguna prueba rápida los usa; se miden en la matriz en bloques, donde se motivaron, antes de decidir |
+
+- **Pruebas nuevas:** `sin_etiquetas` en la batería rápida, 0.719 ± 0.045 en main, y la guarda
+  `harlow` en la completa: aprender a aprender, 0.0 desde 2580101.
+- **Hallazgo:** con 20 semillas main no cumple el piso de reversión en todas: la semilla 16 da
+  9.7 errores y el piso es 6.
+
+### 6.3 Neurona de dos compartimentos
+
+Pregunta: con neuronas de dos compartimentos y plasticidad por ráfaga, ¿la tercera capa suma con
+aprendizaje local y online? Fases: reproducir la falla actual, implementar, XOR y paridad, Fashion
+con 5 semillas, y después sin etiquetas. Fracaso fijado antes de medir: 3 capas no superan a 1 por
+más que el desvío en las 5 semillas, o no superan al reservorio, o dependen de ajuste fino. Código
+en `bioelastic/dendritas/` y `nucleo/`; resultados en `results/dendritas/`; rama `agent/dendritas`.
+
+**Fase 1: la falla de partida.** Sonda por profundidad de la línea de base, una pasada, 5 semillas:
+cada área pierde información, V1 88.1, V2 85.6, V3 77.3.
+
+**Fase 2: implementación.** Piramidal de dos compartimentos por eventos, con ráfagas por
+coincidencia entre basal y apical, plasticidad decidida por la ráfaga, SST y PV y costo por spike;
+también una versión en tasas, en valor esperado. Todo es local por construcción:
+
+- W, basal, de abajo: dW_ij = eta (B_i - pb - lambda) x_j en cada evento de i, con x_j la traza
+  presináptica.
+- S, SST sobre el apical: regula la fracción de ráfagas a pb.
+- Y, feedback de ráfagas: fijo al azar o aprendido con una regla local.
+- PV y umbral: homeostasis de la tasa propia.
+- Salida: el apical recibe objetivo menos tasa propia; es la única señal de enseñanza.
+
+La regla de ráfagas sin compuerta postsináptica no resolvía la paridad de 4 bits; se corrigió con
+una SST local que deriva el apical según la tasa propia.
+
+**Fase 3: XOR, paridad y Fashion.**
+
+- XOR con 3 capas ocultas, en spikes: 0 de 5 semillas; con 1 capa, 5 de 5, y el reservorio 1 de 5.
+  La misma regla en valor esperado resuelve 5 de 5 con 3 capas. La causa es el ruido de muestreo de
+  las ráfagas: la correlación entre la desviación medida y el crédito ideal cae por capa. En
+  Fashion, 3 ocultas, pop 1, T 100: 0.019, 0.036 y 0.14; en la salida, 0.59.
+- Sin plasticidad de corto plazo, ni STD adelante ni STF atrás, ninguna oculta recibe crédito:
+  correlación entre −0.05 y 0.02 con ensambles de 1, 4 y 16. El demultiplexado de Payeur 2021 es
+  necesario.
+- Ensambles de 16 neuronas por unidad y T 400 ms: la primera de 3 ocultas sigue con 0.064 de
+  correlación, 0.31 y 0.70 en las otras dos. La señal crece como √(m·T), pero la atenuación por
+  capa, ×0.2–0.45, sigue. BurstCCN usa 500 neuronas por población y 8 s por ejemplo para su XOR en
+  spikes.
+- Pruebas de profundidad que no discriminan: el XOR jerárquico con ruido, árbol de XOR sobre 6 y 8
+  bits latentes, no lo resuelve bp con ninguna profundidad, 0.50; la paridad de 8 bits con 8
+  unidades por capa la resuelve fa con 1 capa, 5 de 5 con 0.96, mientras bp da 0.50 con 1 capa y
+  0.74 con 3. En esa paridad, ráfagas en spikes dan azar con 1 y 3 capas, y en tasas 1 de 5 con 1
+  capa.
+- Meseta graduada, de 0 a 16 spikes extra según el apical, y ganancia apical normalizada: el
+  crédito por capa con pop 1 y T 100 sube de 0.019 / 0.036 / 0.14 a 0.141 / 0.357 / 0.564, con 9 750
+  spikes por inferencia contra 2 240. XOR con 3 capas sigue sin resolverse: 1 de 5, 72.8 %; con 1
+  capa, 4 de 5. La ganancia normalizada sola no cambia nada, 0.016 / 0.056 / 0.163. La meseta de 4
+  spikes iguala el crédito de ensambles de 16 con 1.7 veces los spikes de la base.
+- **Fashion con una pasada, 1 / 2 / 3 capas de 300, 5 semillas, regla preinscrita:** sonda de la
+  capa de arriba 79.8 / 78.9 / 78.8; precisión 77.0 / 71.7 / 73.6. La tercera capa no suma, 0 de 5,
+  y pierde contra el reservorio de una capa de 900, sonda 81.5 y precisión 80.0. Sí le gana al
+  reservorio de 3 capas, 74.1. Crédito por capa con 3 capas: 0.006 / 0.025 / 0.067, salida 0.36,
+  lejos del ~0.6 que hace falta. Con una pasada ni bp gana con la profundidad: sonda 86.1 / 86.2 /
+  86.1. En valor esperado, la regla le gana al reservorio por 1.6 puntos de sonda con 1 capa, pero
+  tampoco suma con 3: 83.3 / 82.8. Resumen en `results/dendritas/resumen_fase3.json`.
+- Barrido de constantes en Fashion, eta ×0.5 y ×2, alpha 0.5 y 2, T 200, 1 contra 3 capas, solo
+  con la semilla 0: en las 6 configuraciones, 3 capas quedan debajo de 1 capa, entre −0.3, alpha 2:
+  80.8 contra 81.1, y −3.5, eta ×2: 74.4 contra 77.9. Ninguna alcanza al reservorio de una capa de
+  900, 81.5. El crédito de la oculta más baja queda debajo de 0.008 en todas.
+
+**Umbral de crédito.** La regla en tasas con ruido controlado en la señal de cada capa, XOR con 3
+capas de 4: con correlación ~0.6 por capa resuelve 5 de 5; con ~0.3, 1 de 5; con menos de 0.16, 0
+de 5. En spikes, con meseta K 16 y ganancia normalizada: T 100 da 1 de 5, crédito 0.14 / 0.36 /
+0.56, y T 400 da 3 de 5, crédito 0.30 / 0.61 / 0.82, lo que predecía el umbral. Con el motor Rust y
+Philox, la misma configuración T 400 resuelve 4 de 5, ver [4.3](#43-motor-rust-y-corte-de-comparabilidad).
+Conclusión: la profundidad en spikes queda limitada por cuánto crédito llega a la capa más baja.
+Llegar al umbral cuesta 4 veces el tiempo y unas 15 veces los spikes de la base: 33 900 contra
+2 240 por inferencia en Fashion, 3 × 100.
+
+**Fase 4: en curso** en `agent/dendritas`; ver [8.1](#81-trabajo-en-curso).
+
+### 6.4 Mundo digital
+
+Mundo digital sin cuerpo físico: la energía de cómputo baja con cada spike y cada cambio de
+sinapsis, y el mundo paga por predecir bien y responder útil. Hay fuentes que parecen informativas
+y no pagan, datos engañosos que pagan al principio y dañan después, señales de pérdida,
+competidores, contextos, una fuente de ruido y una tasa de cambio ajustable. Señales internas como
+tercer factor. Evolución de genomas con desafíos que coevolucionan. Fracasos fijados antes de
+medir: torpor, persistencia de la comida falsa, sin renovación del miedo, quedarse en el ruido,
+plasticidad que evoluciona a 0, estancamiento. Código en `bioelastic/mundo/`, experimentos en
+`experiments/exp_mundo.py`, resultados en `results/mundo/`.
+
+**Fase 1: el mundo.** La primera versión era una grilla física, con cuerpo, intestino, toxinas y
+depredadores. Se rediseñó como mundo digital según la [regla de mente con interfaces
+digitales](#24-regla-de-mente-con-interfaces-digitales), conservando la función:
+
+- Variables vitales que la red no puede escribir: energía de cómputo, memoria explícita con
+  capacidad y corrupción de datos. Morir es quedarse sin energía.
+- K fuentes de datos con roles: real, que paga por predicción correcta con liquidación demorada;
+  falsa, ruido con formato de señal que acusa recibo y no paga; tóxica, que paga poco y deja
+  corrupción latente; aprendible, aprendida y ruido, que no pagan.
+- Actos: esperar, atender una fuente, apostar, guardar y reorganizar. Amenaza: una alarma que crece
+  sobre la fuente atendida y quita energía de golpe.
+- La firma del acuse es el análogo del sabor y la liquidación el análogo post-ingestivo.
+- Aislamiento: la red recibe solo una observación inmutable y devuelve una salida; no tiene
+  referencia al mundo, a sus recursos, a archivos, a la red ni al reloj. El balance de energía se
+  verifica en cada paso.
+
+**Fase 2: señales internas como tercer factor.** Homeostasis con techo en el déficit actual,
+Keramati y Gutkin 2014; valor en dos escalas, ínsula con la firma y liquidación tardía; Pavlov por
+modalidad con matriz de preparación y extinción conjuntiva con el contexto; amenaza innata; progreso
+de aprendizaje; relevancia relativa a lo habitual; estado emocional lento. Detalle en
+`bioelastic/mundo/senales.py`.
+
+**Fase 3: protocolos con criterios fijados antes**, semillas 0 a 4 (`results/mundo/criterios_fase3.json`):
+
+- Pasan: saciedad; aprender a desconfiar de la fuente falsa en 2–24 encuentros; Garcia-Koelling
+  selectivo en 5/5; miedo en un ensayo con renovación por contexto, 0.22–0.25 en A y 0 en B; y
+  curiosidad que no cae en el ruido.
+- La red guiada solo por sorpresa pasa 0.59–0.74 del tiempo en ruido.
+- No pasaron: la consolidación retroactiva, con evidencia débil; la supresión de la conducta por
+  dolor; y la alostasis, que quedó como no demostrada.
+- Fases 3b a 3d: correcciones por causa con criterios fijados antes de volver a medir; el marcado y
+  captura se borró por la regla fijada. Detalle completo, con cada causa, en el
+  [registro de resultados negativos](#7-registro-de-resultados-negativos).
+
+**Fase 4: evolución.** Dos lazos anidados: en vida aprende la red, entre vidas evoluciona el genoma,
+nunca los pesos. Desafíos que crecen con la población: tasa de cambio del mundo ajustable, con la
+predicción de una U invertida de la plasticidad; parásitos que coevolucionan; nichos con criterio
+mínimo y ambientes que mutan con la población. Controles: recompensa igual a la aptitud y
+plasticidad congelada. El pago se ajustó para sostener una población de 32, p_regen 0.3; con 0.08
+la capacidad era ~8 y el criterio mínimo nunca endurecía el nicho. La fase 4 reducida, 1 nicho, 100
+épocas y semilla 0, está en curso; ver [8.1](#81-trabajo-en-curso).
+
+### 6.5 Sueño
+
+**Por qué falló el sueño de la línea de base en f5** (`results/consolidacion_f5.json`):
+
+- hacía el mismo repaso supervisado que en vigilia, solo movido en el tiempo;
+- la renormalización uniforme de una lectura lineal no podía tener efecto, por construcción;
+- liberó episodios con un margen medido una sola vez.
+
+**Diseño probado**, a partir de la [evidencia](#37-sueño-y-reorganización):
+
+- **Presión por región.** Suma potenciación neta, episodios sin consolidar ponderados por
+  sorpresa, gasto de energía y exceso de tasa. Se disipa solo con trabajo hecho.
+- **Pausas locales en vigilia.** Cada área tiene dos mitades que nunca se apagan juntas.
+- **Ciclos completos** cuando el mundo lo permite.
+- **Fases:**
+  - tipo N2: repaso por región;
+  - tipo N3: escalado selectivo en lazo cerrado y repaso comprimido priorizado por debilidad;
+  - tipo REM: generación y recombinación, desaprendizaje desde ruido y olvido lento de lo ya
+    consolidado.
+- **Al despertar:** evocación espaciada. Un episodio se libera del índice solo tras dos
+  evocaciones exitosas separadas por un sueño.
+
+**Protocolo** (`agent/sueno`), sobre el escenario CD de la línea de base: A despierto, B bloque con
+la evaluación a distancia fija del sueño, C con escalado selectivo, D con liberación por evocación
+espaciada, E con desaprendizaje desde ruido. Más una tarea de regla oculta tipo Wagner. Fracaso
+fijado antes de medir: `slow_old` no supera a A + 0.05 con `all` ≥ A y p99 ≤ 2× A; o C, D y E no
+suman sobre B; o el insight no difiere del control despierto. Si falla, el sueño de la línea de
+base se borra. Criterios en `experiments/sueno_criterios.json`; validación, pares por semilla,
+`slow_old` promediado en 4 puntos del último ciclo (`results/sueno/informe.json`).
+
+**Resultado: falló y el sueño se borró de `Cortex`.**
+
+- **Artefacto de f5.** El +0.09 no se reproduce en main. En CD, A despierto da 0.838; el bloque
+  B a distancia fija del sueño, 0.826; el bloque como en f5, 0.849. Justo después de dormir el
+  lento baja: 0.843 antes, 0.813 después.
+- **Piezas en CD**, con presupuesto completo: escalado selectivo en lazo cerrado, C, 0.840; más
+  repaso priorizado, evocación y liberación, D, 0.838; más REM, E, 0.830. Ninguna llega a A + 0.05,
+  y D y E no suman sobre la anterior.
+- **Escenarios con margen.**
+  - CD con repaso reducido y eficiencia no discriminan: con menos repaso, A retiene igual o
+    mejor lo viejo, 0.867 con 1/4, por encima del conjunto.
+  - chainF con 1/16 del repaso, conjunto 0.754 y A 0.608: ninguna pieza cierra el 30 % de la
+    brecha en las 3 semillas. C da +0.114 en promedio, [−0.027, +0.257, +0.112], pero el placebo
+    E − D, que solo cambia la secuencia aleatoria porque el REM no encontró ni un espurio, da
+    +0.05 a +0.135 en las 3. El ruido del escenario es de ±0.13. Como descripción, sin cambiar el
+    criterio, se agregaron 5 semillas de A, B y C. Con 8 semillas, C le gana a A en el lento por
+    +0.078, 6 de 8 semillas, y a B por +0.053, 6 de 8, pero la red completa solo mejora +0.015 en
+    lo viejo y pierde 0.007 en `all`. Es la única pieza con un indicio, y hay que volver a medirla
+    en la red nueva.
+  - Cambio de etiqueta y renombre: A ya está en el techo, 0.93 a los 200 pasos, sin daño a los
+    vecinos, y ninguna pieza lo mejora.
+  - Regla oculta tipo Wagner, con la clave calibrada sin sueño: 0 de 20 semillas adoptan el
+    atajo, despiertas o con cualquier sueño. La clave se aprende de una vez con la regla delta,
+    intensidad 0.2: 0.70; 0.3: 1.00, o no se aprende, 0.1: 0.05; no hay franja implícita.
+  - El desaprendizaje de Hopfield no tiene sobre qué actuar: la relajación desde ruido cayó
+    siempre en un episodio verdadero, 0 espurios en 1344 sueños.
+- **Causa.** La línea de base esquiva el olvido con ingeniería: el error asimétrico `ace` y el
+  almacén parejo por clase. Así no hay sesgo hacia lo reciente: cada salida dispara entre 0.105 y
+  0.136 contra 0.125. Lo que queda es la frontera pulóver/abrigo y remera/camisa, que es la misma
+  del entrenamiento conjunto. El sueño biológico resuelve un problema que esta red tapó por otro
+  camino.
+- **Consecuencia para la red nueva.** Todo el sueño probado era repaso supervisado más escalado, y
+  ninguna pieza aprende por correlación. El insight necesita conocimiento implícito previo, que es
+  aprendizaje no supervisado de correlaciones; la regla delta no lo da, porque una clave redundante
+  no deja error que corregir. En la red de `agent/dendritas`, el período fuera de línea tiene que
+  incluir plasticidad hebbiana o por ráfagas sin etiqueta sobre lo repasado. Las piezas quedan en
+  `bioelastic/sueno.py` como funciones independientes. El requisito está en `sueno.faltantes` y
+  `sueno.aprende_por_correlacion`, con su test.
+
+### 6.6 Lenguaje de implementación: banco de C, C++ y Rust
+
+Objetivo: elegir un lenguaje compilado por el mejor equilibrio entre energía y velocidad, contando
+el camino a GPU (`agent/lenguaje`). La regla se fijó y se commiteó antes de escribir código
+(`results/lenguaje/regla_decision.json`): si un lenguaje supera a los demás por más del 15 %, gana;
+si no, decide un puntaje cualitativo fijado de antemano. Código del banco en `bench/lenguaje/`,
+resultados en `results/lenguaje/`.
+
+| Núcleo | C | C++ | Rust | Brecha con numpy |
+|---|---|---|---|---|
+| a, red de dos compartimentos por eventos | 637 µs | 712 µs | 617 µs | de 12.5× en tamaño chico a 1.3× a N=10⁵ |
+| b, sinapsis dispersas con 3 factores | 3787 µs | 3903 µs | 4236 µs | de 9 a 11× |
+| c, mundo digital | 42.7 µs | 42.2 µs | 53.3 µs | de 12 a 83× |
+
+- Las implementaciones son bit a bit iguales entre lenguajes, con 271 tests.
+- La VM no tiene contadores de energía, RAPL, ni de hardware, PMU, así que se usaron tiempo de CPU
+  e instrucciones.
+- En velocidad hay empate técnico: ninguno supera a los demás por más del 15 %. Decidió el puntaje
+  fijado de antemano: Rust 4.0, C++ 3.5, C 3.1. Pesaron la seguridad de memoria, para una red que
+  corre días sin parar, y la integración.
+- **Hallazgo principal:** el cuello de botella no es el lenguaje sino la memoria y el orden de los
+  datos. La versión optimizada gana hasta 2.3× sobre la idiomática en todos los lenguajes.
+- **Matiz:** Rust estrictamente seguro queda 13–15 % detrás. La versión rápida usa `unsafe` acotado
+  al reparto entre hilos. En el mundo, Rust es 25 % más lento por el control de límites.
+- **Migración, en orden:**
+  1. el núcleo de la neurona de dos compartimentos en Rust, expuesto con `extern "C"`, hecho, ver
+     [4.3](#43-motor-rust-y-corte-de-comparabilidad);
+  2. sinapsis, poda, crecimiento y sueño;
+  3. columna, tálamo e hipocampo.
+
+  El mundo, la orquestación y la evolución siguen en Python mientras no sean el cuello de botella.
+- **GPU:** el azar es por contador y cada hilo es dueño de un rango de neuronas, así que el diseño
+  ya es portable. Primero kernels CUDA C++ cargados desde Rust; después, Rust nativo cuando madure.
+- **Pendiente:** el escalado a 2 hilos no se pudo medir con la máquina cargada.
+
+## 7. Registro de resultados negativos
+
+Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de la medición.
+
+| Fecha | Componente | Qué se probó | Qué pasó | Causa |
+|---|---|---|---|---|
+| 2026-12-04 | Línea de base | Área visual SoftHebb | Con ruido cae muy por debajo de la base: CIFAR 0.361 contra 0.457 | El diccionario no converge en una pasada: SNR 0.68 contra 1.59 |
+| 2026-12-08 | Línea de base | Silencio de la causa vieja (F13) | La semilla 11 cae de 0.885 a 0.58 | Ver [estabilización de la línea de base](#6111-estabilización-de-la-línea-de-base) |
+| 2026-12-10 | Línea de base | Reglas de crédito `eco` y `en_curso` | No aportan nada medible: borradas | Resultados idénticos bit a bit sin ellas |
+| 2026-12-10 | Línea de base | Compuerta `gate` encendida por defecto | La transitiva_7 cae de 0.978 a 0.436 en las 5 semillas | Cambia cómo entran las elecciones en todo el Thinker; se borra del código |
+| 2026-12-10 | Línea de base | Prueba de Harlow (aprender a aprender) | Da 0.0 desde 2580101 | Se midió sin compuerta: los dos objetos llegan juntos al foco y EMITIR solo responde con uno. Queda como regresión conocida y como guarda en la batería |
+| 2026-12-11 | Línea de base | Cierre del anillo con preguntas de aprendizaje (`cogmap`) | La red única da cierre 0.0 con y sin `cogmap` (100 bloques, semilla 0, idénticos bit a bit); la versión anterior de este documento daba 1.00 | El 1.00 se midió con `cogmap` + neuromoduladores (borrados en la orquesta) y la configuración previa a la red única; con la orquesta, la franja de `cogmap` no se abre (en 100 bloques se abren `back` y `prev_io`). Sin bisección todavía |
+| 2026-12-11 | Sueño | Sueño en bloque de la línea de base | El +0.09 de f5 no se reproduce en main; justo después de dormir, el sistema lento baja | f5 se midió con una versión vieja de la red, y el escenario CD ya está en el techo del entrenamiento conjunto |
+| 2026-12-11 | Sueño | Sueño con presupuesto de repaso reducido y eficiencia (CD, `agent/sueno`) | No discriminan. Con menos repaso, A retiene igual o mejor lo viejo: `slow_old` en el ciclo 0.838 (repaso completo), 0.856 (1/2), 0.867 (1/4) y 0.859 (1/8). El conjunto queda por debajo de A: 0.814, 0.800 y 0.782 | Con `ace` la vigilia no deprime lo viejo, así que no hay olvido que consolidar. El lento no está sesgado hacia lo reciente: cada salida dispara entre 0.105 y 0.136 contra 0.125. Los errores son la frontera pulóver/abrigo y remera/camisa. El repaso equilibra esa frontera a favor de lo nuevo |
+| 2026-12-11 | Sueño | Desaprendizaje desde ruido (Hopfield 1983) en el almacén (`agent/sueno`) | Se descarta en esta red | La relajación desde ruido cae siempre en un episodio verdadero (coseno ≥ 0.9; 0 espurios de 56): la memoria de prototipos no tiene atractores espurios sobre los que actuar |
+| 2026-12-11 | Sueño | Piezas del sueño C, D y E en CD (`agent/sueno`) | `slow_old` en el ciclo: A 0.838, B 0.826, C 0.840, D 0.838, E 0.830; ninguna llega a A + 0.05 ni suma sobre la anterior | CD está en el techo del entrenamiento conjunto: no hay olvido que consolidar |
+| 2026-12-11 | Sueño | Sueño en chainF con 1/16 del repaso (`agent/sueno`) | Ninguna pieza cierra el 30 % de la brecha con el conjunto en las 3 semillas (C +0.114 en promedio, −0.027 en una) | Dentro del ruido: el placebo E − D, que solo cambia la secuencia aleatoria, da hasta +0.135 |
+| 2026-12-11 | Sueño | Cambio de etiqueta y renombre con sueño (`agent/sueno`) | Ninguna pieza mejora a A | A ya está en el techo: 0.93 a los 200 pasos, sin daño a los vecinos |
+| 2026-12-11 | Sueño | Regla oculta tipo Wagner (`agent/sueno`) | 0 de 20 semillas adoptan el atajo, despiertas o dormidas | La clave se aprende de una vez con la regla delta o no se aprende: no hay conocimiento implícito que el sueño pueda cruzar, y ninguna pieza aprende por correlación |
+| 2026-12-11 | Sueño | Sueño de `Cortex` | Se borra: ninguna pieza cumplió su criterio en ningún escenario | La red esquiva el olvido con `ace` y el almacén parejo. Las piezas quedan en `bioelastic/sueno.py` para la red nueva, que debe sumar plasticidad sin etiqueta |
+| 2026-12-11 | Dendritas | Profundidad de la línea de base | Cada área pierde información: V1 88.1, V2 85.6, V3 77.3 en 5 semillas | Punto de partida del experimento `agent/dendritas` |
+| 2026-12-11 | Dendritas | Regla de ráfagas sin compuerta postsináptica | No resuelve la paridad de 4 bits | Las neuronas saturadas siguen aprendiendo; se corrige con una SST local que deriva el apical según la tasa propia |
+| 2026-12-11 | Dendritas | Ráfagas en spikes, XOR con 3 capas ocultas (`agent/dendritas`) | 0 de 5 semillas; con 1 capa, 5 de 5 (reservorio 1 de 5). La misma regla en valor esperado (tasas) resuelve 5 de 5 con 3 capas | Ruido de muestreo de las ráfagas: la correlación entre la desviación medida y el crédito ideal cae por capa (Fashion, 3 ocultas, pop 1, T 100: 0.019, 0.036, 0.14; salida 0.59) |
+| 2026-12-11 | Dendritas | Ráfagas sin plasticidad de corto plazo (sin STD adelante ni STF atrás) | Ninguna oculta recibe crédito: correlación entre −0.05 y 0.02 con ensambles de 1, 4 y 16 | El error viaja mezclado con la tasa de eventos; el demultiplexado de Payeur 2021 es necesario |
+| 2026-12-11 | Dendritas | Ensambles de 16 neuronas por unidad y T 400 ms | La primera de 3 ocultas sigue con 0.064 de correlación (0.31 y 0.70 en las otras dos) | La señal crece como √(m·T), pero la atenuación por capa (×0.2–0.45) sigue. BurstCCN usa 500 neuronas por población y 8 s por ejemplo para su XOR en spikes |
+| 2026-12-11 | Dendritas | XOR jerárquico con ruido (árbol de XOR sobre 6 y 8 bits latentes) como prueba de profundidad | bp no lo resuelve con ninguna profundidad (0.50) | No discrimina: se descarta como prueba |
+| 2026-12-11 | Dendritas | Paridad de 8 bits con 8 unidades por capa como prueba de profundidad | bp: 1 capa 0.50, 3 capas 0.74. Pero fa con 1 capa resuelve 5 de 5 (0.96) | La tarea no exige profundidad: con 8 unidades una capa alcanza; lo de bp con 1 capa es una meseta de optimización. Ráfagas en spikes: azar con 1 y 3 capas; en tasas: 1 de 5 con 1 capa |
+| 2026-12-11 | Dendritas | Meseta graduada (0–16 spikes extra según el apical) y ganancia apical normalizada, contra el ruido de ráfagas | Sube el crédito por capa con pop 1 y T 100: de 0.019 / 0.036 / 0.14 a 0.141 / 0.357 / 0.564, con 9 750 spikes por inferencia contra 2 240. Pero XOR con 3 capas sigue sin resolverse: 1 de 5 (72.8 %); con 1 capa, 4 de 5 | La señal llega más limpia, pero no alcanza para que aprendan 3 capas de 4 unidades. La ganancia normalizada sola no cambia nada (0.016 / 0.056 / 0.163). La meseta de 4 spikes iguala el crédito de ensambles de 16 con 1.7 veces los spikes de la base |
+| 2026-12-11 | Dendritas | Umbral de crédito: la regla en tasas con ruido controlado en la señal de cada capa, XOR con 3 capas de 4 | Con correlación ~0.6 por capa resuelve 5 de 5; con ~0.3, 1 de 5; con menos de 0.16, 0 de 5. En spikes, con meseta K 16 + ganancia normalizada: T 100 da 1 de 5 (crédito 0.14 / 0.36 / 0.56) y T 400 da 3 de 5 (0.30 / 0.61 / 0.82), lo que predecía el umbral | La profundidad en spikes queda limitada por cuánto crédito llega a la capa más baja. Llegar al umbral cuesta 4 veces el tiempo y unas 15 veces los spikes de la base (33 900 contra 2 240 por inferencia en Fashion, 3 × 100) |
+| 2026-12-11 | Dendritas | Ráfagas en spikes, Fashion con una pasada, 1 / 2 / 3 capas de 300 (5 semillas, regla preinscrita) | Sonda de la capa de arriba: 79.8 / 78.9 / 78.8; precisión 77.0 / 71.7 / 73.6. La tercera capa no suma (0 de 5) y pierde contra el reservorio de una capa de 900 (sonda 81.5, precisión 80.0). Sí le gana al reservorio de 3 capas (74.1) | Crédito por capa con 3 capas: 0.006 / 0.025 / 0.067 (salida 0.36), lejos del ~0.6 que hace falta. Además, la prueba no discrimina: con una pasada, ni bp gana con la profundidad (sonda 86.1 / 86.2 / 86.1). En valor esperado, la regla le gana al reservorio por 1.6 puntos de sonda con 1 capa, pero tampoco suma con 3 (83.3 / 82.8) |
+| 2026-12-11 | Dendritas | Barrido de constantes en Fashion (eta ×0.5 y ×2, alpha 0.5 y 2, T 200), 1 contra 3 capas. **Desvío del protocolo preinscrito:** se corrió solo la semilla 0 en lugar de 0 a 2, porque Fashion con una pasada no discrimina profundidad ni con bp | En las 6 configuraciones, 3 capas quedan debajo de 1 capa: sonda de arriba de 3 capas contra 1 capa entre −0.3 (alpha 2: 80.8 contra 81.1) y −3.5 (eta ×2: 74.4 contra 77.9). Ninguna alcanza al reservorio de una capa de 900 (81.5) | La falla no depende del punto elegido. El crédito de la oculta más baja queda debajo de 0.008 en todas |
+| 2026-12-10 | Mundo | Crítico del aprendiz de tres factores | V oscilaba ±70 y la política quedaba fija en una acción | Paso efectivo η·\|φ\|²/(1−γλ) mayor que 1 con trazas largas; se normaliza por 1+\|φ\|² |
+| 2026-12-10 | Mundo | Ínsula (valor de la firma del acuse) | 3 de cada 10 agentes morían de hambre frente a una fuente real con pago a la vista | Aprendía "esta firma no paga" de sus propias apuestas erradas y devaluaba la fuente real; ahora solo una transacción correcta (visible en el acto) entra a la predicción rápida |
+| 2026-12-10 | Mundo | Progreso de aprendizaje rectificado | Daba progreso a la fuente de ruido puro | El ruido del propio error, rectificado, parece descenso; se descuentan 2 errores estándar |
+| 2026-12-10 | Mundo | Pavlov con TD de un paso sobre trazas | Saturaba y extinguía en cada final de estímulo | Sin estado durante la demora la omisión aparece al apagarse el estímulo; se aprende por ventana (Monte Carlo) con H = 3τ |
+| 2026-12-11 | Mundo | Extinción solo contextual | En el contexto B la comida real se volvía aversiva y el agente moría | Con refuerzo parcial (firmas reales probadas cerca de la tóxica) la excitación solo crece; ahora una parte desaprende (gen `ext_contexto`) |
+| 2026-12-11 | Mundo | Umbral absoluto de relevancia | Todo se consolidaba: cada cobro abría la ventana de PRP | La relevancia es relativa a lo habitual (z contra media y dispersión lentas) |
+| 2026-12-11 | Mundo | Aproximación innata a lo que ofrece pago | El agente quedaba mirando la fuente falsa (ofertas intactas, no la sabe predecir) hasta morir | Faltaba el valor marginal (Charnov; Hayden 2011): con déficit, dejar la fuente que rinde menos que el ambiente |
+| 2026-12-11 | Mundo | Fase 3: consolidación retroactiva | Fracasa en 4 de 5 semillas: el evento fuerte no retiene más que el control | El choque sí captura (45 de 55 neuronas marcadas reciben PRP), pero el código oculto es denso y el contexto no separa ensambles, la huella temprana sigue moviéndose 40 pasos antes de capturarse y la novedad del evento débil ya dispara PRP en el control |
+| 2026-12-11 | Mundo | Fase 3: Garcia-Koelling, grupo dolor | Sin selectividad en 2 de 5 semillas (señal / firma = 1.6 a 3.0 contra un umbral de 2); la conducta no se suprime ante la señal | La ganancia por relevancia del choque (hasta ×5) multiplica también la firma pese a su preparación 0.05. El grupo malestar sí es selectivo en 5 de 5 |
+| 2026-12-11 | Mundo | Fase 3: fuente falsa | Fracasa en 2 de 5 semillas (una murió en el desarrollo; otra murió atendiendo la falsa) | Mortalidad: el agente mínimo todavía muere en ~1 de 5 vidas largas |
+| 2026-12-11 | Mundo | Fase 3: alostasis | No demostrada aunque la regla no fracasa: las tandas empiezan con E mediana 0.61 a 0.63 frente al equilibrio 0.70 | Lo explica el hambre innata, que crece apenas E baja del equilibrio |
+| 2026-12-11 | Mundo | Fase 3: curiosidad por error crudo (diagnóstico) | 0.74 a 0.76 del tiempo en la fuente falsa, que es ruido con formato de señal | Es la trampa del televisor; con progreso de aprendizaje el ruido se lleva 0.01 a 0.05 |
+| 2026-12-11 | Mundo | Fase 4: genoma por defecto en evolución | Nadie se reproducía y la población colapsaba | La homeostasis (equilibrio 0.70) frena la acumulación por encima del umbral de reproducción (0.90); los fundadores parten de 0.85 y 0.80, y ambos genes evolucionan |
+| 2026-12-11 | Mundo | Fase 4: parásitos sin reposo | Colapso en 1000 pasos | Robaban ~0.01 de energía por paso, el doble del ingreso; ahora digieren 150 pasos tras cada ataque |
+| 2026-12-11 | Mundo | Fase 3b: Garcia-Koelling corregido | El grupo dolor pasa a ser selectivo en 5 de 5 (señal 0.55 a 0.75 contra firma 0.07 a 0.09); el malestar sigue selectivo en 5 de 5. La conducta del grupo dolor no se suprime ante la señal (razón 0.87 a 1.5) | Corrección: la relevancia potencia la tasa ya ponderada por la preparación; un choque fuerte ya no vuelve aprendible firma → dolor |
+| 2026-12-11 | Mundo | Fase 3b: consolidación retroactiva con capa escasa (k-WTA), contexto que separa ensambles y marca con la huella del momento | Con la regla fijada pasa en 2 de 3 semillas evaluables y no se borra (regla de borrado: 3 o más de 5). La evidencia es débil: en las dos que pasan, la retención es negativa en todas las condiciones (fuerte −0.45 y −0.52 contra control −0.93 y −1.61); el choque reduce la pérdida, no retiene. 2 de 5 semillas murieron en el protocolo | Hipótesis sin verificar: el término de olvido de Oja sobre las sinapsis de la señal deja marcas negativas que la proteína ambiental captura (se consolida el olvido). Ahora el choque sí cae en el mismo ensamble: todas las neuronas activas en la señal y en el choque prefieren el contexto A |
+| 2026-12-11 | Mundo | Fase 3b: mortalidad del agente mínimo, reportada aparte de las reglas | Murieron saciedad 2/5 (cerca del final), miedo 1/5 y retroactiva 2/5; fuente falsa 0/5, Garcia-Koelling 0/5, curiosidad 0/5 | Con los agentes vivos, la fuente falsa se devalúa en 2 a 24 encuentros sin devaluar la real (0/5 fracasos) |
+| 2026-12-11 | Mundo | Marcado y captura (Redondo y Morris 2011) en el aprendiz | Borrado por la regla fijada antes de medir. Primero, 4 de 8 evaluables (semillas 0 a 10, 3 murieron), con retención negativa en varias: se consolidaba el olvido, porque la normalización de Oja marcaba (marcas hebbianas capturadas de −0.95, −1.59 y −1.01 en las semillas 1, 3 y 10). Corregido, con solo la LTP marcando (semillas 0 a 8): el evento fuerte deja 0.1 o más sobre el control solo en 3 de 8, y la especificidad de contexto falla 8 de 8 | El control retiene de 0.10 a 0.58: con relevancia relativa a lo habitual, la proteína ambiental aparece a tasa fija, y esa tasa por la vida de la marca es mayor que 1, así que casi toda huella débil se captura sin evento fuerte |
+| 2026-12-11 | Mundo | Fase 4: detector de explotación del simulador con tolerancia absoluta | Se disparó en la época 35 sin ninguna explotación | El redondeo acumulado del balance (entradas de 2·10³) pasó 1e-9; ahora la tolerancia es relativa (1e-11 por la escala). El primer tramo de la fase 4 reducida se descarta y se relanza con el aprendiz final |
+| 2026-12-11 | Mundo | Fase 3d: re-medición con el aprendiz final (sin marcado y captura), semillas 0 a 4 | Sobre los agentes vivos: la fuente falsa persiste en 1 de 5 (cuota 0.29 contra un umbral de 0.25) y aparece miedo generalizado en 1 de 4; saciedad, Garcia-Koelling (dolor: señal 0.52 a 0.75 contra firma 0.06 a 0.09) y curiosidad, 0 fracasos. Murieron: miedo 1 de 5 y curiosidad por error 2 de 5 | Sin el decaimiento del peso temprano, todo lo aprendido queda. No se volvió a ajustar nada |
+| 2026-12-11 | Motor Rust | Núcleo de dendritas: bloque Philox compartido por 4 entradas de Poisson (palabra j % 4 del bloque j / 4), con ahorro estimado de ~15 % de instrucciones | El ahorro medido fue −0.3 a −7.5 % en el C y −0.2 a −2.4 % en Rust (cachegrind, 5 configuraciones). Se queda: no cambia la calidad del azar, no cuesta nada y en GPU es neutro | La estimación supuso que se sortean todas las entradas, pero solo se sortean las activas (x > 0, cerca de la mitad en estas imágenes): un bloque con alguna entrada activa ahorra ~53 % de los Philox de entrada, no 75 %. En Rust, además, el Philox de entrada pesaba menos de lo calculado |
+| 2026-12-11 | Motor Rust | Núcleo de dendritas: recorrer la columna de plasticidad sin `unsafe` con `step_by` o con índice explícito | Más instrucciones que `chunks_exact_mut` + `zip`: 216k y 175k contra 137k por paso (784-300-10) | El compilador no elimina el control de límites en esos recorridos; la versión con `unsafe` acotado entró por la regla fijada (ganancia 19 % de CPU) |
+| 2026-12-11 | Motor Rust | Corte a Rust: `test_plasticity_sign` estadístico, criterio fijado antes de correr | Una aserción clasificada como estructural ('en LTP todo evento es ráfaga') falló en 12 de 40 semillas; los umbrales estadísticos pasaron (media 0.967, percentil 10 0.879) | Los 15 eventos sin ráfaga están todos en t = 0: en el primer paso el apical de salida todavía está en c (la enseñanza se aplica después), así que p = pb. Desde t = 1 los 2105 eventos son ráfaga. Afecta también al signo de esas neuronas (LTD en t = 0 y LTP después). Se corrigieron las dos aserciones (ráfaga desde t ≥ 1; signo en las neuronas sin ese evento) y se registró el desvío en results/corte_rust/criterios.json |
+
+## 8. Trabajo en curso y limitaciones
+
+### 8.1 Trabajo en curso
+
+- **Neurona de dos compartimentos, fase 4** (`agent/dendritas`). Aprendizaje local y predictivo
+  por capa, sin etiqueta: el apical lleva una predicción de la propia capa, la vista anterior del
+  mismo objeto, no un error lejano. La regla sigue a LPL, Halvagal y Zenke 2023, y a Urbanczik y
+  Senn 2014; la etiqueta entra solo en la lectura final, por el camino de ráfagas. Cambia una
+  condición del protocolo: se pasa de una sola pasada a un flujo online con repetición de los
+  datos, muestra por muestra y sin lotes. Motivo: ningún trabajo muestra que la profundidad sume
+  con una pasada —CLAPP usa 300 épocas, LPL 800, CLAPP++ igual— y la fase 3 midió que ni bp gana
+  con la profundidad en una pasada en Fashion, sonda 86.1 / 86.2 / 86.1. El criterio se fija
+  después de calibrar con bp y medir el costo en CPU, antes de medir la regla. Si bp con 3 capas
+  no supera a bp con 1 capa por 3 desvíos en 5 de 5 semillas, la tarea se descarta.
+- **Mundo digital, fase 4** (`agent/mundo`). Corrida reducida: 1 nicho, 100 épocas, semilla 0, con
+  `experiments/lanzar_fase4.sh 0 1 100 f4r`. El primer tramo se descartó por el falso positivo del
+  detector de explotación y se relanzó con el aprendiz final.
+- **Poda por ablación**: decisiones pendientes sobre `evidence_min`, `credit_target`, `prev_io`,
+  `cogmap`, `emit_credit` y el árbitro, ver [6.2](#62-poda-por-ablación).
+- **Línea de base, puntos abiertos:** la guarda de N=2 y N=15 de la suma con imágenes; el
+  veredicto que llega tarde en el silencio de la causa vieja; la inestabilidad de P1 entre
+  semillas; volver a medir SCAN simple, add jump y length y el conflicto de la L1 entre SCAN y MLC
+  sobre la red única; la tensión entre C5 y las cadenas, en las reglas del actor; el acarreo en
+  registros.
+- **GPU.** Con tarjeta gráfica, el paso siguiente es pasar la red completa a GPU, sin dejar partes
+  en CPU: un solo backend para todas las áreas, el Thinker, el almacén y el aprendizaje en línea.
+  Se verifica contra la versión de CPU con los golden, con tolerancia, antes de medir nada nuevo.
+- **Sin empezar:** el escalón G, el Thinker en neuronas de spikes, y el reemplazo del mecanismo de
+  secuencias del escalón F, que el criterio F ya exige.
+
+### 8.2 Limitaciones
+
+- Ningún proyecto con arquitectura cerebral llegó a razonar como una persona; este camino no tiene
+  el éxito garantizado.
+- Con 2 CPU se prueba el principio a escala chica. Aun pagando solo por spike, un cerebro humano
+  en tiempo real necesita entre 10⁷ y 10⁹ veces más eventos por segundo que esta máquina.
+- Las firmas de acceso consciente se pueden medir; la experiencia subjetiva, no.
+
+### 8.3 Fallas medidas de la línea de base
+
+- **Aprender a ver y a razonar a la vez desde cero, L3, no funciona.** Por separado anda: la
+  percepción supervisada y el Thinker con símbolos perfectos. Juntos, con el resultado final como
+  única señal, el crédito no se reparte entre las imágenes y la regla.
+  - **Con la regla conocida, el crédito conjunto sí funciona:** 97.4 % en MNIST-addition.
+  - **Con números de varias cifras, el crédito por cifra se trababa:** N = 2, 10 % de sumas. La
+    cifra de las unidades, mod 10, no dice nada de la imagen mientras la percepción es insegura, y
+    el objetivo templado q^g la empujaba hacia el uniforme. Ahora la percepción aprende lo que la
+    evidencia movió su creencia (`posterior.credit_target`), y sin evidencia no aprende nada
+    (`Cortex(evidence_min=1/(2C))`). Validación N = 2: 95.0 %. Lo frágil es la salida de la meseta
+    de ~0.5 por dígito: según la semilla, ocurre entre los ejemplos 1 500 y 10 000. Test: N = 2,
+    92.9 %, contra A-NeSI 95.96 con 100 épocas; N = 4, 2 de 3 semillas cerca de 89 %; N = 15, 0 %.
+    Con `SymbolReliability`, en validación con N=4 la salida de la meseta pasa a los ejemplos 500
+    / 500 / 750.
+  - **Con la regla desconocida y sin ningún ejemplo nombrado, tampoco funciona por etapas.** Las
+    categorías sin etiquetas no son lo bastante puras, 0.79 contra 0.965, y ligarlas a símbolos
+    no llega a la cota.
+  - **El mecanismo de ligadura se aplana:** con 3 prototipos por dígito da 0.60, 0.73 y 0.71 con
+    10 000, 40 000 y 160 000 columnas. Es un límite de diseño, no de datos.
+  - **Salir de un atajo ya consolidado es lento:** la identidad llega a 0.47 en 7 500 pares.
+  - **Con 10 imágenes nombradas por dígito sí funciona, pero no siempre:** 75.7 ± 20.9 % en test,
+    2 de 3 semillas pasan el 80 %. Lo que decide es cuán buena es la percepción cuando empieza
+    el aprendizaje conjunto. Medido en el Cortex: desde cero, enseñar una imagen generaliza igual
+    a su dígito que a los demás, g = h = 1; con 10 anclas, g = 0.335 contra h = 0.153.
+- **La profundidad no suma: la pila de áreas hacia adelante es el diseño equivocado.**
+  - Con una pasada y 5–10k muestras, tampoco suma en una CNN con backprop: en ese régimen la
+    prueba no discrimina.
+  - Con el presupuesto completo, la segunda capa de la CNN sí gana: +1.1 puntos en Fashion y +4.5
+    en CIFAR-10. Ahí el V2 de la red queda 2.7 puntos debajo de V1 en Fashion, 1 semilla, y una
+    sonda ridge fuera de línea da lo mismo. La información no está en V2; no es la lectura.
+  - Probados sin éxito: ancho 256–2048, decorrelación, predicción descendente con residuo, regla
+    de traza con micro-sacadas, CLAPP y WTA blando tipo SoftHebb, este además 17 veces más
+    lento con 1024 neuronas.
+  - ~~En CIFAR-10 con 45k imágenes, el V2 por defecto terminó con código nulo: es un fallo numérico
+    sin diagnosticar.~~ **Obsoleto:** `nonneg` en V2 lo saca de cero, sonda 0.5735 contra 0.0005.
+    Con V2 sano, queda −4.7 puntos debajo de V1 en la sonda de CIFAR-10.
+  - El V1 de la red queda por encima de la capa 2 de la CNN en la sonda lineal: 0.906 contra 0.893
+    en Fashion.
+  - Con el diccionario lleno, la poda solo libera rasgos jóvenes: la neurogénesis queda detenida
+    para siempre, y la elasticidad muere.
+- **Olvido de clases parecidas.** En Split-Fashion, aun con `ace`, la red queda 1 punto debajo de
+  ER-ACE y olvida más: 0.152 contra 0.092. La causa medida es el sesgo de la lectura lenta hacia
+  lo reciente, no la capacidad ni los rasgos. Falta medir `ace` en el flujo de 200 000 pasos.
+  Probados sin ganancia:
+  - compuertas de recuerdo;
+  - reconsolidación por error de predicción: 0.764 contra 0.775 con la consolidación fija;
+  - autoexamen y espaciado;
+  - sueño en microfases: baja la latencia máxima de 2 107 a 74 ms, pero no mejora la exactitud, y
+    liberar neuronas es catastrófico, 0.554;
+  - todo junto: 0.723, peor que lo mejor de cada fase.
+- **Costo.** Con 2 niveles, entrenar tarda entre 16 veces, en MNIST, y 30 veces, en Fashion, más
+  que la CNN de referencia, y usa más sinapsis que un MLP.
+- **Desplazamientos.** La CNN de 2 capas tolera mejor un desplazamiento de 3 px: 56.0 % contra
+  51.1 % en Fashion.
+- **Texto.** Predice peor que un n-grama de Kneser-Ney con los mismos datos, línea base local,
+  en las tres escalas medidas: la brecha es de 1.84, 1.70 y 1.86 bits por byte con 0.2, 0.6 y
+  1.8 MB. Ya en 0.2 MB, sin llegar al tope de neuronas, la brecha es la misma, y de 0.6 a 1.8 MB
+  no mejora, con 30 000 neuronas, el tope, y 50 628 desalojadas. Es evidencia contra el
+  mecanismo de secuencias, criterio F. ~~Falta la serie con el tope triplicado para descartar la
+  capacidad.~~ **Obsoleto:** la serie con el tope triple ya se midió; la curva sigue bajando,
+  3.972, 3.652 y 3.453 bits por byte, y la brecha con KN es 1.568 en 1,8 MB, 1.57 redondeado: el
+  criterio F no se cumple.
+- **Razonamiento composicional con benchmarks externos: cero.** SCAN, MLC y la mitad de bAbI
+  fallan, ver la [comparación](#9-comparación-con-referencias-publicadas). Las causas medidas son
+  de diseño:
+  - no ajusta ni los comandos que vio;
+  - casi nunca decide terminar la respuesta;
+  - guarda prototipos de comandos enteros, no significados por palabra;
+  - pierde el orden de las palabras.
+
+  La curva es plana entre 1 y 8 % de los datos. El Thinker razona sobre tareas formales chicas;
+  no hay evidencia de razonamiento en lenguaje natural ni en dominios abiertos. MLC con
+  demostraciones del episodio llegó después a 0.80 ± 0.08, ver [6.1.2](#612-razonamiento-sobre-símbolos).
+- **Aprender a aprender tiene límites medidos.** Ajustar por recompensa los meta-parámetros de la
+  memoria rápida no escala: con 7 a la vez rinde peor que los valores elegidos a mano, 0.50 ± 0.36.
+  Lo que mejora los dos regímenes es la memoria bayesiana, no ese ajuste. Entre familias de reglas
+  opuestas no hay aceleración. Sin las opciones nuevas, la regla nueva **sobrescribe la vieja**
+  y el anillo no cierra. Con ellas, la vieja vuelve a 1.00 y el anillo cierra con los pesos
+  congelados, pero mientras aprende el cierre queda en 0.55. En la red única el cierre del anillo
+  da 0.0, ver el registro.
+- **Todo encendido a la vez no funcionaba**, en `agent/razonamiento3`, 3 semillas, antes de la red
+  única. **Obsoleto en parte:** la orquesta resolvió los choques de `prev_io`, `back`, `cogmap` y el
+  juicio con franjas por consigna, y `task_sets` y `modulators` se borraron. Lo medido entonces:
+  - En la multitarea en bloques en orden inverso, C1 cae de 1.00 a 0.52, C4 a 0.68, C2 a 0.78 y
+    C0 a 0.85: lo compuesto antes de aprender f no se repara cuando f llega.
+  - C1 con 256 símbolos queda en 0.805 y 0.835, con 1–2 y 3–4 saltos. La v0.3 da 0.835 y 0.888.
+  - Con `task_sets`, fallan tres pruebas de multitarea con consignas. Volver a una tarea vieja
+    queda entre 0.0 y 0.75.
+  - Cada paso tarda 2.09 veces lo de la v0.3; el tope fijado es 2.
+- **Selección de hiperparámetros.** Parte de la exploración previa miró subconjuntos del test de
+  MNIST y Fashion: esas cifras son algo optimistas. Los resultados de la v0.3 usan validación
+  separada.
+- **Escala.** La mayor instancia medida tiene 10 millones de neuronas y 3.2 × 10⁸ sinapsis, en una
+  lámina de columnas independientes que cuenta el costo, sin hacer ninguna tarea. Su tiempo por paso
+  se extrapola de 2 000 columnas. La escala humana es una extrapolación de costo, ~0.9 PB, no un
+  experimento.
+
+### 8.4 Prioridades de la línea de base antes de la arquitectura objetivo
+
+Plan fijado para la línea de base, de mayor a menor prioridad. Queda como registro; la línea
+principal pasó a la arquitectura objetivo y la línea de base quedó como vara de comparación.
+
+1. **Núcleo de aprendizaje continuo.**
+   - Split-CIFAR-10 y Split-CIFAR-100 en una pasada, con los tamaños de memoria estándar del
+     aprendizaje continuo en línea y cifras publicadas de ER y ER-ACE.
+   - Presupuestos de memoria idénticos a los publicados.
+   - `ace` en el flujo de 200 000 pasos.
+   - El olvido de Split-Fashion por debajo del de ER-ACE.
+2. **Crédito posterior entre percepción y razonamiento**, escalón B, como línea principal.
+   - Bajar de 10 a 3 o menos imágenes nombradas por dígito, atacando la causa medida: desde
+     cero, enseñar una imagen generaliza igual a su dígito que a los demás, g = h.
+   - MNIST-addition con N cifras: salir antes de la meseta de ~0.5 por dígito. Salía entre el
+     ejemplo 1 500 y el 10 000 según la semilla, así que N = 4 a veces y N = 15 nunca llegaban en
+     una pasada.
+   - Reglas desconocidas que no sean la suma, y conceptos nuevos.
+3. **Lenguaje:** la serie con tope triple decidía el criterio F; **ya medida, el criterio F no se
+   cumple**, así que corresponde reemplazar el mecanismo de secuencias.
+4. **Jerarquía:** no se agregan niveles. El área recurrente de atención, solo como prueba
+   barata en MNIST y después en el régimen válido. Si no pasa su criterio, la línea se cierra
+   por ahora.
+5. **Razonamiento:** se congela el Thinker y se mide con benchmarks externos, SCAN, MLC y bAbI,
+   con prioridad en la transferencia a reglas nuevas. Después, las regresiones con todo
+   encendido.
+
+## 9. Comparación con referencias publicadas
 
 La batería (`experiments/battery/`, `python3 experiments/exp_battery.py correr`) mide cada
 prueba contra una referencia y marca si la comparación es **equivalente**: misma entrada y mismo
 protocolo que el estudio. El índice es (red − azar) / (referencia − azar): 1 iguala la referencia
 y 0 es azar. Las referencias son cifras publicadas, salvo donde dice «línea base local», que es
-otro modelo corrido acá con los mismos datos. «R3» son las opciones de razonamiento 3 encendidas:
-`prev_io`, `back`, `cogmap` y `modulators`.
+otro modelo corrido en este repositorio con los mismos datos. «R3» son las opciones de
+razonamiento 3 encendidas: `prev_io`, `back`, `cogmap` y `modulators`; el perfil R3 se borró al
+unificar el Thinker, y las cifras con R3 son de antes de la red única.
 
-Hoy solo 3 de 10 dimensiones tienen una comparación equivalente con personas o animales. Por eso
+Solo 3 de 10 dimensiones tienen una comparación equivalente con personas o animales. Por eso
 no hay un «porcentaje humano» global: un promedio no sería informativo. El perfil por dimensión,
 solo con las equivalentes y las opciones por defecto, da:
 
@@ -655,7 +1497,10 @@ solo con las equivalentes y las opciones por defecto, da:
 - aprender de pocos ejemplos 0.34 (0.55 con R3);
 - metacognición dentro del rango humano.
 
-Los archivos son `results/bateria_dbc5d4bd76bf.*`.
+Los archivos son `results/bateria_dbc5d4bd76bf.*`. Hasta el 27 de noviembre, lo nuevo de cada rama
+entraba como opción apagada por defecto, y la percepción daba lo mismo bit a bit que la medida por
+la batería (`experiments/battery/identidad.py`). Las cifras de esta sección son de ese `main` y se
+vuelven a medir sobre la red única.
 
 **Equivalentes** (3 semillas, salvo aviso):
 
@@ -696,568 +1541,56 @@ lento como el del mono.
 | bAbI 1k, 20 tareas | error medio 52.8 % (pasa 2) | LSTM 51.3 % y MemN2N 13.9 % (Sukhbaatar et al. 2015); MemNN con hechos de apoyo, ~7 % (Weston et al. 2015) | 1 semilla; se compara con sistemas |
 | BLiMP con 600 KB | 0.482, por debajo del azar (p = 0.04) y del n-grama de bytes (p = 0.014); la causa principal es la longitud | línea base local con los mismos datos: n-gramas 0.505–0.511. Personas 0.886 (Warstadt et al. 2020) | a esta escala ningún modelo supera al azar |
 
-## Dónde falla
-
-- **Aprender a ver y a razonar a la vez desde cero (L3) no funciona.** Por separado anda: la
-  percepción supervisada y el Thinker con símbolos perfectos. Juntos, con el resultado final como
-  única señal, el crédito no se reparte entre las imágenes y la regla.
-  - **Con la regla conocida, el crédito conjunto sí funciona** (97.4 % en MNIST-addition).
-  - **Con números de varias cifras, el crédito por cifra se trababa** (N = 2: 10 % de sumas). La
-    cifra de las unidades (mod 10) no dice nada de la imagen mientras la percepción es insegura, y
-    el objetivo templado q^g la empujaba hacia el uniforme. Ahora la percepción aprende lo que la
-    evidencia movió su creencia (`posterior.credit_target`), y sin evidencia no aprende nada
-    (`Cortex(evidence_min=1/(2C))`). Validación N = 2: 95.0 %. Lo frágil es la salida de la meseta
-    de ~0.5 por dígito: según la semilla, ocurre entre los ejemplos 1 500 y 10 000. Test: N = 2,
-    92.9 % (A-NeSI 95.96 con 100 épocas); N = 4, 2 de 3 semillas cerca de 89 %; N = 15, 0 %.
-  - **Con la regla desconocida y sin ningún ejemplo nombrado, tampoco funciona por etapas.** Las
-    categorías sin etiquetas no son lo bastante puras (0.79 contra 0.965), y ligarlas a símbolos
-    no llega a la cota.
-  - **El mecanismo de ligadura se aplana:** con 3 prototipos por dígito da 0.60, 0.73 y 0.71 con
-    10 000, 40 000 y 160 000 columnas. Es un límite de diseño, no de datos.
-  - **Salir de un atajo ya consolidado es lento:** la identidad llega a 0.47 en 7 500 pares.
-  - **Con 10 imágenes nombradas por dígito sí funciona, pero no siempre:** 75.7 ± 20.9 % en test
-    (2 de 3 semillas pasan el 80 %). Lo que decide es cuán buena es la percepción cuando empieza
-    el aprendizaje conjunto. Medido en el Cortex: desde cero, enseñar una imagen generaliza igual
-    a su dígito que a los demás (g = h = 1); con 10 anclas, g = 0.335 contra h = 0.153.
-- **La profundidad no suma: la pila de áreas hacia adelante es el diseño equivocado.**
-  - Con una pasada y 5–10k muestras, tampoco suma en una CNN con backprop: en ese régimen la
-    prueba no discrimina.
-  - Con el presupuesto completo, la segunda capa de la CNN sí gana: +1.1 puntos en Fashion y +4.5
-    en CIFAR-10. Ahí nuestro V2 queda 2.7 puntos debajo de V1 en Fashion (1 semilla), y una sonda
-    ridge fuera de línea da lo mismo. La información no está en V2; no es la lectura.
-  - Probados sin éxito: ancho 256–2048, decorrelación, predicción descendente con residuo, regla
-    de traza con micro-sacadas, CLAPP y WTA blando tipo SoftHebb (este, además, 17 veces más
-    lento con 1024 neuronas).
-  - En CIFAR-10 con 45k imágenes, el V2 por defecto terminó con código nulo: es un fallo numérico
-    sin diagnosticar.
-  - Nuestro V1 queda por encima de la capa 2 de la CNN en la sonda lineal: 0.906 contra 0.893 en
-    Fashion.
-  - Con el diccionario lleno, la poda solo libera rasgos jóvenes: la neurogénesis queda detenida
-    para siempre, y la elasticidad muere.
-- **Olvido de clases parecidas.** En Split-Fashion, aun con `ace`, la red queda 1 punto debajo de
-  ER-ACE y olvida más: 0.152 contra 0.092. La causa medida es el sesgo de la lectura lenta hacia
-  lo reciente, no la capacidad ni los rasgos. Falta medir `ace` en el flujo de 200 000 pasos.
-  Probados sin ganancia:
-  - compuertas de recuerdo;
-  - reconsolidación por error de predicción (0.764 contra 0.775 con la consolidación fija);
-  - autoexamen y espaciado;
-  - sueño en microfases: baja la latencia máxima de 2 107 a 74 ms, pero no mejora la exactitud, y
-    liberar neuronas es catastrófico (0.554);
-  - todo junto: 0.723, peor que lo mejor de cada fase.
-- **Costo.** Con 2 niveles, entrenar tarda entre 16 (MNIST) y 30 (Fashion) veces más que la CNN de
-  referencia, y usa más sinapsis que un MLP.
-- **Desplazamientos.** La CNN de 2 capas tolera mejor un desplazamiento de 3 px (56.0 % contra
-  51.1 % en Fashion).
-- **Texto.** Predice peor que un n-grama de Kneser-Ney con los mismos datos (línea base local)
-  en las tres escalas medidas: la brecha es de 1.84, 1.70 y 1.86 bits por byte con 0.2, 0.6 y
-  1.8 MB. Ya en 0.2 MB, sin llegar al tope de neuronas, la brecha es la misma, y de 0.6 a 1.8 MB
-  no mejora (con 30 000 neuronas, el tope, y 50 628 desalojadas). Es evidencia contra el
-  mecanismo de secuencias (criterio F). Falta la serie con el tope triplicado para descartar la
-  capacidad.
-- **Razonamiento composicional con benchmarks externos: cero.** SCAN, MLC y la mitad de bAbI
-  fallan (ver la tabla de comparación). Las causas medidas son de diseño:
-  - no ajusta ni los comandos que vio;
-  - casi nunca decide terminar la respuesta;
-  - guarda prototipos de comandos enteros, no significados por palabra;
-  - pierde el orden de las palabras.
-
-  La curva es plana entre 1 y 8 % de los datos. El Thinker razona sobre tareas formales chicas;
-  no hay evidencia de razonamiento en lenguaje natural ni en dominios abiertos.
-- **Aprender a aprender tiene límites medidos.** Ajustar por recompensa los meta-parámetros de la
-  memoria rápida no escala: con 7 a la vez rinde peor que los valores elegidos a mano (0.50 ± 0.36).
-  Lo que mejora los dos regímenes es la memoria bayesiana, no ese ajuste. Entre familias de reglas
-  opuestas no hay aceleración. Sin las opciones nuevas, la regla nueva **sobrescribe la vieja**
-  y el anillo no cierra. Con ellas, la vieja vuelve a 1.00 y el anillo cierra con los pesos
-  congelados, pero mientras aprende el cierre queda en 0.55.
-- **Todo encendido a la vez todavía no funciona.** Por eso las opciones de arriba quedan apagadas
-  por defecto. Con todas encendidas (rama `agent/razonamiento3`, 3 semillas):
-  - En la multitarea en bloques en orden inverso, C1 cae de 1.00 a 0.52, C4 a 0.68, C2 a 0.78 y
-    C0 a 0.85: lo compuesto antes de aprender f no se repara cuando f llega.
-  - C1 con 256 símbolos queda en 0.805 y 0.835 (1–2 y 3–4 saltos). La v0.3 da 0.835 y 0.888.
-  - Con `task_sets`, fallan tres pruebas de multitarea con consignas. Volver a una tarea vieja
-    queda entre 0.0 y 0.75.
-  - Cada paso tarda 2.09 veces lo de la v0.3; el tope fijado es 2.
-- **Selección de hiperparámetros.** Parte de la exploración previa miró subconjuntos del test de
-  MNIST y Fashion: esas cifras son algo optimistas. Los resultados de la v0.3 usan validación
-  separada.
-- **Escala.** La mayor instancia medida tiene 10 millones de neuronas y 3.2 × 10⁸ sinapsis, en una
-  lámina de columnas independientes que cuenta el costo, sin hacer ninguna tarea. Su tiempo por paso
-  se extrapola de 2 000 columnas. La escala humana es una extrapolación de costo (~0.9 PB), no un
-  experimento.
-
-## En curso: mecanismos del aprendizaje humano
-
-Cada mecanismo se implementa como opción del código, con tests, ≥3 semillas y ablación, y al final
-se prueban todos juntos.
-
-| Cómo aprende un humano | Fuente | Rama |
-|---|---|---|
-| Predicción de arriba hacia abajo; sube el error residual; plasticidad por error en cada nivel | Rao & Ballard 1999 | **medido**: subir el residuo empeora (Fashion −4.4 puntos); modular la plasticidad con el error no gana al control barajado. El error de predicción sí detecta lo nuevo (AUROC 0.81 en V2) |
-| Detección del propio error por conflicto entre respuestas | Yeung, Botvinick & Cohen 2004 | **medido**: el conflicto predice el error (AUROC 0.874) |
-| Los errores cometidos con mucha confianza se corrigen más | Butterfield & Metcalfe 2001, 2006 | **medido**: sin efecto propio |
-| Incertidumbre esperada (ACh) e inesperada (NE) modulan inferencia y plasticidad | Yu & Dayan 2005 | **medido**: NE separa error de novedad (0.89) |
-| Aprender pares palabra-objeto acumulando evidencia de escenas ambiguas | Smith & Yu 2008 | **medido**: con la regla conocida liga (97.4 %); sin ancla no |
-| Etapas: "uno", "dos", "tres" y después el principio cardinal | Carey; Le Corre; Elman 1993 contra Rohde & Plaut 1999 | **medido**: contar primero los números chicos rinde peor que el orden aleatorio (pureza 0.30 contra 0.43) |
-| Dos sistemas: memoria rápida y conocimiento lento intercalado | Kumaran, Hassabis & McClelland 2016 | **medido**: con el sistema lento aprendiendo de su propio error, 0.791 contra 0.784 de ER-ACE en clases parecidas; las compuertas de recuerdo empeoran |
-| Lo que encaja en un esquema se consolida en un ensayo | Tse et al. 2007 | **medido**: asimila rápido solo con un esquema que encaja (0.81 contra 0.68 con uno inconsistente); los ítems en conflicto dañan lo viejo (−0.21) |
-| Un recuerdo consolidado sólo se modifica si hay error de predicción | Sevenster, Beckers & Kindt 2013–2014 (y la replicación fallida de 2022) | **medido**: actualiza rápido sin romper vecinos, pero queda debajo de la consolidación fija (0.764 contra 0.775) |
-| Recordar enseña más que releer; el espaciado retiene mejor | Roediger & Karpicke 2006 | **medido**: sin ganancia contra el repaso pasivo con el mismo presupuesto |
-| Sueño: repaso activo y renormalización sináptica global | Klinzing, Niethard & Born 2019 | **medido y borrado**: en microfases bajaba la latencia máxima de 2 107 a 74 ms, sin mejorar la exactitud. En `agent/sueno` ninguna pieza (escalado selectivo, repaso priorizado, evocación, REM) cumplió su criterio |
-| Inferir la causa de un cambio antes de actualizar (cambió el nombre, o es algo nuevo) | Gershman et al. 2017 | **medido**: las causas latentes llevan el cambio de etiqueta de 0.118 a 0.528 y el renombre de 0.395 a 0.865, a costa de 0.04 en clases viejas parecidas |
-| Lo reactivado con error se vuelve a guardar; si es la misma causa con otro nombre, se reescribe | Nader, Schafe & LeDoux 2000; Gershman et al. 2017; Korycki & Krawczyk 2021 (RSB); Schilling 1986 | **por defecto** (almacén balanceado por clase, CBRS de Chrysakis & Moens 2020, + reconsolidación por causa común con un test de dos muestras de vecinos): validación, final, cambio de etiqueta 0.900 y renombre 0.923, contra 0.738 y 0.327 con escritura sólo ante error; lo viejo de chainF 0.733 contra 0.440; Split-Fashion igual (0.849). A los 200 pasos del cambio todavía no reacciona: necesita 150 episodios por lado |
-| La dopamina entrena a la prefrontal para que sea un aprendiz rápido propio | Wang et al. 2018 | **medido** (ver resultados) |
-| Mapas cognitivos: estructura relacional reutilizable | Behrens et al. 2018 | **medido** (ver resultados) |
-| Las reglas se agrupan en conjuntos de tareas reutilizables; una causa latente decide cuál rige | Collins & Frank 2013 | **medido** como opción; con todo encendido, abierto |
-| Los neuromoduladores fijan los meta-parámetros del aprendizaje | Doya 2002 | **medido** como opción; en los dos regímenes no suma |
-
-## Hoja de ruta hacia el aprendizaje humano
-
-Nadie tiene hoy un camino demostrado hasta la inteligencia humana con aprendizaje local y
-online: es un problema abierto. Esta hoja de ruta ordena el trabajo por dependencias, mide
-cada escalón contra un benchmark externo y fija de antemano qué resultado obligaría a cambiar
-el diseño.
-
-**Regla de diseño** (sale de lo medido). Antes de cambiar un peso, inferir qué causó el
-resultado —qué módulo, qué recuerdo, qué causa latente, error o novedad— y aplicar la
-plasticidad local en proporción a esa responsabilidad. Lo que funcionó la cumple: error local
-por área, crédito conjunto en la suma con imágenes, conjuntos de tareas, búsqueda
-contrafáctica que separa estrategia de conocimiento. Lo que falló la viola: crédito casilla
-por casilla, reconsolidación ante cualquier error, compuertas gobernadas por una confianza
-sin calibrar.
-
-| Escalón | Qué tiene que lograr | Medida externa | Estado |
-|---|---|---|---|
-| A. Saber cuándo se equivoca | confianza calibrada; separar error de novedad | apuesta por confianza (ratas, Kepecs 2008); ECE ≤ 0.05; AUROC ≥ 0.85 | cumplido en el flujo continuo de `Cortex`, que no es equivalente: AUROC 0.855, 0.886 y 0.909 en tres escalas; ECE 0.010; firma de Kepecs; NE separa error de novedad (0.89). Con el protocolo equivalente de Fleming da 0.748, dentro del rango humano (0.55–0.75), donde el umbral de 0.85 no aplica. En el Thinker: AUROC 0.83 de sus errores de cálculo, 0.63 de los símbolos mal percibidos que recibe |
-| B. Símbolos anclados en lo que ve | crédito conjunto entre percepción y razonamiento | MNIST-addition (DeepProbLog: 97.2 % con 30 000 pares); después con la regla desconocida | regla conocida: 97.4 ± 0.1 % en test (3 semillas, una pasada), a la par de lo publicado. Regla desconocida: sin ancla no funciona; con 10 imágenes nombradas por dígito, 75.7 ± 20.9 % (2 de 3 semillas ≥ 80 %) |
-| C. Abstracción por niveles | que cada nivel aporte; invariancia | CIFAR-10 contra Hebb local publicado (SoftHebb: 80.3 %, con otro protocolo); sonda por nivel; desplazamientos | criterio de abandono **no cumplido** en el régimen válido. Con todo el presupuesto de una pasada, el backprop sí gana con la segunda capa (Fashion +1.1, CIFAR-10 +4.5 puntos); nuestro V2 queda 2.7 puntos debajo de V1 en Fashion (1 semilla), y la ridge fuera de línea da lo mismo (−3.0). Ningún objetivo local probado le da información propia: ancho, decorrelación, residuo, traza, CLAPP, WTA blando. Aprobado para la próxima sesión: un área recurrente de atención en lugar de V2/V3 |
-| D. Memoria sin interferencia | actualizar o crear según la causa inferida | Split-MNIST y Split-Fashion incremental por clases; ER-ACE con los mismos bytes | Split-MNIST: 97.0 %, por encima de ER-ACE (95.0). Split-Fashion: 83.3 % con `ace`, 1 punto debajo de ER-ACE (84.3), y olvida más (0.152 contra 0.092). La causa es el sesgo de la lectura lenta, no la capacidad (curva plana de 1 000 a 8 000 neuronas) |
-| E. Razonamiento composicional | generalizar a combinaciones nuevas | SCAN, bAbI; datos de personas de Lake y Baroni 2023 | medido, falla: SCAN 0 %, MLC 0 %, bAbI 52.8 % de error. Modo serial (opción `serial` del Thinker, apagada por defecto): aprende el léxico y a decir FIN; en una gramática de juguete propia generaliza a comandos nuevos (84.8 ± 2.6 %), en SCAN al 1 % todavía no (0–10 % en validación, 1 semilla) |
-| F. Lenguaje | predecir y componer sobre secuencias | BabyLM (10 M de palabras, escala de un niño) a escala reducida | medido en 0.2, 0.6 y 1.8 MB: la red queda 1.7–1.9 bits/byte por encima de un n-grama con los mismos datos en las tres escalas. Ya en 0.2 MB, sin llegar al tope de neuronas (18 857 de 30 000), la brecha es 1.84, y de 0.6 a 1.8 MB no mejora (tope alcanzado). Criterio F: no supera a los n-gramas; falta la serie con tope triple para separar capacidad de mecanismo |
-| G. Razonar con neuronas | memoria de trabajo y ligadura en neuronas de spikes, no en estructuras programadas | las pruebas de E, sin pérdida | sin empezar |
-| H. Actuar y explorar | elegir qué mirar y qué preguntar; metas propias | pruebas de cognición animal (igual/distinto, inferencia transitiva, Harlow); BabyAI | las pruebas animales ya se miden en la batería (ver la comparación); el mecanismo de actuar y explorar, sin empezar |
-
-**Hardware o arquitectura.** Una capacidad sólo se da por «limitada por el hardware» si su
-curva de escalado (exactitud contra neuronas y datos, en 3 escalas o más) sigue subiendo. Si
-se aplana, el límite es de diseño y hay que corregirlo.
-
-**Criterios de abandono.**
-- C: si con ancho creciente por nivel y aprendizaje de invariancia por continuidad temporal la
-  sonda del nivel 2 no supera a la del 1, la pila de áreas hacia adelante es el diseño
-  equivocado y se reemplaza.
-- F: si a escala reducida no supera a un modelo de n-gramas con los mismos datos, el mecanismo
-  de secuencias es el equivocado.
-- G: si al pasar la memoria de trabajo a neuronas se pierde el razonamiento ya logrado, el
-  Thinker es un programa con control aprendido y no una red.
-
-**Reglas para la próxima etapa: consolidar y falsar, no expandir.**
-- No entra ningún mecanismo nuevo sin dos cosas fijadas antes de implementarlo: un criterio de
-  abandono y un benchmark externo con cifra publicada o línea base local con los mismos datos.
-- Compuerta de integración: con todo encendido, la red rinde al menos lo mismo que con cada
-  mecanismo solo, y el arbitraje elige solo. Elegir mecanismos a mano según la tarea no vale.
-  El mecanismo que no pasa la compuerta se saca.
-- Las líneas se prueban por separado antes de integrarlas: núcleo de aprendizaje continuo,
-  sistema cognitivo e integración entre percepción y razonamiento.
-
-**Prioridades de la próxima etapa,** de mayor a menor:
-1. **Núcleo de aprendizaje continuo.**
-   - Split-CIFAR-10 y Split-CIFAR-100 en una pasada, con los tamaños de memoria estándar del
-     aprendizaje continuo en línea y cifras publicadas de ER y ER-ACE.
-   - Presupuestos de memoria idénticos a los publicados.
-   - `ace` en el flujo de 200 000 pasos.
-   - El olvido de Split-Fashion por debajo del de ER-ACE.
-2. **Crédito posterior entre percepción y razonamiento** (escalón B), como línea principal.
-   - Bajar de 10 a 3 o menos imágenes nombradas por dígito, atacando la causa medida: desde
-     cero, enseñar una imagen generaliza igual a su dígito que a los demás (g = h).
-   - MNIST-addition con N cifras: salir antes de la meseta de ~0.5 por dígito. Hoy sale
-     entre el ejemplo 1 500 y el 10 000 según la semilla, así que N = 4 a veces y N = 15 nunca
-     llegan en una pasada.
-   - Reglas desconocidas que no sean la suma, y conceptos nuevos.
-3. **Lenguaje:** la serie con tope triple decide el criterio F. Si se cumple, se reemplaza el
-   mecanismo de secuencias.
-4. **Jerarquía:** no se agregan niveles. El área recurrente de atención, solo como prueba
-   barata en MNIST y después en el régimen válido. Si no pasa su criterio, la línea se cierra
-   por ahora.
-5. **Razonamiento:** se congela el Thinker y se mide con benchmarks externos (SCAN, MLC, bAbI),
-   con prioridad en la transferencia a reglas nuevas. Después, las regresiones con todo
-   encendido.
-
-## Estado de las ramas y cómo continuar
-
-### Poda por ablación (10 de diciembre, agent/estabilidad7)
-
-`experiments/poda.py` apaga de a un mecanismo y corre la batería (`exp_estabilidad.py --ablacion`).
-La regla se fijó antes de medir: si nada empeora más que su ruido entre semillas, el mecanismo se
-borra. También cuenta como empeorar que una semilla que pasaba su piso deje de pasarlo, y en las
-pruebas de menos de 0.5 min por semilla la regla se repite con 20 semillas antes de borrar.
-
-- **Borrados:** las reglas de crédito `eco` y `en_curso` (la batería da idéntico bit a bit sin
-  ellas) y la compuerta `gate` (encendida rompe la transitiva de 7: 0.978 → 0.436; apagada no
-  hacía nada; se borró sin cambiar un bit de la red por defecto).
-- **Se quedan:** `juicio_falla`, `horizonte`, `sustituir`, `seguir` y `cerrar`; el repaso al
-  observar (sin_etiquetas 0.719 → 0.628); `store_inferred=False` (L3 0.777 → 0.302); `recordar@r`
-  (MLC 0.553 → 0.000); los pesos rápidos (MLC 0.553 → 0.217); `_calibrate` (Split-CIFAR-10 0.372
-  → 0.298); `reassign` (cambio de etiqueta 0.833 → 0.356); el mantenimiento por dependencias
-  (matriz inverso, una semilla 0.945 bajo el piso); la equipartición (L3 0.777 → 0.351); la
-  orquesta (transitiva_7 0.978 → 0.949); `back` (P1, s0 0.641 → 0.162).
-- **Árbitro:** depth2 sin árbitro pierde en la suma (0.954 → 0.943) y c2 con árbitro pierde en
-  chainF (0.774 → 0.687): hoy no hay un único valor. Al final de la cola se miden dos variantes de
-  un único default (árbitro que aprende también en el repaso; combinación en log-probabilidades).
-- **Pendientes:** `evidence_min` y `credit_target` no empeoran la suma N=1; se decide con N=2.
-  `prev_io`: por la regla se borraría, pero P1 baja en 4 de 5 semillas; se re-mide con P1 de 10
-  semillas y la reversión de 20. `cogmap` y `emit_credit` no los usa ninguna prueba rápida; se
-  miden en la matriz en bloques (donde se motivaron) antes de decidir.
-- **Pruebas nuevas:** `sin_etiquetas` en la batería rápida (0.719 ± 0.045 en main) y la guarda
-  `harlow` en la completa (aprender a aprender: 0.0 desde 2580101).
-- **Hallazgo:** con 20 semillas main no cumple el piso de reversión en todas: la semilla 16 da
-  9.7 errores y el piso es 6.
-
-### Batería de estabilidad (8 de diciembre)
-
-`experiments/exp_estabilidad.py` corre la red por defecto en todas las áreas, con 5 semillas y
-siempre en validación. Tiene dos modos: `rapido`, de unos 91 minutos, que se corre antes de cada
-fusión, y `completo`. Los criterios están en `experiments/estabilidad_criterios.json` y fijan tres
-cosas por prueba: un piso que tiene que pasar cada semilla, un desvío máximo entre semillas y un
-deterioro máximo. El inventario de las 30 pruebas está en `experiments/estabilidad_inventario.json`.
-
-Línea de base sobre e4d47b2, con 5 semillas:
-
-- **Estable:** Fashion 0.885 ± 0.003, CD 0.836 ± 0.006, chainF 0.772 ± 0.021, la matriz del
-  Thinker en 1.00, mini-SCAN 0.989 y texto 3.775 ± 0.016 bits por byte.
-- **No estable:**
-  - suma con 3000 pares: 0.930 / 0.946 / 0.449 / 0.351 / 0.474. Es una regresión: el 26 de
-    noviembre daba entre 0.93 y 0.95;
-  - L3 con 3 anclas: 0.79 / 0.58 / 0.80 / 0.79 / 0.40 (resuelto en agent/estabilidad4, ver abajo);
-  - P1: 0.64 / 0.36 / 0.32 / 0.16 / 0.16;
-  - MLC: la semilla 0 da 0.463;
-  - transitiva 6: 0.33 / 0.33 / 0 / 0 / 0.67.
-- **Hallazgo:** la configuración del Thinker no es la misma en todas las pruebas. Hay que unificarla.
-
-#### Suma con 3000 pares: regresión resuelta (agent/estabilidad2-suma)
-
-La bisección con la semilla 3, sobre los primeros padres desde 28f7876, encontró el commit
-dbeddd5 (posterior4).
-
-Causa, con prueba causal sobre e4d47b2 y 5 semillas: `credit_target` con gamma < 1. En N=1,
-mientras la compuerta global tiene gamma bajo, la creencia acumula q − p^g/Z, casi sin el término
-que la frena, y el código se compromete en el atajo d±1. Sin `credit_target`, las 5 semillas dan
-entre 0.954 y 0.963. Sin `evidence_min` siguen cayendo, a 0.30-0.90.
-
-El arreglo es `SymbolReliability`, de posterior5 d847460: una fiabilidad por símbolo, calibrada,
-en lugar de la compuerta global. Ahora es la variante por defecto (`exp_mnist_addition.DEFECTO`) y
-la usa la batería. Resultados:
-
-- suma 0.953 / 0.957 / 0.947 / 0.951 / 0.961 y dígito 0.973-0.980: la prueba pasa a estable;
-- el resto de la batería, idéntico semilla por semilla.
-
-Falta la guarda de N=2, que es la que arregló dbeddd5. Se mide en el modo completo.
-
-#### Thinker unificado (agent/estabilidad2)
-
-Ahora hay una sola configuración: la de `Thinker()`, que trae memoria, habla interna y juicio
-por defecto. La usan todas las pruebas: la batería, la composición, la matriz, la batería animal,
-`exp_external` y `exp_metalearning`. Se borraron `UNICA`, `SERIAL`, la base de `make_thinker`,
-«aprender a aprender» y el perfil R3.
-
-Ninguna de las tres configuraciones anteriores servía para todo:
-
-- `{}`, sin memoria, no corre la composición, porque el modo serial necesita memoria.
-- Con `memory` y `judge`, la matriz da 0 en C2 y C4, porque les falta HABLAR.
-- Con las tres opciones, la composición se rompía con un error en `_align_answer`.
-
-Arreglos en el Thinker, cada uno con su causa medida:
-
-- **EMITIR sólo con un ítem en el foco.** Con dos ítems emitía el primero de la pregunta, un
-  atajo de posición. Sin este arreglo, transitiva_7 daba 0.22-0.81.
-- **HABLAR no está disponible sobre el ancla serial.**
-- **Cuando el error es del juicio en la situación planteada, el control va al juicio.** Antes la
-  reversión quedaba trabada: más de 300 ensayos con DECIR, a 0 de 20 aciertos.
-- **COPIAR y SEGUIR sólo cuando hay recuerdo.** Sin recuerdo son pasos vacíos, como RETROCEDER sin
-  mapa.
-
-Batería contra e4d47b2:
-
-- Composición idéntica semilla por semilla.
-- Matriz en 1.00, en inverso y en mezclada, en las semillas 0-9.
-- L3 idéntica, porque usa ChainRule y no el Thinker.
-- Batería del Thinker, la primera medición de la red completa:
-  - transitiva_7 da 0.857 / 0.895 / 0.981 / 0.924 / 0.938;
-  - la reversión da 6.7 / 5.0 / 2.0 / 4.7 / 3.3 errores;
-  - quedan bajo el piso transitiva_7 en s0 y s1 y la reversión en s0.
-
-Los pisos anteriores se habían fijado sobre un Thinker sin memoria, que sólo podía DECIR. Causa
-medida del resto: en las elecciones, el control explora HABLAR-DECIR, es decir, decir lo que el
-conocimiento dice del ítem elegido. Esos errores reescriben el conocimiento de ítems sueltos, y la
-búsqueda, guiada por la política, refuerza ese camino. Es el próximo punto de estabilidad.
-
-#### Tareas de elección (agent/estabilidad3)
-
-Con la red completa, en una elección («A o B») el control puede responder de varias maneras. Cinco
-reglas de crédito en el Thinker, cada una con su causa medida (`experiments/diag_eleccion.py`;
-`Thinker(ablate=...)` apaga cada una sólo para la prueba causal):
-
-- **cerrar**: la franja del juicio se cierra si la contingencia de todos los ensayos refuta que el
-  objetivo sea función de su estado. En la transitiva de 7, la fase 1 (sólo FG) la abría para siempre.
-- **juicio_falla**: si juzgó, falló y el conocimiento del contenido ya daba el objetivo, el modelo
-  interno registra la falla del juicio en ese estado.
-- **horizonte**: fuera de lo serial, TD con horizonte de una respuesta; la traza de elegibilidad
-  cruzaba ensayos y un acierto reforzaba las elecciones equivocadas de antes.
-- **sustituir**: un error guardado para repetir se borra si la misma situación vuelve con otro objetivo.
-- **seguir**: si la misma situación ya tuvo un error explicado con otro objetivo (el mundo cambió), el
-  camino se enseña hasta que el control lo siga con 1 − ε; los demás errores, un paso.
-
-| Red | transitiva_7 s0-s4 | reversión s0-s4 (máx. s0-s9) |
-|---|---|---|
-| main 40b995b | 0.857 / 0.895 / 0.981 / 0.924 / 0.938 | 6.7 / 5.0 / 2.0 / 4.7 / 3.3 (9.33) |
-| con las cinco | 0.986 / 0.986 / 1.000 / 0.976 / 0.967 | 1.3 / 1.7 / 3.3 / 1.7 / 2.7 (3.33) |
-
-Sin cerrar, transitiva_7 cae a 0.805; sin juicio_falla, la reversión a 7.3; sin horizonte, 0.857 y
-5.33; sin sustituir, 6.0; sin seguir, 6.0 (7.67 en s0-s9). Probadas y descartadas: la confianza de la
-cadena (rompe la matriz en inverso), la contingencia dentro de `_probe_judge` (con «cerrar» sobra y
-rompía la matriz) y «seguir» en todo error explicado (las cadenas caen a 0.0).
-
-Batería rápida contra 5a08bb0 (mismo código que 40b995b fuera de diag_l3): todo idéntico semilla por
-semilla salvo la batería del Thinker, que mejora. thinker_bateria sigue sin ser estable por el desvío
-de transitiva_6 (0.45; 0.43 en main): son pruebas congeladas sobre pares nunca vistos y la red no
-tiene un valor ordinal por ítem.
-
-Las pruebas unitarias que aíslan un mecanismo declaran la ablación con `SOLO`. Con la red completa
-(agent/estabilidad3) ya pasan: la transitiva con distancias no vistas con HABLAR disponible
-(«juicio_falla»), la marca y captura de objetivos episódicos (regla «eco»), el crédito de EMITIR tras
-HABLAR con el juicio disponible (regla «en_curso»), el crédito perceptivo de una ranura (con 4 pasadas
-de entrenamiento: con 3 quedaban 21 de 100 contenidos sin establecer) y la repetición por ganancia (con
-x = 12; con x = 10, f(f(x)) = x y el eco lo explica). Sigue abierto el acarreo en registros
-(`test_carry...`, `test_one_register...` y la suma decimal con oráculo): con la red completa da 0.0 con
-50 cifras, también en main; el control usa HABLAR y EMITIR, que no escriben conocimiento.
-
-#### L3 con 3 anclas: la regla absorbía una permutación (agent/estabilidad4)
-
-Con la regla desconocida, cualquier permutación de los símbolos explica igual las sumas: sólo los
-nombres de las anclas la rompen. Medido con `experiments/diag_l3_p1.py` (validación, 3000 episodios):
-
-- **La percepción no está trabada por sí sola.** Con las mismas 3 anclas y el crédito de la regla
-  conocida, s4 separa el 4 y el 5 (0.48 y 0.11 al empezar) a 0.98 y 1.00 en 500 episodios. s1 separa
-  el 5 en 250. Con el crédito oráculo, la exacta da 0.864 en s4 y 0.866 en s1.
-- **La regla junta sus cuentas cuando la percepción acierta 0.5-0.6.** Absorbe la confusión del
-  principio como una permutación parcial (en s4, 4↔9: al empezar, el 4 se veía como 9 el 42 % de
-  las veces). Esa permutación contradice a los nombres, el crédito la devuelve a la percepción y el
-  4 queda partido entre los dos símbolos (0.44 / 0.54).
-- **El arreglo:** `ChainRule` con su compuerta (`gate`, que ya existía apagada) y olvido
-  (`half_life`), ahora por defecto con gate = 3 y half_life = 3000. La regla aprende sobre todo de lo
-  que la percepción ve con certeza, que es lo que las anclas fijaron. Lo de la etapa temprana se
-  suelta.
-
-| ChainRule (elegido en s4 y s1) | s4 | s1 |
-|---|---|---|
-| sin compuerta ni olvido (antes) | 0.400 | 0.580 |
-| half_life = 1000 | 0.566 | 0.544 |
-| gate = 3 | 0.758 | 0.668 |
-| gate = 3, half_life = 1000 / 500 | 0.446 / 0.430 | 0.774 / 0.772 |
-| gate = 6 | 0.360 | 0.402 |
-| **gate = 3, half_life = 3000** | **0.756** | **0.764** |
-
-Con olvido corto, s4 se queda en el intercambio. La decisión se tomó con s0, s2 y s3, que no se
-usaron para elegir: 0.760, 0.788 y 0.816 (antes 0.79, 0.80 y 0.79). Exacta n=3 de s0 a s4: 0.760 /
-0.764 / 0.788 / 0.816 / 0.756, con pureza 0.949-0.966. Probadas y descartadas:
-
-- el chequeo de evidencia en el crédito por muestreo: omite el 1 % de las enseñanzas;
-- el neuromod de la regla: nunca dispara;
-- gamma = 0.5 en el posterior: s4 colapsa a 0.002.
-
-Batería rápida sobre a32af62 contra cbb9db0 (`results/estabilidad_cmp_cbb9db032f87_a32af62a8286_rapido.md`):
-
-- anclas_L3_k3 pasa a estable: 0.777 ± 0.025, peor semilla 0.756, pureza 0.949-0.966.
-- El resto da idéntico semilla por semilla. `comparar` marca mini_scan ms_simbolo, de 4.78 a 4.22
-  ms: es tiempo, menos es mejor, y bajó.
-- Siguen sin ser estables, igual que en main: transitiva_6, P1 y MLC s0.
-
-Votos pesados por fiabilidad (`Cortex._calibrate`, F12 v2 de `agent/continuo5`) sobre ef6666b,
-rama `agent/estabilidad5`. Validación con 5 semillas (10-14), fase `f12val5`, contra la misma red
-con votos sin pesar (`results/consolidacion_f12_validacion5.json`):
-
-- Split-CIFAR-10: el conjunto ya no pierde contra el lento. M=200 0.384 contra 0.381; M=1000 0.451
-  contra 0.445.
-- Split-MNIST 0.971 contra 0.969, Split-Fashion 0.852 contra 0.847, chainF 0.786 contra 0.782.
-- CD 0.838 contra 0.839, cambio final 0.904 contra 0.911, renombre final 0.924 contra 0.922.
-
-Batería rápida sobre b4afec3 contra ef6666b (`results/estabilidad_cmp_ef6666bda637_b4afec3e0f0c_rapido.md`):
-
-- Todo igual salvo CD y chainF, que usan el Cortex con dos sistemas: CD 0.834 contra 0.836 (ruido
-  0.007), chainF 0.774 contra 0.772.
-- `comparar` marca el deterioro de CD, de 0.000 a 0.002: es una sola semilla (s2), cuya última
-  ventana en línea da 0.790 contra 0.792 de la anterior, un acierto en 500. La base no tiene
-  deterioro en ninguna semilla, así que el ruido es 0 y se marca cualquier diferencia. El criterio
-  es 0.07.
-- **A vigilar:** CD baja en 4 de 5 semillas, en promedio 0.002 (s0 0.8325 → 0.8275, s1 0.839 →
-  0.836, s2 0.830 → 0.826, s4 0.845 → 0.844; s3 sube de 0.835 a 0.836). En la validación, CD
-  todas baja 0.001 y CD viejas 0.009, fuera de la regla. Está dentro del ruido, pero el signo se
-  repite.
-
-Veredicto con silencio de la causa vieja (`BioElasticNet._silent`, be2dd05 de
-`agent/continuo5-veredicto`) sobre la red con `_calibrate`. Validación con 5 semillas, fase
-`f13val5` (`results/consolidacion_f13_validacion5.json`). **No pasa y se borró.**
-
-- Cumple lo que promete. En CD reconsolida 0 recuerdos por semilla, contra 150-180 sin el silencio,
-  y CD sube de 0.838 a 0.848. Todas las semillas de cambio y de renombre siguen teniendo veredicto.
-- Falla en el cambio final: 0.838 contra 0.904, fuera de la regla de −0.01. La caída sale de una
-  semilla: s11 da 0.58 contra 0.885. El resto queda entre −0.005 y 0.
-- Causa (`experiments/diag_silencio.py`, `results/diag_silencio/`): en un intercambio el segundo
-  veredicto (12 -> 10) llega tarde aun sin el silencio, en el paso 4479 de una fase que termina en
-  el 4500. Para callar por la causa, la prueba pide m >= ln(alfa / entradas) / ln(1 - f) entradas
-  seguidas sin confirmar un recuerdo viejo. Con f = 0.33 (207 viejos de 631) y 1041 entradas,
-  son unas 29, unos 116 pasos. Al primer intento, m valía 2: una prenda parecida había confirmado
-  un recuerdo viejo dos entradas antes. La fase terminó sin el segundo veredicto.
-- Hay dos supuestos que no se cumplen:
-  - Bajo «otra causa» la prueba espera 0 confirmaciones, pero clases confundibles confirman a la
-    tasa de confusión del vecino más cercano.
-  - El nivel alfa / entradas, sobre toda la historia, alarga la racha exigida justo cuando el
-    veredicto ya llega al final.
-- Dirección posible, sin implementar: una prueba de razón de verosimilitud entre la tasa f y la
-  tasa de confusión medida. Igual queda pendiente el punto 3b, el veredicto que llega tarde.
-
-### Pausa del 4 de diciembre: cómo retomar
-
-`main = master = v0.3-dev` tiene la red única y pasan 363 tests. En cada línea de trabajo quedó
-abierto lo siguiente; cada rama tiene en su último commit el estado y los próximos pasos:
-
-| Línea | Rama | Abierto, con lo último medido |
-|---|---|---|
-| Visión | `agent/jerarquia4` → `agent/estabilidad6`, **descartada** | Área SoftHebb bio-elástica. Validación e6v (2000 de validación, ruido sobre validación, base = main 4a56db4 con 3 semillas): no pasa el criterio de ruido (ninguna variante deja el ruido a menos de 2 puntos de la base sin perder en limpio).<br>- CIFAR-10 d3 s0 sin decorrelación: 0.5115 contra 0.475 en limpio, y V2 suma; con ruido, 0.361 contra 0.457.<br>- Fashion d2 s0: con decorrelación, 0.8885 / 0.829, contra 0.8835 / 0.866 de la base; sin ella, 0.8575 / 0.849.<br>Causa: con una pasada, SoftHebb no converge (gn 2.85 en V1, 17.8 en V2). Los rasgos se quedan en direcciones de poca varianza de la imagen y la SNR por canal es 0.68, contra 1.59 de main. Sin éxito: blanqueo regularizado, sin decorrelación, nacimiento copiando el parche, eta x3 y k-WTA. Detalle en el último commit de `agent/estabilidad6` |
-| Sumas con imágenes | `agent/posterior5` | `SymbolReliability`: fiabilidad por símbolo con Dawid-Skene en línea. En validación con N=4 sale de la meseta en los ejemplos 500 / 500 / 750, antes entre 1 500 y 10 000.<br>Falta N=15, las guardas N=1, N=2 y L3, y el test |
-| Olvido continuo | `agent/continuo5` | `Cortex._calibrate`: ganancia por votante según su fiabilidad, para que el almacén rápido no le reste al lento. CIFAR M=200, semilla 10: 0.387 contra 0.382 del lento; antes, 0.310.<br>Falta la validación completa y el test |
-| Composición | `agent/composicion5` | prev_io ya está en main, con P1 0.515, antes 0.072.<br>Falta volver a medir SCAN simple, add jump y length, y el conflicto de la L1 entre SCAN y MLC, sobre esta red. Después, la inestabilidad de P1 entre semillas |
-| Razonamiento | `agent/orquesta3`, fusionada | Sin pendientes de matriz: 1.00 en las semillas 0-5. Sigue abierta la tensión entre C5 y las cadenas, en las reglas del actor |
-| Lenguaje | — | Sin trabajar en esta etapa. La brecha con KN es de 1.57 bits por byte |
-
-Próximo paso cuando haya tarjeta gráfica: pasar la red COMPLETA a GPU, sin dejar partes en CPU.
-Es un solo backend para todas las áreas, el Thinker, el almacén y el aprendizaje en línea. Se
-verifica contra la versión de CPU con los golden, con tolerancia, antes de medir nada nuevo.
-
-Reglas de trabajo:
-
-- La red es una sola y todo va encendido.
-- Cada bloque termina en un cambio por defecto o en borrar el mecanismo.
-- Antes de cada cambio, leer los originales.
-- Fijar el criterio antes de medir.
-- Validación separada del test, con 3 semillas.
-- Un proceso pesado a la vez, porque la máquina tiene 2 CPU.
-
-### Red única (3 de diciembre)
-
-Regla nueva: la red es una sola. Los mecanismos no se agregan como opciones apagadas. Cada arreglo
-termina encendido en la red por defecto, o el mecanismo se saca. Las pruebas miden la red completa.
-Con a182324, la red por defecto trae:
-
-- **`center=0.001`:** lecturas centradas, con la media estimada en línea. Corrige la fuga entre
-  dígitos de la lectura lineal sobre un código de V1 todo positivo.
-- **`ace`:** competencia entre las clases presentes, con ventana 200. Baja el olvido en Split-MNIST,
-  Split-Fashion, CD y chainF.
-- **`serial` con imitación de la trayectoria entera:** se activa por episodio, sobre oraciones
-  leídas. En mini-SCAN, no vistos 0.998 ± 0.002 contra 0.848 paso a paso.
-- **Arreglos del juicio y de COPIAR:** crédito del juicio por contenido, y el actor por TD fuera de
-  lo serial.
-- **`nonneg` en V2:** proyecta el diccionario a pesos ≥ 0. Saca a V2 de cero en CIFAR-10, con sonda
-  0.5735 contra 0.0005 y V1 en 0.6205.
-
-pytest: 349 passed. Los golden de `cortex_deep`, `cortex_wide` y `thinker` se regeneraron porque
-cambió el comportamiento por defecto.
-
-Agregado después, ya por defecto en `main`:
-
-- **Thinker:** `max_steps=10` y `budget=128`. La batería del Thinker da idéntico semilla por semilla.
-- **Crédito del conocimiento:** EMITIR justo después de HABLAR se acredita como DECIR. En la semilla
-  3, en orden inverso, C0 pasa de 0.61 a 1.00 y C4 de 0.06 a 1.00.
-- **Demostraciones del episodio:** `recordar@r` toma de la memoria episódica el significado de una
-  palabra nueva, y pesos rápidos del control imitan las demostraciones y se borran al cerrar el
-  episodio.
-  - Tarea de pocos ejemplos de Lake y Baroni 2023, con 3 semillas y 300 episodios de
-    meta-entrenamiento:
-    - en el episodio de las personas, tocado una vez, da 0.80 ± 0.08; las personas dan 0.807 y MLC
-      muestreando 0.824, según el README de brendenlake/MLC @ 34837cc; el Thinker anterior daba
-      0.00;
-    - en validación, sobre episodios nuevos, da 0.587 ± 0.036.
-  - El patrón de errores no es humano: 0 de 6 errores son uno a uno, contra 24.4 % en las personas
-    y 56.3 % en MLC; los errores son de largo y de «surround».
-
-- **Repaso también al observar** (`Cortex.observe`): lo nombrado se recodifica con el V1 actual.
-  En L3, con anclas, después 2000 observadas y después crédito: 0.781 en validación con 3 semillas;
-  el control sin repaso da 0.154.
-- **El almacén no escribe pseudoetiquetas duras** (`store_inferred=False`). El crédito del
-  razonamiento escribía en el almacén justo donde contradecía a la percepción, y el repaso lo
-  reciclaba: es el sesgo de confirmación de Arazo et al. 2020.
-  - L3, regla desconocida, k = 3 anclas, flujo por defecto:
-    - validación, 0.841 de exacta n = 3 con 3 semillas, antes 0.458;
-    - test, tocado una vez, 0.887, con 0.862, 0.898 y 0.902.
-
-- **Thinker como orquesta:** `prev_io`, `back`, `cogmap` y el juicio quedan encendidos, cada uno con
-  una compuerta por consigna que nace cerrada. Se basa en Miller y Cohen 2001, PBWM de O'Reilly y
-  Frank 2006 y CompoNet de 2024.
-  - Cada compuerta se abre solo cuando el mecanismo explica errores que la consigna no explica sin
-    él. Con todas cerradas, la red es idéntica a la red sin mecanismos.
-  - En orden inverso, cada mecanismo solo da idéntico a la base: desaparecen los choques, como
-    `prev_io` C1 0.23 y `back` C1 0.02.
-  - Batería del Thinker: reversión serial 4.0 errores, transitiva 5 0.50 y transitiva 7 0.961,
-    sin la caída que daba el juicio sin compuerta.
-  - En lo serial (P1), la franja de `prev_io` se abre en las 3 semillas. Antes, en la producción
-    libre, sin maestro, cada paso decía «sin respuesta previa», y la validación caía a 0.048 /
-    0.114 / 0.054. Ahora la respuesta previa es una copia eferente con el veredicto propio, y da
-    0.443 / 0.647 / 0.455. MLC queda igual: 0.600 / 0.607 / 0.560.
-  - `modulators` y `task_sets` se borraron del código por la regla «encendido o borrado».
-  - La repetición sigue hasta que el control elige el camino con p ≥ 1 − ε, no apenas por argmax. Los
-    episodios no se borran: se reevalúan cuando cambia el modelo, como en Mattar y Daw 2018.
-    Además, una contradicción consistente reconsolida el conocimiento.
-    - Con todo encendido, mezclada, bloques e inverso dan 1.00 con las semillas 0-2. En inverso, las
-      semillas 3-5 quedan en ≥ 0.90, salvo C4 de la semilla 3, en 0.81; antes había casos en 0.00.
-    - La batería no cambia.
-  - Mantenimiento por dependencias, como en Doyle 1979. Cada afirmación guarda las consultas que la
-    sostienen y se retira si alguna cambia. Un error explicado por estrategia se vuelve a explicar
-    cuando cambian sus premisas.
-    - Inverso, semillas 0-5: 1.00 en todo; antes, C4 de la semilla 3 daba 0.81.
-    - Bloques y mezclada: 1.00.
-    - La batería es idéntica.
-
-- **Almacén con cuota pareja por clase y reconsolidación por causa común.** Es `encoding="balanced"`
-  más `reassign`, según CBRS de Chrysakis y Moens 2020 y Gershman et al. 2017. Lo primero que se
-  aprende ya no queda con 4 veces menos episodios. Si una clase recibe con sostenimiento otro
-  nombre, sus episodios se reconsolidan al nombre nuevo.
-  - Test, semillas 3-5, frente a la codificación anterior:
-    - chainF viejo 0.773 contra 0.517, ER-ACE 0.790;
-    - cambio de etiqueta 0.883 contra 0.747;
-    - renombre 0.627 contra 0.460;
-    - CD 0.826 contra 0.814;
-    - Split-MNIST y Split-Fashion idénticos, 0.972 y 0.846.
-  - Abierto: el umbral del veredicto es fijo. Hay un falso positivo en CD y en la semilla 5 el
-    renombre da 0.07.
-
-Abierto, medido:
-
-- **Lenguaje:** el criterio F no se cumple. Con el tope triple, la curva sigue bajando: 3.972,
-  3.652 y 3.453 bits por byte. La brecha con KN es 1.568 en 1,8 MB.
-- **Visión:** V2 sano sigue debajo de V1, −4.7 puntos en la sonda de CIFAR-10.
-
+La fila de MLC es de la batería de dbc5d4bd76bf, antes de las demostraciones del episodio; con
+ellas, el episodio de las personas da 0.80 ± 0.08, ver [6.1.2](#612-razonamiento-sobre-símbolos).
 Las pruebas de abejas y animales salen de la batería: toda comparación es contra humanos o contra
 los mejores sistemas en cada prueba humana.
 
-### Antes de la red única
+## 10. Reproducibilidad y uso
 
-Hasta el 27 de noviembre, lo nuevo de cada rama entraba como opción apagada por defecto, y la
-percepción daba lo mismo bit a bit que la medida por la batería
-(`experiments/battery/identidad.py`). Las cifras de la comparación de arriba son de ese `main` y se
-vuelven a medir sobre la red única. Las ramas de trabajo también están publicadas.
-Todo se corre con `OMP_NUM_THREADS=1`; las corridas largas se reanudan con `--skip-existing`.
+### 10.1 Instalación, tests y uso
 
-| Rama | Último commit | Estado | Qué sigue |
-|---|---|---|---|
-| `agent/composicion2` | b9cac3d | fusionada: el modo serial de `agent/composicion` (89da0ae) portado a `main` como opción apagada, sin los cambios de F5; mini-SCAN da idéntico semilla por semilla | Que el control fije lo que halla la búsqueda: imitar la trayectoria entera alineada en retrospectiva. Después la curva del experimento 1 de SCAN con 3 semillas, MLC, add-jump y length, bAbI, y las regresiones de F5 (`back` primero, en bloques en orden inverso) |
-| `integracion3` | 246cf9b | fusionada | Tercer punto de presupuesto en la curva de anclas (16 000 episodios). Generalización por dígito antes de ligar (g/h ≫ 2, medido con `f0g`). Una compuerta que solo deje aprender la regla con percepción confiable |
-| `agent/consolidacion` | 276ff1b | fusionada | Medir `ace` en el flujo de 200 000 pasos, en clases parecidas, en cadenas y en cambio de etiqueta (fases `f7b`, `f7x`, `f7s`, `f7k`, `f7c`); el punto de capacidad sin tope (`f6cap0`) |
-| `agent/predictivo` | 0a535bb | fusionada | **Área recurrente de atención en lugar de V2 y V3** (aprobada). Criterios: sonda ≥ V1 + 1 punto, red ≥ profundidad 2 + 0.5, 3 px en Fashion ≥ 56 %, latencia ≤ 2×. Diagnosticar el V2 nulo en CIFAR-10 con 45k. Que la poda libere rasgos viejos poco usados |
-| `agent/medicion` | d77a60d | fusionada | Serie de lenguaje con el tope de neuronas triplicado (decide el criterio F). Pruebas de abejas con cifras verificadas: Howard 2018, Avarguès-Weber 2012, Giurfa 2001 en el original. Repetir la batería si cambia `bioelastic/` |
-| `agent/razonamiento3` | 10eed10 | base de `agent/composicion` | se continúa en `agent/composicion` |
+```bash
+pip install -e ".[dev]"
+pytest                                          # tests/
+python experiments/exp_vision.py mnist          # idem: fashion, cifar10
+python experiments/exp_fsdd.py                  # voz
+python experiments/exp_continual.py             # flujo continuo no estacionario
+python experiments/exp_interference.py          # clases parecidas
+python experiments/exp_thinking_hard.py         # razonamiento: composición, cadenas
+python experiments/exp_thinking_r2.py           # razonamiento: ablaciones y pruebas adversariales
+python experiments/exp_integration2.py conjunta # percepción + razonamiento desde cero
+python experiments/plot_v03.py                  # figura de la sección 6
+```
 
-Sin empezar: el escalón G (el Thinker en neuronas de spikes) y el reemplazo del mecanismo de
-secuencias del escalón F, si la serie de tope triple confirma el criterio.
+```python
+from bioelastic import Cortex, ImageEncoder
+from bioelastic.thinker import Thinker
 
-Comandos para retomar:
+enc = ImageEncoder((28, 28), blur=0.4)
+net = Cortex((28, 28, 1), n_outputs=10,                 # = "depth2" de exp_vision.py
+             areas=[dict(rf=5, pool=2, max_features=256, theta=0.95, floor=0.3, k=8,
+                         local=dict(lr=0.5))],            # error local del área
+             heads=[dict(source="input")], projection=dict(source="all", balance=True),
+             arbiter=0.01, replay=0.5, joint=False)
+pred = net.step(enc(img).reshape(28, 28, 1), label)   # predice y después aprende
+th = Thinker(n_symbols=20, memory=True, registers=2)
+th.observe((3, 7)); out = th.answer((3,)); th.feedback(target=7)
+```
+
+**Tests.** En 77eca36, el pytest completo, con `nice 19`, sobre `tests/`, `nucleo/` y
+`bench/lenguaje/`, da 783 verdes, 130 saltados y 2 xfail; `tests/` solo tiene 427 tests. Incluye
+tests de regresión bit a bit con golden en `tests/golden/`. Los conteos de versiones anteriores de
+este documento quedaron **obsoletos** porque se agregaron tests: 316 en la v0.3, 349 con la red
+única, 363 en main el 4 de diciembre y 381 después.
+
+**Motor Rust.** `bioelastic/dendritas/net.py` compila `nucleo/` con cargo. La equivalencia con el C
+de referencia se verifica con `python nucleo/sync.py`.
+
+**Variables de entorno.** Todo se corre con `OMP_NUM_THREADS=1`; las corridas largas se reanudan
+con `--skip-existing`.
+
+### 10.2 Comandos de las líneas abiertas de la línea de base
 
 ```bash
 # composición (escalón E), en main (opción serial)
@@ -1276,72 +1609,47 @@ python3 experiments/exp_battery.py correr --commit 80a7870 --pruebas blimp__curv
 python3 experiments/exp_battery.py informe --commit <sha de main>
 ```
 
-Los datos externos no están versionados; las fuentes están en el docstring de
-`experiments/exp_external.py` y en `experiments/battery/catalogo.json`:
-
-- SCAN, MLC y bAbI, en `ext_data/`;
-- AO-CHILDES, BLiMP, Omniglot y CIFAR-10H, en los datos de la batería.
-
-## Escala: qué significa «capacidad humana»
-
-| | Cerebro humano | Transformer abierto de referencia | Esta red |
-|---|---|---|---|
-| Unidades | 86 mil millones de neuronas (16 mil millones en la corteza) | Llama 3.1 405B: 126 capas × 16 384 de ancho | 10 millones instanciadas: memoria medida, 3.2 GB de RSS (`results/scaling.csv`) |
-| Conexiones | ~1.5 × 10¹⁴ sinapsis en la neocorteza | 4.05 × 10¹¹ parámetros | 3.2 × 10⁸ sinapsis instanciadas (medido) |
-| Organización | 180 áreas por hemisferio, 6 láminas, ~10 niveles en la jerarquía visual | capas idénticas en serie | áreas apilables; probado hasta 3 sensoriales + asociación + Thinker |
-
-Cada neurona guarda a lo sumo `fan_in` sinapsis y las columnas son independientes. El costo por
-sinapsis es constante, 2.8–3.0 ns, de 100 mil a 10 millones de neuronas, con la máquina libre
-(`python experiments/exp_scaling.py 10000000`). Con la máquina cargada por otros procesos
-subió a 5.5–7.4 ns. Qué está medido y qué no:
-
-- **Medido:** la memoria y el RSS de la lámina entera, y el tiempo sobre una muestra de hasta
-  2 000 columnas.
-- **Extrapolado:** el tiempo del paso completo, como costo por columna × columnas.
-
-![escala](results/scaling.png)
-
-| Escala | Neuronas | Sinapsis | Memoria | Núcleo-segundos por paso |
-|---|---|---|---|---|
-| 10⁻⁴ | 1.6 M | 11.2 mil M | 89.6 GB | 31 |
-| 10⁻² | 160 M | 1.12 × 10¹² | 8.96 TB | 3 120 |
-| **1 (corteza humana)** | **16 mil M** | **1.12 × 10¹⁴** | **896 TB** | **312 000** |
-
-Igualar la cantidad no iguala la capacidad. Lo que mide la profundidad útil de esta red es la
-sección de resultados, no esta tabla.
-
-## Uso
+Comandos de la batería de estabilidad, la poda y el mundo:
 
 ```bash
-pip install -e ".[dev]"
-pytest                                          # 316 tests
-python experiments/exp_vision.py mnist          # idem: fashion, cifar10
-python experiments/exp_fsdd.py                  # voz
-python experiments/exp_continual.py             # flujo continuo no estacionario
-python experiments/exp_interference.py          # clases parecidas
-python experiments/exp_thinking_hard.py         # razonamiento: composición, cadenas
-python experiments/exp_thinking_r2.py           # razonamiento: ablaciones y pruebas adversariales
-python experiments/exp_integration2.py conjunta # percepción + razonamiento desde cero
-python experiments/plot_v03.py                  # figura de esta página
+python3 -I experiments/exp_estabilidad.py ...              # modos rapido y completo; comparar
+python3 -I experiments/poda.py listar
+python3 -I experiments/poda.py correr [--ablaciones a,b] [--base 1f1680d] [--minutos 110]
+python3 -I experiments/poda.py informe [--base 1f1680d]
+experiments/lanzar_fase4.sh 0 1 100 f4r                     # mundo, fase 4 reducida
 ```
 
-```python
-from bioelastic import Cortex, ImageEncoder
-from bioelastic.thinker import Thinker
+### 10.3 Ramas
 
-enc = ImageEncoder((28, 28), blur=0.4)
-net = Cortex((28, 28, 1), n_outputs=10,                 # = "depth2" de exp_vision.py
-             areas=[dict(rf=5, pool=2, max_features=256, theta=0.95, floor=0.3, k=8,
-                         local=dict(lr=0.5))],            # error local del área
-             heads=[dict(source="input")], projection=dict(source="all", balance=True),
-             arbiter=0.01, replay=0.5, joint=False)
-pred = net.step(enc(img).reshape(28, 28, 1), label)   # predice y después aprende
+| Rama | Contenido | Estado |
+|---|---|---|
+| `main` (= `master`, v0.3-dev) | red única, batería de estabilidad, prototipos de dendritas, mundo y sueño, motor Rust | integración |
+| `agent/dendritas` | neurona de dos compartimentos, fases 1 a 4 | fases 1 a 3 fusionadas; fase 4 en curso |
+| `agent/mundo` | mundo digital, fases 1 a 4 | fases 1 a 3d fusionadas; fase 4 reducida en curso |
+| `agent/sueno` | sueño sobre CD, chainF, cambio de etiqueta y regla oculta | fusionada; el sueño se borró de `Cortex` |
+| `agent/lenguaje` | banco de C, C++ y Rust | fusionada; ganó Rust por el puntaje fijado |
+| `agent/rust-nucleo` | puerto a Rust del núcleo de dendritas, Philox, regla del `unsafe` | fusionada en `agent/corte-rust` |
+| `agent/corte-rust` | corte a Rust del núcleo de dendritas | fusionada, 77eca36 |
+| `agent/estabilidad7` | poda por ablación | fusionada; decisiones pendientes en [6.2](#62-poda-por-ablación) |
+| `agent/estabilidad2-suma` | regresión de la suma con 3000 pares; `SymbolReliability` por defecto | fusionada |
+| `agent/estabilidad2` | Thinker unificado | fusionada |
+| `agent/estabilidad3` | tareas de elección: cinco reglas de crédito | fusionada |
+| `agent/estabilidad4` | L3 con 3 anclas: `ChainRule` con compuerta y olvido | fusionada |
+| `agent/estabilidad5` | votos pesados por fiabilidad, `Cortex._calibrate` | fusionada |
+| `agent/continuo5-veredicto` | silencio de la causa vieja, be2dd05 | no pasa; borrado |
+| `agent/jerarquia4` → `agent/estabilidad6` | área SoftHebb bio-elástica | **descartada** |
+| `agent/posterior5` | `SymbolReliability`, d847460 | integrada por `agent/estabilidad2-suma` |
+| `agent/continuo5` | `Cortex._calibrate` | integrada por `agent/estabilidad5` |
+| `agent/composicion5` | composición; `prev_io` con P1 0.515, antes 0.072 | `prev_io` en main; pendiente volver a medir SCAN simple, add jump y length y el conflicto de la L1 entre SCAN y MLC; después, la inestabilidad de P1 entre semillas |
+| `agent/orquesta3` | Thinker como orquesta | fusionada; matriz en 1.00 en las semillas 0-5; sigue abierta la tensión entre C5 y las cadenas, en las reglas del actor |
+| `agent/composicion2` | b9cac3d: el modo serial de `agent/composicion` (89da0ae) portado a `main` como opción apagada, sin los cambios de F5; mini-SCAN da idéntico semilla por semilla | fusionada. Pendiente entonces: que el control fije lo que halla la búsqueda imitando la trayectoria entera alineada en retrospectiva, hecho con `serial` por defecto; después la curva del experimento 1 de SCAN con 3 semillas, MLC, add-jump y length, bAbI, y las regresiones de F5, `back` primero, en bloques en orden inverso |
+| `integracion3` | 246cf9b | fusionada. Pendiente: tercer punto de presupuesto en la curva de anclas, 16 000 episodios; generalización por dígito antes de ligar, g/h ≫ 2, medido con `f0g`; una compuerta que solo deje aprender la regla con percepción confiable |
+| `agent/consolidacion` | 276ff1b | fusionada. Pendiente: medir `ace` en el flujo de 200 000 pasos, en clases parecidas, en cadenas y en cambio de etiqueta, fases `f7b`, `f7x`, `f7s`, `f7k`, `f7c`; el punto de capacidad sin tope, `f6cap0` |
+| `agent/predictivo` | 0a535bb | fusionada. Pendiente: **área recurrente de atención en lugar de V2 y V3**, aprobada, con criterios sonda ≥ V1 + 1 punto, red ≥ profundidad 2 + 0.5, 3 px en Fashion ≥ 56 % y latencia ≤ 2×; diagnosticar el V2 nulo en CIFAR-10 con 45k, **obsoleto** porque `nonneg` lo resolvió; que la poda libere rasgos viejos poco usados |
+| `agent/medicion` | d77a60d | fusionada. Pendiente entonces: serie de lenguaje con el tope de neuronas triplicado, **hecha**, el criterio F no se cumple; pruebas de abejas con cifras verificadas, Howard 2018, Avarguès-Weber 2012 y Giurfa 2001 en el original; repetir la batería si cambia `bioelastic/` |
+| `agent/razonamiento3` | 10eed10 | base de `agent/composicion`; se continúa en `agent/composicion` |
 
-th = Thinker(n_symbols=20, memory=True, registers=2)
-th.observe((3, 7)); out = th.answer((3,)); th.feedback(target=7)
-```
-
-## Datos
+### 10.4 Datos
 
 Todos públicos, descargados de repositorios públicos la primera vez que se usan:
 MNIST ([fgnt/mnist](https://github.com/fgnt/mnist)),
@@ -1350,7 +1658,16 @@ CIFAR-10 (copia binaria en [NTU-ALComLab/IWLS2021](https://github.com/NTU-ALComL
 Free Spoken Digit Dataset ([Jakobovski/free-spoken-digit-dataset](https://github.com/Jakobovski/free-spoken-digit-dataset)),
 tiny-shakespeare ([karpathy/char-rnn](https://github.com/karpathy/char-rnn)).
 
-## Fuentes
+Los datos externos de la batería no están versionados; las fuentes están en el docstring de
+`experiments/exp_external.py` y en `experiments/battery/catalogo.json`:
+
+- SCAN, MLC y bAbI, en `ext_data/`;
+- AO-CHILDES, BLiMP, Omniglot y CIFAR-10H, en los datos de la batería.
+
+## 11. Referencias
+
+Las referencias de los fundamentos biológicos están enlazadas en la [sección 3](#3-fundamentos-biológicos).
+Referencias de la línea de base y de la escala:
 
 - Neuronas: Azevedo et al. 2009 — https://pubmed.ncbi.nlm.nih.gov/19226510/
 - Sinapsis: Pakkenberg et al. 2003 — https://pubmed.ncbi.nlm.nih.gov/12543266/

@@ -12,7 +12,7 @@ Generado por `experiments/exp_estabilidad.py`; partición de validación, nunca 
 | razonamiento (Thinker) | thinker_bateria (n=5) | transitiva_7 | 0.555 ± 0.125 | 0.433 | — | — | 0.0 | **NO** |
 | composición | mini_scan (n=1) | val | 1.000 ± 0.000 | 1.000 | — | — | 0.4 | sí |
 
-Costo total medido: 21 min (un proceso, 2 CPU). Criterios: estabilidad_criterios.json (aprobado el 2026-12-08 por el coordinador, con la autorización de Hernán, sobre la línea de base e4d47b2 (rápido, 5 semillas)).
+Costo total medido: 21 min (un proceso, 2 CPU). Criterios: estabilidad_criterios.json (aprobado el 2026-12-08 sobre la línea de base e4d47b2 (rápido, 5 semillas)).
 Sin correr: vision_fashion, olvido_CD, olvido_chainF, suma_mnist_3000, scan_p1, mlc, texto. Incompletas: mini_scan.
 
 No estable:
