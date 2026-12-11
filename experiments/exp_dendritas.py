@@ -503,6 +503,23 @@ def resumen():
     (OUT / "resumen_fase3.json").write_text(json.dumps(dict(rows=rows, regla=verdict), indent=1))
 
 
+def cola3b():
+    """Cola de la fase 3b (criterios en results/dendritas/criterios_fase3b.json)."""
+    import subprocess
+    py = [sys.executable, str(Path(__file__).resolve())]
+    def run(*a):
+        subprocess.run(py + list(a), check=False)
+    run("credito", "--seeds", "0")
+    common = ["--tasks", "par8", "--H", "8", "--it", "200000", "--depths", "1,3", "--seeds", "0,1,2,3,4"]
+    run("tareas", "--models", "rate,fa,rate_res", "--kw", "eta=0.1", *common)
+    run("tareas", "--models", "spk,spk_res,spk_wide", "--kw", "eta=2e-3,eta_out=2e-3,T=100", *common)
+    p16 = "eta=2e-3,eta_out=2e-3,T=100,pop=16,noise=0.05"
+    run("tareas", "--models", "spk,spk_res,spk_wide", "--kw", p16, *common)
+    for k in ("1e-3", "4e-3"):
+        run("tareas", "--models", "spk", "--kw", p16.replace("2e-3", k), *common)
+    run("credito", "--seeds", "1")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("fase")
@@ -534,6 +551,8 @@ def main():
                     cached(f"credito_pop{pop}_stp{stp}_s{s_}", lambda: credito_run(s_, pop, stp))
     elif args.fase == "resumen":
         resumen()
+    elif args.fase == "cola3b":
+        cola3b()
     elif args.fase == "cola":
         cola()
     elif args.fase == "parity":
