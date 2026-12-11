@@ -115,7 +115,7 @@ anterior.
 |---|---|---|---|
 | 0. Referencia reproducible | Congelar el estado y etiquetarlo; separar línea de base, prototipos y arquitectura objetivo; documentar datos, preprocesamiento, semillas, hiperparámetros, hardware, métricas y tiempos | Los resultados principales se reproducen desde cero y se comparan contra una referencia inmutable | Parcial. Referencia: 265ff0f, rama `referencia-2026-12-11`; `experiments/reproducir.py`, ver [10.5](#105-reproducción-de-la-referencia-etapa-0). Modo rápido: 67 de 69 comparaciones pasan, con 26 min de CPU; las 2 que no pasan son `thinker_bateria` en las semillas 2 y 4, con causa identificada y registrada. Falta correr el modo completo |
 | 1. Neurona | Validar la dinámica basal y apical, spikes y ráfagas, plasticidad basal, modulación SST y PV y señal apical de enseñanza; estabilidad, sensibilidad a hiperparámetros y ablaciones | Aprendizaje estable y reproducible, no solo dinámica plausible | Parcial: dinámica y signo de la plasticidad verificados por test; falta la sensibilidad sistemática a hiperparámetros |
-| 2. Una capa | Representaciones útiles sin supervisión global, contra un reservorio aleatorio y contra Hebb convencional, en XOR, MNIST, Fashion-MNIST y CIFAR-10 en grises | Superar al reservorio del mismo tamaño en todas las semillas, con 10 semillas e intervalos de confianza en los resultados importantes | **No cumplido; en medición.** Con el reservorio del mismo tamaño (300) la capa en spikes empata (79.6 contra 79.3, semilla 0); la causa medida es el ruido de muestreo de la ráfaga, y la meseta graduada K 3 con ganancia normalizada da 81.5 con 1.78 veces los spikes. Medición con 10 semillas en curso. LPL con una capa empata con el azar en CIFAR gris |
+| 2. Una capa | Representaciones útiles sin supervisión global, contra un reservorio aleatorio y contra Hebb convencional, en XOR, MNIST, Fashion-MNIST y CIFAR-10 en grises | Superar al reservorio del mismo tamaño en todas las semillas, con 10 semillas e intervalos de confianza en los resultados importantes | **Cumplido en MNIST y Fashion; XOR y CIFAR gris local en medición.** Con meseta graduada K 3 y ganancia apical normalizada, una capa en spikes supera al reservorio del mismo tamaño en 10 de 10 semillas: MNIST +3.2 (IC 95 % [2.9, 3.5]), Fashion +2.2 ([2.0, 2.4]), con 1.6 y 1.8 veces los spikes de la regla sin meseta. Pendiente: la tasa media sube 21–33 % a lo largo del flujo. LPL con una capa empata con el azar en CIFAR gris |
 | 3. Crédito entre capas | Transmisión del crédito por capa, conservación de información, estabilidad dimensional y escalabilidad, con bp, fa, reservorio y la regla con y sin componente predictivo como controles | Tres capas superan al reservorio de tres capas y la señal de aprendizaje sigue informativa hasta la capa inferior | No cumplido: crédito en spikes de 0.006 a 0.07 contra un umbral cercano a 0.6; LPL colapsa con conectividad completa y con conectividad local |
 | 4. Aprendizaje profundo | Integrar de a una pieza: dos compartimentos, columnas, comunicación entre columnas, plasticidad temporal, predicción local, competencia | Jerarquía de varias capas sin backprop ni etiquetas globales, que supere controles equivalentes y sea estable | Bloqueada por la etapa 3 |
 | 5. Memoria y aprendizaje continuo | Memoria asociativa y episódica, consolidación, recuperación contextual, aprendizaje incremental, protección contra la interferencia, en secuencias de tareas | Aprender tareas nuevas sin destruir de forma significativa las anteriores | Bloqueada; el sueño probado en la línea de base queda como antecedente |
@@ -1221,7 +1221,22 @@ Código en `experiments/exp_dendritas4.py` y `LPLNet` en `bioelastic/dendritas/r
   meseta graduada con ganancia apical normalizada sube la sonda a 81.2–81.5 (K 2: 2 635 spikes por
   inferencia; K 3: 3 445; K 4: 3 939; base 1 936); la ganancia normalizada sola no cambia (79.8).
   La causa es el ruido de muestreo binario de la ráfaga en la señal de crédito. Medición con 10
-  semillas en MNIST y Fashion en curso; criterios en `results/dendritas/criterios_etapa2.json`.
+  semillas: criterios en `results/dendritas/criterios_etapa2.json`, fijados antes de medir.
+- Etapa 2, una capa de 300 en spikes, una pasada, 10 semillas, sonda ridge (media ± desvío;
+  diferencia con intervalo de confianza del 95 %):
+
+  | Datos | Regla completa (K 3 + gnorm) | Reservorio del mismo tamaño | Sin meseta | Hebb k-WTA | Diferencia con el reservorio | Spikes por inferencia (× sin meseta) |
+  |---|---|---|---|---|---|---|
+  | MNIST | 92.56 ± 0.33 | 89.38 ± 0.25 | 91.78 ± 0.35 | 74.04 ± 2.15 | +3.18 [2.87, 3.48], 10 de 10 | 3 215 (1.58) |
+  | Fashion | 81.67 ± 0.27 | 79.47 ± 0.28 | 79.81 ± 0.40 | 60.76 ± 0.62 | +2.20 [2.01, 2.38], 10 de 10 | 3 425 (1.76) |
+
+  Con ruido gaussiano 0.2 en la entrada: MNIST 90.7 contra 84.7 del reservorio; Fashion 79.7
+  contra 74.3. Dimensión efectiva: MNIST 5.8 contra 38.2; Fashion 4.7 contra 14.2. La actividad
+  no es estacionaria: la tasa media sube 21 % (MNIST) y 33 % (Fashion) entre el primer y el
+  último 10 % del flujo, contra 0 % del reservorio y entre −1 % y 6 % sin meseta. La meseta
+  graduada aporta +0.8 (MNIST) y +1.9 (Fashion) sobre la regla sin meseta, en 10 de 10. El
+  control Hebb con k-WTA es débil (el mejor de 6 pilotos). XOR y CIFAR-10 en grises con
+  conectividad local, en curso.
 
 ### 6.4 Mundo digital
 
