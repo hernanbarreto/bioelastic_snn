@@ -531,10 +531,14 @@ def comparar(modo: str) -> list:
                                 {s: (reps[s] or {}).get("fracasos") if reps[s] else None for s in ss},
                                 f"results/mundo/f3d_{e_}_s<k>.json"))
         out.append(entrada_bits(f"mundo_fase3.{e_}.registro", "mundo_fase3",
-                                f"mundo, fase 3d, {e_}: todas las medidas del protocolo (JSON completo)",
-                                {s: _sin_tiempo(regs[s]) for s in ss},
-                                {s: (_sin_tiempo(reps[s]) if reps[s] else None) for s in ss},
+                                f"mundo, fase 3d, {e_}: todas las medidas del protocolo (sha256 del JSON completo)",
+                                {s: _huella(regs[s]) for s in ss},
+                                {s: (_huella(reps[s]) if reps[s] else None) for s in ss},
                                 f"results/mundo/f3d_{e_}_s<k>.json"))
+        dif = {str(s): sorted(k for k in set(regs[s]) | set(reps[s]) if regs[s].get(k) != reps[s].get(k))
+               for s in ss if reps[s] and _huella(regs[s]) != _huella(reps[s])}
+        if dif:
+            out[-1]["claves_distintas"] = dif
     # ---- banco de lenguajes: equivalencia bit a bit entre C, C++, Rust y numpy
     c = por.get("lenguaje/equivalencia")
     if c:
@@ -573,8 +577,11 @@ def _resumen_mundo(e: str, filas: list) -> dict:
             "murieron": f"{sum(_murio_mundo(e, f) for f in filas)}/{len(filas)}"}
 
 
-def _sin_tiempo(d: dict) -> dict:
-    return {k: v for k, v in d.items() if "segundo" not in k and k not in ("seconds", "fecha")}
+def _huella(d: dict) -> str:
+    """sha256 del JSON canónico, sin campos de tiempo."""
+    import hashlib
+    d = {k: v for k, v in d.items() if "segundo" not in k and k not in ("seconds", "fecha")}
+    return hashlib.sha256(json.dumps(d, sort_keys=True).encode()).hexdigest()
 
 
 def informe_cmd(a) -> int:
