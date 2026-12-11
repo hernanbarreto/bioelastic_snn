@@ -18,6 +18,11 @@
   "c-10000-0": false
  },
  "omitidos": [],
+ "desvios_de_lo_fijado": [
+  "La regla decía 5 repeticiones en el mismo proceso. Se hicieron 5 procesos independientes por variante (rondas intercaladas entre lenguajes en orden al azar), cada uno con 3 repeticiones; el valor por proceso es la mediana de sus 3 y el valor final la mediana de los 5 procesos. Es más exigente, no menos.",
+  "Los núcleos b y c se midieron sólo con 1 hilo: el escalado a 2 hilos no entra en la regla, con la máquina cargada (load ~6 en 2 CPU) su tiempo de pared no se puede interpretar y el coordinador pidió no quitar CPU a los otros agentes.",
+  "Instrucciones contadas en binarios AVX2 (x86-64-v3), no en los -march=native medidos: valgrind 3.22 no decodifica AVX-512."
+ ],
  "nucleos": {
   "a": {
    "configuraciones": [
@@ -44,7 +49,7 @@
       "cpu_us_min": 71.62806814900375,
       "cpu_us_max": 79.64510539994224,
       "ns_por_evento": 2.484968900568478,
-      "min_instr_por_paso": null
+      "min_instr_por_paso": 210843.4
      },
      "10000-100": {
       "mejor": "c_gcc_opt",
@@ -52,7 +57,7 @@
       "cpu_us_min": 183.96229802513463,
       "cpu_us_max": 345.672052663076,
       "ns_por_evento": 6.959825711571401,
-      "min_instr_por_paso": null
+      "min_instr_por_paso": 952323.25
      },
      "10000-1000": {
       "mejor": "c_clang_opt",
@@ -60,7 +65,7 @@
       "cpu_us_min": 1320.9059829059827,
       "cpu_us_max": 2217.854700854701,
       "ns_por_evento": 5.653161848423567,
-      "min_instr_por_paso": null
+      "min_instr_por_paso": 2110868.0
      },
      "100000-100": {
       "mejor": "c_clang_opt",
@@ -68,7 +73,7 @@
       "cpu_us_min": 3709.265625,
       "cpu_us_max": 6417.0,
       "ns_por_evento": 13.14339064405083,
-      "min_instr_por_paso": null
+      "min_instr_por_paso": 8567456.4
      },
      "100000-1000": {
       "mejor": "c_clang_opt",
@@ -86,7 +91,7 @@
       "cpu_us_min": 13.147149999999998,
       "cpu_us_max": 17.7898,
       "ns_por_evento": 3.52181722680715,
-      "min_instr_por_paso": null
+      "min_instr_por_paso": 104277.76
      },
      "1000-1000": {
       "mejor": "cpp_clangpp_opt",
@@ -94,7 +99,7 @@
       "cpu_us_min": 81.24920589084608,
       "cpu_us_max": 139.92289922032919,
       "ns_por_evento": 3.4433649165586067,
-      "min_instr_por_paso": null
+      "min_instr_por_paso": 212068.6
      },
      "10000-100": {
       "mejor": "cpp_clangpp_opt",
@@ -102,7 +107,7 @@
       "cpu_us_min": 194.08677438659487,
       "cpu_us_max": 265.67624177139436,
       "ns_por_evento": 6.713787824453633,
-      "min_instr_por_paso": null
+      "min_instr_por_paso": 1038257.2
      },
      "10000-1000": {
       "mejor": "cpp_clangpp_opt",
@@ -110,7 +115,7 @@
       "cpu_us_min": 1573.282051282051,
       "cpu_us_max": 3473.8803418803423,
       "ns_por_evento": 8.022834886113904,
-      "min_instr_por_paso": null
+      "min_instr_por_paso": 2122722.8
      },
      "100000-100": {
       "mejor": "cpp_gpp_opt",
@@ -118,7 +123,7 @@
       "cpu_us_min": 4364.109375,
       "cpu_us_max": 7929.562500000001,
       "ns_por_evento": 13.714642750099664,
-      "min_instr_por_paso": null
+      "min_instr_por_paso": 9623930.6
      },
      "100000-1000": {
       "mejor": "cpp_clangpp_opt",
@@ -136,7 +141,7 @@
       "cpu_us_min": 13.453000000000001,
       "cpu_us_max": 23.9628,
       "ns_por_evento": 3.490822177200673,
-      "min_instr_por_paso": null
+      "min_instr_por_paso": 84211.9
      },
      "1000-1000": {
       "mejor": "rust_opt_unchecked",
@@ -144,7 +149,7 @@
       "cpu_us_min": 77.8082587352007,
       "cpu_us_max": 124.76552122437192,
       "ns_por_evento": 3.393591671493566,
-      "min_instr_por_paso": null
+      "min_instr_por_paso": 199313.5
      },
      "10000-100": {
       "mejor": "rust_opt_unchecked",
@@ -152,7 +157,7 @@
       "cpu_us_min": 166.4159186116098,
       "cpu_us_max": 217.3315380011969,
       "ns_por_evento": 5.129592904197785,
-      "min_instr_por_paso": null
+      "min_instr_por_paso": 838236.55
      },
      "10000-1000": {
       "mejor": "rust_opt_unchecked",
@@ -160,7 +165,7 @@
       "cpu_us_min": 1519.2564102564104,
       "cpu_us_max": 2508.9829059829062,
       "ns_por_evento": 5.300780771555083,
-      "min_instr_por_paso": null
+      "min_instr_por_paso": 2000760.2
      },
      "100000-100": {
       "mejor": "rust_opt_unchecked",
@@ -168,7 +173,7 @@
       "cpu_us_min": 3229.609375,
       "cpu_us_max": 4474.46875,
       "ns_por_evento": 12.185302107067303,
-      "min_instr_por_paso": null
+      "min_instr_por_paso": 7672028.0
      },
      "100000-1000": {
       "mejor": "rust_opt_unchecked",
@@ -240,8 +245,18 @@
     "C++": 0.8662438941832746,
     "Rust": 1.0329681120255438
    },
-   "media_geom_instr_por_paso": {},
-   "configs_instr": [],
+   "media_geom_instr_por_paso": {
+    "C": 809197.7535060977,
+    "C++": 859495.7950404304,
+    "Rust": 735997.6011131208
+   },
+   "configs_instr": [
+    "1000-100",
+    "1000-1000",
+    "10000-100",
+    "10000-1000",
+    "100000-100"
+   ],
    "numpy_sobre_mejor_compilado": {
     "1000-100": 12.480592061639744,
     "1000-1000": 5.2889376152643,
@@ -414,7 +429,7 @@
       "cpu_us_min": 78.57937262357414,
       "cpu_us_max": 85.59315589353612,
       "ns_por_evento": 1.0783278262354479,
-      "min_instr_por_paso": null
+      "min_instr_por_paso": 1141528.0
      },
      "1000-1000": {
       "mejor": "c_clang_idiom",
@@ -422,7 +437,7 @@
       "cpu_us_min": 953.4670329670329,
       "cpu_us_max": 1731.9505494505497,
       "ns_por_evento": 1.5430100330847603,
-      "min_instr_por_paso": null
+      "min_instr_por_paso": 10827231.0
      },
      "10000-100": {
       "mejor": "c_clang_idiom",
@@ -430,7 +445,7 @@
       "cpu_us_min": 919.6747572815534,
       "cpu_us_max": 1064.9174757281553,
       "ns_por_evento": 1.2645554766101157,
-      "min_instr_por_paso": null
+      "min_instr_por_paso": 11410247.0
      },
      "10000-1000": {
       "mejor": "c_gcc_opt",
@@ -438,7 +453,7 @@
       "cpu_us_min": 13227.764705882351,
       "cpu_us_max": 14529.64705882353,
       "ns_por_evento": 1.929210308224009,
-      "min_instr_por_paso": null
+      "min_instr_por_paso": 108873561.0
      },
      "100000-100": {
       "mejor": "c_gcc_opt",
@@ -446,7 +461,7 @@
       "cpu_us_min": 15317.818181818182,
       "cpu_us_max": 17263.727272727272,
       "ns_por_evento": 2.1267209562094966,
-      "min_instr_por_paso": null
+      "min_instr_por_paso": 113914237.0
      },
      "100000-1000": {
       "mejor": "c_gcc_opt",
@@ -464,7 +479,7 @@
       "cpu_us_min": 85.46863117870723,
       "cpu_us_max": 112.8217680608365,
       "ns_por_evento": 1.2444492492156902,
-      "min_instr_por_paso": null
+      "min_instr_por_paso": 1241990.0
      },
      "1000-1000": {
       "mejor": "cpp_clangpp_opt",
@@ -472,7 +487,7 @@
       "cpu_us_min": 1073.9120879120878,
       "cpu_us_max": 1383.8131868131868,
       "ns_por_evento": 1.4814697496640648,
-      "min_instr_por_paso": null
+      "min_instr_por_paso": 11861052.2
      },
      "10000-100": {
       "mejor": "cpp_clangpp_opt",
@@ -480,7 +495,7 @@
       "cpu_us_min": 1084.5825242718447,
       "cpu_us_max": 1255.9223300970875,
       "ns_por_evento": 1.4938553313890286,
-      "min_instr_por_paso": null
+      "min_instr_por_paso": 12415523.0
      },
      "10000-1000": {
       "mejor": "cpp_clangpp_opt",
@@ -488,7 +503,7 @@
       "cpu_us_min": 13126.058823529413,
       "cpu_us_max": 13804.411764705883,
       "ns_por_evento": 1.785863850936058,
-      "min_instr_por_paso": null
+      "min_instr_por_paso": 119268699.0
      },
      "100000-100": {
       "mejor": "cpp_gpp_opt",
@@ -496,7 +511,7 @@
       "cpu_us_min": 14913.363636363636,
       "cpu_us_max": 15737.18181818182,
       "ns_por_evento": 2.0338177938607838,
-      "min_instr_por_paso": null
+      "min_instr_por_paso": 123948341.0
      },
      "100000-1000": {
       "mejor": "cpp_clangpp_opt",
@@ -514,7 +529,7 @@
       "cpu_us_min": 100.26473384030419,
       "cpu_us_max": 157.06273764258555,
       "ns_por_evento": 1.4758602252904598,
-      "min_instr_por_paso": null
+      "min_instr_por_paso": 1310666.45
      },
      "1000-1000": {
       "mejor": "rust_opt",
@@ -522,7 +537,7 @@
       "cpu_us_min": 1100.3791208791208,
       "cpu_us_max": 2112.7747252747254,
       "ns_por_evento": 1.716976125638182,
-      "min_instr_por_paso": null
+      "min_instr_por_paso": 11915123.8
      },
      "10000-100": {
       "mejor": "rust_opt_unchecked",
@@ -530,7 +545,7 @@
       "cpu_us_min": 1098.8155339805826,
       "cpu_us_max": 1275.1941747572814,
       "ns_por_evento": 1.5267158698289882,
-      "min_instr_por_paso": null
+      "min_instr_por_paso": 13102114.8
      },
      "10000-1000": {
       "mejor": "rust_opt",
@@ -538,7 +553,7 @@
       "cpu_us_min": 13823.29411764706,
       "cpu_us_max": 14553.0,
       "ns_por_evento": 1.9272266010720835,
-      "min_instr_por_paso": null
+      "min_instr_por_paso": 119808928.5
      },
      "100000-100": {
       "mejor": "rust_opt_unchecked",
@@ -546,7 +561,7 @@
       "cpu_us_min": 15899.0,
       "cpu_us_max": 18382.0,
       "ns_por_evento": 2.165691298651256,
-      "min_instr_por_paso": null
+      "min_instr_por_paso": 130825075.5
      },
      "100000-1000": {
       "mejor": "rust_opt_unchecked",
@@ -618,8 +633,18 @@
     "C++": 0.9703084728045626,
     "Rust": 0.8940365633547771
    },
-   "media_geom_instr_por_paso": {},
-   "configs_instr": [],
+   "media_geom_instr_por_paso": {
+    "C": 17723924.44786318,
+    "C++": 19337249.78005825,
+    "Rust": 20008865.461289
+   },
+   "configs_instr": [
+    "1000-100",
+    "1000-1000",
+    "10000-100",
+    "10000-1000",
+    "100000-100"
+   ],
    "numpy_sobre_mejor_compilado": {
     "1000-100": 10.603218204482953,
     "1000-1000": 8.77219259860951,
@@ -652,7 +677,7 @@
       "cpu_us_min": 32.26836321573164,
       "cpu_us_max": 34.98014266435319,
       "ns_por_evento": 34.06844033159823,
-      "min_instr_por_paso": null
+      "min_instr_por_paso": 259189.05
      },
      "10000-0": {
       "mejor": "c_clang_opt",
@@ -660,7 +685,7 @@
       "cpu_us_min": 575.7479338842975,
       "cpu_us_max": 1014.4214876033058,
       "ns_por_evento": 73.13842975206612,
-      "min_instr_por_paso": null
+      "min_instr_por_paso": 2538396.0
      }
     },
     "C++": {
@@ -678,7 +703,7 @@
       "cpu_us_min": 34.692886061307114,
       "cpu_us_max": 42.418546365914786,
       "ns_por_evento": 35.03046076730287,
-      "min_instr_por_paso": null
+      "min_instr_por_paso": 284628.35
      },
      "10000-0": {
       "mejor": "cpp_clangpp_opt",
@@ -686,7 +711,7 @@
       "cpu_us_min": 571.4628099173555,
       "cpu_us_max": 908.099173553719,
       "ns_por_evento": 65.09628099173554,
-      "min_instr_por_paso": null
+      "min_instr_por_paso": 2726879.3333333335
      }
     },
     "Rust": {
@@ -704,7 +729,7 @@
       "cpu_us_min": 41.440524387892815,
       "cpu_us_max": 44.38114517061885,
       "ns_por_evento": 42.17813765182186,
-      "min_instr_por_paso": null
+      "min_instr_por_paso": 652515.0
      },
      "10000-0": {
       "mejor": "rust_opt_unchecked",
@@ -712,7 +737,7 @@
       "cpu_us_min": 653.1652892561983,
       "cpu_us_max": 1119.5826446280992,
       "ns_por_evento": 87.9190082644628,
-      "min_instr_por_paso": null
+      "min_instr_por_paso": 6463545.666666667
      }
     },
     "Python/numpy": {
@@ -752,8 +777,15 @@
     "C++": 1.0106020032138487,
     "Rust": 0.7921108220180006
    },
-   "media_geom_instr_por_paso": {},
-   "configs_instr": [],
+   "media_geom_instr_por_paso": {
+    "C": 811125.4204892115,
+    "C++": 880992.148259998,
+    "Rust": 2053670.0077385826
+   },
+   "configs_instr": [
+    "1000-0",
+    "10000-0"
+   ],
    "numpy_sobre_mejor_compilado": {
     "100-0": 83.19713845028167,
     "1000-0": 23.166439367788442,
