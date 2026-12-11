@@ -115,7 +115,7 @@ anterior.
 |---|---|---|---|
 | 0. Referencia reproducible | Congelar el estado y etiquetarlo; separar línea de base, prototipos y arquitectura objetivo; documentar datos, preprocesamiento, semillas, hiperparámetros, hardware, métricas y tiempos | Los resultados principales se reproducen desde cero y se comparan contra una referencia inmutable | Parcial. Referencia: 265ff0f, rama `referencia-2026-12-11`; `experiments/reproducir.py`, ver [10.5](#105-reproducción-de-la-referencia-etapa-0). Modo rápido: 67 de 69 comparaciones pasan, con 26 min de CPU; las 2 que no pasan son `thinker_bateria` en las semillas 2 y 4, con causa identificada y registrada. Falta correr el modo completo |
 | 1. Neurona | Validar la dinámica basal y apical, spikes y ráfagas, plasticidad basal, modulación SST y PV y señal apical de enseñanza; estabilidad, sensibilidad a hiperparámetros y ablaciones | Aprendizaje estable y reproducible, no solo dinámica plausible | Parcial: dinámica y signo de la plasticidad verificados por test; falta la sensibilidad sistemática a hiperparámetros |
-| 2. Una capa | Representaciones útiles sin supervisión global, contra un reservorio aleatorio y contra Hebb convencional, en XOR, MNIST, Fashion-MNIST y CIFAR-10 en grises | Superar al reservorio del mismo tamaño en todas las semillas, con 10 semillas e intervalos de confianza en los resultados importantes | **Cumplido en MNIST y Fashion; XOR y CIFAR gris local en medición.** Con meseta graduada K 3 y ganancia apical normalizada, una capa en spikes supera al reservorio del mismo tamaño en 10 de 10 semillas: MNIST +3.2 (IC 95 % [2.9, 3.5]), Fashion +2.2 ([2.0, 2.4]), con 1.6 y 1.8 veces los spikes de la regla sin meseta. Pendiente: la tasa media sube 21–33 % a lo largo del flujo. LPL con una capa empata con el azar en CIFAR gris |
+| 2. Una capa | Representaciones útiles sin supervisión global, contra un reservorio aleatorio y contra Hebb convencional, en XOR, MNIST, Fashion-MNIST y CIFAR-10 en grises | Superar al reservorio del mismo tamaño en todas las semillas, con 10 semillas e intervalos de confianza en los resultados importantes | **Cumplido en MNIST y Fashion; no cumplido en XOR (8 de 10); CIFAR gris local en medición.** Sin gradiente global; con enseñanza supervisada en la salida transportada localmente. Con meseta graduada K 3 y ganancia apical normalizada, una capa en spikes supera al reservorio del mismo tamaño en 10 de 10 semillas: MNIST +3.2 (IC 95 % [2.9, 3.5]), Fashion +2.2 ([2.0, 2.4]), con 1.6 y 1.8 veces los spikes de la regla sin meseta. Pendiente: la tasa media sube 21–33 % a lo largo del flujo. LPL con una capa empata con el azar en CIFAR gris |
 | 3. Crédito entre capas | Transmisión del crédito por capa, conservación de información, estabilidad dimensional y escalabilidad, con bp, fa, reservorio y la regla con y sin componente predictivo como controles | Tres capas superan al reservorio de tres capas y la señal de aprendizaje sigue informativa hasta la capa inferior | No cumplido: crédito en spikes de 0.006 a 0.07 contra un umbral cercano a 0.6; LPL colapsa con conectividad completa y con conectividad local |
 | 4. Aprendizaje profundo | Integrar de a una pieza: dos compartimentos, columnas, comunicación entre columnas, plasticidad temporal, predicción local, competencia | Jerarquía de varias capas sin backprop ni etiquetas globales, que supere controles equivalentes y sea estable | Bloqueada por la etapa 3 |
 | 5. Memoria y aprendizaje continuo | Memoria asociativa y episódica, consolidación, recuperación contextual, aprendizaje incremental, protección contra la interferencia, en secuencias de tareas | Aprender tareas nuevas sin destruir de forma significativa las anteriores | Bloqueada; el sueño probado en la línea de base queda como antecedente |
@@ -1223,7 +1223,9 @@ Código en `experiments/exp_dendritas4.py` y `LPLNet` en `bioelastic/dendritas/r
   La causa es el ruido de muestreo binario de la ráfaga en la señal de crédito. Medición con 10
   semillas: criterios en `results/dendritas/criterios_etapa2.json`, fijados antes de medir.
 - Etapa 2, una capa de 300 en spikes, una pasada, 10 semillas, sonda ridge (media ± desvío;
-  diferencia con intervalo de confianza del 95 %):
+  diferencia con intervalo de confianza del 95 %). Sin gradiente global; con enseñanza supervisada
+  en la salida transportada localmente por el apical. No es aprendizaje sin etiquetas, que queda
+  para la etapa 4.
 
   | Datos | Regla completa (K 3 + gnorm) | Reservorio del mismo tamaño | Sin meseta | Hebb k-WTA | Diferencia con el reservorio | Spikes por inferencia (× sin meseta) |
   |---|---|---|---|---|---|---|
@@ -1235,8 +1237,11 @@ Código en `experiments/exp_dendritas4.py` y `LPLNet` en `bioelastic/dendritas/r
   no es estacionaria: la tasa media sube 21 % (MNIST) y 33 % (Fashion) entre el primer y el
   último 10 % del flujo, contra 0 % del reservorio y entre −1 % y 6 % sin meseta. La meseta
   graduada aporta +0.8 (MNIST) y +1.9 (Fashion) sobre la regla sin meseta, en 10 de 10. El
-  control Hebb con k-WTA es débil (el mejor de 6 pilotos). XOR y CIFAR-10 en grises con
-  conectividad local, en curso.
+  control Hebb con k-WTA es débil (el mejor de 6 pilotos). XOR, 4 unidades, 50 000 ejemplos, 10
+  semillas: regla completa 88.0 ± 12.4 % (6 de 10 resueltas), reservorio 72.6 ± 15.1 % (2 de 10),
+  sin meseta 87.0 ± 13.0 % (6 de 10); diferencia con el reservorio +15.4 puntos, IC 95 %
+  [3.2, 27.7], pero gana en 8 de 10 semillas: no cumple la condición de 10 de 10. CIFAR-10 en
+  grises con conectividad local, en curso.
 
 ### 6.4 Mundo digital
 
@@ -1431,6 +1436,7 @@ Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de
 | 2026-12-12 | Dendritas | LPL con campos receptivos locales y pesos propios (sin compartir), CIFAR-10 en grises, 3 capas, 10 pasadas, 5 semillas | Capa 1 debajo del azar local (32.4 contra 35.1); capa 3 colapsa a una salida constante (20.6, dimensión < 1e-5); debajo del reservorio ancho (37.4). Igual con eta ×0.5 y ×2 y en las 4 ablaciones | El objetivo por capa no construye invarianza útil: la capa 1 sube la dimensión (68 contra 17 del azar) con variación propia de la vista, y la capa 3 satura. bp en la misma arquitectura local sí gana con la profundidad (42.5 a 46.5), así que la falla es de la regla y no de la conectividad local. Los éxitos publicados de LPL usan pesos compartidos: cada filtro recibe 49 veces más actualizaciones por imagen que una neurona local |
 | 2026-12-12 | Dendritas | Regla de ráfagas en valor esperado con conectividad local, CIFAR-10 en grises, 1 y 3 capas, 5 semillas | 3 capas debajo de 1 capa (33.6 contra 34.7, 0 de 5); fa en la misma arquitectura sí gana (38.2 contra 35.7) | Crédito mal alineado en las capas bajas: coseno con el gradiente exacto 0.009 y 0.016 en las capas 1 y 2 contra 0.035 y 0.083 de fa |
 | 2026-12-12 | Dendritas | Homeostasis intrínseca por neurona como corrección de la saturación en ráfagas locales | 3 capas bajan a 31.2; la saturación de la capa 1 sube de 0.48 a 0.58 | La saturación no era la causa de la falla de profundidad |
+| 2026-12-12 | Dendritas | Etapa 2 en XOR: una capa de 4 en spikes con meseta K 3 + gnorm contra el reservorio del mismo tamaño, 10 semillas | Gana en 8 de 10 (88.0 contra 72.6 %, IC 95 % de la diferencia [3.2, 27.7]); el criterio pide 10 de 10 | Con 4 unidades y evaluación de una sola presentación, la varianza entre semillas es alta (desvío 12–15 puntos); en 2 semillas la red queda en un mínimo de 0.58 y 0.94 |
 | 2026-12-04 | Línea de base | Área visual SoftHebb | Con ruido cae muy por debajo de la base: CIFAR 0.361 contra 0.457 | El diccionario no converge en una pasada: SNR 0.68 contra 1.59 |
 | 2026-12-08 | Línea de base | Silencio de la causa vieja (F13) | La semilla 11 cae de 0.885 a 0.58 | Ver [estabilización de la línea de base](#6111-estabilización-de-la-línea-de-base) |
 | 2026-12-10 | Línea de base | Reglas de crédito `eco` y `en_curso` | No aportan nada medible: borradas | Resultados idénticos bit a bit sin ellas en las semillas 0 y 1; sin `en_curso`, las semillas 2 y 4 de `thinker_bateria` cambian (fila de la reproducción, 2026-12-11) |

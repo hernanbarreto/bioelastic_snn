@@ -1,0 +1,26 @@
+{
+ "task": "par2",
+ "model": "spk_res",
+ "depth": 1,
+ "H": 4,
+ "seed": 2,
+ "n_it": 50000,
+ "kw": {
+  "rate_in": 0.3,
+  "eta": 0.002,
+  "eta_out": 0.002,
+  "T": 100,
+  "graded": 3,
+  "gnorm": 1
+ },
+ "acc": 0.888,
+ "curve": [
+  0.933,
+  0.915,
+  0.9,
+  0.91,
+  0.888
+ ],
+ "seconds_train": 4.2,
+ "seconds": 4.2
+}
