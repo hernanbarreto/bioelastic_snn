@@ -579,3 +579,14 @@ def test_la_vida_evolutiva_corre_sin_canales_externos():
             open("/tmp/x", "w")
         with pytest.raises(PermissionError):
             time.time()
+
+
+def test_libro_de_energia_con_suma_compensada():
+    """10^6 términos chicos sobre un total grande: el libro compensado no acumula redondeo."""
+    from bioelastic.mundo.mundo import Libro
+    lib, f = Libro(5000.0), 5000.0
+    for _ in range(10 ** 6):
+        lib += 1e-3
+        f += 1e-3
+    assert abs(float(lib) - 6000.0) < 1e-9
+    assert abs(f - 6000.0) > abs(float(lib) - 6000.0)

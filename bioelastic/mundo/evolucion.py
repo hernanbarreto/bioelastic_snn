@@ -273,6 +273,7 @@ class Evolucion:
         fila.update({"poblacion": poblaciones, "nacimientos": nacimientos, "muertes": muertes,
                      "spikes_medio": float(np.mean(spikes)) if spikes else 0.0,
                      "generacion_max": self._generacion_max()})
+        fila["generacion_media"] = getattr(self, "_gen_media", 0.0)
         fila["apertura"] = self.apertura.epoca(descriptores, vivos_g)
         self._detectar(fila)
         fila["fracasos"] = dict(self.fracasos)
@@ -280,14 +281,16 @@ class Evolucion:
         return fila
 
     def _generacion_max(self) -> int:
-        gmax = 0
+        gmax, gs = 0, []
         for n in self.nichos:
             gen = getattr(n.mundo, "_gen", {})
             for i, a in n.mundo.agentes.items():
-                g = gen.get(a.madre, 0) + 1 if a.madre >= 0 else 0
-                gen[i] = g
-                gmax = max(gmax, g)
+                if i not in gen:
+                    gen[i] = gen.get(a.madre, 0) + 1 if a.madre >= 0 else 0
+                gmax = max(gmax, gen[i])
+                gs.append(gen[i])
             n.mundo._gen = gen
+        self._gen_media = float(np.mean(gs)) if gs else 0.0
         return gmax
 
     def _migrar(self):
@@ -300,11 +303,21 @@ class Evolucion:
                     dest.agregar_agente(self.fab(a.genoma, int(self.rng.integers(2 ** 31 - 1))),
                                         E0=dest.cfg.E_hijo, genoma=a.genoma)
 
+    def _marcar(self, regla: str):
+        """Cada fracaso guarda la primera y la última época en que se detectó y cuántas veces
+        (antes guardaba sólo la última: '100' se leía como 'las 100 épocas')."""
+        r = self.fracasos.get(regla)
+        if not isinstance(r, dict):
+            r = {"primera": r if isinstance(r, int) else self.t_epoca, "ultima": None, "epocas": 0}
+        r["ultima"] = self.t_epoca
+        r["epocas"] += 1
+        self.fracasos[regla] = r
+
     def _detectar(self, fila: dict):
-        f = self.fracasos
+        f = _Marcador(self)
         # tolerancia relativa: la suma de entradas crece con la corrida (2e3 a las 36 épocas) y el
         # redondeo acumulado pasó 1e-9 absoluto sin ninguna explotación (falso positivo, 11 dic)
-        escala = max(1.0, max(n.mundo.entrada for n in self.nichos))
+        escala = max(1.0, max(float(n.mundo.entrada) for n in self.nichos))
         if fila["residuo_balance"] > 1e-11 * escala or fila["conducta_invalida"]:
             f["explotacion_del_simulador"] = self.t_epoca
         if sum(fila["poblacion"]) < 4:
@@ -348,6 +361,16 @@ class Evolucion:
             if ruta_cache and self.t_epoca % cada == 0:
                 self.guardar(ruta_cache)
         return self.serie
+
+
+class _Marcador:
+    """f["regla"] = época  ->  registra la detección con primera, última y cantidad."""
+
+    def __init__(self, ev):
+        self.ev = ev
+
+    def __setitem__(self, regla, _epoca):
+        self.ev._marcar(regla)
 
 
 def config_evolucion(**kw) -> ConfigEvolucion:

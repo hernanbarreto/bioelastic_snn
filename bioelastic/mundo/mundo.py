@@ -44,6 +44,42 @@ PAGANTES = ("real", "falsa", "toxica")
 ROLES = ("real", "falsa", "toxica", "aprendible", "aprendida", "ruido")
 
 
+class Libro:
+    """Acumulador con suma compensada (Neumaier). La entrada y la disipación del mundo suman
+    ~10^5 términos chicos por época sobre totales de ~10^3-10^4; en float simple el redondeo
+    acumulado del balance llegaba a 6e-8 a las 100 épocas y disparaba el detector de explotación
+    (falso positivo, 11 dic). Con compensación el residuo queda en ~1e-14."""
+
+    __slots__ = ("s", "c")
+
+    def __init__(self, v: float = 0.0):
+        self.s = float(v)
+        self.c = 0.0
+
+    def __iadd__(self, x):
+        x = float(x)
+        t = self.s + x
+        if abs(self.s) >= abs(x):
+            self.c += (self.s - t) + x
+        else:
+            self.c += (x - t) + self.s
+        self.s = t
+        return self
+
+    def __isub__(self, x):
+        return self.__iadd__(-float(x))
+
+    def __float__(self):
+        return self.s + self.c
+
+    def __repr__(self):
+        return f"Libro({float(self):.6f})"
+
+
+def _valor(x) -> float:
+    return float(x)
+
+
 @dataclass
 class ConfigMundo:
     fuentes: tuple = ("real", "real", "falsa", "toxica", "aprendible", "aprendida", "ruido")
@@ -172,8 +208,8 @@ class Mundo:
         self._llave = object()
         self.fabrica = fabrica                     # (genoma, semilla) -> mente; sólo fase 4
         self.t = 0
-        self.entrada = 0.0
-        self.disipada = 0.0
+        self.entrada = Libro()
+        self.disipada = Libro()
         self.contexto = 0
         self.senal_global = np.zeros(2)
         self.senal_peligro = cfg.senal_peligro
@@ -210,7 +246,7 @@ class Mundo:
         """Residuo del balance de energía; debe ser 0 (a redondeo)."""
         ag = sum(a.vit.contenido_energia() for a in self.agentes.values())
         par = sum(x.E for x in self.atacantes)
-        return ag + self.energia_fuentes() + par + self.disipada - self.entrada
+        return (ag + self.energia_fuentes() + par) + (_valor(self.disipada) - _valor(self.entrada))
 
     def poner_stock(self, k: int, n: int):
         """Intervención del experimento: fija el pago disponible de una fuente, con balance."""

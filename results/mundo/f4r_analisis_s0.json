@@ -1,0 +1,142 @@
+{
+ "0": {
+  "epocas": 100,
+  "generacion_max": 20,
+  "plasticidad_rel": 3.5707174999999998,
+  "neutra_media": 1.9930053381564006,
+  "neutra_p95": 3.2323553010225594,
+  "z_por_gen": {
+   "eta_actor": -0.51,
+   "eta_critico": -0.08,
+   "eta_oculta": 2.13,
+   "hebb": 1.22,
+   "eta_insula": -0.88,
+   "eta_pavlov": 2.0,
+   "eta_extincion": 1.48,
+   "eta_pred": -0.12
+  },
+  "fracasos": {
+   "estancamiento": 97,
+   "explotacion_del_simulador": 100
+  }
+ },
+ "0.3": {
+  "epocas": 100,
+  "generacion_max": 22,
+  "plasticidad_rel": 2.6509716666666665,
+  "neutra_media": 2.064478931022797,
+  "neutra_p95": 3.3063930374278487,
+  "z_por_gen": {
+   "eta_actor": 1.3,
+   "eta_critico": 0.84,
+   "eta_oculta": 0.75,
+   "hebb": -0.44,
+   "eta_insula": -0.19,
+   "eta_pavlov": -1.24,
+   "eta_extincion": 1.19,
+   "eta_pred": -0.6
+  },
+  "fracasos": {
+   "explotacion_del_simulador": 100
+  }
+ },
+ "1": {
+  "epocas": 100,
+  "generacion_max": 23,
+  "plasticidad_rel": 2.5173783333333333,
+  "neutra_media": 2.114288550021332,
+  "neutra_p95": 3.3502788614131096,
+  "z_por_gen": {
+   "eta_actor": 0.56,
+   "eta_critico": -0.7,
+   "eta_oculta": -0.56,
+   "hebb": 1.32,
+   "eta_insula": 1.29,
+   "eta_pavlov": -1.42,
+   "eta_extincion": 1.21,
+   "eta_pred": 0.06
+  },
+  "fracasos": {}
+ },
+ "3": {
+  "epocas": 100,
+  "generacion_max": 35,
+  "plasticidad_rel": 3.0110583333333336,
+  "neutra_media": 2.5097107110610937,
+  "neutra_p95": 4.111442831455004,
+  "z_por_gen": {
+   "eta_actor": 0.77,
+   "eta_critico": -0.27,
+   "eta_oculta": -1.11,
+   "hebb": 1.9,
+   "eta_insula": -0.97,
+   "eta_pavlov": 2.41,
+   "eta_extincion": 1.08,
+   "eta_pred": -1.0
+  },
+  "fracasos": {
+   "explotacion_del_simulador": 100
+  }
+ },
+ "10": {
+  "epocas": 100,
+  "generacion_max": 32,
+  "plasticidad_rel": 1.7350033333333332,
+  "neutra_media": 2.406082477190747,
+  "neutra_p95": 3.8673446016465385,
+  "z_por_gen": {
+   "eta_actor": -0.85,
+   "eta_critico": -0.04,
+   "eta_oculta": -0.11,
+   "hebb": -0.97,
+   "eta_insula": -1.37,
+   "eta_pavlov": -0.38,
+   "eta_extincion": 0.89,
+   "eta_pred": 0.28
+  },
+  "fracasos": {
+   "estancamiento": 94,
+   "explotacion_del_simulador": 100
+  }
+ },
+ "30": {
+  "epocas": 4,
+  "generacion_max": 1,
+  "plasticidad_rel": 0.9341408333333333,
+  "neutra_media": 1.0765938216804747,
+  "neutra_p95": 1.539628501224806,
+  "z_por_gen": {
+   "eta_actor": -0.5,
+   "eta_critico": -0.42,
+   "eta_oculta": -0.47,
+   "hebb": 0.44,
+   "eta_insula": 1.53,
+   "eta_pavlov": 0.67,
+   "eta_extincion": -0.84,
+   "eta_pred": -1.0
+  },
+  "fracasos": {
+   "colapso": 4
+  }
+ },
+ "100": {
+  "epocas": 2,
+  "generacion_max": 2,
+  "plasticidad_rel": 1.0202499999999999,
+  "neutra_media": 1.137147503264361,
+  "neutra_p95": 1.660892212842734,
+  "z_por_gen": {
+   "eta_actor": 1.05,
+   "eta_critico": -1.06,
+   "eta_oculta": -0.64,
+   "hebb": 0.27,
+   "eta_insula": -0.27,
+   "eta_pavlov": 0.96,
+   "eta_extincion": 0.74,
+   "eta_pred": -1.63
+  },
+  "fracasos": {
+   "colapso": 2
+  }
+ }
+}

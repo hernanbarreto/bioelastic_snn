@@ -587,12 +587,63 @@ def _correr_evo(nombre: str, limite_cpu_s: float | None = None, **kw):
         print(nombre, "época", f["epoca"], "pob", f["poblacion"], "nac", f["nacimientos"], "gen", f["generacion_max"],
               "plast %.2f" % f.get("plasticidad_rel", float("nan")), "nov", ap["novedad"],
               "div %.2f" % ap["diversidad_conductual"], "fracasos", f["fracasos"], flush=True)
-    if _hecho(nombre) is not None and ev.t_epoca >= ev.ce.epocas:
+    if _hecho(nombre) is not None and (ev.t_epoca >= ev.ce.epocas or
+                                      sum(len(n.mundo.agentes) for n in ev.nichos) == 0):
+        d = _hecho(nombre)
+        d["terminada"] = True
+        _guardar(nombre, d)
         return ev
     ev.correr(ruta_cache=str(cache), al_terminar_epoca=informe, limite_cpu_s=limite_cpu_s)
+    vivos = sum(len(n.mundo.agentes) for n in ev.nichos)
     _guardar(nombre, {"config": ev.ce.__dict__, "serie": ev.serie, "fracasos": ev.fracasos,
-                      "nichos": [n.historia for n in ev.nichos]})
+                      "nichos": [n.historia for n in ev.nichos],
+                      # una corrida extinguida también terminó (si no, el lanzador la relanzaba sin fin)
+                      "terminada": ev.t_epoca >= ev.ce.epocas or vivos == 0})
     return ev
+
+
+def analizar_fase4(prefijo="f4r", semilla=0, muestras=2000):
+    """Plasticidad evolucionada contra la deriva neutra. La métrica plasticidad_rel (media de gen /
+    valor inicial) sube sola bajo mutación sin selección: los genes con valor inicial cerca del
+    piso (eta_oculta, hebb: paso de mutación ~100 % del valor) derivan hacia arriba por el borde
+    en 0. Se compara cada corrida con la distribución neutra (sólo mutación) para el mismo número
+    de generaciones; se usa la generación máxima, que da la deriva neutra más grande (conservador)."""
+    from bioelastic.mundo.genoma import DEFECTO, NOMBRES, PLASTICIDAD, Genoma
+    idx = [NOMBRES.index(p) for p in PLASTICIDAD]
+    rng = np.random.default_rng(12345)
+    g0 = Genoma.defecto().con(E_eq=0.85, umbral_repro=0.8)
+    cache = {}
+
+    def neutra(G):
+        if G not in cache:
+            R = []
+            for _ in range(muestras):
+                g = g0.mutar(rng)
+                for _ in range(G):
+                    g = g.mutar(rng)
+                R.append(g.vector()[idx] / DEFECTO[idx])
+            R = np.array(R)
+            cache[G] = (R.mean(0), R.std(0), float(np.percentile(R.mean(1), 95)), float(R.mean(1).mean()))
+        return cache[G]
+    out = {}
+    for r in TASAS_POR_VIDA:
+        d = _hecho(f"{prefijo}_tasa{r:g}_s{semilla}")
+        if d is None or not d["serie"]:
+            continue
+        S = [f for f in d["serie"] if "genoma_medio" in f]
+        if not S:
+            out[f"{r:g}"] = {"epocas": len(d["serie"]), "nota": "sin población medible"}
+            continue
+        f = S[-1]
+        G = int(max(1, f["generacion_max"]))
+        m, sd, p95, med = neutra(G)
+        obs = np.array([f["genoma_medio"][p] for p in PLASTICIDAD]) / DEFECTO[idx]
+        out[f"{r:g}"] = {"epocas": len(d["serie"]), "generacion_max": G,
+                         "plasticidad_rel": float(obs.mean()), "neutra_media": med, "neutra_p95": p95,
+                         "z_por_gen": dict(zip(PLASTICIDAD, ((obs - m) / sd).round(2).tolist())),
+                         "fracasos": d["fracasos"]}
+    _guardar(f"{prefijo}_analisis_s{semilla}", out)
+    print(json.dumps(out, indent=1, ensure_ascii=False))
 
 
 def fase4_minima():
@@ -626,7 +677,8 @@ def fase4(semillas=(0, 1, 2), limite_cpu_s=540.0, nichos=2, epocas=200, prefijo=
         corridas.append((f"{prefijo}_baldwin_s{s}", dict(tasa_cambio=3 / 10_000, congelado=True, semilla=s)))
     for nombre, extra in corridas:
         d = _hecho(nombre)
-        if d is not None and len(d["serie"]) >= epocas:
+        if d is not None and (len(d["serie"]) >= epocas or d.get("terminada") or
+                              any(f.get("poblacion") == [0] * nichos for f in d["serie"][-1:])):
             continue
         _correr_evo(nombre, limite_cpu_s=limite_cpu_s, **base, **extra)
         return False                      # un tramo por proceso
@@ -673,6 +725,8 @@ def main():
         resumen(a.prefijo, sem)
     elif a.cmd == "resumen":
         resumen(a.prefijo, sem)
+    elif a.cmd == "analizar_fase4":
+        analizar_fase4(a.prefijo4, sem[0])
     elif a.cmd == "fase4_minima":
         fase4_minima()
     elif a.cmd == "fase4":
