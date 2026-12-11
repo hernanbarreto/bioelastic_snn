@@ -1,10 +1,11 @@
-"""Red de piramidales de dos compartimentos con plasticidad por ráfagas (envoltorio del núcleo C).
+"""Red de piramidales de dos compartimentos con plasticidad por ráfagas (envoltorio del núcleo
+Rust, nucleo/src/lib.rs; azar Philox por contador).
 
 Capas: entrada (spikes de Poisson), L-1 capas ocultas y una capa de salida con neuronas
 agrupadas por clase. Todo es online: `step(x, y)` presenta un ejemplo durante T ms y aprende
 mientras lo presenta (una sola fase: la enseñanza está encendida todo el tiempo).
 
-Qué es local, por construcción (ver _core.c):
+Qué es local, por construcción (ver nucleo/src/lib.rs):
   - W (basal, de abajo): dW_ij = eta (B_i - pb - lambda) x_j en cada evento de i; x_j es la
     traza presináptica. No hay gradiente ni acceso a pesos o errores de otras capas.
   - S (SST sobre el apical): dS_ik = eta_s (B_i - pb) x_k en cada evento de i (regula la
@@ -18,32 +19,48 @@ Qué es local, por construcción (ver _core.c):
 from __future__ import annotations
 
 import ctypes as C
-import hashlib
 import os
+import shutil
 import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
 
-_SRC = Path(__file__).with_name("_core.c")
+# El núcleo es Rust (nucleo/, desde el corte del 11 de diciembre): IEEE estricto y azar por
+# contador (Philox4x32-10). El C con -ffast-math y xorshift que había aquí se borró como motor;
+# queda congelado sólo como referencia de test en nucleo/ref/ (bit a bit igual al Rust).
+_NUCLEO = Path(__file__).resolve().parents[2] / "nucleo"
+_SO = _NUCLEO / "target" / "release" / "libnucleo_dendritas.so"
 _lib = None
 
 
+def _cargo():
+    c = shutil.which("cargo")
+    if c is None and (Path.home() / ".cargo" / "bin" / "cargo").exists():
+        c = str(Path.home() / ".cargo" / "bin" / "cargo")
+    return c
+
+
 def _load():
+    """Carga el núcleo Rust. DENDRITAS_LIB apunta a otra biblioteca con la misma API (por ejemplo
+    la referencia C de nucleo/ref para un test). Si hay cargo, compila o actualiza la biblioteca
+    (no hace nada si está al día); si no hay cargo y no está compilada, falla con un mensaje claro."""
     global _lib
     if _lib is not None:
         return _lib
-    src = _SRC.read_bytes()
-    tag = hashlib.sha1(src).hexdigest()[:12]
-    cache = Path(os.environ.get("DENDRITAS_BUILD", Path.home() / ".cache" / "dendritas"))
-    cache.mkdir(parents=True, exist_ok=True)
-    so = cache / f"core_{tag}.so"
+    so = Path(os.environ.get("DENDRITAS_LIB", _SO))
+    if "DENDRITAS_LIB" not in os.environ:
+        cargo = _cargo()
+        if cargo is not None:
+            subprocess.run([cargo, "build", "--release", "--quiet"], cwd=_NUCLEO, check=True)
+        elif not so.exists():
+            raise RuntimeError(
+                f"El núcleo de dendritas es Rust y no está compilado ({so}). Falta cargo: instalá Rust "
+                "(https://rustup.rs) y corré `cargo build --release` en nucleo/, o apuntá DENDRITAS_LIB "
+                "a una biblioteca compatible.")
     if not so.exists():
-        tmp = so.with_suffix(f".{os.getpid()}.so")
-        subprocess.check_call(["gcc", "-O3", "-march=native", "-ffast-math", "-shared", "-fPIC",
-                               str(_SRC), "-o", str(tmp), "-lm"])
-        tmp.replace(so)
+        raise RuntimeError(f"No existe la biblioteca del núcleo: {so}")
     _lib = C.CDLL(str(so))
     _lib.run.restype = C.c_int
     _lib.run.argtypes = [C.c_void_p, C.POINTER(C.c_float), C.c_int, C.c_int, C.c_int]

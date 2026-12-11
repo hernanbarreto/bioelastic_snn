@@ -5,7 +5,13 @@
     "ahora": "semillas 0 a 39 en cada uno de los dos casos (c = 2 con enseñanza: LTP; c = 0 sin enseñanza: LTD)",
     "en_cada_semilla": "las mismas aserciones estructurales de antes, que no dependen del azar: ningún cambio del signo contrario, las presinápticas mudas no cambian, las postsinápticas sin evento no cambian, hay neuronas activas, y en el caso LTP todo evento es ráfaga",
     "estadistica_por_caso": "fracción de sinapsis activas que cambian: media >= 0.90 y percentil 10 >= 0.80",
-    "justificacion": "medido en 80 realizaciones (40 semillas x 2 casos), con las dos fuentes de azar: xorshift media 0.971, p10 0.911; contador (Philox, bloque compartido) media 0.967, p10 0.879; 7 y 10 de 80 bajo 0.9. Las sinapsis que no cambian son las de neuronas que dispararon antes del primer spike de esa entrada (traza 0), como dice el propio test"
+    "justificacion": "medido en 80 realizaciones (40 semillas x 2 casos), con las dos fuentes de azar: xorshift media 0.971, p10 0.911; contador (Philox, bloque compartido) media 0.967, p10 0.879; 7 y 10 de 80 bajo 0.9. Las sinapsis que no cambian son las de neuronas que dispararon antes del primer spike de esa entrada (traza 0), como dice el propio test",
+    "desvio_registrado": {
+      "cuando": "2026-12-11, después de correr el test por primera vez con el núcleo Rust",
+      "que": "el criterio fijado incluía 'en el caso LTP todo evento es ráfaga' entre las aserciones estructurales; no lo es. Falló en 12 de 40 semillas",
+      "causa_medida": "los 15 eventos sin ráfaga (de 2127, en 12 semillas) están todos en t = 0. En el primer paso el apical de salida está en c porque la enseñanza se aplica después de la fase 2 (u = c, p = pb = 0.3); desde t = 1 los 2105 eventos son ráfaga. Es así en el C y en el Rust; con la semilla 0 no había eventos en t = 0",
+      "correccion": "la aserción pasa a 'todo evento con t >= 1 es ráfaga' (lo que sí es estructural). Los umbrales estadísticos no se tocan: media 0.967 y percentil 10 0.879 en los dos casos, sobre 0.90 y 0.80"
+    }
   },
   "control_xor": {
     "que": "XOR con 3 capas ocultas de 4 unidades, meseta graduada K 16 + gnorm, T 400, eta 2e-3, 50 000 ejemplos, semillas 0 a 4 (experiments/exp_dendritas.py, hipotesis_t400, d = 3), con el núcleo Rust y el azar Philox",

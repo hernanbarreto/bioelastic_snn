@@ -1,4 +1,13 @@
-"""Sincroniza la copia de referencia del núcleo de dendritas y verifica la igualdad bit a bit.
+"""Verifica la igualdad bit a bit entre el núcleo Rust y la referencia C.
+
+DESDE EL CORTE (11 de diciembre, agent/corte-rust): el motor de dendritas es el Rust y el C se
+borró de bioelastic/dendritas. La referencia C quedó congelada en nucleo/ref/ tal como estaba en
+main 25e1c64 (_core.c 9e5d4bd). Sin argumentos, este script re-deriva _core_contador.c desde esa
+copia, compila el Rust y corre nucleo/ (los dos azares). Si un cambio de la red se hace en Rust,
+hay que hacerlo también en nucleo/ref/dendritas/_core.c para conservar la referencia.
+Con --rama R vuelve a copiar la referencia desde una rama que todavía tenga el C.
+
+Historia (antes del corte):
 
 El agente dendritas sigue cambiando su núcleo en origin/agent/dendritas. Este script:
   1. trae esa rama (sólo lectura: no la toca),
@@ -14,7 +23,8 @@ El agente dendritas sigue cambiando su núcleo en origin/agent/dendritas. Este s
 Si el C cambió, los tests fallan y dicen en qué array y capa: el puerto hay que actualizarlo
 a mano (y volver a correr esto). Salida: 0 si todo es igual.
 
-python nucleo/sync.py [--sin-fetch] [--rama R]
+python nucleo/sync.py              verifica contra la referencia congelada
+python nucleo/sync.py --rama R     copia la referencia desde la rama R y verifica
 """
 from __future__ import annotations
 
@@ -139,8 +149,17 @@ def build_rust():
     subprocess.run(["nice", "-n", "19", "cargo", "build", "--release", "--quiet"], cwd=HERE, env=env, check=True)
 
 
+def rederivar():
+    core = (REF / "dendritas" / "_core.c").read_text()
+    (REF / "dendritas" / "_core_contador.c").write_text(derivar_contador(core))
+    print("referencia C congelada:", json.loads((REF / "origen.json").read_text()).get("commit", "?")[:10])
+
+
 def main(argv):
-    sync(fetch="--sin-fetch" not in argv, rama=argv[argv.index("--rama") + 1] if "--rama" in argv else None)
+    if "--rama" in argv:
+        sync(fetch=True, rama=argv[argv.index("--rama") + 1])
+    else:
+        rederivar()
     build_rust()
     r = subprocess.run(["nice", "-n", "19", sys.executable, "-m", "pytest", "-q", str(HERE)], cwd=REPO)
     print("IGUALES bit a bit" if r.returncode == 0 else "DIFERENCIAS o fallas: ver arriba")

@@ -51,9 +51,11 @@ def test_plasticity_sign(c, label, sign):
         net, x = _single(c=c, alpha=4.0, r_hi=10.0, e_max=0.0, g_soma=0.0, seed=seed)
         x[10:] = 0.0
         W0 = net.W[1].copy()
+        net.record(True)
         net.step(x, label, learn=True)
-        if sign > 0:
-            assert net.cnt_b[1].sum() == net.cnt_e[1].sum()
+        if sign > 0:   # desde t = 1 todo evento es ráfaga (en t = 0 el apical aún no recibió la
+            e, b = net.rec["e"][1][1:], net.rec["b"][1][1:]   # enseñanza: p = pb; ver criterios)
+            assert np.all(b[e > 0] == 1.0)
         dW = net.W[1] - W0
         active = net.cnt_e[1] > 0
         assert active.any()
