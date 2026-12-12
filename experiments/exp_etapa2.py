@@ -155,7 +155,8 @@ def main():
     ap.add_argument("--latencia", action="store_true")
     ap.add_argument("--par", default="", help="nb,H,iteraciones")
     ap.add_argument("--superficie", default="", help="0 o 1 (mitad de los puntos)")
-    ap.add_argument("--etapa3", default="", help="profundidades, p. ej. 1,3 (modelos spk|res|wide|base; wide con 1)")
+    ap.add_argument("--etapa3", default="", help="profundidades, p. ej. 1,3 (modelos spk|res|wide; wide con 1)")
+    ap.add_argument("--vistas", type=int, default=2)
     a = ap.parse_args()
     lo, hi = (a.seeds.split("-") + [None])[:2]
     seeds = list(range(int(lo), int(hi) + 1)) if hi else [int(s) for s in a.seeds.split(",")]
@@ -164,11 +165,11 @@ def main():
     if a.etapa3:
         for d in (int(v) for v in a.etapa3.split(",")):
             for m in a.models.split(","):
-                k_ = dict(E3_BASE if m == "base" else E3_H3C, **kw)
-                t_ = "_".join(f"{k}{v}" for k, v in sorted(k_.items()))
+                k_ = dict(E3_BASE, **kw)          # default vigente (H3d); las corridas de H3c quedan en caché
+                t_ = "_".join(f"{k}{v}" for k, v in sorted(k_.items())) + ("_v2" if a.vistas == 2 else "")
                 for s in seeds:
                     cached(f"e3spk_{m}_d{d}_{t_}_s{s}",
-                           lambda: etapa3_run(m if m in ("res", "wide") else "spk", d, s, k_))
+                           lambda: etapa3_run(m, d, s, k_, views=a.vistas))
         return
     if a.latencia:
         for s in seeds:
@@ -457,7 +458,33 @@ def local_masks(depth, wide=False):
     return out
 
 
-def etapa3_run(model, depth, seed, kw, n_img=10_000, passes=10):
+def ruido_rafagas(net, xs, reps=10):
+    """Ruido de muestreo de las ráfagas por capa oculta: cada imagen se presenta `reps` veces sin
+    aprendizaje. Por neurona (promedio del ensamble) y presentación, d = (B - pb E) / T.
+    var_muestreo: varianza de d entre repeticiones de la misma imagen (ruido de muestreo);
+    var_entre_imagenes: varianza entre imágenes de la media de d por imagen; fraccion: B / E media."""
+    p, L = net.p, net.L
+    D = [[] for _ in range(L + 1)]; FB = [[0.0, 0.0] for _ in range(L + 1)]
+    for x in xs:
+        R_ = [[] for _ in range(L + 1)]
+        for _ in range(reps):
+            net.step(x, -1, learn=False)
+            for l in range(1, L):
+                e, b = net.unit_counts(l); m = net.m[l]
+                R_[l].append((b / m - p.pb * e / m) / p.T)
+                FB[l][0] += float(b.sum()); FB[l][1] += float(e.sum())
+        for l in range(1, L):
+            D[l].append(np.array(R_[l]))                    # (reps, unidades)
+    out = []
+    for l in range(1, L):
+        A = np.array(D[l])                                  # (imágenes, reps, unidades)
+        vm = float(A.var(1, ddof=1).mean()); vs = float(A.mean(1).var(0, ddof=1).mean())
+        out.append(dict(var_muestreo=vm, var_entre_imagenes=vs, razon_entre_muestreo=vs / max(vm, 1e-30),
+                        fraccion=FB[l][0] / max(FB[l][1], 1.0)))
+    return out
+
+
+def etapa3_run(model, depth, seed, kw, n_img=10_000, passes=10, views=1):
     """Red de spikes local sobre CIFAR en grises, el mismo flujo que la calibración en tasas con
     una vista (exp_dendritas4 local, views=1). model: spk (aprende) | res (sólo la salida).
     Sonda ridge por capa, correlación de crédito por capa, spikes por inferencia y deriva de tasa
@@ -470,19 +497,23 @@ def etapa3_run(model, depth, seed, kw, n_img=10_000, passes=10):
     sizes = [1024] + [m.shape[1] for m in masks] + [100]
     net = DendriticNet(sizes, 10, Params(**kw), seed=seed, reservoir=(model in ("res", "wide")), conn=masks + [None])
     rng = np.random.default_rng(seed)
-    n_tot = n_img * passes; win = n_tot // 10
+    n_tot = n_img * passes * views; win = n_tot // 10
     first = np.zeros(depth); last = np.zeros(depth)
     t0 = time.time()
-    for k, (i, v1, _) in enumerate(stream(X, n_img, passes, rng)):
-        net.step(v1.ravel(), int(y[i]))
-        if k < win or k >= n_tot - win:
-            r = np.array([net.cnt_e[l].mean() for l in range(1, depth + 1)])
-            if k < win:
-                first += r
-            else:
-                last += r
+    k = 0
+    for i, v1, v2 in stream(X, n_img, passes, rng):
+        for v in ((v1, v2) if views == 2 else (v1,)):
+            net.step(v.ravel(), int(y[i]))
+            if k < win or k >= n_tot - win:
+                r = np.array([net.cnt_e[l].mean() for l in range(1, depth + 1)])
+                if k < win:
+                    first += r
+                else:
+                    last += r
+            k += 1
     t_train = time.time() - t0
     credito = credit_signal(net, Xva[:300].reshape(300, -1), yva[:300])
+    ruido = ruido_rafagas(net, Xva[:50].reshape(50, -1)) if views == 2 else None
     def codes(x):
         out = net.step(x.ravel(), -1, learn=False)
         return out, [net.unit_counts(l)[0] for l in range(1, depth + 1)], net.spikes()
@@ -496,7 +527,7 @@ def etapa3_run(model, depth, seed, kw, n_img=10_000, passes=10):
     return dict(model=model, depth=depth, seed=seed, kw=kw, n_img=n_img, passes=passes,
                 neurons=sizes[1:-1], synapses=[int(m.sum()) for m in masks],
                 probe=[ridge_dense(a, y[tr], b, yva) for a, b in zip(Ztr, Zva)],
-                credito=credito, val_acc=float(np.mean(np.array(preds) == yva)),
+                credito=credito, ruido_rafagas=ruido, views=views, val_acc=float(np.mean(np.array(preds) == yva)),
                 spikes_per_inference=float(np.mean(sp)),
                 rate_drift=(last / np.maximum(first, 1e-9)).tolist(),
                 dim=[part_ratio(z) for z in Zva], seconds=round(t_train, 1))
