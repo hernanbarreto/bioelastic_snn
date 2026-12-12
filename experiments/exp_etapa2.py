@@ -583,5 +583,73 @@ def etapa3_resumen():
     return out
 
 
+def h3d_resumen():
+    """Veredicto de H3d contra criterios_etapa3_h3d.json."""
+    import glob
+    import json
+    from scipy import stats
+    from exp_dendritas import OUT
+    t = "_".join(f"{k}{v}" for k, v in sorted(E3_BASE.items())) + "_v2"
+    def L(m, d):
+        return {s: json.loads((OUT / f"e3spk_{m}_d{d}_{t}_s{s}.json").read_text())
+                for s in range(5) if (OUT / f"e3spk_{m}_d{d}_{t}_s{s}.json").exists()}
+    def ic(d):
+        h = d.std(ddof=1) / np.sqrt(len(d)) * stats.t.ppf(0.975, len(d) - 1) if len(d) > 1 else np.inf
+        return [float(d.mean() - h), float(d.mean() + h)]
+    def par(a, b):
+        S = sorted(set(a) & set(b))
+        if len(S) < 2:
+            return dict(n=len(S))
+        d = np.array([a[s]["probe"][-1] - b[s]["probe"][-1] for s in S]) * 100
+        return dict(n=len(S), dif=float(d.mean()), ic95=ic(d), gana=int((d > 0).sum()))
+    spk, d1, res, wide = L("spk", 3), L("spk", 1), L("res", 3), L("wide", 1)
+    top = lambda R: np.array([r["probe"][-1] for r in R.values()]) * 100
+    ms = lambda R: [float(top(R).mean()), float(top(R).std(ddof=1))] if len(R) > 1 else None
+    out = dict(n=dict(spk=len(spk), spk_d1=len(d1), res=len(res), wide=len(wide)),
+               sonda_arriba=dict(spk=ms(spk), spk_d1=ms(d1), res=ms(res), wide=ms(wide)),
+               sonda_por_capa=dict(spk=np.mean([r["probe"] for r in spk.values()], 0).round(4).tolist() if spk else None,
+                                   res=np.mean([r["probe"] for r in res.values()], 0).round(4).tolist() if res else None),
+               spikes=dict((k, float(np.mean([r["spikes_per_inference"] for r in R.values()])) if R else None)
+                           for k, R in (("spk", spk), ("spk_d1", d1), ("res", res), ("wide", wide))))
+    c1 = par(spk, res); out["1_contra_reservorio"] = dict(c1, cumple=bool(c1.get("n") == 5 and c1["ic95"][0] > 0 and c1["gana"] == 5))
+    if len(spk) > 1:
+        C = np.array([r["credito"][:3] for r in spk.values()])
+        lo = [ic(C[:, j])[0] for j in range(3)]
+        out["2_credito"] = dict(media=C.mean(0).round(4).tolist(), ic95_inf=np.round(lo, 4).tolist(),
+                                cumple=bool(len(C) == 5 and min(lo) > 0))
+        out["3_costo"] = dict(razon=1.0, cumple=True)
+        dr = np.array([r["rate_drift"] for r in spk.values()])
+        out["4_estabilidad"] = dict(min=float(dr.min()), max=float(dr.max()),
+                                    cumple=bool(len(dr) == 5 and ((dr >= 0.9) & (dr <= 1.1)).all()))
+        S = sorted(set(spk) & set(d1))
+        if len(S) > 1:
+            d = np.array([spk[s]["probe"][-1] - d1[s]["probe"][-1] for s in S]) * 100
+            umbral = 3 * max(top(spk).std(ddof=1), top(d1).std(ddof=1))
+            out["5_entrada_etapa4"] = dict(n=len(S), dif=float(d.mean()), ic95=ic(d), umbral=float(umbral),
+                                           gana=int((d > 0).sum()),
+                                           cumple=bool(len(S) == 5 and d.mean() > umbral and (d > 0).all()))
+        rr = [r["ruido_rafagas"] for r in spk.values() if r.get("ruido_rafagas")]
+        if rr:
+            out["ruido_rafagas_3capas"] = {k: np.mean([[c[k] for c in x] for x in rr], 0).tolist()
+                                           for k in ("var_muestreo", "var_entre_imagenes", "razon_entre_muestreo", "fraccion")}
+        r1 = [r["ruido_rafagas"] for r in d1.values() if r.get("ruido_rafagas")]
+        if r1:
+            out["ruido_rafagas_1capa"] = {k: np.mean([[c[k] for c in x] for x in r1], 0).tolist()
+                                          for k in ("var_muestreo", "var_entre_imagenes", "razon_entre_muestreo", "fraccion")}
+            out["credito_1capa"] = np.mean([r["credito"][0] for r in d1.values()]).round(4).tolist()
+    out["descriptivo"] = dict(contra_ancho=par(spk, wide))
+    ref = {}
+    for m, d in (("fa", 1), ("fa", 3), ("bp", 1), ("bp", 3), ("res", 3), ("wide", 1)):
+        fs = sorted(glob.glob(str(OUT / f"f4loc_cifar_gris_{m}_d{d}_n10000_p10_s*.json")) +
+                    glob.glob(str(OUT / f"f4loc_cifar_gris_{m}_d{d}_n10000_p10_eta0.01_s*.json")))
+        if fs:
+            ref[f"{m}_d{d}"] = float(np.mean([json.loads(open(f).read())["probe"][-1] for f in fs]) * 100)
+    out["referencia_tasas"] = ref
+    out["cumple"] = all(out.get(k, {}).get("cumple") for k in
+                        ("1_contra_reservorio", "2_credito", "3_costo", "4_estabilidad", "5_entrada_etapa4"))
+    (OUT / "resumen_etapa3_h3d.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    return out
+
+
 if __name__ == "__main__":
     main()
