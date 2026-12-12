@@ -1,0 +1,34 @@
+{
+ "fecha": "2026-12-11",
+ "fijado_antes_de_medir": true,
+ "pregunta": "¿Borrar la regla de crédito «en_curso» del Thinker empeora la batería más que su ruido entre semillas, o hace caer alguna semilla bajo su piso?",
+ "motivo": "La reproducción de la referencia (etapa 0) mostró que sin en_curso thinker_bateria cambia en las semillas 2 y 4 (transitiva_6 de s4: 1 -> 0). La ablación que decidió el borrado (71fa3ec) se midió solo con las semillas 0 y 1: el paso 2 de experiments/poda.py declara 'sin uso' una prueba idéntica en esas dos semillas, sin mirar las demás.",
+ "A": "2c47ac1 (rama agent/en-curso-medicion): main 4d35918 con en_curso restaurado en bioelastic/thinker.py por un revert acotado de 71fa3ec",
+ "B": "2c47ac1~en_curso: el mismo commit con la regla apagada por el parche de experiments/poda.py (Thinker(ablate=('en_curso',))). Control: B tiene que dar lo mismo, bit a bit, que main sin la regla en thinker_bateria, semillas 0 a 4 (results/referencia/crudo, código de 265ff0f, idéntico en bioelastic/ al de 4d35918)",
+ "pruebas": {
+  "thinker_bateria": "semillas 0 a 19 (menos de 0.5 min por semilla)",
+  "mini_scan": "semillas 0 a 19 (menos de 0.5 min por semilla)",
+  "thinker_matriz_inverso": "semillas 0 a 4",
+  "thinker_matriz_mezclada": "semillas 0 a 4",
+  "mlc": "semillas 0 a 4",
+  "scan_p1": "semillas 0 a 4"
+ },
+ "por_que_esas_pruebas": "las que poda.py asigna a en_curso (THK): las que pasan por el código del Thinker",
+ "regla": "la vigente, experiments/poda.py _juzgar sobre todas las semillas de la prueba, sin el atajo 'sin uso' del paso 2. Cuentan la métrica principal y las métricas con piso en experiments/estabilidad_criterios.json (modo rápido). Una prueba empeora si la caída media pareada por semilla (B contra A, en el sentido de peor) supera 1 vez el desvío entre semillas de A (con piso numérico 1e-6 para las deterministas), o si alguna semilla que en A pasa su piso en B no lo pasa.",
+ "metricas_que_deciden": {
+  "thinker_bateria": "transitiva_7 (principal, piso 0.9), reversion_errores (piso 6.0)",
+  "mini_scan": "val (piso 0.95)",
+  "thinker_matriz_inverso": "peor (piso 0.95)",
+  "thinker_matriz_mezclada": "peor (piso 0.95)",
+  "mlc": "val (piso 0.5)",
+  "scan_p1": "val (piso 0.4)"
+ },
+ "informativas": "las demás métricas (entre ellas transitiva_6, sin piso ni rol de principal) se informan con su caída y su ruido, pero no deciden",
+ "decision": {
+  "alguna_prueba_empeora": "en_curso se restaura con un revert acotado de 71fa3ec (bioelastic/thinker.py, tests y golden de thinker regenerado), con tests verdes; la causa va al registro de resultados negativos",
+  "ninguna_empeora": "en_curso queda borrado; la diferencia en las semillas 2 y 4 se documenta como variación entre semillas dentro del ruido"
+ },
+ "en_los_dos_casos": "la batería registrada se actualiza al código vigente: si en_curso queda borrado, la batería rápida medida por reproducir.py --modo completo sobre 265ff0f (las 13 pruebas, semillas 0 a 4) se copia a results/estabilidad/265ff0fd3ca7/rapido/; si se restaura, se mide la batería rápida completa sobre el commit restaurado",
+ "salida": "results/poda/reveredicto_en_curso.json; lo medido en results/estabilidad/2c47ac1…/rapido/ y …~en_curso/rapido/",
+ "desvio_del_protocolo": "El primer A (a3517b4) fallaba en todas las condiciones: _in_progress restaurado consultaba self.gate, atributo borrado en a10392a. 2c47ac1 quita esa condición (siempre False en la red por defecto). No se había medido ningún valor de A; las salidas de B sobre a3517b4 se descartaron y se miden de nuevo sobre 2c47ac1."
+}

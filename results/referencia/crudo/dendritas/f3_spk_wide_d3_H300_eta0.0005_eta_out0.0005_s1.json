@@ -1,0 +1,28 @@
+{
+ "model": "spk_wide",
+ "depth": 3,
+ "seed": 1,
+ "H": 300,
+ "kw": {
+  "eta": 0.0005,
+  "eta_out": 0.0005
+ },
+ "n_train": 55000,
+ "train_seconds": 119.9,
+ "val_acc": 0.7964,
+ "probe": [
+  0.8168
+ ],
+ "dW_rel": [
+  0.0,
+  1.4780561923980713
+ ],
+ "spikes_per_inference": 5602.0056,
+ "rate_per_layer": [
+  4.459868431091309
+ ],
+ "silent_frac": [
+  0.0
+ ],
+ "seconds": 140.1
+}
