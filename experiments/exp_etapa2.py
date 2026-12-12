@@ -230,8 +230,24 @@ def xor_run(model, seed, kw, H_xor=4, n_it=50_000, reps=20):
     for x in pats:
         tot = sum(net.step(x, -1, learn=False) for _ in range(reps))
         ok.append(int(np.argmax(tot)) == int(x[0] + x[1]) % 2)
+    # diagnóstico de la meseta: distribución del tamaño de ráfaga en la oculta con enseñanza
+    net.record(True)
+    bs, ev = [], []
+    for _ in range(100):
+        x, t = task_sample("par2", te)
+        net.step(x, t, learn=False)
+        e, b = net.rec["e"][1], net.rec["b"][1]
+        bs.append(b[e > 0]); ev.append(e.sum(0))
+    net.record(False)
+    bs = np.concatenate(bs) if bs else np.zeros(0)
+    ev = np.array(ev)
     return dict(model=model, seed=seed, kw=kw, H=H_xor, n_it=n_it, acc_1presentacion=acc1,
-                acc_20presentaciones=float(np.mean(ok)), resuelto_20=bool(all(ok)))
+                acc_20presentaciones=float(np.mean(ok)), resuelto_20=bool(all(ok)),
+                rafaga_media=float(bs.mean()) if bs.size else None,
+                rafaga_frac_llena=float(np.mean(bs >= 0.999)) if bs.size else None,
+                rafaga_frac_cero=float(np.mean(bs <= 1e-6)) if bs.size else None,
+                eventos_por_oculta=ev.mean(0).round(3).tolist(),
+                ocultas_mudas=int(np.sum(ev.mean(0) < 0.05)))
 
 
 def resumen(data, kw_spk, kw_base):
