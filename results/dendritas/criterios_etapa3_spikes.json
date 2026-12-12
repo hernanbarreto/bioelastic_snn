@@ -9,6 +9,6 @@
   "3_costo": "spikes por inferencia de spk 3 capas <= 2 veces los de base 3 capas (media de las semillas comunes)",
   "4_estabilidad": "razón de tasa (último 10 % / primer 10 % del flujo) en [0.9, 1.1] en las tres capas y en las 5 semillas de spk 3 capas"
  },
- "diagnostico": "3 capas contra 1 capa (sonda de arriba), sonda por capa, precisión de la salida, dimensionalidad; no deciden (la calibración en tasas no discrimina 3 capas contra 1 en este flujo).",
+ "diagnostico": "Descriptivo, no decide: 3 capas contra 1 capa (sonda de arriba) y contra el reservorio ancho de una capa con las mismas neuronas (7 x 7 x 33 = 1 617, modelo wide, semillas 0 a 4, agregado antes de medirlo); sonda por capa, precisión de la salida, dimensionalidad. En este flujo ni fa discrimina 3 capas contra 1 y el reservorio de 3 capas es un control débil (31.6 contra 36.5 de fa en tasas): cumplir el criterio muestra que el crédito llega a las capas bajas, no que la profundidad pague.",
  "consecuencia": "si cumple 1 a 4, plin 1, pb 0.5 y alpha 0.25 pasan al default (tabla 4.4); si no, plin se borra del núcleo y de la referencia C (regla de red única), queda registrado con su causa en 7 y se envía el plan de búsqueda evolutiva antes de correr nada."
 }

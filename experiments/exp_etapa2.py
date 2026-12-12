@@ -155,7 +155,7 @@ def main():
     ap.add_argument("--latencia", action="store_true")
     ap.add_argument("--par", default="", help="nb,H,iteraciones")
     ap.add_argument("--superficie", default="", help="0 o 1 (mitad de los puntos)")
-    ap.add_argument("--etapa3", default="", help="profundidades, p. ej. 1,3 (modelos spk|res|base)")
+    ap.add_argument("--etapa3", default="", help="profundidades, p. ej. 1,3 (modelos spk|res|wide|base; wide con 1)")
     a = ap.parse_args()
     lo, hi = (a.seeds.split("-") + [None])[:2]
     seeds = list(range(int(lo), int(hi) + 1)) if hi else [int(s) for s in a.seeds.split(",")]
@@ -168,7 +168,7 @@ def main():
                 t_ = "_".join(f"{k}{v}" for k, v in sorted(k_.items()))
                 for s in seeds:
                     cached(f"e3spk_{m}_d{d}_{t_}_s{s}",
-                           lambda: etapa3_run("res" if m == "res" else "spk", d, s, k_))
+                           lambda: etapa3_run(m if m in ("res", "wide") else "spk", d, s, k_))
         return
     if a.latencia:
         for s in seeds:
@@ -441,13 +441,14 @@ E3_BASE = dict(eta=5e-4, eta_out=5e-4, T=100)              # default vigente (me
 E3_H3C = dict(E3_BASE, plin=1, pb=0.5, alpha=0.25)         # H3c: meseta lineal simétrica
 
 
-def local_masks(depth):
+def local_masks(depth, wide=False):
     """Máscaras de la red local de 3 capas de la etapa 3 (las mismas capas que LOCAL_SPECS de
-    exp_dendritas4: 784, 576 y 256 neuronas), en el orden posición x canal de grid_layer."""
+    exp_dendritas4: 784, 576 y 256 neuronas), en el orden posición x canal de grid_layer.
+    wide: una capa de 7 x 7 x 33 = 1 617 neuronas (las mismas neuronas que las 3 capas)."""
     from bioelastic.dendritas.local import grid_layer
-    from exp_dendritas4 import LOCAL_SPECS
+    from exp_dendritas4 import LOCAL_SPECS, LOCAL_WIDE_C
     out, hw, c = [], (32, 32), 1
-    for patch, stride, C in LOCAL_SPECS[:depth]:
+    for patch, stride, C in ([(8, 4, LOCAL_WIDE_C)] if wide else LOCAL_SPECS[:depth]):
         idx, hw2 = grid_layer(hw, c, patch, stride, C)
         mk = np.zeros((hw[0] * hw[1] * c, len(idx)), bool)
         for v, row in enumerate(idx):
@@ -465,9 +466,9 @@ def etapa3_run(model, depth, seed, kw, n_img=10_000, passes=10):
     from exp_dendritas import credit_signal
     from exp_dendritas4 import load as load4, stream
     X, y, Xva, yva = load4("cifar_gris")
-    masks = local_masks(depth)
+    masks = local_masks(depth, wide=(model == "wide"))
     sizes = [1024] + [m.shape[1] for m in masks] + [100]
-    net = DendriticNet(sizes, 10, Params(**kw), seed=seed, reservoir=(model == "res"), conn=masks + [None])
+    net = DendriticNet(sizes, 10, Params(**kw), seed=seed, reservoir=(model in ("res", "wide")), conn=masks + [None])
     rng = np.random.default_rng(seed)
     n_tot = n_img * passes; win = n_tot // 10
     first = np.zeros(depth); last = np.zeros(depth)
