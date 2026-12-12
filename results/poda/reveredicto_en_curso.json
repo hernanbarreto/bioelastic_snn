@@ -2,10 +2,8 @@
  "criterio": "results/poda/criterios_en_curso.json",
  "A": "2c47ac14d305",
  "B": "2c47ac14d305~en_curso",
- "decision": "se restaura",
- "empeoran": [
-  "thinker_bateria"
- ],
+ "decision": "pendiente",
+ "empeoran": [],
  "pendientes": [
   "mini_scan",
   "thinker_matriz_inverso",
@@ -13,7 +11,7 @@
   "mlc",
   "scan_p1"
  ],
- "nota": "pruebas sin medir completas: la decisión ya estaba (poda.py, paso 4)",
+ "nota": "",
  "control_B_igual_a_265ff0f": {
   "thinker_bateria/s0": true,
   "thinker_bateria/s1": true,
@@ -24,7 +22,7 @@
  },
  "pruebas": {
   "thinker_bateria": {
-   "estado": "empeora",
+   "estado": "no_empeora",
    "semillas": 20,
    "decide": [
     {
@@ -35,7 +33,19 @@
      "ruido": 0.01646675668324987,
      "empeoro": false,
      "mejoro": false,
-     "cruza_piso": []
+     "cruza_piso": [],
+     "cruces": {
+      "piso": {
+       "en_a": 0,
+       "en_b": 0,
+       "b": 0,
+       "c": 0,
+       "p": 1.0,
+       "empeora": false
+      }
+     },
+     "por_media": false,
+     "por_cruces": false
     },
     {
      "metrica": "reversion_errores",
@@ -43,11 +53,23 @@
      "b": 2.7,
      "caida": -0.43333333333333324,
      "ruido": 1.9267279781417994,
-     "empeoro": true,
+     "empeoro": false,
      "mejoro": false,
      "cruza_piso": [
       "17"
-     ]
+     ],
+     "cruces": {
+      "piso": {
+       "en_a": 1,
+       "en_b": 1,
+       "b": 1,
+       "c": 1,
+       "p": 0.75,
+       "empeora": false
+      }
+     },
+     "por_media": false,
+     "por_cruces": false
     }
    ],
    "cruza_piso": [
