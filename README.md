@@ -14,8 +14,33 @@ una prueba; en la neurona de dos compartimentos, la profundidad en spikes queda 
 crédito que llega a la capa más baja; el sueño de la línea de base se borró por falta de evidencia;
 el mundo digital cumplió la mayoría de los criterios de la fase 3.
 
-El trabajo sigue un [plan por etapas](#25-plan-de-investigación-por-etapas) con criterios de salida;
-la etapa actual es la 2: que una capa en spikes supere al reservorio del mismo tamaño.
+### Estado del plan
+
+El trabajo sigue un [plan por etapas](#25-plan-de-investigación-por-etapas): una etapa empieza
+solo cuando la anterior cumple su criterio de salida, preinscrito antes de medir. Estado en main
+al 2026-12-12:
+
+| Etapa | Estado | Resultado que la cierra o la bloquea |
+|---|---|---|
+| 0. Referencia reproducible | **Cumplida** | `experiments/reproducir.py` reproduce desde cero 128 de 131 comparaciones; las 3 restantes tienen la causa registrada. Referencia congelada: rama `referencia-2026-12-11` (265ff0f) |
+| 1. Neurona | **Cumplida** | Los 33 puntos de la superficie de sensibilidad cumplen etapa 2 y estabilidad, con cada parámetro entre ×0.5 y ×2 |
+| 2. Una capa | **Cumplida** | Una capa en spikes supera al reservorio del mismo tamaño en 10 de 10 semillas, con IC 95 % > 0: paridad de 4 bits +0.20, MNIST +3.9, Fashion +2.3, CIFAR gris local +4.2. Actividad estable (razón de tasas 0.99–1.014). La enseñanza es supervisada en la salida y viaja de forma local |
+| **3. Crédito entre capas** | **En curso** | En tasas, con conectividad local, fa cumple la profundidad (38.2 contra 35.7) y las ráfagas no (33.6). H3a y H3b fallaron: el error llega alineado con fa (coseno 0.94) pero recortado y asimétrico. En medición: H3c, punto de trabajo simétrico y meseta sin recorte |
+| 4. Aprendizaje profundo sin etiquetas | Bloqueada por la etapa 3 | — |
+| 5. Memoria y aprendizaje continuo | Bloqueada | El sueño probado en la línea de base no superó ningún criterio y se borró; sus piezas quedan en `bioelastic/sueno.py` |
+| 6. Regulación y acción | Bloqueada | — |
+| 7. Aprendizaje autónomo | En pausa | Mundo digital construido con un aprendiz mínimo; fase 4b en pausa en la época 123 de `f4b_tasa0_s1` |
+| 8. Evolución de la arquitectura | Bloqueada | La búsqueda evolutiva de reglas locales se habilita dentro de la etapa 3 si H3c falla |
+
+**Lo que sigue:**
+
+1. Veredicto de H3c en tasas. Si cumple, pasa a spikes con el criterio de la etapa 3: 3 capas
+   superan al reservorio de 3 capas, la señal de aprendizaje llega informativa hasta la capa
+   inferior, el costo no supera 2× la base y la actividad se mantiene estable.
+2. Si H3c falla: plan de búsqueda evolutiva de reglas locales, con análisis de poder y tareas
+   reservadas, antes de correrla.
+3. Con la etapa 3 cumplida: etapa 4, la misma profundidad sin etiquetas.
+
 
 Todo lo que figura abajo está medido con los scripts de `experiments/`, y los archivos de cada
 corrida están en `results/`. El documento separa lo **medido** de lo que sigue siendo
@@ -468,6 +493,49 @@ biblioteca, falla con un mensaje claro.
 Cambio en los tests: `test_plasticity_sign` pasó a ser estadístico, sobre 40 semillas. Hubo un
 desvío del criterio fijado; está en el registro de resultados negativos y en
 `results/corte_rust/criterios.json`.
+
+### 4.4 Clasificación de los mecanismos de la red de dos compartimentos
+
+Clasificación de cada mecanismo encendido por defecto en `bioelastic/dendritas` (`Params` de
+`net.py`), con el mismo criterio que la auditoría de la línea de base:
+
+- **B, biológico con evidencia:** existe en el cerebro y opera de forma parecida.
+- **A, análogo funcional:** resuelve el mismo problema que el cerebro con otro mecanismo o con una
+  simplificación fuerte.
+- **I, ingeniería:** no tiene correlato biológico.
+- **S, abstracción de la simulación:** necesaria para correr en una computadora; no es una
+  afirmación sobre el cerebro.
+
+| Mecanismo | Clase | Evidencia o comentario |
+|---|---|---|
+| Soma de integración y disparo con fuga (`tau_m`), período refractario | B | Modelo estándar de neurona puntual; simplifica la biofísica de canales |
+| Compartimento apical separado del basal (`tau_a`, punto fijo `c`) | B | Piramidal de L5 con dos zonas de integración ([Larkum 2013](https://www.projekte.hu-berlin.de/en/larkum/research/larkum_tins_2013)) |
+| Ráfaga por coincidencia de evento somático y apical despolarizado | B | Disparo por acoplamiento BAC ([Larkum 2013](https://www.projekte.hu-berlin.de/en/larkum/research/larkum_tins_2013)) |
+| Plasticidad decidida por la ráfaga: ráfaga con traza presináptica da LTP y spike aislado da LTD | B | [Payeur et al. 2021](https://www.biorxiv.org/content/10.1101/2020.03.30.015511.full.pdf); la regla exacta es un modelo |
+| Traza de elegibilidad presináptica (`tau_pre`) | B | Reglas de tres factores ([Gerstner et al. 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC6079224)) |
+| Adaptación del umbral por spike (`thr_inc`, `tau_thr`) | B | Adaptación de frecuencia de disparo ([Benda y Herz 2003](https://doi.org/10.1162/089976603322385063)); además funciona como costo por spike |
+| Plasticidad de corto plazo: depresión hacia adelante, facilitación hacia atrás (`stp`) | A | La STP depende del tipo de sinapsis ([Tsodyks y Markram 1997](https://doi.org/10.1073/pnas.94.2.719)); el demultiplexado está implementado en su límite ideal |
+| Interneuronas SST que cancelan la parte predecible del feedback | A | Propuesta de [Sacramento et al. 2018](https://proceedings.neurips.cc/paper/2018/hash/1dc3a89d0d440ba31729b0ba74b93a33-Abstract.html); modelo, no hecho establecido |
+| SST tónica que lleva la fracción media de ráfagas a `pb` | A | Regulación de la probabilidad de ráfaga ([Payeur et al. 2021](https://www.biorxiv.org/content/10.1101/2020.03.30.015511.full.pdf)) |
+| SST local que reduce la ganancia apical según la tasa propia (`e_max`) | A | Cumple el papel de la derivada f' de la regla; es un sustituto local, sin evidencia directa de que la SST lo haga |
+| Inhibición PV con plasticidad inhibitoria (`eta_pv`, `rho`) | B | Plasticidad inhibitoria que balancea excitación e inhibición ([Vogels et al. 2011](https://doi.org/10.1126/science.1211095)) |
+| Plasticidad intrínseca hacia una tasa objetivo (`eta_ip`) | B | Regulación homeostática de la excitabilidad ([Desai, Rutherford y Turrigiano 1999](https://doi.org/10.1038/9165)) |
+| Compensación homeostática 10 veces más rápida que la plasticidad | A, hipótesis | La predicen [Zenke y Gerstner 2017](https://doi.org/10.1098/rstb.2016.0259), pero la homeostasis medida en la corteza actúa en horas o días ([Turrigiano 2008](https://doi.org/10.1016/j.cell.2008.10.008)). Es una hipótesis, no un hecho |
+| Meseta graduada de hasta 3 spikes extra (`graded`) | A | Inspirada en las mesetas de calcio graduadas ([Bittner et al. 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC7289271)); en la red son niveles enteros fijos |
+| Normalización del apical por su propio desvío (`gnorm`) | A | Parecida a la normalización divisiva ([Carandini y Heeger 2012](https://doi.org/10.1038/nrn3136)), aplicada a una señal de enseñanza |
+| Pesos de feedback fijos al azar hacia el apical (`Y`, `y0`) | A | Alineamiento por feedback ([Lillicrap et al. 2016](https://doi.org/10.1038/ncomms13276)); no hay simetría de pesos. La existencia de esa vía como tal no está demostrada |
+| Enseñanza en el apical de salida con tasas objetivo por clase (`g`, `r_hi`, `r_lo`) y empuje somático (`g_soma`) | I | Etiqueta supervisada en la salida. El empuje somático sigue a [Urbanczik y Senn 2014](https://doi.org/10.1016/j.neuron.2013.11.030), pero la fuente de la etiqueta no tiene correlato. Es la parte más alejada de la biología |
+| Conectividad local sin pesos compartidos (`conn`) | B | Campos receptivos locales; la corteza no comparte pesos ([Pogodin et al. 2021](https://arxiv.org/abs/2106.13031v2)) |
+| Codificador de Poisson por tasa desde los píxeles (`rate_in`) | A | Código de tasa; la retina usa además latencia y otros códigos ([Gollisch y Meister 2008](https://resolver.caltech.edu/CaltechAUTHORS:20170405-064514516)) |
+| Presentación de imágenes estáticas, una por vez, con reinicio de estado | S | El cerebro recibe un flujo continuo y activo |
+| Pasos de tiempo discretos de 1 ms, aritmética IEEE, azar Philox | S | Implementación |
+| Sonda ridge para evaluar las capas | S | Instrumento de medición, no forma parte de la red |
+
+**Recuento:** de los 22 mecanismos, 9 son B, 9 son A (uno de ellos marcado como hipótesis), 1 es
+I y 3 son S. En la línea de base, 4 de 37 eran biológicos. Las ausencias respecto de la
+[arquitectura objetivo](#41-arquitectura-objetivo) son el tálamo, el hipocampo, los ganglios
+basales, el cerebelo, los neuromoduladores y el aprendizaje sin etiquetas; según el
+[plan por etapas](#25-plan-de-investigación-por-etapas), entran después de la etapa 3.
 
 ## 5. Métodos
 
