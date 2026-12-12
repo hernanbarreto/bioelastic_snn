@@ -28,7 +28,7 @@ CONFIGS = {
     "fashion_d3_784-300x3-10": ([784, 300, 300, 300, 10], {}),
     "fashion_pop4_784-100-10": ([784, 100, 10], {"pop": 4, "noise": 0.05}),
     "paridad8_graduada_8-8x3-2": ([8, 8, 8, 8, 2], {"graded": 4, "gnorm": 1}),
-    "fb_learn_784-300-300-10": ([784, 300, 300, 10], {"fb_learn": True}),
+    "graded_784-300-300-10": ([784, 300, 300, 10], {"graded": 3, "gnorm": 1}),
 }
 MODOS = ["c-fast", "c-contador", "rust"]
 

@@ -57,9 +57,8 @@ def test_plasticity_sign(c, label, sign):
     assert np.all(dW[:, ~active] == 0)             # postsinápticas sin evento no cambian
 
 
-@pytest.mark.parametrize("fb_learn,extra", [(False, {}), (True, {}),
-                                             (False, dict(graded=4, gnorm=1))])
-def test_updates_are_local_by_construction(fb_learn, extra):
+@pytest.mark.parametrize("extra", [{}, dict(graded=4, gnorm=1)])
+def test_updates_are_local_by_construction(extra):
     """Cada cambio de peso se reconstruye exactamente con señales de sus dos extremos.
 
     W_l: traza presináptica (capa l-1) y evento/ráfaga postsináptico (capa l).
@@ -67,7 +66,7 @@ def test_updates_are_local_by_construction(fb_learn, extra):
     Y_l: evento/ráfaga presináptico (capa l+1) y traza postsináptica (capa l).
     La etiqueta, los pesos de otras capas y los errores de arriba no aparecen en la cuenta.
     """
-    p = Params(fb_learn=fb_learn, T=30, lam=0.05, eta_s=1e-2, **extra)
+    p = Params(T=30, lam=0.05, eta_s=1e-2, **extra)
     net = DendriticNet([12, 16, 14, 6], 3, p, seed=3)
     rng = np.random.default_rng(0)
     for _ in range(5):                               # estado no trivial
@@ -85,12 +84,7 @@ def test_updates_are_local_by_construction(fb_learn, extra):
     for l in range(1, net.L):
         expS = p.eta_s * r["x"][l + 1].T @ ((r["b"][l] - p.pb) * r["e"][l])  # (n_{l+1}, n_l)
         np.testing.assert_allclose(net.S[l] - S0[l], expS, rtol=1e-3, atol=1e-6)
-        dY = net.Y[l] - Y0[l]
-        if fb_learn:
-            expY = p.eta_y * ((r["b"][l + 1] - p.pb - p.lam) * r["e"][l + 1]).T @ r["x"][l]
-            np.testing.assert_allclose(dY, expY, rtol=1e-3, atol=1e-6)
-        else:
-            assert np.all(dY == 0)
+        assert np.all(net.Y[l] - Y0[l] == 0)            # el feedback es fijo
 
 
 def test_no_learning_in_inference():

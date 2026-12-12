@@ -25,7 +25,7 @@ def test_mismo_struct():
 
 GRID = [dict(), dict(stp=0), dict(graded=4), dict(graded=3, gnorm=1), dict(gnorm=1, stp=0),
         dict(pop=3, noise=0.05), dict(pop=2, noise=0.1, graded=2, gnorm=1, stp=0),
-        dict(fb_learn=True, decay=1e-3, lam=0.05), dict(fb_learn=True, pop=2, noise=0.02),
+        dict(lam=0.05), dict(pop=2, noise=0.02, lam=0.05),
         dict(e_max=0.0, g_soma=0.0), dict(T=7, eta_s=1e-2, eta_a=1e-2)]
 
 
@@ -120,7 +120,7 @@ def test_columna_segura_y_debug_iguales_al_c(perfil, azar):
     d.c = dual._cdll(dual._compile_c("c", dual.CORE_CTR))
     d.r = dual._cdll(dual._rust_perfil(perfil))
     _net._lib, _net._load = d, (lambda: d)
-    for kw in (dict(), dict(pop=2, noise=0.05, graded=3, gnorm=1), dict(fb_learn=True, decay=1e-3)):
+    for kw in (dict(), dict(pop=2, noise=0.05, graded=3, gnorm=1), dict(lam=0.05, pop=2, noise=0.05)):
         net = DendriticNet([20, 12, 9, 4], 2, Params(T=20, eta_s=1e-2, **kw), seed=5)
         rng = np.random.default_rng(1)
         for k in range(4):

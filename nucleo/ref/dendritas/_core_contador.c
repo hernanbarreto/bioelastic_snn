@@ -65,10 +65,9 @@ typedef struct {
     float tau_m, tau_pre, tau_a, tau_e, tau_thr, thr_inc, refr_ms;
     float alpha, c, pb, lam, g, r_hi, r_lo, rate_in;
     const float *eta;
-    float eta_s, eta_pv, eta_ip, eta_y, decay;
+    float eta_s, eta_pv, eta_ip;
     const float *rho;
     float pv_gain, e_max, g_soma, eta_a, noise;
-    int fb_learn;
     int graded;         /* 0: ráfaga sí/no; K > 0: meseta graduada, 0..K spikes extra */
     int gnorm;          /* 1: el apical se divide por su desvío propio (ganancia por neurona) */
     float eta_v;
@@ -277,8 +276,6 @@ int run(Net *N, const float *x, int label, int classes, int learn) {
                 const int i = ev[l][q], v = i / ml;
                 const float d = N->eta[l] * (isb[l][i] - N->pb - N->lam) / ml;
                 for (int j = 0; j < Up; j++) WT[(size_t)j * U + v] += d * xp[j];
-                if (N->decay > 0.f)
-                    for (int j = 0; j < Up; j++) WT[(size_t)j * U + v] *= (1.f - N->decay / ml);
             }
             /* homeostasis: Vogels (PV) e intrínseca, hacia la tasa objetivo */
             float pv = 0.f;
@@ -291,11 +288,11 @@ int run(Net *N, const float *x, int label, int classes, int learn) {
                 N->bias[l][i] -= N->eta_ip * err;
             }
         }
-        /* SST (fásica por unidad y tónica por neurona); feedback opcional Kolen-Pollack */
+        /* SST (fásica por unidad y tónica por neurona) */
         for (int l = 1; l <= L - 1; l++) {
             if (l < N->learn_from) continue;
             const int n = N->n[l], ml = N->m[l], U = n / ml;
-            const int Uu = N->n[l + 1] / N->m[l + 1], mu = N->m[l + 1];
+            const int Uu = N->n[l + 1] / N->m[l + 1];
             const float *xu = xb[l + 1];
             for (int q = 0; q < ne[l]; q++) {
                 const int i = ev[l][q], v = i / ml;
@@ -303,17 +300,6 @@ int run(Net *N, const float *x, int label, int classes, int learn) {
                 const float d = N->eta_s * db / ml;
                 for (int k = 0; k < Uu; k++) N->ST[l][(size_t)k * U + v] += d * xu[k];
                 N->abias[l][i] += N->eta_a * db;
-            }
-            if (N->fb_learn) {
-                const float *xp = xb[l];
-                for (int q = 0; q < ne[l + 1]; q++) {
-                    const int k = ev[l + 1][q], w = k / mu;
-                    /* sinapsis de feedback w -> apical v: señal presináptica (ráfaga o no de k)
-                       por traza postsináptica de v: el mismo producto que la sinapsis v -> w */
-                    const float d = N->eta_y * (isb[l + 1][k] - N->pb - N->lam) / mu;
-                    float *y = N->YT[l] + (size_t)w * U;
-                    for (int v = 0; v < U; v++) y[v] = y[v] * (1.f - N->decay / mu) + d * xp[v];
-                }
             }
         }
     }
