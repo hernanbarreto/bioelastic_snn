@@ -502,5 +502,55 @@ def etapa3_run(model, depth, seed, kw, n_img=10_000, passes=10):
                 dim=[part_ratio(z) for z in Zva], seconds=round(t_train, 1))
 
 
+def etapa3_resumen():
+    """Veredicto de H3c en spikes contra criterios_etapa3_spikes.json."""
+    import json
+    from scipy import stats
+    from exp_dendritas import OUT
+    def L(m, d, kw):
+        t = "_".join(f"{k}{v}" for k, v in sorted(kw.items()))
+        out = {}
+        for s in range(5):
+            f = OUT / f"e3spk_{m}_d{d}_{t}_s{s}.json"
+            if f.exists():
+                out[s] = json.loads(f.read_text())
+        return out
+    def par(a, b, key=lambda r: r["probe"][-1]):
+        S = sorted(set(a) & set(b))
+        if len(S) < 2:
+            return dict(n=len(S))
+        d = np.array([key(a[s]) - key(b[s]) for s in S]) * 100
+        h = d.std(ddof=1) / np.sqrt(len(S)) * stats.t.ppf(0.975, len(S) - 1)
+        return dict(n=len(S), dif=float(d.mean()), ic95=[float(d.mean() - h), float(d.mean() + h)],
+                    gana=int((d > 0).sum()))
+    spk, res, d1 = L("spk", 3, E3_H3C), L("res", 3, E3_H3C), L("spk", 1, E3_H3C)
+    wide, base = L("wide", 1, E3_H3C), L("base", 3, E3_BASE)
+    med = lambda R, f: [float(np.mean([f(r) for r in R.values()]))] if R else None
+    out = dict(n=dict(spk=len(spk), res=len(res), spk_d1=len(d1), wide=len(wide), base=len(base)),
+               sonda_capa3=dict(spk=med(spk, lambda r: r["probe"][-1] * 100), res=med(res, lambda r: r["probe"][-1] * 100),
+                                spk_d1=med(d1, lambda r: r["probe"][-1] * 100), wide=med(wide, lambda r: r["probe"][-1] * 100),
+                                base=med(base, lambda r: r["probe"][-1] * 100)),
+               sonda_por_capa=dict(spk=np.mean([r["probe"] for r in spk.values()], 0).round(4).tolist() if spk else None,
+                                   res=np.mean([r["probe"] for r in res.values()], 0).round(4).tolist() if res else None))
+    c1 = par(spk, res); out["1_profundidad"] = dict(c1, cumple=bool(c1.get("n") == 5 and c1["ic95"][0] > 0 and c1["gana"] == 5))
+    if spk:
+        C = np.array([r["credito"][:3] for r in spk.values()])
+        h = C.std(0, ddof=1) / np.sqrt(len(C)) * stats.t.ppf(0.975, len(C) - 1) if len(C) > 1 else np.full(3, np.inf)
+        out["2_credito"] = dict(media=C.mean(0).round(4).tolist(), ic95_inf=(C.mean(0) - h).round(4).tolist(),
+                                res=np.mean([r["credito"][:3] for r in res.values()], 0).round(4).tolist() if res else None,
+                                cumple=bool(len(C) == 5 and ((C.mean(0) - h) > 0).all()))
+        S = sorted(set(spk) & set(base))
+        if S:
+            a = np.mean([spk[s]["spikes_per_inference"] for s in S]); b = np.mean([base[s]["spikes_per_inference"] for s in S])
+            out["3_costo"] = dict(spk=float(a), base=float(b), razon=float(a / b), cumple=bool(a <= 2 * b))
+        dr = np.array([r["rate_drift"] for r in spk.values()])
+        out["4_estabilidad"] = dict(min=float(dr.min()), max=float(dr.max()),
+                                    cumple=bool(len(dr) == 5 and ((dr >= 0.9) & (dr <= 1.1)).all()))
+    out["descriptivo"] = dict(spk3_menos_spk1=par(spk, d1), spk3_menos_wide=par(spk, wide), spk3_menos_base3=par(spk, base))
+    out["cumple"] = all(out.get(k, {}).get("cumple") for k in ("1_profundidad", "2_credito", "3_costo", "4_estabilidad"))
+    (OUT / "resumen_etapa3_spikes.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    return out
+
+
 if __name__ == "__main__":
     main()
