@@ -113,7 +113,7 @@ anterior.
 
 | Etapa | Objetivo | Criterio de salida | Estado |
 |---|---|---|---|
-| 0. Referencia reproducible | Congelar el estado y etiquetarlo; separar línea de base, prototipos y arquitectura objetivo; documentar datos, preprocesamiento, semillas, hiperparámetros, hardware, métricas y tiempos | Los resultados principales se reproducen desde cero y se comparan contra una referencia inmutable | Parcial. Referencia: 265ff0f, rama `referencia-2026-12-11`; `experiments/reproducir.py`, ver [10.5](#105-reproducción-de-la-referencia-etapa-0). Modo rápido: 67 de 69 comparaciones pasan, con 26 min de CPU; las 2 que no pasan son `thinker_bateria` en las semillas 2 y 4, con causa identificada y registrada. Falta correr el modo completo |
+| 0. Referencia reproducible | Congelar el estado y etiquetarlo; separar línea de base, prototipos y arquitectura objetivo; documentar datos, preprocesamiento, semillas, hiperparámetros, hardware, métricas y tiempos | Los resultados principales se reproducen desde cero y se comparan contra una referencia inmutable | Medida. Referencia: 265ff0f, rama `referencia-2026-12-11`; `experiments/reproducir.py`, ver [10.5](#105-reproducción-de-la-referencia-etapa-0). Modo rápido: 67 de 69 comparaciones pasan, con 26 min de CPU; modo completo: 128 de 131, con 182 min. Los 3 desvíos están en el registro con su causa: `thinker_bateria` en las semillas 2 y 4, por el borrado de `en_curso`, ya restaurado, y la precisión de salida de Fashion en spikes con una capa, por el cambio de motor |
 | 1. Neurona | Validar la dinámica basal y apical, spikes y ráfagas, plasticidad basal, modulación SST y PV y señal apical de enseñanza; estabilidad, sensibilidad a hiperparámetros y ablaciones | Aprendizaje estable y reproducible, no solo dinámica plausible | Parcial: dinámica y signo de la plasticidad verificados por test; falta la sensibilidad sistemática a hiperparámetros |
 | 2. Una capa | Representaciones útiles sin supervisión global, contra un reservorio aleatorio y contra Hebb convencional, en XOR, MNIST, Fashion-MNIST y CIFAR-10 en grises | Superar al reservorio del mismo tamaño en todas las semillas, con 10 semillas e intervalos de confianza en los resultados importantes | **No cumplido.** En spikes, una capa pierde contra el reservorio ancho en Fashion (79.8 contra 81.5); LPL con una capa empata con el azar en CIFAR gris |
 | 3. Crédito entre capas | Transmisión del crédito por capa, conservación de información, estabilidad dimensional y escalabilidad, con bp, fa, reservorio y la regla con y sin componente predictivo como controles | Tres capas superan al reservorio de tres capas y la señal de aprendizaje sigue informativa hasta la capa inferior | No cumplido: crédito en spikes de 0.006 a 0.07 contra un umbral cercano a 0.6; LPL colapsa con conectividad completa y con conectividad local |
@@ -1410,6 +1410,7 @@ Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de
 | 2026-12-11 | Sueño | Regla oculta tipo Wagner (`agent/sueno`) | 0 de 20 semillas adoptan el atajo, despiertas o dormidas | La clave se aprende de una vez con la regla delta o no se aprende: no hay conocimiento implícito que el sueño pueda cruzar, y ninguna pieza aprende por correlación |
 | 2026-12-11 | Sueño | Sueño de `Cortex` | Se borra: ninguna pieza cumplió su criterio en ningún escenario | La red esquiva el olvido con `ace` y el almacén parejo. Las piezas quedan en `bioelastic/sueno.py` para la red nueva, que debe sumar plasticidad sin etiqueta |
 | 2026-12-11 | Dendritas | Profundidad de la línea de base | Cada área pierde información: V1 88.1, V2 85.6, V3 77.3 en 5 semillas | Punto de partida del experimento `agent/dendritas` |
+| 2026-12-11 | Dendritas | Reproducción de Fashion en spikes con una capa de 300, una pasada, 5 semillas, con el motor Rust y Philox contra el registro del motor C (etapa 0, `experiments/reproducir.py`, tolerancia por el desvío entre semillas) | La sonda se reproduce: 80.0 ± 0.6 contra 79.8 ± 0.5. La precisión de salida no: 76.5 ± 1.5 contra 77.0 ± 0.3, fuera de la tolerancia de 0.41 puntos. La semilla 3 da 74.0 contra 76.9 | Sin aislar. La sonda de la semilla 3 es normal, 79.5, así que la representación oculta es igual de informativa y la diferencia está en la capa de salida aprendida en línea. El desvío entre semillas registrado, 0.3 puntos con el motor C, subestima la variación de esa salida: con Rust es 1.5. Por el corte a Rust los números por semilla no son comparables ([4.3](#43-motor-rust-y-corte-de-comparabilidad)). La conclusión preinscrita, que la capa pierde contra el reservorio ancho, no cambia |
 | 2026-12-11 | Dendritas | Regla de ráfagas sin compuerta postsináptica | No resuelve la paridad de 4 bits | Las neuronas saturadas siguen aprendiendo; se corrige con una SST local que deriva el apical según la tasa propia |
 | 2026-12-11 | Dendritas | Ráfagas en spikes, XOR con 3 capas ocultas (`agent/dendritas`) | 0 de 5 semillas; con 1 capa, 5 de 5 (reservorio 1 de 5). La misma regla en valor esperado (tasas) resuelve 5 de 5 con 3 capas | Ruido de muestreo de las ráfagas: la correlación entre la desviación medida y el crédito ideal cae por capa (Fashion, 3 ocultas, pop 1, T 100: 0.019, 0.036, 0.14; salida 0.59) |
 | 2026-12-11 | Dendritas | Ráfagas sin plasticidad de corto plazo (sin STD adelante ni STF atrás) | Ninguna oculta recibe crédito: correlación entre −0.05 y 0.02 con ensambles de 1, 4 y 16 | El error viaja mezclado con la tasa de eventos; el demultiplexado de Payeur 2021 es necesario |
@@ -1876,7 +1877,20 @@ rm -rf results/referencia/crudo ext_data/referencia            # para volver a e
   registrada en 1f1680d en las 13 pruebas y las 5 semillas: la vara registrada vuelve a
   corresponder al código.
 
-El modo completo, con las 5 semillas de cada resultado, todavía no se corrió.
+**Resultado del modo completo**, en la misma máquina: 181.6 min de CPU; 128 de 131 comparaciones
+pasan.
+
+- **Bit a bit.** La batería rápida entera, 13 pruebas por 5 semillas, salvo `thinker_bateria` en
+  las semillas 2 y 4: el borrado de `en_curso` no cambió ninguna otra de las 65 condiciones. Fase
+  1, 5 semillas: 88.10 / 85.56 / 77.29, como en 6.3. bp local, 5 semillas: diferencia media +3.98,
+  igual a la registrada.
+- **Dentro del desvío.** Fashion en spikes, sonda de la capa de arriba: una capa 80.0 ± 0.6 contra
+  79.8 ± 0.5; el reservorio ancho, 81.5 ± 0.2 contra 81.5 ± 0.3. La capa sigue perdiendo contra el
+  reservorio. La precisión de salida del reservorio también pasa: 79.6 contra 80.0.
+- **No pasa.** La precisión de salida de Fashion en spikes con una capa: 76.5 ± 1.5 contra
+  77.0 ± 0.3, diferencia −0.52 con tolerancia 0.41. La caída viene de la semilla 3, 74.0 contra
+  76.9 con el motor C, cuya sonda es normal, 79.5. Está en el
+  [registro de resultados negativos](#7-registro-de-resultados-negativos).
 
 ## 11. Referencias
 

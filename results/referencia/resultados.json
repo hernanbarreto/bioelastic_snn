@@ -5,7 +5,7 @@
   "bateria_registrada": "1f1680d36a92"
  },
  "rapido": {
-  "generado": "2026-12-11 13:56:03",
+  "generado": "2026-12-11 20:37:42",
   "resumen": {
    "pasan": 67,
    "no_pasan": 2,
@@ -2133,13 +2133,13 @@
   ]
  },
  "completo": {
-  "generado": "2026-12-11 19:09:27",
+  "generado": "2026-12-11 20:37:42",
   "resumen": {
-   "pasan": 118,
-   "no_pasan": 2,
-   "pendientes": 11
+   "pasan": 128,
+   "no_pasan": 3,
+   "pendientes": 0
   },
-  "cpu_min_medido": 107.7,
+  "cpu_min_medido": 181.6,
   "entradas": [
    {
     "id": "estabilidad.thinker_bateria.transitiva_6",
@@ -5119,8 +5119,9 @@
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/estabilidad/1f1680d36a92/rapido/scan_p1/s<k>.json",
-    "pasa": null,
-    "estado": "pendiente"
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0
    },
    {
     "id": "dendritas_fase1.V1.ridge",
@@ -5142,16 +5143,18 @@
     },
     "reproducido": {
      "0": 0.877,
-     "1": null,
-     "2": null,
-     "3": null,
-     "4": null
+     "1": 0.8878,
+     "2": 0.879,
+     "3": 0.8838,
+     "4": 0.8772
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/dendritas/fase1_s<k>.json",
-    "pasa": null,
-    "estado": "pendiente"
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0,
+    "dentro_del_desvio_registrado": true
    },
    {
     "id": "dendritas_fase1.V1.online",
@@ -5173,16 +5176,18 @@
     },
     "reproducido": {
      "0": 0.8572,
-     "1": null,
-     "2": null,
-     "3": null,
-     "4": null
+     "1": 0.8646,
+     "2": 0.8448,
+     "3": 0.846,
+     "4": 0.8572
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/dendritas/fase1_s<k>.json",
-    "pasa": null,
-    "estado": "pendiente"
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0,
+    "dentro_del_desvio_registrado": true
    },
    {
     "id": "dendritas_fase1.V2.ridge",
@@ -5204,16 +5209,18 @@
     },
     "reproducido": {
      "0": 0.8534,
-     "1": null,
-     "2": null,
-     "3": null,
-     "4": null
+     "1": 0.862,
+     "2": 0.8504,
+     "3": 0.8578,
+     "4": 0.8542
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/dendritas/fase1_s<k>.json",
-    "pasa": null,
-    "estado": "pendiente"
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0,
+    "dentro_del_desvio_registrado": true
    },
    {
     "id": "dendritas_fase1.V2.online",
@@ -5235,16 +5242,18 @@
     },
     "reproducido": {
      "0": 0.8332,
-     "1": null,
-     "2": null,
-     "3": null,
-     "4": null
+     "1": 0.8448,
+     "2": 0.8186,
+     "3": 0.8298,
+     "4": 0.8352
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/dendritas/fase1_s<k>.json",
-    "pasa": null,
-    "estado": "pendiente"
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0,
+    "dentro_del_desvio_registrado": true
    },
    {
     "id": "dendritas_fase1.V3.ridge",
@@ -5266,16 +5275,18 @@
     },
     "reproducido": {
      "0": 0.7788,
-     "1": null,
-     "2": null,
-     "3": null,
-     "4": null
+     "1": 0.7716,
+     "2": 0.77,
+     "3": 0.771,
+     "4": 0.773
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/dendritas/fase1_s<k>.json",
-    "pasa": null,
-    "estado": "pendiente"
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0,
+    "dentro_del_desvio_registrado": true
    },
    {
     "id": "dendritas_fase1.V3.online",
@@ -5297,16 +5308,18 @@
     },
     "reproducido": {
      "0": 0.7628,
-     "1": null,
-     "2": null,
-     "3": null,
-     "4": null
+     "1": 0.7384,
+     "2": 0.7404,
+     "3": 0.7254,
+     "4": 0.7144
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/dendritas/fase1_s<k>.json",
-    "pasa": null,
-    "estado": "pendiente"
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0,
+    "dentro_del_desvio_registrado": true
    },
    {
     "id": "xor.spk_d1.acc",
@@ -5744,15 +5757,19 @@
     "tipo_tolerancia": "desv\u00edo entre semillas registrado: 2 s sqrt(1/n_rep + 1/n_reg)",
     "fuente_registrado": "results/dendritas/f3_spk_d1_H300_eta0.0005_eta_out0.0005_s<k>.json",
     "reproducido": {
-     "media": 0.7962,
-     "desvio": 0.0,
-     "n": 1,
+     "media": 0.7998000000000001,
+     "desvio": 0.005784461945591812,
+     "n": 5,
      "valores": [
-      0.7962
+      0.7962,
+      0.8068,
+      0.7952,
+      0.7954,
+      0.8054
      ]
     },
-    "tolerancia": 0.009912900685470396,
-    "diferencia": -0.0015199999999999658,
+    "tolerancia": 0.00572321587920636,
+    "diferencia": 0.002080000000000082,
     "pasa": true,
     "estado": "pasa",
     "nota": "registrado con el motor C (-ffast-math, xorshift), antes del corte a Rust"
@@ -5776,17 +5793,21 @@
     "tipo_tolerancia": "desv\u00edo entre semillas registrado: 2 s sqrt(1/n_rep + 1/n_reg)",
     "fuente_registrado": "results/dendritas/f3_spk_d1_H300_eta0.0005_eta_out0.0005_s<k>.json",
     "reproducido": {
-     "media": 0.7736,
-     "desvio": 0.0,
-     "n": 1,
+     "media": 0.76512,
+     "desvio": 0.014522121057200979,
+     "n": 5,
      "valores": [
-      0.7736
+      0.7736,
+      0.765,
+      0.7732,
+      0.74,
+      0.7738
      ]
     },
-    "tolerancia": 0.00715720615883036,
-    "diferencia": 0.0033199999999999896,
-    "pasa": true,
-    "estado": "pasa",
+    "tolerancia": 0.004132214902446356,
+    "diferencia": -0.005159999999999942,
+    "pasa": false,
+    "estado": "no pasa",
     "nota": "registrado con el motor C (-ffast-math, xorshift), antes del corte a Rust"
    },
    {
@@ -5808,15 +5829,19 @@
     "tipo_tolerancia": "desv\u00edo entre semillas registrado: 2 s sqrt(1/n_rep + 1/n_reg)",
     "fuente_registrado": "results/dendritas/f3_spk_wide_d3_H300_eta0.0005_eta_out0.0005_s<k>.json",
     "reproducido": {
-     "media": 0.814,
-     "desvio": 0.0,
-     "n": 1,
+     "media": 0.8149599999999999,
+     "desvio": 0.0021279097725232527,
+     "n": 5,
      "valores": [
-      0.814
+      0.814,
+      0.8168,
+      0.812,
+      0.8172,
+      0.8148
      ]
     },
-    "tolerancia": 0.0067028352210090885,
-    "diferencia": -0.001200000000000201,
+    "tolerancia": 0.0038698837191833025,
+    "diferencia": -0.00024000000000024002,
     "pasa": true,
     "estado": "pasa",
     "nota": "registrado con el motor C (-ffast-math, xorshift), antes del corte a Rust"
@@ -5840,15 +5865,19 @@
     "tipo_tolerancia": "desv\u00edo entre semillas registrado: 2 s sqrt(1/n_rep + 1/n_reg)",
     "fuente_registrado": "results/dendritas/f3_spk_wide_d3_H300_eta0.0005_eta_out0.0005_s<k>.json",
     "reproducido": {
-     "media": 0.8028,
-     "desvio": 0.0,
-     "n": 1,
+     "media": 0.79636,
+     "desvio": 0.008909994388325937,
+     "n": 5,
      "valores": [
-      0.8028
+      0.8028,
+      0.7964,
+      0.8074,
+      0.787,
+      0.7882
      ]
     },
-    "tolerancia": 0.018033568698402447,
-    "diferencia": 0.0028799999999999937,
+    "tolerancia": 0.010411685742472263,
+    "diferencia": -0.0035600000000000076,
     "pasa": true,
     "estado": "pasa",
     "nota": "registrado con el motor C (-ffast-math, xorshift), antes del corte a Rust"
@@ -5885,16 +5914,18 @@
     },
     "reproducido": {
      "0": 0.4214,
-     "1": null,
-     "2": null,
-     "3": null,
-     "4": null
+     "1": 0.433,
+     "2": 0.4224,
+     "3": 0.419,
+     "4": 0.4296
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/dendritas/f4loc_cifar_gris_bp_d1_n10000_p10_eta0.01_s<k>.json",
-    "pasa": null,
-    "estado": "pendiente"
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0,
+    "dentro_del_desvio_registrado": true
    },
    {
     "id": "bp_cifar_local.d3.sonda",
@@ -5916,16 +5947,18 @@
     },
     "reproducido": {
      "0": 0.4586,
-     "1": null,
-     "2": null,
-     "3": null,
-     "4": null
+     "1": 0.4634,
+     "2": 0.4658,
+     "3": 0.4652,
+     "4": 0.4712
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/dendritas/f4loc_cifar_gris_bp_d3_n10000_p10_eta0.01_s<k>.json",
-    "pasa": null,
-    "estado": "pendiente"
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0,
+    "dentro_del_desvio_registrado": true
    },
    {
     "id": "bp_cifar_local.diferencia_por_semilla",
@@ -5947,27 +5980,29 @@
     },
     "reproducido": {
      "0": 3.72,
-     "1": null,
-     "2": null,
-     "3": null,
-     "4": null
+     "1": 3.04,
+     "2": 4.34,
+     "3": 4.62,
+     "4": 4.16
     },
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit",
     "fuente_registrado": "results/dendritas/f4loc_cifar_gris_bp_d{1,3}_n10000_p10_eta0.01_s<k>.json",
-    "pasa": null,
-    "estado": "pendiente"
+    "pasa": true,
+    "estado": "pasa",
+    "diferencia_max": 0.0,
+    "dentro_del_desvio_registrado": true
    },
    {
     "id": "bp_cifar_local.diferencia_media",
     "grupo": "bp_cifar_local",
     "que": "diferencia media de sonda 3 capas \u2212 1 capa (README: +4.0)",
     "registrado": 3.98,
-    "reproducido": null,
+    "reproducido": 3.98,
     "tolerancia": 0,
     "tipo_tolerancia": "bit a bit (redondeo a 0.01 punto)",
-    "pasa": null,
-    "estado": "pendiente",
+    "pasa": true,
+    "estado": "pasa",
     "fuente_registrado": "results/dendritas/f4loc_cifar_gris_bp_d{1,3}_n10000_p10_eta0.01_s<k>.json"
    },
    {
