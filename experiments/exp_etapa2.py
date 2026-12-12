@@ -153,6 +153,7 @@ def main():
     ap.add_argument("--deriva", action="store_true")
     ap.add_argument("--xor", action="store_true")
     ap.add_argument("--latencia", action="store_true")
+    ap.add_argument("--par", default="", help="nb,H,iteraciones")
     a = ap.parse_args()
     lo, hi = (a.seeds.split("-") + [None])[:2]
     seeds = list(range(int(lo), int(hi) + 1)) if hi else [int(s) for s in a.seeds.split(",")]
@@ -161,6 +162,12 @@ def main():
     if a.latencia:
         for s in seeds:
             cached(f"e2lat_{a.data}_{tag}_s{s}", lambda: latencia_run(a.data, s, kw))
+        return
+    if a.par:
+        nb, Hp, it = (int(v) for v in a.par.split(","))
+        for m in a.models.split(","):
+            for s in seeds:
+                cached(f"e2par_nb{nb}_H{Hp}_it{it}_{m}_{tag}_s{s}", lambda: par_run(m, s, kw, nb, Hp, it))
         return
     if a.xor:
         for m in a.models.split(","):
@@ -248,6 +255,27 @@ def xor_run(model, seed, kw, H_xor=4, n_it=50_000, reps=20):
                 rafaga_frac_cero=float(np.mean(bs <= 1e-6)) if bs.size else None,
                 eventos_por_oculta=ev.mean(0).round(3).tolist(),
                 ocultas_mudas=int(np.sum(ev.mean(0) < 0.05)))
+
+
+def par_run(model, seed, kw, nb=3, H_par=4, n_it=50_000, reps=20):
+    """Paridad de nb bits con H_par unidades: evaluación con cada uno de los 2^nb patrones
+    presentado `reps` veces (se suman los eventos de salida por clase)."""
+    from bioelastic.dendritas import DendriticNet, Params
+    from exp_dendritas import OUT_PER_CLASS, task_sample
+    rng = np.random.default_rng(seed)
+    p = Params(**dict(dict(SIN_MESETA, rate_in=0.3), **kw))
+    net = DendriticNet([2 * nb, H_par, 2 * OUT_PER_CLASS], 2, p, seed=seed, reservoir=(model == "spk_res"))
+    task = f"par{nb}"
+    for _ in range(n_it):
+        x, t = task_sample(task, rng); net.step(x, t)
+    bits = np.array([[(i >> k) & 1 for k in range(nb)] for i in range(2 ** nb)], np.float32)
+    ok = []
+    for b in bits:
+        x = np.concatenate([b, 1 - b])
+        tot = sum(net.step(x, -1, learn=False) for _ in range(reps))
+        ok.append(int(np.argmax(tot)) == int(b.sum()) % 2)
+    return dict(model=model, seed=seed, kw=kw, nb=nb, H=H_par, n_it=n_it, reps=reps,
+                acc=float(np.mean(ok)), resuelto=bool(all(ok)))
 
 
 def resumen(data, kw_spk, kw_base):

@@ -1339,6 +1339,9 @@ Código en `experiments/exp_dendritas4.py` y `LPLNet` en `bioelastic/dendritas/r
   MNIST, Fashion y CIFAR gris local. En XOR no cumple el criterio preinscrito de 20 presentaciones:
   en 4 semillas el reservorio también resuelve los 4 patrones y el empate en el techo no cuenta
   como superar; con la evaluación de una presentación supera en 10 de 10.
+- Ganancia apical normalizada sola, con compensación ×10, 10 semillas: MNIST 93.43 (+0.04 sobre sin
+  meseta); Fashion 81.17 ± 0.26: +1.70 sobre el reservorio [1.43, 1.97], 10 de 10; +0.12 sobre sin
+  meseta [−0.21, 0.45], 7 de 10; −0.62 contra el default [−0.86, −0.38], 0 de 10.
   En CIFAR la ganancia de la capa sobre el reservorio viene de la regla de ráfagas y no de la
   meseta: la meseta solo ayuda donde el crédito es ruidoso (MNIST +0.8, Fashion +1.9).
 
