@@ -186,7 +186,7 @@ def latencia_run(data, seed, kw, every=5000, n_rec=50):
     from bioelastic.dendritas import DendriticNet, Params
     X, y = load(data)
     order = np.random.default_rng(seed).permutation(len(X) - 5000)
-    p = Params(**kw)
+    p = Params(**dict(SIN_MESETA, **kw))
     net = DendriticNet([X.shape[1], H, 100], 10, p, seed=seed)
     de = np.exp(-1.0 / p.tau_e)
     out = []
