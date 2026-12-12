@@ -10,8 +10,7 @@ Qué es local, por construcción (ver nucleo/src/lib.rs):
     traza presináptica. No hay gradiente ni acceso a pesos o errores de otras capas.
   - S (SST sobre el apical): dS_ik = eta_s (B_i - pb) x_k en cada evento de i (regula la
     fracción de ráfagas a pb; x_k: traza del flujo de arriba que excita a la SST).
-  - Y (feedback de ráfagas): fijo al azar o, con fb_learn, dY_ki = eta_y (B_k - pb - lambda) x_i
-    en cada evento de k (señal del terminal presináptico por traza postsináptica).
+  - Y (feedback de ráfagas): fijo al azar.
   - PV y umbral: homeostasis de la tasa propia.
   - Salida: el apical (y, con g_soma, el soma) recibe objetivo_i - tasa propia_i; es la única
     señal de enseñanza.
@@ -85,8 +84,8 @@ class _Net(C.Structure):
                 ("pb", C.c_float), ("lam", C.c_float), ("g", C.c_float), ("r_hi", C.c_float),
                 ("r_lo", C.c_float), ("rate_in", C.c_float), ("eta", FP),
                 ("eta_s", C.c_float), ("eta_pv", C.c_float), ("eta_ip", C.c_float),
-                ("eta_y", C.c_float), ("decay", C.c_float), ("rho", FP),
-                ("pv_gain", C.c_float), ("e_max", C.c_float), ("g_soma", C.c_float), ("eta_a", C.c_float), ("noise", C.c_float), ("fb_learn", C.c_int), ("graded", C.c_int), ("gnorm", C.c_int), ("eta_v", C.c_float), ("avar", FPP), ("stp", C.c_int), ("learn_from", C.c_int),
+                ("rho", FP),
+                ("pv_gain", C.c_float), ("e_max", C.c_float), ("g_soma", C.c_float), ("eta_a", C.c_float), ("noise", C.c_float), ("graded", C.c_int), ("gnorm", C.c_int), ("eta_v", C.c_float), ("avar", FPP), ("stp", C.c_int), ("learn_from", C.c_int),
                 ("rng", C.c_uint64 * 2),
                 ("mask", C.POINTER(C.POINTER(C.c_uint8))),
                 ("cout_ptr", C.POINTER(C.POINTER(C.c_int))), ("cout_idx", C.POINTER(C.POINTER(C.c_int))),
@@ -114,16 +113,13 @@ class Params:
     eta: float = 2e-3           # tasa de aprendizaje basal (por capa: eta * eta_layer[l])
     eta_out: float = 2e-3
     eta_s: float = 1e-3
-    eta_pv: float = 1e-2
-    eta_ip: float = 1e-4
-    eta_y: float = 2e-3
-    decay: float = 0.0
+    eta_pv: float = 0.1          # compensación 10 veces más rápida que la original (estabilidad, etapa 2)
+    eta_ip: float = 1e-3
     rho: float = 0.04           # tasa objetivo de las ocultas (eventos/ms)
     pv_gain: float = 1.0
     g_soma: float = 0.05        # empuje somático de la enseñanza (Urbanczik y Senn 2014)
     eta_a: float = 1e-3         # SST tónica: fracción media de ráfagas de cada neurona -> pb
     e_max: float = 0.12         # tasa (eventos/ms) a la que el SST local anula la ganancia apical
-    fb_learn: bool = False
     w0: float = 1.0             # escala inicial de W (por 1/sqrt(fan-in))
     y0: float = 0.5             # escala inicial de Y
     bias0: float = 0.06
@@ -210,11 +206,10 @@ class DendriticNet:
         self._keep["refr"] = r; s.refr = r
         s.cnt_e, s.cnt_b = P("ce", self.cnt_e), P("cb", self.cnt_b)
         for k in ("tau_m", "tau_pre", "tau_a", "tau_e", "tau_thr", "thr_inc", "refr_ms", "alpha", "c",
-                  "pb", "lam", "g", "r_hi", "r_lo", "rate_in", "eta_s", "eta_pv", "eta_ip", "eta_y",
-                  "decay", "pv_gain", "e_max", "g_soma", "eta_a", "noise"):
+                  "pb", "lam", "g", "r_hi", "r_lo", "rate_in", "eta_s", "eta_pv", "eta_ip",
+                  "pv_gain", "e_max", "g_soma", "eta_a", "noise"):
             setattr(s, k, getattr(p, k))
         s.eta = self.eta.ctypes.data_as(FP); s.rho = self.rho.ctypes.data_as(FP)
-        s.fb_learn = int(p.fb_learn)
         s.stp = int(p.stp)
         s.graded = int(p.graded); s.gnorm = int(p.gnorm); s.eta_v = p.eta_v
         s.avar = P("av", self.avar)

@@ -66,15 +66,12 @@ pub struct Net {
     pub eta_s: f32,
     pub eta_pv: f32,
     pub eta_ip: f32,
-    pub eta_y: f32,
-    pub decay: f32,
     pub rho: *const f32,
     pub pv_gain: f32,
     pub e_max: f32,
     pub g_soma: f32,
     pub eta_a: f32,
     pub noise: f32,
-    pub fb_learn: c_int,
     pub graded: c_int,
     pub gnorm: c_int,
     pub eta_v: f32,
@@ -127,14 +124,11 @@ pub struct Params {
     pub eta_s: f32,
     pub eta_pv: f32,
     pub eta_ip: f32,
-    pub eta_y: f32,
-    pub decay: f32,
     pub pv_gain: f32,
     pub e_max: f32,
     pub g_soma: f32,
     pub eta_a: f32,
     pub noise: f32,
-    pub fb_learn: bool,
     pub graded: i32,
     pub gnorm: bool,
     pub eta_v: f32,
@@ -618,9 +612,6 @@ fn steps<A: Azar>(ly: &mut [Layer], p: &Params, rng: &mut A, x: &[f32], label: i
                     for &j in &y.conn.cin_idx[a0..a1] {
                         let j = j as usize;
                         wt[j * uu + v] += d * xp[j];
-                        if p.decay > 0.0 {
-                            wt[j * uu + v] *= 1.0 - p.decay / ml as f32;
-                        }
                     }
                 } else if let Some(mk) = y.conn.mask {
                     // densa con las sinapsis ausentes congeladas en 0 (referencia de la local)
@@ -629,20 +620,8 @@ fn steps<A: Azar>(ly: &mut [Layer], p: &Params, rng: &mut A, x: &[f32], label: i
                             wt[j * uu + v] += d * xp[j];
                         }
                     }
-                    if p.decay > 0.0 {
-                        for j in 0..up {
-                            if mk[j * uu + v] != 0 {
-                                wt[j * uu + v] *= 1.0 - p.decay / ml as f32;
-                            }
-                        }
-                    }
                 } else {
                     columna(wt, uu, v, xp, d);
-                    if p.decay > 0.0 {
-                        for row in wt.chunks_exact_mut(uu) {
-                            row[v] *= 1.0 - p.decay / ml as f32;
-                        }
-                    }
                 }
             }
             let mut pv = 0.0f32;
@@ -659,12 +638,12 @@ fn steps<A: Azar>(ly: &mut [Layer], p: &Params, rng: &mut A, x: &[f32], label: i
                 y.bias[i] -= p.eta_ip * err;
             }
         }
-        // SST (fásica por unidad y tónica por neurona); feedback opcional Kolen-Pollack
+        // SST (fásica por unidad y tónica por neurona)
         for l in 1..ll {
             if l < p.learn_from {
                 continue;
             }
-            let (uu_up, mu) = (ly[l + 1].units(), ly[l + 1].m);
+            let uu_up = ly[l + 1].units();
             let y = &mut ly[l];
             let (ml, uu) = (y.m, y.units());
             let xu = &s.xb[l + 1][..uu_up];
@@ -676,17 +655,6 @@ fn steps<A: Azar>(ly: &mut [Layer], p: &Params, rng: &mut A, x: &[f32], label: i
                 let d = p.eta_s * db / ml as f32;
                 columna(st, uu, v, xu, d);
                 y.abias[i] += p.eta_a * db;
-            }
-            if p.fb_learn {
-                let xp = &s.xb[l][..uu];
-                for &k in &s.ev[l + 1] {
-                    let w = k / mu;
-                    let d = p.eta_y * (s.isb[l + 1][k] - p.pb - p.lam) / mu as f32;
-                    let keep = 1.0 - p.decay / mu as f32;
-                    for (yv, &xv) in y.yt[w * uu..(w + 1) * uu].iter_mut().zip(xp) {
-                        *yv = *yv * keep + d * xv;
-                    }
-                }
             }
         }
     }
@@ -826,14 +794,11 @@ unsafe fn run_con(net: *mut Net, x: *const f32, label: c_int, classes: c_int, le
         eta_s: nt.eta_s,
         eta_pv: nt.eta_pv,
         eta_ip: nt.eta_ip,
-        eta_y: nt.eta_y,
-        decay: nt.decay,
         pv_gain: nt.pv_gain,
         e_max: nt.e_max,
         g_soma: nt.g_soma,
         eta_a: nt.eta_a,
         noise: nt.noise,
-        fb_learn: nt.fb_learn != 0,
         graded: nt.graded,
         gnorm: nt.gnorm != 0,
         eta_v: nt.eta_v,
@@ -883,7 +848,7 @@ pub unsafe extern "C" fn seed_xorshift(net: *mut Net, s: u64) {
 #[no_mangle]
 pub unsafe extern "C" fn nucleo_layout(out: *mut u64, cap: c_int) -> c_int {
     use std::mem::offset_of;
-    let v: [usize; 64] = [
+    let v: [usize; 61] = [
         std::mem::size_of::<Net>(),
         offset_of!(Net, l), offset_of!(Net, t), offset_of!(Net, n), offset_of!(Net, m),
         offset_of!(Net, wt), offset_of!(Net, yt), offset_of!(Net, st), offset_of!(Net, bias),
@@ -895,9 +860,9 @@ pub unsafe extern "C" fn nucleo_layout(out: *mut u64, cap: c_int) -> c_int {
         offset_of!(Net, refr_ms), offset_of!(Net, alpha), offset_of!(Net, c), offset_of!(Net, pb),
         offset_of!(Net, lam), offset_of!(Net, g), offset_of!(Net, r_hi), offset_of!(Net, r_lo),
         offset_of!(Net, rate_in), offset_of!(Net, eta), offset_of!(Net, eta_s), offset_of!(Net, eta_pv),
-        offset_of!(Net, eta_ip), offset_of!(Net, eta_y), offset_of!(Net, decay), offset_of!(Net, rho),
+        offset_of!(Net, eta_ip), offset_of!(Net, rho),
         offset_of!(Net, pv_gain), offset_of!(Net, e_max), offset_of!(Net, g_soma), offset_of!(Net, eta_a),
-        offset_of!(Net, noise), offset_of!(Net, fb_learn), offset_of!(Net, graded), offset_of!(Net, gnorm),
+        offset_of!(Net, noise), offset_of!(Net, graded), offset_of!(Net, gnorm),
         offset_of!(Net, eta_v), offset_of!(Net, avar), offset_of!(Net, stp), offset_of!(Net, learn_from),
         offset_of!(Net, rng), offset_of!(Net, mask), offset_of!(Net, cout_ptr), offset_of!(Net, cout_idx),
         offset_of!(Net, cin_ptr), offset_of!(Net, cin_idx), 0,

@@ -152,11 +152,16 @@ def main():
     ap.add_argument("--kw", default="")
     ap.add_argument("--deriva", action="store_true")
     ap.add_argument("--xor", action="store_true")
+    ap.add_argument("--latencia", action="store_true")
     a = ap.parse_args()
     lo, hi = (a.seeds.split("-") + [None])[:2]
     seeds = list(range(int(lo), int(hi) + 1)) if hi else [int(s) for s in a.seeds.split(",")]
     kw = _kw(a.kw)
     tag = "_".join(f"{k}{v}" for k, v in sorted(kw.items()))
+    if a.latencia:
+        for s in seeds:
+            cached(f"e2lat_{a.data}_{tag}_s{s}", lambda: latencia_run(a.data, s, kw))
+        return
     if a.xor:
         for m in a.models.split(","):
             for s in seeds:
@@ -172,6 +177,38 @@ def main():
         for s in seeds:
             cached(f"e2_{a.data}_{m}" + (f"_{t}" if t else "") + f"_s{s}", lambda: run(a.data, m, s, k))
 
+
+
+def latencia_run(data, seed, kw, every=5000, n_rec=50):
+    """Diagnóstico de la variable que regula la homeostasis: cada `every` ejemplos, sobre n_rec
+    presentaciones sin aprendizaje, eventos por presentación, tiempo medio de los eventos dentro
+    de la presentación y promedio temporal de la tasa propia (la traza que ve la homeostasis)."""
+    from bioelastic.dendritas import DendriticNet, Params
+    X, y = load(data)
+    order = np.random.default_rng(seed).permutation(len(X) - 5000)
+    p = Params(**kw)
+    net = DendriticNet([X.shape[1], H, 100], 10, p, seed=seed)
+    de = np.exp(-1.0 / p.tau_e)
+    out = []
+    for n, i in enumerate(order):
+        net.step(X[i], int(y[i]))
+        if (n + 1) % every == 0 or n == 0:
+            net.record(True)
+            cnt, tm, tr = [], [], []
+            for j in order[:n_rec]:
+                net.step(X[j], int(y[j]), learn=False)
+                e = net.rec["e"][1]                       # (T, n)
+                tt = np.arange(p.T)[:, None]
+                cnt.append(e.sum(0).mean())
+                tm.append(float((e * tt).sum() / max(e.sum(), 1)))
+                trace = np.zeros(e.shape[1]); acc = 0.0
+                for t in range(p.T):
+                    trace = trace * de + e[t] * (1 - de); acc += trace.mean()
+                tr.append(acc / p.T)
+            net.record(False)
+            out.append(dict(n=n + 1, eventos=float(np.mean(cnt)), t_medio=float(np.mean(tm)),
+                            traza_media=float(np.mean(tr)), rho=float(net.rho[1])))
+    return dict(data=data, seed=seed, kw=kw, traza=out)
 
 
 def xor_run(model, seed, kw, H_xor=4, n_it=50_000, reps=20):
@@ -193,8 +230,24 @@ def xor_run(model, seed, kw, H_xor=4, n_it=50_000, reps=20):
     for x in pats:
         tot = sum(net.step(x, -1, learn=False) for _ in range(reps))
         ok.append(int(np.argmax(tot)) == int(x[0] + x[1]) % 2)
+    # diagnóstico de la meseta: distribución del tamaño de ráfaga en la oculta con enseñanza
+    net.record(True)
+    bs, ev = [], []
+    for _ in range(100):
+        x, t = task_sample("par2", te)
+        net.step(x, t, learn=False)
+        e, b = net.rec["e"][1], net.rec["b"][1]
+        bs.append(b[e > 0]); ev.append(e.sum(0))
+    net.record(False)
+    bs = np.concatenate(bs) if bs else np.zeros(0)
+    ev = np.array(ev)
     return dict(model=model, seed=seed, kw=kw, H=H_xor, n_it=n_it, acc_1presentacion=acc1,
-                acc_20presentaciones=float(np.mean(ok)), resuelto_20=bool(all(ok)))
+                acc_20presentaciones=float(np.mean(ok)), resuelto_20=bool(all(ok)),
+                rafaga_media=float(bs.mean()) if bs.size else None,
+                rafaga_frac_llena=float(np.mean(bs >= 0.999)) if bs.size else None,
+                rafaga_frac_cero=float(np.mean(bs <= 1e-6)) if bs.size else None,
+                eventos_por_oculta=ev.mean(0).round(3).tolist(),
+                ocultas_mudas=int(np.sum(ev.mean(0) < 0.05)))
 
 
 def resumen(data, kw_spk, kw_base):
