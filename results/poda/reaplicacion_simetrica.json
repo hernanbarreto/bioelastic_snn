@@ -1777,42 +1777,300 @@
  },
  "con_todas_las_semillas": {
   "eco": {
-   "decision": "pendiente",
+   "decision": "se borra",
    "pruebas": {
     "thinker_bateria": {
-     "estado": "pendiente"
+     "estado": "no_empeora",
+     "semillas": 20,
+     "decide": [
+      {
+       "metrica": "transitiva_7",
+       "a": 0.9752380952380953,
+       "b": 0.9752380952380953,
+       "caida": 0.0,
+       "ruido": 0.01646675668324987,
+       "por_media": false,
+       "cruces": {
+        "piso": {
+         "en_a": 0,
+         "en_b": 0,
+         "b": 0,
+         "c": 0,
+         "p": 1.0,
+         "empeora": false
+        }
+       },
+       "empeoro": false
+      },
+      {
+       "metrica": "reversion_errores",
+       "a": 3.1333333333333333,
+       "b": 3.1333333333333333,
+       "caida": 0.0,
+       "ruido": 1.9267279781417994,
+       "por_media": false,
+       "cruces": {
+        "piso": {
+         "en_a": 1,
+         "en_b": 1,
+         "b": 0,
+         "c": 0,
+         "p": 1.0,
+         "empeora": false
+        }
+       },
+       "empeoro": false
+      }
+     ]
     },
     "mini_scan": {
-     "estado": "pendiente"
+     "estado": "no_empeora",
+     "semillas": 20,
+     "decide": [
+      {
+       "metrica": "val",
+       "a": 0.9247619047619047,
+       "b": 0.9247619047619047,
+       "caida": 0.0,
+       "ruido": 0.11806208605737946,
+       "por_media": false,
+       "cruces": {
+        "piso": {
+         "en_a": 6,
+         "en_b": 6,
+         "b": 0,
+         "c": 0,
+         "p": 1.0,
+         "empeora": false
+        }
+       },
+       "empeoro": false
+      }
+     ]
     },
     "thinker_matriz_inverso": {
-     "estado": "pendiente"
+     "estado": "no_empeora",
+     "semillas": 5,
+     "decide": [
+      {
+       "metrica": "peor",
+       "a": 1.0,
+       "b": 1.0,
+       "caida": 0.0,
+       "ruido": 0.0,
+       "por_media": false,
+       "cruces": {
+        "piso": {
+         "en_a": 0,
+         "en_b": 0,
+         "b": 0,
+         "c": 0,
+         "p": 1.0,
+         "empeora": false
+        }
+       },
+       "empeoro": false
+      }
+     ]
     },
     "thinker_matriz_mezclada": {
-     "estado": "pendiente"
+     "estado": "no_empeora",
+     "semillas": 5,
+     "decide": [
+      {
+       "metrica": "peor",
+       "a": 1.0,
+       "b": 1.0,
+       "caida": 0.0,
+       "ruido": 0.0,
+       "por_media": false,
+       "cruces": {
+        "piso": {
+         "en_a": 0,
+         "en_b": 0,
+         "b": 0,
+         "c": 0,
+         "p": 1.0,
+         "empeora": false
+        }
+       },
+       "empeoro": false
+      }
+     ]
     },
     "mlc": {
-     "estado": "pendiente"
+     "estado": "no_empeora",
+     "semillas": 5,
+     "decide": [
+      {
+       "metrica": "val",
+       "a": 0.5533333333333333,
+       "b": 0.5533333333333333,
+       "caida": 0.0,
+       "ruido": 0.0559761854124889,
+       "por_media": false,
+       "cruces": {
+        "piso": {
+         "en_a": 1,
+         "en_b": 1,
+         "b": 0,
+         "c": 0,
+         "p": 1.0,
+         "empeora": false
+        }
+       },
+       "empeoro": false
+      }
+     ]
     },
     "scan_p1": {
-     "estado": "pendiente"
+     "estado": "no_empeora",
+     "semillas": 5,
+     "decide": [
+      {
+       "metrica": "val",
+       "a": 0.3269461077844312,
+       "b": 0.3269461077844312,
+       "caida": 0.0,
+       "ruido": 0.19763200683557328,
+       "por_media": false,
+       "cruces": {
+        "piso": {
+         "en_a": 4,
+         "en_b": 4,
+         "b": 0,
+         "c": 0,
+         "p": 1.0,
+         "empeora": false
+        }
+       },
+       "empeoro": false
+      }
+     ]
     }
    }
   },
   "back": {
-   "decision": "pendiente",
+   "decision": "se borra",
    "pruebas": {
     "thinker_bateria": {
-     "estado": "pendiente"
+     "estado": "no_empeora",
+     "semillas": 20,
+     "decide": [
+      {
+       "metrica": "transitiva_7",
+       "a": 0.9752380952380953,
+       "b": 0.9752380952380953,
+       "caida": 0.0,
+       "ruido": 0.01646675668324987,
+       "por_media": false,
+       "cruces": {
+        "piso": {
+         "en_a": 0,
+         "en_b": 0,
+         "b": 0,
+         "c": 0,
+         "p": 1.0,
+         "empeora": false
+        }
+       },
+       "empeoro": false
+      },
+      {
+       "metrica": "reversion_errores",
+       "a": 3.1333333333333333,
+       "b": 3.1333333333333333,
+       "caida": 0.0,
+       "ruido": 1.9267279781417994,
+       "por_media": false,
+       "cruces": {
+        "piso": {
+         "en_a": 1,
+         "en_b": 1,
+         "b": 0,
+         "c": 0,
+         "p": 1.0,
+         "empeora": false
+        }
+       },
+       "empeoro": false
+      }
+     ]
     },
     "mini_scan": {
-     "estado": "pendiente"
+     "estado": "no_empeora",
+     "semillas": 20,
+     "decide": [
+      {
+       "metrica": "val",
+       "a": 0.9247619047619047,
+       "b": 0.9557142857142857,
+       "caida": -0.030952380952380953,
+       "ruido": 0.11806208605737946,
+       "por_media": false,
+       "cruces": {
+        "piso": {
+         "en_a": 6,
+         "en_b": 2,
+         "b": 1,
+         "c": 5,
+         "p": 0.984375,
+         "empeora": false
+        }
+       },
+       "empeoro": false
+      }
+     ]
     },
     "thinker_matriz_inverso": {
-     "estado": "pendiente"
+     "estado": "no_empeora",
+     "semillas": 5,
+     "decide": [
+      {
+       "metrica": "peor",
+       "a": 1.0,
+       "b": 1.0,
+       "caida": 0.0,
+       "ruido": 0.0,
+       "por_media": false,
+       "cruces": {
+        "piso": {
+         "en_a": 0,
+         "en_b": 0,
+         "b": 0,
+         "c": 0,
+         "p": 1.0,
+         "empeora": false
+        }
+       },
+       "empeoro": false
+      }
+     ]
     },
     "thinker_matriz_mezclada": {
-     "estado": "pendiente"
+     "estado": "no_empeora",
+     "semillas": 5,
+     "decide": [
+      {
+       "metrica": "peor",
+       "a": 1.0,
+       "b": 1.0,
+       "caida": 0.0,
+       "ruido": 0.0,
+       "por_media": false,
+       "cruces": {
+        "piso": {
+         "en_a": 0,
+         "en_b": 0,
+         "b": 0,
+         "c": 0,
+         "p": 1.0,
+         "empeora": false
+        }
+       },
+       "empeoro": false
+      }
+     ]
     },
     "mlc": {
      "estado": "no_empeora",
@@ -1870,7 +2128,7 @@
  "en_curso": {
   "A": "2c47ac14d305",
   "B": "2c47ac14d305~en_curso",
-  "decision": "pendiente",
+  "decision": "se borra",
   "pruebas": {
    "thinker_bateria": {
     "estado": "no_empeora",
@@ -1915,15 +2173,134 @@
       "empeoro": false
      }
     ]
+   },
+   "mini_scan": {
+    "estado": "no_empeora",
+    "semillas": 20,
+    "decide": [
+     {
+      "metrica": "val",
+      "a": 0.9247619047619047,
+      "b": 0.9247619047619047,
+      "caida": 0.0,
+      "ruido": 0.11806208605737946,
+      "por_media": false,
+      "cruces": {
+       "piso": {
+        "en_a": 6,
+        "en_b": 6,
+        "b": 0,
+        "c": 0,
+        "p": 1.0,
+        "empeora": false
+       }
+      },
+      "empeoro": false
+     }
+    ]
+   },
+   "thinker_matriz_inverso": {
+    "estado": "no_empeora",
+    "semillas": 5,
+    "decide": [
+     {
+      "metrica": "peor",
+      "a": 1.0,
+      "b": 1.0,
+      "caida": 0.0,
+      "ruido": 0.0,
+      "por_media": false,
+      "cruces": {
+       "piso": {
+        "en_a": 0,
+        "en_b": 0,
+        "b": 0,
+        "c": 0,
+        "p": 1.0,
+        "empeora": false
+       }
+      },
+      "empeoro": false
+     }
+    ]
+   },
+   "thinker_matriz_mezclada": {
+    "estado": "no_empeora",
+    "semillas": 5,
+    "decide": [
+     {
+      "metrica": "peor",
+      "a": 1.0,
+      "b": 1.0,
+      "caida": 0.0,
+      "ruido": 0.0,
+      "por_media": false,
+      "cruces": {
+       "piso": {
+        "en_a": 0,
+        "en_b": 0,
+        "b": 0,
+        "c": 0,
+        "p": 1.0,
+        "empeora": false
+       }
+      },
+      "empeoro": false
+     }
+    ]
+   },
+   "mlc": {
+    "estado": "no_empeora",
+    "semillas": 5,
+    "decide": [
+     {
+      "metrica": "val",
+      "a": 0.5533333333333333,
+      "b": 0.5533333333333333,
+      "caida": 0.0,
+      "ruido": 0.0559761854124889,
+      "por_media": false,
+      "cruces": {
+       "piso": {
+        "en_a": 1,
+        "en_b": 1,
+        "b": 0,
+        "c": 0,
+        "p": 1.0,
+        "empeora": false
+       }
+      },
+      "empeoro": false
+     }
+    ]
+   },
+   "scan_p1": {
+    "estado": "no_empeora",
+    "semillas": 5,
+    "decide": [
+     {
+      "metrica": "val",
+      "a": 0.3269461077844312,
+      "b": 0.3269461077844312,
+      "caida": 0.0,
+      "ruido": 0.19763200683557328,
+      "por_media": false,
+      "cruces": {
+       "piso": {
+        "en_a": 4,
+        "en_b": 4,
+        "b": 0,
+        "c": 0,
+        "p": 1.0,
+        "empeora": false
+       }
+      },
+      "empeoro": false
+     }
+    ]
    }
   },
-  "pendientes": [
-   "mini_scan",
-   "thinker_matriz_inverso",
-   "thinker_matriz_mezclada",
-   "mlc",
-   "scan_p1"
-  ]
+  "pendientes": []
  },
  "dendritas_xor20": {
   "A": "sin meseta (eta 2e-3, T 100)",

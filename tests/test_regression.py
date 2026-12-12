@@ -406,10 +406,10 @@ def _compare(name: str, got: dict):
 # ítem, HABLAR fuera de lo serial, COPIAR y SEGUIR sólo con recuerdo) cambia thinker, regenerado con
 # autorización. Las reglas de crédito de las tareas de elección (agent/estabilidad3: cerrar, juicio_falla,
 # horizonte, sustituir, seguir, eco, en_curso) cambian thinker, regenerado con autorización.
-# La poda por ablación (agent/estabilidad7) cambia thinker al borrar cada mecanismo que no aporta (eco, ...):
+# La poda por ablación (agent/estabilidad7) cambia thinker al borrar cada mecanismo que no aporta (eco, en_curso, ...):
 # regenerado con autorización (regla de la poda: tests verdes y goldens regenerados si hace falta).
-# La regla en_curso se restaura (re-veredicto con 20 semillas, results/poda/reveredicto_en_curso.json):
-# cambia thinker, regenerado con la regla del re-veredicto.
+# en_curso se restauró (re-veredicto con la regla asimétrica) y se volvió a borrar con la regla simétrica
+# (README 5.2, results/poda/reaplicacion_simetrica.json): el golden de thinker es otra vez el de 4d35918.
 # Ningún otro escenario cambia.
 
 
