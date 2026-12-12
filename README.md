@@ -25,7 +25,7 @@ al 2026-12-12:
 | 0. Referencia reproducible | **Cumplida** | `experiments/reproducir.py` reproduce desde cero 128 de 131 comparaciones; las 3 restantes tienen la causa registrada. Referencia congelada: rama `referencia-2026-12-11` (265ff0f) |
 | 1. Neurona | **Cumplida** | Los 33 puntos de la superficie de sensibilidad cumplen etapa 2 y estabilidad, con cada parámetro entre ×0.5 y ×2 |
 | 2. Una capa | **Cumplida** | Una capa en spikes supera al reservorio del mismo tamaño en 10 de 10 semillas, con IC 95 % > 0: paridad de 4 bits +0.20, MNIST +3.9, Fashion +2.3, CIFAR gris local +4.2. Actividad estable (razón de tasas 0.99–1.014). La enseñanza es supervisada en la salida y viaja de forma local |
-| **3. Crédito entre capas** | **En curso** | En tasas, con conectividad local, fa cumple la profundidad (38.2 contra 35.7) y las ráfagas no (33.6). H3a y H3b fallaron: el error llega alineado con fa (coseno 0.94) pero recortado y asimétrico. En medición: H3c, punto de trabajo simétrico y meseta sin recorte |
+| **3. Crédito entre capas** | **En curso** | En tasas, con conectividad local, fa cumple la profundidad (38.2 contra 35.7) y las ráfagas no (33.6). H3a y H3b fallaron: el error llega alineado con fa (coseno 0.94) pero recortado y asimétrico. H3c (pb 0.5, meseta sin recorte) cumple en tasas: 38.16 ± 0.38 con 3 capas contra 35.75 con 1, igual a fa; sin recorte (razón de normas con fa 1.00). Siguiente: H3c en spikes |
 | 4. Aprendizaje profundo sin etiquetas | Bloqueada por la etapa 3 | — |
 | 5. Memoria y aprendizaje continuo | Bloqueada | El sueño probado en la línea de base no superó ningún criterio y se borró; sus piezas quedan en `bioelastic/sueno.py` |
 | 6. Regulación y acción | Bloqueada | — |
@@ -34,11 +34,13 @@ al 2026-12-12:
 
 **Lo que sigue:**
 
-1. Veredicto de H3c en tasas. Si cumple, pasa a spikes con el criterio de la etapa 3: 3 capas
-   superan al reservorio de 3 capas, la señal de aprendizaje llega informativa hasta la capa
-   inferior, el costo no supera 2× la base y la actividad se mantiene estable.
-2. Si H3c falla: plan de búsqueda evolutiva de reglas locales, con análisis de poder y tareas
-   reservadas, antes de correrla.
+1. H3c en spikes, con el default vigente más pb 0.5 y meseta lineal sin recorte, contra el
+   criterio de la etapa 3: 3 capas superan al reservorio de 3 capas, la señal de aprendizaje llega
+   informativa hasta la capa inferior, el costo no supera 2× la base y la actividad se mantiene
+   estable. pb 0.5 queda fuera del rango observado in vivo (10–30 %; óptimo de información ~0.31,
+   Naud y Sprekeler 2018) y sube 33 % los spikes de una capa (4 152 contra 3 119 en Fashion).
+2. Si H3c falla en spikes: plan de búsqueda evolutiva de reglas locales, con análisis de poder y
+   tareas reservadas, antes de correrla.
 3. Con la etapa 3 cumplida: etapa 4, la misma profundidad sin etiquetas.
 
 
@@ -141,7 +143,7 @@ anterior.
 | 0. Referencia reproducible | Congelar el estado y etiquetarlo; separar línea de base, prototipos y arquitectura objetivo; documentar datos, preprocesamiento, semillas, hiperparámetros, hardware, métricas y tiempos | Los resultados principales se reproducen desde cero y se comparan contra una referencia inmutable | Medida. Referencia: 265ff0f, rama `referencia-2026-12-11`; `experiments/reproducir.py`, ver [10.5](#105-reproducción-de-la-referencia-etapa-0). Modo rápido: 67 de 69 comparaciones pasan, con 26 min de CPU; modo completo: 128 de 131, con 182 min. Los 3 desvíos están en el registro con su causa: `thinker_bateria` en las semillas 2 y 4, por el borrado de `en_curso`, restaurado y vuelto a borrar con la regla simétrica de 5.2, y la precisión de salida de Fashion en spikes con una capa, por el cambio de motor |
 | 1. Neurona | Validar la dinámica basal y apical, spikes y ráfagas, plasticidad basal, modulación SST y PV y señal apical de enseñanza; estabilidad, sensibilidad a hiperparámetros y ablaciones | Aprendizaje estable y reproducible, no solo dinámica plausible | **Cumplido.** Dinámica y signo de la plasticidad verificados por test. Superficie de sensibilidad en Fashion (33 puntos: eta × alpha, T, eta_s, eta_a, eta_ip y eta_pv, de ×0.1–×0.25 a ×4–×10): todos cumplen a la vez el criterio de la etapa 2 y el de estabilidad; el default no está en un punto aislado |
 | 2. Una capa | Representaciones útiles sin supervisión global, contra un reservorio aleatorio y contra Hebb convencional, en XOR, MNIST, Fashion-MNIST y CIFAR-10 en grises | Superar al reservorio del mismo tamaño en todas las semillas, con 10 semillas e intervalos de confianza en los resultados importantes | **Cumplido**, con estabilidad (default: meseta K 3, gnorm y compensación 10 veces más rápida; razón de tasas 0.99–1.014 en 10 de 10). Diferencias con el reservorio del mismo tamaño, 10 de 10 e IC 95 % > 0: MNIST +3.9, Fashion +2.3, CIFAR gris local +4.2, paridad de 4 bits con 8 unidades +0.20 (prueba sin techo de la familia de XOR, calibrada con el reservorio en semillas piloto); 1.45–1.47 veces los spikes de la regla sin meseta. XOR con 4 unidades no discrimina (el reservorio llega al techo en 4 de 10 semillas) y queda en el registro. Sin gradiente global; con enseñanza supervisada en la salida transportada localmente. LPL con una capa empata con el azar en CIFAR gris |
-| 3. Crédito entre capas | Transmisión del crédito por capa, conservación de información, estabilidad dimensional y escalabilidad, con bp, fa, reservorio y la regla con y sin componente predictivo como controles | Tres capas superan al reservorio de tres capas y la señal de aprendizaje sigue informativa hasta la capa inferior | No cumplido. En spikes, crédito de 0.006 a 0.07 contra un umbral cercano a 0.6; LPL colapsa con conectividad completa y local. En tasas con conectividad local, fa cumple la profundidad (38.2 contra 35.7) y la regla de ráfagas no; H3a (régimen lineal por SST) y H3b (meseta lineal) tampoco: la probabilidad de ráfaga acotada alrededor de pb 0.3 recorta y deforma el error aun con la dirección de fa |
+| 3. Crédito entre capas | Transmisión del crédito por capa, conservación de información, estabilidad dimensional y escalabilidad, con bp, fa, reservorio y la regla con y sin componente predictivo como controles | Tres capas superan al reservorio de tres capas y la señal de aprendizaje sigue informativa hasta la capa inferior | En curso. En spikes, crédito de 0.006 a 0.07 contra un umbral cercano a 0.6; LPL colapsa con conectividad completa y local. En tasas con conectividad local, fa cumple la profundidad (38.2 contra 35.7) y la regla de ráfagas no; H3a y H3b tampoco (la probabilidad acotada alrededor de pb 0.3 recorta y deforma el error). H3c (pb 0.5 y meseta sin recorte) cumple en tasas: 38.16 ± 0.38 con 3 capas, igual a fa, +2.42 sobre 1 capa en 5 de 5. Falta la medición en spikes |
 | 4. Aprendizaje profundo | Integrar de a una pieza: dos compartimentos, columnas, comunicación entre columnas, plasticidad temporal, predicción local, competencia | Jerarquía de varias capas sin backprop ni etiquetas globales, que supere controles equivalentes y sea estable | Bloqueada por la etapa 3 |
 | 5. Memoria y aprendizaje continuo | Memoria asociativa y episódica, consolidación, recuperación contextual, aprendizaje incremental, protección contra la interferencia, en secuencias de tareas | Aprender tareas nuevas sin destruir de forma significativa las anteriores | Bloqueada; el sueño probado en la línea de base queda como antecedente |
 | 6. Regulación y acción | Tálamo, ganglios basales, cerebelo y neuromoduladores, cada uno con una función y una hipótesis propias | Cada componente mejora de forma cuantificable su función y el sistema integrado | Bloqueada |
@@ -1453,6 +1455,14 @@ Código en `experiments/exp_dendritas4.py` y `LPLNet` en `bioelastic/dendritas/r
   alrededor de pb = 0.3: el error negativo no puede pasar de −0.3 y el positivo de +0.7, y en la
   salida la clase correcta con tasa baja recibe un error 5.7 veces menor que el de fa. La
   asimetría y el recorte de la señal, no su dirección, impiden que la profundidad sume.
+- H3c (criterios en `results/dendritas/criterios_etapa3_h3c.json`): punto de trabajo simétrico
+  (pb 0.5) y meseta lineal p = clip(pb + amp h u), amp 0.125, con la plasticidad (p − pb) z / amp.
+  5 semillas: 35.75 ± 0.38 con 1 capa; 35.6 / 35.6 / 38.16 ± 0.38 con 3; +2.42 contra 1.14 de 3
+  desvíos, 5 de 5; igual a fa (38.17 ± 0.37). Razón de normas con fa al final: 1.00 en la salida y
+  en las tres capas (H3b: 0.43). Cumple en tasas: sin recorte, la regla es algebraicamente fa. Costo
+  en spikes de pb 0.5 (una capa, Fashion, semilla 0): 4 152 spikes por inferencia contra 3 119 con
+  pb 0.3, misma sonda (81.7). Plausibilidad: pb 0.5 queda fuera de lo observado in vivo (10–30 %)
+  y del óptimo de información por spike (~0.31, Naud y Sprekeler 2018).
   En CIFAR la ganancia de la capa sobre el reservorio viene de la regla de ráfagas y no de la
   meseta: la meseta solo ayuda donde el crédito es ruidoso (MNIST +0.8, Fashion +1.9).
 
