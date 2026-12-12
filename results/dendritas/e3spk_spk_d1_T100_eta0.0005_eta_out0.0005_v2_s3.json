@@ -1,0 +1,43 @@
+{
+ "model": "spk",
+ "depth": 1,
+ "seed": 3,
+ "kw": {
+  "eta": 0.0005,
+  "eta_out": 0.0005,
+  "T": 100
+ },
+ "n_img": 10000,
+ "passes": 10,
+ "neurons": [
+  784
+ ],
+ "synapses": [
+  50176
+ ],
+ "probe": [
+  0.309
+ ],
+ "credito": [
+  0.2808939938079283,
+  0.843846797756458
+ ],
+ "ruido_rafagas": [
+  {
+   "var_muestreo": 1.215784586852606e-05,
+   "var_entre_imagenes": 2.3958997658841073e-06,
+   "razon_entre_muestreo": 0.1970661408108944,
+   "fraccion": 0.2982054701358666
+  }
+ ],
+ "views": 2,
+ "val_acc": 0.2362,
+ "spikes_per_inference": 7661.722193359375,
+ "rate_drift": [
+  1.0000083755251752
+ ],
+ "dim": [
+  11.821324889723227
+ ],
+ "seconds": 649.3
+}
