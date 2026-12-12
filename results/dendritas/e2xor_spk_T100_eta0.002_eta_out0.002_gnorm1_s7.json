@@ -1,0 +1,16 @@
+{
+ "model": "spk",
+ "seed": 7,
+ "kw": {
+  "eta": 0.002,
+  "eta_out": 0.002,
+  "T": 100,
+  "gnorm": 1
+ },
+ "H": 4,
+ "n_it": 50000,
+ "acc_1presentacion": 0.973,
+ "acc_20presentaciones": 1.0,
+ "resuelto_20": true,
+ "seconds": 9.2
+}
