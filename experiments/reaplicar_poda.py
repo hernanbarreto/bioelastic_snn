@@ -116,6 +116,33 @@ def inversa() -> dict:
     return dict(A="con back", B="sin back", semillas=20, filas=out, empeora=any(f["empeoro"] for f in out))
 
 
+def xor_vigente() -> dict:
+    """XOR de la etapa 2 con el código vigente (homeostasis por defecto de main): meseta K 3 + gnorm (B)
+    contra sin meseta (A), 10 semillas, con la regla simétrica."""
+    X, _ = _mods()
+    sys.path.insert(0, str(ROOT))
+    E2 = importlib.import_module("exp_etapa2")
+    D = importlib.import_module("exp_dendritas")
+    base = dict(eta=2e-3, eta_out=2e-3, T=100)
+    filas = {}
+    for nombre, kw in (("sin_meseta", dict(base, graded=0, gnorm=0)), ("meseta", dict(base, graded=3, gnorm=1))):
+        filas[nombre] = [D.cached(f"e2xor_vigente_{nombre}_s{s}", lambda kw=kw, s=s: E2.xor_run("spk", s, dict(kw)))
+                         for s in range(10)]
+    p = X.Prueba(id="xor", area="dendritas", que_mide="XOR, 4 unidades", referencia="", principal="acc_20presentaciones",
+                 fn=None, tam={})
+
+    def inf(rs):
+        return dict(pruebas=[X.agregar(p, [dict(version=X.VERSION, semilla=r["seed"], ventanas=[], segundos=0.0,
+                                                metricas=dict(acc_20presentaciones=r["acc_20presentaciones"],
+                                                              acc_1presentacion=r["acc_1presentacion"])) for r in rs])])
+    fs = X.comparar(inf(filas["sin_meseta"]), inf(filas["meseta"]),
+                    crit={"xor": dict(resuelto=dict(acc_20presentaciones=1.0))})
+    out = [dict(metrica=f["metrica"], a=f["a"], b=f["b"], caida=f["caida"], ruido=f["ruido"], por_media=f["por_media"],
+                cruces=f["cruces"], empeoro=f["empeoro"]) for f in fs if not f["metrica"].startswith("costo")]
+    return dict(A="sin meseta", B="meseta K 3 + gnorm", homeostasis="por defecto de main (eta_ip 1e-3, eta_pv 0.1)",
+                semillas=10, filas=out, empeora=any(f["empeoro"] for f in out))
+
+
 def _decision(estados: list) -> str:
     if "empeora" in estados:
         return "se queda"
@@ -195,6 +222,10 @@ def informe() -> int:
         completas["back"]["razon_de_ser"] = inversa()
         if completas["back"]["razon_de_ser"]["empeora"]:
             completas["back"]["decision"] = "se queda (razón de ser fuera de la batería)"
+    vig = ROOT / "results" / "dendritas"
+    if len(list(vig.glob("e2xor_vigente_*_s*.json"))) == 20:
+        den["xor_vigente"] = xor_vigente()
+        den["empeora_vigente"] = den["xor_vigente"]["empeora"]
     out = dict(regla="README 5.2 (simétrica)", base=base, cambian_con_los_datos_guardados=cambian,
                decisiones=decisiones, con_todas_las_semillas=completas, en_curso=en_curso, dendritas_xor20=den)
     SALIDA.write_text(json.dumps(out, ensure_ascii=False, indent=1, default=float) + "\n")
@@ -207,6 +238,13 @@ def informe() -> int:
     return 0
 
 
+def medir_xor() -> int:
+    r = xor_vigente()
+    informe()
+    print(json.dumps(r, indent=1, default=float))
+    return 0
+
+
 def medir_inversa() -> int:
     inversa()
     informe()
@@ -214,4 +252,4 @@ def medir_inversa() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(dict(medir=medir, informe=informe, inversa=medir_inversa)[sys.argv[1]]())
+    sys.exit(dict(medir=medir, informe=informe, inversa=medir_inversa, xor=medir_xor)[sys.argv[1]]())

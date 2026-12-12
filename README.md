@@ -533,6 +533,10 @@ empeoramiento. Es un defecto lógico: el resultado depende de qué semilla cruza
   relación inversa que no se observó (`test_inverse_relation_is_inferred_only_with_the_bidirectional_map`):
   20 semillas, acierto con cadenas de 5 y de 9, con y sin el mecanismo, y la misma regla, con
   «resuelve» si el acierto es de al menos 0.95.
+- Agregado el 2026-12-12, antes de medirlo: como main cambió la homeostasis por defecto (eta_ip
+  1e-3, eta_pv 0.1) después de la medición de XOR, el default de la meseta se juzga también con
+  XOR medido de nuevo con el código vigente: 10 semillas, meseta K 3 + gnorm contra sin meseta,
+  la evaluación de 20 presentaciones y la de una, y la misma regla.
 
 ### 5.3 Repetición con 20 semillas en pruebas cortas
 
