@@ -155,11 +155,21 @@ def main():
     ap.add_argument("--latencia", action="store_true")
     ap.add_argument("--par", default="", help="nb,H,iteraciones")
     ap.add_argument("--superficie", default="", help="0 o 1 (mitad de los puntos)")
+    ap.add_argument("--etapa3", default="", help="profundidades, p. ej. 1,3 (modelos spk|res|base)")
     a = ap.parse_args()
     lo, hi = (a.seeds.split("-") + [None])[:2]
     seeds = list(range(int(lo), int(hi) + 1)) if hi else [int(s) for s in a.seeds.split(",")]
     kw = _kw(a.kw)
     tag = "_".join(f"{k}{v}" for k, v in sorted(kw.items()))
+    if a.etapa3:
+        for d in (int(v) for v in a.etapa3.split(",")):
+            for m in a.models.split(","):
+                k_ = dict(E3_BASE if m == "base" else E3_H3C, **kw)
+                t_ = "_".join(f"{k}{v}" for k, v in sorted(k_.items()))
+                for s in seeds:
+                    cached(f"e3spk_{m}_d{d}_{t_}_s{s}",
+                           lambda: etapa3_run("res" if m == "res" else "spk", d, s, k_))
+        return
     if a.latencia:
         for s in seeds:
             cached(f"e2lat_{a.data}_{tag}_s{s}", lambda: latencia_run(a.data, s, kw))
@@ -425,6 +435,70 @@ def superficie_resumen():
     out = dict(filas=rows, borde=veredicto, cumple_salida=salida)
     (OUT / "resumen_etapa1_superficie.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
     return out
+
+
+E3_BASE = dict(eta=5e-4, eta_out=5e-4, T=100)              # default vigente (meseta 3, gnorm, x10)
+E3_H3C = dict(E3_BASE, plin=1, pb=0.5, alpha=0.25)         # H3c: meseta lineal simétrica
+
+
+def local_masks(depth):
+    """Máscaras de la red local de 3 capas de la etapa 3 (las mismas capas que LOCAL_SPECS de
+    exp_dendritas4: 784, 576 y 256 neuronas), en el orden posición x canal de grid_layer."""
+    from bioelastic.dendritas.local import grid_layer
+    from exp_dendritas4 import LOCAL_SPECS
+    out, hw, c = [], (32, 32), 1
+    for patch, stride, C in LOCAL_SPECS[:depth]:
+        idx, hw2 = grid_layer(hw, c, patch, stride, C)
+        mk = np.zeros((hw[0] * hw[1] * c, len(idx)), bool)
+        for v, row in enumerate(idx):
+            mk[row, v] = True
+        out.append(mk); hw, c = hw2, C
+    return out
+
+
+def etapa3_run(model, depth, seed, kw, n_img=10_000, passes=10):
+    """Red de spikes local sobre CIFAR en grises, el mismo flujo que la calibración en tasas con
+    una vista (exp_dendritas4 local, views=1). model: spk (aprende) | res (sólo la salida).
+    Sonda ridge por capa, correlación de crédito por capa, spikes por inferencia y deriva de tasa
+    por capa (último 10 % / primer 10 % del flujo)."""
+    from bioelastic.dendritas import DendriticNet, Params
+    from exp_dendritas import credit_signal
+    from exp_dendritas4 import load as load4, stream
+    X, y, Xva, yva = load4("cifar_gris")
+    masks = local_masks(depth)
+    sizes = [1024] + [m.shape[1] for m in masks] + [100]
+    net = DendriticNet(sizes, 10, Params(**kw), seed=seed, reservoir=(model == "res"), conn=masks + [None])
+    rng = np.random.default_rng(seed)
+    n_tot = n_img * passes; win = n_tot // 10
+    first = np.zeros(depth); last = np.zeros(depth)
+    t0 = time.time()
+    for k, (i, v1, _) in enumerate(stream(X, n_img, passes, rng)):
+        net.step(v1.ravel(), int(y[i]))
+        if k < win or k >= n_tot - win:
+            r = np.array([net.cnt_e[l].mean() for l in range(1, depth + 1)])
+            if k < win:
+                first += r
+            else:
+                last += r
+    t_train = time.time() - t0
+    credito = credit_signal(net, Xva[:300].reshape(300, -1), yva[:300])
+    def codes(x):
+        out = net.step(x.ravel(), -1, learn=False)
+        return out, [net.unit_counts(l)[0] for l in range(1, depth + 1)], net.spikes()
+    tr = np.arange(N_PROBE)
+    Ztr = [np.array(z) for z in zip(*[codes(X[i])[1] for i in tr])]
+    preds, sp, Zv = [], [], []
+    for j, x in enumerate(Xva):
+        o, z, s_ = codes(x)
+        preds.append(int(np.argmax(o + 1e-3 * np.random.default_rng(j).random(10)))); sp.append(s_); Zv.append(z)
+    Zva = [np.array(z) for z in zip(*Zv)]
+    return dict(model=model, depth=depth, seed=seed, kw=kw, n_img=n_img, passes=passes,
+                neurons=sizes[1:-1], synapses=[int(m.sum()) for m in masks],
+                probe=[ridge_dense(a, y[tr], b, yva) for a, b in zip(Ztr, Zva)],
+                credito=credito, val_acc=float(np.mean(np.array(preds) == yva)),
+                spikes_per_inference=float(np.mean(sp)),
+                rate_drift=(last / np.maximum(first, 1e-9)).tolist(),
+                dim=[part_ratio(z) for z in Zva], seconds=round(t_train, 1))
 
 
 if __name__ == "__main__":

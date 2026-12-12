@@ -155,7 +155,7 @@ def local_specs(depth, model):
     return LOCAL_SPECS[:depth]
 
 
-def local_run(task, depth, seed, n_img, passes, kw, model):
+def local_run(task, depth, seed, n_img, passes, kw, model, views=2):
     """model: bp (con etiqueta) | lpl (sin etiqueta) | res (al azar) | wide (al azar, 1 capa ancha).
     Sonda ridge por capa, precisión de la lectura online, dimensionalidad e invarianza."""
     from bioelastic.dendritas.local import LocalNet
@@ -173,7 +173,9 @@ def local_run(task, depth, seed, n_img, passes, kw, model):
         if model == "lpl":
             net.pair_step(v1, v2)
         elif model in ("burst", "fa", "burst_lin", "burst_plat", "burst_sym"):
-            net.step_sup(v1, eye[y[i]]); net.step_sup(v2, eye[y[i]])
+            net.step_sup(v1, eye[y[i]])
+            if views == 2:
+                net.step_sup(v2, eye[y[i]])
         else:
             net.step_bp(v1, eye[y[i]]); net.step_bp(v2, eye[y[i]])
     t_train = time.time() - t0
@@ -274,12 +276,13 @@ def main():
             k, v = it.split("="); kw[k] = v if k == "terms" else float(v)
         if "adapt" in kw:
             kw["adapt"] = bool(kw["adapt"])
-        tag = "_".join(f"{k}{v}" for k, v in sorted(kw.items()))
+        views = int(kw.pop("views", 2))
+        tag = "_".join(f"{k}{v}" for k, v in sorted(kw.items())) + ("_v1" if views == 1 else "")
         for m in a.models.split(","):
             for d in depths:
                 for s in seeds:
                     cached(f"f4loc_{a.task}_{m}_d{d}_n{a.n_img}_p{a.passes}" + (f"_{tag}" if tag else "") + f"_s{s}",
-                           lambda: local_run(a.task, d, s, a.n_img, a.passes, kw, m))
+                           lambda: local_run(a.task, d, s, a.n_img, a.passes, kw, m, views))
     elif a.fase == "alineamiento":
         for m in a.models.split(","):
             cached(f"f4align_{a.task}_{m}_d3_n{a.n_img}_p{a.passes}_s0", lambda: align_run(a.task, m, a.n_img, a.passes))
