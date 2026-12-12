@@ -332,11 +332,12 @@ def _media(v):
     return sum(v) / len(v) if v else None
 
 
-def entrada_bits(id_, grupo, que, reg: dict, rep: dict, fuente: str, nota: str = "") -> dict:
-    """Comparación semilla por semilla con tolerancia 0. reg y rep: {semilla: valor}."""
+def entrada_bits(id_, grupo, que, reg: dict, rep: dict, fuente: str, nota: str = "", faltan=None) -> dict:
+    """Comparación semilla por semilla con tolerancia 0. reg y rep: {semilla: valor}. `faltan`: semillas
+    sin medir (por defecto, las que valen None; una métrica que vale None en las dos se compara igual)."""
     sem = sorted(set(rep) & set(reg), key=str)
-    pend = [s for s in rep if rep[s] is None]
-    iguales = [s for s in sem if rep[s] is not None and rep[s] == reg[s]]
+    pend = faltan if faltan is not None else [s for s in rep if rep[s] is None]
+    iguales = [s for s in sem if s not in pend and rep[s] == reg[s]]
     regv = [reg[s] for s in sem]
     d = dict(id=id_, grupo=grupo, que=que, semillas=[str(s) for s in sem],
              registrado={str(s): reg[s] for s in sem}, reproducido={str(s): rep[s] for s in sem},
@@ -346,7 +347,8 @@ def entrada_bits(id_, grupo, que, reg: dict, rep: dict, fuente: str, nota: str =
     else:
         d["pasa"] = len(iguales) == len(sem)
         d["estado"] = "pasa" if d["pasa"] else "no pasa"
-        num = [s for s in sem if isinstance(reg[s], (int, float)) and isinstance(rep[s], (int, float))]
+        num = [s for s in sem if isinstance(reg[s], (int, float)) and isinstance(rep[s], (int, float))
+               and not isinstance(reg[s], bool)]
         if num:
             dif = [rep[s] - reg[s] for s in num]
             d["diferencia_max"] = max(dif, key=abs)
@@ -404,7 +406,8 @@ def comparar(modo: str) -> list:
                              {s: regs[s]["metricas"].get(k) for s in ss},
                              {s: (reps[s]["metricas"].get(k) if reps[s] else None) for s in ss},
                              f"results/estabilidad/{BAT_REG}/rapido/{t}/s<k>.json",
-                             nota="métrica principal" if k == principal else "")
+                             nota="métrica principal" if k == principal else "",
+                             faltan=[s for s in ss if reps[s] is None])
             if len(ss) == 1 and k == principal:      # en el rápido: la semilla contra las 5 registradas
                 todas = [registrado(f"results/estabilidad/{BAT_REG}/rapido/{t}/s{x}.json") for x in SEMILLAS]
                 e["registrado_5_semillas"] = dict(media=_media([x["metricas"][k] for x in todas]),
