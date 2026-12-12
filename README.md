@@ -483,19 +483,51 @@ se aprobaron el 2026-12-08 sobre la línea de base e4d47b2, en modo rápido y co
 
 ### 5.2 Regla de comparación
 
-`exp_estabilidad.py comparar` compara dos commits prueba por prueba. Para cada métrica calcula la
-diferencia pareada por semilla en el sentido de «peor» y la contrasta con el ruido, que es el
-desvío entre semillas de la línea de base A. Una prueba empeora si:
+`exp_estabilidad.py comparar` compara dos commits prueba por prueba, y `poda.py` usa la misma
+regla. Para cada métrica, A es la línea de base y B la variante. La regla es simétrica desde el
+2026-12-12 y se fijó en este documento antes de aplicarla. Una prueba empeora si se cumple (a), (b)
+o (c):
 
-- la caída media pareada supera k veces ese desvío, con un piso numérico para las pruebas
-  deterministas, cuyo ruido es 0; o
-- alguna semilla que en A pasa su piso de estabilidad en B no lo pasa.
+- **(a) Diferencia de medias.** La caída media pareada por semilla, en el sentido de «peor»,
+  supera k veces el desvío entre semillas de A, con un piso numérico para las pruebas
+  deterministas, cuyo ruido es 0.
+- **(b) Cruces de piso pareados por semilla.** Se cuentan, sobre las semillas medidas en A y en B,
+  las que quedan bajo su piso de estabilidad (`experiments/estabilidad_criterios.json`) en cada
+  una. Con b las semillas que pasan en A y cruzan en B, y c las que cruzan en A y pasan en B, hay
+  empeoramiento solo si b > c y la prueba de McNemar exacta sobre los b + c pares discordantes da
+  p < 0.05. La prueba es unilateral, porque la hipótesis tiene dirección: B cruza más que A. Su
+  valor es p = P(X ≥ b), con X ~ Binomial(b + c, 1/2).
+- **(c) Resuelve o no resuelve.** Lo mismo que (b) para las pruebas con un criterio binario de
+  resolución por semilla: «cruza» es «no resuelve».
+
+Consecuencias de la potencia de (b) y (c), calculadas antes de aplicar la regla:
+
+- Con 5 semillas, la regla solo marca 5 cruces contra 0 (p = 0.031); 4 contra 0 da 0.0625.
+- Con 20 semillas, marca, por ejemplo, 5 contra 0 (0.031) o 7 contra 1 (0.035), pero no 6 contra 1
+  (0.0625).
+- Un cruce aislado ya no basta: el colapso de una sola semilla tiene que verse en la media, por
+  (a).
 
 El ruido es el desvío de A y no el mayor de los dos desvíos: una semilla que colapsa en B inflaba
-su propio ruido y escondía el colapso. Hasta ceb9208 se usaba el mayor de los dos. La regla del
-piso por semilla se agregó al medir `juicio_falla`: la reversión de la semilla 0 pasaba de 1.3 a
-7.3 errores, sobre el piso de 6, y la caída media no superaba el desvío porque esa misma semilla
-inflaba el desvío de la ablación.
+su propio ruido y escondía el colapso. Hasta ceb9208 se usaba el mayor de los dos.
+
+**Regla anterior, hasta el 2026-12-11: asimétrica.** Empeoraba si alguna semilla que en A pasaba su
+piso no lo pasaba en B, aunque otra semilla cruzara en A y no en B. Se agregó al medir
+`juicio_falla`: la reversión de la semilla 0 pasaba de 1.3 a 7.3 errores, sobre el piso de 6. Con
+20 semillas en `en_curso`, A y B tienen un cruce cada una, en semillas distintas, y la regla marcaba
+empeoramiento. Es un defecto lógico: el resultado depende de qué semilla cruza y no de cuántas.
+
+**Re-aplicación**, con el procedimiento fijado antes de aplicarla:
+
+- Cada decisión de `results/poda/resumen.json` se vuelve a juzgar con la regla simétrica y los datos
+  guardados, y también el re-veredicto de `en_curso` y el default de dendritas de la etapa 2.
+- Se mantienen el atajo «sin uso» de `poda.py` (idéntico en las semillas 0 y 1) y el paso de 20
+  semillas en las pruebas de menos de medio minuto por semilla.
+- Dos excepciones: `eco`, que se verifica con todas las semillas, 20 en las pruebas cortas y 5 en
+  el resto; y todo mecanismo cuya decisión pase a «se borra», al que, antes de borrarlo, se le miden
+  todas las semillas de las pruebas «sin uso» o pendientes.
+- Cada cambio se aplica al código, con tests verdes y goldens regenerados, y queda en el registro
+  de resultados negativos con la causa «regla de piso asimétrica».
 
 ### 5.3 Repetición con 20 semillas en pruebas cortas
 
