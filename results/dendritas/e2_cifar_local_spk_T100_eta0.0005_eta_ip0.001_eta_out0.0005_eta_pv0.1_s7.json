@@ -1,0 +1,21 @@
+{
+ "data": "cifar_local",
+ "model": "spk",
+ "seed": 7,
+ "kw": {
+  "eta": 0.0005,
+  "eta_out": 0.0005,
+  "T": 100,
+  "eta_ip": 0.001,
+  "eta_pv": 0.1
+ },
+ "H": 784,
+ "synapses": 50176,
+ "probe": 0.2994,
+ "probe_noise": 0.2902,
+ "val_acc": 0.2898,
+ "dim": 9.90676808238811,
+ "spikes_per_inference": 5172.9064,
+ "rate_drift": 0.999685869277766,
+ "seconds": 220.7
+}
