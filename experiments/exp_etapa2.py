@@ -151,11 +151,17 @@ def main():
     ap.add_argument("--seeds", default="0-9")
     ap.add_argument("--kw", default="")
     ap.add_argument("--deriva", action="store_true")
+    ap.add_argument("--xor", action="store_true")
     a = ap.parse_args()
     lo, hi = (a.seeds.split("-") + [None])[:2]
     seeds = list(range(int(lo), int(hi) + 1)) if hi else [int(s) for s in a.seeds.split(",")]
     kw = _kw(a.kw)
     tag = "_".join(f"{k}{v}" for k, v in sorted(kw.items()))
+    if a.xor:
+        for m in a.models.split(","):
+            for s in seeds:
+                cached(f"e2xor_{m}_{tag}_s{s}", lambda: xor_run(m, s, kw))
+        return
     if a.deriva:
         for s in seeds:
             cached(f"e2deriva_{a.data}_{tag}_s{s}", lambda: deriva_run(a.data, s, kw))
@@ -166,6 +172,29 @@ def main():
         for s in seeds:
             cached(f"e2_{a.data}_{m}" + (f"_{t}" if t else "") + f"_s{s}", lambda: run(a.data, m, s, k))
 
+
+
+def xor_run(model, seed, kw, H_xor=4, n_it=50_000, reps=20):
+    """XOR con dos evaluaciones: la de criterios_etapa2.json (1 000 ejemplos, una presentación
+    cada uno) y la preinscrita en criterios_etapa2_xor.json (cada uno de los 4 patrones presentado
+    20 veces; se suman los eventos de salida por clase)."""
+    from bioelastic.dendritas import DendriticNet, Params
+    from exp_dendritas import OUT_PER_CLASS, task_sample
+    rng = np.random.default_rng(seed)
+    p = Params(**dict(dict(rate_in=0.3), **kw))
+    net = DendriticNet([4, H_xor, 2 * OUT_PER_CLASS], 2, p, seed=seed, reservoir=(model == "spk_res"))
+    for _ in range(n_it):
+        x, t = task_sample("par2", rng); net.step(x, t)
+    te = np.random.default_rng(10_000 + seed)
+    acc1 = float(np.mean([int(np.argmax(net.step(x, -1, learn=False) + 1e-3 * rng.random(2))) == t
+                          for x, t in (task_sample("par2", te) for _ in range(1000))]))
+    pats = [np.array([a, b, 1 - a, 1 - b], np.float32) for a in (0, 1) for b in (0, 1)]
+    ok = []
+    for x in pats:
+        tot = sum(net.step(x, -1, learn=False) for _ in range(reps))
+        ok.append(int(np.argmax(tot)) == int(x[0] + x[1]) % 2)
+    return dict(model=model, seed=seed, kw=kw, H=H_xor, n_it=n_it, acc_1presentacion=acc1,
+                acc_20presentaciones=float(np.mean(ok)), resuelto_20=bool(all(ok)))
 
 
 def resumen(data, kw_spk, kw_base):

@@ -1,0 +1,7 @@
+{
+ "fecha": "2026-12-12",
+ "motivo": "La evaluación de XOR de criterios_etapa2.json usa una sola presentación por ejemplo; con 20 neuronas de salida y T 100 la lectura es ruidosa (desvío entre semillas 12-15 puntos). Se agrega una medición menos ruidosa; la vieja se mantiene y se reporta junto a la nueva.",
+ "evaluacion_nueva": "cada uno de los 4 patrones presentado 20 veces, sumando los eventos de salida por clase; precisión sobre los 4 patrones y resuelto = 4 de 4",
+ "modelos": "spk (eta 2e-3, eta_out 2e-3, T 100, graded 3, gnorm 1), spk_res (las mismas constantes, oculta fija), spk sin meseta; 4 unidades, 50 000 ejemplos, semillas 0 a 9",
+ "criterio": "el mismo de la etapa 2: precisión de la regla completa > reservorio en 10 de 10 semillas (con la evaluación nueva; empates cuentan como no supera), e IC 95 % de la diferencia > 0"
+}
