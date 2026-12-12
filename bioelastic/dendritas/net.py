@@ -89,7 +89,8 @@ class _Net(C.Structure):
                 ("rng", C.c_uint64 * 2),
                 ("mask", C.POINTER(C.POINTER(C.c_uint8))),
                 ("cout_ptr", C.POINTER(C.POINTER(C.c_int))), ("cout_idx", C.POINTER(C.POINTER(C.c_int))),
-                ("cin_ptr", C.POINTER(C.POINTER(C.c_int))), ("cin_idx", C.POINTER(C.POINTER(C.c_int)))]
+                ("cin_ptr", C.POINTER(C.POINTER(C.c_int))), ("cin_idx", C.POINTER(C.POINTER(C.c_int))),
+                ("plin", C.c_int)]
 
 
 @dataclass
@@ -129,6 +130,7 @@ class Params:
                                 # en XOR no empeora con la regla simétrica de README 5.2)
     gnorm: int = 1              # 1: apical normalizado por su desvío propio (junto con la meseta)
     eta_v: float = 1e-3
+    plin: int = 0               # 1: meseta lineal recortada p = clip(pb + alpha h z) (H3c)
     pop: int = 1                # neuronas por unidad (ensamble)
     noise: float = 0.0          # ruido de membrana por ms (desvío), independiente por neurona
 
@@ -214,6 +216,7 @@ class DendriticNet:
         s.graded = int(p.graded); s.gnorm = int(p.gnorm); s.eta_v = p.eta_v
         s.avar = P("av", self.avar)
         s.learn_from = self.L if reservoir else plastic_from
+        s.plin = int(p.plin)
         if self.conn is not None:
             L = self.L
             U8 = C.POINTER(C.c_uint8); IP = C.POINTER(C.c_int)

@@ -25,7 +25,7 @@ def test_mismo_struct():
 
 GRID = [dict(), dict(stp=0), dict(graded=4), dict(graded=3, gnorm=1), dict(gnorm=1, stp=0),
         dict(pop=3, noise=0.05), dict(pop=2, noise=0.1, graded=2, gnorm=1, stp=0),
-        dict(lam=0.05), dict(pop=2, noise=0.02, lam=0.05),
+        dict(lam=0.05), dict(pop=2, noise=0.02, lam=0.05), dict(plin=1, pb=0.5, alpha=0.25, graded=3, gnorm=1),
         dict(e_max=0.0, g_soma=0.0), dict(T=7, eta_s=1e-2, eta_a=1e-2)]
 
 
