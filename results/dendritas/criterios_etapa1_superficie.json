@@ -1,0 +1,18 @@
+{
+ "fecha": "2026-12-12",
+ "objetivo": "Criterio de salida de la etapa 1: el default de la neurona no está en un punto aislado.",
+ "default": {
+  "eta": 0.0005,
+  "eta_out": 0.0005,
+  "T": 100,
+  "graded": 3,
+  "gnorm": 1,
+  "eta_ip": 0.001,
+  "eta_pv": 0.1
+ },
+ "datos": "Fashion, una pasada, 300 ocultas (protocolo de criterios_etapa2.json), contra el reservorio del mismo tamaño con las mismas constantes (el reservorio sólo depende de T entre estos parámetros: se mide en T 50 y 200).",
+ "puntos": "superficie eta (1.25e-4, 2.5e-4, 5e-4, 1e-3, 2e-3) x alpha (0.5, 1, 2); cortes de una dimensión: T (50, 200), eta_s y eta_a (x0.1, x0.5, x2, x10), eta_ip y eta_pv (x0.25, x0.5, x2, x4). Los puntos x0.5 y x2 de cada parámetro con 5 semillas (0 a 4); el resto con 3 (0 a 2).",
+ "criterio_por_punto": "cumple si la sonda supera al reservorio en todas las semillas del punto con IC 95 % de la diferencia > 0, y la razón de tasas está en [0.9, 1.1] en todas las semillas.",
+ "criterio_de_salida": "la región donde cumplen a la vez los dos criterios abarca al menos de x0.5 a x2 en cada parámetro (eta, alpha, T, eta_s, eta_a, eta_ip, eta_pv). Si es más angosta, la etapa 1 queda abierta con esa causa.",
+ "reporte": "superficie completa, sin elegir un óptimo"
+}

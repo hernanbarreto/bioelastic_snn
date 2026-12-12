@@ -154,6 +154,7 @@ def main():
     ap.add_argument("--xor", action="store_true")
     ap.add_argument("--latencia", action="store_true")
     ap.add_argument("--par", default="", help="nb,H,iteraciones")
+    ap.add_argument("--superficie", default="", help="0 o 1 (mitad de los puntos)")
     a = ap.parse_args()
     lo, hi = (a.seeds.split("-") + [None])[:2]
     seeds = list(range(int(lo), int(hi) + 1)) if hi else [int(s) for s in a.seeds.split(",")]
@@ -162,6 +163,19 @@ def main():
     if a.latencia:
         for s in seeds:
             cached(f"e2lat_{a.data}_{tag}_s{s}", lambda: latencia_run(a.data, s, kw))
+        return
+    if a.superficie:
+        pts = superficie_puntos()
+        mitad = int(a.superficie)                   # 0 o 1: reparte los puntos entre dos procesos
+        for idx, (kw, ss, m) in enumerate(pts):
+            for s in ss:
+                if (idx + s) % 2 != mitad:
+                    continue
+                kw_ = dict(kw)
+                if kw_.get("eta") == 5e-4 and list(kw_) == list(SUP_DEFAULT):
+                    pass
+                t = "_".join(f"{k}{v}" for k, v in sorted(_kw(",".join(f"{k}={v}" for k, v in kw_.items())).items()))
+                cached(f"e2_fashion_{m}_{t}_s{s}", lambda: run("fashion", m, s, _kw(",".join(f"{k}={v}" for k, v in kw_.items()))))
         return
     if a.par:
         nb, Hp, it = (int(v) for v in a.par.split(","))
@@ -276,6 +290,37 @@ def par_run(model, seed, kw, nb=3, H_par=4, n_it=50_000, reps=20):
         ok.append(int(np.argmax(tot)) == int(b.sum()) % 2)
     return dict(model=model, seed=seed, kw=kw, nb=nb, H=H_par, n_it=n_it, reps=reps,
                 acc=float(np.mean(ok)), resuelto=bool(all(ok)))
+
+
+# Superficie de sensibilidad de la etapa 1 (criterios en criterios_etapa1_superficie.json)
+SUP_DEFAULT = dict(eta=5e-4, eta_out=5e-4, T=100, graded=3, gnorm=1, eta_ip=1e-3, eta_pv=0.1)
+
+
+def superficie_puntos():
+    """(kw, semillas, modelo) de cada punto. Los puntos x0.5 y x2 de cada parámetro van con 5
+    semillas; el resto, con 3."""
+    pts = []
+    def add(kw, n, model="spk"):
+        pts.append((dict(SUP_DEFAULT, **kw), list(range(n)), model))
+    for eta in (1.25e-4, 2.5e-4, 5e-4, 1e-3, 2e-3):
+        for alpha in (0.5, 1.0, 2.0):
+            borde = (alpha == 1.0 and eta in (2.5e-4, 1e-3)) or (eta == 5e-4 and alpha in (0.5, 2.0))
+            if eta == 5e-4 and alpha == 1.0:
+                add({}, 5)
+            else:
+                kw = {"eta": eta}
+                if alpha != 1.0:
+                    kw["alpha"] = alpha
+                add(kw, 5 if borde else 3)
+    for T in (50, 200):
+        add({"T": T}, 5); add({"T": T}, 5, "spk_res")
+    for k, base in (("eta_s", 1e-3), ("eta_a", 1e-3), ("eta_ip", 1e-3), ("eta_pv", 0.1)):
+        lejos = (0.1, 10.0) if k in ("eta_s", "eta_a") else (0.25, 4.0)
+        for f in (0.5, 2.0):
+            add({k: float(f"{base * f:.6g}")}, 5)
+        for f in lejos:
+            add({k: float(f"{base * f:.6g}")}, 3)
+    return pts
 
 
 def resumen(data, kw_spk, kw_base):
