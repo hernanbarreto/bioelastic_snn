@@ -528,6 +528,11 @@ empeoramiento. Es un defecto lógico: el resultado depende de qué semilla cruza
   todas las semillas de las pruebas «sin uso» o pendientes.
 - Cada cambio se aplica al código, con tests verdes y goldens regenerados, y queda en el registro
   de resultados negativos con la causa «regla de piso asimétrica».
+- Agregado el 2026-12-12, antes de medirla: si un mecanismo pasa a «se borra», también entra la
+  prueba de su razón de ser cuando la batería no la tiene (paso 1 de `poda.py`). Para `back`, es la
+  relación inversa que no se observó (`test_inverse_relation_is_inferred_only_with_the_bidirectional_map`):
+  20 semillas, acierto con cadenas de 5 y de 9, con y sin el mecanismo, y la misma regla, con
+  «resuelve» si el acierto es de al menos 0.95.
 
 ### 5.3 Repetición con 20 semillas en pruebas cortas
 
