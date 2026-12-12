@@ -1,0 +1,11 @@
+{
+ "fecha": "2026-12-12",
+ "hipotesis": "La configuración más simple, regla de ráfagas binaria sin meseta ni ganancia normalizada, con compensación homeostática 10 veces más rápida (eta_ip 1e-3, eta_pv 0.1, default actual), cumple la etapa 2 en XOR, MNIST, Fashion y CIFAR-10 en grises con conectividad local.",
+ "motivo": "Regla de no agregar complejidad: con la compensación rápida, la regla sin meseta da 93.40 en MNIST y 81.05 en Fashion, por encima del reservorio, y resolvía XOR en 9 de 10.",
+ "candidato": "spk con eta 5e-4, eta_out 5e-4, T 100, eta_ip 1e-3, eta_pv 0.1 (XOR: eta 2e-3, eta_out 2e-3)",
+ "control": "reservorio del mismo tamaño con las mismas constantes (spk_res)",
+ "variante_2": "la misma con gnorm 1, si gnorma sola supera al reservorio en MNIST y Fashion en 10 de 10",
+ "criterio": "etapa 2 (criterios_etapa2.json): sonda > reservorio en 10 de 10 con IC 95 % de la diferencia > 0; en XOR, precisión con 20 presentaciones por patrón (criterios_etapa2_xor.json), > reservorio en 10 de 10 (los empates no cuentan como superar) e IC > 0. Estabilidad (criterios_etapa2_estabilidad.json): razón de tasas en [0.9, 1.1] en 10 de 10 en MNIST y Fashion; se reporta también en CIFAR. Costo: spikes por inferencia del candidato como referencia (es la base).",
+ "semillas": "0 a 9",
+ "nota": "Las corridas del candidato en MNIST y Fashion con 10 semillas ya existen (medidas como 'sin meseta' de la variante con meseta, antes de esta preinscripción). Se reportan como tales; el control de reservorio con las mismas constantes se mide ahora."
+}
