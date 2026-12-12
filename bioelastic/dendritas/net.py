@@ -124,8 +124,10 @@ class Params:
     y0: float = 0.5             # escala inicial de Y
     bias0: float = 0.06
     stp: int = 1                # 1: STD adelante / STF atrás (demultiplexado); 0: sin STP
-    graded: int = 0             # 0: ráfaga sí/no; K: meseta graduada con hasta K spikes extra
-    gnorm: int = 0              # 1: apical normalizado por su desvío propio
+    graded: int = 3             # 0: ráfaga sí/no; K: meseta graduada con hasta K spikes extra (por defecto
+                                # K 3 desde la etapa 2: MNIST +0.8 y Fashion +1.9 sobre sin meseta en 10 de 10;
+                                # en XOR no empeora con la regla simétrica de README 5.2)
+    gnorm: int = 1              # 1: apical normalizado por su desvío propio (junto con la meseta)
     eta_v: float = 1e-3
     pop: int = 1                # neuronas por unidad (ensamble)
     noise: float = 0.0          # ruido de membrana por ms (desvío), independiente por neurona

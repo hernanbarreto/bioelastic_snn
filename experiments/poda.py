@@ -18,10 +18,10 @@ Procedimiento (fijado antes de medir):
      semilla contra el desvío entre semillas de main; hasta ceb9208, el mayor de los dos desvíos).
      Cuentan la métrica principal y las que tienen piso en `estabilidad_criterios.json` para esa
      prueba (las completas sin piso propio toman el de su par rápido, `PISO_DE`).
-     También empeora una prueba si alguna semilla que con main pasa su piso de estabilidad
-     (`estabilidad_criterios.json`) deja de pasarlo (agregado tras juicio_falla: la reversión de
-     la semilla 0 pasa de 1.3 a 7.3 errores, sobre el piso de 6, y la caída media no superaba el
-     desvío porque esa misma semilla infla el desvío de la ablación).
+     También empeora una prueba si sin el mecanismo hay más semillas bajo su piso de estabilidad
+     (`estabilidad_criterios.json`) que con él y la McNemar exacta unilateral sobre los pares
+     discordantes da p < 0.05 (regla simétrica, README 5.2, desde el 2026-12-12; hasta entonces
+     bastaba una semilla que pasara con main y cruzara sin el mecanismo).
   5. Antes de borrar: si la prueba cambia con el parche y cuesta menos de medio minuto por semilla,
      la misma regla con 20 semillas (0-19).
   4. Si alguna prueba empeora más que su ruido, el mecanismo se queda (y se deja de medir: la
@@ -355,11 +355,13 @@ def _juzgar(X, base_et, et, modo, prueba, sem) -> dict:
     filas = X.comparar(dict(pruebas=[fa]), dict(pruebas=[fb]), crit={prueba: crit})
     cuentan = _cuentan(X, prueba, modo)
     dec = [dict(metrica=f["metrica"], a=f["a"], b=f["b"], caida=f["caida"], ruido=f["ruido"], empeoro=f["empeoro"],
-                mejoro=f["mejoro"], cruza_piso=f.get("cruza_piso", [])) for f in filas if f["metrica"] in cuentan]
+                mejoro=f["mejoro"], cruza_piso=f.get("cruza_piso", []), cruces=f.get("cruces", {}),
+                por_media=f.get("por_media"), por_cruces=f.get("por_cruces"))
+           for f in filas if f["metrica"] in cuentan]
     otras = [dict(metrica=f["metrica"], a=f["a"], b=f["b"], caida=f["caida"], ruido=f["ruido"])
              for f in filas if f["metrica"] not in cuentan and (f["empeoro"] or f["mejoro"])]
     cruza = [dict(metrica=d["metrica"], semillas=d["cruza_piso"]) for d in dec if d["cruza_piso"]]
-    peor = any(d["empeoro"] for d in dec) or bool(cruza)
+    peor = any(d["empeoro"] for d in dec)          # regla simétrica (README 5.2): un cruce suelto no basta
     return dict(estado="empeora" if peor else "no_empeora", semillas=len(sem), decide=dec, cruza_piso=cruza,
                 otras_marcadas=otras)
 

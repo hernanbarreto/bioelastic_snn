@@ -574,9 +574,11 @@ def test_with_judge_available_input_credit_names_the_misperceived_slot():
 def test_emit_after_speak_is_credited_to_the_knowledge_that_spoke():
     """EMITIR justo después de HABLAR responde con lo que dijo el conocimiento: un error se
     corrige en ese conocimiento como si hubiera sido DECIR. Sin ese crédito (la versión
-    anterior), un control que responde por ese camino deja el conocimiento sin corregir."""
+    anterior), un control que responde por ese camino deja el conocimiento sin corregir. (Sin el
+    juicio: con el control fijado a mano en ese camino y el juicio disponible, la franja del juicio
+    se lleva el error desde que se borró la regla "en_curso" en la poda.)"""
     def run(emit_credit):
-        net = Thinker(8, seed=0, emit_credit=emit_credit)    # la red completa (con el juicio: regla "en_curso")
+        net = Thinker(8, seed=0, emit_credit=emit_credit, judge=False)
         net.Wc[SPEAK, net.o_last + 0] = 50.0                   # al empezar: HABLAR
         net.Wc[EMIT, net.o_last + 1 + SPEAK] = 50.0           # después de HABLAR: EMITIR
         for _ in range(12):

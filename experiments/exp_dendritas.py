@@ -33,6 +33,8 @@ sys.path.insert(0, str(ROOT / "experiments"))
 OUT = ROOT / "results" / "dendritas"
 
 N_TRAIN, N_PROBE = 55_000, 5_000
+SIN_MESETA = dict(graded=0, gnorm=0)   # default histórico de Params (antes de la etapa 2): los protocolos
+                                       # registrados se miden con él salvo que el kw diga otra cosa
 
 
 def cached(name: str, fn):
@@ -165,7 +167,7 @@ def build(model, depth, H, seed, kw, n_in=784, classes=10):
     from bioelastic.dendritas import DendriticNet, Params
     from bioelastic.dendritas.rate import RateNet
     if model.startswith("spk"):
-        p = Params(**{k: v for k, v in kw.items()})
+        p = Params(**dict(SIN_MESETA, **kw))
         hid = [H * depth] if model == "spk_wide" else [H] * depth
         return DendriticNet([n_in] + hid + [classes * OUT_PER_CLASS], classes, p, seed=seed,
                             reservoir=model != "spk")
@@ -284,7 +286,7 @@ def parity_run(model, nb, depth, H, seed, n_it, kw):
     curve = []
     if model.startswith("spk"):
         kw = dict(dict(rate_in=0.3, T=100), **kw)
-        p = Params(**kw)
+        p = Params(**dict(SIN_MESETA, **kw))
         hid = [H * depth] if model == "spk_wide" else [H] * depth
         net = DendriticNet([2 * nb] + hid + [2 * OUT_PER_CLASS], 2, p, seed=seed,
                            reservoir=model != "spk")
@@ -341,7 +343,7 @@ def task_run(task, model, depth, H, seed, n_it, kw, n_eval=1000):
     n_in = len(task_sample(task, np.random.default_rng(0))[0])
     if model.startswith("spk"):
         kw = dict(dict(rate_in=0.3), **kw)
-        p = Params(**kw)
+        p = Params(**dict(SIN_MESETA, **kw))
         hid = [H * depth] if model == "spk_wide" else [H] * depth
         net = DendriticNet([n_in] + hid + [2 * OUT_PER_CLASS], 2, p, seed=seed,
                            reservoir=model != "spk")

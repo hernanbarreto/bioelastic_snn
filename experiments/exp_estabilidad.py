@@ -805,14 +805,41 @@ def informe_cmd(a) -> int:
 
 
 # ====================================================================== comparar dos commits
+ALFA = 0.05                         # nivel de la McNemar exacta unilateral de los cruces (README 5.2)
+
+
+def mcnemar_unilateral(b: int, c: int) -> float:
+    """p de la McNemar exacta unilateral: P(X >= b) con X ~ Binomial(b + c, 1/2). b = pares que pasan
+    en A y cruzan en B; c = los que cruzan en A y pasan en B. Sin pares discordantes, 1."""
+    n = b + c
+    if n == 0:
+        return 1.0
+    return float(sum(math.comb(n, k) for k in range(b, n + 1)) / 2 ** n)
+
+
+def cruces_pareados(va: list, vb: list, falla) -> dict:
+    """Cruces de un piso (o «no resuelve») pareados por semilla: cuántas semillas fallan en A y en B,
+    los pares discordantes y si B empeora (más cruces que A y McNemar unilateral p < ALFA)."""
+    fa = [bool(falla(x)) for x in va]
+    fb = [bool(falla(x)) for x in vb]
+    b = sum(1 for x, y in zip(fa, fb) if not x and y)
+    c = sum(1 for x, y in zip(fa, fb) if x and not y)
+    p = mcnemar_unilateral(b, c)
+    return dict(en_a=sum(fa), en_b=sum(fb), b=b, c=c, p=p, empeora=b > c and p < ALFA)
+
+
 def comparar(inf_a: dict, inf_b: dict, k: float = 1.0, piso: float = 1e-6, crit: dict | None = None) -> list:
     """Para cada prueba y métrica común: diferencia pareada por semilla (b - a, en el sentido de
     «peor») y ruido entre semillas = el desvío de A, la referencia (no el mayor de los dos: una
     semilla que colapsa en B inflaba su propio ruido y escondía el colapso; poda, emit_credit).
-    Empeoró si la caída media pasa k veces el ruido (y un piso numérico, para las pruebas
-    deterministas, cuyo ruido es 0), o si alguna semilla que en A pasa su piso de estabilidad
-    (`crit`: los criterios del modo, {prueba: {"piso": {métrica: valor}}}) en B no lo pasa
-    (`cruza_piso`). También marca el deterioro de las ventanas y el costo (más del doble)."""
+    Regla simétrica (README 5.2). Empeoró si (a) la caída media pasa k veces el ruido (y un piso
+    numérico, para las pruebas deterministas, cuyo ruido es 0), o (b) las semillas bajo su piso
+    de estabilidad (`crit`: {prueba: {"piso": {métrica: valor}}}) son más en B que en A y la
+    McNemar exacta unilateral sobre los pares discordantes da p < ALFA (`cruces_pareados`), o (c)
+    lo mismo con el criterio binario de resolución (`crit`: {prueba: {"resuelto": {métrica: umbral}}},
+    resuelve si la métrica es >= umbral, o <= si menos es mejor). `cruza_piso`: las semillas que
+    pasan en A y cruzan en B (informativo). También marca el deterioro de las ventanas y el costo
+    (más del doble)."""
     crit = crit or {}
     A = {f["id"]: f for f in inf_a["pruebas"]}
     out = []
@@ -834,14 +861,24 @@ def comparar(inf_a: dict, inf_b: dict, k: float = 1.0, piso: float = 1e-6, crit:
                 caida = signo * (da["media"] - db["media"])
             ruido = da["desvio"] or 0.0
             umbral = max(k * ruido, piso * max(1.0, abs(da["media"])))
-            cruza = []
-            pm = crit.get(fb["id"], {}).get("piso", {}).get(met)
-            if pm is not None:
-                falla = (lambda v: v is None or v > pm) if db["menor_es_mejor"] else (lambda v: v is None or v < pm)
-                cruza = [s for s in comunes if not falla(da["por_semilla"][s]) and falla(db["por_semilla"][s])]
+            cr = crit.get(fb["id"], {})
+            pisos, cruza = {}, []
+            for clave in ("piso", "resuelto"):
+                u = cr.get(clave, {}).get(met)
+                if u is None:
+                    continue
+                falla = (lambda v, u=u: v is None or v > u) if db["menor_es_mejor"] else (lambda v, u=u: v is None or v < u)
+                pc = cruces_pareados([da["por_semilla"][s] for s in comunes], [db["por_semilla"][s] for s in comunes], falla)
+                pisos[clave] = pc
+                if clave == "piso":
+                    cruza = [s for s in comunes if not falla(da["por_semilla"][s]) and falla(db["por_semilla"][s])]
+            por_media = caida > umbral
+            por_cruces = any(pc["empeora"] for pc in pisos.values())
             out.append(dict(prueba=fb["id"], metrica=met, principal=met == fb["principal"], a=da["media"],
                             b=db["media"], caida=caida, ruido=ruido, semillas=len(comunes), cruza_piso=cruza,
-                            empeoro=caida > umbral or bool(cruza), mejoro=-caida > umbral and not cruza))
+                            cruces=pisos, por_media=por_media, por_cruces=por_cruces,
+                            empeoro=por_media or por_cruces,
+                            mejoro=-caida > umbral and not any(pc["en_b"] > pc["en_a"] for pc in pisos.values())))
         va, vb = fa.get("ventanas") or {}, fb.get("ventanas") or {}
         if va.get("deterioro_max") is not None and vb.get("deterioro_max") is not None:
             ruido = max(abs(x) for x in list(va["deterioro"].values()) + [1e-9] if x is not None)

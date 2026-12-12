@@ -113,7 +113,7 @@ anterior.
 
 | Etapa | Objetivo | Criterio de salida | Estado |
 |---|---|---|---|
-| 0. Referencia reproducible | Congelar el estado y etiquetarlo; separar línea de base, prototipos y arquitectura objetivo; documentar datos, preprocesamiento, semillas, hiperparámetros, hardware, métricas y tiempos | Los resultados principales se reproducen desde cero y se comparan contra una referencia inmutable | Medida. Referencia: 265ff0f, rama `referencia-2026-12-11`; `experiments/reproducir.py`, ver [10.5](#105-reproducción-de-la-referencia-etapa-0). Modo rápido: 67 de 69 comparaciones pasan, con 26 min de CPU; modo completo: 128 de 131, con 182 min. Los 3 desvíos están en el registro con su causa: `thinker_bateria` en las semillas 2 y 4, por el borrado de `en_curso`, ya restaurado, y la precisión de salida de Fashion en spikes con una capa, por el cambio de motor |
+| 0. Referencia reproducible | Congelar el estado y etiquetarlo; separar línea de base, prototipos y arquitectura objetivo; documentar datos, preprocesamiento, semillas, hiperparámetros, hardware, métricas y tiempos | Los resultados principales se reproducen desde cero y se comparan contra una referencia inmutable | Medida. Referencia: 265ff0f, rama `referencia-2026-12-11`; `experiments/reproducir.py`, ver [10.5](#105-reproducción-de-la-referencia-etapa-0). Modo rápido: 67 de 69 comparaciones pasan, con 26 min de CPU; modo completo: 128 de 131, con 182 min. Los 3 desvíos están en el registro con su causa: `thinker_bateria` en las semillas 2 y 4, por el borrado de `en_curso`, restaurado y vuelto a borrar con la regla simétrica de 5.2, y la precisión de salida de Fashion en spikes con una capa, por el cambio de motor |
 | 1. Neurona | Validar la dinámica basal y apical, spikes y ráfagas, plasticidad basal, modulación SST y PV y señal apical de enseñanza; estabilidad, sensibilidad a hiperparámetros y ablaciones | Aprendizaje estable y reproducible, no solo dinámica plausible | Parcial: dinámica y signo de la plasticidad verificados por test; falta la sensibilidad sistemática a hiperparámetros |
 | 2. Una capa | Representaciones útiles sin supervisión global, contra un reservorio aleatorio y contra Hebb convencional, en XOR, MNIST, Fashion-MNIST y CIFAR-10 en grises | Superar al reservorio del mismo tamaño en todas las semillas, con 10 semillas e intervalos de confianza en los resultados importantes | **Cumplido en MNIST, Fashion y CIFAR gris local, con estabilidad en MNIST y Fashion (compensación 10 veces más rápida, razón de tasas 0.99–1.014 en 10 de 10); no cumplido en XOR.** Sin gradiente global; con enseñanza supervisada en la salida transportada localmente. Con meseta graduada K 3 y ganancia apical normalizada, una capa en spikes supera al reservorio del mismo tamaño en 10 de 10 semillas: MNIST +3.2 (IC 95 % [2.9, 3.5]), Fashion +2.2 ([2.0, 2.4]), CIFAR gris local +4.0 ([3.7, 4.3]), con 1.6, 1.8 y 1.5 veces los spikes de la regla sin meseta. Pendiente: en MNIST y Fashion la tasa media sube 21–33 % a lo largo del flujo. LPL con una capa empata con el azar en CIFAR gris |
 | 3. Crédito entre capas | Transmisión del crédito por capa, conservación de información, estabilidad dimensional y escalabilidad, con bp, fa, reservorio y la regla con y sin componente predictivo como controles | Tres capas superan al reservorio de tres capas y la señal de aprendizaje sigue informativa hasta la capa inferior | No cumplido: crédito en spikes de 0.006 a 0.07 contra un umbral cercano a 0.6; LPL colapsa con conectividad completa y con conectividad local |
@@ -483,19 +483,60 @@ se aprobaron el 2026-12-08 sobre la línea de base e4d47b2, en modo rápido y co
 
 ### 5.2 Regla de comparación
 
-`exp_estabilidad.py comparar` compara dos commits prueba por prueba. Para cada métrica calcula la
-diferencia pareada por semilla en el sentido de «peor» y la contrasta con el ruido, que es el
-desvío entre semillas de la línea de base A. Una prueba empeora si:
+`exp_estabilidad.py comparar` compara dos commits prueba por prueba, y `poda.py` usa la misma
+regla. Para cada métrica, A es la línea de base y B la variante. La regla es simétrica desde el
+2026-12-12 y se fijó en este documento antes de aplicarla. Una prueba empeora si se cumple (a), (b)
+o (c):
 
-- la caída media pareada supera k veces ese desvío, con un piso numérico para las pruebas
-  deterministas, cuyo ruido es 0; o
-- alguna semilla que en A pasa su piso de estabilidad en B no lo pasa.
+- **(a) Diferencia de medias.** La caída media pareada por semilla, en el sentido de «peor»,
+  supera k veces el desvío entre semillas de A, con un piso numérico para las pruebas
+  deterministas, cuyo ruido es 0.
+- **(b) Cruces de piso pareados por semilla.** Se cuentan, sobre las semillas medidas en A y en B,
+  las que quedan bajo su piso de estabilidad (`experiments/estabilidad_criterios.json`) en cada
+  una. Con b las semillas que pasan en A y cruzan en B, y c las que cruzan en A y pasan en B, hay
+  empeoramiento solo si b > c y la prueba de McNemar exacta sobre los b + c pares discordantes da
+  p < 0.05. La prueba es unilateral, porque la hipótesis tiene dirección: B cruza más que A. Su
+  valor es p = P(X ≥ b), con X ~ Binomial(b + c, 1/2).
+- **(c) Resuelve o no resuelve.** Lo mismo que (b) para las pruebas con un criterio binario de
+  resolución por semilla: «cruza» es «no resuelve».
+
+Consecuencias de la potencia de (b) y (c), calculadas antes de aplicar la regla:
+
+- Con 5 semillas, la regla solo marca 5 cruces contra 0 (p = 0.031); 4 contra 0 da 0.0625.
+- Con 20 semillas, marca, por ejemplo, 5 contra 0 (0.031) o 7 contra 1 (0.035), pero no 6 contra 1
+  (0.0625).
+- Un cruce aislado ya no basta: el colapso de una sola semilla tiene que verse en la media, por
+  (a).
 
 El ruido es el desvío de A y no el mayor de los dos desvíos: una semilla que colapsa en B inflaba
-su propio ruido y escondía el colapso. Hasta ceb9208 se usaba el mayor de los dos. La regla del
-piso por semilla se agregó al medir `juicio_falla`: la reversión de la semilla 0 pasaba de 1.3 a
-7.3 errores, sobre el piso de 6, y la caída media no superaba el desvío porque esa misma semilla
-inflaba el desvío de la ablación.
+su propio ruido y escondía el colapso. Hasta ceb9208 se usaba el mayor de los dos.
+
+**Regla anterior, hasta el 2026-12-11: asimétrica.** Empeoraba si alguna semilla que en A pasaba su
+piso no lo pasaba en B, aunque otra semilla cruzara en A y no en B. Se agregó al medir
+`juicio_falla`: la reversión de la semilla 0 pasaba de 1.3 a 7.3 errores, sobre el piso de 6. Con
+20 semillas en `en_curso`, A y B tienen un cruce cada una, en semillas distintas, y la regla marcaba
+empeoramiento. Es un defecto lógico: el resultado depende de qué semilla cruza y no de cuántas.
+
+**Re-aplicación**, con el procedimiento fijado antes de aplicarla:
+
+- Cada decisión de `results/poda/resumen.json` se vuelve a juzgar con la regla simétrica y los datos
+  guardados, y también el re-veredicto de `en_curso` y el default de dendritas de la etapa 2.
+- Se mantienen el atajo «sin uso» de `poda.py` (idéntico en las semillas 0 y 1) y el paso de 20
+  semillas en las pruebas de menos de medio minuto por semilla.
+- Dos excepciones: `eco`, que se verifica con todas las semillas, 20 en las pruebas cortas y 5 en
+  el resto; y todo mecanismo cuya decisión pase a «se borra», al que, antes de borrarlo, se le miden
+  todas las semillas de las pruebas «sin uso» o pendientes.
+- Cada cambio se aplica al código, con tests verdes y goldens regenerados, y queda en el registro
+  de resultados negativos con la causa «regla de piso asimétrica».
+- Agregado el 2026-12-12, antes de medirla: si un mecanismo pasa a «se borra», también entra la
+  prueba de su razón de ser cuando la batería no la tiene (paso 1 de `poda.py`). Para `back`, es la
+  relación inversa que no se observó (`test_inverse_relation_is_inferred_only_with_the_bidirectional_map`):
+  20 semillas, acierto con cadenas de 5 y de 9, con y sin el mecanismo, y la misma regla, con
+  «resuelve» si el acierto es de al menos 0.95.
+- Agregado el 2026-12-12, antes de medirlo: como main cambió la homeostasis por defecto (eta_ip
+  1e-3, eta_pv 0.1) después de la medición de XOR, el default de la meseta se juzga también con
+  XOR medido de nuevo con el código vigente: 10 semillas, meseta K 3 + gnorm contra sin meseta,
+  la evaluación de 20 presentaciones y la de una, y la misma regla.
 
 ### 5.3 Repetición con 20 semillas en pruebas cortas
 
@@ -1062,8 +1103,8 @@ resumen en `results/poda/resumen.json`.
 
 | Mecanismo | Decisión | Qué sostiene, medido al apagarlo |
 |---|---|---|
-| Regla de crédito `eco` | borrada | nada en las semillas 0 y 1, las únicas medidas; el atajo «sin uso» del paso 2 de `poda.py` no se volvió a verificar con más semillas |
-| Regla de crédito `en_curso` | borrada y después restaurada | re-veredicto con 20 semillas: sin la regla, la reversión de la semilla 17 pasa de 4.0 a 8.0 errores, sobre el piso de 6 (ver el [registro](#7-registro-de-resultados-negativos)) |
+| Regla de crédito `eco` | borrada | nada: verificada con todas las semillas en la re-aplicación de la regla simétrica (20 en `thinker_bateria` y `mini_scan`, 5 en el resto), idéntico bit a bit en las 60 condiciones |
+| Regla de crédito `en_curso` | borrada, restaurada y vuelta a borrar | con 20 semillas cambia 7 de 20 semillas de `thinker_bateria`, sin empeorar la media; la reversión tiene un cruce de piso en cada variante (p 0.75). La restauración se debió a la regla de piso asimétrica (ver [5.2](#52-regla-de-comparación) y el [registro](#7-registro-de-resultados-negativos)) |
 | Compuerta `gate` | borrada | apagada no hacía nada; encendida rompe la transitiva de 7, de 0.978 a 0.436; se borró sin cambiar un bit de la red por defecto |
 | `juicio_falla`, `horizonte`, `sustituir`, `seguir` y `cerrar` | se quedan | ver [tareas de elección](#6111-estabilización-de-la-línea-de-base) |
 | Repaso al observar | se queda | sin_etiquetas, de 0.719 a 0.628 |
@@ -1075,7 +1116,7 @@ resumen en `results/poda/resumen.json`.
 | Mantenimiento por dependencias | se queda | matriz inverso: una semilla, 0.945, bajo el piso |
 | Equipartición | se queda | L3, de 0.777 a 0.351 |
 | Orquesta | se queda | transitiva_7, de 0.978 a 0.949 |
-| `back` | se queda | P1, s0, de 0.641 a 0.162 |
+| `back` | se queda | por su razón de ser, fuera de la batería: la relación inversa no observada, resuelta en 20 de 20 semillas con el mecanismo y en 0 de 20 sin él. En la batería, con la regla simétrica, nada empeora: P1 en la semilla 0, de 0.641 a 0.162, es un cruce contra ninguno y la caída media, 0.09, queda dentro del ruido, 0.20 |
 | Árbitro | sin un único valor | depth2 sin árbitro pierde en la suma, de 0.954 a 0.943, y c2 con árbitro pierde en chainF, de 0.774 a 0.687. Al final de la cola se miden dos variantes de un único default: árbitro que aprende también en el repaso, y combinación en log-probabilidades |
 | `evidence_min` y `credit_target` | pendientes | no empeoran la suma N=1; se decide con N=2 |
 | `prev_io` | pendiente | por la regla se borraría, pero P1 baja en 4 de 5 semillas; se vuelve a medir con P1 de 10 semillas y la reversión de 20 |
@@ -1252,6 +1293,14 @@ Código en `experiments/exp_dendritas4.py` y `LPLNet` en `bioelastic/dendritas/r
   reservorio 0.775 (5 de 10), sin meseta 0.975 (9 de 10); diferencia con el reservorio +0.125, IC
   95 % [−0.086, 0.336], supera en 4 de 10 (empates en 1.0). Con una presentación, en esta corrida
   con Philox: 0.883 contra 0.721, IC [0.041, 0.283], 9 de 10. No cumple con ninguna de las dos.
+  Con la regla simétrica de [5.2](#52-regla-de-comparación), la meseta no empeora XOR frente a la
+  regla sin meseta: la media con 20 presentaciones, 0.900 contra 0.975, queda dentro del ruido,
+  0.079; con una presentación, 0.883 contra 0.910, ruido 0.060; quedan sin resolver 3 semillas
+  contra 1, con 2 pares discordantes en contra y ninguno a favor (McNemar unilateral p = 0.25). La
+  meseta K 3 con ganancia normalizada pasa a ser el default de `Params`. Con la homeostasis vigente
+  (compensación 10 veces más rápida), XOR medido de nuevo con 10 semillas da la meseta adelante:
+  0.95 contra 0.90 con 20 presentaciones, 0.906 contra 0.828 con una, 1 semilla sin resolver
+  contra 3. Los protocolos ya registrados fijan `SIN_MESETA` para seguir reproduciendo sus números.
 - Estabilidad de la etapa 2 (criterio en `results/dendritas/criterios_etapa2_estabilidad.json`):
   el escalado multiplicativo dependiente de la actividad (decay 1e-4) deja la razón de tasas en
   [0.9, 1.1] en 2 de 10 semillas de Fashion (1.06 a 1.19); no cumple. La homeostasis, sola, fija
@@ -1479,7 +1528,10 @@ Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de
 | 2026-12-10 | Línea de base | Prueba de Harlow (aprender a aprender) | Da 0.0 desde 2580101 | Se midió sin compuerta: los dos objetos llegan juntos al foco y EMITIR solo responde con uno. Queda como regresión conocida y como guarda en la batería |
 | 2026-12-11 | Línea de base | Cierre del anillo con preguntas de aprendizaje (`cogmap`) | La red única da cierre 0.0 con y sin `cogmap` (100 bloques, semilla 0, idénticos bit a bit); la versión anterior de este documento daba 1.00 | El 1.00 se midió con `cogmap` + neuromoduladores (borrados en la orquesta) y la configuración previa a la red única; con la orquesta, la franja de `cogmap` no se abre (en 100 bloques se abren `back` y `prev_io`). Sin bisección todavía |
 | 2026-12-11 | Línea de base | Reproducción de la batería rápida registrada en 1f1680d con el código de la referencia 265ff0f (etapa 0, `experiments/reproducir.py`, tolerancia bit a bit) | `thinker_bateria` no se reproduce en las semillas 2 y 4: transitiva_7 da 1.000 contra 0.986 (s2) y 0.967 contra 0.957 (s4), y transitiva_6 en s4 da 0.00 contra 1.00. Las semillas 0, 1 y 3 y la reversión en las 5 son idénticas; la media de transitiva_7 pasa de 0.978 a 0.983 | Bisección sobre los commits entre 1f1680d y 265ff0f con la semilla 4: el cambio entra con 71fa3ec, que borra la regla de crédito `en_curso` del Thinker. La ablación que justificó el borrado se midió solo con las semillas 0 y 1 (`results/estabilidad/1f1680d36a92~en_curso/`), donde da idéntico. La batería registrada en la referencia quedó desactualizada respecto de su propio código |
-| 2026-12-11 | Línea de base | Re-veredicto del borrado de `en_curso` con la regla vigente de la poda y todas las semillas, sin el atajo «sin uso» (criterio fijado antes de medir: `results/poda/criterios_en_curso.json`). A: main con la regla restaurada (2c47ac1); B: A con la regla apagada, idéntico bit a bit a main en las semillas 0 a 4 | `thinker_bateria`, 20 semillas: la reversión de la semilla 17 pasa de 4.0 a 8.0 errores, sobre el piso de 6. Por la regla fijada, la prueba empeora y `en_curso` se restaura (revert acotado de 71fa3ec, golden de thinker regenerado, tests verdes). Cambian 7 de 20 semillas; la media de transitiva_7 queda igual, 0.975, y la de la reversión baja sin la regla, de 3.13 a 2.70 errores, con ruido 1.93. Con la regla, la semilla 16 queda sobre el piso, 9.7 errores, y sin ella da 2.3. El resto de las pruebas no se midió completo: la decisión ya estaba (`poda.py`, paso 4); `results/poda/reveredicto_en_curso.json`. Con la regla restaurada, la batería rápida de main (0e7046b, `results/estabilidad_0e7046bbab4b.md`) da idéntico a la registrada en 1f1680d en las 65 condiciones, todas las métricas salvo tiempos; es la batería registrada vigente | Causa del error de procedimiento: el paso 2 de `poda.py` declara «sin uso» una prueba idéntica en las semillas 0 y 1, pero una regla puede no actuar en dos semillas y actuar en otras. `eco` se borró con el mismo atajo y no se volvió a verificar. El piso por semilla es asimétrico: marca la semilla que cruza en B aunque otra cruce en A; con 20 semillas, cada variante tiene una semilla de 20 sobre el piso de la reversión |
+| 2026-12-11 | Línea de base | Re-veredicto del borrado de `en_curso` con la regla vigente de la poda y todas las semillas, sin el atajo «sin uso» (criterio fijado antes de medir: `results/poda/criterios_en_curso.json`). A: main con la regla restaurada (2c47ac1); B: A con la regla apagada, idéntico bit a bit a main en las semillas 0 a 4 | `thinker_bateria`, 20 semillas: la reversión de la semilla 17 pasa de 4.0 a 8.0 errores, sobre el piso de 6. Por la regla fijada, la prueba empeora y `en_curso` se restaura (revert acotado de 71fa3ec, golden de thinker regenerado, tests verdes). Superado el 2026-12-12: con la regla simétrica de 5.2 se vuelve a borrar. Cambian 7 de 20 semillas; la media de transitiva_7 queda igual, 0.975, y la de la reversión baja sin la regla, de 3.13 a 2.70 errores, con ruido 1.93. Con la regla, la semilla 16 queda sobre el piso, 9.7 errores, y sin ella da 2.3. El resto de las pruebas no se midió completo: la decisión ya estaba (`poda.py`, paso 4); `results/poda/reveredicto_en_curso.json`. Con la regla restaurada, la batería rápida de main (0e7046b, `results/estabilidad_0e7046bbab4b.md`) da idéntico a la registrada en 1f1680d en las 65 condiciones, todas las métricas salvo tiempos; es la batería registrada vigente | Causa del error de procedimiento: el paso 2 de `poda.py` declara «sin uso» una prueba idéntica en las semillas 0 y 1, pero una regla puede no actuar en dos semillas y actuar en otras. `eco` se borró con el mismo atajo y no se volvió a verificar. El piso por semilla es asimétrico: marca la semilla que cruza en B aunque otra cruce en A; con 20 semillas, cada variante tiene una semilla de 20 sobre el piso de la reversión |
+| 2026-12-12 | Línea de base | Regla de comparación de la batería y de la poda: piso por semilla asimétrico | La regla marcaba empeoramiento si una semilla que pasaba su piso en A lo cruzaba en B, aunque otra semilla cruzara en A y no en B. Efectos: `en_curso` se restauró con un cruce contra un cruce (20 semillas), y el default de la meseta en dendritas quedó bloqueado en XOR por dos semillas resueltas sin meseta y no con ella | Causa: regla de piso asimétrica. Se reemplazó por la regla simétrica de [5.2](#52-regla-de-comparación), con cruces pareados y McNemar exacta unilateral. Re-aplicada a toda la poda con los datos guardados (`results/poda/reaplicacion_simetrica.json`): solo cambia `back` en la batería, y se queda por su razón de ser fuera de la batería. `en_curso` se vuelve a borrar; `eco` se confirma con todas las semillas; la meseta pasa a ser el default de dendritas |
+| 2026-12-12 | Línea de base | `back` en la poda: la decisión «se queda» venía de P1 en la semilla 0, de 0.641 a 0.162 | Con la regla simétrica, ninguna prueba de la batería empeora sin `back`: P1 es un cruce contra ninguno, con caída media 0.09 y ruido 0.20; `mini_scan` con 20 semillas mejora sin el mecanismo, de 6 a 2 semillas bajo el piso | Causa: regla de piso asimétrica. El mecanismo se queda por la prueba de su razón de ser, que la batería no tiene: la relación inversa no observada se resuelve en 20 de 20 semillas con `back` y en 0 de 20 sin él |
+| 2026-12-12 | Línea de base | `mini_scan` con 20 semillas sobre 1f1680d | 6 de 20 semillas quedan bajo el piso de 0.95, con media 0.925; con las 5 de la batería, media 0.989 y ninguna bajo el piso | Las 5 semillas de la batería no muestran la inestabilidad de `mini_scan`; el piso y el desvío máximo de sus criterios se fijaron con ellas |
 | 2026-12-11 | Sueño | Sueño en bloque de la línea de base | El +0.09 de f5 no se reproduce en main; justo después de dormir, el sistema lento baja | f5 se midió con una versión vieja de la red, y el escenario CD ya está en el techo del entrenamiento conjunto |
 | 2026-12-11 | Sueño | Sueño con presupuesto de repaso reducido y eficiencia (CD, `agent/sueno`) | No discriminan. Con menos repaso, A retiene igual o mejor lo viejo: `slow_old` en el ciclo 0.838 (repaso completo), 0.856 (1/2), 0.867 (1/4) y 0.859 (1/8). El conjunto queda por debajo de A: 0.814, 0.800 y 0.782 | Con `ace` la vigilia no deprime lo viejo, así que no hay olvido que consolidar. El lento no está sesgado hacia lo reciente: cada salida dispara entre 0.105 y 0.136 contra 0.125. Los errores son la frontera pulóver/abrigo y remera/camisa. El repaso equilibra esa frontera a favor de lo nuevo |
 | 2026-12-11 | Sueño | Desaprendizaje desde ruido (Hopfield 1983) en el almacén (`agent/sueno`) | Se descarta en esta red | La relajación desde ruido cae siempre en un episodio verdadero (coseno ≥ 0.9; 0 espurios de 56): la memoria de prototipos no tiene atractores espurios sobre los que actuar |
@@ -1950,11 +2002,11 @@ rm -rf results/referencia/crudo ext_data/referencia            # para volver a e
     81.5 ± 0.3. La capa sigue perdiendo contra el reservorio.
 - **No pasa.** `thinker_bateria` en las semillas 2 y 4: el borrado de `en_curso` (71fa3ec) cambió
   esas semillas después del registro. Está en el
-  [registro de resultados negativos](#7-registro-de-resultados-negativos). El re-veredicto con 20
-  semillas restauró `en_curso` en main; la referencia 265ff0f, que no tiene la regla, no cambia.
-  Con la regla restaurada, la batería rápida de main (0e7046b) es idéntica, bit a bit, a la
-  registrada en 1f1680d en las 13 pruebas y las 5 semillas: la vara registrada vuelve a
-  corresponder al código.
+  [registro de resultados negativos](#7-registro-de-resultados-negativos). `en_curso` se restauró
+  con la regla de piso asimétrica y se volvió a borrar con la simétrica
+  ([5.2](#52-regla-de-comparación)). El Thinker de main es otra vez el de 265ff0f, y la batería
+  registrada vigente es la de 265ff0f, medida por el modo completo
+  (`results/estabilidad_265ff0fd3ca7.md`).
 
 **Resultado del modo completo**, en la misma máquina: 181.6 min de CPU; 128 de 131 comparaciones
 pasan.

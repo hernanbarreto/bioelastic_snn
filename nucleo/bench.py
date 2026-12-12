@@ -43,7 +43,7 @@ def una(modo, cfg, nmed=20):
     _net._lib = lib
     _net._load = lambda: lib
     arq, kw = CONFIGS[cfg]
-    p = Params(**kw)
+    p = Params(**dict(dict(graded=0, gnorm=0), **kw))   # configuraciones medidas con el default anterior
     net = DendriticNet(arq, arq[-1], p, seed=0)
     rng = np.random.default_rng(0)
     xs = [(rng.random(arq[0]) * (rng.random(arq[0]) > 0.5)).astype(np.float32) for _ in range(2 + nmed)]

@@ -90,7 +90,65 @@ def test_comparar_una_semilla_que_colapsa_no_infla_su_ruido():
     sin_piso = [f for f in E.comparar(a2, b2) if f["metrica"] == "peor"][0]
     assert not sin_piso["empeoro"] and sin_piso["ruido"] == pytest.approx(0.0654, abs=1e-3)
     con_piso = [f for f in E.comparar(a2, b2, crit={"x": dict(piso=dict(peor=0.95))}) if f["metrica"] == "peor"][0]
-    assert con_piso["empeoro"] and con_piso["cruza_piso"] == ["0"]      # s2 ya fallaba en main: no cuenta
+    assert con_piso["cruza_piso"] == ["0"]                              # s2 ya fallaba en main: no cuenta
+    # regla simétrica (README 5.2): 2 cruces en B contra 1 en A, un par discordante: no empeora
+    assert con_piso["cruces"]["piso"] == dict(en_a=1, en_b=2, b=1, c=0, p=0.5, empeora=False)
+    assert not con_piso["empeoro"]
+
+
+def test_mcnemar_unilateral_exacta():
+    assert E.mcnemar_unilateral(0, 0) == 1.0
+    assert E.mcnemar_unilateral(5, 0) == pytest.approx(1 / 32)          # 5 semillas: el único caso que marca
+    assert E.mcnemar_unilateral(4, 0) == pytest.approx(1 / 16)
+    assert E.mcnemar_unilateral(7, 1) == pytest.approx(9 / 256)
+    assert E.mcnemar_unilateral(6, 1) == pytest.approx(8 / 128)
+    assert E.mcnemar_unilateral(1, 1) == pytest.approx(0.75)
+
+
+def _bateria(vals, metrica="reversion_errores"):
+    p = _p(principal=metrica, menor_es_mejor=(metrica,))
+    return dict(pruebas=[E.agregar(p, [dict(_crudo(s, 0.0), metricas={metrica: v}) for s, v in enumerate(vals)])])
+
+
+def test_piso_simetrico_caso_en_curso_un_cruce_contra_un_cruce():
+    """El re-veredicto de en_curso (results/poda/reveredicto_en_curso.json), reversión de thinker_bateria
+    con 20 semillas: con la regla cruza el piso (6) la semilla 16 (9.67); sin ella, la 17 (8.0). La media
+    baja sin la regla (3.13 -> 2.70). La regla asimétrica marcaba empeoramiento; la simétrica no."""
+    a = [1.3333, 1.6667, 3.3333, 1.6667, 2.6667, 2.0, 3.3333, 2.3333, 3.0, 2.0, 2.6667, 2.3333, 2.0, 5.3333,
+         4.0, 2.6667, 9.6667, 4.0, 5.3333, 1.3333]
+    b = [1.3333, 1.6667, 3.3333, 1.6667, 2.6667, 2.0, 2.3333, 2.3333, 3.0, 2.0, 2.6667, 2.3333, 2.0, 5.3333,
+         2.3333, 2.6667, 2.3333, 8.0, 2.6667, 1.3333]
+    f = [f for f in E.comparar(_bateria(a), _bateria(b), crit={"x": dict(piso=dict(reversion_errores=6.0))})
+         if f["metrica"] == "reversion_errores"][0]
+    assert f["cruza_piso"] == ["17"]
+    assert f["cruces"]["piso"] == dict(en_a=1, en_b=1, b=1, c=1, p=0.75, empeora=False)
+    assert not f["por_media"] and not f["empeoro"]
+
+
+def test_piso_simetrico_cinco_cruces_contra_cero_empeora():
+    """5 semillas que pasan el piso en A y lo cruzan en B, ninguna al revés: p = 1/32 < 0.05. El ruido de A
+    es grande (una semilla que cruza en las dos y otra en 0) para que la media sola no lo marque."""
+    a = [1.0, 5.0, 1.0, 5.0, 1.0] + [3.0] * 13 + [0.0, 20.0]
+    b = [6.5] * 5 + [3.0] * 13 + [0.0, 20.0]
+    f = [f for f in E.comparar(_bateria(a), _bateria(b), crit={"x": dict(piso=dict(reversion_errores=6.0))})
+         if f["metrica"] == "reversion_errores"][0]
+    assert not f["por_media"]
+    assert f["cruces"]["piso"] == dict(en_a=1, en_b=6, b=5, c=0, p=1 / 32, empeora=True)
+    assert f["empeoro"]
+
+
+def test_resuelve_no_resuelve_simetrico():
+    """(c): el criterio binario de resolución por semilla, pareado igual que el piso."""
+    p = _p(principal="acc")
+    def inf(vals):
+        return dict(pruebas=[E.agregar(p, [dict(_crudo(s, 0.0), metricas=dict(acc=v)) for s, v in enumerate(vals)])])
+    crit = {"x": dict(resuelto=dict(acc=1.0))}
+    uno = [f for f in E.comparar(inf([1.0] * 9 + [0.75]), inf([1.0] * 7 + [0.75, 0.75, 0.75]), crit=crit, k=10)
+           if f["metrica"] == "acc"][0]
+    assert uno["cruces"]["resuelto"]["b"] == 2 and uno["cruces"]["resuelto"]["c"] == 0 and not uno["empeoro"]
+    cinco = [f for f in E.comparar(inf([1.0] * 10), inf([0.75] * 5 + [1.0] * 5), crit=crit, k=10)
+             if f["metrica"] == "acc"][0]
+    assert cinco["por_cruces"] and cinco["empeoro"]
 
 
 def test_comparar_menor_es_mejor_y_costo():

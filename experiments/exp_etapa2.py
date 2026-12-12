@@ -35,7 +35,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "experiments"))
-from exp_dendritas import N_PROBE, N_TRAIN, _kw, cached, ridge_dense  # noqa: E402
+from exp_dendritas import N_PROBE, N_TRAIN, SIN_MESETA, _kw, cached, ridge_dense  # noqa: E402
 
 H = 300
 
@@ -114,7 +114,7 @@ def run(data, model, seed, kw):
         enc = lambda x: net.code(x)[0]
         acc, spikes = None, None
     else:
-        p = Params(**kw)
+        p = Params(**dict(SIN_MESETA, **kw))
         net = DendriticNet([n_in, Hn, 100], 10, p, seed=seed, reservoir=(model == "spk_res"),
                            conn=None if mask is None else [mask, None])
         for n, i in enumerate(order):
@@ -186,7 +186,7 @@ def latencia_run(data, seed, kw, every=5000, n_rec=50):
     from bioelastic.dendritas import DendriticNet, Params
     X, y = load(data)
     order = np.random.default_rng(seed).permutation(len(X) - 5000)
-    p = Params(**kw)
+    p = Params(**dict(SIN_MESETA, **kw))
     net = DendriticNet([X.shape[1], H, 100], 10, p, seed=seed)
     de = np.exp(-1.0 / p.tau_e)
     out = []
@@ -218,7 +218,7 @@ def xor_run(model, seed, kw, H_xor=4, n_it=50_000, reps=20):
     from bioelastic.dendritas import DendriticNet, Params
     from exp_dendritas import OUT_PER_CLASS, task_sample
     rng = np.random.default_rng(seed)
-    p = Params(**dict(dict(rate_in=0.3), **kw))
+    p = Params(**dict(dict(SIN_MESETA, rate_in=0.3), **kw))
     net = DendriticNet([4, H_xor, 2 * OUT_PER_CLASS], 2, p, seed=seed, reservoir=(model == "spk_res"))
     for _ in range(n_it):
         x, t = task_sample("par2", rng); net.step(x, t)
@@ -295,7 +295,7 @@ def deriva_run(data, seed, kw, every=5000):
     from bioelastic.dendritas import DendriticNet, Params
     X, y = load(data)
     order = np.random.default_rng(seed).permutation(len(X) - 5000)
-    net = DendriticNet([X.shape[1], H, 100], 10, Params(**kw), seed=seed)
+    net = DendriticNet([X.shape[1], H, 100], 10, Params(**dict(SIN_MESETA, **kw)), seed=seed)
     tr, E, B = [], [], []
     for n, i in enumerate(order):
         net.step(X[i], int(y[i]))
