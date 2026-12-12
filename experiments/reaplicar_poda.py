@@ -65,6 +65,57 @@ def medir() -> int:
     return 1 if fallas else 0
 
 
+INVERSA = ROOT / "results" / "poda" / "back_inversa"
+
+
+def _bloque(net, rng, learn, L=5):
+    """El de tests/test_metalearning.py: se observan sólo «X -> sucesor»; se pregunta el anterior de X."""
+    import numpy as np
+    syms = [int(x) for x in rng.permutation(40)[:L]]
+    net.reset()
+    for i in rng.permutation(L - 1):
+        net.observe(syms[i]); net.observe(syms[i + 1]); net.observe(None)
+    j = int(rng.integers(1, L))
+    out = net.answer(syms[j], explore=learn)
+    net.feedback(target=syms[j - 1])
+    return out == syms[j - 1]
+
+
+def inversa_una(s: int, back: bool) -> dict:
+    """Prueba de la razón de ser de `back` (README 5.2), semilla s, con el código de este árbol."""
+    f = INVERSA / f"s{s}_{'con' if back else 'sin'}.json"
+    if f.exists():
+        return json.loads(f.read_text())
+    import numpy as np
+    from bioelastic.thinker import Thinker
+    rng = np.random.default_rng(s)
+    net = Thinker(40, memory=True, speak=True, judge=True, max_steps=10, seed=s, back=back)
+    for _ in range(300):
+        _bloque(net, rng, True)
+    net.reset(); net.plastic = False
+    r = dict(semilla=s, back=back, acc5=float(np.mean([_bloque(net, rng, False) for _ in range(100)])),
+             acc9=float(np.mean([_bloque(net, rng, False, L=9) for _ in range(100)])))
+    INVERSA.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps(r) + "\n")
+    return r
+
+
+def inversa() -> dict:
+    X, _ = _mods()
+    sys.path.insert(0, str(ROOT))
+    filas = {b: [inversa_una(s, b) for s in range(20)] for b in (True, False)}
+    p = X.Prueba(id="inversa", area="Thinker", que_mide="relación inversa no observada", referencia="",
+                 principal="acc5", fn=None, tam={})
+
+    def inf(rs):
+        return dict(pruebas=[X.agregar(p, [dict(version=X.VERSION, semilla=r["semilla"], ventanas=[], segundos=0.0,
+                                                metricas=dict(acc5=r["acc5"], acc9=r["acc9"])) for r in rs])])
+    fs = X.comparar(inf(filas[True]), inf(filas[False]), crit={"inversa": dict(resuelto=dict(acc5=0.95, acc9=0.95))})
+    out = [dict(metrica=f["metrica"], a=f["a"], b=f["b"], caida=f["caida"], ruido=f["ruido"], por_media=f["por_media"],
+                cruces=f["cruces"], empeoro=f["empeoro"]) for f in fs if f["metrica"] in ("acc5", "acc9")]
+    return dict(A="con back", B="sin back", semillas=20, filas=out, empeora=any(f["empeoro"] for f in out))
+
+
 def _decision(estados: list) -> str:
     if "empeora" in estados:
         return "se queda"
@@ -140,6 +191,10 @@ def informe() -> int:
         den["empeora"] = any(f["empeoro"] for f in den["filas"])
     except subprocess.CalledProcessError:
         den = dict(estado="sin datos: falta la rama agent/dendritas")
+    if any(f.name.startswith("s") for f in INVERSA.glob("s*.json")) and len(list(INVERSA.glob("s*.json"))) == 40:
+        completas["back"]["razon_de_ser"] = inversa()
+        if completas["back"]["razon_de_ser"]["empeora"]:
+            completas["back"]["decision"] = "se queda (razón de ser fuera de la batería)"
     out = dict(regla="README 5.2 (simétrica)", base=base, cambian_con_los_datos_guardados=cambian,
                decisiones=decisiones, con_todas_las_semillas=completas, en_curso=en_curso, dendritas_xor20=den)
     SALIDA.write_text(json.dumps(out, ensure_ascii=False, indent=1, default=float) + "\n")
@@ -152,5 +207,11 @@ def informe() -> int:
     return 0
 
 
+def medir_inversa() -> int:
+    inversa()
+    informe()
+    return 0
+
+
 if __name__ == "__main__":
-    sys.exit(dict(medir=medir, informe=informe)[sys.argv[1]]())
+    sys.exit(dict(medir=medir, informe=informe, inversa=medir_inversa)[sys.argv[1]]())

@@ -1951,7 +1951,7 @@
    }
   },
   "back": {
-   "decision": "se borra",
+   "decision": "se queda (razón de ser fuera de la batería)",
    "pruebas": {
     "thinker_bateria": {
      "estado": "no_empeora",
@@ -2122,6 +2122,52 @@
       }
      ]
     }
+   },
+   "razon_de_ser": {
+    "A": "con back",
+    "B": "sin back",
+    "semillas": 20,
+    "filas": [
+     {
+      "metrica": "acc5",
+      "a": 1.0,
+      "b": 0.025,
+      "caida": 0.975,
+      "ruido": 0.0,
+      "por_media": true,
+      "cruces": {
+       "resuelto": {
+        "en_a": 0,
+        "en_b": 20,
+        "b": 20,
+        "c": 0,
+        "p": 9.5367431640625e-07,
+        "empeora": true
+       }
+      },
+      "empeoro": true
+     },
+     {
+      "metrica": "acc9",
+      "a": 1.0,
+      "b": 0.020499999999999997,
+      "caida": 0.9795,
+      "ruido": 0.0,
+      "por_media": true,
+      "cruces": {
+       "resuelto": {
+        "en_a": 0,
+        "en_b": 20,
+        "b": 20,
+        "c": 0,
+        "p": 9.5367431640625e-07,
+        "empeora": true
+       }
+      },
+      "empeoro": true
+     }
+    ],
+    "empeora": true
    }
   }
  },
