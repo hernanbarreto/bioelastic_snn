@@ -14,8 +14,33 @@ una prueba; en la neurona de dos compartimentos, la profundidad en spikes queda 
 crédito que llega a la capa más baja; el sueño de la línea de base se borró por falta de evidencia;
 el mundo digital cumplió la mayoría de los criterios de la fase 3.
 
-El trabajo sigue un [plan por etapas](#25-plan-de-investigación-por-etapas) con criterios de salida;
-la etapa actual es la 2: que una capa en spikes supere al reservorio del mismo tamaño.
+### Estado del plan
+
+El trabajo sigue un [plan por etapas](#25-plan-de-investigación-por-etapas): una etapa empieza
+solo cuando la anterior cumple su criterio de salida, preinscrito antes de medir. Estado en main
+al 2026-12-12:
+
+| Etapa | Estado | Resultado que la cierra o la bloquea |
+|---|---|---|
+| 0. Referencia reproducible | **Cumplida** | `experiments/reproducir.py` reproduce desde cero 128 de 131 comparaciones; las 3 restantes tienen la causa registrada. Referencia congelada: rama `referencia-2026-12-11` (265ff0f) |
+| 1. Neurona | **Cumplida** | Los 33 puntos de la superficie de sensibilidad cumplen etapa 2 y estabilidad, con cada parámetro entre ×0.5 y ×2 |
+| 2. Una capa | **Cumplida** | Una capa en spikes supera al reservorio del mismo tamaño en 10 de 10 semillas, con IC 95 % > 0: paridad de 4 bits +0.20, MNIST +3.9, Fashion +2.3, CIFAR gris local +4.2. Actividad estable (razón de tasas 0.99–1.014). La enseñanza es supervisada en la salida y viaja de forma local |
+| **3. Crédito entre capas** | **En curso** | En tasas, con conectividad local, fa cumple la profundidad (38.2 contra 35.7) y las ráfagas no (33.6). H3a y H3b fallaron: el error llega alineado con fa (coseno 0.94) pero recortado y asimétrico. En medición: H3c, punto de trabajo simétrico y meseta sin recorte |
+| 4. Aprendizaje profundo sin etiquetas | Bloqueada por la etapa 3 | — |
+| 5. Memoria y aprendizaje continuo | Bloqueada | El sueño probado en la línea de base no superó ningún criterio y se borró; sus piezas quedan en `bioelastic/sueno.py` |
+| 6. Regulación y acción | Bloqueada | — |
+| 7. Aprendizaje autónomo | En pausa | Mundo digital construido con un aprendiz mínimo; fase 4b en pausa en la época 123 de `f4b_tasa0_s1` |
+| 8. Evolución de la arquitectura | Bloqueada | La búsqueda evolutiva de reglas locales se habilita dentro de la etapa 3 si H3c falla |
+
+**Lo que sigue:**
+
+1. Veredicto de H3c en tasas. Si cumple, pasa a spikes con el criterio de la etapa 3: 3 capas
+   superan al reservorio de 3 capas, la señal de aprendizaje llega informativa hasta la capa
+   inferior, el costo no supera 2× la base y la actividad se mantiene estable.
+2. Si H3c falla: plan de búsqueda evolutiva de reglas locales, con análisis de poder y tareas
+   reservadas, antes de correrla.
+3. Con la etapa 3 cumplida: etapa 4, la misma profundidad sin etiquetas.
+
 
 Todo lo que figura abajo está medido con los scripts de `experiments/`, y los archivos de cada
 corrida están en `results/`. El documento separa lo **medido** de lo que sigue siendo
