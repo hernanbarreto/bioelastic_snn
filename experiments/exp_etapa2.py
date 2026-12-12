@@ -438,7 +438,7 @@ def superficie_resumen():
 
 
 E3_BASE = dict(eta=5e-4, eta_out=5e-4, T=100)              # default vigente (meseta 3, gnorm, x10)
-E3_H3C = dict(E3_BASE, plin=1, pb=0.5, alpha=0.25)         # H3c: meseta lineal simétrica
+E3_H3C = dict(E3_BASE, plin=1, pb=0.5, alpha=0.25)         # H3c (plin borrado del núcleo al fallar: sólo nombra la caché)
 
 
 def local_masks(depth, wide=False):

@@ -76,7 +76,6 @@ typedef struct {
     uint64_t rng[2];
     /* conectividad local: la leen sólo el núcleo Rust y net.py (aquí, para conservar el orden) */
     void **mask, **cout_ptr, **cout_idx, **cin_ptr, **cin_idx;
-    int plin;           /* 1: meseta lineal recortada, p = clip(pb + alpha h z, 0, 1) (H3c) */
 } Net;
 
 static inline uint64_t xs(uint64_t *s) {
@@ -161,11 +160,7 @@ int run(Net *N, const float *x, int label, int classes, int learn) {
                             N->avar[l][i] += N->eta_v * (z * z - N->avar[l][i]);
                             z /= sqrtf(N->avar[l][i] + 1e-3f);
                         }
-                        if (N->plin) {
-                            p = N->pb + N->alpha * h * z;
-                            if (p < 0.f) p = 0.f;
-                            if (p > 1.f) p = 1.f;
-                        } else p = sigm(N->alpha * h * z + lpb);
+                        p = sigm(N->alpha * h * z + lpb);
                     }
                     float b;
                     if (N->graded > 0) {             /* meseta graduada: K spikes extra a lo sumo */

@@ -90,8 +90,6 @@ pub struct Net {
     pub cout_idx: *mut *mut c_int,
     pub cin_ptr: *mut *mut c_int,
     pub cin_idx: *mut *mut c_int,
-    /// 1: meseta lineal recortada (H3c): p = clip(pb + alpha h z, 0, 1) en lugar de la sigmoide.
-    pub plin: c_int,
 }
 
 /// Conectividad local de una capa.
@@ -136,7 +134,6 @@ pub struct Params {
     pub eta_v: f32,
     pub stp: bool,
     pub learn_from: usize,
-    pub plin: bool,
 }
 
 /// Estado de una capa: slices sobre los arrays de numpy (o vacíos donde el núcleo no los usa).
@@ -496,11 +493,7 @@ fn steps<A: Azar>(ly: &mut [Layer], p: &Params, rng: &mut A, x: &[f32], label: i
                             avar[i] += p.eta_v * (z * z - avar[i]);
                             z /= (avar[i] + 1e-3).sqrt();
                         }
-                        pr = if p.plin {
-                            (p.pb + p.alpha * h * z).clamp(0.0, 1.0)
-                        } else {
-                            sigm(p.alpha * h * z + lpb)
-                        };
+                        pr = sigm(p.alpha * h * z + lpb);
                     }
                     let b = if p.graded > 0 {
                         let kp = p.graded as f32 * pr;
@@ -811,7 +804,6 @@ unsafe fn run_con(net: *mut Net, x: *const f32, label: c_int, classes: c_int, le
         eta_v: nt.eta_v,
         stp: nt.stp != 0,
         learn_from: nt.learn_from.max(0) as usize,
-        plin: nt.plin != 0,
     };
     let xs = std::slice::from_raw_parts(x, nn[0] as usize);
     if contador {
@@ -856,7 +848,7 @@ pub unsafe extern "C" fn seed_xorshift(net: *mut Net, s: u64) {
 #[no_mangle]
 pub unsafe extern "C" fn nucleo_layout(out: *mut u64, cap: c_int) -> c_int {
     use std::mem::offset_of;
-    let v: [usize; 62] = [
+    let v: [usize; 61] = [
         std::mem::size_of::<Net>(),
         offset_of!(Net, l), offset_of!(Net, t), offset_of!(Net, n), offset_of!(Net, m),
         offset_of!(Net, wt), offset_of!(Net, yt), offset_of!(Net, st), offset_of!(Net, bias),
@@ -873,7 +865,7 @@ pub unsafe extern "C" fn nucleo_layout(out: *mut u64, cap: c_int) -> c_int {
         offset_of!(Net, noise), offset_of!(Net, graded), offset_of!(Net, gnorm),
         offset_of!(Net, eta_v), offset_of!(Net, avar), offset_of!(Net, stp), offset_of!(Net, learn_from),
         offset_of!(Net, rng), offset_of!(Net, mask), offset_of!(Net, cout_ptr), offset_of!(Net, cout_idx),
-        offset_of!(Net, cin_ptr), offset_of!(Net, cin_idx), offset_of!(Net, plin), 0,
+        offset_of!(Net, cin_ptr), offset_of!(Net, cin_idx), 0,
     ];
     let k = v.len() - 1;
     for (i, &x) in v[..k].iter().enumerate().take(cap.max(0) as usize) {
