@@ -157,11 +157,18 @@ def main():
     ap.add_argument("--superficie", default="", help="0 o 1 (mitad de los puntos)")
     ap.add_argument("--etapa3", default="", help="profundidades, p. ej. 1,3 (modelos spk|res|wide; wide con 1)")
     ap.add_argument("--vistas", type=int, default=2)
+    ap.add_argument("--adelante", default="", help="modelo:profundidad:semilla, separados por coma")
     a = ap.parse_args()
     lo, hi = (a.seeds.split("-") + [None])[:2]
     seeds = list(range(int(lo), int(hi) + 1)) if hi else [int(s) for s in a.seeds.split(",")]
     kw = _kw(a.kw)
     tag = "_".join(f"{k}{v}" for k, v in sorted(kw.items()))
+    if a.adelante:
+        for item in a.adelante.split(","):
+            m, d, s = item.split(":"); d, s = int(d), int(s)
+            for T, pop, nz in ADELANTE:
+                cached(f"e3fw_{m}_d{d}_T{T}_pop{pop}_noise{nz}_s{s}", lambda: adelante_run(m, d, s, T, pop, nz))
+        return
     if a.etapa3:
         for d in (int(v) for v in a.etapa3.split(",")):
             for m in a.models.split(","):
@@ -458,6 +465,53 @@ def local_masks(depth, wide=False):
     return out
 
 
+ADELANTE = [(100, 1, 0.0), (200, 1, 0.0), (400, 1, 0.0), (100, 1, 0.02), (100, 4, 0.02)]   # (T, pop, ruido)
+ESTADO = ("W", "Y", "S", "bias", "wpv", "abias", "avar")
+PESOS = ROOT / "results" / "dendritas" / "pesos"      # fuera de git (binarios)
+
+
+def guardar_estado(net, path):
+    """Pesos (por unidad) y estado homeostático (por neurona) de una DendriticNet."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(path, **{f"{k}_{l}": a for k in ESTADO for l, a in enumerate(getattr(net, k)) if a is not None})
+
+
+def adelante_run(model, depth, seed, T, pop, noise):
+    """Diagnóstico del código hacia adelante: la red guardada al final del aprendizaje de H3d
+    (pesos por unidad; estado por neurona repetido en cada neurona del ensamble), evaluada sin
+    plasticidad con otra duración T, otro ensamble y otro ruido de membrana. Sonda ridge por capa
+    (N_PROBE del flujo, 5 000 de validación) y spikes por inferencia."""
+    from bioelastic.dendritas import DendriticNet, Params
+    from exp_dendritas4 import load as load4
+    X, y, Xva, yva = load4("cifar_gris")
+    f = PESOS / f"e3d_{model}_d{depth}_s{seed}.npz"
+    if not f.exists():
+        etapa3_run(model, depth, seed, dict(E3_BASE), views=2, solo_entrenar=True)
+    z = np.load(f)
+    masks = local_masks(depth, wide=(model == "wide"))
+    sizes = [1024] + [m.shape[1] for m in masks] + [100]
+    net = DendriticNet(sizes, 10, Params(**dict(E3_BASE, T=T, pop=pop, noise=noise)), seed=seed,
+                       reservoir=True, conn=masks + [None])
+    for k in ESTADO:
+        for l, a in enumerate(getattr(net, k)):
+            if a is None or f"{k}_{l}" not in z:
+                continue
+            v = z[f"{k}_{l}"]
+            a[...] = v if v.shape == a.shape else np.repeat(v, a.size // v.size)
+    def codes(x):
+        net.step(x.ravel(), -1, learn=False)
+        return [net.unit_counts(l)[0] for l in range(1, depth + 1)], net.spikes()
+    tr = np.arange(N_PROBE)
+    Ztr = [np.array(c) for c in zip(*[codes(X[i])[0] for i in tr])]
+    Zv, sp = [], []
+    for x in Xva:
+        c, s_ = codes(x); Zv.append(c); sp.append(s_)
+    Zva = [np.array(c) for c in zip(*Zv)]
+    return dict(model=model, depth=depth, seed=seed, T=T, pop=pop, noise=noise,
+                probe=[ridge_dense(a, y[tr], b, yva) for a, b in zip(Ztr, Zva)],
+                spikes_per_inference=float(np.mean(sp)), dim=[part_ratio(c) for c in Zva])
+
+
 def ruido_rafagas(net, xs, reps=10):
     """Ruido de muestreo de las ráfagas por capa oculta: cada imagen se presenta `reps` veces sin
     aprendizaje. Por neurona (promedio del ensamble) y presentación, d = (B - pb E) / T.
@@ -484,7 +538,7 @@ def ruido_rafagas(net, xs, reps=10):
     return out
 
 
-def etapa3_run(model, depth, seed, kw, n_img=10_000, passes=10, views=1):
+def etapa3_run(model, depth, seed, kw, n_img=10_000, passes=10, views=1, solo_entrenar=False):
     """Red de spikes local sobre CIFAR en grises, el mismo flujo que la calibración en tasas con
     una vista (exp_dendritas4 local, views=1). model: spk (aprende) | res (sólo la salida).
     Sonda ridge por capa, correlación de crédito por capa, spikes por inferencia y deriva de tasa
@@ -512,6 +566,10 @@ def etapa3_run(model, depth, seed, kw, n_img=10_000, passes=10, views=1):
                     last += r
             k += 1
     t_train = time.time() - t0
+    if views == 2:                       # estado al final del aprendizaje, para el diagnóstico hacia adelante
+        guardar_estado(net, PESOS / f"e3d_{model}_d{depth}_s{seed}.npz")
+    if solo_entrenar:
+        return None
     credito = credit_signal(net, Xva[:300].reshape(300, -1), yva[:300])
     ruido = ruido_rafagas(net, Xva[:50].reshape(50, -1)) if views == 2 else None
     def codes(x):
