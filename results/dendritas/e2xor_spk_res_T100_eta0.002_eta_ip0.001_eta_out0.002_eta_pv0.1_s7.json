@@ -1,0 +1,27 @@
+{
+ "model": "spk_res",
+ "seed": 7,
+ "kw": {
+  "eta": 0.002,
+  "eta_out": 0.002,
+  "T": 100,
+  "eta_ip": 0.001,
+  "eta_pv": 0.1
+ },
+ "H": 4,
+ "n_it": 50000,
+ "acc_1presentacion": 0.669,
+ "acc_20presentaciones": 1.0,
+ "resuelto_20": true,
+ "rafaga_media": 0.2581767439842224,
+ "rafaga_frac_llena": 0.2581767571329158,
+ "rafaga_frac_cero": 0.7418232428670842,
+ "eventos_por_oculta": [
+  1.2300000190734863,
+  0.05000000074505806,
+  3.319999933242798,
+  9.770000457763672
+ ],
+ "ocultas_mudas": 0,
+ "seconds": 4.7
+}
