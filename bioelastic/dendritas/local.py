@@ -20,6 +20,9 @@ Modos de aprendizaje:
   fa     límite lineal de la anterior (alineamiento de feedback con compuerta f')
   burst_lin   (H3a) la de ráfagas con la SST de cada capa dividiendo el apical por su RMS, para
               que la probabilidad de ráfaga trabaje en su régimen lineal (amplitud kappa)
+  burst_sym   (H3c) meseta lineal con punto de trabajo simétrico (pb 0.5) y amplitud amp:
+              p = clip(pb + amp h u); la plasticidad usa (p - pb) z / amp (la tasa de aprendizaje
+              absorbe 1 / amp). Sin recorte mientras |h u| <= 0.5 / amp
   burst_plat  (H3b) meseta lineal recortada: p = pb + pb (1 - pb) alpha h u, en [0, 1]; con
               alpha pb (1 - pb) = 1 reproduce fa mientras no recorta
 
@@ -56,7 +59,7 @@ class LocalNet:
 
     def __init__(self, img_hw, specs, mode="lpl", n_out=10, eta=0.01, lam1=1.0, lam2=1.0,
                  tau=0.001, gain=4.0, seed=0, terms=("pred", "hebb", "dec"), eps=1e-3,
-                 adapt=True, alpha=4.76, pb=0.3, homeo=0.0, rho=0.2, kappa=0.5, tau_lin=0.01):
+                 adapt=True, alpha=4.76, pb=0.3, homeo=0.0, rho=0.2, kappa=0.5, tau_lin=0.01, amp=0.125):
         rng = np.random.default_rng(seed)
         self.mode, self.eta, self.lam1, self.lam2, self.tau, self.gain = mode, eta, lam1, lam2, tau, gain
         self.terms, self.eps, self.adapt = set(terms), eps, adapt
@@ -85,6 +88,7 @@ class LocalNet:
         self.homeo, self.rho = homeo, rho
         # H3a: RMS móvil del argumento apical por capa (la SST de la capa lo divide)
         self.kappa, self.tau_lin = kappa, tau_lin
+        self.amp = amp            # H3c: amplitud de la meseta (el error entra sin recorte si |h u| <= (1 - pb) / amp)
         self.arms = [1.0] * (self.L + 1)
 
     def synapses(self):
@@ -142,6 +146,9 @@ class LocalNet:
         recortada, p = pb + pb (1 - pb) a."""
         if self.mode == "burst_plat":
             return np.clip(self.pb + self.pb * (1 - self.pb) * a, 0.0, 1.0)
+        if self.mode == "burst_sym":
+            # a llega como alpha h u; x = h u es la proyección del error (como fa)
+            return np.clip(self.pb + self.amp * a / self.alpha, 0.0, 1.0)
         if self.mode == "burst_lin":
             r = self.arms[l]
             if update:
@@ -157,6 +164,8 @@ class LocalNet:
             do = (target - zo) * fpo
         else:
             do = (self._burst_p(self.alpha * self.gain * (1 - zo) * (target - zo), self.L, update) - self.pb) * zo
+            if mode == "burst_sym":
+                do = do / self.amp
         ds = [None] * self.L
         u = (self.Wo if mode == "bp" else self.Bo).T @ do
         for l in range(self.L - 1, -1, -1):
@@ -165,6 +174,8 @@ class LocalNet:
                 d = u * self.gain * zl * (1 - zl)
             else:
                 d = (self._burst_p(self.alpha * self.gain * (1 - zl) * u, l, update) - self.pb) * zl
+                if mode == "burst_sym":
+                    d = d / self.amp
             ds[l] = d
             if l > 0:
                 M = self.W[l] if mode == "bp" else self.B[l]
@@ -186,6 +197,15 @@ class LocalNet:
                 zl = z[l + 1]
                 self.zbar[l] += self.tau * (zl - self.zbar[l])
                 self.b[l] -= self.homeo * (self.zbar[l] - self.rho)
+
+    def clipping(self, x, target):
+        """Razón entre la norma de la señal de la regla y la de fa, en la salida y en cada capa,
+        en el mismo estado (medida del recorte)."""
+        z = self.forward(x)
+        do, d = self._deltas(z, target, self.mode)
+        dof, df = self._deltas(z, target, "fa")
+        r = [float(np.linalg.norm(do) / (np.linalg.norm(dof) + 1e-12))]
+        return r + [float(np.linalg.norm(a) / (np.linalg.norm(b) + 1e-12)) for a, b in zip(d, df)]
 
     def alignment(self, x, target, ref="bp"):
         """Coseno por capa entre el cambio que pide la regla y el de la referencia (bp: gradiente

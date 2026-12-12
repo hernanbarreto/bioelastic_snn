@@ -1,0 +1,8 @@
+{
+ "fecha": "2026-12-12",
+ "hipotesis": "H3c: con un punto de trabajo simétrico de la probabilidad de ráfaga (pb 0.5) y una amplitud de meseta que no recorte el error en su rango típico (p = clip(pb + amp h u), amp 0.125, sin recorte mientras |h u| <= 4; la plasticidad usa (p - pb) z / amp), la regla de ráfagas recupera la profundidad de fa.",
+ "plausibilidad": "Naud y Sprekeler 2018 (PNAS): la información por spike es máxima con probabilidad de ráfaga ~0.31 para ráfagas de ~2.3 spikes; en corteza sensorial en vigilia tranquila se reporta 10-30 %. pb 0.5 queda fuera del rango observado. Payeur et al. 2021 fijan la probabilidad de ráfaga de salida en 0.2 durante la pasada hacia adelante. Se mide el costo en spikes de pb 0.5.",
+ "prediccion_en_tasas": "sin recorte, la regla es algebraicamente fa: en el piloto de 300 imágenes la razón de normas contra fa es 1.000 en la salida y en las tres capas y el coseno con fa 1.0. La medición en tasas verifica que el recorte no aparece durante el aprendizaje; la prueba que discrimina es la de spikes.",
+ "protocolo_y_criterio": "los de criterios_etapa3_tasas.json (CIFAR gris local, 1 y 3 capas, 5 semillas): igualar a fa dentro de 1 desvío y 3 capas > 1 capa por más de 3 desvíos en 5 de 5; además la razón de normas contra fa (recorte) en la salida y por capa",
+ "costo": "spikes por inferencia de la red de spikes de una capa en Fashion con pb 0.5 contra pb 0.3 (default), semilla 0"
+}

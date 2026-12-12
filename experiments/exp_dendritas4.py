@@ -165,14 +165,14 @@ def local_run(task, depth, seed, n_img, passes, kw, model):
     if "terms" in kw:
         kw["terms"] = tuple(kw["terms"].split("+"))
     mode = {"bp": "bp", "lpl": "lpl", "res": "fixed", "wide": "fixed", "burst": "burst", "fa": "fa",
-            "burst_lin": "burst_lin", "burst_plat": "burst_plat"}[model]
+            "burst_lin": "burst_lin", "burst_plat": "burst_plat", "burst_sym": "burst_sym"}[model]
     net = LocalNet(X[0].shape, local_specs(depth, model), mode=mode, seed=seed, **kw)
     eye = np.eye(10, dtype=np.float32)
     t0 = time.time()
     for i, v1, v2 in stream(X, n_img, passes, rng):
         if model == "lpl":
             net.pair_step(v1, v2)
-        elif model in ("burst", "fa", "burst_lin", "burst_plat"):
+        elif model in ("burst", "fa", "burst_lin", "burst_plat", "burst_sym"):
             net.step_sup(v1, eye[y[i]]); net.step_sup(v2, eye[y[i]])
         else:
             net.step_bp(v1, eye[y[i]]); net.step_bp(v2, eye[y[i]])
@@ -189,16 +189,17 @@ def local_run(task, depth, seed, n_img, passes, kw, model):
         d = [np.sum((net.codes(view(x, vr))[l] - net.codes(view(x, vr))[l]) ** 2) for x in Xva[:300]]
         inv.append(float(np.mean(d) / (np.sum(Zva[l].var(0)) * 2 + 1e-12)))
     cos = {}
-    if model in ("burst", "fa", "burst_lin", "burst_plat"):
+    if model in ("burst", "fa", "burst_lin", "burst_plat", "burst_sym"):
         ar = np.random.default_rng(77)
         js = ar.integers(0, n_img, 200)
+        cos["recorte_salida_y_capas"] = np.mean([net.clipping(X[j], eye[y[j]]) for j in js], 0).round(4).tolist()
         cos["bp"] = np.mean([net.alignment(X[j], eye[y[j]], "bp") for j in js], 0).round(4).tolist()
         cos["fa"] = np.mean([net.alignment(X[j], eye[y[j]], "fa") for j in js], 0).round(4).tolist()
     return dict(task=task, model=model, depth=depth, seed=seed, n_img=n_img, passes=passes,
                 kw={k: (list(v) if isinstance(v, tuple) else v) for k, v in kw.items()},
                 coseno_final=cos,
                 specs=local_specs(depth, model), neurons=net.n[1:], synapses=net.synapses(),
-                val_acc=float(np.mean([(net.predict_out(x) if model in ("burst", "fa", "burst_lin", "burst_plat") else net.predict(x)) == t
+                val_acc=float(np.mean([(net.predict_out(x) if model in ("burst", "fa", "burst_lin", "burst_plat", "burst_sym") else net.predict(x)) == t
                                        for x, t in zip(Xva, yva)])),
                 saturation=[float(np.mean((z > 0.95) | (z < 0.05))) for z in Zva],
                 probe=[ridge_dense(a, y[tr], b, yva) for a, b in zip(Ztr, Zva)],
