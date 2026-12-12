@@ -218,7 +218,7 @@ def costo_run(task, depth, H, n_img, T, pop=1, extra=None):
     """Segundos de CPU de la red de spikes por imagen (dos vistas, con aprendizaje)."""
     from bioelastic.dendritas import DendriticNet, Params
     X, y, _, _ = load(task)
-    p = Params(T=T, pop=pop, eta=5e-4, eta_out=5e-4, **(extra or {}))
+    p = Params(**dict(dict(graded=0, gnorm=0, T=T, pop=pop, eta=5e-4, eta_out=5e-4), **(extra or {})))
     net = DendriticNet([X[0].size] + [H] * depth + [100], 10, p, seed=0)
     rng = np.random.default_rng(0)
     t0 = time.process_time(); k = 0
