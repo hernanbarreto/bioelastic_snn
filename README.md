@@ -114,7 +114,7 @@ anterior.
 | Etapa | Objetivo | Criterio de salida | Estado |
 |---|---|---|---|
 | 0. Referencia reproducible | Congelar el estado y etiquetarlo; separar línea de base, prototipos y arquitectura objetivo; documentar datos, preprocesamiento, semillas, hiperparámetros, hardware, métricas y tiempos | Los resultados principales se reproducen desde cero y se comparan contra una referencia inmutable | Medida. Referencia: 265ff0f, rama `referencia-2026-12-11`; `experiments/reproducir.py`, ver [10.5](#105-reproducción-de-la-referencia-etapa-0). Modo rápido: 67 de 69 comparaciones pasan, con 26 min de CPU; modo completo: 128 de 131, con 182 min. Los 3 desvíos están en el registro con su causa: `thinker_bateria` en las semillas 2 y 4, por el borrado de `en_curso`, restaurado y vuelto a borrar con la regla simétrica de 5.2, y la precisión de salida de Fashion en spikes con una capa, por el cambio de motor |
-| 1. Neurona | Validar la dinámica basal y apical, spikes y ráfagas, plasticidad basal, modulación SST y PV y señal apical de enseñanza; estabilidad, sensibilidad a hiperparámetros y ablaciones | Aprendizaje estable y reproducible, no solo dinámica plausible | Parcial: dinámica y signo de la plasticidad verificados por test; falta la sensibilidad sistemática a hiperparámetros |
+| 1. Neurona | Validar la dinámica basal y apical, spikes y ráfagas, plasticidad basal, modulación SST y PV y señal apical de enseñanza; estabilidad, sensibilidad a hiperparámetros y ablaciones | Aprendizaje estable y reproducible, no solo dinámica plausible | **Cumplido.** Dinámica y signo de la plasticidad verificados por test. Superficie de sensibilidad en Fashion (33 puntos: eta × alpha, T, eta_s, eta_a, eta_ip y eta_pv, de ×0.1–×0.25 a ×4–×10): todos cumplen a la vez el criterio de la etapa 2 y el de estabilidad; el default no está en un punto aislado |
 | 2. Una capa | Representaciones útiles sin supervisión global, contra un reservorio aleatorio y contra Hebb convencional, en XOR, MNIST, Fashion-MNIST y CIFAR-10 en grises | Superar al reservorio del mismo tamaño en todas las semillas, con 10 semillas e intervalos de confianza en los resultados importantes | **Cumplido**, con estabilidad (default: meseta K 3, gnorm y compensación 10 veces más rápida; razón de tasas 0.99–1.014 en 10 de 10). Diferencias con el reservorio del mismo tamaño, 10 de 10 e IC 95 % > 0: MNIST +3.9, Fashion +2.3, CIFAR gris local +4.2, paridad de 4 bits con 8 unidades +0.20 (prueba sin techo de la familia de XOR, calibrada con el reservorio en semillas piloto); 1.45–1.47 veces los spikes de la regla sin meseta. XOR con 4 unidades no discrimina (el reservorio llega al techo en 4 de 10 semillas) y queda en el registro. Sin gradiente global; con enseñanza supervisada en la salida transportada localmente. LPL con una capa empata con el azar en CIFAR gris |
 | 3. Crédito entre capas | Transmisión del crédito por capa, conservación de información, estabilidad dimensional y escalabilidad, con bp, fa, reservorio y la regla con y sin componente predictivo como controles | Tres capas superan al reservorio de tres capas y la señal de aprendizaje sigue informativa hasta la capa inferior | No cumplido: crédito en spikes de 0.006 a 0.07 contra un umbral cercano a 0.6; LPL colapsa con conectividad completa y con conectividad local |
 | 4. Aprendizaje profundo | Integrar de a una pieza: dos compartimentos, columnas, comunicación entre columnas, plasticidad temporal, predicción local, competencia | Jerarquía de varias capas sin backprop ni etiquetas globales, que supere controles equivalentes y sea estable | Bloqueada por la etapa 3 |
@@ -1350,6 +1350,25 @@ Código en `experiments/exp_dendritas4.py` y `LPLNet` en `bioelastic/dendritas/r
   0.688, +0.138 [0.079, 0.196], 9 de 10 y un empate. Ninguna semilla resuelve los 16 patrones en
   50 000 ejemplos. Con esta prueba, la etapa 2 queda cumplida en la familia de XOR, MNIST, Fashion
   y CIFAR gris local.
+- Etapa 1, superficie de sensibilidad de la neurona (criterios en
+  `results/dendritas/criterios_etapa1_superficie.json`; tabla completa en
+  `results/dendritas/resumen_etapa1_superficie.json`). Fashion, una pasada, 300 ocultas, contra el
+  reservorio del mismo tamaño con las mismas constantes; 5 semillas en los puntos ×0.5 y ×2 de cada
+  parámetro y 3 en el resto. Los 33 puntos cumplen a la vez el criterio de la etapa 2 y el de
+  estabilidad. Rango de la diferencia con el reservorio, en puntos de sonda:
+
+  | Parámetro | Valores medidos | Diferencia con el reservorio | Razón de tasas |
+  |---|---|---|---|
+  | eta × alpha | eta 1.25e-4 a 2e-3 (×0.25 a ×4) × alpha 0.5, 1, 2 (15 puntos) | +1.33 a +2.72 | 0.934 a 1.088 |
+  | T | 50, 200 ms | +2.31, +3.23 (5 773 spikes con 200) | 0.972 a 1.007 |
+  | eta_s (SST) | ×0.1, ×0.5, ×2, ×10 | +0.87 (×0.1) a +2.37 | 0.932 a 1.022 |
+  | eta_a (SST tónica) | ×0.1, ×0.5, ×2, ×10 | +1.98 a +2.33 | 0.981 a 1.020 |
+  | eta_ip (homeostasis intrínseca) | ×0.25, ×0.5, ×2, ×4 | +1.97 a +2.66 | 0.993 a 1.084 |
+  | eta_pv (PV) | ×0.25, ×0.5, ×2, ×4 | +1.90 a +2.68 | 0.973 a 1.027 |
+
+  Criterio de salida de la etapa 1 (región de ×0.5 a ×2 en cada parámetro): cumplido. Los bordes
+  más cercanos al límite de estabilidad son eta ×4 con alpha 2 (razón hasta 1.088) y eta_ip ×0.25
+  (hasta 1.084); la ganancia más baja, eta_s ×0.1 (+0.87).
   En CIFAR la ganancia de la capa sobre el reservorio viene de la regla de ráfagas y no de la
   meseta: la meseta solo ayuda donde el crédito es ruidoso (MNIST +0.8, Fashion +1.9).
 
