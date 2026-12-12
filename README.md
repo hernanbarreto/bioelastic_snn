@@ -1297,8 +1297,10 @@ Código en `experiments/exp_dendritas4.py` y `LPLNet` en `bioelastic/dendritas/r
   regla sin meseta: la media con 20 presentaciones, 0.900 contra 0.975, queda dentro del ruido,
   0.079; con una presentación, 0.883 contra 0.910, ruido 0.060; quedan sin resolver 3 semillas
   contra 1, con 2 pares discordantes en contra y ninguno a favor (McNemar unilateral p = 0.25). La
-  meseta K 3 con ganancia normalizada pasa a ser el default de `Params`. Los protocolos ya
-  registrados fijan `SIN_MESETA` para seguir reproduciendo sus números.
+  meseta K 3 con ganancia normalizada pasa a ser el default de `Params`. Con la homeostasis vigente
+  (compensación 10 veces más rápida), XOR medido de nuevo con 10 semillas da la meseta adelante:
+  0.95 contra 0.90 con 20 presentaciones, 0.906 contra 0.828 con una, 1 semilla sin resolver
+  contra 3. Los protocolos ya registrados fijan `SIN_MESETA` para seguir reproduciendo sus números.
 - Estabilidad de la etapa 2 (criterio en `results/dendritas/criterios_etapa2_estabilidad.json`):
   el escalado multiplicativo dependiente de la actividad (decay 1e-4) deja la razón de tasas en
   [0.9, 1.1] en 2 de 10 semillas de Fashion (1.06 a 1.19); no cumple. La homeostasis, sola, fija

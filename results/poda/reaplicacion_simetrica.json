@@ -2394,6 +2394,45 @@
     "empeoro": false
    }
   ],
-  "empeora": false
+  "empeora": false,
+  "xor_vigente": {
+   "A": "sin meseta",
+   "B": "meseta K 3 + gnorm",
+   "homeostasis": "por defecto de main (eta_ip 1e-3, eta_pv 0.1)",
+   "semillas": 10,
+   "filas": [
+    {
+     "metrica": "acc_20presentaciones",
+     "a": 0.9,
+     "b": 0.95,
+     "caida": -0.05,
+     "ruido": 0.17480147469502527,
+     "por_media": false,
+     "cruces": {
+      "resuelto": {
+       "en_a": 3,
+       "en_b": 1,
+       "b": 0,
+       "c": 2,
+       "p": 1.0,
+       "empeora": false
+      }
+     },
+     "empeoro": false
+    },
+    {
+     "metrica": "acc_1presentacion",
+     "a": 0.8282999999999999,
+     "b": 0.906,
+     "caida": -0.07770000000000002,
+     "ruido": 0.14237591088382892,
+     "por_media": false,
+     "cruces": {},
+     "empeoro": false
+    }
+   ],
+   "empeora": false
+  },
+  "empeora_vigente": false
  }
 }
