@@ -18,6 +18,10 @@ Modos de aprendizaje:
          local que W (sin transporte de pesos): u = B^T d_arriba, p = sig(alpha h u + logit pb),
          d = (p - pb) z, h = gain (1 - z) (SST local según la tasa propia)
   fa     límite lineal de la anterior (alineamiento de feedback con compuerta f')
+  burst_lin   (H3a) la de ráfagas con la SST de cada capa dividiendo el apical por su RMS, para
+              que la probabilidad de ráfaga trabaje en su régimen lineal (amplitud kappa)
+  burst_plat  (H3b) meseta lineal recortada: p = pb + pb (1 - pb) alpha h u, en [0, 1]; con
+              alpha pb (1 - pb) = 1 reproduce fa mientras no recorta
 
 Adaptación de la entrada (adapt): cada píxel transmite su desvío respecto de su media móvil,
 dividido por su desvío móvil (adaptación de luminancia y de contraste, local a cada línea).
@@ -52,7 +56,7 @@ class LocalNet:
 
     def __init__(self, img_hw, specs, mode="lpl", n_out=10, eta=0.01, lam1=1.0, lam2=1.0,
                  tau=0.001, gain=4.0, seed=0, terms=("pred", "hebb", "dec"), eps=1e-3,
-                 adapt=True, alpha=4.76, pb=0.3, homeo=0.0, rho=0.2):
+                 adapt=True, alpha=4.76, pb=0.3, homeo=0.0, rho=0.2, kappa=0.5, tau_lin=0.01):
         rng = np.random.default_rng(seed)
         self.mode, self.eta, self.lam1, self.lam2, self.tau, self.gain = mode, eta, lam1, lam2, tau, gain
         self.terms, self.eps, self.adapt = set(terms), eps, adapt
@@ -79,6 +83,9 @@ class LocalNet:
         self.alpha, self.pb, self.lpb = alpha, pb, float(np.log(pb / (1 - pb)))
         # homeostasis intrínseca por neurona: el sesgo lleva la tasa media propia a rho
         self.homeo, self.rho = homeo, rho
+        # H3a: RMS móvil del argumento apical por capa (la SST de la capa lo divide)
+        self.kappa, self.tau_lin = kappa, tau_lin
+        self.arms = [1.0] * (self.L + 1)
 
     def synapses(self):
         return int(sum(w.size for w in self.W))
@@ -128,61 +135,65 @@ class LocalNet:
         z = self.forward(x)[-1]
         return int(np.argmax(self.Wo @ z + self.bo))
 
-    def step_sup(self, x, target):
-        """Un ejemplo con etiqueta, regla burst o fa: enseñanza sólo en la salida."""
-        self._adapt_stats(x)
-        z = self.forward(x)
+    def _burst_p(self, a, l, update):
+        """Probabilidad de ráfaga a partir del argumento apical a = alpha h u (capa l; l = L es la
+        salida). burst: sigmoide; burst_lin (H3a): la SST divide el apical de la capa por su
+        RMS para dejarlo en el régimen lineal (amplitud kappa); burst_plat (H3b): meseta lineal
+        recortada, p = pb + pb (1 - pb) a."""
+        if self.mode == "burst_plat":
+            return np.clip(self.pb + self.pb * (1 - self.pb) * a, 0.0, 1.0)
+        if self.mode == "burst_lin":
+            r = self.arms[l]
+            if update:
+                self.arms[l] = r + self.tau_lin * (float(np.sqrt(np.mean(a * a))) - r)
+            a = a * self.kappa / (r + 1e-6)
+        return _sig(a + self.lpb)
+
+    def _deltas(self, z, target, mode, update=False):
+        """Señales de plasticidad de la salida y de cada capa (en valor esperado)."""
         zo = _sig(self.gain * (self.Wo @ z[-1] + self.bo) - 2.0)
         fpo = self.gain * zo * (1 - zo)
-        if self.mode == "fa":
+        if mode in ("fa", "bp"):
             do = (target - zo) * fpo
         else:
-            p = _sig(self.alpha * self.gain * (1 - zo) * (target - zo) + self.lpb)
-            do = (p - self.pb) * zo
-        u = self.Bo.T @ do                         # apical de la capa de arriba
-        self.Wo += self.eta * np.outer(do, z[-1]); self.bo += self.eta * do
+            do = (self._burst_p(self.alpha * self.gain * (1 - zo) * (target - zo), self.L, update) - self.pb) * zo
+        ds = [None] * self.L
+        u = (self.Wo if mode == "bp" else self.Bo).T @ do
         for l in range(self.L - 1, -1, -1):
             zl = z[l + 1]
-            if self.mode == "fa":
+            if mode in ("fa", "bp"):
                 d = u * self.gain * zl * (1 - zl)
             else:
-                p = _sig(self.alpha * self.gain * (1 - zl) * u + self.lpb)
-                d = (p - self.pb) * zl
-            if l > 0:                              # apical de la capa de abajo (feedback local)
-                u = np.bincount(self.idx[l].ravel(), weights=(self.B[l] * d[:, None]).ravel(),
+                d = (self._burst_p(self.alpha * self.gain * (1 - zl) * u, l, update) - self.pb) * zl
+            ds[l] = d
+            if l > 0:
+                M = self.W[l] if mode == "bp" else self.B[l]
+                u = np.bincount(self.idx[l].ravel(), weights=(M * d[:, None]).ravel(),
                                 minlength=self.n[l]).astype(np.float32)
+        return do, ds
+
+    def step_sup(self, x, target):
+        """Un ejemplo con etiqueta (fa, burst, burst_lin, burst_plat): enseñanza sólo en la salida."""
+        self._adapt_stats(x)
+        z = self.forward(x)
+        do, ds = self._deltas(z, target, self.mode, update=True)
+        self.Wo += self.eta * np.outer(do, z[-1]); self.bo += self.eta * do
+        for l in range(self.L - 1, -1, -1):
+            d = ds[l]
             self.W[l] += self.eta * d[:, None] * z[l][self.idx[l]]
             self.b[l] += self.eta * d
             if self.homeo:
+                zl = z[l + 1]
                 self.zbar[l] += self.tau * (zl - self.zbar[l])
                 self.b[l] -= self.homeo * (self.zbar[l] - self.rho)
 
-    def alignment(self, x, target):
-        """Coseno por capa entre el cambio que pide la regla (burst o fa) y el gradiente exacto
-        del mismo error de salida en el mismo estado (diagnóstico: no aprende)."""
+    def alignment(self, x, target, ref="bp"):
+        """Coseno por capa entre el cambio que pide la regla y el de la referencia (bp: gradiente
+        exacto; fa: alineamiento de feedback con el mismo B) en el mismo estado (no aprende)."""
         z = self.forward(x)
-        zo = _sig(self.gain * (self.Wo @ z[-1] + self.bo) - 2.0)
-        fpo = self.gain * zo * (1 - zo)
-        g_do = (target - zo) * fpo
-        if self.mode == "fa":
-            do = g_do
-        else:
-            p = _sig(self.alpha * self.gain * (1 - zo) * (target - zo) + self.lpb)
-            do = (p - self.pb) * zo
-        u, g = self.Bo.T @ do, self.Wo.T @ g_do
-        out = [0.0] * self.L
-        for l in range(self.L - 1, -1, -1):
-            zl = z[l + 1]; fp = self.gain * zl * (1 - zl)
-            gd = g * fp
-            if self.mode == "fa":
-                d = u * fp
-            else:
-                d = (_sig(self.alpha * self.gain * (1 - zl) * u + self.lpb) - self.pb) * zl
-            out[l] = float(d @ gd / (np.linalg.norm(d) * np.linalg.norm(gd) + 1e-12))
-            if l > 0:
-                u = np.bincount(self.idx[l].ravel(), weights=(self.B[l] * d[:, None]).ravel(), minlength=self.n[l])
-                g = np.bincount(self.idx[l].ravel(), weights=(self.W[l] * gd[:, None]).ravel(), minlength=self.n[l])
-        return out
+        _, d = self._deltas(z, target, self.mode)
+        _, g = self._deltas(z, target, ref)
+        return [float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b) + 1e-12)) for a, b in zip(d, g)]
 
     def pair_step(self, v1, v2):
         """Dos vistas del mismo objeto, sin etiqueta: LPL por capa."""

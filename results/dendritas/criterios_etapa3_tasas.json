@@ -1,0 +1,9 @@
+{
+ "fecha": "2026-12-12",
+ "punto_de_partida": "Arquitectura local de CIFAR-10 en grises (criterios_fase4_local.json), en tasas, 5 semillas: fa 35.67 ± 0.39 con 1 capa y 38.17 ± 0.37 con 3; regla de ráfagas 34.70 ± 0.43 y 33.59 ± 0.17. Coseno con el gradiente exacto en la capa 1: fa 0.035, ráfagas 0.009. En el régimen lineal (alpha pb (1 - pb) = 1) la regla de ráfagas es fa; la diferencia viene de la no linealidad de la probabilidad de ráfaga.",
+ "H3a": "La probabilidad de ráfaga trabaja en su régimen lineal, regulada por SST: la SST de cada capa divide el argumento apical por su RMS móvil (amplitud kappa 0.5). Modelo burst_lin.",
+ "H3b": "La meseta lleva la proyección fija del error, como fa: p = clip(pb + pb (1 - pb) alpha h u, 0, 1). Modelo burst_plat.",
+ "protocolo": "CIFAR-10 en grises, conectividad local sin pesos compartidos (784 / 576 / 256), 10 000 imágenes, 10 pasadas, dos vistas por imagen con etiqueta, eta 0.01; 1 y 3 capas, semillas 0 a 4; sonda ridge de la capa de arriba; coseno por capa contra el gradiente exacto y contra fa al final del entrenamiento (200 ejemplos).",
+ "criterio_por_hipotesis": "(1) la sonda de la capa 3 con 3 capas iguala a fa dentro de 1 desvío (|media - 38.17| <= max(desvío de la hipótesis, 0.37)); (2) 3 capas superan a 1 capa por más de 3 veces el mayor desvío, en 5 de 5 semillas.",
+ "consecuencia": "sólo la que cumpla pasa a spikes con el default vigente (meseta y compensación x10), con el criterio de la etapa 3: 3 capas superan al reservorio de 3 capas, la señal de aprendizaje sigue informativa hasta la capa inferior, costo <= 2 veces la base y estabilidad. Si ninguna cumple, queda registrado con su causa y se habilita la búsqueda evolutiva de reglas locales (excepción de 2.5), previo aviso."
+}
