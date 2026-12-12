@@ -1,0 +1,17 @@
+{
+ "fecha": "2026-12-12",
+ "motivo": "XOR con 4 unidades no discrimina: en 4 de 10 semillas el reservorio también llega al techo. Se busca una prueba de la misma familia sin techo, calibrada sólo con el reservorio en semillas piloto (100 a 109), distintas de las de medición.",
+ "calibracion_reservorio": {
+  "par2_H2": "máximo 0.75",
+  "par3_H4": "máximo 0.875",
+  "par3_H8": "máximo 0.875",
+  "par4_H4": "máximo 0.6875",
+  "par4_H8": "máximo 0.6875 (mínimo 0.4375)"
+ },
+ "regla_de_eleccion": "la configuración con margen >= 0.25 bajo el techo en las 10 semillas piloto y la mayor cantidad de unidades",
+ "prueba_elegida": "paridad de 4 bits, 8 unidades, 50 000 ejemplos, evaluación con cada uno de los 16 patrones presentado 20 veces",
+ "modelos": "default (eta 2e-3, eta_out 2e-3, T 100, eta_ip 1e-3, eta_pv 0.1, graded 3, gnorm 1); ablación sin meseta (graded 0, gnorm 0); reservorio del mismo tamaño con las constantes del default",
+ "semillas_de_medicion": "0 a 9",
+ "criterio": "el de la etapa 2: precisión del default > reservorio en 10 de 10 semillas (los empates no cuentan como superar) e IC 95 % de la diferencia > 0",
+ "consecuencia": "la etapa 2 se cierra si cumple; si no, queda abierta con la causa registrada"
+}

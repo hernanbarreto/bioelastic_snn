@@ -1,0 +1,20 @@
+{
+ "model": "spk_res",
+ "seed": 102,
+ "kw": {
+  "eta": 0.002,
+  "eta_out": 0.002,
+  "T": 100,
+  "eta_ip": 0.001,
+  "eta_pv": 0.1,
+  "graded": 3,
+  "gnorm": 1
+ },
+ "nb": 3,
+ "H": 4,
+ "n_it": 50000,
+ "reps": 20,
+ "acc": 0.5,
+ "resuelto": false,
+ "seconds": 2.6
+}
