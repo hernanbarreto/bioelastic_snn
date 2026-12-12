@@ -381,5 +381,51 @@ def deriva_run(data, seed, kw, every=5000):
     return dict(data=data, seed=seed, kw=kw, traza=tr)
 
 
+
+def superficie_resumen():
+    """Tabla de la superficie de la etapa 1 y veredicto del criterio de salida."""
+    import json
+    from scipy import stats
+    from exp_dendritas import OUT
+    tag = lambda kw: "_".join(f"{k}{v}" for k, v in sorted(_kw(",".join(f"{k}={v}" for k, v in kw.items())).items()))
+    def load_(m, kw, seeds):
+        out = {}
+        for s in seeds:
+            f = OUT / f"e2_fashion_{m}_{tag(kw)}_s{s}.json"
+            if f.exists():
+                out[s] = json.loads(f.read_text())
+        return out
+    rows = []
+    for kw, ss, m in superficie_puntos():
+        if m != "spk":
+            continue
+        a = load_("spk", kw, ss)
+        res_kw = dict(SUP_DEFAULT, T=kw["T"])
+        r = load_("spk_res", res_kw, ss)
+        S = sorted(set(a) & set(r))
+        if len(S) < 2:
+            rows.append(dict(kw={k: v for k, v in kw.items() if SUP_DEFAULT.get(k) != v}, n=len(S))); continue
+        d = np.array([a[s]["probe"] - r[s]["probe"] for s in S])
+        h = d.std(ddof=1) / np.sqrt(len(S)) * stats.t.ppf(0.975, len(S) - 1)
+        dr = [a[s]["rate_drift"] for s in S]
+        ok = bool((d > 0).all() and d.mean() - h > 0 and all(0.9 <= x <= 1.1 for x in dr))
+        rows.append(dict(kw={k: v for k, v in kw.items() if SUP_DEFAULT.get(k) != v}, n=len(S),
+                         sonda=float(np.mean([a[s]["probe"] for s in S])), dif=float(d.mean()),
+                         ic95=[float(d.mean() - h), float(d.mean() + h)], gana=int((d > 0).sum()),
+                         razon=[float(min(dr)), float(max(dr))],
+                         spikes=float(np.mean([a[s]["spikes_per_inference"] for s in S])), cumple=ok))
+    # criterio de salida: x0.5 y x2 de cada parámetro
+    borde = {"eta": (2.5e-4, 1e-3), "alpha": (0.5, 2.0), "T": (50, 200), "eta_s": (5e-4, 2e-3),
+             "eta_a": (5e-4, 2e-3), "eta_ip": (5e-4, 2e-3), "eta_pv": (0.05, 0.2)}
+    veredicto = {}
+    for k, vals in borde.items():
+        sel = [r_ for r_ in rows if set(r_["kw"]) == {k} and r_["kw"][k] in vals]
+        veredicto[k] = dict(puntos=len(sel), cumplen=sum(bool(r_.get("cumple")) for r_ in sel))
+    salida = all(v["puntos"] == 2 and v["cumplen"] == 2 for v in veredicto.values())
+    out = dict(filas=rows, borde=veredicto, cumple_salida=salida)
+    (OUT / "resumen_etapa1_superficie.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    return out
+
+
 if __name__ == "__main__":
     main()
