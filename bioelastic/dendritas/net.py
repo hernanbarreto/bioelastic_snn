@@ -113,8 +113,8 @@ class Params:
     eta: float = 2e-3           # tasa de aprendizaje basal (por capa: eta * eta_layer[l])
     eta_out: float = 2e-3
     eta_s: float = 1e-3
-    eta_pv: float = 1e-2
-    eta_ip: float = 1e-4
+    eta_pv: float = 0.1          # compensación 10 veces más rápida que la original (estabilidad, etapa 2)
+    eta_ip: float = 1e-3
     rho: float = 0.04           # tasa objetivo de las ocultas (eventos/ms)
     pv_gain: float = 1.0
     g_soma: float = 0.05        # empuje somático de la enseñanza (Urbanczik y Senn 2014)
