@@ -1246,6 +1246,8 @@ Código en `experiments/exp_dendritas4.py` y `LPLNet` en `bioelastic/dendritas/r
   0.60, sin meseta 30.22 ± 0.60, Hebb k-WTA local 18.50 ± 0.48; diferencia con el reservorio +4.01
   [3.70, 4.33], 10 de 10; 7 413 spikes por inferencia, 1.45 veces la regla sin meseta. En CIFAR la
   meseta no aporta (+0.09, [−0.19, 0.38]). Razón de tasas 1.03.
+  En CIFAR la ganancia de la capa sobre el reservorio viene de la regla de ráfagas y no de la
+  meseta: la meseta solo ayuda donde el crédito es ruidoso (MNIST +0.8, Fashion +1.9).
 
 ### 6.4 Mundo digital
 
@@ -1441,6 +1443,7 @@ Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de
 | 2026-12-12 | Dendritas | Regla de ráfagas en valor esperado con conectividad local, CIFAR-10 en grises, 1 y 3 capas, 5 semillas | 3 capas debajo de 1 capa (33.6 contra 34.7, 0 de 5); fa en la misma arquitectura sí gana (38.2 contra 35.7) | Crédito mal alineado en las capas bajas: coseno con el gradiente exacto 0.009 y 0.016 en las capas 1 y 2 contra 0.035 y 0.083 de fa |
 | 2026-12-12 | Dendritas | Homeostasis intrínseca por neurona como corrección de la saturación en ráfagas locales | 3 capas bajan a 31.2; la saturación de la capa 1 sube de 0.48 a 0.58 | La saturación no era la causa de la falla de profundidad |
 | 2026-12-12 | Dendritas | Etapa 2 en XOR: una capa de 4 en spikes con meseta K 3 + gnorm contra el reservorio del mismo tamaño, 10 semillas | Gana en 8 de 10 (88.0 contra 72.6 %, IC 95 % de la diferencia [3.2, 27.7]); el criterio pide 10 de 10 | Con 4 unidades y evaluación de una sola presentación, la varianza entre semillas es alta (desvío 12–15 puntos); en 2 semillas la red queda en un mínimo de 0.58 y 0.94 |
+| 2026-12-12 | Dendritas | Plasticidad heterosináptica de suma cero en W (`hetero`) como corrección de la deriva de tasa de la etapa 2 | Piloto en Fashion, semilla 0: la media de W queda en 0.0001, pero la tasa sube igual de 4.3 a 5.0 (razón 1.16, fuera de [0.9, 1.1]); sonda 81.4. Borrada del núcleo y del envoltorio | La componente de modo común de la regla no es la causa de la deriva: sin aprendizaje la homeostasis fija la tasa en ~4.8 en 5 000 ejemplos, y con aprendizaje la sigue persiguiendo durante todo el flujo |
 | 2026-12-04 | Línea de base | Área visual SoftHebb | Con ruido cae muy por debajo de la base: CIFAR 0.361 contra 0.457 | El diccionario no converge en una pasada: SNR 0.68 contra 1.59 |
 | 2026-12-08 | Línea de base | Silencio de la causa vieja (F13) | La semilla 11 cae de 0.885 a 0.58 | Ver [estabilización de la línea de base](#6111-estabilización-de-la-línea-de-base) |
 | 2026-12-10 | Línea de base | Reglas de crédito `eco` y `en_curso` | No aportan nada medible: borradas | Resultados idénticos bit a bit sin ellas en las semillas 0 y 1; sin `en_curso`, las semillas 2 y 4 de `thinker_bateria` cambian (fila de la reproducción, 2026-12-11) |

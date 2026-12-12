@@ -90,8 +90,7 @@ class _Net(C.Structure):
                 ("rng", C.c_uint64 * 2),
                 ("mask", C.POINTER(C.POINTER(C.c_uint8))),
                 ("cout_ptr", C.POINTER(C.POINTER(C.c_int))), ("cout_idx", C.POINTER(C.POINTER(C.c_int))),
-                ("cin_ptr", C.POINTER(C.POINTER(C.c_int))), ("cin_idx", C.POINTER(C.POINTER(C.c_int))),
-                ("hetero", C.c_int)]
+                ("cin_ptr", C.POINTER(C.POINTER(C.c_int))), ("cin_idx", C.POINTER(C.POINTER(C.c_int)))]
 
 
 @dataclass
@@ -132,7 +131,6 @@ class Params:
     graded: int = 0             # 0: ráfaga sí/no; K: meseta graduada con hasta K spikes extra
     gnorm: int = 0              # 1: apical normalizado por su desvío propio
     eta_v: float = 1e-3
-    hetero: int = 0             # 1: plasticidad heterosináptica de suma cero en W (núcleo Rust)
     pop: int = 1                # neuronas por unidad (ensamble)
     noise: float = 0.0          # ruido de membrana por ms (desvío), independiente por neurona
 
@@ -219,7 +217,6 @@ class DendriticNet:
         s.graded = int(p.graded); s.gnorm = int(p.gnorm); s.eta_v = p.eta_v
         s.avar = P("av", self.avar)
         s.learn_from = self.L if reservoir else plastic_from
-        s.hetero = int(p.hetero)
         if self.conn is not None:
             L = self.L
             U8 = C.POINTER(C.c_uint8); IP = C.POINTER(C.c_int)

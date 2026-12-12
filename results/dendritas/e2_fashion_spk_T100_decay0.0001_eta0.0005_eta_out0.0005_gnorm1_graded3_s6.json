@@ -1,0 +1,22 @@
+{
+ "data": "fashion",
+ "model": "spk",
+ "seed": 6,
+ "kw": {
+  "eta": 0.0005,
+  "eta_out": 0.0005,
+  "T": 100,
+  "graded": 3,
+  "gnorm": 1,
+  "decay": 0.0001
+ },
+ "H": 300,
+ "synapses": 235200,
+ "probe": 0.8104,
+ "probe_noise": 0.7964,
+ "val_acc": 0.6906,
+ "dim": 3.2144753655582923,
+ "spikes_per_inference": 3182.1199992675784,
+ "rate_drift": 1.1155257431305206,
+ "seconds": 332.0
+}
