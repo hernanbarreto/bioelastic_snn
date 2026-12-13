@@ -93,6 +93,13 @@ pub struct Net {
     /// 1: el apical de cada capa oculta recibe las ráfagas de la salida (Y[l]: U[L] x U[l]) en lugar
     /// de las de la capa l + 1 (retroalimentación directa).
     pub direct: c_int,
+    /// Inhibición lateral local (H-b): LM[l] con n[l] x lg[l] floats; la fila i es la inhibición
+    /// (<= 0) que recibe i desde cada neurona de su grupo (neuronas contiguas de a lg[l]).
+    pub lm: *mut *mut f32,
+    /// Tamaño de grupo por capa (0 o puntero nulo: sin inhibición lateral).
+    pub lg: *mut c_int,
+    pub eta_lat: f32,
+    pub rho_lat: f32,
 }
 
 /// Conectividad local de una capa.
@@ -138,6 +145,8 @@ pub struct Params {
     pub stp: bool,
     pub learn_from: usize,
     pub direct: bool,
+    pub eta_lat: f32,
+    pub rho_lat: f32,
 }
 
 /// Estado de una capa: slices sobre los arrays de numpy (o vacíos donde el núcleo no los usa).
@@ -167,6 +176,8 @@ pub struct Layer<'a> {
     pub rec_u: Option<&'a mut [f32]>,
     pub rec_x: Option<&'a mut [f32]>,
     pub conn: Conn<'a>,
+    pub lm: &'a mut [f32],
+    pub lg: usize,
 }
 
 impl Layer<'_> {
@@ -359,6 +370,7 @@ struct Scratch {
     xb: Vec<Vec<f32>>,
     iu: Vec<f32>,
     au: Vec<f32>,
+    li: Vec<f32>,
 }
 
 /// Una presentación de T pasos. Devuelve 0, o el mismo código de error que el C.
@@ -408,6 +420,10 @@ pub fn run_layers<A: Azar>(ly: &mut [Layer], p: &Params, rng: &mut A, x: &[f32],
     if s.iu.len() < maxu {
         s.iu.resize(maxu, 0.0);
         s.au.resize(maxu, 0.0);
+    }
+    let maxn = ly.iter().map(|y| y.n).max().unwrap_or(0);
+    if s.li.len() < maxn {
+        s.li.resize(maxn, 0.0);
     }
     let r = steps(ly, p, rng, x, label, ll, per, &mut s, (dm, dp, da, de, dth, lpb, kx), learn);
     SCRATCH.with(|c| c.replace(s));
@@ -462,6 +478,22 @@ fn steps<A: Azar>(ly: &mut [Layer], p: &Params, rng: &mut A, x: &[f32], label: i
                 pv += e;
             }
             pv *= p.pv_gain / n as f32;
+            // inhibición lateral: los eventos del paso anterior de la propia capa, dentro del grupo
+            let lg = y.lg;
+            let li = &mut s.li[..n];
+            if lg > 0 {
+                li.fill(0.0);
+                if t > 0 {
+                    for &j in &s.ev[l] {
+                        let (base, b) = ((j / lg) * lg, j % lg);
+                        for i in base..base + lg {
+                            if i != j {
+                                li[i] += y.lm[i * lg + b];
+                            }
+                        }
+                    }
+                }
+            }
             let (ev, isb) = (&mut s.ev[l], &mut s.isb[l][..n]);
             ev.clear();
             let (thr, refr, bias, wpv) = (&mut y.thr[..n], &mut y.refr[..n], &y.bias[..n], &y.wpv[..n]);
@@ -475,6 +507,9 @@ fn steps<A: Azar>(ly: &mut [Layer], p: &Params, rng: &mut A, x: &[f32], label: i
                     continue;
                 }
                 let mut cur = bias[i] + iu[i / ml] * inv - wpv[i] * pv;
+                if lg > 0 {
+                    cur += li[i];
+                }
                 if teach {
                     cur += p.g_soma * (tgt_of(i) - er[i]) / p.r_hi;
                 }
@@ -601,6 +636,28 @@ fn steps<A: Azar>(ly: &mut [Layer], p: &Params, rng: &mut A, x: &[f32], label: i
             continue;
         }
         // 5. plasticidad: sólo señales locales de cada sinapsis
+        // inhibición lateral anti-hebbiana (Földiák): en cada evento de i, la inhibición desde j
+        // crece con la traza de j por encima de rho_lat; acotada a <= 0
+        if p.eta_lat != 0.0 {
+            for l in p.learn_from.max(1)..ll {
+                let y = &mut ly[l];
+                let lg = y.lg;
+                if lg == 0 {
+                    continue;
+                }
+                for &i in &s.ev[l] {
+                    let base = (i / lg) * lg;
+                    for b in 0..lg {
+                        let j = base + b;
+                        if j == i {
+                            continue;
+                        }
+                        let w = y.lm[i * lg + b] - p.eta_lat * (y.xpre[j] - p.rho_lat);
+                        y.lm[i * lg + b] = if w < 0.0 { w } else { 0.0 };
+                    }
+                }
+            }
+        }
         for l in p.learn_from.max(1)..=ll {
             let up = ly[l - 1].units();
             let y = &mut ly[l];
@@ -749,6 +806,14 @@ unsafe fn run_con(net: *mut Net, x: *const f32, label: c_int, classes: c_int, le
             y.cnt_e = slice(nt.cnt_e, l, n).unwrap_or_default();
             y.cnt_b = slice(nt.cnt_b, l, n).unwrap_or_default();
             y.avar = slice(nt.avar, l, n).unwrap_or_default();
+            if l < ll && !nt.lg.is_null() && *nt.lg.add(l) > 0 {
+                let g = *nt.lg.add(l) as usize;
+                y.lm = slice(nt.lm, l, n * g).unwrap_or_default();
+                if n % g != 0 || y.lm.len() != n * g {
+                    return -3;
+                }
+                y.lg = g;
+            }
             y.rec_u = slice(nt.rec_u, l, t * n);
             if !nt.mask.is_null() {
                 y.conn.mask = slice(nt.mask, l, up * u).map(|m| &*m);
@@ -812,6 +877,8 @@ unsafe fn run_con(net: *mut Net, x: *const f32, label: c_int, classes: c_int, le
         stp: nt.stp != 0,
         learn_from: nt.learn_from.max(0) as usize,
         direct: nt.direct != 0,
+        eta_lat: nt.eta_lat,
+        rho_lat: nt.rho_lat,
     };
     let xs = std::slice::from_raw_parts(x, nn[0] as usize);
     if contador {
@@ -856,7 +923,7 @@ pub unsafe extern "C" fn seed_xorshift(net: *mut Net, s: u64) {
 #[no_mangle]
 pub unsafe extern "C" fn nucleo_layout(out: *mut u64, cap: c_int) -> c_int {
     use std::mem::offset_of;
-    let v: [usize; 62] = [
+    let v: [usize; 66] = [
         std::mem::size_of::<Net>(),
         offset_of!(Net, l), offset_of!(Net, t), offset_of!(Net, n), offset_of!(Net, m),
         offset_of!(Net, wt), offset_of!(Net, yt), offset_of!(Net, st), offset_of!(Net, bias),
@@ -873,7 +940,8 @@ pub unsafe extern "C" fn nucleo_layout(out: *mut u64, cap: c_int) -> c_int {
         offset_of!(Net, noise), offset_of!(Net, graded), offset_of!(Net, gnorm),
         offset_of!(Net, eta_v), offset_of!(Net, avar), offset_of!(Net, stp), offset_of!(Net, learn_from),
         offset_of!(Net, rng), offset_of!(Net, mask), offset_of!(Net, cout_ptr), offset_of!(Net, cout_idx),
-        offset_of!(Net, cin_ptr), offset_of!(Net, cin_idx), offset_of!(Net, direct), 0,
+        offset_of!(Net, cin_ptr), offset_of!(Net, cin_idx), offset_of!(Net, direct),
+        offset_of!(Net, lm), offset_of!(Net, lg), offset_of!(Net, eta_lat), offset_of!(Net, rho_lat), 0,
     ];
     let k = v.len() - 1;
     for (i, &x) in v[..k].iter().enumerate().take(cap.max(0) as usize) {

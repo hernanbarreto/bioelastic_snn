@@ -14,8 +14,8 @@ from ref.dendritas import net as _net
 def test_mismo_struct():
     """Tamaño y desplazamiento de cada campo de Net iguales a los de ctypes en net.py."""
     lib = C.CDLL(dual._rust())
-    out = (C.c_uint64 * 64)()
-    k = lib.nucleo_layout(out, 64)
+    out = (C.c_uint64 * 128)()
+    k = lib.nucleo_layout(out, 128)
     fields = [f[0] for f in _net._Net._fields_]
     assert k == len(fields) + 1, f"Rust tiene {k - 1} campos, net.py {len(fields)}"
     assert out[0] == C.sizeof(_net._Net)
@@ -26,6 +26,7 @@ def test_mismo_struct():
 GRID = [dict(), dict(stp=0), dict(graded=4), dict(graded=3, gnorm=1), dict(gnorm=1, stp=0),
         dict(pop=3, noise=0.05), dict(pop=2, noise=0.1, graded=2, gnorm=1, stp=0),
         dict(lam=0.05), dict(pop=2, noise=0.02, lam=0.05), dict(direct=0, graded=3, gnorm=1),
+        dict(eta_lat=0.05, rho_lat=0.5), dict(eta_lat=0.05, rho_lat=0.5, direct=0, pop=2, noise=0.02),
         dict(e_max=0.0, g_soma=0.0), dict(T=7, eta_s=1e-2, eta_a=1e-2)]
 
 
@@ -35,7 +36,8 @@ GRID = [dict(), dict(stp=0), dict(graded=4), dict(graded=3, gnorm=1), dict(gnorm
 def test_combinaciones_bit_a_bit(kw, arq):
     p = Params(**({"T": 25} | kw))
     classes = arq[-1] if arq[-1] < 4 else 2
-    net = DendriticNet(arq, classes, p, seed=11)
+    lat = dict(lateral=[4] if len(arq) == 3 else [3, 7, 3], lat_init=-0.1) if "eta_lat" in kw else {}
+    net = DendriticNet(arq, classes, p, seed=11, **lat)
     rng = np.random.default_rng(2)
     n0 = dual.COMPARACIONES["run"]
     for it in range(8):
@@ -146,3 +148,36 @@ def test_entradas_del_mismo_bloque_son_independientes(azar):
     mismo = [cc[a, b] for a in range(16) for b in range(16) if a < b and a // 4 == b // 4]
     otro = [cc[a, b] for a in range(16) for b in range(16) if a < b and a // 4 != b // 4]
     assert max(abs(c) for c in mismo) < 0.05 and max(abs(c) for c in otro) < 0.05
+
+
+# arrays de net.py que el núcleo lee o escribe -> nombre en _arrays de dual.py
+_ESPEJO = {"W": "WT", "Y": "YT", "S": "ST", "bias": "bias", "wpv": "wpv", "abias": "abias", "v": "v",
+           "u": "u", "thr": "thr", "xpre": "xpre", "erate": "erate", "cnt_e": "cnt_e", "cnt_b": "cnt_b",
+           "avar": "avar", "refr": "refr", "LM": "LM"}
+# punteros del struct que la verificación dual no compara, con su motivo
+_SIN_COMPARAR = {"n", "m", "eta", "rho", "lg",                   # entradas constantes
+                 "rec_e", "rec_b", "rec_u", "rec_x",              # registros: se comparan con record(True)
+                 "mask", "cout_ptr", "cout_idx", "cin_ptr", "cin_idx",   # conectividad: sólo Rust
+                 "rng"}                                           # estado del azar: dual lo compara aparte
+
+
+@pytest.mark.parametrize("kw", [dict(), dict(direct=0), dict(pop=2, noise=0.02)])
+def test_dual_compara_todos_los_arrays(kw):
+    """Cada array que el núcleo puede escribir se compara entero entre C y Rust: falla si dual.py
+    omite un array o lo toma con otro tamaño que el que tiene en net.py."""
+    net = DendriticNet([10, 9, 7, 6, 3], 3, Params(T=5, **kw), seed=1, lateral=[3, 7, 3])
+    arr = dual._arrays(net._s)
+    vistos = set()
+    for attr, key in _ESPEJO.items():
+        for l, a in enumerate(getattr(net, attr)):
+            if a is None or a.size == 0 or (attr in ("v", "u", "thr", "erate", "bias", "wpv", "abias", "avar",
+                                                     "cnt_e", "cnt_b", "refr") and l == 0 and f"{key}[0]" not in arr):
+                continue
+            k = f"{key}[{l}]"
+            assert k in arr, f"{k} no se compara"
+            assert arr[k].size == a.size, f"{k}: dual.py toma {arr[k].size}, net.py tiene {a.size}"
+            vistos.add(k)
+    assert set(arr) <= vistos, f"sin espejo en net.py: {set(arr) - vistos}"
+    punteros = {f for f, t in net._s._fields_ if hasattr(t, "_type_") and hasattr(t._type_, "_type_")}
+    sobran = punteros - set(_ESPEJO.values()) - _SIN_COMPARAR
+    assert not sobran, f"punteros del struct sin comparar ni motivo: {sobran}"

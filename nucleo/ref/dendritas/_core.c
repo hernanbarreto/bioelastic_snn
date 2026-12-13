@@ -77,6 +77,9 @@ typedef struct {
     /* conectividad local: la leen sólo el núcleo Rust y net.py (aquí, para conservar el orden) */
     void **mask, **cout_ptr, **cout_idx, **cin_ptr, **cin_idx;
     int direct;         /* 1: el apical de cada oculta recibe las ráfagas de la salida (YT[l]: U[L] x U[l]) */
+    float **LM;         /* LM[l]: n[l] x lg[l], inhibición lateral (<= 0) dentro del grupo de i */
+    int *lg;            /* tamaño de grupo por capa (0 o NULL: sin inhibición lateral) */
+    float eta_lat, rho_lat;
 } Net;
 
 static inline uint64_t xs(uint64_t *s) {
@@ -97,7 +100,7 @@ int run(Net *N, const float *x, int label, int classes, int learn) {
     const int L = N->L;
     static int ev[MAXL][MAXN], ne[MAXL];
     static float isb[MAXL][MAXN];   /* tamaño de la ráfaga en [0, 1] (binaria: 0 o 1) */
-    static float Iu[MAXN], Au[MAXN], xb[MAXL][MAXN];
+    static float Iu[MAXN], Au[MAXN], xb[MAXL][MAXN], Li[MAXN];
     const float dm = expf(-1.0f / N->tau_m), dp = expf(-1.0f / N->tau_pre);
     const float da = expf(-1.0f / N->tau_a), de = expf(-1.0f / N->tau_e);
     const float dth = expf(-1.0f / N->tau_thr);
@@ -138,12 +141,24 @@ int run(Net *N, const float *x, int label, int classes, int learn) {
             float pv = 0.f;                                  /* PV: actividad de la capa */
             for (int i = 0; i < n; i++) pv += N->erate[l][i];
             pv *= N->pv_gain / n;
+            /* inhibición lateral: eventos del paso anterior de la propia capa, dentro del grupo */
+            const int g = (N->lg && l < L) ? N->lg[l] : 0;
+            if (g > 0) {
+                memset(Li, 0, sizeof(float) * n);
+                if (t > 0)
+                    for (int q = 0; q < ne[l]; q++) {
+                        const int j = ev[l][q], base = (j / g) * g, b = j % g;
+                        for (int i = base; i < base + g; i++)
+                            if (i != j) Li[i] += N->LM[l][(size_t)i * g + b];
+                    }
+            }
             ne[l] = 0;
             float *vm = N->v[l], *u = N->u[l], *th = N->thr[l];
             for (int i = 0; i < n; i++) {
                 th[i] *= dth;
                 if (N->refr[l][i] > 0) { N->refr[l][i]--; continue; }
                 float I = N->bias[l][i] + Iu[i / ml] * inv - N->wpv[l][i] * pv;
+                if (g > 0) I += Li[i];
                 if (l == L && label >= 0 && N->g_soma != 0.f) {   /* empuje del maestro */
                     float tgt = (i / per == label) ? N->r_hi : N->r_lo;
                     I += N->g_soma * (tgt - N->erate[L][i]) / N->r_hi;
@@ -233,6 +248,21 @@ int run(Net *N, const float *x, int label, int classes, int learn) {
         }
         if (!learn) continue;
         /* 5. plasticidad: sólo señales locales de cada sinapsis */
+        /* inhibición lateral anti-hebbiana (Földiák): acotada a <= 0 */
+        if (N->eta_lat != 0.f && N->lg)
+            for (int l = N->learn_from < 1 ? 1 : N->learn_from; l < L; l++) {
+                const int g = N->lg[l];
+                if (g <= 0) continue;
+                for (int q = 0; q < ne[l]; q++) {
+                    const int i = ev[l][q], base = (i / g) * g;
+                    for (int b = 0; b < g; b++) {
+                        const int j = base + b;
+                        if (j == i) continue;
+                        const float w = N->LM[l][(size_t)i * g + b] - N->eta_lat * (N->xpre[l][j] - N->rho_lat);
+                        N->LM[l][(size_t)i * g + b] = w < 0.f ? w : 0.f;
+                    }
+                }
+            }
         for (int l = N->learn_from; l <= L; l++) {
             const int n = N->n[l], ml = N->m[l], U = n / ml, Up = N->n[l - 1] / N->m[l - 1];
             float *WT = N->WT[l];

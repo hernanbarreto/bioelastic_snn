@@ -1,0 +1,18 @@
+{
+ "fecha": "2026-12-13",
+ "hipotesis": "H-b, colapso de dimensión: con la retroalimentación directa en el default, la pérdida que queda de la capa 2 a la 3 (31.06 a 28.85; dimensión 10.2 a 7.0) viene de que la regla comprime cada capa. Una inhibición lateral local anti-hebbiana entre las neuronas que comparten campo receptivo sostiene la dimensión y la capa 3 conserva la información.",
+ "mecanismo": "lateral: dentro de cada posición de cada capa oculta (grupos de C = 16 / 64 / 256 canales), cada evento de j inhibe al paso siguiente a las demás neuronas del grupo con LM[i, j] <= 0 (corriente somática). Regla (Földiák 1990), en cada evento de i: LM[i, j] <- min(0, LM[i, j] - eta_lat (x_j - rho_lat)), con x_j la traza presináptica de j (tau_pre 10 ms). Sustrato: inhibición lateral por interneuronas PV/SST con plasticidad inhibitoria anti-hebbiana (Vogels et al. 2011; Földiák 1990). Clase si entra: A.",
+ "calibracion": "sólo con semillas piloto 100 y 101, flujo de 2 000 imágenes x 10 pasadas x 2 vistas: eta_lat en {1e-4, 1e-3} x rho_lat en {0.5, 1.0} (la traza media es ~0.9 con la tasa de la red), más la red sin lateral en el mismo flujo. Se elige la de mayor sonda de la capa 3 (media de las dos semillas) entre las que tienen deriva en [0.9, 1.1] en las tres capas. Nunca con las semillas 0 a 4.",
+ "control_competitivo": "la misma red con lateral fija al azar, sin plasticidad (eta_lat 0), LM uniforme en [2 m_l, 0] con m_l la media fuera de la diagonal de LM al final de la calibración elegida (media de las dos semillas piloto), por capa: misma fuerza media, sin decorrelación aprendida.",
+ "protocolo": "el de H3d y H-a: CIFAR gris local 784 / 576 / 256, 10 000 x 10 x 2 vistas, T 100, default vigente (con direct), semillas 0 a 4. Referencias: H-a con 3 capas (e3spk_spk_d3_*direct1.0*) y la red de 1 capa (e3spk_spk_d1_*, idéntica con o sin direct). Dimensión, crédito y ruido de ráfagas por capa como en (a).",
+ "criterio": {
+  "1_mejora": "sonda de la capa 3 con lateral aprendida > H-a con 3 capas: IC 95 % > 0 y 5 de 5",
+  "2_dimension": "dimensión de la capa 3 >= 10 (media de las semillas)",
+  "3_estabilidad": "razón de tasa en [0.9, 1.1] en las tres capas y las 5 semillas",
+  "4_costo": "spikes por inferencia <= 1.1 veces los de H-a",
+  "5_control": "sonda de la capa 3 con lateral aprendida > lateral fija de igual fuerza media: IC 95 % > 0 y 5 de 5",
+  "6_entrada_a_la_etapa_4": "descriptivo-decisivo: sonda de la capa 3 con 3 capas - 1 capa > 3 veces el mayor desvío entre semillas, en 5 de 5"
+ },
+ "consecuencia": "si cumple 1 a 5, la lateral aprendida pasa al default (tabla 4.4); si cumple 1 a 4 pero no 5 y la lateral fija cumple 1, 3 y 4, entra la lateral fija (la decorrelación aprendida no es lo que gana); si no cumple 1, la lateral se borra del núcleo, del envoltorio y de la referencia C, y queda justificada la búsqueda evolutiva con presupuesto a confirmar. El criterio 6 decide la entrada a la etapa 4.",
+ "costo": "calibración: 10 corridas de ~21 min (~3.5 h de CPU); medición: 10 corridas de 3 capas (aprendida y control) de ~96 min (~16 h de CPU, ~8 h en 2 procesos)"
+}
