@@ -1,0 +1,194 @@
+{
+ "tabla": {
+  "d1_s100": {
+   "sonda": [
+    30.0
+   ],
+   "credito": [
+    0.36
+   ],
+   "razon_entre_muestreo": [
+    0.14
+   ],
+   "dim": [
+    7.2
+   ],
+   "deriva": [
+    0.998
+   ]
+  },
+  "d1_s101": {
+   "sonda": [
+    30.16
+   ],
+   "credito": [
+    0.359
+   ],
+   "razon_entre_muestreo": [
+    0.144
+   ],
+   "dim": [
+    7.3
+   ],
+   "deriva": [
+    1.0
+   ]
+  },
+  "d1_oraculo_s100": {
+   "sonda": [
+    30.38
+   ],
+   "credito": [
+    0.439
+   ],
+   "razon_entre_muestreo": [
+    0.239
+   ],
+   "dim": [
+    7.7
+   ],
+   "deriva": [
+    0.997
+   ]
+  },
+  "d1_oraculo_s101": {
+   "sonda": [
+    30.36
+   ],
+   "credito": [
+    0.433
+   ],
+   "razon_entre_muestreo": [
+    0.26
+   ],
+   "dim": [
+    7.8
+   ],
+   "deriva": [
+    0.999
+   ]
+  },
+  "d3_s100": {
+   "sonda": [
+    30.18,
+    31.82,
+    29.9
+   ],
+   "credito": [
+    0.364,
+    0.404,
+    0.313
+   ],
+   "razon_entre_muestreo": [
+    0.126,
+    0.143,
+    0.193
+   ],
+   "dim": [
+    9.3,
+    5.3,
+    5.1
+   ],
+   "deriva": [
+    0.995,
+    1.0,
+    0.987
+   ]
+  },
+  "d3_s101": {
+   "sonda": [
+    30.92,
+    31.84,
+    30.88
+   ],
+   "credito": [
+    0.367,
+    0.421,
+    0.343
+   ],
+   "razon_entre_muestreo": [
+    0.125,
+    0.136,
+    0.155
+   ],
+   "dim": [
+    9.6,
+    5.9,
+    5.9
+   ],
+   "deriva": [
+    0.997,
+    1.0,
+    0.993
+   ]
+  },
+  "d3_oraculo_s100": {
+   "sonda": [
+    30.34,
+    32.1,
+    29.92
+   ],
+   "credito": [
+    0.448,
+    0.522,
+    0.433
+   ],
+   "razon_entre_muestreo": [
+    0.182,
+    0.256,
+    0.303
+   ],
+   "dim": [
+    9.5,
+    6.6,
+    5.0
+   ],
+   "deriva": [
+    0.994,
+    0.999,
+    0.99
+   ]
+  },
+  "d3_oraculo_s101": {
+   "sonda": [
+    30.3,
+    31.64,
+    30.8
+   ],
+   "credito": [
+    0.43,
+    0.53,
+    0.426
+   ],
+   "razon_entre_muestreo": [
+    0.164,
+    0.226,
+    0.335
+   ],
+   "dim": [
+    9.4,
+    7.2,
+    4.6
+   ],
+   "deriva": [
+    0.995,
+    1.0,
+    0.993
+   ]
+  }
+ },
+ "regla": {
+  "s100": {
+   "brecha_sin_oraculo": -0.1,
+   "brecha_con_oraculo": -0.46,
+   "cumple": false
+  },
+  "s101": {
+   "brecha_sin_oraculo": 0.72,
+   "brecha_con_oraculo": 0.44,
+   "cumple": false
+  }
+ },
+ "veredicto": "el oráculo no cierra la brecha: la causa no es el ruido de muestreo de la enseñanza; queda en la regla",
+ "limite": "en el flujo piloto (2 000 imágenes) la brecha sin oráculo es -0.10 y +0.72: este flujo casi no separa 3 capas de 1 capa, así que el piloto descarta un efecto grande del ruido, no uno chico"
+}
