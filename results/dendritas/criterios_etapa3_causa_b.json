@@ -1,0 +1,14 @@
+{
+ "fecha": "2026-12-12",
+ "hipotesis": "H-a, relevo: el error que baja capa por capa por ráfagas se atenúa y se llena de ruido de muestreo (crédito 0.083 / 0.140 / 0.275 con 3 capas contra 0.246 con 1; varianza entre imágenes / de muestreo 0.16-0.17). Si cada capa oculta recibe el error de la salida directamente en su apical, por una proyección fija al azar, la capa 1 aprende como en la red de 1 capa.",
+ "mecanismo": "direct 1: el apical de cada capa oculta l < L recibe las ráfagas de la capa de salida L por Y[l] (U[L] x U[l], fija, al azar) en lugar de las de la capa l + 1, con el mismo demultiplexado (SST fásica S[l] sobre los eventos de la salida), la misma regla y los mismos parámetros. Sustrato: las áreas altas y el tálamo de orden superior proyectan a la capa 1 cortical de muchas áreas a la vez (pulvinar; Shipp 2003, Sherman y Guillery 2011); análogo de la alineación directa de retroalimentación (Nøkland 2016). Clase: análogo.",
+ "protocolo": "el de H3d (criterios_etapa3_h3d.json): CIFAR gris local 784 / 576 / 256, 10 000 x 10 x 2 vistas, T 100, default vigente, semillas 0 a 4. Con 1 capa oculta direct no cambia nada: la referencia de 1 capa es la de H3d. Crédito por capa con el ideal correspondiente (ideal_l = E_l h_l (Y_l^T ideal_L)).",
+ "criterio": {
+  "1_mejora": "sonda de la capa 3 con direct > H3d con 3 capas: diferencia pareada con IC 95 % > 0 y 5 de 5",
+  "2_capa_1": "sonda de la capa 1 con direct > capa 1 de H3d con 3 capas: IC 95 % > 0 (descriptivo de la causa: ¿recupera hacia 30.79?)",
+  "3_estabilidad": "razón de tasa en [0.9, 1.1] en las tres capas y las 5 semillas",
+  "4_costo": "spikes por inferencia <= 1.1 veces los de H3d con 3 capas"
+ },
+ "consecuencia": "si cumple 1, 3 y 4, direct pasa al default (tabla 4.4, clase análogo) y se evalúa contra el criterio de la etapa 3 y el de entrada a la etapa 4 (3 capas > 1 capa por más de 3 desvíos en 5 de 5). La causa es el relevo si además la capa 1 recupera (criterio 2) y 3 capas >= 1 capa. Si no cumple 1, direct se borra del núcleo, del envoltorio y de la referencia C, y se pasa a H-b (decorrelación lateral).",
+ "costo": "~7 h de CPU (5 corridas de 3 capas de ~85 min) en 2 procesos"
+}

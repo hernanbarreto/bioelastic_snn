@@ -1,0 +1,11 @@
+{
+ "fecha": "2026-12-12",
+ "objetivo": "Descripción, no decide: dónde se pierde la información con 3 capas en spikes (H3d: 1 capa 30.79; capa 1 dentro de la red de 3 capas 28.47; capa 3 27.35).",
+ "medidas": {
+  "dimension": "razón de participación por capa en validación: H3d 1 y 3 capas, reservorio de 3 capas (spikes, 5 semillas) y fa / bp / reservorio de 1 y 3 capas en tasas (mismo flujo, 5 semillas)",
+  "alineamiento": "coseno entre la retroalimentación fija Y[l] (U[l+1] x U[l]) y la traspuesta de los pesos hacia adelante W[l+1] sobre las sinapsis existentes, por capa, al inicio y al final del aprendizaje (estado guardado de H3d, 3 capas, semillas 3 y 4); el reservorio sirve de referencia sin aprendizaje",
+  "descomposicion": "1 capa - capa 1 de 3 capas (efecto de tener capas encima) y capa 1 - capa 3 dentro de la red de 3 capas (pérdida hacia arriba)"
+ },
+ "prediccion_H-b": "si en tasas fa con 3 capas mantiene la dimensión por capa >= 10 y en spikes cae debajo de 10, el colapso es propio de spikes",
+ "prediccion_H-a": "alineamiento de Y con W bajo en la capa 1 respecto de la capa 2 (el error que llega a la capa 1 no está alineado con su efecto)"
+}
