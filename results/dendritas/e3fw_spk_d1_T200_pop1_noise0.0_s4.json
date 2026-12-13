@@ -1,0 +1,16 @@
+{
+ "model": "spk",
+ "depth": 1,
+ "seed": 4,
+ "T": 200,
+ "pop": 1,
+ "noise": 0.0,
+ "probe": [
+  0.3086
+ ],
+ "spikes_per_inference": 14068.997852734376,
+ "dim": [
+  11.38022028827504
+ ],
+ "seconds": 33.3
+}

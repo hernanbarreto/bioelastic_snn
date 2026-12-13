@@ -748,5 +748,29 @@ def causa_a_resumen():
     return out
 
 
+def adelante_resumen():
+    """Veredicto del diagnóstico hacia adelante (criterios_etapa3_adelante.json)."""
+    import json
+    from exp_dendritas import OUT
+    tabla, regla = {}, {}
+    for m, d in (("spk", 3), ("res", 3), ("spk", 1)):
+        for s in (3, 4):
+            fila = {}
+            for T, pop, nz in ADELANTE:
+                f = OUT / f"e3fw_{m}_d{d}_T{T}_pop{pop}_noise{nz}_s{s}.json"
+                if f.exists():
+                    fila[f"T{T}_pop{pop}_ruido{nz}"] = [round(x * 100, 2) for x in json.loads(f.read_text())["probe"]]
+            tabla[f"{m}_d{d}_s{s}"] = fila
+            if m == "spk" and d == 3 and "T100_pop1_ruido0.0" in fila and "T400_pop1_ruido0.0" in fila:
+                a, b = fila["T100_pop1_ruido0.0"], fila["T400_pop1_ruido0.0"]
+                regla[f"s{s}"] = dict(perdida_T100=round(a[0] - a[2], 2), perdida_T400=round(b[0] - b[2], 2),
+                                      sube_capa3=round(b[2] - a[2], 2),
+                                      cumple=bool(b[0] - b[2] <= 0.5 * (a[0] - a[2]) and b[2] - a[2] >= 1.8))
+    out = dict(tabla=tabla, regla=regla,
+               ruido_hacia_adelante_es_la_causa=bool(len(regla) == 2 and all(r["cumple"] for r in regla.values())))
+    (OUT / "resumen_etapa3_adelante.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    return out
+
+
 if __name__ == "__main__":
     main()
