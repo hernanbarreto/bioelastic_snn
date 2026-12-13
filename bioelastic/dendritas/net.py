@@ -90,8 +90,7 @@ class _Net(C.Structure):
                 ("mask", C.POINTER(C.POINTER(C.c_uint8))),
                 ("cout_ptr", C.POINTER(C.POINTER(C.c_int))), ("cout_idx", C.POINTER(C.POINTER(C.c_int))),
                 ("cin_ptr", C.POINTER(C.POINTER(C.c_int))), ("cin_idx", C.POINTER(C.POINTER(C.c_int))),
-                ("direct", C.c_int),
-                ("LM", FPP), ("lg", C.POINTER(C.c_int)), ("eta_lat", C.c_float), ("rho_lat", C.c_float)]
+                ("direct", C.c_int)]
 
 
 @dataclass
@@ -134,8 +133,6 @@ class Params:
     direct: int = 1             # 1: el apical de cada oculta recibe las ráfagas de la salida (Y[l]: U[L] x U[l]);
                                 # por defecto desde la etapa 3 (H-a: capa 3 +1.36 y capa 1 +2.23 sobre el relevo
                                 # capa por capa, CIFAR gris local, 5 de 5). Con una sola oculta no cambia nada
-    eta_lat: float = 0.0        # inhibición lateral anti-hebbiana (H-b): tasa; 0 = lateral fija
-    rho_lat: float = 0.0        # traza de referencia de la regla lateral
     pop: int = 1                # neuronas por unidad (ensamble)
     noise: float = 0.0          # ruido de membrana por ms (desvío), independiente por neurona
 
@@ -152,8 +149,7 @@ class DendriticNet:
     referencia: bit a bit iguales)."""
 
     def __init__(self, sizes, classes, params: Params | None = None, seed: int = 0,
-                 reservoir: bool = False, plastic_from: int = 1, conn=None, conn_mode: str = "lista",
-                 lateral=None, lat_init: float = 0.0):
+                 reservoir: bool = False, plastic_from: int = 1, conn=None, conn_mode: str = "lista"):
         self.p = p = params or Params()
         self.units = list(sizes); self.classes = classes
         L = len(sizes) - 1; self.L = L
@@ -185,18 +181,6 @@ class DendriticNet:
             for l, mk in enumerate(conn, start=1):
                 if mk is not None:
                     self.W[l][~np.asarray(mk, bool)] = 0.0
-        # inhibición lateral local (H-b): lateral[l-1] = tamaño de grupo de la capa oculta l (0: sin)
-        self._lg = np.zeros(L + 1, np.int32)
-        self.LM = [None] * (L + 1)
-        lr = np.random.default_rng(seed + 777)
-        for l, g in enumerate(lateral or [], start=1):
-            if g and l < L:
-                n_l = neurons[l]
-                assert n_l % g == 0, (n_l, g)
-                li = lat_init[l - 1] if isinstance(lat_init, (list, tuple)) else lat_init   # media (<= 0) de la lateral fija
-                M = (lr.random((n_l, g)) * 2 * li).astype(f32) if li else np.zeros((n_l, g), f32)
-                M[np.arange(n_l), np.arange(n_l) % g] = 0.0      # sin autoinhibición
-                self._lg[l] = g; self.LM[l] = M
         self._s = _Net()
         self._lib = _load()
         self._build(reservoir, plastic_from)
@@ -233,9 +217,6 @@ class DendriticNet:
         s.eta = self.eta.ctypes.data_as(FP); s.rho = self.rho.ctypes.data_as(FP)
         s.stp = int(p.stp)
         s.direct = int(p.direct)
-        s.eta_lat, s.rho_lat = p.eta_lat, p.rho_lat
-        s.LM = P("LM", self.LM)
-        s.lg = self._lg.ctypes.data_as(C.POINTER(C.c_int))
         s.graded = int(p.graded); s.gnorm = int(p.gnorm); s.eta_v = p.eta_v
         s.avar = P("av", self.avar)
         s.learn_from = self.L if reservoir else plastic_from

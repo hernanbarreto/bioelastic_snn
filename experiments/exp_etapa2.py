@@ -469,7 +469,7 @@ def local_masks(depth, wide=False):
 
 
 ADELANTE = [(100, 1, 0.0), (200, 1, 0.0), (400, 1, 0.0), (100, 1, 0.02), (100, 4, 0.02)]   # (T, pop, ruido)
-ESTADO = ("W", "Y", "S", "bias", "wpv", "abias", "avar", "LM")
+ESTADO = ("W", "Y", "S", "bias", "wpv", "abias", "avar")
 PESOS = ROOT / "results" / "dendritas" / "pesos"      # fuera de git (binarios)
 
 
@@ -548,18 +548,12 @@ def etapa3_run(model, depth, seed, kw, n_img=10_000, passes=10, views=1, solo_en
     por capa (último 10 % / primer 10 % del flujo)."""
     from bioelastic.dendritas import DendriticNet, Params
     from exp_dendritas import credit_signal
-    from exp_dendritas4 import LOCAL_WIDE_C, load as load4, stream
+    from exp_dendritas4 import load as load4, stream
     X, y, Xva, yva = load4("cifar_gris")
     masks = local_masks(depth, wide=(model == "wide"))
     sizes = [1024] + [m.shape[1] for m in masks] + [100]
-    pk = {k: v for k, v in kw.items() if k not in ("lat", "li1", "li2", "li3")}
-    lat = {}
-    if kw.get("lat"):                    # H-b: inhibición lateral entre los canales de cada posición
-        from exp_dendritas4 import LOCAL_SPECS
-        lat = dict(lateral=[LOCAL_WIDE_C] if model == "wide" else [c for _, _, c in LOCAL_SPECS[:depth]],
-                   lat_init=[float(kw.get(f"li{l}", 0.0)) for l in range(1, depth + 1)])
-    net = DendriticNet(sizes, 10, Params(**dict(E3_HIST, **pk)), seed=seed, reservoir=(model in ("res", "wide")),
-                       conn=masks + [None], **lat)
+    net = DendriticNet(sizes, 10, Params(**dict(E3_HIST, **kw)), seed=seed, reservoir=(model in ("res", "wide")),
+                       conn=masks + [None])
     rng = np.random.default_rng(seed)
     n_tot = n_img * passes * views; win = n_tot // 10
     first = np.zeros(depth); last = np.zeros(depth)
@@ -576,10 +570,8 @@ def etapa3_run(model, depth, seed, kw, n_img=10_000, passes=10, views=1, solo_en
                     last += r
             k += 1
     t_train = time.time() - t0
-    lat_media = [float((M.sum() / (M.shape[0] * (M.shape[1] - 1)))) if M is not None else None
-                 for M in net.LM[1:depth + 1]] if lat else None       # media fuera de la diagonal
     if views == 2:                       # estado al final del aprendizaje, para el diagnóstico hacia adelante
-        guardar_estado(net, PESOS / f"e3d_{model}_d{depth}{'_dir' if kw.get('direct') else ''}{'_lat' if lat else ''}_s{seed}.npz")
+        guardar_estado(net, PESOS / f"e3d_{model}_d{depth}{'_dir' if kw.get('direct') else ''}_s{seed}.npz")
     if solo_entrenar:
         return None
     credito = credit_signal(net, Xva[:300].reshape(300, -1), yva[:300])
@@ -597,7 +589,7 @@ def etapa3_run(model, depth, seed, kw, n_img=10_000, passes=10, views=1, solo_en
     return dict(model=model, depth=depth, seed=seed, kw=kw, n_img=n_img, passes=passes,
                 neurons=sizes[1:-1], synapses=[int(m.sum()) for m in masks],
                 probe=[ridge_dense(a, y[tr], b, yva) for a, b in zip(Ztr, Zva)],
-                credito=credito, ruido_rafagas=ruido, views=views, lat_media=lat_media, val_acc=float(np.mean(np.array(preds) == yva)),
+                credito=credito, ruido_rafagas=ruido, views=views, val_acc=float(np.mean(np.array(preds) == yva)),
                 spikes_per_inference=float(np.mean(sp)),
                 rate_drift=(last / np.maximum(first, 1e-9)).tolist(),
                 dim=[part_ratio(z) for z in Zva], seconds=round(t_train, 1))
@@ -823,7 +815,8 @@ def causa_b_resumen():
 
 
 def calib_lateral_resumen():
-    """Calibración de H-b en las semillas piloto (criterios_etapa3_causa_c.json y su enmienda):
+    """Calibración de H-b en las semillas piloto (criterios_etapa3_causa_c.json y su enmienda; la
+    lateral se borró del núcleo tras la falla en calibración: lee sólo los resultados registrados):
     sonda, dimensión, deriva y fuerza media de la lateral por configuración; elección y corte."""
     import json
     from exp_dendritas import OUT

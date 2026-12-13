@@ -26,7 +26,6 @@ def test_mismo_struct():
 GRID = [dict(), dict(stp=0), dict(graded=4), dict(graded=3, gnorm=1), dict(gnorm=1, stp=0),
         dict(pop=3, noise=0.05), dict(pop=2, noise=0.1, graded=2, gnorm=1, stp=0),
         dict(lam=0.05), dict(pop=2, noise=0.02, lam=0.05), dict(direct=0, graded=3, gnorm=1),
-        dict(eta_lat=0.05, rho_lat=0.5), dict(eta_lat=0.05, rho_lat=0.5, direct=0, pop=2, noise=0.02),
         dict(e_max=0.0, g_soma=0.0), dict(T=7, eta_s=1e-2, eta_a=1e-2)]
 
 
@@ -36,8 +35,7 @@ GRID = [dict(), dict(stp=0), dict(graded=4), dict(graded=3, gnorm=1), dict(gnorm
 def test_combinaciones_bit_a_bit(kw, arq):
     p = Params(**({"T": 25} | kw))
     classes = arq[-1] if arq[-1] < 4 else 2
-    lat = dict(lateral=[4] if len(arq) == 3 else [3, 7, 3], lat_init=-0.1) if "eta_lat" in kw else {}
-    net = DendriticNet(arq, classes, p, seed=11, **lat)
+    net = DendriticNet(arq, classes, p, seed=11)
     rng = np.random.default_rng(2)
     n0 = dual.COMPARACIONES["run"]
     for it in range(8):
@@ -153,7 +151,7 @@ def test_entradas_del_mismo_bloque_son_independientes(azar):
 # arrays de net.py que el núcleo lee o escribe -> nombre en _arrays de dual.py
 _ESPEJO = {"W": "WT", "Y": "YT", "S": "ST", "bias": "bias", "wpv": "wpv", "abias": "abias", "v": "v",
            "u": "u", "thr": "thr", "xpre": "xpre", "erate": "erate", "cnt_e": "cnt_e", "cnt_b": "cnt_b",
-           "avar": "avar", "refr": "refr", "LM": "LM"}
+           "avar": "avar", "refr": "refr"}
 # punteros del struct que la verificación dual no compara, con su motivo
 _SIN_COMPARAR = {"n", "m", "eta", "rho", "lg",                   # entradas constantes
                  "rec_e", "rec_b", "rec_u", "rec_x",              # registros: se comparan con record(True)
@@ -165,7 +163,7 @@ _SIN_COMPARAR = {"n", "m", "eta", "rho", "lg",                   # entradas cons
 def test_dual_compara_todos_los_arrays(kw):
     """Cada array que el núcleo puede escribir se compara entero entre C y Rust: falla si dual.py
     omite un array o lo toma con otro tamaño que el que tiene en net.py."""
-    net = DendriticNet([10, 9, 7, 6, 3], 3, Params(T=5, **kw), seed=1, lateral=[3, 7, 3])
+    net = DendriticNet([10, 9, 7, 6, 3], 3, Params(T=5, **kw), seed=1)
     arr = dual._arrays(net._s)
     vistos = set()
     for attr, key in _ESPEJO.items():

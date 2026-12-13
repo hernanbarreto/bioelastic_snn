@@ -127,8 +127,6 @@ def _arrays(s):
             src = L if s.direct else l + 1          # direct: el apical de l recibe de la salida
             add("YT", s.YT, l, U[src] * U[l])
             add("ST", s.ST, l, U[src] * U[l])
-            if s.lg and s.lg[l] > 0:                # inhibición lateral (H-b)
-                add("LM", s.LM, l, n[l] * s.lg[l])
     return out
 
 
