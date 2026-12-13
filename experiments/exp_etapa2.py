@@ -772,5 +772,41 @@ def adelante_resumen():
     return out
 
 
+def causa_b_resumen():
+    """Veredicto de H-a (retroalimentación directa) contra criterios_etapa3_causa_b.json."""
+    import json
+    from scipy import stats
+    from exp_dendritas import OUT
+    tb = "_".join(f"{k}{v}" for k, v in sorted(E3_BASE.items())) + "_v2"
+    td = "_".join(f"{k}{v}" for k, v in sorted(dict(E3_BASE, direct=1.0).items())) + "_v2"
+    L = lambda m, d, t: {s: json.loads((OUT / f"e3spk_{m}_d{d}_{t}_s{s}.json").read_text())
+                         for s in range(5) if (OUT / f"e3spk_{m}_d{d}_{t}_s{s}.json").exists()}
+    dr, h3, d1 = L("spk", 3, td), L("spk", 3, tb), L("spk", 1, tb)
+    def par(a, b, ia=-1, ib=-1):
+        S = sorted(set(a) & set(b))
+        if len(S) < 2:
+            return dict(n=len(S))
+        d = np.array([a[s]["probe"][ia] - b[s]["probe"][ib] for s in S]) * 100
+        h = d.std(ddof=1) / np.sqrt(len(S)) * stats.t.ppf(0.975, len(S) - 1)
+        return dict(n=len(S), dif=float(d.mean()), ic95=[float(d.mean() - h), float(d.mean() + h)], gana=int((d > 0).sum()))
+    out = dict(n=len(dr), sonda_por_capa=np.mean([r["probe"] for r in dr.values()], 0).round(4).tolist() if dr else None,
+               credito=np.mean([r["credito"] for r in dr.values()], 0).round(4).tolist() if dr else None,
+               dim=np.mean([r["dim"] for r in dr.values()], 0).round(2).tolist() if dr else None,
+               ruido=({k: np.mean([[c[k] for c in r["ruido_rafagas"]] for r in dr.values()], 0).tolist()
+                       for k in ("var_muestreo", "razon_entre_muestreo", "fraccion")} if dr else None))
+    c1 = par(dr, h3); out["1_mejora"] = dict(c1, cumple=bool(c1.get("n") == 5 and c1["ic95"][0] > 0 and c1["gana"] == 5))
+    c2 = par(dr, h3, 0, 0); out["2_capa_1"] = dict(c2, cumple=bool(c2.get("n") == 5 and c2["ic95"][0] > 0))
+    if dr:
+        D = np.array([r["rate_drift"] for r in dr.values()])
+        out["3_estabilidad"] = dict(min=float(D.min()), max=float(D.max()), cumple=bool(len(D) == 5 and ((D >= 0.9) & (D <= 1.1)).all()))
+        S = sorted(set(dr) & set(h3))
+        rz = np.mean([dr[s]["spikes_per_inference"] for s in S]) / np.mean([h3[s]["spikes_per_inference"] for s in S])
+        out["4_costo"] = dict(razon=float(rz), cumple=bool(rz <= 1.1))
+    out["descriptivo"] = dict(tres_menos_una=par(dr, d1), capa1_menos_una=par(dr, d1, 0, -1))
+    out["cumple"] = all(out.get(k, {}).get("cumple") for k in ("1_mejora", "3_estabilidad", "4_costo"))
+    (OUT / "resumen_etapa3_causa_b.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    return out
+
+
 if __name__ == "__main__":
     main()
