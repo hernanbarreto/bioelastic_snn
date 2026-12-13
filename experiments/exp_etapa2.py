@@ -709,5 +709,44 @@ def h3d_resumen():
     return out
 
 
+def causa_a_resumen():
+    """Medición descriptiva (a) de criterios_etapa3_causa_a.json: dimensión por capa en spikes y en
+    tasas, coseno entre Y[l] y W[l+1]^T al inicio y al final, y descomposición de la pérdida."""
+    import glob
+    import json
+    from bioelastic.dendritas import DendriticNet, Params
+    from exp_dendritas import OUT
+    t = "_".join(f"{k}{v}" for k, v in sorted(E3_BASE.items())) + "_v2"
+    def dims(pat):
+        R = [json.load(open(f)) for f in sorted(glob.glob(str(OUT / pat)))]
+        return (np.mean([r["dim"] for r in R], 0).round(2).tolist(), len(R)) if R else None
+    out = {"dimension": {
+        "spikes_H3d_1capa": dims(f"e3spk_spk_d1_{t}_s*.json"), "spikes_H3d_3capas": dims(f"e3spk_spk_d3_{t}_s*.json"),
+        "spikes_reservorio_3capas": dims(f"e3spk_res_d3_{t}_s*.json"),
+        **{f"tasas_{m}_{d}capa": dims(f"f4loc_cifar_gris_{m}_d{d}_n10000_p10{'_eta0.01' if m != 'res' else ''}_s*.json")
+           for m in ("fa", "bp", "res") for d in (1, 3)}}}
+    masks = local_masks(3); sizes = [1024, 784, 576, 256, 100]
+    al = {}
+    for s in (3, 4):
+        f = PESOS / f"e3d_spk_d3_s{s}.npz"
+        if not f.exists():
+            continue
+        z = np.load(f)
+        net0 = DendriticNet(sizes, 10, Params(**E3_BASE), seed=s, conn=masks + [None])
+        row = []
+        for l in (1, 2, 3):
+            Y = z[f"Y_{l}"]                         # U[l+1] x U[l]
+            mk = np.ones_like(Y, bool) if l == 3 else masks[l].T
+            cos = lambda W: float(np.sum(Y[mk] * W.T[mk]) / (np.linalg.norm(Y[mk]) * np.linalg.norm(W.T[mk]) + 1e-12))
+            row.append(dict(capa=l, inicio=round(cos(net0.W[l + 1]), 4), final=round(cos(z[f"W_{l + 1}"]), 4)))
+        al[f"s{s}"] = row
+    out["alineamiento_Y_W"] = al
+    H = json.load(open(OUT / "resumen_etapa3_h3d.json"))
+    out["descomposicion"] = dict(una_capa=H["sonda_arriba"]["spk_d1"][0], capa1_de_3=H["sonda_por_capa"]["spk"][0] * 100,
+                                 capa3_de_3=H["sonda_por_capa"]["spk"][2] * 100)
+    json.dump(out, open(OUT / "resumen_etapa3_causa_a.json", "w"), indent=1, ensure_ascii=False)
+    return out
+
+
 if __name__ == "__main__":
     main()

@@ -1,0 +1,104 @@
+{
+ "dimension": {
+  "spikes_H3d_1capa": [
+   [
+    11.51
+   ],
+   5
+  ],
+  "spikes_H3d_3capas": [
+   [
+    9.34,
+    5.55,
+    5.06
+   ],
+   5
+  ],
+  "spikes_reservorio_3capas": [
+   [
+    33.61,
+    89.28,
+    129.74
+   ],
+   5
+  ],
+  "tasas_fa_1capa": [
+   [
+    15.11
+   ],
+   5
+  ],
+  "tasas_fa_3capa": [
+   [
+    16.12,
+    15.67,
+    9.08
+   ],
+   5
+  ],
+  "tasas_bp_1capa": [
+   [
+    136.92
+   ],
+   5
+  ],
+  "tasas_bp_3capa": [
+   [
+    24.37,
+    30.07,
+    14.27
+   ],
+   5
+  ],
+  "tasas_res_1capa": null,
+  "tasas_res_3capa": [
+   [
+    17.66,
+    22.6,
+    21.88
+   ],
+   5
+  ]
+ },
+ "alineamiento_Y_W": {
+  "s3": [
+   {
+    "capa": 1,
+    "inicio": 0.0023,
+    "final": 0.0083
+   },
+   {
+    "capa": 2,
+    "inicio": -0.0035,
+    "final": 0.0354
+   },
+   {
+    "capa": 3,
+    "inicio": -0.0058,
+    "final": 0.017
+   }
+  ],
+  "s4": [
+   {
+    "capa": 1,
+    "inicio": 0.0051,
+    "final": 0.0114
+   },
+   {
+    "capa": 2,
+    "inicio": -0.0014,
+    "final": 0.0411
+   },
+   {
+    "capa": 3,
+    "inicio": -0.0102,
+    "final": 0.0349
+   }
+  ]
+ },
+ "descomposicion": {
+  "una_capa": 30.788,
+  "capa1_de_3": 28.7,
+  "capa3_de_3": 27.49
+ }
+}
