@@ -223,3 +223,18 @@ def test_full_mask_equals_dense():
         out.append((np.array(res), net.W[1].copy()))
     assert np.array_equal(out[0][0], out[1][0]) and np.array_equal(out[0][1], out[1][1])
 
+
+
+def test_direct_salida_al_apical():
+    """direct: Y[l] viene de la salida (U[L] x U[l]); con una sola oculta es la red de siempre."""
+    from bioelastic.dendritas import DendriticNet, Params
+    x = np.random.default_rng(0).random(12).astype(np.float32)
+    net = DendriticNet([12, 10, 8, 6, 4], 2, Params(T=20, direct=1), seed=3)
+    assert [y.shape for y in net.Y[1:-1]] == [(4, 10), (4, 8), (4, 6)]
+    outs = [net.step(x, 1) for _ in range(5)]
+    assert np.isfinite(outs).all()
+    a = DendriticNet([12, 10, 4], 2, Params(T=20, direct=1), seed=3)
+    b = DendriticNet([12, 10, 4], 2, Params(T=20), seed=3)
+    for _ in range(5):
+        assert np.array_equal(a.step(x, 1), b.step(x, 1))
+    assert np.array_equal(a.W[1], b.W[1]) and np.array_equal(a.u[1], b.u[1])

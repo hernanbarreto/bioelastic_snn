@@ -90,6 +90,9 @@ pub struct Net {
     pub cout_idx: *mut *mut c_int,
     pub cin_ptr: *mut *mut c_int,
     pub cin_idx: *mut *mut c_int,
+    /// 1: el apical de cada capa oculta recibe las ráfagas de la salida (Y[l]: U[L] x U[l]) en lugar
+    /// de las de la capa l + 1 (retroalimentación directa).
+    pub direct: c_int,
 }
 
 /// Conectividad local de una capa.
@@ -134,6 +137,7 @@ pub struct Params {
     pub eta_v: f32,
     pub stp: bool,
     pub learn_from: usize,
+    pub direct: bool,
 }
 
 /// Estado de una capa: slices sobre los arrays de numpy (o vacíos donde el núcleo no los usa).
@@ -519,18 +523,19 @@ fn steps<A: Azar>(ly: &mut [Layer], p: &Params, rng: &mut A, x: &[f32], label: i
             }
         }
         for l in (1..ll).rev() {
-            let up_m = ly[l + 1].m;
+            let src = if p.direct { ll } else { l + 1 };
+            let up_m = ly[src].m;
             let y = &mut ly[l];
             let (n, ml, uu) = (y.n, y.m, y.units());
             let inv = 1.0f32 / up_m as f32;
             let au = &mut s.au[..uu];
             au.fill(0.0);
-            for &k in &s.ev[l + 1] {
+            for &k in &s.ev[src] {
                 let w = k / up_m;
                 for (a, &sv) in au.iter_mut().zip(&y.st[w * uu..(w + 1) * uu]) {
                     *a -= sv;
                 }
-                let kb = if p.stp { s.isb[l + 1][k] } else { 1.0 + kx * s.isb[l + 1][k] };
+                let kb = if p.stp { s.isb[src][k] } else { 1.0 + kx * s.isb[src][k] };
                 if kb > 0.0 {
                     for (a, &yv) in au.iter_mut().zip(&y.yt[w * uu..(w + 1) * uu]) {
                         *a += kb * yv;
@@ -643,10 +648,11 @@ fn steps<A: Azar>(ly: &mut [Layer], p: &Params, rng: &mut A, x: &[f32], label: i
             if l < p.learn_from {
                 continue;
             }
-            let uu_up = ly[l + 1].units();
+            let src = if p.direct { ll } else { l + 1 };
+            let uu_up = ly[src].units();
             let y = &mut ly[l];
             let (ml, uu) = (y.m, y.units());
-            let xu = &s.xb[l + 1][..uu_up];
+            let xu = &s.xb[src][..uu_up];
             let st = &mut y.st[..uu_up * uu];
             for &i in &s.ev[l] {
                 let v = i / ml;
@@ -727,7 +733,8 @@ unsafe fn run_con(net: *mut Net, x: *const f32, label: c_int, classes: c_int, le
             let up = nn[l - 1] as usize / (mm[l - 1] as usize).max(1);
             y.wt = slice(nt.wt, l, up * u).unwrap_or_default();
             if l < ll {
-                let uu = nn[l + 1] as usize / (mm[l + 1] as usize).max(1);
+                let src = if nt.direct != 0 { ll } else { l + 1 };
+                let uu = nn[src] as usize / (mm[src] as usize).max(1);
                 y.yt = slice(nt.yt, l, uu * u).unwrap_or_default();
                 y.st = slice(nt.st, l, uu * u).unwrap_or_default();
             }
@@ -804,6 +811,7 @@ unsafe fn run_con(net: *mut Net, x: *const f32, label: c_int, classes: c_int, le
         eta_v: nt.eta_v,
         stp: nt.stp != 0,
         learn_from: nt.learn_from.max(0) as usize,
+        direct: nt.direct != 0,
     };
     let xs = std::slice::from_raw_parts(x, nn[0] as usize);
     if contador {
@@ -848,7 +856,7 @@ pub unsafe extern "C" fn seed_xorshift(net: *mut Net, s: u64) {
 #[no_mangle]
 pub unsafe extern "C" fn nucleo_layout(out: *mut u64, cap: c_int) -> c_int {
     use std::mem::offset_of;
-    let v: [usize; 61] = [
+    let v: [usize; 62] = [
         std::mem::size_of::<Net>(),
         offset_of!(Net, l), offset_of!(Net, t), offset_of!(Net, n), offset_of!(Net, m),
         offset_of!(Net, wt), offset_of!(Net, yt), offset_of!(Net, st), offset_of!(Net, bias),
@@ -865,7 +873,7 @@ pub unsafe extern "C" fn nucleo_layout(out: *mut u64, cap: c_int) -> c_int {
         offset_of!(Net, noise), offset_of!(Net, graded), offset_of!(Net, gnorm),
         offset_of!(Net, eta_v), offset_of!(Net, avar), offset_of!(Net, stp), offset_of!(Net, learn_from),
         offset_of!(Net, rng), offset_of!(Net, mask), offset_of!(Net, cout_ptr), offset_of!(Net, cout_idx),
-        offset_of!(Net, cin_ptr), offset_of!(Net, cin_idx), 0,
+        offset_of!(Net, cin_ptr), offset_of!(Net, cin_idx), offset_of!(Net, direct), 0,
     ];
     let k = v.len() - 1;
     for (i, &x) in v[..k].iter().enumerate().take(cap.max(0) as usize) {

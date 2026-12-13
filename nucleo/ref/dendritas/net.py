@@ -74,7 +74,8 @@ class _Net(C.Structure):
                 # quedan en null: red densa)
                 ("mask", C.POINTER(C.POINTER(C.c_uint8))),
                 ("cout_ptr", C.POINTER(C.POINTER(C.c_int))), ("cout_idx", C.POINTER(C.POINTER(C.c_int))),
-                ("cin_ptr", C.POINTER(C.POINTER(C.c_int))), ("cin_idx", C.POINTER(C.POINTER(C.c_int)))]
+                ("cin_ptr", C.POINTER(C.POINTER(C.c_int))), ("cin_idx", C.POINTER(C.POINTER(C.c_int))),
+                ("direct", C.c_int)]
 
 
 @dataclass
@@ -112,6 +113,7 @@ class Params:
     graded: int = 0             # 0: ráfaga sí/no; K: meseta graduada con hasta K spikes extra
     gnorm: int = 0              # 1: apical normalizado por su desvío propio
     eta_v: float = 1e-3
+    direct: int = 0             # 1: el apical de cada oculta recibe las ráfagas de la salida (Y[l]: U[L] x U[l])
     pop: int = 1                # neuronas por unidad (ensamble)
     noise: float = 0.0          # ruido de membrana por ms (desvío), independiente por neurona
 
@@ -135,9 +137,10 @@ class DendriticNet:
         f32 = np.float32
         self.W = [None] + [(rng.standard_normal((sizes[l - 1], sizes[l])) * p.w0 /
                             np.sqrt(sizes[l - 1] * 0.25)).astype(f32) for l in range(1, L + 1)]
-        self.Y = [None] + [(rng.standard_normal((sizes[l + 1], sizes[l])) * p.y0).astype(f32)
+        src = lambda l: L if p.direct else l + 1      # capa que manda las ráfagas al apical de l
+        self.Y = [None] + [(rng.standard_normal((sizes[src(l)], sizes[l])) * p.y0).astype(f32)
                            for l in range(1, L)] + [None]
-        self.S = [None] + [np.zeros((sizes[l + 1], sizes[l]), f32) for l in range(1, L)] + [None]
+        self.S = [None] + [np.zeros((sizes[src(l)], sizes[l]), f32) for l in range(1, L)] + [None]
         sizes = neurons
         self.bias = [np.zeros(sizes[0], f32)] + [np.full(sizes[l], p.bias0, f32) for l in range(1, L + 1)]
         self.wpv = [np.zeros(sizes[0], f32)] + [np.full(sizes[l], 1.0, f32) for l in range(1, L + 1)]
@@ -185,6 +188,7 @@ class DendriticNet:
             setattr(s, k, getattr(p, k))
         s.eta = self.eta.ctypes.data_as(FP); s.rho = self.rho.ctypes.data_as(FP)
         s.stp = int(p.stp)
+        s.direct = int(p.direct)
         s.graded = int(p.graded); s.gnorm = int(p.gnorm); s.eta_v = p.eta_v
         s.avar = P("av", self.avar)
         s.learn_from = self.L if reservoir else plastic_from

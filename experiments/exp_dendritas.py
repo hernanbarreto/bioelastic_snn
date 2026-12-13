@@ -255,11 +255,11 @@ def credit_signal(net, xs, ys):
             e, b = net.unit_counts(l); m = net.m[l]
             E.append(e / m); B.append(b / m)        # por neurona del ensamble
         tgt = np.where(np.arange(net.units[-1]) // per == y, p.r_hi, p.r_lo) * p.T
-        ideal = E[L] * (tgt - E[L])
+        ideal = ideal_L = E[L] * (tgt - E[L])
         D[L].append(B[L] - p.pb * E[L]); I[L].append(ideal)
         for l in range(L - 1, 0, -1):
             h = np.clip(1 - E[l] / p.T / p.e_max, 0, 1) if p.e_max > 0 else 1.0
-            ideal = E[l] * h * (net.Y[l].T @ ideal)
+            ideal = E[l] * h * (net.Y[l].T @ (ideal_L if getattr(p, "direct", 0) else ideal))
             D[l].append(B[l] - p.pb * E[l]); I[l].append(ideal)
     out = []
     for l in range(1, L + 1):

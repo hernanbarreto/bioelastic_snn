@@ -76,6 +76,7 @@ typedef struct {
     uint64_t rng[2];
     /* conectividad local: la leen sólo el núcleo Rust y net.py (aquí, para conservar el orden) */
     void **mask, **cout_ptr, **cout_idx, **cin_ptr, **cin_idx;
+    int direct;         /* 1: el apical de cada oculta recibe las ráfagas de la salida (YT[l]: U[L] x U[l]) */
 } Net;
 
 static inline uint64_t xs(uint64_t *s) {
@@ -183,15 +184,16 @@ int run(Net *N, const float *x, int label, int classes, int learn) {
             }
         }
         for (int l = L - 1; l >= 1; l--) {
-            const int n = N->n[l], ml = N->m[l], U = n / ml, mu = N->m[l + 1];
+            const int src = N->direct ? L : l + 1;
+            const int n = N->n[l], ml = N->m[l], U = n / ml, mu = N->m[src];
             const float inv = 1.0f / mu;
             memset(Au, 0, sizeof(float) * U);
-            for (int q = 0; q < ne[l + 1]; q++) {
-                const int k = ev[l + 1][q], w = k / mu;
+            for (int q = 0; q < ne[src]; q++) {
+                const int k = ev[src][q], w = k / mu;
                 const float *s = N->ST[l] + (size_t)w * U;
                 for (int v = 0; v < U; v++) Au[v] -= s[v];
                 /* con STF sólo pasa la ráfaga; sin STP pasan todos los spikes (ráfaga = 2) */
-                const float kb = N->stp ? isb[l + 1][k] : 1.f + Kx * isb[l + 1][k];
+                const float kb = N->stp ? isb[src][k] : 1.f + Kx * isb[src][k];
                 if (kb > 0.f) {
                     const float *y = N->YT[l] + (size_t)w * U;
                     for (int v = 0; v < U; v++) Au[v] += kb * y[v];
@@ -255,8 +257,9 @@ int run(Net *N, const float *x, int label, int classes, int learn) {
         for (int l = 1; l <= L - 1; l++) {
             if (l < N->learn_from) continue;
             const int n = N->n[l], ml = N->m[l], U = n / ml;
-            const int Uu = N->n[l + 1] / N->m[l + 1];
-            const float *xu = xb[l + 1];
+            const int src = N->direct ? L : l + 1;
+            const int Uu = N->n[src] / N->m[src];
+            const float *xu = xb[src];
             for (int q = 0; q < ne[l]; q++) {
                 const int i = ev[l][q], v = i / ml;
                 const float db = isb[l][i] - N->pb;
