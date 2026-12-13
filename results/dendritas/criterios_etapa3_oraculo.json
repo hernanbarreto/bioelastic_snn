@@ -1,0 +1,9 @@
+{
+ "fecha": "2026-12-13",
+ "hipotesis": "El ruido de muestreo de la enseñanza por ráfagas (varianza entre imágenes / de muestreo 0.13-0.45 por capa con retroalimentación directa) explica los 1.94 puntos que faltan para que 3 capas superen a 1 capa en spikes; en tasas, sin muestreo, fa con 3 capas sí paga la profundidad (38.2 contra 35.7).",
+ "oraculo": "diagnóstico, no entra a la red: con oraculo 1, las capas ocultas aprenden (W, SST fásica y tónica) con la ráfaga esperada p de cada evento en lugar de la muestreada, y el apical recibe de la salida la ráfaga esperada. La regla, el forward y la salida no cambian; el ruido de Poisson de la entrada queda. Opción temporal del núcleo Rust y de la referencia C (verificación dual), que se borra al terminar, pase lo que pase.",
+ "piloto": "semillas 100 y 101, flujo de calibración (2 000 imágenes x 10 pasadas x 2 vistas), default vigente (con direct): oráculo con 3 y con 1 capa, y la red de 1 capa sin oráculo (la de 3 capas sin oráculo ya está: 29.90 y 30.88).",
+ "regla_de_corte": "brecha = sonda de la capa 3 con 3 capas - sonda con 1 capa. Si en las dos semillas piloto la brecha con oráculo es > 0 y supera a la brecha sin oráculo en >= 1 punto, el ruido de la enseñanza es la causa y se confirma con 5 semillas. Si no, la causa está en la regla: se registra y la búsqueda evolutiva queda a confirmar, sin lanzarla.",
+ "confirmacion": "semillas 0 a 4, protocolo de H-a (10 000 x 10 x 2 vistas), oráculo con 3 y 1 capa. Criterio: 3 capas - 1 capa > 3 veces el mayor desvío entre semillas, en 5 de 5 (y > 0 con IC 95 %), contra -1.94 sin oráculo. Se reportan crédito, dimensión y razón señal/ruido por capa.",
+ "costo": "piloto ~1 h de CPU (6 corridas); confirmación ~10 h de CPU"
+}

@@ -77,6 +77,7 @@ typedef struct {
     /* conectividad local: la leen sólo el núcleo Rust y net.py (aquí, para conservar el orden) */
     void **mask, **cout_ptr, **cout_idx, **cin_ptr, **cin_idx;
     int direct;         /* 1: el apical de cada oculta recibe las ráfagas de la salida (YT[l]: U[L] x U[l]) */
+    int oraculo;        /* diagnóstico temporal: aprendizaje oculto y apical con la ráfaga esperada */
 } Net;
 
 static inline uint64_t xs(uint64_t *s) {
@@ -96,7 +97,7 @@ static inline float sigm(float x) { return 1.0f / (1.0f + expf(-x)); }
 int run(Net *N, const float *x, int label, int classes, int learn) {
     const int L = N->L;
     static int ev[MAXL][MAXN], ne[MAXL];
-    static float isb[MAXL][MAXN];   /* tamaño de la ráfaga en [0, 1] (binaria: 0 o 1) */
+    static float isb[MAXL][MAXN], ipr[MAXL][MAXN];   /* tamaño de la ráfaga en [0, 1] (binaria: 0 o 1) */
     static float Iu[MAXN], Au[MAXN], xb[MAXL][MAXN];
     const float dm = expf(-1.0f / N->tau_m), dp = expf(-1.0f / N->tau_pre);
     const float da = expf(-1.0f / N->tau_a), de = expf(-1.0f / N->tau_e);
@@ -168,7 +169,7 @@ int run(Net *N, const float *x, int label, int classes, int learn) {
                         float kp = N->graded * p, f = floorf(kp);
                         b = (f + (unif(N->rng) < kp - f ? 1.f : 0.f)) / N->graded;
                     } else b = (p > 0.f && unif(N->rng) < p) ? 1.f : 0.f;
-                    ev[l][ne[l]++] = i; isb[l][i] = b;
+                    ev[l][ne[l]++] = i; isb[l][i] = b; ipr[l][i] = p;
                     N->cnt_e[l][i] += 1.f; N->cnt_b[l][i] += b;
                 }
             }
@@ -193,7 +194,8 @@ int run(Net *N, const float *x, int label, int classes, int learn) {
                 const float *s = N->ST[l] + (size_t)w * U;
                 for (int v = 0; v < U; v++) Au[v] -= s[v];
                 /* con STF sólo pasa la ráfaga; sin STP pasan todos los spikes (ráfaga = 2) */
-                const float kb = N->stp ? isb[src][k] : 1.f + Kx * isb[src][k];
+                const float bk = N->oraculo ? ipr[src][k] : isb[src][k];
+                const float kb = N->stp ? bk : 1.f + Kx * bk;
                 if (kb > 0.f) {
                     const float *y = N->YT[l] + (size_t)w * U;
                     for (int v = 0; v < U; v++) Au[v] += kb * y[v];
@@ -239,7 +241,8 @@ int run(Net *N, const float *x, int label, int classes, int learn) {
             const float *xp = xb[l - 1];
             for (int q = 0; q < ne[l]; q++) {
                 const int i = ev[l][q], v = i / ml;
-                const float d = N->eta[l] * (isb[l][i] - N->pb - N->lam) / ml;
+                const float bi = (N->oraculo && l < L) ? ipr[l][i] : isb[l][i];
+                const float d = N->eta[l] * (bi - N->pb - N->lam) / ml;
                 for (int j = 0; j < Up; j++) WT[(size_t)j * U + v] += d * xp[j];
             }
             /* homeostasis: Vogels (PV) e intrínseca, hacia la tasa objetivo */
@@ -262,7 +265,7 @@ int run(Net *N, const float *x, int label, int classes, int learn) {
             const float *xu = xb[src];
             for (int q = 0; q < ne[l]; q++) {
                 const int i = ev[l][q], v = i / ml;
-                const float db = isb[l][i] - N->pb;
+                const float db = (N->oraculo ? ipr[l][i] : isb[l][i]) - N->pb;
                 const float d = N->eta_s * db / ml;
                 for (int k = 0; k < Uu; k++) N->ST[l][(size_t)k * U + v] += d * xu[k];
                 N->abias[l][i] += N->eta_a * db;
