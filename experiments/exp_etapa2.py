@@ -822,5 +822,41 @@ def causa_b_resumen():
     return out
 
 
+def calib_lateral_resumen():
+    """Calibración de H-b en las semillas piloto (criterios_etapa3_causa_c.json y su enmienda):
+    sonda, dimensión, deriva y fuerza media de la lateral por configuración; elección y corte."""
+    import json
+    from exp_dendritas import OUT
+    def tag(kw):
+        return "_".join(f"{k}{v}" for k, v in sorted(dict(E3_BASE, **kw).items())) + "_v2_n2000"
+    def L(kw):
+        return {s: json.loads((OUT / f"e3spk_spk_d3_{tag(kw)}_s{s}.json").read_text())
+                for s in (100, 101) if (OUT / f"e3spk_spk_d3_{tag(kw)}_s{s}.json").exists()}
+    fila = lambda R: dict(sonda={s: [round(x * 100, 2) for x in r["probe"]] for s, r in R.items()},
+                          dim={s: [round(x, 1) for x in r["dim"]] for s, r in R.items()},
+                          deriva={s: [round(x, 3) for x in r["rate_drift"]] for s, r in R.items()},
+                          credito={s: [round(x, 3) for x in r["credito"][:3]] for s, r in R.items()},
+                          lat_media={s: r.get("lat_media") for s, r in R.items()})
+    base = L(dict(direct=1.0))
+    out = dict(sin_lateral=fila(base), lateral={})
+    cands = []
+    for eta in (1e-05, 3e-05, 0.0001, 0.001):
+        for rho in (0.5, 1.0):
+            R = L(dict(direct=1.0, lat=1.0, eta_lat=eta, rho_lat=rho))
+            out["lateral"][f"eta_lat{eta}_rho{rho}"] = dict(fila(R), n=len(R))
+            if len(R) == 2 and all(0.9 <= x <= 1.1 for r in R.values() for x in r["rate_drift"]):
+                cands.append((np.mean([r["probe"][-1] for r in R.values()]), eta, rho, R))
+    if cands:
+        m, eta, rho, R = max(cands, key=lambda c: c[0])
+        debajo = all(R[s]["probe"][-1] < base[s]["probe"][-1] for s in (100, 101) if s in base)
+        out["elegida"] = dict(eta_lat=eta, rho_lat=rho, sonda_capa3=float(m * 100),
+                              sin_lateral_capa3=float(np.mean([r["probe"][-1] for r in base.values()]) * 100),
+                              debajo_en_las_dos=bool(debajo and len(base) == 2),
+                              control_li=np.mean([r["lat_media"] for r in R.values()], 0).tolist())
+        out["corte"] = "falla en calibración: no se mide en 0 a 4" if out["elegida"]["debajo_en_las_dos"] else "se mide completo"
+    (OUT / "resumen_etapa3_calib_lateral.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    return out
+
+
 if __name__ == "__main__":
     main()
