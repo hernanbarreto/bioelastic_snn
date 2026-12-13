@@ -57,13 +57,13 @@ def test_plasticity_sign(c, label, sign):
     assert np.all(dW[:, ~active] == 0)             # postsinápticas sin evento no cambian
 
 
-@pytest.mark.parametrize("extra", [{}, dict(graded=4, gnorm=1)])
+@pytest.mark.parametrize("extra", [{}, dict(graded=4, gnorm=1), dict(direct=0)])
 def test_updates_are_local_by_construction(extra):
     """Cada cambio de peso se reconstruye exactamente con señales de sus dos extremos.
 
     W_l: traza presináptica (capa l-1) y evento/ráfaga postsináptico (capa l).
-    S_l: evento/ráfaga postsináptico (capa l) y traza presináptica de la SST (capa l+1).
-    Y_l: evento/ráfaga presináptico (capa l+1) y traza postsináptica (capa l).
+    S_l: evento/ráfaga postsináptico (capa l) y traza presináptica de la SST (la capa que manda
+    al apical: la salida con direct, l+1 sin él). Y_l: fijo.
     La etiqueta, los pesos de otras capas y los errores de arriba no aparecen en la cuenta.
     """
     p = Params(T=30, lam=0.05, eta_s=1e-2, **extra)
@@ -82,7 +82,8 @@ def test_updates_are_local_by_construction(extra):
         exp = net.eta[l] * r["x"][l - 1].T @ d               # (n_{l-1}, n_l)
         np.testing.assert_allclose(net.W[l] - W0[l], exp, rtol=1e-3, atol=1e-6)
     for l in range(1, net.L):
-        expS = p.eta_s * r["x"][l + 1].T @ ((r["b"][l] - p.pb) * r["e"][l])  # (n_{l+1}, n_l)
+        src = net.L if p.direct else l + 1
+        expS = p.eta_s * r["x"][src].T @ ((r["b"][l] - p.pb) * r["e"][l])  # (n_src, n_l)
         np.testing.assert_allclose(net.S[l] - S0[l], expS, rtol=1e-3, atol=1e-6)
         assert np.all(net.Y[l] - Y0[l] == 0)            # el feedback es fijo
 

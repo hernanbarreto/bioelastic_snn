@@ -33,7 +33,7 @@ sys.path.insert(0, str(ROOT / "experiments"))
 OUT = ROOT / "results" / "dendritas"
 
 N_TRAIN, N_PROBE = 55_000, 5_000
-SIN_MESETA = dict(graded=0, gnorm=0)   # default histórico de Params (antes de la etapa 2): los protocolos
+SIN_MESETA = dict(graded=0, gnorm=0, direct=0)   # default histórico de Params (antes de la etapa 2; direct, antes de H-a): los protocolos
                                        # registrados se miden con él salvo que el kw diga otra cosa
 
 

@@ -113,7 +113,9 @@ class Params:
     graded: int = 0             # 0: ráfaga sí/no; K: meseta graduada con hasta K spikes extra
     gnorm: int = 0              # 1: apical normalizado por su desvío propio
     eta_v: float = 1e-3
-    direct: int = 0             # 1: el apical de cada oculta recibe las ráfagas de la salida (Y[l]: U[L] x U[l])
+    direct: int = 1             # 1: el apical de cada oculta recibe las ráfagas de la salida (Y[l]: U[L] x U[l]);
+                                # por defecto desde la etapa 3 (H-a: capa 3 +1.36 y capa 1 +2.23 sobre el relevo
+                                # capa por capa, CIFAR gris local, 5 de 5). Con una sola oculta no cambia nada
     pop: int = 1                # neuronas por unidad (ensamble)
     noise: float = 0.0          # ruido de membrana por ms (desvío), independiente por neurona
 

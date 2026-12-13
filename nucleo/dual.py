@@ -124,8 +124,9 @@ def _arrays(s):
         if l >= 1:
             add("WT", s.WT, l, U[l - 1] * U[l])
         if 1 <= l <= L - 1:
-            add("YT", s.YT, l, U[l + 1] * U[l])
-            add("ST", s.ST, l, U[l + 1] * U[l])
+            src = L if s.direct else l + 1          # direct: el apical de l recibe de la salida
+            add("YT", s.YT, l, U[src] * U[l])
+            add("ST", s.ST, l, U[src] * U[l])
     return out
 
 

@@ -445,7 +445,8 @@ def superficie_resumen():
     return out
 
 
-E3_BASE = dict(eta=5e-4, eta_out=5e-4, T=100)              # default vigente (meseta 3, gnorm, x10)
+E3_BASE = dict(eta=5e-4, eta_out=5e-4, T=100)              # default de H3d (meseta 3, gnorm, x10)
+E3_HIST = dict(direct=0)          # H3d y antes: relevo capa por capa (fuera del nombre de la caché); H-a: --kw direct=1
 E3_H3C = dict(E3_BASE, plin=1, pb=0.5, alpha=0.25)         # H3c (plin borrado del núcleo al fallar: sólo nombra la caché)
 
 
@@ -490,7 +491,7 @@ def adelante_run(model, depth, seed, T, pop, noise):
     z = np.load(f)
     masks = local_masks(depth, wide=(model == "wide"))
     sizes = [1024] + [m.shape[1] for m in masks] + [100]
-    net = DendriticNet(sizes, 10, Params(**dict(E3_BASE, T=T, pop=pop, noise=noise)), seed=seed,
+    net = DendriticNet(sizes, 10, Params(**dict(E3_HIST, **dict(E3_BASE, T=T, pop=pop, noise=noise))), seed=seed,
                        reservoir=True, conn=masks + [None])
     for k in ESTADO:
         for l, a in enumerate(getattr(net, k)):
@@ -549,7 +550,7 @@ def etapa3_run(model, depth, seed, kw, n_img=10_000, passes=10, views=1, solo_en
     X, y, Xva, yva = load4("cifar_gris")
     masks = local_masks(depth, wide=(model == "wide"))
     sizes = [1024] + [m.shape[1] for m in masks] + [100]
-    net = DendriticNet(sizes, 10, Params(**kw), seed=seed, reservoir=(model in ("res", "wide")), conn=masks + [None])
+    net = DendriticNet(sizes, 10, Params(**dict(E3_HIST, **kw)), seed=seed, reservoir=(model in ("res", "wide")), conn=masks + [None])
     rng = np.random.default_rng(seed)
     n_tot = n_img * passes * views; win = n_tot // 10
     first = np.zeros(depth); last = np.zeros(depth)
@@ -567,7 +568,7 @@ def etapa3_run(model, depth, seed, kw, n_img=10_000, passes=10, views=1, solo_en
             k += 1
     t_train = time.time() - t0
     if views == 2:                       # estado al final del aprendizaje, para el diagnóstico hacia adelante
-        guardar_estado(net, PESOS / f"e3d_{model}_d{depth}_s{seed}.npz")
+        guardar_estado(net, PESOS / f"e3d_{model}_d{depth}{'_dir' if kw.get('direct') else ''}_s{seed}.npz")
     if solo_entrenar:
         return None
     credito = credit_signal(net, Xva[:300].reshape(300, -1), yva[:300])
@@ -732,7 +733,7 @@ def causa_a_resumen():
         if not f.exists():
             continue
         z = np.load(f)
-        net0 = DendriticNet(sizes, 10, Params(**E3_BASE), seed=s, conn=masks + [None])
+        net0 = DendriticNet(sizes, 10, Params(**dict(E3_HIST, **E3_BASE)), seed=s, conn=masks + [None])
         row = []
         for l in (1, 2, 3):
             Y = z[f"Y_{l}"]                         # U[l+1] x U[l]
@@ -740,6 +741,8 @@ def causa_a_resumen():
             cos = lambda W: float(np.sum(Y[mk] * W.T[mk]) / (np.linalg.norm(Y[mk]) * np.linalg.norm(W.T[mk]) + 1e-12))
             row.append(dict(capa=l, inicio=round(cos(net0.W[l + 1]), 4), final=round(cos(z[f"W_{l + 1}"]), 4)))
         al[f"s{s}"] = row
+    if not al:      # estado de H3d sobrescrito por H-a antes de separar los nombres: queda el medido
+        al = json.loads((OUT / "resumen_etapa3_causa_a.json").read_text())["alineamiento_Y_W"]
     out["alineamiento_Y_W"] = al
     H = json.load(open(OUT / "resumen_etapa3_h3d.json"))
     out["descomposicion"] = dict(una_capa=H["sonda_arriba"]["spk_d1"][0], capa1_de_3=H["sonda_por_capa"]["spk"][0] * 100,
