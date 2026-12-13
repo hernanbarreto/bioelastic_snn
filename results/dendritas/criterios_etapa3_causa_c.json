@@ -14,5 +14,11 @@
   "6_entrada_a_la_etapa_4": "descriptivo-decisivo: sonda de la capa 3 con 3 capas - 1 capa > 3 veces el mayor desvío entre semillas, en 5 de 5"
  },
  "consecuencia": "si cumple 1 a 5, la lateral aprendida pasa al default (tabla 4.4); si cumple 1 a 4 pero no 5 y la lateral fija cumple 1, 3 y 4, entra la lateral fija (la decorrelación aprendida no es lo que gana); si no cumple 1, la lateral se borra del núcleo, del envoltorio y de la referencia C, y queda justificada la búsqueda evolutiva con presupuesto a confirmar. El criterio 6 decide la entrada a la etapa 4.",
- "costo": "calibración: 10 corridas de ~21 min (~3.5 h de CPU); medición: 10 corridas de 3 capas (aprendida y control) de ~96 min (~16 h de CPU, ~8 h en 2 procesos)"
+ "costo": "calibración: 10 corridas de ~21 min (~3.5 h de CPU); medición: 10 corridas de 3 capas (aprendida y control) de ~96 min (~16 h de CPU, ~8 h en 2 procesos)",
+ "enmienda_2026-12-13": {
+  "motivo": "En las primeras corridas piloto (semilla 100) la lateral sube la dimensión pero baja la sonda de la capa 3: sin lateral 0.299 (101: 0.309), dimensión ~5; eta_lat 1e-4, rho 0.5: 0.220, dimensión 59 / 106 / 80; eta_lat 1e-3, rho 0.5: 0.192, dimensión 157 / 128 / 52. Con 1e-4 la lateral ya decorrelaciona de más. Enmienda preinscrita antes de medir en las semillas 0 a 4.",
+  "grilla": "eta_lat en {1e-5, 3e-5, 1e-4, 1e-3} x rho_lat en {0.5, 1.0}, semillas piloto 100 y 101, mismo flujo de calibración (2 000 x 10 x 2 vistas). Orden: primero 1e-5 y 3e-5.",
+  "regla_de_corte": "si la mejor lateral calibrada (mayor sonda media de la capa 3 entre las de deriva en [0.9, 1.1]) queda debajo de la red sin lateral en la capa 3 en las dos semillas piloto, no se mide en las semillas 0 a 4: el veredicto se registra como falla en calibración, con evidencia más débil (2 semillas piloto, flujo reducido), y la lateral se borra del núcleo, del envoltorio y de la referencia C. Si queda arriba o empatada en alguna semilla piloto, se mide completo como está preinscrito.",
+  "registro": "la disociación entre dimensión e información (dimensión mayor con sonda menor) se reporta en el resumen de la calibración"
+ }
 }
