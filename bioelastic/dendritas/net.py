@@ -90,7 +90,7 @@ class _Net(C.Structure):
                 ("mask", C.POINTER(C.POINTER(C.c_uint8))),
                 ("cout_ptr", C.POINTER(C.POINTER(C.c_int))), ("cout_idx", C.POINTER(C.POINTER(C.c_int))),
                 ("cin_ptr", C.POINTER(C.POINTER(C.c_int))), ("cin_idx", C.POINTER(C.POINTER(C.c_int))),
-                ("direct", C.c_int), ("oraculo", C.c_int)]
+                ("direct", C.c_int)]
 
 
 @dataclass
@@ -133,7 +133,6 @@ class Params:
     direct: int = 1             # 1: el apical de cada oculta recibe las ráfagas de la salida (Y[l]: U[L] x U[l]);
                                 # por defecto desde la etapa 3 (H-a: capa 3 +1.36 y capa 1 +2.23 sobre el relevo
                                 # capa por capa, CIFAR gris local, 5 de 5). Con una sola oculta no cambia nada
-    oraculo: int = 0            # diagnóstico temporal de la etapa 3 (ráfaga esperada en la enseñanza oculta)
     pop: int = 1                # neuronas por unidad (ensamble)
     noise: float = 0.0          # ruido de membrana por ms (desvío), independiente por neurona
 
@@ -218,7 +217,6 @@ class DendriticNet:
         s.eta = self.eta.ctypes.data_as(FP); s.rho = self.rho.ctypes.data_as(FP)
         s.stp = int(p.stp)
         s.direct = int(p.direct)
-        s.oraculo = int(p.oraculo)
         s.graded = int(p.graded); s.gnorm = int(p.gnorm); s.eta_v = p.eta_v
         s.avar = P("av", self.avar)
         s.learn_from = self.L if reservoir else plastic_from
