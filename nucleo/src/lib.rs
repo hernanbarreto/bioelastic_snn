@@ -93,6 +93,9 @@ pub struct Net {
     /// 1: el apical de cada capa oculta recibe las ráfagas de la salida (Y[l]: U[L] x U[l]) en lugar
     /// de las de la capa l + 1 (retroalimentación directa).
     pub direct: c_int,
+    /// Diagnóstico temporal (oráculo): las capas ocultas aprenden con la ráfaga esperada p y el
+    /// apical recibe de arriba la ráfaga esperada, sin ruido de muestreo. No es parte de la red.
+    pub oraculo: c_int,
 }
 
 /// Conectividad local de una capa.
@@ -138,6 +141,7 @@ pub struct Params {
     pub stp: bool,
     pub learn_from: usize,
     pub direct: bool,
+    pub oraculo: bool,
 }
 
 /// Estado de una capa: slices sobre los arrays de numpy (o vacíos donde el núcleo no los usa).
@@ -356,6 +360,7 @@ pub fn columna_rapida(m: &mut [f32], uu: usize, v: usize, x: &[f32], d: f32) {
 struct Scratch {
     ev: Vec<Vec<usize>>,
     isb: Vec<Vec<f32>>,
+    ipr: Vec<Vec<f32>>,
     xb: Vec<Vec<f32>>,
     iu: Vec<f32>,
     au: Vec<f32>,
@@ -397,11 +402,13 @@ pub fn run_layers<A: Azar>(ly: &mut [Layer], p: &Params, rng: &mut A, x: &[f32],
     let mut s = SCRATCH.with(|c| c.take());
     s.ev.resize_with(ll + 1, Vec::new);
     s.isb.resize_with(ll + 1, Vec::new);
+    s.ipr.resize_with(ll + 1, Vec::new);
     s.xb.resize_with(ll + 1, Vec::new);
     for (l, y) in ly.iter().enumerate() {
         s.ev[l].reserve(y.n);
         if s.isb[l].len() < y.n {
             s.isb[l].resize(y.n, 0.0);
+            s.ipr[l].resize(y.n, 0.0);
             s.xb[l].resize(y.n, 0.0);
         }
     }
@@ -462,7 +469,7 @@ fn steps<A: Azar>(ly: &mut [Layer], p: &Params, rng: &mut A, x: &[f32], label: i
                 pv += e;
             }
             pv *= p.pv_gain / n as f32;
-            let (ev, isb) = (&mut s.ev[l], &mut s.isb[l][..n]);
+            let (ev, isb, ipr) = (&mut s.ev[l], &mut s.isb[l][..n], &mut s.ipr[l][..n]);
             ev.clear();
             let (thr, refr, bias, wpv) = (&mut y.thr[..n], &mut y.refr[..n], &y.bias[..n], &y.wpv[..n]);
             let (vm, um, er, abias, avar) = (&mut y.v[..n], &y.u[..n], &y.erate[..n], &y.abias[..n], &mut y.avar[..n]);
@@ -510,6 +517,7 @@ fn steps<A: Azar>(ly: &mut [Layer], p: &Params, rng: &mut A, x: &[f32], label: i
                     };
                     ev.push(i);
                     isb[i] = b;
+                    ipr[i] = pr;
                     ce[i] += 1.0;
                     cb[i] += b;
                 }
@@ -535,7 +543,8 @@ fn steps<A: Azar>(ly: &mut [Layer], p: &Params, rng: &mut A, x: &[f32], label: i
                 for (a, &sv) in au.iter_mut().zip(&y.st[w * uu..(w + 1) * uu]) {
                     *a -= sv;
                 }
-                let kb = if p.stp { s.isb[src][k] } else { 1.0 + kx * s.isb[src][k] };
+                let bk = if p.oraculo { s.ipr[src][k] } else { s.isb[src][k] };
+                let kb = if p.stp { bk } else { 1.0 + kx * bk };
                 if kb > 0.0 {
                     for (a, &yv) in au.iter_mut().zip(&y.yt[w * uu..(w + 1) * uu]) {
                         *a += kb * yv;
@@ -610,7 +619,8 @@ fn steps<A: Azar>(ly: &mut [Layer], p: &Params, rng: &mut A, x: &[f32], label: i
             for &i in &s.ev[l] {
                 let v = i / ml;
                 assert!(v < uu);
-                let d = y.eta * (s.isb[l][i] - p.pb - p.lam) / ml as f32;
+                let bi = if p.oraculo && l < ll { s.ipr[l][i] } else { s.isb[l][i] };
+                let d = y.eta * (bi - p.pb - p.lam) / ml as f32;
                 if !y.conn.cin_ptr.is_empty() {
                     // sólo las sinapsis existentes (mismo orden de j que la máscara)
                     let (a0, a1) = (y.conn.cin_ptr[v] as usize, y.conn.cin_ptr[v + 1] as usize);
@@ -657,7 +667,7 @@ fn steps<A: Azar>(ly: &mut [Layer], p: &Params, rng: &mut A, x: &[f32], label: i
             for &i in &s.ev[l] {
                 let v = i / ml;
                 assert!(v < uu);
-                let db = s.isb[l][i] - p.pb;
+                let db = (if p.oraculo { s.ipr[l][i] } else { s.isb[l][i] }) - p.pb;
                 let d = p.eta_s * db / ml as f32;
                 columna(st, uu, v, xu, d);
                 y.abias[i] += p.eta_a * db;
@@ -812,6 +822,7 @@ unsafe fn run_con(net: *mut Net, x: *const f32, label: c_int, classes: c_int, le
         stp: nt.stp != 0,
         learn_from: nt.learn_from.max(0) as usize,
         direct: nt.direct != 0,
+        oraculo: nt.oraculo != 0,
     };
     let xs = std::slice::from_raw_parts(x, nn[0] as usize);
     if contador {
@@ -856,7 +867,7 @@ pub unsafe extern "C" fn seed_xorshift(net: *mut Net, s: u64) {
 #[no_mangle]
 pub unsafe extern "C" fn nucleo_layout(out: *mut u64, cap: c_int) -> c_int {
     use std::mem::offset_of;
-    let v: [usize; 62] = [
+    let v: [usize; 63] = [
         std::mem::size_of::<Net>(),
         offset_of!(Net, l), offset_of!(Net, t), offset_of!(Net, n), offset_of!(Net, m),
         offset_of!(Net, wt), offset_of!(Net, yt), offset_of!(Net, st), offset_of!(Net, bias),
@@ -873,7 +884,7 @@ pub unsafe extern "C" fn nucleo_layout(out: *mut u64, cap: c_int) -> c_int {
         offset_of!(Net, noise), offset_of!(Net, graded), offset_of!(Net, gnorm),
         offset_of!(Net, eta_v), offset_of!(Net, avar), offset_of!(Net, stp), offset_of!(Net, learn_from),
         offset_of!(Net, rng), offset_of!(Net, mask), offset_of!(Net, cout_ptr), offset_of!(Net, cout_idx),
-        offset_of!(Net, cin_ptr), offset_of!(Net, cin_idx), offset_of!(Net, direct), 0,
+        offset_of!(Net, cin_ptr), offset_of!(Net, cin_idx), offset_of!(Net, direct), offset_of!(Net, oraculo), 0,
     ];
     let k = v.len() - 1;
     for (i, &x) in v[..k].iter().enumerate().take(cap.max(0) as usize) {

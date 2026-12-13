@@ -5,5 +5,14 @@
  "piloto": "semillas 100 y 101, flujo de calibración (2 000 imágenes x 10 pasadas x 2 vistas), default vigente (con direct): oráculo con 3 y con 1 capa, y la red de 1 capa sin oráculo (la de 3 capas sin oráculo ya está: 29.90 y 30.88).",
  "regla_de_corte": "brecha = sonda de la capa 3 con 3 capas - sonda con 1 capa. Si en las dos semillas piloto la brecha con oráculo es > 0 y supera a la brecha sin oráculo en >= 1 punto, el ruido de la enseñanza es la causa y se confirma con 5 semillas. Si no, la causa está en la regla: se registra y la búsqueda evolutiva queda a confirmar, sin lanzarla.",
  "confirmacion": "semillas 0 a 4, protocolo de H-a (10 000 x 10 x 2 vistas), oráculo con 3 y 1 capa. Criterio: 3 capas - 1 capa > 3 veces el mayor desvío entre semillas, en 5 de 5 (y > 0 con IC 95 %), contra -1.94 sin oráculo. Se reportan crédito, dimensión y razón señal/ruido por capa.",
- "costo": "piloto ~1 h de CPU (6 corridas); confirmación ~10 h de CPU"
+ "costo": "piloto ~1 h de CPU (6 corridas); confirmación ~10 h de CPU",
+ "escala_completa_2026-12-13": {
+  "motivo": "El piloto con 2 000 imágenes no reproduce la brecha (sin oráculo -0.10 y +0.72, contra -1.94 a escala completa): no discrimina. Se repite el oráculo a escala completa, preinscrito antes de medir y sin relajar el criterio.",
+  "protocolo": "el de H-a: CIFAR gris local 784 / 576 / 256, 10 000 x 10 x 2 vistas, T 100, default vigente (con direct); semillas piloto 100 y 101; cuatro brazos: default 3 capas, default 1 capa, oráculo 3 capas, oráculo 1 capa. Oráculo restaurado de 545cb7d como opción temporal; se borra al terminar.",
+  "validez": "brecha default (sonda de la capa 3 con 3 capas - sonda con 1 capa) <= -1 en las dos semillas piloto. Si no, la prueba no discrimina y se registra así.",
+  "causa_ruido": "con oráculo la brecha mejora al menos la mitad de la brecha default en las dos semillas: brecha_oráculo - brecha_default >= 0.5 |brecha_default|.",
+  "registro": "crédito, razón varianza entre imágenes / de muestreo y sonda por capa en los cuatro brazos.",
+  "consecuencia": "si el ruido no es la causa o la prueba no discrimina: búsqueda evolutiva de reglas locales (~30 h de CPU), con espacio de reglas, aptitud y tareas reservadas preinscritos antes de lanzarla; toda regla ganadora pasa la regla simétrica de 5 semillas contra el default antes de entrar. Si el ruido es la causa: ramas A, B y C (tau_a 40, meseta K 12, ambas) con su regla de corte.",
+  "costo": "~7 h de CPU (4 corridas de 3 capas de ~85 min y 4 de 1 capa de ~17 min), ~3.5 h en 2 procesos"
+ }
 }
