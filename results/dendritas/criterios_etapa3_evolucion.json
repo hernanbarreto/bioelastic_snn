@@ -1,0 +1,14 @@
+{
+ "fecha": "2026-12-13",
+ "condicion": "se lanza si el oráculo a escala completa no muestra que el ruido de la enseñanza sea la causa, o si la prueba no discrimina (criterios_etapa3_oraculo.json, escala_completa)",
+ "espacio_de_reglas": "regla local de las capas ocultas, en cada neurona: g_i = th_b (B_i - pb E_i) + th_u E_i u_i + th_h E_i (z_i - th_thr) - lam E_i; dW_ij = eta g_i x_j / R. Términos: ráfaga (la regla actual), apical directo (predicción dendrítica, Urbanczik y Senn 2014), hebbiano con umbral (BCM), constante de LTD. Genoma de 8 parámetros: th_b, th_u, th_h en [-2, 2]; th_thr en [0, 1]; lam en [-0.2, 0.2]; pb en [0.05, 0.95]; alpha en [0.1, 4]; log10 eta en [-3.5, -1]. El default de spikes es th_b 1 y los demás términos en 0. La salida aprende siempre con su ráfaga. Sólo reglas, no conexiones (Zador 2019; Jordan et al. 2021).",
+ "sustituto": "bioelastic/dendritas/evolucion.py: tasas con ráfagas muestreadas (E ~ Poisson(50 z), B ~ Binomial(3 E, p) / 3), retroalimentación directa de la salida al apical, apical normalizado por su desvío propio, compuerta 1 - z.",
+ "tareas_de_busqueda": "Fashion-MNIST y MNIST con conectividad local (7x7/3: 1 024; 3x3/2: 288; 3x3/1: 128 neuronas), 5 000 imágenes x 5 pasadas, sonda ridge con 2 000 / 2 000.",
+ "tareas_reservadas": "CIFAR-10 en grises con la arquitectura local 784 / 576 / 256, en spikes, a escala completa (10 000 x 10 x 2 vistas). No interviene en la búsqueda.",
+ "aptitud": "media sobre las dos tareas de (sonda 3 capas - sonda 1 capa) + 0.5 (sonda 3 capas - reservorio de 3 capas), en puntos; -10 si alguna capa satura en más del 90 %.",
+ "validez_del_sustituto": "antes de buscar, semillas 100 y 101: brecha de fa (tasas, mismo flujo) - brecha del default del sustituto >= 1 punto en la media. Si no, el sustituto no tiene margen para que una regla haga pagar la profundidad: se registra y no se busca.",
+ "busqueda": "(mu 4, lambda 10) con élite, media inicial en el default, desvío inicial 0.25 del rango, x0.93 por generación, 25 generaciones, semilla 200, 2 procesos.",
+ "reevaluacion": "las 5 mejores y el default con las semillas 300 a 302. Pasa a spikes la mejor si supera al default en aptitud en las 3 semillas y su brecha 3 - 1 capa media es > 0.",
+ "exito": "en las tareas reservadas, en spikes, semillas 0 a 4, con la regla ganadora implementada en el núcleo Rust y en la referencia C: regla simétrica de 5 semillas contra el default (sonda de la capa 3 > default con 3 capas, IC 95 % > 0, 5 de 5), deriva en [0.9, 1.1], spikes <= 2 veces, y la entrada a la etapa 4: 3 capas - 1 capa > 3 veces el mayor desvío, 5 de 5. Si falla, los términos nuevos se borran del núcleo.",
+ "presupuesto": "validez ~0.4 h; búsqueda ~6.6 h de CPU (250 genomas x ~95 s); reevaluación ~0.5 h; verificación en spikes ~10 h; total ~18 h de CPU, dentro de las ~30 h aprobadas"
+}
