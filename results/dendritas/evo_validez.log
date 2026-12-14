@@ -1,0 +1,19 @@
+evo_fashion_4d42301f6eb8_d1_s100 {"probe": 0.822, "saturacion": 0.6446416015625, "segundos": 9.7, "seconds": 10.0}evo_fashion_4d42301f6eb8_d3_s100 {"probe": 0.792, "saturacion": 0.8071171875, "segundos": 20.4, "seconds": 20.7}
+evo_fashion_fa_d1_s100 {"probe": 0.81, "saturacion": 0.485453125, "segundos": 4.3, "seconds": 4.6}
+evo_fashion_fa_d3_s100 {"probe": 0.7945, "saturacion": 0.2561953125, "segundos": 15.3, "seconds": 15.6}
+evo_fashion_res_d3_s100 {"probe": 0.738, "saturacion": 0.2874140625, "segundos": 0.8, "seconds": 1.1}
+evo_mnist_4d42301f6eb8_d1_s100 {"probe": 0.922, "saturacion": 0.44047900390625, "segundos": 11.2, "seconds": 11.4}
+evo_mnist_4d42301f6eb8_d3_s100 {"probe": 0.9095, "saturacion": 0.7802578125, "segundos": 20.0, "seconds": 20.2}
+evo_mnist_fa_d1_s100 {"probe": 0.907, "saturacion": 0.37698974609375, "segundos": 4.4, "seconds": 4.6}
+evo_mnist_fa_d3_s100 {"probe": 0.9065, "saturacion": 0.2539375, "segundos": 14.0, "seconds": 14.2}
+evo_mnist_res_d3_s100 {"probe": 0.806, "saturacion": 0.3024140625, "segundos": 0.6, "seconds": 0.8}
+evo_fashion_4d42301f6eb8_d1_s101 {"probe": 0.818, "saturacion": 0.6525146484375, "segundos": 9.6, "seconds": 9.8}
+evo_fashion_4d42301f6eb8_d3_s101 {"probe": 0.7855, "saturacion": 0.83008203125, "segundos": 19.3, "seconds": 19.6}
+evo_fashion_fa_d1_s101 {"probe": 0.824, "saturacion": 0.4744189453125, "segundos": 4.5, "seconds": 4.7}
+evo_fashion_fa_d3_s101 {"probe": 0.8025, "saturacion": 0.2113828125, "segundos": 13.9, "seconds": 14.1}
+evo_fashion_res_d3_s101 {"probe": 0.7405, "saturacion": 0.2185546875, "segundos": 0.6, "seconds": 0.9}
+evo_mnist_4d42301f6eb8_d1_s101 {"probe": 0.929, "saturacion": 0.43466943359375, "segundos": 9.8, "seconds": 10.0}
+evo_mnist_4d42301f6eb8_d3_s101 {"probe": 0.9125, "saturacion": 0.78341015625, "segundos": 19.2, "seconds": 19.4}
+evo_mnist_fa_d1_s101 {"probe": 0.906, "saturacion": 0.37042822265625, "segundos": 4.3, "seconds": 4.5}
+evo_mnist_fa_d3_s101 {"probe": 0.909, "saturacion": 0.17775, "segundos": 13.8, "seconds": 14.0}
+evo_mnist_res_d3_s101 {"probe": 0.8145, "saturacion": 0.23985546875, "segundos": 0.6, "seconds": 0.8}
