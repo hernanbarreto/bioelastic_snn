@@ -190,5 +190,202 @@
   }
  },
  "veredicto": "el oráculo no cierra la brecha: la causa no es el ruido de muestreo de la enseñanza; queda en la regla",
- "limite": "en el flujo piloto (2 000 imágenes) la brecha sin oráculo es -0.10 y +0.72: este flujo casi no separa 3 capas de 1 capa, así que el piloto descarta un efecto grande del ruido, no uno chico"
+ "limite": "en el flujo piloto (2 000 imágenes) la brecha sin oráculo es -0.10 y +0.72: este flujo casi no separa 3 capas de 1 capa, así que el piloto descarta un efecto grande del ruido, no uno chico",
+ "escala_completa": {
+  "tabla": {
+   "d1_s100": {
+    "sonda": [
+     31.02
+    ],
+    "credito": [
+     0.207
+    ],
+    "razon_entre_muestreo": [
+     0.281
+    ],
+    "dim": [
+     11.5
+    ],
+    "deriva": [
+     0.998
+    ]
+   },
+   "d1_s101": {
+    "sonda": [
+     30.5
+    ],
+    "credito": [
+     0.197
+    ],
+    "razon_entre_muestreo": [
+     0.304
+    ],
+    "dim": [
+     11.2
+    ],
+    "deriva": [
+     0.997
+    ]
+   },
+   "d1_oraculo_s100": {
+    "sonda": [
+     31.18
+    ],
+    "credito": [
+     0.296
+    ],
+    "razon_entre_muestreo": [
+     0.52
+    ],
+    "dim": [
+     13.1
+    ],
+    "deriva": [
+     0.995
+    ]
+   },
+   "d1_oraculo_s101": {
+    "sonda": [
+     30.74
+    ],
+    "credito": [
+     0.296
+    ],
+    "razon_entre_muestreo": [
+     0.529
+    ],
+    "dim": [
+     12.6
+    ],
+    "deriva": [
+     0.996
+    ]
+   },
+   "d3_s100": {
+    "sonda": [
+     31.28,
+     31.56,
+     29.4
+    ],
+    "credito": [
+     0.274,
+     0.278,
+     0.239
+    ],
+    "razon_entre_muestreo": [
+     0.176,
+     0.131,
+     0.128
+    ],
+    "dim": [
+     11.5,
+     9.3,
+     7.7
+    ],
+    "deriva": [
+     1.001,
+     1.008,
+     1.055
+    ]
+   },
+   "d3_s101": {
+    "sonda": [
+     31.42,
+     31.4,
+     30.5
+    ],
+    "credito": [
+     0.303,
+     0.29,
+     0.162
+    ],
+    "razon_entre_muestreo": [
+     0.271,
+     0.134,
+     0.303
+    ],
+    "dim": [
+     11.8,
+     7.4,
+     6.3
+    ],
+    "deriva": [
+     0.988,
+     1.0,
+     0.989
+    ]
+   },
+   "d3_oraculo_s100": {
+    "sonda": [
+     31.6,
+     32.3,
+     30.48
+    ],
+    "credito": [
+     0.374,
+     0.424,
+     0.345
+    ],
+    "razon_entre_muestreo": [
+     0.267,
+     0.24,
+     0.177
+    ],
+    "dim": [
+     11.0,
+     10.3,
+     5.7
+    ],
+    "deriva": [
+     0.993,
+     0.998,
+     1.02
+    ]
+   },
+   "d3_oraculo_s101": {
+    "sonda": [
+     31.08,
+     30.78,
+     27.82
+    ],
+    "credito": [
+     0.205,
+     0.281,
+     0.181
+    ],
+    "razon_entre_muestreo": [
+     0.169,
+     0.206,
+     0.153
+    ],
+    "dim": [
+     11.5,
+     10.1,
+     9.4
+    ],
+    "deriva": [
+     1.002,
+     1.024,
+     1.072
+    ]
+   }
+  },
+  "regla": {
+   "s100": {
+    "brecha_default": -1.62,
+    "brecha_oraculo": -0.7,
+    "valida": true,
+    "mejora_mitad": true
+   },
+   "s101": {
+    "brecha_default": 0.0,
+    "brecha_oraculo": -2.92,
+    "valida": false,
+    "mejora_mitad": false
+   }
+  },
+  "prueba_valida": false,
+  "ruido_es_la_causa": false,
+  "veredicto": "no discrimina: la brecha default no llega a -1 en las dos semillas"
+ }
 }
