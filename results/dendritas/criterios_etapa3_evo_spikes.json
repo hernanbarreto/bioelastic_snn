@@ -1,0 +1,50 @@
+{
+ "fecha": "2026-12-19",
+ "origen": "verificación en spikes de la regla elegida por la búsqueda evolutiva (criterios_etapa3_evolucion.json; veredicto_evo_reevaluacion.json, candidata 4).",
+ "regla_del_sustituto": "capas ocultas, en cada neurona y presentación: g_i = th_b (B_i - pb E_i) + th_u E_i u_i + th_h E_i (z_i - th_thr) - lam E_i; dW_ij = eta g_i x_j / R. La salida aprende con B_o - pb E_o.",
+ "genoma": {
+  "th_b": 1.1112309837479617,
+  "th_u": 0.44159390470355586,
+  "th_h": -1.5812865817326203,
+  "th_thr": 0.32212846937901396,
+  "lam": 0.12495493001866964,
+  "pb": 0.19936864984722577,
+  "alpha": 1.5667953958997494,
+  "log10_eta": -2.2625275699342637
+ },
+ "traduccion": {
+  "principio": "la regla de spikes es por evento (como la del default: dW_ji += eta (B_i - pb - lam) xbar_j / m en cada evento de i); la suma sobre los eventos de una presentación reproduce los términos proporcionales a E_i del sustituto. Todo es local a la neurona i y a la sinapsis j -> i: no entra ningún gradiente ni peso de otra capa.",
+  "E_i": "cada evento somático de i (cruce de umbral: spike aislado o primer spike de una ráfaga). Exacto.",
+  "B_i": "tamaño de la ráfaga del evento, b en {0, 1/3, 2/3, 1} (meseta graduada K 3, la misma del sustituto: B = Binomial(K E, p) / K). Por evento, B_i - pb E_i -> b - pb. Exacto en la media; la meseta de spikes redondea K p al azar (menos varianza que la binomial).",
+  "u_i": "desvío apical normalizado en el evento, u_a = (u - c - abias) / sqrt(avar + 1e-3): la misma cantidad que entra en la probabilidad de ráfaga (p = sig(alpha h u_a + logit pb)), como en el sustituto, donde u es el argumento apical normalizado por su desvío propio (gnorm). En spikes incluye la cancelación de la SST (fásica S y tónica abias), que el sustituto no tiene: es la señal apical que la neurona tiene localmente. Cuando u <= 0 (p = 0) u_a se calcula igual, con el avar vigente y sin actualizarlo (avar se actualiza sólo donde ya lo hacía, para conservar el default bit a bit).",
+  "z_i": "tasa propia en el evento, z = erate / e_max, con erate leída antes de sumar el evento (la traza de tasa propia, tau_e 20 ms). Motivo: en el sustituto la compuerta apical es 1 - z con la misma z de la regla; en spikes la compuerta local es h = 1 - erate / e_max, así que z = erate / e_max es la misma variable con la misma escala (z = 1 cierra la compuerta). La lectura previa al evento es la estimación sin sesgo de la tasa en un disparo de Poisson; la posterior suma 1 - exp(-1 / tau_e) = 0.049 eventos/ms (0.41 en unidades de z). Con e_max 0 (sin compuerta) z = 0.",
+  "th_thr": "en las mismas unidades (fracción de e_max): 0.3221 tal cual.",
+  "lam": "constante de LTD por evento sólo en las capas ocultas: parámetro nuevo ltd = 0.1250. El lam del núcleo (costo por spike en la plasticidad de todas las capas, 0 por defecto) no cambia: en el sustituto la salida aprende sin lam.",
+  "pb": "global, como en el sustituto (probabilidad de ráfaga de referencia de todas las capas, objetivo de la SST y término de ráfaga de la regla): 0.1994.",
+  "alpha": "global, como en el sustituto (pendiente de la probabilidad de ráfaga de todas las capas): 1.5668.",
+  "eta_y_R": "el sustituto escala la regla por eta / R (R 50 eventos por presentación con z = 1); en spikes eta es por evento. Traducción relativa al default de cada modelo: eta_spk = 5e-4 x 10^(log10_eta - (-2)) = 2.73e-4, para las ocultas y para la salida (en el sustituto un solo eta para todas las capas).",
+  "x_j": "traza presináptica xbar_j (tau_pre 10 ms), como en el default. Diferencia registrada: en el sustituto la entrada de la capa 1 está adaptada (centrada y dividida por su desvío); en spikes es Poisson desde los píxeles, sin centrar, como en el default.",
+  "sesgo": "el sustituto aprende también el sesgo con g_i; en spikes el sesgo es la plasticidad intrínseca hacia rho (default). No se traduce: no hay sesgo aprendido por la regla en el núcleo de spikes.",
+  "nucleo": "parámetros nuevos del núcleo (Rust y referencia C): th_b, th_u, th_h, th_thr, ltd. En cada evento de una capa oculta: g = th_b (b - pb) + th_u u_a + th_h (z - th_thr) - ltd; dW_ji += eta (g - lam) xbar_j / m. Con th_b 1 y th_u = th_h = ltd = 0 es la regla de siempre, bit a bit (test). La salida, la SST y la homeostasis no cambian.",
+  "caracterizacion_previa": "medida antes de implementar, sin la regla nueva, para fijar las unidades (no es una medición del resultado). Sustituto con el genoma elegido (Fashion y MNIST, semilla 300, quinta pasada): z media 0.24-0.26, z ponderada por eventos 0.29-0.31; términos medios por evento: ráfaga +0.05, apical +0.02 a +0.05, hebbiano +0.02 a +0.06, LTD -0.125, suma cerca de 0. Spikes, red default de 3 capas, semilla piloto 100, 4 000 presentaciones, 60 registradas: z previa al evento, media 0.255 / 0.199 / 0.245 por capa (la traza parte de 0 en cada presentación); u_a media -0.11, desvío 1.04; fracción de ráfagas 0.30 = pb (SST). Con th_thr y ltd tal cual, th_h (z - th_thr) - ltd tiene media -0.02 / +0.07 / -0.00 por evento: el umbral traducido tal cual deja el término homeostático de la regla cerca de su punto de equilibrio en spikes."
+ },
+ "calibracion": {
+  "motivo": "eta y pb son de escala (eta por evento contra eta / R por presentación; pb fija además el punto de trabajo de la SST, que el sustituto no tiene).",
+  "grilla": "eta = eta_out en {2.73e-4 (traducción), 5e-4 (default de spikes)} x pb en {0.1994 (traducción), 0.30 (default de spikes)}; el resto tal cual (th_b 1.1112, th_u 0.4416, th_h -1.5813, th_thr 0.3221, ltd 0.1250, alpha 1.5668).",
+  "flujo": "semillas piloto 100 y 101, 3 capas, 2 000 imágenes x 10 pasadas x 2 vistas (el flujo de calibración de H-b y del oráculo). Nunca con las semillas 0 a 4.",
+  "eleccion": "la de mayor sonda de la capa 3, media de las dos semillas, entre las que tienen razón de tasa en [0.9, 1.1] en las tres capas y las dos semillas; empate dentro de 0.05 puntos: la traducción. Si ninguna cumple la deriva, se mide la traducción.",
+  "referencia_descriptiva": "default en el mismo flujo: 29.90 y 30.88 (e3spk_spk_d3_*direct1.0*_v2_n2000). Se re-corre el default de la semilla 100 en ese flujo con el núcleo nuevo: tiene que dar los mismos números guardados (control de que la implementación no cambia el default a escala de experimento).",
+  "debilidad": "2 semillas y flujo reducido, donde la brecha de profundidad no se reproduce (oráculo: -0.10 y +0.72): la calibración elige escala, no decide nada."
+ },
+ "protocolo": "el de H-a: CIFAR gris local 784 / 576 / 256, 10 000 imágenes x 10 pasadas x 2 vistas, T 100, semillas 0 a 4, con 3 capas y con 1 capa, la regla con los parámetros elegidos en la calibración. Referencia: el default vigente (H3d con direct): e3spk_spk_d3_T100_direct1.0_eta0.0005_eta_out0.0005_v2_s0-4 (3 capas). Caché por semilla, 2 colas con nice 10.",
+ "exito": {
+  "texto_original": "en las tareas reservadas, en spikes, semillas 0 a 4, con la regla ganadora implementada en el núcleo Rust y en la referencia C: regla simétrica de 5 semillas contra el default (sonda de la capa 3 > default con 3 capas, IC 95 % > 0, 5 de 5), deriva en [0.9, 1.1], spikes <= 2 veces, y la entrada a la etapa 4: 3 capas - 1 capa > 3 veces el mayor desvío, 5 de 5. Si falla, los términos nuevos se borran del núcleo.",
+  "1_contra_default": "sonda de la capa 3 con la regla y 3 capas - sonda de la capa 3 del default con 3 capas, pareada por semilla: IC 95 % (t, 4 gl) > 0 y 5 de 5.",
+  "2_deriva": "razón de tasa (último 10 % / primer 10 % del flujo) en [0.9, 1.1] en las tres capas de la red de 3 capas, en las 5 semillas.",
+  "3_costo": "spikes por inferencia de la red de 3 capas con la regla <= 2 veces los del default con 3 capas (media de las 5 semillas).",
+  "4_entrada_etapa_4": "con la misma regla: sonda de la capa 3 con 3 capas - sonda con 1 capa, media > 3 veces el mayor de los dos desvíos entre semillas (ddof 1), y > 0 en 5 de 5.",
+  "consecuencia": "éxito = 1, 2, 3 y 4. Si cumple, la regla pasa al default (parámetros del núcleo con los valores elegidos; tabla 4.4) y la etapa 3 queda cumplida. Si no cumple alguno, th_b, th_u, th_h, th_thr y ltd se borran del núcleo Rust, de la referencia C y del envoltorio, y el resultado entra en el registro de resultados negativos con lo aprendido sobre los términos."
+ },
+ "descriptivo": "sonda por capa, crédito, dimensión, ruido de ráfagas y spikes de las dos profundidades; la red de 1 capa con la regla contra la de 1 capa del default (e3spk_spk_d1_T100_eta0.0005_eta_out0.0005_v2_s0-4, idéntica con o sin direct); brecha 3 - 1 del default (-1.94).",
+ "presupuesto": "calibración ~1.2 h de CPU (8 corridas de ~8 min y el control del default); medición ~4 h de CPU (5 corridas de 3 capas de ~35 min y 5 de 1 capa de ~11 min); total ~5.5 h de ~8."
+}
