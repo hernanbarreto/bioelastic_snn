@@ -43,7 +43,9 @@
  *   g_i = th_b (B_i - pb) + th_u u_a + th_h (z_i - th_thr) - ltd
  * u_a: desvío apical normalizado en el evento (el que entra en p); z_i = erate_i / e_max, la
  * tasa propia leída antes del evento (la misma de la compuerta h = 1 - z). Con th_b = 1 y
- * th_u = th_h = ltd = 0 es la regla de ráfagas. Nada más entra en la regla.
+ * th_u = th_h = ltd = 0 es la regla de ráfagas. Nada más entra en la regla. Con sst_g, la SST
+ * de las capas ocultas (fásica y tónica) regula g en lugar de B_i - pb (iguales en la regla
+ * de ráfagas).
  *
  * Capa de salida: el apical recibe la enseñanza, u = c + g (objetivo_i - tasa propia_i), y el
  * soma un empuje g_soma (objetivo_i - tasa propia_i) (Urbanczik y Senn 2014).
@@ -84,6 +86,7 @@ typedef struct {
     void **mask, **cout_ptr, **cout_idx, **cin_ptr, **cin_idx;
     int direct;         /* 1: el apical de cada oculta recibe las ráfagas de la salida (YT[l]: U[L] x U[l]) */
     float th_b, th_u, th_h, th_thr, ltd;   /* regla de las capas ocultas (ver la cabecera) */
+    int sst_g;          /* 1: la SST (fásica y tónica) de las ocultas regula g en lugar de B - pb */
 } Net;
 
 static inline uint64_t xs(uint64_t *s) {
@@ -317,7 +320,7 @@ int run(Net *N, const float *x, int label, int classes, int learn) {
             const float *xu = xb[src];
             for (int q = 0; q < ne[l]; q++) {
                 const int i = ev[l][q], v = i / ml;
-                const float db = isb[l][i] - N->pb;
+                const float db = N->sst_g ? isg[l][i] : isb[l][i] - N->pb;
                 const float d = N->eta_s * db / ml;
                 for (int k = 0; k < Uu; k++) N->ST[l][(size_t)k * U + v] += d * xu[k];
                 N->abias[l][i] += N->eta_a * db;

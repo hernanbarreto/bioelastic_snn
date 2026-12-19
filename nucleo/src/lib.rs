@@ -101,6 +101,8 @@ pub struct Net {
     pub th_h: f32,
     pub th_thr: f32,
     pub ltd: f32,
+    /// 1: la SST (fásica y tónica) de las capas ocultas regula g en lugar de b - pb.
+    pub sst_g: c_int,
 }
 
 /// Conectividad local de una capa.
@@ -151,6 +153,7 @@ pub struct Params {
     pub th_h: f32,
     pub th_thr: f32,
     pub ltd: f32,
+    pub sst_g: bool,
 }
 
 /// Estado de una capa: slices sobre los arrays de numpy (o vacíos donde el núcleo no los usa).
@@ -691,7 +694,7 @@ fn steps<A: Azar>(ly: &mut [Layer], p: &Params, rng: &mut A, x: &[f32], label: i
             for &i in &s.ev[l] {
                 let v = i / ml;
                 assert!(v < uu);
-                let db = s.isb[l][i] - p.pb;
+                let db = if p.sst_g { s.isg[l][i] } else { s.isb[l][i] - p.pb };
                 let d = p.eta_s * db / ml as f32;
                 columna(st, uu, v, xu, d);
                 y.abias[i] += p.eta_a * db;
@@ -851,6 +854,7 @@ unsafe fn run_con(net: *mut Net, x: *const f32, label: c_int, classes: c_int, le
         th_h: nt.th_h,
         th_thr: nt.th_thr,
         ltd: nt.ltd,
+        sst_g: nt.sst_g != 0,
     };
     let xs = std::slice::from_raw_parts(x, nn[0] as usize);
     if contador {
@@ -895,7 +899,7 @@ pub unsafe extern "C" fn seed_xorshift(net: *mut Net, s: u64) {
 #[no_mangle]
 pub unsafe extern "C" fn nucleo_layout(out: *mut u64, cap: c_int) -> c_int {
     use std::mem::offset_of;
-    let v: [usize; 67] = [
+    let v: [usize; 68] = [
         std::mem::size_of::<Net>(),
         offset_of!(Net, l), offset_of!(Net, t), offset_of!(Net, n), offset_of!(Net, m),
         offset_of!(Net, wt), offset_of!(Net, yt), offset_of!(Net, st), offset_of!(Net, bias),
@@ -914,7 +918,7 @@ pub unsafe extern "C" fn nucleo_layout(out: *mut u64, cap: c_int) -> c_int {
         offset_of!(Net, rng), offset_of!(Net, mask), offset_of!(Net, cout_ptr), offset_of!(Net, cout_idx),
         offset_of!(Net, cin_ptr), offset_of!(Net, cin_idx), offset_of!(Net, direct),
         offset_of!(Net, th_b), offset_of!(Net, th_u), offset_of!(Net, th_h), offset_of!(Net, th_thr),
-        offset_of!(Net, ltd), 0,
+        offset_of!(Net, ltd), offset_of!(Net, sst_g), 0,
     ];
     let k = v.len() - 1;
     for (i, &x) in v[..k].iter().enumerate().take(cap.max(0) as usize) {

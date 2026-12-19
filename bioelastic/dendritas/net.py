@@ -94,7 +94,7 @@ class _Net(C.Structure):
                 ("cin_ptr", C.POINTER(C.POINTER(C.c_int))), ("cin_idx", C.POINTER(C.POINTER(C.c_int))),
                 ("direct", C.c_int),
                 ("th_b", C.c_float), ("th_u", C.c_float), ("th_h", C.c_float), ("th_thr", C.c_float),
-                ("ltd", C.c_float)]
+                ("ltd", C.c_float), ("sst_g", C.c_int)]
 
 
 @dataclass
@@ -142,6 +142,7 @@ class Params:
     th_h: float = 0.0           #   apical normalizado del evento y z = tasa propia / e_max antes del evento;
     th_thr: float = 0.0         #   dW = eta (g - lam) x_pre. Con th_b 1 y th_u = th_h = ltd = 0 es la regla
     ltd: float = 0.0            #   de ráfagas (results/dendritas/criterios_etapa3_evo_spikes.json)
+    sst_g: int = 0              # 1: la SST de las ocultas regula g (en la regla de ráfagas, g = B - pb)
     pop: int = 1                # neuronas por unidad (ensamble)
     noise: float = 0.0          # ruido de membrana por ms (desvío), independiente por neurona
 
@@ -228,6 +229,7 @@ class DendriticNet:
         s.direct = int(p.direct)
         s.graded = int(p.graded); s.gnorm = int(p.gnorm); s.eta_v = p.eta_v
         s.avar = P("av", self.avar)
+        s.sst_g = int(p.sst_g)
         s.learn_from = self.L if reservoir else plastic_from
         if self.conn is not None:
             L = self.L

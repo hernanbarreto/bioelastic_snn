@@ -272,12 +272,13 @@ def test_regla_ocultas_reducida_es_la_red_de_siempre(caso):
     con cualquier th_thr; y con los términos nuevos encendidos la red cambia."""
     from pathlib import Path
     g = np.load(Path(__file__).with_name("golden") / "dendritas_regla_base.npz")
-    out = _regla_corrida(caso, dict(th_b=1.0, th_u=0.0, th_h=0.0, ltd=0.0, th_thr=0.7))
+    out = _regla_corrida(caso, dict(th_b=1.0, th_u=0.0, th_h=0.0, ltd=0.0, th_thr=0.7, sst_g=1))
     claves = [k[len(caso) + 1:] for k in g.files if k.startswith(caso + "/")]
     assert set(claves) == set(out)
     for k in claves:
         assert out[k].tobytes() == g[f"{caso}/{k}"].tobytes(), k
-    for extra in (dict(th_u=0.5), dict(th_h=-1.5, th_thr=0.3), dict(ltd=0.1), dict(th_b=1.1)):
+    for extra in (dict(th_u=0.5), dict(th_h=-1.5, th_thr=0.3), dict(ltd=0.1), dict(th_b=1.1),
+                  dict(ltd=0.1, sst_g=1)):
         otro = _regla_corrida(caso, extra)
         assert otro["W_1"].tobytes() != g[f"{caso}/W_1"].tobytes(), extra
 
