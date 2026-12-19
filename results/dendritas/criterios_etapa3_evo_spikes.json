@@ -61,6 +61,7 @@
  "ablaciones_descriptivas_2026-12-19": {
   "condicion": "se corren si la calibración termina en falla (ninguna de evo 1 a 8 cumple la deriva); descriptivas, no cambian el veredicto. Fijadas antes de correrlas.",
   "puntos": "semillas piloto 100 y 101, mismo flujo; eta, pb y alpha traducidos. evo 9: ráfaga y apical (th_b 1.1112, th_u 0.4416; th_h = ltd = 0), sst_g 1. evo 10: ráfaga, hebbiano con umbral y LTD (th_u 0), sst_g 1. evo 11: sólo los parámetros globales traducidos (pb 0.1994, alpha 1.5668, eta 2.73e-4) con la regla de ráfagas (th_b 1, el resto 0).",
-  "pregunta": "qué término rompe la capa 3 y la salida: el apical, el par hebbiano + LTD o los parámetros globales."
+  "pregunta": "qué término rompe la capa 3 y la salida: el apical, el par hebbiano + LTD o los parámetros globales.",
+  "condicion_actualizada": "la calibración eligió evo 7 (no terminó en falla), así que la condición original no se cumple. Se corren igual, después de la medición en las semillas 0 a 4 y si el presupuesto alcanza (~0.7 h de CPU): descriptivas, no cambian el veredicto. Fijado antes de correrlas, con la medición en curso (semillas 0 y 1 de 3 capas ya medidas)."
  }
 }
