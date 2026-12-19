@@ -458,7 +458,9 @@ def e3_evo(k):
     el genoma elegido en veredicto_evo_reevaluacion.json, con eta relativo al default de cada modelo
     (eta_spk = 5e-4 x 10^(log10_eta + 2)). k es el punto de la grilla de calibración: 1 traducción;
     2 eta del default de spikes; 3 pb del default de spikes; 4 ambos. 5 a 8: los mismos con la SST
-    de las ocultas regulando g (sst_g 1; enmienda de los criterios)."""
+    de las ocultas regulando g (sst_g 1; enmienda de los criterios). 9 a 11: ablaciones
+    descriptivas con eta y pb traducidos: 9 sin hebbiano ni LTD; 10 sin apical; 11 sólo los
+    parámetros globales con la regla de ráfagas."""
     import json
     from exp_dendritas import OUT
     v = json.loads((OUT / "veredicto_evo_reevaluacion.json").read_text())
@@ -470,6 +472,12 @@ def e3_evo(k):
              alpha=g["alpha"], pb=pb, eta=eta, eta_out=eta, T=100)
     if k > 4:
         d["sst_g"] = 1
+    if k == 9:                              # ablaciones descriptivas (calibración fallida)
+        d.update(th_h=0.0, ltd=0.0)
+    elif k == 10:
+        d.update(th_u=0.0)
+    elif k == 11:
+        d.update(th_b=1.0, th_u=0.0, th_h=0.0, ltd=0.0)
     return d
 
 

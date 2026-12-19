@@ -57,5 +57,10 @@
   "regla_de_corte": "si ninguna de evo 1 a 8 cumple la deriva en las dos semillas piloto, el veredicto es falla en calibración, con evidencia piloto (2 semillas, flujo reducido), y no se mide en las semillas 0 a 4. Desvío de lo preinscrito ('si ninguna cumple la deriva, se mide la traducción'), registrado con su causa: la traducción ya rompe la red en las dos semillas piloto (salida en el azar, deriva hasta 0.21) y la medición completa sólo repetiría la falla del criterio 2 con ~4 h de CPU.",
   "sin_cambios": "el protocolo de medición, la referencia y el criterio de éxito (1 a 4) no cambian.",
   "descartada": "el centrado de los términos por neurona (sin th_thr ni ltd) queda como diagnóstico, no como candidata: deja la deriva de la capa 3 casi igual que la traducción tal cual y borra dos genes."
+ },
+ "ablaciones_descriptivas_2026-12-19": {
+  "condicion": "se corren si la calibración termina en falla (ninguna de evo 1 a 8 cumple la deriva); descriptivas, no cambian el veredicto. Fijadas antes de correrlas.",
+  "puntos": "semillas piloto 100 y 101, mismo flujo; eta, pb y alpha traducidos. evo 9: ráfaga y apical (th_b 1.1112, th_u 0.4416; th_h = ltd = 0), sst_g 1. evo 10: ráfaga, hebbiano con umbral y LTD (th_u 0), sst_g 1. evo 11: sólo los parámetros globales traducidos (pb 0.1994, alpha 1.5668, eta 2.73e-4) con la regla de ráfagas (th_b 1, el resto 0).",
+  "pregunta": "qué término rompe la capa 3 y la salida: el apical, el par hebbiano + LTD o los parámetros globales."
  }
 }
