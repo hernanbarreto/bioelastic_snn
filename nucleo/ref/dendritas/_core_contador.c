@@ -36,9 +36,14 @@
  *   lambda a la señal de plasticidad.
  *
  * Plasticidad (local): en cada evento postsináptico i (unidad v), para toda unidad
- * presináptica u:   dW_uv += eta (B_i - pb - lambda) xbar_u / m[l]
- * con B_i = 1 si el evento es ráfaga y xbar_u la traza presináptica media del ensamble u
- * (traza de elegibilidad: spikes filtrados con tau_pre). Nada más entra en la regla.
+ * presináptica u:   dW_uv += eta (g_i - lambda) xbar_u / m[l]
+ * con xbar_u la traza presináptica media del ensamble u (traza de elegibilidad: spikes
+ * filtrados con tau_pre). En la salida g_i = B_i - pb, con B_i el tamaño de la ráfaga del
+ * evento (0 si es aislado). En las capas ocultas (regla de la búsqueda evolutiva, etapa 3):
+ *   g_i = th_b (B_i - pb) + th_u u_a + th_h (z_i - th_thr) - ltd
+ * u_a: desvío apical normalizado en el evento (el que entra en p); z_i = erate_i / e_max, la
+ * tasa propia leída antes del evento (la misma de la compuerta h = 1 - z). Con th_b = 1 y
+ * th_u = th_h = ltd = 0 es la regla de ráfagas. Nada más entra en la regla.
  *
  * Capa de salida: el apical recibe la enseñanza, u = c + g (objetivo_i - tasa propia_i), y el
  * soma un empuje g_soma (objetivo_i - tasa propia_i) (Urbanczik y Senn 2014).
@@ -78,6 +83,7 @@ typedef struct {
     /* conectividad local: la leen sólo el núcleo Rust y net.py (aquí, para conservar el orden) */
     void **mask, **cout_ptr, **cout_idx, **cin_ptr, **cin_idx;
     int direct;         /* 1: el apical de cada oculta recibe las ráfagas de la salida (YT[l]: U[L] x U[l]) */
+    float th_b, th_u, th_h, th_thr, ltd;   /* regla de las capas ocultas (ver la cabecera) */
 } Net;
 
 static inline uint64_t xs(uint64_t *s) {
@@ -136,6 +142,7 @@ int run(Net *N, const float *x, int label, int classes, int learn) {
     const int L = N->L;
     static int ev[MAXL][MAXN], ne[MAXL];
     static float isb[MAXL][MAXN];   /* tamaño de la ráfaga en [0, 1] (binaria: 0 o 1) */
+    static float isg[MAXL][MAXN];   /* señal de plasticidad g del evento (capas ocultas) */
     static float Iu[MAXN], Au[MAXN], xb[MAXL][MAXN];
     const float dm = expf(-1.0f / N->tau_m), dp = expf(-1.0f / N->tau_pre);
     const float da = expf(-1.0f / N->tau_a), de = expf(-1.0f / N->tau_e);
@@ -193,7 +200,7 @@ int run(Net *N, const float *x, int label, int classes, int learn) {
                     vm[i] = 0.f; N->refr[l][i] = (int)N->refr_ms; th[i] += N->thr_inc;
                     float h = (N->e_max > 0.f) ? 1.f - N->erate[l][i] / N->e_max : 1.f;
                     if (h < 0.f) h = 0.f;
-                    float p = 0.f;
+                    float p = 0.f, ua;
                     if (u[i] > 0.f) {
                         float z = u[i] - N->c - N->abias[l][i];
                         if (N->gnorm && l < L) {        /* ganancia apical normalizada */
@@ -201,6 +208,10 @@ int run(Net *N, const float *x, int label, int classes, int learn) {
                             z /= sqrtf(N->avar[l][i] + 1e-3f);
                         }
                         p = sigm(N->alpha * h * z + lpb);
+                        ua = z;
+                    } else {                             /* p = 0: el desvío, sin tocar avar */
+                        ua = u[i] - N->c - N->abias[l][i];
+                        if (N->gnorm && l < L) ua /= sqrtf(N->avar[l][i] + 1e-3f);
                     }
                     float b;
                     if (N->graded > 0) {             /* meseta graduada: K spikes extra a lo sumo */
@@ -208,6 +219,10 @@ int run(Net *N, const float *x, int label, int classes, int learn) {
                         b = (f + (ctr_unif(N, t, CTR_RAFAGA(l), i) < kp - f ? 1.f : 0.f)) / N->graded;
                     } else b = (p > 0.f && ctr_unif(N, t, CTR_RAFAGA(l), i) < p) ? 1.f : 0.f;
                     ev[l][ne[l]++] = i; isb[l][i] = b;
+                    if (l < L) {                         /* regla de las ocultas */
+                        const float zr = (N->e_max > 0.f) ? N->erate[l][i] / N->e_max : 0.f;
+                        isg[l][i] = N->th_b * (b - N->pb) + N->th_u * ua + N->th_h * (zr - N->th_thr) - N->ltd;
+                    }
                     N->cnt_e[l][i] += 1.f; N->cnt_b[l][i] += b;
                 }
             }
@@ -278,7 +293,8 @@ int run(Net *N, const float *x, int label, int classes, int learn) {
             const float *xp = xb[l - 1];
             for (int q = 0; q < ne[l]; q++) {
                 const int i = ev[l][q], v = i / ml;
-                const float d = N->eta[l] * (isb[l][i] - N->pb - N->lam) / ml;
+                const float g = (l < L) ? isg[l][i] : isb[l][i] - N->pb;
+                const float d = N->eta[l] * (g - N->lam) / ml;
                 for (int j = 0; j < Up; j++) WT[(size_t)j * U + v] += d * xp[j];
             }
             /* homeostasis: Vogels (PV) e intrínseca, hacia la tasa objetivo */

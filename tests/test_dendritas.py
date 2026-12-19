@@ -239,3 +239,59 @@ def test_direct_salida_al_apical():
     for _ in range(5):
         assert np.array_equal(a.step(x, 1), b.step(x, 1))
     assert np.array_equal(a.W[1], b.W[1]) and np.array_equal(a.u[1], b.u[1])
+
+
+_REGLA_BASE = dict(T=30, pb=0.3, alpha=1.0, eta=2e-3, eta_out=2e-3, lam=0.0)
+_REGLA_CASOS = {"denso": dict(), "relevo_pop": dict(direct=0, pop=2, noise=0.05, lam=0.05), "local": dict()}
+_REGLA_ESTADO = ("W", "S", "bias", "wpv", "abias", "avar", "cnt_e", "cnt_b", "erate", "u", "v", "thr", "xpre")
+
+
+def _regla_corrida(caso, extra):
+    rng = np.random.default_rng(7)
+    conn = None
+    if caso == "local":
+        mk = np.zeros((20, 14), bool)
+        for v in range(14):
+            mk[rng.choice(20, 8, replace=False), v] = True
+        conn = [mk, None, None, None]
+    net = DendriticNet([20, 14, 10, 8, 6], 3, Params(**dict(_REGLA_BASE, **_REGLA_CASOS[caso], **extra)),
+                       seed=5, conn=conn)
+    r = np.random.default_rng(1)
+    for k in range(12):
+        x = (r.random(20) * (r.random(20) > 0.3)).astype(np.float32)
+        net.step(x, int(r.integers(-1, 3)), learn=(k % 5 != 4))
+    out = {f"{k}_{l}": a for k in _REGLA_ESTADO for l, a in enumerate(getattr(net, k)) if a is not None and a.size}
+    out["rng"] = np.array(net._s.rng, np.uint64)
+    return out
+
+
+@pytest.mark.parametrize("caso", list(_REGLA_CASOS))
+def test_regla_ocultas_reducida_es_la_red_de_siempre(caso):
+    """Con th_b = 1 y th_u = th_h = ltd = 0, la regla de las ocultas reproduce bit a bit la red de
+    siempre (golden guardado con el núcleo anterior a la regla, tests/golden/dendritas_regla_base.npz),
+    con cualquier th_thr; y con los términos nuevos encendidos la red cambia."""
+    from pathlib import Path
+    g = np.load(Path(__file__).with_name("golden") / "dendritas_regla_base.npz")
+    out = _regla_corrida(caso, dict(th_b=1.0, th_u=0.0, th_h=0.0, ltd=0.0, th_thr=0.7))
+    claves = [k[len(caso) + 1:] for k in g.files if k.startswith(caso + "/")]
+    assert set(claves) == set(out)
+    for k in claves:
+        assert out[k].tobytes() == g[f"{caso}/{k}"].tobytes(), k
+    for extra in (dict(th_u=0.5), dict(th_h=-1.5, th_thr=0.3), dict(ltd=0.1), dict(th_b=1.1)):
+        otro = _regla_corrida(caso, extra)
+        assert otro["W_1"].tobytes() != g[f"{caso}/W_1"].tobytes(), extra
+
+
+def test_regla_ocultas_signo_de_cada_termino():
+    """ltd y el hebbiano con th_h < 0 y umbral 0 (z >= 0 en cada evento) deprimen los pesos de la
+    capa oculta respecto de la regla de ráfagas sola, en la misma presentación."""
+    x = np.full(20, 0.8, np.float32)
+    def dw(**kw):
+        net = DendriticNet([20, 12, 4], 2, Params(T=40, eta_ip=0.0, eta_pv=0.0, **kw), seed=2)
+        W0 = net.W[1].copy()
+        net.step(x, 1, learn=True)
+        assert net.cnt_e[1].sum() > 0
+        return float((net.W[1] - W0).sum())
+    base = dw()
+    assert dw(ltd=1.0) < base
+    assert dw(th_h=-2.0, th_thr=0.0) < base

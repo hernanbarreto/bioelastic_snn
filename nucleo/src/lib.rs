@@ -93,6 +93,14 @@ pub struct Net {
     /// 1: el apical de cada capa oculta recibe las ráfagas de la salida (Y[l]: U[L] x U[l]) en lugar
     /// de las de la capa l + 1 (retroalimentación directa).
     pub direct: c_int,
+    /// Regla de las capas ocultas, en cada evento: g = th_b (b - pb) + th_u u_a + th_h (z - th_thr)
+    /// - ltd, con u_a el desvío apical normalizado del evento y z = erate / e_max (tasa propia
+    /// antes del evento). Con th_b = 1 y th_u = th_h = ltd = 0 es la regla de ráfagas.
+    pub th_b: f32,
+    pub th_u: f32,
+    pub th_h: f32,
+    pub th_thr: f32,
+    pub ltd: f32,
 }
 
 /// Conectividad local de una capa.
@@ -138,6 +146,11 @@ pub struct Params {
     pub stp: bool,
     pub learn_from: usize,
     pub direct: bool,
+    pub th_b: f32,
+    pub th_u: f32,
+    pub th_h: f32,
+    pub th_thr: f32,
+    pub ltd: f32,
 }
 
 /// Estado de una capa: slices sobre los arrays de numpy (o vacíos donde el núcleo no los usa).
@@ -356,6 +369,8 @@ pub fn columna_rapida(m: &mut [f32], uu: usize, v: usize, x: &[f32], d: f32) {
 struct Scratch {
     ev: Vec<Vec<usize>>,
     isb: Vec<Vec<f32>>,
+    /// señal de plasticidad g de cada evento de las capas ocultas
+    isg: Vec<Vec<f32>>,
     xb: Vec<Vec<f32>>,
     iu: Vec<f32>,
     au: Vec<f32>,
@@ -397,12 +412,16 @@ pub fn run_layers<A: Azar>(ly: &mut [Layer], p: &Params, rng: &mut A, x: &[f32],
     let mut s = SCRATCH.with(|c| c.take());
     s.ev.resize_with(ll + 1, Vec::new);
     s.isb.resize_with(ll + 1, Vec::new);
+    s.isg.resize_with(ll + 1, Vec::new);
     s.xb.resize_with(ll + 1, Vec::new);
     for (l, y) in ly.iter().enumerate() {
         s.ev[l].reserve(y.n);
         if s.isb[l].len() < y.n {
             s.isb[l].resize(y.n, 0.0);
             s.xb[l].resize(y.n, 0.0);
+        }
+        if s.isg[l].len() < y.n {
+            s.isg[l].resize(y.n, 0.0);
         }
     }
     if s.iu.len() < maxu {
@@ -462,7 +481,7 @@ fn steps<A: Azar>(ly: &mut [Layer], p: &Params, rng: &mut A, x: &[f32], label: i
                 pv += e;
             }
             pv *= p.pv_gain / n as f32;
-            let (ev, isb) = (&mut s.ev[l], &mut s.isb[l][..n]);
+            let (ev, isb, isg) = (&mut s.ev[l], &mut s.isb[l][..n], &mut s.isg[l][..n]);
             ev.clear();
             let (thr, refr, bias, wpv) = (&mut y.thr[..n], &mut y.refr[..n], &y.bias[..n], &y.wpv[..n]);
             let (vm, um, er, abias, avar) = (&mut y.v[..n], &y.u[..n], &y.erate[..n], &y.abias[..n], &mut y.avar[..n]);
@@ -491,6 +510,7 @@ fn steps<A: Azar>(ly: &mut [Layer], p: &Params, rng: &mut A, x: &[f32], label: i
                         h = 0.0;
                     }
                     let mut pr = 0.0f32;
+                    let ua;
                     if um[i] > 0.0 {
                         let mut z = um[i] - p.c - abias[i];
                         if p.gnorm && l < ll {
@@ -498,6 +518,14 @@ fn steps<A: Azar>(ly: &mut [Layer], p: &Params, rng: &mut A, x: &[f32], label: i
                             z /= (avar[i] + 1e-3).sqrt();
                         }
                         pr = sigm(p.alpha * h * z + lpb);
+                        ua = z;
+                    } else {
+                        // p = 0: el desvío apical, sin tocar avar
+                        let mut z = um[i] - p.c - abias[i];
+                        if p.gnorm && l < ll {
+                            z /= (avar[i] + 1e-3).sqrt();
+                        }
+                        ua = z;
                     }
                     let b = if p.graded > 0 {
                         let kp = p.graded as f32 * pr;
@@ -510,6 +538,11 @@ fn steps<A: Azar>(ly: &mut [Layer], p: &Params, rng: &mut A, x: &[f32], label: i
                     };
                     ev.push(i);
                     isb[i] = b;
+                    if l < ll {
+                        // regla de las ocultas (mismo orden de operaciones que el C)
+                        let zr = if p.e_max > 0.0 { er[i] / p.e_max } else { 0.0 };
+                        isg[i] = p.th_b * (b - p.pb) + p.th_u * ua + p.th_h * (zr - p.th_thr) - p.ltd;
+                    }
                     ce[i] += 1.0;
                     cb[i] += b;
                 }
@@ -610,7 +643,8 @@ fn steps<A: Azar>(ly: &mut [Layer], p: &Params, rng: &mut A, x: &[f32], label: i
             for &i in &s.ev[l] {
                 let v = i / ml;
                 assert!(v < uu);
-                let d = y.eta * (s.isb[l][i] - p.pb - p.lam) / ml as f32;
+                let g = if l < ll { s.isg[l][i] } else { s.isb[l][i] - p.pb };
+                let d = y.eta * (g - p.lam) / ml as f32;
                 if !y.conn.cin_ptr.is_empty() {
                     // sólo las sinapsis existentes (mismo orden de j que la máscara)
                     let (a0, a1) = (y.conn.cin_ptr[v] as usize, y.conn.cin_ptr[v + 1] as usize);
@@ -812,6 +846,11 @@ unsafe fn run_con(net: *mut Net, x: *const f32, label: c_int, classes: c_int, le
         stp: nt.stp != 0,
         learn_from: nt.learn_from.max(0) as usize,
         direct: nt.direct != 0,
+        th_b: nt.th_b,
+        th_u: nt.th_u,
+        th_h: nt.th_h,
+        th_thr: nt.th_thr,
+        ltd: nt.ltd,
     };
     let xs = std::slice::from_raw_parts(x, nn[0] as usize);
     if contador {
@@ -856,7 +895,7 @@ pub unsafe extern "C" fn seed_xorshift(net: *mut Net, s: u64) {
 #[no_mangle]
 pub unsafe extern "C" fn nucleo_layout(out: *mut u64, cap: c_int) -> c_int {
     use std::mem::offset_of;
-    let v: [usize; 62] = [
+    let v: [usize; 67] = [
         std::mem::size_of::<Net>(),
         offset_of!(Net, l), offset_of!(Net, t), offset_of!(Net, n), offset_of!(Net, m),
         offset_of!(Net, wt), offset_of!(Net, yt), offset_of!(Net, st), offset_of!(Net, bias),
@@ -873,7 +912,9 @@ pub unsafe extern "C" fn nucleo_layout(out: *mut u64, cap: c_int) -> c_int {
         offset_of!(Net, noise), offset_of!(Net, graded), offset_of!(Net, gnorm),
         offset_of!(Net, eta_v), offset_of!(Net, avar), offset_of!(Net, stp), offset_of!(Net, learn_from),
         offset_of!(Net, rng), offset_of!(Net, mask), offset_of!(Net, cout_ptr), offset_of!(Net, cout_idx),
-        offset_of!(Net, cin_ptr), offset_of!(Net, cin_idx), offset_of!(Net, direct), 0,
+        offset_of!(Net, cin_ptr), offset_of!(Net, cin_idx), offset_of!(Net, direct),
+        offset_of!(Net, th_b), offset_of!(Net, th_u), offset_of!(Net, th_h), offset_of!(Net, th_thr),
+        offset_of!(Net, ltd), 0,
     ];
     let k = v.len() - 1;
     for (i, &x) in v[..k].iter().enumerate().take(cap.max(0) as usize) {

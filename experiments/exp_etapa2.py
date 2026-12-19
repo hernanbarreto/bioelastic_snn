@@ -173,7 +173,8 @@ def main():
     if a.etapa3:
         for d in (int(v) for v in a.etapa3.split(",")):
             for m in a.models.split(","):
-                k_ = dict(E3_BASE, **kw)          # default vigente (H3d); las corridas de H3c quedan en caché
+                # default vigente (H3d); las corridas de H3c quedan en caché. evo=k: regla evolutiva (e3_evo)
+                k_ = dict(T=100, **kw) if "evo" in kw else dict(E3_BASE, **kw)
                 t_ = "_".join(f"{k}{v}" for k, v in sorted(k_.items())) + ("_v2" if a.vistas == 2 else "")
                 t_ += f"_n{a.n_img}" if a.n_img != 10_000 else ""
                 for s in seeds:
@@ -452,6 +453,21 @@ E3_HIST = dict(direct=0)          # H3d y antes: relevo capa por capa (fuera del
 E3_H3C = dict(E3_BASE, plin=1, pb=0.5, alpha=0.25)         # H3c (plin borrado del núcleo al fallar: sólo nombra la caché)
 
 
+def e3_evo(k):
+    """Regla de la búsqueda evolutiva traducida al núcleo de spikes (criterios_etapa3_evo_spikes.json):
+    el genoma elegido en veredicto_evo_reevaluacion.json, con eta relativo al default de cada modelo
+    (eta_spk = 5e-4 x 10^(log10_eta + 2)). k es el punto de la grilla de calibración: 1 traducción;
+    2 eta del default de spikes; 3 pb del default de spikes; 4 ambos."""
+    import json
+    from exp_dendritas import OUT
+    v = json.loads((OUT / "veredicto_evo_reevaluacion.json").read_text())
+    g = next(f for f in v["filas"] if f["id"] == v["elegida"])["genoma"]
+    eta = 5e-4 * 10 ** (g["log10_eta"] + 2) if k in (1, 3) else 5e-4
+    pb = g["pb"] if k in (1, 2) else 0.3
+    return dict(th_b=g["th_b"], th_u=g["th_u"], th_h=g["th_h"], th_thr=g["th_thr"], ltd=g["lam"],
+                alpha=g["alpha"], pb=pb, eta=eta, eta_out=eta, T=100)
+
+
 def local_masks(depth, wide=False):
     """Máscaras de la red local de 3 capas de la etapa 3 (las mismas capas que LOCAL_SPECS de
     exp_dendritas4: 784, 576 y 256 neuronas), en el orden posición x canal de grid_layer.
@@ -552,6 +568,9 @@ def etapa3_run(model, depth, seed, kw, n_img=10_000, passes=10, views=1, solo_en
     X, y, Xva, yva = load4("cifar_gris")
     masks = local_masks(depth, wide=(model == "wide"))
     sizes = [1024] + [m.shape[1] for m in masks] + [100]
+    evo = int(kw["evo"]) if "evo" in kw else 0
+    if evo:
+        kw = dict(e3_evo(evo), **{k: v for k, v in kw.items() if k not in ("evo", "T")})
     net = DendriticNet(sizes, 10, Params(**dict(E3_HIST, **kw)), seed=seed, reservoir=(model in ("res", "wide")),
                        conn=masks + [None])
     rng = np.random.default_rng(seed)
@@ -571,7 +590,7 @@ def etapa3_run(model, depth, seed, kw, n_img=10_000, passes=10, views=1, solo_en
             k += 1
     t_train = time.time() - t0
     if views == 2:                       # estado al final del aprendizaje, para el diagnóstico hacia adelante
-        guardar_estado(net, PESOS / f"e3d_{model}_d{depth}{'_dir' if kw.get('direct') else ''}_s{seed}.npz")
+        guardar_estado(net, PESOS / f"e3d_{model}_d{depth}{'_dir' if kw.get('direct') else ''}{f'_evo{evo}' if evo else ''}_s{seed}.npz")
     if solo_entrenar:
         return None
     credito = credit_signal(net, Xva[:300].reshape(300, -1), yva[:300])
@@ -586,7 +605,7 @@ def etapa3_run(model, depth, seed, kw, n_img=10_000, passes=10, views=1, solo_en
         o, z, s_ = codes(x)
         preds.append(int(np.argmax(o + 1e-3 * np.random.default_rng(j).random(10)))); sp.append(s_); Zv.append(z)
     Zva = [np.array(z) for z in zip(*Zv)]
-    return dict(model=model, depth=depth, seed=seed, kw=kw, n_img=n_img, passes=passes,
+    return dict(model=model, depth=depth, seed=seed, kw=kw, evo=evo, n_img=n_img, passes=passes,
                 neurons=sizes[1:-1], synapses=[int(m.sum()) for m in masks],
                 probe=[ridge_dense(a, y[tr], b, yva) for a, b in zip(Ztr, Zva)],
                 credito=credito, ruido_rafagas=ruido, views=views, val_acc=float(np.mean(np.array(preds) == yva)),
@@ -851,5 +870,27 @@ def calib_lateral_resumen():
     return out
 
 
+def evo_control_default(seed=100):
+    """Control de la calibración de criterios_etapa3_evo_spikes.json: el default (con direct) en el
+    flujo de calibración, re-corrido con el núcleo que tiene la regla nueva, tiene que dar los mismos
+    números guardados antes (e3spk_spk_d3_*direct1.0*_v2_n2000)."""
+    import json
+    from exp_dendritas import OUT
+    t = "_".join(f"{k}{v}" for k, v in sorted(dict(E3_BASE, direct=1.0).items())) + "_v2_n2000"
+    ref = json.loads((OUT / f"e3spk_spk_d3_{t}_s{seed}.json").read_text())
+    r = etapa3_run("spk", 3, seed, dict(E3_BASE, direct=1.0), n_img=2000, views=2)
+    r = json.loads(json.dumps(r))
+    claves = [k for k in ref if k not in ("seconds", "kw")]
+    distintas = [k for k in claves if r.get(k) != ref[k]]
+    out = dict(semilla=seed, archivo=f"e3spk_spk_d3_{t}_s{seed}.json", claves=claves, distintas=distintas,
+               iguales=not distintas, sonda=r["probe"])
+    (OUT / f"control_evo_default_s{seed}.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    print(json.dumps(out), flush=True)
+    return out
+
+
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:2] == ["--control_evo"]:
+        evo_control_default(int(sys.argv[2]) if len(sys.argv) > 2 else 100)
+    else:
+        main()
