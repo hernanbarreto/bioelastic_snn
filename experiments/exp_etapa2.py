@@ -465,7 +465,7 @@ def e3_evo(k):
     from exp_dendritas import OUT
     v = json.loads((OUT / "veredicto_evo_reevaluacion.json").read_text())
     g = next(f for f in v["filas"] if f["id"] == v["elegida"])["genoma"]
-    j = (k - 1) % 4 + 1
+    j = (k - 1) % 4 + 1 if k <= 8 else 1
     eta = 5e-4 * 10 ** (g["log10_eta"] + 2) if j in (1, 3) else 5e-4
     pb = g["pb"] if j in (1, 2) else 0.3
     d = dict(th_b=g["th_b"], th_u=g["th_u"], th_h=g["th_h"], th_thr=g["th_thr"], ltd=g["lam"],
