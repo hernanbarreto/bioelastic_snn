@@ -1,0 +1,176 @@
+{
+ "regla": "las 5 mejores y el default con las semillas 300 a 302. Pasa a spikes la mejor si supera al default en aptitud en las 3 semillas y su brecha 3 - 1 capa media es > 0.",
+ "lectura_de_la_regla": "'la mejor' = mayor aptitud media en la reevaluación (semillas 300 a 302), no la mejor de la búsqueda (semilla 200)",
+ "filas": [
+  {
+   "id": 0,
+   "default": true,
+   "aptitud": [
+    2.2249999999999908,
+    0.774999999999995,
+    1.2749999999999986
+   ],
+   "aptitud_media": 1.4249999999999947,
+   "brecha_3_1": [
+    -1.5500000000000043,
+    -2.75,
+    -2.325000000000003
+   ],
+   "brecha_media": -2.2083333333333357,
+   "supera_default_3_de_3": false,
+   "genoma": {
+    "th_b": 1.0,
+    "th_u": 0.0,
+    "th_h": 0.0,
+    "th_thr": 0.12,
+    "lam": 0.0,
+    "pb": 0.3,
+    "alpha": 1.0,
+    "log10_eta": -2.0
+   }
+  },
+  {
+   "id": 1,
+   "default": false,
+   "aptitud": [
+    5.099999999999994,
+    4.11249999999999,
+    4.175000000000004
+   ],
+   "aptitud_media": 4.462499999999996,
+   "brecha_3_1": [
+    0.07499999999999574,
+    -0.6500000000000057,
+    -0.6499999999999986
+   ],
+   "brecha_media": -0.40833333333333616,
+   "supera_default_3_de_3": true,
+   "genoma": {
+    "th_b": 0.07440359353067633,
+    "th_u": 0.6404340079755979,
+    "th_h": -0.6345855906341653,
+    "th_thr": 0.5023707412111552,
+    "lam": 0.1473503093446679,
+    "pb": 0.21553166736616697,
+    "alpha": 1.3321802484093366,
+    "log10_eta": -1.9820599623382016
+   }
+  },
+  {
+   "id": 2,
+   "default": false,
+   "aptitud": [
+    4.462499999999988,
+    4.674999999999997,
+    4.274999999999999
+   ],
+   "aptitud_media": 4.470833333333328,
+   "brecha_3_1": [
+    -0.6250000000000071,
+    -0.4750000000000014,
+    -0.6750000000000043
+   ],
+   "brecha_media": -0.5916666666666709,
+   "supera_default_3_de_3": true,
+   "genoma": {
+    "th_b": 0.25780727161804673,
+    "th_u": 0.7023264573350632,
+    "th_h": -0.65780887763424,
+    "th_thr": 0.4639339646183908,
+    "lam": 0.1505594020341151,
+    "pb": 0.23083503435068362,
+    "alpha": 1.3713671988926233,
+    "log10_eta": -2.139065488838351
+   }
+  },
+  {
+   "id": 3,
+   "default": false,
+   "aptitud": [
+    3.762500000000003,
+    4.487499999999997,
+    4.925000000000001
+   ],
+   "aptitud_media": 4.391666666666667,
+   "brecha_3_1": [
+    -0.5749999999999957,
+    -0.25,
+    0.14999999999999858
+   ],
+   "brecha_media": -0.22499999999999906,
+   "supera_default_3_de_3": true,
+   "genoma": {
+    "th_b": 0.5090863590571443,
+    "th_u": 0.5753566916691935,
+    "th_h": -0.6652586168374384,
+    "th_thr": 0.47377039063163773,
+    "lam": 0.10585577084955791,
+    "pb": 0.24605336598216754,
+    "alpha": 1.6500615909837113,
+    "log10_eta": -2.181194590531873
+   }
+  },
+  {
+   "id": 4,
+   "default": false,
+   "aptitud": [
+    4.6874999999999964,
+    4.475000000000001,
+    4.300000000000015
+   ],
+   "aptitud_media": 4.487500000000004,
+   "brecha_3_1": [
+    0.8999999999999986,
+    0.7000000000000028,
+    0.6250000000000071
+   ],
+   "brecha_media": 0.7416666666666695,
+   "supera_default_3_de_3": true,
+   "genoma": {
+    "th_b": 1.1112309837479617,
+    "th_u": 0.44159390470355586,
+    "th_h": -1.5812865817326203,
+    "th_thr": 0.32212846937901396,
+    "lam": 0.12495493001866964,
+    "pb": 0.19936864984722577,
+    "alpha": 1.5667953958997494,
+    "log10_eta": -2.2625275699342637
+   }
+  },
+  {
+   "id": 5,
+   "default": false,
+   "aptitud": [
+    1.574999999999978,
+    2.512500000000003,
+    1.75
+   ],
+   "aptitud_media": 1.9458333333333269,
+   "brecha_3_1": [
+    -1.2500000000000142,
+    -0.6999999999999957,
+    -1.3250000000000028
+   ],
+   "brecha_media": -1.091666666666671,
+   "supera_default_3_de_3": false,
+   "genoma": {
+    "th_b": 0.3725760506785708,
+    "th_u": 0.36651629337530534,
+    "th_h": -1.0809936392645212,
+    "th_thr": 0.33451436906265053,
+    "lam": 0.028590244520303135,
+    "pb": 0.3698566523435363,
+    "alpha": 1.5340320501926321,
+    "log10_eta": -1.8409999986242527
+   }
+  }
+ ],
+ "elegida": 4,
+ "pasa": true,
+ "observaciones": [
+  "Las aptitudes medias de las candidatas 1 a 4 están dentro de 0.03 (4.46 a 4.49): la elección entre ellas es frágil.",
+  "La mejor de la búsqueda (candidata 1) supera al default en las 3 semillas pero su brecha 3-1 media es -0.41: con la otra lectura de la regla no pasaría.",
+  "La elegida conserva el término de ráfaga (th_b 1.11) y suma el apical directo (th_u 0.44) y un hebbiano negativo con umbral (th_h -1.58, th_thr 0.32).",
+  "Parte de su brecha positiva viene de una red de 1 capa peor que el default (MNIST 88.3-89.0 contra 92.5-92.8); el criterio de éxito en spikes compara en valor absoluto la capa 3 contra el default con 3 capas, lo que controla ese efecto."
+ ]
+}
