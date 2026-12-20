@@ -1,0 +1,552 @@
+{
+ "experimento": "comparación externa 1: aprendizaje continuo online en bancos públicos de una sola pasada",
+ "fecha_preinscripcion": "2026-12-20",
+ "commit_base": "9fc248f",
+ "principio": "README 2.5, principio de prioridad: mejor aprendizaje, después más rápido, después menos energía. Es una medición: no se agrega ningún mecanismo a la red",
+ "red_del_proyecto": {
+  "nombre": "h3c",
+  "definicion": "la mejor configuración vigente: red en tasas de dos compartimentos con la regla de ráfagas en valor esperado, punto de trabajo simétrico pb 0.5 y meseta lineal sin recorte, amp 0.125 (H3c), tal como está en experiments/exp_conjunciones.RateSym y en el cerebro en tasas de 492430a (_RedH3c). Unidades sigmoides de ganancia 4 y umbral 2 (rate.RateNet); enseñanza local en el apical de salida con el objetivo 1 de la clase; el apical de cada capa oculta recibe la ráfaga de la capa de arriba por pesos fijos al azar Y; sin homeostasis (la red en tasas no la tiene); sin cabeza por tarea, sin memoria de ejemplos, sin señal de cambio de tarea",
+  "lote": "el lote del protocolo suma la regla local de cada muestra: W += eta media_lote(d e^T). La variante h3c_b1 aprende muestra por muestra (pmnist_agem y smnist_mir)",
+  "equivalencia": "con lote 1 el paso es idéntico a RateSym.step (test)"
+ },
+ "semillas_piloto": [
+  100,
+  101
+ ],
+ "semillas_medicion": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "semillas_detalle": "semilla s: datos con default_rng(1 000 003 (s + 1) + len(banco)) (permutaciones, orden de presentación y subconjuntos); red con la semilla 20 000 + s. La calibración usa solo las semillas piloto",
+ "bancos": {
+  "pmnist_agem": {
+   "fuente": "Chaudhry, Ranzato, Rohrbach y Elhoseiny 2019, Efficient Lifelong Learning with A-GEM, ICLR 2019, https://arxiv.org/abs/1812.00420; tabla 4 (5 corridas) y tabla 1",
+   "protocolo": {
+    "lote": 10,
+    "ocultas": [
+     256,
+     256
+    ],
+    "ventana": 1000,
+    "criterio": 0.9,
+    "tareas": 20,
+    "tareas_calibracion": "las 3 primeras de cada corriente piloto (en la publicación, las 3 primeras para la validación cruzada)",
+    "tareas_medidas": "las 17 restantes (tareas 4 a 20)",
+    "imagenes_por_tarea": 60000,
+    "pasadas": 1,
+    "red": "784-256-256-10",
+    "cabeza": "única, 10 clases",
+    "permutaciones": "al azar en todas las tareas",
+    "entrada": "píxeles en [0, 1]",
+    "lca": "LCA_10 de A-GEM: media de Z_b, b = 0..10, con Z_b el acierto de test de la tarea k después de su lote b, promediado sobre las tareas"
+   },
+   "grillas": {
+    "h3c": {
+     "eta": [
+      0.01,
+      0.03,
+      0.1,
+      0.3,
+      1.0
+     ]
+    },
+    "h3c_b1": {
+     "eta": [
+      0.003,
+      0.01,
+      0.03,
+      0.1
+     ]
+    },
+    "res": {
+     "eta": [
+      0.01,
+      0.03,
+      0.1,
+      0.3,
+      1.0
+     ]
+    },
+    "fa": {
+     "eta": [
+      0.01,
+      0.03,
+      0.1,
+      0.3,
+      1.0
+     ]
+    },
+    "dfa": {
+     "eta": [
+      0.01,
+      0.03,
+      0.1,
+      0.3,
+      1.0
+     ]
+    },
+    "bp": {
+     "eta": [
+      0.01,
+      0.03,
+      0.1,
+      0.3,
+      1.0
+     ]
+    },
+    "van": {
+     "lr": [
+      0.001,
+      0.003,
+      0.01,
+      0.03,
+      0.1,
+      0.3
+     ]
+    },
+    "ewc": {
+     "lr": [
+      0.03,
+      0.1
+     ],
+     "lam": [
+      1,
+      10,
+      100,
+      1000,
+      10000
+     ]
+    },
+    "si": {
+     "lr": [
+      0.03,
+      0.1
+     ],
+     "c": [
+      0.01,
+      0.1,
+      1,
+      10
+     ]
+    }
+   },
+   "publicado": {
+    "VAN (SGD sin protección)": {
+     "A": 47.9,
+     "de": 1.32,
+     "F": 0.51,
+     "LCA10": 0.26,
+     "bioplausible": false
+    },
+    "EWC": {
+     "A": 68.3,
+     "de": 0.69,
+     "F": 0.29,
+     "LCA10": 0.27,
+     "bioplausible": false,
+     "nota": "consolidación inspirada en la sinapsis; gradiente global"
+    },
+    "MAS": {
+     "A": 69.6,
+     "de": 0.93,
+     "F": 0.27,
+     "LCA10": 0.29,
+     "bioplausible": false
+    },
+    "RWALK": {
+     "A": 85.7,
+     "de": 0.56,
+     "F": 0.08,
+     "LCA10": 0.31,
+     "bioplausible": false
+    },
+    "PI (inteligencia sináptica)": {
+     "A": null,
+     "nota": "la publicación informa infinito: no entrenó con los hiperparámetros de la validación cruzada"
+    },
+    "GEM (memoria episódica)": {
+     "A": 89.5,
+     "de": 0.48,
+     "F": 0.06,
+     "LCA10": 0.23,
+     "bioplausible": false
+    },
+    "A-GEM (memoria episódica)": {
+     "A": 89.1,
+     "de": 0.14,
+     "F": 0.06,
+     "LCA10": 0.29,
+     "bioplausible": false
+    },
+    "PROG-NN (columnas nuevas por tarea)": {
+     "A": 93.5,
+     "de": 0.07,
+     "F": 0.0,
+     "LCA10": 0.19,
+     "bioplausible": false
+    },
+    "MULTI-TASK (todas las tareas juntas)": {
+     "A": 95.3,
+     "bioplausible": false,
+     "nota": "techo, no continual"
+    }
+   },
+   "validacion": {
+    "fila": "VAN (SGD sin protección)",
+    "A": 47.9
+   }
+  },
+  "pmnist_hlop": {
+   "fuente": "Xiao, Meng, Zhang, He y Lin 2024, Hebbian Learning based Orthogonal Projection for Continual Learning of Spiking Neural Networks, ICLR 2024, https://arxiv.org/abs/2402.11984; tabla 2 y apéndice E (una semilla, 2022, sin desvío)",
+   "protocolo": {
+    "lote": 64,
+    "ocultas": [
+     800,
+     800
+    ],
+    "ventana": 1000,
+    "criterio": 0.9,
+    "tareas": 10,
+    "tareas_calibracion": "las 3 primeras de cada corriente piloto (la publicación no fija tareas de calibración)",
+    "tareas_medidas": "las 10",
+    "imagenes_por_tarea": 60000,
+    "pasadas": 1,
+    "red": "784-800-800-10",
+    "cabeza": "única, 10 clases (dominio incremental)",
+    "tasa_publicada": "SGD, tasa 0.1 para todos los métodos (multitarea: lote 8, tasa 0.01)",
+    "entrada": "píxeles en [0, 1]",
+    "lca": "no se mide"
+   },
+   "grillas": {
+    "h3c": {
+     "eta": [
+      0.03,
+      0.1,
+      0.3,
+      1.0
+     ]
+    },
+    "res": {
+     "eta": [
+      0.03,
+      0.1,
+      0.3,
+      1.0
+     ]
+    },
+    "fa": {
+     "eta": [
+      0.03,
+      0.1,
+      0.3,
+      1.0
+     ]
+    },
+    "dfa": {
+     "eta": [
+      0.03,
+      0.1,
+      0.3,
+      1.0
+     ]
+    },
+    "bp": {
+     "eta": [
+      0.03,
+      0.1,
+      0.3,
+      1.0
+     ]
+    },
+    "van": {
+     "lr": [
+      0.1
+     ]
+    },
+    "ewc": {
+     "lr": [
+      0.1
+     ],
+     "lam": [
+      10,
+      100,
+      1000,
+      10000
+     ]
+    },
+    "si": {
+     "lr": [
+      0.1
+     ],
+     "c": [
+      0.1,
+      1,
+      10
+     ]
+    }
+   },
+   "publicado": {
+    "Baseline (SNN, DSR, sin protección)": {
+     "A": 70.61,
+     "BWT": -28.88,
+     "bioplausible": false
+    },
+    "MR (repaso de memoria)": {
+     "A": 92.53,
+     "BWT": -4.73,
+     "bioplausible": false
+    },
+    "EWC (SNN)": {
+     "A": 91.45,
+     "BWT": -3.2,
+     "bioplausible": false
+    },
+    "GPM (proyección de gradiente)": {
+     "A": 94.8,
+     "BWT": -1.62,
+     "bioplausible": false
+    },
+    "HLOP (SNN, proyección por plasticidad hebbiana lateral)": {
+     "A": 95.15,
+     "BWT": -1.3,
+     "bioplausible": "en parte: la proyección es hebbiana y local; el entrenamiento hacia adelante es DSR, del tipo del gradiente"
+    },
+    "Multitask": {
+     "A": 96.15,
+     "bioplausible": false,
+     "nota": "techo, no continual"
+    }
+   },
+   "validacion": null,
+   "nota_validacion": "las filas publicadas son redes de spikes entrenadas con DSR, no el perceptrón ReLU de van; la diferencia van - Baseline se informa sin exigir reproducción"
+  },
+  "smnist_mir": {
+   "fuente": "Aljundi, Caccia, Belilovsky, Caccia, Lin, Charlin y Tuytelaars 2019, Online Continual Learning with Maximally Interfered Retrieval, NeurIPS 2019, https://arxiv.org/abs/1908.04742; tabla 1",
+   "protocolo": {
+    "lote": 10,
+    "ocultas": [
+     400,
+     400
+    ],
+    "ventana": 100,
+    "criterio": 0.9,
+    "tareas": 5,
+    "pares": "0-1, 2-3, 4-5, 6-7, 8-9",
+    "tareas_calibracion": "las 5 de las corrientes piloto",
+    "tareas_medidas": "las 5",
+    "imagenes_por_tarea": 1000,
+    "pasadas": 1,
+    "red": "784-400-400-10",
+    "cabeza": "única, 10 clases (clase incremental)",
+    "memoria_publicada": "ER y ER-MIR guardan 50 ejemplos por clase; la red del proyecto y los locales no guardan ejemplos",
+    "entrada": "píxeles en [0, 1]",
+    "lca": "LCA_10 con lotes de 10"
+   },
+   "grillas": {
+    "h3c": {
+     "eta": [
+      0.01,
+      0.03,
+      0.1,
+      0.3,
+      1.0
+     ]
+    },
+    "h3c_b1": {
+     "eta": [
+      0.003,
+      0.01,
+      0.03,
+      0.1,
+      0.3
+     ]
+    },
+    "res": {
+     "eta": [
+      0.01,
+      0.03,
+      0.1,
+      0.3,
+      1.0
+     ]
+    },
+    "fa": {
+     "eta": [
+      0.01,
+      0.03,
+      0.1,
+      0.3,
+      1.0
+     ]
+    },
+    "dfa": {
+     "eta": [
+      0.01,
+      0.03,
+      0.1,
+      0.3,
+      1.0
+     ]
+    },
+    "bp": {
+     "eta": [
+      0.01,
+      0.03,
+      0.1,
+      0.3,
+      1.0
+     ]
+    },
+    "van": {
+     "lr": [
+      0.001,
+      0.003,
+      0.01,
+      0.03,
+      0.1,
+      0.3
+     ]
+    },
+    "ewc": {
+     "lr": [
+      0.01,
+      0.03,
+      0.1
+     ],
+     "lam": [
+      1,
+      10,
+      100,
+      1000,
+      10000
+     ]
+    },
+    "si": {
+     "lr": [
+      0.01,
+      0.03,
+      0.1
+     ],
+     "c": [
+      0.01,
+      0.1,
+      1,
+      10
+     ]
+    },
+    "h3c_iid": {
+     "eta": [
+      0.01,
+      0.03,
+      0.1,
+      0.3,
+      1.0
+     ]
+    },
+    "van_iid": {
+     "lr": [
+      0.001,
+      0.003,
+      0.01,
+      0.03,
+      0.1,
+      0.3
+     ]
+    }
+   },
+   "publicado": {
+    "fine-tuning (sin protección)": {
+     "A": 19.0,
+     "de": 0.2,
+     "F_pct": 97.8,
+     "bioplausible": false
+    },
+    "iid online (una pasada barajada)": {
+     "A": 86.8,
+     "de": 1.1,
+     "bioplausible": false,
+     "nota": "techo de una pasada sin cambio de distribución"
+    },
+    "iid offline (varias pasadas)": {
+     "A": 92.3,
+     "de": 0.5,
+     "bioplausible": false
+    },
+    "GEN (repaso generativo)": {
+     "A": 79.3,
+     "de": 0.6,
+     "F_pct": 19.5,
+     "bioplausible": false
+    },
+    "GEN-MIR": {
+     "A": 82.1,
+     "de": 0.3,
+     "F_pct": 17.0,
+     "bioplausible": false
+    },
+    "GEM": {
+     "A": 86.3,
+     "de": 1.4,
+     "F_pct": 11.2,
+     "bioplausible": false
+    },
+    "ER (repaso, 50 por clase)": {
+     "A": 82.1,
+     "de": 1.5,
+     "F_pct": 15.0,
+     "bioplausible": false
+    },
+    "ER-MIR (50 por clase)": {
+     "A": 87.6,
+     "de": 0.7,
+     "F_pct": 7.0,
+     "bioplausible": false
+    }
+   },
+   "validacion": {
+    "fila": "fine-tuning (sin protección)",
+    "A": 19.0
+   }
+  }
+ },
+ "aprendices": {
+  "h3c": "la red del proyecto (arriba)",
+  "h3c_b1": "la misma, muestra por muestra (pmnist_agem y smnist_mir)",
+  "res": "reservorio del mismo tamaño: h3c con las ocultas fijas al azar; solo aprende la salida con la regla h3c",
+  "fa": "alineamiento de feedback (Lillicrap et al. 2016) en la misma red en tasas, error cuadrático con la derivada local, Y fijo al azar capa a capa",
+  "dfa": "alineamiento directo (Nøkland 2016) en la misma red en tasas: d_l = (B_l d_L) f'(e_l), B_l fijo al azar con desvío 1/sqrt(n_l)",
+  "bp": "retropropagación online en la misma red en tasas (error cuadrático); referencia no bioplausible",
+  "van": "perceptrón ReLU con softmax y entropía cruzada, SGD sobre la media del lote, inicialización uniforme ±1/sqrt(n_entrada); el modelo de las publicaciones; referencia no bioplausible y validación del banco",
+  "ewc": "van + consolidación elástica (Kirkpatrick et al. 2017) con una penalidad por tarea cerrada, lam/2 sum_t F_t (theta - theta*_t)^2; F_t es la Fisher empírica diagonal (gradiente por muestra al cuadrado, etiqueta verdadera) acumulada durante la única pasada de la tarea t. Usa los límites de tarea",
+  "si": "van + inteligencia sináptica (Zenke, Poole y Ganguli 2017): c sum Omega (theta - theta*)^2; omega acumula -g dtheta con el gradiente sin regularizar; Omega += omega / (Delta^2 + xi) al cerrar cada tarea; xi 0.1 en los permutados y 1e-3 en el dividido, los del artículo. Usa los límites de tarea",
+  "h3c_iid, van_iid": "solo smnist_mir: las mismas 5 000 imágenes barajadas en una pasada (el «iid online» de MIR); separa lo que se pierde por olvido de lo que no se aprende en una pasada"
+ },
+ "calibracion": "cada aprendiz en cada banco con su grilla, en las semillas piloto 100 y 101 y en la fase de calibración del banco; se elige el mayor A medio; empate dentro de 0.005, menos muestras medias hasta el criterio; después, menos spikes por inferencia; después, el primero de la grilla. Los hiperparámetros elegidos se commitean en results/externo/hiperparametros_1.json antes de medir",
+ "medidas": {
+  "A": "acierto medio de test al final, sobre las tareas medidas (A_T de A-GEM, ACC de HLOP, acierto de MIR)",
+  "F": "olvido de A-GEM: media sobre j < K de max_{l<K} a_{l,j} - a_{K,j} (fracción; MIR lo da en %)",
+  "BWT": "transferencia hacia atrás de HLOP y GEM: media sobre j < K de a_{K,j} - a_{j,j}",
+  "A_diag": "acierto de test de cada tarea justo después de aprenderla, promediado: lo que aprende en una pasada, sin el olvido",
+  "en_linea": "acierto en línea durante el flujo: fracción de imágenes de entrenamiento bien clasificadas antes de aprender de ellas, sobre todo el flujo medido",
+  "muestras_hasta_el_criterio": "por tarea, imágenes hasta el final de la primera ventana de acierto en línea >= criterio (ventanas consecutivas de 1 000 en los permutados y de 100 en el dividido; criterio 0.9); la tarea que no llega cuenta una ventana después de su final; se promedia sobre las tareas",
+  "LCA10": "área bajo la curva de aprendizaje de A-GEM (pmnist_agem y smnist_mir)",
+  "spikes_por_inferencia": "redes en tasas: 25 spikes esperados por unidad oculta o de salida con tasa 1 (10 eventos y 3 pb de ráfaga con pb 0.5, el conteo del banco de conjunciones), promediados sobre el test de todas las tareas al final. El perceptrón ReLU no tiene conteo de spikes"
+ },
+ "comparaciones": {
+  "contra_locales": "diferencias pareadas por semilla h3c - X, IC 95 % t con 9 grados de libertad, en A, F, en_linea, muestras y spikes",
+  "contra_publicado": "IC 95 % t de A de h3c contra la media publicada: por encima, por debajo o dentro del IC. Las cifras publicadas son de otras implementaciones y no tienen pareo por semilla",
+  "orden_de_prioridad": "nivel 1, mejor aprendizaje: A; nivel 2, más rápido: muestras hasta el criterio; nivel 3, menos energía: spikes por inferencia (solo entre redes en tasas). Cada nivel decide solo si el anterior empata (IC 95 % incluye 0)"
+ },
+ "validacion_tolerancia_puntos": 5,
+ "validacion_regla": "el banco se considera validado si el A medio de van queda a 5 puntos o menos de la cifra publicada del mismo modelo sin protección (VAN en pmnist_agem, fine-tuning en smnist_mir). Si no, la comparación con lo publicado se informa con esa reserva",
+ "presupuesto": "hasta 12 h de CPU; un proceso a la vez con nice 15 y OMP_NUM_THREADS=1",
+ "desvios": []
+}
