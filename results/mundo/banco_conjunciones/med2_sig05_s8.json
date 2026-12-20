@@ -1,0 +1,32 @@
+{
+ "aprendiz": "sig05",
+ "semilla": 8,
+ "eta": 0.3,
+ "ventanas": [
+  0.4158,
+  0.5838,
+  0.6333,
+  0.7025,
+  0.6962,
+  0.7083,
+  0.7229,
+  0.68,
+  0.7,
+  0.7233,
+  0.7504,
+  0.7508,
+  0.7512,
+  0.7525,
+  0.7304,
+  0.7421,
+  0.7483,
+  0.7533,
+  0.7512,
+  0.7625
+ ],
+ "acierto_final": 0.756875,
+ "presentaciones_hasta_0.9": null,
+ "spikes_por_presentacion": null,
+ "spikes_por_inferencia": null,
+ "cpu_s": 3.601233145000009
+}

@@ -1,0 +1,32 @@
+{
+ "aprendiz": "fixed",
+ "semilla": 6,
+ "eta": 0.03,
+ "ventanas": [
+  0.3042,
+  0.4354,
+  0.5642,
+  0.5983,
+  0.6129,
+  0.6442,
+  0.6654,
+  0.6796,
+  0.69,
+  0.6771,
+  0.675,
+  0.6842,
+  0.6662,
+  0.67,
+  0.6762,
+  0.6708,
+  0.6642,
+  0.6858,
+  0.6912,
+  0.6992
+ ],
+ "acierto_final": 0.6952083333333334,
+ "presentaciones_hasta_0.9": null,
+ "spikes_por_presentacion": null,
+ "spikes_por_inferencia": null,
+ "cpu_s": 2.7795428840000085
+}
