@@ -303,7 +303,7 @@ def no_peor(cmp_: dict) -> bool:
 
 def veredicto(prefijo=PREFIJO):
     crit = json.loads(CRITERIOS.read_text())
-    semillas = crit["semillas_medicion"]
+    semillas = crit.get("semillas_medicion") or crit["semillas"]["medicion"]
     R = {c: [_hecho(f"{prefijo}_{c}_s{s}") for s in semillas] for c in MEDIDAS}
     faltan = {c: sum(r is None for r in v) for c, v in R.items() if any(r is None for r in v)}
     if faltan:
