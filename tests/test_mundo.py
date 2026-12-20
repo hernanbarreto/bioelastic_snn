@@ -629,7 +629,7 @@ def test_mutacion_logaritmica_de_la_plasticidad_es_neutra_en_log():
 
 # ---------------------------------------------------------------- reglas de orden 2 con ciclo largo
 def test_tabla_ciclo_exige_orden_2():
-    """El mundo de necesidad 2 (README 6.4): el par (anterior, actual) determina el siguiente y el
+    """El mundo de necesidad 2 (README 6.2): el par (anterior, actual) determina el siguiente y el
     mejor predictor de un solo símbolo acierta <= ciclo_max_orden1, también tras un cambio de reglas."""
     from bioelastic.mundo.mundo import acierto_orden1
 

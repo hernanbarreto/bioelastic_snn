@@ -6,7 +6,7 @@ actividad) con dos agregados que el agente usa si existen: `predice` (su predicc
 símbolo reemplaza a la tabla del modelo del mundo) y `resultado` (llega el símbolo anticipado, la
 necesidad del momento y la energía).
 
-Sustrato (README 6.4, banco de conjunciones, ronda 3): tasas. Entrada: la corriente sensorial
+Sustrato (README 6.2, banco de conjunciones, ronda 3): tasas. Entrada: la corriente sensorial
 (fuente, símbolo actual y anterior, recuerdo y contexto); ocultas 32 y 32; salida de 4 grupos. En cada
 paso, `percibir` calcula la predicción con la observación de ahora; si la compuerta abre, `resultado`
 aprende con la observación anterior y el símbolo que llegó:
@@ -29,7 +29,7 @@ Compuerta (el evento que habilita la plasticidad ocurre con probabilidad N):
                         símbolo que llegó)
 con hambre(E) = clip(2 (E_eq - E) / E_eq, 0, 1), la misma de senales.py.
 
-Por defecto (README 6.4, necesidad 3): plasticidad completa y compuerta alostatica_sorpresa con
+Por defecto (README 6.2, necesidad 3): plasticidad completa y compuerta alostatica_sorpresa con
 tau 1000 y kappa 0.5, fijados en las semillas piloto. Es el cerebro por defecto del agente.
 
 Energía (la cobra el mundo): spikes esperados con el conteo de net.spikes() en spikes, 10 e eventos

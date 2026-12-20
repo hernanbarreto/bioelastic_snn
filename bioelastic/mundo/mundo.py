@@ -99,7 +99,7 @@ class ConfigMundo:
     guardar: float = 0.0010
     reorganizar: float = 0.006
     por_entrada: float = 2.0e-5      # mantener una entrada de memoria, por paso
-    # precio por spike: 10^-6, el de la etapa 4 (README 6.4), que el cerebro por defecto puede pagar
+    # precio por spike: 10^-6, el de la etapa 4 (README 6.2), que el cerebro por defecto puede pagar
     # (unos 600 spikes esperados por paso); las fases 1 a 4 se midieron con 2 x 10^-5, fijado para
     # el aprendiz mínimo (unos 6 por paso), y experiments/exp_mundo.py lo conserva
     por_spike: float = 1.0e-6
