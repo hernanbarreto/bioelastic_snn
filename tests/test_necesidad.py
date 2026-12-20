@@ -265,3 +265,51 @@ def test_regla_simetrica():
     assert c["media"] == 5 and X.gana(c) and X.no_peor(c)
     c = X.comparar(B_, A)
     assert not X.gana(c) and not X.no_peor(c)
+
+
+# ---------------------------------------------------------------- necesidad 4: prueba de salida
+def test_no_inferioridad_con_margen_y_factor():
+    rng = np.random.default_rng(0)
+    B_ = [{"vida": 10_000 + 1000 * k, "murio": True} for k in range(40)]
+    A95 = [{"vida": 0.95 * r["vida"] + rng.normal(0, 50), "murio": True} for r in B_]
+    A80 = [{"vida": 0.80 * r["vida"], "murio": True} for r in B_]
+    assert X.no_inferior(X.comparar(A95, B_, factor=0.9))
+    assert not X.no_inferior(X.comparar(A80, B_, factor=0.9))
+    # el margen absoluto: una pérdida de 0.01 con poco ruido no es inferior con margen 0.03
+    P = [{"vida": 1, "murio": True, "pred_real_acierto": 0.6 + 0.001 * k} for k in range(40)]
+    Q = [{**p, "pred_real_acierto": p["pred_real_acierto"] - 0.01} for p in P]
+    cq = X.comparar(Q, P, "pred_real_acierto")
+    assert X.no_inferior(cq, 0.03) and not X.no_inferior(cq, 0.005) and not X.no_peor(cq)
+
+
+def test_estabilidad_de_la_actividad():
+    ok = {"serie_actividad": [[1000, 400.0, 0.0], [2000, 450.0, 0.05], [3000, 500.0, 0.2]]}
+    e = X.estabilidad(ok)
+    assert e["estable"] and abs(e["razon_max"] - 1.25) < 1e-9 and e["saturadas_ultima"] == 0.2
+    torpor = {"serie_actividad": [[1000, 400.0, 0.0], [2000, 150.0, 0.0]]}
+    assert not X.estabilidad(torpor)["actividad"]
+    saturada = {"serie_actividad": [[1000, 400.0, 0.0], [2000, 420.0, 0.3]]}
+    s = X.estabilidad(saturada)
+    assert s["actividad"] and not s["saturacion"] and not s["estable"]
+    assert X.estabilidad({"serie_actividad": []}) is None
+    assert X.estabilidad({"serie_actividad": [[1000, 6.0, None]]})["estable"]     # aprendiz mínimo
+
+
+def test_serie_de_actividad_y_reservorio_con_g2():
+    d = {**X.diseno(), "horizonte": 2000, "crianza": {"pasos": 300, "E_cria": 0.9, "racion_max": 0.01}}
+    assert X.CONDICIONES["d_g2"] == ("reservorio", "alostatica_sorpresa")
+    for cond in ("g2", "d_g2", "e"):
+        r = X.vida(cond, 100, d)
+        w = r["serie_actividad"]
+        assert [x[0] for x in w] == [1000, 2000] and all(x[1] > 0 for x in w)
+        if cond == "e":
+            assert all(x[2] is None for x in w)
+        else:
+            assert all(0.0 <= x[2] <= 1.0 for x in w)
+    assert X.vida("d_g2", 100, d)["syn_red"] > 0
+
+
+def test_potencia_de_necesidad_4():
+    p = X.potencia_n4()
+    assert p["n"] == 272 and p["pruebas"]["vida_g2_no_inferior_a_b"]["n"] == 272
+    assert p["pruebas"]["vida_g2_no_inferior_a_b"]["potencia_con_n"] >= 0.8

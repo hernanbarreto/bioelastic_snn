@@ -52,10 +52,11 @@ PREFIJO = f"n{EXP}"
 CONDICIONES = {"a": ("completa", "deficit"), "b": ("completa", "siempre"), "c": ("congelada", "siempre"),
                "d": ("reservorio", "siempre"), "da": ("reservorio", "deficit"), "f": ("completa", "azar"),
                "g1": ("completa", "alostatica"), "g2": ("completa", "alostatica_sorpresa"),
-               "e": "lif", "e1": "tabla1"}
+               "d_g2": ("reservorio", "alostatica_sorpresa"), "e": "lif", "e1": "tabla1"}
 if EXP == "2t":                  # en necesidad 2t el reservorio tenía la compuerta del déficit
     CONDICIONES["d"] = ("reservorio", "deficit")
-MEDIDAS = ("a", "b", "c", "d", "da", "e", "f", "g1", "g2")
+MEDIDAS = ("a", "b", "c", "d", "da", "d_g2", "e", "f", "g1", "g2")
+VENTANA_ACTIVIDAD = 1000         # pasos por ventana de la serie de actividad (criterio 4 de 2.5)
 
 # Configuración fijada en la calibración piloto (semillas 100+) y escrita en el JSON de criterios
 # antes de medir. La función `diseno()` la lee de ahí si existe.
@@ -160,6 +161,12 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
     t_real = 0
     serie_E = []
     pred_serie = []
+    # actividad por ventana: spikes por paso de percibir (la red; en el aprendiz mínimo, sus spikes) y
+    # fracción de ocultas saturadas o apagadas (media de la ventana > 0.95 o < 0.01)
+    tasas = isinstance(ag.red, CerebroTasas)
+    serie_act = []
+    spk_v, n_v = 0, 0
+    h_v = np.zeros_like(ag.red.h) if tasas else None
     t0 = time.process_time()
     t = 0
     while t < H and i in m.agentes:
@@ -198,6 +205,22 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
             pred_serie.append((t, ok))
         if t % 100 == 0:
             serie_E.append(round(float(a.vit.E), 4))
+        n_v += 1
+        if tasas:
+            h_v += ag.red.h
+        else:
+            spk_v += reg["spikes"]
+        if t % VENTANA_ACTIVIDAD == 0:
+            if tasas:
+                spk = ag.red.cuenta["spk_percibir"]
+                hm = h_v / n_v
+                serie_act.append([t, round((spk - spk_v) / n_v, 3), round(float(np.mean((hm > 0.95) | (hm < 0.01))), 4)])
+                spk_v = spk
+                h_v[:] = 0.0
+            else:
+                serie_act.append([t, round(spk_v / n_v, 3), None])
+                spk_v = 0
+            n_v = 0
     vivio = t if i not in m.agentes else H
     murio = i not in m.agentes
     causa = m.muertos[-1]["causa"] if murio else ""
@@ -209,7 +232,7 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
            "pred_real_acierto_ultimo_tercio": float(np.mean([o for (tt, o) in pred_serie if tt > 2 * vivio / 3]))
            if any(tt > 2 * vivio / 3 for (tt, _) in pred_serie) else float("nan"),
            "frac_tiempo_real": t_real / max(vivio, 1),
-           "apuestas": apuestas, "serie_E_cada_100": serie_E,
+           "apuestas": apuestas, "serie_E_cada_100": serie_E, "serie_actividad": serie_act,
            "cpu_s": time.process_time() - t0}
     por_spike, por_sin = cfg.por_spike, cfg.por_sinapsis
     if isinstance(ag.red, CerebroTasas):
@@ -272,13 +295,14 @@ def _t975(gl: int) -> float:
     return float(stats.t.ppf(0.975, gl))
 
 
-def comparar(A: list[dict], B: list[dict], clave="vida", H=None) -> dict:
-    """A y B pareadas por semilla. Diferencia media A - B con IC 95 % (t pareada); McNemar exacto
-    unilateral sobre «sobrevive hasta el horizonte» en las dos direcciones."""
+def comparar(A: list[dict], B: list[dict], clave="vida", H=None, factor: float = 1.0) -> dict:
+    """A y B pareadas por semilla. Diferencia media A - factor B con IC 95 % (t pareada); McNemar
+    exacto unilateral sobre «sobrevive hasta el horizonte» en las dos direcciones. Con factor 0.9 y
+    la vida, el IC > 0 dice que A vive al menos el 90 % de lo que vive B (no inferioridad)."""
     from scipy import stats
     a = np.array([r[clave] for r in A], float)
     b = np.array([r[clave] for r in B], float)
-    dlt = a - b
+    dlt = a - factor * b
     n = len(dlt)
     m = float(dlt.mean())
     se = float(dlt.std(ddof=1) / np.sqrt(n)) if n > 1 else float("inf")
@@ -306,11 +330,148 @@ def no_peor(cmp_: dict) -> bool:
     return cmp_["ic95"][1] >= 0 and cmp_["p_b_mejor"] >= 0.05
 
 
+def no_inferior(cmp_: dict, margen: float = 0.0) -> bool:
+    """No inferioridad con margen (necesidad 4): el IC 95 % de A - B (o de A - factor B) queda
+    enteramente por encima de -margen, y McNemar no es significativo a favor de B. A diferencia de
+    `no_peor`, es una prueba: con potencia preinscrita, el resultado positivo excluye una pérdida
+    mayor que el margen."""
+    return cmp_["ic95"][0] > -margen and cmp_["p_b_mejor"] >= 0.05
+
+
+def estabilidad(r: dict, banda=(0.5, 2.0), sat_max=0.25) -> dict | None:
+    """Criterio 4 de 2.5 en una vida: en todas las ventanas de `VENTANA_ACTIVIDAD` pasos, los spikes
+    por paso de percibir quedan entre banda[0] y banda[1] veces los de la primera ventana (ni
+    torpor ni desborde), y la fracción de ocultas saturadas o apagadas no pasa de sat_max."""
+    w = r.get("serie_actividad") or []
+    if not w:
+        return None
+    ref = w[0][1]
+    raz = [x[1] / ref for x in w] if ref > 0 else [0.0]
+    sat = [x[2] for x in w if x[2] is not None]
+    ok_a = ref > 0 and banda[0] <= min(raz) and max(raz) <= banda[1]
+    ok_s = not sat or max(sat) <= sat_max
+    return {"estable": bool(ok_a and ok_s), "actividad": bool(ok_a), "saturacion": bool(ok_s),
+            "razon_min": float(min(raz)), "razon_max": float(max(raz)),
+            "saturadas_max": float(max(sat)) if sat else None,
+            "saturadas_ultima": float(sat[-1]) if sat else None}
+
+
+def potencia_n4(objetivo=0.8, margen_vida=0.10, margen_antic=0.03, margen_balance=1e-5):
+    """Número de semillas de necesidad 4 (preinscrito): la menor n con potencia >= objetivo para
+    cada prueba, con los desvíos de las diferencias pareadas medidos en necesidad 3 (semillas 33 a
+    65; t no central, unilateral 2.5 %, que equivale al IC 95 % bilateral).
+    - Vida, no inferioridad: g2 - (1 - margen) b > 0, suponiendo g2 = b (media 0.1 b).
+    - Anticipación, no inferioridad: g2 - b > -margen, suponiendo g2 = b.
+    - Criterio 1: g2 - d con el efecto de N3 (el reservorio que aprende siempre; d_g2 no se midió)
+      y g2 - c.
+    - Criterio 2: balance g2 - d y g2 - c > -margen, con el efecto de N3.
+    Se informa también la potencia si la verdad fuera la estimación puntual de N3."""
+    from scipy import stats
+    d3 = RAIZ / "results" / "mundo" / "necesidad_3"
+    S = range(33, 66)
+    L = lambda c, k: np.array([json.loads((d3 / f"n3_{c}_s{s}.json").read_text())[k] for s in S], float)
+
+    def pot(mu, sd, n):
+        return float(stats.nct.sf(stats.t.ppf(0.975, n - 1), n - 1, mu * np.sqrt(n) / sd))
+
+    def n_req(mu, sd):
+        return next(n for n in range(5, 5000) if pot(mu, sd, n) >= objetivo)
+
+    vb, vg, vc, vd = (L(c, "vida") for c in ("b", "g2", "c", "d"))
+    ab, ag = L("b", "pred_real_acierto"), L("g2", "pred_real_acierto")
+    bg, bc, bd = (L(c, "balance_por_paso") for c in ("g2", "c", "d"))
+    x = vg - (1 - margen_vida) * vb
+    y = ag - ab
+    pruebas = {
+        "vida_g2_no_inferior_a_b": (margen_vida * vb.mean(), x.std(ddof=1), x.mean()),
+        "anticipacion_g2_no_inferior_a_b": (margen_antic, y.std(ddof=1), y.mean() + margen_antic),
+        "vida_g2_gana_a_d": ((vg - vd).mean(), (vg - vd).std(ddof=1), None),
+        "vida_g2_gana_a_c": ((vg - vc).mean(), (vg - vc).std(ddof=1), None),
+        "balance_g2_no_menor_que_d": ((bg - bd).mean() + margen_balance, (bg - bd).std(ddof=1), None),
+        "balance_g2_no_menor_que_c": ((bg - bc).mean() + margen_balance, (bg - bc).std(ddof=1), None),
+    }
+    out = {"objetivo": objetivo, "margenes": {"vida": margen_vida, "anticipacion": margen_antic,
+                                               "balance": margen_balance}, "pruebas": {}}
+    for k, (mu, sd, mu_n3) in pruebas.items():
+        out["pruebas"][k] = {"media_supuesta": float(mu), "desvio": float(sd), "n": n_req(mu, sd)}
+        if mu_n3 is not None:
+            out["pruebas"][k]["media_si_verdad_N3"] = float(mu_n3)
+    n = max(v["n"] for v in out["pruebas"].values())
+    out["n"] = n
+    for k, (mu, sd, mu_n3) in pruebas.items():
+        out["pruebas"][k]["potencia_con_n"] = pot(mu, sd, n)
+        if mu_n3 is not None:
+            out["pruebas"][k]["potencia_con_n_si_verdad_N3"] = pot(mu_n3, sd, n)
+    out["vida_media_b_N3"] = float(vb.mean())
+    return out
+
+
+def veredicto_n4(prefijo=PREFIJO):
+    """Prueba de salida de la etapa 4 (criterios 1 a 4 de 2.5), con los márgenes preinscritos."""
+    crit = json.loads(CRITERIOS.read_text())
+    semillas = crit["semillas_medicion"]
+    M = crit["margenes"]
+    E4 = crit["estabilidad"]
+    conds = crit["condiciones_medidas"]
+    sem_c = {c: crit.get("semillas_por_condicion", {}).get(c, semillas) for c in conds}
+    R = {c: [_hecho(f"{prefijo}_{c}_s{s}") for s in sem_c[c]] for c in conds}
+    faltan = {c: sum(r is None for r in v) for c, v in R.items() if any(r is None for r in v)}
+    if faltan:
+        print("faltan vidas:", faltan)
+        return None
+    out = {"semillas": [semillas[0], semillas[-1], len(semillas)],
+           "tabla": {c: tabla(sem_c[c], prefijo, (c,)).get(c) for c in conds}, "comparaciones": {}}
+    C = out["comparaciones"]
+    g2, b = R["g2"], R["b"]
+    # criterio 1: g2 vive más que c y que el reservorio con la misma compuerta
+    for y in ("c", "d_g2"):
+        C[f"vida_g2-{y}"] = comparar(g2, R[y])
+        C[f"anticipacion_g2-{y}"] = comparar(g2, R[y], "pred_real_acierto")
+        C[f"balance_g2-{y}"] = comparar(g2, R[y], "balance_por_paso")
+    c1 = gana(C["vida_g2-c"]) and gana(C["vida_g2-d_g2"])
+    # criterio 2: balance por paso no menor que el de esos controles (no inferioridad con margen)
+    c2 = all(no_inferior(C[f"balance_g2-{y}"], M["balance"]) for y in ("c", "d_g2"))
+    # criterio 3: menos energía de aprender que b, con vida y anticipación no inferiores
+    C["vida_g2-0.9b"] = comparar(g2, b, factor=1 - M["vida"])
+    C["vida_g2-b"] = comparar(g2, b)
+    C["anticipacion_g2-b"] = comparar(g2, b, "pred_real_acierto")
+    C["energia_aprender_g2-b"] = comparar(g2, b, "energia_aprender_por_paso")
+    c3_v = no_inferior(C["vida_g2-0.9b"], 0.0)
+    c3_a = no_inferior(C["anticipacion_g2-b"], M["anticipacion"])
+    c3_e = C["energia_aprender_g2-b"]["ic95"][1] < 0
+    c3 = c3_v and c3_a and c3_e
+    # criterio 4: actividad estable toda la vida
+    est = {c: [estabilidad(r, tuple(E4["banda"]), E4["saturadas_max"]) for r in R[c]]
+           for c in conds if c not in ("e",)}
+    resumen = {}
+    for c, v in est.items():
+        v = [x for x in v if x is not None]
+        resumen[c] = {"n": len(v), "fraccion_estable": float(np.mean([x["estable"] for x in v])),
+                      "fraccion_actividad": float(np.mean([x["actividad"] for x in v])),
+                      "fraccion_saturacion": float(np.mean([x["saturacion"] for x in v])),
+                      "razon_min": float(min(x["razon_min"] for x in v)),
+                      "razon_max": float(max(x["razon_max"] for x in v)),
+                      "saturadas_max": float(max((x["saturadas_max"] or 0.0) for x in v)),
+                      "saturadas_ultima_media": float(np.mean([(x["saturadas_ultima"] or 0.0) for x in v]))}
+    out["estabilidad"] = resumen
+    c4 = resumen["g2"]["fraccion_estable"] >= E4["fraccion_vidas"]
+    out["criterios"] = {"1_vive_mas_que_c_y_d_g2": c1, "2_balance_no_menor": c2,
+                        "3_ahorra_sin_perder": c3, "3_vida_no_inferior": c3_v,
+                        "3_anticipacion_no_inferior": c3_a, "3_menos_energia": c3_e,
+                        "4_actividad_estable": c4}
+    out["etapa_4_cumplida"] = bool(c1 and c2 and c3 and c4)
+    _guardar(f"{prefijo}_veredicto", out)
+    print(json.dumps({k: out[k] for k in ("criterios", "etapa_4_cumplida", "estabilidad")}, indent=1))
+    return out
+
+
 def veredicto(prefijo=PREFIJO):
     crit = json.loads(CRITERIOS.read_text())
     semillas = crit.get("semillas_medicion") or crit["semillas"]["medicion"]
     if EXP == "3":
         return veredicto_n3(prefijo)
+    if EXP == "4":
+        return veredicto_n4(prefijo)
     conds = [c for c in crit["condiciones"] if c != "e1"]
     R = {c: [_hecho(f"{prefijo}_{c}_s{s}") for s in semillas] for c in conds}
     faltan = {c: sum(r is None for r in v) for c, v in R.items() if any(r is None for r in v)}
@@ -463,7 +624,7 @@ def main(argv):
     elif cmd == "veredicto":
         veredicto(*(argv[1:2] or []))
     elif cmd == "potencia":
-        print(json.dumps(potencia(), indent=1))
+        print(json.dumps(potencia_n4() if EXP == "4" else potencia(), indent=1))
     elif cmd == "calibrar":
         # calibrar <parametro> <v1,v2,...> <condición>
         r = calibrar_compuerta(argv[1], [float(x) for x in argv[2].split(",")], argv[3])

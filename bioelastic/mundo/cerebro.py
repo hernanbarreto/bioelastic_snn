@@ -110,6 +110,7 @@ class CerebroTasas(AprendizTresFactores):
         self.valor = 0.0
         self.pred = np.full(4, 0.25)
         self._x_prev = None
+        self.h = np.zeros(sum(ocultas))      # actividad de las ocultas en la última percepción
         self._E_prev = None
         self.balance = 0.0          # media móvil de dE por paso (interocepción)
         self.error = 0.75           # media móvil del error de anticipación (azar con 4 símbolos)
@@ -192,6 +193,7 @@ class CerebroTasas(AprendizTresFactores):
         self.pred = (y + self.eps_pred) / (y.sum() + 4 * self.eps_pred)
         h = np.concatenate([e[l] for l in range(1, self.red.L)]).astype(np.float64)
         xn = x / (np.linalg.norm(x) + 1e-9)
+        self.h = h
         self.phi = np.concatenate([3.0 * xn, self.escala_rasgos * h])
         self.valor = float(self.w_c.w[0] @ self.phi)
         return self.valor
