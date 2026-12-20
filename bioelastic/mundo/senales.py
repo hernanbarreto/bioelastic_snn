@@ -253,16 +253,14 @@ class Curiosidad:
         self.lp = np.zeros(K)
         self.actualizaciones = 0
 
-    def paso(self, k: int, previo: int, simbolo: int, p_cerebro=None) -> tuple[float, float]:
-        """Evalúa la predicción hecha en el paso anterior sobre la misma fuente; devuelve (lp, error).
-        p_cerebro: la predicción que hizo el cerebro (si el cerebro predice, cerebro.py); entonces el
-        error y el progreso son los del cerebro y la tabla no se usa ni aprende."""
+    def paso(self, k: int, previo: int, simbolo: int) -> tuple[float, float]:
+        """Evalúa la predicción hecha en el paso anterior sobre la misma fuente; devuelve (lp, error)."""
         err = 0.0
         if self.prev is not None and self.prev[0] == k:
             _, pp, ps = self.prev
-            p = self.T[k, pp, ps] if p_cerebro is None else p_cerebro
+            p = self.T[k, pp, ps]
             err = 1.0 - p[simbolo]
-            if self.g.eta_pred > 0 and p_cerebro is None:
+            if self.g.eta_pred > 0:
                 oh = np.zeros(4)
                 oh[simbolo] = 1.0
                 self.T[k, pp, ps] = p + self.g.eta_pred * (oh - p)
