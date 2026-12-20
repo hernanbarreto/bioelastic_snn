@@ -38,9 +38,12 @@ con hambre(E) = clip(2 (E_eq - E) / E_eq, 0, 1), la misma de senales.py. Con per
 cualquier compuerta queda abierta del todo (N = 1) en los primeros P pasos de la vida: el período
 crítico del desarrollo (Hensch 2005); después actúa sin cambios.
 
-Por defecto (README 6.2, necesidad 4): plasticidad completa y compuerta siempre. Con 272 semillas,
-alostatica_sorpresa gastó 33 % menos en aprender con la misma vida pero anticipó peor; por el
-principio de prioridad, aprender siempre queda por defecto. Es el cerebro por defecto del agente.
+Por defecto (README 6.2, necesidad 6): plasticidad completa, período crítico de 4 000 pasos (la
+crianza del diseño de la etapa 4) y después la compuerta alostatica_informacion (g3) con theta 0.7,
+delta 0.05, tau_lento 1000, tau 1000 y kappa 0.5. Con 272 semillas nuevas cumple los 4 criterios de
+salida de la etapa 4 contra aprender siempre: la misma vida y la misma anticipación con 23 % menos
+de energía de aprender. g2 y g3 sin período crítico anticiparon peor (necesidad 4 y 5). Es el
+cerebro por defecto del agente.
 
 Energía (la cobra el mundo): spikes esperados con el conteo de net.spikes() en spikes, 10 e eventos
 por unidad oculta o de salida y presentación (0.5 eventos por ms en 20 ms) y 3 pb spikes extra por
@@ -82,12 +85,12 @@ class CerebroTasas(AprendizTresFactores):
     SPK_POR_UNIDAD = 10.0
 
     def __init__(self, n_entrada: int, n_acciones: int, genoma, rng: np.random.Generator,
-                 plasticidad: str = "completa", compuerta: str = "siempre", ocultas=(32, 32),
+                 plasticidad: str = "completa", compuerta: str = "alostatica_informacion", ocultas=(32, 32),
                  eta: float = 0.1, amp: float = 0.125, resolucion: float = 1e-6, semilla: int = 0,
                  escala_rasgos: float = 1.0, p_azar: float = 0.0, tau: float = 1000.0,
                  kappa: float = 0.5, tau_balance: float = 100.0, tau_error: float = 100.0,
-                 sentidos=None, eps_pred: float = 0.05, theta: float = 0.6, delta: float = 0.05,
-                 tau_lento: float = 1000.0, periodo_critico: int = 0):
+                 sentidos=None, eps_pred: float = 0.05, theta: float = 0.7, delta: float = 0.05,
+                 tau_lento: float = 1000.0, periodo_critico: int = 4000):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:

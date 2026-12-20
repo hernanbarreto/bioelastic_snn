@@ -1,0 +1,65 @@
+{
+ "b": {
+  "condicion": "b",
+  "semillas": [
+   610,
+   642,
+   33
+  ],
+  "cambios": 106,
+  "recuperados": 47,
+  "mediana_km_pasos": 2503.0,
+  "mediana_pasos_recuperados": 980.0,
+  "cuartiles_pasos_recuperados": [
+   307.0,
+   1907.5
+  ],
+  "mediana_predicciones_recuperados": 806.0,
+  "acierto_previo_medio": 0.6873584905660377,
+  "acierto_caida_medio": 0.3329245283018868,
+  "ventana": 200,
+  "fraccion": 0.9
+ },
+ "pc": {
+  "condicion": "pc",
+  "semillas": [
+   610,
+   642,
+   33
+  ],
+  "cambios": 99,
+  "recuperados": 42,
+  "mediana_km_pasos": 2898.0,
+  "mediana_pasos_recuperados": 927.5,
+  "cuartiles_pasos_recuperados": [
+   374.5,
+   1921.0
+  ],
+  "mediana_predicciones_recuperados": 698.0,
+  "acierto_previo_medio": 0.6834848484848486,
+  "acierto_caida_medio": 0.3323737373737374,
+  "ventana": 200,
+  "fraccion": 0.9
+ },
+ "e": {
+  "condicion": "e",
+  "semillas": [
+   610,
+   642,
+   33
+  ],
+  "cambios": 193,
+  "recuperados": 189,
+  "mediana_km_pasos": 321.0,
+  "mediana_pasos_recuperados": 321.0,
+  "cuartiles_pasos_recuperados": [
+   296.0,
+   346.0
+  ],
+  "mediana_predicciones_recuperados": 305.0,
+  "acierto_previo_medio": 0.9846632124352332,
+  "acierto_caida_medio": 0.5877461139896373,
+  "ventana": 200,
+  "fraccion": 0.9
+ }
+}

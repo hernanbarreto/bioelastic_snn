@@ -25,6 +25,7 @@ G = Genoma.defecto().valores()
 
 
 def _c(compuerta="siempre", plasticidad="completa", **kw):
+    kw.setdefault("periodo_critico", 0)      # las pruebas de cada compuerta, sin período crítico
     return CerebroTasas(20, 6, G, np.random.default_rng(0), plasticidad=plasticidad, compuerta=compuerta,
                         ocultas=(8, 8), semilla=3, **kw)
 
@@ -187,7 +188,8 @@ def test_compuerta_sorpresa_suma_la_necesidad_de_informacion():
 def test_igual_al_banco_de_conjunciones():
     """Con resolución 0 y aprendiendo siempre, reproduce la variante H3c del banco y su conteo."""
     X_, Y_ = B.flujo(0, 2400)
-    c = CerebroTasas(17, 7, G, np.random.default_rng(1), eta=0.1, semilla=20_000, resolucion=0.0)
+    c = CerebroTasas(17, 7, G, np.random.default_rng(1), eta=0.1, semilla=20_000, resolucion=0.0,
+                     compuerta="siempre")
     ok = []
     for t in range(2400):
         if t:
@@ -214,15 +216,16 @@ def test_indices_sentidos():
 
 
 def test_cerebro_por_defecto_del_agente():
-    """Necesidad 4: el cerebro en tasas con plasticidad completa que aprende siempre es el del
-    agente por defecto (g2 anticipó peor con 272 semillas); el aprendiz mínimo queda con
+    """Necesidad 6: el cerebro en tasas con plasticidad completa, período crítico de 4 000 pasos y
+    después la compuerta g3 es el del agente por defecto; el aprendiz mínimo queda con
     aprendiz="minimo" para reproducir las fases 1 a 4; el precio por spike del mundo es el de la
     etapa 4."""
     from bioelastic.mundo.aprendiz import AprendizLIF
     ag = Agente(semilla=0, K=7)
     r = ag.red
     assert isinstance(r, CerebroTasas) and ag.predice
-    assert (r.plasticidad, r.compuerta) == ("completa", "siempre")
+    assert (r.plasticidad, r.compuerta, r.periodo_critico) == ("completa", "alostatica_informacion", 4000)
+    assert (r.theta, r.delta, r.tau, r.kappa, 1 / r.a_lento) == (0.7, 0.05, 1000.0, 0.5, 1000.0)
     np.testing.assert_array_equal(r.sentidos, indices_sentidos(7))
     assert Agente(semilla=0, congelado=True).red.plasticidad == "congelada"
     m = Agente(semilla=0, aprendiz="minimo")
@@ -236,6 +239,7 @@ def test_cerebro_por_defecto_del_agente():
 
 def _agente(compuerta="siempre", K=3, semilla=0):
     fab = lambda n_in, n_acc, g, rng: CerebroTasas(n_in, n_acc, g, rng, compuerta=compuerta, ocultas=(8, 8),
+                                                   periodo_critico=0,
                                                    semilla=semilla, sentidos=indices_sentidos(K))
     return Agente(semilla=semilla, K=K, aprendiz=fab)
 

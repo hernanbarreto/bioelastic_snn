@@ -139,7 +139,9 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
     if spec in ("lif", "tabla1"):
         return "minimo"          # el aprendiz mínimo con la tabla del modelo del mundo
     plasticidad, compuerta, *extra = spec
-    kw = {k: (d["crianza"]["pasos"] if v == "crianza" else v) for k, v in (extra[0] if extra else {}).items()}
+    # sin período crítico salvo que la condición lo pida (necesidad 1 a 5 se midieron sin él)
+    kw = {"periodo_critico": 0}
+    kw.update({k: (d["crianza"]["pasos"] if v == "crianza" else v) for k, v in (extra[0] if extra else {}).items()})
     rt = d["red_tasas"]
 
     def f(n_in, n_acc, g, rng):
@@ -568,7 +570,7 @@ def veredicto(prefijo=PREFIJO):
     semillas = crit.get("semillas_medicion") or crit["semillas"]["medicion"]
     if EXP == "3":
         return veredicto_n3(prefijo)
-    if EXP in ("4", "5"):
+    if EXP in ("4", "5", "6"):
         return veredicto_n4(prefijo)
     conds = [c for c in crit["condiciones"] if c != "e1"]
     R = {c: [_hecho(f"{prefijo}_{c}_s{s}") for s in semillas] for c in conds}
