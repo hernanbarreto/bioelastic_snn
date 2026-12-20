@@ -22,11 +22,14 @@ sigue en `nucleo/` ([4.3](#43-núcleo-en-spikes-motor-rust-y-corte-de-comparabil
 Las etapas 0 a 2 están cumplidas y la 3 quedó cerrada en su forma supervisada. En la etapa 4, en
 curso, la última prueba (necesidad 3, 33 semillas nuevas) confirma el cerebro: aprendiendo siempre
 vive más que la misma red sin plasticidad (+12 224 pasos, IC 95 % [9 515, 14 934]) y que el
-reservorio que también aprende siempre (+6 218, IC [2 832, 9 605]). La compuerta que suma la
-necesidad de energía anticipada y la de información (g2) no vive menos ni anticipa peor que aprender
-siempre, gasta un 34 % menos en aprender y es la compuerta por defecto. La distancia con el techo
-sigue grande: con g2, el cerebro anticipa 0.64 y vive 14 923 pasos de media, contra 0.98 y 30 000
-de una tabla que conoce la estructura del mundo.
+reservorio que también aprende siempre (+6 218, IC [2 832, 9 605]). La prueba de salida
+(necesidad 4, 272 semillas) cumple 3 de los 4 criterios con la compuerta g2, que suma la necesidad
+de energía anticipada y la de información: gasta un 33 % menos en aprender con la misma vida, pero
+anticipa 0.020 menos que aprender siempre, más que el margen de 0.03 que fija el IC. Por el
+principio de prioridad, el cerebro aprende siempre por defecto
+([6.2.7](#627-necesidad-4-prueba-de-salida-de-la-etapa-4)). La distancia con el techo sigue
+grande: aprendiendo siempre, el cerebro anticipa 0.65 y vive 17 312 pasos de media, contra 0.98 y
+30 000 de una tabla que conoce la estructura del mundo.
 
 La primera generación, `Cortex` con el `Thinker`, queda como vara de comparación
 ([4.5](#45-línea-de-base-cortex-y-thinker)).
@@ -42,7 +45,7 @@ Una etapa empieza solo cuando la anterior cumple su criterio de salida, preinscr
 | 1. Neurona | **Cumplida** | Los 33 puntos de la superficie de sensibilidad, de ×0.5 a ×2 por parámetro, cumplen la etapa 2 y la estabilidad ([6.1.4](#614-etapa-1-superficie-de-sensibilidad)) |
 | 2. Una capa | **Cumplida** | Una capa en spikes supera al reservorio en 10 de 10 semillas: MNIST +3.86, Fashion +2.32, CIFAR gris local +4.15, paridad de 4 bits +0.20 ([6.1.3](#613-etapa-2-una-capa)) |
 | 3. Crédito entre capas | **Cerrada en su forma supervisada** | La retroalimentación directa resolvió el relevo; el colapso de dimensión fue un síntoma; el oráculo y la regla evolutiva no sirvieron. 3 capas quedan 1.94 puntos debajo de 1 capa ([6.1.5](#615-etapa-3-crédito-entre-capas)) |
-| 4. Anticipar por necesidad | **En curso** | Necesidad 1 y 2, en spikes: no ganan al reservorio. El banco de conjunciones (rondas 1 a 3) eligió tasas. Necesidad 2t: no cumple por poco. Necesidad 3: cerebro confirmado y compuerta g2 por defecto. Necesidad 4, la prueba de salida con 272 semillas: cumplen los criterios 1, 2 y 4; el 3 falla porque g2 anticipa 0.020 menos que aprender siempre (margen 0.03) ([6.2.7](#627-necesidad-4-prueba-de-salida-de-la-etapa-4)) |
+| 4. Anticipar por necesidad | **En curso** | Necesidad 1 y 2, en spikes: no ganan al reservorio. El banco de conjunciones (rondas 1 a 3) eligió tasas. Necesidad 2t: no cumple por poco. Necesidad 3: cerebro confirmado y compuerta g2 por defecto. Necesidad 4, la prueba de salida con 272 semillas: cumplen los criterios 1, 2 y 4; el 3 falla porque g2 anticipa 0.020 menos que aprender siempre (margen 0.03) ([6.2.7](#627-necesidad-4-prueba-de-salida-de-la-etapa-4)). El default volvió a aprender siempre; necesidad 5 prueba la compuerta g3 |
 | 5. Memoria y aprendizaje continuo | Bloqueada | Espera la etapa 4. El sueño de la línea de base no cumplió ningún criterio ([6.3](#63-sueño)) |
 | 6. Regulación y acción | Bloqueada | Espera la etapa 5 |
 | 7. Vida autónoma | Bloqueada | Espera la etapa 4. Referencia: el aprendiz mínimo con tabla vive 30 000 de 30 000 pasos |
@@ -52,10 +55,11 @@ Una etapa empieza solo cuando la anterior cumple su criterio de salida, preinscr
 
 Pasos propuestos; cada criterio se preinscribe antes de medir.
 
-1. **Cerrar la etapa 4.** En necesidad 4 ([6.2.7](#627-necesidad-4-prueba-de-salida-de-la-etapa-4))
-   solo falla la anticipación de g2 frente a aprender siempre, y la pérdida está en el aprendizaje
-   temprano. Paso siguiente, a preinscribir con los mismos criterios: una compuerta que no frene
-   mientras el error de anticipación es alto, contra aprender siempre como compuerta por defecto.
+1. **Cerrar la etapa 4: necesidad 5, en curso.** En necesidad 4
+   ([6.2.7](#627-necesidad-4-prueba-de-salida-de-la-etapa-4)) solo falló la anticipación de g2, por
+   el aprendizaje temprano. La compuerta g3 deja que la necesidad de información mande mientras hay
+   mucho por aprender. Se mide contra aprender siempre, el default, con los mismos criterios y
+   márgenes (`results/mundo/criterios_necesidad_5.json`).
 2. **Profundidad sin etiquetas.** La etapa 3 dejó abierta la pregunta de si la profundidad paga.
    En el mundo: dos capas ocultas contra una con el mismo número de neuronas.
 3. **Distancia con el techo.** Antes de agregar mecanismos, medir la anticipación después de cada
@@ -373,8 +377,10 @@ afecta la supervivencia. Cada spike y cada cambio sináptico se cobran. La únic
 vida en el [mundo digital](#62-mundo-digital-y-etapa-4). Sobre la forma de la compuerta, necesidad
 3 midió que ni el déficit presente ni el anticipado bastan: la compuerta que entra suma al déficit
 anticipado la necesidad de información, el error de anticipación reciente
-([6.2.6](#626-necesidad-3-confirmación-del-cerebro-y-compuerta-por-defecto)). Queda abierto si se
-cierra cuando el déficit es grave, como en *Drosophila*.
+([6.2.6](#626-necesidad-3-confirmación-del-cerebro-y-compuerta-por-defecto)). Con 272 semillas,
+esa compuerta anticipa peor que aprender siempre, porque frena el aprendizaje temprano
+([6.2.7](#627-necesidad-4-prueba-de-salida-de-la-etapa-4)). Queda abierto si se cierra cuando el
+déficit es grave, como en *Drosophila*.
 
 ### 3.6 Consciente, preconsciente, subconsciente e inconsciente
 
@@ -433,7 +439,9 @@ Medible es el acceso, no la experiencia subjetiva.
 El cerebro por defecto del agente es `CerebroTasas` (`bioelastic/mundo/cerebro.py`, sobre `RateNet`
 de `bioelastic/dendritas/rate.py`). Lo eligió la ronda 3 del banco de conjunciones con el principio
 de prioridad, y necesidad 3 lo confirmó con semillas nuevas
-([6.2](#62-mundo-digital-y-etapa-4)). Vive en el mundo digital (`bioelastic/mundo/`) dentro de
+([6.2](#62-mundo-digital-y-etapa-4)). Por defecto aprende siempre: la compuerta g2 anticipó peor en
+la prueba de salida ([6.2.7](#627-necesidad-4-prueba-de-salida-de-la-etapa-4)) y las compuertas de
+necesidad quedan como condiciones en prueba. Vive en el mundo digital (`bioelastic/mundo/`) dentro de
 `Agente`. Con `Agente(aprendiz="minimo")`, el agente usa el aprendiz mínimo con la tabla de pares,
 que conoce la estructura del mundo: es el techo descriptivo y reproduce las fases 1 a 4 del mundo.
 
@@ -453,7 +461,7 @@ flowchart LR
     L --> A["Acto"]
     AP --> M
     A --> M
-    G["Compuerta de necesidad g2<br/>déficit de energía presente o anticipado<br/>más error de anticipación"]
+    G["Compuerta: por defecto abierta (aprende siempre)<br/>en prueba: necesidad de energía e información"]
     M -- "energía y balance" --> G
     S -- "error de anticipación" --> G
     G -. "habilita la plasticidad con probabilidad N" .-> C
@@ -466,13 +474,13 @@ flowchart LR
 | Objetivo de aprendizaje | Anticipar el próximo símbolo de la fuente atendida. El símbolo que llega es la enseñanza del apical de la salida; no hay etiquetas externas. Solo la salida anticipa: las ocultas aprenden con el error de anticipación que baja por la retroalimentación. Que cada capa anticipe su propia entrada sigue como objetivo de la etapa 4 | [6.2.2](#622-necesidad-1-anticipar-solo-cuando-hace-falta) |
 | Plasticidad local por ráfagas (H3c) | Ráfaga esperada p = clip(pb + amp h u, 0, 1), con pb 0.5, amp 0.125 y ganancia apical h = gain (1 − e), el análogo de la SST local. ΔW = eta (p − pb) e / amp · e_abajo, con eta 0.1 | En tasas, 3 capas dan 38.16 en CIFAR gris local, igual a fa ([6.1.5](#615-etapa-3-crédito-entre-capas)); en el banco, 0.955 ([6.2.4](#624-banco-de-conjunciones-la-causa-y-el-sustrato)) |
 | Retroalimentación | Fija al azar, de cada capa a la de abajo, como el alineamiento por feedback: la oculta 2 la recibe de la salida y la oculta 1 de la oculta 2. No es la retroalimentación directa (`direct`) del núcleo en spikes | [Lillicrap et al. 2016](https://doi.org/10.1038/ncomms13276) |
-| Compuerta de necesidad (g2) | El evento que habilita la plasticidad ocurre con probabilidad N = min(1, max(hambre(E), hambre(E + τ b̂)) + κ ε), con τ 1 000 y κ 0.5; b̂ es la media móvil del balance de energía por paso y ε la del error de anticipación | Necesidad 3 ([6.2.6](#626-necesidad-3-confirmación-del-cerebro-y-compuerta-por-defecto)) |
+| Compuerta | Por defecto, el evento que habilita la plasticidad ocurre en cada paso con objetivo. En prueba, `compuerta=`: g2 (`alostatica_sorpresa`), N = min(1, max(hambre(E), hambre(E + τ b̂)) + κ ε), con τ 1 000 y κ 0.5, donde b̂ es la media móvil del balance de energía por paso y ε la del error de anticipación; g3 (`alostatica_informacion`), la misma necesidad de energía con la de información en modo «aprender» o «consolidado» | g2: 33 % menos de energía de aprender, la misma vida y 0.020 menos de anticipación con 272 semillas ([6.2.7](#627-necesidad-4-prueba-de-salida-de-la-etapa-4)) |
 | Energía | Spikes esperados: 25 por unidad con tasa 1 (10 eventos y 3 pb de ráfaga), al percibir y al aprender, más cada sinapsis cambiada. Precio por spike: 10⁻⁶ | El mismo conteo que los spikes del núcleo en el banco |
 | Actor y crítico | Lecturas lineales sobre la observación y las ocultas, con TD(λ) | Las del aprendiz mínimo del mundo |
 
 **Qué conserva y qué pierde respecto del núcleo en spikes.** Conserva la regla de ráfagas como
 valor esperado, el apical, la enseñanza local, la retroalimentación fija al azar, la ganancia apical
-de la SST local, la compuerta de necesidad y el costo de aprender. Pierde los eventos discretos y su
+de la SST local, las compuertas de necesidad (en prueba) y el costo de aprender. Pierde los eventos discretos y su
 ruido de muestreo, la ráfaga como multiplexado de información y enseñanza, el período refractario,
 la plasticidad de corto plazo, la PV, la homeostasis intrínseca y la retroalimentación directa.
 Plausibilidad: pb 0.5 queda fuera de lo observado in vivo (10–30 %).
@@ -505,7 +513,7 @@ flowchart TB
 |---|---|---|
 | Evolución de genomas con desafíos que coevolucionan | prototipo; la fase 4b está en pausa hasta la etapa 8 | `bioelastic/mundo/evolucion.py`, [6.2.1](#621-fases-1-a-4-del-mundo) |
 | Mundo digital, interfaces y recursos propios | en uso: el mundo W2 es la evaluación de la etapa 4 | `bioelastic/mundo/`, [6.2](#62-mundo-digital-y-etapa-4) |
-| Neuromoduladores como señales internas fabricadas por los recursos | en uso como tercer factor: la compuerta de necesidad g2 del cerebro (déficit de energía presente o anticipado más error de anticipación); las demás señales internas son el prototipo de las fases 2 y 3 del mundo | `bioelastic/mundo/cerebro.py`, `bioelastic/mundo/senales.py` |
+| Neuromoduladores como señales internas fabricadas por los recursos | en prueba como tercer factor: las compuertas de necesidad del cerebro (g2 no pasó la prueba de salida; g3 en necesidad 5); las demás señales internas son el prototipo de las fases 2 y 3 del mundo | `bioelastic/mundo/cerebro.py`, `bioelastic/mundo/senales.py` |
 | Neurona de dos compartimentos y ráfagas | en uso, en tasas: es el cerebro por defecto del agente ([4.1](#41-arquitectura-vigente-el-cerebro-en-tasas)). El núcleo en spikes, con PV y SST, se usó en las etapas 1 a 3 y en el banco de conjunciones | `bioelastic/mundo/cerebro.py`, `bioelastic/dendritas/`, `nucleo/` |
 | Columna repetida e inhibición VIP | objetivo, no implementado | — |
 | Tálamo, hipocampo como índice, ganglios basales, cerebelo | objetivo, no implementado | — |
@@ -1852,7 +1860,8 @@ retroalimentación fija al azar capa por capa, τ 1 000 y κ 0.5.
   todavía aprende el mundo. Con eso, g2 llega más tarde a la misma anticipación.
 - **Consecuencia para la compuerta por defecto.** La regla de necesidad 3 pedía que la
   anticipación no fuera peor que la de aprender siempre. Con 272 semillas, g2 no la cumple. Según
-  el principio de prioridad, aprender siempre aprende mejor con la misma vida.
+  el principio de prioridad, aprender siempre aprende mejor con la misma vida, y vuelve a ser el
+  default de `CerebroTasas`.
 
 ### 6.3 Sueño
 
@@ -2504,6 +2513,7 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 
 | Fecha | Componente | Qué se probó | Qué pasó | Causa |
 |---|---|---|---|---|
+| 2026-12-20 | Mundo | Compuerta g2 como default: entró en necesidad 3 con 33 semillas, por «no peor» contra aprender siempre (anticipación −0.025, IC [−0.070, 0.021]); necesidad 4 la confirmó con 272 semillas nuevas y no inferioridad con margen | Con 272 semillas, la anticipación queda debajo de la de aprender siempre (−0.020, IC [−0.036, −0.005]) y pasa el margen de 0.03. La compuerta sale del default, que vuelve a ser aprender siempre | Es el resultado que el método debe dar. Con 33 semillas, el IC de la anticipación (±0.045) no podía separar una pérdida de 0.02 del empate; con la potencia preinscrita (±0.015), sí. «No peor» era ausencia de evidencia. La confirmación con potencia la convirtió en evidencia de una pérdida chica y real |
 | 2026-12-20 | Mundo | Etapa 4, necesidad 4: prueba de salida con los 4 criterios de 2.5 y el cerebro por defecto (g2), 272 semillas nuevas (66 a 337) por potencia, no inferioridad con margen | Cumplen los criterios 1 (g2 − d_g2 +5 444 pasos, IC [4 236, 6 652]), 2 y 4 (270 de 272 vidas estables). El 3 no: g2 gasta 33 % menos en aprender y vive lo mismo que b (+13, IC [−1 292, 1 319]), pero anticipa peor (−0.020, IC [−0.036, −0.005]; margen 0.03). La etapa 4 no queda cumplida | Medido después del veredicto: en el último tercio de la vida anticipan igual (−0.001, IC [−0.025, 0.023]); la compuerta frena el aprendizaje temprano. Con 272 semillas, g2 tampoco cumple la regla de entrada de necesidad 3 (anticipación no peor que aprender siempre) |
 | 2026-12-20 | Mundo | Etapa 4, necesidad 3: compuerta del déficit presente (a) contra aprender siempre (b), con el cerebro en tasas y las semillas nuevas 33 a 65 | Vive menos (−3 966 pasos, IC [−7 566, −366]) y anticipa peor (−0.13, IC [−0.17, −0.09]), con 76 % menos energía de aprender. No entra al default | Abre en el 24 % de los pasos. En un mundo que cambia, aprender solo con hambre presente deja la anticipación lejos de la de aprender siempre, y la vida lo paga. Réplica de necesidad 2t, ahora con significancia |
 | 2026-12-20 | Mundo | Etapa 4, necesidad 3: compuerta alostática (g1), N = max(hambre(E), hambre(E + τ b̂)), τ 1 000 fijado en las semillas piloto | No vive menos que (b) (−1 429, IC [−4 309, 1 451]) y gasta 49 % menos en aprender, pero anticipa peor (−0.057, IC [−0.099, −0.016]). No entra al default | La necesidad de energía, aunque se adelante, no abre donde el error es grande. La versión con la necesidad de información (g2) sí entra. τ quedó en el extremo superior de la grilla preinscrita |
@@ -2620,8 +2630,15 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
   y 2, con el cerebro en spikes, no ganaron al reservorio; el banco de conjunciones ubicó la causa
   en el transporte del error por la ráfaga y en el ruido de conteo, y su ronda 3 eligió el sustrato
   en tasas; necesidad 2t no cumplió por poco contra el reservorio; necesidad 3 confirmó el cerebro
-  con semillas nuevas y fijó la compuerta g2 por defecto. Los pasos propuestos están en
-  [Lo que sigue](#lo-que-sigue).
+  con semillas nuevas; necesidad 4, la prueba de salida, cumplió 3 de 4 criterios con g2 y el
+  default volvió a aprender siempre. Necesidad 5, la compuerta g3, en curso. Los pasos propuestos
+  están en [Lo que sigue](#lo-que-sigue).
+- **Pendiente: saturación de las ocultas con la plasticidad.** En necesidad 4, la fracción de
+  unidades ocultas saturadas o apagadas (media de la ventana de 1 000 pasos > 0.95 o < 0.01) crece
+  con la vida. En la última ventana es 0.076 en g2 y 0.077 en aprender siempre, contra 0.007 sin
+  plasticidad y 0.006 en el reservorio. El máximo es 0.30 en g2 y 0.36 en aprender siempre. Pasa
+  el criterio de estabilidad (≤ 0.25 en el 95 % de las vidas), pero en vidas más largas sería
+  pérdida de capacidad ([6.2.7](#627-necesidad-4-prueba-de-salida-de-la-etapa-4)).
 - **Comparación externa** ([9.1](#91-comparación-externa), rama `agent/externo`), en curso.
 - **En pausa:**
   - Mundo digital, fase 4b (`agent/mundo`): evolución de genomas, en la época 123 de
