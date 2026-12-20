@@ -12,7 +12,11 @@ compartimentos con plasticidad por ráfagas, un mundo digital con recursos propi
 reglas. Estado en 77eca36: 23 de los 37 mecanismos de la línea de base son ingeniería o ajustes a
 una prueba; en la neurona de dos compartimentos, la profundidad en spikes queda limitada por el
 crédito que llega a la capa más baja; el sueño de la línea de base se borró por falta de evidencia;
-el mundo digital cumplió la mayoría de los criterios de la fase 3.
+el mundo digital cumplió la mayoría de los criterios de la fase 3. Desde la etapa 4, la plasticidad
+la gobierna la necesidad: cada capa aprende a anticipar su entrada y consolida solo cuando las
+variables vitales lo piden, y la única evaluación es la vida en el mundo digital. En la primera
+prueba, la compuerta de necesidad conservó la vida con un 70 % menos de energía de aprender, y el
+cerebro de dos compartimentos ganó a la misma red sin plasticidad pero no al reservorio.
 
 ### Estado del plan
 
@@ -26,10 +30,10 @@ al 2026-12-19:
 | 1. Neurona | **Cumplida** | Los 33 puntos de la superficie de sensibilidad cumplen etapa 2 y estabilidad, con cada parámetro entre ×0.5 y ×2 |
 | 2. Una capa | **Cumplida** | Una capa en spikes supera al reservorio del mismo tamaño en 10 de 10 semillas, con IC 95 % > 0: paridad de 4 bits +0.20, MNIST +3.9, Fashion +2.3, CIFAR gris local +4.2. Actividad estable (razón de tasas 0.99–1.014). La enseñanza es supervisada en la salida y viaja de forma local |
 | **3. Crédito entre capas** | **Cerrada en su forma supervisada** | En tasas, con conectividad local, fa cumple la profundidad (38.2 contra 35.7) y las ráfagas no (33.6). H3a y H3b fallaron: el error llega alineado con fa (coseno 0.94) pero recortado y asimétrico. H3c (pb 0.5, meseta sin recorte) cumple en tasas: 38.16 ± 0.38 con 3 capas contra 35.75 con 1, igual a fa. En spikes (CIFAR gris local, 10 000 × 10 × 1 vista, 5 semillas) falla: supera al reservorio de 3 capas (+3.29, IC 95 % [2.76, 3.82], 5 de 5), el crédito llega a la capa 1 (0.037, IC inferior 0.031) y cuesta 1.33× la base, pero la tasa de la capa 3 deriva 1.112 en una semilla. `plin` se borró. H3d (el default vigente, 10 000 × 10 × 2 vistas, 5 semillas) cumple los cuatro criterios de la etapa 3 (+5.95 sobre el reservorio de 3 capas, crédito 0.076 / 0.131 / 0.263, deriva 0.98–1.015) pero no la entrada a la etapa 4: 3 capas quedan 3.30 debajo de 1 capa (IC [−4.12, −2.48], 0 de 5). El ruido de conteo hacia adelante quedó descartado como causa. H-a, retroalimentación directa de la salida al apical de cada capa oculta, cumple y pasa al default: capa 3 +1.36 sobre el relevo (IC [0.28, 2.45], 5 de 5) y la capa 1 iguala a la red de 1 capa (+0.15, IC [−0.56, 0.86]). 3 capas siguen 1.94 debajo de 1 capa (0 de 5): la pérdida que queda está de la capa 2 a la 3. H-b, inhibición lateral anti-hebbiana contra el colapso de dimensión, falló en la calibración piloto: subir la dimensión siempre bajó la sonda de la capa 3, y la lateral se borró. El oráculo de diagnóstico, con la enseñanza oculta sin ruido de muestreo, no cerró la brecha en el flujo piloto, y a escala completa no discrimina. La búsqueda evolutiva de reglas locales en un sustituto de tasas eligió una regla con ráfaga, apical directo, hebbiano negativo con umbral y LTD (3 capas − 1 capa +0.74 en el sustituto). En spikes no se trasladó: la traducción tal cual rompe la red, y la única versión estable en las semillas piloto, con la SST regulando la señal de la regla, deja la capa 3 13.28 debajo del default (IC [−15.38, −11.19], 0 de 5) y 3 capas 12.39 debajo de 1 capa. Las ablaciones muestran que lo que rompe es el par hebbiano negativo y LTD. La regla se borró. Con la entrada a la etapa 4 sin cumplir, la etapa queda cerrada en su forma supervisada |
-| 4. Aprendizaje profundo sin etiquetas | Bloqueada por la etapa 3 | — |
+| **4. Anticipar por necesidad** | **En curso** | Las capas aprenden a anticipar su entrada siguiente, sin etiquetas, y la consolidación la gobierna un tercer factor de necesidad. Necesidad 1 (mundo sin memoria explícita, 10 semillas): el cerebro con compuerta vive más que la misma red sin plasticidad (+8 673 pasos, IC 95 % [2 804, 14 543], 9 de 10) pero no se separa del reservorio del mismo tamaño (+5 499, IC [−2 298, 13 296], 6 de 10): el criterio principal no se cumple y el cerebro se borró. La compuerta cumple su hipótesis: la misma vida que aprender siempre (+3 776, IC [−3 884, 11 437]) con 70 % menos energía de aprender (IC de la diferencia por paso [−2.55, −1.92] × 10⁻⁴, 10 de 10). La referencia con tabla vive el horizonte completo en 10 de 10 |
 | 5. Memoria y aprendizaje continuo | Bloqueada | El sueño probado en la línea de base no superó ningún criterio y se borró; sus piezas quedan en `bioelastic/sueno.py` |
 | 6. Regulación y acción | Bloqueada | — |
-| 7. Aprendizaje autónomo | En pausa | Mundo digital construido con un aprendiz mínimo; fase 4b en pausa en la época 123 de `f4b_tasa0_s1` |
+| 7. Vida autónoma | Bloqueada por la etapa 4 | El mundo digital es la única evaluación. Construido con un aprendiz mínimo (fases 1 a 3); fase 4b en pausa en la época 123 de `f4b_tasa0_s1`. Referencia para el criterio de salida: el aprendiz mínimo con la tabla del modelo del mundo vive 30 000 de 30 000 pasos en 10 de 10 semillas en el mundo de necesidad 1 |
 | 8. Evolución de la arquitectura | Bloqueada | La búsqueda evolutiva de reglas locales se usó dentro de la etapa 3 (sustituto de tasas, 25 generaciones); la regla elegida no se trasladó a spikes |
 
 **Lo que sigue:**
@@ -40,6 +44,15 @@ al 2026-12-19:
    enseñanza no tuvo efecto, y la regla de la búsqueda evolutiva no se trasladó a spikes. Con el
    default, 3 capas quedan 1.94 debajo de 1 capa (IC [−3.40, −0.47], 0 de 5): la entrada a la
    etapa 4 no se cumple en esta forma.
+2. El plan se reorganiza alrededor del lazo necesidad → plasticidad → supervivencia
+   ([2.5](#25-plan-de-investigación-por-etapas)). Necesidad 1 ([6.4](#64-mundo-digital)) dejó
+   dos resultados: la compuerta de necesidad ahorra el 70 % de la energía de aprender sin acortar
+   la vida, y el aprendizaje de las capas ocultas no se separa del reservorio en 10 semillas
+   (anticipa mejor, 0.59 contra 0.46, pero el desvío de la vida entre semillas es del orden del
+   efecto). Paso siguiente, necesidad 2, a preinscribir: el cerebro se restituye desde e0155a0 con
+   la compuerta; el mundo exige conjunciones que una proyección al azar no da (más fuentes con
+   reglas de orden 2 que cambian), y el número de semillas sale de un cálculo de potencia sobre la
+   varianza medida aquí (con este efecto y este desvío, unas 30).
 
 
 Todo lo que figura abajo está medido con los scripts de `experiments/`, y los archivos de cada
@@ -141,11 +154,11 @@ anterior.
 | 0. Referencia reproducible | Congelar el estado y etiquetarlo; separar línea de base, prototipos y arquitectura objetivo; documentar datos, preprocesamiento, semillas, hiperparámetros, hardware, métricas y tiempos | Los resultados principales se reproducen desde cero y se comparan contra una referencia inmutable | Medida. Referencia: 265ff0f, rama `referencia-2026-12-11`; `experiments/reproducir.py`, ver [10.5](#105-reproducción-de-la-referencia-etapa-0). Modo rápido: 67 de 69 comparaciones pasan, con 26 min de CPU; modo completo: 128 de 131, con 182 min. Los 3 desvíos están en el registro con su causa: `thinker_bateria` en las semillas 2 y 4, por el borrado de `en_curso`, restaurado y vuelto a borrar con la regla simétrica de 5.2, y la precisión de salida de Fashion en spikes con una capa, por el cambio de motor |
 | 1. Neurona | Validar la dinámica basal y apical, spikes y ráfagas, plasticidad basal, modulación SST y PV y señal apical de enseñanza; estabilidad, sensibilidad a hiperparámetros y ablaciones | Aprendizaje estable y reproducible, no solo dinámica plausible | **Cumplido.** Dinámica y signo de la plasticidad verificados por test. Superficie de sensibilidad en Fashion (33 puntos: eta × alpha, T, eta_s, eta_a, eta_ip y eta_pv, de ×0.1–×0.25 a ×4–×10): todos cumplen a la vez el criterio de la etapa 2 y el de estabilidad; el default no está en un punto aislado |
 | 2. Una capa | Representaciones útiles sin supervisión global, contra un reservorio aleatorio y contra Hebb convencional, en XOR, MNIST, Fashion-MNIST y CIFAR-10 en grises | Superar al reservorio del mismo tamaño en todas las semillas, con 10 semillas e intervalos de confianza en los resultados importantes | **Cumplido**, con estabilidad (default: meseta K 3, gnorm y compensación 10 veces más rápida; razón de tasas 0.99–1.014 en 10 de 10). Diferencias con el reservorio del mismo tamaño, 10 de 10 e IC 95 % > 0: MNIST +3.9, Fashion +2.3, CIFAR gris local +4.2, paridad de 4 bits con 8 unidades +0.20 (prueba sin techo de la familia de XOR, calibrada con el reservorio en semillas piloto); 1.45–1.47 veces los spikes de la regla sin meseta. XOR con 4 unidades no discrimina (el reservorio llega al techo en 4 de 10 semillas) y queda en el registro. Sin gradiente global; con enseñanza supervisada en la salida transportada localmente. LPL con una capa empata con el azar en CIFAR gris |
-| 3. Crédito entre capas | Transmisión del crédito por capa, conservación de información, estabilidad dimensional y escalabilidad, con bp, fa, reservorio y la regla con y sin componente predictivo como controles | Tres capas superan al reservorio de tres capas y la señal de aprendizaje sigue informativa hasta la capa inferior | Cerrada en su forma supervisada. En spikes, crédito de 0.006 a 0.07 contra un umbral cercano a 0.6; LPL colapsa con conectividad completa y local. En tasas con conectividad local, fa cumple la profundidad (38.2 contra 35.7) y la regla de ráfagas no; H3a y H3b tampoco (la probabilidad acotada alrededor de pb 0.3 recorta y deforma el error). H3c (pb 0.5 y meseta sin recorte) cumple en tasas: 38.16 ± 0.38 con 3 capas, igual a fa, +2.42 sobre 1 capa en 5 de 5. En spikes falla el criterio de estabilidad (deriva 1.112 en la capa 3 de una semilla) y queda debajo de 1 capa (−6.35) y del default de 3 capas (−3.51, 2 semillas); `plin` se borró. H3d, el default vigente en el régimen que discrimina, cumple los cuatro criterios de la etapa 3 pero 3 capas quedan 3.30 debajo de 1 capa (0 de 5). El ruido de conteo hacia adelante no es la causa (con T 400 la pérdida de capa 1 a 3 no baja a la mitad). La retroalimentación directa de la salida al apical (H-a) pasa al default: la capa 1 recupera lo de la red de 1 capa, pero 3 capas siguen 1.94 debajo de 1 capa. H-b, inhibición lateral anti-hebbiana contra el colapso de dimensión, falló en la calibración piloto: subir la dimensión siempre bajó la sonda de la capa 3, y la lateral se borró. El oráculo de diagnóstico, con la enseñanza oculta sin ruido de muestreo, no cerró la brecha en el flujo piloto, y a escala completa no discrimina. La búsqueda evolutiva de reglas locales en un sustituto de tasas eligió una regla con ráfaga, apical directo, hebbiano negativo con umbral y LTD (3 capas − 1 capa +0.74 en el sustituto). En spikes no se trasladó: la traducción tal cual rompe la red, y la única versión estable en las semillas piloto, con la SST regulando la señal de la regla, deja la capa 3 13.28 debajo del default (IC [−15.38, −11.19], 0 de 5) y 3 capas 12.39 debajo de 1 capa. Las ablaciones muestran que lo que rompe es el par hebbiano negativo y LTD. La regla se borró. Con la entrada a la etapa 4 sin cumplir, la etapa queda cerrada en su forma supervisada |
-| 4. Aprendizaje profundo | Integrar de a una pieza: dos compartimentos, columnas, comunicación entre columnas, plasticidad temporal, predicción local, competencia | Jerarquía de varias capas sin backprop ni etiquetas globales, que supere controles equivalentes y sea estable | Bloqueada por la etapa 3 |
+| 3. Crédito entre capas (supervisado) | Transmisión del crédito por capa, conservación de información, estabilidad dimensional y escalabilidad, con bp, fa, reservorio y la regla con y sin componente predictivo como controles | Tres capas superan al reservorio de tres capas y la señal de aprendizaje sigue informativa hasta la capa inferior | Cerrada en su forma supervisada. En spikes, crédito de 0.006 a 0.07 contra un umbral cercano a 0.6; LPL colapsa con conectividad completa y local. En tasas con conectividad local, fa cumple la profundidad (38.2 contra 35.7) y la regla de ráfagas no; H3a y H3b tampoco (la probabilidad acotada alrededor de pb 0.3 recorta y deforma el error). H3c (pb 0.5 y meseta sin recorte) cumple en tasas: 38.16 ± 0.38 con 3 capas, igual a fa, +2.42 sobre 1 capa en 5 de 5. En spikes falla el criterio de estabilidad (deriva 1.112 en la capa 3 de una semilla) y queda debajo de 1 capa (−6.35) y del default de 3 capas (−3.51, 2 semillas); `plin` se borró. H3d, el default vigente en el régimen que discrimina, cumple los cuatro criterios de la etapa 3 pero 3 capas quedan 3.30 debajo de 1 capa (0 de 5). El ruido de conteo hacia adelante no es la causa (con T 400 la pérdida de capa 1 a 3 no baja a la mitad). La retroalimentación directa de la salida al apical (H-a) pasa al default: la capa 1 recupera lo de la red de 1 capa, pero 3 capas siguen 1.94 debajo de 1 capa. H-b, inhibición lateral anti-hebbiana contra el colapso de dimensión, falló en la calibración piloto: subir la dimensión siempre bajó la sonda de la capa 3, y la lateral se borró. El oráculo de diagnóstico, con la enseñanza oculta sin ruido de muestreo, no cerró la brecha en el flujo piloto, y a escala completa no discrimina. La búsqueda evolutiva de reglas locales en un sustituto de tasas eligió una regla con ráfaga, apical directo, hebbiano negativo con umbral y LTD (3 capas − 1 capa +0.74 en el sustituto). En spikes no se trasladó: la traducción tal cual rompe la red, y la única versión estable en las semillas piloto, con la SST regulando la señal de la regla, deja la capa 3 13.28 debajo del default (IC [−15.38, −11.19], 0 de 5) y 3 capas 12.39 debajo de 1 capa. Las ablaciones muestran que lo que rompe es el par hebbiano negativo y LTD. La regla se borró. Con la entrada a la etapa 4 sin cumplir, la etapa queda cerrada en su forma supervisada |
+| 4. Anticipar por necesidad | Cada capa de piramidales de dos compartimentos aprende sola a anticipar su entrada siguiente, sin etiquetas: el apical recibe la anticipación y la ráfaga marca el error. La consolidación la gobierna un tercer factor que fabrican las señales internas: déficit de las variables vitales, amenaza y sorpresa que afecta la supervivencia. Cada spike y cada cambio sináptico se cobran. Se evalúa solo por la vida en el mundo digital | En el mundo de la prueba, con la regla simétrica y las semillas de medición: (1) vida media mayor que la de la misma red sin plasticidad y que la del reservorio del mismo tamaño con la misma compuerta, que exige que las capas ocultas plásticas paguen; (2) balance de energía por paso no menor que el de esos controles; (3) energía gastada en aprender por paso menor que la del mismo aprendizaje sin compuerta, sin vida menor; (4) actividad estable durante toda la vida | En curso. Necesidad 1: (1) se cumple contra la red sin plasticidad y no contra el reservorio (+5 499 pasos, IC [−2 298, 13 296]); (3) se cumple (70 % menos energía de aprender, vida +3 776, IC [−3 884, 11 437]); el cerebro se borró. Ver [6.4](#64-mundo-digital) |
 | 5. Memoria y aprendizaje continuo | Memoria asociativa y episódica, consolidación, recuperación contextual, aprendizaje incremental, protección contra la interferencia, en secuencias de tareas | Aprender tareas nuevas sin destruir de forma significativa las anteriores | Bloqueada; el sueño probado en la línea de base queda como antecedente |
 | 6. Regulación y acción | Tálamo, ganglios basales, cerebelo y neuromoduladores, cada uno con una función y una hipótesis propias | Cada componente mejora de forma cuantificable su función y el sistema integrado | Bloqueada |
-| 7. Aprendizaje autónomo | El mundo digital como banco de pruebas: percepción, estado, predicción de consecuencias, exploración, objetivos, acción, evaluación y actualización de modelos | Resolver tareas nuevas por experiencia, predicción y adaptación, sin que cada paso esté programado | Prototipo construido (fases 1 a 3) con un aprendiz mínimo; la fase 4b está en pausa |
+| 7. Vida autónoma | Una mente sin cuerpo que vive en el mundo digital movida por la necesidad de seguir existiendo: se regula, duerme, aprende sola y se mejora a sí misma; percepción, predicción de consecuencias, exploración y acción con el cerebro de la etapa 4, sin tablas ni memorias hechas a mano para la tarea | Con cambio de las reglas del mundo y sin crianza después del destete: (1) vida media no menor que la del aprendiz mínimo con la tabla del modelo del mundo, la referencia vigente; (2) balance de energía ≥ 0 por paso desde el destete; (3) energía de aprender que baja cuando el mundo no cambia y sube cuando cambia | Bloqueada por la etapa 4. Prototipo del mundo (fases 1 a 3) construido con un aprendiz mínimo; la fase 4b está en pausa. Referencia medida en necesidad 1: 30 000 de 30 000 pasos en 10 de 10 semillas |
 | 8. Evolución de la arquitectura | Primero parámetros y reglas locales; después conectividad, columnas, recursos, plasticidad, topología y estrategias, con selección multiobjetivo | Arquitecturas que superen sistemáticamente diseños de referencia, no solo en una tarea | Bloqueada como etapa. Como herramienta, la búsqueda evolutiva de reglas locales puede usarse dentro de la etapa 3 |
 
 **Excepción a la secuencia.** La evolución de reglas de plasticidad, no de arquitectura, es un
@@ -167,10 +180,31 @@ habilita esa búsqueda dentro de la misma etapa.
 5. **No aumentar complejidad para ocultar una limitación.** Si una capa no aprende, agregar
    hipocampo, neuromoduladores o cerebelo no resuelve el problema.
 
-**Consecuencia inmediata.** El trabajo vuelve a la etapa 2. En spikes, una sola capa tiene que
-superar al reservorio del mismo tamaño antes de volver a medir profundidad. La medición en curso
-de la regla de ráfagas en valor esperado en la arquitectura local de CIFAR gris se completa,
-porque informa la etapa 3 a bajo costo.
+**Reorientación: necesidad, plasticidad y supervivencia** (metadato: 2026-12-19). La etapa 3
+enseñó cada capa con la etiqueta de la respuesta correcta transportada por reglas locales, el
+problema clásico del campo. El avance fue chico: la sonda de la capa 3 pasó de 27.49 % (H3d) a
+28.85 % (H-a) en CIFAR gris local, tres capas siguen debajo de una, y fallaron cuatro hipótesis
+causales: el ruido hacia adelante, la inhibición lateral, el oráculo sin ruido y la regla
+evolucionada en el sustituto de tasas. Los datos propios sugieren que el límite está en la fuente
+de la enseñanza: con 10 clases como único maestro, las capas colapsan a pocas dimensiones, y una
+enseñanza sin ruido de muestreo no mejora nada. El
+principio que ordena el plan desde aquí es biológico ([3.5](#35-motivaciones-evolución-y-desafíos)):
+ningún organismo aprende sin motivo; la plasticidad está gobernada por la necesidad y cuesta
+energía que el mundo cobra. Las etapas 3, 4 y 7 se reorganizan alrededor del lazo necesidad →
+plasticidad → supervivencia:
+
+- la etapa 3 queda cerrada en su forma supervisada; su pregunta, si la profundidad paga, pasa a la
+  etapa 4 sin etiquetas;
+- la etapa 4 es anticipar por necesidad: el objetivo de cada capa es su propia entrada siguiente y
+  el tercer factor es la necesidad;
+- la etapa 7 es la vida autónoma, y su criterio se fija contra la referencia que ya vive en el
+  mundo;
+- las etapas 4 y 7 se evalúan con tres medidas en el mundo: vida media, balance de energía por paso
+  y energía gastada en aprender por paso.
+
+**Consecuencia inmediata.** La etapa 4 se mide en el mundo digital con controles del mismo tamaño
+y el mismo costo por spike: la misma red sin plasticidad, el reservorio con la misma compuerta y el
+mismo aprendizaje sin compuerta. La primera prueba, necesidad 1, está en [6.4](#64-mundo-digital).
 
 ## 3. Fundamentos biológicos
 
@@ -257,6 +291,61 @@ fijo.
   intermedio del mundo: con estabilidad gana el instinto, con caos no hay nada que aprender
   ([Dunlap y Stephens 2009, Proc R Soc B](https://doi.org/10.1098/rspb.2009.0602)). Los desafíos tienen que crecer con la población
   ([POET, Wang et al. 2019](https://arxiv.org/abs/1901.01753)).
+
+**La plasticidad gobernada por la necesidad.** Ningún organismo aprende sin motivo: el aprendizaje
+se mantuvo en la evolución porque sin él el organismo muere antes o se reproduce menos, y su costo
+se paga con la misma energía que lo mantiene vivo. La evidencia sostiene cinco afirmaciones de
+diseño.
+
+1. **Tres factores.** La coincidencia de actividad pre y postsináptica deja una marca transitoria en
+   la sinapsis, la traza de elegibilidad; el cambio duradero ocurre solo si un tercer factor
+   llega mientras la marca existe ([Frémaux y Gerstner 2016](https://doi.org/10.3389/fncir.2015.00085);
+   [Gerstner et al. 2018](https://doi.org/10.3389/fncir.2018.00053)). En la corteza, la marca
+   de LTP la convierte en cambio la noradrenalina y la de LTD la serotonina, dentro de una ventana de
+   segundos ([He et al. 2015](https://doi.org/10.1016/j.neuron.2015.09.037)). En CA1, una meseta
+   dendrítica potencia en un solo ensayo entradas que llegaron segundos antes o después
+   ([Bittner et al. 2017](https://doi.org/10.1126/science.aan3846)).
+2. **El neuromodulador habilita la plasticidad cortical.** Los mismos tonos reorganizan el mapa de la
+   corteza auditiva solo si se aparean con la activación del núcleo basal, la fuente de acetilcolina
+   ([Kilgard y Merzenich 1998](https://doi.org/10.1126/science.279.5357.1714)). La acetilcolina
+   actúa sobre el compartimento que produce las ráfagas: modula la electrogénesis de calcio del
+   dendrito apical de L5 ([Williams y Fletcher 2019](https://doi.org/10.1016/j.neuron.2018.11.035)).
+   En la propuesta de [Yu y Dayan 2005](https://doi.org/10.1016/j.neuron.2005.04.026), la
+   acetilcolina señala la incertidumbre esperada y la noradrenalina la inesperada, que ocurre
+   cuando el mundo cambia.
+3. **La necesidad decide qué se procesa.** En la corteza insular, las respuestas a una señal que
+   predice comida existen con hambre y desaparecen con saciedad; activar las neuronas AgRP del
+   hipotálamo las restituye a través del tálamo paraventricular y la amígdala basolateral
+   ([Livneh et al. 2017](https://doi.org/10.1038/nature22375)).
+4. **Aprender cuesta, y el cerebro lo regula según la energía.** En *Drosophila*, formar memoria de
+   largo plazo, que requiere síntesis de proteínas, acorta la supervivencia ante la falta de comida
+   y agua: 17 h contra 21 h con la memoria resistente a la anestesia, que no la requiere
+   ([Mery y Kawecki 2005](https://doi.org/10.1126/science.1111331)). Con hambre, el cerebro de la
+   mosca desactiva la memoria aversiva de largo plazo; forzarla acorta la supervivencia, y el mismo
+   estado es el que permite la memoria apetitiva de largo plazo
+   ([Plaçais y Preat 2013](https://doi.org/10.1126/science.1226018)). Un ayuno leve facilita la
+   memoria de largo plazo después de un solo ensayo, por una vía propia (CRTC)
+   ([Hirano et al. 2013](https://doi.org/10.1126/science.1227170)). La necesidad abre la
+   plasticidad que sirve para cubrirla y cierra la que no paga en la escasez. La señalización es la
+   mayor parte del gasto del cerebro, lo que favorece códigos eficientes
+   ([Attwell y Laughlin 2001](https://doi.org/10.1097/00004647-200110000-00001)).
+5. **Regular es anticipar.** La alostasis propone que la regulación eficiente anticipa las
+   necesidades y se prepara para cubrirlas antes de que aparezcan
+   ([Sterling 2012](https://doi.org/10.1016/j.physbeh.2011.06.004)). La corteza visceromotora
+   emite predicciones del estado del cuerpo y la ínsula granular devuelve el error
+   ([Barrett y Simmons 2015](https://doi.org/10.1038/nrn3950)). En la corteza sensorial, la
+   coincidencia del apical, que lleva contexto y predicción, con la entrada basal produce la ráfaga
+   ([Larkum 2013](https://doi.org/10.1016/j.tins.2012.11.006)), y la predicción con sus errores
+   positivos y negativos aparece como cómputo canónico de la corteza
+   ([Keller y Mrsic-Flogel 2018](https://doi.org/10.1016/j.neuron.2018.10.003)).
+
+**Consecuencia de diseño.** La elegibilidad la da el error de predicción local de cada neurona de dos
+compartimentos: la ráfaga frente a su probabilidad de referencia. El tercer factor lo fabrican las
+señales internas a partir de las variables vitales: el déficit, la amenaza y la sorpresa que
+afecta la supervivencia. Cada spike y cada cambio sináptico se cobran. La única evaluación es la
+vida en el [mundo digital](#64-mundo-digital). Queda abierto qué forma tiene la compuerta: si la
+abre el déficit presente o el anticipado, y si se cierra cuando el déficit es grave, como en
+*Drosophila*.
 
 ### 3.6 Consciente, preconsciente, subconsciente e inconsciente
 
@@ -1735,6 +1824,70 @@ mínimo y ambientes que mutan con la población. Controles: recompensa igual a l
   Estancamiento detectado en las 5 condiciones (primera detección entre las épocas 58 y 131);
   sin explotación del simulador, plasticidad a 0, hiperactividad ni conductas inválidas.
 
+**Etapa 4 en el mundo, necesidad 1: anticipar solo cuando hace falta.** Criterios, diseño y
+calibración preinscritos en `results/mundo/criterios_necesidad_1.json` antes de medir; vidas en
+`results/mundo/necesidad_1/` (pilotos en `piloto/`). El cerebro y el experimento están en
+e0155a0 (`bioelastic/mundo/cerebro.py`, `experiments/exp_necesidad.py`) y se borraron después del
+veredicto, como estaba fijado.
+
+- **Cerebro.** Piramidales de dos compartimentos con el núcleo Rust sin cambios: entrada de
+  Poisson con la corriente sensorial (fuente atendida, símbolo actual y anterior, recuerdo y
+  contexto: 17 líneas), dos capas ocultas de 32 y una salida de 4 × 4 que anticipa el próximo
+  símbolo de la fuente atendida. El agente apuesta con esa anticipación, que reemplaza a la tabla
+  del modelo del mundo. En cada paso hay una presentación de percibir, sin plasticidad, y, si ocurre
+  el evento neuromodulador, una de aprender: la observación anterior otra vez con el símbolo que
+  llegó en el apical de la salida, de modo que la ráfaga marca el error y llega a las ocultas por
+  la retroalimentación directa. El evento ocurre con probabilidad N = hambre, el déficit de energía
+  en [0, 1] de `senales.py`; en esperanza, la consolidación es N veces el cambio de la regla local y
+  el gasto de aprender también. El actor y el crítico son lecturas lineales con la regla del
+  aprendiz mínimo.
+- **Mundo de la prueba.** Dos fuentes reales y una de ruido, sin memoria explícita (capacidad 0),
+  regeneración del pago 0.025, cambio de las reglas 2 × 10⁻⁴ por paso y crianza de 4 000 pasos en
+  la que el progenitor sostiene a la cría en E 0.5, con hambre moderada. El horizonte es de 30 000
+  pasos y el precio por spike de 10⁻⁶: con el del mundo (2 × 10⁻⁵), fijado para el aprendiz mínimo,
+  ningún régimen de la red aprende antes de morir ([registro](#7-registro-de-resultados-negativos)).
+  Con 10⁻⁶, percibir cuesta ~15 % del basal y aprender en cada paso ~30 %. Condiciones del mismo
+  tamaño y costo: (a) necesidad, (b) aprender siempre, (c) sin plasticidad, (d) reservorio con la
+  misma compuerta, (e) aprendiz mínimo con la tabla, (f) aprender al azar con la probabilidad media
+  de (a) en los pilotos, 0.22.
+- **Resultados**, semillas 0 a 9:
+
+  | Condición | Vida media (pasos) | Llegan al horizonte | Anticipación en fuentes reales | Energía de aprender por paso | Balance por paso | Spikes por paso |
+  |---|---|---|---|---|---|---|
+  | (a) necesidad | 16 125 | 2 de 10 | 0.59 | 0.95 × 10⁻⁴ | −1.36 × 10⁻⁴ | 350 |
+  | (b) siempre | 12 349 | 0 de 10 | 0.66 | 3.19 × 10⁻⁴ | −1.10 × 10⁻⁴ | 538 |
+  | (c) sin plasticidad | 7 451 | 0 de 10 | 0.30 | 0 | −6.15 × 10⁻⁴ | 149 |
+  | (d) reservorio | 10 626 | 0 de 10 | 0.46 | 0.69 × 10⁻⁴ | −1.81 × 10⁻⁴ | 232 |
+  | (e) aprendiz mínimo con tabla | 30 000 | 10 de 10 | 1.00 | 0.47 × 10⁻⁴ | +0.19 × 10⁻⁴ | 4 |
+  | (f) azar, misma tasa | 13 185 | 1 de 10 | 0.56 | 0.81 × 10⁻⁴ | −1.41 × 10⁻⁴ | 328 |
+
+  Diferencias pareadas de vida (IC 95 %, t pareada; semillas en que gana cada lado):
+  a − c +8 673 [2 804, 14 543], 9 a 1; a − d +5 499 [−2 298, 13 296], 6 a 4; a − b +3 776
+  [−3 884, 11 437], 6 a 4; a − f +2 940 [−6 550, 12 431], 6 a 4; a − e −13 875 [−20 435, −7 315],
+  0 a 8 (McNemar p = 0.004 a favor de e). Energía de aprender por paso, a − b: −2.24 × 10⁻⁴
+  [−2.55, −1.92] × 10⁻⁴, menor en 10 de 10. Las vidas se reproducen bit a bit con el núcleo de
+  417bd6a.
+- **Veredicto, con la regla fijada.** El criterio principal no se cumple: (a) gana a (c) pero no al
+  reservorio (d). La hipótesis de la necesidad se cumple: (a) no vive menos que (b) y gasta en
+  aprender un 70 % menos. La secundaria del momento no se muestra: (f), con la misma cantidad de
+  aprendizaje al azar, queda entre (a) y (b) sin separarse. El cerebro se borró y no reemplaza al
+  aprendiz mínimo.
+- **Lectura.** Aprender a anticipar paga frente a no aprender: sin plasticidad, la anticipación
+  queda en el azar (0.30) y la vida termina poco después del destete. Las capas ocultas plásticas
+  anticipan mejor que las fijas (0.59 contra 0.46), pero la diferencia de vida, +52 % en la media,
+  tiene un desvío entre semillas del mismo orden: con 10 semillas no se separa. La compuerta muestra
+  el principio en su forma más simple: aprender solo con déficit conserva la vida y ahorra la mayor
+  parte del costo de aprender, mientras que aprender siempre paga ese costo también cuando no hace
+  falta. La distancia con la referencia es grande: la tabla aprende las dos fuentes en decenas de
+  visitas y la red de spikes necesita miles de presentaciones para el ciclo más simple.
+- **Calibración en los pilotos** (registrada en el JSON antes de medir; filas en el
+  [registro](#7-registro-de-resultados-negativos)). Con la entrada completa de 85 líneas, la red no
+  aprende a anticipar. Con 7 fuentes, ni aprender siempre alcanza (0.33). Con una crianza que
+  sobrealimenta (E 1.0, sin hambre), la compuerta no abre durante la crianza y (a) muere después del
+  destete en 4 de 4 vidas piloto, mientras (b) sobrevive en 2 de 4. Aprender solo por el déficit
+  presente no prepara para un déficit futuro: es el caso que la alostasis
+  ([3.5](#35-motivaciones-evolución-y-desafíos)) resuelve anticipando.
+
 ### 6.5 Sueño
 
 **Por qué falló el sueño de la línea de base en f5** (`results/consolidacion_f5.json`):
@@ -1901,6 +2054,12 @@ Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de
 | 2026-12-11 | Dendritas | Umbral de crédito: la regla en tasas con ruido controlado en la señal de cada capa, XOR con 3 capas de 4 | Con correlación ~0.6 por capa resuelve 5 de 5; con ~0.3, 1 de 5; con menos de 0.16, 0 de 5. En spikes, con meseta K 16 + ganancia normalizada: T 100 da 1 de 5 (crédito 0.14 / 0.36 / 0.56) y T 400 da 3 de 5 (0.30 / 0.61 / 0.82), lo que predecía el umbral | La profundidad en spikes queda limitada por cuánto crédito llega a la capa más baja. Llegar al umbral cuesta 4 veces el tiempo y unas 15 veces los spikes de la base (33 900 contra 2 240 por inferencia en Fashion, 3 × 100) |
 | 2026-12-11 | Dendritas | Ráfagas en spikes, Fashion con una pasada, 1 / 2 / 3 capas de 300 (5 semillas, regla preinscrita) | Sonda de la capa de arriba: 79.8 / 78.9 / 78.8; precisión 77.0 / 71.7 / 73.6. La tercera capa no suma (0 de 5) y pierde contra el reservorio de una capa de 900 (sonda 81.5, precisión 80.0). Sí le gana al reservorio de 3 capas (74.1) | Crédito por capa con 3 capas: 0.006 / 0.025 / 0.067 (salida 0.36), lejos del ~0.6 que hace falta. Además, la prueba no discrimina: con una pasada, ni bp gana con la profundidad (sonda 86.1 / 86.2 / 86.1). En valor esperado, la regla le gana al reservorio por 1.6 puntos de sonda con 1 capa, pero tampoco suma con 3 (83.3 / 82.8) |
 | 2026-12-11 | Dendritas | Barrido de constantes en Fashion (eta ×0.5 y ×2, alpha 0.5 y 2, T 200), 1 contra 3 capas. **Desvío del protocolo preinscrito:** se corrió solo la semilla 0 en lugar de 0 a 2, porque Fashion con una pasada no discrimina profundidad ni con bp | En las 6 configuraciones, 3 capas quedan debajo de 1 capa: sonda de arriba de 3 capas contra 1 capa entre −0.3 (alpha 2: 80.8 contra 81.1) y −3.5 (eta ×2: 74.4 contra 77.9). Ninguna alcanza al reservorio de una capa de 900 (81.5) | La falla no depende del punto elegido. El crédito de la oculta más baja queda debajo de 0.008 en todas |
+| 2026-12-19 | Mundo | Etapa 4, necesidad 1: cerebro de dos compartimentos que anticipa el próximo símbolo con la consolidación gobernada por la necesidad (N = hambre), contra la misma red sin plasticidad y el reservorio con la misma compuerta; mundo sin memoria explícita, 10 semillas | Gana a la red sin plasticidad (+8 673 pasos, IC 95 % [2 804, 14 543], 9 de 10) y no al reservorio (+5 499, IC [−2 298, 13 296], 6 de 10): el criterio principal no se cumple. El cerebro (`cerebro.py`), sus agregados al agente y el experimento se borraron; quedan en e0155a0 | Las ocultas plásticas anticipan mejor que las fijas (0.59 contra 0.46), pero el desvío de la vida entre semillas es del orden del efecto; con ese desvío harían falta unas 30 semillas. La tarea (dos fuentes con ciclos cortos) la resuelve en parte una proyección al azar. La hipótesis de la necesidad sí se cumple (70 % menos energía de aprender, sin vida menor) |
+| 2026-12-19 | Mundo | Necesidad 1, secundaria: la compuerta importa por el momento, no solo por la cantidad, contra (f), el mismo aprendizaje al azar con la tasa media de (a) | No se muestra: a − f +2 940 pasos, IC [−6 550, 12 431], 6 de 10 | (f) queda entre (a) y (b) en vida y en energía de aprender: con 10 semillas no se separa el efecto del momento del de la cantidad |
+| 2026-12-19 | Mundo | Necesidad 1, calibración: la red como cerebro con el precio por spike del mundo (2 × 10⁻⁵), semilla piloto 100, mundo de 7 fuentes sin memoria explícita | Ningún régimen vive: T 10 y rho 0.04 gasta 206 spikes por paso y vive 112 pasos; con crianza de 3 000 pasos todos mueren antes de los 2 200, con 0.00 a 0.33 de acierto en las fuentes reales. Los regímenes escasos (T 5–20, rho 0.01–0.04, rate_in 0.05–1.0, w0 0.25–1.0, ocultas 16–32) no aprenden a anticipar; la red sin plasticidad vive más que la que aprende en todos | El precio se fijó para el aprendiz mínimo, que da a lo sumo un spike por neurona y paso; la red de dos compartimentos necesita cientos por presentación para que el error de la ráfaga sea confiable. La prueba usó 10⁻⁶ (percibir ~15 % del basal), declarado antes de medir |
+| 2026-12-19 | Mundo | Necesidad 1, calibración: la red recibe la entrada completa del agente (85 líneas: interocepción, ofertas, alarma y el resto) | Aprender siempre queda entre 0.31 y 0.56 de acierto en las fuentes reales, por tramos de 500 pasos, durante 4 000 pasos | Las líneas que no predicen el símbolo y cambian lento (energía, ofertas, emoción) dominan los conteos de las ocultas. Con la corriente sensorial sola (17 líneas) llega a 0.78 |
+| 2026-12-19 | Mundo | Necesidad 1, calibración: 7 fuentes (real, real, falsa, tóxica, aprendible, aprendida, ruido) con el precio 10⁻⁶ | Aprender siempre anticipa 0.33 en las reales y muere en 3 935 pasos; la referencia con tabla también muere (4 575) sin memoria explícita y con crianza que sobrealimenta | 112 conjunciones de fuente, símbolo anterior y actual superan lo que dos capas de 32 aprenden en una vida; la prueba usó 2 fuentes reales y una de ruido |
+| 2026-12-19 | Mundo | Necesidad 1, calibración: crianza que sobrealimenta (ración decreciente desde 0.003; la cría llega a E 1.0) | Con la compuerta de necesidad, la cría casi no aprende (444 a 495 eventos), anticipa 0.22–0.35 y muere después del destete en 4 de 4 vidas piloto; aprender siempre sobrevive en 2 de 4 | Sin déficit la compuerta no abre, y cuando el déficit llega ya no alcanza el tiempo. La prueba usó crianza con hambre moderada (E 0.5). Aprender por el déficit presente no prepara para el futuro: falta la anticipación alostática |
 | 2026-12-10 | Mundo | Crítico del aprendiz de tres factores | V oscilaba ±70 y la política quedaba fija en una acción | Paso efectivo η·\|φ\|²/(1−γλ) mayor que 1 con trazas largas; se normaliza por 1+\|φ\|² |
 | 2026-12-10 | Mundo | Ínsula (valor de la firma del acuse) | 3 de cada 10 agentes morían de hambre frente a una fuente real con pago a la vista | Aprendía "esta firma no paga" de sus propias apuestas erradas y devaluaba la fuente real; ahora solo una transacción correcta (visible en el acto) entra a la predicción rápida |
 | 2026-12-10 | Mundo | Progreso de aprendizaje rectificado | Daba progreso a la fuente de ruido puro | El ruido del propio error, rectificado, parece descenso; se descuentan 2 errores estándar |
@@ -1949,6 +2108,10 @@ Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de
   grises con 10 pasadas; LPL en tasas no supera al reservorio con capas completas sobre píxeles,
   ver [6.3](#63-neurona-de-dos-compartimentos). Con campos receptivos locales sin pesos compartidos, LPL tampoco supera
   al reservorio local y la capa 3 colapsa; bp en la misma arquitectura sí suma con la profundidad.
+- **Etapa 4, anticipar por necesidad.** Necesidad 1 terminó con el criterio principal sin cumplir
+  y la hipótesis de la necesidad cumplida ([6.4](#64-mundo-digital)). Sigue necesidad 2, a
+  preinscribir: mundo que exija conjunciones que una proyección al azar no da y número de semillas
+  por cálculo de potencia.
 - **Mundo digital, fase 4b** (`agent/mundo`), en pausa. Fase 4b del mundo en pausa en la época
   123 de `f4b_tasa0_s1`; la semilla 0 está completa; se retoma con `experiments/lanzar_fase4b.sh`
   (caché reanudable) cuando las etapas previas del plan se cumplan. Diseño preinscrito y enmienda
@@ -2246,6 +2409,7 @@ experiments/lanzar_fase4.sh 0 1 100 f4r                     # mundo, fase 4 redu
 | `main` (= `master`, v0.3-dev) | red única, batería de estabilidad, prototipos de dendritas, mundo y sueño, motor Rust | integración |
 | `agent/dendritas` | neurona de dos compartimentos, fases 1 a 4 | fases 1 a 3 fusionadas; fase 4 en curso |
 | `agent/mundo` | mundo digital, fases 1 a 4 | fases 1 a 3d y f4r fusionadas; fase 4b en curso |
+| `agent/necesidad` | etapa 4, necesidad 1: cerebro de dos compartimentos que anticipa con compuerta de necesidad, en el mundo digital | fusionada; el cerebro se borró por el criterio fijado y queda en e0155a0 |
 | `agent/sueno` | sueño sobre CD, chainF, cambio de etiqueta y regla oculta | fusionada; el sueño se borró de `Cortex` |
 | `agent/lenguaje` | banco de C, C++ y Rust | fusionada; ganó Rust por el puntaje fijado |
 | `agent/rust-nucleo` | puerto a Rust del núcleo de dendritas, Philox, regla del `unsafe` | fusionada en `agent/corte-rust` |
