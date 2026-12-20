@@ -42,7 +42,7 @@ Una etapa empieza solo cuando la anterior cumple su criterio de salida, preinscr
 | 1. Neurona | **Cumplida** | Los 33 puntos de la superficie de sensibilidad, de ×0.5 a ×2 por parámetro, cumplen la etapa 2 y la estabilidad ([6.1.4](#614-etapa-1-superficie-de-sensibilidad)) |
 | 2. Una capa | **Cumplida** | Una capa en spikes supera al reservorio en 10 de 10 semillas: MNIST +3.86, Fashion +2.32, CIFAR gris local +4.15, paridad de 4 bits +0.20 ([6.1.3](#613-etapa-2-una-capa)) |
 | 3. Crédito entre capas | **Cerrada en su forma supervisada** | La retroalimentación directa resolvió el relevo; el colapso de dimensión fue un síntoma; el oráculo y la regla evolutiva no sirvieron. 3 capas quedan 1.94 puntos debajo de 1 capa ([6.1.5](#615-etapa-3-crédito-entre-capas)) |
-| 4. Anticipar por necesidad | **En curso** | Necesidad 1 y 2, en spikes: no ganan al reservorio. El banco de conjunciones (rondas 1 a 3) eligió tasas. Necesidad 2t: no cumple por poco. Necesidad 3: cerebro confirmado y compuerta g2 por defecto ([6.2](#62-mundo-digital-y-etapa-4)) |
+| 4. Anticipar por necesidad | **En curso** | Necesidad 1 y 2, en spikes: no ganan al reservorio. El banco de conjunciones (rondas 1 a 3) eligió tasas. Necesidad 2t: no cumple por poco. Necesidad 3: cerebro confirmado y compuerta g2 por defecto. Necesidad 4, la prueba de salida con 272 semillas: cumplen los criterios 1, 2 y 4; el 3 falla porque g2 anticipa 0.020 menos que aprender siempre (margen 0.03) ([6.2.7](#627-necesidad-4-prueba-de-salida-de-la-etapa-4)) |
 | 5. Memoria y aprendizaje continuo | Bloqueada | Espera la etapa 4. El sueño de la línea de base no cumplió ningún criterio ([6.3](#63-sueño)) |
 | 6. Regulación y acción | Bloqueada | Espera la etapa 5 |
 | 7. Vida autónoma | Bloqueada | Espera la etapa 4. Referencia: el aprendiz mínimo con tabla vive 30 000 de 30 000 pasos |
@@ -52,10 +52,10 @@ Una etapa empieza solo cuando la anterior cumple su criterio de salida, preinscr
 
 Pasos propuestos; cada criterio se preinscribe antes de medir.
 
-1. **Criterio de salida de la etapa 4 con el cerebro por defecto (g2).** Necesidad 3 midió el
-   cerebro que aprende siempre contra sus controles, y g2 contra aprender siempre. Falta g2 contra
-   la misma red sin plasticidad y contra el reservorio con la misma compuerta, con el balance de
-   energía y la estabilidad de la actividad durante toda la vida.
+1. **Cerrar la etapa 4.** En necesidad 4 ([6.2.7](#627-necesidad-4-prueba-de-salida-de-la-etapa-4))
+   solo falla la anticipación de g2 frente a aprender siempre, y la pérdida está en el aprendizaje
+   temprano. Paso siguiente, a preinscribir con los mismos criterios: una compuerta que no frene
+   mientras el error de anticipación es alto, contra aprender siempre como compuerta por defecto.
 2. **Profundidad sin etiquetas.** La etapa 3 dejó abierta la pregunta de si la profundidad paga.
    En el mundo: dos capas ocultas contra una con el mismo número de neuronas.
 3. **Distancia con el techo.** Antes de agregar mecanismos, medir la anticipación después de cada
@@ -1785,6 +1785,75 @@ necesidad 2t, con semillas nuevas (33 a 65) que no se usaron antes.
     822, 3 000 y 796.
   - Las corridas de necesidad 3 se reproducen bit a bit después del cambio.
 
+#### 6.2.7 Necesidad 4: prueba de salida de la etapa 4
+
+Los cuatro criterios de [2.5](#25-plan-de-investigación-por-etapas), medidos con el cerebro por
+defecto. Criterios en `results/mundo/criterios_necesidad_4.json`, fijados antes de medir. Se usan
+el mundo W2 y el diseño de necesidad 3 sin cambios. El cerebro es `CerebroTasas`: H3c con
+retroalimentación fija al azar capa por capa, τ 1 000 y κ 0.5.
+
+- **Condiciones:**
+  - (g2): el cerebro por defecto, con la compuerta alostática con sorpresa;
+  - (b): el mismo cerebro aprendiendo siempre;
+  - (c): la misma red sin plasticidad;
+  - (d_g2): el reservorio del mismo tamaño con la misma compuerta, que es el control que pide el
+    criterio 1;
+  - (e): el aprendiz mínimo con la tabla de pares, como techo descriptivo, en las primeras 33
+    semillas.
+- **No inferioridad con margen.** «No peor» deja de ser ausencia de evidencia: el IC 95 % debe
+  excluir una pérdida mayor que el margen.
+  - Vida: g2 vive al menos el 90 % de lo que vive b, es decir, IC de g2 − 0.9 b > 0.
+  - Anticipación: la pérdida es menor que 0.03 de acierto.
+  - Balance de energía: el margen es 10⁻⁵ por paso, el 1 % del costo basal.
+- **Semillas.** Son 272 semillas nuevas, de la 66 a la 337, sin uso previo. La cantidad sale de la
+  potencia preinscrita (`potencia_n4`). Con los desvíos de las diferencias pareadas de necesidad 3,
+  la no inferioridad de la vida necesita 272 semillas para potencia 0.80 si g2 = b. Si la verdad
+  fuera la estimación puntual de necesidad 3 (88 % de la vida de b), esa potencia sería 0.006.
+- **Instrumento del criterio 4.** En ventanas de 1 000 pasos se miden los spikes esperados de
+  percibir por paso y la fracción de ocultas saturadas o apagadas (media de la ventana > 0.95 o
+  < 0.01).
+  - Una vida es estable si, en todas sus ventanas, la actividad queda entre 0.5 y 2 veces la de la
+    primera ventana y las saturadas no pasan de 0.25.
+  - El criterio se cumple con el 95 % de las vidas estables.
+  - El umbral de saturación se fijó después de ver los pilotos 100 a 104, donde las saturadas de
+    g2 llegaban a 0.19. Queda declarado en los criterios.
+
+| Condición | Vida media (pasos) | Llegan al horizonte | Anticipación (vida / último tercio) | Energía de aprender por paso | Balance por paso | Vidas estables | Saturadas en la última ventana (media) |
+|---|---|---|---|---|---|---|---|
+| (g2) por defecto | 17 326 | 44 de 272 | 0.633 / 0.566 | 3.3 × 10⁻⁴ | −0.82 × 10⁻⁴ | 270 de 272 | 0.076 |
+| (b) siempre | 17 312 | 38 de 272 | 0.654 / 0.567 | 4.9 × 10⁻⁴ | −0.85 × 10⁻⁴ | 267 de 272 | 0.077 |
+| (c) sin plasticidad | 4 749 | 0 de 272 | 0.253 / 0.254 | 0 | −8.4 × 10⁻⁴ | 272 de 272 | 0.007 |
+| (d_g2) reservorio con g2 | 11 882 | 5 de 272 | 0.508 / 0.504 | 2.4 × 10⁻⁴ | −1.9 × 10⁻⁴ | 272 de 272 | 0.006 |
+| (e) techo, 33 semillas | 30 000 | 33 de 33 | 0.983 / 0.983 | 0.6 × 10⁻⁴ | +0.2 × 10⁻⁴ | — | — |
+
+- **Criterio 1, se cumple.** Diferencias de vida, con IC 95 % y semillas a favor de cada lado:
+  - g2 − c: +12 577 [11 558, 13 596], 266 a 6;
+  - g2 − d_g2: +5 444 [4 236, 6 652], 184 a 86.
+  
+  McNemar no favorece al control en ningún caso.
+- **Criterio 2, se cumple.** Diferencias de balance por paso:
+  - g2 − c: +7.6 × 10⁻⁴ [7.3, 7.9] × 10⁻⁴;
+  - g2 − d_g2: +1.1 × 10⁻⁴ [0.9, 1.2] × 10⁻⁴.
+- **Criterio 3, no se cumple.**
+  - Energía de aprender: g2 − b −1.6 × 10⁻⁴ [−1.7, −1.6] × 10⁻⁴, un 33 % menos.
+  - Vida: no es inferior. g2 − 0.9 b da +1 745 [499, 2 990]. La diferencia directa g2 − b es +13
+    [−1 292, 1 319], el empate.
+  - Anticipación: g2 − b −0.020 [−0.036, −0.005]. El límite inferior pasa el margen de 0.03 y el
+    intervalo entero queda debajo de 0: g2 anticipa peor que b.
+- **Criterio 4, se cumple.** Son estables 270 de 272 vidas (99.3 %). La actividad queda entre 0.83
+  y 1.88 veces la de la primera ventana. Las 2 vidas inestables superan el umbral de saturación,
+  con un máximo de 0.30. Aprender en las ocultas satura unidades con el tiempo: la última ventana
+  tiene 0.076 en g2 y 0.077 en b, contra 0.006–0.007 en (c) y (d_g2).
+- **Veredicto, con la regla fijada.** La etapa 4 no queda cumplida: falla la anticipación del
+  criterio 3.
+- **Causa, medida después del veredicto.** En el último tercio de la vida, g2 y b anticipan igual:
+  −0.001 [−0.025, 0.023]. La pérdida está en los dos primeros tercios, y por lo tanto en la
+  velocidad de aprendizaje. La compuerta abre en el 67 % de los pasos, también mientras el cerebro
+  todavía aprende el mundo. Con eso, g2 llega más tarde a la misma anticipación.
+- **Consecuencia para la compuerta por defecto.** La regla de necesidad 3 pedía que la
+  anticipación no fuera peor que la de aprender siempre. Con 272 semillas, g2 no la cumple. Según
+  el principio de prioridad, aprender siempre aprende mejor con la misma vida.
+
 ### 6.3 Sueño
 
 **Por qué falló el sueño de la línea de base en f5** (`results/consolidacion_f5.json`):
@@ -2435,6 +2504,7 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 
 | Fecha | Componente | Qué se probó | Qué pasó | Causa |
 |---|---|---|---|---|
+| 2026-12-20 | Mundo | Etapa 4, necesidad 4: prueba de salida con los 4 criterios de 2.5 y el cerebro por defecto (g2), 272 semillas nuevas (66 a 337) por potencia, no inferioridad con margen | Cumplen los criterios 1 (g2 − d_g2 +5 444 pasos, IC [4 236, 6 652]), 2 y 4 (270 de 272 vidas estables). El 3 no: g2 gasta 33 % menos en aprender y vive lo mismo que b (+13, IC [−1 292, 1 319]), pero anticipa peor (−0.020, IC [−0.036, −0.005]; margen 0.03). La etapa 4 no queda cumplida | Medido después del veredicto: en el último tercio de la vida anticipan igual (−0.001, IC [−0.025, 0.023]); la compuerta frena el aprendizaje temprano. Con 272 semillas, g2 tampoco cumple la regla de entrada de necesidad 3 (anticipación no peor que aprender siempre) |
 | 2026-12-20 | Mundo | Etapa 4, necesidad 3: compuerta del déficit presente (a) contra aprender siempre (b), con el cerebro en tasas y las semillas nuevas 33 a 65 | Vive menos (−3 966 pasos, IC [−7 566, −366]) y anticipa peor (−0.13, IC [−0.17, −0.09]), con 76 % menos energía de aprender. No entra al default | Abre en el 24 % de los pasos. En un mundo que cambia, aprender solo con hambre presente deja la anticipación lejos de la de aprender siempre, y la vida lo paga. Réplica de necesidad 2t, ahora con significancia |
 | 2026-12-20 | Mundo | Etapa 4, necesidad 3: compuerta alostática (g1), N = max(hambre(E), hambre(E + τ b̂)), τ 1 000 fijado en las semillas piloto | No vive menos que (b) (−1 429, IC [−4 309, 1 451]) y gasta 49 % menos en aprender, pero anticipa peor (−0.057, IC [−0.099, −0.016]). No entra al default | La necesidad de energía, aunque se adelante, no abre donde el error es grande. La versión con la necesidad de información (g2) sí entra. τ quedó en el extremo superior de la grilla preinscrita |
 | 2026-12-20 | Mundo | Cerebro en tasas como cerebro por defecto, con el precio por spike de las fases 1 a 4 (2 × 10⁻⁵); sonda de 4 vidas en el mundo por defecto | Muere entre los pasos 40 y 54; el aprendiz mínimo vive el tramo entero (3 000) | El cerebro emite unos 600 spikes esperados por paso, 100 veces los del aprendiz mínimo. El precio por defecto del mundo pasa a 10⁻⁶, el de la etapa 4; las fases 1 a 4 se reproducen con 2 × 10⁻⁵ y el aprendiz mínimo |
