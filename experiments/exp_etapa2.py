@@ -454,7 +454,9 @@ E3_H3C = dict(E3_BASE, plin=1, pb=0.5, alpha=0.25)         # H3c (plin borrado d
 
 
 def e3_evo(k):
-    """Regla de la búsqueda evolutiva traducida al núcleo de spikes (criterios_etapa3_evo_spikes.json):
+    """Regla de la búsqueda evolutiva traducida al núcleo de spikes (criterios_etapa3_evo_spikes.json).
+    La regla falló (resumen_etapa3_evo_spikes.json) y th_b, th_u, th_h, th_thr, ltd y sst_g se borraron
+    del núcleo: esta función sólo documenta la traducción y nombra la caché de las corridas registradas.
     el genoma elegido en veredicto_evo_reevaluacion.json, con eta relativo al default de cada modelo
     (eta_spk = 5e-4 x 10^(log10_eta + 2)). k es el punto de la grilla de calibración: 1 traducción;
     2 eta del default de spikes; 3 pb del default de spikes; 4 ambos. 5 a 8: los mismos con la SST
@@ -992,6 +994,36 @@ def evo_spikes_resumen():
                     default_3=float(np.mean([r["val_acc"] for r in df3.values()])) if df3 else None))
     out["cumple"] = all(out.get(c, {}).get("cumple") for c in ("1_contra_default", "2_deriva", "3_costo", "4_entrada_etapa4"))
     (OUT / "resumen_etapa3_evo_spikes.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    return out
+
+
+def evo_ablaciones_resumen():
+    """Ablaciones descriptivas de la regla evolutiva en spikes (criterios_etapa3_evo_spikes.json):
+    semillas piloto 100 y 101, 2 000 x 10 x 2 vistas, contra el default y evo 7 en el mismo flujo."""
+    import json
+    from exp_dendritas import OUT
+    def L(t):
+        return {s: json.loads((OUT / f"e3spk_spk_d3_{t}_s{s}.json").read_text())
+                for s in (100, 101) if (OUT / f"e3spk_spk_d3_{t}_s{s}.json").exists()}
+    def fila(R, nombre):
+        if not R:
+            return dict(nombre=nombre, n=0, corrida=False)
+        m = lambda k, i=None: [round(float(np.mean([(r[k][i] if i is not None else r[k]) for r in R.values()])), 4)]
+        return dict(nombre=nombre, n=len(R),
+                    sonda=(np.mean([r["probe"] for r in R.values()], 0) * 100).round(2).tolist(),
+                    sonda_capa3=[round(r["probe"][-1] * 100, 2) for r in R.values()],
+                    deriva=[[round(x, 3) for x in r["rate_drift"]] for r in R.values()],
+                    dim=np.mean([r["dim"] for r in R.values()], 0).round(1).tolist(),
+                    credito=np.mean([r["credito"][:3] for r in R.values()], 0).round(3).tolist(),
+                    salida=m("val_acc")[0], spikes=round(float(np.mean([r["spikes_per_inference"] for r in R.values()]))))
+    t0 = "_".join(f"{k}{v}" for k, v in sorted(dict(E3_BASE, direct=1.0).items())) + "_v2_n2000"
+    out = dict(default=fila(L(t0), "default"),
+               evo7=fila(L("T100_direct1.0_evo7.0_v2_n2000"), "regla completa, SST sobre g, pb 0.30"),
+               evo5=fila(L("T100_direct1.0_evo5.0_v2_n2000"), "regla completa, SST sobre g, pb traducido"),
+               evo9=fila(L("T100_direct1.0_evo9.0_v2_n2000"), "ráfaga y apical (sin hebbiano ni LTD)"),
+               evo10=fila(L("T100_direct1.0_evo10.0_v2_n2000"), "ráfaga, hebbiano con umbral y LTD (sin apical)"),
+               evo11=fila(L("T100_direct1.0_evo11.0_v2_n2000"), "sólo pb, alpha y eta traducidos, regla de ráfagas"))
+    (OUT / "resumen_etapa3_evo_ablaciones.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
     return out
 
 

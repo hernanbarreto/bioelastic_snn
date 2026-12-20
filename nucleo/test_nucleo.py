@@ -26,13 +26,7 @@ def test_mismo_struct():
 GRID = [dict(), dict(stp=0), dict(graded=4), dict(graded=3, gnorm=1), dict(gnorm=1, stp=0),
         dict(pop=3, noise=0.05), dict(pop=2, noise=0.1, graded=2, gnorm=1, stp=0),
         dict(lam=0.05), dict(pop=2, noise=0.02, lam=0.05), dict(direct=0, graded=3, gnorm=1),
-        dict(e_max=0.0, g_soma=0.0), dict(T=7, eta_s=1e-2, eta_a=1e-2),
-        # regla de las capas ocultas (etapa 3, búsqueda evolutiva)
-        dict(th_b=1.11, th_u=0.44, th_h=-1.58, th_thr=0.32, ltd=0.125, pb=0.2, alpha=1.57),
-        dict(th_b=0.5, th_u=0.8, th_h=0.7, th_thr=0.1, ltd=-0.05, lam=0.05, pop=2, noise=0.05),
-        dict(th_u=0.6, th_h=-1.0, th_thr=0.4, ltd=0.1, gnorm=0, direct=0, e_max=0.0),
-        dict(th_b=1.11, th_u=0.44, th_h=-1.58, th_thr=0.32, ltd=0.125, sst_g=1, eta_s=1e-2, eta_a=1e-2),
-        dict(th_u=0.6, th_h=-1.0, th_thr=0.4, ltd=0.1, sst_g=1, direct=0, pop=2, noise=0.05)]
+        dict(e_max=0.0, g_soma=0.0), dict(T=7, eta_s=1e-2, eta_a=1e-2)]
 
 
 @pytest.mark.skipif(os.environ.get("NUCLEO_MODO", "dual") != "dual", reason="sólo en modo dual")
@@ -126,8 +120,7 @@ def test_columna_segura_y_debug_iguales_al_c(perfil, azar):
     d.c = dual._cdll(dual._compile_c("c", dual.CORE_CTR))
     d.r = dual._cdll(dual._rust_perfil(perfil))
     _net._lib, _net._load = d, (lambda: d)
-    for kw in (dict(), dict(pop=2, noise=0.05, graded=3, gnorm=1), dict(lam=0.05, pop=2, noise=0.05),
-               dict(th_b=1.11, th_u=0.44, th_h=-1.58, th_thr=0.32, ltd=0.125, pop=2, noise=0.05, sst_g=1)):
+    for kw in (dict(), dict(pop=2, noise=0.05, graded=3, gnorm=1), dict(lam=0.05, pop=2, noise=0.05)):
         net = DendriticNet([20, 12, 9, 4], 2, Params(T=20, eta_s=1e-2, **kw), seed=5)
         rng = np.random.default_rng(1)
         for k in range(4):
@@ -166,8 +159,7 @@ _SIN_COMPARAR = {"n", "m", "eta", "rho", "lg",                   # entradas cons
                  "rng"}                                           # estado del azar: dual lo compara aparte
 
 
-@pytest.mark.parametrize("kw", [dict(), dict(direct=0), dict(pop=2, noise=0.02),
-                                dict(th_b=1.11, th_u=0.44, th_h=-1.58, th_thr=0.32, ltd=0.125, sst_g=1)])
+@pytest.mark.parametrize("kw", [dict(), dict(direct=0), dict(pop=2, noise=0.02)])
 def test_dual_compara_todos_los_arrays(kw):
     """Cada array que el núcleo puede escribir se compara entero entre C y Rust: falla si dual.py
     omite un array o lo toma con otro tamaño que el que tiene en net.py."""

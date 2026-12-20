@@ -75,9 +75,7 @@ class _Net(C.Structure):
                 ("mask", C.POINTER(C.POINTER(C.c_uint8))),
                 ("cout_ptr", C.POINTER(C.POINTER(C.c_int))), ("cout_idx", C.POINTER(C.POINTER(C.c_int))),
                 ("cin_ptr", C.POINTER(C.POINTER(C.c_int))), ("cin_idx", C.POINTER(C.POINTER(C.c_int))),
-                ("direct", C.c_int),
-                ("th_b", C.c_float), ("th_u", C.c_float), ("th_h", C.c_float), ("th_thr", C.c_float),
-                ("ltd", C.c_float), ("sst_g", C.c_int)]
+                ("direct", C.c_int)]
 
 
 @dataclass
@@ -118,12 +116,6 @@ class Params:
     direct: int = 1             # 1: el apical de cada oculta recibe las ráfagas de la salida (Y[l]: U[L] x U[l]);
                                 # por defecto desde la etapa 3 (H-a: capa 3 +1.36 y capa 1 +2.23 sobre el relevo
                                 # capa por capa, CIFAR gris local, 5 de 5). Con una sola oculta no cambia nada
-    th_b: float = 1.0           # regla de las capas ocultas, en cada evento (etapa 3, búsqueda evolutiva):
-    th_u: float = 0.0           #   g = th_b (b - pb) + th_u u_a + th_h (z - th_thr) - ltd, con u_a el desvío
-    th_h: float = 0.0           #   apical normalizado del evento y z = tasa propia / e_max antes del evento;
-    th_thr: float = 0.0         #   dW = eta (g - lam) x_pre. Con th_b 1 y th_u = th_h = ltd = 0 es la regla
-    ltd: float = 0.0            #   de ráfagas (results/dendritas/criterios_etapa3_evo_spikes.json)
-    sst_g: int = 0              # 1: la SST de las ocultas regula g (en la regla de ráfagas, g = B - pb)
     pop: int = 1                # neuronas por unidad (ensamble)
     noise: float = 0.0          # ruido de membrana por ms (desvío), independiente por neurona
 
@@ -194,14 +186,13 @@ class DendriticNet:
         s.cnt_e, s.cnt_b = P("ce", self.cnt_e), P("cb", self.cnt_b)
         for k in ("tau_m", "tau_pre", "tau_a", "tau_e", "tau_thr", "thr_inc", "refr_ms", "alpha", "c",
                   "pb", "lam", "g", "r_hi", "r_lo", "rate_in", "eta_s", "eta_pv", "eta_ip",
-                  "pv_gain", "e_max", "g_soma", "eta_a", "noise", "th_b", "th_u", "th_h", "th_thr", "ltd"):
+                  "pv_gain", "e_max", "g_soma", "eta_a", "noise"):
             setattr(s, k, getattr(p, k))
         s.eta = self.eta.ctypes.data_as(FP); s.rho = self.rho.ctypes.data_as(FP)
         s.stp = int(p.stp)
         s.direct = int(p.direct)
         s.graded = int(p.graded); s.gnorm = int(p.gnorm); s.eta_v = p.eta_v
         s.avar = P("av", self.avar)
-        s.sst_g = int(p.sst_g)
         s.learn_from = self.L if reservoir else plastic_from
 
     def record(self, on: bool = True):
