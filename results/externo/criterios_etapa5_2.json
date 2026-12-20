@@ -1,0 +1,114 @@
+{
+ "experimento": "etapa 5, segunda prueba: proyección ortogonal hebbiana (HLOP) con la captura del subespacio disparada por la sorpresa, en la red del proyecto (h3c_hlop) contra la misma red sin protección (h3c, el default)",
+ "fecha_preinscripcion": "2026-12-20",
+ "commit_base": "78a407e",
+ "antecedente": "primera prueba (criterios_etapa5_1.json, README 6.7): marcado y captura +18.5 puntos en pmnist_agem y sin efecto en pmnist_hlop, donde la calibración con 3 tareas la apagó; no cumplió y se borró (código en bff7a9f)",
+ "eleccion": "aprobada como segunda prueba: HLOP (Xiao et al. 2024, ICLR, arXiv 2402.11984) tiene la mejor cifra publicada en pmnist_hlop (95.15 %) y protege lo aprendido con cualquier regla que cambie los pesos con la traza presináptica. Base biológica pieza por pieza en README 3.8",
+ "mecanismo": {
+  "nombre": "h3c_hlop",
+  "circuito_lateral": "por capa plástica, sobre la entrada aumentada x = [e_{l-1}, 1] (n = tamaño + 1): neuronas consolidadas M (filas ortonormales) y nuevas H (k = techo(n / 4))",
+  "regla_lateral": "regla hebbiana generalizada de Sanger sobre el residuo r = x - M^T M x: y = H r, dH = (alfa / P) (y r^T - LT(y y^T) H), media de 64 muestras, alfa 0.5, P media móvil de |r|^2 (constante 1 000 muestras). H se inicia al azar con filas de norma 1",
+  "traza": "dW = eta d x_hat^T con x_hat = x - M^T M x; la columna del 1 es el sesgo. Sin consolidadas, el cálculo es el de h3c",
+  "captura": "agrega a M las primeras filas de H mientras E_M + suma(lambda_i) < tau E_x, incluida la que cruza (umbral de energía de GPM); lambda_i, E_x y E_M son medias móviles (5 000 muestras) de y_i^2, |x|^2 y |M x|^2; ortonormalización por QR; H se reinicia",
+  "disparador": "las dos sorpresas dentro de 1 000 muestras: el error inesperado (transición de g3 de «consolidado» a «aprender», theta 0.7, delta 0.05, tau_error 100, tau_lento 1000, con err = 1 - p de la clase enseñada) y la novedad sensorial (rho = |r - H^T H r|^2 / |x|^2 del circuito de la primera capa; media rápida de 100 muestras mayor que la lenta de 1 000 en más de 0.05). Captura la primera muestra con novedad dentro de las 1 000 que siguen a un error inesperado posterior a la última captura. Ningún aviso externo de cambio de tarea",
+  "codigo": "bioelastic/dendritas/proyeccion.py; experiments/exp_externo.RedTasas(hlop_tau); bioelastic/mundo/cerebro.CerebroTasas(proyeccion). Tests en tests/test_proyeccion.py",
+  "costo_en_el_mundo": "los spikes laterales (25 sum|y| con la entrada normalizada) se cobran como spikes de aprender; cada sinapsis lateral cambiada por la regla hebbiana o fijada en una captura, como cambio sináptico"
+ },
+ "diagnostico_previo": {
+  "disparador": "semilla piloto 100, h3c, corriente completa de pmnist_agem: el detector de g3 da una transición en las primeras 28 muestras de cada tarea nueva y 66 más a mitad de tarea (60 en las últimas 6 tareas). Motivo de exigir novedad sensorial",
+  "pruebas_de_funcionamiento": "semilla piloto 100, tau 0.95, 3 tareas, antes de fijar esta regla: pmnist_hlop A 0.862 (h3c 0.838), pmnist_agem 0.912 (h3c 0.879), una captura por cambio de tarea; smnist_mir sin capturas. No se usan para elegir"
+ },
+ "red_del_proyecto": "h3c con la eta de la comparación 1 (0.03, 0.03 y 0.1), mismo lote, inicialización y semillas; las corridas med_h3c_s0..9 de la comparación 1 son el control pareado (reproducidas bit a bit en la primera prueba)",
+ "semillas_piloto": [
+  100,
+  101
+ ],
+ "semillas_medicion": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "bancos": {
+  "pmnist_agem": {
+   "protocolo": "el de la comparación externa 1, sin cambios",
+   "grilla_tau": [
+    0.9,
+    0.95,
+    0.97,
+    0.99
+   ]
+  },
+  "pmnist_hlop": {
+   "protocolo": "el de la comparación externa 1, sin cambios",
+   "grilla_tau": [
+    0.9,
+    0.95,
+    0.97,
+    0.99
+   ]
+  },
+  "smnist_mir": {
+   "protocolo": "el de la comparación externa 1, sin cambios",
+   "grilla_tau": [
+    0.9,
+    0.95,
+    0.97,
+    0.99
+   ]
+  }
+ },
+ "calibracion": {
+  "que": "solo tau, en las semillas piloto 100 y 101, con la secuencia completa de tareas de la fase de medición de cada banco (17 en pmnist_agem, 10 en pmnist_hlop, 5 en smnist_mir)",
+  "regla": "mayor acierto final A medio de las dos semillas piloto; empate dentro de 0.005, el tau menor (menos neuronas laterales)",
+  "borde": {
+   "abajo": [
+    0.8,
+    0.7
+   ],
+   "arriba": [
+    0.995,
+    0.998
+   ]
+  },
+  "borde_regla": "si el tau elegido es el extremo de los probados, se prueba el siguiente hacia afuera; hasta 2 pasos",
+  "fijada_antes_de_ver": "esta regla se fija antes de correr cualquier punto de la grilla"
+ },
+ "criterio_principal": {
+  "bancos": [
+   "pmnist_agem",
+   "pmnist_hlop"
+  ],
+  "regla": "en cada uno de los dos permutados, la diferencia pareada de acierto final A (h3c_hlop - h3c) tiene IC 95 % (t de Student, 9 gl) con límite inferior > 0 y h3c_hlop supera a h3c en 10 de 10 semillas. Se exigen los dos bancos"
+ },
+ "control_de_dano": {
+  "medida": "acierto en línea durante la primera tarea medida",
+  "margen_puntos": 2,
+  "regla": "en los dos permutados, límite inferior del IC 95 % de la diferencia pareada mayor que -2 puntos"
+ },
+ "descriptivo": {
+  "smnist_mir": "solo descriptivo",
+  "costo": "neuronas laterales por capa al final (consolidadas y nuevas), spikes laterales esperados por muestra aprendida (25 sum|y|, con y la respuesta de cada neurona lateral a la entrada normalizada, consolidadas y nuevas), spikes por inferencia de la red y CPU por corrida",
+  "distancia": "a EWC, SI y SGD reimplementados (pareada) y a las cifras publicadas; en pmnist_hlop, a HLOP en su protocolo: 95.15 %, BWT -1.30 (red de spikes con DSR), 95.25 % en red sin spikes"
+ },
+ "decision": "si se cumplen el criterio principal y el control de daño, pasa a la prueba en el mundo; si el mundo no la rechaza, entra al default de CerebroTasas, del Agente y de la red del banco. Si no, se borra, se registra en la sección 7 y se propone la causa y el paso siguiente",
+ "prueba_en_el_mundo": {
+  "condicion": "solo si se cumplen el criterio principal y el control de daño en los bancos",
+  "diseno": "el de necesidad 6 sin cambios (results/mundo/criterios_necesidad_6.json)",
+  "condiciones": {
+   "hl": "el default con proyeccion = tau_mundo",
+   "pc": "el default vigente"
+  },
+  "calibracion": "tau_mundo en las semillas piloto 100 a 119 con la grilla de los bancos: mayor anticipación media; empate dentro de 0.005, mayor vida media",
+  "semillas": "272 semillas nuevas, de la 882 a la 1153",
+  "criterios": "no inferioridad con los márgenes de necesidad 4: vida, límite inferior del IC 95 % de hl - 0.9 pc mayor que 0; anticipación, límite inferior del IC 95 % de hl - pc mayor que -0.03",
+  "descriptivo": "balance y energía de aprender por paso, capturas, neuronas laterales y velocidad de reaprendizaje (la medida de necesidad 6)"
+ },
+ "presupuesto_cpu_h": 12
+}
