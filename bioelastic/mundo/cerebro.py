@@ -27,10 +27,18 @@ Compuerta (el evento que habilita la plasticidad ocurre con probabilidad N):
   alostatica_sorpresa   N = min(1, alostatica + kappa err): además, la necesidad de información,
                         que crece con el error de anticipación reciente err (media móvil de 1 - p del
                         símbolo que llegó)
+  alostatica_informacion
+                        N = max(alostatica, N_inf): la necesidad de información manda mientras hay
+                        mucho por aprender. N_inf = 1 en modo «aprender»; en modo «consolidado»,
+                        min(1, kappa err). Con err (rápida, tau_error) y err_l (lenta, tau_lento):
+                        aprender -> consolidado si err < theta y |err - err_l| < delta (error bajo y
+                        estable); consolidado -> aprender si err > theta + delta o si
+                        err - err_l > delta (error inesperado). Nace en «aprender»
 con hambre(E) = clip(2 (E_eq - E) / E_eq, 0, 1), la misma de senales.py.
 
-Por defecto (README 6.2, necesidad 3): plasticidad completa y compuerta alostatica_sorpresa con
-tau 1000 y kappa 0.5, fijados en las semillas piloto. Es el cerebro por defecto del agente.
+Por defecto (README 6.2, necesidad 4): plasticidad completa y compuerta siempre. Con 272 semillas,
+alostatica_sorpresa gastó 33 % menos en aprender con la misma vida pero anticipó peor; por el
+principio de prioridad, aprender siempre queda por defecto. Es el cerebro por defecto del agente.
 
 Energía (la cobra el mundo): spikes esperados con el conteo de net.spikes() en spikes, 10 e eventos
 por unidad oculta o de salida y presentación (0.5 eventos por ms en 20 ms) y 3 pb spikes extra por
@@ -44,7 +52,7 @@ from ..dendritas.rate import RateNet
 from .aprendiz import AprendizTresFactores, _Plastica
 
 PLASTICIDADES = ("completa", "reservorio", "congelada")
-COMPUERTAS = ("siempre", "deficit", "azar", "alostatica", "alostatica_sorpresa")
+COMPUERTAS = ("siempre", "deficit", "azar", "alostatica", "alostatica_sorpresa", "alostatica_informacion")
 
 
 class _RedH3c(RateNet):
@@ -72,11 +80,12 @@ class CerebroTasas(AprendizTresFactores):
     SPK_POR_UNIDAD = 10.0
 
     def __init__(self, n_entrada: int, n_acciones: int, genoma, rng: np.random.Generator,
-                 plasticidad: str = "completa", compuerta: str = "alostatica_sorpresa", ocultas=(32, 32),
+                 plasticidad: str = "completa", compuerta: str = "siempre", ocultas=(32, 32),
                  eta: float = 0.1, amp: float = 0.125, resolucion: float = 1e-6, semilla: int = 0,
                  escala_rasgos: float = 1.0, p_azar: float = 0.0, tau: float = 1000.0,
                  kappa: float = 0.5, tau_balance: float = 100.0, tau_error: float = 100.0,
-                 sentidos=None, eps_pred: float = 0.05):
+                 sentidos=None, eps_pred: float = 0.05, theta: float = 0.6, delta: float = 0.05,
+                 tau_lento: float = 1000.0):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -93,6 +102,9 @@ class CerebroTasas(AprendizTresFactores):
         self.kappa = float(kappa)
         self.a_bal = 1.0 / float(tau_balance)
         self.a_err = 1.0 / float(tau_error)
+        self.a_lento = 1.0 / float(tau_lento)
+        self.theta = float(theta)
+        self.delta = float(delta)
         self.resolucion = resolucion
         self.escala_rasgos = escala_rasgos
         self.eps_pred = eps_pred
@@ -114,11 +126,14 @@ class CerebroTasas(AprendizTresFactores):
         self._E_prev = None
         self.balance = 0.0          # media móvil de dE por paso (interocepción)
         self.error = 0.75           # media móvil del error de anticipación (azar con 4 símbolos)
+        self.error_lento = 0.75     # la misma, lenta: el error esperado en este contexto
+        self.aprendiendo = True     # modo de la necesidad de información (alostatica_informacion)
         self._spk = 0
         self._syn = 0
         self._T = np.eye(4, dtype=np.float32)
         self.cuenta = dict(spk_percibir=0.0, spk_aprender=0.0, syn_red=0.0, syn_lectura=0.0,
-                           eventos=0, necesidad=0.0, compuerta=0.0, pasos=0, validos=0)
+                           eventos=0, necesidad=0.0, compuerta=0.0, pasos=0, validos=0,
+                           modo_aprender=0)
 
     # ------------------------------------------------------------------ compuerta
     def _hambre(self, E: float) -> float:
@@ -136,6 +151,8 @@ class CerebroTasas(AprendizTresFactores):
         N = max(self._hambre(E), self._hambre(E + self.tau * self.balance))
         if c == "alostatica_sorpresa":
             N = min(1.0, N + self.kappa * self.error)
+        elif c == "alostatica_informacion":
+            N = max(N, 1.0 if self.aprendiendo else min(1.0, self.kappa * self.error))
         return float(N)
 
     def resultado(self, simbolo: int, valido: bool, necesidad: float, E: float | None = None) -> None:
@@ -151,7 +168,15 @@ class CerebroTasas(AprendizTresFactores):
                 self.balance += self.a_bal * ((E - self._E_prev) - self.balance)
             self._E_prev = E
         if valido and self._x_prev is not None:
-            self.error += self.a_err * ((1.0 - float(self.pred[int(simbolo)])) - self.error)
+            err = 1.0 - float(self.pred[int(simbolo)])
+            self.error += self.a_err * (err - self.error)
+            self.error_lento += self.a_lento * (err - self.error_lento)
+            dif = self.error - self.error_lento
+            if self.aprendiendo:
+                self.aprendiendo = not (self.error < self.theta and abs(dif) < self.delta)
+            else:
+                self.aprendiendo = self.error > self.theta + self.delta or dif > self.delta
+            c["modo_aprender"] += int(self.aprendiendo)
         if not self.capas or not valido or self._x_prev is None:
             return
         c["validos"] += 1

@@ -42,7 +42,7 @@ class Agente:
         Barto: +1 por cada reproducción; los reflejos innatos siguen).
         congelado: control de Baldwin; ninguna plasticidad en vida (pesos, ínsula, Pavlov, modelo).
         aprendiz: None (por defecto) es el cerebro en tasas que anticipa (cerebro.py: plasticidad
-        completa, compuerta alostática con sorpresa; README 6.2, necesidad 3); "minimo" es el
+        completa, aprende siempre; README 6.2, necesidad 4); "minimo" es el
         aprendiz LIF mínimo con la tabla de pares del modelo del mundo, con el que se midieron las
         fases 1 a 4 y que queda como techo descriptivo; o una fábrica (n_entrada, n_acciones,
         genoma, rng) -> AprendizTresFactores.

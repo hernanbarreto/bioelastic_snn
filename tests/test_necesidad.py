@@ -54,11 +54,38 @@ def _vivir(c, n, necesidad=1.0, E=None, valido=True):
 
 def test_validacion():
     assert set(PLASTICIDADES) == {"completa", "reservorio", "congelada"}
-    assert set(COMPUERTAS) == {"siempre", "deficit", "azar", "alostatica", "alostatica_sorpresa"}
+    assert set(COMPUERTAS) == {"siempre", "deficit", "azar", "alostatica", "alostatica_sorpresa",
+                               "alostatica_informacion"}
     with pytest.raises(ValueError):
         _c(compuerta="otra")
     with pytest.raises(ValueError):
         _c(plasticidad="otra")
+
+
+def test_compuerta_de_informacion_con_histeresis():
+    """g3: nace en «aprender» (N = 1 aunque no haya hambre); pasa a «consolidado» con el error bajo y
+    estable (N = max(alostática, kappa err)); vuelve a «aprender» ante un error inesperado."""
+    c = _c("alostatica_informacion", theta=0.6, delta=0.05, kappa=0.5)
+    E_eq = G.E_eq
+    assert c.aprendiendo and c.probabilidad_evento(0.0, E_eq) == 1.0
+    c.percibir(_x(0), None)
+    # error bajo y estable: la predicción acierta con p alta
+    c.pred = np.array([0.97, 0.01, 0.01, 0.01])
+    for _ in range(3000):
+        c.resultado(0, True, 0.0, E_eq)
+        c.pred = np.array([0.97, 0.01, 0.01, 0.01])
+    assert not c.aprendiendo and c.error < 0.1
+    p = c.probabilidad_evento(0.0, E_eq)
+    assert abs(p - 0.5 * c.error) < 1e-12 and p < 0.1
+    assert c.probabilidad_evento(0.0, 0.0) == 1.0           # el hambre sigue mandando
+    # cambio de reglas: el símbolo que llega deja de ser el predicho
+    n = 0
+    while not c.aprendiendo and n < 200:
+        c.resultado(1, True, 0.0, E_eq)
+        c.pred = np.array([0.97, 0.01, 0.01, 0.01])
+        n += 1
+    assert c.aprendiendo and n < 50 and c.error - c.error_lento > c.delta
+    assert c.cuenta["modo_aprender"] > 0
 
 
 def test_interfaz_y_gasto():
@@ -187,15 +214,15 @@ def test_indices_sentidos():
 
 
 def test_cerebro_por_defecto_del_agente():
-    """Necesidad 3: el cerebro en tasas con plasticidad completa y la compuerta alostática con
-    sorpresa (tau 1000, kappa 0.5) es el del agente por defecto; el aprendiz mínimo queda con
+    """Necesidad 4: el cerebro en tasas con plasticidad completa que aprende siempre es el del
+    agente por defecto (g2 anticipó peor con 272 semillas); el aprendiz mínimo queda con
     aprendiz="minimo" para reproducir las fases 1 a 4; el precio por spike del mundo es el de la
     etapa 4."""
     from bioelastic.mundo.aprendiz import AprendizLIF
     ag = Agente(semilla=0, K=7)
     r = ag.red
     assert isinstance(r, CerebroTasas) and ag.predice
-    assert (r.plasticidad, r.compuerta, r.tau, r.kappa) == ("completa", "alostatica_sorpresa", 1000.0, 0.5)
+    assert (r.plasticidad, r.compuerta) == ("completa", "siempre")
     np.testing.assert_array_equal(r.sentidos, indices_sentidos(7))
     assert Agente(semilla=0, congelado=True).red.plasticidad == "congelada"
     m = Agente(semilla=0, aprendiz="minimo")
@@ -313,3 +340,17 @@ def test_potencia_de_necesidad_4():
     p = X.potencia_n4()
     assert p["n"] == 272 and p["pruebas"]["vida_g2_no_inferior_a_b"]["n"] == 272
     assert p["pruebas"]["vida_g2_no_inferior_a_b"]["potencia_con_n"] >= 0.8
+
+
+# ---------------------------------------------------------------- necesidad 5: compuerta g3
+def test_vida_con_g3_tercios_y_modo():
+    d = {**X.diseno(), "horizonte": 1500, "crianza": {"pasos": 300, "E_cria": 0.9, "racion_max": 0.01},
+         "theta": 0.6, "delta": 0.05}
+    assert X.CONDICIONES["g3"] == ("completa", "alostatica_informacion")
+    assert X.CONDICIONES["d_g3"] == ("reservorio", "alostatica_informacion")
+    for cond in ("g3", "d_g3"):
+        r = X.vida(cond, 100, d)
+        t = r["pred_real_acierto_tercios"]
+        assert len(t) == 3 and all(0.0 <= x <= 1.0 for x in t)
+        assert 0.0 < r["modo_aprender_media"] <= 1.0 and r["compuerta_media"] >= r["modo_aprender_media"] - 1e-9
+    assert X.vida("b", 100, d)["modo_aprender_media"] >= 0.0

@@ -52,10 +52,12 @@ PREFIJO = f"n{EXP}"
 CONDICIONES = {"a": ("completa", "deficit"), "b": ("completa", "siempre"), "c": ("congelada", "siempre"),
                "d": ("reservorio", "siempre"), "da": ("reservorio", "deficit"), "f": ("completa", "azar"),
                "g1": ("completa", "alostatica"), "g2": ("completa", "alostatica_sorpresa"),
-               "d_g2": ("reservorio", "alostatica_sorpresa"), "e": "lif", "e1": "tabla1"}
+               "d_g2": ("reservorio", "alostatica_sorpresa"),
+               "g3": ("completa", "alostatica_informacion"), "d_g3": ("reservorio", "alostatica_informacion"),
+               "e": "lif", "e1": "tabla1"}
 if EXP == "2t":                  # en necesidad 2t el reservorio tenía la compuerta del déficit
     CONDICIONES["d"] = ("reservorio", "deficit")
-MEDIDAS = ("a", "b", "c", "d", "da", "d_g2", "e", "f", "g1", "g2")
+MEDIDAS = ("a", "b", "c", "d", "da", "d_g2", "d_g3", "e", "f", "g1", "g2", "g3")
 VENTANA_ACTIVIDAD = 1000         # pasos por ventana de la serie de actividad (criterio 4 de 2.5)
 
 # Configuración fijada en la calibración piloto (semillas 100+) y escrita en el JSON de criterios
@@ -138,7 +140,9 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
         return CerebroTasas(n_in, n_acc, g, rng, plasticidad=plasticidad, compuerta=compuerta,
                             ocultas=tuple(d["ocultas"]), eta=rt["eta"], amp=rt.get("amp", 0.125),
                             semilla=20_000 + semilla, p_azar=d.get("p_azar") or 0.0,
-                            tau=d.get("tau") or 300.0, kappa=d.get("kappa") or 0.5, sentidos=indices_sentidos(K))
+                            tau=d.get("tau") or 300.0, kappa=d.get("kappa") or 0.5, sentidos=indices_sentidos(K),
+                            theta=d.get("theta") or 0.6, delta=d.get("delta") or 0.05,
+                            tau_lento=d.get("tau_lento") or 1000.0)
     return f
 
 
@@ -231,6 +235,9 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
            "pred_real_acierto": n_pred_ok / max(n_pred, 1), "pred_real_n": n_pred,
            "pred_real_acierto_ultimo_tercio": float(np.mean([o for (tt, o) in pred_serie if tt > 2 * vivio / 3]))
            if any(tt > 2 * vivio / 3 for (tt, _) in pred_serie) else float("nan"),
+           "pred_real_acierto_tercios": [float(np.mean(v)) if v else float("nan") for v in
+                                         ([o for (tt, o) in pred_serie if k * vivio / 3 < tt <= (k + 1) * vivio / 3]
+                                          for k in range(3))],
            "frac_tiempo_real": t_real / max(vivio, 1),
            "apuestas": apuestas, "serie_E_cada_100": serie_E, "serie_actividad": serie_act,
            "cpu_s": time.process_time() - t0}
@@ -241,6 +248,7 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
                                       "validos")})
         out["necesidad_media"] = c["necesidad"] / max(c["pasos"], 1)
         out["compuerta_media"] = c["compuerta"] / max(c["validos"], 1)
+        out["modo_aprender_media"] = c["modo_aprender"] / max(c["validos"], 1)
         out["energia_aprender"] = c["spk_aprender"] * por_spike + (c["syn_red"] + c["syn_lectura"]) * por_sin
     else:
         # aprendiz mínimo: todos sus spikes son de percibir; aprender son sus cambios sinápticos
@@ -407,8 +415,11 @@ def potencia_n4(objetivo=0.8, margen_vida=0.10, margen_antic=0.03, margen_balanc
 
 
 def veredicto_n4(prefijo=PREFIJO):
-    """Prueba de salida de la etapa 4 (criterios 1 a 4 de 2.5), con los márgenes preinscritos."""
+    """Prueba de salida de la etapa 4 (criterios 1 a 4 de 2.5), con los márgenes preinscritos. La
+    compuerta a probar y su reservorio salen de los criterios ("principal", "reservorio"; en
+    necesidad 4, g2 y d_g2)."""
     crit = json.loads(CRITERIOS.read_text())
+    gp, dr = crit.get("principal", "g2"), crit.get("reservorio", "d_g2")
     semillas = crit["semillas_medicion"]
     M = crit["margenes"]
     E4 = crit["estabilidad"]
@@ -422,23 +433,31 @@ def veredicto_n4(prefijo=PREFIJO):
     out = {"semillas": [semillas[0], semillas[-1], len(semillas)],
            "tabla": {c: tabla(sem_c[c], prefijo, (c,)).get(c) for c in conds}, "comparaciones": {}}
     C = out["comparaciones"]
-    g2, b = R["g2"], R["b"]
-    # criterio 1: g2 vive más que c y que el reservorio con la misma compuerta
-    for y in ("c", "d_g2"):
-        C[f"vida_g2-{y}"] = comparar(g2, R[y])
-        C[f"anticipacion_g2-{y}"] = comparar(g2, R[y], "pred_real_acierto")
-        C[f"balance_g2-{y}"] = comparar(g2, R[y], "balance_por_paso")
-    c1 = gana(C["vida_g2-c"]) and gana(C["vida_g2-d_g2"])
+    g2, b = R[gp], R["b"]
+    # criterio 1: la compuerta vive más que c y que el reservorio con la misma compuerta
+    for y in ("c", dr):
+        C[f"vida_{gp}-{y}"] = comparar(g2, R[y])
+        C[f"anticipacion_{gp}-{y}"] = comparar(g2, R[y], "pred_real_acierto")
+        C[f"balance_{gp}-{y}"] = comparar(g2, R[y], "balance_por_paso")
+    c1 = gana(C[f"vida_{gp}-c"]) and gana(C[f"vida_{gp}-{dr}"])
     # criterio 2: balance por paso no menor que el de esos controles (no inferioridad con margen)
-    c2 = all(no_inferior(C[f"balance_g2-{y}"], M["balance"]) for y in ("c", "d_g2"))
+    c2 = all(no_inferior(C[f"balance_{gp}-{y}"], M["balance"]) for y in ("c", dr))
     # criterio 3: menos energía de aprender que b, con vida y anticipación no inferiores
-    C["vida_g2-0.9b"] = comparar(g2, b, factor=1 - M["vida"])
-    C["vida_g2-b"] = comparar(g2, b)
-    C["anticipacion_g2-b"] = comparar(g2, b, "pred_real_acierto")
-    C["energia_aprender_g2-b"] = comparar(g2, b, "energia_aprender_por_paso")
-    c3_v = no_inferior(C["vida_g2-0.9b"], 0.0)
-    c3_a = no_inferior(C["anticipacion_g2-b"], M["anticipacion"])
-    c3_e = C["energia_aprender_g2-b"]["ic95"][1] < 0
+    C[f"vida_{gp}-0.9b"] = comparar(g2, b, factor=1 - M["vida"])
+    C[f"vida_{gp}-b"] = comparar(g2, b)
+    C[f"anticipacion_{gp}-b"] = comparar(g2, b, "pred_real_acierto")
+    C[f"energia_aprender_{gp}-b"] = comparar(g2, b, "energia_aprender_por_paso")
+    c3_v = no_inferior(C[f"vida_{gp}-0.9b"], 0.0)
+    c3_a = no_inferior(C[f"anticipacion_{gp}-b"], M["anticipacion"])
+    c3_e = C[f"energia_aprender_{gp}-b"]["ic95"][1] < 0
+    # descriptivo: anticipación por tercio de vida (las vidas que tienen el tercio en los dos lados)
+    if all("pred_real_acierto_tercios" in r for r in g2 + b):
+        for k in range(3):
+            par = [(x, y) for x, y in zip(g2, b) if not (np.isnan(x["pred_real_acierto_tercios"][k])
+                                                         or np.isnan(y["pred_real_acierto_tercios"][k]))]
+            A_ = [{**x, "t": x["pred_real_acierto_tercios"][k]} for x, _ in par]
+            B_ = [{**y, "t": y["pred_real_acierto_tercios"][k]} for _, y in par]
+            C[f"anticipacion_tercio{k + 1}_{gp}-b"] = comparar(A_, B_, "t")
     c3 = c3_v and c3_a and c3_e
     # criterio 4: actividad estable toda la vida
     est = {c: [estabilidad(r, tuple(E4["banda"]), E4["saturadas_max"]) for r in R[c]]
@@ -454,8 +473,8 @@ def veredicto_n4(prefijo=PREFIJO):
                       "saturadas_max": float(max((x["saturadas_max"] or 0.0) for x in v)),
                       "saturadas_ultima_media": float(np.mean([(x["saturadas_ultima"] or 0.0) for x in v]))}
     out["estabilidad"] = resumen
-    c4 = resumen["g2"]["fraccion_estable"] >= E4["fraccion_vidas"]
-    out["criterios"] = {"1_vive_mas_que_c_y_d_g2": c1, "2_balance_no_menor": c2,
+    c4 = resumen[gp]["fraccion_estable"] >= E4["fraccion_vidas"]
+    out["criterios"] = {f"1_vive_mas_que_c_y_{dr}": c1, "2_balance_no_menor": c2,
                         "3_ahorra_sin_perder": c3, "3_vida_no_inferior": c3_v,
                         "3_anticipacion_no_inferior": c3_a, "3_menos_energia": c3_e,
                         "4_actividad_estable": c4}
@@ -470,7 +489,7 @@ def veredicto(prefijo=PREFIJO):
     semillas = crit.get("semillas_medicion") or crit["semillas"]["medicion"]
     if EXP == "3":
         return veredicto_n3(prefijo)
-    if EXP == "4":
+    if EXP in ("4", "5"):
         return veredicto_n4(prefijo)
     conds = [c for c in crit["condiciones"] if c != "e1"]
     R = {c: [_hecho(f"{prefijo}_{c}_s{s}") for s in semillas] for c in conds}
@@ -523,6 +542,49 @@ def calibrar_compuerta(parametro: str, valores, cond: str, base: dict | None = N
     cand = [f for f in filas if f["vida"] >= 0.98 * mejor]
     cand.sort(key=lambda f: (-f["anticipacion"], f["energia_aprender"]))
     return {"elegido": cand[0]["valor"], "filas": filas}
+
+
+def calibrar_n5(valores, semillas=tuple(range(100, 120)), parametro="theta", cond="g3"):
+    """Necesidad 5: elige el umbral de g3 en las semillas piloto, con b en las mismas semillas.
+    Regla preinscrita (principio de prioridad, aprender primero): entre los valores cuya
+    anticipación media no queda más de 0.015 (la mitad del margen) debajo de la de b y cuya vida
+    media es al menos el 95 % de la de b, el de menor energía de aprender por paso; si ninguno
+    cumple, el de mayor anticipación media."""
+    d0 = diseno()
+    Rb = []
+    for s_ in semillas:
+        nom = f"{PREFIJO}p_b_s{s_}"
+        r = _hecho(nom)
+        if r is None:
+            r = vida("b", s_, d0)
+            _guardar(nom, r)
+            print(nom, "vida", r["vida"], "anticipa %.2f" % r["pred_real_acierto"], flush=True)
+        Rb.append(r)
+    fb = {"vida": float(np.mean([r["vida"] for r in Rb])),
+          "anticipacion": float(np.mean([r["pred_real_acierto"] for r in Rb])),
+          "energia_aprender": float(np.mean([r["energia_aprender_por_paso"] for r in Rb]))}
+    filas = []
+    for v in valores:
+        d = json.loads(json.dumps(d0))
+        d[parametro] = v
+        R = []
+        for s_ in semillas:
+            nom = f"{PREFIJO}p_{cond}_{parametro}{v:g}_s{s_}"
+            r = _hecho(nom)
+            if r is None:
+                r = vida(cond, s_, d)
+                _guardar(nom, r)
+                print(nom, "vida", r["vida"], "anticipa %.2f" % r["pred_real_acierto"], flush=True)
+            R.append(r)
+        filas.append({"valor": v, "vida": float(np.mean([r["vida"] for r in R])),
+                      "anticipacion": float(np.mean([r["pred_real_acierto"] for r in R])),
+                      "energia_aprender": float(np.mean([r["energia_aprender_por_paso"] for r in R])),
+                      "compuerta": float(np.mean([r["compuerta_media"] for r in R])),
+                      "modo_aprender": float(np.mean([r["modo_aprender_media"] for r in R]))})
+    ok = [f for f in filas if f["anticipacion"] >= fb["anticipacion"] - 0.015 and f["vida"] >= 0.95 * fb["vida"]]
+    elegido = (min(ok, key=lambda f: f["energia_aprender"]) if ok
+               else max(filas, key=lambda f: f["anticipacion"]))["valor"]
+    return {"elegido": elegido, "b": fb, "filas": filas, "cumplen": [f["valor"] for f in ok]}
 
 
 def veredicto_n3(prefijo=PREFIJO):
@@ -627,7 +689,9 @@ def main(argv):
         print(json.dumps(potencia_n4() if EXP == "4" else potencia(), indent=1))
     elif cmd == "calibrar":
         # calibrar <parametro> <v1,v2,...> <condición>
-        r = calibrar_compuerta(argv[1], [float(x) for x in argv[2].split(",")], argv[3])
+        valores = [float(x) for x in argv[2].split(",")]
+        r = (calibrar_n5(valores, parametro=argv[1], cond=argv[3]) if EXP == "5"
+             else calibrar_compuerta(argv[1], valores, argv[3]))
         _guardar(f"{PREFIJO}_calibracion_{argv[1]}", r)
         print(json.dumps(r, indent=1))
     elif cmd == "validar":
