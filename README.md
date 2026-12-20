@@ -19,17 +19,18 @@ contra 13 680 y gasta 484 spikes esperados por inferencia contra 3 172
 (*spiking neural network*), es de cuando el sustrato era de spikes; el núcleo en spikes, en Rust,
 sigue en `nucleo/` ([4.3](#43-núcleo-en-spikes-motor-rust-y-corte-de-comparabilidad)).
 
-Las etapas 0 a 2 están cumplidas y la 3 quedó cerrada en su forma supervisada. En la etapa 4, en
-curso, la última prueba (necesidad 3, 33 semillas nuevas) confirma el cerebro: aprendiendo siempre
-vive más que la misma red sin plasticidad (+12 224 pasos, IC 95 % [9 515, 14 934]) y que el
-reservorio que también aprende siempre (+6 218, IC [2 832, 9 605]). La prueba de salida
-(necesidad 4, 272 semillas) cumple 3 de los 4 criterios con la compuerta g2, que suma la necesidad
-de energía anticipada y la de información: gasta un 33 % menos en aprender con la misma vida, pero
-anticipa 0.020 menos que aprender siempre, más que el margen de 0.03 que fija el IC. Por el
-principio de prioridad, el cerebro aprende siempre por defecto
-([6.2.7](#627-necesidad-4-prueba-de-salida-de-la-etapa-4)). La distancia con el techo sigue
-grande: aprendiendo siempre, el cerebro anticipa 0.65 y vive 17 312 pasos de media, contra 0.98 y
-30 000 de una tabla que conoce la estructura del mundo.
+Las etapas 0 a 2 están cumplidas, la 3 quedó cerrada en su forma supervisada y la 4 está cumplida.
+Necesidad 3 confirmó el cerebro: aprendiendo siempre vive más que la misma red sin plasticidad
+(+12 224 pasos, IC 95 % [9 515, 14 934]) y que el reservorio que también aprende siempre (+6 218,
+IC [2 832, 9 605]). En la prueba de salida, con 272 semillas nuevas, la plasticidad queda abierta
+del todo durante la crianza, el período crítico, y después la gobierna la necesidad de energía o
+de información (g3). Así cumple los 4 criterios: vive y anticipa igual que aprender siempre, con un
+23 % menos de energía de aprender ([6.2.9](#629-necesidad-6-período-crítico-y-salida-de-la-etapa-4)).
+Las compuertas que cierran desde el nacimiento (g2 y g3) anticipaban peor, y toda la pérdida estaba
+en el primer tercio de la vida. La distancia con el techo sigue grande: el cerebro anticipa 0.65 y
+vive 17 114 pasos de media, contra 0.98 y 30 000 de una tabla que conoce la estructura del mundo.
+Después de un cambio de reglas, la mediana para volver al 90 % del acierto previo es de 2 500 a
+2 900 pasos, contra 321 de la tabla.
 
 Contra el estado del arte externo, en tres bancos públicos de aprendizaje continuo de una pasada
 (MNIST permutado con los protocolos de A-GEM y de HLOP, y MNIST dividido por clases con el de
@@ -51,10 +52,10 @@ Una etapa empieza solo cuando la anterior cumple su criterio de salida, preinscr
 | 1. Neurona | **Cumplida** | Los 33 puntos de la superficie de sensibilidad, de ×0.5 a ×2 por parámetro, cumplen la etapa 2 y la estabilidad ([6.1.4](#614-etapa-1-superficie-de-sensibilidad)) |
 | 2. Una capa | **Cumplida** | Una capa en spikes supera al reservorio en 10 de 10 semillas: MNIST +3.86, Fashion +2.32, CIFAR gris local +4.15, paridad de 4 bits +0.20 ([6.1.3](#613-etapa-2-una-capa)) |
 | 3. Crédito entre capas | **Cerrada en su forma supervisada** | La retroalimentación directa resolvió el relevo; el colapso de dimensión fue un síntoma; el oráculo y la regla evolutiva no sirvieron. 3 capas quedan 1.94 puntos debajo de 1 capa ([6.1.5](#615-etapa-3-crédito-entre-capas)) |
-| 4. Anticipar por necesidad | **En curso** | Necesidad 1 y 2, en spikes: no ganan al reservorio. El banco de conjunciones (rondas 1 a 3) eligió tasas. Necesidad 2t: no cumple por poco. Necesidad 3: cerebro confirmado y compuerta g2 por defecto. Necesidad 4, la prueba de salida con 272 semillas: cumplen los criterios 1, 2 y 4; el 3 falla porque g2 anticipa 0.020 menos que aprender siempre (margen 0.03) ([6.2.7](#627-necesidad-4-prueba-de-salida-de-la-etapa-4)). El default volvió a aprender siempre. Necesidad 5, con la compuerta g3: el mismo resultado (anticipación −0.029, IC [−0.045, −0.014]), con toda la pérdida en el primer tercio de la vida ([6.2.8](#628-necesidad-5-compuerta-g3-la-necesidad-de-información-manda)) |
-| 5. Memoria y aprendizaje continuo | Bloqueada | Espera la etapa 4. El sueño de la línea de base no cumplió ningún criterio ([6.3](#63-sueño)) |
+| 4. Anticipar por necesidad | **Cumplida** | Necesidad 6, prueba de salida con 272 semillas nuevas: el cerebro en tasas con período crítico igual a la crianza y después la compuerta g3 cumple los 4 criterios de 2.5 contra aprender siempre. Vive más que la red sin plasticidad y que el reservorio con la misma compuerta (+5 553 pasos, IC [4 333, 6 774]), con balance no inferior, la misma vida y anticipación (+0.003, IC [−0.009, 0.014]) con 23 % menos de energía de aprender, y actividad estable en 270 de 272 vidas ([6.2.9](#629-necesidad-6-período-crítico-y-salida-de-la-etapa-4)). Antes: necesidad 1 y 2 en spikes, el banco que eligió tasas, 2t y 3 que confirmaron el cerebro, y 4 y 5, que fallaron la anticipación ([6.2](#62-mundo-digital-y-etapa-4)) |
+| 5. Memoria y aprendizaje continuo | **Habilitada** | La etapa 4 está cumplida. El sueño de la línea de base no cumplió ningún criterio ([6.3](#63-sueño)) |
 | 6. Regulación y acción | Bloqueada | Espera la etapa 5 |
-| 7. Vida autónoma | Bloqueada | Espera la etapa 4. Referencia: el aprendiz mínimo con tabla vive 30 000 de 30 000 pasos |
+| 7. Vida autónoma | Bloqueada | Espera la etapa 6. Referencia: el aprendiz mínimo con tabla vive 30 000 de 30 000 pasos |
 | 8. Evolución de la arquitectura | Bloqueada | La regla evolutiva de la etapa 3 no se trasladó a spikes ([6.1.5](#615-etapa-3-crédito-entre-capas)) |
 | Meta transversal: comparación externa | **Ronda 1 medida** | Meta: superar la mejor cifra publicada en bancos públicos de aprendizaje continuo de una pasada. Hoy la red queda al nivel de SGD sin protección: 46.9 % en MNIST permutado de A-GEM (mejor publicada 93.5 %), 70.3 % en el de HLOP (95.15 %) y 19.0 % en MNIST dividido de MIR (87.6 %) ([9.1](#91-comparación-externa)) |
 
@@ -62,19 +63,16 @@ Una etapa empieza solo cuando la anterior cumple su criterio de salida, preinscr
 
 Pasos propuestos; cada criterio se preinscribe antes de medir.
 
-1. **Cerrar la etapa 4: período crítico.** En necesidad 4 y 5
-   ([6.2.7](#627-necesidad-4-prueba-de-salida-de-la-etapa-4),
-   [6.2.8](#628-necesidad-5-compuerta-g3-la-necesidad-de-información-manda)) solo falla la
-   anticipación, y la pérdida está en el primer tercio de la vida; después no se mide diferencia.
-   Paso siguiente, a preinscribir con los mismos criterios contra aprender siempre: la plasticidad
-   abierta del todo durante la crianza, el análogo de los períodos críticos del desarrollo, y la
-   compuerta solo después. En la corteza, los períodos críticos ocurren temprano y duran en
-   proporción a la vida esperada de la especie
-   ([Hensch 2005](https://doi.org/10.1038/nrn1787)).
+1. **Etapa 5, memoria y aprendizaje continuo.** Con la etapa 4 cumplida
+   ([6.2.9](#629-necesidad-6-período-crítico-y-salida-de-la-etapa-4)), la etapa 5 queda habilitada.
+   Su criterio de salida se preinscribe antes de medir.
 2. **Profundidad sin etiquetas.** La etapa 3 dejó abierta la pregunta de si la profundidad paga.
    En el mundo: dos capas ocultas contra una con el mismo número de neuronas.
-3. **Distancia con el techo.** Antes de agregar mecanismos, medir la anticipación después de cada
-   cambio de reglas del mundo, para separar la velocidad de reaprendizaje de la capacidad.
+3. **Distancia con el techo.** Primera medida descriptiva, con 33 semillas
+   ([6.2.9](#629-necesidad-6-período-crítico-y-salida-de-la-etapa-4)). Después de cada cambio de
+   reglas, el cerebro que aprende siempre tarda una mediana de 2 503 pasos en volver al 90 % de su
+   acierto previo (0.69), y la tabla tarda 321. Solo se recupera antes del cambio siguiente en el
+   44 % de los cambios. Separar la velocidad de reaprendizaje de la capacidad sigue abierto.
 4. **Olvido y velocidad, medidos contra el estado del arte.** En la comparación externa
    ([9.1](#91-comparación-externa)), la red queda al nivel de SGD sin protección en tres bancos
    públicos de una pasada, 20 a 40 puntos debajo de EWC y SI y 25 debajo de HLOP. La brecha
@@ -394,8 +392,11 @@ vida en el [mundo digital](#62-mundo-digital-y-etapa-4). Sobre la forma de la co
 anticipado la necesidad de información, el error de anticipación reciente
 ([6.2.6](#626-necesidad-3-confirmación-del-cerebro-y-compuerta-por-defecto)). Con 272 semillas,
 esa compuerta anticipa peor que aprender siempre, porque frena el aprendizaje temprano
-([6.2.7](#627-necesidad-4-prueba-de-salida-de-la-etapa-4)). Queda abierto si se cierra cuando el
-déficit es grave, como en *Drosophila*.
+([6.2.7](#627-necesidad-4-prueba-de-salida-de-la-etapa-4)). Con un período crítico igual a la
+crianza, en el que la plasticidad queda abierta del todo, la necesidad de energía o de información
+gobierna después sin costo de anticipación
+([6.2.9](#629-necesidad-6-período-crítico-y-salida-de-la-etapa-4)). Queda abierto si se cierra
+cuando el déficit es grave, como en *Drosophila*.
 
 ### 3.6 Consciente, preconsciente, subconsciente e inconsciente
 
@@ -454,9 +455,9 @@ Medible es el acceso, no la experiencia subjetiva.
 El cerebro por defecto del agente es `CerebroTasas` (`bioelastic/mundo/cerebro.py`, sobre `RateNet`
 de `bioelastic/dendritas/rate.py`). Lo eligió la ronda 3 del banco de conjunciones con el principio
 de prioridad, y necesidad 3 lo confirmó con semillas nuevas
-([6.2](#62-mundo-digital-y-etapa-4)). Por defecto aprende siempre: la compuerta g2 anticipó peor en
-la prueba de salida ([6.2.7](#627-necesidad-4-prueba-de-salida-de-la-etapa-4)) y las compuertas de
-necesidad quedan como condiciones en prueba. Vive en el mundo digital (`bioelastic/mundo/`) dentro de
+([6.2](#62-mundo-digital-y-etapa-4)). Su plasticidad la gobierna un período crítico igual a la
+crianza y después la compuerta g3, que pasaron la prueba de salida de la etapa 4
+([6.2.9](#629-necesidad-6-período-crítico-y-salida-de-la-etapa-4)). Vive en el mundo digital (`bioelastic/mundo/`) dentro de
 `Agente`. Con `Agente(aprendiz="minimo")`, el agente usa el aprendiz mínimo con la tabla de pares,
 que conoce la estructura del mundo: es el techo descriptivo y reproduce las fases 1 a 4 del mundo.
 
@@ -476,7 +477,7 @@ flowchart LR
     L --> A["Acto"]
     AP --> M
     A --> M
-    G["Compuerta: por defecto abierta (aprende siempre)<br/>en prueba: necesidad de energía e información"]
+    G["Compuerta: período crítico (crianza) abierto del todo<br/>después g3: necesidad de energía o de información"]
     M -- "energía y balance" --> G
     S -- "error de anticipación" --> G
     G -. "habilita la plasticidad con probabilidad N" .-> C
@@ -489,13 +490,13 @@ flowchart LR
 | Objetivo de aprendizaje | Anticipar el próximo símbolo de la fuente atendida. El símbolo que llega es la enseñanza del apical de la salida; no hay etiquetas externas. Solo la salida anticipa: las ocultas aprenden con el error de anticipación que baja por la retroalimentación. Que cada capa anticipe su propia entrada sigue como objetivo de la etapa 4 | [6.2.2](#622-necesidad-1-anticipar-solo-cuando-hace-falta) |
 | Plasticidad local por ráfagas (H3c) | Ráfaga esperada p = clip(pb + amp h u, 0, 1), con pb 0.5, amp 0.125 y ganancia apical h = gain (1 − e), el análogo de la SST local. ΔW = eta (p − pb) e / amp · e_abajo, con eta 0.1 | En tasas, 3 capas dan 38.16 en CIFAR gris local, igual a fa ([6.1.5](#615-etapa-3-crédito-entre-capas)); en el banco, 0.955 ([6.2.4](#624-banco-de-conjunciones-la-causa-y-el-sustrato)) |
 | Retroalimentación | Fija al azar, de cada capa a la de abajo, como el alineamiento por feedback: la oculta 2 la recibe de la salida y la oculta 1 de la oculta 2. No es la retroalimentación directa (`direct`) del núcleo en spikes | [Lillicrap et al. 2016](https://doi.org/10.1038/ncomms13276) |
-| Compuerta | Por defecto, el evento que habilita la plasticidad ocurre en cada paso con objetivo. En prueba, `compuerta=`: g2 (`alostatica_sorpresa`), N = min(1, max(hambre(E), hambre(E + τ b̂)) + κ ε), con τ 1 000 y κ 0.5, donde b̂ es la media móvil del balance de energía por paso y ε la del error de anticipación; g3 (`alostatica_informacion`), la misma necesidad de energía con la de información en modo «aprender» o «consolidado» | g2: 33 % menos de energía de aprender, la misma vida y 0.020 menos de anticipación con 272 semillas ([6.2.7](#627-necesidad-4-prueba-de-salida-de-la-etapa-4)) |
+| Compuerta de necesidad con período crítico | En los primeros 4 000 pasos de la vida, igual a la crianza, el evento que habilita la plasticidad ocurre en cada paso. Después, g3 (`alostatica_informacion`): N = max(N_E, N_inf), con N_E = max(hambre(E), hambre(E + τ b̂)), τ 1 000, donde b̂ es la media móvil del balance de energía por paso; N_inf = 1 en modo «aprender» y κ ε en modo «consolidado» (κ 0.5), con histéresis sobre el error de anticipación (θ 0.7, δ 0.05). Otras compuertas, como condiciones de prueba: `siempre`, `deficit`, `alostatica`, `alostatica_sorpresa` (g2) | Necesidad 6: la misma vida y anticipación que aprender siempre con 23 % menos de energía de aprender, 272 semillas ([6.2.9](#629-necesidad-6-período-crítico-y-salida-de-la-etapa-4)); sin período crítico, g2 y g3 anticipaban peor ([6.2.7](#627-necesidad-4-prueba-de-salida-de-la-etapa-4), [6.2.8](#628-necesidad-5-compuerta-g3-la-necesidad-de-información-manda)) |
 | Energía | Spikes esperados: 25 por unidad con tasa 1 (10 eventos y 3 pb de ráfaga), al percibir y al aprender, más cada sinapsis cambiada. Precio por spike: 10⁻⁶ | El mismo conteo que los spikes del núcleo en el banco |
 | Actor y crítico | Lecturas lineales sobre la observación y las ocultas, con TD(λ) | Las del aprendiz mínimo del mundo |
 
 **Qué conserva y qué pierde respecto del núcleo en spikes.** Conserva la regla de ráfagas como
 valor esperado, el apical, la enseñanza local, la retroalimentación fija al azar, la ganancia apical
-de la SST local, las compuertas de necesidad (en prueba) y el costo de aprender. Pierde los eventos discretos y su
+de la SST local, la compuerta de necesidad con período crítico y el costo de aprender. Pierde los eventos discretos y su
 ruido de muestreo, la ráfaga como multiplexado de información y enseñanza, el período refractario,
 la plasticidad de corto plazo, la PV, la homeostasis intrínseca y la retroalimentación directa.
 Plausibilidad: pb 0.5 queda fuera de lo observado in vivo (10–30 %).
@@ -528,7 +529,7 @@ flowchart TB
 |---|---|---|
 | Evolución de genomas con desafíos que coevolucionan | prototipo; la fase 4b está en pausa hasta la etapa 8 | `bioelastic/mundo/evolucion.py`, [6.2.1](#621-fases-1-a-4-del-mundo) |
 | Mundo digital, interfaces y recursos propios | en uso: el mundo W2 es la evaluación de la etapa 4 | `bioelastic/mundo/`, [6.2](#62-mundo-digital-y-etapa-4) |
-| Neuromoduladores como señales internas fabricadas por los recursos | en prueba como tercer factor: las compuertas de necesidad del cerebro (g2 no pasó la prueba de salida; g3 en necesidad 5); las demás señales internas son el prototipo de las fases 2 y 3 del mundo | `bioelastic/mundo/cerebro.py`, `bioelastic/mundo/senales.py` |
+| Neuromoduladores como señales internas fabricadas por los recursos | en uso como tercer factor: la compuerta de necesidad del cerebro, con período crítico y después necesidad de energía o de información (g3); las demás señales internas son el prototipo de las fases 2 y 3 del mundo | `bioelastic/mundo/cerebro.py`, `bioelastic/mundo/senales.py` |
 | Neurona de dos compartimentos y ráfagas | en uso, en tasas: es el cerebro por defecto del agente ([4.1](#41-arquitectura-vigente-el-cerebro-en-tasas)). El núcleo en spikes, con PV y SST, se usó en las etapas 1 a 3 y en el banco de conjunciones | `bioelastic/mundo/cerebro.py`, `bioelastic/dendritas/`, `nucleo/` |
 | Columna repetida e inhibición VIP | objetivo, no implementado | — |
 | Tálamo, hipocampo como índice, ganglios basales, cerebelo | objetivo, no implementado | — |
@@ -1954,6 +1955,90 @@ criterios y márgenes; el control del criterio 1 es el reservorio con g3 (d_g3).
   - **Lo que muestran necesidad 4 y 5 juntas.** Cualquier compuerta que cierre durante la crianza
     y el principio de la vida cuesta anticipación. Cerrar después no cuesta nada medible.
 
+#### 6.2.9 Necesidad 6: período crítico y salida de la etapa 4
+
+Es necesidad 5 con un período crítico: la plasticidad queda abierta del todo durante la crianza y
+después actúa g3 sin cambios. Se mide contra aprender siempre, el default, con los mismos 4
+criterios y márgenes. Criterios en `results/mundo/criterios_necesidad_6.json`, fijados antes de
+medir.
+
+- **Duración, fijada a priori sin calibrar.** Es igual a la crianza: 4 000 pasos, hasta el destete.
+  - Base biológica: los períodos críticos de la corteza ocurren en la vida postnatal temprana y
+    duran en proporción a la vida esperada de la especie
+    ([Hensch 2005](https://doi.org/10.1038/nrn1787)).
+  - En el mundo, la crianza es la dependencia: el progenitor sostiene a la cría y aprender no
+    compite con sobrevivir.
+  - Se probó una sola variante, para no tener que corregir por comparaciones múltiples.
+- **Implementación.** `CerebroTasas(periodo_critico=P)`: N = 1 en los primeros P pasos de la vida;
+  después la compuerta actúa sin cambios. g3 sigue su estado desde el nacimiento.
+- **Semillas.** Son 272 semillas nuevas, de la 610 a la 881. El techo (e) se midió en las primeras
+  33.
+- **Compuerta de decisión preinscrita.** Si fallaba el criterio 3, no se probaba otra compuerta.
+
+| Condición | Vida media (pasos) | Llegan al horizonte | Anticipación (vida) | Anticipación por tercio de vida | Energía de aprender por paso | Balance por paso | Compuerta abierta | Vidas estables |
+|---|---|---|---|---|---|---|---|---|
+| (pc) período crítico y g3 | 17 114 | 32 de 272 | 0.646 | 0.671 / 0.703 / 0.561 | 3.8 × 10⁻⁴ | −0.93 × 10⁻⁴ | 0.77 | 270 de 272 |
+| (b) siempre | 16 819 | 41 de 272 | 0.644 | 0.671 / 0.704 / 0.557 | 4.9 × 10⁻⁴ | −0.96 × 10⁻⁴ | 1 | 267 de 272 |
+| (c) sin plasticidad | 4 733 | 0 de 272 | 0.255 | — | 0 | −8.4 × 10⁻⁴ | — | 272 de 272 |
+| (d_pc) reservorio con período crítico y g3 | 11 560 | 9 de 272 | 0.518 | 0.483 / 0.575 / 0.509 | 2.8 × 10⁻⁴ | −2.0 × 10⁻⁴ | 0.83 | 272 de 272 |
+| (e) techo, 33 semillas | 30 000 | 33 de 33 | 0.980 | — | 0.5 × 10⁻⁴ | +0.2 × 10⁻⁴ | — | — |
+
+- **Criterio 1, se cumple.** Diferencias de vida:
+  - pc − c: +12 381 [11 380, 13 382], 266 a 6;
+  - pc − d_pc: +5 553 [4 333, 6 774], 190 a 82.
+- **Criterio 2, se cumple.** Diferencias de balance por paso:
+  - pc − c: +7.5 × 10⁻⁴ [7.2, 7.8] × 10⁻⁴;
+  - pc − d_pc: +1.1 × 10⁻⁴ [0.9, 1.3] × 10⁻⁴.
+- **Criterio 3, se cumple.**
+  - Energía de aprender: −1.13 × 10⁻⁴ [−1.18, −1.08] × 10⁻⁴, un 23 % menos.
+  - Vida: no es inferior. pc − 0.9 b da +1 976 [856, 3 096]; pc − b da +294 [−881, 1 470].
+  - Anticipación: no es inferior. pc − b da +0.003 [−0.009, 0.014]; el límite inferior queda dentro
+    del margen de 0.03.
+- **Criterio 4, se cumple.** Son estables 270 de 272 vidas. La actividad queda entre 0.87 y 1.92
+  veces la de la primera ventana. En la última ventana, las saturadas son 0.081, contra 0.088 en b.
+- **Anticipación por tercio de vida, pc − b:**
+  - primer tercio: −0.000 [−0.010, 0.010];
+  - segundo: −0.000 [−0.023, 0.022];
+  - tercero: +0.004 [−0.017, 0.025].
+  
+  En g3 sin período crítico, el primer tercio daba −0.066.
+- **Veredicto, con la regla fijada.** Se cumplen los 4 criterios y la etapa 4 queda cumplida.
+- **Consecuencia en el código.** La compuerta por defecto de `CerebroTasas` y de `Agente` es g3 con
+  período crítico de 4 000 pasos.
+  - Parámetros: θ 0.7, δ 0.05, τ_lento 1 000, τ 1 000 y κ 0.5.
+  - Las condiciones de necesidad 1 a 5 se siguen reproduciendo sin período crítico.
+- **Lectura.** Cuando el agente es cría, aprende todo lo que puede. Después, aprender depende de la
+  necesidad de energía o de información. El ahorro es menor que el de g2 o g3 sin período crítico
+  (23 % contra 33–36 %), porque la crianza se aprende entera. Es el ahorro que no cuesta
+  anticipación.
+
+**Velocidad de reaprendizaje** (descriptiva, sin criterio; medida definida en los criterios de
+necesidad 6 antes de medir; `experiments/exp_necesidad.py`, `reaprendizaje` y
+`resumen_reaprendizaje`; resultados en `results/mundo/necesidad_6/n6_reaprendizaje.json`).
+
+- **Medida.** Para cada cambio de reglas del mundo, en el que cambian a la vez las tablas de todas
+  las fuentes que pagan:
+  - acierto previo: el de las últimas 200 predicciones sobre fuentes reales antes del cambio;
+  - caída: el acierto de las primeras 200 predicciones después;
+  - pasos de reaprendizaje: los que pasan hasta que la media de las últimas 200 predicciones
+    posteriores vuelve al 90 % del acierto previo.
+- **Censura.** Una medición queda censurada si antes llega el próximo cambio, la muerte o el
+  horizonte. El resumen usa la mediana de Kaplan-Meier.
+- **Piso.** La ventana de 200 predicciones pone un piso de unos 250 pasos a la medida.
+
+| Condición, semillas 610 a 642 | Cambios medidos | Se recuperan antes del cambio siguiente | Mediana de Kaplan-Meier (pasos) | Mediana entre los recuperados (cuartiles) | Acierto previo → caída |
+|---|---|---|---|---|---|
+| (b) siempre, el default al preinscribir | 106 | 47 (44 %) | 2 503 | 980 (307–1 908) | 0.69 → 0.33 |
+| (pc) período crítico y g3, el default actual | 99 | 42 (42 %) | 2 898 | 928 (375–1 921) | 0.68 → 0.33 |
+| (e) aprendiz mínimo con tabla de pares | 193 | 189 (98 %) | 321 | 321 (296–346) | 0.99 → 0.59 |
+
+- **Lectura.** Un cambio de reglas deja al cerebro casi en el azar (0.33, con 4 símbolos). Volver
+  al 90 % de su acierto previo le lleva unas 8 veces más que a la tabla. En más de la mitad de los
+  cambios no llega antes del siguiente: el mundo cambia cada 5 000 pasos de media.
+- **Distancia con el techo.** Esa lentitud es parte de la distancia con el techo (0.65 contra
+  0.98). La otra parte es la capacidad: aun en los períodos estables, el acierto previo es 0.69.
+  Separar las dos queda en [Lo que sigue](#lo-que-sigue).
+
 ### 6.3 Sueño
 
 **Por qué falló el sueño de la línea de base en f5** (`results/consolidacion_f5.json`):
@@ -2719,20 +2804,23 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 
 ### 8.1 Trabajo en curso
 
-- **Etapa 4, anticipar por necesidad** ([6.2](#62-mundo-digital-y-etapa-4)). Recorrido: necesidad 1
+- **Etapa 4, anticipar por necesidad, cumplida** ([6.2](#62-mundo-digital-y-etapa-4)). Recorrido: necesidad 1
   y 2, con el cerebro en spikes, no ganaron al reservorio; el banco de conjunciones ubicó la causa
   en el transporte del error por la ráfaga y en el ruido de conteo, y su ronda 3 eligió el sustrato
   en tasas; necesidad 2t no cumplió por poco contra el reservorio; necesidad 3 confirmó el cerebro
   con semillas nuevas; necesidad 4, la prueba de salida, cumplió 3 de 4 criterios con g2 y el
   default volvió a aprender siempre; necesidad 5, con la compuerta g3, dio el mismo resultado, con
-  la pérdida de anticipación en el primer tercio de la vida. Los pasos propuestos están en
+  la pérdida de anticipación en el primer tercio de la vida; necesidad 6, con un período crítico
+  igual a la crianza y después g3, cumplió los 4 criterios. Los pasos propuestos están en
   [Lo que sigue](#lo-que-sigue).
 - **Pendiente: saturación de las ocultas con la plasticidad.** En necesidad 4, la fracción de
   unidades ocultas saturadas o apagadas (media de la ventana de 1 000 pasos > 0.95 o < 0.01) crece
   con la vida. En la última ventana es 0.076 en g2 y 0.077 en aprender siempre, contra 0.007 sin
   plasticidad y 0.006 en el reservorio. El máximo es 0.30 en g2 y 0.36 en aprender siempre. Pasa
   el criterio de estabilidad (≤ 0.25 en el 95 % de las vidas), pero en vidas más largas sería
-  pérdida de capacidad ([6.2.7](#627-necesidad-4-prueba-de-salida-de-la-etapa-4)).
+  pérdida de capacidad ([6.2.7](#627-necesidad-4-prueba-de-salida-de-la-etapa-4)). En necesidad 6 la
+  última ventana da 0.081 con el período crítico y 0.088 aprendiendo siempre, con máximos de 0.30 y
+  0.28.
 - **Comparación externa** ([9.1](#91-comparación-externa)), ronda 1 medida: en MNIST permutado
   y dividido de una pasada, la red queda al nivel de SGD sin protección. Las brechas medidas son,
   en este orden, el olvido, la velocidad en una pasada y, en el dividido por clases, la falta de
