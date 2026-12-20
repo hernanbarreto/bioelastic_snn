@@ -195,3 +195,16 @@ def test_paso_del_mlp_es_sgd_con_su_penalidad(reg):
         elif reg == "si":
             pen = 2 * 0.5 * m.Om[l] * (W0[l] - m.ref[l])
         assert np.allclose(m.W[l], W0[l] - 0.05 * (gW[l] + pen))
+
+
+def test_regla_del_borde_extiende_la_grilla_hasta_dejar_el_borde(monkeypatch, tmp_path):
+    monkeypatch.setattr(X, "SALIDA", tmp_path)
+    monkeypatch.setitem(X.GRILLAS, "smnist_mir", {"h3c": {"eta": [0.01, 0.03, 0.1]}})
+
+    def falso(banco, a, hp, s, fase="med", datos=None):
+        return {"A": -abs(np.log(hp["eta"] / 0.004)), "muestras_media": 0.0, "cpu_s": 0.0}
+    monkeypatch.setattr(X, "correr", falso)
+    X.calibrar("smnist_mir", ["h3c"])
+    assert X._extensiones("smnist_mir")["h3c"] == [{"eta": 0.003}, {"eta": 0.001}]
+    assert X.elegir("smnist_mir", "h3c")["hp"] == {"eta": 0.003}
+    assert X._paso("lam", 10000, False) == 1e5 and X._paso("eta", 1.0, False) == 3.0

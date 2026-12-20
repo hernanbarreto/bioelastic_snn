@@ -536,22 +536,80 @@ def lista_aprendices(banco, arg):
     return list(GRILLAS[banco]) if arg == "todos" else arg.split(",")
 
 
+def _paso(clave, v, abajo):
+    """Valor siguiente fuera de la grilla: tasas en pasos de ~3 (0.03 -> 0.01 -> 0.003; 1 -> 3),
+    lam y c en décadas."""
+    if clave in ("lam", "c"):
+        return float(f"{v / 10 if abajo else v * 10:.3g}")
+    return float(f"{v / 3 if abajo else v * 3:.1g}")
+
+
+def _extensiones(banco):
+    f = SALIDA / banco / "extensiones.json"
+    return json.loads(f.read_text()) if f.exists() else {}
+
+
+def configuraciones(banco, aprendiz):
+    """La grilla preinscrita más los puntos agregados por la regla del borde (enmienda 1)."""
+    out = combinaciones(GRILLAS[banco][aprendiz])
+    for hp in _extensiones(banco).get(aprendiz, []):
+        if hp not in out:
+            out.append(hp)
+    return out
+
+
+def _correr_cal(banco, a, hp):
+    for s in SEMILLAS_PILOTO:
+        nom = f"cal_{a}_{_hpstr(hp)}_s{s}"
+        if _hecho(banco, nom) is None:
+            r = correr(banco, a, hp, s, "cal")
+            _guardar(banco, nom, r)
+            print(banco, nom, "A %.4f" % r["A"], "cpu %.0f" % r["cpu_s"], flush=True)
+
+
+def extender(banco, aprendiz, max_pasos=2):
+    """Enmienda 1, regla del borde: si el valor elegido de un hiperparámetro queda en el extremo
+    de los valores probados (y la grilla preinscrita tiene más de un valor), se prueba el valor
+    siguiente hacia afuera con los demás fijos en los elegidos; hasta 2 pasos por lado."""
+    for _ in range(4 * max_pasos):
+        e = elegir(banco, aprendiz)
+        if e is None:
+            return
+        hp = e["hp"]
+        nuevo = None
+        for clave, base_vals in GRILLAS[banco][aprendiz].items():
+            if len(base_vals) < 2:
+                continue
+            probados = sorted({c[clave] for c in configuraciones(banco, aprendiz)
+                               if all(c[k] == hp[k] for k in hp if k != clave)})
+            v = hp[clave]
+            for abajo, borde, extremo in ((True, probados[0], min(base_vals)), (False, probados[-1], max(base_vals))):
+                pasos = sum(1 for x in probados if (x < extremo if abajo else x > extremo))
+                if v == borde and pasos < max_pasos:
+                    nuevo = dict(hp, **{clave: _paso(clave, v, abajo)})
+                    break
+            if nuevo:
+                break
+        if nuevo is None:
+            return
+        ext = _extensiones(banco)
+        ext.setdefault(aprendiz, []).append(nuevo)
+        _guardar(banco, "extensiones", ext)
+        _correr_cal(banco, aprendiz, nuevo)
+
+
 def calibrar(banco, aprendices):
     for a in aprendices:
         for hp in combinaciones(GRILLAS[banco][a]):
-            for s in SEMILLAS_PILOTO:
-                nom = f"cal_{a}_{_hpstr(hp)}_s{s}"
-                if _hecho(banco, nom) is None:
-                    r = correr(banco, a, hp, s, "cal")
-                    _guardar(banco, nom, r)
-                    print(banco, nom, "A %.4f" % r["A"], "cpu %.0f" % r["cpu_s"], flush=True)
+            _correr_cal(banco, a, hp)
+        extender(banco, a)
 
 
 def elegir(banco, aprendiz):
     """Mayor A medio en los pilotos; empate dentro de 0.005, menos muestras medias hasta el
-    criterio; después, menos spikes por inferencia; después, el primero de la grilla."""
+    criterio; después, menos spikes por inferencia; después, el primero probado."""
     filas = []
-    for i, hp in enumerate(combinaciones(GRILLAS[banco][aprendiz])):
+    for i, hp in enumerate(configuraciones(banco, aprendiz)):
         R = [_hecho(banco, f"cal_{aprendiz}_{_hpstr(hp)}_s{s}") for s in SEMILLAS_PILOTO]
         if any(r is None for r in R):
             return None
@@ -671,6 +729,9 @@ if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "calibrar":
         calibrar(sys.argv[2], lista_aprendices(sys.argv[2], sys.argv[3]))
+    elif cmd == "extender":
+        for a in lista_aprendices(sys.argv[2], sys.argv[3]):
+            extender(sys.argv[2], a)
     elif cmd == "fijar":
         fijar()
     elif cmd == "medir":

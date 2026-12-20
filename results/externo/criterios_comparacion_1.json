@@ -548,5 +548,13 @@
  "validacion_tolerancia_puntos": 5,
  "validacion_regla": "el banco se considera validado si el A medio de van queda a 5 puntos o menos de la cifra publicada del mismo modelo sin protección (VAN en pmnist_agem, fine-tuning en smnist_mir). Si no, la comparación con lo publicado se informa con esa reserva",
  "presupuesto": "hasta 12 h de CPU; un proceso a la vez con nice 15 y OMP_NUM_THREADS=1",
- "desvios": []
+ "desvios": [
+  "enmienda_1 (regla del borde), antes de medir"
+ ],
+ "enmienda_1": {
+  "fecha": "2026-12-20",
+  "momento": "durante la calibración piloto, antes de fijar hiperparámetros y antes de medir ninguna semilla de medición",
+  "motivo": "en pmnist_hlop la tasa elegida para h3c y fa quedó en el valor más bajo de la grilla (0.03): el óptimo puede estar afuera",
+  "regla_del_borde": "para todos los aprendices y bancos: si el valor elegido de un hiperparámetro queda en el extremo de los valores probados y la grilla preinscrita tiene más de un valor de ese hiperparámetro, se prueba el valor siguiente hacia afuera (tasas: pasos de ~3, 0.03 -> 0.01 -> 0.003, 1 -> 3; lam y c: décadas) con los demás hiperparámetros fijos en los elegidos, en las mismas semillas piloto; hasta 2 pasos por lado. La elección sigue la misma regla sobre todos los puntos probados. Los puntos agregados quedan en results/externo/<banco>/extensiones.json. Las tasas fijadas por el protocolo publicado (lr 0.1 en pmnist_hlop) no se extienden"
+ }
 }
