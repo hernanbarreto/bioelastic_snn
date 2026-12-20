@@ -1,0 +1,188 @@
+{
+ "semillas": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "tabla": {
+  "a": {
+   "n": 10,
+   "vida_media": 16124.8,
+   "sobreviven": 2,
+   "energia_aprender_por_paso": 9.522105715716691e-05,
+   "balance_por_paso": -0.00013577729850155663,
+   "pred_real_acierto": 0.588259337047394,
+   "necesidad_media": 0.2639397882651828
+  },
+  "b": {
+   "n": 10,
+   "vida_media": 12348.5,
+   "sobreviven": 0,
+   "energia_aprender_por_paso": 0.0003188110739330292,
+   "balance_por_paso": -0.00011042588293082314,
+   "pred_real_acierto": 0.6556779753381462,
+   "necesidad_media": 0.25099078992788393
+  },
+  "c": {
+   "n": 10,
+   "vida_media": 7451.4,
+   "sobreviven": 0,
+   "energia_aprender_por_paso": 0.0,
+   "balance_por_paso": -0.0006154046524240351,
+   "pred_real_acierto": 0.2953415164418328,
+   "necesidad_media": 0.5498629594361926
+  },
+  "d": {
+   "n": 10,
+   "vida_media": 10625.8,
+   "sobreviven": 0,
+   "energia_aprender_por_paso": 6.886216579410657e-05,
+   "balance_por_paso": -0.0001806441112086517,
+   "pred_real_acierto": 0.45790538330476044,
+   "necesidad_media": 0.30772712413469605
+  },
+  "e": {
+   "n": 10,
+   "vida_media": 30000.0,
+   "sobreviven": 10,
+   "energia_aprender_por_paso": 4.7119584800000004e-05,
+   "balance_por_paso": 1.925840186664883e-05,
+   "pred_real_acierto": 0.9956263656207437,
+   "necesidad_media": NaN
+  },
+  "f": {
+   "n": 10,
+   "vida_media": 13184.6,
+   "sobreviven": 1,
+   "energia_aprender_por_paso": 8.128972765550852e-05,
+   "balance_por_paso": -0.00014107091113130433,
+   "pred_real_acierto": 0.5558215233505029,
+   "necesidad_media": 0.26938412613453017
+  }
+ },
+ "comparaciones": {
+  "a-c": {
+   "n": 10,
+   "media": 8673.4,
+   "ic95": [
+    2803.5479740761575,
+    14543.25202592384
+   ],
+   "a_mejor_en": 9,
+   "b_mejor_en": 1,
+   "mcnemar_a_sobrevive_b_no": 2,
+   "mcnemar_b_sobrevive_a_no": 0,
+   "p_a_mejor": 0.25,
+   "p_b_mejor": 1.0
+  },
+  "a-d": {
+   "n": 10,
+   "media": 5499.0,
+   "ic95": [
+    -2297.539661301178,
+    13295.539661301178
+   ],
+   "a_mejor_en": 6,
+   "b_mejor_en": 4,
+   "mcnemar_a_sobrevive_b_no": 2,
+   "mcnemar_b_sobrevive_a_no": 0,
+   "p_a_mejor": 0.25,
+   "p_b_mejor": 1.0
+  },
+  "a-b": {
+   "n": 10,
+   "media": 3776.3,
+   "ic95": [
+    -3883.999927446738,
+    11436.59992744674
+   ],
+   "a_mejor_en": 6,
+   "b_mejor_en": 4,
+   "mcnemar_a_sobrevive_b_no": 2,
+   "mcnemar_b_sobrevive_a_no": 0,
+   "p_a_mejor": 0.25,
+   "p_b_mejor": 1.0
+  },
+  "a-e": {
+   "n": 10,
+   "media": -13875.2,
+   "ic95": [
+    -20435.411922521816,
+    -7314.988077478184
+   ],
+   "a_mejor_en": 0,
+   "b_mejor_en": 8,
+   "mcnemar_a_sobrevive_b_no": 0,
+   "mcnemar_b_sobrevive_a_no": 8,
+   "p_a_mejor": 1.0,
+   "p_b_mejor": 0.00390625
+  },
+  "a-f": {
+   "n": 10,
+   "media": 2940.2,
+   "ic95": [
+    -6550.158486805957,
+    12430.558486805956
+   ],
+   "a_mejor_en": 6,
+   "b_mejor_en": 4,
+   "mcnemar_a_sobrevive_b_no": 2,
+   "mcnemar_b_sobrevive_a_no": 1,
+   "p_a_mejor": 0.5,
+   "p_b_mejor": 0.875
+  },
+  "b-c": {
+   "n": 10,
+   "media": 4897.1,
+   "ic95": [
+    1071.3252316133985,
+    8722.874768386602
+   ],
+   "a_mejor_en": 8,
+   "b_mejor_en": 2,
+   "mcnemar_a_sobrevive_b_no": 0,
+   "mcnemar_b_sobrevive_a_no": 0,
+   "p_a_mejor": 1.0,
+   "p_b_mejor": 1.0
+  },
+  "b-d": {
+   "n": 10,
+   "media": 1722.7,
+   "ic95": [
+    -4816.295597733216,
+    8261.695597733216
+   ],
+   "a_mejor_en": 7,
+   "b_mejor_en": 3,
+   "mcnemar_a_sobrevive_b_no": 0,
+   "mcnemar_b_sobrevive_a_no": 0,
+   "p_a_mejor": 1.0,
+   "p_b_mejor": 1.0
+  },
+  "energia_aprender_a-b": {
+   "n": 10,
+   "media": -0.00022359001677586224,
+   "ic95": [
+    -0.00025503824829514575,
+    -0.00019214178525657873
+   ],
+   "a_mejor_en": 0,
+   "b_mejor_en": 10,
+   "mcnemar_a_sobrevive_b_no": 2,
+   "mcnemar_b_sobrevive_a_no": 0,
+   "p_a_mejor": 0.25,
+   "p_b_mejor": 1.0
+  }
+ },
+ "criterio_principal_cumple": false,
+ "hipotesis_necesidad_cumple": true,
+ "compuerta_por_el_momento": false,
+ "reemplaza_al_aprendiz_minimo": false
+}
