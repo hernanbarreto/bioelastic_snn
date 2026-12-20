@@ -608,3 +608,34 @@ def test_mutacion_logaritmica_de_la_plasticidad_es_neutra_en_log():
         R.append(np.mean(np.asarray(h.v)[IDX_PLAST] / DEFECTO[IDX_PLAST]))
     assert abs(np.mean(L)) < 0.02
     assert np.mean(R) > 1.3
+
+
+# ---------------------------------------------------------------- reglas de orden 2 con ciclo largo
+def test_tabla_ciclo_exige_orden_2():
+    """El mundo de necesidad 2 (README 6.4): el par (anterior, actual) determina el siguiente y el
+    mejor predictor de un solo símbolo acierta <= ciclo_max_orden1, también tras un cambio de reglas."""
+    from bioelastic.mundo.mundo import acierto_orden1
+
+    def ciclo(T, L):
+        p, c, seq = 0, 1, []
+        for _ in range(3 * L):
+            n = int(T[p, c])
+            seq.append(n)
+            p, c = c, n
+        assert seq[-2 * L:-L] == seq[-L:]
+        return seq[-L:]
+    for L, mx in ((8, 0.5), (12, 0.34)):
+        m = Mundo(config(fuentes=("real", "real", "ruido"), firmas=(0, 3, -1), ciclo_orden2=L,
+                         ciclo_max_orden1=mx), semilla=3)
+        for k in (0, 1):
+            c = ciclo(m.tabla[k, 0], L)
+            assert len(set(c)) == 4 and acierto_orden1(c) <= mx + 1e-12
+        np.testing.assert_array_equal(m.tabla[2, 0], m.tabla[2, 1])
+        m.cambiar_regla()
+        assert acierto_orden1(ciclo(m.tabla[0, 0], L)) <= mx + 1e-12
+
+
+def test_mundo_por_defecto_sin_ciclos_no_cambia():
+    a = Mundo(config(), semilla=5)
+    b = Mundo(config(ciclo_orden2=0), semilla=5)
+    np.testing.assert_array_equal(a.tabla, b.tabla)
