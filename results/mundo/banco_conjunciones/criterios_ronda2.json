@@ -85,7 +85,9 @@
  "etas": {
   "S_T20_c4": 0.02,
   "Sr_T20_c4": 0.02,
-  "fixed": 0.03
+  "fixed": 0.03,
+  "sym": 0.1,
+  "sig05": 0.3
  },
  "nota_fixed": "el reservorio en tasas de la ronda 1 (eta 0.03) se vuelve a correr con el registro nuevo para la comparación sym - fixed y sig05 - fixed",
  "presupuesto": "hasta 10 h de CPU; estimado ~4 h (T 400 cuesta ~2 min por corrida)"
