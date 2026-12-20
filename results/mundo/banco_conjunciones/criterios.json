@@ -39,5 +39,14 @@
   "bp_no_cumple": "el límite es la arquitectura, la codificación o el presupuesto de presentaciones, no la regla"
  },
  "mecanismos_de_memoria": "La memoria silenciosa por facilitación sináptica (Mongillo, Barak y Tsodyks 2008), la actividad persistente recurrente y no reiniciar el estado entre presentaciones no se implementan en este paso: el símbolo anterior ya estaba en la entrada. Quedan para la etapa en que el mundo exija recordar más allá de lo que la observación trae",
- "presupuesto": "~5 s por corrida en spikes y ~3 s en tasas; calibración 2 x (3 + 3 + 4 x 4) corridas; medición 6 x 10 corridas; menos de 30 min de CPU"
+ "presupuesto": "~5 s por corrida en spikes y ~3 s en tasas; calibración 2 x (3 + 3 + 4 x 4) corridas; medición 6 x 10 corridas; menos de 30 min de CPU",
+ "etas": {
+  "S": 0.02,
+  "Sr": 0.02,
+  "burst": 0.1,
+  "fa": 0.1,
+  "bp": 0.3,
+  "fixed": 0.03
+ },
+ "etas_nota": "fijadas por la regla de calibración en las semillas piloto 100 y 101 antes de medir (cal_*.json)"
 }
