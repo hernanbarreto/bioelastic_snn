@@ -208,3 +208,16 @@ def test_regla_del_borde_extiende_la_grilla_hasta_dejar_el_borde(monkeypatch, tm
     assert X._extensiones("smnist_mir")["h3c"] == [{"eta": 0.003}, {"eta": 0.001}]
     assert X.elegir("smnist_mir", "h3c")["hp"] == {"eta": 0.003}
     assert X._paso("lam", 10000, False) == 1e5 and X._paso("eta", 1.0, False) == 3.0
+
+
+def test_h3c_es_la_red_del_cerebro_por_defecto():
+    from bioelastic.mundo.cerebro import _RedH3c
+    Xs, ys = _datos(seed=8)
+    ref = _RedH3c([20, 8, 6, 4], eta=0.1, seed=11)
+    red = X.RedTasas([20, 8, 6, 4], "h3c", 0.1, 11)
+    T = np.eye(4, dtype=np.float32)
+    for x, y in zip(Xs, ys):
+        ref.step(x, T[y])
+        red.train_batch(x[None], np.array([y]))
+    for l in (1, 2, 3):
+        assert np.allclose(ref.W[l], red.W[l], atol=1e-6)
