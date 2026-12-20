@@ -54,6 +54,7 @@ CRITERIOS = SALIDA / "criterios.json"
 MUNDO_W2 = dict(capacidad=0, fuentes=("real", "real", "ruido"), firmas=(0, 3, -1), ciclo_orden2=12,
                 ciclo_max_orden1=0.34)
 N_PRES = 48_000
+SPK_POR_UNIDAD = 10.0        # tasas: eventos esperados por unidad con e = 1 (0.5 eventos/ms en 20 ms)
 VENTANA = 2_400
 APRENDICES = ("S", "Sr", "burst", "fa", "bp", "fixed")
 GRILLA = {"S": [2e-3, 6e-3, 2e-2], "Sr": [2e-3, 6e-3, 2e-2], "burst": [0.01, 0.03, 0.1, 0.3],
@@ -143,9 +144,11 @@ def correr(aprendiz: str, semilla: int, eta: float, n: int = N_PRES) -> dict:
         else:
             net = RateNet([17, 32, 32, 4], mode=aprendiz, eta=eta, seed=20_000 + semilla)
         tgt = np.eye(4, dtype=np.float32)
+        k_spk = SPK_POR_UNIDAD * (1 + 3 * net.pb)        # spikes esperados (mismo conteo que net.spikes)
         for t in range(n):
             e = net.step(X[t], tgt[Y[t]])
             ok[t] = int(np.argmax(e[-1]) == Y[t])
+            spk_inf += k_spk * float(sum(x.sum() for x in e[1:]))
     ventanas = ok[: n - n % VENTANA].reshape(-1, VENTANA).mean(1)
     llega = np.flatnonzero(ventanas >= 0.9)
     return {"aprendiz": aprendiz, "semilla": semilla, "eta": eta, "ventanas": ventanas.round(4).tolist(),
@@ -342,16 +345,19 @@ def _pres(r):
 
 
 def elegir3(aprendiz: str, semillas=(100, 101)):
-    """Regla de calibración de la ronda 3: menos presentaciones medias hasta 0.9 en los pilotos;
-    empate, mayor acierto final. Usa las corridas piloto de la ronda 2 (cal2_*)."""
+    """Regla de calibración de la ronda 3 (enmendada): mayor acierto final medio en los pilotos;
+    empate dentro de 0.005, menos presentaciones hasta 0.9; después, menos spikes por inferencia."""
     filas = []
     for eta in grilla2(aprendiz):
         R = [_hecho(f"cal2_{aprendiz}_{eta:g}_s{s_}") for s_ in semillas]
         if any(r is None for r in R):
             return None
-        filas.append((float(np.mean([_pres(r) for r in R])), -float(np.mean([r["acierto_final"] for r in R])), eta))
-    m = min(filas)
-    return {"eta": m[2], "presentaciones_piloto": m[0], "acierto_piloto": -m[1]}
+        filas.append((float(np.mean([r["acierto_final"] for r in R])), float(np.mean([_pres(r) for r in R])),
+                      float(np.mean([r.get("spikes_por_inferencia") or 0.0 for r in R])), eta))
+    mejor = max(f[0] for f in filas)
+    cand = sorted([f for f in filas if f[0] >= mejor - 0.005], key=lambda f: (f[1], f[2]))
+    f = cand[0]
+    return {"eta": f[3], "acierto_piloto": f[0], "presentaciones_piloto": f[1]}
 
 
 def veredicto3():
@@ -372,19 +378,45 @@ def veredicto3():
             "presentaciones_por_semilla": [r["presentaciones_hasta_0.9"] for r in L],
             "spikes_por_inferencia": (float(np.mean([r["spikes_por_inferencia"] for r in L]))
                                       if L[0].get("spikes_por_inferencia") else None)}
-    tasas = R["sym"]
-    ganadores = []
-    for a, L in R.items():
-        if a == "sym":
-            continue
-        dp = ic([_pres(x) - _pres(y) for x, y in zip(L, tasas)])
-        da = ic([x["acierto_final"] - y["acierto_final"] for x, y in zip(L, tasas)])
-        lleg = out["por_candidato"][a]["llegan"] >= out["por_candidato"]["sym"]["llegan"]
-        gana = dp[1] < 0 and da[1] >= 0 and lleg
-        out["contra_tasas"][a] = {"presentaciones_ic95": dp, "acierto_ic95": da, "llegan_no_menos": lleg, "gana_spikes": gana}
-        if gana:
-            ganadores.append((out["por_candidato"][a]["presentaciones_hasta_0.9_media"], a))
-    out["sustrato_ganador"] = "spikes: " + min(ganadores)[1] if ganadores else "tasas (sym, H3c)"
+    def compara(A, B):
+        """+1 si A supera a B, -1 si B supera a A, 0 si empatan en los tres niveles."""
+        niveles = []
+        d = ic([x["acierto_final"] - y["acierto_final"] for x, y in zip(A, B)])
+        niveles.append(("acierto_final", d, 1 if d[0] > 0 else (-1 if d[1] < 0 else 0)))
+        la = np.array([x["presentaciones_hasta_0.9"] is not None for x in A])
+        lb = np.array([x["presentaciones_hasta_0.9"] is not None for x in B])
+        b_, c_ = int((la & ~lb).sum()), int((~la & lb).sum())
+        p = float(stats.binomtest(b_, b_ + c_, 0.5).pvalue) if b_ + c_ else 1.0
+        niveles.append(("llegan", [b_, c_, p], (1 if b_ > c_ else -1) if p < 0.05 else 0))
+        d = ic([_pres(x) - _pres(y) for x, y in zip(A, B)])
+        niveles.append(("presentaciones", d, 1 if d[1] < 0 else (-1 if d[0] > 0 else 0)))
+        sa = [x.get("spikes_por_inferencia") for x in A]
+        sb = [y.get("spikes_por_inferencia") for y in B]
+        if None not in sa and None not in sb:
+            d = ic([x - y for x, y in zip(sa, sb)])
+            niveles.append(("spikes_por_inferencia", d, 1 if d[1] < 0 else (-1 if d[0] > 0 else 0)))
+        for nombre, val, v in niveles:
+            if v != 0:
+                return v, nombre, niveles
+        return 0, "empate", niveles
+    nombres = list(R)
+    superado = {a: False for a in nombres}
+    for i, a in enumerate(nombres):
+        for b in nombres[i + 1:]:
+            v, nivel, niv = compara(R[a], R[b])
+            out["contra_tasas"][f"{a} vs {b}"] = {"resultado": v, "decide": nivel,
+                                                  "niveles": [[n, val] for n, val, _ in niv]}
+            if v > 0:
+                superado[b] = True
+            elif v < 0:
+                superado[a] = True
+    invictos = [a for a in nombres if not superado[a]]
+    pc = out["por_candidato"]
+    invictos.sort(key=lambda a: (-pc[a]["acierto_final"], -pc[a]["llegan"], pc[a]["presentaciones_hasta_0.9_media"],
+                                 pc[a]["spikes_por_inferencia"] or 0.0))
+    out["invictos"] = invictos
+    ganador = invictos[0] if invictos else None
+    out["sustrato_ganador"] = ("tasas" if ganador == "sym" else "spikes") + f" ({ganador})"
     _guardar("veredicto_ronda3", out)
     print(json.dumps(out, indent=1))
     return out
@@ -401,7 +433,7 @@ if __name__ == "__main__":
                     nom = f"med3_{a}_s{s_}"
                     if _hecho(nom) is None:
                         prev = _hecho(f"med2_{a}_s{s_}")
-                        if prev is not None and prev["eta"] == crit["etas"][a]:
+                        if prev is not None and prev["eta"] == crit["etas"][a] and prev.get("spikes_por_inferencia"):
                             r = prev                 # misma condición y tasa: se reutiliza la ronda 2
                         else:
                             r = correr(a, s_, crit["etas"][a])

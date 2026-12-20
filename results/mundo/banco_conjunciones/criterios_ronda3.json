@@ -12,7 +12,6 @@
   "tasas": "sym (H3c: pb 0.5, meseta sin recorte)",
   "spikes": "la mejor versión posible sin tope de costo: la regla corregida (pb 0.5) con la pendiente alpha en 0.25, 1 o 4, con T 400 y 4 por clase (Sp_T400_c4) y con T 200 y 16 por clase (Sp_T200_c16); además, como candidatos ya medidos con pb 0.3, S_T400_c4 y S_T200_c16"
  },
- "calibracion": "semillas piloto 100 y 101, con la regla nueva para todos los candidatos: la tasa (y, en Sp, alpha) con menos presentaciones medias hasta 0.9 (censuradas en 50 400); empate, mayor acierto final. Grillas: tasas 0.01, 0.03, 0.1, 0.3; S: 0.02 x 20 / T x (0.5, 1, 2); Sp: alpha en 0.25, 1, 4 y eta (0.006 o 0.02) x 20 / T. Las corridas piloto ya hechas en la ronda 2 se reutilizan. Si la tasa elegida cambia respecto de la ronda 2, se vuelve a medir",
  "semillas_piloto": [
   100,
   101
@@ -29,7 +28,6 @@
   8,
   9
  ],
- "regla_de_decision": "Para cada candidato en spikes X contra las tasas R, diferencias pareadas por semilla con IC 95 % (t): presentaciones hasta 0.9 (X - R) y acierto final (X - R). Gana spikes si algún X tiene el IC de las presentaciones enteramente < 0, el IC del acierto final no enteramente < 0 y al menos tantas semillas que llegan como R; si hay más de uno, el de menos presentaciones medias. En cualquier otro caso, incluido el empate dentro del IC, gana tasas, porque calcula más rápido y permite más experimentos. El costo en spikes por inferencia se informa como dato",
  "consecuencia": "con el sustrato ganador se vuelve al mundo W2 con las 33 semillas y los criterios de necesidad 2 sin cambios, precio por spike 1e-6",
  "candidatos_lista": [
   "sym",
@@ -41,5 +39,32 @@
   "Sp_T200_c16_a0.25",
   "Sp_T200_c16_a1",
   "Sp_T200_c16_a4"
- ]
+ ],
+ "enmienda_2026-12-20": {
+  "momento": "antes de medir (solo había corridas de calibración piloto en curso)",
+  "regla_de_decision": "Orden lexicográfico, sin preferir ningún sustrato. Nivel 1, mejor aprendizaje: acierto final (diferencia pareada por semilla, IC 95 % t) y, si empata, semillas que llegan a 0.9 (McNemar exacto bilateral, p < 0.05). Nivel 2, aprendizaje más rápido: presentaciones hasta 0.9, censuradas en 50 400 (IC 95 % t). Nivel 3, menor energía: spikes por inferencia (IC 95 % t). Cada nivel decide solo si el anterior empata. Se comparan todos los candidatos de a pares; gana el que ningún otro supera. Si quedan varios sin superar, se ordenan por las medias en el mismo orden. Reemplaza al desempate por velocidad de cálculo",
+  "energia_en_tasas": "spikes esperados con el mismo criterio de conteo que net.spikes() en spikes (eventos más spikes extra de la ráfaga graduada, K = 3): por unidad oculta o de salida con tasa e en [0, 1], 10 e eventos esperados (tasa máxima 0.5 eventos por ms en una presentación de 20 ms, la del núcleo por defecto) y 3 pb spikes extra por evento (la fracción de ráfagas esperada en una inferencia sin enseñanza es pb); con pb 0.5, 25 e spikes por unidad. Advertencia: el valor esperado no tiene ruido de muestreo; los spikes que un sustrato físico necesitaría para esa precisión son más (lo muestra el barrido de T en spikes)",
+  "calibracion": "mayor acierto final medio en los pilotos; empate dentro de 0.005, menos presentaciones medias hasta 0.9; después, menos spikes por inferencia. Coincide con la regla de la ronda 2 salvo en los empates"
+ },
+ "regla_de_decision_original_reemplazada": "Para cada candidato en spikes X contra las tasas R, diferencias pareadas por semilla con IC 95 % (t): presentaciones hasta 0.9 (X - R) y acierto final (X - R). Gana spikes si algún X tiene el IC de las presentaciones enteramente < 0, el IC del acierto final no enteramente < 0 y al menos tantas semillas que llegan como R; si hay más de uno, el de menos presentaciones medias. En cualquier otro caso, incluido el empate dentro del IC, gana tasas, porque calcula más rápido y permite más experimentos. El costo en spikes por inferencia se informa como dato",
+ "calibracion_original_reemplazada": "semillas piloto 100 y 101, con la regla nueva para todos los candidatos: la tasa (y, en Sp, alpha) con menos presentaciones medias hasta 0.9 (censuradas en 50 400); empate, mayor acierto final. Grillas: tasas 0.01, 0.03, 0.1, 0.3; S: 0.02 x 20 / T x (0.5, 1, 2); Sp: alpha en 0.25, 1, 4 y eta (0.006 o 0.02) x 20 / T. Las corridas piloto ya hechas en la ronda 2 se reutilizan. Si la tasa elegida cambia respecto de la ronda 2, se vuelve a medir",
+ "etas": {
+  "sym": 0.1,
+  "S_T400_c4": 0.002,
+  "S_T200_c16": 0.004,
+  "Sp_T400_c4_a4": 0.001,
+  "Sp_T200_c16_a4": 0.002
+ },
+ "medidos": [
+  "sym",
+  "S_T400_c4",
+  "S_T200_c16",
+  "Sp_T400_c4_a4",
+  "Sp_T200_c16_a4"
+ ],
+ "calibracion_resultado": {
+  "Sp_T400_c4": "alpha 4, eta 0.001 (piloto: 0.989, 9 600 presentaciones; alpha 1: 0.982; alpha 0.25: 0.868)",
+  "Sp_T200_c16": "alpha 4, eta 0.002 (piloto: 0.978, 9 600; alpha 1: 0.977 con 14 400, dentro de 0.005 y más lento; alpha 0.25: 0.841)",
+  "sym, S_T400_c4, S_T200_c16": "las tasas de la ronda 2 se mantienen con la regla enmendada; S_T400_c4 y S_T200_c16 reutilizan su medición de la ronda 2; sym se vuelve a medir para registrar los spikes esperados"
+ }
 }
