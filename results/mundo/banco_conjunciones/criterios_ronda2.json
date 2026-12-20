@@ -1,0 +1,92 @@
+{
+ "experimento": "banco de conjunciones, ronda 2: ¿se arregla la regla de ráfagas (tasas) y la red en spikes (entrada y regla)?",
+ "fecha_preinscripcion": "2026-12-19",
+ "datos_y_medida": "los de la ronda 1 (criterios.json): ciclos de W2, 24 contextos, entrada de 17 líneas, acierto en línea por ventanas de 2 400 presentaciones hasta 48 000; además, spikes por inferencia (la presentación sin plasticidad) como costo energético",
+ "fases": {
+  "A_tasas": {
+   "aprendices": [
+    "sym",
+    "sig05"
+   ],
+   "descripcion": "sym: H3c, pb 0.5 y meseta lineal p = clip(pb + amp h u), d = (p - pb) e / amp, amp 0.125; sig05: la regla de ráfagas en tasas con pb 0.5 y alpha 4 (ganancia unitaria en el régimen lineal). La mejor variante de ráfaga en tasas es la de mayor acierto final medio en la medición"
+  },
+  "B_spikes_entrada": {
+   "aprendices": [
+    "S_T20_c4",
+    "Sr_T20_c4",
+    "S_T20_c16",
+    "Sr_T20_c16",
+    "S_T100_c4",
+    "Sr_T100_c4",
+    "S_T100_c16",
+    "Sr_T100_c16",
+    "S_T200_c4",
+    "Sr_T200_c4",
+    "S_T200_c16",
+    "Sr_T200_c16",
+    "S_T400_c4",
+    "Sr_T400_c4",
+    "S_T400_c16",
+    "Sr_T400_c16"
+   ],
+   "descripcion": "S y su reservorio Sr con T 20, 100, 200 y 400 ms y 4 o 16 neuronas por clase en la salida; S_T20_c4 y Sr_T20_c4 son S y Sr de la ronda 1 (eta 0.02, sin recalibrar) y S_T20_c4 fija el costo base"
+  },
+  "C_spikes_regla": {
+   "aprendices": "Sp_T<T>_c<n>_a<alpha> y su reservorio Srp con el mismo T, n y alpha: pb 0.5 (punto simétrico) con alpha 0.25, 1 o 4 (la pendiente de la sigmoide del núcleo; con alpha chico trabaja en su régimen lineal, sin recorte), núcleo sin cambios. Se mide en (T 20, n 4) y en la condición de la fase B con mayor acierto medio de S entre las de costo <= 4 veces la base (si ninguna, T 100 y n 4). alpha se elige con eta en la calibración de las semillas piloto",
+   "descripcion": "la variante simétrica llevada a spikes; si la mejor en tasas es sig05, es la traducción directa; si es sym, su aproximación sin recorte con la sigmoide y alpha chico"
+  }
+ },
+ "calibracion": "semillas piloto 100 y 101, mayor acierto final medio. Tasas: eta en 0.01, 0.03, 0.1 y 0.3. Spikes S y Sr: eta = 0.02 x 20 / T x (0.5, 1 o 2), el cambio por presentación de la ronda 1. Sp y Srp: (alpha, eta) en alpha 0.25, 1, 4 y eta = (0.006 o 0.02) x 20 / T. Las tasas elegidas se escriben en este archivo antes de medir cada fase",
+ "semillas_piloto": [
+  100,
+  101
+ ],
+ "semillas_medicion": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "minimo_semillas": 8,
+ "costo_base": "S_T20_c4",
+ "costo_max_relativo": 4.0,
+ "criterio": "una versión en spikes (S_* o Sp_*) cumple si (i) llega a >= 0.9 antes de 48 000 presentaciones (2 000 por contexto) en al menos 8 de 10 semillas, (ii) su acierto final supera al de su reservorio en las mismas condiciones con IC 95 % > 0 (t pareada) y (iii) sus spikes por inferencia son a lo sumo 4 veces los de S_T20_c4",
+ "compuerta_de_decision": {
+  "alguna_cumple": "se vuelve al mundo W2 con las 33 semillas y los criterios de necesidad 2 sin cambios, con el cerebro en esa configuración",
+  "ninguna_cumple": "la red en spikes no se sigue ajustando: informe comparativo entre spikes y tasas (acierto, costo y qué se pierde biológicamente); el sustrato es una decisión de arquitectura del responsable del proyecto"
+ },
+ "aprendices_medidos": [
+  "sym",
+  "sig05",
+  "fixed",
+  "S_T20_c4",
+  "Sr_T20_c4",
+  "S_T20_c16",
+  "Sr_T20_c16",
+  "S_T100_c4",
+  "Sr_T100_c4",
+  "S_T100_c16",
+  "Sr_T100_c16",
+  "S_T200_c4",
+  "Sr_T200_c4",
+  "S_T200_c16",
+  "Sr_T200_c16",
+  "S_T400_c4",
+  "Sr_T400_c4",
+  "S_T400_c16",
+  "Sr_T400_c16"
+ ],
+ "etas": {
+  "S_T20_c4": 0.02,
+  "Sr_T20_c4": 0.02,
+  "fixed": 0.03
+ },
+ "nota_fixed": "el reservorio en tasas de la ronda 1 (eta 0.03) se vuelve a correr con el registro nuevo para la comparación sym - fixed y sig05 - fixed",
+ "presupuesto": "hasta 10 h de CPU; estimado ~4 h (T 400 cuesta ~2 min por corrida)"
+}

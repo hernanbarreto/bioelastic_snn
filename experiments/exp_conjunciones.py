@@ -20,7 +20,17 @@ Aprendices (mismo tamaño: ocultas 32 y 32, salida de 4 clases):
 Medida: acierto en línea (predicción antes de aprender) por ventanas de 2 400 presentaciones (100
 por contexto), hasta 48 000 (2 000 por contexto); presentaciones hasta la primera ventana >= 0.9.
 
-Uso: python experiments/exp_conjunciones.py calibrar | medir | veredicto
+Ronda 2 (criterios en results/mundo/banco_conjunciones/criterios_ronda2.json):
+  sym    H3c en tasas: punto de trabajo simétrico (pb 0.5) y meseta lineal sin recorte en su
+         régimen, p = clip(pb + amp h u), d = (p - pb) e / amp (amp 0.125, como la etapa 3)
+  sig05  la regla de ráfagas en tasas con pb 0.5 y alpha 4 (ganancia unitaria en el régimen lineal)
+  S_T<T>_c<n> / Sr_T<T>_c<n>   la red en spikes (o su reservorio) con presentaciones de T ms y n
+         neuronas por clase en la salida (lado de la entrada: ruido de conteo)
+  Sp_T<T>_c<n>_a<alpha>        la red en spikes con pb 0.5 y la pendiente alpha (lado de la regla:
+         la variante simétrica llevada a spikes con el núcleo sin cambios)
+Se registran los spikes por inferencia (la presentación sin plasticidad): el costo energético.
+
+Uso: python experiments/exp_conjunciones.py calibrar | medir | veredicto | ronda2 <fase>
 """
 from __future__ import annotations
 
@@ -76,22 +86,62 @@ def flujo(semilla: int, n: int = N_PRES):
     return X, Y
 
 
+class RateSym(RateNet):
+    """H3c en tasas: pb 0.5 y meseta lineal p = clip(pb + amp h u), d = (p - pb) e / amp."""
+
+    def __init__(self, sizes, eta, seed, amp=0.125):
+        super().__init__(sizes, mode="burst", eta=eta, seed=seed, pb=0.5, alpha=4.0)
+        self.amp = amp
+
+    def deltas(self, e, target, mode=None):
+        L, amp, pb = self.L, self.amp, self.pb
+        d = [None] * (L + 1)
+        h = self.gain * (1 - e[L])
+        p = np.clip(pb + amp * h * self.g * (target - e[L]), 0.0, 1.0)
+        d[L] = (p - pb) * e[L] / amp
+        for l in range(L - 1, 0, -1):
+            h = self.gain * (1 - e[l])
+            p = np.clip(pb + amp * h * (self.Y[l] @ d[l + 1]), 0.0, 1.0)
+            d[l] = (p - pb) * e[l] / amp
+        return d
+
+
+def spec_spikes(aprendiz: str):
+    """(T, neuronas por clase, reservorio, pb, alpha) de un aprendiz en spikes."""
+    if aprendiz in ("S", "Sr"):
+        return 20, 4, aprendiz == "Sr", 0.3, 1.0
+    partes = aprendiz.split("_")
+    T, c = int(partes[1][1:]), int(partes[2][1:])
+    if partes[0] in ("Sp", "Srp"):
+        return T, c, partes[0] == "Srp", 0.5, float(partes[3][1:])
+    return T, c, partes[0] == "Sr", 0.3, 1.0
+
+
 def correr(aprendiz: str, semilla: int, eta: float, n: int = N_PRES) -> dict:
     X, Y = flujo(semilla, n)
     ok = np.zeros(n, np.int8)
     t0 = time.process_time()
     spikes = 0.0
-    if aprendiz in ("S", "Sr"):
-        net = DendriticNet([17, 32, 32, 16], 4, Params(T=20, eta=eta, eta_out=eta), seed=20_000 + semilla,
-                           reservoir=(aprendiz == "Sr"))
+    spk_inf = 0.0
+    if aprendiz.startswith("S"):
+        T, c, res, pb, alpha = spec_spikes(aprendiz)
+        net = DendriticNet([17, 32, 32, 4 * c], 4, Params(T=T, eta=eta, eta_out=eta, pb=pb, alpha=alpha),
+                           seed=20_000 + semilla, reservoir=res)
         for t in range(n):
-            c = net.step(X[t], -1, learn=False)
-            spikes += net.spikes()
-            ok[t] = int(np.argmax(c + 1e-6 * np.arange(4)[::-1]) == Y[t]) if c.sum() > 0 else 0
+            cnt = net.step(X[t], -1, learn=False)
+            si = net.spikes()
+            spikes += si
+            spk_inf += si
+            ok[t] = int(np.argmax(cnt + 1e-6 * np.arange(4)[::-1]) == Y[t]) if cnt.sum() > 0 else 0
             net.step(X[t], int(Y[t]), learn=True)
             spikes += net.spikes()
     else:
-        net = RateNet([17, 32, 32, 4], mode=aprendiz, eta=eta, seed=20_000 + semilla)
+        if aprendiz == "sym":
+            net = RateSym([17, 32, 32, 4], eta=eta, seed=20_000 + semilla)
+        elif aprendiz == "sig05":
+            net = RateNet([17, 32, 32, 4], mode="burst", eta=eta, seed=20_000 + semilla, pb=0.5, alpha=4.0)
+        else:
+            net = RateNet([17, 32, 32, 4], mode=aprendiz, eta=eta, seed=20_000 + semilla)
         tgt = np.eye(4, dtype=np.float32)
         for t in range(n):
             e = net.step(X[t], tgt[Y[t]])
@@ -102,6 +152,7 @@ def correr(aprendiz: str, semilla: int, eta: float, n: int = N_PRES) -> dict:
             "acierto_final": float(ventanas[-2:].mean()),
             "presentaciones_hasta_0.9": int((llega[0] + 1) * VENTANA) if len(llega) else None,
             "spikes_por_presentacion": spikes / (2 * n) if spikes else None,
+            "spikes_por_inferencia": spk_inf / n if spk_inf else None,
             "cpu_s": time.process_time() - t0}
 
 
@@ -179,7 +230,120 @@ def veredicto():
     return out
 
 
+# ------------------------------------------------------------------ ronda 2
+CRITERIOS2 = SALIDA / "criterios_ronda2.json"
+CAL2 = "calibracion_ronda2"
+
+
+def grilla2(a: str):
+    if not a.startswith("S"):
+        return [0.01, 0.03, 0.1, 0.3]
+    T = spec_spikes(a)[0]
+    if a.startswith(("Sp", "Srp")):
+        return [round(e * 20 / T, 8) for e in (0.006, 0.02)]
+    return [round(0.02 * 20 / T * m, 8) for m in (0.5, 1.0, 2.0)]
+
+
+def calibrar2(aprendices, semillas=(100, 101)):
+    cal = _hecho(CAL2) or {"semillas": list(semillas), "elegidas": {}, "medias": {}}
+    for a in aprendices:
+        medias = []
+        for eta in grilla2(a):
+            R = []
+            for s_ in semillas:
+                nom = f"cal2_{a}_{eta:g}_s{s_}"
+                r = _hecho(nom)
+                if r is None:
+                    r = correr(a, s_, eta)
+                    _guardar(nom, r)
+                    print(nom, "final %.3f" % r["acierto_final"], "spk_inf", r["spikes_por_inferencia"],
+                          "cpu %.0f" % r["cpu_s"], flush=True)
+                R.append(r["acierto_final"])
+            medias.append((float(np.mean(R)), eta))
+        cal = _hecho(CAL2) or cal
+        cal["elegidas"][a] = max(medias)[1]
+        cal["medias"][a] = {f"{e:g}": m for m, e in medias}
+        _guardar(CAL2, cal)
+    return cal
+
+
+def medir2(aprendices):
+    crit = json.loads(CRITERIOS2.read_text())
+    for s_ in crit["semillas_medicion"]:
+        for a in aprendices:
+            nom = f"med2_{a}_s{s_}"
+            if _hecho(nom) is None:
+                r = correr(a, s_, crit["etas"][a])
+                _guardar(nom, r)
+                print(nom, "final %.3f" % r["acierto_final"], "llega", r["presentaciones_hasta_0.9"],
+                      "spk_inf", r["spikes_por_inferencia"], flush=True)
+
+
+def resumen2(aprendices, semillas=range(10)):
+    out = {}
+    for a in aprendices:
+        R = [_hecho(f"med2_{a}_s{s_}") for s_ in semillas]
+        if any(r is None for r in R):
+            continue
+        f = np.array([r["acierto_final"] for r in R])
+        si = [r.get("spikes_por_inferencia") for r in R]
+        out[a] = {"acierto_final_media": float(f.mean()), "min": float(f.min()), "max": float(f.max()),
+                  "llegan_a_0.9": int(sum(r["presentaciones_hasta_0.9"] is not None for r in R)),
+                  "spikes_por_inferencia": float(np.mean(si)) if si[0] is not None else None,
+                  "_finales": f.tolist()}
+    return out
+
+
+def reservorio_de(a: str):
+    if a.startswith("Sp_"):
+        return "Srp_" + a[3:]
+    if a.startswith("S_"):
+        return "Sr_" + a[2:]
+    return "fixed"
+
+
+def veredicto2():
+    from scipy import stats
+    crit = json.loads(CRITERIOS2.read_text())
+    todos = crit["aprendices_medidos"]
+    res = resumen2(todos)
+    base = res[crit["costo_base"]]["spikes_por_inferencia"]
+    out = {"resumen": {a: {k: v for k, v in r.items() if k != "_finales"} for a, r in res.items()},
+           "costo_base_spikes_por_inferencia": base, "contra_reservorio": {}, "cumplen": {}}
+    for a in todos:
+        rb = reservorio_de(a)
+        if a not in res or rb not in res or a == rb:
+            continue
+        d = np.array(res[a]["_finales"]) - np.array(res[rb]["_finales"])
+        h = stats.t.ppf(0.975, len(d) - 1) * d.std(ddof=1) / np.sqrt(len(d))
+        ic = [float(d.mean() - h), float(d.mean() + h)]
+        out["contra_reservorio"][f"{a}-{rb}"] = {"media": float(d.mean()), "ic95": ic}
+        si = res[a]["spikes_por_inferencia"]
+        costo = (si / base) if si else None
+        out["cumplen"][a] = {"llega": res[a]["llegan_a_0.9"] >= crit["minimo_semillas"], "sobre_reservorio": ic[0] > 0,
+                             "costo_relativo": costo,
+                             "costo_ok": (costo is None) or costo <= crit["costo_max_relativo"]}
+        out["cumplen"][a]["todo"] = all(v for k, v in out["cumplen"][a].items() if k != "costo_relativo")
+    spikes_ok = [a for a, v in out["cumplen"].items() if a.startswith("S") and v["todo"]]
+    out["alguna_version_en_spikes_cumple"] = bool(spikes_ok)
+    out["versiones_en_spikes_que_cumplen"] = spikes_ok
+    _guardar("veredicto_ronda2", out)
+    print(json.dumps(out, indent=1))
+    return out
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "ronda2":
+        fase, lista = sys.argv[2], sys.argv[3].split(",") if len(sys.argv) > 3 else []
+        if fase == "calibrar":
+            print(json.dumps(calibrar2(lista)["elegidas"], indent=1))
+        elif fase == "medir":
+            medir2(lista)
+        elif fase == "resumen":
+            print(json.dumps(resumen2(lista), indent=1))
+        elif fase == "veredicto":
+            veredicto2()
+        sys.exit(0)
     cmd = sys.argv[1]
     if cmd == "calibrar":
         print(calibrar())
