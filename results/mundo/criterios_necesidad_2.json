@@ -349,11 +349,23 @@
    32
   ],
   "por_clase": 4,
-  "p_azar": null
+  "p_azar": 0.51
  },
  "mundo_fijado": {
   "nombre": "W2",
   "motivo": "W1 no cumple la validez: la tabla de un símbolo vive en media 20 830 pasos (3 de 5 llegan al horizonte), más de la mitad de lo que vive el techo (30 000), aunque anticipa 0.26: apuesta mucho (1 415 apuestas en la vida, 38 % acertadas) y con el pago 100 veces mayor que el costo de apostar le alcanza. W2 cumple los seis chequeos: techo 30 000 pasos y 0.98; tabla de un símbolo 4 509 pasos y 0.11; reservorio 4 714 pasos y 0.27. Archivos: results/mundo/necesidad_2/n2v_W1_* y n2v_W2_*",
   "fecha": "2026-12-19"
+ },
+ "p_azar_fijado": {
+  "valor": 0.51,
+  "por_semilla": [
+   0.588,
+   0.568,
+   0.426,
+   0.476,
+   0.503
+  ],
+  "agregado": 0.5075,
+  "nota": "eventos / pasos con objetivo de (a) en las semillas piloto 100-104 con el mundo fijado (n2p_a_*). Se fija antes de medir"
  }
 }
