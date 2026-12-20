@@ -349,7 +349,7 @@
    32
   ],
   "por_clase": 4,
-  "p_azar": null,
+  "p_azar": 0.23,
   "sustrato": "tasas",
   "red_tasas": {
    "eta": 0.1,
@@ -365,5 +365,17 @@
  "antecedente_2t": "Necesidad 2 con el cerebro en spikes no cumplió (anticipación 0.29). El banco de conjunciones ubicó la causa en la regla y el ruido de conteo; en la ronda 3, con el principio de prioridad de README 2.5, ganó la red en tasas con H3c (results/mundo/banco_conjunciones/veredicto_ronda3.json). Este experimento repite necesidad 2 sin cambios en mundo, crianza, horizonte, semillas, condiciones, medidas, regla ni criterios; cambia sólo el sustrato del cerebro",
  "p_azar_2t": "se fija antes de medir con el mismo procedimiento de necesidad 2: eventos / pasos con objetivo de (a), con el cerebro en tasas, en las semillas piloto 100 a 104 del mundo W2",
  "energia_2t": "precio por spike 1e-6 (sin cambio). El cerebro en tasas cobra los spikes esperados con el conteo de net.spikes(): 10 e eventos por unidad oculta o de salida y presentación (0.5 eventos por ms en 20 ms) y 3 pb spikes extra por evento (25 e con pb 0.5), en percibir y en aprender; cada sinapsis cambiada se cobra igual que antes",
- "validez_del_mundo_2t": "el mundo W2 y su validez (techo, tabla de un símbolo, reservorio en spikes) no dependen del sustrato del cerebro y no se repiten"
+ "validez_del_mundo_2t": "el mundo W2 y su validez (techo, tabla de un símbolo, reservorio en spikes) no dependen del sustrato del cerebro y no se repiten",
+ "p_azar_fijado": {
+  "valor": 0.23,
+  "por_semilla": [
+   0.234,
+   0.216,
+   0.204,
+   0.263,
+   0.237
+  ],
+  "agregado": 0.2325,
+  "nota": "eventos / pasos con objetivo de (a), cerebro en tasas, semillas piloto 100-104 del mundo W2 (n2tp_a_*); fijado antes de medir"
+ }
 }
