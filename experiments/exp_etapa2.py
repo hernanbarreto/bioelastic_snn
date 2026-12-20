@@ -173,7 +173,8 @@ def main():
     if a.etapa3:
         for d in (int(v) for v in a.etapa3.split(",")):
             for m in a.models.split(","):
-                k_ = dict(E3_BASE, **kw)          # default vigente (H3d); las corridas de H3c quedan en caché
+                # default vigente (H3d); las corridas de H3c quedan en caché. evo=k: regla evolutiva (e3_evo)
+                k_ = dict(T=100, **kw) if "evo" in kw else dict(E3_BASE, **kw)
                 t_ = "_".join(f"{k}{v}" for k, v in sorted(k_.items())) + ("_v2" if a.vistas == 2 else "")
                 t_ += f"_n{a.n_img}" if a.n_img != 10_000 else ""
                 for s in seeds:
@@ -452,6 +453,36 @@ E3_HIST = dict(direct=0)          # H3d y antes: relevo capa por capa (fuera del
 E3_H3C = dict(E3_BASE, plin=1, pb=0.5, alpha=0.25)         # H3c (plin borrado del núcleo al fallar: sólo nombra la caché)
 
 
+def e3_evo(k):
+    """Regla de la búsqueda evolutiva traducida al núcleo de spikes (criterios_etapa3_evo_spikes.json).
+    La regla falló (resumen_etapa3_evo_spikes.json) y th_b, th_u, th_h, th_thr, ltd y sst_g se borraron
+    del núcleo: esta función sólo documenta la traducción y nombra la caché de las corridas registradas.
+    el genoma elegido en veredicto_evo_reevaluacion.json, con eta relativo al default de cada modelo
+    (eta_spk = 5e-4 x 10^(log10_eta + 2)). k es el punto de la grilla de calibración: 1 traducción;
+    2 eta del default de spikes; 3 pb del default de spikes; 4 ambos. 5 a 8: los mismos con la SST
+    de las ocultas regulando g (sst_g 1; enmienda de los criterios). 9 a 11: ablaciones
+    descriptivas con eta y pb traducidos: 9 sin hebbiano ni LTD; 10 sin apical; 11 sólo los
+    parámetros globales con la regla de ráfagas."""
+    import json
+    from exp_dendritas import OUT
+    v = json.loads((OUT / "veredicto_evo_reevaluacion.json").read_text())
+    g = next(f for f in v["filas"] if f["id"] == v["elegida"])["genoma"]
+    j = (k - 1) % 4 + 1 if k <= 8 else 1
+    eta = 5e-4 * 10 ** (g["log10_eta"] + 2) if j in (1, 3) else 5e-4
+    pb = g["pb"] if j in (1, 2) else 0.3
+    d = dict(th_b=g["th_b"], th_u=g["th_u"], th_h=g["th_h"], th_thr=g["th_thr"], ltd=g["lam"],
+             alpha=g["alpha"], pb=pb, eta=eta, eta_out=eta, T=100)
+    if k > 4:
+        d["sst_g"] = 1
+    if k == 9:                              # ablaciones descriptivas (calibración fallida)
+        d.update(th_h=0.0, ltd=0.0)
+    elif k == 10:
+        d.update(th_u=0.0)
+    elif k == 11:
+        d.update(th_b=1.0, th_u=0.0, th_h=0.0, ltd=0.0)
+    return d
+
+
 def local_masks(depth, wide=False):
     """Máscaras de la red local de 3 capas de la etapa 3 (las mismas capas que LOCAL_SPECS de
     exp_dendritas4: 784, 576 y 256 neuronas), en el orden posición x canal de grid_layer.
@@ -552,6 +583,9 @@ def etapa3_run(model, depth, seed, kw, n_img=10_000, passes=10, views=1, solo_en
     X, y, Xva, yva = load4("cifar_gris")
     masks = local_masks(depth, wide=(model == "wide"))
     sizes = [1024] + [m.shape[1] for m in masks] + [100]
+    evo = int(kw["evo"]) if "evo" in kw else 0
+    if evo:
+        kw = dict(e3_evo(evo), **{k: v for k, v in kw.items() if k not in ("evo", "T")})
     net = DendriticNet(sizes, 10, Params(**dict(E3_HIST, **kw)), seed=seed, reservoir=(model in ("res", "wide")),
                        conn=masks + [None])
     rng = np.random.default_rng(seed)
@@ -571,7 +605,7 @@ def etapa3_run(model, depth, seed, kw, n_img=10_000, passes=10, views=1, solo_en
             k += 1
     t_train = time.time() - t0
     if views == 2:                       # estado al final del aprendizaje, para el diagnóstico hacia adelante
-        guardar_estado(net, PESOS / f"e3d_{model}_d{depth}{'_dir' if kw.get('direct') else ''}_s{seed}.npz")
+        guardar_estado(net, PESOS / f"e3d_{model}_d{depth}{'_dir' if kw.get('direct') else ''}{f'_evo{evo}' if evo else ''}_s{seed}.npz")
     if solo_entrenar:
         return None
     credito = credit_signal(net, Xva[:300].reshape(300, -1), yva[:300])
@@ -586,7 +620,7 @@ def etapa3_run(model, depth, seed, kw, n_img=10_000, passes=10, views=1, solo_en
         o, z, s_ = codes(x)
         preds.append(int(np.argmax(o + 1e-3 * np.random.default_rng(j).random(10)))); sp.append(s_); Zv.append(z)
     Zva = [np.array(z) for z in zip(*Zv)]
-    return dict(model=model, depth=depth, seed=seed, kw=kw, n_img=n_img, passes=passes,
+    return dict(model=model, depth=depth, seed=seed, kw=kw, evo=evo, n_img=n_img, passes=passes,
                 neurons=sizes[1:-1], synapses=[int(m.sum()) for m in masks],
                 probe=[ridge_dense(a, y[tr], b, yva) for a, b in zip(Ztr, Zva)],
                 credito=credito, ruido_rafagas=ruido, views=views, val_acc=float(np.mean(np.array(preds) == yva)),
@@ -851,5 +885,150 @@ def calib_lateral_resumen():
     return out
 
 
+def evo_control_default(seed=100):
+    """Control de la calibración de criterios_etapa3_evo_spikes.json: el default (con direct) en el
+    flujo de calibración, re-corrido con el núcleo que tiene la regla nueva, tiene que dar los mismos
+    números guardados antes (e3spk_spk_d3_*direct1.0*_v2_n2000)."""
+    import json
+    from exp_dendritas import OUT
+    t = "_".join(f"{k}{v}" for k, v in sorted(dict(E3_BASE, direct=1.0).items())) + "_v2_n2000"
+    ref = json.loads((OUT / f"e3spk_spk_d3_{t}_s{seed}.json").read_text())
+    r = etapa3_run("spk", 3, seed, dict(E3_BASE, direct=1.0), n_img=2000, views=2)
+    r = json.loads(json.dumps(r))
+    claves = [k for k in ref if k not in ("seconds", "kw")]
+    distintas = [k for k in claves if r.get(k) != ref[k]]
+    out = dict(semilla=seed, archivo=f"e3spk_spk_d3_{t}_s{seed}.json", claves=claves, distintas=distintas,
+               iguales=not distintas, sonda=r["probe"])
+    (OUT / f"control_evo_default_s{seed}.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    print(json.dumps(out), flush=True)
+    return out
+
+
+def evo_calib_resumen():
+    """Calibración piloto de criterios_etapa3_evo_spikes.json: sonda y deriva por punto de la grilla
+    (evo 1 a 4) en las semillas 100 y 101 (2 000 x 10 x 2 vistas); elección y referencia del default."""
+    import json
+    from exp_dendritas import OUT
+    def L(t):
+        return {s: json.loads((OUT / f"e3spk_spk_d3_{t}_s{s}.json").read_text())
+                for s in (100, 101) if (OUT / f"e3spk_spk_d3_{t}_s{s}.json").exists()}
+    fila = lambda R: dict(n=len(R), sonda={s: [round(x * 100, 2) for x in r["probe"]] for s, r in R.items()},
+                          capa3_media=float(np.mean([r["probe"][-1] for r in R.values()]) * 100) if R else None,
+                          deriva={s: [round(x, 3) for x in r["rate_drift"]] for s, r in R.items()},
+                          deriva_ok=bool(len(R) == 2 and all(0.9 <= x <= 1.1 for r in R.values() for x in r["rate_drift"])),
+                          spikes={s: round(r["spikes_per_inference"]) for s, r in R.items()},
+                          dim={s: [round(x, 1) for x in r["dim"]] for s, r in R.items()},
+                          credito={s: [round(x, 3) for x in r["credito"][:3]] for s, r in R.items()})
+    base = L("_".join(f"{k}{v}" for k, v in sorted(dict(E3_BASE, direct=1.0).items())) + "_v2_n2000")
+    out = dict(default=fila(base), grilla={})
+    for k in range(1, 9):
+        g = e3_evo(k)
+        out["grilla"][f"evo{k}"] = dict(fila(L(f"T100_direct1.0_evo{k}.0_v2_n2000")), eta=g["eta"], pb=g["pb"])
+    ok = {k: v for k, v in out["grilla"].items() if v["deriva_ok"]}
+    if len(ok) and all(v["n"] == 2 for v in out["grilla"].values()):
+        tope = max(v["capa3_media"] for v in ok.values())
+        out["elegida"] = min((k for k, v in ok.items() if tope - v["capa3_media"] <= 0.05), key=lambda k: int(k[3:]))
+    elif all(v["n"] == 2 for v in out["grilla"].values()):
+        out["elegida"] = None
+        out["nota"] = "ninguna con deriva en [0.9, 1.1] en las dos semillas: falla en calibración (regla de corte de la enmienda)"
+    c = OUT / "control_evo_default_s100.json"
+    out["control_default"] = json.loads(c.read_text()) if c.exists() else None
+    (OUT / "resumen_etapa3_evo_calibracion.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    return out
+
+
+def evo_spikes_resumen():
+    """Veredicto de criterios_etapa3_evo_spikes.json: la regla (punto elegido en la calibración) contra
+    el default vigente, semillas 0 a 4, 3 y 1 capas."""
+    import json
+    from scipy import stats
+    from exp_dendritas import OUT
+    k = int(json.loads((OUT / "resumen_etapa3_evo_calibracion.json").read_text())["elegida"][3:])
+    tb = "_".join(f"{a}{b}" for a, b in sorted(E3_BASE.items())) + "_v2"
+    td = "_".join(f"{a}{b}" for a, b in sorted(dict(E3_BASE, direct=1.0).items())) + "_v2"
+    te = f"T100_direct1.0_evo{k}.0_v2"
+    L = lambda d, t: {s: json.loads((OUT / f"e3spk_spk_d{d}_{t}_s{s}.json").read_text())
+                      for s in range(5) if (OUT / f"e3spk_spk_d{d}_{t}_s{s}.json").exists()}
+    ev3, ev1, df3, df1 = L(3, te), L(1, te), L(3, td), L(1, tb)
+    def ic(d):
+        h = d.std(ddof=1) / np.sqrt(len(d)) * stats.t.ppf(0.975, len(d) - 1)
+        return [float(d.mean() - h), float(d.mean() + h)]
+    def par(a, b, ia=-1, ib=-1):
+        S = sorted(set(a) & set(b))
+        if len(S) < 2:
+            return dict(n=len(S))
+        d = np.array([a[s]["probe"][ia] - b[s]["probe"][ib] for s in S]) * 100
+        return dict(n=len(S), dif=float(d.mean()), ic95=ic(d), gana=int((d > 0).sum()), por_semilla=d.round(2).tolist())
+    top = lambda R: np.array([r["probe"][-1] for r in R.values()]) * 100
+    ms = lambda R: [float(top(R).mean()), float(top(R).std(ddof=1))] if len(R) > 1 else None
+    porcapa = lambda R: (np.mean([r["probe"] for r in R.values()], 0) * 100).round(2).tolist() if R else None
+    out = dict(evo=k, regla=e3_evo(k), n=dict(evo_3=len(ev3), evo_1=len(ev1), default_3=len(df3), default_1=len(df1)),
+               sonda_arriba=dict(evo_3=ms(ev3), evo_1=ms(ev1), default_3=ms(df3), default_1=ms(df1)),
+               sonda_por_capa=dict(evo_3=porcapa(ev3), default_3=porcapa(df3)))
+    c1 = par(ev3, df3)
+    out["1_contra_default"] = dict(c1, cumple=bool(c1.get("n") == 5 and c1["ic95"][0] > 0 and c1["gana"] == 5))
+    if ev3:
+        D = np.array([r["rate_drift"] for r in ev3.values()])
+        out["2_deriva"] = dict(min=float(D.min()), max=float(D.max()), por_semilla=D.round(3).tolist(),
+                               cumple=bool(len(D) == 5 and ((D >= 0.9) & (D <= 1.1)).all()))
+        S = sorted(set(ev3) & set(df3))
+        rz = np.mean([ev3[s]["spikes_per_inference"] for s in S]) / np.mean([df3[s]["spikes_per_inference"] for s in S])
+        out["3_costo"] = dict(razon=float(rz), cumple=bool(len(S) == 5 and rz <= 2.0))
+    S = sorted(set(ev3) & set(ev1))
+    if len(S) > 1:
+        d = np.array([ev3[s]["probe"][-1] - ev1[s]["probe"][-1] for s in S]) * 100
+        umbral = 3 * max(top(ev3).std(ddof=1), top(ev1).std(ddof=1))
+        out["4_entrada_etapa4"] = dict(n=len(S), dif=float(d.mean()), ic95=ic(d), umbral=float(umbral),
+                                       gana=int((d > 0).sum()), por_semilla=d.round(2).tolist(),
+                                       cumple=bool(len(S) == 5 and d.mean() > umbral and (d > 0).all()))
+    out["descriptivo"] = dict(
+        una_capa_evo_menos_default=par(ev1, df1), capa1_evo_menos_default=par(ev3, df3, 0, 0),
+        capa2_evo_menos_default=par(ev3, df3, 1, 1), brecha_default=par(df3, df1),
+        credito=dict(evo_3=np.mean([r["credito"] for r in ev3.values()], 0).round(4).tolist() if ev3 else None,
+                     default_3=np.mean([r["credito"] for r in df3.values()], 0).round(4).tolist() if df3 else None),
+        dim=dict(evo_3=np.mean([r["dim"] for r in ev3.values()], 0).round(2).tolist() if ev3 else None,
+                 default_3=np.mean([r["dim"] for r in df3.values()], 0).round(2).tolist() if df3 else None),
+        spikes=dict((n_, float(np.mean([r["spikes_per_inference"] for r in R.values()])) if R else None)
+                    for n_, R in (("evo_3", ev3), ("evo_1", ev1), ("default_3", df3), ("default_1", df1))),
+        salida=dict(evo_3=float(np.mean([r["val_acc"] for r in ev3.values()])) if ev3 else None,
+                    default_3=float(np.mean([r["val_acc"] for r in df3.values()])) if df3 else None))
+    out["cumple"] = all(out.get(c, {}).get("cumple") for c in ("1_contra_default", "2_deriva", "3_costo", "4_entrada_etapa4"))
+    (OUT / "resumen_etapa3_evo_spikes.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    return out
+
+
+def evo_ablaciones_resumen():
+    """Ablaciones descriptivas de la regla evolutiva en spikes (criterios_etapa3_evo_spikes.json):
+    semillas piloto 100 y 101, 2 000 x 10 x 2 vistas, contra el default y evo 7 en el mismo flujo."""
+    import json
+    from exp_dendritas import OUT
+    def L(t):
+        return {s: json.loads((OUT / f"e3spk_spk_d3_{t}_s{s}.json").read_text())
+                for s in (100, 101) if (OUT / f"e3spk_spk_d3_{t}_s{s}.json").exists()}
+    def fila(R, nombre):
+        if not R:
+            return dict(nombre=nombre, n=0, corrida=False)
+        m = lambda k, i=None: [round(float(np.mean([(r[k][i] if i is not None else r[k]) for r in R.values()])), 4)]
+        return dict(nombre=nombre, n=len(R),
+                    sonda=(np.mean([r["probe"] for r in R.values()], 0) * 100).round(2).tolist(),
+                    sonda_capa3=[round(r["probe"][-1] * 100, 2) for r in R.values()],
+                    deriva=[[round(x, 3) for x in r["rate_drift"]] for r in R.values()],
+                    dim=np.mean([r["dim"] for r in R.values()], 0).round(1).tolist(),
+                    credito=np.mean([r["credito"][:3] for r in R.values()], 0).round(3).tolist(),
+                    salida=m("val_acc")[0], spikes=round(float(np.mean([r["spikes_per_inference"] for r in R.values()]))))
+    t0 = "_".join(f"{k}{v}" for k, v in sorted(dict(E3_BASE, direct=1.0).items())) + "_v2_n2000"
+    out = dict(default=fila(L(t0), "default"),
+               evo7=fila(L("T100_direct1.0_evo7.0_v2_n2000"), "regla completa, SST sobre g, pb 0.30"),
+               evo5=fila(L("T100_direct1.0_evo5.0_v2_n2000"), "regla completa, SST sobre g, pb traducido"),
+               evo9=fila(L("T100_direct1.0_evo9.0_v2_n2000"), "ráfaga y apical (sin hebbiano ni LTD)"),
+               evo10=fila(L("T100_direct1.0_evo10.0_v2_n2000"), "ráfaga, hebbiano con umbral y LTD (sin apical)"),
+               evo11=fila(L("T100_direct1.0_evo11.0_v2_n2000"), "sólo pb, alpha y eta traducidos, regla de ráfagas"))
+    (OUT / "resumen_etapa3_evo_ablaciones.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    return out
+
+
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:2] == ["--control_evo"]:
+        evo_control_default(int(sys.argv[2]) if len(sys.argv) > 2 else 100)
+    else:
+        main()

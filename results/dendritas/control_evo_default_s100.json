@@ -1,0 +1,29 @@
+{
+ "semilla": 100,
+ "archivo": "e3spk_spk_d3_T100_direct1.0_eta0.0005_eta_out0.0005_v2_n2000_s100.json",
+ "claves": [
+  "model",
+  "depth",
+  "seed",
+  "n_img",
+  "passes",
+  "neurons",
+  "synapses",
+  "probe",
+  "credito",
+  "ruido_rafagas",
+  "views",
+  "lat_media",
+  "val_acc",
+  "spikes_per_inference",
+  "rate_drift",
+  "dim"
+ ],
+ "distintas": [],
+ "iguales": true,
+ "sonda": [
+  0.3018,
+  0.3182,
+  0.299
+ ]
+}

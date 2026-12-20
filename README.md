@@ -18,33 +18,28 @@ el mundo digital cumplió la mayoría de los criterios de la fase 3.
 
 El trabajo sigue un [plan por etapas](#25-plan-de-investigación-por-etapas): una etapa empieza
 solo cuando la anterior cumple su criterio de salida, preinscrito antes de medir. Estado en main
-al 2026-12-12:
+al 2026-12-19:
 
 | Etapa | Estado | Resultado que la cierra o la bloquea |
 |---|---|---|
 | 0. Referencia reproducible | **Cumplida** | `experiments/reproducir.py` reproduce desde cero 128 de 131 comparaciones; las 3 restantes tienen la causa registrada. Referencia congelada: rama `referencia-2026-12-11` (265ff0f) |
 | 1. Neurona | **Cumplida** | Los 33 puntos de la superficie de sensibilidad cumplen etapa 2 y estabilidad, con cada parámetro entre ×0.5 y ×2 |
 | 2. Una capa | **Cumplida** | Una capa en spikes supera al reservorio del mismo tamaño en 10 de 10 semillas, con IC 95 % > 0: paridad de 4 bits +0.20, MNIST +3.9, Fashion +2.3, CIFAR gris local +4.2. Actividad estable (razón de tasas 0.99–1.014). La enseñanza es supervisada en la salida y viaja de forma local |
-| **3. Crédito entre capas** | **En curso** | En tasas, con conectividad local, fa cumple la profundidad (38.2 contra 35.7) y las ráfagas no (33.6). H3a y H3b fallaron: el error llega alineado con fa (coseno 0.94) pero recortado y asimétrico. H3c (pb 0.5, meseta sin recorte) cumple en tasas: 38.16 ± 0.38 con 3 capas contra 35.75 con 1, igual a fa. En spikes (CIFAR gris local, 10 000 × 10 × 1 vista, 5 semillas) falla: supera al reservorio de 3 capas (+3.29, IC 95 % [2.76, 3.82], 5 de 5), el crédito llega a la capa 1 (0.037, IC inferior 0.031) y cuesta 1.33× la base, pero la tasa de la capa 3 deriva 1.112 en una semilla. `plin` se borró. H3d (el default vigente, 10 000 × 10 × 2 vistas, 5 semillas) cumple los cuatro criterios de la etapa 3 (+5.95 sobre el reservorio de 3 capas, crédito 0.076 / 0.131 / 0.263, deriva 0.98–1.015) pero no la entrada a la etapa 4: 3 capas quedan 3.30 debajo de 1 capa (IC [−4.12, −2.48], 0 de 5). El ruido de conteo hacia adelante quedó descartado como causa. H-a, retroalimentación directa de la salida al apical de cada capa oculta, cumple y pasa al default: capa 3 +1.36 sobre el relevo (IC [0.28, 2.45], 5 de 5) y la capa 1 iguala a la red de 1 capa (+0.15, IC [−0.56, 0.86]). 3 capas siguen 1.94 debajo de 1 capa (0 de 5): la pérdida que queda está de la capa 2 a la 3. H-b, inhibición lateral anti-hebbiana contra el colapso de dimensión, falló en la calibración piloto: subir la dimensión siempre bajó la sonda de la capa 3, y la lateral se borró. El oráculo de diagnóstico, con la enseñanza oculta sin ruido de muestreo, no cerró la brecha en el flujo piloto, y a escala completa no discrimina. En curso: búsqueda evolutiva de reglas locales en un sustituto de tasas con ráfagas muestreadas |
+| **3. Crédito entre capas** | **Cerrada en su forma supervisada** | En tasas, con conectividad local, fa cumple la profundidad (38.2 contra 35.7) y las ráfagas no (33.6). H3a y H3b fallaron: el error llega alineado con fa (coseno 0.94) pero recortado y asimétrico. H3c (pb 0.5, meseta sin recorte) cumple en tasas: 38.16 ± 0.38 con 3 capas contra 35.75 con 1, igual a fa. En spikes (CIFAR gris local, 10 000 × 10 × 1 vista, 5 semillas) falla: supera al reservorio de 3 capas (+3.29, IC 95 % [2.76, 3.82], 5 de 5), el crédito llega a la capa 1 (0.037, IC inferior 0.031) y cuesta 1.33× la base, pero la tasa de la capa 3 deriva 1.112 en una semilla. `plin` se borró. H3d (el default vigente, 10 000 × 10 × 2 vistas, 5 semillas) cumple los cuatro criterios de la etapa 3 (+5.95 sobre el reservorio de 3 capas, crédito 0.076 / 0.131 / 0.263, deriva 0.98–1.015) pero no la entrada a la etapa 4: 3 capas quedan 3.30 debajo de 1 capa (IC [−4.12, −2.48], 0 de 5). El ruido de conteo hacia adelante quedó descartado como causa. H-a, retroalimentación directa de la salida al apical de cada capa oculta, cumple y pasa al default: capa 3 +1.36 sobre el relevo (IC [0.28, 2.45], 5 de 5) y la capa 1 iguala a la red de 1 capa (+0.15, IC [−0.56, 0.86]). 3 capas siguen 1.94 debajo de 1 capa (0 de 5): la pérdida que queda está de la capa 2 a la 3. H-b, inhibición lateral anti-hebbiana contra el colapso de dimensión, falló en la calibración piloto: subir la dimensión siempre bajó la sonda de la capa 3, y la lateral se borró. El oráculo de diagnóstico, con la enseñanza oculta sin ruido de muestreo, no cerró la brecha en el flujo piloto, y a escala completa no discrimina. La búsqueda evolutiva de reglas locales en un sustituto de tasas eligió una regla con ráfaga, apical directo, hebbiano negativo con umbral y LTD (3 capas − 1 capa +0.74 en el sustituto). En spikes no se trasladó: la traducción tal cual rompe la red, y la única versión estable en las semillas piloto, con la SST regulando la señal de la regla, deja la capa 3 13.28 debajo del default (IC [−15.38, −11.19], 0 de 5) y 3 capas 12.39 debajo de 1 capa. Las ablaciones muestran que lo que rompe es el par hebbiano negativo y LTD. La regla se borró. Con la entrada a la etapa 4 sin cumplir, la etapa queda cerrada en su forma supervisada |
 | 4. Aprendizaje profundo sin etiquetas | Bloqueada por la etapa 3 | — |
 | 5. Memoria y aprendizaje continuo | Bloqueada | El sueño probado en la línea de base no superó ningún criterio y se borró; sus piezas quedan en `bioelastic/sueno.py` |
 | 6. Regulación y acción | Bloqueada | — |
 | 7. Aprendizaje autónomo | En pausa | Mundo digital construido con un aprendiz mínimo; fase 4b en pausa en la época 123 de `f4b_tasa0_s1` |
-| 8. Evolución de la arquitectura | Bloqueada | La búsqueda evolutiva de reglas locales queda habilitada dentro de la etapa 3, después de las pruebas causales del relevo y del colapso de dimensión; su presupuesto se confirma antes de correrla |
+| 8. Evolución de la arquitectura | Bloqueada | La búsqueda evolutiva de reglas locales se usó dentro de la etapa 3 (sustituto de tasas, 25 generaciones); la regla elegida no se trasladó a spikes |
 
 **Lo que sigue:**
 
-1. El oráculo de diagnóstico no cerró la brecha en el flujo piloto, y a escala completa la prueba
-   no discrimina (brecha default 0.00 en una de las dos semillas piloto). En curso, preinscrita en
-   `criterios_etapa3_evolucion.json` (~18 h de CPU de ~30 aprobadas): búsqueda evolutiva de reglas locales (excepción de 2.5), con el plan ya
-   presentado: genoma de reglas, sustituto en tasas con ráfagas muestreadas, tareas reservadas
-   con CIFAR gris local y verificación en spikes, con el presupuesto confirmado antes de correrla.
-4. La entrada a la etapa 4 exige además mostrar que la profundidad suma en el régimen que
-   discrimina (10 000 imágenes × 10 pasadas × 2 vistas, donde bp da +4.0 y fa +2.5 con 3 capas
-   contra 1), con el presupuesto de CPU que haga falta. En el flujo barato de la medición en
-   spikes ni fa discrimina 3 capas contra 1 (+1.13 ± 0.86 en tasas) y el reservorio de 3 capas es
-   un control débil: cumplir el criterio ahí muestra que el crédito llega a las capas bajas, no que
-   la profundidad pague.
+1. La etapa 3 queda cerrada en su forma supervisada, con la enseñanza por etiquetas en la salida.
+   Balance: la retroalimentación directa (`direct`) resolvió el relevo, y la capa 1 aprende como
+   en la red de 1 capa. El colapso de dimensión resultó un síntoma. El ruido de muestreo de la
+   enseñanza no tuvo efecto, y la regla de la búsqueda evolutiva no se trasladó a spikes. Con el
+   default, 3 capas quedan 1.94 debajo de 1 capa (IC [−3.40, −0.47], 0 de 5): la entrada a la
+   etapa 4 no se cumple en esta forma.
 
 
 Todo lo que figura abajo está medido con los scripts de `experiments/`, y los archivos de cada
@@ -146,7 +141,7 @@ anterior.
 | 0. Referencia reproducible | Congelar el estado y etiquetarlo; separar línea de base, prototipos y arquitectura objetivo; documentar datos, preprocesamiento, semillas, hiperparámetros, hardware, métricas y tiempos | Los resultados principales se reproducen desde cero y se comparan contra una referencia inmutable | Medida. Referencia: 265ff0f, rama `referencia-2026-12-11`; `experiments/reproducir.py`, ver [10.5](#105-reproducción-de-la-referencia-etapa-0). Modo rápido: 67 de 69 comparaciones pasan, con 26 min de CPU; modo completo: 128 de 131, con 182 min. Los 3 desvíos están en el registro con su causa: `thinker_bateria` en las semillas 2 y 4, por el borrado de `en_curso`, restaurado y vuelto a borrar con la regla simétrica de 5.2, y la precisión de salida de Fashion en spikes con una capa, por el cambio de motor |
 | 1. Neurona | Validar la dinámica basal y apical, spikes y ráfagas, plasticidad basal, modulación SST y PV y señal apical de enseñanza; estabilidad, sensibilidad a hiperparámetros y ablaciones | Aprendizaje estable y reproducible, no solo dinámica plausible | **Cumplido.** Dinámica y signo de la plasticidad verificados por test. Superficie de sensibilidad en Fashion (33 puntos: eta × alpha, T, eta_s, eta_a, eta_ip y eta_pv, de ×0.1–×0.25 a ×4–×10): todos cumplen a la vez el criterio de la etapa 2 y el de estabilidad; el default no está en un punto aislado |
 | 2. Una capa | Representaciones útiles sin supervisión global, contra un reservorio aleatorio y contra Hebb convencional, en XOR, MNIST, Fashion-MNIST y CIFAR-10 en grises | Superar al reservorio del mismo tamaño en todas las semillas, con 10 semillas e intervalos de confianza en los resultados importantes | **Cumplido**, con estabilidad (default: meseta K 3, gnorm y compensación 10 veces más rápida; razón de tasas 0.99–1.014 en 10 de 10). Diferencias con el reservorio del mismo tamaño, 10 de 10 e IC 95 % > 0: MNIST +3.9, Fashion +2.3, CIFAR gris local +4.2, paridad de 4 bits con 8 unidades +0.20 (prueba sin techo de la familia de XOR, calibrada con el reservorio en semillas piloto); 1.45–1.47 veces los spikes de la regla sin meseta. XOR con 4 unidades no discrimina (el reservorio llega al techo en 4 de 10 semillas) y queda en el registro. Sin gradiente global; con enseñanza supervisada en la salida transportada localmente. LPL con una capa empata con el azar en CIFAR gris |
-| 3. Crédito entre capas | Transmisión del crédito por capa, conservación de información, estabilidad dimensional y escalabilidad, con bp, fa, reservorio y la regla con y sin componente predictivo como controles | Tres capas superan al reservorio de tres capas y la señal de aprendizaje sigue informativa hasta la capa inferior | En curso. En spikes, crédito de 0.006 a 0.07 contra un umbral cercano a 0.6; LPL colapsa con conectividad completa y local. En tasas con conectividad local, fa cumple la profundidad (38.2 contra 35.7) y la regla de ráfagas no; H3a y H3b tampoco (la probabilidad acotada alrededor de pb 0.3 recorta y deforma el error). H3c (pb 0.5 y meseta sin recorte) cumple en tasas: 38.16 ± 0.38 con 3 capas, igual a fa, +2.42 sobre 1 capa en 5 de 5. En spikes falla el criterio de estabilidad (deriva 1.112 en la capa 3 de una semilla) y queda debajo de 1 capa (−6.35) y del default de 3 capas (−3.51, 2 semillas); `plin` se borró. H3d, el default vigente en el régimen que discrimina, cumple los cuatro criterios de la etapa 3 pero 3 capas quedan 3.30 debajo de 1 capa (0 de 5). El ruido de conteo hacia adelante no es la causa (con T 400 la pérdida de capa 1 a 3 no baja a la mitad). La retroalimentación directa de la salida al apical (H-a) pasa al default: la capa 1 recupera lo de la red de 1 capa, pero 3 capas siguen 1.94 debajo de 1 capa. H-b, inhibición lateral anti-hebbiana contra el colapso de dimensión, falló en la calibración piloto: subir la dimensión siempre bajó la sonda de la capa 3, y la lateral se borró. El oráculo de diagnóstico, con la enseñanza oculta sin ruido de muestreo, no cerró la brecha en el flujo piloto, y a escala completa no discrimina. En curso: búsqueda evolutiva de reglas locales en un sustituto de tasas con ráfagas muestreadas |
+| 3. Crédito entre capas | Transmisión del crédito por capa, conservación de información, estabilidad dimensional y escalabilidad, con bp, fa, reservorio y la regla con y sin componente predictivo como controles | Tres capas superan al reservorio de tres capas y la señal de aprendizaje sigue informativa hasta la capa inferior | Cerrada en su forma supervisada. En spikes, crédito de 0.006 a 0.07 contra un umbral cercano a 0.6; LPL colapsa con conectividad completa y local. En tasas con conectividad local, fa cumple la profundidad (38.2 contra 35.7) y la regla de ráfagas no; H3a y H3b tampoco (la probabilidad acotada alrededor de pb 0.3 recorta y deforma el error). H3c (pb 0.5 y meseta sin recorte) cumple en tasas: 38.16 ± 0.38 con 3 capas, igual a fa, +2.42 sobre 1 capa en 5 de 5. En spikes falla el criterio de estabilidad (deriva 1.112 en la capa 3 de una semilla) y queda debajo de 1 capa (−6.35) y del default de 3 capas (−3.51, 2 semillas); `plin` se borró. H3d, el default vigente en el régimen que discrimina, cumple los cuatro criterios de la etapa 3 pero 3 capas quedan 3.30 debajo de 1 capa (0 de 5). El ruido de conteo hacia adelante no es la causa (con T 400 la pérdida de capa 1 a 3 no baja a la mitad). La retroalimentación directa de la salida al apical (H-a) pasa al default: la capa 1 recupera lo de la red de 1 capa, pero 3 capas siguen 1.94 debajo de 1 capa. H-b, inhibición lateral anti-hebbiana contra el colapso de dimensión, falló en la calibración piloto: subir la dimensión siempre bajó la sonda de la capa 3, y la lateral se borró. El oráculo de diagnóstico, con la enseñanza oculta sin ruido de muestreo, no cerró la brecha en el flujo piloto, y a escala completa no discrimina. La búsqueda evolutiva de reglas locales en un sustituto de tasas eligió una regla con ráfaga, apical directo, hebbiano negativo con umbral y LTD (3 capas − 1 capa +0.74 en el sustituto). En spikes no se trasladó: la traducción tal cual rompe la red, y la única versión estable en las semillas piloto, con la SST regulando la señal de la regla, deja la capa 3 13.28 debajo del default (IC [−15.38, −11.19], 0 de 5) y 3 capas 12.39 debajo de 1 capa. Las ablaciones muestran que lo que rompe es el par hebbiano negativo y LTD. La regla se borró. Con la entrada a la etapa 4 sin cumplir, la etapa queda cerrada en su forma supervisada |
 | 4. Aprendizaje profundo | Integrar de a una pieza: dos compartimentos, columnas, comunicación entre columnas, plasticidad temporal, predicción local, competencia | Jerarquía de varias capas sin backprop ni etiquetas globales, que supere controles equivalentes y sea estable | Bloqueada por la etapa 3 |
 | 5. Memoria y aprendizaje continuo | Memoria asociativa y episódica, consolidación, recuperación contextual, aprendizaje incremental, protección contra la interferencia, en secuencias de tareas | Aprender tareas nuevas sin destruir de forma significativa las anteriores | Bloqueada; el sueño probado en la línea de base queda como antecedente |
 | 6. Regulación y acción | Tálamo, ganglios basales, cerebelo y neuromoduladores, cada uno con una función y una hipótesis propias | Cada componente mejora de forma cuantificable su función y el sistema integrado | Bloqueada |
@@ -1578,6 +1573,90 @@ Código en `experiments/exp_dendritas4.py` y `LPLNet` en `bioelastic/dendritas/r
   la 101 la empeora. Veredicto preinscrito: no discrimina. Con esa variación entre semillas, dos
   semillas no alcanzan para separar el efecto del ruido de la enseñanza. Se borró el oráculo.
 
+- Búsqueda evolutiva de reglas locales (criterios en
+  `results/dendritas/criterios_etapa3_evolucion.json`; validez en `resumen_evo_validez.json`;
+  reevaluación en `veredicto_evo_reevaluacion.json`). Se buscó en un sustituto en tasas de la red de
+  spikes, con ráfagas muestreadas (`bioelastic/dendritas/evolucion.py`), sobre Fashion y MNIST con
+  conectividad local. CIFAR gris quedó reservada para la verificación. El genoma tiene 8 parámetros
+  de una regla local por neurona de las capas ocultas:
+  g = th_b (B − pb E) + th_u E u + th_h E (z − th_thr) − lam E. Los términos son ráfaga, apical
+  directo (Urbanczik y Senn 2014), hebbiano con umbral y LTD constante, más pb, alpha y eta.
+  Validez (semillas 100 y 101): brecha 3 − 1 capa de −2.29 con el default y de −0.86 con fa, un
+  margen de 1.43 ≥ 1. La búsqueda usó μ 4, λ 10, élite, 25 generaciones y la semilla 200; las 5
+  mejores se reevaluaron con las semillas 300 a 302. Pasó la de mayor aptitud media (4.49 contra
+  1.42 del default): th_b 1.11, th_u 0.44, th_h −1.58, th_thr 0.32, lam 0.125, pb 0.20, alpha 1.57
+  y eta ×0.55, con brecha 3 − 1 de +0.74 (default −2.21). Los márgenes son frágiles. Las candidatas
+  1 a 4 quedan dentro de 0.03 de aptitud. Parte de la brecha viene de una red de 1 capa peor (MNIST
+  88.4–89.1 contra 92.6–92.9 del default). En valor absoluto, su red de 3 capas supera al default en
+  Fashion (80.2 contra 79.0) pero no en MNIST (90.8 contra 91.6).
+- Verificación en spikes de la regla evolutiva (criterios, enmienda y ablaciones en
+  `results/dendritas/criterios_etapa3_evo_spikes.json`; calibración en
+  `resumen_etapa3_evo_calibracion.json`; veredicto en `resumen_etapa3_evo_spikes.json`). La regla se
+  tradujo por evento, con variables locales de cada neurona:
+  - b: tamaño de la ráfaga.
+  - u_a: desvío apical normalizado, el mismo que entra en la probabilidad de ráfaga.
+  - z: tasa propia antes del evento dividida por e_max, la misma variable de la compuerta h = 1 − z.
+  - ltd: solo en las capas ocultas.
+  - pb y alpha: globales.
+  - eta: relativo al default, 2.73e-4.
+
+  Quedó implementada en el núcleo Rust y en la referencia C, iguales bit a bit. Con th_b 1 y el
+  resto en 0 reproduce bit a bit la red de siempre (test con golden). Calibración piloto (semillas
+  100 y 101, 2 000 × 10 × 2 vistas): el default, re-corrido con el núcleo nuevo, dio los mismos
+  números guardados. La traducción tal cual rompe la red en los cuatro puntos de eta × pb:
+  - deriva 0.21–0.80;
+  - capa 3 de 12.4 a 14.6, contra 30.39;
+  - dimensión de la capa 3 de 1.1 a 1.9;
+  - salida en el azar.
+
+  Diagnóstico (semilla 100, 4 000 presentaciones): el peso medio de la capa 1 baja sin freno
+  (−0.06, −0.23, −0.51 y −0.85 cada 1 000 presentaciones) y el sesgo lo compensa (de 0.40 a 3.40).
+  En spikes, los términos nuevos tienen media distinta de cero. El apical tiene media −0.11, porque
+  la SST tónica lo desplaza para que la fracción de ráfagas sea pb. Además, los términos nuevos se
+  correlacionan con la subida de las trazas al comienzo de cada presentación. La SST regula solo
+  B − pb, así que nada los cancela. En el sustituto no hay SST, ni homeostasis intrínseca, ni
+  reinicio por presentación, y el sesgo aprende con g. Ahí los cuatro términos se anulan en la media
+  por la tasa: +0.05, +0.03, +0.04 y −0.125 por evento.
+
+  Enmienda, preinscrita antes de medir en las semillas 0 a 4: la SST de las ocultas regula g. Con la
+  regla de ráfagas, g = B − pb, así que el default no cambia. Solo evo 7 (eta 2.73e-4, pb 0.30)
+  cumplió la deriva en las dos semillas piloto. Su capa 3 dio 20.13 contra 30.39, con la salida en
+  el azar. Medición con el protocolo de H-a, semillas 0 a 4:
+
+  | Modelo | Sonda capa 1 / 2 / 3 | Dimensión por capa | Crédito capa 1 / 2 / 3 | Deriva por capa | Spikes | Salida |
+  |---|---|---|---|---|---|---|
+  | Regla evolutiva (evo 7), 3 capas | 22.87 / 21.28 / 15.57 ± 1.32 | 10.7 / 7.3 / 2.3 | 0.099 / 0.137 / 0.108 | 0.69–0.74 / 0.99–1.00 / 0.77–0.82 | 13 251 | 11.3 % |
+  | Default (H-a), 3 capas | 30.94 / 31.06 / 28.85 ± 0.79 | 11.3 / 10.2 / 7.0 | 0.267 / 0.291 / 0.178 | 0.918–1.073 | 15 040 | 21.7 % |
+  | Regla evolutiva, 1 capa | 27.96 ± 0.29 | 4.8 | — | 0.93 | 7 002 | 15.9 % |
+  | Default, 1 capa | 30.79 ± 0.49 | 11.5 | 0.246 | 0.998–1.002 | 7 598 | 23.1 % |
+
+  Criterios:
+  1. Capa 3 contra el default: −13.28, IC 95 % [−15.38, −11.19], 0 de 5. No cumple.
+  2. Deriva: la capa 1 cae a 0.69–0.74 en las 5 semillas. No cumple.
+  3. Costo: 0.88 veces los spikes. Cumple.
+  4. Entrada a la etapa 4: 3 capas − 1 capa = −12.39, IC [−13.85, −10.93], 0 de 5, contra un
+     umbral de +3.96. No cumple.
+
+  La regla no cumple y se borró del núcleo Rust, de la referencia C, de los envoltorios y de los
+  tests: th_b, th_u, th_h, th_thr, ltd y sst_g. Con una sola capa también queda debajo del
+  default: −2.83, IC [−3.64, −2.02], 0 de 5.
+
+  Ablaciones descriptivas (`resumen_etapa3_evo_ablaciones.json`), con las semillas piloto, el
+  flujo de calibración y la SST sobre g. La capa 3 del default da 30.39:
+
+  | Variante | Capa 3 | Deriva mínima | Crédito capa 1 / 2 / 3 | Dimensión de la capa 3 | Salida |
+  |---|---|---|---|---|---|
+  | Sólo pb 0.20, alpha 1.57 y eta ×0.55, con la regla de ráfagas (evo 11) | 28.40 | 0.997 | 0.35 / 0.41 / 0.39 | 5.9 | 19.4 % |
+  | Ráfaga y apical, sin hebbiano ni LTD (evo 9) | 29.48 | 0.999 | 0.24 / 0.30 / 0.16 | 4.1 | 23.1 % |
+  | Ráfaga, hebbiano con umbral y LTD, sin apical (evo 10) | 12.07 | 0.52 | 0.00 / 0.00 / −0.01 | 1.1 | 10.9 % |
+  | Regla completa (evo 5) | 18.38 | 0.81 | 0.21 / 0.14 / 0.10 | 3.7 | 10.3 % |
+
+  El par hebbiano negativo y LTD es lo que rompe la red en spikes. Anula el crédito en las tres
+  capas, colapsa la capa 3 a dimensión 1 y hace caer la tasa de las capas 1 y 3. El término apical
+  sin compuerta no rompe nada: suma 1.1 puntos sobre los parámetros globales solos, pero no llega
+  al default. Los parámetros globales traducidos cuestan 2.0 puntos en la capa 3.
+
+
 ### 6.4 Mundo digital
 
 Mundo digital sin cuerpo físico: la energía de cómputo baja con cada spike y cada cambio de
@@ -1786,6 +1865,9 @@ Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de
 | 2026-12-13 | Dendritas | Verificación dual C contra Rust de la retroalimentación directa (`direct`, c284c6c) | `nucleo/dual.py` tomaba YT y ST con U[l+1] x U[l] en lugar de U[L] x U[l]: con `direct` comparaba parte de esos arrays y leía fuera de ellos; el «IGUALES bit a bit» de c284c6c no los cubría. Con el default en `direct` la verificación falló con un fallo de segmento | Corregido en 665ac98 (tamaño según la capa de origen). Test nuevo, `test_dual_compara_todos_los_arrays`: falla si un array que el núcleo escribe no se compara o se compara con otro tamaño que el de `net.py`, y si un puntero del struct no tiene espejo ni motivo declarado. Las corridas de H-a usaron sólo Rust y no se ven afectadas |
 | 2026-12-13 | Dendritas | Estado guardado de H3d (semillas 3 y 4) para el diagnóstico hacia adelante | Las corridas de H-a lo sobrescribieron: el nombre del archivo no distinguía `direct` | El diagnóstico hacia adelante y el alineamiento ya estaban medidos con el estado de H3d; sus números valen. Los nombres llevan ahora `_dir` y `_lat` |
 | 2026-12-13 | Dendritas | Etapa 3, entrada a la etapa 4 con retroalimentación directa de la salida al apical (H-a, en el default), CIFAR gris local, 3 capas, 5 semillas | Mejora al relevo (capa 3 +1.36, 5 de 5) y la capa 1 iguala a la red de 1 capa, pero 3 capas quedan 1.94 debajo de 1 capa (IC [−3.40, −0.47], 0 de 5) | En estudio: la pérdida está de la capa 2 a la 3 (31.06 a 28.85), con dimensión 10.2 a 7.0 y crédito de la capa 3 0.178. Hipótesis siguiente: colapso de dimensión (H-b) |
+| 2026-12-19 | Dendritas | Etapa 3, regla de la búsqueda evolutiva (ráfaga, apical directo, hebbiano negativo con umbral y LTD) traducida tal cual al núcleo de spikes; calibración en las semillas piloto 100 y 101 | Rompe la red en los cuatro puntos de eta × pb: deriva 0.21–0.80, capa 3 de 12.4 a 14.6 contra 30.39 del default, dimensión de la capa 3 1.1–1.9 y salida en el azar | Los términos nuevos tienen media distinta de cero en spikes: el apical, −0.11, porque la SST tónica lo desplaza para fijar la fracción de ráfagas en pb. Además se correlacionan con la subida de las trazas al comienzo de cada presentación. La SST regula sólo B − pb, así que nada los cancela: los pesos bajan a lo largo de la entrada media (capa 1: −0.85 en 4 000 presentaciones) y la homeostasis intrínseca compensa con el sesgo. Son dos reguladores con distinto punto de equilibrio. En el sustituto, sin SST, sin homeostasis intrínseca y sin reinicio por presentación, el hebbiano negativo y el LTD hacen de escalado sináptico, con equilibrio en z 0.24 |
+| 2026-12-19 | Dendritas | Etapa 3, la misma regla con la SST de las ocultas regulando la señal de la regla (enmienda preinscrita antes de medir); evo 7 (eta 2.73e-4, pb 0.30), la única estable en la calibración; protocolo de H-a, 5 semillas | Capa 3 15.57 ± 1.32 contra 28.85 del default (−13.28, IC [−15.38, −11.19], 0 de 5); deriva de la capa 1 0.69–0.74; spikes 0.88×; 3 capas − 1 capa −12.39 (0 de 5). La red de 1 capa con la regla queda 2.83 debajo de la de 1 capa del default. Salida en el azar con 3 capas (11.3 %). Borrada del núcleo Rust, de la referencia C, de los envoltorios y de los tests | El sustituto de tasas no predice el comportamiento en spikes. Su prueba de validez solo exigía que mostrara la brecha 3 − 1 capa del default, no que las reglas se trasladaran. Las ablaciones (semillas piloto) ubican la falla en el par hebbiano negativo con umbral y LTD. Ese par anula el crédito (0.00 en las tres capas), colapsa la capa 3 a dimensión 1.1 y baja la tasa a 0.52–0.66. Sin él, ráfaga y apical quedan estables, 0.9 puntos debajo del default. En el sustituto ese par hace el trabajo de la homeostasis que le falta; en spikes compite con la SST y con la homeostasis intrínseca |
+| 2026-12-19 | Dendritas | Desvío de lo preinscrito en la verificación en spikes de la regla evolutiva | Después de ver la calibración, y antes de medir en las semillas 0 a 4, se enmendó la traducción (la SST regula la señal de la regla) y se agregó una regla de corte para el caso en que ninguna configuración fuera estable. Las ablaciones descriptivas, previstas para una calibración fallida, se corrieron después de la medición | La traducción tal cual rompía la red por una causa diagnosticada; medirla en las 5 semillas sólo habría repetido la falla. El criterio de éxito no cambió |
 | 2026-12-12 | Dendritas | Ruido de conteo hacia adelante como causa de la pérdida por capa (redes de H3d guardadas, T 100 a 400, ensambles de 4, sin plasticidad) | Con T 400 la pérdida de capa 1 a 3 baja de 1.12 a 1.04 y de 2.80 a 2.52, y la capa 3 sube 1.58 y 1.30 (la regla pedía la mitad y +1.8) | Descartado: la información que se pierde con la profundidad no es ruido de Poisson de la entrada; el ensamble no ayuda porque comparte esa entrada |
 | 2026-12-12 | Dendritas | Etapa 3, H3c en spikes: meseta lineal recortada (`plin`), pb 0.5, alpha 0.25 sobre el default; CIFAR gris local, 3 capas, 10 000 × 10 × 1 vista, 5 semillas | Supera al reservorio de 3 capas (+3.29, 5 de 5), crédito > 0 hasta la capa 1 (0.037) y costo 1.33×, pero la capa 3 deriva 1.112 en la semilla 0: no cumple. Queda 6.35 debajo de 1 capa, 2.05 debajo del reservorio ancho y 3.51 debajo del default de 3 capas. `plin` borrado del núcleo Rust, del envoltorio y de la referencia C (verificación dual verde) | Sin aislar. Lo que no se trasladó de tasas a spikes es la equivalencia con fa: el crédito de la capa 1 con 3 capas (0.037) es un tercio del default con pb 0.3 (0.104) y un décimo del de la red de 1 capa (0.357). La deriva es de la capa de arriba, la de mayor crédito (0.116) |
 | 2026-12-04 | Línea de base | Área visual SoftHebb | Con ruido cae muy por debajo de la base: CIFAR 0.361 contra 0.457 | El diccionario no converge en una pasada: SNR 0.68 contra 1.59 |
