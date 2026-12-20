@@ -104,5 +104,13 @@
   "Sr_T400_c16": 0.002
  },
  "nota_fixed": "el reservorio en tasas de la ronda 1 (eta 0.03) se vuelve a correr con el registro nuevo para la comparación sym - fixed y sig05 - fixed",
- "presupuesto": "hasta 10 h de CPU; estimado ~4 h (T 400 cuesta ~2 min por corrida)"
+ "presupuesto": "hasta 10 h de CPU; estimado ~4 h (T 400 cuesta ~2 min por corrida)",
+ "fase_C_condiciones": {
+  "elegidas": [
+   "T20_c4",
+   "T100_c4"
+  ],
+  "motivo": "T100_c4 es la condición de S con mayor acierto medio (0.813) entre las de costo <= 4 veces la base (S_T20_c4: 250 spikes por inferencia; T100_c4: 684, 2.74 veces); medido antes de calibrar la fase C",
+  "mejor_variante_en_tasas": "sym (H3c): 0.955, 10 de 10; sig05: 0.745, 1 de 10"
+ }
 }
