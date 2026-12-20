@@ -2556,7 +2556,7 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 - **En pausa:**
   - Mundo digital, fase 4b (`agent/mundo`): evolución de genomas, en la época 123 de
     `f4b_tasa0_s1`; la semilla 0 está completa. Se retoma con `experiments/lanzar_fase4b.sh`
-    (caché reanudable) cuando el plan llegue a la etapa 8. Diseño preinscrito y enmienda en
+    (caché reanudable) cuando se cumplan las etapas previas del plan. Diseño preinscrito y enmienda en
     `results/mundo/criterios_fase4b.json`.
   - Las líneas de la línea de base, en [8.4](#84-líneas-de-la-línea-de-base-en-pausa).
 
@@ -2844,7 +2844,7 @@ th = Thinker(n_symbols=20, memory=True, registers=2)
 th.observe((3, 7)); out = th.answer((3,)); th.feedback(target=7)
 ```
 
-**Tests.** `python -m pytest -q` corre `tests/`: TESTS_N tests verdes en TESTS_COMMIT. Incluye
+**Tests.** `python -m pytest -q` corre `tests/`: 464 tests verdes en main al 2026-12-20. Incluye
 tests de regresión bit a bit con golden en `tests/golden/`. El núcleo Rust y el banco de lenguajes
 tienen sus propios tests en `nucleo/` y `bench/lenguaje/`.
 
