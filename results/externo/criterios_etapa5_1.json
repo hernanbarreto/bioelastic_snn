@@ -1,0 +1,113 @@
+{
+ "experimento": "etapa 5, primera prueba: consolidación local contra el olvido por marcado y captura, con la sorpresa como disparador, en la red del proyecto (h3c_mc) contra la misma red sin consolidación (h3c, el default)",
+ "fecha_preinscripcion": "2026-12-20",
+ "commit_base": "d67bd4f",
+ "eleccion": "README 3.8: marcado y captura (Frey y Morris 1997; Redondo y Morris 2011) con la importancia local de SI (Zenke, Poole y Ganguli 2017) y la captura disparada por la sorpresa (marcado conductual: Moncada y Viola 2007; Takeuchi et al. 2016). Un solo mecanismo",
+ "mecanismo": {
+  "nombre": "h3c_mc: la red del proyecto (h3c, comparación externa 1) con marcado y captura",
+  "variables_por_sinapsis": "marca omega, importancia Omega, valor consolidado w_c; pesos y sesgos de todas las capas plásticas",
+  "cambio": "dw = u - min(1, eta c Omega) (w - w_c), con u el cambio de la regla H3c (media del lote)",
+  "marca": "omega += u dw / eta: la integral de camino de SI con la regla local en lugar del gradiente (-g ~ u / eta)",
+  "captura": "Omega += max(omega, 0) / ((w - w_c)^2 + xi); w_c = w; omega = 0",
+  "disparador": "la sorpresa: la transición de «consolidado» a «aprender» del detector de la compuerta g3 del cerebro (theta 0.7, delta 0.05, tau_error 100, tau_lento 1000), sin cambios, con el error de anticipación de cada muestra err = 1 - p(clase enseñada), p = (o + 0.05) / (suma de o + K 0.05), calculado antes de aprender. La captura ocurre antes del cambio del lote en que llega la sorpresa. Ningún aviso externo de cambio de tarea",
+  "codigo": "bioelastic/dendritas/consolidacion.py (MarcadoCaptura, Sorpresa); experiments/exp_externo.RedTasas(c_mc, xi_mc); bioelastic/mundo/cerebro.CerebroTasas(consolidacion, xi_consolidacion). Tests en tests/test_consolidacion.py: el detector es el de g3; con lote 1 la red del banco es paso a paso el cerebro con consolidación, capturas incluidas; antes de la primera captura la red es h3c bit a bit",
+  "costo_en_el_mundo": "cada sinapsis cuya importancia cambia en una captura se cobra como un cambio sináptico; no agrega spikes",
+  "diagnostico_previo": "en la semilla piloto 100, con las 3 tareas de calibración y h3c sin consolidación, el detector de g3 da una transición por cambio de tarea, a las 14 muestras en pmnist_hlop y a las 9 y 11 en pmnist_agem, más una a mitad de la tercera tarea de pmnist_agem; ninguna en la primera tarea"
+ },
+ "red_del_proyecto": "h3c con la eta elegida en la comparación externa 1 (hiperparametros_1.json): 0.03 en pmnist_agem, 0.03 en pmnist_hlop y 0.1 en smnist_mir; mismo lote, misma inicialización y mismas semillas. Las corridas med_h3c_s0..9 de la comparación 1 son el control pareado: con c_mc None el código no cambió y se reprodujeron bit a bit (smnist_mir y pmnist_hlop, semilla 0)",
+ "semillas_piloto": [
+  100,
+  101
+ ],
+ "semillas_medicion": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "semillas_detalle": "las de la comparación externa 1: datos con default_rng(1 000 003 (s + 1) + len(banco)) y red con la semilla 20 000 + s",
+ "bancos": {
+  "pmnist_agem": {
+   "protocolo": "el de la comparación externa 1, sin cambios",
+   "grilla": {
+    "eta": [
+     0.03
+    ],
+    "c": [
+     0.01,
+     0.1,
+     1,
+     10,
+     100
+    ]
+   },
+   "xi": 0.1
+  },
+  "pmnist_hlop": {
+   "protocolo": "el de la comparación externa 1, sin cambios",
+   "grilla": {
+    "eta": [
+     0.03
+    ],
+    "c": [
+     0.01,
+     0.1,
+     1,
+     10,
+     100
+    ]
+   },
+   "xi": 0.1
+  },
+  "smnist_mir": {
+   "protocolo": "el de la comparación externa 1, sin cambios",
+   "grilla": {
+    "eta": [
+     0.1
+    ],
+    "c": [
+     0.01,
+     0.1,
+     1,
+     10,
+     100
+    ]
+   },
+   "xi": 0.001
+  }
+ },
+ "calibracion": "solo c, en las semillas piloto 100 y 101 con las tareas de calibración de cada banco (las 3 primeras en los permutados, las 5 en el dividido), con la regla de elección y la regla del borde (hasta 2 pasos de década por lado) de la comparación 1. xi es el de SI en cada banco (Zenke et al. 2017: 0.1 en permutado, 1e-3 en dividido). Las semillas de medición no se tocan antes de fijar c",
+ "criterio_principal": {
+  "bancos": [
+   "pmnist_agem",
+   "pmnist_hlop"
+  ],
+  "regla": "en cada uno de los dos permutados, la diferencia pareada de acierto final A (h3c_mc - h3c) tiene IC 95 % (t de Student, 9 gl) con límite inferior > 0 y h3c_mc supera a h3c en 10 de 10 semillas. Se exigen los dos bancos"
+ },
+ "control_de_dano": {
+  "medida": "acierto en línea durante la primera tarea medida (en_linea_por_tarea[0]): consolidar no debe frenar el aprendizaje nuevo",
+  "margen_puntos": 2,
+  "regla": "en los dos permutados, el límite inferior del IC 95 % de la diferencia pareada (h3c_mc - h3c) es mayor que -2 puntos"
+ },
+ "meta_descriptiva": "distancia de h3c_mc a EWC, SI y SGD reimplementados (diferencias pareadas con las corridas med de la comparación 1) y a las cifras publicadas de cada protocolo; en smnist_mir, solo descriptivo",
+ "decision": "si se cumplen el criterio principal y el control de daño, pasa la prueba en el mundo; si el mundo no la rechaza, el mecanismo entra al default de CerebroTasas, del Agente y de la red del banco. Si falla en los bancos o en el mundo, se borra y se registra en la sección 7 con su causa",
+ "prueba_en_el_mundo": {
+  "condicion": "solo si se cumplen el criterio principal y el control de daño en los bancos",
+  "diseno": "el de necesidad 6 sin cambios (results/mundo/criterios_necesidad_6.json): mundo W2, crianza de 4 000 pasos, horizonte 30 000, CerebroTasas por defecto (período crítico de 4 000 pasos y después g3)",
+  "condiciones": {
+   "mc": "el default con consolidacion = c_mundo",
+   "pc": "el default vigente"
+  },
+  "calibracion": "c_mundo en las semillas piloto 100 a 119, con la grilla de los bancos (0.01, 0.1, 1, 10, 100): mayor anticipación media; empate dentro de 0.005, mayor vida media",
+  "semillas": "272 semillas nuevas, de la 882 a la 1153",
+  "criterios": "no inferioridad con los márgenes de necesidad 4: vida, límite inferior del IC 95 % de mc - 0.9 pc mayor que 0; anticipación, límite inferior del IC 95 % de mc - pc mayor que -0.03",
+  "descriptivo": "balance y energía de aprender por paso, capturas por vida y velocidad de reaprendizaje (la medida de necesidad 6, mediana de Kaplan-Meier)"
+ },
+ "presupuesto_cpu_h": 15
+}

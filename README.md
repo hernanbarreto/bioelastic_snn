@@ -36,7 +36,9 @@ Contra el estado del arte externo, en tres bancos públicos de aprendizaje conti
 (MNIST permutado con los protocolos de A-GEM y de HLOP, y MNIST dividido por clases con el de
 MIR), la red queda al nivel del aprendizaje sin protección y lejos de los métodos con
 consolidación o memoria: 70.3 % contra 95.15 % de HLOP en el permutado de 10 tareas
-([9.1](#91-comparación-externa)).
+([9.1](#91-comparación-externa)). La etapa 5 está en curso. Su primera prueba, consolidación local
+por marcado y captura disparada por la sorpresa, subió el permutado de A-GEM de 46.9 a 65.4 % y no
+movió el de HLOP. No cumplió su criterio ([6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)).
 
 La primera generación, `Cortex` con el `Thinker`, queda como vara de comparación
 ([4.5](#45-línea-de-base-cortex-y-thinker)).
@@ -53,7 +55,7 @@ Una etapa empieza solo cuando la anterior cumple su criterio de salida, preinscr
 | 2. Una capa | **Cumplida** | Una capa en spikes supera al reservorio en 10 de 10 semillas: MNIST +3.86, Fashion +2.32, CIFAR gris local +4.15, paridad de 4 bits +0.20 ([6.1.3](#613-etapa-2-una-capa)) |
 | 3. Crédito entre capas | **Cerrada en su forma supervisada** | La retroalimentación directa resolvió el relevo; el colapso de dimensión fue un síntoma; el oráculo y la regla evolutiva no sirvieron. 3 capas quedan 1.94 puntos debajo de 1 capa ([6.1.5](#615-etapa-3-crédito-entre-capas)) |
 | 4. Anticipar por necesidad | **Cumplida** | Necesidad 6, prueba de salida con 272 semillas nuevas: el cerebro en tasas con período crítico igual a la crianza y después la compuerta g3 cumple los 4 criterios de 2.5 contra aprender siempre. Vive más que la red sin plasticidad y que el reservorio con la misma compuerta (+5 553 pasos, IC [4 333, 6 774]), con balance no inferior, la misma vida y anticipación (+0.003, IC [−0.009, 0.014]) con 23 % menos de energía de aprender, y actividad estable en 270 de 272 vidas ([6.2.9](#629-necesidad-6-período-crítico-y-salida-de-la-etapa-4)). Antes: necesidad 1 y 2 en spikes, el banco que eligió tasas, 2t y 3 que confirmaron el cerebro, y 4 y 5, que fallaron la anticipación ([6.2](#62-mundo-digital-y-etapa-4)) |
-| 5. Memoria y aprendizaje continuo | **Habilitada** | La etapa 4 está cumplida. El sueño de la línea de base no cumplió ningún criterio ([6.3](#63-sueño)) |
+| 5. Memoria y aprendizaje continuo | **En curso** | Primera prueba, consolidación local por marcado y captura: +18.5 puntos en MNIST permutado de A-GEM (IC [14.6, 22.4], 10 de 10) y ningún efecto en el de HLOP, donde la calibración la dejó apagada; no cumple y se borró ([6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)). El sueño de la línea de base no cumplió ningún criterio ([6.3](#63-sueño)) |
 | 6. Regulación y acción | Bloqueada | Espera la etapa 5 |
 | 7. Vida autónoma | Bloqueada | Espera la etapa 6. Referencia: el aprendiz mínimo con tabla vive 30 000 de 30 000 pasos |
 | 8. Evolución de la arquitectura | Bloqueada | La regla evolutiva de la etapa 3 no se trasladó a spikes ([6.1.5](#615-etapa-3-crédito-entre-capas)) |
@@ -63,9 +65,13 @@ Una etapa empieza solo cuando la anterior cumple su criterio de salida, preinscr
 
 Pasos propuestos; cada criterio se preinscribe antes de medir.
 
-1. **Etapa 5, memoria y aprendizaje continuo.** Con la etapa 4 cumplida
-   ([6.2.9](#629-necesidad-6-período-crítico-y-salida-de-la-etapa-4)), la etapa 5 queda habilitada.
-   Su criterio de salida se preinscribe antes de medir.
+1. **Etapa 5, segunda prueba.** La primera, marcado y captura, ganó 18.5 puntos en el permutado de
+   A-GEM y no movió el de HLOP ([6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)). El candidato siguiente es la proyección ortogonal hebbiana
+   con lateral (HLOP, [3.8](#38-consolidación-contra-la-interferencia)). Protege lo aprendido sin
+   importar qué regla cambia los pesos y tiene la mejor cifra publicada (95.15 %). La captura del
+   subespacio la dispararía la misma sorpresa. La alternativa es repetir marcado y captura,
+   calibrando con la corriente completa de las semillas piloto y midiendo en semillas nuevas. Su
+   diagnóstico da +2.6 puntos en el banco de HLOP con la mejor fuerza: poco para el criterio.
 2. **Profundidad sin etiquetas.** La etapa 3 dejó abierta la pregunta de si la profundidad paga.
    En el mundo: dos capas ocultas contra una con el mismo número de neuronas.
 3. **Distancia con el techo.** Primera medida descriptiva, con 33 semillas
@@ -76,8 +82,9 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
 4. **Olvido y velocidad, medidos contra el estado del arte.** En la comparación externa
    ([9.1](#91-comparación-externa)), la red queda al nivel de SGD sin protección en tres bancos
    públicos de una pasada, 20 a 40 puntos debajo de EWC y SI y 25 debajo de HLOP. La brecha
-   mayor es el olvido; la hipótesis a preinscribir es una consolidación de tipo SI con información
-   local, medida en los mismos bancos. Después, la velocidad en una pasada.
+   mayor es el olvido. La consolidación local de tipo SI ([6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)) cerró 18.5 puntos en el
+   permutado de A-GEM y ninguno en el de HLOP. Después viene la velocidad en una pasada: en el
+   permutado de A-GEM, el retorno al valor consolidado también subió el acierto en línea 8.8 puntos.
 
 Todo lo que figura abajo está medido con los scripts de `experiments/`, y los archivos de cada
 corrida están en `results/`. El documento separa lo **medido** de lo que sigue siendo
@@ -252,7 +259,7 @@ compuerta. Las pruebas, de necesidad 1 a necesidad 3, están en [6.2](#62-mundo-
 
 ## 3. Fundamentos biológicos
 
-Síntesis de ocho revisiones con fuentes primarias. Las conclusiones de diseño que salen de cada
+Síntesis de nueve revisiones con fuentes primarias. Las conclusiones de diseño que salen de cada
 punto están en la [arquitectura objetivo](#42-arquitectura-objetivo).
 
 ### 3.1 Corteza y tálamo
@@ -448,6 +455,56 @@ Medible es el acceso, no la experiencia subjetiva.
   desaprendizaje— o respetar el orden de las fases.
 - **El insight necesita conocimiento implícito previo** ([Verleger et al. 2013](https://doi.org/10.2478/v10053-008-0143-8): el sueño profundo actúa sobre quienes ya habían adquirido la regularidad de forma implícita).
 
+### 3.8 Consolidación contra la interferencia
+
+Relevamiento de los mecanismos biológicos que protegen lo aprendido de la interferencia de lo nuevo
+usando información local (metadato: 2026-12-20). Para cada candidato: base biológica, qué
+información usa cada sinapsis o neurona, si necesita saber cuándo cambia la tarea y qué cifras hay
+en los bancos de la comparación externa ([9.1](#91-comparación-externa)) o en los más cercanos.
+
+| Mecanismo | Base biológica | Información que usa | ¿Necesita el aviso de cambio de tarea? | Cifras publicadas |
+|---|---|---|---|---|
+| Marcado y captura sináptico ([Frey y Morris 1997](https://doi.org/10.1038/385533a0); [Redondo y Morris 2011](https://doi.org/10.1038/nrn2963)) | La potenciación temprana dura menos de tres horas; un estímulo débil la vuelve tardía, dependiente de síntesis de proteínas, si otra entrada de las mismas neuronas recibió un estímulo fuerte. La marca es local, no necesita síntesis de proteínas y decae en menos de tres horas. Se reproduce en la rata viva ([Shires et al. 2012](https://doi.org/10.1038/ncomms2250)) y en la conducta: un entrenamiento débil, que solo deja memoria de corto plazo, pasa a largo plazo si cerca en el tiempo el animal explora un ambiente nuevo, no uno conocido ([Moncada y Viola 2007](https://doi.org/10.1523/JNEUROSCI.1083-07.2007); [Wang, Redondo y Morris 2010](https://doi.org/10.1073/pnas.1008638107)). Las neuronas del locus coeruleus responden a la novedad y su activación imita el efecto, que depende de los receptores D1/D5 del hipocampo ([Takeuchi et al. 2016](https://doi.org/10.1038/nature19325)) | La marca: la huella del cambio reciente de cada sinapsis. Los productos de plasticidad: comunes a la neurona, los dispara un evento fuerte o nuevo por neuromodulación | No: lo dispara la novedad | No se encontró ninguna en MNIST permutado ni dividido |
+| Metaplasticidad y sinapsis en cascada ([Fusi, Drew y Abbott 2005](https://doi.org/10.1016/j.neuron.2005.02.001); [Benna y Fusi 2016](https://doi.org/10.1038/nn.4401)) | Cada sinapsis tiene estados con distinta plasticidad, procesos bioquímicos de escalas de tiempo distintas. En la cadena de Benna y Fusi, las variables ocultas se equilibran con sus vecinas y la capacidad de memoria crece casi lineal con el número de sinapsis, contra la raíz cuadrada de la cascada | Solo las variables propias de la sinapsis | No | En redes binarias con la variable oculta como estado metaplástico ([Laborieux et al. 2021](https://doi.org/10.1038/s41467-021-22768-y)): MNIST permutado con varias épocas por tarea, cerca de EWC adaptado; cifras en figura. No necesita las fronteras de tarea |
+| Importancia sináptica, SI ([Zenke, Poole y Ganguli 2017](https://arxiv.org/abs/1703.04200)) | Abstracción de la complejidad sináptica; los autores no afirman que las sinapsis biológicas se comporten así | La integral de camino del gradiente por el cambio de cada peso, calculable en la sinapsis; el gradiente es global | Sí: la importancia y el ancla se actualizan al terminar cada tarea | En el protocolo de A-GEM no entrenó con los hiperparámetros de su validación ([Chaudhry et al. 2019](https://arxiv.org/abs/1812.00420)). Con 100 tareas y varias épocas, 82.3 % ([Masse et al. 2018](https://doi.org/10.1073/pnas.1803839115)). Reimplementada aquí con gradiente y fronteras: 87.3 % en `pmnist_agem` y 91.8 % en `pmnist_hlop` |
+| Proyección ortogonal hebbiana con lateral, HLOP ([Xiao et al. 2024](https://arxiv.org/abs/2402.11984)) | Conexiones laterales con aprendizaje hebbiano y antihebbiano que extraen el subespacio principal de la actividad. Que un circuito lateral proyecte las trazas de plasticidad es una propuesta, sin medición directa | La traza presináptica menos su proyección en el subespacio de las tareas viejas, x − HᵀHx, que calcula el circuito lateral; neuronas de subespacio por capa: 80, 200 y 100 en la primera tarea y 70 más por tarea, 20 menos cada 3 tareas | Sí: el subespacio nuevo se consolida al terminar cada tarea | `pmnist_hlop`: 95.15 %, BWT −1.30 (red de spikes con DSR); 95.25 % en una red sin spikes. GPM 94.80 %, EWC 91.45 %, sin protección 70.61 %, todo junto 96.15 %. Con alineamiento de feedback y de signo, cifras solo en figura |
+| Compuertas de contexto dendríticas ([Masse et al. 2018](https://doi.org/10.1073/pnas.1803839115); [Iyer et al. 2022](https://doi.org/10.3389/fnbot.2022.846219)) | Segmentos dendríticos que reconocen un contexto y habilitan a la neurona, con inhibición local que deja pocas activas | Un vector de contexto que llega a las dendritas: la identidad de la tarea (XdG) o un prototipo de la tarea, que puede formarse en línea con una prueba t entre lotes | XdG sí; los prototipos en línea, no | MNIST permutado, 100 tareas: XdG + SI 95.4 %, XdG sola 61.4 %. Dendritas activas, promedio de 8 semillas: 10 tareas 94.6 % con el contexto dado y 94.3 % con prototipos en línea; con SI, 97.2 %; 100 tareas: 81.4, 76.9 y 91.6 % |
+
+Para consolidar sin aviso externo, [Aljundi, Kelchtermans y Tuytelaars 2019](https://arxiv.org/abs/1812.03596)
+deciden cuándo actualizar la importancia mirando la pérdida: una meseta indica que lo actual está
+aprendido y un pico, que llegó algo distinto.
+
+**Elección para la primera prueba de la etapa 5: marcado y captura con importancia local.** Cada
+sinapsis lleva una marca, la huella de sus propios cambios: la integral de camino de SI con el
+cambio de la regla local en lugar del gradiente. Una captura convierte la marca en importancia
+consolidada y fija el valor consolidado, hacia el que la sinapsis tiende a volver en proporción a
+su importancia. La captura la dispara la sorpresa: el mismo detector de error inesperado de la
+compuerta g3. Diseño en [6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba).
+
+- **Base biológica.** Es el candidato con más evidencia experimental. Marca local, productos
+  comunes a la neurona y captura por novedad están medidos en el corte, en la rata viva y en la
+  conducta, y su desencadenante, la novedad que activa el locus coeruleus, también. Encaja en el
+  esquema de tres factores de [3.5](#35-motivaciones-evolución-y-desafíos): la marca es la
+  elegibilidad y la sorpresa es el tercer factor.
+- **Compatibilidad con la necesidad.** Consolidar queda gobernado por la sorpresa que ya mide el
+  cerebro: el error de anticipación inesperado que en g3 reabre la plasticidad. La sorpresa que
+  reabre el aprendizaje consolida lo anterior. No hace falta un aviso de cambio de tarea, que la
+  red no recibe. No agrega spikes: consolidar es estado sináptico, y cada sinapsis capturada se
+  cobra como un cambio, como la memoria de largo plazo que cuesta vida en *Drosophila*
+  ([Mery y Kawecki 2005](https://doi.org/10.1126/science.1111331)).
+- **Potencial medido.** La misma forma de cálculo, con el gradiente y las fronteras, sube el acierto
+  final de los bancos 36.6 puntos en `pmnist_agem` (SI 87.3 % contra 50.7 % de SGD) y 7.2 en
+  `pmnist_hlop` (91.8 contra 84.6 %). HLOP tiene la mejor cifra publicada, 95.15 %, pero necesita
+  neuronas laterales que disparan y aprenden en cada paso, las fronteras de tarea y un circuito sin
+  medición directa. Queda como candidato siguiente y es combinable. Las compuertas de contexto
+  necesitan la identidad de la tarea o una inferencia aparte. La metaplasticidad sola no tiene cifras
+  en el texto.
+- **Predicción que puede fallar.** Con la regla local en lugar del gradiente, la marca puede no
+  señalar las sinapsis de las que depende lo aprendido: en las capas ocultas, el cambio de tipo fa
+  se alinea poco con el gradiente.
+- **Resultado** ([6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)). Sube 18.5 puntos el permutado de A-GEM y no mueve el de HLOP, donde la
+  calibración la dejó apagada. No cumple y se borró. HLOP pasa a ser el candidato siguiente.
+
 ## 4. Arquitectura
 
 ### 4.1 Arquitectura vigente: el cerebro en tasas
@@ -533,7 +590,7 @@ flowchart TB
 | Neurona de dos compartimentos y ráfagas | en uso, en tasas: es el cerebro por defecto del agente ([4.1](#41-arquitectura-vigente-el-cerebro-en-tasas)). El núcleo en spikes, con PV y SST, se usó en las etapas 1 a 3 y en el banco de conjunciones | `bioelastic/mundo/cerebro.py`, `bioelastic/dendritas/`, `nucleo/` |
 | Columna repetida e inhibición VIP | objetivo, no implementado | — |
 | Tálamo, hipocampo como índice, ganglios basales, cerebelo | objetivo, no implementado | — |
-| Sueño con presión por región | piezas como funciones independientes, sin red que las use; etapa 5 bloqueada | `bioelastic/sueno.py`, [6.3](#63-sueño) |
+| Sueño con presión por región | piezas como funciones independientes, sin red que las use; la etapa 5 está en curso | `bioelastic/sueno.py`, [6.3](#63-sueño) |
 
 ### 4.3 Núcleo en spikes: motor Rust y corte de comparabilidad
 
@@ -2682,6 +2739,122 @@ resumen en `results/poda/resumen.json`.
 - **Hallazgo:** con 20 semillas main no cumple el piso de reversión en todas: la semilla 16 da
   9.7 errores y el piso es 6.
 
+### 6.7 Consolidación por marcado y captura: etapa 5, primera prueba
+
+Primera prueba de la etapa 5, «aprender tareas nuevas sin destruir de forma significativa las
+anteriores» ([2.5](#25-plan-de-investigación-por-etapas)). El mecanismo y su elección están en
+[3.8](#38-consolidación-contra-la-interferencia). Criterios en
+`results/externo/criterios_etapa5_1.json`, fijados antes de calibrar y de medir (bd03f59);
+hiperparámetros en `results/externo/hiperparametros_etapa5_1.json`, fijados antes de medir
+(8869669). Resumen en `results/externo/resumen_etapa5_1.json`. El mecanismo no cumplió el criterio
+principal y se borró del código. El código, con sus tests, queda en bff7a9f:
+`bioelastic/dendritas/consolidacion.py`, la red del banco (`experiments/exp_externo.py`, `h3c_mc`),
+`CerebroTasas(consolidacion=c)` y `tests/test_consolidacion.py`.
+
+**Mecanismo.** Por sinapsis, con u el cambio que pide la regla H3c:
+
+- cambio aplicado: dw = u − min(1, η c Ω) (w − w_c), la regla más un retorno al valor consolidado
+  w_c en proporción a la importancia Ω;
+- marca: ω += u dw / η, la integral de camino de SI con la regla local en lugar del gradiente;
+- captura: Ω += max(ω, 0) / ((w − w_c)² + ξ), después w_c = w y ω = 0.
+
+La captura la dispara la sorpresa: la transición de «consolidado» a «aprender» del detector de g3,
+con sus parámetros sin cambios (θ 0.7, δ 0.05, medias del error de 100 y 1 000 presentaciones). El
+error de cada muestra es 1 − p de la clase enseñada, con la normalización de la predicción del
+cerebro. La red no recibe aviso de cambio de tarea. Antes de la primera captura la importancia es
+cero y la red es `h3c` bit a bit; con lote 1, la red del banco es paso a paso el cerebro con
+consolidación, capturas incluidas (tests).
+
+**Diagnóstico previo del disparador** (semilla piloto 100, tareas de calibración, red sin
+consolidación). El detector da una transición por cambio de tarea: a las 14 muestras de la tarea
+nueva en `pmnist_hlop`, y a las 9 y 11 en `pmnist_agem`, más una a mitad de la tercera tarea de
+`pmnist_agem`. Ninguna en la primera tarea.
+
+**Preinscripción.**
+
+- **Bancos:** los tres de la comparación externa 1, con el mismo protocolo, las mismas semillas de
+  medición (0 a 9) y la η de `h3c`. Solo se calibra c, en las semillas piloto 100 y 101, con la
+  grilla 0.01, 0.1, 1, 10 y 100 y la regla del borde. ξ es el de SI en cada banco.
+- **Criterio principal:** en los dos permutados, el acierto final de `h3c_mc` supera al de `h3c`
+  con IC 95 % de la diferencia pareada mayor que 0 y en 10 de 10 semillas.
+- **Control de daño:** el acierto en línea durante la primera tarea no cae más de 2 puntos: límite
+  inferior del IC de la diferencia mayor que −2.
+- **Meta descriptiva:** la distancia a EWC, SI y SGD reimplementados y a las cifras publicadas.
+- **Mundo, solo si gana en los bancos:** 272 semillas nuevas desde la 882, con vida y anticipación no
+  inferiores al default (márgenes de necesidad 4). c se calibra en las semillas piloto 100 a 119. Se
+  informa la velocidad de reaprendizaje.
+
+**Calibración** (semillas piloto 100 y 101, tareas de calibración; acierto final medio, en %):
+
+| Banco | h3c | c 0.01 | c 0.1 | c 1 | c 10 | c 100 | Elegida |
+|---|---|---|---|---|---|---|---|
+| `pmnist_agem` | 87.86 | 88.35 | 88.94 | **89.59** | 82.19 | 68.78 | c 1 |
+| `pmnist_hlop` | 83.83 | 83.83 | 83.82 | 83.68 | 82.57 | 79.33 | c 0.0001 |
+| `smnist_mir` | 19.04 | 18.99 | 18.84 | 17.73 | **24.01** | 12.84 | c 10 |
+
+En `pmnist_hlop`, de c 0.0001 a c 1 empatan dentro de 0.005. c 0.01 quedó en el borde, la regla del
+borde agregó 0.001 y 0.0001 (83.83 las dos), y el desempate por muestras hasta el criterio eligió
+0.0001: la consolidación queda prácticamente apagada.
+
+**Medición** (semillas 0 a 9; diferencias pareadas `h3c_mc` − `h3c` con IC 95 %):
+
+| Banco | c | A de `h3c_mc`, % | A de `h3c`, % | Diferencia en A, puntos | Gana | Olvido F | A justo después de aprender, % | Acierto en línea, % | Capturas por corrida |
+|---|---|---|---|---|---|---|---|---|---|
+| `pmnist_agem` | 1 | **65.4** [62.4, 68.5] | 46.9 | **+18.5** [14.6, 22.4] | 10 de 10 | 0.22 contra 0.37 | 86.1 contra 81.8 | 76.9 contra 68.1 | 26.3, con 16 cambios de tarea |
+| `pmnist_hlop` | 0.0001 | 70.3 [68.6, 71.9] | 70.3 | +0.001 [0.000, 0.002] | 6 de 10 | 0.17 contra 0.17 | 86.0 contra 86.0 | 70.6 contra 70.6 | 14.6, con 9 cambios |
+| `smnist_mir` | 10 | 14.1 [10.5, 17.6] | 19.0 | −4.9 [−8.3, −1.5] | 1 de 10 | 0.71 contra 0.96 | 71.1 contra 95.9 | 63.8 contra 81.9 | 8.3, con 4 cambios |
+
+- **Criterio principal, no se cumple.** En `pmnist_agem` se cumple: +18.5 puntos, IC [14.6, 22.4],
+  10 de 10. En `pmnist_hlop` no: la diferencia es de milésimas de punto. El criterio exige los dos
+  permutados.
+- **Control de daño, se cumple.** En ninguna semilla hubo una captura durante la primera tarea: el
+  acierto en línea de la primera tarea es idéntico (diferencia 0.0 en los tres bancos).
+- **Meta descriptiva** (en puntos de A):
+  - `pmnist_agem`: −19.1 [−22.9, −15.3] contra EWC local, −21.9 [−25.2, −18.6] contra SI local y
+    +14.7 [11.0, 18.5] contra SGD. Contra lo publicado: +17.5 sobre VAN (47.9 %), −2.9 debajo de
+    EWC (68.3 %), −4.2 debajo de MAS (69.6 %), −20.3 debajo de RWALK (85.7 %) y −23.7 debajo de
+    A-GEM (89.1 %).
+  - `pmnist_hlop`: −19.9 contra EWC local, −21.5 contra SI local y −14.4 contra SGD; −0.3 contra el
+    Baseline publicado (70.61 %) y −24.9 contra HLOP (95.15 %).
+  - `smnist_mir`: −5.2 contra EWC y SI locales; −73.5 contra ER-MIR (87.6 %).
+- **Veredicto, con la regla fijada.** El mecanismo no entra al default. La prueba en el mundo no se
+  corre, porque su condición era ganar en los bancos. Se borró del código y queda registrado en la
+  [sección 7](#7-registro-de-resultados-negativos).
+
+**Diagnóstico posterior** (descriptivo, solo semillas piloto 100 y 101, con la corriente completa de
+medición: 17 tareas en `pmnist_agem` y 10 en `pmnist_hlop`; `diagnostico_e5` en bff7a9f; acierto
+final medio, en %):
+
+| Banco | h3c | c 0.1 | c 1 | c 10 |
+|---|---|---|---|---|
+| `pmnist_agem` | 46.4 | 59.6 | **67.5** | 45.2 |
+| `pmnist_hlop` | 69.7 | 69.9 | 71.7 | **72.3** |
+
+**Lectura.**
+
+- **En `pmnist_agem`, la consolidación local funciona.** Es la primera vez que la red del proyecto
+  sale del nivel de SGD sin protección en un banco público: queda 17.5 puntos sobre VAN y 2.9
+  debajo del EWC publicado. El olvido baja de 0.37 a 0.22. También sube lo que se aprende dentro de
+  cada tarea: el acierto justo después de aprender gana 4.4 puntos [3.1, 5.6] y el acierto en línea
+  8.8 [7.6, 9.9]. Una parte de la ganancia no es protección: el retorno a un valor consolidado
+  reciente estabiliza el aprendizaje de tipo fa. En el diagnóstico, c 0.1 sube el acierto justo
+  después de aprender de 81.5 a 89.5 % con casi el mismo olvido (0.32 contra 0.37).
+- **En `pmnist_hlop`, el efecto es chico aun con la mejor fuerza.** Con la corriente completa, c 10
+  da +2.6 puntos en las semillas piloto, contra +21.2 de c 1 en `pmnist_agem`. Con 3 tareas, el
+  olvido de h3c en ese banco es chico: en la semilla 100, la tarea 1 pasa de 87.0 a 81.1 %. Ahí,
+  consolidar frena la tarea nueva más de lo que protege, y la calibración eligió apagarla. La causa
+  de la diferencia entre bancos no está aislada. Candidatas:
+  - el lote de 64, que promedia el cambio: 940 cambios por tarea contra 6 000 en `pmnist_agem`, y
+    la marca crece con la suma de los cuadrados de los cambios;
+  - la capa de 800 unidades.
+- **El disparador funciona, con capturas de más.** En los dos permutados, cada tarea después de
+  la primera tiene al menos una captura y la primera ninguna; en el diagnóstico previo, la captura
+  llega en las primeras 14 muestras de la tarea nueva. En `pmnist_agem` hay 26.3 capturas por
+  corrida para 16 cambios: cada captura extra mueve el valor consolidado a mitad de tarea.
+- **En el dividido por clases, consolidar no basta.** Con c 10, la red aprende peor las clases
+  nuevas (71.1 contra 95.9 % justo después de aprender) y tampoco retiene las viejas. Es lo mismo
+  que pasa con EWC y SI: sin repaso, ninguna regularización sale del piso.
+
 ## 7. Registro de resultados negativos
 
 Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de la medición; las
@@ -2689,6 +2862,7 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 
 | Fecha | Componente | Qué se probó | Qué pasó | Causa |
 |---|---|---|---|---|
+| 2026-12-20 | Etapa 5 | Primera prueba: consolidación local por marcado y captura (la marca es la integral de camino de SI con la regla local; la captura la dispara la sorpresa del detector de g3, sin aviso de cambio de tarea) en la red del proyecto, en los tres bancos de la comparación externa, 10 semillas, c calibrada en las piloto con las 3 tareas de calibración | No cumple el criterio principal. En `pmnist_agem`, +18.5 puntos (IC [14.6, 22.4], 10 de 10): 65.4 contra 46.9 %, con el olvido de 0.37 a 0.22. En `pmnist_hlop` la calibración eligió c 0.0001 y no hay diferencia (70.3 contra 70.3 %). En `smnist_mir`, −4.9. El control de daño se cumple. Borrada del código; queda en bff7a9f | En `pmnist_hlop` el efecto es chico aun con la mejor fuerza en la corriente completa (+2.6 puntos con c 10 en las semillas piloto, contra +21.2 en `pmnist_agem`). Con 3 tareas, el olvido de h3c en ese banco es chico y consolidar frena más de lo que protege, así que la calibración la apagó. La diferencia entre bancos no está aislada: el lote de 64 promedia el cambio y la marca crece con sus cuadrados; la capa es de 800. En el dividido por clases, como con EWC y SI, regularizar sin repaso no sale del piso |
 | 2026-12-20 | Comparación externa | Ronda 1: la red del cerebro por defecto (H3c, aprendiendo siempre) en tres bancos públicos de aprendizaje continuo de una pasada (MNIST permutado con los protocolos de A-GEM y HLOP, MNIST dividido por clases con el de MIR), 10 semillas, contra fa, DFA, bp, reservorio, SGD, EWC y SI reimplementados y las cifras publicadas | Al nivel de SGD sin protección: 46.9, 70.3 y 19.0 %. Debajo de EWC y SI locales por 20 a 40 puntos, de HLOP por 24.9 y de ER-MIR por 68.6. Acierto en línea 22 a 26 puntos debajo de SGD; en el permutado de HLOP no llega a 0.9 dentro de ninguna tarea | La red no tiene consolidación ni repaso, y su crédito es el de fa: en estos bancos la meseta no recorta y H3c da el mismo cambio que fa. En la misma red, el paso de bp a fa explica 13 a 23 puntos del acierto en línea |
 | 2026-12-20 | Mundo | Etapa 4, necesidad 5: compuerta g3 (necesidad de energía alostática o de información con histéresis: nace en «aprender», consolida con el error bajo y estable, reabre ante el error inesperado), θ 0.7 calibrado en 20 semillas piloto, 272 semillas nuevas (338 a 609) contra aprender siempre | Cumplen los criterios 1, 2 y 4. El 3 no: 36 % menos de energía de aprender con vida no inferior, pero anticipa 0.029 menos (IC [−0.045, −0.014]). Por tercio de vida: −0.066, −0.014 y 0.000 | θ 0.7 queda apenas debajo del error inicial (0.75): g3 pasa el 19 % de los pasos en «aprender» y cierra durante la crianza. Con 20 semillas piloto, el error estándar de la anticipación (~0.03) no permitía ver la pérdida. Igual que en necesidad 4, cerrar al principio de la vida cuesta y cerrar después no |
 | 2026-12-20 | Mundo | Compuerta g2 como default: entró en necesidad 3 con 33 semillas, por «no peor» contra aprender siempre (anticipación −0.025, IC [−0.070, 0.021]); necesidad 4 la confirmó con 272 semillas nuevas y no inferioridad con margen | Con 272 semillas, la anticipación queda debajo de la de aprender siempre (−0.020, IC [−0.036, −0.005]) y pasa el margen de 0.03. La compuerta sale del default, que vuelve a ser aprender siempre | Es el resultado que el método debe dar. Con 33 semillas, el IC de la anticipación (±0.045) no podía separar una pérdida de 0.02 del empate; con la potencia preinscrita (±0.015), sí. «No peor» era ausencia de evidencia. La confirmación con potencia la convirtió en evidencia de una pérdida chica y real |
@@ -2821,6 +2995,9 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
   pérdida de capacidad ([6.2.7](#627-necesidad-4-prueba-de-salida-de-la-etapa-4)). En necesidad 6 la
   última ventana da 0.081 con el período crítico y 0.088 aprendiendo siempre, con máximos de 0.30 y
   0.28.
+- **Etapa 5, memoria y aprendizaje continuo, en curso.** La primera prueba, marcado y captura
+  ([6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)), no cumplió: ganó en el permutado de A-GEM y no en el de HLOP. La segunda está en
+  [Lo que sigue](#lo-que-sigue).
 - **Comparación externa** ([9.1](#91-comparación-externa)), ronda 1 medida: en MNIST permutado
   y dividido de una pasada, la red queda al nivel de SGD sin protección. Las brechas medidas son,
   en este orden, el olvido, la velocidad en una pasada y, en el dividido por clases, la falta de
@@ -3038,6 +3215,7 @@ con DSR, así que no se exige reproducción: van da 84.6 % contra 70.61 % del Ba
 | Aprendiz | A, % (IC 95 %) | Olvido F | A justo después de aprender, % | Acierto en línea, % | Muestras hasta 0.9 | Spikes esperados por inferencia |
 |---|---|---|---|---|---|---|
 | **h3c, red del proyecto** | **46.9** [43.7, 50.2] | 0.37 | 81.8 | 68.1 | 50 429 | 5 201 |
+| h3c con marcado y captura, c 1 (etapa 5, [6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)) | 65.4 [62.4, 68.5] | 0.22 | 86.1 | 76.9 | 56 324 | 5 862 |
 | h3c, muestra por muestra | 46.6 [43.9, 49.3] | 0.37 | 81.7 | 68.7 | 49 847 | 5 197 |
 | fa | 46.8 [43.5, 50.1] | 0.37 | 81.8 | 68.2 | 50 394 | 5 201 |
 | DFA | 43.2 [39.8, 46.6] | 0.18 | 59.8 | 50.1 | 53 629 | 4 100 |
@@ -3066,6 +3244,7 @@ aprendizaje y la Fisher acumulada en la única pasada.
 | Aprendiz | A, % (IC 95 %) | Olvido F | A justo después de aprender, % | Acierto en línea, % | Muestras hasta 0.9 | Spikes esperados por inferencia |
 |---|---|---|---|---|---|---|
 | **h3c, red del proyecto** | **70.3** [68.6, 71.9] | 0.17 | 86.0 | 70.6 | 60 990 | 13 077 |
+| h3c con marcado y captura, c 0.0001 (etapa 5, [6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)) | 70.3 [68.6, 71.9] | 0.17 | 86.0 | 70.6 | 60 990 | 13 077 |
 | fa | 70.3 [68.6, 71.9] | 0.17 | 86.0 | 70.6 | 60 990 | 13 077 |
 | DFA | 74.1 [72.5, 75.8] | 0.14 | 87.0 | 72.5 | 60 870 | 13 272 |
 | bp en la misma red en tasas | 69.4 [67.7, 71.1] | 0.25 | 91.9 | 83.5 | 27 480 | 7 269 |
@@ -3089,6 +3268,7 @@ h3c (BWT −17.5) queda en el nivel del Baseline, 24.9 puntos debajo de HLOP.
 | Aprendiz | A, % (IC 95 %) | Olvido F | A justo después de aprender, % | Acierto en línea, % | Muestras hasta 0.9 | Spikes esperados por inferencia |
 |---|---|---|---|---|---|---|
 | **h3c, red del proyecto** | **19.0** [18.1, 19.8] | 0.96 | 95.9 | 81.9 | 474 | 5 253 |
+| h3c con marcado y captura, c 10 (etapa 5, [6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)) | 14.1 [10.5, 17.6] | 0.71 | 71.1 | 63.8 | 768 | 5 695 |
 | h3c, muestra por muestra | 18.9 [18.7, 19.0] | 0.98 | 97.0 | 89.3 | 304 | 5 834 |
 | fa | 19.1 [18.0, 20.1] | 0.96 | 95.9 | 81.9 | 476 | 5 250 |
 | DFA | 18.8 [18.6, 19.1] | 0.98 | 97.1 | 83.2 | 416 | 5 702 |
@@ -3152,6 +3332,18 @@ los produjo. Después viene la velocidad en una pasada, que pierde 22 a 26 punto
 contra SGD; la mayor parte viene del crédito de tipo fa. En el dividido por clases, ningún método
 sin memoria de ejemplos o repaso sale del piso de 19 %: hace falta repaso, el papel del sueño
 ([3.7](#37-sueño-y-reorganización)).
+
+**Etapa 5, primera prueba: marcado y captura** ([6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)). Es la misma red con consolidación local: la
+marca es la integral de camino de SI con la regla local, y la captura la dispara la sorpresa, sin
+aviso de cambio de tarea. Las filas están en las tablas de arriba.
+
+- En `pmnist_agem` sube el acierto final 18.5 puntos (IC [14.6, 22.4], 10 de 10), a 65.4 %. Queda
+  17.5 sobre VAN, 2.9 debajo del EWC publicado y 23.7 debajo de A-GEM.
+- En `pmnist_hlop` la calibración con 3 tareas eligió una fuerza que la deja apagada (c 0.0001).
+  Con la corriente completa, en las semillas piloto, la mejor fuerza da +2.6 puntos.
+- No cumple el criterio principal, que exigía los dos permutados, y se borró del código.
+- Brecha que sigue abierta: 19 a 22 puntos contra EWC y SI locales, con gradiente y fronteras de
+  tarea, y 24.9 contra HLOP.
 
 **Estado del arte relevado.** Métodos de aprendizaje con reglas locales o bioinspiradas y lo que
 publican. Las cifras están verificadas en la fuente original; «una pasada» marca si el trabajo
@@ -3323,7 +3515,7 @@ th = Thinker(n_symbols=20, memory=True, registers=2)
 th.observe((3, 7)); out = th.answer((3,)); th.feedback(target=7)
 ```
 
-**Tests.** `python -m pytest -q` corre `tests/`: 486 tests verdes en main al 2026-12-20. Incluye
+**Tests.** `python -m pytest -q` corre `tests/`: 488 tests verdes en main al 2026-12-20. Incluye
 tests de regresión bit a bit con golden en `tests/golden/`. El núcleo Rust y el banco de lenguajes
 tienen sus propios tests en `nucleo/` y `bench/lenguaje/`.
 
@@ -3371,6 +3563,7 @@ experiments/lanzar_fase4.sh 0 1 100 f4r                     # mundo, fase 4 redu
 | `agent/mundo` | mundo digital, fases 1 a 4 | fases 1 a 3d y f4r fusionadas; fase 4b en pausa |
 | `agent/necesidad` | etapa 4: necesidad 1, 2, 2t y 3 en el mundo digital; mundo de orden 2; banco de conjunciones | fusionada. El cerebro se borró tres veces por el criterio fijado (queda en e0155a0, 751393a y, en tasas, 492430a); necesidad 3 lo restituyó en tasas y es el cerebro por defecto |
 | `agent/externo` | comparación externa ([9.1](#91-comparación-externa)): bancos `pmnist_agem`, `pmnist_hlop` y `smnist_mir` | fusionada; ronda 1 medida |
+| `agent/etapa5` | etapa 5, primera prueba: consolidación por marcado y captura ([6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)) | fusionada; no cumplió y el mecanismo se borró (queda en bff7a9f) |
 | `agent/readme` | reescritura del README | fusionada |
 | `agent/sueno` | sueño sobre CD, chainF, cambio de etiqueta y regla oculta | fusionada; el sueño se borró de `Cortex` |
 | `agent/lenguaje` | banco de C, C++ y Rust | fusionada; ganó Rust por el puntaje fijado |
