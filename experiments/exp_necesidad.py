@@ -54,10 +54,15 @@ CONDICIONES = {"a": ("completa", "deficit"), "b": ("completa", "siempre"), "c": 
                "g1": ("completa", "alostatica"), "g2": ("completa", "alostatica_sorpresa"),
                "d_g2": ("reservorio", "alostatica_sorpresa"),
                "g3": ("completa", "alostatica_informacion"), "d_g3": ("reservorio", "alostatica_informacion"),
+               # necesidad 6: período crítico igual a la crianza, después g3 sin cambios
+               "pc": ("completa", "alostatica_informacion", {"periodo_critico": "crianza"}),
+               "d_pc": ("reservorio", "alostatica_informacion", {"periodo_critico": "crianza"}),
                "e": "lif", "e1": "tabla1"}
 if EXP == "2t":                  # en necesidad 2t el reservorio tenía la compuerta del déficit
     CONDICIONES["d"] = ("reservorio", "deficit")
-MEDIDAS = ("a", "b", "c", "d", "da", "d_g2", "d_g3", "e", "f", "g1", "g2", "g3")
+MEDIDAS = ("a", "b", "c", "d", "da", "d_g2", "d_g3", "d_pc", "e", "f", "g1", "g2", "g3", "pc")
+VENTANA_REAPRENDER = 200         # predicciones por ventana de la velocidad de reaprendizaje
+FRACCION_REAPRENDER = 0.9        # se recupera al volver al 90 % del acierto previo al cambio
 VENTANA_ACTIVIDAD = 1000         # pasos por ventana de la serie de actividad (criterio 4 de 2.5)
 
 # Configuración fijada en la calibración piloto (semillas 100+) y escrita en el JSON de criterios
@@ -133,7 +138,8 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
     spec = CONDICIONES[cond]
     if spec in ("lif", "tabla1"):
         return "minimo"          # el aprendiz mínimo con la tabla del modelo del mundo
-    plasticidad, compuerta = spec
+    plasticidad, compuerta, *extra = spec
+    kw = {k: (d["crianza"]["pasos"] if v == "crianza" else v) for k, v in (extra[0] if extra else {}).items()}
     rt = d["red_tasas"]
 
     def f(n_in, n_acc, g, rng):
@@ -142,7 +148,7 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
                             semilla=20_000 + semilla, p_azar=d.get("p_azar") or 0.0,
                             tau=d.get("tau") or 300.0, kappa=d.get("kappa") or 0.5, sentidos=indices_sentidos(K),
                             theta=d.get("theta") or 0.6, delta=d.get("delta") or 0.05,
-                            tau_lento=d.get("tau_lento") or 1000.0)
+                            tau_lento=d.get("tau_lento") or 1000.0, **kw)
     return f
 
 
@@ -172,6 +178,7 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
     spk_v, n_v = 0, 0
     h_v = np.zeros_like(ag.red.h) if tasas else None
     t0 = time.process_time()
+    cambios_t = []
     t = 0
     while t < H and i in m.agentes:
         if t < Nc:
@@ -184,8 +191,11 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
                 racion += r
         k = m.agentes[i].fuente
         n_ev = len(m.eventos)
+        n_cambios = m.cambios
         m.paso()
         t += 1
+        if m.cambios > n_cambios:
+            cambios_t.append(t)
         for e in m.eventos[n_ev:]:
             if e[1] == "apuesta" and e[2] == i:
                 _, rol, ok = e[3]
@@ -240,6 +250,7 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
                                           for k in range(3))],
            "frac_tiempo_real": t_real / max(vivio, 1),
            "apuestas": apuestas, "serie_E_cada_100": serie_E, "serie_actividad": serie_act,
+           "cambios_t": cambios_t, "reaprendizaje": reaprendizaje(pred_serie, cambios_t, vivio),
            "cpu_s": time.process_time() - t0}
     por_spike, por_sin = cfg.por_spike, cfg.por_sinapsis
     if isinstance(ag.red, CerebroTasas):
@@ -256,6 +267,74 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
         out["energia_aprender"] = sinapsis * por_sin
     out["energia_aprender_por_paso"] = out["energia_aprender"] / max(vivio, 1)
     return out
+
+
+def reaprendizaje(pred_serie, cambios_t, fin, ventana=None, fraccion=None) -> list[dict]:
+    """Velocidad de reaprendizaje (descriptiva). Para cada cambio de reglas del mundo en t0 (cambian
+    a la vez las tablas de todas las fuentes que pagan): «previo», el acierto en las últimas
+    `ventana` predicciones sobre fuentes reales antes de t0; «caida», el de las primeras `ventana`
+    después; «pasos», los pasos desde t0 hasta que la media de las últimas `ventana` predicciones
+    posteriores vuelve a >= `fraccion` × previo. Censurado (pasos None) si antes llega el próximo
+    cambio, la muerte o el horizonte. Se omiten los cambios sin `ventana` predicciones previas."""
+    ventana = ventana or VENTANA_REAPRENDER
+    fraccion = fraccion or FRACCION_REAPRENDER
+    ts = np.array([tt for tt, _ in pred_serie], int)
+    ok = np.array([o for _, o in pred_serie], float)
+    out = []
+    lim = list(cambios_t[1:]) + [fin]
+    for t0, t1 in zip(cambios_t, lim):
+        a = int(np.searchsorted(ts, t0, side="right"))      # primera predicción después del cambio
+        b = int(np.searchsorted(ts, t1, side="right"))
+        if a < ventana:
+            continue
+        previo = float(ok[a - ventana:a].mean())
+        post = ok[a:b]
+        fila = {"t0": int(t0), "previo": previo, "pasos": None, "predicciones": None,
+                "caida": float(post[:ventana].mean()) if len(post) >= ventana else None,
+                "hasta": int(t1)}
+        if len(post) >= ventana:
+            media = np.convolve(post, np.ones(ventana) / ventana, mode="valid")
+            j = np.nonzero(media >= fraccion * previo)[0]
+            if len(j):
+                n = int(j[0]) + ventana                       # predicciones hasta recuperar
+                fila["predicciones"] = n
+                fila["pasos"] = int(ts[a + n - 1] - t0)
+        out.append(fila)
+    return out
+
+
+def mediana_km(tiempos, eventos) -> float | None:
+    """Mediana de Kaplan-Meier con censura por la derecha (eventos: True si se recuperó)."""
+    t = np.asarray(tiempos, float)
+    ev = np.asarray(eventos, bool)
+    S = 1.0
+    for u in np.unique(t[ev]):
+        n_riesgo = int((t >= u).sum())
+        d_ = int(((t == u) & ev).sum())
+        S *= 1 - d_ / n_riesgo
+        if S <= 0.5:
+            return float(u)
+    return None
+
+
+def resumen_reaprendizaje(cond: str, semillas, prefijo=PREFIJO) -> dict:
+    """Velocidad de reaprendizaje de una condición en vidas ya medidas (descriptivo)."""
+    F = []
+    for s_ in semillas:
+        r = _hecho(f"{prefijo}_{cond}_s{s_}")
+        F += [{**f, "semilla": s_} for f in r["reaprendizaje"] if f["caida"] is not None]
+    tiempos = [f["pasos"] if f["pasos"] is not None else f["hasta"] - f["t0"] for f in F]
+    eventos = [f["pasos"] is not None for f in F]
+    rec = [f["pasos"] for f in F if f["pasos"] is not None]
+    return {"condicion": cond, "semillas": [min(semillas), max(semillas), len(semillas)],
+            "cambios": len(F), "recuperados": int(sum(eventos)),
+            "mediana_km_pasos": mediana_km(tiempos, eventos) if F else None,
+            "mediana_pasos_recuperados": float(np.median(rec)) if rec else None,
+            "cuartiles_pasos_recuperados": [float(np.percentile(rec, 25)), float(np.percentile(rec, 75))] if rec else None,
+            "mediana_predicciones_recuperados": float(np.median([f["predicciones"] for f in F if f["pasos"] is not None])) if rec else None,
+            "acierto_previo_medio": float(np.mean([f["previo"] for f in F])) if F else None,
+            "acierto_caida_medio": float(np.mean([f["caida"] for f in F])) if F else None,
+            "ventana": VENTANA_REAPRENDER, "fraccion": FRACCION_REAPRENDER}
 
 
 def _semillas(txt: str) -> list[int]:
@@ -685,6 +764,11 @@ def main(argv):
         print(json.dumps(tabla(_semillas(argv[1]), *(argv[2:3] or [])), indent=1))
     elif cmd == "veredicto":
         veredicto(*(argv[1:2] or []))
+    elif cmd == "reaprender":
+        # reaprender <cond,cond> <semillas>
+        out = {c: resumen_reaprendizaje(c, _semillas(argv[2])) for c in argv[1].split(",")}
+        _guardar(f"{PREFIJO}_reaprendizaje", out)
+        print(json.dumps(out, indent=1))
     elif cmd == "potencia":
         print(json.dumps(potencia_n4() if EXP == "4" else potencia(), indent=1))
     elif cmd == "calibrar":

@@ -354,3 +354,39 @@ def test_vida_con_g3_tercios_y_modo():
         assert len(t) == 3 and all(0.0 <= x <= 1.0 for x in t)
         assert 0.0 < r["modo_aprender_media"] <= 1.0 and r["compuerta_media"] >= r["modo_aprender_media"] - 1e-9
     assert X.vida("b", 100, d)["modo_aprender_media"] >= 0.0
+
+
+# ---------------------------------------------------------------- necesidad 6: período crítico
+def test_periodo_critico_abre_del_todo_y_despues_actua_la_compuerta():
+    c = _c("alostatica_informacion", theta=0.6, delta=0.05, kappa=0.5, periodo_critico=30)
+    c.aprendiendo = False
+    c.error = 0.1
+    E_eq = G.E_eq
+    c.percibir(_x(0), None)
+    for k in range(30):
+        c.resultado(k % 4, True, 0.0, E_eq)
+        c.aprendiendo, c.error = False, 0.1
+        assert c.probabilidad_evento(0.0, E_eq) == 1.0
+        c.percibir(_x(k), None)
+    c.resultado(0, True, 0.0, E_eq)
+    c.aprendiendo, c.error = False, 0.1
+    assert abs(c.probabilidad_evento(0.0, E_eq) - 0.05) < 1e-12
+    assert X.CONDICIONES["pc"] == ("completa", "alostatica_informacion", {"periodo_critico": "crianza"})
+    f = X.fabrica("pc", 0, {**X.diseno(), "theta": 0.7}, 3)
+    from bioelastic.mundo.agente import n_entrada as _n
+    assert f(_n(3), 7, G, np.random.default_rng(0)).periodo_critico == X.diseno()["crianza"]["pasos"]
+
+
+def test_reaprendizaje_y_mediana_km():
+    # 300 aciertos, cambio en t 301, 200 errores, después aciertos otra vez
+    serie = [(t, 1) for t in range(1, 301)] + [(t, 0) for t in range(301, 501)] + [(t, 1) for t in range(501, 1001)]
+    r = X.reaprendizaje(serie, [300], 1000, ventana=100, fraccion=0.9)
+    assert len(r) == 1 and r[0]["previo"] == 1.0 and r[0]["caida"] == 0.0
+    # la media de 100 vuelve a 0.9 cuando hay 90 aciertos después de los 200 errores
+    assert r[0]["predicciones"] == 290 and r[0]["pasos"] == 290
+    assert X.reaprendizaje(serie, [50], 1000, ventana=100) == []          # sin 100 previas
+    cens = X.reaprendizaje(serie, [300, 450], 1000, ventana=100, fraccion=0.9)
+    assert cens[0]["pasos"] is None and cens[0]["hasta"] == 450
+    assert X.mediana_km([10, 20, 30, 40], [True, True, True, True]) == 20.0
+    assert X.mediana_km([10, 20, 30, 40], [True, False, False, False]) is None
+    assert X.mediana_km([5, 10, 15], [False, True, True]) == 10.0          # S(10) = 1/2

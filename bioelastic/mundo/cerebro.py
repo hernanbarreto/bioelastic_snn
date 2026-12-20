@@ -34,7 +34,9 @@ Compuerta (el evento que habilita la plasticidad ocurre con probabilidad N):
                         aprender -> consolidado si err < theta y |err - err_l| < delta (error bajo y
                         estable); consolidado -> aprender si err > theta + delta o si
                         err - err_l > delta (error inesperado). Nace en «aprender»
-con hambre(E) = clip(2 (E_eq - E) / E_eq, 0, 1), la misma de senales.py.
+con hambre(E) = clip(2 (E_eq - E) / E_eq, 0, 1), la misma de senales.py. Con periodo_critico P > 0,
+cualquier compuerta queda abierta del todo (N = 1) en los primeros P pasos de la vida: el período
+crítico del desarrollo (Hensch 2005); después actúa sin cambios.
 
 Por defecto (README 6.2, necesidad 4): plasticidad completa y compuerta siempre. Con 272 semillas,
 alostatica_sorpresa gastó 33 % menos en aprender con la misma vida pero anticipó peor; por el
@@ -85,7 +87,7 @@ class CerebroTasas(AprendizTresFactores):
                  escala_rasgos: float = 1.0, p_azar: float = 0.0, tau: float = 1000.0,
                  kappa: float = 0.5, tau_balance: float = 100.0, tau_error: float = 100.0,
                  sentidos=None, eps_pred: float = 0.05, theta: float = 0.6, delta: float = 0.05,
-                 tau_lento: float = 1000.0):
+                 tau_lento: float = 1000.0, periodo_critico: int = 0):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -105,6 +107,7 @@ class CerebroTasas(AprendizTresFactores):
         self.a_lento = 1.0 / float(tau_lento)
         self.theta = float(theta)
         self.delta = float(delta)
+        self.periodo_critico = int(periodo_critico)
         self.resolucion = resolucion
         self.escala_rasgos = escala_rasgos
         self.eps_pred = eps_pred
@@ -142,7 +145,7 @@ class CerebroTasas(AprendizTresFactores):
 
     def probabilidad_evento(self, necesidad: float, E: float | None = None) -> float:
         c = self.compuerta
-        if c == "siempre":
+        if c == "siempre" or 0 < self.cuenta["pasos"] <= self.periodo_critico:
             return 1.0
         if c == "azar":
             return self.p_azar
