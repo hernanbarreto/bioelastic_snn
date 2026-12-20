@@ -1,0 +1,21 @@
+{
+ "vida_media": {
+  "e": 30000.0,
+  "e1": 4508.8,
+  "d": 4714.0
+ },
+ "anticipacion": {
+  "e": 0.9799538511874072,
+  "e1": 0.11355128387916798,
+  "d": 0.2678039350507294
+ },
+ "chequeos": {
+  "techo_vive": true,
+  "techo_anticipa": true,
+  "tabla1_falla_anticipacion": true,
+  "tabla1_falla_vida": true,
+  "reservorio_debajo_anticipacion": true,
+  "reservorio_debajo_vida": true
+ },
+ "valido": true
+}

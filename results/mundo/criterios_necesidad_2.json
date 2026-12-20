@@ -315,5 +315,45 @@
   "principal_sin_necesidad": "el cerebro queda sin la compuerta (aprende siempre) y la compuerta va al registro negativo",
   "sin_principal": "el cerebro se borra otra vez y va al registro negativo con la causa propuesta"
  },
- "presupuesto": "hasta 10 h de CPU; estimado: validez ~10 min por mundo candidato, medición ~6 condiciones x 33 semillas x ~12 s = ~40 min"
+ "presupuesto": "hasta 10 h de CPU; estimado: validez ~10 min por mundo candidato, medición ~6 condiciones x 33 semillas x ~12 s = ~40 min",
+ "diseno": {
+  "mundo": {
+   "capacidad": 0,
+   "fuentes": [
+    "real",
+    "real",
+    "ruido"
+   ],
+   "firmas": [
+    0,
+    3,
+    -1
+   ],
+   "por_spike": 1e-06,
+   "p_regen": 0.025,
+   "tasa_cambio": 0.0002,
+   "ciclo_orden2": 12,
+   "ciclo_max_orden1": 0.34
+  },
+  "crianza": {
+   "pasos": 4000,
+   "E_cria": 0.5,
+   "racion_max": 0.01
+  },
+  "horizonte": 30000,
+  "red": {
+   "T": 20
+  },
+  "ocultas": [
+   32,
+   32
+  ],
+  "por_clase": 4,
+  "p_azar": null
+ },
+ "mundo_fijado": {
+  "nombre": "W2",
+  "motivo": "W1 no cumple la validez: la tabla de un símbolo vive en media 20 830 pasos (3 de 5 llegan al horizonte), más de la mitad de lo que vive el techo (30 000), aunque anticipa 0.26: apuesta mucho (1 415 apuestas en la vida, 38 % acertadas) y con el pago 100 veces mayor que el costo de apostar le alcanza. W2 cumple los seis chequeos: techo 30 000 pasos y 0.98; tabla de un símbolo 4 509 pasos y 0.11; reservorio 4 714 pasos y 0.27. Archivos: results/mundo/necesidad_2/n2v_W1_* y n2v_W2_*",
+  "fecha": "2026-12-19"
+ }
 }
