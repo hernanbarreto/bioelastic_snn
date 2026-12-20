@@ -1,0 +1,480 @@
+{
+ "resumen": {
+  "sym": {
+   "acierto_final_media": 0.9546666666666667,
+   "min": 0.910625,
+   "max": 1.0,
+   "llegan_a_0.9": 10,
+   "spikes_por_inferencia": null
+  },
+  "sig05": {
+   "acierto_final_media": 0.7452291666666667,
+   "min": 0.6316666666666666,
+   "max": 0.8674999999999999,
+   "llegan_a_0.9": 1,
+   "spikes_por_inferencia": null
+  },
+  "fixed": {
+   "acierto_final_media": 0.6768541666666666,
+   "min": 0.573125,
+   "max": 0.793125,
+   "llegan_a_0.9": 0,
+   "spikes_por_inferencia": null
+  },
+  "S_T20_c4": {
+   "acierto_final_media": 0.3675833333333333,
+   "min": 0.3304166666666667,
+   "max": 0.4375,
+   "llegan_a_0.9": 0,
+   "spikes_por_inferencia": 249.56421666682564
+  },
+  "Sr_T20_c4": {
+   "acierto_final_media": 0.35822916666666665,
+   "min": 0.33499999999999996,
+   "max": 0.37479166666666663,
+   "llegan_a_0.9": 0,
+   "spikes_por_inferencia": 182.67586875015894
+  },
+  "S_T20_c16": {
+   "acierto_final_media": 0.3968541666666667,
+   "min": 0.3458333333333333,
+   "max": 0.47291666666666665,
+   "llegan_a_0.9": 0,
+   "spikes_por_inferencia": 380.1243895857493
+  },
+  "Sr_T20_c16": {
+   "acierto_final_media": 0.3836666666666667,
+   "min": 0.35854166666666665,
+   "max": 0.41666666666666663,
+   "llegan_a_0.9": 0,
+   "spikes_por_inferencia": 368.9866313156128
+  },
+  "S_T100_c4": {
+   "acierto_final_media": 0.8126041666666668,
+   "min": 0.7108333333333333,
+   "max": 0.9035416666666667,
+   "llegan_a_0.9": 1,
+   "spikes_por_inferencia": 683.731549989001
+  },
+  "Sr_T100_c4": {
+   "acierto_final_media": 0.5203958333333333,
+   "min": 0.4791666666666667,
+   "max": 0.6164583333333333,
+   "llegan_a_0.9": 0,
+   "spikes_por_inferencia": 607.919581237793
+  },
+  "S_T100_c16": {
+   "acierto_final_media": 0.8368958333333334,
+   "min": 0.745625,
+   "max": 0.92625,
+   "llegan_a_0.9": 2,
+   "spikes_por_inferencia": 1046.1797205851237
+  },
+  "Sr_T100_c16": {
+   "acierto_final_media": 0.5219375,
+   "min": 0.48062499999999997,
+   "max": 0.621875,
+   "llegan_a_0.9": 0,
+   "spikes_por_inferencia": 975.8184041156768
+  },
+  "S_T200_c4": {
+   "acierto_final_media": 0.9056041666666668,
+   "min": 0.7418750000000001,
+   "max": 0.9891666666666666,
+   "llegan_a_0.9": 7,
+   "spikes_por_inferencia": 1260.8309562494912
+  },
+  "Sr_T200_c4": {
+   "acierto_final_media": 0.5436458333333333,
+   "min": 0.5004166666666667,
+   "max": 0.6541666666666667,
+   "llegan_a_0.9": 0,
+   "spikes_por_inferencia": 1137.1484187535602
+  },
+  "S_T200_c16": {
+   "acierto_final_media": 0.9235,
+   "min": 0.7725,
+   "max": 0.9820833333333333,
+   "llegan_a_0.9": 8,
+   "spikes_por_inferencia": 1924.6610538475034
+  },
+  "Sr_T200_c16": {
+   "acierto_final_media": 0.5436666666666667,
+   "min": 0.5045833333333334,
+   "max": 0.6595833333333334,
+   "llegan_a_0.9": 0,
+   "spikes_por_inferencia": 1811.2961996648155
+  },
+  "S_T400_c4": {
+   "acierto_final_media": 0.9455625,
+   "min": 0.7704166666666666,
+   "max": 0.9958333333333333,
+   "llegan_a_0.9": 9,
+   "spikes_por_inferencia": 2423.625749190267
+  },
+  "Sr_T400_c4": {
+   "acierto_final_media": 0.5348124999999999,
+   "min": 0.43875,
+   "max": 0.666875,
+   "llegan_a_0.9": 0,
+   "spikes_por_inferencia": 2186.098531367493
+  },
+  "S_T400_c16": {
+   "acierto_final_media": 0.9470000000000001,
+   "min": 0.8354166666666667,
+   "max": 0.9941666666666666,
+   "llegan_a_0.9": 8,
+   "spikes_por_inferencia": 3694.9270877578733
+  },
+  "Sr_T400_c16": {
+   "acierto_final_media": 0.5383541666666666,
+   "min": 0.4477083333333334,
+   "max": 0.6704166666666667,
+   "llegan_a_0.9": 0,
+   "spikes_por_inferencia": 3456.875036642202
+  },
+  "Sp_T20_c4_a4": {
+   "acierto_final_media": 0.4407708333333333,
+   "min": 0.3770833333333333,
+   "max": 0.4920833333333333,
+   "llegan_a_0.9": 0,
+   "spikes_por_inferencia": 368.85172710903487
+  },
+  "Srp_T20_c4_a4": {
+   "acierto_final_media": 0.3734791666666667,
+   "min": 0.34020833333333333,
+   "max": 0.4075,
+   "llegan_a_0.9": 0,
+   "spikes_por_inferencia": 219.85180626206397
+  },
+  "Sp_T100_c4_a1": {
+   "acierto_final_media": 0.8948749999999999,
+   "min": 0.8347916666666667,
+   "max": 0.9504166666666667,
+   "llegan_a_0.9": 6,
+   "spikes_por_inferencia": 905.8900708422343
+  },
+  "Srp_T100_c4_a1": {
+   "acierto_final_media": 0.5343333333333333,
+   "min": 0.47583333333333333,
+   "max": 0.6458333333333333,
+   "llegan_a_0.9": 0,
+   "spikes_por_inferencia": 775.8421000055948
+  }
+ },
+ "costo_base_spikes_por_inferencia": 249.56421666682564,
+ "contra_reservorio": {
+  "sym-fixed": {
+   "media": 0.2778124999999999,
+   "ic95": [
+    0.22724878125659173,
+    0.32837621874340805
+   ]
+  },
+  "sig05-fixed": {
+   "media": 0.06837499999999996,
+   "ic95": [
+    0.01765010674679072,
+    0.11909989325320922
+   ]
+  },
+  "S_T20_c4-Sr_T20_c4": {
+   "media": 0.009354166666666691,
+   "ic95": [
+    -0.008094394006242431,
+    0.026802727339575814
+   ]
+  },
+  "Sr_T20_c4-fixed": {
+   "media": -0.31862500000000005,
+   "ic95": [
+    -0.36599672798077365,
+    -0.27125327201922644
+   ]
+  },
+  "S_T20_c16-Sr_T20_c16": {
+   "media": 0.013187500000000001,
+   "ic95": [
+    -0.003259457456344605,
+    0.029634457456344607
+   ]
+  },
+  "Sr_T20_c16-fixed": {
+   "media": -0.2931875,
+   "ic95": [
+    -0.33935258150676684,
+    -0.24702241849323314
+   ]
+  },
+  "S_T100_c4-Sr_T100_c4": {
+   "media": 0.29220833333333335,
+   "ic95": [
+    0.23756354703460522,
+    0.34685311963206145
+   ]
+  },
+  "Sr_T100_c4-fixed": {
+   "media": -0.15645833333333337,
+   "ic95": [
+    -0.20628069402929133,
+    -0.1066359726373754
+   ]
+  },
+  "S_T100_c16-Sr_T100_c16": {
+   "media": 0.31495833333333334,
+   "ic95": [
+    0.2496621401029614,
+    0.3802545265637053
+   ]
+  },
+  "Sr_T100_c16-fixed": {
+   "media": -0.15491666666666667,
+   "ic95": [
+    -0.20543712151419172,
+    -0.10439621181914163
+   ]
+  },
+  "S_T200_c4-Sr_T200_c4": {
+   "media": 0.3619583333333334,
+   "ic95": [
+    0.28731878447901,
+    0.43659788218765677
+   ]
+  },
+  "Sr_T200_c4-fixed": {
+   "media": -0.13320833333333335,
+   "ic95": [
+    -0.1880292380500782,
+    -0.07838742861658848
+   ]
+  },
+  "S_T200_c16-Sr_T200_c16": {
+   "media": 0.3798333333333333,
+   "ic95": [
+    0.30259806840982306,
+    0.45706859825684354
+   ]
+  },
+  "Sr_T200_c16-fixed": {
+   "media": -0.13318749999999996,
+   "ic95": [
+    -0.18786424477691308,
+    -0.07851075522308684
+   ]
+  },
+  "S_T400_c4-Sr_T400_c4": {
+   "media": 0.41075,
+   "ic95": [
+    0.3312425481024484,
+    0.4902574518975516
+   ]
+  },
+  "Sr_T400_c4-fixed": {
+   "media": -0.14204166666666668,
+   "ic95": [
+    -0.21257554225354702,
+    -0.07150779107978632
+   ]
+  },
+  "S_T400_c16-Sr_T400_c16": {
+   "media": 0.40864583333333326,
+   "ic95": [
+    0.3450311487243028,
+    0.47226051794236373
+   ]
+  },
+  "Sr_T400_c16-fixed": {
+   "media": -0.13849999999999998,
+   "ic95": [
+    -0.2079301410694898,
+    -0.06906985893051018
+   ]
+  },
+  "Sp_T20_c4_a4-Srp_T20_c4_a4": {
+   "media": 0.06729166666666667,
+   "ic95": [
+    0.04410144812965714,
+    0.0904818852036762
+   ]
+  },
+  "Srp_T20_c4_a4-fixed": {
+   "media": -0.30337500000000006,
+   "ic95": [
+    -0.3506887934655936,
+    -0.2560612065344065
+   ]
+  },
+  "Sp_T100_c4_a1-Srp_T100_c4_a1": {
+   "media": 0.36054166666666665,
+   "ic95": [
+    0.3069913184065879,
+    0.4140920149267454
+   ]
+  },
+  "Srp_T100_c4_a1-fixed": {
+   "media": -0.14252083333333337,
+   "ic95": [
+    -0.20709992447351633,
+    -0.07794174219315043
+   ]
+  }
+ },
+ "cumplen": {
+  "sym": {
+   "llega": true,
+   "sobre_reservorio": true,
+   "costo_relativo": null,
+   "costo_ok": true,
+   "todo": true
+  },
+  "sig05": {
+   "llega": false,
+   "sobre_reservorio": true,
+   "costo_relativo": null,
+   "costo_ok": true,
+   "todo": false
+  },
+  "S_T20_c4": {
+   "llega": false,
+   "sobre_reservorio": false,
+   "costo_relativo": 1.0,
+   "costo_ok": true,
+   "todo": false
+  },
+  "Sr_T20_c4": {
+   "llega": false,
+   "sobre_reservorio": false,
+   "costo_relativo": 0.7319794127137854,
+   "costo_ok": true,
+   "todo": false
+  },
+  "S_T20_c16": {
+   "llega": false,
+   "sobre_reservorio": false,
+   "costo_relativo": 1.5231526164394984,
+   "costo_ok": true,
+   "todo": false
+  },
+  "Sr_T20_c16": {
+   "llega": false,
+   "sobre_reservorio": false,
+   "costo_relativo": 1.4785237893628758,
+   "costo_ok": true,
+   "todo": false
+  },
+  "S_T100_c4": {
+   "llega": false,
+   "sobre_reservorio": true,
+   "costo_relativo": 2.7397018655995837,
+   "costo_ok": true,
+   "todo": false
+  },
+  "Sr_T100_c4": {
+   "llega": false,
+   "sobre_reservorio": false,
+   "costo_relativo": 2.435924466083936,
+   "costo_ok": true,
+   "todo": false
+  },
+  "S_T100_c16": {
+   "llega": false,
+   "sobre_reservorio": true,
+   "costo_relativo": 4.1920261428416214,
+   "costo_ok": false,
+   "todo": false
+  },
+  "Sr_T100_c16": {
+   "llega": false,
+   "sobre_reservorio": false,
+   "costo_relativo": 3.910089423670936,
+   "costo_ok": true,
+   "todo": false
+  },
+  "S_T200_c4": {
+   "llega": false,
+   "sobre_reservorio": true,
+   "costo_relativo": 5.052130361832808,
+   "costo_ok": false,
+   "todo": false
+  },
+  "Sr_T200_c4": {
+   "llega": false,
+   "sobre_reservorio": false,
+   "costo_relativo": 4.556536325364631,
+   "costo_ok": false,
+   "todo": false
+  },
+  "S_T200_c16": {
+   "llega": true,
+   "sobre_reservorio": true,
+   "costo_relativo": 7.712087412022586,
+   "costo_ok": false,
+   "todo": false
+  },
+  "Sr_T200_c16": {
+   "llega": false,
+   "sobre_reservorio": false,
+   "costo_relativo": 7.257836174818846,
+   "costo_ok": false,
+   "todo": false
+  },
+  "S_T400_c4": {
+   "llega": true,
+   "sobre_reservorio": true,
+   "costo_relativo": 9.711431316396881,
+   "costo_ok": false,
+   "todo": false
+  },
+  "Sr_T400_c4": {
+   "llega": false,
+   "sobre_reservorio": false,
+   "costo_relativo": 8.759663386702542,
+   "costo_ok": false,
+   "todo": false
+  },
+  "S_T400_c16": {
+   "llega": true,
+   "sobre_reservorio": true,
+   "costo_relativo": 14.80551634007167,
+   "costo_ok": false,
+   "todo": false
+  },
+  "Sr_T400_c16": {
+   "llega": false,
+   "sobre_reservorio": false,
+   "costo_relativo": 13.85164541139812,
+   "costo_ok": false,
+   "todo": false
+  },
+  "Sp_T20_c4_a4": {
+   "llega": false,
+   "sobre_reservorio": true,
+   "costo_relativo": 1.477983230269991,
+   "costo_ok": true,
+   "todo": false
+  },
+  "Srp_T20_c4_a4": {
+   "llega": false,
+   "sobre_reservorio": false,
+   "costo_relativo": 0.8809428258521995,
+   "costo_ok": true,
+   "todo": false
+  },
+  "Sp_T100_c4_a1": {
+   "llega": false,
+   "sobre_reservorio": true,
+   "costo_relativo": 3.6298876615457245,
+   "costo_ok": true,
+   "todo": false
+  },
+  "Srp_T100_c4_a1": {
+   "llega": false,
+   "sobre_reservorio": false,
+   "costo_relativo": 3.108787431017657,
+   "costo_ok": true,
+   "todo": false
+  }
+ },
+ "alguna_version_en_spikes_cumple": false,
+ "versiones_en_spikes_que_cumplen": []
+}
