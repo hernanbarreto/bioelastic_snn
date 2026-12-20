@@ -21,7 +21,10 @@ segunda, en un mundo que exige combinar el símbolo anterior con el actual, el c
 anticipar (0.29 contra 0.98 de una tabla de pares) y muere poco después del destete, igual que sus
 controles. Un banco fuera del mundo ubica la causa: con la misma entrada, el alineamiento de
 feedback y la retropropagación en tasas aprenden las combinaciones, y la regla de ráfagas no, ni en
-tasas ni en spikes.
+tasas ni en spikes. Con punto de trabajo simétrico y meseta sin recorte (H3c), la regla de ráfagas
+en tasas iguala al alineamiento de feedback. En spikes también aprende, pero solo con presentaciones
+largas, a un costo de 8 a 10 veces los spikes actuales: elegir entre spikes y tasas es una decisión
+de arquitectura pendiente.
 
 ### Estado del plan
 
@@ -35,7 +38,7 @@ al 2026-12-19:
 | 1. Neurona | **Cumplida** | Los 33 puntos de la superficie de sensibilidad cumplen etapa 2 y estabilidad, con cada parámetro entre ×0.5 y ×2 |
 | 2. Una capa | **Cumplida** | Una capa en spikes supera al reservorio del mismo tamaño en 10 de 10 semillas, con IC 95 % > 0: paridad de 4 bits +0.20, MNIST +3.9, Fashion +2.3, CIFAR gris local +4.2. Actividad estable (razón de tasas 0.99–1.014). La enseñanza es supervisada en la salida y viaja de forma local |
 | **3. Crédito entre capas** | **Cerrada en su forma supervisada** | En tasas, con conectividad local, fa cumple la profundidad (38.2 contra 35.7) y las ráfagas no (33.6). H3a y H3b fallaron: el error llega alineado con fa (coseno 0.94) pero recortado y asimétrico. H3c (pb 0.5, meseta sin recorte) cumple en tasas: 38.16 ± 0.38 con 3 capas contra 35.75 con 1, igual a fa. En spikes (CIFAR gris local, 10 000 × 10 × 1 vista, 5 semillas) falla: supera al reservorio de 3 capas (+3.29, IC 95 % [2.76, 3.82], 5 de 5), el crédito llega a la capa 1 (0.037, IC inferior 0.031) y cuesta 1.33× la base, pero la tasa de la capa 3 deriva 1.112 en una semilla. `plin` se borró. H3d (el default vigente, 10 000 × 10 × 2 vistas, 5 semillas) cumple los cuatro criterios de la etapa 3 (+5.95 sobre el reservorio de 3 capas, crédito 0.076 / 0.131 / 0.263, deriva 0.98–1.015) pero no la entrada a la etapa 4: 3 capas quedan 3.30 debajo de 1 capa (IC [−4.12, −2.48], 0 de 5). El ruido de conteo hacia adelante quedó descartado como causa. H-a, retroalimentación directa de la salida al apical de cada capa oculta, cumple y pasa al default: capa 3 +1.36 sobre el relevo (IC [0.28, 2.45], 5 de 5) y la capa 1 iguala a la red de 1 capa (+0.15, IC [−0.56, 0.86]). 3 capas siguen 1.94 debajo de 1 capa (0 de 5): la pérdida que queda está de la capa 2 a la 3. H-b, inhibición lateral anti-hebbiana contra el colapso de dimensión, falló en la calibración piloto: subir la dimensión siempre bajó la sonda de la capa 3, y la lateral se borró. El oráculo de diagnóstico, con la enseñanza oculta sin ruido de muestreo, no cerró la brecha en el flujo piloto, y a escala completa no discrimina. La búsqueda evolutiva de reglas locales en un sustituto de tasas eligió una regla con ráfaga, apical directo, hebbiano negativo con umbral y LTD (3 capas − 1 capa +0.74 en el sustituto). En spikes no se trasladó: la traducción tal cual rompe la red, y la única versión estable en las semillas piloto, con la SST regulando la señal de la regla, deja la capa 3 13.28 debajo del default (IC [−15.38, −11.19], 0 de 5) y 3 capas 12.39 debajo de 1 capa. Las ablaciones muestran que lo que rompe es el par hebbiano negativo y LTD. La regla se borró. Con la entrada a la etapa 4 sin cumplir, la etapa queda cerrada en su forma supervisada |
-| **4. Anticipar por necesidad** | **En curso** | Las capas aprenden a anticipar su entrada siguiente, sin etiquetas, y la consolidación la gobierna un tercer factor de necesidad. Necesidad 1 (mundo sin memoria explícita, 10 semillas): el cerebro con compuerta vive más que la misma red sin plasticidad (+8 673 pasos, IC 95 % [2 804, 14 543], 9 de 10) pero no se separa del reservorio del mismo tamaño (+5 499, IC [−2 298, 13 296], 6 de 10): el criterio principal no se cumple y el cerebro se borró. La compuerta cumple su hipótesis: la misma vida que aprender siempre (+3 776, IC [−3 884, 11 437]) con 70 % menos energía de aprender (IC de la diferencia por paso [−2.55, −1.92] × 10⁻⁴, 10 de 10). La referencia con tabla vive el horizonte completo en 10 de 10. Necesidad 2 (reglas de orden 2 de ciclo 12 que cambian, mundo validado en pilotos; 33 semillas por potencia): el cerebro anticipa 0.29 (sin plasticidad 0.25, reservorio 0.28, tabla de pares 0.98) y vive 4 780 pasos, lo mismo que sus controles (a − c −31, IC [−209, 146]; a − d −332, IC [−648, −16]): no cumple y se borró otra vez. Causa, medida en el banco de conjunciones fuera del mundo con la misma entrada (que ya traía el símbolo anterior junto al actual): fa en tasas llega a 0.955 y bp a 1.00 (10 de 10 en menos de 2 000 presentaciones por contexto), la regla de ráfagas en tasas a 0.715, igual a su reservorio (0.677), y la red en spikes a 0.37, igual a su reservorio (0.36). El límite es el transporte del error por la ráfaga y, encima, la implementación en spikes; no la memoria ni el crédito con feedback fijo |
+| **4. Anticipar por necesidad** | **En curso** | Las capas aprenden a anticipar su entrada siguiente, sin etiquetas, y la consolidación la gobierna un tercer factor de necesidad. Necesidad 1 (mundo sin memoria explícita, 10 semillas): el cerebro con compuerta vive más que la misma red sin plasticidad (+8 673 pasos, IC 95 % [2 804, 14 543], 9 de 10) pero no se separa del reservorio del mismo tamaño (+5 499, IC [−2 298, 13 296], 6 de 10): el criterio principal no se cumple y el cerebro se borró. La compuerta cumple su hipótesis: la misma vida que aprender siempre (+3 776, IC [−3 884, 11 437]) con 70 % menos energía de aprender (IC de la diferencia por paso [−2.55, −1.92] × 10⁻⁴, 10 de 10). La referencia con tabla vive el horizonte completo en 10 de 10. Necesidad 2 (reglas de orden 2 de ciclo 12 que cambian, mundo validado en pilotos; 33 semillas por potencia): el cerebro anticipa 0.29 (sin plasticidad 0.25, reservorio 0.28, tabla de pares 0.98) y vive 4 780 pasos, lo mismo que sus controles (a − c −31, IC [−209, 146]; a − d −332, IC [−648, −16]): no cumple y se borró otra vez. Causa, medida en el banco de conjunciones fuera del mundo con la misma entrada (que ya traía el símbolo anterior junto al actual): fa en tasas llega a 0.955 y bp a 1.00 (10 de 10 en menos de 2 000 presentaciones por contexto), la regla de ráfagas en tasas a 0.715, igual a su reservorio (0.677), y la red en spikes a 0.37, igual a su reservorio (0.36). El límite es el transporte del error por la ráfaga y, encima, la implementación en spikes; no la memoria ni el crédito con feedback fijo. Ronda 2 del banco: con punto simétrico y meseta sin recorte (H3c), la ráfaga en tasas llega a 0.955 (10 de 10). En spikes ninguna versión cumple la compuerta preinscrita: la más cercana, pb 0.5 con T 100, llega a 0.895 (6 de 10) con 3.6 veces los spikes; con 8 de 10 o más hacen falta 7.7 a 9.7 veces. La decisión entre spikes y tasas queda para el responsable del proyecto |
 | 5. Memoria y aprendizaje continuo | Bloqueada | El sueño probado en la línea de base no superó ningún criterio y se borró; sus piezas quedan en `bioelastic/sueno.py` |
 | 6. Regulación y acción | Bloqueada | — |
 | 7. Vida autónoma | Bloqueada por la etapa 4 | El mundo digital es la única evaluación. Construido con un aprendiz mínimo (fases 1 a 3); fase 4b en pausa en la época 123 de `f4b_tasa0_s1`. Referencia para el criterio de salida: el aprendiz mínimo con la tabla del modelo del mundo vive 30 000 de 30 000 pasos en 10 de 10 semillas en el mundo de necesidad 1 |
@@ -69,8 +72,13 @@ al 2026-12-19:
    - en spikes, separar el ruido de conteo de la enseñanza del de la entrada, con más tiempo de
      presentación y ensambles en la salida.
 
-   Si alguna cumple, se vuelve al mundo W2 con las 33 semillas y los criterios de necesidad 2 sin
-   cambios.
+   Hecho en la ronda 2 del banco ([6.4](#64-mundo-digital)). En tasas, H3c cumple (0.955, 10 de
+   10). En spikes ninguna versión cumple la compuerta: llegar a 0.9 en 8 de 10 semillas cuesta 7.7
+   a 9.7 veces los spikes por inferencia actuales, y la versión más cercana dentro de 4 veces (pb
+   0.5, T 100) llega a 0.895 en 6 de 10. Por la regla fijada, la red en spikes no se sigue
+   ajustando. El sustrato, spikes o tasas, es una decisión de arquitectura pendiente; el informe
+   comparativo está en 6.4. La vuelta al mundo W2, con las 33 semillas y los criterios de
+   necesidad 2, espera esa decisión.
 
 
 Todo lo que figura abajo está medido con los scripts de `experiments/`, y los archivos de cada
@@ -2005,6 +2013,56 @@ queda en 751393a.
     ([Mongillo, Barak y Tsodyks 2008](https://doi.org/10.1126/science.1150769)), la actividad
     persistente recurrente y conservar el estado entre presentaciones no se implementaron: la
     observación ya traía el símbolo anterior.
+- **Banco de conjunciones, ronda 2: ¿se arregla?** Criterios en
+  `results/mundo/banco_conjunciones/criterios_ronda2.json`.
+  - **Diseño.** Se usaron los mismos datos y la misma medida que en la ronda 1, más los spikes por
+    inferencia, que son el costo de una presentación sin plasticidad. Las tasas de aprendizaje se
+    eligieron en las semillas piloto 100 y 101, antes de cada fase; la medición usa las semillas
+    0 a 9.
+  - **Compuerta.** Una versión en spikes cumple si llega a 0.9 en 8 de 10 semillas, supera a su
+    reservorio en las mismas condiciones con IC 95 % > 0 y cuesta como máximo 4 veces los spikes
+    por inferencia de la red actual (250).
+
+  | Aprendiz | Acierto final (mín.–máx.) | Llegan a 0.9 | Spikes por inferencia (veces la base) | Contra su reservorio (IC 95 %) |
+  |---|---|---|---|---|
+  | H3c en tasas (pb 0.5, meseta sin recorte) | 0.955 (0.91–1.00) | 10 de 10 | — | +0.278 [0.227, 0.328] |
+  | Ráfaga en tasas con pb 0.5 (sigmoide) | 0.745 (0.63–0.87) | 1 de 10 | — | +0.068 [0.018, 0.119] |
+  | Spikes, T 20, 4 por clase (la red actual) | 0.37 (0.33–0.44) | 0 de 10 | 250 (1.0) | +0.009 [−0.008, 0.027] |
+  | Spikes, T 20, 16 por clase | 0.40 (0.35–0.47) | 0 de 10 | 380 (1.5) | +0.013 [−0.003, 0.030] |
+  | Spikes, T 100, 4 por clase | 0.81 (0.71–0.90) | 1 de 10 | 684 (2.7) | +0.292 [0.238, 0.347] |
+  | Spikes, T 100, 16 por clase | 0.84 (0.75–0.93) | 2 de 10 | 1 046 (4.2) | +0.315 [0.250, 0.380] |
+  | Spikes, T 200, 4 por clase | 0.91 (0.74–0.99) | 7 de 10 | 1 261 (5.1) | +0.362 [0.287, 0.437] |
+  | Spikes, T 200, 16 por clase | 0.92 (0.77–0.98) | 8 de 10 | 1 925 (7.7) | +0.380 [0.303, 0.457] |
+  | Spikes, T 400, 4 por clase | 0.95 (0.77–1.00) | 9 de 10 | 2 424 (9.7) | +0.411 [0.331, 0.490] |
+  | Spikes, T 400, 16 por clase | 0.95 (0.84–0.99) | 8 de 10 | 3 695 (14.8) | +0.409 [0.345, 0.472] |
+  | Spikes, pb 0.5 y alpha 4, T 20 | 0.44 (0.38–0.49) | 0 de 10 | 369 (1.5) | +0.067 [0.044, 0.090] |
+  | Spikes, pb 0.5 y alpha 1, T 100 | 0.895 (0.83–0.95) | 6 de 10 | 906 (3.6) | +0.361 [0.307, 0.414] |
+
+  - **Reservorios.** El reservorio en spikes queda entre 0.36 y 0.54 en todas las condiciones, de
+    0.13 a 0.32 debajo del reservorio en tasas (0.68).
+  - **Veredicto, con la compuerta fijada.** En tasas, H3c cumple: la regla de ráfagas con punto de
+    trabajo simétrico y meseta sin recorte iguala al alineamiento de feedback, como en la etapa 3.
+    En spikes, ninguna versión cumple las tres condiciones. Llegan a 0.9 en 8 de 10 o más T 200
+    con 16 por clase y T 400, a 7.7–14.8 veces el costo. Dentro de 4 veces, la más cercana es pb
+    0.5 con T 100: 0.895 en 6 de 10. La causa de la ronda 1 queda confirmada: es el ruido de
+    conteo, porque con más spikes por presentación la misma regla aprende.
+
+**Informe comparativo: spikes contra tasas** (con los datos del banco; la decisión de sustrato
+queda pendiente, como estaba fijado).
+
+| | Tasas (valor esperado de la ráfaga, H3c) | Spikes (núcleo Rust) |
+|---|---|---|
+| Acierto en las conjunciones de W2 | 0.955; 10 de 10 llegan a 0.9 en unas 200 presentaciones por contexto | 0.37 con el costo actual. 0.9 en 8 de 10 recién con T 200 y 16 por clase o con T 400 |
+| Costo por inferencia | No se cuenta spike a spike. Una tasa equivale al número esperado de spikes, y su precisión pide muchos | 250 spikes por inferencia hoy. Llegar a 0.9 en 8 de 10 cuesta 1 925 a 2 424 (7.7 a 9.7 veces). El mejor dentro de 4 veces cuesta 906 y queda en 0.895 |
+| Cómputo en la máquina | Un producto de matrices por capa, ~3 s para 48 000 presentaciones | ~4 s con T 20 y ~45 s con T 400 para lo mismo |
+| Qué se conserva | La regla de ráfagas como valor esperado, el apical, la enseñanza local, la retroalimentación directa, la compuerta de necesidad y el costo de aprender | Todo lo anterior, más los eventos discretos, la ráfaga como multiplexado de la información y la enseñanza, el período refractario, la plasticidad de corto plazo y el cobro literal por spike |
+| Qué se pierde | El ruido de muestreo de los spikes, la cuenta de energía por evento (habría que cobrar la tasa esperada por el tiempo), el tiempo de cada spike y la dinámica que necesita la memoria de trabajo silenciosa | La precisión: el ruido de conteo con presentaciones cortas impide aprender combinaciones y baja hasta la lectura de un reservorio a la mitad. Compensarlo cuesta energía que el mundo cobra |
+
+La evidencia sostiene tres caminos. El primero es pasar la etapa 4 a tasas, con H3c, y cobrar la
+energía por el número esperado de spikes. El segundo es seguir en spikes con presentaciones de 200
+a 400 ms, aceptando de 8 a 10 veces el gasto de percibir, con un mundo que lo pague. El tercero es
+seguir en spikes con pb 0.5 y T 100 (0.895, 3.6 veces) y buscar el resto de la precisión. La
+compuerta preinscrita cerró el ajuste de la red en spikes en este paso.
 
 ### 6.5 Sueño
 
@@ -2174,6 +2232,7 @@ Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de
 | 2026-12-11 | Dendritas | Barrido de constantes en Fashion (eta ×0.5 y ×2, alpha 0.5 y 2, T 200), 1 contra 3 capas. **Desvío del protocolo preinscrito:** se corrió solo la semilla 0 en lugar de 0 a 2, porque Fashion con una pasada no discrimina profundidad ni con bp | En las 6 configuraciones, 3 capas quedan debajo de 1 capa: sonda de arriba de 3 capas contra 1 capa entre −0.3 (alpha 2: 80.8 contra 81.1) y −3.5 (eta ×2: 74.4 contra 77.9). Ninguna alcanza al reservorio de una capa de 900 (81.5) | La falla no depende del punto elegido. El crédito de la oculta más baja queda debajo de 0.008 en todas |
 | 2026-12-19 | Mundo | Etapa 4, necesidad 2: el cerebro de necesidad 1 en un mundo de reglas de orden 2 (ciclos de 12 que cambian), validado en pilotos; 33 semillas por potencia | Ningún cerebro con la red aprende: anticipación 0.29 (a), 0.30 (b), 0.25 (c), 0.28 (d), contra 0.98 de la tabla de pares. Todos mueren poco después del destete (vida media 4 780 a 5 112 de 30 000). a − c −31 pasos (IC [−209, 146]); a − d −332 (IC [−648, −16]). El criterio principal no se cumple; el cerebro se borró otra vez (queda en 751393a); el mundo de orden 2 queda | Causa corregida por el banco de conjunciones. No es la memoria: la entrada traía el símbolo anterior junto al actual. Tampoco es formar combinaciones con crédito local: fa en tasas, con el mismo feedback fijo, lo hace en ~200 presentaciones por contexto. Es el transporte del error por la ráfaga: en tasas, la regla no se separa de su reservorio, y en spikes, además, el ruido de conteo baja hasta el reservorio a la mitad. La causa registrada primero (que una proyección fija del error no forma unidades selectivas) era incorrecta: fa usa esa proyección y aprende |
 | 2026-12-19 | Dendritas | Banco de conjunciones de orden 2, fuera del mundo: los ciclos de W2 como datos fijos, la entrada del cerebro con el símbolo anterior y el actual, ocultas 32 y 32, semillas 0 a 9 | La red en spikes (oráculo de memoria) llega a 0.37 y su reservorio a 0.36 (0 de 10 a 0.9). La regla de ráfagas en tasas llega a 0.72 (1 de 10), sin separarse de su reservorio (0.68; +0.038, IC [−0.021, 0.098]). fa (0.96) y bp (1.00) cumplen en 10 de 10 | El error transportado por la ráfaga alrededor de pb 0.3 no alcanza para formar combinaciones donde fa sí. En spikes se suma el ruido de conteo, que afecta también a la lectura |
+| 2026-12-19 | Dendritas | Banco de conjunciones, ronda 2: H3c y pb 0.5 en tasas; en spikes, T 20 a 400, 4 o 16 neuronas por clase y pb 0.5, cada uno contra su reservorio; compuerta preinscrita: 0.9 en 8 de 10, sobre el reservorio con IC 95 % > 0 y a lo sumo 4 veces los spikes por inferencia actuales | En tasas, H3c cumple (0.955, 10 de 10). En spikes, ninguna versión cumple la compuerta. La más cercana dentro del costo, pb 0.5 con T 100, llega a 0.895 (6 de 10) con 3.6 veces los spikes. Con 8 de 10 o más hacen falta T 200 y 16 por clase (7.7 veces) o T 400 (9.7 veces) | El ruido de conteo de las presentaciones cortas: la misma regla aprende cuando cada presentación tiene más spikes. La precisión en spikes cuesta energía. La red en spikes no se sigue ajustando, y la elección entre spikes y tasas queda como decisión de arquitectura |
 | 2026-12-19 | Mundo | Necesidad 2, validez del mundo: candidato W1 (ciclos de 8, orden 1 ≤ 0.5), semillas piloto 100 a 104 | No cumple: la tabla de un símbolo anticipa 0.26 pero vive 20 830 pasos de media (3 de 5 llegan al horizonte), más de la mitad que el techo | Apuesta mucho (1 415 apuestas, 38 % acertadas) y el pago de un acierto es 100 veces el costo de apostar. Se pasó a W2, como estaba preinscrito |
 | 2026-12-19 | Mundo | Etapa 4, necesidad 1: cerebro de dos compartimentos que anticipa el próximo símbolo con la consolidación gobernada por la necesidad (N = hambre), contra la misma red sin plasticidad y el reservorio con la misma compuerta; mundo sin memoria explícita, 10 semillas | Gana a la red sin plasticidad (+8 673 pasos, IC 95 % [2 804, 14 543], 9 de 10) y no al reservorio (+5 499, IC [−2 298, 13 296], 6 de 10): el criterio principal no se cumple. El cerebro (`cerebro.py`), sus agregados al agente y el experimento se borraron; quedan en e0155a0 | Las ocultas plásticas anticipan mejor que las fijas (0.59 contra 0.46), pero el desvío de la vida entre semillas es del orden del efecto; con ese desvío harían falta unas 30 semillas. La tarea (dos fuentes con ciclos cortos) la resuelve en parte una proyección al azar. La hipótesis de la necesidad sí se cumple (70 % menos energía de aprender, sin vida menor) |
 | 2026-12-19 | Mundo | Necesidad 1, secundaria: la compuerta importa por el momento, no solo por la cantidad, contra (f), el mismo aprendizaje al azar con la tasa media de (a) | No se muestra: a − f +2 940 pasos, IC [−6 550, 12 431], 6 de 10 | (f) queda entre (a) y (b) en vida y en energía de aprender: con 10 semillas no se separa el efecto del momento del de la cantidad |
@@ -2232,9 +2291,9 @@ Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de
 - **Etapa 4, anticipar por necesidad.** Necesidad 1 terminó con el criterio principal sin cumplir
   y la hipótesis de la necesidad cumplida; necesidad 2, en un mundo de orden 2, sin que ningún
   cerebro con la red aprenda a anticipar ([6.4](#64-mundo-digital)). El banco de conjunciones
-  ubicó la causa en el transporte del error por la ráfaga y en la implementación en spikes. Siguen,
-  en el banco, las variantes de la ráfaga que igualaron a fa en tasas en la etapa 3 y la
-  separación del ruido de conteo de la enseñanza y de la entrada.
+  ubicó la causa en el transporte del error por la ráfaga y en la implementación en spikes. En la
+  ronda 2, H3c cumple en tasas y ninguna versión en spikes cumple la compuerta de costo. La
+  elección entre spikes y tasas está pendiente; la vuelta al mundo W2 espera esa decisión.
 - **Mundo digital, fase 4b** (`agent/mundo`), en pausa. Fase 4b del mundo en pausa en la época
   123 de `f4b_tasa0_s1`; la semilla 0 está completa; se retoma con `experiments/lanzar_fase4b.sh`
   (caché reanudable) cuando las etapas previas del plan se cumplan. Diseño preinscrito y enmienda
