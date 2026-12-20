@@ -31,6 +31,12 @@ principio de prioridad, el cerebro aprende siempre por defecto
 grande: aprendiendo siempre, el cerebro anticipa 0.65 y vive 17 312 pasos de media, contra 0.98 y
 30 000 de una tabla que conoce la estructura del mundo.
 
+Contra el estado del arte externo, en tres bancos públicos de aprendizaje continuo de una pasada
+(MNIST permutado con los protocolos de A-GEM y de HLOP, y MNIST dividido por clases con el de
+MIR), la red queda al nivel del aprendizaje sin protección y lejos de los métodos con
+consolidación o memoria: 70.3 % contra 95.15 % de HLOP en el permutado de 10 tareas
+([9.1](#91-comparación-externa)).
+
 La primera generación, `Cortex` con el `Thinker`, queda como vara de comparación
 ([4.5](#45-línea-de-base-cortex-y-thinker)).
 
@@ -50,6 +56,7 @@ Una etapa empieza solo cuando la anterior cumple su criterio de salida, preinscr
 | 6. Regulación y acción | Bloqueada | Espera la etapa 5 |
 | 7. Vida autónoma | Bloqueada | Espera la etapa 4. Referencia: el aprendiz mínimo con tabla vive 30 000 de 30 000 pasos |
 | 8. Evolución de la arquitectura | Bloqueada | La regla evolutiva de la etapa 3 no se trasladó a spikes ([6.1.5](#615-etapa-3-crédito-entre-capas)) |
+| Meta transversal: comparación externa | **Ronda 1 medida** | Meta: superar la mejor cifra publicada en bancos públicos de aprendizaje continuo de una pasada. Hoy la red queda al nivel de SGD sin protección: 46.9 % en MNIST permutado de A-GEM (mejor publicada 93.5 %), 70.3 % en el de HLOP (95.15 %) y 19.0 % en MNIST dividido de MIR (87.6 %) ([9.1](#91-comparación-externa)) |
 
 ### Lo que sigue
 
@@ -68,7 +75,11 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    En el mundo: dos capas ocultas contra una con el mismo número de neuronas.
 3. **Distancia con el techo.** Antes de agregar mecanismos, medir la anticipación después de cada
    cambio de reglas del mundo, para separar la velocidad de reaprendizaje de la capacidad.
-4. **Comparación externa** ([9.1](#91-comparación-externa)), en curso.
+4. **Olvido y velocidad, medidos contra el estado del arte.** En la comparación externa
+   ([9.1](#91-comparación-externa)), la red queda al nivel de SGD sin protección en tres bancos
+   públicos de una pasada, 20 a 40 puntos debajo de EWC y SI y 25 debajo de HLOP. La brecha
+   mayor es el olvido; la hipótesis a preinscribir es una consolidación de tipo SI con información
+   local, medida en los mismos bancos. Después, la velocidad en una pasada.
 
 Todo lo que figura abajo está medido con los scripts de `experiments/`, y los archivos de cada
 corrida están en `results/`. El documento separa lo **medido** de lo que sigue siendo
@@ -2593,6 +2604,7 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 
 | Fecha | Componente | Qué se probó | Qué pasó | Causa |
 |---|---|---|---|---|
+| 2026-12-20 | Comparación externa | Ronda 1: la red del cerebro por defecto (H3c, aprendiendo siempre) en tres bancos públicos de aprendizaje continuo de una pasada (MNIST permutado con los protocolos de A-GEM y HLOP, MNIST dividido por clases con el de MIR), 10 semillas, contra fa, DFA, bp, reservorio, SGD, EWC y SI reimplementados y las cifras publicadas | Al nivel de SGD sin protección: 46.9, 70.3 y 19.0 %. Debajo de EWC y SI locales por 20 a 40 puntos, de HLOP por 24.9 y de ER-MIR por 68.6. Acierto en línea 22 a 26 puntos debajo de SGD; en el permutado de HLOP no llega a 0.9 dentro de ninguna tarea | La red no tiene consolidación ni repaso, y su crédito es el de fa: en estos bancos la meseta no recorta y H3c da el mismo cambio que fa. En la misma red, el paso de bp a fa explica 13 a 23 puntos del acierto en línea |
 | 2026-12-20 | Mundo | Etapa 4, necesidad 5: compuerta g3 (necesidad de energía alostática o de información con histéresis: nace en «aprender», consolida con el error bajo y estable, reabre ante el error inesperado), θ 0.7 calibrado en 20 semillas piloto, 272 semillas nuevas (338 a 609) contra aprender siempre | Cumplen los criterios 1, 2 y 4. El 3 no: 36 % menos de energía de aprender con vida no inferior, pero anticipa 0.029 menos (IC [−0.045, −0.014]). Por tercio de vida: −0.066, −0.014 y 0.000 | θ 0.7 queda apenas debajo del error inicial (0.75): g3 pasa el 19 % de los pasos en «aprender» y cierra durante la crianza. Con 20 semillas piloto, el error estándar de la anticipación (~0.03) no permitía ver la pérdida. Igual que en necesidad 4, cerrar al principio de la vida cuesta y cerrar después no |
 | 2026-12-20 | Mundo | Compuerta g2 como default: entró en necesidad 3 con 33 semillas, por «no peor» contra aprender siempre (anticipación −0.025, IC [−0.070, 0.021]); necesidad 4 la confirmó con 272 semillas nuevas y no inferioridad con margen | Con 272 semillas, la anticipación queda debajo de la de aprender siempre (−0.020, IC [−0.036, −0.005]) y pasa el margen de 0.03. La compuerta sale del default, que vuelve a ser aprender siempre | Es el resultado que el método debe dar. Con 33 semillas, el IC de la anticipación (±0.045) no podía separar una pérdida de 0.02 del empate; con la potencia preinscrita (±0.015), sí. «No peor» era ausencia de evidencia. La confirmación con potencia la convirtió en evidencia de una pérdida chica y real |
 | 2026-12-20 | Mundo | Etapa 4, necesidad 4: prueba de salida con los 4 criterios de 2.5 y el cerebro por defecto (g2), 272 semillas nuevas (66 a 337) por potencia, no inferioridad con margen | Cumplen los criterios 1 (g2 − d_g2 +5 444 pasos, IC [4 236, 6 652]), 2 y 4 (270 de 272 vidas estables). El 3 no: g2 gasta 33 % menos en aprender y vive lo mismo que b (+13, IC [−1 292, 1 319]), pero anticipa peor (−0.020, IC [−0.036, −0.005]; margen 0.03). La etapa 4 no queda cumplida | Medido después del veredicto: en el último tercio de la vida anticipan igual (−0.001, IC [−0.025, 0.023]); la compuerta frena el aprendizaje temprano. Con 272 semillas, g2 tampoco cumple la regla de entrada de necesidad 3 (anticipación no peor que aprender siempre) |
@@ -2721,7 +2733,10 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
   plasticidad y 0.006 en el reservorio. El máximo es 0.30 en g2 y 0.36 en aprender siempre. Pasa
   el criterio de estabilidad (≤ 0.25 en el 95 % de las vidas), pero en vidas más largas sería
   pérdida de capacidad ([6.2.7](#627-necesidad-4-prueba-de-salida-de-la-etapa-4)).
-- **Comparación externa** ([9.1](#91-comparación-externa), rama `agent/externo`), en curso.
+- **Comparación externa** ([9.1](#91-comparación-externa)), ronda 1 medida: en MNIST permutado
+  y dividido de una pasada, la red queda al nivel de SGD sin protección. Las brechas medidas son,
+  en este orden, el olvido, la velocidad en una pasada y, en el dividido por clases, la falta de
+  repaso.
 - **En pausa:**
   - Mundo digital, fase 4b (`agent/mundo`): evolución de genomas, en la época 123 de
     `f4b_tasa0_s1`; la semilla 0 está completa. Se retoma con `experiments/lanzar_fase4b.sh`
@@ -2883,8 +2898,211 @@ de comparación. Lo que estaba abierto en ella queda como registro, sin trabajo 
 
 ### 9.1 Comparación externa
 
-En curso (rama `agent/externo`): comparación del cerebro vigente con el estado del arte externo en
-aprendizaje online bioinspirado.
+Criterios en `results/externo/criterios_comparacion_1.json`, preinscritos antes de calibrar
+(d012577), con una enmienda antes de medir: la regla del borde de la grilla (fa5ee50).
+Hiperparámetros fijados en las semillas piloto antes de medir (d7f047b). Banco en
+`experiments/exp_externo.py`, tests en `tests/test_externo.py` y resumen en
+`results/externo/resumen_1.json`. Es una medición: la red no cambió. Metadato: 2026-12-20.
+
+**Qué se compara.** La red del proyecto en su mejor configuración vigente (`h3c`) es la red del
+cerebro por defecto ([4.1](#41-arquitectura-vigente-el-cerebro-en-tasas)): tasas de dos
+compartimentos con la regla de ráfagas H3c, enseñanza local en el apical de salida y
+retroalimentación fija al azar capa por capa. Un test verifica que con lote 1 es paso a paso la red
+de `CerebroTasas`. La plasticidad está siempre encendida, como en el cerebro por defecto, y la
+etiqueta es la enseñanza del apical de salida. No tiene cabeza por tarea, ni memoria de ejemplos, ni aviso de cambio de tarea. Se compara:
+
+- contra reimplementaciones locales del mismo tamaño y en las mismas condiciones:
+  - en la misma red en tasas: fa, DFA, bp online y el reservorio, la misma red con las ocultas
+    fijas;
+  - el perceptrón ReLU con softmax de las publicaciones (`van`), y dos consolidaciones sinápticas
+    sobre él, EWC e inteligencia sináptica (SI);
+- contra las cifras publicadas de cada protocolo.
+
+**Bancos.** Tres protocolos publicados de una sola pasada: cada imagen de entrenamiento se ve una
+vez, sin reentrenar, y el olvido se mide en el test de cada tarea. Las tasas de aprendizaje se
+eligieron en las semillas piloto 100 y 101 y la medición usa las semillas 0 a 9.
+
+| Banco | Protocolo | Fuente |
+|---|---|---|
+| `pmnist_agem`: MNIST permutado | 20 permutaciones: 3 para calibrar y 17 medidas; 60 000 imágenes por tarea; lotes de 10; red 784-256-256-10 con cabeza única | [Chaudhry et al. 2019](https://arxiv.org/abs/1812.00420), tabla 4 (5 corridas) |
+| `pmnist_hlop`: MNIST permutado | 10 permutaciones; 60 000 imágenes por tarea; lotes de 64; red 784-800-800-10 con cabeza única | [Xiao et al. 2024](https://arxiv.org/abs/2402.11984), tabla 2 (una semilla) |
+| `smnist_mir`: MNIST dividido por clases | 5 tareas de 2 dígitos; 1 000 imágenes por tarea; lotes de 10; red 784-400-400-10 con cabeza única de 10 clases | [Aljundi et al. 2019](https://arxiv.org/abs/1908.04742), tabla 1 |
+
+Medidas:
+
+- **A:** acierto medio de test al final, sobre las tareas medidas.
+- **Olvido F:** el de A-GEM, la caída media desde el mejor acierto de cada tarea.
+- **A justo después de aprender:** el acierto de cada tarea al terminar de aprenderla; mide lo que
+  entra en una pasada, sin el olvido.
+- **Acierto en línea:** imágenes bien clasificadas antes de aprender de ellas, sobre todo el flujo.
+- **Muestras hasta 0.9:** por tarea, imágenes hasta la primera ventana de acierto en línea ≥ 0.9
+  (ventanas de 1 000 en los permutados y de 100 en el dividido). Si no llega, cuenta una ventana
+  después del final de la tarea.
+- **Spikes esperados por inferencia:** el conteo de 4.1, solo en las redes en tasas.
+**Validación del banco.** El perceptrón ReLU sin protección reproduce las cifras publicadas del
+mismo modelo: 50.7 % contra 47.9 % de VAN en `pmnist_agem` (LCA₁₀ 0.248 contra 0.26) y 15.6 %
+contra 19.0 % de fine-tuning en `smnist_mir`. Las dos diferencias quedan dentro de la tolerancia
+preinscrita de 5 puntos. En `pmnist_hlop`, las filas publicadas son redes de spikes entrenadas
+con DSR, así que no se exige reproducción: van da 84.6 % contra 70.61 % del Baseline.
+
+**MNIST permutado, protocolo de A-GEM** (17 tareas medidas; IC 95 % sobre 10 semillas).
+
+| Aprendiz | A, % (IC 95 %) | Olvido F | A justo después de aprender, % | Acierto en línea, % | Muestras hasta 0.9 | Spikes esperados por inferencia |
+|---|---|---|---|---|---|---|
+| **h3c, red del proyecto** | **46.9** [43.7, 50.2] | 0.37 | 81.8 | 68.1 | 50 429 | 5 201 |
+| h3c, muestra por muestra | 46.6 [43.9, 49.3] | 0.37 | 81.7 | 68.7 | 49 847 | 5 197 |
+| fa | 46.8 [43.5, 50.1] | 0.37 | 81.8 | 68.2 | 50 394 | 5 201 |
+| DFA | 43.2 [39.8, 46.6] | 0.18 | 59.8 | 50.1 | 53 629 | 4 100 |
+| bp en la misma red en tasas | 53.4 [51.7, 55.0] | 0.45 | 95.4 | 91.2 | 10 312 | 1 155 |
+| Reservorio | 31.3 [30.2, 32.5] | 0.41 | 70.0 | 50.6 | 61 000 | 2 145 |
+| van: ReLU con SGD | 50.7 [49.3, 52.2] | 0.48 | 96.3 | 93.7 | 5 900 | — |
+| EWC | 84.5 [82.8, 86.3] | 0.09 | 93.4 | 91.0 | 10 971 | — |
+| SI | 87.3 [86.5, 88.1] | 0.06 | 93.2 | 90.6 | 13 388 | — |
+
+Publicado ([Chaudhry et al. 2019](https://arxiv.org/abs/1812.00420), tabla 4; ninguno con reglas
+locales):
+
+- sin protección (VAN): 47.9 %, olvido 0.51;
+- EWC 68.3 %, MAS 69.6 % y RWALK 85.7 %; PI, la inteligencia sináptica, no entrenó con los
+  hiperparámetros de su validación cruzada;
+- con memoria de ejemplos: GEM 89.5 % y A-GEM 89.1 %;
+- PROG-NN, con una columna nueva por tarea: 93.5 %;
+- todas las tareas juntas: 95.3 %.
+
+h3c queda dentro del IC de VAN y debajo de todos los demás. La LCA₁₀ de h3c es 0.114, contra 0.26
+de VAN y 0.29 de A-GEM. El EWC local (84.5 %) supera al publicado (68.3 %), con otra tasa de
+aprendizaje y la Fisher acumulada en la única pasada.
+
+**MNIST permutado, protocolo de HLOP** (10 tareas).
+
+| Aprendiz | A, % (IC 95 %) | Olvido F | A justo después de aprender, % | Acierto en línea, % | Muestras hasta 0.9 | Spikes esperados por inferencia |
+|---|---|---|---|---|---|---|
+| **h3c, red del proyecto** | **70.3** [68.6, 71.9] | 0.17 | 86.0 | 70.6 | 60 990 | 13 077 |
+| fa | 70.3 [68.6, 71.9] | 0.17 | 86.0 | 70.6 | 60 990 | 13 077 |
+| DFA | 74.1 [72.5, 75.8] | 0.14 | 87.0 | 72.5 | 60 870 | 13 272 |
+| bp en la misma red en tasas | 69.4 [67.7, 71.1] | 0.25 | 91.9 | 83.5 | 27 480 | 7 269 |
+| Reservorio | 56.3 [54.9, 57.7] | 0.29 | 82.3 | 65.5 | 61 000 | 6 676 |
+| van: ReLU con SGD | 84.6 [84.0, 85.3] | 0.13 | 96.0 | 92.9 | 7 240 | — |
+| EWC | 90.1 [89.6, 90.7] | 0.06 | 95.1 | 92.3 | 7 620 | — |
+| SI | 91.8 [91.2, 92.3] | 0.03 | 94.2 | 91.7 | 8 090 | — |
+
+Publicado ([Xiao et al. 2024](https://arxiv.org/abs/2402.11984), tabla 2; una semilla; redes de
+spikes entrenadas con DSR):
+
+- Baseline sin protección: 70.61 %, BWT −28.88;
+- EWC 91.45 %, repaso de memoria 92.53 % y GPM 94.80 %;
+- HLOP, con proyección por plasticidad hebbiana lateral: 95.15 %, BWT −1.30;
+- todas las tareas juntas: 96.15 %.
+
+h3c (BWT −17.5) queda en el nivel del Baseline, 24.9 puntos debajo de HLOP.
+
+**MNIST dividido por clases, protocolo de MIR** (5 tareas; cabeza única de 10 clases).
+
+| Aprendiz | A, % (IC 95 %) | Olvido F | A justo después de aprender, % | Acierto en línea, % | Muestras hasta 0.9 | Spikes esperados por inferencia |
+|---|---|---|---|---|---|---|
+| **h3c, red del proyecto** | **19.0** [18.1, 19.8] | 0.96 | 95.9 | 81.9 | 474 | 5 253 |
+| h3c, muestra por muestra | 18.9 [18.7, 19.0] | 0.98 | 97.0 | 89.3 | 304 | 5 834 |
+| fa | 19.1 [18.0, 20.1] | 0.96 | 95.9 | 81.9 | 476 | 5 250 |
+| DFA | 18.8 [18.6, 19.1] | 0.98 | 97.1 | 83.2 | 416 | 5 702 |
+| bp en la misma red en tasas | 19.1 [18.8, 19.4] | 0.98 | 97.7 | 88.9 | 302 | 3 875 |
+| Reservorio | 18.2 [17.7, 18.6] | 0.96 | 94.8 | 78.4 | 606 | 3 325 |
+| van: ReLU con SGD | 15.6 [12.5, 18.8] | 0.74 | 74.7 | 25.3 | 1 022 | — |
+| EWC | 19.3 [19.1, 19.4] | 0.98 | 97.9 | 89.6 | 294 | — |
+| SI | 19.3 [19.1, 19.4] | 0.98 | 97.9 | 89.7 | 294 | — |
+| h3c con la corriente barajada | 81.2 [79.4, 83.0] | — | — | — | — | — |
+| van con la corriente barajada | 88.4 [87.9, 88.8] | — | — | — | — | — |
+
+Publicado ([Aljundi et al. 2019](https://arxiv.org/abs/1908.04742), tabla 1):
+
+- fine-tuning sin protección: 19.0 %, olvido 97.8 %;
+- repaso generativo: GEN 79.3 % y GEN-MIR 82.1 %;
+- con 50 ejemplos guardados por clase: ER 82.1 % y ER-MIR 87.6 %; GEM, con memoria de ejemplos:
+  86.3 %;
+- una pasada barajada: 86.8 %; varias pasadas: 92.3 %.
+
+La tasa elegida para van en los pilotos (0.003) aprende poco en una pasada: 74.7 % justo después
+de cada tarea. EWC y SI eligieron penalidades chicas y se comportan como SGD sin protección con
+tasa 0.1.
+
+**Lectura** (diferencias pareadas h3c − X en A, en puntos, IC 95 %):
+
+- **Contra las reglas locales.** h3c es fa: la meseta no recorta en ninguno de los tres bancos, y
+  en su régimen lineal H3c da el mismo cambio que fa con la derivada sigmoide (+0.1 [−0.3, 0.5]
+  en `pmnist_agem`; idénticos en `pmnist_hlop`). Contra DFA gana en `pmnist_agem` (+3.7
+  [0.2, 7.3]) y pierde en `pmnist_hlop` (−3.9 [−5.1, −2.6]). Gana al reservorio por 15.6
+  [11.9, 19.3] y 14.0 [12.5, 15.5] puntos.
+- **Contra el aprendizaje sin protección.** En los permutados queda debajo de SGD: −3.8
+  [−7.3, −0.3] contra van en `pmnist_agem` y −14.4 [−15.9, −12.9] en `pmnist_hlop`. Contra bp en
+  la misma red, −6.4 [−9.5, −3.3] y +0.9 [−1.2, 3.0]. En el dividido por clases, todos los que no
+  guardan ejemplos quedan entre 15.6 y 19.3 %, cerca del acierto de recordar solo la última
+  tarea.
+- **Contra la consolidación y la memoria.** Pierde por 37.6 [34.3, 40.9] y 19.9 [18.6, 21.1]
+  puntos contra EWC local, y por 40.4 [36.7, 44.1] y 21.5 [20.1, 22.9] contra SI local. Contra lo
+  publicado, queda 42.2 puntos debajo de A-GEM y 24.9 debajo de HLOP. En el dividido queda 68.6
+  debajo de ER-MIR.
+- **Velocidad.** Es la brecha que separa a h3c de SGD aun sin olvido:
+  - Acierto en línea: 68.1 contra 93.7 % de van en `pmnist_agem` (−25.6 [−27.2, −23.9]) y 70.6
+    contra 92.9 % en `pmnist_hlop`.
+  - En `pmnist_hlop` no llega a 0.9 de acierto en línea dentro de ninguna tarea de 60 000
+    imágenes. Van llega en 7 240 y bp en la misma red en 27 480.
+  - Con la corriente barajada del dividido, sin cambio de distribución, aprende 7.1 puntos menos
+    que van en la misma pasada (IC [5.1, 9.1]).
+  - En la misma red en tasas, el paso de bp a fa explica 23.1 puntos del acierto en línea en
+    `pmnist_agem` y 12.9 en `pmnist_hlop`. El paso de ReLU con softmax a la sigmoide con error
+    cuadrático explica 2.5 y 9.4.
+- **Lote.** Aprender muestra por muestra da lo mismo que el lote de 10 en `pmnist_agem` (+0.3
+  [−2.5, 3.1]) y en el dividido. En el dividido, los pilotos eligieron una tasa efectiva por
+  muestra 3 veces mayor que la del lote, y aprende más rápido dentro de cada tarea: 304 muestras
+  hasta 0.9 contra 474.
+- **Energía.** h3c gasta 4.5 veces los spikes esperados de bp en la misma red en `pmnist_agem`
+  (5 201 contra 1 155) y 1.8 veces en `pmnist_hlop`: fa deja las ocultas más activas.
+
+**Brecha a atacar primero.** El olvido: es la mayor diferencia de A en los dos permutados, 20 a 40
+puntos contra EWC y SI locales. Hipótesis a probar: una consolidación de tipo SI con información
+local, en la que la importancia de cada sinapsis acumula sus propios cambios por la señal local que
+los produjo. Después viene la velocidad en una pasada, que pierde 22 a 26 puntos de acierto en línea
+contra SGD; la mayor parte viene del crédito de tipo fa. En el dividido por clases, ningún método
+sin memoria de ejemplos o repaso sale del piso de 19 %: hace falta repaso, el papel del sueño
+([3.7](#37-sueño-y-reorganización)).
+
+**Estado del arte relevado.** Métodos de aprendizaje con reglas locales o bioinspiradas y lo que
+publican. Las cifras están verificadas en la fuente original; «una pasada» marca si el trabajo
+mide aprendizaje continuo con cada imagen vista una vez.
+
+| Método | ¿Bioplausible? | Cifra publicada (protocolo) | ¿Continuo en una pasada? |
+|---|---|---|---|
+| Alineamiento de feedback, fa ([Lillicrap et al. 2016](https://doi.org/10.1038/ncomms13276)) | Sí en el transporte del error: feedback fijo al azar; necesita un error con signo en cada capa | MNIST, 784-1000-10 logística: error de test 2.1 % (bp 2.4 %), 20 corridas | No |
+| Alineamiento directo, DFA ([Nøkland 2016](https://arxiv.org/abs/1609.01596)) | Ídem; el error llega directo de la salida | MNIST 2×800 tanh: 1.74 % (fa 1.64, bp 1.60); con dropout 1.45 %. CIFAR-10 3×1000 tanh: 47.4 % (bp 45.1) | No |
+| Ráfagas, burstprop ([Payeur et al. 2021](https://www.biorxiv.org/content/10.1101/2020.03.30.015511.full.pdf)) | Sí: plasticidad decidida por ráfagas, apical, STP | MNIST 1.1 %; CIFAR-10 20.1 % tras 400 épocas; ImageNet top-5 56.1 % (preimpresión) | No |
+| Dendritas que predicen ([Sacramento et al. 2018](https://proceedings.neurips.cc/paper/2018/hash/1dc3a89d0d440ba31729b0ba74b93a33-Abstract.html); [Urbanczik y Senn 2014](https://doi.org/10.1016/j.neuron.2013.11.030)) | Sí: error local en el apical, interneuronas SST, sin fases | MNIST 784-500-500-10: 1.96 % (bp 1.53 %). Urbanczik y Senn no informan bancos de clasificación | No |
+| e-prop ([Bellec et al. 2020](https://doi.org/10.1038/s41467-020-17236-y)) | Sí: trazas de elegibilidad y señal de aprendizaje, tres factores | TIMIT: se acerca a BPTT (cifras solo en figura) | No |
+| Forward-forward ([Hinton 2022](https://arxiv.org/abs/2212.13345)) | En parte: objetivo local por capa, dos pasadas hacia adelante | MNIST 4×2000: 1.36 % supervisado (60 épocas), 1.37 % no supervisado (100 épocas). CIFAR-10: 41–46 % contra 37–39 % de bp | No |
+| Codificación predictiva ([Whittington y Bogacz 2017](https://doi.org/10.1162/NECO_a_00949)) | Sí: plasticidad hebbiana local | MNIST 784-600-600-10: error de validación 1.7–1.8 %, igual que bp | No |
+| Reglas de tres factores y BTSP ([Gerstner et al. 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC6079224); [Wu y Maass 2025](https://doi.org/10.1038/s41467-024-55563-6)) | Sí | BTSP: memoria direccionable por contenido en un solo ensayo, sin banco de clasificación continua | No |
+| Consolidación sináptica: EWC ([Kirkpatrick et al. 2017](https://arxiv.org/abs/1612.00796)) e inteligencia sináptica ([Zenke, Poole y Ganguli 2017](https://arxiv.org/abs/1703.04200)) | Inspiradas en la consolidación de espinas; usan el gradiente global | MNIST permutado, 10 tareas, 20 épocas: cifras solo en figura. Con 100 tareas y 2×2000 ([Masse et al. 2018](https://doi.org/10.1073/pnas.1803839115)): sin protección 19.1 %, EWC 70.8 %, SI 82.3 % | Sí, en A-GEM, HLOP y MIR (abajo) |
+| Compuertas de contexto, XdG ([Masse et al. 2018](https://doi.org/10.1073/pnas.1803839115)) | Inspiradas en la compuerta dendrítica; usan la identidad de la tarea | MNIST permutado, 100 tareas, 20 épocas por tarea: XdG + SI 95.4 %, XdG + EWC 95.4 %, XdG sola 61.4 % | No |
+| Mosca: código ralo y asociación ([Shen, Dasgupta y Navlakha 2023](https://arxiv.org/abs/2107.07617)) | Sí en el circuito; usa rasgos de una LeNet5 entrenada con bp en KMNIST | MNIST-20 por clases, una pasada, tras las 5 tareas de MNIST: 0.86 (BI-R 0.77, GEM 0.69, EWC 0.58, sin protección 0.19) | Sí, sobre rasgos preentrenados |
+| Redes de compuerta dendrítica, DGN ([Sezener et al. 2021](https://www.biorxiv.org/content/10.1101/2021.03.10.434756)) | Sí: regla delta local con compuertas dendríticas | MNIST permutado, 10 tareas, una pasada por tarea: olvida la mitad de rápido que un perceptrón (solo en figura) | Sí, sin cifra en el texto |
+| HLOP ([Xiao et al. 2024](https://arxiv.org/abs/2402.11984)) | En parte: proyección por plasticidad hebbiana lateral; el resto se entrena con DSR, del tipo del gradiente | MNIST permutado, 10 tareas, una pasada: 95.15 % | Sí: banco pmnist_hlop |
+
+Ningún trabajo con reglas de aprendizaje locales publica, en el texto, una cifra de aprendizaje
+continuo de una pasada sobre píxeles con olvido medido. Por eso fa y DFA se reimplementan en las
+mismas condiciones.
+
+**Bancos que quedaron afuera.** Los bancos online de imágenes naturales usan una ResNet18 reducida,
+fuera del alcance de 2 CPU sin placa gráfica y de una red densa de 2 capas. Cifras de referencia,
+con una pasada, lotes de 10 y memoria de 1 000, 5 000 o 10 000 ejemplos
+([Mai et al. 2022](https://arxiv.org/abs/2101.10423), tabla 7):
+
+- **CIFAR-100 dividido** (20 tareas de 5 clases): sin protección 3.7 %, EWC++ 3.7 %, ER
+  7.6 / 17.0 / 18.4 %, MIR 7.6 / 18.2 / 19.3 %, GDumb 10.4 / 22.1 / 28.8 %, todo junto 49.7 %.
+- **CORe50-NC** (9 tareas, 50 clases): sin protección 7.7 %, ER 23.5 / 27.5 / 28.2 %, MIR
+  27.0 / 32.9 / 34.5 %, todo junto 51.7 %.
+
+En MNIST dividido con varias pasadas por tarea (2 000 iteraciones de 128,
+[van de Ven, Tuytelaars y Tolias 2022](https://doi.org/10.1038/s42256-022-00568-3), tabla 2), por
+clases: sin protección 19.89 %, EWC 20.64 %, SI 21.20 %, ER con 100 ejemplos 88.79 %, BI-R
+94.41 %, todo junto 98.17 %.
 
 ### 9.2 Línea de base: batería de comparación
 
@@ -2977,6 +3195,10 @@ NECESIDAD=2t python experiments/exp_necesidad.py veredicto  # necesidad 2t
 python experiments/exp_conjunciones.py veredicto            # banco, ronda 1
 python experiments/exp_conjunciones.py ronda2 veredicto     # ronda 2
 python experiments/exp_conjunciones.py ronda3 veredicto     # ronda 3: elección del sustrato
+python experiments/exp_externo.py calibrar smnist_mir todos   # comparación externa: pilotos 100 y 101
+python experiments/exp_externo.py fijar                     # hiperparámetros por la regla preinscrita
+python experiments/exp_externo.py medir pmnist_hlop todos   # semillas 0-9 (pmnist_agem, smnist_mir)
+python experiments/exp_externo.py resumen                   # tablas y diferencias pareadas (9.1)
 ```
 
 ```python
@@ -3013,7 +3235,7 @@ th = Thinker(n_symbols=20, memory=True, registers=2)
 th.observe((3, 7)); out = th.answer((3,)); th.feedback(target=7)
 ```
 
-**Tests.** `python -m pytest -q` corre `tests/`: 464 tests verdes en main al 2026-12-20. Incluye
+**Tests.** `python -m pytest -q` corre `tests/`: 486 tests verdes en main al 2026-12-20. Incluye
 tests de regresión bit a bit con golden en `tests/golden/`. El núcleo Rust y el banco de lenguajes
 tienen sus propios tests en `nucleo/` y `bench/lenguaje/`.
 
@@ -3060,7 +3282,7 @@ experiments/lanzar_fase4.sh 0 1 100 f4r                     # mundo, fase 4 redu
 | `agent/dendritas` | neurona de dos compartimentos, etapas 1 a 3 y fase 4 (LPL) | fusionada, 417bd6a; etapa 3 cerrada en su forma supervisada |
 | `agent/mundo` | mundo digital, fases 1 a 4 | fases 1 a 3d y f4r fusionadas; fase 4b en pausa |
 | `agent/necesidad` | etapa 4: necesidad 1, 2, 2t y 3 en el mundo digital; mundo de orden 2; banco de conjunciones | fusionada. El cerebro se borró tres veces por el criterio fijado (queda en e0155a0, 751393a y, en tasas, 492430a); necesidad 3 lo restituyó en tasas y es el cerebro por defecto |
-| `agent/externo` | comparación externa ([9.1](#91-comparación-externa)) | en curso |
+| `agent/externo` | comparación externa ([9.1](#91-comparación-externa)): bancos `pmnist_agem`, `pmnist_hlop` y `smnist_mir` | fusionada; ronda 1 medida |
 | `agent/readme` | reescritura del README | fusionada |
 | `agent/sueno` | sueño sobre CD, chainF, cambio de etiqueta y regla oculta | fusionada; el sueño se borró de `Cortex` |
 | `agent/lenguaje` | banco de C, C++ y Rust | fusionada; ganó Rust por el puntaje fijado |
@@ -3230,3 +3452,23 @@ Referencias de la línea de base y de la escala:
 - Lenguaje con datos de escala infantil: BabyLM — https://arxiv.org/html/2504.08165v1
 - Prueba de Turing encarnada: Zador et al. 2023 — https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10033876/
 - Confianza en ratas: Kepecs et al. 2008 — https://doi.org/10.1038/nature07200 · conceptos en abejas: Giurfa et al. 2001 — https://www.doi.org/10.1038/35073582
+
+Referencias de la comparación externa ([9.1](#91-comparación-externa)):
+
+- MNIST permutado de una pasada: Chaudhry, Ranzato, Rohrbach y Elhoseiny 2019, A-GEM — https://arxiv.org/abs/1812.00420
+- MNIST permutado de una pasada con redes de spikes: Xiao, Meng, Zhang, He y Lin 2024, HLOP — https://arxiv.org/abs/2402.11984
+- MNIST dividido de una pasada: Aljundi et al. 2019, MIR — https://arxiv.org/abs/1908.04742
+- Memoria episódica: Lopez-Paz y Ranzato 2017, GEM — https://arxiv.org/abs/1706.08840
+- Tres escenarios de aprendizaje continuo: van de Ven, Tuytelaars y Tolias 2022 — https://doi.org/10.1038/s42256-022-00568-3
+- Aprendizaje continuo online en imágenes naturales: Mai et al. 2022 — https://arxiv.org/abs/2101.10423
+- EWC: Kirkpatrick et al. 2017 — https://arxiv.org/abs/1612.00796 · inteligencia sináptica: Zenke, Poole y Ganguli 2017 — https://arxiv.org/abs/1703.04200
+- Compuertas de contexto: Masse, Grant y Freedman 2018 — https://doi.org/10.1073/pnas.1803839115
+- Alineamiento de feedback: Lillicrap et al. 2016 — https://doi.org/10.1038/ncomms13276 · directo: Nøkland 2016 — https://arxiv.org/abs/1609.01596
+- Ráfagas: Payeur et al. 2021 — https://www.biorxiv.org/content/10.1101/2020.03.30.015511.full.pdf
+- Microcircuitos dendríticos: Sacramento et al. 2018 — https://proceedings.neurips.cc/paper/2018/hash/1dc3a89d0d440ba31729b0ba74b93a33-Abstract.html · Urbanczik y Senn 2014 — https://doi.org/10.1016/j.neuron.2013.11.030
+- e-prop: Bellec et al. 2020 — https://doi.org/10.1038/s41467-020-17236-y
+- Forward-forward: Hinton 2022 — https://arxiv.org/abs/2212.13345
+- Codificación predictiva con plasticidad hebbiana: Whittington y Bogacz 2017 — https://doi.org/10.1162/NECO_a_00949
+- BTSP: Wu y Maass 2025 — https://doi.org/10.1038/s41467-024-55563-6
+- Circuito de la mosca: Shen, Dasgupta y Navlakha 2023 — https://arxiv.org/abs/2107.07617
+- Redes de compuerta dendrítica: Sezener et al. 2021 — https://www.biorxiv.org/content/10.1101/2021.03.10.434756
