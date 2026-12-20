@@ -1,0 +1,117 @@
+{
+ "experimento": "etapa 7, necesidad 1: el cerebro de dos compartimentos aprende a anticipar sólo cuando lo necesita",
+ "fecha_preinscripcion": "2026-12-19",
+ "hipotesis": {
+  "principal": "Un cerebro cuyas capas aprenden a anticipar el próximo símbolo, con la consolidación gobernada por la necesidad (a), vive más que la misma red sin plasticidad (c) y que el reservorio del mismo tamaño (d).",
+  "necesidad": "Con la compuerta de necesidad (a), la vida es igual o mayor que con el mismo aprendizaje sin compuerta (b), gastando menos energía en aprender.",
+  "momento (secundaria)": "La compuerta importa por el momento en que abre y no sólo por la cantidad de aprendizaje: (a) vive más que (f), que aprende con la misma probabilidad media pero al azar."
+ },
+ "condiciones": {
+  "a": "necesidad: CerebroDendritico; la presentación de aprender (observación anterior con el símbolo que llegó en el apical de la salida) ocurre con probabilidad N = hambre, déficit de energía normalizado en [0, 1] de senales.py; sólo entonces su cambio local de W se consolida",
+  "b": "siempre: el mismo aprendizaje en cada paso con objetivo (N = 1)",
+  "c": "congelado: la misma red sin plasticidad (ni W, ni homeostasis, ni lecturas)",
+  "d": "reservorio: ocultas fijas al azar; la salida y las lecturas aprenden como en (a), con la misma compuerta",
+  "e": "referencia: el aprendiz mínimo LIF del agente con la tabla del modelo del mundo",
+  "f": "azar: el mismo aprendizaje con probabilidad fija p_azar = 0.22 (eventos / pasos con objetivo de (a) en las semillas piloto 100-104: 0.184, 0.211, 0.224, 0.193, 0.269; agregado 0.220), independiente del estado"
+ },
+ "igualdades": "a, b, c, d y f: misma red (entrada sensorial de 17 líneas, ocultas 32 y 32, salida 4 x 4), mismos parámetros del núcleo, mismas lecturas de actor y crítico, mismo agente, mismo mundo y mismo costo por spike y por sinapsis. Núcleo Rust sin cambios.",
+ "diseno": {
+  "mundo": {
+   "capacidad": 0,
+   "fuentes": [
+    "real",
+    "real",
+    "ruido"
+   ],
+   "firmas": [
+    0,
+    3,
+    -1
+   ],
+   "por_spike": 1e-06,
+   "p_regen": 0.025,
+   "tasa_cambio": 0.0002
+  },
+  "crianza": {
+   "pasos": 4000,
+   "E_cria": 0.5,
+   "racion_max": 0.01
+  },
+  "horizonte": 30000,
+  "red": {
+   "T": 20
+  },
+  "ocultas": [
+   32,
+   32
+  ],
+  "por_clase": 4,
+  "p_azar": 0.22
+ },
+ "diseno_explicado": {
+  "mundo": "el de las fases 1 a 3 con: dos fuentes reales y una de ruido; sin memoria explícita (capacidad 0: lo que el cerebro no aprende no se sabe); p_regen 0.025 (con apuestas al azar el ingreso no cubre el gasto, con predicción buena sí); cambio de reglas de las fuentes pagantes con tasa 2e-4 por paso (unos 6 cambios por vida de 30 000 pasos: sin cambio del mundo, aprender no hace falta después de la crianza; Dunlap y Stephens 2009); precio por spike 1e-6",
+  "precio_por_spike": "El precio del mundo (2e-5) se fijó para el aprendiz mínimo, que tiene a lo sumo un spike por neurona y paso. Con ese precio, la red de dos compartimentos en su régimen por defecto gasta solo en percibir de 2 a 12 veces el metabolismo basal, y ningún régimen escaso probado (T 5-20 ms, rho 0.01-0.04, rate_in 0.05-1.0, w0 0.25-1.0, ocultas 16-32) aprende a anticipar antes de morir (calibración piloto, semilla 100, ver calibracion). Con 1e-6, percibir en el régimen por defecto cuesta ~15 % del basal y aprender en cada paso otro ~30 %: del orden de la fracción del gasto corporal que se lleva el cerebro (~20 %, Raichle y Gusnard 2002), con la señalización como su mayor parte (Attwell y Laughlin 2001). El precio por sinapsis no cambia (4e-8).",
+  "crianza": "4000 pasos en los que el progenitor repone energía hasta E_cria 0.5 (a lo sumo 0.01 por paso): la cría tiene hambre moderada (N 0.57) pero no muere; después, el destete. La vida se cuenta desde el nacimiento hasta la muerte o el horizonte de 30 000 pasos",
+  "entrada_sensorial": "la red recibe la corriente sensorial (fuente, símbolo actual y anterior, recuerdo y contexto: agente.indices_sentidos); el actor y el crítico leen la entrada completa y los conteos de las ocultas"
+ },
+ "semillas": {
+  "piloto": [
+   100,
+   101,
+   102,
+   103,
+   104
+  ],
+  "medicion": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ]
+ },
+ "semillas_medicion": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "medidas": {
+  "vida": "pasos vividos desde el nacimiento, censurada en el horizonte",
+  "energia_total": "suma del gasto de actividad (basal, actos, spikes, sinapsis)",
+  "balance_por_paso": "(ingreso por apuestas acertadas - energía total) / vida; la ración de crianza no cuenta como ingreso",
+  "energia_aprender_por_paso": "(spikes de las presentaciones de aprender x precio por spike + sinapsis cambiadas de la red y de las lecturas x precio por sinapsis) / vida; en (e), sus sinapsis cambiadas (pesos, lecturas y tabla)",
+  "desempeno": "acierto de la predicción del próximo símbolo en las fuentes reales, apuestas y aciertos por rol, fracción del tiempo en fuentes reales"
+ },
+ "regla": "Regla simétrica (README 5.2) adaptada a la vida: X gana a Y si el IC 95 % (t pareada por semilla, 10 semillas) de la diferencia media de vida X - Y queda enteramente > 0 y McNemar exacto unilateral sobre «sobrevive hasta el horizonte» no es significativo a favor de Y (p >= 0.05). X no es peor que Y si el IC 95 % de X - Y no queda enteramente < 0 y McNemar no es significativo a favor de Y.",
+ "criterios": {
+  "principal": "cumple si (a) gana a (c) y (a) gana a (d)",
+  "necesidad": "cumple si (a) no es peor que (b) en vida y el IC 95 % de la diferencia pareada de energía gastada en aprender por paso (a - b) queda enteramente < 0",
+  "momento": "secundaria, se informa: (a) gana a (f)",
+  "reemplazo_del_aprendiz_minimo": "el cerebro de dos compartimentos reemplaza al aprendiz mínimo como cerebro por defecto del agente sólo si cumplen principal y necesidad y (a) no es peor que (e)"
+ },
+ "decision": {
+  "principal_y_necesidad": "la compuerta de necesidad queda como modo por defecto del cerebro de dos compartimentos (CerebroDendritico, modo necesidad); el agente conserva el aprendiz mínimo salvo que se cumpla el reemplazo",
+  "principal_sin_necesidad": "la compuerta se borra (el cerebro queda con aprender siempre) y va al registro negativo",
+  "sin_principal": "el cerebro que predice se borra (cerebro.py y los agregados del agente) y va al registro negativo con su causa"
+ },
+ "calibracion": {
+  "precio_2e-5": "semilla 100, mundo de 7 fuentes, capacidad 0: T 10 rho 0.04 vive 112 pasos (206 spikes por paso); T 5 rho 0.04 vive 214; con crianza de 3000 pasos, ningún régimen apuesta bien (acierto real 0.00-0.33) y todos mueren antes de 2200 pasos; congelado vive más que siempre en todos los regímenes",
+  "entrada_completa": "con la entrada de 85 líneas (interocepción, ofertas, etc.), siempre queda entre 0.31 y 0.56 de acierto en fuentes reales por tramos de 500 pasos durante 4000 pasos; con la entrada sensorial y el régimen por defecto llega a 0.78 en la vida (mundo de 3 fuentes, semilla 100)",
+  "siete_fuentes": "con 7 fuentes y precio 1e-6, siempre anticipa 0.33 en las reales y muere en 3935 pasos; la referencia (e) también muere (4575) sin memoria explícita y con crianza de sobrealimentación",
+  "crianza_sobrealimentada": "con ración decreciente desde 0.003 (la cría llega a E 1.0, sin hambre), la necesidad no abre la plasticidad durante la crianza: (a) aprende 444-495 eventos, anticipa 0.22-0.35 y muere después del destete en las 4 vidas piloto (semillas 100 y 101, p_regen 0.025 y 0.03), mientras siempre sobrevive en 2 de 4. De ahí la crianza con hambre moderada",
+  "piloto_final": "semillas 100-104 con el diseño fijado: vida media (a) 15 659, (b) 8 884, (c) 5 826, (d) 16 964, (e) 30 000; los archivos están en results/mundo/necesidad_1/piloto/. La validez del mundo se fijó antes de mirar (a): (e) sobrevive y (c) muere"
+ },
+ "presupuesto": "~10 s de CPU por vida; 6 condiciones x 10 semillas: ~15 min"
+}
