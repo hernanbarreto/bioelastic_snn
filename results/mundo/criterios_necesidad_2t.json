@@ -1,0 +1,369 @@
+{
+ "experimento": "etapa 4 en el mundo, necesidad 2 con el cerebro en tasas (2t): el mismo experimento de necesidad 2 con el sustrato que ganó el banco de conjunciones",
+ "fecha_preinscripcion": "2026-12-20",
+ "antecedente": "necesidad 1 (results/mundo/criterios_necesidad_1.json): a gana a c pero no a d con 10 semillas (a - d +5 499 pasos, IC 95 % [-2 298, 13 296]); la tarea (dos fuentes con ciclos cortos) la resolvía en parte una proyección al azar. El cerebro se restituye desde e0155a0 sin cambios",
+ "hipotesis": {
+  "principal": "(a) vive más que (c), la misma red sin plasticidad, y que (d), el reservorio del mismo tamaño con la misma compuerta",
+  "necesidad": "(a) vive igual o más que (b), el mismo aprendizaje sin compuerta, gastando menos energía en aprender",
+  "momento (secundaria, se registra)": "(a) vive más que (f), el mismo aprendizaje al azar con la tasa media de (a): el momento en que abre la compuerta importa, no sólo la cantidad"
+ },
+ "condiciones": {
+  "a": "necesidad: CerebroDendritico (cerebro.py de e0155a0), evento de aprender con probabilidad N = hambre",
+  "b": "siempre: el mismo aprendizaje en cada paso con objetivo",
+  "c": "congelado: la misma red sin plasticidad",
+  "d": "reservorio: ocultas fijas al azar; salida y lecturas con la misma compuerta que (a)",
+  "e": "techo descriptivo: el aprendiz mínimo con la tabla de pares (fuente, anterior, actual) del modelo del mundo",
+  "f": "azar: el mismo aprendizaje con probabilidad fija p_azar = eventos / pasos con objetivo de (a) en las semillas piloto del mundo fijado; se fija antes de medir",
+  "e1": "sólo para la validez del mundo, en las semillas piloto: el mismo aprendiz mínimo con una tabla de un solo símbolo (fuente, actual)"
+ },
+ "mundo_nuevo": "mundo.tabla_ciclo (ConfigMundo.ciclo_orden2, ciclo_max_orden1): cada fuente aprendible recorre un ciclo de longitud L que usa los 4 símbolos, con los L pares (anterior, actual) distintos, de modo que el par determina el siguiente y el mejor predictor de un solo símbolo acierta <= ciclo_max_orden1; los pares fuera del ciclo llevan a él. Cada cambio de reglas (tasa_cambio) sortea ciclos nuevos para las fuentes pagantes",
+ "diseno_base": {
+  "mundo": {
+   "capacidad": 0,
+   "fuentes": [
+    "real",
+    "real",
+    "ruido"
+   ],
+   "firmas": [
+    0,
+    3,
+    -1
+   ],
+   "por_spike": 1e-06,
+   "p_regen": 0.025,
+   "tasa_cambio": 0.0002,
+   "ciclo_orden2": 8,
+   "ciclo_max_orden1": 0.5
+  },
+  "crianza": {
+   "pasos": 4000,
+   "E_cria": 0.5,
+   "racion_max": 0.01
+  },
+  "horizonte": 30000,
+  "red": {
+   "T": 20
+  },
+  "ocultas": [
+   32,
+   32
+  ],
+  "por_clase": 4,
+  "p_azar": null
+ },
+ "mundos_candidatos": {
+  "orden": "de menos a más exigente; se fija el primero que cumple la validez en las semillas piloto 100 a 104, sin mirar (a), (b) ni (f); si ninguno la cumple, no se mide y se registra",
+  "lista": [
+   {
+    "nombre": "W1",
+    "mundo": {
+     "capacidad": 0,
+     "fuentes": [
+      "real",
+      "real",
+      "ruido"
+     ],
+     "firmas": [
+      0,
+      3,
+      -1
+     ],
+     "por_spike": 1e-06,
+     "p_regen": 0.025,
+     "tasa_cambio": 0.0002,
+     "ciclo_orden2": 8,
+     "ciclo_max_orden1": 0.5
+    }
+   },
+   {
+    "nombre": "W2",
+    "mundo": {
+     "capacidad": 0,
+     "fuentes": [
+      "real",
+      "real",
+      "ruido"
+     ],
+     "firmas": [
+      0,
+      3,
+      -1
+     ],
+     "por_spike": 1e-06,
+     "p_regen": 0.025,
+     "tasa_cambio": 0.0002,
+     "ciclo_orden2": 12,
+     "ciclo_max_orden1": 0.34
+    }
+   },
+   {
+    "nombre": "W3",
+    "mundo": {
+     "capacidad": 0,
+     "fuentes": [
+      "real",
+      "real",
+      "real",
+      "ruido"
+     ],
+     "firmas": [
+      0,
+      3,
+      1,
+      -1
+     ],
+     "por_spike": 1e-06,
+     "p_regen": 0.025,
+     "tasa_cambio": 0.0002,
+     "ciclo_orden2": 8,
+     "ciclo_max_orden1": 0.5
+    }
+   }
+  ]
+ },
+ "validez_del_mundo": {
+  "techo_vida_min_frac": 0.9,
+  "techo_anticipacion_min": 0.95,
+  "tabla1_anticipacion_max": 0.6,
+  "tabla1_vida_max_frac_del_techo": 0.5,
+  "reservorio_brecha_anticipacion_min": 0.3,
+  "reservorio_vida_max_frac_del_techo": 0.7,
+  "texto": "en las semillas piloto 100 a 104: el techo (e) vive en media >= 0.9 del horizonte y anticipa >= 0.95; la tabla de un símbolo (e1) anticipa <= 0.6 y vive <= 0.5 de lo que vive el techo; el reservorio (d) anticipa al menos 0.3 menos que el techo y vive <= 0.7 de lo que vive el techo"
+ },
+ "semillas": {
+  "piloto": [
+   100,
+   101,
+   102,
+   103,
+   104
+  ],
+  "medicion": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32
+  ],
+  "excepcion_a_la_regla_0_a_9": "La regla de 5.5 mide con las semillas 0 a 4 o 0 a 9. En necesidad 1 el desvío de las diferencias pareadas de vida a - d (10 898 pasos) es del orden del efecto (5 499): con 10 semillas la potencia para que el IC 95 % quede > 0 es 0.30 (t no central). La menor n con potencia >= 0.80 para ese efecto y ese desvío es 33 (0.79 con 32, 0.83 con 35; remuestreo de las 10 diferencias: 0.90 con 32). Se miden las semillas 0 a 32; las piloto (100 y más) no entran en la medición",
+  "potencia": {
+   "a-d": {
+    "delta": 5499.0,
+    "desvio": 10898.810923929066,
+    "n_minimo_t_no_central": 33,
+    "potencia_en": {
+     "10": {
+      "t_no_central": 0.297,
+      "remuestreo": 0.206
+     },
+     "20": {
+      "t_no_central": 0.572,
+      "remuestreo": 0.619
+     },
+     "30": {
+      "t_no_central": 0.761,
+      "remuestreo": 0.869
+     },
+     "32": {
+      "t_no_central": 0.79,
+      "remuestreo": 0.897
+     },
+     "35": {
+      "t_no_central": 0.826,
+      "remuestreo": 0.931
+     },
+     "40": {
+      "t_no_central": 0.875,
+      "remuestreo": 0.958
+     },
+     "50": {
+      "t_no_central": 0.938,
+      "remuestreo": 0.985
+     },
+     "60": {
+      "t_no_central": 0.97,
+      "remuestreo": 0.997
+     }
+    }
+   },
+   "a-c": {
+    "delta": 8673.4,
+    "desvio": 8205.487326580102,
+    "n_minimo_t_no_central": 10,
+    "potencia_en": {
+     "10": {
+      "t_no_central": 0.844,
+      "remuestreo": 0.968
+     },
+     "20": {
+      "t_no_central": 0.994,
+      "remuestreo": 1.0
+     },
+     "30": {
+      "t_no_central": 1.0,
+      "remuestreo": 1.0
+     },
+     "32": {
+      "t_no_central": 1.0,
+      "remuestreo": 1.0
+     },
+     "35": {
+      "t_no_central": 1.0,
+      "remuestreo": 1.0
+     },
+     "40": {
+      "t_no_central": 1.0,
+      "remuestreo": 1.0
+     },
+     "50": {
+      "t_no_central": 1.0,
+      "remuestreo": 1.0
+     },
+     "60": {
+      "t_no_central": 1.0,
+      "remuestreo": 1.0
+     }
+    }
+   },
+   "a-b": {
+    "delta": 3776.3,
+    "desvio": 10708.360908395105,
+    "n_minimo_t_no_central": 66,
+    "potencia_en": {
+     "10": {
+      "t_no_central": 0.168,
+      "remuestreo": 0.114
+     },
+     "20": {
+      "t_no_central": 0.322,
+      "remuestreo": 0.294
+     },
+     "30": {
+      "t_no_central": 0.463,
+      "remuestreo": 0.491
+     },
+     "32": {
+      "t_no_central": 0.489,
+      "remuestreo": 0.52
+     },
+     "35": {
+      "t_no_central": 0.527,
+      "remuestreo": 0.574
+     },
+     "40": {
+      "t_no_central": 0.585,
+      "remuestreo": 0.638
+     },
+     "50": {
+      "t_no_central": 0.686,
+      "remuestreo": 0.743
+     },
+     "60": {
+      "t_no_central": 0.766,
+      "remuestreo": 0.839
+     }
+    }
+   }
+  }
+ },
+ "medidas": {
+  "vida": "pasos vividos desde el nacimiento, censurada en el horizonte",
+  "anticipacion": "acierto de la predicción del próximo símbolo en las fuentes reales, en toda la vida y en su último tercio; se informa siempre junto a la vida",
+  "energia_total": "suma del gasto de actividad (basal, actos, spikes, sinapsis)",
+  "balance_por_paso": "(ingreso por apuestas acertadas - energía total) / vida; la ración de crianza no cuenta como ingreso",
+  "energia_aprender_por_paso": "(spikes de las presentaciones de aprender x precio por spike + sinapsis cambiadas de la red y de las lecturas x precio por sinapsis) / vida; en (e), sus sinapsis cambiadas (pesos, lecturas y tabla)"
+ },
+ "precio_por_spike": "1e-6, el de necesidad 1. El precio del mundo (2e-5) se fijó para el aprendiz mínimo, que tiene a lo sumo un spike por neurona y paso; con él, ningún régimen de la red de dos compartimentos vive lo suficiente para aprender a anticipar (calibración de necesidad 1). Con 1e-6, en necesidad 1 percibir con la red sin plasticidad (c) costó 149 spikes por paso, 1.5e-4 por paso, 15 % del basal (1e-3); aprender en cada paso (b) costó 3.2e-4 por paso, 32 % del basal. Es del orden de la fracción del gasto corporal que se lleva el cerebro (~20 %, Raichle y Gusnard 2002), con la señalización como su mayor parte (Attwell y Laughlin 2001). El costo de percibir frente al basal se vuelve a medir en necesidad 2 y se informa",
+ "regla": "Regla simétrica (README 5.2) adaptada a la vida: X gana a Y si el IC 95 % (t pareada por semilla) de la diferencia media de vida X - Y queda enteramente > 0 y McNemar exacto unilateral sobre «sobrevive hasta el horizonte» no es significativo a favor de Y (p >= 0.05). X no es peor que Y si el IC 95 % de X - Y no queda enteramente < 0 y McNemar no es significativo a favor de Y.",
+ "criterios": {
+  "principal": "cumple si (a) gana a (c) y (a) gana a (d)",
+  "necesidad": "cumple si (a) no es peor que (b) en vida y el IC 95 % de la diferencia pareada de energía de aprender por paso (a - b) queda enteramente < 0",
+  "momento": "secundaria, se registra: (a) gana a (f)",
+  "techo": "descriptivo: se informan vida y anticipación de (a) frente a (e); el cerebro reemplaza al aprendiz mínimo sólo si cumplen principal y necesidad y (a) no es peor que (e)"
+ },
+ "decision": {
+  "principal_y_necesidad": "el cerebro en tasas con la compuerta de necesidad queda (cerebro.py con CerebroTasas en modo necesidad, sus agregados al agente y el experimento); el agente conserva el aprendiz mínimo salvo que se cumpla el reemplazo; el paso siguiente es la compuerta alostática, con criterios propuestos",
+  "principal_sin_necesidad": "el cerebro queda sin la compuerta (aprende siempre) y la compuerta va al registro negativo",
+  "sin_principal": "el cerebro se borra otra vez y va al registro negativo con la causa propuesta"
+ },
+ "presupuesto": "hasta 10 h de CPU; estimado: validez ~10 min por mundo candidato, medición ~6 condiciones x 33 semillas x ~12 s = ~40 min",
+ "diseno": {
+  "mundo": {
+   "capacidad": 0,
+   "fuentes": [
+    "real",
+    "real",
+    "ruido"
+   ],
+   "firmas": [
+    0,
+    3,
+    -1
+   ],
+   "por_spike": 1e-06,
+   "p_regen": 0.025,
+   "tasa_cambio": 0.0002,
+   "ciclo_orden2": 12,
+   "ciclo_max_orden1": 0.34
+  },
+  "crianza": {
+   "pasos": 4000,
+   "E_cria": 0.5,
+   "racion_max": 0.01
+  },
+  "horizonte": 30000,
+  "red": {
+   "T": 20
+  },
+  "ocultas": [
+   32,
+   32
+  ],
+  "por_clase": 4,
+  "p_azar": null,
+  "sustrato": "tasas",
+  "red_tasas": {
+   "eta": 0.1,
+   "amp": 0.125,
+   "nota": "eta de la calibración del banco (sym); la red: entrada sensorial de 17 líneas, ocultas 32 y 32, salida de 4, H3c (cerebro.CerebroTasas)"
+  }
+ },
+ "mundo_fijado": {
+  "nombre": "W2",
+  "motivo": "W1 no cumple la validez: la tabla de un símbolo vive en media 20 830 pasos (3 de 5 llegan al horizonte), más de la mitad de lo que vive el techo (30 000), aunque anticipa 0.26: apuesta mucho (1 415 apuestas en la vida, 38 % acertadas) y con el pago 100 veces mayor que el costo de apostar le alcanza. W2 cumple los seis chequeos: techo 30 000 pasos y 0.98; tabla de un símbolo 4 509 pasos y 0.11; reservorio 4 714 pasos y 0.27. Archivos: results/mundo/necesidad_2/n2v_W1_* y n2v_W2_*",
+  "fecha": "2026-12-19"
+ },
+ "antecedente_2t": "Necesidad 2 con el cerebro en spikes no cumplió (anticipación 0.29). El banco de conjunciones ubicó la causa en la regla y el ruido de conteo; en la ronda 3, con el principio de prioridad de README 2.5, ganó la red en tasas con H3c (results/mundo/banco_conjunciones/veredicto_ronda3.json). Este experimento repite necesidad 2 sin cambios en mundo, crianza, horizonte, semillas, condiciones, medidas, regla ni criterios; cambia sólo el sustrato del cerebro",
+ "p_azar_2t": "se fija antes de medir con el mismo procedimiento de necesidad 2: eventos / pasos con objetivo de (a), con el cerebro en tasas, en las semillas piloto 100 a 104 del mundo W2",
+ "energia_2t": "precio por spike 1e-6 (sin cambio). El cerebro en tasas cobra los spikes esperados con el conteo de net.spikes(): 10 e eventos por unidad oculta o de salida y presentación (0.5 eventos por ms en 20 ms) y 3 pb spikes extra por evento (25 e con pb 0.5), en percibir y en aprender; cada sinapsis cambiada se cobra igual que antes",
+ "validez_del_mundo_2t": "el mundo W2 y su validez (techo, tabla de un símbolo, reservorio en spikes) no dependen del sustrato del cerebro y no se repiten"
+}
