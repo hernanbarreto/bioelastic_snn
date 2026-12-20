@@ -1,0 +1,49 @@
+{
+ "banco": "pmnist_hlop",
+ "aprendiz": "si",
+ "hp": {
+  "c": 0.1,
+  "lr": 0.1
+ },
+ "semilla": 101,
+ "fase": "cal",
+ "n_tareas": 3,
+ "acc": [
+  [
+   0.9423,
+   NaN,
+   NaN
+  ],
+  [
+   0.9304,
+   0.9546,
+   NaN
+  ],
+  [
+   0.9137,
+   0.9403,
+   0.9481
+  ]
+ ],
+ "A": 0.9340333333333334,
+ "F": 0.021450000000000025,
+ "BWT": -0.021450000000000025,
+ "A_diag": 0.9483333333333334,
+ "en_linea": 0.9089888888888888,
+ "en_linea_por_tarea": [
+  0.8787,
+  0.9207,
+  0.9276
+ ],
+ "muestras_por_tarea": [
+  20000,
+  8000,
+  7000
+ ],
+ "muestras_media": 11666.666666666666,
+ "tareas_que_llegan": 3,
+ "lca_Z": null,
+ "LCA10": null,
+ "spikes_por_inferencia": null,
+ "cpu_s": 28.480048752000016
+}
