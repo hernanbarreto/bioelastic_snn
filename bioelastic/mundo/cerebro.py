@@ -45,6 +45,13 @@ salida de la etapa 4 contra aprender siempre: la misma vida y la misma anticipac
 de energía de aprender. g2 y g3 sin período crítico anticiparon peor (necesidad 4 y 5). Es el
 cerebro por defecto del agente.
 
+Consolidación (etapa 5, primera prueba; consolidacion.py): con consolidacion = c > 0, cada sinapsis
+lleva una marca (la huella de sus cambios recientes), una importancia y un valor consolidado; el cambio
+es el de la regla más un retorno al valor consolidado, min(1, eta c importancia) (w_c - w). La
+transición de g3 de «consolidado» a «aprender» (el error inesperado, la sorpresa) captura: convierte
+la marca en importancia y fija el valor consolidado. Cada sinapsis que cambia su importancia se cobra
+como un cambio sináptico.
+
 Energía (la cobra el mundo): spikes esperados con el conteo de net.spikes() en spikes, 10 e eventos
 por unidad oculta o de salida y presentación (0.5 eventos por ms en 20 ms) y 3 pb spikes extra por
 evento (25 e con pb 0.5), en percibir y en aprender; y cada sinapsis cambiada (red y lecturas).
@@ -53,6 +60,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..dendritas.consolidacion import MarcadoCaptura
 from ..dendritas.rate import RateNet
 from .aprendiz import AprendizTresFactores, _Plastica
 
@@ -90,7 +98,8 @@ class CerebroTasas(AprendizTresFactores):
                  escala_rasgos: float = 1.0, p_azar: float = 0.0, tau: float = 1000.0,
                  kappa: float = 0.5, tau_balance: float = 100.0, tau_error: float = 100.0,
                  sentidos=None, eps_pred: float = 0.05, theta: float = 0.7, delta: float = 0.05,
-                 tau_lento: float = 1000.0, periodo_critico: int = 4000):
+                 tau_lento: float = 1000.0, periodo_critico: int = 4000, consolidacion: float = 0.0,
+                 xi_consolidacion: float = 0.1):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -119,6 +128,10 @@ class CerebroTasas(AprendizTresFactores):
         self.k_spk = self.SPK_POR_UNIDAD * (1 + 3 * self.red.pb)
         L = self.red.L
         self.capas = {"completa": list(range(1, L + 1)), "reservorio": [L], "congelada": []}[plasticidad]
+        # etapa 5: consolidación por marcado y captura (consolidacion.py); c = consolidacion > 0. La
+        # captura la dispara la transición de g3 de «consolidado» a «aprender» (la sorpresa)
+        self.mc = (MarcadoCaptura(self.red.W, self.red.b, self.capas, consolidacion, xi_consolidacion)
+                   if consolidacion > 0 and self.capas else None)
         nf = n_entrada + int(sum(ocultas))
         self.nf = nf
         self.W_a = _Plastica(np.zeros((n_acciones, nf)))
@@ -139,7 +152,7 @@ class CerebroTasas(AprendizTresFactores):
         self._T = np.eye(4, dtype=np.float32)
         self.cuenta = dict(spk_percibir=0.0, spk_aprender=0.0, syn_red=0.0, syn_lectura=0.0,
                            eventos=0, necesidad=0.0, compuerta=0.0, pasos=0, validos=0,
-                           modo_aprender=0)
+                           modo_aprender=0, capturas=0, syn_consolidar=0.0)
 
     # ------------------------------------------------------------------ compuerta
     def _hambre(self, E: float) -> float:
@@ -178,11 +191,19 @@ class CerebroTasas(AprendizTresFactores):
             self.error += self.a_err * (err - self.error)
             self.error_lento += self.a_lento * (err - self.error_lento)
             dif = self.error - self.error_lento
+            antes = self.aprendiendo
             if self.aprendiendo:
                 self.aprendiendo = not (self.error < self.theta and abs(dif) < self.delta)
             else:
                 self.aprendiendo = self.error > self.theta + self.delta or dif > self.delta
             c["modo_aprender"] += int(self.aprendiendo)
+            if self.mc is not None and not antes and self.aprendiendo:
+                # la sorpresa captura lo marcado: cada sinapsis que cambia su importancia se cobra
+                n = self.mc.capturar(self.red.W, self.red.b)
+                c["capturas"] += 1
+                c["syn_consolidar"] += n
+                c["syn_red"] += n
+                self._syn += n
         if not self.capas or not valido or self._x_prev is None:
             return
         c["validos"] += 1
@@ -197,12 +218,20 @@ class CerebroTasas(AprendizTresFactores):
         c["spk_aprender"] += s
         c["eventos"] += 1
         d = red.deltas(e, self._T[int(simbolo)])
+        mc = self.mc
         for l in self.capas:
-            dW = (red.eta * np.outer(d[l], e[l - 1])).astype(red.W[l].dtype)
+            u = (red.eta * np.outer(d[l], e[l - 1])).astype(red.W[l].dtype)
+            dW = u if mc is None else mc.cambio(l, red.W[l], u, red.eta)
             m = np.abs(dW) >= self.resolucion
             n = int(m.sum())
-            red.W[l] += dW * m
-            red.b[l] += (red.eta * d[l]).astype(red.b[l].dtype)
+            dW = dW * m
+            red.W[l] += dW
+            ub = (red.eta * d[l]).astype(red.b[l].dtype)
+            db = ub if mc is None else mc.cambio(l, red.b[l], ub, red.eta, sesgo=True)
+            red.b[l] += db
+            if mc is not None:
+                mc.marcar(l, u, dW, red.eta)
+                mc.marcar(l, ub, db, red.eta, sesgo=True)
             self._syn += n
             c["syn_red"] += n
 

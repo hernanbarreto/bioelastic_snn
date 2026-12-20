@@ -252,7 +252,7 @@ compuerta. Las pruebas, de necesidad 1 a necesidad 3, están en [6.2](#62-mundo-
 
 ## 3. Fundamentos biológicos
 
-Síntesis de ocho revisiones con fuentes primarias. Las conclusiones de diseño que salen de cada
+Síntesis de nueve revisiones con fuentes primarias. Las conclusiones de diseño que salen de cada
 punto están en la [arquitectura objetivo](#42-arquitectura-objetivo).
 
 ### 3.1 Corteza y tálamo
@@ -447,6 +447,54 @@ Medible es el acceso, no la experiencia subjetiva.
   Puede ser repasar sin entrada que compita, aplicar otra regla —escalado selectivo, generación,
   desaprendizaje— o respetar el orden de las fases.
 - **El insight necesita conocimiento implícito previo** ([Verleger et al. 2013](https://doi.org/10.2478/v10053-008-0143-8): el sueño profundo actúa sobre quienes ya habían adquirido la regularidad de forma implícita).
+
+### 3.8 Consolidación contra la interferencia
+
+Relevamiento de los mecanismos biológicos que protegen lo aprendido de la interferencia de lo nuevo
+usando información local (metadato: 2026-12-20). Para cada candidato: base biológica, qué
+información usa cada sinapsis o neurona, si necesita saber cuándo cambia la tarea y qué cifras hay
+en los bancos de la comparación externa ([9.1](#91-comparación-externa)) o en los más cercanos.
+
+| Mecanismo | Base biológica | Información que usa | ¿Necesita el aviso de cambio de tarea? | Cifras publicadas |
+|---|---|---|---|---|
+| Marcado y captura sináptico ([Frey y Morris 1997](https://doi.org/10.1038/385533a0); [Redondo y Morris 2011](https://doi.org/10.1038/nrn2963)) | La potenciación temprana dura menos de tres horas; un estímulo débil la vuelve tardía, dependiente de síntesis de proteínas, si otra entrada de las mismas neuronas recibió un estímulo fuerte. La marca es local, no necesita síntesis de proteínas y decae en menos de tres horas. Se reproduce en la rata viva ([Shires et al. 2012](https://doi.org/10.1038/ncomms2250)) y en la conducta: un entrenamiento débil, que solo deja memoria de corto plazo, pasa a largo plazo si cerca en el tiempo el animal explora un ambiente nuevo, no uno conocido ([Moncada y Viola 2007](https://doi.org/10.1523/JNEUROSCI.1083-07.2007); [Wang, Redondo y Morris 2010](https://doi.org/10.1073/pnas.1008638107)). Las neuronas del locus coeruleus responden a la novedad y su activación imita el efecto, que depende de los receptores D1/D5 del hipocampo ([Takeuchi et al. 2016](https://doi.org/10.1038/nature19325)) | La marca: la huella del cambio reciente de cada sinapsis. Los productos de plasticidad: comunes a la neurona, los dispara un evento fuerte o nuevo por neuromodulación | No: lo dispara la novedad | No se encontró ninguna en MNIST permutado ni dividido |
+| Metaplasticidad y sinapsis en cascada ([Fusi, Drew y Abbott 2005](https://doi.org/10.1016/j.neuron.2005.02.001); [Benna y Fusi 2016](https://doi.org/10.1038/nn.4401)) | Cada sinapsis tiene estados con distinta plasticidad, procesos bioquímicos de escalas de tiempo distintas. En la cadena de Benna y Fusi, las variables ocultas se equilibran con sus vecinas y la capacidad de memoria crece casi lineal con el número de sinapsis, contra la raíz cuadrada de la cascada | Solo las variables propias de la sinapsis | No | En redes binarias con la variable oculta como estado metaplástico ([Laborieux et al. 2021](https://doi.org/10.1038/s41467-021-22768-y)): MNIST permutado con varias épocas por tarea, cerca de EWC adaptado; cifras en figura. No necesita las fronteras de tarea |
+| Importancia sináptica, SI ([Zenke, Poole y Ganguli 2017](https://arxiv.org/abs/1703.04200)) | Abstracción de la complejidad sináptica; los autores no afirman que las sinapsis biológicas se comporten así | La integral de camino del gradiente por el cambio de cada peso, calculable en la sinapsis; el gradiente es global | Sí: la importancia y el ancla se actualizan al terminar cada tarea | En el protocolo de A-GEM no entrenó con los hiperparámetros de su validación ([Chaudhry et al. 2019](https://arxiv.org/abs/1812.00420)). Con 100 tareas y varias épocas, 82.3 % ([Masse et al. 2018](https://doi.org/10.1073/pnas.1803839115)). Reimplementada aquí con gradiente y fronteras: 87.3 % en `pmnist_agem` y 91.8 % en `pmnist_hlop` |
+| Proyección ortogonal hebbiana con lateral, HLOP ([Xiao et al. 2024](https://arxiv.org/abs/2402.11984)) | Conexiones laterales con aprendizaje hebbiano y antihebbiano que extraen el subespacio principal de la actividad. Que un circuito lateral proyecte las trazas de plasticidad es una propuesta, sin medición directa | La traza presináptica menos su proyección en el subespacio de las tareas viejas, x − HᵀHx, que calcula el circuito lateral; neuronas de subespacio por capa: 80, 200 y 100 en la primera tarea y 70 más por tarea, 20 menos cada 3 tareas | Sí: el subespacio nuevo se consolida al terminar cada tarea | `pmnist_hlop`: 95.15 %, BWT −1.30 (red de spikes con DSR); 95.25 % en una red sin spikes. GPM 94.80 %, EWC 91.45 %, sin protección 70.61 %, todo junto 96.15 %. Con alineamiento de feedback y de signo, cifras solo en figura |
+| Compuertas de contexto dendríticas ([Masse et al. 2018](https://doi.org/10.1073/pnas.1803839115); [Iyer et al. 2022](https://doi.org/10.3389/fnbot.2022.846219)) | Segmentos dendríticos que reconocen un contexto y habilitan a la neurona, con inhibición local que deja pocas activas | Un vector de contexto que llega a las dendritas: la identidad de la tarea (XdG) o un prototipo de la tarea, que puede formarse en línea con una prueba t entre lotes | XdG sí; los prototipos en línea, no | MNIST permutado, 100 tareas: XdG + SI 95.4 %, XdG sola 61.4 %. Dendritas activas, promedio de 8 semillas: 10 tareas 94.6 % con el contexto dado y 94.3 % con prototipos en línea; con SI, 97.2 %; 100 tareas: 81.4, 76.9 y 91.6 % |
+
+Para consolidar sin aviso externo, [Aljundi, Kelchtermans y Tuytelaars 2019](https://arxiv.org/abs/1812.03596)
+deciden cuándo actualizar la importancia mirando la pérdida: una meseta indica que lo actual está
+aprendido y un pico, que llegó algo distinto.
+
+**Elección para la primera prueba de la etapa 5: marcado y captura con importancia local.** Cada
+sinapsis lleva una marca, la huella de sus propios cambios: la integral de camino de SI con el
+cambio de la regla local en lugar del gradiente. Una captura convierte la marca en importancia
+consolidada y fija el valor consolidado, hacia el que la sinapsis tiende a volver en proporción a
+su importancia. La captura la dispara la sorpresa: el mismo detector de error inesperado de la
+compuerta g3. Diseño en [6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba).
+
+- **Base biológica.** Es el candidato con más evidencia experimental. Marca local, productos
+  comunes a la neurona y captura por novedad están medidos en el corte, en la rata viva y en la
+  conducta, y su desencadenante, la novedad que activa el locus coeruleus, también. Encaja en el
+  esquema de tres factores de [3.5](#35-motivaciones-evolución-y-desafíos): la marca es la
+  elegibilidad y la sorpresa es el tercer factor.
+- **Compatibilidad con la necesidad.** Consolidar queda gobernado por la sorpresa que ya mide el
+  cerebro: el error de anticipación inesperado que en g3 reabre la plasticidad. La sorpresa que
+  reabre el aprendizaje consolida lo anterior. No hace falta un aviso de cambio de tarea, que la
+  red no recibe. No agrega spikes: consolidar es estado sináptico, y cada sinapsis capturada se
+  cobra como un cambio, como la memoria de largo plazo que cuesta vida en *Drosophila*
+  ([Mery y Kawecki 2005](https://doi.org/10.1126/science.1111331)).
+- **Potencial medido.** La misma forma de cálculo, con el gradiente y las fronteras, sube el acierto
+  final de los bancos 36.6 puntos en `pmnist_agem` (SI 87.3 % contra 50.7 % de SGD) y 7.2 en
+  `pmnist_hlop` (91.8 contra 84.6 %). HLOP tiene la mejor cifra publicada, 95.15 %, pero necesita
+  neuronas laterales que disparan y aprenden en cada paso, las fronteras de tarea y un circuito sin
+  medición directa. Queda como candidato siguiente y es combinable. Las compuertas de contexto
+  necesitan la identidad de la tarea o una inferencia aparte. La metaplasticidad sola no tiene cifras
+  en el texto.
+- **Predicción que puede fallar.** Con la regla local en lugar del gradiente, la marca puede no
+  señalar las sinapsis de las que depende lo aprendido: en las capas ocultas, el cambio de tipo fa
+  se alinea poco con el gradiente.
 
 ## 4. Arquitectura
 
@@ -2681,6 +2729,48 @@ resumen en `results/poda/resumen.json`.
   `harlow` en la completa: aprender a aprender, 0.0 desde 2580101.
 - **Hallazgo:** con 20 semillas main no cumple el piso de reversión en todas: la semilla 16 da
   9.7 errores y el piso es 6.
+
+### 6.7 Consolidación por marcado y captura: etapa 5, primera prueba
+
+Primera prueba de la etapa 5, «aprender tareas nuevas sin destruir de forma significativa las
+anteriores» ([2.5](#25-plan-de-investigación-por-etapas)). El mecanismo y su elección están en
+[3.8](#38-consolidación-contra-la-interferencia). Criterios en
+`results/externo/criterios_etapa5_1.json`, fijados antes de calibrar y de medir. Código en
+`bioelastic/dendritas/consolidacion.py`, en la red del banco (`experiments/exp_externo.py`,
+`h3c_mc`) y en `CerebroTasas`. Tests en `tests/test_consolidacion.py`.
+
+**Mecanismo.** Por sinapsis, con u el cambio que pide la regla H3c:
+
+- cambio aplicado: dw = u − min(1, η c Ω) (w − w_c), la regla más un retorno al valor consolidado
+  w_c en proporción a la importancia Ω;
+- marca: ω += u dw / η, la integral de camino de SI con la regla local en lugar del gradiente;
+- captura: Ω += max(ω, 0) / ((w − w_c)² + ξ), después w_c = w y ω = 0.
+
+La captura la dispara la sorpresa: la transición de «consolidado» a «aprender» del detector de g3,
+con sus parámetros sin cambios (θ 0.7, δ 0.05, medias del error de 100 y 1 000 presentaciones). El
+error de cada muestra es 1 − p de la clase enseñada, con la normalización de la predicción del
+cerebro. La red no recibe aviso de cambio de tarea. Antes de la primera captura la importancia es
+cero y la red es `h3c` bit a bit; con lote 1, la red del banco es paso a paso el cerebro con
+consolidación, capturas incluidas (tests).
+
+**Diagnóstico previo del disparador** (semilla piloto 100, tareas de calibración, red sin
+consolidación). El detector da una transición por cambio de tarea: a las 14 muestras de la tarea
+nueva en `pmnist_hlop`, y a las 9 y 11 en `pmnist_agem`, más una a mitad de la tercera tarea de
+`pmnist_agem`. Ninguna en la primera tarea.
+
+**Preinscripción.**
+
+- **Bancos:** los tres de la comparación externa 1, con el mismo protocolo, las mismas semillas de
+  medición (0 a 9) y la η de `h3c`. Solo se calibra c, en las semillas piloto 100 y 101, con la
+  grilla 0.01, 0.1, 1, 10 y 100 y la regla del borde. ξ es el de SI en cada banco.
+- **Criterio principal:** en los dos permutados, el acierto final de `h3c_mc` supera al de `h3c`
+  con IC 95 % de la diferencia pareada mayor que 0 y en 10 de 10 semillas.
+- **Control de daño:** el acierto en línea durante la primera tarea no cae más de 2 puntos: límite
+  inferior del IC de la diferencia mayor que −2.
+- **Meta descriptiva:** la distancia a EWC, SI y SGD reimplementados y a las cifras publicadas.
+- **Mundo, solo si gana en los bancos:** 272 semillas nuevas desde la 882, con vida y anticipación no
+  inferiores al default (márgenes de necesidad 4). c se calibra en las semillas piloto 100 a 119. Se
+  informa la velocidad de reaprendizaje.
 
 ## 7. Registro de resultados negativos
 
