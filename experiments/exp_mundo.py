@@ -24,7 +24,15 @@ import numpy as np
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 
-from bioelastic.mundo import Agente, Genoma, Mundo, config  # noqa: E402
+from bioelastic.mundo import Agente, Genoma, Mundo  # noqa: E402
+from bioelastic.mundo import config as _config_mundo  # noqa: E402
+
+
+def config(**kw):
+    """El mundo de las fases 1 a 4: precio por spike de la fase 1 (2 x 10^-5), fijado para el
+    aprendiz mínimo; el mundo por defecto usa el de la etapa 4 (10^-6)."""
+    kw.setdefault("por_spike", 2.0e-5)
+    return _config_mundo(**kw)
 
 SALIDA = pathlib.Path(os.environ.get("MUNDO_SALIDA", RAIZ / "results" / "mundo"))
 
@@ -46,7 +54,7 @@ def fase1(semillas=(0, 1, 2, 3, 4), pasos=4000):
     filas = []
     for s in semillas:
         m = Mundo(config(), semilla=s)
-        ag = Agente(semilla=1000 + s)
+        ag = Agente(semilla=1000 + s, aprendiz="minimo")
         i = m.agregar_agente(ag)
         cfg = m.cfg
         K = cfg.K
@@ -189,6 +197,7 @@ class Vida:
 
     def __init__(self, semilla: int, cfg=None, genoma=None, **kw_agente):
         self.m = Mundo(cfg or config(), semilla=semilla)
+        kw_agente.setdefault("aprendiz", "minimo")     # las fases 1 a 4 se midieron con el aprendiz mínimo
         self.ag = Agente(genoma, semilla=10_000 + semilla, K=self.m.cfg.K, **kw_agente)
         self.i = self.m.agregar_agente(self.ag)
         self.reg = []   # (t, E, accion, fuente, rol, firma_acuse, acierto, spikes, ctx, senal0, oferta)
@@ -580,6 +589,8 @@ def _correr_evo(nombre: str, limite_cpu_s: float | None = None, **kw):
     from bioelastic.mundo.evolucion import Evolucion, config_evolucion
     cache = SALIDA / f"{nombre}.pkl"
     SALIDA.mkdir(parents=True, exist_ok=True)
+    kw.setdefault("aprendiz", "minimo")     # las fases 1 a 4 se midieron con el aprendiz mínimo
+    kw.setdefault("por_spike", 2.0e-5)      # y con el precio por spike de la fase 1
     ev = Evolucion.cargar(str(cache)) if cache.exists() else Evolucion(config_evolucion(**kw))
 
     def informe(f):

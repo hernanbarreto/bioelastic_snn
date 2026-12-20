@@ -14,6 +14,7 @@ from __future__ import annotations
 import numpy as np
 
 from .aprendiz import AprendizLIF
+from .cerebro import CerebroTasas
 from .genoma import Genoma
 from .mundo import Observacion, Salida
 from .senales import (K_REF, Curiosidad, Emocion, Homeostasis, Insula, Novedad, Pavlov,
@@ -40,8 +41,11 @@ class Agente:
         """recompensa: 'interna' (señales de los recursos) o 'aptitud' (control de Singh, Lewis y
         Barto: +1 por cada reproducción; los reflejos innatos siguen).
         congelado: control de Baldwin; ninguna plasticidad en vida (pesos, ínsula, Pavlov, modelo).
-        aprendiz: fábrica (n_entrada, n_acciones, genoma, rng) -> AprendizTresFactores; por defecto
-        el LIF mínimo. Aquí se enchufa la neurona de dos compartimentos (rama agent/dendritas).
+        aprendiz: None (por defecto) es el cerebro en tasas que anticipa (cerebro.py: plasticidad
+        completa, compuerta alostática con sorpresa; README 6.4, necesidad 3); "minimo" es el
+        aprendiz LIF mínimo con la tabla de pares del modelo del mundo, con el que se midieron las
+        fases 1 a 4 y que queda como techo descriptivo; o una fábrica (n_entrada, n_acciones,
+        genoma, rng) -> AprendizTresFactores.
         curiosidad: 'progreso' (Oudeyer) o 'error' (diagnóstico: premia el error crudo; es el
         reemplazo que cae en el televisor con estática)."""
         self.genoma = genoma or Genoma.defecto()
@@ -56,6 +60,10 @@ class Agente:
         self.rng = np.random.default_rng(semilla)
         self.n_in = n_entrada(K)
         if aprendiz is None:
+            self.red = CerebroTasas(self.n_in, self.n_acc, g, self.rng,
+                                    plasticidad="congelada" if congelado else "completa",
+                                    semilla=semilla, sentidos=indices_sentidos(K))
+        elif aprendiz == "minimo":
             self.red = AprendizLIF(self.n_in, self.n_acc, g, self.rng, n_oculta=n_oculta, congelado=congelado)
         else:
             self.red = aprendiz(self.n_in, self.n_acc, g, self.rng)

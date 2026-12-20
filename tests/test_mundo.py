@@ -246,9 +246,11 @@ def test_genoma_sin_pesos_y_acotado():
     from bioelastic.mundo.genoma import N_GENES
     assert N_GENES <= 64
     g = Genoma.defecto()
-    a = Agente(g, semilla=0)
-    n_pesos = a.red.W_in.w.size + a.red.W_a.w.size + a.red.w_c.w.size
+    a = Agente(g, semilla=0)            # el cerebro por defecto, en tasas
+    n_pesos = sum(W.size for W in a.red.red.W[1:]) + a.red.W_a.w.size + a.red.w_c.w.size
     assert n_pesos > 10 * N_GENES       # los pesos se aprenden en vida, no vienen en el genoma
+    m = Agente(g, semilla=0, aprendiz="minimo")
+    assert m.red.W_in.w.size + m.red.W_a.w.size + m.red.w_c.w.size > 10 * N_GENES
     h = g.mutar(np.random.default_rng(0))
     assert h != g and len(h.v) == N_GENES
 
@@ -511,7 +513,8 @@ def _evo(**kw):
 
 
 def test_evolucion_minima_dos_generaciones():
-    ev = _evo()
+    # la fase 4 se midió con el aprendiz mínimo y el precio por spike de la fase 1
+    ev = _evo(aprendiz="minimo", por_spike=2.0e-5)
     serie = ev.correr()
     assert max(f["generacion_max"] for f in serie) >= 2
     assert all(f["residuo_balance"] < 1e-9 and f["conducta_invalida"] is None for f in serie)
@@ -522,13 +525,27 @@ def test_evolucion_minima_dos_generaciones():
     assert hijos
     for h in hijos:
         assert len(h.genoma.v) <= 64
-        fresco = Agente(h.genoma, semilla=0, K=7)
+        fresco = Agente(h.genoma, semilla=0, K=7, aprendiz="minimo")
         assert h.mente.red.W_in.w.shape == fresco.red.W_in.w.shape
     madres = {r["id"]: r["genoma"] for r in m.muertos}
     madres.update({i: a.genoma for i, a in m.agentes.items()})
     assert any(h.genoma != madres.get(h.madre) for h in hijos if h.madre in madres)
     for clave in ("novedad", "cambio", "complejidad", "diversidad_conductual", "diversidad_genetica"):
         assert clave in serie[-1]["apertura"]
+
+
+def test_evolucion_con_el_cerebro_por_defecto():
+    """El cerebro en tasas nace, se reproduce y hereda el genoma sin pesos, con el balance cerrado."""
+    ev = _evo()
+    serie = ev.correr()
+    assert all(f["residuo_balance"] < 1e-9 and f["conducta_invalida"] is None for f in serie)
+    assert sum(f["nacimientos"] for f in serie) > 0 and max(f["generacion_max"] for f in serie) >= 1
+    hijos = [a for n in ev.nichos for a in n.mundo.agentes.values() if a.madre >= 0]
+    assert hijos
+    fresco = Agente(hijos[0].genoma, semilla=0, K=7)
+    for h in hijos:
+        assert type(h.mente.red).__name__ == "CerebroTasas"
+        assert [W.shape for W in h.mente.red.red.W[1:]] == [W.shape for W in fresco.red.red.W[1:]]
 
 
 def test_evolucion_reanudable_bit_a_bit(tmp_path):

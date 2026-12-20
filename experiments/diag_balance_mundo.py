@@ -47,7 +47,8 @@ def balances(m):
     return plano, comp
 
 ev = Evolucion(config_evolucion(poblacion=32, nichos=1, edad_max=10_000, epoca=1000, epocas=int(sys.argv[1]),
-                                p_regen=0.3, tasa_cambio=0.0, semilla=0))
+                                p_regen=0.3, tasa_cambio=0.0, semilla=0,
+                                aprendiz="minimo", por_spike=2.0e-5))   # como en la fase 4
 while ev.t_epoca < ev.ce.epocas:
     m = ev.nichos[0].mundo
     ev.epoca()

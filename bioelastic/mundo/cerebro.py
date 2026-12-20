@@ -29,6 +29,9 @@ Compuerta (el evento que habilita la plasticidad ocurre con probabilidad N):
                         símbolo que llegó)
 con hambre(E) = clip(2 (E_eq - E) / E_eq, 0, 1), la misma de senales.py.
 
+Por defecto (README 6.4, necesidad 3): plasticidad completa y compuerta alostatica_sorpresa con
+tau 1000 y kappa 0.5, fijados en las semillas piloto. Es el cerebro por defecto del agente.
+
 Energía (la cobra el mundo): spikes esperados con el conteo de net.spikes() en spikes, 10 e eventos
 por unidad oculta o de salida y presentación (0.5 eventos por ms en 20 ms) y 3 pb spikes extra por
 evento (25 e con pb 0.5), en percibir y en aprender; y cada sinapsis cambiada (red y lecturas).
@@ -69,9 +72,9 @@ class CerebroTasas(AprendizTresFactores):
     SPK_POR_UNIDAD = 10.0
 
     def __init__(self, n_entrada: int, n_acciones: int, genoma, rng: np.random.Generator,
-                 plasticidad: str = "completa", compuerta: str = "siempre", ocultas=(32, 32),
+                 plasticidad: str = "completa", compuerta: str = "alostatica_sorpresa", ocultas=(32, 32),
                  eta: float = 0.1, amp: float = 0.125, resolucion: float = 1e-6, semilla: int = 0,
-                 escala_rasgos: float = 1.0, p_azar: float = 0.0, tau: float = 300.0,
+                 escala_rasgos: float = 1.0, p_azar: float = 0.0, tau: float = 1000.0,
                  kappa: float = 0.5, tau_balance: float = 100.0, tau_error: float = 100.0,
                  sentidos=None, eps_pred: float = 0.05):
         if plasticidad not in PLASTICIDADES:

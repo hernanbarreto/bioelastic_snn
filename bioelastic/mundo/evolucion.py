@@ -57,6 +57,8 @@ class ConfigEvolucion:
     parasitos: bool = True
     recompensa: str = "interna"       # "aptitud" = control de Singh, Lewis y Barto
     congelado: bool = False           # control de Baldwin
+    aprendiz: str | None = None       # None: el cerebro por defecto; "minimo": el de las fases 1 a 4
+    por_spike: float = 1.0e-6         # el del mundo por defecto; la fase 4 se midió con 2e-5
     tasa_mutacion: float = 1.0
     sigma_log_plast: float = 0.0
     p_regen: float = 0.08
@@ -76,9 +78,12 @@ class fabrica_agente:
 
     def __init__(self, cfg: ConfigEvolucion, K: int = 7):
         self.recompensa, self.congelado, self.K = cfg.recompensa, cfg.congelado, K
+        self.aprendiz = cfg.aprendiz
 
     def __call__(self, genoma, semilla):
-        return Agente(genoma, semilla=semilla, K=self.K, recompensa=self.recompensa, congelado=self.congelado)
+        # las cachés anteriores al cerebro por defecto no tienen el campo: son del aprendiz mínimo
+        return Agente(genoma, semilla=semilla, K=self.K, recompensa=self.recompensa, congelado=self.congelado,
+                      aprendiz=getattr(self, "aprendiz", "minimo"))
 
 
 @contextmanager
@@ -116,7 +121,7 @@ def _cfg_mundo(ce: ConfigEvolucion, amb: np.ndarray):
     return config(reproduccion=True, n_max_agentes=ce.poblacion, edad_max=ce.edad_max,
                   tasa_cambio=ce.tasa_cambio, periodo_contexto=ce.periodo_contexto,
                   parasitos=ce.parasitos, amenaza=not ce.parasitos, tasa_mutacion=ce.tasa_mutacion,
-                  sigma_log_plast=ce.sigma_log_plast,
+                  sigma_log_plast=ce.sigma_log_plast, por_spike=getattr(ce, "por_spike", 2.0e-5),
                   p_regen=float(amb[0]), par_robo=float(amb[1]), corrupcion_toxica=float(amb[2]),
                   p_ruido_senal=float(amb[3]), vel_amenaza=float(amb[4]))
 

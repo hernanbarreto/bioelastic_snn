@@ -186,6 +186,27 @@ def test_indices_sentidos():
                                                          o.contexto]))
 
 
+def test_cerebro_por_defecto_del_agente():
+    """Necesidad 3: el cerebro en tasas con plasticidad completa y la compuerta alostática con
+    sorpresa (tau 1000, kappa 0.5) es el del agente por defecto; el aprendiz mínimo queda con
+    aprendiz="minimo" para reproducir las fases 1 a 4; el precio por spike del mundo es el de la
+    etapa 4."""
+    from bioelastic.mundo.aprendiz import AprendizLIF
+    ag = Agente(semilla=0, K=7)
+    r = ag.red
+    assert isinstance(r, CerebroTasas) and ag.predice
+    assert (r.plasticidad, r.compuerta, r.tau, r.kappa) == ("completa", "alostatica_sorpresa", 1000.0, 0.5)
+    np.testing.assert_array_equal(r.sentidos, indices_sentidos(7))
+    assert Agente(semilla=0, congelado=True).red.plasticidad == "congelada"
+    m = Agente(semilla=0, aprendiz="minimo")
+    assert isinstance(m.red, AprendizLIF) and not m.predice
+    assert config().por_spike == 1.0e-6
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "experiments"))
+    import exp_mundo as M
+    assert M.config().por_spike == 2.0e-5 and not M.Vida(0).ag.predice
+    assert X.fabrica("e", 0, X.diseno(), 3) == "minimo"
+
+
 def _agente(compuerta="siempre", K=3, semilla=0):
     fab = lambda n_in, n_acc, g, rng: CerebroTasas(n_in, n_acc, g, rng, compuerta=compuerta, ocultas=(8, 8),
                                                    semilla=semilla, sentidos=indices_sentidos(K))

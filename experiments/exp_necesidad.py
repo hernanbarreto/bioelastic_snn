@@ -129,7 +129,7 @@ class CuriosidadUnSimbolo(Curiosidad):
 def fabrica(cond: str, semilla: int, d: dict, K: int):
     spec = CONDICIONES[cond]
     if spec in ("lif", "tabla1"):
-        return None
+        return "minimo"          # el aprendiz mínimo con la tabla del modelo del mundo
     plasticidad, compuerta = spec
     rt = d["red_tasas"]
 
