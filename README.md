@@ -45,7 +45,7 @@ Una etapa empieza solo cuando la anterior cumple su criterio de salida, preinscr
 | 1. Neurona | **Cumplida** | Los 33 puntos de la superficie de sensibilidad, de ×0.5 a ×2 por parámetro, cumplen la etapa 2 y la estabilidad ([6.1.4](#614-etapa-1-superficie-de-sensibilidad)) |
 | 2. Una capa | **Cumplida** | Una capa en spikes supera al reservorio en 10 de 10 semillas: MNIST +3.86, Fashion +2.32, CIFAR gris local +4.15, paridad de 4 bits +0.20 ([6.1.3](#613-etapa-2-una-capa)) |
 | 3. Crédito entre capas | **Cerrada en su forma supervisada** | La retroalimentación directa resolvió el relevo; el colapso de dimensión fue un síntoma; el oráculo y la regla evolutiva no sirvieron. 3 capas quedan 1.94 puntos debajo de 1 capa ([6.1.5](#615-etapa-3-crédito-entre-capas)) |
-| 4. Anticipar por necesidad | **En curso** | Necesidad 1 y 2, en spikes: no ganan al reservorio. El banco de conjunciones (rondas 1 a 3) eligió tasas. Necesidad 2t: no cumple por poco. Necesidad 3: cerebro confirmado y compuerta g2 por defecto. Necesidad 4, la prueba de salida con 272 semillas: cumplen los criterios 1, 2 y 4; el 3 falla porque g2 anticipa 0.020 menos que aprender siempre (margen 0.03) ([6.2.7](#627-necesidad-4-prueba-de-salida-de-la-etapa-4)). El default volvió a aprender siempre; necesidad 5 prueba la compuerta g3 |
+| 4. Anticipar por necesidad | **En curso** | Necesidad 1 y 2, en spikes: no ganan al reservorio. El banco de conjunciones (rondas 1 a 3) eligió tasas. Necesidad 2t: no cumple por poco. Necesidad 3: cerebro confirmado y compuerta g2 por defecto. Necesidad 4, la prueba de salida con 272 semillas: cumplen los criterios 1, 2 y 4; el 3 falla porque g2 anticipa 0.020 menos que aprender siempre (margen 0.03) ([6.2.7](#627-necesidad-4-prueba-de-salida-de-la-etapa-4)). El default volvió a aprender siempre. Necesidad 5, con la compuerta g3: el mismo resultado (anticipación −0.029, IC [−0.045, −0.014]), con toda la pérdida en el primer tercio de la vida ([6.2.8](#628-necesidad-5-compuerta-g3-la-necesidad-de-información-manda)) |
 | 5. Memoria y aprendizaje continuo | Bloqueada | Espera la etapa 4. El sueño de la línea de base no cumplió ningún criterio ([6.3](#63-sueño)) |
 | 6. Regulación y acción | Bloqueada | Espera la etapa 5 |
 | 7. Vida autónoma | Bloqueada | Espera la etapa 4. Referencia: el aprendiz mínimo con tabla vive 30 000 de 30 000 pasos |
@@ -55,11 +55,15 @@ Una etapa empieza solo cuando la anterior cumple su criterio de salida, preinscr
 
 Pasos propuestos; cada criterio se preinscribe antes de medir.
 
-1. **Cerrar la etapa 4: necesidad 5, en curso.** En necesidad 4
-   ([6.2.7](#627-necesidad-4-prueba-de-salida-de-la-etapa-4)) solo falló la anticipación de g2, por
-   el aprendizaje temprano. La compuerta g3 deja que la necesidad de información mande mientras hay
-   mucho por aprender. Se mide contra aprender siempre, el default, con los mismos criterios y
-   márgenes (`results/mundo/criterios_necesidad_5.json`).
+1. **Cerrar la etapa 4: período crítico.** En necesidad 4 y 5
+   ([6.2.7](#627-necesidad-4-prueba-de-salida-de-la-etapa-4),
+   [6.2.8](#628-necesidad-5-compuerta-g3-la-necesidad-de-información-manda)) solo falla la
+   anticipación, y la pérdida está en el primer tercio de la vida; después no se mide diferencia.
+   Paso siguiente, a preinscribir con los mismos criterios contra aprender siempre: la plasticidad
+   abierta del todo durante la crianza, el análogo de los períodos críticos del desarrollo, y la
+   compuerta solo después. En la corteza, los períodos críticos ocurren temprano y duran en
+   proporción a la vida esperada de la especie
+   ([Hensch 2005](https://doi.org/10.1038/nrn1787)).
 2. **Profundidad sin etiquetas.** La etapa 3 dejó abierta la pregunta de si la profundidad paga.
    En el mundo: dos capas ocultas contra una con el mismo número de neuronas.
 3. **Distancia con el techo.** Antes de agregar mecanismos, medir la anticipación después de cada
@@ -1863,6 +1867,82 @@ retroalimentación fija al azar capa por capa, τ 1 000 y κ 0.5.
   el principio de prioridad, aprender siempre aprende mejor con la misma vida, y vuelve a ser el
   default de `CerebroTasas`.
 
+#### 6.2.8 Necesidad 5: compuerta g3, la necesidad de información manda
+
+Es necesidad 4 con otra compuerta, medida contra aprender siempre, que es el default. Criterios en
+`results/mundo/criterios_necesidad_5.json`, fijados antes de medir. Se aplican los mismos 4
+criterios y márgenes; el control del criterio 1 es el reservorio con g3 (d_g3).
+
+- **Forma de g3** (`compuerta="alostatica_informacion"`). N = max(N_E, N_inf), donde N_E es la
+  necesidad de energía alostática de g1.
+  - **Necesidad de información.** N_inf vale 1 en modo «aprender» y min(1, κ ε) en modo
+    «consolidado». Usa dos medias móviles del error de anticipación: ε, la rápida (100 pasos), y
+    ε_l, la lenta (1 000 pasos).
+  - **Paso a «consolidado».** Cuando el error es bajo y estable: ε < θ y |ε − ε_l| < δ.
+  - **Vuelta a «aprender».** Cuando el error es alto (ε > θ + δ) o mayor que el esperado
+    (ε − ε_l > δ).
+  - **Nacimiento.** El agente nace en «aprender».
+- **Base biológica de g3:**
+  - **Novedad.** Las neuronas dopaminérgicas responden a lo nuevo y la respuesta se habitúa con la
+    repetición ([Ljungberg, Apicella y Schultz 1992](https://pubmed.ncbi.nlm.nih.gov/1552316/)).
+    Por eso el agente nace en «aprender».
+  - **Incertidumbre esperada.** La acetilcolina señala la incertidumbre esperada: la falta de
+    confiabilidad conocida de las predicciones en un contexto. La noradrenalina señala la
+    incertidumbre inesperada, los cambios del mundo
+    ([Yu y Dayan 2005](https://doi.org/10.1016/j.neuron.2005.04.026)). En g3, ε_l es el error
+    esperado.
+  - **Interrupción.** El modo fásico de la noradrenalina funciona como una interrupción que reinicia
+    la inferencia ([Dayan y Yu 2006](https://doi.org/10.1080/09548980601004024)). En g3, la
+    sorpresa reabre «aprender».
+  - **Volatilidad.** La tasa de aprendizaje humana sigue a la volatilidad estimada del ambiente
+    ([Behrens et al. 2007](https://doi.org/10.1038/nn1954)).
+- **Calibración** en las semillas piloto 100 a 119, con b en las mismas semillas.
+  - Fijos: δ 0.05, que es la mediana de |ε − ε_l| en vidas piloto de b; τ_lento 1 000; κ 0.5.
+  - Grilla de θ: 0.5, 0.6 y 0.7.
+  - Regla: entre los valores que no anticipan más de 0.015 debajo de b y viven al menos el 95 %,
+    el de menor energía de aprender.
+  - Resultado: los tres cumplen y se eligió θ = 0.7, el extremo de la grilla. Su anticipación
+    piloto fue 0.660, contra 0.663 de b.
+- **Semillas.** Son 272 semillas nuevas, de la 338 a la 609. Es la misma potencia que en necesidad
+  4. El techo (e) se midió en las primeras 33.
+
+| Condición | Vida media (pasos) | Llegan al horizonte | Anticipación (vida) | Anticipación por tercio de vida | Energía de aprender por paso | Balance por paso | Compuerta abierta | Vidas estables |
+|---|---|---|---|---|---|---|---|---|
+| (g3) | 17 200 | 39 de 272 | 0.631 | 0.628 / 0.694 / 0.577 | 3.1 × 10⁻⁴ | −0.82 × 10⁻⁴ | 0.64 | 270 de 272 |
+| (b) siempre, default | 17 352 | 42 de 272 | 0.660 | 0.694 / 0.709 / 0.577 | 4.9 × 10⁻⁴ | −0.78 × 10⁻⁴ | 1 | 270 de 272 |
+| (c) sin plasticidad | 4 733 | 0 de 272 | 0.256 | — | 0 | −8.3 × 10⁻⁴ | — | 272 de 272 |
+| (d_g3) reservorio con g3 | 11 372 | 13 de 272 | 0.509 | 0.469 / 0.561 / 0.509 | 2.3 × 10⁻⁴ | −1.8 × 10⁻⁴ | 0.69 | 272 de 272 |
+| (e) techo, 33 semillas | 30 000 | 33 de 33 | 0.982 | — | 0.5 × 10⁻⁴ | +0.2 × 10⁻⁴ | — | — |
+
+- **Criterio 1, se cumple.** Diferencias de vida:
+  - g3 − c: +12 467 [11 491, 13 444], 269 a 3;
+  - g3 − d_g3: +5 828 [4 668, 6 987], 195 a 73.
+- **Criterio 2, se cumple.** Diferencias de balance por paso:
+  - g3 − c: +7.4 × 10⁻⁴ [7.2, 7.7] × 10⁻⁴;
+  - g3 − d_g3: +1.0 × 10⁻⁴ [0.8, 1.2] × 10⁻⁴.
+- **Criterio 3, no se cumple.**
+  - Energía de aprender: −1.75 × 10⁻⁴ [−1.79, −1.71] × 10⁻⁴, un 36 % menos.
+  - Vida: no es inferior. g3 − 0.9 b da +1 583 [333, 2 834]; g3 − b da −152 [−1 463, 1 159].
+  - Anticipación: g3 − b −0.029 [−0.045, −0.014]. Pasa el margen de 0.03.
+- **Criterio 4, se cumple.** Son estables 270 de 272 vidas. En la última ventana, la fracción de
+  ocultas saturadas es 0.075 en g3 y 0.079 en b.
+- **Veredicto, con la regla fijada.** La etapa 4 no queda cumplida y b sigue por defecto.
+- **Anticipación por tercio de vida, g3 − b:**
+  - primer tercio: −0.066 [−0.082, −0.050];
+  - segundo: −0.014 [−0.040, 0.012];
+  - tercero: 0.000 [−0.022, 0.023].
+  
+  Como en necesidad 4, toda la pérdida está al principio de la vida.
+- **Causa propuesta.**
+  - **θ 0.7 casi no deja el modo «aprender».** El error inicial es 0.75 (azar con 4 símbolos), y θ
+    0.7 queda apenas debajo. g3 pasa en «aprender» el 19 % de los pasos, y en el primer tercio la
+    compuerta se comporta como g2.
+  - **La calibración no podía verlo.** Con 20 semillas piloto, el error estándar de la diferencia
+    de anticipación (~0.03) es del tamaño del margen. Por eso los tres valores de θ cumplieron, y
+    la regla eligió el más barato.
+  - **Lo que muestran necesidad 4 y 5 juntas.** Cualquier compuerta que cierre durante la crianza
+    y el principio de la vida cuesta anticipación. Cerrar después no cuesta nada medible.
+
 ### 6.3 Sueño
 
 **Por qué falló el sueño de la línea de base en f5** (`results/consolidacion_f5.json`):
@@ -2513,6 +2593,7 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 
 | Fecha | Componente | Qué se probó | Qué pasó | Causa |
 |---|---|---|---|---|
+| 2026-12-20 | Mundo | Etapa 4, necesidad 5: compuerta g3 (necesidad de energía alostática o de información con histéresis: nace en «aprender», consolida con el error bajo y estable, reabre ante el error inesperado), θ 0.7 calibrado en 20 semillas piloto, 272 semillas nuevas (338 a 609) contra aprender siempre | Cumplen los criterios 1, 2 y 4. El 3 no: 36 % menos de energía de aprender con vida no inferior, pero anticipa 0.029 menos (IC [−0.045, −0.014]). Por tercio de vida: −0.066, −0.014 y 0.000 | θ 0.7 queda apenas debajo del error inicial (0.75): g3 pasa el 19 % de los pasos en «aprender» y cierra durante la crianza. Con 20 semillas piloto, el error estándar de la anticipación (~0.03) no permitía ver la pérdida. Igual que en necesidad 4, cerrar al principio de la vida cuesta y cerrar después no |
 | 2026-12-20 | Mundo | Compuerta g2 como default: entró en necesidad 3 con 33 semillas, por «no peor» contra aprender siempre (anticipación −0.025, IC [−0.070, 0.021]); necesidad 4 la confirmó con 272 semillas nuevas y no inferioridad con margen | Con 272 semillas, la anticipación queda debajo de la de aprender siempre (−0.020, IC [−0.036, −0.005]) y pasa el margen de 0.03. La compuerta sale del default, que vuelve a ser aprender siempre | Es el resultado que el método debe dar. Con 33 semillas, el IC de la anticipación (±0.045) no podía separar una pérdida de 0.02 del empate; con la potencia preinscrita (±0.015), sí. «No peor» era ausencia de evidencia. La confirmación con potencia la convirtió en evidencia de una pérdida chica y real |
 | 2026-12-20 | Mundo | Etapa 4, necesidad 4: prueba de salida con los 4 criterios de 2.5 y el cerebro por defecto (g2), 272 semillas nuevas (66 a 337) por potencia, no inferioridad con margen | Cumplen los criterios 1 (g2 − d_g2 +5 444 pasos, IC [4 236, 6 652]), 2 y 4 (270 de 272 vidas estables). El 3 no: g2 gasta 33 % menos en aprender y vive lo mismo que b (+13, IC [−1 292, 1 319]), pero anticipa peor (−0.020, IC [−0.036, −0.005]; margen 0.03). La etapa 4 no queda cumplida | Medido después del veredicto: en el último tercio de la vida anticipan igual (−0.001, IC [−0.025, 0.023]); la compuerta frena el aprendizaje temprano. Con 272 semillas, g2 tampoco cumple la regla de entrada de necesidad 3 (anticipación no peor que aprender siempre) |
 | 2026-12-20 | Mundo | Etapa 4, necesidad 3: compuerta del déficit presente (a) contra aprender siempre (b), con el cerebro en tasas y las semillas nuevas 33 a 65 | Vive menos (−3 966 pasos, IC [−7 566, −366]) y anticipa peor (−0.13, IC [−0.17, −0.09]), con 76 % menos energía de aprender. No entra al default | Abre en el 24 % de los pasos. En un mundo que cambia, aprender solo con hambre presente deja la anticipación lejos de la de aprender siempre, y la vida lo paga. Réplica de necesidad 2t, ahora con significancia |
@@ -2631,8 +2712,9 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
   en el transporte del error por la ráfaga y en el ruido de conteo, y su ronda 3 eligió el sustrato
   en tasas; necesidad 2t no cumplió por poco contra el reservorio; necesidad 3 confirmó el cerebro
   con semillas nuevas; necesidad 4, la prueba de salida, cumplió 3 de 4 criterios con g2 y el
-  default volvió a aprender siempre. Necesidad 5, la compuerta g3, en curso. Los pasos propuestos
-  están en [Lo que sigue](#lo-que-sigue).
+  default volvió a aprender siempre; necesidad 5, con la compuerta g3, dio el mismo resultado, con
+  la pérdida de anticipación en el primer tercio de la vida. Los pasos propuestos están en
+  [Lo que sigue](#lo-que-sigue).
 - **Pendiente: saturación de las ocultas con la plasticidad.** En necesidad 4, la fracción de
   unidades ocultas saturadas o apagadas (media de la ventana de 1 000 pasos > 0.95 o < 0.01) crece
   con la vida. En la última ventana es 0.076 en g2 y 0.077 en aprender siempre, contra 0.007 sin
