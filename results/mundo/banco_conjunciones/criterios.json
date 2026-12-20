@@ -1,0 +1,43 @@
+{
+ "experimento": "banco de conjunciones de orden 2 (etapa 4, diagnóstico de la causa de necesidad 2), fuera del mundo",
+ "fecha_preinscripcion": "2026-12-19",
+ "premisa_revisada": "La hipótesis de que el cerebro no tenía memoria del símbolo anterior (el núcleo reinicia el estado en cada presentación y la red es solo hacia adelante) no se aplica a necesidad 1 ni a necesidad 2: la observación del mundo trae el símbolo anterior de la fuente atendida (Observacion.previo), y la corriente sensorial del cerebro (agente.indices_sentidos en 751393a: fuente, símbolo actual, símbolo anterior, recuerdo y contexto; verificado por test_indices_sentidos_apuntan_a_la_corriente_sensorial) lo entregaba en la misma presentación que el actual. Evidencia de que la red lo usó: sin cambios de reglas y con ciclos de 12, la anticipación llegó a 0.44, por encima del techo de un solo símbolo (0.34). El oráculo pedido (la misma red con el símbolo anterior explícito junto al actual) es exactamente esa entrada; se corre igual, formalmente, en el banco",
+ "datos": "los ciclos de orden 2 del mundo W2 de necesidad 2 (ciclo 12, orden 1 <= 0.34), dos fuentes reales que avanzan cada paso, atención que cambia con probabilidad 0.05; 24 contextos; entrada de 17 líneas idéntica a la del cerebro; objetivo: el próximo símbolo; sin cambios de reglas",
+ "aprendices": {
+  "S": "red de dos compartimentos en spikes, núcleo Rust por defecto con T 20, ocultas 32 y 32, salida 4 x 4, aprende en cada presentación (el oráculo)",
+  "Sr": "la misma en spikes como reservorio (sólo aprende la salida)",
+  "burst": "la regla de ráfagas en tasas (rate.RateNet, valor esperado), mismo tamaño",
+  "fa": "alineamiento de feedback en tasas",
+  "bp": "retropropagación en tasas (control positivo)",
+  "fixed": "reservorio en tasas"
+ },
+ "medida": "acierto en línea (predicción antes de aprender) por ventanas de 2 400 presentaciones (100 por contexto) hasta 48 000 (2 000 por contexto); llega si alguna ventana tiene acierto >= 0.9; acierto final = media de las dos últimas ventanas",
+ "calibracion": "por aprendiz, la tasa de aprendizaje de la grilla (S y Sr: 2e-3, 6e-3, 2e-2; tasas: 0.01, 0.03, 0.1, 0.3) con mayor acierto final medio en las semillas piloto 100 y 101; la misma regla para todos; se fija en este archivo antes de medir",
+ "semillas_piloto": [
+  100,
+  101
+ ],
+ "semillas_medicion": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "minimo_semillas": 8,
+ "criterio": "un aprendiz cumple si llega a >= 0.9 antes de 48 000 presentaciones (2 000 por contexto) en al menos 8 de las 10 semillas de medición. Diferencias de acierto final contra el reservorio de su mismo sustrato con IC 95 % (t pareada), descriptivas",
+ "lectura_preinscrita": {
+  "S_cumple": "la red forma las conjunciones con esta entrada; la falla de necesidad 2 no es de memoria ni de la regla sino de las condiciones de la vida (presentaciones por contexto antes del destete, cambios de reglas); paso siguiente: medir cuántas presentaciones da la vida y ajustar crianza o eficiencia",
+  "S_no_cumple_y_bp_fa_burst_cumplen": "la regla aprende las conjunciones en tasas: el límite es su implementación en spikes (ruido de conteo de la enseñanza o de la entrada)",
+  "S_y_burst_no_fa_y_bp_si": "el límite es el transporte del error por la ráfaga (recorte y asimetría alrededor de pb), no el alineamiento",
+  "solo_bp_cumple": "el límite es el crédito con feedback fijo al azar en este problema",
+  "bp_no_cumple": "el límite es la arquitectura, la codificación o el presupuesto de presentaciones, no la regla"
+ },
+ "mecanismos_de_memoria": "La memoria silenciosa por facilitación sináptica (Mongillo, Barak y Tsodyks 2008), la actividad persistente recurrente y no reiniciar el estado entre presentaciones no se implementan en este paso: el símbolo anterior ya estaba en la entrada. Quedan para la etapa en que el mundo exija recordar más allá de lo que la observación trae",
+ "presupuesto": "~5 s por corrida en spikes y ~3 s en tasas; calibración 2 x (3 + 3 + 4 x 4) corridas; medición 6 x 10 corridas; menos de 30 min de CPU"
+}
