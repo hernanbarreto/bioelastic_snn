@@ -1,0 +1,151 @@
+{
+ "por_aprendiz": {
+  "S": {
+   "acierto_final_media": 0.3675833333333333,
+   "min": 0.3304166666666667,
+   "max": 0.4375,
+   "llegan_a_0.9_antes_de_48000": 0,
+   "presentaciones_hasta_0.9": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "Sr": {
+   "acierto_final_media": 0.35822916666666665,
+   "min": 0.33499999999999996,
+   "max": 0.37479166666666663,
+   "llegan_a_0.9_antes_de_48000": 0,
+   "presentaciones_hasta_0.9": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "burst": {
+   "acierto_final_media": 0.7151666666666666,
+   "min": 0.5758333333333333,
+   "max": 0.9583333333333333,
+   "llegan_a_0.9_antes_de_48000": 1,
+   "presentaciones_hasta_0.9": [
+    null,
+    null,
+    null,
+    9600,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "fa": {
+   "acierto_final_media": 0.9546666666666667,
+   "min": 0.910625,
+   "max": 1.0,
+   "llegan_a_0.9_antes_de_48000": 10,
+   "presentaciones_hasta_0.9": [
+    4800,
+    4800,
+    4800,
+    4800,
+    4800,
+    4800,
+    4800,
+    4800,
+    4800,
+    12000
+   ]
+  },
+  "bp": {
+   "acierto_final_media": 1.0,
+   "min": 1.0,
+   "max": 1.0,
+   "llegan_a_0.9_antes_de_48000": 10,
+   "presentaciones_hasta_0.9": [
+    4800,
+    4800,
+    4800,
+    4800,
+    4800,
+    4800,
+    4800,
+    4800,
+    4800,
+    2400
+   ]
+  },
+  "fixed": {
+   "acierto_final_media": 0.6768541666666666,
+   "min": 0.573125,
+   "max": 0.793125,
+   "llegan_a_0.9_antes_de_48000": 0,
+   "presentaciones_hasta_0.9": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  }
+ },
+ "contra_reservorio": {
+  "S-Sr": {
+   "media": 0.009354166666666691,
+   "ic95": [
+    -0.008094394006242431,
+    0.026802727339575814
+   ]
+  },
+  "burst-fixed": {
+   "media": 0.03831249999999997,
+   "ic95": [
+    -0.021250191506391833,
+    0.09787519150639178
+   ]
+  },
+  "fa-fixed": {
+   "media": 0.2778124999999999,
+   "ic95": [
+    0.22724878125659173,
+    0.32837621874340805
+   ]
+  },
+  "bp-fixed": {
+   "media": 0.32314583333333335,
+   "ic95": [
+    0.27236090758875414,
+    0.37393075907791257
+   ]
+  }
+ },
+ "oraculo_S_cumple": false,
+ "cumplen": {
+  "S": false,
+  "Sr": false,
+  "burst": false,
+  "fa": true,
+  "bp": true,
+  "fixed": false
+ }
+}

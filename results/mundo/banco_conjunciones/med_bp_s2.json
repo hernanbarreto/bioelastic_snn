@@ -1,0 +1,31 @@
+{
+ "aprendiz": "bp",
+ "semilla": 2,
+ "eta": 0.3,
+ "ventanas": [
+  0.8783,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "acierto_final": 1.0,
+ "presentaciones_hasta_0.9": 4800,
+ "spikes_por_presentacion": null,
+ "cpu_s": 2.327593152999995
+}
