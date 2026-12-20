@@ -1,0 +1,23 @@
+{
+ "elegido": 0.5,
+ "filas": [
+  {
+   "valor": 0.25,
+   "vida": 18396.0,
+   "anticipacion": 0.6715087435884053,
+   "energia_aprender": 0.0002717909208295638
+  },
+  {
+   "valor": 0.5,
+   "vida": 24068.4,
+   "anticipacion": 0.6464231667887026,
+   "energia_aprender": 0.00032056481625570687
+  },
+  {
+   "valor": 1.0,
+   "vida": 17499.6,
+   "anticipacion": 0.5780040491009494,
+   "energia_aprender": 0.00038933154701052106
+  }
+ ]
+}

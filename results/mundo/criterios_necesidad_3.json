@@ -37,8 +37,8 @@
    "amp": 0.125,
    "nota": "eta de la calibración del banco (sym); la red: entrada sensorial de 17 líneas, ocultas 32 y 32, salida de 4, H3c (cerebro.CerebroTasas)"
   },
-  "tau": null,
-  "kappa": null
+  "tau": 1000.0,
+  "kappa": 0.5
  },
  "diseno_nota": "el de necesidad 2t (mundo W2, crianza, horizonte 30 000, precio por spike 1e-6, cerebro en tasas H3c con eta 0.1, ocultas 32 y 32, spikes esperados con el conteo de los spikes); tau y kappa se fijan en las semillas piloto antes de medir",
  "condiciones": {
@@ -117,5 +117,17 @@
   "confirmado": "CerebroTasas con plasticidad completa y la compuerta elegida (o siempre) pasa a ser el cerebro por defecto del agente, en lugar del aprendiz mínimo con la tabla de pares; el aprendiz mínimo y la tabla quedan como techo descriptivo y para reproducir las fases 1 a 4",
   "no_confirmado": "el cerebro en tasas se borra y se registra con su causa"
  },
- "presupuesto": "hasta 8 h de CPU; estimado: calibración 30 vidas, medición 8 x 33 vidas de ~10 s: ~1 h"
+ "presupuesto": "hasta 8 h de CPU; estimado: calibración 30 vidas, medición 8 x 33 vidas de ~10 s: ~1 h",
+ "calibracion_resultado": {
+  "tau": {
+   "elegido": 1000.0,
+   "archivo": "results/mundo/necesidad_3/n3_calibracion_tau.json",
+   "nota": "extremo superior de la grilla preinscrita {100, 300, 1000}; vida media piloto 16315, 16805, 19407"
+  },
+  "kappa": {
+   "elegido": 0.5,
+   "archivo": "results/mundo/necesidad_3/n3_calibracion_kappa.json",
+   "nota": "con tau 1000; vida media piloto 18396, 24068, 17500"
+  }
+ }
 }
