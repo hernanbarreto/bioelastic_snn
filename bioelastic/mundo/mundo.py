@@ -119,6 +119,11 @@ class ConfigMundo:
     # mundo que cambia (fase 4): cambios de regla por paso (Poisson)
     tasa_cambio: float = 0.0
     periodo_contexto: int = 0
+    # reglas de orden 2 con ciclo largo (etapa 4, necesidad 2): si > 0, cada fuente aprendible recorre
+    # un ciclo de esta longitud en el que el par (anterior, actual) determina el siguiente y el símbolo
+    # actual solo no alcanza (acierto del mejor predictor de un símbolo <= ciclo_max_orden1)
+    ciclo_orden2: int = 0
+    ciclo_max_orden1: float = 0.5
     # parásitos que evolucionan (fase 4)
     parasitos: bool = False
     n_parasitos_max: int = 6
@@ -230,10 +235,41 @@ class Mundo:
         for k in range(K):
             if self.rol[k] != "aprendible":
                 self.tabla[k, 1] = self.tabla[k, 0]     # sólo la aprendible depende del contexto
+        if cfg.ciclo_orden2:
+            for k in range(K):
+                if self.rol[k] in ("real", "toxica", "aprendible", "aprendida"):
+                    self.tabla[k, 0] = self.tabla_ciclo()
+                    self.tabla[k, 1] = self.tabla_ciclo() if self.rol[k] == "aprendible" else self.tabla[k, 0]
         self.simbolo = self.rng.integers(0, 4, K)
         self.previo = self.rng.integers(0, 4, K)
         self.stock = np.array([cfg.stock_max if r in PAGANTES else 0 for r in self.rol], dtype=int)
         self.entrada += self.energia_fuentes()
+
+    def tabla_ciclo(self) -> np.ndarray:
+        """Regla de orden 2 (siguiente = T[anterior, actual]) cuyo atractor es un ciclo de longitud
+        L = cfg.ciclo_orden2 que usa los 4 símbolos, con los L pares (anterior, actual) distintos y en
+        el que el mejor predictor que mira sólo el símbolo actual acierta <= cfg.ciclo_max_orden1.
+        Los pares fuera del ciclo llevan a él en un paso."""
+        L = int(self.cfg.ciclo_orden2)
+        for _ in range(100_000):
+            c = self.rng.integers(0, 4, L)
+            pares = {(int(c[i]), int(c[(i + 1) % L])) for i in range(L)}
+            if len(pares) < L or len(set(c.tolist())) < 4:
+                continue
+            if acierto_orden1(c) <= self.cfg.ciclo_max_orden1 + 1e-12:
+                break
+        else:
+            raise ValueError(f"no hay ciclo de longitud {L} con acierto de orden 1 <= {self.cfg.ciclo_max_orden1}")
+        T = np.empty((4, 4), dtype=int)
+        sig = {(int(c[i]), int(c[(i + 1) % L])): int(c[(i + 2) % L]) for i in range(L)}
+        for a in range(4):
+            for b in range(4):
+                if (a, b) in sig:
+                    T[a, b] = sig[(a, b)]
+                else:
+                    sucesores = [int(c[(i + 1) % L]) for i in range(L) if c[i] == b]
+                    T[a, b] = sucesores[int(self.rng.integers(len(sucesores)))]
+        return T
 
     # ------------------------------------------------------------------ energía
     def energia_unidad(self, k: int) -> float:
@@ -318,7 +354,7 @@ class Mundo:
         for j, k in enumerate(pag):
             self.rol[k] = roles[perm[j]]
             self.firma[k] = firmas[perm[j]]
-            self.tabla[k, 0] = self.rng.integers(0, 4, size=(4, 4))
+            self.tabla[k, 0] = self.tabla_ciclo() if self.cfg.ciclo_orden2 else self.rng.integers(0, 4, size=(4, 4))
             self.tabla[k, 1] = self.tabla[k, 0]
         self.senal_peligro = 1 - self.senal_peligro
         self.entrada += self.energia_fuentes() - antes
@@ -668,6 +704,17 @@ class Mundo:
                 self.entrada -= cfg.E_hijo     # agregar_agente la suma: es transferencia, no entrada
                 self.agregar_agente(mente, fuente=a.fuente, E0=cfg.E_hijo, genoma=hg, madre=i)
                 self.eventos.append((self.t, "nacimiento", i, self._sig_id - 1))
+
+
+def acierto_orden1(ciclo) -> float:
+    """Acierto del mejor predictor que mira sólo el símbolo actual, a lo largo de un ciclo."""
+    c = [int(x) for x in ciclo]
+    L = len(c)
+    ok = 0
+    for s in set(c):
+        suc = [c[(i + 1) % L] for i in range(L) if c[i] == s]
+        ok += max(suc.count(x) for x in set(suc))
+    return ok / L
 
 
 def config(**kw) -> ConfigMundo:
