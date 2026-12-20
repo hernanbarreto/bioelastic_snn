@@ -1,0 +1,246 @@
+"""Tests del cerebro en tasas con compuertas de necesidad (bioelastic/mundo/cerebro.py) y del
+experimento de la etapa 4 en el mundo (experiments/exp_necesidad.py)."""
+import builtins
+import os
+import pathlib
+import socket
+import subprocess
+import sys
+import time
+
+import numpy as np
+import pytest
+
+from bioelastic.mundo import Agente, Genoma, Mundo, config
+from bioelastic.mundo.agente import indices_sentidos, n_entrada
+from bioelastic.mundo.cerebro import COMPUERTAS, PLASTICIDADES, CerebroTasas
+
+RAIZ = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RAIZ / "experiments"))
+os.environ.setdefault("NECESIDAD", "3")
+import exp_conjunciones as B  # noqa: E402
+import exp_necesidad as X  # noqa: E402
+
+G = Genoma.defecto().valores()
+
+
+def _c(compuerta="siempre", plasticidad="completa", **kw):
+    return CerebroTasas(20, 6, G, np.random.default_rng(0), plasticidad=plasticidad, compuerta=compuerta,
+                        ocultas=(8, 8), semilla=3, **kw)
+
+
+def _x(k):
+    x = np.zeros(20)
+    x[k % 4] = 1.0
+    x[4 + (k + 1) % 4] = 1.0
+    x[19] = 1.0
+    return x
+
+
+def _pesos(c):
+    return [w.copy() for w in c.red.W[1:]]
+
+
+def _igual(a, b):
+    return all(np.array_equal(x, y) for x, y in zip(a, b))
+
+
+def _vivir(c, n, necesidad=1.0, E=None, valido=True):
+    c.percibir(_x(0), None)
+    for k in range(n):
+        c.resultado(k % 4, valido, necesidad, E if E is None or np.isscalar(E) else E[k])
+        c.percibir(_x(k), None)
+
+
+def test_validacion():
+    assert set(PLASTICIDADES) == {"completa", "reservorio", "congelada"}
+    assert set(COMPUERTAS) == {"siempre", "deficit", "azar", "alostatica", "alostatica_sorpresa"}
+    with pytest.raises(ValueError):
+        _c(compuerta="otra")
+    with pytest.raises(ValueError):
+        _c(plasticidad="otra")
+
+
+def test_interfaz_y_gasto():
+    c = _c()
+    c.resultado(0, False, 1.0)
+    assert np.isfinite(c.percibir(_x(0), None))
+    assert abs(c.prediccion().sum() - 1) < 1e-9
+    assert 0 <= c.actuar(np.zeros(6), 1.0) < 6
+    c.aprender(0.5, 1.0)
+    spk, syn = c.actividad()
+    assert spk == c.cuenta["spk_percibir"] and syn >= 0
+
+
+def test_deficit_sin_necesidad_no_aprende_y_con_necesidad_si():
+    c = _c("deficit")
+    w0 = _pesos(c)
+    _vivir(c, 20, necesidad=0.0)
+    assert _igual(w0, _pesos(c)) and c.cuenta["eventos"] == 0 and c.cuenta["spk_aprender"] == 0
+    _vivir(c, 20, necesidad=1.0)
+    assert not _igual(w0, _pesos(c)) and c.cuenta["eventos"] == 20
+
+
+def test_la_probabilidad_sigue_a_la_necesidad():
+    c = _c("deficit")
+    _vivir(c, 400, necesidad=0.25)
+    assert 0.17 < c.cuenta["eventos"] / c.cuenta["validos"] < 0.33
+
+
+def test_siempre_azar_y_sin_objetivo():
+    c = _c("siempre")
+    _vivir(c, 10, necesidad=0.0)
+    assert c.cuenta["eventos"] == 10
+    z = _c("azar", p_azar=0.0)
+    _vivir(z, 10, necesidad=1.0)
+    assert z.cuenta["eventos"] == 0
+    v = _c("siempre")
+    w0 = _pesos(v)
+    _vivir(v, 10, valido=False)
+    assert _igual(w0, _pesos(v)) and v.cuenta["eventos"] == 0
+
+
+def test_congelada_y_reservorio():
+    z = _c(plasticidad="congelada")
+    w0 = _pesos(z)
+    for k in range(10):
+        z.resultado(k % 4, True, 1.0)
+        z.percibir(_x(k), None)
+        z.actuar(np.zeros(6), 1.0)
+        z.aprender(1.0, 1.0)
+    assert _igual(w0, _pesos(z)) and not z.W_a.w.any() and z.cuenta["syn_lectura"] == 0
+    r = _c(plasticidad="reservorio")
+    w0 = _pesos(r)
+    _vivir(r, 10)
+    w1 = _pesos(r)
+    assert _igual(w0[:-1], w1[:-1]) and not np.array_equal(w0[-1], w1[-1])
+
+
+def test_resolucion():
+    c = _c(resolucion=10.0)
+    w0 = _pesos(c)
+    _vivir(c, 3)
+    assert _igual(w0, _pesos(c)) and c.cuenta["syn_red"] == 0
+
+
+def test_spikes_esperados():
+    c = _c()
+    c.percibir(_x(1), None)
+    e = c.red.forward(c._x_prev)
+    assert c.k_spk == 25.0
+    assert c.actividad()[0] == round(25.0 * float(sum(x.sum() for x in e[1:])))
+
+
+def test_compuerta_alostatica_se_adelanta_al_deficit():
+    """Con energía sobre el equilibrio (sin hambre presente) pero bajando, la alostática abre y la
+    del déficit no; con energía constante, no abre."""
+    E_eq = G.E_eq
+    E = [E_eq + 0.1 - 0.001 * k for k in range(300)]
+    a = _c("alostatica", tau=300.0)
+    d = _c("deficit")
+    _vivir(a, 300, necesidad=0.0, E=E)
+    _vivir(d, 300, necesidad=0.0, E=E)
+    assert a.balance < 0 and a.cuenta["eventos"] > 0 and d.cuenta["eventos"] == 0
+    quieto = _c("alostatica", tau=300.0)
+    _vivir(quieto, 100, necesidad=0.0, E=E_eq + 0.1)
+    assert quieto.cuenta["eventos"] == 0
+
+
+def test_compuerta_sorpresa_suma_la_necesidad_de_informacion():
+    c = _c("alostatica_sorpresa", kappa=0.5)
+    c.error = 0.6
+    assert abs(c.probabilidad_evento(0.0, G.E_eq + 0.1) - 0.3) < 1e-12
+    c.error = 0.0
+    assert c.probabilidad_evento(0.0, G.E_eq + 0.1) == 0.0
+    s = _c("alostatica_sorpresa", kappa=1.0)
+    _vivir(s, 50, necesidad=0.0, E=G.E_eq + 0.1)
+    assert s.cuenta["eventos"] > 0 and 0.0 <= s.error <= 1.0
+
+
+def test_igual_al_banco_de_conjunciones():
+    """Con resolución 0 y aprendiendo siempre, reproduce la variante H3c del banco y su conteo."""
+    X_, Y_ = B.flujo(0, 2400)
+    c = CerebroTasas(17, 7, G, np.random.default_rng(1), eta=0.1, semilla=20_000, resolucion=0.0)
+    ok = []
+    for t in range(2400):
+        if t:
+            c.resultado(int(Y_[t - 1]), True, 1.0)
+        c.percibir(X_[t], None)
+        ok.append(int(np.argmax(c.pred) == Y_[t]))
+    r = B.correr("sym", 0, 0.1, n=2400)
+    assert round(float(np.mean(ok)), 4) == r["ventanas"][0]
+    assert abs(c.cuenta["spk_percibir"] / 2400 - r["spikes_por_inferencia"]) < 1.0
+
+
+def test_indices_sentidos():
+    K = 3
+    ag = Agente(semilla=0, K=K)
+    m = Mundo(config(fuentes=("real", "real", "ruido"), firmas=(0, 3, -1)), semilla=0)
+    i = m.agregar_agente(ag)
+    m.paso()
+    o = m.observar(i)
+    idx = indices_sentidos(K)
+    assert len(idx) == K + 14 and idx.max() < n_entrada(K)
+    x = ag._entrada(o, ag.s, int(np.argmax(o.fuente)), np.zeros(4))
+    np.testing.assert_array_equal(x[idx], np.concatenate([o.fuente, o.simbolo, o.previo, o.recuerdo,
+                                                         o.contexto]))
+
+
+def _agente(compuerta="siempre", K=3, semilla=0):
+    fab = lambda n_in, n_acc, g, rng: CerebroTasas(n_in, n_acc, g, rng, compuerta=compuerta, ocultas=(8, 8),
+                                                   semilla=semilla, sentidos=indices_sentidos(K))
+    return Agente(semilla=semilla, K=K, aprendiz=fab)
+
+
+def test_agente_con_cerebro_que_predice():
+    m = Mundo(config(fuentes=("real", "real", "ruido"), firmas=(0, 3, -1), capacidad=0), semilla=1)
+    ag = _agente("alostatica_sorpresa")
+    i = m.agregar_agente(ag)
+    T0 = ag.curio.T.copy()
+    for _ in range(200):
+        if i not in m.agentes:
+            break
+        m.paso()
+    np.testing.assert_array_equal(ag.curio.T, T0)
+    assert ag.predice and ag._pred is ag.red.prediccion() and ag.red._E_prev is not None
+    assert abs(m.balance()) < 1e-9
+
+
+def test_cerebro_sin_canales_externos(monkeypatch):
+    m = Mundo(config(fuentes=("real", "real", "ruido"), firmas=(0, 3, -1), capacidad=0), semilla=2)
+    m.agregar_agente(_agente())
+
+    def boom(*a, **k):
+        raise AssertionError("canal externo")
+    for mod, nombre in [(builtins, "open"), (builtins, "print"), (socket, "socket"), (time, "time"),
+                        (time, "perf_counter"), (time, "monotonic"), (os, "urandom"), (os, "getpid"),
+                        (os, "system"), (subprocess, "Popen")]:
+        monkeypatch.setattr(mod, nombre, boom)
+    for _ in range(100):
+        m.paso()
+
+
+# ---------------------------------------------------------------- experimento
+def test_vida_corta():
+    d = {**X.diseno(), "horizonte": 300, "crianza": {"pasos": 300, "E_cria": 0.9, "racion_max": 0.01},
+         "tau": 300.0, "kappa": 0.5}
+    for cond in ("b", "c", "d", "g1", "g2", "e"):
+        r = X.vida(cond, 100, d)
+        assert r["vida"] == 300 and not r["murio"] and r["racion"] > 0
+    assert X.vida("c", 100, d)["energia_aprender"] == 0
+
+
+def test_tabla_de_un_simbolo_ignora_el_anterior():
+    c = X.CuriosidadUnSimbolo(G, 3)
+    c.paso(0, 1, 2)
+    c.paso(0, 2, 3)
+    np.testing.assert_array_equal(c.prediccion(0, 0, 2), c.prediccion(0, 3, 2))
+
+
+def test_regla_simetrica():
+    A = [{"vida": 10 + k, "murio": True} for k in range(10)]
+    B_ = [{"vida": 5 + k, "murio": True} for k in range(10)]
+    c = X.comparar(A, B_)
+    assert c["media"] == 5 and X.gana(c) and X.no_peor(c)
+    c = X.comparar(B_, A)
+    assert not X.gana(c) and not X.no_peor(c)

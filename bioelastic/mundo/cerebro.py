@@ -1,0 +1,234 @@
+"""Cerebro del agente: una red en tasas que anticipa el próximo símbolo con la regla de ráfagas en
+valor esperado (H3c), y una compuerta que decide cuándo aprender.
+
+Es un `AprendizTresFactores` (la misma interfaz que el aprendiz mínimo: percibir, aprender, actuar,
+actividad) con dos agregados que el agente usa si existen: `predice` (su predicción del próximo
+símbolo reemplaza a la tabla del modelo del mundo) y `resultado` (llega el símbolo anticipado, la
+necesidad del momento y la energía).
+
+Sustrato (README 6.4, banco de conjunciones, ronda 3): tasas. Entrada: la corriente sensorial
+(fuente, símbolo actual y anterior, recuerdo y contexto); ocultas 32 y 32; salida de 4 grupos. En cada
+paso, `percibir` calcula la predicción con la observación de ahora; si la compuerta abre, `resultado`
+aprende con la observación anterior y el símbolo que llegó:
+
+    salida:  p = clip(pb + amp h g (y - e)),  d = (p - pb) e / amp       (pb 0.5; H3c)
+    ocultas: p = clip(pb + amp h (Y d_arriba)), d = (p - pb) e / amp,   h = gain (1 - e)
+    W_l <- W_l + eta d_l e_{l-1}^T,  con retroalimentación fija al azar Y
+
+Plasticidad: "completa" (todas las capas), "reservorio" (sólo la salida; las ocultas quedan al azar)
+o "congelada" (nada; tampoco las lecturas).
+
+Compuerta (el evento que habilita la plasticidad ocurre con probabilidad N):
+  siempre               N = 1 en cada paso con objetivo
+  deficit               N = hambre(E): el déficit de energía presente, en [0, 1]
+  azar                  N = p_azar, fija
+  alostatica            N = max(hambre(E), hambre(E + tau b)): el déficit presente o el que traería
+                        el balance propio de energía b (media móvil de dE por paso) en tau pasos
+  alostatica_sorpresa   N = min(1, alostatica + kappa err): además, la necesidad de información,
+                        que crece con el error de anticipación reciente err (media móvil de 1 - p del
+                        símbolo que llegó)
+con hambre(E) = clip(2 (E_eq - E) / E_eq, 0, 1), la misma de senales.py.
+
+Energía (la cobra el mundo): spikes esperados con el conteo de net.spikes() en spikes, 10 e eventos
+por unidad oculta o de salida y presentación (0.5 eventos por ms en 20 ms) y 3 pb spikes extra por
+evento (25 e con pb 0.5), en percibir y en aprender; y cada sinapsis cambiada (red y lecturas).
+"""
+from __future__ import annotations
+
+import numpy as np
+
+from ..dendritas.rate import RateNet
+from .aprendiz import AprendizTresFactores, _Plastica
+
+PLASTICIDADES = ("completa", "reservorio", "congelada")
+COMPUERTAS = ("siempre", "deficit", "azar", "alostatica", "alostatica_sorpresa")
+
+
+class _RedH3c(RateNet):
+    """Red en tasas con H3c (la misma inicialización que rate.RateNet)."""
+
+    def __init__(self, sizes, eta, seed, amp=0.125):
+        super().__init__(sizes, mode="burst", eta=eta, seed=seed, pb=0.5, alpha=4.0)
+        self.amp = amp
+
+    def deltas(self, e, target, mode=None):
+        L, amp, pb = self.L, self.amp, self.pb
+        d = [None] * (L + 1)
+        h = self.gain * (1 - e[L])
+        p = np.clip(pb + amp * h * self.g * (target - e[L]), 0.0, 1.0)
+        d[L] = (p - pb) * e[L] / amp
+        for l in range(L - 1, 0, -1):
+            h = self.gain * (1 - e[l])
+            p = np.clip(pb + amp * h * (self.Y[l] @ d[l + 1]), 0.0, 1.0)
+            d[l] = (p - pb) * e[l] / amp
+        return d
+
+
+class CerebroTasas(AprendizTresFactores):
+    predice = True
+    SPK_POR_UNIDAD = 10.0
+
+    def __init__(self, n_entrada: int, n_acciones: int, genoma, rng: np.random.Generator,
+                 plasticidad: str = "completa", compuerta: str = "siempre", ocultas=(32, 32),
+                 eta: float = 0.1, amp: float = 0.125, resolucion: float = 1e-6, semilla: int = 0,
+                 escala_rasgos: float = 1.0, p_azar: float = 0.0, tau: float = 300.0,
+                 kappa: float = 0.5, tau_balance: float = 100.0, tau_error: float = 100.0,
+                 sentidos=None, eps_pred: float = 0.05):
+        if plasticidad not in PLASTICIDADES:
+            raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
+        if compuerta not in COMPUERTAS:
+            raise ValueError(f"compuerta {compuerta!r}: una de {COMPUERTAS}")
+        self.n_entrada = n_entrada
+        self.n_acciones = n_acciones
+        self.g = genoma
+        self.rng = rng
+        self.azar_evento = np.random.default_rng(semilla + 7919)
+        self.plasticidad = plasticidad
+        self.compuerta = compuerta
+        self.p_azar = float(p_azar)
+        self.tau = float(tau)
+        self.kappa = float(kappa)
+        self.a_bal = 1.0 / float(tau_balance)
+        self.a_err = 1.0 / float(tau_error)
+        self.resolucion = resolucion
+        self.escala_rasgos = escala_rasgos
+        self.eps_pred = eps_pred
+        self.sentidos = np.arange(n_entrada) if sentidos is None else np.asarray(sentidos)
+        self.red = _RedH3c([len(self.sentidos), *ocultas, 4], eta=eta, seed=semilla, amp=amp)
+        self.k_spk = self.SPK_POR_UNIDAD * (1 + 3 * self.red.pb)
+        L = self.red.L
+        self.capas = {"completa": list(range(1, L + 1)), "reservorio": [L], "congelada": []}[plasticidad]
+        nf = n_entrada + int(sum(ocultas))
+        self.nf = nf
+        self.W_a = _Plastica(np.zeros((n_acciones, nf)))
+        self.w_c = _Plastica(np.zeros((1, nf)))
+        self.phi = np.zeros(nf)
+        self.pi = np.ones(n_acciones) / n_acciones
+        self.valor = 0.0
+        self.pred = np.full(4, 0.25)
+        self._x_prev = None
+        self._E_prev = None
+        self.balance = 0.0          # media móvil de dE por paso (interocepción)
+        self.error = 0.75           # media móvil del error de anticipación (azar con 4 símbolos)
+        self._spk = 0
+        self._syn = 0
+        self._T = np.eye(4, dtype=np.float32)
+        self.cuenta = dict(spk_percibir=0.0, spk_aprender=0.0, syn_red=0.0, syn_lectura=0.0,
+                           eventos=0, necesidad=0.0, compuerta=0.0, pasos=0, validos=0)
+
+    # ------------------------------------------------------------------ compuerta
+    def _hambre(self, E: float) -> float:
+        E_eq = self.g.E_eq
+        return float(np.clip(2.0 * (E_eq - E) / E_eq, 0.0, 1.0))
+
+    def probabilidad_evento(self, necesidad: float, E: float | None = None) -> float:
+        c = self.compuerta
+        if c == "siempre":
+            return 1.0
+        if c == "azar":
+            return self.p_azar
+        if c == "deficit" or E is None:
+            return float(np.clip(necesidad, 0.0, 1.0))
+        N = max(self._hambre(E), self._hambre(E + self.tau * self.balance))
+        if c == "alostatica_sorpresa":
+            N = min(1.0, N + self.kappa * self.error)
+        return float(N)
+
+    def resultado(self, simbolo: int, valido: bool, necesidad: float, E: float | None = None) -> None:
+        """Llegó el símbolo que la presentación anterior debía anticipar (valido: la fuente es la
+        misma); necesidad: hambre del momento; E: energía (interocepción)."""
+        self._spk = 0
+        self._syn = 0
+        c = self.cuenta
+        c["pasos"] += 1
+        c["necesidad"] += float(np.clip(necesidad, 0.0, 1.0))
+        if E is not None:
+            if self._E_prev is not None:
+                self.balance += self.a_bal * ((E - self._E_prev) - self.balance)
+            self._E_prev = E
+        if valido and self._x_prev is not None:
+            self.error += self.a_err * ((1.0 - float(self.pred[int(simbolo)])) - self.error)
+        if not self.capas or not valido or self._x_prev is None:
+            return
+        c["validos"] += 1
+        p = self.probabilidad_evento(necesidad, E)
+        c["compuerta"] += p
+        if p <= 0.0 or (p < 1.0 and self.azar_evento.random() >= p):
+            return
+        red = self.red
+        e = red.forward(self._x_prev)
+        s = self._spikes(e)
+        self._spk += s
+        c["spk_aprender"] += s
+        c["eventos"] += 1
+        d = red.deltas(e, self._T[int(simbolo)])
+        for l in self.capas:
+            dW = (red.eta * np.outer(d[l], e[l - 1])).astype(red.W[l].dtype)
+            m = np.abs(dW) >= self.resolucion
+            n = int(m.sum())
+            red.W[l] += dW * m
+            red.b[l] += (red.eta * d[l]).astype(red.b[l].dtype)
+            self._syn += n
+            c["syn_red"] += n
+
+    # ------------------------------------------------------------------ interfaz
+    def _spikes(self, e) -> int:
+        return int(round(self.k_spk * float(sum(x.sum() for x in e[1:]))))
+
+    def prediccion(self) -> np.ndarray:
+        return self.pred
+
+    def percibir(self, x: np.ndarray, ctx: np.ndarray) -> float:
+        xr = np.clip(np.asarray(x, np.float32)[self.sentidos], 0.0, 1.0)
+        e = self.red.forward(xr)
+        s = self._spikes(e)
+        self._spk += s
+        self.cuenta["spk_percibir"] += s
+        self._x_prev = xr
+        y = e[-1].astype(np.float64)
+        self.pred = (y + self.eps_pred) / (y.sum() + 4 * self.eps_pred)
+        h = np.concatenate([e[l] for l in range(1, self.red.L)]).astype(np.float64)
+        xn = x / (np.linalg.norm(x) + 1e-9)
+        self.phi = np.concatenate([3.0 * xn, self.escala_rasgos * h])
+        self.valor = float(self.w_c.w[0] @ self.phi)
+        return self.valor
+
+    def _aplicar(self, M: _Plastica, d: np.ndarray):
+        if self.plasticidad == "congelada":
+            return
+        m = np.abs(d) >= self.resolucion
+        n = int(m.sum())
+        if n:
+            M.w += d * m
+            self._syn += n
+            self.cuenta["syn_lectura"] += n
+
+    def aprender(self, delta: float, ganancia: float) -> None:
+        g = self.g
+        delta = float(np.clip(delta, -5.0, 5.0))
+        if delta == 0.0:
+            return
+        k = ganancia * delta / (1.0 + float(self.phi @ self.phi))
+        self._aplicar(self.w_c, g.eta_critico * k * self.w_c.eleg)
+        self._aplicar(self.W_a, g.eta_actor * k * self.W_a.eleg)
+
+    def actuar(self, sesgo: np.ndarray, temperatura: float) -> int:
+        g = self.g
+        logit = self.W_a.w @ self.phi + sesgo
+        z = logit / max(temperatura, 1e-3)
+        z = z - z.max()
+        pi = np.exp(z)
+        pi /= pi.sum()
+        a = int(np.searchsorted(np.cumsum(pi), self.rng.random() * (1 - 1e-12)))
+        self.pi = pi
+        gl = g.gamma * g.lam
+        oh = np.zeros(self.n_acciones)
+        oh[a] = 1.0
+        self.w_c.eleg *= gl
+        self.w_c.eleg[0] += self.phi
+        self.W_a.eleg *= gl
+        self.W_a.eleg += np.outer(oh - pi, self.phi)
+        return a
+
+    def actividad(self) -> tuple[int, int]:
+        return self._spk, self._syn

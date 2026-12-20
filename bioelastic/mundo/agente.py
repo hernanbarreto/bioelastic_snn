@@ -25,6 +25,14 @@ def n_entrada(K: int) -> int:
     return 5 * K + 4 * 4 + 4 + 1 + 2 + N_FIRMAS + 2 + N_FIRMAS + 5 + 7 + 2 + 2 + 1
 
 
+def indices_sentidos(K: int) -> np.ndarray:
+    """Posiciones de la corriente sensorial en la entrada (`_entrada`): fuente atendida, símbolo
+    actual y anterior, recuerdo de la memoria explícita y contexto. Es lo que la corteza sensorial
+    del cerebro que predice (cerebro.py) recibe y aprende a anticipar; la interocepción, las ofertas
+    y el resto llegan al actor y al crítico."""
+    return np.r_[0:K + 12, 5 * K + 27:5 * K + 29]
+
+
 class Agente:
     def __init__(self, genoma: Genoma | None = None, semilla: int = 0, K: int = 7, n_oculta: int = 64,
                  recompensa: str = "interna", congelado: bool = False, registrar: bool = False,
@@ -51,6 +59,12 @@ class Agente:
             self.red = AprendizLIF(self.n_in, self.n_acc, g, self.rng, n_oculta=n_oculta, congelado=congelado)
         else:
             self.red = aprendiz(self.n_in, self.n_acc, g, self.rng)
+        # un cerebro que predice (cerebro.py) reemplaza a la tabla del modelo del mundo: su
+        # predicción del próximo símbolo da el contenido y la confianza de la apuesta y el progreso
+        # de aprendizaje; recibe el símbolo que llegó y la necesidad en `resultado`
+        self.predice = bool(getattr(self.red, "predice", False))
+        self._pred = np.full(4, 0.25)
+        self._k_prev = -1
         self.homeo = Homeostasis(g)
         self.insula = Insula(g)
         self.pavlov = Pavlov(g)
@@ -149,8 +163,8 @@ class Agente:
         gan_pav = 1.0 + g.g_relevancia * min(1.0, max(0.0, z_ev - self.emo.umbral(g.s_umbral)) / 4.0)
         P = self.pavlov.paso(z, ctx, us, gan_pav)
         s.p_malestar, s.p_dolor = float(P[0]), float(P[1])
-        # curiosidad: progreso de aprendizaje de la fuente atendida
-        lp, err = self.curio.paso(k, prev_s, sim)
+        # curiosidad: progreso de aprendizaje de la fuente atendida (del cerebro, si predice)
+        lp, err = self.curio.paso(k, prev_s, sim, self._pred if self.predice else None)
         s.lp, s.error_pred = lp, err
         # las motivaciones no homeostáticas compiten con el déficit: con hambre pesan menos
         saciedad = 1.0 - s.hambre
@@ -244,11 +258,19 @@ class Agente:
         prev_s = int(np.argmax(o.previo))
         u0 = self.curio.actualizaciones
         s = self._senales(o, k, prev_s, sim)
-        pred = self.curio.prediccion(k, prev_s, sim)
+        if self.predice:
+            self.red.resultado(sim, k == self._k_prev, s.hambre, E=o.intero.E)
+            x = self._entrada(o, s, k, np.zeros(4))
+            self.x = x
+            V = self.red.percibir(x, o.contexto)
+            pred = self.red.prediccion()
+            self._k_prev = k
+        else:
+            pred = self.curio.prediccion(k, prev_s, sim)
+            x = self._entrada(o, s, k, pred)
+            self.x = x
+            V = self.red.percibir(x, o.contexto)
         self._pred = pred
-        x = self._entrada(o, s, k, pred)
-        self.x = x
-        V = self.red.percibir(x, o.contexto)
         if self.V_prev is not None:
             self.delta = s.r_total + self.g.gamma * V - self.V_prev
             self.red.aprender(self.delta, s.ganancia)

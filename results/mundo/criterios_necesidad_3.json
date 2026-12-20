@@ -1,0 +1,121 @@
+{
+ "experimento": "etapa 4 en el mundo, necesidad 3: confirmación del cerebro en tasas y compuertas nuevas",
+ "fecha_preinscripcion": "2026-12-20",
+ "antecedente": "En necesidad 2t, el cerebro en tasas aprendiendo siempre (b) ganó a la red sin plasticidad y al reservorio, en una comparación posterior a la medición; la compuerta del déficit presente (a) no ganó al reservorio. Necesidad 3 confirma el cerebro con semillas nuevas y prueba compuertas nuevas, con el mismo cerebro y el mismo mundo",
+ "diseno": {
+  "mundo": {
+   "capacidad": 0,
+   "fuentes": [
+    "real",
+    "real",
+    "ruido"
+   ],
+   "firmas": [
+    0,
+    3,
+    -1
+   ],
+   "por_spike": 1e-06,
+   "p_regen": 0.025,
+   "tasa_cambio": 0.0002,
+   "ciclo_orden2": 12,
+   "ciclo_max_orden1": 0.34
+  },
+  "crianza": {
+   "pasos": 4000,
+   "E_cria": 0.5,
+   "racion_max": 0.01
+  },
+  "horizonte": 30000,
+  "ocultas": [
+   32,
+   32
+  ],
+  "sustrato": "tasas",
+  "red_tasas": {
+   "eta": 0.1,
+   "amp": 0.125,
+   "nota": "eta de la calibración del banco (sym); la red: entrada sensorial de 17 líneas, ocultas 32 y 32, salida de 4, H3c (cerebro.CerebroTasas)"
+  },
+  "tau": null,
+  "kappa": null
+ },
+ "diseno_nota": "el de necesidad 2t (mundo W2, crianza, horizonte 30 000, precio por spike 1e-6, cerebro en tasas H3c con eta 0.1, ocultas 32 y 32, spikes esperados con el conteo de los spikes); tau y kappa se fijan en las semillas piloto antes de medir",
+ "condiciones": {
+  "b": "aprende siempre (plasticidad completa)",
+  "c": "sin plasticidad",
+  "d": "reservorio que aprende siempre: ocultas fijas al azar, salida y lecturas con el mismo calendario que b. Es el control justo de b (regla del reservorio, README 2.3). En necesidad 2t el reservorio tenía la compuerta del déficit; esa condición se repite como da",
+  "da": "reservorio con la compuerta del déficit (el reservorio de necesidad 2t, para la confirmación literal)",
+  "a": "compuerta del déficit presente: N = hambre(E)",
+  "g1": "compuerta alostática: N = max(hambre(E), hambre(E + tau b)), con b la media móvil de dE por paso (constante 100 pasos) y tau en 100, 300 o 1 000 pasos, elegido en los pilotos",
+  "g2": "alostática más sorpresa: N = min(1, N_g1 + kappa err), con err la media móvil (constante 100 pasos) del error de anticipación 1 - p del símbolo que llegó, la necesidad de información; kappa en 0.25, 0.5 o 1, elegido en los pilotos con el tau de g1",
+  "e": "techo descriptivo: el aprendiz mínimo con la tabla de pares, que conoce la estructura del mundo"
+ },
+ "fundamento_g2": "Las neuronas dopaminérgicas responden a lo nuevo y la respuesta se habitúa con la repetición (Ljungberg, Apicella y Schultz 1992, J Neurophysiol 67:145); señalan la preferencia por información anticipada como si fuera una recompensa (Bromberg-Martin y Hikosaka 2009, Neuron 63:119); el lazo hipocampo-VTA convierte la novedad en dopamina que habilita la entrada de la información a la memoria de largo plazo (Lisman y Grace 2005, Neuron 46:703)",
+ "calibracion": "semillas piloto 100 a 104; regla: mayor vida media; dentro del 2 % de la mejor, mayor anticipación; después, menos energía de aprender por paso. Primero tau con g1; después kappa con g2 y ese tau",
+ "semillas_piloto": [
+  100,
+  101,
+  102,
+  103,
+  104
+ ],
+ "semillas_medicion": [
+  33,
+  34,
+  35,
+  36,
+  37,
+  38,
+  39,
+  40,
+  41,
+  42,
+  43,
+  44,
+  45,
+  46,
+  47,
+  48,
+  49,
+  50,
+  51,
+  52,
+  53,
+  54,
+  55,
+  56,
+  57,
+  58,
+  59,
+  60,
+  61,
+  62,
+  63,
+  64,
+  65
+ ],
+ "semillas_nota": "33 semillas nuevas, de la 33 a la 65, que no se usaron en ninguna medición ni calibración anterior; el mismo número que necesidad 2 por el mismo cálculo de potencia",
+ "condiciones_medidas": [
+  "a",
+  "b",
+  "c",
+  "d",
+  "da",
+  "e",
+  "g1",
+  "g2"
+ ],
+ "medidas": "las de necesidad 2: vida, anticipación (vida y último tercio), energía total, balance por paso y energía de aprender por paso; además, la probabilidad media de la compuerta",
+ "regla": "regla simétrica de necesidad 2 (gana: IC 95 % de la diferencia pareada de vida > 0 y McNemar no significativo a favor del otro; no es peor: IC no enteramente < 0 y McNemar no significativo a favor del otro)",
+ "criterios": {
+  "confirmacion_del_cerebro": "b gana a c y b gana a d en vida, con la regla simétrica; se informan anticipación y b contra da",
+  "compuerta_al_default": "una compuerta (a, g1 o g2) entra al default si, contra b: no es peor en vida, el IC 95 % de la diferencia de anticipación no queda enteramente < 0 y el IC 95 % de la diferencia de energía de aprender por paso queda enteramente < 0. Si entra más de una, se elige con el principio de prioridad: mayor anticipación media, después mayor vida media, después menos energía de aprender",
+  "sin_compuerta": "si ninguna entra, el default es aprender siempre y queda registrado que en este mundo la necesidad no limita el aprendizaje"
+ },
+ "decision": {
+  "confirmado": "CerebroTasas con plasticidad completa y la compuerta elegida (o siempre) pasa a ser el cerebro por defecto del agente, en lugar del aprendiz mínimo con la tabla de pares; el aprendiz mínimo y la tabla quedan como techo descriptivo y para reproducir las fases 1 a 4",
+  "no_confirmado": "el cerebro en tasas se borra y se registra con su causa"
+ },
+ "presupuesto": "hasta 8 h de CPU; estimado: calibración 30 vidas, medición 8 x 33 vidas de ~10 s: ~1 h"
+}
