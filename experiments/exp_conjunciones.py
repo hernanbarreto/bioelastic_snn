@@ -332,7 +332,84 @@ def veredicto2():
     return out
 
 
+# ------------------------------------------------------------------ ronda 3
+CRITERIOS3 = SALIDA / "criterios_ronda3.json"
+CENSURA = N_PRES + VENTANA
+
+
+def _pres(r):
+    return r["presentaciones_hasta_0.9"] if r["presentaciones_hasta_0.9"] is not None else CENSURA
+
+
+def elegir3(aprendiz: str, semillas=(100, 101)):
+    """Regla de calibración de la ronda 3: menos presentaciones medias hasta 0.9 en los pilotos;
+    empate, mayor acierto final. Usa las corridas piloto de la ronda 2 (cal2_*)."""
+    filas = []
+    for eta in grilla2(aprendiz):
+        R = [_hecho(f"cal2_{aprendiz}_{eta:g}_s{s_}") for s_ in semillas]
+        if any(r is None for r in R):
+            return None
+        filas.append((float(np.mean([_pres(r) for r in R])), -float(np.mean([r["acierto_final"] for r in R])), eta))
+    m = min(filas)
+    return {"eta": m[2], "presentaciones_piloto": m[0], "acierto_piloto": -m[1]}
+
+
+def veredicto3():
+    from scipy import stats
+    crit = json.loads(CRITERIOS3.read_text())
+    S = crit["semillas_medicion"]
+    R = {a: [_hecho(f"med3_{a}_s{s_}") for s_ in S] for a in crit["medidos"]}
+    def ic(d):
+        d = np.asarray(d, float)
+        h = stats.t.ppf(0.975, len(d) - 1) * d.std(ddof=1) / np.sqrt(len(d))
+        return [float(d.mean() - h), float(d.mean() + h)]
+    out = {"por_candidato": {}, "contra_tasas": {}}
+    for a, L in R.items():
+        out["por_candidato"][a] = {
+            "acierto_final": float(np.mean([r["acierto_final"] for r in L])),
+            "llegan": int(sum(r["presentaciones_hasta_0.9"] is not None for r in L)),
+            "presentaciones_hasta_0.9_media": float(np.mean([_pres(r) for r in L])),
+            "presentaciones_por_semilla": [r["presentaciones_hasta_0.9"] for r in L],
+            "spikes_por_inferencia": (float(np.mean([r["spikes_por_inferencia"] for r in L]))
+                                      if L[0].get("spikes_por_inferencia") else None)}
+    tasas = R["sym"]
+    ganadores = []
+    for a, L in R.items():
+        if a == "sym":
+            continue
+        dp = ic([_pres(x) - _pres(y) for x, y in zip(L, tasas)])
+        da = ic([x["acierto_final"] - y["acierto_final"] for x, y in zip(L, tasas)])
+        lleg = out["por_candidato"][a]["llegan"] >= out["por_candidato"]["sym"]["llegan"]
+        gana = dp[1] < 0 and da[1] >= 0 and lleg
+        out["contra_tasas"][a] = {"presentaciones_ic95": dp, "acierto_ic95": da, "llegan_no_menos": lleg, "gana_spikes": gana}
+        if gana:
+            ganadores.append((out["por_candidato"][a]["presentaciones_hasta_0.9_media"], a))
+    out["sustrato_ganador"] = "spikes: " + min(ganadores)[1] if ganadores else "tasas (sym, H3c)"
+    _guardar("veredicto_ronda3", out)
+    print(json.dumps(out, indent=1))
+    return out
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "ronda3":
+        crit = json.loads(CRITERIOS3.read_text())
+        if sys.argv[2] == "elegir":
+            print(json.dumps({a: elegir3(a) for a in sys.argv[3].split(",")}, indent=1))
+        elif sys.argv[2] == "medir":
+            for s_ in crit["semillas_medicion"]:
+                for a in sys.argv[3].split(","):
+                    nom = f"med3_{a}_s{s_}"
+                    if _hecho(nom) is None:
+                        prev = _hecho(f"med2_{a}_s{s_}")
+                        if prev is not None and prev["eta"] == crit["etas"][a]:
+                            r = prev                 # misma condición y tasa: se reutiliza la ronda 2
+                        else:
+                            r = correr(a, s_, crit["etas"][a])
+                        _guardar(nom, r)
+                        print(nom, "final %.3f" % r["acierto_final"], "llega", r["presentaciones_hasta_0.9"], flush=True)
+        elif sys.argv[2] == "veredicto":
+            veredicto3()
+        sys.exit(0)
     if sys.argv[1] == "ronda2":
         fase, lista = sys.argv[2], sys.argv[3].split(",") if len(sys.argv) > 3 else []
         if fase == "calibrar":

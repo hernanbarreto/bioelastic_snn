@@ -172,6 +172,14 @@ aprendido mediante mecanismos locales, con estabilidad y un costo computacional 
 eficiencia energética, la estabilidad y el aprendizaje permanente son condiciones de aceptación
 desde la primera etapa, no métricas finales.
 
+**Principio de prioridad** (metadato: 2026-12-20). La red correcta es la que logra el mejor
+aprendizaje online. Esto se mide por el acierto final, la fracción de semillas que llegan al
+criterio y, como medida principal, las presentaciones necesarias para llegar. La energía es una
+restricción secundaria: se mide y se informa siempre, pero se optimiza recién cuando se tiene la
+red que más aprende. Entre dos sustratos que empatan en aprendizaje dentro del IC 95 % se elige el
+que calcula más rápido, porque permite más experimentos. En el mundo digital, el precio por spike
+se fija para que la energía no domine la evaluación del aprendizaje.
+
 **Orden de dependencias.** Una etapa no empieza hasta que se cumple el criterio de salida de la
 anterior.
 
