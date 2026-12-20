@@ -46,6 +46,7 @@ Uso: python experiments/exp_externo.py calibrar <banco> <aprendices|todos>
                                       resumen
      etapa 5, primera prueba (consolidación por marcado y captura, h3c_mc):
                                       calibrar_e5 <banco> | fijar_e5 | medir_e5 <banco> [s0-s1] | resumen_e5
+                                      diagnostico_e5 <banco>  (posterior, semillas piloto)
 """
 from __future__ import annotations
 
@@ -816,6 +817,33 @@ def medir_e5(banco, semillas=SEMILLAS_MEDICION):
                       "cpu %.0f" % r["cpu_s"], flush=True)
 
 
+DIAG_E5_C = (0.1, 1, 10)
+
+
+def diagnostico_e5(banco, semillas=SEMILLAS_PILOTO):
+    """Diagnóstico posterior al veredicto (descriptivo, solo semillas piloto): la corriente completa
+    de medición (17 tareas en pmnist_agem, 10 en pmnist_hlop) con h3c y con h3c_mc para varios c.
+    Pregunta si la calibración con 3 tareas eligió bien la fuerza de la consolidación."""
+    eta = json.loads(HIPER.read_text())[banco]["h3c"]["hp"]["eta"]
+    for s in semillas:
+        for a, hp in [("h3c", {"eta": eta})] + [("h3c_mc", {"eta": eta, "c": c}) for c in DIAG_E5_C]:
+            nom = f"diag5_{a}_{_hpstr(hp)}_s{s}"
+            if _hecho(banco, nom) is None:
+                r = correr(banco, a, hp, s, "med")
+                _guardar(banco, nom, r)
+                print(banco, nom, "A %.4f" % r["A"], "cpu %.0f" % r["cpu_s"], flush=True)
+    out = {}
+    for a, hp in [("h3c", {"eta": eta})] + [("h3c_mc", {"eta": eta, "c": c}) for c in DIAG_E5_C]:
+        R = [_hecho(banco, f"diag5_{a}_{_hpstr(hp)}_s{s}") for s in semillas]
+        if all(r is not None for r in R):
+            out[f"{a}_{_hpstr(hp)}"] = {m: float(np.mean([r[m] for r in R])) for m in ("A", "F", "A_diag", "en_linea")}
+            out[f"{a}_{_hpstr(hp)}"]["capturas"] = float(np.mean([r["capturas_acumuladas_por_tarea"][-1] for r in R])) \
+                if a == "h3c_mc" else None
+    _guardar(banco, "diag5_resumen", out)
+    print(json.dumps(out, indent=1))
+    return out
+
+
 def _sem(txt):
     a, b = txt.split("-") if "-" in txt else (txt, txt)
     return tuple(range(int(a), int(b) + 1))
@@ -918,5 +946,7 @@ if __name__ == "__main__":
         medir_e5(sys.argv[2], _sem(sys.argv[3]) if len(sys.argv) > 3 else SEMILLAS_MEDICION)
     elif cmd == "resumen_e5":
         resumen_e5()
+    elif cmd == "diagnostico_e5":
+        diagnostico_e5(sys.argv[2])
     else:
         raise SystemExit(__doc__)
