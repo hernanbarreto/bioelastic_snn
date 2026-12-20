@@ -1,0 +1,365 @@
+{
+ "semillas": [
+  33,
+  34,
+  35,
+  36,
+  37,
+  38,
+  39,
+  40,
+  41,
+  42,
+  43,
+  44,
+  45,
+  46,
+  47,
+  48,
+  49,
+  50,
+  51,
+  52,
+  53,
+  54,
+  55,
+  56,
+  57,
+  58,
+  59,
+  60,
+  61,
+  62,
+  63,
+  64,
+  65
+ ],
+ "tabla": {
+  "a": {
+   "n": 33,
+   "vida_media": 12975.818181818182,
+   "sobreviven": 3,
+   "energia_aprender_por_paso": 0.00011915676569712373,
+   "balance_por_paso": -0.0001665667319028936,
+   "pred_real_acierto": 0.531872988102032,
+   "pred_real_acierto_ultimo_tercio": 0.5393304926329288,
+   "necesidad_media": 0.2442226428639852
+  },
+  "b": {
+   "n": 33,
+   "vida_media": 16941.757575757576,
+   "sobreviven": 4,
+   "energia_aprender_por_paso": 0.0004978714948729473,
+   "balance_por_paso": -8.120399721652193e-05,
+   "pred_real_acierto": 0.665125034924118,
+   "pred_real_acierto_ultimo_tercio": 0.5562411947580879,
+   "necesidad_media": 0.22468098280665147
+  },
+  "c": {
+   "n": 33,
+   "vida_media": 4717.484848484848,
+   "sobreviven": 0,
+   "energia_aprender_por_paso": 0.0,
+   "balance_por_paso": -0.0008832993826742951,
+   "pred_real_acierto": 0.2474159212018945,
+   "pred_real_acierto_ultimo_tercio": 0.2551512635605644,
+   "necesidad_media": 0.593365701538872
+  },
+  "d": {
+   "n": 33,
+   "vida_media": 10723.30303030303,
+   "sobreviven": 1,
+   "energia_aprender_por_paso": 0.0003339937399944276,
+   "balance_por_paso": -0.00020993449034920154,
+   "pred_real_acierto": 0.5335700689954238,
+   "pred_real_acierto_ultimo_tercio": 0.5253932205561271,
+   "necesidad_media": 0.28237798354966037
+  },
+  "da": {
+   "n": 33,
+   "vida_media": 10360.969696969696,
+   "sobreviven": 1,
+   "energia_aprender_por_paso": 0.00011501800962041186,
+   "balance_por_paso": -0.00020344606818040715,
+   "pred_real_acierto": 0.4592196690302551,
+   "pred_real_acierto_ultimo_tercio": 0.47558701286316735,
+   "necesidad_media": 0.3130354688569751
+  },
+  "e": {
+   "n": 33,
+   "vida_media": 30000.0,
+   "sobreviven": 33,
+   "energia_aprender_por_paso": 5.528096177777778e-05,
+   "balance_por_paso": 1.547248064644442e-05,
+   "pred_real_acierto": 0.980648859244677,
+   "pred_real_acierto_ultimo_tercio": 0.978483098565677,
+   "necesidad_media": NaN
+  },
+  "g1": {
+   "n": 33,
+   "vida_media": 15512.727272727272,
+   "sobreviven": 2,
+   "energia_aprender_por_paso": 0.0002545953622018693,
+   "balance_por_paso": -0.00012329477130379384,
+   "pred_real_acierto": 0.60768545687855,
+   "pred_real_acierto_ultimo_tercio": 0.5600703095125319,
+   "necesidad_media": 0.22109747955703138
+  },
+  "g2": {
+   "n": 33,
+   "vida_media": 14923.454545454546,
+   "sobreviven": 3,
+   "energia_aprender_por_paso": 0.0003275899313550825,
+   "balance_por_paso": -0.00010169741199432545,
+   "pred_real_acierto": 0.640491578371833,
+   "pred_real_acierto_ultimo_tercio": 0.5557086323149525,
+   "necesidad_media": 0.21805255069335888
+  }
+ },
+ "comparaciones": {
+  "vida_b-c": {
+   "n": 33,
+   "media": 12224.272727272728,
+   "ic95": [
+    9514.509860026303,
+    14934.035594519153
+   ],
+   "a_mejor_en": 32,
+   "b_mejor_en": 1,
+   "mcnemar_a_sobrevive_b_no": 4,
+   "mcnemar_b_sobrevive_a_no": 0,
+   "p_a_mejor": 0.0625,
+   "p_b_mejor": 1.0
+  },
+  "anticipacion_b-c": {
+   "n": 33,
+   "media": 0.4177091137222234,
+   "ic95": [
+    0.3736598992762681,
+    0.46175832816817874
+   ],
+   "a_mejor_en": 33,
+   "b_mejor_en": 0,
+   "mcnemar_a_sobrevive_b_no": 4,
+   "mcnemar_b_sobrevive_a_no": 0,
+   "p_a_mejor": 0.0625,
+   "p_b_mejor": 1.0
+  },
+  "vida_b-d": {
+   "n": 33,
+   "media": 6218.454545454545,
+   "ic95": [
+    2831.7298557764366,
+    9605.179235132653
+   ],
+   "a_mejor_en": 26,
+   "b_mejor_en": 7,
+   "mcnemar_a_sobrevive_b_no": 4,
+   "mcnemar_b_sobrevive_a_no": 1,
+   "p_a_mejor": 0.1875,
+   "p_b_mejor": 0.96875
+  },
+  "anticipacion_b-d": {
+   "n": 33,
+   "media": 0.13155496592869423,
+   "ic95": [
+    0.08317562112527985,
+    0.1799343107321086
+   ],
+   "a_mejor_en": 28,
+   "b_mejor_en": 5,
+   "mcnemar_a_sobrevive_b_no": 4,
+   "mcnemar_b_sobrevive_a_no": 1,
+   "p_a_mejor": 0.1875,
+   "p_b_mejor": 0.96875
+  },
+  "vida_b-da": {
+   "n": 33,
+   "media": 6580.787878787879,
+   "ic95": [
+    3367.727010105851,
+    9793.848747469907
+   ],
+   "a_mejor_en": 26,
+   "b_mejor_en": 7,
+   "mcnemar_a_sobrevive_b_no": 4,
+   "mcnemar_b_sobrevive_a_no": 1,
+   "p_a_mejor": 0.1875,
+   "p_b_mejor": 0.96875
+  },
+  "anticipacion_b-da": {
+   "n": 33,
+   "media": 0.20590536589386282,
+   "ic95": [
+    0.15523772097258962,
+    0.25657301081513606
+   ],
+   "a_mejor_en": 31,
+   "b_mejor_en": 2,
+   "mcnemar_a_sobrevive_b_no": 4,
+   "mcnemar_b_sobrevive_a_no": 1,
+   "p_a_mejor": 0.1875,
+   "p_b_mejor": 0.96875
+  },
+  "vida_b-e": {
+   "n": 33,
+   "media": -13058.242424242424,
+   "ic95": [
+    -15730.467095662994,
+    -10386.017752821854
+   ],
+   "a_mejor_en": 0,
+   "b_mejor_en": 29,
+   "mcnemar_a_sobrevive_b_no": 0,
+   "mcnemar_b_sobrevive_a_no": 29,
+   "p_a_mejor": 1.0,
+   "p_b_mejor": 1.862645149230957e-09
+  },
+  "anticipacion_b-e": {
+   "n": 33,
+   "media": -0.3155238243205591,
+   "ic95": [
+    -0.35446414143093574,
+    -0.27658350721018243
+   ],
+   "a_mejor_en": 0,
+   "b_mejor_en": 33,
+   "mcnemar_a_sobrevive_b_no": 0,
+   "mcnemar_b_sobrevive_a_no": 29,
+   "p_a_mejor": 1.0,
+   "p_b_mejor": 1.862645149230957e-09
+  },
+  "vida_a-b": {
+   "n": 33,
+   "media": -3965.939393939394,
+   "ic95": [
+    -7565.72503080178,
+    -366.15375707700787
+   ],
+   "a_mejor_en": 11,
+   "b_mejor_en": 22,
+   "mcnemar_a_sobrevive_b_no": 3,
+   "mcnemar_b_sobrevive_a_no": 4,
+   "p_a_mejor": 0.7734375,
+   "p_b_mejor": 0.5
+  },
+  "anticipacion_a-b": {
+   "n": 33,
+   "media": -0.13325204682208588,
+   "ic95": [
+    -0.174977843844663,
+    -0.09152624979950877
+   ],
+   "a_mejor_en": 4,
+   "b_mejor_en": 29,
+   "mcnemar_a_sobrevive_b_no": 3,
+   "mcnemar_b_sobrevive_a_no": 4,
+   "p_a_mejor": 0.7734375,
+   "p_b_mejor": 0.5
+  },
+  "energia_aprender_a-b": {
+   "n": 33,
+   "media": -0.0003787147291758235,
+   "ic95": [
+    -0.00039753329810255744,
+    -0.00035989616024908956
+   ],
+   "a_mejor_en": 0,
+   "b_mejor_en": 33,
+   "mcnemar_a_sobrevive_b_no": 3,
+   "mcnemar_b_sobrevive_a_no": 4,
+   "p_a_mejor": 0.7734375,
+   "p_b_mejor": 0.5
+  },
+  "vida_g1-b": {
+   "n": 33,
+   "media": -1429.030303030303,
+   "ic95": [
+    -4309.175286727555,
+    1451.1146806669494
+   ],
+   "a_mejor_en": 13,
+   "b_mejor_en": 20,
+   "mcnemar_a_sobrevive_b_no": 2,
+   "mcnemar_b_sobrevive_a_no": 4,
+   "p_a_mejor": 0.890625,
+   "p_b_mejor": 0.34375
+  },
+  "anticipacion_g1-b": {
+   "n": 33,
+   "media": -0.05743957804556795,
+   "ic95": [
+    -0.098642606367154,
+    -0.016236549723981905
+   ],
+   "a_mejor_en": 11,
+   "b_mejor_en": 22,
+   "mcnemar_a_sobrevive_b_no": 2,
+   "mcnemar_b_sobrevive_a_no": 4,
+   "p_a_mejor": 0.890625,
+   "p_b_mejor": 0.34375
+  },
+  "energia_aprender_g1-b": {
+   "n": 33,
+   "media": -0.00024327613267107796,
+   "ic95": [
+    -0.00025960463992201607,
+    -0.00022694762542013985
+   ],
+   "a_mejor_en": 0,
+   "b_mejor_en": 33,
+   "mcnemar_a_sobrevive_b_no": 2,
+   "mcnemar_b_sobrevive_a_no": 4,
+   "p_a_mejor": 0.890625,
+   "p_b_mejor": 0.34375
+  },
+  "vida_g2-b": {
+   "n": 33,
+   "media": -2018.3030303030303,
+   "ic95": [
+    -5726.163863650037,
+    1689.5578030439758
+   ],
+   "a_mejor_en": 14,
+   "b_mejor_en": 19,
+   "mcnemar_a_sobrevive_b_no": 3,
+   "mcnemar_b_sobrevive_a_no": 4,
+   "p_a_mejor": 0.7734375,
+   "p_b_mejor": 0.5
+  },
+  "anticipacion_g2-b": {
+   "n": 33,
+   "media": -0.02463345655228487,
+   "ic95": [
+    -0.06987747430960592,
+    0.020610561205036182
+   ],
+   "a_mejor_en": 13,
+   "b_mejor_en": 20,
+   "mcnemar_a_sobrevive_b_no": 3,
+   "mcnemar_b_sobrevive_a_no": 4,
+   "p_a_mejor": 0.7734375,
+   "p_b_mejor": 0.5
+  },
+  "energia_aprender_g2-b": {
+   "n": 33,
+   "media": -0.00017028156351786471,
+   "ic95": [
+    -0.0001853204020451439,
+    -0.00015524272499058554
+   ],
+   "a_mejor_en": 0,
+   "b_mejor_en": 33,
+   "mcnemar_a_sobrevive_b_no": 3,
+   "mcnemar_b_sobrevive_a_no": 4,
+   "p_a_mejor": 0.7734375,
+   "p_b_mejor": 0.5
+  }
+ },
+ "cerebro_confirmado": true,
+ "compuerta_a_entra": false,
+ "compuerta_g1_entra": false,
+ "compuerta_g2_entra": true,
+ "compuerta_por_defecto": "g2",
+ "decision": "CerebroTasas pasa al default del agente con plasticidad completa y compuerta alostatica_sorpresa"
+}
