@@ -1,0 +1,253 @@
+{
+ "semillas": [
+  66,
+  337,
+  272
+ ],
+ "tabla": {
+  "g2": {
+   "n": 272,
+   "vida_media": 17325.610294117647,
+   "sobreviven": 44,
+   "energia_aprender_por_paso": 0.00032526931320443406,
+   "balance_por_paso": -8.207375035869296e-05,
+   "pred_real_acierto": 0.6331148071925471,
+   "pred_real_acierto_ultimo_tercio": 0.5661543650475873,
+   "necesidad_media": 0.21293245684145315
+  },
+  "b": {
+   "n": 272,
+   "vida_media": 17312.220588235294,
+   "sobreviven": 38,
+   "energia_aprender_por_paso": 0.0004871261246704189,
+   "balance_por_paso": -8.485009174019651e-05,
+   "pred_real_acierto": 0.6535480219269675,
+   "pred_real_acierto_ultimo_tercio": 0.5669079948502054,
+   "necesidad_media": 0.22511548208648346
+  },
+  "c": {
+   "n": 272,
+   "vida_media": 4748.691176470588,
+   "sobreviven": 0,
+   "energia_aprender_por_paso": 0.0,
+   "balance_por_paso": -0.0008441647754565459,
+   "pred_real_acierto": 0.25283802101802544,
+   "pred_real_acierto_ultimo_tercio": 0.2539834510975587,
+   "necesidad_media": 0.5858111492509575
+  },
+  "d_g2": {
+   "n": 272,
+   "vida_media": 11881.650735294117,
+   "sobreviven": 5,
+   "energia_aprender_por_paso": 0.00024330486368531423,
+   "balance_por_paso": -0.0001871751721895906,
+   "pred_real_acierto": 0.5079917149632346,
+   "pred_real_acierto_ultimo_tercio": 0.5044713331869755,
+   "necesidad_media": 0.2881587704852723
+  },
+  "e": {
+   "n": 33,
+   "vida_media": 30000.0,
+   "sobreviven": 33,
+   "energia_aprender_por_paso": 5.5234747111111116e-05,
+   "balance_por_paso": 1.6272975111089743e-05,
+   "pred_real_acierto": 0.9827890323105781,
+   "pred_real_acierto_ultimo_tercio": 0.9833478234695271,
+   "necesidad_media": NaN
+  }
+ },
+ "comparaciones": {
+  "vida_g2-c": {
+   "n": 272,
+   "media": 12576.91911764706,
+   "ic95": [
+    11557.577172174022,
+    13596.261063120097
+   ],
+   "a_mejor_en": 266,
+   "b_mejor_en": 6,
+   "mcnemar_a_sobrevive_b_no": 44,
+   "mcnemar_b_sobrevive_a_no": 0,
+   "p_a_mejor": 5.684341886080802e-14,
+   "p_b_mejor": 1.0
+  },
+  "anticipacion_g2-c": {
+   "n": 272,
+   "media": 0.38027678617452165,
+   "ic95": [
+    0.36665619141867034,
+    0.39389738093037296
+   ],
+   "a_mejor_en": 272,
+   "b_mejor_en": 0,
+   "mcnemar_a_sobrevive_b_no": 44,
+   "mcnemar_b_sobrevive_a_no": 0,
+   "p_a_mejor": 5.684341886080802e-14,
+   "p_b_mejor": 1.0
+  },
+  "balance_g2-c": {
+   "n": 272,
+   "media": 0.000762091025097853,
+   "ic95": [
+    0.0007330987888366151,
+    0.0007910832613590908
+   ],
+   "a_mejor_en": 272,
+   "b_mejor_en": 0,
+   "mcnemar_a_sobrevive_b_no": 44,
+   "mcnemar_b_sobrevive_a_no": 0,
+   "p_a_mejor": 5.684341886080802e-14,
+   "p_b_mejor": 1.0
+  },
+  "vida_g2-d_g2": {
+   "n": 272,
+   "media": 5443.95955882353,
+   "ic95": [
+    4235.866928857335,
+    6652.052188789725
+   ],
+   "a_mejor_en": 184,
+   "b_mejor_en": 86,
+   "mcnemar_a_sobrevive_b_no": 42,
+   "mcnemar_b_sobrevive_a_no": 3,
+   "p_a_mejor": 4.327489477873314e-10,
+   "p_b_mejor": 0.9999999999705551
+  },
+  "anticipacion_g2-d_g2": {
+   "n": 272,
+   "media": 0.1251230922293125,
+   "ic95": [
+    0.11237893975225673,
+    0.1378672447063683
+   ],
+   "a_mejor_en": 239,
+   "b_mejor_en": 33,
+   "mcnemar_a_sobrevive_b_no": 42,
+   "mcnemar_b_sobrevive_a_no": 3,
+   "p_a_mejor": 4.327489477873314e-10,
+   "p_b_mejor": 0.9999999999705551
+  },
+  "balance_g2-d_g2": {
+   "n": 272,
+   "media": 0.00010510142183089765,
+   "ic95": [
+    8.545015714600684e-05,
+    0.00012475268651578847
+   ],
+   "a_mejor_en": 220,
+   "b_mejor_en": 52,
+   "mcnemar_a_sobrevive_b_no": 42,
+   "mcnemar_b_sobrevive_a_no": 3,
+   "p_a_mejor": 4.327489477873314e-10,
+   "p_b_mejor": 0.9999999999705551
+  },
+  "vida_g2-0.9b": {
+   "n": 272,
+   "media": 1744.611764705882,
+   "ic95": [
+    499.0444129470104,
+    2990.179116464754
+   ],
+   "a_mejor_en": 162,
+   "b_mejor_en": 110,
+   "mcnemar_a_sobrevive_b_no": 33,
+   "mcnemar_b_sobrevive_a_no": 27,
+   "p_a_mejor": 0.25947900159482595,
+   "p_b_mejor": 0.8168529966483544
+  },
+  "vida_g2-b": {
+   "n": 272,
+   "media": 13.389705882352942,
+   "ic95": [
+    -1292.2871567057496,
+    1319.0665684704554
+   ],
+   "a_mejor_en": 137,
+   "b_mejor_en": 123,
+   "mcnemar_a_sobrevive_b_no": 33,
+   "mcnemar_b_sobrevive_a_no": 27,
+   "p_a_mejor": 0.25947900159482595,
+   "p_b_mejor": 0.8168529966483544
+  },
+  "anticipacion_g2-b": {
+   "n": 272,
+   "media": -0.020433214734420457,
+   "ic95": [
+    -0.03570517816488488,
+    -0.005161251303956033
+   ],
+   "a_mejor_en": 121,
+   "b_mejor_en": 151,
+   "mcnemar_a_sobrevive_b_no": 33,
+   "mcnemar_b_sobrevive_a_no": 27,
+   "p_a_mejor": 0.25947900159482595,
+   "p_b_mejor": 0.8168529966483544
+  },
+  "energia_aprender_g2-b": {
+   "n": 272,
+   "media": -0.00016185681146598492,
+   "ic95": [
+    -0.00016675731489864336,
+    -0.00015695630803332647
+   ],
+   "a_mejor_en": 0,
+   "b_mejor_en": 272,
+   "mcnemar_a_sobrevive_b_no": 33,
+   "mcnemar_b_sobrevive_a_no": 27,
+   "p_a_mejor": 0.25947900159482595,
+   "p_b_mejor": 0.8168529966483544
+  }
+ },
+ "estabilidad": {
+  "g2": {
+   "n": 272,
+   "fraccion_estable": 0.9926470588235294,
+   "fraccion_actividad": 1.0,
+   "fraccion_saturacion": 0.9926470588235294,
+   "razon_min": 0.8324206929720848,
+   "razon_max": 1.8820977784973654,
+   "saturadas_max": 0.2969,
+   "saturadas_ultima_media": 0.07622536764705883
+  },
+  "b": {
+   "n": 272,
+   "fraccion_estable": 0.9816176470588235,
+   "fraccion_actividad": 1.0,
+   "fraccion_saturacion": 0.9816176470588235,
+   "razon_min": 0.8915367411798697,
+   "razon_max": 1.8562145121501021,
+   "saturadas_max": 0.3594,
+   "saturadas_ultima_media": 0.07749007352941177
+  },
+  "c": {
+   "n": 272,
+   "fraccion_estable": 1.0,
+   "fraccion_actividad": 1.0,
+   "fraccion_saturacion": 1.0,
+   "razon_min": 0.9265322387305371,
+   "razon_max": 1.0520638724280724,
+   "saturadas_max": 0.0625,
+   "saturadas_ultima_media": 0.006768382352941175
+  },
+  "d_g2": {
+   "n": 272,
+   "fraccion_estable": 1.0,
+   "fraccion_actividad": 1.0,
+   "fraccion_saturacion": 1.0,
+   "razon_min": 0.8764792528833533,
+   "razon_max": 1.13235548739766,
+   "saturadas_max": 0.0781,
+   "saturadas_ultima_media": 0.005678676470588235
+  }
+ },
+ "criterios": {
+  "1_vive_mas_que_c_y_d_g2": true,
+  "2_balance_no_menor": true,
+  "3_ahorra_sin_perder": false,
+  "3_vida_no_inferior": true,
+  "3_anticipacion_no_inferior": false,
+  "3_menos_energia": true,
+  "4_actividad_estable": true
+ },
+ "etapa_4_cumplida": false
+}
