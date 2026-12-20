@@ -39,7 +39,7 @@
   },
   "tau": 1000.0,
   "kappa": 0.5,
-  "theta": null,
+  "theta": 0.7,
   "delta": 0.05,
   "tau_lento": 1000.0
  },
@@ -441,5 +441,12 @@
   "cumple_los_4": "g3 pasa a ser la compuerta por defecto y la etapa 4 queda cumplida en Estado del plan",
   "falla_alguno": "se registra cuál, la causa medida y el paso siguiente; b sigue por defecto"
  },
- "presupuesto": "hasta 6 h de CPU, 1 proceso"
+ "presupuesto": "hasta 6 h de CPU, 1 proceso",
+ "calibracion_resultado": {
+  "theta": {
+   "elegido": 0.7,
+   "archivo": "results/mundo/necesidad_5/n5_calibracion_theta.json",
+   "nota": "pilotos 100-119; b: vida 15 781, anticipación 0.663, energía de aprender 4.8e-4. theta 0.5/0.6/0.7: anticipación 0.658/0.648/0.660, vida 18 153/16 488/17 528, energía 4.1e-4/3.5e-4/3.1e-4, compuerta abierta 0.85/0.72/0.64. Los tres cumplen; se elige el de menor energía. Extremo superior de la grilla"
+  }
+ }
 }

@@ -1,0 +1,39 @@
+{
+ "elegido": 0.7,
+ "b": {
+  "vida": 15780.95,
+  "anticipacion": 0.6629617258151222,
+  "energia_aprender": 0.00047740338609947254
+ },
+ "filas": [
+  {
+   "valor": 0.5,
+   "vida": 18152.55,
+   "anticipacion": 0.6579890307300299,
+   "energia_aprender": 0.00041254125463564855,
+   "compuerta": 0.8483949470743098,
+   "modo_aprender": 0.7051578083247325
+  },
+  {
+   "valor": 0.6,
+   "vida": 16488.0,
+   "anticipacion": 0.6483406049120835,
+   "energia_aprender": 0.00034645129406590076,
+   "compuerta": 0.7186502397470289,
+   "modo_aprender": 0.4028801972043314
+  },
+  {
+   "valor": 0.7,
+   "vida": 17527.65,
+   "anticipacion": 0.6604292532042104,
+   "energia_aprender": 0.00030567692417930086,
+   "compuerta": 0.6418855882578556,
+   "modo_aprender": 0.1842551537881148
+  }
+ ],
+ "cumplen": [
+  0.5,
+  0.6,
+  0.7
+ ]
+}
