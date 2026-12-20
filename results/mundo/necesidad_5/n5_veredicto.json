@@ -1,0 +1,295 @@
+{
+ "semillas": [
+  338,
+  609,
+  272
+ ],
+ "tabla": {
+  "g3": {
+   "n": 272,
+   "vida_media": 17199.882352941175,
+   "sobreviven": 39,
+   "energia_aprender_por_paso": 0.0003131266142757053,
+   "balance_por_paso": -8.227882704880107e-05,
+   "pred_real_acierto": 0.6310006460640188,
+   "pred_real_acierto_ultimo_tercio": 0.5773777970028963,
+   "necesidad_media": 0.20226324953360095
+  },
+  "b": {
+   "n": 272,
+   "vida_media": 17351.753676470587,
+   "sobreviven": 42,
+   "energia_aprender_por_paso": 0.00048806674795861643,
+   "balance_por_paso": -7.754084575916562e-05,
+   "pred_real_acierto": 0.6602913286008923,
+   "pred_real_acierto_ultimo_tercio": 0.5770545398962856,
+   "necesidad_media": 0.21998273083534559
+  },
+  "c": {
+   "n": 272,
+   "vida_media": 4732.650735294118,
+   "sobreviven": 0,
+   "energia_aprender_por_paso": 0.0,
+   "balance_por_paso": -0.0008257799432652175,
+   "pred_real_acierto": 0.25612223809812185,
+   "pred_real_acierto_ultimo_tercio": 0.25587714823373947,
+   "necesidad_media": 0.5863943674360369
+  },
+  "d_g3": {
+   "n": 272,
+   "vida_media": 11372.125,
+   "sobreviven": 13,
+   "energia_aprender_por_paso": 0.00022979557795315444,
+   "balance_por_paso": -0.00018275612368934984,
+   "pred_real_acierto": 0.5087506464611641,
+   "pred_real_acierto_ultimo_tercio": 0.5092351583054111,
+   "necesidad_media": 0.2760069368606807
+  },
+  "e": {
+   "n": 33,
+   "vida_media": 30000.0,
+   "sobreviven": 33,
+   "energia_aprender_por_paso": 5.414090270707071e-05,
+   "balance_por_paso": 1.531656597977769e-05,
+   "pred_real_acierto": 0.9815219305889487,
+   "pred_real_acierto_ultimo_tercio": 0.979101656115537,
+   "necesidad_media": NaN
+  }
+ },
+ "comparaciones": {
+  "vida_g3-c": {
+   "n": 272,
+   "media": 12467.23161764706,
+   "ic95": [
+    11490.580242060138,
+    13443.882993233981
+   ],
+   "a_mejor_en": 269,
+   "b_mejor_en": 3,
+   "mcnemar_a_sobrevive_b_no": 39,
+   "mcnemar_b_sobrevive_a_no": 0,
+   "p_a_mejor": 1.8189894035458565e-12,
+   "p_b_mejor": 1.0
+  },
+  "anticipacion_g3-c": {
+   "n": 272,
+   "media": 0.37487840796589694,
+   "ic95": [
+    0.36206694061850836,
+    0.3876898753132855
+   ],
+   "a_mejor_en": 272,
+   "b_mejor_en": 0,
+   "mcnemar_a_sobrevive_b_no": 39,
+   "mcnemar_b_sobrevive_a_no": 0,
+   "p_a_mejor": 1.8189894035458565e-12,
+   "p_b_mejor": 1.0
+  },
+  "balance_g3-c": {
+   "n": 272,
+   "media": 0.0007435011162164164,
+   "ic95": [
+    0.0007176080678842581,
+    0.0007693941645485747
+   ],
+   "a_mejor_en": 272,
+   "b_mejor_en": 0,
+   "mcnemar_a_sobrevive_b_no": 39,
+   "mcnemar_b_sobrevive_a_no": 0,
+   "p_a_mejor": 1.8189894035458565e-12,
+   "p_b_mejor": 1.0
+  },
+  "vida_g3-d_g3": {
+   "n": 272,
+   "media": 5827.757352941177,
+   "ic95": [
+    4668.3178633161915,
+    6987.196842566162
+   ],
+   "a_mejor_en": 195,
+   "b_mejor_en": 73,
+   "mcnemar_a_sobrevive_b_no": 35,
+   "mcnemar_b_sobrevive_a_no": 9,
+   "p_a_mejor": 5.3022333133867505e-05,
+   "p_b_mejor": 0.9999872757006756
+  },
+  "anticipacion_g3-d_g3": {
+   "n": 272,
+   "media": 0.12224999960285461,
+   "ic95": [
+    0.10898699107966281,
+    0.1355130081260464
+   ],
+   "a_mejor_en": 238,
+   "b_mejor_en": 34,
+   "mcnemar_a_sobrevive_b_no": 35,
+   "mcnemar_b_sobrevive_a_no": 9,
+   "p_a_mejor": 5.3022333133867505e-05,
+   "p_b_mejor": 0.9999872757006756
+  },
+  "balance_g3-d_g3": {
+   "n": 272,
+   "media": 0.00010047729664054879,
+   "ic95": [
+    8.161413644209446e-05,
+    0.00011934045683900312
+   ],
+   "a_mejor_en": 219,
+   "b_mejor_en": 53,
+   "mcnemar_a_sobrevive_b_no": 35,
+   "mcnemar_b_sobrevive_a_no": 9,
+   "p_a_mejor": 5.3022333133867505e-05,
+   "p_b_mejor": 0.9999872757006756
+  },
+  "vida_g3-0.9b": {
+   "n": 272,
+   "media": 1583.304044117647,
+   "ic95": [
+    332.58147054498977,
+    2834.026617690304
+   ],
+   "a_mejor_en": 155,
+   "b_mejor_en": 117,
+   "mcnemar_a_sobrevive_b_no": 31,
+   "mcnemar_b_sobrevive_a_no": 34,
+   "p_a_mejor": 0.6899276174593485,
+   "p_b_mejor": 0.4021585000966992
+  },
+  "vida_g3-b": {
+   "n": 272,
+   "media": -151.87132352941177,
+   "ic95": [
+    -1462.7160733111023,
+    1158.9734262522788
+   ],
+   "a_mejor_en": 130,
+   "b_mejor_en": 134,
+   "mcnemar_a_sobrevive_b_no": 31,
+   "mcnemar_b_sobrevive_a_no": 34,
+   "p_a_mejor": 0.6899276174593485,
+   "p_b_mejor": 0.4021585000966992
+  },
+  "anticipacion_g3-b": {
+   "n": 272,
+   "media": -0.02929068253687363,
+   "ic95": [
+    -0.04486917894219506,
+    -0.013712186131552201
+   ],
+   "a_mejor_en": 110,
+   "b_mejor_en": 162,
+   "mcnemar_a_sobrevive_b_no": 31,
+   "mcnemar_b_sobrevive_a_no": 34,
+   "p_a_mejor": 0.6899276174593485,
+   "p_b_mejor": 0.4021585000966992
+  },
+  "energia_aprender_g3-b": {
+   "n": 272,
+   "media": -0.00017494013368291115,
+   "ic95": [
+    -0.0001790246538795909,
+    -0.0001708556134862314
+   ],
+   "a_mejor_en": 0,
+   "b_mejor_en": 272,
+   "mcnemar_a_sobrevive_b_no": 31,
+   "mcnemar_b_sobrevive_a_no": 34,
+   "p_a_mejor": 0.6899276174593485,
+   "p_b_mejor": 0.4021585000966992
+  },
+  "anticipacion_tercio1_g3-b": {
+   "n": 272,
+   "media": -0.06619790951989672,
+   "ic95": [
+    -0.08214392407111965,
+    -0.0502518949686738
+   ],
+   "a_mejor_en": 88,
+   "b_mejor_en": 184,
+   "mcnemar_a_sobrevive_b_no": 31,
+   "mcnemar_b_sobrevive_a_no": 34,
+   "p_a_mejor": 0.6899276174593485,
+   "p_b_mejor": 0.4021585000966992
+  },
+  "anticipacion_tercio2_g3-b": {
+   "n": 272,
+   "media": -0.01417260214345557,
+   "ic95": [
+    -0.04034753874690923,
+    0.012002334459998095
+   ],
+   "a_mejor_en": 129,
+   "b_mejor_en": 143,
+   "mcnemar_a_sobrevive_b_no": 31,
+   "mcnemar_b_sobrevive_a_no": 34,
+   "p_a_mejor": 0.6899276174593485,
+   "p_b_mejor": 0.4021585000966992
+  },
+  "anticipacion_tercio3_g3-b": {
+   "n": 272,
+   "media": 0.0003232571066106174,
+   "ic95": [
+    -0.022371767176738205,
+    0.023018281389959438
+   ],
+   "a_mejor_en": 124,
+   "b_mejor_en": 148,
+   "mcnemar_a_sobrevive_b_no": 31,
+   "mcnemar_b_sobrevive_a_no": 34,
+   "p_a_mejor": 0.6899276174593485,
+   "p_b_mejor": 0.4021585000966992
+  }
+ },
+ "estabilidad": {
+  "g3": {
+   "n": 272,
+   "fraccion_estable": 0.9926470588235294,
+   "fraccion_actividad": 1.0,
+   "fraccion_saturacion": 0.9926470588235294,
+   "razon_min": 0.8241385788104806,
+   "razon_max": 1.8228303458488877,
+   "saturadas_max": 0.3281,
+   "saturadas_ultima_media": 0.07542426470588236
+  },
+  "b": {
+   "n": 272,
+   "fraccion_estable": 0.9926470588235294,
+   "fraccion_actividad": 1.0,
+   "fraccion_saturacion": 0.9926470588235294,
+   "razon_min": 0.8714883504943355,
+   "razon_max": 1.9995390953903918,
+   "saturadas_max": 0.3438,
+   "saturadas_ultima_media": 0.07909889705882352
+  },
+  "c": {
+   "n": 272,
+   "fraccion_estable": 1.0,
+   "fraccion_actividad": 1.0,
+   "fraccion_saturacion": 1.0,
+   "razon_min": 0.9412009220420965,
+   "razon_max": 1.093591860391492,
+   "saturadas_max": 0.0469,
+   "saturadas_ultima_media": 0.0064235294117647055
+  },
+  "d_g3": {
+   "n": 272,
+   "fraccion_estable": 1.0,
+   "fraccion_actividad": 1.0,
+   "fraccion_saturacion": 1.0,
+   "razon_min": 0.7883445759150725,
+   "razon_max": 1.166559842595974,
+   "saturadas_max": 0.0469,
+   "saturadas_ultima_media": 0.0061375
+  }
+ },
+ "criterios": {
+  "1_vive_mas_que_c_y_d_g3": true,
+  "2_balance_no_menor": true,
+  "3_ahorra_sin_perder": false,
+  "3_vida_no_inferior": true,
+  "3_anticipacion_no_inferior": false,
+  "3_menos_energia": true,
+  "4_actividad_estable": true
+ },
+ "etapa_4_cumplida": false
+}
