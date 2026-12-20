@@ -537,10 +537,13 @@ def test_evolucion_minima_dos_generaciones():
 def test_evolucion_con_el_cerebro_por_defecto():
     """El cerebro en tasas nace, se reproduce y hereda el genoma sin pesos, con el balance cerrado."""
     ev = _evo()
-    serie = ev.correr()
+    serie, hijos = [], {}
+    while ev.t_epoca < ev.ce.epocas:      # los hijos vivos de cada época (al final pueden haber muerto)
+        serie.append(ev.epoca())
+        hijos.update({id(a): a for n in ev.nichos for a in n.mundo.agentes.values() if a.madre >= 0})
     assert all(f["residuo_balance"] < 1e-9 and f["conducta_invalida"] is None for f in serie)
     assert sum(f["nacimientos"] for f in serie) > 0 and max(f["generacion_max"] for f in serie) >= 1
-    hijos = [a for n in ev.nichos for a in n.mundo.agentes.values() if a.madre >= 0]
+    hijos = list(hijos.values())
     assert hijos
     fresco = Agente(hijos[0].genoma, semilla=0, K=7)
     for h in hijos:
