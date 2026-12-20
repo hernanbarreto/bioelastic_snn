@@ -1,0 +1,32 @@
+{
+ "aprendiz": "sym",
+ "semilla": 2,
+ "eta": 0.1,
+ "ventanas": [
+  0.6704,
+  0.9904,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "acierto_final": 1.0,
+ "presentaciones_hasta_0.9": 4800,
+ "spikes_por_presentacion": null,
+ "spikes_por_inferencia": 488.0368507449826,
+ "cpu_s": 3.1987620900000024
+}

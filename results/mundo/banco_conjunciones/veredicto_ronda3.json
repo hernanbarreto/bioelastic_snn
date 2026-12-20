@@ -1,0 +1,450 @@
+{
+ "por_candidato": {
+  "sym": {
+   "acierto_final": 0.9546666666666667,
+   "llegan": 10,
+   "presentaciones_hasta_0.9_media": 5520.0,
+   "presentaciones_por_semilla": [
+    4800,
+    4800,
+    4800,
+    4800,
+    4800,
+    4800,
+    4800,
+    4800,
+    4800,
+    12000
+   ],
+   "spikes_por_inferencia": 484.22784287174545
+  },
+  "S_T400_c4": {
+   "acierto_final": 0.9455625,
+   "llegan": 9,
+   "presentaciones_hasta_0.9_media": 16800.0,
+   "presentaciones_por_semilla": [
+    7200,
+    14400,
+    12000,
+    21600,
+    16800,
+    9600,
+    7200,
+    19200,
+    9600,
+    null
+   ],
+   "spikes_por_inferencia": 2423.625749190267
+  },
+  "S_T200_c16": {
+   "acierto_final": 0.9235,
+   "llegan": 8,
+   "presentaciones_hasta_0.9_media": 22080.0,
+   "presentaciones_por_semilla": [
+    9600,
+    31200,
+    null,
+    19200,
+    21600,
+    9600,
+    7200,
+    12000,
+    9600,
+    null
+   ],
+   "spikes_por_inferencia": 1924.6610538475034
+  },
+  "Sp_T400_c4_a4": {
+   "acierto_final": 0.9527916666666666,
+   "llegan": 9,
+   "presentaciones_hasta_0.9_media": 13680.0,
+   "presentaciones_por_semilla": [
+    7200,
+    12000,
+    12000,
+    12000,
+    9600,
+    9600,
+    4800,
+    9600,
+    9600,
+    null
+   ],
+   "spikes_por_inferencia": 3171.512160277303
+  },
+  "Sp_T200_c16_a4": {
+   "acierto_final": 0.9433125,
+   "llegan": 8,
+   "presentaciones_hasta_0.9_media": 19200.0,
+   "presentaciones_por_semilla": [
+    4800,
+    16800,
+    12000,
+    null,
+    16800,
+    9600,
+    4800,
+    16800,
+    9600,
+    null
+   ],
+   "spikes_por_inferencia": 2507.348000002289
+  }
+ },
+ "contra_tasas": {
+  "sym vs S_T400_c4": {
+   "resultado": 1,
+   "decide": "presentaciones",
+   "niveles": [
+    [
+     "acierto_final",
+     [
+      -0.04621808649350426,
+      0.0644264198268376
+     ]
+    ],
+    [
+     "llegan",
+     [
+      1,
+      0,
+      1.0
+     ]
+    ],
+    [
+     "presentaciones",
+     [
+      -18960.148501725856,
+      -3599.8514982741426
+     ]
+    ],
+    [
+     "spikes_por_inferencia",
+     [
+      -1963.5373102865155,
+      -1915.2585023505276
+     ]
+    ]
+   ]
+  },
+  "sym vs S_T200_c16": {
+   "resultado": 1,
+   "decide": "presentaciones",
+   "niveles": [
+    [
+     "acierto_final",
+     [
+      -0.030242324615289716,
+      0.09257565794862302
+     ]
+    ],
+    [
+     "llegan",
+     [
+      2,
+      0,
+      0.5
+     ]
+    ],
+    [
+     "presentaciones",
+     [
+      -27551.75624262938,
+      -5568.2437573706175
+     ]
+    ],
+    [
+     "spikes_por_inferencia",
+     [
+      -1466.7900195181776,
+      -1414.0764024333391
+     ]
+    ]
+   ]
+  },
+  "sym vs Sp_T400_c4_a4": {
+   "resultado": 1,
+   "decide": "presentaciones",
+   "niveles": [
+    [
+     "acierto_final",
+     [
+      -0.05239295708715576,
+      0.05614295708715571
+     ]
+    ],
+    [
+     "llegan",
+     [
+      1,
+      0,
+      1.0
+     ]
+    ],
+    [
+     "presentaciones",
+     [
+      -15931.291856094298,
+      -388.70814390570195
+     ]
+    ],
+    [
+     "spikes_por_inferencia",
+     [
+      -2717.1733660255572,
+      -2657.3952687855576
+     ]
+    ]
+   ]
+  },
+  "sym vs Sp_T200_c16_a4": {
+   "resultado": 1,
+   "decide": "presentaciones",
+   "niveles": [
+    [
+     "acierto_final",
+     [
+      -0.049699345944136726,
+      0.07240767927747
+     ]
+    ],
+    [
+     "llegan",
+     [
+      2,
+      0,
+      0.5
+     ]
+    ],
+    [
+     "presentaciones",
+     [
+      -24895.920304183113,
+      -2464.0796958168867
+     ]
+    ],
+    [
+     "spikes_por_inferencia",
+     [
+      -2050.742821515178,
+      -1995.4974927459086
+     ]
+    ]
+   ]
+  },
+  "S_T400_c4 vs S_T200_c16": {
+   "resultado": 1,
+   "decide": "acierto_final",
+   "niveles": [
+    [
+     "acierto_final",
+     [
+      0.0025393505013148916,
+      0.04158564949868508
+     ]
+    ],
+    [
+     "llegan",
+     [
+      1,
+      0,
+      1.0
+     ]
+    ],
+    [
+     "presentaciones",
+     [
+      -14711.432131948604,
+      4151.432131948604
+     ]
+    ],
+    [
+     "spikes_por_inferencia",
+     [
+      486.2911952391389,
+      511.6381954463877
+     ]
+    ]
+   ]
+  },
+  "S_T400_c4 vs Sp_T400_c4_a4": {
+   "resultado": -1,
+   "decide": "presentaciones",
+   "niveles": [
+    [
+     "acierto_final",
+     [
+      -0.031087128517035233,
+      0.016628795183701833
+     ]
+    ],
+    [
+     "llegan",
+     [
+      0,
+      0,
+      1.0
+     ]
+    ],
+    [
+     "presentaciones",
+     [
+      196.2986060860485,
+      6043.7013939139515
+     ]
+    ],
+    [
+     "spikes_por_inferencia",
+     [
+      -756.8133473453366,
+      -738.9594748287356
+     ]
+    ]
+   ]
+  },
+  "S_T400_c4 vs Sp_T200_c16_a4": {
+   "resultado": 1,
+   "decide": "spikes_por_inferencia",
+   "niveles": [
+    [
+     "acierto_final",
+     [
+      -0.03206607243660707,
+      0.03656607243660699
+     ]
+    ],
+    [
+     "llegan",
+     [
+      1,
+      0,
+      1.0
+     ]
+    ],
+    [
+     "presentaciones",
+     [
+      -9122.83270786114,
+      4322.832707861141
+     ]
+    ],
+    [
+     "spikes_por_inferencia",
+     [
+      -92.49427483346176,
+      -74.95022679058198
+     ]
+    ]
+   ]
+  },
+  "S_T200_c16 vs Sp_T400_c4_a4": {
+   "resultado": -1,
+   "decide": "acierto_final",
+   "niveles": [
+    [
+     "acierto_final",
+     [
+      -0.054976186983784064,
+      -0.0036071463495492943
+     ]
+    ],
+    [
+     "llegan",
+     [
+      0,
+      1,
+      1.0
+     ]
+    ],
+    [
+     "presentaciones",
+     [
+      -363.63305246299933,
+      17163.633052463
+     ]
+    ],
+    [
+     "spikes_por_inferencia",
+     [
+      -1264.3647826909207,
+      -1229.3374301686783
+     ]
+    ]
+   ]
+  },
+  "S_T200_c16 vs Sp_T200_c16_a4": {
+   "resultado": 1,
+   "decide": "spikes_por_inferencia",
+   "niveles": [
+    [
+     "acierto_final",
+     [
+      -0.046465561128736,
+      0.006840561128735958
+     ]
+    ],
+    [
+     "llegan",
+     [
+      1,
+      1,
+      1.0
+     ]
+    ],
+    [
+     "presentaciones",
+     [
+      -9388.819330761931,
+      15148.819330761931
+     ]
+    ],
+    [
+     "spikes_por_inferencia",
+     [
+      -591.7001644386002,
+      -573.6737278709701
+     ]
+    ]
+   ]
+  },
+  "Sp_T400_c4_a4 vs Sp_T200_c16_a4": {
+   "resultado": -1,
+   "decide": "spikes_por_inferencia",
+   "niveles": [
+    [
+     "acierto_final",
+     [
+      -0.03368553310738383,
+      0.052643866440717155
+     ]
+    ],
+    [
+     "llegan",
+     [
+      1,
+      0,
+      1.0
+     ]
+    ],
+    [
+     "presentaciones",
+     [
+      -14125.241089854744,
+      3085.241089854744
+     ]
+    ],
+    [
+     "spikes_por_inferencia",
+     [
+      652.441866821607,
+      675.8864537284213
+     ]
+    ]
+   ]
+  }
+ },
+ "invictos": [
+  "sym"
+ ],
+ "sustrato_ganador": "tasas (sym)"
+}
