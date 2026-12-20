@@ -1,0 +1,290 @@
+{
+ "semillas": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31,
+  32
+ ],
+ "tabla": {
+  "a": {
+   "n": 33,
+   "vida_media": 14190.060606060606,
+   "sobreviven": 2,
+   "energia_aprender_por_paso": 0.00011501299209880136,
+   "balance_por_paso": -0.0001606658286267903,
+   "pred_real_acierto": 0.5164065804201056,
+   "pred_real_acierto_ultimo_tercio": 0.5289447080488332,
+   "necesidad_media": 0.24435096526970002
+  },
+  "b": {
+   "n": 33,
+   "vida_media": 17398.78787878788,
+   "sobreviven": 4,
+   "energia_aprender_por_paso": 0.00048457008779010486,
+   "balance_por_paso": -7.125863845604354e-05,
+   "pred_real_acierto": 0.6512618488000315,
+   "pred_real_acierto_ultimo_tercio": 0.5583117643253279,
+   "necesidad_media": 0.21858881015386428
+  },
+  "c": {
+   "n": 33,
+   "vida_media": 4733.69696969697,
+   "sobreviven": 0,
+   "energia_aprender_por_paso": 0.0,
+   "balance_por_paso": -0.0008488131638147433,
+   "pred_real_acierto": 0.23773306130875735,
+   "pred_real_acierto_ultimo_tercio": 0.23583399469416483,
+   "necesidad_media": 0.5941539081037417
+  },
+  "d": {
+   "n": 33,
+   "vida_media": 11186.69696969697,
+   "sobreviven": 0,
+   "energia_aprender_por_paso": 9.864590550926004e-05,
+   "balance_por_paso": -0.0001824297160191178,
+   "pred_real_acierto": 0.44578512996823944,
+   "pred_real_acierto_ultimo_tercio": 0.4587519691229217,
+   "necesidad_media": 0.2785439700332592
+  },
+  "e": {
+   "n": 33,
+   "vida_media": 30000.0,
+   "sobreviven": 33,
+   "energia_aprender_por_paso": 5.4384459555555556e-05,
+   "balance_por_paso": 1.7161766707050042e-05,
+   "pred_real_acierto": 0.9807383650511876,
+   "pred_real_acierto_ultimo_tercio": 0.9807609224310325,
+   "necesidad_media": NaN
+  },
+  "f": {
+   "n": 33,
+   "vida_media": 13131.969696969696,
+   "sobreviven": 2,
+   "energia_aprender_por_paso": 0.00010662944447465595,
+   "balance_por_paso": -0.00023636726785342252,
+   "pred_real_acierto": 0.46939034848714384,
+   "pred_real_acierto_ultimo_tercio": 0.4776788586664778,
+   "necesidad_media": 0.32353397427431024
+  }
+ },
+ "comparaciones": {
+  "a-c": {
+   "n": 33,
+   "media": 9456.363636363636,
+   "ic95": [
+    6543.842799212127,
+    12368.884473515145
+   ],
+   "a_mejor_en": 29,
+   "b_mejor_en": 4,
+   "mcnemar_a_sobrevive_b_no": 2,
+   "mcnemar_b_sobrevive_a_no": 0,
+   "p_a_mejor": 0.25,
+   "p_b_mejor": 1.0
+  },
+  "a-d": {
+   "n": 33,
+   "media": 3003.3636363636365,
+   "ic95": [
+    -103.94948588729221,
+    6110.676758614565
+   ],
+   "a_mejor_en": 23,
+   "b_mejor_en": 10,
+   "mcnemar_a_sobrevive_b_no": 2,
+   "mcnemar_b_sobrevive_a_no": 0,
+   "p_a_mejor": 0.25,
+   "p_b_mejor": 1.0
+  },
+  "a-b": {
+   "n": 33,
+   "media": -3208.7272727272725,
+   "ic95": [
+    -6615.047311716862,
+    197.59276626231713
+   ],
+   "a_mejor_en": 11,
+   "b_mejor_en": 21,
+   "mcnemar_a_sobrevive_b_no": 1,
+   "mcnemar_b_sobrevive_a_no": 3,
+   "p_a_mejor": 0.9375,
+   "p_b_mejor": 0.3125
+  },
+  "a-e": {
+   "n": 33,
+   "media": -15809.939393939394,
+   "ic95": [
+    -18724.331616946736,
+    -12895.54717093205
+   ],
+   "a_mejor_en": 0,
+   "b_mejor_en": 31,
+   "mcnemar_a_sobrevive_b_no": 0,
+   "mcnemar_b_sobrevive_a_no": 31,
+   "p_a_mejor": 1.0,
+   "p_b_mejor": 4.656612873077393e-10
+  },
+  "a-f": {
+   "n": 33,
+   "media": 1058.090909090909,
+   "ic95": [
+    -1839.4357766256521,
+    3955.61759480747
+   ],
+   "a_mejor_en": 16,
+   "b_mejor_en": 17,
+   "mcnemar_a_sobrevive_b_no": 2,
+   "mcnemar_b_sobrevive_a_no": 2,
+   "p_a_mejor": 0.6875,
+   "p_b_mejor": 0.6875
+  },
+  "b-c": {
+   "n": 33,
+   "media": 12665.09090909091,
+   "ic95": [
+    9798.393640847886,
+    15531.788177333934
+   ],
+   "a_mejor_en": 33,
+   "b_mejor_en": 0,
+   "mcnemar_a_sobrevive_b_no": 4,
+   "mcnemar_b_sobrevive_a_no": 0,
+   "p_a_mejor": 0.0625,
+   "p_b_mejor": 1.0
+  },
+  "b-d": {
+   "n": 33,
+   "media": 6212.090909090909,
+   "ic95": [
+    3170.0337464831287,
+    9254.14807169869
+   ],
+   "a_mejor_en": 26,
+   "b_mejor_en": 7,
+   "mcnemar_a_sobrevive_b_no": 4,
+   "mcnemar_b_sobrevive_a_no": 0,
+   "p_a_mejor": 0.0625,
+   "p_b_mejor": 1.0
+  },
+  "energia_aprender_a-b": {
+   "n": 33,
+   "media": -0.00036955709569130347,
+   "ic95": [
+    -0.00038575317646094695,
+    -0.00035336101492166
+   ],
+   "a_mejor_en": 0,
+   "b_mejor_en": 33,
+   "mcnemar_a_sobrevive_b_no": 1,
+   "mcnemar_b_sobrevive_a_no": 3,
+   "p_a_mejor": 0.9375,
+   "p_b_mejor": 0.3125
+  },
+  "anticipacion_a-c": {
+   "n": 33,
+   "media": 0.27867351911134824,
+   "ic95": [
+    0.25087183815535913,
+    0.30647520006733736
+   ],
+   "a_mejor_en": 33,
+   "b_mejor_en": 0,
+   "mcnemar_a_sobrevive_b_no": 2,
+   "mcnemar_b_sobrevive_a_no": 0,
+   "p_a_mejor": 0.25,
+   "p_b_mejor": 1.0
+  },
+  "anticipacion_a-d": {
+   "n": 33,
+   "media": 0.07062145045186619,
+   "ic95": [
+    0.03753380522668211,
+    0.10370909567705026
+   ],
+   "a_mejor_en": 24,
+   "b_mejor_en": 9,
+   "mcnemar_a_sobrevive_b_no": 2,
+   "mcnemar_b_sobrevive_a_no": 0,
+   "p_a_mejor": 0.25,
+   "p_b_mejor": 1.0
+  },
+  "anticipacion_a-b": {
+   "n": 33,
+   "media": -0.13485526837992584,
+   "ic95": [
+    -0.17352570780398335,
+    -0.09618482895586832
+   ],
+   "a_mejor_en": 3,
+   "b_mejor_en": 30,
+   "mcnemar_a_sobrevive_b_no": 1,
+   "mcnemar_b_sobrevive_a_no": 3,
+   "p_a_mejor": 0.9375,
+   "p_b_mejor": 0.3125
+  },
+  "anticipacion_a-e": {
+   "n": 33,
+   "media": -0.4643317846310821,
+   "ic95": [
+    -0.4912033403370347,
+    -0.4374602289251295
+   ],
+   "a_mejor_en": 0,
+   "b_mejor_en": 33,
+   "mcnemar_a_sobrevive_b_no": 0,
+   "mcnemar_b_sobrevive_a_no": 31,
+   "p_a_mejor": 1.0,
+   "p_b_mejor": 4.656612873077393e-10
+  }
+ },
+ "criterio_principal_cumple": false,
+ "hipotesis_necesidad_cumple": true,
+ "compuerta_por_el_momento": false,
+ "reemplaza_al_aprendiz_minimo": false,
+ "momento_a-f": {
+  "gana": false,
+  "comparacion": {
+   "n": 33,
+   "media": 1058.090909090909,
+   "ic95": [
+    -1839.4357766256521,
+    3955.61759480747
+   ],
+   "a_mejor_en": 16,
+   "b_mejor_en": 17,
+   "mcnemar_a_sobrevive_b_no": 2,
+   "mcnemar_b_sobrevive_a_no": 2,
+   "p_a_mejor": 0.6875,
+   "p_b_mejor": 0.6875
+  }
+ }
+}
