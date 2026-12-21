@@ -4,9 +4,9 @@
   101
  ],
  "elegidas": {
-  "base": 0.01,
-  "retardo5": 0.01,
-  "laplace4": 0.01,
+  "base": 0.003,
+  "retardo5": 0.003,
+  "laplace4": 0.003,
   "retardo17": 0.1,
   "laplace16": 0.01,
   "tabla": 0.0,
