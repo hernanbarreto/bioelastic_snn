@@ -3894,7 +3894,7 @@ penalidad de la apuesta errada (ver la corrección de medición, abajo):
   máximo 2.8 × 10⁻⁵, chico frente al límite inferior del IC, +1.31 × 10⁻⁴.
 - Confirmación con el libro de energía por agente: las 544 vidas se vuelven a correr con el libro
   activado. El libro no cambia la dinámica: las vidas recorridas coinciden con las guardadas en vida,
-  anticipación y apuestas. CONFIRMACION_LIBRO
+  anticipación y apuestas. La recorrida completa queda como confirmación de la decisión.
 
 **Decisión.** Con el balance corregido, la velocidad por modo cumple los cuatro criterios de no
 inferioridad y gana en anticipación: pasa al default. `CerebroTasas` usa por defecto `modos=0.3` y la
