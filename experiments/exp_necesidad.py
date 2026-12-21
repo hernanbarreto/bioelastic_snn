@@ -968,10 +968,10 @@ def calibrar_su():
     crit = json.loads(CRITERIOS.read_text())
     K = crit["calibracion"]
     sem = K["semillas"]
-    correr(["lo"] + [f"su_{v:g}" for v in K["repasos_por_unidad"]], sem)
+    correr(["lo"] + [f"su_{v:g}" for v in K["grilla"]], sem)
     vlo = float(np.mean([_hecho(f"{PREFIJO}_lo_s{s_}")["vida"] for s_ in sem]))
     filas = []
-    for v in K["repasos_por_unidad"]:
+    for v in K["grilla"]:
         R = [_hecho(f"{PREFIJO}_su_{v:g}_s{s_}") for s_ in sem]
         filas.append({"repasos_por_unidad": v, "vida": float(np.mean([r["vida"] for r in R])),
                       "anticipacion": float(np.mean([r["pred_real_acierto"] for r in R])),
