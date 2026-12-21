@@ -48,7 +48,7 @@ proyección queda como candidata fuera del default ([6.9](#69-proyección-con-ne
 La cuarta prueba es un sueño con repaso generativo. Un hipocampo de asambleas hebbianas, sin guardar
 ejemplos, reinstala patrones nuevos de cada clase y contexto; la red duerme cuando la presión de
 sueño, que crece con el error de lo aprendido, supera un umbral. Saca al dividido por clases del
-piso: 75.0 % contra 19.0 % (+56.0 puntos, 10 de 10), 7.1 debajo de ER con la misma memoria. En los
+piso: 75.0 % contra 19.0 % (+56.0 puntos, 10 de 10), 7.1 debajo de ER con casi la misma memoria. En los
 permutados sube a 80.9 % (+33.9) en el de A-GEM y a 78.5 % (+8.2) en el de HLOP. Queda como candidata para la prueba en
 el mundo W4 ([6.10](#610-sueño-con-repaso-generativo-etapa-5-cuarta-prueba)).
 
@@ -3379,7 +3379,9 @@ defecto), con sus tests, para la prueba en el mundo W4 cuando exista.
 
 **Paso siguiente propuesto.**
 
-- Medir el sueño en W4, junto con la proyección, cuando W4 pase su validación.
+- Medir el sueño en W4, junto con la proyección, cuando W4 pase su validación. La conexión con
+  `CerebroTasas` y lo que el sueño cuesta en el mundo, pasos sin actuar y energía de los repasos, se
+  fijan con esa prueba.
 - Separar la causa del aprendizaje bajo de la tarea reciente: el reparto del repaso entre lo viejo y
   lo nuevo durante la última tarea.
 - Bajar el costo: el repaso por muestra que hace falta cuando el error es bajo.
