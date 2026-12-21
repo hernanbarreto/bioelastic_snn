@@ -57,7 +57,13 @@ CONDICIONES = {"a": ("completa", "deficit"), "b": ("completa", "siempre"), "c": 
                # necesidad 6: período crítico igual a la crianza, después g3 sin cambios
                "pc": ("completa", "alostatica_informacion", {"periodo_critico": "crianza"}),
                "d_pc": ("reservorio", "alostatica_informacion", {"periodo_critico": "crianza"}),
-               "e": "lif", "e1": "tabla1"}
+               # etapa 5, segunda prueba: el default con proyección ortogonal hebbiana (tau del mundo,
+               # fijado en la calibración; "hl_<tau>" en la calibración)
+               "hl": ("completa", "alostatica_informacion", {"periodo_critico": "crianza", "proyeccion": "tau_mundo"}),
+               "e": "lif", "e1": "tabla1",
+               # W3 (etapa 5, tercera prueba): el aprendiz mínimo con una tabla por estación, que
+               # recuerda las reglas de cada estación (validación del mundo)
+               "e_ctx": "tabla_ctx"}
 if EXP == "2t":                  # en necesidad 2t el reservorio tenía la compuerta del déficit
     CONDICIONES["d"] = ("reservorio", "deficit")
 MEDIDAS = ("a", "b", "c", "d", "da", "d_g2", "d_g3", "d_pc", "e", "f", "g1", "g2", "g3", "pc")
@@ -124,6 +130,26 @@ def _hecho(nombre: str):
     return json.loads(f.read_text()) if f.exists() else None
 
 
+class CuriosidadConContexto(Curiosidad):
+    """W3: la tabla del modelo del mundo, una por estación (el contexto visible): recuerda las reglas
+    de cada estación. Control de validez del mundo con recurrencia."""
+
+    def __init__(self, g, K: int, contexto, n_ctx: int = 2):
+        super().__init__(g, K)
+        self.Tc = np.full((n_ctx, K, 4, 4, 4), 0.25)
+        self.contexto = contexto
+        self._c = 0                       # estación en la que se hizo la predicción pendiente
+
+    def paso(self, k, previo, simbolo, p_cerebro=None):
+        self.T = self.Tc[self._c]
+        out = super().paso(k, previo, simbolo, p_cerebro)
+        self._c = int(self.contexto())
+        return out
+
+    def prediccion(self, k, previo, simbolo):
+        return self.Tc[int(self.contexto())][k, previo, simbolo]
+
+
 class CuriosidadUnSimbolo(Curiosidad):
     """La tabla del modelo del mundo indexada sólo por el símbolo actual (control de validez)."""
 
@@ -135,13 +161,17 @@ class CuriosidadUnSimbolo(Curiosidad):
 
 
 def fabrica(cond: str, semilla: int, d: dict, K: int):
-    spec = CONDICIONES[cond]
-    if spec in ("lif", "tabla1"):
+    if cond.startswith("hl_"):          # calibración de la etapa 5: el default con proyección tau
+        spec = ("completa", "alostatica_informacion", {"periodo_critico": "crianza", "proyeccion": float(cond[3:])})
+    else:
+        spec = CONDICIONES[cond]
+    if spec in ("lif", "tabla1", "tabla_ctx"):
         return "minimo"          # el aprendiz mínimo con la tabla del modelo del mundo
     plasticidad, compuerta, *extra = spec
     # sin período crítico salvo que la condición lo pida (necesidad 1 a 5 se midieron sin él)
     kw = {"periodo_critico": 0}
-    kw.update({k: (d["crianza"]["pasos"] if v == "crianza" else v) for k, v in (extra[0] if extra else {}).items()})
+    kw.update({k: (d["crianza"]["pasos"] if v == "crianza" else d["proyeccion"] if v == "tau_mundo" else v)
+               for k, v in (extra[0] if extra else {}).items()})
     rt = d["red_tasas"]
 
     def f(n_in, n_acc, g, rng):
@@ -161,8 +191,10 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
     m = Mundo(config(**mk), semilla=semilla)
     cfg = m.cfg
     ag = Agente(semilla=10_000 + semilla, K=cfg.K, aprendiz=fabrica(cond, semilla, d, cfg.K))
-    if CONDICIONES[cond] == "tabla1":
+    if CONDICIONES.get(cond) == "tabla1":
         ag.curio = CuriosidadUnSimbolo(ag.g, cfg.K)
+    if CONDICIONES.get(cond) == "tabla_ctx":
+        ag.curio = CuriosidadConContexto(ag.g, cfg.K, lambda: m.contexto)
     i = m.agregar_agente(ag)
     Nc, E_cria, r_max, H = (d["crianza"]["pasos"], d["crianza"]["E_cria"], d["crianza"]["racion_max"],
                             d["horizonte"])
@@ -181,6 +213,7 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
     h_v = np.zeros_like(ag.red.h) if tasas else None
     t0 = time.process_time()
     cambios_t = []
+    tipos = []
     t = 0
     while t < H and i in m.agentes:
         if t < Nc:
@@ -198,6 +231,7 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
         t += 1
         if m.cambios > n_cambios:
             cambios_t.append(t)
+            tipos.append(m.ultimo_cambio)
         for e in m.eventos[n_ev:]:
             if e[1] == "apuesta" and e[2] == i:
                 _, rol, ok = e[3]
@@ -252,7 +286,8 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
                                           for k in range(3))],
            "frac_tiempo_real": t_real / max(vivio, 1),
            "apuestas": apuestas, "serie_E_cada_100": serie_E, "serie_actividad": serie_act,
-           "cambios_t": cambios_t, "reaprendizaje": reaprendizaje(pred_serie, cambios_t, vivio),
+           "cambios_t": cambios_t, "cambios_tipo": tipos,
+           "reaprendizaje": reaprendizaje(pred_serie, cambios_t, vivio, tipos=tipos),
            "cpu_s": time.process_time() - t0}
     por_spike, por_sin = cfg.por_spike, cfg.por_sinapsis
     if isinstance(ag.red, CerebroTasas):
@@ -263,6 +298,11 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
         out["compuerta_media"] = c["compuerta"] / max(c["validos"], 1)
         out["modo_aprender_media"] = c["modo_aprender"] / max(c["validos"], 1)
         out["energia_aprender"] = c["spk_aprender"] * por_spike + (c["syn_red"] + c["syn_lectura"]) * por_sin
+        if getattr(ag.red, "ph", None) is not None:
+            # etapa 5: los spikes laterales ya están en spk_aprender; las sinapsis laterales se suman
+            out["energia_aprender"] += c["syn_lateral"] * por_sin
+            out.update({k: c[k] for k in ("capturas", "syn_lateral", "spk_lateral")})
+            out["laterales"] = ag.red.ph.lateral()
     else:
         # aprendiz mínimo: todos sus spikes son de percibir; aprender son sus cambios sinápticos
         # (pesos, lecturas y la tabla del modelo del mundo)
@@ -271,7 +311,7 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
     return out
 
 
-def reaprendizaje(pred_serie, cambios_t, fin, ventana=None, fraccion=None) -> list[dict]:
+def reaprendizaje(pred_serie, cambios_t, fin, ventana=None, fraccion=None, tipos=None) -> list[dict]:
     """Velocidad de reaprendizaje (descriptiva). Para cada cambio de reglas del mundo en t0 (cambian
     a la vez las tablas de todas las fuentes que pagan): «previo», el acierto en las últimas
     `ventana` predicciones sobre fuentes reales antes de t0; «caida», el de las primeras `ventana`
@@ -284,7 +324,8 @@ def reaprendizaje(pred_serie, cambios_t, fin, ventana=None, fraccion=None) -> li
     ok = np.array([o for _, o in pred_serie], float)
     out = []
     lim = list(cambios_t[1:]) + [fin]
-    for t0, t1 in zip(cambios_t, lim):
+    tipos = list(tipos) if tipos is not None else [None] * len(cambios_t)
+    for t0, t1, tipo in zip(cambios_t, lim, tipos):
         a = int(np.searchsorted(ts, t0, side="right"))      # primera predicción después del cambio
         b = int(np.searchsorted(ts, t1, side="right"))
         if a < ventana:
@@ -294,6 +335,8 @@ def reaprendizaje(pred_serie, cambios_t, fin, ventana=None, fraccion=None) -> li
         fila = {"t0": int(t0), "previo": previo, "pasos": None, "predicciones": None,
                 "caida": float(post[:ventana].mean()) if len(post) >= ventana else None,
                 "hasta": int(t1)}
+        if tipo is not None:
+            fila["tipo"] = tipo
         if len(post) >= ventana:
             media = np.convolve(post, np.ones(ventana) / ventana, mode="valid")
             j = np.nonzero(media >= fraccion * previo)[0]
@@ -319,12 +362,14 @@ def mediana_km(tiempos, eventos) -> float | None:
     return None
 
 
-def resumen_reaprendizaje(cond: str, semillas, prefijo=PREFIJO) -> dict:
-    """Velocidad de reaprendizaje de una condición en vidas ya medidas (descriptivo)."""
+def resumen_reaprendizaje(cond: str, semillas, prefijo=PREFIJO, tipo=None) -> dict:
+    """Velocidad de reaprendizaje de una condición en vidas ya medidas (descriptivo). tipo: solo los
+    cambios de ese tipo (W3: "vuelve" o "nueva")."""
     F = []
     for s_ in semillas:
         r = _hecho(f"{prefijo}_{cond}_s{s_}")
-        F += [{**f, "semilla": s_} for f in r["reaprendizaje"] if f["caida"] is not None]
+        F += [{**f, "semilla": s_} for f in r["reaprendizaje"] if f["caida"] is not None
+              and (tipo is None or f.get("tipo") == tipo)]
     tiempos = [f["pasos"] if f["pasos"] is not None else f["hasta"] - f["t0"] for f in F]
     eventos = [f["pasos"] is not None for f in F]
     rec = [f["pasos"] for f in F if f["pasos"] is not None]
@@ -565,6 +610,58 @@ def veredicto_n4(prefijo=PREFIJO):
     return out
 
 
+def calibrar_e5b(valores, semillas=tuple(range(100, 120))):
+    """Etapa 5, segunda prueba: tau del mundo en las semillas piloto; mayor anticipación media,
+    empate dentro de 0.005, mayor vida media (criterios_etapa5_2.json)."""
+    correr([f"hl_{v:g}" for v in valores], semillas)
+    filas = []
+    for v in valores:
+        R = [_hecho(f"{PREFIJO}_hl_{v:g}_s{s_}") for s_ in semillas]
+        filas.append({"tau": v, "anticipacion": float(np.mean([r["pred_real_acierto"] for r in R])),
+                      "vida": float(np.mean([r["vida"] for r in R])),
+                      "capturas": float(np.mean([r.get("capturas", 0) for r in R]))})
+    mejor = max(f["anticipacion"] for f in filas)
+    cand = [f for f in filas if f["anticipacion"] >= mejor - 0.005]
+    elegido = max(cand, key=lambda f: f["vida"])["tau"]
+    return {"semillas": list(semillas), "filas": filas, "elegido": elegido}
+
+
+def veredicto_e5b(prefijo=PREFIJO):
+    """Etapa 5, segunda prueba en el mundo: hl contra pc, no inferioridad con los márgenes de
+    necesidad 4 en vida y anticipación."""
+    crit = json.loads(CRITERIOS.read_text())
+    semillas = crit["semillas_medicion"]
+    M = crit["margenes"]
+    R = {c: [_hecho(f"{prefijo}_{c}_s{s_}") for s_ in semillas] for c in ("hl", "pc")}
+    faltan = {c: sum(r is None for r in v) for c, v in R.items() if any(r is None for r in v)}
+    if faltan:
+        print("faltan vidas:", faltan)
+        return None
+    hl, pc = R["hl"], R["pc"]
+    C = {"vida_hl-0.9pc": comparar(hl, pc, factor=1 - M["vida"]), "vida_hl-pc": comparar(hl, pc),
+         "anticipacion_hl-pc": comparar(hl, pc, "pred_real_acierto"),
+         "balance_hl-pc": comparar(hl, pc, "balance_por_paso"),
+         "energia_aprender_hl-pc": comparar(hl, pc, "energia_aprender_por_paso")}
+    for k in range(3):
+        par = [(x, y) for x, y in zip(hl, pc) if not (np.isnan(x["pred_real_acierto_tercios"][k])
+                                                      or np.isnan(y["pred_real_acierto_tercios"][k]))]
+        C[f"anticipacion_tercio{k + 1}_hl-pc"] = comparar([{**x, "t": x["pred_real_acierto_tercios"][k]} for x, _ in par],
+                                                          [{**y, "t": y["pred_real_acierto_tercios"][k]} for _, y in par], "t")
+    cv = no_inferior(C["vida_hl-0.9pc"], 0.0)
+    ca = no_inferior(C["anticipacion_hl-pc"], M["anticipacion"])
+    out = {"semillas": [semillas[0], semillas[-1], len(semillas)], "tau_mundo": crit["diseno"]["proyeccion"],
+           "tabla": tabla(semillas, prefijo, ("hl", "pc")), "comparaciones": C,
+           "capturas_por_vida": float(np.mean([r["capturas"] for r in hl])),
+           "laterales_consolidadas_media": {l: float(np.mean([r["laterales"][l]["consolidadas"] for r in hl]))
+                                            for l in hl[0]["laterales"]},
+           "reaprendizaje": {c: resumen_reaprendizaje(c, semillas, prefijo) for c in ("hl", "pc")},
+           "criterios": {"vida_no_inferior": cv, "anticipacion_no_inferior": ca},
+           "entra_al_default": bool(cv and ca)}
+    _guardar(f"{prefijo}_veredicto", out)
+    print(json.dumps({k: out[k] for k in ("criterios", "entra_al_default", "capturas_por_vida")}, indent=1))
+    return out
+
+
 def veredicto(prefijo=PREFIJO):
     crit = json.loads(CRITERIOS.read_text())
     semillas = crit.get("semillas_medicion") or crit["semillas"]["medicion"]
@@ -780,6 +877,12 @@ def main(argv):
              else calibrar_compuerta(argv[1], valores, argv[3]))
         _guardar(f"{PREFIJO}_calibracion_{argv[1]}", r)
         print(json.dumps(r, indent=1))
+    elif cmd == "calibrar_e5b":
+        r = calibrar_e5b([float(x) for x in argv[1].split(",")])
+        _guardar(f"{PREFIJO}_calibracion_tau", r)
+        print(json.dumps(r, indent=1))
+    elif cmd == "veredicto_e5b":
+        veredicto_e5b()
     elif cmd == "validar":
         print(json.dumps(validar(argv[1]), indent=1, default=float))
     else:

@@ -34,6 +34,10 @@ Aprendices (mismo tamaño en cada banco):
   ewc      el mismo con consolidación elástica (Kirkpatrick et al. 2017); Fisher empírica
            diagonal acumulada durante la única pasada de cada tarea
   si       el mismo con inteligencia sináptica (Zenke, Poole y Ganguli 2017)
+  h3c_hlop etapa 5, segunda prueba (criterios_etapa5_2.json): h3c con proyección ortogonal hebbiana
+           (bioelastic/dendritas/proyeccion.py): circuitos laterales que aprenden el subespacio de la
+           entrada de cada capa y proyectan la traza de la plasticidad fuera de lo consolidado; la
+           captura la disparan el error inesperado de g3 y la novedad sensorial, sin aviso de tarea
   h3c_iid, van_iid   (solo smnist_mir) la misma corriente de 5 000 imágenes barajada: techo de una
            pasada sin cambio de distribución, como el «iid online» de MIR
 
@@ -41,6 +45,10 @@ Uso: python experiments/exp_externo.py calibrar <banco> <aprendices|todos>
                                       fijar
                                       medir <banco> <aprendices|todos>
                                       resumen
+     etapa 5, segunda prueba (h3c_hlop): calibrar_e5b <banco> | fijar_e5b | medir_e5b <banco> [s0-s1]
+                                      | resumen_e5b
+     etapa 5, tercera prueba (h3c_hlopn, el circuito lateral sujeto a la necesidad):
+                                      medir_e5c <banco> [s0-s1] | resumen_e5c
 """
 from __future__ import annotations
 
@@ -112,6 +120,19 @@ GRILLAS = {
     },
 }
 
+# etapa 5, segunda prueba (criterios en results/externo/criterios_etapa5_2.json): la red del proyecto
+# con proyección ortogonal hebbiana (h3c_hlop). eta es la de h3c en la comparación 1; se calibra solo
+# tau, la fracción de energía que consolida cada captura, con la secuencia completa de las semillas
+# piloto.
+CRITERIOS_E5B = SALIDA / "criterios_etapa5_2.json"
+HIPER_E5B = SALIDA / "hiperparametros_etapa5_2.json"
+GRILLAS_E5B = {
+    "pmnist_agem": {"eta": 0.03, "tau": [0.90, 0.95, 0.97, 0.99]},
+    "pmnist_hlop": {"eta": 0.03, "tau": [0.90, 0.95, 0.97, 0.99]},
+    "smnist_mir": {"eta": 0.1, "tau": [0.90, 0.95, 0.97, 0.99]},
+}
+BORDE_E5B = {"abajo": [0.80, 0.70], "arriba": [0.995, 0.998]}
+
 SPK_POR_UNIDAD = 25.0     # spikes esperados por unidad con tasa 1: 10 eventos + 3 pb de ráfaga, pb 0.5
 
 
@@ -179,7 +200,8 @@ class RedTasas:
       cambio:  W_l += eta media_lote(d_l e_{l-1}^T),  b_l += eta media_lote(d_l)
     Con lote 1, h3c es exp_conjunciones.RateSym.step y fa/bp son rate.RateNet.step (tests)."""
 
-    def __init__(self, sizes, regla="h3c", eta=0.1, seed=0, amp=0.125, pb=0.5, gain=4.0, y0=1.0):
+    def __init__(self, sizes, regla="h3c", eta=0.1, seed=0, amp=0.125, pb=0.5, gain=4.0, y0=1.0,
+                 hlop_tau=None):
         if regla not in ("h3c", "res", "fa", "dfa", "bp"):
             raise ValueError(regla)
         rng = np.random.default_rng(seed)
@@ -197,6 +219,14 @@ class RedTasas:
             self.B = [None] + [(r2.standard_normal((sizes[l], sizes[L])) * y0 / np.sqrt(sizes[l])).astype(f32)
                                for l in range(1, L)]
         self.f32 = f32
+        # etapa 5, segunda prueba: proyección ortogonal hebbiana (proyeccion.py) con la captura
+        # disparada por la sorpresa (error inesperado de g3 y novedad sensorial)
+        self.ph = None
+        if hlop_tau is not None:
+            from bioelastic.dendritas.proyeccion import ProyeccionHebbiana, Sorpresa
+            capas = range(L if regla == "res" else 1, L + 1)
+            self.ph = ProyeccionHebbiana(sizes, capas, hlop_tau, seed, dtype=f32)
+            self.sorpresa = Sorpresa(sizes[-1])
 
     def forward(self, X):
         E = [np.asarray(X, self.f32)]
@@ -236,11 +266,33 @@ class RedTasas:
         n = len(y)
         T = np.zeros((n, self.sizes[-1]), self.f32)
         T[np.arange(n), y] = 1.0
+        ph = self.ph
+        if ph is not None:
+            from bioelastic.dendritas.proyeccion import error_de_anticipacion
+            err = error_de_anticipacion(E[-1], y)
+            rho = ph.novedad(ph.aumentar(E[0]))
+            captura = False
+            for e_i, r_i in zip(err, rho):
+                captura |= ph.paso(self.sorpresa.paso(float(e_i)), float(r_i))
+            if captura:
+                ph.capturar()
         D = self.deltas(E, T)
         first = self.L if self.regla == "res" else 1
         for l in range(first, self.L + 1):
-            _acumular(self.W[l], self.eta / n, D[l], E[l - 1])
-            self.b[l] += self.eta * D[l].mean(0)
+            if ph is None or not len(ph.circ[l].M):
+                _acumular(self.W[l], self.eta / n, D[l], E[l - 1])
+                self.b[l] += self.eta * D[l].mean(0)
+                if ph is not None:
+                    Xa = ph.aumentar(E[l - 1])
+                    ph.circ[l].observar(Xa, Xa, None, aprende=not self.sorpresa.aprendiendo)
+                continue
+            c = ph.circ[l]
+            Xa = ph.aumentar(E[l - 1])
+            Xh, MX = c.proyectar(Xa)
+            U = (self.eta / n) * (D[l].T @ Xh)
+            self.W[l] += U[:, :-1]
+            self.b[l] += U[:, -1]
+            c.observar(Xa, Xh, MX, aprende=not self.sorpresa.aprendiendo)
         return np.argmax(E[-1], 1)
 
     def actividad(self, X):
@@ -384,6 +436,8 @@ def construir(aprendiz: str, sizes, hp: dict, seed: int, xi: float = 0.1):
     a = base(aprendiz)
     if a in ("h3c", "h3c_b1"):
         return RedTasas(sizes, "h3c", hp["eta"], seed)
+    if a in ("h3c_hlop", "h3c_hlopn"):
+        return RedTasas(sizes, "h3c", hp["eta"], seed, hlop_tau=hp["tau"])
     if a in ("res", "fa", "dfa", "bp"):
         return RedTasas(sizes, a, hp["eta"], seed)
     if a == "van":
@@ -463,7 +517,8 @@ def correr(banco: str, aprendiz: str, hp: dict, semilla: int, fase: str = "med",
                 "cpu_s": time.process_time() - t0}
     acc = np.full((K, K), np.nan)
     lca = np.full((K, 11), np.nan) if spec["lca"] else None
-    oks, muestras, llegan = [], [], []
+    oks, muestras, llegan, capturas = [], [], [], []
+    ph = getattr(net, "ph", None)
     for k, t in enumerate(ev):
         orden = t["orden"]
         ok = np.zeros(len(orden), np.int8)
@@ -478,6 +533,8 @@ def correr(banco: str, aprendiz: str, hp: dict, semilla: int, fase: str = "med",
             if lca is not None and visto % spec["lote"] == 0 and visto // spec["lote"] <= 10:
                 lca[k, visto // spec["lote"]] = evaluar(net, Xte, yte, t)[0]
         net.fin_tarea()
+        if ph is not None:
+            capturas.append(ph.capturas)
         ult = k == K - 1
         spk = []
         for jj in range(k + 1):
@@ -499,6 +556,10 @@ def correr(banco: str, aprendiz: str, hp: dict, semilla: int, fase: str = "med",
             "lca_Z": (np.round(np.nanmean(lca, 0), 4).tolist() if lca is not None else None),
             "LCA10": (float(np.mean(np.nanmean(lca, 0))) if lca is not None else None),
             "spikes_por_inferencia": (float(np.mean(spk)) if spk and spk[0] else None),
+            "capturas_acumuladas_por_tarea": capturas if ph is not None else None,
+            "sorpresas_error": ph.sorpresas_error if ph is not None else None,
+            "laterales": ph.lateral() if ph is not None else None,
+            "spikes_laterales_por_muestra": ph.spikes_laterales_por_muestra() if ph is not None else None,
             "cpu_s": time.process_time() - t0}
 
 
@@ -725,6 +786,185 @@ def resumen():
     return out
 
 
+# ============================================================================ etapa 5, tercera prueba
+# HLOP con el circuito lateral sujeto a la necesidad (h3c_hlopn), con el tau de la segunda prueba
+CRITERIOS_E5C = SALIDA / "criterios_etapa5_3.json"
+
+
+def medir_e5c(banco, semillas=SEMILLAS_MEDICION):
+    hp = json.loads(HIPER_E5B.read_text())[banco]["hp"]
+    for s in semillas:
+        nom = f"med_h3c_hlopn_s{s}"
+        if _hecho(banco, nom) is None:
+            r = correr(banco, "h3c_hlopn", hp, s, "med")
+            _guardar(banco, nom, r)
+            print(banco, nom, "A %.4f" % r["A"], "capturas", r["capturas_acumuladas_por_tarea"][-1],
+                  "cpu %.0f" % r["cpu_s"], flush=True)
+
+
+# ============================================================================ etapa 5, segunda prueba
+def _sem(txt):
+    a, b = txt.split("-") if "-" in txt else (txt, txt)
+    return tuple(range(int(a), int(b) + 1))
+
+
+def _cal_e5b(banco, tau, s):
+    hp = {"eta": GRILLAS_E5B[banco]["eta"], "tau": tau}
+    nom = f"cal5b_h3c_hlop_{_hpstr(hp)}_s{s}"
+    r = _hecho(banco, nom)
+    if r is None:
+        r = correr(banco, "h3c_hlop", hp, s, "med")
+        _guardar(banco, nom, r)
+        print(banco, nom, "A %.4f" % r["A"], "capturas", r["capturas_acumuladas_por_tarea"][-1],
+              "laterales", {l: v["consolidadas"] for l, v in r["laterales"].items()}, "cpu %.0f" % r["cpu_s"],
+              flush=True)
+    return r
+
+
+def elegir_e5b(banco, probados):
+    """Mayor A medio en las semillas piloto con la secuencia completa; empate dentro de 0.005, el
+    tau menor (menos neuronas laterales)."""
+    filas = []
+    for tau in probados:
+        R = [_hecho(banco, f"cal5b_h3c_hlop_{_hpstr({'eta': GRILLAS_E5B[banco]['eta'], 'tau': tau})}_s{s}")
+             for s in SEMILLAS_PILOTO]
+        if any(r is None for r in R):
+            return None
+        filas.append((float(np.mean([r["A"] for r in R])), tau))
+    mejor = max(f[0] for f in filas)
+    tau = min(f[1] for f in filas if f[0] >= mejor - 0.005)
+    return {"hp": {"eta": GRILLAS_E5B[banco]["eta"], "tau": tau}, "A_piloto": dict((str(t), a) for a, t in filas)}
+
+
+def calibrar_e5b(banco):
+    """La grilla preinscrita y la regla del borde: si el elegido es el extremo, se prueba el valor
+    siguiente hacia afuera (0.80 y 0.70 abajo; 0.995 y 0.998 arriba), hasta 2 pasos."""
+    probados = list(GRILLAS_E5B[banco]["tau"])
+    for tau in probados:
+        for s in SEMILLAS_PILOTO:
+            _cal_e5b(banco, tau, s)
+    for _ in range(2):
+        e = elegir_e5b(banco, probados)
+        t = e["hp"]["tau"]
+        if t == min(probados):
+            sig = [x for x in BORDE_E5B["abajo"] if x not in probados]
+        elif t == max(probados):
+            sig = [x for x in BORDE_E5B["arriba"] if x not in probados]
+        else:
+            break
+        if not sig:
+            break
+        probados.append(sig[0])
+        for s in SEMILLAS_PILOTO:
+            _cal_e5b(banco, sig[0], s)
+    return elegir_e5b(banco, probados), probados
+
+
+def fijar_e5b():
+    out = {}
+    for banco in GRILLAS_E5B:
+        e, probados = calibrar_e5b(banco)
+        out[banco] = dict(e, probados=probados)
+    HIPER_E5B.write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    print(json.dumps(out, indent=1))
+    return out
+
+
+def medir_e5b(banco, semillas=SEMILLAS_MEDICION):
+    hp = json.loads(HIPER_E5B.read_text())[banco]["hp"]
+    for s in semillas:
+        nom = f"med_h3c_hlop_s{s}"
+        if _hecho(banco, nom) is None:
+            r = correr(banco, "h3c_hlop", hp, s, "med")
+            _guardar(banco, nom, r)
+            print(banco, nom, "A %.4f" % r["A"], "capturas", r["capturas_acumuladas_por_tarea"][-1],
+                  "cpu %.0f" % r["cpu_s"], flush=True)
+
+
+def _pareada(A, B, clave, idx=None):
+    v = lambda r: r[clave][idx] if idx is not None else r[clave]
+    d = [v(x) - v(y) for x, y in zip(A, B)]
+    return {"media": float(np.mean(d)), "ic95": _ic(d), "gana": int(sum(x > 0 for x in d)),
+            "pierde": int(sum(x < 0 for x in d)), "por_semilla": [round(x, 4) for x in d]}
+
+
+def resumen_e5b(apr="h3c_hlop", criterios=None, hiper=None, nombre="resumen_etapa5_2"):
+    """Veredicto de la etapa 5, segunda prueba (o tercera, con apr h3c_hlopn), con las reglas de sus
+    criterios."""
+    crit = json.loads((criterios or CRITERIOS_E5B).read_text())
+    hiper = hiper or HIPER_E5B
+    c1 = json.loads(CRITERIOS.read_text())
+    margen = crit["control_de_dano"]["margen_puntos"] / 100.0
+    out = {}
+    for banco in BANCOS:
+        L = {a: [_hecho(banco, f"med_{a}_s{s}") for s in SEMILLAS_MEDICION]
+             for a in (apr, "h3c", "ewc", "si", "van")}
+        if any(r is None for r in L[apr]) or any(r is None for r in L["h3c"]):
+            continue
+        tab = {}
+        for a, R in L.items():
+            if any(r is None for r in R):
+                continue
+            fila = {}
+            for m in ("A", "F", "BWT", "A_diag", "en_linea", "muestras_media", "spikes_por_inferencia",
+                      "spikes_laterales_por_muestra"):
+                if R[0].get(m) is None:
+                    continue
+                v = np.array([r[m] for r in R], float)
+                fila[m] = {"media": float(v.mean()), "ic95": _ic(v)}
+            v = np.array([r["en_linea_por_tarea"][0] for r in R], float)
+            fila["en_linea_primera_tarea"] = {"media": float(v.mean()), "ic95": _ic(v)}
+            fila["cpu_s_medio"] = float(np.mean([r["cpu_s"] for r in R]))
+            tab[a] = fila
+        hl, h = L[apr], L["h3c"]
+        caps = [r["capturas_acumuladas_por_tarea"] for r in hl]
+        principal = _pareada(hl, h, "A")
+        control = _pareada(hl, h, "en_linea_por_tarea", 0)
+        lat = {l: {"consolidadas_media": float(np.mean([r["laterales"][l]["consolidadas"] for r in hl])),
+                   "nuevas": hl[0]["laterales"][l]["nuevas"], "entrada": hl[0]["laterales"][l]["entrada"]}
+               for l in hl[0]["laterales"]}
+        d = {"tabla": tab,
+             "hp": json.loads(hiper.read_text())[banco]["hp"],
+             "hlop_menos_h3c": {m: _pareada(hl, h, m) for m in ("A", "F", "A_diag", "en_linea")},
+             "control_primera_tarea": control,
+             "capturas": {"total_media": float(np.mean([c[-1] for c in caps])), "tareas": len(caps[0]),
+                          "por_semilla": [c[-1] for c in caps], "en_la_primera_tarea": [c[0] for c in caps],
+                          "sorpresas_error_media": float(np.mean([r["sorpresas_error"] for r in hl]))},
+             "costo": {"neuronas_laterales": lat,
+                       "spikes_laterales_por_muestra_aprendida": tab[apr]["spikes_laterales_por_muestra"]["media"],
+                       "spikes_por_inferencia_red": tab[apr]["spikes_por_inferencia"]["media"],
+                       "cpu_s_medio": tab[apr]["cpu_s_medio"], "cpu_s_medio_h3c": tab["h3c"]["cpu_s_medio"]},
+             "distancia": {a: _pareada(hl, L[a], "A") for a in ("ewc", "si", "van")
+                           if all(r is not None for r in L[a])},
+             "publicado": {n: {"publicado_A": v["A"], "hlop_menos": 100 * tab[apr]["A"]["media"] - v["A"]}
+                           for n, v in c1["bancos"][banco]["publicado"].items() if v.get("A") is not None}}
+        if banco in crit["criterio_principal"]["bancos"]:
+            d["criterio_principal"] = bool(principal["ic95"][0] > 0 and principal["gana"] == len(SEMILLAS_MEDICION))
+            d["control_cumple"] = bool(control["ic95"][0] > -margen)
+        out[banco] = d
+    perm = crit["criterio_principal"]["bancos"]
+    if all(b in out for b in perm):
+        gana = all(out[b]["criterio_principal"] for b in perm)
+        dano = all(out[b]["control_cumple"] for b in perm)
+        out["veredicto"] = {"criterio_principal": gana, "control_de_dano": dano,
+                            "prueba_en_el_mundo": bool(gana and dano)}
+    (SALIDA / f"{nombre}.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    for banco, d in out.items():
+        if banco == "veredicto":
+            print("\nveredicto:", d)
+            continue
+        print(f"\n== {banco}  hp {d['hp']}  capturas {d['capturas']['total_media']:.1f}  costo {d['costo']}")
+        for a, f in d["tabla"].items():
+            print(f"{a:9s} A {f['A']['media']:.4f} {[round(x, 4) for x in f['A']['ic95']]}  "
+                  f"en línea 1.ª tarea {f['en_linea_primera_tarea']['media']:.4f}")
+        x = d["hlop_menos_h3c"]["A"]
+        print("  hlop - h3c A:", round(x["media"], 4), [round(v, 4) for v in x["ic95"]], x["gana"], "de 10")
+        print("  control:", round(d["control_primera_tarea"]["media"], 4), [round(v, 4) for v in d["control_primera_tarea"]["ic95"]])
+        print("  distancia:", {a: round(v["media"], 4) for a, v in d["distancia"].items()})
+        print("  publicado:", {n: round(v["hlop_menos"], 2) for n, v in d["publicado"].items()})
+    return out
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "calibrar":
@@ -738,5 +978,17 @@ if __name__ == "__main__":
         medir(sys.argv[2], lista_aprendices(sys.argv[2], sys.argv[3]))
     elif cmd == "resumen":
         resumen()
+    elif cmd == "calibrar_e5b":
+        print(calibrar_e5b(sys.argv[2]))
+    elif cmd == "fijar_e5b":
+        fijar_e5b()
+    elif cmd == "medir_e5b":
+        medir_e5b(sys.argv[2], _sem(sys.argv[3]) if len(sys.argv) > 3 else SEMILLAS_MEDICION)
+    elif cmd == "resumen_e5b":
+        resumen_e5b()
+    elif cmd == "medir_e5c":
+        medir_e5c(sys.argv[2], _sem(sys.argv[3]) if len(sys.argv) > 3 else SEMILLAS_MEDICION)
+    elif cmd == "resumen_e5c":
+        resumen_e5b("h3c_hlopn", CRITERIOS_E5C, HIPER_E5B, "resumen_etapa5_3")
     else:
         raise SystemExit(__doc__)

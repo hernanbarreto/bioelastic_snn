@@ -3062,6 +3062,38 @@ vigente; 272 semillas nuevas, de la 882 a la 1153).
   - Medir la etapa 5 en un mundo donde las reglas vuelvan, para que recordar pague.
   - Las dos cosas sin cambiar los bancos, donde el mecanismo ya ganó.
 
+### 6.9 Proyección con necesidad y mundo con recurrencia: etapa 5, tercera prueba
+
+Tercera prueba de la etapa 5. El mundo W2 rechazó la proyección ortogonal hebbiana
+([6.8](#68-proyección-ortogonal-hebbiana-etapa-5-segunda-prueba)) por dos motivos: la proyección cobra
+en cada aprendizaje, y en W2 las reglas viejas no vuelven, así que recordar no puede pagar. Esta
+prueba cambia las dos cosas. Criterios en `results/externo/criterios_etapa5_3.json`, fijados antes
+de medir.
+
+- **Mecanismo:** el de la segunda prueba, restituido desde 01c6078, con el circuito lateral sujeto
+  a la necesidad. Las neuronas laterales nuevas aprenden, actualizan sus medias y disparan solo en
+  el modo «consolidado» de g3, cuando hay algo estable que proteger. En «aprender» solo actúan las
+  consolidadas, que proyectan la traza.
+- **Bancos primero:** los dos permutados, semillas 0 a 9, con el τ de la segunda prueba (0.70 y
+  0.90) y el mismo criterio y control. Si no gana en los dos, se borra y no se pasa al mundo.
+- **Mundo W3, con recurrencia:**
+  - dos estaciones se alternan y vuelven, y la estación se ve en las líneas de contexto;
+  - cada estación tiene sus reglas; al volver trae las de antes, salvo con probabilidad 0.2, en
+    que trae reglas nuevas;
+  - la primera visita de cada estación es nueva;
+  - el resto es el mundo de necesidad 6, sin sus cambios de regla.
+- **Validación del mundo, antes de medir** (semillas piloto 100 a 119):
+  - se prueban en orden tres tasas de cambio de estación: 1/2 000, 1/1 000 y 1/500 por paso;
+  - se fija la primera en que el aprendiz mínimo con una tabla por estación, que recuerda, vive
+    claramente más que con una sola tabla que se reescribe;
+  - «claramente»: IC 95 % de la diferencia de vida mayor que 0 y diferencia media de al menos el
+    10 % de la vida del que no recuerda.
+- **Prueba en W3:**
+  - 272 semillas nuevas, de la 1154 a la 1425, contra el default vigente;
+  - τ calibrado en las semillas piloto;
+  - no inferioridad de necesidad 4 en vida y anticipación, con McNemar;
+  - velocidad de reaprendizaje separando las estaciones que vuelven de las reglas nuevas.
+
 ## 7. Registro de resultados negativos
 
 Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de la medición; las

@@ -1,0 +1,176 @@
+{
+ "experimento": "etapa 5, tercera prueba: HLOP con el circuito lateral sujeto a la necesidad (h3c_hlopn; las neuronas laterales nuevas aprenden y se cobran solo en el modo «consolidado» de g3), primero en los bancos y, si gana, en un mundo con recurrencia (W3) contra el default vigente",
+ "fecha_preinscripcion": "2026-12-20",
+ "commit_base": "42ae7c3",
+ "antecedente": "segunda prueba (criterios_etapa5_2.json, README 6.8): HLOP gana en los dos permutados (+27.3 y +11.7 puntos) y el mundo W2 la rechaza por la vida: 0.33 capturas por vida, +24 % de energía de aprender, y en W2 las reglas viejas no vuelven. Código restituido desde 01c6078",
+ "mecanismo": {
+  "nombre": "h3c_hlopn (banco) y CerebroTasas(proyeccion=tau) (mundo)",
+  "cambio_respecto_de_la_segunda_prueba": "las neuronas laterales nuevas (H) aprenden con la regla hebbiana generalizada, actualizan las medias de energía y disparan solo cuando el detector de g3 está en «consolidado» (en el banco, el detector de la red; en el cerebro, g3). En «aprender» solo actúan las consolidadas (M), que proyectan la traza y se cobran. La medida de novedad sensorial y la captura no cambian",
+  "codigo": "bioelastic/dendritas/proyeccion.py (CircuitoLateral.observar(aprende)); experiments/exp_externo.py; bioelastic/mundo/cerebro.py; tests en tests/test_proyeccion.py"
+ },
+ "semillas_medicion": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "bancos": {
+  "pmnist_agem": {
+   "tau": 0.7,
+   "protocolo": "el de la comparación externa 1",
+   "nota": "tau de la segunda prueba, sin recalibrar"
+  },
+  "pmnist_hlop": {
+   "tau": 0.9,
+   "protocolo": "el de la comparación externa 1",
+   "nota": "tau de la segunda prueba, sin recalibrar"
+  }
+ },
+ "criterio_principal_bancos": {
+  "bancos": [
+   "pmnist_agem",
+   "pmnist_hlop"
+  ],
+  "regla": "en cada permutado, la diferencia pareada de acierto final A (h3c_hlopn - h3c) tiene IC 95 % con límite inferior > 0 y h3c_hlopn supera a h3c en 10 de 10 semillas. Si no se cumple en los dos, el mecanismo se borra y no se pasa al mundo"
+ },
+ "criterio_principal": {
+  "bancos": [
+   "pmnist_agem",
+   "pmnist_hlop"
+  ]
+ },
+ "control_de_dano": {
+  "medida": "acierto en línea durante la primera tarea",
+  "margen_puntos": 2,
+  "regla": "límite inferior del IC 95 % de la diferencia pareada mayor que -2 puntos en los dos permutados"
+ },
+ "mundo_w3": {
+  "idea": "las estaciones se alternan y vuelven, como estaciones, lugares y fuentes que reaparecen; la estación se ve en las líneas de contexto; al volver trae sus reglas de antes, salvo con probabilidad 0.2, en que trae reglas nuevas; la primera visita de cada estación es nueva. Sin los cambios de regla de W2 (tasa_cambio 0)",
+  "implementacion": "bioelastic/mundo/mundo.py: tasa_estacion, p_estacion_nueva, cambiar_estacion",
+  "base": "el mundo de necesidad 6 (results/mundo/criterios_necesidad_6.json) con tasa_cambio 0",
+  "candidatos": [
+   {
+    "nombre": "W3a",
+    "mundo": {
+     "capacidad": 0,
+     "fuentes": [
+      "real",
+      "real",
+      "ruido"
+     ],
+     "firmas": [
+      0,
+      3,
+      -1
+     ],
+     "por_spike": 1e-06,
+     "p_regen": 0.025,
+     "tasa_cambio": 0.0,
+     "ciclo_orden2": 12,
+     "ciclo_max_orden1": 0.34,
+     "tasa_estacion": 0.0005,
+     "p_estacion_nueva": 0.2
+    }
+   },
+   {
+    "nombre": "W3b",
+    "mundo": {
+     "capacidad": 0,
+     "fuentes": [
+      "real",
+      "real",
+      "ruido"
+     ],
+     "firmas": [
+      0,
+      3,
+      -1
+     ],
+     "por_spike": 1e-06,
+     "p_regen": 0.025,
+     "tasa_cambio": 0.0,
+     "ciclo_orden2": 12,
+     "ciclo_max_orden1": 0.34,
+     "tasa_estacion": 0.001,
+     "p_estacion_nueva": 0.2
+    }
+   },
+   {
+    "nombre": "W3c",
+    "mundo": {
+     "capacidad": 0,
+     "fuentes": [
+      "real",
+      "real",
+      "ruido"
+     ],
+     "firmas": [
+      0,
+      3,
+      -1
+     ],
+     "por_spike": 1e-06,
+     "p_regen": 0.025,
+     "tasa_cambio": 0.0,
+     "ciclo_orden2": 12,
+     "ciclo_max_orden1": 0.34,
+     "tasa_estacion": 0.002,
+     "p_estacion_nueva": 0.2
+    }
+   }
+  ],
+  "validacion": {
+   "semillas": [
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119
+   ],
+   "condiciones": {
+    "e": "el aprendiz mínimo con la tabla de pares, que no recuerda: una sola tabla que se reescribe",
+    "e_ctx": "el mismo con una tabla por estación, que recuerda las reglas de cada estación"
+   },
+   "regla": "se prueban los candidatos en orden y se fija el primero en que e_ctx vive claramente más que e: IC 95 % de la diferencia pareada de vida (e_ctx - e) con límite inferior > 0 y diferencia media de al menos el 10 % de la vida media de e. Si ninguno cumple, el mundo se ajusta antes de medir y el ajuste se declara",
+   "fijado": "el candidato que pase se escribe en results/mundo/criterios_necesidad_e5c.json y no se cambia después"
+  }
+ },
+ "prueba_en_w3": {
+  "condicion": "solo si los bancos cumplen",
+  "condiciones": {
+   "hl": "el default (período crítico y g3) con proyeccion = tau_w3",
+   "pc": "el default vigente"
+  },
+  "calibracion": "tau_w3 en las semillas piloto 100 a 119 de W3 con la grilla 0.7, 0.8, 0.9, 0.95, 0.97 y 0.99: mayor anticipación media; empate dentro de 0.005, mayor vida media",
+  "semillas": [
+   1154,
+   1425
+  ],
+  "semillas_nota": "272 semillas nuevas, de la 1154 a la 1425",
+  "criterios": "no inferioridad de necesidad 4, con McNemar sobre llegar al horizonte incluido (no_inferior de exp_necesidad): vida, IC 95 % de hl - 0.9 pc con límite inferior > 0; anticipación, IC 95 % de hl - pc con límite inferior > -0.03. Se exigen los dos",
+  "descriptivo": "velocidad de reaprendizaje (la medida de necesidad 6) separando los cambios a una estación que vuelve con sus reglas de los cambios a reglas nuevas; se espera que hl reaprenda mucho más rápido las que vuelven. También balance, energía de aprender, capturas y neuronas consolidadas"
+ },
+ "decision": "si cumplen los bancos y W3, la proyección con necesidad pasa al default de CerebroTasas, del Agente y de la red del banco, y W3 queda como mundo de la etapa 5. Si no, se borra y se propone el paso siguiente (sueño y repaso para el dividido por clases, o marcado y captura calibrada con la secuencia completa)",
+ "presupuesto_cpu_h": 12
+}

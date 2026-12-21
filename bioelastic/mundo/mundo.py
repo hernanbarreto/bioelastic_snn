@@ -122,6 +122,12 @@ class ConfigMundo:
     # mundo que cambia (fase 4): cambios de regla por paso (Poisson)
     tasa_cambio: float = 0.0
     periodo_contexto: int = 0
+    # mundo con recurrencia (W3, etapa 5): dos estaciones que se alternan (Poisson, tasa por paso) y
+    # que se ven en las líneas de contexto. Cada estación tiene sus propias reglas para las fuentes
+    # aprendibles; al volver, una estación trae sus reglas de antes, salvo con probabilidad
+    # p_estacion_nueva, en que trae reglas nuevas. La primera visita de cada estación es nueva
+    tasa_estacion: float = 0.0
+    p_estacion_nueva: float = 0.0
     # reglas de orden 2 con ciclo largo (etapa 4, necesidad 2): si > 0, cada fuente aprendible recorre
     # un ciclo de esta longitud en el que el par (anterior, actual) determina el siguiente y el símbolo
     # actual solo no alcanza (acierto del mejor predictor de un símbolo <= ciclo_max_orden1)
@@ -227,6 +233,8 @@ class Mundo:
         self._sig_id = 0
         self.atacantes: list[_Atacante] = []
         self.cambios = 0
+        self.ultimo_cambio = None                  # W3: "vuelve" o "nueva"
+        self.estaciones_vistas = {0}
         self.choques_pendientes: dict[int, float] = {}
         self.corrupcion_pendiente: dict[int, float] = {}
         self.eventos: list[tuple] = []             # (t, tipo, id, dato)
@@ -363,6 +371,21 @@ class Mundo:
         self.entrada += self.energia_fuentes() - antes
         self.cambios += 1
 
+    def cambiar_estacion(self):
+        """W3: pasa a la otra estación. Si es su primera visita, o con probabilidad p_estacion_nueva,
+        sus reglas son nuevas; si no, vuelven las de su última visita."""
+        c = 1 - self.contexto
+        nueva = c not in self.estaciones_vistas or self.rng.random() < self.cfg.p_estacion_nueva
+        if nueva:
+            for k in range(self.cfg.K):
+                if self.rol[k] in ("real", "toxica", "aprendible", "aprendida"):
+                    self.tabla[k, c] = self.tabla_ciclo() if self.cfg.ciclo_orden2 else \
+                        self.rng.integers(0, 4, size=(4, 4))
+        self.estaciones_vistas.add(c)
+        self.contexto = c
+        self.cambios += 1
+        self.ultimo_cambio = "nueva" if nueva else "vuelve"
+
     # ------------------------------------------------------------------ observación
     def _clave(self, k: int):
         return (k, int(self.previo[k]), int(self.simbolo[k]))
@@ -480,6 +503,8 @@ class Mundo:
             self.cambiar_regla()
         if cfg.periodo_contexto > 0 and self.t % cfg.periodo_contexto == cfg.periodo_contexto - 1:
             self.contexto = 1 - self.contexto
+        if cfg.tasa_estacion > 0 and self.rng.random() < cfg.tasa_estacion:
+            self.cambiar_estacion()
         if cfg.reproduccion:
             self._reproducir()
         self.t += 1
