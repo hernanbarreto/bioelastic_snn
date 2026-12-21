@@ -14,6 +14,7 @@ Tres bancos, uno por concepto con prueba propia:
                laplaceN  símbolo actual más N trazas por símbolo, F_j = (1 - r_j) sum_k r_j^k x_{t-k},
                          r_j = exp(-1/tau_j), tau_j geométricas de 1 a 64 pasos (4 + 4N líneas)
                tabla     la tabla de pares (techo descriptivo, como el aprendiz mínimo)
+               <x>_logit la misma entrada con la salida en el dominio log-odds (ver expansion)
              Pares del mismo tamaño: retardo5 contra laplace4 (20 líneas) y retardo17 contra
              laplace16 (68 líneas).
 
@@ -33,6 +34,9 @@ Tres bancos, uno por concepto con prueba propia:
                          dominio de Fourier; también son rasgos de Fourier al azar
                tabla32   una línea por conjunción (fuente, anterior, actual): el código tabular,
                          referencia hecha a mano
+               <x>_logit la misma con la salida que aprende con el error en el dominio log-odds,
+                         d = t - e (hallazgo derivado: con la regla de salida de H3c, una salida
+                         saturada no desaprende, porque su ganancia gain (1 - e) se anula)
 
   modos      Diagonalizar el aprendizaje en modos (Saxe, McClelland y Ganguli 2013). MNIST
              permutado corto: 5 tareas de 10 000 imágenes, una pasada, lotes de 10, red
@@ -48,7 +52,8 @@ Tres bancos, uno por concepto con prueba propia:
                          (OWM, Zeng et al. 2019)
              duro y suave reciben el fin de cada tarea como dato (oráculo) y calculan los modos con
              álgebra lineal exacta: es la versión idealizada, para separar el concepto del disparo
-             por sorpresa y del circuito hebbiano. Control de velocidad: h3c con su grilla de tasas.
+             por sorpresa y del circuito hebbiano. Control de velocidad: h3c_rapida, la misma h3c
+             con la tasa de su grilla de mejor acierto en línea.
 
 Uso: python experiments/exploracion_dominios.py <banco> calibrar | medir [s0-s1] | resumen
      python experiments/exploracion_dominios.py todo
@@ -83,16 +88,21 @@ class H3c(RateNet):
     """H3c en tasas (exp_conjunciones.RateSym): pb 0.5, p = clip(pb + amp h u), d = (p - pb) e / amp.
     fijas: número de capas de abajo que no aprenden (1 = reservorio de una capa)."""
 
-    def __init__(self, sizes, eta, seed, amp=0.125, fijas=0):
+    def __init__(self, sizes, eta, seed, amp=0.125, fijas=0, salida="h3c"):
         super().__init__(sizes, mode="burst", eta=eta, seed=seed, pb=0.5, alpha=4.0)
-        self.amp, self.fijas = amp, fijas
+        self.amp, self.fijas, self.salida = amp, fijas, salida
 
     def deltas(self, e, target, mode=None):
         L, amp, pb = self.L, self.amp, self.pb
         d = [None] * (L + 1)
-        h = self.gain * (1 - e[L])
-        p = np.clip(pb + amp * h * (target - e[L]), 0.0, 1.0)
-        d[L] = (p - pb) * e[L] / amp
+        if self.salida == "logit":
+            # error en el dominio log-odds: d = t - e, el cambio del potencial que pide la entropía
+            # cruzada; sin los factores e y gain (1 - e), que se anulan cuando la salida satura
+            d[L] = (target - e[L]).astype(e[L].dtype)
+        else:
+            h = self.gain * (1 - e[L])
+            p = np.clip(pb + amp * h * (target - e[L]), 0.0, 1.0)
+            d[L] = (p - pb) * e[L] / amp
         for l in range(L - 1, self.fijas, -1):
             h = self.gain * (1 - e[l])
             p = np.clip(pb + amp * h * (self.Y[l] @ d[l + 1]), 0.0, 1.0)
@@ -111,9 +121,9 @@ class H3c(RateNet):
 class Lectura:
     """Rasgos fijos phi(x) y una capa de salida con la regla de H3c (lo único que aprende)."""
 
-    def __init__(self, rasgos, D, K, eta, seed):
+    def __init__(self, rasgos, D, K, eta, seed, salida="h3c"):
         self.rasgos = rasgos
-        self.net = H3c([D, K], eta, seed)
+        self.net = H3c([D, K], eta, seed, salida=salida)
 
     def step(self, x, target):
         return self.net.step(self.rasgos(x), target)
@@ -152,15 +162,16 @@ class Ramas:
 
 
 def red_secuencias(nombre, n, K, eta, seed):
-    """Aprendiz H3c de 32 y 32 sobre n líneas de entrada."""
-    return H3c([n, 32, 32, K], eta, seed)
+    """Aprendiz H3c de 32 y 32 sobre n líneas de entrada (<x>_logit: salida en log-odds)."""
+    return H3c([n, 32, 32, K], eta, seed, salida="logit" if nombre.endswith("_logit") else "h3c")
 
 
 # ============================================================================ banco laplace
 TAUS_MAX = 64.0
 CONDICIONES_LAPLACE = ("nuevas12", "nuevasL", "vuelven")
-ENTRADAS_LAPLACE = ("base", "retardo5", "laplace4", "retardo17", "laplace16", "tabla")
-GRILLA_LAPLACE = (0.03, 0.1, 0.3)
+ENTRADAS_LAPLACE = ("base", "retardo5", "laplace4", "retardo17", "laplace16", "tabla",
+                    "base_logit", "laplace16_logit")
+GRILLA_LAPLACE = (0.01, 0.03, 0.1, 0.3)
 N_LAPLACE, C_LAPLACE = 60_000, 3_000
 LARGOS = (8, 10, 12, 14, 16)
 
@@ -278,7 +289,7 @@ def correr_laplace(entrada, condicion, semilla, eta):
             prev = s[t]
         lineas = 0
     else:
-        X = entradas(entrada, s)
+        X = entradas(entrada.removesuffix("_logit"), s)
         lineas = X.shape[1]
         net = red_secuencias(entrada, lineas, 4, eta, 20_000 + semilla)
         tgt = np.eye(4, dtype=np.float32)
@@ -296,9 +307,10 @@ def correr_laplace(entrada, condicion, semilla, eta):
 
 
 # ============================================================================ banco expansion
-APRENDICES_EXP = ("h3c", "h3c128", "res128", "kwta128", "ramas128", "fase128", "tabla32")
+APRENDICES_EXP = ("h3c", "h3c128", "res128", "kwta128", "ramas128", "fase128", "tabla32",
+                  "h3c_logit", "kwta128_logit", "fase128_logit", "tabla32_logit")
 CONDICIONES_EXP = ("fijo", "cambio")
-GRILLA_EXP = (0.03, 0.1, 0.3, 1.0)
+GRILLA_EXP = (0.01, 0.03, 0.1, 0.3, 1.0)
 N_EXP, VENTANA_EXP = 48_000, 2_400
 
 
@@ -366,14 +378,16 @@ def rasgos_fijos(nombre, n, seed, D=128):
 
 
 def construir_exp(nombre, eta, seed, n=17, K=4):
+    salida = "logit" if nombre.endswith("_logit") else "h3c"
+    nombre = nombre.removesuffix("_logit")
     if nombre == "h3c":
-        return H3c([n, 32, 32, K], eta, seed)
+        return H3c([n, 32, 32, K], eta, seed, salida=salida)
     if nombre == "h3c128":
         return H3c([n, 128, K], eta, seed)
     if nombre == "ramas128":
         return Ramas(n, K, 32, eta, seed)
     f, D = rasgos_fijos(nombre, n, seed)
-    return Lectura(f, D, K, eta, seed)
+    return Lectura(f, D, K, eta, seed, salida=salida)
 
 
 def correr_expansion(nombre, condicion, semilla, eta):
@@ -410,8 +424,9 @@ def correr_expansion(nombre, condicion, semilla, eta):
 
 # ============================================================================ banco modos
 APRENDICES_MODOS = ("h3c", "vel", "duro", "suave")
-GRILLA_MODOS = {"h3c": [{"eta": e} for e in (0.01, 0.03, 0.1)],
-                "vel": [{"eta": e, "eps": c} for e in (0.01, 0.03, 0.1) for c in (0.3, 3.0)],
+GRILLA_MODOS = {"h3c": [{"eta": e} for e in (0.01, 0.03, 0.1, 0.3)],
+                "vel": [{"eta": e, "eps": c} for e in (0.01, 0.03, 0.1) for c in (0.3, 3.0)]
+                + [{"eta": e, "eps": c} for e, c in ((0.3, 0.3), (0.3, 3.0), (0.1, 0.1), (0.3, 0.1))],
                 "duro": [{"eta": 0.03, "tau": t} for t in (0.5, 0.7, 0.9)],
                 "suave": [{"eta": 0.03, "alfa": a} for a in (0.1, 1.0, 10.0)]}
 MODOS = dict(n_tareas=5, por_tarea=10_000, n_test=2_000, lote=10, ocultas=(256, 256))
@@ -597,14 +612,20 @@ def calibrar(banco):
                              for s in PILOTO_CAL]), e) for e in GRILLA_EXP]
             elegidas[a] = max(res)[1]
     elif banco == "modos":
+        # h3c, duro y suave: por el acierto final; vel y h3c_rapida (el control de velocidad, la
+        # misma h3c con la tasa de mejor acierto en línea): por el acierto en línea
         for a in APRENDICES_MODOS:
             res = []
             for hp in GRILLA_MODOS[a]:
                 R = [_cache(banco, f"cal_{a}_{_hpstr(hp)}_s{s}", lambda hp=hp, s=s: correr_modos(a, hp, s))
                      for s in PILOTO_CAL]
-                clave = "en_linea" if a == "vel" else "A"
-                res.append((float(np.mean([r[clave] for r in R])), hp))
-            elegidas[a] = max(res, key=lambda z: z[0])[1]
+                res.append((float(np.mean([r["A"] for r in R])), float(np.mean([r["en_linea"] for r in R])), hp))
+            if a == "vel":
+                elegidas[a] = max(res, key=lambda z: z[1])[2]
+            else:
+                elegidas[a] = max(res, key=lambda z: z[0])[2]
+            if a == "h3c":
+                elegidas["h3c_rapida"] = max(res, key=lambda z: z[1])[2]
     _guardar(banco, "calibracion", {"semillas": list(PILOTO_CAL), "elegidas": elegidas})
     return elegidas
 
@@ -615,16 +636,19 @@ def medir(banco, semillas=None):
         for s in semillas or PILOTO_MED:
             for c in CONDICIONES_LAPLACE:
                 for a in ENTRADAS_LAPLACE:
-                    _cache(banco, f"med_{a}_{c}_s{s}", lambda a=a, c=c, s=s: correr_laplace(a, c, s, el[a]))
+                    _cache(banco, f"med_{a}_eta{el[a]:g}_{c}_s{s}",
+                           lambda a=a, c=c, s=s: correr_laplace(a, c, s, el[a]))
     elif banco == "expansion":
         for s in semillas or PILOTO_MED:
             for c in CONDICIONES_EXP:
                 for a in APRENDICES_EXP:
-                    _cache(banco, f"med_{a}_{c}_s{s}", lambda a=a, c=c, s=s: correr_expansion(a, c, s, el[a]))
+                    _cache(banco, f"med_{a}_eta{el[a]:g}_{c}_s{s}",
+                           lambda a=a, c=c, s=s: correr_expansion(a, c, s, el[a]))
     elif banco == "modos":
         for s in semillas or PILOTO_MED_MODOS:
-            for a in APRENDICES_MODOS:
-                _cache(banco, f"med_{a}_s{s}", lambda a=a, s=s: correr_modos(a, el[a], s))
+            for a in (*APRENDICES_MODOS, "h3c_rapida"):
+                t = a.removesuffix("_rapida")
+                _cache(banco, f"med_{t}_{_hpstr(el[a])}_s{s}", lambda t=t, a=a, s=s: correr_modos(t, el[a], s))
 
 
 def ic_pareado(a, b):
@@ -641,7 +665,8 @@ def resumen(banco):
     out = {}
     if banco == "laplace":
         for c in CONDICIONES_LAPLACE:
-            R = {a: [_hecho(banco, f"med_{a}_{c}_s{s}") for s in PILOTO_MED] for a in ENTRADAS_LAPLACE}
+            el = _hecho(banco, "calibracion")["elegidas"]
+            R = {a: [_hecho(banco, f"med_{a}_eta{el[a]:g}_{c}_s{s}") for s in PILOTO_MED] for a in ENTRADAS_LAPLACE}
             R = {a: [r for r in v if r] for a, v in R.items()}
             fila = {}
             for a, v in R.items():
@@ -654,7 +679,8 @@ def resumen(banco):
                            "fraccion_recupera": float(np.mean(np.concatenate([r["recupera"] for r in v]))),
                            "lineas": v[0]["lineas"]}
             pares = [("laplace4", "retardo5"), ("laplace16", "retardo17"), ("laplace16", "base"),
-                     ("retardo17", "base"), ("laplace4", "base")]
+                     ("retardo17", "base"), ("laplace4", "base"), ("base_logit", "base"),
+                     ("laplace16_logit", "laplace16"), ("laplace16_logit", "base_logit")]
             for a, b in pares:
                 if R.get(a) and R.get(b) and len(R[a]) == len(R[b]):
                     fila[f"{a}-{b}"] = {
@@ -664,7 +690,8 @@ def resumen(banco):
             out[c] = fila
     elif banco == "expansion":
         for c in CONDICIONES_EXP:
-            R = {a: [_hecho(banco, f"med_{a}_{c}_s{s}") for s in PILOTO_MED] for a in APRENDICES_EXP}
+            el = _hecho(banco, "calibracion")["elegidas"]
+            R = {a: [_hecho(banco, f"med_{a}_eta{el[a]:g}_{c}_s{s}") for s in PILOTO_MED] for a in APRENDICES_EXP}
             R = {a: [r for r in v if r] for a, v in R.items()}
             fila = {}
             for a, v in R.items():
@@ -692,7 +719,9 @@ def resumen(banco):
                                                                       [r["recuperacion"] for r in R["h3c"]])
             out[c] = fila
     elif banco == "modos":
-        R = {a: [_hecho(banco, f"med_{a}_s{s}") for s in PILOTO_MED_MODOS] for a in APRENDICES_MODOS}
+        el = _hecho(banco, "calibracion")["elegidas"]
+        R = {a: [_hecho(banco, f"med_{a.removesuffix('_rapida')}_{_hpstr(el[a])}_s{s}") for s in PILOTO_MED_MODOS]
+             for a in (*APRENDICES_MODOS, "h3c_rapida")}
         R = {a: [r for r in v if r] for a, v in R.items()}
         for a, v in R.items():
             if v:
@@ -701,7 +730,7 @@ def resumen(banco):
                           "en_linea": float(np.mean([r["en_linea"] for r in v])),
                           "en_linea_primera": float(np.mean([r["en_linea_primera"] for r in v])),
                           "modos_consolidados": v[0]["modos_consolidados"]}
-        for a, b in (("vel", "h3c"), ("duro", "h3c"), ("suave", "h3c"), ("suave", "duro")):
+        for a, b in (("vel", "h3c_rapida"), ("vel", "h3c"), ("duro", "h3c"), ("suave", "h3c"), ("suave", "duro")):
             if R.get(a) and R.get(b) and len(R[a]) == len(R[b]):
                 out[f"{a}-{b}"] = {k: ic_pareado([r[k] for r in R[a]], [r[k] for r in R[b]])
                                    for k in ("A", "en_linea", "en_linea_primera")}

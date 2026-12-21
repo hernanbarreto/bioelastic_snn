@@ -153,3 +153,13 @@ def test_modos_duro_y_suave_protegen_lo_consolidado():
         proy = np.linalg.norm(xa @ red.P[1]) / np.linalg.norm(xa)
         assert proy < 0.1, (tipo, proy)
     assert red.modos_consolidados()[0] == 0     # suave no guarda modos explícitos
+
+
+def test_salida_logit_desaprende_una_salida_saturada():
+    red_h, red_l = D.H3c([4, 2], 0.1, 0), D.H3c([4, 2], 0.1, 0, salida="logit")
+    e = [np.ones(4, np.float32), np.array([0.999, 0.001], np.float32)]
+    t = np.array([0.0, 1.0], np.float32)
+    dh, dl = red_h.deltas(e, t)[1], red_l.deltas(e, t)[1]
+    assert np.all(np.abs(dh) < 0.01)            # H3c: la saturación anula el cambio
+    assert dl[0] < -0.9 and dl[1] > 0.9          # log-odds: el error entero
+    assert D.construir_exp("tabla32_logit", 0.1, 0).net.salida == "logit"

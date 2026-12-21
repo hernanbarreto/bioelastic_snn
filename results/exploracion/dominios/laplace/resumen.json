@@ -1,0 +1,392 @@
+{
+ "nuevas12": {
+  "base": {
+   "n": 20,
+   "en_linea": 0.38369916666666665,
+   "fin_de_segmento": 0.42343000000000003,
+   "recuperacion_mediana": 769.0,
+   "fraccion_recupera": 0.6078947368421053,
+   "lineas": 8
+  },
+  "retardo5": {
+   "n": 20,
+   "en_linea": 0.5090258333333333,
+   "fin_de_segmento": 0.57082,
+   "recuperacion_mediana": 1385.0,
+   "fraccion_recupera": 0.6078947368421053,
+   "lineas": 20
+  },
+  "laplace4": {
+   "n": 20,
+   "en_linea": 0.5173008333333334,
+   "fin_de_segmento": 0.5870249999999999,
+   "recuperacion_mediana": 1491.5,
+   "fraccion_recupera": 0.6342105263157894,
+   "lineas": 20
+  },
+  "retardo17": {
+   "n": 20,
+   "en_linea": 0.9906841666666668,
+   "fin_de_segmento": 0.998405,
+   "recuperacion_mediana": 100.0,
+   "fraccion_recupera": 0.9973684210526316,
+   "lineas": 68
+  },
+  "laplace16": {
+   "n": 20,
+   "en_linea": 0.5334033333333335,
+   "fin_de_segmento": 0.5890350000000001,
+   "recuperacion_mediana": 1284.5,
+   "fraccion_recupera": 0.6105263157894737,
+   "lineas": 68
+  },
+  "tabla": {
+   "n": 20,
+   "en_linea": 0.9969950000000001,
+   "fin_de_segmento": 1.0,
+   "recuperacion_mediana": 100.0,
+   "fraccion_recupera": 1.0,
+   "lineas": 0
+  },
+  "laplace4-retardo5": {
+   "en_linea": [
+    0.008275,
+    [
+     -0.02370378632758692,
+     0.040253786327586916
+    ]
+   ],
+   "recuperacion_mediana_por_semilla": [
+    20.65,
+    [
+     -415.87617506030824,
+     457.1761750603082
+    ]
+   ]
+  },
+  "laplace16-retardo17": {
+   "en_linea": [
+    -0.45728083333333336,
+    [
+     -0.48585239215426956,
+     -0.42870927451239715
+    ]
+   ],
+   "recuperacion_mediana_por_semilla": [
+    1249.05,
+    [
+     926.6419916632855,
+     1571.4580083367146
+    ]
+   ]
+  },
+  "laplace16-base": {
+   "en_linea": [
+    0.14970416666666667,
+    [
+     0.11622332310913654,
+     0.1831850102241968
+    ]
+   ],
+   "recuperacion_mediana_por_semilla": [
+    339.8,
+    [
+     -308.1413613666729,
+     987.7413613666729
+    ]
+   ]
+  },
+  "retardo17-base": {
+   "en_linea": [
+    0.6069850000000001,
+    [
+     0.5869779977186339,
+     0.6269920022813663
+    ]
+   ],
+   "recuperacion_mediana_por_semilla": [
+    -909.25,
+    [
+     -1325.4220612159365,
+     -493.07793878406346
+    ]
+   ]
+  },
+  "laplace4-base": {
+   "en_linea": [
+    0.13360166666666667,
+    [
+     0.09820746569602323,
+     0.16899586763731012
+    ]
+   ],
+   "recuperacion_mediana_por_semilla": [
+    543.1,
+    [
+     18.99996886106055,
+     1067.2000311389395
+    ]
+   ]
+  }
+ },
+ "nuevasL": {
+  "base": {
+   "n": 20,
+   "en_linea": 0.3983758333333333,
+   "fin_de_segmento": 0.438305,
+   "recuperacion_mediana": 602.0,
+   "fraccion_recupera": 0.6263157894736842,
+   "lineas": 8
+  },
+  "retardo5": {
+   "n": 20,
+   "en_linea": 0.5368374999999999,
+   "fin_de_segmento": 0.5999399999999999,
+   "recuperacion_mediana": 1394.0,
+   "fraccion_recupera": 0.6052631578947368,
+   "lineas": 20
+  },
+  "laplace4": {
+   "n": 20,
+   "en_linea": 0.5159724999999998,
+   "fin_de_segmento": 0.581915,
+   "recuperacion_mediana": 1505.0,
+   "fraccion_recupera": 0.6236842105263158,
+   "lineas": 20
+  },
+  "retardo17": {
+   "n": 20,
+   "en_linea": 0.7547150000000001,
+   "fin_de_segmento": 0.81336,
+   "recuperacion_mediana": 637.0,
+   "fraccion_recupera": 0.6868421052631579,
+   "lineas": 68
+  },
+  "laplace16": {
+   "n": 20,
+   "en_linea": 0.52127,
+   "fin_de_segmento": 0.5772949999999999,
+   "recuperacion_mediana": 1501.5,
+   "fraccion_recupera": 0.5842105263157895,
+   "lineas": 68
+  },
+  "tabla": {
+   "n": 20,
+   "en_linea": 0.9969941666666665,
+   "fin_de_segmento": 1.0,
+   "recuperacion_mediana": 100.0,
+   "fraccion_recupera": 1.0,
+   "lineas": 0
+  },
+  "laplace4-retardo5": {
+   "en_linea": [
+    -0.020864999999999998,
+    [
+     -0.057708882108268175,
+     0.015978882108268175
+    ]
+   ],
+   "recuperacion_mediana_por_semilla": [
+    84.8,
+    [
+     -420.5906348707736,
+     590.1906348707736
+    ]
+   ]
+  },
+  "laplace16-retardo17": {
+   "en_linea": [
+    -0.23344500000000004,
+    [
+     -0.2655568593241742,
+     -0.20133314067582586
+    ]
+   ],
+   "recuperacion_mediana_por_semilla": [
+    892.95,
+    [
+     413.3864162829953,
+     1372.5135837170048
+    ]
+   ]
+  },
+  "laplace16-base": {
+   "en_linea": [
+    0.12289416666666667,
+    [
+     0.08254791348174964,
+     0.1632404198515837
+    ]
+   ],
+   "recuperacion_mediana_por_semilla": [
+    958.15,
+    [
+     429.7692672681312,
+     1486.5307327318687
+    ]
+   ]
+  },
+  "retardo17-base": {
+   "en_linea": [
+    0.35633916666666665,
+    [
+     0.30616722003854113,
+     0.40651111329479217
+    ]
+   ],
+   "recuperacion_mediana_por_semilla": [
+    65.2,
+    [
+     -314.9166491693215,
+     445.31664916932147
+    ]
+   ]
+  },
+  "laplace4-base": {
+   "en_linea": [
+    0.11759666666666665,
+    [
+     0.08348879763286575,
+     0.15170453570046755
+    ]
+   ],
+   "recuperacion_mediana_por_semilla": [
+    819.65,
+    [
+     358.9645856547652,
+     1280.3354143452348
+    ]
+   ]
+  }
+ },
+ "vuelven": {
+  "base": {
+   "n": 20,
+   "en_linea": 0.6395033333333333,
+   "fin_de_segmento": 0.686635,
+   "recuperacion_mediana": 983.0,
+   "fraccion_recupera": 0.5710526315789474,
+   "lineas": 8
+  },
+  "retardo5": {
+   "n": 20,
+   "en_linea": 0.8948808333333332,
+   "fin_de_segmento": 0.9184000000000001,
+   "recuperacion_mediana": 100.0,
+   "fraccion_recupera": 0.7894736842105263,
+   "lineas": 20
+  },
+  "laplace4": {
+   "n": 20,
+   "en_linea": 0.8572999999999998,
+   "fin_de_segmento": 0.8975049999999998,
+   "recuperacion_mediana": 192.0,
+   "fraccion_recupera": 0.7394736842105263,
+   "lineas": 20
+  },
+  "retardo17": {
+   "n": 20,
+   "en_linea": 0.9774183333333333,
+   "fin_de_segmento": 0.98759,
+   "recuperacion_mediana": 100.0,
+   "fraccion_recupera": 0.9526315789473684,
+   "lineas": 68
+  },
+  "laplace16": {
+   "n": 20,
+   "en_linea": 0.8897175,
+   "fin_de_segmento": 0.91604,
+   "recuperacion_mediana": 131.0,
+   "fraccion_recupera": 0.7421052631578947,
+   "lineas": 68
+  },
+  "tabla": {
+   "n": 20,
+   "en_linea": 0.9969800000000001,
+   "fin_de_segmento": 1.0,
+   "recuperacion_mediana": 100.0,
+   "fraccion_recupera": 1.0,
+   "lineas": 0
+  },
+  "laplace4-retardo5": {
+   "en_linea": [
+    -0.03758083333333333,
+    [
+     -0.06371557798960259,
+     -0.011446088677064068
+    ]
+   ],
+   "recuperacion_mediana_por_semilla": [
+    126.25,
+    [
+     60.05930622960513,
+     192.4406937703949
+    ]
+   ]
+  },
+  "laplace16-retardo17": {
+   "en_linea": [
+    -0.08770083333333331,
+    [
+     -0.10943356869783548,
+     -0.06596809796883114
+    ]
+   ],
+   "recuperacion_mediana_por_semilla": [
+    256.65,
+    [
+     -57.65794719848657,
+     570.9579471984865
+    ]
+   ]
+  },
+  "laplace16-base": {
+   "en_linea": [
+    0.2502141666666667,
+    [
+     0.19930788922472623,
+     0.3011204441086071
+    ]
+   ],
+   "recuperacion_mediana_por_semilla": [
+    -986.75,
+    [
+     -1560.6917705725114,
+     -412.8082294274885
+    ]
+   ]
+  },
+  "retardo17-base": {
+   "en_linea": [
+    0.337915,
+    [
+     0.2919458929435552,
+     0.3838841070564448
+    ]
+   ],
+   "recuperacion_mediana_por_semilla": [
+    -1243.4,
+    [
+     -1850.0727348924015,
+     -636.7272651075987
+    ]
+   ]
+  },
+  "laplace4-base": {
+   "en_linea": [
+    0.2177966666666667,
+    [
+     0.1655361753262018,
+     0.2700571580071316
+    ]
+   ],
+   "recuperacion_mediana_por_semilla": [
+    -1106.15,
+    [
+     -1701.8829328470847,
+     -510.41706715291537
+    ]
+   ]
+  }
+ }
+}
