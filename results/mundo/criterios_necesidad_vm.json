@@ -46,7 +46,7 @@
   "delta": 0.05,
   "tau_lento": 1000.0,
   "eta_logodds": 0.1,
-  "eta_modos": null,
+  "eta_modos": 0.3,
   "eps_modos": 0.3
  },
  "diseno_nota": "el diseño de W4 de criterios_necesidad_lo.json sin cambios; eta_logodds 0.1 es la tasa del default vigente (lo); eps_modos 0.3 fijo (el de la versión idealizada de 8.5); eta_modos se fija en la calibración en las semillas piloto 100 a 119 antes de medir",
@@ -86,7 +86,8 @@
    119
   ],
   "regla": "mayor anticipación media; empate dentro de 0.005, mayor vida media (la de criterios_necesidad_lo.json)",
-  "regla_del_borde": "un paso más hacia afuera (/3 o x3), hasta dos por lado"
+  "regla_del_borde": "un paso más hacia afuera (/3 o x3), hasta dos por lado",
+  "resultado": "semillas 100 a 119: anticipación 0.709 (0.03), 0.923 (0.1), 0.952 (0.3) y 0.889 (0.9, por la regla del borde); vida media 13 027, 26 847, 29 654 y 24 396. Elegida 0.3, en el interior de lo probado"
  },
  "semillas_medicion": [
   1970,
