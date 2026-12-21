@@ -1,5 +1,5 @@
-"""Sueño con repaso generativo, gobernado por la presión de sueño (etapa 5, cuarta prueba; README 3.7
-y 6.10).
+"""Sueño con repaso generativo, gobernado por la presión de sueño (etapa 5, sexta prueba, registrada en
+sus criterios como cuarta; README 3.7 y 6.13).
 
 Hipocampo generativo. Una asamblea por clase enseñada y por contexto: la clase es la del apical de
 salida que recibe la enseñanza, y el contexto lo abre la novedad. Cada asamblea aprende en vigilia,

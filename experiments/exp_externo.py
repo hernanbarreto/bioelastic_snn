@@ -41,13 +41,15 @@ Aprendices (mismo tamaño en cada banco):
   h3c_lo   h3c con la salida en log-odds, d = t - e (prueba formal, criterios_logodds.json)
   h3c_iid, van_iid   (solo smnist_mir) la misma corriente de 5 000 imágenes barajada: techo de una
            pasada sin cambio de distribución, como el «iid online» de MIR
-  h3c_sueno  etapa 5, cuarta prueba (criterios_etapa5_sueno_1.json): h3c con sueño con repaso
+  h3c_sueno  etapa 5, sexta prueba (criterios_etapa5_sueno_1.json, que la llaman cuarta): h3c con sueño con repaso
            generativo (bioelastic/dendritas/repaso.py): un hipocampo de asambleas por clase y contexto
            que aprenden con reglas hebbianas un modelo generativo de la entrada, sin guardar
            ejemplos; la presión de sueño crece con el error de anticipación y, al superar el umbral, la
            red repasa muestras generadas con la clase de la asamblea como enseñanza
   h3c_sueno_hlopn  el mismo sueño con la proyección ortogonal hebbiana con necesidad (combinación)
   h3c_er   control: el mismo sueño con 50 ejemplos crudos por clase en lugar del hipocampo generativo
+  h3c_lo_sueno  diagnóstico posterior, no preinscrito: el sueño con la salida en log-odds del default
+           (README 6.12), con la tasa de h3c_lo (hiperparametros_logodds.json)
 
 Uso: python experiments/exp_externo.py calibrar <banco> <aprendices|todos>
                                       fijar
@@ -58,7 +60,7 @@ Uso: python experiments/exp_externo.py calibrar <banco> <aprendices|todos>
      salida en log-odds (h3c_lo): calibrar_lo <banco> | fijar_lo | medir_lo <banco> [s0-s1] | resumen_lo
      etapa 5, tercera prueba (h3c_hlopn, el circuito lateral sujeto a la necesidad):
                                       medir_e5c <banco> [s0-s1] | resumen_e5c
-     etapa 5, cuarta prueba (sueño con repaso generativo):
+     etapa 5, sexta prueba (sueño con repaso generativo):
                                       calibrar_sueno | fijar_sueno | medir_sueno <banco> <aprendiz> [s0-s1]
                                       | resumen_sueno
 """
@@ -243,7 +245,7 @@ class RedTasas:
             capas = range(L if regla == "res" else 1, L + 1)
             self.ph = ProyeccionHebbiana(sizes, capas, hlop_tau, seed, dtype=f32)
             self.sorpresa = Sorpresa(sizes[-1])
-        # etapa 5, cuarta prueba: sueño con repaso generativo gobernado por la presión de sueño
+        # etapa 5, sexta prueba: sueño con repaso generativo gobernado por la presión de sueño
         # (bioelastic/dendritas/repaso.py)
         self.sueno = None
         if sueno is not None:
@@ -496,13 +498,13 @@ def construir(aprendiz: str, sizes, hp: dict, seed: int, xi: float = 0.1):
         return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds")
     if a in ("h3c_hlop", "h3c_hlopn"):
         return RedTasas(sizes, "h3c", hp["eta"], seed, hlop_tau=hp["tau"])
-    if a in ("h3c_sueno", "h3c_sueno_hlopn", "h3c_er"):
+    if a in ("h3c_sueno", "h3c_sueno_hlopn", "h3c_er", "h3c_lo_sueno"):
         su = {k: hp[k] for k in ("k", "umbral", "repasos_por_unidad", "prioridad") if k in hp}
         if a == "h3c_er":
             su = dict(su, memoria="ejemplos", por_clase=int(hp.get("por_clase", 50)))
             su.pop("k", None)
         return RedTasas(sizes, "h3c", hp["eta"], seed, hlop_tau=hp.get("tau") if a == "h3c_sueno_hlopn" else None,
-                        sueno=su)
+                        salida="logodds" if a == "h3c_lo_sueno" else "h3c", sueno=su)
     if a in ("res", "fa", "dfa", "bp"):
         return RedTasas(sizes, a, hp["eta"], seed)
     if a == "van":
@@ -1108,7 +1110,7 @@ def resumen_e5b(apr="h3c_hlop", criterios=None, hiper=None, nombre="resumen_etap
     return out
 
 
-# ============================================================================ etapa 5, cuarta prueba
+# ============================================================================ etapa 5, sexta prueba
 # sueño con repaso generativo gobernado por la presión de sueño (criterios_etapa5_sueno_1.json)
 CRITERIOS_SUENO = SALIDA / "criterios_etapa5_sueno_1.json"
 HIPER_SUENO = SALIDA / "hiperparametros_etapa5_sueno_1.json"
@@ -1176,6 +1178,8 @@ def hp_medicion_sueno(banco, aprendiz):
     if aprendiz == "h3c_er":
         hp = {k: v for k, v in hp.items() if k not in ("k", "prioridad")}
         hp["por_clase"] = 50
+    if aprendiz == "h3c_lo_sueno":
+        hp["eta"] = json.loads(HIPER_LO.read_text())[banco]["hp"]["eta"]
     return hp
 
 
@@ -1191,14 +1195,15 @@ def medir_sueno(banco, aprendiz="h3c_sueno", semillas=SEMILLAS_MEDICION):
 
 
 def resumen_sueno():
-    """Veredicto de la cuarta prueba con las reglas de criterios_etapa5_sueno_1.json."""
+    """Veredicto de la sexta prueba con las reglas de criterios_etapa5_sueno_1.json."""
     crit = json.loads(CRITERIOS_SUENO.read_text())
     c1 = json.loads(CRITERIOS.read_text())
     margen = crit["control_de_dano"]["margen_puntos"] / 100.0
     out = {}
     for banco in BANCOS:
         L = {a: [_hecho(banco, f"med_{a}_s{s}") for s in SEMILLAS_MEDICION]
-             for a in ("h3c_sueno", "h3c", "h3c_sueno_hlopn", "h3c_hlopn", "h3c_er", "ewc", "si", "van")}
+             for a in ("h3c_sueno", "h3c", "h3c_sueno_hlopn", "h3c_hlopn", "h3c_er", "h3c_lo", "h3c_lo_sueno",
+                       "ewc", "si", "van")}
         L = {a: R for a, R in L.items() if all(r is not None for r in R)}
         if "h3c_sueno" not in L or "h3c" not in L:
             continue
@@ -1222,6 +1227,17 @@ def resumen_sueno():
              "distancia": {a: _pareada(L["h3c_sueno"], L[a], "A") for a in L if a not in ("h3c_sueno",)},
              "publicado": {n: {"publicado_A": v["A"], "sueno_menos": 100 * tab["h3c_sueno"]["A"]["media"] - v["A"]}
                            for n, v in c1["bancos"][banco]["publicado"].items() if v.get("A") is not None}}
+        parcial = [_hecho(banco, f"med_h3c_sueno_hlopn_s{x}") for x in (0, 1, 2)]
+        if "h3c_sueno_hlopn" not in L and all(r is not None for r in parcial):
+            # enmienda 1: la combinación en los permutados se mide con las semillas 0 a 2
+            d["combinacion_semillas_0_2"] = {
+                "A": [r["A"] for r in parcial], "A_media": float(np.mean([r["A"] for r in parcial])),
+                "A_diag_media": float(np.mean([r["A_diag"] for r in parcial])),
+                "BWT_media": float(np.mean([r["BWT"] for r in parcial])),
+                "capturas": [r["capturas_acumuladas_por_tarea"][-1] for r in parcial],
+                "repasos_por_muestra": float(np.mean([r["sueno"]["repasos_por_muestra"] for r in parcial])),
+                "cpu_s_medio": float(np.mean([r["cpu_s"] for r in parcial])),
+                "menos": {a: _pareada(parcial, L[a][:3], "A") for a in ("h3c", "h3c_sueno", "h3c_hlopn") if a in L}}
         if "h3c_sueno_hlopn" in L:
             d["combinacion_menos_h3c"] = _pareada(L["h3c_sueno_hlopn"], L["h3c"], "A")
             if "h3c_hlopn" in L:

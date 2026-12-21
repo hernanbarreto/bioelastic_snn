@@ -1,4 +1,4 @@
-"""Etapa 5, cuarta prueba: sueño con repaso generativo gobernado por la presión de sueño
+"""Etapa 5, sexta prueba (cuarta en sus criterios): sueño con repaso generativo gobernado por la presión de sueño
 (bioelastic/dendritas/repaso.py) en la red del banco (experiments/exp_externo.py)."""
 from __future__ import annotations
 
@@ -172,3 +172,10 @@ def test_criterios_de_la_cuarta_prueba_son_los_preinscritos():
     assert crit["criterio_principal"]["banco"] == "smnist_mir"
     assert set(crit["control_de_dano"]["bancos"]) == {"pmnist_agem", "pmnist_hlop"}
     assert set(set(Sueno(10, 0).__dict__)) >= {"hip", "presion"}
+
+
+def test_diagnostico_con_salida_en_logodds_usa_el_sueno_y_la_salida_del_default():
+    r = X.construir("h3c_lo_sueno", [20, 8, 6, 4], {"eta": 0.1, "k": 2, "umbral": 5, "repasos_por_unidad": 4}, 3)
+    assert r.regla_salida == "logodds" and r.sueno is not None
+    s = X.construir("h3c_sueno", [20, 8, 6, 4], {"eta": 0.1, "k": 2, "umbral": 5, "repasos_por_unidad": 4}, 3)
+    assert s.regla_salida == "h3c"
