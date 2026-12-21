@@ -68,6 +68,11 @@ CONDICIONES = {"a": ("completa", "deficit"), "b": ("completa", "siempre"), "c": 
                       {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_logodds"}),
                "d_lo": ("reservorio", "alostatica_informacion",
                         {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_logodds"}),
+               # etapa 5, séptima prueba (README 6.14): el default (lo) con sueño con repaso generativo,
+               # con los parámetros del sueño fijados en la calibración ("su_<r>" en la calibración)
+               "su": ("completa", "alostatica_informacion",
+                      {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_logodds",
+                       "sueno": "sueno_mundo"}),
                "e": "lif", "e1": "tabla1",
                # W3 (etapa 5, tercera prueba): el aprendiz mínimo con una tabla por estación, que
                # recuerda las reglas de cada estación (validación del mundo)
@@ -233,6 +238,10 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
     elif cond.startswith("lo_"):        # salida en log-odds con la tasa del nombre (calibración, W2)
         spec = ("completa", "alostatica_informacion",
                 {"periodo_critico": "crianza", "salida": "logodds", "eta": float(cond[3:])})
+    elif cond.startswith("su_"):        # calibración del sueño: repasos por unidad de presión del nombre
+        spec = ("completa", "alostatica_informacion",
+                {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_logodds",
+                 "sueno": dict(d["sueno"], repasos_por_unidad=float(cond[3:]))})
     else:
         spec = CONDICIONES[cond]
     if spec in ("lif", "tabla1", "tabla_ctx", "tabla_olvida") or cond.startswith("or_"):
@@ -243,7 +252,7 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
     # con el default del cerebro
     kw = {"periodo_critico": 0, "salida": "h3c"}
     marcas = {"crianza": lambda: d["crianza"]["pasos"], "tau_mundo": lambda: d["proyeccion"],
-              "eta_logodds": lambda: d["eta_logodds"]}
+              "eta_logodds": lambda: d["eta_logodds"], "sueno_mundo": lambda: d["sueno"]}
     kw.update({k: (marcas[v]() if isinstance(v, str) and v in marcas else v)
                for k, v in (extra[0] if extra else {}).items()})
     rt = d["red_tasas"]
@@ -385,6 +394,14 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
         out["compuerta_media"] = c["compuerta"] / max(c["validos"], 1)
         out["modo_aprender_media"] = c["modo_aprender"] / max(c["validos"], 1)
         out["energia_aprender"] = c["spk_aprender"] * por_spike + (c["syn_red"] + c["syn_lectura"]) * por_sin
+        if getattr(ag.red, "hip", None) is not None:
+            # etapa 5, séptima prueba: los repasos ya están en spk_aprender y syn_red (energía de aprender)
+            out.update({k: c[k] for k in ("suenos", "repasos", "pasos_dormido", "spk_sueno", "syn_sueno")})
+            out["energia_sueno"] = c["spk_sueno"] * por_spike + c["syn_sueno"] * por_sin
+            out["fraccion_dormido"] = c["pasos_dormido"] / max(vivio, 1)
+            out["repasos_por_evento"] = c["repasos"] / max(c["eventos"], 1)
+            out["asambleas"] = len(ag.red.hip.asambleas)
+            out["contextos_abiertos"] = ag.red.hip.contextos_abiertos
         if getattr(ag.red, "ph", None) is not None:
             # etapa 5: los spikes laterales ya están en spk_aprender; las sinapsis laterales se suman
             out["energia_aprender"] += c["syn_lateral"] * por_sin
@@ -899,6 +916,125 @@ def veredicto_lo(prefijo=PREFIJO):
     return out
 
 
+# ------------------------------------------------------------------ etapa 5, séptima prueba: sueño en W4
+def _olvido(R, margen: float, fraccion_km: float, pref: str, semillas) -> dict:
+    """La regla de olvido de validar_w5: la diferencia pareada por vida entre la caída al volver una
+    estación y la caída con reglas nuevas tiene IC 95 % con límite superior < margen, y la mediana de
+    Kaplan-Meier del reaprendizaje al volver es al menos fraccion_km de la de reglas nuevas."""
+    from scipy import stats
+
+    def caida(r, tp):
+        v = [f["caida"] for f in r["reaprendizaje"] if f.get("tipo") == tp and f["caida"] is not None]
+        return float(np.mean(v)) if v else None
+    par = [(caida(r, "vuelve"), caida(r, "nueva")) for r in R]
+    par = [(a, b) for a, b in par if a is not None and b is not None]
+    dlt = [a - b for a, b in par]
+    n = len(dlt)
+    m_ = float(np.mean(dlt)) if n else float("nan")
+    h = float(stats.t.ppf(0.975, n - 1) * np.std(dlt, ddof=1) / np.sqrt(n)) if n > 1 else float("inf")
+    km = {tp: _reap(R, tp) for tp in ("vuelve", "nueva")}
+    kv, kn = km["vuelve"]["mediana_km_pasos"], km["nueva"]["mediana_km_pasos"]
+    olvida = bool(n > 1 and m_ + h < margen and kv is not None and kn is not None and kv >= fraccion_km * kn)
+    return {"vidas_con_los_dos_tipos": n, "caida_vuelve_menos_nueva": m_, "ic95": [m_ - h, m_ + h],
+            "caida_vuelve": float(np.mean([a for a, _ in par])) if par else None,
+            "caida_nueva": float(np.mean([b for _, b in par])) if par else None,
+            "km": km, "olvida": olvida}
+
+
+def validar_olvido_su():
+    """Control de validez de W4 para el sueño (regla 6 de 2.5; criterios_necesidad_su.json): con el
+    default (lo), ¿olvida W4 al volver una estación? Si olvida, la prueba del sueño es válida."""
+    crit = json.loads(CRITERIOS.read_text())
+    V = crit["validez"]
+    semillas = V["semillas"]
+    d = diseno()
+    correr(["lo"], semillas)
+    R = [_hecho(f"{PREFIJO}_lo_s{s_}") for s_ in semillas]
+    out = {"semillas": [semillas[0], semillas[-1], len(semillas)],
+           "vida_lo": float(np.mean([r["vida"] for r in R])),
+           "anticipacion_lo": float(np.mean([r["pred_real_acierto"] for r in R])),
+           **_olvido(R, V["margen_caida"], V["fraccion_km"], PREFIJO, semillas)}
+    out["prueba_valida"] = out["olvida"]
+    _guardar(f"{PREFIJO}_validez", out)
+    print(json.dumps({k: v for k, v in out.items() if k != "km"}, indent=1, default=float))
+    print({tp: (x["mediana_km_pasos"], x["cambios"], x["acierto_previo_medio"], x["acierto_caida_medio"])
+           for tp, x in out["km"].items()})
+    return out
+
+
+def calibrar_su():
+    """Repasos por unidad de presión del sueño en el mundo, en las semillas piloto de la calibración:
+    mayor vida media; empate dentro del 2 % de la vida de lo en las mismas semillas, menos repasos."""
+    crit = json.loads(CRITERIOS.read_text())
+    K = crit["calibracion"]
+    sem = K["semillas"]
+    correr(["lo"] + [f"su_{v:g}" for v in K["repasos_por_unidad"]], sem)
+    vlo = float(np.mean([_hecho(f"{PREFIJO}_lo_s{s_}")["vida"] for s_ in sem]))
+    filas = []
+    for v in K["repasos_por_unidad"]:
+        R = [_hecho(f"{PREFIJO}_su_{v:g}_s{s_}") for s_ in sem]
+        filas.append({"repasos_por_unidad": v, "vida": float(np.mean([r["vida"] for r in R])),
+                      "anticipacion": float(np.mean([r["pred_real_acierto"] for r in R])),
+                      "fraccion_dormido": float(np.mean([r["fraccion_dormido"] for r in R])),
+                      "repasos_por_evento": float(np.mean([r["repasos_por_evento"] for r in R])),
+                      "energia_sueno_por_paso": float(np.mean([r["energia_sueno"] / max(r["vida"], 1) for r in R]))})
+    mejor = max(f["vida"] for f in filas)
+    elegido = min((f for f in filas if f["vida"] >= mejor - 0.02 * vlo), key=lambda f: f["repasos_por_unidad"])
+    out = {"semillas": [sem[0], sem[-1], len(sem)], "vida_lo": vlo, "filas": filas,
+           "elegido": elegido["repasos_por_unidad"]}
+    _guardar(f"{PREFIJO}_calibracion", out)
+    print(json.dumps(out, indent=1, default=float))
+    return out
+
+
+def veredicto_su(prefijo=PREFIJO):
+    """Sueño en W4 contra el default (lo), con los márgenes de necesidad 4: (1) vida no inferior,
+    IC de su - 0.9 lo > 0 y McNemar no significativo a favor de lo; (2) anticipación no inferior,
+    IC de su - lo > -0.03; (3) estabilidad, el 95 % de las vidas estables. Si el control de validez
+    no pasó, el resultado es descriptivo."""
+    crit = json.loads(CRITERIOS.read_text())
+    semillas = crit["semillas_medicion"]
+    M = crit["margenes"]
+    R = {c: [_hecho(f"{prefijo}_{c}_s{s_}") for s_ in semillas] for c in ("su", "lo")}
+    faltan = {c: sum(r is None for r in v) for c, v in R.items() if any(r is None for r in v)}
+    if faltan:
+        print("faltan vidas:", faltan)
+        return None
+    su, lo = R["su"], R["lo"]
+    C = {"vida_su-0.9lo": comparar(su, lo, factor=1 - M["vida"]), "vida_su-lo": comparar(su, lo),
+         "anticipacion_su-lo": comparar(su, lo, "pred_real_acierto"),
+         "balance_su-lo": comparar(su, lo, "balance_por_paso"),
+         "energia_aprender_su-lo": comparar(su, lo, "energia_aprender_por_paso")}
+    for tp in ("vuelve", "nueva"):
+        par = [(x, y) for x, y in zip(su, lo) if (x.get("acierto_por_tipo") or {}).get(tp) is not None
+               and (y.get("acierto_por_tipo") or {}).get(tp) is not None]
+        if len(par) > 2:
+            C[f"anticipacion_{tp}_su-lo"] = comparar([{**x, "t": x["acierto_por_tipo"][tp]} for x, _ in par],
+                                                     [{**y, "t": y["acierto_por_tipo"][tp]} for _, y in par], "t")
+    reap = {c: {tp: _reap(R[c], tp) for tp in ("vuelve", "nueva")} for c in ("su", "lo")}
+    est = {c: [estabilidad(r) for r in R[c]] for c in ("su", "lo")}
+    frac_est = {c: float(np.mean([e is not None and e["estable"] for e in v])) for c, v in est.items()}
+    c1 = no_inferior(C["vida_su-0.9lo"], 0.0)
+    c2 = bool(C["anticipacion_su-lo"]["ic95"][0] > -M["anticipacion"])
+    c3 = bool(frac_est["su"] >= crit["estabilidad_fraccion_minima"])
+    val = _hecho(f"{prefijo}_validez")
+    valida = bool(val and val["prueba_valida"])
+    sueno = {k: float(np.mean([r[k] for r in su])) for k in
+             ("suenos", "repasos", "pasos_dormido", "fraccion_dormido", "repasos_por_evento", "energia_sueno",
+              "asambleas", "contextos_abiertos")}
+    sueno["energia_sueno_por_paso"] = float(np.mean([r["energia_sueno"] / max(r["vida"], 1) for r in su]))
+    out = {"semillas": [semillas[0], semillas[-1], len(semillas)], "sueno": crit["diseno"]["sueno"],
+           "tabla": tabla(semillas, prefijo, ("su", "lo")), "comparaciones": C, "reaprendizaje_por_tipo": reap,
+           "fraccion_estable": frac_est, "costo_del_sueno": sueno,
+           "criterios": {"1_vida_no_inferior": c1, "2_anticipacion_no_inferior": c2, "3_estabilidad": c3},
+           "prueba_valida": valida,
+           "pasa_al_default": bool(valida and c1 and c2 and c3)}
+    _guardar(f"{prefijo}_veredicto", out)
+    print(json.dumps({k: out[k] for k in ("criterios", "prueba_valida", "pasa_al_default", "fraccion_estable",
+                                          "costo_del_sueno")}, indent=1, default=float))
+    return out
+
+
 def validar_w3(semillas=tuple(range(100, 120))):
     """Etapa 5, tercera prueba: validez de W3 (criterios_etapa5_3.json, mundo_w3). Se prueban los
     candidatos en orden y se fija el primero en que el aprendiz con una tabla por estación (e_ctx)
@@ -1294,6 +1430,12 @@ def main(argv):
         print(json.dumps(r, indent=1))
     elif cmd == "veredicto_lo":
         veredicto_lo()
+    elif cmd == "validar_olvido_su":
+        validar_olvido_su()
+    elif cmd == "calibrar_su":
+        calibrar_su()
+    elif cmd == "veredicto_su":
+        veredicto_su()
     elif cmd == "validar_w3":
         validar_w3()
     elif cmd == "validar_w4":
