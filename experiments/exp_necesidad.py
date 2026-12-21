@@ -40,6 +40,7 @@ RAIZ = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 
 from bioelastic.mundo import Agente, Mundo, config  # noqa: E402
+from bioelastic.mundo.mundo import contenido_segun_flujos  # noqa: E402
 from bioelastic.mundo.agente import indices_sentidos  # noqa: E402
 from bioelastic.mundo.cerebro import CerebroTasas  # noqa: E402
 from bioelastic.mundo.senales import Curiosidad  # noqa: E402
@@ -267,6 +268,20 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
     return f
 
 
+def balance_neto(f: dict) -> float:
+    """Balance neto de un tramo de vida, en energía (README, auditoría del balance): lo que el
+    agente gana con sus apuestas menos lo que paga (gasto de cómputo, actos y basal), las
+    penalidades de las apuestas erradas y el daño. Sin el subsidio de la crianza ni el recorte al
+    techo E_max."""
+    return f["ingreso"] - f["gasto"] - f["penalidad"] - f["dolor"]
+
+
+def balance_total(f: dict) -> float:
+    """Cambio del contenido de energía del agente por su cuenta: el neto menos el recorte al techo
+    y la energía que pasó a las crías (sin el subsidio de la crianza)."""
+    return balance_neto(f) - f["recorte"] - f["reproduccion"]
+
+
 def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False) -> dict:
     """Una vida completa. Devuelve vida, energía, aprendizaje y desempeño en las fuentes."""
     d = d or diseno()
@@ -308,6 +323,7 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
     t0 = time.process_time()
     cambios_t = []
     tipos = []
+    flujos_destete = None
     t = 0
     while t < H and i in m.agentes:
         if t < Nc:
@@ -326,6 +342,8 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
         if m.cambios > n_cambios:
             cambios_t.append(t)
             tipos.append(m.ultimo_cambio)
+        if t == Nc and i in m.agentes:
+            flujos_destete = dict(m.flujos[i])     # fin de la crianza: el libro de energía al destete
         for e in m.eventos[n_ev:]:
             if e[1] == "apuesta" and e[2] == i:
                 _, rol, ok = e[3]
@@ -368,9 +386,24 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
     vivio = t if i not in m.agentes else H
     murio = i not in m.agentes
     causa = m.muertos[-1]["causa"] if murio else ""
+    # libro de energía (README, auditoría del balance). balance_por_paso es el neto: ingreso de las
+    # apuestas menos gasto, penalidades de las apuestas erradas y daño, sin subsidio ni recorte.
+    # Antes de la auditoría era (ingreso - gasto) / vida, sin la penalidad de W4 ni el daño: queda
+    # como balance_sin_penalidad_por_paso
+    F = dict(m.flujos[i])
+    F_post = None if flujos_destete is None else {k: F[k] - flujos_destete[k] for k in F}
+    post = vivio - Nc
     out = {"cond": cond, "semilla": semilla, "vida": vivio, "murio": murio, "causa": causa,
            "energia_total": gasto, "racion": racion, "ingreso_apuestas": ingreso,
-           "balance_por_paso": (ingreso - gasto) / max(vivio, 1),
+           "balance_def": "neto",
+           "balance_por_paso": balance_neto(F) / max(vivio, 1),
+           "balance_sin_penalidad_por_paso": (ingreso - gasto) / max(vivio, 1),
+           "balance_total_por_paso": balance_total(F) / max(vivio, 1),
+           "balance_destete_por_paso": balance_total(F_post) / post if F_post and post > 0 else None,
+           "balance_neto_destete_por_paso": balance_neto(F_post) / post if F_post and post > 0 else None,
+           "pasos_destete": max(post, 0) if F_post else 0,
+           "flujos": F, "flujos_destete": flujos_destete,
+           "contenido_final": contenido_segun_flujos(F) + F["muerte"],
            "spikes": spikes, "sinapsis": sinapsis,
            "pred_real_acierto": n_pred_ok / max(n_pred, 1), "pred_real_n": n_pred,
            "pred_real_acierto_ultimo_tercio": float(np.mean([o for (tt, o) in pred_serie if tt > 2 * vivio / 3]))
