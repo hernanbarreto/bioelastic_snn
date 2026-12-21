@@ -1,0 +1,277 @@
+{
+ "cond": "lo",
+ "semilla": 532,
+ "vida": 7304,
+ "murio": true,
+ "causa": "energia",
+ "energia_total": 15.40977027999998,
+ "racion": 2.3835891599999974,
+ "ingreso_apuestas": 16.95999999999999,
+ "balance_por_paso": 0.00021224393756845696,
+ "spikes": 5089183,
+ "sinapsis": 9474682,
+ "pred_real_acierto": 0.6173427492199047,
+ "pred_real_n": 6089,
+ "pred_real_acierto_ultimo_tercio": 0.563710499490316,
+ "pred_real_acierto_tercios": [
+  0.5643031784841076,
+  0.7199807877041307,
+  0.563710499490316
+ ],
+ "frac_tiempo_real": 0.8336527929901424,
+ "apuestas": {
+  "real": [
+   326,
+   212
+  ],
+  "falsa": [
+   0,
+   0
+  ],
+  "toxica": [
+   0,
+   0
+  ]
+ },
+ "serie_E_cada_100": [
+  0.479,
+  0.4374,
+  0.5146,
+  0.5234,
+  0.4789,
+  0.5219,
+  0.4519,
+  0.4693,
+  0.5338,
+  0.5903,
+  0.4838,
+  0.5705,
+  0.5807,
+  0.5552,
+  0.6331,
+  0.6662,
+  0.6979,
+  0.654,
+  0.6627,
+  0.6114,
+  0.7048,
+  0.8892,
+  0.9061,
+  0.7878,
+  0.5259,
+  0.6845,
+  0.8309,
+  0.6911,
+  0.6884,
+  0.6855,
+  0.7219,
+  0.7688,
+  0.6709,
+  0.5961,
+  0.43,
+  0.4791,
+  0.5856,
+  0.5749,
+  0.8261,
+  0.7463,
+  0.9225,
+  0.8835,
+  0.6846,
+  0.7133,
+  0.5815,
+  0.7015,
+  0.6443,
+  0.6374,
+  0.2596,
+  0.2113,
+  0.7507,
+  0.6185,
+  0.7045,
+  0.6706,
+  0.579,
+  0.4608,
+  0.4662,
+  0.6068,
+  0.4968,
+  0.5641,
+  0.4254,
+  0.4183,
+  0.2305,
+  0.2469,
+  0.5876,
+  0.553,
+  0.6984,
+  0.6475,
+  0.5546,
+  0.6521,
+  0.5892,
+  0.3214,
+  0.0548
+ ],
+ "serie_actividad": [
+  [
+   1000,
+   352.561,
+   0.0312
+  ],
+  [
+   2000,
+   427.797,
+   0.0469
+  ],
+  [
+   3000,
+   424.188,
+   0.0312
+  ],
+  [
+   4000,
+   418.563,
+   0.0469
+  ],
+  [
+   5000,
+   389.493,
+   0.1094
+  ],
+  [
+   6000,
+   367.873,
+   0.0938
+  ],
+  [
+   7000,
+   354.747,
+   0.1094
+  ]
+ ],
+ "cambios_t": [
+  4,
+  111,
+  2227,
+  3389,
+  4746,
+  5273,
+  6593,
+  6652,
+  6811,
+  6901,
+  7237
+ ],
+ "cambios_tipo": [
+  "nueva",
+  "vuelve",
+  "vuelve",
+  "nueva",
+  "vuelve",
+  "nueva",
+  "nueva",
+  "vuelve",
+  "vuelve",
+  "nueva",
+  "vuelve"
+ ],
+ "acierto_por_tipo": {
+  "inicial": 0.3333333333333333,
+  "vuelve": 0.6532211259431224,
+  "nueva": 0.5708333333333333,
+  "n_inicial": 3,
+  "n_vuelve": 3446,
+  "n_nueva": 2640
+ },
+ "reaprendizaje": [
+  {
+   "t0": 2227,
+   "previo": 0.94,
+   "pasos": 778,
+   "predicciones": 635,
+   "caida": 0.4,
+   "hasta": 3389,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 3389,
+   "previo": 0.985,
+   "pasos": 1028,
+   "predicciones": 885,
+   "caida": 0.335,
+   "hasta": 4746,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 4746,
+   "previo": 0.81,
+   "pasos": 449,
+   "predicciones": 327,
+   "caida": 0.51,
+   "hasta": 5273,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 5273,
+   "previo": 0.845,
+   "pasos": 1269,
+   "predicciones": 1041,
+   "caida": 0.3,
+   "hasta": 6593,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 6593,
+   "previo": 0.715,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 6652,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 6652,
+   "previo": 0.59,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 6811,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 6811,
+   "previo": 0.665,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 6901,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 6901,
+   "previo": 0.68,
+   "pasos": null,
+   "predicciones": null,
+   "caida": 0.405,
+   "hasta": 7237,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 7237,
+   "previo": 0.45,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 7304,
+   "tipo": "vuelve"
+  }
+ ],
+ "cpu_s": 3.222073499000004,
+ "spk_percibir": 2845134.0,
+ "spk_aprender": 2244920.0,
+ "syn_red": 6606684.0,
+ "syn_lectura": 2869580.0,
+ "eventos": 5729,
+ "validos": 6533,
+ "necesidad_media": 0.3405799024306794,
+ "compuerta_media": 0.8709913471595061,
+ "modo_aprender_media": 0.28838206030919944,
+ "energia_aprender": 2.62397056,
+ "energia_aprender_por_paso": 0.0003592511719605696
+}
