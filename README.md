@@ -3798,8 +3798,8 @@ PERM
     patrones que el mundo no produce;
   - los pasos sin percibir ni apostar.
 - **En los bancos, la salida en log-odds cambia qué falla:** aprende la tarea nueva y olvida más las
-  viejas. El sueño, que en 6.13 resolvía el olvido con la salida de H3c, deja de hacerlo con la salida
-  que aprende más rápido.
+  viejas. El sueño sigue protegiendo (sin sueño, el olvido de `h3c_lo` es 0.98), pero menos que con la
+  salida de H3c.
 
 **Decisión, con las reglas fijadas.**
 
