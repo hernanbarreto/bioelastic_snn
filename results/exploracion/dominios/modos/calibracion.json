@@ -21,6 +21,16 @@
   "suave": {
    "eta": 0.03,
    "alfa": 10.0
+  },
+  "van": {
+   "eta": 0.1
+  },
+  "logit": {
+   "eta": 0.1
+  },
+  "vel_logit": {
+   "eta": 0.3,
+   "eps": 0.3
   }
  }
 }

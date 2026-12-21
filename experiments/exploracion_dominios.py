@@ -173,7 +173,7 @@ TAUS_MAX = 64.0
 CONDICIONES_LAPLACE = ("nuevas12", "nuevasL", "vuelven")
 ENTRADAS_LAPLACE = ("base", "retardo5", "laplace4", "retardo17", "laplace16", "tabla",
                     "base_logit", "laplace16_logit")
-GRILLA_LAPLACE = (0.01, 0.03, 0.1, 0.3)
+GRILLA_LAPLACE = (0.003, 0.01, 0.03, 0.1, 0.3)
 N_LAPLACE, C_LAPLACE = 60_000, 3_000
 LARGOS = (8, 10, 12, 14, 16)
 
@@ -433,7 +433,7 @@ GRILLA_MODOS = {"h3c": [{"eta": e} for e in (0.01, 0.03, 0.1, 0.3)],
                 "suave": [{"eta": 0.03, "alfa": a} for a in (0.1, 1.0, 10.0, 100.0)],
                 "van": [{"eta": l} for l in (0.01, 0.03, 0.1, 0.3)],
                 "logit": [{"eta": e} for e in (0.01, 0.03, 0.1, 0.3)],
-                "vel_logit": [{"eta": e, "eps": 0.3} for e in (0.1, 0.3)]}
+                "vel_logit": [{"eta": e, "eps": 0.3} for e in (0.1, 0.3, 1.0)]}
 MODOS = dict(n_tareas=5, por_tarea=10_000, n_test=2_000, lote=10, ocultas=(256, 256))
 PILOTO_MED_MODOS = tuple(range(102, 112))
 
