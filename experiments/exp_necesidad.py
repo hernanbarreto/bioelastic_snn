@@ -25,6 +25,8 @@ Uso (nice y un hilo; caché reanudable por semilla):
     python experiments/exp_necesidad.py potencia              cálculo de semillas (necesidad 2)
     python experiments/exp_necesidad.py validar W1            validez del mundo candidato (pilotos)
     NECESIDAD=lo ... calibrar_lo 0.03,0.1,0.3 | veredicto_lo  salida en log-odds (README 6.12)
+    NECESIDAD=e5f ... auditar_balance | saturacion lo,pc 100-119 | resumen_saturacion
+    NECESIDAD=e5f ... correr lo,lo_siempre 1698-1969 | veredicto_e5f   etapa 4 con log-odds
 """
 from __future__ import annotations
 
@@ -40,6 +42,7 @@ RAIZ = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 
 from bioelastic.mundo import Agente, Mundo, config  # noqa: E402
+from bioelastic.mundo.mundo import contenido_segun_flujos  # noqa: E402
 from bioelastic.mundo.agente import indices_sentidos  # noqa: E402
 from bioelastic.mundo.cerebro import CerebroTasas  # noqa: E402
 from bioelastic.mundo.senales import Curiosidad  # noqa: E402
@@ -68,6 +71,9 @@ CONDICIONES = {"a": ("completa", "deficit"), "b": ("completa", "siempre"), "c": 
                       {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_logodds"}),
                "d_lo": ("reservorio", "alostatica_informacion",
                         {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_logodds"}),
+               # la etapa 4 con la salida en log-odds (README, chequeo de la etapa 4 con la salida en
+               # log-odds): el mismo aprendizaje sin compuerta, que aprende en cada paso
+               "lo_siempre": ("completa", "siempre", {"salida": "logodds", "eta": "eta_logodds"}),
                "e": "lif", "e1": "tabla1",
                # W3 (etapa 5, tercera prueba): el aprendiz mínimo con una tabla por estación, que
                # recuerda las reglas de cada estación (validación del mundo)
@@ -228,13 +234,15 @@ class CuriosidadUnSimbolo(Curiosidad):
 def fabrica(cond: str, semilla: int, d: dict, K: int):
     if cond.startswith("or_"):          # W4: oráculo con acierto controlado
         return "minimo"
-    if cond.startswith("hl_"):          # calibración de la etapa 5: el default con proyección tau
+    if cond in CONDICIONES:
+        spec = CONDICIONES[cond]
+    elif cond.startswith("hl_"):          # calibración de la etapa 5: el default con proyección tau
         spec = ("completa", "alostatica_informacion", {"periodo_critico": "crianza", "proyeccion": float(cond[3:])})
     elif cond.startswith("lo_"):        # salida en log-odds con la tasa del nombre (calibración, W2)
         spec = ("completa", "alostatica_informacion",
                 {"periodo_critico": "crianza", "salida": "logodds", "eta": float(cond[3:])})
     else:
-        spec = CONDICIONES[cond]
+        raise KeyError(cond)
     if spec in ("lif", "tabla1", "tabla_ctx", "tabla_olvida") or cond.startswith("or_"):
         return "minimo"          # el aprendiz mínimo con la tabla del modelo del mundo
     plasticidad, compuerta, *extra = spec
@@ -259,8 +267,25 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
     return f
 
 
-def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False) -> dict:
-    """Una vida completa. Devuelve vida, energía, aprendizaje y desempeño en las fuentes."""
+def balance_neto(f: dict) -> float:
+    """Balance neto de un tramo de vida, en energía (README, auditoría del balance): lo que el
+    agente gana con sus apuestas menos lo que paga (gasto de cómputo, actos y basal), las
+    penalidades de las apuestas erradas y el daño. Sin el subsidio de la crianza ni el recorte al
+    techo E_max."""
+    return f["ingreso"] - f["gasto"] - f["penalidad"] - f["dolor"]
+
+
+def balance_total(f: dict) -> float:
+    """Cambio del contenido de energía del agente por su cuenta: el neto menos el recorte al techo
+    y la energía que pasó a las crías (sin el subsidio de la crianza)."""
+    return balance_neto(f) - f["recorte"] - f["reproduccion"]
+
+
+def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False,
+         observador=None) -> dict:
+    """Una vida completa. Devuelve vida, energía, aprendizaje y desempeño en las fuentes.
+    `observador(t, agente, mundo)`, si se da, se llama al final de cada paso (diagnósticos; no cambia
+    la vida)."""
     d = d or diseno()
     mk = {k: (tuple(v) if isinstance(v, list) else v) for k, v in d["mundo"].items()}
     m = Mundo(config(**mk), semilla=semilla)
@@ -300,6 +325,7 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
     t0 = time.process_time()
     cambios_t = []
     tipos = []
+    flujos_destete = None
     t = 0
     while t < H and i in m.agentes:
         if t < Nc:
@@ -318,6 +344,8 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
         if m.cambios > n_cambios:
             cambios_t.append(t)
             tipos.append(m.ultimo_cambio)
+        if t == Nc and i in m.agentes:
+            flujos_destete = dict(m.flujos[i])     # fin de la crianza: el libro de energía al destete
         for e in m.eventos[n_ev:]:
             if e[1] == "apuesta" and e[2] == i:
                 _, rol, ok = e[3]
@@ -357,12 +385,29 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
                 serie_act.append([t, round(spk_v / n_v, 3), None])
                 spk_v = 0
             n_v = 0
+        if observador is not None:
+            observador(t, ag, m)
     vivio = t if i not in m.agentes else H
     murio = i not in m.agentes
     causa = m.muertos[-1]["causa"] if murio else ""
+    # libro de energía (README, auditoría del balance). balance_por_paso es el neto: ingreso de las
+    # apuestas menos gasto, penalidades de las apuestas erradas y daño, sin subsidio ni recorte.
+    # Hasta 6.12 era (ingreso - gasto) / vida, sin la penalidad de W4 ni el daño: queda como
+    # balance_sin_penalidad_por_paso
+    F = dict(m.flujos[i])
+    F_post = None if flujos_destete is None else {k: F[k] - flujos_destete[k] for k in F}
+    post = vivio - Nc
     out = {"cond": cond, "semilla": semilla, "vida": vivio, "murio": murio, "causa": causa,
            "energia_total": gasto, "racion": racion, "ingreso_apuestas": ingreso,
-           "balance_por_paso": (ingreso - gasto) / max(vivio, 1),
+           "balance_def": "neto",
+           "balance_por_paso": balance_neto(F) / max(vivio, 1),
+           "balance_sin_penalidad_por_paso": (ingreso - gasto) / max(vivio, 1),
+           "balance_total_por_paso": balance_total(F) / max(vivio, 1),
+           "balance_destete_por_paso": balance_total(F_post) / post if F_post and post > 0 else None,
+           "balance_neto_destete_por_paso": balance_neto(F_post) / post if F_post and post > 0 else None,
+           "pasos_destete": max(post, 0) if F_post else 0,
+           "flujos": F, "flujos_destete": flujos_destete,
+           "contenido_final": contenido_segun_flujos(F) + F["muerte"],
            "spikes": spikes, "sinapsis": sinapsis,
            "pred_real_acierto": n_pred_ok / max(n_pred, 1), "pred_real_n": n_pred,
            "pred_real_acierto_ultimo_tercio": float(np.mean([o for (tt, o) in pred_serie if tt > 2 * vivio / 3]))
@@ -899,6 +944,303 @@ def veredicto_lo(prefijo=PREFIJO):
     return out
 
 
+# ------------------------------------------------------------------ auditoría del balance (README)
+def _balance_reconstruido(r: dict, costo_error: float) -> dict:
+    """El balance de una vida guardada antes del libro de energía, reconstruido con lo que guarda el
+    JSON. La penalidad se estima como apuestas erradas x costo_error (una cota superior: el mundo
+    cobra min(costo, E)); el daño de las amenazas no está en el JSON. «neto_E» sale del contenido
+    final: (E_final - E0 - subsidio) / vida, con E_final 0 si murió y la última E guardada si no; ese
+    incluye el daño, el recorte al techo y lo que se pierde al morir."""
+    T = max(r["vida"], 1)
+    n, ok = r["apuestas"]["real"]
+    pen = (n - ok) * costo_error
+    E_f = 0.0 if r["murio"] else r["serie_E_cada_100"][-1]
+    s = r.get("serie_E_cada_100") or []
+    Nc = 4000
+    post = None
+    if len(s) >= Nc // 100 and r["vida"] > Nc:
+        post = (E_f - s[Nc // 100 - 1]) / (r["vida"] - Nc)
+    return {"viejo": r["balance_por_paso"] if r.get("balance_def") != "neto" else r["balance_sin_penalidad_por_paso"],
+            "con_penalidad": (r["ingreso_apuestas"] - r["energia_total"] - pen) / T,
+            "penalidad": pen / T, "neto_E": (E_f - 0.6 - r["racion"]) / T, "destete_E": post,
+            "spk_percibir": r.get("spk_percibir", 0.0) * 1e-6 / T,
+            "aprender": r["energia_aprender_por_paso"], "ingreso": r["ingreso_apuestas"] / T,
+            "_dE": E_f - 0.6 - r["racion"] - (r["ingreso_apuestas"] - r["energia_total"] - pen),
+            "_T": T}
+
+
+AUDITORIA = {   # carpeta, prefijo, semillas, costo de la apuesta errada, condiciones y pares
+    "W2, necesidad 6": ("necesidad_6", "n6", (610, 881), 0.0, ("pc", "b", "c", "d_pc"),
+                        (("pc", "c"), ("pc", "d_pc"), ("pc", "b"))),
+    "W4, 6.10": ("necesidad_e5d", "ne5d", (1154, 1425), 0.04, ("pc", "hl", "d_pc", "c"),
+                 (("pc", "c"), ("pc", "d_pc"), ("hl", "pc"))),
+    "W4, 6.12": ("necesidad_lo", "nlo", (1426, 1697), 0.04, ("lo", "pc", "d_lo", "c"),
+                 (("lo", "pc"), ("lo", "c"), ("lo", "d_lo"))),
+}
+
+
+def auditar_balance(pilotos=("lo", "pc"), semillas_piloto=tuple(range(100, 120))):
+    """README, auditoría del balance. Para cada prueba medida con el balance anterior: la media de
+    las tasas por vida y la tasa global (suma de energía sobre suma de pasos), sin y con la penalidad,
+    el neto que dice el contenido final y la descomposición de las diferencias pareadas. Con las
+    vidas piloto del diagnóstico de saturación (libro exacto), el error de la reconstrucción."""
+    from scipy import stats
+    out = {"pruebas": {}}
+
+    def ic(x):
+        x = np.asarray(x, float)
+        m = float(x.mean())
+        h = float(stats.t.ppf(0.975, len(x) - 1) * x.std(ddof=1) / np.sqrt(len(x)))
+        return {"media": m, "ic95": [m - h, m + h]}
+    for nombre, (car, pref, (a, b), costo, conds, pares) in AUDITORIA.items():
+        car_ = RAIZ / "results" / "mundo" / car
+        R = {c: [_leer(car_, f"{pref}_{c}_s{s_}") for s_ in range(a, b + 1)] for c in conds}
+        if any(r is None for v in R.values() for r in v):
+            continue
+        B = {c: [_balance_reconstruido(r, costo) for r in v] for c, v in R.items()}
+        filas = {}
+        for c, v in B.items():
+            T = np.array([x["_T"] for x in v], float)
+            vivos = np.array([not r["murio"] for r in R[c]])
+            fila = {"n": len(v), "mueren": int((~vivos).sum()), "vida_media": float(T.mean())}
+            for k in ("viejo", "con_penalidad", "penalidad", "neto_E"):
+                x = np.array([y[k] for y in v], float)
+                fila[k] = {"media_por_vida": float(x.mean()), "global": float((x * T).sum() / T.sum())}
+            dd = [y["destete_E"] for y in v if y["destete_E"] is not None]
+            Tp = [y["_T"] - 4000 for y in v if y["destete_E"] is not None]
+            fila["destete_E"] = {"media_por_vida": float(np.mean(dd)) if dd else None,
+                                 "global": float(np.dot(dd, Tp) / np.sum(Tp)) if dd else None, "n": len(dd)}
+            fila["viejo_muertos"] = float(np.mean([y["viejo"] for y, m_ in zip(v, ~vivos) if m_])) if (~vivos).any() else None
+            fila["residuo_por_paso"] = float(np.mean([y["_dE"] / y["_T"] for y in v]))
+            filas[c] = fila
+        comps = {}
+        for x, y in pares:
+            comps[f"{x}-{y}"] = {k: ic([p[k] - q[k] for p, q in zip(B[x], B[y])])
+                                 for k in ("viejo", "con_penalidad", "neto_E", "ingreso", "spk_percibir",
+                                           "aprender", "penalidad")}
+        out["pruebas"][nombre] = {"carpeta": car, "semillas": [a, b], "costo_error_apuesta": costo,
+                                  "condiciones": filas, "comparaciones": comps}
+    # vidas piloto con el libro exacto (diagnóstico de saturación): reconstrucción contra libro
+    P = {c: [_hecho(f"{PREFIJO}_sat_{c}_s{s_}") for s_ in semillas_piloto] for c in pilotos}
+    if all(r is not None for v in P.values() for r in v):
+        ex = {}
+        for c, v in P.items():
+            T = np.array([r["vida"] for r in v], float)
+            F = {k: np.array([r["flujos"][k] for r in v]) for k in v[0]["flujos"]}
+            rec = np.array([_balance_reconstruido(r, 0.04)["con_penalidad"] for r in v])
+            neto = np.array([r["balance_por_paso"] for r in v])
+            dest = [(r["balance_destete_por_paso"], r["pasos_destete"]) for r in v if r["balance_destete_por_paso"] is not None]
+            destn = [(r["balance_neto_destete_por_paso"], r["pasos_destete"]) for r in v if r["balance_neto_destete_por_paso"] is not None]
+            ex[c] = {"n": len(v), "mueren": int(sum(r["murio"] for r in v)), "vida_media": float(T.mean()),
+                     "flujos_por_paso_global": {k: float(F[k].sum() / T.sum()) for k in F},
+                     "balance_sin_penalidad": {"media_por_vida": float(np.mean([r["balance_sin_penalidad_por_paso"] for r in v]))},
+                     "balance_neto": {"media_por_vida": float(neto.mean()), "global": float((neto * T).sum() / T.sum())},
+                     "balance_total": {"media_por_vida": float(np.mean([r["balance_total_por_paso"] for r in v]))},
+                     "balance_total_destete": {"media_por_vida": float(np.mean([x for x, _ in dest])),
+                                               "global": float(sum(x * n for x, n in dest) / sum(n for _, n in dest))},
+                     "balance_neto_destete": {"media_por_vida": float(np.mean([x for x, _ in destn])),
+                                              "global": float(sum(x * n for x, n in destn) / sum(n for _, n in destn))},
+                     "reconstruccion_menos_libro_por_paso": float(np.mean(rec - neto)),
+                     "reconstruccion_menos_libro_max_abs": float(np.max(np.abs(rec - neto)))}
+        out["pilotos_libro_exacto"] = ex
+    _guardar("auditoria_balance", out)
+    return out
+
+
+def diag_saturacion(cond: str, semilla: int, d: dict | None = None) -> dict:
+    """README, saturación de las ocultas (8.1): una vida con el libro de energía y, por ventana de
+    VENTANA_ACTIVIDAD pasos, (1) la norma RMS de la señal que baja a cada oculta en los eventos de
+    aprendizaje, u_l = Y_l d_{l+1}, y la de la salida d_L; (2) entre las ocultas saturadas o apagadas
+    (media de la ventana > 0.95 o < 0.01), la fracción congelada (no cambia de estado, h > 0.5 o
+    h <= 0.5, en toda la ventana), la que conmuta con la entrada (cambia de estado al menos una vez)
+    y la que nunca sale de la banda saturada. No cambia la regla ni la vida."""
+    d = d or diseno()
+    st = {"ventanas": []}
+    acc = {}
+
+    def nuevo(n):
+        return {"suma": np.zeros(n), "mn": np.full(n, np.inf), "mx": np.full(n, -np.inf),
+                "estado0": None, "cambia": np.zeros(n, bool), "n": 0,
+                "rms_u": {}, "rms_d": {}, "rms_dL": [], "clip": {}}
+
+    def instalar(red):
+        orig = red.deltas
+        sizes = red.sizes
+
+        def deltas(e, target, mode=None):
+            dd = orig(e, target, mode)
+            a = acc["v"]
+            a["rms_dL"].append(float(np.sqrt(np.mean(dd[red.L].astype(np.float64) ** 2))))
+            for l in range(red.L - 1, 0, -1):
+                u = red.Y[l].astype(np.float64) @ dd[l + 1].astype(np.float64)
+                a["rms_u"].setdefault(l, []).append(float(np.sqrt(np.mean(u ** 2))))
+                a["rms_d"].setdefault(l, []).append(float(np.sqrt(np.mean(dd[l].astype(np.float64) ** 2))))
+                p = red.pb + red.amp * red.gain * (1 - e[l].astype(np.float64)) * u
+                a["clip"].setdefault(l, []).append(float(np.mean((p <= 0.0) | (p >= 1.0))))
+            return dd
+        red.deltas = deltas
+        acc["sizes"] = sizes
+
+    def obs(t, ag, m):
+        red = ag.red
+        if not isinstance(red, CerebroTasas):
+            return
+        if "v" not in acc:
+            acc["v"] = nuevo(len(red.h))
+            instalar(red.red)
+        a = acc["v"]
+        h = red.h
+        a["suma"] += h
+        np.minimum(a["mn"], h, out=a["mn"])
+        np.maximum(a["mx"], h, out=a["mx"])
+        est = h > 0.5
+        if a["estado0"] is None:
+            a["estado0"] = est.copy()
+        else:
+            a["cambia"] |= est != a["estado0"]
+        a["n"] += 1
+        if t % VENTANA_ACTIVIDAD == 0:
+            hm = a["suma"] / a["n"]
+            alto, bajo = hm > 0.95, hm < 0.01
+            sat = alto | bajo
+            banda = (alto & (a["mn"] > 0.95)) | (bajo & (a["mx"] < 0.01))
+            n1 = acc["sizes"][1]
+            w = {"t": t, "saturadas": float(sat.mean()), "n_saturadas": int(sat.sum()),
+                 "saturadas_capa": [float(sat[:n1].mean()), float(sat[n1:].mean())],
+                 "altas": int(alto.sum()), "bajas": int(bajo.sum()),
+                 "congeladas": int((sat & ~a["cambia"]).sum()), "conmutan": int((sat & a["cambia"]).sum()),
+                 "en_banda": int(banda.sum()),
+                 "no_saturadas_conmutan": float((~sat & a["cambia"]).mean()),
+                 "eventos": len(a["rms_dL"]),
+                 "rms_salida": float(np.mean(a["rms_dL"])) if a["rms_dL"] else None,
+                 "rms_u": {str(l): float(np.mean(v)) for l, v in a["rms_u"].items()},
+                 "rms_d": {str(l): float(np.mean(v)) for l, v in a["rms_d"].items()},
+                 "recorte_p": {str(l): float(np.mean(v)) for l, v in a["clip"].items()}}
+            st["ventanas"].append(w)
+            acc["v"] = nuevo(len(h))
+    r = vida(cond, semilla, d, observador=obs)
+    r["saturacion"] = st
+    return r
+
+
+def resumen_saturacion(conds=("lo", "pc"), semillas=tuple(range(100, 120))):
+    """Resumen del diagnóstico de saturación por condición y por ventana (media entre vidas vivas
+    en esa ventana) y pareado por vida en la última ventana común."""
+    out = {}
+    for c in conds:
+        R = [_hecho(f"{PREFIJO}_sat_{c}_s{s_}") for s_ in semillas]
+        R = [r for r in R if r is not None]
+        por_t = {}
+        for r in R:
+            for w in r["saturacion"]["ventanas"]:
+                por_t.setdefault(w["t"], []).append(w)
+        filas = []
+        for t in sorted(por_t):
+            W = por_t[t]
+            ns = sum(w["n_saturadas"] for w in W)
+            filas.append({"t": t, "vidas": len(W), "saturadas": float(np.mean([w["saturadas"] for w in W])),
+                          "saturadas_capa1": float(np.mean([w["saturadas_capa"][0] for w in W])),
+                          "saturadas_capa2": float(np.mean([w["saturadas_capa"][1] for w in W])),
+                          "fraccion_congeladas": (sum(w["congeladas"] for w in W) / ns) if ns else None,
+                          "fraccion_conmutan": (sum(w["conmutan"] for w in W) / ns) if ns else None,
+                          "fraccion_en_banda": (sum(w["en_banda"] for w in W) / ns) if ns else None,
+                          "fraccion_altas": (sum(w["altas"] for w in W) / ns) if ns else None,
+                          "eventos": float(np.mean([w["eventos"] for w in W])),
+                          "rms_salida": float(np.nanmean([w["rms_salida"] or np.nan for w in W])),
+                          "rms_u_capa2": float(np.nanmean([w["rms_u"].get("2", np.nan) for w in W])),
+                          "rms_u_capa1": float(np.nanmean([w["rms_u"].get("1", np.nan) for w in W])),
+                          "rms_d_capa2": float(np.nanmean([w["rms_d"].get("2", np.nan) for w in W])),
+                          "rms_d_capa1": float(np.nanmean([w["rms_d"].get("1", np.nan) for w in W])),
+                          "recorte_p_capa2": float(np.nanmean([w["recorte_p"].get("2", np.nan) for w in W])),
+                          "recorte_p_capa1": float(np.nanmean([w["recorte_p"].get("1", np.nan) for w in W]))})
+        out[c] = {"n": len(R), "vida_media": float(np.mean([r["vida"] for r in R])) if R else None,
+                  "anticipacion": float(np.mean([r["pred_real_acierto"] for r in R])) if R else None,
+                  "por_ventana": filas}
+    _guardar(f"{PREFIJO}_saturacion_resumen", out)
+    return out
+
+
+# ------------------------------------------------------------------ etapa 4 con la salida en log-odds
+def veredicto_e5f(prefijo=PREFIJO):
+    """Chequeo del criterio 3 de la etapa 4 con la salida en log-odds en W4
+    (criterios_necesidad_e5f.json): lo contra lo_siempre, energía de aprender menor, vida y
+    anticipación no inferiores y estabilidad; balance con la fórmula auditada (descriptivo)."""
+    crit = json.loads(CRITERIOS.read_text())
+    semillas = crit["semillas_medicion"]
+    M = crit["margenes"]
+    E4 = crit["estabilidad"]
+    gp, ct = crit["principal"], crit["control"]
+    R = {c: [_hecho(f"{prefijo}_{c}_s{s_}") for s_ in semillas] for c in (gp, ct)}
+    faltan = {c: sum(r is None for r in v) for c, v in R.items() if any(r is None for r in v)}
+    if faltan:
+        print("faltan vidas:", faltan)
+        return None
+    A, B = R[gp], R[ct]
+    C = {"energia_aprender": comparar(A, B, "energia_aprender_por_paso"),
+         "vida_0.9": comparar(A, B, factor=1 - M["vida"]), "vida": comparar(A, B),
+         "anticipacion": comparar(A, B, "pred_real_acierto"),
+         "balance_neto": comparar(A, B, "balance_por_paso"),
+         "balance_sin_penalidad": comparar(A, B, "balance_sin_penalidad_por_paso"),
+         "balance_total": comparar(A, B, "balance_total_por_paso")}
+    par = [(x, y) for x, y in zip(A, B) if x["balance_destete_por_paso"] is not None
+           and y["balance_destete_por_paso"] is not None]
+    C["balance_destete"] = comparar([x for x, _ in par], [y for _, y in par], "balance_destete_por_paso")
+    for k in range(3):
+        pr = [(x, y) for x, y in zip(A, B) if not (np.isnan(x["pred_real_acierto_tercios"][k])
+                                                   or np.isnan(y["pred_real_acierto_tercios"][k]))]
+        C[f"anticipacion_tercio{k + 1}"] = comparar([{**x, "t": x["pred_real_acierto_tercios"][k]} for x, _ in pr],
+                                                    [{**y, "t": y["pred_real_acierto_tercios"][k]} for _, y in pr], "t")
+    for tp in ("vuelve", "nueva"):
+        pr = [(x, y) for x, y in zip(A, B) if (x.get("acierto_por_tipo") or {}).get(tp) is not None
+              and (y.get("acierto_por_tipo") or {}).get(tp) is not None]
+        if len(pr) > 2:
+            C[f"anticipacion_{tp}"] = comparar([{**x, "t": x["acierto_por_tipo"][tp]} for x, _ in pr],
+                                               [{**y, "t": y["acierto_por_tipo"][tp]} for _, y in pr], "t")
+    est = {c: [estabilidad(r, tuple(E4["banda"]), E4["saturadas_max"]) for r in R[c]] for c in (gp, ct)}
+    frac = {c: float(np.mean([e is not None and e["estable"] for e in v])) for c, v in est.items()}
+    c1 = bool(C["energia_aprender"]["ic95"][1] < 0)
+    c2 = no_inferior(C["vida_0.9"], 0.0)
+    c3 = no_inferior(C["anticipacion"], M["anticipacion"])
+    c4 = bool(frac[gp] >= E4["fraccion_vidas"])
+
+    def glob(L, k, T="vida"):
+        x = [(r[k], r[T] if T == "vida" else r[T]) for r in L if r[k] is not None]
+        return float(sum(a * n for a, n in x) / sum(n for _, n in x))
+    desc = {}
+    for c, L in R.items():
+        desc[c] = {"vida_media": float(np.mean([r["vida"] for r in L])),
+                   "llegan": int(sum(not r["murio"] for r in L)),
+                   "anticipacion": float(np.mean([r["pred_real_acierto"] for r in L])),
+                   "energia_aprender_por_paso": float(np.mean([r["energia_aprender_por_paso"] for r in L])),
+                   "compuerta_media": float(np.mean([r["compuerta_media"] for r in L])),
+                   "necesidad_media": float(np.mean([r["necesidad_media"] for r in L])),
+                   "modo_aprender_media": float(np.mean([r["modo_aprender_media"] for r in L])),
+                   "eventos_por_paso": float(np.mean([r["eventos"] / max(r["vida"], 1) for r in L])),
+                   "spk_percibir_por_paso": float(np.mean([r["spk_percibir"] / max(r["vida"], 1) for r in L])),
+                   "balance_neto": {"media_por_vida": float(np.mean([r["balance_por_paso"] for r in L])),
+                                    "global": glob(L, "balance_por_paso")},
+                   "balance_sin_penalidad_media": float(np.mean([r["balance_sin_penalidad_por_paso"] for r in L])),
+                   "balance_destete": {"media_por_vida": float(np.mean([r["balance_destete_por_paso"] for r in L
+                                                                        if r["balance_destete_por_paso"] is not None])),
+                                       "global": glob(L, "balance_destete_por_paso", "pasos_destete")},
+                   "flujos_por_paso_global": {k: float(sum(r["flujos"][k] for r in L) / sum(r["vida"] for r in L))
+                                              for k in L[0]["flujos"]},
+                   "saturadas_ultima_media": float(np.nanmean([e["saturadas_ultima"] for e in est[c] if e and
+                                                               e["saturadas_ultima"] is not None])),
+                   "fraccion_estable": frac[c]}
+    reap = {c: {tp: _reap(R[c], tp) for tp in ("vuelve", "nueva")} for c in (gp, ct)}
+    out = {"semillas": [semillas[0], semillas[-1], len(semillas)], "tabla": desc, "comparaciones": C,
+           "reaprendizaje_por_tipo": reap,
+           "ahorro_energia_aprender": 1 - desc[gp]["energia_aprender_por_paso"] / desc[ct]["energia_aprender_por_paso"],
+           "criterios": {"1_menos_energia": c1, "2_vida_no_inferior": c2, "3_anticipacion_no_inferior": c3,
+                         "4_estabilidad": c4},
+           "criterio_3_etapa_4_se_sostiene": bool(c1 and c2 and c3 and c4)}
+    _guardar(f"{prefijo}_veredicto", out)
+    print(json.dumps({k: out[k] for k in ("criterios", "criterio_3_etapa_4_se_sostiene", "ahorro_energia_aprender")},
+                     indent=1))
+    return out
+
+
 def validar_w3(semillas=tuple(range(100, 120))):
     """Etapa 5, tercera prueba: validez de W3 (criterios_etapa5_3.json, mundo_w3). Se prueban los
     candidatos en orden y se fija el primero en que el aprendiz con una tabla por estación (e_ctx)
@@ -1294,6 +1636,23 @@ def main(argv):
         print(json.dumps(r, indent=1))
     elif cmd == "veredicto_lo":
         veredicto_lo()
+    elif cmd == "auditar_balance":
+        r = auditar_balance()
+        print(json.dumps(r, indent=1, default=float)[:20000])
+    elif cmd == "saturacion":
+        # saturacion <cond,cond> <semillas>: diagnóstico de saturación con el libro de energía
+        d = diseno()
+        for s_ in _semillas(argv[2]):
+            for c in argv[1].split(","):
+                nombre = f"{PREFIJO}_sat_{c}_s{s_}"
+                if _hecho(nombre) is None:
+                    r = diag_saturacion(c, s_, d)
+                    _guardar(nombre, r)
+                    print(nombre, "vida", r["vida"], "cpu %.0f s" % r["cpu_s"], flush=True)
+    elif cmd == "resumen_saturacion":
+        print(json.dumps(resumen_saturacion(), indent=1))
+    elif cmd == "veredicto_e5f":
+        veredicto_e5f()
     elif cmd == "validar_w3":
         validar_w3()
     elif cmd == "validar_w4":
