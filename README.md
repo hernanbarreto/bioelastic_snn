@@ -55,6 +55,13 @@ y recordar paga. Desde ahí es el mundo de evaluación, y en él la etapa 4 se s
 default ya recuerda las estaciones que vuelven, y la proyección solo agrega costo: vive 2 067 pasos
 menos. W5, con estaciones que vuelven tras ausencias largas, no se pudo validar. La proyección
 queda como candidata de bancos ([6.11](#611-memoria-de-largo-plazo-w5-etapa-5-quinta-prueba)).
+La sexta prueba es un sueño con repaso generativo. Un hipocampo de asambleas hebbianas, sin guardar
+ejemplos, reinstala patrones nuevos de cada clase y contexto; la red duerme cuando la presión de
+sueño, que crece con el error de lo aprendido, supera un umbral. Saca al dividido por clases del
+piso: 75.0 % contra 19.0 % (+56.0 puntos, 10 de 10), 7.1 debajo de ER con casi la misma memoria. En los
+permutados sube a 80.9 % (+33.9) en el de A-GEM y a 78.5 % (+8.2) en el de HLOP. Con la salida en
+log-odds del default, en un diagnóstico posterior, el dividido llega a 79.0 %. Queda como candidata
+para la prueba en el mundo W4 ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)).
 
 La primera generación, `Cortex` con el `Thinker`, queda como vara de comparación
 ([4.5](#45-línea-de-base-cortex-y-thinker)).
@@ -71,11 +78,11 @@ Una etapa empieza solo cuando la anterior cumple su criterio de salida, preinscr
 | 2. Una capa | **Cumplida** | Una capa en spikes supera al reservorio en 10 de 10 semillas: MNIST +3.86, Fashion +2.32, CIFAR gris local +4.15, paridad de 4 bits +0.20 ([6.1.3](#613-etapa-2-una-capa)) |
 | 3. Crédito entre capas | **Cerrada en su forma supervisada** | La retroalimentación directa resolvió el relevo; el colapso de dimensión fue un síntoma; el oráculo y la regla evolutiva no sirvieron. 3 capas quedan 1.94 puntos debajo de 1 capa ([6.1.5](#615-etapa-3-crédito-entre-capas)) |
 | 4. Anticipar por necesidad | **Cumplida** | Necesidad 6, prueba de salida con 272 semillas nuevas: el cerebro en tasas con período crítico igual a la crianza y después la compuerta g3 cumple los 4 criterios de 2.5 contra aprender siempre. Vive más que la red sin plasticidad y que el reservorio con la misma compuerta (+5 553 pasos, IC [4 333, 6 774]), con balance no inferior, la misma vida y anticipación (+0.003, IC [−0.009, 0.014]) con 23 % menos de energía de aprender, y actividad estable en 270 de 272 vidas ([6.2.9](#629-necesidad-6-período-crítico-y-salida-de-la-etapa-4)). Antes: necesidad 1 y 2 en spikes, el banco que eligió tasas, 2t y 3 que confirmaron el cerebro, y 4 y 5, que fallaron la anticipación ([6.2](#62-mundo-digital-y-etapa-4)). Con la salida en log-odds, el default desde 6.12, la etapa 4 se sostiene en W4: vive 14 507 pasos más que la red sin plasticidad y 13 595 más que su reservorio ([6.12](#612-error-de-salida-en-el-dominio-log-odds-prueba-formal)) |
-| 5. Memoria y aprendizaje continuo | **En curso** | La proyección ortogonal hebbiana con necesidad gana en los dos MNIST permutados (+26.2 y +11.3 puntos) y queda como candidata de bancos: en W4, el mundo de evaluación, el default ya recuerda las estaciones, y W5, de memoria de largo plazo, no se pudo validar ([6.11](#611-memoria-de-largo-plazo-w5-etapa-5-quinta-prueba), [6.10](#610-un-mundo-en-el-que-la-inteligencia-paga-w4-etapa-5-cuarta-prueba)) |
+| 5. Memoria y aprendizaje continuo | **En curso** | La proyección ortogonal hebbiana con necesidad gana en los dos MNIST permutados (+26.2 y +11.3 puntos) y queda como candidata de bancos: en W4, el mundo de evaluación, el default ya recuerda las estaciones, y W5, de memoria de largo plazo, no se pudo validar ([6.11](#611-memoria-de-largo-plazo-w5-etapa-5-quinta-prueba), [6.10](#610-un-mundo-en-el-que-la-inteligencia-paga-w4-etapa-5-cuarta-prueba)). El sueño con repaso generativo, sexta prueba, gana en los tres bancos: 75.0 % contra 19.0 % en el dividido por clases, 80.9 % contra 46.9 % en el permutado de A-GEM y 78.5 % contra 70.3 % en el de HLOP; queda como candidato para W4 ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)) |
 | 6. Regulación y acción | Bloqueada | Espera la etapa 5 |
 | 7. Vida autónoma | Bloqueada | Espera la etapa 6. Referencia: el aprendiz mínimo con tabla vive 30 000 de 30 000 pasos |
 | 8. Evolución de la arquitectura | Bloqueada | La regla evolutiva de la etapa 3 no se trasladó a spikes ([6.1.5](#615-etapa-3-crédito-entre-capas)) |
-| Meta transversal: comparación externa | **Ronda 1 medida** | Meta: superar la mejor cifra publicada en bancos públicos de aprendizaje continuo de una pasada. Hoy la red queda al nivel de SGD sin protección: 46.9 % en MNIST permutado de A-GEM (mejor publicada 93.5 %), 70.3 % en el de HLOP (95.15 %) y 19.0 % en MNIST dividido de MIR (87.6 %) ([9.1](#91-comparación-externa)) |
+| Meta transversal: comparación externa | **Ronda 1 medida** | Meta: superar la mejor cifra publicada en bancos públicos de aprendizaje continuo de una pasada. La red por defecto queda al nivel de SGD sin protección: 46.9 % en MNIST permutado de A-GEM (mejor publicada 93.5 %), 70.3 % en el de HLOP (95.15 %) y 19.0 % en MNIST dividido de MIR (87.6 %). Con el sueño con repaso generativo, candidato: 80.9 %, 78.5 % y 75.0 % ([9.1](#91-comparación-externa)) |
 
 ### Lo que sigue
 
@@ -83,24 +90,30 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
 
 1. **Etapa 5, siguiente pieza.** La proyección ortogonal hebbiana cerró su ciclo de pruebas en el
    mundo y queda como candidata de bancos ([6.11](#611-memoria-de-largo-plazo-w5-etapa-5-quinta-prueba)). W4 sigue como mundo de evaluación
-   ([6.10](#610-un-mundo-en-el-que-la-inteligencia-paga-w4-etapa-5-cuarta-prueba)). Quedan dos frentes de la etapa 5: el sueño con repaso, para el dividido por clases, y
-   marcado y captura, calibrada con la secuencia completa (código en bff7a9f).
-2. **Profundidad sin etiquetas.** La etapa 3 dejó abierta la pregunta de si la profundidad paga.
+   ([6.10](#610-un-mundo-en-el-que-la-inteligencia-paga-w4-etapa-5-cuarta-prueba)). El sueño con repaso generativo gana en los tres bancos
+   ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)) y sigue su prueba en W4, contra el default con la salida en log-odds. Marcado
+   y captura sigue como candidata a retomar, calibrada con la secuencia completa (código en bff7a9f).
+2. **Sueño con la salida del default.** Con la salida de H3c, la última tarea del dividido termina en
+   23.1 %; con la salida en log-odds, en 92.8 %, y el acierto final sube a 79.0 % (diagnóstico
+   posterior). Preinscribir esa versión en los tres bancos antes de la prueba en W4.
+3. **Profundidad sin etiquetas.** La etapa 3 dejó abierta la pregunta de si la profundidad paga.
    En el mundo: dos capas ocultas contra una con el mismo número de neuronas.
-3. **Distancia con el techo.** Con la salida en log-odds
+4. **Distancia con el techo.** Con la salida en log-odds
    ([6.12](#612-error-de-salida-en-el-dominio-log-odds-prueba-formal)), el cerebro vuelve al 90 % de
    su acierto previo tras un cambio de reglas de W2 en una mediana de 881 pasos, contra 2 503 antes
    y 321 de la tabla, y anticipa 0.86 contra 0.98 de la tabla. Lo que queda de la distancia: capacidad
    y velocidad. Pasos propuestos en la exploración de
    [8.5](#85-líneas-exploratorias-cambios-de-dominio): la velocidad por modo y la capa rala fija.
    El costo de la salida en log-odds, más olvido en los bancos, queda sin medir en el mundo.
-4. **Olvido y velocidad, medidos contra el estado del arte.** En la comparación externa
+5. **Olvido y velocidad, medidos contra el estado del arte.** En la comparación externa
    ([9.1](#91-comparación-externa)), la red queda al nivel de SGD sin protección en tres bancos
    públicos de una pasada, 20 a 40 puntos debajo de EWC y SI y 25 debajo de HLOP. La brecha
    mayor es el olvido. La consolidación local de tipo SI ([6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)) cerró 18.5 puntos en el
    permutado de A-GEM y ninguno en el de HLOP. La proyección ortogonal hebbiana ([6.8](#68-proyección-ortogonal-hebbiana-etapa-5-segunda-prueba)) cerró 27.3 y
-   11.7: en el de HLOP, lo que queda hasta HLOP (13.2 puntos) es casi todo aprender en una pasada. Después viene la velocidad en una pasada: en el
-   permutado de A-GEM, el retorno al valor consolidado también subió el acierto en línea 8.8 puntos.
+   11.7: en el de HLOP, lo que queda hasta HLOP (13.2 puntos) es casi todo aprender en una pasada. El sueño con repaso
+   generativo ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)) deja el olvido casi en cero en el permutado de A-GEM (BWT −0.8
+   puntos). Lo que queda es la velocidad en una pasada: justo después de cada tarea, 81.6 % contra
+   96.3 % de SGD.
 
 Todo lo que figura abajo está medido con los scripts de `experiments/`, y los archivos de cada
 corrida están en `results/`. El documento separa lo **medido** de lo que sigue siendo
@@ -476,6 +489,52 @@ Medible es el acceso, no la experiencia subjetiva.
   Puede ser repasar sin entrada que compita, aplicar otra regla —escalado selectivo, generación,
   desaprendizaje— o respetar el orden de las fases.
 - **El insight necesita conocimiento implícito previo** ([Verleger et al. 2013](https://doi.org/10.2478/v10053-008-0143-8): el sueño profundo actúa sobre quienes ya habían adquirido la regularidad de forma implícita).
+
+**Repaso contra el olvido entre clases** (metadato: 2026-12-20). Relevamiento para la sexta prueba
+de la etapa 5 ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)).
+
+- **Biología del repaso.**
+  - En el sueño de ondas lentas, las secuencias de disparo de la vigilia se repiten en la corteza
+    visual y en el hipocampo, coordinadas para reflejar la misma experiencia
+    ([Ji y Wilson 2007](https://doi.org/10.1038/nn1825)).
+  - Reforzar con estimulación la coordinación entre ondas agudas con ripples, ondas delta y husos
+    reorganiza la corteza prefrontal y mejora la memoria. Es la primera evidencia causal del diálogo
+    entre hipocampo y corteza ([Maingret et al. 2016](https://pubmed.ncbi.nlm.nih.gov/27182818/)).
+  - La reactivación repetida en el sueño de ondas lentas transforma e integra de a poco las
+    representaciones en la neocorteza, dentro de una rebaja sináptica global
+    ([Klinzing, Niethard y Born 2019](https://www.nature.com/articles/s41593-019-0467-3)).
+  - Sistemas complementarios: el hipocampo aprende rápido, y su reinstalación intercala lo nuevo con
+    lo viejo para integrarlo en la corteza, que aprende despacio
+    ([McClelland, McNaughton y O'Reilly 1995](https://pubmed.ncbi.nlm.nih.gov/7624455/)). El hipocampo
+    guarda un índice que reinstala el patrón cortical, no el patrón
+    ([Teyler y DiScenna 1986](https://neomed.omeka.net/items/show/7313)).
+  - El repaso no es una copia. Incluye trayectorias nunca recorridas y repite más las poco vividas
+    ([Gupta et al. 2010](https://pmc.ncbi.nlm.nih.gov/articles/PMC4460981)). En humanos, lo peor
+    aprendido se repasa más ([Schapiro et al. 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC6156217)).
+  - Ante un ambiente nuevo, el hipocampo forma un código independiente, el remapeo global
+    ([Leutgeb et al. 2005](https://doi.org/10.1126/science.1114037)).
+- **Modelos y cifras.** En MNIST dividido por clases, 5 tareas de 2 dígitos y cabeza única:
+
+| Modelo | Qué es biológico | Qué no | Qué guarda | Costo | Cifra |
+|---|---|---|---|---|---|
+| Seudorrepaso ([Robins 1995](https://typeset.io/pdf/catastrophic-forgetting-rehearsal-and-pseudorehearsal-4e9ku43sdc.pdf)) | Repasar sin el original | Entradas al azar etiquetadas por la propia red | Nada | Un paso por seudoítem | Sin cifra en este banco |
+| Repaso generativo profundo, DGR ([Shin et al. 2017](https://arxiv.org/abs/1705.08690)) | El hipocampo como modelo generativo | Generador y resolvedor por retropropagación | El generador | Entrenar un segundo modelo | — |
+| FearNet ([Kemker y Kanan 2018](https://arxiv.org/abs/1711.10563)) | Hipocampo, corteza prefrontal y amígdala; fase de sueño | Retropropagación | Media y covarianza por clase en el espacio latente | Muestrea gaussianas y decodifica | Probado en CIFAR-100, CUB-200 y AudioSet |
+| Repaso inspirado en el cerebro, BI-R ([van de Ven, Siegelmann y Tolias 2020](https://doi.org/10.1038/s41467-020-17866-2)) | Repaso por la retroalimentación, repaso condicionado, compuerta de contexto, repaso interno | Destilación; VAE por retropropagación | El modelo; ningún dato | 2 000 iteraciones por tarea | 94.41 % con varias pasadas ([van de Ven, Tuytelaars y Tolias 2022](https://doi.org/10.1038/s42256-022-00568-3)) |
+| Sueño con repaso no supervisado, SRC ([Tadros et al. 2022](https://doi.org/10.1038/s41467-022-34938-7)) | Plasticidad hebbiana local sobre actividad espontánea, sin entradas de memorias concretas | Umbrales elegidos por un algoritmo genético; red con retropropagación en vigilia | La media de la entrada | 10 épocas por tarea, 2×1200 | 48.47 % solo, contra 19.49 % sin sueño; 86.47 % con 0.75 % de los datos viejos guardados |
+| GEN y GEN-MIR ([Aljundi et al. 2019](https://arxiv.org/abs/1908.04742)) | — | VAE por retropropagación | El generador | Una pasada | 79.3 y 82.1 % |
+| ER y ER-MIR ([Aljundi et al. 2019](https://arxiv.org/abs/1908.04742)) | — | Ejemplos crudos | 50 imágenes por clase | Una pasada; 10 repasos por lote de 10 | 82.1 y 87.6 % |
+
+- **Lectura.** En una pasada, lo que sale del piso de 19 % guarda ejemplos o entrena un generador
+  con retropropagación; ningún generador publicado aprende con reglas locales. Del lado biológico,
+  el hipocampo guarda índices y reinstala patrones que no son copias, condicionados por lo que se
+  necesita: el contexto y la debilidad del recuerdo.
+- **Elección.** Hipocampo generativo con reglas hebbianas. Cada asamblea, por clase enseñada y por
+  contexto, aprende la media y las direcciones principales de su entrada, y reinstala en la capa
+  sensorial patrones nuevos de la misma distribución. El repaso tiene tres rasgos biológicos: lo
+  condiciona la clase, lo prioriza la debilidad y lo gobierna una presión de sueño que crece con
+  el error de lo aprendido. Si no fuera competitivo, el control con 50 ejemplos crudos por clase,
+  el presupuesto de ER, mide cuánto cuesta no guardar ejemplos.
 
 ### 3.8 Consolidación contra la interferencia
 
@@ -2244,6 +2303,9 @@ base se borra. Criterios en `experiments/sueno_criterios.json`; validación, par
   `bioelastic/sueno.py` como funciones independientes. El requisito está en `sueno.faltantes` y
   `sueno.aprende_por_correlacion`, con su test.
 
+El sueño de la red en tasas, con repaso generativo y presión de sueño, está en
+[6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba).
+
 ### 6.4 Lenguaje de implementación: banco de C, C++ y Rust
 
 Objetivo: elegir un lenguaje compilado por el mejor equilibrio entre energía y velocidad, contando
@@ -3484,6 +3546,170 @@ mecánica de la herencia con una semilla en la que la población se reproduce: c
 la semilla 0 se extingue antes de reproducirse, y el test pasó a la semilla 1. En esa configuración
 chica, de la semilla 0 a la 7, los nacimientos son 79 con la salida en log-odds y 71 con la de H3c.
 
+### 6.13 Sueño con repaso generativo: etapa 5, sexta prueba
+
+Sexta prueba de la etapa 5. En MNIST dividido por clases, todo método sin repaso queda entre 15.6 y
+19.3 % ([9.1](#91-comparación-externa)), y la proyección no captura en ese banco. El relevamiento y
+la elección están en [3.7](#37-sueño-y-reorganización). Criterios en
+`results/externo/criterios_etapa5_sueno_1.json` (registrada ahí como cuarta prueba), fijados antes de calibrar y de medir (4aca20a), con
+una enmienda antes de medir la combinación en los permutados (876df11). Hiperparámetros en
+`results/externo/hiperparametros_etapa5_sueno_1.json` (cfb81a7) y resumen en
+`results/externo/resumen_etapa5_sueno_1.json`. Código en `bioelastic/dendritas/repaso.py`, la red
+del banco (`experiments/exp_externo.py`, `h3c_sueno`) y `tests/test_repaso.py`.
+
+**Mecanismo.**
+
+- **Hipocampo generativo.** Una asamblea por clase enseñada y por contexto. La clase es la del apical
+  de salida que recibe la enseñanza. Cada asamblea aprende en vigilia, con reglas locales:
+  - la media de su entrada, con tasa 1 / min(n, 1 000);
+  - 12 neuronas de factores con la regla de CCIPCA ([Weng, Zhang y Hwang 2003](https://doi.org/10.1109/TPAMI.2003.1217609)):
+    Hebb con olvido, y una inhibición lateral que le resta a la entrada lo que cada neurona ya
+    explica. La dirección de cada neurona tiende a una componente principal y el tamaño de su
+    sinapsis, a la varianza de esa componente.
+  - No guarda ninguna entrada (test).
+- **Reinstalación.** Generar es poner en la capa sensorial x = clip(μ + Σᵢ zᵢ √λᵢ eᵢ, 0, 1), con
+  z ~ N(0, 1): un patrón nuevo de la distribución de la clase, no una copia.
+- **Contexto.** Cada muestra con asamblea madura da su distancia normalizada |x − μ|² / D, que vale 1
+  en promedio si el mundo no cambió. Si su media rápida (100 muestras) supera 1.5, se abre un
+  contexto: las asambleas nuevas se forman aparte y las viejas quedan fijas, como el remapeo global.
+- **Presión de sueño.** Suma el error de anticipación de cada muestra aprendida, el mismo del
+  detector de g3. Con 10 clases, ese error no baja de 0.3: la presión crece con el tiempo despierto
+  y más con la sorpresa. Al superar el umbral Θ, la red duerme y repasa r P muestras generadas, con
+  la clase de la asamblea como enseñanza del apical de salida y la misma plasticidad H3c. Cada
+  repaso disipa 1 / r de presión. Dormida, la red no tiene entrada sensorial ni detector de
+  sorpresa, y no aprenden ni el hipocampo ni el circuito lateral.
+- **Prioridad por debilidad.** La asamblea que se repasa se elige con probabilidad proporcional a su
+  debilidad + 0.05. La debilidad es la media móvil del error de la corteza sobre sus repasos.
+- **Equivalencia.** Sin sueños, la red es `h3c` bit a bit (test).
+
+**Desarrollo** (semillas piloto 102 a 107, descriptivo; fijó la forma del mecanismo antes de la
+preinscripción; acierto final medio en `smnist_mir`):
+
+- **Factores.** Con 3 semillas, Θ 10 y r 16, sin prioridad: 12 factores 0.758, solo la media 0.761
+  y 49 factores 0.744. Con prioridad, 12 factores 0.848 y solo la media 0.705.
+- **Prioridad por debilidad.** De 0.758 a 0.848 con 3 semillas; 0.816 con 6.
+- **Descartados:**
+  - plasticidad de sueño solo en las salidas ya enseñadas: 0.738;
+  - presión con la sorpresa por encima del piso del error: 0.739 con r 16 y 0.780 con r 32, con
+    5.3 y 9.3 repasos por muestra, contra 0.816 con 8.0.
+- **Saturación de H3c.** En el control con ejemplos crudos y r 4, en una semilla una salida queda en
+  e ≈ 1 para toda entrada y el acierto cae a 0.10. Con e cerca de 1, la ganancia apical
+  h = gain (1 − e) se anula, y la enseñanza no puede bajar esa salida. Es la saturación que resuelve
+  la salida en log-odds ([3.9](#39-error-de-salida-en-el-dominio-log-odds)).
+
+**Calibración** (semillas piloto 110 a 119, solo `smnist_mir`; acierto final medio y repasos por
+muestra de vigilia):
+
+| Θ | r 4 | r 8 | r 16 |
+|---|---|---|---|
+| 3 | 0.702 (2.4) | 0.700 (4.5) | 0.707 (8.9) |
+| 10 | 0.712 (2.3) | 0.683 (4.4) | 0.759 (8.2) |
+| 30 | 0.660 (2.1) | 0.748 (4.2) | **0.760** (8.2) |
+
+Θ 30 y r 16 empatan con Θ 10 y r 16 dentro de 0.005, y ganan por menos repasos. Los permutados usan
+los mismos valores.
+
+**Medición en `smnist_mir`** (semillas 0 a 9; IC 95 %; diferencias pareadas contra `h3c`):
+
+| Aprendiz | A, % | Diferencia, puntos | Gana | Olvido F | A justo después, % | En línea, % | Acierto final por tarea, % | Memoria |
+|---|---|---|---|---|---|---|---|---|
+| **`h3c_sueno`** | **75.0** [71.3, 78.6] | **+56.0** [52.2, 59.8] | 10 de 10 | 0.08 | 81.1 | 70.2 | 97.6, 86.1, 82.3, 85.6, 23.1 | 101 930 valores (10 asambleas) |
+| `h3c` | 19.0 [18.1, 19.9] | — | — | 0.96 | 95.9 | 81.9 | 1.4, 0.2, 2.0, 2.4, 88.8 | — |
+| `h3c_er`: el mismo sueño con 50 ejemplos crudos por clase | 72.1 [62.9, 81.4] | +53.2 | 10 de 10 | 0.18 | 86.6 | 71.6 | 92.3, 78.1, 65.6, 73.2, 51.3 | 392 000 valores |
+| `h3c_sueno_hlopn`: con la proyección | 77.3 [71.9, 82.6] | +58.3 | 10 de 10 | 0.07 | 82.8 | 70.7 | 97.3, 84.9, 82.6, 85.4, 36.1 | 101 930 valores y los laterales |
+
+- **Criterio principal: se cumple.** +56.0 puntos, IC [52.2, 59.8], 10 de 10. La semilla más baja da
+  63.9 %.
+- **Costo** (medias de las 10 semillas):
+  - 8.3 repasos por muestra de vigilia, en 77 sueños por corrida;
+  - CPU 7.1 s contra 2.1 s;
+  - 7 045 spikes esperados por inferencia contra 5 253;
+  - memoria: 10 asambleas de 13 vectores de 784 valores, más una distancia. Son 407 720 bytes en
+    float32 (la implementación usa float64), contra 392 000 bytes de las 500 imágenes de 1 byte de
+    ER.
+- **Distancia** (puntos de A):
+  - con la misma memoria: −7.1 debajo de ER (82.1 %), −12.6 debajo de ER-MIR (87.6 %) y −11.3 debajo
+    de GEM (86.3 %);
+  - sin ejemplos: −4.3 debajo de GEN (79.3 %) y −7.1 debajo de GEN-MIR (82.1 %);
+  - techos de una pasada: −11.8 debajo del iid online publicado (86.8 %) y −6.2 debajo de `h3c` con
+    la corriente barajada (81.2 %).
+- **No guardar ejemplos no es el límite.** Con el mismo sueño, 50 ejemplos crudos por clase dan
+  72.1 %: sueño − ejemplos +2.8 puntos, IC [−7.7, 13.4], 5 de 10. Una semilla con ejemplos cae a
+  39.4 %.
+- **Combinación con la proyección.** En 8 semillas no hay capturas y el resultado es el del sueño
+  solo. En las 2 con una captura, sube 9.9 y 13.3 puntos: sueño con proyección − sueño +2.3,
+  IC [−1.2, 5.9].
+
+**Control de daño en los permutados** (semillas 0 a 9, los mismos Θ y r; diferencias pareadas
+contra `h3c`):
+
+| Banco | A de `h3c_sueno`, % | A de `h3c`, % | Diferencia, puntos | Gana | Olvido F | BWT, puntos | A justo después, % | En línea, % | Contextos abiertos | Repasos por muestra | CPU por corrida |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `pmnist_agem` | **80.9** [78.9, 82.8] | 46.9 | **+33.9** [30.8, 37.1] | 10 de 10 | 0.04 contra 0.37 | −0.8 contra −37.0 | 81.6 contra 81.8 | 70.9 contra 68.1 | 16, uno por cambio, en todas | 8.3 | 1 125 s contra 87 s |
+| `pmnist_hlop` | **78.5** [76.7, 80.2] | 70.3 | **+8.2** [5.7, 10.7] | 9 de 10 | 0.02 contra 0.17 | +1.1 contra −17.5 | 77.5 contra 86.0 | 67.0 contra 70.6 | 9, uno por cambio, en todas | 9.2 | 698 s contra 66 s |
+
+- **Control de daño: se cumple, y los permutados suben.** El límite inferior del IC es +30.8 puntos
+  en `pmnist_agem` y +5.7 en `pmnist_hlop`, contra el margen de −2. En los dos, el olvido queda casi
+  en cero (BWT −0.8 y +1.1 puntos).
+- **El hipocampo separa los contextos sin aviso.** En todas las corridas abre un contexto por cambio
+  de permutación y ninguno de más: 16 en `pmnist_agem` y 9 en `pmnist_hlop`. Cada contexto suma 10
+  asambleas: 170 al final de `pmnist_agem`, 1 732 810 valores guardados. A-GEM y GEM guardan 250
+  ejemplos por tarea en MNIST, según el orden de los bancos en el texto
+  ([Chaudhry et al. 2019](https://arxiv.org/abs/1812.00420)): 4 250 en 17 tareas, 3 332 000 valores.
+- **Distancia en `pmnist_agem`** (puntos de A): +12.6 sobre el EWC publicado (68.3 %), +11.3 sobre MAS
+  (69.6 %), −4.8 debajo de RWALK (85.7 %), −8.2 debajo de A-GEM (89.1 %) y −8.6 debajo de GEM
+  (89.5 %). Contra la proyección con necesidad, +7.7 [5.3, 10.2], 10 de 10. Contra EWC y SI locales,
+  con gradiente y fronteras de tarea, −3.7 [−6.4, −1.0] y −6.4 [−8.5, −4.3].
+- **Distancia en `pmnist_hlop`**: −16.7 debajo de HLOP (95.15 %), −13.0 debajo del EWC publicado
+  (91.45 %) y +7.8 sobre el Baseline publicado (70.61 %). Contra la proyección con necesidad, −3.1
+  [−4.8, −1.5], 0 de 10.
+
+- **Combinación en los permutados** (enmienda 1: semillas 0 a 2; descriptiva). En `pmnist_agem`,
+  77.0 %: −3.7 puntos contra el sueño solo en las mismas semillas (3 de 3 debajo) y +6.8 contra la
+  proyección. En `pmnist_hlop`, 78.2 %: −2.0 contra el sueño solo y −3.3 contra la proyección. La
+  combinación no supera a la mejor de las dos en ningún banco permutado. La CPU sube a 1 741 y 1 032 s por corrida.
+
+**Diagnóstico posterior con la salida en log-odds** (no preinscrito; `h3c_lo_sueno`, semillas 0 a
+9, `smnist_mir`). Desde [6.12](#612-error-de-salida-en-el-dominio-log-odds-prueba-formal), el default aprende la salida con d = t − e. El mismo sueño, con esa
+salida y su tasa (0.1), da 79.0 % [73.8, 84.3], contra 18.8 % de `h3c_lo` (+60.2 [55.3, 65.1], 10
+de 10) y 75.0 % del sueño con la salida de H3c (+4.1 [−3.2, 11.4], 6 de 10). La última tarea pasa de
+23.1 a 92.8 %, y el acierto justo después de aprender, de 81.1 a 95.2 %. Las tareas viejas retienen
+menos: olvido 0.20 contra 0.08. Hacen falta 6.2 repasos por muestra, contra 8.3. Queda 3.1 puntos
+debajo de ER y de GEN-MIR y 0.3 debajo de GEN.
+
+**Lectura.**
+
+- **El olvido entre clases queda casi resuelto.** F baja de 0.96 a 0.08, y las cuatro primeras tareas
+  terminan entre 82 y 98 %.
+- **Lo que falta es aprender la última tarea.** Termina en 23.1 %. El repaso de las 8 clases viejas,
+  con prioridad por debilidad, compite con la clase nueva: el acierto justo después de aprender baja
+  de 95.9 a 81.1 % y el acierto en línea, de 81.9 a 70.2 %. La evaluación llega antes de que el sueño
+  equilibre la tarea más reciente. Con la salida en log-odds, la última tarea llega a 92.8 %: buena
+  parte de la pérdida era la saturación de la salida de H3c.
+- **En los permutados, lo que queda es aprender dentro de cada tarea.** Con el olvido casi en cero, el
+  acierto final queda cerca del de justo después de aprender (80.9 contra 81.6 % y 78.5 contra
+  77.5 %). En `pmnist_hlop` el repaso de los contextos viejos le quita 8.5 puntos a lo que se aprende
+  de la tarea nueva. La proyección rinde más ahí (81.6 %) y aprende más dentro de cada tarea (85.2 %
+  justo después). En `pmnist_agem`, con 17 tareas, el sueño la supera.
+- **El hipocampo generativo es la pieza nueva que gana en los tres bancos.** Es la primera de la etapa
+  5 que saca al dividido por clases del piso, y lo hace sin guardar ejemplos, con reglas locales y sin
+  aviso de cambio de tarea.
+- **Costo.** El sueño multiplica la CPU por 3 en el dividido y por 10 a 13 en los permutados: 8 a 9
+  repasos por muestra de vigilia. La memoria crece con los contextos: 10 asambleas por contexto.
+
+**Decisión, con la regla fijada.** Se cumplen el criterio principal y el control de daño. El sueño
+con repaso generativo queda en el código como candidato fuera del default (`RedTasas(sueno=None)` por
+defecto), con sus tests, para la prueba en el mundo W4 cuando exista.
+
+**Paso siguiente propuesto.**
+
+- Medir el sueño en W4, el mundo de evaluación ([6.10](#610-un-mundo-en-el-que-la-inteligencia-paga-w4-etapa-5-cuarta-prueba)), contra el default con la
+  salida en log-odds ([6.12](#612-error-de-salida-en-el-dominio-log-odds-prueba-formal)). La conexión con `CerebroTasas` y lo que el sueño cuesta en el mundo,
+  pasos sin actuar y energía de los repasos, se fijan con esa prueba.
+- Preinscribir el sueño con la salida en log-odds del default en los tres bancos: en el diagnóstico
+  posterior aprende la tarea reciente y retiene menos las viejas.
+- Bajar el costo: el repaso por muestra que hace falta cuando el error es bajo.
+
 ## 7. Registro de resultados negativos
 
 Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de la medición; las
@@ -3494,6 +3720,7 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 | 2026-12-21 | Cerebro, salida en log-odds | La salida que pasó al default en W4, medida en los tres bancos externos de la comparación 1 contra h3c, semillas 0 a 9 ([6.12](#612-error-de-salida-en-el-dominio-log-odds-prueba-formal)) | El acierto final no sube en ningún banco: +0.1 (IC [−4.3, 4.4]) en `pmnist_agem`, −13.5 (IC [−17.8, −9.2]) en `pmnist_hlop` y −0.2 en `smnist_mir`. El olvido sube 11.3 y 16.0 puntos en los permutados | Aprende más rápido sin protección, y olvida más. La pérdida de `pmnist_hlop` es de la tasa 0.1 que eligió el desempate de una calibración de 3 tareas: con la tasa 0.03 de h3c, el acierto final empata (−0.3, IC [−1.5, 1.0]). No impidió el paso al default (regla 6 de 2.5) |
 | 2026-12-21 | Etapa 5 | Quinta prueba: W5, memoria de largo plazo (W4 con 6 estaciones-lugar que vuelven tras unos 5 000 pasos), validado antes de medir la proyección, con un ajuste preinscrito (10 estaciones) | W5 no pasa la validación ni con el ajuste. El default vive 5 274 y 4 957 pasos; solo 17 de 60 vidas, y después ninguna, ven volver una estación. La tabla que recuerda no vive más que la que olvida (−734, IC [−3 413, 1 945]; −2 499, IC [−4 644, −354]). Por el límite preinscrito, no se construye otro mundo; la proyección queda como candidata de bancos | Con muchas estaciones-lugar el agente muere aprendiendo estaciones nuevas y buscando la fuente que paga, antes de que vuelva la primera. Las reglas se reaprenden en cientos de pasos, así que olvidarlas cuesta poco. Los ajustes preinscritos alargaban las ausencias, que no era el problema |
 | 2026-12-21 | Etapa 5 | Cuarta prueba: la proyección ortogonal hebbiana con necesidad en W4, un mundo validado en el que la inteligencia paga (dosis y respuesta, y memoria con el control de la tabla), 272 semillas (1154 a 1425) contra el default | No cumple la no inferioridad de la vida: hl − 0.9 pc −1 005 (IC [−1 846, −164]); vive 2 067 pasos menos y anticipa igual (−0.008, IC [−0.021, 0.006]). La etapa 4 se sostiene en W4. No pasa al default. El borrado preinscrito no se aplicó (regla 6 de 2.5): queda como candidata fuera del default | El default ya recuerda las estaciones: cuando una vuelve, cae de 0.71 a 0.66 y se recupera en 315 pasos, contra 1 112 con reglas nuevas. En W4 no hay olvido que proteger, y la proyección agrega 28 % de energía de aprender. El control de validez (una tabla que se reescribe) no representaba el olvido del cerebro |
+| 2026-12-20 | Etapa 5 | Desarrollo de la sexta prueba, sueño con repaso generativo (semillas piloto 102 a 107, descriptivo): plasticidad de sueño solo en las salidas ya enseñadas; presión con la sorpresa por encima del piso del error de anticipación | Las dos bajan el acierto final en `smnist_mir`: 0.738 y 0.739 a 0.780, contra 0.816 con la forma elegida. No entran al mecanismo preinscrito ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)) | Sin el piso, el mismo r da menos repaso por muestra (5.3 contra 8.0), y con r 32 (9.3) queda igual debajo. La causa de la pérdida con la plasticidad solo en las salidas enseñadas no está aislada |
 | 2026-12-20 | Etapa 5 | Tercera prueba: proyección ortogonal hebbiana con el circuito lateral sujeto a la necesidad, en los bancos y en un mundo con recurrencia (W3: dos estaciones visibles que vuelven con sus reglas), con validación previa del mundo | Gana en los bancos: +26.2 y +11.3 puntos, 10 de 10. W3 no pasa la validación en ninguno de sus tres candidatos, ni con el control original ni con el control de la velocidad y el costo del cerebro (enmienda 2). El cerebro no se mide en W3. El mecanismo no se borra (regla 6 de 2.5): queda como candidato fuera del default, con tests | Recordar sube la anticipación del aprendiz de control 0.08 a 0.14, pero no se convierte con claridad en energía (balance +2.3 a +3.8 × 10⁻⁵ por paso, sin significancia) y la vida varía más que la diferencia. El aprendiz mínimo, además, gasta poco y reaprende rápido: con el control original vive los 30 000 pasos recuerde o no |
 | 2026-12-20 | Etapa 5 | Segunda prueba: proyección ortogonal hebbiana (HLOP sin aviso de tarea; captura por error inesperado y novedad sensorial) en la red del proyecto; τ calibrado con la secuencia completa en las piloto; bancos con 10 semillas y, por haber ganado, mundo con 272 semillas nuevas (882 a 1153) | Gana en los bancos: +27.3 puntos en `pmnist_agem` (74.3 %) y +11.7 en `pmnist_hlop` (81.9 %), 10 de 10 en cada uno. El mundo la rechaza: la vida no es no inferior (hl − 0.9 pc +34, IC [−1 105, 1 173]; 18 contra 44 llegan al horizonte, McNemar a favor del default), aunque anticipa mejor (+0.019, IC [0.002, 0.036]). Se borró del código (queda en 01c6078). Ese borrado se revirtió por la regla 6 de 2.5: W2 no medía la memoria, porque sus reglas viejas no vuelven. El mecanismo volvió al código como candidato, fuera del default y con tests, y se mide en un mundo con recurrencia ([6.9](#69-proyección-con-necesidad-y-mundo-con-recurrencia-etapa-5-tercera-prueba)) | En el mundo casi no hay novedad sensorial (un cambio de reglas no cambia cómo se ven las entradas): 0.33 capturas por vida. El circuito lateral aprende y dispara en cada aprendizaje: +24 % de energía de aprender. Las reglas viejas no vuelven, así que proteger no paga. Paso siguiente: que el circuito lateral aprenda y pague solo en el modo «consolidado», y un mundo donde las reglas vuelvan |
 | 2026-12-20 | Etapa 5 | Primera prueba: consolidación local por marcado y captura (la marca es la integral de camino de SI con la regla local; la captura la dispara la sorpresa del detector de g3, sin aviso de cambio de tarea) en la red del proyecto, en los tres bancos de la comparación externa, 10 semillas, c calibrada en las piloto con las 3 tareas de calibración | No cumple el criterio principal. En `pmnist_agem`, +18.5 puntos (IC [14.6, 22.4], 10 de 10): 65.4 contra 46.9 %, con el olvido de 0.37 a 0.22. En `pmnist_hlop` la calibración eligió c 0.0001 y no hay diferencia (70.3 contra 70.3 %). En `smnist_mir`, −4.9. El control de daño se cumple. Borrada del código; queda en bff7a9f | La falla en `pmnist_hlop` tiene dos partes. (1) La calibración con 3 tareas: con 3 tareas el olvido de h3c en ese banco es chico y consolidar frena más de lo que protege, así que eligió c 0.0001, que la deja apagada. (2) El efecto es chico aun con la mejor fuerza: en el diagnóstico con las 10 tareas, en las semillas piloto, c 10 da +2.6 puntos, contra +21.2 de c 1 en `pmnist_agem`. La diferencia entre bancos no está aislada: el lote de 64 promedia el cambio y la marca crece con sus cuadrados; la capa es de 800. En el dividido por clases, como con EWC y SI, regularizar sin repaso no sale del piso. Queda como candidata a retomar, calibrada con la secuencia completa; el código está en bff7a9f. La regla 6 de 2.5 no la alcanza: la falla fue en un banco, una prueba válida, no en el mundo, así que el borrado se mantiene |
@@ -3642,6 +3869,8 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
     proyección queda como candidata de bancos.
   - La proyección queda como candidata fuera del default (regla 6 de
     [2.5](#25-plan-de-investigación-por-etapas)).
+  - La sexta, sueño con repaso generativo ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)), gana en los tres bancos y queda como
+    candidato para la prueba en el mundo W4.
 - **Comparación externa** ([9.1](#91-comparación-externa)), ronda 1 medida: en MNIST permutado
   y dividido de una pasada, la red queda al nivel de SGD sin protección. Las brechas medidas son,
   en este orden, el olvido, la velocidad en una pasada y, en el dividido por clases, la falta de
@@ -4131,6 +4360,7 @@ con DSR, así que no se exige reproducción: van da 84.6 % contra 70.61 % del Ba
 | h3c con marcado y captura, c 1 (etapa 5, [6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)) | 65.4 [62.4, 68.5] | 0.22 | 86.1 | 76.9 | 56 324 | 5 862 |
 | **h3c con proyección ortogonal hebbiana, τ 0.70 (etapa 5, [6.8](#68-proyección-ortogonal-hebbiana-etapa-5-segunda-prueba))** | **74.3** [72.4, 76.2] | 0.17 | 90.0 | 77.9 | 42 059 | 3 954 |
 | h3c con proyección y necesidad, τ 0.70 (etapa 5, [6.9](#69-proyección-con-necesidad-y-mundo-con-recurrencia-etapa-5-tercera-prueba); candidata fuera del default) | 73.1 [70.6, 75.7] | 0.18 | 90.0 | 77.5 | 42 959 | 3 939 |
+| **h3c con sueño con repaso generativo, Θ 30, r 16 (etapa 5, [6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba); candidata fuera del default)** | **80.9** [78.9, 82.8] | 0.04 | 81.6 | 70.9 | 50 394 | 5 062 |
 | h3c, muestra por muestra | 46.6 [43.9, 49.3] | 0.37 | 81.7 | 68.7 | 49 847 | 5 197 |
 | fa | 46.8 [43.5, 50.1] | 0.37 | 81.8 | 68.2 | 50 394 | 5 201 |
 | DFA | 43.2 [39.8, 46.6] | 0.18 | 59.8 | 50.1 | 53 629 | 4 100 |
@@ -4162,6 +4392,7 @@ aprendizaje y la Fisher acumulada en la única pasada.
 | h3c con marcado y captura, c 0.0001 (etapa 5, [6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)) | 70.3 [68.6, 71.9] | 0.17 | 86.0 | 70.6 | 60 990 | 13 077 |
 | **h3c con proyección ortogonal hebbiana, τ 0.90 (etapa 5, [6.8](#68-proyección-ortogonal-hebbiana-etapa-5-segunda-prueba))** | **81.9** [81.7, 82.2] | 0.04 | 85.4 | 68.1 | 61 000 | 9 393 |
 | h3c con proyección y necesidad, τ 0.90 (etapa 5, [6.9](#69-proyección-con-necesidad-y-mundo-con-recurrencia-etapa-5-tercera-prueba); candidata fuera del default) | 81.6 [81.2, 81.9] | 0.04 | 85.2 | 67.9 | 61 000 | 9 372 |
+| h3c con sueño con repaso generativo, Θ 30, r 16 (etapa 5, [6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba); candidata fuera del default) | 78.5 [76.7, 80.2] | 0.02 | 77.5 | 67.0 | 56 560 | 14 224 |
 | fa | 70.3 [68.6, 71.9] | 0.17 | 86.0 | 70.6 | 60 990 | 13 077 |
 | DFA | 74.1 [72.5, 75.8] | 0.14 | 87.0 | 72.5 | 60 870 | 13 272 |
 | bp en la misma red en tasas | 69.4 [67.7, 71.1] | 0.25 | 91.9 | 83.5 | 27 480 | 7 269 |
@@ -4187,6 +4418,10 @@ h3c (BWT −17.5) queda en el nivel del Baseline, 24.9 puntos debajo de HLOP.
 | **h3c, red del proyecto** | **19.0** [18.1, 19.8] | 0.96 | 95.9 | 81.9 | 474 | 5 253 |
 | h3c con marcado y captura, c 10 (etapa 5, [6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)) | 14.1 [10.5, 17.6] | 0.71 | 71.1 | 63.8 | 768 | 5 695 |
 | h3c con proyección ortogonal hebbiana, τ 0.70 (etapa 5, [6.8](#68-proyección-ortogonal-hebbiana-etapa-5-segunda-prueba)); sin capturas | 19.0 [18.1, 19.8] | 0.96 | 95.9 | 81.9 | 474 | 5 253 |
+| **h3c con sueño con repaso generativo, Θ 30, r 16 (etapa 5, [6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba); candidata fuera del default)** | **75.0** [71.3, 78.6] | 0.08 | 81.1 | 70.2 | 496 | 7 045 |
+| h3c con el mismo sueño y 50 ejemplos crudos por clase (control) | 72.1 [62.9, 81.4] | 0.18 | 86.6 | 71.6 | 550 | 6 900 |
+| h3c con sueño y proyección con necesidad | 77.3 [71.9, 82.6] | 0.07 | 82.8 | 70.7 | 516 | 6 781 |
+| h3c con salida en log-odds y sueño (diagnóstico posterior, [6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)) | 79.0 [73.8, 84.3] | 0.20 | 95.2 | 89.9 | 302 | 7 119 |
 | h3c, muestra por muestra | 18.9 [18.7, 19.0] | 0.98 | 97.0 | 89.3 | 304 | 5 834 |
 | fa | 19.1 [18.0, 20.1] | 0.96 | 95.9 | 81.9 | 476 | 5 250 |
 | DFA | 18.8 [18.6, 19.1] | 0.98 | 97.1 | 83.2 | 416 | 5 702 |
@@ -4293,6 +4528,18 @@ con `h3c` (metadato: 2026-12-21; criterios en `results/externo/criterios_logodds
 - La pérdida de `pmnist_hlop` viene de la tasa elegida (0.1, por el desempate de la calibración).
   En un diagnóstico posterior con la tasa 0.03 de `h3c`, el acierto final queda en 70.0 % (−0.3, IC
   [−1.5, 1.0]) y el acierto en línea en 80.3 %.
+
+**Etapa 5, sexta prueba: sueño con repaso generativo** ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)). Es la misma red con un hipocampo de
+asambleas hebbianas que no guarda ejemplos y reinstala patrones nuevos de cada clase y contexto; la
+red duerme cuando la presión de sueño, que crece con el error de lo aprendido, supera un umbral.
+Filas en las tablas de arriba.
+
+- En el dividido por clases sale del piso: 75.0 % contra 19.0 %, +56.0 puntos, 10 de 10. Queda 7.1
+  debajo de ER y 12.6 debajo de ER-MIR, con casi la misma memoria en bytes, y 4.3 debajo de GEN.
+- En los permutados sube 33.9 puntos en el de A-GEM, a 80.9 %, sobre EWC y MAS publicados, y 8.2 en
+  el de HLOP, a 78.5 %. El olvido queda casi en cero en los dos.
+- Lo que falta es aprender en una pasada: la última tarea del dividido, y lo que se aprende dentro de
+  cada tarea en los permutados.
 
 **Estado del arte relevado.** Métodos de aprendizaje con reglas locales o bioinspiradas y lo que
 publican. Las cifras están verificadas en la fuente original; «una pasada» marca si el trabajo
@@ -4519,6 +4766,7 @@ experiments/lanzar_fase4.sh 0 1 100 f4r                     # mundo, fase 4 redu
 | `agent/etapa5e` | etapa 5, quinta prueba: mundo W5 de memoria de largo plazo ([6.11](#611-memoria-de-largo-plazo-w5-etapa-5-quinta-prueba)) | fusionada; W5 no pasó la validación; la proyección queda como candidata de bancos |
 | `agent/etapa5d` | etapa 5, cuarta prueba: mundo W4 y proyección en W4 ([6.10](#610-un-mundo-en-el-que-la-inteligencia-paga-w4-etapa-5-cuarta-prueba)) | fusionada; W4 validado y mundo de evaluación; la proyección no cumple en W4 y sigue como candidata |
 | `agent/etapa5c` | etapa 5, tercera prueba: proyección con necesidad y mundo W3 ([6.9](#69-proyección-con-necesidad-y-mundo-con-recurrencia-etapa-5-tercera-prueba)) | fusionada; gana en los bancos; W3 no pasó su validación; la proyección queda como candidata fuera del default |
+| `agent/sueno5` | etapa 5, sexta prueba: sueño con repaso generativo ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)) | fusionada; gana en los tres bancos y queda como candidato fuera del default para el mundo W4 |
 | `agent/readme` | reescritura del README | fusionada |
 | `agent/sueno` | sueño sobre CD, chainF, cambio de etiqueta y regla oculta | fusionada; el sueño se borró de `Cortex` |
 | `agent/lenguaje` | banco de C, C++ y Rust | fusionada; ganó Rust por el puntaje fijado |
