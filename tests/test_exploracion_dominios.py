@@ -163,3 +163,16 @@ def test_salida_logit_desaprende_una_salida_saturada():
     assert np.all(np.abs(dh) < 0.01)            # H3c: la saturación anula el cambio
     assert dl[0] < -0.9 and dl[1] > 0.9          # log-odds: el error entero
     assert D.construir_exp("tabla32_logit", 0.1, 0).net.salida == "logit"
+
+
+def test_modos_logit_cambia_solo_la_salida_y_su_retroalimentacion():
+    red = D.RedModos([20, 8, 4], "logit", {"eta": 0.1}, 3)
+    assert red.logit and red.tipo == "h3c"
+    X, y = _lote(seed=1)
+    W3 = red.red.W[2].copy()
+    E = red.red.forward(X)
+    red.train_batch(X, y)
+    T = np.eye(4, dtype=np.float32)[y]
+    esperado = W3 + (0.1 / len(y)) * ((T - E[2]).T @ E[1])
+    assert np.allclose(red.red.W[2], esperado, atol=1e-5)
+    assert D.RedModos([20, 8, 4], "vel_logit", {"eta": 0.1, "eps": 0.3}, 3).tipo == "vel"

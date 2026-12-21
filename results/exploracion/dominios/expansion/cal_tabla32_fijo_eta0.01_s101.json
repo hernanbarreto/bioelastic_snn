@@ -1,0 +1,33 @@
+{
+ "banco": "expansion",
+ "aprendiz": "tabla32",
+ "condicion": "fijo",
+ "semilla": 101,
+ "eta": 0.01,
+ "ventanas": [
+  0.75,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "en_linea": 0.9875,
+ "cpu_s": 1.1441467170000017,
+ "acierto_final": 1.0,
+ "presentaciones_hasta_0.9": 4800
+}

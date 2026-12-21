@@ -50,6 +50,7 @@ Tres bancos, uno por concepto con prueba propia:
                suave     P = (I + R / alfa)^-1, R la correlación acumulada de las tareas anteriores:
                          en la base propia, cada modo se protege con el factor 1 / (1 + lambda / alfa)
                          (OWM, Zeng et al. 2019)
+               logit, vel_logit   h3c y vel con la salida en log-odds (d = t - e; ver expansion)
              duro y suave reciben el fin de cada tarea como dato (oráculo) y calculan los modos con
              álgebra lineal exacta: es la versión idealizada, para separar el concepto del disparo
              por sorpresa y del circuito hebbiano. Control de velocidad: h3c_rapida, la misma h3c
@@ -311,7 +312,7 @@ def correr_laplace(entrada, condicion, semilla, eta):
 APRENDICES_EXP = ("h3c", "h3c128", "res128", "kwta128", "ramas128", "fase128", "tabla32",
                   "h3c_logit", "kwta128_logit", "fase128_logit", "tabla32_logit")
 CONDICIONES_EXP = ("fijo", "cambio")
-GRILLA_EXP = (0.01, 0.03, 0.1, 0.3, 1.0)
+GRILLA_EXP = (0.003, 0.01, 0.03, 0.1, 0.3, 1.0)
 N_EXP, VENTANA_EXP = 48_000, 2_400
 
 
@@ -424,13 +425,15 @@ def correr_expansion(nombre, condicion, semilla, eta):
 
 
 # ============================================================================ banco modos
-APRENDICES_MODOS = ("h3c", "vel", "duro", "suave", "van")
+APRENDICES_MODOS = ("h3c", "vel", "duro", "suave", "van", "logit", "vel_logit")
 GRILLA_MODOS = {"h3c": [{"eta": e} for e in (0.01, 0.03, 0.1, 0.3)],
                 "vel": [{"eta": e, "eps": c} for e in (0.01, 0.03, 0.1) for c in (0.3, 3.0)]
                 + [{"eta": e, "eps": c} for e, c in ((0.3, 0.3), (0.3, 3.0), (0.1, 0.1), (0.3, 0.1), (1.0, 0.3))],
                 "duro": [{"eta": 0.03, "tau": t} for t in (0.5, 0.7, 0.9, 0.97)],
                 "suave": [{"eta": 0.03, "alfa": a} for a in (0.1, 1.0, 10.0, 100.0)],
-                "van": [{"eta": l} for l in (0.01, 0.03, 0.1, 0.3)]}
+                "van": [{"eta": l} for l in (0.01, 0.03, 0.1, 0.3)],
+                "logit": [{"eta": e} for e in (0.01, 0.03, 0.1, 0.3)],
+                "vel_logit": [{"eta": e, "eps": 0.3} for e in (0.1, 0.3)]}
 MODOS = dict(n_tareas=5, por_tarea=10_000, n_test=2_000, lote=10, ocultas=(256, 256))
 PILOTO_MED_MODOS = tuple(range(102, 112))
 
@@ -442,6 +445,9 @@ class RedModos:
     def __init__(self, sizes, tipo, hp, seed):
         from exp_externo import RedTasas
         self.red = RedTasas(sizes, "h3c", hp["eta"], seed)
+        # <tipo>_logit (o logit solo): la salida aprende con el error en log-odds, d = t - e
+        self.logit = tipo.endswith("logit")
+        tipo = "h3c" if tipo == "logit" else tipo.removesuffix("_logit")
         self.tipo, self.hp, self.eta = tipo, hp, hp["eta"]
         L = self.red.L
         dims = [None] + [sizes[l - 1] + 1 for l in range(1, L + 1)]
@@ -466,6 +472,12 @@ class RedModos:
         T = np.zeros((n, red.sizes[-1]), np.float32)
         T[np.arange(n), y] = 1.0
         D = red.deltas(E, T)
+        if self.logit:
+            D[red.L] = T - E[red.L]
+            for l in range(red.L - 1, 0, -1):
+                h = red.gain * (1 - E[l])
+                p = np.clip(red.pb + red.amp * h * (D[l + 1] @ red.Y[l].T), 0.0, 1.0)
+                D[l] = (p - red.pb) * E[l] / red.amp
         self.nlotes += 1
         for l in range(1, red.L + 1):
             Xa = np.hstack([E[l - 1], np.ones((n, 1), np.float32)]).astype(np.float64)
@@ -627,7 +639,7 @@ def calibrar(banco):
                 R = [_cache(banco, f"cal_{a}_{_hpstr(hp)}_s{s}", lambda hp=hp, s=s: correr_modos(a, hp, s))
                      for s in PILOTO_CAL]
                 res.append((float(np.mean([r["A"] for r in R])), float(np.mean([r["en_linea"] for r in R])), hp))
-            if a in ("vel", "van"):
+            if a in ("vel", "van", "logit", "vel_logit"):
                 elegidas[a] = max(res, key=lambda z: z[1])[2]
             else:
                 elegidas[a] = max(res, key=lambda z: z[0])[2]
@@ -738,7 +750,8 @@ def resumen(banco):
                           "en_linea_primera": float(np.mean([r["en_linea_primera"] for r in v])),
                           "modos_consolidados": v[0]["modos_consolidados"]}
         for a, b in (("vel", "h3c_rapida"), ("vel", "h3c"), ("duro", "h3c"), ("suave", "h3c"), ("suave", "duro"),
-                     ("van", "h3c_rapida"), ("van", "vel")):
+                     ("van", "h3c_rapida"), ("van", "vel"), ("logit", "h3c_rapida"), ("vel_logit", "vel"),
+                     ("vel_logit", "h3c_rapida"), ("van", "vel_logit")):
             if R.get(a) and R.get(b) and len(R[a]) == len(R[b]):
                 out[f"{a}-{b}"] = {k: ic_pareado([r[k] for r in R[a]], [r[k] for r in R[b]])
                                    for k in ("A", "en_linea", "en_linea_primera")}
