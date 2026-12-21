@@ -470,6 +470,52 @@ Medible es el acceso, no la experiencia subjetiva.
   desaprendizaje— o respetar el orden de las fases.
 - **El insight necesita conocimiento implícito previo** ([Verleger et al. 2013](https://doi.org/10.2478/v10053-008-0143-8): el sueño profundo actúa sobre quienes ya habían adquirido la regularidad de forma implícita).
 
+**Repaso contra el olvido entre clases** (metadato: 2026-12-20). Relevamiento para la cuarta prueba
+de la etapa 5 ([6.10](#610-sueño-con-repaso-generativo-etapa-5-cuarta-prueba)).
+
+- **Biología del repaso.**
+  - En el sueño de ondas lentas, las secuencias de disparo de la vigilia se repiten en la corteza
+    visual y en el hipocampo, coordinadas para reflejar la misma experiencia
+    ([Ji y Wilson 2007](https://doi.org/10.1038/nn1825)).
+  - Reforzar con estimulación la coordinación entre ondas agudas con ripples, ondas delta y husos
+    reorganiza la corteza prefrontal y mejora la memoria. Es la primera evidencia causal del diálogo
+    entre hipocampo y corteza ([Maingret et al. 2016](https://pubmed.ncbi.nlm.nih.gov/27182818/)).
+  - La reactivación repetida en el sueño de ondas lentas transforma e integra de a poco las
+    representaciones en la neocorteza, dentro de una rebaja sináptica global
+    ([Klinzing, Niethard y Born 2019](https://www.nature.com/articles/s41593-019-0467-3)).
+  - Sistemas complementarios: el hipocampo aprende rápido, y su reinstalación intercala lo nuevo con
+    lo viejo para integrarlo en la corteza, que aprende despacio
+    ([McClelland, McNaughton y O'Reilly 1995](https://pubmed.ncbi.nlm.nih.gov/7624455/)). El hipocampo
+    guarda un índice que reinstala el patrón cortical, no el patrón
+    ([Teyler y DiScenna 1986](https://neomed.omeka.net/items/show/7313)).
+  - El repaso no es una copia. Incluye trayectorias nunca recorridas y repite más las poco vividas
+    ([Gupta et al. 2010](https://pmc.ncbi.nlm.nih.gov/articles/PMC4460981)). En humanos, lo peor
+    aprendido se repasa más ([Schapiro et al. 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC6156217)).
+  - Ante un ambiente nuevo, el hipocampo forma un código independiente, el remapeo global
+    ([Leutgeb et al. 2005](https://doi.org/10.1126/science.1114037)).
+- **Modelos y cifras.** En MNIST dividido por clases, 5 tareas de 2 dígitos y cabeza única:
+
+| Modelo | Qué es biológico | Qué no | Qué guarda | Costo | Cifra |
+|---|---|---|---|---|---|
+| Seudorrepaso ([Robins 1995](https://typeset.io/pdf/catastrophic-forgetting-rehearsal-and-pseudorehearsal-4e9ku43sdc.pdf)) | Repasar sin el original | Entradas al azar etiquetadas por la propia red | Nada | Un paso por seudoítem | Sin cifra en este banco |
+| Repaso generativo profundo, DGR ([Shin et al. 2017](https://arxiv.org/abs/1705.08690)) | El hipocampo como modelo generativo | Generador y resolvedor por retropropagación | El generador | Entrenar un segundo modelo | — |
+| FearNet ([Kemker y Kanan 2018](https://arxiv.org/abs/1711.10563)) | Hipocampo, corteza prefrontal y amígdala; fase de sueño | Retropropagación | Media y covarianza por clase en el espacio latente | Muestrea gaussianas y decodifica | Probado en CIFAR-100, CUB-200 y AudioSet |
+| Repaso inspirado en el cerebro, BI-R ([van de Ven, Siegelmann y Tolias 2020](https://doi.org/10.1038/s41467-020-17866-2)) | Repaso por la retroalimentación, repaso condicionado, compuerta de contexto, repaso interno | Destilación; VAE por retropropagación | El modelo; ningún dato | 2 000 iteraciones por tarea | 94.41 % con varias pasadas ([van de Ven, Tuytelaars y Tolias 2022](https://doi.org/10.1038/s42256-022-00568-3)) |
+| Sueño con repaso no supervisado, SRC ([Tadros et al. 2022](https://doi.org/10.1038/s41467-022-34938-7)) | Plasticidad hebbiana local sobre actividad espontánea, sin entradas de memorias concretas | Umbrales elegidos por un algoritmo genético; red con retropropagación en vigilia | La media de la entrada | 10 épocas por tarea, 2×1200 | 48.47 % solo, contra 19.49 % sin sueño; 86.47 % con 0.75 % de los datos viejos guardados |
+| GEN y GEN-MIR ([Aljundi et al. 2019](https://arxiv.org/abs/1908.04742)) | — | VAE por retropropagación | El generador | Una pasada | 79.3 y 82.1 % |
+| ER y ER-MIR ([Aljundi et al. 2019](https://arxiv.org/abs/1908.04742)) | — | Ejemplos crudos | 50 imágenes por clase | Una pasada; 10 repasos por lote de 10 | 82.1 y 87.6 % |
+
+- **Lectura.** En una pasada, lo que sale del piso de 19 % guarda ejemplos o entrena un generador
+  con retropropagación; ningún generador publicado aprende con reglas locales. Del lado biológico,
+  el hipocampo guarda índices y reinstala patrones que no son copias, condicionados por lo que se
+  necesita: el contexto y la debilidad del recuerdo.
+- **Elección.** Hipocampo generativo con reglas hebbianas. Cada asamblea, por clase enseñada y por
+  contexto, aprende la media y las direcciones principales de su entrada, y reinstala en la capa
+  sensorial patrones nuevos de la misma distribución. El repaso tiene tres rasgos biológicos: lo
+  condiciona la clase, lo prioriza la debilidad y lo gobierna una presión de sueño que crece con
+  el error de lo aprendido. Si no fuera competitivo, el control con 50 ejemplos crudos por clase,
+  el presupuesto de ER, mide cuánto cuesta no guardar ejemplos.
+
 ### 3.8 Consolidación contra la interferencia
 
 Relevamiento de los mecanismos biológicos que protegen lo aprendido de la interferencia de lo nuevo
@@ -2201,6 +2247,9 @@ base se borra. Criterios en `experiments/sueno_criterios.json`; validación, par
   `bioelastic/sueno.py` como funciones independientes. El requisito está en `sueno.faltantes` y
   `sueno.aprende_por_correlacion`, con su test.
 
+El sueño de la red en tasas, con repaso generativo y presión de sueño, está en
+[6.10](#610-sueño-con-repaso-generativo-etapa-5-cuarta-prueba).
+
 ### 6.4 Lenguaje de implementación: banco de C, C++ y Rust
 
 Objetivo: elegir un lenguaje compilado por el mejor equilibrio entre energía y velocidad, contando
@@ -3177,6 +3226,107 @@ de medir.
     que cuesten;
   - validar W3b con la potencia necesaria.
 
+### 6.10 Sueño con repaso generativo: etapa 5, cuarta prueba
+
+Cuarta prueba de la etapa 5. En MNIST dividido por clases, todo método sin repaso queda entre 15.6 y
+19.3 % ([9.1](#91-comparación-externa)), y la proyección no captura en ese banco. El relevamiento y
+la elección están en [3.7](#37-sueño-y-reorganización). Criterios en
+`results/externo/criterios_etapa5_sueno_1.json`, fijados antes de calibrar y de medir (4aca20a), con
+una enmienda antes de medir la combinación en los permutados (876df11). Hiperparámetros en
+`results/externo/hiperparametros_etapa5_sueno_1.json` (cfb81a7) y resumen en
+`results/externo/resumen_etapa5_sueno_1.json`. Código en `bioelastic/dendritas/repaso.py`, la red
+del banco (`experiments/exp_externo.py`, `h3c_sueno`) y `tests/test_repaso.py`.
+
+**Mecanismo.**
+
+- **Hipocampo generativo.** Una asamblea por clase enseñada y por contexto. La clase es la del apical
+  de salida que recibe la enseñanza. Cada asamblea aprende en vigilia, con reglas locales:
+  - la media de su entrada, con tasa 1 / min(n, 1 000);
+  - 12 neuronas de factores con la regla de CCIPCA ([Weng, Zhang y Hwang 2003](https://doi.org/10.1109/TPAMI.2003.1217609)):
+    Hebb con olvido, y una inhibición lateral que le resta a la entrada lo que cada neurona ya
+    explica. La dirección de cada neurona tiende a una componente principal y el tamaño de su
+    sinapsis, a la varianza de esa componente.
+  - No guarda ninguna entrada (test).
+- **Reinstalación.** Generar es poner en la capa sensorial x = clip(μ + Σᵢ zᵢ √λᵢ eᵢ, 0, 1), con
+  z ~ N(0, 1): un patrón nuevo de la distribución de la clase, no una copia.
+- **Contexto.** Cada muestra con asamblea madura da su distancia normalizada |x − μ|² / D, que vale 1
+  en promedio si el mundo no cambió. Si su media rápida (100 muestras) supera 1.5, se abre un
+  contexto: las asambleas nuevas se forman aparte y las viejas quedan fijas, como el remapeo global.
+- **Presión de sueño.** Suma el error de anticipación de cada muestra aprendida, el mismo del
+  detector de g3. Con 10 clases, ese error no baja de 0.3: la presión crece con el tiempo despierto
+  y más con la sorpresa. Al superar el umbral Θ, la red duerme y repasa r P muestras generadas, con
+  la clase de la asamblea como enseñanza del apical de salida y la misma plasticidad H3c. Cada
+  repaso disipa 1 / r de presión. Dormida, la red no tiene entrada sensorial ni detector de
+  sorpresa, y no aprenden ni el hipocampo ni el circuito lateral.
+- **Prioridad por debilidad.** La asamblea que se repasa se elige con probabilidad proporcional a su
+  debilidad + 0.05. La debilidad es la media móvil del error de la corteza sobre sus repasos.
+- **Equivalencia.** Sin sueños, la red es `h3c` bit a bit (test).
+
+**Desarrollo** (semillas piloto 102 a 107, descriptivo; fijó la forma del mecanismo antes de la
+preinscripción; acierto final medio en `smnist_mir`):
+
+- **Factores.** Con 3 semillas, Θ 10 y r 16, sin prioridad: 12 factores 0.758, solo la media 0.761
+  y 49 factores 0.744. Con prioridad, 12 factores 0.848 y solo la media 0.705.
+- **Prioridad por debilidad.** De 0.758 a 0.848 con 3 semillas; 0.816 con 6.
+- **Descartados:**
+  - plasticidad de sueño solo en las salidas ya enseñadas: 0.738;
+  - presión con la sorpresa por encima del piso del error: 0.739 con r 16 y 0.780 con r 32, con
+    5.3 y 9.3 repasos por muestra, contra 0.816 con 8.0.
+- **Saturación de H3c.** En el control con ejemplos crudos y r 4, en una semilla una salida queda en
+  e ≈ 1 para toda entrada y el acierto cae a 0.10. Con e cerca de 1, la ganancia apical
+  h = gain (1 − e) se anula, y la enseñanza no puede bajar esa salida.
+
+**Calibración** (semillas piloto 110 a 119, solo `smnist_mir`; acierto final medio y repasos por
+muestra de vigilia):
+
+| Θ | r 4 | r 8 | r 16 |
+|---|---|---|---|
+| 3 | 0.702 (2.4) | 0.700 (4.5) | 0.707 (8.9) |
+| 10 | 0.712 (2.3) | 0.683 (4.4) | 0.759 (8.2) |
+| 30 | 0.660 (2.1) | 0.748 (4.2) | **0.760** (8.2) |
+
+Θ 30 y r 16 empatan con Θ 10 y r 16 dentro de 0.005, y ganan por menos repasos. Los permutados usan
+los mismos valores.
+
+**Medición en `smnist_mir`** (semillas 0 a 9; IC 95 %; diferencias pareadas contra `h3c`):
+
+| Aprendiz | A, % | Diferencia, puntos | Gana | Olvido F | A justo después, % | En línea, % | Acierto final por tarea, % | Memoria |
+|---|---|---|---|---|---|---|---|---|
+| **`h3c_sueno`** | **75.0** [71.3, 78.6] | **+56.0** [52.2, 59.8] | 10 de 10 | 0.08 | 81.1 | 70.2 | 97.6, 86.1, 82.3, 85.6, 23.1 | 101 930 valores (10 asambleas) |
+| `h3c` | 19.0 [18.1, 19.9] | — | — | 0.96 | 95.9 | 81.9 | 1.4, 0.2, 2.0, 2.4, 88.8 | — |
+| `h3c_er`: el mismo sueño con 50 ejemplos crudos por clase | 72.1 [62.9, 81.4] | +53.2 | 10 de 10 | 0.18 | 86.6 | 71.6 | 92.3, 78.1, 65.6, 73.2, 51.3 | 392 000 valores |
+| `h3c_sueno_hlopn`: con la proyección | 77.3 [71.9, 82.6] | +58.3 | 10 de 10 | 0.07 | 82.8 | 70.7 | 97.3, 84.9, 82.6, 85.4, 36.1 | 101 930 valores y los laterales |
+
+- **Criterio principal: se cumple.** +56.0 puntos, IC [52.2, 59.8], 10 de 10. La semilla más baja da
+  63.9 %.
+- **Costo** (medias de las 10 semillas):
+  - 8.3 repasos por muestra de vigilia, en 77 sueños por corrida;
+  - CPU 7.1 s contra 2.1 s;
+  - 7 045 spikes esperados por inferencia contra 5 253;
+  - memoria: 10 asambleas de 13 vectores de 784 valores, más una distancia. Son 407 720 bytes en
+    float32, contra 392 000 bytes de las 500 imágenes de 1 byte de ER.
+- **Distancia** (puntos de A):
+  - con la misma memoria: −7.1 debajo de ER (82.1 %), −12.6 debajo de ER-MIR (87.6 %) y −11.3 debajo
+    de GEM (86.3 %);
+  - sin ejemplos: −4.3 debajo de GEN (79.3 %) y −7.1 debajo de GEN-MIR (82.1 %);
+  - techos de una pasada: −11.8 debajo del iid online publicado (86.8 %) y −6.2 debajo de `h3c` con
+    la corriente barajada (81.2 %).
+- **No guardar ejemplos no es el límite.** Con el mismo sueño, 50 ejemplos crudos por clase dan
+  72.1 %: sueño − ejemplos +2.8 puntos, IC [−7.7, 13.4], 5 de 10. Una semilla con ejemplos cae a
+  39.4 %.
+- **Combinación con la proyección.** En 8 semillas no hay capturas y el resultado es el del sueño
+  solo. En las 2 con una captura, sube 9.9 y 13.3 puntos: sueño con proyección − sueño +2.3,
+  IC [−1.2, 5.9].
+
+**Lectura.**
+
+- **El olvido entre clases queda casi resuelto.** F baja de 0.96 a 0.08, y las cuatro primeras tareas
+  terminan entre 82 y 98 %.
+- **Lo que falta es aprender la última tarea.** Termina en 23.1 %. El repaso de las 8 clases viejas,
+  con prioridad por debilidad, compite con la clase nueva: el acierto justo después de aprender baja
+  de 95.9 a 81.1 % y el acierto en línea, de 81.9 a 70.2 %. La evaluación llega antes de que el sueño
+  equilibre la tarea más reciente.
+
 ## 7. Registro de resultados negativos
 
 Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de la medición; las
@@ -3601,6 +3751,9 @@ h3c (BWT −17.5) queda en el nivel del Baseline, 24.9 puntos debajo de HLOP.
 | **h3c, red del proyecto** | **19.0** [18.1, 19.8] | 0.96 | 95.9 | 81.9 | 474 | 5 253 |
 | h3c con marcado y captura, c 10 (etapa 5, [6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)) | 14.1 [10.5, 17.6] | 0.71 | 71.1 | 63.8 | 768 | 5 695 |
 | h3c con proyección ortogonal hebbiana, τ 0.70 (etapa 5, [6.8](#68-proyección-ortogonal-hebbiana-etapa-5-segunda-prueba)); sin capturas | 19.0 [18.1, 19.8] | 0.96 | 95.9 | 81.9 | 474 | 5 253 |
+| **h3c con sueño con repaso generativo, Θ 30, r 16 (etapa 5, [6.10](#610-sueño-con-repaso-generativo-etapa-5-cuarta-prueba); candidata fuera del default)** | **75.0** [71.3, 78.6] | 0.08 | 81.1 | 70.2 | 496 | 7 045 |
+| h3c con el mismo sueño y 50 ejemplos crudos por clase (control) | 72.1 [62.9, 81.4] | 0.18 | 86.6 | 71.6 | 550 | 6 900 |
+| h3c con sueño y proyección con necesidad | 77.3 [71.9, 82.6] | 0.07 | 82.8 | 70.7 | 516 | 6 781 |
 | h3c, muestra por muestra | 18.9 [18.7, 19.0] | 0.98 | 97.0 | 89.3 | 304 | 5 834 |
 | fa | 19.1 [18.0, 20.1] | 0.96 | 95.9 | 81.9 | 476 | 5 250 |
 | DFA | 18.8 [18.6, 19.1] | 0.98 | 97.1 | 83.2 | 416 | 5 702 |
