@@ -39,6 +39,8 @@ Aprendices (mismo tamaño en cada banco):
            entrada de cada capa y proyectan la traza de la plasticidad fuera de lo consolidado; la
            captura la disparan el error inesperado de g3 y la novedad sensorial, sin aviso de tarea
   h3c_lo   h3c con la salida en log-odds, d = t - e (prueba formal, criterios_logodds.json)
+  h3c_lo_vm    h3c_lo con la velocidad propia por modo, local (criterios_modos.json)
+  h3c_lo_hlopn h3c_lo con la proyección ortogonal hebbiana candidata (descriptivo, criterios_modos.json)
   h3c_iid, van_iid   (solo smnist_mir) la misma corriente de 5 000 imágenes barajada: techo de una
            pasada sin cambio de distribución, como el «iid online» de MIR
 
@@ -49,6 +51,8 @@ Uso: python experiments/exp_externo.py calibrar <banco> <aprendices|todos>
      etapa 5, segunda prueba (h3c_hlop): calibrar_e5b <banco> | fijar_e5b | medir_e5b <banco> [s0-s1]
                                       | resumen_e5b
      salida en log-odds (h3c_lo): calibrar_lo <banco> | fijar_lo | medir_lo <banco> [s0-s1] | resumen_lo
+     velocidad por modo (h3c_lo_vm): fijar_vm | medir_vm <banco> [s0-s1] | medir_combinacion <banco> [s0-s1]
+                                      | resumen_vm
      etapa 5, tercera prueba (h3c_hlopn, el circuito lateral sujeto a la necesidad):
                                       medir_e5c <banco> [s0-s1] | resumen_e5c
 """
@@ -203,7 +207,7 @@ class RedTasas:
     Con lote 1, h3c es exp_conjunciones.RateSym.step y fa/bp son rate.RateNet.step (tests)."""
 
     def __init__(self, sizes, regla="h3c", eta=0.1, seed=0, amp=0.125, pb=0.5, gain=4.0, y0=1.0,
-                 hlop_tau=None, salida="h3c"):
+                 hlop_tau=None, salida="h3c", modos_eps=None):
         if regla not in ("h3c", "res", "fa", "dfa", "bp"):
             raise ValueError(regla)
         if salida not in ("h3c", "logodds"):
@@ -233,6 +237,13 @@ class RedTasas:
             capas = range(L if regla == "res" else 1, L + 1)
             self.ph = ProyeccionHebbiana(sizes, capas, hlop_tau, seed, dtype=f32)
             self.sorpresa = Sorpresa(sizes[-1])
+        # velocidad propia por modo, local (README 6.13; modos.py): la traza de la plasticidad en la
+        # base que estima el circuito lateral de cada capa
+        self.vm = None
+        if modos_eps is not None:
+            from bioelastic.dendritas.modos import VelocidadPorModo
+            capas = range(L if regla == "res" else 1, L + 1)
+            self.vm = VelocidadPorModo(sizes, capas, modos_eps, seed, dtype=f32)
 
     def forward(self, X):
         E = [np.asarray(X, self.f32)]
@@ -287,6 +298,13 @@ class RedTasas:
                 ph.capturar()
         D = self.deltas(E, T)
         first = self.L if self.regla == "res" else 1
+        if self.vm is not None:
+            vm = self.vm
+            for l in range(first, self.L + 1):
+                U = (self.eta / n) * (D[l].T @ vm.traza(l, vm.aumentar(E[l - 1])))
+                self.W[l] += U[:, :-1]
+                self.b[l] += U[:, -1]
+            return np.argmax(E[-1], 1)
         for l in range(first, self.L + 1):
             if ph is None or not len(ph.circ[l].M):
                 _acumular(self.W[l], self.eta / n, D[l], E[l - 1])
@@ -447,6 +465,10 @@ def construir(aprendiz: str, sizes, hp: dict, seed: int, xi: float = 0.1):
         return RedTasas(sizes, "h3c", hp["eta"], seed)
     if a == "h3c_lo":            # prueba formal de la salida en log-odds (criterios_logodds.json)
         return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds")
+    if a == "h3c_lo_vm":         # velocidad por modo local con salida en log-odds (criterios_modos.json)
+        return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds", modos_eps=hp["eps"])
+    if a == "h3c_lo_hlopn":      # salida en log-odds con la proyección candidata (descriptivo)
+        return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds", hlop_tau=hp["tau"])
     if a in ("h3c_hlop", "h3c_hlopn"):
         return RedTasas(sizes, "h3c", hp["eta"], seed, hlop_tau=hp["tau"])
     if a in ("res", "fa", "dfa", "bp"):
@@ -874,6 +896,141 @@ def diagnostico_lo(banco, eta, semillas=SEMILLAS_MEDICION):
             print(banco, nom, "A %.4f" % r["A"], "en línea %.4f" % r["en_linea"], "cpu %.0f" % r["cpu_s"], flush=True)
 
 
+# ============================================================================ velocidad por modo
+# Prueba formal de la velocidad propia por modo, local, con salida en log-odds (README 6.13), criterios
+# en results/externo/criterios_modos.json. Candidato h3c_lo_vm; control h3c_lo (el default vigente).
+# Los dos se calibran igual, con la secuencia completa de tareas en las semillas piloto.
+CRITERIOS_VM = SALIDA / "criterios_modos.json"
+HIPER_VM = SALIDA / "hiperparametros_modos.json"
+GRILLAS_VM = {"h3c_lo": {"eta": [0.01, 0.03, 0.1, 0.3]}, "h3c_lo_vm": {"eta": [0.03, 0.1, 0.3], "eps": [0.3]}}
+MARGEN_VM = 0.02
+
+
+def _hp_vm(aprendiz, eta):
+    return {"eta": eta, "eps": GRILLAS_VM[aprendiz]["eps"][0]} if "eps" in GRILLAS_VM[aprendiz] else {"eta": eta}
+
+
+def _cal_vm(banco, aprendiz, eta):
+    hp = _hp_vm(aprendiz, eta)
+    R = []
+    for s in SEMILLAS_PILOTO:
+        nom = f"calsc_{aprendiz}_{_hpstr(hp)}_s{s}"
+        r = _hecho(banco, nom)
+        if r is None:
+            r = correr(banco, aprendiz, hp, s, "med")
+            _guardar(banco, nom, r)
+            print(banco, nom, "A %.4f" % r["A"], "en línea %.4f" % r["en_linea"], "cpu %.0f" % r["cpu_s"], flush=True)
+        R.append(r)
+    return {"eta": eta, "A": float(np.mean([r["A"] for r in R])), "en_linea": float(np.mean([r["en_linea"] for r in R]))}
+
+
+def elegir_vm(filas):
+    """Mayor acierto en línea medio entre las tasas cuyo A medio queda a menos de MARGEN_VM del mejor A."""
+    mejor = max(f["A"] for f in filas)
+    cand = [f for f in filas if f["A"] >= mejor - MARGEN_VM]
+    return max(cand, key=lambda f: f["en_linea"])["eta"]
+
+
+def calibrar_vm(banco, aprendiz, max_pasos=2):
+    """Secuencia completa en las semillas piloto; regla de elegir_vm; regla del borde en la tasa."""
+    base = sorted(GRILLAS_VM[aprendiz]["eta"])
+    probados = list(base)
+    while True:
+        filas = [_cal_vm(banco, aprendiz, e) for e in sorted(probados)]
+        el = elegir_vm(filas)
+        nuevo = None
+        if el == min(probados) and sum(v < base[0] for v in probados) < max_pasos:
+            nuevo = _paso("eta", el, True)
+        elif el == max(probados) and sum(v > base[-1] for v in probados) < max_pasos:
+            nuevo = _paso("eta", el, False)
+        if nuevo is None or nuevo in probados:
+            return {"hp": _hp_vm(aprendiz, el), "filas": filas, "probados": sorted(probados)}
+        probados.append(nuevo)
+
+
+def fijar_vm():
+    out = {b: {a: calibrar_vm(b, a) for a in GRILLAS_VM} for b in BANCOS}
+    HIPER_VM.write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    print(json.dumps({b: {a: v["hp"] for a, v in d.items()} for b, d in out.items()}, indent=1))
+    return out
+
+
+def _med_vm(banco, aprendiz, hp, s):
+    nom = f"medsc_{aprendiz}_{_hpstr(hp)}_s{s}"
+    r = _hecho(banco, nom)
+    if r is None and aprendiz == "h3c_lo" and HIPER_LO.exists():
+        # la misma corrida ya medida en la prueba de la salida en log-odds (mismo aprendiz, tasa y semilla)
+        if json.loads(HIPER_LO.read_text())[banco]["hp"] == hp:
+            r = _hecho(banco, f"med_h3c_lo_s{s}")
+    if r is None:
+        r = correr(banco, aprendiz, hp, s, "med")
+        print(banco, nom, "A %.4f" % r["A"], "en línea %.4f" % r["en_linea"], "cpu %.0f" % r["cpu_s"], flush=True)
+    if _hecho(banco, nom) is None:
+        _guardar(banco, nom, r)
+    return r
+
+
+def medir_vm(banco, aprendices=("h3c_lo", "h3c_lo_vm"), semillas=SEMILLAS_MEDICION):
+    hip = json.loads(HIPER_VM.read_text())[banco]
+    for s in semillas:
+        for a in aprendices:
+            _med_vm(banco, a, hip[a]["hp"], s)
+
+
+def medir_combinacion(banco, semillas=SEMILLAS_MEDICION):
+    """Descriptivo: la salida en log-odds con la proyección candidata (h3c_lo_hlopn), con la tasa del
+    control y el tau de la segunda prueba de la etapa 5."""
+    eta = json.loads(HIPER_VM.read_text())[banco]["h3c_lo"]["hp"]["eta"]
+    tau = json.loads(HIPER_E5B.read_text())[banco]["hp"]["tau"]
+    for s in semillas:
+        _med_vm(banco, "h3c_lo_hlopn", {"eta": eta, "tau": tau}, s)
+
+
+def resumen_vm():
+    crit = json.loads(CRITERIOS_VM.read_text())
+    hip = json.loads(HIPER_VM.read_text())
+    out = {}
+    for banco in BANCOS:
+        R = {a: [_hecho(banco, f"medsc_{a}_{_hpstr(hip[banco][a]['hp'])}_s{s}") for s in SEMILLAS_MEDICION]
+             for a in ("h3c_lo", "h3c_lo_vm")}
+        if any(r is None for v in R.values() for r in v):
+            continue
+        comp = {}
+        for m in ("A", "F", "BWT", "en_linea", "muestras_media", "spikes_por_inferencia"):
+            a = np.array([r[m] for r in R["h3c_lo_vm"]], float)
+            b = np.array([r[m] for r in R["h3c_lo"]], float)
+            comp[m] = {"h3c_lo_vm": float(a.mean()), "h3c_lo": float(b.mean()), "diferencia": float((a - b).mean()),
+                       "ic95": _ic(a - b), "vm_mejor_en": int((a > b).sum())}
+        fila = {"tasas": {a: hip[banco][a]["hp"] for a in R}, "comparacion": comp,
+                "en_linea_gana": bool(comp["en_linea"]["ic95"][0] > 0),
+                "A_no_inferior": bool(comp["A"]["ic95"][0] > -MARGEN_VM)}
+        eta = hip[banco]["h3c_lo"]["hp"]["eta"]
+        if HIPER_E5B.exists():
+            tau = json.loads(HIPER_E5B.read_text())[banco]["hp"]["tau"]
+            C = [_hecho(banco, f"medsc_h3c_lo_hlopn_{_hpstr({'eta': eta, 'tau': tau})}_s{s}") for s in SEMILLAS_MEDICION]
+            if all(r is not None for r in C):
+                d = {}
+                for m in ("A", "F", "en_linea"):
+                    a = np.array([r[m] for r in C], float)
+                    b = np.array([r[m] for r in R["h3c_lo"]], float)
+                    d[m] = {"h3c_lo_hlopn": float(a.mean()), "h3c_lo": float(b.mean()), "ic95_contra_h3c_lo": _ic(a - b)}
+                    H = [_hecho(banco, f"med_h3c_hlopn_s{s}") for s in SEMILLAS_MEDICION]
+                    if all(r is not None for r in H):
+                        h = np.array([r[m] for r in H], float)
+                        d[m].update({"h3c_hlopn": float(h.mean()), "ic95_contra_h3c_hlopn": _ic(a - h)})
+                fila["combinacion_descriptiva"] = {"tau": tau, "eta": eta, "medidas": d}
+        out[banco] = fila
+    perm = [b for b in ("pmnist_agem", "pmnist_hlop") if b in out]
+    out["veredicto"] = {"en_linea_gana_en_los_permutados": bool(len(perm) == 2 and all(out[b]["en_linea_gana"] for b in perm)),
+                        "A_no_inferior_en_todos": bool(len(out) >= 3 and all(out[b]["A_no_inferior"] for b in BANCOS if b in out)),
+                        "margen": MARGEN_VM, "criterios": crit.get("criterios")}
+    out["veredicto"]["pasa_a_W4"] = bool(out["veredicto"]["en_linea_gana_en_los_permutados"]
+                                          and out["veredicto"]["A_no_inferior_en_todos"])
+    (SALIDA / "resumen_modos.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    print(json.dumps(out["veredicto"], indent=1, ensure_ascii=False))
+    return out
+
+
 # ============================================================================ etapa 5, tercera prueba
 # HLOP con el circuito lateral sujeto a la necesidad (h3c_hlopn), con el tau de la segunda prueba
 CRITERIOS_E5C = SALIDA / "criterios_etapa5_3.json"
@@ -1086,6 +1243,14 @@ if __name__ == "__main__":
         medir_lo(sys.argv[2], _sem(sys.argv[3]) if len(sys.argv) > 3 else SEMILLAS_MEDICION)
     elif cmd == "resumen_lo":
         resumen_lo()
+    elif cmd == "fijar_vm":
+        fijar_vm()
+    elif cmd == "medir_vm":
+        medir_vm(sys.argv[2], semillas=_sem(sys.argv[3]) if len(sys.argv) > 3 else SEMILLAS_MEDICION)
+    elif cmd == "medir_combinacion":
+        medir_combinacion(sys.argv[2], _sem(sys.argv[3]) if len(sys.argv) > 3 else SEMILLAS_MEDICION)
+    elif cmd == "resumen_vm":
+        resumen_vm()
     elif cmd == "diagnostico_lo":
         diagnostico_lo(sys.argv[2], float(sys.argv[3]))
     else:

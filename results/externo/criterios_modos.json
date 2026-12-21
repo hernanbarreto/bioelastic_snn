@@ -1,0 +1,59 @@
+{
+ "experimento": "prueba formal de la velocidad propia por modo, local, con la salida en log-odds, en los bancos externos de la comparación 1 (README 6.13)",
+ "fecha_preinscripcion": "2026-12-21",
+ "candidato": "h3c_lo_vm: h3c con la salida en log-odds y la traza de la plasticidad con los modos fuertes frenados por el circuito lateral de cada capa (bioelastic/dendritas/modos.py): regla de Sanger, k = ceil(n/4) neuronas laterales, salidas desinfladas, lambda_i y la potencia de la entrada en medias móviles de 2 000 muestras, ganancia min(1, (1 + eps) m / (lambda_i + eps m)); sin aviso de cambio de tarea",
+ "control": "h3c_lo, el default vigente",
+ "bancos": [
+  "pmnist_agem",
+  "pmnist_hlop",
+  "smnist_mir"
+ ],
+ "protocolos": "los de criterios_comparacion_1.json sin cambios",
+ "calibracion": {
+  "grillas": {
+   "h3c_lo": {
+    "eta": [
+     0.01,
+     0.03,
+     0.1,
+     0.3
+    ]
+   },
+   "h3c_lo_vm": {
+    "eta": [
+     0.03,
+     0.1,
+     0.3
+    ],
+    "eps": [
+     0.3
+    ]
+   }
+  },
+  "semillas_piloto": [
+   100,
+   101
+  ],
+  "fase": "la secuencia completa de tareas de cada banco (el protocolo de medición) en las semillas piloto",
+  "regla": "mayor acierto en línea medio entre las tasas cuyo acierto final medio queda a menos de 2 puntos del mejor de la grilla del aprendiz; regla del borde de un paso más hacia afuera, hasta dos por lado. La misma para el candidato y el control",
+  "eps": "0.3 fijo, el de la versión idealizada de 8.5, por presupuesto"
+ },
+ "semillas_medicion": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "criterios": {
+  "en_linea": "acierto en línea de h3c_lo_vm mayor que el de h3c_lo, IC 95 % t pareado > 0, en los dos permutados",
+  "A": "acierto final no inferior con margen de 2 puntos: IC 95 % de A(h3c_lo_vm) - A(h3c_lo) > -0.02 en los tres bancos",
+  "decision": "si cumple los dos, pasa a W4 (criterios_necesidad_vm.json)"
+ },
+ "descriptivo": "la combinación h3c_lo_hlopn (salida en log-odds con la proyección candidata, la tasa del control y el tau de hiperparametros_etapa5_2.json), semillas 0 a 9, contra h3c_lo y contra h3c_hlopn; se reduce a las semillas 0 a 4 si el presupuesto de CPU no alcanza"
+}

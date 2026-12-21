@@ -3479,10 +3479,82 @@ que lo difiere de pc solo en la regla de la salida.
   queda sin medir en el mundo. La salida de H3c sigue en el código (`salida="h3c"`), con tests.
 
 Las condiciones viejas de `experiments/exp_necesidad.py` fijan la salida de H3c, así que sus
-resultados se reproducen sin cambios. El test de evolución con el cerebro por defecto (`tests/test_mundo.py`) verifica la
-mecánica de la herencia con una semilla en la que la población se reproduce: con el default nuevo,
-la semilla 0 se extingue antes de reproducirse, y el test pasó a la semilla 1. En esa configuración
-chica, de la semilla 0 a la 7, los nacimientos son 79 con la salida en log-odds y 71 con la de H3c.
+resultados se reproducen sin cambios.
+
+**Test de evolución con el cerebro por defecto** (`tests/test_mundo.py`; metadato: 2026-12-21). Con
+el default nuevo, la población chica del test se extinguía antes de reproducirse en la semilla 0.
+Pasar a una semilla en la que se reproduce hacía depender el test del azar, así que se cambió por
+uno que no depende de la extinción:
+
+- la mecánica se fuerza: a un fundador se le paga la energía de reproducirse, y el mundo hace nacer
+  al hijo. El test verifica que el balance queda cerrado, que el hijo tiene el cerebro por defecto
+  con las mismas formas y pesos nuevos, que el genoma muta y que la generación sube;
+- la dinámica se verifica en 4 semillas por sus invariantes, balance cerrado y conducta válida,
+  que valen se extinga o no la población.
+
+En esa configuración chica, de la semilla 0 a la 7, los nacimientos son 79 con la salida en log-odds
+y 71 con la de H3c.
+
+### 6.13 Velocidad propia por modo, local: prueba formal
+
+**Problema.** Con la salida en log-odds, el acierto en línea de una pasada sigue lejos de SGD en el
+permutado de HLOP (78.0 contra 92.9 %), y el olvido creció
+([6.12](#612-error-de-salida-en-el-dominio-log-odds-prueba-formal)). En la exploración de
+[8.5](#85-líneas-exploratorias-cambios-de-dominio), la velocidad por modo idealizada, con álgebra
+exacta, sumada a la salida en log-odds, subió el acierto en línea del MNIST permutado corto 20.4
+puntos. Esta prueba mide una versión local, sin aviso de cambio de tarea.
+
+**Mecanismo** (`bioelastic/dendritas/modos.py`). En la entrada x = [e, 1] de cada capa plástica:
+
+- el circuito lateral de la proyección ortogonal hebbiana, que acá nunca consolida, aprende con la
+  regla de Sanger las primeras k = n/4 componentes principales de x, sin aviso de tarea;
+- sus salidas son desinfladas, como en la inhibición lateral ordenada de Sanger: cada neurona
+  lateral responde a lo que las anteriores no explican;
+- cada neurona lateral lleva la media móvil de su actividad al cuadrado, λᵢ, la varianza de su modo.
+  El circuito lleva la de la potencia de la entrada, de la que sale el autovalor medio m;
+- la traza de la plasticidad frena los modos fuertes: x̂ = x − Σᵢ (1 − gᵢ) yᵢ uᵢ, con
+  gᵢ = mín(1, (1 + ε) m / (λᵢ + ε m)) y ε 0.3. Un modo con varianza mucho mayor que la media aprende
+  con ganancia ~ m/λᵢ, como en la versión idealizada; los demás no cambian. La traza nunca se
+  amplifica, y la tasa de aprendizaje, calibrada, fija la escala;
+- la propagación hacia adelante no cambia. Los spikes y las sinapsis laterales se cobran en el mundo.
+
+En la exploración se probó primero la ganancia completa de la versión idealizada, con los modos no
+representados amplificados: con el circuito aprendiendo mientras la red cambia, divergía. Frenar
+solo los modos fuertes es la forma estable.
+
+**Base biológica.**
+
+- Medido: la plasticidad hebbiana en las sinapsis excitatorias y, en parte, en las inhibitorias
+  dependiente de la coincidencia de actividad (tabla de [3.8](#38-consolidación-contra-la-interferencia)).
+- Resultado matemático, no medido en el tejido: que un circuito lateral hebbiano con inhibición
+  ordenada extraiga las componentes principales en orden (Oja, Sanger), y que en la base propia el
+  aprendizaje se desacople en modos ([Saxe, McClelland y Ganguli 2013](https://arxiv.org/abs/1312.6120)).
+- Propuesta, sin medición: que un circuito lateral modifique la traza presináptica de la
+  plasticidad, la misma suposición de la proyección ortogonal hebbiana (3.8), acá con ganancias
+  continuas en lugar de 0 o 1; y que cada neurona lateral lleve la varianza de su modo y la compare
+  con la potencia media de la entrada.
+- Simplificaciones de cálculo: las salidas desinfladas se calculan en forma cerrada con una
+  resolución triangular, equivalente al circuito secuencial; las medias móviles, en lotes.
+
+**Preinscripción** (metadato: 2026-12-21). Criterios en `results/externo/criterios_modos.json` y
+`results/mundo/criterios_necesidad_vm.json`, fijados antes de medir; tests en `tests/test_modos.py`.
+
+- **Bancos:** los tres de la comparación 1, semillas 0 a 9. Candidato `h3c_lo_vm`; control `h3c_lo`,
+  el default vigente. Los dos se calibran igual, con la secuencia completa de tareas en las semillas
+  piloto 100 y 101: mayor acierto en línea entre las tasas cuyo acierto final queda a menos de 2
+  puntos del mejor de la grilla, con la regla del borde. ε queda fijo en 0.3 por presupuesto.
+- **Criterio en bancos:** acierto en línea mayor que el del control, IC 95 % > 0, en los dos
+  permutados; y acierto final no inferior con margen de 2 puntos, IC > −0.02, en los tres bancos.
+- **Si gana en bancos, W4:** 272 semillas nuevas, de la 1698 a la 1969, contra el default vigente
+  (lo), con la tasa calibrada en las semillas piloto 100 a 119.
+  - No inferioridad con los márgenes de necesidad 4: vida (vm − 0.9 lo, IC > 0, y McNemar), anticipación
+    (0.03), balance (10⁻⁵) y estabilidad (95 %).
+  - Ganancia, en el primer nivel del principio de prioridad que no empate: anticipación; si empata,
+    velocidad de reaprendizaje tras reglas nuevas (IC por bootstrap de la diferencia de medianas);
+    si empata, energía de aprender. Pasa al default con la no inferioridad y la ganancia.
+- **Descriptivo, solo en bancos:** la salida en log-odds con la proyección candidata
+  (`h3c_lo_hlopn`, la tasa del control y el τ de la segunda prueba de la etapa 5), contra `h3c_lo` y
+  contra `h3c_hlopn`: una aprende rápido y la otra protege.
 
 ## 7. Registro de resultados negativos
 

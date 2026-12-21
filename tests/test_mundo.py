@@ -505,7 +505,7 @@ from bioelastic.mundo.evolucion import Apertura, Evolucion, aislado, config_evol
 
 def _evo(**kw):
     # el test verifica la mecánica (herencia, mutación, balance, métricas), no el destino de la
-    # población: con 8 por nicho la extinción es estocástica (semillas 1 y 3 se extinguen)
+    # población: con 8 por nicho la extinción es estocástica y cambia con el cerebro
     base = dict(poblacion=8, nichos=2, edad_max=1500, epoca=300, epocas=8, p_regen=0.3,
                 tasa_cambio=0.002, semilla=0)
     base.update(kw)
@@ -535,23 +535,35 @@ def test_evolucion_minima_dos_generaciones():
 
 
 def test_evolucion_con_el_cerebro_por_defecto():
-    """El cerebro en tasas nace, se reproduce y hereda el genoma sin pesos, con el balance cerrado.
-    Semilla 1: con la salida en log-odds por defecto (README 6.12), la población de la semilla 0 se
-    extingue antes de reproducirse; en las semillas 0 a 7, los nacimientos son 79 con log-odds y 71
-    con la salida de H3c."""
-    ev = _evo(semilla=1)
-    serie, hijos = [], {}
-    while ev.t_epoca < ev.ce.epocas:      # los hijos vivos de cada época (al final pueden haber muerto)
-        serie.append(ev.epoca())
-        hijos.update({id(a): a for n in ev.nichos for a in n.mundo.agentes.values() if a.madre >= 0})
-    assert all(f["residuo_balance"] < 1e-9 and f["conducta_invalida"] is None for f in serie)
-    assert sum(f["nacimientos"] for f in serie) > 0 and max(f["generacion_max"] for f in serie) >= 1
-    hijos = list(hijos.values())
-    assert hijos
-    fresco = Agente(hijos[0].genoma, semilla=0, K=7)
-    for h in hijos:
-        assert type(h.mente.red).__name__ == "CerebroTasas"
-        assert [W.shape for W in h.mente.red.red.W[1:]] == [W.shape for W in fresco.red.red.W[1:]]
+    """El cerebro por defecto nace, se reproduce y hereda el genoma sin pesos, con el balance cerrado.
+    La mecánica no depende de que la población sobreviva (README 6.12): a un fundador se le paga la
+    energía de reproducirse y el mundo hace nacer al hijo; la dinámica de la población se verifica en
+    varias semillas por sus invariantes (balance cerrado y conducta válida), que valen se extinga o no."""
+    from bioelastic.mundo.cerebro import CerebroTasas
+    ev = _evo(semilla=0)
+    m = ev.nichos[0].mundo
+    i = sorted(m.agentes)[0]
+    madre = m.agentes[i]
+    g, W_madre = madre.genoma, [W.copy() for W in madre.mente.red.red.W[1:]]
+    hijo = None
+    for _ in range(200):
+        m.pagar(i, 0.05)
+        m.paso()
+        hijos = [a for a in m.agentes.values() if a.madre == i]
+        if hijos:
+            hijo = hijos[0]
+            break
+    assert hijo is not None, "el fundador con energía de sobra no se reprodujo"
+    assert abs(m.balance()) < 1e-9
+    assert isinstance(hijo.mente.red, CerebroTasas) and hijo.mente.red.red.salida == "logodds"
+    fresco = Agente(hijo.genoma, semilla=0, K=7)
+    assert [W.shape for W in hijo.mente.red.red.W[1:]] == [W.shape for W in fresco.red.red.W[1:]]
+    assert any(not np.array_equal(a, b) for a, b in zip(hijo.mente.red.red.W[1:], W_madre))
+    assert hijo.genoma != g                                   # el genoma se hereda con mutación
+    assert m.generacion[max(m.agentes)] == m.generacion.get(i, 0) + 1
+    for s in range(4):                                        # invariantes en varias semillas
+        serie = _evo(semilla=s, epocas=4).correr()
+        assert all(f["residuo_balance"] < 1e-9 and f["conducta_invalida"] is None for f in serie)
 
 
 def test_evolucion_reanudable_bit_a_bit(tmp_path):

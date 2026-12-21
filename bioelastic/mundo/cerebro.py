@@ -58,6 +58,10 @@ que cambian se cobran.
 Salida (README 3.9 y 6.12): salida="logodds" (por defecto), d = t - e en la salida, o "h3c", la regla
 de arriba (el default hasta la prueba formal de 6.12); las ocultas no cambian.
 
+Velocidad propia por modo (README 6.13; modos.py): con modos = eps > 0, cada capa plástica tiene el
+circuito lateral de la proyección, que estima los modos de su entrada con la regla de Sanger, y la
+plasticidad usa la traza con los modos fuertes frenados. Los spikes y las sinapsis laterales se cobran.
+
 Energía (la cobra el mundo): spikes esperados con el conteo de net.spikes() en spikes, 10 e eventos
 por unidad oculta o de salida y presentación (0.5 eventos por ms en 20 ms) y 3 pb spikes extra por
 evento (25 e con pb 0.5), en percibir y en aprender; y cada sinapsis cambiada (red y lecturas).
@@ -66,6 +70,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..dendritas.modos import VelocidadPorModo
 from ..dendritas.proyeccion import ProyeccionHebbiana
 from ..dendritas.rate import RateNet
 from .aprendiz import AprendizTresFactores, _Plastica
@@ -120,7 +125,7 @@ class CerebroTasas(AprendizTresFactores):
                  kappa: float = 0.5, tau_balance: float = 100.0, tau_error: float = 100.0,
                  sentidos=None, eps_pred: float = 0.05, theta: float = 0.7, delta: float = 0.05,
                  tau_lento: float = 1000.0, periodo_critico: int = 4000, proyeccion: float = 0.0,
-                 salida: str = "logodds"):
+                 salida: str = "logodds", modos: float = 0.0):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -153,6 +158,11 @@ class CerebroTasas(AprendizTresFactores):
         # la captura la disparan la transición de g3 a «aprender» y la novedad sensorial
         self.ph = (ProyeccionHebbiana(self.red.sizes, self.capas, proyeccion, semilla)
                    if proyeccion > 0 and self.capas else None)
+        # velocidad propia por modo, local (README 6.13; modos.py), con eps = modos > 0
+        self.vm = (VelocidadPorModo(self.red.sizes, self.capas, modos, semilla)
+                   if modos > 0 and self.capas else None)
+        if self.vm is not None and self.ph is not None:
+            raise ValueError("modos y proyeccion no se combinan en el cerebro")
         nf = n_entrada + int(sum(ocultas))
         self.nf = nf
         self.W_a = _Plastica(np.zeros((n_acciones, nf)))
@@ -242,8 +252,22 @@ class CerebroTasas(AprendizTresFactores):
         c["eventos"] += 1
         d = red.deltas(e, self._T[int(simbolo)])
         ph = self.ph
+        vm = self.vm
         for l in self.capas:
-            if ph is None or not len(ph.circ[l].M):
+            if vm is not None:
+                ci = vm.circ[l]
+                s0, h0 = ci.spk_laterales, ci.syn_hebb
+                Xp = vm.traza(l, vm.aumentar(e[l - 1][None]))
+                u = (red.eta * np.outer(d[l], Xp[0])).astype(red.W[l].dtype)
+                dW, db = u[:, :-1], u[:, -1]
+                Xa = Xh = MX = None
+                s1 = int(round(ci.spk_laterales - s0))
+                self._spk += s1
+                c["spk_aprender"] += s1
+                c["spk_lateral"] += s1
+                self._syn += ci.syn_hebb - h0
+                c["syn_lateral"] += ci.syn_hebb - h0
+            elif ph is None or not len(ph.circ[l].M):
                 dW = (red.eta * np.outer(d[l], e[l - 1])).astype(red.W[l].dtype)
                 db = (red.eta * d[l]).astype(red.b[l].dtype)
                 Xa = Xh = MX = None
