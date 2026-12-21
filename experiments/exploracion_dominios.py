@@ -53,7 +53,8 @@ Tres bancos, uno por concepto con prueba propia:
              duro y suave reciben el fin de cada tarea como dato (oráculo) y calculan los modos con
              álgebra lineal exacta: es la versión idealizada, para separar el concepto del disparo
              por sorpresa y del circuito hebbiano. Control de velocidad: h3c_rapida, la misma h3c
-             con la tasa de su grilla de mejor acierto en línea.
+             con la tasa de su grilla de mejor acierto en línea. Referencia no bioplausible: van,
+             SGD con ReLU y softmax (exp_externo.MLPRelu), elegido por el acierto en línea.
 
 Uso: python experiments/exploracion_dominios.py <banco> calibrar | medir [s0-s1] | resumen
      python experiments/exploracion_dominios.py todo
@@ -423,12 +424,13 @@ def correr_expansion(nombre, condicion, semilla, eta):
 
 
 # ============================================================================ banco modos
-APRENDICES_MODOS = ("h3c", "vel", "duro", "suave")
+APRENDICES_MODOS = ("h3c", "vel", "duro", "suave", "van")
 GRILLA_MODOS = {"h3c": [{"eta": e} for e in (0.01, 0.03, 0.1, 0.3)],
                 "vel": [{"eta": e, "eps": c} for e in (0.01, 0.03, 0.1) for c in (0.3, 3.0)]
-                + [{"eta": e, "eps": c} for e, c in ((0.3, 0.3), (0.3, 3.0), (0.1, 0.1), (0.3, 0.1))],
-                "duro": [{"eta": 0.03, "tau": t} for t in (0.5, 0.7, 0.9)],
-                "suave": [{"eta": 0.03, "alfa": a} for a in (0.1, 1.0, 10.0)]}
+                + [{"eta": e, "eps": c} for e, c in ((0.3, 0.3), (0.3, 3.0), (0.1, 0.1), (0.3, 0.1), (1.0, 0.3))],
+                "duro": [{"eta": 0.03, "tau": t} for t in (0.5, 0.7, 0.9, 0.97)],
+                "suave": [{"eta": 0.03, "alfa": a} for a in (0.1, 1.0, 10.0, 100.0)],
+                "van": [{"eta": l} for l in (0.01, 0.03, 0.1, 0.3)]}
 MODOS = dict(n_tareas=5, por_tarea=10_000, n_test=2_000, lote=10, ocultas=(256, 256))
 PILOTO_MED_MODOS = tuple(range(102, 112))
 
@@ -533,7 +535,12 @@ def correr_modos(tipo, hp, semilla):
     Xtr, ytr, Xte, yte = mnist()
     ev = tareas_modos(semilla, ytr, yte)
     sizes = [784, *MODOS["ocultas"], 10]
-    net = RedModos(sizes, tipo, hp, 20_000 + semilla)
+    if tipo == "van":       # referencia: SGD con ReLU y softmax (exp_externo.MLPRelu); eta es su lr
+        from exp_externo import MLPRelu
+        net = MLPRelu(sizes, hp["eta"], 20_000 + semilla)
+        net.modos_consolidados = lambda: [0, 0, 0]
+    else:
+        net = RedModos(sizes, tipo, hp, 20_000 + semilla)
     K, B = len(ev), MODOS["lote"]
     acc = np.full((K, K), np.nan)
     oks = []
@@ -620,7 +627,7 @@ def calibrar(banco):
                 R = [_cache(banco, f"cal_{a}_{_hpstr(hp)}_s{s}", lambda hp=hp, s=s: correr_modos(a, hp, s))
                      for s in PILOTO_CAL]
                 res.append((float(np.mean([r["A"] for r in R])), float(np.mean([r["en_linea"] for r in R])), hp))
-            if a == "vel":
+            if a in ("vel", "van"):
                 elegidas[a] = max(res, key=lambda z: z[1])[2]
             else:
                 elegidas[a] = max(res, key=lambda z: z[0])[2]
@@ -730,7 +737,8 @@ def resumen(banco):
                           "en_linea": float(np.mean([r["en_linea"] for r in v])),
                           "en_linea_primera": float(np.mean([r["en_linea_primera"] for r in v])),
                           "modos_consolidados": v[0]["modos_consolidados"]}
-        for a, b in (("vel", "h3c_rapida"), ("vel", "h3c"), ("duro", "h3c"), ("suave", "h3c"), ("suave", "duro")):
+        for a, b in (("vel", "h3c_rapida"), ("vel", "h3c"), ("duro", "h3c"), ("suave", "h3c"), ("suave", "duro"),
+                     ("van", "h3c_rapida"), ("van", "vel")):
             if R.get(a) and R.get(b) and len(R[a]) == len(R[b]):
                 out[f"{a}-{b}"] = {k: ic_pareado([r[k] for r in R[a]], [r[k] for r in R[b]])
                                    for k in ("A", "en_linea", "en_linea_primera")}
