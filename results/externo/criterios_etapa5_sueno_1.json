@@ -24,20 +24,53 @@
  },
  "calibracion": {
   "banco": "smnist_mir",
-  "semillas": [110, 111, 112, 113, 114, 115, 116, 117, 118, 119],
+  "semillas": [
+   110,
+   111,
+   112,
+   113,
+   114,
+   115,
+   116,
+   117,
+   118,
+   119
+  ],
   "grilla": {
-   "umbral": [3, 10, 30],
-   "repasos_por_unidad": [4, 8, 16]
+   "umbral": [
+    3,
+    10,
+    30
+   ],
+   "repasos_por_unidad": [
+    4,
+    8,
+    16
+   ]
   },
   "regla": "mayor acierto final medio en las semillas piloto; empate dentro de 0.005, menos repasos por muestra de vigilia. Los mismos valores se usan en los permutados, sin recalibrar"
  },
- "semillas_medicion": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+ "semillas_medicion": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
  "criterio_principal": {
   "banco": "smnist_mir",
   "regla": "la diferencia pareada de acierto final A (h3c_sueno - h3c) tiene IC 95 % con límite inferior > 0 y h3c_sueno supera a h3c en 10 de 10 semillas"
  },
  "control_de_dano": {
-  "bancos": ["pmnist_agem", "pmnist_hlop"],
+  "bancos": [
+   "pmnist_agem",
+   "pmnist_hlop"
+  ],
   "medida": "acierto final A",
   "margen_puntos": 2,
   "regla": "límite inferior del IC 95 % de la diferencia pareada (h3c_sueno - h3c) mayor que -2 puntos en los dos permutados"
@@ -50,9 +83,22 @@
  },
  "combinacion": {
   "aprendiz": "h3c_sueno_hlopn: el sueño con la proyección ortogonal hebbiana con necesidad (tercera prueba), con el tau de la segunda prueba en cada banco (hiperparametros_etapa5_2.json)",
-  "bancos": ["smnist_mir", "pmnist_agem", "pmnist_hlop"],
+  "bancos": [
+   "smnist_mir",
+   "pmnist_agem",
+   "pmnist_hlop"
+  ],
   "regla": "descriptiva: diferencias pareadas contra h3c y contra h3c_hlopn"
  },
  "costo": "repasos por muestra de vigilia, sueños por corrida, asambleas, contextos abiertos, valores guardados y CPU",
- "decision": "si se cumplen el criterio principal y el control de daño, el sueño queda en el código como candidato fuera del default, con tests, para la prueba en el mundo W4 cuando exista. Si no se cumplen, se borra del código y se registra en la sección 7 del README"
+ "decision": "si se cumplen el criterio principal y el control de daño, el sueño queda en el código como candidato fuera del default, con tests, para la prueba en el mundo W4 cuando exista. Si no se cumplen, se borra del código y se registra en la sección 7 del README",
+ "enmiendas": [
+  {
+   "numero": 1,
+   "fecha": "2026-12-20",
+   "momento": "después de medir smnist_mir y antes de medir cualquier corrida de la combinación en los permutados",
+   "cambio": "la combinación h3c_sueno_hlopn en pmnist_agem y pmnist_hlop se mide con las semillas 0 a 2; en smnist_mir, con las 0 a 9 (ya medidas)",
+   "motivo": "presupuesto de CPU: con 16 repasos por unidad de presión, una corrida de pmnist_agem con sueño cuesta unas 9 veces la de h3c (unos 13 minutos de una CPU), y la máquina se comparte. El control de daño (h3c_sueno, semillas 0 a 9) no cambia; la combinación es descriptiva"
+  }
+ ]
 }
