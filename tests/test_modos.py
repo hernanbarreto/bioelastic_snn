@@ -1,4 +1,4 @@
-"""Tests de la prueba formal de la velocidad propia por modo, local (README 6.13):
+"""Tests de la prueba formal de la velocidad propia por modo, local (README 6.14):
 bioelastic/dendritas/modos.py, el cerebro (bioelastic/mundo/cerebro.py), los bancos externos
 (experiments/exp_externo.py) y el mundo (experiments/exp_necesidad.py)."""
 import json

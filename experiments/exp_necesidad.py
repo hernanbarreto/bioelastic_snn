@@ -68,7 +68,7 @@ CONDICIONES = {"a": ("completa", "deficit"), "b": ("completa", "siempre"), "c": 
                       {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_logodds"}),
                "d_lo": ("reservorio", "alostatica_informacion",
                         {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_logodds"}),
-               # prueba formal de la velocidad por modo local (README 6.13): el default con la salida en
+               # prueba formal de la velocidad por modo local (README 6.14): el default con la salida en
                # log-odds y el circuito lateral que frena los modos fuertes ("vm_<eta>" en la calibración)
                "vm": ("completa", "alostatica_informacion",
                       {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos"}),

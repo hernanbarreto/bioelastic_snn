@@ -58,7 +58,7 @@ que cambian se cobran.
 Salida (README 3.9 y 6.12): salida="logodds" (por defecto), d = t - e en la salida, o "h3c", la regla
 de arriba (el default hasta la prueba formal de 6.12); las ocultas no cambian.
 
-Velocidad propia por modo (README 6.13; modos.py): con modos = eps > 0, cada capa plástica tiene el
+Velocidad propia por modo (README 6.14; modos.py): con modos = eps > 0, cada capa plástica tiene el
 circuito lateral de la proyección, que estima los modos de su entrada con la regla de Sanger, y la
 plasticidad usa la traza con los modos fuertes frenados. Los spikes y las sinapsis laterales se cobran.
 
@@ -158,7 +158,7 @@ class CerebroTasas(AprendizTresFactores):
         # la captura la disparan la transición de g3 a «aprender» y la novedad sensorial
         self.ph = (ProyeccionHebbiana(self.red.sizes, self.capas, proyeccion, semilla)
                    if proyeccion > 0 and self.capas else None)
-        # velocidad propia por modo, local (README 6.13; modos.py), con eps = modos > 0
+        # velocidad propia por modo, local (README 6.14; modos.py), con eps = modos > 0
         self.vm = (VelocidadPorModo(self.red.sizes, self.capas, modos, semilla)
                    if modos > 0 and self.capas else None)
         if self.vm is not None and self.ph is not None:

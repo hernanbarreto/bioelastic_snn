@@ -1,0 +1,100 @@
+{
+ "banco": "smnist_mir",
+ "aprendiz": "h3c_sueno",
+ "hp": {
+  "k": 12,
+  "prioridad": true,
+  "eta": 0.1,
+  "umbral": 3,
+  "repasos_por_unidad": 8
+ },
+ "semilla": 111,
+ "fase": "med",
+ "n_tareas": 5,
+ "acc": [
+  [
+   0.9981,
+   NaN,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9745,
+   0.95,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9835,
+   0.4569,
+   0.9429,
+   NaN,
+   NaN
+  ],
+  [
+   0.9877,
+   0.4466,
+   0.9498,
+   0.4713,
+   NaN
+  ],
+  [
+   0.983,
+   0.474,
+   0.9328,
+   0.4693,
+   0.0308
+  ]
+ ],
+ "A": 0.5779668771258575,
+ "F": 0.12755595345130344,
+ "BWT": -0.1258216951802255,
+ "A_diag": 0.6786242332700378,
+ "en_linea": 0.5902,
+ "en_linea_por_tarea": [
+  0.975,
+  0.823,
+  0.614,
+  0.326,
+  0.213
+ ],
+ "muestras_por_tarea": [
+  200,
+  400,
+  700,
+  1100,
+  1100
+ ],
+ "muestras_media": 700.0,
+ "tareas_que_llegan": 3,
+ "lca_Z": [
+  0.0127,
+  0.0927,
+  0.1911,
+  0.1079,
+  0.1936,
+  0.2947,
+  0.2804,
+  0.2786,
+  0.2832,
+  0.3933,
+  0.2447
+ ],
+ "LCA10": 0.21571712921307729,
+ "spikes_por_inferencia": 6715.157775878906,
+ "capturas_acumuladas_por_tarea": null,
+ "sorpresas_error": null,
+ "laterales": null,
+ "spikes_laterales_por_muestra": null,
+ "sueno": {
+  "suenos": 500,
+  "repasos": 24262,
+  "repasos_por_muestra": 4.8524,
+  "asambleas": 10,
+  "contextos_abiertos": 0,
+  "floats_memoria": 101930
+ },
+ "cpu_s": 4.8997717229999935
+}

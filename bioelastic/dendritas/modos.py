@@ -1,4 +1,4 @@
-"""Velocidad propia por modo, local y sin aviso de cambio de tarea (README 6.13; versión idealizada en
+"""Velocidad propia por modo, local y sin aviso de cambio de tarea (README 6.14; versión idealizada en
 la exploración de 8.5).
 
 En la base propia de la entrada de una capa, x = [e_{l-1}, 1], el aprendizaje se desacopla en modos, y
