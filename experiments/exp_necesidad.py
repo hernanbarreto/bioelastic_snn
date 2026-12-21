@@ -336,6 +336,7 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
            "frac_tiempo_real": t_real / max(vivio, 1),
            "apuestas": apuestas, "serie_E_cada_100": serie_E, "serie_actividad": serie_act,
            "cambios_t": cambios_t, "cambios_tipo": tipos,
+           "acierto_por_tipo": acierto_por_tipo(pred_serie, cambios_t, tipos),
            "reaprendizaje": reaprendizaje(pred_serie, cambios_t, vivio, tipos=tipos),
            "cpu_s": time.process_time() - t0}
     por_spike, por_sin = cfg.por_spike, cfg.por_sinapsis
@@ -358,6 +359,21 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
         out["energia_aprender"] = sinapsis * por_sin
     out["energia_aprender_por_paso"] = out["energia_aprender"] / max(vivio, 1)
     return out
+
+
+def acierto_por_tipo(pred_serie, cambios_t, tipos) -> dict:
+    """W3 y W4: acierto de anticipación en los tramos que siguen a un cambio a una estación que vuelve
+    con sus reglas («vuelve») y a reglas nuevas («nueva»); «inicial», antes del primer cambio."""
+    if not tipos:
+        return {}
+    ts = np.array(cambios_t, int)
+    acc = {"inicial": [0, 0], "vuelve": [0, 0], "nueva": [0, 0]}
+    for t, ok in pred_serie:
+        j = int(np.searchsorted(ts, t, side="right")) - 1
+        tp = "inicial" if j < 0 else tipos[j]
+        acc[tp][0] += ok
+        acc[tp][1] += 1
+    return {k: (v[0] / v[1] if v[1] else None) for k, v in acc.items()} | {f"n_{k}": v[1] for k, v in acc.items()}
 
 
 def reaprendizaje(pred_serie, cambios_t, fin, ventana=None, fraccion=None, tipos=None) -> list[dict]:
@@ -696,10 +712,21 @@ def veredicto_e5b(prefijo=PREFIJO):
                                                       or np.isnan(y["pred_real_acierto_tercios"][k]))]
         C[f"anticipacion_tercio{k + 1}_hl-pc"] = comparar([{**x, "t": x["pred_real_acierto_tercios"][k]} for x, _ in par],
                                                           [{**y, "t": y["pred_real_acierto_tercios"][k]} for _, y in par], "t")
+    for tp in ("vuelve", "nueva"):
+        par = [(x, y) for x, y in zip(hl, pc) if (x.get("acierto_por_tipo") or {}).get(tp) is not None
+               and (y.get("acierto_por_tipo") or {}).get(tp) is not None]
+        if len(par) > 2:
+            C[f"anticipacion_{tp}_hl-pc"] = comparar([{**x, "t": x["acierto_por_tipo"][tp]} for x, _ in par],
+                                                     [{**y, "t": y["acierto_por_tipo"][tp]} for _, y in par], "t")
+    for y in ("c", "d_pc"):
+        R_y = [_hecho(f"{prefijo}_{y}_s{s_}") for s_ in semillas]
+        if all(r is not None for r in R_y):
+            C[f"vida_pc-{y}"] = comparar(pc, R_y)
+            C[f"anticipacion_pc-{y}"] = comparar(pc, R_y, "pred_real_acierto")
     cv = no_inferior(C["vida_hl-0.9pc"], 0.0)
     ca = no_inferior(C["anticipacion_hl-pc"], M["anticipacion"])
     out = {"semillas": [semillas[0], semillas[-1], len(semillas)], "tau_mundo": crit["diseno"]["proyeccion"],
-           "tabla": tabla(semillas, prefijo, ("hl", "pc")), "comparaciones": C,
+           "tabla": tabla(semillas, prefijo, ("hl", "pc", "c", "d_pc")), "comparaciones": C,
            "capturas_por_vida": float(np.mean([r["capturas"] for r in hl])),
            "laterales_consolidadas_media": {l: float(np.mean([r["laterales"][l]["consolidadas"] for r in hl]))
                                             for l in hl[0]["laterales"]},
@@ -708,6 +735,8 @@ def veredicto_e5b(prefijo=PREFIJO):
                                            for tp in ("vuelve", "nueva")} for c in ("hl", "pc")}
                                       if any("tipo" in f for r in hl for f in r["reaprendizaje"]) else None),
            "criterios": {"vida_no_inferior": cv, "anticipacion_no_inferior": ca},
+           "etapa_4_se_sostiene": (bool(gana(C["vida_pc-c"]) and gana(C["vida_pc-d_pc"]))
+                                   if "vida_pc-c" in C and "vida_pc-d_pc" in C else None),
            "entra_al_default": bool(cv and ca)}
     _guardar(f"{prefijo}_veredicto", out)
     print(json.dumps({k: out[k] for k in ("criterios", "entra_al_default", "capturas_por_vida")}, indent=1))

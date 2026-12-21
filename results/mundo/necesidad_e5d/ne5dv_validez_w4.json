@@ -1,0 +1,137 @@
+{
+ "semillas": [
+  200,
+  259,
+  60
+ ],
+ "mundo": {
+  "capacidad": 0,
+  "fuentes": [
+   "real",
+   "real",
+   "ruido"
+  ],
+  "firmas": [
+   0,
+   3,
+   -1
+  ],
+  "por_spike": 1e-06,
+  "p_regen": 0.025,
+  "tasa_cambio": 0.0,
+  "ciclo_orden2": 12,
+  "ciclo_max_orden1": 0.34,
+  "tasa_estacion": 0.001,
+  "p_estacion_nueva": 0.2,
+  "costo_error_apuesta": 0.04
+ },
+ "niveles": {
+  "or_0.4": {
+   "vida": 4283.2,
+   "anticipacion": 0.4003954467155709,
+   "llegan": 0
+  },
+  "or_0.55": {
+   "vida": 4541.516666666666,
+   "anticipacion": 0.550074080274117,
+   "llegan": 0
+  },
+  "or_0.7": {
+   "vida": 6562.25,
+   "anticipacion": 0.7000444465384185,
+   "llegan": 0
+  },
+  "or_0.85": {
+   "vida": 27602.683333333334,
+   "anticipacion": 0.8501611149903536,
+   "llegan": 46
+  },
+  "or_0.98": {
+   "vida": 30000.0,
+   "anticipacion": 0.9799226861117424,
+   "llegan": 60
+  }
+ },
+ "vecinos": {
+  "or_0.55-or_0.4": {
+   "n": 60,
+   "media": 258.31666666666666,
+   "ic95": [
+    161.73719135000766,
+    354.89614198332566
+   ],
+   "a_mejor_en": 51,
+   "b_mejor_en": 8,
+   "mcnemar_a_sobrevive_b_no": 0,
+   "mcnemar_b_sobrevive_a_no": 0,
+   "p_a_mejor": 1.0,
+   "p_b_mejor": 1.0
+  },
+  "or_0.7-or_0.55": {
+   "n": 60,
+   "media": 2020.7333333333333,
+   "ic95": [
+    1438.742142565185,
+    2602.7245241014816
+   ],
+   "a_mejor_en": 56,
+   "b_mejor_en": 4,
+   "mcnemar_a_sobrevive_b_no": 0,
+   "mcnemar_b_sobrevive_a_no": 0,
+   "p_a_mejor": 1.0,
+   "p_b_mejor": 1.0
+  },
+  "or_0.85-or_0.7": {
+   "n": 60,
+   "media": 21040.433333333334,
+   "ic95": [
+    19477.338432440065,
+    22603.528234226604
+   ],
+   "a_mejor_en": 59,
+   "b_mejor_en": 1,
+   "mcnemar_a_sobrevive_b_no": 46,
+   "mcnemar_b_sobrevive_a_no": 0,
+   "p_a_mejor": 1.4210854715202004e-14,
+   "p_b_mejor": 1.0
+  },
+  "or_0.98-or_0.85": {
+   "n": 60,
+   "media": 2397.3166666666666,
+   "ic95": [
+    959.6479648824418,
+    3834.9853684508917
+   ],
+   "a_mejor_en": 14,
+   "b_mejor_en": 0,
+   "mcnemar_a_sobrevive_b_no": 14,
+   "mcnemar_b_sobrevive_a_no": 0,
+   "p_a_mejor": 6.103515625e-05,
+   "p_b_mejor": 1.0
+  }
+ },
+ "memoria": {
+  "vida_e": 8633.566666666668,
+  "vida_e_ctx": 11238.133333333333,
+  "anticipacion_e": 0.8334026450314376,
+  "anticipacion_e_ctx": 0.9411608140490115,
+  "e_ctx_menos_e": {
+   "n": 60,
+   "media": 2604.5666666666666,
+   "ic95": [
+    620.5466690926473,
+    4588.586664240685
+   ],
+   "a_mejor_en": 44,
+   "b_mejor_en": 16,
+   "mcnemar_a_sobrevive_b_no": 1,
+   "mcnemar_b_sobrevive_a_no": 0,
+   "p_a_mejor": 0.5,
+   "p_b_mejor": 1.0
+  }
+ },
+ "dosis_monotona": true,
+ "vecinos_ic_positivo": true,
+ "memoria_paga": true,
+ "pasa": true
+}

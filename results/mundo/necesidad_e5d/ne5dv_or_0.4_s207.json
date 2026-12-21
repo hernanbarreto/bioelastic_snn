@@ -1,0 +1,144 @@
+{
+ "cond": "or_0.4",
+ "semilla": 207,
+ "vida": 4271,
+ "murio": true,
+ "causa": "energia",
+ "energia_total": 9.569016999999988,
+ "racion": 8.269998639999939,
+ "ingreso_apuestas": 6.0000000000000036,
+ "balance_por_paso": -0.000835639662842422,
+ "spikes": 29890,
+ "sinapsis": 7613175,
+ "pred_real_acierto": 0.401654174205221,
+ "pred_real_n": 3869,
+ "pred_real_acierto_ultimo_tercio": 0.3881961762261014,
+ "pred_real_acierto_tercios": [
+  0.4129643117261471,
+  0.40216550657385924,
+  0.3881961762261014
+ ],
+ "frac_tiempo_real": 0.9058768438304846,
+ "apuestas": {
+  "real": [
+   205,
+   75
+  ],
+  "falsa": [
+   0,
+   0
+  ],
+  "toxica": [
+   0,
+   0
+  ]
+ },
+ "serie_E_cada_100": [
+  0.4806,
+  0.4679,
+  0.4748,
+  0.5087,
+  0.5054,
+  0.4657,
+  0.4674,
+  0.6076,
+  0.469,
+  0.4748,
+  0.4801,
+  0.4825,
+  0.4493,
+  0.5621,
+  0.4745,
+  0.4617,
+  0.46,
+  0.4246,
+  0.4042,
+  0.517,
+  0.5189,
+  0.5757,
+  0.4693,
+  0.4089,
+  0.5184,
+  0.6885,
+  0.4729,
+  0.4306,
+  0.4597,
+  0.4187,
+  0.5099,
+  0.5007,
+  0.544,
+  0.4701,
+  0.5004,
+  0.4935,
+  0.5491,
+  0.436,
+  0.4747,
+  0.4279,
+  0.3799,
+  0.1735
+ ],
+ "serie_actividad": [
+  [
+   1000,
+   7.0,
+   null
+  ],
+  [
+   2000,
+   7.0,
+   null
+  ],
+  [
+   3000,
+   7.0,
+   null
+  ],
+  [
+   4000,
+   7.0,
+   null
+  ]
+ ],
+ "cambios_t": [
+  2474,
+  3579,
+  3815
+ ],
+ "cambios_tipo": [
+  "nueva",
+  "vuelve",
+  "vuelve"
+ ],
+ "reaprendizaje": [
+  {
+   "t0": 2474,
+   "previo": 0.365,
+   "pasos": 213,
+   "predicciones": 200,
+   "caida": 0.41,
+   "hasta": 3579,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 3579,
+   "previo": 0.415,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 3815,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 3815,
+   "previo": 0.37,
+   "pasos": 256,
+   "predicciones": 201,
+   "caida": 0.33,
+   "hasta": 4271,
+   "tipo": "vuelve"
+  }
+ ],
+ "cpu_s": 1.6946160270000004,
+ "energia_aprender": 0.304527,
+ "energia_aprender_por_paso": 7.130110044486068e-05
+}
