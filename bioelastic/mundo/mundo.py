@@ -128,6 +128,9 @@ class ConfigMundo:
     # p_estacion_nueva, en que trae reglas nuevas. La primera visita de cada estación es nueva
     tasa_estacion: float = 0.0
     p_estacion_nueva: float = 0.0
+    # economía en la que la inteligencia paga (W4, etapa 5): una apuesta errada sobre una fuente que
+    # paga, además de gastar la unidad, le cuesta al agente esta energía
+    costo_error_apuesta: float = 0.0
     # reglas de orden 2 con ciclo largo (etapa 4, necesidad 2): si > 0, cada fuente aprendible recorre
     # un ciclo de esta longitud en el que el par (anterior, actual) determina el siguiente y el símbolo
     # actual solo no alcanza (acierto del mejor predictor de un símbolo <= ciclo_max_orden1)
@@ -525,6 +528,10 @@ class Mundo:
                 v.liq1 += e
             else:
                 self.disipada += e
+                if cfg.costo_error_apuesta > 0:
+                    pe = min(cfg.costo_error_apuesta, v.E)
+                    v.E -= pe
+                    self.disipada += pe
             if rol == "toxica":
                 v.cor1 += cfg.corrupcion_toxica
             v.aliento = self.firma[k]
