@@ -62,9 +62,16 @@ def test_logodds_solo_cambia_la_salida_y_desaprende_lo_saturado():
 
 
 def test_cerebro_por_defecto_y_salida_invalida():
+    """Desde la prueba formal de 6.12, la salida en log-odds es el default del cerebro y del agente;
+    las condiciones viejas del experimento fijan la salida de H3c."""
+    from bioelastic.mundo import Agente
     G = Genoma.defecto().valores()
     c = CerebroTasas(20, 6, G, np.random.default_rng(0), ocultas=(8, 8), semilla=3)
-    assert c.red.salida == "h3c"
+    assert c.red.salida == "logodds"
+    assert Agente(semilla=1, K=3).red.red.salida == "logodds"
+    crit = json.loads(CRIT.read_text())
+    f = X.fabrica("pc", 1, dict(crit["diseno"], eta_logodds=0.1), 3)
+    assert f(20, 6, G, np.random.default_rng(0)).red.salida == "h3c"
     with pytest.raises(ValueError):
         CerebroTasas(20, 6, G, np.random.default_rng(0), ocultas=(8, 8), semilla=3, salida="otra")
 

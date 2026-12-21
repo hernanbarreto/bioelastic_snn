@@ -128,7 +128,7 @@ def test_banco_lote1_es_el_cerebro_con_proyeccion():
     n, cambio = 6000, 4000
     X_, Y_ = _flujo_con_cambio(n, cambio)
     c = CerebroTasas(17, 7, G, np.random.default_rng(1), eta=0.1, semilla=20_000, resolucion=0.0,
-                     compuerta="siempre", periodo_critico=0, proyeccion=0.95)
+                     compuerta="siempre", periodo_critico=0, proyeccion=0.95, salida="h3c")
     r = X.RedTasas([17, 32, 32, 4], "h3c", 0.1, 20_000, hlop_tau=0.95)
     for t in range(n):
         if t:

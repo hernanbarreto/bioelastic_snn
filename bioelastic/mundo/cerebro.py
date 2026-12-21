@@ -38,12 +38,15 @@ con hambre(E) = clip(2 (E_eq - E) / E_eq, 0, 1), la misma de senales.py. Con per
 cualquier compuerta queda abierta del todo (N = 1) en los primeros P pasos de la vida: el período
 crítico del desarrollo (Hensch 2005); después actúa sin cambios.
 
-Por defecto (README 6.2, necesidad 6): plasticidad completa, período crítico de 4 000 pasos (la
-crianza del diseño de la etapa 4) y después la compuerta alostatica_informacion (g3) con theta 0.7,
-delta 0.05, tau_lento 1000, tau 1000 y kappa 0.5. Con 272 semillas nuevas cumple los 4 criterios de
-salida de la etapa 4 contra aprender siempre: la misma vida y la misma anticipación con 23 % menos
-de energía de aprender. g2 y g3 sin período crítico anticiparon peor (necesidad 4 y 5). Es el
-cerebro por defecto del agente.
+Por defecto (README 6.2, necesidad 6, y 6.12): plasticidad completa, período crítico de 4 000 pasos
+(la crianza del diseño de la etapa 4) y después la compuerta alostatica_informacion (g3) con theta
+0.7, delta 0.05, tau_lento 1000, tau 1000 y kappa 0.5. Con 272 semillas nuevas cumple los 4 criterios
+de salida de la etapa 4 contra aprender siempre: la misma vida y la misma anticipación con 23 % menos
+de energía de aprender. g2 y g3 sin período crítico anticiparon peor (necesidad 4 y 5). Desde la
+prueba formal de 6.12, la salida aprende en el dominio log-odds (salida="logodds"): en W4, con 272
+semillas nuevas, anticipa 0.187 más, vuelve a anticipar tras reglas nuevas en 609 pasos contra
+1 061 y vive 7 592 pasos más que la misma red con la salida de H3c. Es el cerebro por defecto del
+agente.
 
 Proyección ortogonal hebbiana (etapa 5, segunda prueba; proyeccion.py): con proyeccion = tau > 0, cada
 capa plástica tiene un circuito lateral que aprende con la regla hebbiana generalizada el subespacio de
@@ -52,8 +55,8 @@ captura (consolidar las neuronas laterales nuevas hasta la fracción tau de la e
 transición de g3 a «aprender» y la novedad sensorial. Los spikes laterales y las sinapsis laterales
 que cambian se cobran.
 
-Salida (prueba formal del error en log-odds, README 3.9 y 6.12): salida="h3c" (la regla de arriba) o
-"logodds", d = t - e en la salida, con las ocultas sin cambios.
+Salida (README 3.9 y 6.12): salida="logodds" (por defecto), d = t - e en la salida, o "h3c", la regla
+de arriba (el default hasta la prueba formal de 6.12); las ocultas no cambian.
 
 Energía (la cobra el mundo): spikes esperados con el conteo de net.spikes() en spikes, 10 e eventos
 por unidad oculta o de salida y presentación (0.5 eventos por ms en 20 ms) y 3 pb spikes extra por
@@ -117,7 +120,7 @@ class CerebroTasas(AprendizTresFactores):
                  kappa: float = 0.5, tau_balance: float = 100.0, tau_error: float = 100.0,
                  sentidos=None, eps_pred: float = 0.05, theta: float = 0.7, delta: float = 0.05,
                  tau_lento: float = 1000.0, periodo_critico: int = 4000, proyeccion: float = 0.0,
-                 salida: str = "h3c"):
+                 salida: str = "logodds"):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
