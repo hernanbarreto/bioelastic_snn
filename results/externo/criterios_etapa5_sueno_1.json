@@ -1,0 +1,104 @@
+{
+ "experimento": "etapa 5, cuarta prueba: sueño con repaso generativo gobernado por la presión de sueño (h3c_sueno), contra el olvido entre clases en MNIST dividido por clases con el protocolo de MIR",
+ "fecha_preinscripcion": "2026-12-20",
+ "commit_base": "416517b",
+ "antecedente": "comparación externa 1 y pruebas 1 a 3 de la etapa 5 (README 6.7 a 6.9 y 9.1): en smnist_mir todo método sin repaso queda entre 15.6 y 19.3 %; h3c 19.0 %; la proyección ortogonal hebbiana no captura en ese banco. Los métodos publicados que salen del piso guardan ejemplos (ER 82.1, ER-MIR 87.6, GEM 86.3, 50 por clase) o entrenan un generador con retropropagación (GEN 79.3, GEN-MIR 82.1)",
+ "mecanismo": {
+  "nombre": "h3c_sueno",
+  "hipocampo": "una asamblea por clase enseñada y por contexto; cada asamblea aprende en vigilia, con reglas hebbianas locales, la media de la entrada de su clase (tasa 1/min(n, n_max)) y k neuronas de factores con la regla de CCIPCA (Hebb con olvido e inhibición lateral que resta lo explicado); no guarda ninguna entrada. Generar: x = clip(mu + sum_i z_i sqrt(|v_i|) v_i/|v_i|, 0, 1), z ~ N(0, 1)",
+  "contexto": "si la media rápida (100 muestras) de la distancia normalizada |x - mu|^2 / D de las muestras con asamblea madura supera theta_ctx, se abre un contexto nuevo y las asambleas viejas quedan fijas",
+  "presion": "P += error de anticipación de cada muestra aprendida en vigilia, 1 - p(clase enseñada) con la normalización de cerebro.py (el error del detector de g3). Si P >= umbral, la red duerme: repasa round(r P) muestras generadas en lotes del tamaño del lote del banco, con la clase de la asamblea como enseñanza del apical de salida y la misma plasticidad H3c; después P = 0. Dormida, la red no observa: sin detector de sorpresa, sin aprendizaje del hipocampo ni del circuito lateral",
+  "prioridad": "la asamblea que se repasa se elige con probabilidad proporcional a su debilidad + 0.05; la debilidad es la media móvil (0.1) del error de anticipación sobre sus repasos, y nace en 1",
+  "codigo": "bioelastic/dendritas/repaso.py; experiments/exp_externo.py (RedTasas(sueno=...), aprendices h3c_sueno, h3c_sueno_hlopn y h3c_er); tests en tests/test_repaso.py"
+ },
+ "parametros_fijos": {
+  "k": 12,
+  "n_max": 1000,
+  "n_min": 20,
+  "theta_ctx": 1.5,
+  "tau_novedad": 100,
+  "l_ccipca": 2.0,
+  "prioridad": true,
+  "eta": "la de h3c en cada banco (hiperparametros_1.json): 0.1 en smnist_mir y 0.03 en los permutados",
+  "nota": "k, la prioridad por debilidad y la forma de la presión se eligieron en el desarrollo con las semillas piloto 102 a 107 (descriptivo, README 6.10); no se tocaron las semillas de medición"
+ },
+ "calibracion": {
+  "banco": "smnist_mir",
+  "semillas": [
+   110,
+   111,
+   112,
+   113,
+   114,
+   115,
+   116,
+   117,
+   118,
+   119
+  ],
+  "grilla": {
+   "umbral": [
+    3,
+    10,
+    30
+   ],
+   "repasos_por_unidad": [
+    4,
+    8,
+    16
+   ]
+  },
+  "regla": "mayor acierto final medio en las semillas piloto; empate dentro de 0.005, menos repasos por muestra de vigilia. Los mismos valores se usan en los permutados, sin recalibrar"
+ },
+ "semillas_medicion": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "criterio_principal": {
+  "banco": "smnist_mir",
+  "regla": "la diferencia pareada de acierto final A (h3c_sueno - h3c) tiene IC 95 % con límite inferior > 0 y h3c_sueno supera a h3c en 10 de 10 semillas"
+ },
+ "control_de_dano": {
+  "bancos": [
+   "pmnist_agem",
+   "pmnist_hlop"
+  ],
+  "medida": "acierto final A",
+  "margen_puntos": 2,
+  "regla": "límite inferior del IC 95 % de la diferencia pareada (h3c_sueno - h3c) mayor que -2 puntos en los dos permutados"
+ },
+ "meta_descriptiva": {
+  "misma_memoria": "ER 82.1 % y ER-MIR 87.6 % guardan 50 imágenes por clase: 500 x 784 valores de 1 byte, 392 000 bytes. GEM 86.3 % guarda ejemplos. El hipocampo de h3c_sueno guarda 10 asambleas x 13 vectores de 784 (más una distancia): 101 930 valores, 407 720 bytes en float32. Se informa la distancia en puntos a cada cifra publicada",
+  "sin_ejemplos": "GEN 79.3 % y GEN-MIR 82.1 %, repaso generativo con un VAE entrenado por retropropagación",
+  "techos": "iid online 86.8 %, iid offline 92.3 %; h3c con la corriente barajada 81.2 %",
+  "control_con_ejemplos": "h3c_er: el mismo sueño con 50 ejemplos crudos por clase (muestreo de reservorio) en lugar del hipocampo generativo, en smnist_mir, semillas 0 a 9"
+ },
+ "combinacion": {
+  "aprendiz": "h3c_sueno_hlopn: el sueño con la proyección ortogonal hebbiana con necesidad (tercera prueba), con el tau de la segunda prueba en cada banco (hiperparametros_etapa5_2.json)",
+  "bancos": [
+   "smnist_mir",
+   "pmnist_agem",
+   "pmnist_hlop"
+  ],
+  "regla": "descriptiva: diferencias pareadas contra h3c y contra h3c_hlopn"
+ },
+ "costo": "repasos por muestra de vigilia, sueños por corrida, asambleas, contextos abiertos, valores guardados y CPU",
+ "decision": "si se cumplen el criterio principal y el control de daño, el sueño queda en el código como candidato fuera del default, con tests, para la prueba en el mundo W4 cuando exista. Si no se cumplen, se borra del código y se registra en la sección 7 del README",
+ "enmiendas": [
+  {
+   "numero": 1,
+   "fecha": "2026-12-20",
+   "momento": "después de medir smnist_mir y antes de medir cualquier corrida de la combinación en los permutados",
+   "cambio": "la combinación h3c_sueno_hlopn en pmnist_agem y pmnist_hlop se mide con las semillas 0 a 2; en smnist_mir, con las 0 a 9 (ya medidas)",
+   "motivo": "presupuesto de CPU: con 16 repasos por unidad de presión, una corrida de pmnist_agem con sueño cuesta unas 9 veces la de h3c (unos 13 minutos de una CPU), y la máquina se comparte. El control de daño (h3c_sueno, semillas 0 a 9) no cambia; la combinación es descriptiva"
+  }
+ ]
+}

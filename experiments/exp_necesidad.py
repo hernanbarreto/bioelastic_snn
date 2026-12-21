@@ -74,6 +74,10 @@ CONDICIONES = {"a": ("completa", "deficit"), "b": ("completa", "siempre"), "c": 
                # la etapa 4 con la salida en log-odds (README, chequeo de la etapa 4 con la salida en
                # log-odds): el mismo aprendizaje sin compuerta, que aprende en cada paso
                "lo_siempre": ("completa", "siempre", {"salida": "logodds", "eta": "eta_logodds"}),
+               # prueba formal de la velocidad por modo local (README 6.14): el default con la salida en
+               # log-odds y el circuito lateral que frena los modos fuertes ("vm_<eta>" en la calibración)
+               "vm": ("completa", "alostatica_informacion",
+                      {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos"}),
                "e": "lif", "e1": "tabla1",
                # W3 (etapa 5, tercera prueba): el aprendiz mínimo con una tabla por estación, que
                # recuerda las reglas de cada estación (validación del mundo)
@@ -238,6 +242,9 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
         spec = CONDICIONES[cond]
     elif cond.startswith("hl_"):          # calibración de la etapa 5: el default con proyección tau
         spec = ("completa", "alostatica_informacion", {"periodo_critico": "crianza", "proyeccion": float(cond[3:])})
+    elif cond.startswith("vm_"):        # velocidad por modo con la tasa del nombre (calibración)
+        spec = ("completa", "alostatica_informacion",
+                {"periodo_critico": "crianza", "salida": "logodds", "eta": float(cond[3:]), "modos": "eps_modos"})
     elif cond.startswith("lo_"):        # salida en log-odds con la tasa del nombre (calibración, W2)
         spec = ("completa", "alostatica_informacion",
                 {"periodo_critico": "crianza", "salida": "logodds", "eta": float(cond[3:])})
@@ -251,7 +258,8 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
     # con el default del cerebro
     kw = {"periodo_critico": 0, "salida": "h3c"}
     marcas = {"crianza": lambda: d["crianza"]["pasos"], "tau_mundo": lambda: d["proyeccion"],
-              "eta_logodds": lambda: d["eta_logodds"]}
+              "eta_logodds": lambda: d["eta_logodds"], "eta_modos": lambda: d["eta_modos"],
+              "eps_modos": lambda: d["eps_modos"]}
     kw.update({k: (marcas[v]() if isinstance(v, str) and v in marcas else v)
                for k, v in (extra[0] if extra else {}).items()})
     rt = d["red_tasas"]
@@ -435,6 +443,10 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
             out["energia_aprender"] += c["syn_lateral"] * por_sin
             out.update({k: c[k] for k in ("capturas", "syn_lateral", "spk_lateral")})
             out["laterales"] = ag.red.ph.lateral()
+        elif getattr(ag.red, "vm", None) is not None:
+            # velocidad por modo: lo mismo con el circuito lateral que estima los modos
+            out["energia_aprender"] += c["syn_lateral"] * por_sin
+            out.update({k: c[k] for k in ("syn_lateral", "spk_lateral")})
     else:
         # aprendiz mínimo: todos sus spikes son de percibir; aprender son sus cambios sinápticos
         # (pesos, lecturas y la tabla del modelo del mundo)
@@ -826,6 +838,109 @@ def veredicto_e5b(prefijo=PREFIJO):
 
 
 # ------------------------------------------------------------------ salida en log-odds (README 6.12)
+def calibrar_cond(pref: str, valores, semillas=tuple(range(100, 120))):
+    """La tasa de las condiciones «<pref>_<eta>» en las semillas piloto: mayor anticipación media,
+    empate dentro de 0.005, mayor vida media; regla del borde de un paso más hacia afuera (/3 o x3),
+    hasta dos por lado (la de calibrar_lo)."""
+    valores = sorted(float(v) for v in valores)
+    base_min, base_max = valores[0], valores[-1]
+    probados = list(valores)
+    while True:
+        correr([f"{pref}_{v:g}" for v in probados], semillas)
+        filas = []
+        for v in sorted(probados):
+            R = [_hecho(f"{PREFIJO}_{pref}_{v:g}_s{s_}") for s_ in semillas]
+            filas.append({"eta": v, "anticipacion": float(np.mean([r["pred_real_acierto"] for r in R])),
+                          "vida": float(np.mean([r["vida"] for r in R]))})
+        mejor = max(f["anticipacion"] for f in filas)
+        cand = [f for f in filas if f["anticipacion"] >= mejor - 0.005]
+        elegido = max(cand, key=lambda f: f["vida"])["eta"]
+        nuevo = None
+        if elegido == min(probados) and sum(v < base_min for v in probados) < 2:
+            nuevo = float(f"{elegido / 3:.1g}")
+        elif elegido == max(probados) and sum(v > base_max for v in probados) < 2:
+            nuevo = float(f"{elegido * 3:.1g}")
+        if nuevo is None or nuevo in probados:
+            return {"semillas": list(semillas), "filas": filas, "elegido": elegido,
+                    "grilla_preinscrita": valores, "probados": sorted(probados)}
+        probados.append(nuevo)
+
+
+def _km_boot(A, B, tipo="nueva", n_boot=1000, semilla=0):
+    """IC 95 % por bootstrap de semillas (pareado) de la diferencia de medianas de Kaplan-Meier."""
+    rng = np.random.default_rng(semilla)
+    n = len(A)
+    dif = []
+    for _ in range(n_boot):
+        i = rng.integers(0, n, n)
+        a = _reap([A[j] for j in i], tipo)["mediana_km_pasos"]
+        b = _reap([B[j] for j in i], tipo)["mediana_km_pasos"]
+        if a is not None and b is not None:
+            dif.append(a - b)
+    return [float(np.percentile(dif, 2.5)), float(np.percentile(dif, 97.5))] if dif else None
+
+
+def veredicto_vm(prefijo=PREFIJO):
+    """Prueba formal de la velocidad por modo en W4 (criterios_necesidad_vm.json): vm contra lo, el
+    default vigente. (a) No inferioridad con los márgenes de necesidad 4: vida (vm - 0.9 lo, IC > 0, y
+    McNemar no significativo a favor de lo), anticipación (margen 0.03), balance (margen 1e-5) y
+    estabilidad (95 %). (b) Ganancia en el primer nivel del principio de prioridad que no empate:
+    anticipación (IC > 0); si empata (el IC contiene 0), velocidad (IC por bootstrap de la diferencia
+    de medianas de Kaplan-Meier tras reglas nuevas < 0); si empata, energía de aprender (IC < 0).
+    Pasa al default con (a) y (b)."""
+    crit = json.loads(CRITERIOS.read_text())
+    semillas = crit["semillas_medicion"]
+    M = crit["margenes"]
+    R = {c: [_hecho(f"{prefijo}_{c}_s{s_}") for s_ in semillas] for c in ("vm", "lo")}
+    faltan = {c: sum(r is None for r in v) for c, v in R.items() if any(r is None for r in v)}
+    if faltan:
+        print("faltan vidas:", faltan)
+        return None
+    vm, lo = R["vm"], R["lo"]
+    C = {"vida_vm-0.9lo": comparar(vm, lo, factor=1 - M["vida"]), "vida_vm-lo": comparar(vm, lo),
+         "anticipacion_vm-lo": comparar(vm, lo, "pred_real_acierto"),
+         "balance_vm-lo": comparar(vm, lo, "balance_por_paso"),
+         "energia_aprender_vm-lo": comparar(vm, lo, "energia_aprender_por_paso")}
+    for tp in ("vuelve", "nueva"):
+        par = [(x, y) for x, y in zip(vm, lo) if (x.get("acierto_por_tipo") or {}).get(tp) is not None
+               and (y.get("acierto_por_tipo") or {}).get(tp) is not None]
+        if len(par) > 2:
+            C[f"anticipacion_{tp}_vm-lo"] = comparar([{**x, "t": x["acierto_por_tipo"][tp]} for x, _ in par],
+                                                     [{**y, "t": y["acierto_por_tipo"][tp]} for _, y in par], "t")
+    reap = {c: {tp: _reap(R[c], tp) for tp in ("vuelve", "nueva")} for c in ("vm", "lo")}
+    km_ic = _km_boot(vm, lo)
+    est = {c: [estabilidad(r) for r in R[c]] for c in ("vm", "lo")}
+    frac_est = {c: float(np.mean([e is not None and e["estable"] for e in v])) for c, v in est.items()}
+    a = {"vida": no_inferior(C["vida_vm-0.9lo"], 0.0),
+         "anticipacion": no_inferior(C["anticipacion_vm-lo"], M["anticipacion"]),
+         "balance": no_inferior(C["balance_vm-lo"], M["balance"]),
+         "estabilidad": bool(frac_est["vm"] >= 0.95)}
+    ica = C["anticipacion_vm-lo"]["ic95"]
+    ice = C["energia_aprender_vm-lo"]["ic95"]
+    if ica[0] > 0:
+        nivel, gana_ = "anticipacion", True
+    elif ica[1] < 0:
+        nivel, gana_ = "anticipacion", False
+    elif km_ic is not None and (km_ic[1] < 0 or km_ic[0] > 0):
+        nivel, gana_ = "velocidad", bool(km_ic[1] < 0)
+    elif ice[1] < 0 or ice[0] > 0:
+        nivel, gana_ = "energia", bool(ice[1] < 0)
+    else:
+        nivel, gana_ = "empate", False
+    out = {"semillas": [semillas[0], semillas[-1], len(semillas)],
+           "eta_modos": crit["diseno"]["eta_modos"], "eps_modos": crit["diseno"]["eps_modos"],
+           "tabla": tabla(semillas, prefijo, ("vm", "lo")), "comparaciones": C, "reaprendizaje_por_tipo": reap,
+           "km_nueva_vm-lo_ic95_bootstrap": km_ic, "fraccion_estable": frac_est,
+           "saturadas_ultima_media": {c: float(np.nanmean([e["saturadas_ultima"] for e in v if e and
+                                                           e["saturadas_ultima"] is not None])) for c, v in est.items()},
+           "no_inferioridad": a, "ganancia": {"nivel": nivel, "gana": gana_},
+           "pasa_al_default": bool(all(a.values()) and gana_)}
+    _guardar(f"{prefijo}_veredicto", out)
+    print(json.dumps({k: out[k] for k in ("no_inferioridad", "ganancia", "pasa_al_default", "fraccion_estable")},
+                     indent=1))
+    return out
+
+
 def calibrar_lo(valores, semillas=tuple(range(100, 120))):
     """Prueba formal de la salida en log-odds (criterios_necesidad_lo.json): la tasa de la red con la
     salida en log-odds, en las semillas piloto; mayor anticipación media, empate dentro de 0.005,
@@ -976,6 +1091,7 @@ AUDITORIA = {   # carpeta, prefijo, semillas, costo de la apuesta errada, condic
                  (("pc", "c"), ("pc", "d_pc"), ("hl", "pc"))),
     "W4, 6.12": ("necesidad_lo", "nlo", (1426, 1697), 0.04, ("lo", "pc", "d_lo", "c"),
                  (("lo", "pc"), ("lo", "c"), ("lo", "d_lo"))),
+    "W4, 6.14": ("necesidad_vm", "nvm", (1970, 2241), 0.04, ("vm", "lo"), (("vm", "lo"),)),
 }
 
 
@@ -1653,6 +1769,12 @@ def main(argv):
         print(json.dumps(resumen_saturacion(), indent=1))
     elif cmd == "veredicto_e5f":
         veredicto_e5f()
+    elif cmd == "calibrar_vm":
+        r = calibrar_cond("vm", [float(x) for x in argv[1].split(",")])
+        _guardar(f"{PREFIJO}_calibracion_eta", r)
+        print(json.dumps(r, indent=1))
+    elif cmd == "veredicto_vm":
+        veredicto_vm()
     elif cmd == "validar_w3":
         validar_w3()
     elif cmd == "validar_w4":
