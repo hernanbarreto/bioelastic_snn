@@ -655,10 +655,54 @@ def veredicto_e5b(prefijo=PREFIJO):
            "laterales_consolidadas_media": {l: float(np.mean([r["laterales"][l]["consolidadas"] for r in hl]))
                                             for l in hl[0]["laterales"]},
            "reaprendizaje": {c: resumen_reaprendizaje(c, semillas, prefijo) for c in ("hl", "pc")},
+           "reaprendizaje_por_tipo": ({c: {tp: resumen_reaprendizaje(c, semillas, prefijo, tp)
+                                           for tp in ("vuelve", "nueva")} for c in ("hl", "pc")}
+                                      if any("tipo" in f for r in hl for f in r["reaprendizaje"]) else None),
            "criterios": {"vida_no_inferior": cv, "anticipacion_no_inferior": ca},
            "entra_al_default": bool(cv and ca)}
     _guardar(f"{prefijo}_veredicto", out)
     print(json.dumps({k: out[k] for k in ("criterios", "entra_al_default", "capturas_por_vida")}, indent=1))
+    return out
+
+
+def validar_w3(semillas=tuple(range(100, 120))):
+    """Etapa 5, tercera prueba: validez de W3 (criterios_etapa5_3.json, mundo_w3). Se prueban los
+    candidatos en orden y se fija el primero en que el aprendiz con una tabla por estación (e_ctx)
+    vive claramente más que el de una sola tabla (e)."""
+    c3 = json.loads((RAIZ / "results" / "externo" / "criterios_etapa5_3.json").read_text())
+    n6 = json.loads((RAIZ / "results" / "mundo" / "criterios_necesidad_6.json").read_text())
+    regla = c3["mundo_w3"]["validacion"]
+    out = {"candidatos": []}
+    elegido = None
+    for cand in c3["mundo_w3"]["candidatos"]:
+        d = json.loads(json.dumps(n6["diseno"]))
+        d["mundo"] = cand["mundo"]
+        R = {}
+        for cond in ("e", "e_ctx"):
+            R[cond] = []
+            for s_ in semillas:
+                nom = f"{PREFIJO}v_{cand['nombre']}_{cond}_s{s_}"
+                r = _hecho(nom)
+                if r is None:
+                    r = vida(cond, s_, d)
+                    _guardar(nom, r)
+                R[cond].append(r)
+        cmp_ = comparar(R["e_ctx"], R["e"])
+        vida_e = float(np.mean([r["vida"] for r in R["e"]]))
+        pasa = bool(cmp_["ic95"][0] > 0 and cmp_["media"] >= 0.10 * vida_e)
+        fila = {"nombre": cand["nombre"], "mundo": cand["mundo"], "vida_e": vida_e,
+                "vida_e_ctx": float(np.mean([r["vida"] for r in R["e_ctx"]])),
+                "anticipacion_e": float(np.mean([r["pred_real_acierto"] for r in R["e"]])),
+                "anticipacion_e_ctx": float(np.mean([r["pred_real_acierto"] for r in R["e_ctx"]])),
+                "cambios_por_vida": float(np.mean([len(r["cambios_t"]) for r in R["e"]])),
+                "e_ctx_menos_e": cmp_, "pasa": pasa}
+        out["candidatos"].append(fila)
+        print(json.dumps({k: v for k, v in fila.items() if k != "mundo"}, default=float), flush=True)
+        if pasa:
+            elegido = cand
+            break
+    out["elegido"] = elegido["nombre"] if elegido else None
+    _guardar(f"{PREFIJO}_validez_w3", out)
     return out
 
 
@@ -883,6 +927,8 @@ def main(argv):
         print(json.dumps(r, indent=1))
     elif cmd == "veredicto_e5b":
         veredicto_e5b()
+    elif cmd == "validar_w3":
+        validar_w3()
     elif cmd == "validar":
         print(json.dumps(validar(argv[1]), indent=1, default=float))
     else:

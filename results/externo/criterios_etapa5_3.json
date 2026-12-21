@@ -172,5 +172,11 @@
   "descriptivo": "velocidad de reaprendizaje (la medida de necesidad 6) separando los cambios a una estación que vuelve con sus reglas de los cambios a reglas nuevas; se espera que hl reaprenda mucho más rápido las que vuelven. También balance, energía de aprender, capturas y neuronas consolidadas"
  },
  "decision": "si cumplen los bancos y W3, la proyección con necesidad pasa al default de CerebroTasas, del Agente y de la red del banco, y W3 queda como mundo de la etapa 5. Si no, se borra y se propone el paso siguiente (sueño y repaso para el dividido por clases, o marcado y captura calibrada con la secuencia completa)",
- "presupuesto_cpu_h": 12
+ "presupuesto_cpu_h": 12,
+ "enmienda_1": {
+  "fecha": "2026-12-20",
+  "momento": "durante la medición en los bancos, antes de ver su resultado y antes de validar W3",
+  "regla": "regla 6 de README 2.5, nueva: antes de borrar una pieza que gana en una prueba válida (por ejemplo, los bancos externos) y falla en el mundo, se verifica con un control de validez que el mundo mida la capacidad que la pieza aporta; si no la mide, la pieza queda en el código como candidata, fuera del default y con tests",
+  "consecuencia": "si los bancos cumplen y W3 no pasa su validación (recordar no paga), el mecanismo no se borra; se ajusta W3 como ya estaba previsto. Si W3 pasa la validación y el mecanismo no cumple en W3, se registra como falla del mecanismo y se borra. Si los bancos no cumplen, se borra (los bancos son una prueba válida)"
+ }
 }
