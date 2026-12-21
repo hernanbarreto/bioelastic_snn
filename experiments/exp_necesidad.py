@@ -63,7 +63,9 @@ CONDICIONES = {"a": ("completa", "deficit"), "b": ("completa", "siempre"), "c": 
                "e": "lif", "e1": "tabla1",
                # W3 (etapa 5, tercera prueba): el aprendiz mínimo con una tabla por estación, que
                # recuerda las reglas de cada estación (validación del mundo)
-               "e_ctx": "tabla_ctx"}
+               "e_ctx": "tabla_ctx",
+               # W5 (etapa 5, quinta prueba): el aprendiz mínimo que olvida todo en cada cambio
+               "e_olv": "tabla_olvida"}
 if EXP == "2t":                  # en necesidad 2t el reservorio tenía la compuerta del déficit
     CONDICIONES["d"] = ("reservorio", "deficit")
 MEDIDAS = ("a", "b", "c", "d", "da", "d_g2", "d_g3", "d_pc", "e", "f", "g1", "g2", "g3", "pc")
@@ -168,6 +170,23 @@ class CuriosidadOraculo(Curiosidad):
         return float(self.lp[k]), err
 
 
+class CuriosidadOlvida(Curiosidad):
+    """W5: la tabla del modelo del mundo que se borra en cada cambio de estación (no recuerda nada
+    de las estaciones anteriores). Control de validez del mundo con memoria de largo plazo."""
+
+    def __init__(self, g, K: int, cambios):
+        super().__init__(g, K)
+        self.cambios = cambios
+        self._n = 0
+
+    def paso(self, k, previo, simbolo, p_cerebro=None):
+        n = int(self.cambios())
+        if n != self._n:
+            self.T[...] = 0.25
+            self._n = n
+        return super().paso(k, previo, simbolo, p_cerebro)
+
+
 class CuriosidadConContexto(Curiosidad):
     """W3: la tabla del modelo del mundo, una por estación (el contexto visible): recuerda las reglas
     de cada estación. Control de validez del mundo con recurrencia."""
@@ -205,7 +224,7 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
         spec = ("completa", "alostatica_informacion", {"periodo_critico": "crianza", "proyeccion": float(cond[3:])})
     else:
         spec = CONDICIONES[cond]
-    if spec in ("lif", "tabla1", "tabla_ctx") or cond.startswith("or_"):
+    if spec in ("lif", "tabla1", "tabla_ctx", "tabla_olvida") or cond.startswith("or_"):
         return "minimo"          # el aprendiz mínimo con la tabla del modelo del mundo
     plasticidad, compuerta, *extra = spec
     # sin período crítico salvo que la condición lo pida (necesidad 1 a 5 se midieron sin él)
@@ -241,7 +260,9 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
                 return None
             return m.tabla[k, m.contexto, previo, simbolo]
         ag.curio = CuriosidadOraculo(ag.g, cfg.K, verdad, float(cond[3:]), semilla)
-    if d.get("eta_tabla_control") and CONDICIONES.get(cond) in ("lif", "tabla_ctx"):
+    if CONDICIONES.get(cond) == "tabla_olvida":
+        ag.curio = CuriosidadOlvida(ag.g, cfg.K, lambda: m.cambios)
+    if d.get("eta_tabla_control") and CONDICIONES.get(cond) in ("lif", "tabla_ctx", "tabla_olvida"):
         # validación de W3: la tabla de control aprende con la velocidad del cerebro
         ag.curio.g = ag.g.con(eta_pred=float(d["eta_tabla_control"]))
     i = m.agregar_agente(ag)
@@ -846,6 +867,71 @@ def validar_w4(criterios="criterios_etapa5_4.json", ajuste=None):
     return out
 
 
+def validar_w5(criterios="criterios_etapa5_5.json", ajuste=None):
+    """Etapa 5, quinta prueba: validación de W5 antes de medir la proyección. (1) Que el default
+    olvide: al volver una estación, su caída y su reaprendizaje se parecen a los de reglas nuevas.
+    (2) Que recordar pague: la tabla que recuerda vive claramente más que la que olvida, con la
+    velocidad y el costo del cerebro."""
+    c5 = json.loads((RAIZ / "results" / "externo" / criterios).read_text())
+    W = c5["mundo_w5"]
+    V = W["validacion"]
+    semillas = V["semillas"] if ajuste is None else ajuste["semillas"]
+    n6 = json.loads((RAIZ / "results" / "mundo" / "criterios_necesidad_6.json").read_text())
+    base = json.loads(json.dumps(n6["diseno"]))
+    base["mundo"] = dict(W["mundo"], **({} if ajuste is None else ajuste.get("mundo", {})))
+    pref = f"{PREFIJO}v" + ("" if ajuste is None else ajuste["nombre"])
+    ctl = json.loads(json.dumps(base))
+    ctl["mundo"]["basal"] = V["control"]["basal"]
+    ctl["eta_tabla_control"] = V["control"]["eta_pred"]
+    R = {}
+    for c, d in (("pc", base), ("e", ctl), ("e_olv", ctl)):
+        R[c] = []
+        for s_ in semillas:
+            nom = f"{pref}_{c}_s{s_}"
+            r = _hecho(nom)
+            if r is None:
+                r = vida(c, s_, d)
+                _guardar(nom, r)
+                print(nom, r["vida"], "pred %.3f" % r["pred_real_acierto"], "cpu %.0f" % r["cpu_s"], flush=True)
+            R[c].append(r)
+    # (1) el default olvida: caída media por vida en cambios que vuelven y en cambios nuevos
+    def caida(r, tp):
+        v = [f["caida"] for f in r["reaprendizaje"] if f.get("tipo") == tp and f["caida"] is not None]
+        return float(np.mean(v)) if v else None
+    par = [(caida(r, "vuelve"), caida(r, "nueva")) for r in R["pc"]]
+    par = [(a, b) for a, b in par if a is not None and b is not None]
+    dlt = [a - b for a, b in par]
+    from scipy import stats
+    n = len(dlt)
+    m_ = float(np.mean(dlt)) if n else float("nan")
+    h = float(stats.t.ppf(0.975, n - 1) * np.std(dlt, ddof=1) / np.sqrt(n)) if n > 1 else float("inf")
+    km = {tp: resumen_reaprendizaje("pc", semillas, pref, tp) for tp in ("vuelve", "nueva")}
+    kv, kn = km["vuelve"]["mediana_km_pasos"], km["nueva"]["mediana_km_pasos"]
+    olvida = bool(n > 1 and m_ + h < V["olvido"]["margen_caida"] and kv is not None and kn is not None
+                  and kv >= V["olvido"]["fraccion_km"] * kn)
+    # (2) recordar paga
+    cm = comparar(R["e"], R["e_olv"])
+    ve = float(np.mean([r["vida"] for r in R["e_olv"]]))
+    paga = bool(cm["ic95"][0] > 0 and cm["media"] >= 0.10 * ve)
+    out = {"semillas": [semillas[0], semillas[-1], len(semillas)], "mundo": base["mundo"],
+           "olvido": {"vidas_con_los_dos_tipos": n, "caida_vuelve_menos_nueva": m_, "ic95": [m_ - h, m_ + h],
+                      "caida_vuelve": float(np.mean([a for a, _ in par])) if par else None,
+                      "caida_nueva": float(np.mean([b for _, b in par])) if par else None,
+                      "km": km, "pasa": olvida},
+           "memoria": {"vida_e": float(np.mean([r["vida"] for r in R["e"]])), "vida_e_olv": ve,
+                       "anticipacion_e": float(np.mean([r["pred_real_acierto"] for r in R["e"]])),
+                       "anticipacion_e_olv": float(np.mean([r["pred_real_acierto"] for r in R["e_olv"]])),
+                       "e_menos_e_olv": cm, "pasa": paga},
+           "vida_pc": float(np.mean([r["vida"] for r in R["pc"]])),
+           "pasa": bool(olvida and paga)}
+    _guardar(f"{pref}_validez_w5", out)
+    print(json.dumps({"olvido": {k: v for k, v in out["olvido"].items() if k != "km"},
+                      "km": {tp: (x["mediana_km_pasos"], x["cambios"]) for tp, x in km.items()},
+                      "memoria": {k: v for k, v in out["memoria"].items() if k != "e_menos_e_olv"},
+                      "e_menos_e_olv": [cm["media"], cm["ic95"]], "pasa": out["pasa"]}, indent=1, default=float))
+    return out
+
+
 def veredicto(prefijo=PREFIJO):
     crit = json.loads(CRITERIOS.read_text())
     semillas = crit.get("semillas_medicion") or crit["semillas"]["medicion"]
@@ -1071,6 +1157,8 @@ def main(argv):
         validar_w3()
     elif cmd == "validar_w4":
         validar_w4()
+    elif cmd == "validar_w5":
+        validar_w5()
     elif cmd == "validar":
         print(json.dumps(validar(argv[1]), indent=1, default=float))
     else:

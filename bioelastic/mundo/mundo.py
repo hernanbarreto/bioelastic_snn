@@ -131,6 +131,13 @@ class ConfigMundo:
     # economía en la que la inteligencia paga (W4, etapa 5): una apuesta errada sobre una fuente que
     # paga, además de gastar la unidad, le cuesta al agente esta energía
     costo_error_apuesta: float = 0.0
+    # memoria de largo plazo (W5, etapa 5): estaciones-lugar. Las primeras estaciones_lugares x
+    # fuentes_por_estacion fuentes pertenecen, en grupos, a una estación; solo las de la estación
+    # vigente pagan («real») y las demás son ruido. Las estaciones se suceden en orden cíclico (una
+    # vuelve después de las otras), con la tasa tasa_estacion; al volver traen sus reglas, salvo con
+    # probabilidad p_estacion_nueva
+    estaciones_lugares: int = 0
+    fuentes_por_estacion: int = 2
     # reglas de orden 2 con ciclo largo (etapa 4, necesidad 2): si > 0, cada fuente aprendible recorre
     # un ciclo de esta longitud en el que el par (anterior, actual) determina el siguiente y el símbolo
     # actual solo no alcanza (acierto del mejor predictor de un símbolo <= ciclo_max_orden1)
@@ -238,6 +245,9 @@ class Mundo:
         self.cambios = 0
         self.ultimo_cambio = None                  # W3: "vuelve" o "nueva"
         self.estaciones_vistas = {0}
+        self.estacion = 0                          # W5: estación-lugar vigente
+        self.salida_estacion = {}                  # W5: paso en que cada estación dejó de regir
+        self.ultima_ausencia = None
         self.choques_pendientes: dict[int, float] = {}
         self.corrupcion_pendiente: dict[int, float] = {}
         self.eventos: list[tuple] = []             # (t, tipo, id, dato)
@@ -374,9 +384,36 @@ class Mundo:
         self.entrada += self.energia_fuentes() - antes
         self.cambios += 1
 
+    def _fuentes_estacion(self, e: int) -> list[int]:
+        F = self.cfg.fuentes_por_estacion
+        return list(range(e * F, (e + 1) * F))
+
     def cambiar_estacion(self):
         """W3: pasa a la otra estación. Si es su primera visita, o con probabilidad p_estacion_nueva,
-        sus reglas son nuevas; si no, vuelven las de su última visita."""
+        sus reglas son nuevas; si no, vuelven las de su última visita. W5 (estaciones_lugares > 0):
+        pasa a la estación-lugar siguiente en orden cíclico; sus fuentes pasan a pagar y las de la
+        anterior a ruido."""
+        if self.cfg.estaciones_lugares > 0:
+            S = self.cfg.estaciones_lugares
+            c = (self.estacion + 1) % S
+            nueva = c not in self.estaciones_vistas or self.rng.random() < self.cfg.p_estacion_nueva
+            antes = self.energia_fuentes()
+            for k in self._fuentes_estacion(self.estacion):
+                self.rol[k] = "ruido"
+            for k in self._fuentes_estacion(c):
+                self.rol[k] = "real"
+                if nueva:
+                    self.tabla[k, 0] = self.tabla_ciclo() if self.cfg.ciclo_orden2 else \
+                        self.rng.integers(0, 4, size=(4, 4))
+                    self.tabla[k, 1] = self.tabla[k, 0]
+            self.entrada += self.energia_fuentes() - antes
+            self.salida_estacion[self.estacion] = self.t
+            self.ultima_ausencia = (self.t - self.salida_estacion[c]) if c in self.salida_estacion else None
+            self.estaciones_vistas.add(c)
+            self.estacion = c
+            self.cambios += 1
+            self.ultimo_cambio = "nueva" if nueva else "vuelve"
+            return
         c = 1 - self.contexto
         nueva = c not in self.estaciones_vistas or self.rng.random() < self.cfg.p_estacion_nueva
         if nueva:
