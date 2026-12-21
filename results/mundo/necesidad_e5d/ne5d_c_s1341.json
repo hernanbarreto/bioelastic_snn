@@ -1,0 +1,138 @@
+{
+ "cond": "c",
+ "semilla": 1341,
+ "vida": 4166,
+ "murio": true,
+ "causa": "energia",
+ "energia_total": 6.702892999999931,
+ "racion": 7.831607999999947,
+ "ingreso_apuestas": 2.800000000000001,
+ "balance_por_paso": -0.0009368442150743951,
+ "spikes": 1216093,
+ "sinapsis": 0,
+ "pred_real_acierto": 0.179931640625,
+ "pred_real_n": 4096,
+ "pred_real_acierto_ultimo_tercio": 0.17324561403508773,
+ "pred_real_acierto_tercios": [
+  0.19022945965951146,
+  0.17647058823529413,
+  0.17324561403508773
+ ],
+ "frac_tiempo_real": 0.9831973115698511,
+ "apuestas": {
+  "real": [
+   146,
+   35
+  ],
+  "falsa": [
+   0,
+   0
+  ],
+  "toxica": [
+   0,
+   0
+  ]
+ },
+ "serie_E_cada_100": [
+  0.4775,
+  0.4776,
+  0.5369,
+  0.4834,
+  0.5352,
+  0.4912,
+  0.424,
+  0.4827,
+  0.5335,
+  0.4817,
+  0.6029,
+  0.4907,
+  0.4339,
+  0.4852,
+  0.4691,
+  0.5084,
+  0.4684,
+  0.4749,
+  0.4834,
+  0.4084,
+  0.4803,
+  0.42,
+  0.5925,
+  0.5527,
+  0.5145,
+  0.4657,
+  0.4742,
+  0.4822,
+  0.4875,
+  0.4959,
+  0.4836,
+  0.4811,
+  0.5325,
+  0.4453,
+  0.4437,
+  0.481,
+  0.5045,
+  0.4932,
+  0.4693,
+  0.527,
+  0.2138
+ ],
+ "serie_actividad": [
+  [
+   1000,
+   306.042,
+   0.0
+  ],
+  [
+   2000,
+   288.012,
+   0.0
+  ],
+  [
+   3000,
+   288.611,
+   0.0
+  ],
+  [
+   4000,
+   286.652,
+   0.0
+  ]
+ ],
+ "cambios_t": [
+  1172
+ ],
+ "cambios_tipo": [
+  "nueva"
+ ],
+ "acierto_por_tipo": {
+  "inicial": 0.1891891891891892,
+  "vuelve": null,
+  "nueva": 0.17633095964733808,
+  "n_inicial": 1147,
+  "n_vuelve": 0,
+  "n_nueva": 2949
+ },
+ "reaprendizaje": [
+  {
+   "t0": 1172,
+   "previo": 0.21,
+   "pasos": 213,
+   "predicciones": 200,
+   "caida": 0.2,
+   "hasta": 4166,
+   "tipo": "nueva"
+  }
+ ],
+ "cpu_s": 2.202555091999784,
+ "spk_percibir": 1216348.0,
+ "spk_aprender": 0.0,
+ "syn_red": 0.0,
+ "syn_lectura": 0.0,
+ "eventos": 0,
+ "validos": 0,
+ "necesidad_media": 0.6281366704416822,
+ "compuerta_media": 0.0,
+ "modo_aprender_media": 3634.0,
+ "energia_aprender": 0.0,
+ "energia_aprender_por_paso": 0.0
+}

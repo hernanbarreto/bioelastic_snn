@@ -1,0 +1,164 @@
+{
+ "cond": "c",
+ "semilla": 1357,
+ "vida": 4547,
+ "murio": true,
+ "causa": "energia",
+ "energia_total": 7.326924999999943,
+ "racion": 6.887975999999946,
+ "ingreso_apuestas": 5.440000000000003,
+ "balance_por_paso": -0.00041498240598195296,
+ "spikes": 1481125,
+ "sinapsis": 0,
+ "pred_real_acierto": 0.2983463481855765,
+ "pred_real_n": 4354,
+ "pred_real_acierto_ultimo_tercio": 0.2924982794218858,
+ "pred_real_acierto_tercios": [
+  0.3011049723756906,
+  0.30144528561596695,
+  0.2924982794218858
+ ],
+ "frac_tiempo_real": 0.9575544314932923,
+ "apuestas": {
+  "real": [
+   208,
+   68
+  ],
+  "falsa": [
+   0,
+   0
+  ],
+  "toxica": [
+   0,
+   0
+  ]
+ },
+ "serie_E_cada_100": [
+  0.4827,
+  0.5232,
+  0.4865,
+  0.5432,
+  0.5172,
+  0.5443,
+  0.4739,
+  0.4061,
+  0.4842,
+  0.475,
+  0.4076,
+  0.5176,
+  0.5193,
+  0.5049,
+  0.4711,
+  0.5027,
+  0.5371,
+  0.4287,
+  0.466,
+  0.4647,
+  0.464,
+  0.4581,
+  0.4434,
+  0.5207,
+  0.552,
+  0.4815,
+  0.5206,
+  0.4371,
+  0.5124,
+  0.4601,
+  0.5984,
+  0.4903,
+  0.4567,
+  0.4839,
+  0.4974,
+  0.4937,
+  0.4945,
+  0.5367,
+  0.527,
+  0.4834,
+  0.5996,
+  0.4951,
+  0.1367,
+  0.1331,
+  0.1481
+ ],
+ "serie_actividad": [
+  [
+   1000,
+   334.055,
+   0.0156
+  ],
+  [
+   2000,
+   332.66,
+   0.0156
+  ],
+  [
+   3000,
+   328.314,
+   0.0
+  ],
+  [
+   4000,
+   323.617,
+   0.0
+  ]
+ ],
+ "cambios_t": [
+  2760,
+  3244,
+  3992
+ ],
+ "cambios_tipo": [
+  "nueva",
+  "nueva",
+  "vuelve"
+ ],
+ "acierto_por_tipo": {
+  "inicial": 0.3022289384208538,
+  "vuelve": 0.3179297597042514,
+  "nueva": 0.2804459691252144,
+  "n_inicial": 2647,
+  "n_vuelve": 541,
+  "n_nueva": 1166
+ },
+ "reaprendizaje": [
+  {
+   "t0": 2760,
+   "previo": 0.315,
+   "pasos": 211,
+   "predicciones": 200,
+   "caida": 0.295,
+   "hasta": 3244,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 3244,
+   "previo": 0.305,
+   "pasos": 425,
+   "predicciones": 400,
+   "caida": 0.265,
+   "hasta": 3992,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 3992,
+   "previo": 0.265,
+   "pasos": 212,
+   "predicciones": 200,
+   "caida": 0.335,
+   "hasta": 4547,
+   "tipo": "vuelve"
+  }
+ ],
+ "cpu_s": 2.2606485179999254,
+ "spk_percibir": 1481374.0,
+ "spk_aprender": 0.0,
+ "syn_red": 0.0,
+ "syn_lectura": 0.0,
+ "eventos": 0,
+ "validos": 0,
+ "necesidad_media": 0.6356738709355961,
+ "compuerta_media": 0.0,
+ "modo_aprender_media": 4075.0,
+ "energia_aprender": 0.0,
+ "energia_aprender_por_paso": 0.0
+}

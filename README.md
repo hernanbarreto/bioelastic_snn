@@ -3177,6 +3177,46 @@ de medir.
     que cuesten;
   - validar W3b con la potencia necesaria.
 
+### 6.10 Un mundo en el que la inteligencia paga (W4): etapa 5, cuarta prueba
+
+**Problema.** En W2 y W3, saber más casi no se convierte en vida
+([6.9](#69-proyección-con-necesidad-y-mundo-con-recurrencia-etapa-5-tercera-prueba)). El agente
+apuesta solo con hambre, una apuesta errada le cuesta poco y gana lo que gasta. Eso le quita al
+mundo poder para medir cualquier mejora cognitiva, no solo la memoria. Criterios en
+`results/externo/criterios_etapa5_4.json` y `results/mundo/criterios_necesidad_e5d.json`, fijados
+antes de medir.
+
+**W4.**
+
+- Mantiene las estaciones de W3b: una cada 1 000 pasos, que al volver traen sus reglas, salvo con
+  probabilidad 0.2.
+- Cambia la economía: una apuesta errada sobre una fuente que paga cuesta 0.04 de energía, la mitad
+  del pago de un acierto, además de gastar la unidad.
+- Las oportunidades ya estaban limitadas: cada fuente repone una unidad con probabilidad 0.025 por
+  paso, hasta 4.
+- Con pago P y costo C = P / 2, el valor esperado de una apuesta es a P − (1 − a) C, positivo desde
+  a = 1/3 y creciente con el acierto. El ingreso sale del acierto, no de cuántas veces se apuesta.
+- El costo del error se eligió en una exploración con oráculos en las semillas piloto 100 a 102,
+  entre 0.08, 0.04 y 0.03. Esas semillas no se usaron en la validación.
+
+**Validación, antes de cualquier vida del cerebro** (60 semillas piloto nuevas, de la 200 a la 259).
+Los controles pagan el costo del cerebro: costo basal 1.84 × 10⁻³ en sus vidas, contra 1.0 × 10⁻³
+del mundo del cerebro.
+
+- **Dosis y respuesta.** Un oráculo conoce la regla vigente y acierta con probabilidad a, con la
+  predicción calibrada.
+
+| Acierto del oráculo | 0.40 | 0.55 | 0.70 | 0.85 | 0.98 |
+|---|---|---|---|---|---|
+| Vida media (pasos) | 4 283 | 4 542 | 6 562 | 27 603 | 30 000 |
+| Llegan al horizonte | 0 de 60 | 0 de 60 | 0 de 60 | 46 de 60 | 60 de 60 |
+| Diferencia con el nivel anterior, IC 95 % | — | +258 [162, 355] | +2 021 [1 439, 2 603] | +21 040 [19 477, 22 604] | +2 397 [960, 3 835] |
+
+- **Memoria**, con la velocidad y el costo del cerebro (tabla con η 0.02): la tabla por estación vive
+  11 238 pasos y la que se reescribe 8 634, +2 605 (IC [621, 4 589], 30 %). Anticipan 0.941 y 0.833.
+- **Veredicto:** W4 pasa los tres requisitos. La vida crece de forma monótona con el acierto, los
+  niveles vecinos se separan y recordar paga.
+
 ## 7. Registro de resultados negativos
 
 Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de la medición; las
