@@ -863,6 +863,17 @@ def resumen_lo():
     return out
 
 
+def diagnostico_lo(banco, eta, semillas=SEMILLAS_MEDICION):
+    """Diagnóstico posterior, no preinscrito (README 6.12): h3c_lo con otra tasa, para separar la regla
+    de la salida de la tasa elegida. Se guarda como dx_h3c_lo_eta<eta>_s<semilla>."""
+    for s in semillas:
+        nom = f"dx_h3c_lo_eta{eta:g}_s{s}"
+        if _hecho(banco, nom) is None:
+            r = correr(banco, "h3c_lo", {"eta": eta}, s, "med")
+            _guardar(banco, nom, r)
+            print(banco, nom, "A %.4f" % r["A"], "en línea %.4f" % r["en_linea"], "cpu %.0f" % r["cpu_s"], flush=True)
+
+
 # ============================================================================ etapa 5, tercera prueba
 # HLOP con el circuito lateral sujeto a la necesidad (h3c_hlopn), con el tau de la segunda prueba
 CRITERIOS_E5C = SALIDA / "criterios_etapa5_3.json"
@@ -1075,5 +1086,7 @@ if __name__ == "__main__":
         medir_lo(sys.argv[2], _sem(sys.argv[3]) if len(sys.argv) > 3 else SEMILLAS_MEDICION)
     elif cmd == "resumen_lo":
         resumen_lo()
+    elif cmd == "diagnostico_lo":
+        diagnostico_lo(sys.argv[2], float(sys.argv[3]))
     else:
         raise SystemExit(__doc__)
