@@ -3710,6 +3710,115 @@ defecto), con sus tests, para la prueba en el mundo W4 cuando exista.
   posterior aprende la tarea reciente y retiene menos las viejas.
 - Bajar el costo: el repaso por muestra que hace falta cuando el error es bajo.
 
+### 6.14 Sueño con salida en log-odds y sueño en W4: etapa 5, séptima prueba
+
+Dos partes, cada una preinscrita antes de medir. Parte 1: el sueño de
+[6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba) con la salida en log-odds del default ([6.12](#612-error-de-salida-en-el-dominio-log-odds-prueba-formal)), en los tres bancos
+(`results/externo/criterios_etapa5_sueno_2.json`, 88aa967). Parte 2: el sueño en W4, el mundo de
+evaluación, contra el default, con un control de validez previo por la regla 6 de
+[2.5](#25-plan-de-investigación-por-etapas) (`results/mundo/criterios_necesidad_su.json`, b02fb35).
+
+**Parte 1: bancos.** `h3c_lo_sueno` es `h3c_sueno` con la salida que aprende con d = t − e. Los
+hiperparámetros son los de 6.13, sin recalibrar, con la tasa de `h3c` en cada banco: la única
+diferencia es la regla de la salida. En `smnist_mir`, las semillas 0 a 9 ya se habían visto en el
+diagnóstico de 6.13, así que el criterio usa 20 semillas nuevas, de la 10 a la 29.
+
+| `smnist_mir`, semillas 10 a 29 | Salida en log-odds | Salida de H3c | Diferencia, IC 95 % |
+|---|---|---|---|
+| Acierto final A, % | 77.1 | 74.8 | +2.3 [−2.9, 7.4], 13 de 20 |
+| Olvido F | 0.23 | 0.10 | +0.13 [0.08, 0.18] |
+| Acierto final en la última tarea, % | 91.2 | 42.6 | +48.7 [31.7, 65.7] |
+| Acierto final por tarea, % | 89.8, 69.7, 59.7, 75.0, 91.2 | 95.9, 84.5, 75.3, 75.8, 42.6 | — |
+| A justo después de aprender, % | 95.6 | 83.0 | +12.6 [8.4, 16.9] |
+| Acierto en línea, % | 89.8 | 71.3 | +18.5 [15.5, 21.4] |
+| Repasos por muestra | 6.3 | 8.2 | — |
+
+- **Criterio principal: no se cumple.** +2.3 puntos con IC [−2.9, 7.4]: el límite inferior no pasa de 0.
+- **Lo que cambia.** Con la salida en log-odds, la red aprende la tarea nueva: la última termina en
+  91.2 % contra 42.6 %, y aprende más dentro de cada tarea. Pero olvida más las viejas: F sube 0.13.
+  Las dos cosas casi se compensan en el acierto final.
+PERM
+**Parte 2: W4.**
+
+- **El sueño en el cerebro del mundo** (`CerebroTasas(sueno=...)`).
+  - El hipocampo es el de 6.13, sobre la entrada sensorial de la red (17 líneas), con una asamblea
+    por símbolo enseñado y por contexto.
+  - Codifica, y la presión crece, solo en los eventos de aprendizaje, los que abre la compuerta de
+    necesidad. Al superar el umbral, la red duerme.
+  - Dormida, no percibe ni aprende del mundo, el actor y el crítico no aprenden, y la acción es
+    esperar: no atiende otra fuente ni apuesta.
+  - Repasa 10 muestras generadas por paso hasta completar r P. Cada repaso se cobra como aprender, en
+    spikes esperados y sinapsis cambiadas, y el mundo sigue cobrando el costo basal.
+- **Control de validez: no pasa** (default `lo`, semillas piloto 520 a 579, la regla de olvido de W5).
+  - Al volver una estación, el acierto de las 200 predicciones siguientes queda en 0.76; con reglas
+    nuevas, en 0.43. Diferencia +0.33, IC [0.30, 0.36], contra el margen de 0.10.
+  - Mediana de Kaplan-Meier: 247 pasos al volver y 538 con reglas nuevas.
+  - El default no olvida en W4: la medición del sueño es descriptiva.
+- **Calibración** (semillas piloto 580 a 599; umbral 30; r, repasos por unidad de presión):
+
+| Condición | Vida media (pasos) | Anticipación | Pasos dormido | Repasos por evento de aprendizaje | Energía de los repasos por paso |
+|---|---|---|---|---|---|
+| `lo`, el default | 19 964 | 0.825 | — | — | — |
+| sueño, r 0.5 | 14 590 | 0.762 | 2.2 % | 0.24 | 8.5 × 10⁻⁵ |
+| sueño, r 2 | 11 118 | 0.718 | 7.3 % | 0.98 | 3.4 × 10⁻⁴ |
+| sueño, r 8 | 5 246 | 0.619 | 23.8 % | 3.7 | 1.2 × 10⁻³ |
+
+  La vida y la anticipación bajan con cada repaso. La regla elige r 0.5, el extremo inferior de la
+  grilla. La energía de los repasos con r 0.5 es del orden del balance por paso del default en W4
+  (+0.8 × 10⁻⁴, [6.12](#612-error-de-salida-en-el-dominio-log-odds-prueba-formal)).
+- **Medición descriptiva** (272 semillas nuevas, de la 2242 a la 2513, las mismas en las dos
+  condiciones; r 0.5):
+
+| Condición | Vida media (pasos) | Llegan al horizonte | Anticipación | Tras una estación que vuelve: pasos (previo → caída) | Tras reglas nuevas: pasos (previo → caída) | Energía de aprender por paso | Balance por paso |
+|---|---|---|---|---|---|---|---|
+| (su) default con sueño | 16 032 | 44 | 0.785 | 265 (0.86 → 0.79) | 744 (0.81 → 0.42) | 4.4 × 10⁻⁴ | +0.71 × 10⁻⁴ |
+| (lo) default | 18 014 | 65 | 0.824 | 246 (0.88 → 0.81) | 586 (0.84 → 0.46) | 3.6 × 10⁻⁴ | +0.77 × 10⁻⁴ |
+
+  - Vida: su − lo −1 982 pasos, IC [−3 413, −550]; su − 0.9 lo −180, IC [−1 543, 1 182]. McNemar: 24
+    vidas en las que solo su llega al horizonte contra 45 en las que solo llega lo (p 0.008 a favor
+    de lo).
+  - Anticipación: −0.039, IC [−0.054, −0.024], más allá del margen de 0.03. Baja tras las estaciones
+    que vuelven (−0.035, IC [−0.052, −0.018]) y más tras reglas nuevas (−0.068, IC [−0.089, −0.047]).
+  - Estabilidad: 97.1 % de las vidas, contra 97.4 %.
+  - Costo del sueño: 2.1 % de los pasos dormido, 147 sueños por vida, 0.23 repasos por evento de
+    aprendizaje y 7.8 × 10⁻⁵ de energía por paso. La energía de aprender sube 21 %. El hipocampo
+    termina con 11 asambleas y abre 1.8 contextos por vida.
+  - Con la regla de necesidad 4, ninguno de los dos primeros criterios se cumpliría. Como la prueba
+    no es válida, el resultado es descriptivo.
+
+**Lectura.**
+
+- **En W4 no hay olvido que el sueño pueda reparar.** El default casi no olvida al volver una
+  estación (0.81 contra 0.88 antes del cambio), igual que con la proyección en 6.10. El sueño solo
+  agrega su costo.
+- **El sueño cobra más que su energía.** Con el 2 % del tiempo dormido y una energía por paso parecida
+  al balance del default, la anticipación baja aun tras las estaciones que vuelven, lo que el sueño
+  debería proteger. Causas candidatas, no aisladas:
+  - los repasos generados de una entrada casi binaria de 17 líneas, recortados a [0, 1], enseñan
+    patrones que el mundo no produce;
+  - los pasos sin percibir ni apostar.
+- **En los bancos, la salida en log-odds cambia qué falla:** aprende la tarea nueva y olvida más las
+  viejas. El sueño, que en 6.13 resolvía el olvido con la salida de H3c, deja de hacerlo con la salida
+  que aprende más rápido.
+
+**Decisión, con las reglas fijadas.**
+
+- Parte 1: no se cumple el criterio principal. La versión candidata del sueño sigue siendo la de la
+  salida de H3c ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)). Queda registrado en la [sección 7](#7-registro-de-resultados-negativos).
+- Parte 2: W4 no pasa su control de validez, así que la medición es descriptiva. Por la regla 6 de
+  [2.5](#25-plan-de-investigación-por-etapas), el sueño no se borra: queda en el código como candidato fuera del
+  default, en la red del banco (`RedTasas(sueno=...)`) y en el cerebro del mundo
+  (`CerebroTasas(sueno=None)` por defecto), con tests.
+
+**Paso siguiente propuesto.**
+
+- Un mundo validado donde el default olvide: es el requisito para medir cualquier pieza contra el
+  olvido, la proyección y el sueño incluidos. W5 lo intentó y no se pudo validar ([6.11](#611-memoria-de-largo-plazo-w5-etapa-5-quinta-prueba)).
+- Para el sueño con la salida en log-odds, separar en los bancos el olvido de lo viejo del
+  aprendizaje de lo nuevo. Por ejemplo, la prioridad del repaso sin las asambleas de la tarea en curso.
+- En el mundo, aislar la causa de la pérdida de anticipación con repasos que no se recorten, o con
+  un hipocampo binario.
+
 ## 7. Registro de resultados negativos
 
 Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de la medición; las
