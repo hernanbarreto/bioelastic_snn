@@ -1,0 +1,148 @@
+{
+ "cond": "hl",
+ "semilla": 1131,
+ "vida": 4320,
+ "murio": true,
+ "causa": "energia",
+ "energia_total": 10.616013720000021,
+ "racion": 1.1497555292967507,
+ "ingreso_apuestas": 8.960000000000006,
+ "balance_por_paso": -0.0003833365092592627,
+ "spikes": 4451230,
+ "sinapsis": 5989593,
+ "pred_real_acierto": 0.5738115095913261,
+ "pred_real_n": 3597,
+ "pred_real_acierto_ultimo_tercio": 0.3133493205435651,
+ "pred_real_acierto_tercios": [
+  0.5783429040196882,
+  0.8580301685891748,
+  0.3133493205435651
+ ],
+ "frac_tiempo_real": 0.8326388888888889,
+ "apuestas": {
+  "real": [
+   186,
+   112
+  ],
+  "falsa": [
+   0,
+   0
+  ],
+  "toxica": [
+   0,
+   0
+  ]
+ },
+ "serie_E_cada_100": [
+  0.5533,
+  0.4742,
+  0.6168,
+  0.5588,
+  0.8317,
+  0.8268,
+  0.5883,
+  0.5512,
+  0.6656,
+  0.5256,
+  0.5904,
+  0.5858,
+  0.5422,
+  0.6104,
+  0.6771,
+  0.6012,
+  0.5936,
+  0.671,
+  0.7101,
+  0.6137,
+  0.6704,
+  0.7239,
+  0.8185,
+  0.7428,
+  1.0,
+  0.8539,
+  0.7454,
+  0.7393,
+  0.808,
+  0.7481,
+  0.6969,
+  0.544,
+  0.4784,
+  0.4726,
+  0.4653,
+  0.5453,
+  0.6369,
+  0.4693,
+  0.4999,
+  0.5073,
+  0.4998,
+  0.3202,
+  0.0549
+ ],
+ "serie_actividad": [
+  [
+   1000,
+   442.452,
+   0.0
+  ],
+  [
+   2000,
+   487.258,
+   0.0156
+  ],
+  [
+   3000,
+   503.749,
+   0.0156
+  ],
+  [
+   4000,
+   489.588,
+   0.0
+  ]
+ ],
+ "cambios_t": [
+  3209
+ ],
+ "reaprendizaje": [
+  {
+   "t0": 3209,
+   "previo": 0.855,
+   "pasos": null,
+   "predicciones": null,
+   "caida": 0.105,
+   "hasta": 4320
+  }
+ ],
+ "cpu_s": 2.419018567999956,
+ "spk_percibir": 2082998.0,
+ "spk_aprender": 2369386.0,
+ "syn_red": 4201071.0,
+ "syn_lectura": 1748356.0,
+ "eventos": 3924,
+ "validos": 3924,
+ "necesidad_media": 0.28882300031839814,
+ "compuerta_media": 1.0,
+ "modo_aprender_media": 0.322375127420999,
+ "energia_aprender": 2.6090320399999998,
+ "capturas": 0,
+ "syn_lateral": 41724.0,
+ "spk_lateral": 480835.0,
+ "laterales": {
+  "1": {
+   "consolidadas": 0,
+   "nuevas": 5,
+   "entrada": 18
+  },
+  "2": {
+   "consolidadas": 0,
+   "nuevas": 9,
+   "entrada": 33
+  },
+  "3": {
+   "consolidadas": 0,
+   "nuevas": 9,
+   "entrada": 33
+  }
+ },
+ "energia_aprender_por_paso": 0.0006039426018518518
+}

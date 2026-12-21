@@ -2944,6 +2944,68 @@ no se usaron para elegir nada).
   - τ se calibra en las semillas piloto 100 a 119;
   - se informa la velocidad de reaprendizaje.
 
+**Calibración** (semillas piloto 100 y 101, secuencia completa; acierto final medio, en %):
+
+| Banco | τ 0.70 | τ 0.80 | τ 0.90 | τ 0.95 | τ 0.97 | τ 0.99 | `h3c` | Elegida |
+|---|---|---|---|---|---|---|---|---|
+| `pmnist_agem` | **76.5** | 76.1 | 73.7 | 67.1 | 60.9 | 55.2 | 46.4 | τ 0.70 |
+| `pmnist_hlop` | — | 81.2 | **82.1** | 80.6 | 77.6 | 67.2 | 69.7 | τ 0.90 |
+
+- En los dos bancos, consolidar más energía protege más pero deja menos espacio para aprender.
+  Con τ alto, además, la primera capa se llena y la novedad sensorial deja de detectar cambios: con
+  τ 0.99 hubo 4 capturas para 16 cambios en `pmnist_agem` y 5 para 9 en `pmnist_hlop`.
+- En `pmnist_agem` la regla del borde agregó 0.80 y 0.70. 0.70 empata dentro de 0.005 con 0.80 y
+  es el menor.
+- En `smnist_mir` no hubo capturas con ningún τ, y el acierto es el de `h3c`. Por la regla, τ 0.70.
+- La columna `h3c` viene del diagnóstico de la primera prueba, con las mismas semillas y la misma
+  secuencia.
+
+**Medición** (semillas 0 a 9; diferencias pareadas `h3c_hlop` − `h3c` con IC 95 %):
+
+| Banco | τ | A de `h3c_hlop`, % | A de `h3c`, % | Diferencia en A, puntos | Gana | Olvido F | BWT, puntos | A justo después de aprender, % | Acierto en línea, % | Capturas por corrida |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `pmnist_agem` | 0.70 | **74.3** [72.4, 76.2] | 46.9 | **+27.3** [24.3, 30.4] | 10 de 10 | 0.17 contra 0.37 | −16.8 contra −37.0 | 90.0 contra 81.8 | 77.9 contra 68.1 | 16.1, con 16 cambios |
+| `pmnist_hlop` | 0.90 | **81.9** [81.7, 82.2] | 70.3 | **+11.7** [10.1, 13.2] | 10 de 10 | 0.04 contra 0.17 | −3.8 contra −17.5 | 85.4 contra 86.0 | 68.1 contra 70.6 | 9.0, con 9 cambios |
+| `smnist_mir` | 0.70 | 19.0 [18.1, 19.8] | 19.0 | 0.0 | 0 de 10 | 0.96 contra 0.96 | — | 95.9 contra 95.9 | 81.9 contra 81.9 | 0 |
+
+- **Criterio principal: se cumple en los dos permutados.** +27.3 puntos (IC [24.3, 30.4]) en
+  `pmnist_agem` y +11.7 (IC [10.1, 13.2]) en `pmnist_hlop`, 10 de 10 en cada uno.
+- **Control de daño: se cumple.** No hubo capturas en la primera tarea, y su acierto en línea es
+  idéntico.
+- **Disparador.** En `pmnist_hlop`, 9 capturas en cada corrida, una por cambio. En `pmnist_agem`,
+  16 en 9 semillas y 17 en una. El detector de g3 dio 31.3 sorpresas de error por corrida en
+  `pmnist_agem` y 13.7 en `pmnist_hlop`: la novedad sensorial descartó las de más.
+- **Costo** (medias de las 10 semillas):
+
+| Banco | Neuronas laterales consolidadas al final, por capa (entrada) | Neuronas nuevas por capa | Spikes laterales por muestra aprendida | Spikes por inferencia de la red, `h3c_hlop` contra `h3c` | CPU por corrida |
+|---|---|---|---|---|---|
+| `pmnist_agem` | 162 (785), 16 (257) y 1 (257) | 197, 65 y 65 | 432 | 3 954 contra 5 201 | 213 s contra 87 s |
+| `pmnist_hlop` | 412 (785), 141 (801) y 14 (801) | 197, 201 y 201 | 631 | 9 393 contra 13 077 | 151 s contra 66 s |
+
+  Las neuronas laterales son más que las ocultas: entre consolidadas y nuevas suman unas 500 en
+  `pmnist_agem` y unas 1 170 en `pmnist_hlop`, contra 512 y 1 600 ocultas. Sus spikes, contados
+  con la entrada normalizada, son el 11 % y el 7 % de los de una inferencia. La red gasta menos en
+  inferir: en `pmnist_hlop`, 28 % menos spikes.
+- **Distancia** (en puntos de A):
+  - `pmnist_agem`: −10.3 [−12.3, −8.2] contra EWC local, −13.0 [−15.1, −11.0] contra SI local y
+    +23.5 [20.8, 26.2] contra SGD. Contra lo publicado: +26.4 sobre VAN, +6.0 sobre EWC (68.3 %),
+    +4.7 sobre MAS (69.6 %), −11.4 debajo de RWALK (85.7 %), −14.8 debajo de A-GEM (89.1 %) y
+    −19.2 debajo de PROG-NN (93.5 %).
+  - `pmnist_hlop`: −8.2 [−8.8, −7.7] contra EWC local, −9.8 [−10.4, −9.3] contra SI local y −2.7
+    [−3.3, −2.2] contra SGD. Contra HLOP en su protocolo: −13.2 puntos (95.15 %), con BWT −3.8
+    contra −1.30. Contra el EWC publicado (91.45 %), −9.5. Sobre el Baseline publicado, +11.3.
+- **Lectura.**
+  - La proyección resuelve buena parte del olvido sin aviso de tarea. En `pmnist_hlop` el BWT pasa
+    de −17.5 a −3.8, cerca del −1.30 de HLOP.
+  - En `pmnist_agem` también sube lo que se aprende dentro de cada tarea: +8.3 puntos [7.2, 9.3]
+    justo después de aprender.
+  - En `pmnist_hlop`, lo que falta para llegar a HLOP es casi todo aprendizaje en una pasada. Con
+    el olvido casi resuelto, el acierto final (81.9 %) queda cerca del de justo después de aprender
+    (85.4 %). Esa cifra está 10.6 puntos debajo de la de SGD en la misma red (96.0 %): la brecha es
+    la velocidad del crédito de tipo fa ([9.1](#91-comparación-externa)).
+  - En el dividido por clases no hay protección: el cambio de par de dígitos no da novedad sensorial
+    suficiente, y la cabeza única necesita repaso de todos modos.
+
 ## 7. Registro de resultados negativos
 
 Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de la medición; las
@@ -3305,6 +3367,7 @@ con DSR, así que no se exige reproducción: van da 84.6 % contra 70.61 % del Ba
 |---|---|---|---|---|---|---|
 | **h3c, red del proyecto** | **46.9** [43.7, 50.2] | 0.37 | 81.8 | 68.1 | 50 429 | 5 201 |
 | h3c con marcado y captura, c 1 (etapa 5, [6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)) | 65.4 [62.4, 68.5] | 0.22 | 86.1 | 76.9 | 56 324 | 5 862 |
+| **h3c con proyección ortogonal hebbiana, τ 0.70 (etapa 5, [6.8](#68-proyección-ortogonal-hebbiana-etapa-5-segunda-prueba))** | **74.3** [72.4, 76.2] | 0.17 | 90.0 | 77.9 | 42 059 | 3 954 |
 | h3c, muestra por muestra | 46.6 [43.9, 49.3] | 0.37 | 81.7 | 68.7 | 49 847 | 5 197 |
 | fa | 46.8 [43.5, 50.1] | 0.37 | 81.8 | 68.2 | 50 394 | 5 201 |
 | DFA | 43.2 [39.8, 46.6] | 0.18 | 59.8 | 50.1 | 53 629 | 4 100 |
@@ -3334,6 +3397,7 @@ aprendizaje y la Fisher acumulada en la única pasada.
 |---|---|---|---|---|---|---|
 | **h3c, red del proyecto** | **70.3** [68.6, 71.9] | 0.17 | 86.0 | 70.6 | 60 990 | 13 077 |
 | h3c con marcado y captura, c 0.0001 (etapa 5, [6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)) | 70.3 [68.6, 71.9] | 0.17 | 86.0 | 70.6 | 60 990 | 13 077 |
+| **h3c con proyección ortogonal hebbiana, τ 0.90 (etapa 5, [6.8](#68-proyección-ortogonal-hebbiana-etapa-5-segunda-prueba))** | **81.9** [81.7, 82.2] | 0.04 | 85.4 | 68.1 | 61 000 | 9 393 |
 | fa | 70.3 [68.6, 71.9] | 0.17 | 86.0 | 70.6 | 60 990 | 13 077 |
 | DFA | 74.1 [72.5, 75.8] | 0.14 | 87.0 | 72.5 | 60 870 | 13 272 |
 | bp en la misma red en tasas | 69.4 [67.7, 71.1] | 0.25 | 91.9 | 83.5 | 27 480 | 7 269 |
@@ -3358,6 +3422,7 @@ h3c (BWT −17.5) queda en el nivel del Baseline, 24.9 puntos debajo de HLOP.
 |---|---|---|---|---|---|---|
 | **h3c, red del proyecto** | **19.0** [18.1, 19.8] | 0.96 | 95.9 | 81.9 | 474 | 5 253 |
 | h3c con marcado y captura, c 10 (etapa 5, [6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)) | 14.1 [10.5, 17.6] | 0.71 | 71.1 | 63.8 | 768 | 5 695 |
+| h3c con proyección ortogonal hebbiana, τ 0.70 (etapa 5, [6.8](#68-proyección-ortogonal-hebbiana-etapa-5-segunda-prueba)); sin capturas | 19.0 [18.1, 19.8] | 0.96 | 95.9 | 81.9 | 474 | 5 253 |
 | h3c, muestra por muestra | 18.9 [18.7, 19.0] | 0.98 | 97.0 | 89.3 | 304 | 5 834 |
 | fa | 19.1 [18.0, 20.1] | 0.96 | 95.9 | 81.9 | 476 | 5 250 |
 | DFA | 18.8 [18.6, 19.1] | 0.98 | 97.1 | 83.2 | 416 | 5 702 |
@@ -3433,6 +3498,20 @@ aviso de cambio de tarea. Las filas están en las tablas de arriba.
 - No cumple el criterio principal, que exigía los dos permutados, y se borró del código.
 - Brecha que sigue abierta: 19 a 22 puntos contra EWC y SI locales, con gradiente y fronteras de
   tarea, y 24.9 contra HLOP.
+
+**Etapa 5, segunda prueba: proyección ortogonal hebbiana** ([6.8](#68-proyección-ortogonal-hebbiana-etapa-5-segunda-prueba)). Es la misma red con un circuito
+lateral por capa que aprende el subespacio de su entrada y saca la traza de la plasticidad de lo
+consolidado; la captura la disparan el error inesperado y la novedad sensorial, sin aviso de cambio
+de tarea. Filas en las tablas de arriba.
+
+- Cumple el criterio en los dos permutados: +27.3 puntos en `pmnist_agem` (74.3 %) y +11.7 en
+  `pmnist_hlop` (81.9 %), 10 de 10 cada uno.
+- Es la primera vez que la red supera cifras publicadas de métodos con consolidación: en
+  `pmnist_agem` queda 6.0 puntos sobre EWC y 4.7 sobre MAS, y 14.8 debajo de A-GEM.
+- En `pmnist_hlop` queda 13.2 puntos debajo de HLOP (95.15 %), con BWT −3.8 contra −1.30. La
+  brecha restante es aprender en una pasada: justo después de cada tarea, 85.4 % contra 96.0 % de
+  SGD en la misma red.
+- El dividido por clases no cambia: sin capturas y sin repaso, 19.0 %.
 
 **Estado del arte relevado.** Métodos de aprendizaje con reglas locales o bioinspiradas y lo que
 publican. Las cifras están verificadas en la fuente original; «una pasada» marca si el trabajo
