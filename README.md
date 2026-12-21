@@ -47,7 +47,8 @@ vuelven, pero no pasó su validación: recordar sube la anticipación y no paga 
 W4 cambia la economía: una apuesta errada cuesta. Pasó la validación: la vida crece con el acierto
 y recordar paga. Desde ahí es el mundo de evaluación, y en él la etapa 4 se sostiene. En W4 el
 default ya recuerda las estaciones que vuelven, y la proyección solo agrega costo: vive 2 067 pasos
-menos. Queda como candidata fuera del default ([6.10](#610-un-mundo-en-el-que-la-inteligencia-paga-w4-etapa-5-cuarta-prueba)).
+menos. W5, con estaciones que vuelven tras ausencias largas, no se pudo validar. La proyección
+queda como candidata de bancos ([6.11](#611-memoria-de-largo-plazo-w5-etapa-5-quinta-prueba)).
 
 La primera generación, `Cortex` con el `Thinker`, queda como vara de comparación
 ([4.5](#45-línea-de-base-cortex-y-thinker)).
@@ -64,7 +65,7 @@ Una etapa empieza solo cuando la anterior cumple su criterio de salida, preinscr
 | 2. Una capa | **Cumplida** | Una capa en spikes supera al reservorio en 10 de 10 semillas: MNIST +3.86, Fashion +2.32, CIFAR gris local +4.15, paridad de 4 bits +0.20 ([6.1.3](#613-etapa-2-una-capa)) |
 | 3. Crédito entre capas | **Cerrada en su forma supervisada** | La retroalimentación directa resolvió el relevo; el colapso de dimensión fue un síntoma; el oráculo y la regla evolutiva no sirvieron. 3 capas quedan 1.94 puntos debajo de 1 capa ([6.1.5](#615-etapa-3-crédito-entre-capas)) |
 | 4. Anticipar por necesidad | **Cumplida** | Necesidad 6, prueba de salida con 272 semillas nuevas: el cerebro en tasas con período crítico igual a la crianza y después la compuerta g3 cumple los 4 criterios de 2.5 contra aprender siempre. Vive más que la red sin plasticidad y que el reservorio con la misma compuerta (+5 553 pasos, IC [4 333, 6 774]), con balance no inferior, la misma vida y anticipación (+0.003, IC [−0.009, 0.014]) con 23 % menos de energía de aprender, y actividad estable en 270 de 272 vidas ([6.2.9](#629-necesidad-6-período-crítico-y-salida-de-la-etapa-4)). Antes: necesidad 1 y 2 en spikes, el banco que eligió tasas, 2t y 3 que confirmaron el cerebro, y 4 y 5, que fallaron la anticipación ([6.2](#62-mundo-digital-y-etapa-4)) |
-| 5. Memoria y aprendizaje continuo | **En curso** | La proyección ortogonal hebbiana con necesidad gana en los dos MNIST permutados (+26.2 y +11.3 puntos). W4, mundo validado en el que la inteligencia paga, es el mundo de evaluación; ahí la etapa 4 se sostiene. La proyección vive 2 067 pasos menos que el default, que ya recuerda las estaciones que vuelven: no hay olvido que proteger. Queda como candidata fuera del default ([6.10](#610-un-mundo-en-el-que-la-inteligencia-paga-w4-etapa-5-cuarta-prueba), [6.9](#69-proyección-con-necesidad-y-mundo-con-recurrencia-etapa-5-tercera-prueba)) |
+| 5. Memoria y aprendizaje continuo | **En curso** | La proyección ortogonal hebbiana con necesidad gana en los dos MNIST permutados (+26.2 y +11.3 puntos) y queda como candidata de bancos: en W4, el mundo de evaluación, el default ya recuerda las estaciones, y W5, de memoria de largo plazo, no se pudo validar ([6.11](#611-memoria-de-largo-plazo-w5-etapa-5-quinta-prueba), [6.10](#610-un-mundo-en-el-que-la-inteligencia-paga-w4-etapa-5-cuarta-prueba)) |
 | 6. Regulación y acción | Bloqueada | Espera la etapa 5 |
 | 7. Vida autónoma | Bloqueada | Espera la etapa 6. Referencia: el aprendiz mínimo con tabla vive 30 000 de 30 000 pasos |
 | 8. Evolución de la arquitectura | Bloqueada | La regla evolutiva de la etapa 3 no se trasladó a spikes ([6.1.5](#615-etapa-3-crédito-entre-capas)) |
@@ -74,12 +75,10 @@ Una etapa empieza solo cuando la anterior cumple su criterio de salida, preinscr
 
 Pasos propuestos; cada criterio se preinscribe antes de medir.
 
-1. **Etapa 5: memoria de largo plazo.** W4 es el mundo de evaluación y mide la inteligencia
-   ([6.10](#610-un-mundo-en-el-que-la-inteligencia-paga-w4-etapa-5-cuarta-prueba)). Ahí el default ya recuerda las estaciones que vuelven cada unos 1 000 pasos. El paso
-   siguiente es un mundo con más estaciones y ausencias largas, validado con el propio default: tiene
-   que olvidar al volver. Ahí se mide la proyección, que queda como candidata fuera del default. Para
-   el dividido por clases queda el sueño con repaso. Marcado y captura sigue como candidata a
-   retomar, calibrada con la secuencia completa (código en bff7a9f).
+1. **Etapa 5, siguiente pieza.** La proyección ortogonal hebbiana cerró su ciclo de pruebas en el
+   mundo y queda como candidata de bancos ([6.11](#611-memoria-de-largo-plazo-w5-etapa-5-quinta-prueba)). W4 sigue como mundo de evaluación
+   ([6.10](#610-un-mundo-en-el-que-la-inteligencia-paga-w4-etapa-5-cuarta-prueba)). Quedan dos frentes de la etapa 5: el sueño con repaso, para el dividido por clases, y
+   marcado y captura, calibrada con la secuencia completa (código en bff7a9f).
 2. **Profundidad sin etiquetas.** La etapa 3 dejó abierta la pregunta de si la profundidad paga.
    En el mundo: dos capas ocultas contra una con el mismo número de neuronas.
 3. **Distancia con el techo.** Primera medida descriptiva, con 33 semillas
@@ -625,7 +624,7 @@ flowchart TB
 | Neurona de dos compartimentos y ráfagas | en uso, en tasas: es el cerebro por defecto del agente ([4.1](#41-arquitectura-vigente-el-cerebro-en-tasas)). El núcleo en spikes, con PV y SST, se usó en las etapas 1 a 3 y en el banco de conjunciones | `bioelastic/mundo/cerebro.py`, `bioelastic/dendritas/`, `nucleo/` |
 | Columna repetida e inhibición VIP | objetivo, no implementado | — |
 | Tálamo, hipocampo como índice, ganglios basales, cerebelo | objetivo, no implementado | — |
-| Proyección ortogonal hebbiana con necesidad (consolidación de la etapa 5) | candidata fuera del default (regla 6 de 2.5): gana en los bancos; en W4 el default no olvida y la proyección solo cuesta; espera un mundo con ausencias largas | `bioelastic/dendritas/proyeccion.py`, `CerebroTasas(proyeccion=tau)`, [6.9](#69-proyección-con-necesidad-y-mundo-con-recurrencia-etapa-5-tercera-prueba) |
+| Proyección ortogonal hebbiana con necesidad (consolidación de la etapa 5) | candidata de bancos, fuera del default: gana en los bancos; en W4 el default no olvida y W5 no se pudo validar | `bioelastic/dendritas/proyeccion.py`, `CerebroTasas(proyeccion=tau)`, [6.9](#69-proyección-con-necesidad-y-mundo-con-recurrencia-etapa-5-tercera-prueba) |
 | Sueño con presión por región | piezas como funciones independientes, sin red que las use; la etapa 5 está en curso | `bioelastic/sueno.py`, [6.3](#63-sueño) |
 
 ### 4.3 Núcleo en spikes: motor Rust y corte de comparabilidad
@@ -3268,6 +3267,55 @@ empatan en anticipación y 0.7 vive más.
   - el control de validez es que el default olvide al volver: caída y reaprendizaje como los de
     reglas nuevas.
 
+### 6.11 Memoria de largo plazo (W5): etapa 5, quinta prueba
+
+Última prueba de la proyección ortogonal hebbiana con necesidad en un mundo. Criterios en
+`results/externo/criterios_etapa5_5.json`, fijados antes de medir, con un límite preinscrito: si W5
+no discrimina, o si la proyección falla en un W5 validado, no se construye otro mundo para esta
+pieza.
+
+**W5.**
+
+- Es W4 (una apuesta errada cuesta 0.04) con 6 estaciones-lugar: 12 fuentes en 6 pares y una de
+  ruido.
+- Solo pagan las 2 fuentes de la estación vigente; las demás dan ruido. La estación se reconoce por
+  la fuente que paga.
+- Las estaciones se suceden en orden cíclico, una cada 1 000 pasos de media. Cada una vuelve
+  después de unos 5 000 pasos de ausencia, con sus reglas de antes, salvo con probabilidad 0.2.
+
+**Validación, antes de medir la proyección** (semillas piloto 400 a 459). Hay dos controles.
+
+- **Que el default olvide: no pasa.**
+  - Solo 17 de 60 vidas llegan a ver volver una estación: el default vive 5 274 pasos de media y
+    anticipa 0.48.
+  - En esas vidas, la caída al volver es 0.40 y con reglas nuevas 0.34: diferencia +0.063, IC [0.007,
+    0.118]. El límite superior pasa el margen de 0.10.
+  - Mediana de Kaplan-Meier: 374 pasos al volver y 657 con reglas nuevas.
+- **Que recordar pague: no pasa.** Con la velocidad y el costo del cerebro, la tabla que recuerda
+  vive 8 760 pasos y la que se borra en cada cambio 9 494: −734, IC [−3 413, 1 945]. Anticipan 0.948
+  y 0.965.
+- **Ajuste preinscrito** (10 estaciones, semillas 460 a 519): tampoco pasa.
+  - El default vive 4 957 pasos y ninguna vida ve volver una estación.
+  - La tabla que recuerda vive menos que la que olvida: −2 499, IC [−4 644, −354].
+
+**Lectura.**
+
+- Con 6 o más estaciones-lugar, el agente pasa la vida aprendiendo estaciones nuevas y buscando la
+  fuente que paga, y muere antes de que vuelva la primera.
+- Las reglas de una estación, ciclos de 12 símbolos, se reaprenden en unos cientos de pasos aun a la
+  velocidad del cerebro. Por eso olvidarlas cuesta poco.
+- Los ajustes preinscritos alargaban las ausencias, cuando el problema era que nadie vivía para ver
+  una vuelta.
+
+**Decisión, con el límite preinscrito.**
+
+- W5 no discrimina y no se construye otro mundo para la proyección.
+- La proyección ortogonal hebbiana con necesidad queda como candidata de bancos, fuera del default,
+  con tests: gana en los dos MNIST permutados y no tiene un mundo que mida su aporte.
+- W4 sigue como mundo de evaluación ([6.10](#610-un-mundo-en-el-que-la-inteligencia-paga-w4-etapa-5-cuarta-prueba)).
+- W5 queda en `bioelastic/mundo/mundo.py` como opción del mundo, apagada (`estaciones_lugares` 0).
+  Su validación (`validar_w5`) queda en `experiments/exp_necesidad.py`.
+
 ## 7. Registro de resultados negativos
 
 Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de la medición; las
@@ -3275,6 +3323,7 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 
 | Fecha | Componente | Qué se probó | Qué pasó | Causa |
 |---|---|---|---|---|
+| 2026-12-21 | Etapa 5 | Quinta prueba: W5, memoria de largo plazo (W4 con 6 estaciones-lugar que vuelven tras unos 5 000 pasos), validado antes de medir la proyección, con un ajuste preinscrito (10 estaciones) | W5 no pasa la validación ni con el ajuste. El default vive 5 274 y 4 957 pasos; solo 17 de 60 vidas, y después ninguna, ven volver una estación. La tabla que recuerda no vive más que la que olvida (−734, IC [−3 413, 1 945]; −2 499, IC [−4 644, −354]). Por el límite preinscrito, no se construye otro mundo; la proyección queda como candidata de bancos | Con muchas estaciones-lugar el agente muere aprendiendo estaciones nuevas y buscando la fuente que paga, antes de que vuelva la primera. Las reglas se reaprenden en cientos de pasos, así que olvidarlas cuesta poco. Los ajustes preinscritos alargaban las ausencias, que no era el problema |
 | 2026-12-21 | Etapa 5 | Cuarta prueba: la proyección ortogonal hebbiana con necesidad en W4, un mundo validado en el que la inteligencia paga (dosis y respuesta, y memoria con el control de la tabla), 272 semillas (1154 a 1425) contra el default | No cumple la no inferioridad de la vida: hl − 0.9 pc −1 005 (IC [−1 846, −164]); vive 2 067 pasos menos y anticipa igual (−0.008, IC [−0.021, 0.006]). La etapa 4 se sostiene en W4. No pasa al default. El borrado preinscrito no se aplicó (regla 6 de 2.5): queda como candidata fuera del default | El default ya recuerda las estaciones: cuando una vuelve, cae de 0.71 a 0.66 y se recupera en 315 pasos, contra 1 112 con reglas nuevas. En W4 no hay olvido que proteger, y la proyección agrega 28 % de energía de aprender. El control de validez (una tabla que se reescribe) no representaba el olvido del cerebro |
 | 2026-12-20 | Etapa 5 | Tercera prueba: proyección ortogonal hebbiana con el circuito lateral sujeto a la necesidad, en los bancos y en un mundo con recurrencia (W3: dos estaciones visibles que vuelven con sus reglas), con validación previa del mundo | Gana en los bancos: +26.2 y +11.3 puntos, 10 de 10. W3 no pasa la validación en ninguno de sus tres candidatos, ni con el control original ni con el control de la velocidad y el costo del cerebro (enmienda 2). El cerebro no se mide en W3. El mecanismo no se borra (regla 6 de 2.5): queda como candidato fuera del default, con tests | Recordar sube la anticipación del aprendiz de control 0.08 a 0.14, pero no se convierte con claridad en energía (balance +2.3 a +3.8 × 10⁻⁵ por paso, sin significancia) y la vida varía más que la diferencia. El aprendiz mínimo, además, gasta poco y reaprende rápido: con el control original vive los 30 000 pasos recuerde o no |
 | 2026-12-20 | Etapa 5 | Segunda prueba: proyección ortogonal hebbiana (HLOP sin aviso de tarea; captura por error inesperado y novedad sensorial) en la red del proyecto; τ calibrado con la secuencia completa en las piloto; bancos con 10 semillas y, por haber ganado, mundo con 272 semillas nuevas (882 a 1153) | Gana en los bancos: +27.3 puntos en `pmnist_agem` (74.3 %) y +11.7 en `pmnist_hlop` (81.9 %), 10 de 10 en cada uno. El mundo la rechaza: la vida no es no inferior (hl − 0.9 pc +34, IC [−1 105, 1 173]; 18 contra 44 llegan al horizonte, McNemar a favor del default), aunque anticipa mejor (+0.019, IC [0.002, 0.036]). Se borró del código (queda en 01c6078). Ese borrado se revirtió por la regla 6 de 2.5: W2 no medía la memoria, porque sus reglas viejas no vuelven. El mecanismo volvió al código como candidato, fuera del default y con tests, y se mide en un mundo con recurrencia ([6.9](#69-proyección-con-necesidad-y-mundo-con-recurrencia-etapa-5-tercera-prueba)) | En el mundo casi no hay novedad sensorial (un cambio de reglas no cambia cómo se ven las entradas): 0.33 capturas por vida. El circuito lateral aprende y dispara en cada aprendizaje: +24 % de energía de aprender. Las reglas viejas no vuelven, así que proteger no paga. Paso siguiente: que el circuito lateral aprenda y pague solo en el modo «consolidado», y un mundo donde las reglas vuelvan |
@@ -3415,7 +3464,8 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
   - La primera prueba, marcado y captura ([6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)), ganó en el permutado de A-GEM y no en el de HLOP.
   - La segunda ([6.8](#68-proyección-ortogonal-hebbiana-etapa-5-segunda-prueba)) y la tercera ([6.9](#69-proyección-con-necesidad-y-mundo-con-recurrencia-etapa-5-tercera-prueba)), proyección ortogonal hebbiana, ganan en los dos.
   - W4, validado, es el mundo de evaluación ([6.10](#610-un-mundo-en-el-que-la-inteligencia-paga-w4-etapa-5-cuarta-prueba)). Ahí el default ya recuerda las estaciones
-    y la proyección solo agrega costo. Falta un mundo con ausencias largas.
+    y la proyección solo agrega costo. W5, con ausencias largas, no se pudo validar ([6.11](#611-memoria-de-largo-plazo-w5-etapa-5-quinta-prueba)): la
+    proyección queda como candidata de bancos.
   - La proyección queda como candidata fuera del default (regla 6 de
     [2.5](#25-plan-de-investigación-por-etapas)).
 - **Comparación externa** ([9.1](#91-comparación-externa)), ronda 1 medida: en MNIST permutado
@@ -3956,7 +4006,7 @@ th = Thinker(n_symbols=20, memory=True, registers=2)
 th.observe((3, 7)); out = th.answer((3,)); th.feedback(target=7)
 ```
 
-**Tests.** `python -m pytest -q` corre `tests/`: 500 tests verdes en main al 2026-12-21. Incluye
+**Tests.** `python -m pytest -q` corre `tests/`: 501 tests verdes en main al 2026-12-21. Incluye
 tests de regresión bit a bit con golden en `tests/golden/`. El núcleo Rust y el banco de lenguajes
 tienen sus propios tests en `nucleo/` y `bench/lenguaje/`.
 
@@ -4006,6 +4056,7 @@ experiments/lanzar_fase4.sh 0 1 100 f4r                     # mundo, fase 4 redu
 | `agent/externo` | comparación externa ([9.1](#91-comparación-externa)): bancos `pmnist_agem`, `pmnist_hlop` y `smnist_mir` | fusionada; ronda 1 medida |
 | `agent/etapa5` | etapa 5, primera prueba: consolidación por marcado y captura ([6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)) | fusionada; no cumplió y el mecanismo se borró (queda en bff7a9f) |
 | `agent/etapa5b` | etapa 5, segunda prueba: proyección ortogonal hebbiana ([6.8](#68-proyección-ortogonal-hebbiana-etapa-5-segunda-prueba)) | fusionada; ganó en los bancos y W2 la rechazó; el borrado se revirtió por la regla 6 de 2.5 |
+| `agent/etapa5e` | etapa 5, quinta prueba: mundo W5 de memoria de largo plazo ([6.11](#611-memoria-de-largo-plazo-w5-etapa-5-quinta-prueba)) | fusionada; W5 no pasó la validación; la proyección queda como candidata de bancos |
 | `agent/etapa5d` | etapa 5, cuarta prueba: mundo W4 y proyección en W4 ([6.10](#610-un-mundo-en-el-que-la-inteligencia-paga-w4-etapa-5-cuarta-prueba)) | fusionada; W4 validado y mundo de evaluación; la proyección no cumple en W4 y sigue como candidata |
 | `agent/etapa5c` | etapa 5, tercera prueba: proyección con necesidad y mundo W3 ([6.9](#69-proyección-con-necesidad-y-mundo-con-recurrencia-etapa-5-tercera-prueba)) | fusionada; gana en los bancos; W3 no pasó su validación; la proyección queda como candidata fuera del default |
 | `agent/readme` | reescritura del README | fusionada |
