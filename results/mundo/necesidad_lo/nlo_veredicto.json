@@ -284,5 +284,65 @@
   "4_estabilidad": true
  },
  "etapa_4_con_lo": true,
- "pasa_al_default": true
+ "pasa_al_default": true,
+ "w2": {
+  "lo": {
+   "cambios": 148,
+   "recuperados": 114,
+   "mediana_km_pasos": 881.0,
+   "mediana_pasos_recuperados": 824.5,
+   "acierto_previo_medio": 0.8954391891891892,
+   "acierto_caida_medio": 0.41912162162162164
+  },
+  "pc": {
+   "cambios": 99,
+   "recuperados": 42,
+   "mediana_km_pasos": 2898.0,
+   "mediana_pasos_recuperados": 927.5,
+   "acierto_previo_medio": 0.6834848484848486,
+   "acierto_caida_medio": 0.3323737373737374
+  },
+  "b": {
+   "cambios": 106,
+   "recuperados": 47,
+   "mediana_km_pasos": 2503.0,
+   "mediana_pasos_recuperados": 980.0,
+   "acierto_previo_medio": 0.6873584905660377,
+   "acierto_caida_medio": 0.3329245283018868
+  },
+  "vida_lo-pc": {
+   "n": 33,
+   "media": 8046.212121212121,
+   "ic95": [
+    4661.087808035038,
+    11431.336434389204
+   ],
+   "a_mejor_en": 26,
+   "b_mejor_en": 4,
+   "mcnemar_a_sobrevive_b_no": 13,
+   "mcnemar_b_sobrevive_a_no": 0,
+   "p_a_mejor": 0.0001220703125,
+   "p_b_mejor": 1.0
+  },
+  "anticipacion_lo-pc": {
+   "n": 33,
+   "media": 0.21360075907991188,
+   "ic95": [
+    0.17539926058022348,
+    0.2518022575796003
+   ],
+   "a_mejor_en": 32,
+   "b_mejor_en": 1,
+   "mcnemar_a_sobrevive_b_no": 13,
+   "mcnemar_b_sobrevive_a_no": 0,
+   "p_a_mejor": 0.0001220703125,
+   "p_b_mejor": 1.0
+  },
+  "tabla_lo": {
+   "vida_media": 23902.333333333332,
+   "anticipacion": 0.8613134260608308
+  },
+  "mediana_vieja_b": 2503,
+  "mediana_vieja_pc": 2898
+ }
 }
