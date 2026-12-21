@@ -114,6 +114,15 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    generativo ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)) deja el olvido casi en cero en el permutado de A-GEM (BWT −0.8
    puntos). Lo que queda es la velocidad en una pasada: justo después de cada tarea, 81.6 % contra
    96.3 % de SGD.
+6. **Banco de vida real: Pong, después de cerrar las pruebas en curso.** El juego como mundo: la
+   pelota es el recurso, pegarle da energía y errarle cuesta; el cerebro aprende por necesidad,
+   anticipa la trayectoria y duerme entre partidas. Medidas: tiempo de juego hasta aprender, largo
+   de los peloteos, energía gastada. Comparaciones: red al azar, métodos de aprendizaje por refuerzo
+   en las mismas condiciones, el cultivo de neuronas que aprendió Pong (DishBrain, Kagan et al.
+   2022) y las versiones anteriores de la propia red, para seguir la mejora de la arquitectura en el
+   tiempo. La capacidad de actuar en tiempo real pertenece a la etapa 6; el banco se usa también
+   como medición transversal. Un juego propio que exija memoria y planificación queda como segundo
+   banco.
 
 Todo lo que figura abajo está medido con los scripts de `experiments/`, y los archivos de cada
 corrida están en `results/`. El documento separa lo **medido** de lo que sigue siendo
@@ -268,6 +277,16 @@ sustituto de tasas no se trasladó a spikes ([6.1.5](#615-etapa-3-crédito-entre
    la mide, la pieza no se borra: queda en el código como candidata, fuera del default y con tests,
    hasta que exista un mundo que la mida. Es una excepción a la regla de red única
    ([2.3](#23-reglas-de-evidencia)).
+7. **Cambiar de enfoque antes que empujar contra la pared** (metadato: 2026-12-21). Cuando un
+   problema resiste dentro de su formulación, se busca la representación en la que se vuelve
+   simple, como hacen Laplace, Fourier o los números complejos con problemas intratables en su
+   dominio original. Las herramientas acumuladas de la matemática, de la electrónica digital y
+   analógica, del procesamiento de señales y del control son analogías a explorar antes de diseñar
+   desde cero. La literatura se lee en los dos sentidos: lo que funcionó y, con el mismo peso, dónde
+   chocaron otros, para no repetir el mismo intento. Los avances medidos que salieron de un cambio
+   de dominio, como la salida en log-odds ([6.12](#612-error-de-salida-en-el-dominio-log-odds-prueba-formal))
+   y la proyección ortogonal ([6.8](#68-proyección-ortogonal-hebbiana-etapa-5-segunda-prueba)), se
+   registran como tales en [8.5](#85-líneas-exploratorias-cambios-de-dominio).
 
 **Reorientación: necesidad, plasticidad y supervivencia** (metadato: 2026-12-19). La etapa 3
 enseñó cada capa con la etiqueta de la respuesta correcta transportada por reglas locales, el
