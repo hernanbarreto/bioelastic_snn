@@ -1,0 +1,211 @@
+{
+ "banco": "pmnist_hlop",
+ "aprendiz": "h3c_sueno_hlopn",
+ "hp": {
+  "k": 12,
+  "prioridad": true,
+  "eta": 0.03,
+  "umbral": 30,
+  "repasos_por_unidad": 16,
+  "tau": 0.9
+ },
+ "semilla": 2,
+ "fase": "med",
+ "n_tareas": 10,
+ "acc": [
+  [
+   0.9057,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9004,
+   0.8245,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.8944,
+   0.8195,
+   0.8162,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.8901,
+   0.8152,
+   0.8128,
+   0.809,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.8851,
+   0.8126,
+   0.8086,
+   0.8052,
+   0.8062,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.8833,
+   0.8082,
+   0.8048,
+   0.8026,
+   0.7998,
+   0.7242,
+   NaN,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.8816,
+   0.8036,
+   0.8011,
+   0.7967,
+   0.798,
+   0.722,
+   0.7927,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.8822,
+   0.8026,
+   0.7961,
+   0.7937,
+   0.793,
+   0.7162,
+   0.7897,
+   0.7032,
+   NaN,
+   NaN
+  ],
+  [
+   0.8819,
+   0.7976,
+   0.7895,
+   0.7927,
+   0.7885,
+   0.7147,
+   0.783,
+   0.7021,
+   0.7765,
+   NaN
+  ],
+  [
+   0.8784,
+   0.7935,
+   0.7863,
+   0.7852,
+   0.7795,
+   0.7077,
+   0.7788,
+   0.7011,
+   0.7755,
+   0.7004
+  ]
+ ],
+ "A": 0.76864,
+ "F": 0.01913333333333335,
+ "BWT": -0.01913333333333335,
+ "A_diag": 0.7858600000000001,
+ "en_linea": 0.68742,
+ "en_linea_por_tarea": [
+  0.8732,
+  0.7817,
+  0.7532,
+  0.7312,
+  0.6938,
+  0.6115,
+  0.685,
+  0.5637,
+  0.671,
+  0.5098
+ ],
+ "muestras_por_tarea": [
+  17000,
+  61000,
+  61000,
+  61000,
+  61000,
+  61000,
+  61000,
+  61000,
+  61000,
+  61000
+ ],
+ "muestras_media": 56600.0,
+ "tareas_que_llegan": 1,
+ "lca_Z": null,
+ "LCA10": null,
+ "spikes_por_inferencia": 11116.905174255371,
+ "capturas_acumuladas_por_tarea": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "sorpresas_error": 31,
+ "laterales": {
+  "1": {
+   "consolidadas": 420,
+   "nuevas": 197,
+   "entrada": 785
+  },
+  "2": {
+   "consolidadas": 126,
+   "nuevas": 201,
+   "entrada": 801
+  },
+  "3": {
+   "consolidadas": 11,
+   "nuevas": 201,
+   "entrada": 801
+  }
+ },
+ "spikes_laterales_por_muestra": 586.0010327557236,
+ "sueno": {
+  "suenos": 8788,
+  "repasos": 5528508,
+  "repasos_por_muestra": 9.21418,
+  "asambleas": 100,
+  "contextos_abiertos": 9,
+  "floats_memoria": 1019300
+ },
+ "cpu_s": 1123.7467512669998
+}

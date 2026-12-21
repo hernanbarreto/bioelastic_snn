@@ -59,8 +59,9 @@ La sexta prueba es un sueño con repaso generativo. Un hipocampo de asambleas he
 ejemplos, reinstala patrones nuevos de cada clase y contexto; la red duerme cuando la presión de
 sueño, que crece con el error de lo aprendido, supera un umbral. Saca al dividido por clases del
 piso: 75.0 % contra 19.0 % (+56.0 puntos, 10 de 10), 7.1 debajo de ER con casi la misma memoria. En los
-permutados sube a 80.9 % (+33.9) en el de A-GEM y a 78.5 % (+8.2) en el de HLOP. Queda como candidata para la prueba en
-el mundo W4 ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)).
+permutados sube a 80.9 % (+33.9) en el de A-GEM y a 78.5 % (+8.2) en el de HLOP. Con la salida en
+log-odds del default, en un diagnóstico posterior, el dividido llega a 79.0 %. Queda como candidata
+para la prueba en el mundo W4 ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)).
 
 La primera generación, `Cortex` con el `Thinker`, queda como vara de comparación
 ([4.5](#45-línea-de-base-cortex-y-thinker)).
@@ -92,9 +93,9 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    ([6.10](#610-un-mundo-en-el-que-la-inteligencia-paga-w4-etapa-5-cuarta-prueba)). El sueño con repaso generativo gana en los tres bancos
    ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)) y sigue su prueba en W4, contra el default con la salida en log-odds. Marcado
    y captura sigue como candidata a retomar, calibrada con la secuencia completa (código en bff7a9f).
-2. **Sueño: aprender la tarea reciente.** Con el sueño, la última tarea del dividido termina en
-   23.1 % y las anteriores entre 82 y 98 %. Antes de cambiar el mecanismo, medir cómo se reparte el
-   repaso entre clases viejas y nuevas durante esa tarea.
+2. **Sueño con la salida del default.** Con la salida de H3c, la última tarea del dividido termina en
+   23.1 %; con la salida en log-odds, en 92.8 %, y el acierto final sube a 79.0 % (diagnóstico
+   posterior). Preinscribir esa versión en los tres bancos antes de la prueba en W4.
 3. **Profundidad sin etiquetas.** La etapa 3 dejó abierta la pregunta de si la profundidad paga.
    En el mundo: dos capas ocultas contra una con el mismo número de neuronas.
 4. **Distancia con el techo.** Con la salida en log-odds
@@ -3663,6 +3664,19 @@ contra `h3c`):
   (91.45 %) y +7.8 sobre el Baseline publicado (70.61 %). Contra la proyección con necesidad, −3.1
   [−4.8, −1.5], 0 de 10.
 
+- **Combinación en los permutados** (enmienda 1: semillas 0 a 2; descriptiva). En `pmnist_agem`,
+  77.0 %: −3.7 puntos contra el sueño solo en las mismas semillas (3 de 3 debajo) y +6.8 contra la
+  proyección. En `pmnist_hlop`, 78.2 %: −2.0 contra el sueño solo y −3.3 contra la proyección. La
+  combinación no supera a la mejor de las dos en ningún banco permutado. La CPU sube a 1 741 y 1 032 s por corrida.
+
+**Diagnóstico posterior con la salida en log-odds** (no preinscrito; `h3c_lo_sueno`, semillas 0 a
+9, `smnist_mir`). Desde [6.12](#612-error-de-salida-en-el-dominio-log-odds-prueba-formal), el default aprende la salida con d = t − e. El mismo sueño, con esa
+salida y su tasa (0.1), da 79.0 % [73.8, 84.3], contra 18.8 % de `h3c_lo` (+60.2 [55.3, 65.1], 10
+de 10) y 75.0 % del sueño con la salida de H3c (+4.1 [−3.2, 11.4], 6 de 10). La última tarea pasa de
+23.1 a 92.8 %, y el acierto justo después de aprender, de 81.1 a 95.2 %. Las tareas viejas retienen
+menos: olvido 0.20 contra 0.08. Hacen falta 6.2 repasos por muestra, contra 8.3. Queda 3.1 puntos
+debajo de ER y de GEN-MIR y 0.3 debajo de GEN.
+
 **Lectura.**
 
 - **El olvido entre clases queda casi resuelto.** F baja de 0.96 a 0.08, y las cuatro primeras tareas
@@ -3670,7 +3684,8 @@ contra `h3c`):
 - **Lo que falta es aprender la última tarea.** Termina en 23.1 %. El repaso de las 8 clases viejas,
   con prioridad por debilidad, compite con la clase nueva: el acierto justo después de aprender baja
   de 95.9 a 81.1 % y el acierto en línea, de 81.9 a 70.2 %. La evaluación llega antes de que el sueño
-  equilibre la tarea más reciente. La causa no está aislada.
+  equilibre la tarea más reciente. Con la salida en log-odds, la última tarea llega a 92.8 %: buena
+  parte de la pérdida era la saturación de la salida de H3c.
 - **En los permutados, lo que queda es aprender dentro de cada tarea.** Con el olvido casi en cero, el
   acierto final queda cerca del de justo después de aprender (80.9 contra 81.6 % y 78.5 contra
   77.5 %). En `pmnist_hlop` el repaso de los contextos viejos le quita 8.5 puntos a lo que se aprende
@@ -3691,8 +3706,8 @@ defecto), con sus tests, para la prueba en el mundo W4 cuando exista.
 - Medir el sueño en W4, el mundo de evaluación ([6.10](#610-un-mundo-en-el-que-la-inteligencia-paga-w4-etapa-5-cuarta-prueba)), contra el default con la
   salida en log-odds ([6.12](#612-error-de-salida-en-el-dominio-log-odds-prueba-formal)). La conexión con `CerebroTasas` y lo que el sueño cuesta en el mundo,
   pasos sin actuar y energía de los repasos, se fijan con esa prueba.
-- Separar la causa del aprendizaje bajo de la tarea reciente: el reparto del repaso entre lo viejo y
-  lo nuevo durante la última tarea.
+- Preinscribir el sueño con la salida en log-odds del default en los tres bancos: en el diagnóstico
+  posterior aprende la tarea reciente y retiene menos las viejas.
 - Bajar el costo: el repaso por muestra que hace falta cuando el error es bajo.
 
 ## 7. Registro de resultados negativos
@@ -4406,6 +4421,7 @@ h3c (BWT −17.5) queda en el nivel del Baseline, 24.9 puntos debajo de HLOP.
 | **h3c con sueño con repaso generativo, Θ 30, r 16 (etapa 5, [6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba); candidata fuera del default)** | **75.0** [71.3, 78.6] | 0.08 | 81.1 | 70.2 | 496 | 7 045 |
 | h3c con el mismo sueño y 50 ejemplos crudos por clase (control) | 72.1 [62.9, 81.4] | 0.18 | 86.6 | 71.6 | 550 | 6 900 |
 | h3c con sueño y proyección con necesidad | 77.3 [71.9, 82.6] | 0.07 | 82.8 | 70.7 | 516 | 6 781 |
+| h3c con salida en log-odds y sueño (diagnóstico posterior, [6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)) | 79.0 [73.8, 84.3] | 0.20 | 95.2 | 89.9 | 302 | 7 119 |
 | h3c, muestra por muestra | 18.9 [18.7, 19.0] | 0.98 | 97.0 | 89.3 | 304 | 5 834 |
 | fa | 19.1 [18.0, 20.1] | 0.96 | 95.9 | 81.9 | 476 | 5 250 |
 | DFA | 18.8 [18.6, 19.1] | 0.98 | 97.1 | 83.2 | 416 | 5 702 |
