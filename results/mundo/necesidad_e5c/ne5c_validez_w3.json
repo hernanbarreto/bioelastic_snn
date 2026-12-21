@@ -1,0 +1,138 @@
+{
+ "candidatos": [
+  {
+   "nombre": "W3a",
+   "mundo": {
+    "capacidad": 0,
+    "fuentes": [
+     "real",
+     "real",
+     "ruido"
+    ],
+    "firmas": [
+     0,
+     3,
+     -1
+    ],
+    "por_spike": 1e-06,
+    "p_regen": 0.025,
+    "tasa_cambio": 0.0,
+    "ciclo_orden2": 12,
+    "ciclo_max_orden1": 0.34,
+    "tasa_estacion": 0.0005,
+    "p_estacion_nueva": 0.2
+   },
+   "vida_e": 22003.1,
+   "vida_e_ctx": 25345.05,
+   "anticipacion_e": 0.8677575658330523,
+   "anticipacion_e_ctx": 0.9496650034067502,
+   "cambios_por_vida": 11.1,
+   "e_ctx_menos_e": {
+    "n": 20,
+    "media": 3341.95,
+    "ic95": [
+     -3355.0742690264315,
+     10038.974269026432
+    ],
+    "a_mejor_en": 10,
+    "b_mejor_en": 5,
+    "mcnemar_a_sobrevive_b_no": 8,
+    "mcnemar_b_sobrevive_a_no": 5,
+    "p_a_mejor": 0.29052734375,
+    "p_b_mejor": 0.8665771484375
+   },
+   "pasa": false
+  },
+  {
+   "nombre": "W3b",
+   "mundo": {
+    "capacidad": 0,
+    "fuentes": [
+     "real",
+     "real",
+     "ruido"
+    ],
+    "firmas": [
+     0,
+     3,
+     -1
+    ],
+    "por_spike": 1e-06,
+    "p_regen": 0.025,
+    "tasa_cambio": 0.0,
+    "ciclo_orden2": 12,
+    "ciclo_max_orden1": 0.34,
+    "tasa_estacion": 0.001,
+    "p_estacion_nueva": 0.2
+   },
+   "vida_e": 16554.6,
+   "vida_e_ctx": 18666.85,
+   "anticipacion_e": 0.8196305781284045,
+   "anticipacion_e_ctx": 0.9306612583121756,
+   "cambios_por_vida": 15.95,
+   "e_ctx_menos_e": {
+    "n": 20,
+    "media": 2112.25,
+    "ic95": [
+     -4817.078462698853,
+     9041.578462698853
+    ],
+    "a_mejor_en": 11,
+    "b_mejor_en": 9,
+    "mcnemar_a_sobrevive_b_no": 5,
+    "mcnemar_b_sobrevive_a_no": 4,
+    "p_a_mejor": 0.5,
+    "p_b_mejor": 0.74609375
+   },
+   "pasa": false
+  },
+  {
+   "nombre": "W3c",
+   "mundo": {
+    "capacidad": 0,
+    "fuentes": [
+     "real",
+     "real",
+     "ruido"
+    ],
+    "firmas": [
+     0,
+     3,
+     -1
+    ],
+    "por_spike": 1e-06,
+    "p_regen": 0.025,
+    "tasa_cambio": 0.0,
+    "ciclo_orden2": 12,
+    "ciclo_max_orden1": 0.34,
+    "tasa_estacion": 0.002,
+    "p_estacion_nueva": 0.2
+   },
+   "vida_e": 13775.6,
+   "vida_e_ctx": 15310.7,
+   "anticipacion_e": 0.7206025748834096,
+   "anticipacion_e_ctx": 0.864474056368335,
+   "cambios_por_vida": 27.6,
+   "e_ctx_menos_e": {
+    "n": 20,
+    "media": 1535.1,
+    "ic95": [
+     -3704.396453396273,
+     6774.596453396272
+    ],
+    "a_mejor_en": 11,
+    "b_mejor_en": 9,
+    "mcnemar_a_sobrevive_b_no": 2,
+    "mcnemar_b_sobrevive_a_no": 3,
+    "p_a_mejor": 0.8125,
+    "p_b_mejor": 0.5
+   },
+   "pasa": false
+  }
+ ],
+ "control": {
+  "basal": 0.00184,
+  "eta_pred": 0.02
+ },
+ "elegido": null
+}
