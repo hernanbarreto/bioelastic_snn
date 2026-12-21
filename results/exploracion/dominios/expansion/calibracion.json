@@ -1,0 +1,19 @@
+{
+ "semillas": [
+  100,
+  101
+ ],
+ "elegidas": {
+  "h3c": 0.1,
+  "h3c128": 0.01,
+  "res128": 0.01,
+  "kwta128": 0.1,
+  "ramas128": 0.01,
+  "fase128": 0.1,
+  "tabla32": 1.0,
+  "h3c_logit": 0.3,
+  "kwta128_logit": 0.1,
+  "fase128_logit": 0.03,
+  "tabla32_logit": 1.0
+ }
+}

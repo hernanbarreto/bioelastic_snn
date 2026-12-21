@@ -1,0 +1,33 @@
+{
+ "banco": "expansion",
+ "aprendiz": "tabla32_logit",
+ "condicion": "fijo",
+ "semilla": 101,
+ "eta": 0.01,
+ "ventanas": [
+  0.8408,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "en_linea": 0.9920416666666667,
+ "cpu_s": 0.7999869869999969,
+ "acierto_final": 1.0,
+ "presentaciones_hasta_0.9": 4800
+}

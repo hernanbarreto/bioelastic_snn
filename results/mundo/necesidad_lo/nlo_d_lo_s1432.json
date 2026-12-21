@@ -1,0 +1,149 @@
+{
+ "cond": "d_lo",
+ "semilla": 1432,
+ "vida": 4148,
+ "murio": true,
+ "causa": "energia",
+ "energia_total": 8.483112799999983,
+ "racion": 5.077930399999957,
+ "ingreso_apuestas": 7.1200000000000045,
+ "balance_por_paso": -0.0003286192864030806,
+ "spikes": 2701951,
+ "sinapsis": 2269045,
+ "pred_real_acierto": 0.467118261360429,
+ "pred_real_n": 3543,
+ "pred_real_acierto_ultimo_tercio": 0.3022260273972603,
+ "pred_real_acierto_tercios": [
+  0.532258064516129,
+  0.5675675675675675,
+  0.3022260273972603
+ ],
+ "frac_tiempo_real": 0.8541465766634523,
+ "apuestas": {
+  "real": [
+   195,
+   89
+  ],
+  "falsa": [
+   0,
+   0
+  ],
+  "toxica": [
+   0,
+   0
+  ]
+ },
+ "serie_E_cada_100": [
+  0.553,
+  0.5299,
+  0.4976,
+  0.5102,
+  0.5875,
+  0.4773,
+  0.5161,
+  0.4803,
+  0.4404,
+  0.6864,
+  0.6423,
+  0.4,
+  0.5905,
+  0.5122,
+  0.4939,
+  0.4819,
+  0.5766,
+  0.7059,
+  0.7609,
+  0.6446,
+  0.5893,
+  0.6267,
+  0.7314,
+  0.723,
+  0.6286,
+  0.677,
+  0.689,
+  0.611,
+  0.5616,
+  0.5048,
+  0.4771,
+  0.4787,
+  0.4415,
+  0.4357,
+  0.4485,
+  0.4751,
+  0.4754,
+  0.468,
+  0.3885,
+  0.4614,
+  0.2618
+ ],
+ "serie_actividad": [
+  [
+   1000,
+   345.938,
+   0.0156
+  ],
+  [
+   2000,
+   353.42,
+   0.0156
+  ],
+  [
+   3000,
+   345.423,
+   0.0
+  ],
+  [
+   4000,
+   329.222,
+   0.0
+  ]
+ ],
+ "cambios_t": [
+  2803,
+  3755
+ ],
+ "cambios_tipo": [
+  "nueva",
+  "nueva"
+ ],
+ "acierto_por_tipo": {
+  "inicial": 0.5476782752902156,
+  "vuelve": null,
+  "nueva": 0.2953138815207781,
+  "n_inicial": 2412,
+  "n_vuelve": 0,
+  "n_nueva": 1131
+ },
+ "reaprendizaje": [
+  {
+   "t0": 2803,
+   "previo": 0.605,
+   "pasos": null,
+   "predicciones": null,
+   "caida": 0.29,
+   "hasta": 3755,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 3755,
+   "previo": 0.305,
+   "pasos": 278,
+   "predicciones": 200,
+   "caida": 0.3,
+   "hasta": 4148,
+   "tipo": "nueva"
+  }
+ ],
+ "cpu_s": 2.233726568999998,
+ "spk_percibir": 1424611.0,
+ "spk_aprender": 1277909.0,
+ "syn_red": 476160.0,
+ "syn_lectura": 1793318.0,
+ "eventos": 3720,
+ "validos": 3720,
+ "necesidad_media": 0.46124689872570823,
+ "compuerta_media": 1.0,
+ "modo_aprender_media": 0.3424731182795699,
+ "energia_aprender": 1.36868812,
+ "energia_aprender_por_paso": 0.0003299633847637416
+}

@@ -1,0 +1,16 @@
+{
+ "semillas": [
+  100,
+  101
+ ],
+ "elegidas": {
+  "base": 0.003,
+  "retardo5": 0.003,
+  "laplace4": 0.003,
+  "retardo17": 0.1,
+  "laplace16": 0.01,
+  "tabla": 0.0,
+  "base_logit": 0.1,
+  "laplace16_logit": 0.1
+ }
+}

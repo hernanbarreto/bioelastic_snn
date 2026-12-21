@@ -38,12 +38,15 @@ con hambre(E) = clip(2 (E_eq - E) / E_eq, 0, 1), la misma de senales.py. Con per
 cualquier compuerta queda abierta del todo (N = 1) en los primeros P pasos de la vida: el período
 crítico del desarrollo (Hensch 2005); después actúa sin cambios.
 
-Por defecto (README 6.2, necesidad 6): plasticidad completa, período crítico de 4 000 pasos (la
-crianza del diseño de la etapa 4) y después la compuerta alostatica_informacion (g3) con theta 0.7,
-delta 0.05, tau_lento 1000, tau 1000 y kappa 0.5. Con 272 semillas nuevas cumple los 4 criterios de
-salida de la etapa 4 contra aprender siempre: la misma vida y la misma anticipación con 23 % menos
-de energía de aprender. g2 y g3 sin período crítico anticiparon peor (necesidad 4 y 5). Es el
-cerebro por defecto del agente.
+Por defecto (README 6.2, necesidad 6, y 6.12): plasticidad completa, período crítico de 4 000 pasos
+(la crianza del diseño de la etapa 4) y después la compuerta alostatica_informacion (g3) con theta
+0.7, delta 0.05, tau_lento 1000, tau 1000 y kappa 0.5. Con 272 semillas nuevas cumple los 4 criterios
+de salida de la etapa 4 contra aprender siempre: la misma vida y la misma anticipación con 23 % menos
+de energía de aprender. g2 y g3 sin período crítico anticiparon peor (necesidad 4 y 5). Desde la
+prueba formal de 6.12, la salida aprende en el dominio log-odds (salida="logodds"): en W4, con 272
+semillas nuevas, anticipa 0.187 más, vuelve a anticipar tras reglas nuevas en 609 pasos contra
+1 061 y vive 7 592 pasos más que la misma red con la salida de H3c. Es el cerebro por defecto del
+agente.
 
 Proyección ortogonal hebbiana (etapa 5, segunda prueba; proyeccion.py): con proyeccion = tau > 0, cada
 capa plástica tiene un circuito lateral que aprende con la regla hebbiana generalizada el subespacio de
@@ -51,6 +54,9 @@ su entrada; la plasticidad usa la traza presináptica proyectada fuera del subes
 captura (consolidar las neuronas laterales nuevas hasta la fracción tau de la energía) la disparan la
 transición de g3 a «aprender» y la novedad sensorial. Los spikes laterales y las sinapsis laterales
 que cambian se cobran.
+
+Salida (README 3.9 y 6.12): salida="logodds" (por defecto), d = t - e en la salida, o "h3c", la regla
+de arriba (el default hasta la prueba formal de 6.12); las ocultas no cambian.
 
 Energía (la cobra el mundo): spikes esperados con el conteo de net.spikes() en spikes, 10 e eventos
 por unidad oculta o de salida y presentación (0.5 eventos por ms en 20 ms) y 3 pb spikes extra por
@@ -68,19 +74,34 @@ PLASTICIDADES = ("completa", "reservorio", "congelada")
 COMPUERTAS = ("siempre", "deficit", "azar", "alostatica", "alostatica_sorpresa", "alostatica_informacion")
 
 
-class _RedH3c(RateNet):
-    """Red en tasas con H3c (la misma inicialización que rate.RateNet)."""
+SALIDAS = ("h3c", "logodds")
 
-    def __init__(self, sizes, eta, seed, amp=0.125):
+
+class _RedH3c(RateNet):
+    """Red en tasas con H3c (la misma inicialización que rate.RateNet).
+
+    salida="h3c": la salida aprende con la regla de ráfagas, d = (p - pb) e / amp. Con pb 0.5, amp
+    0.125 y gain 4 el recorte no actúa en la salida, y d = gain e (1 - e) (t - e): exactamente menos el
+    gradiente del error cuadrático (t - e)^2 / 2 respecto de la entrada sináptica z = W x + b.
+    salida="logodds": d = t - e, el error en el dominio log-odds: menos el gradiente de la entropía
+    cruzada binaria de cada unidad logística de salida, dividido por gain (README 3.9). Las ocultas no
+    cambian."""
+
+    def __init__(self, sizes, eta, seed, amp=0.125, salida="h3c"):
         super().__init__(sizes, mode="burst", eta=eta, seed=seed, pb=0.5, alpha=4.0)
-        self.amp = amp
+        if salida not in SALIDAS:
+            raise ValueError(f"salida {salida!r}: una de {SALIDAS}")
+        self.amp, self.salida = amp, salida
 
     def deltas(self, e, target, mode=None):
         L, amp, pb = self.L, self.amp, self.pb
         d = [None] * (L + 1)
-        h = self.gain * (1 - e[L])
-        p = np.clip(pb + amp * h * self.g * (target - e[L]), 0.0, 1.0)
-        d[L] = (p - pb) * e[L] / amp
+        if self.salida == "logodds":
+            d[L] = (target - e[L]).astype(e[L].dtype)
+        else:
+            h = self.gain * (1 - e[L])
+            p = np.clip(pb + amp * h * self.g * (target - e[L]), 0.0, 1.0)
+            d[L] = (p - pb) * e[L] / amp
         for l in range(L - 1, 0, -1):
             h = self.gain * (1 - e[l])
             p = np.clip(pb + amp * h * (self.Y[l] @ d[l + 1]), 0.0, 1.0)
@@ -98,7 +119,8 @@ class CerebroTasas(AprendizTresFactores):
                  escala_rasgos: float = 1.0, p_azar: float = 0.0, tau: float = 1000.0,
                  kappa: float = 0.5, tau_balance: float = 100.0, tau_error: float = 100.0,
                  sentidos=None, eps_pred: float = 0.05, theta: float = 0.7, delta: float = 0.05,
-                 tau_lento: float = 1000.0, periodo_critico: int = 4000, proyeccion: float = 0.0):
+                 tau_lento: float = 1000.0, periodo_critico: int = 4000, proyeccion: float = 0.0,
+                 salida: str = "logodds"):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -123,7 +145,7 @@ class CerebroTasas(AprendizTresFactores):
         self.escala_rasgos = escala_rasgos
         self.eps_pred = eps_pred
         self.sentidos = np.arange(n_entrada) if sentidos is None else np.asarray(sentidos)
-        self.red = _RedH3c([len(self.sentidos), *ocultas, 4], eta=eta, seed=semilla, amp=amp)
+        self.red = _RedH3c([len(self.sentidos), *ocultas, 4], eta=eta, seed=semilla, amp=amp, salida=salida)
         self.k_spk = self.SPK_POR_UNIDAD * (1 + 3 * self.red.pb)
         L = self.red.L
         self.capas = {"completa": list(range(1, L + 1)), "reservorio": [L], "congelada": []}[plasticidad]

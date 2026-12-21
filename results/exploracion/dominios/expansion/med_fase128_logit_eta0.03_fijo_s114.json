@@ -1,0 +1,33 @@
+{
+ "banco": "expansion",
+ "aprendiz": "fase128_logit",
+ "condicion": "fijo",
+ "semilla": 114,
+ "eta": 0.03,
+ "ventanas": [
+  0.9896,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "en_linea": 0.9994791666666667,
+ "cpu_s": 0.7455702940000037,
+ "acierto_final": 1.0,
+ "presentaciones_hasta_0.9": 2400
+}

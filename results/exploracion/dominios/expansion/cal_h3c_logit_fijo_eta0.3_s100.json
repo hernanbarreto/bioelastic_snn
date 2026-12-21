@@ -1,0 +1,33 @@
+{
+ "banco": "expansion",
+ "aprendiz": "h3c_logit",
+ "condicion": "fijo",
+ "semilla": 100,
+ "eta": 0.3,
+ "ventanas": [
+  0.7829,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "en_linea": 0.9891458333333333,
+ "cpu_s": 2.7757239410000025,
+ "acierto_final": 1.0,
+ "presentaciones_hasta_0.9": 4800
+}

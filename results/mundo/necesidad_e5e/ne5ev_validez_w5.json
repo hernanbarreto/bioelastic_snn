@@ -1,0 +1,128 @@
+{
+ "semillas": [
+  400,
+  459,
+  60
+ ],
+ "mundo": {
+  "capacidad": 0,
+  "fuentes": [
+   "real",
+   "real",
+   "ruido",
+   "ruido",
+   "ruido",
+   "ruido",
+   "ruido",
+   "ruido",
+   "ruido",
+   "ruido",
+   "ruido",
+   "ruido",
+   "ruido"
+  ],
+  "firmas": [
+   0,
+   3,
+   0,
+   3,
+   0,
+   3,
+   0,
+   3,
+   0,
+   3,
+   0,
+   3,
+   -1
+  ],
+  "por_spike": 1e-06,
+  "p_regen": 0.025,
+  "tasa_cambio": 0.0,
+  "ciclo_orden2": 12,
+  "ciclo_max_orden1": 0.34,
+  "tasa_estacion": 0.001,
+  "p_estacion_nueva": 0.2,
+  "costo_error_apuesta": 0.04,
+  "estaciones_lugares": 6,
+  "fuentes_por_estacion": 2
+ },
+ "olvido": {
+  "vidas_con_los_dos_tipos": 17,
+  "caida_vuelve_menos_nueva": 0.06276470588235296,
+  "ic95": [
+   0.0074055387550166565,
+   0.11812387300968927
+  ],
+  "caida_vuelve": 0.40446078431372556,
+  "caida_nueva": 0.3416960784313726,
+  "km": {
+   "vuelve": {
+    "condicion": "pc",
+    "semillas": [
+     400,
+     459,
+     60
+    ],
+    "cambios": 28,
+    "recuperados": 20,
+    "mediana_km_pasos": 374.0,
+    "mediana_pasos_recuperados": 354.0,
+    "cuartiles_pasos_recuperados": [
+     279.25,
+     378.75
+    ],
+    "mediana_predicciones_recuperados": 210.0,
+    "acierto_previo_medio": 0.5178571428571429,
+    "acierto_caida_medio": 0.4164285714285714,
+    "ventana": 200,
+    "fraccion": 0.9
+   },
+   "nueva": {
+    "condicion": "pc",
+    "semillas": [
+     400,
+     459,
+     60
+    ],
+    "cambios": 156,
+    "recuperados": 90,
+    "mediana_km_pasos": 657.0,
+    "mediana_pasos_recuperados": 338.0,
+    "cuartiles_pasos_recuperados": [
+     242.25,
+     523.0
+    ],
+    "mediana_predicciones_recuperados": 234.5,
+    "acierto_previo_medio": 0.5161217948717949,
+    "acierto_caida_medio": 0.3269871794871795,
+    "ventana": 200,
+    "fraccion": 0.9
+   }
+  },
+  "pasa": false
+ },
+ "memoria": {
+  "vida_e": 8759.833333333334,
+  "vida_e_olv": 9493.783333333333,
+  "anticipacion_e": 0.948455820361593,
+  "anticipacion_e_olv": 0.9654959738252257,
+  "e_menos_e_olv": {
+   "n": 60,
+   "media": -733.95,
+   "ic95": [
+    -3413.2083071967527,
+    1945.3083071967528
+   ],
+   "a_mejor_en": 33,
+   "b_mejor_en": 27,
+   "mcnemar_a_sobrevive_b_no": 0,
+   "mcnemar_b_sobrevive_a_no": 7,
+   "p_a_mejor": 1.0,
+   "p_b_mejor": 0.0078125
+  },
+  "pasa": false
+ },
+ "vida_pc": 5274.0,
+ "pasa": false
+}

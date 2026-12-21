@@ -1,0 +1,36 @@
+{
+ "semillas": [
+  100,
+  101
+ ],
+ "elegidas": {
+  "h3c": {
+   "eta": 0.03
+  },
+  "h3c_rapida": {
+   "eta": 0.1
+  },
+  "vel": {
+   "eta": 0.3,
+   "eps": 0.3
+  },
+  "duro": {
+   "eta": 0.03,
+   "tau": 0.9
+  },
+  "suave": {
+   "eta": 0.03,
+   "alfa": 10.0
+  },
+  "van": {
+   "eta": 0.1
+  },
+  "logit": {
+   "eta": 0.1
+  },
+  "vel_logit": {
+   "eta": 0.3,
+   "eps": 0.3
+  }
+ }
+}

@@ -535,8 +535,11 @@ def test_evolucion_minima_dos_generaciones():
 
 
 def test_evolucion_con_el_cerebro_por_defecto():
-    """El cerebro en tasas nace, se reproduce y hereda el genoma sin pesos, con el balance cerrado."""
-    ev = _evo()
+    """El cerebro en tasas nace, se reproduce y hereda el genoma sin pesos, con el balance cerrado.
+    Semilla 1: con la salida en log-odds por defecto (README 6.12), la población de la semilla 0 se
+    extingue antes de reproducirse; en las semillas 0 a 7, los nacimientos son 79 con log-odds y 71
+    con la salida de H3c."""
+    ev = _evo(semilla=1)
     serie, hijos = [], {}
     while ev.t_epoca < ev.ce.epocas:      # los hijos vivos de cada época (al final pueden haber muerto)
         serie.append(ev.epoca())

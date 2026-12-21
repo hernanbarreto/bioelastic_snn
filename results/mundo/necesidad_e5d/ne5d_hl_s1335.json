@@ -1,0 +1,264 @@
+{
+ "cond": "hl",
+ "semilla": 1335,
+ "vida": 4900,
+ "murio": true,
+ "causa": "energia",
+ "energia_total": 11.222832759999983,
+ "racion": 4.44592423999997,
+ "ingreso_apuestas": 10.480000000000008,
+ "balance_por_paso": -0.00015159852244897465,
+ "spikes": 4618004,
+ "sinapsis": 7205719,
+ "pred_real_acierto": 0.5860979462875198,
+ "pred_real_n": 4431,
+ "pred_real_acierto_ultimo_tercio": 0.7396046353101567,
+ "pred_real_acierto_tercios": [
+  0.36917098445595853,
+  0.6633802816901408,
+  0.7396046353101567
+ ],
+ "frac_tiempo_real": 0.9042857142857142,
+ "apuestas": {
+  "real": [
+   231,
+   131
+  ],
+  "falsa": [
+   0,
+   0
+  ],
+  "toxica": [
+   0,
+   0
+  ]
+ },
+ "serie_E_cada_100": [
+  0.3926,
+  0.4618,
+  0.5121,
+  0.4916,
+  0.4745,
+  0.5649,
+  0.5693,
+  0.7131,
+  0.572,
+  0.4996,
+  0.4693,
+  0.4839,
+  0.4758,
+  0.4421,
+  0.454,
+  0.3639,
+  0.4214,
+  0.4672,
+  0.5215,
+  0.4314,
+  0.5207,
+  0.5976,
+  0.7118,
+  0.6921,
+  0.757,
+  0.6933,
+  0.7313,
+  0.6216,
+  0.8714,
+  0.5116,
+  0.6,
+  0.6193,
+  0.7389,
+  0.759,
+  0.7318,
+  0.6393,
+  0.6178,
+  0.5415,
+  0.8132,
+  0.74,
+  0.4891,
+  0.2258,
+  0.1759,
+  0.1747,
+  0.3736,
+  0.4931,
+  0.4753,
+  0.2163
+ ],
+ "serie_actividad": [
+  [
+   1000,
+   397.372,
+   0.0
+  ],
+  [
+   2000,
+   409.803,
+   0.0156
+  ],
+  [
+   3000,
+   466.918,
+   0.0312
+  ],
+  [
+   4000,
+   485.498,
+   0.0469
+  ]
+ ],
+ "cambios_t": [
+  269,
+  461,
+  853,
+  943,
+  1625,
+  2039,
+  2842,
+  3522,
+  4060,
+  4662
+ ],
+ "cambios_tipo": [
+  "nueva",
+  "vuelve",
+  "vuelve",
+  "nueva",
+  "nueva",
+  "vuelve",
+  "vuelve",
+  "vuelve",
+  "nueva",
+  "nueva"
+ ],
+ "acierto_por_tipo": {
+  "inicial": 0.2689393939393939,
+  "vuelve": 0.7605251244907197,
+  "nueva": 0.432073544433095,
+  "n_inicial": 264,
+  "n_vuelve": 2209,
+  "n_nueva": 1958
+ },
+ "reaprendizaje": [
+  {
+   "t0": 269,
+   "previo": 0.3,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 461,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 461,
+   "previo": 0.295,
+   "pasos": 201,
+   "predicciones": 200,
+   "caida": 0.5,
+   "hasta": 853,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 853,
+   "previo": 0.58,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 943,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 943,
+   "previo": 0.48,
+   "pasos": null,
+   "predicciones": null,
+   "caida": 0.285,
+   "hasta": 1625,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 1625,
+   "previo": 0.395,
+   "pasos": 234,
+   "predicciones": 200,
+   "caida": 0.36,
+   "hasta": 2039,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 2039,
+   "previo": 0.425,
+   "pasos": 207,
+   "predicciones": 200,
+   "caida": 0.62,
+   "hasta": 2842,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 2842,
+   "previo": 0.94,
+   "pasos": 586,
+   "predicciones": 504,
+   "caida": 0.63,
+   "hasta": 3522,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 3522,
+   "previo": 0.93,
+   "pasos": 215,
+   "predicciones": 200,
+   "caida": 0.9,
+   "hasta": 4060,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 4060,
+   "previo": 0.995,
+   "pasos": null,
+   "predicciones": null,
+   "caida": 0.405,
+   "hasta": 4662,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 4662,
+   "previo": 0.7,
+   "pasos": null,
+   "predicciones": null,
+   "caida": 0.505,
+   "hasta": 4900,
+   "tipo": "nueva"
+  }
+ ],
+ "cpu_s": 3.9282627870002216,
+ "spk_percibir": 2206050.0,
+ "spk_aprender": 2413161.0,
+ "syn_red": 5033986.0,
+ "syn_lectura": 2135985.0,
+ "eventos": 4383,
+ "validos": 4499,
+ "necesidad_media": 0.4442510158113644,
+ "compuerta_media": 0.9759772847151967,
+ "modo_aprender_media": 0.1929317626139142,
+ "energia_aprender": 2.70143728,
+ "capturas": 0,
+ "syn_lateral": 36936.0,
+ "spk_lateral": 442399.0,
+ "laterales": {
+  "1": {
+   "consolidadas": 0,
+   "nuevas": 5,
+   "entrada": 18
+  },
+  "2": {
+   "consolidadas": 0,
+   "nuevas": 9,
+   "entrada": 33
+  },
+  "3": {
+   "consolidadas": 0,
+   "nuevas": 9,
+   "entrada": 33
+  }
+ },
+ "energia_aprender_por_paso": 0.0005513137306122449
+}

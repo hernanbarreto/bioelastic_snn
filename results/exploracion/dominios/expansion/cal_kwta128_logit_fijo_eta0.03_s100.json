@@ -1,0 +1,33 @@
+{
+ "banco": "expansion",
+ "aprendiz": "kwta128_logit",
+ "condicion": "fijo",
+ "semilla": 100,
+ "eta": 0.03,
+ "ventanas": [
+  0.9758,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "en_linea": 0.9987916666666666,
+ "cpu_s": 0.8525378860000004,
+ "acierto_final": 1.0,
+ "presentaciones_hasta_0.9": 2400
+}

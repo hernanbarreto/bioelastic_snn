@@ -1,0 +1,143 @@
+{
+ "cond": "or_0.4",
+ "semilla": 228,
+ "vida": 4164,
+ "murio": true,
+ "causa": "energia",
+ "energia_total": 9.202909519999993,
+ "racion": 8.260339439999951,
+ "ingreso_apuestas": 5.360000000000003,
+ "balance_por_paso": -0.000922888933717577,
+ "spikes": 29141,
+ "sinapsis": 6856213,
+ "pred_real_acierto": 0.3954699297058058,
+ "pred_real_n": 3841,
+ "pred_real_acierto_ultimo_tercio": 0.3996827914353688,
+ "pred_real_acierto_tercios": [
+  0.4050073637702504,
+  0.38052373158756136,
+  0.3996827914353688
+ ],
+ "frac_tiempo_real": 0.9224303554274735,
+ "apuestas": {
+  "real": [
+   190,
+   67
+  ],
+  "falsa": [
+   0,
+   0
+  ],
+  "toxica": [
+   0,
+   0
+  ]
+ },
+ "serie_E_cada_100": [
+  0.5046,
+  0.4325,
+  0.4631,
+  0.4752,
+  0.5299,
+  0.504,
+  0.5005,
+  0.4137,
+  0.5864,
+  0.3574,
+  0.4436,
+  0.4834,
+  0.4632,
+  0.5159,
+  0.4239,
+  0.4454,
+  0.5032,
+  0.4573,
+  0.4629,
+  0.4373,
+  0.4815,
+  0.4737,
+  0.4323,
+  0.5232,
+  0.4767,
+  0.5395,
+  0.5272,
+  0.4509,
+  0.4696,
+  0.4731,
+  0.4725,
+  0.4394,
+  0.4801,
+  0.4738,
+  0.4818,
+  0.4372,
+  0.4501,
+  0.467,
+  0.4427,
+  0.4317,
+  0.2034
+ ],
+ "serie_actividad": [
+  [
+   1000,
+   7.0,
+   null
+  ],
+  [
+   2000,
+   7.0,
+   null
+  ],
+  [
+   3000,
+   7.0,
+   null
+  ],
+  [
+   4000,
+   7.0,
+   null
+  ]
+ ],
+ "cambios_t": [
+  3197,
+  3591,
+  3694
+ ],
+ "cambios_tipo": [
+  "nueva",
+  "vuelve",
+  "nueva"
+ ],
+ "reaprendizaje": [
+  {
+   "t0": 3197,
+   "previo": 0.335,
+   "pasos": 205,
+   "predicciones": 200,
+   "caida": 0.435,
+   "hasta": 3591,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 3591,
+   "previo": 0.425,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 3694,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 3694,
+   "previo": 0.445,
+   "pasos": 222,
+   "predicciones": 200,
+   "caida": 0.45,
+   "hasta": 4164,
+   "tipo": "nueva"
+  }
+ ],
+ "cpu_s": 1.7629716699999989,
+ "energia_aprender": 0.27424852,
+ "energia_aprender_por_paso": 6.586179634966378e-05
+}

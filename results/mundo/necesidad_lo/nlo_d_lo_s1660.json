@@ -1,0 +1,266 @@
+{
+ "cond": "d_lo",
+ "semilla": 1660,
+ "vida": 5462,
+ "murio": true,
+ "causa": "energia",
+ "energia_total": 10.935368399999994,
+ "racion": 4.936049199999972,
+ "ingreso_apuestas": 9.920000000000007,
+ "balance_por_paso": -0.00018589681435371427,
+ "spikes": 3475612,
+ "sinapsis": 2823910,
+ "pred_real_acierto": 0.4877110493695234,
+ "pred_real_n": 4679,
+ "pred_real_acierto_ultimo_tercio": 0.5672947510094213,
+ "pred_real_acierto_tercios": [
+  0.41718838929994306,
+  0.49164345403899723,
+  0.5672947510094213
+ ],
+ "frac_tiempo_real": 0.8566459172464299,
+ "apuestas": {
+  "real": [
+   237,
+   124
+  ],
+  "falsa": [
+   0,
+   0
+  ],
+  "toxica": [
+   0,
+   0
+  ]
+ },
+ "serie_E_cada_100": [
+  0.4781,
+  0.4273,
+  0.5179,
+  0.4805,
+  0.6588,
+  0.7709,
+  0.6542,
+  0.4727,
+  0.4496,
+  0.4786,
+  0.5398,
+  0.5566,
+  0.4738,
+  0.5186,
+  0.5486,
+  0.5007,
+  0.5209,
+  0.4891,
+  0.4764,
+  0.5095,
+  0.3347,
+  0.4695,
+  0.4607,
+  0.6334,
+  0.751,
+  0.7865,
+  0.7057,
+  0.6142,
+  0.7029,
+  0.6518,
+  0.5903,
+  0.634,
+  0.4708,
+  0.5145,
+  0.4739,
+  0.4649,
+  0.4782,
+  0.5169,
+  0.6131,
+  0.529,
+  0.5525,
+  0.7454,
+  0.654,
+  0.5925,
+  0.3637,
+  0.4122,
+  0.5382,
+  0.5141,
+  0.6491,
+  0.4894,
+  0.4162,
+  0.4093,
+  0.3196,
+  0.1325
+ ],
+ "serie_actividad": [
+  [
+   1000,
+   339.85,
+   0.0
+  ],
+  [
+   2000,
+   340.848,
+   0.0
+  ],
+  [
+   3000,
+   344.212,
+   0.0
+  ],
+  [
+   4000,
+   345.777,
+   0.0
+  ],
+  [
+   5000,
+   348.017,
+   0.0
+  ]
+ ],
+ "cambios_t": [
+  710,
+  1364,
+  2051,
+  2166,
+  2922,
+  3071,
+  3230,
+  3616,
+  4362,
+  4557,
+  5415
+ ],
+ "cambios_tipo": [
+  "nueva",
+  "vuelve",
+  "vuelve",
+  "vuelve",
+  "vuelve",
+  "vuelve",
+  "vuelve",
+  "vuelve",
+  "vuelve",
+  "vuelve",
+  "vuelve"
+ ],
+ "acierto_por_tipo": {
+  "inicial": 0.4691729323308271,
+  "vuelve": 0.5251777251184834,
+  "nueva": 0.30877742946708464,
+  "n_inicial": 665,
+  "n_vuelve": 3376,
+  "n_nueva": 638
+ },
+ "reaprendizaje": [
+  {
+   "t0": 710,
+   "previo": 0.55,
+   "pasos": null,
+   "predicciones": null,
+   "caida": 0.225,
+   "hasta": 1364,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 1364,
+   "previo": 0.375,
+   "pasos": 200,
+   "predicciones": 200,
+   "caida": 0.43,
+   "hasta": 2051,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 2051,
+   "previo": 0.58,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 2166,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 2166,
+   "previo": 0.44,
+   "pasos": 227,
+   "predicciones": 200,
+   "caida": 0.605,
+   "hasta": 2922,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 2922,
+   "previo": 0.59,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 3071,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 3071,
+   "previo": 0.38,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 3230,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 3230,
+   "previo": 0.44,
+   "pasos": null,
+   "predicciones": null,
+   "caida": 0.305,
+   "hasta": 3616,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 3616,
+   "previo": 0.345,
+   "pasos": 216,
+   "predicciones": 200,
+   "caida": 0.605,
+   "hasta": 4362,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 4362,
+   "previo": 0.565,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 4557,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 4557,
+   "previo": 0.4,
+   "pasos": 221,
+   "predicciones": 200,
+   "caida": 0.61,
+   "hasta": 5415,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 5415,
+   "previo": 0.61,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 5462,
+   "tipo": "vuelve"
+  }
+ ],
+ "cpu_s": 2.6230547120003394,
+ "spk_percibir": 1878668.0,
+ "spk_aprender": 1597569.0,
+ "syn_red": 596331.0,
+ "syn_lectura": 2228236.0,
+ "eventos": 4659,
+ "validos": 4995,
+ "necesidad_media": 0.4864965089307804,
+ "compuerta_media": 0.9340023693783429,
+ "modo_aprender_media": 0.04564564564564565,
+ "energia_aprender": 1.71055168,
+ "energia_aprender_por_paso": 0.0003131731380446723
+}

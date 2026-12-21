@@ -1,0 +1,277 @@
+{
+ "cond": "pc",
+ "semilla": 1642,
+ "vida": 7161,
+ "murio": true,
+ "causa": "energia",
+ "energia_total": 14.619845119999974,
+ "racion": 3.694662926686798,
+ "ingreso_apuestas": 14.960000000000012,
+ "balance_por_paso": 4.750103058232612e-05,
+ "spikes": 4962086,
+ "sinapsis": 9193978,
+ "pred_real_acierto": 0.5850532623169108,
+ "pred_real_n": 6008,
+ "pred_real_acierto_ultimo_tercio": 0.64171974522293,
+ "pred_real_acierto_tercios": [
+  0.4545857332742579,
+  0.6855918585966791,
+  0.64171974522293
+ ],
+ "frac_tiempo_real": 0.8389889680212261,
+ "apuestas": {
+  "real": [
+   296,
+   187
+  ],
+  "falsa": [
+   0,
+   0
+  ],
+  "toxica": [
+   0,
+   0
+  ]
+ },
+ "serie_E_cada_100": [
+  0.478,
+  0.4728,
+  0.4744,
+  0.4766,
+  0.439,
+  0.3673,
+  0.4995,
+  0.4672,
+  0.5145,
+  0.4686,
+  0.4769,
+  0.4792,
+  0.497,
+  0.5337,
+  0.4692,
+  0.531,
+  0.4783,
+  0.4921,
+  0.5101,
+  0.6662,
+  0.5436,
+  0.5237,
+  0.5376,
+  0.6011,
+  0.7275,
+  1.0,
+  0.7353,
+  0.5742,
+  0.609,
+  0.6514,
+  0.6214,
+  0.5977,
+  0.6316,
+  0.5537,
+  0.6322,
+  0.6666,
+  0.624,
+  0.71,
+  0.6583,
+  0.7744,
+  0.6768,
+  0.7537,
+  0.6596,
+  0.6684,
+  0.6712,
+  1.0,
+  0.8876,
+  0.8929,
+  0.8721,
+  0.7547,
+  0.9224,
+  0.8853,
+  0.6902,
+  0.5742,
+  0.6776,
+  0.6816,
+  0.8111,
+  0.5697,
+  0.3512,
+  0.285,
+  0.2602,
+  0.1289,
+  0.309,
+  0.1373,
+  0.1548,
+  0.0544,
+  0.3564,
+  0.2463,
+  0.2623,
+  0.3652,
+  0.176
+ ],
+ "serie_actividad": [
+  [
+   1000,
+   353.642,
+   0.0
+  ],
+  [
+   2000,
+   376.556,
+   0.0312
+  ],
+  [
+   3000,
+   395.312,
+   0.0312
+  ],
+  [
+   4000,
+   374.318,
+   0.0625
+  ],
+  [
+   5000,
+   399.57,
+   0.0625
+  ],
+  [
+   6000,
+   401.808,
+   0.0312
+  ],
+  [
+   7000,
+   412.825,
+   0.0312
+  ]
+ ],
+ "cambios_t": [
+  69,
+  85,
+  149,
+  891,
+  1233,
+  1448,
+  2634,
+  5328,
+  5341,
+  5679,
+  6112,
+  6350
+ ],
+ "cambios_tipo": [
+  "nueva",
+  "vuelve",
+  "vuelve",
+  "nueva",
+  "vuelve",
+  "vuelve",
+  "vuelve",
+  "vuelve",
+  "vuelve",
+  "vuelve",
+  "nueva",
+  "vuelve"
+ ],
+ "acierto_por_tipo": {
+  "inicial": 0.16176470588235295,
+  "vuelve": 0.6111729769858946,
+  "nueva": 0.3822463768115942,
+  "n_inicial": 68,
+  "n_vuelve": 5388,
+  "n_nueva": 552
+ },
+ "reaprendizaje": [
+  {
+   "t0": 891,
+   "previo": 0.5,
+   "pasos": null,
+   "predicciones": null,
+   "caida": 0.25,
+   "hasta": 1233,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 1233,
+   "previo": 0.255,
+   "pasos": 203,
+   "predicciones": 200,
+   "caida": 0.6,
+   "hasta": 1448,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 1448,
+   "previo": 0.61,
+   "pasos": 418,
+   "predicciones": 416,
+   "caida": 0.475,
+   "hasta": 2634,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 2634,
+   "previo": 0.67,
+   "pasos": 886,
+   "predicciones": 692,
+   "caida": 0.485,
+   "hasta": 5328,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 5328,
+   "previo": 0.865,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 5341,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 5341,
+   "previo": 0.825,
+   "pasos": 258,
+   "predicciones": 200,
+   "caida": 0.855,
+   "hasta": 5679,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 5679,
+   "previo": 0.825,
+   "pasos": null,
+   "predicciones": null,
+   "caida": 0.37,
+   "hasta": 6112,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 6112,
+   "previo": 0.525,
+   "pasos": 205,
+   "predicciones": 200,
+   "caida": 0.53,
+   "hasta": 6350,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 6350,
+   "previo": 0.545,
+   "pasos": 285,
+   "predicciones": 200,
+   "caida": 0.575,
+   "hasta": 7161,
+   "tipo": "vuelve"
+  }
+ ],
+ "cpu_s": 3.1054420970003775,
+ "spk_percibir": 2782223.0,
+ "spk_aprender": 2180731.0,
+ "syn_red": 6400380.0,
+ "syn_lectura": 2795115.0,
+ "eventos": 5637,
+ "validos": 6416,
+ "necesidad_media": 0.4213414764429838,
+ "compuerta_media": 0.879180726072563,
+ "modo_aprender_media": 0.1630299251870324,
+ "energia_aprender": 2.5485507999999997,
+ "energia_aprender_por_paso": 0.00035589314341572404
+}

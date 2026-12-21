@@ -128,7 +128,7 @@ def test_banco_lote1_es_el_cerebro_con_proyeccion():
     n, cambio = 6000, 4000
     X_, Y_ = _flujo_con_cambio(n, cambio)
     c = CerebroTasas(17, 7, G, np.random.default_rng(1), eta=0.1, semilla=20_000, resolucion=0.0,
-                     compuerta="siempre", periodo_critico=0, proyeccion=0.95)
+                     compuerta="siempre", periodo_critico=0, proyeccion=0.95, salida="h3c")
     r = X.RedTasas([17, 32, 32, 4], "h3c", 0.1, 20_000, hlop_tau=0.95)
     for t in range(n):
         if t:
@@ -246,3 +246,48 @@ def test_criterios_de_la_tercera_prueba_son_los_preinscritos():
         assert crit["bancos"][banco]["tau"] == hip[banco]["hp"]["tau"]
     assert [c["nombre"] for c in crit["mundo_w3"]["candidatos"]] == ["W3a", "W3b", "W3c"]
     assert crit["prueba_en_w3"]["semillas"] == [1154, 1425]
+
+
+def test_w4_la_apuesta_errada_cuesta_y_el_oraculo_acierta_lo_pedido():
+    import exp_necesidad as N
+    from bioelastic.mundo import Mundo, config
+    m = Mundo(config(capacidad=0, fuentes=("real", "real", "ruido"), firmas=(0, 3, -1), tasa_cambio=0.0,
+                     ciclo_orden2=12, ciclo_max_orden1=0.34, costo_error_apuesta=0.04), semilla=0)
+    from bioelastic.mundo import Agente
+    i = m.agregar_agente(Agente(semilla=1, K=3, aprendiz="minimo"))
+    a = m.agentes[i]
+    a.fuente = 0
+    E0 = a.vit.E
+    d0 = m.balance()
+    m._apostar(i, 0, 1)                                     # errada: pierde 0.04
+    assert a.vit.E == pytest.approx(E0 - 0.04) and abs(m.balance() - d0) < 1e-9
+    v = lambda k, p, s: 2
+    o = N.CuriosidadOraculo(G, 3, v, 0.7, semilla=5)
+    ac = np.mean([np.argmax(o.prediccion(0, 1, 1)) == 2 for _ in range(4000)])
+    assert abs(ac - 0.7) < 0.03 and o.prediccion(0, 1, 1).max() == pytest.approx(0.7)
+    assert np.allclose(N.CuriosidadOraculo(G, 3, lambda k, p, s: None, 0.9, 0).prediccion(2, 0, 0), 0.25)
+
+
+def test_w5_estaciones_lugar_ciclicas_y_tabla_que_olvida():
+    from bioelastic.mundo import Mundo, config
+    import exp_necesidad as N
+    m = Mundo(config(capacidad=0, fuentes=("real", "real") + ("ruido",) * 5, firmas=(0, 3, 0, 3, 0, 3, -1),
+                     tasa_cambio=0.0, ciclo_orden2=12, ciclo_max_orden1=0.34, estaciones_lugares=3,
+                     fuentes_por_estacion=2, p_estacion_nueva=0.0), semilla=0)
+    t0 = m.tabla[0, 0].copy()
+    b0 = m.balance()
+    for esperado in (1, 2, 0):
+        m.cambiar_estacion()
+        assert m.estacion == esperado
+        reales = [k for k in range(7) if m.rol[k] == "real"]
+        assert reales == [2 * esperado, 2 * esperado + 1]
+    assert m.ultimo_cambio == "vuelve" and np.array_equal(m.tabla[0, 0], t0) and abs(m.balance() - b0) < 1e-9
+    assert m.contexto == 0
+    n = {"c": 0}
+    cu = N.CuriosidadOlvida(G, 3, lambda: n["c"])
+    cu.T[0, 1, 1] = [1, 0, 0, 0]
+    cu.paso(0, 1, 1)
+    assert cu.T[0, 1, 1, 0] == 1
+    n["c"] = 1
+    cu.paso(0, 1, 1)                                        # se borró; solo aprende lo que acaba de ver
+    assert cu.T[0, 1, 1, 0] < 1 and np.count_nonzero(cu.T != 0.25) <= 4

@@ -1,0 +1,33 @@
+{
+ "banco": "expansion",
+ "aprendiz": "fase128",
+ "condicion": "fijo",
+ "semilla": 101,
+ "eta": 0.03,
+ "ventanas": [
+  0.9462,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "en_linea": 0.9973125,
+ "cpu_s": 1.065983641999992,
+ "acierto_final": 1.0,
+ "presentaciones_hasta_0.9": 2400
+}

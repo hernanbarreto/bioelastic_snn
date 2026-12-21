@@ -38,6 +38,7 @@ Aprendices (mismo tamaño en cada banco):
            (bioelastic/dendritas/proyeccion.py): circuitos laterales que aprenden el subespacio de la
            entrada de cada capa y proyectan la traza de la plasticidad fuera de lo consolidado; la
            captura la disparan el error inesperado de g3 y la novedad sensorial, sin aviso de tarea
+  h3c_lo   h3c con la salida en log-odds, d = t - e (prueba formal, criterios_logodds.json)
   h3c_iid, van_iid   (solo smnist_mir) la misma corriente de 5 000 imágenes barajada: techo de una
            pasada sin cambio de distribución, como el «iid online» de MIR
   h3c_sueno  etapa 5, cuarta prueba (criterios_etapa5_sueno_1.json): h3c con sueño con repaso
@@ -54,6 +55,7 @@ Uso: python experiments/exp_externo.py calibrar <banco> <aprendices|todos>
                                       resumen
      etapa 5, segunda prueba (h3c_hlop): calibrar_e5b <banco> | fijar_e5b | medir_e5b <banco> [s0-s1]
                                       | resumen_e5b
+     salida en log-odds (h3c_lo): calibrar_lo <banco> | fijar_lo | medir_lo <banco> [s0-s1] | resumen_lo
      etapa 5, tercera prueba (h3c_hlopn, el circuito lateral sujeto a la necesidad):
                                       medir_e5c <banco> [s0-s1] | resumen_e5c
      etapa 5, cuarta prueba (sueño con repaso generativo):
@@ -211,9 +213,13 @@ class RedTasas:
     Con lote 1, h3c es exp_conjunciones.RateSym.step y fa/bp son rate.RateNet.step (tests)."""
 
     def __init__(self, sizes, regla="h3c", eta=0.1, seed=0, amp=0.125, pb=0.5, gain=4.0, y0=1.0,
-                 hlop_tau=None, sueno=None):
+                 hlop_tau=None, salida="h3c", sueno=None):
         if regla not in ("h3c", "res", "fa", "dfa", "bp"):
             raise ValueError(regla)
+        if salida not in ("h3c", "logodds"):
+            raise ValueError(salida)
+        # salida "logodds" (README 3.9 y 6.12): la salida de h3c y res aprende con d = t - e
+        self.regla_salida = salida
         rng = np.random.default_rng(seed)
         f32 = np.float32
         L = len(sizes) - 1
@@ -258,9 +264,12 @@ class RedTasas:
         D = [None] * (L + 1)
         if self.regla in ("h3c", "res"):
             amp, pb = self.amp, self.pb
-            h = g * (1 - E[L])
-            p = np.clip(pb + amp * h * (T - E[L]), 0.0, 1.0)
-            D[L] = (p - pb) * E[L] / amp
+            if self.regla_salida == "logodds":
+                D[L] = (T - E[L]).astype(E[L].dtype)
+            else:
+                h = g * (1 - E[L])
+                p = np.clip(pb + amp * h * (T - E[L]), 0.0, 1.0)
+                D[L] = (p - pb) * E[L] / amp
             for l in range(L - 1, 0, -1):
                 h = g * (1 - E[l])
                 p = np.clip(pb + amp * h * (D[l + 1] @ self.Y[l].T), 0.0, 1.0)
@@ -483,6 +492,8 @@ def construir(aprendiz: str, sizes, hp: dict, seed: int, xi: float = 0.1):
     a = base(aprendiz)
     if a in ("h3c", "h3c_b1"):
         return RedTasas(sizes, "h3c", hp["eta"], seed)
+    if a == "h3c_lo":            # prueba formal de la salida en log-odds (criterios_logodds.json)
+        return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds")
     if a in ("h3c_hlop", "h3c_hlopn"):
         return RedTasas(sizes, "h3c", hp["eta"], seed, hlop_tau=hp["tau"])
     if a in ("h3c_sueno", "h3c_sueno_hlopn", "h3c_er"):
@@ -839,6 +850,83 @@ def resumen():
         print("  publicado:", d["h3c_contra_publicado"])
         print("  validación:", d["validacion_del_banco"])
     return out
+
+
+# ============================================================================ salida en log-odds
+# Prueba formal del error de salida en el dominio log-odds (README 3.9 y 6.12), criterios en
+# results/externo/criterios_logodds.json: h3c_lo es h3c con la salida que aprende con d = t - e. La tasa
+# se elige con la regla de la comparación 1 (grilla de h3c, semillas piloto, tareas de calibración,
+# regla del borde) y se mide con las semillas 0 a 9 contra med_h3c de la comparación 1.
+CRITERIOS_LO = SALIDA / "criterios_logodds.json"
+HIPER_LO = SALIDA / "hiperparametros_logodds.json"
+
+
+def _con_grilla_lo(banco):
+    """La grilla de h3c_lo es la de h3c en la comparación 1."""
+    GRILLAS[banco].setdefault("h3c_lo", dict(GRILLAS[banco]["h3c"]))
+
+
+def calibrar_lo(banco):
+    _con_grilla_lo(banco)
+    calibrar(banco, ["h3c_lo"])
+    return elegir(banco, "h3c_lo")
+
+
+def fijar_lo():
+    out = {}
+    for banco in BANCOS:
+        _con_grilla_lo(banco)
+        e = elegir(banco, "h3c_lo")
+        if e is not None:
+            out[banco] = e
+    HIPER_LO.write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    print(json.dumps({b: v["hp"] for b, v in out.items()}, indent=1))
+    return out
+
+
+def medir_lo(banco, semillas=SEMILLAS_MEDICION):
+    hp = json.loads(HIPER_LO.read_text())[banco]["hp"]
+    for s in semillas:
+        nom = f"med_h3c_lo_s{s}"
+        if _hecho(banco, nom) is None:
+            r = correr(banco, "h3c_lo", hp, s, "med")
+            _guardar(banco, nom, r)
+            print(banco, nom, "A %.4f" % r["A"], "en línea %.4f" % r["en_linea"], "cpu %.0f" % r["cpu_s"], flush=True)
+
+
+def resumen_lo():
+    """h3c_lo contra h3c (comparación 1), pareadas por semilla, y contra las cifras publicadas."""
+    crit = json.loads(CRITERIOS.read_text())
+    out = {}
+    for banco in BANCOS:
+        L = [_hecho(banco, f"med_h3c_lo_s{s}") for s in SEMILLAS_MEDICION]
+        H = [_hecho(banco, f"med_h3c_s{s}") for s in SEMILLAS_MEDICION]
+        if any(r is None for r in L + H):
+            continue
+        fila = {}
+        for m in ("A", "F", "BWT", "en_linea", "muestras_media", "spikes_por_inferencia"):
+            if L[0].get(m) is None:
+                continue
+            a = np.array([r[m] for r in L], float)
+            b = np.array([r[m] for r in H], float)
+            fila[m] = {"h3c_lo": float(a.mean()), "h3c": float(b.mean()), "diferencia": float((a - b).mean()),
+                       "ic95": _ic(a - b), "lo_mejor_en": int((a > b).sum())}
+        pub = {n: v["A"] / 100.0 for n, v in crit["bancos"][banco]["publicado"].items() if v.get("A") is not None}
+        out[banco] = {"tasa": L[0]["hp"], "comparacion": fila, "publicado_A": pub}
+    (SALIDA / "resumen_logodds.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    print(json.dumps(out, indent=1, ensure_ascii=False))
+    return out
+
+
+def diagnostico_lo(banco, eta, semillas=SEMILLAS_MEDICION):
+    """Diagnóstico posterior, no preinscrito (README 6.12): h3c_lo con otra tasa, para separar la regla
+    de la salida de la tasa elegida. Se guarda como dx_h3c_lo_eta<eta>_s<semilla>."""
+    for s in semillas:
+        nom = f"dx_h3c_lo_eta{eta:g}_s{s}"
+        if _hecho(banco, nom) is None:
+            r = correr(banco, "h3c_lo", {"eta": eta}, s, "med")
+            _guardar(banco, nom, r)
+            print(banco, nom, "A %.4f" % r["A"], "en línea %.4f" % r["en_linea"], "cpu %.0f" % r["cpu_s"], flush=True)
 
 
 # ============================================================================ etapa 5, tercera prueba
@@ -1200,5 +1288,15 @@ if __name__ == "__main__":
         medir_sueno(sys.argv[2], sys.argv[3], _sem(sys.argv[4]) if len(sys.argv) > 4 else SEMILLAS_MEDICION)
     elif cmd == "resumen_sueno":
         resumen_sueno()
+    elif cmd == "calibrar_lo":
+        print(calibrar_lo(sys.argv[2]))
+    elif cmd == "fijar_lo":
+        fijar_lo()
+    elif cmd == "medir_lo":
+        medir_lo(sys.argv[2], _sem(sys.argv[3]) if len(sys.argv) > 3 else SEMILLAS_MEDICION)
+    elif cmd == "resumen_lo":
+        resumen_lo()
+    elif cmd == "diagnostico_lo":
+        diagnostico_lo(sys.argv[2], float(sys.argv[3]))
     else:
         raise SystemExit(__doc__)

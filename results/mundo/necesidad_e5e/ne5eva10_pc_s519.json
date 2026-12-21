@@ -1,0 +1,196 @@
+{
+ "cond": "pc",
+ "semilla": 519,
+ "vida": 4462,
+ "murio": true,
+ "causa": "energia",
+ "energia_total": 9.020071999999978,
+ "racion": 6.5419372799999636,
+ "ingreso_apuestas": 4.240000000000002,
+ "balance_por_paso": -0.0010712846257283674,
+ "spikes": 3139794,
+ "sinapsis": 7396950,
+ "pred_real_acierto": 0.3651925820256776,
+ "pred_real_n": 3505,
+ "pred_real_acierto_ultimo_tercio": 0.33112582781456956,
+ "pred_real_acierto_tercios": [
+  0.39663093415007655,
+  0.36528758829465185,
+  0.33112582781456956
+ ],
+ "frac_tiempo_real": 0.7855221873599283,
+ "apuestas": {
+  "real": [
+   112,
+   53
+  ],
+  "falsa": [
+   0,
+   0
+  ],
+  "toxica": [
+   0,
+   0
+  ]
+ },
+ "serie_E_cada_100": [
+  0.4811,
+  0.4789,
+  0.4807,
+  0.4802,
+  0.5153,
+  0.4789,
+  0.4784,
+  0.4869,
+  0.4782,
+  0.5066,
+  0.4766,
+  0.5128,
+  0.5184,
+  0.4792,
+  0.5244,
+  0.4725,
+  0.5089,
+  0.5883,
+  0.4699,
+  0.5395,
+  0.4855,
+  0.4989,
+  0.5238,
+  0.4654,
+  0.4759,
+  0.4761,
+  0.4535,
+  0.4963,
+  0.5187,
+  0.4767,
+  0.4824,
+  0.4608,
+  0.4763,
+  0.4746,
+  0.4733,
+  0.5085,
+  0.4917,
+  0.5381,
+  0.5253,
+  0.6457,
+  0.5407,
+  0.3784,
+  0.3626,
+  0.1589
+ ],
+ "serie_actividad": [
+  [
+   1000,
+   303.743,
+   0.0
+  ],
+  [
+   2000,
+   431.844,
+   0.0
+  ],
+  [
+   3000,
+   435.654,
+   0.0
+  ],
+  [
+   4000,
+   421.632,
+   0.0156
+  ]
+ ],
+ "cambios_t": [
+  981,
+  1039,
+  1917,
+  2149,
+  2614,
+  3573
+ ],
+ "cambios_tipo": [
+  "nueva",
+  "nueva",
+  "nueva",
+  "nueva",
+  "nueva",
+  "nueva"
+ ],
+ "acierto_por_tipo": {
+  "inicial": 0.4317673378076063,
+  "vuelve": null,
+  "nueva": 0.3423975488318652,
+  "n_inicial": 894,
+  "n_vuelve": 0,
+  "n_nueva": 2611
+ },
+ "reaprendizaje": [
+  {
+   "t0": 981,
+   "previo": 0.595,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 1039,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 1039,
+   "previo": 0.53,
+   "pasos": null,
+   "predicciones": null,
+   "caida": 0.26,
+   "hasta": 1917,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 1917,
+   "previo": 0.4,
+   "pasos": null,
+   "predicciones": null,
+   "caida": 0.32,
+   "hasta": 2149,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 2149,
+   "previo": 0.32,
+   "pasos": 359,
+   "predicciones": 200,
+   "caida": 0.415,
+   "hasta": 2614,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 2614,
+   "previo": 0.48,
+   "pasos": null,
+   "predicciones": null,
+   "caida": 0.255,
+   "hasta": 3573,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 3573,
+   "previo": 0.3,
+   "pasos": 309,
+   "predicciones": 239,
+   "caida": 0.235,
+   "hasta": 4462,
+   "tipo": "nueva"
+  }
+ ],
+ "cpu_s": 2.5244364229999974,
+ "spk_percibir": 1801381.0,
+ "spk_aprender": 1339406.0,
+ "syn_red": 4102917.0,
+ "syn_lectura": 3295659.0,
+ "eventos": 3341,
+ "validos": 3375,
+ "necesidad_media": 0.6209030727944989,
+ "compuerta_media": 0.9910023515253639,
+ "modo_aprender_media": 0.1205925925925926,
+ "energia_aprender": 1.63534904,
+ "energia_aprender_por_paso": 0.00036650583594800536
+}
