@@ -124,3 +124,9 @@ def test_redtasas_h3c_lo():
     crit = json.loads((RAIZ / "results" / "externo" / "criterios_logodds.json").read_text())
     for banco, g in crit["calibracion"]["grillas"].items():
         assert g == XE.GRILLAS[banco]["h3c"]
+
+
+def test_acierto_por_tipo_sin_tipos_de_cambio():
+    """En W2 los cambios de reglas no tienen tipo (estaciones): acierto_por_tipo no aplica."""
+    assert X.acierto_por_tipo([(1, 1), (5, 0)], [3], [None]) == {}
+    assert X.acierto_por_tipo([(1, 1), (5, 0)], [3], ["nueva"])["nueva"] == 0.0

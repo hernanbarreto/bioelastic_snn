@@ -238,8 +238,10 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
     if spec in ("lif", "tabla1", "tabla_ctx", "tabla_olvida") or cond.startswith("or_"):
         return "minimo"          # el aprendiz mínimo con la tabla del modelo del mundo
     plasticidad, compuerta, *extra = spec
-    # sin período crítico salvo que la condición lo pida (necesidad 1 a 5 se midieron sin él)
-    kw = {"periodo_critico": 0}
+    # sin período crítico salvo que la condición lo pida (necesidad 1 a 5 se midieron sin él), y con
+    # la salida de H3c salvo que la condición pida la de log-odds: las condiciones viejas no cambian
+    # con el default del cerebro
+    kw = {"periodo_critico": 0, "salida": "h3c"}
     marcas = {"crianza": lambda: d["crianza"]["pasos"], "tau_mundo": lambda: d["proyeccion"],
               "eta_logodds": lambda: d["eta_logodds"]}
     kw.update({k: (marcas[v]() if isinstance(v, str) and v in marcas else v)
@@ -399,7 +401,7 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
 def acierto_por_tipo(pred_serie, cambios_t, tipos) -> dict:
     """W3 y W4: acierto de anticipación en los tramos que siguen a un cambio a una estación que vuelve
     con sus reglas («vuelve») y a reglas nuevas («nueva»); «inicial», antes del primer cambio."""
-    if not tipos:
+    if not tipos or all(tp is None for tp in tipos):      # W2: los cambios no tienen tipo
         return {}
     ts = np.array(cambios_t, int)
     acc = {"inicial": [0, 0], "vuelve": [0, 0], "nueva": [0, 0]}
