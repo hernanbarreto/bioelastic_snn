@@ -266,3 +266,28 @@ def test_w4_la_apuesta_errada_cuesta_y_el_oraculo_acierta_lo_pedido():
     ac = np.mean([np.argmax(o.prediccion(0, 1, 1)) == 2 for _ in range(4000)])
     assert abs(ac - 0.7) < 0.03 and o.prediccion(0, 1, 1).max() == pytest.approx(0.7)
     assert np.allclose(N.CuriosidadOraculo(G, 3, lambda k, p, s: None, 0.9, 0).prediccion(2, 0, 0), 0.25)
+
+
+def test_w5_estaciones_lugar_ciclicas_y_tabla_que_olvida():
+    from bioelastic.mundo import Mundo, config
+    import exp_necesidad as N
+    m = Mundo(config(capacidad=0, fuentes=("real", "real") + ("ruido",) * 5, firmas=(0, 3, 0, 3, 0, 3, -1),
+                     tasa_cambio=0.0, ciclo_orden2=12, ciclo_max_orden1=0.34, estaciones_lugares=3,
+                     fuentes_por_estacion=2, p_estacion_nueva=0.0), semilla=0)
+    t0 = m.tabla[0, 0].copy()
+    b0 = m.balance()
+    for esperado in (1, 2, 0):
+        m.cambiar_estacion()
+        assert m.estacion == esperado
+        reales = [k for k in range(7) if m.rol[k] == "real"]
+        assert reales == [2 * esperado, 2 * esperado + 1]
+    assert m.ultimo_cambio == "vuelve" and np.array_equal(m.tabla[0, 0], t0) and abs(m.balance() - b0) < 1e-9
+    assert m.contexto == 0
+    n = {"c": 0}
+    cu = N.CuriosidadOlvida(G, 3, lambda: n["c"])
+    cu.T[0, 1, 1] = [1, 0, 0, 0]
+    cu.paso(0, 1, 1)
+    assert cu.T[0, 1, 1, 0] == 1
+    n["c"] = 1
+    cu.paso(0, 1, 1)                                        # se borró; solo aprende lo que acaba de ver
+    assert cu.T[0, 1, 1, 0] < 1 and np.count_nonzero(cu.T != 0.25) <= 4

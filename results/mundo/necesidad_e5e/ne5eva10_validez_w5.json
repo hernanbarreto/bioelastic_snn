@@ -1,0 +1,141 @@
+{
+ "semillas": [
+  460,
+  519,
+  60
+ ],
+ "mundo": {
+  "capacidad": 0,
+  "fuentes": [
+   "real",
+   "real",
+   "ruido",
+   "ruido",
+   "ruido",
+   "ruido",
+   "ruido",
+   "ruido",
+   "ruido",
+   "ruido",
+   "ruido",
+   "ruido",
+   "ruido",
+   "ruido",
+   "ruido",
+   "ruido",
+   "ruido",
+   "ruido",
+   "ruido",
+   "ruido",
+   "ruido"
+  ],
+  "firmas": [
+   0,
+   3,
+   0,
+   3,
+   0,
+   3,
+   0,
+   3,
+   0,
+   3,
+   0,
+   3,
+   0,
+   3,
+   0,
+   3,
+   0,
+   3,
+   0,
+   3,
+   -1
+  ],
+  "por_spike": 1e-06,
+  "p_regen": 0.025,
+  "tasa_cambio": 0.0,
+  "ciclo_orden2": 12,
+  "ciclo_max_orden1": 0.34,
+  "tasa_estacion": 0.001,
+  "p_estacion_nueva": 0.2,
+  "costo_error_apuesta": 0.04,
+  "estaciones_lugares": 10,
+  "fuentes_por_estacion": 2
+ },
+ "olvido": {
+  "vidas_con_los_dos_tipos": 0,
+  "caida_vuelve_menos_nueva": NaN,
+  "ic95": [
+   NaN,
+   NaN
+  ],
+  "caida_vuelve": null,
+  "caida_nueva": null,
+  "km": {
+   "vuelve": {
+    "condicion": "pc",
+    "semillas": [
+     460,
+     519,
+     60
+    ],
+    "cambios": 0,
+    "recuperados": 0,
+    "mediana_km_pasos": null,
+    "mediana_pasos_recuperados": null,
+    "cuartiles_pasos_recuperados": null,
+    "mediana_predicciones_recuperados": null,
+    "acierto_previo_medio": null,
+    "acierto_caida_medio": null,
+    "ventana": 200,
+    "fraccion": 0.9
+   },
+   "nueva": {
+    "condicion": "pc",
+    "semillas": [
+     460,
+     519,
+     60
+    ],
+    "cambios": 185,
+    "recuperados": 112,
+    "mediana_km_pasos": 547.0,
+    "mediana_pasos_recuperados": 322.0,
+    "cuartiles_pasos_recuperados": [
+     260.75,
+     515.25
+    ],
+    "mediana_predicciones_recuperados": 223.0,
+    "acierto_previo_medio": 0.5024864864864865,
+    "acierto_caida_medio": 0.3258648648648648,
+    "ventana": 200,
+    "fraccion": 0.9
+   }
+  },
+  "pasa": false
+ },
+ "memoria": {
+  "vida_e": 6123.416666666667,
+  "vida_e_olv": 8622.483333333334,
+  "anticipacion_e": 0.9607847688400876,
+  "anticipacion_e_olv": 0.9636059733818538,
+  "e_menos_e_olv": {
+   "n": 60,
+   "media": -2499.0666666666666,
+   "ic95": [
+    -4643.672045677997,
+    -354.4612876553365
+   ],
+   "a_mejor_en": 21,
+   "b_mejor_en": 39,
+   "mcnemar_a_sobrevive_b_no": 1,
+   "mcnemar_b_sobrevive_a_no": 7,
+   "p_a_mejor": 0.99609375,
+   "p_b_mejor": 0.03515625
+  },
+  "pasa": false
+ },
+ "vida_pc": 4956.9,
+ "pasa": false
+}
