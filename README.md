@@ -3858,15 +3858,16 @@ penalidad de la apuesta errada (ver la corrección de medición, abajo):
 
 | Condición | Vida media (pasos) | Llegan al horizonte | Anticipación | Tras una estación que vuelve | Tras reglas nuevas | Energía de aprender por paso | Balance por paso, con la penalidad |
 |---|---|---|---|---|---|---|---|
-| (vm) velocidad por modo, tasa 0.3 | 28 794 | 240 | 0.952 | +0.092 sobre lo | +0.206 sobre lo | 3.9 × 10⁻⁴ | −0.25 × 10⁻⁴ |
-| (lo) default anterior, tasa 0.1 | 18 807 | 81 | 0.830 | — | — | 3.6 × 10⁻⁴ | −1.77 × 10⁻⁴ |
+| (vm) velocidad por modo, tasa 0.3 | 28 794 | 240 | 0.952 | +0.092 sobre lo | +0.206 sobre lo | 3.9 × 10⁻⁴ | −0.34 × 10⁻⁴ |
+| (lo) default anterior, tasa 0.1 | 18 807 | 81 | 0.830 | — | — | 3.6 × 10⁻⁴ | −1.87 × 10⁻⁴ |
 
 - **No inferioridad, con los márgenes de necesidad 4:**
   - vida: se cumple. vm − 0.9 lo +11 867 (IC [10 740, 12 995]); vm − lo +9 986 (IC [8 756,
     11 217]), 184 a 18 semillas. McNemar: 170 vidas en las que solo vm llega al horizonte, contra 11;
   - anticipación: se cumple, +0.123 (IC [0.112, 0.134]), mejor en 266 de 272 semillas;
-  - balance por paso: se cumple con la métrica corregida. vm − lo +1.52 × 10⁻⁴ (IC [1.31, 1.73] ×
-    10⁻⁴), sobre el margen de −10⁻⁵;
+  - balance por paso: se cumple con la métrica corregida. Con el libro de energía, vm − lo
+    +1.54 × 10⁻⁴ (IC [1.32, 1.75] × 10⁻⁴), sobre el margen de −10⁻⁵; la reconstrucción con las
+    vidas guardadas daba +1.52 × 10⁻⁴ (IC [1.31, 1.73] × 10⁻⁴);
   - estabilidad: se cumple, 272 de 272 vidas estables, contra 264 de 272 en lo. Las ocultas saturan
     menos: 0.066 contra 0.107 en la última ventana.
 - **Ganancia:** en el primer nivel, la anticipación (IC > 0). La recuperación tras reglas nuevas
@@ -3892,9 +3893,11 @@ penalidad de la apuesta errada (ver la corrección de medición, abajo):
   reconstrucción toma la penalidad como apuestas erradas × 0.04, una cota superior, y no incluye el
   daño. En los pilotos con el libro exacto, su error por vida es de 0.8 × 10⁻⁵ de media y como
   máximo 2.8 × 10⁻⁵, chico frente al límite inferior del IC, +1.31 × 10⁻⁴.
-- Confirmación con el libro de energía por agente: las 544 vidas se vuelven a correr con el libro
-  activado. El libro no cambia la dinámica: las vidas recorridas coinciden con las guardadas en vida,
-  anticipación y apuestas. La recorrida completa queda como confirmación de la decisión.
+- Confirmación con el libro de energía por agente: las 544 vidas se volvieron a correr con el libro
+  activado (`nvm_veredicto.json`). El libro no cambia la dinámica: las 544 coinciden con las
+  guardadas en vida, anticipación y apuestas. El balance neto exacto da vm − lo +1.54 × 10⁻⁴ (IC
+  [1.32, 1.75] × 10⁻⁴), con la penalidad de 0.77 contra 2.67 × 10⁻⁴ por paso y el daño de 0.09
+  contra 0.11 × 10⁻⁴. Confirma la decisión.
 
 **Decisión.** Con el balance corregido, la velocidad por modo cumple los cuatro criterios de no
 inferioridad y gana en anticipación: pasa al default. `CerebroTasas` usa por defecto `modos=0.3` y la
