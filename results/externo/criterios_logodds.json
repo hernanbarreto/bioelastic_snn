@@ -1,0 +1,61 @@
+{
+ "experimento": "salida en log-odds en los bancos externos de la comparación 1 (README 6.12 y 9.1), como medición",
+ "fecha_preinscripcion": "2026-12-21",
+ "aprendiz": "h3c_lo: h3c (exp_externo.RedTasas, regla h3c, en lotes) con la salida que aprende con d = t - e; el resto sin cambios",
+ "bancos": [
+  "pmnist_agem",
+  "pmnist_hlop",
+  "smnist_mir"
+ ],
+ "protocolos": "los de criterios_comparacion_1.json sin cambios",
+ "calibracion": {
+  "grillas": {
+   "pmnist_agem": {
+    "eta": [
+     0.01,
+     0.03,
+     0.1,
+     0.3,
+     1.0
+    ]
+   },
+   "pmnist_hlop": {
+    "eta": [
+     0.03,
+     0.1,
+     0.3,
+     1.0
+    ]
+   },
+   "smnist_mir": {
+    "eta": [
+     0.01,
+     0.03,
+     0.1,
+     0.3,
+     1.0
+    ]
+   }
+  },
+  "semillas_piloto": [
+   100,
+   101
+  ],
+  "fase": "tareas de calibración de cada banco",
+  "regla": "la de la comparación 1 (exp_externo.elegir): mayor A medio; empate dentro de 0.005, menos muestras hasta el criterio; con la regla del borde (enmienda 1)"
+ },
+ "semillas_medicion": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "comparacion": "h3c_lo contra med_h3c de la comparación 1, pareadas por semilla: A, olvido, BWT y acierto en línea, IC 95 % t",
+ "decision": "es una medición: si h3c_lo mejora A en los permutados (IC de la diferencia > 0), se registra en 9.1; si empeora A en algún banco (IC < 0), se aplica la regla 6 de 2.5 y se analiza antes de decidir"
+}

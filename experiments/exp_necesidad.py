@@ -24,6 +24,7 @@ Uso (nice y un hilo; caché reanudable por semilla):
     python experiments/exp_necesidad.py veredicto             aplica los criterios preinscritos
     python experiments/exp_necesidad.py potencia              cálculo de semillas (necesidad 2)
     python experiments/exp_necesidad.py validar W1            validez del mundo candidato (pilotos)
+    NECESIDAD=lo ... calibrar_lo 0.03,0.1,0.3 | veredicto_lo  salida en log-odds (README 6.12)
 """
 from __future__ import annotations
 
@@ -60,6 +61,13 @@ CONDICIONES = {"a": ("completa", "deficit"), "b": ("completa", "siempre"), "c": 
                # etapa 5, segunda prueba: el default con proyección ortogonal hebbiana (tau del mundo,
                # fijado en la calibración; "hl_<tau>" en la calibración)
                "hl": ("completa", "alostatica_informacion", {"periodo_critico": "crianza", "proyeccion": "tau_mundo"}),
+               # prueba formal de la salida en log-odds (README 3.9 y 6.12): el default con la salida que
+               # aprende con d = t - e y la tasa fijada en la calibración ("lo_<eta>" en la calibración),
+               # y su reservorio
+               "lo": ("completa", "alostatica_informacion",
+                      {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_logodds"}),
+               "d_lo": ("reservorio", "alostatica_informacion",
+                        {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_logodds"}),
                "e": "lif", "e1": "tabla1",
                # W3 (etapa 5, tercera prueba): el aprendiz mínimo con una tabla por estación, que
                # recuerda las reglas de cada estación (validación del mundo)
@@ -222,6 +230,9 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
         return "minimo"
     if cond.startswith("hl_"):          # calibración de la etapa 5: el default con proyección tau
         spec = ("completa", "alostatica_informacion", {"periodo_critico": "crianza", "proyeccion": float(cond[3:])})
+    elif cond.startswith("lo_"):        # salida en log-odds con la tasa del nombre (calibración, W2)
+        spec = ("completa", "alostatica_informacion",
+                {"periodo_critico": "crianza", "salida": "logodds", "eta": float(cond[3:])})
     else:
         spec = CONDICIONES[cond]
     if spec in ("lif", "tabla1", "tabla_ctx", "tabla_olvida") or cond.startswith("or_"):
@@ -229,13 +240,16 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
     plasticidad, compuerta, *extra = spec
     # sin período crítico salvo que la condición lo pida (necesidad 1 a 5 se midieron sin él)
     kw = {"periodo_critico": 0}
-    kw.update({k: (d["crianza"]["pasos"] if v == "crianza" else d["proyeccion"] if v == "tau_mundo" else v)
+    marcas = {"crianza": lambda: d["crianza"]["pasos"], "tau_mundo": lambda: d["proyeccion"],
+              "eta_logodds": lambda: d["eta_logodds"]}
+    kw.update({k: (marcas[v]() if isinstance(v, str) and v in marcas else v)
                for k, v in (extra[0] if extra else {}).items()})
     rt = d["red_tasas"]
+    eta = kw.pop("eta", rt["eta"])
 
     def f(n_in, n_acc, g, rng):
         return CerebroTasas(n_in, n_acc, g, rng, plasticidad=plasticidad, compuerta=compuerta,
-                            ocultas=tuple(d["ocultas"]), eta=rt["eta"], amp=rt.get("amp", 0.125),
+                            ocultas=tuple(d["ocultas"]), eta=eta, amp=rt.get("amp", 0.125),
                             semilla=20_000 + semilla, p_azar=d.get("p_azar") or 0.0,
                             tau=d.get("tau") or 300.0, kappa=d.get("kappa") or 0.5, sentidos=indices_sentidos(K),
                             theta=d.get("theta") or 0.6, delta=d.get("delta") or 0.05,
@@ -764,6 +778,125 @@ def veredicto_e5b(prefijo=PREFIJO):
     return out
 
 
+# ------------------------------------------------------------------ salida en log-odds (README 6.12)
+def calibrar_lo(valores, semillas=tuple(range(100, 120))):
+    """Prueba formal de la salida en log-odds (criterios_necesidad_lo.json): la tasa de la red con la
+    salida en log-odds, en las semillas piloto; mayor anticipación media, empate dentro de 0.005,
+    mayor vida media. Regla del borde: si la elegida es un extremo de lo probado, se prueba el valor
+    siguiente hacia afuera (x3 o /3), hasta dos pasos por lado."""
+    valores = sorted(float(v) for v in valores)
+    base_min, base_max = valores[0], valores[-1]
+    probados = list(valores)
+    while True:
+        correr([f"lo_{v:g}" for v in probados], semillas)
+        filas = []
+        for v in probados:
+            R = [_hecho(f"{PREFIJO}_lo_{v:g}_s{s_}") for s_ in semillas]
+            filas.append({"eta": v, "anticipacion": float(np.mean([r["pred_real_acierto"] for r in R])),
+                          "vida": float(np.mean([r["vida"] for r in R]))})
+        mejor = max(f["anticipacion"] for f in filas)
+        cand = [f for f in filas if f["anticipacion"] >= mejor - 0.005]
+        elegido = max(cand, key=lambda f: f["vida"])["eta"]
+        nuevo = None
+        if elegido == min(probados) and sum(v < base_min for v in probados) < 2:
+            nuevo = float(f"{elegido / 3:.1g}")
+        elif elegido == max(probados) and sum(v > base_max for v in probados) < 2:
+            nuevo = float(f"{elegido * 3:.1g}")
+        if nuevo is None or nuevo in probados:
+            return {"semillas": list(semillas), "filas": filas, "elegido": elegido,
+                    "grilla_preinscrita": valores, "probados": sorted(probados)}
+        probados.append(nuevo)
+
+
+def _reap(R, tipo=None) -> dict:
+    """Mediana de Kaplan-Meier del reaprendizaje en una lista de vidas (como resumen_reaprendizaje)."""
+    F = [f for r in R for f in r["reaprendizaje"] if f["caida"] is not None
+         and (tipo is None or f.get("tipo") == tipo)]
+    tiempos = [f["pasos"] if f["pasos"] is not None else f["hasta"] - f["t0"] for f in F]
+    eventos = [f["pasos"] is not None for f in F]
+    rec = [f["pasos"] for f in F if f["pasos"] is not None]
+    return {"cambios": len(F), "recuperados": int(sum(eventos)),
+            "mediana_km_pasos": mediana_km(tiempos, eventos) if F else None,
+            "mediana_pasos_recuperados": float(np.median(rec)) if rec else None,
+            "acierto_previo_medio": float(np.mean([f["previo"] for f in F])) if F else None,
+            "acierto_caida_medio": float(np.mean([f["caida"] for f in F])) if F else None}
+
+
+def _leer(carpeta: pathlib.Path, nombre: str):
+    f = carpeta / (nombre + ".json")
+    return json.loads(f.read_text()) if f.exists() else None
+
+
+def veredicto_lo(prefijo=PREFIJO):
+    """Prueba formal de la salida en log-odds en W4 (criterios_necesidad_lo.json), con el principio
+    de prioridad: (1) aprendizaje, anticipación de lo contra pc con IC 95 % > 0; (2) velocidad,
+    mediana de Kaplan-Meier de la recuperación tras reglas nuevas de lo menor que el umbral; (3) vida
+    no inferior, IC de lo − 0.9 pc > 0 y McNemar no significativo a favor de pc; (4) estabilidad, el
+    95 % de las vidas estables. Descriptivo: energía, estaciones que vuelven, la etapa 4 con c y d_lo,
+    y W2 (semillas de 6.2.9) contra la mediana vieja."""
+    crit = json.loads(CRITERIOS.read_text())
+    semillas = crit["semillas_medicion"]
+    M = crit["margenes"]
+    R = {c: [_hecho(f"{prefijo}_{c}_s{s_}") for s_ in semillas] for c in ("lo", "pc")}
+    faltan = {c: sum(r is None for r in v) for c, v in R.items() if any(r is None for r in v)}
+    if faltan:
+        print("faltan vidas:", faltan)
+        return None
+    lo, pc = R["lo"], R["pc"]
+    C = {"anticipacion_lo-pc": comparar(lo, pc, "pred_real_acierto"),
+         "vida_lo-0.9pc": comparar(lo, pc, factor=1 - M["vida"]), "vida_lo-pc": comparar(lo, pc),
+         "balance_lo-pc": comparar(lo, pc, "balance_por_paso"),
+         "energia_aprender_lo-pc": comparar(lo, pc, "energia_aprender_por_paso")}
+    for tp in ("vuelve", "nueva"):
+        par = [(x, y) for x, y in zip(lo, pc) if (x.get("acierto_por_tipo") or {}).get(tp) is not None
+               and (y.get("acierto_por_tipo") or {}).get(tp) is not None]
+        if len(par) > 2:
+            C[f"anticipacion_{tp}_lo-pc"] = comparar([{**x, "t": x["acierto_por_tipo"][tp]} for x, _ in par],
+                                                     [{**y, "t": y["acierto_por_tipo"][tp]} for _, y in par], "t")
+    for y in ("c", "d_lo"):
+        R_y = [_hecho(f"{prefijo}_{y}_s{s_}") for s_ in semillas]
+        if all(r is not None for r in R_y):
+            C[f"vida_lo-{y}"] = comparar(lo, R_y)
+            C[f"anticipacion_lo-{y}"] = comparar(lo, R_y, "pred_real_acierto")
+            C[f"balance_lo-{y}"] = comparar(lo, R_y, "balance_por_paso")
+    reap = {c: {tp: _reap(R[c], tp) for tp in ("vuelve", "nueva")} for c in ("lo", "pc")}
+    est = {c: [estabilidad(r) for r in R[c]] for c in ("lo", "pc")}
+    frac_est = {c: float(np.mean([e is not None and e["estable"] for e in v])) for c, v in est.items()}
+    umbral = crit["criterios"]["velocidad"]["umbral_pasos"]
+    m_lo = reap["lo"]["nueva"]["mediana_km_pasos"]
+    c1 = bool(C["anticipacion_lo-pc"]["ic95"][0] > 0)
+    c2 = bool(m_lo is not None and m_lo < umbral)
+    c3 = no_inferior(C["vida_lo-0.9pc"], 0.0)
+    c4 = bool(frac_est["lo"] >= crit["criterios"]["estabilidad"]["fraccion_minima"])
+    out = {"semillas": [semillas[0], semillas[-1], len(semillas)], "eta_logodds": crit["diseno"]["eta_logodds"],
+           "tabla": tabla(semillas, prefijo, ("lo", "pc", "c", "d_lo")), "comparaciones": C,
+           "reaprendizaje_por_tipo": reap, "fraccion_estable": frac_est,
+           "saturadas_ultima_media": {c: float(np.nanmean([e["saturadas_ultima"] for e in v if e and
+                                                           e["saturadas_ultima"] is not None])) for c, v in est.items()},
+           "criterios": {"1_aprendizaje": c1, "2_velocidad": c2, "3_vida_no_inferior": c3, "4_estabilidad": c4},
+           "etapa_4_con_lo": (bool(gana(C["vida_lo-c"]) and gana(C["vida_lo-d_lo"]))
+                              if "vida_lo-c" in C and "vida_lo-d_lo" in C else None),
+           "pasa_al_default": bool(c1 and c2 and c3 and c4)}
+    w2 = crit.get("w2_descriptivo")
+    if w2:
+        car = RAIZ / w2["carpeta"]
+        s2 = list(range(w2["semillas"][0], w2["semillas"][1] + 1))
+        L2 = [_leer(car, f"n6_lo_{crit['diseno']['eta_logodds']:g}_s{s_}") for s_ in s2]
+        viejo = RAIZ / "results" / "mundo" / "necesidad_6"
+        P2 = [_leer(viejo, f"n6_pc_s{s_}") for s_ in s2]
+        B2 = [_leer(viejo, f"n6_b_s{s_}") for s_ in s2]
+        if all(r is not None for r in L2 + P2 + B2):
+            out["w2"] = {"lo": _reap(L2), "pc": _reap(P2), "b": _reap(B2),
+                         "vida_lo-pc": comparar(L2, P2), "anticipacion_lo-pc": comparar(L2, P2, "pred_real_acierto"),
+                         "tabla_lo": {"vida_media": float(np.mean([r["vida"] for r in L2])),
+                                      "anticipacion": float(np.mean([r["pred_real_acierto"] for r in L2]))},
+                         "mediana_vieja_b": w2["mediana_vieja_b"], "mediana_vieja_pc": w2["mediana_vieja_pc"]}
+    _guardar(f"{prefijo}_veredicto", out)
+    print(json.dumps({k: out[k] for k in ("criterios", "pasa_al_default", "fraccion_estable", "etapa_4_con_lo")},
+                     indent=1))
+    return out
+
+
 def validar_w3(semillas=tuple(range(100, 120))):
     """Etapa 5, tercera prueba: validez de W3 (criterios_etapa5_3.json, mundo_w3). Se prueban los
     candidatos en orden y se fija el primero en que el aprendiz con una tabla por estación (e_ctx)
@@ -1153,6 +1286,12 @@ def main(argv):
         print(json.dumps(r, indent=1))
     elif cmd == "veredicto_e5b":
         veredicto_e5b()
+    elif cmd == "calibrar_lo":
+        r = calibrar_lo([float(x) for x in argv[1].split(",")])
+        _guardar(f"{PREFIJO}_calibracion_eta", r)
+        print(json.dumps(r, indent=1))
+    elif cmd == "veredicto_lo":
+        veredicto_lo()
     elif cmd == "validar_w3":
         validar_w3()
     elif cmd == "validar_w4":

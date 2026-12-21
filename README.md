@@ -539,6 +539,42 @@ componentes, en lugar de la de subespacio. Cuántas neuronas se consolidan lo de
 energía, como en GPM, en lugar de un número fijo por tarea. La captura la disparan el error
 inesperado y la novedad sensorial, en lugar del fin de cada tarea.
 
+### 3.9 Error de salida en el dominio log-odds
+
+Fundamento de la prueba formal de [6.12](#612-error-de-salida-en-el-dominio-log-odds-prueba-formal)
+(metadato: 2026-12-21). El origen es la exploración de
+[8.5](#85-líneas-exploratorias-cambios-de-dominio).
+
+- **Qué cambia.** La unidad de salida es logística: e = σ(gain z − 2), con z = W x + b y gain 4.
+  - Con la regla de H3c, d = (p − pb) e / amp. Con pb 0.5, amp 0.125 y gain 4, el recorte de p no
+    actúa en la salida, y d = gain e (1 − e) (t − e). Es exactamente menos el gradiente del error
+    cuadrático (t − e)² / 2 respecto de z.
+  - La alternativa es d = t − e. Es menos el gradiente respecto de z de la entropía cruzada binaria
+    de cada unidad logística, −[t ln e + (1 − t) ln(1 − e)], dividido por gain, una constante que
+    absorbe la tasa de aprendizaje.
+  - Es la entropía cruzada de 4 unidades logísticas independientes, no la de una softmax: las
+    salidas no se normalizan entre sí al aprender. La predicción las normaliza después, al apostar.
+  - Es el enlace canónico de la variable de Bernoulli: en el dominio log-odds, el error es lineal en
+    el potencial. `tests/test_logodds.py` verifica las dos equivalencias con gradientes numéricos.
+- **Por qué importa.** El factor e (1 − e) se anula cuando la salida satura. Una salida que dice 1
+  cuando la respuesta es otra, o 0 cuando debía responder, casi no cambia. Lo aprendido no se puede
+  desaprender, y el reaprendizaje después de un cambio de reglas se vuelve lento.
+- **Qué no cambia.** Las ocultas siguen con H3c y retroalimentación fija al azar; en su régimen
+  lineal, el cerebro pasa a ser alineamiento de feedback con entropía cruzada en la salida. El
+  período crítico, la compuerta g3, el actor y el crítico no cambian.
+- **Base biológica, parcial.**
+  - Medido: las mesetas dendríticas inducen plasticidad sin spikes somáticos. En la corteza
+    somatosensorial del ratón, la estimulación de los bigotes potencia sinapsis de piramidales de
+    L2/3 en ausencia de spikes somáticos, mediante mesetas dependientes de NMDA
+    ([Gambino et al. 2014](https://doi.org/10.1038/nature13664)). En CA1, una meseta potencia
+    entradas que no coincidieron con potenciales de acción ni con despolarización somática
+    ([Bittner et al. 2017](https://doi.org/10.1126/science.aan3846)). Esa plasticidad es
+    bidireccional ([Milstein et al. 2021](https://elifesciences.org/articles/73046)). La
+    plasticidad no necesita la tasa propia como factor, que es lo que el término e (1 − e) exige.
+  - No medido: que la enseñanza apical compare el objetivo con la tasa propia en el dominio
+    log-odds, es decir, que el cambio sea proporcional a t − e. Tampoco está medido en las piramidales
+    de L5 que el modelo representa.
+
 ## 4. Arquitectura
 
 ### 4.1 Arquitectura vigente: el cerebro en tasas
@@ -3315,6 +3351,42 @@ pieza.
 - W4 sigue como mundo de evaluación ([6.10](#610-un-mundo-en-el-que-la-inteligencia-paga-w4-etapa-5-cuarta-prueba)).
 - W5 queda en `bioelastic/mundo/mundo.py` como opción del mundo, apagada (`estaciones_lugares` 0).
   Su validación (`validar_w5`) queda en `experiments/exp_necesidad.py`.
+
+### 6.12 Error de salida en el dominio log-odds: prueba formal
+
+**Problema.** Después de un cambio de reglas, el cerebro tarda en volver a anticipar: 2 503 a
+2 898 pasos en W2 ([6.2.9](#629-necesidad-6-período-crítico-y-salida-de-la-etapa-4)) y 1 112 con
+reglas nuevas en W4 ([6.10](#610-un-mundo-en-el-que-la-inteligencia-paga-w4-etapa-5-cuarta-prueba)).
+En la exploración de [8.5](#85-líneas-exploratorias-cambios-de-dominio), la causa en los bancos fue
+la saturación de la salida, y la salida en log-odds la eliminó. Fundamento y base biológica en
+[3.9](#39-error-de-salida-en-el-dominio-log-odds).
+
+**Preinscripción** (metadato: 2026-12-21). Criterios en `results/mundo/criterios_necesidad_lo.json`
+y `results/externo/criterios_logodds.json`, fijados antes de medir. Código:
+`CerebroTasas(salida="logodds")`, condiciones `lo` y `d_lo` de `experiments/exp_necesidad.py`,
+aprendiz `h3c_lo` de `experiments/exp_externo.py`; tests en `tests/test_logodds.py`.
+
+- **Candidato (lo):** el default vigente con la salida que aprende con d = t − e y la tasa fijada en
+  la calibración. Control (pc): el default vigente.
+- **Calibración:** la tasa, en la grilla 0.03, 0.1 y 0.3, en las semillas piloto 100 a 119 de W4.
+  Mayor anticipación media; empate dentro de 0.005, mayor vida media; regla del borde de un paso
+  más hacia afuera, hasta dos.
+- **Mundo y semillas:** W4, el mundo de evaluación, sin cambios. Son 272 semillas nuevas, de la 1426
+  a la 1697, las mismas en todas las condiciones.
+- **Criterios, en el orden del principio de prioridad** ([2.5](#25-plan-de-investigación-por-etapas)).
+  Pasa al default si cumple los cuatro:
+  1. aprendizaje: la anticipación de lo menos la de pc tiene IC 95 % > 0;
+  2. velocidad: la mediana de Kaplan-Meier de la recuperación tras reglas nuevas es menor que
+     1 000 pasos;
+  3. vida: no inferior con el margen de necesidad 4, IC de lo − 0.9 pc > 0 y McNemar no
+     significativo a favor de pc;
+  4. estabilidad: el 95 % de las vidas estables, con el instrumento de necesidad 4.
+- **Descriptivo:** energía de aprender y balance; anticipación y reaprendizaje por tipo de cambio;
+  la etapa 4 con lo, contra la red sin plasticidad (c) y el reservorio con la salida en log-odds
+  (d_lo); y W2, con las 33 semillas de 6.2.9 (610 a 642), contra las medianas viejas de 2 503 (b) y
+  2 898 (pc).
+- **Bancos externos, como medición:** h3c_lo en los tres bancos de la comparación 1, con la tasa
+  elegida por la regla de la comparación 1 en las semillas piloto, semillas 0 a 9, pareadas con h3c.
 
 ## 7. Registro de resultados negativos
 

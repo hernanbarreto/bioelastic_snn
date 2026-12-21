@@ -52,6 +52,9 @@ captura (consolidar las neuronas laterales nuevas hasta la fracción tau de la e
 transición de g3 a «aprender» y la novedad sensorial. Los spikes laterales y las sinapsis laterales
 que cambian se cobran.
 
+Salida (prueba formal del error en log-odds, README 3.9 y 6.12): salida="h3c" (la regla de arriba) o
+"logodds", d = t - e en la salida, con las ocultas sin cambios.
+
 Energía (la cobra el mundo): spikes esperados con el conteo de net.spikes() en spikes, 10 e eventos
 por unidad oculta o de salida y presentación (0.5 eventos por ms en 20 ms) y 3 pb spikes extra por
 evento (25 e con pb 0.5), en percibir y en aprender; y cada sinapsis cambiada (red y lecturas).
@@ -68,19 +71,34 @@ PLASTICIDADES = ("completa", "reservorio", "congelada")
 COMPUERTAS = ("siempre", "deficit", "azar", "alostatica", "alostatica_sorpresa", "alostatica_informacion")
 
 
-class _RedH3c(RateNet):
-    """Red en tasas con H3c (la misma inicialización que rate.RateNet)."""
+SALIDAS = ("h3c", "logodds")
 
-    def __init__(self, sizes, eta, seed, amp=0.125):
+
+class _RedH3c(RateNet):
+    """Red en tasas con H3c (la misma inicialización que rate.RateNet).
+
+    salida="h3c": la salida aprende con la regla de ráfagas, d = (p - pb) e / amp. Con pb 0.5, amp
+    0.125 y gain 4 el recorte no actúa en la salida, y d = gain e (1 - e) (t - e): exactamente menos el
+    gradiente del error cuadrático (t - e)^2 / 2 respecto de la entrada sináptica z = W x + b.
+    salida="logodds": d = t - e, el error en el dominio log-odds: menos el gradiente de la entropía
+    cruzada binaria de cada unidad logística de salida, dividido por gain (README 3.9). Las ocultas no
+    cambian."""
+
+    def __init__(self, sizes, eta, seed, amp=0.125, salida="h3c"):
         super().__init__(sizes, mode="burst", eta=eta, seed=seed, pb=0.5, alpha=4.0)
-        self.amp = amp
+        if salida not in SALIDAS:
+            raise ValueError(f"salida {salida!r}: una de {SALIDAS}")
+        self.amp, self.salida = amp, salida
 
     def deltas(self, e, target, mode=None):
         L, amp, pb = self.L, self.amp, self.pb
         d = [None] * (L + 1)
-        h = self.gain * (1 - e[L])
-        p = np.clip(pb + amp * h * self.g * (target - e[L]), 0.0, 1.0)
-        d[L] = (p - pb) * e[L] / amp
+        if self.salida == "logodds":
+            d[L] = (target - e[L]).astype(e[L].dtype)
+        else:
+            h = self.gain * (1 - e[L])
+            p = np.clip(pb + amp * h * self.g * (target - e[L]), 0.0, 1.0)
+            d[L] = (p - pb) * e[L] / amp
         for l in range(L - 1, 0, -1):
             h = self.gain * (1 - e[l])
             p = np.clip(pb + amp * h * (self.Y[l] @ d[l + 1]), 0.0, 1.0)
@@ -98,7 +116,8 @@ class CerebroTasas(AprendizTresFactores):
                  escala_rasgos: float = 1.0, p_azar: float = 0.0, tau: float = 1000.0,
                  kappa: float = 0.5, tau_balance: float = 100.0, tau_error: float = 100.0,
                  sentidos=None, eps_pred: float = 0.05, theta: float = 0.7, delta: float = 0.05,
-                 tau_lento: float = 1000.0, periodo_critico: int = 4000, proyeccion: float = 0.0):
+                 tau_lento: float = 1000.0, periodo_critico: int = 4000, proyeccion: float = 0.0,
+                 salida: str = "h3c"):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -123,7 +142,7 @@ class CerebroTasas(AprendizTresFactores):
         self.escala_rasgos = escala_rasgos
         self.eps_pred = eps_pred
         self.sentidos = np.arange(n_entrada) if sentidos is None else np.asarray(sentidos)
-        self.red = _RedH3c([len(self.sentidos), *ocultas, 4], eta=eta, seed=semilla, amp=amp)
+        self.red = _RedH3c([len(self.sentidos), *ocultas, 4], eta=eta, seed=semilla, amp=amp, salida=salida)
         self.k_spk = self.SPK_POR_UNIDAD * (1 + 3 * self.red.pb)
         L = self.red.L
         self.capas = {"completa": list(range(1, L + 1)), "reservorio": [L], "congelada": []}[plasticidad]
