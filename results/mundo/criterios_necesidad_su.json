@@ -57,7 +57,7 @@
   "sueno": {
    "k": 12,
    "umbral": 30,
-   "repasos_por_unidad": null,
+   "repasos_por_unidad": 0.5,
    "repasos_por_paso": 10,
    "n_max": 1000,
    "n_min": 20,
@@ -163,7 +163,8 @@
    598,
    599
   ],
-  "regla": "mayor vida media de su en las semillas piloto; empate dentro del 2 % de la vida media de lo en las mismas semillas, menos repasos. Se corre después del control de validez, sea cual sea su resultado"
+  "regla": "mayor vida media de su en las semillas piloto; empate dentro del 2 % de la vida media de lo en las mismas semillas, menos repasos. Se corre después del control de validez, sea cual sea su resultado",
+  "resultado": "semillas 580 a 599: vida media de lo 19 964; su con r 0.5, 2 y 8: 14 590, 11 118 y 5 246 pasos; anticipación 0.825 (lo), 0.762, 0.718 y 0.619; fracción de pasos dormido 0.022, 0.073 y 0.238. Elegido r 0.5, el extremo inferior de la grilla (la regla no tiene borde)"
  },
  "semillas_medicion": [
   2242,

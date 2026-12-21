@@ -1,0 +1,35 @@
+{
+ "semillas": [
+  580,
+  599,
+  20
+ ],
+ "vida_lo": 19963.75,
+ "filas": [
+  {
+   "repasos_por_unidad": 0.5,
+   "vida": 14590.15,
+   "anticipacion": 0.76233996364888,
+   "fraccion_dormido": 0.02195736636978426,
+   "repasos_por_evento": 0.23539174793321377,
+   "energia_sueno_por_paso": 8.52812254708528e-05
+  },
+  {
+   "repasos_por_unidad": 2,
+   "vida": 11118.15,
+   "anticipacion": 0.7175914331454877,
+   "fraccion_dormido": 0.07290794736634723,
+   "repasos_por_evento": 0.9829153913754792,
+   "energia_sueno_por_paso": 0.000343476328720172
+  },
+  {
+   "repasos_por_unidad": 8,
+   "vida": 5245.5,
+   "anticipacion": 0.6190223961134373,
+   "fraccion_dormido": 0.2379511675497255,
+   "repasos_por_evento": 3.7321824908892864,
+   "energia_sueno_por_paso": 0.001230123539584571
+  }
+ ],
+ "elegido": 0.5
+}
