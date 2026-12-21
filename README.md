@@ -3714,8 +3714,9 @@ pena va a una prueba formal preinscrita.
   Con la salida en log-odds (concepto 5), la entrada vigente ya llega a 0.97 y la historia agrega a
   lo sumo 0.7 puntos: en reglas de orden 2, la historia compensaba sobre todo la lentitud de la regla
   de salida.
-- **Hallazgo sobre W2.** Los ciclos de W2 tienen largo fijo 12, así que el próximo símbolo es el de
-  11 pasos atrás, cualquiera sea la tabla: 17 retardos dan 0.991 aunque las reglas cambien, y bajan
+- **Hallazgo sobre los mundos.** Los ciclos de W2 a W4 tienen largo fijo 12
+  (`results/mundo/criterios_necesidad_e5d.json`), así que el próximo símbolo es el de 11 pasos
+  atrás, cualquiera sea la tabla: 17 retardos dan 0.991 aunque las reglas cambien, y bajan
   a 0.755 con largo variable. Una memoria de 12 pasos volvería invisible el cambio de reglas del
   mundo. Toda prueba de historia en el mundo necesita largo de ciclo variable; si no, mide el
   artefacto.
@@ -3874,12 +3875,16 @@ pena va a una prueba formal preinscrita.
   plana hasta 0.01), coherente con evitar la saturación; los de salida en log-odds tienen el óptimo
   adentro (0.1).
 - **Veredicto.** Vale una prueba formal, primera en el orden: es el cambio más chico, una línea de la
-  regla, con el efecto mayor. Predicción a preinscribir: en W2, la mediana de pasos para volver al
-  90 % del acierto previo baja de 2 503 a menos de 1 000, sin acortar la vida.
+  regla, con el efecto mayor. Predicción a preinscribir: la mediana de pasos para volver al 90 % del
+  acierto previo baja de 2 503 a menos de 1 000 en W2
+  ([6.2.9](#629-necesidad-6-período-crítico-y-salida-de-la-etapa-4)) y de 1 112 con reglas nuevas en
+  W4 ([6.10](#610-un-mundo-en-el-que-la-inteligencia-paga-w4-etapa-5-cuarta-prueba)), sin acortar la
+  vida.
 
 **Orden propuesto para las pruebas formales.**
 
-1. Salida en log-odds en el cerebro, en W2: (c), y (b) en los bancos externos.
+1. Salida en log-odds en el cerebro, en W2 y en W4, el mundo de evaluación: (c); y en los bancos
+   externos: (b).
 2. Velocidad por modo con salida en log-odds en los bancos externos de una pasada: (b).
 3. Capa rala fija en el cerebro, con la energía contada: (b) y composición.
 4. Consolidación suave por modo como proyector de la proyección vigente, con el disparo por
