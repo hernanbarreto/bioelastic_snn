@@ -3264,12 +3264,16 @@ del mundo del cerebro.
 condiciones). τ de la proyección: 0.7, calibrado en las semillas piloto 100 a 119; 0.7, 0.8 y 0.95
 empatan en anticipación y 0.7 vive más.
 
-| Condición | Vida media (pasos) | Llegan al horizonte | Anticipación | Tras una estación que vuelve | Tras reglas nuevas | Energía de aprender por paso | Balance por paso |
+| Condición | Vida media (pasos) | Llegan al horizonte | Anticipación | Tras una estación que vuelve | Tras reglas nuevas | Energía de aprender por paso | Balance neto por paso (6.13) |
 |---|---|---|---|---|---|---|---|
-| (pc) default vigente | 10 622 | 4 | 0.640 | 0.708 | 0.474 | 3.9 × 10⁻⁴ | +1.1 × 10⁻⁴ |
-| (hl) con proyección y necesidad, τ 0.7 | 8 555 | 2 | 0.633 | 0.689 | 0.461 | 5.0 × 10⁻⁴ | +0.6 × 10⁻⁴ |
-| (d_pc) reservorio con período crítico y g3 | 5 312 | 0 | 0.466 | — | — | 3.1 × 10⁻⁴ | −1.7 × 10⁻⁴ |
-| (c) sin plasticidad | 4 258 | 0 | 0.251 | — | — | 0 | −8.2 × 10⁻⁴ |
+| (pc) default vigente | 10 622 | 4 | 0.640 | 0.708 | 0.474 | 3.9 × 10⁻⁴ | −4.0 × 10⁻⁴ |
+| (hl) con proyección y necesidad, τ 0.7 | 8 555 | 2 | 0.633 | 0.689 | 0.461 | 5.0 × 10⁻⁴ | −4.8 × 10⁻⁴ |
+| (d_pc) reservorio con período crítico y g3 | 5 312 | 0 | 0.466 | — | — | 3.1 × 10⁻⁴ | −10.6 × 10⁻⁴ |
+| (c) sin plasticidad | 4 258 | 0 | 0.251 | — | — | 0 | −20.7 × 10⁻⁴ |
+
+El balance neto incluye la penalidad de las apuestas erradas, reconstruida de las vidas guardadas
+([6.13](#613-auditoría-del-balance-de-energía)). La columna informada antes la excluía y daba +1.1,
++0.6, −1.7 y −8.2 × 10⁻⁴.
 
 - **La etapa 4 se sostiene en W4.** pc − c da +6 364 pasos (IC [5 598, 7 130], 267 a 5) y
   pc − d_pc da +5 310 (IC [4 514, 6 106], 230 a 42). En W4 la anticipación vale más: el reservorio
@@ -3279,7 +3283,8 @@ empatan en anticipación y 0.7 vive más.
   - Anticipación: −0.008 (IC [−0.021, 0.006]), dentro del margen.
   - Por tipo de cambio: −0.018 [−0.037, 0.002] tras una estación que vuelve y −0.014 [−0.030, 0.003]
     tras reglas nuevas.
-  - Aprender cuesta 28 % más (+1.1 × 10⁻⁴ por paso) y el balance empeora (−0.5 × 10⁻⁴).
+  - Aprender cuesta 28 % más (+1.1 × 10⁻⁴ por paso) y el balance neto empeora (−0.7 × 10⁻⁴, IC
+    [−1.1, −0.3] × 10⁻⁴, [6.13](#613-auditoría-del-balance-de-energía)).
   - Hay 1.75 capturas por vida.
 - **Velocidad de reaprendizaje** (mediana de Kaplan-Meier, todas las vidas):
 
@@ -3402,12 +3407,16 @@ que lo difiere de pc solo en la regla de la salida.
 
 **Resultado en W4** (272 semillas, de la 1426 a la 1697, las mismas en las cuatro condiciones).
 
-| Condición | Vida media (pasos) | Llegan al horizonte | Anticipación | Tras una estación que vuelve | Tras reglas nuevas | Energía de aprender por paso | Balance por paso |
+| Condición | Vida media (pasos) | Llegan al horizonte | Anticipación | Tras una estación que vuelve | Tras reglas nuevas | Energía de aprender por paso | Balance neto por paso (6.13) |
 |---|---|---|---|---|---|---|---|
-| (lo) salida en log-odds | 18 767 | 71 | 0.827 | 0.890 | 0.672 | 3.65 × 10⁻⁴ | +0.84 × 10⁻⁴ |
-| (pc) default anterior, salida de H3c | 11 175 | 9 | 0.640 | 0.693 | 0.467 | 3.88 × 10⁻⁴ | +1.14 × 10⁻⁴ |
-| (d_lo) reservorio con salida en log-odds | 5 172 | 0 | 0.446 | 0.468 | 0.364 | 3.12 × 10⁻⁴ | −2.24 × 10⁻⁴ |
-| (c) sin plasticidad | 4 260 | 0 | 0.253 | 0.254 | 0.251 | 0 | −8.19 × 10⁻⁴ |
+| (lo) salida en log-odds | 18 767 | 71 | 0.827 | 0.890 | 0.672 | 3.65 × 10⁻⁴ | −1.84 × 10⁻⁴ |
+| (pc) default anterior, salida de H3c | 11 175 | 9 | 0.640 | 0.693 | 0.467 | 3.88 × 10⁻⁴ | −3.87 × 10⁻⁴ |
+| (d_lo) reservorio con salida en log-odds | 5 172 | 0 | 0.446 | 0.468 | 0.364 | 3.12 × 10⁻⁴ | −11.68 × 10⁻⁴ |
+| (c) sin plasticidad | 4 260 | 0 | 0.253 | 0.254 | 0.251 | 0 | −20.52 × 10⁻⁴ |
+
+Balance neto con la penalidad de las apuestas erradas, reconstruido de las vidas guardadas
+([6.13](#613-auditoría-del-balance-de-energía)). La columna informada antes la excluía y daba +0.84,
++1.14, −2.24 y −8.19 × 10⁻⁴.
 
 - **Criterio 1, aprendizaje: se cumple.** Anticipación lo − pc +0.187 (IC [0.172, 0.202]), mejor en
   251 de 272 semillas. Sube tanto tras una estación que vuelve (+0.196 [0.178, 0.214]) como tras
@@ -3430,9 +3439,11 @@ que lo difiere de pc solo en la regla de la salida.
 - **Descriptivo.**
   - La energía de aprender por paso baja 2.3 × 10⁻⁵ (IC [1.6, 3.1] × 10⁻⁵), un 6 %. El hambre media
     baja de 0.30 a 0.19 y la compuerta abre la plasticidad con probabilidad media 0.72 contra 0.83.
-  - El balance por paso baja 3.0 × 10⁻⁵ (IC [0.9, 5.2] × 10⁻⁵), más que el margen de 10⁻⁵ de
-    necesidad 4, que no es criterio de esta prueba. Percibir cuesta un 8 % más (494 contra 458 spikes
-    esperados por paso), con más ocultas saturadas.
+  - El balance neto por paso sube 2.0 × 10⁻⁴ (IC [1.6, 2.4] × 10⁻⁴): lo paga la mitad de
+    penalidades por apuestas erradas, 2.7 contra 5.0 × 10⁻⁴ por paso
+    ([6.13](#613-auditoría-del-balance-de-energía)). Percibir cuesta un 8 % más (494 contra 458
+    spikes esperados por paso), con más ocultas saturadas. El balance informado antes, sin la
+    penalidad, bajaba 3.0 × 10⁻⁵, y esa diferencia era toda de percibir.
   - La etapa 4 se sostiene con lo: lo − c +14 507 pasos (IC [13 380, 15 634]), 270 a 2, y
     lo − d_lo +13 595 (IC [12 477, 14 713]), 259 a 13. Con la salida en log-odds, el reservorio
     anticipa 0.381 menos que la red que aprende en todas las capas.
@@ -3484,6 +3495,72 @@ mecánica de la herencia con una semilla en la que la población se reproduce: c
 la semilla 0 se extingue antes de reproducirse, y el test pasó a la semilla 1. En esa configuración
 chica, de la semilla 0 a la 7, los nacimientos son 79 con la salida en log-odds y 71 con la de H3c.
 
+### 6.13 Auditoría del balance de energía
+
+**Problema** (metadato: 2026-12-21). En W4, el balance de energía por paso informado salía positivo
+para condiciones que mueren en la mayoría de las vidas: +1.1 × 10⁻⁴ para el default de 6.10, que
+muere en 268 de 272 vidas, y +0.84 × 10⁻⁴ para lo, que muere en 201 de 272. Una vida que termina sin
+energía no puede tener balance positivo si el balance cuenta todo lo que entra y sale. Código:
+`auditar_balance` de `experiments/exp_necesidad.py`; resultados en
+`results/mundo/necesidad_e5f/auditoria_balance.json`.
+
+**Verificación.** Las cifras de 6.10 y 6.12 coinciden con las vidas guardadas en
+`results/mundo/necesidad_e5d/` y `results/mundo/necesidad_lo/`: +1.10, +0.58, −1.68 y −8.18 × 10⁻⁴,
+y +0.84, +1.14, −2.24 y −8.19 × 10⁻⁴.
+
+**Cómo se calculaba.** En cada vida, (ingreso de las apuestas acertadas − gasto registrado) / pasos
+vividos; la tabla daba la media de esas tasas entre las vidas. El gasto registrado es el que el mundo
+cobra en cada paso: basal, actos, spikes y sinapsis.
+
+**Hipótesis** (vidas de 6.12; por paso):
+
+| Hipótesis | Resultado | Medida |
+|---|---|---|
+| (a) Excluye la penalidad de la apuesta errada o el costo basal | **Es la causa.** El basal está incluido. La penalidad de W4 no: el mundo la descuenta de E directamente, sin pasar por el gasto. Tampoco entraba el daño de las amenazas | Penalidad: 2.7 × 10⁻⁴ en lo y 5.0 × 10⁻⁴ en pc, más que el balance informado. Con ella, el balance pasa a −1.84 y −3.87 × 10⁻⁴. Daño: 0.9 a 1.0 × 10⁻⁵ (pilotos) |
+| (b) Se calcula sobre E recortado al techo E_max, o incluye el subsidio de la crianza | Descartada: se calcula con flujos, no con E, y no incluye la ración de la crianza | El recorte al techo es 0.8 × 10⁻⁵ en lo y 1.0 × 10⁻⁵ en pc (pilotos) |
+| (c) Media de tasas por vida en lugar de tasa global | No invierte el signo. La tasa global pesa más las vidas largas y queda menos negativa | lo, informado: media +0.84, global +1.01 × 10⁻⁴; con la penalidad: media −1.84, global −1.07 × 10⁻⁴ |
+| (d) Una parte viene de la diferencia de spikes de percepción | Explica toda la diferencia lo − pc del balance informado, −3.0 × 10⁻⁵ | Percibir +3.7 × 10⁻⁵, aprender −2.3 × 10⁻⁵, actos +1.8 × 10⁻⁵ e ingreso +0.1 × 10⁻⁵ |
+
+**Corrección.**
+
+- El mundo lleva un libro de energía por agente, `Mundo.flujos`: lo inicial, el subsidio, el
+  ingreso, el gasto pagado, la penalidad, el daño, el recorte al techo, lo que pasa a las crías y lo
+  que se pierde al morir. No cambia la dinámica: las vidas de lo y pc de las semillas 1426 y 1427 se
+  reproducen igual.
+- `tests/test_balance.py` verifica el invariante. En cada paso, el contenido de energía de cada
+  agente, E más los pagos en liquidación, es la suma de sus flujos. Por lo tanto, E_final − E_inicial
+  de una vida es igual a la suma de sus flujos.
+- `balance_por_paso` pasa a ser el neto: (ingreso − gasto − penalidad − daño) / vida, sin el subsidio
+  ni el recorte. El anterior queda como `balance_sin_penalidad_por_paso`. Se informan además el
+  balance total después del destete, con el recorte, y la tasa global.
+
+**Balance auditado en W4** (20 vidas piloto, semillas 100 a 119, con el libro; × 10⁻⁴ por paso):
+
+| Condición | Mueren | Sin penalidad (fórmula anterior) | Neto sin recortar, media por vida | Neto, tasa global | Total después del destete, media por vida | Total después del destete, tasa global |
+|---|---|---|---|---|---|---|
+| (lo) default vigente | 14 de 20 | +0.83 | −1.53 | −0.86 | −1.80 | −0.31 |
+| (pc) salida de H3c | 19 de 20 | +1.55 | −2.71 | −1.91 | −3.37 | −0.65 |
+
+- Las vidas que llegan al horizonte quedan en balance cero después del destete: −0.3 × 10⁻⁵ por
+  paso en las 6 de lo. Las que mueren pierden 2.6 × 10⁻⁴ por paso.
+- En las 272 vidas de 6.12, guardadas sin el libro, la penalidad se reconstruye como apuestas
+  erradas × 0.04. La reconstrucción no ve el daño: en los pilotos queda 0.8 a 0.9 × 10⁻⁵ por encima
+  del libro, con un máximo de 2.8 × 10⁻⁵.
+
+**Qué resultados dependían de la fórmula anterior.**
+
+- **Criterio 2 de la etapa 4** (necesidad 4 a 6, en W2). W2 no tiene penalidad, así que la fórmula
+  omitía solo el daño. Con el neto que da el contenido final de cada vida, pc − c pasa de +7.46 a
+  +7.40 × 10⁻⁴ (IC [7.10, 7.71] × 10⁻⁴) y pc − d_pc de +1.09 a +1.13 × 10⁻⁴ (IC [0.92, 1.33] × 10⁻⁴).
+  El criterio se sostiene.
+- **6.10 y 6.12, en W4.** El balance era descriptivo; las tablas quedan corregidas.
+  - Las diferencias de la etapa 4 crecen: pc − c +16.6 y pc − d_pc +6.5 × 10⁻⁴ en 6.10, y lo − c
+    +18.7 y lo − d_lo +9.8 × 10⁻⁴ en 6.12.
+  - Se invierte una lectura de 6.12: el balance de lo − pc no baja 3.0 × 10⁻⁵, sino que sube
+    2.0 × 10⁻⁴ (IC [1.6, 2.4] × 10⁻⁴).
+  - En 6.10, hl − pc da −0.7 × 10⁻⁴ en lugar de −0.5.
+- **6.9, validación de W3.** W3 no tiene penalidad; la fórmula omitía solo el daño.
+
 ## 7. Registro de resultados negativos
 
 Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de la medición; las
@@ -3491,6 +3568,7 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 
 | Fecha | Componente | Qué se probó | Qué pasó | Causa |
 |---|---|---|---|---|
+| 2026-12-21 | Medición, balance de energía | El balance por paso de W4 informado en 6.10 y 6.12 ([6.13](#613-auditoría-del-balance-de-energía)) | Era positivo para condiciones que mueren en la mayoría de las vidas: +1.1 × 10⁻⁴ en el default de 6.10, que muere en 268 de 272. Con la penalidad de la apuesta errada, −4.0 × 10⁻⁴. En 6.12, la lectura de que lo baja el balance 3.0 × 10⁻⁵ contra pc se invierte: lo sube el balance 2.0 × 10⁻⁴ (IC [1.6, 2.4] × 10⁻⁴). El criterio 2 de la etapa 4, medido en W2, se sostiene | La fórmula, (ingreso − gasto) / vida, se escribió para W2, que no tiene penalidad. W4 agregó un flujo que el mundo descuenta de E sin pasar por el gasto. La fórmula omitía además el daño de las amenazas, 1 × 10⁻⁵ por paso. Corregida con un libro de energía por agente y un test de invariante |
 | 2026-12-21 | Cerebro, salida en log-odds | La salida que pasó al default en W4, medida en los tres bancos externos de la comparación 1 contra h3c, semillas 0 a 9 ([6.12](#612-error-de-salida-en-el-dominio-log-odds-prueba-formal)) | El acierto final no sube en ningún banco: +0.1 (IC [−4.3, 4.4]) en `pmnist_agem`, −13.5 (IC [−17.8, −9.2]) en `pmnist_hlop` y −0.2 en `smnist_mir`. El olvido sube 11.3 y 16.0 puntos en los permutados | Aprende más rápido sin protección, y olvida más. La pérdida de `pmnist_hlop` es de la tasa 0.1 que eligió el desempate de una calibración de 3 tareas: con la tasa 0.03 de h3c, el acierto final empata (−0.3, IC [−1.5, 1.0]). No impidió el paso al default (regla 6 de 2.5) |
 | 2026-12-21 | Etapa 5 | Quinta prueba: W5, memoria de largo plazo (W4 con 6 estaciones-lugar que vuelven tras unos 5 000 pasos), validado antes de medir la proyección, con un ajuste preinscrito (10 estaciones) | W5 no pasa la validación ni con el ajuste. El default vive 5 274 y 4 957 pasos; solo 17 de 60 vidas, y después ninguna, ven volver una estación. La tabla que recuerda no vive más que la que olvida (−734, IC [−3 413, 1 945]; −2 499, IC [−4 644, −354]). Por el límite preinscrito, no se construye otro mundo; la proyección queda como candidata de bancos | Con muchas estaciones-lugar el agente muere aprendiendo estaciones nuevas y buscando la fuente que paga, antes de que vuelva la primera. Las reglas se reaprenden en cientos de pasos, así que olvidarlas cuesta poco. Los ajustes preinscritos alargaban las ausencias, que no era el problema |
 | 2026-12-21 | Etapa 5 | Cuarta prueba: la proyección ortogonal hebbiana con necesidad en W4, un mundo validado en el que la inteligencia paga (dosis y respuesta, y memoria con el control de la tabla), 272 semillas (1154 a 1425) contra el default | No cumple la no inferioridad de la vida: hl − 0.9 pc −1 005 (IC [−1 846, −164]); vive 2 067 pasos menos y anticipa igual (−0.008, IC [−0.021, 0.006]). La etapa 4 se sostiene en W4. No pasa al default. El borrado preinscrito no se aplicó (regla 6 de 2.5): queda como candidata fuera del default | El default ya recuerda las estaciones: cuando una vuelve, cae de 0.71 a 0.66 y se recupera en 315 pasos, contra 1 112 con reglas nuevas. En W4 no hay olvido que proteger, y la proyección agrega 28 % de energía de aprender. El control de validez (una tabla que se reescribe) no representaba el olvido del cerebro |
@@ -3631,6 +3709,23 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
   0.28. Con la salida en log-odds, el default desde 6.12, en W4 la última ventana da 0.104 contra
   0.031 con la salida de H3c, y 6 de 272 vidas superan el umbral
   ([6.12](#612-error-de-salida-en-el-dominio-log-odds-prueba-formal)).
+  - **Diagnóstico** (metadato: 2026-12-21; 20 vidas piloto de W4, semillas 100 a 119, lo contra pc,
+    ventanas de 1 000 pasos después del destete; `diag_saturacion` de `experiments/exp_necesidad.py`,
+    resumen en `results/mundo/necesidad_e5f/ne5f_saturacion_resumen.json`). Sin cambiar la regla.
+  - **Dónde.** La saturación está en la oculta 2, la que recibe el error de la salida: 0.167 de
+    media contra 0.023 en la oculta 1 con lo, y 0.056 contra 0.016 con pc. Con lo, la oculta 2 llega
+    a 0.32 en la última ventana de las vidas que llegan al horizonte.
+  - **Congeladas o vivas.** El 91 % de las ocultas saturadas con lo, y el 93 % con pc, no cambia de
+    estado (h > 0.5 o h ≤ 0.5) en los 1 000 pasos. El 9 % y el 7 % conmuta con la entrada. Unas 4 de
+    cada 5 saturadas están apagadas (media < 0.01); entre las no saturadas, el 80 % conmuta.
+  - **Señal que baja.** La norma RMS de la señal que llega al apical de la oculta 2, Y d, en los
+    eventos de aprendizaje, es 0.058 con lo y 0.036 con pc, 1.6 veces más. A la oculta 1 llegan 0.017
+    y 0.014. En la crianza, 0.099 y 0.061. El error de salida en log-odds, t − e, no tiene el factor
+    gain e (1 − e) ≤ 1 que achica el de H3c. La ráfaga no recorta: p queda dentro de [0, 1] en todos los
+    eventos.
+  - **Lectura.** Las saturadas son, casi todas, ocultas de la capa 2 que quedaron apagadas y no
+    responden a la entrada: capacidad perdida, no codificación binaria. Con la salida en log-odds
+    son 2.6 veces más, 3 veces en la oculta 2, que recibe una señal 1.6 veces más grande.
 - **Salida en log-odds, en el default** ([6.12](#612-error-de-salida-en-el-dominio-log-odds-prueba-formal)).
   Cumplió los cuatro criterios preinscritos en W4. Queda abierto su costo: más olvido en los bancos,
   que W4 no mide.
@@ -4416,11 +4511,12 @@ python -m pytest -q nucleo bench/lenguaje       # equivalencia del núcleo Rust 
 reanudable por semilla; los criterios de cada prueba están en `results/mundo/`.
 
 ```bash
-python experiments/exp_necesidad.py vida g2 100             # una vida del cerebro por defecto
+NECESIDAD=lo python experiments/exp_necesidad.py vida lo 100  # una vida del cerebro por defecto en W4
 python experiments/exp_necesidad.py correr a,b,c,d 33-65    # las vidas que falten (necesidad 3)
 python experiments/exp_necesidad.py resumen 33-65           # tabla por condición
 python experiments/exp_necesidad.py veredicto               # aplica los criterios preinscritos
 NECESIDAD=2t python experiments/exp_necesidad.py veredicto  # necesidad 2t
+NECESIDAD=e5f python experiments/exp_necesidad.py auditar_balance  # auditoría del balance (6.13)
 python experiments/exp_conjunciones.py veredicto            # banco, ronda 1
 python experiments/exp_conjunciones.py ronda2 veredicto     # ronda 2
 python experiments/exp_conjunciones.py ronda3 veredicto     # ronda 3: elección del sustrato
@@ -4432,7 +4528,7 @@ python experiments/exp_externo.py resumen                   # tablas y diferenci
 
 ```python
 from bioelastic.mundo import Agente
-agente = Agente(semilla=0)                    # CerebroTasas con la compuerta g2 (4.1)
+agente = Agente(semilla=0)                    # CerebroTasas por defecto (4.1): período crítico, g3, log-odds
 techo = Agente(semilla=0, aprendiz="minimo")  # aprendiz mínimo con la tabla de pares
 ```
 
