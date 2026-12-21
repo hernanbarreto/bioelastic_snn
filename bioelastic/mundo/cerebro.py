@@ -45,13 +45,6 @@ salida de la etapa 4 contra aprender siempre: la misma vida y la misma anticipac
 de energía de aprender. g2 y g3 sin período crítico anticiparon peor (necesidad 4 y 5). Es el
 cerebro por defecto del agente.
 
-Proyección ortogonal hebbiana (etapa 5, segunda prueba; proyeccion.py): con proyeccion = tau > 0, cada
-capa plástica tiene un circuito lateral que aprende con la regla hebbiana generalizada el subespacio de
-su entrada; la plasticidad usa la traza presináptica proyectada fuera del subespacio consolidado. La
-captura (consolidar las neuronas laterales nuevas hasta la fracción tau de la energía) la disparan la
-transición de g3 a «aprender» y la novedad sensorial. Los spikes laterales y las sinapsis laterales
-que cambian se cobran.
-
 Energía (la cobra el mundo): spikes esperados con el conteo de net.spikes() en spikes, 10 e eventos
 por unidad oculta o de salida y presentación (0.5 eventos por ms en 20 ms) y 3 pb spikes extra por
 evento (25 e con pb 0.5), en percibir y en aprender; y cada sinapsis cambiada (red y lecturas).
@@ -60,7 +53,6 @@ from __future__ import annotations
 
 import numpy as np
 
-from ..dendritas.proyeccion import ProyeccionHebbiana
 from ..dendritas.rate import RateNet
 from .aprendiz import AprendizTresFactores, _Plastica
 
@@ -98,7 +90,7 @@ class CerebroTasas(AprendizTresFactores):
                  escala_rasgos: float = 1.0, p_azar: float = 0.0, tau: float = 1000.0,
                  kappa: float = 0.5, tau_balance: float = 100.0, tau_error: float = 100.0,
                  sentidos=None, eps_pred: float = 0.05, theta: float = 0.7, delta: float = 0.05,
-                 tau_lento: float = 1000.0, periodo_critico: int = 4000, proyeccion: float = 0.0):
+                 tau_lento: float = 1000.0, periodo_critico: int = 4000):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -127,10 +119,6 @@ class CerebroTasas(AprendizTresFactores):
         self.k_spk = self.SPK_POR_UNIDAD * (1 + 3 * self.red.pb)
         L = self.red.L
         self.capas = {"completa": list(range(1, L + 1)), "reservorio": [L], "congelada": []}[plasticidad]
-        # etapa 5, segunda prueba: proyección ortogonal hebbiana (proyeccion.py) con tau = proyeccion > 0;
-        # la captura la disparan la transición de g3 a «aprender» y la novedad sensorial
-        self.ph = (ProyeccionHebbiana(self.red.sizes, self.capas, proyeccion, semilla)
-                   if proyeccion > 0 and self.capas else None)
         nf = n_entrada + int(sum(ocultas))
         self.nf = nf
         self.W_a = _Plastica(np.zeros((n_acciones, nf)))
@@ -151,7 +139,7 @@ class CerebroTasas(AprendizTresFactores):
         self._T = np.eye(4, dtype=np.float32)
         self.cuenta = dict(spk_percibir=0.0, spk_aprender=0.0, syn_red=0.0, syn_lectura=0.0,
                            eventos=0, necesidad=0.0, compuerta=0.0, pasos=0, validos=0,
-                           modo_aprender=0, capturas=0, syn_lateral=0.0, spk_lateral=0.0)
+                           modo_aprender=0)
 
     # ------------------------------------------------------------------ compuerta
     def _hambre(self, E: float) -> float:
@@ -190,21 +178,11 @@ class CerebroTasas(AprendizTresFactores):
             self.error += self.a_err * (err - self.error)
             self.error_lento += self.a_lento * (err - self.error_lento)
             dif = self.error - self.error_lento
-            antes = self.aprendiendo
             if self.aprendiendo:
                 self.aprendiendo = not (self.error < self.theta and abs(dif) < self.delta)
             else:
                 self.aprendiendo = self.error > self.theta + self.delta or dif > self.delta
             c["modo_aprender"] += int(self.aprendiendo)
-            if self.ph is not None:
-                ph = self.ph
-                rho = float(ph.novedad(ph.aumentar(self._x_prev[None]))[0])
-                if ph.paso((not antes) and self.aprendiendo, rho):
-                    # la captura fija las sinapsis de las neuronas laterales consolidadas
-                    n = ph.capturar() * (self.red.sizes[0] + 1)
-                    c["capturas"] += 1
-                    c["syn_lateral"] += n
-                    self._syn += n
         if not self.capas or not valido or self._x_prev is None:
             return
         c["validos"] += 1
@@ -219,35 +197,14 @@ class CerebroTasas(AprendizTresFactores):
         c["spk_aprender"] += s
         c["eventos"] += 1
         d = red.deltas(e, self._T[int(simbolo)])
-        ph = self.ph
         for l in self.capas:
-            if ph is None or not len(ph.circ[l].M):
-                dW = (red.eta * np.outer(d[l], e[l - 1])).astype(red.W[l].dtype)
-                db = (red.eta * d[l]).astype(red.b[l].dtype)
-                Xa = Xh = MX = None
-            else:
-                Xa = ph.aumentar(e[l - 1][None])
-                Xh, MX = ph.circ[l].proyectar(Xa)
-                u = (red.eta * np.outer(d[l], Xh[0])).astype(red.W[l].dtype)
-                dW, db = u[:, :-1], u[:, -1]
+            dW = (red.eta * np.outer(d[l], e[l - 1])).astype(red.W[l].dtype)
             m = np.abs(dW) >= self.resolucion
             n = int(m.sum())
             red.W[l] += dW * m
-            red.b[l] += db
+            red.b[l] += (red.eta * d[l]).astype(red.b[l].dtype)
             self._syn += n
             c["syn_red"] += n
-            if ph is not None:
-                ci = ph.circ[l]
-                if Xa is None:
-                    Xa = Xh = ph.aumentar(e[l - 1][None])
-                s0, h0 = ci.spk_laterales, ci.syn_hebb
-                ci.observar(Xa, Xh, MX)
-                s1 = int(round(ci.spk_laterales - s0))
-                self._spk += s1
-                c["spk_aprender"] += s1
-                c["spk_lateral"] += s1
-                self._syn += ci.syn_hebb - h0
-                c["syn_lateral"] += ci.syn_hebb - h0
 
     # ------------------------------------------------------------------ interfaz
     def _spikes(self, e) -> int:
