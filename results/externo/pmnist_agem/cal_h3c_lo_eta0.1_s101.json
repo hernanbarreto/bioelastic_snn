@@ -1,0 +1,64 @@
+{
+ "banco": "pmnist_agem",
+ "aprendiz": "h3c_lo",
+ "hp": {
+  "eta": 0.1
+ },
+ "semilla": 101,
+ "fase": "cal",
+ "n_tareas": 3,
+ "acc": [
+  [
+   0.9459,
+   NaN,
+   NaN
+  ],
+  [
+   0.8874,
+   0.9454,
+   NaN
+  ],
+  [
+   0.82,
+   0.8514,
+   0.9281
+  ]
+ ],
+ "A": 0.8664999999999999,
+ "F": 0.10994999999999999,
+ "BWT": -0.10994999999999999,
+ "A_diag": 0.9398,
+ "en_linea": 0.8969777777777778,
+ "en_linea_por_tarea": [
+  0.8971,
+  0.9011,
+  0.8928
+ ],
+ "muestras_por_tarea": [
+  15000,
+  13000,
+  18000
+ ],
+ "muestras_media": 15333.333333333334,
+ "tareas_que_llegan": 3,
+ "lca_Z": [
+  0.0821,
+  0.1023,
+  0.1341,
+  0.1489,
+  0.1516,
+  0.1414,
+  0.1556,
+  0.1582,
+  0.1831,
+  0.1612,
+  0.1799
+ ],
+ "LCA10": 0.1452939393939394,
+ "spikes_por_inferencia": 4478.257083892822,
+ "capturas_acumuladas_por_tarea": null,
+ "sorpresas_error": null,
+ "laterales": null,
+ "spikes_laterales_por_muestra": null,
+ "cpu_s": 12.520501515000007
+}

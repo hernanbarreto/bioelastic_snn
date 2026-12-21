@@ -45,7 +45,7 @@
   "theta": 0.7,
   "delta": 0.05,
   "tau_lento": 1000.0,
-  "eta_logodds": null
+  "eta_logodds": 0.1
  },
  "diseno_nota": "el diseño de W4 de criterios_necesidad_e5d.json sin cambios; eta_logodds se fija en la calibración en las semillas piloto 100 a 119 antes de medir",
  "principal": "lo",
@@ -86,7 +86,8 @@
    119
   ],
   "regla": "mayor anticipación media; empate dentro de 0.005, mayor vida media (la regla de la calibración de tau en criterios_necesidad_e5d.json)",
-  "regla_del_borde": "si la elegida es un extremo de lo probado, se prueba el valor siguiente hacia afuera (/3 o x3), hasta dos pasos por lado"
+  "regla_del_borde": "si la elegida es un extremo de lo probado, se prueba el valor siguiente hacia afuera (/3 o x3), hasta dos pasos por lado",
+  "resultado": "semillas 100 a 119: anticipación 0.635 (0.03), 0.857 (0.1) y 0.757 (0.3); vida media 8 035, 21 598 y 12 088. Elegida 0.1, en el interior de la grilla: la misma tasa del default, así que lo difiere de pc solo en la regla de la salida"
  },
  "semillas_medicion": [
   1426,
