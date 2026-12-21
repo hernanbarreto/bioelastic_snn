@@ -45,8 +45,10 @@ de salida de la etapa 4 contra aprender siempre: la misma vida y la misma antici
 de energía de aprender. g2 y g3 sin período crítico anticiparon peor (necesidad 4 y 5). Desde la
 prueba formal de 6.12, la salida aprende en el dominio log-odds (salida="logodds"): en W4, con 272
 semillas nuevas, anticipa 0.187 más, vuelve a anticipar tras reglas nuevas en 609 pasos contra
-1 061 y vive 7 592 pasos más que la misma red con la salida de H3c. Es el cerebro por defecto del
-agente.
+1 061 y vive 7 592 pasos más que la misma red con la salida de H3c. Desde la prueba formal de 6.14, la
+plasticidad usa la velocidad propia por modo (modos=0.3) con la tasa 0.3: en W4, con 272 semillas
+nuevas, anticipa 0.952 contra 0.830 y vive 9 986 pasos más que el default anterior (salida en log-odds
+con la tasa 0.1, sin modos). Es el cerebro por defecto del agente.
 
 Proyección ortogonal hebbiana (etapa 5, segunda prueba; proyeccion.py): con proyeccion = tau > 0, cada
 capa plástica tiene un circuito lateral que aprende con la regla hebbiana generalizada el subespacio de
@@ -120,12 +122,12 @@ class CerebroTasas(AprendizTresFactores):
 
     def __init__(self, n_entrada: int, n_acciones: int, genoma, rng: np.random.Generator,
                  plasticidad: str = "completa", compuerta: str = "alostatica_informacion", ocultas=(32, 32),
-                 eta: float = 0.1, amp: float = 0.125, resolucion: float = 1e-6, semilla: int = 0,
+                 eta: float = 0.3, amp: float = 0.125, resolucion: float = 1e-6, semilla: int = 0,
                  escala_rasgos: float = 1.0, p_azar: float = 0.0, tau: float = 1000.0,
                  kappa: float = 0.5, tau_balance: float = 100.0, tau_error: float = 100.0,
                  sentidos=None, eps_pred: float = 0.05, theta: float = 0.7, delta: float = 0.05,
                  tau_lento: float = 1000.0, periodo_critico: int = 4000, proyeccion: float = 0.0,
-                 salida: str = "logodds", modos: float = 0.0):
+                 salida: str = "logodds", modos: float = 0.3):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:

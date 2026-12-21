@@ -30,7 +30,7 @@ def test_sorpresa_es_el_detector_de_g3_del_cerebro():
     rng = np.random.default_rng(4)
     err = np.concatenate([rng.uniform(0.6, 0.9, 300), rng.uniform(0.1, 0.3, 3000),
                           rng.uniform(0.7, 0.95, 400), rng.uniform(0.1, 0.4, 3000)])
-    c = CerebroTasas(20, 6, G, np.random.default_rng(0), ocultas=(8, 8), semilla=3, periodo_critico=0,
+    c = CerebroTasas(20, 6, G, np.random.default_rng(0), ocultas=(8, 8), semilla=3, periodo_critico=0, modos=0.0,
                      compuerta="siempre")
     s = Sorpresa(4)
     x = np.zeros(20)
@@ -128,7 +128,7 @@ def test_banco_lote1_es_el_cerebro_con_proyeccion():
     n, cambio = 6000, 4000
     X_, Y_ = _flujo_con_cambio(n, cambio)
     c = CerebroTasas(17, 7, G, np.random.default_rng(1), eta=0.1, semilla=20_000, resolucion=0.0,
-                     compuerta="siempre", periodo_critico=0, proyeccion=0.95, salida="h3c")
+                     compuerta="siempre", periodo_critico=0, proyeccion=0.95, salida="h3c", modos=0.0)
     r = X.RedTasas([17, 32, 32, 4], "h3c", 0.1, 20_000, hlop_tau=0.95)
     for t in range(n):
         if t:
@@ -291,3 +291,42 @@ def test_w5_estaciones_lugar_ciclicas_y_tabla_que_olvida():
     n["c"] = 1
     cu.paso(0, 1, 1)                                        # se borró; solo aprende lo que acaba de ver
     assert cu.T[0, 1, 1, 0] < 1 and np.count_nonzero(cu.T != 0.25) <= 4
+
+
+def test_sexta_prueba_lo_hlopn_es_h3c_lo_sin_captura_y_sus_criterios_son_los_preinscritos():
+    """h3c_lo_hlopn: la salida en log-odds con la proyección con necesidad; antes de la primera
+    captura es h3c_lo bit a bit. La grilla, el borde y los cambios de tarea son los preinscritos."""
+    Xs, ys = _datos(n=60)
+    a = X.construir("h3c_lo", [20, 8, 6, 4], {"eta": 0.1}, 3)
+    m = X.construir("h3c_lo_hlopn", [20, 8, 6, 4], {"eta": 0.1, "tau": 0.9}, 3)
+    assert m.regla_salida == "logodds" and m.ph is not None
+    for i in range(0, 60, 5):
+        a.train_batch(Xs[i:i + 5], ys[i:i + 5])
+        m.train_batch(Xs[i:i + 5], ys[i:i + 5])
+    assert m.ph.capturas == 0
+    for l in (1, 2, 3):
+        assert np.array_equal(a.W[l], m.W[l]) and np.array_equal(a.b[l], m.b[l])
+    crit = json.loads(X.CRITERIOS_LOHL.read_text())
+    assert crit["calibracion"]["grilla"] == X.GRILLA_LOHL
+    assert {k: crit["calibracion"]["borde"][k] for k in ("eta", "tau")} == X.BORDE_LOHL
+    assert crit["chequeo_del_disparador"]["referencia"] == X.CAMBIOS_LOHL
+    assert crit["semillas_piloto"] == list(X.SEMILLAS_PILOTO)
+    assert crit["semillas_medicion"] == list(X.SEMILLAS_MEDICION)
+    for banco, n in X.CAMBIOS_LOHL.items():
+        a0, a1 = X.BANCOS[banco]["med"]
+        assert a1 - a0 - 1 == n
+
+
+def test_seleccion_de_la_sexta_prueba(monkeypatch, tmp_path):
+    """Mayor A; empate dentro de 0.005, menor tau; si sigue, mayor acierto en línea."""
+    datos = {(0.01, 0.7): (0.800, 0.70), (0.03, 0.7): (0.803, 0.75), (0.1, 0.8): (0.806, 0.80),
+             (0.03, 0.9): (0.790, 0.90)}
+
+    def hecho(banco, nom):
+        for (e, t), (A, el) in datos.items():
+            if nom.startswith(f"cal6_h3c_lo_hlopn_{X._hpstr({'eta': e, 'tau': t})}_s"):
+                return {"A": A, "en_linea": el, "capturas_acumuladas_por_tarea": [0, 9]}
+        return None
+    monkeypatch.setattr(X, "_hecho", hecho)
+    e = X.elegir_lohl("pmnist_hlop", [{"eta": a, "tau": b} for a, b in datos])
+    assert e["hp"] == {"eta": 0.03, "tau": 0.7}

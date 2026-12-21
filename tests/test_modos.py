@@ -84,8 +84,10 @@ def test_redtasas_h3c_lo_vm():
     for _ in range(20):
         red.train_batch(rng.random((10, 12)).astype(np.float32), rng.integers(0, 4, 10))
     assert all(not np.allclose(a, b) for a, b in zip(W0, red.W[1:]))
-    with pytest.raises(ValueError):
-        XE.construir("h3c_lo_hlopn", [12, 6, 4], {"eta": 0.1, "tau": 0.7}, 0)   # quitado (enmienda 1)
+    # la combinación con la proyección salió de esta prueba (enmienda 1) y es la séptima prueba de la
+    # etapa 5 (criterios_etapa5_lo_hlopn.json): salida en log-odds y proyección, sin velocidad por modo
+    otra = XE.construir("h3c_lo_hlopn", [12, 6, 4], {"eta": 0.1, "tau": 0.7}, 0)
+    assert otra.regla_salida == "logodds" and otra.ph is not None and otra.vm is None
 
 
 def test_regla_de_eleccion_de_la_tasa():

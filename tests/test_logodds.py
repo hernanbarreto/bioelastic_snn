@@ -68,10 +68,14 @@ def test_cerebro_por_defecto_y_salida_invalida():
     G = Genoma.defecto().valores()
     c = CerebroTasas(20, 6, G, np.random.default_rng(0), ocultas=(8, 8), semilla=3)
     assert c.red.salida == "logodds"
-    assert Agente(semilla=1, K=3).red.red.salida == "logodds"
+    # desde la prueba formal de 6.14, también la velocidad por modo con la tasa 0.3
+    assert c.vm is not None and c.vm.eps == 0.3 and c.red.eta == pytest.approx(0.3)
+    ag = Agente(semilla=1, K=3).red
+    assert ag.red.salida == "logodds" and ag.vm is not None
     crit = json.loads(CRIT.read_text())
     f = X.fabrica("pc", 1, dict(crit["diseno"], eta_logodds=0.1), 3)
-    assert f(20, 6, G, np.random.default_rng(0)).red.salida == "h3c"
+    c_pc = f(20, 6, G, np.random.default_rng(0))
+    assert c_pc.red.salida == "h3c" and c_pc.vm is None
     with pytest.raises(ValueError):
         CerebroTasas(20, 6, G, np.random.default_rng(0), ocultas=(8, 8), semilla=3, salida="otra")
 
