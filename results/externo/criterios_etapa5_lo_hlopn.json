@@ -1,0 +1,97 @@
+{
+ "experimento": "etapa 5, sexta prueba: proyección ortogonal hebbiana con necesidad y salida en log-odds (h3c_lo_hlopn) en los bancos externos",
+ "fecha_preinscripcion": "2026-12-21",
+ "hipotesis": "HLOP con necesidad (h3c_hlopn) casi resolvió el olvido en pmnist_hlop (BWT -4.1) pero aprende lento en una pasada; la salida en log-odds (h3c_lo) aprende rápido pero olvida más. Juntas deberían subir el acierto final A en los dos permutados más que cada pieza sola",
+ "mecanismo": {
+  "nombre": "h3c_lo_hlopn",
+  "definicion": "RedTasas(sizes, 'h3c', eta, seed, hlop_tau=tau, salida='logodds'): la salida aprende con d = t - e (README 3.9); las ocultas con H3c y la proyección ortogonal hebbiana con necesidad (bioelastic/dendritas/proyeccion.py): las neuronas laterales nuevas aprenden y disparan solo en el modo «consolidado» del detector de g3; la captura la disparan el error inesperado y la novedad sensorial, sin aviso de tarea",
+  "sin_cambios": "el detector (theta 0.7, delta 0.05, tau 100 y 1 000 muestras) y la novedad sensorial (delta 0.05) de la tercera prueba"
+ },
+ "bancos": [
+  "pmnist_agem",
+  "pmnist_hlop"
+ ],
+ "semillas_piloto": [
+  100,
+  101
+ ],
+ "semillas_medicion": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "calibracion": {
+  "secuencia": "la secuencia completa de tareas de medición (17 en pmnist_agem, 10 en pmnist_hlop), nunca las 3 de calibración",
+  "grilla": {
+   "eta": [
+    0.01,
+    0.03,
+    0.1
+   ],
+   "tau": [
+    0.7,
+    0.8,
+    0.9,
+    0.95
+   ]
+  },
+  "borde": {
+   "eta": [
+    0.003,
+    0.3
+   ],
+   "tau": [
+    0.6,
+    0.98
+   ],
+   "regla": "un paso por lado y por dimensión: si el eta elegido es 0.01 o 0.1, se prueba 0.003 o 0.3 con el tau elegido; si el tau elegido es 0.70 o 0.95, se prueba 0.60 o 0.98 con el eta elegido; se vuelve a elegir después de cada extensión, primero eta y después tau"
+  },
+  "seleccion": "mayor A final medio de las dos semillas piloto; si empatan dentro de 0.005, el menor tau; si siguen empatados, el mayor acierto en línea medio"
+ },
+ "chequeo_del_disparador": {
+  "cuando": "en las semillas piloto, con la configuración elegida, antes de medir",
+  "referencia": {
+   "pmnist_agem": 16,
+   "pmnist_hlop": 9
+  },
+  "regla": "las capturas por corrida deben quedar cerca de los cambios reales de tarea; falla si alguna corrida piloto de la configuración elegida da 0 capturas o más del doble de los cambios (más de 32 o más de 18)",
+  "si_falla": "se registra la falla en hiperparametros_etapa5_lo_hlopn.json antes de medir y se mide igual; theta y delta no se retocan"
+ },
+ "medicion": {
+  "semillas": "0 a 9 en los dos permutados",
+  "pareadas_con": {
+   "h3c": "med_h3c (comparación 1)",
+   "h3c_hlopn": "med_h3c_hlopn (tercera prueba)",
+   "h3c_lo": "con la tasa 0.03: med_h3c_lo en pmnist_agem (tasa 0.03) y dx_h3c_lo_eta0.03 en pmnist_hlop"
+  },
+  "control_descriptivo": "smnist_mir, semillas 0 a 9, sin calibrar: eta 0.1 (la de h3c_lo) y tau 0.70 (la de h3c_hlopn), pareada con h3c y h3c_lo"
+ },
+ "criterios": {
+  "1_supera_a_h3c_hlopn": "en cada permutado, IC 95 % t pareado de A (h3c_lo_hlopn - h3c_hlopn) con límite inferior > 0 y gana en al menos 8 de 10 semillas",
+  "2_supera_a_h3c_lo": "en cada permutado, IC 95 % pareado de A (h3c_lo_hlopn - h3c_lo) con límite inferior > 0, gana en 10 de 10 semillas, y menor olvido: IC 95 % pareado de F con límite superior < 0",
+  "3_control_de_dano": "en cada permutado, el acierto en línea de la primera tarea no cae más de 2 puntos contra h3c_lo: límite inferior del IC 95 % de la diferencia pareada > -2 puntos",
+  "regla": "se exigen los tres en los dos permutados"
+ },
+ "descriptivo": [
+  "A justo después de aprender (A_diag)",
+  "acierto en línea",
+  "muestras hasta 0.9",
+  "capturas contra cambios",
+  "neuronas laterales consolidadas y nuevas",
+  "spikes laterales por muestra aprendida y spikes por inferencia de la red",
+  "CPU por corrida",
+  "distancia a EWC y SI locales y a HLOP y A-GEM publicados"
+ ],
+ "decision": {
+  "gana": "h3c_lo_hlopn reemplaza a h3c_hlopn como candidata de bancos. Su prueba en el mundo se decide después, con el límite de 6.11: no se construyen más mundos para la proyección",
+  "no_gana": "no se ajusta nada a mano sobre las semillas 0 a 9. Se registra en la sección 7, se diagnostican la energía residual (fracción de la entrada fuera del subespacio consolidado) y la saturación, y se propone la hipótesis siguiente: escalar el error que baja, o el proyector suave de tipo OWM de 8.5"
+ },
+ "codigo": "experiments/exp_externo.py (aprendiz h3c_lo_hlopn; calibrar_lohl, fijar_lohl, medir_lohl, resumen_lohl); tests en tests/test_proyeccion.py"
+}
