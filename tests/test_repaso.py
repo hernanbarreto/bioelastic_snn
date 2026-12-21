@@ -179,3 +179,14 @@ def test_diagnostico_con_salida_en_logodds_usa_el_sueno_y_la_salida_del_default(
     assert r.regla_salida == "logodds" and r.sueno is not None
     s = X.construir("h3c_sueno", [20, 8, 6, 4], {"eta": 0.1, "k": 2, "umbral": 5, "repasos_por_unidad": 4}, 3)
     assert s.regla_salida == "h3c"
+
+
+def test_criterios_del_sueno_con_logodds_son_los_preinscritos():
+    crit = json.loads((RAIZ / "results" / "externo" / "criterios_etapa5_sueno_2.json").read_text())
+    assert crit["semillas"]["smnist_mir"] == [10, 29]
+    assert crit["semillas"]["pmnist_agem"] == [0, 9] and crit["semillas"]["pmnist_hlop"] == [0, 9]
+    assert crit["criterio_principal"]["banco"] == "smnist_mir"
+    assert crit["no_inferioridad"]["margen_puntos"] == 2
+    # la única diferencia con el sueño de la sexta prueba es la regla de la salida
+    for banco in ("smnist_mir", "pmnist_agem", "pmnist_hlop"):
+        assert X.hp_medicion_sueno(banco, "h3c_lo_sueno") == X.hp_medicion_sueno(banco, "h3c_sueno")

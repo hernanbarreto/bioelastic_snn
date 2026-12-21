@@ -1,0 +1,33 @@
+{
+ "experimento": "etapa 5, séptima prueba, parte 1: el sueño con repaso generativo con la salida en log-odds del default (h3c_lo_sueno) contra el sueño con la salida de H3c (h3c_sueno), en los tres bancos",
+ "fecha_preinscripcion": "2026-12-21",
+ "commit_base": "fb5d717",
+ "antecedente": "sexta prueba (criterios_etapa5_sueno_1.json, README 6.13): h3c_sueno gana en los tres bancos. Diagnóstico posterior, no preinscrito, en smnist_mir con las semillas 0 a 9: h3c_lo_sueno 79.0 % contra 75.0 % de h3c_sueno, +4.1 (IC [-3.2, 11.4]); la última tarea pasa de 23.1 a 92.8 % y el olvido sube de 0.08 a 0.20. Desde README 6.12 el default aprende la salida con d = t - e",
+ "mecanismo": {
+  "h3c_lo_sueno": "RedTasas(salida='logodds', sueno=...): el mismo hipocampo, la misma presión y la misma prioridad de la sexta prueba; la salida aprende con d = t - e",
+  "control": "h3c_sueno, la sexta prueba sin cambios"
+ },
+ "hiperparametros": {
+  "regla": "fijos, sin recalibrar: los de hiperparametros_etapa5_sueno_1.json (k 12, prioridad por debilidad, umbral 30, 16 repasos por unidad de presión) y la tasa de h3c en cada banco (0.1 en smnist_mir, 0.03 en los permutados). La única diferencia entre los dos aprendices es la regla de la salida",
+  "nota_pmnist_hlop": "la tasa de h3c_lo elegida en la calibración de 6.12 para pmnist_hlop (0.1) salió de un desempate de 3 tareas; con 0.03 el acierto final empata con h3c (diagnóstico de 6.12). Se usa 0.03, la del sueño con H3c"
+ },
+ "semillas": {
+  "smnist_mir": [10, 29],
+  "pmnist_agem": [0, 9],
+  "pmnist_hlop": [0, 9]
+ },
+ "semillas_nota": "en smnist_mir las semillas 0 a 9 ya se vieron en el diagnóstico posterior de 6.13, así que el criterio usa 20 semillas nuevas, de la 10 a la 29, con los dos aprendices medidos en ellas; las semillas 0 a 9 se informan como descriptivas. En los permutados, h3c_lo_sueno no se midió nunca y se usan las semillas 0 a 9, pareadas con h3c_sueno de la sexta prueba",
+ "criterio_principal": {
+  "banco": "smnist_mir",
+  "regla": "la diferencia pareada de acierto final A (h3c_lo_sueno - h3c_sueno) tiene IC 95 % con límite inferior > 0"
+ },
+ "no_inferioridad": {
+  "bancos": ["pmnist_agem", "pmnist_hlop"],
+  "margen_puntos": 2,
+  "regla": "límite inferior del IC 95 % de la diferencia pareada de A (h3c_lo_sueno - h3c_sueno) mayor que -2 puntos en los dos permutados"
+ },
+ "se_informa": "por separado el olvido F y BWT, el acierto final en la última tarea, el acierto justo después de aprender, el acierto en línea, los repasos por muestra y la CPU",
+ "decision": "si se cumplen el criterio principal y la no inferioridad en los dos permutados, el sueño con la salida en log-odds pasa a ser la versión candidata del sueño. Si no, la versión candidata sigue siendo la de la salida de H3c y el resultado se registra en la sección 7",
+ "presupuesto_cpu_h": 5,
+ "procesos": "1, con nice 10, solo con la carga de la máquina por debajo de 2"
+}

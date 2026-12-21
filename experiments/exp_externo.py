@@ -1178,8 +1178,9 @@ def hp_medicion_sueno(banco, aprendiz):
     if aprendiz == "h3c_er":
         hp = {k: v for k, v in hp.items() if k not in ("k", "prioridad")}
         hp["por_clase"] = 50
-    if aprendiz == "h3c_lo_sueno":
-        hp["eta"] = json.loads(HIPER_LO.read_text())[banco]["hp"]["eta"]
+    # h3c_lo_sueno: la misma tasa que el sueño con la salida de H3c (la de h3c en cada banco), para
+    # que la única diferencia sea la regla de la salida (criterios_etapa5_sueno_2.json). En smnist_mir
+    # coincide con la de h3c_lo (0.1).
     return hp
 
 
@@ -1271,6 +1272,56 @@ def resumen_sueno():
     return out
 
 
+# ---------------------------------------------------------------------------- sueño con salida en log-odds
+CRITERIOS_SUENO2 = SALIDA / "criterios_etapa5_sueno_2.json"
+
+
+def resumen_sueno2():
+    """El sueño con la salida en log-odds (h3c_lo_sueno) contra el sueño con la salida de H3c
+    (h3c_sueno), pareados por semilla, con las reglas de criterios_etapa5_sueno_2.json."""
+    crit = json.loads(CRITERIOS_SUENO2.read_text())
+    out = {}
+    for banco, sem in crit["semillas"].items():
+        sem = list(range(sem[0], sem[1] + 1))
+        L = {a: [_hecho(banco, f"med_{a}_s{x}") for x in sem] for a in ("h3c_lo_sueno", "h3c_sueno")}
+        if any(r is None for R in L.values() for r in R):
+            continue
+        lo, su = L["h3c_lo_sueno"], L["h3c_sueno"]
+        fila = {}
+        for a, R in L.items():
+            fila[a] = {m: float(np.mean([r[m] for r in R])) for m in ("A", "F", "BWT", "A_diag", "en_linea")}
+            fila[a]["ultima_tarea"] = float(np.mean([r["acc"][-1][-1] for r in R]))
+            fila[a]["acc_final_por_tarea"] = np.round(np.mean([r["acc"][-1] for r in R], 0), 4).tolist()
+            fila[a]["repasos_por_muestra"] = float(np.mean([r["sueno"]["repasos_por_muestra"] for r in R]))
+            fila[a]["cpu_s"] = float(np.mean([r["cpu_s"] for r in R]))
+            fila[a]["A_ic95"] = _ic([r["A"] for r in R])
+        d = {"semillas": [sem[0], sem[-1]], "tabla": fila,
+             "lo_menos_h3c": {m: _pareada(lo, su, m) for m in ("A", "F", "A_diag", "en_linea")}}
+        u = [x["acc"][-1][-1] - y["acc"][-1][-1] for x, y in zip(lo, su)]
+        d["lo_menos_h3c"]["ultima_tarea"] = {"media": float(np.mean(u)), "ic95": _ic(u)}
+        p = d["lo_menos_h3c"]["A"]
+        if banco == crit["criterio_principal"]["banco"]:
+            d["criterio_principal"] = bool(p["ic95"][0] > 0)
+        if banco in crit["no_inferioridad"]["bancos"]:
+            d["no_inferior"] = bool(p["ic95"][0] > -crit["no_inferioridad"]["margen_puntos"] / 100.0)
+        out[banco] = d
+    b0 = crit["criterio_principal"]["banco"]
+    if b0 in out and all(b in out for b in crit["no_inferioridad"]["bancos"]):
+        ok = out[b0]["criterio_principal"] and all(out[b]["no_inferior"] for b in crit["no_inferioridad"]["bancos"])
+        out["veredicto"] = {"criterio_principal": out[b0]["criterio_principal"],
+                            "no_inferior_en_los_permutados": all(out[b]["no_inferior"]
+                                                                 for b in crit["no_inferioridad"]["bancos"]),
+                            "version_candidata": "salida en log-odds" if ok else "salida de H3c"}
+    (SALIDA / "resumen_etapa5_sueno_2.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    print(json.dumps(out.get("veredicto"), ensure_ascii=False))
+    for b, d in out.items():
+        if b != "veredicto":
+            x = d["lo_menos_h3c"]["A"]
+            print(b, {a: round(f["A"], 4) for a, f in d["tabla"].items()}, "dif", round(x["media"], 4),
+                  [round(v, 4) for v in x["ic95"]])
+    return out
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "calibrar":
@@ -1304,6 +1355,8 @@ if __name__ == "__main__":
         medir_sueno(sys.argv[2], sys.argv[3], _sem(sys.argv[4]) if len(sys.argv) > 4 else SEMILLAS_MEDICION)
     elif cmd == "resumen_sueno":
         resumen_sueno()
+    elif cmd == "resumen_sueno2":
+        resumen_sueno2()
     elif cmd == "calibrar_lo":
         print(calibrar_lo(sys.argv[2]))
     elif cmd == "fijar_lo":
