@@ -1,0 +1,305 @@
+{
+ "semillas": [
+  1698,
+  1969,
+  272
+ ],
+ "tabla": {
+  "lo": {
+   "vida_media": 19282.952205882353,
+   "llegan": 87,
+   "anticipacion": 0.8371263820470851,
+   "energia_aprender_por_paso": 0.00035876083114677165,
+   "compuerta_media": 0.7119162406596168,
+   "necesidad_media": 0.18299812414386807,
+   "modo_aprender_media": 0.1846739872609967,
+   "eventos_por_paso": 0.6565194754565341,
+   "spk_percibir_por_paso": 488.1367972306171,
+   "balance_neto": {
+    "media_por_vida": -0.00017593218169291176,
+    "global": -0.00010595309035447732
+   },
+   "balance_sin_penalidad_media": 8.632323949792695e-05,
+   "balance_destete": {
+    "media_por_vida": -0.00014782642655584578,
+    "global": -3.330716094634334e-05
+   },
+   "flujos_por_paso_global": {
+    "inicial": 3.111556745014216e-05,
+    "pagos": 9.689019903225997e-05,
+    "ingreso": 0.0022954442195302115,
+    "gasto": 0.0021974149598220005,
+    "penalidad": 0.00019359142833454623,
+    "dolor": 1.0390921728141839e-05,
+    "recorte": 1.0347151080190538e-05,
+    "reproduccion": 0.0,
+    "muerte": 1.768344502557794e-07
+   },
+   "saturadas_ultima_media": 0.10598235294117646,
+   "fraccion_estable": 0.9669117647058824
+  },
+  "lo_siempre": {
+   "vida_media": 19621.753676470587,
+   "llegan": 82,
+   "anticipacion": 0.8533280642935086,
+   "energia_aprender_por_paso": 0.0005111733944002696,
+   "compuerta_media": 1.0,
+   "necesidad_media": 0.18708679539631484,
+   "modo_aprender_media": 0.178774355517471,
+   "eventos_por_paso": 0.9244711836006576,
+   "spk_percibir_por_paso": 497.1109606973228,
+   "balance_neto": {
+    "media_por_vida": -0.00017226471830065825,
+    "global": -0.00010813668505078751
+   },
+   "balance_sin_penalidad_media": 7.525438181665801e-05,
+   "balance_destete": {
+    "media_por_vida": -0.00015606873996333663,
+    "global": -3.331774117787985e-05
+   },
+   "flujos_por_paso_global": {
+    "inicial": 3.057830660260961e-05,
+    "pagos": 9.521723225982106e-05,
+    "ingreso": 0.0024855216777147308,
+    "gasto": 0.002402523791896541,
+    "penalidad": 0.00018098997090666095,
+    "dolor": 1.0144599962316178e-05,
+    "recorte": 6.73896934604038e-06,
+    "reproduccion": 0.0,
+    "muerte": 1.2282412458022783e-07
+   },
+   "saturadas_ultima_media": 0.10707757352941175,
+   "fraccion_estable": 0.9705882352941176
+  }
+ },
+ "comparaciones": {
+  "energia_aprender": {
+   "n": 272,
+   "media": -0.00015241256325349798,
+   "ic95": [
+    -0.00015914249199252946,
+    -0.0001456826345144665
+   ],
+   "a_mejor_en": 0,
+   "b_mejor_en": 265,
+   "mcnemar_a_sobrevive_b_no": 51,
+   "mcnemar_b_sobrevive_a_no": 46,
+   "p_a_mejor": 0.342429388607202,
+   "p_b_mejor": 0.7286949209770625
+  },
+  "vida_0.9": {
+   "n": 272,
+   "media": 1623.3738970588229,
+   "ic95": [
+    344.0176479308891,
+    2902.7301461867564
+   ],
+   "a_mejor_en": 165,
+   "b_mejor_en": 107,
+   "mcnemar_a_sobrevive_b_no": 51,
+   "mcnemar_b_sobrevive_a_no": 46,
+   "p_a_mejor": 0.342429388607202,
+   "p_b_mejor": 0.7286949209770625
+  },
+  "vida": {
+   "n": 272,
+   "media": -338.8014705882353,
+   "ic95": [
+    -1681.0240072459435,
+    1003.4210660694728
+   ],
+   "a_mejor_en": 111,
+   "b_mejor_en": 118,
+   "mcnemar_a_sobrevive_b_no": 51,
+   "mcnemar_b_sobrevive_a_no": 46,
+   "p_a_mejor": 0.342429388607202,
+   "p_b_mejor": 0.7286949209770625
+  },
+  "anticipacion": {
+   "n": 272,
+   "media": -0.01620168224642356,
+   "ic95": [
+    -0.025945515975124282,
+    -0.006457848517722837
+   ],
+   "a_mejor_en": 109,
+   "b_mejor_en": 156,
+   "mcnemar_a_sobrevive_b_no": 51,
+   "mcnemar_b_sobrevive_a_no": 46,
+   "p_a_mejor": 0.342429388607202,
+   "p_b_mejor": 0.7286949209770625
+  },
+  "balance_neto": {
+   "n": 272,
+   "media": -3.667463392253514e-06,
+   "ic95": [
+    -2.3780960720713947e-05,
+    1.6446033936206917e-05
+   ],
+   "a_mejor_en": 131,
+   "b_mejor_en": 134,
+   "mcnemar_a_sobrevive_b_no": 51,
+   "mcnemar_b_sobrevive_a_no": 46,
+   "p_a_mejor": 0.342429388607202,
+   "p_b_mejor": 0.7286949209770625
+  },
+  "balance_sin_penalidad": {
+   "n": 272,
+   "media": 1.1068857681268953e-05,
+   "ic95": [
+    1.5730418131925788e-06,
+    2.0564673549345328e-05
+   ],
+   "a_mejor_en": 154,
+   "b_mejor_en": 111,
+   "mcnemar_a_sobrevive_b_no": 51,
+   "mcnemar_b_sobrevive_a_no": 46,
+   "p_a_mejor": 0.342429388607202,
+   "p_b_mejor": 0.7286949209770625
+  },
+  "balance_total": {
+   "n": 272,
+   "media": -7.13123286146274e-06,
+   "ic95": [
+    -2.724910168020957e-05,
+    1.2986635957284088e-05
+   ],
+   "a_mejor_en": 125,
+   "b_mejor_en": 140,
+   "mcnemar_a_sobrevive_b_no": 51,
+   "mcnemar_b_sobrevive_a_no": 46,
+   "p_a_mejor": 0.342429388607202,
+   "p_b_mejor": 0.7286949209770625
+  },
+  "balance_destete": {
+   "n": 272,
+   "media": 8.242313407490842e-06,
+   "ic95": [
+    -3.0248452027532185e-05,
+    4.673307884251387e-05
+   ],
+   "a_mejor_en": 125,
+   "b_mejor_en": 140,
+   "mcnemar_a_sobrevive_b_no": 51,
+   "mcnemar_b_sobrevive_a_no": 46,
+   "p_a_mejor": 0.342429388607202,
+   "p_b_mejor": 0.7286949209770625
+  },
+  "anticipacion_tercio1": {
+   "n": 272,
+   "media": -0.008823303416158775,
+   "ic95": [
+    -0.023005204815907822,
+    0.00535859798359027
+   ],
+   "a_mejor_en": 120,
+   "b_mejor_en": 145,
+   "mcnemar_a_sobrevive_b_no": 51,
+   "mcnemar_b_sobrevive_a_no": 46,
+   "p_a_mejor": 0.342429388607202,
+   "p_b_mejor": 0.7286949209770625
+  },
+  "anticipacion_tercio2": {
+   "n": 272,
+   "media": -0.018311915817076245,
+   "ic95": [
+    -0.02724996036377201,
+    -0.009373871270380479
+   ],
+   "a_mejor_en": 105,
+   "b_mejor_en": 160,
+   "mcnemar_a_sobrevive_b_no": 51,
+   "mcnemar_b_sobrevive_a_no": 46,
+   "p_a_mejor": 0.342429388607202,
+   "p_b_mejor": 0.7286949209770625
+  },
+  "anticipacion_tercio3": {
+   "n": 272,
+   "media": -0.01789384493331418,
+   "ic95": [
+    -0.028717650318491578,
+    -0.007070039548136779
+   ],
+   "a_mejor_en": 110,
+   "b_mejor_en": 155,
+   "mcnemar_a_sobrevive_b_no": 51,
+   "mcnemar_b_sobrevive_a_no": 46,
+   "p_a_mejor": 0.342429388607202,
+   "p_b_mejor": 0.7286949209770625
+  },
+  "anticipacion_vuelve": {
+   "n": 269,
+   "media": -0.019220721626334897,
+   "ic95": [
+    -0.027996922081942842,
+    -0.01044452117072695
+   ],
+   "a_mejor_en": 94,
+   "b_mejor_en": 168,
+   "mcnemar_a_sobrevive_b_no": 51,
+   "mcnemar_b_sobrevive_a_no": 45,
+   "p_a_mejor": 0.3050341330525888,
+   "p_b_mejor": 0.7624239750067136
+  },
+  "anticipacion_nueva": {
+   "n": 272,
+   "media": -0.016641560721071022,
+   "ic95": [
+    -0.03335140430120789,
+    6.828285906584908e-05
+   ],
+   "a_mejor_en": 121,
+   "b_mejor_en": 144,
+   "mcnemar_a_sobrevive_b_no": 51,
+   "mcnemar_b_sobrevive_a_no": 46,
+   "p_a_mejor": 0.342429388607202,
+   "p_b_mejor": 0.7286949209770625
+  }
+ },
+ "reaprendizaje_por_tipo": {
+  "lo": {
+   "vuelve": {
+    "cambios": 3007,
+    "recuperados": 2841,
+    "mediana_km_pasos": 246.0,
+    "mediana_pasos_recuperados": 242.0,
+    "acierto_previo_medio": 0.896132357831726,
+    "acierto_caida_medio": 0.8300282673761223
+   },
+   "nueva": {
+    "cambios": 862,
+    "recuperados": 535,
+    "mediana_km_pasos": 580.0,
+    "mediana_pasos_recuperados": 500.0,
+    "acierto_previo_medio": 0.8556206496519723,
+    "acierto_caida_medio": 0.45552204176334105
+   }
+  },
+  "lo_siempre": {
+   "vuelve": {
+    "cambios": 3181,
+    "recuperados": 3032,
+    "mediana_km_pasos": 231.0,
+    "mediana_pasos_recuperados": 229.0,
+    "acierto_previo_medio": 0.9117431625275071,
+    "acierto_caida_medio": 0.8523090223200253
+   },
+   "nueva": {
+    "cambios": 917,
+    "recuperados": 576,
+    "mediana_km_pasos": 571.0,
+    "mediana_pasos_recuperados": 499.0,
+    "acierto_previo_medio": 0.8712268266085059,
+    "acierto_caida_medio": 0.4793075245365322
+   }
+  }
+ },
+ "ahorro_energia_aprender": 0.2981621596959576,
+ "criterios": {
+  "1_menos_energia": true,
+  "2_vida_no_inferior": true,
+  "3_anticipacion_no_inferior": true,
+  "4_estabilidad": true
+ },
+ "criterio_3_etapa_4_se_sostiene": true
+}

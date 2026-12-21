@@ -87,7 +87,7 @@ Una etapa empieza solo cuando la anterior cumple su criterio de salida, preinscr
 | 1. Neurona | **Cumplida** | Los 33 puntos de la superficie de sensibilidad, de ×0.5 a ×2 por parámetro, cumplen la etapa 2 y la estabilidad ([6.1.4](#614-etapa-1-superficie-de-sensibilidad)) |
 | 2. Una capa | **Cumplida** | Una capa en spikes supera al reservorio en 10 de 10 semillas: MNIST +3.86, Fashion +2.32, CIFAR gris local +4.15, paridad de 4 bits +0.20 ([6.1.3](#613-etapa-2-una-capa)) |
 | 3. Crédito entre capas | **Cerrada en su forma supervisada** | La retroalimentación directa resolvió el relevo; el colapso de dimensión fue un síntoma; el oráculo y la regla evolutiva no sirvieron. 3 capas quedan 1.94 puntos debajo de 1 capa ([6.1.5](#615-etapa-3-crédito-entre-capas)) |
-| 4. Anticipar por necesidad | **Cumplida** | Necesidad 6, prueba de salida con 272 semillas nuevas: el cerebro en tasas con período crítico igual a la crianza y después la compuerta g3 cumple los 4 criterios de 2.5 contra aprender siempre. Vive más que la red sin plasticidad y que el reservorio con la misma compuerta (+5 553 pasos, IC [4 333, 6 774]), con balance no inferior, la misma vida y anticipación (+0.003, IC [−0.009, 0.014]) con 23 % menos de energía de aprender, y actividad estable en 270 de 272 vidas ([6.2.9](#629-necesidad-6-período-crítico-y-salida-de-la-etapa-4)). Antes: necesidad 1 y 2 en spikes, el banco que eligió tasas, 2t y 3 que confirmaron el cerebro, y 4 y 5, que fallaron la anticipación ([6.2](#62-mundo-digital-y-etapa-4)). Con la salida en log-odds, el default desde 6.12, la etapa 4 se sostiene en W4: vive 14 507 pasos más que la red sin plasticidad y 13 595 más que su reservorio ([6.12](#612-error-de-salida-en-el-dominio-log-odds-prueba-formal)) |
+| 4. Anticipar por necesidad | **Cumplida** | Necesidad 6, prueba de salida con 272 semillas nuevas: el cerebro en tasas con período crítico igual a la crianza y después la compuerta g3 cumple los 4 criterios de 2.5 contra aprender siempre. Vive más que la red sin plasticidad y que el reservorio con la misma compuerta (+5 553 pasos, IC [4 333, 6 774]), con balance no inferior, la misma vida y anticipación (+0.003, IC [−0.009, 0.014]) con 23 % menos de energía de aprender, y actividad estable en 270 de 272 vidas ([6.2.9](#629-necesidad-6-período-crítico-y-salida-de-la-etapa-4)). Antes: necesidad 1 y 2 en spikes, el banco que eligió tasas, 2t y 3 que confirmaron el cerebro, y 4 y 5, que fallaron la anticipación ([6.2](#62-mundo-digital-y-etapa-4)). Con la salida en log-odds, el default desde 6.12, la etapa 4 se sostiene en W4: vive 14 507 pasos más que la red sin plasticidad y 13 595 más que su reservorio ([6.12](#612-error-de-salida-en-el-dominio-log-odds-prueba-formal)), y la compuerta ahorra un 30 % de energía de aprender contra aprender siempre, con vida no inferior y anticipación −0.016 (IC [−0.026, −0.006]), dentro del margen ([6.17](#617-la-etapa-4-con-la-salida-en-log-odds-la-compuerta-en-w4)) |
 | 5. Memoria y aprendizaje continuo | **En curso** | La proyección ortogonal hebbiana con necesidad gana en los dos MNIST permutados (+26.2 y +11.3 puntos) y queda como candidata de bancos: en W4, el mundo de evaluación, el default ya recuerda las estaciones, y W5, de memoria de largo plazo, no se pudo validar ([6.11](#611-memoria-de-largo-plazo-w5-etapa-5-quinta-prueba), [6.10](#610-un-mundo-en-el-que-la-inteligencia-paga-w4-etapa-5-cuarta-prueba)). El sueño con repaso generativo, sexta prueba, gana en los tres bancos: 75.0 % contra 19.0 % en el dividido por clases, 80.9 % contra 46.9 % en el permutado de A-GEM y 78.5 % contra 70.3 % en el de HLOP; queda como candidato para W4 ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)). La proyección con la salida en log-odds, séptima prueba, supera a cada pieza sola (86.0 % en el de HLOP, 76.7 % en el de A-GEM) y falla el control de daño en el de A-GEM ([6.16](#616-proyección-con-necesidad-y-salida-en-log-odds-etapa-5-séptima-prueba)) |
 | 6. Regulación y acción | Bloqueada | Espera la etapa 5 |
 | 7. Vida autónoma | Bloqueada | Espera la etapa 6. Referencia: el aprendiz mínimo con tabla vive 30 000 de 30 000 pasos |
@@ -4058,6 +4058,61 @@ disparador en `results/externo/hiperparametros_etapa5_lo_hlopn.json`, fijados an
     tasa de `h3c_lo` el aprendizaje rápido dispara sorpresas a mitad de tarea, y las capturas
     consolidan la tarea en curso o se pierden.
 
+### 6.17 La etapa 4 con la salida en log-odds: la compuerta en W4
+
+**Pregunta** (metadato: 2026-12-21). El criterio 3 de la etapa 4 dice que la compuerta ahorra energía
+de aprender sin perder vida ni anticipación. Se estableció en necesidad 6, en W2 y con la salida de
+H3c ([6.2.9](#629-necesidad-6-período-crítico-y-salida-de-la-etapa-4)). Con la salida en log-odds la
+compuerta abre distinto: en 6.12, la probabilidad media de abrir bajó de 0.83 a 0.72.
+
+**Preinscripción.** Criterios en `results/mundo/criterios_necesidad_e5f.json`, fijados antes de medir
+(06b07cc). No hay parámetros libres. Veredicto en `results/mundo/necesidad_e5f/ne5f_veredicto.json`.
+
+- **Condiciones:** lo, el default vigente (período crítico, g3 y salida en log-odds), contra
+  lo_siempre, el mismo cerebro con la compuerta «siempre». W4 sin cambios.
+- **Semillas:** 272 nuevas, de la 1698 a la 1969, las mismas en las dos condiciones.
+- **Criterios**, con los márgenes de necesidad 4 y 6:
+  1. energía de aprender de lo menor que la de lo_siempre (IC 95 % < 0);
+  2. vida no inferior: IC de lo − 0.9 lo_siempre > 0, sin McNemar a favor de lo_siempre;
+  3. anticipación no inferior, con margen de 0.03;
+  4. actividad estable en al menos el 95 % de las vidas.
+- **Balance:** con la fórmula auditada ([6.15](#615-auditoría-del-balance-de-energía)), descriptivo.
+
+**Resultado** (272 vidas por condición):
+
+| Condición | Vida media (pasos) | Llegan al horizonte | Anticipación | Energía de aprender por paso | Compuerta abierta | Balance neto por paso: media por vida y global | Balance total después del destete: media por vida y global | Vidas estables |
+|---|---|---|---|---|---|---|---|---|
+| (lo) default vigente | 19 283 | 87 | 0.837 | 3.59 × 10⁻⁴ | 0.71 | −1.76 y −1.06 × 10⁻⁴ | −1.48 y −0.33 × 10⁻⁴ | 263 (96.7 %) |
+| (lo_siempre) sin compuerta | 19 622 | 82 | 0.853 | 5.11 × 10⁻⁴ | 1 | −1.72 y −1.08 × 10⁻⁴ | −1.56 y −0.33 × 10⁻⁴ | 264 (97.1 %) |
+
+- **Criterio 1, energía: se cumple.** lo − lo_siempre −1.52 × 10⁻⁴ por paso (IC [−1.59, −1.46] ×
+  10⁻⁴), menor en 265 de 272 vidas: un 30 % menos, contra el 23 % de necesidad 6. lo aprende en 0.66
+  pasos de cada uno; lo_siempre, en 0.92.
+- **Criterio 2, vida: se cumple.** lo − 0.9 lo_siempre +1 623 (IC [344, 2 903]). La diferencia
+  directa es −339 (IC [−1 681, 1 003]). McNemar: 51 vidas en las que solo lo llega al horizonte,
+  contra 46 en las que solo llega lo_siempre: no es significativo a favor de lo_siempre (p 0.73).
+- **Criterio 3, anticipación: se cumple, con una pérdida medible.** lo − lo_siempre −0.016 (IC
+  [−0.026, −0.006]): el límite inferior queda dentro del margen de 0.03. Por tercio de vida: −0.009
+  [−0.023, 0.005], −0.018 [−0.027, −0.009] y −0.018 [−0.029, −0.007]. Tras una estación que vuelve,
+  −0.019 [−0.028, −0.010]; tras reglas nuevas, −0.017 [−0.033, 0.000].
+- **Criterio 4, estabilidad: se cumple.** 96.7 % de las vidas de lo. Ocultas saturadas en la última
+  ventana: 0.106 y 0.107.
+- **Veredicto: el criterio 3 de la etapa 4 se sostiene con la salida en log-odds.** El default no
+  cambia.
+- **Descriptivo.**
+  - Balance neto: lo − lo_siempre −0.4 × 10⁻⁵ (IC [−2.4, 1.6] × 10⁻⁵). Lo que lo ahorra en aprender,
+    1.5 × 10⁻⁴ por paso, lo pierde en ingreso: 2.30 contra 2.49 × 10⁻³ por paso de tasa global. El
+    límite inferior queda fuera del margen de 10⁻⁵ de necesidad 4, que no es criterio de esta
+    prueba.
+  - Con la fórmula anterior, sin la penalidad, la diferencia era +1.1 × 10⁻⁵ (IC [0.2, 2.1] × 10⁻⁵).
+  - Reaprendizaje, mediana de Kaplan-Meier: tras reglas nuevas, 580 pasos contra 571; tras una
+    estación que vuelve, 246 contra 231.
+- **Lectura.** En necesidad 4 y 5, la pérdida de anticipación estaba en el primer tercio de la vida.
+  Aquí, con el período crítico, el primer tercio no pierde y la pérdida aparece después. La pérdida,
+  0.016, es la mitad del margen y no cambia la vida. Interpretación probable, no medida: en modo
+  «consolidado» la compuerta abre con probabilidad κ ε, chica cuando el error es bajo, y deja de
+  afinar lo que ya anticipa bien.
+
 ## 7. Registro de resultados negativos
 
 Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de la medición; las
@@ -4197,8 +4252,11 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
   con semillas nuevas; necesidad 4, la prueba de salida, cumplió 3 de 4 criterios con g2 y el
   default volvió a aprender siempre; necesidad 5, con la compuerta g3, dio el mismo resultado, con
   la pérdida de anticipación en el primer tercio de la vida; necesidad 6, con un período crítico
-  igual a la crianza y después g3, cumplió los 4 criterios. Los pasos propuestos están en
-  [Lo que sigue](#lo-que-sigue).
+  igual a la crianza y después g3, cumplió los 4 criterios. Con la salida en log-odds, en W4, el
+  criterio 3 se sostiene: 30 % menos de energía de aprender que aprender siempre, con la vida no
+  inferior y la anticipación 0.016 más baja, dentro del margen
+  ([6.17](#617-la-etapa-4-con-la-salida-en-log-odds-la-compuerta-en-w4)). Los pasos propuestos están
+  en [Lo que sigue](#lo-que-sigue).
 - **Pendiente: saturación de las ocultas con la plasticidad.** En necesidad 4, la fracción de
   unidades ocultas saturadas o apagadas (media de la ventana de 1 000 pasos > 0.95 o < 0.01) crece
   con la vida. En la última ventana es 0.076 en g2 y 0.077 en aprender siempre, contra 0.007 sin
