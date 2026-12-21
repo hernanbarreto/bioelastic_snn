@@ -38,7 +38,9 @@ MIR), la red queda al nivel del aprendizaje sin protección y lejos de los méto
 consolidación o memoria: 70.3 % contra 95.15 % de HLOP en el permutado de 10 tareas
 ([9.1](#91-comparación-externa)). La etapa 5 está en curso. Su primera prueba, consolidación local
 por marcado y captura disparada por la sorpresa, subió el permutado de A-GEM de 46.9 a 65.4 % y no
-movió el de HLOP. No cumplió su criterio ([6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)).
+movió el de HLOP. No cumplió su criterio ([6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)). La segunda, proyección ortogonal hebbiana,
+ganó en los dos permutados: 74.3 % en el de A-GEM, sobre el EWC publicado, y 81.9 % en el de HLOP.
+En el mundo acortó la vida y se borró ([6.8](#68-proyección-ortogonal-hebbiana-etapa-5-segunda-prueba)).
 
 La primera generación, `Cortex` con el `Thinker`, queda como vara de comparación
 ([4.5](#45-línea-de-base-cortex-y-thinker)).
@@ -55,7 +57,7 @@ Una etapa empieza solo cuando la anterior cumple su criterio de salida, preinscr
 | 2. Una capa | **Cumplida** | Una capa en spikes supera al reservorio en 10 de 10 semillas: MNIST +3.86, Fashion +2.32, CIFAR gris local +4.15, paridad de 4 bits +0.20 ([6.1.3](#613-etapa-2-una-capa)) |
 | 3. Crédito entre capas | **Cerrada en su forma supervisada** | La retroalimentación directa resolvió el relevo; el colapso de dimensión fue un síntoma; el oráculo y la regla evolutiva no sirvieron. 3 capas quedan 1.94 puntos debajo de 1 capa ([6.1.5](#615-etapa-3-crédito-entre-capas)) |
 | 4. Anticipar por necesidad | **Cumplida** | Necesidad 6, prueba de salida con 272 semillas nuevas: el cerebro en tasas con período crítico igual a la crianza y después la compuerta g3 cumple los 4 criterios de 2.5 contra aprender siempre. Vive más que la red sin plasticidad y que el reservorio con la misma compuerta (+5 553 pasos, IC [4 333, 6 774]), con balance no inferior, la misma vida y anticipación (+0.003, IC [−0.009, 0.014]) con 23 % menos de energía de aprender, y actividad estable en 270 de 272 vidas ([6.2.9](#629-necesidad-6-período-crítico-y-salida-de-la-etapa-4)). Antes: necesidad 1 y 2 en spikes, el banco que eligió tasas, 2t y 3 que confirmaron el cerebro, y 4 y 5, que fallaron la anticipación ([6.2](#62-mundo-digital-y-etapa-4)) |
-| 5. Memoria y aprendizaje continuo | **En curso** | Primera prueba, consolidación local por marcado y captura: +18.5 puntos en MNIST permutado de A-GEM (IC [14.6, 22.4], 10 de 10) y ningún efecto en el de HLOP, donde la calibración la dejó apagada; no cumple y se borró ([6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)). El sueño de la línea de base no cumplió ningún criterio ([6.3](#63-sueño)) |
+| 5. Memoria y aprendizaje continuo | **En curso** | Segunda prueba, proyección ortogonal hebbiana: gana en los dos MNIST permutados (+27.3 y +11.7 puntos, 10 de 10), pero en el mundo la vida no es no inferior (18 contra 44 llegan al horizonte) y se borró ([6.8](#68-proyección-ortogonal-hebbiana-etapa-5-segunda-prueba)). La primera, marcado y captura, ganó solo en uno ([6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)) |
 | 6. Regulación y acción | Bloqueada | Espera la etapa 5 |
 | 7. Vida autónoma | Bloqueada | Espera la etapa 6. Referencia: el aprendiz mínimo con tabla vive 30 000 de 30 000 pasos |
 | 8. Evolución de la arquitectura | Bloqueada | La regla evolutiva de la etapa 3 no se trasladó a spikes ([6.1.5](#615-etapa-3-crédito-entre-capas)) |
@@ -65,13 +67,14 @@ Una etapa empieza solo cuando la anterior cumple su criterio de salida, preinscr
 
 Pasos propuestos; cada criterio se preinscribe antes de medir.
 
-1. **Etapa 5, segunda prueba.** La primera, marcado y captura, ganó 18.5 puntos en el permutado de
-   A-GEM y no movió el de HLOP ([6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)). El candidato siguiente es la proyección ortogonal hebbiana
-   con lateral (HLOP, [3.8](#38-consolidación-contra-la-interferencia)). Protege lo aprendido sin
-   importar qué regla cambia los pesos y tiene la mejor cifra publicada (95.15 %). La captura del
-   subespacio la dispararía la misma sorpresa. La alternativa es repetir marcado y captura,
-   calibrando con la corriente completa de las semillas piloto y midiendo en semillas nuevas. Su
-   diagnóstico da +2.6 puntos en el banco de HLOP con la mejor fuerza: poco para el criterio.
+1. **Etapa 5, tercera prueba.** La proyección ortogonal hebbiana ganó en los dos bancos permutados
+   y el mundo la rechazó por la vida ([6.8](#68-proyección-ortogonal-hebbiana-etapa-5-segunda-prueba)). En el mundo casi no hay novedad sensorial, el circuito
+   lateral cobra en cada aprendizaje y las reglas viejas no vuelven. Propuesta, sin tocar los bancos:
+   - el circuito lateral aprende y paga solo en el modo «consolidado» de g3;
+   - un mundo donde las reglas vuelvan, para que recordar pague.
+
+   El código queda en 01c6078. Marcado y captura sigue como candidata a retomar, con la calibración
+   sobre la secuencia completa ([6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba); código en bff7a9f).
 2. **Profundidad sin etiquetas.** La etapa 3 dejó abierta la pregunta de si la profundidad paga.
    En el mundo: dos capas ocultas contra una con el mismo número de neuronas.
 3. **Distancia con el techo.** Primera medida descriptiva, con 33 semillas
@@ -83,7 +86,8 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    ([9.1](#91-comparación-externa)), la red queda al nivel de SGD sin protección en tres bancos
    públicos de una pasada, 20 a 40 puntos debajo de EWC y SI y 25 debajo de HLOP. La brecha
    mayor es el olvido. La consolidación local de tipo SI ([6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)) cerró 18.5 puntos en el
-   permutado de A-GEM y ninguno en el de HLOP. Después viene la velocidad en una pasada: en el
+   permutado de A-GEM y ninguno en el de HLOP. La proyección ortogonal hebbiana ([6.8](#68-proyección-ortogonal-hebbiana-etapa-5-segunda-prueba)) cerró 27.3 y
+   11.7: en el de HLOP, lo que queda hasta HLOP (13.2 puntos) es casi todo aprender en una pasada. Después viene la velocidad en una pasada: en el
    permutado de A-GEM, el retorno al valor consolidado también subió el acierto en línea 8.8 puntos.
 
 Todo lo que figura abajo está medido con los scripts de `experiments/`, y los archivos de cada
@@ -504,6 +508,25 @@ compuerta g3. Diseño en [6.7](#67-consolidación-por-marcado-y-captura-etapa-5-
   se alinea poco con el gradiente.
 - **Resultado** ([6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)). Sube 18.5 puntos el permutado de A-GEM y no mueve el de HLOP, donde la
   calibración la dejó apagada. No cumple y se borró. HLOP pasa a ser el candidato siguiente.
+
+**Segunda prueba: proyección ortogonal hebbiana** ([6.8](#68-proyección-ortogonal-hebbiana-etapa-5-segunda-prueba)). Es HLOP sin aviso de cambio de tarea: la
+captura del subespacio la dispara la sorpresa. Qué parte del circuito tiene base medida y qué parte
+no:
+
+| Pieza del circuito | Estado de la evidencia |
+|---|---|
+| Plasticidad hebbiana en las sinapsis excitatorias | Medida ([3.1](#31-corteza-y-tálamo), [3.5](#35-motivaciones-evolución-y-desafíos)) |
+| Plasticidad en las sinapsis inhibitorias, dependiente de la coincidencia de actividad | Medida: en cortes de corteza auditiva, la sincronía de pre y post modifica las sinapsis inhibitorias sobre neuronas de L5, en interacción con las excitatorias coactivadas ([D'amour y Froemke 2015](https://doi.org/10.1016/j.neuron.2015.03.014)) |
+| Un circuito lateral con plasticidad hebbiana y antihebbiana que extrae el subespacio principal de la actividad | Resultado matemático, no medido en el tejido: una neurona con la regla de Oja extrae la componente principal ([Oja 1982](https://doi.org/10.1007/BF00275687)); varias, con la regla generalizada, las componentes en orden ([Sanger 1989](https://doi.org/10.1016/0893-6080(89)90044-0)); las redes con aprendizaje hebbiano hacia adelante y antihebbiano lateral optimizan objetivos de proyección en el subespacio principal ([Pehlevan, Sengupta y Chklovskii 2018](https://arxiv.org/abs/1703.07914)) |
+| La inhibición controla la señal de plasticidad de una sinapsis concreta | Medido en parte: las interneuronas SST suprimen el Ca²⁺ de una espina sin afectar a las vecinas, con sinapsis sobre la cabeza de la espina ([Chiu et al. 2013](https://doi.org/10.1126/science.1234274)). Que esa inhibición reste de la traza presináptica su proyección sobre lo ya aprendido, la operación de HLOP, no está medido |
+| Representaciones ortogonales que evitan la interferencia | Observado como resultado, no como mecanismo: en la corteza auditiva del ratón, la representación sensorial rota hacia una de memoria ortogonal ([Libby y Buschman 2021](https://doi.org/10.1038/s41593-021-00821-9)) |
+| Captura disparada por la novedad | Medida, la misma base que el marcado y captura (tabla de arriba). La novedad «distinta», sin relación con lo vivido, activa el locus coeruleus y dispara una consolidación fuerte; la parecida actúa por el área tegmental ventral ([Duszkiewicz et al. 2019](https://doi.org/10.1016/j.tins.2018.10.002)) |
+
+Resultado ([6.8](#68-proyección-ortogonal-hebbiana-etapa-5-segunda-prueba)): gana en los dos permutados (+27.3 y +11.7 puntos) y el mundo la rechaza por la
+vida; se borró. Diferencias con HLOP publicado: la regla lateral es la generalizada de Sanger, que ordena las
+componentes, en lugar de la de subespacio. Cuántas neuronas se consolidan lo decide un umbral de
+energía, como en GPM, en lugar de un número fijo por tarea. La captura la disparan el error
+inesperado y la novedad sensorial, en lugar del fin de cada tarea.
 
 ## 4. Arquitectura
 
@@ -2855,6 +2878,190 @@ final medio, en %):
   nuevas (71.1 contra 95.9 % justo después de aprender) y tampoco retiene las viejas. Es lo mismo
   que pasa con EWC y SI: sin repaso, ninguna regularización sale del piso.
 
+### 6.8 Proyección ortogonal hebbiana: etapa 5, segunda prueba
+
+Segunda prueba de la etapa 5. La base biológica, pieza por pieza, está en
+[3.8](#38-consolidación-contra-la-interferencia). Criterios en
+`results/externo/criterios_etapa5_2.json`, fijados antes de calibrar y de medir (4bb0637);
+hiperparámetros en `results/externo/hiperparametros_etapa5_2.json` (3409e27) y resumen en
+`results/externo/resumen_etapa5_2.json`. La prueba en el mundo usa
+`results/mundo/criterios_necesidad_e5b.json`, con τ fijado antes de medir (e226ef1), y su veredicto
+está en `results/mundo/necesidad_e5b/ne5b_veredicto.json`. El mecanismo ganó en los bancos, el mundo
+lo rechazó y se borró del código. El código, con sus tests, queda en 01c6078:
+`bioelastic/dendritas/proyeccion.py`, la red del banco (`experiments/exp_externo.py`, `h3c_hlop`),
+`CerebroTasas(proyeccion=tau)`, las condiciones `hl` de `experiments/exp_necesidad.py` y
+`tests/test_proyeccion.py`.
+
+**Mecanismo.** Cada capa plástica tiene un circuito lateral sobre su entrada x = [e, 1], donde el 1
+es la entrada del sesgo:
+
+- **Neuronas consolidadas M**, con filas ortonormales: el subespacio de lo aprendido.
+- **Neuronas nuevas H**, una por cada 4 líneas de entrada. Aprenden con la regla hebbiana
+  generalizada las componentes principales del residuo r = x − MᵀMx:
+  dH = (α / P) (y rᵀ − LT(y yᵀ) H), con y = H r, cada 64 muestras.
+  - α vale 0.5 y P es la media móvil de |r|².
+- **Traza de la plasticidad:** la entrada sin su proyección en lo consolidado. El cambio de la capa
+  es η d (x − MᵀMx)ᵀ y no altera la respuesta a las entradas del subespacio consolidado. El circuito
+  no interviene en la propagación hacia adelante.
+- **Captura:** agrega a M las primeras neuronas nuevas hasta que lo consolidado explique la fracción
+  τ de la energía de la entrada reciente, el umbral de GPM.
+- **Disparador:** hacen falta dos sorpresas dentro de 1 000 muestras.
+  - El error inesperado: la transición de g3 a «aprender».
+  - La novedad sensorial: la fracción de la entrada que el circuito de la primera capa no explica
+    sube δ 0.05 sobre su media lenta. Usa las constantes de g3: 100 y 1 000 muestras.
+- **Equivalencias, verificadas por los tests:**
+  - antes de la primera captura, la red es `h3c` bit a bit;
+  - con lote 1, la red del banco es paso a paso el cerebro con proyección, capturas incluidas.
+
+**Por qué el disparador pide novedad sensorial** (diagnóstico previo, semilla piloto 100, `h3c` sin
+consolidar, corriente completa de `pmnist_agem`). El detector de g3 da una transición en las
+primeras 28 muestras de cada tarea nueva. Da además 66 a mitad de tarea, 60 de ellas en las últimas
+6 tareas y muchas en rachas de pocas muestras. Con la proyección, cada captura a mitad de tarea
+consolidaría el subespacio de la tarea en curso y frenaría su aprendizaje. La novedad sensorial
+distingue el cambio de mundo de una racha de errores.
+
+**Pruebas de funcionamiento** (semilla piloto 100, τ 0.95, antes de fijar la regla de calibración;
+no se usaron para elegir nada).
+
+- Con 3 tareas, una captura por cambio de tarea y ninguna más.
+- Acierto final: 86.2 % en `pmnist_hlop` y 91.2 % en `pmnist_agem`, contra 83.8 % y 87.9 % de
+  `h3c`.
+- En `smnist_mir` no hubo ninguna captura: al pasar a dígitos nuevos, la novedad sensorial no
+  superó δ.
+
+**Preinscripción.**
+
+- **Bancos:** los tres de la comparación externa 1, con el mismo protocolo, las semillas de medición
+  0 a 9 y la η de `h3c`.
+- **Calibración:** solo τ, en las semillas piloto 100 y 101, con la secuencia completa de tareas de
+  cada banco.
+  - Grilla: 0.90, 0.95, 0.97 y 0.99.
+  - Se elige el mayor acierto final medio. Si hay empate dentro de 0.005, gana el τ menor, que usa
+    menos neuronas laterales.
+  - Regla del borde: si el elegido está en el extremo, se prueba 0.80 y después 0.70 hacia abajo, o
+    0.995 y después 0.998 hacia arriba.
+- **Criterio principal:** el de la primera prueba. En los dos permutados, `h3c_hlop` supera a `h3c`
+  con IC 95 % de la diferencia pareada mayor que 0 y en 10 de 10 semillas. El dividido es
+  descriptivo.
+- **Control de daño:** el de la primera prueba, más de −2 puntos de acierto en línea en la primera
+  tarea.
+- **Se informa además:**
+  - el costo: las neuronas laterales por capa, los spikes laterales esperados por muestra aprendida
+    (25 Σ|y| con la entrada normalizada) y la CPU;
+  - la distancia a las cifras publicadas, la de HLOP en su protocolo incluida.
+- **Mundo, solo si gana en los bancos:**
+  - 272 semillas nuevas desde la 882, con vida y anticipación no inferiores al default (márgenes de
+    necesidad 4);
+  - τ se calibra en las semillas piloto 100 a 119;
+  - se informa la velocidad de reaprendizaje.
+
+**Calibración** (semillas piloto 100 y 101, secuencia completa; acierto final medio, en %):
+
+| Banco | τ 0.70 | τ 0.80 | τ 0.90 | τ 0.95 | τ 0.97 | τ 0.99 | `h3c` | Elegida |
+|---|---|---|---|---|---|---|---|---|
+| `pmnist_agem` | **76.5** | 76.1 | 73.7 | 67.1 | 60.9 | 55.2 | 46.4 | τ 0.70 |
+| `pmnist_hlop` | — | 81.2 | **82.1** | 80.6 | 77.6 | 67.2 | 69.7 | τ 0.90 |
+
+- En los dos bancos, consolidar más energía protege más pero deja menos espacio para aprender.
+  Con τ alto, además, la primera capa se llena y la novedad sensorial deja de detectar cambios: con
+  τ 0.99 hubo 4 capturas para 16 cambios en `pmnist_agem` y 5 para 9 en `pmnist_hlop`.
+- En `pmnist_agem` la regla del borde agregó 0.80 y 0.70. 0.70 empata dentro de 0.005 con 0.80 y
+  es el menor.
+- En `smnist_mir` no hubo capturas con ningún τ, y el acierto es el de `h3c`. Por la regla, τ 0.70.
+- La columna `h3c` viene del diagnóstico de la primera prueba, con las mismas semillas y la misma
+  secuencia.
+
+**Medición** (semillas 0 a 9; diferencias pareadas `h3c_hlop` − `h3c` con IC 95 %):
+
+| Banco | τ | A de `h3c_hlop`, % | A de `h3c`, % | Diferencia en A, puntos | Gana | Olvido F | BWT, puntos | A justo después de aprender, % | Acierto en línea, % | Capturas por corrida |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `pmnist_agem` | 0.70 | **74.3** [72.4, 76.2] | 46.9 | **+27.3** [24.3, 30.4] | 10 de 10 | 0.17 contra 0.37 | −16.8 contra −37.0 | 90.0 contra 81.8 | 77.9 contra 68.1 | 16.1, con 16 cambios |
+| `pmnist_hlop` | 0.90 | **81.9** [81.7, 82.2] | 70.3 | **+11.7** [10.1, 13.2] | 10 de 10 | 0.04 contra 0.17 | −3.8 contra −17.5 | 85.4 contra 86.0 | 68.1 contra 70.6 | 9.0, con 9 cambios |
+| `smnist_mir` | 0.70 | 19.0 [18.1, 19.8] | 19.0 | 0.0 | 0 de 10 | 0.96 contra 0.96 | — | 95.9 contra 95.9 | 81.9 contra 81.9 | 0 |
+
+- **Criterio principal: se cumple en los dos permutados.** +27.3 puntos (IC [24.3, 30.4]) en
+  `pmnist_agem` y +11.7 (IC [10.1, 13.2]) en `pmnist_hlop`, 10 de 10 en cada uno.
+- **Control de daño: se cumple.** No hubo capturas en la primera tarea, y su acierto en línea es
+  idéntico.
+- **Disparador.** En `pmnist_hlop`, 9 capturas en cada corrida, una por cambio. En `pmnist_agem`,
+  16 en 9 semillas y 17 en una. El detector de g3 dio 31.3 sorpresas de error por corrida en
+  `pmnist_agem` y 13.7 en `pmnist_hlop`: la novedad sensorial descartó las de más.
+- **Costo** (medias de las 10 semillas):
+
+| Banco | Neuronas laterales consolidadas al final, por capa (entrada) | Neuronas nuevas por capa | Spikes laterales por muestra aprendida | Spikes por inferencia de la red, `h3c_hlop` contra `h3c` | CPU por corrida |
+|---|---|---|---|---|---|
+| `pmnist_agem` | 162 (785), 16 (257) y 1 (257) | 197, 65 y 65 | 432 | 3 954 contra 5 201 | 213 s contra 87 s |
+| `pmnist_hlop` | 412 (785), 141 (801) y 14 (801) | 197, 201 y 201 | 631 | 9 393 contra 13 077 | 151 s contra 66 s |
+
+  Las neuronas laterales son más que las ocultas: entre consolidadas y nuevas suman unas 500 en
+  `pmnist_agem` y unas 1 170 en `pmnist_hlop`, contra 512 y 1 600 ocultas. Sus spikes, contados
+  con la entrada normalizada, son el 11 % y el 7 % de los de una inferencia. La red gasta menos en
+  inferir: en `pmnist_hlop`, 28 % menos spikes.
+- **Distancia** (en puntos de A):
+  - `pmnist_agem`: −10.3 [−12.3, −8.2] contra EWC local, −13.0 [−15.1, −11.0] contra SI local y
+    +23.5 [20.8, 26.2] contra SGD. Contra lo publicado: +26.4 sobre VAN, +6.0 sobre EWC (68.3 %),
+    +4.7 sobre MAS (69.6 %), −11.4 debajo de RWALK (85.7 %), −14.8 debajo de A-GEM (89.1 %) y
+    −19.2 debajo de PROG-NN (93.5 %).
+  - `pmnist_hlop`: −8.2 [−8.8, −7.7] contra EWC local, −9.8 [−10.4, −9.3] contra SI local y −2.7
+    [−3.3, −2.2] contra SGD. Contra HLOP en su protocolo: −13.2 puntos (95.15 %), con BWT −3.8
+    contra −1.30. Contra el EWC publicado (91.45 %), −9.5. Sobre el Baseline publicado, +11.3.
+- **Lectura.**
+  - La proyección resuelve buena parte del olvido sin aviso de tarea. En `pmnist_hlop` el BWT pasa
+    de −17.5 a −3.8, cerca del −1.30 de HLOP.
+  - En `pmnist_agem` también sube lo que se aprende dentro de cada tarea: +8.3 puntos [7.2, 9.3]
+    justo después de aprender.
+  - En `pmnist_hlop`, lo que falta para llegar a HLOP es casi todo aprendizaje en una pasada. Con
+    el olvido casi resuelto, el acierto final (81.9 %) queda cerca del de justo después de aprender
+    (85.4 %). Esa cifra está 10.6 puntos debajo de la de SGD en la misma red (96.0 %): la brecha es
+    la velocidad del crédito de tipo fa ([9.1](#91-comparación-externa)).
+  - En el dividido por clases no hay protección: el cambio de par de dígitos no da novedad sensorial
+    suficiente, y la cabeza única necesita repaso de todos modos.
+
+**Prueba en el mundo** (diseño de necesidad 6, `hl`: el default con proyección; `pc`: el default
+vigente; 272 semillas nuevas, de la 882 a la 1153).
+
+- **Calibración** (semillas piloto 100 a 119): las anticipaciones van de 0.693 a 0.700. Empatan
+  dentro de 0.005 los τ de 0.80 a 0.99; el de mayor vida es 0.90, que se fija. Hay 0.2 capturas por
+  vida.
+
+| Condición | Vida media (pasos) | Llegan al horizonte | Anticipación | Por tercio de vida | Energía de aprender por paso | Balance por paso | Capturas por vida |
+|---|---|---|---|---|---|---|---|
+| (hl) con proyección, τ 0.90 | 15 528 | 18 de 272 | 0.661 | — | 4.7 × 10⁻⁴ | −1.1 × 10⁻⁴ | 0.33 |
+| (pc) default vigente | 17 216 | 44 de 272 | 0.642 | — | 3.8 × 10⁻⁴ | −0.9 × 10⁻⁴ | — |
+
+- **Vida, no es no inferior.** hl − 0.9 pc da +34, IC [−1 105, 1 173]: el límite inferior queda
+  debajo de 0. hl − pc da −1 688, IC [−2 895, −481]. Llegan al horizonte 18 contra 44, con McNemar
+  a favor de `pc`.
+- **Anticipación, mejor.** hl − pc da +0.019, IC [0.002, 0.036]. Por tercio de vida: −0.007
+  [−0.022, 0.009], +0.034 [0.006, 0.063] y +0.035 [0.011, 0.059]. Por el intervalo cumple el margen
+  de 0.03. La regla de necesidad 4 exige además que McNemar sobre llegar al horizonte no favorezca a
+  `pc`, y eso falla.
+- **Energía.** Aprender cuesta 24 % más (+0.9 × 10⁻⁴ por paso, IC [0.9, 1.0] × 10⁻⁴), y el balance
+  por paso es peor (−0.2 × 10⁻⁴, IC [−0.3, −0.0] × 10⁻⁴).
+- **Velocidad de reaprendizaje** (todas las vidas; la medida de necesidad 6):
+
+| Condición | Cambios medidos | Se recuperan antes del cambio siguiente | Mediana de Kaplan-Meier (pasos) | Mediana entre los recuperados (cuartiles) | Acierto previo → caída |
+|---|---|---|---|---|---|
+| (hl) con proyección | 738 | 304 (41 %) | 2 534 | 764 (293–1 566) | 0.70 → 0.33 |
+| (pc) default vigente | 837 | 373 (45 %) | 3 015 | 665 (318–1 742) | 0.68 → 0.33 |
+
+- **Veredicto, con la regla fijada.** El mundo rechaza el mecanismo por la vida: no entra al default
+  y se borró del código. Queda registrado en la [sección 7](#7-registro-de-resultados-negativos).
+- **Causa propuesta.** En el mundo, el mecanismo casi no actúa y cobra su costo en cada aprendizaje.
+  - Un cambio de reglas cambia qué símbolo sigue, no cómo se ven las entradas. Por eso casi no hay
+    novedad sensorial: 0.33 capturas por vida, y entre 1.6 y 2.8 neuronas consolidadas por capa al
+    final.
+  - El circuito lateral aprende y dispara en cada evento de aprendizaje: la energía de aprender sube
+    24 % y la vida baja.
+  - Además, en este mundo las reglas viejas no vuelven, así que proteger lo aprendido no puede pagar.
+  - Lo que sí mejoró, la anticipación del segundo y el tercer tercio y la mediana de reaprendizaje,
+    no compensa el gasto.
+- **Paso siguiente propuesto.**
+  - Que el circuito lateral también obedezca a la necesidad: aprender el subespacio y pagar por él
+    solo en el modo «consolidado» de g3, cuando hay algo estable que proteger.
+  - Medir la etapa 5 en un mundo donde las reglas vuelvan, para que recordar pague.
+  - Las dos cosas sin cambiar los bancos, donde el mecanismo ya ganó.
+
 ## 7. Registro de resultados negativos
 
 Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de la medición; las
@@ -2862,7 +3069,8 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 
 | Fecha | Componente | Qué se probó | Qué pasó | Causa |
 |---|---|---|---|---|
-| 2026-12-20 | Etapa 5 | Primera prueba: consolidación local por marcado y captura (la marca es la integral de camino de SI con la regla local; la captura la dispara la sorpresa del detector de g3, sin aviso de cambio de tarea) en la red del proyecto, en los tres bancos de la comparación externa, 10 semillas, c calibrada en las piloto con las 3 tareas de calibración | No cumple el criterio principal. En `pmnist_agem`, +18.5 puntos (IC [14.6, 22.4], 10 de 10): 65.4 contra 46.9 %, con el olvido de 0.37 a 0.22. En `pmnist_hlop` la calibración eligió c 0.0001 y no hay diferencia (70.3 contra 70.3 %). En `smnist_mir`, −4.9. El control de daño se cumple. Borrada del código; queda en bff7a9f | En `pmnist_hlop` el efecto es chico aun con la mejor fuerza en la corriente completa (+2.6 puntos con c 10 en las semillas piloto, contra +21.2 en `pmnist_agem`). Con 3 tareas, el olvido de h3c en ese banco es chico y consolidar frena más de lo que protege, así que la calibración la apagó. La diferencia entre bancos no está aislada: el lote de 64 promedia el cambio y la marca crece con sus cuadrados; la capa es de 800. En el dividido por clases, como con EWC y SI, regularizar sin repaso no sale del piso |
+| 2026-12-20 | Etapa 5 | Segunda prueba: proyección ortogonal hebbiana (HLOP sin aviso de tarea; captura por error inesperado y novedad sensorial) en la red del proyecto; τ calibrado con la secuencia completa en las piloto; bancos con 10 semillas y, por haber ganado, mundo con 272 semillas nuevas (882 a 1153) | Gana en los bancos: +27.3 puntos en `pmnist_agem` (74.3 %) y +11.7 en `pmnist_hlop` (81.9 %), 10 de 10 en cada uno. El mundo la rechaza: la vida no es no inferior (hl − 0.9 pc +34, IC [−1 105, 1 173]; 18 contra 44 llegan al horizonte, McNemar a favor del default), aunque anticipa mejor (+0.019, IC [0.002, 0.036]). Borrada del código; queda en 01c6078 | En el mundo casi no hay novedad sensorial (un cambio de reglas no cambia cómo se ven las entradas): 0.33 capturas por vida. El circuito lateral aprende y dispara en cada aprendizaje: +24 % de energía de aprender. Las reglas viejas no vuelven, así que proteger no paga. Paso siguiente: que el circuito lateral aprenda y pague solo en el modo «consolidado», y un mundo donde las reglas vuelvan |
+| 2026-12-20 | Etapa 5 | Primera prueba: consolidación local por marcado y captura (la marca es la integral de camino de SI con la regla local; la captura la dispara la sorpresa del detector de g3, sin aviso de cambio de tarea) en la red del proyecto, en los tres bancos de la comparación externa, 10 semillas, c calibrada en las piloto con las 3 tareas de calibración | No cumple el criterio principal. En `pmnist_agem`, +18.5 puntos (IC [14.6, 22.4], 10 de 10): 65.4 contra 46.9 %, con el olvido de 0.37 a 0.22. En `pmnist_hlop` la calibración eligió c 0.0001 y no hay diferencia (70.3 contra 70.3 %). En `smnist_mir`, −4.9. El control de daño se cumple. Borrada del código; queda en bff7a9f | La falla en `pmnist_hlop` tiene dos partes. (1) La calibración con 3 tareas: con 3 tareas el olvido de h3c en ese banco es chico y consolidar frena más de lo que protege, así que eligió c 0.0001, que la deja apagada. (2) El efecto es chico aun con la mejor fuerza: en el diagnóstico con las 10 tareas, en las semillas piloto, c 10 da +2.6 puntos, contra +21.2 de c 1 en `pmnist_agem`. La diferencia entre bancos no está aislada: el lote de 64 promedia el cambio y la marca crece con sus cuadrados; la capa es de 800. En el dividido por clases, como con EWC y SI, regularizar sin repaso no sale del piso. Queda como candidata a retomar, calibrada con la secuencia completa; el código está en bff7a9f |
 | 2026-12-20 | Comparación externa | Ronda 1: la red del cerebro por defecto (H3c, aprendiendo siempre) en tres bancos públicos de aprendizaje continuo de una pasada (MNIST permutado con los protocolos de A-GEM y HLOP, MNIST dividido por clases con el de MIR), 10 semillas, contra fa, DFA, bp, reservorio, SGD, EWC y SI reimplementados y las cifras publicadas | Al nivel de SGD sin protección: 46.9, 70.3 y 19.0 %. Debajo de EWC y SI locales por 20 a 40 puntos, de HLOP por 24.9 y de ER-MIR por 68.6. Acierto en línea 22 a 26 puntos debajo de SGD; en el permutado de HLOP no llega a 0.9 dentro de ninguna tarea | La red no tiene consolidación ni repaso, y su crédito es el de fa: en estos bancos la meseta no recorta y H3c da el mismo cambio que fa. En la misma red, el paso de bp a fa explica 13 a 23 puntos del acierto en línea |
 | 2026-12-20 | Mundo | Etapa 4, necesidad 5: compuerta g3 (necesidad de energía alostática o de información con histéresis: nace en «aprender», consolida con el error bajo y estable, reabre ante el error inesperado), θ 0.7 calibrado en 20 semillas piloto, 272 semillas nuevas (338 a 609) contra aprender siempre | Cumplen los criterios 1, 2 y 4. El 3 no: 36 % menos de energía de aprender con vida no inferior, pero anticipa 0.029 menos (IC [−0.045, −0.014]). Por tercio de vida: −0.066, −0.014 y 0.000 | θ 0.7 queda apenas debajo del error inicial (0.75): g3 pasa el 19 % de los pasos en «aprender» y cierra durante la crianza. Con 20 semillas piloto, el error estándar de la anticipación (~0.03) no permitía ver la pérdida. Igual que en necesidad 4, cerrar al principio de la vida cuesta y cerrar después no |
 | 2026-12-20 | Mundo | Compuerta g2 como default: entró en necesidad 3 con 33 semillas, por «no peor» contra aprender siempre (anticipación −0.025, IC [−0.070, 0.021]); necesidad 4 la confirmó con 272 semillas nuevas y no inferioridad con margen | Con 272 semillas, la anticipación queda debajo de la de aprender siempre (−0.020, IC [−0.036, −0.005]) y pasa el margen de 0.03. La compuerta sale del default, que vuelve a ser aprender siempre | Es el resultado que el método debe dar. Con 33 semillas, el IC de la anticipación (±0.045) no podía separar una pérdida de 0.02 del empate; con la potencia preinscrita (±0.015), sí. «No peor» era ausencia de evidencia. La confirmación con potencia la convirtió en evidencia de una pérdida chica y real |
@@ -2996,7 +3204,8 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
   última ventana da 0.081 con el período crítico y 0.088 aprendiendo siempre, con máximos de 0.30 y
   0.28.
 - **Etapa 5, memoria y aprendizaje continuo, en curso.** La primera prueba, marcado y captura
-  ([6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)), no cumplió: ganó en el permutado de A-GEM y no en el de HLOP. La segunda está en
+  ([6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)), ganó en el permutado de A-GEM y no en el de HLOP. La segunda, proyección ortogonal
+  hebbiana ([6.8](#68-proyección-ortogonal-hebbiana-etapa-5-segunda-prueba)), ganó en los dos y el mundo la rechazó por la vida. La tercera está en
   [Lo que sigue](#lo-que-sigue).
 - **Comparación externa** ([9.1](#91-comparación-externa)), ronda 1 medida: en MNIST permutado
   y dividido de una pasada, la red queda al nivel de SGD sin protección. Las brechas medidas son,
@@ -3216,6 +3425,7 @@ con DSR, así que no se exige reproducción: van da 84.6 % contra 70.61 % del Ba
 |---|---|---|---|---|---|---|
 | **h3c, red del proyecto** | **46.9** [43.7, 50.2] | 0.37 | 81.8 | 68.1 | 50 429 | 5 201 |
 | h3c con marcado y captura, c 1 (etapa 5, [6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)) | 65.4 [62.4, 68.5] | 0.22 | 86.1 | 76.9 | 56 324 | 5 862 |
+| **h3c con proyección ortogonal hebbiana, τ 0.70 (etapa 5, [6.8](#68-proyección-ortogonal-hebbiana-etapa-5-segunda-prueba))** | **74.3** [72.4, 76.2] | 0.17 | 90.0 | 77.9 | 42 059 | 3 954 |
 | h3c, muestra por muestra | 46.6 [43.9, 49.3] | 0.37 | 81.7 | 68.7 | 49 847 | 5 197 |
 | fa | 46.8 [43.5, 50.1] | 0.37 | 81.8 | 68.2 | 50 394 | 5 201 |
 | DFA | 43.2 [39.8, 46.6] | 0.18 | 59.8 | 50.1 | 53 629 | 4 100 |
@@ -3245,6 +3455,7 @@ aprendizaje y la Fisher acumulada en la única pasada.
 |---|---|---|---|---|---|---|
 | **h3c, red del proyecto** | **70.3** [68.6, 71.9] | 0.17 | 86.0 | 70.6 | 60 990 | 13 077 |
 | h3c con marcado y captura, c 0.0001 (etapa 5, [6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)) | 70.3 [68.6, 71.9] | 0.17 | 86.0 | 70.6 | 60 990 | 13 077 |
+| **h3c con proyección ortogonal hebbiana, τ 0.90 (etapa 5, [6.8](#68-proyección-ortogonal-hebbiana-etapa-5-segunda-prueba))** | **81.9** [81.7, 82.2] | 0.04 | 85.4 | 68.1 | 61 000 | 9 393 |
 | fa | 70.3 [68.6, 71.9] | 0.17 | 86.0 | 70.6 | 60 990 | 13 077 |
 | DFA | 74.1 [72.5, 75.8] | 0.14 | 87.0 | 72.5 | 60 870 | 13 272 |
 | bp en la misma red en tasas | 69.4 [67.7, 71.1] | 0.25 | 91.9 | 83.5 | 27 480 | 7 269 |
@@ -3269,6 +3480,7 @@ h3c (BWT −17.5) queda en el nivel del Baseline, 24.9 puntos debajo de HLOP.
 |---|---|---|---|---|---|---|
 | **h3c, red del proyecto** | **19.0** [18.1, 19.8] | 0.96 | 95.9 | 81.9 | 474 | 5 253 |
 | h3c con marcado y captura, c 10 (etapa 5, [6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)) | 14.1 [10.5, 17.6] | 0.71 | 71.1 | 63.8 | 768 | 5 695 |
+| h3c con proyección ortogonal hebbiana, τ 0.70 (etapa 5, [6.8](#68-proyección-ortogonal-hebbiana-etapa-5-segunda-prueba)); sin capturas | 19.0 [18.1, 19.8] | 0.96 | 95.9 | 81.9 | 474 | 5 253 |
 | h3c, muestra por muestra | 18.9 [18.7, 19.0] | 0.98 | 97.0 | 89.3 | 304 | 5 834 |
 | fa | 19.1 [18.0, 20.1] | 0.96 | 95.9 | 81.9 | 476 | 5 250 |
 | DFA | 18.8 [18.6, 19.1] | 0.98 | 97.1 | 83.2 | 416 | 5 702 |
@@ -3344,6 +3556,21 @@ aviso de cambio de tarea. Las filas están en las tablas de arriba.
 - No cumple el criterio principal, que exigía los dos permutados, y se borró del código.
 - Brecha que sigue abierta: 19 a 22 puntos contra EWC y SI locales, con gradiente y fronteras de
   tarea, y 24.9 contra HLOP.
+
+**Etapa 5, segunda prueba: proyección ortogonal hebbiana** ([6.8](#68-proyección-ortogonal-hebbiana-etapa-5-segunda-prueba)). Es la misma red con un circuito
+lateral por capa que aprende el subespacio de su entrada y saca la traza de la plasticidad de lo
+consolidado; la captura la disparan el error inesperado y la novedad sensorial, sin aviso de cambio
+de tarea. Filas en las tablas de arriba.
+
+- Cumple el criterio en los dos permutados: +27.3 puntos en `pmnist_agem` (74.3 %) y +11.7 en
+  `pmnist_hlop` (81.9 %), 10 de 10 cada uno.
+- Es la primera vez que la red supera cifras publicadas de métodos con consolidación: en
+  `pmnist_agem` queda 6.0 puntos sobre EWC y 4.7 sobre MAS, y 14.8 debajo de A-GEM.
+- En `pmnist_hlop` queda 13.2 puntos debajo de HLOP (95.15 %), con BWT −3.8 contra −1.30. La
+  brecha restante es aprender en una pasada: justo después de cada tarea, 85.4 % contra 96.0 % de
+  SGD en la misma red.
+- El dividido por clases no cambia: sin capturas y sin repaso, 19.0 %.
+- En el mundo acortó la vida y se borró del código; queda en 01c6078.
 
 **Estado del arte relevado.** Métodos de aprendizaje con reglas locales o bioinspiradas y lo que
 publican. Las cifras están verificadas en la fuente original; «una pasada» marca si el trabajo
@@ -3564,6 +3791,7 @@ experiments/lanzar_fase4.sh 0 1 100 f4r                     # mundo, fase 4 redu
 | `agent/necesidad` | etapa 4: necesidad 1, 2, 2t y 3 en el mundo digital; mundo de orden 2; banco de conjunciones | fusionada. El cerebro se borró tres veces por el criterio fijado (queda en e0155a0, 751393a y, en tasas, 492430a); necesidad 3 lo restituyó en tasas y es el cerebro por defecto |
 | `agent/externo` | comparación externa ([9.1](#91-comparación-externa)): bancos `pmnist_agem`, `pmnist_hlop` y `smnist_mir` | fusionada; ronda 1 medida |
 | `agent/etapa5` | etapa 5, primera prueba: consolidación por marcado y captura ([6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)) | fusionada; no cumplió y el mecanismo se borró (queda en bff7a9f) |
+| `agent/etapa5b` | etapa 5, segunda prueba: proyección ortogonal hebbiana ([6.8](#68-proyección-ortogonal-hebbiana-etapa-5-segunda-prueba)) | fusionada; ganó en los bancos, el mundo la rechazó y el mecanismo se borró (queda en 01c6078) |
 | `agent/readme` | reescritura del README | fusionada |
 | `agent/sueno` | sueño sobre CD, chainF, cambio de etiqueta y regla oculta | fusionada; el sueño se borró de `Cortex` |
 | `agent/lenguaje` | banco de C, C++ y Rust | fusionada; ganó Rust por el puntaje fijado |
