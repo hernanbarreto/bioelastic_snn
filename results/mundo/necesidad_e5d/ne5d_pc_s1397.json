@@ -1,0 +1,279 @@
+{
+ "cond": "pc",
+ "semilla": 1397,
+ "vida": 7906,
+ "murio": true,
+ "causa": "energia",
+ "energia_total": 17.12230943999997,
+ "racion": 1.2983782800000003,
+ "ingreso_apuestas": 18.479999999999958,
+ "balance_por_paso": 0.00017172913736402575,
+ "spikes": 6376034,
+ "sinapsis": 9496886,
+ "pred_real_acierto": 0.6970887658510448,
+ "pred_real_n": 5599,
+ "pred_real_acierto_ultimo_tercio": 0.6943203573707721,
+ "pred_real_acierto_tercios": [
+  0.6205035971223022,
+  0.7936946902654868,
+  0.6943203573707721
+ ],
+ "frac_tiempo_real": 0.7081963066025804,
+ "apuestas": {
+  "real": [
+   309,
+   231
+  ],
+  "falsa": [
+   0,
+   0
+  ],
+  "toxica": [
+   0,
+   0
+  ]
+ },
+ "serie_E_cada_100": [
+  0.4633,
+  0.4761,
+  0.4499,
+  0.4051,
+  0.6312,
+  0.5814,
+  0.5381,
+  0.5378,
+  0.4721,
+  0.5634,
+  0.6686,
+  0.5331,
+  0.6595,
+  0.6447,
+  0.6258,
+  0.6239,
+  0.6439,
+  0.678,
+  0.592,
+  0.6373,
+  0.7148,
+  0.6022,
+  0.8597,
+  0.9544,
+  0.8833,
+  0.9607,
+  0.7636,
+  0.7234,
+  0.6712,
+  0.69,
+  0.6312,
+  0.6639,
+  0.6044,
+  0.6505,
+  0.661,
+  0.8151,
+  0.7955,
+  0.6441,
+  0.8259,
+  0.6923,
+  0.5895,
+  0.5155,
+  0.6021,
+  0.6715,
+  0.7203,
+  0.7086,
+  0.7782,
+  0.6651,
+  0.7333,
+  0.7689,
+  0.6753,
+  0.6477,
+  0.7211,
+  0.5943,
+  0.703,
+  0.6725,
+  0.8175,
+  0.7078,
+  0.645,
+  0.7648,
+  0.5986,
+  0.7014,
+  0.7359,
+  0.7774,
+  0.7809,
+  0.8372,
+  0.7666,
+  0.7008,
+  0.7734,
+  0.5979,
+  0.7201,
+  0.6337,
+  0.615,
+  0.6383,
+  0.6514,
+  0.5755,
+  0.338,
+  0.2936,
+  0.0127
+ ],
+ "serie_actividad": [
+  [
+   1000,
+   381.304,
+   0.0
+  ],
+  [
+   2000,
+   429.789,
+   0.0
+  ],
+  [
+   3000,
+   442.414,
+   0.0469
+  ],
+  [
+   4000,
+   446.772,
+   0.0938
+  ],
+  [
+   5000,
+   486.116,
+   0.0625
+  ],
+  [
+   6000,
+   498.561,
+   0.0625
+  ],
+  [
+   7000,
+   514.409,
+   0.0781
+  ]
+ ],
+ "cambios_t": [
+  241,
+  311,
+  337,
+  1070,
+  1366,
+  2220,
+  2347,
+  4019,
+  7537
+ ],
+ "cambios_tipo": [
+  "nueva",
+  "vuelve",
+  "nueva",
+  "vuelve",
+  "vuelve",
+  "vuelve",
+  "vuelve",
+  "vuelve",
+  "nueva"
+ ],
+ "acierto_por_tipo": {
+  "inicial": 0.3080168776371308,
+  "vuelve": 0.7748544819557626,
+  "nueva": 0.4704779756326148,
+  "n_inicial": 237,
+  "n_vuelve": 4295,
+  "n_nueva": 1067
+ },
+ "reaprendizaje": [
+  {
+   "t0": 241,
+   "previo": 0.33,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 311,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 311,
+   "previo": 0.325,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 337,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 337,
+   "previo": 0.345,
+   "pasos": 211,
+   "predicciones": 200,
+   "caida": 0.565,
+   "hasta": 1070,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 1070,
+   "previo": 0.67,
+   "pasos": 231,
+   "predicciones": 200,
+   "caida": 0.625,
+   "hasta": 1366,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 1366,
+   "previo": 0.69,
+   "pasos": 268,
+   "predicciones": 200,
+   "caida": 0.675,
+   "hasta": 2220,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 2220,
+   "previo": 0.765,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 2347,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 2347,
+   "previo": 0.67,
+   "pasos": 270,
+   "predicciones": 200,
+   "caida": 0.865,
+   "hasta": 4019,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 4019,
+   "previo": 0.925,
+   "pasos": 1194,
+   "predicciones": 872,
+   "caida": 0.64,
+   "hasta": 7537,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 7537,
+   "previo": 0.77,
+   "pasos": null,
+   "predicciones": null,
+   "caida": 0.22,
+   "hasta": 7906,
+   "tipo": "nueva"
+  }
+ ],
+ "cpu_s": 5.17011152699979,
+ "spk_percibir": 3655210.0,
+ "spk_aprender": 2721784.0,
+ "syn_red": 6581953.0,
+ "syn_lectura": 2916084.0,
+ "eventos": 5990,
+ "validos": 7205,
+ "necesidad_media": 0.19099439805503146,
+ "compuerta_media": 0.8283149023142744,
+ "modo_aprender_media": 0.1648854961832061,
+ "energia_aprender": 3.10170548,
+ "energia_aprender_por_paso": 0.00039232298001517835
+}

@@ -246,3 +246,23 @@ def test_criterios_de_la_tercera_prueba_son_los_preinscritos():
         assert crit["bancos"][banco]["tau"] == hip[banco]["hp"]["tau"]
     assert [c["nombre"] for c in crit["mundo_w3"]["candidatos"]] == ["W3a", "W3b", "W3c"]
     assert crit["prueba_en_w3"]["semillas"] == [1154, 1425]
+
+
+def test_w4_la_apuesta_errada_cuesta_y_el_oraculo_acierta_lo_pedido():
+    import exp_necesidad as N
+    from bioelastic.mundo import Mundo, config
+    m = Mundo(config(capacidad=0, fuentes=("real", "real", "ruido"), firmas=(0, 3, -1), tasa_cambio=0.0,
+                     ciclo_orden2=12, ciclo_max_orden1=0.34, costo_error_apuesta=0.04), semilla=0)
+    from bioelastic.mundo import Agente
+    i = m.agregar_agente(Agente(semilla=1, K=3, aprendiz="minimo"))
+    a = m.agentes[i]
+    a.fuente = 0
+    E0 = a.vit.E
+    d0 = m.balance()
+    m._apostar(i, 0, 1)                                     # errada: pierde 0.04
+    assert a.vit.E == pytest.approx(E0 - 0.04) and abs(m.balance() - d0) < 1e-9
+    v = lambda k, p, s: 2
+    o = N.CuriosidadOraculo(G, 3, v, 0.7, semilla=5)
+    ac = np.mean([np.argmax(o.prediccion(0, 1, 1)) == 2 for _ in range(4000)])
+    assert abs(ac - 0.7) < 0.03 and o.prediccion(0, 1, 1).max() == pytest.approx(0.7)
+    assert np.allclose(N.CuriosidadOraculo(G, 3, lambda k, p, s: None, 0.9, 0).prediccion(2, 0, 0), 0.25)

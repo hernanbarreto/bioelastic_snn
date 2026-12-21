@@ -1,0 +1,138 @@
+{
+ "cond": "c",
+ "semilla": 1365,
+ "vida": 4125,
+ "murio": true,
+ "causa": "energia",
+ "energia_total": 6.747807999999975,
+ "racion": 9.44856699999992,
+ "ingreso_apuestas": 3.0400000000000014,
+ "balance_por_paso": -0.0008988625454545391,
+ "spikes": 1335808,
+ "sinapsis": 0,
+ "pred_real_acierto": 0.24895506792058517,
+ "pred_real_n": 3828,
+ "pred_real_acierto_ultimo_tercio": 0.25193199381761977,
+ "pred_real_acierto_tercios": [
+  0.25,
+  0.24497681607418856,
+  0.25193199381761977
+ ],
+ "frac_tiempo_real": 0.928,
+ "apuestas": {
+  "real": [
+   194,
+   38
+  ],
+  "falsa": [
+   0,
+   0
+  ],
+  "toxica": [
+   0,
+   0
+  ]
+ },
+ "serie_E_cada_100": [
+  0.4085,
+  0.4833,
+  0.4385,
+  0.4696,
+  0.5218,
+  0.4819,
+  0.4951,
+  0.4651,
+  0.471,
+  0.4411,
+  0.4595,
+  0.4602,
+  0.4782,
+  0.4976,
+  0.4795,
+  0.4406,
+  0.4776,
+  0.4598,
+  0.5292,
+  0.4583,
+  0.5373,
+  0.4353,
+  0.4724,
+  0.4519,
+  0.4722,
+  0.4742,
+  0.4701,
+  0.442,
+  0.4312,
+  0.4904,
+  0.538,
+  0.4887,
+  0.4376,
+  0.4329,
+  0.4985,
+  0.4763,
+  0.483,
+  0.4582,
+  0.4539,
+  0.4796,
+  0.1252
+ ],
+ "serie_actividad": [
+  [
+   1000,
+   324.486,
+   0.0
+  ],
+  [
+   2000,
+   324.537,
+   0.0
+  ],
+  [
+   3000,
+   322.05,
+   0.0156
+  ],
+  [
+   4000,
+   324.445,
+   0.0
+  ]
+ ],
+ "cambios_t": [
+  3456
+ ],
+ "cambios_tipo": [
+  "nueva"
+ ],
+ "acierto_por_tipo": {
+  "inicial": 0.24719451371571072,
+  "vuelve": null,
+  "nueva": 0.25806451612903225,
+  "n_inicial": 3208,
+  "n_vuelve": 0,
+  "n_nueva": 620
+ },
+ "reaprendizaje": [
+  {
+   "t0": 3456,
+   "previo": 0.24,
+   "pasos": 203,
+   "predicciones": 200,
+   "caida": 0.25,
+   "hasta": 4125,
+   "tipo": "nueva"
+  }
+ ],
+ "cpu_s": 1.7298965199997838,
+ "spk_percibir": 1336115.0,
+ "spk_aprender": 0.0,
+ "syn_red": 0.0,
+ "syn_lectura": 0.0,
+ "eventos": 0,
+ "validos": 0,
+ "necesidad_media": 0.6508431088505919,
+ "compuerta_media": 0.0,
+ "modo_aprender_media": 3716.0,
+ "energia_aprender": 0.0,
+ "energia_aprender_por_paso": 0.0
+}

@@ -1,0 +1,127 @@
+{
+ "experimento": "etapa 5, cuarta prueba: un mundo en el que la inteligencia paga (W4), validado con dosis y respuesta antes de cualquier vida del cerebro; con W4 validado, la etapa 4 se re-mide y la proyección ortogonal hebbiana con necesidad se mide contra el default",
+ "fecha_preinscripcion": "2026-12-20",
+ "commit_base": "416517b",
+ "antecedente": "tercera prueba (criterios_etapa5_3.json, README 6.9): en W2 y W3 el agente apuesta solo con hambre y gana lo que gasta; acertar más no se convierte en vida, así que el mundo no puede medir mejoras cognitivas",
+ "mundo_w4": {
+  "mundo": {
+   "capacidad": 0,
+   "fuentes": [
+    "real",
+    "real",
+    "ruido"
+   ],
+   "firmas": [
+    0,
+    3,
+    -1
+   ],
+   "por_spike": 1e-06,
+   "p_regen": 0.025,
+   "tasa_cambio": 0.0,
+   "ciclo_orden2": 12,
+   "ciclo_max_orden1": 0.34,
+   "tasa_estacion": 0.001,
+   "p_estacion_nueva": 0.2,
+   "costo_error_apuesta": 0.04
+  },
+  "diseno": "el de necesidad 6 (crianza, horizonte, red) con las estaciones de W3b (una cada 1 000 pasos, 0.2 de reglas nuevas al volver; tasa_cambio 0) y una economía nueva: una apuesta errada sobre una fuente que paga cuesta 0.04 de energía (la mitad del pago de un acierto, 0.08), además de gastar la unidad",
+  "justificacion": "las oportunidades ya son limitadas: cada fuente que paga repone una unidad con probabilidad 0.025 por paso, hasta 4. Lo que faltaba es que errar cueste: con pago P y costo C, el valor esperado de una apuesta es a P - (1 - a) C, que con C = P / 2 es positivo desde a = 1/3 y crece con el acierto. Así el ingreso sale del acierto y no solo de cuántas veces se apuesta",
+  "exploracion": "antes de fijar W4 se probaron, con oráculos de acierto 0.55 a 0.98 y el costo del cerebro, en las semillas piloto 100 a 102: costo del error 0.08 (0.55 muere al destete; 0.85 vive 5 047 a 30 000), 0.04 (0.55 vive unos 4 600 pasos, 0.70 unos 5 500, 0.85 unos 17 800 y 0.98 llega al horizonte, monótono en las tres semillas) y 0.03 (no monótono en una semilla). Se eligió 0.04. Esas semillas no se usan en la validación",
+  "validacion": {
+   "semillas": [
+    200,
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    208,
+    209,
+    210,
+    211,
+    212,
+    213,
+    214,
+    215,
+    216,
+    217,
+    218,
+    219,
+    220,
+    221,
+    222,
+    223,
+    224,
+    225,
+    226,
+    227,
+    228,
+    229,
+    230,
+    231,
+    232,
+    233,
+    234,
+    235,
+    236,
+    237,
+    238,
+    239,
+    240,
+    241,
+    242,
+    243,
+    244,
+    245,
+    246,
+    247,
+    248,
+    249,
+    250,
+    251,
+    252,
+    253,
+    254,
+    255,
+    256,
+    257,
+    258,
+    259
+   ],
+   "semillas_nota": "60 semillas piloto nuevas, por potencia: con el desvío de la exploración, las diferencias entre niveles vecinos tienen IC de unos ±1 500 pasos",
+   "costo_de_los_controles": "los controles pagan el costo del cerebro (costo basal 1.84e-3 en sus vidas, la enmienda 2 de criterios_etapa5_3.json); el mundo del cerebro tiene costo basal 1.0e-3",
+   "dosis_y_respuesta": {
+    "controles": "aprendiz mínimo con un oráculo que conoce la regla vigente y acierta con probabilidad a (si no, otro símbolo al azar), predicción calibrada: a en el símbolo elegido; condiciones or_<a>",
+    "niveles": [
+     0.4,
+     0.55,
+     0.7,
+     0.85,
+     0.98
+    ],
+    "regla": "la vida media crece de forma monótona con el acierto y cada diferencia pareada entre niveles vecinos (más alto - más bajo) tiene IC 95 % con límite inferior > 0"
+   },
+   "memoria": {
+    "controles": "aprendiz mínimo con la velocidad y el costo del cerebro (tabla con eta_pred 0.02): e, una tabla que se reescribe; e_ctx, una tabla por estación",
+    "regla": "IC 95 % de la diferencia pareada de vida e_ctx - e con límite inferior > 0 y diferencia media de al menos el 10 % de la vida media de e"
+   },
+   "si_no_pasa": "se ajusta el costo del error (0.03 o 0.05) y se valida de nuevo con semillas piloto nuevas (300 a 359), declarándolo; todo antes de cualquier vida del cerebro"
+  }
+ },
+ "con_w4_validado": {
+  "semillas": [
+   1154,
+   1425
+  ],
+  "semillas_nota": "272 semillas nuevas, de la 1154 a la 1425; las mismas para todas las condiciones",
+  "etapa_4_se_sostiene": "pc (el default) contra c (la misma red sin plasticidad) y d_pc (el reservorio con el mismo período crítico y g3): criterio 1 de 2.5, pc vive más que los dos (IC 95 % de la diferencia de vida > 0 y McNemar no significativo a favor del control)",
+  "calibracion_tau": "tau de la proyección en las semillas piloto 100 a 119 de W4, grilla 0.7, 0.8, 0.9, 0.95, 0.97 y 0.99: mayor anticipación media; empate dentro de 0.005, mayor vida media",
+  "prueba_hlop": "hl (el default con proyección tau, el circuito lateral sujeto a la necesidad) contra pc: no inferioridad de necesidad 4 con McNemar en vida (IC 95 % de hl - 0.9 pc > 0) y anticipación (IC 95 % de hl - pc > -0.03); además, descriptivo: vida y anticipación, y la velocidad de reaprendizaje, separadas por cambios a estaciones que vuelven con sus reglas y a reglas nuevas",
+  "decision": "si hl cumple, la proyección con necesidad pasa al default de CerebroTasas, del Agente y de la red del banco. Si no cumple, se registra como falla del mecanismo en un mundo que mide la memoria (regla 6 de 2.5) y se borra. W4 pasa a ser el mundo de evaluación por defecto si la validación lo justifica"
+ },
+ "presupuesto_cpu_h": 12,
+ "procesos": 1
+}

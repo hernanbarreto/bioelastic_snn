@@ -1,0 +1,272 @@
+{
+ "cond": "d_pc",
+ "semilla": 1325,
+ "vida": 6673,
+ "murio": true,
+ "causa": "energia",
+ "energia_total": 13.283378240000031,
+ "racion": 4.174463159999973,
+ "ingreso_apuestas": 14.800000000000011,
+ "balance_por_paso": 0.00022727735051700584,
+ "spikes": 4239934,
+ "sinapsis": 3591106,
+ "pred_real_acierto": 0.5233494363929146,
+ "pred_real_n": 5589,
+ "pred_real_acierto_ultimo_tercio": 0.6746126340882003,
+ "pred_real_acierto_tercios": [
+  0.37296497286630487,
+  0.5504246284501062,
+  0.6746126340882003
+ ],
+ "frac_tiempo_real": 0.8375543233927769,
+ "apuestas": {
+  "real": [
+   328,
+   185
+  ],
+  "falsa": [
+   0,
+   0
+  ],
+  "toxica": [
+   0,
+   0
+  ]
+ },
+ "serie_E_cada_100": [
+  0.4771,
+  0.4808,
+  0.4801,
+  0.5395,
+  0.4772,
+  0.4983,
+  0.5345,
+  0.522,
+  0.4854,
+  0.4765,
+  0.5958,
+  0.5193,
+  0.5964,
+  0.5864,
+  0.5866,
+  0.5832,
+  0.6465,
+  0.4979,
+  0.3952,
+  0.4461,
+  0.4622,
+  0.4742,
+  0.5075,
+  0.5139,
+  0.4757,
+  0.4808,
+  0.5643,
+  0.5067,
+  0.5529,
+  0.4334,
+  0.4917,
+  0.74,
+  0.5461,
+  0.6256,
+  0.6002,
+  0.7341,
+  0.6178,
+  0.5847,
+  0.5169,
+  0.7157,
+  0.5037,
+  0.2629,
+  0.2383,
+  0.28,
+  0.2505,
+  0.16,
+  0.2568,
+  0.413,
+  0.4982,
+  0.6542,
+  0.6947,
+  0.7643,
+  0.661,
+  0.6231,
+  0.8822,
+  1.0,
+  1.0,
+  1.0,
+  0.9067,
+  0.7857,
+  0.7963,
+  0.7808,
+  0.6896,
+  0.6802,
+  0.5899,
+  0.2229
+ ],
+ "serie_actividad": [
+  [
+   1000,
+   352.823,
+   0.0
+  ],
+  [
+   2000,
+   358.441,
+   0.0
+  ],
+  [
+   3000,
+   361.642,
+   0.0
+  ],
+  [
+   4000,
+   346.807,
+   0.0
+  ],
+  [
+   5000,
+   344.875,
+   0.0
+  ],
+  [
+   6000,
+   346.698,
+   0.0
+  ]
+ ],
+ "cambios_t": [
+  252,
+  425,
+  1077,
+  1503,
+  2518,
+  3568,
+  3712,
+  6359,
+  6631,
+  6673
+ ],
+ "cambios_tipo": [
+  "nueva",
+  "vuelve",
+  "vuelve",
+  "vuelve",
+  "vuelve",
+  "vuelve",
+  "vuelve",
+  "vuelve",
+  "vuelve",
+  "vuelve"
+ ],
+ "acierto_por_tipo": {
+  "inicial": 0.2589641434262948,
+  "vuelve": 0.5462461300309598,
+  "nueva": 0.21764705882352942,
+  "n_inicial": 251,
+  "n_vuelve": 5168,
+  "n_nueva": 170
+ },
+ "reaprendizaje": [
+  {
+   "t0": 252,
+   "previo": 0.275,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 425,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 425,
+   "previo": 0.23,
+   "pasos": 215,
+   "predicciones": 200,
+   "caida": 0.34,
+   "hasta": 1077,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 1077,
+   "previo": 0.415,
+   "pasos": 206,
+   "predicciones": 200,
+   "caida": 0.375,
+   "hasta": 1503,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 1503,
+   "previo": 0.45,
+   "pasos": 251,
+   "predicciones": 200,
+   "caida": 0.435,
+   "hasta": 2518,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 2518,
+   "previo": 0.39,
+   "pasos": 216,
+   "predicciones": 200,
+   "caida": 0.545,
+   "hasta": 3568,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 3568,
+   "previo": 0.58,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 3712,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 3712,
+   "previo": 0.54,
+   "pasos": 206,
+   "predicciones": 200,
+   "caida": 0.545,
+   "hasta": 6359,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 6359,
+   "previo": 0.745,
+   "pasos": null,
+   "predicciones": null,
+   "caida": 0.355,
+   "hasta": 6631,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 6631,
+   "previo": 0.395,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 6673,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 6673,
+   "previo": 0.48,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 6673,
+   "tipo": "vuelve"
+  }
+ ],
+ "cpu_s": 4.310034105000341,
+ "spk_percibir": 2351868.0,
+ "spk_aprender": 1888828.0,
+ "syn_red": 684749.0,
+ "syn_lectura": 2906640.0,
+ "eventos": 5362,
+ "validos": 6057,
+ "necesidad_media": 0.44354251023051805,
+ "compuerta_media": 0.8828942334186557,
+ "modo_aprender_media": 0.12811622915634802,
+ "energia_aprender": 2.03248356,
+ "energia_aprender_por_paso": 0.00030458317997901995
+}

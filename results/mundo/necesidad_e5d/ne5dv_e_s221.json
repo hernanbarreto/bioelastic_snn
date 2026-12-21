@@ -1,0 +1,298 @@
+{
+ "cond": "e",
+ "semilla": 221,
+ "vida": 8433,
+ "murio": true,
+ "causa": "energia",
+ "energia_total": 18.909849240000078,
+ "racion": 1.3922517628927304,
+ "ingreso_apuestas": 19.35999999999994,
+ "balance_por_paso": 5.337967034268482e-05,
+ "spikes": 58282,
+ "sinapsis": 15022181,
+ "pred_real_acierto": 0.8050992246024444,
+ "pred_real_n": 7609,
+ "pred_real_acierto_ultimo_tercio": 0.7794994040524433,
+ "pred_real_acierto_tercios": [
+  0.9208773991382687,
+  0.7140606538007089,
+  0.7794994040524433
+ ],
+ "frac_tiempo_real": 0.9022886280090122,
+ "apuestas": {
+  "real": [
+   295,
+   242
+  ],
+  "falsa": [
+   0,
+   0
+  ],
+  "toxica": [
+   0,
+   0
+  ]
+ },
+ "serie_E_cada_100": [
+  0.475,
+  0.4748,
+  0.4962,
+  0.555,
+  0.5092,
+  0.5168,
+  0.648,
+  0.6906,
+  0.6717,
+  0.7895,
+  0.7093,
+  0.7429,
+  0.721,
+  0.9831,
+  0.858,
+  0.7027,
+  0.722,
+  0.7025,
+  0.7342,
+  0.6318,
+  0.6047,
+  0.626,
+  0.8053,
+  0.6825,
+  0.7033,
+  0.797,
+  0.8742,
+  0.8201,
+  0.733,
+  0.6067,
+  0.6441,
+  0.7276,
+  0.7448,
+  0.6293,
+  0.7648,
+  0.7074,
+  0.6245,
+  0.5106,
+  0.474,
+  0.5267,
+  0.4542,
+  0.4847,
+  0.388,
+  0.3671,
+  0.5189,
+  0.7097,
+  0.6369,
+  0.6878,
+  0.8137,
+  0.5839,
+  0.676,
+  0.6936,
+  0.7071,
+  0.79,
+  0.7071,
+  0.5887,
+  0.6956,
+  0.5448,
+  0.6847,
+  0.9999,
+  0.9596,
+  0.8356,
+  0.8538,
+  0.7122,
+  0.8011,
+  0.819,
+  0.677,
+  0.7399,
+  0.6949,
+  0.6361,
+  0.5615,
+  0.5431,
+  0.7343,
+  0.6939,
+  0.6971,
+  0.6684,
+  0.5859,
+  0.6416,
+  0.6822,
+  0.7055,
+  0.6139,
+  0.5634,
+  0.5399,
+  0.1736
+ ],
+ "serie_actividad": [
+  [
+   1000,
+   6.996,
+   null
+  ],
+  [
+   2000,
+   6.597,
+   null
+  ],
+  [
+   3000,
+   6.773,
+   null
+  ],
+  [
+   4000,
+   6.969,
+   null
+  ],
+  [
+   5000,
+   7.0,
+   null
+  ],
+  [
+   6000,
+   6.999,
+   null
+  ],
+  [
+   7000,
+   6.965,
+   null
+  ],
+  [
+   8000,
+   6.998,
+   null
+  ]
+ ],
+ "cambios_t": [
+  26,
+  200,
+  474,
+  682,
+  3350,
+  3418,
+  3720,
+  4737,
+  4930,
+  5414,
+  7132,
+  8168,
+  8267
+ ],
+ "cambios_tipo": [
+  "nueva",
+  "vuelve",
+  "vuelve",
+  "vuelve",
+  "nueva",
+  "vuelve",
+  "vuelve",
+  "vuelve",
+  "vuelve",
+  "vuelve",
+  "vuelve",
+  "vuelve",
+  "nueva"
+ ],
+ "reaprendizaje": [
+  {
+   "t0": 474,
+   "previo": 0.78,
+   "pasos": 207,
+   "predicciones": 200,
+   "caida": 0.78,
+   "hasta": 682,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 682,
+   "previo": 0.78,
+   "pasos": 241,
+   "predicciones": 200,
+   "caida": 0.75,
+   "hasta": 3350,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 3350,
+   "previo": 1.0,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 3418,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 3418,
+   "previo": 0.795,
+   "pasos": 234,
+   "predicciones": 200,
+   "caida": 0.995,
+   "hasta": 3720,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 3720,
+   "previo": 1.0,
+   "pasos": null,
+   "predicciones": null,
+   "caida": 0.37,
+   "hasta": 4737,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 4737,
+   "previo": 0.855,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 4930,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 4930,
+   "previo": 0.65,
+   "pasos": 225,
+   "predicciones": 200,
+   "caida": 0.895,
+   "hasta": 5414,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 5414,
+   "previo": 1.0,
+   "pasos": 511,
+   "predicciones": 488,
+   "caida": 0.42,
+   "hasta": 7132,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 7132,
+   "previo": 1.0,
+   "pasos": null,
+   "predicciones": null,
+   "caida": 0.375,
+   "hasta": 8168,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 8168,
+   "previo": 0.895,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 8267,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 8267,
+   "previo": 0.795,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 8433,
+   "tipo": "nueva"
+  }
+ ],
+ "cpu_s": 4.155990329999895,
+ "energia_aprender": 0.60088724,
+ "energia_aprender_por_paso": 7.125426775761889e-05
+}

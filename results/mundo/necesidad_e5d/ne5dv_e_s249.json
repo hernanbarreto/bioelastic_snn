@@ -1,0 +1,144 @@
+{
+ "cond": "e",
+ "semilla": 249,
+ "vida": 4252,
+ "murio": true,
+ "causa": "energia",
+ "energia_total": 9.449928639999985,
+ "racion": 1.0221324800000005,
+ "ingreso_apuestas": 9.280000000000006,
+ "balance_por_paso": -3.9964402634049594e-05,
+ "spikes": 29408,
+ "sinapsis": 6807016,
+ "pred_real_acierto": 0.7851127411029611,
+ "pred_real_n": 3681,
+ "pred_real_acierto_ultimo_tercio": 0.789259560618389,
+ "pred_real_acierto_tercios": [
+  0.7790973871733967,
+  0.7872161480235492,
+  0.789259560618389
+ ],
+ "frac_tiempo_real": 0.8657102539981185,
+ "apuestas": {
+  "real": [
+   153,
+   116
+  ],
+  "falsa": [
+   0,
+   0
+  ],
+  "toxica": [
+   0,
+   0
+  ]
+ },
+ "serie_E_cada_100": [
+  0.5242,
+  0.5891,
+  0.9058,
+  0.7853,
+  0.8011,
+  0.7341,
+  0.5351,
+  0.4802,
+  0.5193,
+  0.5481,
+  0.5666,
+  0.6163,
+  0.5536,
+  0.791,
+  0.8604,
+  0.8081,
+  0.7275,
+  0.4871,
+  0.593,
+  0.4863,
+  0.4166,
+  0.5225,
+  0.4798,
+  0.6683,
+  0.7073,
+  0.7756,
+  0.7462,
+  0.7544,
+  0.6999,
+  0.9606,
+  0.8139,
+  0.8739,
+  0.9814,
+  0.8804,
+  0.8138,
+  0.7377,
+  0.676,
+  0.6907,
+  0.5714,
+  0.573,
+  0.3675,
+  0.2099
+ ],
+ "serie_actividad": [
+  [
+   1000,
+   6.841,
+   null
+  ],
+  [
+   2000,
+   6.987,
+   null
+  ],
+  [
+   3000,
+   7.0,
+   null
+  ],
+  [
+   4000,
+   6.823,
+   null
+  ]
+ ],
+ "cambios_t": [
+  676,
+  1827,
+  3795
+ ],
+ "cambios_tipo": [
+  "nueva",
+  "vuelve",
+  "nueva"
+ ],
+ "reaprendizaje": [
+  {
+   "t0": 676,
+   "previo": 1.0,
+   "pasos": 628,
+   "predicciones": 580,
+   "caida": 0.34,
+   "hasta": 1827,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 1827,
+   "previo": 1.0,
+   "pasos": 730,
+   "predicciones": 630,
+   "caida": 0.51,
+   "hasta": 3795,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 3795,
+   "previo": 1.0,
+   "pasos": null,
+   "predicciones": null,
+   "caida": 0.355,
+   "hasta": 4252,
+   "tipo": "nueva"
+  }
+ ],
+ "cpu_s": 2.7243493940000008,
+ "energia_aprender": 0.27228064,
+ "energia_aprender_por_paso": 6.403589840075259e-05
+}
