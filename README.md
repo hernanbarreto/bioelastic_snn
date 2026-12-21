@@ -3545,16 +3545,17 @@ solo los modos fuertes es la forma estable.
   puntos del mejor de la grilla, con la regla del borde. ε queda fijo en 0.3 por presupuesto.
 - **Criterio en bancos:** acierto en línea mayor que el del control, IC 95 % > 0, en los dos
   permutados; y acierto final no inferior con margen de 2 puntos, IC > −0.02, en los tres bancos.
-- **Si gana en bancos, W4:** 272 semillas nuevas, de la 1698 a la 1969, contra el default vigente
-  (lo), con la tasa calibrada en las semillas piloto 100 a 119.
+- **Si gana en bancos, W4:** 272 semillas nuevas, de la 1970 a la 2241, contra el default vigente
+  (lo), con la tasa calibrada en las semillas piloto 100 a 119. La enmienda 1, antes de correr
+  ninguna vida, movió las semillas desde la 1698: el rango 1698 a 1969 quedó reservado para otra
+  prueba.
   - No inferioridad con los márgenes de necesidad 4: vida (vm − 0.9 lo, IC > 0, y McNemar), anticipación
     (0.03), balance (10⁻⁵) y estabilidad (95 %).
   - Ganancia, en el primer nivel del principio de prioridad que no empate: anticipación; si empata,
     velocidad de reaprendizaje tras reglas nuevas (IC por bootstrap de la diferencia de medianas);
     si empata, energía de aprender. Pasa al default con la no inferioridad y la ganancia.
-- **Descriptivo, solo en bancos:** la salida en log-odds con la proyección candidata
-  (`h3c_lo_hlopn`, la tasa del control y el τ de la segunda prueba de la etapa 5), contra `h3c_lo` y
-  contra `h3c_hlopn`: una aprende rápido y la otra protege.
+- **Combinación con la proyección:** estaba preinscrita como descriptiva. La enmienda 1, antes de
+  correrla, la quitó de esta prueba: pasa a ser una prueba formal propia, para no mezclar causas.
 
 ## 7. Registro de resultados negativos
 

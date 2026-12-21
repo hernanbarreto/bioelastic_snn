@@ -84,8 +84,8 @@ def test_redtasas_h3c_lo_vm():
     for _ in range(20):
         red.train_batch(rng.random((10, 12)).astype(np.float32), rng.integers(0, 4, 10))
     assert all(not np.allclose(a, b) for a, b in zip(W0, red.W[1:]))
-    comb = XE.construir("h3c_lo_hlopn", [12, 6, 4], {"eta": 0.1, "tau": 0.7}, 0)
-    assert comb.regla_salida == "logodds" and comb.ph is not None
+    with pytest.raises(ValueError):
+        XE.construir("h3c_lo_hlopn", [12, 6, 4], {"eta": 0.1, "tau": 0.7}, 0)   # quitado (enmienda 1)
 
 
 def test_regla_de_eleccion_de_la_tasa():
@@ -114,11 +114,11 @@ def test_fabrica_y_semillas_de_w4():
     crit = json.loads(CRIT.read_text())
     d = dict(crit["diseno"], eta_modos=0.3)
     for cond, eta, vm in (("vm", 0.3, True), ("vm_0.03", 0.03, True), ("lo", 0.1, False)):
-        c = X.fabrica(cond, 1698, d, 3)(20, 6, G, np.random.default_rng(0))
+        c = X.fabrica(cond, 1970, d, 3)(20, 6, G, np.random.default_rng(0))
         assert c.red.eta == pytest.approx(eta) and c.red.salida == "logodds"
         assert (c.vm is not None) == vm and (c.vm is None or c.vm.eps == 0.3)
     s = crit["semillas_medicion"]
-    assert s == list(range(1698, 1970))
+    assert s == list(range(1970, 2242))      # enmienda 1: 1698 a 1969 quedan para otra prueba
     usadas = set()
     for f in (RAIZ / "results" / "mundo").glob("*/*.json"):
         if f.parent.name == "necesidad_vm":

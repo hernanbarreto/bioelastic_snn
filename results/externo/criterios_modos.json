@@ -55,5 +55,10 @@
   "A": "acierto final no inferior con margen de 2 puntos: IC 95 % de A(h3c_lo_vm) - A(h3c_lo) > -0.02 en los tres bancos",
   "decision": "si cumple los dos, pasa a W4 (criterios_necesidad_vm.json)"
  },
- "descriptivo": "la combinación h3c_lo_hlopn (salida en log-odds con la proyección candidata, la tasa del control y el tau de hiperparametros_etapa5_2.json), semillas 0 a 9, contra h3c_lo y contra h3c_hlopn; se reduce a las semillas 0 a 4 si el presupuesto de CPU no alcanza"
+ "descriptivo": "quitado por la enmienda 1",
+ "enmienda_1": {
+  "fecha": "2026-12-21",
+  "antes_de_medir": "la combinación descriptiva",
+  "cambio": "se quita la combinación descriptiva h3c_lo_hlopn: pasa a ser una prueba formal propia en otra rama (agent/etapa5f-lo-hlopn), para no mezclar causas. Ninguna corrida de la combinación se hizo. Los criterios del candidato no cambian"
+ }
 }

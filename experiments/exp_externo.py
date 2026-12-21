@@ -40,7 +40,6 @@ Aprendices (mismo tamaño en cada banco):
            captura la disparan el error inesperado de g3 y la novedad sensorial, sin aviso de tarea
   h3c_lo   h3c con la salida en log-odds, d = t - e (prueba formal, criterios_logodds.json)
   h3c_lo_vm    h3c_lo con la velocidad propia por modo, local (criterios_modos.json)
-  h3c_lo_hlopn h3c_lo con la proyección ortogonal hebbiana candidata (descriptivo, criterios_modos.json)
   h3c_iid, van_iid   (solo smnist_mir) la misma corriente de 5 000 imágenes barajada: techo de una
            pasada sin cambio de distribución, como el «iid online» de MIR
 
@@ -51,8 +50,7 @@ Uso: python experiments/exp_externo.py calibrar <banco> <aprendices|todos>
      etapa 5, segunda prueba (h3c_hlop): calibrar_e5b <banco> | fijar_e5b | medir_e5b <banco> [s0-s1]
                                       | resumen_e5b
      salida en log-odds (h3c_lo): calibrar_lo <banco> | fijar_lo | medir_lo <banco> [s0-s1] | resumen_lo
-     velocidad por modo (h3c_lo_vm): fijar_vm | medir_vm <banco> [s0-s1] | medir_combinacion <banco> [s0-s1]
-                                      | resumen_vm
+     velocidad por modo (h3c_lo_vm): fijar_vm | medir_vm <banco> [s0-s1] | resumen_vm
      etapa 5, tercera prueba (h3c_hlopn, el circuito lateral sujeto a la necesidad):
                                       medir_e5c <banco> [s0-s1] | resumen_e5c
 """
@@ -467,8 +465,6 @@ def construir(aprendiz: str, sizes, hp: dict, seed: int, xi: float = 0.1):
         return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds")
     if a == "h3c_lo_vm":         # velocidad por modo local con salida en log-odds (criterios_modos.json)
         return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds", modos_eps=hp["eps"])
-    if a == "h3c_lo_hlopn":      # salida en log-odds con la proyección candidata (descriptivo)
-        return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds", hlop_tau=hp["tau"])
     if a in ("h3c_hlop", "h3c_hlopn"):
         return RedTasas(sizes, "h3c", hp["eta"], seed, hlop_tau=hp["tau"])
     if a in ("res", "fa", "dfa", "bp"):
@@ -977,15 +973,6 @@ def medir_vm(banco, aprendices=("h3c_lo", "h3c_lo_vm"), semillas=SEMILLAS_MEDICI
             _med_vm(banco, a, hip[a]["hp"], s)
 
 
-def medir_combinacion(banco, semillas=SEMILLAS_MEDICION):
-    """Descriptivo: la salida en log-odds con la proyección candidata (h3c_lo_hlopn), con la tasa del
-    control y el tau de la segunda prueba de la etapa 5."""
-    eta = json.loads(HIPER_VM.read_text())[banco]["h3c_lo"]["hp"]["eta"]
-    tau = json.loads(HIPER_E5B.read_text())[banco]["hp"]["tau"]
-    for s in semillas:
-        _med_vm(banco, "h3c_lo_hlopn", {"eta": eta, "tau": tau}, s)
-
-
 def resumen_vm():
     crit = json.loads(CRITERIOS_VM.read_text())
     hip = json.loads(HIPER_VM.read_text())
@@ -1004,21 +991,6 @@ def resumen_vm():
         fila = {"tasas": {a: hip[banco][a]["hp"] for a in R}, "comparacion": comp,
                 "en_linea_gana": bool(comp["en_linea"]["ic95"][0] > 0),
                 "A_no_inferior": bool(comp["A"]["ic95"][0] > -MARGEN_VM)}
-        eta = hip[banco]["h3c_lo"]["hp"]["eta"]
-        if HIPER_E5B.exists():
-            tau = json.loads(HIPER_E5B.read_text())[banco]["hp"]["tau"]
-            C = [_hecho(banco, f"medsc_h3c_lo_hlopn_{_hpstr({'eta': eta, 'tau': tau})}_s{s}") for s in SEMILLAS_MEDICION]
-            if all(r is not None for r in C):
-                d = {}
-                for m in ("A", "F", "en_linea"):
-                    a = np.array([r[m] for r in C], float)
-                    b = np.array([r[m] for r in R["h3c_lo"]], float)
-                    d[m] = {"h3c_lo_hlopn": float(a.mean()), "h3c_lo": float(b.mean()), "ic95_contra_h3c_lo": _ic(a - b)}
-                    H = [_hecho(banco, f"med_h3c_hlopn_s{s}") for s in SEMILLAS_MEDICION]
-                    if all(r is not None for r in H):
-                        h = np.array([r[m] for r in H], float)
-                        d[m].update({"h3c_hlopn": float(h.mean()), "ic95_contra_h3c_hlopn": _ic(a - h)})
-                fila["combinacion_descriptiva"] = {"tau": tau, "eta": eta, "medidas": d}
         out[banco] = fila
     perm = [b for b in ("pmnist_agem", "pmnist_hlop") if b in out]
     out["veredicto"] = {"en_linea_gana_en_los_permutados": bool(len(perm) == 2 and all(out[b]["en_linea_gana"] for b in perm)),
@@ -1247,8 +1219,6 @@ if __name__ == "__main__":
         fijar_vm()
     elif cmd == "medir_vm":
         medir_vm(sys.argv[2], semillas=_sem(sys.argv[3]) if len(sys.argv) > 3 else SEMILLAS_MEDICION)
-    elif cmd == "medir_combinacion":
-        medir_combinacion(sys.argv[2], _sem(sys.argv[3]) if len(sys.argv) > 3 else SEMILLAS_MEDICION)
     elif cmd == "resumen_vm":
         resumen_vm()
     elif cmd == "diagnostico_lo":
