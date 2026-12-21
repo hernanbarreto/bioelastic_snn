@@ -1,0 +1,90 @@
+{
+ "elegido": {
+  "umbral": 30,
+  "repasos_por_unidad": 16,
+  "A_piloto": 0.7595269027491163,
+  "repasos_por_muestra_piloto": 8.195739999999999,
+  "grilla": {
+   "U3_r4": {
+    "A": 0.7022,
+    "repasos_por_muestra": 2.38
+   },
+   "U3_r8": {
+    "A": 0.6999,
+    "repasos_por_muestra": 4.45
+   },
+   "U3_r16": {
+    "A": 0.7071,
+    "repasos_por_muestra": 8.86
+   },
+   "U10_r4": {
+    "A": 0.7121,
+    "repasos_por_muestra": 2.3
+   },
+   "U10_r8": {
+    "A": 0.6829,
+    "repasos_por_muestra": 4.4
+   },
+   "U10_r16": {
+    "A": 0.7594,
+    "repasos_por_muestra": 8.22
+   },
+   "U30_r4": {
+    "A": 0.6604,
+    "repasos_por_muestra": 2.14
+   },
+   "U30_r8": {
+    "A": 0.7475,
+    "repasos_por_muestra": 4.16
+   },
+   "U30_r16": {
+    "A": 0.7595,
+    "repasos_por_muestra": 8.2
+   }
+  }
+ },
+ "fijos": {
+  "k": 12,
+  "prioridad": true
+ },
+ "semillas_piloto": [
+  110,
+  111,
+  112,
+  113,
+  114,
+  115,
+  116,
+  117,
+  118,
+  119
+ ],
+ "bancos": {
+  "pmnist_agem": {
+   "k": 12,
+   "prioridad": true,
+   "eta": 0.03,
+   "umbral": 30,
+   "repasos_por_unidad": 16
+  },
+  "pmnist_hlop": {
+   "k": 12,
+   "prioridad": true,
+   "eta": 0.03,
+   "umbral": 30,
+   "repasos_por_unidad": 16
+  },
+  "smnist_mir": {
+   "k": 12,
+   "prioridad": true,
+   "eta": 0.1,
+   "umbral": 30,
+   "repasos_por_unidad": 16
+  }
+ },
+ "tau_hlopn": {
+  "pmnist_agem": 0.7,
+  "pmnist_hlop": 0.9,
+  "smnist_mir": 0.7
+ }
+}
