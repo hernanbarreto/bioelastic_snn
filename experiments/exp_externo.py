@@ -584,7 +584,8 @@ def evaluar(net, Xte, yte, t, actividad=False, trozo=2500):
     return ok / len(idx), (act / len(idx) if actividad else None)
 
 
-def correr(banco: str, aprendiz: str, hp: dict, semilla: int, fase: str = "med", datos=None) -> dict:
+def correr(banco: str, aprendiz: str, hp: dict, semilla: int, fase: str = "med", datos=None,
+           al_fin_de_tarea=None) -> dict:
     spec = BANCOS[banco]
     Xtr, ytr, Xte, yte = datos or mnist()
     todas = tareas(banco, semilla, ytr, yte)
@@ -626,6 +627,8 @@ def correr(banco: str, aprendiz: str, hp: dict, semilla: int, fase: str = "med",
         net.fin_tarea()
         if ph is not None:
             capturas.append(ph.capturas)
+        if al_fin_de_tarea is not None:          # diagnósticos (no cambia la corrida)
+            al_fin_de_tarea(net, k, ev, Xte, yte)
         ult = k == K - 1
         spk = []
         for jj in range(k + 1):
@@ -1585,6 +1588,43 @@ def resumen_lohl():
     return out
 
 
+def diag_lohl(banco, aprendiz, hp, semilla=100, n_test=1000):
+    """Diagnóstico de la séptima prueba (no elige nada; semillas piloto): al final de cada tarea,
+    (1) la energía residual de la entrada de cada capa plástica, |x - M^T M x|^2 / |x|^2, sobre el
+    test de cada tarea vista y de la siguiente (cuánto protege lo consolidado y cuánto espacio queda
+    para aprender); (2) la fracción de ocultas saturadas o apagadas (media sobre el test de la tarea
+    > 0.95 o < 0.01) por capa; (3) las neuronas consolidadas y las capturas."""
+    filas = []
+
+    def fin(net, k, ev, Xte, yte):
+        ph = net.ph
+
+        def entradas(t):
+            idx = t["test"][:n_test]
+            X = Xte[idx] if t["perm"] is None else Xte[idx][:, t["perm"]]
+            return net.forward(X)
+        fila = {"tarea": k, "capturas": ph.capturas if ph is not None else None,
+                "consolidadas": {l: int(len(c.M)) for l, c in ph.circ.items()} if ph is not None else None,
+                "residuo": {}, "saturadas": None}
+        for j in list(range(k + 1)) + ([k + 1] if k + 1 < len(ev) else []):
+            E = entradas(ev[j])
+            if j == k:
+                fila["saturadas"] = [float(np.mean((e.mean(0) > 0.95) | (e.mean(0) < 0.01))) for e in E[1:-1]]
+            if ph is not None:
+                r = {}
+                for l, c in ph.circ.items():
+                    Xa = ph.aumentar(E[l - 1]).astype(np.float64)
+                    Xh = Xa if not len(c.M) else Xa - (Xa @ c.M.T.astype(np.float64)) @ c.M.astype(np.float64)
+                    r[l] = float((Xh ** 2).sum() / (Xa ** 2).sum())
+                fila["residuo"]["siguiente" if j == k + 1 else str(j)] = r
+        filas.append(fila)
+    r = correr(banco, aprendiz, hp, semilla, "med", al_fin_de_tarea=fin)
+    r["diagnostico"] = filas
+    _guardar(banco, f"dx7_{aprendiz}_{_hpstr(hp)}_s{semilla}", r)
+    print(banco, aprendiz, hp, "A %.4f" % r["A"], "cpu %.0f" % r["cpu_s"], flush=True)
+    return r
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "calibrar":
@@ -1642,5 +1682,9 @@ if __name__ == "__main__":
         medir_lohl(sys.argv[2], _sem(sys.argv[3]) if len(sys.argv) > 3 else SEMILLAS_MEDICION)
     elif cmd == "resumen_lohl":
         resumen_lohl()
+    elif cmd == "diag_lohl":
+        # diag_lohl <banco> <aprendiz> eta=<v>,tau=<v> [semilla]
+        hp = {k: float(v) for k, v in (x.split("=") for x in sys.argv[4].split(","))}
+        diag_lohl(sys.argv[2], sys.argv[3], hp, int(sys.argv[5]) if len(sys.argv) > 5 else 100)
     else:
         raise SystemExit(__doc__)
