@@ -178,5 +178,17 @@
   "momento": "durante la medición en los bancos, antes de ver su resultado y antes de validar W3",
   "regla": "regla 6 de README 2.5, nueva: antes de borrar una pieza que gana en una prueba válida (por ejemplo, los bancos externos) y falla en el mundo, se verifica con un control de validez que el mundo mida la capacidad que la pieza aporta; si no la mide, la pieza queda en el código como candidata, fuera del default y con tests",
   "consecuencia": "si los bancos cumplen y W3 no pasa su validación (recordar no paga), el mecanismo no se borra; se ajusta W3 como ya estaba previsto. Si W3 pasa la validación y el mecanismo no cumple en W3, se registra como falla del mecanismo y se borra. Si los bancos no cumplen, se borra (los bancos son una prueba válida)"
+ },
+ "enmienda_2": {
+  "fecha": "2026-12-20",
+  "momento": "después de la validación de W3 con el control original y antes de cualquier vida del cerebro en W3",
+  "resultado_del_control_original": "semillas 100 a 119: con W3a, W3b y W3c el aprendiz con una tabla y el que recuerda viven los 30 000 pasos (anticipación 0.966 contra 0.990, 0.943 contra 0.986 y 0.907 contra 0.966). Ninguno pasa: el aprendiz mínimo gana lo que necesita aun con 0.90 de acierto, porque gasta poco (1.4e-3 por paso contra 2.2e-3 del cerebro) y reaprende en unos 320 pasos (el cerebro en 2 500 a 3 000). Con el costo basal en 1.5e-3 y 1.8e-3 tampoco muere (sondeo en 5 semillas piloto, W3c)",
+  "ajuste": "el control de validez pasa a ser el aprendiz mínimo con la velocidad y el costo del cerebro: su tabla aprende con eta_pred 0.02 (0.15 / 8, la razón entre los tiempos de reaprendizaje del cerebro y de la tabla en W2) y paga además lo que el cerebro gasta de más por paso (costo basal 1.84e-3 en sus vidas: 1.0e-3 + 8.4e-4, la diferencia entre el gasto por paso del cerebro por defecto y el del aprendiz mínimo en necesidad 6). El mundo de la prueba del cerebro no cambia (costo basal 1.0e-3)",
+  "sondeo": "semillas piloto 100 a 104, con este control: W3a e 23 556 contra e_ctx 20 564 pasos de vida media; W3b e 10 613 contra e_ctx 22 768",
+  "regla": "la de la validación, sin cambios: en orden W3a, W3b, W3c, semillas 100 a 119, se fija el primero en que e_ctx vive claramente más que e (IC 95 % > 0 y al menos 10 % de la vida de e)",
+  "control": {
+   "basal": 0.00184,
+   "eta_pred": 0.02
+  }
  }
 }

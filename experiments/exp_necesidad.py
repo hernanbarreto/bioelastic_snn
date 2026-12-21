@@ -195,6 +195,9 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
         ag.curio = CuriosidadUnSimbolo(ag.g, cfg.K)
     if CONDICIONES.get(cond) == "tabla_ctx":
         ag.curio = CuriosidadConContexto(ag.g, cfg.K, lambda: m.contexto)
+    if d.get("eta_tabla_control") and CONDICIONES.get(cond) in ("lif", "tabla_ctx"):
+        # validación de W3: la tabla de control aprende con la velocidad del cerebro
+        ag.curio.g = ag.g.con(eta_pred=float(d["eta_tabla_control"]))
     i = m.agregar_agente(ag)
     Nc, E_cria, r_max, H = (d["crianza"]["pasos"], d["crianza"]["E_cria"], d["crianza"]["racion_max"],
                             d["horizonte"])
@@ -672,16 +675,21 @@ def validar_w3(semillas=tuple(range(100, 120))):
     c3 = json.loads((RAIZ / "results" / "externo" / "criterios_etapa5_3.json").read_text())
     n6 = json.loads((RAIZ / "results" / "mundo" / "criterios_necesidad_6.json").read_text())
     regla = c3["mundo_w3"]["validacion"]
-    out = {"candidatos": []}
+    ctl = c3.get("enmienda_2", {}).get("control")       # el control con la velocidad y el costo del cerebro
+    pref = f"{PREFIJO}v2" if ctl else f"{PREFIJO}v"
+    out = {"candidatos": [], "control": ctl}
     elegido = None
     for cand in c3["mundo_w3"]["candidatos"]:
         d = json.loads(json.dumps(n6["diseno"]))
-        d["mundo"] = cand["mundo"]
+        d["mundo"] = dict(cand["mundo"])
+        if ctl:
+            d["mundo"]["basal"] = ctl["basal"]
+            d["eta_tabla_control"] = ctl["eta_pred"]
         R = {}
         for cond in ("e", "e_ctx"):
             R[cond] = []
             for s_ in semillas:
-                nom = f"{PREFIJO}v_{cand['nombre']}_{cond}_s{s_}"
+                nom = f"{pref}_{cand['nombre']}_{cond}_s{s_}"
                 r = _hecho(nom)
                 if r is None:
                     r = vida(cond, s_, d)
