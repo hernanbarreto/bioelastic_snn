@@ -42,7 +42,7 @@
   "theta": 0.7,
   "delta": 0.05,
   "tau_lento": 1000.0,
-  "proyeccion": null
+  "proyeccion": 0.9
  },
  "diseno_nota": "el de necesidad 6 sin cambios; proyeccion (tau del mundo) se fija en la calibración en las semillas piloto 100 a 119 antes de medir",
  "principal": "hl",
@@ -82,7 +82,8 @@
    119
   ],
   "regla": "mayor anticipación media; empate dentro de 0.005, mayor vida media",
-  "nota": "la grilla de los bancos más los dos valores de borde que la calibración de los bancos alcanzó (0.8 y 0.7)"
+  "nota": "la grilla de los bancos más los dos valores de borde que la calibración de los bancos alcanzó (0.8 y 0.7)",
+  "resultado": "semillas 100 a 119: anticipación 0.693 (tau 0.7), 0.700 (0.8), 0.697 (0.9 a 0.99); vida 14 692, 15 293 y 15 342; 0.2 capturas por vida. Empatan dentro de 0.005 de 0.8 a 0.99; la mayor vida es la de 0.9 a 0.99 y se toma el primero, 0.9"
  },
  "semillas_medicion": [
   882,
