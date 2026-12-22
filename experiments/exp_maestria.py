@@ -317,6 +317,62 @@ def videos() -> list:
     return rutas
 
 
+def diagnostico_politica(agente, semilla: int, pasos: int = 10000) -> dict:
+    """Qué aprendió la política (descriptivo). El planificador con el estado exacto juega (estados de
+    buen juego); en cada paso con la pelota bajando se pregunta a una copia congelada de la red qué
+    haría con la paleta en otra columna al azar (la misma observación con la paleta movida), y se
+    compara su acto más probable con el correcto: ir hacia la columna de llegada (lo que exige el
+    ideal) y, aparte, ir hacia la columna actual de la pelota (seguirla). Por pasos que faltan para que
+    la pelota llegue a la fila 8."""
+    ag = copy.deepcopy(agente)
+    cer = isinstance(ag, AgenteCerebro)
+    rng = np.random.default_rng(semilla + 4242)
+    m = BK.MundoBreakout(BK.ConfigBreakout(), 800000 + semilla)
+    plan = BK.AgentePlanificador(m)
+    o = m.observar()
+    acc = -1
+    por_dist = {}
+
+    def acto(oo):
+        x = BK.codificar(oo, acc)
+        if cer:
+            ag.red.percibir(np.concatenate([x, [1.0, 1.0]]), None)
+            return int(np.argmax(ag.red.W_a.w @ ag.red.phi))
+        return int(np.argmax(ag._adelante(x)[3]))
+
+    ir = lambda obj, pos: BK.QUIETO if obj == pos else (BK.DER if obj > pos else BK.IZQ)  # noqa: E731
+    for _ in range(pasos):
+        g = m.env.env
+        if g.ball_dir in (2, 3) and not o.nuevo:
+            meta = BK.columna_llegada(int(g.ball_x), int(g.ball_y), int(g.ball_dir), g.brick_map, bool(g.strike))
+            p = int(rng.integers(10))
+            a = acto(o._replace(pos=p))
+            dist = 8 - int(g.ball_y)
+            k = "0-2" if dist <= 2 else "3-5" if dist <= 5 else "6-8"
+            d = por_dist.setdefault(k, [0, 0, 0, 0])
+            d[0] += 1
+            d[1] += int(a == ir(meta, p))
+            d[2] += int(a == ir(o.bx, p))
+            d[3] += int(ir(meta, p) == ir(o.bx, p))
+        acc = plan.paso(o)
+        o = m.paso(acc)
+    return {k: {"pasos": v[0], "hacia_la_llegada": v[1] / v[0], "hacia_la_pelota": v[2] / v[0],
+                "llegada_y_pelota_coinciden": v[3] / v[0]} for k, v in sorted(por_dist.items())}
+
+
+def diagnosticos() -> dict:
+    out = {}
+    for d in sorted(p for p in DIR.iterdir() if p.is_dir() and p.name != "videos"):
+        for f in sorted(d.glob("s*_final.pkl")):
+            with open(f, "rb") as fh:
+                st = pickle.load(fh)
+            sem = int(f.stem.split("_")[0][1:])
+            out[f"{d.name}_s{sem}"] = {"t": st["t"], "politica": diagnostico_politica(st["ag"], sem)}
+            print(d.name, sem, json.dumps(out[f"{d.name}_s{sem}"]), flush=True)
+    (DIR / "diagnostico_politica.json").write_text(json.dumps(out, indent=1))
+    return out
+
+
 def referencias(semillas=range(100, 110), pasos: int = 100000) -> dict:
     """Los controles programados en las semillas piloto: fijan los umbrales de la maestría."""
     from bioelastic.mundo.juegos import vivir
@@ -362,9 +418,12 @@ def main():
     sub.add_parser("resumen")
     sub.add_parser("videos")
     sub.add_parser("referencias")
+    sub.add_parser("diagnostico")
     args = ap.parse_args()
     if args.cmd == "correr":
         correr(args.cond, _rango(args.semillas), args.max or _crit()["max_pasos"])
+    elif args.cmd == "diagnostico":
+        diagnosticos()
     elif args.cmd == "referencias":
         print(json.dumps(referencias()["controles"], indent=1))
     elif args.cmd == "resumen":
