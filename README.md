@@ -121,6 +121,23 @@ Fragmentos cortos en GIF; cada uno enlaza al video completo. Las galerías compl
 | [![Pong: red actual, versión anterior y azar](results/galeria/pong_comparacion.gif)](results/pong/videos/medicion/comparacion_default_h3c_azar_s0.mp4)<br>Pong: red actual, versión anterior y paleta al azar en la misma vida | [![Breakout: red actual, versión anterior y AC(λ)](results/galeria/breakout_comparacion.gif)](results/juegos/breakout/videos/breakout_comparacion_s0.mp4)<br>Breakout de MinAtar: red actual, versión anterior y AC(λ) |
 | [![MountainCar: comparación](results/galeria/montana_comparacion.gif)](results/juegos/montana/videos/montana_comparacion_s0.mp4)<br>MountainCar con premio escaso: comparación | [![CartPole: comparación](results/galeria/carro_comparacion.gif)](results/juegos/carro/videos/carro_comparacion_s0.mp4)<br>CartPole: comparación |
 
+### Nivel de evidencia de cada mecanismo
+
+| Mecanismo | Evidencia | Estado | Secciones |
+|---|---|---|---|
+| Piramidal de dos compartimentos con H3c y retroalimentación fija | Prueba formal | Default | 6.1 |
+| Sustrato en tasas | Prueba formal | Default | 4.1 |
+| Salida en log-odds | Prueba formal, W4 con 272 semillas | Default | 6.12 |
+| Velocidad propia por modo, local | Prueba formal, W4 con 272 semillas | Default | 6.14 |
+| Período crítico y compuerta g3 por necesidad | Prueba formal, etapa 4 | Default | 6.2, 6.17 |
+| Sueño con repaso generativo | Prueba formal: gana en los bancos, falla en W4 | Candidato | 6.13, 6.18 |
+| Proyección ortogonal hebbiana | Prueba formal en los bancos | Candidato | 6.8, 6.16 |
+| Capa rala fija | Prueba formal: no entra | Candidato | 6.20 |
+| Trazas de Laplace, ramas dendríticas, unión por fases | Prueba de concepto | Exploratorio | 8.5 |
+| Multiplexación por fase | Hipótesis: necesita sustrato en spikes | Objetivo | 8.5 |
+| Repaso despierto, tercer factor en las ocultas, regulación del actor, curiosidad, memoria temporal, hipocampo de episodios | Pruebas preinscritas en curso | En prueba | Lo que sigue |
+| Herencia entre generaciones | Diseño | Posterior | Lo que sigue |
+
 ### Estado del plan
 
 Una etapa empieza solo cuando la anterior cumple su criterio de salida, preinscrito antes de medir
@@ -243,6 +260,13 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    - si se implementa el proyector suave tipo OWM: con una actualización incremental local, por
      ejemplo Sherman-Morrison, y no con una inversión exacta, que viola el filtro de
      [2.2](#22-filtro-de-diseño).
+13. **Saturación de las ocultas** (revisión externa del 2026-12-22). La segunda oculta tiene la mayor
+   fracción de unidades saturadas, casi todas congeladas ([8.1](#81-trabajo-en-curso)). Con vidas más largas y
+   mundos más complejos puede volverse un techo de capacidad. Hay que medirla en las vidas largas de
+   la maestría y en el examen, y atacarla si crece.
+14. **Control de capacidad.** Toda pieza nueva se compara también contra el default con más unidades,
+   con el mismo gasto de energía o de parámetros. Así queda probado que aporta algo que no se obtiene
+   solo agrandando la red.
 
 El orden de trabajo vigente: primero las correcciones generales de la red (puntos 1, 2 y 6, medidas
 con el examen único), después la herencia entre generaciones (punto 3).
@@ -5935,6 +5959,23 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
   0.25) y con n = 5 solo marca 5 de 5 (p = 0.031). Es un filtro de regresiones groseras: «sin
   efecto» quiere decir «no detectado», no equivalencia, y «inducida» puede ser falta de potencia en
   los otros mundos. Las decisiones de default salen de pruebas preinscritas con más semillas.
+- **Localidad del crédito.** No hay retropropagación global, pero el error de la salida llega a las
+  ocultas por matrices de retroalimentación fijas al azar: es transporte de crédito sin gradiente,
+  no ausencia de una señal de error que nace en el sistema completo. Con pb = 0.5, la regla H3c en
+  las ocultas opera como alineación por retroalimentación en régimen casi lineal.
+- **Etiquetas.** En los bancos externos de clasificación hay enseñanza supervisada con etiquetas. El
+  aprendizaje sin etiquetas se demuestra en los mundos digitales, donde la red anticipa su propia
+  experiencia, y en los juegos, donde aprende de las consecuencias.
+- **La energía es un modelo de costo.** Se cobran spikes esperados y sinapsis modificadas, lo que
+  sirve para comparar arquitecturas dentro del mismo modelo. No es consumo eléctrico medido en
+  hardware.
+- **Escala.** Las cifras de millones de neuronas que aparecen en otras secciones son extrapolaciones
+  o estructuras que no ejecutan la tarea cognitiva completa. El cerebro que actúa tiene dos ocultas
+  de 32.
+- **Codificación de los juegos.** Pong, Breakout, MountainCar y CartPole usan codificadores fijos con
+  entradas vectoriales, no percepción desde píxeles.
+- **Sin reproducción externa.** El repositorio es reproducible en principio, con goldens y
+  automatización, pero ningún laboratorio ajeno lo reprodujo todavía.
 
 ### 8.3 Fallas medidas de la línea de base
 
