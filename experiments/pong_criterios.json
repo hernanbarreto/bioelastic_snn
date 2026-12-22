@@ -53,5 +53,10 @@
   "P5_mundo_que_evoluciona": "semillas 0 a 29, pasos 50 000 a 150 000, la misma regla del entrenador para todos: default contra cada versión pasada, el reservorio y el RL, con la regla de prioridad: (1) nivel final, binario = nivel final >= 10 (el seguidor reactivo baja de 0.9 entre los niveles 8 y 10); (2) pasos medios por nivel dominado (lo que tarda en volver a dominar tras cada escalón; menos es mejor); (3) spikes por paso en el tramo que evoluciona, solo entre versiones de la red. Se informan sin veredicto el largo medio y la tasa de golpe por nivel y los pasos hasta dominar cada nivel",
   "exigencia": "Se informan sin veredicto: la fracción de vidas del default que llega al criterio con dificultad fija, su tasa final contra el seguidor (1.0) y su nivel final contra el seguidor (mediana piloto 19) y el interceptor (30)"
  },
- "desvios": []
+ "desvios": [
+  "La máquina se reinició dos veces durante la medición; las corridas se retomaron con la caché por semilla (results/pong/medicion/log.txt).",
+  "Durante la medición (desde h3c_sin_modos) el mundo registra el bloque de llegadas que dispara cada subida de nivel, para el rótulo de los videos; no cambia la dinámica: la semilla 0 del default corrida de nuevo con el código final da los mismos eventos, métricas y niveles (results/pong/verificacion/).",
+  "Agregado después de preinscribir, descriptivo: el control actor_directo (escala_rasgos 0), detenido en 10 de 30 semillas para liberar la CPU (results/pong/medicion/actor_directo_descriptivo.json).",
+  "Agregado después de preinscribir, descriptivo: la deuda de energía por condición (paso en que cada vida habría muerto con la regla de W4)."
+ ]
 }
