@@ -238,7 +238,8 @@ class Montana:
         cr.move_to(fx0, fy0 + fh / 2)
         cr.line_to(fx0 + fw, fy0 + fh / 2)
         cr.stroke()
-        lz.texto(fx0 + 4, fy0 + 12, "plano de fase: posición y velocidad", 10, SUAVE)
+        if lado > 300:
+            lz.texto(fx0 + 4, fy0 + 12, "plano de fase: posición y velocidad", 10, SUAVE)
         if len(tr) > 1:
             cr.set_source_rgb(*DATO)
             cr.set_line_width(1.5)
