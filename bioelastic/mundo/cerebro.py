@@ -68,6 +68,13 @@ Capa rala fija (README 6.20; rala.py): con rala = N > 0, la entrada sensorial pa
 fija a N unidades con k = rala_activas activas (inhibición global) antes de las ocultas; las ocultas y
 la plasticidad ven el código ralo. Los spikes de las unidades activas se cobran en cada propagación.
 
+Sueño (README 6.13, 6.18 y 6.23; dendritas/repaso.py): con sueno = {...} el cerebro tiene el hipocampo
+generativo. Con "umbral" y "repasos_por_unidad", duerme por presión (6.18). Con "theta_on", duerme por
+necesidad (6.23): cada n_sonda eventos de aprendizaje se sondea a sí mismo con muestras generadas, y
+duerme si detecta el olvido de lo ausente (VigilanciaOlvido), con disparo de Schmitt y control de
+realidad. Las sondas se cobran como aprender (spk_sonda); dormida, la traza de la velocidad por modo
+no actualiza sus estadísticas y sus spikes laterales se cobran.
+
 Energía (la cobra el mundo): spikes esperados con el conteo de net.spikes() en spikes, 10 e eventos
 por unidad oculta o de salida y presentación (0.5 eventos por ms en 20 ms) y 3 pb spikes extra por
 evento (25 e con pb 0.5), en percibir y en aprender; y cada sinapsis cambiada (red y lecturas).
@@ -179,15 +186,26 @@ class CerebroTasas(AprendizTresFactores):
         # hipocampo codifica y la presión crece solo en los eventos de aprendizaje, que abre la
         # necesidad; dormida, la red no actúa, no percibe ni aprende del mundo y repasa
         # repasos_por_paso muestras generadas por paso, que se cobran como aprender
-        self.hip = self.presion = None
+        self.hip = self.presion = self.sn = None
         self.pendientes = 0
+        self._chequeo = 0
         if sueno:
-            from ..dendritas.repaso import Hipocampo, PresionSueno
+            from ..dendritas.repaso import Hipocampo, PresionSueno, SuenoPorNecesidad
             su = dict(sueno)
             # el hipocampo guarda y genera la entrada de la red: el código ralo si hay capa rala
-            self.hip = Hipocampo(self.red.sizes[0], int(su.get("k", 12)), semilla,
-                                 **{x: su[x] for x in ("n_max", "n_min", "theta_ctx") if x in su})
-            self.presion = PresionSueno(float(su["umbral"]), float(su["repasos_por_unidad"]))
+            kw_hip = {x: su[x] for x in ("n_max", "n_min", "theta_ctx") if x in su}
+            if "theta_on" in su:
+                # etapa 5, novena prueba (README 6.23): el sueño lo dispara el olvido detectado
+                self.sn = SuenoPorNecesidad(self.red.sizes[0], semilla, k=int(su.get("k", 12)),
+                                            **{x: su[x] for x in ("n_sonda", "theta_on", "theta_off",
+                                                                  "muestras", "max_ausentes", "n_ausente",
+                                                                  "max_repasos", "chequeo", "margen_fiel")
+                                               if x in su},
+                                            **kw_hip)
+                self.hip = self.sn.hip
+            else:
+                self.hip = Hipocampo(self.red.sizes[0], int(su.get("k", 12)), semilla, **kw_hip)
+                self.presion = PresionSueno(float(su["umbral"]), float(su["repasos_por_unidad"]))
             self.repasos_por_paso = int(su.get("repasos_por_paso", 10))
         # compuerta de la acción (README 6.23): la plasticidad del actor y del crítico sujeta a la
         # necesidad, como la de la corteza; None es el default (aprenden en cada paso)
@@ -218,6 +236,7 @@ class CerebroTasas(AprendizTresFactores):
                            eventos=0, necesidad=0.0, compuerta=0.0, pasos=0, validos=0,
                            modo_aprender=0, capturas=0, syn_lateral=0.0, spk_lateral=0.0,
                            suenos=0, repasos=0, pasos_dormido=0, spk_sueno=0.0, syn_sueno=0.0,
+                           spk_sonda=0.0, sondas=0, alarmas=0,
                            spk_rala_percibir=0.0, spk_rala_aprender=0.0)
         if self.ca is not None:
             self.cuenta.update(ganancia_accion=0.0, sorpresas_accion=0, pasos_accion=0)
@@ -290,7 +309,10 @@ class CerebroTasas(AprendizTresFactores):
         self._spk += s
         c["spk_aprender"] += s
         c["eventos"] += 1
-        if self.hip is not None:
+        if self.sn is not None:
+            self.sn.vigilia(self._x_prev[None].astype(np.float64), np.array([int(simbolo)]))
+            self.hip.error_real([int(simbolo)], [1.0 - float(self.pred[int(simbolo)])])
+        elif self.hip is not None:
             self.hip.observar(self._x_prev[None].astype(np.float64), np.array([int(simbolo)]))
             if self.presion.vigilia([1.0 - float(self.pred[int(simbolo)])]):
                 self.pendientes = self.presion.dormir()
@@ -299,6 +321,7 @@ class CerebroTasas(AprendizTresFactores):
         d = red.deltas(e, self._T[int(simbolo)])
         ph = self.ph
         vm = self.vm
+        cambio = 0.0
         for l in self.capas:
             if vm is not None:
                 ci = vm.circ[l]
@@ -324,6 +347,10 @@ class CerebroTasas(AprendizTresFactores):
                 dW, db = u[:, :-1], u[:, -1]
             m = np.abs(dW) >= self.resolucion
             n = int(m.sum())
+            if self.sn is not None:
+                # cambio sináptico relativo de la capa (descriptivo: la presión de homeostasis sináptica)
+                cambio += float(np.sqrt(((dW * m).astype(np.float64) ** 2).sum()) /
+                                (np.sqrt((red.W[l].astype(np.float64) ** 2).sum()) + 1e-12))
             red.W[l] += dW * m
             red.b[l] += db
             self._syn += n
@@ -340,6 +367,30 @@ class CerebroTasas(AprendizTresFactores):
                 c["spk_lateral"] += s1
                 self._syn += ci.syn_hebb - h0
                 c["syn_lateral"] += ci.syn_hebb - h0
+        if self.sn is not None and self.sn.vig.vigilia(1, cambio):
+            # sueño por necesidad (README 6.23): la sonda del olvido; si hace falta, se duerme ya
+            c["sondas"] += 1
+            if self.sn.vig.sondear(self.hip, self._error_sonda):
+                c["alarmas"] += 1
+                c["suenos"] += 1
+                self.sn.suenos += 1
+                self.pendientes = self.sn.vig.max_repasos
+                self._chequeo = 0
+
+    def _error_sonda(self, X: np.ndarray, y: np.ndarray) -> np.ndarray:
+        """Sonda del sueño por necesidad: error de anticipación 1 - p(y) de la corteza sobre muestras
+        generadas, sin plasticidad, con la normalización de la predicción. Sus spikes se cobran como
+        aprender y se anotan en spk_sonda."""
+        err = np.empty(len(y))
+        for j, (x, t) in enumerate(zip(np.asarray(X, np.float32), y)):
+            e = self.red.forward(x)
+            s = self._spikes(e, "aprender")
+            self._spk += s
+            self.cuenta["spk_aprender"] += s
+            self.cuenta["spk_sonda"] += s
+            o = e[-1].astype(np.float64)
+            err[j] = 1.0 - (o[int(t)] + self.eps_pred) / (o.sum() + 4 * self.eps_pred)
+        return err
 
     @property
     def durmiendo(self) -> bool:
@@ -352,7 +403,7 @@ class CerebroTasas(AprendizTresFactores):
         c = self.cuenta
         c["pasos_dormido"] += 1
         m = min(self.repasos_por_paso, self.pendientes)
-        g = self.hip.generar(m)
+        g = self.sn.generar(m) if self.sn is not None else self.hip.generar(m)
         if g is None:
             self.pendientes = 0
             return
@@ -361,7 +412,7 @@ class CerebroTasas(AprendizTresFactores):
         errores = []
         for x, y in zip(Xg.astype(np.float32), yg):
             e = red.forward(x)
-            sp = self._spikes(e)
+            sp = self._spikes(e, "aprender")
             o = e[-1].astype(np.float64)
             errores.append(1.0 - float((o[int(y)] + self.eps_pred) / (o.sum() + 4 * self.eps_pred)))
             d = red.deltas(e, self._T[int(y)])
@@ -372,11 +423,12 @@ class CerebroTasas(AprendizTresFactores):
                 vm = getattr(self, "vm", None)
                 if vm is not None:
                     # la traza de la velocidad por modo, sin actualizar sus estadísticas: dormida, la
-                    # red no observa (los spikes laterales de este cálculo no se cobran)
-                    Xa = vm.aumentar(e[l - 1][None])
-                    U, Y = vm._salidas(l, Xa)
-                    gg = vm.ganancias(l)
-                    Xp = Xa if gg is None else (Xa - (Y * (1.0 - gg)) @ U).astype(Xa.dtype)
+                    # red no observa. Los spikes laterales de la traza se cobran
+                    s0 = vm.spk_sin_observar
+                    Xp = vm.traza(l, vm.aumentar(e[l - 1][None]), observar=False)
+                    s1 = int(round(vm.spk_sin_observar - s0))
+                    sp += s1
+                    c["spk_lateral"] += s1
                     u = (red.eta * np.outer(d[l], Xp[0])).astype(red.W[l].dtype)
                     dW, db = u[:, :-1], u[:, -1]
                 elif self.ph is not None and len(self.ph.circ[l].M):
@@ -396,6 +448,18 @@ class CerebroTasas(AprendizTresFactores):
         self.hip.repaso_error(errores)
         c["repasos"] += m
         self.pendientes -= m
+        if self.sn is not None:
+            self.sn.repasos += m
+            vig = self.sn.vig
+            self._chequeo += m
+            if self.pendientes <= 0:
+                # tope de repasos: si la necesidad sigue en el nivel de disparo, se habitúa
+                vig.rechequear(self._error_sonda)
+                vig.habituar()
+            elif self._chequeo >= vig.chequeo:
+                self._chequeo = 0
+                if vig.rechequear(self._error_sonda):
+                    self.pendientes = 0    # histéresis: la necesidad bajó a theta_off
         if self.pendientes <= 0:
             self.pendientes = 0
             self._x_prev = None        # al despertar, la percepción anterior al sueño no se enseña
