@@ -62,21 +62,20 @@
   "condiciones": [
    "default",
    "rd",
-   "tf",
-   "dqn"
+   "tf"
   ],
   "pruebas": {
    "sesion": "pasos 0 a 10 000, la sesión comparable con DishBrain (6.19): largo medio (golpes por peloteo) de los minutos 6 a 20 (pasos 2 500 a 10 000), con la regla simétrica; binario de McNemar: tasa de golpe de esa ventana > 0.533 (percentil 95 del azar)",
    "vida": "50 000 pasos con dificultad fija, regla de prioridad de 6.19: (1) tasa de golpe de los pasos 40 000 a 50 000, binario = llega al criterio (0.9 en una ventana de 2 500); (2) pasos hasta el criterio; (3) spikes por paso"
   },
-  "dqn": "descriptivo: el DQN de 6.19 con sus hiperparámetros, en las mismas semillas nuevas, para la distancia con el RL",
+  "dqn": "descriptivo: el DQN de 6.19 medido en las semillas 0 a 99, sin parear (t de Welch)",
   "sonda_pasos": 5000
  },
  "breakout": {
   "juego": "el de bateria_criterios.json (agent/bateria): minatar breakout, acciones pegajosas 0.1, 3 acciones, pago 0.05 por ladrillo, pérdida 0.1",
   "semillas_medicion": [
    1000,
-   1030
+   1020
   ],
   "semillas_video": [
    1000
@@ -106,7 +105,8 @@
   ],
   "semillas": "0 a 9, la convención de los bancos (9.1): el control es el default medido (medsc_h3c_lo_vm, results/externo/hiperparametros_modos.json), que se reproduce bit a bit (verificado en smnist_mir, semilla piloto 100)",
   "candidato": "h3c_lo_vm_rd con la tasa del default en cada banco y kappa y largo fijados en Pong (en los bancos cada muestra es una experiencia; la sorpresa del lote es la de su muestra más sorprendente)",
-  "prueba": "acierto en línea mayor que el del default con IC 95 % > 0 en alguno de los tres; informado: el acierto final con el margen de 2 puntos de 6.14, el olvido y las muestras repasadas por muestra"
+  "prueba": "acierto en línea mayor que el del default con IC 95 % > 0 en alguno de los tres; informado: el acierto final con el margen de 2 puntos de 6.14, el olvido y las muestras repasadas por muestra",
+  "regla_disparo": "si con kappa y largo fijados el repaso no se dispara en las semillas piloto 100 y 101 de un banco, ese banco es idéntico al default por construcción y no se corre en las semillas de medición; se informa así"
  },
  "regla": "comparación simétrica pareada por semilla (README 5.2), la de Pong y la batería: diferencia media candidato - default con IC 95 % (t pareada) y McNemar exacto unilateral sobre el binario. Gana: IC > 0 y McNemar no significativo a favor del default; pierde: IC < 0 y McNemar no significativo a favor del candidato; si no, empata. Regla de prioridad: cada nivel decide solo si el anterior empata",
  "decision": {
@@ -117,5 +117,8 @@
  "videos": "si una hipótesis mejora Pong o Breakout, un video comparativo con el default en la semilla de medición 1000 desde los registros (pong_video.py y juegos_video.py), con el rótulo completo de los videos de Pong",
  "presupuesto": "30 h de CPU; mediciones con un proceso, nice 19 y OMP_NUM_THREADS=1 mientras la CPU esté ocupada",
  "desvios": [],
- "sonda": "enmienda 1, 2026-12-22, antes de correr ninguna vida de medición (durante la calibración), descriptiva y sin veredicto: sonda lineal de las ocultas pedida por la coordinación. En los últimos 5 000 pasos de cada vida de Pong y los últimos 10 000 de Breakout se guardan la actividad de las ocultas, la entrada sensorial y la variable que haría falta representar para actuar (Pong: altura de llegada de la pelota relativa a la paleta, por el método de las imágenes; Breakout: columna de llegada relativa a la paleta, con la dirección interna del juego). Regresión lineal con cresta (lambda 1e-3 n) ajustada en la primera mitad y R² en la segunda, desde las ocultas, desde la entrada y desde las dos. Solo lee: no cambia la vida"
+ "sonda": "enmienda 1, 2026-12-22, antes de correr ninguna vida de medición (durante la calibración), descriptiva y sin veredicto: sonda lineal de las ocultas pedida por la coordinación. En los últimos 5 000 pasos de cada vida de Pong y los últimos 10 000 de Breakout se guardan la actividad de las ocultas, la entrada sensorial y la variable que haría falta representar para actuar (Pong: altura de llegada de la pelota relativa a la paleta, por el método de las imágenes; Breakout: columna de llegada relativa a la paleta, con la dirección interna del juego). Regresión lineal con cresta (lambda 1e-3 n) ajustada en la primera mitad y R² en la segunda, desde las ocultas, desde la entrada y desde las dos. Solo lee: no cambia la vida",
+ "examen": "juicio final adicional (examen único de main, README 5.9, experiments/examen.py, semillas 7000 a 7004): cada hipótesis que cumpla esta preinscripción se pasa también por el examen; si sale «inducida» o «empeora», no entra al default",
+ "enmienda_2": "2026-12-22, antes de correr ninguna vida de medición, por el presupuesto de CPU (la máquina está compartida con otras tres mediciones): Breakout con 20 semillas (1000 a 1019) en lugar de 30; el DQN de Pong descriptivo con las vidas ya medidas (semillas 0 a 99, sin parear) en lugar de correrlo de nuevo; regla del disparo en los bancos; el examen único como juicio final adicional, por pedido de la coordinación. La sección del README pasa a ser la 6.23 (la 6.21 y la 6.22 son de la batería, ya fusionada en main)",
+ "pilotos_de_diseno": "descriptivo, durante la calibración y fuera de la grilla, en semillas piloto de Pong (results/velocidad/pilotos_variantes/): con largo 32 a 64, algunas vidas piloto con repaso quedan atascadas en una política que casi siempre se queda quieta (tasa ~0.4). Dos variantes exploratorias, sin el actor en el repaso y con el disparo solo por recompensa mayor que la esperada (Ambrose, Pfeiffer y Foster 2016), evitan parte del atasco pero no aceleran; no se adoptan: el mecanismo preinscrito no cambia y la calibración, que penaliza las vidas atascadas, elige"
 }

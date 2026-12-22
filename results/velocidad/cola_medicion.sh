@@ -10,6 +10,6 @@ NECESIDAD=vel $N experiments/exp_necesidad.py correr vm,rd,tf 3058-3193
 # Breakout: semillas 1000 a 1029, video de la 1000
 $N experiments/exp_velocidad.py correr breakout default,rd,tf --grabar 1000
 # Pong: DQN descriptivo en las mismas semillas
-$N experiments/exp_velocidad.py correr pong dqn
+# (DQN de Pong: descriptivo con las vidas de 6.19, enmienda 2)
 # Bancos externos (H1)
 $N experiments/exp_velocidad.py bancos
