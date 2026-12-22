@@ -348,7 +348,9 @@
   "2_anticipacion_no_inferior": "IC 95 % de cand - vm > -0.03",
   "w4_no_empeora": "1 y 2"
  },
- "orden": "las vidas de W4 de una hipótesis corren después de sus juegos; si una hipótesis no gana en ninguna prueba válida de los juegos, su W4 corre al final de la cola y se informa igual",
+ "orden": "las 272 vidas se corren para la hipótesis cuyo examen (README 5.9) sea «general» (curiosidad_criterios.json, enmienda_1); si ninguna lo es, no se corren",
  "descriptivo": "balance neto por paso, energía de aprender, premio intrínseco por paso y novedad media (cu), eventos prospectivos (pr), anticipación tras estaciones que vuelven y tras reglas nuevas, estabilidad",
- "desvios": []
+ "desvios": [
+  "enmienda_1 de curiosidad_criterios.json, antes de correr ninguna vida"
+ ]
 }

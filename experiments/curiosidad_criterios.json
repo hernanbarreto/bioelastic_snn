@@ -67,7 +67,7 @@
    "juego": "el de bateria_criterios.json: MinAtar Breakout, acciones pegajosas 0.1, 3 acciones",
    "semillas_medicion": [
     4000,
-    4030
+    4010
    ],
    "pasos_vida": 200000,
    "condiciones": [
@@ -99,7 +99,7 @@
    "juego": "el de 6.19: la entrada de DishBrain (8 sitios), sesión de 10 000 pasos, dificultad fija hasta el paso 50 000 y desde ahí el mundo que evoluciona con la regla del entrenador",
    "semillas_medicion": [
     4000,
-    4030
+    4010
    ],
    "pasos_vida": 150000,
    "pasos_fija": 50000,
@@ -154,6 +154,28 @@
  },
  "videos": "si una hipótesis mejora un juego, un video comparativo con el default en la primera semilla de medición desde los registros, con el renderizador de 6.19 y 6.21 y el rótulo completo (red, versión del código, configuración, semilla, paso, nivel o episodio, rendimiento de la ventana, energía y autoría). En MountainCar, si una hipótesis empieza a llegar a la cima, un video de la primera llegada (la vida se vuelve a simular, determinista, hasta ese episodio)",
  "presupuesto": "25 h de CPU; un proceso, nice 19 y OMP_NUM_THREADS=1 mientras la CPU esté ocupada",
- "orden_de_la_cola": "calibración de w y chequeo de W4; MountainCar; Pong con 32 + 32 sitios; Pong con la entrada de DishBrain; Breakout; CartPole; W4 (272 x 3); la combinación solo si corresponde",
- "desvios": []
+ "orden_de_la_cola": "calibración de w y chequeo de W4; examen de C y de D; montana (falla 4); pong32 (falla 5); pong8 y breakout (sonda); W4 con 272 semillas para la hipótesis «general»",
+ "desvios": [
+  "enmienda_1: la batería completa pasa al examen único de 5.9 y las pruebas propias se reducen a la falla de cada hipótesis y la sonda, por el presupuesto de CPU y la llegada del examen a main; fijada antes de correr ninguna vida de medición"
+ ],
+ "enmienda_1": {
+  "fecha": "2026-12-22",
+  "momento": "durante la calibración de w, antes de correr ninguna vida de medición",
+  "causa": "el examen único (README 5.9, experiments/examen.py, main f2d2ef6) llegó a main: corre Pong, Breakout, MountainCar, CartPole, W4 con la regla 8 y los bancos con las semillas registradas 7000 a 7019, y su juicio (empeora, inducida, general o sin efecto) es el juicio final de toda corrección. Con la máquina compartida (carga de 6 a 7 en 2 núcleos), la batería propia completa no entra en el presupuesto de 25 h de CPU junto con el examen",
+  "cambios": {
+   "bateria": "la batería completa es el examen, con sus 5 semillas por mundo y el default que corre una sola vez la batería (results/examen/default/, no se recalcula). Configuraciones: C = {\"nombre\": \"curiosidad\", \"cerebro\": {\"curiosidad\": w}} y D = {\"nombre\": \"prospectiva\", \"cerebro\": {\"prospectiva\": [0.8, 0.95]}}. En los bancos, el examen da «no aplica» a las dos (no tienen equivalente en el aprendiz de los bancos: C entra solo al TD y D no tiene paso siguiente)",
+   "pruebas_propias": {
+    "falla_4": "montana, 20 semillas (4000 a 4019), condiciones default, cu y pr: la prueba de la falla de MountainCar, con su regla de prioridad",
+    "falla_5": "pong32_evolucion, 10 semillas (4100 a 4109), default y pr, con la sonda",
+    "sonda": "pong8 y breakout con 10 semillas (4000 a 4009), default, cu y pr: la sonda obligatoria y las comparaciones de 6.19 y 6.21, descriptivas (informadas con su veredicto, sin peso en la decisión)",
+    "carro": "solo en el examen"
+   },
+   "decision": {
+    "entra_al_default": "el juicio del examen es «general» (mejora dos o más mundos y no empeora ninguno) y cumple la regla 8 en W4 con las 272 semillas (criterios_necesidad_cur.json). «Inducida», «empeora» o «sin efecto»: no entra; queda como candidata con tests (regla 6) y se registra en la sección 7",
+    "falla": "la prueba propia de la falla (falla_4 para C, falla_5 para D) dice si la hipótesis corrige la falla; se informa con su veredicto aunque el examen decida",
+    "w4_272": "las 272 vidas de W4 se corren para la hipótesis cuyo examen sea «general»; si ninguna lo es, no se corren y se informa",
+    "combinacion": "si C y D entran, la combinación se juzga con el examen ({\"curiosidad\": w, \"prospectiva\": [0.8, 0.95]}) y la regla 8; entra si es «general» y no empeora contra ninguna sola en el examen"
+   }
+  }
+ }
 }
