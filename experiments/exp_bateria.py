@@ -15,6 +15,7 @@ retoma sin repetir.
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import os
 import pathlib
@@ -29,19 +30,25 @@ sys.path.insert(0, str(RAIZ))
 sys.path.insert(0, str(RAIZ / "experiments"))
 
 from bioelastic.mundo import breakout as BK  # noqa: E402
+from bioelastic.mundo import carro as CP  # noqa: E402
 from bioelastic.mundo import montana as MC  # noqa: E402
 from bioelastic.mundo.juegos import AgenteAzar, AgenteCerebro, media_movil_episodios, paso_hasta, vivir  # noqa: E402
 from bioelastic.mundo.pong import VERSIONES  # noqa: E402
 from bioelastic.mundo.rl_juegos import AgenteACLambda, AgenteDQN  # noqa: E402
 
 CRITERIOS = RAIZ / "experiments" / "bateria_criterios.json"
-RESULTADOS = RAIZ / "results" / "bateria"
+RESULTADOS = RAIZ / "results" / "juegos"
 VENTANA_SERIE = 5000
 
 JUEGOS = {
     "breakout": dict(mod=BK, cfg=BK.ConfigBreakout, mundo=BK.MundoBreakout, controles={
         "seguidor": BK.AgenteSeguidor, "interceptor": BK.AgenteInterceptor}),
     "montana": dict(mod=MC, cfg=MC.ConfigMontana, mundo=MC.MundoMontana, controles={"bombeo": MC.AgenteBombeo}),
+    # diagnóstico descriptivo, fuera de la medición preinscrita (README 6.20): acercarse a la meta también
+    # paga (moldeado por energía mecánica, k 0.3); solo las versiones de la red, en semillas piloto
+    "montana_moldeada": dict(mod=MC, cfg=functools.partial(MC.ConfigMontana, moldeado=0.3), mundo=MC.MundoMontana,
+                             controles={"bombeo": MC.AgenteBombeo}),
+    "carro": dict(mod=CP, cfg=CP.ConfigCarro, mundo=CP.MundoCarro, controles={"pd": CP.AgentePD}),
 }
 
 
@@ -87,7 +94,7 @@ def una_vida(juego: str, cond: str, semilla: int, pasos: int, grabar: int = 0, r
     ag = fabrica(juego, cond, semilla, rl)
     r = vivir(ag, m, pasos, serie=VENTANA_SERIE, grabar=ventanas_video(pasos, grabar) if grabar else None)
     out = {"juego": juego, "cond": cond, "semilla": semilla, "pasos": r["pasos"], "segundos": time.time() - t0,
-           "codigo": codigo(), "episodios": r["episodios"], "spikes_por_paso": r["spikes_por_paso"],
+           "codigo": codigo(), "ep": compactar(r["episodios"]), "spikes_por_paso": r["spikes_por_paso"],
            "sinapsis_por_paso": r["sinapsis_por_paso"], "E_final": r["E_final"], "t_sin_energia": r["t_sin_energia"],
            "serie": r["serie"]}
     if hasattr(ag, "red"):
@@ -98,9 +105,27 @@ def una_vida(juego: str, cond: str, semilla: int, pasos: int, grabar: int = 0, r
 
 
 # ------------------------------------------------------------------ métricas por vida
+def compactar(E: list) -> dict:
+    """Episodios en forma compacta para el repositorio: fin, retorno y si terminó (1) o se cortó (0)."""
+    return {"fin": [int(e[1]) for e in E], "ret": [round(float(e[2]), 3) for e in E],
+            "term": [int(bool(e[4])) for e in E]}
+
+
+def episodios_de(r: dict) -> list:
+    """[inicio, fin, retorno, largo, terminó] de cada episodio, desde la forma compacta o la larga."""
+    if "episodios" in r:
+        return r["episodios"]
+    ep = r["ep"]
+    out, t0 = [], 0
+    for f, x, k in zip(ep["fin"], ep["ret"], ep["term"]):
+        out.append([t0, f, x, f - t0, bool(k)])
+        t0 = f
+    return out
+
+
 def metricas_vida(juego: str, r: dict, crit: dict) -> dict:
     """Métricas preinscritas de una vida (README 6.20)."""
-    E = r["episodios"]
+    E = episodios_de(r)
     c = crit.get(juego, {})
     T = r["pasos"]
     if juego == "breakout":
@@ -115,6 +140,15 @@ def metricas_vida(juego: str, r: dict, crit: dict) -> dict:
         return {"final": final, "llega": t_u is not None, "pasos_hasta": float(t_u if t_u is not None else T),
                 "episodios": len(E), "retorno_medio_vida": float(np.mean([e[2] for e in E])) if E else 0.0,
                 "en_cortes": pub}
+    if juego == "carro":
+        mm = media_movil_episodios(E, 100, 2)
+        u = c.get("umbral_retorno", 475.0)
+        t_u = paso_hasta(E, u, 100, 2, True)
+        X = np.array([not e[4] for e in E], bool)
+        return {"final": float(mm[-1]) if len(mm) else 0.0, "llega": t_u is not None,
+                "pasos_hasta": float(t_u if t_u is not None else T), "episodios": len(E),
+                "fraccion_en_pie": float(X.mean()) if len(X) else 0.0,
+                "largo_medio": float(np.mean([e[3] for e in E])) if E else 0.0}
     # montaña: retorno = -largo
     L = np.array([e[3] for e in E], float)
     X = np.array([e[4] for e in E], bool)
@@ -123,9 +157,11 @@ def metricas_vida(juego: str, r: dict, crit: dict) -> dict:
     u = c.get("umbral_retorno", -110.0)
     t_u = paso_hasta(E, u, 100, 2, True)
     t1 = next((e[1] for e in E if e[4]), None)
+    k1 = next((i + 1 for i, e in enumerate(E) if e[4]), None)
     return {"final": final, "llega": t_u is not None, "pasos_hasta": float(t_u if t_u is not None else T),
             "episodios": len(E), "exitos": int(X.sum()), "fraccion_exitos": float(X.mean()) if len(X) else 0.0,
             "primer_exito": float(t1 if t1 is not None else T), "alguna_cima": t1 is not None,
+            "primer_exito_episodio": float(k1 if k1 is not None else len(E) + 1),
             "largo_medio": float(L.mean()) if len(L) else 200.0}
 
 
@@ -157,9 +193,17 @@ def correr(juego: str, conds: list[str], semillas: list[int], d: pathlib.Path, p
 # ------------------------------------------------------------------ elección del RL (semillas piloto)
 CANDIDATOS_RL = {
     "breakout": {
+        # el mejor de la primera grilla quedó en el borde (lr 1e-3; alfa 2^-10): se agregó un punto
+        # más allá del borde, en las mismas semillas piloto, antes de elegir
         "dqn": [dict(lr=1e-3, eps_pasos=20000, inicio=1000), dict(lr=3e-4, eps_pasos=20000, inicio=1000),
-                dict(lr=3e-4, eps_pasos=50000, inicio=5000)],
-        "acl": [dict(alfa=2 ** -12), dict(alfa=2 ** -11), dict(alfa=2 ** -10)],
+                dict(lr=3e-4, eps_pasos=50000, inicio=5000), dict(lr=3e-3, eps_pasos=20000, inicio=1000)],
+        "acl": [dict(alfa=2 ** -12), dict(alfa=2 ** -11), dict(alfa=2 ** -10), dict(alfa=2 ** -9)],
+    },
+    "carro": {
+        # los dos elegidos de la primera grilla quedaron en el borde: un punto más allá, antes de elegir
+        "dqn": [dict(lr=1e-3, eps_pasos=10000, inicio=1000), dict(lr=3e-4, eps_pasos=10000, inicio=1000),
+                dict(lr=3e-3, eps_pasos=10000, inicio=1000)],
+        "acl": [dict(alfa=2 ** -10), dict(alfa=2 ** -8), dict(alfa=2 ** -12)],
     },
     "montana": {
         "dqn": [dict(lr=1e-3, eps_pasos=20000, inicio=1000), dict(lr=3e-4, eps_pasos=20000, inicio=1000),
@@ -205,7 +249,7 @@ def piloto_rl(juego: str, d: pathlib.Path, semillas: list[int], pasos: int, solo
 
 def _auc(r: dict, pasos: int, cada: int = 1000) -> float:
     """Media sobre la vida (cada `cada` pasos) de la media móvil de 100 episodios vigente."""
-    E = r["episodios"]
+    E = episodios_de(r)
     if not E:
         return 0.0
     mm = media_movil_episodios(E, 100, 2)
@@ -218,6 +262,21 @@ def _auc(r: dict, pasos: int, cada: int = 1000) -> float:
 
 
 # ------------------------------------------------------------------ análisis
+def _curva(R: list[dict], cada: int, f) -> list:
+    """Media entre vidas de la media por episodio de f(episodio) en cada ventana de `cada` pasos (por el
+    paso en que termina el episodio): la curva en la vida."""
+    T = max(r["pasos"] for r in R)
+    out = []
+    for t0 in range(0, T, cada):
+        vals = []
+        for r in R:
+            xs = [f(e) for e in episodios_de(r) if t0 < e[1] <= t0 + cada]
+            if xs:
+                vals.append(float(np.mean(xs)))
+        out.append([t0 + cada, float(np.mean(vals)) if vals else float("nan")])
+    return out
+
+
 def _t975(n: int) -> float:
     from scipy import stats
     return float(stats.t.ppf(0.975, n - 1))
@@ -290,11 +349,16 @@ def analizar(juego: str, d: pathlib.Path) -> dict:
                "E_final": ic_media([r["E_final"] for r in datos[c]]),
                "episodios": ic_media([x["episodios"] for x in v])}
         if juego == "breakout":
+            res["curva_retorno"] = _curva(datos[c], 10000, lambda e: e[2])
             res["en_cortes"] = {k: ic_media([x["en_cortes"][k] for x in v]) for k in v[0]["en_cortes"]}
-        else:
+        elif juego.startswith("montana"):
             res["fraccion_alguna_cima"] = float(np.mean([x["alguna_cima"] for x in v]))
             res["primer_exito"] = ic_media([x["primer_exito"] for x in v])
+            res["primer_exito_episodio"] = ic_media([x["primer_exito_episodio"] for x in v])
+            res["curva_llegadas"] = _curva(datos[c], 10000, lambda e: float(e[4]))
             res["fraccion_exitos"] = ic_media([x["fraccion_exitos"] for x in v])
+        else:
+            res["fraccion_en_pie"] = ic_media([x["fraccion_en_pie"] for x in v])
         out["condiciones"][c] = res
 
     def par(A: str, B: str, metrica: str) -> dict | None:

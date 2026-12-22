@@ -20,6 +20,18 @@ el análogo biológico de la codificación gruesa (CMAC, Albus 1975; Sutton 1996
 cerebro anticipa es el cuadrante del plano de fase del paso siguiente: a la izquierda o a la derecha
 del fondo del valle (-pi/6) y velocidad negativa o no negativa.
 
+Diagnóstico con moldeado (descriptivo, en semillas piloto, fuera de la medición preinscrita, que es la
+del premio escaso, comparable con lo publicado): además, acercarse a la meta paga. Es moldeado basado en
+potencial (Ng, Harada y Russell 1999): en cada paso dentro de un episodio el mundo paga k (Phi(s') -
+Phi(s)) y cobra cuando Phi baja, así que un ciclo no deja ganancia (la trampa de la bicicleta de Randløv
+y Alstrøm 1998, que andaba en círculos cobrando el premio de acercarse). Phi es la energía mecánica del
+auto normalizada: el potencial de la gravedad de la dinámica, gravedad sin(3x) / 3, más v^2 / 2, con 0
+en el fondo del valle en reposo y 1 en la meta en reposo. Sin empujar, la energía mecánica casi se
+conserva: el moldeado paga el trabajo del empujón en el sentido de la velocidad, que es justo ir y volver
+para tomar impulso. El pago entra como ingreso de energía del organismo (k = moldeado). El reinicio del
+episodio no es una transición del auto y no paga. Separa dos causas del fracaso con el premio escaso: la
+exploración (si con la pista aprende a llegar) o el control (si ni con la pista lo logra).
+
 Control sin aprendizaje: `AgenteBombeo`, el control por energía (empujar en el sentido de la
 velocidad: cada empujón suma energía mecánica, como en el balanceo por energía de Åström y Furuta 2000).
 """
@@ -48,6 +60,16 @@ class ConfigMontana:
     por_spike: float = 1.0e-6
     por_sinapsis: float = 4.0e-8
     pago_cima: float = 0.3
+    moldeado: float = 0.0        # k del moldeado por energía mecánica (0: la variante del premio escaso)
+
+
+GRAVEDAD = 0.0025               # la de MountainCarEnv
+_U_MIN, _U_META = -GRAVEDAD / 3, GRAVEDAD * np.sin(3 * 0.5) / 3
+
+
+def potencial(x: float, v: float) -> float:
+    """Energía mecánica normalizada: 0 en el fondo del valle en reposo, 1 en la meta en reposo."""
+    return float((GRAVEDAD * np.sin(3 * x) / 3 + 0.5 * v * v - _U_MIN) / (_U_META - _U_MIN))
 
 
 class ObsMontana(NamedTuple):
@@ -60,6 +82,7 @@ class ObsMontana(NamedTuple):
     corte: bool         # el episodio se cortó a los 200 pasos en el último paso
     antes: object       # la observación previa al reinicio, si el episodio terminó o se cortó
     cima: bool          # = fin
+    dphi: float = 0.0   # Phi(s') - Phi(s) de la transición del auto en el último paso (0 al empezar)
 
 
 class MundoMontana:
@@ -96,9 +119,13 @@ class MundoMontana:
         self._ep[2] += r
         self._ep[3] += 1
         x, v = float(st[0]), float(st[1])
+        x0, v0 = (self._obs.x, self._obs.v)
+        dphi = potencial(x, v) - potencial(x0, v0)
+        if c.moldeado:
+            self.E = float(min(self.E + c.moldeado * dphi, c.E_max))
         antes = None
         if term or corte:
-            antes = ObsMontana(x, v, self.E, False, r, bool(term), corte, None, bool(term))
+            antes = ObsMontana(x, v, self.E, False, r, bool(term), corte, None, bool(term), dphi)
             self._ep[1] = self.t
             self._ep[4] = bool(term)
             self.episodios.append(self._ep)
@@ -106,7 +133,8 @@ class MundoMontana:
             st, _ = self.env.reset()
             self.t_ep = 0
             x, v = float(st[0]), float(st[1])
-        self._obs = ObsMontana(x, v, self.E, bool(term or corte), float(r), bool(term), corte, antes, bool(term))
+        self._obs = ObsMontana(x, v, self.E, bool(term or corte), float(r), bool(term), corte, antes, bool(term),
+                               dphi)
         return self._obs
 
     def cuadro(self) -> list:

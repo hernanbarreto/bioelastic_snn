@@ -33,13 +33,19 @@ CONFIG = {
     "seguidor": "Control: paleta que sigue la columna de la pelota, sin red",
     "interceptor": "Control: paleta que va a la columna de llegada predicha, sin red",
     "bombeo": "Control: empuja en el sentido de la velocidad (control por energía), sin red",
+    "pd": "Control: proporcional y derivativo sobre el ángulo del péndulo, sin red",
+    "planificador": "Control programado: simula el juego con los ladrillos exactos y va a donde caerá la pelota, sin red",
+    "planificador_vector": "Control programado con la misma información de un paso que la red, sin red",
     "dqn": "Control: DQN chico (refuerzo profundo con repetición de experiencia, retropropagación)",
     "acl": "Control: AC(λ) chico (actor-crítico en línea con trazas, retropropagación)",
 }
 CORTO = {"default": "Red actual", "logodds_sin_modos": "Log-odds sin modos", "h3c_sin_modos": "Salida H3c",
-         "azar": "Azar", "seguidor": "Seguidor", "interceptor": "Interceptor", "bombeo": "Bombeo",
+         "azar": "Azar", "seguidor": "Seguidor", "interceptor": "Interceptor", "bombeo": "Bombeo", "pd": "Control PD", "planificador": "Planificador",
+         "planificador_vector": "Planificador con la información de la red",
          "dqn": "DQN", "acl": "AC(λ)"}
-JUEGO = {"breakout": "Breakout de MinAtar", "montana": "MountainCar de Gymnasium"}
+JUEGO = {"breakout": "Breakout de MinAtar", "montana": "MountainCar de Gymnasium",
+         "montana_moldeada": "MountainCar, diagnóstico: acercarse también paga",
+         "carro": "CartPole de Gymnasium"}
 ETAPAS = ["Inicio de la vida", "A un cuarto de la vida", "A la mitad de la vida", "Final de la vida"]
 LADRILLO = [(0.95, 0.45, 0.35), (0.95, 0.7, 0.3), (0.9, 0.85, 0.35)]
 
@@ -56,6 +62,11 @@ class Breakout:
     def rendimiento(cu: list) -> str:
         lad = sum(c[7] for c in cu)
         perd = sum(c[8] for c in cu)
+        if cu and len(cu[0]) > 11:
+            gol = sum(c[11] for c in cu)
+            pel = "1 pelota perdida" if perd == 1 else f"{perd} pelotas perdidas"
+            lg = f"{_coma(lad / gol)} por golpe" if gol else "sin golpes"
+            return f"Ventana: {lad} ladrillos, {gol} golpes de paleta ({lg}), {pel}"
         if perd:
             pel = "1 pelota perdida" if perd == 1 else f"{perd} pelotas perdidas"
             return f"Ventana: {lad} ladrillos, {pel}, {_coma(lad / perd)} ladrillos por pelota"
@@ -249,7 +260,81 @@ class Montana:
             dest["reinicio"] = True
 
 
-ARENAS = {"breakout": Breakout, "montana": Montana}
+# ---------------------------------------------------------------------- CartPole
+class Carro:
+    pasos_por_segundo = 30
+
+    @staticmethod
+    def rendimiento(cu: list) -> str:
+        fin = [c for c in cu if c[6] or c[7]]
+        if not fin:
+            return "Ventana: ningún episodio terminado (el péndulo sigue en pie)"
+        caidas = sum(c[6] for c in cu)
+        ep = "1 episodio terminado" if len(fin) == 1 else f"{len(fin)} episodios terminados"
+        return f"Ventana: {ep}, {caidas} con caída"
+
+    @staticmethod
+    def corto(cu: list) -> tuple[str, str]:
+        caidas = sum(c[6] for c in cu)
+        return f"{caidas} caídas", ""
+
+    @staticmethod
+    def estado(c: list) -> str:
+        if c[6]:
+            return f"Episodio {_miles(c[9])}: el péndulo cayó"
+        if c[7]:
+            return f"Episodio {_miles(c[9])}: llegó a los 500 pasos en pie"
+        return f"Episodio {_miles(c[9] + 1)}, paso {c[10]} de 500"
+
+    @staticmethod
+    def dibujar(lz: Lienzo, x0, y0, lado, c, cfg, dest):
+        cr = lz.cr
+        lz.rect(x0, y0, lado, lado, FONDO)
+        cr.set_line_width(1.5)
+        cr.set_source_rgb(*LINEA)
+        cr.rectangle(x0 + 1, y0 + 1, lado - 2, lado - 2)
+        cr.stroke()
+        esc = (lado - 0.1 * lado) / 4.8
+        piso = y0 + 0.7 * lado
+        cr.set_line_width(2)
+        cr.move_to(x0 + 0.05 * lado, piso)
+        cr.line_to(x0 + 0.95 * lado, piso)
+        cr.stroke()
+        cx = x0 + lado / 2 + float(c[1]) * esc
+        w, h = 0.5 * esc, 0.3 * esc
+        lz.rect(cx - w / 2, piso - h, w, h, ROJO if dest["error"] > 0 else PALETA)
+        th = float(c[3])
+        L = 1.0 * esc * 1.2
+        cr.set_source_rgb(*(0.95, 0.8, 0.3))
+        cr.set_line_width(max(3, 0.03 * lado))
+        cr.move_to(cx, piso - h)
+        cr.line_to(cx + L * math.sin(th), piso - h - L * math.cos(th))
+        cr.stroke()
+        a = int(c[5])
+        s = -1 if a == 0 else 1
+        cr.set_source_rgb(*AVISO)
+        cr.set_line_width(2.5)
+        yy = piso + 0.06 * lado
+        cr.move_to(cx, yy)
+        cr.line_to(cx + s * 0.08 * lado, yy)
+        cr.stroke()
+        if dest["error"] > 0:
+            a_ = dest["error"] / 12
+            cr.set_source_rgba(*ROJO, 0.18 * a_)
+            cr.rectangle(x0, y0, lado, lado)
+            cr.fill()
+
+    @staticmethod
+    def destellos(c, dest):
+        if c[6]:
+            dest["error"] = 12
+
+
+ARENAS = {"breakout": Breakout, "montana": Montana, "montana_moldeada": Montana, "carro": Carro}
+
+
+def _energia(juego: str, c: list) -> float:
+    return c[{"breakout": 9, "montana": 6, "montana_moldeada": 6, "carro": 8}[juego]]
 
 
 def _cuadros_por_paso(juego: str) -> int:
@@ -275,15 +360,16 @@ def video_clips(reg: dict, clips: list[tuple[list, str]], salida: str, tam: int 
     rep = _cuadros_por_paso(juego)
     lz = Lienzo(ANCHO_PX, 10)
     paso_lin = tam + 5
-    n_fijas = max(len(_fijas(lz, reg, sub, tam)) for _, sub in clips)
-    banda = 8 + (n_fijas + 4) * paso_lin + 6
+    n_fijas = max(len(_fijas(lz, reg, sub, tam)) + len(lz.partir(A.rendimiento(cu), tam, ANCHO_PX - 20))
+                  for cu, sub in clips)
+    banda = 8 + (n_fijas + 3) * paso_lin + 6
     alto = ANCHO_PX + banda
     alto += alto % 2
     lz = Lienzo(ANCHO_PX, alto)
     p = _ffmpeg(salida, ANCHO_PX, alto)
     for cu, sub in clips:
         fijas = _fijas(lz, reg, sub, tam)
-        rend = A.rendimiento(cu)
+        rend = lz.partir(A.rendimiento(cu), tam, ANCHO_PX - 20)
         dest = {"golpe": 0, "error": 0}
         for c in cu:
             if dest.pop("reinicio", False):
@@ -296,12 +382,13 @@ def video_clips(reg: dict, clips: list[tuple[list, str]], salida: str, tam: int 
                     lz.texto(10, y, txt, t, col, neg)
                     y += paso_lin
                 lz.texto(10, y, f"{semilla_txt(reg)} · paso de vida {_miles(c[0])} · "
-                                f"energía {_coma(c[9] if juego == 'breakout' else c[6])}", tam)
+                                f"energía {_coma(_energia(juego, c))}", tam)
                 y += paso_lin
                 lz.texto(10, y, A.estado(c), tam)
                 y += paso_lin
-                lz.texto(10, y, rend, tam, DATO)
-                y += paso_lin
+                for x in rend:
+                    lz.texto(10, y, x, tam, DATO)
+                    y += paso_lin
                 lz.texto(10, y, AUTOR, tam, SUAVE)
                 A.dibujar(lz, 0, banda, ANCHO_PX, c, reg["cfg"], dest)
                 p.stdin.write(lz.bytes())
@@ -317,7 +404,7 @@ def videos_ventanas(reg: dict, carpeta: pathlib.Path, prefijo: str, resumen: int
         f = carpeta / f"{prefijo}_v{i}.mp4"
         video_clips(reg, [(g["cuadros"], ETAPAS[i] if i < len(ETAPAS) else "")], str(f))
         rutas.append(f)
-    n = resumen or (100 if reg["juego"] == "breakout" else 250)
+    n = resumen or {"breakout": 100}.get(reg["juego"], 250)
     f = carpeta / f"{prefijo}_evolucion.mp4"
     video_clips(reg, [(g["cuadros"][:n], ETAPAS[i] if i < len(ETAPAS) else "")
                       for i, g in enumerate(reg["grabacion"])], str(f))
@@ -383,7 +470,7 @@ def video_comparar(regs: list[dict], salida: str, pasos_por_ventana: int | None 
                     yb = banda_sup + lado + paso_lin
                     lz.texto(x0 + 5, yb, CORTO.get(_base(r["version"]), r["version"]), tam, TEXTO, True)
                     lz.texto(x0 + 5, yb + paso_lin, " · ".join(t for t in rends[j] if t), tam - 2, DATO)
-                    E = c[9] if juego == "breakout" else c[6]
+                    E = _energia(juego, c)
                     lz.texto(x0 + 5, yb + 2 * paso_lin, f"energía {_coma(E, 1)}", tam - 2, SUAVE)
                 p.stdin.write(lz.bytes())
                 for j in range(n):

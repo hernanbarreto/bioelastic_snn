@@ -1,0 +1,32 @@
+breakout acl {'alfa': 0.000244140625} auc 4.889 final 9.370
+breakout acl {'alfa': 0.00048828125} auc 6.512 final 10.177
+breakout acl {'alfa': 0.0009765625} auc 9.271 final 14.103
+breakout acl_alfa0.001953125 100 178s
+breakout acl_alfa0.001953125 101 163s
+breakout acl_alfa0.001953125 102 123s
+breakout acl {'alfa': 0.001953125} auc 6.431 final 9.423
+breakout dqn {'lr': 0.001, 'eps_pasos': 20000, 'inicio': 1000} auc 4.987 final 5.917
+breakout dqn {'lr': 0.0003, 'eps_pasos': 20000, 'inicio': 1000} auc 4.612 final 5.860
+breakout dqn {'lr': 0.0003, 'eps_pasos': 50000, 'inicio': 5000} auc 4.171 final 5.833
+breakout dqn_eps_pasos20000_inicio1000_lr0.003 100 278s
+breakout dqn_eps_pasos20000_inicio1000_lr0.003 101 247s
+breakout dqn_eps_pasos20000_inicio1000_lr0.003 102 272s
+breakout dqn {'lr': 0.003, 'eps_pasos': 20000, 'inicio': 1000} auc 4.610 final 5.040
+carro default s100 53s episodios 173 final 425.55 llega False pasos_hasta 50000
+carro dqn_eps_pasos10000_inicio1000_lr0.001 100 53s
+carro dqn_eps_pasos10000_inicio1000_lr0.001 101 52s
+carro dqn_eps_pasos10000_inicio1000_lr0.001 102 55s
+carro dqn {'lr': 0.001, 'eps_pasos': 10000, 'inicio': 1000} auc 122.088 final 168.203
+carro dqn_eps_pasos10000_inicio1000_lr0.0003 100 61s
+carro dqn_eps_pasos10000_inicio1000_lr0.0003 101 53s
+carro dqn_eps_pasos10000_inicio1000_lr0.0003 102 61s
+carro dqn {'lr': 0.0003, 'eps_pasos': 10000, 'inicio': 1000} auc 107.952 final 135.783
+carro acl_alfa0.0009765625 100 43s
+carro acl_alfa0.0009765625 101 33s
+carro acl_alfa0.0009765625 102 27s
+carro acl {'alfa': 0.0009765625} auc 146.688 final 274.950
+carro acl_alfa0.00390625 100 23s
+carro acl_alfa0.00390625 101 29s
+carro acl_alfa0.00390625 102 31s
+carro acl {'alfa': 0.00390625} auc 98.079 final 61.870
+FIN2
