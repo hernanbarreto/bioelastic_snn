@@ -38,14 +38,14 @@ MemoriaEjemplos es el control con ejemplos crudos: guarda hasta m entradas por c
 reservorio (ER) y las devuelve tal cual. No es parte de la red; sirve para medir cuánto cuesta no
 guardar ejemplos.
 
-Sueño por necesidad (etapa 5, novena prueba; README 3.7 y 6.20). Nadie duerme porque sí: el sueño lo
+Sueño por necesidad (etapa 5, novena prueba; README 3.7 y 6.23). Nadie duerme porque sí: el sueño lo
 dispara el olvido que el propio cerebro detecta, no el tiempo despierto ni el error acumulado.
 
   reloj      cada n_sonda muestras aprendidas en vigilia (eventos de plasticidad), el cerebro se sondea
              a sí mismo: sin aprendizaje no puede haber interferencia y no hace falta mirar. La integral
              del cambio sináptico relativo, sum_l |dW_l| / |W_l| (la presión de la hipótesis de
              homeostasis sináptica, Tononi y Cirelli 2014), se lleva como medida descriptiva: no
-             dispara nada (README 6.20: en W4 crece 23 veces más por muestra que en el MNIST dividido,
+             dispara nada (README 6.23: en W4 crece 23 veces más por muestra que en el MNIST dividido,
              donde sí hay olvido).
   sonda      el hipocampo genera m muestras de una asamblea y la corteza, sin plasticidad, dice qué
              clase anticipa; el error 1 - p(clase) es el reconocimiento de esa memoria. Cada asamblea
@@ -65,7 +65,7 @@ dispara el olvido que el propio cerebro detecta, no el tiempo despierto ni el er
              del error en lo generado menos el error real de vigilia, <= margen_fiel). Si no es fiel,
              no se sondean las ausentes ni se repasa: el sueño queda sin disparo. En W4, cuyas
              entradas son conjunciones de orden 2, el modelo de factores genera conjunciones falsas y
-             la brecha es de 0.26 a 0.30, contra 0.05 en el MNIST dividido (pilotos, README 6.20).
+             la brecha es de 0.26 a 0.30, contra 0.05 en el MNIST dividido (pilotos, README 6.23).
 El repaso es el de la sexta prueba: muestras generadas con prioridad por debilidad; la debilidad
 también se actualiza con las sondas.
 """

@@ -226,7 +226,7 @@ class RedTasas:
     Con lote 1, h3c es exp_conjunciones.RateSym.step y fa/bp son rate.RateNet.step (tests)."""
 
     def __init__(self, sizes, regla="h3c", eta=0.1, seed=0, amp=0.125, pb=0.5, gain=4.0, y0=1.0,
-                 hlop_tau=None, salida="h3c", sueno=None, modos_eps=None):
+                 hlop_tau=None, salida="h3c", sueno=None, modos_eps=None, rala=None):
         if regla not in ("h3c", "res", "fa", "dfa", "bp"):
             raise ValueError(regla)
         if salida not in ("h3c", "logodds"):
@@ -235,6 +235,13 @@ class RedTasas:
         self.regla_salida = salida
         rng = np.random.default_rng(seed)
         f32 = np.float32
+        # capa rala fija (README 6.20; bioelastic/dendritas/rala.py): rala = (N, k), la entrada pasa por
+        # la expansión a N unidades con k activas antes de las ocultas; sizes[0] pasa a ser N
+        self.capa_rala = None
+        if rala is not None:
+            from bioelastic.dendritas.rala import CapaRala
+            self.capa_rala = CapaRala(sizes[0], int(rala[0]), int(rala[1]), seed, dtype=f32)
+            sizes = [int(rala[0]), *sizes[1:]]
         L = len(sizes) - 1
         self.sizes, self.L, self.regla, self.eta = sizes, L, regla, eta
         self.amp, self.pb, self.gain = amp, pb, gain
@@ -263,7 +270,7 @@ class RedTasas:
         if sueno is not None:
             from bioelastic.dendritas.repaso import Sueno, SuenoPorNecesidad
             if "theta_on" in sueno:
-                # etapa 5, novena prueba (README 6.20): el sueño lo dispara el olvido detectado
+                # etapa 5, novena prueba (README 6.23): el sueño lo dispara el olvido detectado
                 self.sueno = SuenoPorNecesidad(sizes[0], seed, **sueno)
                 self.sn = True
             else:
@@ -277,7 +284,7 @@ class RedTasas:
             self.vm = VelocidadPorModo(sizes, capas, modos_eps, seed, dtype=f32)
 
     def forward(self, X):
-        E = [np.asarray(X, self.f32)]
+        E = [np.asarray(X, self.f32) if self.capa_rala is None else self.capa_rala(X)]
         for l in range(1, self.L + 1):
             E.append(_sig(self.gain * (E[-1] @ self.W[l].T + self.b[l]) - 2.0).astype(self.f32))
         return E
@@ -328,7 +335,7 @@ class RedTasas:
             if captura:
                 ph.capturar()
         if self.sn:
-            # sueño por necesidad (README 6.20): codifica, aprende y, cada n_sonda muestras, sondea el
+            # sueño por necesidad (README 6.23): codifica, aprende y, cada n_sonda muestras, sondea el
             # olvido; el cambio sináptico relativo se lleva como medida descriptiva
             from bioelastic.dendritas.proyeccion import error_de_anticipacion
             self.sueno.vigilia(E[0], y)
@@ -399,7 +406,7 @@ class RedTasas:
         self._plasticidad(E, T, despierto=False)
 
     def dormir_por_necesidad(self, lote):
-        """Un sueño por necesidad (README 6.20): repasa en lotes, rechequea el olvido de la alarma
+        """Un sueño por necesidad (README 6.23): repasa en lotes, rechequea el olvido de la alarma
         cada `chequeo` repasos y despierta cuando baja a theta_off (histéresis) o al tope de repasos;
         en el tope, la vigilancia se habitúa a lo no reparado."""
         su = self.sueno
@@ -445,6 +452,8 @@ class RedTasas:
     def actividad(self, X):
         """Spikes esperados por inferencia (ocultas y salida), con el conteo del proyecto."""
         E = self.forward(X)
+        if self.capa_rala is not None:      # las unidades activas de la capa rala, con tasa 1
+            return SPK_POR_UNIDAD * float(sum(e.sum(1).mean() for e in E))
         return SPK_POR_UNIDAD * float(sum(e.sum(1).mean() for e in E[1:]))
 
     def fin_tarea(self):
@@ -594,6 +603,9 @@ def construir(aprendiz: str, sizes, hp: dict, seed: int, xi: float = 0.1):
     if a == "h3c_lo_vm_sn":      # el default con sueño por necesidad (criterios_etapa5_sn.json)
         su = {k: hp[k] for k in CLAVES_SN if k in hp}
         return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds", modos_eps=hp["eps"], sueno=su)
+    if a == "h3c_lo_vm_ra":      # el default con la capa rala fija (criterios_rala.json)
+        return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds", modos_eps=hp["eps"],
+                        rala=(int(hp["N"]), int(hp["k"])))
     if a in ("h3c_hlop", "h3c_hlopn"):
         return RedTasas(sizes, "h3c", hp["eta"], seed, hlop_tau=hp["tau"])
     if a == "h3c_lo_hlopn":      # etapa 5, séptima prueba (criterios_etapa5_lo_hlopn.json)
@@ -1142,6 +1154,101 @@ def resumen_vm():
                                           and out["veredicto"]["A_no_inferior_en_todos"])
     (SALIDA / "resumen_modos.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
     print(json.dumps(out["veredicto"], indent=1, ensure_ascii=False))
+    return out
+
+
+# ============================================================================ capa rala fija (README 6.20)
+# Medición en los bancos del default vigente (h3c_lo_vm) con la capa rala fija (h3c_lo_vm_ra), en
+# results/externo/criterios_rala.json. N = 1024 unidades en los tres bancos; k = la fracción activa
+# fijada en W4 (rala_k / 128) por 1024. La tasa se calibra como la del default (secuencia completa en
+# las semillas piloto, regla de elegir_vm y la del borde) en una grilla centrada en la tasa del default.
+# Control: h3c_lo_vm con sus tasas (hiperparametros_modos.json) y sus corridas de las semillas 0 a 9.
+CRITERIOS_RA = SALIDA / "criterios_rala.json"
+HIPER_RA = SALIDA / "hiperparametros_rala.json"
+N_RA = 1024
+
+
+def _hp_ra(eta):
+    c = json.loads(CRITERIOS_RA.read_text())
+    return {"eta": float(eta), "eps": 0.3, "N": N_RA, "k": int(c["k_bancos"])}
+
+
+def _cal_ra(banco, eta):
+    hp = _hp_ra(eta)
+    R = []
+    for s in SEMILLAS_PILOTO:
+        nom = f"calsc_h3c_lo_vm_ra_{_hpstr(hp)}_s{s}"
+        r = _hecho(banco, nom)
+        if r is None:
+            r = correr(banco, "h3c_lo_vm_ra", hp, s, "med")
+            _guardar(banco, nom, r)
+            print(banco, nom, "A %.4f" % r["A"], "en línea %.4f" % r["en_linea"], "cpu %.0f" % r["cpu_s"], flush=True)
+        R.append(r)
+    return {"eta": float(eta), "A": float(np.mean([r["A"] for r in R])),
+            "en_linea": float(np.mean([r["en_linea"] for r in R]))}
+
+
+def calibrar_ra(banco, max_pasos=2):
+    """La tasa de h3c_lo_vm_ra: grilla preinscrita del banco, regla de elegir_vm y la del borde."""
+    base = sorted(json.loads(CRITERIOS_RA.read_text())["grillas_eta"][banco])
+    probados = list(base)
+    while True:
+        filas = [_cal_ra(banco, e) for e in sorted(probados)]
+        el = elegir_vm(filas)
+        nuevo = None
+        if el == min(probados) and sum(v < base[0] for v in probados) < max_pasos:
+            nuevo = _paso("eta", el, True)
+        elif el == max(probados) and sum(v > base[-1] for v in probados) < max_pasos:
+            nuevo = _paso("eta", el, False)
+        if nuevo is None or nuevo in probados:
+            return {"hp": _hp_ra(el), "filas": filas, "probados": sorted(probados)}
+        probados.append(nuevo)
+
+
+def fijar_ra(bancos=None):
+    out = json.loads(HIPER_RA.read_text()) if HIPER_RA.exists() else {}
+    for b in (bancos or list(BANCOS)):
+        if b not in out:
+            out[b] = calibrar_ra(b)
+            HIPER_RA.write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    print(json.dumps({b: v["hp"] for b, v in out.items()}, indent=1))
+    return out
+
+
+def medir_ra(banco, semillas=SEMILLAS_MEDICION):
+    hp = json.loads(HIPER_RA.read_text())[banco]["hp"]
+    for s in semillas:
+        nom = f"medsc_h3c_lo_vm_ra_{_hpstr(hp)}_s{s}"
+        if _hecho(banco, nom) is None:
+            r = correr(banco, "h3c_lo_vm_ra", hp, s, "med")
+            _guardar(banco, nom, r)
+            print(banco, nom, "A %.4f" % r["A"], "en línea %.4f" % r["en_linea"], "cpu %.0f" % r["cpu_s"], flush=True)
+
+
+def resumen_ra():
+    """Medición, sin criterio: h3c_lo_vm_ra contra h3c_lo_vm en las semillas 0 a 9, t pareada."""
+    hip = json.loads(HIPER_RA.read_text())
+    hvm = json.loads(HIPER_VM.read_text())
+    out = {}
+    for banco in BANCOS:
+        if banco not in hip:
+            continue
+        R = {"h3c_lo_vm_ra": [_hecho(banco, f"medsc_h3c_lo_vm_ra_{_hpstr(hip[banco]['hp'])}_s{s}") for s in SEMILLAS_MEDICION],
+             "h3c_lo_vm": [_hecho(banco, f"medsc_h3c_lo_vm_{_hpstr(hvm[banco]['h3c_lo_vm']['hp'])}_s{s}")
+                           for s in SEMILLAS_MEDICION]}
+        if any(r is None for v in R.values() for r in v):
+            continue
+        comp = {}
+        for m in ("A", "F", "BWT", "en_linea", "A_diag", "muestras_media", "spikes_por_inferencia", "cpu_s"):
+            a = np.array([r[m] for r in R["h3c_lo_vm_ra"]], float)
+            b = np.array([r[m] for r in R["h3c_lo_vm"]], float)
+            comp[m] = {"h3c_lo_vm_ra": float(a.mean()), "h3c_lo_vm": float(b.mean()), "diferencia": float((a - b).mean()),
+                       "ic95": _ic(a - b), "ra_mayor_en": int((a > b).sum())}
+        out[banco] = {"hp": {"h3c_lo_vm_ra": hip[banco]["hp"], "h3c_lo_vm": hvm[banco]["h3c_lo_vm"]["hp"]},
+                      "comparacion": comp}
+    (SALIDA / "resumen_rala.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    print(json.dumps({b: {m: [round(v["diferencia"], 4), [round(x, 4) for x in v["ic95"]]]
+                          for m, v in o["comparacion"].items()} for b, o in out.items()}, indent=1, ensure_ascii=False))
     return out
 
 
@@ -1753,7 +1860,7 @@ def diag_lohl(banco, aprendiz, hp, semilla=100, n_test=1000):
 
 
 # ============================================================================ sueño por necesidad
-# etapa 5, novena prueba (README 6.20; criterios_etapa5_sn.json): el default vigente (h3c_lo_vm, con la
+# etapa 5, novena prueba (README 6.23; criterios_etapa5_sn.json): el default vigente (h3c_lo_vm, con la
 # tasa de cada banco de hiperparametros_modos.json) con el sueño que dispara el olvido detectado
 CRITERIOS_SN = SALIDA / "criterios_etapa5_sn.json"
 HIPER_SN = SALIDA / "hiperparametros_etapa5_sn.json"
@@ -1941,6 +2048,12 @@ if __name__ == "__main__":
         medir_vm(sys.argv[2], semillas=_sem(sys.argv[3]) if len(sys.argv) > 3 else SEMILLAS_MEDICION)
     elif cmd == "resumen_vm":
         resumen_vm()
+    elif cmd == "fijar_ra":
+        fijar_ra(sys.argv[2].split(",") if len(sys.argv) > 2 else None)
+    elif cmd == "medir_ra":
+        medir_ra(sys.argv[2])
+    elif cmd == "resumen_ra":
+        resumen_ra()
     elif cmd == "diagnostico_lo":
         diagnostico_lo(sys.argv[2], float(sys.argv[3]))
     elif cmd == "calibrar_lohl":

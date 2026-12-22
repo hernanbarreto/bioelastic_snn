@@ -1,0 +1,262 @@
+{
+ "fecha": "2026-12-22",
+ "codigo_base": "el commit que agrega este archivo (batería sobre agent/pong 93db3ab y 352dcf2)",
+ "descripcion": "Batería de juegos (README 6.20 y 6.21). Preinscripción fijada antes de medir. Cada semilla es una vida en el mundo del juego, con la economía de energía de Pong y W4 (E0 0.5, reserva llena E_max 0.7, basal 0.0004 por paso, 1e-6 por spike y 4e-8 por sinapsis cambiada; sin muerte: la energía puede quedar en deuda); los episodios del juego se suceden en la misma vida y el cerebro no se reinicia. La red es el default vigente (CerebroTasas: salida en log-odds, velocidad por modo 0.3, tasa 0.3, período crítico de 4 000 pasos y compuerta g3) sin piezas nuevas, con la interfaz delgada de cada juego y el actor-crítico local de tres factores de Pong. Medición con un proceso, nice 19 y OMP_NUM_THREADS=1.",
+ "semillas_piloto": "100 a 199, solo para calibrar: economía y umbrales (breakout y montaña 100 a 102 con las tres versiones de la red; carro 100), elección de los hiperparámetros del RL (100 a 102), controles de referencia de la maestría (100 a 109) y diagnóstico con moldeado en MountainCar (100 a 104). No se usan para medir",
+ "regla": "Comparación simétrica pareada por semilla (README 5.2), la misma de Pong: diferencia media A - B con IC 95 % (t pareada) y McNemar exacto unilateral sobre un resultado binario en las dos direcciones. Gana: IC > 0 y McNemar no significativo a favor de B (p >= 0.05). Pierde: IC < 0 y McNemar no significativo a favor de A. Si no, empata. Regla de prioridad (README 2.5): (1) mejor aprendizaje = 'final', la media del retorno del juego en los últimos 100 episodios de la vida (la métrica de MinAtar), binario = llega al umbral (la media de 100 episodios consecutivos >= umbral en algún momento de la vida); (2) más rápido, si (1) empata = pasos hasta el umbral (fin del episodio en que la media de 100 episodios lo cruza; el largo de la vida si no llega); (3) menos energía, si (2) empata = spikes por paso, solo entre versiones de la red. Cada nivel decide solo si el anterior empata",
+ "breakout": {
+  "juego": "minatar.Environment('breakout') sin cambios (MinAtar 1.0.15), acciones pegajosas 0.1 (el default de MinAtar), conjunto mínimo de acciones (izquierda, quieto, derecha: la versión v1). Pago por ladrillo 0.05 de energía; perder la pelota cuesta 0.1 y reinicia el episodio en el mismo paso",
+  "pasos_vida": 200000,
+  "pasos_video": 300,
+  "semillas_medicion": [
+   0,
+   30
+  ],
+  "semillas_video": [
+   0
+  ],
+  "condiciones": [
+   "default",
+   "h3c_sin_modos",
+   "logodds_sin_modos",
+   "dqn",
+   "acl",
+   "azar",
+   "seguidor",
+   "interceptor"
+  ],
+  "umbral_retorno": 3.0,
+  "umbral_razon": "el punto de equilibrio de la energía de la red: con unos 12 pasos por ladrillo y unos 0.0014 de gasto por paso, el episodio paga lo que cuesta con unos 3 ladrillos (0.05 R - 0.1 - 12.4 R 0.0014 >= 0). Se alcanzó en 3 de 7 vidas piloto de la red (semillas 100 a 102)",
+  "cortes_publicados": [
+   100000,
+   200000
+  ],
+  "rl_hiperparametros": {
+   "dqn": {
+    "lr": 0.001,
+    "eps_pasos": 20000,
+    "inicio": 1000
+   },
+   "acl": {
+    "alfa": 0.0009765625
+   }
+  },
+  "rl_eleccion": "results/juegos/breakout/piloto_rl/eleccion_rl.json: cada candidato en las semillas piloto 100 a 102 con vidas de 200 000 pasos; se elige el de mayor media de la curva de retorno (media móvil de 100 episodios) en la vida. DQN: lr 1e-3 (área 4.99) sobre 3e-4 (4.61), 3e-4 con epsilon en 50 000 pasos (4.17) y 3e-3 (4.61). AC(lambda): alfa 2^-10 (9.27) sobre 2^-12 (4.89), 2^-11 (6.51) y 2^-9 (6.43). Los dos primeros elegidos quedaron en el borde de la grilla y se agregó un punto más allá antes de elegir. Fijos: una capa oculta de 128, gamma 0.99; DQN con repetición de 100 000, lote 32, red objetivo cada 1 000 pasos y epsilon de 1 a 0.1 (los del ejemplo dqn.py de MinAtar, con Adam); AC(lambda) con lambda 0.8, entropía 0.01, RMSProp 0.999 (los del ejemplo AC_lambda.py)",
+  "comparaciones": [
+   [
+    "default",
+    "h3c_sin_modos"
+   ],
+   [
+    "default",
+    "logodds_sin_modos"
+   ],
+   [
+    "default",
+    "dqn"
+   ],
+   [
+    "default",
+    "acl"
+   ],
+   [
+    "default",
+    "azar"
+   ]
+  ],
+  "publicado": {
+   "fuente": "Young y Tian 2019 (arXiv 1903.03176), figura 3, Breakout: media móvil de los retornos de 100 episodios, 30 corridas; leída del gráfico (error de lectura del orden de 0.3)",
+   "protocolo": "la grilla de 10 x 10 x 4 de MinAtar con una convolución de 16 filtros y 128 ocultas, las 6 acciones (v0), acciones pegajosas 0.1, sin descuento por energía, 5 millones de pasos",
+   "DQN": {
+    "100000": 4.4,
+    "200000": 6.0,
+    "5000000": 10.1
+   },
+   "AC(0.8)": {
+    "100000": 3.6,
+    "200000": 5.1,
+    "5000000": 17.7
+   },
+   "AC(0)": {
+    "100000": 3.0,
+    "200000": 3.9,
+    "5000000": 15.3
+   },
+   "DQN_sin_repeticion": {
+    "100000": 2.5,
+    "200000": 3.6,
+    "5000000": 4.3
+   },
+   "azar": "0.5 (README de MinAtar, 6 acciones)",
+   "en_linea_5M": "Nilaksh et al. 2026 (arXiv 2602.09396), tabla 7, Breakout-v1 a los 5 millones de pasos, 5 semillas: DQN en línea (repetición de 1) 6.06, Stream Q(lambda) 11.02, la mejor en línea (QRC con SPR ortogonal) 13.38",
+   "veredicto": "supera si el IC 95 % del default en el corte queda entero sobre la cifra publicada; debajo si queda entero bajo; si no, a la par. La información y el modelo difieren: se declara"
+  },
+  "informacion_de_cada_sistema": {
+   "red": "vectores, no píxeles: la grilla de MinAtar decodificada en las posiciones de sus objetos y pasada a códigos de lugar: columna de la pelota relativa a la paleta (19 sitios) con la cercanía vertical como código de tasa, fila y columna de la pelota y columna de la paleta (10 cada una), desplazamiento de la pelota en el último paso (pelota menos rastro, dx y dy), ladrillos por columna y copia eferente; más el hambre. Recompensa: la reducción del impulso de energía. Anticipa la dirección diagonal de la pelota",
+   "rl": "el mismo vector sin el hambre; recompensa del juego (+1 por ladrillo), pérdida de la pelota como estado terminal; retropropagación",
+   "publicado": "la grilla completa (posición exacta de cada ladrillo), red convolucional, 6 acciones"
+  },
+  "preguntas": {
+   "B1_aprende": "default contra azar con la regla de prioridad",
+   "B2_versiones": "default contra h3c_sin_modos y logodds_sin_modos con la regla de prioridad",
+   "B3_rl": "default contra DQN y AC(lambda) con el mismo presupuesto de pasos y la misma entrada, con la regla de prioridad (niveles 1 y 2)",
+   "B4_publicado": "media de 100 episodios del default a los 100 000 y 200 000 pasos contra las cifras de Young y Tian 2019, con el veredicto de arriba",
+   "descriptivo": "seguidor e interceptor; energía final; episodios por vida; curva de retorno en la vida"
+  }
+ },
+ "montana": {
+  "juego": "gymnasium.envs.classic_control.MountainCarEnv (Gymnasium 1.4.0) sin cambios, con el corte de 200 pasos de MountainCar-v0. Llegar a la cima paga 0.3 de energía; cada paso cuesta",
+  "pasos_vida": 100000,
+  "pasos_video": 600,
+  "semillas_medicion": [
+   0,
+   20
+  ],
+  "semillas_video": [
+   0
+  ],
+  "condiciones": [
+   "default",
+   "h3c_sin_modos",
+   "logodds_sin_modos",
+   "dqn",
+   "acl",
+   "azar",
+   "bombeo"
+  ],
+  "umbral_retorno": -160.0,
+  "umbral_razon": "el punto de equilibrio de la energía de la red: con 0.0013 de gasto por paso y llegadas en unos 150 pasos, la vida se sostiene si la media de 100 episodios es de -160 o más (fracción p de llegadas con 0.3 p >= 0.0013 (150 p + 200 (1 - p))). El umbral de Gymnasium (-110, 'resuelto') se informa sin veredicto: ningún piloto lo alcanzó en 100 000 pasos",
+  "rl_hiperparametros": {
+   "dqn": {
+    "lr": 0.0003,
+    "eps_pasos": 20000,
+    "inicio": 1000
+   },
+   "acl": {
+    "alfa": 0.000244140625
+   }
+  },
+  "rl_eleccion": "results/juegos/montana/piloto_rl/eleccion_rl.json, semillas 100 a 102, vidas de 100 000 pasos, por el área bajo la curva. DQN: lr 3e-4 con epsilon en 20 000 pasos (área -165.8) sobre lr 1e-3 (-181.5) y 3e-4 con epsilon en 50 000 (-176.8). AC(lambda): ningún candidato llega a la cima de forma sostenida (áreas -199.99, -200.0 y -200.0: 1 llegada en 9 vidas); se elige 2^-12, el de la llegada",
+  "comparaciones": [
+   [
+    "default",
+    "h3c_sin_modos"
+   ],
+   [
+    "default",
+    "logodds_sin_modos"
+   ],
+   [
+    "default",
+    "dqn"
+   ],
+   [
+    "default",
+    "acl"
+   ],
+   [
+    "default",
+    "azar"
+   ]
+  ],
+  "publicado": "sin cifra comparable con este protocolo: se informa sin veredicto. Al azar el auto casi nunca llega en 200 pasos (Chevtchenko et al. 2023; los pilotos: 0 en 300 episodios); DQN necesita al menos 100 episodios para empezar a progresar y falló en una de 3 corridas (Gou y Liu 2019, arXiv 1903.09295); PPO no aprende con el premio escaso (Chevtchenko et al. 2023); con inferencia activa en la versión continua, con modelo del mundo y planificación, el agente llega en el primer episodio (Tschantz et al. 2020; Daniel Noel et al. 2021, donde el término de información solo alcanza y el de la recompensa solo casi nunca llega); Sarsa con codificación gruesa e inicialización optimista resuelve en decenas a cientos de episodios (Sutton 1996)",
+  "informacion_de_cada_sistema": {
+   "red": "vectores: código de población de 9 x 9 células de lugar gaussianas en el plano de fase (posición y velocidad normalizadas) y copia eferente; más el hambre. Recompensa: la reducción del impulso de energía. Anticipa el cuadrante del plano de fase",
+   "rl": "el mismo vector sin el hambre; recompensa del juego (-1 por paso), la cima como estado terminal y el corte por tiempo como no terminal"
+  },
+  "preguntas": {
+   "M1_aprende": "default contra azar con la regla de prioridad",
+   "M2_versiones": "default contra h3c_sin_modos y logodds_sin_modos con la regla de prioridad",
+   "M3_rl": "default contra DQN y AC(lambda), niveles 1 y 2",
+   "descriptivo": "fracción de vidas con alguna llegada, llegadas por episodio, episodios hasta la primera llegada, curva de llegadas en la vida, el control por energía (bombeo)"
+  }
+ },
+ "carro": {
+  "juego": "gymnasium.envs.classic_control.CartPoleEnv sin cambios, con el corte de 500 pasos de CartPole-v1. Cada paso en pie paga 0.002 de energía y la caída cuesta 0.1. Chequeo rápido",
+  "pasos_vida": 50000,
+  "pasos_video": 600,
+  "semillas_medicion": [
+   0,
+   10
+  ],
+  "semillas_video": [
+   0
+  ],
+  "condiciones": [
+   "default",
+   "h3c_sin_modos",
+   "logodds_sin_modos",
+   "dqn",
+   "acl",
+   "azar",
+   "pd"
+  ],
+  "umbral_retorno": 110.0,
+  "umbral_razon": "el punto de equilibrio de la energía de la red: con 0.0011 de gasto por paso (piloto, semilla 100) el episodio paga lo que cuesta con 108 pasos en pie. 195 (resuelto en CartPole-v0) y 475 (resuelto en CartPole-v1) se informan sin veredicto",
+  "rl_hiperparametros": {
+   "dqn": {
+    "lr": 0.001,
+    "eps_pasos": 10000,
+    "inicio": 1000
+   },
+   "acl": {
+    "alfa": 0.0009765625
+   }
+  },
+  "rl_eleccion": "results/juegos/carro/piloto_rl/eleccion_rl.json, semillas 100 a 102, vidas de 50 000 pasos, por el área bajo la curva. DQN: lr 1e-3 (122.1) sobre 3e-4 (108.0) y 3e-3 (107.3). AC(lambda): alfa 2^-10 (146.7) sobre 2^-8 (98.1) y 2^-12 (116.2). Los dos elegidos de la primera grilla quedaron en el borde y se agregó un punto más allá antes de elegir",
+  "comparaciones": [
+   [
+    "default",
+    "h3c_sin_modos"
+   ],
+   [
+    "default",
+    "logodds_sin_modos"
+   ],
+   [
+    "default",
+    "dqn"
+   ],
+   [
+    "default",
+    "acl"
+   ],
+   [
+    "default",
+    "azar"
+   ]
+  ],
+  "informacion_de_cada_sistema": {
+   "red": "vectores: código de población de 11 campos gaussianos por variable del estado (posición y velocidad del carro, ángulo y velocidad angular) y copia eferente; más el hambre",
+   "rl": "el mismo vector; recompensa del juego (+1 por paso), la caída como estado terminal"
+  }
+ },
+ "maestria": {
+  "descripcion": "Breakout, prueba de maestría (README 6.21), después de la medición preinscrita. No importa cuánto tarde: vidas de hasta max_pasos, o hasta cumplir el ideal. El ideal se juzga en ventanas de ventana_bloques bloques de 10 000 pasos: M1, no perder la pelota: pérdidas por cada 10 000 pasos <= M1_perdidas_por_10k, el peor del control programado con la misma información de un paso que la red (planificador_vector: simula el juego con los ladrillos por columna y la dirección inferida de la pelota y el rastro) en las semillas piloto 100 a 109; con acciones pegajosas 0.1 ningún control llega a cero. M1 absoluto, informado aparte: <= M1_absoluto_perdidas_por_10k, el peor del control con el estado interno exacto del juego. M2, romper el muro entero: al menos un muro limpiado en la ventana (en MinAtar el muro se repone cuando la pelota llega a la fila de la paleta con el muro vacío: breakout.py, rama new_y == 9). M3, eficiencia: ladrillos por golpe de paleta >= M3_ladrillos_por_golpe, el menor del mismo control (atrapar sin estrategia da casi 1 ladrillo por golpe; el túnel da más). Maestría = M1, M2 y M3 en una misma ventana; la vida termina al cumplirla",
+  "referencias": "results/juegos/breakout/maestria/referencias_controles.json (semillas 100 a 109, 100 000 pasos): planificador con el estado exacto 0.9 pérdidas por 10 000 (0.6 a 1.3), 0.994 ladrillos por golpe, 0.083 ladrillos por paso, 27 muros por 10 000; con la información de la red y la dirección anterior 1.04 (0.7 a 1.6); con la información de un solo paso, como la red, 5.04 (4.1 a 6.4) y 0.990 ladrillos por golpe (0.982 a 0.996); el seguidor de la columna de la pelota 101 pérdidas por 10 000. Publicado: DQN de MinAtar 10.1 ladrillos por episodio a los 5 millones de pasos (Young y Tian 2019), es decir, pierde la pelota cada unos 10 ladrillos",
+  "semillas_medicion": [
+   30,
+   40
+  ],
+  "condiciones": {
+   "default": "semillas 30 a 39",
+   "acl": "semillas 30 a 34, referencia con retropropagación y la misma entrada",
+   "planificador_vector": "semillas 30 a 39, control"
+  },
+  "max_pasos": 3000000,
+  "ventana_bloques": 5,
+  "M1_perdidas_por_10k": 6.4,
+  "M1_absoluto_perdidas_por_10k": 1.3,
+  "M3_ladrillos_por_golpe": 0.98,
+  "registro": "por bloque de 10 000 pasos: pérdidas, ladrillos, golpes de paleta, ladrillos rotos desde arriba (la firma del túnel: la pelota bajando cuando rompe), muros limpiados, temperatura y entropía de la política, energía y spikes; el paso del primer muro limpiado y del primer túnel (3 o más ladrillos desde arriba entre dos golpes); cada 250 000 pasos, 10 000 pasos de una copia congelada (sin plasticidad) con temperatura 0.05 en otra semilla del mundo",
+  "diagnostico": "si alguna vida no cumple al tope, se separan tres causas con lo registrado: (a) ruido de la política, si la copia congelada casi determinista cumple M1 o pierde menos de la mitad que la vida en línea en el mismo punto; (b) información de entrada: el planificador con la misma información de un paso cumple M1 por construcción (referencias), así que la información alcanza para M1 salvo lo que exige memoria (la dirección tras un rebote ambiguo); (c) asignación de crédito diferida: queda como causa si ni (a) ni (b) la explican; el AC(lambda) con la misma entrada y retropropagación es la referencia de que la tarea se puede aprender con esa entrada, y se informa el horizonte de las trazas del actor (lambda gamma por paso) contra las demoras medidas entre el golpe y el ladrillo",
+  "meseta_bloques": 50,
+  "meseta_desde": 1000000,
+  "adenda_meseta": "Adenda del 2026-12-22, preinscrita y commiteada antes de seguir con las semillas 31 a 39 (la 30 ya había terminado sus 3 millones de pasos sin ella). Regla de corte por meseta: desde el paso 1 000 000, en cada evaluación (cada 250 000 pasos) se comparan los últimos 50 bloques de 10 000 pasos (500 000 pasos) con los 50 anteriores; hay mejora si el IC 95 % (t de Welch sobre los bloques) de la mejora en pérdidas por 10 000 pasos o en ladrillos por episodio queda entero sobre 0. Sin mejora en ninguna de las dos, la vida se corta: está en meseta, y ese es su resultado, con su diagnóstico. El tope duro sigue en 3 000 000 de pasos. Se aplica igual al default y al AC(lambda). Evidencia de la semilla 30 (results/juegos/breakout/maestria/default/s30.json), sin la regla: 379.6 pérdidas por 10 000 pasos entre 0 y 500 000, 273.5 entre 500 000 y 1 000 000, 262.6, 261.2 y 261.0 en las ventanas que terminan en 1.25, 1.5 y 1.75 millones, y 257.7 al final; ladrillos por episodio de 2.12 a 3.11. La mejora es significativa hasta la ventana que termina en 1.5 millones (pérdidas IC [8.7, 16.1]; ladrillos por episodio IC [0.117, 0.214]) y deja de serlo en la de 1.75 millones (IC [-0.4, 3.6] y [-0.006, 0.051]): la regla la habría cortado en 1 750 000. A ese ritmo (menos de 2 pérdidas por 10 000 pasos cada 250 000 pasos), llegar a 6.4 llevaría más de 30 millones de pasos. Los bloques están autocorrelacionados y el IC de Welch es optimista; eso hace la regla conservadora hacia seguir.",
+  "alcanzabilidad": "El ideal es alcanzable con esta entrada: el control programado con la misma información de un paso que la red (planificador_vector) cumple la maestría en las 10 semillas de medición, entre 50 000 y 100 000 pasos (results/juegos/breakout/maestria/planificador_vector). El AC(lambda) con la misma entrada, semillas 30 a 34, dice si un aprendiz con retropropagación llega; si ninguna referencia que aprende lo alcanza, se informa que el ideal no es exigible a un aprendiz en esa forma."
+ },
+ "diagnostico_moldeado_montana": "Descriptivo, fuera de la medición y de esta preinscripción de veredictos: MountainCar con moldeado basado en potencial (energía mecánica normalizada, k 0.3: acercarse a la meta paga y alejarse cobra; Ng, Harada y Russell 1999) en las semillas piloto 100 a 104, solo las versiones de la red, sin RL. Separa la exploración (si con la pista aprende a llegar) del control (si ni con la pista llega). Corre al final de la cola",
+ "desvios": [
+  "2026-12-22, maestría: la semilla 31 del default empezó con el código anterior a la adenda de la meseta y se detuvo antes del primer punto de control (menos de 250 000 pasos); se repite desde cero con la misma semilla y la adenda. La semilla 30 corrió los 3 millones de pasos sin la regla; su corte por la regla se informa aparte."
+ ]
+}

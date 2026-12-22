@@ -17,3 +17,7 @@ nucleo/target*/
 nucleo/build/
 nucleo/target-v3/
 results/dendritas/pesos/
+# batería de juegos: puntos de control de la maestría y registros de calibración (se regeneran)
+results/juegos/*/maestria/*/*.pkl
+results/juegos/*/videos/calibracion/
+results/juegos/*/videos/registros/piloto_*

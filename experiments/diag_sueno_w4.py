@@ -1,4 +1,4 @@
-"""Diagnóstico de la caída de anticipación con el sueño en W4 (README 6.18 y 6.20).
+"""Diagnóstico de la caída de anticipación con el sueño en W4 (README 6.18 y 6.23).
 
 En 6.18, con el sueño de presión por error (umbral 30, r 0.5), la anticipación bajó 0.039 en W4,
 también tras las estaciones que vuelven. Hipótesis que este script separa, en semillas piloto:

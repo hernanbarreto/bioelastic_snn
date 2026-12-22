@@ -27,7 +27,7 @@ Uso (nice y un hilo; caché reanudable por semilla):
     NECESIDAD=lo ... calibrar_lo 0.03,0.1,0.3 | veredicto_lo  salida en log-odds (README 6.12)
     NECESIDAD=e5f ... auditar_balance | saturacion lo,pc 100-119 | resumen_saturacion
     NECESIDAD=e5f ... correr lo,lo_siempre 1698-1969 | veredicto_e5f   etapa 4 con log-odds
-    NECESIDAD=sn ... correr vm,sn 2786-3057 | veredicto_sn   sueño por necesidad (README 6.20)
+    NECESIDAD=sn ... correr vm,sn 2786-3057 | veredicto_sn   sueño por necesidad (README 6.23)
 """
 from __future__ import annotations
 
@@ -77,7 +77,7 @@ CONDICIONES = {"a": ("completa", "deficit"), "b": ("completa", "siempre"), "c": 
                "su": ("completa", "alostatica_informacion",
                       {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_logodds",
                        "sueno": "sueno_mundo"}),
-               # etapa 5, novena prueba (README 6.20): el default vigente (vm: salida en log-odds, velocidad
+               # etapa 5, novena prueba (README 6.23): el default vigente (vm: salida en log-odds, velocidad
                # por modo, tasa 0.3) con el sueño por necesidad (criterios_necesidad_sn.json)
                "sn": ("completa", "alostatica_informacion",
                       {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
@@ -89,6 +89,12 @@ CONDICIONES = {"a": ("completa", "deficit"), "b": ("completa", "siempre"), "c": 
                # log-odds y el circuito lateral que frena los modos fuertes ("vm_<eta>" en la calibración)
                "vm": ("completa", "alostatica_informacion",
                       {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos"}),
+               # prueba formal de la capa rala fija (README 6.20): el default vigente (vm) con la
+               # expansión rala de rala_n unidades y rala_k activas entre la entrada y las ocultas, con la
+               # tasa fijada en la calibración ("ra_k<k>_<eta>" en la calibración)
+               "ra": ("completa", "alostatica_informacion",
+                      {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_rala", "modos": "eps_modos",
+                       "rala": "rala_n", "rala_activas": "rala_k"}),
                "e": "lif", "e1": "tabla1",
                # W3 (etapa 5, tercera prueba): el aprendiz mínimo con una tabla por estación, que
                # recuerda las reglas de cada estación (validación del mundo)
@@ -256,6 +262,11 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
     elif cond.startswith("vm_"):        # velocidad por modo con la tasa del nombre (calibración)
         spec = ("completa", "alostatica_informacion",
                 {"periodo_critico": "crianza", "salida": "logodds", "eta": float(cond[3:]), "modos": "eps_modos"})
+    elif cond.startswith("ra_k"):       # capa rala con k activas y la tasa del nombre (calibración)
+        k_, eta_ = cond[4:].split("_")
+        spec = ("completa", "alostatica_informacion",
+                {"periodo_critico": "crianza", "salida": "logodds", "eta": float(eta_), "modos": "eps_modos",
+                 "rala": "rala_n", "rala_activas": int(k_)})
     elif cond.startswith("lo_"):        # salida en log-odds con la tasa del nombre (calibración, W2)
         spec = ("completa", "alostatica_informacion",
                 {"periodo_critico": "crianza", "salida": "logodds", "eta": float(cond[3:])})
@@ -271,10 +282,11 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
     # sin período crítico salvo que la condición lo pida (necesidad 1 a 5 se midieron sin él), y con
     # la salida de H3c salvo que la condición pida la de log-odds: las condiciones viejas no cambian
     # con el default del cerebro
-    kw = {"periodo_critico": 0, "salida": "h3c", "modos": 0.0}
+    kw = {"periodo_critico": 0, "salida": "h3c", "modos": 0.0, "rala": 0}
     marcas = {"crianza": lambda: d["crianza"]["pasos"], "tau_mundo": lambda: d["proyeccion"],
               "eta_logodds": lambda: d["eta_logodds"], "eta_modos": lambda: d["eta_modos"],
-              "eps_modos": lambda: d["eps_modos"], "sueno_mundo": lambda: d["sueno"]}
+              "eps_modos": lambda: d["eps_modos"], "sueno_mundo": lambda: d["sueno"],
+              "eta_rala": lambda: d["eta_rala"], "rala_n": lambda: d["rala_n"], "rala_k": lambda: d["rala_k"]}
     kw.update({k: (marcas[v]() if isinstance(v, str) and v in marcas else v)
                for k, v in (extra[0] if extra else {}).items()})
     rt = d["red_tasas"]
@@ -399,7 +411,9 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
             spk_v += reg["spikes"]
         if t % VENTANA_ACTIVIDAD == 0:
             if tasas:
-                spk = ag.red.cuenta["spk_percibir"]
+                # spikes de percibir de las ocultas y la salida: los de la capa rala, constantes por
+                # construcción, se cobran en la energía pero no entran en la serie (README 6.20)
+                spk = ag.red.cuenta["spk_percibir"] - ag.red.cuenta["spk_rala_percibir"]
                 hm = h_v / n_v
                 serie_act.append([t, round((spk - spk_v) / n_v, 3), round(float(np.mean((hm > 0.95) | (hm < 0.01))), 4)])
                 spk_v = spk
@@ -462,7 +476,7 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
             out["asambleas"] = len(ag.red.hip.asambleas)
             out["contextos_abiertos"] = ag.red.hip.contextos_abiertos
             if getattr(ag.red, "sn", None) is not None:
-                # sueño por necesidad (README 6.20): sondas del olvido; sus spikes están en spk_aprender
+                # sueño por necesidad (README 6.23): sondas del olvido; sus spikes están en spk_aprender
                 out.update({k: c[k] for k in ("spk_sonda", "sondas", "alarmas")})
                 out["energia_sonda"] = c["spk_sonda"] * por_spike
                 out["sueno_resumen"] = ag.red.sn.resumen()
@@ -475,6 +489,10 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
             # velocidad por modo: lo mismo con el circuito lateral que estima los modos
             out["energia_aprender"] += c["syn_lateral"] * por_sin
             out.update({k: c[k] for k in ("syn_lateral", "spk_lateral")})
+        if getattr(ag.red, "capa_rala", None) is not None:
+            # capa rala: sus spikes ya están en spk_percibir y spk_aprender; acá, aparte
+            out.update({k: c[k] for k in ("spk_rala_percibir", "spk_rala_aprender")})
+            out["energia_rala_por_paso"] = (c["spk_rala_percibir"] + c["spk_rala_aprender"]) * por_spike / max(vivio, 1)
     else:
         # aprendiz mínimo: todos sus spikes son de percibir; aprender son sus cambios sinápticos
         # (pesos, lecturas y la tabla del modelo del mundo)
@@ -975,6 +993,133 @@ def veredicto_vm(prefijo=PREFIJO, balance="libro"):
     _guardar(f"{prefijo}_veredicto" + ("_reconstruido" if balance == "reconstruido" else ""), out)
     print(json.dumps({k: out[k] for k in ("no_inferioridad", "ganancia", "pasa_al_default", "fraccion_estable")},
                      indent=1))
+    return out
+
+
+def calibrar_ra(ks, etas, semillas=tuple(range(100, 120))):
+    """Capa rala (README 6.20): k activas y tasa de las condiciones «ra_k<k>_<eta>» en las semillas
+    piloto. Regla de calibrar_cond sobre todos los pares (k, eta): mayor anticipación media, empate
+    dentro de 0.005, mayor vida media; la regla del borde (un paso /3 o x3, hasta dos por lado) en la
+    tasa del k elegido."""
+    ks = sorted(int(k) for k in ks)
+    etas = sorted(float(e) for e in etas)
+    probados = {k: list(etas) for k in ks}
+    while True:
+        correr([f"ra_k{k}_{v:g}" for k in ks for v in probados[k]], semillas)
+        filas = []
+        for k in ks:
+            for v in sorted(probados[k]):
+                R = [_hecho(f"{PREFIJO}_ra_k{k}_{v:g}_s{s_}") for s_ in semillas]
+                filas.append({"k": k, "eta": v, "anticipacion": float(np.mean([r["pred_real_acierto"] for r in R])),
+                              "vida": float(np.mean([r["vida"] for r in R])),
+                              "balance_por_paso": float(np.mean([r["balance_por_paso"] for r in R])),
+                              "energia_rala_por_paso": float(np.mean([r["energia_rala_por_paso"] for r in R]))})
+        mejor = max(f["anticipacion"] for f in filas)
+        cand = [f for f in filas if f["anticipacion"] >= mejor - 0.005]
+        el = max(cand, key=lambda f: f["vida"])
+        k, v, P = el["k"], el["eta"], probados[el["k"]]
+        nuevo = None
+        if v == min(P) and sum(x < etas[0] for x in P) < 2:
+            nuevo = float(f"{v / 3:.1g}")
+        elif v == max(P) and sum(x > etas[-1] for x in P) < 2:
+            nuevo = float(f"{v * 3:.1g}")
+        if nuevo is None or nuevo in P:
+            return {"semillas": list(semillas), "filas": filas, "elegido": {"k": k, "eta": v},
+                    "grilla_preinscrita": {"k": ks, "eta": etas}, "probados": {str(a): sorted(b) for a, b in probados.items()}}
+        P.append(nuevo)
+
+
+def veredicto_par(cand: str, base: str, prefijo=PREFIJO, nombre: str | None = None, extra: dict | None = None):
+    """Prueba formal en W4 de la condición cand contra base, el default vigente, con los criterios de
+    necesidad 4 (los de veredicto_vm) y el balance neto del libro de energía. (a) No inferioridad: vida
+    (cand - 0.9 base, IC > 0, y McNemar no significativo a favor de base), anticipación (margen
+    0.03), balance (margen 1e-5) y estabilidad (95 %). (b) Ganancia en el primer nivel del principio de
+    prioridad que no empate: anticipación; velocidad (bootstrap de la diferencia de medianas de
+    Kaplan-Meier tras reglas nuevas); energía de aprender. Pasa al default con (a) y (b)."""
+    crit = json.loads(CRITERIOS.read_text())
+    semillas = crit["semillas_medicion"]
+    M = crit["margenes"]
+    R = {c: [_hecho(f"{prefijo}_{c}_s{s_}") for s_ in semillas] for c in (cand, base)}
+    faltan = {c: sum(r is None for r in v) for c, v in R.items() if any(r is None for r in v)}
+    if faltan:
+        print("faltan vidas:", faltan)
+        return None
+    A, B = R[cand], R[base]
+    par = f"{cand}-{base}"
+    C = {f"vida_{cand}-0.9{base}": comparar(A, B, factor=1 - M["vida"]), f"vida_{par}": comparar(A, B),
+         f"anticipacion_{par}": comparar(A, B, "pred_real_acierto"),
+         f"balance_{par}": comparar(A, B, "balance_por_paso"),
+         f"energia_aprender_{par}": comparar(A, B, "energia_aprender_por_paso"),
+         f"energia_total_por_paso_{par}": comparar([{**r, "x": r["energia_total"] / max(r["vida"], 1)} for r in A],
+                                                   [{**r, "x": r["energia_total"] / max(r["vida"], 1)} for r in B], "x")}
+    for tp in ("vuelve", "nueva"):
+        pr = [(x, y) for x, y in zip(A, B) if (x.get("acierto_por_tipo") or {}).get(tp) is not None
+              and (y.get("acierto_por_tipo") or {}).get(tp) is not None]
+        if len(pr) > 2:
+            C[f"anticipacion_{tp}_{par}"] = comparar([{**x, "t": x["acierto_por_tipo"][tp]} for x, _ in pr],
+                                                     [{**y, "t": y["acierto_por_tipo"][tp]} for _, y in pr], "t")
+    reap = {c: {tp: _reap(R[c], tp) for tp in ("vuelve", "nueva")} for c in (cand, base)}
+    km_ic = _km_boot(A, B)
+    est = {c: [estabilidad(r) for r in R[c]] for c in (cand, base)}
+    frac_est = {c: float(np.mean([e is not None and e["estable"] for e in v])) for c, v in est.items()}
+    a = {"vida": no_inferior(C[f"vida_{cand}-0.9{base}"], 0.0),
+         "anticipacion": no_inferior(C[f"anticipacion_{par}"], M["anticipacion"]),
+         "balance": no_inferior(C[f"balance_{par}"], M["balance"]),
+         "estabilidad": bool(frac_est[cand] >= 0.95)}
+    ica = C[f"anticipacion_{par}"]["ic95"]
+    ice = C[f"energia_aprender_{par}"]["ic95"]
+    if ica[0] > 0:
+        nivel, gana_ = "anticipacion", True
+    elif ica[1] < 0:
+        nivel, gana_ = "anticipacion", False
+    elif km_ic is not None and (km_ic[1] < 0 or km_ic[0] > 0):
+        nivel, gana_ = "velocidad", bool(km_ic[1] < 0)
+    elif ice[1] < 0 or ice[0] > 0:
+        nivel, gana_ = "energia", bool(ice[1] < 0)
+    else:
+        nivel, gana_ = "empate", False
+    flu = {c: {k: float(np.mean([r["flujos"][k] / max(r["vida"], 1) for r in R[c]]))
+               for k in ("ingreso", "gasto", "penalidad", "dolor")} for c in (cand, base)}
+    out = {"semillas": [semillas[0], semillas[-1], len(semillas)], **(extra or {}),
+           "tabla": tabla(semillas, prefijo, (cand, base)), "comparaciones": C, "reaprendizaje_por_tipo": reap,
+           f"km_nueva_{par}_ic95_bootstrap": km_ic, "fraccion_estable": frac_est,
+           "saturadas_ultima_media": {c: float(np.nanmean([e["saturadas_ultima"] for e in v if e and
+                                                           e["saturadas_ultima"] is not None])) for c, v in est.items()},
+           "flujos_por_paso": flu,
+           "no_inferioridad": a, "ganancia": {"nivel": nivel, "gana": gana_},
+           "pasa_al_default": bool(all(a.values()) and gana_), "balance": "libro"}
+    _guardar(nombre or f"{prefijo}_veredicto", out)
+    print(json.dumps({k: out[k] for k in ("no_inferioridad", "ganancia", "pasa_al_default", "fraccion_estable")},
+                     indent=1))
+    return out
+
+
+def veredicto_ra(prefijo=PREFIJO):
+    """Prueba formal de la capa rala fija en W4 (criterios_necesidad_ra.json): ra contra vm, el
+    default vigente."""
+    crit = json.loads(CRITERIOS.read_text())
+    d, M = crit["diseno"], crit["margenes"]
+    out = veredicto_par("ra", "vm", prefijo, extra={k: d[k] for k in ("rala_n", "rala_k", "eta_rala",
+                                                                     "eta_modos", "eps_modos")})
+    if out is None:
+        return None
+    C = out["comparaciones"]
+    # no_inferior() exige, en toda comparación, el McNemar de la supervivencia; el texto preinscrito lo
+    # pide solo para la vida. Lectura según el texto: anticipación y balance, solo con el IC
+    texto = {"vida": out["no_inferioridad"]["vida"],
+             "anticipacion": bool(C["anticipacion_ra-vm"]["ic95"][0] > -M["anticipacion"]),
+             "balance": bool(C["balance_ra-vm"]["ic95"][0] > -M["balance"]),
+             "estabilidad": out["no_inferioridad"]["estabilidad"]}
+    # regla 8 de 2.5: entra si gana en una prueba válida y no empeora la vida ni la anticipación en W4
+    r8 = {"gana_en_una_prueba_valida": out["ganancia"]["gana"], "no_empeora_la_vida": texto["vida"],
+          "no_empeora_la_anticipacion": texto["anticipacion"]}
+    r8["entra"] = bool(all(r8.values()))
+    out.update({"no_inferioridad_segun_el_texto": texto, "regla_8": r8,
+                "nota_mcnemar": "no_inferior() aplica a toda comparación el McNemar de la supervivencia "
+                                "(p_b_mejor >= 0.05); el texto preinscrito lo pide solo para la vida. "
+                                "no_inferioridad_segun_el_texto lee anticipación y balance solo con el IC"})
+    _guardar(f"{prefijo}_veredicto", out)
+    print(json.dumps({k: out[k] for k in ("no_inferioridad_segun_el_texto", "regla_8")}, indent=1))
     return out
 
 
@@ -1987,6 +2132,13 @@ def main(argv):
         r = calibrar_cond("vm", [float(x) for x in argv[1].split(",")])
         _guardar(f"{PREFIJO}_calibracion_eta", r)
         print(json.dumps(r, indent=1))
+    elif cmd == "calibrar_ra":
+        # calibrar_ra <k1,k2,...> <eta1,eta2,...>
+        r = calibrar_ra([int(x) for x in argv[1].split(",")], [float(x) for x in argv[2].split(",")])
+        _guardar(f"{PREFIJO}_calibracion", r)
+        print(json.dumps(r, indent=1))
+    elif cmd == "veredicto_ra":
+        veredicto_ra()
     elif cmd == "veredicto_vm":
         veredicto_vm(balance=argv[1] if len(argv) > 1 else "libro")
     elif cmd == "validar_w3":
