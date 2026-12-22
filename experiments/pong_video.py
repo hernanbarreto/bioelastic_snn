@@ -180,11 +180,12 @@ def _franja_fijas(lz: Lienzo, reg: dict, sub: str, tam: int) -> list[tuple]:
     for x in lz.partir(CONFIG.get(cond, cond), tam, ANCHO_PX - 20):
         L.append((x, tam, SUAVE, False))
     if sub:
-        L.append((sub, tam, AVISO, False))
+        for x in lz.partir(sub, tam, ANCHO_PX - 20):
+            L.append((x, tam, AVISO, False))
     return L
 
 
-def video_clips(reg: dict, clips: list[tuple[list, str]], salida: str, tam: int = 13):
+def video_clips(reg: dict, clips: list[tuple[list, str]], salida: str, tam: int = 13, racha: bool = False):
     """Cada clip es (cuadros, subtítulo). Franja de arriba: red y versión, configuración, subtítulo,
     vida (semilla, paso y energía), nivel del mundo, rendimiento de la ventana y autoría."""
     cfg = reg["cfg"]
@@ -214,7 +215,10 @@ def video_clips(reg: dict, clips: list[tuple[list, str]], salida: str, tam: int 
             y += paso_lin
             lz.texto(10, y, nivel_txt(c, cfg), tam)
             y += paso_lin
-            lz.texto(10, y, rend, tam, DATO)
+            if racha and len(c) > 10:
+                lz.texto(10, y, f"Golpes seguidos sin errar: {_miles(c[10])}", tam, DATO)
+            else:
+                lz.texto(10, y, rend, tam, DATO)
             y += paso_lin
             lz.texto(10, y, AUTOR, tam, SUAVE)
             dibujar_arena(lz, 0, banda, ANCHO_PX, c, cfg, dest)
@@ -262,6 +266,33 @@ def videos_escalones(reg: dict, carpeta: pathlib.Path, prefijo: str, resumen_cua
     if resumen:
         f = carpeta / f"{prefijo}_evolucion_resumen.mp4"
         video_clips(reg, resumen, str(f))
+        rutas.append(f)
+    return rutas
+
+
+def videos_maestria(reg: dict, carpeta: pathlib.Path, prefijo: str) -> list:
+    """Prueba de maestría: la racha que cumple el ideal, con el contador de golpes seguidos, y la llegada
+    al nivel máximo alcanzado y el final de la vida."""
+    carpeta.mkdir(parents=True, exist_ok=True)
+    v = reg["video"]
+    c = reg["cfg"]
+    ent = ("entrada de DishBrain, 8 sitios" if c.get("sitios", 8) == 8 and not c.get("sitios_paleta")
+           else f"entrada diagnóstica: {c['sitios']} sitios y paleta en {c['sitios_paleta']}")
+    rutas = []
+    if v.get("racha"):
+        f = carpeta / f"{prefijo}_racha_ideal.mp4"
+        video_clips(reg, [(v["racha"], f"Maestría, {ent}: racha ideal en el nivel 0")], str(f), racha=True)
+        rutas.append(f)
+    n = v.get("nivel_max_llegada")
+    if n and n["cuadros"]:
+        niv = n["cuadros"][0][8]
+        f = carpeta / f"{prefijo}_nivel{niv:02d}_maximo.mp4"
+        video_clips(reg, [(n["cuadros"], f"Maestría, {ent}: recién llegada al nivel {niv}, el máximo")], str(f),
+                    racha=True)
+        rutas.append(f)
+    if v.get("final"):
+        f = carpeta / f"{prefijo}_final_de_la_vida.mp4"
+        video_clips(reg, [(v["final"], f"Maestría, {ent}: final de la vida")], str(f), racha=True)
         rutas.append(f)
     return rutas
 
@@ -335,6 +366,11 @@ def main():
         a.add_argument("carpeta")
         a.add_argument("--prefijo", required=True)
         a.add_argument("--codigo", default=None, help="versión del código que grabó la vida")
+    mm = sub.add_parser("maestria")
+    mm.add_argument("registro")
+    mm.add_argument("carpeta")
+    mm.add_argument("--prefijo", required=True)
+    mm.add_argument("--codigo", default=None)
     c = sub.add_parser("comparar")
     c.add_argument("salida")
     c.add_argument("registros", nargs="+")
@@ -347,6 +383,12 @@ def main():
             reg["codigo"] = args.codigo
         f = videos_ventanas if args.cmd == "ventanas" else videos_escalones
         for r in f(reg, pathlib.Path(args.carpeta), args.prefijo):
+            print(r)
+    elif args.cmd == "maestria":
+        reg = json.loads(pathlib.Path(args.registro).read_text())
+        if args.codigo:
+            reg["codigo"] = args.codigo
+        for r in videos_maestria(reg, pathlib.Path(args.carpeta), args.prefijo):
             print(r)
     else:
         regs = [json.loads(pathlib.Path(x).read_text()) for x in args.registros]
