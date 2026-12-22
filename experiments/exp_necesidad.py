@@ -89,6 +89,18 @@ CONDICIONES = {"a": ("completa", "deficit"), "b": ("completa", "siempre"), "c": 
                "ra": ("completa", "alostatica_informacion",
                       {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_rala", "modos": "eps_modos",
                        "rala": "rala_n", "rala_activas": "rala_k"}),
+               # curiosidad y memoria temporal (README 6.23): el default vigente (vm) con la novedad como
+               # premio intrínseco por necesidad (hipótesis C, w de la calibración en MountainCar), con los
+               # grupos prospectivos de la salida (hipótesis D) y con las dos
+               "cu": ("completa", "alostatica_informacion",
+                      {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
+                       "curiosidad": "w_cur"}),
+               "pr": ("completa", "alostatica_informacion",
+                      {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
+                       "prospectiva": "gammas_p"}),
+               "cupr": ("completa", "alostatica_informacion",
+                        {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
+                         "curiosidad": "w_cur", "prospectiva": "gammas_p"}),
                "e": "lif", "e1": "tabla1",
                # W3 (etapa 5, tercera prueba): el aprendiz mínimo con una tabla por estación, que
                # recuerda las reglas de cada estación (validación del mundo)
@@ -280,7 +292,8 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
     marcas = {"crianza": lambda: d["crianza"]["pasos"], "tau_mundo": lambda: d["proyeccion"],
               "eta_logodds": lambda: d["eta_logodds"], "eta_modos": lambda: d["eta_modos"],
               "eps_modos": lambda: d["eps_modos"], "sueno_mundo": lambda: d["sueno"],
-              "eta_rala": lambda: d["eta_rala"], "rala_n": lambda: d["rala_n"], "rala_k": lambda: d["rala_k"]}
+              "eta_rala": lambda: d["eta_rala"], "rala_n": lambda: d["rala_n"], "rala_k": lambda: d["rala_k"],
+              "w_cur": lambda: d["curiosidad"], "gammas_p": lambda: tuple(d["prospectiva"])}
     kw.update({k: (marcas[v]() if isinstance(v, str) and v in marcas else v)
                for k, v in (extra[0] if extra else {}).items()})
     rt = d["red_tasas"]

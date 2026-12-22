@@ -1,0 +1,159 @@
+{
+ "fecha": "2026-12-22",
+ "codigo_base": "main aa7b195 (6.21 y 6.22); el cerebro con las piezas C y D, fuera del default (cerebro.py)",
+ "descripcion": "Curiosidad y memoria temporal (README 6.23). Dos fallas generales del default vigente (CerebroTasas: salida en log-odds, velocidad por modo 0.3, tasa 0.3, período crítico de 4 000 pasos y g3), cada una con su hipótesis, contra el default, con la batería completa: MountainCar con el premio escaso, Pong (la entrada de DishBrain y la variante diagnóstica de 32 + 32 sitios), Breakout de MinAtar, CartPole, W4 por la regla 8 y los bancos. Principio rector: mecanismos generales, iguales en todos los mundos; nada se calibra por mundo. Preinscripción fijada antes de calibrar y de medir; la prueba de humo en la semilla piloto 100 (MountainCar y Pong, 15 000 a 20 000 pasos) solo verificó el código y midió el costo.",
+ "fallas": {
+  "4": "la necesidad de saber no mueve la conducta: en MountainCar con el premio escaso el default llega a la cima en 1 de 20 vidas y el DQN en 19 de 20 (6.21). g3 abre o cierra la plasticidad pero no mueve la acción",
+  "5": "mira solo el presente inmediato: en Pong con 32 + 32 sitios la información alcanza para un interceptor de dos cuadros (nivel 27 a 30) y la red no pasa del 26 (6.19.1). Las ocultas aprenden solo a anticipar el símbolo del paso siguiente"
+ },
+ "hipotesis": {
+  "C_curiosidad": {
+   "condicion": "cu",
+   "mecanismo": "CerebroTasas(curiosidad=w). Cada línea sensorial lleva su habituación n_i, la suma de su actividad en la vida (la depresión de la sinapsis sensorial sobre el detector de novedad). La novedad del percepto, antes de habituar, es nu = sum_i x_i (1 + n_i)^-1/2 / sum_i x_i, en [0, 1]. Por necesidad: r_int = w N_exp nu, con N_exp = clip(-tau b / E_eq, 0, 1), b la media móvil del balance de energía por paso (la de g3, tau_balance 100) y tau 1 000 (el de g3): la necesidad de saber crece cuando lo que se sabe no sostiene la vida (la energía baja) y se apaga cuando la sostiene. r_int se suma al error de TD del actor y del crítico (el alimento epistémico). Decae sola: lo conocido deja de ser novedad. Cada línea que se habitúa es una sinapsis cambiada y se cobra",
+   "prediccion": "la novedad dirige la exploración hacia lo no visitado y el crítico la propaga: en MountainCar el auto bombea hacia los estados de más energía, que son los nuevos, hasta encontrar la cima; después el balance positivo apaga la búsqueda. Puede fallar: la novedad distrae de la meta (Clustered RL, Yang et al. 2019, con TRPO y hash en MountainCar), o el bono no se propaga a tiempo con Q-learning y codificación gruesa (Yasui 2019, tesis de Alberta: los bonos de conteo fallan en Sparse MountainCar y los valores optimistas ganan)",
+   "parametro_libre": "w, calibrado en MountainCar (calibracion_C); el mismo en todos los mundos",
+   "literatura": "Oudeyer, Kaplan y Hafner 2007 (progreso de aprendizaje; la zona de ruido tiene error alto y progreso nulo); Schmidhuber 1991 y 2010 (curiosidad por mejora de la predicción, y la trampa del ruido para el error crudo); Pathak et al. 2017 (ICM) y Burda et al. 2018 (estudio a gran escala: el error de predicción cae en el televisor ruidoso); Burda et al. 2018, RND; Bellemare et al. 2016 (pseudoconteos, bono beta (N + 0.01)^-1/2); Tang et al. 2017 (conteos con hash resuelven MountainCar con TRPO); Kakade y Dayan 2002 (las respuestas de novedad de la dopamina como bonos de exploración y de moldeado); Tschantz et al. 2019 y 2020 y Daniel Noel et al. 2021 (inferencia activa: el valor epistémico solo resuelve MountainCar, pero con un modelo del mundo y planificación por entropía cruzada); Wilson et al. 2014 (exploración dirigida, con bono de información, y aleatoria, por ruido de decisión). Dónde chocaron: el error crudo cae en el ruido (por eso conteos y no error); los bonos que no se propagan o decaen rápido no alcanzan (Yasui 2019); la novedad distrae (Yang et al. 2019); la inferencia activa necesita planificar con un modelo, que este cerebro no tiene"
+  },
+  "D_prospectiva": {
+   "condicion": "pr",
+   "mecanismo": "CerebroTasas(prospectiva=(0.8, 0.95)). La salida suma dos grupos de 4 unidades que anticipan la ocupación futura descontada del símbolo, P_k(x_t) ~ (1 - g_k) sum_j g_k^j onehot(s_{t+1+j}), con horizontes de 5 y 20 pasos: la representación sucesora del símbolo con dos escalas. Cada grupo aprende por TD en el dominio log-odds, objetivo y = (1 - g_k) onehot(s_{t-1}) + g_k P_k(x_{t-1}), y su error baja a las ocultas por la retroalimentación fija al azar, como el de la anticipación. El error llega con un paso de retraso: en el evento de plasticidad del paso t, el cambio de cada sinapsis suma el término de la anticipación de x_{t-1} y el de los grupos prospectivos de x_{t-2}, con la actividad y la traza del evento anterior (una elegibilidad de dos pasos); cada sinapsis se cobra una vez. Pesos nuevos con su propio azar: la red común es la del default. Sin parámetros libres: las dos escalas se fijan antes de medir (los tiempos de los mundos: un ciclo de W4 dura 12 pasos y una travesía de la pelota en Pong, de 8 a 40)",
+   "prediccion": "las ocultas aprenden rasgos que predicen dónde estará lo que se mira, no solo el paso siguiente: en Pong con 32 + 32 sitios, la red anticipa la llegada (sonda) y sube más niveles en el mundo que evoluciona. Puede fallar: la tarea auxiliar compite con la anticipación por las 64 ocultas, la representación sucesora depende de la política (Stachenfeld et al. 2017), las tareas auxiliares pueden no ayudar o dañar (Jaderberg et al. 2017 las encontró útiles; la política objetivo importa: Zheng et al. 2022) y los grupos nuevos cuestan energía",
+   "parametro_libre": "ninguno",
+   "pasado_reciente": "la otra mitad de la hipótesis, una memoria del pasado reciente por trazas de varias constantes de tiempo (la línea de Laplace), ya se midió en 8.5: con el mismo número de líneas los retardos exactos ganan a las trazas y, con la salida en log-odds, la historia agrega a lo sumo 0.7 puntos. Los mundos ya entregan el paso anterior (Pong: los sitios de antes; Breakout: el rastro; W4: el símbolo anterior). Por eso esta prueba mide el lado del futuro",
+   "literatura": "Dayan 1993 (representación sucesora); Stachenfeld, Botvinick y Gershman 2017 (el hipocampo como mapa predictivo; dependencia de la política); Sutton et al. 2011 (Horde: funciones de valor generales aprendidas en paralelo); Jaderberg et al. 2017 (tareas auxiliares de predicción en UNREAL); Masset et al. 2025 (descuentos diversos en neuronas de dopamina, con ventajas de cómputo); Shankar y Howard 2012 (Laplace; medida en 8.5). Dónde chocaron: la representación sucesora se rehace cuando cambia la política; las tareas auxiliares pueden interferir con la principal; con TD y tasas altas el objetivo con arranque puede oscilar (en la prueba unitaria sin modos con tasa 0.3 oscila; con la velocidad por modo del default converge a la ocupación exacta)"
+  }
+ },
+ "calibracion_C": {
+  "semillas": [
+   120,
+   130
+  ],
+  "pasos": 100000,
+  "mundo": "MountainCar con el premio escaso (la batería, 6.21)",
+  "grilla": [
+   0.1,
+   0.3,
+   1.0,
+   3.0
+  ],
+  "empate": 1.0,
+  "regla": "mayor retorno final medio (los últimos 100 episodios); con menos de 1.0 de diferencia, el de menos spikes por paso. Regla del borde: si el elegido queda en un borde, un punto más afuera (w / 3 o w x 3), hasta dos por lado, en las mismas semillas, antes de elegir. El default también se corre en esas semillas, como referencia descriptiva",
+  "chequeo_w4": "el elegido se corre en W4 en las semillas piloto 100 a 119 contra vm; si la anticipación media cae más de 0.03 o la vida media es menor que el 90 % de la de vm, se toma el siguiente de la calibración, hasta 3. Escrito antes de medir",
+  "una_sola_red": "w es el de todos los mundos: no se recalibra por mundo"
+ },
+ "fijados": null,
+ "pong": {
+  "criterio_tasa": 0.9,
+  "azar_tasa_resto_p95": 0.5333
+ },
+ "mundos": {
+  "montana": {
+   "juego": "el de bateria_criterios.json: MountainCar-v0, premio escaso (+0.3 de energía en la cima, cada paso cuesta), episodios de 200 pasos en una vida",
+   "semillas_medicion": [
+    4000,
+    4020
+   ],
+   "pasos_vida": 100000,
+   "condiciones": [
+    "default",
+    "cu",
+    "pr",
+    "cupr"
+   ],
+   "umbral_retorno": -160.0,
+   "pasos_video": 450
+  },
+  "breakout": {
+   "juego": "el de bateria_criterios.json: MinAtar Breakout, acciones pegajosas 0.1, 3 acciones",
+   "semillas_medicion": [
+    4000,
+    4030
+   ],
+   "pasos_vida": 200000,
+   "condiciones": [
+    "default",
+    "cu",
+    "pr",
+    "cupr"
+   ],
+   "umbral_retorno": 3.0,
+   "sonda_pasos": 10000,
+   "pasos_video": 300
+  },
+  "carro": {
+   "juego": "el de bateria_criterios.json: CartPole",
+   "semillas_medicion": [
+    4000,
+    4010
+   ],
+   "pasos_vida": 50000,
+   "condiciones": [
+    "default",
+    "cu",
+    "pr"
+   ],
+   "umbral_retorno": 110.0,
+   "pasos_video": 450
+  },
+  "pong8": {
+   "juego": "el de 6.19: la entrada de DishBrain (8 sitios), sesión de 10 000 pasos, dificultad fija hasta el paso 50 000 y desde ahí el mundo que evoluciona con la regla del entrenador",
+   "semillas_medicion": [
+    4000,
+    4030
+   ],
+   "pasos_vida": 150000,
+   "pasos_fija": 50000,
+   "pasos_sesion": 10000,
+   "nivel_binario": 10,
+   "sonda_pasos": 5000,
+   "condiciones": [
+    "default",
+    "cu",
+    "pr",
+    "cupr"
+   ],
+   "pasos_video": 450
+  },
+  "pong32": {
+   "juego": "la variante diagnóstica de 6.19.1: 32 sitios relativos y la altura de la paleta en 32 sitios; dificultad fija hasta el paso 50 000 y después el mundo que evoluciona",
+   "semillas_medicion": [
+    4100,
+    4110
+   ],
+   "pasos_vida": 400000,
+   "pasos_fija": 50000,
+   "pasos_sesion": 10000,
+   "nivel_binario": 22,
+   "sonda_pasos": 5000,
+   "condiciones": [
+    "default",
+    "pr"
+   ],
+   "pasos_video": 450,
+   "nota": "nivel_binario 22: pasa el nivel 21, el techo del seguidor codificado con esta entrada (6.19.1); el interceptor codificado de dos cuadros llega al 27 a 30"
+  }
+ },
+ "pruebas": {
+  "montana": "regla de prioridad de la batería: (1) retorno final, la media de los últimos 100 episodios, binario = llega a -160; (2) pasos hasta -160; (3) spikes por paso. Descriptivo: vidas con alguna llegada, llegadas por vida, episodio de la primera llegada",
+  "pong8_sesion": "sesión comparable con DishBrain (pasos 0 a 10 000): largo medio de los minutos 6 a 20 (pasos 2 500 a 10 000); binario: tasa de golpe de esa ventana > 0.533, el percentil 95 del azar",
+  "pong8_vida": "regla de prioridad de 6.19 en el tramo fijo: (1) tasa de golpe de los pasos 40 000 a 50 000, binario = llega al criterio (0.9 en una ventana de 2 500); (2) pasos hasta el criterio; (3) spikes por paso del tramo fijo",
+  "pong8_evolucion": "mundo que evoluciona, pasos 50 000 a 150 000: (1) nivel final, binario = llega al nivel 10; (2) pasos medios por nivel dominado; (3) spikes por paso del tramo",
+  "pong32_evolucion": "mundo que evoluciona con 32 + 32 sitios, pasos 50 000 a 400 000: (1) nivel final, binario = llega al nivel 22; (2) pasos medios por nivel; (3) spikes por paso del tramo. Solo default y pr",
+  "breakout": "regla de prioridad de la batería: (1) media de los últimos 100 episodios, binario = llega a 3; (2) pasos hasta 3; (3) spikes por paso",
+  "carro": "regla de prioridad de la batería: (1) media de los últimos 100 episodios, binario = llega a 110; (2) pasos hasta 110; (3) spikes por paso",
+  "w4": "regla 8 (results/mundo/criterios_necesidad_cur.json)",
+  "bancos": "en los bancos externos (9.1) no hay error de TD ni sucesión en el tiempo entre muestras: C no actúa (el premio intrínseco entra solo al TD del actor y del crítico) y D no tiene un paso siguiente que anticipar. El aprendiz de los bancos (experiments/exp_externo.py) no usa CerebroTasas y no cambia: por construcción, las cifras de los bancos son las del default (esta prueba no toca experiments/exp_externo.py ni bioelastic/dendritas/)"
+ },
+ "sonda": "descriptiva, sin veredicto. Pong: en los últimos 5 000 pasos del tramo fijo (45 000 a 50 000) y de la vida, mientras la pelota va hacia la paleta, la altura de llegada relativa a la paleta (pong.llegada, el método de las imágenes). Breakout: en los últimos 10 000 pasos, mientras la pelota baja, la columna de llegada relativa a la paleta (breakout.llegada, con la dirección interna del juego). Regresión lineal con cresta (lambda 1e-3 n) ajustada en la primera mitad y R^2 en la segunda, desde las ocultas, desde la entrada sensorial y desde las dos. Solo lee: no cambia la vida",
+ "regla": "comparación simétrica pareada por semilla (README 5.2), la de Pong y la batería: diferencia media candidato - default con IC 95 % (t pareada) y McNemar exacto unilateral sobre el binario. Gana: IC > 0 y McNemar no significativo a favor del default; pierde: IC < 0 y McNemar no significativo a favor del candidato; si no, empata. Regla de prioridad: cada nivel decide solo si el anterior empata",
+ "decision": {
+  "gana_en_una_prueba_valida": "gana en al menos una de las pruebas de juego de su lista (C: montana, pong8_sesion, pong8_vida, pong8_evolucion, breakout, carro; D: las mismas y pong32_evolucion)",
+  "no_pierde": "no pierde en ninguna de esas pruebas",
+  "entra_al_default": "gana en una prueba válida, no pierde en ninguna y cumple la regla 8 en W4. Si no: candidata fuera del default con tests (regla 6) y registro en la sección 7",
+  "combinacion": "si C y D entran por separado, se mide cupr con las mismas semillas en MountainCar, Pong con la entrada de DishBrain, Breakout y W4. Entra la combinación si cumple lo mismo contra el default y no pierde contra ninguna de las dos solas en montana, pong8_vida ni breakout. Si no, entra la que gane la comparación directa cu contra pr en pong8_vida (regla de prioridad), después en breakout; con empate, la de menos spikes por paso en Pong"
+ },
+ "videos": "si una hipótesis mejora un juego, un video comparativo con el default en la primera semilla de medición desde los registros, con el renderizador de 6.19 y 6.21 y el rótulo completo (red, versión del código, configuración, semilla, paso, nivel o episodio, rendimiento de la ventana, energía y autoría). En MountainCar, si una hipótesis empieza a llegar a la cima, un video de la primera llegada (la vida se vuelve a simular, determinista, hasta ese episodio)",
+ "presupuesto": "25 h de CPU; un proceso, nice 19 y OMP_NUM_THREADS=1 mientras la CPU esté ocupada",
+ "orden_de_la_cola": "calibración de w y chequeo de W4; MountainCar; Pong con 32 + 32 sitios; Pong con la entrada de DishBrain; Breakout; CartPole; W4 (272 x 3); la combinación solo si corresponde",
+ "desvios": []
+}
