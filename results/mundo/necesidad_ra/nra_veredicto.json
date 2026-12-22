@@ -1,0 +1,237 @@
+{
+ "semillas": [
+  2514,
+  2785,
+  272
+ ],
+ "rala_n": 128,
+ "rala_k": 8,
+ "eta_rala": 0.3,
+ "eta_modos": 0.3,
+ "eps_modos": 0.3,
+ "tabla": {
+  "ra": {
+   "n": 272,
+   "vida_media": 24978.819852941175,
+   "sobreviven": 165,
+   "energia_aprender_por_paso": 0.0006144124460237035,
+   "balance_por_paso": -4.344622895610416e-05,
+   "pred_real_acierto": 0.9644773626351627,
+   "pred_real_acierto_ultimo_tercio": 0.9721893671310158,
+   "necesidad_media": 0.1249243261577315
+  },
+  "vm": {
+   "n": 272,
+   "vida_media": 28602.367647058825,
+   "sobreviven": 236,
+   "energia_aprender_por_paso": 0.0003983363852994468,
+   "balance_por_paso": -3.948864161365345e-05,
+   "pred_real_acierto": 0.9502762698450549,
+   "pred_real_acierto_ultimo_tercio": 0.970591857678081,
+   "necesidad_media": 0.10877041409377185
+  }
+ },
+ "comparaciones": {
+  "vida_ra-0.9vm": {
+   "n": 272,
+   "media": -763.3110294117648,
+   "ic95": [
+    -1792.313291885028,
+    265.69123306149845
+   ],
+   "a_mejor_en": 188,
+   "b_mejor_en": 84,
+   "mcnemar_a_sobrevive_b_no": 16,
+   "mcnemar_b_sobrevive_a_no": 87,
+   "p_a_mejor": 0.9999999999999517,
+   "p_b_mejor": 2.697016025951061e-13
+  },
+  "vida_ra-vm": {
+   "n": 272,
+   "media": -3623.547794117647,
+   "ic95": [
+    -4676.632463915812,
+    -2570.463124319482
+   ],
+   "a_mejor_en": 23,
+   "b_mejor_en": 100,
+   "mcnemar_a_sobrevive_b_no": 16,
+   "mcnemar_b_sobrevive_a_no": 87,
+   "p_a_mejor": 0.9999999999999517,
+   "p_b_mejor": 2.697016025951061e-13
+  },
+  "anticipacion_ra-vm": {
+   "n": 272,
+   "media": 0.014201092790107948,
+   "ic95": [
+    0.010997030011261845,
+    0.01740515556895405
+   ],
+   "a_mejor_en": 219,
+   "b_mejor_en": 53,
+   "mcnemar_a_sobrevive_b_no": 16,
+   "mcnemar_b_sobrevive_a_no": 87,
+   "p_a_mejor": 0.9999999999999517,
+   "p_b_mejor": 2.697016025951061e-13
+  },
+  "balance_ra-vm": {
+   "n": 272,
+   "media": -3.957587342450705e-06,
+   "ic95": [
+    -1.3658126886286936e-05,
+    5.742952201385527e-06
+   ],
+   "a_mejor_en": 155,
+   "b_mejor_en": 117,
+   "mcnemar_a_sobrevive_b_no": 16,
+   "mcnemar_b_sobrevive_a_no": 87,
+   "p_a_mejor": 0.9999999999999517,
+   "p_b_mejor": 2.697016025951061e-13
+  },
+  "energia_aprender_ra-vm": {
+   "n": 272,
+   "media": 0.0002160760607242567,
+   "ic95": [
+    0.00020465795441261658,
+    0.00022749416703589682
+   ],
+   "a_mejor_en": 271,
+   "b_mejor_en": 1,
+   "mcnemar_a_sobrevive_b_no": 16,
+   "mcnemar_b_sobrevive_a_no": 87,
+   "p_a_mejor": 0.9999999999999517,
+   "p_b_mejor": 2.697016025951061e-13
+  },
+  "energia_total_por_paso_ra-vm": {
+   "n": 272,
+   "media": 0.0004456985153559105,
+   "ic95": [
+    0.00041967932853609737,
+    0.0004717177021757237
+   ],
+   "a_mejor_en": 266,
+   "b_mejor_en": 6,
+   "mcnemar_a_sobrevive_b_no": 16,
+   "mcnemar_b_sobrevive_a_no": 87,
+   "p_a_mejor": 0.9999999999999517,
+   "p_b_mejor": 2.697016025951061e-13
+  },
+  "anticipacion_vuelve_ra-vm": {
+   "n": 270,
+   "media": 0.01091540300720374,
+   "ic95": [
+    0.009252331833074322,
+    0.012578474181333158
+   ],
+   "a_mejor_en": 239,
+   "b_mejor_en": 31,
+   "mcnemar_a_sobrevive_b_no": 16,
+   "mcnemar_b_sobrevive_a_no": 87,
+   "p_a_mejor": 0.9999999999999517,
+   "p_b_mejor": 2.697016025951061e-13
+  },
+  "anticipacion_nueva_ra-vm": {
+   "n": 272,
+   "media": 0.010630440014343448,
+   "ic95": [
+    -0.0020703427528961336,
+    0.02333122278158303
+   ],
+   "a_mejor_en": 154,
+   "b_mejor_en": 118,
+   "mcnemar_a_sobrevive_b_no": 16,
+   "mcnemar_b_sobrevive_a_no": 87,
+   "p_a_mejor": 0.9999999999999517,
+   "p_b_mejor": 2.697016025951061e-13
+  }
+ },
+ "reaprendizaje_por_tipo": {
+  "ra": {
+   "vuelve": {
+    "cambios": 4111,
+    "recuperados": 4101,
+    "mediana_km_pasos": 215.0,
+    "mediana_pasos_recuperados": 215.0,
+    "acierto_previo_medio": 0.9738919970810022,
+    "acierto_caida_medio": 0.9703904159571879
+   },
+   "nueva": {
+    "cambios": 1199,
+    "recuperados": 1042,
+    "mediana_km_pasos": 326.0,
+    "mediana_pasos_recuperados": 320.0,
+    "acierto_previo_medio": 0.9675896580483737,
+    "acierto_caida_medio": 0.660254378648874
+   }
+  },
+  "vm": {
+   "vuelve": {
+    "cambios": 4692,
+    "recuperados": 4647,
+    "mediana_km_pasos": 222.0,
+    "mediana_pasos_recuperados": 222.0,
+    "acierto_previo_medio": 0.963745737425405,
+    "acierto_caida_medio": 0.9316506820119352
+   },
+   "nueva": {
+    "cambios": 1318,
+    "recuperados": 1170,
+    "mediana_km_pasos": 333.0,
+    "mediana_pasos_recuperados": 326.0,
+    "acierto_previo_medio": 0.9321623672230653,
+    "acierto_caida_medio": 0.6389339908952959
+   }
+  }
+ },
+ "km_nueva_ra-vm_ic95_bootstrap": [
+  -16.0,
+  2.0
+ ],
+ "fraccion_estable": {
+  "ra": 1.0,
+  "vm": 1.0
+ },
+ "saturadas_ultima_media": {
+  "ra": 0.03468125,
+  "vm": 0.06720551470588235
+ },
+ "flujos_por_paso": {
+  "ra": {
+   "ingreso": 0.002769887074756378,
+   "gasto": 0.00274292291996455,
+   "penalidad": 6.138222635468901e-05,
+   "dolor": 9.02815739324347e-06
+  },
+  "vm": {
+   "ingreso": 0.002346175956516078,
+   "gasto": 0.0022971886196451316,
+   "penalidad": 7.952604563542133e-05,
+   "dolor": 8.949932849178713e-06
+  }
+ },
+ "no_inferioridad": {
+  "vida": false,
+  "anticipacion": false,
+  "balance": false,
+  "estabilidad": true
+ },
+ "ganancia": {
+  "nivel": "anticipacion",
+  "gana": true
+ },
+ "pasa_al_default": false,
+ "balance": "libro",
+ "no_inferioridad_segun_el_texto": {
+  "vida": false,
+  "anticipacion": true,
+  "balance": false,
+  "estabilidad": true
+ },
+ "regla_8": {
+  "gana_en_una_prueba_valida": true,
+  "no_empeora_la_vida": false,
+  "no_empeora_la_anticipacion": true,
+  "entra": false
+ },
+ "nota_mcnemar": "no_inferior() aplica a toda comparaci\u00f3n el McNemar de la supervivencia (p_b_mejor >= 0.05); el texto preinscrito lo pide solo para la vida. no_inferioridad_segun_el_texto lee anticipaci\u00f3n y balance solo con el IC"
+}
