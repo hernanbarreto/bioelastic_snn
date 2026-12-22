@@ -324,6 +324,16 @@ sustituto de tasas no se trasladó a spikes ([6.1.5](#615-etapa-3-crédito-entre
    pieza no daña. La regla 6 queda para las piezas que ganan en una prueba válida y empeoran el
    mundo: no se borran y siguen como candidatas, con tests.
 
+   Origen. El sueño con repaso generativo dio las mejores cifras del proyecto en los bancos
+   ([6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba)) y en W4 costó vida. Con las reglas 1 a 7 la decisión era la
+   misma por dos razones:
+   - W4 no puede medir la ganancia del sueño, porque el default no olvida;
+   - el criterio exigía en el mundo una ganancia sobre el default.
+
+   Una mejora medida en una prueba válida no entraba nunca a la red mientras ningún mundo validado
+   la midiera. Desde esta regla, la primera prueba que la aplica es la novena de la etapa 5
+   ([6.20](#620-sueño-por-necesidad-etapa-5-novena-prueba)).
+
 **Reorientación: necesidad, plasticidad y supervivencia** (metadato: 2026-12-19). La etapa 3
 enseñó cada capa con la etiqueta de la respuesta correcta transportada por reglas locales, el
 problema clásico del campo. El avance fue chico: la sonda de la capa 3 pasó de 27.49 % (H3d) a

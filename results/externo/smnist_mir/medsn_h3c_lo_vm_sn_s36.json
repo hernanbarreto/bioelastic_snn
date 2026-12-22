@@ -1,0 +1,116 @@
+{
+ "banco": "smnist_mir",
+ "aprendiz": "h3c_lo_vm_sn",
+ "hp": {
+  "eta": 0.03,
+  "eps": 0.3,
+  "k": 12,
+  "n_sonda": 100,
+  "muestras": 8,
+  "max_ausentes": 16,
+  "n_ausente": 100,
+  "max_repasos": 2000,
+  "chequeo": 50,
+  "margen_fiel": 0.15,
+  "theta_on": 0.02
+ },
+ "semilla": 36,
+ "fase": "med",
+ "n_tareas": 5,
+ "acc": [
+  [
+   0.9962,
+   NaN,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9844,
+   0.7938,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.921,
+   0.7062,
+   0.8906,
+   NaN,
+   NaN
+  ],
+  [
+   0.9636,
+   0.7684,
+   0.8383,
+   0.8948,
+   NaN
+  ],
+  [
+   0.9527,
+   0.8149,
+   0.7535,
+   0.8369,
+   0.7922
+  ]
+ ],
+ "A": 0.8300333105882383,
+ "F": 0.054371544185534915,
+ "BWT": -0.054371544185534915,
+ "A_diag": 0.8735305459366662,
+ "en_linea": 0.5394,
+ "en_linea_por_tarea": [
+  0.935,
+  0.237,
+  0.451,
+  0.601,
+  0.473
+ ],
+ "muestras_por_tarea": [
+  200,
+  1100,
+  1100,
+  900,
+  1100
+ ],
+ "muestras_media": 880.0,
+ "tareas_que_llegan": 2,
+ "lca_Z": [
+  0.038,
+  0.0793,
+  0.0794,
+  0.0859,
+  0.1263,
+  0.1459,
+  0.1527,
+  0.1569,
+  0.1316,
+  0.1718,
+  0.1559
+ ],
+ "LCA10": 0.12035357755740864,
+ "spikes_por_inferencia": 4190.86540222168,
+ "capturas_acumuladas_por_tarea": null,
+ "sorpresas_error": null,
+ "laterales": null,
+ "spikes_laterales_por_muestra": null,
+ "sueno": {
+  "suenos": 12,
+  "repasos": 9150,
+  "repasos_por_muestra": 1.83,
+  "asambleas": 10,
+  "contextos_abiertos": 0,
+  "floats_memoria": 101960,
+  "sondas": 50,
+  "muestras_sonda": 10512,
+  "sonda_por_muestra": 2.1024,
+  "alarmas": 12,
+  "habituaciones": 0,
+  "ausentes_sondeadas": 200,
+  "brecha_fidelidad": -0.04098345821297105,
+  "fiel": true,
+  "cambio_sinaptico_por_muestra": 0.0006945677579147741,
+  "cambio_sinaptico_al_dormir": 0.28544209782315494
+ },
+ "cpu_s": 9.351602354999997
+}
