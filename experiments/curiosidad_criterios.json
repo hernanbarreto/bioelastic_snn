@@ -58,7 +58,8 @@
     "default",
     "cu",
     "pr",
-    "cupr"
+    "cupr",
+    "grande"
    ],
    "umbral_retorno": -160.0,
    "pasos_video": 450
@@ -127,7 +128,8 @@
    "sonda_pasos": 5000,
    "condiciones": [
     "default",
-    "pr"
+    "pr",
+    "grande"
    ],
    "pasos_video": 450,
    "nota": "nivel_binario 22: pasa el nivel 21, el techo del seguidor codificado con esta entrada (6.19.1); el interceptor codificado de dos cuadros llega al 27 a 30"
@@ -157,7 +159,8 @@
  "orden_de_la_cola": "calibración de w y chequeo de W4; examen de C y de D; montana (falla 4); pong32 (falla 5); pong8 y breakout (sonda); W4 con 272 semillas para la hipótesis «general»",
  "desvios": [
   "enmienda_1: la batería completa pasa al examen único de 5.9 y las pruebas propias se reducen a la falla de cada hipótesis y la sonda, por el presupuesto de CPU y la llegada del examen a main; fijada antes de correr ninguna vida de medición",
-  "enmienda_2: la causa de la pérdida de vida de la regla 8 (858b87f), antes de correr ninguna vida"
+  "enmienda_2: la causa de la pérdida de vida de la regla 8 (858b87f), antes de correr ninguna vida",
+  "enmienda_3: control de capacidad (Lo que sigue 14), el default con ocultas (38, 38), antes de correr ninguna vida"
  ],
  "enmienda_1": {
   "fecha": "2026-12-22",
@@ -184,5 +187,14 @@
   "momento": "durante la calibración de w, antes de correr ninguna vida de medición",
   "causa": "la regla 8 se refinó en main (858b87f, 2.5, «Causa de la pérdida de vida»)",
   "cambio": "si una hipótesis no cumple la no inferioridad de la vida en W4, se separa la causa con el libro de energía y la anticipación. (a) Vive menos porque aprende peor: la anticipación de W4 empeora (IC 95 % de cand - vm enteramente < 0) o el examen da «empeora» en algún mundo; no entra. (b) Aprende mejor y vive menos solo por el costo de energía: la anticipación no empeora, el examen no empeora ningún mundo, y en el libro la diferencia del balance neto por paso sale del gasto (IC del gasto por paso de cand - vm enteramente > 0) y no de las apuestas (ni la penalidad por paso sube ni el ingreso por paso baja con IC enteramente del lado malo); no se descarta: queda como candidata con deuda de energía, y la tarea siguiente es bajar ese costo. Si no es ninguno de los dos, se informa como no resuelto y no entra"
+ },
+ "enmienda_3": {
+  "fecha": "2026-12-22",
+  "momento": "durante la calibración de w, antes de correr ninguna vida de medición",
+  "causa": "Lo que sigue 14 en main (408f404): toda pieza se compara también contra el default con más unidades, con el mismo gasto de energía o de parámetros",
+  "control": "grande: el default con ocultas (38, 38), CerebroTasas(ocultas=(38, 38)). Igualado al gasto de energía de D, la pieza más cara: en la prueba de humo de Pong (semilla piloto 100, 15 000 pasos) D suma 126 spikes esperados por paso (+14 %), y cada unidad oculta del default gasta unos 5.5 spikes por propagación (dos por paso), así que 12 unidades más (6 por capa) gastan unos 132. Tiene más parámetros que D (D suma 8 unidades de salida con 33 entradas cada una) y más gasto que C (C suma un contador por línea sensorial). Se informa el gasto medido de cada uno",
+  "donde": "en el examen ({\"nombre\": \"grande_38\", \"cerebro\": {\"ocultas\": [38, 38]}}), en la prueba de la falla 4 (montana, 20 semillas) y en la de la falla 5 (pong32, 10 semillas), con las mismas semillas",
+  "decision": "una pieza que entraría por la enmienda 1 no entra si, en el examen, la comparación pareada de la pieza contra grande_38 (la regla de comparar_pareado, por medida y por mundo) empeora algún mundo: lo que aporta lo da también agrandar la red. La falla se declara corregida más allá de la capacidad solo si la pieza gana también contra grande en su prueba propia (regla de prioridad); si no, se informa que la corrección no se separa de la capacidad",
+  "no_se_corre": "pong8 y breakout de la sonda (descriptivos) no llevan el control, por el presupuesto"
  }
 }

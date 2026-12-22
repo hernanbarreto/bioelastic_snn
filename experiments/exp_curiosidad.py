@@ -50,6 +50,7 @@ SALIDA = RAIZ / "results" / "curiosidad"
 SERIE = 5000                 # ventana de la serie de los juegos de la batería
 SERIE_PONG = 2500            # ventana de la serie de Pong (6.19)
 GAMMAS_D = (0.8, 0.95)
+OCULTAS_GRANDE = (38, 38)
 
 
 def criterios() -> dict:
@@ -62,6 +63,7 @@ def registrar_versiones(crit: dict | None = None) -> None:
     crit = criterios() if crit is None else crit
     w = (crit.get("fijados") or {}).get("curiosidad")
     VERSIONES["pr"] = dict(prospectiva=GAMMAS_D)
+    VERSIONES["grande"] = dict(ocultas=OCULTAS_GRANDE)      # control de capacidad (enmienda 3)
     if w is not None:
         VERSIONES["cu"] = dict(curiosidad=float(w))
         VERSIONES["cupr"] = dict(curiosidad=float(w), prospectiva=GAMMAS_D)
