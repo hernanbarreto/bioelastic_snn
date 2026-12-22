@@ -1,0 +1,124 @@
+{
+ "banco": "smnist_mir",
+ "aprendiz": "h3c_lo_vm_se",
+ "hp": {
+  "eta": 0.03,
+  "eps": 0.3,
+  "memoria": "episodica",
+  "por_asamblea": 50,
+  "n_dg": 512,
+  "k_dg": 16,
+  "n_sonda": 100,
+  "muestras": 4,
+  "max_ausentes": 8,
+  "n_ausente": 100,
+  "max_repasos": 2000,
+  "chequeo": 50,
+  "margen_fiel": 1000000000.0,
+  "k": 12,
+  "theta_on": 0.02
+ },
+ "semilla": 135,
+ "fase": "med",
+ "n_tareas": 5,
+ "acc": [
+  [
+   0.9962,
+   NaN,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9797,
+   0.8056,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9778,
+   0.7855,
+   0.8933,
+   NaN,
+   NaN
+  ],
+  [
+   0.9641,
+   0.7791,
+   0.8479,
+   0.8953,
+   NaN
+  ],
+  [
+   0.9641,
+   0.8124,
+   0.8469,
+   0.8671,
+   0.7332
+  ]
+ ],
+ "A": 0.8447317192049291,
+ "F": 0.024979354568418516,
+ "BWT": -0.024979354568418516,
+ "A_diag": 0.8647152028596639,
+ "en_linea": 0.5458,
+ "en_linea_por_tarea": [
+  0.925,
+  0.306,
+  0.487,
+  0.527,
+  0.484
+ ],
+ "muestras_por_tarea": [
+  300,
+  1100,
+  700,
+  900,
+  1100
+ ],
+ "muestras_media": 820.0,
+ "tareas_que_llegan": 3,
+ "lca_Z": [
+  0.0167,
+  0.0878,
+  0.0999,
+  0.0925,
+  0.0923,
+  0.0927,
+  0.0943,
+  0.1372,
+  0.1132,
+  0.1532,
+  0.1635
+ ],
+ "LCA10": 0.10392663884150027,
+ "spikes_por_inferencia": 4004.6395874023438,
+ "capturas_acumuladas_por_tarea": null,
+ "sorpresas_error": null,
+ "laterales": null,
+ "spikes_laterales_por_muestra": null,
+ "sueno": {
+  "suenos": 17,
+  "repasos": 11550,
+  "repasos_por_muestra": 2.31,
+  "asambleas": 10,
+  "contextos_abiertos": 0,
+  "floats_memoria": 7930,
+  "sondas": 50,
+  "muestras_sonda": 6280,
+  "sonda_por_muestra": 1.256,
+  "alarmas": 17,
+  "habituaciones": 0,
+  "ausentes_sondeadas": 200,
+  "brecha_fidelidad": -0.03188288406149632,
+  "fiel": true,
+  "bytes_memoria": 473200,
+  "episodios": 500,
+  "confirmados": 0,
+  "refutados": 0,
+  "cambio_sinaptico_por_muestra": 0.0006546702760999324,
+  "cambio_sinaptico_al_dormir": 0.19255008120586248
+ },
+ "cpu_s": 10.127977623000007
+}

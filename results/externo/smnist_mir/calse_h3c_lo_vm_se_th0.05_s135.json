@@ -1,0 +1,124 @@
+{
+ "banco": "smnist_mir",
+ "aprendiz": "h3c_lo_vm_se",
+ "hp": {
+  "eta": 0.03,
+  "eps": 0.3,
+  "memoria": "episodica",
+  "por_asamblea": 50,
+  "n_dg": 512,
+  "k_dg": 16,
+  "n_sonda": 100,
+  "muestras": 4,
+  "max_ausentes": 8,
+  "n_ausente": 100,
+  "max_repasos": 2000,
+  "chequeo": 50,
+  "margen_fiel": 1000000000.0,
+  "k": 12,
+  "theta_on": 0.05
+ },
+ "semilla": 135,
+ "fase": "med",
+ "n_tareas": 5,
+ "acc": [
+  [
+   0.9962,
+   NaN,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9901,
+   0.7419,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9896,
+   0.8188,
+   0.7401,
+   NaN,
+   NaN
+  ],
+  [
+   0.966,
+   0.7517,
+   0.7791,
+   0.8802,
+   NaN
+  ],
+  [
+   0.8648,
+   0.6734,
+   0.547,
+   0.7704,
+   0.8104
+  ]
+ ],
+ "A": 0.7331748585661251,
+ "F": 0.15469497497909418,
+ "BWT": -0.12573509614851708,
+ "A_diag": 0.8337629354849388,
+ "en_linea": 0.437,
+ "en_linea_por_tarea": [
+  0.925,
+  0.202,
+  0.265,
+  0.429,
+  0.364
+ ],
+ "muestras_por_tarea": [
+  300,
+  1100,
+  1100,
+  1100,
+  1100
+ ],
+ "muestras_media": 940.0,
+ "tareas_que_llegan": 1,
+ "lca_Z": [
+  0.0167,
+  0.0878,
+  0.0999,
+  0.0925,
+  0.0923,
+  0.0928,
+  0.0944,
+  0.1372,
+  0.1132,
+  0.1532,
+  0.1635
+ ],
+ "LCA10": 0.10394497653003464,
+ "spikes_por_inferencia": 3885.875701904297,
+ "capturas_acumuladas_por_tarea": null,
+ "sorpresas_error": null,
+ "laterales": null,
+ "spikes_laterales_por_muestra": null,
+ "sueno": {
+  "suenos": 7,
+  "repasos": 4800,
+  "repasos_por_muestra": 0.96,
+  "asambleas": 10,
+  "contextos_abiertos": 0,
+  "floats_memoria": 7930,
+  "sondas": 50,
+  "muestras_sonda": 3000,
+  "sonda_por_muestra": 0.6,
+  "alarmas": 7,
+  "habituaciones": 0,
+  "ausentes_sondeadas": 200,
+  "brecha_fidelidad": -0.022698434021861398,
+  "fiel": true,
+  "bytes_memoria": 473200,
+  "episodios": 500,
+  "confirmados": 0,
+  "refutados": 0,
+  "cambio_sinaptico_por_muestra": 0.0007147779427905335,
+  "cambio_sinaptico_al_dormir": 0.49439306632640573
+ },
+ "cpu_s": 6.765013999000018
+}

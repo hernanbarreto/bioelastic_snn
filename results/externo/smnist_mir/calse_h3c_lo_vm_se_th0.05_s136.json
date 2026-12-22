@@ -1,0 +1,124 @@
+{
+ "banco": "smnist_mir",
+ "aprendiz": "h3c_lo_vm_se",
+ "hp": {
+  "eta": 0.03,
+  "eps": 0.3,
+  "memoria": "episodica",
+  "por_asamblea": 50,
+  "n_dg": 512,
+  "k_dg": 16,
+  "n_sonda": 100,
+  "muestras": 4,
+  "max_ausentes": 8,
+  "n_ausente": 100,
+  "max_repasos": 2000,
+  "chequeo": 50,
+  "margen_fiel": 1000000000.0,
+  "k": 12,
+  "theta_on": 0.05
+ },
+ "semilla": 136,
+ "fase": "med",
+ "n_tareas": 5,
+ "acc": [
+  [
+   0.9957,
+   NaN,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9778,
+   0.7576,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9206,
+   0.6969,
+   0.8858,
+   NaN,
+   NaN
+  ],
+  [
+   0.9253,
+   0.6063,
+   0.7252,
+   0.9265,
+   NaN
+  ],
+  [
+   0.9348,
+   0.7703,
+   0.6494,
+   0.8082,
+   0.7827
+  ]
+ ],
+ "A": 0.7890595304416472,
+ "F": 0.1007453334002327,
+ "BWT": -0.1007453334002327,
+ "A_diag": 0.8696557971618333,
+ "en_linea": 0.479,
+ "en_linea_por_tarea": [
+  0.913,
+  0.206,
+  0.356,
+  0.545,
+  0.375
+ ],
+ "muestras_por_tarea": [
+  300,
+  1100,
+  1100,
+  700,
+  1100
+ ],
+ "muestras_media": 860.0,
+ "tareas_que_llegan": 2,
+ "lca_Z": [
+  0.0,
+  0.0001,
+  0.0851,
+  0.1085,
+  0.1362,
+  0.0935,
+  0.0946,
+  0.1106,
+  0.1324,
+  0.1519,
+  0.1191
+ ],
+ "LCA10": 0.0938147431764453,
+ "spikes_por_inferencia": 4111.537017822266,
+ "capturas_acumuladas_por_tarea": null,
+ "sorpresas_error": null,
+ "laterales": null,
+ "spikes_laterales_por_muestra": null,
+ "sueno": {
+  "suenos": 6,
+  "repasos": 5300,
+  "repasos_por_muestra": 1.06,
+  "asambleas": 10,
+  "contextos_abiertos": 0,
+  "floats_memoria": 7930,
+  "sondas": 50,
+  "muestras_sonda": 3192,
+  "sonda_por_muestra": 0.6384,
+  "alarmas": 6,
+  "habituaciones": 0,
+  "ausentes_sondeadas": 190,
+  "brecha_fidelidad": -0.01872176941134662,
+  "fiel": true,
+  "bytes_memoria": 473200,
+  "episodios": 500,
+  "confirmados": 0,
+  "refutados": 0,
+  "cambio_sinaptico_por_muestra": 0.0007380397504020948,
+  "cambio_sinaptico_al_dormir": 0.5944013881477682
+ },
+ "cpu_s": 8.088679009000003
+}

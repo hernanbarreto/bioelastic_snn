@@ -1,0 +1,124 @@
+{
+ "banco": "smnist_mir",
+ "aprendiz": "h3c_lo_vm_se",
+ "hp": {
+  "eta": 0.03,
+  "eps": 0.3,
+  "memoria": "episodica",
+  "por_asamblea": 50,
+  "n_dg": 512,
+  "k_dg": 16,
+  "n_sonda": 100,
+  "muestras": 4,
+  "max_ausentes": 8,
+  "n_ausente": 100,
+  "max_repasos": 2000,
+  "chequeo": 50,
+  "margen_fiel": 1000000000.0,
+  "k": 12,
+  "theta_on": 0.05
+ },
+ "semilla": 134,
+ "fase": "med",
+ "n_tareas": 5,
+ "acc": [
+  [
+   0.9962,
+   NaN,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9768,
+   0.7116,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9707,
+   0.8516,
+   0.7273,
+   NaN,
+   NaN
+  ],
+  [
+   0.9475,
+   0.7742,
+   0.7962,
+   0.9023,
+   NaN
+  ],
+  [
+   0.8922,
+   0.6783,
+   0.3047,
+   0.7533,
+   0.8023
+  ]
+ ],
+ "A": 0.6861487316956324,
+ "F": 0.2294709450741311,
+ "BWT": -0.1772470753668004,
+ "A_diag": 0.8279463919890727,
+ "en_linea": 0.4406,
+ "en_linea_por_tarea": [
+  0.901,
+  0.13,
+  0.276,
+  0.524,
+  0.372
+ ],
+ "muestras_por_tarea": [
+  300,
+  1100,
+  1100,
+  1000,
+  1100
+ ],
+ "muestras_media": 920.0,
+ "tareas_que_llegan": 2,
+ "lca_Z": [
+  0.0,
+  0.0309,
+  0.1073,
+  0.1073,
+  0.1071,
+  0.0848,
+  0.0894,
+  0.1013,
+  0.1162,
+  0.1104,
+  0.1372
+ ],
+ "LCA10": 0.09017837954008166,
+ "spikes_por_inferencia": 4108.6322021484375,
+ "capturas_acumuladas_por_tarea": null,
+ "sorpresas_error": null,
+ "laterales": null,
+ "spikes_laterales_por_muestra": null,
+ "sueno": {
+  "suenos": 6,
+  "repasos": 4200,
+  "repasos_por_muestra": 0.84,
+  "asambleas": 10,
+  "contextos_abiertos": 0,
+  "floats_memoria": 7930,
+  "sondas": 50,
+  "muestras_sonda": 2704,
+  "sonda_por_muestra": 0.5408,
+  "alarmas": 6,
+  "habituaciones": 0,
+  "ausentes_sondeadas": 200,
+  "brecha_fidelidad": -0.015606326174113007,
+  "fiel": true,
+  "bytes_memoria": 473200,
+  "episodios": 500,
+  "confirmados": 0,
+  "refutados": 0,
+  "cambio_sinaptico_por_muestra": 0.0007500545519971638,
+  "cambio_sinaptico_al_dormir": 0.5975010936223649
+ },
+ "cpu_s": 5.932256701
+}

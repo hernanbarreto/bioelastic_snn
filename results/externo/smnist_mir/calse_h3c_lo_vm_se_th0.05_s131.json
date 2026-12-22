@@ -1,0 +1,124 @@
+{
+ "banco": "smnist_mir",
+ "aprendiz": "h3c_lo_vm_se",
+ "hp": {
+  "eta": 0.03,
+  "eps": 0.3,
+  "memoria": "episodica",
+  "por_asamblea": 50,
+  "n_dg": 512,
+  "k_dg": 16,
+  "n_sonda": 100,
+  "muestras": 4,
+  "max_ausentes": 8,
+  "n_ausente": 100,
+  "max_repasos": 2000,
+  "chequeo": 50,
+  "margen_fiel": 1000000000.0,
+  "k": 12,
+  "theta_on": 0.05
+ },
+ "semilla": 131,
+ "fase": "med",
+ "n_tareas": 5,
+ "acc": [
+  [
+   0.9967,
+   NaN,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.974,
+   0.8036,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9423,
+   0.7223,
+   0.8431,
+   NaN,
+   NaN
+  ],
+  [
+   0.9697,
+   0.7806,
+   0.8159,
+   0.8781,
+   NaN
+  ],
+  [
+   0.9404,
+   0.7341,
+   0.4333,
+   0.7795,
+   0.7786
+  ]
+ ],
+ "A": 0.7331763940775871,
+ "F": 0.15857846204044027,
+ "BWT": -0.15857846204044027,
+ "A_diag": 0.8600391637099392,
+ "en_linea": 0.4652,
+ "en_linea_por_tarea": [
+  0.905,
+  0.172,
+  0.305,
+  0.574,
+  0.37
+ ],
+ "muestras_por_tarea": [
+  300,
+  1100,
+  1100,
+  700,
+  1100
+ ],
+ "muestras_media": 860.0,
+ "tareas_que_llegan": 2,
+ "lca_Z": [
+  0.0,
+  0.0356,
+  0.0816,
+  0.083,
+  0.0916,
+  0.0926,
+  0.1196,
+  0.1135,
+  0.1402,
+  0.0951,
+  0.1618
+ ],
+ "LCA10": 0.09224156458199011,
+ "spikes_por_inferencia": 4041.134719848633,
+ "capturas_acumuladas_por_tarea": null,
+ "sorpresas_error": null,
+ "laterales": null,
+ "spikes_laterales_por_muestra": null,
+ "sueno": {
+  "suenos": 5,
+  "repasos": 5500,
+  "repasos_por_muestra": 1.1,
+  "asambleas": 10,
+  "contextos_abiertos": 0,
+  "floats_memoria": 7930,
+  "sondas": 50,
+  "muestras_sonda": 3120,
+  "sonda_por_muestra": 0.624,
+  "alarmas": 5,
+  "habituaciones": 0,
+  "ausentes_sondeadas": 200,
+  "brecha_fidelidad": 0.007744464860150861,
+  "fiel": true,
+  "bytes_memoria": 473200,
+  "episodios": 500,
+  "confirmados": 0,
+  "refutados": 0,
+  "cambio_sinaptico_por_muestra": 0.0007227745106909424,
+  "cambio_sinaptico_al_dormir": 0.7002209405065514
+ },
+ "cpu_s": 6.984683031000003
+}

@@ -1,0 +1,124 @@
+{
+ "banco": "smnist_mir",
+ "aprendiz": "h3c_lo_vm_se",
+ "hp": {
+  "eta": 0.03,
+  "eps": 0.3,
+  "memoria": "episodica",
+  "por_asamblea": 50,
+  "n_dg": 512,
+  "k_dg": 16,
+  "n_sonda": 100,
+  "muestras": 4,
+  "max_ausentes": 8,
+  "n_ausente": 100,
+  "max_repasos": 2000,
+  "chequeo": 50,
+  "margen_fiel": 1000000000.0,
+  "k": 12,
+  "theta_on": 0.02
+ },
+ "semilla": 137,
+ "fase": "med",
+ "n_tareas": 5,
+ "acc": [
+  [
+   0.9962,
+   NaN,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9749,
+   0.8012,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9735,
+   0.832,
+   0.8863,
+   NaN,
+   NaN
+  ],
+  [
+   0.9556,
+   0.7889,
+   0.8378,
+   0.9159,
+   NaN
+  ],
+  [
+   0.9452,
+   0.7948,
+   0.6713,
+   0.8459,
+   0.8336
+  ]
+ ],
+ "A": 0.8181521914335261,
+ "F": 0.0933300495569287,
+ "BWT": -0.0856170231122666,
+ "A_diag": 0.8866458099233394,
+ "en_linea": 0.5786,
+ "en_linea_por_tarea": [
+  0.962,
+  0.308,
+  0.548,
+  0.583,
+  0.492
+ ],
+ "muestras_por_tarea": [
+  200,
+  1100,
+  1100,
+  900,
+  1100
+ ],
+ "muestras_media": 880.0,
+ "tareas_que_llegan": 2,
+ "lca_Z": [
+  0.0787,
+  0.1266,
+  0.14,
+  0.1428,
+  0.1077,
+  0.1771,
+  0.1849,
+  0.1522,
+  0.113,
+  0.1159,
+  0.1479
+ ],
+ "LCA10": 0.1351758418510921,
+ "spikes_por_inferencia": 4077.9605102539062,
+ "capturas_acumuladas_por_tarea": null,
+ "sorpresas_error": null,
+ "laterales": null,
+ "spikes_laterales_por_muestra": null,
+ "sueno": {
+  "suenos": 16,
+  "repasos": 10450,
+  "repasos_por_muestra": 2.09,
+  "asambleas": 10,
+  "contextos_abiertos": 0,
+  "floats_memoria": 7930,
+  "sondas": 50,
+  "muestras_sonda": 5904,
+  "sonda_por_muestra": 1.1808,
+  "alarmas": 16,
+  "habituaciones": 0,
+  "ausentes_sondeadas": 200,
+  "brecha_fidelidad": -0.020178884025140887,
+  "fiel": true,
+  "bytes_memoria": 473200,
+  "episodios": 500,
+  "confirmados": 0,
+  "refutados": 0,
+  "cambio_sinaptico_por_muestra": 0.0006618466389045352,
+  "cambio_sinaptico_al_dormir": 0.20043740959135903
+ },
+ "cpu_s": 10.007769861
+}

@@ -69,7 +69,7 @@
    "seguro": true,
    "bloque": 20,
    "repasos_por_paso": 10,
-   "theta_on": null
+   "theta_on": 0.02
   }
  },
  "diseno_nota": "el diseño de criterios_necesidad_vm.json más el sueño; theta_on es el de la calibración en los bancos (hiperparametros_etapa5_se.json), escrito aquí antes de medir",
@@ -365,5 +365,10 @@
   "regla": "examen único de 5.9 con las semillas registradas; se informa su juicio (general, inducida, sin efecto o empeora)"
  },
  "decision": "pasa al default con (a) la victoria en los bancos (criterios_etapa5_se.json), (b) la no inferioridad en W4 en vida y anticipación y (c) el examen sin ningún mundo que empeore; los bancos formales cuentan como mundos para la exigencia de la regla 8 de mejorar dos o más. Si falta (a) o (c), o falta 2, queda como candidata con tests (regla 6) y se registra en la sección 7. Si falta solo 1, candidata con deuda de energía",
- "descriptivo": "cuánto duerme y sondea, ratos, episodios, refutados, memoria en bytes, balance, energía, anticipación tras estaciones que vuelven y reglas nuevas, estabilidad"
+ "descriptivo": "cuánto duerme y sondea, ratos, episodios, refutados, memoria en bytes, balance, energía, anticipación tras estaciones que vuelven y reglas nuevas, estabilidad",
+ "calibracion": {
+  "fuente": "results/externo/hiperparametros_etapa5_se.json",
+  "theta_on": 0.02,
+  "nota": "theta_on 0.02, el extremo inferior de la grilla (A 0.802, 0.737 y 0.667 en smnist_mir, semillas piloto 130 a 139; default 0.393); por la regla del borde no se extiende. Escrito antes de correr ninguna vida de medición"
+ }
 }
