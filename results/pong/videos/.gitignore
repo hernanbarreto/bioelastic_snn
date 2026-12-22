@@ -1,0 +1,4 @@
+# Videos y registros: se commitean solo los elegidos para el README (con git add -f)
+*.mp4
+registros/*.json
+piloto/*.json
