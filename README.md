@@ -4086,7 +4086,7 @@ y la fracción de ocultas saturadas o apagadas. Las corridas reproducen las de l
 - **El colapso con η 0.03 en `pmnist_agem`.** Hubo 9 capturas durante la segunda tarea y 25 en la
   corrida, contra 16 cambios. La capa 1 llega a 605 neuronas consolidadas de 785 en la tercera tarea,
   y cada tarea nueva encuentra libre solo el 20 % de la energía de su entrada. Justo después de
-  aprender acierta igual (90.0 %), pero el acierto final cae a 38.6 %: lo que se pierde es lo
+  aprender acierta 90.3 %, como las otras, pero el acierto final cae a 38.6 % (olvido 55.0 puntos): lo que se pierde es lo
   aprendido, no la capacidad de aprender. Con la misma η y la salida de H3c hubo 16 capturas: el
   disparador falla con el aprendizaje rápido.
 
