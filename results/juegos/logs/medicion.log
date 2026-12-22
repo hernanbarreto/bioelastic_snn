@@ -458,3 +458,10 @@ FIN planificador_vector s36 pasos 90000 maestria True eventos {'muro': 439, 'tun
 FIN planificador_vector s37 pasos 50000 maestria True eventos {'muro': 439, 'tunel': 23166}
 FIN planificador_vector s38 pasos 90000 maestria True eventos {'muro': 359, 'tunel': 4376}
 FIN planificador_vector s39 pasos 60000 maestria True eventos {'muro': 359, 'tunel': 16038}
+default s30 t 250000 perdidas/10k 317.6 muros 0 lad/golpe 1.000 eval 280.0 temp 1.003
+default s30 t 500000 perdidas/10k 291.4 muros 0 lad/golpe 1.000 eval 293.0 temp 1.052
+default s30 t 750000 perdidas/10k 267.6 muros 0 lad/golpe 1.000 eval 257.0 temp 1.069
+default s30 t 1000000 perdidas/10k 265.4 muros 0 lad/golpe 1.000 eval 253.0 temp 1.066
+default s30 t 1250000 perdidas/10k 259.0 muros 0 lad/golpe 1.000 eval 253.0 temp 1.056
+default s30 t 1500000 perdidas/10k 263.6 muros 0 lad/golpe 1.000 eval 253.0 temp 1.058
+default s30 t 1750000 perdidas/10k 260.6 muros 0 lad/golpe 1.000 eval 253.0 temp 1.055
