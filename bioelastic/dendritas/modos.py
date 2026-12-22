@@ -30,7 +30,7 @@ from __future__ import annotations
 import numpy as np
 from scipy.linalg import solve_triangular
 
-from .proyeccion import CircuitoLateral
+from .proyeccion import SPK_POR_UNIDAD, CircuitoLateral
 
 
 class VelocidadPorModo:
@@ -44,6 +44,7 @@ class VelocidadPorModo:
         self.a = 1.0 / float(tau_media)
         self.circ = {l: CircuitoLateral(sizes[l - 1] + 1, int(np.ceil((sizes[l - 1] + 1) * fraccion)), 1.0, rng,
                                         alfa=alfa, lote_hebb=lote_hebb, dtype=dtype) for l in self.capas}
+        self.spk_sin_observar = 0.0                   # spikes laterales de las trazas sin observar
         self.lam = {l: None for l in self.capas}      # media móvil de y_i^2 (salidas desinfladas)
         self.pot = {l: None for l in self.capas}      # media móvil de |x|^2
         self._cache = {l: None for l in self.capas}
@@ -78,12 +79,21 @@ class VelocidadPorModo:
         m = self.pot[l] / self.circ[l].n
         return np.minimum(1.0, (1.0 + self.eps) * m / (self.lam[l] + self.eps * m))
 
-    def traza(self, l: int, Xa: np.ndarray) -> np.ndarray:
+    def traza(self, l: int, Xa: np.ndarray, observar: bool = True) -> np.ndarray:
         """La traza x_hat del lote Xa (con el 1 agregado), y después actualiza las estadísticas de
-        los modos y el circuito con el mismo lote. La identidad antes de tener estadística."""
+        los modos y el circuito con el mismo lote. La identidad antes de tener estadística. Con
+        observar False (dormida: la red no observa), solo la traza: ni estadísticas ni aprendizaje
+        del circuito; sus spikes laterales se cuentan en spk_sin_observar."""
         U, Y = self._salidas(l, Xa)
         g = self.ganancias(l)
         Xp = Xa if g is None else (Xa - (Y * (1.0 - g)) @ U).astype(Xa.dtype)
+        if not observar:
+            # actividad lateral con el conteo de proyeccion.CircuitoLateral.observar
+            c = self.circ[l]
+            nx = np.sqrt((Xa.astype(np.float64) ** 2).sum(1)) + 1e-12
+            act = np.abs(Xa.astype(np.float64) @ c.H.astype(np.float64).T).sum(1)
+            self.spk_sin_observar += SPK_POR_UNIDAD * float((act / nx).sum())
+            return Xp
         lam = (Y ** 2).mean(0)
         pot = float((Xa.astype(np.float64) ** 2).sum(1).mean())
         if self.lam[l] is None:
@@ -94,14 +104,6 @@ class VelocidadPorModo:
             self.pot[l] += w * (pot - self.pot[l])
         self.circ[l].observar(Xa, Xa, None, aprende=True)
         return Xp
-
-    def traza_sin_observar(self, l: int, Xa: np.ndarray) -> np.ndarray:
-        """La misma traza x_hat sin actualizar las estadísticas ni el circuito: la usan el sueño y el
-        repaso despierto, en los que la red no observa el mundo (los spikes laterales de este cálculo
-        no se cobran)."""
-        U, Y = self._salidas(l, Xa)
-        g = self.ganancias(l)
-        return Xa if g is None else (Xa - (Y * (1.0 - g)) @ U).astype(Xa.dtype)
 
     def spikes_laterales_por_muestra(self) -> float:
         m = max(1, max(c.muestras for c in self.circ.values()))

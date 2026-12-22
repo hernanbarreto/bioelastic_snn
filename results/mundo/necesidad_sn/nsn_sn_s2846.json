@@ -1,0 +1,220 @@
+{
+ "cond": "sn",
+ "semilla": 2846,
+ "vida": 4744,
+ "murio": true,
+ "causa": "energia",
+ "energia_total": 10.872130439999998,
+ "racion": 0.7826201599999999,
+ "ingreso_apuestas": 10.960000000000008,
+ "balance_def": "neto",
+ "balance_por_paso": -0.00029144607081054276,
+ "balance_sin_penalidad_por_paso": 1.852225126475766e-05,
+ "balance_total_por_paso": -0.00029144607081054276,
+ "balance_destete_por_paso": -0.0008309312364586258,
+ "balance_neto_destete_por_paso": -0.0008309312364586258,
+ "pasos_destete": 744,
+ "flujos": {
+  "inicial": 0.6,
+  "pagos": 0.7826201599999999,
+  "ingreso": 10.960000000000008,
+  "gasto": 10.872130440010679,
+  "penalidad": 1.3704897199145438,
+  "dolor": 0.1,
+  "recorte": 0.0,
+  "reproduccion": 0.0,
+  "muerte": 7.477217016106376e-11
+ },
+ "flujos_destete": {
+  "inicial": 0.6,
+  "pagos": 0.7826201599999999,
+  "ingreso": 9.520000000000007,
+  "gasto": 9.184407320000004,
+  "penalidad": 1.0000000000000002,
+  "dolor": 0.1,
+  "recorte": 0.0,
+  "reproduccion": 0.0,
+  "muerte": 0.0
+ },
+ "contenido_final": 7.478537233929217e-11,
+ "spikes": 4103288,
+ "sinapsis": 7636061,
+ "pred_real_acierto": 0.8655364607524385,
+ "pred_real_n": 4306,
+ "pred_real_acierto_ultimo_tercio": 0.9410239792611795,
+ "pred_real_acierto_tercios": [
+  0.65,
+  0.9963846710050615,
+  0.9410239792611795
+ ],
+ "frac_tiempo_real": 0.907672849915683,
+ "apuestas": {
+  "real": [
+   172,
+   137
+  ],
+  "falsa": [
+   0,
+   0
+  ],
+  "toxica": [
+   0,
+   0
+  ]
+ },
+ "serie_E_cada_100": [
+  0.4575,
+  0.5197,
+  0.4411,
+  0.4672,
+  0.608,
+  0.6433,
+  0.5176,
+  0.6065,
+  0.6743,
+  0.6416,
+  0.651,
+  0.6509,
+  0.7512,
+  0.8193,
+  0.6583,
+  0.6383,
+  0.6927,
+  0.9275,
+  0.8052,
+  0.6989,
+  0.7876,
+  0.7464,
+  0.8409,
+  0.6816,
+  0.5147,
+  0.6712,
+  0.7027,
+  0.6757,
+  0.8295,
+  0.7537,
+  0.7456,
+  0.6877,
+  0.6531,
+  0.6415,
+  0.6786,
+  0.6293,
+  0.7058,
+  0.7827,
+  0.7165,
+  0.6182,
+  0.6285,
+  0.7946,
+  0.8501,
+  0.6467,
+  0.6312,
+  0.6946,
+  0.156
+ ],
+ "serie_actividad": [
+  [
+   1000,
+   350.942,
+   0.0312
+  ],
+  [
+   2000,
+   371.253,
+   0.0938
+  ],
+  [
+   3000,
+   402.237,
+   0.1094
+  ],
+  [
+   4000,
+   409.09,
+   0.0781
+  ]
+ ],
+ "cambios_t": [
+  64,
+  654,
+  4617
+ ],
+ "cambios_tipo": [
+  "nueva",
+  "nueva",
+  "nueva"
+ ],
+ "acierto_por_tipo": {
+  "inicial": 0.18867924528301888,
+  "vuelve": null,
+  "nueva": 0.8739713143663297,
+  "n_inicial": 53,
+  "n_vuelve": 0,
+  "n_nueva": 4253
+ },
+ "reaprendizaje": [
+  {
+   "t0": 654,
+   "previo": 0.67,
+   "pasos": 262,
+   "predicciones": 251,
+   "caida": 0.535,
+   "hasta": 4617,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 4617,
+   "previo": 1.0,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 4744,
+   "tipo": "nueva"
+  }
+ ],
+ "cpu_s": 4.505666666000025,
+ "spk_percibir": 1843222.0,
+ "spk_aprender": 2261063.0,
+ "syn_red": 5676712.0,
+ "syn_lectura": 1917538.0,
+ "eventos": 4147,
+ "validos": 4435,
+ "necesidad_media": 0.15671000589588,
+ "compuerta_media": 0.9339372435568439,
+ "modo_aprender_media": 0.08139797068771139,
+ "energia_aprender": 2.56658404,
+ "suenos": 0,
+ "repasos": 0,
+ "pasos_dormido": 0,
+ "spk_sueno": 0.0,
+ "syn_sueno": 0.0,
+ "energia_sueno": 0.0,
+ "fraccion_dormido": 0.0,
+ "repasos_por_evento": 0.0,
+ "asambleas": 4,
+ "contextos_abiertos": 0,
+ "spk_sonda": 119181.0,
+ "sondas": 41,
+ "alarmas": 0,
+ "energia_sonda": 0.119181,
+ "sueno_resumen": {
+  "suenos": 0,
+  "repasos": 0,
+  "repasos_por_muestra": 0.0,
+  "asambleas": 4,
+  "contextos_abiertos": 0,
+  "floats_memoria": 900,
+  "sondas": 41,
+  "muestras_sonda": 328,
+  "sonda_por_muestra": 0.07909332047263082,
+  "alarmas": 0,
+  "habituaciones": 0,
+  "ausentes_sondeadas": 0,
+  "brecha_fidelidad": 0.2312300656898403,
+  "fiel": false,
+  "cambio_sinaptico_por_muestra": 0.03286696479239966,
+  "cambio_sinaptico_al_dormir": null
+ },
+ "syn_lateral": 43776.0,
+ "spk_lateral": 533803.0,
+ "energia_aprender_por_paso": 0.0005410168718381113
+}

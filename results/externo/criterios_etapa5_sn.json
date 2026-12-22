@@ -1,0 +1,127 @@
+{
+ "experimento": "etapa 5, novena prueba, bancos: el sueño por necesidad (h3c_lo_vm_sn) contra el default vigente (h3c_lo_vm, la salida en log-odds con la velocidad por modo), en los tres bancos de la comparación 1",
+ "fecha_preinscripcion": "2026-12-21",
+ "commit_base": "60db4f6",
+ "regla": "regla 8 de 2.5: una pieza entra al default si gana en una prueba válida (estos bancos) y no empeora la vida ni la anticipación en W4 por no inferioridad con margen preinscrito (criterios_necesidad_sn.json)",
+ "antecedente": "6.18: el sueño de presión por error con la salida en log-odds da 87.6 % y 86.8 % en los permutados y 77.1 % en el dividido, contra lo sin modos; en W4 cuesta 1 982 pasos de vida y 0.039 de anticipación. Diagnóstico previo (results/mundo/necesidad_sn/diag/, semillas piloto 100 a 109): cada sueño baja 5.3 puntos (lo) y 4.0 (vm) el acierto en las entradas reales de la estación vigente; repasar las entradas reales la sube 5.7 y 2.1; las muestras generadas son conjunciones de orden 2 falsas",
+ "mecanismo": {
+  "h3c_lo_vm_sn": "RedTasas(salida='logodds', modos_eps=0.3, sueno={theta_on, ...}): el hipocampo de la sexta prueba y la vigilancia del olvido de repaso.VigilanciaOlvido. Cada n_sonda muestras de vigilia se refresca la referencia de una asamblea presente y se sondea el error de la corteza en muestras generadas de hasta max_ausentes asambleas ausentes (sin observar desde n_ausente muestras). Necesidad N = media de max(0, error - referencia) en las ausentes; duerme si N >= theta_on y despierta si N <= theta_on / 2 (rechequeo cada chequeo repasos) o a max_repasos repasos; en el tope, si N >= theta_on, habituación. Control de realidad: si la brecha media entre el error en lo generado y el error real de las asambleas presentes supera margen_fiel, no se sondea ni se repasa. Dormida, el circuito lateral de la velocidad por modo no observa (la traza sin actualizar estadísticas)",
+  "control": "h3c_lo_vm, el default vigente en los bancos (hiperparametros_modos.json), con la misma tasa y eps en cada banco"
+ },
+ "sueno_fijo": {
+  "k": 12,
+  "n_sonda": 100,
+  "muestras": 8,
+  "max_ausentes": 16,
+  "n_ausente": 100,
+  "max_repasos": 2000,
+  "chequeo": 50,
+  "margen_fiel": 0.15
+ },
+ "sueno_fijo_nota": "fijados en el desarrollo (semillas piloto 100 de smnist_mir y pmnist_agem, 100 a 103 de W4, descriptivo): margen_fiel entre la brecha del MNIST dividido (media 0.05, p90 0.12) y la de W4 (0.26 a 0.30); max_repasos 2000 porque con 500 el sueño del dividido llegaba al tope reparando",
+ "calibracion": {
+  "parametro": "theta_on",
+  "grilla_theta_on": [
+   0.02,
+   0.05,
+   0.1
+  ],
+  "banco": "smnist_mir",
+  "semillas": [
+   120,
+   121,
+   122,
+   123,
+   124,
+   125,
+   126,
+   127,
+   128,
+   129
+  ],
+  "regla": "mayor acierto final medio A; empate dentro de tolerancia_A, menos repasos por muestra. Los permutados y W4 usan el mismo theta_on (una sola red)",
+  "tolerancia_A": 0.01,
+  "regla_borde": "si gana un extremo de la grilla, se informa y no se extiende (presupuesto)"
+ },
+ "semillas_medicion": {
+  "smnist_mir": [
+   30,
+   31,
+   32,
+   33,
+   34,
+   35,
+   36,
+   37,
+   38,
+   39,
+   40,
+   41,
+   42,
+   43,
+   44,
+   45,
+   46,
+   47,
+   48,
+   49
+  ],
+  "pmnist_agem": [
+   30,
+   31,
+   32,
+   33,
+   34,
+   35,
+   36,
+   37,
+   38,
+   39
+  ],
+  "pmnist_hlop": [
+   30,
+   31,
+   32,
+   33,
+   34,
+   35,
+   36,
+   37,
+   38,
+   39
+  ]
+ },
+ "semillas_nota": "nuevas: en results/externo los bancos usaron las semillas 0 a 29 (smnist_mir), 0 a 9 (permutados) y las piloto 100, 101, 102 a 107 y 110 a 119. La calibración usa las piloto 120 a 129, nuevas",
+ "criterio": {
+  "medida": "acierto final A, pareado por semilla, IC 95 % t de la diferencia A(h3c_lo_vm_sn) - A(h3c_lo_vm)",
+  "regla_simetrica": "en cada banco: gana si el límite inferior del IC > 0, pierde si el límite superior < 0, empata si contiene el 0",
+  "victoria_en_bancos": "gana en al menos un banco y no pierde en ninguno"
+ },
+ "se_informa": "olvido F, acierto justo después de aprender, acierto en línea, acierto final por tarea, CPU, spikes por inferencia, y del sueño: sueños, repasos y sondas por muestra, alarmas, habituaciones, brecha de fidelidad, cambio sináptico relativo por muestra (descriptivo: el candidato 1, presión por cambio sináptico), y la distancia con lo publicado",
+ "publicado": {
+  "pmnist_agem": {
+   "A-GEM": 89.1,
+   "GEM": 89.5,
+   "RWALK": 85.7,
+   "EWC": 68.3,
+   "PROG-NN": 93.5
+  },
+  "pmnist_hlop": {
+   "HLOP": 95.15,
+   "EWC": 91.45,
+   "MR": 92.53,
+   "Baseline": 70.61
+  },
+  "smnist_mir": {
+   "ER": 82.1,
+   "ER-MIR": 87.6,
+   "GEN": 79.3,
+   "GEN-MIR": 82.1,
+   "GEM": 86.3,
+   "iid online": 86.8
+  }
+ },
+ "decision": "con la victoria en los bancos y la no inferioridad en W4 (criterios_necesidad_sn.json), el sueño por necesidad pasa al default (CerebroTasas y la red del banco). Si no, queda en el código como candidato, con tests (regla 6), y se registra en la sección 7",
+ "presupuesto_cpu_h": 25,
+ "procesos": "1, con nice 19"
+}

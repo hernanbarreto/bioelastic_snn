@@ -1,4 +1,4 @@
-"""Velocidad de aprendizaje (README 6.23): repaso despierto (H1, «rd») y tercer factor en las ocultas
+"""Velocidad de aprendizaje (README 6.24): repaso despierto (H1, «rd») y tercer factor en las ocultas
 (H2, «tf») contra el default vigente, en Pong y en el Breakout de MinAtar. W4 corre con
 `NECESIDAD=vel python experiments/exp_necesidad.py ...` y los bancos externos con exp_externo.py.
 Criterios preinscritos en experiments/velocidad_criterios.json.
@@ -472,6 +472,7 @@ def main():
     ap.add_argument("--semillas", default="")
     ap.add_argument("--grabar", default="")
     ap.add_argument("--dir", default="medicion")
+    ap.add_argument("--pasos", type=int, default=0)
     a = ap.parse_args()
     crit = criterios()
     if a.cmd == "calibrar_pong":
@@ -479,7 +480,7 @@ def main():
     elif a.cmd == "correr":
         juego, conds = a.args[0], a.args[1].split(",")
         sem = _rango(a.semillas) if a.semillas else list(range(*crit[juego]["semillas_medicion"]))
-        pasos = crit[juego]["pasos_vida"]
+        pasos = a.pasos or crit[juego]["pasos_vida"]
         correr(juego, conds, sem, SALIDA / juego / a.dir, pasos, set(_rango(a.grabar)) if a.grabar else set())
     elif a.cmd == "bancos":
         bancos(_rango(a.semillas) if a.semillas else range(10))

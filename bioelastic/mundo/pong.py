@@ -304,7 +304,7 @@ class AgentePong:
                                 sentidos=np.arange(n_sentidos(cfg)), **kw)
         self.homeo = Homeostasis(g)
         self.emo = Emocion(g)
-        # repaso despierto (README 6.23): la memoria reciente la guarda el mundo, no el cerebro
+        # repaso despierto (README 6.24): la memoria reciente la guarda el mundo, no el cerebro
         self.memoria = MemoriaReciente.para(self.red)
         self.previo = np.zeros(cfg.sitios)
         self.sitio_previo = -1

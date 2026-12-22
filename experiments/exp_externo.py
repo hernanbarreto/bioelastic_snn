@@ -53,6 +53,9 @@ Aprendices (mismo tamaño en cada banco):
   h3c_er   control: el mismo sueño con 50 ejemplos crudos por clase en lugar del hipocampo generativo
   h3c_lo_sueno  diagnóstico posterior, no preinscrito: el sueño con la salida en log-odds del default
            (README 6.12), con la tasa de h3c_lo (hiperparametros_logodds.json)
+  h3c_lo_vm_sn  etapa 5, novena prueba (criterios_etapa5_sn.json): el default vigente (h3c_lo_vm) con el
+           sueño por necesidad (repaso.SuenoPorNecesidad): duerme cuando detecta el olvido de lo
+           ausente, sondeándose con muestras generadas por el hipocampo
 
 Uso: python experiments/exp_externo.py calibrar <banco> <aprendices|todos>
                                       fijar
@@ -69,6 +72,8 @@ Uso: python experiments/exp_externo.py calibrar <banco> <aprendices|todos>
                                       | resumen_sueno
      etapa 5, séptima prueba (h3c_lo_hlopn): calibrar_lohl <banco> | fijar_lohl | medir_lohl <banco>
                                       [s0-s1] | resumen_lohl
+     etapa 5, novena prueba (h3c_lo_vm_sn, sueño por necesidad): calibrar_sn | medir_sn <banco> [s0-s1]
+                                      | resumen_sn
 """
 from __future__ import annotations
 
@@ -261,9 +266,15 @@ class RedTasas:
         # etapa 5, sexta prueba: sueño con repaso generativo gobernado por la presión de sueño
         # (bioelastic/dendritas/repaso.py)
         self.sueno = None
+        self.sn = False
         if sueno is not None:
-            from bioelastic.dendritas.repaso import Sueno
-            self.sueno = Sueno(sizes[0], seed, **sueno)
+            from bioelastic.dendritas.repaso import Sueno, SuenoPorNecesidad
+            if "theta_on" in sueno:
+                # etapa 5, novena prueba (README 6.23): el sueño lo dispara el olvido detectado
+                self.sueno = SuenoPorNecesidad(sizes[0], seed, **sueno)
+                self.sn = True
+            else:
+                self.sueno = Sueno(sizes[0], seed, **sueno)
         # velocidad propia por modo, local (README 6.14; modos.py): la traza de la plasticidad en la
         # base que estima el circuito lateral de cada capa
         self.vm = None
@@ -272,7 +283,7 @@ class RedTasas:
             capas = range(L if regla == "res" else 1, L + 1)
             self.vm = VelocidadPorModo(sizes, capas, modos_eps, seed, dtype=f32)
 
-        # repaso despierto (README 6.23, H1): la red pide repasar cuando el error de anticipación de una
+        # repaso despierto (README 6.24, H1): la red pide repasar cuando el error de anticipación de una
         # muestra supera kappa veces su media lenta (tau 1 000 muestras), con un período refractario de `largo`
         # muestras; el flujo de datos (correr) guarda las últimas `largo` muestras y se las re-presenta
         self.rd = None
@@ -333,6 +344,16 @@ class RedTasas:
                 captura |= ph.paso(self.sorpresa.paso(float(e_i)), float(r_i))
             if captura:
                 ph.capturar()
+        if self.sn:
+            # sueño por necesidad (README 6.23): codifica, aprende y, cada n_sonda muestras, sondea el
+            # olvido; el cambio sináptico relativo se lleva como medida descriptiva
+            from bioelastic.dendritas.proyeccion import error_de_anticipacion
+            self.sueno.vigilia(E[0], y)
+            self.sueno.hip.error_real(y, error_de_anticipacion(E[-1], y))
+            cambio = self._plasticidad(E, T, despierto=True, medir=True)
+            if self.sueno.vig.vigilia(n, cambio) and self.sueno.vig.sondear(self.sueno.hip, self._error_sonda):
+                self.dormir_por_necesidad(n)
+            return np.argmax(E[-1], 1)
         dormir = False
         if self.sueno is not None:
             from bioelastic.dendritas.proyeccion import error_de_anticipacion
@@ -352,7 +373,7 @@ class RedTasas:
 
     def quiere_repasar(self) -> int:
         """Muestras recientes que pide repasar (0 si ninguna): el lote la sorprendió y no está en el
-        período refractario (README 6.23)."""
+        período refractario (README 6.24)."""
         rd = self.rd
         if rd is None or self._refractario > 0 or self._z_err < rd["kappa"]:
             return 0
@@ -372,7 +393,7 @@ class RedTasas:
             first = self.L if self.regla == "res" else 1
             for l in range(first, self.L + 1):
                 if self.vm is not None:
-                    Xa = self.vm.traza_sin_observar(l, self.vm.aumentar(E[l - 1]))
+                    Xa = self.vm.traza(l, self.vm.aumentar(E[l - 1]), observar=False)
                     U = (self.eta / len(yb)) * (D[l].T @ Xa)
                     self.W[l] += U[:, :-1]
                     self.b[l] += U[:, -1]
@@ -381,21 +402,33 @@ class RedTasas:
                     self.b[l] += self.eta * D[l].mean(0)
             self.repasadas += len(yb)
 
-    def _plasticidad(self, E, T, despierto=True):
+    def _error_sonda(self, X, y):
+        """Error de anticipación de la corteza sobre muestras generadas, sin plasticidad."""
+        from bioelastic.dendritas.proyeccion import error_de_anticipacion
+        return error_de_anticipacion(self.forward(np.asarray(X, self.f32))[-1], y)
+
+    def _plasticidad(self, E, T, despierto=True, medir=False):
         """La regla de la capa (H3c, fa, dfa, bp) con la traza proyectada si hay proyección. Dormida,
-        la red no observa: el circuito lateral no aprende ni cambia sus estadísticas."""
+        la red no observa: el circuito lateral no aprende ni cambia sus estadísticas (tampoco el de
+        la velocidad por modo). Con medir, devuelve el cambio sináptico relativo sum_l |dW_l| / |W_l|."""
         n = len(T)
         ph = self.ph
         D = self.deltas(E, T)
         first = self.L if self.regla == "res" else 1
+        cambio = 0.0
         if self.vm is not None:
             vm = self.vm
             for l in range(first, self.L + 1):
-                U = (self.eta / n) * (D[l].T @ vm.traza(l, vm.aumentar(E[l - 1])))
+                U = (self.eta / n) * (D[l].T @ vm.traza(l, vm.aumentar(E[l - 1]), observar=despierto))
+                if medir:
+                    cambio += float(np.linalg.norm(U[:, :-1]) / (np.linalg.norm(self.W[l]) + 1e-12))
                 self.W[l] += U[:, :-1]
                 self.b[l] += U[:, -1]
-            return
+            return cambio
         for l in range(first, self.L + 1):
+            if medir:
+                cambio += float((self.eta / n) * np.linalg.norm(D[l].T @ E[l - 1]) /
+                                (np.linalg.norm(self.W[l]) + 1e-12))
             if ph is None or not len(ph.circ[l].M):
                 _acumular(self.W[l], self.eta / n, D[l], E[l - 1])
                 self.b[l] += self.eta * D[l].mean(0)
@@ -411,6 +444,42 @@ class RedTasas:
             self.b[l] += U[:, -1]
             if despierto:
                 c.observar(Xa, Xh, MX, aprende=not self.sorpresa.aprendiendo)
+        return cambio
+
+    def _repasar(self, Xg, yg):
+        E = self.forward(Xg.astype(self.f32))
+        from bioelastic.dendritas.proyeccion import error_de_anticipacion
+        self.sueno.hip.repaso_error(error_de_anticipacion(E[-1], yg))
+        T = np.zeros((len(yg), self.sizes[-1]), self.f32)
+        T[np.arange(len(yg)), yg] = 1.0
+        self._plasticidad(E, T, despierto=False)
+
+    def dormir_por_necesidad(self, lote):
+        """Un sueño por necesidad (README 6.23): repasa en lotes, rechequea el olvido de la alarma
+        cada `chequeo` repasos y despierta cuando baja a theta_off (histéresis) o al tope de repasos;
+        en el tope, la vigilancia se habitúa a lo no reparado."""
+        su = self.sueno
+        vig = su.vig
+        su.suenos += 1
+        hechos = desde = 0
+        reparado = False
+        while hechos < vig.max_repasos:
+            g = su.generar(min(lote, vig.max_repasos - hechos))
+            if g is None:
+                reparado = True
+                break
+            self._repasar(*g)
+            hechos += len(g[1])
+            desde += len(g[1])
+            if desde >= vig.chequeo:
+                desde = 0
+                if vig.rechequear(self._error_sonda):
+                    reparado = True
+                    break
+        if not reparado:
+            vig.rechequear(self._error_sonda)
+            vig.habituar()
+        su.repasos += hechos
 
     def dormir(self, lote):
         """Un sueño: r P muestras generadas por el hipocampo, en lotes, con la clase de la asamblea
@@ -564,6 +633,10 @@ class MLPRelu:
         return None
 
 
+CLAVES_SN = ("k", "n_sonda", "theta_on", "theta_off", "muestras", "max_ausentes", "n_ausente", "max_repasos",
+             "chequeo", "margen_fiel")
+
+
 def base(aprendiz: str) -> str:
     return aprendiz[:-4] if aprendiz.endswith("_iid") else aprendiz
 
@@ -576,9 +649,12 @@ def construir(aprendiz: str, sizes, hp: dict, seed: int, xi: float = 0.1):
         return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds")
     if a == "h3c_lo_vm":         # velocidad por modo local con salida en log-odds (criterios_modos.json)
         return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds", modos_eps=hp["eps"])
-    if a == "h3c_lo_vm_rd":      # el default con el repaso despierto (README 6.23, H1)
+    if a == "h3c_lo_vm_rd":      # el default con el repaso despierto (README 6.24, H1)
         return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds", modos_eps=hp["eps"],
                         repaso={"kappa": hp["kappa"], "largo": int(hp["largo"])})
+    if a == "h3c_lo_vm_sn":      # el default con sueño por necesidad (criterios_etapa5_sn.json)
+        su = {k: hp[k] for k in CLAVES_SN if k in hp}
+        return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds", modos_eps=hp["eps"], sueno=su)
     if a == "h3c_lo_vm_ra":      # el default con la capa rala fija (criterios_rala.json)
         return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds", modos_eps=hp["eps"],
                         rala=(int(hp["N"]), int(hp["k"])))
@@ -673,7 +749,7 @@ def correr(banco: str, aprendiz: str, hp: dict, semilla: int, fase: str = "med",
                 "cpu_s": time.process_time() - t0}
     acc = np.full((K, K), np.nan)
     lca = np.full((K, 11), np.nan) if spec["lca"] else None
-    # repaso despierto (README 6.23): el flujo guarda las últimas muestras y se las re-presenta a la red
+    # repaso despierto (README 6.24): el flujo guarda las últimas muestras y se las re-presenta a la red
     # cuando la red lo pide; el acierto en línea se mide antes de aprender de cada lote, como siempre
     rd = getattr(net, "rd", None)
     memX, memy = [], []
@@ -1853,6 +1929,140 @@ def diag_lohl(banco, aprendiz, hp, semilla=100, n_test=1000):
     return r
 
 
+# ============================================================================ sueño por necesidad
+# etapa 5, novena prueba (README 6.23; criterios_etapa5_sn.json): el default vigente (h3c_lo_vm, con la
+# tasa de cada banco de hiperparametros_modos.json) con el sueño que dispara el olvido detectado
+CRITERIOS_SN = SALIDA / "criterios_etapa5_sn.json"
+HIPER_SN = SALIDA / "hiperparametros_etapa5_sn.json"
+
+
+def _hp_sn(banco, theta_on=None):
+    """Los hiperparámetros de h3c_lo_vm_sn en un banco: la tasa y eps del default y el sueño de los
+    criterios; theta_on el de la calibración (o el dado)."""
+    crit = json.loads(CRITERIOS_SN.read_text())
+    hp = dict(json.loads(HIPER_VM.read_text())[banco]["h3c_lo_vm"]["hp"])
+    hp.update(crit["sueno_fijo"])
+    if theta_on is None:
+        theta_on = json.loads(HIPER_SN.read_text())["theta_on"]
+    hp["theta_on"] = float(theta_on)
+    return hp
+
+
+def calibrar_sn():
+    """theta_on en smnist_mir, semillas piloto de los criterios: mayor acierto final medio; empate
+    dentro de la tolerancia, menos repasos por muestra (el tercer nivel del principio de prioridad)."""
+    crit = json.loads(CRITERIOS_SN.read_text())
+    K = crit["calibracion"]
+    banco = K["banco"]
+    filas = []
+    base_hp = dict(json.loads(HIPER_VM.read_text())[banco]["h3c_lo_vm"]["hp"])
+    Rd = []
+    for s in K["semillas"]:
+        nom = f"calsn_h3c_lo_vm_s{s}"
+        r = _hecho(banco, nom)
+        if r is None:
+            r = correr(banco, "h3c_lo_vm", base_hp, s, "med")
+            _guardar(banco, nom, r)
+        Rd.append(r)
+    for th in K["grilla_theta_on"]:
+        hp = _hp_sn(banco, th)
+        R = []
+        for s in K["semillas"]:
+            nom = f"calsn_h3c_lo_vm_sn_th{th:g}_s{s}"
+            r = _hecho(banco, nom)
+            if r is None:
+                r = correr(banco, "h3c_lo_vm_sn", hp, s, "med")
+                _guardar(banco, nom, r)
+                print(banco, nom, "A %.4f" % r["A"], "repasos/muestra %.2f" % r["sueno"]["repasos_por_muestra"],
+                      flush=True)
+            R.append(r)
+        filas.append({"theta_on": th, "A": float(np.mean([r["A"] for r in R])),
+                      "repasos_por_muestra": float(np.mean([r["sueno"]["repasos_por_muestra"] for r in R])),
+                      "suenos": float(np.mean([r["sueno"]["suenos"] for r in R])),
+                      "habituaciones": float(np.mean([r["sueno"]["habituaciones"] for r in R])),
+                      "sonda_por_muestra": float(np.mean([r["sueno"]["sonda_por_muestra"] for r in R]))})
+    mejor = max(f["A"] for f in filas)
+    elegido = min((f for f in filas if f["A"] >= mejor - K["tolerancia_A"]), key=lambda f: f["repasos_por_muestra"])
+    out = {"banco": banco, "semillas": K["semillas"], "A_default": float(np.mean([r["A"] for r in Rd])),
+           "filas": filas, "theta_on": elegido["theta_on"], "sueno_fijo": crit["sueno_fijo"]}
+    HIPER_SN.write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    print(json.dumps(out, indent=1))
+    return out
+
+
+def medir_sn(banco, semillas=None):
+    """El default (h3c_lo_vm) y el candidato (h3c_lo_vm_sn) en las semillas de medición del banco."""
+    crit = json.loads(CRITERIOS_SN.read_text())
+    semillas = semillas or crit["semillas_medicion"][banco]
+    hp_d = json.loads(HIPER_VM.read_text())[banco]["h3c_lo_vm"]["hp"]
+    hp_c = _hp_sn(banco)
+    for s in semillas:
+        for a, hp in (("h3c_lo_vm", hp_d), ("h3c_lo_vm_sn", hp_c)):
+            nom = f"medsn_{a}_s{s}"
+            if _hecho(banco, nom) is None:
+                r = correr(banco, a, hp, s, "med")
+                _guardar(banco, nom, r)
+                extra = (" repasos/muestra %.2f suenos %d" % (r["sueno"]["repasos_por_muestra"], r["sueno"]["suenos"])
+                         if r.get("sueno") else "")
+                print(banco, nom, "A %.4f" % r["A"], "cpu %.0f" % r["cpu_s"] + extra, flush=True)
+
+
+def resumen_sn():
+    """Veredicto de los bancos (criterios_etapa5_sn.json), regla simétrica: en cada banco, el IC 95 %
+    de A(sn) - A(default), pareado por semilla, da «gana» si su límite inferior > 0, «pierde» si su
+    límite superior < 0 y «empata» si contiene el 0. Victoria en los bancos: gana en al menos uno y no
+    pierde en ninguno."""
+    crit = json.loads(CRITERIOS_SN.read_text())
+    out = {"bancos": {}}
+    for banco in BANCOS:
+        sem = crit["semillas_medicion"][banco]
+        L = {a: [_hecho(banco, f"medsn_{a}_s{x}") for x in sem] for a in ("h3c_lo_vm_sn", "h3c_lo_vm")}
+        if any(r is None for v in L.values() for r in v):
+            out["bancos"][banco] = {"faltan": {a: sum(r is None for r in v) for a, v in L.items()}}
+            continue
+        sn, de = L["h3c_lo_vm_sn"], L["h3c_lo_vm"]
+        dA = _pareada(sn, de, "A")
+        lo_, hi_ = dA["ic95"]
+        fila = {"semillas": [sem[0], sem[-1], len(sem)],
+                "A": {a: {"media": float(np.mean([r["A"] for r in v])), "ic95": _ic([r["A"] for r in v])}
+                      for a, v in L.items()},
+                "A_sn_menos_default": dA,
+                "resultado": "gana" if lo_ > 0 else ("pierde" if hi_ < 0 else "empata"),
+                "F": {a: float(np.mean([r["F"] for r in v])) for a, v in L.items()},
+                "F_sn_menos_default": _pareada(sn, de, "F"),
+                "A_diag": {a: float(np.mean([r["A_diag"] for r in v])) for a, v in L.items()},
+                "en_linea": {a: float(np.mean([r["en_linea"] for r in v])) for a, v in L.items()},
+                "en_linea_sn_menos_default": _pareada(sn, de, "en_linea"),
+                "acierto_final_por_tarea": {a: np.mean([r["acc"][-1] for r in v], 0).round(4).tolist()
+                                            for a, v in L.items()},
+                "cpu_s": {a: float(np.mean([r["cpu_s"] for r in v])) for a, v in L.items()},
+                "spikes_por_inferencia": {a: float(np.mean([r["spikes_por_inferencia"] or np.nan for r in v]))
+                                          for a, v in L.items()}}
+        S = [r["sueno"] for r in sn]
+        fila["sueno"] = {k: float(np.mean([x[k] for x in S])) for k in
+                         ("suenos", "repasos", "repasos_por_muestra", "sondas", "sonda_por_muestra", "alarmas",
+                          "habituaciones", "asambleas", "contextos_abiertos", "floats_memoria",
+                          "cambio_sinaptico_por_muestra")}
+        b = [x["brecha_fidelidad"] for x in S if x["brecha_fidelidad"] is not None]
+        fila["sueno"]["brecha_fidelidad"] = float(np.mean(b)) if b else None
+        fila["sueno"]["corridas_fieles"] = int(sum(bool(x["fiel"]) for x in S))
+        pub = crit.get("publicado", {}).get(banco, {})
+        fila["distancia_publicada"] = {n: round(100 * fila["A"]["h3c_lo_vm_sn"]["media"] - v, 2) for n, v in pub.items()}
+        out["bancos"][banco] = fila
+    R = [f.get("resultado") for f in out["bancos"].values()]
+    out["victoria_en_bancos"] = bool(None not in R and "gana" in R and "pierde" not in R)
+    (SALIDA / "resumen_etapa5_sn.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    for b, f in out["bancos"].items():
+        if "resultado" in f:
+            print(b, f["resultado"], "A sn %.4f default %.4f" % (f["A"]["h3c_lo_vm_sn"]["media"], f["A"]["h3c_lo_vm"]["media"]),
+                  "dif", round(f["A_sn_menos_default"]["media"], 4), f["A_sn_menos_default"]["ic95"],
+                  "repasos/muestra %.2f" % f["sueno"]["repasos_por_muestra"])
+        else:
+            print(b, f)
+    print("victoria en los bancos:", out["victoria_en_bancos"])
+    return out
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "calibrar":
@@ -1888,6 +2098,12 @@ if __name__ == "__main__":
         resumen_sueno()
     elif cmd == "resumen_sueno2":
         resumen_sueno2()
+    elif cmd == "calibrar_sn":
+        calibrar_sn()
+    elif cmd == "medir_sn":
+        medir_sn(sys.argv[2], _sem(sys.argv[3]) if len(sys.argv) > 3 else None)
+    elif cmd == "resumen_sn":
+        resumen_sn()
     elif cmd == "calibrar_lo":
         print(calibrar_lo(sys.argv[2]))
     elif cmd == "fijar_lo":
