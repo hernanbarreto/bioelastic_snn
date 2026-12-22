@@ -87,6 +87,7 @@ def metricas_evolucion(r: dict, desde: int) -> dict:
         d = por_nivel.setdefault(int(n), [0, 0])
         d[0 if g == 1 else 1] += 1
     return {"nivel_final": r["nivel_final"], "cambios": cambios, "pasos_por_nivel": pasos_nivel,
+            "bloques_subida": r.get("bloques_subida", []),
             "pasos_por_nivel_medio": float(np.mean(pasos_nivel)) if pasos_nivel else float(r["pasos"] - desde),
             "por_nivel": {n: {"golpes": a, "errores": b, "largo_medio": a / max(b, 1), "tasa_golpe": a / (a + b)}
                           for n, (a, b) in sorted(por_nivel.items())}}
@@ -231,7 +232,23 @@ def resumen_cond(R: list[dict], crit: dict) -> dict:
         "curva_tasa": [float(np.nanmean([r["tasas"][i] for r in R if len(r["tasas"]) > i]))
                        for i in range(max(len(r["tasas"]) for r in R))],
         "evolucion": _resumen_evolucion([r for r in R if r.get("evolucion")], crit),
+        "deuda": _deuda(R, crit),
     }
+
+
+def _deuda(R: list[dict], crit: dict) -> dict:
+    """Con la regla de muerte de W2 y W4, la vida termina al quedarse sin energía: t_sin_energia es el
+    paso en que habría muerto. Se informa sobre el tramo de dificultad fija (pasos_vida)."""
+    T = crit["pasos_vida"]
+    t = [r["t_sin_energia"] for r in R]
+    muertas = [x for x in t if x is not None and x <= T]
+    emin = [min([v[4] for v in r["serie"] if v[0] <= T] or [r["E_final"]]) for r in R]
+    return {"fraccion_que_habria_muerto": len(muertas) / len(R),
+            "paso_de_muerte_mediana": float(np.median(muertas)) if muertas else None,
+            "paso_de_muerte_p10_p90": [float(np.percentile(muertas, 10)), float(np.percentile(muertas, 90))]
+            if muertas else None,
+            "energia_minima_en_cortes": ic_media(emin),
+            "energia_minima_peor": float(min(emin))}
 
 
 def _resumen_evolucion(R: list[dict], crit: dict) -> dict:

@@ -112,6 +112,7 @@ class MundoPong:
         self.pal = float(cfg.paleta)
         self._llegadas: list[int] = []
         self.cambios: list[tuple] = []     # (t, nivel nuevo)
+        self.bloques_subida: list[int] = []   # golpes del bloque de llegadas que disparó cada subida
         self._sacar()
 
     def parametros_nivel(self, n: int) -> tuple[float, float]:
@@ -127,8 +128,10 @@ class MundoPong:
         if len(self._llegadas) < c.dominio_llegadas:
             return
         domina = np.mean(self._llegadas) >= c.dominio_tasa
+        golpes = int(sum(self._llegadas))
         self._llegadas = []
         if domina:
+            self.bloques_subida.append(golpes)
             self.nivel += 1
             v, L = self.parametros_nivel(self.nivel)
             k = v / self.v_pel
@@ -260,6 +263,10 @@ VERSIONES = {
     "h3c_sin_modos": dict(salida="h3c", modos=0.0, eta=0.1),
     # control de la regla del reservorio: el default con las ocultas fijas al azar
     "reservorio": dict(plasticidad="reservorio"),
+    # control descriptivo (agregado después de preinscribir): el default con el actor y el crítico
+    # leyendo solo la entrada (escala_rasgos 0: las ocultas siguen aprendiendo y cobrándose, pero no
+    # llegan a la lectura). Responde si la capa oculta aporta a la acción
+    "actor_directo": dict(escala_rasgos=0.0),
 }
 
 
@@ -407,7 +414,8 @@ def jugar(agente, cfg: ConfigPong, semilla: int, pasos: int, serie: int = 0,
             if grabar_niveles:
                 if len(m.cambios) > n_cambios:
                     n_cambios = len(m.cambios)
-                    escalones.append({"t": m.cambios[-1][0], "nivel_a": m.nivel, "antes": buf[:], "despues": []})
+                    escalones.append({"t": m.cambios[-1][0], "nivel_a": m.nivel, "antes": buf[:], "despues": [],
+                                      "bloque": [m.bloques_subida[-1], cfg.dominio_llegadas]})
                 if escalones and len(escalones[-1]["despues"]) < grabar_niveles:
                     escalones[-1]["despues"].append(cuadro)
                 buf.append(cuadro)
@@ -428,7 +436,8 @@ def jugar(agente, cfg: ConfigPong, semilla: int, pasos: int, serie: int = 0,
             "rallies": rallies, "eventos": m.eventos,
             "spikes_por_paso": spk / max(m.t, 1), "sinapsis_por_paso": syn / max(m.t, 1),
             "gasto": m.gasto, "serie": ventanas, "cfg": asdict(cfg), "grabacion": grabacion,
-            "cambios": m.cambios, "nivel_final": m.nivel, "escalones": escalones}
+            "cambios": m.cambios, "bloques_subida": m.bloques_subida, "nivel_final": m.nivel,
+            "escalones": escalones}
 
 
 def recortar(res: dict, T: int) -> dict:

@@ -42,6 +42,7 @@ CONFIG = {
     "logodds_sin_modos": "Versión anterior: salida log-odds sin velocidad por modo, tasa 0,1, período crítico y compuerta g3",
     "h3c_sin_modos": "Versión anterior: salida H3c sin velocidad por modo, tasa 0,1, período crítico y compuerta g3",
     "reservorio": "Control: la red actual con las capas ocultas fijas al azar (reservorio)",
+    "actor_directo": "Control: la red actual con el actor-crítico leyendo solo la entrada, sin las ocultas",
     "azar": "Control: paleta al azar, sin red",
     "seguidor": "Control: paleta que sigue la altura de la pelota, sin red",
     "interceptor": "Control: paleta que va al punto de llegada predicho, sin red",
@@ -50,7 +51,7 @@ CONFIG = {
     "ppo": "Control: PPO chico (refuerzo profundo, retropropagación)",
 }
 CORTO = {"default": "Red actual", "logodds_sin_modos": "Log-odds sin modos", "h3c_sin_modos": "Salida H3c",
-         "reservorio": "Reservorio", "azar": "Paleta al azar", "seguidor": "Seguidor", "interceptor": "Interceptor",
+         "reservorio": "Reservorio", "actor_directo": "Actor directo", "azar": "Paleta al azar", "seguidor": "Seguidor", "interceptor": "Interceptor",
          "dqn": "DQN", "a2c": "A2C", "ppo": "PPO"}
 
 
@@ -247,11 +248,13 @@ def videos_escalones(reg: dict, carpeta: pathlib.Path, prefijo: str, resumen_cua
     rutas, resumen = [], []
     for e in reg["escalones"]:
         n = e["nivel_a"]
+        b = e.get("bloque")
+        sube = f" (subió con {b[0]} de {b[1]} golpes)" if b else ""
         if e["antes"]:
             f = carpeta / f"{prefijo}_nivel{n - 1:02d}_adaptado.mp4"
-            video_clips(reg, [(e["antes"], f"Adaptada al nivel {n - 1}, antes de subir")], str(f))
+            video_clips(reg, [(e["antes"], f"Adaptada al nivel {n - 1}{sube}")], str(f))
             rutas.append(f)
-            resumen.append((e["antes"][-resumen_cuadros:], f"Adaptada al nivel {n - 1}"))
+            resumen.append((e["antes"][-resumen_cuadros:], f"Adaptada al nivel {n - 1}{sube}"))
         if e["despues"]:
             f = carpeta / f"{prefijo}_nivel{n:02d}_despues_del_escalon.mp4"
             video_clips(reg, [(e["despues"], f"Justo después de subir al nivel {n}")], str(f))

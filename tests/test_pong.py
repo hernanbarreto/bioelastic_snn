@@ -164,10 +164,12 @@ def test_interfaz_usa_el_cerebro_tal_como_esta(version):
     assert type(red) is CerebroTasas
     assert red.n_acciones == 3 and len(red.sentidos) == N_SENTIDOS
     esperado = {"default": ("logodds", True, 0.3, "completa"), "logodds_sin_modos": ("logodds", False, 0.1, "completa"),
-                "h3c_sin_modos": ("h3c", False, 0.1, "completa"), "reservorio": ("logodds", True, 0.3, "reservorio")}
+                "h3c_sin_modos": ("h3c", False, 0.1, "completa"), "reservorio": ("logodds", True, 0.3, "reservorio"),
+                "actor_directo": ("logodds", True, 0.3, "completa")}
     sal, modos, eta, plast = esperado[version]
     assert red.red.salida == sal and (red.vm is not None) == modos and red.red.eta == pytest.approx(eta)
     assert red.plasticidad == plast and red.compuerta == "alostatica_informacion" and red.periodo_critico == 4000
+    assert red.escala_rasgos == (0.0 if version == "actor_directo" else 1.0)
     r = jugar(ag, CFG, 11, 600)
     assert r["spikes_por_paso"] > 0 and red.cuenta["eventos"] > 0
     assert len(r["eventos"]) > 0
@@ -200,3 +202,25 @@ def test_rl_juega_y_aprende_algo(cls):
         m = metricas(jugar(cls(CFG, s, **kw), CFG, s, 12000), corte=0.5)
         qs.append(m["resto"]["tasa_golpe"])
     assert np.mean(qs) > 0.5               # el azar queda en 0.44
+
+
+def test_mundo_que_evoluciona():
+    """Desde evolucion_desde, un bloque de 40 llegadas con 90 % de golpes sube un nivel: la pelota se
+    acelera y la paleta se achica. Antes de ese paso la vida es idéntica a la de dificultad fija."""
+    c = replace(CFG, evolucion_desde=3000)
+    a = jugar(AgenteInterceptor(c, 0), c, 5, 3000)
+    b = jugar(AgenteInterceptor(CFG, 0), CFG, 5, 3000)
+    assert a["eventos"] == b["eventos"]
+    r = jugar(AgenteInterceptor(c, 0), c, 5, 40000, grabar_niveles=50)
+    assert r["nivel_final"] >= 5 and all(t > 3000 for t, _ in r["cambios"])
+    m = MundoPong(c, 0)
+    v, L = m.parametros_nivel(4)
+    assert v == pytest.approx(1.6) and L == pytest.approx(15 - 2.4)
+    assert m.parametros_nivel(30)[1] == c.paleta_min
+    e = r["escalones"][0]
+    assert len(e["antes"]) == 50 and len(e["despues"]) == 50 and e["despues"][0][8] == 1
+    assert e["despues"][0][9] == pytest.approx(m.parametros_nivel(1)[1])
+    assert 36 <= e["bloque"][0] <= 40 and e["bloque"][1] == 40
+    assert len(r["bloques_subida"]) == len(r["cambios"])
+    # el azar no domina ni el primer nivel
+    assert jugar(AgenteAzar(c, 1), c, 1, 20000)["nivel_final"] == 0
