@@ -140,7 +140,7 @@ class CerebroTasas(AprendizTresFactores):
                  sentidos=None, eps_pred: float = 0.05, theta: float = 0.7, delta: float = 0.05,
                  tau_lento: float = 1000.0, periodo_critico: int = 4000, proyeccion: float = 0.0,
                  salida: str = "logodds", modos: float = 0.3, sueno: dict | None = None, rala: int = 0,
-                 rala_activas: int = 16):
+                 rala_activas: int = 16, accion_reposo: int | None = 0):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -189,6 +189,14 @@ class CerebroTasas(AprendizTresFactores):
         self.hip = self.presion = self.sn = None
         self.pendientes = 0
         self._chequeo = 0
+        # dormida, el acto de reposo del mundo (0: esperar en W4); None repite el último acto
+        self.accion_reposo = accion_reposo
+        self._a_prev = 0
+        # sueño seguro (README 6.24): la alarma queda pendiente hasta un rato seguro
+        self.seguro = False
+        self.bloque = 0
+        self._alarma = False
+        self._repasos_alarma = 0
         if sueno:
             from ..dendritas.repaso import Hipocampo, PresionSueno, SuenoPorNecesidad
             su = dict(sueno)
@@ -199,10 +207,15 @@ class CerebroTasas(AprendizTresFactores):
                 self.sn = SuenoPorNecesidad(self.red.sizes[0], semilla, k=int(su.get("k", 12)),
                                             **{x: su[x] for x in ("n_sonda", "theta_on", "theta_off",
                                                                   "muestras", "max_ausentes", "n_ausente",
-                                                                  "max_repasos", "chequeo", "margen_fiel")
+                                                                  "max_repasos", "chequeo", "margen_fiel",
+                                                                  "memoria", "por_asamblea", "n_dg", "k_dg")
                                                if x in su},
                                             **kw_hip)
                 self.hip = self.sn.hip
+                # sueño seguro (README 6.24): en ratos de a lo sumo `bloque` repasos, con la energía llena
+                # y sin racha en juego
+                self.seguro = bool(su.get("seguro", False))
+                self.bloque = int(su.get("bloque", 20))
             else:
                 self.hip = Hipocampo(self.red.sizes[0], int(su.get("k", 12)), semilla, **kw_hip)
                 self.presion = PresionSueno(float(su["umbral"]), float(su["repasos_por_unidad"]))
@@ -265,6 +278,12 @@ class CerebroTasas(AprendizTresFactores):
                 self.balance += self.a_bal * ((E - self._E_prev) - self.balance)
             self._E_prev = E
         if self.pendientes > 0:
+            self._dormir_paso()
+            return
+        if self._alarma and self._rato_seguro(simbolo, valido, E):
+            # sueño seguro: un rato de sueño, sin aprender del mundo en este paso
+            self.pendientes = min(self.bloque, self.sn.vig.max_repasos - self._repasos_alarma)
+            c["suenos"] += 1
             self._dormir_paso()
             return
         if valido and self._x_prev is not None:
@@ -361,12 +380,26 @@ class CerebroTasas(AprendizTresFactores):
         if self.sn is not None and self.sn.vig.vigilia(1, cambio):
             # sueño por necesidad (README 6.23): la sonda del olvido; si hace falta, se duerme ya
             c["sondas"] += 1
-            if self.sn.vig.sondear(self.hip, self._error_sonda):
+            if not self._alarma and self.sn.vig.sondear(self.hip, self._error_sonda):
                 c["alarmas"] += 1
-                c["suenos"] += 1
                 self.sn.suenos += 1
-                self.pendientes = self.sn.vig.max_repasos
                 self._chequeo = 0
+                if self.seguro:
+                    self._alarma = True          # se duerme en el próximo rato seguro
+                    self._repasos_alarma = 0
+                else:
+                    c["suenos"] += 1
+                    self.pendientes = self.sn.vig.max_repasos
+
+    def _rato_seguro(self, simbolo: int, valido: bool, E: float | None) -> bool:
+        """Un rato seguro para dormir (README 6.24): la energía llena, ahora y la que trae el balance
+        propio (la necesidad de energía de g3 en 0, como las neuronas de orexina, que con hambre
+        mantienen la vigilia), y sin racha en juego: la última anticipación sobre una entrada válida
+        no acertó, o no hay entrada válida que seguir."""
+        if E is not None and max(self._hambre(E), self._hambre(E + self.tau * self.balance)) > 0.0:
+            return False
+        racha = valido and self._x_prev is not None and int(np.argmax(self.pred)) == int(simbolo)
+        return not racha
 
     def _error_sonda(self, X: np.ndarray, y: np.ndarray) -> np.ndarray:
         """Sonda del sueño por necesidad: error de anticipación 1 - p(y) de la corteza sobre muestras
@@ -439,7 +472,18 @@ class CerebroTasas(AprendizTresFactores):
         self.hip.repaso_error(errores)
         c["repasos"] += m
         self.pendientes -= m
-        if self.sn is not None:
+        if self.sn is not None and self.seguro:
+            # fin de un rato: rechequeo; la alarma sigue si el olvido no bajó a theta_off
+            self.sn.repasos += m
+            self._repasos_alarma += m
+            vig = self.sn.vig
+            if self.pendientes <= 0:
+                if vig.rechequear(self._error_sonda):
+                    self._alarma = False
+                elif self._repasos_alarma >= vig.max_repasos:
+                    vig.habituar()
+                    self._alarma = False
+        elif self.sn is not None:
             self.sn.repasos += m
             vig = self.sn.vig
             self._chequeo += m
@@ -512,8 +556,8 @@ class CerebroTasas(AprendizTresFactores):
         self._aplicar(self.W_a, g.eta_actor * k * self.W_a.eleg)
 
     def actuar(self, sesgo: np.ndarray, temperatura: float) -> int:
-        if self.pendientes > 0:          # dormida: espera (acción 0), sin trazas de elegibilidad
-            return 0
+        if self.pendientes > 0:          # dormida: el acto de reposo, sin trazas de elegibilidad
+            return self._a_prev if self.accion_reposo is None else int(self.accion_reposo)
         g = self.g
         logit = self.W_a.w @ self.phi + sesgo
         z = logit / max(temperatura, 1e-3)
@@ -529,6 +573,7 @@ class CerebroTasas(AprendizTresFactores):
         self.w_c.eleg[0] += self.phi
         self.W_a.eleg *= gl
         self.W_a.eleg += np.outer(oh - pi, self.phi)
+        self._a_prev = a
         return a
 
     def actividad(self) -> tuple[int, int]:

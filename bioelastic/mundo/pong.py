@@ -299,6 +299,7 @@ class AgentePong:
         self.g = g
         self.rng = np.random.default_rng(semilla)
         kw = dict(VERSIONES[version])
+        kw.setdefault("accion_reposo", 1)       # dormida, la paleta se queda (README 6.24)
         self.red = CerebroTasas(n_entrada(cfg), N_ACTOS, g, self.rng, semilla=semilla,
                                 sentidos=np.arange(n_sentidos(cfg)), **kw)
         self.homeo = Homeostasis(g)

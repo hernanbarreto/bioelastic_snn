@@ -5716,6 +5716,81 @@ con tests: `CerebroTasas(sueno={"theta_on": ...})`, `RedTasas(sueno={"theta_on":
 - Un control de realidad que falle cerrado: sin fidelidad medida, no se duerme.
 - Que el hambre suprima el sueño: en W4, dormir es no comer.
 
+### 6.24 Sueño de episodios, por necesidad y seguro: etapa 5, décima prueba
+
+**Problema.** En [6.23](#623-sueño-por-necesidad-etapa-5-novena-prueba), el sueño por necesidad gana en los tres bancos y daña en
+W4. Hay dos causas medidas:
+- el hipocampo de factores inventa conjunciones de orden 2 falsas, y repasarlas baja el acierto en
+  lo vigente, mientras que repasar entradas reales lo sube (+5.7 y +2.1 puntos por sueño);
+- dormir cuesta tiempo y energía en las vidas que duermen.
+
+Esta prueba cambia las dos cosas y mantiene el disparador: guarda episodios reales y duerme solo en
+ratos seguros. Se decide con la regla 8 de [2.5](#25-plan-de-investigación-por-etapas), su nota sobre la causa de la pérdida de vida y el
+examen único de [5.9](#59-examen-único).
+
+**Relevamiento** (metadato: 2026-12-22).
+- **Separación y completado.** El giro dentado separa patrones con un código ralo; CA3 completa un
+  recuerdo desde una parte ([Marr 1971](https://doi.org/10.1098/rstb.1971.0078); [McNaughton y Morris 1987](https://doi.org/10.1016/0166-2236(87)90092-3);
+  [Rolls 2013](https://doi.org/10.3389/fnsys.2013.00074); [Yassa y Stark 2011](https://pmc.ncbi.nlm.nih.gov/articles/PMC3183227)). El hipocampo guarda un índice que
+  reinstala el patrón ([Teyler y DiScenna 1986](https://neomed.omeka.net/items/show/7313)).
+- **Recuerdos que el mundo cambió.** Un recuerdo reactivado se modifica cuando hay error de
+  predicción ([Sevenster, Beckers y Kindt 2013](https://pubmed.ncbi.nlm.nih.gov/23413355/)).
+- **Hambre y vigilia.** Las neuronas de orexina detectan el balance de energía y, con ayuno,
+  mantienen la vigilia ([Yamanaka et al. 2003](https://doi.org/10.1016/S0896-6273(03)00331-3)).
+
+**Mecanismo** (`HipocampoEpisodico` en `bioelastic/dendritas/repaso.py`; `CerebroTasas(sueno={"memoria": "episodica", "seguro": True, ...})`;
+en la red del banco, `h3c_lo_vm_se`).
+- **Giro dentado.** Cada entrada pasa por una expansión rala fija, de 512 unidades con 16 activas
+  (la `CapaRala` de [6.20](#620-capa-rala-fija-en-el-cerebro-prueba-formal)).
+- **CA3, índice.** El código ralo es la clave de un índice:
+  - si la entrada vuelve con la misma clase, el episodio se confirma;
+  - si vuelve con otra clase, el mundo lo refutó: no se repasa más, y lo nuevo se guarda aparte.
+- **Almacén.** Hasta 50 episodios reales por asamblea, es decir, por clase y contexto: el
+  presupuesto por clase de ER. Se guarda por muestreo de reservorio, y al llenarse se descartan
+  primero los refutados. La entrada va en uint8, el tipo de ER y de A-GEM, y la memoria se cuenta en
+  bytes reales.
+- **Disparador.** El de 6.23, con las sondas sobre episodios reales. Hay dos cambios de desarrollo:
+  - no hay control de realidad, porque los episodios son reales;
+  - las sondas usan 4 muestras y hasta 8 asambleas ausentes, la mitad del costo.
+- **Sueño seguro**, solo en el cerebro del mundo. Con una alarma, la red duerme en ratos de a lo sumo
+  20 repasos, 2 pasos, y solo cuando el rato es seguro:
+  - la necesidad de energía de g3 está en 0, ahora y con la que trae el balance: la energía llena;
+  - no hay racha en juego: la última anticipación sobre una entrada válida no acertó, o no hay entrada
+    válida que seguir.
+
+  Al final de cada rato se rechequea. La alarma sigue hasta que el olvido baja a θ_on / 2 o hasta
+  2 000 repasos.
+- **Acto de reposo.** Dormida, la red hace el acto neutro del mundo: espera en W4, se queda en Pong y
+  queda quieta en Breakout y MountainCar. En CartPole, que no tiene acto neutro, repite el último.
+
+**Desarrollo** (descriptivo: semilla piloto 130 de `smnist_mir` y 100 a 103 de W4). En el dividido,
+el hipocampo de episodios da 0.801 de acierto final con θ_on 0.02, contra 0.809 del de factores en
+la misma semilla, con 473 200 bytes. En W4 duerme del 0 al 0.5 % de los pasos, con anticipación de
+0.941 a 0.957, contra 0.921 a 0.960 del default en las mismas semillas.
+
+**Preinscripción** (metadato: 2026-12-22). Criterios en `results/externo/criterios_etapa5_se.json` y
+`results/mundo/criterios_necesidad_se.json`, fijados antes de calibrar y de medir; tests en
+`tests/test_sueno_necesidad.py`.
+- **Calibración:** θ_on en {0.02, 0.05, 0.1}, en `smnist_mir`, semillas piloto 130 a 139, con la regla
+  de 6.23.
+- **Bancos:** `h3c_lo_vm_se` contra `h3c_lo_vm`, en semillas nuevas: 50 a 69 en el dividido y 40 a 49
+  en los permutados. Se usa la regla simétrica de 6.23. Hay victoria si gana en un banco al menos y
+  no pierde en ninguno.
+- **W4:** `se` contra `vm`, en 272 semillas nuevas, de la 3058 a la 3329.
+  - Vida: IC de se − 0.9 vm > 0 y McNemar no significativo a favor de vm.
+  - Anticipación: IC de se − vm > −0.03.
+  - Si falla la vida y no la anticipación, se lee la causa con el libro de energía, por la nota de
+    la regla 8.
+- **Examen único:** la configuración en `experiments/examen_sueno_episodios.json`; se informa su juicio.
+- **Decisión:** pasa al default con tres condiciones:
+  - la victoria en los bancos;
+  - la no inferioridad en W4, en vida y en anticipación;
+  - un examen sin ningún mundo que empeore.
+
+  Los bancos formales cuentan como mundos para la exigencia de mejorar dos o más. Si falla solo la
+  vida y no la anticipación, queda como candidata con deuda de energía. En cualquier otro caso, queda
+  como candidata con tests (regla 6).
+
 ## 7. Registro de resultados negativos
 
 Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de la medición; las
