@@ -114,6 +114,23 @@ Fragmentos cortos en GIF; cada uno enlaza al video completo. Las galerías compl
 | [![Pong: red actual, versión anterior y azar](results/galeria/pong_comparacion.gif)](results/pong/videos/medicion/comparacion_default_h3c_azar_s0.mp4)<br>Pong: red actual, versión anterior y paleta al azar en la misma vida | [![Breakout: red actual, versión anterior y AC(λ)](results/galeria/breakout_comparacion.gif)](results/juegos/breakout/videos/breakout_comparacion_s0.mp4)<br>Breakout de MinAtar: red actual, versión anterior y AC(λ) |
 | [![MountainCar: comparación](results/galeria/montana_comparacion.gif)](results/juegos/montana/videos/montana_comparacion_s0.mp4)<br>MountainCar con premio escaso: comparación | [![CartPole: comparación](results/galeria/carro_comparacion.gif)](results/juegos/carro/videos/carro_comparacion_s0.mp4)<br>CartPole: comparación |
 
+### Nivel de evidencia de cada mecanismo
+
+| Mecanismo | Evidencia | Estado | Secciones |
+|---|---|---|---|
+| Piramidal de dos compartimentos con H3c y retroalimentación fija | Prueba formal | Default | 6.1 |
+| Sustrato en tasas | Prueba formal | Default | 4.1 |
+| Salida en log-odds | Prueba formal, W4 con 272 semillas | Default | 6.12 |
+| Velocidad propia por modo, local | Prueba formal, W4 con 272 semillas | Default | 6.14 |
+| Período crítico y compuerta g3 por necesidad | Prueba formal, etapa 4 | Default | 6.2, 6.17 |
+| Sueño con repaso generativo | Prueba formal: gana en los bancos, falla en W4 | Candidato | 6.13, 6.18 |
+| Proyección ortogonal hebbiana | Prueba formal en los bancos | Candidato | 6.8, 6.16 |
+| Capa rala fija | Prueba formal: no entra | Candidato | 6.20 |
+| Trazas de Laplace, ramas dendríticas, unión por fases | Prueba de concepto | Exploratorio | 8.5 |
+| Multiplexación por fase | Hipótesis: necesita sustrato en spikes | Objetivo | 8.5 |
+| Repaso despierto, tercer factor en las ocultas, regulación del actor, curiosidad, memoria temporal, hipocampo de episodios | Pruebas preinscritas en curso | En prueba | Lo que sigue |
+| Herencia entre generaciones | Diseño | Posterior | Lo que sigue |
+
 ### Estado del plan
 
 Una etapa empieza solo cuando la anterior cumple su criterio de salida, preinscrito antes de medir
@@ -219,6 +236,29 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    generativo ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)) deja el olvido casi en cero en el permutado de A-GEM (BWT −0.8
    puntos). Lo que queda es la velocidad en una pasada: justo después de cada tarea, 81.6 % contra
    96.3 % de SGD.
+12. **Deudas abiertas del default con la velocidad por modo** (revisión externa del 2026-12-22):
+   - aislar si la caída en MountainCar, la bimodalidad de Breakout y la lentitud de CartPole vienen
+     de la velocidad por modo o de la tasa 0.3. Un piloto con la misma tasa dio 1 de 10 vidas en la
+     cima con modos y 4 de 10 sin modos, sin significancia;
+   - repetir el criterio 3 de la etapa 4 en W4 con la velocidad por modo;
+   - revisar por qué en Breakout el seguidor sin aprendizaje, con 8.34, supera al interceptor, con
+     7.13, y verificar que DQN y AC(λ) no colapsen en CartPole, donde quedan debajo del default;
+   - en la memoria del sueño, comparar bytes reales con el mismo tipo de dato;
+   - si se retoma la capa rala en lugar de la primera oculta: centrada y con conectividad rala real,
+     de 4 a 7 entradas por neurona como en Litwin-Kumar y otros 2017;
+   - si se implementa el proyector suave tipo OWM: con una actualización incremental local, por
+     ejemplo Sherman-Morrison, y no con una inversión exacta, que viola el filtro de
+     [2.2](#22-filtro-de-diseño).
+13. **Saturación de las ocultas** (revisión externa del 2026-12-22). La segunda oculta tiene la mayor
+   fracción de unidades saturadas, casi todas congeladas ([8.1](#81-trabajo-en-curso)). Con vidas más largas y
+   mundos más complejos puede volverse un techo de capacidad. Hay que medirla en las vidas largas de
+   la maestría y en el examen, y atacarla si crece.
+14. **Control de capacidad.** Toda pieza nueva se compara también contra el default con más unidades,
+   con el mismo gasto de energía o de parámetros. Así queda probado que aporta algo que no se obtiene
+   solo agrandando la red.
+
+El orden de trabajo vigente: primero las correcciones generales de la red (puntos 1, 2 y 6, medidas
+con el examen único), después la herencia entre generaciones (punto 3).
 
 Todo lo que figura abajo está medido con los scripts de `experiments/`, y los archivos de cada
 corrida están en `results/`. El documento separa lo **medido** de lo que sigue siendo
@@ -383,6 +423,31 @@ sustituto de tasas no se trasladó a spikes ([6.1.5](#615-etapa-3-crédito-entre
    de dominio, como la salida en log-odds ([6.12](#612-error-de-salida-en-el-dominio-log-odds-prueba-formal))
    y la proyección ortogonal ([6.8](#68-proyección-ortogonal-hebbiana-etapa-5-segunda-prueba)), se
    registran como tales en [8.5](#85-líneas-exploratorias-cambios-de-dominio).
+8. **Una mejora entra si gana donde se puede medir y no daña donde no se puede** (metadato:
+   2026-12-22). Una pieza pasa al default si gana en una prueba válida, sean los bancos externos, un
+   juego u otro mundo, y no empeora la vida ni la anticipación en el mundo de evaluación W4, por no
+   inferioridad con un margen fijado antes de medir. El mundo ya no tiene que demostrar una ganancia
+   que no puede medir: solo tiene que demostrar que la pieza no daña. Origen: el sueño con repaso
+   ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba), [6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba))
+   ganaba en los bancos y solo costaba en W4, porque en W4 el default no olvida; con la regla
+   anterior no podía entrar nunca. Desde el examen único ([5.9](#59-examen-único)),
+   una pieza que mejora un solo mundo se considera inducida y no entra: tiene que mejorar dos o más
+   sin empeorar ninguno.
+
+   **Causa de la pérdida de vida** (metadato: 2026-12-22). Cuando una pieza acorta la vida en W4, se
+   separa la causa con el libro de energía ([6.15](#615-auditoría-del-balance-de-energía)) y con la
+   anticipación, en línea con el orden de prioridad: primero aprender mejor, después más rápido y
+   después gastar menos energía.
+   - **Vive menos porque aprende peor:** baja la anticipación o el acierto en algún mundo. La pieza
+     no entra.
+   - **Aprende mejor y vive menos solo por el costo de energía:** el libro atribuye las muertes a la
+     energía, y la anticipación y el acierto no empeoran en ningún mundo. La pieza no se descarta:
+     queda como candidata con deuda de energía, y la tarea siguiente es bajar ese costo.
+
+   Los dos rechazos previos por vida se sostienen con esta lectura. El sueño por necesidad, novena prueba de la etapa 5,
+   vive menos porque aprende conjunciones falsas: la anticipación baja 0.065. La capa rala
+   ([6.20](#620-capa-rala-fija-en-el-cerebro-prueba-formal)) muere por energía en W4, pero aprende
+   entre 11 y 15 puntos peor en los bancos.
 
 **Reorientación: necesidad, plasticidad y supervivencia** (metadato: 2026-12-19). La etapa 3
 enseñó cada capa con la etiqueta de la respuesta correcta transportada por reglas locales, el
@@ -772,9 +837,11 @@ que conoce la estructura del mundo: es el techo descriptivo y reproduce las fase
 
 ```mermaid
 flowchart LR
-    M["Mundo digital W2<br/>fuentes con reglas de orden 2 que cambian<br/>cobra cada spike esperado y cada sinapsis cambiada"]
+    M["Mundo digital: W2, W4 o un juego<br/>cobra cada spike esperado y cada sinapsis cambiada"]
     subgraph C["CerebroTasas: piramidales de dos compartimentos en tasas"]
         H1["Oculta 1 (32)"] --> H2["Oculta 2 (32)"] --> S["Salida (4)<br/>anticipa el próximo símbolo"]
+        V["Circuito lateral: velocidad propia por modo<br/>(Sanger local, 0.3)"] -. "frena los modos fuertes" .-> H1
+        V -. "ídem" .-> H2
         S -. "error t − e (log-odds), feedback fijo al azar" .-> H2
         H2 -. "ídem" .-> H1
     end
@@ -4666,6 +4733,11 @@ criterio y después spikes):
 | Seguidor (exacto) | 18.9 | 19 | 100 % | 4 486 | — |
 | Interceptor (exacto) | 30.0 | 30 | 100 % | 1 965 | — |
 
+Los niveles de esta tabla son a los 100 000 pasos de mundo que evoluciona (pasos 50 000 a 150 000).
+En la prueba de maestría ([6.19.1](#6191-prueba-de-maestría)) las vidas duran hasta 2 millones de
+pasos, y con ese tiempo el seguidor exacto llega al nivel 22 a 24: las dos cifras no se contradicen,
+miden duraciones distintas.
+
 - **P5, contra el RL y el reservorio: el default gana en el nivel final.** Contra el reservorio:
   +1.4 niveles (IC [0.5, 2.3]); contra A2C: +1.5 (IC [0.7, 2.3]); contra PPO: +3.5 (IC [2.7, 4.3]);
   contra DQN: +10.4 (IC [9.3, 11.4]). El DQN casi no se readapta: con la exploración en 1 % y la
@@ -5585,8 +5657,36 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 - Con 2 CPU se prueba el principio a escala chica. Aun pagando solo por spike, un cerebro humano
   en tiempo real necesita entre 10⁷ y 10⁹ veces más eventos por segundo que esta máquina.
 - Las firmas de acceso consciente se pueden medir; la experiencia subjetiva, no.
-- El cerebro vigente se midió en un solo mundo, W2, con ocultas de 32 y 32: su comportamiento en
-  otros mundos y a otras escalas no está medido.
+- El cerebro vigente se midió en W2, W4, tres bancos externos y cuatro juegos (Pong, Breakout de
+  MinAtar, MountainCar y CartPole), siempre con ocultas chicas, de 32 a 128 unidades. Su
+  comportamiento a escalas mayores no está medido.
+- La velocidad por modo ([6.14](#614-velocidad-propia-por-modo-local-prueba-formal)) compara cada modo con la
+  potencia media de la entrada de la capa, una estadística de población, y resuelve la inhibición
+  lateral ordenada en forma cerrada: es un análogo funcional del circuito, no una regla estrictamente
+  por neurona. En los bancos externos el ahorro de spikes de inferencia no descuenta el costo del
+  circuito lateral; en W4 sí se cobra.
+- El examen único ([5.9](#59-examen-único)) usa pocas semillas por mundo, 5, y 2
+  en dos bancos. Con la regla simétrica de 5.2, McNemar exacto no puede marcar con n = 2 (p mínimo
+  0.25) y con n = 5 solo marca 5 de 5 (p = 0.031). Es un filtro de regresiones groseras: «sin
+  efecto» quiere decir «no detectado», no equivalencia, y «inducida» puede ser falta de potencia en
+  los otros mundos. Las decisiones de default salen de pruebas preinscritas con más semillas.
+- **Localidad del crédito.** No hay retropropagación global, pero el error de la salida llega a las
+  ocultas por matrices de retroalimentación fijas al azar: es transporte de crédito sin gradiente,
+  no ausencia de una señal de error que nace en el sistema completo. Con pb = 0.5, la regla H3c en
+  las ocultas opera como alineación por retroalimentación en régimen casi lineal.
+- **Etiquetas.** En los bancos externos de clasificación hay enseñanza supervisada con etiquetas. El
+  aprendizaje sin etiquetas se demuestra en los mundos digitales, donde la red anticipa su propia
+  experiencia, y en los juegos, donde aprende de las consecuencias.
+- **La energía es un modelo de costo.** Se cobran spikes esperados y sinapsis modificadas, lo que
+  sirve para comparar arquitecturas dentro del mismo modelo. No es consumo eléctrico medido en
+  hardware.
+- **Escala.** Las cifras de millones de neuronas que aparecen en otras secciones son extrapolaciones
+  o estructuras que no ejecutan la tarea cognitiva completa. El cerebro que actúa tiene dos ocultas
+  de 32.
+- **Codificación de los juegos.** Pong, Breakout, MountainCar y CartPole usan codificadores fijos con
+  entradas vectoriales, no percepción desde píxeles.
+- **Sin reproducción externa.** El repositorio es reproducible en principio, con goldens y
+  automatización, pero ningún laboratorio ajeno lo reprodujo todavía.
 
 ### 8.3 Fallas medidas de la línea de base
 
@@ -6469,7 +6569,7 @@ th = Thinker(n_symbols=20, memory=True, registers=2)
 th.observe((3, 7)); out = th.answer((3,)); th.feedback(target=7)
 ```
 
-**Tests.** `python -m pytest -q` corre `tests/`: 548 tests verdes en main al 2026-12-21. Incluye
+**Tests.** `python -m pytest -q` corre `tests/`: 615 tests verdes en main al 2026-12-22. Incluye
 tests de regresión bit a bit con golden en `tests/golden/`. El núcleo Rust y el banco de lenguajes
 tienen sus propios tests en `nucleo/` y `bench/lenguaje/`.
 
