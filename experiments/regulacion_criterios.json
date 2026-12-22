@@ -22,15 +22,13 @@
  "calibracion": {
   "semillas": [
    100,
-   106
+   104
   ],
-  "pasos": 200000,
+  "pasos": 150000,
   "mundo": "Pong de 6.19 con dificultad fija (nivel 0), la vida entera",
   "a": {
    "umbral": [
-    4,
-    9,
-    25
+    9
    ],
    "n0": [
     300,
@@ -38,7 +36,7 @@
     3000
    ],
    "empate": 0.003,
-   "borde": "si el elegido queda en un borde, un paso más hacia afuera en esa dimensión (umbral /2.5 o x2.5, n0 /3 o x3), hasta dos por lado, en las mismas semillas, antes de elegir"
+   "borde": "si el elegido queda en un borde, un paso más hacia afuera (n0 /3 o x3), hasta dos por lado, en las mismas semillas, antes de elegir"
   },
   "b": {
    "tendencia": [
@@ -49,8 +47,8 @@
    "empate": 0.003,
    "borde": "si el elegido queda en un borde, un paso más hacia afuera (tendencia /3 o x3), hasta dos por lado"
   },
-  "regla": "mayor AUC en la vida piloto: la media de la tasa de golpe por ventana de 2 500 pasos en los 200 000 pasos (la regla de la elección del RL de 6.19 y de la velocidad); empate dentro de 0.003: menos spikes por paso. El default corre en las mismas semillas como referencia, sin decidir",
-  "chequeo_w4": "results/mundo/criterios_necesidad_rg.json, campo piloto: rga, rgb y rgab con los elegidos en W4, semillas piloto 100 a 119, contra vm. Si la vida media piloto de una pieza es menor que 0.9 veces la de vm o su anticipación media es menor que la de vm menos 0.03, se prueba el siguiente de la calibración de esa pieza, hasta 3; si ninguno pasa, se mide el primero",
+  "regla": "mayor AUC en la vida piloto: la media de la tasa de golpe por ventana de 2 500 pasos en los primeros 150 000 pasos (la regla de la elección del RL de 6.19 y de la velocidad); empate dentro de 0.003: menos spikes por paso. El default corre en las mismas semillas como referencia, sin decidir",
+  "chequeo_w4": "results/mundo/criterios_necesidad_rg.json, campo piloto: rga y rgb con los elegidos en W4, semillas piloto 100 a 119, contra vm (rgab solo si se mide). Si la vida media piloto de una pieza es menor que 0.9 veces la de vm o su anticipación media es menor que la de vm menos 0.03, se prueba el siguiente de la calibración de esa pieza, hasta 3; si ninguno pasa, se mide el primero",
   "una_sola_red": "los parámetros elegidos son los de todos los mundos: no se recalibran por mundo"
  },
  "fijados": null,
@@ -77,11 +75,11 @@
  "pong": {
   "semillas_medicion": [
    2000,
-   2060
+   2050
   ],
   "semillas_evolucion": [
    2000,
-   2030
+   2025
   ],
   "semillas_video": [
    2000
@@ -96,7 +94,7 @@
   "pruebas": {
    "pong_sesion": "pasos 0 a 10 000, la sesión comparable con DishBrain (6.19): largo medio (golpes por peloteo) de los pasos 2 500 a 10 000; binario de McNemar: tasa de golpe de esa ventana > 0.5333 (percentil 95 del azar)",
    "pong_vida": "50 000 pasos con dificultad fija, regla de prioridad de 6.19: (1) tasa de golpe de los pasos 40 000 a 50 000, binario = llega al criterio (0.9 en una ventana de 2 500); (2) pasos hasta el criterio; (3) spikes por paso",
-   "pong_evolucion": "mundo que evoluciona en la misma vida (pasos 50 000 a 150 000, semillas 2000 a 2029), regla de prioridad de 6.19: (1) nivel final, binario = nivel 10; (2) pasos medios por nivel dominado; (3) spikes por paso"
+   "pong_evolucion": "mundo que evoluciona en la misma vida (pasos 50 000 a 150 000, semillas 2000 a 2024), regla de prioridad de 6.19: (1) nivel final, binario = nivel 10; (2) pasos medios por nivel dominado; (3) spikes por paso"
   }
  },
  "maestria": {
@@ -108,16 +106,16 @@
    2100
   ],
   "racha_ideal": 1000,
-  "tope": 500000,
+  "tope": 400000,
   "cuadros_video": 900,
-  "prueba": "maestría corta: juego fijo (nivel 0) hasta la racha ideal de 6.19.1 (1 000 llegadas seguidas sin errar) o hasta 500 000 pasos. Regla de prioridad: (1) racha máxima (con tope 1 000), binario = llega a la racha ideal; (2) pasos hasta la racha ideal (500 000 si no llega); (3) spikes por paso. Potencia baja con 10 semillas: McNemar solo marca 5 contra 0 o más",
+  "prueba": "maestría corta: juego fijo (nivel 0) hasta la racha ideal de 6.19.1 (1 000 llegadas seguidas sin errar) o hasta 400 000 pasos. Regla de prioridad: (1) racha máxima (con tope 1 000), binario = llega a la racha ideal; (2) pasos hasta la racha ideal (400 000 si no llega); (3) spikes por paso. Potencia baja con 10 semillas: McNemar solo marca 5 contra 0 o más",
   "nota": "el mundo que evoluciona de la maestría larga no se repite: el nivel en un mundo que evoluciona lo mide pong_evolucion"
  },
  "juegos": {
   "breakout": {
    "semillas": [
     2000,
-    2030
+    2024
    ],
    "pasos_vida": 200000,
    "pasos_video": 300,
@@ -128,7 +126,7 @@
   "montana": {
    "semillas": [
     2000,
-    2020
+    2016
    ],
    "pasos_vida": 100000
   },
@@ -141,14 +139,13 @@
   },
   "prueba": "las de experiments/bateria_criterios.json, sin cambios: (1) final = media del retorno de los últimos 100 episodios, binario = llega al umbral (Breakout 3.0, MountainCar -160, CartPole 110: el punto de equilibrio de la energía); (2) pasos hasta el umbral; (3) spikes por paso"
  },
- "w4": "results/mundo/criterios_necesidad_rg.json (regla 8 de 2.5), semillas 3330 a 3465",
+ "w4": "results/mundo/criterios_necesidad_rg.json (regla 8 de 2.5), semillas 3330 a 3429",
  "condiciones_medicion": [
   "default",
   "rga",
-  "rgb",
-  "rgab"
+  "rgb"
  ],
- "semillas_nota": "todas nuevas y registradas: Pong 2000 a 2059 y maestría 2100 a 2109 (6.19 usó 0 a 99, la maestría 500 a 514 y la velocidad 1000 a 1099); juegos 2000 a 2029 (la batería usó 0 a 39 y la velocidad 1000 a 1029); W4 3330 a 3465 (la velocidad usa desde la 3058). El default se corre de nuevo en las mismas semillas",
+ "semillas_nota": "todas nuevas y registradas: Pong 2000 a 2049 (el mundo que evoluciona, 2000 a 2024) y maestría 2100 a 2109 (6.19 usó 0 a 99, la maestría 500 a 514 y la velocidad 1000 a 1099); Breakout 2000 a 2023, MountainCar 2000 a 2015 y CartPole 2000 a 2009 (la batería usó 0 a 39 y la velocidad 1000 a 1029); W4 3330 a 3429 (la velocidad usa de la 3058 a la 3193). El default se corre de nuevo en las mismas semillas",
  "regla": "comparación simétrica pareada por semilla (README 5.2), la de Pong y de la batería: diferencia media candidato - default con IC 95 % (t pareada) y McNemar exacto unilateral sobre el binario. Gana: IC > 0 y McNemar no significativo a favor del default; pierde: IC < 0 y McNemar no significativo a favor del candidato; si no, empata. Regla de prioridad: cada nivel decide solo si el anterior empata",
  "decision": {
   "pruebas_validas": [
@@ -162,12 +159,20 @@
   ],
   "gana_en_una_prueba_valida": "gana en al menos una de las siete pruebas de juego y no pierde en ninguna. Una pieza que mejora un solo juego y empeora otro no es general",
   "entra_al_default": "gana en una prueba válida y cumple la regla 8 en W4 (results/mundo/criterios_necesidad_rg.json). Si no: candidata fuera del default con tests (regla 6) y registro en la sección 7",
-  "combinacion": "si entra más de una: entra rgab si entra y no pierde contra rga ni contra rgb en pong_vida, pong_evolucion, maestria y breakout (comparación directa, regla de prioridad). Si no, entra la pieza sola que gane la comparación directa rga contra rgb en pong_vida, después en pong_evolucion, después en breakout; con empate en las tres, la de menos spikes por paso en pong_vida"
+  "combinacion": "rgab se mide (en las siete pruebas de juego y en W4, con las mismas semillas) solo si rga y rgb ganan cada una en una prueba válida. Si se mide y entran más de una: entra rgab si entra y no pierde contra rga ni contra rgb en pong_vida, pong_evolucion, maestria y breakout (comparación directa, regla de prioridad). Si no, entra la pieza sola que gane la comparación directa rga contra rgb en pong_vida, después en pong_evolucion, después en breakout; con empate en las tres, la de menos spikes por paso en pong_vida"
  },
  "abandono": "si una pieza no gana en ninguna prueba válida, o pierde en alguna, no entra; queda como candidata fuera del default con tests (regla 6) y en el registro de resultados negativos",
  "linea_base": "el default vigente en las mismas semillas (línea base local con los mismos datos); en Breakout, las cifras publicadas de MinAtar (Young y Tian 2019) como contexto, sin veredicto",
  "videos": "si una pieza entra o gana en Pong o en Breakout, un video comparativo con el default en la semilla de medición 2000 (Pong y Breakout) y en la 2100 (maestría), desde los registros, con el renderizador existente (pong_video.py, juegos_video.py) y el rótulo completo",
  "presupuesto": "25 h de CPU; un proceso, nice 19 y OMP_NUM_THREADS=1",
  "codigo": "experiments/exp_regulacion.py (piloto, elegir, pong, maestria, juego, analizar); W4: experiments/exp_necesidad.py con NECESIDAD=rg",
- "desvios": []
+ "desvios": [
+  {
+   "fecha": "2026-12-22",
+   "cuando": "antes de ver ningún resultado de calibración de una pieza: solo terminó la vida piloto del default en la semilla 100 (200 000 pasos)",
+   "que": "calibración en 4 semillas piloto (100 a 103) con vidas de 150 000 pasos en lugar de 6 con 200 000; la grilla de A queda con umbral 9 y n0 300, 1 000 y 3 000; semillas de medición: Pong 50 (el mundo que evoluciona, 25), Breakout 24, MountainCar 16, W4 100, maestría con tope de 400 000 pasos; rgab se mide solo si rga y rgb ganan cada una en una prueba válida",
+   "causa": "la CPU está compartida por siete procesos de nice 19 en dos núcleos: cada uno recibe un 30 % de un núcleo, y una vida piloto de 116 s de CPU tardó 10 minutos. Con el plan original, unas 17 h de CPU serían unas 56 h de reloj. El umbral de A se fija en 9 porque en la prueba de humo (semilla piloto 100, 30 000 pasos) las sorpresas por paso con umbral 9 y 25 coinciden (0.0155, 0.0139 y 0.0130 por tramo de 10 000 pasos): la cola del error de TD es pesada y esa dimensión no discrimina",
+   "la_vida_ya_corrida": "default s100 (200 000 pasos) se usa como referencia con la AUC de sus primeros 150 000 pasos"
+  }
+ ]
 }

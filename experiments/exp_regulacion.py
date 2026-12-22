@@ -244,7 +244,8 @@ def elegir() -> dict:
             R = _cargar(d, c, sem)
             if len(R) < len(sem):
                 continue
-            tabla.append({"cond": c, "auc": float(np.mean([r["auc"] for r in R.values()])),
+            n = K["pasos"] // EP.VENTANA_SERIE
+            tabla.append({"cond": c, "auc": float(np.mean([np.nanmean(r["tasas"][:n]) for r in R.values()])),
                           "final": float(np.mean([r["vida"]["resto"]["tasa_golpe"] for r in R.values()])),
                           "spikes": float(np.mean([r["spikes_fija"] for r in R.values()]))})
         if not tabla:
@@ -256,7 +257,8 @@ def elegir() -> dict:
         out["pieza"][pieza] = {"tabla": orden, "elegido": elegido["cond"], "kw": version(elegido["cond"])}
     R = _cargar(d, "default", sem)
     if len(R) == len(sem):
-        out["default"] = {"auc": float(np.mean([r["auc"] for r in R.values()])),
+        n = K["pasos"] // EP.VENTANA_SERIE
+        out["default"] = {"auc": float(np.mean([np.nanmean(r["tasas"][:n]) for r in R.values()])),
                           "final": float(np.mean([r["vida"]["resto"]["tasa_golpe"] for r in R.values()]))}
     _guardar(SALIDA / "calibracion.json", out)
     print(json.dumps({k: (v if k != "pieza" else {p: {"elegido": x["elegido"], "primeros": x["tabla"][:4]}
