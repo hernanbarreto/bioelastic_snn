@@ -72,10 +72,80 @@ def _guardar(f: pathlib.Path, d: dict) -> None:
     os.replace(tmp, f)
 
 
+# ------------------------------------------------------------------ sonda de las ocultas (descriptiva)
+class Sonda:
+    """Envuelve el paso de un agente con cerebro y guarda, en los últimos `ultimos` pasos de la vida, la
+    actividad de las ocultas, la entrada sensorial y lo que haría falta representar para actuar (Pong:
+    la altura de llegada de la pelota relativa a la paleta; Breakout: la columna de llegada relativa a la
+    paleta). No cambia la vida: solo lee. Pedido de la coordinación: verificar si la red empezó a
+    representar lo que necesita, sin decirle qué mirar."""
+
+    def __init__(self, ag, pasos: int, ultimos: int, objetivo):
+        self.ag, self.t, self.desde, self.obj = ag, 0, pasos - ultimos, objetivo
+        self.H, self.X, self.Y = [], [], []
+        self._paso = ag.paso
+        ag.paso = self.paso
+
+    def paso(self, o):
+        a = self._paso(o)
+        if self.t >= self.desde:
+            y = self.obj(o)
+            if y is not None and getattr(self.ag.red, "_x_prev", None) is not None:
+                self.H.append(np.array(self.ag.red.h, np.float64))
+                self.X.append(np.array(self.ag.red._x_prev, np.float64))
+                self.Y.append(float(y))
+        self.t += 1
+        return a
+
+    def resumen(self) -> dict | None:
+        """R² de una regresión lineal con cresta ajustada en la primera mitad y evaluada en la segunda,
+        desde las ocultas, desde la entrada y desde las dos."""
+        n = len(self.Y)
+        if n < 200:
+            return None
+        Y = np.array(self.Y)
+        m = n // 2
+
+        def r2(Z):
+            Z = np.concatenate([Z, np.ones((n, 1))], 1)
+            A, b = Z[:m], Y[:m]
+            w = np.linalg.solve(A.T @ A + 1e-3 * m * np.eye(Z.shape[1]), A.T @ b)
+            e = Y[m:] - Z[m:] @ w
+            return float(1.0 - (e @ e) / max(((Y[m:] - Y[m:].mean()) ** 2).sum(), 1e-12))
+
+        H, X = np.array(self.H), np.array(self.X)
+        return {"n": n, "r2_ocultas": r2(H), "r2_entrada": r2(X), "r2_ambas": r2(np.concatenate([H, X], 1))}
+
+
+def _objetivo_pong(cfg):
+    from bioelastic.mundo.pong import llegada
+    return lambda o: (llegada(o, cfg) - o.py) / cfg.alto if o.bola else None
+
+
+def _objetivo_breakout(o):
+    return None if o.nuevo else float(BK.llegada(o) - o.pos)
+
+
 # ------------------------------------------------------------------ vidas
-def vida_pong(cond: str, s: int, pasos: int, grabar: bool = False) -> dict:
+def vida_pong(cond: str, s: int, pasos: int, grabar: bool = False, sonda: int = 0) -> dict:
     registrar(cond)
-    r = XP.una_vida(cond, s, pasos, 10000, grabar, desde=0, fija=pasos)
+    fab = XP.fabrica
+    sondas = []
+
+    def fabrica(c, cfg, semilla, rl=None):
+        ag = fab(c, cfg, semilla, rl)
+        if sonda and hasattr(ag, "red"):
+            sondas.append(Sonda(ag, pasos, sonda, _objetivo_pong(cfg)))
+        return ag
+
+    XP.fabrica = fabrica
+    try:
+        r = XP.una_vida(cond, s, pasos, 10000, grabar, desde=0, fija=pasos)
+    finally:
+        XP.fabrica = fab
+    if sondas:
+        r["sonda"] = sondas[0].resumen()
+        r["cuenta"] = {k: float(v) for k, v in sondas[0].ag.red.cuenta.items()}
     return r
 
 
@@ -84,6 +154,7 @@ def vida_breakout(cond: str, s: int, pasos: int, grabar: int = 0) -> dict:
     t0 = time.time()
     m = BK.MundoBreakout(BK.ConfigBreakout(), s)
     ag = AgenteCerebro(BK.Interfaz, s, cond)
+    sonda = Sonda(ag, pasos, criterios()["breakout"].get("sonda_pasos", 0) or 1, _objetivo_breakout)
     W = grabar
     ven = [(0, W), (pasos // 4, pasos // 4 + W), (pasos // 2, pasos // 2 + W), (pasos - W, pasos)] if W else None
     r = vivir(ag, m, pasos, serie=5000, grabar=ven)
@@ -93,7 +164,7 @@ def vida_breakout(cond: str, s: int, pasos: int, grabar: int = 0) -> dict:
                                          "term": [int(bool(e[4])) for e in E]},
            "spikes_por_paso": r["spikes_por_paso"], "sinapsis_por_paso": r["sinapsis_por_paso"],
            "E_final": r["E_final"], "t_sin_energia": r["t_sin_energia"], "serie": r["serie"],
-           "cuenta": {k: float(v) for k, v in ag.red.cuenta.items()}}
+           "cuenta": {k: float(v) for k, v in ag.red.cuenta.items()}, "sonda": sonda.resumen()}
     if W:
         out["grabacion"] = r["grabacion"]
     return out
@@ -130,7 +201,7 @@ def correr(juego: str, conds: list[str], semillas: list[int], d: pathlib.Path, p
             if f.exists():
                 continue
             if juego == "pong":
-                res = vida_pong(cond, s, pasos, s in grabar)
+                res = vida_pong(cond, s, pasos, s in grabar, crit["pong"].get("sonda_pasos", 0))
                 msg = (f"sesion {res['sesion']['primera']['largo_medio']:.2f}->{res['sesion']['resto']['largo_medio']:.2f}"
                        f" final {res['vida']['resto']['tasa_golpe']:.3f}")
             else:
@@ -239,6 +310,13 @@ def _prioridad(A, B, niveles) -> dict:
     return {"niveles": out, "veredicto": "empata", "decide": None}
 
 
+def _sonda(V) -> dict | None:
+    S = [r["sonda"] for r in V if r.get("sonda")]
+    if not S:
+        return None
+    return {k: XP.ic_media([x[k] for x in S]) for k in ("r2_ocultas", "r2_entrada", "r2_ambas")}
+
+
 def analizar() -> dict:
     crit = criterios()
     P, Bk = crit["pong"], crit["breakout"]
@@ -267,7 +345,9 @@ def analizar() -> dict:
                 "tasa_final": XP.ic_media([r["vida"]["resto"]["tasa_golpe"] for r in V]),
                 "llega_al_criterio": float(np.mean([XP.llega(r, u) for r in V])),
                 "pasos_hasta_criterio": XP.ic_media([XP.pasos_hasta_criterio(r, u) for r in V]),
-                "spikes_por_paso": XP.ic_media([r["spikes_fija"] for r in V])}
+                "spikes_por_paso": XP.ic_media([r["spikes_fija"] for r in V]),
+                "sonda": _sonda(V),
+                "repasadas_por_paso": float(np.mean([r.get("cuenta", {}).get("repasadas", 0) / r["pasos"] for r in V]))}
 
     def desc_bk(M, R):
         if not M:
@@ -279,6 +359,7 @@ def analizar() -> dict:
              "despegan": int(sum(m["despega"] for m in V)),
              "en_cortes": {k: XP.ic_media([m["en_cortes"][k] for m in V]) for k in V[0]["en_cortes"]},
              "spikes_por_paso": XP.ic_media([m["spikes_por_paso"] for m in V])}
+        d["sonda"] = _sonda(list(R.values()))
         cu = [r.get("cuenta", {}) for r in R.values()]
         d["repasadas_por_paso"] = float(np.mean([c.get("repasadas", 0) / 2e5 for c in cu]))
         return d

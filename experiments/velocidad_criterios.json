@@ -69,7 +69,8 @@
    "sesion": "pasos 0 a 10 000, la sesión comparable con DishBrain (6.19): largo medio (golpes por peloteo) de los minutos 6 a 20 (pasos 2 500 a 10 000), con la regla simétrica; binario de McNemar: tasa de golpe de esa ventana > 0.533 (percentil 95 del azar)",
    "vida": "50 000 pasos con dificultad fija, regla de prioridad de 6.19: (1) tasa de golpe de los pasos 40 000 a 50 000, binario = llega al criterio (0.9 en una ventana de 2 500); (2) pasos hasta el criterio; (3) spikes por paso"
   },
-  "dqn": "descriptivo: el DQN de 6.19 con sus hiperparámetros, en las mismas semillas nuevas, para la distancia con el RL"
+  "dqn": "descriptivo: el DQN de 6.19 con sus hiperparámetros, en las mismas semillas nuevas, para la distancia con el RL",
+  "sonda_pasos": 5000
  },
  "breakout": {
   "juego": "el de bateria_criterios.json (agent/bateria): minatar breakout, acciones pegajosas 0.1, 3 acciones, pago 0.05 por ladrillo, pérdida 0.1",
@@ -94,7 +95,8 @@
    "tf"
   ],
   "prueba": "regla de prioridad de la batería: (1) final = media de los últimos 100 episodios, binario = llega al umbral 3.0 (media de 100 episodios); (2) pasos hasta el umbral; (3) spikes por paso",
-  "descriptivo": "fracción de vidas que despegan (final >= 6.0: en la medición de la batería las vidas son bimodales, 8 de 30 terminan en 10 a 13 y las otras entre 1.2 y 3.5), con McNemar informado sin veredicto; distancia con el DQN y el AC(lambda) de la batería en las semillas 0 a 29 (sin parear), y con las cifras publicadas de Young y Tian 2019 en los cortes"
+  "descriptivo": "fracción de vidas que despegan (final >= 6.0: en la medición de la batería las vidas son bimodales, 8 de 30 terminan en 10 a 13 y las otras entre 1.2 y 3.5), con McNemar informado sin veredicto; distancia con el DQN y el AC(lambda) de la batería en las semillas 0 a 29 (sin parear), y con las cifras publicadas de Young y Tian 2019 en los cortes",
+  "sonda_pasos": 10000
  },
  "bancos": {
   "bancos": [
@@ -114,5 +116,6 @@
  },
  "videos": "si una hipótesis mejora Pong o Breakout, un video comparativo con el default en la semilla de medición 1000 desde los registros (pong_video.py y juegos_video.py), con el rótulo completo de los videos de Pong",
  "presupuesto": "30 h de CPU; mediciones con un proceso, nice 19 y OMP_NUM_THREADS=1 mientras la CPU esté ocupada",
- "desvios": []
+ "desvios": [],
+ "sonda": "enmienda 1, 2026-12-22, antes de correr ninguna vida de medición (durante la calibración), descriptiva y sin veredicto: sonda lineal de las ocultas pedida por la coordinación. En los últimos 5 000 pasos de cada vida de Pong y los últimos 10 000 de Breakout se guardan la actividad de las ocultas, la entrada sensorial y la variable que haría falta representar para actuar (Pong: altura de llegada de la pelota relativa a la paleta, por el método de las imágenes; Breakout: columna de llegada relativa a la paleta, con la dirección interna del juego). Regresión lineal con cresta (lambda 1e-3 n) ajustada en la primera mitad y R² en la segunda, desde las ocultas, desde la entrada y desde las dos. Solo lee: no cambia la vida"
 }
