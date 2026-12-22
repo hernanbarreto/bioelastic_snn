@@ -119,3 +119,37 @@
 8 s509 1460s racha_max 1113 ideal_fijo 140440 nivel 26 pasos 2000000
 /home/claude/wt/pong/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
   return 1.0 / (1.0 + np.exp(-x))
+  s510 t=200000 nivel 0 racha_max 325 congelada 1.000 codiciosa 1.000 266s
+  s510 t=400000 nivel 0 racha_max 325 congelada 0.959 codiciosa 0.977 582s
+  s510 t=600000 nivel 0 racha_max 325 congelada 0.977 codiciosa 0.738 892s
+  s510 t=800000 nivel 0 racha_max 325 congelada 0.707 codiciosa 0.419 1210s
+  s510 t=1000000 nivel 0 racha_max 325 congelada 0.795 codiciosa 0.515 1529s
+  s510 t=1200000 nivel 9 racha_max 325 congelada 0.860 codiciosa 0.838 1707s
+  s510 t=1400000 nivel 20 racha_max 325 congelada 0.711 codiciosa 0.677 1915s
+  s510 t=1600000 nivel 25 racha_max 325 congelada 0.579 codiciosa 0.622 2110s
+  s510 t=1800000 nivel 26 racha_max 325 congelada 0.583 codiciosa 0.525 2286s
+  s510 t=2000000 nivel 26 racha_max 325 congelada 0.549 codiciosa 0.597 2532s
+32_32 s510 2532s racha_max 325 ideal_fijo None nivel 26 pasos 2000000
+  s511 t=200000 nivel 0 racha_max 504 congelada 1.000 codiciosa 1.000 360s
+  s511 t=400000 nivel 0 racha_max 504 congelada 0.992 codiciosa 0.996 549s
+  s511 t=600000 nivel 0 racha_max 504 congelada 0.991 codiciosa 1.000 746s
+  s511 t=800000 nivel 0 racha_max 504 congelada 1.000 codiciosa 1.000 986s
+  s511 t=1000000 nivel 0 racha_max 504 congelada 1.000 codiciosa 1.000 1193s
+  s511 t=1200000 nivel 20 racha_max 504 congelada 0.625 codiciosa 0.684 1387s
+  s511 t=1400000 nivel 22 racha_max 504 congelada 0.641 codiciosa 0.585 1601s
+  s511 t=1600000 nivel 23 racha_max 504 congelada 0.587 codiciosa 0.575 1802s
+  s511 t=1800000 nivel 23 racha_max 504 congelada 0.575 codiciosa 0.572 2025s
+  s511 t=2000000 nivel 23 racha_max 504 congelada 0.496 codiciosa 0.505 2223s
+32_32 s511 2223s racha_max 504 ideal_fijo None nivel 23 pasos 2000000
+  s512 t=200000 nivel 0 racha_max 192 congelada 0.958 codiciosa 0.991 205s
+  s512 t=400000 nivel 0 racha_max 306 congelada 0.978 codiciosa 1.000 357s
+  s512 t=600000 nivel 0 racha_max 637 congelada 0.987 codiciosa 1.000 492s
+  s512 t=800000 nivel 17 racha_max 1111 congelada 0.611 codiciosa 0.671 632s
+  s512 t=1000000 nivel 19 racha_max 1111 congelada 0.622 codiciosa 0.612 746s
+  s512 t=1200000 nivel 23 racha_max 1111 congelada 0.499 codiciosa 0.564 897s
+  s512 t=1400000 nivel 24 racha_max 1111 congelada 0.524 codiciosa 0.566 1074s
+  s512 t=1600000 nivel 26 racha_max 1111 congelada 0.529 codiciosa 0.467 1256s
+  s512 t=1800000 nivel 26 racha_max 1111 congelada 0.495 codiciosa 0.455 1449s
+  s512 t=2000000 nivel 26 racha_max 1111 congelada 0.499 codiciosa 0.494 1630s
+32_32 s512 1630s racha_max 1111 ideal_fijo 634388 nivel 26 pasos 2000000
+  s513 t=200000 nivel 0 racha_max 9 congelada 0.364 codiciosa 0.353 300s
