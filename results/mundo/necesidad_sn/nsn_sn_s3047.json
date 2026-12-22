@@ -1,0 +1,217 @@
+{
+ "cond": "sn",
+ "semilla": 3047,
+ "vida": 3946,
+ "murio": true,
+ "causa": "energia",
+ "energia_total": 16.16617912,
+ "racion": 7.683768719999886,
+ "ingreso_apuestas": 9.760000000000007,
+ "balance_def": "neto",
+ "balance_por_paso": -0.0020714065751802225,
+ "balance_sin_penalidad_por_paso": -0.0016234615103902666,
+ "balance_total_por_paso": -0.0020714065751802225,
+ "balance_destete_por_paso": null,
+ "balance_neto_destete_por_paso": null,
+ "pasos_destete": 0,
+ "flujos": {
+  "inicial": 0.6,
+  "pagos": 7.683768719999886,
+  "ingreso": 9.760000000000007,
+  "gasto": 16.193770345661164,
+  "penalidad": 1.6400000000000008,
+  "dolor": 0.1,
+  "recorte": 0.0,
+  "reproduccion": 0.0,
+  "muerte": 0.10999837433883367
+ },
+ "flujos_destete": null,
+ "contenido_final": 0.10999837433872747,
+ "spikes": 10615148,
+ "sinapsis": 16075778,
+ "pred_real_acierto": 0.6569669837716844,
+ "pred_real_n": 3574,
+ "pred_real_acierto_ultimo_tercio": 0.7188034188034188,
+ "pred_real_acierto_tercios": [
+  0.5830592105263158,
+  0.6717171717171717,
+  0.7188034188034188
+ ],
+ "frac_tiempo_real": 0.905727318803852,
+ "apuestas": {
+  "real": [
+   163,
+   122
+  ],
+  "falsa": [
+   0,
+   0
+  ],
+  "toxica": [
+   0,
+   0
+  ]
+ },
+ "serie_E_cada_100": [
+  0.4755,
+  0.4394,
+  0.5248,
+  0.4339,
+  0.5044,
+  0.5844,
+  0.6421,
+  0.6297,
+  0.698,
+  0.3924,
+  0.5537,
+  0.2774,
+  0.6386,
+  0.6518,
+  0.5208,
+  0.4621,
+  0.6012,
+  0.3044,
+  0.5833,
+  0.3137,
+  0.5696,
+  0.462,
+  0.667,
+  0.6903,
+  0.5329,
+  0.5418,
+  0.5543,
+  0.6224,
+  0.3989,
+  0.8225,
+  0.8969,
+  0.7067,
+  0.7126,
+  0.6801,
+  0.6395,
+  0.3946,
+  0.4808,
+  0.5166,
+  0.2205
+ ],
+ "serie_actividad": [
+  [
+   1000,
+   383.596,
+   0.0312
+  ],
+  [
+   2000,
+   299.934,
+   0.0469
+  ],
+  [
+   3000,
+   416.733,
+   0.0625
+  ]
+ ],
+ "cambios_t": [
+  899,
+  1593,
+  1860,
+  3531
+ ],
+ "cambios_tipo": [
+  "nueva",
+  "nueva",
+  "vuelve",
+  "vuelve"
+ ],
+ "acierto_por_tipo": {
+  "inicial": 0.6202380952380953,
+  "vuelve": 0.7203435319377348,
+  "nueva": 0.5568312284730195,
+  "n_inicial": 840,
+  "n_vuelve": 1863,
+  "n_nueva": 871
+ },
+ "reaprendizaje": [
+  {
+   "t0": 899,
+   "previo": 0.91,
+   "pasos": 546,
+   "predicciones": 485,
+   "caida": 0.47,
+   "hasta": 1593,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 1593,
+   "previo": 0.885,
+   "pasos": null,
+   "predicciones": null,
+   "caida": 0.355,
+   "hasta": 1860,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 1860,
+   "previo": 0.35,
+   "pasos": 210,
+   "predicciones": 200,
+   "caida": 0.53,
+   "hasta": 3531,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 3531,
+   "previo": 0.92,
+   "pasos": null,
+   "predicciones": null,
+   "caida": 0.38,
+   "hasta": 3946,
+   "tipo": "vuelve"
+  }
+ ],
+ "cpu_s": 8.323671870999533,
+ "spk_percibir": 1506334.0,
+ "spk_aprender": 9148863.0,
+ "syn_red": 14638316.0,
+ "syn_lectura": 1420185.0,
+ "eventos": 2900,
+ "validos": 2900,
+ "necesidad_media": 0.426794107220256,
+ "compuerta_media": 1.0,
+ "modo_aprender_media": 0.15551724137931033,
+ "energia_aprender": 9.79243424,
+ "suenos": 16,
+ "repasos": 7250,
+ "pasos_dormido": 725,
+ "spk_sueno": 4410118.0,
+ "syn_sueno": 10746094.0,
+ "energia_sueno": 4.83996176,
+ "fraccion_dormido": 0.18373035985808414,
+ "repasos_por_evento": 2.5,
+ "asambleas": 12,
+ "contextos_abiertos": 2,
+ "spk_sonda": 3010631.0,
+ "sondas": 29,
+ "alarmas": 16,
+ "energia_sonda": 3.010631,
+ "sueno_resumen": {
+  "suenos": 16,
+  "repasos": 7250,
+  "repasos_por_muestra": 2.5,
+  "asambleas": 12,
+  "contextos_abiertos": 2,
+  "floats_memoria": 2700,
+  "sondas": 29,
+  "muestras_sonda": 6120,
+  "sonda_por_muestra": 2.110344827586207,
+  "alarmas": 16,
+  "habituaciones": 0,
+  "ausentes_sondeadas": 84,
+  "brecha_fidelidad": 0.13825031236714044,
+  "fiel": true,
+  "cambio_sinaptico_por_muestra": 0.05173809356208746,
+  "cambio_sinaptico_al_dormir": 9.377529458128347
+ },
+ "syn_lateral": 30780.0,
+ "spk_lateral": 1240637.0,
+ "energia_aprender_por_paso": 0.0024816102990369996
+}

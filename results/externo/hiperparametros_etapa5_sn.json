@@ -1,0 +1,53 @@
+{
+ "banco": "smnist_mir",
+ "semillas": [
+  120,
+  121,
+  122,
+  123,
+  124,
+  125,
+  126,
+  127,
+  128,
+  129
+ ],
+ "A_default": 0.3682187338043051,
+ "filas": [
+  {
+   "theta_on": 0.02,
+   "A": 0.8120046599442542,
+   "repasos_por_muestra": 1.831,
+   "suenos": 11.7,
+   "habituaciones": 0.1,
+   "sonda_por_muestra": 2.0726400000000003
+  },
+  {
+   "theta_on": 0.05,
+   "A": 0.7501351755938044,
+   "repasos_por_muestra": 0.775,
+   "suenos": 5.2,
+   "habituaciones": 0.0,
+   "sonda_por_muestra": 1.0739199999999998
+  },
+  {
+   "theta_on": 0.1,
+   "A": 0.6149527048006451,
+   "repasos_por_muestra": 0.261,
+   "suenos": 1.9,
+   "habituaciones": 0.0,
+   "sonda_por_muestra": 0.6464000000000001
+  }
+ ],
+ "theta_on": 0.02,
+ "sueno_fijo": {
+  "k": 12,
+  "n_sonda": 100,
+  "muestras": 8,
+  "max_ausentes": 16,
+  "n_ausente": 100,
+  "max_repasos": 2000,
+  "chequeo": 50,
+  "margen_fiel": 0.15
+ }
+}

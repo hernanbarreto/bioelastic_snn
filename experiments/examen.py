@@ -50,7 +50,6 @@ import numpy as np
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 sys.path.insert(0, str(RAIZ / "experiments"))
-os.environ.setdefault("NECESIDAD", "vm")          # el diseño de W4 de la prueba formal de 6.14
 
 from bioelastic.mundo.pong import VERSIONES  # noqa: E402
 

@@ -27,6 +27,8 @@ Uso (nice y un hilo; caché reanudable por semilla):
     NECESIDAD=lo ... calibrar_lo 0.03,0.1,0.3 | veredicto_lo  salida en log-odds (README 6.12)
     NECESIDAD=e5f ... auditar_balance | saturacion lo,pc 100-119 | resumen_saturacion
     NECESIDAD=e5f ... correr lo,lo_siempre 1698-1969 | veredicto_e5f   etapa 4 con log-odds
+    NECESIDAD=sn ... correr vm,sn 2786-3057 | veredicto_sn   sueño por necesidad (README 6.23)
+    NECESIDAD=e4vm ... correr vm,vm_siempre 4400-4671   etapa 4 con el default vigente (exp_etapa4_vm.py)
 """
 from __future__ import annotations
 
@@ -76,9 +78,17 @@ CONDICIONES = {"a": ("completa", "deficit"), "b": ("completa", "siempre"), "c": 
                "su": ("completa", "alostatica_informacion",
                       {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_logodds",
                        "sueno": "sueno_mundo"}),
+               # etapa 5, novena prueba (README 6.23): el default vigente (vm: salida en log-odds, velocidad
+               # por modo, tasa 0.3) con el sueño por necesidad (criterios_necesidad_sn.json)
+               "sn": ("completa", "alostatica_informacion",
+                      {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
+                       "sueno": "sueno_mundo"}),
                # la etapa 4 con la salida en log-odds (README, chequeo de la etapa 4 con la salida en
                # log-odds): el mismo aprendizaje sin compuerta, que aprende en cada paso
                "lo_siempre": ("completa", "siempre", {"salida": "logodds", "eta": "eta_logodds"}),
+               # la etapa 4 con el default vigente (criterios_necesidad_e4vm.json): la velocidad por modo y
+               # la tasa del default, sin compuerta
+               "vm_siempre": ("completa", "siempre", {"salida": "logodds", "eta": "eta_modos", "modos": "eps_modos"}),
                # prueba formal de la velocidad por modo local (README 6.14): el default con la salida en
                # log-odds y el circuito lateral que frena los modos fuertes ("vm_<eta>" en la calibración)
                "vm": ("completa", "alostatica_informacion",
@@ -89,7 +99,7 @@ CONDICIONES = {"a": ("completa", "deficit"), "b": ("completa", "siempre"), "c": 
                "ra": ("completa", "alostatica_informacion",
                       {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_rala", "modos": "eps_modos",
                        "rala": "rala_n", "rala_activas": "rala_k"}),
-               # curiosidad y memoria temporal (README 6.23): el default vigente (vm) con la novedad como
+               # curiosidad y memoria temporal (README 6.24): el default vigente (vm) con la novedad como
                # premio intrínseco por necesidad (hipótesis C, w de la calibración en MountainCar), con los
                # grupos prospectivos de la salida (hipótesis D) y con las dos
                "cu": ("completa", "alostatica_informacion",
@@ -482,6 +492,11 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
             out["repasos_por_evento"] = c["repasos"] / max(c["eventos"], 1)
             out["asambleas"] = len(ag.red.hip.asambleas)
             out["contextos_abiertos"] = ag.red.hip.contextos_abiertos
+            if getattr(ag.red, "sn", None) is not None:
+                # sueño por necesidad (README 6.23): sondas del olvido; sus spikes están en spk_aprender
+                out.update({k: c[k] for k in ("spk_sonda", "sondas", "alarmas")})
+                out["energia_sonda"] = c["spk_sonda"] * por_spike
+                out["sueno_resumen"] = ag.red.sn.resumen()
         if getattr(ag.red, "ph", None) is not None:
             # etapa 5: los spikes laterales ya están en spk_aprender; las sinapsis laterales se suman
             out["energia_aprender"] += c["syn_lateral"] * por_sin
@@ -1323,6 +1338,95 @@ def veredicto_su(prefijo=PREFIJO):
     semillas = crit["semillas_medicion"]
     M = crit["margenes"]
     R = {c: [_hecho(f"{prefijo}_{c}_s{s_}") for s_ in semillas] for c in ("su", "lo")}
+    faltan = {c: sum(r is None for r in v) for c, v in R.items() if any(r is None for r in v)}
+    if faltan:
+        print("faltan vidas:", faltan)
+        return None
+    su, lo = R["su"], R["lo"]
+    C = {"vida_su-0.9lo": comparar(su, lo, factor=1 - M["vida"]), "vida_su-lo": comparar(su, lo),
+         "anticipacion_su-lo": comparar(su, lo, "pred_real_acierto"),
+         "balance_su-lo": comparar(su, lo, "balance_por_paso"),
+         "energia_aprender_su-lo": comparar(su, lo, "energia_aprender_por_paso")}
+    for tp in ("vuelve", "nueva"):
+        par = [(x, y) for x, y in zip(su, lo) if (x.get("acierto_por_tipo") or {}).get(tp) is not None
+               and (y.get("acierto_por_tipo") or {}).get(tp) is not None]
+        if len(par) > 2:
+            C[f"anticipacion_{tp}_su-lo"] = comparar([{**x, "t": x["acierto_por_tipo"][tp]} for x, _ in par],
+                                                     [{**y, "t": y["acierto_por_tipo"][tp]} for _, y in par], "t")
+    reap = {c: {tp: _reap(R[c], tp) for tp in ("vuelve", "nueva")} for c in ("su", "lo")}
+    est = {c: [estabilidad(r) for r in R[c]] for c in ("su", "lo")}
+    frac_est = {c: float(np.mean([e is not None and e["estable"] for e in v])) for c, v in est.items()}
+    c1 = no_inferior(C["vida_su-0.9lo"], 0.0)
+    c2 = bool(C["anticipacion_su-lo"]["ic95"][0] > -M["anticipacion"])
+    c3 = bool(frac_est["su"] >= crit["estabilidad_fraccion_minima"])
+    val = _hecho(f"{prefijo}_validez")
+    valida = bool(val and val["prueba_valida"])
+    sueno = {k: float(np.mean([r[k] for r in su])) for k in
+             ("suenos", "repasos", "pasos_dormido", "fraccion_dormido", "repasos_por_evento", "energia_sueno",
+              "asambleas", "contextos_abiertos")}
+    sueno["energia_sueno_por_paso"] = float(np.mean([r["energia_sueno"] / max(r["vida"], 1) for r in su]))
+    out = {"semillas": [semillas[0], semillas[-1], len(semillas)], "sueno": crit["diseno"]["sueno"],
+           "tabla": tabla(semillas, prefijo, ("su", "lo")), "comparaciones": C, "reaprendizaje_por_tipo": reap,
+           "fraccion_estable": frac_est, "costo_del_sueno": sueno,
+           "criterios": {"1_vida_no_inferior": c1, "2_anticipacion_no_inferior": c2, "3_estabilidad": c3},
+           "prueba_valida": valida,
+           "pasa_al_default": bool(valida and c1 and c2 and c3)}
+    _guardar(f"{prefijo}_veredicto", out)
+    print(json.dumps({k: out[k] for k in ("criterios", "prueba_valida", "pasa_al_default", "fraccion_estable",
+                                          "costo_del_sueno")}, indent=1, default=float))
+    return out
+def veredicto_sn(prefijo=PREFIJO):
+    """Etapa 5, novena prueba (criterios_necesidad_sn.json), parte del mundo, por la regla 8 de 2.5:
+    el sueño por necesidad no empeora W4 contra el default vigente (vm). (1) Vida no inferior: IC 95 %
+    de sn - 0.9 vm > 0 y McNemar no significativo a favor de vm; (2) anticipación no inferior: IC de
+    sn - vm > -0.03. Descriptivo: cuánto duerme, sondas, fidelidad, balance, energía y estabilidad."""
+    crit = json.loads(CRITERIOS.read_text())
+    semillas = crit["semillas_medicion"]
+    M = crit["margenes"]
+    R = {c: [_hecho(f"{prefijo}_{c}_s{s_}") for s_ in semillas] for c in ("sn", "vm")}
+    faltan = {c: sum(r is None for r in v) for c, v in R.items() if any(r is None for r in v)}
+    if faltan:
+        print("faltan vidas:", faltan)
+        return None
+    sn, vm = R["sn"], R["vm"]
+    C = {"vida_sn-0.9vm": comparar(sn, vm, factor=1 - M["vida"]), "vida_sn-vm": comparar(sn, vm),
+         "anticipacion_sn-vm": comparar(sn, vm, "pred_real_acierto"),
+         "balance_sn-vm": comparar(sn, vm, "balance_por_paso"),
+         "energia_aprender_sn-vm": comparar(sn, vm, "energia_aprender_por_paso")}
+    for tp in ("vuelve", "nueva"):
+        par = [(x, y) for x, y in zip(sn, vm) if (x.get("acierto_por_tipo") or {}).get(tp) is not None
+               and (y.get("acierto_por_tipo") or {}).get(tp) is not None]
+        if len(par) > 2:
+            C[f"anticipacion_{tp}_sn-vm"] = comparar([{**x, "t": x["acierto_por_tipo"][tp]} for x, _ in par],
+                                                     [{**y, "t": y["acierto_por_tipo"][tp]} for _, y in par], "t")
+    reap = {c: {tp: _reap(R[c], tp) for tp in ("vuelve", "nueva")} for c in ("sn", "vm")}
+    est = {c: [estabilidad(r) for r in R[c]] for c in ("sn", "vm")}
+    frac_est = {c: float(np.mean([e is not None and e["estable"] for e in v])) for c, v in est.items()}
+    c1 = no_inferior(C["vida_sn-0.9vm"], 0.0)
+    c2 = bool(C["anticipacion_sn-vm"]["ic95"][0] > -M["anticipacion"])
+    su = [r["sueno_resumen"] for r in sn]
+    sueno = {k: float(np.mean([r[k] for r in sn])) for k in
+             ("suenos", "repasos", "pasos_dormido", "fraccion_dormido", "sondas", "alarmas", "energia_sueno",
+              "energia_sonda", "asambleas", "contextos_abiertos")}
+    sueno["energia_sueno_por_paso"] = float(np.mean([r["energia_sueno"] / max(r["vida"], 1) for r in sn]))
+    sueno["energia_sonda_por_paso"] = float(np.mean([r["energia_sonda"] / max(r["vida"], 1) for r in sn]))
+    sueno["vidas_que_duermen"] = int(sum(r["suenos"] > 0 for r in sn))
+    sueno["vidas_fieles_al_final"] = int(sum(bool(x["fiel"]) for x in su))
+    b = [x["brecha_fidelidad"] for x in su if x["brecha_fidelidad"] is not None]
+    sueno["brecha_fidelidad"] = [float(np.mean(b)), float(np.percentile(b, 10)), float(np.percentile(b, 90))] if b else None
+    sueno["habituaciones"] = float(np.mean([x["habituaciones"] for x in su]))
+    sueno["cambio_sinaptico_por_muestra"] = float(np.mean([x["cambio_sinaptico_por_muestra"] for x in su]))
+    out = {"semillas": [semillas[0], semillas[-1], len(semillas)], "sueno": crit["diseno"]["sueno"],
+           "tabla": tabla(semillas, prefijo, ("sn", "vm")), "comparaciones": C, "reaprendizaje_por_tipo": reap,
+           "fraccion_estable": frac_est, "costo_del_sueno": sueno,
+           "criterios": {"1_vida_no_inferior": c1, "2_anticipacion_no_inferior": c2},
+           "w4_no_empeora": bool(c1 and c2)}
+    _guardar(f"{prefijo}_veredicto", out)
+    print(json.dumps({k: out[k] for k in ("criterios", "w4_no_empeora", "fraccion_estable", "costo_del_sueno")},
+                     indent=1, default=float))
+    return out
+
+
 # ------------------------------------------------------------------ auditoría del balance (README)
 def _balance_reconstruido(r: dict, costo_error: float) -> dict:
     """El balance de una vida guardada antes del libro de energía, reconstruido con lo que guarda el
@@ -1555,38 +1659,6 @@ def veredicto_e5f(prefijo=PREFIJO):
     if faltan:
         print("faltan vidas:", faltan)
         return None
-    su, lo = R["su"], R["lo"]
-    C = {"vida_su-0.9lo": comparar(su, lo, factor=1 - M["vida"]), "vida_su-lo": comparar(su, lo),
-         "anticipacion_su-lo": comparar(su, lo, "pred_real_acierto"),
-         "balance_su-lo": comparar(su, lo, "balance_por_paso"),
-         "energia_aprender_su-lo": comparar(su, lo, "energia_aprender_por_paso")}
-    for tp in ("vuelve", "nueva"):
-        par = [(x, y) for x, y in zip(su, lo) if (x.get("acierto_por_tipo") or {}).get(tp) is not None
-               and (y.get("acierto_por_tipo") or {}).get(tp) is not None]
-        if len(par) > 2:
-            C[f"anticipacion_{tp}_su-lo"] = comparar([{**x, "t": x["acierto_por_tipo"][tp]} for x, _ in par],
-                                                     [{**y, "t": y["acierto_por_tipo"][tp]} for _, y in par], "t")
-    reap = {c: {tp: _reap(R[c], tp) for tp in ("vuelve", "nueva")} for c in ("su", "lo")}
-    est = {c: [estabilidad(r) for r in R[c]] for c in ("su", "lo")}
-    frac_est = {c: float(np.mean([e is not None and e["estable"] for e in v])) for c, v in est.items()}
-    c1 = no_inferior(C["vida_su-0.9lo"], 0.0)
-    c2 = bool(C["anticipacion_su-lo"]["ic95"][0] > -M["anticipacion"])
-    c3 = bool(frac_est["su"] >= crit["estabilidad_fraccion_minima"])
-    val = _hecho(f"{prefijo}_validez")
-    valida = bool(val and val["prueba_valida"])
-    sueno = {k: float(np.mean([r[k] for r in su])) for k in
-             ("suenos", "repasos", "pasos_dormido", "fraccion_dormido", "repasos_por_evento", "energia_sueno",
-              "asambleas", "contextos_abiertos")}
-    sueno["energia_sueno_por_paso"] = float(np.mean([r["energia_sueno"] / max(r["vida"], 1) for r in su]))
-    out = {"semillas": [semillas[0], semillas[-1], len(semillas)], "sueno": crit["diseno"]["sueno"],
-           "tabla": tabla(semillas, prefijo, ("su", "lo")), "comparaciones": C, "reaprendizaje_por_tipo": reap,
-           "fraccion_estable": frac_est, "costo_del_sueno": sueno,
-           "criterios": {"1_vida_no_inferior": c1, "2_anticipacion_no_inferior": c2, "3_estabilidad": c3},
-           "prueba_valida": valida,
-           "pasa_al_default": bool(valida and c1 and c2 and c3)}
-    _guardar(f"{prefijo}_veredicto", out)
-    print(json.dumps({k: out[k] for k in ("criterios", "prueba_valida", "pasa_al_default", "fraccion_estable",
-                                          "costo_del_sueno")}, indent=1, default=float))
     A, B = R[gp], R[ct]
     C = {"energia_aprender": comparar(A, B, "energia_aprender_por_paso"),
          "vida_0.9": comparar(A, B, factor=1 - M["vida"]), "vida": comparar(A, B),
@@ -2054,6 +2126,8 @@ def main(argv):
         calibrar_su()
     elif cmd == "veredicto_su":
         veredicto_su()
+    elif cmd == "veredicto_sn":
+        veredicto_sn()
     elif cmd == "auditar_balance":
         r = auditar_balance()
         print(json.dumps(r, indent=1, default=float)[:20000])

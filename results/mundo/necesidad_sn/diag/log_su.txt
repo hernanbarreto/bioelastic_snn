@@ -1,0 +1,10 @@
+su 100 vida 28073 antic 0.830 suenos 224
+su 101 vida 7507 antic 0.671 suenos 108
+su 102 vida 6435 antic 0.673 suenos 84
+su 103 vida 18446 antic 0.737 suenos 195
+su 104 vida 4294 antic 0.639 suenos 67
+su 105 vida 30000 antic 0.841 suenos 247
+su 106 vida 29451 antic 0.839 suenos 288
+su 107 vida 11597 antic 0.830 suenos 100
+su 108 vida 22724 antic 0.890 suenos 186
+su 109 vida 4958 antic 0.646 suenos 73
