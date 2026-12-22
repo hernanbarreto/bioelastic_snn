@@ -127,5 +127,6 @@
   "ancho": "n es el menor de 40, 48, 56 y 64 tal que el gasto de energía por paso del default con ocultas (n, n) (1e-6 por spike y 4e-8 por sinapsis, la cuenta de Pong) en las semillas piloto 100 a 104, 30 000 pasos, alcance el del candidato más caro elegido en la calibración en las mismas semillas; si ninguno alcanza, 64",
   "parametros": "el tercer factor no agrega parámetros aprendidos (B_a y b_c son fijas al azar): con los mismos parámetros, su control es el default mismo. El repaso despierto tampoco: su control con el mismo gasto es grande",
   "prueba": "Pong, las mismas 100 semillas de medición, la sesión y la vida con la regla de prioridad. Una pieza que gana contra el default «aporta algo que no se obtiene agrandando la red» si contra grande no pierde en ninguna de las dos pruebas de Pong y gana en al menos una; si no, se informa como no demostrado. Breakout y W4 sin el control, por el presupuesto de CPU (declarado)"
- }
+ },
+ "enmienda_4": "2026-12-22, antes de correr ninguna vida de medición: al fusionar main (sueño por necesidad), la traza de la velocidad por modo sin observar cobra sus spikes laterales; el repaso despierto la usa y los cobra, como el sueño. La calibración de H1 se hizo sin ese cobro (unos 75 spikes por transición repasada). Chequeo: el elegido (rd_k3_L8) se corre de nuevo con el cobro en las semillas piloto 100 a 109 (results/velocidad/pong/calibracion_cobro/); si su tasa media en la vida queda debajo de la del default en las mismas semillas, se chequea el siguiente de la calibración, hasta 3"
 }
