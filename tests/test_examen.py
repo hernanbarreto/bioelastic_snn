@@ -138,3 +138,17 @@ def test_w4_del_default_es_la_condicion_vm(monkeypatch):
     v = XN.vida("vm", 7003, diseno_corto())
     assert r["w4_vida"]["valor"] == v["vida"] and r["w4_anticipacion"]["valor"] == v["pred_real_acierto"]
     assert r["w4_balance"]["valor"] == v["balance_por_paso"]
+
+
+def test_condicion_vm_siempre_de_la_etapa_4():
+    """vm_siempre (criterios_necesidad_e4vm.json) es el default vigente sin compuerta: salida en
+    log-odds, tasa 0.3 y velocidad por modo 0.3, aprendiendo en cada paso."""
+    import numpy as np
+    import exp_necesidad as XN
+    from bioelastic.mundo.genoma import Genoma
+    d = json.loads((RAIZ / "results" / "mundo" / "criterios_necesidad_e4vm.json").read_text())["diseno"]
+    assert json.loads((RAIZ / "results" / "mundo" / "criterios_necesidad_e4vm.json").read_text())["semillas_medicion"][0] == 4400
+    for cond, comp in (("vm_siempre", "siempre"), ("vm", "alostatica_informacion")):
+        red = XN.fabrica(cond, 1, d, 3)(30, 4, Genoma.defecto().valores(), np.random.default_rng(0))
+        assert red.compuerta == comp and red.red.salida == "logodds" and red.vm is not None
+        assert red.red.eta == pytest.approx(0.3)

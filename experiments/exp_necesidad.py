@@ -27,6 +27,7 @@ Uso (nice y un hilo; caché reanudable por semilla):
     NECESIDAD=lo ... calibrar_lo 0.03,0.1,0.3 | veredicto_lo  salida en log-odds (README 6.12)
     NECESIDAD=e5f ... auditar_balance | saturacion lo,pc 100-119 | resumen_saturacion
     NECESIDAD=e5f ... correr lo,lo_siempre 1698-1969 | veredicto_e5f   etapa 4 con log-odds
+    NECESIDAD=e4vm ... correr vm,vm_siempre 4400-4671   etapa 4 con el default vigente (exp_etapa4_vm.py)
 """
 from __future__ import annotations
 
@@ -79,6 +80,9 @@ CONDICIONES = {"a": ("completa", "deficit"), "b": ("completa", "siempre"), "c": 
                # la etapa 4 con la salida en log-odds (README, chequeo de la etapa 4 con la salida en
                # log-odds): el mismo aprendizaje sin compuerta, que aprende en cada paso
                "lo_siempre": ("completa", "siempre", {"salida": "logodds", "eta": "eta_logodds"}),
+               # la etapa 4 con el default vigente (criterios_necesidad_e4vm.json): la velocidad por modo y
+               # la tasa del default, sin compuerta
+               "vm_siempre": ("completa", "siempre", {"salida": "logodds", "eta": "eta_modos", "modos": "eps_modos"}),
                # prueba formal de la velocidad por modo local (README 6.14): el default con la salida en
                # log-odds y el circuito lateral que frena los modos fuertes ("vm_<eta>" en la calibración)
                "vm": ("completa", "alostatica_informacion",
