@@ -277,7 +277,7 @@ class Carro:
     @staticmethod
     def corto(cu: list) -> tuple[str, str]:
         caidas = sum(c[6] for c in cu)
-        return f"{caidas} caídas", ""
+        return ("1 caída" if caidas == 1 else f"{caidas} caídas"), ""
 
     @staticmethod
     def estado(c: list) -> str:
