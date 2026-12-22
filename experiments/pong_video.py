@@ -371,6 +371,10 @@ def main():
     mm.add_argument("carpeta")
     mm.add_argument("--prefijo", required=True)
     mm.add_argument("--codigo", default=None)
+    rr = sub.add_parser("racha")
+    rr.add_argument("registro")
+    rr.add_argument("salida")
+    rr.add_argument("--codigo", default=None)
     c = sub.add_parser("comparar")
     c.add_argument("salida")
     c.add_argument("registros", nargs="+")
@@ -384,6 +388,14 @@ def main():
         f = videos_ventanas if args.cmd == "ventanas" else videos_escalones
         for r in f(reg, pathlib.Path(args.carpeta), args.prefijo):
             print(r)
+    elif args.cmd == "racha":
+        reg = json.loads(pathlib.Path(args.registro).read_text())
+        if args.codigo:
+            reg["codigo"] = args.codigo
+        pre = f"Racha ideal entera (paso {_miles(reg['t_racha_ideal'])}): "
+        video_clips(reg, [(cu, (pre + sub_).replace("1 000", "1\u00a0000")) for cu, sub_ in reg["tramos"]],
+                    args.salida, racha=True)
+        print(args.salida)
     elif args.cmd == "maestria":
         reg = json.loads(pathlib.Path(args.registro).read_text())
         if args.codigo:
