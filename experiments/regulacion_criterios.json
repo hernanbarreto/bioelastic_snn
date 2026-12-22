@@ -207,6 +207,12 @@
    "cuando": "antes de ver ningún resultado de medición de las piezas (solo pilotos de calibración de B en la semilla 100 a 102)",
    "que": "la decisión de default pasa a la lógica del examen sobre esta batería (dos mundos mejorados, ninguno empeorado; un solo mundo es inducida); el examen de 5 semillas se informa; se agregan los casos de diagnóstico reproducibles de la maestría de Pong",
    "causa": "el principio del proyecto (una pieza que mejora un solo juego es inducida y no entra) y la nota sobre la potencia del examen corto (README 8.2)"
+  },
+  {
+   "fecha": "2026-12-22",
+   "cuando": "antes de medir",
+   "que": "control de capacidad de Lo que sigue 14, declarado: coincide con el default por construcción",
+   "causa": "requisito nuevo del proyecto (main 408f404)"
   }
  ],
  "examen": {
@@ -236,5 +242,6 @@
  "diagnostico_reproducible": {
   "casos": "las vidas de la maestría de Pong (6.19.1) donde se vieron las fallas: el autosabotaje del actor en las semillas 511 y 514 (32 + 32 sitios: la copia congelada saca 1.000 y la viva 0.993 a 0.994) y la espiral de deuda y temperatura en las semillas 503 y 508 (8 sitios) y 510 y 513 (32 + 32)",
   "protocolo": "descriptivo, fuera de la decisión: la misma vida desde el nacimiento con la pieza que corresponde (rga en 511 y 514; rgb en 503, 508, 510 y 513), juego fijo hasta 600 000 pasos, contra la serie registrada del default en results/pong/maestria/ (errores por ventana de 10 000 pasos, temperatura, energía, racha máxima). Antes, el default se repite 50 000 pasos en cada semilla para verificar que la serie registrada se reproduce bit a bit"
- }
+ },
+ "control_de_capacidad": "Lo que sigue 14 (main 408f404), declarado antes de medir: el default con más unidades y el mismo gasto de energía o de parámetros. Las dos piezas no agregan unidades, sinapsis ni spikes: A agrega a la red tres números de estado (v, n, G) y dos parámetros (umbral, n0), y B uno de estado (v_l) y uno de parámetro (tau_u). Con el mismo número de parámetros y de unidades, el control de capacidad es el default mismo, que ya es el control de cada prueba. En energía, A solo puede bajar el gasto de aprender (G <= 1 achica los cambios del actor y del crítico) y B no lo cambia: un default agrandado al mismo gasto no sería más grande. Se informan los spikes y las sinapsis cambiadas por paso de cada condición para verificarlo"
 }
