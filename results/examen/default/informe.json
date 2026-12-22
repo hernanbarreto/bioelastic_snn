@@ -72,14 +72,23 @@
     }
    }
   },
+  "externo_pmnist_agem": {
+   "mundo": "externo",
+   "candidato_ic95": [
+    0.774079887761782,
+    0.8297505043950808
+   ],
+   "candidato": 0.8019151960784314,
+   "n": 2
+  },
   "externo_pmnist_hlop": {
    "mundo": "externo",
    "candidato_ic95": [
-    NaN,
-    NaN
+    0.8366012070209238,
+    0.8651054596457429
    ],
-   "candidato": 0.8497316666666667,
-   "n": 1
+   "candidato": 0.8508533333333334,
+   "n": 2
   },
   "externo_smnist_mir": {
    "mundo": "externo",

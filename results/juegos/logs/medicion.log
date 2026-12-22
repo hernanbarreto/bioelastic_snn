@@ -505,3 +505,9 @@ default s32 t 250000 perdidas/10k 266.4 muros 0 lad/golpe 1.000 eval 262.0 temp 
 default s32 t 500000 perdidas/10k 260.8 muros 0 lad/golpe 1.000 eval 262.0 temp 0.510
 default s32 t 750000 perdidas/10k 258.8 muros 0 lad/golpe 1.000 eval 262.0 temp 0.475
 default s32 t 1000000 perdidas/10k 235.6 muros 0 lad/golpe 1.000 eval 209.0 temp 0.479
+default s32 t 1250000 perdidas/10k 220.2 muros 0 lad/golpe 1.009 eval 193.0 temp 0.480
+default s32 t 1500000 perdidas/10k 201.4 muros 0 lad/golpe 1.017 eval 184.0 temp 0.485
+default s32 t 1750000 perdidas/10k 192.6 muros 0 lad/golpe 1.019 eval 189.0 temp 0.485
+default s32 t 2000000 perdidas/10k 182.8 muros 0 lad/golpe 1.025 eval 176.0 temp 0.486
+default s32 t 2250000 perdidas/10k 170.0 muros 0 lad/golpe 1.031 eval 153.0 temp 0.488
+default s32 t 2500000 perdidas/10k 103.4 muros 0 lad/golpe 0.994 eval 62.0 temp 0.491
