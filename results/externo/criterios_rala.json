@@ -6,7 +6,7 @@
  "N": 1024,
  "N_nota": "la misma N en los tres bancos, 1.3 veces la entrada: con la expansión de W4 (7.5 veces, 5 880 unidades) una corrida de pmnist_agem costaría más de 900 s de CPU (prueba de tiempo con 3 000 imágenes: 0.25 ms por imagen sin capa, 0.42 con 1 024 y 0.81 con 1 568) y la medición no entra en el presupuesto. Es una expansión respecto de la dimensión efectiva de MNIST, no de los píxeles",
  "k_regla": "la fracción activa fijada en la calibración de W4 (rala_k / 128) por 1024: k_bancos = 8 rala_k",
- "k_bancos": null,
+ "k_bancos": 64,
  "energia": "spikes_por_inferencia suma las unidades activas de la capa con tasa 1 (SPK_POR_UNIDAD por unidad), además de las ocultas y la salida",
  "calibracion": {
   "regla": "la del default (criterios_modos.json): secuencia completa de tareas en las semillas piloto 100 y 101; mayor acierto en línea medio entre las tasas cuyo A medio queda a menos de 0.02 del mejor A (elegir_vm); regla del borde de un paso más hacia afuera, hasta dos por lado",
@@ -47,5 +47,6 @@
  ],
  "medidas": "A, F, BWT, acierto en línea, A_diag, imágenes hasta 0.9 y spikes por inferencia; diferencia pareada por semilla con IC 95 % (t); sin criterio de paso",
  "orden": "después de la calibración de W4 (que fija k_bancos) y de la medición de W4; si el presupuesto de CPU no alcanza, lo que falte queda anotado",
- "codigo": "experiments/exp_externo.py: fijar_ra, medir_ra <banco>, resumen_ra"
+ "codigo": "experiments/exp_externo.py: fijar_ra, medir_ra <banco>, resumen_ra",
+ "k_nota": "rala_k 8 de 128 en la calibración de W4: la fracción activa 1/16 por 1024 da 64"
 }

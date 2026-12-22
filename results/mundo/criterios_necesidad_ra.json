@@ -53,8 +53,8 @@
   "eta_modos": 0.3,
   "eps_modos": 0.3,
   "rala_n": 128,
-  "rala_k": null,
-  "eta_rala": null
+  "rala_k": 8,
+  "eta_rala": 0.3
  },
  "diseno_nota": "el diseño de W4 de criterios_necesidad_vm.json sin cambios; eta_modos 0.3 y eps_modos 0.3 son los del default vigente (vm); rala_n 128 es el de la prueba de concepto; rala_k y eta_rala se fijan en la calibración en las semillas piloto 100 a 119 antes de medir",
  "principal": "ra",
@@ -100,7 +100,8 @@
   ],
   "regla": "sobre todos los pares (k, eta): mayor anticipación media; empate dentro de 0.005, mayor vida media (la de criterios_necesidad_lo.json y criterios_necesidad_vm.json)",
   "regla_del_borde": "en la tasa del k elegido, un paso más hacia afuera (/3 o x3), hasta dos por lado; k no se extiende (16 es el de la prueba de concepto y 4 el mínimo con sentido para 128 unidades)",
-  "condiciones": "ra_k<k>_<eta>"
+  "condiciones": "ra_k<k>_<eta>",
+  "resultado": "semillas 100 a 119 (nra_calibracion.json): anticipación y vida media por par (k, eta): k 4: 0.901 y 20 084 (0.1), 0.953 y 25 362 (0.3); k 8: 0.953 y 21 933 (0.1), 0.969 y 28 648 (0.3), 0.926 y 19 791 (0.9, por la regla del borde); k 16: 0.959 y 14 217 (0.1), 0.959 y 17 181 (0.3). Elegido k 8 con la tasa 0.3, en el interior de lo probado. Energía de la capa por paso: 1.6e-4 (k 4), 3.1e-4 (k 8) y 6.6e-4 (k 16)"
  },
  "semillas_medicion": [
   2514,
