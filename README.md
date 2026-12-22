@@ -4812,25 +4812,29 @@ la vida cae a 17 181 pasos: la energía de la capa decide el tamaño del código
 
 **Medición en los bancos** (semillas 0 a 9, pareadas, contra `h3c_lo_vm`, el default de los bancos;
 diferencias en puntos, IC 95 %; `results/externo/resumen_rala.json`). N = 1 024 y k = 64, la fracción
-activa de W4. La tasa calibrada es 0.03 en los dos bancos medidos: la regla eligió en `pmnist_hlop` la
-única tasa con el acierto final cerca del mejor (0.03: 62.1 %; 0.1: 57.8 %; 0.3: 47.2 %; 0.01:
-49.7 %).
+activa de W4. Tasas calibradas: 0.003 en `pmnist_agem`, 0.03 en `pmnist_hlop` y 0.03 en `smnist_mir`.
+En cada banco, la regla eligió la única tasa con el acierto final cerca del mejor; en `pmnist_hlop`,
+62.1 % con 0.03, 57.8 % con 0.1, 47.2 % con 0.3 y 49.7 % con 0.01.
 
 | Banco | Acierto final, ra y default (%) | Diferencia | Acierto en línea, ra y default (%) | Diferencia | Olvido, diferencia | Acierto justo después de cada tarea, ra y default (%) | Spikes por inferencia, ra y default |
 |---|---|---|---|---|---|---|---|
+| `pmnist_agem` | 48.2 y 63.3 | −15.1 [−16.2, −13.9] | 48.3 y 80.5 | −32.3 [−33.1, −31.5] | −6.7 [−8.2, −5.3] | 66.8 y 88.6 | 3 777 y 2 569 |
 | `pmnist_hlop` | 60.8 y 72.1 | −11.3 [−12.5, −10.0] | 61.8 y 84.9 | −23.1 [−23.4, −22.8] | −0.8 [−2.3, 0.8] | 78.8 y 90.7 | 7 746 y 7 266 |
 | `smnist_mir` | 35.1 y 37.5 | −2.5 [−6.9, 2.0] | 20.7 y 42.1 | −21.4 [−23.6, −19.3] | −47.0 [−53.7, −40.3] | 41.5 y 81.8 | 5 105 y 3 812 |
 
-- En imágenes, la capa rala fija aprende menos dentro de cada tarea: el acierto en línea cae unos 22
-  puntos en los dos bancos, y en el permutado de HLOP ninguna tarea llega a 0.9. El código binario
-  de 64 unidades sobre una proyección al azar de los píxeles, sin centrar, pierde información que las
-  ocultas no recuperan. Es el límite que anticipa la teoría para entradas de pocas dimensiones
-  efectivas (Babadi y Sompolinsky 2014), con una expansión de solo 1.3 veces los píxeles.
+- En imágenes, la capa rala fija aprende menos dentro de cada tarea: el acierto en línea cae de 21 a
+  32 puntos en los tres bancos, y en los permutados ninguna tarea llega a 0.9. Interpretación, sin
+  aislar: el código binario de 64 unidades sobre una proyección al azar de los píxeles, sin centrar,
+  pierde información que las ocultas no recuperan. Es el límite que anticipa la teoría para entradas
+  de pocas dimensiones efectivas (Babadi y Sompolinsky 2014), con una expansión de solo 1.3 veces los
+  píxeles.
 - En el dividido por clases el olvido baja de 55.3 a 8.4 %, pero porque cada tarea se aprende poco
   (41.5 % justo después de aprenderla, contra 81.8 %): el acierto final empata.
-- `pmnist_agem`: en la calibración, con las semillas piloto, la capa rala queda debajo del default
-  (acierto final de 47.0 % con la tasa 0.003 y de 41.3 % con 0.01, contra 63.3 % del default con
-  0.01). La medición con las semillas 0 a 9 sigue en curso (metadato: 2026-12-22).
+- En los permutados olvida algo menos (−6.7 puntos en el de A-GEM, empate en el de HLOP), pero
+  aprende tanto menos que el acierto final cae 15.1 y 11.3 puntos. Los spikes por inferencia suben:
+  la capa agrega 64 unidades con tasa 1 a cada inferencia.
+- Los bancos no tenían criterio de paso y no cambian la decisión; confirman que el costo de la capa
+  no se paga en imágenes con esta versión.
 
 **Regla 6: la prueba mide lo que dice.** Antes de decidir se verificó:
 
@@ -4869,7 +4873,7 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 | 2026-12-22 | Pong | La economía de Pong con la regla de muerte de W2 y W4, leída sobre las mismas vidas (descriptivo) | Todas las vidas de la red habrían muerto antes de aprender, a los 441 pasos de mediana; el azar, a los 1 133 | La red paga unos 840 spikes por paso además del basal, juega al azar al principio y tarda unos 19 000 pasos en aprender. Sin crianza, Pong no deja vivir al aprendiz |
 | 2026-12-22 | Pong | Mundo que evoluciona en la misma vida, el default contra la salida H3c sin modos y log-odds sin modos, 30 semillas | No gana en nivel (−0.6, IC [−1.4, 0.2], y +0.9, IC [−0.05, 1.85]) ni en pasos por nivel; gana solo por energía (154 y 171 spikes menos por paso) | El techo del tramo lo pone el código de 8 sitios: los controles que ven lo mismo que la red llegan al nivel 11, y todas las versiones de la red quedan entre 13 y 15 |
 | 2026-12-22 | Pong, medición | Desvíos de la medición preinscrita | La máquina se reinició dos veces durante la medición; las corridas se retomaron con la caché por semilla. Durante la medición se agregó al mundo el registro del bloque que dispara cada subida, sin cambiar la dinámica: la semilla 0 del default, corrida de nuevo, da los mismos eventos y niveles. El control del actor directo se agregó después de preinscribir y es descriptivo | Reinicios del entorno; pedido de una revisión externa |
-| 2026-12-21 | Cerebro, capa rala fija | Prueba formal de la capa rala fija de la exploración de 8.5 (128 unidades, 8 activas, calibradas en las semillas piloto) dentro del default vigente, en W4, contra el default, 272 semillas nuevas (2514 a 2785), con la energía de la capa contada ([6.20](#620-capa-rala-fija-en-el-cerebro-prueba-formal)) | Anticipa más, +0.014 (IC [0.011, 0.017]), y vive menos, −3 624 pasos (IC [−4 677, −2 570]). La no inferioridad de la vida no se cumple: ra − 0.9 vm −763 (IC [−1 792, 266]), McNemar 16 contra 87 a favor del default. La del balance tampoco, por poco: el límite inferior del IC es −1.37 × 10⁻⁵, con el margen en −10⁻⁵. No pasa al default, ni por los criterios preinscritos ni por la regla 8 de 2.5 | La energía. La capa cuesta 3.2 × 10⁻⁴ por paso, 8 unidades con tasa 1 en cada propagación, y agranda el circuito lateral de la primera oculta. El gasto total sube 4.5 × 10⁻⁴ por paso; el ingreso de anticipar mejor, 4.2 × 10⁻⁴. Después del destete el balance queda 4.7 × 10⁻⁵ peor por paso, y mueren 107 vidas contra 36, todas por energía. La prueba de concepto de 8.5 no contaba la energía. Por la regla 6, no se borra: queda como candidata fuera del default, con tests |
+| 2026-12-21 | Cerebro, capa rala fija | Prueba formal de la capa rala fija de la exploración de 8.5 (128 unidades, 8 activas, calibradas en las semillas piloto) dentro del default vigente, en W4, contra el default, 272 semillas nuevas (2514 a 2785), con la energía de la capa contada ([6.20](#620-capa-rala-fija-en-el-cerebro-prueba-formal)) | Anticipa más, +0.014 (IC [0.011, 0.017]), y vive menos, −3 624 pasos (IC [−4 677, −2 570]). La no inferioridad de la vida no se cumple: ra − 0.9 vm −763 (IC [−1 792, 266]), McNemar 16 contra 87 a favor del default. La del balance tampoco, por poco: el límite inferior del IC es −1.37 × 10⁻⁵, con el margen en −10⁻⁵. No pasa al default, ni por los criterios preinscritos ni por la regla 8 de 2.5. En los tres bancos, medidos sin criterio de paso, el acierto final baja 2.5 a 15.1 puntos y el acierto en línea, 21 a 32 | La energía. La capa cuesta 3.2 × 10⁻⁴ por paso, 8 unidades con tasa 1 en cada propagación, y agranda el circuito lateral de la primera oculta. El gasto total sube 4.5 × 10⁻⁴ por paso; el ingreso de anticipar mejor, 4.2 × 10⁻⁴. Después del destete el balance queda 4.7 × 10⁻⁵ peor por paso, y mueren 107 vidas contra 36, todas por energía. La prueba de concepto de 8.5 no contaba la energía. Por la regla 6, no se borra: queda como candidata fuera del default, con tests |
 | 2026-12-21 | Etapa 5 | Octava prueba: el sueño con repaso generativo con la salida en log-odds del default, en los bancos (contra el sueño con la salida de H3c) y en W4 (contra el default, 272 semillas, 2242 a 2513), con control de validez previo | En `smnist_mir`, 20 semillas nuevas: 77.1 % contra 74.8 %, +2.3 (IC [−2.9, 7.4]); no cumple. En los permutados gana: +6.7 y +8.4 puntos. W4 no pasa su control de validez: al volver una estación, el default queda en 0.76 contra 0.43 con reglas nuevas. Descriptivo en W4: −1 982 pasos de vida (IC [−3 413, −550]) y −0.039 de anticipación ([6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba)) | En los bancos, la salida en log-odds aprende la tarea nueva (última tarea 91.2 contra 42.6 %) y olvida más las viejas (0.23 contra 0.10). En W4 no hay olvido que reparar, y el sueño cobra su energía y sus pasos sin percibir; la pérdida de anticipación no está aislada. Por la regla 6, el sueño no se borra |
 | 2026-12-21 | Etapa 5 | Séptima prueba: proyección con necesidad y salida en log-odds (`h3c_lo_hlopn`) en los bancos externos, semillas 0 a 9, contra `h3c_hlopn` y `h3c_lo` ([6.16](#616-proyección-con-necesidad-y-salida-en-log-odds-etapa-5-séptima-prueba)) | Supera a las dos piezas en los dos permutados: +3.5 (IC [0.7, 6.3]) y +4.4 (IC [4.0, 4.8]) puntos de A contra `h3c_hlopn`, +29.6 y +16.0 contra `h3c_lo`; 86.0 % en `pmnist_hlop`. Falla el control de daño en `pmnist_agem`: la primera tarea se aprende 6.0 puntos peor en línea que con `h3c_lo` (IC [−6.2, −5.8]). No gana por la regla preinscrita | La calibración eligió η 0.01 en `pmnist_agem`, contra 0.03 de `h3c_lo`, y en la primera tarea la red es `h3c_lo`: la pérdida es de la tasa. Con η ≥ 0.03, el aprendizaje rápido dispara capturas fuera de los cambios de tarea y el acierto final cae a 31.6 a 62.1 % |
 | 2026-12-21 | Medición, balance de energía | El balance por paso de W4 informado en 6.10 y 6.12 ([6.15](#615-auditoría-del-balance-de-energía)) | Era positivo para condiciones que mueren en la mayoría de las vidas: +1.1 × 10⁻⁴ en el default de 6.10, que muere en 268 de 272. Con la penalidad de la apuesta errada, −4.0 × 10⁻⁴. En 6.12, la lectura de que lo baja el balance 3.0 × 10⁻⁵ contra pc se invierte: lo sube el balance 2.0 × 10⁻⁴ (IC [1.6, 2.4] × 10⁻⁴). El criterio 2 de la etapa 4, medido en W2, se sostiene. El criterio del balance de 6.14 se aplicó con la fórmula anterior: con la penalidad, vm − lo pasa de −3.8 × 10⁻⁵ a +1.5 × 10⁻⁴ (IC [1.3, 1.7] × 10⁻⁴) | La fórmula, (ingreso − gasto) / vida, se escribió para W2, que no tiene penalidad. W4 agregó un flujo que el mundo descuenta de E sin pasar por el gasto. La fórmula omitía además el daño de las amenazas, 1 × 10⁻⁵ por paso. Corregida con un libro de energía por agente y un test de invariante |
@@ -5755,9 +5759,9 @@ Filas en las tablas de arriba.
 `h3c_lo_vm_ra`, el default con la entrada pasada por una capa fija de 1 024 unidades con 64 activas,
 contra `h3c_lo_vm`, semillas 0 a 9 (metadato: 2026-12-22; resumen en
 `results/externo/resumen_rala.json`). No entra en las tablas de arriba: no pasó al default. Acierto
-final 60.8 % en `pmnist_hlop` (−11.3 puntos) y 35.1 % en `smnist_mir` (−2.5, IC [−6.9, 2.0]); el
-acierto en línea cae unos 22 puntos en los dos. En el dividido, el olvido baja de 55.3 a 8.4 % porque
-cada tarea se aprende menos. `pmnist_agem` sigue en medición.
+final 48.2 % en `pmnist_agem` (−15.1 puntos), 60.8 % en `pmnist_hlop` (−11.3) y 35.1 % en
+`smnist_mir` (−2.5, IC [−6.9, 2.0]); el acierto en línea cae de 21 a 32 puntos. Olvida menos, porque
+cada tarea se aprende menos: en el dividido, el olvido baja de 55.3 a 8.4 %.
 
 **Etapa 5, séptima prueba: proyección con necesidad y salida en log-odds**
 ([6.16](#616-proyección-con-necesidad-y-salida-en-log-odds-etapa-5-séptima-prueba)). `h3c_lo_hlopn`,
