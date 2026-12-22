@@ -87,13 +87,21 @@ salía positivo en condiciones que mueren en casi todas las vidas. Corregido, ni
 energía después del destete; las conclusiones de la etapa 4 no cambian
 ([6.15](#615-auditoría-del-balance-de-energía)).
 
+Pong es el primer banco de vida real ([6.19](#619-pong-banco-de-vida-real)). Usa el juego, la
+codificación y la duración de DishBrain, con el azar calibrado a su control in silico. En los
+minutos 6 a 20, el default hace 1.34 golpes por peloteo (IC [1.23, 1.45]), sobre los 1.14 de las
+neuronas humanas, con la misma mejora. Un DQN chico con la misma entrada y el mismo presupuesto
+hace 7.04: la red pierde la velocidad. A la larga gana la tasa final con dificultad fija, 0.965
+contra 0.86 a 0.91 del RL. En un mundo que se vuelve más difícil en la misma vida llega al nivel 14,
+contra 3.6 del DQN; el techo de ese tramo lo pone el código de 8 sitios.
+
 La primera generación, `Cortex` con el `Thinker`, queda como vara de comparación
 ([4.5](#45-línea-de-base-cortex-y-thinker)).
 
 ### Estado del plan
 
 Una etapa empieza solo cuando la anterior cumple su criterio de salida, preinscrito antes de medir
-([2.5](#25-plan-de-investigación-por-etapas)). Estado al 2026-12-21:
+([2.5](#25-plan-de-investigación-por-etapas)). Estado al 2026-12-22:
 
 | Etapa | Estado | Resultado que la cierra o la bloquea |
 |---|---|---|
@@ -106,13 +114,38 @@ Una etapa empieza solo cuando la anterior cumple su criterio de salida, preinscr
 | 6. Regulación y acción | Bloqueada | Espera la etapa 5 |
 | 7. Vida autónoma | Bloqueada | Espera la etapa 6. Referencia: el aprendiz mínimo con tabla vive 30 000 de 30 000 pasos |
 | 8. Evolución de la arquitectura | Bloqueada | La regla evolutiva de la etapa 3 no se trasladó a spikes ([6.1.5](#615-etapa-3-crédito-entre-capas)) |
+| Banco de vida real: Pong | **Medido** | Con el juego, la codificación y la duración de DishBrain, el default hace 1.34 golpes por peloteo en los minutos 6 a 20 (IC [1.23, 1.45]), sobre los 1.14 del cultivo humano, con la misma mejora. Pierde la sesión contra DQN, A2C y PPO con el mismo presupuesto, y les gana la tasa final con dificultad fija (0.965) y el nivel en el mundo que evoluciona (14.0 contra 3.6, 12.5 y 10.5). Contra sus versiones pasadas gana la tasa final y empata el nivel con menos energía ([6.19](#619-pong-banco-de-vida-real)) |
 | Meta transversal: comparación externa | **Ronda 1 medida** | Meta: superar la mejor cifra publicada en bancos públicos de aprendizaje continuo de una pasada. La red por defecto queda al nivel de SGD sin protección: 46.9 % en MNIST permutado de A-GEM (mejor publicada 93.5 %), 70.3 % en el de HLOP (95.15 %) y 19.0 % en MNIST dividido de MIR (87.6 %). Con el sueño con repaso generativo, candidato: 80.9 %, 78.5 % y 75.0 % ([9.1](#91-comparación-externa)) |
 
 ### Lo que sigue
 
 Pasos propuestos; cada criterio se preinscribe antes de medir.
 
-1. **Etapa 5, siguiente pieza.** La proyección ortogonal hebbiana cerró su ciclo de pruebas en el
+1. **Velocidad inicial.** La brecha que dejó Pong
+   ([6.19](#619-pong-banco-de-vida-real)): la red aprende mejor que el RL profundo a la larga y se
+   readapta mejor en un mundo que cambia, pero en la sesión de 20 minutos pierde con los tres
+   (7.04 golpes por peloteo del DQN contra 1.34) y tarda 18 900 pasos hasta el criterio contra
+   9 450. Con la regla de muerte de W4, toda vida de la red terminaría a los 441 pasos de mediana,
+   antes de aprender.
+2. **Herencia entre generaciones.** Que una red que muere deje lo aprendido a la siguiente, para
+   que la evolución no empiece cada vida desde cero en un mundo que ya evolucionó. Cuatro formas,
+   comparadas en el Pong que evoluciona con la misma regla del entrenador: desde cero; clon exacto
+   de la red que caduca; clon rejuvenecido, con los pesos achicados, ruido y un período crítico
+   nuevo ([Ash y Adams 2020](https://arxiv.org/abs/1910.08475), achicar y perturbar); y enseñanza
+   del padre al hijo, en la que el hijo nace de cero y aprende viendo jugar al padre. Literatura a
+   leer en los dos sentidos: la herencia de lo adquirido en redes que aprenden y evolucionan
+   ([Sasaki y Tokoro 1999](https://www.sonycsl.co.jp/publications/id21648/), Artificial Life 5:203;
+   [2000](https://www.sonycsl.co.jp/?p=21716), Knowledge and Information Systems 2:201), que comparan
+   la herencia lamarckiana con la darwiniana y distintas tasas de herencia en mundos que cambian; y la pérdida de
+   plasticidad de las redes que aprenden siempre ([Dohare et al. 2024](https://doi.org/10.1038/s41586-024-07711-7)),
+   que el clon exacto heredaría.
+3. **Costo de moverse en Pong.** Un costo de energía por acto y una inercia motora, como reglas del
+   mundo, contra el temblor de la paleta. Se mide el temblor, la tasa de golpe y la energía.
+4. **Un mundo donde el default olvide.** Es el requisito para medir cualquier pieza contra el olvido,
+   la proyección y el sueño incluidos: en W4 el default no olvida
+   ([6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba)) y W5 no se pudo
+   validar ([6.11](#611-memoria-de-largo-plazo-w5-etapa-5-quinta-prueba)).
+5. **Etapa 5, siguiente pieza.** La proyección ortogonal hebbiana cerró su ciclo de pruebas en el
    mundo y queda como candidata de bancos ([6.11](#611-memoria-de-largo-plazo-w5-etapa-5-quinta-prueba)). W4 sigue como mundo de evaluación
    ([6.10](#610-un-mundo-en-el-que-la-inteligencia-paga-w4-etapa-5-cuarta-prueba)). El sueño con repaso generativo gana en los tres bancos
    ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)). En W4 el default no olvida y el sueño solo cuesta ([6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba)): queda como
@@ -124,7 +157,7 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    ([6.16](#616-proyección-con-necesidad-y-salida-en-log-odds-etapa-5-séptima-prueba)). Siguiente
    hipótesis para los bancos: el proyector suave de tipo OWM, sin capturas, con la tasa de la salida en
    log-odds.
-2. **Sueño: un hipocampo conjuntivo.** El sueño por necesidad gana en el dividido y daña en W4
+6. **Sueño: un hipocampo conjuntivo.** El sueño por necesidad gana en el dividido y daña en W4
    ([6.20](#620-sueño-por-necesidad-etapa-5-novena-prueba)). En los dos casos, la causa del daño es
    la misma: el modelo de factores del hipocampo no guarda conjunciones, y en W4 sus memorias no son
    fieles. Pasos propuestos:
@@ -133,9 +166,9 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    - que el hambre suprima el sueño.
 
    Con eso se repite la novena prueba con la regla 8.
-3. **Profundidad sin etiquetas.** La etapa 3 dejó abierta la pregunta de si la profundidad paga.
+7. **Profundidad sin etiquetas.** La etapa 3 dejó abierta la pregunta de si la profundidad paga.
    En el mundo: dos capas ocultas contra una con el mismo número de neuronas.
-4. **Distancia con el techo.** Con la salida en log-odds
+8. **Distancia con el techo.** Con la salida en log-odds
    ([6.12](#612-error-de-salida-en-el-dominio-log-odds-prueba-formal)), el cerebro vuelve al 90 % de
    su acierto previo tras un cambio de reglas de W2 en una mediana de 881 pasos, contra 2 503 antes
    y 321 de la tabla, y anticipa 0.86 contra 0.98 de la tabla. Lo que queda de la distancia: capacidad
@@ -143,7 +176,7 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    [8.5](#85-líneas-exploratorias-cambios-de-dominio): la velocidad por modo, ya en el default
    ([6.14](#614-velocidad-propia-por-modo-local-prueba-formal)), y la capa rala fija.
    El costo de la salida en log-odds, más olvido en los bancos, queda sin medir en el mundo.
-5. **Olvido y velocidad, medidos contra el estado del arte.** En la comparación externa
+9. **Olvido y velocidad, medidos contra el estado del arte.** En la comparación externa
    ([9.1](#91-comparación-externa)), la red queda al nivel de SGD sin protección en tres bancos
    públicos de una pasada, 20 a 40 puntos debajo de EWC y SI y 25 debajo de HLOP. La brecha
    mayor es el olvido. La consolidación local de tipo SI ([6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)) cerró 18.5 puntos en el
@@ -152,15 +185,6 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    generativo ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)) deja el olvido casi en cero en el permutado de A-GEM (BWT −0.8
    puntos). Lo que queda es la velocidad en una pasada: justo después de cada tarea, 81.6 % contra
    96.3 % de SGD.
-6. **Banco de vida real: Pong, después de cerrar las pruebas en curso.** El juego como mundo: la
-   pelota es el recurso, pegarle da energía y errarle cuesta; el cerebro aprende por necesidad,
-   anticipa la trayectoria y duerme entre partidas. Medidas: tiempo de juego hasta aprender, largo
-   de los peloteos, energía gastada. Comparaciones: red al azar, métodos de aprendizaje por refuerzo
-   en las mismas condiciones, el cultivo de neuronas que aprendió Pong (DishBrain, Kagan et al.
-   2022) y las versiones anteriores de la propia red, para seguir la mejora de la arquitectura en el
-   tiempo. La capacidad de actuar en tiempo real pertenece a la etapa 6; el banco se usa también
-   como medición transversal. Un juego propio que exija memoria y planificación queda como segundo
-   banco.
 
 Todo lo que figura abajo está medido con los scripts de `experiments/`, y los archivos de cada
 corrida están en `results/`. El documento separa lo **medido** de lo que sigue siendo
@@ -1190,6 +1214,28 @@ minuto por semilla, la misma regla se repite con 20 semillas, de la 0 a la 19.
   de secuencias es el equivocado.
 - G: si al pasar la memoria de trabajo a neuronas se pierde el razonamiento ya logrado, el
   Thinker es un programa con control aprendido y no una red.
+
+### 5.8 Registro de decisiones
+
+Cada fila es una decisión de protocolo o de diseño de una prueba: qué se decidió, con qué evidencia y
+por qué regla. Las filas van de la más reciente a la más antigua. La fecha es un metadato.
+
+| Fecha | Decisión | Evidencia | Regla |
+|---|---|---|---|
+| 2026-12-22 | Sueño por necesidad: el sueño no pasa al default y queda como candidato | W4 no cumple la no inferioridad en vida ni en anticipación ([6.20](#620-sueño-por-necesidad-etapa-5-novena-prueba)); el dividido gana | Regla 8 y regla 6 de [2.5](#25-plan-de-investigación-por-etapas) |
+| 2026-12-21 | Sueño por necesidad: θ_on 0.02, el extremo inferior de la grilla, sin extenderla | Acierto final 0.812, 0.750 y 0.615 en `smnist_mir`, semillas piloto 120 a 129 | Regla del borde preinscrita en `criterios_etapa5_sn.json` |
+| 2026-12-21 | Sueño por necesidad: sin calibración propia en W4; usa el θ_on de los bancos | La red es una sola | Red única ([2.3](#23-reglas-de-evidencia)) |
+| 2026-12-21 | Sueño por necesidad: control de realidad, con un margen de 0.15 sobre la brecha entre el error en lo generado y el error real | Brecha de desarrollo: 0.05 en el dividido y de 0.26 a 0.30 en W4 (3 semillas). Sin el control, las sondas de W4 disparaban falsas alarmas | Regla 7 (el silenciador de un receptor) |
+| 2026-12-21 | Sueño por necesidad: la señal es la detección directa del olvido de lo ausente; la presión por cambio sináptico queda como medida descriptiva | El cambio sináptico relativo por muestra es 23 veces mayor en W4, que no olvida, que en el dividido, que olvida | Principio de necesidad ([2.5](#25-plan-de-investigación-por-etapas)) y relevamiento de [3.7](#37-sueño-y-reorganización) |
+| 2026-12-21 | Sueño en W4: el hipocampo conjuntivo no entra en la novena prueba | El diagnóstico aisló la causa (conjunciones falsas), pero arreglarla es una pieza nueva | Regla 1 de 2.5: cada mecanismo, con su hipótesis y su prueba |
+| 2026-12-21 | Pong: el temblor de la paleta se registra y no se corrige en la medición. Línea futura: un costo energético de moverse como regla del mundo y una inercia motora | Causa: la política del actor es estocástica (softmax con temperatura) y el sensor es un código de lugar de 8 franjas de 5 unidades. Además, el acto es todo o nada con paso fijo. Es un control todo o nada con un sensor cuantizado: dentro de la franja central no hay error que corregir y la paleta oscila. En la semilla 0 del default, los cambios de sentido bajan de 35 cada 100 pasos al inicio a 10 al final, y la fracción de pasos quieta sube de 0.42 a 0.65 | Una sola red: no se agregan piezas para Pong. La medición preinscrita no se toca ([5.4](#54-preinscripción-de-criterios)) |
+| 2026-12-21 | Pong: revisión externa del piloto daf10a5, punto por punto | Dos puntos fueron lecturas erradas, verificadas contra los datos. La paleta del nivel 1 mide 14.4 en el registro y en el video. Que la red esté adaptada al nivel 0 recién en el paso 53 447 se debe a que el mundo empieza a evolucionar en el 50 000. Los demás puntos son válidos y quedaron incorporados en [6.19](#619-pong-banco-de-vida-real): la deuda de energía por condición, con el paso en que habría muerto con la regla de W4; el bloque que dispara cada subida, en el registro y en el rótulo de los videos; la probabilidad de subir por suerte; lo explícito sobre la velocidad por modo local, la entrada y el actor-crítico; y el control sin capa oculta en la lectura | Separar evidencia de interpretación; resultados negativos y desvíos registrados ([2.5](#25-plan-de-investigación-por-etapas)) |
+| 2026-12-21 | Pong: el mundo evoluciona dentro de la misma vida y sin reiniciar el cerebro. El tramo de dificultad fija (pasos 0 a 50 000) queda intacto para la comparación externa. Desde ahí, la pelota se acelera y la paleta se achica cuando se domina el nivel | Mide la adaptación en línea a un mundo que cambia. Con dificultad fija, los primeros pasos de cada vida son idénticos con y sin evolución (test). En las semillas piloto, el seguidor reactivo llega al nivel 17 a 22 y el interceptor al 30: la escala separa el control reactivo del anticipativo | Necesidad: la vida se evalúa en un mundo; preinscripción antes de medir |
+| 2026-12-21 | Pong: regla de subida, un bloque de 40 llegadas con 90 % de golpes, por bloques sin solapamiento | Con ventana deslizante, el seguidor subía por azar hasta el nivel 20 (semillas piloto). Por bloques, la probabilidad de subir con un bloque es 63 % con una tasa real de 0.90, 26 % con 0.85, 7.6 % con 0.80 y 1.6 % con 0.75 (binomial). Una tasa de 0.80 sube en promedio cada 13 bloques: el nivel alcanzado mide la capacidad, con un margen de suerte declarado | Calibración con semillas piloto ([5.5](#55-semillas-piloto-de-selección-y-de-medición)) |
+| 2026-12-21 | Pong: sin muerte en la vida medida. La energía puede quedar en deuda, y la deuda pesa en el impulso | La sesión de DishBrain dura 20 minutos fijos y mide el aprendizaje en ese tiempo. Con la regla de muerte de W4, todas las vidas del default habrían muerto en una mediana de 441 pasos, antes de aprender. Perder la pelota cuesta energía, así que la necesidad está. El paso en que cada vida habría muerto se informa por condición | Necesidad ([2.5](#25-plan-de-investigación-por-etapas)): perder cuesta. Honestidad de la comparación: igual duración que DishBrain |
+| 2026-12-21 | Pong: qué recibe cada sistema. Todos reciben la codificación de DishBrain (8 sitios de lugar de la altura relativa a la paleta, con la tasa como distancia horizontal), sin imagen, sin punto de llegada y sin velocidad. La red recibe además la energía; el RL, +1 y −1 | La red no recibe más información que el RL ni que DishBrain. Su objetivo de anticipación es su propia entrada siguiente. Por eso no hace falta una variante con información comparable | Honestidad de la comparación; una sola red: la interfaz es delgada y queda en el mundo |
+| 2026-12-21 | Pong: el protocolo comparable es el de DishBrain ([Kagan et al. 2022](https://doi.org/10.1016/j.neuron.2022.09.001)) con el presupuesto de [Khajehnejad et al. 2024](https://arxiv.org/abs/2405.16946): mismo juego, 20 minutos con unos 70 peloteos, ventanas de 0 a 5 y 6 a 20 minutos, y largo medio, aces y peloteos largos | Son las únicas mediciones publicadas de aprendizaje de Pong en tiempo real que comparan neuronas biológicas y RL profundo con el mismo presupuesto. El azar se calibró con las semillas piloto contra su control in silico (0.80 contra 0.80 a 0.83 golpes por peloteo), así que las cifras absolutas se comparan sin normalizar | Comparación contra controles competitivos y cifras publicadas; preinscripción |
+| 2026-12-21 | Origen de la regla 8 de [2.5](#25-plan-de-investigación-por-etapas), que agrega la línea del sueño | En el sueño, la ganancia estaba en los bancos y el costo en el mundo. Con la regla vieja, una pieza que gana en un banco válido y cuesta en un mundo que no mide lo que aporta no podía entrar nunca al default | Regla 6 de 2.5 y su revisión |
 
 ## 6. Resultados por componente
 
@@ -4417,6 +4463,312 @@ diagnóstico de 6.13, así que el criterio usa 20 semillas nuevas, de la 10 a la
 - En el mundo, aislar la causa de la pérdida de anticipación con repasos que no se recorten, o con
   un hipocampo binario. La causa quedó aislada en [6.20](#620-sueño-por-necesidad-etapa-5-novena-prueba).
 
+### 6.19 Pong: banco de vida real
+
+Primer banco de vida real. Sirve para tres cosas: ubicar la red frente a laboratorios externos con
+un protocolo comparable, seguir la mejora de la arquitectura contra sus versiones pasadas y exigirle
+a la red en un mundo que cambia. Es una medición: la red no cambió. Mundo en
+`bioelastic/mundo/pong.py`, controles de refuerzo profundo en `bioelastic/mundo/pong_rl.py`, banco en
+`experiments/exp_pong.py`, criterios en `experiments/pong_criterios.json` (preinscritos en 7958354,
+antes de medir), resumen en `results/pong/medicion/resumen.json` y tests en `tests/test_pong.py`.
+Metadato: 2026-12-21.
+
+**Lo que se leyó antes de diseñar** (regla 7 de [2.5](#25-plan-de-investigación-por-etapas): lo
+que funcionó y dónde chocaron otros).
+
+- **DishBrain** ([Kagan et al. 2022](https://doi.org/10.1016/j.neuron.2022.09.001)). Neuronas
+  corticales cultivadas sobre una matriz de electrodos juegan un Pong simplificado: una paleta y la
+  pelota que rebota en las otras tres paredes. La entrada es un código de lugar en 8 electrodos, la
+  altura de la pelota relativa a la paleta, y un código de tasa de 4 a 40 Hz para la distancia
+  horizontal. La salida es la actividad de dos regiones motoras, una sube la paleta y la otra la baja.
+  El juego se actualiza cada 10 ms. Al golpear, la red recibe un estímulo predecible (100 Hz, 100 ms,
+  en los 8 electrodos); al errar, uno impredecible (5 Hz, 4 s) y 4 s de reposo. Sesiones de 20
+  minutos, unos 69 peloteos, y comparación de los minutos 0 a 5 con los 6 a 20. Medidas: largo medio
+  del peloteo (golpes por peloteo), porcentaje de aces (peloteos sin golpe) y de peloteos largos.
+  Medias leídas de su figura 5 (con un error de lectura del orden de 0.02): las neuronas humanas
+  pasan de 0.67 a 1.14 golpes por peloteo y las de ratón de 0.79 a 1.03; el control in silico movido
+  por ruido queda en 0.83 y 0.80, y el de medio sin células en 0.90 y 0.88. Dónde chocó: el efecto
+  es chico frente a sus controles, los cultivos empiezan debajo del azar, los peloteos de 3 golpes o
+  más no pasan del 11 %, y la lectura de «sentiencia» recibió una crítica de 30 investigadores
+  ([Balci et al. 2023](https://doi.org/10.1016/j.neuron.2023.02.009)).
+- **DishBrain contra refuerzo profundo** ([Khajehnejad et al. 2024](https://arxiv.org/abs/2405.16946),
+  versión de revista en Cyborg Bionic Syst. 2025). DQN, A2C y PPO en el mismo juego, con 70
+  episodios por corrida para igualar los unos 69 peloteos de una sesión de 20 minutos, 150 semillas
+  por algoritmo y tres entradas: imagen de 40 × 40, posiciones de paleta y pelota, y una parecida a la
+  de DishBrain (8 franjas de altura y la distancia). En 70 episodios ningún algoritmo mejora con
+  significación (0.70 a 0.79 golpes por peloteo, figura 7E), y los cultivos sí (de 0.65 a 0.72 a
+  0.85 y 0.86 en ese conjunto de datos). Dónde chocó: el RL recibe diferencias de cuadros que, según
+  los autores, no captan bien el movimiento, la búsqueda de hiperparámetros fue limitada y los
+  agentes necesitan miles de episodios. El resultado depende de cómo se implemente el RL.
+- **Inferencia activa.** Agentes con aprendizaje contrafáctico y memoria de 1 a 4 pasos
+  ([Paul et al. 2025](https://arxiv.org/abs/2508.06980)) reproducen la mejora de DishBrain: con un
+  paso de memoria quedan 0.17 golpes por encima del cultivo de ratón; con cuatro, mucho más. Dónde
+  chocó: el resultado es muy sensible a la estructura del modelo, y memorias de 4 pasos o más no
+  tienen respaldo en el cultivo.
+- **Redes de spikes con reglas locales.** BrainScaleS-2 aprende un Pong simplificado por
+  seguimiento suave con STDP modulada por recompensa ([Wunderlich et al. 2019](https://doi.org/10.3389/fnins.2019.00260)).
+  Una red de spikes de corteza visual y motora aprende un juego de raqueta y pelota con STDP y
+  recompensa ([Anwar et al. 2022](https://doi.org/10.1371/journal.pone.0265808)). Ninguna se mide
+  contra DishBrain ni contra RL con el mismo presupuesto.
+- **Atari Pong (ALE)**, la referencia de escala, con píxeles. En el banco Atari 100k (100 000 actos,
+  400 000 cuadros, unas 2 horas de juego), el azar hace −21, una persona 15, PPO −20 y los mejores
+  modelos del mundo 13 a 19 ([Hafner et al. 2023](https://arxiv.org/abs/2301.04104), tabla 9). DQN
+  sin límite usó 50 millones de cuadros.
+
+**Analogía de control** (regla 7). Devolver la pelota es un problema de seguimiento. La paleta que
+sigue la altura de la pelota es un controlador proporcional sobre el error de seguimiento con
+saturación de velocidad: alcanza mientras la paleta sea más rápida que la componente vertical de la
+pelota. Si no, se atrasa, como un amplificador limitado por su velocidad de respuesta. La
+alternativa es anticipativa: predecir el punto de llegada. Los rebotes se vuelven lineales con el
+método de las imágenes. Se despliegan las paredes, la trayectoria es una recta, y la altura real es
+la onda triangular de la altura desplegada: llegada = pliegue(y + v_y t). El interceptor de los
+controles hace exactamente eso. El mundo que evoluciona usa esta separación: sube la velocidad de la
+pelota hasta que el seguimiento reactivo no alcanza y solo la anticipación paga.
+
+**Protocolo elegido** (preinscrito):
+
+- **Juego.** El de DishBrain: arena de 40 × 40, paleta de 15, pelota de radio 1. Pelota y paleta
+  se mueven 1 por paso. Saque desde un lugar y una dirección al azar, ángulo de hasta 50°, un giro de
+  hasta 15° en cada golpe y una pausa de 30 pasos tras errar. El largo de la paleta y la pausa se
+  calibraron con las semillas piloto 100 a 199 para que el azar reproduzca el control in silico de
+  DishBrain. En 10 000 pasos, el azar hace 70.1 peloteos, 0.80 golpes por peloteo, 55.8 % de aces
+  y 9.0 % de peloteos largos, contra 69, 0.80 a 0.83, 54 a 56 % y 9 % de DishBrain. Así las cifras
+  absolutas se comparan sin normalizar.
+- **Sesión comparable.** Los primeros 10 000 pasos de cada vida son los 20 minutos de DishBrain:
+  ventanas de 0 a 2 500 (minutos 0 a 5) y de 2 500 a 10 000 (minutos 6 a 20). Mismo juego, mismo
+  presupuesto en peloteos del azar y mismas medidas. Largo medio = golpes / errores de la ventana,
+  sin el sesgo del peloteo que cruza el corte; peloteo largo = 3 golpes o más.
+- **Vida con dificultad fija.** 50 000 pasos. Mejor aprendizaje: tasa de golpe entre los pasos 40 000
+  y 50 000. Más rápido: pasos hasta el criterio, una ventana de 2 500 pasos con tasa de golpe
+  ≥ 0.9.
+- **Mundo que evoluciona, en la misma vida y sin reiniciar el cerebro** (semillas 0 a 29). Desde el
+  paso 50 000 hasta el 150 000, las llegadas a la paleta se agrupan en bloques de 40. Si un bloque
+  tiene 90 % de golpes, el mundo sube un nivel: la pelota pasa a 1 + 0.15 n por paso y la paleta a
+  máx(6, 15 − 0.6 n), hasta el nivel 30. Como un entrenador: el mundo avanza cuando se domina el
+  nivel. La regla es la misma para todos. Con dificultad fija, el seguidor baja de 0.9 de tasa de
+  golpe entre los niveles 8 y 10; en las semillas piloto, con esta regla, llega al nivel 17 a 22, y
+  el interceptor al 30.
+- **Necesidad.** La red tiene energía, y solo el mundo la escribe. El basal cuesta 0.0004 por
+  paso, y se cobran los spikes y las sinapsis con los precios de W4. Golpear da +0.15 y errar cuesta
+  0.10, como la apuesta errada de W4. La reserva se llena en 0.7, el equilibrio del genoma, y no hay
+  muerte: la energía puede quedar en deuda, y la deuda pesa en el impulso.
+- **Interfaz delgada, en el mundo.** El cerebro es `CerebroTasas` sin cambios
+  ([4.1](#41-arquitectura-vigente-el-cerebro-en-tasas)), con 3 actos: bajar, quedarse y subir.
+  - **Quién mueve la paleta.** El actor-crítico lineal de tres factores del cerebro: TD(λ) con
+    trazas de elegibilidad, que lee la entrada y las ocultas, igual que en W2 y W4. La recompensa es
+    la reducción del impulso de energía, con la misma `Homeostasis` y la misma `Emocion` del mundo,
+    que fijan también la temperatura de la política.
+  - **Qué anticipan las ocultas.** El sitio de lugar del paso siguiente, agrupado en 4. La red no
+    recibe imagen.
+  - **La velocidad por modo del default** es la local: el circuito lateral de cada capa estima los
+    modos de su entrada con la regla de Sanger y frena los fuertes
+    ([6.14](#614-velocidad-propia-por-modo-local-prueba-formal)). No es la inversión global de la
+    covarianza de la exploración de [8.5](#85-líneas-exploratorias-cambios-de-dominio).
+- **Qué información recibe cada sistema.**
+  - La red recibe la corriente sensorial de DishBrain: 8 sitios de lugar con la intensidad como
+    código de tasa, los 8 sitios del paso anterior y la copia eferente del último acto. Recibe
+    además el hambre y la energía. Su objetivo de anticipación es parte de su propia entrada. No
+    recibe el punto de llegada ni la velocidad de la pelota. Ningún sistema los recibe, así que no
+    hace falta una variante con información comparable.
+  - El RL recibe la misma corriente y la copia eferente, con +1 al golpear y −1 al errar. Es una
+    recompensa más limpia que la de la red, que mezcla el costo basal y el de los spikes. Aprende con
+    retropropagación y Adam, con varias actualizaciones por paso.
+  - DishBrain recibe la estimulación de lugar y de tasa y la retroalimentación predecible o
+    impredecible.
+- **Controles.**
+  - Azar: el control in silico de DishBrain.
+  - Seguidor: control proporcional.
+  - Interceptor: anticipativo, por el método de las imágenes.
+  - DQN, A2C y PPO chicos en numpy: una capa oculta de 64, γ 0.95, con el mismo presupuesto de
+    pasos y la misma regla del entrenador. Sus hiperparámetros se eligieron con las semillas piloto
+    100 a 109, con la mayor tasa de golpe media en la vida (`results/pong/piloto_rl/eleccion_rl.json`).
+- **Versiones de la red.**
+  - El default vigente: salida en log-odds, velocidad por modo 0.3, tasa 0.3, período crítico y g3.
+  - La salida en log-odds sin modos, con tasa 0.1: el default entre 6.12 y 6.14.
+  - La salida de H3c sin modos, con tasa 0.1: el default hasta 6.12.
+  - El reservorio: el default con las ocultas fijas.
+- **Semillas y regla.** Medición con las semillas 0 a 99, nuevas y registradas. La comparación
+  es simétrica y pareada por semilla: IC 95 % de la diferencia y McNemar exacto sobre un binario. Se
+  aplica la regla de prioridad de 2.5 (mejor, más rápido, menos energía), con los binarios
+  preinscritos: supera el percentil 95 del azar en la sesión, llega al criterio en la vida y llega
+  al nivel 10 en el mundo que evoluciona.
+
+**Resultados** (semillas de medición 0 a 99; el mundo que evoluciona, 0 a 29; resumen en
+`results/pong/medicion/resumen.json`, por semilla en `results/pong/medicion/<condición>/`). Los IC son
+del 95 %. Reproducibilidad: la semilla 0 del default, corrida de nuevo con el código final, da los
+mismos eventos, métricas y niveles (`results/pong/verificacion/`).
+
+*Sesión comparable con DishBrain* (pasos 0 a 10 000; largo medio = golpes por peloteo):
+
+| Sistema | n | Largo, min 0 a 5 | Largo, min 6 a 20 | Mejora | Aces (%) | Largos ≥ 3 (%) |
+|---|---|---|---|---|---|---|
+| DishBrain, neuronas humanas (publicado) | 138 sesiones | 0.67 | 1.14 | +0.47 | 55 → 49 | 4.5 → 10.7 |
+| DishBrain, neuronas de ratón (publicado) | 101 sesiones | 0.79 | 1.03 | +0.24 | 54 → 50 | 7.3 → 12.3 |
+| DishBrain, control in silico (publicado) | 38 sesiones | 0.83 | 0.80 | −0.03 | 54 → 56 | 9.4 → 8.6 |
+| DQN, A2C y PPO de Khajehnejad et al. (publicado, 70 episodios) | 150 semillas | 0.70 a 0.73 | 0.70 a 0.78 | sin mejora significativa | | |
+| Red, default vigente | 100 | 0.82 [0.76, 0.88] | 1.34 [1.23, 1.45] | +0.52 [0.39, 0.64] | 58 → 49 | 8.6 → 16.7 |
+| Red, salida log-odds sin modos | 100 | 0.82 [0.76, 0.88] | 1.04 [0.97, 1.10] | +0.22 [0.12, 0.31] | 58 → 52 | 8.3 → 13.1 |
+| Red, salida H3c sin modos | 100 | 0.85 [0.78, 0.91] | 1.02 [0.95, 1.09] | +0.17 [0.08, 0.27] | 57 → 52 | 9.0 → 12.9 |
+| Red, reservorio (ocultas fijas) | 100 | 0.87 [0.79, 0.95] | 0.90 [0.85, 0.94] | +0.03 [−0.07, 0.12] | 57 → 55 | 9.4 → 10.9 |
+| DQN (acá) | 100 | 1.07 [0.97, 1.16] | 7.04 [6.27, 7.80] | +5.97 [5.19, 6.75] | 54 → 26 | 11.6 → 47.9 |
+| A2C (acá) | 100 | 0.93 [0.85, 1.01] | 2.78 [2.41, 3.15] | +1.85 [1.48, 2.22] | 56 → 42 | 9.7 → 26.2 |
+| PPO (acá) | 100 | 1.07 [0.96, 1.17] | 3.01 [2.49, 3.52] | +1.94 [1.45, 2.44] | 54 → 41 | 11.0 → 29.3 |
+| Azar | 100 | 0.81 [0.74, 0.87] | 0.82 [0.78, 0.85] | +0.01 [−0.06, 0.08] | 57 → 55 | 8.2 → 9.1 |
+| Seguidor e interceptor | 100 | 27.9 | 81.1 | | 0 | 100 |
+
+- **P1, aprende en la sesión: cumple.** La mejora del default es +0.52 (IC [0.39, 0.64]).
+- **P2, frente a DishBrain: supera en el largo y empata en la mejora.** En los minutos 6 a 20 el
+  default hace 1.34 golpes por peloteo (IC [1.23, 1.45]), entero sobre los 1.14 de las neuronas
+  humanas. La mejora, +0.52, queda a la par de la de HCC, +0.47. Los aces bajan igual que en HCC
+  (de 58 a 49 %) y los peloteos largos suben más (de 8.6 a 16.7 %). Las versiones anteriores de la
+  red (1.02 y 1.04) quedan debajo de HCC y sobre el de ratón.
+- **P3, frente al RL con el mismo presupuesto: pierde con los tres.** DQN, −5.70 (IC [−6.47, −4.93]);
+  A2C, −1.44 (IC [−1.85, −1.04]); PPO, −1.67 (IC [−2.20, −1.14]), con McNemar a favor del RL. El
+  RL implementado acá, con la entrada de DishBrain y una actualización por paso, aprende en la sesión
+  mucho más que el publicado, que en 70 episodios no mejoraba. La conclusión publicada de que los
+  cultivos superan al RL en eficiencia de muestras depende de esa implementación: con esta, un DQN
+  chico llega a 7 golpes por peloteo en los mismos 20 minutos.
+
+*Vida con dificultad fija* (50 000 pasos; regla de prioridad: tasa final, después pasos hasta el
+criterio y después spikes):
+
+| Sistema | Tasa de golpe final (pasos 40 000 a 50 000) | Llega al criterio | Pasos hasta el criterio | Spikes por paso |
+|---|---|---|---|---|
+| Red, default vigente | 0.965 [0.948, 0.982] | 98 % | 18 900 [17 168, 20 632] | 835 |
+| Red, salida H3c sin modos | 0.931 [0.913, 0.949] | 96 % | 26 375 [24 629, 28 121] | 897 |
+| Red, log-odds sin modos | 0.925 [0.901, 0.950] | 95 % | 27 625 [24 558, 30 692] | 872 |
+| Red, reservorio | 0.909 [0.882, 0.937] | 91 % | 34 725 [30 327, 39 123] | 536 |
+| DQN | 0.863 [0.847, 0.879] | 100 % | 9 450 [8 695, 10 205] | — |
+| A2C | 0.910 [0.897, 0.922] | 100 % | 13 625 [12 620, 14 630] | — |
+| PPO | 0.879 [0.860, 0.899] | 100 % | 16 450 [14 761, 18 139] | — |
+| Azar | 0.441 | 0 % | — | — |
+| Seguidor e interceptor | 1.000 | 100 % | 2 500 | — |
+
+- **P4: el default gana a todos en el primer nivel de la regla, el mejor aprendizaje.** Contra la
+  salida H3c sin modos: +0.034 (IC [0.011, 0.057]). Contra log-odds sin modos: +0.039 (IC
+  [0.009, 0.070]). Contra el reservorio: +0.055 (IC [0.023, 0.088]), así que cumple la regla del
+  reservorio. Contra DQN: +0.102 (IC [0.078, 0.125]); contra A2C: +0.055 (IC [0.033, 0.076]);
+  contra PPO: +0.086 (IC [0.060, 0.111]).
+- El RL llega antes al criterio, pero se estanca debajo. La tasa del DQN sube a 0.91 hacia los
+  15 000 pasos y baja después a 0.87; la del default sube sin bajar hasta 0.97. Las versiones
+  sucesivas de la red ordenan la mejora de la arquitectura: H3c y log-odds sin modos llegan a 0.93,
+  y con la velocidad por modo, a 0.97 y 7 500 pasos antes.
+
+*Mundo que evoluciona en la misma vida* (pasos 50 000 a 150 000, semillas 0 a 29):
+
+| Sistema | Nivel final | Mediana | Llega al nivel 10 | Pasos medios por nivel dominado | Spikes por paso |
+|---|---|---|---|---|---|
+| Red, default vigente | 14.0 [13.4, 14.6] | 14 | 100 % | 6 212 | 661 |
+| Red, salida H3c sin modos | 14.6 [14.2, 15.1] | 14 | 100 % | 5 944 | 815 |
+| Red, log-odds sin modos | 13.1 [12.4, 13.8] | 13 | 97 % | 6 765 | 832 |
+| Red, reservorio | 12.6 [12.1, 13.1] | 13 | 100 % | 6 942 | 409 |
+| DQN | 3.6 [2.8, 4.4] | 4 | 0 % | 31 094 | — |
+| A2C | 12.5 [11.9, 13.1] | 12 | 100 % | 6 779 | — |
+| PPO | 10.5 [9.8, 11.2] | 11 | 73 % | 8 016 | — |
+| Seguidor (exacto) | 18.9 | 19 | 100 % | 4 486 | — |
+| Interceptor (exacto) | 30.0 | 30 | 100 % | 1 965 | — |
+
+- **P5, contra el RL y el reservorio: el default gana en el nivel final.** Contra el reservorio:
+  +1.4 niveles (IC [0.5, 2.3]); contra A2C: +1.5 (IC [0.7, 2.3]); contra PPO: +3.5 (IC [2.7, 4.3]);
+  contra DQN: +10.4 (IC [9.3, 11.4]). El DQN casi no se readapta: con la exploración en 1 % y la
+  repetición de experiencia vieja, tarda 31 000 pasos por nivel.
+- **Contra las versiones anteriores, empata en nivel y en velocidad y gana por energía.** Contra la
+  salida H3c sin modos: −0.6 niveles (IC [−1.4, 0.2]), −268 pasos por nivel (IC [−795, 260]) y 154
+  spikes menos por paso (IC [108, 200]). Contra log-odds sin modos: +0.9 niveles (IC [−0.05, 1.85]) y
+  171 spikes menos.
+- Por nivel, la tasa de golpe del default baja de 0.97 en el nivel 0 a 0.81 en el 10 y a 0.71 en
+  el 14. La mediana de pasos para volver a dominar tras un escalón va de 2 300 a 7 200 entre los
+  niveles 4 y 12.
+- **El techo del tramo es de la información, no del cerebro.** Con el código de 8 sitios, los
+  controles que ven exactamente lo que ve la red llegan con la misma regla al nivel 11: el seguidor
+  codificado y un interceptor codificado de dos cuadros, en las semillas piloto
+  (`results/pong/maestria/referencias.json`). Con nivel fijo, el seguidor codificado es perfecto en
+  el nivel 0 y cae a 0.32 en el 15, donde la paleta (6.6) es más chica que una franja del código
+  (5) más el radio. La red, con nivel 14, supera a esos controles: usa la tasa y el cuadro anterior.
+  El seguidor exacto, que ve la posición sin cuantizar, llega al 19, y el interceptor exacto, al 30.
+- **La probabilidad de subir por suerte** con un bloque de 40 llegadas y 90 % es 63 % con una tasa
+  real de 0.90, 47 % con 0.88, 26 % con 0.85, 7.6 % con 0.80 y 1.6 % con 0.75. Como los bloques se
+  repiten, una tasa de 0.80 sube en promedio cada 13 bloques; los niveles altos se alcanzan con
+  tasas de 0.7 a 0.8 y algo de suerte. Los golpes del bloque que disparó cada subida quedan en el
+  registro: en la semilla 0 del default, de 36 a 40.
+
+*Deuda de energía.* Sin muerte, la energía puede quedar negativa. Con la regla de W2 y W4, todas las
+vidas de la red habrían muerto al principio, antes de aprender:
+
+| Sistema | Habría muerto (regla de W4) | Paso de muerte, mediana | Percentiles 10 a 90 | Energía mínima media (en cortes de 2 500 pasos) | Peor |
+|---|---|---|---|---|---|
+| Red, default vigente | 100 % | 441 | 221 a 901 | −11.9 | −63.2 |
+| Red, salida H3c sin modos | 100 % | 473 | 230 a 1 083 | −18.2 | −60.3 |
+| Red, log-odds sin modos | 100 % | 473 | 229 a 1 117 | −18.6 | −64.9 |
+| Red, reservorio | 100 % | 471 | 231 a 1 153 | −15.1 | −40.3 |
+| DQN | 83 % | 1 096 | 410 a 2 394 | −0.1 | −1.7 |
+| A2C | 98 % | 1 089 | 381 a 3 121 | −0.9 | −3.4 |
+| PPO | 95 % | 1 091 | 441 a 5 991 | −0.9 | −8.6 |
+| Azar | 100 % | 1 133 | 294 a 2 926 | −13.2 | −21.9 |
+| Seguidor e interceptor | 0 % | — | — | 0.7 | 0.7 |
+
+La red paga además unos 840 spikes por paso; el RL y los controles no pagan su cómputo. Por eso el
+azar habría vivido más que la red: 1 133 pasos contra 441. El dato mide la velocidad: con 0.5 de
+energía inicial, aprender a devolver la pelota tiene que ocurrir en unos 500 pasos, y la red tarda
+unos 19 000. Con muerte, Pong necesitaría una crianza, como la del diseño de la etapa 4.
+
+*Control sin capa oculta en la lectura* (descriptivo, agregado después de preinscribir, semillas 0 a
+9). Es el default con el actor-crítico leyendo solo la entrada (`escala_rasgos` 0): las ocultas
+siguen aprendiendo y cobrándose, pero no llegan a la lectura. Contra el default en las mismas
+semillas, llega al criterio 11 500 pasos más tarde (IC [6 498, 16 502]) y su tasa final es 0.952
+contra 0.984 (−0.032, IC [−0.064, −0.000]). En la sesión hace 0.94 contra 1.22 golpes por peloteo
+(IC de la diferencia [−0.71, 0.14]) y en el mundo que evoluciona, nivel 13.5 contra 13.7 (IC
+[−1.5, 1.1]). La capa oculta aporta velocidad con dificultad fija; en el mundo que evoluciona, con
+10 semillas, no se ve diferencia. Se detuvo en 10 de las 30 semillas previstas para liberar la CPU.
+
+*El temblor de la paleta.* En los videos, la paleta tiembla. La política del actor es estocástica
+(softmax con la temperatura de `Emocion`), el código de lugar tiene franjas de 5 unidades y el acto
+mueve un paso fijo. Es un control todo o nada con un sensor cuantizado: dentro de la franja central
+no hay error que corregir. En la semilla 0 del default, los cambios de sentido bajan de 35 cada
+100 pasos al inicio a 10 al final, y la fracción de pasos quieta sube de 0.42 a 0.65. No se tocó en
+la medición. Dos líneas para después, como reglas del mundo: un costo de energía por moverse y una
+inercia motora.
+
+**Lectura.**
+
+- Frente a DishBrain, la red supera al cultivo humano en el largo del peloteo de los minutos 6 a 20
+  y lo iguala en la mejora, con el mismo juego, la misma duración y el azar calibrado.
+- Frente al RL profundo con el mismo presupuesto, pierde la velocidad de la sesión, por mucho. Gana
+  el mejor aprendizaje a la larga y la readaptación en un mundo que cambia, donde el DQN se traba.
+- Contra sus versiones pasadas, la mejora de la arquitectura se ve en Pong como se vio en W4: la
+  velocidad por modo sube la tasa final y la rapidez, y en el mundo que evoluciona iguala el nivel
+  con menos energía.
+- La brecha abierta es la velocidad inicial: 19 000 pasos hasta el criterio contra 9 450 del DQN, y
+  una vida que con la regla de muerte terminaría a los 441 pasos.
+
+**Videos** (`results/pong/videos/`; 480 px, 30 cuadros por segundo; cada rótulo lleva la red, la
+versión del código, la configuración, la semilla, el paso de vida, el nivel, el rendimiento de la
+ventana y la energía):
+
+- [default_s0_evolucion.mp4](results/pong/videos/medicion/default_s0/default_s0_evolucion.mp4): el
+  default, semilla 0, en el tramo fijo: 10 s al inicio, a un cuarto, a la mitad y al final.
+- [default_s0_evolucion_resumen.mp4](results/pong/videos/medicion/default_s0_evolucion/default_s0_evolucion_resumen.mp4):
+  la misma vida en el mundo que evoluciona, 4 s adaptada a cada nivel del 0 al 13, con el bloque que
+  disparó cada subida.
+- [nivel 4](results/pong/videos/medicion/default_s0_evolucion/default_s0_nivel04_despues_del_escalon.mp4),
+  [nivel 9](results/pong/videos/medicion/default_s0_evolucion/default_s0_nivel09_despues_del_escalon.mp4) y
+  [nivel 12](results/pong/videos/medicion/default_s0_evolucion/default_s0_nivel12_despues_del_escalon.mp4):
+  10 s justo después de subir, con los errores de la readaptación.
+- [comparacion_default_h3c_azar_s0.mp4](results/pong/videos/medicion/comparacion_default_h3c_azar_s0.mp4):
+  el default, la salida H3c sin modos y la paleta al azar, lado a lado, en los mismos pasos de la
+  semilla 0.
+- [default_s100_evolucion.mp4](results/pong/videos/piloto/vida40k/default_s100_evolucion.mp4): el
+  piloto de calibración, semilla 100.
+
+Los registros de los que salen los videos quedan en `results/pong/videos/registros/` y
+`experiments/pong_video.py` los dibuja sin repetir la simulación.
+
+**Limitaciones.** Las cifras de DishBrain se leyeron de un gráfico, con un error de lectura del
+orden de 0.02. El juego reproduce el de DishBrain en su azar y en su codificación, no en su
+geometría exacta, que no está publicada. El RL tiene una sola capa oculta y hiperparámetros
+elegidos en 10 semillas piloto. La red no paga energía por moverse, y la economía sin muerte es una
+regla distinta de la de W4.
+
 ### 6.20 Sueño por necesidad: etapa 5, novena prueba
 
 **Problema.** Nadie aprende porque sí, y tampoco duerme porque sí. En [6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba) la presión de
@@ -4616,6 +4968,10 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 | Fecha | Componente | Qué se probó | Qué pasó | Causa |
 |---|---|---|---|---|
 | 2026-12-22 | Etapa 5 | Novena prueba: sueño por necesidad (el olvido de lo ausente, detectado con sondas del hipocampo, dispara el sueño; disparo de Schmitt y control de realidad), con el default vigente, en los bancos y en W4 por la regla 8 ([6.20](#620-sueño-por-necesidad-etapa-5-novena-prueba)) | En `smnist_mir`, 20 semillas nuevas: 81.2 % contra 36.7 % del default (+44.4, IC [42.4, 46.5]), el mejor del proyecto en ese banco, con 1.83 repasos por muestra. En W4, 272 semillas nuevas (2786 a 3057): no cumple la no inferioridad; vida sn − 0.9 vm −4 251 (IC [−5 823, −2 679]) y anticipación −0.065 (IC [−0.079, −0.050]). No pasa al default; queda como candidato (regla 6) | Las 122 vidas que no duermen no pierden nada. Las 150 que duermen pierden 14 124 pasos: el control de realidad no se cerró en 87 vidas, porque la brecha de fidelidad de W4 varía entre vidas (percentil 10 0.10, contra el margen de 0.15). Lo que se detecta como olvido son memorias de contextos viejos que el hipocampo no representa bien, y repasarlas daña. Diagnóstico previo: el modelo de factores genera conjunciones de orden 2 falsas; cada sueño de 6.18 bajaba 5.3 puntos el acierto en lo vigente |
+| 2026-12-22 | Pong | Sesión comparable con DishBrain (10 000 pasos), el default contra DQN, A2C y PPO con la misma entrada y el mismo presupuesto, 100 semillas ([6.19](#619-pong-banco-de-vida-real)) | Pierde con los tres en el largo medio de los minutos 6 a 20: −5.70 contra DQN (IC [−6.47, −4.93]), −1.44 contra A2C y −1.67 contra PPO. Tarda 18 900 pasos hasta el criterio contra 9 450 del DQN | El RL hace una o más actualizaciones por paso con retropropagación y Adam, y el DQN repite la experiencia; la red aprende con reglas locales y un actor-crítico lineal con tasas chicas. Es la brecha de velocidad inicial |
+| 2026-12-22 | Pong | La economía de Pong con la regla de muerte de W2 y W4, leída sobre las mismas vidas (descriptivo) | Todas las vidas de la red habrían muerto antes de aprender, a los 441 pasos de mediana; el azar, a los 1 133 | La red paga unos 840 spikes por paso además del basal, juega al azar al principio y tarda unos 19 000 pasos en aprender. Sin crianza, Pong no deja vivir al aprendiz |
+| 2026-12-22 | Pong | Mundo que evoluciona en la misma vida, el default contra la salida H3c sin modos y log-odds sin modos, 30 semillas | No gana en nivel (−0.6, IC [−1.4, 0.2], y +0.9, IC [−0.05, 1.85]) ni en pasos por nivel; gana solo por energía (154 y 171 spikes menos por paso) | El techo del tramo lo pone el código de 8 sitios: los controles que ven lo mismo que la red llegan al nivel 11, y todas las versiones de la red quedan entre 13 y 15 |
+| 2026-12-22 | Pong, medición | Desvíos de la medición preinscrita | La máquina se reinició dos veces durante la medición; las corridas se retomaron con la caché por semilla. Durante la medición se agregó al mundo el registro del bloque que dispara cada subida, sin cambiar la dinámica: la semilla 0 del default, corrida de nuevo, da los mismos eventos y niveles. El control del actor directo se agregó después de preinscribir y es descriptivo | Reinicios del entorno; pedido de una revisión externa |
 | 2026-12-21 | Etapa 5 | Octava prueba: el sueño con repaso generativo con la salida en log-odds del default, en los bancos (contra el sueño con la salida de H3c) y en W4 (contra el default, 272 semillas, 2242 a 2513), con control de validez previo | En `smnist_mir`, 20 semillas nuevas: 77.1 % contra 74.8 %, +2.3 (IC [−2.9, 7.4]); no cumple. En los permutados gana: +6.7 y +8.4 puntos. W4 no pasa su control de validez: al volver una estación, el default queda en 0.76 contra 0.43 con reglas nuevas. Descriptivo en W4: −1 982 pasos de vida (IC [−3 413, −550]) y −0.039 de anticipación ([6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba)) | En los bancos, la salida en log-odds aprende la tarea nueva (última tarea 91.2 contra 42.6 %) y olvida más las viejas (0.23 contra 0.10). En W4 no hay olvido que reparar, y el sueño cobra su energía y sus pasos sin percibir; la pérdida de anticipación no está aislada. Por la regla 6, el sueño no se borra |
 | 2026-12-21 | Etapa 5 | Séptima prueba: proyección con necesidad y salida en log-odds (`h3c_lo_hlopn`) en los bancos externos, semillas 0 a 9, contra `h3c_hlopn` y `h3c_lo` ([6.16](#616-proyección-con-necesidad-y-salida-en-log-odds-etapa-5-séptima-prueba)) | Supera a las dos piezas en los dos permutados: +3.5 (IC [0.7, 6.3]) y +4.4 (IC [4.0, 4.8]) puntos de A contra `h3c_hlopn`, +29.6 y +16.0 contra `h3c_lo`; 86.0 % en `pmnist_hlop`. Falla el control de daño en `pmnist_agem`: la primera tarea se aprende 6.0 puntos peor en línea que con `h3c_lo` (IC [−6.2, −5.8]). No gana por la regla preinscrita | La calibración eligió η 0.01 en `pmnist_agem`, contra 0.03 de `h3c_lo`, y en la primera tarea la red es `h3c_lo`: la pérdida es de la tasa. Con η ≥ 0.03, el aprendizaje rápido dispara capturas fuera de los cambios de tarea y el acierto final cae a 31.6 a 62.1 % |
 | 2026-12-21 | Medición, balance de energía | El balance por paso de W4 informado en 6.10 y 6.12 ([6.15](#615-auditoría-del-balance-de-energía)) | Era positivo para condiciones que mueren en la mayoría de las vidas: +1.1 × 10⁻⁴ en el default de 6.10, que muere en 268 de 272. Con la penalidad de la apuesta errada, −4.0 × 10⁻⁴. En 6.12, la lectura de que lo baja el balance 3.0 × 10⁻⁵ contra pc se invierte: lo sube el balance 2.0 × 10⁻⁴ (IC [1.6, 2.4] × 10⁻⁴). El criterio 2 de la etapa 4, medido en W2, se sostiene. El criterio del balance de 6.14 se aplicó con la fórmula anterior: con la penalidad, vm − lo pasa de −3.8 × 10⁻⁵ a +1.5 × 10⁻⁴ (IC [1.3, 1.7] × 10⁻⁴) | La fórmula, (ingreso − gasto) / vida, se escribió para W2, que no tiene penalidad. W4 agregó un flujo que el mundo descuenta de E sin pasar por el gasto. La fórmula omitía además el daño de las amenazas, 1 × 10⁻⁵ por paso. Corregida con un libro de energía por agente y un test de invariante |
@@ -5512,6 +5868,16 @@ semillas 0 a 9 (resumen en `results/externo/resumen_etapa5_lo_hlopn.json`).
 - `pmnist_agem`: 76.7 %, +3.5 y +29.6. Queda 8.3 sobre el EWC publicado y 12.5 debajo de A-GEM.
 - No gana: falla el control de daño en `pmnist_agem`, donde la tasa elegida aprende la primera
   tarea 6.0 puntos más lento que `h3c_lo`.
+
+**Pong: DishBrain y RL profundo** ([6.19](#619-pong-banco-de-vida-real)). El protocolo es el de
+[Kagan et al. 2022](https://doi.org/10.1016/j.neuron.2022.09.001) con el presupuesto de
+[Khajehnejad et al. 2024](https://arxiv.org/abs/2405.16946): 20 minutos con unos 70 peloteos,
+ventanas de 0 a 5 y 6 a 20 minutos, y el azar calibrado al control in silico. Largo medio del
+peloteo en los minutos 6 a 20: el default, 1.34 (IC [1.23, 1.45]); las neuronas humanas, 1.14 y las
+de ratón, 1.03 (leídos del gráfico publicado); DQN, A2C y PPO publicados, 0.70 a 0.78; DQN, A2C y
+PPO implementados acá con la misma entrada, 7.04, 2.78 y 3.01. Escala: en Atari Pong con píxeles,
+el banco de 100 000 actos (unas 2 horas de juego) va de −21 del azar a 15 de una persona y 13 a 19
+de los mejores modelos del mundo ([Hafner et al. 2023](https://arxiv.org/abs/2301.04104), tabla 9).
 
 **Estado del arte relevado.** Métodos de aprendizaje con reglas locales o bioinspiradas y lo que
 publican. Las cifras están verificadas en la fuente original; «una pasada» marca si el trabajo

@@ -1,0 +1,77 @@
+{
+ "descripcion": "control descriptivo agregado despu\u00e9s de preinscribir: el default con escala_rasgos 0 (el actor-cr\u00edtico lee solo la entrada), semillas 0 a 9, pareado con el default",
+ "metricas": {
+  "largo_6_20": {
+   "actor_directo": 0.9395363113275466,
+   "default": 1.222824207093148,
+   "diferencia": {
+    "n": 10,
+    "media": -0.2832878957656016,
+    "ic95": [
+     -0.7100001992343465,
+     0.14342440770314335
+    ]
+   }
+  },
+  "tasa_final": {
+   "actor_directo": 0.9515415648796652,
+   "default": 0.9836807932066355,
+   "diferencia": {
+    "n": 10,
+    "media": -0.03213922832697023,
+    "ic95": [
+     -0.06403267544186356,
+     -0.0002457812120768982
+    ]
+   }
+  },
+  "pasos_hasta_criterio": {
+   "actor_directo": 29250.0,
+   "default": 17750.0,
+   "diferencia": {
+    "n": 10,
+    "media": 11500.0,
+    "ic95": [
+     6498.182316122292,
+     16501.817683877707
+    ]
+   }
+  },
+  "nivel_final": {
+   "actor_directo": 13.5,
+   "default": 13.7,
+   "diferencia": {
+    "n": 10,
+    "media": -0.2,
+    "ic95": [
+     -1.4973207813040308,
+     1.0973207813040309
+    ]
+   }
+  },
+  "pasos_por_nivel": {
+   "actor_directo": 6735.431318681319,
+   "default": 6650.462142759201,
+   "diferencia": {
+    "n": 10,
+    "media": 84.96917592211712,
+    "ic95": [
+     -981.0708044341468,
+     1151.009156278381
+    ]
+   }
+  },
+  "spikes_fija": {
+   "actor_directo": 828.5439920000001,
+   "default": 784.5853060000001,
+   "diferencia": {
+    "n": 10,
+    "media": 43.958686,
+    "ic95": [
+     -2.4490677800493685,
+     90.36643978004938
+    ]
+   }
+  }
+ }
+}

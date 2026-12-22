@@ -1,0 +1,62 @@
+{
+ "fecha": "2026-12-21",
+ "codigo_base": "daf10a5 (Pong sobre main 60db4f6)",
+ "descripcion": "Pong, primer banco de vida real (README 6.19). Preinscripción fijada antes de medir. Cada semilla es una vida en el mundo Pong. Tramo 1, dificultad fija (pasos 0 a 50 000): sus primeros 10 000 pasos son la sesión comparable con DishBrain (20 minutos), con ventanas 0 a 2 500 (minutos 0 a 5) y 2 500 a 10 000 (minutos 6 a 20). Tramo 2, mundo que evoluciona en la misma vida (pasos 50 000 a 150 000, solo las semillas_evolucion): bloques de 40 llegadas a la paleta; si un bloque tiene tasa de golpe >= 0.9, el mundo sube un nivel (pelota x(1 + 0.15 n), paleta max(6, 15 - 0.6 n), nivel máximo 30).",
+ "semillas_piloto": "100 a 199: calibración del juego (paleta, pausa, largo de la sesión), de la economía y del mundo que evoluciona, y elección del RL (100 a 109). No se usan para medir",
+ "semillas_medicion": [0, 100],
+ "semillas_evolucion": [0, 30],
+ "semillas_video": [0],
+ "pasos_sesion": 10000,
+ "pasos_vida": 50000,
+ "pasos_vida_evolucion": 150000,
+ "evolucion_desde": 50000,
+ "condiciones": ["default", "h3c_sin_modos", "logodds_sin_modos", "reservorio", "dqn", "a2c", "ppo", "azar", "seguidor", "interceptor"],
+ "calibracion": {
+  "juego": "arena 40 x 40, paleta 15, radio 1, pelota y paleta 1 por paso, saque al azar (lugar y dirección), ángulo máximo 50 grados, giro de 15 grados al golpear, pausa de 30 pasos tras errar",
+  "objetivo": "que el azar reproduzca el control in silico de DishBrain (IS: largo medio 0.83 y 0.80, aces 54 y 56 %, largos 9 %) y complete unos 69 peloteos en la sesión, como DishBrain en 20 minutos",
+  "resultado_piloto_azar": "semillas 100 a 159, 10 000 pasos: 70.1 peloteos, largo medio 0.80, aces 55.8 %, largos 9.0 %; percentil 95 de la tasa de golpe en los pasos 2 500 a 10 000 (semillas 100 a 199): 0.533; percentil 95 del largo medio en esa ventana: 1.14",
+  "economia": "E0 0.5, reserva llena E_max 0.7 (el equilibrio del genoma), basal 0.0004 por paso, precio por spike 1e-6 y por sinapsis 4e-8 (los de W4), golpe +0.15, error -0.10; sin muerte: la energía puede quedar en deuda. Con unos 840 spikes por paso, la red que no erra gana energía y la que juega al azar la pierde",
+  "mundo_que_evoluciona_piloto": "semillas 100 a 119: el seguidor llega al nivel 17 a 22 (mediana 19); el interceptor, al 30 en todas; con dificultad fija, el seguidor baja de 0.9 de tasa de golpe entre los niveles 8 y 10"
+ },
+ "criterio_tasa": 0.9,
+ "azar_tasa_resto_p95": 0.5333,
+ "nivel_binario": 10,
+ "rl_hiperparametros": {
+  "dqn": {"lr": 0.0003, "eps_pasos": 5000, "eps_fin": 0.01},
+  "a2c": {"lr": 0.003},
+  "ppo": {"lr": 0.001, "horizonte": 128, "minilote": 32, "epocas": 10}
+ },
+ "rl_eleccion": "results/pong/piloto_rl/eleccion_rl.json: cada candidato en las semillas piloto 100 a 109, vidas de 50 000 pasos sin evolución; se elige el de mayor tasa de golpe media en toda la vida. Red de una capa oculta de 64 ReLU, Adam, gamma 0.95, recompensa +1 golpe y -1 error, episodio = peloteo",
+ "informacion_de_cada_sistema": {
+  "red": "la corriente sensorial de DishBrain (sitio de lugar de la altura de la pelota relativa a la paleta en 8 sitios, con la intensidad como código de tasa de la distancia horizontal), los 8 sitios del paso anterior, la copia eferente del último acto, el hambre y la energía (interocepción). Su recompensa es la reducción del impulso de energía; su objetivo de anticipación es el sitio del paso siguiente agrupado en 4, que es parte de su propia entrada. No recibe el punto de llegada ni la velocidad",
+  "rl": "la misma corriente sensorial y la copia eferente (sin el hambre), y la recompensa +1 al golpear y -1 al errar, más limpia que la de la red porque no mezcla el costo basal ni el de los spikes. Aprende con retropropagación y Adam, varias actualizaciones por paso (DQN con repetición de experiencia; PPO con 10 épocas por lote)",
+  "dishbrain": "estimulación de lugar (8 electrodos, altura relativa a la paleta) y de tasa (4 a 40 Hz, distancia horizontal); al golpear, estímulo predecible (100 Hz, 100 ms, 8 electrodos); al errar, impredecible (5 Hz, 4 s) y 4 s de reposo",
+  "variante_mas_informacion": "no se mide: la red de esta prueba no recibe el punto de llegada. Ningún sistema lo recibe"
+ },
+ "dishbrain_publicado": {
+  "fuente": "Kagan et al. 2022, Neuron 110:3952, figura 5B a 5D, medias leídas del gráfico (error de lectura del orden de 0.02 en el largo y 1 punto en los porcentajes). 0 a 5 y 6 a 20 minutos",
+  "HCC": {"largo": [0.67, 1.14], "aces": [55, 49], "largos": [4.5, 10.7]},
+  "MCC": {"largo": [0.79, 1.03], "aces": [54, 50], "largos": [7.3, 12.3]},
+  "IS": {"largo": [0.83, 0.80], "aces": [54, 56], "largos": [9.4, 8.6]},
+  "CTL": {"largo": [0.90, 0.88], "aces": [51, 53], "largos": [9.6, 9.4]},
+  "Khajehnejad_2025": "Cyborg Bionic Syst. 0336, figura 7E (entrada de posición de la pelota, la más parecida a DishBrain), medias leídas del gráfico: MCC 0.72 y 0.85, HCC 0.65 y 0.86, DQN 0.70 y 0.70, A2C 0.73 y 0.78, PPO 0.71 y 0.70; 70 episodios por corrida, 150 semillas por algoritmo"
+ },
+ "comparaciones_sesion": [["default", "azar"], ["default", "dqn"], ["default", "a2c"], ["default", "ppo"], ["default", "h3c_sin_modos"], ["default", "logodds_sin_modos"], ["default", "reservorio"]],
+ "comparaciones_prioridad": [["default", "h3c_sin_modos"], ["default", "logodds_sin_modos"], ["default", "reservorio"], ["default", "dqn"], ["default", "a2c"], ["default", "ppo"], ["default", "azar"]],
+ "comparaciones_evolucion": [["default", "h3c_sin_modos"], ["default", "logodds_sin_modos"], ["default", "reservorio"], ["default", "dqn"], ["default", "a2c"], ["default", "ppo"]],
+ "regla": "Comparación simétrica pareada por semilla (README 5.2): diferencia media A - B con IC 95 % (t pareada) y McNemar exacto unilateral sobre un resultado binario en las dos direcciones. Gana: IC > 0 y McNemar no significativo a favor de B (p >= 0.05). Pierde: IC < 0 y McNemar no significativo a favor de A. Si no, empata",
+ "preguntas": {
+  "P1_aprende_en_la_sesion": "El default aprende en la sesión comparable si el IC 95 % de la mejora del largo medio (minutos 6 a 20 menos 0 a 5, por semilla) queda > 0. Es el criterio de DishBrain",
+  "P2_frente_a_dishbrain": "Con el azar calibrado al control in silico, las cifras absolutas son comparables. Largo medio en los minutos 6 a 20: supera a DishBrain si el IC 95 % del default queda entero sobre 1.14 (HCC); debajo, si queda entero bajo 1.14; si no, a la par. Lo mismo con la mejora contra la de HCC (+0.47). Aces y largos se informan sin veredicto",
+  "P3_frente_al_rl_en_la_sesion": "default contra DQN, A2C y PPO con el mismo presupuesto de 10 000 pasos: largo medio en los minutos 6 a 20, con la regla; binario de McNemar: tasa de golpe 6 a 20 > 0.533 (percentil 95 del azar)",
+  "P4_vida_con_dificultad_fija": "default contra cada versión pasada, el reservorio, el RL y el azar con la regla de prioridad (README 2.5): (1) mejor aprendizaje = tasa de golpe en los pasos 40 000 a 50 000, binario = llega al criterio (tasa >= 0.9 en alguna ventana de 2 500 pasos); (2) más rápido, si (1) empata = pasos hasta el criterio (fin de la primera ventana de 2 500 pasos con tasa >= 0.9; 50 000 si no llega); (3) menos energía, si (2) empata = spikes por paso en el tramo fijo, solo entre versiones de la red. El default pasa la regla del reservorio si gana o empata en (1) y (2) y no pierde contra el reservorio",
+  "P5_mundo_que_evoluciona": "semillas 0 a 29, pasos 50 000 a 150 000, la misma regla del entrenador para todos: default contra cada versión pasada, el reservorio y el RL, con la regla de prioridad: (1) nivel final, binario = nivel final >= 10 (el seguidor reactivo baja de 0.9 entre los niveles 8 y 10); (2) pasos medios por nivel dominado (lo que tarda en volver a dominar tras cada escalón; menos es mejor); (3) spikes por paso en el tramo que evoluciona, solo entre versiones de la red. Se informan sin veredicto el largo medio y la tasa de golpe por nivel y los pasos hasta dominar cada nivel",
+  "exigencia": "Se informan sin veredicto: la fracción de vidas del default que llega al criterio con dificultad fija, su tasa final contra el seguidor (1.0) y su nivel final contra el seguidor (mediana piloto 19) y el interceptor (30)"
+ },
+ "desvios": [
+  "La máquina se reinició dos veces durante la medición; las corridas se retomaron con la caché por semilla (results/pong/medicion/log.txt).",
+  "Durante la medición (desde h3c_sin_modos) el mundo registra el bloque de llegadas que dispara cada subida de nivel, para el rótulo de los videos; no cambia la dinámica: la semilla 0 del default corrida de nuevo con el código final da los mismos eventos, métricas y niveles (results/pong/verificacion/).",
+  "Agregado después de preinscribir, descriptivo: el control actor_directo (escala_rasgos 0), detenido en 10 de 30 semillas para liberar la CPU (results/pong/medicion/actor_directo_descriptivo.json).",
+  "Agregado después de preinscribir, descriptivo: la deuda de energía por condición (paso en que cada vida habría muerto con la regla de W4)."
+ ]
+}
