@@ -48,8 +48,11 @@
   "eta_logodds": 0.1,
   "eta_modos": 0.3,
   "eps_modos": 0.3,
-  "compuerta_accion": null,
-  "tendencia": null
+  "compuerta_accion": {
+   "umbral": 9,
+   "n0": 1000
+  },
+  "tendencia": 10000.0
  },
  "diseno_nota": "el diseño de W4 de criterios_necesidad_ra.json sin la capa rala; compuerta_accion y tendencia se fijan con la calibración de experiments/regulacion_criterios.json (Pong, semillas piloto) y el chequeo piloto en W4 (semillas 100 a 119), antes de correr ninguna vida de medición",
  "principal": [
@@ -190,5 +193,6 @@
    "que": "causa de la pérdida de vida de la regla 8 refinada (main 858b87f)",
    "cuando": "antes de medir"
   }
- ]
+ ],
+ "fijados_nota": "fijados con la calibración de Pong y el chequeo piloto en W4 (nrg_piloto.json), antes de correr ninguna vida de medición"
 }
