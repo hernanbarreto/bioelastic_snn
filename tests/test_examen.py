@@ -93,7 +93,6 @@ def test_juicio_del_examen(tmp_path, monkeypatch, mejoras, juicio):
 def test_corrida_corta_de_punta_a_punta(tmp_path, monkeypatch):
     """Pong, un juego y W4 con presupuestos mínimos: corre, guarda en caché y no repite."""
     import exp_bateria as XB
-    import exp_necesidad as XN
     monkeypatch.setattr(EX, "SALIDA", tmp_path)
     cr = EX.criterios()
     cr["pong"] = {"pasos_vida": 600, "pasos_vida_evolucion": 900, "evolucion_desde": 600}
@@ -102,14 +101,14 @@ def test_corrida_corta_de_punta_a_punta(tmp_path, monkeypatch):
     cb = XB._criterios()
     cb["carro"]["pasos_vida"] = 400
     monkeypatch.setattr(XB, "_criterios", lambda: cb)
-    d0 = XN.diseno()
+    d0 = EX.diseno_w4()
 
     def diseno_corto():
         d = json.loads(json.dumps(d0))
         d["horizonte"] = 400
         d["crianza"]["pasos"] = 100
         return d
-    monkeypatch.setattr(XN, "diseno", diseno_corto)
+    monkeypatch.setattr(EX, "diseno_w4", diseno_corto)
     c = {"nombre": "corto", "cerebro": {"modos": 0.0, "eta": 0.1}}
     d = EX.correr(c, None, ("pong", "carro", "w4"))
     hechos = sorted(str(p.relative_to(d)) for p in d.rglob("s*.json"))
@@ -127,14 +126,14 @@ def test_w4_del_default_es_la_condicion_vm(monkeypatch):
     """La configuración vacía en W4 es la condición «vm» de exp_necesidad (el default vigente): la
     misma vida, bit a bit, en un horizonte corto."""
     import exp_necesidad as XN
-    d0 = XN.diseno()
+    d0 = EX.diseno_w4()
 
     def diseno_corto():
         d = json.loads(json.dumps(d0))
         d["horizonte"] = 500
         d["crianza"]["pasos"] = 150
         return d
-    monkeypatch.setattr(XN, "diseno", diseno_corto)
+    monkeypatch.setattr(EX, "diseno_w4", diseno_corto)
     r = EX._w4({"nombre": "default", "cerebro": {}}, 7003, EX.criterios())
     v = XN.vida("vm", 7003, diseno_corto())
     assert r["w4_vida"]["valor"] == v["vida"] and r["w4_anticipacion"]["valor"] == v["pred_real_acierto"]

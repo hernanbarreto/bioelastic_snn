@@ -131,9 +131,14 @@ def _juego(juego: str, version: str, s: int, cr: dict) -> dict:
     return {juego: {"valor": m["final"], "binario": m["llega"]}, "segundos": r["segundos"]}
 
 
+def diseno_w4() -> dict:
+    """El diseño de W4 de la prueba formal de 6.14, leído de su archivo (no depende de NECESIDAD)."""
+    return json.loads((RAIZ / "results" / "mundo" / "criterios_necesidad_vm.json").read_text())["diseno"]
+
+
 def _w4(c: dict, s: int, cr: dict) -> dict:
     import exp_necesidad as XN
-    d = copy.deepcopy(XN.diseno())
+    d = copy.deepcopy(diseno_w4())
     cer = dict(c["cerebro"])
     spec = {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos"}
     plast = cer.pop("plasticidad", "completa")
