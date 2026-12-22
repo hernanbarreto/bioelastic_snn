@@ -157,9 +157,31 @@
    "montana",
    "carro"
   ],
-  "gana_en_una_prueba_valida": "gana en al menos una de las siete pruebas de juego y no pierde en ninguna. Una pieza que mejora un solo juego y empeora otro no es general",
-  "entra_al_default": "gana en una prueba válida, cumple la regla 8 en W4 (results/mundo/criterios_necesidad_rg.json) y el examen único la juzga «general». Si el examen la juzga «inducida», «empeora» o «sin efecto», no entra. Si no entra: candidata fuera del default con tests (regla 6) y registro en la sección 7",
-  "combinacion": "rgab se mide (en las siete pruebas de juego y en W4, con las mismas semillas) solo si rga y rgb ganan cada una en una prueba válida. Si se mide y entran más de una: entra rgab si entra y no pierde contra rga ni contra rgb en pong_vida, pong_evolucion, maestria y breakout (comparación directa, regla de prioridad). Si no, entra la pieza sola que gane la comparación directa rga contra rgb en pong_vida, después en pong_evolucion, después en breakout; con empate en las tres, la de menos spikes por paso en pong_vida"
+  "gana_en_una_prueba_valida": "se informa: gana en al menos una de las siete pruebas de juego y no pierde en ninguna (la regla 8 de 2.5 la pide; la decisión de default pide además dos mundos)",
+  "entra_al_default": "general en esta batería: mejora en dos o más mundos y no empeora ninguno (la regla 8 de W4 incluida). Con un solo mundo mejorado es inducida y no entra. El examen único (README 5.9, presupuesto corto de 5 semillas) se corre y se informa con su juicio; con 5 semillas, «sin efecto» es no detectado e «inducida» puede ser falta de potencia (README 8.2), así que la decisión de default sale de esta batería, que es el examen con n suficiente en los mundos ruidosos (50 semillas en Pong, 24 en Breakout, 16 en MountainCar, 100 en W4). Si no entra: candidata fuera del default con tests (regla 6) y registro en la sección 7",
+  "combinacion": "rgab se mide (en las siete pruebas de juego y en W4, con las mismas semillas) solo si rga y rgb ganan cada una en una prueba válida. Si se mide y entran más de una: entra rgab si entra y no pierde contra rga ni contra rgb en pong_vida, pong_evolucion, maestria y breakout (comparación directa, regla de prioridad). Si no, entra la pieza sola que gane la comparación directa rga contra rgb en pong_vida, después en pong_evolucion, después en breakout; con empate en las tres, la de menos spikes por paso en pong_vida",
+  "mundos": {
+   "pong": [
+    "pong_sesion",
+    "pong_vida",
+    "pong_evolucion",
+    "maestria"
+   ],
+   "breakout": [
+    "breakout"
+   ],
+   "montana": [
+    "montana"
+   ],
+   "carro": [
+    "carro"
+   ],
+   "w4": [
+    "w4_vida",
+    "w4_anticipacion"
+   ]
+  },
+  "juicio_por_mundo": "la lógica del examen único (README 5.9) aplicada a esta batería, con más semillas: un mundo mejora si alguna de sus pruebas gana y ninguna pierde, y empeora si alguna pierde. W4: w4_vida = vida, cand - vm (IC > 0 mejora; empeora si no cumple la regla 8: IC de cand - 0.9 vm <= 0 o McNemar a favor de vm); w4_anticipacion = cand - vm (IC > 0 mejora; empeora si el IC no queda sobre -0.03)"
  },
  "abandono": "si una pieza no gana en ninguna prueba válida, o pierde en alguna, no entra; queda como candidata fuera del default con tests (regla 6) y en el registro de resultados negativos",
  "linea_base": "el default vigente en las mismas semillas (línea base local con los mismos datos); en Breakout, las cifras publicadas de MinAtar (Young y Tian 2019) como contexto, sin veredicto",
@@ -179,6 +201,12 @@
    "cuando": "antes de ver ningún resultado de las piezas",
    "que": "se agrega el examen único (README 5.9, en main desde f2d2ef6) como juicio final, además de la decisión preinscrita",
    "causa": "el examen pasó a ser el juicio de toda corrección del proyecto"
+  },
+  {
+   "fecha": "2026-12-22",
+   "cuando": "antes de ver ningún resultado de medición de las piezas (solo pilotos de calibración de B en la semilla 100 a 102)",
+   "que": "la decisión de default pasa a la lógica del examen sobre esta batería (dos mundos mejorados, ninguno empeorado; un solo mundo es inducida); el examen de 5 semillas se informa; se agregan los casos de diagnóstico reproducibles de la maestría de Pong",
+   "causa": "el principio del proyecto (una pieza que mejora un solo juego es inducida y no entra) y la nota sobre la potencia del examen corto (README 8.2)"
   }
  ],
  "examen": {
@@ -203,6 +231,10 @@
    }
   },
   "bancos": "sin equivalente en los bancos (no tienen actor-crítico ni temperatura): el examen los marca «no aplica»",
-  "juicio": "el del examen: empeora, inducida, general o sin efecto"
+  "juicio": "el del examen (empeora, inducida, general o sin efecto), informado; la decisión de default sale de la batería preinscrita (decision.entra_al_default)"
+ },
+ "diagnostico_reproducible": {
+  "casos": "las vidas de la maestría de Pong (6.19.1) donde se vieron las fallas: el autosabotaje del actor en las semillas 511 y 514 (32 + 32 sitios: la copia congelada saca 1.000 y la viva 0.993 a 0.994) y la espiral de deuda y temperatura en las semillas 503 y 508 (8 sitios) y 510 y 513 (32 + 32)",
+  "protocolo": "descriptivo, fuera de la decisión: la misma vida desde el nacimiento con la pieza que corresponde (rga en 511 y 514; rgb en 503, 508, 510 y 513), juego fijo hasta 600 000 pasos, contra la serie registrada del default en results/pong/maestria/ (errores por ventana de 10 000 pasos, temperatura, energía, racha máxima). Antes, el default se repite 50 000 pasos en cada semilla para verificar que la serie registrada se reproduce bit a bit"
  }
 }
