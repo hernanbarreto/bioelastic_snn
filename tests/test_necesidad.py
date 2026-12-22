@@ -189,7 +189,7 @@ def test_igual_al_banco_de_conjunciones():
     """Con resolución 0 y aprendiendo siempre, reproduce la variante H3c del banco y su conteo."""
     X_, Y_ = B.flujo(0, 2400)
     c = CerebroTasas(17, 7, G, np.random.default_rng(1), eta=0.1, semilla=20_000, resolucion=0.0,
-                     compuerta="siempre", salida="h3c")
+                     compuerta="siempre", salida="h3c", modos=0.0)
     ok = []
     for t in range(2400):
         if t:

@@ -39,6 +39,9 @@ Aprendices (mismo tamaño en cada banco):
            entrada de cada capa y proyectan la traza de la plasticidad fuera de lo consolidado; la
            captura la disparan el error inesperado de g3 y la novedad sensorial, sin aviso de tarea
   h3c_lo   h3c con la salida en log-odds, d = t - e (prueba formal, criterios_logodds.json)
+  h3c_lo_vm    h3c_lo con la velocidad propia por modo, local (criterios_modos.json)
+  h3c_lo_hlopn  etapa 5, séptima prueba (criterios_etapa5_lo_hlopn.json, que la llama sexta): la
+           salida en log-odds con la proyección ortogonal hebbiana con necesidad de h3c_hlopn
   h3c_iid, van_iid   (solo smnist_mir) la misma corriente de 5 000 imágenes barajada: techo de una
            pasada sin cambio de distribución, como el «iid online» de MIR
   h3c_sueno  etapa 5, sexta prueba (criterios_etapa5_sueno_1.json, que la llaman cuarta): h3c con sueño con repaso
@@ -58,11 +61,14 @@ Uso: python experiments/exp_externo.py calibrar <banco> <aprendices|todos>
      etapa 5, segunda prueba (h3c_hlop): calibrar_e5b <banco> | fijar_e5b | medir_e5b <banco> [s0-s1]
                                       | resumen_e5b
      salida en log-odds (h3c_lo): calibrar_lo <banco> | fijar_lo | medir_lo <banco> [s0-s1] | resumen_lo
+     velocidad por modo (h3c_lo_vm): fijar_vm | medir_vm <banco> [s0-s1] | resumen_vm
      etapa 5, tercera prueba (h3c_hlopn, el circuito lateral sujeto a la necesidad):
                                       medir_e5c <banco> [s0-s1] | resumen_e5c
      etapa 5, sexta prueba (sueño con repaso generativo):
                                       calibrar_sueno | fijar_sueno | medir_sueno <banco> <aprendiz> [s0-s1]
                                       | resumen_sueno
+     etapa 5, séptima prueba (h3c_lo_hlopn): calibrar_lohl <banco> | fijar_lohl | medir_lohl <banco>
+                                      [s0-s1] | resumen_lohl
 """
 from __future__ import annotations
 
@@ -215,7 +221,7 @@ class RedTasas:
     Con lote 1, h3c es exp_conjunciones.RateSym.step y fa/bp son rate.RateNet.step (tests)."""
 
     def __init__(self, sizes, regla="h3c", eta=0.1, seed=0, amp=0.125, pb=0.5, gain=4.0, y0=1.0,
-                 hlop_tau=None, salida="h3c", sueno=None):
+                 hlop_tau=None, salida="h3c", sueno=None, modos_eps=None):
         if regla not in ("h3c", "res", "fa", "dfa", "bp"):
             raise ValueError(regla)
         if salida not in ("h3c", "logodds"):
@@ -251,6 +257,13 @@ class RedTasas:
         if sueno is not None:
             from bioelastic.dendritas.repaso import Sueno
             self.sueno = Sueno(sizes[0], seed, **sueno)
+        # velocidad propia por modo, local (README 6.14; modos.py): la traza de la plasticidad en la
+        # base que estima el circuito lateral de cada capa
+        self.vm = None
+        if modos_eps is not None:
+            from bioelastic.dendritas.modos import VelocidadPorModo
+            capas = range(L if regla == "res" else 1, L + 1)
+            self.vm = VelocidadPorModo(sizes, capas, modos_eps, seed, dtype=f32)
 
     def forward(self, X):
         E = [np.asarray(X, self.f32)]
@@ -319,6 +332,13 @@ class RedTasas:
         ph = self.ph
         D = self.deltas(E, T)
         first = self.L if self.regla == "res" else 1
+        if self.vm is not None:
+            vm = self.vm
+            for l in range(first, self.L + 1):
+                U = (self.eta / n) * (D[l].T @ vm.traza(l, vm.aumentar(E[l - 1])))
+                self.W[l] += U[:, :-1]
+                self.b[l] += U[:, -1]
+            return
         for l in range(first, self.L + 1):
             if ph is None or not len(ph.circ[l].M):
                 _acumular(self.W[l], self.eta / n, D[l], E[l - 1])
@@ -496,8 +516,12 @@ def construir(aprendiz: str, sizes, hp: dict, seed: int, xi: float = 0.1):
         return RedTasas(sizes, "h3c", hp["eta"], seed)
     if a == "h3c_lo":            # prueba formal de la salida en log-odds (criterios_logodds.json)
         return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds")
+    if a == "h3c_lo_vm":         # velocidad por modo local con salida en log-odds (criterios_modos.json)
+        return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds", modos_eps=hp["eps"])
     if a in ("h3c_hlop", "h3c_hlopn"):
         return RedTasas(sizes, "h3c", hp["eta"], seed, hlop_tau=hp["tau"])
+    if a == "h3c_lo_hlopn":      # etapa 5, séptima prueba (criterios_etapa5_lo_hlopn.json)
+        return RedTasas(sizes, "h3c", hp["eta"], seed, hlop_tau=hp["tau"], salida="logodds")
     if a in ("h3c_sueno", "h3c_sueno_hlopn", "h3c_er", "h3c_lo_sueno"):
         su = {k: hp[k] for k in ("k", "umbral", "repasos_por_unidad", "prioridad") if k in hp}
         if a == "h3c_er":
@@ -560,7 +584,8 @@ def evaluar(net, Xte, yte, t, actividad=False, trozo=2500):
     return ok / len(idx), (act / len(idx) if actividad else None)
 
 
-def correr(banco: str, aprendiz: str, hp: dict, semilla: int, fase: str = "med", datos=None) -> dict:
+def correr(banco: str, aprendiz: str, hp: dict, semilla: int, fase: str = "med", datos=None,
+           al_fin_de_tarea=None) -> dict:
     spec = BANCOS[banco]
     Xtr, ytr, Xte, yte = datos or mnist()
     todas = tareas(banco, semilla, ytr, yte)
@@ -602,6 +627,8 @@ def correr(banco: str, aprendiz: str, hp: dict, semilla: int, fase: str = "med",
         net.fin_tarea()
         if ph is not None:
             capturas.append(ph.capturas)
+        if al_fin_de_tarea is not None:          # diagnósticos (no cambia la corrida)
+            al_fin_de_tarea(net, k, ev, Xte, yte)
         ult = k == K - 1
         spk = []
         for jj in range(k + 1):
@@ -929,6 +956,117 @@ def diagnostico_lo(banco, eta, semillas=SEMILLAS_MEDICION):
             r = correr(banco, "h3c_lo", {"eta": eta}, s, "med")
             _guardar(banco, nom, r)
             print(banco, nom, "A %.4f" % r["A"], "en línea %.4f" % r["en_linea"], "cpu %.0f" % r["cpu_s"], flush=True)
+
+
+# ============================================================================ velocidad por modo
+# Prueba formal de la velocidad propia por modo, local, con salida en log-odds (README 6.14), criterios
+# en results/externo/criterios_modos.json. Candidato h3c_lo_vm; control h3c_lo (el default vigente).
+# Los dos se calibran igual, con la secuencia completa de tareas en las semillas piloto.
+CRITERIOS_VM = SALIDA / "criterios_modos.json"
+HIPER_VM = SALIDA / "hiperparametros_modos.json"
+GRILLAS_VM = {"h3c_lo": {"eta": [0.01, 0.03, 0.1, 0.3]}, "h3c_lo_vm": {"eta": [0.03, 0.1, 0.3], "eps": [0.3]}}
+MARGEN_VM = 0.02
+
+
+def _hp_vm(aprendiz, eta):
+    return {"eta": eta, "eps": GRILLAS_VM[aprendiz]["eps"][0]} if "eps" in GRILLAS_VM[aprendiz] else {"eta": eta}
+
+
+def _cal_vm(banco, aprendiz, eta):
+    hp = _hp_vm(aprendiz, eta)
+    R = []
+    for s in SEMILLAS_PILOTO:
+        nom = f"calsc_{aprendiz}_{_hpstr(hp)}_s{s}"
+        r = _hecho(banco, nom)
+        if r is None:
+            r = correr(banco, aprendiz, hp, s, "med")
+            _guardar(banco, nom, r)
+            print(banco, nom, "A %.4f" % r["A"], "en línea %.4f" % r["en_linea"], "cpu %.0f" % r["cpu_s"], flush=True)
+        R.append(r)
+    return {"eta": eta, "A": float(np.mean([r["A"] for r in R])), "en_linea": float(np.mean([r["en_linea"] for r in R]))}
+
+
+def elegir_vm(filas):
+    """Mayor acierto en línea medio entre las tasas cuyo A medio queda a menos de MARGEN_VM del mejor A."""
+    mejor = max(f["A"] for f in filas)
+    cand = [f for f in filas if f["A"] >= mejor - MARGEN_VM]
+    return max(cand, key=lambda f: f["en_linea"])["eta"]
+
+
+def calibrar_vm(banco, aprendiz, max_pasos=2):
+    """Secuencia completa en las semillas piloto; regla de elegir_vm; regla del borde en la tasa."""
+    base = sorted(GRILLAS_VM[aprendiz]["eta"])
+    probados = list(base)
+    while True:
+        filas = [_cal_vm(banco, aprendiz, e) for e in sorted(probados)]
+        el = elegir_vm(filas)
+        nuevo = None
+        if el == min(probados) and sum(v < base[0] for v in probados) < max_pasos:
+            nuevo = _paso("eta", el, True)
+        elif el == max(probados) and sum(v > base[-1] for v in probados) < max_pasos:
+            nuevo = _paso("eta", el, False)
+        if nuevo is None or nuevo in probados:
+            return {"hp": _hp_vm(aprendiz, el), "filas": filas, "probados": sorted(probados)}
+        probados.append(nuevo)
+
+
+def fijar_vm():
+    out = {b: {a: calibrar_vm(b, a) for a in GRILLAS_VM} for b in BANCOS}
+    HIPER_VM.write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    print(json.dumps({b: {a: v["hp"] for a, v in d.items()} for b, d in out.items()}, indent=1))
+    return out
+
+
+def _med_vm(banco, aprendiz, hp, s):
+    nom = f"medsc_{aprendiz}_{_hpstr(hp)}_s{s}"
+    r = _hecho(banco, nom)
+    if r is None and aprendiz == "h3c_lo" and HIPER_LO.exists():
+        # la misma corrida ya medida en la prueba de la salida en log-odds (mismo aprendiz, tasa y semilla)
+        if json.loads(HIPER_LO.read_text())[banco]["hp"] == hp:
+            r = _hecho(banco, f"med_h3c_lo_s{s}")
+    if r is None:
+        r = correr(banco, aprendiz, hp, s, "med")
+        print(banco, nom, "A %.4f" % r["A"], "en línea %.4f" % r["en_linea"], "cpu %.0f" % r["cpu_s"], flush=True)
+    if _hecho(banco, nom) is None:
+        _guardar(banco, nom, r)
+    return r
+
+
+def medir_vm(banco, aprendices=("h3c_lo", "h3c_lo_vm"), semillas=SEMILLAS_MEDICION):
+    hip = json.loads(HIPER_VM.read_text())[banco]
+    for s in semillas:
+        for a in aprendices:
+            _med_vm(banco, a, hip[a]["hp"], s)
+
+
+def resumen_vm():
+    crit = json.loads(CRITERIOS_VM.read_text())
+    hip = json.loads(HIPER_VM.read_text())
+    out = {}
+    for banco in BANCOS:
+        R = {a: [_hecho(banco, f"medsc_{a}_{_hpstr(hip[banco][a]['hp'])}_s{s}") for s in SEMILLAS_MEDICION]
+             for a in ("h3c_lo", "h3c_lo_vm")}
+        if any(r is None for v in R.values() for r in v):
+            continue
+        comp = {}
+        for m in ("A", "F", "BWT", "en_linea", "muestras_media", "spikes_por_inferencia"):
+            a = np.array([r[m] for r in R["h3c_lo_vm"]], float)
+            b = np.array([r[m] for r in R["h3c_lo"]], float)
+            comp[m] = {"h3c_lo_vm": float(a.mean()), "h3c_lo": float(b.mean()), "diferencia": float((a - b).mean()),
+                       "ic95": _ic(a - b), "vm_mejor_en": int((a > b).sum())}
+        fila = {"tasas": {a: hip[banco][a]["hp"] for a in R}, "comparacion": comp,
+                "en_linea_gana": bool(comp["en_linea"]["ic95"][0] > 0),
+                "A_no_inferior": bool(comp["A"]["ic95"][0] > -MARGEN_VM)}
+        out[banco] = fila
+    perm = [b for b in ("pmnist_agem", "pmnist_hlop") if b in out]
+    out["veredicto"] = {"en_linea_gana_en_los_permutados": bool(len(perm) == 2 and all(out[b]["en_linea_gana"] for b in perm)),
+                        "A_no_inferior_en_todos": bool(len(out) >= 3 and all(out[b]["A_no_inferior"] for b in BANCOS if b in out)),
+                        "margen": MARGEN_VM, "criterios": crit.get("criterios")}
+    out["veredicto"]["pasa_a_W4"] = bool(out["veredicto"]["en_linea_gana_en_los_permutados"]
+                                          and out["veredicto"]["A_no_inferior_en_todos"])
+    (SALIDA / "resumen_modos.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    print(json.dumps(out["veredicto"], indent=1, ensure_ascii=False))
+    return out
 
 
 # ============================================================================ etapa 5, tercera prueba
@@ -1322,6 +1460,222 @@ def resumen_sueno2():
     return out
 
 
+# ============================================================================ etapa 5, séptima prueba
+# Proyección con necesidad y salida en log-odds (h3c_lo_hlopn), criterios en
+# results/externo/criterios_etapa5_lo_hlopn.json. Calibración de eta y tau con la secuencia completa
+# de las semillas piloto, regla del borde de un paso; chequeo del disparador antes de medir.
+CRITERIOS_LOHL = SALIDA / "criterios_etapa5_lo_hlopn.json"
+HIPER_LOHL = SALIDA / "hiperparametros_etapa5_lo_hlopn.json"
+GRILLA_LOHL = {"eta": [0.01, 0.03, 0.1], "tau": [0.70, 0.80, 0.90, 0.95]}
+BORDE_LOHL = {"eta": [0.003, 0.3], "tau": [0.60, 0.98]}
+CAMBIOS_LOHL = {"pmnist_agem": 16, "pmnist_hlop": 9}
+SMNIST_LOHL = {"eta": 0.1, "tau": 0.70}     # control descriptivo, sin calibrar
+H3C_LO_003 = {"pmnist_agem": "med_h3c_lo", "pmnist_hlop": "dx_h3c_lo_eta0.03", "smnist_mir": "med_h3c_lo"}
+
+
+def _cal_lohl(banco, hp, s):
+    nom = f"cal6_h3c_lo_hlopn_{_hpstr(hp)}_s{s}"
+    r = _hecho(banco, nom)
+    if r is None:
+        r = correr(banco, "h3c_lo_hlopn", hp, s, "med")
+        _guardar(banco, nom, r)
+        print(banco, nom, "A %.4f" % r["A"], "en línea %.4f" % r["en_linea"], "capturas",
+              r["capturas_acumuladas_por_tarea"][-1], "cpu %.0f" % r["cpu_s"], flush=True)
+    return r
+
+
+def elegir_lohl(banco, probados):
+    """Mayor A medio de las semillas piloto; empate dentro de 0.005, el menor tau; si sigue el
+    empate, el mayor acierto en línea medio."""
+    filas = []
+    for hp in probados:
+        R = [_hecho(banco, f"cal6_h3c_lo_hlopn_{_hpstr(hp)}_s{s}") for s in SEMILLAS_PILOTO]
+        if any(r is None for r in R):
+            return None
+        filas.append({"hp": hp, "A": float(np.mean([r["A"] for r in R])),
+                      "en_linea": float(np.mean([r["en_linea"] for r in R])),
+                      "capturas": [r["capturas_acumuladas_por_tarea"][-1] for r in R]})
+    mejor = max(f["A"] for f in filas)
+    cand = [f for f in filas if f["A"] >= mejor - 0.005]
+    tmin = min(f["hp"]["tau"] for f in cand)
+    f = max((f for f in cand if f["hp"]["tau"] == tmin), key=lambda f: f["en_linea"])
+    return {"hp": f["hp"], "A_piloto": f["A"], "en_linea_piloto": f["en_linea"],
+            "grilla": {_hpstr(x["hp"]): {"A": round(x["A"], 4), "en_linea": round(x["en_linea"], 4),
+                                         "capturas": x["capturas"]} for x in filas}}
+
+
+def calibrar_lohl(banco):
+    """La grilla preinscrita y la regla del borde de un paso por lado y por dimensión (primero eta,
+    después tau, eligiendo de nuevo después de cada extensión)."""
+    probados = [{"eta": e, "tau": t} for e in GRILLA_LOHL["eta"] for t in GRILLA_LOHL["tau"]]
+    for hp in probados:
+        for s in SEMILLAS_PILOTO:
+            _cal_lohl(banco, hp, s)
+    extendidos = []
+    for clave in ("eta", "tau"):
+        e = elegir_lohl(banco, probados)
+        v = e["hp"][clave]
+        g = GRILLA_LOHL[clave]
+        nuevo = None
+        if v == min(g):
+            nuevo = dict(e["hp"], **{clave: BORDE_LOHL[clave][0]})
+        elif v == max(g):
+            nuevo = dict(e["hp"], **{clave: BORDE_LOHL[clave][1]})
+        if nuevo is not None and nuevo not in probados:
+            probados.append(nuevo)
+            extendidos.append(nuevo)
+            for s in SEMILLAS_PILOTO:
+                _cal_lohl(banco, nuevo, s)
+    return elegir_lohl(banco, probados), probados, extendidos
+
+
+def disparador_lohl(banco, hp):
+    """Chequeo preinscrito del disparador en las semillas piloto de la configuración elegida: falla
+    si alguna corrida da 0 capturas o más del doble de los cambios reales de tarea."""
+    R = [_hecho(banco, f"cal6_h3c_lo_hlopn_{_hpstr(hp)}_s{s}") for s in SEMILLAS_PILOTO]
+    caps = [r["capturas_acumuladas_por_tarea"][-1] for r in R]
+    n = CAMBIOS_LOHL[banco]
+    falla = any(c == 0 or c > 2 * n for c in caps)
+    return {"capturas_por_corrida": caps, "cambios": n, "sorpresas_error": [r["sorpresas_error"] for r in R],
+            "en_la_primera_tarea": [r["capturas_acumuladas_por_tarea"][0] for r in R],
+            "falla": bool(falla)}
+
+
+def fijar_lohl():
+    out = {}
+    for banco in CAMBIOS_LOHL:
+        e, probados, ext = calibrar_lohl(banco)
+        out[banco] = dict(e, probados=probados, extendidos=ext, disparador=disparador_lohl(banco, e["hp"]))
+    out["smnist_mir"] = {"hp": SMNIST_LOHL, "nota": "control descriptivo, sin calibrar"}
+    HIPER_LOHL.write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    print(json.dumps({b: {k: v[k] for k in ("hp", "disparador") if k in v} for b, v in out.items()}, indent=1))
+    return out
+
+
+def medir_lohl(banco, semillas=SEMILLAS_MEDICION):
+    hp = json.loads(HIPER_LOHL.read_text())[banco]["hp"]
+    for s in semillas:
+        nom = f"med_h3c_lo_hlopn_s{s}"
+        if _hecho(banco, nom) is None:
+            r = correr(banco, "h3c_lo_hlopn", hp, s, "med")
+            _guardar(banco, nom, r)
+            print(banco, nom, "A %.4f" % r["A"], "en línea %.4f" % r["en_linea"], "capturas",
+                  r["capturas_acumuladas_por_tarea"][-1], "cpu %.0f" % r["cpu_s"], flush=True)
+
+
+def resumen_lohl():
+    """Veredicto de la séptima prueba con las reglas de criterios_etapa5_lo_hlopn.json."""
+    c1 = json.loads(CRITERIOS.read_text())
+    hip = json.loads(HIPER_LOHL.read_text())
+    out = {}
+    for banco in BANCOS:
+        L = {"h3c_lo_hlopn": [_hecho(banco, f"med_h3c_lo_hlopn_s{s}") for s in SEMILLAS_MEDICION],
+             "h3c": [_hecho(banco, f"med_h3c_s{s}") for s in SEMILLAS_MEDICION],
+             "h3c_hlopn": [_hecho(banco, f"med_h3c_hlopn_s{s}") for s in SEMILLAS_MEDICION],
+             "h3c_lo": [_hecho(banco, f"{H3C_LO_003[banco]}_s{s}") for s in SEMILLAS_MEDICION]}
+        for a in ("ewc", "si", "van"):
+            L[a] = [_hecho(banco, f"med_{a}_s{s}") for s in SEMILLAS_MEDICION]
+        L = {a: R for a, R in L.items() if all(r is not None for r in R)}
+        if "h3c_lo_hlopn" not in L:
+            continue
+        tab = {}
+        for a, R in L.items():
+            fila = {}
+            for m in ("A", "F", "BWT", "A_diag", "en_linea", "muestras_media", "spikes_por_inferencia",
+                      "spikes_laterales_por_muestra"):
+                if R[0].get(m) is None:
+                    continue
+                v = np.array([r[m] for r in R], float)
+                fila[m] = {"media": float(v.mean()), "ic95": _ic(v)}
+            v = np.array([r["en_linea_por_tarea"][0] for r in R], float)
+            fila["en_linea_primera_tarea"] = {"media": float(v.mean()), "ic95": _ic(v)}
+            fila["cpu_s_medio"] = float(np.mean([r["cpu_s"] for r in R]))
+            if R[0].get("capturas_acumuladas_por_tarea") is not None:
+                fila["capturas_media"] = float(np.mean([r["capturas_acumuladas_por_tarea"][-1] for r in R]))
+            tab[a] = fila
+        X_ = L["h3c_lo_hlopn"]
+        comp = {}
+        for a in L:
+            if a == "h3c_lo_hlopn":
+                continue
+            comp[a] = {m: _pareada(X_, L[a], m) for m in ("A", "F", "A_diag", "en_linea", "muestras_media")
+                       if X_[0].get(m) is not None and L[a][0].get(m) is not None}
+            comp[a]["en_linea_primera_tarea"] = _pareada(X_, L[a], "en_linea_por_tarea", 0)
+        lat = {l: {"consolidadas_media": float(np.mean([r["laterales"][l]["consolidadas"] for r in X_])),
+                   "nuevas": X_[0]["laterales"][l]["nuevas"], "entrada": X_[0]["laterales"][l]["entrada"]}
+               for l in X_[0]["laterales"]}
+        caps = [r["capturas_acumuladas_por_tarea"] for r in X_]
+        d = {"hp": hip[banco]["hp"], "tabla": tab, "comparaciones": comp,
+             "capturas": {"media": float(np.mean([c[-1] for c in caps])), "por_semilla": [c[-1] for c in caps],
+                          "cambios": len(caps[0]) - 1, "en_la_primera_tarea": [c[0] for c in caps],
+                          "sorpresas_error_media": float(np.mean([r["sorpresas_error"] for r in X_]))},
+             "laterales": lat,
+             "publicado": {n: {"publicado_A": v["A"], "menos": 100 * tab["h3c_lo_hlopn"]["A"]["media"] - v["A"]}
+                           for n, v in c1["bancos"][banco]["publicado"].items() if v.get("A") is not None}}
+        if banco in CAMBIOS_LOHL and "h3c_hlopn" in comp and "h3c_lo" in comp:
+            ch, cl = comp["h3c_hlopn"]["A"], comp["h3c_lo"]["A"]
+            fl = comp["h3c_lo"]["F"]
+            dn = comp["h3c_lo"]["en_linea_primera_tarea"]
+            d["criterios"] = {"1_supera_a_h3c_hlopn": bool(ch["ic95"][0] > 0 and ch["gana"] >= 8),
+                              "2_supera_a_h3c_lo": bool(cl["ic95"][0] > 0 and cl["gana"] == 10 and fl["ic95"][1] < 0),
+                              "3_control_de_dano": bool(dn["ic95"][0] > -0.02)}
+        out[banco] = d
+    if all(b in out and "criterios" in out[b] for b in CAMBIOS_LOHL):
+        out["veredicto"] = {k: all(out[b]["criterios"][k] for b in CAMBIOS_LOHL)
+                            for k in out["pmnist_agem"]["criterios"]}
+        out["veredicto"]["gana"] = all(out["veredicto"].values())
+    (SALIDA / "resumen_etapa5_lo_hlopn.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    for banco, d in out.items():
+        if banco == "veredicto":
+            print("\nveredicto:", d)
+            continue
+        print(f"\n== {banco} hp {d['hp']} capturas {d['capturas']['media']:.1f}")
+        for a, f in d["tabla"].items():
+            print(f"  {a:13s} A {f['A']['media']:.4f}  F {f.get('F', {}).get('media', float('nan')):.3f}  "
+                  f"en línea {f['en_linea']['media']:.4f}" if 'en_linea' in f else f"  {a} A {f['A']['media']:.4f}")
+        for a, c in d["comparaciones"].items():
+            print("   menos", a, {m: (round(v["media"], 4), [round(x, 4) for x in v["ic95"]], v["gana"]) for m, v in c.items()})
+        print("  criterios:", d.get("criterios"))
+    return out
+
+
+def diag_lohl(banco, aprendiz, hp, semilla=100, n_test=1000):
+    """Diagnóstico de la séptima prueba (no elige nada; semillas piloto): al final de cada tarea,
+    (1) la energía residual de la entrada de cada capa plástica, |x - M^T M x|^2 / |x|^2, sobre el
+    test de cada tarea vista y de la siguiente (cuánto protege lo consolidado y cuánto espacio queda
+    para aprender); (2) la fracción de ocultas saturadas o apagadas (media sobre el test de la tarea
+    > 0.95 o < 0.01) por capa; (3) las neuronas consolidadas y las capturas."""
+    filas = []
+
+    def fin(net, k, ev, Xte, yte):
+        ph = net.ph
+
+        def entradas(t):
+            idx = t["test"][:n_test]
+            X = Xte[idx] if t["perm"] is None else Xte[idx][:, t["perm"]]
+            return net.forward(X)
+        fila = {"tarea": k, "capturas": ph.capturas if ph is not None else None,
+                "consolidadas": {l: int(len(c.M)) for l, c in ph.circ.items()} if ph is not None else None,
+                "residuo": {}, "saturadas": None}
+        for j in list(range(k + 1)) + ([k + 1] if k + 1 < len(ev) else []):
+            E = entradas(ev[j])
+            if j == k:
+                fila["saturadas"] = [float(np.mean((e.mean(0) > 0.95) | (e.mean(0) < 0.01))) for e in E[1:-1]]
+            if ph is not None:
+                r = {}
+                for l, c in ph.circ.items():
+                    Xa = ph.aumentar(E[l - 1]).astype(np.float64)
+                    Xh = Xa if not len(c.M) else Xa - (Xa @ c.M.T.astype(np.float64)) @ c.M.astype(np.float64)
+                    r[l] = float((Xh ** 2).sum() / (Xa ** 2).sum())
+                fila["residuo"]["siguiente" if j == k + 1 else str(j)] = r
+        filas.append(fila)
+    r = correr(banco, aprendiz, hp, semilla, "med", al_fin_de_tarea=fin)
+    r["diagnostico"] = filas
+    _guardar(banco, f"dx7_{aprendiz}_{_hpstr(hp)}_s{semilla}", r)
+    print(banco, aprendiz, hp, "A %.4f" % r["A"], "cpu %.0f" % r["cpu_s"], flush=True)
+    return r
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "calibrar":
@@ -1365,7 +1719,25 @@ if __name__ == "__main__":
         medir_lo(sys.argv[2], _sem(sys.argv[3]) if len(sys.argv) > 3 else SEMILLAS_MEDICION)
     elif cmd == "resumen_lo":
         resumen_lo()
+    elif cmd == "fijar_vm":
+        fijar_vm()
+    elif cmd == "medir_vm":
+        medir_vm(sys.argv[2], semillas=_sem(sys.argv[3]) if len(sys.argv) > 3 else SEMILLAS_MEDICION)
+    elif cmd == "resumen_vm":
+        resumen_vm()
     elif cmd == "diagnostico_lo":
         diagnostico_lo(sys.argv[2], float(sys.argv[3]))
+    elif cmd == "calibrar_lohl":
+        print(calibrar_lohl(sys.argv[2]))
+    elif cmd == "fijar_lohl":
+        fijar_lohl()
+    elif cmd == "medir_lohl":
+        medir_lohl(sys.argv[2], _sem(sys.argv[3]) if len(sys.argv) > 3 else SEMILLAS_MEDICION)
+    elif cmd == "resumen_lohl":
+        resumen_lohl()
+    elif cmd == "diag_lohl":
+        # diag_lohl <banco> <aprendiz> eta=<v>,tau=<v> [semilla]
+        hp = {k: float(v) for k, v in (x.split("=") for x in sys.argv[4].split(","))}
+        diag_lohl(sys.argv[2], sys.argv[3], hp, int(sys.argv[5]) if len(sys.argv) > 5 else 100)
     else:
         raise SystemExit(__doc__)

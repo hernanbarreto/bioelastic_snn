@@ -1,4 +1,4 @@
-"""Etapa 5, séptima prueba: el sueño con repaso generativo en el cerebro del mundo
+"""Etapa 5, octava prueba (séptima en sus criterios): el sueño con repaso generativo en el cerebro del mundo
 (bioelastic/mundo/cerebro.py, CerebroTasas(sueno=...)) y su experimento en W4
 (experiments/exp_necesidad.py: su, su_<r>, validar_olvido_su, calibrar_su, veredicto_su)."""
 import json

@@ -41,6 +41,14 @@ import numpy as np
 from .vitales import N_FIRMAS, Interocepcion, Vitales
 
 PAGANTES = ("real", "falsa", "toxica")
+# entradas y salidas del libro de energía de cada agente (Mundo.flujos)
+FLUJOS = ("inicial", "pagos", "ingreso", "gasto", "penalidad", "dolor", "recorte", "reproduccion", "muerte")
+
+
+def contenido_segun_flujos(f: dict) -> float:
+    """El contenido de energía que dicen los flujos de un agente (Mundo.flujos[i])."""
+    return (f["inicial"] + f["pagos"] + f["ingreso"] - f["gasto"] - f["penalidad"] - f["dolor"]
+            - f["recorte"] - f["reproduccion"] - f["muerte"])
 ROLES = ("real", "falsa", "toxica", "aprendible", "aprendida", "ruido")
 
 
@@ -251,6 +259,10 @@ class Mundo:
         self.choques_pendientes: dict[int, float] = {}
         self.corrupcion_pendiente: dict[int, float] = {}
         self.eventos: list[tuple] = []             # (t, tipo, id, dato)
+        # libro de energía por agente (contabilidad; no cambia la dinámica): lo que entra y sale de su
+        # contenido de energía, E + pagos en liquidación. Invariante (test_mundo):
+        # contenido = inicial + pagos + ingreso - gasto - penalidad - dolor - recorte - reproduccion - muerte
+        self.flujos: dict[int, dict[str, float]] = {}
         K = cfg.K
         self.rol = list(cfg.fuentes)
         self.firma = [int(f) for f in cfg.firmas]
@@ -268,6 +280,14 @@ class Mundo:
         self.previo = self.rng.integers(0, 4, K)
         self.stock = np.array([cfg.stock_max if r in PAGANTES else 0 for r in self.rol], dtype=int)
         self.entrada += self.energia_fuentes()
+
+    def __setstate__(self, estado):
+        # mundos guardados antes del libro por agente (cachés de la fase 4b): el libro empieza en el
+        # contenido de energía que tiene cada agente al reanudar
+        self.__dict__.update(estado)
+        if "flujos" not in estado:
+            self.flujos = {i: dict.fromkeys(FLUJOS, 0.0) | {"inicial": a.vit.contenido_energia()}
+                           for i, a in self.agentes.items()}
 
     def tabla_ciclo(self) -> np.ndarray:
         """Regla de orden 2 (siguiente = T[anterior, actual]) cuyo atractor es un ciclo de longitud
@@ -336,6 +356,7 @@ class Mundo:
             with v.escritura(self._llave):
                 v.edad = int(edad0)
         self.entrada += E0
+        self.flujos[i] = dict.fromkeys(FLUJOS, 0.0) | {"inicial": float(E0)}
         f = int(self.rng.integers(self.cfg.K)) if fuente is None else int(fuente)
         self.agentes[i] = _Agente(v, mente, f, genoma=genoma, madre=madre, nacimiento=self.t)
         # generación registrada al nacer (contabilidad del mundo; no afecta la dinámica)
@@ -363,6 +384,7 @@ class Mundo:
         with self.agentes[i].vit.escritura(self._llave) as v:
             v.liq1 += energia
         self.entrada += energia
+        self.flujos[i]["pagos"] += energia
 
     def mover_agente(self, i: int, fuente: int):
         self.agentes[i].fuente = int(fuente)
@@ -563,12 +585,14 @@ class Mundo:
         with a.vit.escritura(self._llave) as v:
             if correcta:
                 v.liq1 += e
+                self.flujos[i]["ingreso"] += e
             else:
                 self.disipada += e
                 if cfg.costo_error_apuesta > 0:
                     pe = min(cfg.costo_error_apuesta, v.E)
                     v.E -= pe
                     self.disipada += pe
+                    self.flujos[i]["penalidad"] += pe
             if rol == "toxica":
                 v.cor1 += cfg.corrupcion_toxica
             v.aliento = self.firma[k]
@@ -619,6 +643,8 @@ class Mundo:
             p = min(perdida, v.E)
             v.E -= p
             self.disipada += p
+            fl = self.flujos[i]
+            fl["dolor"] += p
             v.dolor = float(perdida) + a.registro.pop("robo", 0.0)
             # memoria: usar una entrada la refresca; la corrupción daña entradas al azar
             e = v.memoria.get(self._clave(a.fuente))
@@ -633,10 +659,12 @@ class Mundo:
             pagado = min(costo, v.E)
             v.E -= pagado
             self.disipada += pagado
+            fl["gasto"] += pagado
             if pagado >= costo - 1e-15:
                 v.C -= rep
             if v.E > v.E_max:
                 self.disipada += v.E - v.E_max
+                fl["recorte"] += v.E - v.E_max
                 v.E = v.E_max
             v.edad += 1
             v.aliento_edad += 1
@@ -655,6 +683,7 @@ class Mundo:
         a = self.agentes.pop(i)
         v = a.vit
         self.disipada += v.contenido_energia()
+        self.flujos[i]["muerte"] += v.contenido_energia()
         with v.escritura(self._llave):
             v.E = 0.0
             v.liq1 = 0.0
@@ -720,6 +749,7 @@ class Mundo:
                         with a.vit.escritura(self._llave) as v:
                             r = min(cfg.par_robo, v.E)
                             v.E -= r
+                        self.flujos[i]["dolor"] += r
                         a.registro["robo"] = a.registro.get("robo", 0.0) + r
                         robado += r
                     self.eventos.append((self.t, "ataque", i, x.fuente))
@@ -769,6 +799,7 @@ class Mundo:
                 with v.escritura(self._llave):
                     v.E -= cfg.E_hijo + cfg.costo_repro
                     v.reproducciones += 1
+                self.flujos[i]["reproduccion"] += cfg.E_hijo + cfg.costo_repro
                 self.disipada += cfg.costo_repro
                 hg = g.mutar(self.rng, cfg.tasa_mutacion, getattr(cfg, "sigma_log_plast", 0.0)) \
                     if g is not None else None

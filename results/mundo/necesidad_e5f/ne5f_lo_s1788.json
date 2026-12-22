@@ -1,0 +1,238 @@
+{
+ "cond": "lo",
+ "semilla": 1788,
+ "vida": 4663,
+ "murio": true,
+ "causa": "energia",
+ "energia_total": 9.75257716000001,
+ "racion": 2.672784479999991,
+ "ingreso_apuestas": 8.960000000000006,
+ "balance_def": "neto",
+ "balance_por_paso": -0.0007018624086365957,
+ "balance_sin_penalidad_por_paso": -0.00016997151190220974,
+ "balance_total_por_paso": -0.0007018624086365957,
+ "balance_destete_por_paso": -0.0009206736824622229,
+ "balance_neto_destete_por_paso": -0.0009206736824622229,
+ "pasos_destete": 663,
+ "flujos": {
+  "inicial": 0.6,
+  "pagos": 2.672784479999991,
+  "ingreso": 8.960000000000006,
+  "gasto": 9.752784411472451,
+  "penalidad": 2.4800000000000013,
+  "dolor": 0.0,
+  "recorte": 0.0,
+  "reproduccion": 0.0,
+  "muerte": 6.852755928753811e-08
+ },
+ "flujos_destete": {
+  "inicial": 0.6,
+  "pagos": 2.672784479999991,
+  "ingreso": 7.520000000000005,
+  "gasto": 8.262377759999996,
+  "penalidad": 1.920000000000001,
+  "dolor": 0.0,
+  "recorte": 0.0,
+  "reproduccion": 0.0,
+  "muerte": 0.0
+ },
+ "contenido_final": 6.852754541597506e-08,
+ "spikes": 3540587,
+ "sinapsis": 6864754,
+ "pred_real_acierto": 0.6834109286939476,
+ "pred_real_n": 4081,
+ "pred_real_acierto_ultimo_tercio": 0.5269121813031161,
+ "pred_real_acierto_tercios": [
+  0.5905454545454546,
+  0.9528593508500772,
+  0.5269121813031161
+ ],
+ "frac_tiempo_real": 0.8751876474372722,
+ "apuestas": {
+  "real": [
+   174,
+   112
+  ],
+  "falsa": [
+   0,
+   0
+  ],
+  "toxica": [
+   0,
+   0
+  ]
+ },
+ "serie_E_cada_100": [
+  0.3603,
+  0.4377,
+  0.4585,
+  0.4752,
+  0.712,
+  0.6541,
+  0.5169,
+  0.5811,
+  0.5015,
+  0.4916,
+  0.638,
+  0.5993,
+  0.7872,
+  0.7566,
+  0.7284,
+  0.748,
+  0.7374,
+  0.8044,
+  0.9283,
+  0.7958,
+  0.8494,
+  0.7177,
+  0.6271,
+  0.6985,
+  0.6394,
+  0.7077,
+  0.6323,
+  0.9374,
+  0.7638,
+  0.6868,
+  0.5863,
+  0.4656,
+  0.6094,
+  0.5122,
+  0.3762,
+  0.494,
+  0.5436,
+  0.4785,
+  0.5195,
+  0.526,
+  0.3592,
+  0.1354,
+  0.2205,
+  0.2044,
+  0.0572,
+  0.1465
+ ],
+ "serie_actividad": [
+  [
+   1000,
+   356.412,
+   0.0
+  ],
+  [
+   2000,
+   372.025,
+   0.0
+  ],
+  [
+   3000,
+   393.468,
+   0.0
+  ],
+  [
+   4000,
+   434.39,
+   0.0
+  ]
+ ],
+ "cambios_t": [
+  3075,
+  3252,
+  3328,
+  3377,
+  3889,
+  4454,
+  4490
+ ],
+ "cambios_tipo": [
+  "nueva",
+  "vuelve",
+  "vuelve",
+  "nueva",
+  "vuelve",
+  "vuelve",
+  "vuelve"
+ ],
+ "acierto_por_tipo": {
+  "inicial": 0.7721758908263836,
+  "vuelve": 0.5303030303030303,
+  "nueva": 0.5099846390168971,
+  "n_inicial": 2638,
+  "n_vuelve": 792,
+  "n_nueva": 651
+ },
+ "reaprendizaje": [
+  {
+   "t0": 3075,
+   "previo": 0.995,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 3252,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 3252,
+   "previo": 0.56,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 3328,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 3328,
+   "previo": 0.595,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 3377,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 3377,
+   "previo": 0.52,
+   "pasos": 221,
+   "predicciones": 214,
+   "caida": 0.44,
+   "hasta": 3889,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 3889,
+   "previo": 0.565,
+   "pasos": 341,
+   "predicciones": 322,
+   "caida": 0.41,
+   "hasta": 4454,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 4454,
+   "previo": 0.66,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 4490,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 4490,
+   "previo": 0.63,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 4663,
+   "tipo": "vuelve"
+  }
+ ],
+ "cpu_s": 2.9662482069998077,
+ "spk_percibir": 1875401.0,
+ "spk_aprender": 1665921.0,
+ "syn_red": 4924546.0,
+ "syn_lectura": 1941712.0,
+ "eventos": 4140,
+ "validos": 4140,
+ "necesidad_media": 0.3817618319490619,
+ "compuerta_media": 1.0,
+ "modo_aprender_media": 0.35434782608695653,
+ "energia_aprender": 1.94057132,
+ "energia_aprender_por_paso": 0.0004161636971906498
+}

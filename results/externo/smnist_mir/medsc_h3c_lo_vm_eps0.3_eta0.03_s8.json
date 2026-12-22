@@ -1,0 +1,89 @@
+{
+ "banco": "smnist_mir",
+ "aprendiz": "h3c_lo_vm",
+ "hp": {
+  "eta": 0.03,
+  "eps": 0.3
+ },
+ "semilla": 8,
+ "fase": "med",
+ "n_tareas": 5,
+ "acc": [
+  [
+   0.9962,
+   NaN,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9773,
+   0.6846,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.7381,
+   0.2316,
+   0.7593,
+   NaN,
+   NaN
+  ],
+  [
+   0.6837,
+   0.0769,
+   0.6702,
+   0.9199,
+   NaN
+  ],
+  [
+   0.2922,
+   0.0994,
+   0.0993,
+   0.5181,
+   0.8381
+  ]
+ ],
+ "A": 0.36942295999633307,
+ "F": 0.5877818895212179,
+ "BWT": -0.5877818895212179,
+ "A_diag": 0.8396484716133074,
+ "en_linea": 0.447,
+ "en_linea_por_tarea": [
+  0.935,
+  0.188,
+  0.279,
+  0.46,
+  0.373
+ ],
+ "muestras_por_tarea": [
+  200,
+  1100,
+  1100,
+  800,
+  1100
+ ],
+ "muestras_media": 860.0,
+ "tareas_que_llegan": 2,
+ "lca_Z": [
+  0.0025,
+  0.0925,
+  0.0994,
+  0.0927,
+  0.0927,
+  0.1355,
+  0.1194,
+  0.1604,
+  0.1437,
+  0.0992,
+  0.1369
+ ],
+ "LCA10": 0.10680421233612725,
+ "spikes_por_inferencia": 3789.7327423095703,
+ "capturas_acumuladas_por_tarea": null,
+ "sorpresas_error": null,
+ "laterales": null,
+ "spikes_laterales_por_muestra": null,
+ "cpu_s": 3.097919015000002
+}

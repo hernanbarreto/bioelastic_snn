@@ -45,8 +45,10 @@ de salida de la etapa 4 contra aprender siempre: la misma vida y la misma antici
 de energía de aprender. g2 y g3 sin período crítico anticiparon peor (necesidad 4 y 5). Desde la
 prueba formal de 6.12, la salida aprende en el dominio log-odds (salida="logodds"): en W4, con 272
 semillas nuevas, anticipa 0.187 más, vuelve a anticipar tras reglas nuevas en 609 pasos contra
-1 061 y vive 7 592 pasos más que la misma red con la salida de H3c. Es el cerebro por defecto del
-agente.
+1 061 y vive 7 592 pasos más que la misma red con la salida de H3c. Desde la prueba formal de 6.14, la
+plasticidad usa la velocidad propia por modo (modos=0.3) con la tasa 0.3: en W4, con 272 semillas
+nuevas, anticipa 0.952 contra 0.830 y vive 9 986 pasos más que el default anterior (salida en log-odds
+con la tasa 0.1, sin modos). Es el cerebro por defecto del agente.
 
 Proyección ortogonal hebbiana (etapa 5, segunda prueba; proyeccion.py): con proyeccion = tau > 0, cada
 capa plástica tiene un circuito lateral que aprende con la regla hebbiana generalizada el subespacio de
@@ -58,6 +60,10 @@ que cambian se cobran.
 Salida (README 3.9 y 6.12): salida="logodds" (por defecto), d = t - e en la salida, o "h3c", la regla
 de arriba (el default hasta la prueba formal de 6.12); las ocultas no cambian.
 
+Velocidad propia por modo (README 6.14; modos.py): con modos = eps > 0, cada capa plástica tiene el
+circuito lateral de la proyección, que estima los modos de su entrada con la regla de Sanger, y la
+plasticidad usa la traza con los modos fuertes frenados. Los spikes y las sinapsis laterales se cobran.
+
 Energía (la cobra el mundo): spikes esperados con el conteo de net.spikes() en spikes, 10 e eventos
 por unidad oculta o de salida y presentación (0.5 eventos por ms en 20 ms) y 3 pb spikes extra por
 evento (25 e con pb 0.5), en percibir y en aprender; y cada sinapsis cambiada (red y lecturas).
@@ -66,6 +72,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..dendritas.modos import VelocidadPorModo
 from ..dendritas.proyeccion import ProyeccionHebbiana
 from ..dendritas.rate import RateNet
 from .aprendiz import AprendizTresFactores, _Plastica
@@ -115,12 +122,12 @@ class CerebroTasas(AprendizTresFactores):
 
     def __init__(self, n_entrada: int, n_acciones: int, genoma, rng: np.random.Generator,
                  plasticidad: str = "completa", compuerta: str = "alostatica_informacion", ocultas=(32, 32),
-                 eta: float = 0.1, amp: float = 0.125, resolucion: float = 1e-6, semilla: int = 0,
+                 eta: float = 0.3, amp: float = 0.125, resolucion: float = 1e-6, semilla: int = 0,
                  escala_rasgos: float = 1.0, p_azar: float = 0.0, tau: float = 1000.0,
                  kappa: float = 0.5, tau_balance: float = 100.0, tau_error: float = 100.0,
                  sentidos=None, eps_pred: float = 0.05, theta: float = 0.7, delta: float = 0.05,
                  tau_lento: float = 1000.0, periodo_critico: int = 4000, proyeccion: float = 0.0,
-                 salida: str = "logodds", sueno: dict | None = None):
+                 salida: str = "logodds", modos: float = 0.3, sueno: dict | None = None):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -153,7 +160,12 @@ class CerebroTasas(AprendizTresFactores):
         # la captura la disparan la transición de g3 a «aprender» y la novedad sensorial
         self.ph = (ProyeccionHebbiana(self.red.sizes, self.capas, proyeccion, semilla)
                    if proyeccion > 0 and self.capas else None)
-        # etapa 5, séptima prueba (README 6.14): sueño con repaso generativo (dendritas/repaso.py). El
+        # velocidad propia por modo, local (README 6.14; modos.py), con eps = modos > 0
+        self.vm = (VelocidadPorModo(self.red.sizes, self.capas, modos, semilla)
+                   if modos > 0 and self.capas else None)
+        if self.vm is not None and self.ph is not None:
+            raise ValueError("modos y proyeccion no se combinan en el cerebro")
+        # etapa 5, octava prueba (README 6.18): sueño con repaso generativo (dendritas/repaso.py). El
         # hipocampo codifica y la presión crece solo en los eventos de aprendizaje, que abre la
         # necesidad; dormida, la red no actúa, no percibe ni aprende del mundo y repasa
         # repasos_por_paso muestras generadas por paso, que se cobran como aprender
@@ -265,8 +277,22 @@ class CerebroTasas(AprendizTresFactores):
                     c["suenos"] += 1
         d = red.deltas(e, self._T[int(simbolo)])
         ph = self.ph
+        vm = self.vm
         for l in self.capas:
-            if ph is None or not len(ph.circ[l].M):
+            if vm is not None:
+                ci = vm.circ[l]
+                s0, h0 = ci.spk_laterales, ci.syn_hebb
+                Xp = vm.traza(l, vm.aumentar(e[l - 1][None]))
+                u = (red.eta * np.outer(d[l], Xp[0])).astype(red.W[l].dtype)
+                dW, db = u[:, :-1], u[:, -1]
+                Xa = Xh = MX = None
+                s1 = int(round(ci.spk_laterales - s0))
+                self._spk += s1
+                c["spk_aprender"] += s1
+                c["spk_lateral"] += s1
+                self._syn += ci.syn_hebb - h0
+                c["syn_lateral"] += ci.syn_hebb - h0
+            elif ph is None or not len(ph.circ[l].M):
                 dW = (red.eta * np.outer(d[l], e[l - 1])).astype(red.W[l].dtype)
                 db = (red.eta * d[l]).astype(red.b[l].dtype)
                 Xa = Xh = MX = None
@@ -322,7 +348,17 @@ class CerebroTasas(AprendizTresFactores):
             for l in self.capas:
                 dW = (red.eta * np.outer(d[l], e[l - 1])).astype(red.W[l].dtype)
                 db = (red.eta * d[l]).astype(red.b[l].dtype)
-                if self.ph is not None and len(self.ph.circ[l].M):
+                vm = getattr(self, "vm", None)
+                if vm is not None:
+                    # la traza de la velocidad por modo, sin actualizar sus estadísticas: dormida, la
+                    # red no observa (los spikes laterales de este cálculo no se cobran)
+                    Xa = vm.aumentar(e[l - 1][None])
+                    U, Y = vm._salidas(l, Xa)
+                    gg = vm.ganancias(l)
+                    Xp = Xa if gg is None else (Xa - (Y * (1.0 - gg)) @ U).astype(Xa.dtype)
+                    u = (red.eta * np.outer(d[l], Xp[0])).astype(red.W[l].dtype)
+                    dW, db = u[:, :-1], u[:, -1]
+                elif self.ph is not None and len(self.ph.circ[l].M):
                     Xh, _ = self.ph.circ[l].proyectar(self.ph.aumentar(e[l - 1][None]))
                     u = (red.eta * np.outer(d[l], Xh[0])).astype(red.W[l].dtype)
                     dW, db = u[:, :-1], u[:, -1]

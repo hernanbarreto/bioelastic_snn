@@ -1,0 +1,421 @@
+{
+ "pmnist_agem": {
+  "hp": {
+   "eta": 0.01,
+   "tau": 0.7
+  },
+  "A_piloto": 0.7776705882352941,
+  "en_linea_piloto": 0.8299563725490195,
+  "grilla": {
+   "eta0.01_tau0.7": {
+    "A": 0.7777,
+    "en_linea": 0.83,
+    "capturas": [
+     16,
+     16
+    ]
+   },
+   "eta0.01_tau0.8": {
+    "A": 0.774,
+    "en_linea": 0.8177,
+    "capturas": [
+     16,
+     16
+    ]
+   },
+   "eta0.01_tau0.9": {
+    "A": 0.7507,
+    "en_linea": 0.7806,
+    "capturas": [
+     16,
+     16
+    ]
+   },
+   "eta0.01_tau0.95": {
+    "A": 0.6844,
+    "en_linea": 0.7171,
+    "capturas": [
+     11,
+     11
+    ]
+   },
+   "eta0.03_tau0.7": {
+    "A": 0.4134,
+    "en_linea": 0.8391,
+    "capturas": [
+     25,
+     21
+    ]
+   },
+   "eta0.03_tau0.8": {
+    "A": 0.4796,
+    "en_linea": 0.8337,
+    "capturas": [
+     21,
+     14
+    ]
+   },
+   "eta0.03_tau0.9": {
+    "A": 0.6211,
+    "en_linea": 0.824,
+    "capturas": [
+     19,
+     19
+    ]
+   },
+   "eta0.03_tau0.95": {
+    "A": 0.5938,
+    "en_linea": 0.794,
+    "capturas": [
+     11,
+     9
+    ]
+   },
+   "eta0.1_tau0.7": {
+    "A": 0.3636,
+    "en_linea": 0.878,
+    "capturas": [
+     40,
+     20
+    ]
+   },
+   "eta0.1_tau0.8": {
+    "A": 0.37,
+    "en_linea": 0.866,
+    "capturas": [
+     21,
+     8
+    ]
+   },
+   "eta0.1_tau0.9": {
+    "A": 0.3165,
+    "en_linea": 0.8216,
+    "capturas": [
+     5,
+     8
+    ]
+   },
+   "eta0.1_tau0.95": {
+    "A": 0.3776,
+    "en_linea": 0.7857,
+    "capturas": [
+     11,
+     8
+    ]
+   },
+   "eta0.003_tau0.7": {
+    "A": 0.7643,
+    "en_linea": 0.7256,
+    "capturas": [
+     16,
+     16
+    ]
+   },
+   "eta0.01_tau0.6": {
+    "A": 0.7558,
+    "en_linea": 0.8374,
+    "capturas": [
+     16,
+     16
+    ]
+   }
+  },
+  "probados": [
+   {
+    "eta": 0.01,
+    "tau": 0.7
+   },
+   {
+    "eta": 0.01,
+    "tau": 0.8
+   },
+   {
+    "eta": 0.01,
+    "tau": 0.9
+   },
+   {
+    "eta": 0.01,
+    "tau": 0.95
+   },
+   {
+    "eta": 0.03,
+    "tau": 0.7
+   },
+   {
+    "eta": 0.03,
+    "tau": 0.8
+   },
+   {
+    "eta": 0.03,
+    "tau": 0.9
+   },
+   {
+    "eta": 0.03,
+    "tau": 0.95
+   },
+   {
+    "eta": 0.1,
+    "tau": 0.7
+   },
+   {
+    "eta": 0.1,
+    "tau": 0.8
+   },
+   {
+    "eta": 0.1,
+    "tau": 0.9
+   },
+   {
+    "eta": 0.1,
+    "tau": 0.95
+   },
+   {
+    "eta": 0.003,
+    "tau": 0.7
+   },
+   {
+    "eta": 0.01,
+    "tau": 0.6
+   }
+  ],
+  "extendidos": [
+   {
+    "eta": 0.003,
+    "tau": 0.7
+   },
+   {
+    "eta": 0.01,
+    "tau": 0.6
+   }
+  ],
+  "disparador": {
+   "capturas_por_corrida": [
+    16,
+    16
+   ],
+   "cambios": 16,
+   "sorpresas_error": [
+    16,
+    16
+   ],
+   "en_la_primera_tarea": [
+    0,
+    0
+   ],
+   "falla": false
+  }
+ },
+ "pmnist_hlop": {
+  "hp": {
+   "eta": 0.1,
+   "tau": 0.95
+  },
+  "A_piloto": 0.863435,
+  "en_linea_piloto": 0.8325966666666667,
+  "grilla": {
+   "eta0.01_tau0.7": {
+    "A": 0.7869,
+    "en_linea": 0.6937,
+    "capturas": [
+     9,
+     9
+    ]
+   },
+   "eta0.01_tau0.8": {
+    "A": 0.7879,
+    "en_linea": 0.6864,
+    "capturas": [
+     9,
+     9
+    ]
+   },
+   "eta0.01_tau0.9": {
+    "A": 0.7853,
+    "en_linea": 0.6607,
+    "capturas": [
+     9,
+     9
+    ]
+   },
+   "eta0.01_tau0.95": {
+    "A": 0.759,
+    "en_linea": 0.6125,
+    "capturas": [
+     8,
+     8
+    ]
+   },
+   "eta0.03_tau0.7": {
+    "A": 0.8211,
+    "en_linea": 0.8041,
+    "capturas": [
+     9,
+     9
+    ]
+   },
+   "eta0.03_tau0.8": {
+    "A": 0.8267,
+    "en_linea": 0.7993,
+    "capturas": [
+     9,
+     9
+    ]
+   },
+   "eta0.03_tau0.9": {
+    "A": 0.8409,
+    "en_linea": 0.7838,
+    "capturas": [
+     9,
+     9
+    ]
+   },
+   "eta0.03_tau0.95": {
+    "A": 0.835,
+    "en_linea": 0.7568,
+    "capturas": [
+     9,
+     9
+    ]
+   },
+   "eta0.1_tau0.7": {
+    "A": 0.7646,
+    "en_linea": 0.8531,
+    "capturas": [
+     12,
+     10
+    ]
+   },
+   "eta0.1_tau0.8": {
+    "A": 0.7852,
+    "en_linea": 0.8505,
+    "capturas": [
+     12,
+     13
+    ]
+   },
+   "eta0.1_tau0.9": {
+    "A": 0.8513,
+    "en_linea": 0.8458,
+    "capturas": [
+     10,
+     9
+    ]
+   },
+   "eta0.1_tau0.95": {
+    "A": 0.8634,
+    "en_linea": 0.8326,
+    "capturas": [
+     9,
+     9
+    ]
+   },
+   "eta0.3_tau0.95": {
+    "A": 0.8477,
+    "en_linea": 0.8419,
+    "capturas": [
+     12,
+     10
+    ]
+   },
+   "eta0.1_tau0.98": {
+    "A": 0.8073,
+    "en_linea": 0.8056,
+    "capturas": [
+     5,
+     5
+    ]
+   }
+  },
+  "probados": [
+   {
+    "eta": 0.01,
+    "tau": 0.7
+   },
+   {
+    "eta": 0.01,
+    "tau": 0.8
+   },
+   {
+    "eta": 0.01,
+    "tau": 0.9
+   },
+   {
+    "eta": 0.01,
+    "tau": 0.95
+   },
+   {
+    "eta": 0.03,
+    "tau": 0.7
+   },
+   {
+    "eta": 0.03,
+    "tau": 0.8
+   },
+   {
+    "eta": 0.03,
+    "tau": 0.9
+   },
+   {
+    "eta": 0.03,
+    "tau": 0.95
+   },
+   {
+    "eta": 0.1,
+    "tau": 0.7
+   },
+   {
+    "eta": 0.1,
+    "tau": 0.8
+   },
+   {
+    "eta": 0.1,
+    "tau": 0.9
+   },
+   {
+    "eta": 0.1,
+    "tau": 0.95
+   },
+   {
+    "eta": 0.3,
+    "tau": 0.95
+   },
+   {
+    "eta": 0.1,
+    "tau": 0.98
+   }
+  ],
+  "extendidos": [
+   {
+    "eta": 0.3,
+    "tau": 0.95
+   },
+   {
+    "eta": 0.1,
+    "tau": 0.98
+   }
+  ],
+  "disparador": {
+   "capturas_por_corrida": [
+    9,
+    9
+   ],
+   "cambios": 9,
+   "sorpresas_error": [
+    11,
+    17
+   ],
+   "en_la_primera_tarea": [
+    0,
+    0
+   ],
+   "falla": false
+  }
+ },
+ "smnist_mir": {
+  "hp": {
+   "eta": 0.1,
+   "tau": 0.7
+  },
+  "nota": "control descriptivo, sin calibrar"
+ }
+}

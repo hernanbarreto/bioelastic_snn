@@ -1,0 +1,707 @@
+{
+ "cond": "pc",
+ "semilla": 101,
+ "vida": 11154,
+ "murio": true,
+ "causa": "energia",
+ "energia_total": 22.781125800000027,
+ "racion": 3.456249799999994,
+ "ingreso_apuestas": 24.239999999999835,
+ "balance_def": "neto",
+ "balance_por_paso": -0.00036348433014413937,
+ "balance_sin_penalidad_por_paso": 0.0001307938138784121,
+ "balance_total_por_paso": -0.00036348433014413937,
+ "balance_destete_por_paso": -0.00010652386614869176,
+ "balance_neto_destete_por_paso": -0.00010652386614869176,
+ "pasos_destete": 7154,
+ "flujos": {
+  "inicial": 0.6,
+  "pagos": 3.456249799999994,
+  "ingreso": 24.239999999999835,
+  "gasto": 22.78140259219694,
+  "penalidad": 5.512901626230625,
+  "dolor": 0.0,
+  "recorte": 0.0,
+  "reproduccion": 0.0,
+  "muerte": 0.001945581572464304
+ },
+ "flujos_destete": {
+  "inicial": 0.6,
+  "pagos": 3.456249799999994,
+  "ingreso": 8.000000000000005,
+  "gasto": 8.572232479999991,
+  "penalidad": 2.7200000000000015,
+  "dolor": 0.0,
+  "recorte": 0.0,
+  "reproduccion": 0.0,
+  "muerte": 0.0
+ },
+ "contenido_final": 0.0019455815722624337,
+ "spikes": 7975103,
+ "sinapsis": 13245570,
+ "pred_real_acierto": 0.597652975691534,
+ "pred_real_n": 8351,
+ "pred_real_acierto_ultimo_tercio": 0.6960030745580322,
+ "pred_real_acierto_tercios": [
+  0.4811702458761282,
+  0.6443217665615142,
+  0.6960030745580322
+ ],
+ "frac_tiempo_real": 0.7487000179307871,
+ "apuestas": {
+  "real": [
+   441,
+   303
+  ],
+  "falsa": [
+   0,
+   0
+  ],
+  "toxica": [
+   0,
+   0
+  ]
+ },
+ "serie_E_cada_100": [
+  0.4353,
+  0.4787,
+  0.4965,
+  0.4767,
+  0.478,
+  0.5093,
+  0.5474,
+  0.4322,
+  0.4836,
+  0.4801,
+  0.4348,
+  0.572,
+  0.4908,
+  0.4818,
+  0.5914,
+  0.4991,
+  0.4757,
+  0.5684,
+  0.4339,
+  0.479,
+  0.5186,
+  0.4863,
+  0.5491,
+  0.4637,
+  0.484,
+  0.5109,
+  0.6203,
+  0.4761,
+  0.5491,
+  0.556,
+  0.6174,
+  0.6192,
+  0.6621,
+  0.6917,
+  0.7053,
+  0.7558,
+  0.8019,
+  0.825,
+  0.793,
+  0.764,
+  0.9653,
+  0.7192,
+  0.8148,
+  0.6535,
+  0.7712,
+  0.6571,
+  0.742,
+  0.5532,
+  0.5132,
+  0.2959,
+  0.3522,
+  0.6069,
+  0.7132,
+  0.6126,
+  0.7869,
+  0.7734,
+  0.6145,
+  0.681,
+  0.8203,
+  0.8513,
+  0.7893,
+  0.6732,
+  0.8014,
+  0.7155,
+  0.7624,
+  0.6587,
+  0.3037,
+  0.2115,
+  0.0444,
+  0.1823,
+  0.363,
+  0.4448,
+  0.2632,
+  0.2574,
+  0.3289,
+  0.2936,
+  0.2496,
+  0.5155,
+  0.6623,
+  0.6698,
+  0.6508,
+  0.6807,
+  0.7664,
+  0.8253,
+  0.7338,
+  0.6538,
+  0.7336,
+  0.6214,
+  0.7085,
+  0.8321,
+  0.8984,
+  0.6113,
+  0.5717,
+  0.7088,
+  0.7877,
+  0.8299,
+  0.79,
+  0.7376,
+  0.7685,
+  0.8497,
+  0.8255,
+  0.6492,
+  0.6081,
+  0.598,
+  0.6838,
+  0.6888,
+  0.6094,
+  0.8025,
+  0.6473,
+  0.2773,
+  0.0586
+ ],
+ "serie_actividad": [
+  [
+   1000,
+   360.072,
+   0.0
+  ],
+  [
+   2000,
+   398.213,
+   0.0
+  ],
+  [
+   3000,
+   435.292,
+   0.0156
+  ],
+  [
+   4000,
+   447.605,
+   0.0156
+  ],
+  [
+   5000,
+   439.069,
+   0.0156
+  ],
+  [
+   6000,
+   443.91,
+   0.0156
+  ],
+  [
+   7000,
+   424.94,
+   0.0156
+  ],
+  [
+   8000,
+   412.451,
+   0.0
+  ],
+  [
+   9000,
+   424.907,
+   0.0156
+  ],
+  [
+   10000,
+   423.279,
+   0.0156
+  ],
+  [
+   11000,
+   404.96,
+   0.0156
+  ]
+ ],
+ "cambios_t": [
+  53,
+  719,
+  783,
+  905,
+  4723,
+  4999,
+  6606,
+  7560,
+  9097,
+  9158,
+  10226,
+  10843
+ ],
+ "cambios_tipo": [
+  "nueva",
+  "nueva",
+  "vuelve",
+  "nueva",
+  "vuelve",
+  "vuelve",
+  "vuelve",
+  "vuelve",
+  "vuelve",
+  "vuelve",
+  "vuelve",
+  "nueva"
+ ],
+ "acierto_por_tipo": {
+  "inicial": 0.26,
+  "vuelve": 0.6707920792079208,
+  "nueva": 0.5177599170339642,
+  "n_inicial": 50,
+  "n_vuelve": 4444,
+  "n_nueva": 3857
+ },
+ "reaprendizaje": [
+  {
+   "t0": 719,
+   "previo": 0.465,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 783,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 783,
+   "previo": 0.355,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 905,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 905,
+   "previo": 0.335,
+   "pasos": 315,
+   "predicciones": 314,
+   "caida": 0.21,
+   "hasta": 4723,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 4723,
+   "previo": 0.845,
+   "pasos": null,
+   "predicciones": null,
+   "caida": 0.33,
+   "hasta": 4999,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 4999,
+   "previo": 0.33,
+   "pasos": 243,
+   "predicciones": 200,
+   "caida": 0.775,
+   "hasta": 6606,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 6606,
+   "previo": 0.84,
+   "pasos": null,
+   "predicciones": null,
+   "caida": 0.325,
+   "hasta": 7560,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 7560,
+   "previo": 0.405,
+   "pasos": 243,
+   "predicciones": 200,
+   "caida": 0.84,
+   "hasta": 9097,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 9097,
+   "previo": 0.86,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 9158,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 9158,
+   "previo": 0.785,
+   "pasos": 227,
+   "predicciones": 200,
+   "caida": 0.82,
+   "hasta": 10226,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 10226,
+   "previo": 0.845,
+   "pasos": null,
+   "predicciones": null,
+   "caida": 0.445,
+   "hasta": 10843,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 10843,
+   "previo": 0.505,
+   "pasos": null,
+   "predicciones": null,
+   "caida": 0.225,
+   "hasta": 11154,
+   "tipo": "nueva"
+  }
+ ],
+ "cpu_s": 5.391387591999994,
+ "spk_percibir": 4677273.0,
+ "spk_aprender": 3298705.0,
+ "syn_red": 8787482.0,
+ "syn_lectura": 4459421.0,
+ "eventos": 7934,
+ "validos": 10075,
+ "necesidad_media": 0.3375398193509404,
+ "compuerta_media": 0.7878168171751114,
+ "modo_aprender_media": 0.24903225806451612,
+ "energia_aprender": 3.82858112,
+ "energia_aprender_por_paso": 0.000343247365967366,
+ "saturacion": {
+  "ventanas": [
+   {
+    "t": 1000,
+    "saturadas": 0.0,
+    "n_saturadas": 0,
+    "saturadas_capa": [
+     0.0,
+     0.0
+    ],
+    "altas": 0,
+    "bajas": 0,
+    "congeladas": 0,
+    "conmutan": 0,
+    "en_banda": 0,
+    "no_saturadas_conmutan": 0.734375,
+    "eventos": 909,
+    "rms_salida": 0.2751133892406911,
+    "rms_u": {
+     "2": 0.0943604107766925,
+     "1": 0.05033349381461138
+    },
+    "rms_d": {
+     "2": 0.04987351291318705,
+     "1": 0.0268390424501433
+    },
+    "recorte_p": {
+     "2": 0.0,
+     "1": 0.0
+    }
+   },
+   {
+    "t": 2000,
+    "saturadas": 0.0,
+    "n_saturadas": 0,
+    "saturadas_capa": [
+     0.0,
+     0.0
+    ],
+    "altas": 0,
+    "bajas": 0,
+    "congeladas": 0,
+    "conmutan": 0,
+    "en_banda": 0,
+    "no_saturadas_conmutan": 0.671875,
+    "eventos": 910,
+    "rms_salida": 0.2292044198570766,
+    "rms_u": {
+     "2": 0.08075912781142343,
+     "1": 0.03393876451403828
+    },
+    "rms_d": {
+     "2": 0.03448353765180179,
+     "1": 0.0178943234036275
+    },
+    "recorte_p": {
+     "2": 0.0,
+     "1": 0.0
+    }
+   },
+   {
+    "t": 3000,
+    "saturadas": 0.015625,
+    "n_saturadas": 1,
+    "saturadas_capa": [
+     0.0,
+     0.03125
+    ],
+    "altas": 0,
+    "bajas": 1,
+    "congeladas": 1,
+    "conmutan": 0,
+    "en_banda": 0,
+    "no_saturadas_conmutan": 0.78125,
+    "eventos": 884,
+    "rms_salida": 0.1887842452735803,
+    "rms_u": {
+     "2": 0.06417663520246321,
+     "1": 0.027745337949534998
+    },
+    "rms_d": {
+     "2": 0.028582801560696546,
+     "1": 0.014015327769391224
+    },
+    "recorte_p": {
+     "2": 0.0,
+     "1": 0.0
+    }
+   },
+   {
+    "t": 4000,
+    "saturadas": 0.015625,
+    "n_saturadas": 1,
+    "saturadas_capa": [
+     0.0,
+     0.03125
+    ],
+    "altas": 0,
+    "bajas": 1,
+    "congeladas": 1,
+    "conmutan": 0,
+    "en_banda": 0,
+    "no_saturadas_conmutan": 0.828125,
+    "eventos": 881,
+    "rms_salida": 0.1577553798925625,
+    "rms_u": {
+     "2": 0.05487593730251362,
+     "1": 0.026294684499018766
+    },
+    "rms_d": {
+     "2": 0.02601484427344815,
+     "1": 0.013306839156265023
+    },
+    "recorte_p": {
+     "2": 0.0,
+     "1": 0.0
+    }
+   },
+   {
+    "t": 5000,
+    "saturadas": 0.015625,
+    "n_saturadas": 1,
+    "saturadas_capa": [
+     0.0,
+     0.03125
+    ],
+    "altas": 0,
+    "bajas": 1,
+    "congeladas": 1,
+    "conmutan": 0,
+    "en_banda": 0,
+    "no_saturadas_conmutan": 0.890625,
+    "eventos": 635,
+    "rms_salida": 0.12564081325756174,
+    "rms_u": {
+     "2": 0.042307992411542886,
+     "1": 0.01991585598753513
+    },
+    "rms_d": {
+     "2": 0.01990833899396357,
+     "1": 0.009876798638441401
+    },
+    "recorte_p": {
+     "2": 0.0,
+     "1": 0.0
+    }
+   },
+   {
+    "t": 6000,
+    "saturadas": 0.015625,
+    "n_saturadas": 1,
+    "saturadas_capa": [
+     0.0,
+     0.03125
+    ],
+    "altas": 0,
+    "bajas": 1,
+    "congeladas": 1,
+    "conmutan": 0,
+    "en_banda": 0,
+    "no_saturadas_conmutan": 0.859375,
+    "eventos": 478,
+    "rms_salida": 0.11670792942812479,
+    "rms_u": {
+     "2": 0.03920083171459791,
+     "1": 0.018713909714151374
+    },
+    "rms_d": {
+     "2": 0.019182540690583897,
+     "1": 0.009311010278728814
+    },
+    "recorte_p": {
+     "2": 0.0,
+     "1": 0.0
+    }
+   },
+   {
+    "t": 7000,
+    "saturadas": 0.015625,
+    "n_saturadas": 1,
+    "saturadas_capa": [
+     0.0,
+     0.03125
+    ],
+    "altas": 0,
+    "bajas": 1,
+    "congeladas": 1,
+    "conmutan": 0,
+    "en_banda": 0,
+    "no_saturadas_conmutan": 0.890625,
+    "eventos": 661,
+    "rms_salida": 0.0916009002175923,
+    "rms_u": {
+     "2": 0.030991621673035805,
+     "1": 0.014266254603516026
+    },
+    "rms_d": {
+     "2": 0.01445150940053053,
+     "1": 0.0068981477464233245
+    },
+    "recorte_p": {
+     "2": 0.0,
+     "1": 0.0
+    }
+   },
+   {
+    "t": 8000,
+    "saturadas": 0.0,
+    "n_saturadas": 0,
+    "saturadas_capa": [
+     0.0,
+     0.0
+    ],
+    "altas": 0,
+    "bajas": 0,
+    "congeladas": 0,
+    "conmutan": 0,
+    "en_banda": 0,
+    "no_saturadas_conmutan": 0.90625,
+    "eventos": 707,
+    "rms_salida": 0.06562113450250824,
+    "rms_u": {
+     "2": 0.022532655145763428,
+     "1": 0.00929825270693327
+    },
+    "rms_d": {
+     "2": 0.009842787244525204,
+     "1": 0.004659457013742985
+    },
+    "recorte_p": {
+     "2": 0.0,
+     "1": 0.0
+    }
+   },
+   {
+    "t": 9000,
+    "saturadas": 0.015625,
+    "n_saturadas": 1,
+    "saturadas_capa": [
+     0.0,
+     0.03125
+    ],
+    "altas": 0,
+    "bajas": 1,
+    "congeladas": 1,
+    "conmutan": 0,
+    "en_banda": 0,
+    "no_saturadas_conmutan": 0.875,
+    "eventos": 445,
+    "rms_salida": 0.08637978208374054,
+    "rms_u": {
+     "2": 0.02940724660328837,
+     "1": 0.014146017234291387
+    },
+    "rms_d": {
+     "2": 0.014205665448152585,
+     "1": 0.007129908220637811
+    },
+    "recorte_p": {
+     "2": 0.0,
+     "1": 0.0
+    }
+   },
+   {
+    "t": 10000,
+    "saturadas": 0.015625,
+    "n_saturadas": 1,
+    "saturadas_capa": [
+     0.0,
+     0.03125
+    ],
+    "altas": 0,
+    "bajas": 1,
+    "congeladas": 1,
+    "conmutan": 0,
+    "en_banda": 0,
+    "no_saturadas_conmutan": 0.90625,
+    "eventos": 452,
+    "rms_salida": 0.07483961867555837,
+    "rms_u": {
+     "2": 0.02446591641252504,
+     "1": 0.010842675622267628
+    },
+    "rms_d": {
+     "2": 0.011613055984885415,
+     "1": 0.00541330425482251
+    },
+    "recorte_p": {
+     "2": 0.0,
+     "1": 0.0
+    }
+   },
+   {
+    "t": 11000,
+    "saturadas": 0.015625,
+    "n_saturadas": 1,
+    "saturadas_capa": [
+     0.0,
+     0.03125
+    ],
+    "altas": 0,
+    "bajas": 1,
+    "congeladas": 1,
+    "conmutan": 0,
+    "en_banda": 0,
+    "no_saturadas_conmutan": 0.890625,
+    "eventos": 828,
+    "rms_salida": 0.08100690381267663,
+    "rms_u": {
+     "2": 0.028187101241652354,
+     "1": 0.010812744029474878
+    },
+    "rms_d": {
+     "2": 0.011955615545411915,
+     "1": 0.005599696380860678
+    },
+    "recorte_p": {
+     "2": 0.0,
+     "1": 0.0
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,193 @@
+{
+ "semillas": [
+  1970,
+  2241,
+  272
+ ],
+ "eta_modos": 0.3,
+ "eps_modos": 0.3,
+ "tabla": {
+  "vm": {
+   "n": 272,
+   "vida_media": 28793.841911764706,
+   "sobreviven": 240,
+   "energia_aprender_por_paso": 0.0003938011627562055,
+   "balance_por_paso": -3.386632167695581e-05,
+   "pred_real_acierto": 0.9523903329961717,
+   "pred_real_acierto_ultimo_tercio": 0.970375986523087,
+   "necesidad_media": 0.10701661517023119
+  },
+  "lo": {
+   "n": 272,
+   "vida_media": 18807.408088235294,
+   "sobreviven": 81,
+   "energia_aprender_por_paso": 0.0003633072329578753,
+   "balance_por_paso": -0.00018744122765476843,
+   "pred_real_acierto": 0.8296065293577226,
+   "pred_real_acierto_ultimo_tercio": 0.879340329589633,
+   "necesidad_media": 0.18975618617538625
+  }
+ },
+ "comparaciones": {
+  "vida_vm-0.9lo": {
+   "n": 272,
+   "media": 11867.17463235294,
+   "ic95": [
+    10739.503473892073,
+    12994.845790813808
+   ],
+   "a_mejor_en": 258,
+   "b_mejor_en": 14,
+   "mcnemar_a_sobrevive_b_no": 170,
+   "mcnemar_b_sobrevive_a_no": 11,
+   "p_a_mejor": 4.3748649109853365e-38,
+   "p_b_mejor": 1.0
+  },
+  "vida_vm-lo": {
+   "n": 272,
+   "media": 9986.433823529413,
+   "ic95": [
+    8755.878232490159,
+    11216.989414568667
+   ],
+   "a_mejor_en": 184,
+   "b_mejor_en": 18,
+   "mcnemar_a_sobrevive_b_no": 170,
+   "mcnemar_b_sobrevive_a_no": 11,
+   "p_a_mejor": 4.3748649109853365e-38,
+   "p_b_mejor": 1.0
+  },
+  "anticipacion_vm-lo": {
+   "n": 272,
+   "media": 0.12278380363844912,
+   "ic95": [
+    0.11195726401134382,
+    0.13361034326555443
+   ],
+   "a_mejor_en": 266,
+   "b_mejor_en": 6,
+   "mcnemar_a_sobrevive_b_no": 170,
+   "mcnemar_b_sobrevive_a_no": 11,
+   "p_a_mejor": 4.3748649109853365e-38,
+   "p_b_mejor": 1.0
+  },
+  "balance_vm-lo": {
+   "n": 272,
+   "media": 0.0001535749059778126,
+   "ic95": [
+    0.0001324215733578456,
+    0.00017472823859777958
+   ],
+   "a_mejor_en": 237,
+   "b_mejor_en": 35,
+   "mcnemar_a_sobrevive_b_no": 170,
+   "mcnemar_b_sobrevive_a_no": 11,
+   "p_a_mejor": 4.3748649109853365e-38,
+   "p_b_mejor": 1.0
+  },
+  "energia_aprender_vm-lo": {
+   "n": 272,
+   "media": 3.0493929798330154e-05,
+   "ic95": [
+    2.3404724448545964e-05,
+    3.758313514811434e-05
+   ],
+   "a_mejor_en": 204,
+   "b_mejor_en": 68,
+   "mcnemar_a_sobrevive_b_no": 170,
+   "mcnemar_b_sobrevive_a_no": 11,
+   "p_a_mejor": 4.3748649109853365e-38,
+   "p_b_mejor": 1.0
+  },
+  "anticipacion_vuelve_vm-lo": {
+   "n": 272,
+   "media": 0.09229036006208592,
+   "ic95": [
+    0.08192089385220527,
+    0.10265982627196657
+   ],
+   "a_mejor_en": 265,
+   "b_mejor_en": 7,
+   "mcnemar_a_sobrevive_b_no": 170,
+   "mcnemar_b_sobrevive_a_no": 11,
+   "p_a_mejor": 4.3748649109853365e-38,
+   "p_b_mejor": 1.0
+  },
+  "anticipacion_nueva_vm-lo": {
+   "n": 272,
+   "media": 0.20616462618770193,
+   "ic95": [
+    0.1881659574464081,
+    0.22416329492899575
+   ],
+   "a_mejor_en": 257,
+   "b_mejor_en": 15,
+   "mcnemar_a_sobrevive_b_no": 170,
+   "mcnemar_b_sobrevive_a_no": 11,
+   "p_a_mejor": 4.3748649109853365e-38,
+   "p_b_mejor": 1.0
+  }
+ },
+ "reaprendizaje_por_tipo": {
+  "vm": {
+   "vuelve": {
+    "cambios": 4850,
+    "recuperados": 4816,
+    "mediana_km_pasos": 221.0,
+    "mediana_pasos_recuperados": 221.0,
+    "acierto_previo_medio": 0.9630278350515463,
+    "acierto_caida_medio": 0.9358639175257731
+   },
+   "nueva": {
+    "cambios": 1338,
+    "recuperados": 1161,
+    "mediana_km_pasos": 336.0,
+    "mediana_pasos_recuperados": 327.0,
+    "acierto_previo_medio": 0.9413378176382661,
+    "acierto_caida_medio": 0.640067264573991
+   }
+  },
+  "lo": {
+   "vuelve": {
+    "cambios": 2957,
+    "recuperados": 2771,
+    "mediana_km_pasos": 247.0,
+    "mediana_pasos_recuperados": 241.0,
+    "acierto_previo_medio": 0.8924501183632059,
+    "acierto_caida_medio": 0.8204683801149814
+   },
+   "nueva": {
+    "cambios": 852,
+    "recuperados": 547,
+    "mediana_km_pasos": 597.0,
+    "mediana_pasos_recuperados": 501.0,
+    "acierto_previo_medio": 0.8411032863849766,
+    "acierto_caida_medio": 0.45217136150234744
+   }
+  }
+ },
+ "km_nueva_vm-lo_ic95_bootstrap": [
+  -282.0,
+  -226.0
+ ],
+ "fraccion_estable": {
+  "vm": 1.0,
+  "lo": 0.9705882352941176
+ },
+ "saturadas_ultima_media": {
+  "vm": 0.06582573529411764,
+  "lo": 0.10701838235294117
+ },
+ "no_inferioridad": {
+  "vida": true,
+  "anticipacion": true,
+  "balance": true,
+  "estabilidad": true
+ },
+ "ganancia": {
+  "nivel": "anticipacion",
+  "gana": true
+ },
+ "pasa_al_default": true,
+ "balance": "libro"
+}
