@@ -95,6 +95,14 @@ class VelocidadPorModo:
         self.circ[l].observar(Xa, Xa, None, aprende=True)
         return Xp
 
+    def traza_sin_observar(self, l: int, Xa: np.ndarray) -> np.ndarray:
+        """La misma traza x_hat sin actualizar las estadísticas ni el circuito: la usan el sueño y el
+        repaso despierto, en los que la red no observa el mundo (los spikes laterales de este cálculo
+        no se cobran)."""
+        U, Y = self._salidas(l, Xa)
+        g = self.ganancias(l)
+        return Xa if g is None else (Xa - (Y * (1.0 - g)) @ U).astype(Xa.dtype)
+
     def spikes_laterales_por_muestra(self) -> float:
         m = max(1, max(c.muestras for c in self.circ.values()))
         return float(sum(c.spk_laterales for c in self.circ.values()) / m)

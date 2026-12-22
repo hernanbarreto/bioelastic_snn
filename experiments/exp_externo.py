@@ -221,7 +221,7 @@ class RedTasas:
     Con lote 1, h3c es exp_conjunciones.RateSym.step y fa/bp son rate.RateNet.step (tests)."""
 
     def __init__(self, sizes, regla="h3c", eta=0.1, seed=0, amp=0.125, pb=0.5, gain=4.0, y0=1.0,
-                 hlop_tau=None, salida="h3c", sueno=None, modos_eps=None, rala=None):
+                 hlop_tau=None, salida="h3c", sueno=None, modos_eps=None, rala=None, repaso=None):
         if regla not in ("h3c", "res", "fa", "dfa", "bp"):
             raise ValueError(regla)
         if salida not in ("h3c", "logodds"):
@@ -271,6 +271,16 @@ class RedTasas:
             from bioelastic.dendritas.modos import VelocidadPorModo
             capas = range(L if regla == "res" else 1, L + 1)
             self.vm = VelocidadPorModo(sizes, capas, modos_eps, seed, dtype=f32)
+
+        # repaso despierto (README 6.21, H1): la red pide repasar cuando el error de anticipación de una
+        # muestra supera kappa veces su media lenta (tau 1 000 muestras), con un período refractario de `largo`
+        # muestras; el flujo de datos (correr) guarda las últimas `largo` muestras y se las re-presenta
+        self.rd = None
+        if repaso:
+            self.rd = {"kappa": float(repaso.get("kappa", 3.0)), "largo": int(repaso.get("largo", 32)),
+                       "tau": float(repaso.get("tau", 1000.0))}
+            self._esc_err, self._z_err, self._refractario = 0.9, 0.0, 0
+            self.repasadas = self.barridos = 0
 
     def forward(self, X):
         E = [np.asarray(X, self.f32) if self.capa_rala is None else self.capa_rala(X)]
@@ -327,10 +337,49 @@ class RedTasas:
         if self.sueno is not None:
             from bioelastic.dendritas.proyeccion import error_de_anticipacion
             dormir = self.sueno.vigilia(E[0], y, error_de_anticipacion(E[-1], y))
+        if self.rd is not None:
+            from bioelastic.dendritas.proyeccion import error_de_anticipacion
+            # cada muestra es una experiencia, como un paso del mundo: la sorpresa del lote es la de su
+            # muestra más sorprendente, contra la media lenta del error antes del lote
+            err = error_de_anticipacion(E[-1], y)
+            self._z_err = float(err.max()) / max(self._esc_err, 1e-3)
+            self._esc_err += (1.0 - (1.0 - 1.0 / self.rd["tau"]) ** n) * (float(err.mean()) - self._esc_err)
+            self._refractario = max(0, self._refractario - n)
         self._plasticidad(E, T, despierto=True)
         if dormir:
             self.dormir(n)
         return np.argmax(E[-1], 1)
+
+    def quiere_repasar(self) -> int:
+        """Muestras recientes que pide repasar (0 si ninguna): el lote la sorprendió y no está en el
+        período refractario (README 6.21)."""
+        rd = self.rd
+        if rd is None or self._refractario > 0 or self._z_err < rd["kappa"]:
+            return 0
+        self._refractario = rd["largo"]
+        return rd["largo"]
+
+    def repasar(self, X, y, lote):
+        """Re-exposición a las muestras dadas (lo más reciente primero), en lotes, con la misma
+        plasticidad y sin observar: el circuito lateral de la velocidad por modo no cambia."""
+        self.barridos += 1
+        for i in range(0, len(y), lote):
+            Xb, yb = X[i:i + lote], y[i:i + lote]
+            E = self.forward(Xb)
+            T = np.zeros((len(yb), self.sizes[-1]), self.f32)
+            T[np.arange(len(yb)), yb] = 1.0
+            D = self.deltas(E, T)
+            first = self.L if self.regla == "res" else 1
+            for l in range(first, self.L + 1):
+                if self.vm is not None:
+                    Xa = self.vm.traza_sin_observar(l, self.vm.aumentar(E[l - 1]))
+                    U = (self.eta / len(yb)) * (D[l].T @ Xa)
+                    self.W[l] += U[:, :-1]
+                    self.b[l] += U[:, -1]
+                else:
+                    _acumular(self.W[l], self.eta / len(yb), D[l], E[l - 1])
+                    self.b[l] += self.eta * D[l].mean(0)
+            self.repasadas += len(yb)
 
     def _plasticidad(self, E, T, despierto=True):
         """La regla de la capa (H3c, fa, dfa, bp) con la traza proyectada si hay proyección. Dormida,
@@ -527,6 +576,9 @@ def construir(aprendiz: str, sizes, hp: dict, seed: int, xi: float = 0.1):
         return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds")
     if a == "h3c_lo_vm":         # velocidad por modo local con salida en log-odds (criterios_modos.json)
         return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds", modos_eps=hp["eps"])
+    if a == "h3c_lo_vm_rd":      # el default con el repaso despierto (README 6.21, H1)
+        return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds", modos_eps=hp["eps"],
+                        repaso={"kappa": hp["kappa"], "largo": int(hp["largo"])})
     if a == "h3c_lo_vm_ra":      # el default con la capa rala fija (criterios_rala.json)
         return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds", modos_eps=hp["eps"],
                         rala=(int(hp["N"]), int(hp["k"])))
@@ -621,6 +673,10 @@ def correr(banco: str, aprendiz: str, hp: dict, semilla: int, fase: str = "med",
                 "cpu_s": time.process_time() - t0}
     acc = np.full((K, K), np.nan)
     lca = np.full((K, 11), np.nan) if spec["lca"] else None
+    # repaso despierto (README 6.21): el flujo guarda las últimas muestras y se las re-presenta a la red
+    # cuando la red lo pide; el acierto en línea se mide antes de aprender de cada lote, como siempre
+    rd = getattr(net, "rd", None)
+    memX, memy = [], []
     oks, muestras, llegan, capturas = [], [], [], []
     ph = getattr(net, "ph", None)
     for k, t in enumerate(ev):
@@ -634,6 +690,17 @@ def correr(banco: str, aprendiz: str, hp: dict, semilla: int, fase: str = "med",
             Xb = Xtr[j] if t["perm"] is None else Xtr[j][:, t["perm"]]
             ok[i:i + B] = net.train_batch(Xb, ytr[j]) == ytr[j]
             visto += len(j)
+            if rd is not None:
+                memX.append(Xb)
+                memy.append(ytr[j])
+                while sum(len(v) for v in memy) - len(memy[0]) >= rd["largo"]:
+                    memX.pop(0)
+                    memy.pop(0)
+                n_r = net.quiere_repasar()
+                if n_r:
+                    ym = np.concatenate([v[::-1] for v in memy[::-1]])[:n_r]
+                    Xm = np.concatenate([v[::-1] for v in memX[::-1]])[:n_r]
+                    net.repasar(Xm, ym, B)
             if lca is not None and visto % spec["lote"] == 0 and visto // spec["lote"] <= 10:
                 lca[k, visto // spec["lote"]] = evaluar(net, Xte, yte, t)[0]
         net.fin_tarea()
@@ -667,6 +734,9 @@ def correr(banco: str, aprendiz: str, hp: dict, semilla: int, fase: str = "med",
             "laterales": ph.lateral() if ph is not None else None,
             "spikes_laterales_por_muestra": ph.spikes_laterales_por_muestra() if ph is not None else None,
             "sueno": net.sueno.resumen() if getattr(net, "sueno", None) is not None else None,
+            "repaso": ({"barridos": net.barridos, "repasadas": net.repasadas,
+                        "repasadas_por_muestra": net.repasadas / max(1, sum(len(o) for o in oks))}
+                       if rd is not None else None),
             "cpu_s": time.process_time() - t0}
 
 

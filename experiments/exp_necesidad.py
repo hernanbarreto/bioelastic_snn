@@ -89,6 +89,18 @@ CONDICIONES = {"a": ("completa", "deficit"), "b": ("completa", "siempre"), "c": 
                "ra": ("completa", "alostatica_informacion",
                       {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_rala", "modos": "eps_modos",
                        "rala": "rala_n", "rala_activas": "rala_k"}),
+               # velocidad de aprendizaje (README 6.21): el default vigente (vm) con el repaso despierto
+               # (H1, «rd»), con el tercer factor en las ocultas (H2, «tf») y con los dos («rdtf»), con los
+               # parámetros fijados en la calibración («rd_k<kappa>_L<largo>» y «tf_<eta>» en la calibración)
+               "rd": ("completa", "alostatica_informacion",
+                      {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
+                       "repaso": "repaso_mundo"}),
+               "tf": ("completa", "alostatica_informacion",
+                      {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
+                       "tercer_factor": "tf_mundo"}),
+               "rdtf": ("completa", "alostatica_informacion",
+                        {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
+                         "repaso": "repaso_mundo", "tercer_factor": "tf_mundo"}),
                "e": "lif", "e1": "tabla1",
                # W3 (etapa 5, tercera prueba): el aprendiz mínimo con una tabla por estación, que
                # recuerda las reglas de cada estación (validación del mundo)
@@ -261,6 +273,15 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
         spec = ("completa", "alostatica_informacion",
                 {"periodo_critico": "crianza", "salida": "logodds", "eta": float(eta_), "modos": "eps_modos",
                  "rala": "rala_n", "rala_activas": int(k_)})
+    elif cond.startswith("rd_k"):       # repaso despierto con kappa y largo del nombre (calibración)
+        k_, L_ = cond[4:].split("_L")
+        spec = ("completa", "alostatica_informacion",
+                {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
+                 "repaso": {"kappa": float(k_), "largo": int(L_)}})
+    elif cond.startswith("tf_"):        # tercer factor en las ocultas con la tasa del nombre (calibración)
+        spec = ("completa", "alostatica_informacion",
+                {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
+                 "tercer_factor": float(cond[3:])})
     elif cond.startswith("lo_"):        # salida en log-odds con la tasa del nombre (calibración, W2)
         spec = ("completa", "alostatica_informacion",
                 {"periodo_critico": "crianza", "salida": "logodds", "eta": float(cond[3:])})
@@ -280,7 +301,8 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
     marcas = {"crianza": lambda: d["crianza"]["pasos"], "tau_mundo": lambda: d["proyeccion"],
               "eta_logodds": lambda: d["eta_logodds"], "eta_modos": lambda: d["eta_modos"],
               "eps_modos": lambda: d["eps_modos"], "sueno_mundo": lambda: d["sueno"],
-              "eta_rala": lambda: d["eta_rala"], "rala_n": lambda: d["rala_n"], "rala_k": lambda: d["rala_k"]}
+              "eta_rala": lambda: d["eta_rala"], "rala_n": lambda: d["rala_n"], "rala_k": lambda: d["rala_k"],
+              "repaso_mundo": lambda: d["repaso"], "tf_mundo": lambda: d["tercer_factor"]}
     kw.update({k: (marcas[v]() if isinstance(v, str) and v in marcas else v)
                for k, v in (extra[0] if extra else {}).items()})
     rt = d["red_tasas"]
@@ -478,6 +500,14 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
             # velocidad por modo: lo mismo con el circuito lateral que estima los modos
             out["energia_aprender"] += c["syn_lateral"] * por_sin
             out.update({k: c[k] for k in ("syn_lateral", "spk_lateral")})
+        if getattr(ag.red, "rd", None) is not None:
+            # repaso despierto: sus spikes y sinapsis ya están en spk_aprender, syn_red y syn_lectura; acá, aparte
+            out.update({k: c[k] for k in ("barridos", "repasadas", "spk_repaso", "syn_repaso")})
+            out["energia_repaso_por_paso"] = (c["spk_repaso"] * por_spike + c["syn_repaso"] * por_sin) / max(vivio, 1)
+        if getattr(ag.red, "capas_tf", None):
+            # tercer factor: sus sinapsis ya están en syn_red; acá, aparte
+            out.update({k: c[k] for k in ("eventos_tf", "syn_tf")})
+            out["energia_tf_por_paso"] = c["syn_tf"] * por_sin / max(vivio, 1)
         if getattr(ag.red, "capa_rala", None) is not None:
             # capa rala: sus spikes ya están en spk_percibir y spk_aprender; acá, aparte
             out.update({k: c[k] for k in ("spk_rala_percibir", "spk_rala_aprender")})
@@ -1110,6 +1140,52 @@ def veredicto_ra(prefijo=PREFIJO):
     _guardar(f"{prefijo}_veredicto", out)
     print(json.dumps({k: out[k] for k in ("no_inferioridad_segun_el_texto", "regla_8")}, indent=1))
     return out
+
+
+def piloto_vel(cond: str, semillas=tuple(range(100, 120))) -> dict:
+    """Chequeo piloto de la velocidad de aprendizaje (criterios_necesidad_vel.json, campo piloto): el
+    candidato elegido en Pong contra vm en las semillas piloto de W4. Pasa si su vida media no es menor
+    que 0.9 veces la de vm y su anticipación media no es menor que la de vm menos 0.03."""
+    correr(["vm", cond], semillas)
+    R = {c: [_hecho(f"{PREFIJO}_{c}_s{s_}") for s_ in semillas] for c in ("vm", cond)}
+    m = {c: {"vida": float(np.mean([r["vida"] for r in v])), "anticipacion": float(np.mean([r["pred_real_acierto"] for r in v])),
+             "balance_por_paso": float(np.mean([r["balance_por_paso"] for r in v])),
+             "energia_aprender_por_paso": float(np.mean([r["energia_aprender_por_paso"] for r in v]))} for c, v in R.items()}
+    pasa = bool(m[cond]["vida"] >= 0.9 * m["vm"]["vida"] and m[cond]["anticipacion"] >= m["vm"]["anticipacion"] - 0.03)
+    out = {"cond": cond, "semillas": list(semillas), "medias": m, "pasa": pasa}
+    _guardar(f"{PREFIJO}_piloto_{cond}", out)
+    print(json.dumps(out, indent=1))
+    return out
+
+
+def veredicto_vel(prefijo=PREFIJO):
+    """Velocidad de aprendizaje en W4 (criterios_necesidad_vel.json): cada candidato presente (rd, tf,
+    rdtf) contra vm con veredicto_par y la regla 8 leída según el texto (vida con McNemar; anticipación
+    solo con el IC)."""
+    crit = json.loads(CRITERIOS.read_text())
+    M = crit["margenes"]
+    res = {}
+    for cand in ("rd", "tf", "rdtf"):
+        if any(_hecho(f"{prefijo}_{cand}_s{s_}") is None for s_ in crit["semillas_medicion"]):
+            continue
+        nombre = f"{prefijo}_veredicto_{cand}"
+        out = veredicto_par(cand, "vm", prefijo, nombre=nombre,
+                            extra={k: crit["diseno"][k] for k in ("repaso", "tercer_factor", "eta_modos", "eps_modos")})
+        C = out["comparaciones"]
+        texto = {"vida": out["no_inferioridad"]["vida"],
+                 "anticipacion": bool(C[f"anticipacion_{cand}-vm"]["ic95"][0] > -M["anticipacion"]),
+                 "balance": bool(C[f"balance_{cand}-vm"]["ic95"][0] > -M["balance"]),
+                 "estabilidad": out["no_inferioridad"]["estabilidad"]}
+        r8 = {"no_empeora_la_vida": texto["vida"], "no_empeora_la_anticipacion": texto["anticipacion"]}
+        r8["cumple_w4"] = bool(all(r8.values()))
+        R = [_hecho(f"{prefijo}_{cand}_s{s_}") for s_ in crit["semillas_medicion"]]
+        extra_e = {k: float(np.mean([r.get(k, 0.0) for r in R])) for k in ("energia_repaso_por_paso", "energia_tf_por_paso")}
+        extra_e["repasadas_por_paso"] = float(np.mean([r.get("repasadas", 0) / max(r["vida"], 1) for r in R]))
+        out.update({"no_inferioridad_segun_el_texto": texto, "regla_8_w4": r8, "energia_de_la_pieza": extra_e})
+        _guardar(nombre, out)
+        res[cand] = {"regla_8_w4": r8, "texto": texto, "ganancia": out["ganancia"]}
+    print(json.dumps(res, indent=1))
+    return res
 
 
 def calibrar_lo(valores, semillas=tuple(range(100, 120))):
@@ -2069,6 +2145,10 @@ def main(argv):
         print(json.dumps(r, indent=1))
     elif cmd == "veredicto_ra":
         veredicto_ra()
+    elif cmd == "piloto_vel":
+        piloto_vel(argv[1])
+    elif cmd == "veredicto_vel":
+        veredicto_vel()
     elif cmd == "veredicto_vm":
         veredicto_vm(balance=argv[1] if len(argv) > 1 else "libro")
     elif cmd == "validar_w3":

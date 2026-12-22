@@ -17,6 +17,7 @@ from .aprendiz import AprendizLIF
 from .cerebro import CerebroTasas
 from .genoma import Genoma
 from .mundo import Observacion, Salida
+from .repaso_despierto import MemoriaReciente
 from .senales import (K_REF, Curiosidad, Emocion, Homeostasis, Insula, Novedad, Pavlov,
                       Senales)
 from .vitales import N_FIRMAS
@@ -72,6 +73,8 @@ class Agente:
         # predicción del próximo símbolo da el contenido y la confianza de la apuesta y el progreso
         # de aprendizaje; recibe el símbolo que llegó y la necesidad en `resultado`
         self.predice = bool(getattr(self.red, "predice", False))
+        # repaso despierto (README 6.21): la memoria reciente la guarda el mundo, no el cerebro
+        self.memoria = MemoriaReciente.para(self.red)
         self._pred = np.full(4, 0.25)
         self._k_prev = -1
         self.homeo = Homeostasis(g)
@@ -284,7 +287,12 @@ class Agente:
             self.delta = s.r_total + self.g.gamma * V - self.V_prev
             self.red.aprender(self.delta, s.ganancia)
         self.V_prev = V
-        a = self.red.actuar(self._sesgo(o, s, k), s.temperatura)
+        if self.memoria is not None:
+            self.memoria.tras_aprender(self.red, x, s.r_total, s.ganancia)
+        sesgo = self._sesgo(o, s, k)
+        a = self.red.actuar(sesgo, s.temperatura)
+        if self.memoria is not None:
+            self.memoria.tras_actuar(x, sesgo, s.temperatura, a)
         if o.recuerdo.any():
             resp = int(np.argmax(o.recuerdo))
         else:

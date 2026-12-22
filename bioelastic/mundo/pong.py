@@ -39,6 +39,7 @@ import numpy as np
 
 from .cerebro import CerebroTasas
 from .genoma import Genoma
+from .repaso_despierto import MemoriaReciente
 from .senales import Emocion, Homeostasis
 
 BAJAR, QUIETO, SUBIR = 0, 1, 2
@@ -303,6 +304,8 @@ class AgentePong:
                                 sentidos=np.arange(n_sentidos(cfg)), **kw)
         self.homeo = Homeostasis(g)
         self.emo = Emocion(g)
+        # repaso despierto (README 6.21): la memoria reciente la guarda el mundo, no el cerebro
+        self.memoria = MemoriaReciente.para(self.red)
         self.previo = np.zeros(cfg.sitios)
         self.sitio_previo = -1
         self.accion = -1
@@ -334,7 +337,12 @@ class AgentePong:
             delta = r + g.gamma * V - self.V_prev
             self.red.aprender(delta, self.emo.ganancia())
         self.V_prev = V
-        a = self.red.actuar(np.zeros(N_ACTOS), self.emo.temperatura())
+        if self.memoria is not None:
+            self.memoria.tras_aprender(self.red, x, r, self.emo.ganancia())
+        sesgo, T = np.zeros(N_ACTOS), self.emo.temperatura()
+        a = self.red.actuar(sesgo, T)
+        if self.memoria is not None:
+            self.memoria.tras_actuar(x, sesgo, T, a)
         self.previo = x[:cfg.sitios].copy()
         self.sitio_previo = s
         self.accion = a
