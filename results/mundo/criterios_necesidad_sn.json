@@ -63,7 +63,7 @@
    "max_repasos": 2000,
    "chequeo": 50,
    "margen_fiel": 0.15,
-   "theta_on": null,
+   "theta_on": 0.02,
    "repasos_por_paso": 10
   }
  },
@@ -353,5 +353,10 @@
   "w4_no_empeora": "1 y 2"
  },
  "descriptivo": "cuánto duerme (fracción de pasos dormido, sueños, repasos, vidas que duermen), sondas y su energía, fidelidad, balance neto, energía de aprender, anticipación tras estaciones que vuelven y tras reglas nuevas, estabilidad",
- "decision": "ver criterios_etapa5_sn.json"
+ "decision": "ver criterios_etapa5_sn.json",
+ "calibracion": {
+  "fuente": "results/externo/hiperparametros_etapa5_sn.json",
+  "theta_on": 0.02,
+  "nota": "theta_on 0.02, el extremo inferior de la grilla, con A 0.812 contra 0.750 (0.05) y 0.615 (0.1) en smnist_mir, semillas piloto 120 a 129 (default 0.368); por la regla del borde se informa y no se extiende. Escrito antes de correr ninguna vida de medición"
+ }
 }
