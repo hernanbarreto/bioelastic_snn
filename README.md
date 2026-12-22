@@ -314,6 +314,15 @@ sustituto de tasas no se trasladó a spikes ([6.1.5](#615-etapa-3-crédito-entre
    de dominio, como la salida en log-odds ([6.12](#612-error-de-salida-en-el-dominio-log-odds-prueba-formal))
    y la proyección ortogonal ([6.8](#68-proyección-ortogonal-hebbiana-etapa-5-segunda-prueba)), se
    registran como tales en [8.5](#85-líneas-exploratorias-cambios-de-dominio).
+8. **Lo que mejora se implementa** (metadato: 2026-12-21). Una pieza entra al default si cumple
+   las dos condiciones:
+   - gana en una prueba válida, sean los bancos externos u otra;
+   - no empeora la vida ni la anticipación en el mundo de evaluación, W4, por no inferioridad con
+     un margen preinscrito.
+
+   El mundo no tiene que demostrar la ganancia cuando no puede medirla: tiene que demostrar que la
+   pieza no daña. La regla 6 queda para las piezas que ganan en una prueba válida y empeoran el
+   mundo: no se borran y siguen como candidatas, con tests.
 
 **Reorientación: necesidad, plasticidad y supervivencia** (metadato: 2026-12-19). La etapa 3
 enseñó cada capa con la etiqueta de la respuesta correcta transportada por reglas locales, el
@@ -581,6 +590,60 @@ de la etapa 5 ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)).
   condiciona la clase, lo prioriza la debilidad y lo gobierna una presión de sueño que crece con
   el error de lo aprendido. Si no fuera competitivo, el control con 50 ejemplos crudos por clase,
   el presupuesto de ER, mide cuánto cuesta no guardar ejemplos.
+
+**Cuándo dormir: el sueño por necesidad** (metadato: 2026-12-21). Relevamiento para la novena
+prueba de la etapa 5 ([6.20](#620-sueño-por-necesidad-etapa-5-novena-prueba)). Lo que funcionó y
+dónde chocaron otros, por la regla 7 de [2.5](#25-plan-de-investigación-por-etapas).
+
+- **Dos procesos** ([Borbély et al. 2016](https://pubmed.ncbi.nlm.nih.gov/26762182/)). La presión S
+  crece en vigilia y baja durmiendo. Se pasa de la vigilia al sueño en un umbral alto y del sueño a
+  la vigilia en uno bajo, que modula el reloj circadiano
+  ([Skeldon, Dijk y Derks 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC4118955)). Es un oscilador
+  de relajación con histéresis. La presión mide el uso, no lo que se perdió.
+- **Homeostasis sináptica** ([Tononi y Cirelli 2014](https://pubmed.ncbi.nlm.nih.gov/24411729/)). El
+  sueño es el precio de la plasticidad: la vigilia potencia sinapsis y el sueño las renormaliza. La
+  presión tiene un componente local: aprender una tarea sube la actividad lenta del sueño en las
+  áreas que la aprendieron ([Huber et al. 2004](https://doi.org/10.1038/nature02663)). Como
+  disparador, la presión por cambio sináptico crece con todo aprendizaje, haya o no olvido.
+- **Sueño en redes artificiales.**
+  - SRC ([Tadros et al. 2022](https://doi.org/10.1038/s41467-022-34938-7)) duerme después de cada
+    tarea: necesita conocer el borde de la tarea.
+  - El repaso generativo de [van de Ven, Siegelmann y Tolias 2020](https://doi.org/10.1038/s41467-020-17866-2)
+    repasa en cada iteración, con costo fijo, y escalar el generador a entradas complejas es
+    difícil.
+  - Ninguno de los dos decide cuándo dormir.
+- **Sin bordes de tarea** ([Aljundi, Kelchtermans y Tuytelaars 2019](https://arxiv.org/abs/1812.03596)).
+  Consolida cuando la pérdida de una ventana de 5 lotes forma una meseta, con media y varianza bajo
+  umbral, después de un pico. Dónde chocó:
+  - con umbrales bajos no consolida nunca; con altos, consolida de más y aprende peor;
+  - necesita un búfer de muestras difíciles reales;
+  - la ganancia se achica cuando la corriente se acerca a lo iid.
+- **Cuándo repasar importa.** El momento del repaso cambia el acierto final
+  ([Klasson et al. 2023](https://arxiv.org/abs/2209.08660)). Hay calendarios por curva de olvido en
+  los que el tiempo es el tamaño acumulado de los cambios de parámetros
+  ([Feng et al. 2026](https://arxiv.org/abs/2601.03938)): un reloj, no una medida de la necesidad.
+- **Detección de deriva** ([Gama et al. 2014](https://doi.org/10.1145/2523813)). CUSUM, Page-Hinkley y
+  ADWIN comparan una estadística reciente con una de referencia. Todos cambian detección rápida por
+  falsas alarmas, y en ninguno el umbral es independiente del ruido de la señal.
+- **Recuerdos que el mundo ya cambió.** Reactivar un recuerdo lo vuelve modificable solo si hay error
+  de predicción ([Sevenster, Beckers y Kindt 2013](https://pubmed.ncbi.nlm.nih.gov/23413355/)). Un
+  repaso que reinstala lo viejo sin esa comparación supone que lo viejo sigue siendo verdad.
+- **Analogías de otros dominios (regla 7).**
+  - Control: el disparo de Schmitt, con umbrales alto y bajo, evita el castañeteo; el muestreo
+    disparado por eventos mira solo cuando el estado pudo cambiar.
+  - Señales: la detección de deriva compara lo rápido con lo lento, como el detector de g3.
+  - Comunicaciones: el silenciador (*squelch*) de un receptor corta la salida cuando la calidad de
+    la señal baja de un umbral, en lugar de amplificar ruido.
+- **Elección.** Tres candidatos de señal de necesidad:
+  - presión acumulada, la integral del cambio sináptico;
+  - detección directa del olvido: el hipocampo genera muestras de lo que no se está viendo y la
+    corteza dice si todavía las reconoce;
+  - las dos combinadas.
+
+  La medición de desarrollo de 6.20 descarta la primera como disparador: por muestra, crece mucho
+  más en W4, que no olvida, que en el MNIST dividido. Queda la segunda, con el disparo de Schmitt y
+  un control de realidad del tipo del silenciador: no se sondea ni se repasa si la corteza no
+  reconoce lo que genera el hipocampo de lo que sí está viendo.
 
 ### 3.8 Consolidación contra la interferencia
 
@@ -4331,7 +4394,117 @@ diagnóstico de 6.13, así que el criterio usa 20 semillas nuevas, de la 10 a la
   del repaso sin las asambleas de la tarea en curso. Medirlo con el default vigente, que agrega la
   velocidad por modo.
 - En el mundo, aislar la causa de la pérdida de anticipación con repasos que no se recorten, o con
-  un hipocampo binario.
+  un hipocampo binario. La causa quedó aislada en [6.20](#620-sueño-por-necesidad-etapa-5-novena-prueba).
+
+### 6.20 Sueño por necesidad: etapa 5, novena prueba
+
+**Problema.** Nadie aprende porque sí, y tampoco duerme porque sí. En [6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba) la presión de
+sueño suma el error de anticipación de cada muestra aprendida. Con 10 clases ese error no baja de
+0.3, así que la red duerme por tiempo despierto, haya o no olvido. En W4, que no olvida, dormir costó
+1 982 pasos de vida y 0.039 de anticipación. Esta prueba busca una señal de necesidad que el
+organismo detecte solo: en W4 casi no dormiría, y en los bancos dormiría y protegería lo aprendido.
+El relevamiento está en [3.7](#37-sueño-y-reorganización). Se mide contra el default vigente, con
+la velocidad por modo ([6.14](#614-velocidad-propia-por-modo-local-prueba-formal)), y se decide con
+la regla 8 de [2.5](#25-plan-de-investigación-por-etapas).
+
+**Diagnóstico previo: por qué el sueño bajó la anticipación en W4.** Código en
+`experiments/diag_sueno_w4.py` y resultados en `results/mundo/necesidad_sn/diag/`. Se usaron 10
+semillas piloto, de la 100 a la 109, y dos condiciones con el sueño de 6.18 (umbral 30, r 0.5): `su`,
+con el default de 6.18 (lo, sin la velocidad por modo), y `vsu`, con el default vigente. En cada
+sueño se mide el acierto de la red en las entradas reales de la estación vigente: los 12 pares del
+ciclo de cada fuente que paga. El mismo sueño se repite, sobre copias de la red al dormirse, con
+otros contenidos (diferencias en puntos, media y error estándar sobre los sueños):
+
+| Contenido del repaso | `su`: estación vigente (1 572 sueños) | `su`: la otra estación | `vsu`: estación vigente (1 417 sueños) | `vsu`: la otra estación |
+|---|---|---|---|---|
+| El del sueño (generado) | −5.3 (0.4) | −0.8 (0.3) | −4.0 (0.2) | −1.8 (0.2) |
+| Generado y proyectado a un código válido por grupo sensorial | −8.5 (0.4) | −2.9 (0.4) | −8.2 (0.3) | −6.0 (0.3) |
+| Solo las asambleas del contexto vigente del hipocampo | −5.3 (0.4) | −1.3 (0.3) | −3.8 (0.2) | −1.9 (0.2) |
+| El del sueño, con la traza sin la velocidad por modo | — | — | −32.4 (0.5) | −22.9 (0.5) |
+| Entradas reales de la estación vigente, con su símbolo siguiente | +5.7 (0.3) | +0.8 (0.3) | +2.1 (0.2) | −0.4 (0.1) |
+
+- **Causa principal: el contenido del repaso enseña conjunciones falsas.** La regla de W4 es de orden
+  2: el símbolo siguiente depende de la conjunción de fuente, símbolo anterior, símbolo actual y
+  estación. El modelo de factores de cada asamblea, una gaussiana por clase, guarda la media y las
+  covarianzas de a pares, y sus muestras mezclan las partes de conjunciones distintas. Solo el
+  22 % de las muestras generadas son códigos válidos, y el 33 % mezcla las dos estaciones. Cada
+  sueño baja el acierto en lo vigente, mientras que repasar lo real lo subiría. No es la mezcla de
+  códigos: proyectarlos a códigos válidos empeora, porque la conjunción sigue siendo falsa y queda
+  más nítida. Tampoco son los contextos viejos del hipocampo: con solo el vigente pasa lo mismo.
+- **Costo del tiempo dormido.** Dormida, la red no percibe y su predicción queda congelada; W4 cuenta
+  esas predicciones. En `su`, el 2.0 % de las predicciones se hace dormida, con acierto 0.20 contra
+  0.77 despierta: 0.011 de anticipación. En `vsu`, el 0.9 %, con 0.19 contra 0.95: 0.007 de los
+  0.013 que pierde `vsu` contra el default en las mismas semillas (0.939 contra 0.952).
+- **Velocidad por modo: correcta.** Dormida, la red usa la traza de los modos sin actualizar sus
+  estadísticas, como dice el código fusionado. Sin esa traza, con la tasa 0.3 del default, cada
+  sueño cuesta 32 puntos: la traza frenada es necesaria. Se corrigieron dos defectos menores:
+  - los spikes laterales de la traza dormida no se cobraban;
+  - en la red del banco, `RedTasas` sí actualizaba las estadísticas de los modos al dormir.
+
+  Ninguna medición anterior combinaba el sueño con la velocidad por modo.
+- **Lo que no se arregla en esta prueba.** El defecto es de representación: una gaussiana por clase no
+  puede guardar conjunciones. Arreglarlo es una pieza nueva, un hipocampo conjuntivo que separe
+  patrones, con su propia prueba. Esta prueba ataca la otra mitad: no dormir cuando no hace falta, y
+  no repasar memorias que la corteza no reconoce como reales.
+
+**Mecanismo** (`bioelastic/dendritas/repaso.py`, `VigilanciaOlvido` y `SuenoPorNecesidad`; en
+`CerebroTasas(sueno={"theta_on": ...})` y en la red del banco, `h3c_lo_vm_sn`). El hipocampo es el
+de [6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba); cambia lo que dispara el sueño.
+
+- **Reloj.** Cada 100 muestras aprendidas en vigilia, es decir, eventos de plasticidad, el cerebro
+  se sondea a sí mismo. Sin aprendizaje no puede haber interferencia.
+- **Sonda.** El hipocampo genera 8 muestras de una asamblea; la corteza, sin plasticidad, da su error
+  de anticipación 1 − p(clase). Una asamblea es presente si se observó en las últimas 100 muestras de
+  vigilia y ausente si no.
+  - En cada sonda se refresca la referencia de una presente al azar: su error mientras se la ve.
+  - Se sondean hasta 16 ausentes al azar: su error actual, con media móvil de 0.5.
+- **Necesidad.** N es la media, sobre las ausentes sondeadas, de max(0, error − referencia): cuánto
+  se olvidó lo que no se está viendo. Lo presente no cuenta: lo reaprende la vigilia.
+- **Disparo de Schmitt.** Duerme si N ≥ θ_on. Despierta si N ≤ θ_on / 2, con un rechequeo cada 50
+  repasos, o a los 2 000 repasos. Si llega al tope con N ≥ θ_on, lo no reparado se acepta como
+  cambiado: su referencia pasa a su error actual (habituación).
+- **Control de realidad.** La brecha es la media móvil, sobre las sondas de las presentes, del error
+  en lo generado menos el error real de vigilia de su clase. Si pasa de 0.15, no se sondean las
+  ausentes ni se repasa: el sueño queda sin disparo, como el silenciador de un receptor.
+- **Repaso.** El de 6.13: muestras generadas con prioridad por debilidad, que ahora también se
+  actualiza con las sondas. Las sondas y los repasos se cobran como aprender. Dormida, el circuito de
+  la velocidad por modo no observa.
+
+**Desarrollo** (descriptivo, antes de preinscribir: semilla piloto 100 de `smnist_mir` y de
+`pmnist_agem`, y 100 a 103 de W4).
+
+- **Presión por cambio sináptico, el candidato 1.** El cambio sináptico relativo, Σ‖ΔW‖/‖W‖, es de
+  7 × 10⁻⁴ por muestra en el MNIST dividido y de 2 × 10⁻⁴ en los permutados, contra 1.6 × 10⁻² por
+  evento de aprendizaje en W4 después de la crianza. Como disparador, haría dormir más justo al
+  mundo que no olvida, así que queda como medida descriptiva.
+- **Fidelidad.** La brecha entre lo generado y lo real es de 0.05 de media en el MNIST dividido
+  (percentil 90: 0.12) y de −0.04 en el permutado. En W4 va de 0.26 a 0.30. Sin el control de
+  realidad, en W4 la sonda de las asambleas viejas fluctúa hasta 0.3 entre sondas y dispara falsas
+  alarmas. En una semilla, tres sueños con 2 650 repasos en total terminaron en una muerte dormida,
+  a los 5 374 pasos.
+- **Tope y habituación.** Con un tope de 500 repasos, en el dividido el sueño llegaba al tope
+  mientras reparaba y se habituaba de más. Pasó a 2 000, y la habituación se limitó a los sueños
+  que terminan con N ≥ θ_on.
+
+**Preinscripción** (metadato: 2026-12-21). Criterios en `results/externo/criterios_etapa5_sn.json` y
+`results/mundo/criterios_necesidad_sn.json`, fijados antes de calibrar y de medir; tests en
+`tests/test_sueno_necesidad.py`.
+
+- **Calibración:** θ_on en {0.02, 0.05, 0.1}, en `smnist_mir`, con las semillas piloto nuevas 120 a
+  129. Gana el mayor acierto final; con empate dentro de 1 punto, el de menos repasos por muestra.
+  Los permutados y W4 usan el mismo valor: la red es una sola.
+- **Bancos:** el candidato `h3c_lo_vm_sn` contra el default `h3c_lo_vm`, con la misma tasa y el mismo
+  ε por banco, en semillas nuevas: 30 a 49 en `smnist_mir` y 30 a 39 en los permutados. Regla
+  simétrica sobre el IC 95 % del acierto final pareado: gana si el límite inferior es > 0, pierde si
+  el superior es < 0, y si no, empata. Hay victoria en los bancos si gana en uno al menos y no pierde
+  en ninguno.
+- **W4:** `sn` contra el default `vm`, en 272 semillas nuevas, de la 2786 a la 3057.
+  - Vida: IC 95 % de sn − 0.9 vm > 0, y McNemar no significativo a favor de vm.
+  - Anticipación: IC de sn − vm > −0.03.
+  - Descriptivo: cuánto duerme y sondea, la fidelidad, el balance y la energía.
+- **Decisión:** con la victoria en los bancos y las dos no inferioridades en W4, el sueño por
+  necesidad pasa al default. Si no, queda como candidato con tests (regla 6) y se registra en la
+  [sección 7](#7-registro-de-resultados-negativos).
 
 ## 7. Registro de resultados negativos
 

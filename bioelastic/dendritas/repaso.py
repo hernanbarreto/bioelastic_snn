@@ -37,6 +37,37 @@ más.
 MemoriaEjemplos es el control con ejemplos crudos: guarda hasta m entradas por clase por muestreo de
 reservorio (ER) y las devuelve tal cual. No es parte de la red; sirve para medir cuánto cuesta no
 guardar ejemplos.
+
+Sueño por necesidad (etapa 5, novena prueba; README 3.7 y 6.20). Nadie duerme porque sí: el sueño lo
+dispara el olvido que el propio cerebro detecta, no el tiempo despierto ni el error acumulado.
+
+  reloj      cada n_sonda muestras aprendidas en vigilia (eventos de plasticidad), el cerebro se sondea
+             a sí mismo: sin aprendizaje no puede haber interferencia y no hace falta mirar. La integral
+             del cambio sináptico relativo, sum_l |dW_l| / |W_l| (la presión de la hipótesis de
+             homeostasis sináptica, Tononi y Cirelli 2014), se lleva como medida descriptiva: no
+             dispara nada (README 6.20: en W4 crece 23 veces más por muestra que en el MNIST dividido,
+             donde sí hay olvido).
+  sonda      el hipocampo genera m muestras de una asamblea y la corteza, sin plasticidad, dice qué
+             clase anticipa; el error 1 - p(clase) es el reconocimiento de esa memoria. Cada asamblea
+             presente (observada en las últimas n_ausente muestras de vigilia) da su referencia: en
+             cada sonda se refresca la de una presente al azar. Las ausentes (sin observar desde
+             n_ausente muestras), hasta max_ausentes al azar, dan su error actual (media móvil, alfa
+             0.5).
+  necesidad  N = media, sobre las ausentes sondeadas, de max(0, error - referencia): cuánto se olvidó
+             lo que no se está viendo. Lo presente no se olvida: lo reaprende la vigilia.
+  disparo    histéresis de Schmitt, como los umbrales alto y bajo del proceso S de Borbély: duerme si
+             N >= theta_on y despierta cuando N <= theta_off (theta_on / 2), rechequeando cada
+             `chequeo` repasos, o al llegar a max_repasos. Si llega al tope con N todavía >= theta_on,
+             la referencia de lo no reparado pasa a su error actual: lo que el sueño no repara se acepta
+             como cambiado y no vuelve a pedir sueño (habituación).
+  fidelidad  control de realidad: la memoria es fiel si la corteza reconoce lo que el hipocampo genera
+             de las asambleas presentes casi como las muestras reales de su clase (brecha, media móvil
+             del error en lo generado menos el error real de vigilia, <= margen_fiel). Si no es fiel,
+             no se sondean las ausentes ni se repasa: el sueño queda sin disparo. En W4, cuyas
+             entradas son conjunciones de orden 2, el modelo de factores genera conjunciones falsas y
+             la brecha es de 0.26 a 0.30, contra 0.05 en el MNIST dividido (pilotos, README 6.20).
+El repaso es el de la sexta prueba: muestras generadas con prioridad por debilidad; la debilidad
+también se actualiza con las sondas.
 """
 from __future__ import annotations
 
@@ -46,7 +77,7 @@ import numpy as np
 class Asamblea:
     """Modelo generativo de la entrada de una clase en un contexto."""
 
-    __slots__ = ("clase", "contexto", "n", "mu", "V", "D", "debil")
+    __slots__ = ("clase", "contexto", "n", "mu", "V", "D", "debil", "ultima", "ref", "e_sonda", "e_real")
 
     def __init__(self, clase: int, contexto: int, n_entrada: int, k: int):
         self.clase, self.contexto = int(clase), int(contexto)
@@ -55,6 +86,10 @@ class Asamblea:
         self.V = np.zeros((k, n_entrada))
         self.D = 0.0
         self.debil = 1.0
+        self.ultima = 0          # muestras de vigilia del hipocampo en su última observación
+        self.ref = None          # sueño por necesidad: error de la corteza cuando estaba presente
+        self.e_sonda = None      # y su error en las sondas (media móvil)
+        self.e_real = None       # error de la corteza en las muestras reales de vigilia (media móvil)
 
     def observar(self, X: np.ndarray, n_max: int, l: float) -> None:
         """Aprende con las muestras X (m x n) de su clase: media, distancia típica y factores."""
@@ -114,10 +149,12 @@ class Hipocampo:
         self.contextos_abiertos = 0
         self.prioridad = bool(prioridad)
         self._ultimo = None
+        self.n_vigilia = 0
 
     def observar(self, X: np.ndarray, y: np.ndarray) -> None:
         X = np.asarray(X, np.float64)
         y = np.asarray(y)
+        self.n_vigilia += len(y)
         dist = []
         for c in np.unique(y):
             a = self.actual.get(int(c))
@@ -138,13 +175,23 @@ class Hipocampo:
                 self.asambleas.append(a)
                 self.actual[int(c)] = a
             a.observar(X[y == c], self.n_max, self.l)
+            a.ultima = self.n_vigilia
 
     def maduras(self) -> list[Asamblea]:
         return [a for a in self.asambleas if a.n >= self.n_min]
 
-    def generar(self, m: int) -> tuple[np.ndarray, np.ndarray] | None:
-        """m muestras: asambleas al azar entre las maduras, z ~ N(0, 1); recortadas a [0, 1]."""
-        A = self.maduras()
+    def error_real(self, y, errores, alfa: float = 0.1) -> None:
+        """Error de anticipación de la corteza en las muestras reales de vigilia de cada clase, en la
+        asamblea vigente de esa clase (media móvil)."""
+        for c, e in zip(np.atleast_1d(y), np.atleast_1d(errores)):
+            a = self.actual.get(int(c))
+            if a is not None:
+                a.e_real = float(e) if a.e_real is None else a.e_real + alfa * (float(e) - a.e_real)
+
+    def generar(self, m: int, A: list[Asamblea] | None = None) -> tuple[np.ndarray, np.ndarray] | None:
+        """m muestras: asambleas al azar entre las maduras (o entre las de A), z ~ N(0, 1); recortadas
+        a [0, 1]."""
+        A = self.maduras() if A is None else A
         if not A:
             return None
         if self.prioridad:
@@ -262,3 +309,159 @@ class Sueno:
                 "asambleas": len(getattr(self.hip, "asambleas", [])),
                 "contextos_abiertos": self.hip.contextos_abiertos,
                 "floats_memoria": self.hip.floats()}
+
+
+class VigilanciaOlvido:
+    """Necesidad de dormir: el olvido que el cerebro detecta en sí mismo (docstring del módulo).
+
+    error_fn(X, y) -> errores 1 - p(y) de la corteza, sin plasticidad (lo da la red, que cobra sus
+    spikes)."""
+
+    def __init__(self, theta_on: float, theta_off: float | None = None, n_sonda: int = 100,
+                 muestras: int = 8, max_ausentes: int = 16, n_ausente: int = 100, max_repasos: int = 2000,
+                 chequeo: int = 50, alfa: float = 0.5, margen_fiel: float = 0.15, semilla: int = 0):
+        self.n_sonda = int(n_sonda)
+        self.margen_fiel = float(margen_fiel)
+        self.brecha = None
+        self.theta_on = float(theta_on)
+        self.theta_off = float(theta_on) / 2.0 if theta_off is None else float(theta_off)
+        self.m, self.max_aus, self.n_ausente = int(muestras), int(max_ausentes), int(n_ausente)
+        self.max_repasos, self.chequeo, self.alfa = int(max_repasos), int(chequeo), float(alfa)
+        self.rng = np.random.default_rng(semilla + 4057)
+        self._desde = 0
+        self.S = 0.0               # integral del cambio sináptico relativo desde el último sueño
+        self.S_total = 0.0
+        self.S_al_dormir: list[float] = []
+        self.N = 0.0
+        self.alarma: list[Asamblea] = []
+        self.sondas = 0
+        self.muestras_sonda = 0
+        self.alarmas = 0
+        self.habituaciones = 0
+        self.ausentes_sondeadas = 0
+
+    def vigilia(self, n: int, cambio: float = 0.0) -> bool:
+        """Un paso de vigilia con n muestras aprendidas y su cambio sináptico relativo (descriptivo);
+        True si toca sondear."""
+        self.S += float(cambio)
+        self.S_total += float(cambio)
+        self._desde += int(n)
+        if self._desde >= self.n_sonda:
+            self._desde = 0
+            return True
+        return False
+
+    def _sonda(self, a: Asamblea, error_fn) -> float:
+        X = np.clip(a.generar(self.rng.standard_normal((self.m, len(a.V)))), 0.0, 1.0)
+        e = float(np.mean(error_fn(X, np.full(self.m, a.clase))))
+        self.muestras_sonda += self.m
+        a.debil += 0.1 * (e - a.debil)
+        return e
+
+    def fiel(self) -> bool:
+        """Fidelidad de la memoria (control de realidad): la corteza reconoce lo que el hipocampo
+        genera de las asambleas presentes casi como las muestras reales de su clase. brecha es la
+        media móvil (0.1), sobre las sondas de presentes, de su error en lo generado menos su error
+        real de vigilia; fiel si brecha <= margen_fiel o si todavía no hay medida."""
+        return self.brecha is None or self.brecha <= self.margen_fiel
+
+    def candidatas(self, hip: Hipocampo):
+        """(presentes, ausentes con referencia); sin ausentes si la memoria no es fiel."""
+        A = hip.maduras()
+        pres = [a for a in A if hip.n_vigilia - a.ultima < self.n_ausente]
+        aus = [a for a in A if hip.n_vigilia - a.ultima >= self.n_ausente and a.ref is not None] \
+            if self.fiel() else []
+        return pres, aus
+
+    def repasables(self, hip: Hipocampo) -> list[Asamblea]:
+        """Lo que el sueño repasa: las maduras; nada si la memoria no es fiel."""
+        return hip.maduras() if self.fiel() else []
+
+    @staticmethod
+    def necesidad(Q) -> float:
+        return float(np.mean([max(0.0, a.e_sonda - a.ref) for a in Q])) if Q else 0.0
+
+    def sondear(self, hip: Hipocampo, error_fn) -> bool:
+        """Sonda de vigilia: refresca la referencia de una asamblea presente al azar y mide el olvido
+        de las ausentes. True si hay que dormir (N >= theta_on); la alarma guarda las sondeadas."""
+        self.sondas += 1
+        pres = [a for a in hip.maduras() if hip.n_vigilia - a.ultima < self.n_ausente]
+        if pres:
+            p = pres[int(self.rng.integers(len(pres)))]
+            e = self._sonda(p, error_fn)
+            p.ref = e if p.ref is None else p.ref + self.alfa * (e - p.ref)
+            p.e_sonda = p.ref
+            if p.e_real is not None:
+                g = e - p.e_real
+                self.brecha = g if self.brecha is None else self.brecha + 0.1 * (g - self.brecha)
+        pres, aus = self.candidatas(hip)
+        if len(aus) > self.max_aus:
+            aus = [aus[i] for i in self.rng.choice(len(aus), self.max_aus, replace=False)]
+        for a in aus:
+            e = self._sonda(a, error_fn)
+            a.e_sonda = e if a.e_sonda is None else a.e_sonda + self.alfa * (e - a.e_sonda)
+        self.ausentes_sondeadas += len(aus)
+        self.N = self.necesidad(aus)
+        if aus and self.N >= self.theta_on:
+            self.alarma = aus
+            self.alarmas += 1
+            self.S_al_dormir.append(self.S)
+            self.S = 0.0
+            return True
+        return False
+
+    def rechequear(self, error_fn) -> bool:
+        """Durante el sueño, sobre las asambleas de la alarma: True si hay que despertar."""
+        for a in self.alarma:
+            e = self._sonda(a, error_fn)
+            a.e_sonda += self.alfa * (e - a.e_sonda)
+        self.N = self.necesidad(self.alarma)
+        return self.N <= self.theta_off
+
+    def habituar(self) -> None:
+        """El sueño llegó a su tope de repasos. Si la necesidad sigue en el nivel de disparo (N >=
+        theta_on), el sueño no repara: la referencia de lo no reparado pasa a su error actual. Si bajó
+        de theta_on, repara lento y no se habitúa: la próxima sonda decide."""
+        if self.N < self.theta_on:
+            return
+        for a in self.alarma:
+            a.ref = max(a.ref, a.e_sonda)
+        self.habituaciones += 1
+
+
+class SuenoPorNecesidad:
+    """El hipocampo de la sexta prueba con la vigilancia del olvido como disparador del sueño."""
+
+    def __init__(self, n_entrada: int, semilla: int, k: int = 12, theta_on: float = 0.1,
+                 theta_off: float | None = None, n_sonda: int = 100, muestras: int = 8, max_ausentes: int = 16,
+                 n_ausente: int = 100, max_repasos: int = 2000, chequeo: int = 50, margen_fiel: float = 0.15,
+                 **kw):
+        self.hip = Hipocampo(n_entrada, k, semilla, **kw)
+        self.vig = VigilanciaOlvido(theta_on, theta_off, n_sonda, muestras, max_ausentes, n_ausente,
+                                    max_repasos, chequeo, margen_fiel=margen_fiel, semilla=semilla)
+        self.vigilia_muestras = 0
+        self.suenos = 0
+        self.repasos = 0
+
+    def vigilia(self, X, y) -> None:
+        self.hip.observar(X, y)
+        self.vigilia_muestras += len(y)
+
+    def generar(self, m: int):
+        """Muestras del repaso, solo de las memorias repasables (prioridad por debilidad)."""
+        A = self.vig.repasables(self.hip)
+        return self.hip.generar(m, A) if A else None
+
+    def resumen(self) -> dict:
+        v = self.vig
+        return {"suenos": self.suenos, "repasos": self.repasos,
+                "repasos_por_muestra": self.repasos / max(1, self.vigilia_muestras),
+                "asambleas": len(self.hip.asambleas), "contextos_abiertos": self.hip.contextos_abiertos,
+                "floats_memoria": self.hip.floats() + 3 * len(self.hip.asambleas),
+                "sondas": v.sondas, "muestras_sonda": v.muestras_sonda,
+                "sonda_por_muestra": v.muestras_sonda / max(1, self.vigilia_muestras),
+                "alarmas": v.alarmas, "habituaciones": v.habituaciones,
+                "ausentes_sondeadas": v.ausentes_sondeadas,
+                "brecha_fidelidad": v.brecha, "fiel": v.fiel(),
+                "cambio_sinaptico_por_muestra": v.S_total / max(1, self.vigilia_muestras),
+                "cambio_sinaptico_al_dormir": float(np.mean(v.S_al_dormir)) if v.S_al_dormir else None}

@@ -1,0 +1,10 @@
+vsu 100 vida 19822 antic 0.926 suenos 136
+vsu 101 vida 8525 antic 0.903 suenos 61
+vsu 102 vida 30000 antic 0.943 suenos 149
+vsu 103 vida 24418 antic 0.932 suenos 146
+vsu 104 vida 30000 antic 0.943 suenos 162
+vsu 105 vida 30000 antic 0.959 suenos 148
+vsu 106 vida 30000 antic 0.922 suenos 187
+vsu 107 vida 30000 antic 0.938 suenos 143
+vsu 108 vida 30000 antic 0.971 suenos 147
+vsu 109 vida 30000 antic 0.953 suenos 138
