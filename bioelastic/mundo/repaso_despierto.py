@@ -1,4 +1,4 @@
-"""Memoria reciente del mundo para el repaso despierto (README 6.21; candidata, H1).
+"""Memoria reciente del mundo para el repaso despierto (README 6.23; candidata, H1).
 
 Es un buffer episódico chico de transiciones recientes que guarda el mundo, del lado de la interfaz y no
 en el cerebro: lo que la red vivió en los últimos `largo` pasos (la entrada que recibió, el acto, el

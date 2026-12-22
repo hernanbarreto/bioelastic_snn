@@ -73,7 +73,7 @@ class Agente:
         # predicción del próximo símbolo da el contenido y la confianza de la apuesta y el progreso
         # de aprendizaje; recibe el símbolo que llegó y la necesidad en `resultado`
         self.predice = bool(getattr(self.red, "predice", False))
-        # repaso despierto (README 6.21): la memoria reciente la guarda el mundo, no el cerebro
+        # repaso despierto (README 6.23): la memoria reciente la guarda el mundo, no el cerebro
         self.memoria = MemoriaReciente.para(self.red)
         self._pred = np.full(4, 0.25)
         self._k_prev = -1

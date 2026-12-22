@@ -1,4 +1,4 @@
-"""Velocidad de aprendizaje (README 6.21): repaso despierto (H1, «rd») y tercer factor en las ocultas
+"""Velocidad de aprendizaje (README 6.23): repaso despierto (H1, «rd») y tercer factor en las ocultas
 (H2, «tf») contra el default vigente, en Pong y en el Breakout de MinAtar. W4 corre con
 `NECESIDAD=vel python experiments/exp_necesidad.py ...` y los bancos externos con exp_externo.py.
 Criterios preinscritos en experiments/velocidad_criterios.json.

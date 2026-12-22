@@ -68,7 +68,7 @@ Capa rala fija (README 6.20; rala.py): con rala = N > 0, la entrada sensorial pa
 fija a N unidades con k = rala_activas activas (inhibición global) antes de las ocultas; las ocultas y
 la plasticidad ven el código ralo. Los spikes de las unidades activas se cobran en cada propagación.
 
-Repaso despierto (README 6.21; candidata, H1): con repaso = {"kappa", "largo"}, la red pide repasar
+Repaso despierto (README 6.23; candidata, H1): con repaso = {"kappa", "largo"}, la red pide repasar
 cuando lo que acaba de vivir la sorprende: el error de TD |delta| o el error de anticipación superan
 kappa veces su media lenta (tau 1 000 pasos). Entonces se re-expone, en orden inverso (lo más reciente
 primero, como el repaso invertido de las ondas agudas tras la recompensa: Foster y Wilson 2006), a las
@@ -80,7 +80,7 @@ como un paso de plasticidad: los spikes de la reactivación y cada sinapsis camb
 ni observa el mundo al repasar: el circuito lateral, el hipocampo del sueño y los detectores de g3 no
 cambian.
 
-Tercer factor en las ocultas (README 6.21; candidata, H2): con tercer_factor = eta_tf > 0, el error de
+Tercer factor en las ocultas (README 6.23; candidata, H2): con tercer_factor = eta_tf > 0, el error de
 TD también modula la plasticidad de las ocultas, sumado a la anticipación. Cada sinapsis oculta lleva
 una elegibilidad local, e <- gamma lambda e + psi pre, con psi = f'(e_post) (B_a (a - pi) + b_c): la
 retroalimentación fija al azar desde el acto elegido y el crítico, como la retroalimentación del resto de
@@ -518,7 +518,7 @@ class CerebroTasas(AprendizTresFactores):
 
     def _tercer_factor(self, k: float, elig: dict) -> int:
         """Cambio de las sinapsis ocultas por el error de TD: eta_tf k e, con la elegibilidad e de cada
-        sinapsis (README 6.21, H2). Devuelve las sinapsis cambiadas, que se cobran."""
+        sinapsis (README 6.23, H2). Devuelve las sinapsis cambiadas, que se cobran."""
         red = self.red
         n_tot = 0
         for l in self.capas_tf:

@@ -1,0 +1,17 @@
+{
+ "fecha": "2026-12-22",
+ "descripcion": "Examen único de la red (README 5.9). Una configuración del cerebro contra el default vigente en toda la batería, con presupuesto corto y fijo, en semillas registradas y separadas de las ya usadas. Regla simétrica de 5.2, pareada por semilla. Juicio: empeora si empeora algún mundo; inducida si mejora uno solo; general si mejora dos o más sin empeorar ninguno; sin efecto si todo empata. Toda corrección futura se juzga con este examen: si mejora un solo juego, se la considera inducida y no entra",
+ "semillas": [7000, 7001, 7002, 7003, 7004, 7005, 7006, 7007, 7008, 7009, 7010, 7011, 7012, 7013, 7014, 7015, 7016, 7017, 7018, 7019],
+ "semillas_nota": "7000 a 7019, no usadas antes en ningún mundo ni banco (Pong 0 a 514, juegos 0 a 39 y 100 a 199, W4 hasta 3057, bancos externos 0 a 9 y 100 a 101). Las primeras semillas_por_mundo son las del presupuesto corto; --semillas amplía",
+ "semillas_por_mundo": 5,
+ "pong": {"pasos_vida": 50000, "pasos_vida_evolucion": 150000, "evolucion_desde": 50000,
+          "nota": "la sesión de 10 000 pasos, la vida de 50 000 con dificultad fija y el mundo que evoluciona de 50 000 a 150 000, en una misma vida, con las métricas y los binarios de experiments/pong_criterios.json"},
+ "juegos": "Breakout, MountainCar y CartPole con la vida, la métrica y el umbral de experiments/bateria_criterios.json",
+ "w4": "el diseño de results/mundo/criterios_necesidad_vm.json (W4 de la prueba formal de 6.14), 30 000 pasos; vida, anticipación y balance por paso del libro de energía",
+ "externo": {
+  "semillas_por_banco": {"smnist_mir": 5, "pmnist_hlop": 2, "pmnist_agem": 2},
+  "eta_default": {"smnist_mir": 0.03, "pmnist_hlop": 0.1, "pmnist_agem": 0.01},
+  "nota": "acierto en línea de una pasada (exp_externo.correr); la tasa del default calibrada para cada banco (results/externo/hiperparametros_modos.json) se usa también para el candidato, salvo que la configuración la dé"
+ },
+ "costo_aproximado": "unos 75 minutos de CPU por configuración con 5 semillas (Pong 150 000 pasos, Breakout 200 000, MountainCar 100 000, CartPole 50 000 y W4 30 000 por semilla; los dos permutados, unos 4 minutos por semilla); el default, una sola vez"
+}

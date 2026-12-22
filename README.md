@@ -92,13 +92,32 @@ hace 7.04: la red pierde la velocidad. A la larga gana la tasa final con dificul
 contra 0.86 a 0.91 del RL. En un mundo que se vuelve más difícil en la misma vida llega al nivel 14,
 contra 3.6 del DQN; el techo de ese tramo lo pone el código de 8 sitios.
 
+La batería de juegos mide cada mejora contra externos y contra las versiones pasadas
+([6.21](#621-batería-de-juegos-breakout-mountaincar-y-cartpole)). En Breakout de MinAtar, el default
+rompe 4.68 ladrillos por episodio a los 200 000 pasos, a la par de los DQN y AC(0.8) publicados. Con
+la misma entrada, un AC(λ) chico llega a 16.1 en todas las vidas, y el default solo aprende a seguir
+la pelota en 8 de 30. En MountainCar, con el premio escaso, no explora: llega a la cima en 1 de 20
+vidas, contra 8 y 9 de sus versiones pasadas y 20 del DQN. En CartPole gana al DQN y al AC(λ).
+
 La primera generación, `Cortex` con el `Thinker`, queda como vara de comparación
 ([4.5](#45-línea-de-base-cortex-y-thinker)).
+
+### Videos
+
+Fragmentos cortos en GIF; cada uno enlaza al video completo. Las galerías completas están en
+[6.19](#619-pong-banco-de-vida-real), [6.19.1](#6191-prueba-de-maestría) y
+[6.21](#621-batería-de-juegos-breakout-mountaincar-y-cartpole).
+
+| | |
+|---|---|
+| [![Pong: final de la racha de 1 000 golpes seguidos sin errar](results/galeria/pong_racha_mil.gif)](results/pong/videos/maestria/racha_completa_8_s500.mp4)<br>Pong, maestría: la racha de 1 000 golpes seguidos sin errar (video completo de 80 s) | [![Pong: nivel 25 del mundo que evoluciona](results/galeria/pong_nivel25.gif)](results/pong/videos/maestria/maestria_8_s500_nivel25_maximo.mp4)<br>Pong, mundo que evoluciona: nivel 25, pelota 4,75 por paso y paleta de 6 |
+| [![Pong: red actual, versión anterior y azar](results/galeria/pong_comparacion.gif)](results/pong/videos/medicion/comparacion_default_h3c_azar_s0.mp4)<br>Pong: red actual, versión anterior y paleta al azar en la misma vida | [![Breakout: red actual, versión anterior y AC(λ)](results/galeria/breakout_comparacion.gif)](results/juegos/breakout/videos/breakout_comparacion_s0.mp4)<br>Breakout de MinAtar: red actual, versión anterior y AC(λ) |
+| [![MountainCar: comparación](results/galeria/montana_comparacion.gif)](results/juegos/montana/videos/montana_comparacion_s0.mp4)<br>MountainCar con premio escaso: comparación | [![CartPole: comparación](results/galeria/carro_comparacion.gif)](results/juegos/carro/videos/carro_comparacion_s0.mp4)<br>CartPole: comparación |
 
 ### Estado del plan
 
 Una etapa empieza solo cuando la anterior cumple su criterio de salida, preinscrito antes de medir
-([2.5](#25-plan-de-investigación-por-etapas)). Estado al 2026-12-21:
+([2.5](#25-plan-de-investigación-por-etapas)). Estado al 2026-12-22:
 
 | Etapa | Estado | Resultado que la cierra o la bloquea |
 |---|---|---|
@@ -111,7 +130,8 @@ Una etapa empieza solo cuando la anterior cumple su criterio de salida, preinscr
 | 6. Regulación y acción | Bloqueada | Espera la etapa 5 |
 | 7. Vida autónoma | Bloqueada | Espera la etapa 6. Referencia: el aprendiz mínimo con tabla vive 30 000 de 30 000 pasos |
 | 8. Evolución de la arquitectura | Bloqueada | La regla evolutiva de la etapa 3 no se trasladó a spikes ([6.1.5](#615-etapa-3-crédito-entre-capas)) |
-| Banco de vida real: Pong | **Medido** | Con el juego, la codificación y la duración de DishBrain, el default hace 1.34 golpes por peloteo en los minutos 6 a 20 (IC [1.23, 1.45]), sobre los 1.14 del cultivo humano, con la misma mejora. Pierde la sesión contra DQN, A2C y PPO con el mismo presupuesto, y les gana la tasa final con dificultad fija (0.965) y el nivel en el mundo que evoluciona (14.0 contra 3.6, 12.5 y 10.5). Contra sus versiones pasadas gana la tasa final y empata el nivel con menos energía ([6.19](#619-pong-banco-de-vida-real)) |
+| Banco de vida real: Pong | **Medido** | Con el juego, la codificación y la duración de DishBrain, el default hace 1.34 golpes por peloteo en los minutos 6 a 20 (IC [1.23, 1.45]), sobre los 1.14 del cultivo humano, con la misma mejora. Pierde la sesión contra DQN, A2C y PPO con el mismo presupuesto, y les gana la tasa final con dificultad fija (0.965) y el nivel en el mundo que evoluciona (14.0 contra 3.6, 12.5 y 10.5). Contra sus versiones pasadas gana la tasa final y empata el nivel con menos energía ([6.19](#619-pong-banco-de-vida-real)). Maestría: 8 de 10 vidas llegan a 1 000 golpes seguidos sin errar; en el mundo que evoluciona llegan al nivel 23 a 28 de 30 ([6.19.1](#6191-prueba-de-maestría)) |
+| Batería de juegos | **Medida** | Breakout de MinAtar, 30 semillas: el default rompe 4.68 ladrillos por episodio a los 200 000 pasos, a la par de DQN y AC(0.8) publicados; con la misma entrada pierde contra DQN en rapidez y contra AC(λ) en el final (16.1), y contra sus versiones pasadas gana solo en energía. MountainCar con premio escaso, 20 semillas: no explora y pierde contra sus versiones pasadas y contra DQN. CartPole, 10 semillas: gana a DQN y AC(λ). La prueba de maestría de Breakout está en curso ([6.21](#621-batería-de-juegos-breakout-mountaincar-y-cartpole), [6.22](#622-breakout-prueba-de-maestría)) |
 | Meta transversal: comparación externa | **Ronda 1 medida** | Meta: superar la mejor cifra publicada en bancos públicos de aprendizaje continuo de una pasada. La red por defecto queda al nivel de SGD sin protección: 46.9 % en MNIST permutado de A-GEM (mejor publicada 93.5 %), 70.3 % en el de HLOP (95.15 %) y 19.0 % en MNIST dividido de MIR (87.6 %). Con el sueño con repaso generativo, candidato: 80.9 %, 78.5 % y 75.0 % ([9.1](#91-comparación-externa)) |
 
 ### Lo que sigue
@@ -123,8 +143,21 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    readapta mejor en un mundo que cambia, pero en la sesión de 20 minutos pierde con los tres
    (7.04 golpes por peloteo del DQN contra 1.34) y tarda 18 900 pasos hasta el criterio contra
    9 450. Con la regla de muerte de W4, toda vida de la red terminaría a los 441 pasos de mediana,
-   antes de aprender.
-2. **Herencia entre generaciones.** Que una red que muere deje lo aprendido a la siguiente, para
+   antes de aprender. La batería de juegos confirma la brecha
+   ([6.21](#621-batería-de-juegos-breakout-mountaincar-y-cartpole)): en Breakout, DQN llega al punto
+   de equilibrio de la energía 110 000 pasos antes, y el AC(λ) con la misma entrada aprende en las
+   30 vidas, contra 8 del default.
+2. **Exploración dirigida por la necesidad de información.** En MountainCar, con el premio escaso,
+   el default no explora y queda debajo de sus versiones pasadas
+   ([6.21](#621-batería-de-juegos-breakout-mountaincar-y-cartpole)). La compuerta g3 abre la
+   plasticidad cuando la anticipación falla, pero no lleva la acción hacia lo que no conoce. La
+   literatura muestra que un término de información solo alcanza en esa tarea
+   ([Daniel Noel et al. 2021](https://arxiv.org/abs/2106.02390); [Tschantz et al. 2020](https://arxiv.org/abs/2002.12636)).
+   Hipótesis a preinscribir: una recompensa interna por la necesidad de información, medida en
+   MountainCar con el premio escaso y sin pista, contra el default. El diagnóstico con moldeado
+   ([6.21](#621-batería-de-juegos-breakout-mountaincar-y-cartpole)) dice si, con la pista, el
+   control alcanza.
+3. **Herencia entre generaciones.** Que una red que muere deje lo aprendido a la siguiente, para
    que la evolución no empiece cada vida desde cero en un mundo que ya evolucionó. Cuatro formas,
    comparadas en el Pong que evoluciona con la misma regla del entrenador: desde cero; clon exacto
    de la red que caduca; clon rejuvenecido, con los pesos achicados, ruido y un período crítico
@@ -136,13 +169,17 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    la herencia lamarckiana con la darwiniana y distintas tasas de herencia en mundos que cambian; y la pérdida de
    plasticidad de las redes que aprenden siempre ([Dohare et al. 2024](https://doi.org/10.1038/s41586-024-07711-7)),
    que el clon exacto heredaría.
-3. **Costo de moverse en Pong.** Un costo de energía por acto y una inercia motora, como reglas del
+4. **Costo de moverse en Pong.** Un costo de energía por acto y una inercia motora, como reglas del
    mundo, contra el temblor de la paleta. Se mide el temblor, la tasa de golpe y la energía.
-4. **Un mundo donde el default olvide.** Es el requisito para medir cualquier pieza contra el olvido,
+5. **Un mundo donde el default olvide.** Es el requisito para medir cualquier pieza contra el olvido,
    la proyección y el sueño incluidos: en W4 el default no olvida
    ([6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba)) y W5 no se pudo
    validar ([6.11](#611-memoria-de-largo-plazo-w5-etapa-5-quinta-prueba)).
-5. **Etapa 5, siguiente pieza.** La proyección ortogonal hebbiana cerró su ciclo de pruebas en el
+6. **Lo que dejó la maestría de Pong** ([6.19.1](#6191-prueba-de-maestría)). Sujetar a la necesidad
+   también la plasticidad del actor-crítico, que hoy aprende en cada paso y perturba una política ya
+   perfecta. Cortar la espiral de deuda, temperatura y errores. Anticipar con más de un cuadro, la
+   capacidad que falta para pasar del nivel 26 cuando la información alcanza.
+7. **Etapa 5, siguiente pieza.** La proyección ortogonal hebbiana cerró su ciclo de pruebas en el
    mundo y queda como candidata de bancos ([6.11](#611-memoria-de-largo-plazo-w5-etapa-5-quinta-prueba)). W4 sigue como mundo de evaluación
    ([6.10](#610-un-mundo-en-el-que-la-inteligencia-paga-w4-etapa-5-cuarta-prueba)). El sueño con repaso generativo gana en los tres bancos
    ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)). En W4 el default no olvida y el sueño solo cuesta ([6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba)): queda como
@@ -154,14 +191,14 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    ([6.16](#616-proyección-con-necesidad-y-salida-en-log-odds-etapa-5-séptima-prueba)). Siguiente
    hipótesis para los bancos: el proyector suave de tipo OWM, sin capturas, con la tasa de la salida en
    log-odds.
-6. **Sueño con la salida del default.** Con la salida en log-odds, el sueño aprende la tarea nueva
+8. **Sueño con la salida del default.** Con la salida en log-odds, el sueño aprende la tarea nueva
    (91.2 % contra 42.6 % en la última del dividido) y olvida más las viejas (0.23 contra 0.10); el
    acierto final no sube con claridad. En los permutados sube a 87.6 y 86.8 %, las mejores cifras del
    proyecto ([6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba)). Paso propuesto: separar en el repaso el olvido de lo viejo del aprendizaje
    de lo nuevo, con el default vigente.
-7. **Profundidad sin etiquetas.** La etapa 3 dejó abierta la pregunta de si la profundidad paga.
+9. **Profundidad sin etiquetas.** La etapa 3 dejó abierta la pregunta de si la profundidad paga.
    En el mundo: dos capas ocultas contra una con el mismo número de neuronas.
-8. **Distancia con el techo.** Con la salida en log-odds
+10. **Distancia con el techo.** Con la salida en log-odds
    ([6.12](#612-error-de-salida-en-el-dominio-log-odds-prueba-formal)), el cerebro vuelve al 90 % de
    su acierto previo tras un cambio de reglas de W2 en una mediana de 881 pasos, contra 2 503 antes
    y 321 de la tabla, y anticipa 0.86 contra 0.98 de la tabla. Lo que queda de la distancia: capacidad
@@ -173,7 +210,7 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    código con el mismo presupuesto de spikes que el default, en lugar de la primera oculta y no
    además de ella.
    El costo de la salida en log-odds, más olvido en los bancos, queda sin medir en el mundo.
-9. **Olvido y velocidad, medidos contra el estado del arte.** En la comparación externa
+11. **Olvido y velocidad, medidos contra el estado del arte.** En la comparación externa
    ([9.1](#91-comparación-externa)), la red queda al nivel de SGD sin protección en tres bancos
    públicos de una pasada, 20 a 40 puntos debajo de EWC y SI y 25 debajo de HLOP. La brecha
    mayor es el olvido. La consolidación local de tipo SI ([6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)) cerró 18.5 puntos en el
@@ -1146,6 +1183,15 @@ por qué regla. Las filas van de la más reciente a la más antigua. La fecha es
 
 | Fecha | Decisión | Evidencia | Regla |
 |---|---|---|---|
+| 2026-12-22 | Examen único (`experiments/examen.py`, [5.9](#59-examen-único)): toda corrección futura se juzga en la batería completa contra el default vigente, con semillas registradas, y la que mejora un solo mundo se considera inducida y no entra | Una corrección que mejora un juego puede estar hecha a medida de ese juego. La batería mostró mundos que tiran en sentidos opuestos: en Breakout el default gana a sus versiones pasadas en energía; en MountainCar pierde contra ellas en aprendizaje ([6.21](#621-batería-de-juegos-breakout-mountaincar-y-cartpole)) | Red única (2.3); regla 8 de 2.5 |
+| 2026-12-22 | Pong, prueba de maestría: el ideal es una racha de 1 000 llegadas seguidas sin errar en el juego fijo y el nivel 30 en el mundo que evoluciona, en vidas de hasta 2 millones de pasos, con semillas nuevas: 500 a 509 con la entrada de DishBrain y 510 a 514 con una variante diagnóstica de 32 sitios relativos y la altura de la paleta en 32 sitios | Antes de correr se midió qué alcanza con la información de la red, con controles que ven lo mismo: con 8 sitios, el seguidor codificado no erra en el nivel 0 y los controles codificados no pasan del nivel 11; con 32 + 32 sitios, un interceptor de dos cuadros llega al 27 a 30. La variante va aparte de la comparación con DishBrain, que conserva sus 8 sitios | El ideal tiene que poder alcanzarse con la entrada que recibe la red; preinscripción antes de medir ([6.19.1](#6191-prueba-de-maestría)) |
+| 2026-12-22 | Batería de juegos: la prueba de maestría de Breakout usa vidas de hasta 3 millones de pasos en 10 semillas nuevas, de la 30 a la 39. El ideal se juzga contra un control programado que recibe la misma información de un paso que la red | Con acciones pegajosas ningún control llega a cero pérdidas: el que ve el estado exacto pierde 0.9 pelotas por cada 10 000 pasos. Sin memoria, la dirección de la pelota queda ambigua tras algunos rebotes, y el control de un paso pierde 5.0, contra 1.0 del que recuerda el paso anterior (semillas piloto 100 a 109) | El ideal tiene que poder alcanzarse con la entrada que recibe la red ([6.22](#622-breakout-prueba-de-maestría)) |
+| 2026-12-22 | Batería de juegos: el moldeado de MountainCar (que acercarse a la meta también pague) queda como diagnóstico en las semillas piloto 100 a 104, sin RL, fuera de la medición. Usa como potencial la energía mecánica | La medición tiene que ser comparable con lo publicado, que usa el premio escaso. El moldeado es una pista externa, como un entrenador. Sirve para separar la exploración del control. Con la energía mecánica como potencial, se paga el balanceo de ida y vuelta y un ciclo no deja ganancia ([Ng, Harada y Russell 1999](https://mlanthology.org/icml/1999/ng1999icml-policy/)) | Preinscripción (5.4); la mejora interna que sigue, la exploración por necesidad de información, se mide con el premio escaso |
+| 2026-12-21 | Batería de juegos: los juegos son Breakout de MinAtar, MountainCar de Gymnasium y CartPole como chequeo rápido. Seaquest queda fuera | Cada juego pone a prueba algo que Pong no exige: Breakout, el crédito diferido y la estrategia; MountainCar, la exploración con premio escaso; CartPole, el control fino. En Seaquest, el DQN publicado sigue cerca del azar al millón de pasos (figura 3 de [Young y Tian 2019](https://arxiv.org/abs/1903.03176)): a esta escala no discriminaría | Regla 7 de 2.5: lo que funcionó y dónde chocaron otros |
+| 2026-12-21 | Batería de juegos: la red recibe vectores con códigos de lugar, no píxeles, y el RL de control recibe el mismo vector | Es la decisión de Pong: la interfaz es delgada y vive en el mundo, sin piezas nuevas en el cerebro. Las cifras publicadas de Breakout usan la grilla completa, con la posición exacta de cada ladrillo, y la diferencia se declara | Red única (2.3) |
+| 2026-12-21 | Batería de juegos: el umbral de cada juego es el punto de equilibrio de la energía de la red | Liga el criterio a la necesidad: con ese rendimiento, la vida se sostiene. Breakout: 3 ladrillos por episodio; MountainCar: −160; CartPole: 110 pasos. Los umbrales publicados (−110, 195 y 475) se informan sin veredicto | Principio de necesidad (2.5) |
+| 2026-12-21 | Batería de juegos: DQN y AC(λ) chicos en numpy, como los ejemplos de MinAtar, con los hiperparámetros elegidos en las semillas piloto 100 a 102. Si el elegido caía en el borde de la grilla, se agregaba un punto más allá antes de elegir | Mismo presupuesto de pasos y misma entrada que la red. Con el elegido en el borde, no se sabe si el óptimo está afuera. Pasó con DQN y AC(λ) en Breakout y en CartPole | Semillas piloto (5.5) |
+| 2026-12-21 | Batería de juegos: 30 semillas de medición en Breakout, 20 en MountainCar y 10 en CartPole; resultados en `results/juegos/` | Por el costo: unos 13 minutos por semilla en Breakout con las 8 condiciones, con la máquina compartida. MinAtar también usa 30 corridas. `results/bateria/` ya guarda la batería de la línea de base | Preinscripción (5.4) |
 | 2026-12-22 | Capa rala fija: no pasa al default y queda como candidata fuera del default, con tests (`CerebroTasas(rala=128, rala_activas=8)`). Diseño: la versión densa de la prueba de concepto de 8.5; k activas calibradas en las semillas piloto con la energía contada; la serie de la estabilidad sin la capa, constante por construcción; en los bancos, N = 1 024 por presupuesto de CPU | En W4, 272 semillas nuevas: anticipa +0.014 (IC [0.011, 0.017]) y vive 3 624 pasos menos (ra − 0.9 vm, IC [−1 792, 266]; McNemar 16 contra 87), por la energía de la capa, 3.2 × 10⁻⁴ por paso. Antes de decidir se verificaron el mundo, el código y la cuenta de energía ([6.20](#620-capa-rala-fija-en-el-cerebro-prueba-formal)) | Criterios preinscritos de necesidad 4; regla 8 de [2.5](#25-plan-de-investigación-por-etapas): gana en una prueba válida pero empeora la vida; regla 6: no se borra |
 | 2026-12-21 | Pong: el temblor de la paleta se registra y no se corrige en la medición. Línea futura: un costo energético de moverse como regla del mundo y una inercia motora | Causa: la política del actor es estocástica (softmax con temperatura) y el sensor es un código de lugar de 8 franjas de 5 unidades. Además, el acto es todo o nada con paso fijo. Es un control todo o nada con un sensor cuantizado: dentro de la franja central no hay error que corregir y la paleta oscila. En la semilla 0 del default, los cambios de sentido bajan de 35 cada 100 pasos al inicio a 10 al final, y la fracción de pasos quieta sube de 0.42 a 0.65 | Una sola red: no se agregan piezas para Pong. La medición preinscrita no se toca ([5.4](#54-preinscripción-de-criterios)) |
 | 2026-12-21 | Pong: revisión externa del piloto daf10a5, punto por punto | Dos puntos fueron lecturas erradas, verificadas contra los datos. La paleta del nivel 1 mide 14.4 en el registro y en el video. Que la red esté adaptada al nivel 0 recién en el paso 53 447 se debe a que el mundo empieza a evolucionar en el 50 000. Los demás puntos son válidos y quedaron incorporados en [6.19](#619-pong-banco-de-vida-real): la deuda de energía por condición, con el paso en que habría muerto con la regla de W4; el bloque que dispara cada subida, en el registro y en el rótulo de los videos; la probabilidad de subir por suerte; lo explícito sobre la velocidad por modo local, la entrada y el actor-crítico; y el control sin capa oculta en la lectura | Separar evidencia de interpretación; resultados negativos y desvíos registrados ([2.5](#25-plan-de-investigación-por-etapas)) |
@@ -1155,6 +1201,39 @@ por qué regla. Las filas van de la más reciente a la más antigua. La fecha es
 | 2026-12-21 | Pong: qué recibe cada sistema. Todos reciben la codificación de DishBrain (8 sitios de lugar de la altura relativa a la paleta, con la tasa como distancia horizontal), sin imagen, sin punto de llegada y sin velocidad. La red recibe además la energía; el RL, +1 y −1 | La red no recibe más información que el RL ni que DishBrain. Su objetivo de anticipación es su propia entrada siguiente. Por eso no hace falta una variante con información comparable | Honestidad de la comparación; una sola red: la interfaz es delgada y queda en el mundo |
 | 2026-12-21 | Pong: el protocolo comparable es el de DishBrain ([Kagan et al. 2022](https://doi.org/10.1016/j.neuron.2022.09.001)) con el presupuesto de [Khajehnejad et al. 2024](https://arxiv.org/abs/2405.16946): mismo juego, 20 minutos con unos 70 peloteos, ventanas de 0 a 5 y 6 a 20 minutos, y largo medio, aces y peloteos largos | Son las únicas mediciones publicadas de aprendizaje de Pong en tiempo real que comparan neuronas biológicas y RL profundo con el mismo presupuesto. El azar se calibró con las semillas piloto contra su control in silico (0.80 contra 0.80 a 0.83 golpes por peloteo), así que las cifras absolutas se comparan sin normalizar | Comparación contra controles competitivos y cifras publicadas; preinscripción |
 | 2026-12-21 | Origen de la regla 8 de [2.5](#25-plan-de-investigación-por-etapas), que agrega la línea del sueño | En el sueño, la ganancia estaba en los bancos y el costo en el mundo. Con la regla vieja, una pieza que gana en un banco válido y cuesta en un mundo que no mide lo que aporta no podía entrar nunca al default | Regla 6 de 2.5 y su revisión |
+
+### 5.9 Examen único
+
+Toda corrección futura del cerebro se juzga con un solo comando, que corre la batería completa con un
+presupuesto corto y fijo y la compara con el default vigente en las mismas semillas:
+
+```
+python experiments/examen.py correr '{"nombre": "mi_pieza", "cerebro": {"modos": 0.0, "eta": 0.1}}'
+python experiments/examen.py informe mi_pieza
+```
+
+- **Configuración.** Los argumentos de `CerebroTasas` que cambian respecto del default. El cerebro
+  vacío es el default. Los bancos externos derivan su aprendiz de la salida, los modos y la capa rala,
+  con la tasa del default calibrada para cada banco. Si la configuración cambia otra cosa, se pasa el
+  aprendiz con la clave `externo`; si no se pasa, el banco queda «no aplica».
+- **Mundos.**
+  - Pong: la sesión comparable con DishBrain, la vida de 50 000 pasos y el mundo que evoluciona
+    ([6.19](#619-pong-banco-de-vida-real)).
+  - Breakout, MountainCar con el premio escaso y CartPole
+    ([6.21](#621-batería-de-juegos-breakout-mountaincar-y-cartpole)).
+  - W4, con la vida, la anticipación y el balance del libro de energía, los criterios de la regla 8.
+  - El acierto en línea de los tres bancos externos de una pasada ([9.1](#91-comparación-externa)).
+- **Semillas y caché.** Semillas registradas, de la 7000 a la 7019, separadas de todas las ya usadas
+  (`experiments/examen_criterios.json`). Son 5 por mundo, y 5, 2 y 2 en los bancos externos;
+  `--semillas` amplía. Caché por mundo y semilla en `results/examen/<nombre>/`. El default se corre una
+  sola vez. Un nombre no admite dos configuraciones distintas.
+- **Regla.** La regla simétrica de [5.2](#52-regla-de-comparación), pareada por semilla: cada medida
+  mejora, empata o empeora contra el default. Contra las referencias de RL ya medidas en cada banco,
+  se compara sin parear.
+- **Juicio.** «Empeora» si empeora algún mundo. «Inducida» si mejora uno solo: no entra. «General» si
+  mejora dos o más y no empeora ninguno. «Sin efecto» si todo empata.
+- **Salida.** Tablas JSON y markdown en `results/examen/<nombre>/informe.*`.
+- **Costo.** Unos 75 minutos de CPU por configuración.
 
 ## 6. Resultados por componente
 
@@ -4688,6 +4767,123 @@ geometría exacta, que no está publicada. El RL tiene una sola capa oculta y hi
 elegidos en 10 semillas piloto. La red no paga energía por moverse, y la economía sin muerte es una
 regla distinta de la de W4.
 
+#### 6.19.1 Prueba de maestría
+
+¿Llega la red al comportamiento ideal si no se le limita el tiempo? Criterios en
+`experiments/pong_maestria_criterios.json`, preinscritos antes de correr (efa07bf), script en
+`experiments/exp_pong_maestria.py` y resultados por semilla en `results/pong/maestria/`. La velocidad
+se estudia aparte. Metadato: 2026-12-22.
+
+**Definición operativa del ideal.**
+
+- **Juego fijo, nivel 0:** una racha de al menos 1 000 llegadas seguidas sin errar, unos 85 000
+  pasos sin un error. Referencias: el seguidor y el interceptor no erran nunca.
+- **Mundo que evoluciona:** el nivel 30, el máximo, al que llega el interceptor exacto con la regla
+  del entrenador. Con nivel fijo, el interceptor exacto hace 0.82 de tasa de golpe en el nivel 30.
+
+**Protocolo.** Una vida por semilla, sin reiniciar el cerebro. Primero, juego fijo hasta la racha
+ideal, con un tope de un millón de pasos. Desde ese paso, el mundo evoluciona con la regla de 6.19
+hasta el nivel 30, con un tope total de 2 millones. El default se corre con dos entradas:
+
+- **La de DishBrain**, de 8 sitios, la de la medición: semillas de medición 500 a 509.
+- **Una variante diagnóstica**, fuera de la comparación externa: 32 sitios relativos y la altura
+  absoluta de la paleta en 32 sitios. Semillas 510 a 514.
+
+Se registra a lo largo de la vida la tasa de golpe, la racha, el nivel, la temperatura de la
+política, la entropía del actor y la energía. Cada 200 000 pasos, una copia congelada de la red
+juega 20 000 pasos en el nivel vigente: con la política estocástica y con la acción de máxima
+probabilidad.
+
+**Diagnóstico de la información** (`results/pong/maestria/referencias.json`, semillas piloto). La
+pregunta es si alcanza con lo que ve la red. Se probaron controles que ven exactamente eso: el sitio
+de la pelota ahora y antes, la tasa y, en la variante, el sitio de la paleta.
+
+| Entrada | Seguidor codificado | Interceptor codificado de dos cuadros | Seguidor exacto | Interceptor exacto |
+|---|---|---|---|---|
+| 8 sitios (DishBrain) | nivel 11 | nivel 11 | 22 a 24 | 30 |
+| 32 + 32 sitios | nivel 21 | 27 a 30 | 22 a 24 | 30 |
+
+Con nivel fijo y 8 sitios, el seguidor codificado no erra en el nivel 0 y cae a 0.32 de tasa de
+golpe en el nivel 15. Ahí la paleta (6.6) es más chica que una franja del código (5) más el radio.
+Con 8 sitios, la información alcanza para el ideal del juego fijo. Para el nivel 30, ningún control
+con esa información llegó: lo que manda es el sensor. Con 32 + 32 sitios, un interceptor de dos
+cuadros llega al 27 a 30.
+
+**Resultado** (`results/pong/maestria/resumen.json`):
+
+| Entrada | Semilla | Racha ideal: paso | Racha máxima | Tasa viva al cerrar el tramo fijo | Copia congelada en el nivel 0: estocástica / máxima probabilidad | Temperatura al cerrar el tramo fijo | Nivel final | Paso del nivel final |
+|---|---|---|---|---|---|---|---|---|
+| 8 sitios | 500 | 637 277 | 1 089 | 1.000 | 1.000 / 1.000 | 0.50 | 25 | 1 354 167 |
+| 8 sitios | 501 | 535 352 | 1 039 | 1.000 | 0.914 / 0.947 | 0.50 | 24 | 1 529 538 |
+| 8 sitios | 502 | 312 162 | 1 148 | 1.000 | 1.000 / 1.000 | 0.50 | 26 | 1 050 819 |
+| 8 sitios | 503 | no llega | 387 | 0.914 | 0.959 / 0.781 | 1.00 | 23 | 1 651 589 |
+| 8 sitios | 504 | 529 676 | 1 192 | 1.000 | 1.000 / 1.000 | 0.50 | 26 | 1 917 147 |
+| 8 sitios | 505 | 744 621 | 1 169 | 1.000 | 1.000 / 1.000 | 0.50 | 23 | 1 804 327 |
+| 8 sitios | 506 | 733 849 | 1 181 | 1.000 | 0.995 / 1.000 | 0.94 | 25 | 1 926 913 |
+| 8 sitios | 507 | 425 057 | 1 135 | 1.000 | 1.000 / 0.995 | 0.50 | 28 | 1 901 834 |
+| 8 sitios | 508 | no llega | 354 | 0.946 | 0.991 / 1.000 | 1.16 | 27 | 1 910 710 |
+| 8 sitios | 509 | 140 440 | 1 113 | 1.000 | — | 0.50 | 26 | 983 062 |
+| 32 + 32 sitios | 510 | no llega | 325 | 0.964 | 0.795 / 0.515 | 0.70 | 26 | 1 699 204 |
+| 32 + 32 sitios | 511 | no llega | 504 | 0.993 | 1.000 / 1.000 | 0.50 | 23 | 1 511 906 |
+| 32 + 32 sitios | 512 | 634 388 | 1 111 | 1.000 | 0.987 / 1.000 | 0.50 | 26 | 1 497 515 |
+| 32 + 32 sitios | 513 | no llega | 357 | 0.880 | 0.974 / 0.819 | 1.34 | 26 | 1 996 173 |
+| 32 + 32 sitios | 514 | no llega | 503 | 0.994 | 1.000 / 1.000 | 0.50 | 25 | 1 892 596 |
+
+La tasa viva es la de los últimos 50 000 pasos del tramo fijo. La copia congelada es la del último
+punto de control en el nivel 0 (la semilla 509 cumplió la racha antes del primero).
+
+- **Ideal del juego fijo, con la entrada de DishBrain: lo alcanzan 8 de 10 vidas**, en una mediana
+  de 532 514 pasos (140 440 a 744 621): 1 000 llegadas seguidas sin errar, unos 90 000 pasos sin
+  un error. Con la entrada de 32 + 32 sitios, 1 de 5.
+- **Ideal del mundo que evoluciona: no lo alcanza ninguna vida.** Con 8 sitios, los niveles finales
+  van de 23 a 28 (mediana 25.5): la pelota va a 4.45 a 5.20 por paso y la paleta mide 6. Con 32 +
+  32 sitios, de 23 a 26 (mediana 26). La tasa de golpe en vivo baja con el nivel: con 8 sitios, 0.86
+  en los niveles 0 a 4, 0.70 en los 10 a 14, 0.55 en los 20 a 24 y 0.47 desde el 25.
+- La paleta se mueve 1 por paso para todos. El interceptor exacto llega al nivel 30 con esa misma
+  velocidad: el límite no es lo rápido que se mueve la paleta, sino anticipar dónde va a llegar la
+  pelota.
+
+**Diagnóstico** (las tres causas preinscritas):
+
+- **Información.** Alcanza para el ideal del juego fijo: el seguidor codificado no erra en el nivel
+  0. No alcanza para el nivel 30 con 8 sitios: ningún control con esa información pasa del nivel
+  11, y la red llega a 23 a 28, más alto que esos controles. Con 32 + 32 sitios la información
+  alcanza para un interceptor de dos cuadros (27 a 30), y la red no pasa del 26. En la variante, el
+  límite no es el sensor.
+- **Ruido de la política.** En los niveles altos no es la causa: la copia congelada con la acción
+  de máxima probabilidad juega igual o peor que la estocástica (0.41 a 0.60 contra 0.47 a 0.58). En
+  el juego fijo pesa en las vidas que no llegan a la racha. En ellas la temperatura no bajó: queda
+  en 1.0 a 1.34 contra 0.50 en las que llegan. Esas vidas gastan más spikes: 1 069 y 1 215 por paso
+  en las dos de 8 sitios, contra 625 a 872 en siete de las ocho que llegan. La octava, la 506, gasta
+  1 148, tiene temperatura 0.94 y llega tarde, en el paso 733 849. Con ese gasto entran en deuda. La deuda baja la
+  valencia y la valencia sube la temperatura de `Emocion`: más ruido, más errores y más deuda. En los
+  niveles altos, la deuda llega a −720 y la temperatura a 1.5.
+- **El aprendizaje en sí.** En dos vidas de 32 + 32 sitios, la copia congelada no erra, ni
+  estocástica ni con la acción de máxima probabilidad, y la red viva juega a 0.993. Los errores
+  salen de seguir aprendiendo. La compuerta de necesidad frena la plasticidad de las ocultas, pero el
+  actor-crítico aprende en cada paso: un error de TD mueve la política aunque ya sea perfecta. En los
+  niveles altos con 32 + 32 sitios, la información alcanza y la red no aprende a interceptar con dos
+  cuadros: es una capacidad que la red no tiene, sin memoria de más de un paso.
+
+**Lectura.** Con dificultad fija, la red llega al comportamiento ideal en la mayoría de las vidas
+cuando se le da tiempo: medio millón de pasos de mediana. En un mundo que se acelera, llega lejos
+(niveles 23 a 28 de 30, más que el seguidor exacto) pero no al ideal. Lo que falta no es la velocidad
+de la paleta ni el ruido de la política. Faltan tres cosas: un sensor más fino, que con 8 sitios
+pone el techo; anticipar con más de un cuadro; y dejar de perturbar una política ya aprendida, lo que
+pide sujetar a la necesidad también la plasticidad del actor-crítico.
+
+**Videos de la maestría** (`results/pong/videos/maestria/`):
+
+- [racha_completa_8_s500.mp4](results/pong/videos/maestria/racha_completa_8_s500.mp4): la racha
+  ideal entera de la semilla 500, re-simulada y verificada en el mismo paso (637 277), en 80 s. Tiene
+  el comienzo, la mitad (golpe 500), el final hasta el golpe 1 000 y dos tramos acelerados ×3, con
+  el contador de golpes seguidos.
+- [maestria_8_s500_racha_ideal.mp4](results/pong/videos/maestria/maestria_8_s500_racha_ideal.mp4):
+  los últimos 30 s de esa racha.
+- [maestria_8_s500_nivel25_maximo.mp4](results/pong/videos/maestria/maestria_8_s500_nivel25_maximo.mp4)
+  y [maestria_32_32_s510_nivel26_maximo.mp4](results/pong/videos/maestria/maestria_32_32_s510_nivel26_maximo.mp4):
+  la llegada al nivel máximo de cada vida, con la entrada de DishBrain y con la de 32 + 32 sitios.
+
 ### 6.20 Capa rala fija en el cerebro: prueba formal
 
 **Hipótesis y origen.** Sale de la exploración de cambios de dominio de
@@ -4862,6 +5058,303 @@ En cada banco, la regla eligió la única tasa con el acierto final cerca del me
   es más grande que lo que la mejora devuelve en energía. La calibración ya lo mostraba: con 16
   activas, las de 8.5, la vida cae a 17 181 pasos.
 
+### 6.21 Batería de juegos: Breakout, MountainCar y CartPole
+
+Criterios en `experiments/bateria_criterios.json`, preinscritos antes de medir (1f03cec), con las
+elecciones de calibración hechas en las semillas piloto 100 a 102. Banco en `experiments/exp_bateria.py`,
+mundos en `bioelastic/mundo/breakout.py`, `montana.py` y `carro.py`, agente en `juegos.py`, RL en
+`rl_juegos.py`, tests en `tests/test_bateria.py` y resultados en `results/juegos/`. Es una medición: la
+red no cambió. Metadato: 2026-12-22. La batería de juegos es otra cosa que la batería de comparación de la
+línea de base ([9.2](#92-línea-de-base-batería-de-comparación)).
+
+**Para qué.** Medir cada mejora futura, sobre todo de velocidad de aprendizaje, contra externos y contra
+las versiones pasadas de la propia red, en juegos que ponen a prueba capacidades distintas de Pong
+([6.19](#619-pong-banco-de-vida-real)):
+
+- **Breakout de MinAtar** ([Young y Tian 2019](https://arxiv.org/abs/1903.03176)): el golpe de la
+  paleta ocurre varios pasos antes de que la pelota rompa un ladrillo (asignación de crédito
+  diferida), y la mejor estrategia, abrir un túnel y dejar la pelota entre el techo y los ladrillos,
+  hay que descubrirla.
+- **MountainCar de Gymnasium**, con acciones discretas: el premio es escaso. Al azar, el auto casi
+  nunca llega a la cima en 200 pasos, y para llegar hay que alejarse primero de la meta para tomar
+  impulso. Pone a prueba la exploración.
+- **CartPole de Gymnasium**, como chequeo rápido: equilibrio inestable con microcorrecciones.
+
+**Lo que dice la literatura, en los dos sentidos** (regla 7 de [2.5](#25-plan-de-investigación-por-etapas)):
+
+- En MinAtar, DQN mejora más rápido al principio y el actor-crítico en línea con trazas, AC(λ), lo
+  supera a la larga. Sin repetición de experiencia, DQN queda muy abajo: en Breakout, 4.3 ladrillos
+  por episodio contra 10.1 a los 5 millones de pasos, en la figura 3 de Young y Tian. Los métodos en
+  línea modernos, sin repetición, quedan en 6 a 13 ladrillos a los 5 millones
+  ([Nilaksh et al. 2026](https://arxiv.org/abs/2602.09396), tabla 7; [Elsayed, Vasan y Mahmood 2024](https://arxiv.org/abs/2410.14606)).
+- En MountainCar, DQN tarda al menos 100 episodios en empezar a progresar y falla en algunas corridas
+  ([Gou y Liu 2019](https://arxiv.org/abs/1903.09295)). PPO no aprende con el premio escaso sin
+  moldear la recompensa ([Chevtchenko et al. 2023](https://arxiv.org/abs/2307.02947)), que con una
+  red de spikes y TD llega al nivel de un actor-crítico tabular. Con inferencia activa, el agente llega
+  en el primer episodio de la versión continua, pero con un modelo del mundo y planificación por
+  entropía cruzada ([Tschantz et al. 2020](https://arxiv.org/abs/2002.12636)). En la «cápsula» de
+  [Daniel Noel et al. 2021](https://arxiv.org/abs/2106.02390), el término de información solo alcanza y
+  el de la recompensa solo casi nunca llega. La solución clásica sin modelo es la codificación gruesa
+  ([Sutton 1996](http://incompleteideas.net/papers/sutton-96.pdf))
+  con valores iniciales optimistas: lo no visitado vale más que lo visitado, y eso dirige la
+  exploración.
+- Codificación biológica de un estado continuo: células de lugar ([O'Keefe y Dostrovsky 1971](https://doi.org/10.1016/0006-8993(71)90358-1)),
+  campos receptivos gaussianos y códigos de población ([Pouget, Dayan y Zemel 2000](https://doi.org/10.1038/35039062);
+  [Bohte, Kok y La Poutré 2002](https://doi.org/10.1016/S0925-2312(01)00658-0)). Con células de lugar y TD, el actor-crítico resuelve el laberinto
+  acuático ([Foster, Morris y Dayan 2000](https://doi.org/10.1002/(SICI)1098-1063(2000)10:1%3C1::AID-HIPO1%3E3.0.CO;2-1);
+  [Frémaux, Sprekeler y Gerstner 2013](https://doi.org/10.1371/journal.pcbi.1003024)).
+- Analogías de control y de señales. La codificación gruesa es el CMAC de Albus (1975), un modelo del
+  cerebelo. La referencia de MountainCar es el control por energía: empujar en el sentido de la
+  velocidad suma energía mecánica, como el balanceo de un péndulo ([Åström y Furuta 2000](https://doi.org/10.1016/S0005-1098(99)00140-5)).
+  La de CartPole es un control proporcional y derivativo.
+
+**Diseño.** Cada juego es un mundo con la economía de energía de Pong y W4. La energía la escribe solo
+el mundo: el paso, los spikes y las sinapsis cambiadas cuestan, y el premio del juego da energía. La
+reserva se llena en 0.7. No hay muerte: la energía puede quedar en deuda. Los episodios se suceden en
+una misma vida, sin reiniciar el cerebro, que no recibe la señal de fin de episodio: solo la energía.
+
+| Juego | Premio y costo en energía | Vida | Semillas de medición | Umbral |
+|---|---|---|---|---|
+| Breakout | +0.05 por ladrillo; −0.1 al perder la pelota | 200 000 pasos | 0 a 29 | 3 ladrillos por episodio |
+| MountainCar | +0.3 al llegar a la cima; cada paso cuesta | 100 000 pasos | 0 a 19 | −160 |
+| CartPole | +0.002 por paso en pie; −0.1 al caer | 50 000 pasos | 0 a 9 | 110 pasos |
+
+El umbral de cada juego es el punto de equilibrio de la energía de la red: con ese rendimiento, la vida
+se sostiene. En Breakout, con unos 12 pasos por ladrillo y 0.0014 de gasto por paso, el episodio paga
+lo que cuesta con unos 3 ladrillos.
+
+**Qué información recibe cada sistema.** La red recibe vectores, no píxeles, y sus acciones son
+discretas:
+
+- **Breakout:** la grilla de MinAtar decodificada en las posiciones de sus objetos y pasada a
+  códigos de lugar. La columna de la pelota relativa a la paleta, en 19 sitios, lleva la cercanía
+  vertical como código de tasa, como en DishBrain y en Pong. Recibe además la fila y la columna de la
+  pelota, la columna de la paleta, el desplazamiento de la pelota en el último paso (pelota menos
+  rastro), los ladrillos por columna y la copia eferente. Anticipa la dirección diagonal de la pelota.
+  Las acciones son pegajosas con probabilidad 0.1, como en MinAtar, y se usa el conjunto mínimo de 3
+  acciones.
+- **MountainCar:** un código de población de 9 × 9 células de lugar gaussianas en el plano de fase y
+  la copia eferente. Anticipa el cuadrante del plano de fase.
+- **CartPole:** 11 campos gaussianos por variable del estado. Anticipa el cuadrante del péndulo.
+
+El DQN y el AC(λ) chicos reciben el mismo vector, con la recompensa publicada del juego y el fin del
+episodio como estado terminal, y aprenden con retropropagación. Siguen los ejemplos `dqn.py` y
+`AC_lambda.py` de MinAtar, con una capa densa de 128 en lugar de la convolución. Los hiperparámetros
+salen de las semillas piloto, con un punto más allá del borde de cada grilla antes de elegir. Las
+cifras publicadas de Breakout usan la grilla completa, que trae la posición exacta de cada ladrillo,
+con una red convolucional y 6 acciones.
+
+**Comparaciones.** Con la regla simétrica de Pong, pareada por semilla, con IC 95 % y McNemar, y con
+la regla de prioridad. (1) Mejor aprendizaje: el retorno medio de los últimos 100 episodios de la vida,
+la métrica de MinAtar, con «llega al umbral» como resultado binario. (2) Más rápido: los pasos hasta
+el umbral. (3) Menos energía: spikes por paso, solo entre versiones de la red. Se compara el default
+contra las dos versiones pasadas (salida H3c sin modos y log-odds sin modos), contra el DQN y el AC(λ)
+con el mismo presupuesto de pasos y contra el azar.
+
+**Breakout: resultados** (`results/juegos/breakout/medicion/resumen.json`, 30 semillas). Ladrillos
+por episodio, media de los últimos 100 episodios de la vida, con IC 95 %:
+
+| Sistema | A los 100 000 pasos | A los 200 000 pasos | Vidas que llegan a 3 | Pasos hasta 3 | Spikes por paso |
+|---|---|---|---|---|---|
+| Red actual (default) | 3.98 | 4.68 [3.23, 6.12] | 16 de 30 | 130 449 | 902 |
+| Salida H3c sin modos | 3.32 | 3.98 [2.91, 5.05] | 16 de 30 | 139 651 | 979 |
+| Log-odds sin modos | 3.86 | 4.39 [3.25, 5.52] | 20 de 30 | 131 257 | 972 |
+| DQN chico | 5.27 | 5.41 [5.25, 5.56] | 30 de 30 | 20 155 | — |
+| AC(λ) chico | 11.43 | 16.09 [14.89, 17.29] | 30 de 30 | 29 313 | — |
+| Azar | 0.38 | 0.39 [0.37, 0.42] | 0 de 30 | — | — |
+| Seguidor (sin aprendizaje) | — | 8.34 | — | — | — |
+| Interceptor (sin aprendizaje) | — | 7.13 | — | — | — |
+
+Los pasos hasta el umbral cuentan 200 000 cuando la vida no llega.
+
+Veredictos con la regla de prioridad, preinscritos:
+
+| Comparación | Veredicto | Nivel que decide | Diferencia (IC 95 %) | McNemar |
+|---|---|---|---|---|
+| Default contra H3c sin modos | gana | 3, energía | −77 spikes por paso [−123, −31]; empatan el retorno (+0.70 [−1.19, 2.58]) y la rapidez | 6 contra 6 |
+| Default contra log-odds sin modos | gana | 3, energía | −70 spikes por paso [−117, −22]; empatan el retorno (+0.29 [−1.40, 1.99]) y la rapidez | 3 contra 7 |
+| Default contra DQN | pierde | 2, rapidez | −110 294 pasos hasta el umbral [−137 892, −82 696]; empatan el retorno (−0.73 [−2.16, 0.70]) | 0 contra 14 |
+| Default contra AC(λ) | pierde | 1, aprendizaje | −11.41 ladrillos [−13.15, −9.68] | 0 contra 14 |
+| Default contra azar | gana | 1, aprendizaje | +4.28 ladrillos [2.84, 5.72] | 16 contra 0 |
+
+Frente a lo publicado (Young y Tian 2019, figura 3, con la grilla completa y una red convolucional),
+el default queda **a la par** del DQN (4.4 y 6.0 a los 100 000 y 200 000 pasos) y del AC(0.8) (3.6 y
+5.1). El IC del default contiene las cuatro cifras. El DQN chico de este banco, con la misma entrada
+vectorial, da 5.3 y 5.4, cerca del publicado. El AC(λ) chico da 11.4 y 16.1, tres veces el AC(0.8)
+publicado a los 200 000 pasos y por encima de su cifra final a los 5 millones (17.7) al cabo de 200 000:
+la entrada vectorial, con la columna de la pelota relativa a la paleta, le simplifica la tarea.
+
+**Lectura.**
+
+- El default aprende Breakout y se sostiene en la mitad de las vidas: 16 de 30 llegan al punto de
+  equilibrio de la energía.
+- El retorno es bimodal en las tres versiones de la red. Hay un grupo que aprende a seguir la pelota:
+  8 vidas del default terminan entre 9.6 y 12.8 ladrillos, contra 5 de H3c y 7 de log-odds. El resto
+  queda entre 1.2 y 3.5. Seis vidas del default quedan entre 1.2 y 1.4; en H3c ninguna baja de 2.1, y
+  en log-odds solo una, en 1.3.
+- El default no aprende mejor ni más rápido que las versiones pasadas, y gasta 7 a 8 % menos spikes.
+- Contra el RL con la misma entrada: en las 8 vidas que aprenden, el default llega a 5.1 ladrillos a
+  los 50 000 pasos, 9.4 a los 100 000 y 10.8 a los 200 000. El AC(λ) llega a 8.4, 11.4 y 16.1, y lo
+  hace en las 30 vidas.
+- La deuda de energía es grande: la energía final media del default es −268. El cerebro vive casi
+  toda la vida con la compuerta abierta por hambre.
+
+**MountainCar: resultados** (`results/juegos/montana/medicion/resumen.json`, 20 semillas, premio
+escaso). Retorno medio de los últimos 100 episodios, con −200 si nunca llega:
+
+| Sistema | Retorno final (IC 95 %) | Vidas que llegan a −160 | Vidas con alguna llegada | Llegadas por episodio | En los últimos 10 000 pasos |
+|---|---|---|---|---|---|
+| Red actual (default) | −199.9 [−200.1, −199.8] | 0 de 20 | 1 de 20 (5 llegadas) | 0.001 | 0.00 |
+| Salida H3c sin modos | −181.9 [−196.4, −167.5] | 5 de 20 | 8 de 20 | 0.102 | 0.27 |
+| Log-odds sin modos | −190.2 [−199.0, −181.4] | 2 de 20 | 9 de 20 | 0.054 | 0.20 |
+| DQN chico | −142.3 [−146.5, −138.1] | 19 de 20 | 20 de 20 | 0.703 | 0.95 |
+| AC(λ) chico | −200.0 | 0 de 20 | 4 de 20 (1 llegada cada una) | 0.000 | 0.00 |
+| Azar | −200.0 | 0 de 20 | 0 de 20 | 0 | 0 |
+| Control por energía (bombeo) | −129.0 | 20 de 20 | 20 de 20 | 1 | 1 |
+
+Veredictos: el default **pierde** contra la salida H3c sin modos (−18.0 de retorno, IC [−32.5, −3.5];
+0 contra 5 en McNemar) y contra log-odds sin modos (−9.8, IC [−18.6, −1.0]; 0 contra 2), en el nivel 1.
+**Pierde** contra DQN (−57.7, IC [−61.8, −53.5]; 0 contra 19). **Empata** con el AC(λ) y con el azar:
+ninguno llega al umbral ni lo cruza más rápido. El DQN llega a la cima por primera vez en el episodio 94
+de media (IC [77, 111]), como en la literatura, donde tarda al menos 100 episodios en empezar.
+
+**Lectura.** Con el premio escaso, el default no explora: en 20 vidas de 500 episodios llega a la cima
+en una sola, 5 veces. Las dos versiones pasadas sí empiezan a encontrar la cima en la segunda mitad de
+la vida, en 8 y 9 de 20 vidas, y su curva de llegadas sigue subiendo al final (0.27 y 0.20 por
+episodio en los últimos 10 000 pasos). Es la primera prueba en que el default queda debajo de sus
+versiones pasadas en aprendizaje. La causa no está aislada: lo que separa al default de las versiones
+pasadas es la velocidad por modo y la tasa 0.3. El AC(λ), en política y sin repetición, tampoco
+explora. El DQN explora con épsilon y repite la experiencia de las pocas llegadas. La compuerta g3
+abre o cierra la plasticidad, pero no mueve la acción: no hay en el cerebro una exploración dirigida
+por la necesidad de información.
+
+**CartPole: resultados** (`results/juegos/carro/medicion/resumen.json`, 10 semillas, chequeo rápido).
+Pasos en pie por episodio, media de los últimos 100 episodios a los 50 000 pasos:
+
+| Sistema | Final (IC 95 %) | Pasos hasta 110 | Episodios que llegan a 500 | Spikes por paso |
+|---|---|---|---|---|
+| Red actual (default) | 415.5 [386.8, 444.1] | 15 354 | 26 % | 740 |
+| Salida H3c sin modos | 386.1 [329.9, 442.2] | 13 343 | 22 % | 783 |
+| Log-odds sin modos | 380.0 [335.5, 424.5] | 14 881 | 19 % | 793 |
+| DQN chico | 158.1 [126.4, 189.8] | 16 240 | 1 % | — |
+| AC(λ) chico | 272.8 [250.9, 294.7] | 13 062 | 8 % | — |
+| Azar | 22.3 | — | 0 % | — |
+| Control PD | 500 | — | 100 % | — |
+
+Veredictos: el default **gana** a DQN (+257.4 pasos, IC [225.8, 288.9]), al AC(λ) (+142.7, IC [104.4,
+180.9]) y al azar. Contra la salida H3c sin modos, el final empata (+29.4, IC [−34.9, 93.7]) y
+**pierde** en rapidez (−2 011 pasos hasta el umbral, IC [−3 350, −672]). Con log-odds sin modos,
+**empata** en los tres niveles. En el control fino, a esta escala de pasos, la red aprende más que el
+RL con la misma entrada; ninguna vida del default llega todavía al «resuelto» de CartPole-v1 (475).
+
+**Diagnóstico con moldeado en MountainCar** (descriptivo, fuera de la medición). Separa la exploración
+del control: el mismo mundo paga además el acercamiento a la meta, con moldeado basado en potencial
+([Ng, Harada y Russell 1999](https://mlanthology.org/icml/1999/ng1999icml-policy/)).
+El potencial es la energía mecánica del auto, normalizada entre el fondo del valle en reposo (0) y la
+meta en reposo (1). El pago es k = 0.3 por unidad, el mismo que llegar. Se paga el empujón en el
+sentido de la velocidad, que es el balanceo de ida y vuelta, y un ciclo no deja ganancia: la trampa de
+la bicicleta que daba vueltas cobrando el premio de acercarse
+(Randløv y Alstrøm 1998, ICML).
+Corre al final de la cola, en las semillas piloto 100 a 104, con las tres versiones de la red y sin
+RL. Resultado: pendiente.
+
+**Videos** (480 px, 30 cuadros por segundo; Breakout a 10 pasos por segundo, MountainCar y CartPole a
+30). Cada rótulo lleva la red, la versión del código, la configuración, la semilla y su tipo, el paso
+de vida, la energía, el episodio, las métricas del juego en la ventana y la autoría. Semilla de
+medición 0:
+
+- Breakout, la red actual: [inicio](results/juegos/breakout/videos/breakout_default_s0_v0.mp4),
+  [un cuarto](results/juegos/breakout/videos/breakout_default_s0_v1.mp4),
+  [mitad](results/juegos/breakout/videos/breakout_default_s0_v2.mp4) y
+  [final](results/juegos/breakout/videos/breakout_default_s0_v3.mp4) de la vida, 30 s cada uno; y
+  [evolucion](results/juegos/breakout/videos/breakout_default_s0_evolucion.mp4), 10 s de cada momento.
+- [Breakout, comparación](results/juegos/breakout/videos/breakout_comparacion_s0.mp4): la red actual,
+  la salida H3c sin modos y el AC(λ), lado a lado, en los mismos pasos.
+- MountainCar, la red actual: [inicio](results/juegos/montana/videos/montana_default_s0_v0.mp4),
+  [un cuarto](results/juegos/montana/videos/montana_default_s0_v1.mp4),
+  [mitad](results/juegos/montana/videos/montana_default_s0_v2.mp4),
+  [final](results/juegos/montana/videos/montana_default_s0_v3.mp4) y
+  [evolucion](results/juegos/montana/videos/montana_default_s0_evolucion.mp4), con el plano de fase
+  del episodio abajo.
+- [MountainCar, comparación](results/juegos/montana/videos/montana_comparacion_s0.mp4): la red actual,
+  la salida H3c sin modos y el DQN.
+- CartPole, la red actual: [inicio](results/juegos/carro/videos/carro_default_s0_v0.mp4),
+  [un cuarto](results/juegos/carro/videos/carro_default_s0_v1.mp4),
+  [mitad](results/juegos/carro/videos/carro_default_s0_v2.mp4),
+  [final](results/juegos/carro/videos/carro_default_s0_v3.mp4) y
+  [evolucion](results/juegos/carro/videos/carro_default_s0_evolucion.mp4).
+- [CartPole, comparación](results/juegos/carro/videos/carro_comparacion_s0.mp4): la red actual, la
+  salida H3c sin modos y el DQN.
+
+Los registros de los que salen los videos quedan en `results/juegos/<juego>/videos/registros/`, y
+`experiments/juegos_video.py`, que generaliza `pong_video.py`, los dibuja sin repetir la simulación.
+
+**Desvíos.** La máquina se reinició durante la medición de Breakout (semilla 23). La cola se retomó
+desde la caché por semilla, sin cambios de código ni de protocolo.
+
+**Limitaciones.** Las cifras publicadas de Breakout se leyeron de un gráfico, con un error del orden
+de 0.3 ladrillos, y usan otra información (la grilla completa), otro modelo (convolucional) y 6
+acciones. El RL tiene una capa oculta de 128 y hiperparámetros elegidos en 3 semillas piloto. La red
+no paga energía por moverse. Sin muerte, la economía es una regla distinta de la de W4. MountainCar
+y CartPole tienen 20 y 10 semillas, menos que Breakout.
+
+### 6.22 Breakout: prueba de maestría
+
+Criterios en `experiments/bateria_criterios.json`, clave `maestria`, preinscritos con la batería
+(1f03cec). Banco en `experiments/exp_maestria.py` y resultados en `results/juegos/breakout/maestria/`.
+Metadato: 2026-12-22.
+
+**Pregunta.** ¿Llega la red al comportamiento ideal si se le da todo el tiempo que necesite? La
+velocidad se estudia aparte. Vidas de hasta 3 millones de pasos, o hasta cumplir el ideal, en 10
+semillas de medición nuevas, de la 30 a la 39.
+
+**El ideal, definido antes de correr.** Se juzga en ventanas de 50 000 pasos:
+
+- **M1, no perder la pelota.** Con acciones pegajosas 0.1, ningún control llega a cero pérdidas:
+  cuando la acción se repite en el último paso, la paleta no llega. El umbral es el peor de un control
+  programado con la misma información de un paso que la red, 6.4 pérdidas por cada 10 000 pasos. Ese
+  control simula el juego con los ladrillos por columna y la dirección de la pelota inferida de la
+  pelota y el rastro. Aparte se informa el M1 absoluto, 1.3, el peor del control que usa el estado
+  interno exacto del juego.
+- **M2, romper el muro entero.** Al menos un muro limpiado en la ventana. En MinAtar, el muro se
+  repone cuando la pelota llega a la fila de la paleta con el muro vacío (`breakout.py`, rama
+  `new_y == 9`).
+- **M3, eficiencia.** Al menos 0.98 ladrillos por golpe de paleta, el menor de ese control. Atrapar la
+  pelota sin estrategia da casi 1 ladrillo por golpe; el túnel, que deja la pelota rebotando entre el
+  techo y los ladrillos, da más.
+- **Maestría:** M1, M2 y M3 en una misma ventana. La vida termina al cumplirla.
+
+**Referencias**, medidas en las semillas piloto 100 a 109 (`referencias_controles.json`):
+
+| Control | Pérdidas por 10 000 pasos | Ladrillos por golpe | Ladrillos por paso | Muros por 10 000 pasos |
+|---|---|---|---|---|
+| Con el estado exacto del juego | 0.9 (0.6 a 1.3) | 0.994 | 0.083 | 27.2 |
+| Con la información de la red y la dirección anterior | 1.04 (0.7 a 1.6) | 0.993 | 0.082 | 27.1 |
+| Con la información de un paso, como la red | 5.04 (4.1 a 6.4) | 0.990 | 0.082 | 25.9 |
+| Seguidor de la columna de la pelota | 100.8 | 1.000 | 0.085 | 4.4 |
+
+La entrada de la red alcanza para casi no perder la pelota si se recuerda la dirección del paso
+anterior. Con un solo paso, la dirección queda ambigua tras algunos rebotes en un ladrillo; el control
+la acierta el 98.7 % de los pasos y pierde 5 veces más. La red no tiene recurrencia: su ideal
+alcanzable con esta entrada es el del control de un paso. El DQN publicado rompe 10.1 ladrillos por
+episodio a los 5 millones de pasos: pierde la pelota cada unos 10 ladrillos.
+
+**Registro y diagnóstico.** Por bloque de 10 000 pasos se guardan las pérdidas, los ladrillos, los
+golpes de paleta, los ladrillos rotos desde arriba (la firma del túnel), los muros limpiados, la
+temperatura y la entropía de la política, la energía y los spikes. Cada 250 000 pasos se evalúa una
+copia congelada de la red, sin plasticidad y con temperatura 0.05, durante 10 000 pasos en otra
+semilla del mundo. Si una vida no cumple al tope, se separan tres causas: el ruido de la política (la
+copia casi determinista cumple M1 o pierde menos de la mitad), la información de entrada (resuelta
+arriba con los controles) y la asignación de crédito diferida, que queda como causa si las otras dos
+no explican la falla. El AC(λ) con la misma entrada, semillas 30 a 34, es la referencia de que la
+tarea se puede aprender con esa entrada por retropropagación.
+
+**Estado: en curso.** La prueba corre después de la medición preinscrita, con un proceso; cada vida
+del default toma alrededor de una hora por cada millón de pasos. El control con la información de un
+paso cumple el ideal en las 10 semillas, entre 50 000 y 100 000 pasos. Las vidas de la red que
+empezaron después de fusionar main usan ese código. Su dinámica es idéntica a la de 1f03cec: una vida
+de 3 000 pasos de Breakout y de MountainCar da el mismo resultado, bit a bit, con los dos códigos.
+
 ## 7. Registro de resultados negativos
 
 Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de la medición; las
@@ -4869,6 +5362,11 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 
 | Fecha | Componente | Qué se probó | Qué pasó | Causa |
 |---|---|---|---|---|
+| 2026-12-22 | Pong, maestría | Ideal del mundo que evoluciona, nivel 30, en vidas de hasta 2 millones de pasos, 10 semillas con la entrada de DishBrain y 5 con 32 + 32 sitios ([6.19.1](#6191-prueba-de-maestría)) | Ninguna vida llega: niveles 23 a 28 con 8 sitios y 23 a 26 con 32 + 32. La racha ideal del juego fijo la cumplen 8 de 10 con 8 sitios y 1 de 5 con 32 + 32 | Con 8 sitios, el sensor: ningún control con esa información pasa del nivel 11. Con 32 + 32, la red no aprende a interceptar con dos cuadros. En el juego fijo, la deuda de energía sube la temperatura de la política, y el actor-crítico, que aprende en cada paso sin compuerta, perturba una política ya perfecta |
+| 2026-12-22 | Batería de juegos, MountainCar | El default con el premio escaso, contra las dos versiones pasadas, DQN, AC(λ) y el azar, 20 semillas, 100 000 pasos ([6.21](#621-batería-de-juegos-breakout-mountaincar-y-cartpole)) | Pierde contra la salida H3c sin modos (−18.0 de retorno, IC [−32.5, −3.5]) y contra log-odds sin modos (−9.8, IC [−18.6, −1.0]), que llegan a la cima alguna vez en 8 y 9 de 20 vidas; el default, en 1. Pierde contra DQN (−57.7). Empata con el AC(λ) y con el azar | No hay exploración dirigida en el cerebro: la compuerta g3 abre o cierra la plasticidad, no mueve la acción. Por qué el default explora menos que sus versiones pasadas no está aislado; lo que los separa es la velocidad por modo y la tasa 0.3 |
+| 2026-12-22 | Batería de juegos, Breakout | El default contra las dos versiones pasadas, DQN y AC(λ) con la misma entrada, 30 semillas, 200 000 pasos ([6.21](#621-batería-de-juegos-breakout-mountaincar-y-cartpole)) | No aprende mejor ni más rápido que las versiones pasadas: solo gasta menos (−77 y −70 spikes por paso). Pierde contra DQN en rapidez (−110 294 pasos hasta 3 ladrillos por episodio) y contra AC(λ) en el retorno final (−11.4 ladrillos). 22 de 30 vidas no aprenden a seguir la pelota y quedan entre 1.2 y 3.5 | No aislada. El retorno es bimodal en las tres versiones de la red. La prueba de maestría ([6.22](#622-breakout-prueba-de-maestría)) separa el ruido de la política, la información de entrada y el crédito diferido |
+| 2026-12-22 | Batería de juegos, CartPole | El default contra la salida H3c sin modos, 10 semillas, 50 000 pasos | Pierde en rapidez: llega al umbral 2 011 pasos más tarde (IC [−3 350, −672]); el final empata (+29.4, IC [−34.9, 93.7]) | No aislada |
+| 2026-12-22 | Batería de juegos, medición | Desvío de la medición preinscrita | La máquina se reinició durante la semilla 23 de Breakout. La cola se retomó desde la caché por semilla, sin cambios de código ni de protocolo | Reinicio de la máquina |
 | 2026-12-22 | Pong | Sesión comparable con DishBrain (10 000 pasos), el default contra DQN, A2C y PPO con la misma entrada y el mismo presupuesto, 100 semillas ([6.19](#619-pong-banco-de-vida-real)) | Pierde con los tres en el largo medio de los minutos 6 a 20: −5.70 contra DQN (IC [−6.47, −4.93]), −1.44 contra A2C y −1.67 contra PPO. Tarda 18 900 pasos hasta el criterio contra 9 450 del DQN | El RL hace una o más actualizaciones por paso con retropropagación y Adam, y el DQN repite la experiencia; la red aprende con reglas locales y un actor-crítico lineal con tasas chicas. Es la brecha de velocidad inicial |
 | 2026-12-22 | Pong | La economía de Pong con la regla de muerte de W2 y W4, leída sobre las mismas vidas (descriptivo) | Todas las vidas de la red habrían muerto antes de aprender, a los 441 pasos de mediana; el azar, a los 1 133 | La red paga unos 840 spikes por paso además del basal, juega al azar al principio y tarda unos 19 000 pasos en aprender. Sin crianza, Pong no deja vivir al aprendiz |
 | 2026-12-22 | Pong | Mundo que evoluciona en la misma vida, el default contra la salida H3c sin modos y log-odds sin modos, 30 semillas | No gana en nivel (−0.6, IC [−1.4, 0.2], y +0.9, IC [−0.05, 1.85]) ni en pasos por nivel; gana solo por energía (154 y 171 spikes menos por paso) | El techo del tramo lo pone el código de 8 sitios: los controles que ven lo mismo que la red llegan al nivel 11, y todas las versiones de la red quedan entre 13 y 15 |
@@ -5069,6 +5567,10 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
   en este orden, el olvido, la velocidad en una pasada y, en el dividido por clases, la falta de
   repaso. Con la salida en log-odds, la velocidad en una pasada se acerca a SGD (6.4 puntos en el
   permutado de A-GEM, antes 25.5) y el olvido crece.
+- **Batería de juegos** ([6.21](#621-batería-de-juegos-breakout-mountaincar-y-cartpole)): Breakout,
+  MountainCar y CartPole medidos. En curso, la prueba de maestría de Breakout
+  ([6.22](#622-breakout-prueba-de-maestría)), con vidas de hasta 3 millones de pasos, y el
+  diagnóstico con moldeado en MountainCar.
 - **En pausa:**
   - Mundo digital, fase 4b (`agent/mundo`): evolución de genomas, en la época 123 de
     `f4b_tasa0_s1`; la semilla 0 está completa. Se retoma con `experiments/lanzar_fase4b.sh`
@@ -5784,6 +6286,18 @@ PPO implementados acá con la misma entrada, 7.04, 2.78 y 3.01. Escala: en Atari
 el banco de 100 000 actos (unas 2 horas de juego) va de −21 del azar a 15 de una persona y 13 a 19
 de los mejores modelos del mundo ([Hafner et al. 2023](https://arxiv.org/abs/2301.04104), tabla 9).
 
+**Juegos: MinAtar y Gymnasium** ([6.21](#621-batería-de-juegos-breakout-mountaincar-y-cartpole)).
+Breakout de MinAtar, ladrillos por episodio (media móvil de 100 episodios) a los 100 000 y 200 000
+pasos. El default saca 3.98 y 4.68 (IC [3.23, 6.12]), a la par de lo publicado con la grilla completa
+y una red convolucional ([Young y Tian 2019](https://arxiv.org/abs/1903.03176), figura 3, leída del
+gráfico): DQN 4.4 y 6.0, AC(0.8) 3.6 y 5.1. Los publicados llegan a 10.1 y 17.7 a los 5 millones de
+pasos, y los métodos en línea sin repetición, a 6 a 13 ([Nilaksh et al. 2026](https://arxiv.org/abs/2602.09396),
+tabla 7). Con la entrada vectorial de la red, el DQN chico de este banco da 5.3 y 5.4, y el AC(λ)
+chico, 11.4 y 16.1. En MountainCar, con el premio escaso de MountainCar-v0, no hay cifra comparable
+con este protocolo. El DQN chico llega a la cima por primera vez en el episodio 94 de media, como en
+la literatura, que lo ubica en 100 episodios o más ([Gou y Liu 2019](https://arxiv.org/abs/1903.09295)).
+El default llega en 1 de 20 vidas.
+
 **Estado del arte relevado.** Métodos de aprendizaje con reglas locales o bioinspiradas y lo que
 publican. Las cifras están verificadas en la fuente original; «una pasada» marca si el trabajo
 mide aprendizaje continuo con cada imagen vista una vez.
@@ -6014,6 +6528,7 @@ experiments/lanzar_fase4.sh 0 1 100 f4r                     # mundo, fase 4 redu
 | `agent/sueno5` | etapa 5, sexta prueba: sueño con repaso generativo ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)) | fusionada; gana en los tres bancos y queda como candidato fuera del default para el mundo W4 |
 | `agent/sueno6` | etapa 5, octava prueba: sueño con salida en log-odds y sueño en W4 ([6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba)) | fusionada; el criterio de los bancos no se cumple y W4 no pasa su control de validez; el sueño sigue como candidato |
 | `agent/rala` | prueba formal de la capa rala fija en el cerebro ([6.20](#620-capa-rala-fija-en-el-cerebro-prueba-formal)) | fusionada; en W4 anticipa más y vive menos por la energía de la capa; no pasa al default y queda como candidata |
+| `agent/bateria` | batería de juegos ([6.21](#621-batería-de-juegos-breakout-mountaincar-y-cartpole)): Breakout de MinAtar, MountainCar y CartPole, y la prueba de maestría de Breakout ([6.22](#622-breakout-prueba-de-maestría)) | fusionada; Breakout, MountainCar y CartPole medidos; maestría en curso |
 | `agent/readme` | reescritura del README | fusionada |
 | `agent/sueno` | sueño sobre CD, chainF, cambio de etiqueta y regla oculta | fusionada; el sueño se borró de `Cortex` |
 | `agent/lenguaje` | banco de C, C++ y Rust | fusionada; ganó Rust por el puntaje fijado |
@@ -6203,3 +6718,15 @@ Referencias de la comparación externa ([9.1](#91-comparación-externa)):
 - BTSP: Wu y Maass 2025 — https://doi.org/10.1038/s41467-024-55563-6
 - Circuito de la mosca: Shen, Dasgupta y Navlakha 2023 — https://arxiv.org/abs/2107.07617
 - Redes de compuerta dendrítica: Sezener et al. 2021 — https://www.biorxiv.org/content/10.1101/2021.03.10.434756
+
+Referencias de la batería de juegos ([6.21](#621-batería-de-juegos-breakout-mountaincar-y-cartpole)):
+
+- MinAtar: Young y Tian 2019 — https://arxiv.org/abs/1903.03176 · https://github.com/kenjyoung/MinAtar
+- Aprendizaje por refuerzo en línea sin repetición: Elsayed, Vasan y Mahmood 2024 — https://arxiv.org/abs/2410.14606 · Nilaksh et al. 2026 — https://arxiv.org/abs/2602.09396
+- MountainCar con DQN: Gou y Liu 2019 — https://arxiv.org/abs/1903.09295 · red de spikes con TD en control clásico: Chevtchenko et al. 2023 — https://arxiv.org/abs/2307.02947
+- Inferencia activa en MountainCar: Tschantz, Millidge, Seth y Buckley 2020 — https://arxiv.org/abs/2002.12636 · Daniel Noel et al. 2021 — https://arxiv.org/abs/2106.02390
+- Codificación gruesa en control: Sutton 1996 — http://incompleteideas.net/papers/sutton-96.pdf
+- Moldeado basado en potencial: Ng, Harada y Russell 1999 — https://mlanthology.org/icml/1999/ng1999icml-policy/
+- Células de lugar: O'Keefe y Dostrovsky 1971 — https://doi.org/10.1016/0006-8993(71)90358-1 · códigos de población: Pouget, Dayan y Zemel 2000 — https://doi.org/10.1038/35039062 · campos receptivos gaussianos: Bohte, Kok y La Poutré 2002 — https://doi.org/10.1016/S0925-2312(01)00658-0
+- Actor-crítico con células de lugar: Foster, Morris y Dayan 2000 — https://doi.org/10.1002/(SICI)1098-1063(2000)10:1%3C1::AID-HIPO1%3E3.0.CO;2-1 · Frémaux, Sprekeler y Gerstner 2013 — https://doi.org/10.1371/journal.pcbi.1003024
+- Control por energía: Åström y Furuta 2000 — https://doi.org/10.1016/S0005-1098(99)00140-5

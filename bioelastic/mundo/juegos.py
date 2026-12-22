@@ -45,7 +45,7 @@ class AgenteCerebro:
                                 sentidos=np.arange(n), **dict(VERSIONES[version]))
         self.homeo = Homeostasis(g)
         self.emo = Emocion(g)
-        # repaso despierto (README 6.21): la memoria reciente la guarda el mundo, no el cerebro
+        # repaso despierto (README 6.23): la memoria reciente la guarda el mundo, no el cerebro
         self.memoria = MemoriaReciente.para(self.red)
         self.accion = -1
         self.V_prev = None

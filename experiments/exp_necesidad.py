@@ -89,7 +89,7 @@ CONDICIONES = {"a": ("completa", "deficit"), "b": ("completa", "siempre"), "c": 
                "ra": ("completa", "alostatica_informacion",
                       {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_rala", "modos": "eps_modos",
                        "rala": "rala_n", "rala_activas": "rala_k"}),
-               # velocidad de aprendizaje (README 6.21): el default vigente (vm) con el repaso despierto
+               # velocidad de aprendizaje (README 6.23): el default vigente (vm) con el repaso despierto
                # (H1, «rd»), con el tercer factor en las ocultas (H2, «tf») y con los dos («rdtf»), con los
                # parámetros fijados en la calibración («rd_k<kappa>_L<largo>» y «tf_<eta>» en la calibración)
                "rd": ("completa", "alostatica_informacion",
