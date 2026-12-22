@@ -240,8 +240,11 @@ def correr(mundo: str, conds: list[str], semillas: list[int], d: str, pasos: int
                 res = vida_pong(mundo, cond, s, P, cm["pasos_fija"], cm.get("pasos_sesion", 10000),
                                 cm.get("sonda_pasos", 5000), gr)
             if "grabacion" in res:
-                g = {"mundo": mundo, "version": cond, "semilla": s, "pasos": P, "codigo": res["codigo"],
-                     "grabacion": res.pop("grabacion"), "cfg": res.pop("cfg", None)}
+                # el formato de los registros de pong_video.py y juegos_video.py
+                g = {"juego": mundo, "version": cond, "semilla": s,
+                     "tipo_semilla": "medición" if d == "medicion" else "calibración", "pasos": P,
+                     "codigo": res["codigo"], "grabacion": res.pop("grabacion"),
+                     "cfg": res.pop("cfg", None) or dict(JUEGOS[mundo][1]().__dict__), "escalones": []}
                 _guardar(SALIDA / mundo / "videos" / "registros" / f"{d}_{cond}_s{s}.json", g)
             _guardar(f, res)
             m = metricas(mundo, res)
@@ -361,8 +364,19 @@ def veredicto_w4(cand: str, base: str = "vm", semillas=None) -> dict | None:
     ea = N.comparar(A, B, "energia_aprender_por_paso")
     ok_vida = N.no_inferior(vida09, 0.0)
     ok_ant = ant["ic95"][0] > -M["anticipacion"]
+    # flujos del libro de energía por paso (enmienda 2: la causa de la pérdida de vida)
+    flu = {k: N.comparar([{**r, "x": r["flujos"][k] / max(r["vida"], 1)} for r in A],
+                         [{**r, "x": r["flujos"][k] / max(r["vida"], 1)} for r in B], "x")
+           for k in ("ingreso", "gasto", "penalidad", "dolor")}
+    causa = None
+    if not ok_vida:
+        aprende_peor = ant["ic95"][1] < 0
+        por_energia = (flu["gasto"]["ic95"][0] > 0 and not flu["penalidad"]["ic95"][0] > 0
+                       and not flu["ingreso"]["ic95"][1] < 0)
+        causa = ("aprende_peor" if aprende_peor else "costo_de_energia" if por_energia else "no_resuelta")
     out = {"cand": cand, "base": base, "n": len(sem), "vida_cand-0.9base": vida09, "vida": vida, "anticipacion": ant,
-           "balance_por_paso": bal, "energia_aprender_por_paso": ea,
+           "balance_por_paso": bal, "energia_aprender_por_paso": ea, "flujos_por_paso": flu,
+           "causa_perdida_de_vida": causa,
            "medias": {k: {"vida": float(np.mean([r["vida"] for r in v])),
                           "anticipacion": float(np.mean([r["pred_real_acierto"] for r in v])),
                           "llegan_al_horizonte": int(sum(not r["murio"] for r in v))} for k, v in R.items()},
@@ -465,24 +479,40 @@ def analizar(mundo: str, d: str = "medicion") -> dict:
 
 
 def veredicto() -> dict:
-    """La decisión preinscrita de cada hipótesis (curiosidad_criterios.json, decision)."""
+    """La decisión preinscrita (curiosidad_criterios.json, enmiendas 1 y 2): la falla de cada hipótesis
+    con su prueba propia, el juicio del examen único (5.9) y la regla 8 en W4 con 272 semillas, con la
+    causa de la pérdida de vida si la hay."""
     crit = criterios()
     res = {m: analizar(m) for m in crit["mundos"] if (SALIDA / m / "medicion").exists()}
+    examen = {"C": "curiosidad", "D": "prospectiva"}
+    falla = {"C": ("montana", "montana:cu_vs_default"), "D": ("pong32", "pong32_evolucion:pr_vs_default")}
     out = {"hipotesis": {}}
-    for cand, nombre in (("cu", "C"), ("pr", "D")):
-        comp = {k.split(":")[0]: v for m in res.values() for k, v in m["comparaciones"].items()
-                if k.endswith(f":{cand}_vs_default")}
-        gana = [k for k, v in comp.items() if v["veredicto"] == "gana"]
-        pierde = [k for k, v in comp.items() if v["veredicto"] == "pierde"]
+    for nombre, cand in (("C", "cu"), ("D", "pr")):
+        m, k = falla[nombre]
+        f = res.get(m, {}).get("comparaciones", {}).get(k)
+        fe = RAIZ / "results" / "examen" / examen[nombre] / "informe.json"
+        ex = json.loads(fe.read_text()) if fe.exists() else None
         w4v = veredicto_w4(cand)
-        h = {"pruebas": {k: {"veredicto": v["veredicto"], "decide": v["decide"]} for k, v in comp.items()},
-             "gana_en": gana, "pierde_en": pierde, "w4": w4v,
-             "gana_en_una_prueba_valida": bool(gana), "no_pierde_en_ningun_juego": not pierde}
-        h["entra_al_default"] = bool(gana and not pierde and w4v is not None and w4v["no_empeora_w4"])
-        out["hipotesis"][nombre] = h
+        desc = {kk: v["veredicto"] for mm in ("pong8", "breakout", "montana", "pong32") for kk, v in
+                res.get(mm, {}).get("comparaciones", {}).items() if kk.endswith(f":{cand}_vs_default")}
+        juicio = ex["juicio"] if ex else None
+        if juicio != "general":
+            decision = "candidata (regla 6): el examen no da «general»"
+        elif w4v is None:
+            decision = "pendiente: faltan las vidas de W4"
+        elif w4v["no_empeora_w4"]:
+            decision = "entra al default"
+        elif w4v["causa_perdida_de_vida"] == "costo_de_energia" and not ex["empeora_en"]:
+            decision = "candidata con deuda de energía (regla 8, causa de la pérdida de vida)"
+        else:
+            decision = "candidata (regla 6): empeora W4"
+        out["hipotesis"][nombre] = {"falla": {"prueba": k, "veredicto": f["veredicto"] if f else None,
+                                              "decide": f["decide"] if f else None},
+                                    "examen": {"juicio": juicio, "mundos": ex["mundos"] if ex else None},
+                                    "w4": w4v, "descriptivas": desc, "decision": decision}
     _guardar(SALIDA / "veredicto.json", out)
-    print(json.dumps({k: {x: v[x] for x in ("gana_en", "pierde_en", "entra_al_default")} for k, v in out["hipotesis"].items()},
-                     indent=1))
+    print(json.dumps({k: {"falla": v["falla"]["veredicto"], "examen": v["examen"]["juicio"], "decision": v["decision"]}
+                      for k, v in out["hipotesis"].items()}, indent=1, ensure_ascii=False))
     return out
 
 

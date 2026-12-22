@@ -351,6 +351,13 @@
  "orden": "las 272 vidas se corren para la hipótesis cuyo examen (README 5.9) sea «general» (curiosidad_criterios.json, enmienda_1); si ninguna lo es, no se corren",
  "descriptivo": "balance neto por paso, energía de aprender, premio intrínseco por paso y novedad media (cu), eventos prospectivos (pr), anticipación tras estaciones que vuelven y tras reglas nuevas, estabilidad",
  "desvios": [
-  "enmienda_1 de curiosidad_criterios.json, antes de correr ninguna vida"
- ]
+  "enmienda_1 de curiosidad_criterios.json, antes de correr ninguna vida",
+  "enmienda_2: la causa de la pérdida de vida de la regla 8 (858b87f), antes de correr ninguna vida"
+ ],
+ "enmienda_2": {
+  "fecha": "2026-12-22",
+  "momento": "durante la calibración de w, antes de correr ninguna vida de medición",
+  "causa": "la regla 8 se refinó en main (858b87f, 2.5, «Causa de la pérdida de vida»)",
+  "cambio": "si una hipótesis no cumple la no inferioridad de la vida en W4, se separa la causa con el libro de energía y la anticipación. (a) Vive menos porque aprende peor: la anticipación de W4 empeora (IC 95 % de cand - vm enteramente < 0) o el examen da «empeora» en algún mundo; no entra. (b) Aprende mejor y vive menos solo por el costo de energía: la anticipación no empeora, el examen no empeora ningún mundo, y en el libro la diferencia del balance neto por paso sale del gasto (IC del gasto por paso de cand - vm enteramente > 0) y no de las apuestas (ni la penalidad por paso sube ni el ingreso por paso baja con IC enteramente del lado malo); no se descarta: queda como candidata con deuda de energía, y la tarea siguiente es bajar ese costo. Si no es ninguno de los dos, se informa como no resuelto y no entra"
+ }
 }
