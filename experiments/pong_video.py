@@ -73,7 +73,7 @@ def rendimiento(cuadros: list) -> str:
     e = sum(c[6] for c in cuadros)
     if g + e == 0:
         return "Ventana: sin llegadas a la paleta"
-    largo = f"{_coma(g / e)} golpes por peloteo" if e else f"sin errores ({g} golpes)"
+    largo = f"{_coma(g / e)} golpes por peloteo" if e else f"sin errores ({g} golpe{'s' if g != 1 else ''})"
     return f"Ventana: largo medio {largo} · tasa de golpe {_coma(g / (g + e))}"
 
 

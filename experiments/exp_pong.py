@@ -112,7 +112,10 @@ def una_vida(cond: str, semilla: int, pasos: int, sesion: int, grabar: bool, rl:
            "serie": serie, "tasas": tasas[:nf], "tasas_todas": tasas, "spikes_por_paso": r["spikes_por_paso"],
            "sinapsis_por_paso": r["sinapsis_por_paso"], "E_final": r["E_final"],
            "t_sin_energia": r["t_sin_energia"], "E_min": min([v[4] for v in serie] or [r["E_final"]]),
+           "spikes_fija": float(np.mean([v[3] for v in serie if v[0] <= fija])) if nf else r["spikes_por_paso"],
            "evolucion": metricas_evolucion(r, desde) if desde > 0 else {}}
+    if out["evolucion"]:
+        out["evolucion"]["spikes_por_paso"] = float(np.mean([v[3] for v in serie if v[0] > desde]))
     if grabar:
         out["grabacion"] = r["grabacion"]
         out["escalones"] = r["escalones"]
@@ -223,11 +226,33 @@ def resumen_cond(R: list[dict], crit: dict) -> dict:
         "tasa_final": ic_media([r["vida"]["resto"]["tasa_golpe"] for r in R]),
         "llega_al_criterio": float(np.mean([llega(r, u) for r in R])),
         "pasos_hasta_criterio": ic_media([pasos_hasta_criterio(r, u) for r in R]),
-        "spikes_por_paso": ic_media([r["spikes_por_paso"] for r in R]),
+        "spikes_por_paso": ic_media([r["spikes_fija"] for r in R]),
         "E_final": ic_media([r["E_final"] for r in R]),
         "curva_tasa": [float(np.nanmean([r["tasas"][i] for r in R if len(r["tasas"]) > i]))
                        for i in range(max(len(r["tasas"]) for r in R))],
+        "evolucion": _resumen_evolucion([r for r in R if r.get("evolucion")], crit),
     }
+
+
+def _resumen_evolucion(R: list[dict], crit: dict) -> dict:
+    if not R:
+        return {}
+    ev = [r["evolucion"] for r in R]
+    niveles = sorted({int(n) for e in ev for n in e["por_nivel"]})
+    por_nivel = {}
+    for n in niveles:
+        xs = [e["por_nivel"][str(n)] if str(n) in e["por_nivel"] else e["por_nivel"].get(n) for e in ev]
+        xs = [x for x in xs if x]
+        pasos = [e["pasos_por_nivel"][n] for e in ev if len(e["pasos_por_nivel"]) > n]
+        por_nivel[n] = {"vidas": len(xs), "largo_medio": float(np.mean([x["largo_medio"] for x in xs])),
+                        "tasa_golpe": float(np.mean([x["tasa_golpe"] for x in xs])),
+                        "pasos_hasta_dominar_mediana": float(np.median(pasos)) if pasos else None,
+                        "vidas_que_lo_dominan": len(pasos)}
+    return {"n": len(R), "nivel_final": ic_media([e["nivel_final"] for e in ev]),
+            "nivel_final_mediana": float(np.median([e["nivel_final"] for e in ev])),
+            "fraccion_nivel_binario": float(np.mean([e["nivel_final"] >= crit["nivel_binario"] for e in ev])),
+            "pasos_por_nivel_medio": ic_media([e["pasos_por_nivel_medio"] for e in ev]),
+            "spikes_por_paso": ic_media([e["spikes_por_paso"] for e in ev]), "por_nivel": por_nivel}
 
 
 def analizar(d: pathlib.Path) -> dict:
@@ -245,30 +270,44 @@ def analizar(d: pathlib.Path) -> dict:
         ra = {r["semilla"]: r for r in datos[A]}
         rb = {r["semilla"]: r for r in datos[B]}
         ss = sorted(set(ra) & set(rb))
+        if metrica in ("nivel_final", "pasos_nivel", "spikes_evo"):
+            ss = [x for x in ss if ra[x]["evolucion"] and rb[x]["evolucion"]]
+            if not ss:
+                return None
+        nb = crit["nivel_binario"]
         f = {
+            "nivel_final": lambda r: r["evolucion"]["nivel_final"],
+            "pasos_nivel": lambda r: -r["evolucion"]["pasos_por_nivel_medio"],   # menos pasos es mejor
             "largo_resto": lambda r: r["sesion"]["resto"]["largo_medio"],
             "tasa_final": lambda r: r["vida"]["resto"]["tasa_golpe"],
             "pasos_criterio": lambda r: -pasos_hasta_criterio(r, u),     # más alto es mejor
-            "spikes": lambda r: -r["spikes_por_paso"],                    # menos es mejor
+            "spikes": lambda r: -r["spikes_fija"],                        # menos es mejor
+            "spikes_evo": lambda r: -r["evolucion"]["spikes_por_paso"],
             "mejora_sesion": lambda r: r["sesion"]["resto"]["largo_medio"] - r["sesion"]["primera"]["largo_medio"],
         }[metrica]
         binario = {
+            "nivel_final": lambda r: r["evolucion"]["nivel_final"] >= nb,
+            "pasos_nivel": lambda r: r["evolucion"]["nivel_final"] >= nb,
             "largo_resto": lambda r: r["sesion"]["resto"]["tasa_golpe"] > azar_q95,
             "mejora_sesion": lambda r: r["sesion"]["resto"]["tasa_golpe"] > azar_q95,
             "tasa_final": lambda r: llega(r, u),
             "pasos_criterio": lambda r: llega(r, u),
             "spikes": lambda r: llega(r, u),
+            "spikes_evo": lambda r: r["evolucion"]["nivel_final"] >= nb,
         }[metrica]
         c = comparar([f(ra[s]) for s in ss], [f(rb[s]) for s in ss], [binario(ra[s]) for s in ss],
                      [binario(rb[s]) for s in ss])
         c["veredicto"] = veredicto(c)
         return c
 
-    def prioridad(A: str, B: str) -> dict:
-        """Regla de prioridad (README 2.5): 1 mejor aprendizaje (tasa final), 2 más rápido (pasos hasta
-        el criterio), 3 menos energía (spikes por paso); cada nivel decide solo si el anterior empata."""
+    def prioridad(A: str, B: str, metricas_=("tasa_final", "pasos_criterio", "spikes")) -> dict:
+        """Regla de prioridad (README 2.5): 1 mejor aprendizaje, 2 más rápido, 3 menos energía (spikes por
+        paso, solo entre versiones de la red: el RL y los controles no cuentan spikes); cada nivel decide
+        solo si el anterior empata."""
         niveles = []
-        for m in ("tasa_final", "pasos_criterio", "spikes"):
+        if B not in VERSIONES:
+            metricas_ = metricas_[:2]
+        for m in metricas_:
             c = par(A, B, m)
             if c is None:
                 return {"niveles": niveles, "decide": None, "veredicto": None}
@@ -280,6 +319,8 @@ def analizar(d: pathlib.Path) -> dict:
     comps = {}
     for A, B in crit["comparaciones_prioridad"]:
         comps[f"{A}_vs_{B}"] = prioridad(A, B)
+    for A, B in crit["comparaciones_evolucion"]:
+        comps[f"{A}_vs_{B}_evolucion"] = prioridad(A, B, ("nivel_final", "pasos_nivel", "spikes_evo"))
     for A, B in crit["comparaciones_sesion"]:
         comps[f"{A}_vs_{B}_sesion"] = {"largo_resto": par(A, B, "largo_resto"), "mejora": par(A, B, "mejora_sesion")}
     out["comparaciones"] = comps
