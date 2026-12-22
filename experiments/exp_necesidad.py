@@ -1086,9 +1086,30 @@ def veredicto_par(cand: str, base: str, prefijo=PREFIJO, nombre: str | None = No
 def veredicto_ra(prefijo=PREFIJO):
     """Prueba formal de la capa rala fija en W4 (criterios_necesidad_ra.json): ra contra vm, el
     default vigente."""
-    d = json.loads(CRITERIOS.read_text())["diseno"]
-    return veredicto_par("ra", "vm", prefijo, extra={k: d[k] for k in ("rala_n", "rala_k", "eta_rala",
-                                                                      "eta_modos", "eps_modos")})
+    crit = json.loads(CRITERIOS.read_text())
+    d, M = crit["diseno"], crit["margenes"]
+    out = veredicto_par("ra", "vm", prefijo, extra={k: d[k] for k in ("rala_n", "rala_k", "eta_rala",
+                                                                     "eta_modos", "eps_modos")})
+    if out is None:
+        return None
+    C = out["comparaciones"]
+    # no_inferior() exige, en toda comparación, el McNemar de la supervivencia; el texto preinscrito lo
+    # pide solo para la vida. Lectura según el texto: anticipación y balance, solo con el IC
+    texto = {"vida": out["no_inferioridad"]["vida"],
+             "anticipacion": bool(C["anticipacion_ra-vm"]["ic95"][0] > -M["anticipacion"]),
+             "balance": bool(C["balance_ra-vm"]["ic95"][0] > -M["balance"]),
+             "estabilidad": out["no_inferioridad"]["estabilidad"]}
+    # regla 8 de 2.5: entra si gana en una prueba válida y no empeora la vida ni la anticipación en W4
+    r8 = {"gana_en_una_prueba_valida": out["ganancia"]["gana"], "no_empeora_la_vida": texto["vida"],
+          "no_empeora_la_anticipacion": texto["anticipacion"]}
+    r8["entra"] = bool(all(r8.values()))
+    out.update({"no_inferioridad_segun_el_texto": texto, "regla_8": r8,
+                "nota_mcnemar": "no_inferior() aplica a toda comparación el McNemar de la supervivencia "
+                                "(p_b_mejor >= 0.05); el texto preinscrito lo pide solo para la vida. "
+                                "no_inferioridad_segun_el_texto lee anticipación y balance solo con el IC"})
+    _guardar(f"{prefijo}_veredicto", out)
+    print(json.dumps({k: out[k] for k in ("no_inferioridad_segun_el_texto", "regla_8")}, indent=1))
+    return out
 
 
 def calibrar_lo(valores, semillas=tuple(range(100, 120))):
