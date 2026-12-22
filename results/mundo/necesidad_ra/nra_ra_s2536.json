@@ -1,0 +1,242 @@
+{
+ "cond": "ra",
+ "semilla": 2536,
+ "vida": 6893,
+ "murio": true,
+ "causa": "energia",
+ "energia_total": 20.59474635999997,
+ "racion": 0.7112968800000009,
+ "ingreso_apuestas": 20.559999999999913,
+ "balance_def": "neto",
+ "balance_por_paso": -0.0001706613923518527,
+ "balance_sin_penalidad_por_paso": -5.040818221392224e-06,
+ "balance_total_por_paso": -0.00018968739257362887,
+ "balance_destete_por_paso": -0.0002237650732838002,
+ "balance_neto_destete_por_paso": -0.00017843281627422428,
+ "pasos_destete": 2893,
+ "flujos": {
+  "inicial": 0.6,
+  "pagos": 0.7112968800000009,
+  "ingreso": 20.559999999999913,
+  "gasto": 20.596368977481234,
+  "penalidad": 1.0400000000000003,
+  "dolor": 0.1,
+  "recorte": 0.1311462195287032,
+  "reproduccion": 0.0,
+  "muerte": 0.003781682990036976
+ },
+ "flujos_destete": {
+  "inicial": 0.6,
+  "pagos": 0.7112968800000009,
+  "ingreso": 12.32000000000001,
+  "gasto": 12.540162839999999,
+  "penalidad": 0.43999999999999995,
+  "dolor": 0.0,
+  "recorte": 0.0,
+  "reproduccion": 0.0,
+  "muerte": 0.0
+ },
+ "contenido_final": 0.0037816829899766924,
+ "spikes": 10111409,
+ "sinapsis": 25403434,
+ "pred_real_acierto": 0.8947801745430595,
+ "pred_real_n": 6073,
+ "pred_real_acierto_ultimo_tercio": 0.9332683877252801,
+ "pred_real_acierto_tercios": [
+  0.8025773195876289,
+  0.9427884615384615,
+  0.9332683877252801
+ ],
+ "frac_tiempo_real": 0.8810387349484985,
+ "apuestas": {
+  "real": [
+   283,
+   257
+  ],
+  "falsa": [
+   0,
+   0
+  ],
+  "toxica": [
+   0,
+   0
+  ]
+ },
+ "serie_E_cada_100": [
+  0.5911,
+  0.4783,
+  0.4578,
+  0.5249,
+  0.512,
+  0.6427,
+  0.674,
+  0.5128,
+  0.7251,
+  0.7218,
+  0.6776,
+  0.6717,
+  0.7136,
+  0.7798,
+  0.6285,
+  0.6301,
+  0.6516,
+  0.744,
+  0.598,
+  0.6802,
+  0.7833,
+  0.656,
+  0.7477,
+  0.8213,
+  0.7355,
+  0.6496,
+  0.6554,
+  0.8746,
+  0.889,
+  0.663,
+  0.7525,
+  0.7234,
+  0.6703,
+  0.7678,
+  0.8008,
+  0.6411,
+  0.7242,
+  0.6892,
+  0.6057,
+  0.5711,
+  0.8815,
+  0.8222,
+  0.4448,
+  0.5376,
+  0.6248,
+  0.6115,
+  0.5969,
+  0.6683,
+  0.6939,
+  0.7047,
+  0.6136,
+  0.6817,
+  0.8624,
+  0.9425,
+  1.0,
+  0.872,
+  0.6393,
+  0.6812,
+  0.5754,
+  0.5218,
+  0.5183,
+  0.5397,
+  0.5336,
+  0.5909,
+  0.5635,
+  0.4681,
+  0.1558,
+  0.1462
+ ],
+ "serie_actividad": [
+  [
+   1000,
+   501.211,
+   0.0156
+  ],
+  [
+   2000,
+   536.915,
+   0.0625
+  ],
+  [
+   3000,
+   571.019,
+   0.0938
+  ],
+  [
+   4000,
+   589.612,
+   0.0781
+  ],
+  [
+   5000,
+   521.862,
+   0.0625
+  ],
+  [
+   6000,
+   501.56,
+   0.1094
+  ]
+ ],
+ "cambios_t": [
+  659,
+  1759,
+  4224,
+  5955
+ ],
+ "cambios_tipo": [
+  "nueva",
+  "nueva",
+  "nueva",
+  "nueva"
+ ],
+ "acierto_por_tipo": {
+  "inicial": 0.7348242811501597,
+  "vuelve": null,
+  "nueva": 0.9131632091059299,
+  "n_inicial": 626,
+  "n_vuelve": 0,
+  "n_nueva": 5447
+ },
+ "reaprendizaje": [
+  {
+   "t0": 659,
+   "previo": 0.995,
+   "pasos": 499,
+   "predicciones": 396,
+   "caida": 0.465,
+   "hasta": 1759,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 1759,
+   "previo": 1.0,
+   "pasos": 329,
+   "predicciones": 289,
+   "caida": 0.625,
+   "hasta": 4224,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 4224,
+   "previo": 1.0,
+   "pasos": 525,
+   "predicciones": 493,
+   "caida": 0.635,
+   "hasta": 5955,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 5955,
+   "previo": 0.98,
+   "pasos": 262,
+   "predicciones": 261,
+   "caida": 0.68,
+   "hasta": 6893,
+   "tipo": "nueva"
+  }
+ ],
+ "cpu_s": 6.899673088999975,
+ "spk_percibir": 5101379.0,
+ "spk_aprender": 5010760.0,
+ "syn_red": 21912646.0,
+ "syn_lectura": 3079053.0,
+ "eventos": 5452,
+ "validos": 6436,
+ "necesidad_media": 0.21878632987640087,
+ "compuerta_media": 0.8496174199893233,
+ "modo_aprender_media": 0.12632069608452454,
+ "energia_aprender": 6.026921359999999,
+ "syn_lateral": 412335.0,
+ "spk_lateral": 955842.0,
+ "spk_rala_percibir": 1378600.0,
+ "spk_rala_aprender": 1090400.0,
+ "energia_rala_por_paso": 0.0003581894675758015,
+ "energia_aprender_por_paso": 0.0008743538894530682
+}
