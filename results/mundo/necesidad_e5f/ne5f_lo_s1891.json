@@ -1,0 +1,247 @@
+{
+ "cond": "lo",
+ "semilla": 1891,
+ "vida": 6725,
+ "murio": true,
+ "causa": "energia",
+ "energia_total": 14.582757359999974,
+ "racion": 1.862803839999999,
+ "ingreso_apuestas": 14.24000000000001,
+ "balance_def": "neto",
+ "balance_por_paso": -0.00036621611809024536,
+ "balance_sin_penalidad_por_paso": -5.0967637174715674e-05,
+ "balance_total_por_paso": -0.00036621611809024536,
+ "balance_destete_por_paso": -0.00027171622537868764,
+ "balance_neto_destete_por_paso": -0.00027171622537868764,
+ "pasos_destete": 2725,
+ "flujos": {
+  "inicial": 0.6,
+  "pagos": 1.862803839999999,
+  "ingreso": 14.24000000000001,
+  "gasto": 14.58280339415691,
+  "penalidad": 2.120000000000001,
+  "dolor": 0.0,
+  "recorte": 0.0,
+  "reproduccion": 0.0,
+  "muerte": 4.458430660974683e-07
+ },
+ "flujos_destete": {
+  "inicial": 0.6,
+  "pagos": 1.862803839999999,
+  "ingreso": 8.720000000000006,
+  "gasto": 8.762376679999981,
+  "penalidad": 1.6800000000000008,
+  "dolor": 0.0,
+  "recorte": 0.0,
+  "reproduccion": 0.0,
+  "muerte": 0.0
+ },
+ "contenido_final": 4.458430975518013e-07,
+ "spikes": 5115479,
+ "sinapsis": 8331959,
+ "pred_real_acierto": 0.8161515097373593,
+ "pred_real_n": 5597,
+ "pred_real_acierto_ultimo_tercio": 0.9214743589743589,
+ "pred_real_acierto_tercios": [
+  0.6232339089481946,
+  0.9106945975744212,
+  0.9214743589743589
+ ],
+ "frac_tiempo_real": 0.8322676579925651,
+ "apuestas": {
+  "real": [
+   231,
+   178
+  ],
+  "falsa": [
+   0,
+   0
+  ],
+  "toxica": [
+   0,
+   0
+  ]
+ },
+ "serie_E_cada_100": [
+  0.4778,
+  0.4497,
+  0.478,
+  0.5188,
+  0.4722,
+  0.4648,
+  0.4594,
+  0.454,
+  0.4953,
+  0.517,
+  0.4736,
+  0.6425,
+  0.6519,
+  0.7611,
+  0.7064,
+  0.731,
+  0.6667,
+  0.5504,
+  0.6265,
+  0.8729,
+  0.7008,
+  0.6625,
+  0.8089,
+  0.851,
+  0.7369,
+  0.7442,
+  0.6362,
+  0.6427,
+  0.8357,
+  0.6267,
+  0.7511,
+  0.6447,
+  0.6678,
+  0.7609,
+  0.8596,
+  0.8535,
+  0.7476,
+  0.6217,
+  0.7504,
+  0.7404,
+  0.6844,
+  0.7152,
+  0.7505,
+  0.6773,
+  0.6268,
+  0.6069,
+  0.8089,
+  0.7732,
+  0.5988,
+  0.718,
+  0.7213,
+  0.6696,
+  0.7643,
+  0.7451,
+  0.6059,
+  0.7814,
+  0.6608,
+  0.7604,
+  0.69,
+  0.885,
+  0.7837,
+  0.6259,
+  0.8171,
+  0.6822,
+  0.6844,
+  0.4221,
+  0.095
+ ],
+ "serie_actividad": [
+  [
+   1000,
+   387.766,
+   0.0
+  ],
+  [
+   2000,
+   426.899,
+   0.0781
+  ],
+  [
+   3000,
+   449.107,
+   0.1094
+  ],
+  [
+   4000,
+   440.433,
+   0.0156
+  ],
+  [
+   5000,
+   446.618,
+   0.0312
+  ],
+  [
+   6000,
+   447.37,
+   0.0312
+  ]
+ ],
+ "cambios_t": [
+  319,
+  3263,
+  5197,
+  5274,
+  6517
+ ],
+ "cambios_tipo": [
+  "nueva",
+  "vuelve",
+  "vuelve",
+  "vuelve",
+  "nueva"
+ ],
+ "acierto_por_tipo": {
+  "inicial": 0.47019867549668876,
+  "vuelve": 0.9412416851441242,
+  "nueva": 0.7257628427964465,
+  "n_inicial": 302,
+  "n_vuelve": 2706,
+  "n_nueva": 2589
+ },
+ "reaprendizaje": [
+  {
+   "t0": 319,
+   "previo": 0.54,
+   "pasos": 718,
+   "predicciones": 613,
+   "caida": 0.3,
+   "hasta": 3263,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 3263,
+   "previo": 0.99,
+   "pasos": 618,
+   "predicciones": 509,
+   "caida": 0.665,
+   "hasta": 5197,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 5197,
+   "previo": 1.0,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 5274,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 5274,
+   "previo": 0.925,
+   "pasos": 228,
+   "predicciones": 200,
+   "caida": 0.97,
+   "hasta": 6517,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 6517,
+   "previo": 1.0,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 6725,
+   "tipo": "nueva"
+  }
+ ],
+ "cpu_s": 3.662808473000041,
+ "spk_percibir": 2922417.0,
+ "spk_aprender": 2194046.0,
+ "syn_red": 5736240.0,
+ "syn_lectura": 2597067.0,
+ "eventos": 5076,
+ "validos": 6140,
+ "necesidad_media": 0.1765882036515154,
+ "compuerta_media": 0.8228508931071694,
+ "modo_aprender_media": 0.08241042345276874,
+ "energia_aprender": 2.5273782799999998,
+ "energia_aprender_por_paso": 0.00037581833159851296
+}

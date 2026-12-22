@@ -1,4 +1,4 @@
-"""Tests de la prueba formal de la capa rala fija (README 6.16): bioelastic/dendritas/rala.py, el
+"""Tests de la prueba formal de la capa rala fija (README 6.19): bioelastic/dendritas/rala.py, el
 cerebro (bioelastic/mundo/cerebro.py), los bancos externos (experiments/exp_externo.py) y el mundo
 (experiments/exp_necesidad.py)."""
 import json

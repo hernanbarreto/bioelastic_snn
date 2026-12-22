@@ -64,8 +64,21 @@ ejemplos, reinstala patrones nuevos de cada clase y contexto; la red duerme cuan
 sueño, que crece con el error de lo aprendido, supera un umbral. Saca al dividido por clases del
 piso: 75.0 % contra 19.0 % (+56.0 puntos, 10 de 10), 7.1 debajo de ER con casi la misma memoria. En los
 permutados sube a 80.9 % (+33.9) en el de A-GEM y a 78.5 % (+8.2) en el de HLOP. Con la salida en
-log-odds del default, en un diagnóstico posterior, el dividido llega a 79.0 %. Queda como candidata
-para la prueba en el mundo W4 ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)).
+log-odds del default, en la octava prueba, sube a 87.6 % en el permutado de A-GEM, a la par de SI
+con gradiente, y a 86.8 % en el de HLOP; en el dividido aprende la tarea nueva y olvida más las
+viejas, y el acierto final no sube con claridad (+2.3 puntos, IC [−2.9, 7.4]). En W4 el default no
+olvida al volver una estación, así que W4 no mide lo que el sueño aporta, y dormir le cuesta 1 982
+pasos de vida. El sueño queda como candidato fuera del default ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba), [6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba)).
+La séptima prueba suma la salida en log-odds a la proyección con necesidad. Supera a cada pieza sola
+en los dos permutados: 86.0 % en el de HLOP, el mejor acierto final del proyecto en ese banco, y
+76.7 % en el de A-GEM. Pero falla el control de daño en el de A-GEM: la tasa que protege allí aprende
+la primera tarea 6.0 puntos más lento que la salida en log-odds sola, y no gana
+([6.16](#616-proyección-con-necesidad-y-salida-en-log-odds-etapa-5-séptima-prueba)).
+
+El balance de energía de W4 se auditó. El informado excluía la penalidad de las apuestas erradas y
+salía positivo en condiciones que mueren en casi todas las vidas. Corregido, ninguna condición gana
+energía después del destete; las conclusiones de la etapa 4 no cambian
+([6.15](#615-auditoría-del-balance-de-energía)).
 
 La primera generación, `Cortex` con el `Thinker`, queda como vara de comparación
 ([4.5](#45-línea-de-base-cortex-y-thinker)).
@@ -81,8 +94,8 @@ Una etapa empieza solo cuando la anterior cumple su criterio de salida, preinscr
 | 1. Neurona | **Cumplida** | Los 33 puntos de la superficie de sensibilidad, de ×0.5 a ×2 por parámetro, cumplen la etapa 2 y la estabilidad ([6.1.4](#614-etapa-1-superficie-de-sensibilidad)) |
 | 2. Una capa | **Cumplida** | Una capa en spikes supera al reservorio en 10 de 10 semillas: MNIST +3.86, Fashion +2.32, CIFAR gris local +4.15, paridad de 4 bits +0.20 ([6.1.3](#613-etapa-2-una-capa)) |
 | 3. Crédito entre capas | **Cerrada en su forma supervisada** | La retroalimentación directa resolvió el relevo; el colapso de dimensión fue un síntoma; el oráculo y la regla evolutiva no sirvieron. 3 capas quedan 1.94 puntos debajo de 1 capa ([6.1.5](#615-etapa-3-crédito-entre-capas)) |
-| 4. Anticipar por necesidad | **Cumplida** | Necesidad 6, prueba de salida con 272 semillas nuevas: el cerebro en tasas con período crítico igual a la crianza y después la compuerta g3 cumple los 4 criterios de 2.5 contra aprender siempre. Vive más que la red sin plasticidad y que el reservorio con la misma compuerta (+5 553 pasos, IC [4 333, 6 774]), con balance no inferior, la misma vida y anticipación (+0.003, IC [−0.009, 0.014]) con 23 % menos de energía de aprender, y actividad estable en 270 de 272 vidas ([6.2.9](#629-necesidad-6-período-crítico-y-salida-de-la-etapa-4)). Antes: necesidad 1 y 2 en spikes, el banco que eligió tasas, 2t y 3 que confirmaron el cerebro, y 4 y 5, que fallaron la anticipación ([6.2](#62-mundo-digital-y-etapa-4)). Con la salida en log-odds, el default desde 6.12, la etapa 4 se sostiene en W4: vive 14 507 pasos más que la red sin plasticidad y 13 595 más que su reservorio ([6.12](#612-error-de-salida-en-el-dominio-log-odds-prueba-formal)) |
-| 5. Memoria y aprendizaje continuo | **En curso** | La proyección ortogonal hebbiana con necesidad gana en los dos MNIST permutados (+26.2 y +11.3 puntos) y queda como candidata de bancos: en W4, el mundo de evaluación, el default ya recuerda las estaciones, y W5, de memoria de largo plazo, no se pudo validar ([6.11](#611-memoria-de-largo-plazo-w5-etapa-5-quinta-prueba), [6.10](#610-un-mundo-en-el-que-la-inteligencia-paga-w4-etapa-5-cuarta-prueba)). El sueño con repaso generativo, sexta prueba, gana en los tres bancos: 75.0 % contra 19.0 % en el dividido por clases, 80.9 % contra 46.9 % en el permutado de A-GEM y 78.5 % contra 70.3 % en el de HLOP; queda como candidato para W4 ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)) |
+| 4. Anticipar por necesidad | **Cumplida** | Necesidad 6, prueba de salida con 272 semillas nuevas: el cerebro en tasas con período crítico igual a la crianza y después la compuerta g3 cumple los 4 criterios de 2.5 contra aprender siempre. Vive más que la red sin plasticidad y que el reservorio con la misma compuerta (+5 553 pasos, IC [4 333, 6 774]), con balance no inferior, la misma vida y anticipación (+0.003, IC [−0.009, 0.014]) con 23 % menos de energía de aprender, y actividad estable en 270 de 272 vidas ([6.2.9](#629-necesidad-6-período-crítico-y-salida-de-la-etapa-4)). Antes: necesidad 1 y 2 en spikes, el banco que eligió tasas, 2t y 3 que confirmaron el cerebro, y 4 y 5, que fallaron la anticipación ([6.2](#62-mundo-digital-y-etapa-4)). Con la salida en log-odds, el default desde 6.12, la etapa 4 se sostiene en W4: vive 14 507 pasos más que la red sin plasticidad y 13 595 más que su reservorio ([6.12](#612-error-de-salida-en-el-dominio-log-odds-prueba-formal)), y con ese default la compuerta ahorra un 30 % de energía de aprender contra aprender siempre, con vida no inferior y anticipación −0.016 (IC [−0.026, −0.006]), dentro del margen; el default con la velocidad por modo de 6.14 no tiene ese chequeo ([6.17](#617-la-etapa-4-con-la-salida-en-log-odds-la-compuerta-en-w4)) |
+| 5. Memoria y aprendizaje continuo | **En curso** | La proyección ortogonal hebbiana con necesidad gana en los dos MNIST permutados (+26.2 y +11.3 puntos) y queda como candidata de bancos: en W4, el mundo de evaluación, el default ya recuerda las estaciones, y W5, de memoria de largo plazo, no se pudo validar ([6.11](#611-memoria-de-largo-plazo-w5-etapa-5-quinta-prueba), [6.10](#610-un-mundo-en-el-que-la-inteligencia-paga-w4-etapa-5-cuarta-prueba)). El sueño con repaso generativo, sexta prueba, gana en los tres bancos: 75.0 % contra 19.0 % en el dividido por clases, 80.9 % contra 46.9 % en el permutado de A-GEM y 78.5 % contra 70.3 % en el de HLOP; queda como candidato para W4 ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)). La proyección con la salida en log-odds, séptima prueba, supera a cada pieza sola (86.0 % en el de HLOP, 76.7 % en el de A-GEM) y falla el control de daño en el de A-GEM ([6.16](#616-proyección-con-necesidad-y-salida-en-log-odds-etapa-5-séptima-prueba)). En W4, el mundo de evaluación, el default no olvida al volver una estación: W4 no mide el sueño, y dormir le cuesta vida (−1 982 pasos) y anticipación (−0.039). Sigue como candidato ([6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba)) |
 | 6. Regulación y acción | Bloqueada | Espera la etapa 5 |
 | 7. Vida autónoma | Bloqueada | Espera la etapa 6. Referencia: el aprendiz mínimo con tabla vive 30 000 de 30 000 pasos |
 | 8. Evolución de la arquitectura | Bloqueada | La regla evolutiva de la etapa 3 no se trasladó a spikes ([6.1.5](#615-etapa-3-crédito-entre-capas)) |
@@ -95,11 +108,20 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
 1. **Etapa 5, siguiente pieza.** La proyección ortogonal hebbiana cerró su ciclo de pruebas en el
    mundo y queda como candidata de bancos ([6.11](#611-memoria-de-largo-plazo-w5-etapa-5-quinta-prueba)). W4 sigue como mundo de evaluación
    ([6.10](#610-un-mundo-en-el-que-la-inteligencia-paga-w4-etapa-5-cuarta-prueba)). El sueño con repaso generativo gana en los tres bancos
-   ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)) y sigue su prueba en W4, contra el default con la salida en log-odds. Marcado
+   ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)). En W4 el default no olvida y el sueño solo cuesta ([6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba)): queda como
+   candidato hasta un mundo validado donde el default olvide, el requisito que comparten la proyección
+   y el sueño. Marcado
    y captura sigue como candidata a retomar, calibrada con la secuencia completa (código en bff7a9f).
-2. **Sueño con la salida del default.** Con la salida de H3c, la última tarea del dividido termina en
-   23.1 %; con la salida en log-odds, en 92.8 %, y el acierto final sube a 79.0 % (diagnóstico
-   posterior). Preinscribir esa versión en los tres bancos antes de la prueba en W4.
+   La proyección con la salida en log-odds (séptima prueba) supera a cada pieza sola y falla el
+   control de daño en el permutado de A-GEM
+   ([6.16](#616-proyección-con-necesidad-y-salida-en-log-odds-etapa-5-séptima-prueba)). Siguiente
+   hipótesis para los bancos: el proyector suave de tipo OWM, sin capturas, con la tasa de la salida en
+   log-odds.
+2. **Sueño con la salida del default.** Con la salida en log-odds, el sueño aprende la tarea nueva
+   (91.2 % contra 42.6 % en la última del dividido) y olvida más las viejas (0.23 contra 0.10); el
+   acierto final no sube con claridad. En los permutados sube a 87.6 y 86.8 %, las mejores cifras del
+   proyecto ([6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba)). Paso propuesto: separar en el repaso el olvido de lo viejo del aprendizaje
+   de lo nuevo, con el default vigente.
 3. **Profundidad sin etiquetas.** La etapa 3 dejó abierta la pregunta de si la profundidad paga.
    En el mundo: dos capas ocultas contra una con el mismo número de neuronas.
 4. **Distancia con el techo.** Con la salida en log-odds
@@ -3948,11 +3970,12 @@ cobra en cada paso: basal, actos, spikes y sinapsis.
   ni el recorte. El anterior queda como `balance_sin_penalidad_por_paso`. Se informan además el
   balance total después del destete, con el recorte, y la tasa global.
 
-**Balance auditado en W4** (20 vidas piloto, semillas 100 a 119, con el libro; × 10⁻⁴ por paso):
+**Balance auditado en W4** (20 vidas piloto, semillas 100 a 119, con el libro; × 10⁻⁴ por paso). lo
+es el default de 6.12, sin la velocidad por modo que el default suma desde 6.14:
 
 | Condición | Mueren | Sin penalidad (fórmula anterior) | Neto sin recortar, media por vida | Neto, tasa global | Total después del destete, media por vida | Total después del destete, tasa global |
 |---|---|---|---|---|---|---|
-| (lo) default vigente | 14 de 20 | +0.83 | −1.53 | −0.86 | −1.80 | −0.31 |
+| (lo) default de 6.12 | 14 de 20 | +0.83 | −1.53 | −0.86 | −1.80 | −0.31 |
 | (pc) salida de H3c | 19 de 20 | +1.55 | −2.71 | −1.91 | −3.37 | −0.65 |
 
 - Las vidas que llegan al horizonte quedan en balance cero después del destete: −0.3 × 10⁻⁵ por
@@ -3979,6 +4002,337 @@ cobra en cada paso: basal, actos, spikes y sinapsis.
   (IC [1.3, 1.7] × 10⁻⁴): vm paga 0.8 × 10⁻⁴ de penalidad por paso contra 2.7 × 10⁻⁴ de lo. La
   revisión de su decisión está en 6.14: con la métrica corregida cumple y pasa al default.
 
+### 6.16 Proyección con necesidad y salida en log-odds: etapa 5, séptima prueba
+
+**Hipótesis** (metadato: 2026-12-21). La proyección con necesidad (`h3c_hlopn`,
+[6.9](#69-proyección-con-necesidad-y-mundo-con-recurrencia-etapa-5-tercera-prueba)) casi resolvió el
+olvido en `pmnist_hlop`, pero aprende lento en una pasada. La salida en log-odds (`h3c_lo`,
+[6.12](#612-error-de-salida-en-el-dominio-log-odds-prueba-formal)) aprende rápido, pero olvida más.
+Juntas deberían subir el acierto final A en los dos permutados más que cada pieza sola.
+
+**Preinscripción.** Criterios en `results/externo/criterios_etapa5_lo_hlopn.json`, fijados antes de
+calibrar (e482575); el archivo la llama sexta prueba, número que tomó el sueño
+([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)). Hiperparámetros y chequeo del
+disparador en `results/externo/hiperparametros_etapa5_lo_hlopn.json`, fijados antes de medir
+(b9c5575). Resumen en `results/externo/resumen_etapa5_lo_hlopn.json`.
+
+- **Modelo,** `h3c_lo_hlopn`: la salida aprende con d = t − e y las ocultas con H3c y la proyección
+  con necesidad. El detector y la novedad sensorial son los de la tercera prueba. Antes de la
+  primera captura es `h3c_lo` bit a bit (test).
+- **Calibración:** semillas piloto 100 y 101 con la secuencia completa de tareas.
+  - Grilla: η 0.01, 0.03 y 0.1, por τ 0.70, 0.80, 0.90 y 0.95.
+  - Regla del borde de un paso: η 0.003 o 0.3, y τ 0.60 o 0.98.
+  - Se elige el mayor A. Si hay empate dentro de 0.005, el menor τ; si sigue, el mayor acierto en
+    línea.
+- **Chequeo del disparador, antes de medir:** falla si alguna corrida piloto da 0 capturas o más
+  del doble de los cambios de tarea.
+- **Medición:** semillas 0 a 9, pareadas con `h3c`, `h3c_hlopn` y `h3c_lo` con la tasa 0.03.
+  `smnist_mir` es control descriptivo, sin calibrar: η 0.1 y τ 0.70.
+- **Contra qué se mide.** `h3c_lo` es la red del default de 6.12 en los bancos. La velocidad por
+  modo (`h3c_lo_vm`), que el default suma desde 6.14, no entra en esta prueba.
+- **Criterios, se exigen los tres en los dos permutados:**
+  1. supera a `h3c_hlopn`: IC 95 % pareado de A > 0 y gana en al menos 8 de 10 semillas;
+  2. supera a `h3c_lo`: IC de A > 0, gana en 10 de 10 y tiene menos olvido (IC de F < 0);
+  3. control de daño: el acierto en línea de la primera tarea no cae más de 2 puntos contra
+     `h3c_lo` (límite inferior del IC > −2).
+
+**Calibración** (A final medio de los pilotos, en %; entre paréntesis, capturas por corrida):
+
+| Banco | η | τ 0.60 | τ 0.70 | τ 0.80 | τ 0.90 | τ 0.95 | τ 0.98 |
+|---|---|---|---|---|---|---|---|
+| `pmnist_agem` | 0.003 | — | 76.4 (16) | — | — | — | — |
+| `pmnist_agem` | 0.01 | 75.6 (16) | **77.8** (16) | 77.4 (16) | 75.1 (16) | 68.4 (11) | — |
+| `pmnist_agem` | 0.03 | — | 41.3 (25, 21) | 48.0 (21, 14) | 62.1 (19) | 59.4 (11, 9) | — |
+| `pmnist_agem` | 0.1 | — | 36.4 (40, 20) | 37.0 (21, 8) | 31.6 (5, 8) | 37.8 (11, 8) | — |
+| `pmnist_hlop` | 0.01 | — | 78.7 (9) | 78.8 (9) | 78.5 (9) | 75.9 (8) | — |
+| `pmnist_hlop` | 0.03 | — | 82.1 (9) | 82.7 (9) | 84.1 (9) | 83.5 (9) | — |
+| `pmnist_hlop` | 0.1 | — | 76.5 (12, 10) | 78.5 (12, 13) | 85.1 (10, 9) | **86.3** (9) | 80.7 (5) |
+| `pmnist_hlop` | 0.3 | — | — | — | — | 84.8 (12, 10) | — |
+
+- **Elegidos:** η 0.01 y τ 0.70 en `pmnist_agem`; η 0.1 y τ 0.95 en `pmnist_hlop`. La regla del
+  borde probó η 0.003 y τ 0.60 en el primero, y η 0.3 y τ 0.98 en el segundo; ninguno ganó.
+- **Disparador: no falla.** Con la configuración elegida hubo 16 capturas por corrida en
+  `pmnist_agem` y 9 en `pmnist_hlop`, una por cambio.
+- **En `pmnist_agem`, η ≥ 0.03 hunde el acierto final** (31.6 a 62.1 %) con acierto en línea alto
+  (79 a 88 %). Las capturas se desvían de los cambios en las dos direcciones: hasta 40 por corrida
+  con τ bajo, y hasta 5 con τ alto.
+
+**Medición** (semillas 0 a 9; A, olvido F y acierto en línea en %; diferencias pareadas con IC 95 %):
+
+| Banco | A de `h3c_lo_hlopn` | A de `h3c_hlopn` | A de `h3c_lo` (0.03) | Contra `h3c_hlopn` | Contra `h3c_lo` | F: `lo_hlopn`, `hlopn` y `lo` | A justo después de aprender | Acierto en línea | En línea, 1.ª tarea, contra `h3c_lo` |
+|---|---|---|---|---|---|---|---|---|---|
+| `pmnist_agem` | **76.7** [75.7, 77.6] | 73.1 | 47.0 | +3.5 [0.7, 6.3], 9 de 10 | +29.6 [26.9, 32.4], 10 de 10 | 14.7, 17.9 y 48.3 | 90.5 contra 90.0 y 92.5 | 83.3 contra 77.5 y 87.3 | **−6.0** [−6.2, −5.8] |
+| `pmnist_hlop` | **86.0** [85.8, 86.2] | 81.6 | 70.0 | +4.4 [4.0, 4.8], 10 de 10 | +16.0 [14.1, 17.9], 10 de 10 | 4.6, 4.1 y 20.3 | 90.1 contra 85.2 y 88.3 | 83.2 contra 67.9 y 80.3 | +3.5 [3.2, 3.7] |
+| `smnist_mir` | 19.7 [17.6, 21.7] | — | 18.8 | — | +0.9 [−1.1, 2.8]; 9 semillas sin capturas, idénticas a `h3c_lo` | 96.7 y 97.9 (`lo`) | 97.0 contra 97.1 | 88.5 contra 88.9 | 0.0 |
+
+- **Criterio 1, supera a `h3c_hlopn`: se cumple** en los dos permutados.
+- **Criterio 2, supera a `h3c_lo`: se cumple** en los dos, con menos olvido: F −33.7 [−36.6, −30.7]
+  y −15.7 [−17.8, −13.6] puntos.
+- **Criterio 3, control de daño: falla en `pmnist_agem`.** La primera tarea se aprende 6.0 puntos
+  peor en línea que con `h3c_lo`. Antes de la primera captura la red es `h3c_lo`, y en la primera
+  tarea no hubo capturas en ninguna semilla, así que la diferencia es toda de la tasa: 0.01 contra
+  0.03. En `pmnist_hlop` se cumple: +3.5.
+- **Veredicto, con la regla fijada: no gana.** No reemplaza a `h3c_hlopn` como candidata de bancos.
+  No se ajustó nada sobre las semillas 0 a 9. Queda registrado en la
+  [sección 7](#7-registro-de-resultados-negativos).
+- **Disparador en la medición:** 16.1 capturas por corrida en `pmnist_agem`, con 16 cambios, y 9.0
+  en `pmnist_hlop`, con 9. En `smnist_mir`, 0.1: el cambio de par de dígitos no da novedad.
+- **Costo** (medias de las 10 semillas):
+
+| Banco | Neuronas laterales consolidadas al final, por capa (entrada) | Spikes laterales por muestra aprendida | Spikes por inferencia de la red | CPU por corrida |
+|---|---|---|---|---|
+| `pmnist_agem` | 166 (785), 16 (257) y 1 (257) | 417, contra 425 de `h3c_hlopn` | 3 950, contra 3 939 y 5 336 de `h3c_lo` | 234 s, contra 218 s y 92 s |
+| `pmnist_hlop` | 605 (785), 332 (801) y 60 (801) | 738, contra 552 | 10 025, contra 9 372 y 13 723 | 164 s, contra 142 s y 60 s |
+
+- **Distancia** (puntos de A):
+  - `pmnist_agem`: −7.9 [−10.0, −5.8] contra EWC local y −10.7 [−12.0, −9.3] contra SI local.
+    Contra lo publicado: +8.3 sobre EWC (68.3 %) y +7.0 sobre MAS; −12.5 debajo de A-GEM (89.1 %).
+  - `pmnist_hlop`: −4.2 [−4.7, −3.6] contra EWC local y −5.8 [−6.3, −5.3] contra SI local; +1.3
+    [0.7, 2.0] sobre SGD sin protección. Contra HLOP en su protocolo, −9.2 (95.15 %), antes −13.6.
+    BWT −4.6 contra −1.30 de HLOP.
+- **Lectura.**
+  - Las dos piezas se suman en `pmnist_hlop`. La salida en log-odds sube lo que se aprende en una
+    pasada (90.1 % justo después de aprender, contra 85.2 %) y la proyección retiene casi todo (F
+    4.6). Es el mejor acierto final del proyecto en ese banco: 86.0 %, contra 81.6 % de
+    `h3c_hlopn` y 78.5 % del sueño.
+  - En `pmnist_agem` la suma es chica (+3.5) y tiene un costo: la tasa que protege es lenta. Con la
+    tasa de `h3c_lo` el aprendizaje rápido dispara sorpresas a mitad de tarea, y las capturas
+    consolidan la tarea en curso o se pierden.
+
+**Diagnóstico de la energía residual y la saturación** (semilla piloto 100, la secuencia completa;
+`diag_lohl` de `experiments/exp_externo.py`, archivos `dx7_*` en `results/externo/<banco>/`). Al final
+de cada tarea se mide, en cada capa plástica, la fracción de la energía de la entrada que queda fuera
+del subespacio consolidado, |x − MᵀMx|² / |x|², sobre el test de las tareas vistas y de la siguiente,
+y la fracción de ocultas saturadas o apagadas. Las corridas reproducen las de la calibración.
+
+| Banco y aprendiz | A | Consolidadas al final, capas 1, 2 y 3 | Residuo de las tareas viejas, capas 1, 2 y 3 | Residuo de la tarea siguiente, capas 1, 2 y 3 | Ocultas saturadas, capas 1 y 2 |
+|---|---|---|---|---|---|
+| `pmnist_hlop`, `h3c_lo_hlopn` (η 0.1, τ 0.95) | 86.3 | 605, 334 y 61 | 0.05, 0.05 y 0.05 | 0.50, 0.32 y 0.21 | 0.000 y 0.004 |
+| `pmnist_hlop`, `h3c_hlopn` (η 0.03, τ 0.9) | 81.3 | 439, 158 y 15 | 0.11, 0.10 y 0.09 | 0.62, 0.39 y 0.24 | 0.000 y 0.002 |
+| `pmnist_agem`, `h3c_lo_hlopn` (η 0.01, τ 0.7) | 77.1 | 149, 16 y 1 | 0.28, 0.22 y 0.21 | 0.79, 0.35 y 0.24 | 0.000 y 0.019 |
+| `pmnist_agem`, `h3c_hlopn` (η 0.03, τ 0.7) | 75.7 | 150, 16 y 1 | 0.28, 0.23 y 0.23 | 0.79, 0.35 y 0.24 | 0.000 y 0.020 |
+| `pmnist_agem`, `h3c_lo_hlopn` (η 0.03, τ 0.7) | 38.6 | 605, 69 y 1 | 0.19, 0.26 y 0.24 | 0.20, 0.27 y 0.22 | 0.000 y 0.016 |
+
+- **Saturación: no es el problema en los bancos.** A lo sumo el 2 % de las ocultas de la capa 2,
+  contra el 17 % en W4 (8.1).
+- **Energía residual.** Con τ 0.7, en las capas 2 y 3 se consolidan 16 y 1 neuronas: la dirección
+  dominante, la media de la actividad, explica casi toda la energía. El 21 a 23 % restante, donde está
+  lo que distingue las clases, queda sin proteger. Con τ 0.95 en `pmnist_hlop`, las tareas viejas
+  dejan fuera solo el 5 % en las tres capas, y el olvido baja a 4.6 puntos.
+- **El colapso con η 0.03 en `pmnist_agem`.** Hubo 9 capturas durante la segunda tarea y 25 en la
+  corrida, contra 16 cambios. La capa 1 llega a 605 neuronas consolidadas de 785 en la tercera tarea,
+  y cada tarea nueva encuentra libre solo el 20 % de la energía de su entrada. Justo después de
+  aprender acierta 90.3 %, como las otras, pero el acierto final cae a 38.6 % (olvido 55.0 puntos): lo que se pierde es lo
+  aprendido, no la capacidad de aprender. Con la misma η y la salida de H3c hubo 16 capturas: el
+  disparador falla con el aprendizaje rápido.
+
+**Paso siguiente propuesto, a preinscribir: el proyector suave de tipo OWM** de
+[8.5](#85-líneas-exploratorias-cambios-de-dominio), P = (I + R/α)⁻¹, con R la correlación
+acumulada de la entrada de cada capa.
+
+- No depende de capturas, así que no lo afecta el disparo de más que trae la tasa rápida. Permitiría
+  la tasa de `h3c_lo`, que es lo que pide el control de daño.
+- Protege cada modo en proporción a su energía, también los débiles que el umbral τ deja fuera en
+  las capas 2 y 3.
+- En la prueba idealizada de 8.5 igualó o superó a la consolidación dura: +0.4 puntos de acierto
+  final y +1.1 en línea.
+- Escalar el error que baja queda para la saturación de la oculta 2 en el mundo (8.1), que en los
+  bancos no aparece.
+
+### 6.17 La etapa 4 con la salida en log-odds: la compuerta en W4
+
+**Pregunta** (metadato: 2026-12-21). El criterio 3 de la etapa 4 dice que la compuerta ahorra energía
+de aprender sin perder vida ni anticipación. Se estableció en necesidad 6, en W2 y con la salida de
+H3c ([6.2.9](#629-necesidad-6-período-crítico-y-salida-de-la-etapa-4)). Con la salida en log-odds la
+compuerta abre distinto: en 6.12, la probabilidad media de abrir bajó de 0.83 a 0.72.
+
+**Preinscripción.** Criterios en `results/mundo/criterios_necesidad_e5f.json`, fijados antes de medir
+(06b07cc). No hay parámetros libres. Veredicto en `results/mundo/necesidad_e5f/ne5f_veredicto.json`.
+
+- **Condiciones:** lo, el default al preinscribir (período crítico, g3 y salida en log-odds, sin
+  velocidad por modo), contra lo_siempre, el mismo cerebro con la compuerta «siempre». W4 sin cambios.
+- **Semillas:** 272 nuevas, de la 1698 a la 1969, las mismas en las dos condiciones.
+- **Criterios**, con los márgenes de necesidad 4 y 6:
+  1. energía de aprender de lo menor que la de lo_siempre (IC 95 % < 0);
+  2. vida no inferior: IC de lo − 0.9 lo_siempre > 0, sin McNemar a favor de lo_siempre;
+  3. anticipación no inferior, con margen de 0.03;
+  4. actividad estable en al menos el 95 % de las vidas.
+- **Balance:** con la fórmula auditada ([6.15](#615-auditoría-del-balance-de-energía)), descriptivo.
+
+**Resultado** (272 vidas por condición):
+
+| Condición | Vida media (pasos) | Llegan al horizonte | Anticipación | Energía de aprender por paso | Compuerta abierta | Balance neto por paso: media por vida y global | Balance total después del destete: media por vida y global | Vidas estables |
+|---|---|---|---|---|---|---|---|---|
+| (lo) default de 6.12 | 19 283 | 87 | 0.837 | 3.59 × 10⁻⁴ | 0.71 | −1.76 y −1.06 × 10⁻⁴ | −1.48 y −0.33 × 10⁻⁴ | 263 (96.7 %) |
+| (lo_siempre) sin compuerta | 19 622 | 82 | 0.853 | 5.11 × 10⁻⁴ | 1 | −1.72 y −1.08 × 10⁻⁴ | −1.56 y −0.33 × 10⁻⁴ | 264 (97.1 %) |
+
+- **Criterio 1, energía: se cumple.** lo − lo_siempre −1.52 × 10⁻⁴ por paso (IC [−1.59, −1.46] ×
+  10⁻⁴), menor en 265 de 272 vidas: un 30 % menos, contra el 23 % de necesidad 6. lo aprende en 0.66
+  pasos de cada uno; lo_siempre, en 0.92.
+- **Criterio 2, vida: se cumple.** lo − 0.9 lo_siempre +1 623 (IC [344, 2 903]). La diferencia
+  directa es −339 (IC [−1 681, 1 003]). McNemar: 51 vidas en las que solo lo llega al horizonte,
+  contra 46 en las que solo llega lo_siempre: no es significativo a favor de lo_siempre (p 0.73).
+- **Criterio 3, anticipación: se cumple, con una pérdida medible.** lo − lo_siempre −0.016 (IC
+  [−0.026, −0.006]): el límite inferior queda dentro del margen de 0.03. Por tercio de vida: −0.009
+  [−0.023, 0.005], −0.018 [−0.027, −0.009] y −0.018 [−0.029, −0.007]. Tras una estación que vuelve,
+  −0.019 [−0.028, −0.010]; tras reglas nuevas, −0.017 [−0.033, 0.000].
+- **Criterio 4, estabilidad: se cumple.** 96.7 % de las vidas de lo. Ocultas saturadas en la última
+  ventana: 0.106 y 0.107.
+- **Veredicto: el criterio 3 de la etapa 4 se sostiene con la salida en log-odds.** El default no
+  cambia en esta prueba.
+- **Alcance.** lo era el default al preinscribir. Desde 6.14 el default suma la velocidad por modo, y
+  este chequeo no la cubre.
+- **Descriptivo.**
+  - Balance neto: lo − lo_siempre −0.4 × 10⁻⁵ (IC [−2.4, 1.6] × 10⁻⁵). Lo que lo ahorra en aprender,
+    1.5 × 10⁻⁴ por paso, lo pierde en ingreso: 2.30 contra 2.49 × 10⁻³ por paso de tasa global. El
+    límite inferior queda fuera del margen de 10⁻⁵ de necesidad 4, que no es criterio de esta
+    prueba.
+  - Con la fórmula anterior, sin la penalidad, la diferencia era +1.1 × 10⁻⁵ (IC [0.2, 2.1] × 10⁻⁵).
+  - Reaprendizaje, mediana de Kaplan-Meier: tras reglas nuevas, 580 pasos contra 571; tras una
+    estación que vuelve, 246 contra 231.
+- **Lectura.** En necesidad 4 y 5, la pérdida de anticipación estaba en el primer tercio de la vida.
+  Aquí, con el período crítico, el primer tercio no pierde y la pérdida aparece después. La pérdida,
+  0.016, es la mitad del margen y no cambia la vida. Interpretación probable, no medida: en modo
+  «consolidado» la compuerta abre con probabilidad κ ε, chica cuando el error es bajo, y deja de
+  afinar lo que ya anticipa bien.
+
+### 6.18 Sueño con salida en log-odds y sueño en W4: etapa 5, octava prueba
+
+Registrada en sus criterios como séptima prueba; en el orden del README es la octava. Se midió
+contra `lo`, el default de 6.12, sin la velocidad por modo de 6.14. Dos partes, cada una preinscrita
+antes de medir. Parte 1: el sueño de
+[6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba) con la salida en log-odds del default ([6.12](#612-error-de-salida-en-el-dominio-log-odds-prueba-formal)), en los tres bancos
+(`results/externo/criterios_etapa5_sueno_2.json`, 88aa967). Parte 2: el sueño en W4, el mundo de
+evaluación, contra el default, con un control de validez previo por la regla 6 de
+[2.5](#25-plan-de-investigación-por-etapas) (`results/mundo/criterios_necesidad_su.json`, b02fb35).
+
+**Parte 1: bancos.** `h3c_lo_sueno` es `h3c_sueno` con la salida que aprende con d = t − e. Los
+hiperparámetros son los de 6.13, sin recalibrar, con la tasa de `h3c` en cada banco: la única
+diferencia es la regla de la salida. En `smnist_mir`, las semillas 0 a 9 ya se habían visto en el
+diagnóstico de 6.13, así que el criterio usa 20 semillas nuevas, de la 10 a la 29.
+
+| `smnist_mir`, semillas 10 a 29 | Salida en log-odds | Salida de H3c | Diferencia, IC 95 % |
+|---|---|---|---|
+| Acierto final A, % | 77.1 | 74.8 | +2.3 [−2.9, 7.4], 13 de 20 |
+| Olvido F | 0.23 | 0.10 | +0.13 [0.08, 0.18] |
+| Acierto final en la última tarea, % | 91.2 | 42.6 | +48.7 [31.7, 65.7] |
+| Acierto final por tarea, % | 89.8, 69.7, 59.7, 75.0, 91.2 | 95.9, 84.5, 75.3, 75.8, 42.6 | — |
+| A justo después de aprender, % | 95.6 | 83.0 | +12.6 [8.4, 16.9] |
+| Acierto en línea, % | 89.8 | 71.3 | +18.5 [15.5, 21.4] |
+| Repasos por muestra | 6.3 | 8.2 | — |
+
+- **Criterio principal: no se cumple.** +2.3 puntos con IC [−2.9, 7.4]: el límite inferior no pasa de 0.
+- **Lo que cambia.** Con la salida en log-odds, la red aprende la tarea nueva: la última termina en
+  91.2 % contra 42.6 %, y aprende más dentro de cada tarea. Pero olvida más las viejas: F sube 0.13.
+  Las dos cosas casi se compensan en el acierto final.
+
+**Permutados** (semillas 0 a 9; diferencias pareadas contra el sueño con la salida de H3c):
+
+| Banco | A con salida en log-odds, % | A con salida de H3c, % | Diferencia, puntos | Olvido F | Última tarea, % | A justo después, % | En línea, % | Repasos por muestra |
+|---|---|---|---|---|---|---|---|---|
+| `pmnist_agem` | **87.6** [87.4, 87.8] | 80.9 | **+6.7** [4.8, 8.7], 10 de 10 | 0.05 contra 0.04 | 92.2 contra 74.9 | 92.5 contra 81.6 | 88.4 contra 70.9 | 6.6 contra 8.3 |
+| `pmnist_hlop` | **86.8** [86.5, 87.2] | 78.5 | **+8.4** [6.7, 10.1], 10 de 10 | 0.03 contra 0.02 | 88.1 contra 71.1 | 89.3 contra 77.5 | 84.3 contra 67.0 | 7.4 contra 9.2 |
+
+- **No inferioridad en los permutados: se cumple, y con ganancia.** En los dos sube más de 6 puntos:
+  aprende mucho más dentro de cada tarea y olvida casi lo mismo.
+- **Distancia en `pmnist_agem`.** Empata con SI local, que usa gradiente y fronteras de tarea (+0.3,
+  IC [−0.4, 1.0]), y supera a EWC local (+3.1, IC [1.3, 4.8]). Contra lo publicado: +1.9 sobre RWALK
+  (85.7 %), −1.5 debajo de A-GEM (89.1 %), −1.9 debajo de GEM (89.5 %) y −5.9 debajo de PROG-NN
+  (93.5 %). Supera a la proyección con necesidad por 14.5 puntos.
+- **Distancia en `pmnist_hlop`.** −8.3 debajo de HLOP (95.15 %), −4.6 debajo del EWC publicado
+  (91.45 %) y −3.3 y −4.9 debajo de EWC y SI locales. Supera a la proyección con necesidad por 5.3.
+- **Veredicto, con la regla fijada.** El criterio principal, en el dividido, no se cumple. Por eso la
+  versión candidata del sueño sigue siendo la de la salida de H3c, aunque la de log-odds gana en los
+  dos permutados y no pierde en el dividido.
+**Parte 2: W4.**
+
+- **El sueño en el cerebro del mundo** (`CerebroTasas(sueno=...)`).
+  - El hipocampo es el de 6.13, sobre la entrada sensorial de la red (17 líneas), con una asamblea
+    por símbolo enseñado y por contexto.
+  - Codifica, y la presión crece, solo en los eventos de aprendizaje, los que abre la compuerta de
+    necesidad. Al superar el umbral, la red duerme.
+  - Dormida, no percibe ni aprende del mundo, el actor y el crítico no aprenden, y la acción es
+    esperar: no atiende otra fuente ni apuesta.
+  - Repasa 10 muestras generadas por paso hasta completar r P. Cada repaso se cobra como aprender, en
+    spikes esperados y sinapsis cambiadas, y el mundo sigue cobrando el costo basal.
+- **Control de validez: no pasa** (default `lo`, semillas piloto 520 a 579, la regla de olvido de W5).
+  - Al volver una estación, el acierto de las 200 predicciones siguientes queda en 0.76; con reglas
+    nuevas, en 0.43. Diferencia +0.33, IC [0.30, 0.36], contra el margen de 0.10.
+  - Mediana de Kaplan-Meier: 247 pasos al volver y 538 con reglas nuevas.
+  - El default no olvida en W4: la medición del sueño es descriptiva.
+- **Calibración** (semillas piloto 580 a 599; umbral 30; r, repasos por unidad de presión):
+
+| Condición | Vida media (pasos) | Anticipación | Pasos dormido | Repasos por evento de aprendizaje | Energía de los repasos por paso |
+|---|---|---|---|---|---|
+| `lo`, el default | 19 964 | 0.825 | — | — | — |
+| sueño, r 0.5 | 14 590 | 0.762 | 2.2 % | 0.24 | 8.5 × 10⁻⁵ |
+| sueño, r 2 | 11 118 | 0.718 | 7.3 % | 0.98 | 3.4 × 10⁻⁴ |
+| sueño, r 8 | 5 246 | 0.619 | 23.8 % | 3.7 | 1.2 × 10⁻³ |
+
+  La vida y la anticipación bajan con cada repaso. La regla elige r 0.5, el extremo inferior de la
+  grilla. Con r 0.5, la energía de los repasos es casi un cuarto de la energía de aprender del
+  default (3.6 × 10⁻⁴ por paso).
+- **Medición descriptiva** (272 semillas nuevas, de la 2242 a la 2513, las mismas en las dos
+  condiciones; r 0.5):
+
+| Condición | Vida media (pasos) | Llegan al horizonte | Anticipación | Tras una estación que vuelve: pasos (previo → caída) | Tras reglas nuevas: pasos (previo → caída) | Energía de aprender por paso | Balance por paso, sin la penalidad de las apuestas erradas |
+|---|---|---|---|---|---|---|---|
+| (su) default con sueño | 16 032 | 44 | 0.785 | 265 (0.86 → 0.79) | 744 (0.81 → 0.42) | 4.4 × 10⁻⁴ | +0.71 × 10⁻⁴ |
+| (lo) default | 18 014 | 65 | 0.824 | 246 (0.88 → 0.81) | 586 (0.84 → 0.46) | 3.6 × 10⁻⁴ | +0.77 × 10⁻⁴ |
+
+  El balance de la tabla es la definición anterior a la auditoría de [6.15](#615-auditoría-del-balance-de-energía), que no descuenta la
+  penalidad de las apuestas erradas; las vidas se midieron antes de esa corrección.
+
+  - Vida: su − lo −1 982 pasos, IC [−3 413, −550]; su − 0.9 lo −180, IC [−1 543, 1 182]. McNemar: 24
+    vidas en las que solo su llega al horizonte contra 45 en las que solo llega lo (p 0.008 a favor
+    de lo).
+  - Anticipación: −0.039, IC [−0.054, −0.024], más allá del margen de 0.03. Baja tras las estaciones
+    que vuelven (−0.035, IC [−0.052, −0.018]) y más tras reglas nuevas (−0.068, IC [−0.089, −0.047]).
+  - Estabilidad: 97.1 % de las vidas, contra 97.4 %.
+  - Costo del sueño: 2.1 % de los pasos dormido, 147 sueños por vida, 0.23 repasos por evento de
+    aprendizaje y 7.8 × 10⁻⁵ de energía por paso. La energía de aprender sube 21 %. El hipocampo
+    termina con 11 asambleas y abre 1.8 contextos por vida.
+  - Con la regla de necesidad 4, ninguno de los dos primeros criterios se cumpliría. Como la prueba
+    no es válida, el resultado es descriptivo.
+
+**Lectura.**
+
+- **En W4 no hay olvido que el sueño pueda reparar.** El default casi no olvida al volver una
+  estación (0.81 contra 0.88 antes del cambio), igual que con la proyección en 6.10. El sueño solo
+  agrega su costo.
+- **El sueño cobra más que su energía.** Con el 2 % del tiempo dormido y 21 % más de energía de
+  aprender, la anticipación baja aun tras las estaciones que vuelven, lo que el sueño debería
+  proteger. Causas candidatas, no aisladas:
+  - los repasos generados de una entrada casi binaria de 17 líneas, recortados a [0, 1], enseñan
+    patrones que el mundo no produce;
+  - los pasos sin percibir ni apostar.
+- **En los bancos, la salida en log-odds cambia qué falla.** En el dividido aprende la tarea nueva y
+  olvida más las viejas. El sueño sigue protegiendo (sin sueño, el olvido de `h3c_lo` es 0.98), pero
+  menos que con la salida de H3c. En los permutados, donde las clases no compiten entre tareas, la
+  velocidad de la salida en log-odds se suma a la protección del sueño: es la mejor cifra del
+  proyecto en los dos bancos.
+
+**Decisión, con las reglas fijadas.**
+
+- Parte 1: no se cumple el criterio principal, y la no inferioridad en los permutados sí, con
+  ganancia. Por la regla preinscrita, la versión candidata del sueño sigue siendo la de la salida de
+  H3c ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)). Queda registrado en la [sección 7](#7-registro-de-resultados-negativos). Las dos versiones quedan en el código.
+- Parte 2: W4 no pasa su control de validez, así que la medición es descriptiva. Por la regla 6 de
+  [2.5](#25-plan-de-investigación-por-etapas), el sueño no se borra: queda en el código como candidato fuera del
+  default, en la red del banco (`RedTasas(sueno=...)`) y en el cerebro del mundo
+  (`CerebroTasas(sueno=None)` por defecto), con tests.
+
+**Paso siguiente propuesto.**
+
+- Un mundo validado donde el default olvide: es el requisito para medir cualquier pieza contra el
+  olvido, la proyección y el sueño incluidos. W5 lo intentó y no se pudo validar ([6.11](#611-memoria-de-largo-plazo-w5-etapa-5-quinta-prueba)).
+- Para el sueño con la salida en log-odds, que gana en los permutados, cerrar la brecha del
+  dividido: separar el olvido de lo viejo del aprendizaje de lo nuevo, por ejemplo con la prioridad
+  del repaso sin las asambleas de la tarea en curso. Medirlo con el default vigente, que agrega la
+  velocidad por modo.
+- En el mundo, aislar la causa de la pérdida de anticipación con repasos que no se recorten, o con
+  un hipocampo binario.
+
 ## 7. Registro de resultados negativos
 
 Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de la medición; las
@@ -3986,6 +4340,8 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 
 | Fecha | Componente | Qué se probó | Qué pasó | Causa |
 |---|---|---|---|---|
+| 2026-12-21 | Etapa 5 | Octava prueba: el sueño con repaso generativo con la salida en log-odds del default, en los bancos (contra el sueño con la salida de H3c) y en W4 (contra el default, 272 semillas, 2242 a 2513), con control de validez previo | En `smnist_mir`, 20 semillas nuevas: 77.1 % contra 74.8 %, +2.3 (IC [−2.9, 7.4]); no cumple. En los permutados gana: +6.7 y +8.4 puntos. W4 no pasa su control de validez: al volver una estación, el default queda en 0.76 contra 0.43 con reglas nuevas. Descriptivo en W4: −1 982 pasos de vida (IC [−3 413, −550]) y −0.039 de anticipación ([6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba)) | En los bancos, la salida en log-odds aprende la tarea nueva (última tarea 91.2 contra 42.6 %) y olvida más las viejas (0.23 contra 0.10). En W4 no hay olvido que reparar, y el sueño cobra su energía y sus pasos sin percibir; la pérdida de anticipación no está aislada. Por la regla 6, el sueño no se borra |
+| 2026-12-21 | Etapa 5 | Séptima prueba: proyección con necesidad y salida en log-odds (`h3c_lo_hlopn`) en los bancos externos, semillas 0 a 9, contra `h3c_hlopn` y `h3c_lo` ([6.16](#616-proyección-con-necesidad-y-salida-en-log-odds-etapa-5-séptima-prueba)) | Supera a las dos piezas en los dos permutados: +3.5 (IC [0.7, 6.3]) y +4.4 (IC [4.0, 4.8]) puntos de A contra `h3c_hlopn`, +29.6 y +16.0 contra `h3c_lo`; 86.0 % en `pmnist_hlop`. Falla el control de daño en `pmnist_agem`: la primera tarea se aprende 6.0 puntos peor en línea que con `h3c_lo` (IC [−6.2, −5.8]). No gana por la regla preinscrita | La calibración eligió η 0.01 en `pmnist_agem`, contra 0.03 de `h3c_lo`, y en la primera tarea la red es `h3c_lo`: la pérdida es de la tasa. Con η ≥ 0.03, el aprendizaje rápido dispara capturas fuera de los cambios de tarea y el acierto final cae a 31.6 a 62.1 % |
 | 2026-12-21 | Medición, balance de energía | El balance por paso de W4 informado en 6.10 y 6.12 ([6.15](#615-auditoría-del-balance-de-energía)) | Era positivo para condiciones que mueren en la mayoría de las vidas: +1.1 × 10⁻⁴ en el default de 6.10, que muere en 268 de 272. Con la penalidad de la apuesta errada, −4.0 × 10⁻⁴. En 6.12, la lectura de que lo baja el balance 3.0 × 10⁻⁵ contra pc se invierte: lo sube el balance 2.0 × 10⁻⁴ (IC [1.6, 2.4] × 10⁻⁴). El criterio 2 de la etapa 4, medido en W2, se sostiene. El criterio del balance de 6.14 se aplicó con la fórmula anterior: con la penalidad, vm − lo pasa de −3.8 × 10⁻⁵ a +1.5 × 10⁻⁴ (IC [1.3, 1.7] × 10⁻⁴) | La fórmula, (ingreso − gasto) / vida, se escribió para W2, que no tiene penalidad. W4 agregó un flujo que el mundo descuenta de E sin pasar por el gasto. La fórmula omitía además el daño de las amenazas, 1 × 10⁻⁵ por paso. Corregida con un libro de energía por agente y un test de invariante |
 | 2026-12-21 | Cerebro, velocidad por modo local | Prueba formal en W4 contra el default vigente, 272 semillas nuevas (1970 a 2241), tras ganar en los bancos ([6.14](#614-velocidad-propia-por-modo-local-prueba-formal)) | Desvío de medición: el criterio del balance se aplicó primero con la fórmula anterior a la auditoría de 6.15, sin la penalidad de la apuesta errada, y dio −3.8 × 10⁻⁵ por paso, fuera del margen; la decisión había sido no pasar al default | La fórmula omitía la penalidad. Con la métrica corregida, el criterio y el margen sin cambios, da +1.52 × 10⁻⁴ (IC [1.31, 1.73] × 10⁻⁴) y la velocidad por modo pasó al default |
 | 2026-12-21 | Cerebro, salida en log-odds | La salida que pasó al default en W4, medida en los tres bancos externos de la comparación 1 contra h3c, semillas 0 a 9 ([6.12](#612-error-de-salida-en-el-dominio-log-odds-prueba-formal)) | El acierto final no sube en ningún banco: +0.1 (IC [−4.3, 4.4]) en `pmnist_agem`, −13.5 (IC [−17.8, −9.2]) en `pmnist_hlop` y −0.2 en `smnist_mir`. El olvido sube 11.3 y 16.0 puntos en los permutados | Aprende más rápido sin protección, y olvida más. La pérdida de `pmnist_hlop` es de la tasa 0.1 que eligió el desempate de una calibración de 3 tareas: con la tasa 0.03 de h3c, el acierto final empata (−0.3, IC [−1.5, 1.0]). No impidió el paso al default (regla 6 de 2.5) |
@@ -4117,8 +4473,11 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
   con semillas nuevas; necesidad 4, la prueba de salida, cumplió 3 de 4 criterios con g2 y el
   default volvió a aprender siempre; necesidad 5, con la compuerta g3, dio el mismo resultado, con
   la pérdida de anticipación en el primer tercio de la vida; necesidad 6, con un período crítico
-  igual a la crianza y después g3, cumplió los 4 criterios. Los pasos propuestos están en
-  [Lo que sigue](#lo-que-sigue).
+  igual a la crianza y después g3, cumplió los 4 criterios. Con la salida en log-odds, en W4, el
+  criterio 3 se sostiene: 30 % menos de energía de aprender que aprender siempre, con la vida no
+  inferior y la anticipación 0.016 más baja, dentro del margen
+  ([6.17](#617-la-etapa-4-con-la-salida-en-log-odds-la-compuerta-en-w4)). Los pasos propuestos están
+  en [Lo que sigue](#lo-que-sigue).
 - **Pendiente: saturación de las ocultas con la plasticidad.** En necesidad 4, la fracción de
   unidades ocultas saturadas o apagadas (media de la ventana de 1 000 pasos > 0.95 o < 0.01) crece
   con la vida. En la última ventana es 0.076 en g2 y 0.077 en aprender siempre, contra 0.007 sin
@@ -4129,7 +4488,8 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
   0.28. Con la salida en log-odds, el default desde 6.12, en W4 la última ventana da 0.104 contra
   0.031 con la salida de H3c, y 6 de 272 vidas superan el umbral
   ([6.12](#612-error-de-salida-en-el-dominio-log-odds-prueba-formal)).
-  - **Diagnóstico** (metadato: 2026-12-21; 20 vidas piloto de W4, semillas 100 a 119, lo contra pc,
+  - **Diagnóstico** (metadato: 2026-12-21; 20 vidas piloto de W4, semillas 100 a 119, lo, el default
+    de 6.12, sin la velocidad por modo de 6.14, contra pc,
     ventanas de 1 000 pasos después del destete; `diag_saturacion` de `experiments/exp_necesidad.py`,
     resumen en `results/mundo/necesidad_e5f/ne5f_saturacion_resumen.json`). Sin cambiar la regla.
   - **Dónde.** La saturación está en la oculta 2, la que recibe el error de la salida: 0.167 de
@@ -4161,8 +4521,15 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
     proyección queda como candidata de bancos.
   - La proyección queda como candidata fuera del default (regla 6 de
     [2.5](#25-plan-de-investigación-por-etapas)).
-  - La sexta, sueño con repaso generativo ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)), gana en los tres bancos y queda como
-    candidato para la prueba en el mundo W4.
+  - La séptima ([6.16](#616-proyección-con-necesidad-y-salida-en-log-odds-etapa-5-séptima-prueba)),
+    la proyección con la salida en log-odds, supera a cada pieza sola en los dos permutados y falla
+    el control de daño en el de A-GEM: no reemplaza a `h3c_hlopn`.
+  - La sexta, sueño con repaso generativo ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)), gana en los tres bancos. La octava ([6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba)):
+    con la salida en log-odds no mejora con claridad, y en W4, que no pasó su control de validez,
+    dormir cuesta vida. El sueño queda como candidato fuera del default.
+- **Balance de energía auditado** ([6.15](#615-auditoría-del-balance-de-energía)). El balance por
+  paso incluye desde ahí la penalidad de las apuestas erradas y el daño; las vidas nuevas llevan el
+  libro de energía por agente.
 - **Comparación externa** ([9.1](#91-comparación-externa)), ronda 1 medida: en MNIST permutado
   y dividido de una pasada, la red queda al nivel de SGD sin protección. Las brechas medidas son,
   en este orden, el olvido, la velocidad en una pasada y, en el dividido por clases, la falta de
@@ -4655,6 +5022,7 @@ con DSR, así que no se exige reproducción: van da 84.6 % contra 70.61 % del Ba
 | **h3c con proyección ortogonal hebbiana, τ 0.70 (etapa 5, [6.8](#68-proyección-ortogonal-hebbiana-etapa-5-segunda-prueba))** | **74.3** [72.4, 76.2] | 0.17 | 90.0 | 77.9 | 42 059 | 3 954 |
 | h3c con proyección y necesidad, τ 0.70 (etapa 5, [6.9](#69-proyección-con-necesidad-y-mundo-con-recurrencia-etapa-5-tercera-prueba); candidata fuera del default) | 73.1 [70.6, 75.7] | 0.18 | 90.0 | 77.5 | 42 959 | 3 939 |
 | **h3c con sueño con repaso generativo, Θ 30, r 16 (etapa 5, [6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba); candidata fuera del default)** | **80.9** [78.9, 82.8] | 0.04 | 81.6 | 70.9 | 50 394 | 5 062 |
+| **h3c con salida en log-odds y sueño (etapa 5, [6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba))** | **87.6** [87.4, 87.8] | 0.05 | 92.5 | 88.4 | 20 547 | 5 061 |
 | h3c, muestra por muestra | 46.6 [43.9, 49.3] | 0.37 | 81.7 | 68.7 | 49 847 | 5 197 |
 | fa | 46.8 [43.5, 50.1] | 0.37 | 81.8 | 68.2 | 50 394 | 5 201 |
 | DFA | 43.2 [39.8, 46.6] | 0.18 | 59.8 | 50.1 | 53 629 | 4 100 |
@@ -4687,6 +5055,7 @@ aprendizaje y la Fisher acumulada en la única pasada.
 | **h3c con proyección ortogonal hebbiana, τ 0.90 (etapa 5, [6.8](#68-proyección-ortogonal-hebbiana-etapa-5-segunda-prueba))** | **81.9** [81.7, 82.2] | 0.04 | 85.4 | 68.1 | 61 000 | 9 393 |
 | h3c con proyección y necesidad, τ 0.90 (etapa 5, [6.9](#69-proyección-con-necesidad-y-mundo-con-recurrencia-etapa-5-tercera-prueba); candidata fuera del default) | 81.6 [81.2, 81.9] | 0.04 | 85.2 | 67.9 | 61 000 | 9 372 |
 | h3c con sueño con repaso generativo, Θ 30, r 16 (etapa 5, [6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba); candidata fuera del default) | 78.5 [76.7, 80.2] | 0.02 | 77.5 | 67.0 | 56 560 | 14 224 |
+| **h3c con salida en log-odds y sueño (etapa 5, [6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba))** | **86.8** [86.5, 87.2] | 0.03 | 89.3 | 84.3 | 50 810 | 14 218 |
 | fa | 70.3 [68.6, 71.9] | 0.17 | 86.0 | 70.6 | 60 990 | 13 077 |
 | DFA | 74.1 [72.5, 75.8] | 0.14 | 87.0 | 72.5 | 60 870 | 13 272 |
 | bp en la misma red en tasas | 69.4 [67.7, 71.1] | 0.25 | 91.9 | 83.5 | 27 480 | 7 269 |
@@ -4716,6 +5085,7 @@ h3c (BWT −17.5) queda en el nivel del Baseline, 24.9 puntos debajo de HLOP.
 | h3c con el mismo sueño y 50 ejemplos crudos por clase (control) | 72.1 [62.9, 81.4] | 0.18 | 86.6 | 71.6 | 550 | 6 900 |
 | h3c con sueño y proyección con necesidad | 77.3 [71.9, 82.6] | 0.07 | 82.8 | 70.7 | 516 | 6 781 |
 | h3c con salida en log-odds y sueño (diagnóstico posterior, [6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)) | 79.0 [73.8, 84.3] | 0.20 | 95.2 | 89.9 | 302 | 7 119 |
+| h3c con salida en log-odds y sueño, semillas 10 a 29 ([6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba)) | 77.1 [73.4, 80.8] | 0.23 | 95.6 | 89.8 | 285 | 7 047 |
 | h3c, muestra por muestra | 18.9 [18.7, 19.0] | 0.98 | 97.0 | 89.3 | 304 | 5 834 |
 | fa | 19.1 [18.0, 20.1] | 0.96 | 95.9 | 81.9 | 476 | 5 250 |
 | DFA | 18.8 [18.6, 19.1] | 0.98 | 97.1 | 83.2 | 416 | 5 702 |
@@ -4835,11 +5205,29 @@ Filas en las tablas de arriba.
 - Lo que falta es aprender en una pasada: la última tarea del dividido, y lo que se aprende dentro de
   cada tarea en los permutados.
 
+**Etapa 5, octava prueba: el sueño con la salida en log-odds** ([6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba)). Filas en las tablas de arriba.
+
+- En los permutados, 87.6 % en el de A-GEM, a la par de SI local con gradiente y fronteras de tarea y
+  1.5 puntos debajo de A-GEM, y 86.8 % en el de HLOP, 8.3 debajo de HLOP.
+- En el dividido, 77.1 % con 20 semillas nuevas: aprende la última tarea (91.2 %) y olvida más las
+  viejas. No supera con claridad al sueño con la salida de H3c.
+
 **Velocidad por modo local, en el default desde 6.14** ([6.14](#614-velocidad-propia-por-modo-local-prueba-formal)).
 `h3c_lo_vm` contra `h3c_lo`, los dos calibrados con la secuencia completa, semillas 0 a 9
 (metadato: 2026-12-21; resumen en `results/externo/resumen_modos.json`). Acierto en línea 80.5 % en
 `pmnist_agem` (+5.0) y 84.9 % en `pmnist_hlop` (+13.5); acierto final 63.3, 72.1 y 37.5 %, este
 último en `smnist_mir`, el doble que el control (18.8 %), con el acierto en línea cayendo a 42.1 %.
+
+**Etapa 5, séptima prueba: proyección con necesidad y salida en log-odds**
+([6.16](#616-proyección-con-necesidad-y-salida-en-log-odds-etapa-5-séptima-prueba)). `h3c_lo_hlopn`,
+semillas 0 a 9 (resumen en `results/externo/resumen_etapa5_lo_hlopn.json`).
+
+- `pmnist_hlop`: 86.0 %, +4.4 puntos sobre la proyección sola y +16.0 sobre la salida en log-odds
+  sola, 10 de 10. Queda 9.2 debajo de HLOP (95.15 %), antes 13.6, y 1.3 sobre SGD sin protección.
+  Justo después de cada tarea, 90.1 %.
+- `pmnist_agem`: 76.7 %, +3.5 y +29.6. Queda 8.3 sobre el EWC publicado y 12.5 debajo de A-GEM.
+- No gana: falla el control de daño en `pmnist_agem`, donde la tasa elegida aprende la primera
+  tarea 6.0 puntos más lento que `h3c_lo`.
 
 **Estado del arte relevado.** Métodos de aprendizaje con reglas locales o bioinspiradas y lo que
 publican. Las cifras están verificadas en la fuente original; «una pasada» marca si el trabajo
@@ -4963,7 +5351,7 @@ python -m pytest -q nucleo bench/lenguaje       # equivalencia del núcleo Rust 
 reanudable por semilla; los criterios de cada prueba están en `results/mundo/`.
 
 ```bash
-NECESIDAD=lo python experiments/exp_necesidad.py vida lo 100  # una vida del cerebro por defecto en W4
+NECESIDAD=vm python experiments/exp_necesidad.py vida vm 100  # una vida del cerebro por defecto en W4
 python experiments/exp_necesidad.py correr a,b,c,d 33-65    # las vidas que falten (necesidad 3)
 python experiments/exp_necesidad.py resumen 33-65           # tabla por condición
 python experiments/exp_necesidad.py veredicto               # aplica los criterios preinscritos
@@ -4980,7 +5368,7 @@ python experiments/exp_externo.py resumen                   # tablas y diferenci
 
 ```python
 from bioelastic.mundo import Agente
-agente = Agente(semilla=0)                    # CerebroTasas por defecto (4.1): período crítico, g3, log-odds
+agente = Agente(semilla=0)                    # CerebroTasas por defecto (4.1): período crítico, g3, log-odds, modos
 techo = Agente(semilla=0, aprendiz="minimo")  # aprendiz mínimo con la tabla de pares
 ```
 
@@ -5069,6 +5457,7 @@ experiments/lanzar_fase4.sh 0 1 100 f4r                     # mundo, fase 4 redu
 | `agent/etapa5d` | etapa 5, cuarta prueba: mundo W4 y proyección en W4 ([6.10](#610-un-mundo-en-el-que-la-inteligencia-paga-w4-etapa-5-cuarta-prueba)) | fusionada; W4 validado y mundo de evaluación; la proyección no cumple en W4 y sigue como candidata |
 | `agent/etapa5c` | etapa 5, tercera prueba: proyección con necesidad y mundo W3 ([6.9](#69-proyección-con-necesidad-y-mundo-con-recurrencia-etapa-5-tercera-prueba)) | fusionada; gana en los bancos; W3 no pasó su validación; la proyección queda como candidata fuera del default |
 | `agent/sueno5` | etapa 5, sexta prueba: sueño con repaso generativo ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)) | fusionada; gana en los tres bancos y queda como candidato fuera del default para el mundo W4 |
+| `agent/sueno6` | etapa 5, octava prueba: sueño con salida en log-odds y sueño en W4 ([6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba)) | fusionada; el criterio de los bancos no se cumple y W4 no pasa su control de validez; el sueño sigue como candidato |
 | `agent/readme` | reescritura del README | fusionada |
 | `agent/sueno` | sueño sobre CD, chainF, cambio de etiqueta y regla oculta | fusionada; el sueño se borró de `Cortex` |
 | `agent/lenguaje` | banco de C, C++ y Rust | fusionada; ganó Rust por el puntaje fijado |

@@ -1,0 +1,253 @@
+{
+ "cond": "su",
+ "semilla": 2406,
+ "vida": 4795,
+ "murio": true,
+ "causa": "energia",
+ "energia_total": 11.244810160000005,
+ "racion": 3.5035525599999895,
+ "ingreso_apuestas": 11.520000000000008,
+ "balance_por_paso": 5.7390998957247764e-05,
+ "spikes": 4501204,
+ "sinapsis": 7955154,
+ "pred_real_acierto": 0.5630641619907294,
+ "pred_real_n": 4099,
+ "pred_real_acierto_ultimo_tercio": 0.7208237986270023,
+ "pred_real_acierto_tercios": [
+  0.4048109965635739,
+  0.5806451612903226,
+  0.7208237986270023
+ ],
+ "frac_tiempo_real": 0.8548488008342023,
+ "apuestas": {
+  "real": [
+   246,
+   144
+  ],
+  "falsa": [
+   0,
+   0
+  ],
+  "toxica": [
+   0,
+   0
+  ]
+ },
+ "serie_E_cada_100": [
+  0.5108,
+  0.4754,
+  0.5409,
+  0.4863,
+  0.4866,
+  0.468,
+  0.4821,
+  0.4499,
+  0.5186,
+  0.4772,
+  0.6236,
+  0.4337,
+  0.4491,
+  0.4611,
+  0.4764,
+  0.5676,
+  0.5124,
+  0.4452,
+  0.622,
+  0.7591,
+  0.6127,
+  0.7201,
+  0.6538,
+  0.7048,
+  0.6297,
+  0.6129,
+  0.4348,
+  0.4532,
+  0.5462,
+  0.4765,
+  0.4715,
+  0.683,
+  0.5459,
+  0.5435,
+  0.5397,
+  0.7289,
+  0.8137,
+  0.6988,
+  1.0,
+  0.9583,
+  0.8422,
+  0.5887,
+  0.6206,
+  0.6398,
+  0.649,
+  0.612,
+  0.2347
+ ],
+ "serie_actividad": [
+  [
+   1000,
+   412.304,
+   0.0
+  ],
+  [
+   2000,
+   449.446,
+   0.0469
+  ],
+  [
+   3000,
+   464.763,
+   0.0781
+  ],
+  [
+   4000,
+   480.972,
+   0.1094
+  ]
+ ],
+ "cambios_t": [
+  639,
+  1070,
+  1118,
+  1812,
+  2627,
+  3193,
+  4056,
+  4260,
+  4373,
+  4623
+ ],
+ "cambios_tipo": [
+  "nueva",
+  "vuelve",
+  "nueva",
+  "vuelve",
+  "nueva",
+  "vuelve",
+  "vuelve",
+  "vuelve",
+  "vuelve",
+  "nueva"
+ ],
+ "acierto_por_tipo": {
+  "inicial": 0.3677536231884058,
+  "vuelve": 0.7394328517924024,
+  "nueva": 0.4308700834326579,
+  "n_inicial": 552,
+  "n_vuelve": 1869,
+  "n_nueva": 1678
+ },
+ "reaprendizaje": [
+  {
+   "t0": 639,
+   "previo": 0.47,
+   "pasos": 210,
+   "predicciones": 202,
+   "caida": 0.415,
+   "hasta": 1070,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 1070,
+   "previo": 0.675,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 1118,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 1118,
+   "previo": 0.595,
+   "pasos": null,
+   "predicciones": null,
+   "caida": 0.24,
+   "hasta": 1812,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 1812,
+   "previo": 0.48,
+   "pasos": 223,
+   "predicciones": 200,
+   "caida": 0.57,
+   "hasta": 2627,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 2627,
+   "previo": 0.865,
+   "pasos": null,
+   "predicciones": null,
+   "caida": 0.305,
+   "hasta": 3193,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 3193,
+   "previo": 0.525,
+   "pasos": 238,
+   "predicciones": 200,
+   "caida": 0.75,
+   "hasta": 4056,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 4056,
+   "previo": 0.95,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 4260,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 4260,
+   "previo": 0.515,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 4373,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 4373,
+   "previo": 0.67,
+   "pasos": 224,
+   "predicciones": 200,
+   "caida": 0.65,
+   "hasta": 4623,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 4623,
+   "previo": 0.67,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 4795,
+   "tipo": "nueva"
+  }
+ ],
+ "cpu_s": 3.5352405550002004,
+ "spk_percibir": 2156362.0,
+ "spk_aprender": 2345846.0,
+ "syn_red": 5995101.0,
+ "syn_lectura": 1961606.0,
+ "eventos": 3946,
+ "validos": 4143,
+ "necesidad_media": 0.3871018537605412,
+ "compuerta_media": 0.9549429818982702,
+ "modo_aprender_media": 0.12551291334781559,
+ "energia_aprender": 2.6641142799999997,
+ "suenos": 76,
+ "repasos": 1125,
+ "pasos_dormido": 151,
+ "spk_sueno": 509609.0,
+ "syn_sueno": 1510851.0,
+ "energia_sueno": 0.57004304,
+ "fraccion_dormido": 0.03149113660062565,
+ "repasos_por_evento": 0.28509883426254434,
+ "asambleas": 16,
+ "contextos_abiertos": 3,
+ "energia_aprender_por_paso": 0.0005556025610010427
+}

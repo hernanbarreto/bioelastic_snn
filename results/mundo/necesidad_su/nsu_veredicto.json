@@ -1,0 +1,198 @@
+{
+ "semillas": [
+  2242,
+  2513,
+  272
+ ],
+ "sueno": {
+  "k": 12,
+  "umbral": 30,
+  "repasos_por_unidad": 0.5,
+  "repasos_por_paso": 10,
+  "n_max": 1000,
+  "n_min": 20,
+  "theta_ctx": 1.5
+ },
+ "tabla": {
+  "su": {
+   "n": 272,
+   "vida_media": 16032.058823529413,
+   "sobreviven": 44,
+   "energia_aprender_por_paso": 0.0004397892601507407,
+   "balance_por_paso": 7.142265096553282e-05,
+   "pred_real_acierto": 0.785005325424324,
+   "pred_real_acierto_ultimo_tercio": 0.8310848584165598,
+   "necesidad_media": 0.21387245220323003
+  },
+  "lo": {
+   "n": 272,
+   "vida_media": 18013.926470588234,
+   "sobreviven": 65,
+   "energia_aprender_por_paso": 0.00036316692991193315,
+   "balance_por_paso": 7.713920513076984e-05,
+   "pred_real_acierto": 0.8241461718485175,
+   "pred_real_acierto_ultimo_tercio": 0.873929557835904,
+   "necesidad_media": 0.19485944607888162
+  }
+ },
+ "comparaciones": {
+  "vida_su-0.9lo": {
+   "n": 272,
+   "media": -180.4750000000002,
+   "ic95": [
+    -1542.8166203801727,
+    1181.8666203801724
+   ],
+   "a_mejor_en": 152,
+   "b_mejor_en": 120,
+   "mcnemar_a_sobrevive_b_no": 24,
+   "mcnemar_b_sobrevive_a_no": 45,
+   "p_a_mejor": 0.9961897390724872,
+   "p_b_mejor": 0.007716148726850634
+  },
+  "vida_su-lo": {
+   "n": 272,
+   "media": -1981.8676470588234,
+   "ic95": [
+    -3413.4308336888616,
+    -550.3044604287852
+   ],
+   "a_mejor_en": 107,
+   "b_mejor_en": 145,
+   "mcnemar_a_sobrevive_b_no": 24,
+   "mcnemar_b_sobrevive_a_no": 45,
+   "p_a_mejor": 0.9961897390724872,
+   "p_b_mejor": 0.007716148726850634
+  },
+  "anticipacion_su-lo": {
+   "n": 272,
+   "media": -0.039140846424193604,
+   "ic95": [
+    -0.053876775366414095,
+    -0.024404917481973112
+   ],
+   "a_mejor_en": 86,
+   "b_mejor_en": 186,
+   "mcnemar_a_sobrevive_b_no": 24,
+   "mcnemar_b_sobrevive_a_no": 45,
+   "p_a_mejor": 0.9961897390724872,
+   "p_b_mejor": 0.007716148726850634
+  },
+  "balance_su-lo": {
+   "n": 272,
+   "media": -5.716554165237028e-06,
+   "ic95": [
+    -2.2807405714848243e-05,
+    1.1374297384374186e-05
+   ],
+   "a_mejor_en": 152,
+   "b_mejor_en": 120,
+   "mcnemar_a_sobrevive_b_no": 24,
+   "mcnemar_b_sobrevive_a_no": 45,
+   "p_a_mejor": 0.9961897390724872,
+   "p_b_mejor": 0.007716148726850634
+  },
+  "energia_aprender_su-lo": {
+   "n": 272,
+   "media": 7.662233023880756e-05,
+   "ic95": [
+    6.759680848897967e-05,
+    8.564785198863545e-05
+   ],
+   "a_mejor_en": 231,
+   "b_mejor_en": 41,
+   "mcnemar_a_sobrevive_b_no": 24,
+   "mcnemar_b_sobrevive_a_no": 45,
+   "p_a_mejor": 0.9961897390724872,
+   "p_b_mejor": 0.007716148726850634
+  },
+  "anticipacion_vuelve_su-lo": {
+   "n": 266,
+   "media": -0.035032394553436326,
+   "ic95": [
+    -0.05169500271345064,
+    -0.01836978639342201
+   ],
+   "a_mejor_en": 81,
+   "b_mejor_en": 185,
+   "mcnemar_a_sobrevive_b_no": 24,
+   "mcnemar_b_sobrevive_a_no": 45,
+   "p_a_mejor": 0.9961897390724872,
+   "p_b_mejor": 0.007716148726850634
+  },
+  "anticipacion_nueva_su-lo": {
+   "n": 272,
+   "media": -0.06804173902204562,
+   "ic95": [
+    -0.08946140005164366,
+    -0.04662207799244758
+   ],
+   "a_mejor_en": 84,
+   "b_mejor_en": 188,
+   "mcnemar_a_sobrevive_b_no": 24,
+   "mcnemar_b_sobrevive_a_no": 45,
+   "p_a_mejor": 0.9961897390724872,
+   "p_b_mejor": 0.007716148726850634
+  }
+ },
+ "reaprendizaje_por_tipo": {
+  "su": {
+   "vuelve": {
+    "cambios": 2471,
+    "recuperados": 2247,
+    "mediana_km_pasos": 265.0,
+    "mediana_pasos_recuperados": 257.0,
+    "acierto_previo_medio": 0.8576386078510726,
+    "acierto_caida_medio": 0.7882051800890327
+   },
+   "nueva": {
+    "cambios": 708,
+    "recuperados": 374,
+    "mediana_km_pasos": 744.0,
+    "mediana_pasos_recuperados": 538.5,
+    "acierto_previo_medio": 0.8131920903954802,
+    "acierto_caida_medio": 0.41465395480225986
+   }
+  },
+  "lo": {
+   "vuelve": {
+    "cambios": 2794,
+    "recuperados": 2595,
+    "mediana_km_pasos": 246.0,
+    "mediana_pasos_recuperados": 240.0,
+    "acierto_previo_medio": 0.8834878310665712,
+    "acierto_caida_medio": 0.8098747315676449
+   },
+   "nueva": {
+    "cambios": 877,
+    "recuperados": 565,
+    "mediana_km_pasos": 586.0,
+    "mediana_pasos_recuperados": 504.0,
+    "acierto_previo_medio": 0.8432668187001139,
+    "acierto_caida_medio": 0.4565279361459521
+   }
+  }
+ },
+ "fraccion_estable": {
+  "su": 0.9705882352941176,
+  "lo": 0.9742647058823529
+ },
+ "costo_del_sueno": {
+  "suenos": 147.38970588235293,
+  "repasos": 2195.514705882353,
+  "pasos_dormido": 293.7279411764706,
+  "fraccion_dormido": 0.020814489496452943,
+  "repasos_por_evento": 0.2275129299707868,
+  "energia_sueno": 1.1049836154411765,
+  "asambleas": 11.367647058823529,
+  "contextos_abiertos": 1.8419117647058822,
+  "energia_sueno_por_paso": 7.798413113874437e-05
+ },
+ "criterios": {
+  "1_vida_no_inferior": false,
+  "2_anticipacion_no_inferior": false,
+  "3_estabilidad": true
+ },
+ "prueba_valida": false,
+ "pasa_al_default": false
+}

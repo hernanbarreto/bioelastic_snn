@@ -1,0 +1,237 @@
+{
+ "cond": "lo_siempre",
+ "semilla": 1835,
+ "vida": 4598,
+ "murio": true,
+ "causa": "energia",
+ "energia_total": 9.628053400000043,
+ "racion": 3.589919399999986,
+ "ingreso_apuestas": 9.520000000000007,
+ "balance_def": "neto",
+ "balance_por_paso": -0.0009111403373426512,
+ "balance_sin_penalidad_por_paso": -2.350008699435333e-05,
+ "balance_total_por_paso": -0.0009111403373426512,
+ "balance_destete_por_paso": -0.0008322938981630151,
+ "balance_neto_destete_por_paso": -0.0008322938981630151,
+ "pasos_destete": 598,
+ "flujos": {
+  "inicial": 0.6,
+  "pagos": 3.589919399999986,
+  "ingreso": 9.520000000000007,
+  "gasto": 9.629423271101514,
+  "penalidad": 4.080000000000003,
+  "dolor": 0.0,
+  "recorte": 0.0,
+  "reproduccion": 0.0,
+  "muerte": 0.000496128898530797
+ },
+ "flujos_destete": {
+  "inicial": 0.6,
+  "pagos": 3.589919399999986,
+  "ingreso": 8.160000000000005,
+  "gasto": 8.37171152000003,
+  "penalidad": 3.480000000000002,
+  "dolor": 0.0,
+  "recorte": 0.0,
+  "reproduccion": 0.0,
+  "muerte": 0.0
+ },
+ "contenido_final": 0.0004961288984768331,
+ "spikes": 3233784,
+ "sinapsis": 6701735,
+ "pred_real_acierto": 0.4896815286624204,
+ "pred_real_n": 3925,
+ "pred_real_acierto_ultimo_tercio": 0.5306284805091488,
+ "pred_real_acierto_tercios": [
+  0.48218181818181816,
+  0.45784996133023975,
+  0.5306284805091488
+ ],
+ "frac_tiempo_real": 0.8536320139190953,
+ "apuestas": {
+  "real": [
+   221,
+   119
+  ],
+  "falsa": [
+   0,
+   0
+  ],
+  "toxica": [
+   0,
+   0
+  ]
+ },
+ "serie_E_cada_100": [
+  0.4736,
+  0.4864,
+  0.4707,
+  0.593,
+  0.7671,
+  0.6166,
+  0.5908,
+  0.574,
+  0.5386,
+  0.6008,
+  0.4746,
+  0.4084,
+  0.6274,
+  0.4292,
+  0.4747,
+  0.5228,
+  0.4433,
+  0.5456,
+  0.6187,
+  0.4824,
+  0.4132,
+  0.4848,
+  0.5965,
+  0.5616,
+  0.5292,
+  0.5602,
+  0.5049,
+  0.5006,
+  0.8245,
+  0.6967,
+  0.4959,
+  0.4717,
+  0.6441,
+  0.7915,
+  0.8876,
+  0.9168,
+  0.5829,
+  0.4759,
+  0.5037,
+  0.4753,
+  0.3758,
+  0.4571,
+  0.3297,
+  0.2771,
+  0.0629
+ ],
+ "serie_actividad": [
+  [
+   1000,
+   350.3,
+   0.0
+  ],
+  [
+   2000,
+   343.534,
+   0.0
+  ],
+  [
+   3000,
+   404.013,
+   0.0781
+  ],
+  [
+   4000,
+   380.317,
+   0.0938
+  ]
+ ],
+ "cambios_t": [
+  1010,
+  1511,
+  3632,
+  4037,
+  4342,
+  4408,
+  4562
+ ],
+ "cambios_tipo": [
+  "nueva",
+  "nueva",
+  "nueva",
+  "nueva",
+  "vuelve",
+  "vuelve",
+  "vuelve"
+ ],
+ "acierto_por_tipo": {
+  "inicial": 0.5502232142857143,
+  "vuelve": 0.3183856502242152,
+  "nueva": 0.4839629365645046,
+  "n_inicial": 896,
+  "n_vuelve": 223,
+  "n_nueva": 2806
+ },
+ "reaprendizaje": [
+  {
+   "t0": 1010,
+   "previo": 0.68,
+   "pasos": null,
+   "predicciones": null,
+   "caida": 0.285,
+   "hasta": 1511,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 1511,
+   "previo": 0.41,
+   "pasos": 685,
+   "predicciones": 589,
+   "caida": 0.285,
+   "hasta": 3632,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 3632,
+   "previo": 0.83,
+   "pasos": null,
+   "predicciones": null,
+   "caida": 0.255,
+   "hasta": 4037,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 4037,
+   "previo": 0.36,
+   "pasos": 214,
+   "predicciones": 200,
+   "caida": 0.515,
+   "hasta": 4342,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 4342,
+   "previo": 0.595,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 4408,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 4408,
+   "previo": 0.55,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 4562,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 4562,
+   "previo": 0.32,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 4598,
+   "tipo": "vuelve"
+  }
+ ],
+ "cpu_s": 2.579276008999841,
+ "spk_percibir": 1701306.0,
+ "spk_aprender": 1533117.0,
+ "syn_red": 4909624.0,
+ "syn_lectura": 1793671.0,
+ "eventos": 4140,
+ "validos": 4140,
+ "necesidad_media": 0.4672354337389088,
+ "compuerta_media": 1.0,
+ "modo_aprender_media": 0.17004830917874397,
+ "energia_aprender": 1.8012487999999998,
+ "energia_aprender_por_paso": 0.00039174615050021743
+}

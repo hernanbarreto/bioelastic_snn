@@ -1,4 +1,4 @@
-"""Capa de expansión rala fija (README 6.16; prueba de concepto en 8.5, concepto 4).
+"""Capa de expansión rala fija (README 6.19; prueba de concepto en 8.5, concepto 4).
 
 La entrada x (n líneas) se proyecta a N > n unidades con pesos fijos al azar, W ~ N(0, 1/n), y una
 inhibición global deja activas solo las k unidades con mayor entrada (k de N, en 1; el resto en 0):

@@ -1,0 +1,149 @@
+{
+ "cond": "su_8",
+ "semilla": 580,
+ "vida": 4286,
+ "murio": true,
+ "causa": "energia",
+ "energia_total": 12.386859760000007,
+ "racion": 0.5686487600000009,
+ "ingreso_apuestas": 12.240000000000009,
+ "balance_por_paso": -3.42649930004662e-05,
+ "spikes": 6492104,
+ "sinapsis": 14843894,
+ "pred_real_acierto": 0.7777463993222253,
+ "pred_real_n": 3541,
+ "pred_real_acierto_ultimo_tercio": 0.8337617823479005,
+ "pred_real_acierto_tercios": [
+  0.5961214165261383,
+  0.9040404040404041,
+  0.8337617823479005
+ ],
+ "frac_tiempo_real": 0.8261782547830144,
+ "apuestas": {
+  "real": [
+   176,
+   153
+  ],
+  "falsa": [
+   0,
+   0
+  ],
+  "toxica": [
+   0,
+   0
+  ]
+ },
+ "serie_E_cada_100": [
+  0.4354,
+  0.486,
+  0.6418,
+  0.5531,
+  0.7334,
+  0.7208,
+  0.7003,
+  0.7207,
+  0.6407,
+  0.6391,
+  0.7273,
+  0.6559,
+  0.6722,
+  0.4725,
+  0.5077,
+  0.7417,
+  0.7706,
+  0.6688,
+  0.6169,
+  0.8599,
+  0.5988,
+  0.5751,
+  0.8214,
+  0.6665,
+  0.8146,
+  0.9462,
+  0.6014,
+  0.7793,
+  0.7371,
+  0.9279,
+  0.8667,
+  0.8724,
+  0.6314,
+  0.9301,
+  0.7804,
+  0.696,
+  0.7281,
+  0.7953,
+  0.776,
+  0.6634,
+  0.724,
+  0.3101
+ ],
+ "serie_actividad": [
+  [
+   1000,
+   308.606,
+   0.0
+  ],
+  [
+   2000,
+   370.623,
+   0.0312
+  ],
+  [
+   3000,
+   394.051,
+   0.0625
+  ],
+  [
+   4000,
+   404.278,
+   0.0312
+  ]
+ ],
+ "cambios_t": [
+  4125
+ ],
+ "cambios_tipo": [
+  "nueva"
+ ],
+ "acierto_por_tipo": {
+  "inicial": 0.7993498817966903,
+  "vuelve": null,
+  "nueva": 0.31210191082802546,
+  "n_inicial": 3384,
+  "n_vuelve": 0,
+  "n_nueva": 157
+ },
+ "reaprendizaje": [
+  {
+   "t0": 4125,
+   "previo": 0.9,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 4286,
+   "tipo": "nueva"
+  }
+ ],
+ "cpu_s": 2.973486720000004,
+ "spk_percibir": 1593982.0,
+ "spk_aprender": 4899068.0,
+ "syn_red": 13320939.0,
+ "syn_lectura": 1524593.0,
+ "eventos": 3135,
+ "validos": 3182,
+ "necesidad_media": 0.16744413857335413,
+ "compuerta_media": 0.9852189341259447,
+ "modo_aprender_media": 0.06285355122564425,
+ "energia_aprender": 5.49288928,
+ "suenos": 34,
+ "repasos": 8000,
+ "pasos_dormido": 821,
+ "spk_sueno": 3456473.0,
+ "syn_sueno": 10212049.0,
+ "energia_sueno": 3.86495496,
+ "fraccion_dormido": 0.1915538964069062,
+ "repasos_por_evento": 2.5518341307814993,
+ "asambleas": 8,
+ "contextos_abiertos": 1,
+ "energia_aprender_por_paso": 0.0012815887260849276
+}

@@ -1,0 +1,37 @@
+{
+ "semillas": [
+  520,
+  579,
+  60
+ ],
+ "vida_lo": 17313.366666666665,
+ "anticipacion_lo": 0.8111365664603937,
+ "vidas_con_los_dos_tipos": 58,
+ "caida_vuelve_menos_nueva": 0.33082998279113024,
+ "ic95": [
+  0.30305419274727097,
+  0.3586057728349895
+ ],
+ "caida_vuelve": 0.7608250566827558,
+ "caida_nueva": 0.4299950738916256,
+ "km": {
+  "vuelve": {
+   "cambios": 595,
+   "recuperados": 561,
+   "mediana_km_pasos": 247.0,
+   "mediana_pasos_recuperados": 243.0,
+   "acierto_previo_medio": 0.879218487394958,
+   "acierto_caida_medio": 0.8110420168067227
+  },
+  "nueva": {
+   "cambios": 187,
+   "recuperados": 120,
+   "mediana_km_pasos": 538.0,
+   "mediana_pasos_recuperados": 467.0,
+   "acierto_previo_medio": 0.8247860962566845,
+   "acierto_caida_medio": 0.44949197860962564
+  }
+ },
+ "olvida": false,
+ "prueba_valida": false
+}
