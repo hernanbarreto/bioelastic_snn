@@ -158,7 +158,7 @@
    "carro"
   ],
   "gana_en_una_prueba_valida": "gana en al menos una de las siete pruebas de juego y no pierde en ninguna. Una pieza que mejora un solo juego y empeora otro no es general",
-  "entra_al_default": "gana en una prueba válida y cumple la regla 8 en W4 (results/mundo/criterios_necesidad_rg.json). Si no: candidata fuera del default con tests (regla 6) y registro en la sección 7",
+  "entra_al_default": "gana en una prueba válida, cumple la regla 8 en W4 (results/mundo/criterios_necesidad_rg.json) y el examen único la juzga «general». Si el examen la juzga «inducida», «empeora» o «sin efecto», no entra. Si no entra: candidata fuera del default con tests (regla 6) y registro en la sección 7",
   "combinacion": "rgab se mide (en las siete pruebas de juego y en W4, con las mismas semillas) solo si rga y rgb ganan cada una en una prueba válida. Si se mide y entran más de una: entra rgab si entra y no pierde contra rga ni contra rgb en pong_vida, pong_evolucion, maestria y breakout (comparación directa, regla de prioridad). Si no, entra la pieza sola que gane la comparación directa rga contra rgb en pong_vida, después en pong_evolucion, después en breakout; con empate en las tres, la de menos spikes por paso en pong_vida"
  },
  "abandono": "si una pieza no gana en ninguna prueba válida, o pierde en alguna, no entra; queda como candidata fuera del default con tests (regla 6) y en el registro de resultados negativos",
@@ -173,6 +173,36 @@
    "que": "calibración en 4 semillas piloto (100 a 103) con vidas de 150 000 pasos en lugar de 6 con 200 000; la grilla de A queda con umbral 9 y n0 300, 1 000 y 3 000; semillas de medición: Pong 50 (el mundo que evoluciona, 25), Breakout 24, MountainCar 16, W4 100, maestría con tope de 400 000 pasos; rgab se mide solo si rga y rgb ganan cada una en una prueba válida",
    "causa": "la CPU está compartida por siete procesos de nice 19 en dos núcleos: cada uno recibe un 30 % de un núcleo, y una vida piloto de 116 s de CPU tardó 10 minutos. Con el plan original, unas 17 h de CPU serían unas 56 h de reloj. El umbral de A se fija en 9 porque en la prueba de humo (semilla piloto 100, 30 000 pasos) las sorpresas por paso con umbral 9 y 25 coinciden (0.0155, 0.0139 y 0.0130 por tramo de 10 000 pasos): la cola del error de TD es pesada y esa dimensión no discrimina",
    "la_vida_ya_corrida": "default s100 (200 000 pasos) se usa como referencia con la AUC de sus primeros 150 000 pasos"
+  },
+  {
+   "fecha": "2026-12-22",
+   "cuando": "antes de ver ningún resultado de las piezas",
+   "que": "se agrega el examen único (README 5.9, en main desde f2d2ef6) como juicio final, además de la decisión preinscrita",
+   "causa": "el examen pasó a ser el juicio de toda corrección del proyecto"
   }
- ]
+ ],
+ "examen": {
+  "codigo": "experiments/examen.py (README 5.9), con el presupuesto corto de examen_criterios.json (semillas 7000 a 7004 por mundo); el default es el de results/examen/default/, que corre la batería una sola vez y no se recalcula",
+  "configuraciones": {
+   "regulacion_a": {
+    "cerebro": {
+     "compuerta_accion": "la fijada"
+    }
+   },
+   "regulacion_b": {
+    "cerebro": {
+     "tendencia": "la fijada"
+    }
+   },
+   "regulacion_ab": {
+    "cerebro": {
+     "compuerta_accion": "la fijada",
+     "tendencia": "la fijada"
+    },
+    "nota": "solo si rgab se mide"
+   }
+  },
+  "bancos": "sin equivalente en los bancos (no tienen actor-crítico ni temperatura): el examen los marca «no aplica»",
+  "juicio": "el del examen: empeora, inducida, general o sin efecto"
+ }
 }
