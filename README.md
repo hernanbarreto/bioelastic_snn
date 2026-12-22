@@ -410,6 +410,21 @@ sustituto de tasas no se trasladó a spikes ([6.1.5](#615-etapa-3-crédito-entre
    una pieza que mejora un solo mundo se considera inducida y no entra: tiene que mejorar dos o más
    sin empeorar ninguno.
 
+   **Causa de la pérdida de vida** (metadato: 2026-12-22). Cuando una pieza acorta la vida en W4, se
+   separa la causa con el libro de energía ([6.15](#615-auditoría-del-balance-de-energía)) y con la
+   anticipación, en línea con el orden de prioridad: primero aprender mejor, después más rápido y
+   después gastar menos energía.
+   - **Vive menos porque aprende peor:** baja la anticipación o el acierto en algún mundo. La pieza
+     no entra.
+   - **Aprende mejor y vive menos solo por el costo de energía:** el libro atribuye las muertes a la
+     energía, y la anticipación y el acierto no empeoran en ningún mundo. La pieza no se descarta:
+     queda como candidata con deuda de energía, y la tarea siguiente es bajar ese costo.
+
+   Los dos rechazos previos por vida se sostienen con esta lectura. El sueño por necesidad, novena prueba de la etapa 5,
+   vive menos porque aprende conjunciones falsas: la anticipación baja 0.065. La capa rala
+   ([6.20](#620-capa-rala-fija-en-el-cerebro-prueba-formal)) muere por energía en W4, pero aprende
+   entre 11 y 15 puntos peor en los bancos.
+
 **Reorientación: necesidad, plasticidad y supervivencia** (metadato: 2026-12-19). La etapa 3
 enseñó cada capa con la etiqueta de la respuesta correcta transportada por reglas locales, el
 problema clásico del campo. El avance fue chico: la sonda de la capa 3 pasó de 27.49 % (H3d) a
