@@ -28,7 +28,7 @@ Uso (nice y un hilo; caché reanudable por semilla):
     NECESIDAD=e5f ... auditar_balance | saturacion lo,pc 100-119 | resumen_saturacion
     NECESIDAD=e5f ... correr lo,lo_siempre 1698-1969 | veredicto_e5f   etapa 4 con log-odds
     NECESIDAD=sn ... correr vm,sn 2786-3057 | veredicto_sn   sueño por necesidad (README 6.23)
-    NECESIDAD=se ... correr vm,se 3058-3329 | veredicto_se   sueño de episodios (README 6.24)
+    NECESIDAD=se ... correr vm,se 3900-4171 | veredicto_se   sueño de episodios (README 6.24)
 """
 from __future__ import annotations
 

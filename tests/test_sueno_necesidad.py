@@ -313,7 +313,7 @@ def test_criterios_del_sueno_de_episodios():
     assert cb["semillas_medicion"] == {"smnist_mir": list(range(50, 70)), "pmnist_agem": list(range(40, 50)),
                                       "pmnist_hlop": list(range(40, 50))}
     assert cb["calibracion"]["semillas"] == list(range(130, 140))
-    assert cw["semillas_medicion"] == list(range(3058, 3330)) and cw["margenes"] == {"vida": 0.1, "anticipacion": 0.03}
+    assert cw["semillas_medicion"] == list(range(3900, 4172)) and cw["margenes"] == {"vida": 0.1, "anticipacion": 0.03}
     su = dict(cw["diseno"]["sueno"])
     assert su.pop("seguro") is True and su.pop("bloque") == 20 and su.pop("repasos_por_paso") == 10
     su.pop("theta_on")

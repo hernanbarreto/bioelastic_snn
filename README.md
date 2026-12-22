@@ -5776,7 +5776,9 @@ la misma semilla, con 473 200 bytes. En W4 duerme del 0 al 0.5 % de los pasos, c
 - **Bancos:** `h3c_lo_vm_se` contra `h3c_lo_vm`, en semillas nuevas: 50 a 69 en el dividido y 40 a 49
   en los permutados. Se usa la regla simétrica de 6.23. Hay victoria si gana en un banco al menos y
   no pierde en ninguno.
-- **W4:** `se` contra `vm`, en 272 semillas nuevas, de la 3058 a la 3329.
+- **W4:** `se` contra `vm`, en 272 semillas nuevas, de la 3900 a la 4171 (enmienda 1: el rango
+  preinscrito primero, 3058 a 3329, se superponía con otras pruebas; se cortó a los pocos minutos y
+  las vidas corridas se borraron sin leerlas).
   - Vida: IC de se − 0.9 vm > 0 y McNemar no significativo a favor de vm.
   - Anticipación: IC de se − vm > −0.03.
   - Si falla la vida y no la anticipación, se lee la causa con el libro de energía, por la nota de
