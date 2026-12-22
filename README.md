@@ -74,6 +74,10 @@ en los dos permutados: 86.0 % en el de HLOP, el mejor acierto final del proyecto
 76.7 % en el de A-GEM. Pero falla el control de daño en el de A-GEM: la tasa que protege allí aprende
 la primera tarea 6.0 puntos más lento que la salida en log-odds sola, y no gana
 ([6.16](#616-proyección-con-necesidad-y-salida-en-log-odds-etapa-5-séptima-prueba)).
+La capa rala fija de la exploración de 8.5, 128 unidades con 8 activas entre la entrada y las
+ocultas, anticipa mejor en W4, 0.964 contra 0.950, pero cuesta 3.2 × 10⁻⁴ de energía por paso y
+vive 3 624 pasos menos. No pasa al default y queda como candidata
+([6.19](#619-capa-rala-fija-en-el-cerebro-prueba-formal)).
 
 El balance de energía de W4 se auditó. El informado excluía la penalidad de las apuestas erradas y
 salía positivo en condiciones que mueren en casi todas las vidas. Corregido, ninguna condición gana
@@ -130,7 +134,11 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    y 321 de la tabla, y anticipa 0.86 contra 0.98 de la tabla. Lo que queda de la distancia: capacidad
    y velocidad. Pasos propuestos en la exploración de
    [8.5](#85-líneas-exploratorias-cambios-de-dominio): la velocidad por modo, ya en el default
-   ([6.14](#614-velocidad-propia-por-modo-local-prueba-formal)), y la capa rala fija.
+   ([6.14](#614-velocidad-propia-por-modo-local-prueba-formal)), y la capa rala fija, que en W4
+   anticipa +0.014 y vive 3 624 pasos menos por su energía
+   ([6.19](#619-capa-rala-fija-en-el-cerebro-prueba-formal)). Siguiente hipótesis para la capa: el mismo
+   código con el mismo presupuesto de spikes que el default, en lugar de la primera oculta y no
+   además de ella.
    El costo de la salida en log-odds, más olvido en los bancos, queda sin medir en el mundo.
 5. **Olvido y velocidad, medidos contra el estado del arte.** En la comparación externa
    ([9.1](#91-comparación-externa)), la red queda al nivel de SGD sin protección en tres bancos
@@ -4333,6 +4341,154 @@ diagnóstico de 6.13, así que el criterio usa 20 semillas nuevas, de la 10 a la
 - En el mundo, aislar la causa de la pérdida de anticipación con repasos que no se recorten, o con
   un hipocampo binario.
 
+### 6.19 Capa rala fija en el cerebro: prueba formal
+
+**Hipótesis y origen.** Sale de la exploración de cambios de dominio de
+[8.5](#85-líneas-exploratorias-cambios-de-dominio), concepto 4, expansión a más dimensiones. En el
+banco de conjunciones, una expansión rala fija de 128 unidades con 16 activas, con solo la salida
+aprendiendo, llegó a 0.9 en 2 880 presentaciones, contra 13 320 de H3c con dos ocultas que aprenden:
+4.6 veces más rápido. Una expansión densa al azar del mismo tamaño no se separó de H3c, así que la
+ganancia venía del código ralo y no del tamaño. Esa prueba no contó la energía de la capa.
+
+La hipótesis: una capa rala fija entre la entrada y las ocultas del cerebro vigente vuelve separables
+las conjunciones (fuente, símbolo anterior y actual) y acelera la anticipación en W4, con su energía
+contada, sin dañar la vida. La predicción que podía fallar era la energía: con k activas, la capa cuesta
+25 k spikes por propagación, del orden de las diferencias de balance que se miden.
+
+**Mecanismo** (`bioelastic/dendritas/rala.py`, `CerebroTasas(rala=N, rala_activas=k)`).
+
+- La corriente sensorial de 17 líneas pasa por N = 128 unidades fijas: a = W x, con W ~ N(0, 1/17)
+  fija al azar.
+- Una inhibición global deja en 1 las k unidades con mayor a y el resto en 0 (k-WTA).
+- Las ocultas 32 y 32 y la salida ven el código ralo. La plasticidad no cambia: H3c en las ocultas,
+  log-odds en la salida y velocidad por modo en todas las capas plásticas. El circuito lateral de la
+  primera oculta ve las 129 líneas del código: 33 neuronas laterales en lugar de 5.
+- Ninguna sinapsis de la capa cambia. El actor y el crítico siguen leyendo la entrada y las ocultas.
+- Energía: cada unidad activa cuenta como una unidad con tasa 1, 25 spikes esperados, en cada
+  propagación, al percibir y al aprender. Las sinapsis fijas no se cobran, como ninguna sinapsis que
+  no cambia en el proyecto.
+
+**Base biológica.**
+
+- Medido: la expansión rala de los granos del cerebelo, de las células de Kenyon del cuerpo
+  pedunculado de la mosca y de los granos del giro dentado. Son muchas más neuronas que entradas, y
+  pocas están activas. En la mosca, la retroalimentación inhibitoria de la neurona APL mantiene ralo y
+  decorrelacionado el código de las células de Kenyon; sin ella, la mosca no discrimina olores
+  parecidos ([Lin et al. 2014](https://doi.org/10.1038/nn.3660)). En el giro dentado, después de
+  explorar un ambiente, solo una fracción chica de los granos expresa Arc
+  ([Chawla et al. 2005](https://doi.org/10.1002/hipo.20091)).
+- Teoría: la idea de la recodificación expansiva viene de las teorías del cerebelo
+  ([Marr 1969](https://doi.org/10.1113/jphysiol.1969.sp008820);
+  [Albus 1971](https://doi.org/10.1016/0025-5564(71)90051-4)). Con pesos al azar, la expansión rala
+  aumenta la separabilidad, con dos límites: amplifica el ruido de la entrada y, si la entrada tiene
+  pocas dimensiones, los códigos se solapan
+  ([Babadi y Sompolinsky 2014](https://doi.org/10.1016/j.neuron.2014.07.035)). Con pesos fijos, la
+  conectividad rala, unas 4 entradas por grano y unas 7 por célula de Kenyon, da una dimensión casi
+  óptima, y la densa solo se aprovecha con plasticidad supervisada de la entrada
+  ([Litwin-Kumar et al. 2017](https://doi.org/10.1016/j.neuron.2017.01.030)).
+- Diferencias con la biología, a sabiendas: la conectividad de la capa es densa, con pesos de los dos
+  signos, porque es la versión que se midió en 8.5; la inhibición es un k-WTA exacto, sin dinámica.
+
+**Preinscripción** (metadato: 2026-12-21). Criterios en `results/mundo/criterios_necesidad_ra.json`
+y `results/externo/criterios_rala.json`, commiteados antes de medir (5d4da7b); tests en
+`tests/test_rala.py`. Antes de preinscribir, con la grilla ya elegida, una vida de 6 000 pasos en la
+semilla piloto 100 verificó el código y midió el costo.
+
+- **W4:** 272 semillas nuevas, de la 2514 a la 2785 (de la 2242 a la 2513 son de la prueba del
+  sueño). Candidato `ra`, el default vigente con la capa rala; control `vm`, el default vigente.
+  - No inferioridad con los márgenes de necesidad 4: vida (ra − 0.9 vm, IC > 0, y McNemar),
+    anticipación (0.03), balance neto del libro de energía de [6.15](#615-auditoría-del-balance-de-energía)
+    (10⁻⁵) y estabilidad (95 %). La serie de actividad de la estabilidad cuenta los spikes de las
+    ocultas y la salida, como antes: los de la capa, constantes por construcción, se cobran en la
+    energía pero no entran en la serie.
+  - Ganancia, en el primer nivel del principio de prioridad que no empate: anticipación; si empata,
+    velocidad de reaprendizaje tras reglas nuevas; si empata, energía de aprender. Pasa al default
+    con la no inferioridad y la ganancia; si no, se aplica la regla 6 de 2.5 antes de decidir.
+- **Calibración en W4:** k activas y tasa, en las semillas piloto 100 a 119, grilla k 4, 8 y 16 y
+  tasa 0.1 y 0.3, con la regla de las pruebas anteriores: mayor anticipación; empate dentro de 0.005,
+  mayor vida; regla del borde en la tasa.
+- **Bancos:** los tres, semillas 0 a 9, como medición, sin criterio de paso. N = 1 024 unidades en
+  los tres (con la expansión de W4, 5 880 unidades, la medición no entraba en el presupuesto de CPU)
+  y la misma fracción activa que en W4. La tasa se calibra como la del default, con la secuencia
+  completa en las semillas piloto 100 y 101, en una grilla centrada en la tasa del default. Control:
+  `h3c_lo_vm` con sus corridas de las semillas 0 a 9.
+
+**Calibración en W4** (semillas piloto 100 a 119; `nra_calibracion.json`). Elegido k 8 de 128, una
+fracción activa de 1/16, con la tasa 0.3, en el interior de lo probado:
+
+| k activas | Tasa | Anticipación | Vida media (pasos) | Energía de la capa por paso |
+|---|---|---|---|---|
+| 4 | 0.1 | 0.901 | 20 084 | 1.7 × 10⁻⁴ |
+| 4 | 0.3 | 0.953 | 25 362 | 1.6 × 10⁻⁴ |
+| 8 | 0.1 | 0.953 | 21 933 | 3.2 × 10⁻⁴ |
+| **8** | **0.3** | **0.969** | **28 648** | **3.1 × 10⁻⁴** |
+| 8 | 0.9 (regla del borde) | 0.926 | 19 791 | 3.3 × 10⁻⁴ |
+| 16 | 0.1 | 0.959 | 14 217 | 6.6 × 10⁻⁴ |
+| 16 | 0.3 | 0.959 | 17 181 | 6.6 × 10⁻⁴ |
+
+Con 16 activas, la de la prueba de concepto, la capa anticipa bien pero cuesta 6.6 × 10⁻⁴ por paso y
+la vida cae a 17 181 pasos: la energía de la capa decide el tamaño del código.
+
+**Resultado en W4** (272 semillas, de la 2514 a la 2785, las mismas en las dos condiciones;
+`nra_veredicto.json`). El balance es el neto del libro de energía:
+
+| Condición | Vida media (pasos) | Llegan al horizonte | Anticipación | Energía de aprender por paso | Gasto total por paso | Balance neto por paso |
+|---|---|---|---|---|---|---|
+| (ra) default con la capa rala, k 8 | 24 979 | 165 | 0.964 | 6.1 × 10⁻⁴ | 2.74 × 10⁻³ | −0.43 × 10⁻⁴ |
+| (vm) default vigente | 28 602 | 236 | 0.950 | 4.0 × 10⁻⁴ | 2.30 × 10⁻³ | −0.39 × 10⁻⁴ |
+
+- **No inferioridad, con los márgenes de necesidad 4:**
+  - vida: **no se cumple**. ra − 0.9 vm −763 (IC [−1 792, 266]); ra − vm −3 624 (IC [−4 677, −2 570]),
+    23 a 100 semillas. McNemar a favor de vm: 87 vidas en las que solo vm llega al horizonte, contra 16;
+  - anticipación: se cumple, +0.014 (IC [0.011, 0.017]), mejor en 219 de 272 semillas;
+  - balance por paso: **no se cumple**, por poco. ra − vm −0.40 × 10⁻⁵ (IC [−1.37, 0.57] × 10⁻⁵): el
+    límite inferior queda debajo del margen de −10⁻⁵;
+  - estabilidad: se cumple, 272 de 272 vidas estables en las dos. Las ocultas saturan menos: 0.035
+    contra 0.067 en la última ventana.
+- **Ganancia:** en el primer nivel, la anticipación (IC > 0). Tras una estación que vuelve, +0.011
+  (IC [0.009, 0.013]); tras reglas nuevas, +0.011 (IC [−0.002, 0.023]). La recuperación tras reglas
+  nuevas empata: mediana de Kaplan-Meier de 326 pasos contra 333 (IC por bootstrap de la diferencia
+  [−16, 2]).
+- **Energía.** La capa cuesta 3.2 × 10⁻⁴ por paso: 8 unidades con tasa 1 en cada percepción y en
+  cada evento de aprendizaje. El circuito lateral de la primera oculta, con 33 neuronas, sube los
+  spikes laterales de 75 a 109 por paso. El gasto total sube 4.5 × 10⁻⁴ por paso (IC [4.2, 4.7] ×
+  10⁻⁴). Al anticipar mejor, ra apuesta más y erra menos: el ingreso sube 4.2 × 10⁻⁴ por paso
+  (2.77 contra 2.35 × 10⁻³) y la penalidad baja de 0.80 a 0.61 × 10⁻⁴. No alcanza: después del destete,
+  el balance neto queda en −5.7 × 10⁻⁵ por paso, contra −1.0 × 10⁻⁵ de vm. Mueren 107 vidas contra
+  36, todas por energía; 24 contra 7 antes del paso 10 000.
+- **Desvío de medición, sin efecto en la decisión.** La función de no inferioridad del código exige en
+  toda comparación el McNemar de la supervivencia; el texto preinscrito lo pide solo para la vida.
+  Con el McNemar a favor de vm, el código marca también la anticipación como no cumplida. Leída según
+  el texto, solo con el IC, la anticipación se cumple. La decisión no cambia: la vida no se cumple de
+  ninguna de las dos formas. El veredicto guarda las dos lecturas (`no_inferioridad` y
+  `no_inferioridad_segun_el_texto`).
+
+**Regla 6: la prueba mide lo que dice.** Antes de decidir se verificó:
+
+- el mundo: el control, el default vigente, reproduce sus cifras de 6.14 con otras semillas (vida
+  28 602 contra 28 794; anticipación 0.950 contra 0.952);
+- el código: con el código fusionado, una vida de cada condición se repite idéntica; los tests
+  verifican que quedan k activas, que cada propagación cobra 25 spikes por unidad activa al percibir y
+  al aprender, y que la serie de la estabilidad no cuenta la capa;
+- la cuenta de energía: la preinscrita. 8 unidades por 25 spikes por 1.6 propagaciones por paso dan
+  3.2 × 10⁻⁴; medido, 3.18 × 10⁻⁴;
+- la causa de la pérdida de vida: la energía. Todas las muertes son por energía, y el balance después
+  del destete es 4.7 × 10⁻⁵ peor por paso.
+
+**Decisión.** La capa rala no pasa al default.
+
+- Por los criterios preinscritos: gana en anticipación, pero no cumple la no inferioridad de la vida
+  ni la del balance.
+- Por la regla 8 de [2.5](#25-plan-de-investigación-por-etapas), que entra si gana en una prueba
+  válida y no empeora la vida ni la anticipación en W4: gana en una prueba válida, W4, y no empeora la
+  anticipación, pero empeora la vida. Tampoco entra.
+- Por la regla 6, no se borra: queda como candidata fuera del default, con tests
+  (`CerebroTasas(rala=128, rala_activas=8)`).
+- La hipótesis de 8.5 se confirma en parte: la expansión rala acelera y mejora la anticipación también
+  dentro del cerebro vigente, que ya anticipa 0.95. Pero el costo que la prueba de concepto no contó
+  es más grande que lo que la mejora devuelve en energía. La calibración ya lo mostraba: con 16
+  activas, las de 8.5, la vida cae a 17 181 pasos.
+
 ## 7. Registro de resultados negativos
 
 Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de la medición; las
@@ -4340,6 +4496,7 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 
 | Fecha | Componente | Qué se probó | Qué pasó | Causa |
 |---|---|---|---|---|
+| 2026-12-21 | Cerebro, capa rala fija | Prueba formal de la capa rala fija de la exploración de 8.5 (128 unidades, 8 activas, calibradas en las semillas piloto) dentro del default vigente, en W4, contra el default, 272 semillas nuevas (2514 a 2785), con la energía de la capa contada ([6.19](#619-capa-rala-fija-en-el-cerebro-prueba-formal)) | Anticipa más, +0.014 (IC [0.011, 0.017]), y vive menos, −3 624 pasos (IC [−4 677, −2 570]). La no inferioridad de la vida no se cumple: ra − 0.9 vm −763 (IC [−1 792, 266]), McNemar 16 contra 87 a favor del default. La del balance tampoco, por poco: el límite inferior del IC es −1.37 × 10⁻⁵, con el margen en −10⁻⁵. No pasa al default, ni por los criterios preinscritos ni por la regla 8 de 2.5 | La energía. La capa cuesta 3.2 × 10⁻⁴ por paso, 8 unidades con tasa 1 en cada propagación, y agranda el circuito lateral de la primera oculta. El gasto total sube 4.5 × 10⁻⁴ por paso; el ingreso de anticipar mejor, 4.2 × 10⁻⁴. Después del destete el balance queda 4.7 × 10⁻⁵ peor por paso, y mueren 107 vidas contra 36, todas por energía. La prueba de concepto de 8.5 no contaba la energía. Por la regla 6, no se borra: queda como candidata fuera del default, con tests |
 | 2026-12-21 | Etapa 5 | Octava prueba: el sueño con repaso generativo con la salida en log-odds del default, en los bancos (contra el sueño con la salida de H3c) y en W4 (contra el default, 272 semillas, 2242 a 2513), con control de validez previo | En `smnist_mir`, 20 semillas nuevas: 77.1 % contra 74.8 %, +2.3 (IC [−2.9, 7.4]); no cumple. En los permutados gana: +6.7 y +8.4 puntos. W4 no pasa su control de validez: al volver una estación, el default queda en 0.76 contra 0.43 con reglas nuevas. Descriptivo en W4: −1 982 pasos de vida (IC [−3 413, −550]) y −0.039 de anticipación ([6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba)) | En los bancos, la salida en log-odds aprende la tarea nueva (última tarea 91.2 contra 42.6 %) y olvida más las viejas (0.23 contra 0.10). En W4 no hay olvido que reparar, y el sueño cobra su energía y sus pasos sin percibir; la pérdida de anticipación no está aislada. Por la regla 6, el sueño no se borra |
 | 2026-12-21 | Etapa 5 | Séptima prueba: proyección con necesidad y salida en log-odds (`h3c_lo_hlopn`) en los bancos externos, semillas 0 a 9, contra `h3c_hlopn` y `h3c_lo` ([6.16](#616-proyección-con-necesidad-y-salida-en-log-odds-etapa-5-séptima-prueba)) | Supera a las dos piezas en los dos permutados: +3.5 (IC [0.7, 6.3]) y +4.4 (IC [4.0, 4.8]) puntos de A contra `h3c_hlopn`, +29.6 y +16.0 contra `h3c_lo`; 86.0 % en `pmnist_hlop`. Falla el control de daño en `pmnist_agem`: la primera tarea se aprende 6.0 puntos peor en línea que con `h3c_lo` (IC [−6.2, −5.8]). No gana por la regla preinscrita | La calibración eligió η 0.01 en `pmnist_agem`, contra 0.03 de `h3c_lo`, y en la primera tarea la red es `h3c_lo`: la pérdida es de la tasa. Con η ≥ 0.03, el aprendizaje rápido dispara capturas fuera de los cambios de tarea y el acierto final cae a 31.6 a 62.1 % |
 | 2026-12-21 | Medición, balance de energía | El balance por paso de W4 informado en 6.10 y 6.12 ([6.15](#615-auditoría-del-balance-de-energía)) | Era positivo para condiciones que mueren en la mayoría de las vidas: +1.1 × 10⁻⁴ en el default de 6.10, que muere en 268 de 272. Con la penalidad de la apuesta errada, −4.0 × 10⁻⁴. En 6.12, la lectura de que lo baja el balance 3.0 × 10⁻⁵ contra pc se invierte: lo sube el balance 2.0 × 10⁻⁴ (IC [1.6, 2.4] × 10⁻⁴). El criterio 2 de la etapa 4, medido en W2, se sostiene. El criterio del balance de 6.14 se aplicó con la fórmula anterior: con la penalidad, vm − lo pasa de −3.8 × 10⁻⁵ a +1.5 × 10⁻⁴ (IC [1.3, 1.7] × 10⁻⁴) | La fórmula, (ingreso − gasto) / vida, se escribió para W2, que no tiene penalidad. W4 agregó un flujo que el mundo descuenta de E sin pasar por el gasto. La fórmula omitía además el daño de las amenazas, 1 × 10⁻⁵ por paso. Corregida con un libro de energía por agente y un test de invariante |
@@ -4953,7 +5110,10 @@ pena va a una prueba formal preinscrita.
 2. Velocidad por modo con salida en log-odds en los bancos externos de una pasada: (b). **Hecha**
    en versión local ([6.14](#614-velocidad-propia-por-modo-local-prueba-formal)): ganó en los
    bancos y en W4, y pasó al default con el balance corregido por la auditoría de 6.15.
-3. Capa rala fija en el cerebro, con la energía contada: (b) y composición.
+3. Capa rala fija en el cerebro, con la energía contada: (b) y composición. **Hecha**
+   ([6.19](#619-capa-rala-fija-en-el-cerebro-prueba-formal)): en W4 anticipa +0.014 y vive 3 624
+   pasos menos, porque la capa cuesta más energía de la que devuelve; no pasa al default y queda como
+   candidata.
 4. Consolidación suave por modo como proyector de la proyección vigente, con el disparo por
    sorpresa: (a).
 5. Historia por retardos, solo en un mundo con dependencias más largas que el par actual y anterior y
@@ -5458,6 +5618,7 @@ experiments/lanzar_fase4.sh 0 1 100 f4r                     # mundo, fase 4 redu
 | `agent/etapa5c` | etapa 5, tercera prueba: proyección con necesidad y mundo W3 ([6.9](#69-proyección-con-necesidad-y-mundo-con-recurrencia-etapa-5-tercera-prueba)) | fusionada; gana en los bancos; W3 no pasó su validación; la proyección queda como candidata fuera del default |
 | `agent/sueno5` | etapa 5, sexta prueba: sueño con repaso generativo ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)) | fusionada; gana en los tres bancos y queda como candidato fuera del default para el mundo W4 |
 | `agent/sueno6` | etapa 5, octava prueba: sueño con salida en log-odds y sueño en W4 ([6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba)) | fusionada; el criterio de los bancos no se cumple y W4 no pasa su control de validez; el sueño sigue como candidato |
+| `agent/rala` | prueba formal de la capa rala fija en el cerebro ([6.19](#619-capa-rala-fija-en-el-cerebro-prueba-formal)) | fusionada; en W4 anticipa más y vive menos por la energía de la capa; no pasa al default y queda como candidata |
 | `agent/readme` | reescritura del README | fusionada |
 | `agent/sueno` | sueño sobre CD, chainF, cambio de etiqueta y regla oculta | fusionada; el sueño se borró de `Cortex` |
 | `agent/lenguaje` | banco de C, C++ y Rust | fusionada; ganó Rust por el puntaje fijado |
