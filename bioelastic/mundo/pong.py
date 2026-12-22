@@ -66,6 +66,11 @@ class ConfigPong:
     pago_golpe: float = 0.15
     costo_error: float = 0.1
     muerte: bool = False         # sin muerte, la energía puede quedar en deuda (E < 0)
+    # resolución del código de lugar: 8 sitios como los electrodos de DishBrain. Más sitios es una
+    # variante diagnóstica de la prueba de maestría (README 6.19), fuera de la comparación externa
+    sitios: int = 8
+    # código de lugar de la altura absoluta de la paleta (0: no, como DishBrain); variante diagnóstica
+    sitios_paleta: int = 0
     # mundo que evoluciona en la misma vida (README 6.19): desde el paso `evolucion_desde` (> 0), las
     # llegadas a la paleta se agrupan en bloques de `dominio_llegadas`; si un bloque tiene una tasa de
     # golpe >= `dominio_tasa`, el mundo sube un nivel: la pelota pasa a v_pelota (1 + dv_nivel n) y la
@@ -216,12 +221,12 @@ class MundoPong:
 
 # ---------------------------------------------------------------------- codificación sensorial
 def sitio(o: ObsPong, cfg: ConfigPong) -> int:
-    """Sitio de lugar (0..7) de la altura de la pelota relativa al centro de la paleta; -1 sin pelota.
-    Los 8 sitios cubren [-alto/2, alto/2] en franjas iguales; los extremos absorben lo que sobra."""
+    """Sitio de lugar (0..sitios-1) de la altura de la pelota relativa al centro de la paleta; -1 sin
+    pelota. Los sitios cubren [-alto/2, alto/2] en franjas iguales; los extremos absorben lo que sobra."""
     if not o.bola:
         return -1
     rel = (o.by - o.py) / cfg.alto + 0.5
-    return int(np.clip(np.floor(rel * N_SITIOS), 0, N_SITIOS - 1))
+    return int(np.clip(np.floor(rel * cfg.sitios), 0, cfg.sitios - 1))
 
 
 def tasa(o: ObsPong, cfg: ConfigPong) -> float:
@@ -229,26 +234,39 @@ def tasa(o: ObsPong, cfg: ConfigPong) -> float:
     return float(0.1 + 0.9 * np.clip(o.bx / cfg.ancho, 0.0, 1.0))
 
 
-def simbolo(s: int) -> int:
+def simbolo(s: int, sitios: int = 8) -> int:
     """El símbolo que el cerebro anticipa: el sitio agrupado en 4 (abajo lejos, abajo cerca, arriba
     cerca, arriba lejos)."""
-    return s // 2
+    return s * 4 // sitios
 
 
 N_SENTIDOS = 2 * N_SITIOS + N_ACTOS          # sitios ahora, sitios antes, copia eferente
 N_ENTRADA = N_SENTIDOS + 2                   # más hambre y sesgo (solo para el actor y el crítico)
 
 
+def n_sentidos(cfg: ConfigPong) -> int:
+    return 2 * cfg.sitios + N_ACTOS + cfg.sitios_paleta
+
+
+def n_entrada(cfg: ConfigPong) -> int:
+    return n_sentidos(cfg) + 2
+
+
 def codificar(o: ObsPong, cfg: ConfigPong, previo: np.ndarray, accion_previa: int, hambre: float) -> np.ndarray:
-    x = np.zeros(N_ENTRADA)
+    S = cfg.sitios
+    ns = n_sentidos(cfg)
+    x = np.zeros(ns + 2)
     s = sitio(o, cfg)
     if s >= 0:
         x[s] = tasa(o, cfg)
-    x[N_SITIOS:2 * N_SITIOS] = previo
+    x[S:2 * S] = previo
     if accion_previa >= 0:
-        x[2 * N_SITIOS + accion_previa] = 1.0
-    x[N_SENTIDOS] = hambre
-    x[N_SENTIDOS + 1] = 1.0
+        x[2 * S + accion_previa] = 1.0
+    if cfg.sitios_paleta:
+        k = int(np.clip(np.floor(o.py / cfg.alto * cfg.sitios_paleta), 0, cfg.sitios_paleta - 1))
+        x[2 * S + N_ACTOS + k] = 1.0
+    x[ns] = hambre
+    x[ns + 1] = 1.0
     return x
 
 
@@ -281,11 +299,11 @@ class AgentePong:
         self.g = g
         self.rng = np.random.default_rng(semilla)
         kw = dict(VERSIONES[version])
-        self.red = CerebroTasas(N_ENTRADA, N_ACTOS, g, self.rng, semilla=semilla,
-                                sentidos=np.arange(N_SENTIDOS), **kw)
+        self.red = CerebroTasas(n_entrada(cfg), N_ACTOS, g, self.rng, semilla=semilla,
+                                sentidos=np.arange(n_sentidos(cfg)), **kw)
         self.homeo = Homeostasis(g)
         self.emo = Emocion(g)
-        self.previo = np.zeros(N_SITIOS)
+        self.previo = np.zeros(cfg.sitios)
         self.sitio_previo = -1
         self.accion = -1
         self.V_prev = None
@@ -308,7 +326,8 @@ class AgentePong:
         self.emo.paso(r, abs(r))
         s = sitio(o, cfg)
         # llega el símbolo que la percepción anterior debía anticipar (válido si había pelota antes y ahora)
-        self.red.resultado(simbolo(s) if s >= 0 else 0, s >= 0 and self.sitio_previo >= 0, hambre, E=o.E)
+        self.red.resultado(simbolo(s, cfg.sitios) if s >= 0 else 0, s >= 0 and self.sitio_previo >= 0, hambre,
+                           E=o.E)
         x = codificar(o, cfg, self.previo, self.accion, hambre)
         V = self.red.percibir(x, None)
         if self.V_prev is not None:
@@ -316,7 +335,7 @@ class AgentePong:
             self.red.aprender(delta, self.emo.ganancia())
         self.V_prev = V
         a = self.red.actuar(np.zeros(N_ACTOS), self.emo.temperatura())
-        self.previo = x[:N_SITIOS].copy()
+        self.previo = x[:cfg.sitios].copy()
         self.sitio_previo = s
         self.accion = a
         self.spikes, self.sinapsis = self.red.actividad()
@@ -349,6 +368,24 @@ class AgenteSeguidor:
         if abs(e) < self.cfg.v_paleta / 2:
             return QUIETO
         return SUBIR if e > 0 else BAJAR
+
+
+class AgenteSeguidorCodificado:
+    """Seguidor que ve solo el código de lugar (la misma información de posición que la red): sube si
+    la pelota está en un sitio por encima de los dos centrales, baja si está por debajo y si no se
+    queda. Mide si el código alcanza para jugar sin errar en un nivel."""
+    aprende = False
+
+    def __init__(self, cfg: ConfigPong, semilla: int = 0):
+        self.cfg = cfg
+        self.spikes = self.sinapsis = 0
+
+    def paso(self, o: ObsPong) -> int:
+        s = sitio(o, self.cfg)
+        if s < 0:
+            return QUIETO
+        c = self.cfg.sitios // 2
+        return SUBIR if s > c else BAJAR if s < c - 1 else QUIETO
 
 
 def llegada(o: ObsPong, cfg: ConfigPong) -> float:

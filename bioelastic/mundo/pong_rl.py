@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .pong import N_ACTOS, N_SENTIDOS, ConfigPong, ObsPong, codificar, sitio
+from .pong import N_ACTOS, ConfigPong, ObsPong, codificar, n_sentidos
 
 
 class MLP:
@@ -69,14 +69,15 @@ class _BaseRL:
     def __init__(self, cfg: ConfigPong, semilla: int):
         self.cfg = cfg
         self.rng = np.random.default_rng([semilla, 404])
-        self.previo = np.zeros(8)
+        self.previo = np.zeros(cfg.sitios)
         self.accion = -1
         self.spikes = self.sinapsis = 0
+        self.n_in = n_sentidos(cfg)
 
     def _estado(self, o: ObsPong) -> np.ndarray:
         x = codificar(o, self.cfg, self.previo, self.accion, 0.0)
-        self.previo = x[:8].copy()
-        return x[:N_SENTIDOS]
+        self.previo = x[:self.cfg.sitios].copy()
+        return x[:self.n_in]
 
     @staticmethod
     def _recompensa(o: ObsPong) -> tuple[float, bool]:
@@ -89,15 +90,15 @@ class AgenteDQN(_BaseRL):
                  eps_ini: float = 1.0, eps_fin: float = 0.05, eps_pasos: int = 5000, cada: int = 1):
         super().__init__(cfg, semilla)
         r = self.rng
-        self.q = MLP(N_SENTIDOS, oculta, N_ACTOS, r, lr)
-        self.qt = MLP(N_SENTIDOS, oculta, N_ACTOS, r, lr)
+        self.q = MLP(self.n_in, oculta, N_ACTOS, r, lr)
+        self.qt = MLP(self.n_in, oculta, N_ACTOS, r, lr)
         self.qt.copiar_de(self.q)
         self.gamma, self.lote, self.objetivo, self.inicio, self.cada = gamma, lote, objetivo, inicio, cada
         self.eps_ini, self.eps_fin, self.eps_pasos = eps_ini, eps_fin, eps_pasos
-        self.S = np.zeros((buffer, N_SENTIDOS))
+        self.S = np.zeros((buffer, self.n_in))
         self.A = np.zeros(buffer, int)
         self.R = np.zeros(buffer)
-        self.S2 = np.zeros((buffer, N_SENTIDOS))
+        self.S2 = np.zeros((buffer, self.n_in))
         self.D = np.zeros(buffer)
         self.n = self.i = 0
         self.t = 0
@@ -151,8 +152,8 @@ class AgenteA2C(_BaseRL):
                  oculta: int = 64, gamma: float = 0.95, n: int = 5, entropia: float = 0.01):
         super().__init__(cfg, semilla)
         r = self.rng
-        self.pi = MLP(N_SENTIDOS, oculta, N_ACTOS, r, lr, escala_salida=0.01)
-        self.v = MLP(N_SENTIDOS, oculta, 1, r, lr if lr_critico is None else lr_critico)
+        self.pi = MLP(self.n_in, oculta, N_ACTOS, r, lr, escala_salida=0.01)
+        self.v = MLP(self.n_in, oculta, 1, r, lr if lr_critico is None else lr_critico)
         self.gamma, self.n, self.ent = gamma, n, entropia
         self.tray: list = []
         self.s_prev = None
@@ -201,8 +202,8 @@ class AgentePPO(_BaseRL):
                  recorte: float = 0.2, entropia: float = 0.01):
         super().__init__(cfg, semilla)
         r = self.rng
-        self.pi = MLP(N_SENTIDOS, oculta, N_ACTOS, r, lr, escala_salida=0.01)
-        self.v = MLP(N_SENTIDOS, oculta, 1, r, lr)
+        self.pi = MLP(self.n_in, oculta, N_ACTOS, r, lr, escala_salida=0.01)
+        self.v = MLP(self.n_in, oculta, 1, r, lr)
         self.gamma, self.lam, self.h, self.ep, self.ml = gamma, lam, horizonte, epocas, minilote
         self.clip, self.ent = recorte, entropia
         self.buf: list = []

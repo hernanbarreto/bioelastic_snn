@@ -64,6 +64,10 @@ Velocidad propia por modo (README 6.14; modos.py): con modos = eps > 0, cada cap
 circuito lateral de la proyección, que estima los modos de su entrada con la regla de Sanger, y la
 plasticidad usa la traza con los modos fuertes frenados. Los spikes y las sinapsis laterales se cobran.
 
+Capa rala fija (README 6.20; rala.py): con rala = N > 0, la entrada sensorial pasa por una expansión
+fija a N unidades con k = rala_activas activas (inhibición global) antes de las ocultas; las ocultas y
+la plasticidad ven el código ralo. Los spikes de las unidades activas se cobran en cada propagación.
+
 Energía (la cobra el mundo): spikes esperados con el conteo de net.spikes() en spikes, 10 e eventos
 por unidad oculta o de salida y presentación (0.5 eventos por ms en 20 ms) y 3 pb spikes extra por
 evento (25 e con pb 0.5), en percibir y en aprender; y cada sinapsis cambiada (red y lecturas).
@@ -74,6 +78,7 @@ import numpy as np
 
 from ..dendritas.modos import VelocidadPorModo
 from ..dendritas.proyeccion import ProyeccionHebbiana
+from ..dendritas.rala import CapaRala
 from ..dendritas.rate import RateNet
 from .aprendiz import AprendizTresFactores, _Plastica
 
@@ -127,7 +132,8 @@ class CerebroTasas(AprendizTresFactores):
                  kappa: float = 0.5, tau_balance: float = 100.0, tau_error: float = 100.0,
                  sentidos=None, eps_pred: float = 0.05, theta: float = 0.7, delta: float = 0.05,
                  tau_lento: float = 1000.0, periodo_critico: int = 4000, proyeccion: float = 0.0,
-                 salida: str = "logodds", modos: float = 0.3, sueno: dict | None = None):
+                 salida: str = "logodds", modos: float = 0.3, sueno: dict | None = None, rala: int = 0,
+                 rala_activas: int = 16):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -152,7 +158,11 @@ class CerebroTasas(AprendizTresFactores):
         self.escala_rasgos = escala_rasgos
         self.eps_pred = eps_pred
         self.sentidos = np.arange(n_entrada) if sentidos is None else np.asarray(sentidos)
-        self.red = _RedH3c([len(self.sentidos), *ocultas, 4], eta=eta, seed=semilla, amp=amp, salida=salida)
+        # capa rala fija (README 6.20; rala.py) entre la entrada sensorial y las ocultas, con rala = N > 0
+        self.capa_rala = (CapaRala(len(self.sentidos), int(rala), int(rala_activas), semilla)
+                          if rala and rala > 0 else None)
+        n_red = self.capa_rala.N if self.capa_rala is not None else len(self.sentidos)
+        self.red = _RedH3c([n_red, *ocultas, 4], eta=eta, seed=semilla, amp=amp, salida=salida)
         self.k_spk = self.SPK_POR_UNIDAD * (1 + 3 * self.red.pb)
         L = self.red.L
         self.capas = {"completa": list(range(1, L + 1)), "reservorio": [L], "congelada": []}[plasticidad]
@@ -174,7 +184,8 @@ class CerebroTasas(AprendizTresFactores):
         if sueno:
             from ..dendritas.repaso import Hipocampo, PresionSueno
             su = dict(sueno)
-            self.hip = Hipocampo(len(self.sentidos), int(su.get("k", 12)), semilla,
+            # el hipocampo guarda y genera la entrada de la red: el código ralo si hay capa rala
+            self.hip = Hipocampo(self.red.sizes[0], int(su.get("k", 12)), semilla,
                                  **{x: su[x] for x in ("n_max", "n_min", "theta_ctx") if x in su})
             self.presion = PresionSueno(float(su["umbral"]), float(su["repasos_por_unidad"]))
             self.repasos_por_paso = int(su.get("repasos_por_paso", 10))
@@ -199,7 +210,8 @@ class CerebroTasas(AprendizTresFactores):
         self.cuenta = dict(spk_percibir=0.0, spk_aprender=0.0, syn_red=0.0, syn_lectura=0.0,
                            eventos=0, necesidad=0.0, compuerta=0.0, pasos=0, validos=0,
                            modo_aprender=0, capturas=0, syn_lateral=0.0, spk_lateral=0.0,
-                           suenos=0, repasos=0, pasos_dormido=0, spk_sueno=0.0, syn_sueno=0.0)
+                           suenos=0, repasos=0, pasos_dormido=0, spk_sueno=0.0, syn_sueno=0.0,
+                           spk_rala_percibir=0.0, spk_rala_aprender=0.0)
 
     # ------------------------------------------------------------------ compuerta
     def _hambre(self, E: float) -> float:
@@ -265,7 +277,7 @@ class CerebroTasas(AprendizTresFactores):
             return
         red = self.red
         e = red.forward(self._x_prev)
-        s = self._spikes(e)
+        s = self._spikes(e, "aprender")
         self._spk += s
         c["spk_aprender"] += s
         c["eventos"] += 1
@@ -380,8 +392,15 @@ class CerebroTasas(AprendizTresFactores):
             self._x_prev = None        # al despertar, la percepción anterior al sueño no se enseña
 
     # ------------------------------------------------------------------ interfaz
-    def _spikes(self, e) -> int:
-        return int(round(self.k_spk * float(sum(x.sum() for x in e[1:]))))
+    def _spikes(self, e, donde: str | None = None) -> int:
+        """Spikes de una propagación: ocultas y salida, y las unidades activas de la capa rala (e[0]
+        es su código cuando hay capa rala), que se anotan también aparte en spk_rala_<donde>."""
+        s = float(sum(x.sum() for x in e[1:]))
+        if self.capa_rala is not None and donde is not None:
+            r = float(e[0].sum())
+            self.cuenta[f"spk_rala_{donde}"] += self.k_spk * r
+            s += r
+        return int(round(self.k_spk * s))
 
     def prediccion(self) -> np.ndarray:
         return self.pred
@@ -391,8 +410,10 @@ class CerebroTasas(AprendizTresFactores):
             self._x_prev = None
             return self.valor
         xr = np.clip(np.asarray(x, np.float32)[self.sentidos], 0.0, 1.0)
+        if self.capa_rala is not None:
+            xr = self.capa_rala(xr)
         e = self.red.forward(xr)
-        s = self._spikes(e)
+        s = self._spikes(e, "percibir")
         self._spk += s
         self.cuenta["spk_percibir"] += s
         self._x_prev = xr

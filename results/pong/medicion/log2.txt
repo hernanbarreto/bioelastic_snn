@@ -1,0 +1,12 @@
+default s0 163s sesion 1.14->1.34 final 0.957 nivel 14
+actor_directo s0 150s sesion 1.00->0.76 final 0.957 nivel 14
+actor_directo s1 191s sesion 1.15->1.14 final 0.964 nivel 15
+actor_directo s2 195s sesion 1.07->0.77 final 0.868 nivel 12
+actor_directo s3 221s sesion 0.76->0.64 final 1.000 nivel 13
+actor_directo s4 192s sesion 1.07->0.82 final 0.912 nivel 12
+actor_directo s5 180s sesion 0.60->1.59 final 0.963 nivel 13
+actor_directo s6 202s sesion 0.57->0.73 final 0.973 nivel 14
+actor_directo s7 188s sesion 1.64->0.92 final 0.924 nivel 14
+actor_directo s8 198s sesion 0.88->1.37 final 0.973 nivel 14
+actor_directo s9 173s sesion 1.00->0.66 final 0.982 nivel 14
+actor_directo detenido en 10 semillas (0 a 9) para liberar la CPU
