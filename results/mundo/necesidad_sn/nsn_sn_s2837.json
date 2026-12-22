@@ -1,0 +1,200 @@
+{
+ "cond": "sn",
+ "semilla": 2837,
+ "vida": 3388,
+ "murio": true,
+ "causa": "energia",
+ "energia_total": 10.768284200000018,
+ "racion": 3.162472399046355,
+ "ingreso_apuestas": 8.240000000000006,
+ "balance_def": "neto",
+ "balance_por_paso": -0.0010643563687127969,
+ "balance_sin_penalidad_por_paso": -0.0007462468122786341,
+ "balance_total_por_paso": -0.0010780623424572991,
+ "balance_destete_por_paso": null,
+ "balance_neto_destete_por_paso": null,
+ "pasos_destete": 0,
+ "flujos": {
+  "inicial": 0.6,
+  "pagos": 3.162472399046355,
+  "ingreso": 8.240000000000006,
+  "gasto": 10.78603937719896,
+  "penalidad": 0.9600000000000003,
+  "dolor": 0.1,
+  "recorte": 0.04643583904637372,
+  "reproduccion": 0.0,
+  "muerte": 0.10999718280105775
+ },
+ "flujos_destete": null,
+ "contenido_final": 0.10999718280102663,
+ "spikes": 6315266,
+ "sinapsis": 8550455,
+ "pred_real_acierto": 0.803391959798995,
+ "pred_real_n": 3184,
+ "pred_real_acierto_ultimo_tercio": 0.9171270718232044,
+ "pred_real_acierto_tercios": [
+  0.6235408560311284,
+  0.8607476635514019,
+  0.9171270718232044
+ ],
+ "frac_tiempo_real": 0.9397874852420307,
+ "apuestas": {
+  "real": [
+   127,
+   103
+  ],
+  "falsa": [
+   0,
+   0
+  ],
+  "toxica": [
+   0,
+   0
+  ]
+ },
+ "serie_E_cada_100": [
+  0.4647,
+  0.4826,
+  0.6252,
+  0.4898,
+  0.7601,
+  0.7009,
+  0.758,
+  0.678,
+  0.8115,
+  0.6366,
+  0.6541,
+  0.3464,
+  0.1653,
+  0.5294,
+  0.4654,
+  0.5637,
+  0.6288,
+  0.611,
+  0.8671,
+  0.918,
+  0.8886,
+  0.6673,
+  0.6301,
+  0.6528,
+  0.6631,
+  0.6386,
+  0.6675,
+  0.6071,
+  0.5087,
+  0.5369,
+  0.6081,
+  0.5885,
+  0.5544
+ ],
+ "serie_actividad": [
+  [
+   1000,
+   467.989,
+   0.0156
+  ],
+  [
+   2000,
+   477.482,
+   0.0469
+  ],
+  [
+   3000,
+   558.991,
+   0.0469
+  ]
+ ],
+ "cambios_t": [
+  965,
+  1389,
+  2796
+ ],
+ "cambios_tipo": [
+  "nueva",
+  "vuelve",
+  "vuelve"
+ ],
+ "acierto_por_tipo": {
+  "inicial": 0.6442641946697567,
+  "vuelve": 0.933579335793358,
+  "nueva": 0.5448113207547169,
+  "n_inicial": 863,
+  "n_vuelve": 1897,
+  "n_nueva": 424
+ },
+ "reaprendizaje": [
+  {
+   "t0": 965,
+   "previo": 0.95,
+   "pasos": null,
+   "predicciones": null,
+   "caida": 0.54,
+   "hasta": 1389,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 1389,
+   "previo": 0.575,
+   "pasos": 220,
+   "predicciones": 200,
+   "caida": 0.845,
+   "hasta": 2796,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 2796,
+   "previo": 1.0,
+   "pasos": 248,
+   "predicciones": 234,
+   "caida": 0.87,
+   "hasta": 3388,
+   "tipo": "vuelve"
+  }
+ ],
+ "cpu_s": 5.4392867609999485,
+ "spk_percibir": 1684053.0,
+ "spk_aprender": 4670152.0,
+ "syn_red": 7099653.0,
+ "syn_lectura": 1432997.0,
+ "eventos": 2900,
+ "validos": 2900,
+ "necesidad_media": 0.28582061310247875,
+ "compuerta_media": 1.0,
+ "modo_aprender_media": 0.07379310344827586,
+ "energia_aprender": 5.0126892000000005,
+ "suenos": 2,
+ "repasos": 2300,
+ "pasos_dormido": 230,
+ "spk_sueno": 1574031.0,
+ "syn_sueno": 3404275.0,
+ "energia_sueno": 1.710202,
+ "fraccion_dormido": 0.0678866587957497,
+ "repasos_por_evento": 0.7931034482758621,
+ "asambleas": 12,
+ "contextos_abiertos": 2,
+ "spk_sonda": 1170919.0,
+ "sondas": 29,
+ "alarmas": 2,
+ "energia_sonda": 1.170919,
+ "sueno_resumen": {
+  "suenos": 2,
+  "repasos": 2300,
+  "repasos_por_muestra": 0.7931034482758621,
+  "asambleas": 12,
+  "contextos_abiertos": 2,
+  "floats_memoria": 2700,
+  "sondas": 29,
+  "muestras_sonda": 2112,
+  "sonda_por_muestra": 0.7282758620689656,
+  "alarmas": 2,
+  "habituaciones": 0,
+  "ausentes_sondeadas": 25,
+  "brecha_fidelidad": 0.13102365925360399,
+  "fiel": true,
+  "cambio_sinaptico_por_muestra": 0.04124765797820239,
+  "cambio_sinaptico_al_dormir": 59.809104068393424
+ },
+ "syn_lateral": 30780.0,
+ "spk_lateral": 671834.0,
+ "energia_aprender_por_paso": 0.001479542266824085
+}

@@ -1,0 +1,222 @@
+{
+ "cond": "sn",
+ "semilla": 2982,
+ "vida": 4098,
+ "murio": true,
+ "causa": "energia",
+ "energia_total": 12.103916400000024,
+ "racion": 2.4088775199999946,
+ "ingreso_apuestas": 10.160000000000007,
+ "balance_def": "neto",
+ "balance_por_paso": -0.0007342306947423193,
+ "balance_sin_penalidad_por_paso": -0.00047435734504636817,
+ "balance_total_por_paso": -0.0007342306947423193,
+ "balance_destete_por_paso": -0.007632608847489923,
+ "balance_neto_destete_por_paso": -0.007632608847489923,
+ "pasos_destete": 98,
+ "flujos": {
+  "inicial": 0.6,
+  "pagos": 2.4088775199999946,
+  "ingreso": 10.160000000000007,
+  "gasto": 12.108877387054031,
+  "penalidad": 0.9600000000000003,
+  "dolor": 0.1,
+  "recorte": 0.0,
+  "reproduccion": 0.0,
+  "muerte": 1.3294599381727362e-07
+ },
+ "flujos_destete": {
+  "inicial": 0.6,
+  "pagos": 2.4088775199999946,
+  "ingreso": 10.160000000000007,
+  "gasto": 11.480881720000019,
+  "penalidad": 0.8400000000000002,
+  "dolor": 0.1,
+  "recorte": 0.0,
+  "reproduccion": 0.0,
+  "muerte": 0.0
+ },
+ "contenido_final": 1.3294597087099014e-07,
+ "spikes": 6734856,
+ "sinapsis": 10696510,
+ "pred_real_acierto": 0.8156526261050442,
+ "pred_real_n": 3846,
+ "pred_real_acierto_ultimo_tercio": 0.9309803921568628,
+ "pred_real_acierto_tercios": [
+  0.5653170359052712,
+  0.9587955625990491,
+  0.9309803921568628
+ ],
+ "frac_tiempo_real": 0.9385065885797951,
+ "apuestas": {
+  "real": [
+   151,
+   127
+  ],
+  "falsa": [
+   0,
+   0
+  ],
+  "toxica": [
+   0,
+   0
+  ]
+ },
+ "serie_E_cada_100": [
+  0.4885,
+  0.5232,
+  0.5976,
+  0.5179,
+  0.659,
+  0.59,
+  0.4798,
+  0.5042,
+  0.4154,
+  0.3887,
+  0.5443,
+  0.6609,
+  0.6755,
+  0.8481,
+  0.6081,
+  0.6579,
+  0.7575,
+  0.7845,
+  0.6901,
+  0.4687,
+  0.6358,
+  0.8715,
+  0.8136,
+  0.7521,
+  0.7178,
+  0.6322,
+  0.6817,
+  0.59,
+  0.6587,
+  0.6773,
+  0.862,
+  0.8554,
+  0.694,
+  0.5384,
+  0.6664,
+  0.6833,
+  0.681,
+  0.6545,
+  0.6838,
+  0.692
+ ],
+ "serie_actividad": [
+  [
+   1000,
+   339.844,
+   0.0156
+  ],
+  [
+   2000,
+   446.185,
+   0.0625
+  ],
+  [
+   3000,
+   517.113,
+   0.0625
+  ],
+  [
+   4000,
+   504.599,
+   0.0625
+  ]
+ ],
+ "cambios_t": [
+  590,
+  3849,
+  3999
+ ],
+ "cambios_tipo": [
+  "nueva",
+  "vuelve",
+  "nueva"
+ ],
+ "acierto_por_tipo": {
+  "inicial": 0.5269784172661871,
+  "vuelve": 0.7699115044247787,
+  "nueva": 0.8677998111425873,
+  "n_inicial": 556,
+  "n_vuelve": 113,
+  "n_nueva": 3177
+ },
+ "reaprendizaje": [
+  {
+   "t0": 590,
+   "previo": 0.745,
+   "pasos": 626,
+   "predicciones": 620,
+   "caida": 0.52,
+   "hasta": 3849,
+   "tipo": "nueva"
+  },
+  {
+   "t0": 3849,
+   "previo": 0.995,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 3999,
+   "tipo": "vuelve"
+  },
+  {
+   "t0": 3999,
+   "previo": 0.87,
+   "pasos": null,
+   "predicciones": null,
+   "caida": null,
+   "hasta": 4098,
+   "tipo": "nueva"
+  }
+ ],
+ "cpu_s": 6.525803025000641,
+ "spk_percibir": 1838955.0,
+ "spk_aprender": 4901762.0,
+ "syn_red": 9098915.0,
+ "syn_lectura": 1575242.0,
+ "eventos": 3500,
+ "validos": 3500,
+ "necesidad_media": 0.2266812679170195,
+ "compuerta_media": 1.0,
+ "modo_aprender_media": 0.08342857142857144,
+ "energia_aprender": 5.33020572,
+ "suenos": 5,
+ "repasos": 2910,
+ "pasos_dormido": 291,
+ "spk_sueno": 1649697.0,
+ "syn_sueno": 4557173.0,
+ "energia_sueno": 1.8319839199999999,
+ "fraccion_dormido": 0.07101024890190337,
+ "repasos_por_evento": 0.8314285714285714,
+ "asambleas": 12,
+ "contextos_abiertos": 2,
+ "spk_sonda": 1118554.0,
+ "sondas": 35,
+ "alarmas": 5,
+ "energia_sonda": 1.118554,
+ "sueno_resumen": {
+  "suenos": 5,
+  "repasos": 2910,
+  "repasos_por_muestra": 0.8314285714285714,
+  "asambleas": 12,
+  "contextos_abiertos": 2,
+  "floats_memoria": 2700,
+  "sondas": 35,
+  "muestras_sonda": 2552,
+  "sonda_por_muestra": 0.7291428571428571,
+  "alarmas": 5,
+  "habituaciones": 1,
+  "ausentes_sondeadas": 82,
+  "brecha_fidelidad": 0.10685614150574292,
+  "fiel": true,
+  "cambio_sinaptico_por_muestra": 0.032380596971765936,
+  "cambio_sinaptico_al_dormir": 22.66641788023617
+ },
+ "syn_lateral": 36936.0,
+ "spk_lateral": 805844.0,
+ "energia_aprender_por_paso": 0.0013006846559297219
+}
