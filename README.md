@@ -1250,6 +1250,7 @@ por qué regla. Las filas van de la más reciente a la más antigua. La fecha es
 
 | Fecha | Decisión | Evidencia | Regla |
 |---|---|---|---|
+| 2026-12-22 | Batería de juegos: diagnósticos de la revisión externa (Breakout, el seguidor contra el interceptor; CartPole, si el RL colapsa), descriptivos y en semillas piloto, sin cambiar la medición | El interceptor no ve los ladrillos y pierde 125 pelotas por cada 10 000 pasos aun sin acciones pegajosas; el seguidor no pierde ninguna sin ellas. En CartPole el AC(λ) sigue subiendo a los 50 000 pasos y el DQN es inestable en 5 de 10 vidas, sin colapso ([6.21](#621-batería-de-juegos-breakout-mountaincar-y-cartpole)) | Separar evidencia de interpretación (regla 3 de 2.5) |
 | 2026-12-22 | Examen único (`experiments/examen.py`, [5.9](#59-examen-único)): toda corrección futura se juzga en la batería completa contra el default vigente, con semillas registradas, y la que mejora un solo mundo se considera inducida y no entra | Una corrección que mejora un juego puede estar hecha a medida de ese juego. La batería mostró mundos que tiran en sentidos opuestos: en Breakout el default gana a sus versiones pasadas en energía; en MountainCar pierde contra ellas en aprendizaje ([6.21](#621-batería-de-juegos-breakout-mountaincar-y-cartpole)) | Red única (2.3); regla 8 de 2.5 |
 | 2026-12-22 | Pong, prueba de maestría: el ideal es una racha de 1 000 llegadas seguidas sin errar en el juego fijo y el nivel 30 en el mundo que evoluciona, en vidas de hasta 2 millones de pasos, con semillas nuevas: 500 a 509 con la entrada de DishBrain y 510 a 514 con una variante diagnóstica de 32 sitios relativos y la altura de la paleta en 32 sitios | Antes de correr se midió qué alcanza con la información de la red, con controles que ven lo mismo: con 8 sitios, el seguidor codificado no erra en el nivel 0 y los controles codificados no pasan del nivel 11; con 32 + 32 sitios, un interceptor de dos cuadros llega al 27 a 30. La variante va aparte de la comparación con DishBrain, que conserva sus 8 sitios | El ideal tiene que poder alcanzarse con la entrada que recibe la red; preinscripción antes de medir ([6.19.1](#6191-prueba-de-maestría)) |
 | 2026-12-22 | Batería de juegos: la prueba de maestría de Breakout usa vidas de hasta 3 millones de pasos en 10 semillas nuevas, de la 30 a la 39. El ideal se juzga contra un control programado que recibe la misma información de un paso que la red | Con acciones pegajosas ningún control llega a cero pérdidas: el que ve el estado exacto pierde 0.9 pelotas por cada 10 000 pasos. Sin memoria, la dirección de la pelota queda ambigua tras algunos rebotes, y el control de un paso pierde 5.0, contra 1.0 del que recuerda el paso anterior (semillas piloto 100 a 109) | El ideal tiene que poder alcanzarse con la entrada que recibe la red ([6.22](#622-breakout-prueba-de-maestría)) |
@@ -5329,6 +5330,37 @@ la bicicleta que daba vueltas cobrando el premio de acercarse
 (Randløv y Alstrøm 1998, ICML).
 Corre al final de la cola, en las semillas piloto 100 a 104, con las tres versiones de la red y sin
 RL. Resultado: pendiente.
+
+**Diagnósticos pedidos por la revisión externa** (descriptivos, semillas piloto; `results/juegos/diagnosticos_revision.json`):
+
+- **Breakout: por qué el seguidor sin aprendizaje (8.34) supera al interceptor (7.13).** Pérdidas de
+  la pelota por cada 10 000 pasos, semillas 100 a 109, 50 000 pasos:
+
+  | Control | Con acciones pegajosas 0.1 (MinAtar) | Sin acciones pegajosas |
+  |---|---|---|
+  | Seguidor de la columna de la pelota | 101.4 | 0 |
+  | Interceptor (predice la llegada sin ver los ladrillos) | 121.2 | 125.0 |
+  | Planificador con los ladrillos exactos | 0.9 | 0 |
+  | Planificador con la información de un paso de la red | 5.1 | 0 |
+
+  El interceptor pierde igual con y sin acciones pegajosas: predice la llegada como si no hubiera
+  ladrillos, y después de un rebote en un ladrillo va a una columna equivocada. El seguidor no pierde
+  nunca sin acciones pegajosas, porque la paleta se mueve de costado tan rápido como la pelota (una
+  celda por paso): seguir la columna actual alcanza. Solo pierde cuando una acción pegajosa lo atrasa
+  un paso. La velocidad de la paleta no limita en Breakout de MinAtar. Con las acciones pegajosas, no
+  perder exige anticipar la llegada con los ladrillos, como el planificador.
+- **CartPole: DQN y AC(λ) no colapsan.** Media móvil de 100 episodios a los 10 000, 20 000, 30 000,
+  40 000 y 50 000 pasos, 10 semillas de medición:
+
+  | Sistema | 10 000 | 20 000 | 30 000 | 40 000 | 50 000 | Vidas con el final debajo del 85 % de su mejor ventana |
+  |---|---|---|---|---|---|---|
+  | Red actual (default) | 115 | 196 | 290 | 373 | 415 | 0 de 10 |
+  | AC(λ) | 87 | 148 | 179 | 229 | 273 | 1 de 10 (0.82) |
+  | DQN | 61 | 134 | 134 | 142 | 158 | 5 de 10 (0.67 a 0.85) |
+
+  El AC(λ) sigue subiendo a los 50 000 pasos: aprende más lento, no olvida. El DQN es inestable en 5
+  de 10 vidas, sin colapso total. Con épsilon final 0.01 en lugar de 0.1, en las semillas piloto 100
+  a 102, sube de 168 a 193: el ruido de exploración explica una parte chica.
 
 **Videos** (480 px, 30 cuadros por segundo; Breakout a 10 pasos por segundo, MountainCar y CartPole a
 30). Cada rótulo lleva la red, la versión del código, la configuración, la semilla y su tipo, el paso
