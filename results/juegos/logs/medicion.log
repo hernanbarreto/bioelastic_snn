@@ -475,3 +475,11 @@ acl s30 t 250000 perdidas/10k 43.8 muros 24 lad/golpe 0.923 eval 31.0 temp 0.000
 acl s30 t 500000 perdidas/10k 29.8 muros 47 lad/golpe 1.007 eval 32.0 temp 0.000
 acl s30 t 750000 perdidas/10k 21.6 muros 55 lad/golpe 0.939 eval 27.0 temp 0.000
 acl s30 t 1000000 perdidas/10k 21.6 muros 66 lad/golpe 1.043 eval 40.0 temp 0.000
+acl s30 t 1250000 perdidas/10k 16.4 muros 77 lad/golpe 0.978 eval 12.0 temp 0.000
+acl s30 t 1500000 perdidas/10k 14.6 muros 80 lad/golpe 1.001 eval 10.0 temp 0.000
+acl s30 t 1750000 perdidas/10k 11.4 muros 89 lad/golpe 1.028 eval 15.0 temp 0.000
+acl s30 t 2000000 perdidas/10k 13.0 muros 83 lad/golpe 1.013 eval 13.0 temp 0.000
+acl s30 t 2250000 perdidas/10k 13.0 muros 85 lad/golpe 1.041 eval 20.0 temp 0.000
+FIN acl s30 pasos 2250000 maestria False meseta True eventos {'tunel': 36460, 'muro': 38611}
+default s31 t 250000 perdidas/10k 307.0 muros 0 lad/golpe 1.000 eval 300.0 temp 0.827
+default s31 t 500000 perdidas/10k 258.0 muros 0 lad/golpe 1.000 eval 250.0 temp 0.844
