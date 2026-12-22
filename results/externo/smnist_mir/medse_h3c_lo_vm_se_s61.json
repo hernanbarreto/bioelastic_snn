@@ -1,0 +1,124 @@
+{
+ "banco": "smnist_mir",
+ "aprendiz": "h3c_lo_vm_se",
+ "hp": {
+  "eta": 0.03,
+  "eps": 0.3,
+  "memoria": "episodica",
+  "por_asamblea": 50,
+  "n_dg": 512,
+  "k_dg": 16,
+  "n_sonda": 100,
+  "muestras": 4,
+  "max_ausentes": 8,
+  "n_ausente": 100,
+  "max_repasos": 2000,
+  "chequeo": 50,
+  "margen_fiel": 1000000000.0,
+  "k": 12,
+  "theta_on": 0.02
+ },
+ "semilla": 61,
+ "fase": "med",
+ "n_tareas": 5,
+ "acc": [
+  [
+   0.9962,
+   NaN,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9844,
+   0.8071,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9801,
+   0.856,
+   0.873,
+   NaN,
+   NaN
+  ],
+  [
+   0.9764,
+   0.8379,
+   0.8687,
+   0.8978,
+   NaN
+  ],
+  [
+   0.9461,
+   0.8257,
+   0.8132,
+   0.8681,
+   0.7418
+  ]
+ ],
+ "A": 0.8389752026344299,
+ "F": 0.04248843923110546,
+ "BWT": -0.0302455401125942,
+ "A_diag": 0.8631716347245053,
+ "en_linea": 0.5008,
+ "en_linea_por_tarea": [
+  0.9,
+  0.304,
+  0.478,
+  0.486,
+  0.336
+ ],
+ "muestras_por_tarea": [
+  300,
+  1100,
+  900,
+  900,
+  1100
+ ],
+ "muestras_media": 860.0,
+ "tareas_que_llegan": 3,
+ "lca_Z": [
+  0.0,
+  0.0495,
+  0.0346,
+  0.1081,
+  0.0743,
+  0.0568,
+  0.0713,
+  0.1163,
+  0.093,
+  0.0927,
+  0.0933
+ ],
+ "LCA10": 0.07181603266709649,
+ "spikes_por_inferencia": 4088.4156799316406,
+ "capturas_acumuladas_por_tarea": null,
+ "sorpresas_error": null,
+ "laterales": null,
+ "spikes_laterales_por_muestra": null,
+ "sueno": {
+  "suenos": 15,
+  "repasos": 9500,
+  "repasos_por_muestra": 1.9,
+  "asambleas": 10,
+  "contextos_abiertos": 0,
+  "floats_memoria": 7930,
+  "sondas": 50,
+  "muestras_sonda": 5104,
+  "sonda_por_muestra": 1.0208,
+  "alarmas": 15,
+  "habituaciones": 0,
+  "ausentes_sondeadas": 200,
+  "brecha_fidelidad": 0.008431790180046039,
+  "fiel": true,
+  "bytes_memoria": 473200,
+  "episodios": 500,
+  "confirmados": 0,
+  "refutados": 0,
+  "cambio_sinaptico_por_muestra": 0.0007045183972819359,
+  "cambio_sinaptico_al_dormir": 0.2306679187580206
+ },
+ "cpu_s": 8.011908602000005
+}

@@ -1,0 +1,124 @@
+{
+ "banco": "smnist_mir",
+ "aprendiz": "h3c_lo_vm_se",
+ "hp": {
+  "eta": 0.03,
+  "eps": 0.3,
+  "memoria": "episodica",
+  "por_asamblea": 50,
+  "n_dg": 512,
+  "k_dg": 16,
+  "n_sonda": 100,
+  "muestras": 4,
+  "max_ausentes": 8,
+  "n_ausente": 100,
+  "max_repasos": 2000,
+  "chequeo": 50,
+  "margen_fiel": 1000000000.0,
+  "k": 12,
+  "theta_on": 0.02
+ },
+ "semilla": 65,
+ "fase": "med",
+ "n_tareas": 5,
+ "acc": [
+  [
+   0.9962,
+   NaN,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9092,
+   0.8976,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9787,
+   0.8697,
+   0.8356,
+   NaN,
+   NaN
+  ],
+  [
+   0.9608,
+   0.7943,
+   0.8378,
+   0.9174,
+   NaN
+  ],
+  [
+   0.9617,
+   0.784,
+   0.7247,
+   0.8499,
+   0.7332
+  ]
+ ],
+ "A": 0.8107145318267888,
+ "F": 0.08218219436507038,
+ "BWT": -0.08164857643550794,
+ "A_diag": 0.8760333929751949,
+ "en_linea": 0.565,
+ "en_linea_por_tarea": [
+  0.903,
+  0.501,
+  0.539,
+  0.517,
+  0.365
+ ],
+ "muestras_por_tarea": [
+  300,
+  1100,
+  1000,
+  800,
+  1100
+ ],
+ "muestras_media": 860.0,
+ "tareas_que_llegan": 3,
+ "lca_Z": [
+  0.0,
+  0.0071,
+  0.0937,
+  0.0822,
+  0.088,
+  0.0971,
+  0.1306,
+  0.0915,
+  0.0923,
+  0.0926,
+  0.0948
+ ],
+ "LCA10": 0.07908508092345144,
+ "spikes_por_inferencia": 4228.754348754883,
+ "capturas_acumuladas_por_tarea": null,
+ "sorpresas_error": null,
+ "laterales": null,
+ "spikes_laterales_por_muestra": null,
+ "sueno": {
+  "suenos": 12,
+  "repasos": 7850,
+  "repasos_por_muestra": 1.57,
+  "asambleas": 10,
+  "contextos_abiertos": 0,
+  "floats_memoria": 7930,
+  "sondas": 50,
+  "muestras_sonda": 4104,
+  "sonda_por_muestra": 0.8208,
+  "alarmas": 12,
+  "habituaciones": 1,
+  "ausentes_sondeadas": 200,
+  "brecha_fidelidad": -0.03162423080918335,
+  "fiel": true,
+  "bytes_memoria": 473200,
+  "episodios": 500,
+  "confirmados": 0,
+  "refutados": 0,
+  "cambio_sinaptico_por_muestra": 0.0006728266666512355,
+  "cambio_sinaptico_al_dormir": 0.28034444443801476
+ },
+ "cpu_s": 8.276851725
+}
