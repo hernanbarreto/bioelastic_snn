@@ -83,7 +83,7 @@ CONDICIONES = {"a": ("completa", "deficit"), "b": ("completa", "siempre"), "c": 
                # log-odds y el circuito lateral que frena los modos fuertes ("vm_<eta>" en la calibración)
                "vm": ("completa", "alostatica_informacion",
                       {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos"}),
-               # prueba formal de la capa rala fija (README 6.19): el default vigente (vm) con la
+               # prueba formal de la capa rala fija (README 6.20): el default vigente (vm) con la
                # expansión rala de rala_n unidades y rala_k activas entre la entrada y las ocultas, con la
                # tasa fijada en la calibración ("ra_k<k>_<eta>" en la calibración)
                "ra": ("completa", "alostatica_informacion",
@@ -406,7 +406,7 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
         if t % VENTANA_ACTIVIDAD == 0:
             if tasas:
                 # spikes de percibir de las ocultas y la salida: los de la capa rala, constantes por
-                # construcción, se cobran en la energía pero no entran en la serie (README 6.19)
+                # construcción, se cobran en la energía pero no entran en la serie (README 6.20)
                 spk = ag.red.cuenta["spk_percibir"] - ag.red.cuenta["spk_rala_percibir"]
                 hm = h_v / n_v
                 serie_act.append([t, round((spk - spk_v) / n_v, 3), round(float(np.mean((hm > 0.95) | (hm < 0.01))), 4)])
@@ -986,7 +986,7 @@ def veredicto_vm(prefijo=PREFIJO, balance="libro"):
 
 
 def calibrar_ra(ks, etas, semillas=tuple(range(100, 120))):
-    """Capa rala (README 6.19): k activas y tasa de las condiciones «ra_k<k>_<eta>» en las semillas
+    """Capa rala (README 6.20): k activas y tasa de las condiciones «ra_k<k>_<eta>» en las semillas
     piloto. Regla de calibrar_cond sobre todos los pares (k, eta): mayor anticipación media, empate
     dentro de 0.005, mayor vida media; la regla del borde (un paso /3 o x3, hasta dos por lado) en la
     tasa del k elegido."""

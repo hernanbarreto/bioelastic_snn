@@ -230,7 +230,7 @@ class RedTasas:
         self.regla_salida = salida
         rng = np.random.default_rng(seed)
         f32 = np.float32
-        # capa rala fija (README 6.19; bioelastic/dendritas/rala.py): rala = (N, k), la entrada pasa por
+        # capa rala fija (README 6.20; bioelastic/dendritas/rala.py): rala = (N, k), la entrada pasa por
         # la expansión a N unidades con k activas antes de las ocultas; sizes[0] pasa a ser N
         self.capa_rala = None
         if rala is not None:
@@ -1081,7 +1081,7 @@ def resumen_vm():
     return out
 
 
-# ============================================================================ capa rala fija (README 6.19)
+# ============================================================================ capa rala fija (README 6.20)
 # Medición en los bancos del default vigente (h3c_lo_vm) con la capa rala fija (h3c_lo_vm_ra), en
 # results/externo/criterios_rala.json. N = 1024 unidades en los tres bancos; k = la fracción activa
 # fijada en W4 (rala_k / 128) por 1024. La tasa se calibra como la del default (secuencia completa en

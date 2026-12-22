@@ -1,0 +1,125 @@
+{
+ "dqn": {
+  "elegido": {
+   "lr": 0.0003,
+   "eps_pasos": 5000,
+   "eps_fin": 0.01
+  },
+  "candidatos": [
+   {
+    "hiper": {
+     "lr": 0.0003,
+     "eps_pasos": 2500
+    },
+    "tasa_media_vida": 0.8535459145862895,
+    "tasa_final": 0.846445916675914,
+    "largo_sesion_6_20": 9.463079836829838
+   },
+   {
+    "hiper": {
+     "lr": 0.0003,
+     "eps_pasos": 5000,
+     "eps_fin": 0.01
+    },
+    "tasa_media_vida": 0.8669202699297285,
+    "tasa_final": 0.8953290984624086,
+    "largo_sesion_6_20": 8.269536526275656
+   },
+   {
+    "hiper": {
+     "lr": 0.001,
+     "eps_pasos": 5000,
+     "eps_fin": 0.01
+    },
+    "tasa_media_vida": 0.82013245613644,
+    "tasa_final": 0.8352273989576264,
+    "largo_sesion_6_20": 5.809923323580444
+   },
+   {
+    "hiper": {
+     "lr": 0.0001,
+     "eps_pasos": 5000,
+     "eps_fin": 0.01
+    },
+    "tasa_media_vida": 0.8384341762657244,
+    "tasa_final": 0.7959715488506824,
+    "largo_sesion_6_20": 5.377872916843505
+   }
+  ]
+ },
+ "a2c": {
+  "elegido": {
+   "lr": 0.003
+  },
+  "candidatos": [
+   {
+    "hiper": {
+     "lr": 0.003
+    },
+    "tasa_media_vida": 0.8313799404704433,
+    "tasa_final": 0.8980467944668945,
+    "largo_sesion_6_20": 2.4418001192819716
+   },
+   {
+    "hiper": {
+     "lr": 0.01
+    },
+    "tasa_media_vida": 0.7494506351072479,
+    "tasa_final": 0.7773957551470755,
+    "largo_sesion_6_20": 5.640452773687429
+   },
+   {
+    "hiper": {
+     "lr": 0.01,
+     "entropia": 0.001
+    },
+    "tasa_media_vida": 0.4699628862165749,
+    "tasa_final": 0.4408224677891933,
+    "largo_sesion_6_20": 2.052437637354046
+   }
+  ]
+ },
+ "ppo": {
+  "elegido": {
+   "lr": 0.001,
+   "horizonte": 128,
+   "minilote": 32,
+   "epocas": 10
+  },
+  "candidatos": [
+   {
+    "hiper": {
+     "lr": 0.001,
+     "horizonte": 128,
+     "minilote": 32,
+     "epocas": 10
+    },
+    "tasa_media_vida": 0.7910534929517569,
+    "tasa_final": 0.8725706521890307,
+    "largo_sesion_6_20": 2.209902827564592
+   },
+   {
+    "hiper": {
+     "lr": 0.001,
+     "horizonte": 64,
+     "minilote": 32,
+     "epocas": 8
+    },
+    "tasa_media_vida": 0.7587271789468499,
+    "tasa_final": 0.8509276749221018,
+    "largo_sesion_6_20": 2.1517100340598043
+   },
+   {
+    "hiper": {
+     "lr": 0.003,
+     "horizonte": 128,
+     "minilote": 32,
+     "epocas": 10
+    },
+    "tasa_media_vida": 0.7540421450807705,
+    "tasa_final": 0.7592131545324465,
+    "largo_sesion_6_20": 3.037174604985412
+   }
+  ]
+ }
+}

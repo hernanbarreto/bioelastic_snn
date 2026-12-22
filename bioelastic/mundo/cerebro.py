@@ -64,7 +64,7 @@ Velocidad propia por modo (README 6.14; modos.py): con modos = eps > 0, cada cap
 circuito lateral de la proyección, que estima los modos de su entrada con la regla de Sanger, y la
 plasticidad usa la traza con los modos fuertes frenados. Los spikes y las sinapsis laterales se cobran.
 
-Capa rala fija (README 6.19; rala.py): con rala = N > 0, la entrada sensorial pasa por una expansión
+Capa rala fija (README 6.20; rala.py): con rala = N > 0, la entrada sensorial pasa por una expansión
 fija a N unidades con k = rala_activas activas (inhibición global) antes de las ocultas; las ocultas y
 la plasticidad ven el código ralo. Los spikes de las unidades activas se cobran en cada propagación.
 
@@ -158,7 +158,7 @@ class CerebroTasas(AprendizTresFactores):
         self.escala_rasgos = escala_rasgos
         self.eps_pred = eps_pred
         self.sentidos = np.arange(n_entrada) if sentidos is None else np.asarray(sentidos)
-        # capa rala fija (README 6.19; rala.py) entre la entrada sensorial y las ocultas, con rala = N > 0
+        # capa rala fija (README 6.20; rala.py) entre la entrada sensorial y las ocultas, con rala = N > 0
         self.capa_rala = (CapaRala(len(self.sentidos), int(rala), int(rala_activas), semilla)
                           if rala and rala > 0 else None)
         n_red = self.capa_rala.N if self.capa_rala is not None else len(self.sentidos)
