@@ -49,6 +49,12 @@ def version(cond: str) -> dict:
         return {"repaso": {"kappa": float(k), "largo": int(L)}}
     if cond.startswith("tf_"):
         return {"tercer_factor": float(cond[3:])}
+    if cond.startswith("grande_"):            # el default con ocultas (n, n): control de gasto (enmienda 3)
+        n = int(cond[7:])
+        return {"ocultas": (n, n)}
+    if cond == "grande":
+        n = int(criterios()["fijados"]["grande"])
+        return {"ocultas": (n, n)}
     f = criterios().get("fijados") or {}
     kw = {}
     if cond in ("rd", "rdtf"):
@@ -310,6 +316,23 @@ def _prioridad(A, B, niveles) -> dict:
     return {"niveles": out, "veredicto": "empata", "decide": None}
 
 
+def _welch(A: dict, B: dict) -> dict:
+    """Distancia con el DQN de 6.19 (otras semillas, sin parear): diferencia de medias con el IC de Welch."""
+    from scipy import stats
+    out = {}
+    for k, f in (("largo_6_20", lambda r: r["sesion"]["resto"]["largo_medio"]),
+                 ("tasa_final", lambda r: r["vida"]["resto"]["tasa_golpe"]),
+                 ("pasos_criterio", lambda r: XP.pasos_hasta_criterio(r, 0.9))):
+        a = np.array([f(r) for r in A.values()], float)
+        b = np.array([f(r) for r in B.values()], float)
+        va, vb = a.var(ddof=1) / len(a), b.var(ddof=1) / len(b)
+        gl = (va + vb) ** 2 / (va ** 2 / (len(a) - 1) + vb ** 2 / (len(b) - 1))
+        h = float(stats.t.ppf(0.975, gl)) * np.sqrt(va + vb)
+        d = float(a.mean() - b.mean())
+        out[k] = {"media": d, "ic95": [d - h, d + h], "candidato": float(a.mean()), "dqn": float(b.mean())}
+    return out
+
+
 def _sonda(V) -> dict | None:
     S = [r["sonda"] for r in V if r.get("sonda")]
     if not S:
@@ -325,7 +348,8 @@ def analizar() -> dict:
     dp, db = SALIDA / "pong" / "medicion", SALIDA / "breakout" / "medicion"
     azar = crit["pong"]["azar_tasa_resto_p95"]
     u = crit["pong"]["criterio_tasa"]
-    pong = {c: _cargar(dp, c, sp) for c in ("default", "rd", "tf", "rdtf", "dqn")}
+    pong = {c: _cargar(dp, c, sp) for c in ("default", "rd", "tf", "rdtf", "grande")}
+    pong["dqn"] = _cargar(RAIZ / "results" / "pong" / "medicion", "dqn", list(range(100)))
     brk = {c: _cargar(db, c, sb) for c in ("default", "rd", "tf", "rdtf")}
     mb = {c: {s: metricas_breakout(r, crit) for s, r in R.items()} for c, R in brk.items()}
     ses = [("largo_6_20", lambda r: r["sesion"]["resto"]["largo_medio"], lambda r: r["sesion"]["resto"]["tasa_golpe"] > azar)]
@@ -371,9 +395,13 @@ def analizar() -> dict:
         if pong[c]:
             cm["pong_sesion"] = _prioridad(pong[c], pong["default"], ses)
             cm["pong_vida"] = _prioridad(pong[c], pong["default"], vida)
+            if pong["grande"]:
+                cm["pong_sesion_contra_grande"] = _prioridad(pong[c], pong["grande"], ses)
+                cm["pong_vida_contra_grande"] = _prioridad(pong[c], pong["grande"], vida)
+                vg = [cm["pong_sesion_contra_grande"]["veredicto"], cm["pong_vida_contra_grande"]["veredicto"]]
+                cm["aporta_mas_que_agrandar"] = bool("gana" in vg and "pierde" not in vg)
             if pong["dqn"]:
-                cm["pong_sesion_contra_dqn"] = _prioridad(pong[c], pong["dqn"], ses)
-                cm["pong_vida_contra_dqn"] = _prioridad(pong[c], pong["dqn"], vida[:2])
+                cm["pong_contra_dqn_sin_parear"] = _welch(pong[c], pong["dqn"])
         if mb[c]:
             cm["breakout_vida"] = _prioridad(mb[c], mb["default"], bkn)
             cm["breakout_despega"] = _par(mb[c], mb["default"], lambda m: float(m["despega"]), lambda m: m["despega"])
