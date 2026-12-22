@@ -131,6 +131,7 @@ Fragmentos cortos en GIF; cada uno enlaza al video completo. Las galerías compl
 | Velocidad propia por modo, local | Prueba formal, W4 con 272 semillas | Default | 6.14 |
 | Período crítico y compuerta g3 por necesidad | Prueba formal, etapa 4 | Default | 6.2, 6.17 |
 | Sueño con repaso generativo | Prueba formal: gana en los bancos, falla en W4 | Candidato | 6.13, 6.18 |
+| Sueño por necesidad | Prueba formal: gana en los tres bancos, falla la no inferioridad en W4 | Candidato | 6.23 |
 | Proyección ortogonal hebbiana | Prueba formal en los bancos | Candidato | 6.8, 6.16 |
 | Capa rala fija | Prueba formal: no entra | Candidato | 6.20 |
 | Trazas de Laplace, ramas dendríticas, unión por fases | Prueba de concepto | Exploratorio | 8.5 |
