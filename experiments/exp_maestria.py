@@ -112,6 +112,32 @@ def juzgar(bloques: list, crit: dict) -> dict | None:
     return v
 
 
+def meseta(bloques: list, crit: dict) -> dict | None:
+    """Adenda de la meseta (preinscrita antes de seguir con las semillas 31 a 39): compara los últimos
+    `meseta_bloques` bloques con los `meseta_bloques` anteriores. Hay mejora si el IC 95 % (t de Welch
+    sobre los bloques de 10 000 pasos) de la mejora en pérdidas por 10 000 pasos o en ladrillos por
+    episodio queda entero sobre 0. Sin mejora en ninguna de las dos, la vida está en meseta."""
+    from scipy import stats
+    k = crit["meseta_bloques"]
+    if len(bloques) < 2 * k:
+        return None
+    a, b = bloques[-k:], bloques[-2 * k:-k]
+
+    def ic(x, y):
+        x, y = np.asarray(x, float), np.asarray(y, float)
+        d = x.mean() - y.mean()
+        se = np.sqrt(x.var(ddof=1) / len(x) + y.var(ddof=1) / len(y))
+        h = float(stats.t.ppf(0.975, len(x) + len(y) - 2)) * se
+        return [float(d), float(d - h), float(d + h)]
+
+    perd = lambda w: [-bl["perdidas"] for bl in w]  # noqa: E731  (menos pérdidas es mejor)
+    lpe = lambda w: [bl["ladrillos"] / max(bl["perdidas"], 1) for bl in w]  # noqa: E731
+    v = {"t": bloques[-1]["t"] + bloques[-1]["pasos"], "mejora_perdidas": ic(perd(a), perd(b)),
+         "mejora_ladrillos_por_episodio": ic(lpe(a), lpe(b))}
+    v["meseta"] = not (v["mejora_perdidas"][1] > 0 or v["mejora_ladrillos_por_episodio"][1] > 0)
+    return v
+
+
 def vida(cond: str, semilla: int, max_pasos: int, d: pathlib.Path) -> dict:
     crit = _crit()
     d.mkdir(parents=True, exist_ok=True)
@@ -128,7 +154,9 @@ def vida(cond: str, semilla: int, max_pasos: int, d: pathlib.Path) -> dict:
     m, ag = st["m"], st["ag"]
     t0 = time.time()
     pendiente = None          # clip que se completa con unos pasos después del evento
-    while st["t"] < max_pasos and st["maestria"] is None:
+    st.setdefault("corte", None)
+    st.setdefault("mesetas", [])
+    while st["t"] < max_pasos and st["maestria"] is None and st["corte"] is None:
         if st["b"] is None:
             st["b"] = {"t": st["t"], "pasos": 0, "perdidas": 0, "ladrillos": 0, "golpes": 0, "arriba": 0, "muros": 0,
                        "temperatura": 0.0, "entropia": 0.0, "E": 0.0, "spikes": 0.0}
@@ -184,6 +212,12 @@ def vida(cond: str, semilla: int, max_pasos: int, d: pathlib.Path) -> dict:
                     st["clips"]["maestria"] = list(st["buffer"])
         if st["t"] % EVAL_CADA == 0:
             st["evals"].append({"t": st["t"], **evaluar(ag, semilla)})
+            if "meseta_bloques" in crit and st["t"] >= crit.get("meseta_desde", 0):
+                ms = meseta(st["bloques"], crit)
+                if ms is not None:
+                    st["mesetas"].append(ms)
+                    if ms["meseta"]:
+                        st["corte"] = ms
             st["segundos"] += time.time() - t0
             t0 = time.time()
             tmp = f_pk.with_suffix(".tmp")
@@ -199,7 +233,8 @@ def vida(cond: str, semilla: int, max_pasos: int, d: pathlib.Path) -> dict:
     st["clips"]["final"] = list(st["buffer"])
     out = {"cond": cond, "semilla": semilla, "pasos": st["t"], "max_pasos": max_pasos, "segundos": st["segundos"],
            "codigo": _codigo(), "bloques": st["bloques"], "ventanas": st["ventanas"], "evals": st["evals"],
-           "eventos": st["eventos"], "maestria": st["maestria"],
+           "eventos": st["eventos"], "maestria": st["maestria"], "corte_meseta": st["corte"],
+           "mesetas": st["mesetas"],
            "episodios": len(m.episodios), "golpes": m.golpes, "limpiezas": m.limpiezas,
            "ladrillos_arriba": m.ladrillos_arriba}
     reg = d.parent / "videos" / "registros"
@@ -222,9 +257,9 @@ def correr(cond: str, semillas: list[int], max_pasos: int) -> None:
         os.replace(tmp, f)
         pk = d / f"s{s}.pkl"
         if pk.exists():
-            pk.unlink()
-        print(f"FIN {cond} s{s} pasos {out['pasos']} maestria {bool(out['maestria'])} eventos {out['eventos']}",
-              flush=True)
+            os.replace(pk, d / f"s{s}_final.pkl")      # estado final, para el diagnóstico (fuera del repo)
+        print(f"FIN {cond} s{s} pasos {out['pasos']} maestria {bool(out['maestria'])} "
+              f"meseta {bool(out['corte_meseta'])} eventos {out['eventos']}", flush=True)
 
 
 def resumen() -> dict:
@@ -234,11 +269,21 @@ def resumen() -> dict:
         if not R:
             continue
         filas = []
+        crit = _crit()
         for r in R:
+            if "mesetas" not in r and "meseta_bloques" in crit:
+                # vidas medidas antes de la adenda: la regla aplicada después, solo para informar
+                ms = [meseta(r["bloques"][:k], crit) for k in range(1, len(r["bloques"]) + 1)
+                      if (k * BLOQUE) % EVAL_CADA == 0 and k * BLOQUE >= crit.get("meseta_desde", 0)]
+                ms = [m for m in ms if m is not None]
+                r["mesetas"] = ms
+                r["corte_meseta_retro"] = next((m for m in ms if m["meseta"]), None)
             ult = r["ventanas"][-1] if r["ventanas"] else {}
             mejor = min(r["ventanas"], key=lambda v: v["perdidas_por_10k"]) if r["ventanas"] else {}
             filas.append({"semilla": r["semilla"], "pasos": r["pasos"], "maestria": bool(r["maestria"]),
                           "t_maestria": r["maestria"]["t"] if r["maestria"] else None,
+                          "corte_meseta": (r.get("corte_meseta") or {}).get("t"),
+                          "corte_meseta_retro": (r.get("corte_meseta_retro") or {}).get("t"),
                           "primer_muro": r["eventos"].get("muro"), "primer_tunel": r["eventos"].get("tunel"),
                           "ultima_ventana": ult, "mejor_ventana": mejor,
                           "eval_final": r["evals"][-1] if r["evals"] else None,

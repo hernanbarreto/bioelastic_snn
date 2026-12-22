@@ -465,3 +465,9 @@ default s30 t 1000000 perdidas/10k 265.4 muros 0 lad/golpe 1.000 eval 253.0 temp
 default s30 t 1250000 perdidas/10k 259.0 muros 0 lad/golpe 1.000 eval 253.0 temp 1.056
 default s30 t 1500000 perdidas/10k 263.6 muros 0 lad/golpe 1.000 eval 253.0 temp 1.058
 default s30 t 1750000 perdidas/10k 260.6 muros 0 lad/golpe 1.000 eval 253.0 temp 1.055
+default s30 t 2000000 perdidas/10k 252.6 muros 0 lad/golpe 1.000 eval 253.0 temp 1.037
+default s30 t 2250000 perdidas/10k 255.4 muros 0 lad/golpe 1.000 eval 253.0 temp 1.032
+default s30 t 2500000 perdidas/10k 258.0 muros 0 lad/golpe 1.000 eval 253.0 temp 1.023
+default s30 t 2750000 perdidas/10k 257.6 muros 0 lad/golpe 1.000 eval 253.0 temp 1.013
+default s30 t 3000000 perdidas/10k 260.2 muros 0 lad/golpe 1.000 eval 253.0 temp 1.003
+FIN default s30 pasos 3000000 maestria False eventos {}
