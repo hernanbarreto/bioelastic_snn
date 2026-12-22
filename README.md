@@ -1167,6 +1167,7 @@ por qué regla. Las filas van de la más reciente a la más antigua. La fecha es
 
 | Fecha | Decisión | Evidencia | Regla |
 |---|---|---|---|
+| 2026-12-22 | Examen único (`experiments/examen.py`, [5.9](#59-examen-único)): toda corrección futura se juzga en la batería completa contra el default vigente, con semillas registradas, y la que mejora un solo mundo se considera inducida y no entra | Una corrección que mejora un juego puede estar hecha a medida de ese juego. La batería mostró mundos que tiran en sentidos opuestos: en Breakout el default gana a sus versiones pasadas en energía; en MountainCar pierde contra ellas en aprendizaje ([6.21](#621-batería-de-juegos-breakout-mountaincar-y-cartpole)) | Red única (2.3); regla 8 de 2.5 |
 | 2026-12-22 | Batería de juegos: la prueba de maestría de Breakout usa vidas de hasta 3 millones de pasos en 10 semillas nuevas, de la 30 a la 39. El ideal se juzga contra un control programado que recibe la misma información de un paso que la red | Con acciones pegajosas ningún control llega a cero pérdidas: el que ve el estado exacto pierde 0.9 pelotas por cada 10 000 pasos. Sin memoria, la dirección de la pelota queda ambigua tras algunos rebotes, y el control de un paso pierde 5.0, contra 1.0 del que recuerda el paso anterior (semillas piloto 100 a 109) | El ideal tiene que poder alcanzarse con la entrada que recibe la red ([6.22](#622-breakout-prueba-de-maestría)) |
 | 2026-12-22 | Batería de juegos: el moldeado de MountainCar (que acercarse a la meta también pague) queda como diagnóstico en las semillas piloto 100 a 104, sin RL, fuera de la medición. Usa como potencial la energía mecánica | La medición tiene que ser comparable con lo publicado, que usa el premio escaso. El moldeado es una pista externa, como un entrenador. Sirve para separar la exploración del control. Con la energía mecánica como potencial, se paga el balanceo de ida y vuelta y un ciclo no deja ganancia ([Ng, Harada y Russell 1999](https://mlanthology.org/icml/1999/ng1999icml-policy/)) | Preinscripción (5.4); la mejora interna que sigue, la exploración por necesidad de información, se mide con el premio escaso |
 | 2026-12-21 | Batería de juegos: los juegos son Breakout de MinAtar, MountainCar de Gymnasium y CartPole como chequeo rápido. Seaquest queda fuera | Cada juego pone a prueba algo que Pong no exige: Breakout, el crédito diferido y la estrategia; MountainCar, la exploración con premio escaso; CartPole, el control fino. En Seaquest, el DQN publicado sigue cerca del azar al millón de pasos (figura 3 de [Young y Tian 2019](https://arxiv.org/abs/1903.03176)): a esta escala no discriminaría | Regla 7 de 2.5: lo que funcionó y dónde chocaron otros |
@@ -1183,6 +1184,39 @@ por qué regla. Las filas van de la más reciente a la más antigua. La fecha es
 | 2026-12-21 | Pong: qué recibe cada sistema. Todos reciben la codificación de DishBrain (8 sitios de lugar de la altura relativa a la paleta, con la tasa como distancia horizontal), sin imagen, sin punto de llegada y sin velocidad. La red recibe además la energía; el RL, +1 y −1 | La red no recibe más información que el RL ni que DishBrain. Su objetivo de anticipación es su propia entrada siguiente. Por eso no hace falta una variante con información comparable | Honestidad de la comparación; una sola red: la interfaz es delgada y queda en el mundo |
 | 2026-12-21 | Pong: el protocolo comparable es el de DishBrain ([Kagan et al. 2022](https://doi.org/10.1016/j.neuron.2022.09.001)) con el presupuesto de [Khajehnejad et al. 2024](https://arxiv.org/abs/2405.16946): mismo juego, 20 minutos con unos 70 peloteos, ventanas de 0 a 5 y 6 a 20 minutos, y largo medio, aces y peloteos largos | Son las únicas mediciones publicadas de aprendizaje de Pong en tiempo real que comparan neuronas biológicas y RL profundo con el mismo presupuesto. El azar se calibró con las semillas piloto contra su control in silico (0.80 contra 0.80 a 0.83 golpes por peloteo), así que las cifras absolutas se comparan sin normalizar | Comparación contra controles competitivos y cifras publicadas; preinscripción |
 | 2026-12-21 | Origen de la regla 8 de [2.5](#25-plan-de-investigación-por-etapas), que agrega la línea del sueño | En el sueño, la ganancia estaba en los bancos y el costo en el mundo. Con la regla vieja, una pieza que gana en un banco válido y cuesta en un mundo que no mide lo que aporta no podía entrar nunca al default | Regla 6 de 2.5 y su revisión |
+
+### 5.9 Examen único
+
+Toda corrección futura del cerebro se juzga con un solo comando, que corre la batería completa con un
+presupuesto corto y fijo y la compara con el default vigente en las mismas semillas:
+
+```
+python experiments/examen.py correr '{"nombre": "mi_pieza", "cerebro": {"modos": 0.0, "eta": 0.1}}'
+python experiments/examen.py informe mi_pieza
+```
+
+- **Configuración.** Los argumentos de `CerebroTasas` que cambian respecto del default. El cerebro
+  vacío es el default. Los bancos externos derivan su aprendiz de la salida, los modos y la capa rala,
+  con la tasa del default calibrada para cada banco. Si la configuración cambia otra cosa, se pasa el
+  aprendiz con la clave `externo`; si no se pasa, el banco queda «no aplica».
+- **Mundos.**
+  - Pong: la sesión comparable con DishBrain, la vida de 50 000 pasos y el mundo que evoluciona
+    ([6.19](#619-pong-banco-de-vida-real)).
+  - Breakout, MountainCar con el premio escaso y CartPole
+    ([6.21](#621-batería-de-juegos-breakout-mountaincar-y-cartpole)).
+  - W4, con la vida, la anticipación y el balance del libro de energía, los criterios de la regla 8.
+  - El acierto en línea de los tres bancos externos de una pasada ([9.1](#91-comparación-externa)).
+- **Semillas y caché.** Semillas registradas, de la 7000 a la 7019, separadas de todas las ya usadas
+  (`experiments/examen_criterios.json`). Son 5 por mundo, y 5, 2 y 2 en los bancos externos;
+  `--semillas` amplía. Caché por mundo y semilla en `results/examen/<nombre>/`. El default se corre una
+  sola vez. Un nombre no admite dos configuraciones distintas.
+- **Regla.** La regla simétrica de [5.2](#52-regla-de-comparación), pareada por semilla: cada medida
+  mejora, empata o empeora contra el default. Contra las referencias de RL ya medidas en cada banco,
+  se compara sin parear.
+- **Juicio.** «Empeora» si empeora algún mundo. «Inducida» si mejora uno solo: no entra. «General» si
+  mejora dos o más y no empeora ninguno. «Sin efecto» si todo empata.
+- **Salida.** Tablas JSON y markdown en `results/examen/<nombre>/informe.*`.
+- **Costo.** Unos 75 minutos de CPU por configuración.
 
 ## 6. Resultados por componente
 
