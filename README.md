@@ -4810,6 +4810,28 @@ la vida cae a 17 181 pasos: la energía de la capa decide el tamaño del código
   ninguna de las dos formas. El veredicto guarda las dos lecturas (`no_inferioridad` y
   `no_inferioridad_segun_el_texto`).
 
+**Medición en los bancos** (semillas 0 a 9, pareadas, contra `h3c_lo_vm`, el default de los bancos;
+diferencias en puntos, IC 95 %; `results/externo/resumen_rala.json`). N = 1 024 y k = 64, la fracción
+activa de W4. La tasa calibrada es 0.03 en los dos bancos medidos: la regla eligió en `pmnist_hlop` la
+única tasa con el acierto final cerca del mejor (0.03: 62.1 %; 0.1: 57.8 %; 0.3: 47.2 %; 0.01:
+49.7 %).
+
+| Banco | Acierto final, ra y default (%) | Diferencia | Acierto en línea, ra y default (%) | Diferencia | Olvido, diferencia | Acierto justo después de cada tarea, ra y default (%) | Spikes por inferencia, ra y default |
+|---|---|---|---|---|---|---|---|
+| `pmnist_hlop` | 60.8 y 72.1 | −11.3 [−12.5, −10.0] | 61.8 y 84.9 | −23.1 [−23.4, −22.8] | −0.8 [−2.3, 0.8] | 78.8 y 90.7 | 7 746 y 7 266 |
+| `smnist_mir` | 35.1 y 37.5 | −2.5 [−6.9, 2.0] | 20.7 y 42.1 | −21.4 [−23.6, −19.3] | −47.0 [−53.7, −40.3] | 41.5 y 81.8 | 5 105 y 3 812 |
+
+- En imágenes, la capa rala fija aprende menos dentro de cada tarea: el acierto en línea cae unos 22
+  puntos en los dos bancos, y en el permutado de HLOP ninguna tarea llega a 0.9. El código binario
+  de 64 unidades sobre una proyección al azar de los píxeles, sin centrar, pierde información que las
+  ocultas no recuperan. Es el límite que anticipa la teoría para entradas de pocas dimensiones
+  efectivas (Babadi y Sompolinsky 2014), con una expansión de solo 1.3 veces los píxeles.
+- En el dividido por clases el olvido baja de 55.3 a 8.4 %, pero porque cada tarea se aprende poco
+  (41.5 % justo después de aprenderla, contra 81.8 %): el acierto final empata.
+- `pmnist_agem`: en la calibración, con las semillas piloto, la capa rala queda debajo del default
+  (acierto final de 47.0 % con la tasa 0.003 y de 41.3 % con 0.01, contra 63.3 % del default con
+  0.01). La medición con las semillas 0 a 9 sigue en curso (metadato: 2026-12-22).
+
 **Regla 6: la prueba mide lo que dice.** Antes de decidir se verificó:
 
 - el mundo: el control, el default vigente, reproduce sus cifras de 6.14 con otras semillas (vida
@@ -5728,6 +5750,14 @@ Filas en las tablas de arriba.
 (metadato: 2026-12-21; resumen en `results/externo/resumen_modos.json`). Acierto en línea 80.5 % en
 `pmnist_agem` (+5.0) y 84.9 % en `pmnist_hlop` (+13.5); acierto final 63.3, 72.1 y 37.5 %, este
 último en `smnist_mir`, el doble que el control (18.8 %), con el acierto en línea cayendo a 42.1 %.
+
+**Capa rala fija, medición** ([6.20](#620-capa-rala-fija-en-el-cerebro-prueba-formal)).
+`h3c_lo_vm_ra`, el default con la entrada pasada por una capa fija de 1 024 unidades con 64 activas,
+contra `h3c_lo_vm`, semillas 0 a 9 (metadato: 2026-12-22; resumen en
+`results/externo/resumen_rala.json`). No entra en las tablas de arriba: no pasó al default. Acierto
+final 60.8 % en `pmnist_hlop` (−11.3 puntos) y 35.1 % en `smnist_mir` (−2.5, IC [−6.9, 2.0]); el
+acierto en línea cae unos 22 puntos en los dos. En el dividido, el olvido baja de 55.3 a 8.4 % porque
+cada tarea se aprende menos. `pmnist_agem` sigue en medición.
 
 **Etapa 5, séptima prueba: proyección con necesidad y salida en log-odds**
 ([6.16](#616-proyección-con-necesidad-y-salida-en-log-odds-etapa-5-séptima-prueba)). `h3c_lo_hlopn`,
