@@ -391,6 +391,18 @@ def analizar(juego: str, d: pathlib.Path) -> dict:
         return {"niveles": niveles, "decide": None, "veredicto": "empata"}
 
     out["comparaciones"] = {f"{A}_vs_{B}": prioridad(A, B) for A, B in cj["comparaciones"]}
+    pub = cj.get("publicado")
+    if juego == "breakout" and isinstance(pub, dict) and "default" in out["condiciones"]:
+        fr = {}
+        for serie in ("DQN", "AC(0.8)"):
+            for corte, ref in pub[serie].items():
+                c = out["condiciones"]["default"]["en_cortes"].get(corte)
+                if c is None:
+                    continue
+                lo, hi = c["ic95"]
+                fr[f"{serie}_{corte}"] = {"publicado": ref, "default": c,
+                                          "veredicto": "supera" if lo > ref else "debajo" if hi < ref else "a la par"}
+        out["frente_a_publicado"] = fr
     f = d / "resumen.json"
     f.write_text(json.dumps(out, indent=1, default=float))
     return out
