@@ -431,7 +431,8 @@ sustituto de tasas no se trasladó a spikes ([6.1.5](#615-etapa-3-crédito-entre
      energía, y la anticipación y el acierto no empeoran en ningún mundo. La pieza no se descarta:
      queda como candidata con deuda de energía, y la tarea siguiente es bajar ese costo.
 
-   Los dos rechazos previos por vida se sostienen con esta lectura. El sueño por necesidad, novena prueba de la etapa 5,
+   Los dos rechazos previos por vida se sostienen con esta lectura. El sueño por necesidad, novena prueba de la etapa 5
+   ([6.23](#623-sueño-por-necesidad-etapa-5-novena-prueba)),
    vive menos porque aprende conjunciones falsas: la anticipación baja 0.065. La capa rala
    ([6.20](#620-capa-rala-fija-en-el-cerebro-prueba-formal)) muere por energía en W4, pero aprende
    entre 11 y 15 puntos peor en los bancos.
