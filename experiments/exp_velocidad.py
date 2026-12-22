@@ -312,6 +312,42 @@ def analizar() -> dict:
     return out
 
 
+# ------------------------------------------------------------------ bancos externos (H1)
+def bancos(semillas=range(10)) -> dict:
+    """El default de los bancos (h3c_lo_vm con su tasa en cada banco) con el repaso despierto, con kappa y
+    largo fijados en Pong; el control es el default medido (medsc_h3c_lo_vm)."""
+    import exp_externo as X
+    f = criterios()["fijados"]["repaso"]
+    hip = json.loads(X.HIPER_VM.read_text())
+    out = {}
+    for b in criterios()["bancos"]["bancos"]:
+        hp0 = hip[b]["h3c_lo_vm"]["hp"]
+        hp = dict(hp0, kappa=float(f["kappa"]), largo=int(f["largo"]))
+        A, B = [], []
+        for s in semillas:
+            nom = f"medsc_h3c_lo_vm_rd_{X._hpstr(hp)}_s{s}"
+            r = X._hecho(b, nom)
+            if r is None:
+                r = X.correr(b, "h3c_lo_vm_rd", hp, s, "med")
+                X._guardar(b, nom, r)
+                print(b, nom, "A %.4f en línea %.4f" % (r["A"], r["en_linea"]), r["repaso"], flush=True)
+            A.append(r)
+            B.append(X._hecho(b, f"medsc_h3c_lo_vm_{X._hpstr(hp0)}_s{s}"))
+        d = lambda k: XP.ic_media([a[k] - c[k] for a, c in zip(A, B)])  # noqa: E731
+        out[b] = {"hp": hp, "en_linea": {"rd": XP.ic_media([a["en_linea"] for a in A]),
+                                         "default": XP.ic_media([c["en_linea"] for c in B]), "diferencia": d("en_linea")},
+                  "A": {"rd": XP.ic_media([a["A"] for a in A]), "default": XP.ic_media([c["A"] for c in B]),
+                        "diferencia": d("A")},
+                  "F_diferencia": d("F"),
+                  "repasadas_por_muestra": float(np.mean([a["repaso"]["repasadas_por_muestra"] for a in A]))}
+        out[b]["gana_en_linea"] = bool(out[b]["en_linea"]["diferencia"]["ic95"][0] > 0)
+        out[b]["final_no_inferior"] = bool(out[b]["A"]["diferencia"]["ic95"][0] > -0.02)
+    _guardar(SALIDA / "bancos.json", out)
+    print(json.dumps({b: {k: v[k] for k in ("gana_en_linea", "final_no_inferior", "repasadas_por_muestra")}
+                      for b, v in out.items()}, indent=1))
+    return out
+
+
 def _rango(s: str) -> list[int]:
     out = []
     for p in s.split(","):
@@ -336,6 +372,8 @@ def main():
         sem = _rango(a.semillas) if a.semillas else list(range(*crit[juego]["semillas_medicion"]))
         pasos = crit[juego]["pasos_vida"]
         correr(juego, conds, sem, SALIDA / juego / a.dir, pasos, set(_rango(a.grabar)) if a.grabar else set())
+    elif a.cmd == "bancos":
+        bancos(_rango(a.semillas) if a.semillas else range(10))
     elif a.cmd == "analizar":
         out = analizar()
         print(json.dumps({c: {k: (v.get("veredicto") if isinstance(v, dict) else v) for k, v in d.items()}
