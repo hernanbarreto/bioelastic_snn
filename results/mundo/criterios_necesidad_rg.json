@@ -173,7 +173,8 @@
  },
  "criterios": {
   "regla_8": "regla 8 de 2.5: una pieza que gana en una prueba válida (experiments/regulacion_criterios.json) entra al default si en W4 no empeora la vida ni la anticipación: vida, IC 95 % de cand - 0.9 vm > 0 y McNemar de llegar al horizonte no significativo a favor de vm; anticipación, IC de cand - vm > -0.03. Se leen solo con el IC, como en veredicto_ra",
-  "informados": "balance neto del libro de energía (margen 1e-5, informado sin bloquear), estabilidad (95 %), energía de aprender, ganancia media de la compuerta de la acción y sorpresas por paso, reaprendizaje tras reglas nuevas y tras una estación que vuelve"
+  "informados": "balance neto del libro de energía (margen 1e-5, informado sin bloquear), estabilidad (95 %), energía de aprender, ganancia media de la compuerta de la acción y sorpresas por paso, reaprendizaje tras reglas nuevas y tras una estación que vuelve",
+  "causa_de_la_perdida_de_vida": "regla 8 refinada en 2.5 (main 858b87f), aplicada antes de medir: si una pieza no cumple la vida en W4, la causa se separa con el libro de energía y la anticipación. Aprende peor (el IC de la anticipación cand - vm queda entero bajo 0, o la pieza pierde en alguna prueba de juego de la batería): no entra. Aprende igual o mejor y el libro atribuye la diferencia al gasto (el gasto por paso sube con IC > 0 y el ingreso por paso no baja con IC < 0): no se descarta, queda candidata con deuda de energía"
  },
  "piloto": "chequeo de la calibración, semillas 100 a 119: vm, rga y rgb con los elegidos en Pong (rgab solo si se mide). Si la vida media piloto de una pieza es menor que 0.9 veces la de vm o su anticipación media piloto es menor que la de vm menos 0.03, se prueba el siguiente de la calibración de esa pieza (hasta 3); si ninguno pasa, se mide el primero",
  "codigo": "experiments/exp_necesidad.py (NECESIDAD=rg): correr vm,rga_u<u>_n<n0>,rgb_<tau>,rgab_u<u>_n<n0>_t<tau> 100-119 (piloto); correr vm,rga,rgb,rgab 3330-3465; veredicto_rg",
@@ -183,6 +184,11 @@
    "fecha": "2026-12-22",
    "que": "100 semillas de medición en lugar de 136 y rgab condicional",
    "causa": "CPU compartida por siete procesos (experiments/regulacion_criterios.json, desvios)"
+  },
+  {
+   "fecha": "2026-12-22",
+   "que": "causa de la pérdida de vida de la regla 8 refinada (main 858b87f)",
+   "cuando": "antes de medir"
   }
  ]
 }

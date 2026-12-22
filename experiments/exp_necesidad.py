@@ -1190,6 +1190,18 @@ def veredicto_rg(prefijo=PREFIJO):
                  "estabilidad": out["no_inferioridad"]["estabilidad"]}
         r8 = {"no_empeora_la_vida": texto["vida"], "no_empeora_la_anticipacion": texto["anticipacion"]}
         r8["cumple"] = bool(all(r8.values()))
+        if not texto["vida"]:
+            # causa de la pérdida de vida (regla 8 refinada, 2.5): el libro de energía y la anticipación
+            R = {c: [_hecho(f"{prefijo}_{c}_s{s_}") for s_ in crit["semillas_medicion"]] for c in (cand, "vm")}
+            fl = {k: comparar([{**a, "x": a["flujos"][k] / max(a["vida"], 1)} for a in R[cand]],
+                              [{**b, "x": b["flujos"][k] / max(b["vida"], 1)} for b in R["vm"]], "x")
+                  for k in ("ingreso", "gasto", "penalidad")}
+            aprende_peor = bool(C[f"anticipacion_{cand}-vm"]["ic95"][1] < 0)
+            por_energia = bool(fl["gasto"]["ic95"][0] > 0 and fl["ingreso"]["ic95"][1] >= 0)
+            r8["causa"] = {"flujos_por_paso": fl, "aprende_peor_en_w4": aprende_peor, "por_energia": por_energia,
+                           "lectura": ("aprende peor: no entra" if aprende_peor else
+                                       "deuda de energía, si no pierde en ninguna prueba de juego" if por_energia
+                                       else "sin causa aislada: no entra")}
         out.update({"no_inferioridad_segun_el_texto": texto, "regla_8_w4": r8})
         _guardar(f"{prefijo}_veredicto_{cand}", out)
         res[cand] = {"no_inferioridad_segun_el_texto": texto, "regla_8_w4": r8,
