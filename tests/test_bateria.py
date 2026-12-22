@@ -417,3 +417,21 @@ def test_episodios_compactos_y_juicio_de_maestria(tmp_path):
     W = [w.copy() for w in ag.red.red.W[1:]]
     XM.evaluar(ag, 1, 300)
     assert all(np.array_equal(a, b_) for a, b_ in zip(W, ag.red.red.W[1:]))
+
+
+def test_regla_de_meseta_de_la_maestria():
+    sys.path.insert(0, str(RAIZ / "experiments"))
+    import exp_maestria as XM
+    crit = {"meseta_bloques": 50}
+    rng = np.random.default_rng(0)
+    b = lambda p, lad: {"t": 0, "pasos": 10000, "perdidas": p, "ladrillos": lad}  # noqa: E731
+    mejora = [b(300 + rng.normal(0, 5), 600) for _ in range(50)] + [b(250 + rng.normal(0, 5), 600) for _ in range(50)]
+    assert XM.meseta(mejora[:99], crit) is None
+    v = XM.meseta(mejora, crit)
+    assert not v["meseta"] and v["mejora_perdidas"][1] > 0
+    plano = [b(260 + rng.normal(0, 5), 800 + rng.normal(0, 20)) for _ in range(100)]
+    assert XM.meseta(plano, crit)["meseta"]
+    # mejora solo en ladrillos por episodio: no es meseta
+    lad = [b(260, 700) for _ in range(50)] + [b(260, 800) for _ in range(50)]
+    lad = [dict(x, perdidas=x["perdidas"] + rng.normal(0, 1)) for x in lad]
+    assert not XM.meseta(lad, crit)["meseta"]

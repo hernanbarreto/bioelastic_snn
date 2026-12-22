@@ -112,6 +112,32 @@ def juzgar(bloques: list, crit: dict) -> dict | None:
     return v
 
 
+def meseta(bloques: list, crit: dict) -> dict | None:
+    """Adenda de la meseta (preinscrita antes de seguir con las semillas 31 a 39): compara los últimos
+    `meseta_bloques` bloques con los `meseta_bloques` anteriores. Hay mejora si el IC 95 % (t de Welch
+    sobre los bloques de 10 000 pasos) de la mejora en pérdidas por 10 000 pasos o en ladrillos por
+    episodio queda entero sobre 0. Sin mejora en ninguna de las dos, la vida está en meseta."""
+    from scipy import stats
+    k = crit["meseta_bloques"]
+    if len(bloques) < 2 * k:
+        return None
+    a, b = bloques[-k:], bloques[-2 * k:-k]
+
+    def ic(x, y):
+        x, y = np.asarray(x, float), np.asarray(y, float)
+        d = x.mean() - y.mean()
+        se = np.sqrt(x.var(ddof=1) / len(x) + y.var(ddof=1) / len(y))
+        h = float(stats.t.ppf(0.975, len(x) + len(y) - 2)) * se
+        return [float(d), float(d - h), float(d + h)]
+
+    perd = lambda w: [-bl["perdidas"] for bl in w]  # noqa: E731  (menos pérdidas es mejor)
+    lpe = lambda w: [bl["ladrillos"] / max(bl["perdidas"], 1) for bl in w]  # noqa: E731
+    v = {"t": bloques[-1]["t"] + bloques[-1]["pasos"], "mejora_perdidas": ic(perd(a), perd(b)),
+         "mejora_ladrillos_por_episodio": ic(lpe(a), lpe(b))}
+    v["meseta"] = not (v["mejora_perdidas"][1] > 0 or v["mejora_ladrillos_por_episodio"][1] > 0)
+    return v
+
+
 def vida(cond: str, semilla: int, max_pasos: int, d: pathlib.Path) -> dict:
     crit = _crit()
     d.mkdir(parents=True, exist_ok=True)
@@ -128,7 +154,9 @@ def vida(cond: str, semilla: int, max_pasos: int, d: pathlib.Path) -> dict:
     m, ag = st["m"], st["ag"]
     t0 = time.time()
     pendiente = None          # clip que se completa con unos pasos después del evento
-    while st["t"] < max_pasos and st["maestria"] is None:
+    st.setdefault("corte", None)
+    st.setdefault("mesetas", [])
+    while st["t"] < max_pasos and st["maestria"] is None and st["corte"] is None:
         if st["b"] is None:
             st["b"] = {"t": st["t"], "pasos": 0, "perdidas": 0, "ladrillos": 0, "golpes": 0, "arriba": 0, "muros": 0,
                        "temperatura": 0.0, "entropia": 0.0, "E": 0.0, "spikes": 0.0}
@@ -184,6 +212,12 @@ def vida(cond: str, semilla: int, max_pasos: int, d: pathlib.Path) -> dict:
                     st["clips"]["maestria"] = list(st["buffer"])
         if st["t"] % EVAL_CADA == 0:
             st["evals"].append({"t": st["t"], **evaluar(ag, semilla)})
+            if "meseta_bloques" in crit and st["t"] >= crit.get("meseta_desde", 0):
+                ms = meseta(st["bloques"], crit)
+                if ms is not None:
+                    st["mesetas"].append(ms)
+                    if ms["meseta"]:
+                        st["corte"] = ms
             st["segundos"] += time.time() - t0
             t0 = time.time()
             tmp = f_pk.with_suffix(".tmp")
@@ -199,7 +233,8 @@ def vida(cond: str, semilla: int, max_pasos: int, d: pathlib.Path) -> dict:
     st["clips"]["final"] = list(st["buffer"])
     out = {"cond": cond, "semilla": semilla, "pasos": st["t"], "max_pasos": max_pasos, "segundos": st["segundos"],
            "codigo": _codigo(), "bloques": st["bloques"], "ventanas": st["ventanas"], "evals": st["evals"],
-           "eventos": st["eventos"], "maestria": st["maestria"],
+           "eventos": st["eventos"], "maestria": st["maestria"], "corte_meseta": st["corte"],
+           "mesetas": st["mesetas"],
            "episodios": len(m.episodios), "golpes": m.golpes, "limpiezas": m.limpiezas,
            "ladrillos_arriba": m.ladrillos_arriba}
     reg = d.parent / "videos" / "registros"
@@ -222,9 +257,9 @@ def correr(cond: str, semillas: list[int], max_pasos: int) -> None:
         os.replace(tmp, f)
         pk = d / f"s{s}.pkl"
         if pk.exists():
-            pk.unlink()
-        print(f"FIN {cond} s{s} pasos {out['pasos']} maestria {bool(out['maestria'])} eventos {out['eventos']}",
-              flush=True)
+            os.replace(pk, d / f"s{s}_final.pkl")      # estado final, para el diagnóstico (fuera del repo)
+        print(f"FIN {cond} s{s} pasos {out['pasos']} maestria {bool(out['maestria'])} "
+              f"meseta {bool(out['corte_meseta'])} eventos {out['eventos']}", flush=True)
 
 
 def resumen() -> dict:
@@ -234,11 +269,21 @@ def resumen() -> dict:
         if not R:
             continue
         filas = []
+        crit = _crit()
         for r in R:
+            if "mesetas" not in r and "meseta_bloques" in crit:
+                # vidas medidas antes de la adenda: la regla aplicada después, solo para informar
+                ms = [meseta(r["bloques"][:k], crit) for k in range(1, len(r["bloques"]) + 1)
+                      if (k * BLOQUE) % EVAL_CADA == 0 and k * BLOQUE >= crit.get("meseta_desde", 0)]
+                ms = [m for m in ms if m is not None]
+                r["mesetas"] = ms
+                r["corte_meseta_retro"] = next((m for m in ms if m["meseta"]), None)
             ult = r["ventanas"][-1] if r["ventanas"] else {}
             mejor = min(r["ventanas"], key=lambda v: v["perdidas_por_10k"]) if r["ventanas"] else {}
             filas.append({"semilla": r["semilla"], "pasos": r["pasos"], "maestria": bool(r["maestria"]),
                           "t_maestria": r["maestria"]["t"] if r["maestria"] else None,
+                          "corte_meseta": (r.get("corte_meseta") or {}).get("t"),
+                          "corte_meseta_retro": (r.get("corte_meseta_retro") or {}).get("t"),
                           "primer_muro": r["eventos"].get("muro"), "primer_tunel": r["eventos"].get("tunel"),
                           "ultima_ventana": ult, "mejor_ventana": mejor,
                           "eval_final": r["evals"][-1] if r["evals"] else None,
@@ -270,6 +315,62 @@ def videos() -> list:
                 JV.video_clips(g, [(r["clips"][k], s)], str(out))
                 rutas.append(out)
     return rutas
+
+
+def diagnostico_politica(agente, semilla: int, pasos: int = 10000) -> dict:
+    """Qué aprendió la política (descriptivo). El planificador con el estado exacto juega (estados de
+    buen juego); en cada paso con la pelota bajando se pregunta a una copia congelada de la red qué
+    haría con la paleta en otra columna al azar (la misma observación con la paleta movida), y se
+    compara su acto más probable con el correcto: ir hacia la columna de llegada (lo que exige el
+    ideal) y, aparte, ir hacia la columna actual de la pelota (seguirla). Por pasos que faltan para que
+    la pelota llegue a la fila 8."""
+    ag = copy.deepcopy(agente)
+    cer = isinstance(ag, AgenteCerebro)
+    rng = np.random.default_rng(semilla + 4242)
+    m = BK.MundoBreakout(BK.ConfigBreakout(), 800000 + semilla)
+    plan = BK.AgentePlanificador(m)
+    o = m.observar()
+    acc = -1
+    por_dist = {}
+
+    def acto(oo):
+        x = BK.codificar(oo, acc)
+        if cer:
+            ag.red.percibir(np.concatenate([x, [1.0, 1.0]]), None)
+            return int(np.argmax(ag.red.W_a.w @ ag.red.phi))
+        return int(np.argmax(ag._adelante(x)[3]))
+
+    ir = lambda obj, pos: BK.QUIETO if obj == pos else (BK.DER if obj > pos else BK.IZQ)  # noqa: E731
+    for _ in range(pasos):
+        g = m.env.env
+        if g.ball_dir in (2, 3) and not o.nuevo:
+            meta = BK.columna_llegada(int(g.ball_x), int(g.ball_y), int(g.ball_dir), g.brick_map, bool(g.strike))
+            p = int(rng.integers(10))
+            a = acto(o._replace(pos=p))
+            dist = 8 - int(g.ball_y)
+            k = "0-2" if dist <= 2 else "3-5" if dist <= 5 else "6-8"
+            d = por_dist.setdefault(k, [0, 0, 0, 0])
+            d[0] += 1
+            d[1] += int(a == ir(meta, p))
+            d[2] += int(a == ir(o.bx, p))
+            d[3] += int(ir(meta, p) == ir(o.bx, p))
+        acc = plan.paso(o)
+        o = m.paso(acc)
+    return {k: {"pasos": v[0], "hacia_la_llegada": v[1] / v[0], "hacia_la_pelota": v[2] / v[0],
+                "llegada_y_pelota_coinciden": v[3] / v[0]} for k, v in sorted(por_dist.items())}
+
+
+def diagnosticos() -> dict:
+    out = {}
+    for d in sorted(p for p in DIR.iterdir() if p.is_dir() and p.name != "videos"):
+        for f in sorted(d.glob("s*_final.pkl")):
+            with open(f, "rb") as fh:
+                st = pickle.load(fh)
+            sem = int(f.stem.split("_")[0][1:])
+            out[f"{d.name}_s{sem}"] = {"t": st["t"], "politica": diagnostico_politica(st["ag"], sem)}
+            print(d.name, sem, json.dumps(out[f"{d.name}_s{sem}"]), flush=True)
+    (DIR / "diagnostico_politica.json").write_text(json.dumps(out, indent=1))
+    return out
 
 
 def referencias(semillas=range(100, 110), pasos: int = 100000) -> dict:
@@ -317,9 +418,12 @@ def main():
     sub.add_parser("resumen")
     sub.add_parser("videos")
     sub.add_parser("referencias")
+    sub.add_parser("diagnostico")
     args = ap.parse_args()
     if args.cmd == "correr":
         correr(args.cond, _rango(args.semillas), args.max or _crit()["max_pasos"])
+    elif args.cmd == "diagnostico":
+        diagnosticos()
     elif args.cmd == "referencias":
         print(json.dumps(referencias()["controles"], indent=1))
     elif args.cmd == "resumen":
