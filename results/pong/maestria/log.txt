@@ -153,3 +153,25 @@
   s512 t=2000000 nivel 26 racha_max 1111 congelada 0.499 codiciosa 0.494 1630s
 32_32 s512 1630s racha_max 1111 ideal_fijo 634388 nivel 26 pasos 2000000
   s513 t=200000 nivel 0 racha_max 9 congelada 0.364 codiciosa 0.353 300s
+  s513 t=400000 nivel 0 racha_max 310 congelada 0.995 codiciosa 1.000 583s
+  s513 t=600000 nivel 0 racha_max 357 congelada 0.952 codiciosa 0.972 922s
+  s513 t=800000 nivel 0 racha_max 357 congelada 1.000 codiciosa 1.000 1235s
+  s513 t=1000000 nivel 0 racha_max 357 congelada 0.974 codiciosa 0.819 1476s
+  s513 t=1200000 nivel 19 racha_max 357 congelada 0.654 codiciosa 0.658 1728s
+  s513 t=1400000 nivel 22 racha_max 357 congelada 0.589 codiciosa 0.584 1901s
+  s513 t=1600000 nivel 23 racha_max 357 congelada 0.562 codiciosa 0.618 2064s
+  s513 t=1800000 nivel 23 racha_max 357 congelada 0.522 codiciosa 0.458 2273s
+  s513 t=2000000 nivel 26 racha_max 357 congelada 0.576 codiciosa 0.562 2402s
+32_32 s513 2402s racha_max 357 ideal_fijo None nivel 26 pasos 2000000
+  s514 t=200000 nivel 0 racha_max 174 congelada 0.996 codiciosa 1.000 364s
+  s514 t=400000 nivel 0 racha_max 174 congelada 0.942 codiciosa 0.683 693s
+  s514 t=600000 nivel 0 racha_max 174 congelada 0.971 codiciosa 0.899 974s
+  s514 t=800000 nivel 0 racha_max 176 congelada 0.987 codiciosa 0.974 1203s
+  s514 t=1000000 nivel 0 racha_max 503 congelada 1.000 codiciosa 1.000 1437s
+  s514 t=1200000 nivel 16 racha_max 503 congelada 0.721 codiciosa 0.775 1630s
+  s514 t=1400000 nivel 19 racha_max 503 congelada 0.683 codiciosa 0.659 1809s
+  s514 t=1600000 nivel 22 racha_max 503 congelada 0.617 codiciosa 0.650 1988s
+  s514 t=1800000 nivel 24 racha_max 503 congelada 0.542 codiciosa 0.574 2127s
+  s514 t=2000000 nivel 25 racha_max 503 congelada 0.573 codiciosa 0.586 2301s
+32_32 s514 2301s racha_max 503 ideal_fijo None nivel 25 pasos 2000000
+FIN
