@@ -224,3 +224,22 @@ def test_mundo_que_evoluciona():
     assert len(r["bloques_subida"]) == len(r["cambios"])
     # el azar no domina ni el primer nivel
     assert jugar(AgenteAzar(c, 1), c, 1, 20000)["nivel_final"] == 0
+
+
+def test_codigo_mas_fino_y_paleta_absoluta():
+    """Variante diagnóstica de la maestría: más sitios y la altura absoluta de la paleta. Con 8 sitios y
+    sin paleta, la entrada es la de DishBrain."""
+    from bioelastic.mundo.pong import AgenteSeguidorCodificado, n_entrada, n_sentidos
+    assert n_sentidos(CFG) == N_SENTIDOS and n_entrada(CFG) == N_ENTRADA
+    c = replace(CFG, sitios=32, sitios_paleta=32)
+    assert n_sentidos(c) == 2 * 32 + 3 + 32
+    o = ObsPong(True, 30.0, 22.0, 1.0, 0.0, 20.0, False, False, 0.5)
+    assert sitio(o, c) == 17 and simbolo(17, 32) == 2 and simbolo(4) == 2
+    x = codificar(o, c, np.zeros(32), BAJAR, 0.0)
+    assert x.shape == (n_entrada(c),) and x[2 * 32 + 3 + 16] == 1.0
+    ag = AgentePong(c, 2, "default")
+    assert len(ag.red.sentidos) == n_sentidos(c)
+    jugar(ag, c, 2, 300)
+    # el seguidor que ve solo el código de 8 sitios no erra en el nivel 0
+    m = metricas(jugar(AgenteSeguidorCodificado(CFG, 0), CFG, 100, 5000))["total"]
+    assert m["errores"] == 0

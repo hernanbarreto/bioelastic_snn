@@ -1,0 +1,26 @@
+{
+ "fecha": "2026-12-22",
+ "descripcion": "Prueba de maestría en Pong (README 6.19): ¿la red default llega al comportamiento ideal sin límite práctico de tiempo? Preinscrita antes de correr. Una vida por semilla, sin reiniciar el cerebro: juego fijo en el nivel 0 hasta la racha ideal (o hasta tope_fijo pasos); desde ese paso, el mundo evoluciona con la regla del entrenador de 6.19 (bloques de 40 llegadas con 90 % de golpes) hasta el nivel 30 (o hasta tope_total pasos).",
+ "ideal_fijo": "racha de al menos racha_ideal llegadas seguidas sin errar en el juego fijo, nivel 0. Con unos 85 pasos por llegada, 1 000 llegadas son unos 85 000 pasos sin un error",
+ "ideal_evolucion": "nivel 30, el máximo, como el interceptor exacto en las semillas piloto",
+ "racha_ideal": 1000,
+ "tope_fijo": 1000000,
+ "tope_total": 2000000,
+ "ventana_serie": 10000,
+ "evaluacion_cada": 200000,
+ "evaluacion_pasos": 20000,
+ "cuadros_video": 900,
+ "variantes": {
+  "8": {"sitios": 8, "sitios_paleta": 0, "semillas": "500 a 509", "nota": "la codificación de DishBrain, la de la medición de 6.19"},
+  "32_32": {"sitios": 32, "sitios_paleta": 32, "semillas": "510 a 514", "nota": "variante diagnóstica, fuera de la comparación externa: código de lugar relativo de 32 sitios y código de lugar de la altura absoluta de la paleta en 32 sitios"}
+ },
+ "referencias_de_informacion": "results/pong/maestria/referencias.json, semillas piloto 100 a 109, 300 000 pasos con la escalera desde el paso 2 000. Con la información de la red (sitio ahora y antes, tasa, copia eferente), en la escalera: con 8 sitios, el seguidor codificado llega al nivel 11 (mediana) y el interceptor codificado de dos cuadros también al 11; con 32 + 32 sitios, el seguidor codificado llega al 21 y el interceptor codificado al 27.5 (27 a 30). Con nivel fijo y 8 sitios, el seguidor codificado es perfecto en el nivel 0 (tasa 1.000) y cae a 0.32 en el nivel 15. Con 8 sitios, el nivel 30 queda fuera del alcance de la información; con 32 + 32, al alcance de un controlador de dos cuadros",
+ "diagnostico": {
+  "informacion": "si un controlador con la misma información no llega a un nivel, la red tampoco está obligada a llegar: el techo es del sensor",
+  "ruido_de_la_politica": "en cada punto de control, una copia congelada de la red juega 20 000 pasos en un mundo fijo en el nivel vigente con la política estocástica y con la acción de máxima probabilidad. Si la codiciosa no erra y la estocástica sí, el techo es la temperatura",
+  "aprendizaje": "si la información alcanza y la política codiciosa también erra, el límite es lo aprendido"
+ },
+ "resultado_por_semilla": "paso en que alcanza la racha ideal (o la racha máxima si no), nivel final y paso en que lo alcanza; serie de tasa de golpe, temperatura, entropía y probabilidad máxima del actor, energía, spikes, nivel y racha máxima en ventanas de 10 000 pasos",
+ "veredicto": "Se informa, por variante, cuántas semillas alcanzan cada ideal. Sin comparación con otras condiciones: es una prueba de capacidad, no de prioridad",
+ "videos": "la racha ideal (900 cuadros que terminan en la llegada 1 000, con el contador de golpes seguidos) y la llegada al nivel máximo alcanzado, de la primera semilla de cada variante"
+}
