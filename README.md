@@ -103,6 +103,11 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    ([6.10](#610-un-mundo-en-el-que-la-inteligencia-paga-w4-etapa-5-cuarta-prueba)). El sueño con repaso generativo gana en los tres bancos
    ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)) y sigue su prueba en W4, contra el default con la salida en log-odds. Marcado
    y captura sigue como candidata a retomar, calibrada con la secuencia completa (código en bff7a9f).
+   La proyección con la salida en log-odds (séptima prueba) supera a cada pieza sola y falla el
+   control de daño en el permutado de A-GEM
+   ([6.16](#616-proyección-con-necesidad-y-salida-en-log-odds-etapa-5-séptima-prueba)). Siguiente
+   hipótesis para los bancos: el proyector suave de tipo OWM, sin capturas, con la tasa de la salida en
+   log-odds.
 2. **Sueño con la salida del default.** Con la salida de H3c, la última tarea del dividido termina en
    23.1 %; con la salida en log-odds, en 92.8 %, y el acierto final sube a 79.0 % (diagnóstico
    posterior). Preinscribir esa versión en los tres bancos antes de la prueba en W4.
@@ -4057,6 +4062,46 @@ disparador en `results/externo/hiperparametros_etapa5_lo_hlopn.json`, fijados an
   - En `pmnist_agem` la suma es chica (+3.5) y tiene un costo: la tasa que protege es lenta. Con la
     tasa de `h3c_lo` el aprendizaje rápido dispara sorpresas a mitad de tarea, y las capturas
     consolidan la tarea en curso o se pierden.
+
+**Diagnóstico de la energía residual y la saturación** (semilla piloto 100, la secuencia completa;
+`diag_lohl` de `experiments/exp_externo.py`, archivos `dx7_*` en `results/externo/<banco>/`). Al final
+de cada tarea se mide, en cada capa plástica, la fracción de la energía de la entrada que queda fuera
+del subespacio consolidado, |x − MᵀMx|² / |x|², sobre el test de las tareas vistas y de la siguiente,
+y la fracción de ocultas saturadas o apagadas. Las corridas reproducen las de la calibración.
+
+| Banco y aprendiz | A | Consolidadas al final, capas 1, 2 y 3 | Residuo de las tareas viejas, capas 1, 2 y 3 | Residuo de la tarea siguiente, capas 1, 2 y 3 | Ocultas saturadas, capas 1 y 2 |
+|---|---|---|---|---|---|
+| `pmnist_hlop`, `h3c_lo_hlopn` (η 0.1, τ 0.95) | 86.3 | 605, 334 y 61 | 0.05, 0.05 y 0.05 | 0.50, 0.32 y 0.21 | 0.000 y 0.004 |
+| `pmnist_hlop`, `h3c_hlopn` (η 0.03, τ 0.9) | 81.3 | 439, 158 y 15 | 0.11, 0.10 y 0.09 | 0.62, 0.39 y 0.24 | 0.000 y 0.002 |
+| `pmnist_agem`, `h3c_lo_hlopn` (η 0.01, τ 0.7) | 77.1 | 149, 16 y 1 | 0.28, 0.22 y 0.21 | 0.79, 0.35 y 0.24 | 0.000 y 0.019 |
+| `pmnist_agem`, `h3c_hlopn` (η 0.03, τ 0.7) | 75.7 | 150, 16 y 1 | 0.28, 0.23 y 0.23 | 0.79, 0.35 y 0.24 | 0.000 y 0.020 |
+| `pmnist_agem`, `h3c_lo_hlopn` (η 0.03, τ 0.7) | 38.6 | 605, 69 y 1 | 0.19, 0.26 y 0.24 | 0.20, 0.27 y 0.22 | 0.000 y 0.016 |
+
+- **Saturación: no es el problema en los bancos.** A lo sumo el 2 % de las ocultas de la capa 2,
+  contra el 17 % en W4 (8.1).
+- **Energía residual.** Con τ 0.7, en las capas 2 y 3 se consolidan 16 y 1 neuronas: la dirección
+  dominante, la media de la actividad, explica casi toda la energía. El 21 a 23 % restante, donde está
+  lo que distingue las clases, queda sin proteger. Con τ 0.95 en `pmnist_hlop`, las tareas viejas
+  dejan fuera solo el 5 % en las tres capas, y el olvido baja a 4.6 puntos.
+- **El colapso con η 0.03 en `pmnist_agem`.** Hubo 9 capturas durante la segunda tarea y 25 en la
+  corrida, contra 16 cambios. La capa 1 llega a 605 neuronas consolidadas de 785 en la tercera tarea,
+  y cada tarea nueva encuentra libre solo el 20 % de la energía de su entrada. Justo después de
+  aprender acierta igual (90.0 %), pero el acierto final cae a 38.6 %: lo que se pierde es lo
+  aprendido, no la capacidad de aprender. Con la misma η y la salida de H3c hubo 16 capturas: el
+  disparador falla con el aprendizaje rápido.
+
+**Paso siguiente propuesto, a preinscribir: el proyector suave de tipo OWM** de
+[8.5](#85-líneas-exploratorias-cambios-de-dominio), P = (I + R/α)⁻¹, con R la correlación
+acumulada de la entrada de cada capa.
+
+- No depende de capturas, así que no lo afecta el disparo de más que trae la tasa rápida. Permitiría
+  la tasa de `h3c_lo`, que es lo que pide el control de daño.
+- Protege cada modo en proporción a su energía, también los débiles que el umbral τ deja fuera en
+  las capas 2 y 3.
+- En la prueba idealizada de 8.5 igualó o superó a la consolidación dura: +0.4 puntos de acierto
+  final y +1.1 en línea.
+- Escalar el error que baja queda para la saturación de la oculta 2 en el mundo (8.1), que en los
+  bancos no aparece.
 
 ### 6.17 La etapa 4 con la salida en log-odds: la compuerta en W4
 
