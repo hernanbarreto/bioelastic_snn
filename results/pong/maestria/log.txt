@@ -71,3 +71,23 @@
   s506 t=600000 nivel 0 racha_max 868 congelada 0.995 codiciosa 1.000 893s
   s506 t=800000 nivel 14 racha_max 1181 congelada 0.720 codiciosa 0.658 1208s
 --- reanudado tras reinicio
+  s506 t=200000 nivel 0 racha_max 868 congelada 1.000 codiciosa 1.000 214s
+/home/claude/wt/pong/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+  s506 t=400000 nivel 0 racha_max 868 congelada 1.000 codiciosa 1.000 427s
+  s506 t=600000 nivel 0 racha_max 868 congelada 0.995 codiciosa 1.000 707s
+  s506 t=800000 nivel 14 racha_max 1181 congelada 0.720 codiciosa 0.658 926s
+  s506 t=1000000 nivel 23 racha_max 1181 congelada 0.497 codiciosa 0.484 1063s
+  s506 t=1200000 nivel 24 racha_max 1181 congelada 0.583 codiciosa 0.518 1210s
+  s506 t=1400000 nivel 24 racha_max 1181 congelada 0.546 codiciosa 0.508 1385s
+  s506 t=1600000 nivel 24 racha_max 1181 congelada 0.528 codiciosa 0.518 1555s
+  s506 t=1800000 nivel 24 racha_max 1181 congelada 0.531 codiciosa 0.517 1722s
+  s506 t=2000000 nivel 25 racha_max 1181 congelada 0.466 codiciosa 0.499 1869s
+8 s506 1869s racha_max 1181 ideal_fijo 733849 nivel 25 pasos 2000000
+  s507 t=200000 nivel 0 racha_max 263 congelada 0.981 codiciosa 1.000 164s
+  s507 t=400000 nivel 0 racha_max 736 congelada 1.000 codiciosa 0.995 316s
+  s507 t=600000 nivel 20 racha_max 1135 congelada 0.624 codiciosa 0.549 461s
+  s507 t=800000 nivel 23 racha_max 1135 congelada 0.499 codiciosa 0.499 610s
+  s507 t=1000000 nivel 23 racha_max 1135 congelada 0.560 codiciosa 0.518 786s
+  s507 t=1200000 nivel 23 racha_max 1135 congelada 0.576 codiciosa 0.526 948s
+  s507 t=1400000 nivel 23 racha_max 1135 congelada 0.629 codiciosa 0.526 1129s
