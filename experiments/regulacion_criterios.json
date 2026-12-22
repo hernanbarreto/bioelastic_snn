@@ -1,0 +1,173 @@
+{
+ "fecha": "2026-12-22",
+ "codigo_base": "main aa7b195 (rama agent/regulacion)",
+ "descripcion": "Regulación (README 6.23). Dos piezas generales, no inducidas, contra el default vigente (CerebroTasas: salida en log-odds, velocidad por modo 0.3, tasa 0.3, período crítico de 4 000 pasos y g3; el actor-crítico lineal de tres factores con TD(lambda); la temperatura y la ganancia de Emocion). Salen de las dos fallas generales de la maestría de Pong (README 6.19.1). Las mismas piezas, con los mismos parámetros, en todos los mundos. Preinscripción fijada antes de calibrar y de medir; la prueba de humo (semilla piloto 100) y el diagnóstico descriptivo de las fallas (semillas piloto 100 a 103, results/regulacion/diagnostico/) se hicieron antes.",
+ "diagnostico_previo": "results/regulacion/diagnostico/fallas_s*.json (experiments/diag_regulacion.py): desde el paso 100 000 de una vida del default, 30 000 pasos en cuatro copias. Errores en las semillas piloto 100, 101 y 102: todo vivo 10, 18 y 0; actor-crítico congelado 3, 14 y 0; corteza congelada 14, 23 y 4; todo congelado 8, 15 y 0. Congelar el actor-crítico nunca empeora y a veces mejora; congelar la corteza empeora. En la semilla 100, con la deuda (energía cerca de -15) y la política sin errores, la temperatura queda en 0.68 a 0.71 contra 0.50 con la reserva llena: la valencia sigue negativa por el nivel de la deuda",
+ "hipotesis": {
+  "A_compuerta_de_la_accion": {
+   "condicion": "rga",
+   "mecanismo": "CerebroTasas(compuerta_accion={umbral, n0}). La plasticidad del actor y del crítico se multiplica por una ganancia G en [0, 1], sujeta a la necesidad como la corteza (g3). Necesidad de información: el error de TD del paso es una sorpresa si delta^2 > umbral v, con v la media lenta de delta^2 (tau 1 000 pasos, la de g3): la incertidumbre esperada. n cuenta los pasos desde la última sorpresa y la incertidumbre relativa n0 / (n0 + n) decae como la ganancia del filtro de Kalman en un mundo estable. Necesidad de energía: la de g3, max(hambre(E), hambre(E + tau b)). G = max(las dos); G = 1 en el período crítico. Local: solo el error de TD, la energía y el balance propios; ningún aviso de tarea. El default es G = 1 en cada paso",
+   "prediccion": "una política aprendida deja de perturbarse cuando todo sale como se espera: tasa final de Pong mayor, racha ideal antes en la maestría corta. Una sorpresa (un error inesperado, un mundo que cambia) reabre la plasticidad: el mundo que evoluciona no empeora. Riesgos: con la reserva llena el actor aprende menos y puede aprender más lento donde todavía no sabe (Breakout, MountainCar); en deuda la necesidad de energía abre la compuerta y la pieza no actúa",
+   "literatura": "Behrens et al. 2007 (la tasa de aprendizaje sigue a la volatilidad); Dayan, Kakade y Montague 2000, Kakade y Dayan 2002 y Gershman 2015 (filtro de Kalman en el condicionamiento y TD); Nassar et al. 2010 (delta-rule bayesiano reducido: probabilidad de cambio e incertidumbre relativa); Yu y Dayan 2005 (incertidumbre esperada e inesperada); Doya 2002 (la acetilcolina fija la tasa); Aitchison et al. 2021 (la sinapsis lleva su incertidumbre); Daw, Niv y Dayan 2005 y Yin et al. 2009 (del control dirigido al hábito y consolidación de la habilidad en el estriado); Abraham y Bear 1996 y Fusi, Drew y Abbott 2005 (metaplasticidad); g3 (README 6.2.8 y 6.2.9). Dónde chocaron: la volatilidad y la estocasticidad suben los dos el error y tiran la tasa en sentidos opuestos (Piray y Daw 2021); los esquemas de tasa por meta-descenso (IDBD, TIDBD) dependen de una meta-tasa y divergen sin cotas (Kearney et al. 2019); el hábito es insensible a la devaluación y el estrés lo favorece (Schwabe y Wolf 2009); una tasa que baja sin reabrirse pierde plasticidad (Dohare et al. 2024). Por eso la tasa se reabre con la sorpresa y con la necesidad y no baja por meta-descenso"
+  },
+  "B_temperatura_por_la_tendencia": {
+   "condicion": "rgb",
+   "mecanismo": "Emocion(tendencia=tau_u). Una segunda media de tanh(r), lenta (tau_u pasos), da la utilidad esperada v_l, y la temperatura pasa de T0 exp(5 k_v max(-v, 0) - k_a a) a T0 exp(5 k_v max(v_l - v, 0) - k_a a): la exploración sube cuando la utilidad cae en el tiempo y no por el nivel de la valencia. Con tau_u infinito, v_l queda en 0 y es el default. La valencia, la ganancia y los umbrales no cambian; la deuda sigue en el impulso, en la recompensa y, en W4, en la entrada del actor",
+   "prediccion": "una deuda con una política que funciona no sube la temperatura: corta la espiral deuda, temperatura, errores. Más tasa final en Pong y racha ideal antes en las vidas con deuda. Riesgo: menos exploración al principio de la vida, cuando la deuda es nueva, y en MountainCar, donde el default explora por la valencia negativa",
+   "literatura": "Aston-Jones y Cohen 2005 (ganancia adaptativa: modo tónico y exploración cuando la utilidad decae); McClure, Gilzenrat y Cohen 2005 (el modo del locus coeruleus por la tasa de premio y el conflicto en dos escalas); Ishii, Yoshida y Yoshimoto 2002 y Schweighofer y Doya 2003 (la temperatura por la diferencia entre la media corta y la larga del premio); Doya 2002 (la noradrenalina fija la temperatura); Yerkes y Dodson 1908 (U invertida); Wilson et al. 2014 y Gershman 2018 (exploración dirigida y al azar; la al azar escala con la incertidumbre total). Dónde chocaron: la atomoxetina, que sube la noradrenalina tónica, bajó la exploración al azar en vez de subirla (Warren et al. 2017); el modelo de McClure et al. explora sin dirección y solo cubre el rango de premios de su tarea; la regla del presupuesto de energía (Stephens 1981) predice más riesgo con déficit y la mayoría de los estudios no la confirma (Kacelnik y Bateson 1996). Por eso la pieza cambia solo lo que la temperatura lee y no agrega exploración dirigida, que es otra línea (Lo que sigue)"
+  },
+  "AB": "rgab: las dos piezas con los parámetros elegidos para cada una, sin calibración propia",
+  "bancos": "los bancos externos (results/externo, experiments/exp_externo.py) no tienen actor-crítico ni temperatura: el código de los bancos no usa CerebroTasas ni Emocion (test). La red de los bancos es la misma por construcción y su acierto en línea no se mide de nuevo"
+ },
+ "calibracion": {
+  "semillas": [
+   100,
+   106
+  ],
+  "pasos": 200000,
+  "mundo": "Pong de 6.19 con dificultad fija (nivel 0), la vida entera",
+  "a": {
+   "umbral": [
+    4,
+    9,
+    25
+   ],
+   "n0": [
+    300,
+    1000,
+    3000
+   ],
+   "empate": 0.003,
+   "borde": "si el elegido queda en un borde, un paso más hacia afuera en esa dimensión (umbral /2.5 o x2.5, n0 /3 o x3), hasta dos por lado, en las mismas semillas, antes de elegir"
+  },
+  "b": {
+   "tendencia": [
+    1000,
+    3000,
+    10000
+   ],
+   "empate": 0.003,
+   "borde": "si el elegido queda en un borde, un paso más hacia afuera (tendencia /3 o x3), hasta dos por lado"
+  },
+  "regla": "mayor AUC en la vida piloto: la media de la tasa de golpe por ventana de 2 500 pasos en los 200 000 pasos (la regla de la elección del RL de 6.19 y de la velocidad); empate dentro de 0.003: menos spikes por paso. El default corre en las mismas semillas como referencia, sin decidir",
+  "chequeo_w4": "results/mundo/criterios_necesidad_rg.json, campo piloto: rga, rgb y rgab con los elegidos en W4, semillas piloto 100 a 119, contra vm. Si la vida media piloto de una pieza es menor que 0.9 veces la de vm o su anticipación media es menor que la de vm menos 0.03, se prueba el siguiente de la calibración de esa pieza, hasta 3; si ninguno pasa, se mide el primero",
+  "una_sola_red": "los parámetros elegidos son los de todos los mundos: no se recalibran por mundo"
+ },
+ "fijados": null,
+ "control": "default",
+ "candidatos": [
+  "rga",
+  "rgb",
+  "rgab"
+ ],
+ "comparaciones_directas": [
+  [
+   "rgab",
+   "rga"
+  ],
+  [
+   "rgab",
+   "rgb"
+  ],
+  [
+   "rga",
+   "rgb"
+  ]
+ ],
+ "pong": {
+  "semillas_medicion": [
+   2000,
+   2060
+  ],
+  "semillas_evolucion": [
+   2000,
+   2030
+  ],
+  "semillas_video": [
+   2000
+  ],
+  "pasos_sesion": 10000,
+  "pasos_vida": 50000,
+  "pasos_vida_evolucion": 150000,
+  "evolucion_desde": 50000,
+  "criterio_tasa": 0.9,
+  "azar_tasa_resto_p95": 0.5333,
+  "nivel_binario": 10,
+  "pruebas": {
+   "pong_sesion": "pasos 0 a 10 000, la sesión comparable con DishBrain (6.19): largo medio (golpes por peloteo) de los pasos 2 500 a 10 000; binario de McNemar: tasa de golpe de esa ventana > 0.5333 (percentil 95 del azar)",
+   "pong_vida": "50 000 pasos con dificultad fija, regla de prioridad de 6.19: (1) tasa de golpe de los pasos 40 000 a 50 000, binario = llega al criterio (0.9 en una ventana de 2 500); (2) pasos hasta el criterio; (3) spikes por paso",
+   "pong_evolucion": "mundo que evoluciona en la misma vida (pasos 50 000 a 150 000, semillas 2000 a 2029), regla de prioridad de 6.19: (1) nivel final, binario = nivel 10; (2) pasos medios por nivel dominado; (3) spikes por paso"
+  }
+ },
+ "maestria": {
+  "semillas": [
+   2100,
+   2110
+  ],
+  "semillas_video": [
+   2100
+  ],
+  "racha_ideal": 1000,
+  "tope": 500000,
+  "cuadros_video": 900,
+  "prueba": "maestría corta: juego fijo (nivel 0) hasta la racha ideal de 6.19.1 (1 000 llegadas seguidas sin errar) o hasta 500 000 pasos. Regla de prioridad: (1) racha máxima (con tope 1 000), binario = llega a la racha ideal; (2) pasos hasta la racha ideal (500 000 si no llega); (3) spikes por paso. Potencia baja con 10 semillas: McNemar solo marca 5 contra 0 o más",
+  "nota": "el mundo que evoluciona de la maestría larga no se repite: el nivel en un mundo que evoluciona lo mide pong_evolucion"
+ },
+ "juegos": {
+  "breakout": {
+   "semillas": [
+    2000,
+    2030
+   ],
+   "pasos_vida": 200000,
+   "pasos_video": 300,
+   "semillas_video": [
+    2000
+   ]
+  },
+  "montana": {
+   "semillas": [
+    2000,
+    2020
+   ],
+   "pasos_vida": 100000
+  },
+  "carro": {
+   "semillas": [
+    2000,
+    2010
+   ],
+   "pasos_vida": 50000
+  },
+  "prueba": "las de experiments/bateria_criterios.json, sin cambios: (1) final = media del retorno de los últimos 100 episodios, binario = llega al umbral (Breakout 3.0, MountainCar -160, CartPole 110: el punto de equilibrio de la energía); (2) pasos hasta el umbral; (3) spikes por paso"
+ },
+ "w4": "results/mundo/criterios_necesidad_rg.json (regla 8 de 2.5), semillas 3330 a 3465",
+ "condiciones_medicion": [
+  "default",
+  "rga",
+  "rgb",
+  "rgab"
+ ],
+ "semillas_nota": "todas nuevas y registradas: Pong 2000 a 2059 y maestría 2100 a 2109 (6.19 usó 0 a 99, la maestría 500 a 514 y la velocidad 1000 a 1099); juegos 2000 a 2029 (la batería usó 0 a 39 y la velocidad 1000 a 1029); W4 3330 a 3465 (la velocidad usa desde la 3058). El default se corre de nuevo en las mismas semillas",
+ "regla": "comparación simétrica pareada por semilla (README 5.2), la de Pong y de la batería: diferencia media candidato - default con IC 95 % (t pareada) y McNemar exacto unilateral sobre el binario. Gana: IC > 0 y McNemar no significativo a favor del default; pierde: IC < 0 y McNemar no significativo a favor del candidato; si no, empata. Regla de prioridad: cada nivel decide solo si el anterior empata",
+ "decision": {
+  "pruebas_validas": [
+   "pong_sesion",
+   "pong_vida",
+   "pong_evolucion",
+   "maestria",
+   "breakout",
+   "montana",
+   "carro"
+  ],
+  "gana_en_una_prueba_valida": "gana en al menos una de las siete pruebas de juego y no pierde en ninguna. Una pieza que mejora un solo juego y empeora otro no es general",
+  "entra_al_default": "gana en una prueba válida y cumple la regla 8 en W4 (results/mundo/criterios_necesidad_rg.json). Si no: candidata fuera del default con tests (regla 6) y registro en la sección 7",
+  "combinacion": "si entra más de una: entra rgab si entra y no pierde contra rga ni contra rgb en pong_vida, pong_evolucion, maestria y breakout (comparación directa, regla de prioridad). Si no, entra la pieza sola que gane la comparación directa rga contra rgb en pong_vida, después en pong_evolucion, después en breakout; con empate en las tres, la de menos spikes por paso en pong_vida"
+ },
+ "abandono": "si una pieza no gana en ninguna prueba válida, o pierde en alguna, no entra; queda como candidata fuera del default con tests (regla 6) y en el registro de resultados negativos",
+ "linea_base": "el default vigente en las mismas semillas (línea base local con los mismos datos); en Breakout, las cifras publicadas de MinAtar (Young y Tian 2019) como contexto, sin veredicto",
+ "videos": "si una pieza entra o gana en Pong o en Breakout, un video comparativo con el default en la semilla de medición 2000 (Pong y Breakout) y en la 2100 (maestría), desde los registros, con el renderizador existente (pong_video.py, juegos_video.py) y el rótulo completo",
+ "presupuesto": "25 h de CPU; un proceso, nice 19 y OMP_NUM_THREADS=1",
+ "codigo": "experiments/exp_regulacion.py (piloto, elegir, pong, maestria, juego, analizar); W4: experiments/exp_necesidad.py con NECESIDAD=rg",
+ "desvios": []
+}

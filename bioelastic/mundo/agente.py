@@ -37,7 +37,7 @@ def indices_sentidos(K: int) -> np.ndarray:
 class Agente:
     def __init__(self, genoma: Genoma | None = None, semilla: int = 0, K: int = 7, n_oculta: int = 64,
                  recompensa: str = "interna", congelado: bool = False, registrar: bool = False,
-                 aprendiz=None, curiosidad: str = "progreso"):
+                 aprendiz=None, curiosidad: str = "progreso", tendencia: float = 0.0):
         """recompensa: 'interna' (señales de los recursos) o 'aptitud' (control de Singh, Lewis y
         Barto: +1 por cada reproducción; los reflejos innatos siguen).
         congelado: control de Baldwin; ninguna plasticidad en vida (pesos, ínsula, Pavlov, modelo).
@@ -48,7 +48,9 @@ class Agente:
         fases 1 a 4 y que queda como techo descriptivo; o una fábrica (n_entrada, n_acciones,
         genoma, rng) -> AprendizTresFactores.
         curiosidad: 'progreso' (Oudeyer) o 'error' (diagnóstico: premia el error crudo; es el
-        reemplazo que cae en el televisor con estática)."""
+        reemplazo que cae en el televisor con estática).
+        tendencia: 0 (default) o tau_u > 0, la temperatura por la tendencia de la utilidad de
+        `Emocion` (README 6.23)."""
         self.genoma = genoma or Genoma.defecto()
         g = self.genoma.valores()
         if congelado:
@@ -79,7 +81,7 @@ class Agente:
         self.pavlov = Pavlov(g)
         self.curio = Curiosidad(g, K)
         self.novedad = Novedad()
-        self.emo = Emocion(g)
+        self.emo = Emocion(g, tendencia=tendencia)
         self.recompensa = recompensa
         self.modo_curiosidad = curiosidad
         self.prev = None

@@ -89,6 +89,18 @@ CONDICIONES = {"a": ("completa", "deficit"), "b": ("completa", "siempre"), "c": 
                "ra": ("completa", "alostatica_informacion",
                       {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_rala", "modos": "eps_modos",
                        "rala": "rala_n", "rala_activas": "rala_k"}),
+               # regulación (README 6.23): el default vigente (vm) con la compuerta de la acción (rga), con
+               # la temperatura por la tendencia de la utilidad (rgb) y con las dos (rgab), con los
+               # parámetros fijados en la calibración ("rga_u<umbral>_n<n0>" y "rgb_<tau>" en los pilotos)
+               "rga": ("completa", "alostatica_informacion",
+                       {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
+                        "compuerta_accion": "compuerta_accion_mundo"}),
+               "rgb": ("completa", "alostatica_informacion",
+                       {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
+                        "tendencia": "tendencia_mundo"}),
+               "rgab": ("completa", "alostatica_informacion",
+                        {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
+                         "compuerta_accion": "compuerta_accion_mundo", "tendencia": "tendencia_mundo"}),
                "e": "lif", "e1": "tabla1",
                # W3 (etapa 5, tercera prueba): el aprendiz mínimo con una tabla por estación, que
                # recuerda las reglas de cada estación (validación del mundo)
@@ -261,6 +273,19 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
         spec = ("completa", "alostatica_informacion",
                 {"periodo_critico": "crianza", "salida": "logodds", "eta": float(eta_), "modos": "eps_modos",
                  "rala": "rala_n", "rala_activas": int(k_)})
+    elif cond.startswith("rga_u") or cond.startswith("rgab_u"):
+        # regulación, pilotos: compuerta de la acción con umbral y n0 del nombre (y, en rgab_, la
+        # tendencia del nombre): rga_u<umbral>_n<n0> o rgab_u<umbral>_n<n0>_t<tau>
+        partes = cond.split("_")
+        extra = {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
+                 "compuerta_accion": {"umbral": float(partes[1][1:]), "n0": float(partes[2][1:])}}
+        if partes[0] == "rgab":
+            extra["tendencia"] = float(partes[3][1:])
+        spec = ("completa", "alostatica_informacion", extra)
+    elif cond.startswith("rgb_"):       # regulación, pilotos: temperatura por la tendencia con tau del nombre
+        spec = ("completa", "alostatica_informacion",
+                {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
+                 "tendencia": float(cond[4:])})
     elif cond.startswith("lo_"):        # salida en log-odds con la tasa del nombre (calibración, W2)
         spec = ("completa", "alostatica_informacion",
                 {"periodo_critico": "crianza", "salida": "logodds", "eta": float(cond[3:])})
@@ -280,11 +305,13 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
     marcas = {"crianza": lambda: d["crianza"]["pasos"], "tau_mundo": lambda: d["proyeccion"],
               "eta_logodds": lambda: d["eta_logodds"], "eta_modos": lambda: d["eta_modos"],
               "eps_modos": lambda: d["eps_modos"], "sueno_mundo": lambda: d["sueno"],
-              "eta_rala": lambda: d["eta_rala"], "rala_n": lambda: d["rala_n"], "rala_k": lambda: d["rala_k"]}
+              "eta_rala": lambda: d["eta_rala"], "rala_n": lambda: d["rala_n"], "rala_k": lambda: d["rala_k"],
+              "compuerta_accion_mundo": lambda: d["compuerta_accion"], "tendencia_mundo": lambda: d["tendencia"]}
     kw.update({k: (marcas[v]() if isinstance(v, str) and v in marcas else v)
                for k, v in (extra[0] if extra else {}).items()})
     rt = d["red_tasas"]
     eta = kw.pop("eta", rt["eta"])
+    tendencia = float(kw.pop("tendencia", 0.0) or 0.0)    # de la Emocion del agente, no del cerebro (6.23)
 
     def f(n_in, n_acc, g, rng):
         return CerebroTasas(n_in, n_acc, g, rng, plasticidad=plasticidad, compuerta=compuerta,
@@ -293,6 +320,7 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
                             tau=d.get("tau") or 300.0, kappa=d.get("kappa") or 0.5, sentidos=indices_sentidos(K),
                             theta=d.get("theta") or 0.6, delta=d.get("delta") or 0.05,
                             tau_lento=d.get("tau_lento") or 1000.0, **kw)
+    f.tendencia = tendencia
     return f
 
 
@@ -319,7 +347,8 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
     mk = {k: (tuple(v) if isinstance(v, list) else v) for k, v in d["mundo"].items()}
     m = Mundo(config(**mk), semilla=semilla)
     cfg = m.cfg
-    ag = Agente(semilla=10_000 + semilla, K=cfg.K, aprendiz=fabrica(cond, semilla, d, cfg.K))
+    fab = fabrica(cond, semilla, d, cfg.K)
+    ag = Agente(semilla=10_000 + semilla, K=cfg.K, aprendiz=fab, tendencia=getattr(fab, "tendencia", 0.0))
     if CONDICIONES.get(cond) == "tabla1":
         ag.curio = CuriosidadUnSimbolo(ag.g, cfg.K)
     if CONDICIONES.get(cond) == "tabla_ctx":
@@ -461,6 +490,12 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
         out["compuerta_media"] = c["compuerta"] / max(c["validos"], 1)
         out["modo_aprender_media"] = c["modo_aprender"] / max(c["validos"], 1)
         out["energia_aprender"] = c["spk_aprender"] * por_spike + (c["syn_red"] + c["syn_lectura"]) * por_sin
+        if getattr(ag.red, "ca", None) is not None:
+            # regulación (README 6.23): la ganancia media de la compuerta de la acción y las sorpresas
+            out["ganancia_accion_media"] = c["ganancia_accion"] / max(c["pasos_accion"], 1)
+            out["sorpresas_accion_por_paso"] = c["sorpresas_accion"] / max(c["pasos_accion"], 1)
+        if getattr(ag, "emo", None) is not None and getattr(ag.emo, "tendencia", 0.0) > 0:
+            out["tendencia"] = ag.emo.tendencia
         if getattr(ag.red, "hip", None) is not None:
             # etapa 5, octava prueba: los repasos ya están en spk_aprender y syn_red (energía de aprender)
             out.update({k: c[k] for k in ("suenos", "repasos", "pasos_dormido", "spk_sueno", "syn_sueno")})
@@ -1110,6 +1145,58 @@ def veredicto_ra(prefijo=PREFIJO):
     _guardar(f"{prefijo}_veredicto", out)
     print(json.dumps({k: out[k] for k in ("no_inferioridad_segun_el_texto", "regla_8")}, indent=1))
     return out
+
+
+def piloto_rg(conds, semillas=tuple(range(100, 120)), prefijo=PREFIJO):
+    """Chequeo piloto de la regulación en W4 (criterios_necesidad_rg.json, piloto): vida y anticipación
+    medias de cada condición contra vm en las semillas piloto; pasa si la vida media es al menos 0.9
+    veces la de vm y la anticipación media no es menor que la de vm menos 0.03."""
+    crit = json.loads(CRITERIOS.read_text())
+    M = crit["margenes"]
+    R = {c: [_hecho(f"{prefijo}_{c}_s{s_}") for s_ in semillas] for c in ["vm", *conds]}
+    faltan = {c: sum(r is None for r in v) for c, v in R.items() if any(r is None for r in v)}
+    if faltan:
+        print("faltan vidas:", faltan)
+        return None
+    med = {c: {"vida": float(np.mean([r["vida"] for r in v])),
+               "anticipacion": float(np.mean([r["pred_real_acierto"] for r in v])),
+               **({"ganancia_accion": float(np.mean([r["ganancia_accion_media"] for r in v]))}
+                  if "ganancia_accion_media" in v[0] else {})} for c, v in R.items()}
+    out = {"semillas": [semillas[0], semillas[-1]], "medias": med,
+           "pasa": {c: bool(med[c]["vida"] >= (1 - M["vida"]) * med["vm"]["vida"] and
+                            med[c]["anticipacion"] >= med["vm"]["anticipacion"] - M["anticipacion"]) for c in conds}}
+    _guardar(f"{prefijo}_piloto", out)
+    print(json.dumps(out, indent=1))
+    return out
+
+
+def veredicto_rg(prefijo=PREFIJO):
+    """Regla 8 de la regulación en W4 (criterios_necesidad_rg.json): rga, rgb y rgab contra vm, cada una
+    con los criterios de veredicto_ra (no inferioridad de la vida con el McNemar; anticipación solo con
+    el IC)."""
+    crit = json.loads(CRITERIOS.read_text())
+    d, M = crit["diseno"], crit["margenes"]
+    res = {}
+    for cand in crit["principal"]:
+        out = veredicto_par(cand, "vm", prefijo, nombre=f"{prefijo}_veredicto_{cand}",
+                            extra={k: d[k] for k in ("compuerta_accion", "tendencia", "eta_modos", "eps_modos")})
+        if out is None:
+            res[cand] = None
+            continue
+        C = out["comparaciones"]
+        texto = {"vida": out["no_inferioridad"]["vida"],
+                 "anticipacion": bool(C[f"anticipacion_{cand}-vm"]["ic95"][0] > -M["anticipacion"]),
+                 "balance": bool(C[f"balance_{cand}-vm"]["ic95"][0] > -M["balance"]),
+                 "estabilidad": out["no_inferioridad"]["estabilidad"]}
+        r8 = {"no_empeora_la_vida": texto["vida"], "no_empeora_la_anticipacion": texto["anticipacion"]}
+        r8["cumple"] = bool(all(r8.values()))
+        out.update({"no_inferioridad_segun_el_texto": texto, "regla_8_w4": r8})
+        _guardar(f"{prefijo}_veredicto_{cand}", out)
+        res[cand] = {"no_inferioridad_segun_el_texto": texto, "regla_8_w4": r8,
+                     "vida": C[f"vida_{cand}-vm"], "anticipacion": C[f"anticipacion_{cand}-vm"]}
+    _guardar(f"{prefijo}_veredicto", res)
+    print(json.dumps({c: (v and v["regla_8_w4"]) for c, v in res.items()}, indent=1))
+    return res
 
 
 def calibrar_lo(valores, semillas=tuple(range(100, 120))):
@@ -2069,6 +2156,10 @@ def main(argv):
         print(json.dumps(r, indent=1))
     elif cmd == "veredicto_ra":
         veredicto_ra()
+    elif cmd == "piloto_rg":
+        piloto_rg(argv[1].split(","))
+    elif cmd == "veredicto_rg":
+        veredicto_rg()
     elif cmd == "veredicto_vm":
         veredicto_vm(balance=argv[1] if len(argv) > 1 else "libro")
     elif cmd == "validar_w3":

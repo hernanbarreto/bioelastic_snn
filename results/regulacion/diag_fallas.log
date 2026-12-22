@@ -1,0 +1,4 @@
+100 {'vivo': 0.9686, 'actor_congelado': 0.9906, 'corteza_congelada': 0.9574, 'todo_congelado': 0.9754} errores {'vivo': 10, 'actor_congelado': 3, 'corteza_congelada': 14, 'todo_congelado': 8} cpu 103
+101 {'vivo': 0.9463, 'actor_congelado': 0.9598, 'corteza_congelada': 0.9356, 'todo_congelado': 0.957} errores {'vivo': 18, 'actor_congelado': 14, 'corteza_congelada': 23, 'todo_congelado': 15} cpu 106
+102 {'vivo': 1.0, 'actor_congelado': 1.0, 'corteza_congelada': 0.9876, 'todo_congelado': 1.0} errores {'vivo': 0, 'actor_congelado': 0, 'corteza_congelada': 4, 'todo_congelado': 0} cpu 102
+103 {'vivo': 0.9793, 'actor_congelado': 0.997, 'corteza_congelada': 0.9878, 'todo_congelado': 0.997} errores {'vivo': 7, 'actor_congelado': 1, 'corteza_congelada': 4, 'todo_congelado': 1} cpu 105

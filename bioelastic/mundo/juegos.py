@@ -40,10 +40,12 @@ class AgenteCerebro:
         self.it = interfaz
         self.rng = np.random.default_rng(semilla)
         n = interfaz.N_SENTIDOS
+        kw = dict(VERSIONES[version])
+        tendencia = kw.pop("tendencia", 0.0)          # temperatura por la tendencia (README 6.23)
         self.red = CerebroTasas(n + 2, interfaz.N_ACTOS, g, self.rng, semilla=semilla,
-                                sentidos=np.arange(n), **dict(VERSIONES[version]))
+                                sentidos=np.arange(n), **kw)
         self.homeo = Homeostasis(g)
-        self.emo = Emocion(g)
+        self.emo = Emocion(g, tendencia=tendencia)
         self.accion = -1
         self.V_prev = None
         self.E_prev = None
