@@ -12,7 +12,7 @@
    "vida_media": 28793.841911764706,
    "sobreviven": 240,
    "energia_aprender_por_paso": 0.0003938011627562055,
-   "balance_por_paso": 5.2484284765565506e-05,
+   "balance_por_paso": -3.386632167695581e-05,
    "pred_real_acierto": 0.9523903329961717,
    "pred_real_acierto_ultimo_tercio": 0.970375986523087,
    "necesidad_media": 0.10701661517023119
@@ -22,7 +22,7 @@
    "vida_media": 18807.408088235294,
    "sobreviven": 81,
    "energia_aprender_por_paso": 0.0003633072329578753,
-   "balance_por_paso": 9.063863981877105e-05,
+   "balance_por_paso": -0.00018744122765476843,
    "pred_real_acierto": 0.8296065293577226,
    "pred_real_acierto_ultimo_tercio": 0.879340329589633,
    "necesidad_media": 0.18975618617538625
@@ -73,13 +73,13 @@
   },
   "balance_vm-lo": {
    "n": 272,
-   "media": -3.815435505320554e-05,
+   "media": 0.0001535749059778126,
    "ic95": [
-    -4.786441539501822e-05,
-    -2.8444294711392857e-05
+    0.0001324215733578456,
+    0.00017472823859777958
    ],
-   "a_mejor_en": 75,
-   "b_mejor_en": 197,
+   "a_mejor_en": 237,
+   "b_mejor_en": 35,
    "mcnemar_a_sobrevive_b_no": 170,
    "mcnemar_b_sobrevive_a_no": 11,
    "p_a_mejor": 4.3748649109853365e-38,
@@ -181,12 +181,13 @@
  "no_inferioridad": {
   "vida": true,
   "anticipacion": true,
-  "balance": false,
+  "balance": true,
   "estabilidad": true
  },
  "ganancia": {
   "nivel": "anticipacion",
   "gana": true
  },
- "pasa_al_default": false
+ "pasa_al_default": true,
+ "balance": "libro"
 }

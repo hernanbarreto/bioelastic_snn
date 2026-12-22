@@ -379,5 +379,11 @@
   "fecha": "2026-12-21",
   "antes_de_medir": "cualquier vida del mundo de esta prueba",
   "cambio": "las semillas de medición pasan de 1698-1969 a 1970-2241: el rango 1698 a 1969 queda reservado para el chequeo de la etapa 4 de otra prueba. Ninguna vida de esta prueba se corrió"
+ },
+ "correccion_de_medicion_1": {
+  "fecha": "2026-12-21",
+  "que": "el balance por paso de vida() excluía la penalidad de la apuesta errada de W4 y el daño (auditoría del balance, commit aaf6ff4 de agent/etapa5f-lo-hlopn). Se corrige la métrica, no el criterio: balance_por_paso pasa a ser el neto del libro de energía por agente, (ingreso - gasto - penalidad - dolor) / vida (Mundo.flujos, exp_necesidad.balance_neto). El criterio de no inferioridad y su margen de 1e-5 no cambian",
+  "como": "las 544 vidas de 1970 a 2241 se vuelven a correr con el libro activado; el libro no cambia la dinámica (la vida, la anticipación, las apuestas y el gasto coinciden con las vidas guardadas, verificado en vm 1971 y lo 1970). Las vidas sin libro quedan en results/mundo/necesidad_vm/sin_libro/",
+  "decision": "decidida con el balance con la penalidad reconstruida de la auditoría (vidas guardadas en sin_libro/; nvm_veredicto_reconstruido.json): vm - lo +1.52e-4 por paso (IC [1.31e-4, 1.73e-4]); se cumplen los cuatro criterios de no inferioridad y la ganancia en anticipación; pasa al default. La recorrida con el libro exacto (nvm_veredicto.json) queda como confirmación"
  }
 }

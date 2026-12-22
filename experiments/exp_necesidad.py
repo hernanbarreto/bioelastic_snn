@@ -256,7 +256,7 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
     # sin período crítico salvo que la condición lo pida (necesidad 1 a 5 se midieron sin él), y con
     # la salida de H3c salvo que la condición pida la de log-odds: las condiciones viejas no cambian
     # con el default del cerebro
-    kw = {"periodo_critico": 0, "salida": "h3c"}
+    kw = {"periodo_critico": 0, "salida": "h3c", "modos": 0.0}
     marcas = {"crianza": lambda: d["crianza"]["pasos"], "tau_mundo": lambda: d["proyeccion"],
               "eta_logodds": lambda: d["eta_logodds"], "eta_modos": lambda: d["eta_modos"],
               "eps_modos": lambda: d["eps_modos"]}
@@ -880,7 +880,7 @@ def _km_boot(A, B, tipo="nueva", n_boot=1000, semilla=0):
     return [float(np.percentile(dif, 2.5)), float(np.percentile(dif, 97.5))] if dif else None
 
 
-def veredicto_vm(prefijo=PREFIJO):
+def veredicto_vm(prefijo=PREFIJO, balance="libro"):
     """Prueba formal de la velocidad por modo en W4 (criterios_necesidad_vm.json): vm contra lo, el
     default vigente. (a) No inferioridad con los márgenes de necesidad 4: vida (vm - 0.9 lo, IC > 0, y
     McNemar no significativo a favor de lo), anticipación (margen 0.03), balance (margen 1e-5) y
@@ -891,7 +891,16 @@ def veredicto_vm(prefijo=PREFIJO):
     crit = json.loads(CRITERIOS.read_text())
     semillas = crit["semillas_medicion"]
     M = crit["margenes"]
-    R = {c: [_hecho(f"{prefijo}_{c}_s{s_}") for s_ in semillas] for c in ("vm", "lo")}
+    if balance == "reconstruido":
+        # corrección de medición con las vidas guardadas antes del libro de energía: balance_por_paso
+        # con la penalidad de la apuesta errada reconstruida (_balance_reconstruido, de la auditoría)
+        car = SALIDA / "sin_libro"
+        costo = crit["diseno"]["mundo"]["costo_error_apuesta"]
+        R = {c: [_leer(car, f"{prefijo}_{c}_s{s_}") for s_ in semillas] for c in ("vm", "lo")}
+        R = {c: [None if r is None else {**r, "balance_por_paso": _balance_reconstruido(r, costo)["con_penalidad"]}
+                 for r in v] for c, v in R.items()}
+    else:
+        R = {c: [_hecho(f"{prefijo}_{c}_s{s_}") for s_ in semillas] for c in ("vm", "lo")}
     faltan = {c: sum(r is None for r in v) for c, v in R.items() if any(r is None for r in v)}
     if faltan:
         print("faltan vidas:", faltan)
@@ -934,8 +943,8 @@ def veredicto_vm(prefijo=PREFIJO):
            "saturadas_ultima_media": {c: float(np.nanmean([e["saturadas_ultima"] for e in v if e and
                                                            e["saturadas_ultima"] is not None])) for c, v in est.items()},
            "no_inferioridad": a, "ganancia": {"nivel": nivel, "gana": gana_},
-           "pasa_al_default": bool(all(a.values()) and gana_)}
-    _guardar(f"{prefijo}_veredicto", out)
+           "pasa_al_default": bool(all(a.values()) and gana_), "balance": balance}
+    _guardar(f"{prefijo}_veredicto" + ("_reconstruido" if balance == "reconstruido" else ""), out)
     print(json.dumps({k: out[k] for k in ("no_inferioridad", "ganancia", "pasa_al_default", "fraccion_estable")},
                      indent=1))
     return out
@@ -1774,7 +1783,7 @@ def main(argv):
         _guardar(f"{PREFIJO}_calibracion_eta", r)
         print(json.dumps(r, indent=1))
     elif cmd == "veredicto_vm":
-        veredicto_vm()
+        veredicto_vm(balance=argv[1] if len(argv) > 1 else "libro")
     elif cmd == "validar_w3":
         validar_w3()
     elif cmd == "validar_w4":

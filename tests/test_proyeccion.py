@@ -30,7 +30,7 @@ def test_sorpresa_es_el_detector_de_g3_del_cerebro():
     rng = np.random.default_rng(4)
     err = np.concatenate([rng.uniform(0.6, 0.9, 300), rng.uniform(0.1, 0.3, 3000),
                           rng.uniform(0.7, 0.95, 400), rng.uniform(0.1, 0.4, 3000)])
-    c = CerebroTasas(20, 6, G, np.random.default_rng(0), ocultas=(8, 8), semilla=3, periodo_critico=0,
+    c = CerebroTasas(20, 6, G, np.random.default_rng(0), ocultas=(8, 8), semilla=3, periodo_critico=0, modos=0.0,
                      compuerta="siempre")
     s = Sorpresa(4)
     x = np.zeros(20)
@@ -128,7 +128,7 @@ def test_banco_lote1_es_el_cerebro_con_proyeccion():
     n, cambio = 6000, 4000
     X_, Y_ = _flujo_con_cambio(n, cambio)
     c = CerebroTasas(17, 7, G, np.random.default_rng(1), eta=0.1, semilla=20_000, resolucion=0.0,
-                     compuerta="siempre", periodo_critico=0, proyeccion=0.95, salida="h3c")
+                     compuerta="siempre", periodo_critico=0, proyeccion=0.95, salida="h3c", modos=0.0)
     r = X.RedTasas([17, 32, 32, 4], "h3c", 0.1, 20_000, hlop_tau=0.95)
     for t in range(n):
         if t:
