@@ -139,11 +139,12 @@ def pong(conds, semillas, crit: dict, grabar: set[int]) -> None:
 
 
 def una_maestria(cond: str, semilla: int, racha_ideal: int, tope: int, ventana: int = 10_000,
-                 grabar: int = 0) -> dict:
+                 grabar: int = 0, sitios: int = 8, sitios_paleta: int = 0) -> dict:
     """Maestría corta: juego fijo (nivel 0) hasta una racha de `racha_ideal` llegadas seguidas sin errar
     o hasta `tope` pasos. Serie por ventana: golpes, errores, temperatura media, energía, spikes, racha
-    máxima y, con la compuerta de la acción, su ganancia media."""
-    cfg = ConfigPong()
+    máxima y, con la compuerta de la acción, su ganancia media. `sitios` y `sitios_paleta`: la entrada
+    (8 y 0, la de DishBrain; 32 y 32, la variante diagnóstica de 6.19.1)."""
+    cfg = replace(ConfigPong(), sitios=sitios, sitios_paleta=sitios_paleta)
     ag = AgentePong(cfg, semilla, cond)
     m = MundoPong(cfg, semilla)
     o = m.observar()
@@ -211,6 +212,41 @@ def maestria(conds, semillas, crit: dict, grabar: set[int]) -> None:
             _guardar(f, r)
             print(f"maestria {c} s{s} cpu {r['cpu_s']:.0f}s racha_max {r['racha_max']} ideal {r['t_racha_ideal']}",
                   flush=True)
+
+
+CASOS = {"511": ("32_32", "rga"), "514": ("32_32", "rga"), "503": ("8", "rgb"), "508": ("8", "rgb"),
+         "510": ("32_32", "rgb"), "513": ("32_32", "rgb")}
+
+
+def casos(semillas, pasos: int = 600_000, verificar: int = 50_000) -> None:
+    """Casos de diagnóstico reproducibles (regulacion_criterios.json, diagnostico_reproducible): las vidas
+    de la maestría de Pong (6.19.1) donde se vieron las fallas, con la pieza que corresponde. Antes, el
+    default se repite `verificar` pasos y se compara con la serie registrada (golpes y errores por
+    ventana de 10 000 pasos)."""
+    for s in semillas:
+        var, pieza = CASOS[str(s)]
+        registrar([pieza])
+        sit, sp = (32, 32) if var == "32_32" else (8, 0)
+        reg = json.loads((RAIZ / "results" / "pong" / "maestria" / var / f"s{s}.json").read_text())
+        f = SALIDA / "casos" / f"verificacion_s{s}.json"
+        if not f.exists():
+            r = una_maestria("default", s, 10 ** 9, verificar, sitios=sit, sitios_paleta=sp)
+            a = [x[1:3] for x in r["serie"]]
+            b = [x[1:3] for x in reg["serie"][:len(a)]]
+            _guardar(f, {"semilla": s, "variante": var, "pasos": verificar, "repetida": a, "registrada": b,
+                         "igual": a == b, "cpu_s": r["cpu_s"]})
+            print(f"caso s{s} verificación {'igual' if a == b else 'DISTINTA'} {a[:3]} {b[:3]}", flush=True)
+        f = SALIDA / "casos" / pieza / f"s{s}.json"
+        if not f.exists():
+            r = una_maestria(pieza, s, 10 ** 9, pasos, sitios=sit, sitios_paleta=sp)
+            r["variante"] = var
+            r["default_registrado"] = [[x[0], x[1], x[2], round(x[3], 4), round(x[7], 3), x[9]]
+                                       for x in reg["serie"] if x[0] <= pasos]
+            _guardar(f, r)
+            e_c = sum(x[2] for x in r["serie"])
+            e_d = sum(x[2] for x in r["default_registrado"])
+            print(f"caso s{s} {pieza} errores {e_c} contra {e_d} del default; racha_max {r['racha_max']} contra "
+                  f"{max(x[5] for x in r['default_registrado'])}; cpu {r['cpu_s']:.0f}s", flush=True)
 
 
 def juego(nombre: str, conds, semillas, crit: dict, grabar: set[int]) -> None:
@@ -372,6 +408,41 @@ def analizar() -> dict:
         dec[c] = {"completo": listo, "gana_en": gana, "pierde_en": pierde,
                   "gana_en_una_prueba_valida": bool(gana) and not pierde}
     out["decision_juegos"] = dec
+    # decisión preinscrita (decision.entra_al_default): la lógica del examen por mundo, con W4
+    D = crit["decision"]
+    w4 = {}
+    for c in cands:
+        f = RAIZ / "results" / "mundo" / "necesidad_rg" / f"nrg_veredicto_{c}.json"
+        if f.exists():
+            w4[c] = json.loads(f.read_text())
+    final = {}
+    for c in cands:
+        mundos = {}
+        for m, ps in D["mundos"].items():
+            if m == "w4":
+                if c not in w4:
+                    mundos[m] = None
+                    continue
+                C = w4[c]["comparaciones"]
+                r8 = w4[c]["regla_8_w4"]
+                vida, ant = C[f"vida_{c}-vm"]["ic95"], C[f"anticipacion_{c}-vm"]["ic95"]
+                empeora = not r8["cumple"]
+                mejora = (vida[0] > 0 or ant[0] > 0) and not empeora
+                mundos[m] = "empeora" if empeora else "mejora" if mejora else "empata"
+                continue
+            vs = [(out["pruebas"][p].get(f"{c}_vs_{base}") or {}) for p in ps]
+            if not all(v.get("completo") for v in vs):
+                mundos[m] = None
+                continue
+            ver = [v.get("veredicto") for v in vs]
+            mundos[m] = "empeora" if "pierde" in ver else "mejora" if "gana" in ver else "empata"
+        listo = all(v is not None for v in mundos.values())
+        n_mej = sum(v == "mejora" for v in mundos.values())
+        n_emp = sum(v == "empeora" for v in mundos.values())
+        juicio = ("empeora" if n_emp else "general" if n_mej >= 2 else "inducida" if n_mej == 1 else "sin efecto")
+        final[c] = {"mundos": mundos, "completo": listo, "juicio": juicio if listo else None,
+                    "entra_al_default": bool(listo and juicio == "general")}
+    out["decision"] = final
     _guardar(SALIDA / "resumen.json", out)
     return out
 
@@ -398,6 +469,9 @@ def main():
     p.add_argument("conds", nargs="+")
     p.add_argument("--semillas", required=True)
     p.add_argument("--grabar", default="")
+    p = sub.add_parser("casos")
+    p.add_argument("--semillas", default="511,514,503,508,510,513")
+    p.add_argument("--pasos", type=int, default=600_000)
     sub.add_parser("elegir")
     sub.add_parser("analizar")
     a = ap.parse_args()
@@ -411,11 +485,13 @@ def main():
         maestria(a.conds, _rango(a.semillas), crit, grabar)
     elif a.cmd == "juego":
         juego(a.juego, a.conds, _rango(a.semillas), crit, grabar)
+    elif a.cmd == "casos":
+        casos(_rango(a.semillas), a.pasos)
     elif a.cmd == "elegir":
         elegir()
     elif a.cmd == "analizar":
         out = analizar()
-        print(json.dumps(out["decision_juegos"], indent=1))
+        print(json.dumps(out["decision"], indent=1))
         for p, comp in out["pruebas"].items():
             for k, v in comp.items():
                 print(p, k, v.get("veredicto"), v.get("decide"), "completo" if v.get("completo") else "parcial")
