@@ -432,6 +432,20 @@ def bancos(semillas=range(10)) -> dict:
     for b in criterios()["bancos"]["bancos"]:
         hp0 = hip[b]["h3c_lo_vm"]["hp"]
         hp = dict(hp0, kappa=float(f["kappa"]), largo=int(f["largo"]))
+        # regla del disparo (enmienda 2): si no repasa en los pilotos, el banco es el default por construcción
+        n_p = 0
+        for s in X.SEMILLAS_PILOTO:
+            nom = f"calsc_h3c_lo_vm_rd_{X._hpstr(hp)}_s{s}"
+            r = X._hecho(b, nom)
+            if r is None:
+                r = X.correr(b, "h3c_lo_vm_rd", hp, s, "med")
+                X._guardar(b, nom, r)
+                print(b, nom, "en línea %.4f" % r["en_linea"], r["repaso"], flush=True)
+            n_p += r["repaso"]["repasadas"]
+        if n_p == 0:
+            out[b] = {"hp": hp, "idéntico_al_default": True, "gana_en_linea": False, "final_no_inferior": True,
+                      "repasadas_por_muestra": 0.0}
+            continue
         A, B = [], []
         for s in semillas:
             nom = f"medsc_h3c_lo_vm_rd_{X._hpstr(hp)}_s{s}"

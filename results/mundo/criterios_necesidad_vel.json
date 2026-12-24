@@ -48,8 +48,11 @@
   "eta_logodds": 0.1,
   "eta_modos": 0.3,
   "eps_modos": 0.3,
-  "repaso": null,
-  "tercer_factor": null
+  "repaso": {
+   "kappa": 2.0,
+   "largo": 8
+  },
+  "tercer_factor": 0.001
  },
  "diseno_nota": "el diseño de W4 de criterios_necesidad_ra.json sin la capa rala; repaso y tercer_factor se fijan con la calibración de experiments/velocidad_criterios.json (Pong, semillas piloto) y el chequeo piloto en W4 (semillas 100 a 119), antes de correr ninguna vida de medición",
  "principal": [
@@ -209,7 +212,8 @@
  },
  "criterios": {
   "regla_8": "regla 8 de 2.5: una pieza que gana en una prueba válida (experiments/velocidad_criterios.json) entra al default si en W4 no empeora la vida ni la anticipación: vida, IC 95 % de cand - 0.9 vm > 0 y McNemar de llegar al horizonte no significativo a favor de vm; anticipación, IC de cand - vm > -0.03. Se leen solo con el IC, como en veredicto_ra",
-  "informados": "balance neto del libro de energía (margen 1e-5, informado sin bloquear), estabilidad (95 %), energía de aprender, energía del repaso y del tercer factor por paso, reaprendizaje tras reglas nuevas y tras una estación que vuelve"
+  "informados": "balance neto del libro de energía (margen 1e-5, informado sin bloquear), estabilidad (95 %), energía de aprender, energía del repaso y del tercer factor por paso, reaprendizaje tras reglas nuevas y tras una estación que vuelve",
+  "causa_de_la_perdida_de_vida": "agregado antes de medir (main 858b87f): si la vida baja, se separa la causa con el libro de energía y la anticipación. Si aprende peor, no entra; si la anticipación y el acierto no empeoran en ningún mundo y las muertes son por energía, queda como candidata con deuda de energía"
  },
  "piloto": "chequeo de la calibración, semillas 100 a 119, vm contra el candidato elegido en Pong: si su vida media piloto es menor que 0.9 veces la de vm o su anticipación media piloto es menor que la de vm menos 0.03, se prueba el siguiente de la calibración de Pong (hasta 3); si ninguno pasa, se mide el primero",
  "codigo": "experiments/exp_necesidad.py (NECESIDAD=vel): correr vm,rd_k<k>_L<L>,tf_<eta> 100-119 (piloto); correr vm,rd,tf 3058-3193; veredicto_vel"

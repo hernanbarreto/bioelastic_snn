@@ -47,7 +47,15 @@
   "chequeo_w4": "results/mundo/criterios_necesidad_vel.json, campo piloto: el elegido se corre en W4 en las semillas piloto 100 a 119 contra vm; si no pasa, el siguiente de la calibración, hasta 3",
   "una_sola_red": "los parámetros elegidos son los de todos los mundos y los bancos: ni kappa ni largo ni eta_tf se recalibran por mundo"
  },
- "fijados": null,
+ "fijados": {
+  "repaso": {
+   "kappa": 2.0,
+   "largo": 8
+  },
+  "tercer_factor": 0.001,
+  "grande": 56,
+  "nota": "2026-12-24, antes de correr ninguna vida de medición. Chequeo con el cobro, tasa media en la vida (default 0.755): rd_k3_L8 0.746, rd_k2_L8 0.796, rd_k7.5_L16 0.748; pasa solo rd_k2_L8. En el chequeo piloto de W4, rd_k3_L8 no pasa (vida 25 742 contra 29 654; anticipación 0.958 contra 0.952) y tf_0.001 pasa. El chequeo de W4 de rd_k2_L8 no se corre: es el único que pasa el de Pong, así que se mide con cualquier resultado, y la medición de W4 lo responde con más semillas. Expectativa declarada: por el costo del repaso, es probable que la vida de H1 en W4 baje; se aplica la separación de causas de la regla 8. grande: gasto por paso en las semillas 100 a 104, rd_k2_L8 1.163e-3; default con 40, 48, 56 y 64 unidades por oculta, 1.050, 1.147, 1.293 y 1.447e-3: n 56"
+ },
  "pong": {
   "semillas_medicion": [
    1000,

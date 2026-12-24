@@ -1,0 +1,21 @@
+pong rd_k2_L8 100 23s sesion 0.68->1.38 final 0.958
+pong rd_k7.5_L16 100 14s sesion 0.43->2.00 final 1.000
+pong rd_k2_L8 101 16s sesion 1.14->1.53 final 0.879
+pong rd_k7.5_L16 101 14s sesion 0.76->3.61 final 1.000
+pong rd_k2_L8 102 16s sesion 0.78->2.62 final 1.000
+pong rd_k7.5_L16 102 15s sesion 0.78->2.06 final 0.985
+pong rd_k2_L8 103 17s sesion 0.53->1.17 final 1.000
+pong rd_k7.5_L16 103 15s sesion 0.53->0.64 final 1.000
+pong rd_k2_L8 104 16s sesion 0.94->0.98 final 0.917
+pong rd_k7.5_L16 104 14s sesion 0.52->0.76 final 0.986
+pong rd_k2_L8 105 16s sesion 0.94->1.02 final 0.940
+pong rd_k7.5_L16 105 14s sesion 0.94->1.14 final 0.968
+pong rd_k2_L8 106 15s sesion 0.29->1.02 final 0.942
+pong rd_k7.5_L16 106 20s sesion 1.23->2.52 final 0.918
+pong rd_k2_L8 107 26s sesion 1.31->1.42 final 1.000
+pong rd_k7.5_L16 107 24s sesion 1.38->0.89 final 0.985
+pong rd_k2_L8 108 27s sesion 1.00->1.75 final 1.000
+pong rd_k7.5_L16 108 21s sesion 1.07->0.70 final 0.479
+pong rd_k2_L8 109 26s sesion 0.67->0.96 final 1.000
+pong rd_k7.5_L16 109 23s sesion 0.55->0.84 final 1.000
+FIN

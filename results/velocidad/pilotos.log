@@ -64,3 +64,108 @@ nvel_vm_s116 vida 30000 pred 0.95 aprender/paso 3.94e-04 cpu 30 s
 nvel_rd_k3_L8_s116 vida 30000 pred 0.96 aprender/paso 5.79e-04 cpu 33 s
 nvel_vm_s117 vida 30000 pred 0.92 aprender/paso 3.85e-04 cpu 30 s
 nvel_rd_k3_L8_s117 vida 30000 pred 0.95 aprender/paso 6.03e-04 cpu 33 s
+nvel_vm_s118 vida 30000 pred 0.96 aprender/paso 4.19e-04 cpu 30 s
+nvel_rd_k3_L8_s118 vida 30000 pred 0.98 aprender/paso 5.93e-04 cpu 34 s
+nvel_vm_s119 vida 30000 pred 0.96 aprender/paso 4.06e-04 cpu 30 s
+nvel_rd_k3_L8_s119 vida 30000 pred 0.96 aprender/paso 6.77e-04 cpu 34 s
+{
+ "cond": "rd_k3_L8",
+ "semillas": [
+  100,
+  101,
+  102,
+  103,
+  104,
+  105,
+  106,
+  107,
+  108,
+  109,
+  110,
+  111,
+  112,
+  113,
+  114,
+  115,
+  116,
+  117,
+  118,
+  119
+ ],
+ "medias": {
+  "vm": {
+   "vida": 29654.25,
+   "anticipacion": 0.9519527566393176,
+   "balance_por_paso": -3.0061763753931327e-05,
+   "energia_aprender_por_paso": 0.0003923839893234568
+  },
+  "rd_k3_L8": {
+   "vida": 25741.85,
+   "anticipacion": 0.9577309009518858,
+   "balance_por_paso": -6.142576581921704e-05,
+   "energia_aprender_por_paso": 0.0005961249790512888
+  }
+ },
+ "pasa": false
+}
+nvel_tf_0.001_s100 vida 30000 pred 0.95 aprender/paso 4.08e-04 cpu 33 s
+nvel_tf_0.001_s101 vida 26641 pred 0.95 aprender/paso 4.16e-04 cpu 30 s
+nvel_tf_0.001_s102 vida 30000 pred 0.95 aprender/paso 4.00e-04 cpu 33 s
+nvel_tf_0.001_s103 vida 22717 pred 0.92 aprender/paso 4.59e-04 cpu 25 s
+nvel_tf_0.001_s104 vida 30000 pred 0.94 aprender/paso 4.29e-04 cpu 32 s
+nvel_tf_0.001_s105 vida 30000 pred 0.97 aprender/paso 3.58e-04 cpu 33 s
+nvel_tf_0.001_s106 vida 30000 pred 0.96 aprender/paso 3.81e-04 cpu 30 s
+nvel_tf_0.001_s107 vida 30000 pred 0.96 aprender/paso 3.73e-04 cpu 32 s
+nvel_tf_0.001_s108 vida 21754 pred 0.96 aprender/paso 3.96e-04 cpu 24 s
+nvel_tf_0.001_s109 vida 30000 pred 0.97 aprender/paso 3.38e-04 cpu 32 s
+nvel_tf_0.001_s110 vida 30000 pred 0.97 aprender/paso 3.77e-04 cpu 33 s
+nvel_tf_0.001_s111 vida 30000 pred 0.95 aprender/paso 3.58e-04 cpu 33 s
+nvel_tf_0.001_s112 vida 30000 pred 0.96 aprender/paso 4.54e-04 cpu 33 s
+nvel_tf_0.001_s113 vida 30000 pred 0.94 aprender/paso 3.89e-04 cpu 33 s
+nvel_tf_0.001_s114 vida 30000 pred 0.96 aprender/paso 3.73e-04 cpu 33 s
+nvel_tf_0.001_s115 vida 25898 pred 0.92 aprender/paso 4.26e-04 cpu 29 s
+nvel_tf_0.001_s116 vida 30000 pred 0.95 aprender/paso 4.25e-04 cpu 33 s
+nvel_tf_0.001_s117 vida 30000 pred 0.93 aprender/paso 3.97e-04 cpu 33 s
+nvel_tf_0.001_s118 vida 30000 pred 0.96 aprender/paso 4.09e-04 cpu 33 s
+nvel_tf_0.001_s119 vida 30000 pred 0.93 aprender/paso 4.48e-04 cpu 34 s
+{
+ "cond": "tf_0.001",
+ "semillas": [
+  100,
+  101,
+  102,
+  103,
+  104,
+  105,
+  106,
+  107,
+  108,
+  109,
+  110,
+  111,
+  112,
+  113,
+  114,
+  115,
+  116,
+  117,
+  118,
+  119
+ ],
+ "medias": {
+  "vm": {
+   "vida": 29654.25,
+   "anticipacion": 0.9519527566393176,
+   "balance_por_paso": -3.0061763753931327e-05,
+   "energia_aprender_por_paso": 0.0003923839893234568
+  },
+  "tf_0.001": {
+   "vida": 28850.5,
+   "anticipacion": 0.9500181171196562,
+   "balance_por_paso": -3.211896253215585e-05,
+   "energia_aprender_por_paso": 0.00040070218881362073
+  }
+ },
+ "pasa": true
+}
+FIN
