@@ -29,6 +29,9 @@ CONFIG = {
     "default": "Red actual: salida log-odds, velocidad por modo 0,3, tasa 0,3, período crítico y compuerta por necesidad (g3)",
     "logodds_sin_modos": "Versión anterior: salida log-odds sin velocidad por modo, tasa 0,1, período crítico y compuerta g3",
     "h3c_sin_modos": "Versión anterior: salida H3c sin velocidad por modo, tasa 0,1, período crítico y compuerta g3",
+    "rga": "Red actual con la compuerta de la acción: el actor-crítico aprende por sorpresa o por necesidad",
+    "rgb": "Red actual con la temperatura por la tendencia de la utilidad: explora cuando la utilidad cae",
+    "rgab": "Red actual con la compuerta de la acción y la temperatura por la tendencia",
     "azar": "Control: acciones al azar, sin red",
     "seguidor": "Control: paleta que sigue la columna de la pelota, sin red",
     "interceptor": "Control: paleta que va a la columna de llegada predicha, sin red",
@@ -39,7 +42,8 @@ CONFIG = {
     "dqn": "Control: DQN chico (refuerzo profundo con repetición de experiencia, retropropagación)",
     "acl": "Control: AC(λ) chico (actor-crítico en línea con trazas, retropropagación)",
 }
-CORTO = {"default": "Red actual", "logodds_sin_modos": "Log-odds sin modos", "h3c_sin_modos": "Salida H3c",
+CORTO = {"default": "Red actual", "rga": "Compuerta de la acción", "rgb": "Temperatura por tendencia", "rgab": "Las dos piezas",
+         "logodds_sin_modos": "Log-odds sin modos", "h3c_sin_modos": "Salida H3c",
          "azar": "Azar", "seguidor": "Seguidor", "interceptor": "Interceptor", "bombeo": "Bombeo", "pd": "Control PD", "planificador": "Planificador",
          "planificador_vector": "Planificador con la información de la red",
          "dqn": "DQN", "acl": "AC(λ)"}

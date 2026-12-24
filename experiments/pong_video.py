@@ -43,6 +43,9 @@ CONFIG = {
     "h3c_sin_modos": "Versión anterior: salida H3c sin velocidad por modo, tasa 0,1, período crítico y compuerta g3",
     "reservorio": "Control: la red actual con las capas ocultas fijas al azar (reservorio)",
     "actor_directo": "Control: la red actual con el actor-crítico leyendo solo la entrada, sin las ocultas",
+    "rga": "Red actual con la compuerta de la acción: el actor-crítico aprende por sorpresa o por necesidad",
+    "rgb": "Red actual con la temperatura por la tendencia de la utilidad: explora cuando la utilidad cae",
+    "rgab": "Red actual con la compuerta de la acción y la temperatura por la tendencia",
     "azar": "Control: paleta al azar, sin red",
     "seguidor": "Control: paleta que sigue la altura de la pelota, sin red",
     "interceptor": "Control: paleta que va al punto de llegada predicho, sin red",
@@ -50,7 +53,8 @@ CONFIG = {
     "a2c": "Control: A2C chico (refuerzo profundo, retropropagación)",
     "ppo": "Control: PPO chico (refuerzo profundo, retropropagación)",
 }
-CORTO = {"default": "Red actual", "logodds_sin_modos": "Log-odds sin modos", "h3c_sin_modos": "Salida H3c",
+CORTO = {"default": "Red actual", "rga": "Compuerta de la acción", "rgb": "Temperatura por tendencia", "rgab": "Las dos piezas",
+         "logodds_sin_modos": "Log-odds sin modos", "h3c_sin_modos": "Salida H3c",
          "reservorio": "Reservorio", "actor_directo": "Actor directo", "azar": "Paleta al azar", "seguidor": "Seguidor", "interceptor": "Interceptor",
          "dqn": "DQN", "a2c": "A2C", "ppo": "PPO"}
 
