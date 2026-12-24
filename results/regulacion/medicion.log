@@ -3,3 +3,135 @@ pong default s2001 cpu 71s sesion 1.16 final 0.974 nivel 14
 pong default s2002 cpu 69s sesion 1.35 final 0.982 nivel 15
 pong default s2003 cpu 77s sesion 1.37 final 0.992 nivel 14
 pong default s2004 cpu 79s sesion 2.10 final 1.000 nivel 13
+pong default s2005 cpu 63s sesion 1.21 final 0.981 nivel 14
+pong default s2006 cpu 61s sesion 1.05 final 0.963 nivel 14
+pong default s2007 cpu 83s sesion 1.19 final 0.926 nivel 13
+pong default s2008 cpu 76s sesion 1.64 final 0.895 nivel 13
+pong default s2009 cpu 82s sesion 1.60 final 1.000 nivel 16
+pong default s2010 cpu 80s sesion 1.43 final 0.933 nivel 13
+pong default s2011 cpu 79s sesion 1.57 final 1.000 nivel 13
+pong default s2012 cpu 81s sesion 1.17 final 0.965 nivel 14
+pong default s2013 cpu 83s sesion 1.51 final 1.000 nivel 15
+pong default s2014 cpu 58s sesion 1.56 final 0.948 nivel 15
+pong default s2015 cpu 67s sesion 0.88 final 1.000 nivel 15
+pong default s2016 cpu 71s sesion 0.76 final 0.411 nivel 12
+pong default s2017 cpu 76s sesion 1.47 final 0.983 nivel 10
+pong default s2018 cpu 85s sesion 0.70 final 0.982 nivel 17
+pong default s2019 cpu 83s sesion 1.05 final 1.000 nivel 15
+pong default s2020 cpu 84s sesion 1.72 final 1.000 nivel 13
+pong default s2021 cpu 87s sesion 0.86 final 1.000 nivel 16
+pong default s2022 cpu 80s sesion 3.19 final 0.942 nivel 14
+pong default s2023 cpu 85s sesion 1.50 final 0.991 nivel 14
+pong default s2024 cpu 84s sesion 1.17 final 0.956 nivel 14
+pong default s2025 cpu 34s sesion 1.74 final 0.990 nivel -
+pong default s2026 cpu 35s sesion 1.04 final 1.000 nivel -
+pong default s2027 cpu 30s sesion 2.69 final 1.000 nivel -
+pong default s2028 cpu 35s sesion 1.04 final 1.000 nivel -
+pong default s2029 cpu 29s sesion 6.58 final 0.980 nivel -
+pong default s2030 cpu 35s sesion 1.45 final 0.963 nivel -
+pong default s2031 cpu 33s sesion 1.04 final 0.974 nivel -
+pong default s2032 cpu 37s sesion 1.17 final 0.990 nivel -
+pong default s2033 cpu 37s sesion 1.14 final 0.973 nivel -
+pong default s2034 cpu 35s sesion 1.24 final 1.000 nivel -
+pong default s2035 cpu 33s sesion 1.31 final 0.924 nivel -
+pong default s2036 cpu 37s sesion 1.26 final 0.883 nivel -
+pong default s2037 cpu 34s sesion 0.65 final 0.933 nivel -
+pong default s2038 cpu 37s sesion 1.14 final 0.990 nivel -
+pong default s2039 cpu 36s sesion 0.84 final 1.000 nivel -
+pong default s2040 cpu 37s sesion 1.47 final 0.960 nivel -
+pong default s2041 cpu 33s sesion 1.15 final 0.836 nivel -
+pong default s2042 cpu 37s sesion 1.17 final 0.990 nivel -
+pong default s2043 cpu 36s sesion 1.16 final 1.000 nivel -
+pong default s2044 cpu 33s sesion 1.39 final 1.000 nivel -
+pong default s2045 cpu 33s sesion 2.48 final 0.992 nivel -
+pong default s2046 cpu 33s sesion 1.00 final 1.000 nivel -
+pong default s2047 cpu 36s sesion 0.67 final 0.974 nivel -
+pong default s2048 cpu 37s sesion 2.25 final 0.991 nivel -
+pong default s2049 cpu 31s sesion 1.43 final 0.939 nivel -
+carro default s2000 26s episodios 205 final 380.17 llega True pasos_hasta 11092
+carro default s2001 24s episodios 176 final 430.99 llega True pasos_hasta 15942
+carro default s2002 18s episodios 176 final 410.40 llega True pasos_hasta 18319
+carro default s2003 13s episodios 154 final 447.24 llega True pasos_hasta 24375
+carro default s2004 17s episodios 196 final 370.23 llega True pasos_hasta 14069
+carro default s2005 14s episodios 167 final 431.58 llega True pasos_hasta 18369
+carro default s2006 14s episodios 165 final 417.19 llega True pasos_hasta 21824
+carro default s2007 14s episodios 151 final 453.80 llega True pasos_hasta 26107
+carro default s2008 15s episodios 175 final 425.50 llega True pasos_hasta 17363
+carro default s2009 17s episodios 185 final 408.67 llega True pasos_hasta 14721
+montana default s2000 72s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana default s2001 77s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana default s2002 57s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana default s2003 41s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana default s2004 54s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana default s2005 55s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana default s2006 45s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana default s2007 51s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana default s2008 41s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana default s2009 40s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana default s2010 45s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana default s2011 44s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana default s2012 44s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana default s2013 51s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana default s2014 64s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana default s2015 79s episodios 500 final -200.00 llega False pasos_hasta 100000
+breakout default s2000 124s episodios 6672 final 2.72 llega False pasos_hasta 200000
+breakout default s2001 93s episodios 3075 final 13.03 llega True pasos_hasta 26380
+breakout default s2002 89s episodios 6704 final 2.80 llega False pasos_hasta 200000
+breakout default s2003 66s episodios 6160 final 3.13 llega True pasos_hasta 112920
+breakout default s2004 71s episodios 6527 final 2.79 llega False pasos_hasta 200000
+breakout default s2005 107s episodios 6233 final 2.87 llega True pasos_hasta 92122
+breakout default s2006 122s episodios 6348 final 3.24 llega True pasos_hasta 90846
+breakout default s2007 122s episodios 5823 final 3.66 llega True pasos_hasta 73316
+breakout default s2008 77s episodios 6804 final 2.80 llega False pasos_hasta 200000
+breakout default s2009 66s episodios 6288 final 3.01 llega True pasos_hasta 119552
+breakout default s2010 119s episodios 7070 final 2.60 llega False pasos_hasta 200000
+breakout default s2011 120s episodios 10308 final 1.43 llega False pasos_hasta 200000
+breakout default s2012 122s episodios 6657 final 2.91 llega True pasos_hasta 142478
+breakout default s2013 79s episodios 3035 final 11.58 llega True pasos_hasta 29904
+breakout default s2014 112s episodios 6508 final 3.01 llega True pasos_hasta 140368
+breakout default s2015 113s episodios 10511 final 1.35 llega False pasos_hasta 200000
+breakout default s2016 112s episodios 4172 final 11.77 llega True pasos_hasta 52448
+breakout default s2017 84s episodios 2913 final 11.91 llega True pasos_hasta 27146
+breakout default s2018 104s episodios 7033 final 3.12 llega True pasos_hasta 159862
+breakout default s2019 109s episodios 6596 final 2.95 llega True pasos_hasta 73194
+breakout default s2020 63s episodios 3211 final 10.26 llega True pasos_hasta 36976
+breakout default s2021 75s episodios 6028 final 3.21 llega True pasos_hasta 96342
+breakout default s2022 56s episodios 2846 final 10.41 llega True pasos_hasta 23178
+breakout default s2023 73s episodios 6570 final 2.71 llega False pasos_hasta 200000
+pong rga s2000 cpu 54s sesion 0.75 final 0.959 nivel 16
+pong rgb s2000 cpu 50s sesion 1.85 final 0.952 nivel 14
+pong rga s2001 cpu 48s sesion 1.16 final 0.982 nivel 15
+pong rgb s2001 cpu 56s sesion 1.16 final 1.000 nivel 14
+pong rga s2002 cpu 66s sesion 1.35 final 0.982 nivel 15
+pong rgb s2002 cpu 50s sesion 0.84 final 0.972 nivel 13
+pong rga s2003 cpu 51s sesion 1.37 final 0.992 nivel 12
+pong rgb s2003 cpu 48s sesion 0.72 final 1.000 nivel 14
+pong rga s2004 cpu 48s sesion 2.10 final 1.000 nivel 14
+pong rgb s2004 cpu 49s sesion 2.04 final 0.991 nivel 12
+pong rga s2005 cpu 51s sesion 1.21 final 0.981 nivel 13
+pong rgb s2005 cpu 50s sesion 0.92 final 0.964 nivel 14
+pong rga s2006 cpu 46s sesion 1.05 final 0.963 nivel 13
+pong rgb s2006 cpu 72s sesion 0.94 final 0.992 nivel 14
+pong rga s2007 cpu 61s sesion 1.19 final 0.926 nivel 11
+pong rgb s2007 cpu 49s sesion 3.33 final 0.980 nivel 14
+pong rga s2008 cpu 44s sesion 1.64 final 1.000 nivel 16
+pong rgb s2008 cpu 45s sesion 0.86 final 0.907 nivel 15
+pong rga s2009 cpu 52s sesion 1.60 final 1.000 nivel 17
+pong rgb s2009 cpu 48s sesion 1.49 final 1.000 nivel 12
+pong rga s2010 cpu 48s sesion 1.43 final 0.933 nivel 16
+pong rgb s2010 cpu 46s sesion 1.18 final 0.975 nivel 13
+pong rga s2011 cpu 49s sesion 1.57 final 1.000 nivel 14
+pong rgb s2011 cpu 59s sesion 0.96 final 0.793 nivel 13
+pong rga s2012 cpu 47s sesion 1.17 final 0.965 nivel 14
+pong rgb s2012 cpu 44s sesion 1.62 final 1.000 nivel 13
+pong rga s2013 cpu 48s sesion 1.51 final 1.000 nivel 16
+pong rgb s2013 cpu 48s sesion 0.90 final 0.982 nivel 13
+pong rga s2014 cpu 46s sesion 1.56 final 0.963 nivel 15
+pong rgb s2014 cpu 57s sesion 0.68 final 1.000 nivel 16
+pong rga s2015 cpu 50s sesion 0.88 final 1.000 nivel 16
+pong rgb s2015 cpu 46s sesion 1.69 final 0.957 nivel 15
+pong rga s2016 cpu 56s sesion 0.76 final 0.411 nivel 12
+pong rgb s2016 cpu 42s sesion 2.00 final 0.981 nivel 15
+pong rga s2017 cpu 43s sesion 1.47 final 0.983 nivel 10
+pong rgb s2017 cpu 44s sesion 0.79 final 0.984 nivel 11
+pong rga s2018 cpu 47s sesion 0.70 final 0.982 nivel 16
