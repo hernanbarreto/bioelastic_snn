@@ -135,3 +135,109 @@ pong rgb s2016 cpu 42s sesion 2.00 final 0.981 nivel 15
 pong rga s2017 cpu 43s sesion 1.47 final 0.983 nivel 10
 pong rgb s2017 cpu 44s sesion 0.79 final 0.984 nivel 11
 pong rga s2018 cpu 47s sesion 0.70 final 0.982 nivel 16
+pong rgb s2018 cpu 50s sesion 0.70 final 0.390 nivel 0
+pong rga s2019 cpu 47s sesion 1.05 final 1.000 nivel 13
+pong rgb s2019 cpu 46s sesion 1.09 final 0.925 nivel 15
+pong rga s2020 cpu 46s sesion 1.72 final 1.000 nivel 13
+pong rgb s2020 cpu 43s sesion 1.61 final 0.976 nivel 12
+pong rga s2021 cpu 48s sesion 0.86 final 1.000 nivel 16
+pong rgb s2021 cpu 47s sesion 0.90 final 0.971 nivel 15
+pong rga s2022 cpu 46s sesion 3.19 final 0.943 nivel 15
+pong rgb s2022 cpu 44s sesion 1.72 final 0.983 nivel 12
+pong rga s2023 cpu 50s sesion 1.50 final 0.991 nivel 15
+pong rgb s2023 cpu 47s sesion 1.07 final 0.950 nivel 13
+pong rga s2024 cpu 80s sesion 1.17 final 0.956 nivel 13
+pong rgb s2024 cpu 47s sesion 0.79 final 0.982 nivel 12
+pong rga s2025 cpu 19s sesion 1.74 final 0.957 nivel -
+pong rgb s2025 cpu 16s sesion 3.75 final 0.982 nivel -
+pong rga s2026 cpu 29s sesion 1.04 final 1.000 nivel -
+pong rgb s2026 cpu 17s sesion 1.54 final 1.000 nivel -
+pong rga s2027 cpu 26s sesion 2.69 final 1.000 nivel -
+pong rgb s2027 cpu 20s sesion 2.00 final 0.991 nivel -
+pong rga s2028 cpu 20s sesion 1.04 final 1.000 nivel -
+pong rgb s2028 cpu 25s sesion 0.61 final 0.957 nivel -
+pong rga s2029 cpu 19s sesion 6.58 final 0.990 nivel -
+pong rgb s2029 cpu 20s sesion 2.91 final 1.000 nivel -
+pong rga s2030 cpu 25s sesion 1.45 final 0.963 nivel -
+pong rgb s2030 cpu 19s sesion 1.31 final 1.000 nivel -
+pong rga s2031 cpu 29s sesion 1.04 final 1.000 nivel -
+pong rgb s2031 cpu 27s sesion 0.75 final 1.000 nivel -
+pong rga s2032 cpu 20s sesion 1.17 final 0.990 nivel -
+pong rgb s2032 cpu 20s sesion 1.09 final 1.000 nivel -
+pong rga s2033 cpu 19s sesion 1.14 final 0.973 nivel -
+pong rgb s2033 cpu 20s sesion 0.94 final 1.000 nivel -
+pong rga s2034 cpu 23s sesion 1.24 final 1.000 nivel -
+pong rgb s2034 cpu 18s sesion 1.79 final 1.000 nivel -
+pong rga s2035 cpu 23s sesion 1.31 final 0.924 nivel -
+pong rgb s2035 cpu 21s sesion 1.82 final 0.991 nivel -
+pong rga s2036 cpu 21s sesion 1.26 final 0.883 nivel -
+pong rgb s2036 cpu 19s sesion 1.51 final 0.982 nivel -
+pong rga s2037 cpu 19s sesion 0.65 final 0.933 nivel -
+pong rgb s2037 cpu 19s sesion 2.00 final 1.000 nivel -
+pong rga s2038 cpu 19s sesion 1.14 final 0.990 nivel -
+pong rgb s2038 cpu 34s sesion 0.98 final 0.941 nivel -
+pong rga s2039 cpu 20s sesion 0.84 final 1.000 nivel -
+pong rgb s2039 cpu 22s sesion 0.82 final 0.982 nivel -
+pong rga s2040 cpu 23s sesion 1.47 final 0.960 nivel -
+pong rgb s2040 cpu 26s sesion 1.47 final 1.000 nivel -
+pong rga s2041 cpu 19s sesion 1.15 final 0.836 nivel -
+pong rgb s2041 cpu 20s sesion 0.77 final 0.966 nivel -
+pong rga s2042 cpu 20s sesion 1.17 final 0.990 nivel -
+pong rgb s2042 cpu 19s sesion 1.45 final 0.909 nivel -
+pong rga s2043 cpu 18s sesion 1.16 final 1.000 nivel -
+pong rgb s2043 cpu 18s sesion 1.14 final 1.000 nivel -
+pong rga s2044 cpu 19s sesion 1.39 final 1.000 nivel -
+pong rgb s2044 cpu 17s sesion 1.93 final 0.974 nivel -
+pong rga s2045 cpu 17s sesion 2.48 final 0.992 nivel -
+pong rgb s2045 cpu 17s sesion 0.86 final 1.000 nivel -
+pong rga s2046 cpu 20s sesion 1.00 final 1.000 nivel -
+pong rgb s2046 cpu 20s sesion 0.64 final 0.974 nivel -
+pong rga s2047 cpu 25s sesion 0.67 final 0.974 nivel -
+pong rgb s2047 cpu 23s sesion 0.87 final 0.965 nivel -
+pong rga s2048 cpu 22s sesion 2.25 final 0.991 nivel -
+pong rgb s2048 cpu 30s sesion 2.28 final 1.000 nivel -
+pong rga s2049 cpu 22s sesion 1.43 final 0.939 nivel -
+pong rgb s2049 cpu 19s sesion 1.71 final 0.966 nivel -
+carro rga s2000 15s episodios 206 final 375.63 llega True pasos_hasta 11092
+carro rga s2001 14s episodios 174 final 434.07 llega True pasos_hasta 15942
+carro rga s2002 14s episodios 177 final 403.69 llega True pasos_hasta 18327
+carro rga s2003 13s episodios 160 final 424.91 llega True pasos_hasta 23945
+carro rga s2004 15s episodios 195 final 373.45 llega True pasos_hasta 14069
+carro rga s2005 13s episodios 168 final 425.23 llega True pasos_hasta 18162
+carro rga s2006 13s episodios 163 final 424.54 llega True pasos_hasta 22033
+carro rga s2007 13s episodios 150 final 456.06 llega True pasos_hasta 25969
+carro rga s2008 14s episodios 175 final 424.22 llega True pasos_hasta 17199
+carro rga s2009 16s episodios 190 final 390.36 llega True pasos_hasta 14721
+carro rgb s2000 16s episodios 235 final 322.65 llega True pasos_hasta 11235
+carro rgb s2001 14s episodios 171 final 450.03 llega True pasos_hasta 16416
+carro rgb s2002 13s episodios 171 final 410.32 llega True pasos_hasta 21265
+carro rgb s2003 12s episodios 153 final 451.86 llega True pasos_hasta 24895
+carro rgb s2004 14s episodios 181 final 423.48 llega True pasos_hasta 14878
+carro rgb s2005 18s episodios 161 final 449.23 llega True pasos_hasta 21572
+carro rgb s2006 13s episodios 162 final 427.89 llega True pasos_hasta 21316
+carro rgb s2007 13s episodios 152 final 448.35 llega True pasos_hasta 25819
+carro rgb s2008 13s episodios 176 final 426.08 llega True pasos_hasta 16960
+carro rgb s2009 15s episodios 173 final 431.46 llega True pasos_hasta 16470
+montana rga s2000 42s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rgb s2000 41s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rga s2001 46s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rgb s2001 42s episodios 547 final -147.51 llega True pasos_hasta 94787
+montana rga s2002 42s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rgb s2002 42s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rga s2003 44s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rgb s2003 45s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rga s2004 41s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rgb s2004 40s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rga s2005 41s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rgb s2005 40s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rga s2006 43s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rgb s2006 43s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rga s2007 44s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rgb s2007 42s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rga s2008 44s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rgb s2008 43s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rga s2009 58s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rgb s2009 42s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rga s2010 43s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rgb s2010 43s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rga s2011 44s episodios 500 final -200.00 llega False pasos_hasta 100000
