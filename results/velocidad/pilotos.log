@@ -1,0 +1,66 @@
+pong rd_k3_L8 100 21s sesion 0.82->0.64 final 0.583
+pong rd_k3_L8 101 25s sesion 0.72->1.31 final 0.912
+pong rd_k3_L8 102 16s sesion 1.07->0.84 final 0.985
+pong rd_k3_L8 103 17s sesion 0.53->0.88 final 0.967
+pong rd_k3_L8 104 22s sesion 0.38->0.94 final 0.955
+pong rd_k3_L8 105 18s sesion 0.94->0.96 final 0.932
+pong rd_k3_L8 106 22s sesion 0.65->1.02 final 1.000
+pong rd_k3_L8 107 25s sesion 1.29->2.17 final 1.000
+pong rd_k3_L8 108 25s sesion 1.90->1.00 final 1.000
+pong rd_k3_L8 109 24s sesion 1.23->0.94 final 1.000
+pong grande_40 100 22s sesion 0.55->2.68 final 1.000
+pong grande_48 100 18s sesion 0.50->0.84 final 0.419
+pong grande_56 100 19s sesion 0.50->1.17 final 0.897
+pong grande_64 100 20s sesion 0.50->0.96 final 0.603
+pong grande_40 101 19s sesion 1.14->0.88 final 0.904
+pong grande_48 101 21s sesion 0.68->1.94 final 0.892
+pong grande_56 101 22s sesion 0.82->1.54 final 0.972
+pong grande_64 101 19s sesion 0.72->0.96 final 0.457
+pong grande_40 102 22s sesion 1.15->2.42 final 0.950
+pong grande_48 102 17s sesion 0.68->1.00 final 0.966
+pong grande_56 102 21s sesion 1.00->2.07 final 0.926
+pong grande_64 102 22s sesion 1.00->2.29 final 0.986
+pong grande_40 103 21s sesion 0.55->0.88 final 0.971
+pong grande_48 103 21s sesion 0.87->1.19 final 0.986
+pong grande_56 103 21s sesion 0.53->0.88 final 0.957
+pong grande_64 103 21s sesion 0.61->1.07 final 0.968
+pong grande_40 104 21s sesion 0.71->1.81 final 0.983
+pong grande_48 104 20s sesion 0.71->1.11 final 0.943
+pong grande_56 104 19s sesion 1.00->0.89 final 0.551
+pong grande_64 104 21s sesion 1.00->0.74 final 0.904
+nvel_vm_s100 vida 23085 pred 0.92 aprender/paso 4.18e-04 cpu 23 s
+nvel_rd_k3_L8_s100 vida 30000 pred 0.97 aprender/paso 6.14e-04 cpu 33 s
+nvel_vm_s101 vida 30000 pred 0.95 aprender/paso 4.25e-04 cpu 29 s
+nvel_rd_k3_L8_s101 vida 27196 pred 0.97 aprender/paso 5.21e-04 cpu 24 s
+nvel_vm_s102 vida 30000 pred 0.96 aprender/paso 3.82e-04 cpu 28 s
+nvel_rd_k3_L8_s102 vida 12555 pred 0.93 aprender/paso 6.08e-04 cpu 15 s
+nvel_vm_s103 vida 30000 pred 0.95 aprender/paso 4.43e-04 cpu 33 s
+nvel_rd_k3_L8_s103 vida 30000 pred 0.97 aprender/paso 5.81e-04 cpu 39 s
+nvel_vm_s104 vida 30000 pred 0.95 aprender/paso 3.70e-04 cpu 22 s
+nvel_rd_k3_L8_s104 vida 10949 pred 0.93 aprender/paso 6.69e-04 cpu 8 s
+nvel_vm_s105 vida 30000 pred 0.96 aprender/paso 3.79e-04 cpu 19 s
+nvel_rd_k3_L8_s105 vida 30000 pred 0.98 aprender/paso 5.72e-04 cpu 27 s
+nvel_vm_s106 vida 30000 pred 0.95 aprender/paso 3.58e-04 cpu 30 s
+nvel_rd_k3_L8_s106 vida 30000 pred 0.97 aprender/paso 5.38e-04 cpu 33 s
+nvel_vm_s107 vida 30000 pred 0.95 aprender/paso 4.13e-04 cpu 30 s
+nvel_rd_k3_L8_s107 vida 30000 pred 0.97 aprender/paso 6.44e-04 cpu 33 s
+nvel_vm_s108 vida 30000 pred 0.97 aprender/paso 3.57e-04 cpu 29 s
+nvel_rd_k3_L8_s108 vida 30000 pred 0.96 aprender/paso 5.90e-04 cpu 33 s
+nvel_vm_s109 vida 30000 pred 0.96 aprender/paso 3.70e-04 cpu 29 s
+nvel_rd_k3_L8_s109 vida 30000 pred 0.97 aprender/paso 5.67e-04 cpu 34 s
+nvel_vm_s110 vida 30000 pred 0.97 aprender/paso 3.42e-04 cpu 30 s
+nvel_rd_k3_L8_s110 vida 30000 pred 0.97 aprender/paso 5.76e-04 cpu 33 s
+nvel_vm_s111 vida 30000 pred 0.97 aprender/paso 3.65e-04 cpu 30 s
+nvel_rd_k3_L8_s111 vida 30000 pred 0.98 aprender/paso 4.42e-04 cpu 33 s
+nvel_vm_s112 vida 30000 pred 0.95 aprender/paso 4.13e-04 cpu 30 s
+nvel_rd_k3_L8_s112 vida 30000 pred 0.96 aprender/paso 6.45e-04 cpu 34 s
+nvel_vm_s113 vida 30000 pred 0.93 aprender/paso 4.12e-04 cpu 30 s
+nvel_rd_k3_L8_s113 vida 18203 pred 0.94 aprender/paso 5.72e-04 cpu 21 s
+nvel_vm_s114 vida 30000 pred 0.95 aprender/paso 3.58e-04 cpu 30 s
+nvel_rd_k3_L8_s114 vida 16179 pred 0.95 aprender/paso 6.05e-04 cpu 19 s
+nvel_vm_s115 vida 30000 pred 0.95 aprender/paso 4.39e-04 cpu 30 s
+nvel_rd_k3_L8_s115 vida 9755 pred 0.90 aprender/paso 7.24e-04 cpu 12 s
+nvel_vm_s116 vida 30000 pred 0.95 aprender/paso 3.94e-04 cpu 30 s
+nvel_rd_k3_L8_s116 vida 30000 pred 0.96 aprender/paso 5.79e-04 cpu 33 s
+nvel_vm_s117 vida 30000 pred 0.92 aprender/paso 3.85e-04 cpu 30 s
+nvel_rd_k3_L8_s117 vida 30000 pred 0.95 aprender/paso 6.03e-04 cpu 33 s
