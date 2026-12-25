@@ -644,3 +644,12 @@ maestria rgb s2106 cpu 140s racha_max 941 ideal None
 maestria default s2107 cpu 70s racha_max 1000 ideal 260217
 maestria rga s2107 cpu 59s racha_max 1000 ideal 203706
 maestria rgb s2107 cpu 73s racha_max 1000 ideal 264317
+maestria default s2108 cpu 135s racha_max 334 ideal None
+maestria rga s2108 cpu 122s racha_max 444 ideal None
+maestria rgb s2108 cpu 146s racha_max 582 ideal None
+maestria default s2109 cpu 85s racha_max 1000 ideal 331297
+maestria rga s2109 cpu 111s racha_max 888 ideal None
+maestria rgb s2109 cpu 108s racha_max 454 ideal None
+caso s511 verificación igual [[47, 77], [41, 85], [58, 63]] [[47, 77], [41, 85], [58, 63]]
+/home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
