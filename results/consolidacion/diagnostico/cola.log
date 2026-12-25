@@ -31,3 +31,4 @@ pong_nivel 107 {'vivo': (0.652, 228), 'lento': (0.573, 265), 'congelado': (0.669
 breakout 107 {'vivo': (1.378, 1008), 'lento': (1.378, 1008), 'congelado': (1.298, 1052), 'prom3k': (1.447, 971), 'prom30k': (1.384, 1000)} {'prom3k': np.float64(0.006), 'prom30k': np.float64(0.03)} cpu 126
 carro 107 {'vivo': (500.0, 8), 'lento': (500.0, 7), 'congelado': (500.0, 13), 'prom3k': (500.0, 13), 'prom30k': (500.0, 13)} {'prom3k': np.float64(0.006), 'prom30k': np.float64(0.037)} cpu 37
 pong 108 {'vivo': (0.995, 1), 'lento': (0.995, 1), 'congelado': (0.995, 1), 'prom3k': (0.995, 1), 'prom30k': (1.0, 0)} {'prom3k': np.float64(0.011), 'prom30k': np.float64(0.15)} cpu 72
+pong_nivel 108 {'vivo': (0.695, 201), 'lento': (0.719, 188), 'congelado': (0.669, 213), 'prom3k': (0.701, 196), 'prom30k': (0.575, 257)} {'prom3k': np.float64(0.017), 'prom30k': np.float64(0.072)} cpu 124
