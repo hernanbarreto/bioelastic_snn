@@ -463,6 +463,11 @@ sustituto de tasas no se trasladó a spikes ([6.1.5](#615-etapa-3-crédito-entre
    una pieza que mejora un solo mundo se considera inducida y no entra: tiene que mejorar dos o más
    sin empeorar ninguno.
 
+   **Qué cuenta como un mundo** (metadato: 2026-12-25). Los tres bancos externos (`smnist_mir`,
+   `pmnist_agem` y `pmnist_hlop`) cuentan juntos como un solo mundo: miden la misma capacidad, el
+   olvido, y sobre los mismos dígitos. Una pieza que gana solo en los bancos es inducida. Vale para
+   toda prueba, también si su preinscripción contaba los bancos por separado.
+
    **Causa de la pérdida de vida** (metadato: 2026-12-22). Cuando una pieza acorta la vida en W4, se
    separa la causa con el libro de energía ([6.15](#615-auditoría-del-balance-de-energía)) y con la
    anticipación, en línea con el orden de prioridad: primero aprender mejor, después más rápido y
