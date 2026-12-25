@@ -81,10 +81,17 @@ def correr():
             if v is not None:
                 instrumentar(v[0], reg)
             ag = AgenteCerebro(BK.Interfaz, s, c)
-            r = vivir(ag, BK.MundoBreakout(BK.ConfigBreakout(), s), PASOS)
-            mm = media_movil_episodios(r["episodios"], 100, 2)
+            m = BK.MundoBreakout(BK.ConfigBreakout(), s)
+            diverge = None
+            try:
+                vivir(ag, m, PASOS)
+            except (ValueError, FloatingPointError):     # el circuito lateral se fue a infinito
+                diverge = m.t
+            mm = media_movil_episodios(m.episodios, 100, 2)
+            h = ag.red._e[1].astype(float)
             cs = np.array(reg["cos"])
-            out = {"final": float(mm[-1]), "cos_inicio": float(cs[:len(cs) // 4].mean()) if len(cs) else None,
+            out = {"diverge_en": diverge, "ocultas1_media": float(h.mean()), "ocultas1_saturadas": float((h > 0.95).mean()),
+                   "final": float(mm[-1]), "cos_inicio": float(cs[:len(cs) // 4].mean()) if len(cs) else None,
                    "cos_final": float(cs[-len(cs) // 4:].mean()) if len(cs) else None,
                    "razon_de_cambio": reg["cambio_tf"] / max(reg["cambio_anticipacion"], 1e-12) if v else None}
             f.parent.mkdir(parents=True, exist_ok=True)
@@ -98,7 +105,8 @@ def resumen():
     out = {}
     for c in CONDS:
         R = [json.loads(f.read_text()) for f in sorted((DIR / c).glob("s*.json"))]
-        out[c] = {"n": len(R), **{k: float(np.mean([r[k] for r in R])) for k in R[0] if R[0][k] is not None},
+        out[c] = {"n": len(R), **{k: float(np.mean([r[k] for r in R])) for k in R[0] if k != "diverge_en" and R[0][k] is not None},
+                  "divergen": int(sum(r["diverge_en"] is not None for r in R)),
                   "despegan": int(sum(r["final"] >= 6 for r in R)), "finales": sorted(round(r["final"], 1) for r in R)}
     (DIR / "resumen.json").write_text(json.dumps(out, indent=1))
     print(json.dumps(out, indent=1))
