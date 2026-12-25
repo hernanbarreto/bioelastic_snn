@@ -4,6 +4,7 @@ import copy
 
 import numpy as np
 import pytest
+from scipy.linalg import solve_continuous_lyapunov
 
 from bioelastic.dendritas.consolidacion import Cadena
 from bioelastic.mundo import Genoma
@@ -46,7 +47,12 @@ def test_lo_consistente_queda_y_el_ruido_se_atenua():
             X.append(w.copy())
             S.append(s.copy())
     assert np.allclose(np.mean(X), 1.0, atol=0.1)
-    assert np.std(X) < 0.6 * np.std(S)
+    # desvío relativo que predice la ecuación de Lyapunov del sistema lineal de dos variables
+    g = 1 / 200
+    V = solve_continuous_lyapunov(np.array([[-(0.002 + g), g], [g / 2, -g / 2]]), -np.diag([1.0, 0.0]))
+    teorico = np.sqrt(V[0, 0] * 2 * 0.002)
+    assert teorico < 0.75
+    assert np.std(X) == pytest.approx(teorico * np.std(S), rel=0.15)
 
 
 def test_al_nacer_la_lenta_no_frena():
