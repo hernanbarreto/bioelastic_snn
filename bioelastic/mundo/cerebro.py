@@ -323,7 +323,8 @@ class CerebroTasas(AprendizTresFactores):
             if donde == "toda":
                 pesos += [x for l in self.capas for x in (self.red.W[l], self.red.b[l])]
             self.cadenas = [(w, Cadena(w, resolucion=resolucion, **co)) for w in pesos]
-            self.cuenta.update(syn_consolidar=0.0)
+            self.cuenta.update(syn_consolidar=0.0, recorrido_accion=0.0)
+            self._ancla = [self.W_a.w.copy(), self.w_c.w.copy()]
 
     # ------------------------------------------------------------------ compuerta
     def _hambre(self, E: float) -> float:
@@ -671,6 +672,11 @@ class CerebroTasas(AprendizTresFactores):
             self._syn += n
             self.cuenta["syn_consolidar"] += n
             ganancia = ganancia * self.tasa_accion
+            if self.cadenas[0][1].t % 1000 == 0:
+                # cambio total del actor y del crítico (descriptivo): suma de |W(t + 1000) - W(t)|
+                for x, w in zip(self._ancla, (self.W_a.w, self.w_c.w)):
+                    self.cuenta["recorrido_accion"] += float(np.linalg.norm(w - x))
+                    x[:] = w
         delta = float(np.clip(delta, -5.0, 5.0))
         if self.rd is not None:
             ad = abs(delta)
