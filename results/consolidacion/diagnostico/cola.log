@@ -1,0 +1,3 @@
+pong 100 {'vivo': (0.963, 8), 'lento': (0.982, 4), 'congelado': (0.986, 3), 'prom3k': (0.986, 3), 'prom30k': (1.0, 0)} {'prom3k': np.float64(0.003), 'prom30k': np.float64(0.094)} cpu 107
+pong_nivel 100 {'vivo': (0.567, 234), 'lento': (0.629, 211), 'congelado': (0.627, 209), 'prom3k': (0.621, 214), 'prom30k': (0.53, 255)} {'prom3k': np.float64(0.018), 'prom30k': np.float64(0.064)} cpu 144
+breakout 100 {'vivo': (2.569, 601), 'lento': (2.599, 596), 'congelado': (2.592, 598), 'prom3k': (2.545, 606), 'prom30k': (2.491, 617)} {'prom3k': np.float64(0.005), 'prom30k': np.float64(0.05)} cpu 132

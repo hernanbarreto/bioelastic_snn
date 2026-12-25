@@ -31,6 +31,11 @@ from __future__ import annotations
 import numpy as np
 
 SPK_POR_UNIDAD = 25.0       # el conteo de 4.1: spikes esperados por unidad con tasa 1
+# cota del paso de la regla de Sanger (README 6.25, divergencia del circuito lateral). Sobre un modo de
+# potencia q, la norma h de una fila sigue h <- h (1 + a (1 - h^2)), con a = paso q. Ese mapa queda
+# encerrado en |h| <= sqrt((a + 2) / a) solo si a <= 2; con a mayor, un h apenas mayor que 1 se va a
+# infinito. A_MAX 1.5 deja encerrada toda fila de norma <= 1.53
+A_MAX = 1.5
 
 
 class Sorpresa:
@@ -81,6 +86,7 @@ class CircuitoLateral:
         self.spk_laterales = 0.0            # spikes laterales esperados acumulados
         self.syn_hebb = 0                   # sinapsis laterales cambiadas por la regla hebbiana
         self.muestras = 0
+        self.pasos_acotados = 0             # cuántas veces actuó la cota del paso de Sanger
         self._nuevas()
 
     def _nuevas(self):
@@ -138,11 +144,20 @@ class CircuitoLateral:
             self._buf, self._nbuf = [], 0
 
     def hebb(self, R: np.ndarray) -> None:
-        """Un paso de la regla hebbiana generalizada (Sanger 1989) sobre el residuo R."""
+        """Un paso de la regla hebbiana generalizada (Sanger 1989) sobre el residuo R. El paso es
+        alfa / P, con P la media lenta de la potencia de la entrada, salvo cuando la potencia q del lote,
+        la de la entrada o la de las salidas laterales (la mayor), salta tan por encima de P que
+        paso q > A_MAX: entonces el paso es A_MAX / q. Mientras q <= (A_MAX / alfa) P, el cálculo es el
+        mismo, bit a bit."""
         if not self.P:
             return
-        eta = self.alfa / self.P
         Y = R @ self.H.T
+        P = self.P
+        q = max(float((R.astype(np.float64) ** 2).sum(1).mean()), float((Y.astype(np.float64) ** 2).sum(1).mean()))
+        if self.alfa * q > A_MAX * P:
+            P = self.alfa * q / A_MAX
+            self.pasos_acotados += 1
+        eta = self.alfa / P
         C = np.tril(Y.T @ Y)
         dH = (Y.T @ R - C @ self.H) * (eta / len(R))
         self.H += dH.astype(self.dtype)

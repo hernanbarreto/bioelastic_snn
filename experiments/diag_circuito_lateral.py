@@ -7,6 +7,8 @@ infinito.
 
     python experiments/diag_circuito_lateral.py caso      circuito solo, con un salto de potencia
     python experiments/diag_circuito_lateral.py default   vidas del default en cada mundo
+    python experiments/diag_circuito_lateral.py identidad [n]   con la cota del paso (proyeccion.A_MAX), el
+                                                          default repite sus vidas del examen en caché
 """
 from __future__ import annotations
 
@@ -119,5 +121,38 @@ def default() -> None:
             print(mundo, s, r, {k: (round(v["r_max"], 2), round(v["h_max"], 2), v["n_h_max"], v["r_mas_de_2"]) for k, v in reg["capas"].items()}, flush=True)
 
 
+def identidad(n: int = 3) -> None:
+    """Las vidas del default del examen (results/examen/default), corridas con el código de ahora: mismos
+    valores exactos que la caché, y cuántos pasos de la regla lateral acotó la cota."""
+    import examen as EX
+    cr = EX.criterios()
+    c = {"nombre": "default", "cerebro": {}}
+    orig = CircuitoLateral.hebb
+    cont = {"pasos": 0, "acotados": 0}
+
+    def hebb(self, R):
+        a = self.pasos_acotados
+        orig(self, R)
+        cont["pasos"] += 1
+        cont["acotados"] += self.pasos_acotados - a
+
+    CircuitoLateral.hebb = hebb
+    trabajos = [(m, s) for m in ("pong", "breakout", "montana", "carro", "w4") for s in cr["semillas"][:n]]
+    trabajos += [(b, s) for b, k in (("smnist_mir", n), ("pmnist_hlop", 1), ("pmnist_agem", 1)) for s in cr["semillas"][:k]]
+    for m, s in trabajos:
+        f = DIR / "identidad" / f"{m}_s{s}.json"
+        if f.exists():
+            continue
+        cont.update(pasos=0, acotados=0)
+        banco = "mnist" in m
+        r = (EX._externo(c, m, s, cr) if banco else EX._pong("default", s, cr) if m == "pong" else
+             EX._w4(c, s, cr) if m == "w4" else EX._juego(m, "default", s, cr))
+        ref = json.loads((EX.SALIDA / "default" / (f"externo/{m}" if banco else m) / f"s{s}.json").read_text())
+        igual = {k: float(v["valor"]) == float(ref[k]["valor"]) for k, v in r.items() if isinstance(v, dict)}
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps({"mundo": m, "semilla": s, "igual": igual, **cont}))
+        print(m, s, igual, cont, flush=True)
+
+
 if __name__ == "__main__":
-    {"caso": caso, "default": default}[sys.argv[1]]()
+    {"caso": caso, "default": default, "identidad": identidad}[sys.argv[1]](*map(int, sys.argv[2:]))
