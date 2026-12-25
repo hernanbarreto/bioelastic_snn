@@ -15,6 +15,14 @@ Después del veredicto de la enmienda 2 (el nivel final de Pong que evoluciona b
 variantes en las semillas piloto 100 a 119 separan la causa: solo_sonda - default es la sonda;
 sin_ensenar - solo_sonda, el tiempo dormida; candidato - sin_ensenar, el repaso. `resumen` las compara.
 
+Confirmación, en semillas piloto nuevas (120 a 139), con la lectura escrita antes de correr. En las
+primeras 20, solo_sonda queda debajo del default (-0.80, IC [-1.57, -0.03]), una de cuatro comparaciones, y
+ni dormir ni repasar restan. La hipótesis es que el daño viene de la energía que se cobra:
+  candidato_gratis  el candidato completo, con las sondas y el sueño sin cobrar
+  sonda_x3          sondas sin sueño, cobradas tres veces
+Se lee: el costo es la causa si sonda_x3 - default queda debajo de 0 (IC 95 %) y candidato_gratis no queda
+debajo del default. Si sonda_x3 no se separa de 0, el costo no queda demostrado como causa.
+
 Uso: python experiments/diag_sueno_juegos.py <pong|breakout> <variantes> <semillas> <pasos>
      python experiments/diag_sueno_juegos.py resumen <semillas> <pasos>
 Resultados en results/examen/diag_sueno_juegos/. No cambia criterios ni decide nada.
@@ -43,7 +51,8 @@ class Testigo(C.CerebroTasas):
     """El mismo cerebro, con registro. No consume azar ni cambia la dinámica, salvo `ensenar` False."""
     ultimo = None
     ensenar = True
-    cobrar_sonda = True
+    cobrar_sonda = 1                 # cuántas veces se cobra la sonda
+    cobrar_sueno = True
 
     def __init__(self, *a, **k):
         super().__init__(*a, **k)
@@ -53,11 +62,9 @@ class Testigo(C.CerebroTasas):
         self.fase = {}
 
     def _error_sonda(self, X, y):
-        if self.cobrar_sonda:
-            return super()._error_sonda(X, y)
         spk = self._spk
         err = super()._error_sonda(X, y)
-        self._spk = spk
+        self._spk = spk + self.cobrar_sonda * (self._spk - spk)
         return err
 
     def resultado(self, simbolo, valido, necesidad, E=None):
@@ -79,7 +86,10 @@ class Testigo(C.CerebroTasas):
 
     def _dormir_paso(self):
         W = None if self.ensenar else (copy.deepcopy(self.red.W), copy.deepcopy(self.red.b))
+        spk, syn = self._spk, self._syn
         super()._dormir_paso()
+        if not self.cobrar_sueno:
+            self._spk, self._syn = spk, syn
         if W is not None:
             self.red.W, self.red.b = W
 
@@ -115,12 +125,13 @@ def correr(juego: str, var: str, s: int, pasos: int) -> dict:
     import bioelastic.mundo.pong as P
     J.CerebroTasas = P.CerebroTasas = Testigo
     cer = copy.deepcopy(CFG)
-    if var in ("solo_sonda", "sonda_gratis"):
+    if var in ("solo_sonda", "sonda_gratis", "sonda_x3"):
         cer["sueno"]["theta_on"] = 1e9
     if var == "otra_sonda":
         cer["sueno"].update(theta_on=1e9, n_sonda=90)
     Testigo.ensenar = var != "sin_ensenar"
-    Testigo.cobrar_sonda = var != "sonda_gratis"
+    Testigo.cobrar_sonda = {"sonda_gratis": 0, "candidato_gratis": 0, "sonda_x3": 3}.get(var, 1)
+    Testigo.cobrar_sueno = var != "candidato_gratis"
     ver = "default" if var == "default" else f"diag_{var}"
     if var != "default":
         VERSIONES[ver] = cer
@@ -151,10 +162,17 @@ def correr(juego: str, var: str, s: int, pasos: int) -> dict:
     return out
 
 
+PARES = {"piloto": (("solo_sonda", "default"), ("sin_ensenar", "solo_sonda"), ("candidato", "sin_ensenar"),
+                    ("candidato", "default")),
+         "confirmacion": (("sonda_x3", "default"), ("candidato_gratis", "default"), ("candidato", "default"),
+                          ("candidato", "candidato_gratis"))}
+
+
 def resumen(a: int, b: int, pasos: int):
     from scipy import stats
     D = {}
-    for v in ("default", "solo_sonda", "sin_ensenar", "candidato"):
+    nombre = "confirmacion" if a >= 120 else "piloto"
+    for v in dict.fromkeys(x for par in PARES[nombre] for x in par):
         for s in range(a, b + 1):
             f = SALIDA / f"pong_{v}_s{s}_{pasos}.json"
             if f.exists():
@@ -168,13 +186,12 @@ def resumen(a: int, b: int, pasos: int):
         if v != "default":
             out["medias"][v]["pasos_dormido"] = float(np.mean([x[s]["sueno"]["pasos_dormido"] for s in ss]))
             out["medias"][v]["vidas_que_duermen"] = int(sum(x[s]["sueno"]["pasos_dormido"] > 0 for s in ss))
-    for p, q in (("solo_sonda", "default"), ("sin_ensenar", "solo_sonda"), ("candidato", "sin_ensenar"),
-                 ("candidato", "default")):
+    for p, q in PARES[nombre]:
         d = np.array([D[p][s]["nivel"] - D[q][s]["nivel"] for s in ss], float)
         h = float(stats.t.ppf(0.975, len(d) - 1) * d.std(ddof=1) / np.sqrt(len(d)))
         out["diferencias"][f"{p} - {q}"] = {"nivel": float(d.mean()), "ic95": [d.mean() - h, d.mean() + h],
                                             "por_semilla": d.tolist()}
-    (SALIDA / "resumen_piloto.json").write_text(json.dumps(out, indent=1, default=float))
+    (SALIDA / f"resumen_{nombre}.json").write_text(json.dumps(out, indent=1, default=float))
     print(json.dumps(out, indent=1, default=float))
 
 
