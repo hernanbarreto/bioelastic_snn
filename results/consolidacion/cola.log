@@ -44,3 +44,42 @@ c4_t1000 carro 102 {'carro': 286.63} E 0.7 cpu 33
 c4_t1000 breakout 102 {'breakout': 1.58} E -653.8 cpu 131
 c4_t3000 pong 102 {'pong_sesion': 1.268, 'pong_vida': 0.905, 'pong_mundo': 10.0} E -1.4 cpu 88
 c4_t3000 carro 102 {'carro': 295.81} E 0.6 cpu 27
+c4_t3000 breakout 102 {'breakout': 2.07} E -457.5 cpu 129
+default pong 103 {'pong_sesion': 1.045, 'pong_vida': 1.0, 'pong_mundo': 14.0} E 0.6 cpu 86
+default carro 103 {'carro': 463.17} E 0.7 cpu 22
+default breakout 103 {'breakout': 3.36} E -223.3 cpu 128
+c2_t3000 pong 103 {'pong_sesion': 0.755, 'pong_vida': 0.964, 'pong_mundo': 13.0} E 0.7 cpu 90
+c2_t3000 carro 103 {'carro': 384.78} E 0.7 cpu 24
+c2_t3000 breakout 103 {'breakout': 2.75} E -336.7 cpu 130
+c2_t10000 pong 103 {'pong_sesion': 1.163, 'pong_vida': 0.955, 'pong_mundo': 14.0} E 0.6 cpu 76
+c2_t10000 carro 103 {'carro': 430.16} E 0.7 cpu 23
+c2_t10000 breakout 103 {'breakout': 2.79} E -284.1 cpu 123
+/home/claude/wt/energia/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+c4_t1000 pong 103 {'pong_sesion': 1.378, 'pong_vida': 0.826, 'pong_mundo': 8.0} E 0.6 cpu 106
+c4_t1000 carro 103 {'carro': 300.64} E 0.6 cpu 28
+c4_t1000 breakout 103 {'breakout': 1.48} E -710.0 cpu 131
+c4_t3000 pong 103 {'pong_sesion': 0.755, 'pong_vida': 0.943, 'pong_mundo': 10.0} E 0.4 cpu 92
+c4_t3000 carro 103 {'carro': 355.89} E 0.7 cpu 24
+c4_t3000 breakout 103 {'breakout': 1.65} E -533.9 cpu 120
+default pong 104 {'pong_sesion': 1.528, 'pong_vida': 1.0, 'pong_mundo': 16.0} E -1.3 cpu 77
+default carro 104 {'carro': 445.0} E 0.7 cpu 27
+default breakout 104 {'breakout': 3.31} E -106.0 cpu 128
+c2_t3000 pong 104 {'pong_sesion': 0.882, 'pong_vida': 0.945, 'pong_mundo': 11.0} E 0.7 cpu 86
+c2_t3000 carro 104 {'carro': 402.22} E 0.7 cpu 22
+c2_t3000 breakout 104 {'breakout': 2.84} E -248.3 cpu 130
+c2_t10000 pong 104 {'pong_sesion': 1.528, 'pong_vida': 1.0, 'pong_mundo': 11.0} E 0.7 cpu 74
+c2_t10000 carro 104 {'carro': 419.1} E 0.7 cpu 28
+c2_t10000 breakout 104 {'breakout': 2.59} E -195.4 cpu 102
+c4_t1000 pong 104 {'pong_sesion': 1.14, 'pong_vida': 0.7, 'pong_mundo': 8.0} E 0.7 cpu 80
+c4_t1000 carro 104 {'carro': 320.91} E -0.3 cpu 36
+c4_t1000 breakout 104 {'breakout': 1.71} E -630.8 cpu 130
+c4_t3000 pong 104 {'pong_sesion': 0.882, 'pong_vida': 0.984, 'pong_mundo': 9.0} E 0.7 cpu 86
+c4_t3000 carro 104 {'carro': 373.49} E 0.7 cpu 31
+c4_t3000 breakout 104 {'breakout': 2.05} E -382.8 cpu 129
+default pong 105 {'pong_sesion': 0.54, 'pong_vida': 0.939, 'pong_mundo': 12.0} E 0.0 cpu 90
+default carro 105 {'carro': 382.14} E 0.7 cpu 32
+default breakout 105 {'breakout': 2.68} E -332.6 cpu 113
+c2_t3000 pong 105 {'pong_sesion': 0.524, 'pong_vida': 0.892, 'pong_mundo': 13.0} E 0.7 cpu 88
+c2_t3000 carro 105 {'carro': 322.28} E 0.7 cpu 38
+c2_t3000 breakout 105 {'breakout': 2.42} E -312.0 cpu 124
