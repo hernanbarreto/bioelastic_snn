@@ -1,0 +1,33 @@
+{
+ "fecha": "2026-12-25",
+ "experimento": "Consolidación en la sinapsis: cadena de variables lentas acopladas a cada peso (Benna y Fusi 2016; Kaplanis et al. 2018), primero en el actor y el crítico (A1) y después en toda la red (A2)",
+ "estado": "preinscripto antes de correr la calibración y la medición; las vidas de medición de la pieza no se corrieron",
+ "codigo": "bioelastic/dendritas/consolidacion.py, CerebroTasas(consolidacion=...), experiments/exp_consolidacion.py, experiments/examen.py",
+ "diagnostico_previo": "experiments/diag_consolidacion.py, semillas piloto 100 a 109, cuatro mundos (leído con 8 y 9 semillas al preinscribir). La función de estructura de los pesos del actor crece en proporción al tiempo entre 500 y 8 000 pasos, como un camino al azar, sin meseta: el ruido es lento. En Pong de nivel fijo, los pesos promediados en 30 000 pasos erran 10 veces contra 62 de la red viva; promediados en 3 000, 43. En el Pong que evoluciona, el promedio de 30 000 juega 0.084 peor (IC [-0.142, -0.026]) y el de 3 000, igual. En Breakout y CartPole ninguna rama se separa de la viva",
+ "hipotesis": "Una variable lenta acoplada a cada peso atenúa el camino al azar del actor-crítico que ya sabe y deja pasar lo que se repite. Predicción que puede fallar: sube la tasa final en Pong sin bajar el nivel en el mundo que evoluciona, y le gana a la misma plasticidad más lenta con el mismo cambio total. Riesgo declarado: por el diagnóstico, el mismo filtro que sirve con dificultad fija puede atrasar a la red cuando el mundo cambia",
+ "calibracion": {
+  "semillas": [100, 101, 102, 103, 104, 105],
+  "grilla": ["c2_t3000", "c2_t10000", "c4_t1000", "c4_t3000"],
+  "nota": "c<N>_t<tau>: N variables por sinapsis, razón 2, tau pasos para el primer flujo. La vuelta de la variable lenta se habilita a los 2 tau pasos: con tau 30 000 no actuaría en una vida de 50 000",
+  "mundos": "Pong (vida y mundo que evoluciona), Breakout y CartPole, con las vidas del examen",
+  "regla": "puntaje = media, sobre pong_vida, pong_mundo, breakout y carro, de la diferencia pareada media con el default dividida por el desvío entre semillas del default. Gana el mayor; con diferencia menor que 0.05, el de menos spikes por paso. Sin extensión de la grilla",
+  "compuerta": "si ningún puntaje es mayor que 0, la forma no se mide: se cierra con el diagnóstico y se pasa a otra forma"
+ },
+ "medicion_A1": {
+  "juegos": "examen único (5.9) con las semillas 7000 a 7019 en Pong, Breakout y CartPole, y 7000 a 7004 en MountainCar. Los bancos externos no tienen actor ni crítico: no aplican",
+  "regla": "la simétrica de 5.2, pareada: mejora si el IC 95 % de la diferencia excluye 0 a favor y el McNemar no es significativo en contra; empeora al revés",
+  "no_empeora": "ninguna medida de Pong, Breakout y CartPole empeora",
+  "control_tasa": "r<f>: el default con la plasticidad del actor y del crítico multiplicada por f, con f fijado en las piloto 100 a 102 (Pong y CartPole) para que el cambio total del actor y del crítico, la suma de |W(t + 1000) - W(t)|, sea el de la cadena. Mismas 20 semillas, en los juegos donde la cadena mejore. La cadena tiene que ganarle, con el IC 95 % de la diferencia pareada por encima de 0, al menos en uno de los mundos que cuentan para su entrada",
+  "control_capacidad": "el default con el menor ancho de ocultas cuya cantidad de parámetros iguala las variables de la cadena. Mismas semillas y juegos que el control de tasa, con la misma exigencia",
+  "W4": "semillas 4672 a 4771, 100 vidas por condición, contra vm. Vida: IC de la diferencia con 0.9 vm mayor que 0 y McNemar no significativo en contra. Anticipación: IC de la diferencia mayor que -0.03",
+  "orden_y_compuertas": "primero los juegos. Los controles y W4 se corren solo si la cadena mejora al menos un juego y no empeora ninguno: sin eso no puede entrar",
+  "decision": "entra al default si mejora dos mundos o más (Pong, Breakout, MountainCar, CartPole, W4), no empeora ninguno, cumple W4 y le gana a los dos controles. Si no, queda fuera del default como candidata con tests, con la causa aislada y la forma siguiente"
+ },
+ "medicion_A2": {
+  "cuando": "después de A1, con cualquier resultado de A1: es otra pregunta, si las ocultas y la salida guardan lo aprendido",
+  "mecanismo": "la misma cadena, con los mismos N y tau elegidos para A1, en todos los pesos plásticos. Sin calibración propia. Si A1 no pasó la compuerta de la calibración, la grilla se corre para toda la red con la misma regla y la misma compuerta",
+  "bancos": "los tres bancos de una pasada cuentan juntos como un solo mundo (regla 8 de 2.5): smnist_mir con 5 semillas y los permutados con 2, las del examen, con una muestra como un paso de tiempo",
+  "juegos_y_W4": "igual que A1"
+ },
+ "semillas": {"piloto": "100 a 109", "examen": "7000 a 7019", "W4": "4672 a 4771 para A1 y 4772 a 4871 para A2; verificado que el README, los criterios y las otras ramas no las usan"}
+}
