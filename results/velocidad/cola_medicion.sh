@@ -1,5 +1,5 @@
 #!/bin/bash
-# cola de la medición preinscrita (README 6.24), un proceso, con caché por semilla: se relanza sin repetir
+# cola de la medición preinscrita (README 6.25), un proceso, con caché por semilla: se relanza sin repetir
 cd /home/claude/wt/velocidad
 export OMP_NUM_THREADS=1
 N="nice -n 10 python3"

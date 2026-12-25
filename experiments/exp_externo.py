@@ -283,7 +283,7 @@ class RedTasas:
             capas = range(L if regla == "res" else 1, L + 1)
             self.vm = VelocidadPorModo(sizes, capas, modos_eps, seed, dtype=f32)
 
-        # repaso despierto (README 6.24, H1): la red pide repasar cuando el error de anticipación de una
+        # repaso despierto (README 6.25, H1): la red pide repasar cuando el error de anticipación de una
         # muestra supera kappa veces su media lenta (tau 1 000 muestras), con un período refractario de `largo`
         # muestras; el flujo de datos (correr) guarda las últimas `largo` muestras y se las re-presenta
         self.rd = None
@@ -373,7 +373,7 @@ class RedTasas:
 
     def quiere_repasar(self) -> int:
         """Muestras recientes que pide repasar (0 si ninguna): el lote la sorprendió y no está en el
-        período refractario (README 6.24)."""
+        período refractario (README 6.25)."""
         rd = self.rd
         if rd is None or self._refractario > 0 or self._z_err < rd["kappa"]:
             return 0
@@ -649,7 +649,7 @@ def construir(aprendiz: str, sizes, hp: dict, seed: int, xi: float = 0.1):
         return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds")
     if a == "h3c_lo_vm":         # velocidad por modo local con salida en log-odds (criterios_modos.json)
         return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds", modos_eps=hp["eps"])
-    if a == "h3c_lo_vm_rd":      # el default con el repaso despierto (README 6.24, H1)
+    if a == "h3c_lo_vm_rd":      # el default con el repaso despierto (README 6.25, H1)
         return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds", modos_eps=hp["eps"],
                         repaso={"kappa": hp["kappa"], "largo": int(hp["largo"])})
     if a == "h3c_lo_vm_sn":      # el default con sueño por necesidad (criterios_etapa5_sn.json)
@@ -749,7 +749,7 @@ def correr(banco: str, aprendiz: str, hp: dict, semilla: int, fase: str = "med",
                 "cpu_s": time.process_time() - t0}
     acc = np.full((K, K), np.nan)
     lca = np.full((K, 11), np.nan) if spec["lca"] else None
-    # repaso despierto (README 6.24): el flujo guarda las últimas muestras y se las re-presenta a la red
+    # repaso despierto (README 6.25): el flujo guarda las últimas muestras y se las re-presenta a la red
     # cuando la red lo pide; el acierto en línea se mide antes de aprender de cada lote, como siempre
     rd = getattr(net, "rd", None)
     memX, memy = [], []

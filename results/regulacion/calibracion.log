@@ -1,0 +1,35 @@
+piloto default s100 auc 0.9361 final 0.9914 cpu 116s
+Terminated
+piloto default s101 auc 0.9001 final 0.9484 cpu 83s
+piloto default s102 auc 0.9400 final 0.9854 cpu 79s
+piloto default s103 auc 0.9592 final 0.9821 cpu 83s
+/home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+piloto rgb_1000 s100 auc 0.8907 final 0.9436 cpu 99s
+piloto rgb_1000 s101 auc 0.9051 final 0.9219 cpu 102s
+piloto rgb_1000 s102 auc 0.9244 final 1.0000 cpu 102s
+piloto rgb_1000 s103 auc 0.9344 final 0.9602 cpu 83s
+piloto rgb_3000 s100 auc 0.9008 final 0.9938 cpu 79s
+piloto rgb_3000 s101 auc 0.9430 final 0.9789 cpu 65s
+piloto rgb_3000 s102 auc 0.9575 final 0.9936 cpu 59s
+piloto rgb_3000 s103 auc 0.9231 final 0.9636 cpu 81s
+piloto rgb_10000 s100 auc 0.9190 final 0.9909 cpu 80s
+piloto rgb_10000 s101 auc 0.9270 final 0.9970 cpu 99s
+piloto rgb_10000 s102 auc 0.9567 final 0.9941 cpu 67s
+piloto rgb_10000 s103 auc 0.9570 final 0.9913 cpu 68s
+piloto rga_u9_n300 s100 auc 0.9230 final 0.9758 cpu 79s
+piloto rga_u9_n300 s101 auc 0.8886 final 0.9169 cpu 92s
+piloto rga_u9_n300 s102 auc 0.9322 final 0.9701 cpu 91s
+piloto rga_u9_n300 s103 auc 0.9449 final 0.9626 cpu 81s
+piloto rga_u9_n1000 s100 auc 0.9253 final 0.9939 cpu 88s
+piloto rga_u9_n1000 s101 auc 0.8999 final 0.9205 cpu 92s
+piloto rga_u9_n1000 s102 auc 0.9333 final 0.9739 cpu 88s
+piloto rga_u9_n1000 s103 auc 0.9406 final 0.9640 cpu 82s
+piloto rga_u9_n3000 s100 auc 0.9272 final 0.9904 cpu 77s
+piloto rga_u9_n3000 s101 auc 0.9057 final 0.9853 cpu 71s
+piloto rga_u9_n3000 s102 auc 0.9304 final 0.9789 cpu 97s
+piloto rga_u9_n3000 s103 auc 0.9400 final 0.9966 cpu 74s
+piloto rgb_30000 s100 auc 0.9517 final 1.0000 cpu 71s
+piloto rgb_30000 s101 auc 0.8875 final 0.9583 cpu 94s
+piloto rgb_30000 s102 auc 0.9534 final 0.9911 cpu 78s
+piloto rgb_30000 s103 auc 0.9503 final 1.0000 cpu 89s

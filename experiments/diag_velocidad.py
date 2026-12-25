@@ -1,4 +1,4 @@
-"""Diagnóstico descriptivo de por qué el repaso despierto (H1, README 6.24) no cumple. Semillas piloto.
+"""Diagnóstico descriptivo de por qué el repaso despierto (H1, README 6.25) no cumple. Semillas piloto.
 
 Ablación por partes con el gasto igualado: el barrido corre entero, y después se devuelven a su valor
 los pesos de las partes excluidas. Así cambia solo lo que se aprende, no lo que se cobra.

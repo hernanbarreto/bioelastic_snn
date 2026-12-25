@@ -1,4 +1,4 @@
-"""Diagnóstico pedido por la batería (README 6.24, descriptivo, semillas piloto): en MountainCar con el
+"""Diagnóstico pedido por la batería (README 6.25, descriptivo, semillas piloto): en MountainCar con el
 premio escaso, ¿la velocidad por modo reduce la exploración? El default (velocidad por modo 0.3, tasa 0.3)
 contra la misma red sin modos y con la misma tasa 0.3, y con modos y la tasa 0.1 de las versiones pasadas.
 Vidas de 100 000 pasos en el mundo de la batería (bioelastic/mundo/montana.py), semillas piloto 100 a 109.

@@ -1,5 +1,5 @@
 #!/bin/bash
-# pilotos después de la calibración (README 6.24): el elegido con el cobro de los spikes laterales
+# pilotos después de la calibración (README 6.25): el elegido con el cobro de los spikes laterales
 # (enmienda 4), el chequeo en W4 y el ancho del control grande. Con caché: se relanza sin repetir
 cd /home/claude/wt/velocidad
 export OMP_NUM_THREADS=1

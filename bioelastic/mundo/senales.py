@@ -290,19 +290,41 @@ class Novedad:
 
 
 class Emocion:
-    def __init__(self, g):
+    """Valencia v (media móvil de tanh(r), tau_valencia) y activación a (de la excitación,
+    tau_activacion). Fijan la temperatura de la política, la ganancia de la plasticidad y los umbrales.
+
+    Temperatura (README 6.23): con tendencia = 0, la del default, T = T0 exp(5 k_v max(-v, 0) - k_a a):
+    sube con el nivel de la valencia negativa, y una deuda de energía la sube aunque la política
+    funcione. Con tendencia = tau_u > 0, la temperatura por la tendencia de la utilidad (ganancia
+    adaptativa del locus coeruleus, Aston-Jones y Cohen 2005; McClure, Gilzenrat y Cohen 2005;
+    Schweighofer y Doya 2003): una segunda media de tanh(r), lenta (tau_u), da la utilidad esperada
+    v_l, y T = T0 exp(5 k_v max(v_l - v, 0) - k_a a). La exploración sube cuando la utilidad cae en el
+    tiempo (v < v_l), no por su nivel. La valencia sigue igual (llega al actor en W4) y la deuda sigue
+    pesando en el impulso y en la recompensa."""
+
+    def __init__(self, g, tendencia: float = 0.0):
         self.g = g
         self.v = 0.0
         self.a = 0.0
+        self.tendencia = float(tendencia)
+        self.v_lento = 0.0
 
     def paso(self, r_total: float, excitacion: float):
         g = self.g
-        self.v += (np.tanh(r_total) - self.v) / g.tau_valencia
+        u = np.tanh(r_total)
+        self.v += (u - self.v) / g.tau_valencia
         self.a += (min(excitacion, 5.0) - self.a) / g.tau_activacion
+        if self.tendencia > 0:
+            self.v_lento += (u - self.v_lento) / self.tendencia
+
+    def caida(self) -> float:
+        """Lo que la temperatura lee de la valencia: su nivel negativo (default) o su caída respecto de
+        la utilidad esperada (con tendencia)."""
+        return max(self.v_lento - self.v, 0.0) if self.tendencia > 0 else max(-self.v, 0.0)
 
     def temperatura(self) -> float:
         g = self.g
-        t = g.temperatura * np.exp(g.k_temp_valencia * max(-self.v, 0.0) * 5.0 - g.k_temp_activacion * self.a)
+        t = g.temperatura * np.exp(g.k_temp_valencia * self.caida() * 5.0 - g.k_temp_activacion * self.a)
         return float(np.clip(t, 0.05, 3.0))
 
     def ganancia(self) -> float:

@@ -41,11 +41,13 @@ class AgenteCerebro:
         self.it = interfaz
         self.rng = np.random.default_rng(semilla)
         n = interfaz.N_SENTIDOS
+        kw = dict(VERSIONES[version])
+        tendencia = kw.pop("tendencia", 0.0)          # temperatura por la tendencia (README 6.23)
         self.red = CerebroTasas(n + 2, interfaz.N_ACTOS, g, self.rng, semilla=semilla,
-                                sentidos=np.arange(n), **dict(VERSIONES[version]))
+                                sentidos=np.arange(n), **kw)
         self.homeo = Homeostasis(g)
-        self.emo = Emocion(g)
-        # repaso despierto (README 6.24): la memoria reciente la guarda el mundo, no el cerebro
+        self.emo = Emocion(g, tendencia=tendencia)
+        # repaso despierto (README 6.25): la memoria reciente la guarda el mundo, no el cerebro
         self.memoria = MemoriaReciente.para(self.red)
         self.accion = -1
         self.V_prev = None

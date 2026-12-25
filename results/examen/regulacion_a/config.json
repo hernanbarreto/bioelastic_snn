@@ -1,0 +1,10 @@
+{
+ "nombre": "regulacion_a",
+ "cerebro": {
+  "compuerta_accion": {
+   "umbral": 9,
+   "n0": 1000
+  }
+ },
+ "huella": "78141d1f2abb"
+}

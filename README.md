@@ -134,9 +134,11 @@ Fragmentos cortos en GIF; cada uno enlaza al video completo. Las galerías compl
 | Sueño por necesidad | Prueba formal: gana en los tres bancos, falla la no inferioridad en W4 | Candidato | 6.23 |
 | Proyección ortogonal hebbiana | Prueba formal en los bancos | Candidato | 6.8, 6.16 |
 | Capa rala fija | Prueba formal: no entra | Candidato | 6.20 |
+| Compuerta de la acción | Prueba formal: sin efecto | Candidato | 6.24 |
+| Temperatura por la tendencia de la utilidad | Prueba formal: inducida | Candidato | 6.24 |
 | Trazas de Laplace, ramas dendríticas, unión por fases | Prueba de concepto | Exploratorio | 8.5 |
 | Multiplexación por fase | Hipótesis: necesita sustrato en spikes | Objetivo | 8.5 |
-| Repaso despierto, tercer factor en las ocultas, regulación del actor, curiosidad, memoria temporal, hipocampo de episodios | Pruebas preinscritas en curso | En prueba | Lo que sigue |
+| Repaso despierto, tercer factor en las ocultas, curiosidad, memoria temporal, hipocampo de episodios | Pruebas preinscritas en curso | En prueba | Lo que sigue |
 | Herencia entre generaciones | Diseño | Posterior | Lo que sigue |
 
 ### Estado del plan
@@ -200,10 +202,13 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    la proyección y el sueño incluidos: en W4 el default no olvida
    ([6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba)) y W5 no se pudo
    validar ([6.11](#611-memoria-de-largo-plazo-w5-etapa-5-quinta-prueba)).
-6. **Lo que dejó la maestría de Pong** ([6.19.1](#6191-prueba-de-maestría)). Sujetar a la necesidad
-   también la plasticidad del actor-crítico, que hoy aprende en cada paso y perturba una política ya
-   perfecta. Cortar la espiral de deuda, temperatura y errores. Anticipar con más de un cuadro, la
-   capacidad que falta para pasar del nivel 26 cuando la información alcanza.
+6. **Lo que dejó la maestría de Pong** ([6.19.1](#6191-prueba-de-maestría)). La primera forma de
+   frenar el actor-crítico que ya sabe y de cortar la espiral de deuda no entró
+   ([6.24](#624-regulación-compuerta-de-la-acción-y-temperatura-por-la-tendencia)).
+   Formas siguientes, sin medir: un actor de dos vías, en el que una lenta consolida el promedio de la
+   rápida, y un modo de bajo consumo, en el que la deuda baja la actividad de las ocultas y no toca la
+   política. Queda además anticipar con más de un cuadro, la capacidad que falta para pasar del nivel
+   26 cuando la información alcanza.
 7. **Etapa 5, siguiente pieza.** La proyección ortogonal hebbiana cerró su ciclo de pruebas en el
    mundo y queda como candidata de bancos ([6.11](#611-memoria-de-largo-plazo-w5-etapa-5-quinta-prueba)). W4 sigue como mundo de evaluación
    ([6.10](#610-un-mundo-en-el-que-la-inteligencia-paga-w4-etapa-5-cuarta-prueba)). El sueño con repaso generativo gana en los tres bancos
@@ -1317,6 +1322,8 @@ por qué regla. Las filas van de la más reciente a la más antigua. La fecha es
 
 | Fecha | Decisión | Evidencia | Regla |
 |---|---|---|---|
+| 2026-12-24 | Regulación: la compuerta de la acción y la temperatura por la tendencia no pasan al default y quedan como candidatas con tests (`CerebroTasas(compuerta_accion=...)`, `Emocion(tendencia=...)`). La función sigue abierta, con otra forma propuesta para cada una | En la batería, A empata en los cinco mundos y B mejora solo MountainCar, y solo en energía; las dos cumplen la regla 8 en W4 ([6.24](#624-regulación-compuerta-de-la-acción-y-temperatura-por-la-tendencia)) | Dos mundos o más (5.9 y regla 8 de 2.5); regla 6 |
+| 2026-12-22 | Regulación: la decisión aplica la lógica del examen único a una batería propia con más semillas, y el examen de 5 semillas se informa. Los bancos externos no se miden: no tienen actor-crítico ni temperatura | Con 5 semillas, «sin efecto» es «no detectado» ([8.2](#82-limitaciones)). Las adendas se registraron antes de ver mediciones de las piezas ([6.24](#624-regulación-compuerta-de-la-acción-y-temperatura-por-la-tendencia)) | Preinscripción (5.4) |
 | 2026-12-22 | Batería de juegos: diagnósticos de la revisión externa (Breakout, el seguidor contra el interceptor; CartPole, si el RL colapsa), descriptivos y en semillas piloto, sin cambiar la medición | El interceptor no ve los ladrillos y pierde 125 pelotas por cada 10 000 pasos aun sin acciones pegajosas; el seguidor no pierde ninguna sin ellas. En CartPole el AC(λ) sigue subiendo a los 50 000 pasos y el DQN es inestable en 5 de 10 vidas, sin colapso ([6.21](#621-batería-de-juegos-breakout-mountaincar-y-cartpole)) | Separar evidencia de interpretación (regla 3 de 2.5) |
 | 2026-12-22 | Examen único (`experiments/examen.py`, [5.9](#59-examen-único)): toda corrección futura se juzga en la batería completa contra el default vigente, con semillas registradas, y la que mejora un solo mundo se considera inducida y no entra | Una corrección que mejora un juego puede estar hecha a medida de ese juego. La batería mostró mundos que tiran en sentidos opuestos: en Breakout el default gana a sus versiones pasadas en energía; en MountainCar pierde contra ellas en aprendizaje ([6.21](#621-batería-de-juegos-breakout-mountaincar-y-cartpole)) | Red única (2.3); regla 8 de 2.5 |
 | 2026-12-22 | Pong, prueba de maestría: el ideal es una racha de 1 000 llegadas seguidas sin errar en el juego fijo y el nivel 30 en el mundo que evoluciona, en vidas de hasta 2 millones de pasos, con semillas nuevas: 500 a 509 con la entrada de DishBrain y 510 a 514 con una variante diagnóstica de 32 sitios relativos y la altura de la paleta en 32 sitios | Antes de correr se midió qué alcanza con la información de la red, con controles que ven lo mismo: con 8 sitios, el seguidor codificado no erra en el nivel 0 y los controles codificados no pasan del nivel 11; con 32 + 32 sitios, un interceptor de dos cuadros llega al 27 a 30. La variante va aparte de la comparación con DishBrain, que conserva sus 8 sitios | El ideal tiene que poder alcanzarse con la entrada que recibe la red; preinscripción antes de medir ([6.19.1](#6191-prueba-de-maestría)) |
@@ -5748,6 +5755,250 @@ con tests: `CerebroTasas(sueno={"theta_on": ...})`, `RedTasas(sueno={"theta_on":
 - Un control de realidad que falle cerrado: sin fidelidad medida, no se duerme.
 - Que el hambre suprima el sueño: en W4, dormir es no comer.
 
+### 6.24 Regulación: compuerta de la acción y temperatura por la tendencia
+
+La maestría de Pong ([6.19.1](#6191-prueba-de-maestría)) dejó dos fallas generales. **A:** el
+actor-crítico aprende en cada paso aunque ya sepa; la copia congelada de la red no erraba y la viva sí.
+**B:** en deuda de energía, la valencia negativa sube la temperatura de la política aunque la política
+funcione, y aparecen más errores y más deuda. Se corrigen de forma general, sin decirle a la red qué
+mirar ni qué hacer en un juego: las mismas dos piezas, con los mismos parámetros, en todos los mundos.
+**Ninguna de las dos entró al default:** A no tuvo efecto y B resultó inducida.
+Criterios en `experiments/regulacion_criterios.json` y `results/mundo/criterios_necesidad_rg.json`,
+preinscritos antes de calibrar y de medir (68be5c1, con adendas registradas antes de ver mediciones de
+las piezas); banco en `experiments/exp_regulacion.py`; W4 en `experiments/exp_necesidad.py`
+(`NECESIDAD=rg`); resultados en `results/regulacion/`; tests en `tests/test_regulacion.py`.
+Metadato: preinscripción, 2026-12-22; medición, 2026-12-24.
+
+**Lo que se leyó antes de diseñar** (regla 7 de [2.5](#25-plan-de-investigación-por-etapas): lo que
+funcionó y dónde chocaron otros).
+
+- **Para A, la tasa de aprendizaje.** La tasa óptima sigue a la volatilidad del mundo: las personas la
+  suben cuando el mundo cambia y la bajan cuando es estable, y la corteza cingulada anterior la refleja
+  ([Behrens et al. 2007](https://doi.org/10.1038/nn1954)). El filtro de Kalman da la misma regla: la
+  ganancia es la incertidumbre sobre la asociación dividida por la incertidumbre total, baja en un mundo
+  estable y sube con cada cambio ([Dayan, Kakade y Montague 2000](https://doi.org/10.1038/81504);
+  [Gershman 2015](https://doi.org/10.1371/journal.pcbi.1004567), con TD). Una versión barata, el
+  delta-rule bayesiano reducido, usa dos números: la probabilidad de un cambio, alta tras un error
+  inesperado, y la incertidumbre relativa, que decae con el tiempo desde el último cambio
+  ([Nassar et al. 2010](https://doi.org/10.1523/JNEUROSCI.0822-10.2010)). La incertidumbre esperada
+  y la inesperada tienen moduladores propuestos, la acetilcolina y la noradrenalina
+  ([Yu y Dayan 2005](https://doi.org/10.1016/j.neuron.2005.04.026)), y la acetilcolina fija la tasa de
+  aprendizaje en el esquema de [Doya 2002](https://doi.org/10.1016/S0893-6080(02)00044-8). En la
+  sinapsis, la tasa puede salir de su propia incertidumbre
+  ([Aitchison et al. 2021](https://doi.org/10.1038/s41593-021-00809-5)), y la metaplasticidad es la
+  plasticidad de la plasticidad ([Abraham y Bear 1996](https://doi.org/10.1016/S0166-2236(96)80018-X)).
+  En la conducta, el control pasa del sistema dirigido al hábito del estriado dorsolateral cuando el
+  hábito es el más confiable ([Daw, Niv y Dayan 2005](https://doi.org/10.1038/nn1560)), y la habilidad
+  se consolida al automatizarse ([Yin et al. 2009](https://doi.org/10.1038/nn.2261)). El antecedente
+  propio es g3, que ya sujeta a la necesidad la plasticidad de la corteza
+  ([6.2.8](#628-necesidad-5-compuerta-g3-la-necesidad-de-información-manda)).
+  **Dónde chocaron.** La volatilidad y el ruido suben los dos el error y piden tasas opuestas: un
+  aprendiz que los confunde lee el ruido como un cambio ([Piray y Daw 2021](https://doi.org/10.1038/s41467-021-26731-9)).
+  Las tasas por meta-descenso, IDBD y su versión para TD, dependen de una meta-tasa y divergen sin cotas
+  ([Kearney et al. 2019](https://arxiv.org/abs/1903.03252)). El hábito no se entera de que el resultado
+  perdió valor, y el estrés lo favorece ([Schwabe y Wolf 2009](https://doi.org/10.1523/JNEUROSCI.0979-09.2009)).
+  Una tasa que solo baja pierde la plasticidad ([Dohare et al. 2024](https://doi.org/10.1038/s41586-024-07711-7)).
+  Por eso la tasa de A se reabre con la sorpresa y con la necesidad, y no baja por meta-descenso.
+- **Para B, la temperatura.** En la teoría de ganancia adaptativa, el locus coeruleus pasa al modo
+  tónico, que desengancha de la tarea y explora, cuando la utilidad de la tarea decae; la corteza
+  orbitofrontal y la cingulada evalúan esa utilidad en escalas corta y larga
+  ([Aston-Jones y Cohen 2005](https://doi.org/10.1146/annurev.neuro.28.061604.135709)). El modelo de
+  [McClure, Gilzenrat y Cohen 2005](https://proceedings.neurips.cc/paper/2005/hash/bc4e356fee1972242c8f7eabf4dff517-Abstract.html)
+  fija el modo con la tasa de premio y el conflicto en dos escalas, y la temperatura de la política sale
+  de la diferencia entre la media corta y la larga del premio en
+  [Ishii, Yoshida y Yoshimoto 2002](https://doi.org/10.1016/S0893-6080(02)00056-4) y en
+  [Schweighofer y Doya 2003](https://doi.org/10.1016/S0893-6080(02)00228-9). La relación entre
+  activación y rendimiento es una U invertida (Yerkes y Dodson 1908). Las personas usan dos
+  exploraciones, la dirigida por la información y la al azar ([Wilson et al. 2014](https://doi.org/10.1037/a0038199)),
+  y la al azar escala con la incertidumbre total ([Gershman 2018](https://doi.org/10.1016/j.cognition.2017.12.014)).
+  **Dónde chocaron.** La atomoxetina, que sube la noradrenalina tónica, bajó la exploración al azar en
+  lugar de subirla ([Warren et al. 2017](https://doi.org/10.1371/journal.pone.0176034)). El modelo de
+  McClure et al. explora sin dirección y solo cubre el rango de premios de su tarea. La regla del
+  presupuesto de energía, más riesgo con déficit, es la defensa teórica de lo que hace el default, y solo
+  algunos estudios encuentran ese efecto ([Kacelnik y Bateson 1996](https://doi.org/10.1093/icb/36.4.402)).
+  Por eso B cambia solo lo que la temperatura lee y no agrega exploración dirigida, que es otra línea
+  (Lo que sigue).
+
+**Diagnóstico previo** (descriptivo, semillas piloto 100 a 103, `experiments/diag_regulacion.py`).
+Desde el paso 100 000 de una vida del default, la misma red sigue 30 000 pasos en cuatro copias con el
+mismo mundo. Errores en esos 30 000 pasos:
+
+| Semilla | Todo vivo | Actor-crítico congelado | Corteza congelada | Todo congelado |
+|---|---|---|---|---|
+| 100 | 10 | 3 | 14 | 8 |
+| 101 | 18 | 14 | 23 | 15 |
+| 102 | 0 | 0 | 4 | 0 |
+| 103 | 7 | 1 | 4 | 1 |
+| Total | 35 | 18 | 45 | 24 |
+
+En estas cuatro semillas, congelar el actor-crítico nunca empeoró y redujo los errores a la mitad
+(con ocho, más abajo, el cuadro cambia); congelar la corteza empeoró en
+tres de cuatro semillas. En la semilla 100, con la deuda cerca de −15 y ningún error en la ventana, la
+temperatura quedó en 0.68 a 0.71, contra 0.50 con la reserva llena. La razón es aritmética. Con la
+energía en −10, un golpe da unos 8.7 de recompensa y cada uno de los 84 pasos restantes resta unos 0.07;
+tanh comprime el golpe a 1, y la valencia queda negativa aunque la energía suba.
+
+**Las dos piezas.**
+
+- **A, compuerta de la acción** (`CerebroTasas(compuerta_accion={umbral, n0})`). La plasticidad del
+  actor y del crítico se multiplica por una ganancia G en [0, 1], sujeta a la necesidad como la de la
+  corteza. La necesidad de información sale del error de TD δ: es una sorpresa si δ² > umbral · v, con
+  v la media lenta de δ² (τ 1 000 pasos), la incertidumbre esperada. Con n los pasos desde la última
+  sorpresa, la incertidumbre relativa n0 / (n0 + n) decae como la ganancia de Kalman en un mundo
+  estable. La necesidad de energía es la de g3. G = máx(las dos), y G = 1 en el período crítico. Es
+  local: usa solo el error de TD, la energía y el balance propios, sin aviso de tarea. El default es
+  G = 1 en cada paso.
+- **B, temperatura por la tendencia** (`Emocion(tendencia=τu)`). Una segunda media de tanh(r), lenta
+  (τu pasos), da la utilidad esperada v_l, y la temperatura pasa de T0 exp(5 k_v máx(−v, 0) − k_a a)
+  a T0 exp(5 k_v máx(v_l − v, 0) − k_a a). La exploración sube cuando la utilidad cae en el tiempo y no
+  por el nivel de la valencia. Con τu infinito, v_l queda en 0 y es el default. La valencia, la
+  ganancia y los umbrales no cambian; la deuda sigue en el impulso, en la recompensa y, en W4, en la
+  entrada del actor.
+
+**Protocolo** (preinscrito, con adendas registradas antes de ver mediciones de las piezas).
+
+- **Calibración**, semillas piloto 100 a 103, vidas de Pong de 150 000 pasos con dificultad fija. Regla:
+  mayor AUC, la media de la tasa de golpe por ventana de 2 500 pasos, y con empate dentro de 0.003,
+  menos spikes. A: umbral 9, n0 300, 1 000 y 3 000. B: τu 1 000, 3 000 y 10 000, y por la regla del
+  borde, 30 000. Chequeo en W4 con las semillas piloto 100 a 119: vida no menor que 0.9 veces la del
+  default y anticipación no menor que la del default menos 0.03.
+- **Medición**, semillas nuevas y registradas, el default corrido de nuevo en las mismas:
+  - Pong, semillas 2000 a 2049: la sesión comparable con DishBrain y la vida de 50 000 pasos; en las
+    2000 a 2024, el mundo que evoluciona hasta el paso 150 000.
+  - Maestría corta, semillas 2100 a 2109: juego fijo hasta la racha ideal de 6.19.1 o hasta 400 000
+    pasos.
+  - Breakout, MountainCar y CartPole con la vida, la métrica y el umbral de la batería: semillas 2000
+    a 2023, 2000 a 2015 y 2000 a 2009.
+  - W4 con la regla 8 y la causa de la pérdida de vida: semillas 3330 a 3429.
+- **Regla.** La simétrica pareada de 5.2 con la regla de prioridad en cada prueba. La decisión aplica
+  la lógica del examen único a esta batería: un mundo mejora si alguna prueba gana y ninguna pierde, y
+  empeora si alguna pierde. Pong reúne la sesión, la vida, el mundo que evoluciona y la maestría; W4,
+  la vida y la anticipación. Una pieza entra si mejora dos o más mundos y no empeora ninguno.
+- **Examen único** ([5.9](#59-examen-único)), presupuesto corto de 5 semillas, informado. Con 5
+  semillas, «sin efecto» es «no detectado» ([8.2](#82-limitaciones)); la decisión sale de la batería.
+- **Control de capacidad** (Lo que sigue 14). Las piezas no agregan unidades, sinapsis ni spikes. A
+  agrega tres números de estado y dos parámetros; B, uno y uno. El default con el mismo gasto y los
+  mismos parámetros es el default mismo.
+- **Desvío, registrado antes de ver resultados de las piezas.** Siete procesos compartían los dos
+  núcleos: una vida piloto de 116 s de CPU tardó 10 minutos. La calibración pasó de 6 semillas con
+  200 000 pasos a 4 con 150 000, y el umbral de A quedó fijo en 9. En la prueba de humo, las sorpresas
+  por paso con umbral 9 y 25 coincidían. Las semillas de medición bajaron: Pong de 60 a 50, Breakout
+  de 30 a 24, MountainCar de 20 a 16, W4 de 136 a 100, y la maestría a un tope de 400 000 pasos. La
+  combinación de las dos piezas se mide solo si cada una gana en una prueba válida.
+- **Parámetros fijados.** A: umbral 9 y n0 1 000 (AUC 0.925; el default, 0.930). B: τu 10 000 (0.940;
+  con 30 000, 0.936). Las dos pasaron el chequeo en W4.
+
+**Resultados.** El default y las dos piezas en las mismas semillas; medias con IC 95 % y diferencia
+pareada contra el default (`results/regulacion/resumen.json`; W4 en `results/mundo/necesidad_rg/`).
+
+| Prueba | n | Default | A, compuerta de la acción | A − default | B, temperatura por la tendencia | B − default |
+|---|---|---|---|---|---|---|
+| Pong, sesión: golpes por peloteo, minutos 6 a 20 | 50 | 1.45 [1.20, 1.70] | 1.45 | 0 (vidas idénticas) | 1.38 [1.18, 1.57] | −0.07 [−0.33, 0.18] |
+| Pong, vida: tasa de golpe final | 50 | 0.961 [0.937, 0.986] | 0.964 | +0.003 [−0.002, 0.007] | 0.964 | +0.002 [−0.034, 0.039] |
+| Pong, vida: pasos hasta el criterio | 50 | 21 150 | 21 150 | 0 | 19 800 | −1 350 [−9 311, 6 611] |
+| Pong, mundo que evoluciona: nivel final | 25 | 14.2 [13.5, 14.9] | 14.2 | +0.04 [−0.56, 0.64] | 13.0 [11.7, 14.2] | −1.24 [−2.77, 0.29] |
+| Pong, maestría corta: racha máxima (tope 1 000) | 10 | 759; llegan 4 | 849; llegan 5 | +90 [−99, 279] | 720; llegan 2 | −38 [−329, 252] |
+| Breakout: ladrillos por episodio | 24 | 4.97 [3.32, 6.62] | 4.59 | −0.38 [−0.92, 0.17] | 3.56 [2.41, 4.71] | −1.41 [−3.30, 0.48] |
+| MountainCar: retorno | 16 | −200 | −200 | 0 (vidas idénticas) | −196.7 | +3.3 [−3.7, 10.3] |
+| CartPole: pasos en pie | 10 | 418 [399, 437] | 413 | −4.4 [−11.2, 2.5] | 424 | +6.6 [−13.5, 26.6] |
+| W4: vida | 100 | 28 663 | 27 682 | −981 [−2 359, 396] | 29 274 | +611 [−461, 1 683] |
+| W4: anticipación | 100 | 0.949 | 0.948 | −0.001 [−0.007, 0.004] | 0.952 | +0.003 [−0.003, 0.008] |
+
+- **A: sin efecto.** Empata en todos los mundos. En W4 cumple la no inferioridad de la vida (contra 0.9
+  veces el default, +1 885, IC [551, 3 219]) y de la anticipación.
+- **B: inducida.** Empata en el aprendizaje y en la rapidez en todos los mundos. En MountainCar gana
+  solo el tercer nivel de la regla de prioridad, la energía (−16.7 spikes por paso, IC [−26.3, −7.1]).
+  Cumple la regla 8 en W4. Dos binarios van en contra, sin alcanzar para que pierda, porque la regla
+  pide el IC de la diferencia: superar al azar en la sesión de Pong (5 vidas contra 15 a favor del
+  default) y llegar a 3 ladrillos en Breakout (2 contra 9).
+- **Examen único**, 5 semillas (`results/examen/regulacion_a/` y `regulacion_b/`): «sin efecto» para las
+  dos, todas las medidas empatan.
+- **Veredicto preinscrito: ninguna entra al default.** Ninguna mejora dos mundos. La combinación no se
+  midió, porque su condición no se cumplió. Las dos quedan como candidatas fuera del default, con tests
+  (regla 6).
+
+**Casos de diagnóstico** (descriptivo): las vidas de la maestría donde se vieron las fallas, repetidas
+desde el nacimiento con la pieza que corresponde, 600 000 pasos de juego fijo. Antes, el default repitió
+golpe por golpe los primeros 50 000 pasos registrados en las seis.
+
+| Semilla | Pieza | Errores, default | Errores, pieza | Racha máxima, default | Racha máxima, pieza |
+|---|---|---|---|---|---|
+| 511 | A | 438 | 435 | 504 | 524 |
+| 514 | A | 815 | 824 | 174 | 174 |
+| 503 | B | 438 | 265 | 387 | 805 |
+| 508 | B | 324 | 780 | 354 | 291 |
+| 510 | B | 366 | 176 | 325 | 984 |
+| 513 | B | 2 376 | 268 | 357 | 664 |
+
+A no corrige el autosabotaje. B mejora tres de cuatro, pero estas vidas se eligieron por malas: con
+cualquier perturbación se espera que mejoren, así que no cuenta como evidencia. En la 508, la
+temperatura baja de 0.99 a 0.44 y la deuda llega a −92, más honda que los −62 del default.
+
+**Por qué fallaron** (descriptivo, semillas piloto 100 a 107, `diag_regulacion.py causa_a` y `causa_b`).
+
+- **A: la compuerta casi nunca cierra.** Su ganancia media es 0.99. El 61 % de los pasos, la energía
+  está debajo de 0.35, la mitad del equilibrio, y ahí la necesidad de energía la abre del todo. Sin deuda tampoco cierra, 0.96, porque el detector de
+  sorpresa se dispara con cada llegada de la pelota: 0.0125 sorpresas por paso contra 0.0113 llegadas.
+  Un premio raro y esperado parece un cambio del mundo: es la confusión entre ruido y volatilidad de
+  Piray y Daw.
+- **A: cerrarla sin más tampoco alcanza.** La misma red, desde el paso 100 000 y por 30 000 pasos:
+
+  | Ganancia del actor y del crítico | Errores, 8 semillas | Sin la semilla 106 | Semilla 106 |
+  |---|---|---|---|
+  | 1, el default | 80 | 53 | 27 |
+  | La pieza | 80 | 56 | 24 |
+  | Solo la necesidad de información | 103 | 71 | 32 |
+  | Fija en 0.1 | 78 | 29 | 49 |
+  | 0, congelado | 93 | 31 | 62 |
+
+  Bajar la plasticidad a un décimo reduce los errores en las vidas que ya juegan bien y los duplica en
+  la 106, que todavía aprende. Una tasa única no puede hacer las dos cosas.
+- **B: la temperatura de la deuda habitual casi no causa errores.** La misma red, desde el paso 40 000 y
+  por 20 000 pasos, con la temperatura fija:
+
+  | Temperatura | 0.3 | 0.5 | 0.7 | 1.0 | 1.5 | Default (0.60) | Pieza (0.48) |
+  |---|---|---|---|---|---|---|---|
+  | Errores, 8 semillas | 47 | 47 | 44 | 94 | 154 | 51 | 61 |
+
+  Entre 0.3 y 0.7 no hay diferencia; recién desde 1.0 los errores se duplican. La deuda común deja la
+  temperatura en 0.6 a 0.7, así que la pieza corrige algo que ahí no daña. La espiral por temperatura
+  solo existe con deudas muy grandes, como en las semillas 508 y 513 del default.
+- **B: lo que sostiene la deuda apunta al gasto.** En la maestría corta, en las ventanas de 10 000 pasos
+  del default en deuda y con dos errores o menos, la energía sube 2.95 con menos de 1 000 spikes por paso
+  (6 ventanas) y 1.23 con más (29 ventanas); la correlación entre spikes y recuperación es −0.64. Es una
+  asociación, no una causa probada.
+
+**Lectura.** Las fallas existen; estas dos formas de corregirlas no sirven. A eligió una señal que no
+distingue un premio esperado de un cambio. B actuó sobre el ruido de la política, que en el rango
+habitual no es lo que cuesta. Descartar la forma no descarta la función.
+
+**Siguiente forma candidata para cada función** (propuesta, sin medir; mecanismo distinto, no otros
+parámetros).
+
+- **Para A, consolidar en lugar de frenar: un actor de dos vías.** Una vía rápida aprende siempre y
+  explora; una lenta absorbe el promedio de la rápida, y la acción sale de la suma con la rápida
+  decayendo hacia cero. El ruido se cancela en el promedio y lo consistente queda, sin decidir cuándo
+  aprender ni detectar cambios. En el pájaro cantor, el circuito de los ganglios basales sesga el canto
+  y corrige el error, y la vía motora lo consolida después
+  ([Andalman y Fee 2009](https://doi.org/10.1073/pnas.0903214106)). En refuerzo, una política que se
+  recuerda a sí misma en varias escalas de tiempo olvida menos sin conocer los límites de la tarea
+  ([Kaplanis et al. 2019](https://arxiv.org/abs/1902.00255)), igual que las sinapsis con varias escalas
+  ([Kaplanis et al. 2018](https://arxiv.org/abs/1802.07239)). Riesgo: la vía lenta retrasa la
+  readaptación. Prueba que la refutaría: en las ramas de arriba, no bajar los errores de las vidas que
+  ya juegan bien, o subirlos en la 106.
+- **Para B, que la deuda baje el gasto y no toque la política: modo de bajo consumo.** Con deuda
+  sostenida, la homeostasis baja la actividad de las ocultas. En la corteza visual del ratón, la
+  restricción de alimento reduce un 29 % el gasto sináptico de ATP
+  ([Padamsey et al. 2022](https://doi.org/10.1016/j.neuron.2021.10.024)). Dónde chocó: el ratón pierde
+  precisión, con una sintonía 32 % más ancha. Se une con la saturación de las ocultas (Lo que sigue 13).
+  Prueba que la refutaría: que bajar los spikes no acelere la salida de la deuda, o que baje la tasa de
+  golpe.
+
+**Limitaciones.** La calibración usó 4 semillas de un solo mundo. La maestría corta tiene 10 semillas:
+McNemar solo marca 5 contra 0 o más. Los diagnósticos usan 8 semillas y se diseñaron después de ver los
+juegos y W4; no cambian ningún criterio. No hay videos comparativos, porque ninguna pieza mejoró Pong ni
+Breakout; los registros de la semilla 2000 quedan en `results/regulacion/`.
+
 ## 7. Registro de resultados negativos
 
 Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de la medición; las
@@ -5755,6 +6006,8 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 
 | Fecha | Componente | Qué se probó | Qué pasó | Causa |
 |---|---|---|---|---|
+| 2026-12-24 | Regulación, compuerta de la acción | La plasticidad del actor y del crítico sujeta a la sorpresa del error de TD y a la necesidad de energía, en Pong, Breakout, MountainCar, CartPole y W4 ([6.24](#624-regulación-compuerta-de-la-acción-y-temperatura-por-la-tendencia)) | Sin efecto: empata en los cinco mundos | La compuerta casi no cierra, ganancia media 0.99: la deuda la abre el 61 % de los pasos y cada llegada de la pelota cuenta como sorpresa. Con la ganancia fija en 0.1 bajan los errores de las vidas que ya juegan bien y suben los de la que todavía aprende |
+| 2026-12-24 | Regulación, temperatura por la tendencia | La exploración sube cuando la utilidad cae y no por el nivel de la deuda, en la misma batería ([6.24](#624-regulación-compuerta-de-la-acción-y-temperatura-por-la-tendencia)) | Inducida: solo mejora la energía en MountainCar; el aprendizaje empata en todos | Con temperaturas de 0.3 a 0.7 los errores no cambian, y la deuda habitual la deja en 0.6 a 0.7. Recién desde 1.0 se duplican |
 | 2026-12-22 | Pong, maestría | Ideal del mundo que evoluciona, nivel 30, en vidas de hasta 2 millones de pasos, 10 semillas con la entrada de DishBrain y 5 con 32 + 32 sitios ([6.19.1](#6191-prueba-de-maestría)) | Ninguna vida llega: niveles 23 a 28 con 8 sitios y 23 a 26 con 32 + 32. La racha ideal del juego fijo la cumplen 8 de 10 con 8 sitios y 1 de 5 con 32 + 32 | Con 8 sitios, el sensor: ningún control con esa información pasa del nivel 11. Con 32 + 32, la red no aprende a interceptar con dos cuadros. En el juego fijo, la deuda de energía sube la temperatura de la política, y el actor-crítico, que aprende en cada paso sin compuerta, perturba una política ya perfecta |
 | 2026-12-22 | Batería de juegos, MountainCar | El default con el premio escaso, contra las dos versiones pasadas, DQN, AC(λ) y el azar, 20 semillas, 100 000 pasos ([6.21](#621-batería-de-juegos-breakout-mountaincar-y-cartpole)) | Pierde contra la salida H3c sin modos (−18.0 de retorno, IC [−32.5, −3.5]) y contra log-odds sin modos (−9.8, IC [−18.6, −1.0]), que llegan a la cima alguna vez en 8 y 9 de 20 vidas; el default, en 1. Pierde contra DQN (−57.7). Empata con el AC(λ) y con el azar | No hay exploración dirigida en el cerebro: la compuerta g3 abre o cierra la plasticidad, no mueve la acción. Por qué el default explora menos que sus versiones pasadas no está aislado; lo que los separa es la velocidad por modo y la tasa 0.3 |
 | 2026-12-22 | Batería de juegos, Breakout | El default contra las dos versiones pasadas, DQN y AC(λ) con la misma entrada, 30 semillas, 200 000 pasos ([6.21](#621-batería-de-juegos-breakout-mountaincar-y-cartpole)) | No aprende mejor ni más rápido que las versiones pasadas: solo gasta menos (−77 y −70 spikes por paso). Pierde contra DQN en rapidez (−110 294 pasos hasta 3 ladrillos por episodio) y contra AC(λ) en el retorno final (−11.4 ladrillos). 22 de 30 vidas no aprenden a seguir la pelota y quedan entre 1.2 y 3.5 | No aislada. El retorno es bimodal en las tres versiones de la red. La prueba de maestría ([6.22](#622-breakout-prueba-de-maestría)) separa el ruido de la política, la información de entrada y el crédito diferido |
@@ -6907,7 +7160,7 @@ th = Thinker(n_symbols=20, memory=True, registers=2)
 th.observe((3, 7)); out = th.answer((3,)); th.feedback(target=7)
 ```
 
-**Tests.** `python -m pytest -q` corre `tests/`: 615 tests verdes en main al 2026-12-22. Incluye
+**Tests.** `python -m pytest -q` corre `tests/`: 638 tests verdes en main al 2026-12-24. Incluye
 tests de regresión bit a bit con golden en `tests/golden/`. El núcleo Rust y el banco de lenguajes
 tienen sus propios tests en `nucleo/` y `bench/lenguaje/`.
 
@@ -6966,6 +7219,7 @@ experiments/lanzar_fase4.sh 0 1 100 f4r                     # mundo, fase 4 redu
 | `agent/sueno5` | etapa 5, sexta prueba: sueño con repaso generativo ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)) | fusionada; gana en los tres bancos y queda como candidato fuera del default para el mundo W4 |
 | `agent/sueno6` | etapa 5, octava prueba: sueño con salida en log-odds y sueño en W4 ([6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba)) | fusionada; el criterio de los bancos no se cumple y W4 no pasa su control de validez; el sueño sigue como candidato |
 | `agent/rala` | prueba formal de la capa rala fija en el cerebro ([6.20](#620-capa-rala-fija-en-el-cerebro-prueba-formal)) | fusionada; en W4 anticipa más y vive menos por la energía de la capa; no pasa al default y queda como candidata |
+| `agent/regulacion` | regulación ([6.24](#624-regulación-compuerta-de-la-acción-y-temperatura-por-la-tendencia)): compuerta de la acción y temperatura por la tendencia, con sus diagnósticos | fusionada; las dos piezas quedan como candidatas |
 | `agent/bateria` | batería de juegos ([6.21](#621-batería-de-juegos-breakout-mountaincar-y-cartpole)): Breakout de MinAtar, MountainCar y CartPole, y la prueba de maestría de Breakout ([6.22](#622-breakout-prueba-de-maestría)) | fusionada; Breakout, MountainCar y CartPole medidos; maestría en curso |
 | `agent/readme` | reescritura del README | fusionada |
 | `agent/sueno` | sueño sobre CD, chainF, cambio de etiqueta y regla oculta | fusionada; el sueño se borró de `Cortex` |

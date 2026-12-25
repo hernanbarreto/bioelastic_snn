@@ -1,4 +1,4 @@
-"""Divergencia del circuito lateral de la velocidad por modo (README 6.14 y 6.24): caso reproducible y
+"""Divergencia del circuito lateral de la velocidad por modo (README 6.14 y 6.25): caso reproducible y
 búsqueda en el default. Descriptivo; no cambia la red.
 
 La regla de Sanger usa el paso alfa / P, con P la media lenta (tau 1 000 muestras) de la potencia de la

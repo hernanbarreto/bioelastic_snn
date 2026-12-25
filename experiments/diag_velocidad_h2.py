@@ -1,4 +1,4 @@
-"""Diagnóstico descriptivo del tercer factor en las ocultas (H2, README 6.24) en Breakout, semillas piloto
+"""Diagnóstico descriptivo del tercer factor en las ocultas (H2, README 6.25) en Breakout, semillas piloto
 100 a 109, 100 000 pasos. ¿Falla la dirección del crédito, su tamaño, o la idea?
 
   azar      el crédito de la medición, con retroalimentación fija al azar

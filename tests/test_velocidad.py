@@ -1,4 +1,4 @@
-"""Velocidad de aprendizaje (README 6.24): repaso despierto (H1) y tercer factor en las ocultas (H2)."""
+"""Velocidad de aprendizaje (README 6.25): repaso despierto (H1) y tercer factor en las ocultas (H2)."""
 from __future__ import annotations
 
 import copy
