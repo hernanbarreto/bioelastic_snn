@@ -1,0 +1,382 @@
+{
+ "nombre": "regulacion_b",
+ "config": {
+  "nombre": "regulacion_b",
+  "cerebro": {
+   "tendencia": 10000.0
+  },
+  "huella": "e043d3bf287f"
+ },
+ "mundos": {
+  "breakout": "empata",
+  "carro": "empata",
+  "montana": "empata",
+  "pong": "empata",
+  "w4": "empata"
+ },
+ "mejora_en": [],
+ "empeora_en": [],
+ "juicio": "sin efecto",
+ "medidas": {
+  "breakout": {
+   "mundo": "breakout",
+   "candidato_ic95": [
+    1.2322933148222368,
+    3.323706685177763
+   ],
+   "candidato": 2.278,
+   "n": 5,
+   "contra_default": {
+    "n": 5,
+    "candidato": 2.278,
+    "default": 5.62,
+    "diferencia": -3.342000000000001,
+    "ic95": [
+     -8.320108004852944,
+     1.6361080048529426
+    ],
+    "mcnemar_solo_candidato": 0,
+    "mcnemar_solo_default": 1,
+    "veredicto": "empata"
+   },
+   "contra_rl": {
+    "dqn": {
+     "referencia": 5.408333333333332,
+     "n_referencia": 30,
+     "diferencia": -3.1303333333333323,
+     "ic95": [
+      -3.91165990748128,
+      -2.3490067591853845
+     ],
+     "veredicto": "peor"
+    },
+    "acl": {
+     "referencia": 16.092333333333332,
+     "n_referencia": 30,
+     "diferencia": -13.814333333333332,
+     "ic95": [
+      -15.233429008003178,
+      -12.395237658663486
+     ],
+     "veredicto": "peor"
+    }
+   }
+  },
+  "carro": {
+   "mundo": "carro",
+   "candidato_ic95": [
+    393.6265270934668,
+    455.7934729065333
+   ],
+   "candidato": 424.71000000000004,
+   "n": 5,
+   "contra_default": {
+    "n": 5,
+    "candidato": 424.71000000000004,
+    "default": 424.11400000000003,
+    "diferencia": 0.596000000000015,
+    "ic95": [
+     -48.37309401136578,
+     49.565094011365815
+    ],
+    "mcnemar_solo_candidato": 0,
+    "mcnemar_solo_default": 0,
+    "veredicto": "empata"
+   },
+   "contra_rl": {
+    "dqn": {
+     "referencia": 158.08599999999998,
+     "n_referencia": 10,
+     "diferencia": 266.624,
+     "ic95": [
+      227.87634217914768,
+      305.37165782085236
+     ],
+     "veredicto": "mejor"
+    },
+    "acl": {
+     "referencia": 272.786,
+     "n_referencia": 10,
+     "diferencia": 151.92400000000004,
+     "ic95": [
+      119.93764895398962,
+      183.91035104601045
+     ],
+     "veredicto": "mejor"
+    }
+   }
+  },
+  "montana": {
+   "mundo": "montana",
+   "candidato_ic95": [
+    -200.0,
+    -200.0
+   ],
+   "candidato": -200.0,
+   "n": 5,
+   "contra_default": {
+    "n": 5,
+    "candidato": -200.0,
+    "default": -200.0,
+    "diferencia": 0.0,
+    "ic95": [
+     0.0,
+     0.0
+    ],
+    "mcnemar_solo_candidato": 0,
+    "mcnemar_solo_default": 0,
+    "veredicto": "empata"
+   },
+   "contra_rl": {
+    "dqn": {
+     "referencia": -142.3005,
+     "n_referencia": 20,
+     "diferencia": -57.6995,
+     "ic95": [
+      -61.83323638555095,
+      -53.565763614449054
+     ],
+     "veredicto": "peor"
+    },
+    "acl": {
+     "referencia": -199.99200000000002,
+     "n_referencia": 20,
+     "diferencia": -0.007999999999981355,
+     "ic95": [
+      -0.024549260883333396,
+      0.008549260883370685
+     ],
+     "veredicto": "empata"
+    }
+   }
+  },
+  "pong_mundo": {
+   "mundo": "pong",
+   "candidato_ic95": [
+    13.839825238683488,
+    16.56017476131651
+   ],
+   "candidato": 15.2,
+   "n": 5,
+   "contra_default": {
+    "n": 5,
+    "candidato": 15.2,
+    "default": 13.8,
+    "diferencia": 1.4,
+    "ic95": [
+     -2.4870231472769104,
+     5.28702314727691
+    ],
+    "mcnemar_solo_candidato": 0,
+    "mcnemar_solo_default": 0,
+    "veredicto": "empata"
+   },
+   "contra_rl": {
+    "dqn": {
+     "referencia": 3.6333333333333333,
+     "n_referencia": 30,
+     "diferencia": 11.566666666666666,
+     "ic95": [
+      10.284061766123871,
+      12.849271567209462
+     ],
+     "veredicto": "mejor"
+    },
+    "a2c": {
+     "referencia": 12.5,
+     "n_referencia": 30,
+     "diferencia": 2.6999999999999993,
+     "ic95": [
+      1.5493110661743525,
+      3.850688933825646
+     ],
+     "veredicto": "mejor"
+    },
+    "ppo": {
+     "referencia": 10.5,
+     "n_referencia": 30,
+     "diferencia": 4.699999999999999,
+     "ic95": [
+      3.4810459758220142,
+      5.918954024177984
+     ],
+     "veredicto": "mejor"
+    }
+   }
+  },
+  "pong_sesion": {
+   "mundo": "pong",
+   "candidato_ic95": [
+    0.6014931758267418,
+    2.0499023594813135
+   ],
+   "candidato": 1.3256977676540276,
+   "n": 5,
+   "contra_default": {
+    "n": 5,
+    "candidato": 1.3256977676540276,
+    "default": 1.0693822675364921,
+    "diferencia": 0.2563155001175352,
+    "ic95": [
+     -0.2417794031092677,
+     0.7544104033443381
+    ],
+    "mcnemar_solo_candidato": 1,
+    "mcnemar_solo_default": 1,
+    "veredicto": "empata"
+   },
+   "contra_rl": {
+    "dqn": {
+     "referencia": 7.037366422438034,
+     "n_referencia": 100,
+     "diferencia": -5.711668654784007,
+     "ic95": [
+      -6.636376421686148,
+      -4.786960887881866
+     ],
+     "veredicto": "peor"
+    },
+    "a2c": {
+     "referencia": 2.780420535012644,
+     "n_referencia": 100,
+     "diferencia": -1.4547227673586163,
+     "ic95": [
+      -2.093220250827037,
+      -0.8162252838901953
+     ],
+     "veredicto": "peor"
+    },
+    "ppo": {
+     "referencia": 3.0080865081585544,
+     "n_referencia": 100,
+     "diferencia": -1.6823887405045268,
+     "ic95": [
+      -2.412928742079786,
+      -0.9518487389292676
+     ],
+     "veredicto": "peor"
+    }
+   }
+  },
+  "pong_vida": {
+   "mundo": "pong",
+   "candidato_ic95": [
+    0.9396704494443295,
+    1.0034588034676264
+   ],
+   "candidato": 0.971564626455978,
+   "n": 5,
+   "contra_default": {
+    "n": 5,
+    "candidato": 0.971564626455978,
+    "default": 0.9501463531391355,
+    "diferencia": 0.02141827331684245,
+    "ic95": [
+     -0.05226960448897074,
+     0.09510615112265564
+    ],
+    "mcnemar_solo_candidato": 0,
+    "mcnemar_solo_default": 0,
+    "veredicto": "empata"
+   },
+   "contra_rl": {
+    "dqn": {
+     "referencia": 0.8630341863156705,
+     "n_referencia": 100,
+     "diferencia": 0.10853044014030744,
+     "ic95": [
+      0.0806245716205519,
+      0.13643630866006298
+     ],
+     "veredicto": "mejor"
+    },
+    "a2c": {
+     "referencia": 0.9099216051642027,
+     "n_referencia": 100,
+     "diferencia": 0.061643021291775235,
+     "ic95": [
+      0.03566245105104392,
+      0.08762359153250655
+     ],
+     "veredicto": "mejor"
+    },
+    "ppo": {
+     "referencia": 0.8792167144661548,
+     "n_referencia": 100,
+     "diferencia": 0.09234791198982317,
+     "ic95": [
+      0.06237517247559572,
+      0.12232065150405062
+     ],
+     "veredicto": "mejor"
+    }
+   }
+  },
+  "w4_anticipacion": {
+   "mundo": "w4",
+   "candidato_ic95": [
+    0.9423521682417084,
+    0.9660729857680992
+   ],
+   "candidato": 0.9542125770049038,
+   "n": 5,
+   "contra_default": {
+    "n": 5,
+    "candidato": 0.9542125770049038,
+    "default": 0.9557120614114755,
+    "diferencia": -0.0014994844065717495,
+    "ic95": [
+     -0.020581651279711816,
+     0.017582682466568314
+    ],
+    "mcnemar_solo_candidato": 0,
+    "mcnemar_solo_default": 0,
+    "veredicto": "empata"
+   }
+  },
+  "w4_balance": {
+   "mundo": "w4",
+   "candidato_ic95": [
+    -5.786326361119278e-05,
+    -9.417870555353081e-07
+   ],
+   "candidato": -2.9402525333364043e-05,
+   "n": 5,
+   "contra_default": {
+    "n": 5,
+    "candidato": -2.9402525333364043e-05,
+    "default": -2.1673544000037726e-05,
+    "diferencia": -7.728981333326313e-06,
+    "ic95": [
+     -3.4460135499952586e-05,
+     1.9002172833299957e-05
+    ],
+    "mcnemar_solo_candidato": 0,
+    "mcnemar_solo_default": 0,
+    "veredicto": "empata"
+   }
+  },
+  "w4_vida": {
+   "mundo": "w4",
+   "candidato_ic95": [
+    30000.0,
+    30000.0
+   ],
+   "candidato": 30000.0,
+   "n": 5,
+   "contra_default": {
+    "n": 5,
+    "candidato": 30000.0,
+    "default": 30000.0,
+    "diferencia": 0.0,
+    "ic95": [
+     0.0,
+     0.0
+    ],
+    "mcnemar_solo_candidato": 0,
+    "mcnemar_solo_default": 0,
+    "veredicto": "empata"
+   }
+  }
+ }
+}

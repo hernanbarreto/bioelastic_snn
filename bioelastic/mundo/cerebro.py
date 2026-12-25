@@ -68,6 +68,27 @@ Capa rala fija (README 6.20; rala.py): con rala = N > 0, la entrada sensorial pa
 fija a N unidades con k = rala_activas activas (inhibición global) antes de las ocultas; las ocultas y
 la plasticidad ven el código ralo. Los spikes de las unidades activas se cobran en cada propagación.
 
+Repaso despierto (README 6.25; candidata, H1): con repaso = {"kappa", "largo"}, la red pide repasar
+cuando lo que acaba de vivir la sorprende: el error de TD |delta| o el error de anticipación superan
+kappa veces su media lenta (tau 1 000 pasos). Entonces se re-expone, en orden inverso (lo más reciente
+primero, como el repaso invertido de las ondas agudas tras la recompensa: Foster y Wilson 2006), a las
+últimas `largo` transiciones que guarda el mundo (memoria.MemoriaReciente, fuera del cerebro), con sus
+propias reglas locales: el crítico y el actor con el error de TD de un paso recalculado con los pesos de
+ahora, y las ocultas con la anticipación del símbolo que llegó, con la misma compuerta. Un período
+refractario de `largo` pasos acota el repaso a una transición por paso. Cada transición repasada cuesta
+como un paso de plasticidad: los spikes de la reactivación y cada sinapsis cambiada. No repasa dormida,
+ni observa el mundo al repasar: el circuito lateral, el hipocampo del sueño y los detectores de g3 no
+cambian.
+
+Tercer factor en las ocultas (README 6.25; candidata, H2): con tercer_factor = eta_tf > 0, el error de
+TD también modula la plasticidad de las ocultas, sumado a la anticipación. Cada sinapsis oculta lleva
+una elegibilidad local, e <- gamma lambda e + psi pre, con psi = f'(e_post) (B_a (a - pi) + b_c): la
+retroalimentación fija al azar desde el acto elegido y el crítico, como la retroalimentación del resto de
+la red (alineamiento por feedback directo; la etiqueta de AuGMEnT, Rombouts et al. 2015, y las señales de
+aprendizaje de e-prop con recompensa, Bellec et al. 2020). El cambio es eta_tf k e, con el mismo k =
+ganancia delta / (1 + |phi|^2) del actor, cuando la compuerta de las ocultas abre (con su propio sorteo).
+Las sinapsis cambiadas se cobran.
+
 Sueño (README 6.13, 6.18 y 6.23; dendritas/repaso.py): con sueno = {...} el cerebro tiene el hipocampo
 generativo. Con "umbral" y "repasos_por_unidad", duerme por presión (6.18). Con "theta_on", duerme por
 necesidad (6.23): cada n_sonda eventos de aprendizaje se sondea a sí mismo con muestras generadas, y
@@ -79,7 +100,7 @@ Energía (la cobra el mundo): spikes esperados con el conteo de net.spikes() en 
 por unidad oculta o de salida y presentación (0.5 eventos por ms en 20 ms) y 3 pb spikes extra por
 evento (25 e con pb 0.5), en percibir y en aprender; y cada sinapsis cambiada (red y lecturas).
 
-Hipótesis C, la necesidad de saber mueve la acción (README 6.24; curiosidad = w > 0): la novedad de lo
+Hipótesis C, la necesidad de saber mueve la acción (README 6.26; curiosidad = w > 0): la novedad de lo
 que se percibe entra como premio intrínseco al error de TD del actor y del crítico, el alimento
 epistémico. Cada línea sensorial lleva su habituación, la suma de su actividad en la vida, n_i (la
 depresión de la sinapsis sensorial sobre el detector de novedad; Kakade y Dayan 2002, los conteos de
@@ -90,7 +111,7 @@ es la media móvil del balance de energía por paso (la interocepción de g3) y 
 de saber crece cuando lo que se sabe no sostiene la vida y se apaga cuando la sostiene. Cada línea que
 se habitúa en un paso es una sinapsis cambiada y se cobra.
 
-Hipótesis D, predecir más lejos que el paso siguiente (README 6.24; prospectiva = (gamma_1, ...)): la
+Hipótesis D, predecir más lejos que el paso siguiente (README 6.26; prospectiva = (gamma_1, ...)): la
 salida suma, por cada gamma_k, un grupo de 4 unidades que anticipa la ocupación futura descontada del
 símbolo, P_k(x_t) ~ (1 - gamma_k) sum_j gamma_k^j onehot(s_{t+1+j}): la representación sucesora del
 símbolo (Dayan 1993; Stachenfeld, Botvinick y Gershman 2017) con varias escalas de tiempo, como las
@@ -168,7 +189,8 @@ class CerebroTasas(AprendizTresFactores):
                  sentidos=None, eps_pred: float = 0.05, theta: float = 0.7, delta: float = 0.05,
                  tau_lento: float = 1000.0, periodo_critico: int = 4000, proyeccion: float = 0.0,
                  salida: str = "logodds", modos: float = 0.3, sueno: dict | None = None, rala: int = 0,
-                 rala_activas: int = 16, curiosidad: float = 0.0, prospectiva=()):
+                 rala_activas: int = 16, repaso: dict | None = None, tercer_factor: float = 0.0,
+                 compuerta_accion: dict | None = None, curiosidad: float = 0.0, prospectiva=()):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -200,7 +222,7 @@ class CerebroTasas(AprendizTresFactores):
         self.red = _RedH3c([n_red, *ocultas, 4], eta=eta, seed=semilla, amp=amp, salida=salida)
         self.k_spk = self.SPK_POR_UNIDAD * (1 + 3 * self.red.pb)
         L = self.red.L
-        # hipótesis D (README 6.24): grupos prospectivos de la salida, uno por gamma, con su propio azar
+        # hipótesis D (README 6.26): grupos prospectivos de la salida, uno por gamma, con su propio azar
         # (la red común queda igual a la del default)
         self.gammas_p = tuple(float(x) for x in (prospectiva or ()))
         if any(not 0.0 < x < 1.0 for x in self.gammas_p):
@@ -221,7 +243,7 @@ class CerebroTasas(AprendizTresFactores):
         self._ev_ant = None        # (paso, actividad, trazas) de la muestra del último evento (D)
         self._s_ant = -1           # símbolo que llegó en el paso anterior y si su transición valía (D)
         self._valido_ant = False
-        # hipótesis C (README 6.24): habituación de cada línea sensorial y premio intrínseco por necesidad
+        # hipótesis C (README 6.26): habituación de cada línea sensorial y premio intrínseco por necesidad
         self.w_cur = float(curiosidad)
         self.conteo = np.zeros(len(self.sentidos)) if self.w_cur > 0 else None
         self.novedad = 0.0
@@ -261,6 +283,13 @@ class CerebroTasas(AprendizTresFactores):
                 self.hip = Hipocampo(self.red.sizes[0], int(su.get("k", 12)), semilla, **kw_hip)
                 self.presion = PresionSueno(float(su["umbral"]), float(su["repasos_por_unidad"]))
             self.repasos_por_paso = int(su.get("repasos_por_paso", 10))
+        # compuerta de la acción (README 6.23): la plasticidad del actor y del crítico sujeta a la
+        # necesidad, como la de la corteza; None es el default (aprenden en cada paso)
+        self.ca = None
+        if compuerta_accion:
+            ca = dict(compuerta_accion)
+            self.ca = {"umbral": float(ca.get("umbral", 9.0)), "n0": float(ca.get("n0", 1000.0)),
+                       "a": 1.0 / float(ca.get("tau", tau_lento)), "v": 0.0, "n": 0.0, "G": 1.0}
         nf = n_entrada + int(sum(ocultas))
         self.nf = nf
         self.W_a = _Plastica(np.zeros((n_acciones, nf)))
@@ -284,8 +313,36 @@ class CerebroTasas(AprendizTresFactores):
                            modo_aprender=0, capturas=0, syn_lateral=0.0, spk_lateral=0.0,
                            suenos=0, repasos=0, pasos_dormido=0, spk_sueno=0.0, syn_sueno=0.0,
                            spk_sonda=0.0, sondas=0, alarmas=0,
-                           spk_rala_percibir=0.0, spk_rala_aprender=0.0, syn_novedad=0.0, r_int=0.0,
+                           spk_rala_percibir=0.0, spk_rala_aprender=0.0,
+                           barridos=0, repasadas=0, spk_repaso=0.0, syn_repaso=0.0,
+                           eventos_tf=0, syn_tf=0.0, syn_novedad=0.0, r_int=0.0,
                            novedad=0.0, necesidad_explorar=0.0, eventos_prospectivos=0)
+        self._e = None              # activaciones de la última percepción
+        self._nec, self._E = 0.0, None
+        self.ultimo_resultado = (0, False)
+        # repaso despierto (H1): la sorpresa de este paso y su escala lenta
+        self.rd = None
+        if repaso:
+            r = dict(repaso)
+            self.rd = {"kappa": float(r.get("kappa", 3.0)), "largo": int(r.get("largo", 32)),
+                       "tau": float(r.get("tau", 1000.0))}
+            self._esc_delta = None
+            self._esc_err = 0.75
+            self._z_delta = self._z_err = 0.0
+            self._refractario = 0
+            self.azar_repaso = np.random.default_rng(semilla + 6011)
+        # tercer factor en las ocultas (H2): retroalimentación fija al azar desde el actor y el crítico y
+        # la elegibilidad de cada sinapsis oculta
+        self.tf = float(tercer_factor)
+        self.capas_tf = [l for l in self.capas if l < L] if self.tf > 0 else []
+        if self.capas_tf:
+            rb = np.random.default_rng(semilla + 6007)
+            self.B_tf = {l: rb.standard_normal((self.red.sizes[l], n_acciones)) for l in self.capas_tf}
+            self.b_tf = {l: rb.standard_normal(self.red.sizes[l]) for l in self.capas_tf}
+            self.E_tf = {l: np.zeros((self.red.sizes[l], self.red.sizes[l - 1] + 1)) for l in self.capas_tf}
+            self.azar_tf = np.random.default_rng(semilla + 6029)
+        if self.ca is not None:
+            self.cuenta.update(ganancia_accion=0.0, sorpresas_accion=0, pasos_accion=0)
 
     # ------------------------------------------------------------------ compuerta
     def _hambre(self, E: float) -> float:
@@ -322,15 +379,24 @@ class CerebroTasas(AprendizTresFactores):
         c = self.cuenta
         c["pasos"] += 1
         c["necesidad"] += float(np.clip(necesidad, 0.0, 1.0))
+        self._nec, self._E = necesidad, E
+        self.ultimo_resultado = (int(simbolo), bool(valido))
         if E is not None:
             if self._E_prev is not None:
                 self.balance += self.a_bal * ((E - self._E_prev) - self.balance)
             self._E_prev = E
+        if self.rd is not None:
+            self._z_err = 0.0
+            if self._refractario > 0:
+                self._refractario -= 1
         if self.pendientes > 0:
             self._dormir_paso()
             return
         if valido and self._x_prev is not None:
             err = 1.0 - float(self.pred[int(simbolo)])
+            if self.rd is not None:
+                self._z_err = err / max(self._esc_err, 1e-3)
+                self._esc_err += (err - self._esc_err) / self.rd["tau"]
             self.error += self.a_err * (err - self.error)
             self.error_lento += self.a_lento * (err - self.error_lento)
             dif = self.error - self.error_lento
@@ -574,6 +640,7 @@ class CerebroTasas(AprendizTresFactores):
         if self.capa_rala is not None:
             xr = self.capa_rala(xr)
         e = self.red.forward(xr)
+        self._e = e
         s = self._spikes(e, "percibir")
         self._spk += s
         self.cuenta["spk_percibir"] += s
@@ -597,6 +664,34 @@ class CerebroTasas(AprendizTresFactores):
             self._syn += n
             self.cuenta["syn_lectura"] += n
 
+    def ganancia_accion(self, delta: float) -> float:
+        """Compuerta de la acción (README 6.23): la ganancia G en [0, 1] de la plasticidad del actor y
+        del crítico, sujeta a la necesidad como la de la corteza (g3). Necesidad de información: el
+        error de TD es una sorpresa si delta^2 > umbral v, con v la media lenta de delta^2 (la
+        incertidumbre esperada; Yu y Dayan 2005); n cuenta los pasos desde la última sorpresa y la
+        incertidumbre relativa n0 / (n0 + n) decae como en el filtro de Kalman de un mundo estable
+        (el delta-rule bayesiano reducido de Nassar et al. 2010). Necesidad de energía: la de g3,
+        max(hambre(E), hambre(E + tau b)). G = max(las dos); abierta del todo en el período crítico.
+        Local: solo el error de TD, la energía y el balance propios; ningún aviso de tarea."""
+        ca = self.ca
+        d2 = delta * delta
+        sorpresa = d2 > ca["umbral"] * ca["v"]
+        ca["v"] += ca["a"] * (d2 - ca["v"])
+        ca["n"] = 0.0 if sorpresa else ca["n"] + 1.0
+        if 0 < self.cuenta["pasos"] <= self.periodo_critico:
+            G = 1.0
+        else:
+            G = ca["n0"] / (ca["n0"] + ca["n"])
+            E = self._E_prev
+            if E is not None:
+                G = max(G, self._hambre(E), self._hambre(E + self.tau * self.balance))
+        ca["G"] = G
+        c = self.cuenta
+        c["ganancia_accion"] += G
+        c["sorpresas_accion"] += int(sorpresa)
+        c["pasos_accion"] += 1
+        return G
+
     def aprender(self, delta: float, ganancia: float) -> None:
         if self.pendientes > 0:          # dormida: el actor y el crítico no aprenden
             return
@@ -609,11 +704,55 @@ class CerebroTasas(AprendizTresFactores):
             self.cuenta["r_int"] += self.r_int
             self.cuenta["necesidad_explorar"] += n_exp
         delta = float(np.clip(delta, -5.0, 5.0))
+        if self.rd is not None:
+            ad = abs(delta)
+            if self._esc_delta is None:
+                self._esc_delta = ad if ad > 0 else None
+                self._z_delta = 0.0
+            else:
+                self._z_delta = ad / max(self._esc_delta, 1e-12)
+                self._esc_delta += (ad - self._esc_delta) / self.rd["tau"]
         if delta == 0.0:
             return
+        if self.ca is not None:
+            ganancia = ganancia * self.ganancia_accion(delta)
         k = ganancia * delta / (1.0 + float(self.phi @ self.phi))
         self._aplicar(self.w_c, g.eta_critico * k * self.w_c.eleg)
         self._aplicar(self.W_a, g.eta_actor * k * self.W_a.eleg)
+        if self.capas_tf and self.plasticidad != "congelada":
+            p = self.probabilidad_evento(self._nec, self._E)
+            if p >= 1.0 or (p > 0.0 and self.azar_tf.random() < p):
+                self._tercer_factor(k, {l: self.E_tf[l] for l in self.capas_tf})
+
+    def _tercer_factor(self, k: float, elig: dict) -> int:
+        """Cambio de las sinapsis ocultas por el error de TD: eta_tf k e, con la elegibilidad e de cada
+        sinapsis (README 6.25, H2). Devuelve las sinapsis cambiadas, que se cobran."""
+        red = self.red
+        n_tot = 0
+        for l in self.capas_tf:
+            u = (self.tf * k * elig[l]).astype(red.W[l].dtype)
+            dW, db = u[:, :-1], u[:, -1]
+            m = np.abs(dW) >= self.resolucion
+            n = int(m.sum())
+            red.W[l] += dW * m
+            red.b[l] += db
+            n_tot += n
+        self._syn += n_tot
+        self.cuenta["syn_red"] += n_tot
+        self.cuenta["syn_tf"] += n_tot
+        self.cuenta["eventos_tf"] += 1
+        return n_tot
+
+    def _psi_tf(self, e, oh: np.ndarray, pi: np.ndarray) -> dict:
+        """psi ⊗ pre de cada capa oculta: la etiqueta de la sinapsis que deja el acto elegido, por la
+        retroalimentación fija al azar desde el actor (a - pi) y el crítico, compuerta f'(e_post)."""
+        out = {}
+        for l in self.capas_tf:
+            el = e[l].astype(np.float64)
+            psi = self.red.gain * el * (1.0 - el) * (self.B_tf[l] @ (oh - pi) + self.b_tf[l])
+            pre = np.append(e[l - 1].astype(np.float64), 1.0)
+            out[l] = np.outer(psi, pre)
+        return out
 
     def actuar(self, sesgo: np.ndarray, temperatura: float) -> int:
         if self.pendientes > 0:          # dormida: espera (acción 0), sin trazas de elegibilidad
@@ -633,7 +772,110 @@ class CerebroTasas(AprendizTresFactores):
         self.w_c.eleg[0] += self.phi
         self.W_a.eleg *= gl
         self.W_a.eleg += np.outer(oh - pi, self.phi)
+        if self.capas_tf and self._e is not None:
+            for l, x in self._psi_tf(self._e, oh, pi).items():
+                self.E_tf[l] *= gl
+                self.E_tf[l] += x
         return a
+
+    # ------------------------------------------------------------------ repaso despierto (H1)
+    def quiere_repasar(self) -> int:
+        """Cuántas transiciones recientes pide repasar en este paso (0 si ninguna): cuando la
+        sorpresa de este paso, max(|delta| / su media lenta, error de anticipación / su media lenta),
+        supera kappa y no está en el período refractario. No repasa dormida ni congelada."""
+        rd = self.rd
+        if rd is None or self.pendientes > 0 or self.plasticidad == "congelada" or self._refractario > 0:
+            return 0
+        if max(self._z_delta, self._z_err) < rd["kappa"]:
+            return 0
+        self._refractario = rd["largo"]
+        return rd["largo"]
+
+    def _reactivar(self, x: np.ndarray):
+        """Reactivación de una entrada guardada, sin tocar el estado de la percepción: (código
+        sensorial, activaciones, rasgos del actor y del crítico). Sus spikes se cobran."""
+        xr = np.clip(np.asarray(x, np.float32)[self.sentidos], 0.0, 1.0)
+        if self.capa_rala is not None:
+            xr = self.capa_rala(xr)
+        e = self.red.forward(xr)
+        s = self._spikes(e)
+        self._spk += s
+        self.cuenta["spk_aprender"] += s
+        self.cuenta["spk_repaso"] += s
+        h = np.concatenate([e[l] for l in range(1, self.red.L)]).astype(np.float64)
+        xn = x / (np.linalg.norm(x) + 1e-9)
+        return xr, e, np.concatenate([3.0 * xn, self.escala_rasgos * h])
+
+    def repasar(self, transiciones) -> None:
+        """Re-exposición a las transiciones dadas (lo más reciente primero) con las reglas locales de
+        la red: el crítico y el actor con el error de TD de un paso, recalculado con los pesos de ahora
+        (en orden inverso, el valor recién aprendido de un estado entra en el error del anterior); las
+        ocultas con la anticipación del símbolo que llegó, con la compuerta de las ocultas, y con el
+        tercer factor si está. Sin observar: ni el circuito lateral, ni la novedad, ni el hipocampo
+        cambian. Las elegibilidades en línea no se tocan."""
+        if not transiciones:
+            return
+        g = self.g
+        c = self.cuenta
+        syn0 = self._syn
+        c["barridos"] += 1
+        red = self.red
+        _, _, phi_sig = self._reactivar(transiciones[0].x_sig)
+        for tr in transiciones:
+            xr, e, phi = self._reactivar(tr.x)
+            delta = float(np.clip(tr.r + g.gamma * float(self.w_c.w[0] @ phi_sig) - float(self.w_c.w[0] @ phi),
+                                  -5.0, 5.0))
+            k = tr.gan * delta / (1.0 + float(phi @ phi))
+            z = (self.W_a.w @ phi + tr.sesgo) / max(tr.T, 1e-3)
+            z = z - z.max()
+            pi = np.exp(z)
+            pi /= pi.sum()
+            oh = np.zeros(self.n_acciones)
+            oh[tr.a] = 1.0
+            if delta != 0.0:
+                self._aplicar(self.w_c, g.eta_critico * k * phi[None, :])
+                self._aplicar(self.W_a, g.eta_actor * k * np.outer(oh - pi, phi))
+            p = self.probabilidad_evento(self._nec, self._E)
+            if self.capas and (p >= 1.0 or (p > 0.0 and self.azar_repaso.random() < p)):
+                if tr.valido:
+                    self._plasticidad_sin_observar(e, red.deltas(e, self._T[int(tr.simbolo)]))
+                if self.capas_tf and delta != 0.0:
+                    self._tercer_factor(k, self._psi_tf(e, oh, pi))
+            c["repasadas"] += 1
+            phi_sig = phi
+        d = self._syn - syn0
+        c["syn_repaso"] += d
+
+    def _plasticidad_sin_observar(self, e, d) -> None:
+        """La plasticidad de anticipación de las capas plásticas (la traza de la velocidad por modo o la
+        proyectada), sin actualizar las estadísticas del circuito lateral. Las sinapsis se cobran."""
+        red = self.red
+        n_syn = 0
+        for l in self.capas:
+            if self.vm is not None:
+                # la traza sin observar; sus spikes laterales se cobran (como en el sueño)
+                s0 = self.vm.spk_sin_observar
+                Xp = self.vm.traza(l, self.vm.aumentar(e[l - 1][None]), observar=False)
+                s1 = int(round(self.vm.spk_sin_observar - s0))
+                self._spk += s1
+                self.cuenta["spk_aprender"] += s1
+                self.cuenta["spk_lateral"] += s1
+                self.cuenta["spk_repaso"] += s1
+                u = (red.eta * np.outer(d[l], Xp[0])).astype(red.W[l].dtype)
+                dW, db = u[:, :-1], u[:, -1]
+            elif self.ph is not None and len(self.ph.circ[l].M):
+                Xh, _ = self.ph.circ[l].proyectar(self.ph.aumentar(e[l - 1][None]))
+                u = (red.eta * np.outer(d[l], Xh[0])).astype(red.W[l].dtype)
+                dW, db = u[:, :-1], u[:, -1]
+            else:
+                dW = (red.eta * np.outer(d[l], e[l - 1])).astype(red.W[l].dtype)
+                db = (red.eta * d[l]).astype(red.b[l].dtype)
+            m = np.abs(dW) >= self.resolucion
+            n_syn += int(m.sum())
+            red.W[l] += dW * m
+            red.b[l] += db
+        self._syn += n_syn
+        self.cuenta["syn_red"] += n_syn
 
     def actividad(self) -> tuple[int, int]:
         return self._spk, self._syn

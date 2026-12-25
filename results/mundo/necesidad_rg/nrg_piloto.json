@@ -1,0 +1,25 @@
+{
+ "semillas": [
+  100,
+  119
+ ],
+ "medias": {
+  "vm": {
+   "vida": 29654.25,
+   "anticipacion": 0.9519527566393176
+  },
+  "rga_u9_n1000": {
+   "vida": 28449.3,
+   "anticipacion": 0.9468220694955203,
+   "ganancia_accion": 0.9797950850782122
+  },
+  "rgb_10000": {
+   "vida": 27616.05,
+   "anticipacion": 0.9455440704780653
+  }
+ },
+ "pasa": {
+  "rga_u9_n1000": true,
+  "rgb_10000": true
+ }
+}

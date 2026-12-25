@@ -26,6 +26,7 @@ import numpy as np
 from .cerebro import CerebroTasas
 from .genoma import Genoma
 from .pong import VERSIONES
+from .repaso_despierto import MemoriaReciente
 from .senales import Emocion, Homeostasis
 
 
@@ -40,10 +41,14 @@ class AgenteCerebro:
         self.it = interfaz
         self.rng = np.random.default_rng(semilla)
         n = interfaz.N_SENTIDOS
+        kw = dict(VERSIONES[version])
+        tendencia = kw.pop("tendencia", 0.0)          # temperatura por la tendencia (README 6.23)
         self.red = CerebroTasas(n + 2, interfaz.N_ACTOS, g, self.rng, semilla=semilla,
-                                sentidos=np.arange(n), **dict(VERSIONES[version]))
+                                sentidos=np.arange(n), **kw)
         self.homeo = Homeostasis(g)
-        self.emo = Emocion(g)
+        self.emo = Emocion(g, tendencia=tendencia)
+        # repaso despierto (README 6.25): la memoria reciente la guarda el mundo, no el cerebro
+        self.memoria = MemoriaReciente.para(self.red)
         self.accion = -1
         self.V_prev = None
         self.E_prev = None
@@ -71,7 +76,12 @@ class AgenteCerebro:
             delta = r + g.gamma * V - self.V_prev
             self.red.aprender(delta, self.emo.ganancia())
         self.V_prev = V
-        a = self.red.actuar(np.zeros(self.it.N_ACTOS), self.emo.temperatura())
+        if self.memoria is not None:
+            self.memoria.tras_aprender(self.red, x, r, self.emo.ganancia())
+        sesgo, T = np.zeros(self.it.N_ACTOS), self.emo.temperatura()
+        a = self.red.actuar(sesgo, T)
+        if self.memoria is not None:
+            self.memoria.tras_actuar(x, sesgo, T, a)
         self.accion = a
         self.spikes, self.sinapsis = self.red.actividad()
         return a

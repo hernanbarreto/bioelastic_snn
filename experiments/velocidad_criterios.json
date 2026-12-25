@@ -1,0 +1,141 @@
+{
+ "fecha": "2026-12-22",
+ "codigo_base": "main 9af2a2d, con breakout.py, juegos.py, rl_juegos.py y montana.py traídos de agent/bateria (3172e5d) sin cambios salvo el gancho de la memoria reciente en juegos.AgenteCerebro",
+ "descripcion": "Velocidad de aprendizaje (README 6.21). Dos hipótesis contra el default vigente (CerebroTasas: salida en log-odds, velocidad por modo 0.3, tasa 0.3, período crítico de 4 000 pasos y g3), cada una con la misma batería: Pong (la sesión comparable de 10 000 pasos y la vida de 50 000), el Breakout de MinAtar (vida de 200 000), los bancos externos (el acierto en línea) y W4 (regla 8: results/mundo/criterios_necesidad_vel.json). Preinscripción fijada antes de calibrar y de medir; la prueba de humo en una semilla piloto (100) de cada mundo, solo para verificar el código y medir el costo, se hizo antes.",
+ "hipotesis": {
+  "H1_repaso_despierto": {
+   "condicion": "rd",
+   "mecanismo": "CerebroTasas(repaso={kappa, largo}). La red pide repasar cuando la sorpresa del paso, max(|delta TD| / su media lenta, error de anticipación / su media lenta), con medias de tau 1 000 pasos, supera kappa; entonces el mundo le re-presenta las últimas `largo` transiciones (bioelastic/mundo/repaso_despierto.py: un buffer chico del lado del mundo, no del cerebro), la más reciente primero, y el cerebro se re-expone con sus propias reglas locales: el crítico y el actor con el error de TD de un paso recalculado con los pesos de ahora (en orden inverso, el valor recién aprendido de un estado entra en el error del anterior), y las ocultas y la salida con la anticipación del símbolo que llegó, con la misma compuerta de necesidad. Período refractario de `largo` pasos: a lo sumo una transición repasada por paso. Cada transición repasada se cobra como un paso de plasticidad (spikes de la reactivación y sinapsis cambiadas). No repasa dormida; al repasar no observa: el circuito lateral de la velocidad por modo, el hipocampo del sueño, la novedad y los detectores de g3 no cambian, y las elegibilidades en línea no se tocan",
+   "prediccion": "el repaso invertido tras un resultado inesperado propaga el valor hacia los estados que lo precedieron en un barrido (Foster y Wilson 2006; la ganancia de Mattar y Daw 2018), donde TD(lambda) con gamma lambda 0.82 llega unos 6 pasos atrás: más rápido en Pong y Breakout. Riesgo: el costo de energía en W4 y la regla 8",
+   "literatura": "Foster y Wilson 2006 (repaso invertido en vigilia tras la recompensa); Mattar y Daw 2018 (prioridad por ganancia y necesidad); Lin 1992 (repetición de experiencia y repaso hacia atrás; repasar solo acciones de la política vigente: el buffer chico y reciente lo cumple); Schaul et al. 2016 (prioridad por |delta|); McClelland, McNaughton y O'Reilly 1995; Sutton 1990 (Dyna); van Seijen y Sutton 2015 (repaso con aproximación lineal). Dónde chocaron: buffer grande daña (Zhang y Sutton 2017); la tasa de repaso alta sobreajusta lo primero y pierde plasticidad (Nikishin et al. 2022, D'Oro et al. 2023); las trazas lambda no se concilian con el repaso al azar (Daley y Amato 2019): por eso el repaso es corto, reciente, en orden inverso y de un paso"
+  },
+  "H2_tercer_factor": {
+   "condicion": "tf",
+   "mecanismo": "CerebroTasas(tercer_factor=eta_tf). Cada sinapsis oculta lleva una elegibilidad local e <- gamma lambda e + psi pre, psi = f'(e_post) (B_a (a - pi) + b_c), con B_a y b_c fijas al azar (la retroalimentación desde el acto elegido y el crítico, como la retroalimentación fija del resto de la red). El cambio es eta_tf k e, con el k = ganancia delta / (1 + |phi|^2) del actor, sumado a la plasticidad de anticipación, cuando la compuerta de las ocultas abre (su propio sorteo con la misma probabilidad). Solo las ocultas que lee el actor; la salida que anticipa no. Las sinapsis cambiadas se cobran",
+   "prediccion": "las ocultas aprenden también lo que sirve para actuar, no solo lo que predice la entrada: más rápido donde el rasgo útil para actuar no lo da la predicción (Breakout: la columna de llegada de la pelota). Riesgo: el ruido del crédito con retroalimentación al azar y el costo de las sinapsis",
+   "literatura": "Frémaux y Gerstner 2016 y Gerstner et al. 2018 (tres factores y elegibilidad en segundos); Bellec et al. 2020 (e-prop con recompensa: señales de aprendizaje por retroalimentación por neurona); Roelfsema y van Ooyen 2005, Rombouts et al. 2015 y Pozzi et al. 2020 (AGREL, AuGMEnT, Q-AGREL: la etiqueta la deja la retroalimentación del acto elegido y la dopamina la convierte en cambio; 1.5 a 2.5 veces más lento que la retropropagación); Payeur et al. 2021 y Greedy et al. 2022 (ráfagas y dendritas). Dónde chocaron: el refuerzo escalar sin retroalimentación específica escala mal con el número de unidades (Werfel, Xie y Seung 2005); e-prop aprende más lento que BPTT; con objetivos auxiliares, la representación sin recompensa puede alcanzar (Stooke et al. 2021) y la suma con el refuerzo acelera (Jaderberg et al. 2017): por eso el tercer factor se suma a la anticipación y no la reemplaza"
+  },
+  "bancos_H2": "en los bancos externos no hay recompensa ni error de TD: el tercer factor no actúa y la red es idéntica al default por construcción (test). Los bancos miden solo H1"
+ },
+ "calibracion_pong": {
+  "semillas": [
+   100,
+   110
+  ],
+  "pasos": 30000,
+  "rd": {
+   "kappa": [
+    2.0,
+    3.0,
+    5.0
+   ],
+   "largo": [
+    16,
+    32,
+    64
+   ]
+  },
+  "tf": {
+   "eta": [
+    0.003,
+    0.01,
+    0.03,
+    0.1
+   ]
+  },
+  "regla": "mayor tasa de golpe media en la vida piloto (el área bajo la curva de 2 500 pasos, la regla de la elección del RL de 6.19); empate dentro de 0.005: menos spikes por paso. Regla del borde: si el elegido queda en un borde, un paso más hacia afuera (kappa /1.5 o x1.5, con kappa >= 1; largo /2 o x2, con largo >= 4; eta /3 o x3), hasta dos por lado, en las mismas semillas, antes de elegir",
+  "chequeo_w4": "results/mundo/criterios_necesidad_vel.json, campo piloto: el elegido se corre en W4 en las semillas piloto 100 a 119 contra vm; si no pasa, el siguiente de la calibración, hasta 3",
+  "una_sola_red": "los parámetros elegidos son los de todos los mundos y los bancos: ni kappa ni largo ni eta_tf se recalibran por mundo"
+ },
+ "fijados": {
+  "repaso": {
+   "kappa": 2.0,
+   "largo": 8
+  },
+  "tercer_factor": 0.001,
+  "grande": 56,
+  "nota": "2026-12-24, antes de correr ninguna vida de medición. Chequeo con el cobro, tasa media en la vida (default 0.755): rd_k3_L8 0.746, rd_k2_L8 0.796, rd_k7.5_L16 0.748; pasa solo rd_k2_L8. En el chequeo piloto de W4, rd_k3_L8 no pasa (vida 25 742 contra 29 654; anticipación 0.958 contra 0.952) y tf_0.001 pasa. El chequeo de W4 de rd_k2_L8 no se corre: es el único que pasa el de Pong, así que se mide con cualquier resultado, y la medición de W4 lo responde con más semillas. Expectativa declarada: por el costo del repaso, es probable que la vida de H1 en W4 baje; se aplica la separación de causas de la regla 8. grande: gasto por paso en las semillas 100 a 104, rd_k2_L8 1.163e-3; default con 40, 48, 56 y 64 unidades por oculta, 1.050, 1.147, 1.293 y 1.447e-3: n 56"
+ },
+ "pong": {
+  "semillas_medicion": [
+   1000,
+   1100
+  ],
+  "semillas_video": [
+   1000
+  ],
+  "pasos_vida": 50000,
+  "criterio_tasa": 0.9,
+  "azar_tasa_resto_p95": 0.5333,
+  "condiciones": [
+   "default",
+   "rd",
+   "tf"
+  ],
+  "pruebas": {
+   "sesion": "pasos 0 a 10 000, la sesión comparable con DishBrain (6.19): largo medio (golpes por peloteo) de los minutos 6 a 20 (pasos 2 500 a 10 000), con la regla simétrica; binario de McNemar: tasa de golpe de esa ventana > 0.533 (percentil 95 del azar)",
+   "vida": "50 000 pasos con dificultad fija, regla de prioridad de 6.19: (1) tasa de golpe de los pasos 40 000 a 50 000, binario = llega al criterio (0.9 en una ventana de 2 500); (2) pasos hasta el criterio; (3) spikes por paso"
+  },
+  "dqn": "descriptivo: el DQN de 6.19 medido en las semillas 0 a 99, sin parear (t de Welch)",
+  "sonda_pasos": 5000
+ },
+ "breakout": {
+  "juego": "el de bateria_criterios.json (agent/bateria): minatar breakout, acciones pegajosas 0.1, 3 acciones, pago 0.05 por ladrillo, pérdida 0.1",
+  "semillas_medicion": [
+   1000,
+   1020
+  ],
+  "semillas_video": [
+   1000
+  ],
+  "pasos_video": 300,
+  "pasos_vida": 200000,
+  "umbral_retorno": 3.0,
+  "cortes": [
+   100000,
+   200000
+  ],
+  "despega_final": 6.0,
+  "condiciones": [
+   "default",
+   "rd",
+   "tf"
+  ],
+  "prueba": "regla de prioridad de la batería: (1) final = media de los últimos 100 episodios, binario = llega al umbral 3.0 (media de 100 episodios); (2) pasos hasta el umbral; (3) spikes por paso",
+  "descriptivo": "fracción de vidas que despegan (final >= 6.0: en la medición de la batería las vidas son bimodales, 8 de 30 terminan en 10 a 13 y las otras entre 1.2 y 3.5), con McNemar informado sin veredicto; distancia con el DQN y el AC(lambda) de la batería en las semillas 0 a 29 (sin parear), y con las cifras publicadas de Young y Tian 2019 en los cortes",
+  "sonda_pasos": 10000
+ },
+ "bancos": {
+  "bancos": [
+   "pmnist_agem",
+   "pmnist_hlop",
+   "smnist_mir"
+  ],
+  "semillas": "0 a 9, la convención de los bancos (9.1): el control es el default medido (medsc_h3c_lo_vm, results/externo/hiperparametros_modos.json), que se reproduce bit a bit (verificado en smnist_mir, semilla piloto 100)",
+  "candidato": "h3c_lo_vm_rd con la tasa del default en cada banco y kappa y largo fijados en Pong (en los bancos cada muestra es una experiencia; la sorpresa del lote es la de su muestra más sorprendente)",
+  "prueba": "acierto en línea mayor que el del default con IC 95 % > 0 en alguno de los tres; informado: el acierto final con el margen de 2 puntos de 6.14, el olvido y las muestras repasadas por muestra",
+  "regla_disparo": "si con kappa y largo fijados el repaso no se dispara en las semillas piloto 100 y 101 de un banco, ese banco es idéntico al default por construcción y no se corre en las semillas de medición; se informa así"
+ },
+ "regla": "comparación simétrica pareada por semilla (README 5.2), la de Pong y la batería: diferencia media candidato - default con IC 95 % (t pareada) y McNemar exacto unilateral sobre el binario. Gana: IC > 0 y McNemar no significativo a favor del default; pierde: IC < 0 y McNemar no significativo a favor del candidato; si no, empata. Regla de prioridad: cada nivel decide solo si el anterior empata",
+ "decision": {
+  "gana_en_una_prueba_valida": "gana en al menos una de: Pong sesión, Pong vida, Breakout vida, acierto en línea de un banco; y no pierde en ninguna de las tres de juego (Pong sesión, Pong vida, Breakout vida). Una pérdida en los bancos se informa como costo y no bloquea, como en 6.14",
+  "entra_al_default": "gana en una prueba válida y cumple la regla 8 en W4 (results/mundo/criterios_necesidad_vel.json). Si no cumple: candidata fuera del default con tests (regla 6) y registro en la sección 7",
+  "combinacion": "si H1 y H2 entran por separado, se mide rdtf en Pong (las mismas semillas), en Breakout y en W4 antes de adoptar. Entra la combinación si cumple lo mismo contra el default y no pierde contra ninguna de las dos piezas solas en Pong vida ni en Breakout vida (regla de prioridad). Si no, entra la pieza que gane la comparación directa rd contra tf en Pong vida (regla de prioridad), después en Breakout; con empate, la de menos spikes por paso en Pong"
+ },
+ "videos": "si una hipótesis mejora Pong o Breakout, un video comparativo con el default en la semilla de medición 1000 desde los registros (pong_video.py y juegos_video.py), con el rótulo completo de los videos de Pong",
+ "presupuesto": "30 h de CPU; mediciones con un proceso, nice 19 y OMP_NUM_THREADS=1 mientras la CPU esté ocupada",
+ "desvios": [],
+ "sonda": "enmienda 1, 2026-12-22, antes de correr ninguna vida de medición (durante la calibración), descriptiva y sin veredicto: sonda lineal de las ocultas pedida por la coordinación. En los últimos 5 000 pasos de cada vida de Pong y los últimos 10 000 de Breakout se guardan la actividad de las ocultas, la entrada sensorial y la variable que haría falta representar para actuar (Pong: altura de llegada de la pelota relativa a la paleta, por el método de las imágenes; Breakout: columna de llegada relativa a la paleta, con la dirección interna del juego). Regresión lineal con cresta (lambda 1e-3 n) ajustada en la primera mitad y R² en la segunda, desde las ocultas, desde la entrada y desde las dos. Solo lee: no cambia la vida",
+ "examen": "juicio final adicional (examen único de main, README 5.9, experiments/examen.py, semillas 7000 a 7004): cada hipótesis que cumpla esta preinscripción se pasa también por el examen; si sale «inducida» o «empeora», no entra al default",
+ "enmienda_2": "2026-12-22, antes de correr ninguna vida de medición, por el presupuesto de CPU (la máquina está compartida con otras tres mediciones): Breakout con 20 semillas (1000 a 1019) en lugar de 30; el DQN de Pong descriptivo con las vidas ya medidas (semillas 0 a 99, sin parear) en lugar de correrlo de nuevo; regla del disparo en los bancos; el examen único como juicio final adicional, por pedido de la coordinación. La sección del README pasa a ser la 6.23 (la 6.21 y la 6.22 son de la batería, ya fusionada en main)",
+ "pilotos_de_diseno": "descriptivo, durante la calibración y fuera de la grilla, en semillas piloto de Pong (results/velocidad/pilotos_variantes/): con largo 32 a 64, algunas vidas piloto con repaso quedan atascadas en una política que casi siempre se queda quieta (tasa ~0.4). Dos variantes exploratorias, sin el actor en el repaso y con el disparo solo por recompensa mayor que la esperada (Ambrose, Pfeiffer y Foster 2016), evitan parte del atasco pero no aceleran; no se adoptan: el mecanismo preinscrito no cambia y la calibración, que penaliza las vidas atascadas, elige",
+ "control_grande": {
+  "enmienda": "enmienda 3, 2026-12-22, antes de correr ninguna vida de medición (durante la calibración), por el requisito de main 408f404 (Lo que sigue 14): toda pieza se compara también contra el default con más unidades y el mismo gasto",
+  "condicion": "grande: el default con ocultas (n, n)",
+  "ancho": "n es el menor de 40, 48, 56 y 64 tal que el gasto de energía por paso del default con ocultas (n, n) (1e-6 por spike y 4e-8 por sinapsis, la cuenta de Pong) en las semillas piloto 100 a 104, 30 000 pasos, alcance el del candidato más caro elegido en la calibración en las mismas semillas; si ninguno alcanza, 64",
+  "parametros": "el tercer factor no agrega parámetros aprendidos (B_a y b_c son fijas al azar): con los mismos parámetros, su control es el default mismo. El repaso despierto tampoco: su control con el mismo gasto es grande",
+  "prueba": "Pong, las mismas 100 semillas de medición, la sesión y la vida con la regla de prioridad. Una pieza que gana contra el default «aporta algo que no se obtiene agrandando la red» si contra grande no pierde en ninguna de las dos pruebas de Pong y gana en al menos una; si no, se informa como no demostrado. Breakout y W4 sin el control, por el presupuesto de CPU (declarado)"
+ },
+ "enmienda_4": "2026-12-22, antes de correr ninguna vida de medición: al fusionar main (sueño por necesidad), la traza de la velocidad por modo sin observar cobra sus spikes laterales; el repaso despierto la usa y los cobra, como el sueño. La calibración de H1 se hizo sin ese cobro (unos 75 spikes por transición repasada). Chequeo: el elegido (rd_k3_L8) se corre de nuevo con el cobro en las semillas piloto 100 a 109 (results/velocidad/pong/calibracion_cobro/); si su tasa media en la vida queda debajo de la del default en las mismas semillas, se chequea el siguiente de la calibración, hasta 3",
+ "enmienda_4_resultado": "rd_k3_L8 no pasa el chequeo: con el cobro, 0.746 contra 0.755 del default en las semillas 100 a 109 (sin el cobro, 0.825). Con 20 configuraciones y 10 semillas, parte de la ventaja de la calibración era selección. Se chequean los dos siguientes, rd_k2_L8 y rd_k7.5_L16. Precisión que faltaba, fijada antes de verlos: se toma el primero que no quede debajo del default, en el orden de la calibración; si ninguno pasa, se mide rd_k3_L8, como en la regla del chequeo de W4"
+}

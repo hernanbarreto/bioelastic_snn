@@ -1,0 +1,10 @@
+Diagnóstico en semillas piloto de Pong (30 000 pasos), variante exploratoria del repaso despierto sin el actor
+(solo el crítico y las ocultas se re-exponen), kappa 3; tasa de golpe por ventana de 2 500 pasos y su media (auc).
+Default en las mismas semillas: 100 0.67, 103 0.83, 106 0.74.
+rd_critico 103 auc 0.704 [0.34, 0.31, 0.43, 0.7, 0.48, 0.63, 0.67, 0.96, 1.0, 0.93, 1.0, 1.0]
+rd_critico_L64 103 auc 0.764 [0.34, 0.31, 0.47, 0.5, 0.86, 0.87, 1.0, 0.96, 0.96, 1.0, 0.9, 1.0]
+rd_critico 106 auc 0.733 [0.35, 0.19, 0.45, 0.53, 0.6, 0.9, 0.89, 1.0, 0.97, 1.0, 0.94, 0.97]
+rd_critico_L64 106 auc 0.682 [0.35, 0.19, 0.55, 0.45, 0.52, 0.53, 0.73, 0.96, 0.97, 0.96, 0.97, 1.0]
+rd_critico 100 auc 0.747 [0.33, 0.45, 0.53, 0.66, 0.79, 0.7, 0.9, 1.0, 0.97, 0.85, 0.86, 0.93]
+rd_critico_L64 100 auc 0.763 [0.36, 0.52, 0.59, 0.65, 0.47, 0.75, 0.9, 1.0, 0.96, 0.96, 1.0, 1.0]
+Atasco diagnosticado (semilla 103, kappa 3, largo 32, con el actor): a los 20 000 pasos la política elige quedarse en el 95 % de los pasos (pi máx 0.95), tasa 0.48; el default en la misma semilla, 1.0.
