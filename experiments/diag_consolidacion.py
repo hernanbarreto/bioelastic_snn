@@ -23,6 +23,21 @@ alcanzado), breakout y carro.
 
     python experiments/diag_consolidacion.py correr 100-109
     python experiments/diag_consolidacion.py resumen
+
+Causa del resultado de la calibración (descriptivo, mismas semillas): desde el paso 100 000 de Pong con
+dificultad fija, tres copias siguen 20 000 pasos con el nivel fijo y 50 000 con el mundo que evoluciona: la
+viva; «dos_vias», con la cadena encendida recién ahí, la variable lenta en el promedio de 30 000 pasos y 30 veces
+más ancha que la rápida (tau 1 000); y «tasa31», la plasticidad del actor y del crítico dividida por 31, la que
+esa cadena deja a la larga.
+
+    python experiments/diag_consolidacion.py causa 100-109
+    python experiments/diag_consolidacion.py resumen_causa
+
+¿Se distingue en la sinapsis lo que se repite de lo que es ruido? A lo largo de vidas del default, el cociente
+R = |media de los cambios|^2 / media de |cambio|^2 del actor y del crítico (medias móviles, tau 2 000), contra el
+mismo cociente con el signo sorteado por tramos de 25 pasos, que conserva la correlación corta de la traza.
+
+    python experiments/diag_consolidacion.py consistencia 100-105
 """
 from __future__ import annotations
 
@@ -190,8 +205,115 @@ def resumen() -> dict:
     return out
 
 
+def causa(semillas):
+    from bioelastic.dendritas.consolidacion import Cadena
+    d = SALIDA / "causa"
+    d.mkdir(parents=True, exist_ok=True)
+    for s in semillas:
+        f = d / f"s{s}.json"
+        if f.exists():
+            continue
+        ag, m = crear("pong", s)
+        red = ag.red
+        prom = [np.zeros_like(red.W_a.w), np.zeros_like(red.w_c.w)]
+
+        def gancho(t, ag):
+            a = max(1.0 / 30_000, 1.0 / (t + 1))
+            prom[0] += a * (red.W_a.w - prom[0])
+            prom[1] += a * (red.w_c.w - prom[1])
+
+        correr(ag, m, 100_000, gancho)
+        l0, f0 = _marca("pong", m)
+        out = {"semilla": s, "tasa_T0": l0 / max(l0 + f0, 1), "ramas": {}}
+        for nombre in ("vivo", "dos_vias", "tasa31"):
+            for tramo, T1 in (("fijo", 20_000), ("evoluciona", 50_000)):
+                a2, m2 = copy.deepcopy(ag), copy.deepcopy(m)
+                r = a2.red
+                if tramo == "evoluciona":
+                    m2.cfg = replace(m2.cfg, evolucion_desde=100_000)
+                if nombre == "dos_vias":
+                    r.cuenta.update(syn_consolidar=0.0, recorrido_accion=0.0)
+                    r._ancla = [r.W_a.w.copy(), r.w_c.w.copy()]
+                    r.cadenas = []
+                    for w, u in ((r.W_a.w, prom[0]), (r.w_c.w, prom[1])):
+                        c = Cadena(w, variables=2, tau=1000.0, razon=30.0)
+                        c.u[0][:] = u
+                        c.t = int(c.habilita[0])
+                        r.cadenas.append((w, c))
+                elif nombre == "tasa31":
+                    g = r.aprender
+                    r.aprender = lambda dl, gan, g=g: g(dl, gan / 31.0)
+                l0, f0 = _marca("pong", m2)
+                correr(a2, m2, T1)
+                l1, f1 = _marca("pong", m2)
+                out["ramas"][f"{nombre}_{tramo}"] = {"logros": l1 - l0, "fallas": f1 - f0, "nivel": m2.nivel}
+        f.write_text(json.dumps(out))
+        print(s, {k: (int(v["fallas"]), v["nivel"]) for k, v in out["ramas"].items()}, flush=True)
+
+
+def resumen_causa() -> dict:
+    R = [json.loads(f.read_text()) for f in sorted((SALIDA / "causa").glob("s*.json"))]
+    out = {"n": len(R)}
+    x = {k: np.array([[r["ramas"][k]["fallas"], r["ramas"][k]["nivel"]] for r in R], float) for k in R[0]["ramas"]}
+    for k, v in x.items():
+        out[k] = {"errores": int(v[:, 0].sum()), "nivel": round(float(v[:, 1].mean()), 2)}
+        b = x["vivo_" + k.split("_")[-1]]
+        if not k.startswith("vivo"):
+            out[k]["menos_vivo"] = _ic(v[:, 0] - b[:, 0]) if k.endswith("fijo") else _ic(v[:, 1] - b[:, 1])
+    (SALIDA / "causa" / "resumen.json").write_text(json.dumps(out, indent=1))
+    print(json.dumps(out, indent=1))
+    return out
+
+
+def consistencia(semillas, tau: float = 2000.0, tramo: int = 25):
+    d = SALIDA / "consistencia"
+    d.mkdir(parents=True, exist_ok=True)
+    for s in semillas:
+        for mundo, T in (("pong_nivel", 150_000), ("breakout", 100_000), ("carro", 50_000)):
+            f = d / f"{mundo}_s{s}.json"
+            if f.exists():
+                continue
+            ag, m = crear(mundo, s)
+            red = ag.red
+            rng = np.random.default_rng(s + 77)
+            est = {k: {"m": np.zeros_like(M.w), "z": np.zeros_like(M.w), "v": np.zeros_like(M.w), "w": M.w.copy()}
+                   for k, M in (("actor", red.W_a), ("critico", red.w_c))}
+            signo = [1.0]
+            serie = []
+
+            def gancho(t, ag):
+                if t % tramo == 0:
+                    signo[0] = 1.0 if rng.random() < 0.5 else -1.0
+                for k, M in (("actor", red.W_a), ("critico", red.w_c)):
+                    e = est[k]
+                    g = M.w - e["w"]
+                    e["w"][:] = M.w
+                    e["m"] += (g - e["m"]) / tau
+                    e["z"] += (signo[0] * g - e["z"]) / tau
+                    e["v"] += (g * g - e["v"]) / tau
+                if (t + 1) % 2500 == 0:
+                    l, q = _marca(mundo, m)
+                    fila = [t + 1, l, q, getattr(m, "nivel", 0)]
+                    for k in ("actor", "critico"):
+                        e = est[k]
+                        n = float(e["v"].sum()) + 1e-30
+                        fila += [float((e["m"] ** 2).sum()) / n, float((e["z"] ** 2).sum()) / n]
+                    serie.append(fila)
+
+            correr(ag, m, T, gancho)
+            f.write_text(json.dumps({"mundo": mundo, "semilla": s, "serie": serie,
+                                     "columnas": ["t", "logros", "fallas", "nivel", "R_actor", "R0_actor", "R_critico", "R0_critico"]}))
+            print("consistencia", mundo, s, [[x[0], *(round(v, 4) for v in x[4:])] for x in serie[1::max(1, len(serie) // 5)]], flush=True)
+
+
 if __name__ == "__main__":
-    if sys.argv[1] == "correr":
+    if sys.argv[1] == "causa":
+        causa(_rango(sys.argv[2]))
+    elif sys.argv[1] == "resumen_causa":
+        resumen_causa()
+    elif sys.argv[1] == "consistencia":
+        consistencia(_rango(sys.argv[2]))
+    elif sys.argv[1] == "correr":
         todo(_rango(sys.argv[2]), tuple(sys.argv[3].split(",")) if len(sys.argv) > 3 else tuple(MUNDOS))
     else:
         resumen()
