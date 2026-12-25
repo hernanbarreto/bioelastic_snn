@@ -960,3 +960,167 @@ pmnist_agem medsc_h3c_lo_vm_rd_eps0.3_eta0.01_kappa2_largo8_s2 A 0.6132 en líne
 pmnist_agem medsc_h3c_lo_vm_rd_eps0.3_eta0.01_kappa2_largo8_s3 A 0.6135 en línea 0.8092 {'barridos': 483, 'repasadas': 3864, 'repasadas_por_muestra': 0.003788235294117647}
 pmnist_agem medsc_h3c_lo_vm_rd_eps0.3_eta0.01_kappa2_largo8_s4 A 0.6344 en línea 0.8059 {'barridos': 332, 'repasadas': 2656, 'repasadas_por_muestra': 0.002603921568627451}
 pmnist_agem medsc_h3c_lo_vm_rd_eps0.3_eta0.01_kappa2_largo8_s5 A 0.6250 en línea 0.8028 {'barridos': 116, 'repasadas': 928, 'repasadas_por_muestra': 0.0009098039215686274}
+pmnist_agem medsc_h3c_lo_vm_rd_eps0.3_eta0.01_kappa2_largo8_s6 A 0.6492 en línea 0.8115 {'barridos': 827, 'repasadas': 6616, 'repasadas_por_muestra': 0.0064862745098039215}
+pmnist_agem medsc_h3c_lo_vm_rd_eps0.3_eta0.01_kappa2_largo8_s7 A 0.6287 en línea 0.8026 {'barridos': 309, 'repasadas': 2472, 'repasadas_por_muestra': 0.002423529411764706}
+pmnist_agem medsc_h3c_lo_vm_rd_eps0.3_eta0.01_kappa2_largo8_s8 A 0.6267 en línea 0.8090 {'barridos': 429, 'repasadas': 3432, 'repasadas_por_muestra': 0.003364705882352941}
+pmnist_agem medsc_h3c_lo_vm_rd_eps0.3_eta0.01_kappa2_largo8_s9 A 0.6431 en línea 0.8076 {'barridos': 537, 'repasadas': 4296, 'repasadas_por_muestra': 0.004211764705882353}
+pmnist_hlop calsc_h3c_lo_vm_rd_eps0.3_eta0.1_kappa2_largo8_s100 en línea 0.8529 {'barridos': 1382, 'repasadas': 11056, 'repasadas_por_muestra': 0.018426666666666668}
+pmnist_hlop calsc_h3c_lo_vm_rd_eps0.3_eta0.1_kappa2_largo8_s101 en línea 0.8518 {'barridos': 857, 'repasadas': 6856, 'repasadas_por_muestra': 0.011426666666666667}
+pmnist_hlop medsc_h3c_lo_vm_rd_eps0.3_eta0.1_kappa2_largo8_s0 A 0.6791 en línea 0.8512 {'barridos': 1026, 'repasadas': 8208, 'repasadas_por_muestra': 0.01368}
+pmnist_hlop medsc_h3c_lo_vm_rd_eps0.3_eta0.1_kappa2_largo8_s1 A 0.7188 en línea 0.8526 {'barridos': 1283, 'repasadas': 10264, 'repasadas_por_muestra': 0.017106666666666666}
+pmnist_hlop medsc_h3c_lo_vm_rd_eps0.3_eta0.1_kappa2_largo8_s2 A 0.7160 en línea 0.8492 {'barridos': 1362, 'repasadas': 10896, 'repasadas_por_muestra': 0.01816}
+pmnist_hlop medsc_h3c_lo_vm_rd_eps0.3_eta0.1_kappa2_largo8_s3 A 0.6919 en línea 0.8522 {'barridos': 1410, 'repasadas': 11280, 'repasadas_por_muestra': 0.0188}
+pmnist_hlop medsc_h3c_lo_vm_rd_eps0.3_eta0.1_kappa2_largo8_s4 A 0.7190 en línea 0.8495 {'barridos': 839, 'repasadas': 6712, 'repasadas_por_muestra': 0.011186666666666666}
+pmnist_hlop medsc_h3c_lo_vm_rd_eps0.3_eta0.1_kappa2_largo8_s5 A 0.7013 en línea 0.8499 {'barridos': 1062, 'repasadas': 8496, 'repasadas_por_muestra': 0.01416}
+pmnist_hlop medsc_h3c_lo_vm_rd_eps0.3_eta0.1_kappa2_largo8_s6 A 0.7036 en línea 0.8526 {'barridos': 1409, 'repasadas': 11272, 'repasadas_por_muestra': 0.018786666666666667}
+pmnist_hlop medsc_h3c_lo_vm_rd_eps0.3_eta0.1_kappa2_largo8_s7 A 0.7002 en línea 0.8496 {'barridos': 941, 'repasadas': 7528, 'repasadas_por_muestra': 0.012546666666666666}
+pmnist_hlop medsc_h3c_lo_vm_rd_eps0.3_eta0.1_kappa2_largo8_s8 A 0.7154 en línea 0.8538 {'barridos': 1109, 'repasadas': 8872, 'repasadas_por_muestra': 0.014786666666666667}
+pmnist_hlop medsc_h3c_lo_vm_rd_eps0.3_eta0.1_kappa2_largo8_s9 A 0.7000 en línea 0.8513 {'barridos': 1421, 'repasadas': 11368, 'repasadas_por_muestra': 0.018946666666666667}
+smnist_mir calsc_h3c_lo_vm_rd_eps0.3_eta0.03_kappa2_largo8_s100 en línea 0.4738 {'barridos': 0, 'repasadas': 0, 'repasadas_por_muestra': 0.0}
+smnist_mir calsc_h3c_lo_vm_rd_eps0.3_eta0.03_kappa2_largo8_s101 en línea 0.3972 {'barridos': 0, 'repasadas': 0, 'repasadas_por_muestra': 0.0}
+{
+ "pmnist_agem": {
+  "gana_en_linea": true,
+  "final_no_inferior": true,
+  "repasadas_por_muestra": 0.003326274509803922
+ },
+ "pmnist_hlop": {
+  "gana_en_linea": true,
+  "final_no_inferior": false,
+  "repasadas_por_muestra": 0.015816
+ },
+ "smnist_mir": {
+  "gana_en_linea": false,
+  "final_no_inferior": true,
+  "repasadas_por_muestra": 0.0
+ }
+}
+repaso_despierto pong 7000 {'pong_sesion': 2.1379310344827585, 'pong_vida': 0.9553571428571429, 'pong_mundo': 11.0}
+repaso_despierto pong 7001 {'pong_sesion': 1.5, 'pong_vida': 0.9747899159663865, 'pong_mundo': 13.0}
+repaso_despierto pong 7002 {'pong_sesion': 1.5142857142857142, 'pong_vida': 0.9636363636363636, 'pong_mundo': 15.0}
+repaso_despierto pong 7003 {'pong_sesion': 1.0, 'pong_vida': 0.3968253968253968, 'pong_mundo': 0.0}
+repaso_despierto pong 7004 {'pong_sesion': 0.6842105263157895, 'pong_vida': 1.0, 'pong_mundo': 18.0}
+repaso_despierto breakout 7000 {'breakout': 16.55}
+repaso_despierto breakout 7001 {'breakout': 2.62}
+repaso_despierto breakout 7002 {'breakout': 12.3}
+repaso_despierto breakout 7003 {'breakout': 2.51}
+repaso_despierto breakout 7004 {'breakout': 2.5}
+repaso_despierto montana 7000 {'montana': -200.0}
+repaso_despierto montana 7001 {'montana': -200.0}
+repaso_despierto montana 7002 {'montana': -200.0}
+repaso_despierto montana 7003 {'montana': -200.0}
+repaso_despierto montana 7004 {'montana': -200.0}
+repaso_despierto carro 7000 {'carro': 405.3}
+repaso_despierto carro 7001 {'carro': 369.77}
+repaso_despierto carro 7002 {'carro': 322.64}
+repaso_despierto carro 7003 {'carro': 381.28}
+repaso_despierto carro 7004 {'carro': 402.27}
+repaso_despierto w4 7000 {'w4_vida': 30000.0, 'w4_anticipacion': 0.969829647889915, 'w4_balance': -1.7538296000044825e-05}
+repaso_despierto w4 7001 {'w4_vida': 29679.0, 'w4_anticipacion': 0.9662283538118848, 'w4_balance': -6.171456606738623e-05}
+repaso_despierto w4 7002 {'w4_vida': 30000.0, 'w4_anticipacion': 0.9704461698092955, 'w4_balance': -1.3927938666692038e-05}
+repaso_despierto w4 7003 {'w4_vida': 8965.0, 'w4_anticipacion': 0.8618878823683865, 'w4_balance': -0.0001655224831323361}
+repaso_despierto w4 7004 {'w4_vida': 30000.0, 'w4_anticipacion': 0.974964457852214, 'w4_balance': -1.4040292000046834e-05}
+repaso_despierto smnist_mir 7000
+repaso_despierto smnist_mir 7001
+repaso_despierto smnist_mir 7002
+repaso_despierto smnist_mir 7003
+repaso_despierto smnist_mir 7004
+repaso_despierto pmnist_hlop 7000
+repaso_despierto pmnist_hlop 7001
+repaso_despierto pmnist_agem 7000
+repaso_despierto pmnist_agem 7001
+# Examen: repaso_despierto
+
+Configuración: `{"repaso": {"kappa": 2.0, "largo": 8}}`
+
+Juicio: **sin efecto**. Mejora en: ninguno. Empeora en: ninguno.
+
+| Medida | n | Candidato [IC 95 %] | Default | Diferencia [IC 95 %] | McNemar | Veredicto | Contra RL |
+|---|---|---|---|---|---|---|---|
+| breakout | 5 | 7.3 [-0.997, 15.6] | 5.62 | 1.68 [-6.97, 10.3] | 1 contra 2 | empata | dqn 5.41 (empata); acl 16.1 (peor) |
+| carro | 5 | 376 [335, 418] | 424 | -47.9 [-115, 19.4] | 0 contra 0 | empata | dqn 158 (mejor); acl 273 (mejor) |
+| externo_pmnist_agem | 2 | 0.802 [0.773, 0.831] | 0.802 | 0.000214 [-0.00101, 0.00144] | 0 contra 0 | empata | — |
+| externo_pmnist_hlop | 2 | 0.852 [0.839, 0.865] | 0.851 | 0.000913 [-0.000463, 0.00229] | 0 contra 0 | empata | — |
+| externo_smnist_mir | 5 | 0.438 [0.418, 0.458] | 0.438 | 0 [0, 0] | 0 contra 0 | empata | — |
+| montana | 5 | -200 [-200, -200] | -200 | 0 [0, 0] | 0 contra 0 | empata | dqn -142 (peor); acl -200 (empata) |
+| pong_mundo | 5 | 11.4 [2.86, 19.9] | 13.8 | -2.4 [-11.4, 6.58] | 0 contra 1 | empata | dqn 3.63 (mejor); a2c 12.5 (empata); ppo 10.5 (empata) |
+| pong_sesion | 5 | 1.37 [0.677, 2.06] | 1.07 | 0.298 [-0.201, 0.797] | 2 contra 1 | empata | dqn 7.04 (peor); a2c 2.78 (peor); ppo 3.01 (peor) |
+| pong_vida | 5 | 0.858 [0.537, 1.18] | 0.95 | -0.092 [-0.363, 0.179] | 0 contra 1 | empata | dqn 0.863 (empata); a2c 0.91 (empata); ppo 0.879 (empata) |
+| w4_anticipacion | 5 | 0.949 [0.888, 1.01] | 0.956 | -0.00704 [-0.0528, 0.0387] | 0 contra 2 | empata | — |
+| w4_balance | 5 | -5.45e-05 [-0.000136, 2.65e-05] | -2.17e-05 | -3.29e-05 [-0.000115, 4.88e-05] | 0 contra 2 | empata | — |
+| w4_vida | 5 | 2.57e+04 [1.41e+04, 3.74e+04] | 3e+04 | -4.27e+03 [-1.59e+04, 7.37e+03] | 0 contra 2 | empata | — |
+
+{
+ "juicio": "sin efecto",
+ "mundos": {
+  "breakout": "empata",
+  "carro": "empata",
+  "externo": "empata",
+  "montana": "empata",
+  "pong": "empata",
+  "w4": "empata"
+ }
+}
+tercer_factor pong 7000 {'pong_sesion': 1.4594594594594594, 'pong_vida': 0.9809523809523809, 'pong_mundo': 15.0}
+tercer_factor pong 7001 {'pong_sesion': 1.0217391304347827, 'pong_vida': 0.9711538461538461, 'pong_mundo': 15.0}
+tercer_factor pong 7002 {'pong_sesion': 1.3, 'pong_vida': 0.9827586206896551, 'pong_mundo': 15.0}
+tercer_factor pong 7003 {'pong_sesion': 1.1304347826086956, 'pong_vida': 0.9714285714285714, 'pong_mundo': 16.0}
+tercer_factor pong 7004 {'pong_sesion': 0.7735849056603774, 'pong_vida': 0.9803921568627451, 'pong_mundo': 11.0}
+tercer_factor breakout 7000 {'breakout': 2.79}
+tercer_factor breakout 7001 {'breakout': 10.75}
+tercer_factor breakout 7002 {'breakout': 11.68}
+tercer_factor breakout 7003 {'breakout': 2.96}
+tercer_factor breakout 7004 {'breakout': 3.83}
+tercer_factor montana 7000 {'montana': -200.0}
+tercer_factor montana 7001 {'montana': -200.0}
+tercer_factor montana 7002 {'montana': -200.0}
+tercer_factor montana 7003 {'montana': -200.0}
+tercer_factor montana 7004 {'montana': -200.0}
+tercer_factor carro 7000 {'carro': 393.23}
+tercer_factor carro 7001 {'carro': 431.11}
+tercer_factor carro 7002 {'carro': 450.38}
+tercer_factor carro 7003 {'carro': 431.4}
+tercer_factor carro 7004 {'carro': 444.6}
+tercer_factor w4 7000 {'w4_vida': 30000.0, 'w4_anticipacion': 0.9489877312264975, 'w4_balance': -2.819998800002851e-05}
+tercer_factor w4 7001 {'w4_vida': 30000.0, 'w4_anticipacion': 0.9684156529385901, 'w4_balance': -1.990895333337194e-05}
+tercer_factor w4 7002 {'w4_vida': 30000.0, 'w4_anticipacion': 0.9685743862762496, 'w4_balance': -5.392764000019556e-06}
+tercer_factor w4 7003 {'w4_vida': 30000.0, 'w4_anticipacion': 0.9327284355264209, 'w4_balance': -5.62971440000321e-05}
+tercer_factor w4 7004 {'w4_vida': 30000.0, 'w4_anticipacion': 0.9652013325608343, 'w4_balance': -2.8321961333359565e-05}
+tercer_factor smnist_mir 7000
+tercer_factor smnist_mir 7001
+tercer_factor smnist_mir 7002
+tercer_factor smnist_mir 7003
+tercer_factor smnist_mir 7004
+tercer_factor pmnist_hlop 7000
+tercer_factor pmnist_hlop 7001
+tercer_factor pmnist_agem 7000
+tercer_factor pmnist_agem 7001
+# Examen: tercer_factor
+
+Configuración: `{"tercer_factor": 0.001}`
+
+Juicio: **sin efecto**. Mejora en: ninguno. Empeora en: ninguno.
+
+| Medida | n | Candidato [IC 95 %] | Default | Diferencia [IC 95 %] | McNemar | Veredicto | Contra RL |
+|---|---|---|---|---|---|---|---|
+| breakout | 5 | 6.4 [0.909, 11.9] | 5.62 | 0.782 [-6.39, 7.96] | 2 contra 0 | empata | dqn 5.41 (empata); acl 16.1 (peor) |
+| carro | 5 | 430 [402, 458] | 424 | 6.03 [-25.9, 37.9] | 0 contra 0 | empata | dqn 158 (mejor); acl 273 (mejor) |
+| montana | 5 | -200 [-200, -200] | -200 | 0 [0, 0] | 0 contra 0 | empata | dqn -142 (peor); acl -200 (empata) |
+| pong_mundo | 5 | 14.4 [12, 16.8] | 13.8 | 0.6 [-3.19, 4.39] | 0 contra 0 | empata | dqn 3.63 (mejor); a2c 12.5 (mejor); ppo 10.5 (mejor) |
+| pong_sesion | 5 | 1.14 [0.811, 1.46] | 1.07 | 0.0677 [-0.153, 0.288] | 1 contra 1 | empata | dqn 7.04 (peor); a2c 2.78 (peor); ppo 3.01 (peor) |
+| pong_vida | 5 | 0.977 [0.97, 0.984] | 0.95 | 0.0272 [-0.0317, 0.0861] | 0 contra 0 | empata | dqn 0.863 (mejor); a2c 0.91 (mejor); ppo 0.879 (mejor) |
+| w4_anticipacion | 5 | 0.957 [0.937, 0.976] | 0.956 | 0.00107 [-0.0152, 0.0174] | 0 contra 0 | empata | — |
+| w4_balance | 5 | -2.76e-05 [-5.07e-05, -4.59e-06] | -2.17e-05 | -5.95e-06 [-3.95e-05, 2.76e-05] | 0 contra 0 | empata | — |
+| w4_vida | 5 | 3e+04 [3e+04, 3e+04] | 3e+04 | 0 [0, 0] | 0 contra 0 | empata | — |
+
+{
+ "juicio": "sin efecto",
+ "mundos": {
+  "breakout": "empata",
+  "carro": "empata",
+  "montana": "empata",
+  "pong": "empata",
+  "w4": "empata"
+ }
+}
+FIN
