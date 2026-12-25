@@ -682,3 +682,120 @@ regulacion_a pong 7004 {'pong_sesion': 0.7735849056603774, 'pong_vida': 0.971962
 regulacion_a breakout 7000 {'breakout': 12.86}
 regulacion_a breakout 7001 {'breakout': 11.68}
 regulacion_a breakout 7002 {'breakout': 2.75}
+regulacion_a breakout 7003 {'breakout': 1.12}
+regulacion_a breakout 7004 {'breakout': 3.05}
+regulacion_a montana 7000 {'montana': -200.0}
+regulacion_a montana 7001 {'montana': -200.0}
+regulacion_a montana 7002 {'montana': -200.0}
+regulacion_a montana 7003 {'montana': -200.0}
+regulacion_a montana 7004 {'montana': -200.0}
+regulacion_a carro 7000 {'carro': 421.64}
+regulacion_a carro 7001 {'carro': 388.15}
+regulacion_a carro 7002 {'carro': 452.79}
+regulacion_a carro 7003 {'carro': 424.38}
+regulacion_a carro 7004 {'carro': 444.62}
+regulacion_a w4 7000 {'w4_vida': 30000.0, 'w4_anticipacion': 0.9447546943517859, 'w4_balance': -8.22023866669389e-06}
+regulacion_a w4 7001 {'w4_vida': 30000.0, 'w4_anticipacion': 0.9436971891705467, 'w4_balance': -1.3370050666705839e-05}
+regulacion_a w4 7002 {'w4_vida': 30000.0, 'w4_anticipacion': 0.9676059950895965, 'w4_balance': -4.6072440000032417e-05}
+regulacion_a w4 7003 {'w4_vida': 30000.0, 'w4_anticipacion': 0.9404910057698834, 'w4_balance': -3.5338632000038986e-05}
+regulacion_a w4 7004 {'w4_vida': 30000.0, 'w4_anticipacion': 0.9585807769414079, 'w4_balance': -7.321186666695273e-06}
+regulacion_a smnist_mir 7000
+regulacion_a smnist_mir 7001
+regulacion_a smnist_mir 7002
+regulacion_a smnist_mir 7003
+regulacion_a smnist_mir 7004
+regulacion_a pmnist_hlop 7000
+regulacion_a pmnist_hlop 7001
+regulacion_a pmnist_agem 7000
+regulacion_a pmnist_agem 7001
+# Examen: regulacion_a
+
+Configuración: `{"compuerta_accion": {"n0": 1000, "umbral": 9}}`
+
+Juicio: **sin efecto**. Mejora en: ninguno. Empeora en: ninguno.
+
+| Medida | n | Candidato [IC 95 %] | Default | Diferencia [IC 95 %] | McNemar | Veredicto | Contra RL |
+|---|---|---|---|---|---|---|---|
+| breakout | 5 | 6.29 [-0.565, 13.1] | 5.62 | 0.672 [-0.841, 2.19] | 0 contra 0 | empata | dqn 5.41 (empata); acl 16.1 (peor) |
+| carro | 5 | 426 [395, 457] | 424 | 2.2 [-10.8, 15.2] | 0 contra 0 | empata | dqn 158 (mejor); acl 273 (mejor) |
+| montana | 5 | -200 [-200, -200] | -200 | 0 [0, 0] | 0 contra 0 | empata | dqn -142 (peor); acl -200 (empata) |
+| pong_mundo | 5 | 13.2 [10.2, 16.2] | 13.8 | -0.6 [-2.02, 0.816] | 0 contra 1 | empata | dqn 3.63 (mejor); a2c 12.5 (empata); ppo 10.5 (mejor) |
+| pong_sesion | 5 | 1.07 [0.744, 1.4] | 1.07 | 0 [0, 0] | 0 contra 0 | empata | dqn 7.04 (peor); a2c 2.78 (peor); ppo 3.01 (peor) |
+| pong_vida | 5 | 0.963 [0.902, 1.02] | 0.95 | 0.0128 [-0.0227, 0.0482] | 0 contra 0 | empata | dqn 0.863 (mejor); a2c 0.91 (mejor); ppo 0.879 (mejor) |
+| w4_anticipacion | 5 | 0.951 [0.937, 0.965] | 0.956 | -0.00469 [-0.0156, 0.00622] | 0 contra 0 | empata | — |
+| w4_balance | 5 | -2.21e-05 [-4.39e-05, -2.27e-07] | -2.17e-05 | -3.91e-07 [-7.73e-06, 6.95e-06] | 0 contra 0 | empata | — |
+| w4_vida | 5 | 3e+04 [3e+04, 3e+04] | 3e+04 | 0 [0, 0] | 0 contra 0 | empata | — |
+
+{
+ "juicio": "sin efecto",
+ "mundos": {
+  "breakout": "empata",
+  "carro": "empata",
+  "montana": "empata",
+  "pong": "empata",
+  "w4": "empata"
+ }
+}
+regulacion_b pong 7000 {'pong_sesion': 2.259259259259259, 'pong_vida': 1.0, 'pong_mundo': 14.0}
+regulacion_b pong 7001 {'pong_sesion': 0.9787234042553191, 'pong_vida': 0.9915966386554622, 'pong_mundo': 16.0}
+regulacion_b pong 7002 {'pong_sesion': 1.4864864864864864, 'pong_vida': 0.9385964912280702, 'pong_mundo': 14.0}
+regulacion_b pong 7003 {'pong_sesion': 1.1304347826086956, 'pong_vida': 0.9743589743589743, 'pong_mundo': 16.0}
+regulacion_b pong 7004 {'pong_sesion': 0.7735849056603774, 'pong_vida': 0.9532710280373832, 'pong_mundo': 16.0}
+regulacion_b breakout 7000 {'breakout': 2.95}
+regulacion_b breakout 7001 {'breakout': 2.94}
+regulacion_b breakout 7002 {'breakout': 2.78}
+regulacion_b breakout 7003 {'breakout': 1.29}
+regulacion_b breakout 7004 {'breakout': 1.43}
+regulacion_b montana 7000 {'montana': -200.0}
+regulacion_b montana 7001 {'montana': -200.0}
+regulacion_b montana 7002 {'montana': -200.0}
+regulacion_b montana 7003 {'montana': -200.0}
+regulacion_b montana 7004 {'montana': -200.0}
+regulacion_b carro 7000 {'carro': 418.16}
+regulacion_b carro 7001 {'carro': 419.0}
+regulacion_b carro 7002 {'carro': 447.04}
+regulacion_b carro 7003 {'carro': 450.35}
+regulacion_b carro 7004 {'carro': 389.0}
+regulacion_b w4 7000 {'w4_vida': 30000.0, 'w4_anticipacion': 0.9599048838485458, 'w4_balance': -2.672307733337531e-05}
+regulacion_b w4 7001 {'w4_vida': 30000.0, 'w4_anticipacion': 0.9652710159039273, 'w4_balance': -1.9817728000030417e-05}
+regulacion_b w4 7002 {'w4_vida': 30000.0, 'w4_anticipacion': 0.955060598476994, 'w4_balance': -3.0523052000041194e-05}
+regulacion_b w4 7003 {'w4_vida': 30000.0, 'w4_anticipacion': 0.9401836593953032, 'w4_balance': -6.611259866669122e-05}
+regulacion_b w4 7004 {'w4_vida': 30000.0, 'w4_anticipacion': 0.9506427273997485, 'w4_balance': -3.8361706666820385e-06}
+regulacion_b smnist_mir 7000
+regulacion_b smnist_mir 7001
+regulacion_b smnist_mir 7002
+regulacion_b smnist_mir 7003
+regulacion_b smnist_mir 7004
+regulacion_b pmnist_hlop 7000
+regulacion_b pmnist_hlop 7001
+regulacion_b pmnist_agem 7000
+regulacion_b pmnist_agem 7001
+# Examen: regulacion_b
+
+Configuración: `{"tendencia": 10000.0}`
+
+Juicio: **sin efecto**. Mejora en: ninguno. Empeora en: ninguno.
+
+| Medida | n | Candidato [IC 95 %] | Default | Diferencia [IC 95 %] | McNemar | Veredicto | Contra RL |
+|---|---|---|---|---|---|---|---|
+| breakout | 5 | 2.28 [1.23, 3.32] | 5.62 | -3.34 [-8.32, 1.64] | 0 contra 1 | empata | dqn 5.41 (peor); acl 16.1 (peor) |
+| carro | 5 | 425 [394, 456] | 424 | 0.596 [-48.4, 49.6] | 0 contra 0 | empata | dqn 158 (mejor); acl 273 (mejor) |
+| montana | 5 | -200 [-200, -200] | -200 | 0 [0, 0] | 0 contra 0 | empata | dqn -142 (peor); acl -200 (empata) |
+| pong_mundo | 5 | 15.2 [13.8, 16.6] | 13.8 | 1.4 [-2.49, 5.29] | 0 contra 0 | empata | dqn 3.63 (mejor); a2c 12.5 (mejor); ppo 10.5 (mejor) |
+| pong_sesion | 5 | 1.33 [0.601, 2.05] | 1.07 | 0.256 [-0.242, 0.754] | 1 contra 1 | empata | dqn 7.04 (peor); a2c 2.78 (peor); ppo 3.01 (peor) |
+| pong_vida | 5 | 0.972 [0.94, 1] | 0.95 | 0.0214 [-0.0523, 0.0951] | 0 contra 0 | empata | dqn 0.863 (mejor); a2c 0.91 (mejor); ppo 0.879 (mejor) |
+| w4_anticipacion | 5 | 0.954 [0.942, 0.966] | 0.956 | -0.0015 [-0.0206, 0.0176] | 0 contra 0 | empata | — |
+| w4_balance | 5 | -2.94e-05 [-5.79e-05, -9.42e-07] | -2.17e-05 | -7.73e-06 [-3.45e-05, 1.9e-05] | 0 contra 0 | empata | — |
+| w4_vida | 5 | 3e+04 [3e+04, 3e+04] | 3e+04 | 0 [0, 0] | 0 contra 0 | empata | — |
+
+{
+ "juicio": "sin efecto",
+ "mundos": {
+  "breakout": "empata",
+  "carro": "empata",
+  "montana": "empata",
+  "pong": "empata",
+  "w4": "empata"
+ }
+}
+FIN
