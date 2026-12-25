@@ -1,0 +1,284 @@
+{
+ "semillas": [
+  3900,
+  4171,
+  272
+ ],
+ "sueno": {
+  "memoria": "episodica",
+  "por_asamblea": 50,
+  "n_dg": 512,
+  "k_dg": 16,
+  "n_sonda": 100,
+  "muestras": 4,
+  "max_ausentes": 8,
+  "n_ausente": 100,
+  "max_repasos": 2000,
+  "chequeo": 50,
+  "margen_fiel": 1000000000.0,
+  "k": 12,
+  "seguro": true,
+  "bloque": 20,
+  "repasos_por_paso": 10,
+  "theta_on": 0.02
+ },
+ "tabla": {
+  "se": {
+   "n": 272,
+   "vida_media": 28573.889705882353,
+   "sobreviven": 234,
+   "energia_aprender_por_paso": 0.000492203194619705,
+   "balance_por_paso": -3.814403856219262e-05,
+   "pred_real_acierto": 0.9496681406461822,
+   "pred_real_acierto_ultimo_tercio": 0.9697077986621082,
+   "necesidad_media": 0.11181350235946678
+  },
+  "vm": {
+   "n": 272,
+   "vida_media": 29028.352941176472,
+   "sobreviven": 236,
+   "energia_aprender_por_paso": 0.00039490092882195213,
+   "balance_por_paso": -3.578570520466435e-05,
+   "pred_real_acierto": 0.9517460547993757,
+   "pred_real_acierto_ultimo_tercio": 0.9735117774500313,
+   "necesidad_media": 0.10755592797819075
+  }
+ },
+ "comparaciones": {
+  "vida_se-0.9vm": {
+   "n": 272,
+   "media": 2448.372058823529,
+   "ic95": [
+    1802.7455762090183,
+    3093.99854143804
+   ],
+   "a_mejor_en": 245,
+   "b_mejor_en": 27,
+   "mcnemar_a_sobrevive_b_no": 27,
+   "mcnemar_b_sobrevive_a_no": 29,
+   "p_a_mejor": 0.6555601196383303,
+   "p_b_mejor": 0.4469265474175108
+  },
+  "vida_se-vm": {
+   "n": 272,
+   "media": -454.4632352941176,
+   "ic95": [
+    -1123.674367768192,
+    214.74789717995685
+   ],
+   "a_mejor_en": 32,
+   "b_mejor_en": 33,
+   "mcnemar_a_sobrevive_b_no": 27,
+   "mcnemar_b_sobrevive_a_no": 29,
+   "p_a_mejor": 0.6555601196383303,
+   "p_b_mejor": 0.4469265474175108
+  },
+  "anticipacion_se-vm": {
+   "n": 272,
+   "media": -0.002077914153193339,
+   "ic95": [
+    -0.004973222941178724,
+    0.0008173946347920461
+   ],
+   "a_mejor_en": 128,
+   "b_mejor_en": 144,
+   "mcnemar_a_sobrevive_b_no": 27,
+   "mcnemar_b_sobrevive_a_no": 29,
+   "p_a_mejor": 0.6555601196383303,
+   "p_b_mejor": 0.4469265474175108
+  },
+  "balance_se-vm": {
+   "n": 272,
+   "media": -2.3583333575282776e-06,
+   "ic95": [
+    -9.265855966528379e-06,
+    4.549189251471822e-06
+   ],
+   "a_mejor_en": 150,
+   "b_mejor_en": 122,
+   "mcnemar_a_sobrevive_b_no": 27,
+   "mcnemar_b_sobrevive_a_no": 29,
+   "p_a_mejor": 0.6555601196383303,
+   "p_b_mejor": 0.4469265474175108
+  },
+  "energia_aprender_se-vm": {
+   "n": 272,
+   "media": 9.730226579775297e-05,
+   "ic95": [
+    8.790643388391516e-05,
+    0.00010669809771159079
+   ],
+   "a_mejor_en": 241,
+   "b_mejor_en": 31,
+   "mcnemar_a_sobrevive_b_no": 27,
+   "mcnemar_b_sobrevive_a_no": 29,
+   "p_a_mejor": 0.6555601196383303,
+   "p_b_mejor": 0.4469265474175108
+  },
+  "anticipacion_vuelve_se-vm": {
+   "n": 272,
+   "media": -0.00047993617280070987,
+   "ic95": [
+    -0.002176062299011526,
+    0.001216189953410106
+   ],
+   "a_mejor_en": 151,
+   "b_mejor_en": 121,
+   "mcnemar_a_sobrevive_b_no": 27,
+   "mcnemar_b_sobrevive_a_no": 29,
+   "p_a_mejor": 0.6555601196383303,
+   "p_b_mejor": 0.4469265474175108
+  },
+  "anticipacion_nueva_se-vm": {
+   "n": 272,
+   "media": -0.005358401861054315,
+   "ic95": [
+    -0.01626267360839795,
+    0.00554586988628932
+   ],
+   "a_mejor_en": 133,
+   "b_mejor_en": 139,
+   "mcnemar_a_sobrevive_b_no": 27,
+   "mcnemar_b_sobrevive_a_no": 29,
+   "p_a_mejor": 0.6555601196383303,
+   "p_b_mejor": 0.4469265474175108
+  }
+ },
+ "reaprendizaje_por_tipo": {
+  "se": {
+   "vuelve": {
+    "cambios": 4804,
+    "recuperados": 4762,
+    "mediana_km_pasos": 222.0,
+    "mediana_pasos_recuperados": 222.0,
+    "acierto_previo_medio": 0.9608139050791007,
+    "acierto_caida_medio": 0.939898001665279
+   },
+   "nueva": {
+    "cambios": 1373,
+    "recuperados": 1169,
+    "mediana_km_pasos": 334.0,
+    "mediana_pasos_recuperados": 325.0,
+    "acierto_previo_medio": 0.9417880553532411,
+    "acierto_caida_medio": 0.6482083029861617
+   }
+  },
+  "vm": {
+   "vuelve": {
+    "cambios": 4869,
+    "recuperados": 4826,
+    "mediana_km_pasos": 221.0,
+    "mediana_pasos_recuperados": 220.0,
+    "acierto_previo_medio": 0.9616830971452043,
+    "acierto_caida_medio": 0.9331762168823168
+   },
+   "nueva": {
+    "cambios": 1389,
+    "recuperados": 1211,
+    "mediana_km_pasos": 331.0,
+    "mediana_pasos_recuperados": 323.0,
+    "acierto_previo_medio": 0.9358891288696904,
+    "acierto_caida_medio": 0.6406659467242621
+   }
+  }
+ },
+ "fraccion_estable": {
+  "se": 1.0,
+  "vm": 1.0
+ },
+ "costo_del_sueno": {
+  "suenos": 66.0,
+  "repasos": 1320.0,
+  "pasos_dormido": 132.0,
+  "fraccion_dormido": 0.004625764767683569,
+  "sondas": 159.4264705882353,
+  "alarmas": 11.117647058823529,
+  "energia_sueno": 0.879968571617647,
+  "energia_sonda": 1.8170802169117646,
+  "asambleas": 12.191176470588236,
+  "contextos_abiertos": 2.047794117647059,
+  "energia_sueno_por_paso": 3.087510602047078e-05,
+  "energia_sonda_por_paso": 6.31897123377481e-05,
+  "vidas_que_duermen": 210,
+  "vidas_fieles_al_final": 272,
+  "brecha_fidelidad": [
+   0.17460217414682977,
+   0.08401844656005893,
+   0.27584749702564937
+  ],
+  "habituaciones": 0.1323529411764706,
+  "cambio_sinaptico_por_muestra": 0.01864249565974184
+ },
+ "criterios": {
+  "1_vida_no_inferior": true,
+  "2_anticipacion_no_inferior": true
+ },
+ "w4_no_empeora": true,
+ "libro_de_energia": {
+  "_gasto_por_paso": {
+   "n": 272,
+   "media": 7.251197035896175e-05,
+   "ic95": [
+    4.919480374600186e-05,
+    9.582913697192163e-05
+   ],
+   "a_mejor_en": 169,
+   "b_mejor_en": 103,
+   "mcnemar_a_sobrevive_b_no": 27,
+   "mcnemar_b_sobrevive_a_no": 29,
+   "p_a_mejor": 0.6555601196383303,
+   "p_b_mejor": 0.4469265474175108
+  },
+  "_penalidad_por_paso": {
+   "n": 272,
+   "media": 5.421538977454253e-06,
+   "ic95": [
+    -5.166808413168089e-07,
+    1.1359758796225313e-05
+   ],
+   "a_mejor_en": 133,
+   "b_mejor_en": 136,
+   "mcnemar_a_sobrevive_b_no": 27,
+   "mcnemar_b_sobrevive_a_no": 29,
+   "p_a_mejor": 0.6555601196383303,
+   "p_b_mejor": 0.4469265474175108
+  },
+  "_ingreso_por_paso": {
+   "n": 272,
+   "media": 7.608725794690208e-05,
+   "ic95": [
+    5.2301123368117926e-05,
+    9.987339252568624e-05
+   ],
+   "a_mejor_en": 171,
+   "b_mejor_en": 99,
+   "mcnemar_a_sobrevive_b_no": 27,
+   "mcnemar_b_sobrevive_a_no": 29,
+   "p_a_mejor": 0.6555601196383303,
+   "p_b_mejor": 0.4469265474175108
+  },
+  "_e_sueno_sonda_por_paso": {
+   "n": 272,
+   "media": 9.406481835821888e-05,
+   "ic95": [
+    8.623289390919421e-05,
+    0.00010189674280724355
+   ],
+   "a_mejor_en": 272,
+   "b_mejor_en": 0,
+   "mcnemar_a_sobrevive_b_no": 27,
+   "mcnemar_b_sobrevive_a_no": 29,
+   "p_a_mejor": 0.6555601196383303,
+   "p_b_mejor": 0.4469265474175108
+  }
+ },
+ "causas_de_muerte": {
+  "se": {
+   "energia": 38.0
+  },
+  "vm": {
+   "energia": 36.0
+  }
+ },
+ "causa_de_la_perdida_de_vida": null
+}

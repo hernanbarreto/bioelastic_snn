@@ -1511,21 +1511,21 @@ def veredicto_sn(prefijo=PREFIJO, cand="sn"):
         print("faltan vidas:", faltan)
         return None
     sn, vm = R[cand], R["vm"]
-    C = {"vida_sn-0.9vm": comparar(sn, vm, factor=1 - M["vida"]), "vida_sn-vm": comparar(sn, vm),
-         "anticipacion_sn-vm": comparar(sn, vm, "pred_real_acierto"),
-         "balance_sn-vm": comparar(sn, vm, "balance_por_paso"),
-         "energia_aprender_sn-vm": comparar(sn, vm, "energia_aprender_por_paso")}
+    C = {f"vida_{cand}-0.9vm": comparar(sn, vm, factor=1 - M["vida"]), f"vida_{cand}-vm": comparar(sn, vm),
+         f"anticipacion_{cand}-vm": comparar(sn, vm, "pred_real_acierto"),
+         f"balance_{cand}-vm": comparar(sn, vm, "balance_por_paso"),
+         f"energia_aprender_{cand}-vm": comparar(sn, vm, "energia_aprender_por_paso")}
     for tp in ("vuelve", "nueva"):
         par = [(x, y) for x, y in zip(sn, vm) if (x.get("acierto_por_tipo") or {}).get(tp) is not None
                and (y.get("acierto_por_tipo") or {}).get(tp) is not None]
         if len(par) > 2:
-            C[f"anticipacion_{tp}_sn-vm"] = comparar([{**x, "t": x["acierto_por_tipo"][tp]} for x, _ in par],
+            C[f"anticipacion_{tp}_{cand}-vm"] = comparar([{**x, "t": x["acierto_por_tipo"][tp]} for x, _ in par],
                                                      [{**y, "t": y["acierto_por_tipo"][tp]} for _, y in par], "t")
     reap = {c: {tp: _reap(R[c], tp) for tp in ("vuelve", "nueva")} for c in (cand, "vm")}
     est = {c: [estabilidad(r) for r in R[c]] for c in (cand, "vm")}
     frac_est = {c: float(np.mean([e is not None and e["estable"] for e in v])) for c, v in est.items()}
-    c1 = no_inferior(C["vida_sn-0.9vm"], 0.0)
-    c2 = bool(C["anticipacion_sn-vm"]["ic95"][0] > -M["anticipacion"])
+    c1 = no_inferior(C[f"vida_{cand}-0.9vm"], 0.0)
+    c2 = bool(C[f"anticipacion_{cand}-vm"]["ic95"][0] > -M["anticipacion"])
     su = [r["sueno_resumen"] for r in sn]
     sueno = {k: float(np.mean([r[k] for r in sn])) for k in
              ("suenos", "repasos", "pasos_dormido", "fraccion_dormido", "sondas", "alarmas", "energia_sueno",
