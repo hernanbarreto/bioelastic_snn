@@ -89,6 +89,11 @@ aprendizaje de e-prop con recompensa, Bellec et al. 2020). El cambio es eta_tf k
 ganancia delta / (1 + |phi|^2) del actor, cuando la compuerta de las ocultas abre (con su propio sorteo).
 Las sinapsis cambiadas se cobran.
 
+Consolidación en la sinapsis (candidata; dendritas/consolidacion.py): con consolidacion = {"variables",
+"tau", "donde"}, cada peso del actor y del crítico, o de toda la red, es la variable rápida de una cadena
+de variables cada vez más lentas (Benna y Fusi 2016). El flujo se integra en cada paso despierto y las
+variables que cambian se cobran como sinapsis.
+
 Sueño (README 6.13, 6.18 y 6.23; dendritas/repaso.py): con sueno = {...} el cerebro tiene el hipocampo
 generativo. Con "umbral" y "repasos_por_unidad", duerme por presión (6.18). Con "theta_on", duerme por
 necesidad (6.23): cada n_sonda eventos de aprendizaje se sondea a sí mismo con muestras generadas, y
@@ -162,7 +167,8 @@ class CerebroTasas(AprendizTresFactores):
                  tau_lento: float = 1000.0, periodo_critico: int = 4000, proyeccion: float = 0.0,
                  salida: str = "logodds", modos: float = 0.3, sueno: dict | None = None, rala: int = 0,
                  rala_activas: int = 16, repaso: dict | None = None, tercer_factor: float = 0.0,
-                 accion_reposo: int | None = 0, compuerta_accion: dict | None = None):
+                 accion_reposo: int | None = 0, compuerta_accion: dict | None = None,
+                 consolidacion: dict | None = None):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -301,6 +307,23 @@ class CerebroTasas(AprendizTresFactores):
             self.azar_tf = np.random.default_rng(semilla + 6029)
         if self.ca is not None:
             self.cuenta.update(ganancia_accion=0.0, sorpresas_accion=0, pasos_accion=0)
+        # consolidación en la sinapsis (dendritas/consolidacion.py): variables lentas acopladas a cada peso
+        # del actor y del crítico (donde "accion") o de toda la red ("toda"). tasa escala la plasticidad del
+        # actor y del crítico; con variables = 1 y tasa < 1 es el control que solo aprende más despacio
+        self.cadenas = []
+        self.tasa_accion = 1.0
+        if consolidacion:
+            from ..dendritas.consolidacion import Cadena
+            co = dict(consolidacion)
+            donde = co.pop("donde", "accion")
+            if donde not in ("accion", "toda"):
+                raise ValueError(f"donde {donde!r}: accion o toda")
+            self.tasa_accion = float(co.pop("tasa", 1.0))
+            pesos = [self.W_a.w, self.w_c.w]
+            if donde == "toda":
+                pesos += [x for l in self.capas for x in (self.red.W[l], self.red.b[l])]
+            self.cadenas = [(w, Cadena(w, resolucion=resolucion, **co)) for w in pesos]
+            self.cuenta.update(syn_consolidar=0.0)
 
     # ------------------------------------------------------------------ compuerta
     def _hambre(self, E: float) -> float:
@@ -643,6 +666,11 @@ class CerebroTasas(AprendizTresFactores):
         if self.pendientes > 0:          # dormida: el actor y el crítico no aprenden
             return
         g = self.g
+        if self.cadenas and self.plasticidad != "congelada":
+            n = sum(cad.paso(w) for w, cad in self.cadenas)
+            self._syn += n
+            self.cuenta["syn_consolidar"] += n
+            ganancia = ganancia * self.tasa_accion
         delta = float(np.clip(delta, -5.0, 5.0))
         if self.rd is not None:
             ad = abs(delta)
