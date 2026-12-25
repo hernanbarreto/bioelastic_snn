@@ -39,15 +39,18 @@ class Cadena:
         self.habilita = self.C[1:] / self.g if self.N > 1 else np.zeros(0)
         self.u = [w.astype(np.float64).copy() for _ in range(self.N - 1)]
         self.t = 0
+        self._dt = 0
 
-    def paso(self, w: np.ndarray) -> int:
-        """Un paso de tiempo. Cada `cada` pasos integra el flujo y cambia w en el lugar. Devuelve cuántas
-        variables cambiaron."""
-        self.t += 1
-        if self.N < 2 or self.t % self.cada:
+    def paso(self, w: np.ndarray, pasos: int = 1) -> int:
+        """Pasan `pasos` pasos de tiempo (en un banco, las muestras del lote). Cuando se juntan `cada`,
+        integra el flujo y cambia w en el lugar. Devuelve cuántas variables cambiaron."""
+        self.t += pasos
+        self._dt += pasos
+        if self.N < 2 or self._dt < self.cada:
             return 0
+        dt, self._dt = self._dt, 0
         v = [w, *self.u]
-        J = [self.cada * self.g[k] * (v[k].astype(np.float64) - v[k + 1]) for k in range(self.N - 1)]
+        J = [dt * self.g[k] * (v[k].astype(np.float64) - v[k + 1]) for k in range(self.N - 1)]
         n = 0
         for k in range(self.N):
             d = np.zeros(w.shape)

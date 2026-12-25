@@ -103,3 +103,28 @@ def test_en_el_cerebro_cambia_los_pesos_y_se_cobra(donde, n):
             assert b.red.cadenas[2][0] is b.red.red.W[1]
     finally:
         del VERSIONES["_co"]
+
+
+def test_en_los_bancos_y_por_lotes():
+    import pathlib
+    import sys
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "experiments"))
+    import exp_externo as XE
+    rng = np.random.default_rng(0)
+    X, y = rng.random((400, 12)).astype(np.float32), rng.integers(0, 4, 400)
+    hp = {"eta": 0.1, "eps": 0.3}
+    redes = [XE.construir("h3c_lo_vm", [12, 8, 4], hp, 0),
+             XE.construir("h3c_lo_vm_co", [12, 8, 4], {**hp, "variables": 1, "tau": 100.0}, 0),
+             XE.construir("h3c_lo_vm_co", [12, 8, 4], {**hp, "variables": 2, "tau": 100.0}, 0)]
+    for i in range(0, 400, 10):
+        for r in redes:
+            r.train_batch(X[i:i + 10], y[i:i + 10])
+    assert np.array_equal(redes[0].W[1], redes[1].W[1])
+    assert not np.array_equal(redes[0].W[1], redes[2].W[1]) and np.isfinite(redes[2].W[1]).all()
+    # el tiempo se cuenta en muestras: un lote de 8 y ocho pasos de a uno llegan a lo mismo
+    a, b = np.ones(2), np.ones(2)
+    ca, cb = (Cadena(np.zeros(2), variables=2, tau=100.0, cada=8) for _ in range(2))
+    for _ in range(8):
+        ca.paso(a)
+    cb.paso(b, 8)
+    assert np.array_equal(a, b) and np.array_equal(ca.u[0], cb.u[0]) and ca.t == cb.t

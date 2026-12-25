@@ -230,7 +230,8 @@ class RedTasas:
     Con lote 1, h3c es exp_conjunciones.RateSym.step y fa/bp son rate.RateNet.step (tests)."""
 
     def __init__(self, sizes, regla="h3c", eta=0.1, seed=0, amp=0.125, pb=0.5, gain=4.0, y0=1.0,
-                 hlop_tau=None, salida="h3c", sueno=None, modos_eps=None, rala=None, repaso=None):
+                 hlop_tau=None, salida="h3c", sueno=None, modos_eps=None, rala=None, repaso=None,
+                 consolidacion=None):
         if regla not in ("h3c", "res", "fa", "dfa", "bp"):
             raise ValueError(regla)
         if salida not in ("h3c", "logodds"):
@@ -296,6 +297,14 @@ class RedTasas:
                        "tau": float(repaso.get("tau", 1000.0))}
             self._esc_err, self._z_err, self._refractario = 0.9, 0.0, 0
             self.repasadas = self.barridos = 0
+        # consolidación en la sinapsis (bioelastic/dendritas/consolidacion.py) en todos los pesos plásticos;
+        # cada muestra es un paso de tiempo
+        self.cadenas = []
+        if consolidacion:
+            from bioelastic.dendritas.consolidacion import Cadena
+            co = {k: v for k, v in consolidacion.items() if k != "donde"}
+            self.cadenas = [(x, Cadena(x, **co)) for l in range(L if regla == "res" else 1, L + 1)
+                            for x in (self.W[l], self.b[l])]
 
     def forward(self, X):
         E = [np.asarray(X, self.f32) if self.capa_rala is None else self.capa_rala(X)]
@@ -416,6 +425,8 @@ class RedTasas:
         la red no observa: el circuito lateral no aprende ni cambia sus estadísticas (tampoco el de
         la velocidad por modo). Con medir, devuelve el cambio sináptico relativo sum_l |dW_l| / |W_l|."""
         n = len(T)
+        for x, cad in self.cadenas:
+            cad.paso(x, n)
         ph = self.ph
         D = self.deltas(E, T)
         first = self.L if self.regla == "res" else 1
@@ -659,6 +670,9 @@ def construir(aprendiz: str, sizes, hp: dict, seed: int, xi: float = 0.1):
     if a == "h3c_lo_vm_rd":      # el default con el repaso despierto (README 6.25, H1)
         return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds", modos_eps=hp["eps"],
                         repaso={"kappa": hp["kappa"], "largo": int(hp["largo"])})
+    if a == "h3c_lo_vm_co":      # el default con la consolidación en la sinapsis, en toda la red
+        return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds", modos_eps=hp["eps"],
+                        consolidacion={k: hp[k] for k in ("variables", "tau")})
     if a == "h3c_lo_vm_sn":      # el default con sueño por necesidad (criterios_etapa5_sn.json)
         su = {k: hp[k] for k in CLAVES_SN if k in hp}
         return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds", modos_eps=hp["eps"], sueno=su)
