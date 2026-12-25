@@ -9,7 +9,7 @@ temporal). Descriptivo, en semillas piloto, sin tocar criterios. Cada variante c
   pr               D
   pr_sin_ensenar   los grupos prospectivos aprenden y se cobran, pero su error no baja a las ocultas
 
-    python experiments/diag_curiosidad.py correr {pong|montana|breakout|w4} VARIANTE[,VARIANTE] A-B
+    python experiments/diag_curiosidad.py correr {pong|montana|breakout|carro|w4} VARIANTE[,VARIANTE] A-B
     python experiments/diag_curiosidad.py informe
 """
 from __future__ import annotations
@@ -30,7 +30,7 @@ from bioelastic.mundo.cerebro import CerebroTasas  # noqa: E402
 
 SALIDA = C.SALIDA / "diagnostico"
 BASE = {"default": "default", "cu": "cu", "cu_barajada": "cu", "cu_tarde": "cu", "pr": "pr", "pr_sin_ensenar": "pr"}
-PASOS = {"pong": 50000, "montana": 100000, "breakout": 200000}
+PASOS = {"pong": 50000, "carro": 50000, "montana": 100000, "breakout": 200000}
 MEDIDA: dict = {}
 _aprender = CerebroTasas.aprender
 _init = CerebroTasas.__init__
