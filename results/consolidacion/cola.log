@@ -179,3 +179,18 @@ pong 7000 {'pong_sesion': True, 'pong_vida': True, 'pong_mundo': True} {'pasos':
 pong 7001 {'pong_sesion': True, 'pong_vida': True, 'pong_mundo': True} {'pasos': 4617, 'acotados': 0}
 pong 7002 {'pong_sesion': True, 'pong_vida': True, 'pong_mundo': True} {'pasos': 4584, 'acotados': 0}
 breakout 7000 {'breakout': True} {'pasos': 4434, 'acotados': 0}
+breakout 7001 {'breakout': True} {'pasos': 5517, 'acotados': 0}
+breakout 7002 {'breakout': False} {'pasos': 6939, 'acotados': 4}
+montana 7000 {'montana': True} {'pasos': 4662, 'acotados': 0}
+montana 7001 {'montana': True} {'pasos': 4662, 'acotados': 0}
+montana 7002 {'montana': True} {'pasos': 4662, 'acotados': 0}
+carro 7000 {'carro': False} {'pasos': 1179, 'acotados': 2}
+carro 7001 {'carro': False} {'pasos': 1176, 'acotados': 2}
+carro 7002 {'carro': True} {'pasos': 1047, 'acotados': 0}
+w4 7000 {'w4_vida': True, 'w4_anticipacion': True, 'w4_balance': True} {'pasos': 759, 'acotados': 0}
+w4 7001 {'w4_vida': True, 'w4_anticipacion': True, 'w4_balance': True} {'pasos': 807, 'acotados': 0}
+w4 7002 {'w4_vida': True, 'w4_anticipacion': True, 'w4_balance': True} {'pasos': 741, 'acotados': 0}
+smnist_mir 7000 {'externo_smnist_mir': True} {'pasos': 213, 'acotados': 0}
+smnist_mir 7001 {'externo_smnist_mir': True} {'pasos': 213, 'acotados': 0}
+smnist_mir 7002 {'externo_smnist_mir': True} {'pasos': 213, 'acotados': 0}
+pmnist_hlop 7000 {'externo_pmnist_hlop': True} {'pasos': 28110, 'acotados': 0}
