@@ -62,3 +62,75 @@ montana cu_27 s120 cpu 70s final -120.400 llega True pasos_hasta 80383.000 exito
 montana cu_27 s121 cpu 62s final -135.680 llega True pasos_hasta 41723.000 exitos 499 alguna_cima True primer_exito 30760.000 primer_exito_episodio 154.000 episodios 664 spikes 951.862
 montana cu_27 s122 cpu 66s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 849.680
 montana cu_27 s123 cpu 70s final -131.090 llega True pasos_hasta 28794.000 exitos 575 alguna_cima True primer_exito 17550.000 primer_exito_episodio 88.000 episodios 702 spikes 913.270
+montana cu_27 s124 cpu 42s final -115.660 llega True pasos_hasta 54350.000 exitos 444 alguna_cima True primer_exito 42773.000 primer_exito_episodio 214.000 episodios 677 spikes 1006.627
+montana cu_27 s125 cpu 38s final -149.240 llega True pasos_hasta 35164.000 exitos 569 alguna_cima True primer_exito 22570.000 primer_exito_episodio 113.000 episodios 696 spikes 934.193
+montana cu_27 s126 cpu 44s final -117.640 llega True pasos_hasta 45329.000 exitos 505 alguna_cima True primer_exito 33784.000 primer_exito_episodio 169.000 episodios 679 spikes 1147.511
+montana cu_27 s127 cpu 40s final -153.580 llega True pasos_hasta 32967.000 exitos 535 alguna_cima True primer_exito 18598.000 primer_exito_episodio 93.000 episodios 657 spikes 963.448
+montana cu_27 s128 cpu 43s final -114.100 llega True pasos_hasta 60935.000 exitos 395 alguna_cima True primer_exito 48791.000 primer_exito_episodio 244.000 episodios 652 spikes 1038.031
+montana cu_27 s129 cpu 44s final -130.740 llega True pasos_hasta 50947.000 exitos 474 alguna_cima True primer_exito 34599.000 primer_exito_episodio 173.000 episodios 659 spikes 985.427
+{
+ "semillas": [
+  120,
+  129
+ ],
+ "pasos": 100000,
+ "grilla": [
+  0.1,
+  0.3,
+  1.0,
+  3.0
+ ],
+ "extension_borde": [
+  9.0,
+  27.0
+ ],
+ "resultados": [
+  {
+   "w": 0.1,
+   "final": -200.0,
+   "vidas_con_cima": 0,
+   "vidas_umbral": 0,
+   "spikes": 950.9873890000001
+  },
+  {
+   "w": 0.3,
+   "final": -198.649,
+   "vidas_con_cima": 1,
+   "vidas_umbral": 0,
+   "spikes": 957.7556149999998
+  },
+  {
+   "w": 1.0,
+   "final": -188.01500000000001,
+   "vidas_con_cima": 2,
+   "vidas_umbral": 2,
+   "spikes": 981.7649690000001
+  },
+  {
+   "w": 3.0,
+   "final": -174.015,
+   "vidas_con_cima": 5,
+   "vidas_umbral": 4,
+   "spikes": 995.8471710000001
+  },
+  {
+   "w": 9.0,
+   "final": -155.661,
+   "vidas_con_cima": 8,
+   "vidas_umbral": 6,
+   "spikes": 969.757669
+  },
+  {
+   "w": 27.0,
+   "final": -136.813,
+   "vidas_con_cima": 9,
+   "vidas_umbral": 9,
+   "spikes": 977.962111
+  }
+ ],
+ "default": {
+  "final": -200.0,
+  "vidas_con_cima": 0
+ },
+ "elegido": 27.0
+}
