@@ -28,3 +28,139 @@ bifurca 123 {'antes': 0.416, 'default': 0.885, 'todo': 0.504, 'solo_actor': 0.87
 bifurca 124 {'antes': 0.813, 'default': 0.986, 'todo': 0.995, 'solo_actor': 0.963, 'solo_critico': 1.0, 'solo_ocultas': 0.995, 'nada': 0.991, 'sin_cobro': 0.982}
 bifurca 125 {'antes': 0.492, 'default': 0.909, 'todo': 0.926, 'solo_actor': 0.903, 'solo_critico': 0.857, 'solo_ocultas': 0.846, 'nada': 0.878, 'sin_cobro': 0.894}
 bifurca 126 {'antes': 0.81, 'default': 0.977, 'todo': 0.957, 'solo_actor': 0.757, 'solo_critico': 0.965, 'solo_ocultas': 0.973, 'nada': 0.986, 'sin_cobro': 0.957}
+bifurca 127 {'antes': 0.482, 'default': 0.932, 'todo': 0.904, 'solo_actor': 0.84, 'solo_critico': 0.942, 'solo_ocultas': 0.907, 'nada': 0.87, 'sin_cobro': 0.926}
+bifurca 128 {'antes': 0.741, 'default': 0.964, 'todo': 0.909, 'solo_actor': 0.905, 'solo_critico': 0.945, 'solo_ocultas': 0.834, 'nada': 0.902, 'sin_cobro': 0.961}
+bifurca 129 {'antes': 0.805, 'default': 0.898, 'todo': 0.941, 'solo_actor': 0.902, 'solo_critico': 0.855, 'solo_ocultas': 0.913, 'nada': 0.895, 'sin_cobro': 0.904}
+bifurca 130 {'antes': 0.697, 'default': 0.978, 'todo': 0.978, 'solo_actor': 0.944, 'solo_critico': 0.964, 'solo_ocultas': 0.962, 'nada': 0.966, 'sin_cobro': 0.969}
+bifurca 131 {'antes': 0.789, 'default': 0.951, 'todo': 0.982, 'solo_actor': 0.943, 'solo_critico': 0.935, 'solo_ocultas': 0.967, 'nada': 0.928, 'sin_cobro': 0.981}
+bifurca 132 {'antes': 0.751, 'default': 0.987, 'todo': 0.991, 'solo_actor': 0.982, 'solo_critico': 0.996, 'solo_ocultas': 0.987, 'nada': 1.0, 'sin_cobro': 1.0}
+bifurca 133 {'antes': 0.71, 'default': 0.96, 'todo': 0.954, 'solo_actor': 0.828, 'solo_critico': 0.957, 'solo_ocultas': 0.949, 'nada': 0.979, 'sin_cobro': 0.965}
+bifurca 134 {'antes': 0.77, 'default': 0.978, 'todo': 0.965, 'solo_actor': 0.967, 'solo_critico': 0.961, 'solo_ocultas': 0.946, 'nada': 0.975, 'sin_cobro': 0.942}
+bifurca 135 {'antes': 0.717, 'default': 0.956, 'todo': 0.95, 'solo_actor': 0.977, 'solo_critico': 0.948, 'solo_ocultas': 0.953, 'nada': 0.971, 'sin_cobro': 0.971}
+bifurca 136 {'antes': 0.442, 'default': 0.7, 'todo': 0.781, 'solo_actor': 0.824, 'solo_critico': 0.567, 'solo_ocultas': 0.817, 'nada': 0.768, 'sin_cobro': 0.477}
+bifurca 137 {'antes': 0.616, 'default': 0.951, 'todo': 0.935, 'solo_actor': 0.951, 'solo_critico': 0.943, 'solo_ocultas': 0.966, 'nada': 0.97, 'sin_cobro': 0.961}
+bifurca 138 {'antes': 0.857, 'default': 0.963, 'todo': 0.935, 'solo_actor': 0.978, 'solo_critico': 0.944, 'solo_ocultas': 0.857, 'nada': 0.953, 'sin_cobro': 0.915}
+bifurca 139 {'antes': 0.806, 'default': 0.983, 'todo': 0.923, 'solo_actor': 0.887, 'solo_critico': 0.974, 'solo_ocultas': 0.939, 'nada': 0.942, 'sin_cobro': 0.973}
+bifurca 140 {'antes': 0.846, 'default': 0.958, 'todo': 0.973, 'solo_actor': 0.889, 'solo_critico': 0.955, 'solo_ocultas': 0.982, 'nada': 0.945, 'sin_cobro': 0.932}
+bifurca 141 {'antes': 0.652, 'default': 0.9, 'todo': 0.958, 'solo_actor': 0.925, 'solo_critico': 0.948, 'solo_ocultas': 0.924, 'nada': 0.953, 'sin_cobro': 0.831}
+bifurca 142 {'antes': 0.753, 'default': 0.99, 'todo': 0.89, 'solo_actor': 0.938, 'solo_critico': 0.948, 'solo_ocultas': 0.945, 'nada': 0.92, 'sin_cobro': 0.912}
+bifurca 143 {'antes': 0.496, 'default': 0.918, 'todo': 0.901, 'solo_actor': 0.926, 'solo_critico': 0.913, 'solo_ocultas': 0.915, 'nada': 0.882, 'sin_cobro': 0.89}
+bifurca 144 {'antes': 0.786, 'default': 0.842, 'todo': 0.897, 'solo_actor': 0.809, 'solo_critico': 0.736, 'solo_ocultas': 0.833, 'nada': 0.878, 'sin_cobro': 0.85}
+bifurca 145 {'antes': 0.53, 'default': 0.975, 'todo': 0.932, 'solo_actor': 0.901, 'solo_critico': 0.955, 'solo_ocultas': 0.926, 'nada': 0.975, 'sin_cobro': 0.978}
+bifurca 146 {'antes': 0.813, 'default': 0.947, 'todo': 0.946, 'solo_actor': 0.987, 'solo_critico': 0.95, 'solo_ocultas': 0.958, 'nada': 0.927, 'sin_cobro': 0.969}
+bifurca 147 {'antes': 0.767, 'default': 0.916, 'todo': 0.966, 'solo_actor': 0.916, 'solo_critico': 0.941, 'solo_ocultas': 0.923, 'nada': 0.957, 'sin_cobro': 0.915}
+bifurca 148 {'antes': 0.821, 'default': 0.904, 'todo': 0.964, 'solo_actor': 0.952, 'solo_critico': 0.966, 'solo_ocultas': 0.936, 'nada': 0.939, 'sin_cobro': 0.966}
+bifurca 149 {'antes': 0.777, 'default': 0.969, 'todo': 0.822, 'solo_actor': 0.898, 'solo_critico': 0.969, 'solo_ocultas': 0.991, 'nada': 0.95, 'sin_cobro': 0.926}
+vida default 120 0.844
+vida todo 120 0.844
+vida solo_actor 120 0.494
+vida solo_critico 120 0.707
+vida solo_ocultas 120 0.804
+vida nada 120 0.701
+vida sin_cobro 120 0.84
+vida default 121 0.826
+vida todo 121 0.89
+vida solo_actor 121 0.911
+vida solo_critico 121 0.855
+vida solo_ocultas 121 0.835
+vida nada 121 0.842
+vida sin_cobro 121 0.896
+vida default 122 0.849
+vida todo 122 0.799
+vida solo_actor 122 0.842
+vida solo_critico 122 0.856
+vida solo_ocultas 122 0.806
+vida nada 122 0.86
+vida sin_cobro 122 0.844
+vida default 123 0.595
+vida todo 123 0.381
+vida solo_actor 123 0.87
+vida solo_critico 123 0.9
+vida solo_ocultas 123 0.571
+vida nada 123 0.394
+vida sin_cobro 123 0.813
+vida default 124 0.877
+vida todo 124 0.888
+vida solo_actor 124 0.384
+vida solo_critico 124 0.872
+vida solo_ocultas 124 0.905
+vida nada 124 0.893
+vida sin_cobro 124 0.825
+vida default 125 0.645
+vida todo 125 0.867
+vida solo_actor 125 0.818
+vida solo_critico 125 0.782
+vida solo_ocultas 125 0.874
+vida nada 125 0.861
+vida sin_cobro 125 0.871
+vida default 126 0.872
+vida todo 126 0.888
+vida solo_actor 126 0.857
+vida solo_critico 126 0.739
+vida solo_ocultas 126 0.889
+vida nada 126 0.713
+vida sin_cobro 126 0.758
+vida default 127 0.657
+vida todo 127 0.777
+vida solo_actor 127 0.474
+vida solo_critico 127 0.685
+vida solo_ocultas 127 0.788
+vida nada 127 0.786
+vida sin_cobro 127 0.886
+vida default 128 0.826
+vida todo 128 0.797
+vida solo_actor 128 0.827
+vida solo_critico 128 0.474
+vida solo_ocultas 128 0.871
+vida nada 128 0.467
+vida sin_cobro 128 0.876
+vida default 129 0.842
+vida todo 129 0.824
+vida solo_actor 129 0.79
+vida solo_critico 129 0.844
+vida solo_ocultas 129 0.751
+vida nada 129 0.775
+vida sin_cobro 129 0.814
+vida default 130 0.804
+vida todo 130 0.707
+vida solo_actor 130 0.656
+vida solo_critico 130 0.838
+vida solo_ocultas 130 0.856
+vida nada 130 0.84
+vida sin_cobro 130 0.888
+vida default 131 0.851
+vida todo 131 0.799
+vida solo_actor 131 0.486
+vida solo_critico 131 0.595
+vida solo_ocultas 131 0.804
+vida nada 131 0.884
+vida sin_cobro 131 0.416
+vida default 132 0.843
+vida todo 132 0.858
+vida solo_actor 132 0.832
+vida solo_critico 132 0.825
+vida solo_ocultas 132 0.674
+vida nada 132 0.854
+vida sin_cobro 132 0.435
+vida default 133 0.808
+vida todo 133 0.424
+vida solo_actor 133 0.848
+vida solo_critico 133 0.805
+vida solo_ocultas 133 0.807
+vida nada 133 0.718
+vida sin_cobro 133 0.929
+vida default 134 0.852
+vida todo 134 0.748
+vida solo_actor 134 0.468
+vida solo_critico 134 0.819
+vida solo_ocultas 134 0.834
+vida nada 134 0.856
+vida sin_cobro 134 0.814
+vida default 135 0.81
+vida todo 135 0.888
+vida solo_actor 135 0.873
+vida solo_critico 135 0.853
+vida solo_ocultas 135 0.896
+vida nada 135 0.869
+vida sin_cobro 135 0.841
+vida default 136 0.544
