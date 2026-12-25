@@ -6366,7 +6366,33 @@ Se decide con las 20, sin volver a ampliar (`experiments/decision_se_enmienda2.p
   mientras tanto bloquea las sondas siguientes. Lo que guarda el hipocampo es fiel: del 95 al 100 % de los
   episodios tiene la clase que esa entrada trae la mayoría de las veces.
 
-@@CAUSA@@
+**Diagnóstico de la caída en Pong: la causa no quedó aislada** (descriptivo, semillas piloto, sin tocar
+criterios; `experiments/diag_sueno_juegos.py`, resultados en `results/examen/diag_sueno_juegos/`). Se
+repitió la vida entera de Pong con variantes que quitan una parte por vez. Diferencias en el nivel final,
+pareadas, con IC del 95 %:
+
+| Comparación | Qué separa | Semillas 100 a 119 | Semillas 120 a 139 |
+|---|---|---|---|
+| Candidato − default | todo | −0.55 [−1.61, 0.51] | −0.05 [−0.98, 0.88] |
+| Solo sondas − default | sondearse, sin dormir | −0.80 [−1.57, −0.03] | — |
+| Duerme sin aprender − solo sondas | el tiempo dormida | −0.10 [−0.84, 0.64] | — |
+| Candidato − duerme sin aprender | el repaso | +0.35 [−0.28, 0.98] | — |
+| Sondas cobradas tres veces − default | la energía de las sondas | — | +0.75 [−0.28, 1.78] |
+| Candidato sin cobrarle nada − default | dormir y repasar, sin su energía | — | +0.30 [−0.69, 1.29] |
+
+- **El repaso y el tiempo dormida no muestran daño.** Duerme en todas las vidas piloto, unos 270 pasos de
+  150 000, casi siempre en el tramo que evoluciona.
+- **El costo de energía era la hipótesis y no se confirmó.** En las primeras 20 semillas, la sonda sola
+  quedaba apenas debajo del default, una de cuatro comparaciones. La confirmación se escribió antes de
+  correr: el costo sería la causa si la sonda cobrada tres veces quedaba debajo de cero. No quedó. Sin
+  cobrarla, en una vida que se comprobó, la red con sondas es idéntica al default: la sonda solo actúa por
+  su energía.
+- **La caída no se reproduce en las semillas piloto.** En las 40 juntas, el candidato queda en −0.30 (IC
+  [−0.98, 0.38]), contra −1.85 en las 20 del examen. En el examen no es solo la semilla 7000: sin ella la
+  diferencia es −1.16 (IC [−1.95, −0.37]), un cálculo hecho después de ver los datos.
+- **Qué se puede afirmar.** O el daño existe y es menor que el medido en el examen, o es en parte azar de
+  esas semillas; estos datos no lo deciden. El veredicto no se revisa: las semillas del examen son las que
+  juzgan, y las piloto no se usan para decidir.
 
 **Lectura.**
 
@@ -6395,7 +6421,8 @@ alcanza, y no solo la energía. Queda como candidato con tests (regla 6): `Cereb
 "episodica", "seguro": True, ...})` y `h3c_lo_vm_se`.
 
 **Siguiente forma candidata para la misma función** (propuesta, sin medir; otro mecanismo, no otros
-parámetros): **que la consolidación ocurra en la sinapsis, sin sondas, sin repaso y sin dormir.**
+parámetros): **que la consolidación ocurra en la sinapsis, sin sondas, sin repaso y sin dormir.** No se
+elige por la caída en Pong, cuya causa no se aisló, sino porque puede ganar fuera de los bancos.
 
 - **Mecanismo.** Cada sinapsis lleva, además de su peso rápido, una o dos variables lentas acopladas en
   los dos sentidos. Lo consistente pasa a la lenta; lo pasajero se cancela, y la lenta tira del peso
@@ -6405,8 +6432,9 @@ parámetros): **que la consolidación ocurra en la sinapsis, sin sondas, sin rep
 - **Por qué es otra cosa.** No reactiva la red: no hay spikes de sonda ni de repaso, no hay almacén de
   ejemplos ni ventana de sueño que esperar. La información es la de la propia sinapsis.
 - **Por qué puede ganar en más de un mundo.** Es la misma pieza que [6.24](#624-regulación-compuerta-de-la-acción-y-temperatura-por-la-tendencia)
-  propone para el actor, puesta en toda la red. En Pong, la copia congelada juega mejor que la red que
-  sigue aprendiendo ([6.19.1](#6191-prueba-de-maestría)): hay algo que estabilizar allí, además del olvido
+  propone para el actor, puesta en toda la red. En dos vidas de la
+  maestría de Pong, la copia congelada no erraba y la red que seguía aprendiendo sí
+  ([6.19.1](#6191-prueba-de-maestría)): hay algo que estabilizar allí, además del olvido
   de los bancos. Con la regla 8 vigente, una pieza que solo actúe contra el olvido de los bancos no puede
   entrar.
 - **Apoyo.** En refuerzo profundo, con dos y tres tareas simples que se alternan, la red con estas
@@ -6426,7 +6454,7 @@ ganar en los bancos ([lo que sigue](#lo-que-sigue), punto 5).
 **Limitaciones.** El θ_on elegido quedó en el extremo de la grilla. Los permutados tienen 10 semillas. El
 margen de la enmienda, un desvío, es amplio: en las tres medidas que empatan no se excluyen pérdidas
 menores. La ampliación a 20 semillas se decidió después de ver las 5 primeras. CartPole, MountainCar y W4
-tienen solo 5 semillas en el examen. La pieza se comparó con el default del mismo tamaño, sin el control
+tienen solo 5 semillas en el examen. La causa de la caída en Pong quedó sin aislar. La pieza se comparó con el default del mismo tamaño, sin el control
 de capacidad de una red más grande.
 
 ## 7. Registro de resultados negativos
@@ -6436,7 +6464,7 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 
 | Fecha | Componente | Qué se probó | Qué pasó | Causa |
 |---|---|---|---|---|
-| 2026-12-25 | Etapa 5 | Décima prueba: sueño de episodios, por necesidad y seguro (episodios reales con código ralo; duerme en ratos de 2 pasos, con la energía llena y sin racha en juego), en los bancos, en W4 y en el examen único ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)) | Gana en los tres bancos (+41.2, +20.4 y +16.2 puntos) y cumple la no inferioridad en W4, con 272 semillas. En el examen, con 20 semillas, el nivel final del Pong que evoluciona baja 1.85 (IC [−3.48, −0.22]); Breakout y las otras dos medidas de Pong empatan. No pasa al default | @@CAUSA7@@ |
+| 2026-12-25 | Etapa 5 | Décima prueba: sueño de episodios, por necesidad y seguro (episodios reales con código ralo; duerme en ratos de 2 pasos, con la energía llena y sin racha en juego), en los bancos, en W4 y en el examen único ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)) | Gana en los tres bancos (+41.2, +20.4 y +16.2 puntos) y cumple la no inferioridad en W4, con 272 semillas. En el examen, con 20 semillas, el nivel final del Pong que evoluciona baja 1.85 (IC [−3.48, −0.22]); Breakout y las otras dos medidas de Pong empatan. No pasa al default | Sin aislar. En 40 semillas piloto la caída no se reproduce (−0.30, IC [−0.98, 0.38]). Ni el repaso ni el tiempo dormida muestran daño, y el costo de las sondas, la hipótesis, no se confirmó: cobradas tres veces dan +0.75 (IC [−0.28, 1.78]). El veredicto preinscrito se mantiene |
 | 2026-12-25 | Velocidad de aprendizaje, repaso despierto | Repasar en orden inverso las últimas 8 transiciones cuando algo sorprende, en Pong (100 semillas), Breakout (20), W4 (136) y los bancos ([6.25](#625-velocidad-de-aprendizaje-repaso-despierto-y-tercer-factor-en-las-ocultas)) | Pierde la tasa final en Pong (−0.041, IC [−0.075, −0.008]) y la vida en W4 (−3 385 pasos). Empata la sesión de Pong y el retorno de Breakout, con 31 % más de spikes. En `pmnist_hlop` gana 0.18 puntos en línea y baja 1.62 el acierto final | El actor cuenta dos veces el mismo acto y la política se decide antes de tiempo; en W4, el repaso cuesta 2.6 × 10⁻⁴ por paso y no se paga. El disparo relativo no se apaga cuando la red ya sabe |
 | 2026-12-25 | Velocidad de aprendizaje, tercer factor en las ocultas | El error de TD modula también las ocultas, con elegibilidad y retroalimentación fija al azar, en Pong, Breakout y W4 ([6.25](#625-velocidad-de-aprendizaje-repaso-despierto-y-tercer-factor-en-las-ocultas)) | Sin ganancia: empata Pong y el retorno de Breakout, y gasta 6 % más de spikes en Breakout. En los pilotos de Pong, todas las tasas quedan debajo del default | No es la dirección del crédito, que se alinea (coseno 0.24 a 0.63). El cambio por el error de TD es 3.6 veces el de la anticipación y satura las ocultas |
 | 2026-12-25 | Velocidad por modo, circuito lateral | Hallazgo del diagnóstico: los pesos de la regla de Sanger pueden irse a infinito ([6.25](#625-velocidad-de-aprendizaje-repaso-despierto-y-tercer-factor-en-las-ocultas)) | Diverge en 2 de 10 vidas piloto con un tercer factor diez veces mayor que el medido; nunca en el default | El paso se divide por una media lenta de la potencia de la entrada, que no sigue una saturación rápida de las ocultas. Defecto latente, sin corregir |
@@ -7616,7 +7644,7 @@ th = Thinker(n_symbols=20, memory=True, registers=2)
 th.observe((3, 7)); out = th.answer((3,)); th.feedback(target=7)
 ```
 
-**Tests.** `python -m pytest -q` corre `tests/`: 649 tests verdes en main al 2026-12-25. Incluye
+**Tests.** `python -m pytest -q` corre `tests/`: 655 tests verdes en main al 2026-12-25. Incluye
 tests de regresión bit a bit con golden en `tests/golden/`. El núcleo Rust y el banco de lenguajes
 tienen sus propios tests en `nucleo/` y `bench/lenguaje/`.
 
