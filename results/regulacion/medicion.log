@@ -302,3 +302,345 @@ nrg_vm_s3330 vida 30000 pred 0.96 aprender/paso 3.95e-04 cpu 18 s
 nrg_rga_s3330 vida 30000 pred 0.96 aprender/paso 4.23e-04 cpu 17 s
 nrg_rgb_s3330 vida 30000 pred 0.95 aprender/paso 4.05e-04 cpu 17 s
 nrg_vm_s3331 vida 30000 pred 0.97 aprender/paso 3.84e-04 cpu 17 s
+nrg_rga_s3331 vida 30000 pred 0.97 aprender/paso 3.98e-04 cpu 18 s
+nrg_rgb_s3331 vida 30000 pred 0.97 aprender/paso 3.85e-04 cpu 17 s
+nrg_vm_s3332 vida 30000 pred 0.95 aprender/paso 3.85e-04 cpu 17 s
+nrg_rga_s3332 vida 30000 pred 0.94 aprender/paso 3.83e-04 cpu 18 s
+nrg_rgb_s3332 vida 30000 pred 0.95 aprender/paso 3.64e-04 cpu 18 s
+nrg_vm_s3333 vida 24025 pred 0.95 aprender/paso 4.28e-04 cpu 15 s
+nrg_rga_s3333 vida 30000 pred 0.96 aprender/paso 4.24e-04 cpu 18 s
+nrg_rgb_s3333 vida 30000 pred 0.96 aprender/paso 3.96e-04 cpu 17 s
+nrg_vm_s3334 vida 30000 pred 0.94 aprender/paso 3.95e-04 cpu 17 s
+nrg_rga_s3334 vida 7232 pred 0.89 aprender/paso 5.01e-04 cpu 5 s
+nrg_rgb_s3334 vida 30000 pred 0.93 aprender/paso 4.46e-04 cpu 17 s
+nrg_vm_s3335 vida 30000 pred 0.93 aprender/paso 4.30e-04 cpu 18 s
+nrg_rga_s3335 vida 16067 pred 0.87 aprender/paso 4.66e-04 cpu 10 s
+nrg_rgb_s3335 vida 30000 pred 0.95 aprender/paso 4.10e-04 cpu 17 s
+nrg_vm_s3336 vida 30000 pred 0.96 aprender/paso 3.93e-04 cpu 17 s
+nrg_rga_s3336 vida 30000 pred 0.95 aprender/paso 3.81e-04 cpu 18 s
+nrg_rgb_s3336 vida 30000 pred 0.97 aprender/paso 3.83e-04 cpu 17 s
+nrg_vm_s3337 vida 30000 pred 0.98 aprender/paso 4.30e-04 cpu 17 s
+nrg_rga_s3337 vida 30000 pred 0.97 aprender/paso 4.25e-04 cpu 17 s
+nrg_rgb_s3337 vida 30000 pred 0.97 aprender/paso 4.56e-04 cpu 18 s
+nrg_vm_s3338 vida 30000 pred 0.94 aprender/paso 3.50e-04 cpu 17 s
+nrg_rga_s3338 vida 30000 pred 0.95 aprender/paso 3.53e-04 cpu 17 s
+nrg_rgb_s3338 vida 30000 pred 0.94 aprender/paso 3.54e-04 cpu 17 s
+nrg_vm_s3339 vida 30000 pred 0.96 aprender/paso 4.00e-04 cpu 17 s
+nrg_rga_s3339 vida 30000 pred 0.96 aprender/paso 4.01e-04 cpu 17 s
+nrg_rgb_s3339 vida 30000 pred 0.97 aprender/paso 3.95e-04 cpu 16 s
+nrg_vm_s3340 vida 30000 pred 0.96 aprender/paso 3.61e-04 cpu 16 s
+nrg_rga_s3340 vida 30000 pred 0.95 aprender/paso 3.68e-04 cpu 17 s
+nrg_rgb_s3340 vida 30000 pred 0.94 aprender/paso 3.64e-04 cpu 17 s
+nrg_vm_s3341 vida 30000 pred 0.97 aprender/paso 3.94e-04 cpu 17 s
+nrg_rga_s3341 vida 30000 pred 0.96 aprender/paso 4.07e-04 cpu 17 s
+nrg_rgb_s3341 vida 30000 pred 0.96 aprender/paso 3.95e-04 cpu 17 s
+nrg_vm_s3342 vida 30000 pred 0.94 aprender/paso 4.25e-04 cpu 17 s
+nrg_rga_s3342 vida 30000 pred 0.94 aprender/paso 4.46e-04 cpu 17 s
+nrg_rgb_s3342 vida 30000 pred 0.95 aprender/paso 3.88e-04 cpu 17 s
+nrg_vm_s3343 vida 30000 pred 0.95 aprender/paso 3.71e-04 cpu 17 s
+nrg_rga_s3343 vida 30000 pred 0.95 aprender/paso 3.95e-04 cpu 17 s
+nrg_rgb_s3343 vida 30000 pred 0.96 aprender/paso 3.98e-04 cpu 17 s
+nrg_vm_s3344 vida 30000 pred 0.96 aprender/paso 3.86e-04 cpu 17 s
+nrg_rga_s3344 vida 18396 pred 0.96 aprender/paso 3.99e-04 cpu 10 s
+nrg_rgb_s3344 vida 8258 pred 0.92 aprender/paso 4.40e-04 cpu 5 s
+nrg_vm_s3345 vida 30000 pred 0.96 aprender/paso 4.13e-04 cpu 17 s
+nrg_rga_s3345 vida 29316 pred 0.95 aprender/paso 4.10e-04 cpu 17 s
+nrg_rgb_s3345 vida 30000 pred 0.96 aprender/paso 4.13e-04 cpu 17 s
+nrg_vm_s3346 vida 30000 pred 0.96 aprender/paso 3.87e-04 cpu 16 s
+nrg_rga_s3346 vida 30000 pred 0.97 aprender/paso 3.78e-04 cpu 17 s
+nrg_rgb_s3346 vida 30000 pred 0.98 aprender/paso 3.68e-04 cpu 16 s
+nrg_vm_s3347 vida 30000 pred 0.94 aprender/paso 3.49e-04 cpu 17 s
+nrg_rga_s3347 vida 30000 pred 0.95 aprender/paso 3.47e-04 cpu 17 s
+nrg_rgb_s3347 vida 30000 pred 0.93 aprender/paso 4.18e-04 cpu 18 s
+nrg_vm_s3348 vida 30000 pred 0.96 aprender/paso 3.70e-04 cpu 17 s
+nrg_rga_s3348 vida 30000 pred 0.95 aprender/paso 3.75e-04 cpu 17 s
+nrg_rgb_s3348 vida 30000 pred 0.96 aprender/paso 3.53e-04 cpu 16 s
+nrg_vm_s3349 vida 30000 pred 0.95 aprender/paso 4.29e-04 cpu 17 s
+nrg_rga_s3349 vida 30000 pred 0.96 aprender/paso 4.24e-04 cpu 17 s
+nrg_rgb_s3349 vida 30000 pred 0.96 aprender/paso 3.78e-04 cpu 17 s
+nrg_vm_s3350 vida 30000 pred 0.96 aprender/paso 4.13e-04 cpu 17 s
+nrg_rga_s3350 vida 30000 pred 0.95 aprender/paso 4.05e-04 cpu 18 s
+nrg_rgb_s3350 vida 30000 pred 0.96 aprender/paso 4.04e-04 cpu 17 s
+nrg_vm_s3351 vida 27618 pred 0.97 aprender/paso 4.12e-04 cpu 16 s
+nrg_rga_s3351 vida 20471 pred 0.96 aprender/paso 4.36e-04 cpu 12 s
+nrg_rgb_s3351 vida 30000 pred 0.96 aprender/paso 3.93e-04 cpu 17 s
+nrg_vm_s3352 vida 30000 pred 0.96 aprender/paso 3.97e-04 cpu 18 s
+nrg_rga_s3352 vida 30000 pred 0.96 aprender/paso 4.05e-04 cpu 18 s
+nrg_rgb_s3352 vida 30000 pred 0.96 aprender/paso 4.20e-04 cpu 17 s
+nrg_vm_s3353 vida 30000 pred 0.96 aprender/paso 4.13e-04 cpu 17 s
+nrg_rga_s3353 vida 30000 pred 0.96 aprender/paso 4.03e-04 cpu 17 s
+nrg_rgb_s3353 vida 30000 pred 0.96 aprender/paso 4.01e-04 cpu 17 s
+nrg_vm_s3354 vida 30000 pred 0.96 aprender/paso 3.95e-04 cpu 18 s
+nrg_rga_s3354 vida 27517 pred 0.95 aprender/paso 4.13e-04 cpu 16 s
+nrg_rgb_s3354 vida 30000 pred 0.95 aprender/paso 4.00e-04 cpu 17 s
+nrg_vm_s3355 vida 30000 pred 0.95 aprender/paso 4.09e-04 cpu 17 s
+nrg_rga_s3355 vida 10742 pred 0.91 aprender/paso 4.95e-04 cpu 6 s
+nrg_rgb_s3355 vida 30000 pred 0.98 aprender/paso 4.37e-04 cpu 17 s
+nrg_vm_s3356 vida 30000 pred 0.96 aprender/paso 3.97e-04 cpu 17 s
+nrg_rga_s3356 vida 30000 pred 0.96 aprender/paso 3.72e-04 cpu 18 s
+nrg_rgb_s3356 vida 30000 pred 0.96 aprender/paso 3.63e-04 cpu 18 s
+nrg_vm_s3357 vida 30000 pred 0.95 aprender/paso 4.06e-04 cpu 18 s
+nrg_rga_s3357 vida 30000 pred 0.96 aprender/paso 3.78e-04 cpu 18 s
+nrg_rgb_s3357 vida 30000 pred 0.96 aprender/paso 3.85e-04 cpu 18 s
+nrg_vm_s3358 vida 30000 pred 0.95 aprender/paso 3.25e-04 cpu 18 s
+nrg_rga_s3358 vida 30000 pred 0.95 aprender/paso 3.40e-04 cpu 18 s
+nrg_rgb_s3358 vida 30000 pred 0.95 aprender/paso 3.43e-04 cpu 18 s
+nrg_vm_s3359 vida 30000 pred 0.95 aprender/paso 3.48e-04 cpu 18 s
+nrg_rga_s3359 vida 30000 pred 0.96 aprender/paso 3.40e-04 cpu 18 s
+nrg_rgb_s3359 vida 30000 pred 0.93 aprender/paso 3.62e-04 cpu 18 s
+nrg_vm_s3360 vida 30000 pred 0.96 aprender/paso 3.79e-04 cpu 17 s
+nrg_rga_s3360 vida 30000 pred 0.95 aprender/paso 4.02e-04 cpu 18 s
+nrg_rgb_s3360 vida 30000 pred 0.95 aprender/paso 4.07e-04 cpu 18 s
+nrg_vm_s3361 vida 29052 pred 0.96 aprender/paso 3.95e-04 cpu 18 s
+nrg_rga_s3361 vida 30000 pred 0.96 aprender/paso 3.78e-04 cpu 18 s
+nrg_rgb_s3361 vida 30000 pred 0.96 aprender/paso 3.85e-04 cpu 18 s
+nrg_vm_s3362 vida 30000 pred 0.95 aprender/paso 4.16e-04 cpu 18 s
+nrg_rga_s3362 vida 4912 pred 0.88 aprender/paso 6.11e-04 cpu 3 s
+nrg_rgb_s3362 vida 30000 pred 0.92 aprender/paso 4.67e-04 cpu 18 s
+nrg_vm_s3363 vida 30000 pred 0.97 aprender/paso 3.61e-04 cpu 17 s
+nrg_rga_s3363 vida 30000 pred 0.96 aprender/paso 3.77e-04 cpu 17 s
+nrg_rgb_s3363 vida 30000 pred 0.95 aprender/paso 3.90e-04 cpu 17 s
+nrg_vm_s3364 vida 30000 pred 0.96 aprender/paso 3.66e-04 cpu 17 s
+nrg_rga_s3364 vida 30000 pred 0.96 aprender/paso 3.89e-04 cpu 17 s
+nrg_rgb_s3364 vida 30000 pred 0.94 aprender/paso 3.99e-04 cpu 17 s
+nrg_vm_s3365 vida 30000 pred 0.96 aprender/paso 3.56e-04 cpu 17 s
+nrg_rga_s3365 vida 30000 pred 0.95 aprender/paso 4.00e-04 cpu 18 s
+nrg_rgb_s3365 vida 30000 pred 0.96 aprender/paso 4.16e-04 cpu 18 s
+nrg_vm_s3366 vida 30000 pred 0.94 aprender/paso 3.69e-04 cpu 17 s
+nrg_rga_s3366 vida 21120 pred 0.91 aprender/paso 3.91e-04 cpu 13 s
+nrg_rgb_s3366 vida 30000 pred 0.95 aprender/paso 3.80e-04 cpu 18 s
+nrg_vm_s3367 vida 23131 pred 0.94 aprender/paso 4.62e-04 cpu 14 s
+nrg_rga_s3367 vida 11649 pred 0.90 aprender/paso 5.05e-04 cpu 7 s
+nrg_rgb_s3367 vida 10148 pred 0.88 aprender/paso 5.06e-04 cpu 6 s
+nrg_vm_s3368 vida 30000 pred 0.91 aprender/paso 4.06e-04 cpu 18 s
+nrg_rga_s3368 vida 30000 pred 0.94 aprender/paso 3.78e-04 cpu 18 s
+nrg_rgb_s3368 vida 30000 pred 0.96 aprender/paso 3.83e-04 cpu 17 s
+nrg_vm_s3369 vida 30000 pred 0.95 aprender/paso 4.14e-04 cpu 18 s
+nrg_rga_s3369 vida 30000 pred 0.94 aprender/paso 4.07e-04 cpu 17 s
+nrg_rgb_s3369 vida 30000 pred 0.95 aprender/paso 4.34e-04 cpu 18 s
+nrg_vm_s3370 vida 30000 pred 0.97 aprender/paso 3.56e-04 cpu 17 s
+nrg_rga_s3370 vida 30000 pred 0.97 aprender/paso 3.42e-04 cpu 18 s
+nrg_rgb_s3370 vida 30000 pred 0.97 aprender/paso 3.08e-04 cpu 18 s
+nrg_vm_s3371 vida 30000 pred 0.98 aprender/paso 3.55e-04 cpu 18 s
+nrg_rga_s3371 vida 30000 pred 0.96 aprender/paso 3.53e-04 cpu 17 s
+nrg_rgb_s3371 vida 30000 pred 0.96 aprender/paso 3.78e-04 cpu 17 s
+nrg_vm_s3372 vida 29669 pred 0.93 aprender/paso 4.22e-04 cpu 17 s
+nrg_rga_s3372 vida 30000 pred 0.95 aprender/paso 4.26e-04 cpu 18 s
+nrg_rgb_s3372 vida 30000 pred 0.94 aprender/paso 4.04e-04 cpu 17 s
+nrg_vm_s3373 vida 30000 pred 0.95 aprender/paso 3.92e-04 cpu 18 s
+nrg_rga_s3373 vida 30000 pred 0.95 aprender/paso 3.85e-04 cpu 18 s
+nrg_rgb_s3373 vida 30000 pred 0.95 aprender/paso 3.89e-04 cpu 17 s
+nrg_vm_s3374 vida 30000 pred 0.94 aprender/paso 3.85e-04 cpu 17 s
+nrg_rga_s3374 vida 30000 pred 0.95 aprender/paso 3.73e-04 cpu 18 s
+nrg_rgb_s3374 vida 30000 pred 0.93 aprender/paso 3.72e-04 cpu 19 s
+nrg_vm_s3375 vida 30000 pred 0.97 aprender/paso 3.76e-04 cpu 18 s
+nrg_rga_s3375 vida 30000 pred 0.96 aprender/paso 3.73e-04 cpu 18 s
+nrg_rgb_s3375 vida 30000 pred 0.95 aprender/paso 3.93e-04 cpu 18 s
+nrg_vm_s3376 vida 30000 pred 0.97 aprender/paso 3.47e-04 cpu 18 s
+nrg_rga_s3376 vida 30000 pred 0.95 aprender/paso 3.56e-04 cpu 18 s
+nrg_rgb_s3376 vida 30000 pred 0.96 aprender/paso 3.41e-04 cpu 18 s
+nrg_vm_s3377 vida 30000 pred 0.96 aprender/paso 3.98e-04 cpu 17 s
+nrg_rga_s3377 vida 30000 pred 0.96 aprender/paso 4.00e-04 cpu 18 s
+nrg_rgb_s3377 vida 30000 pred 0.97 aprender/paso 4.06e-04 cpu 18 s
+nrg_vm_s3378 vida 30000 pred 0.95 aprender/paso 4.07e-04 cpu 18 s
+nrg_rga_s3378 vida 30000 pred 0.96 aprender/paso 4.14e-04 cpu 18 s
+nrg_rgb_s3378 vida 30000 pred 0.95 aprender/paso 3.86e-04 cpu 17 s
+nrg_vm_s3379 vida 11115 pred 0.92 aprender/paso 4.27e-04 cpu 7 s
+nrg_rga_s3379 vida 30000 pred 0.97 aprender/paso 3.79e-04 cpu 18 s
+nrg_rgb_s3379 vida 30000 pred 0.96 aprender/paso 3.92e-04 cpu 18 s
+nrg_vm_s3380 vida 30000 pred 0.96 aprender/paso 3.96e-04 cpu 18 s
+nrg_rga_s3380 vida 30000 pred 0.96 aprender/paso 3.72e-04 cpu 18 s
+nrg_rgb_s3380 vida 30000 pred 0.96 aprender/paso 3.89e-04 cpu 18 s
+nrg_vm_s3381 vida 30000 pred 0.96 aprender/paso 3.24e-04 cpu 18 s
+nrg_rga_s3381 vida 30000 pred 0.97 aprender/paso 3.17e-04 cpu 18 s
+nrg_rgb_s3381 vida 30000 pred 0.96 aprender/paso 3.24e-04 cpu 18 s
+nrg_vm_s3382 vida 30000 pred 0.96 aprender/paso 4.31e-04 cpu 18 s
+nrg_rga_s3382 vida 30000 pred 0.97 aprender/paso 4.15e-04 cpu 18 s
+nrg_rgb_s3382 vida 30000 pred 0.96 aprender/paso 4.45e-04 cpu 18 s
+nrg_vm_s3383 vida 12377 pred 0.92 aprender/paso 4.89e-04 cpu 9 s
+nrg_rga_s3383 vida 7283 pred 0.86 aprender/paso 5.78e-04 cpu 5 s
+nrg_rgb_s3383 vida 30000 pred 0.95 aprender/paso 4.15e-04 cpu 18 s
+nrg_vm_s3384 vida 30000 pred 0.96 aprender/paso 3.71e-04 cpu 18 s
+nrg_rga_s3384 vida 30000 pred 0.95 aprender/paso 3.80e-04 cpu 18 s
+nrg_rgb_s3384 vida 30000 pred 0.95 aprender/paso 3.97e-04 cpu 18 s
+nrg_vm_s3385 vida 30000 pred 0.96 aprender/paso 3.51e-04 cpu 18 s
+nrg_rga_s3385 vida 30000 pred 0.96 aprender/paso 3.62e-04 cpu 18 s
+nrg_rgb_s3385 vida 30000 pred 0.91 aprender/paso 4.27e-04 cpu 19 s
+nrg_vm_s3386 vida 30000 pred 0.97 aprender/paso 3.66e-04 cpu 18 s
+nrg_rga_s3386 vida 9127 pred 0.92 aprender/paso 4.36e-04 cpu 6 s
+nrg_rgb_s3386 vida 30000 pred 0.97 aprender/paso 3.59e-04 cpu 18 s
+nrg_vm_s3387 vida 30000 pred 0.93 aprender/paso 3.57e-04 cpu 18 s
+nrg_rga_s3387 vida 30000 pred 0.92 aprender/paso 3.48e-04 cpu 19 s
+nrg_rgb_s3387 vida 25883 pred 0.93 aprender/paso 3.20e-04 cpu 16 s
+nrg_vm_s3388 vida 30000 pred 0.95 aprender/paso 4.22e-04 cpu 18 s
+nrg_rga_s3388 vida 30000 pred 0.94 aprender/paso 4.62e-04 cpu 19 s
+nrg_rgb_s3388 vida 30000 pred 0.96 aprender/paso 4.19e-04 cpu 18 s
+nrg_vm_s3389 vida 30000 pred 0.96 aprender/paso 3.74e-04 cpu 18 s
+nrg_rga_s3389 vida 30000 pred 0.96 aprender/paso 3.87e-04 cpu 18 s
+nrg_rgb_s3389 vida 30000 pred 0.97 aprender/paso 3.75e-04 cpu 19 s
+nrg_vm_s3390 vida 30000 pred 0.93 aprender/paso 4.06e-04 cpu 19 s
+nrg_rga_s3390 vida 30000 pred 0.93 aprender/paso 4.11e-04 cpu 21 s
+nrg_rgb_s3390 vida 30000 pred 0.94 aprender/paso 4.09e-04 cpu 23 s
+nrg_vm_s3391 vida 30000 pred 0.95 aprender/paso 4.81e-04 cpu 28 s
+nrg_rga_s3391 vida 30000 pred 0.95 aprender/paso 4.78e-04 cpu 28 s
+nrg_rgb_s3391 vida 30000 pred 0.95 aprender/paso 4.55e-04 cpu 19 s
+nrg_vm_s3392 vida 30000 pred 0.93 aprender/paso 4.47e-04 cpu 19 s
+nrg_rga_s3392 vida 28883 pred 0.93 aprender/paso 4.23e-04 cpu 19 s
+nrg_rgb_s3392 vida 30000 pred 0.94 aprender/paso 4.05e-04 cpu 18 s
+nrg_vm_s3393 vida 30000 pred 0.94 aprender/paso 4.18e-04 cpu 26 s
+nrg_rga_s3393 vida 30000 pred 0.96 aprender/paso 3.94e-04 cpu 23 s
+nrg_rgb_s3393 vida 30000 pred 0.96 aprender/paso 3.89e-04 cpu 18 s
+nrg_vm_s3394 vida 30000 pred 0.95 aprender/paso 3.52e-04 cpu 19 s
+nrg_rga_s3394 vida 11800 pred 0.92 aprender/paso 4.08e-04 cpu 8 s
+nrg_rgb_s3394 vida 30000 pred 0.96 aprender/paso 3.44e-04 cpu 19 s
+nrg_vm_s3395 vida 30000 pred 0.94 aprender/paso 3.51e-04 cpu 21 s
+nrg_rga_s3395 vida 30000 pred 0.96 aprender/paso 3.31e-04 cpu 18 s
+nrg_rgb_s3395 vida 30000 pred 0.94 aprender/paso 3.51e-04 cpu 19 s
+nrg_vm_s3396 vida 30000 pred 0.96 aprender/paso 4.00e-04 cpu 18 s
+nrg_rga_s3396 vida 30000 pred 0.95 aprender/paso 3.88e-04 cpu 18 s
+nrg_rgb_s3396 vida 30000 pred 0.95 aprender/paso 3.72e-04 cpu 18 s
+nrg_vm_s3397 vida 30000 pred 0.94 aprender/paso 3.50e-04 cpu 18 s
+nrg_rga_s3397 vida 30000 pred 0.96 aprender/paso 3.23e-04 cpu 17 s
+nrg_rgb_s3397 vida 30000 pred 0.96 aprender/paso 3.51e-04 cpu 17 s
+nrg_vm_s3398 vida 30000 pred 0.96 aprender/paso 4.72e-04 cpu 17 s
+nrg_rga_s3398 vida 30000 pred 0.95 aprender/paso 4.65e-04 cpu 17 s
+nrg_rgb_s3398 vida 23877 pred 0.92 aprender/paso 4.74e-04 cpu 14 s
+nrg_vm_s3399 vida 30000 pred 0.98 aprender/paso 3.63e-04 cpu 17 s
+nrg_rga_s3399 vida 30000 pred 0.97 aprender/paso 3.80e-04 cpu 17 s
+nrg_rgb_s3399 vida 30000 pred 0.96 aprender/paso 3.87e-04 cpu 18 s
+nrg_vm_s3400 vida 30000 pred 0.96 aprender/paso 4.36e-04 cpu 18 s
+nrg_rga_s3400 vida 30000 pred 0.94 aprender/paso 4.14e-04 cpu 18 s
+nrg_rgb_s3400 vida 30000 pred 0.94 aprender/paso 4.10e-04 cpu 18 s
+nrg_vm_s3401 vida 5115 pred 0.74 aprender/paso 5.97e-04 cpu 3 s
+nrg_rga_s3401 vida 30000 pred 0.92 aprender/paso 4.56e-04 cpu 18 s
+nrg_rgb_s3401 vida 30000 pred 0.95 aprender/paso 4.42e-04 cpu 18 s
+nrg_vm_s3402 vida 30000 pred 0.95 aprender/paso 4.00e-04 cpu 17 s
+nrg_rga_s3402 vida 30000 pred 0.97 aprender/paso 3.90e-04 cpu 17 s
+nrg_rgb_s3402 vida 30000 pred 0.95 aprender/paso 4.12e-04 cpu 17 s
+nrg_vm_s3403 vida 25432 pred 0.95 aprender/paso 4.25e-04 cpu 14 s
+nrg_rga_s3403 vida 30000 pred 0.95 aprender/paso 4.62e-04 cpu 18 s
+nrg_rgb_s3403 vida 30000 pred 0.96 aprender/paso 4.44e-04 cpu 18 s
+nrg_vm_s3404 vida 30000 pred 0.95 aprender/paso 4.04e-04 cpu 17 s
+nrg_rga_s3404 vida 30000 pred 0.95 aprender/paso 4.18e-04 cpu 18 s
+nrg_rgb_s3404 vida 30000 pred 0.96 aprender/paso 4.33e-04 cpu 17 s
+nrg_vm_s3405 vida 30000 pred 0.95 aprender/paso 3.61e-04 cpu 17 s
+nrg_rga_s3405 vida 30000 pred 0.95 aprender/paso 3.64e-04 cpu 17 s
+nrg_rgb_s3405 vida 30000 pred 0.96 aprender/paso 3.20e-04 cpu 17 s
+nrg_vm_s3406 vida 30000 pred 0.96 aprender/paso 4.22e-04 cpu 17 s
+nrg_rga_s3406 vida 30000 pred 0.96 aprender/paso 4.20e-04 cpu 17 s
+nrg_rgb_s3406 vida 30000 pred 0.96 aprender/paso 3.92e-04 cpu 18 s
+nrg_vm_s3407 vida 30000 pred 0.93 aprender/paso 4.33e-04 cpu 18 s
+nrg_rga_s3407 vida 30000 pred 0.94 aprender/paso 4.28e-04 cpu 18 s
+nrg_rgb_s3407 vida 30000 pred 0.96 aprender/paso 3.82e-04 cpu 18 s
+nrg_vm_s3408 vida 30000 pred 0.90 aprender/paso 4.07e-04 cpu 18 s
+nrg_rga_s3408 vida 30000 pred 0.91 aprender/paso 4.12e-04 cpu 18 s
+nrg_rgb_s3408 vida 30000 pred 0.94 aprender/paso 4.10e-04 cpu 18 s
+nrg_vm_s3409 vida 30000 pred 0.96 aprender/paso 3.62e-04 cpu 18 s
+nrg_rga_s3409 vida 30000 pred 0.97 aprender/paso 3.37e-04 cpu 18 s
+nrg_rgb_s3409 vida 30000 pred 0.96 aprender/paso 3.51e-04 cpu 17 s
+nrg_vm_s3410 vida 16967 pred 0.93 aprender/paso 4.98e-04 cpu 10 s
+nrg_rga_s3410 vida 30000 pred 0.95 aprender/paso 4.36e-04 cpu 18 s
+nrg_rgb_s3410 vida 30000 pred 0.96 aprender/paso 4.81e-04 cpu 18 s
+nrg_vm_s3411 vida 30000 pred 0.97 aprender/paso 3.38e-04 cpu 17 s
+nrg_rga_s3411 vida 30000 pred 0.96 aprender/paso 3.34e-04 cpu 17 s
+nrg_rgb_s3411 vida 30000 pred 0.97 aprender/paso 3.74e-04 cpu 17 s
+nrg_vm_s3412 vida 30000 pred 0.96 aprender/paso 4.08e-04 cpu 17 s
+nrg_rga_s3412 vida 30000 pred 0.95 aprender/paso 4.10e-04 cpu 17 s
+nrg_rgb_s3412 vida 30000 pred 0.95 aprender/paso 4.35e-04 cpu 17 s
+nrg_vm_s3413 vida 21646 pred 0.92 aprender/paso 3.84e-04 cpu 13 s
+nrg_rga_s3413 vida 22584 pred 0.95 aprender/paso 3.74e-04 cpu 13 s
+nrg_rgb_s3413 vida 30000 pred 0.95 aprender/paso 3.53e-04 cpu 17 s
+nrg_vm_s3414 vida 30000 pred 0.94 aprender/paso 3.88e-04 cpu 17 s
+nrg_rga_s3414 vida 30000 pred 0.95 aprender/paso 3.76e-04 cpu 17 s
+nrg_rgb_s3414 vida 26534 pred 0.93 aprender/paso 4.19e-04 cpu 16 s
+nrg_vm_s3415 vida 30000 pred 0.94 aprender/paso 4.03e-04 cpu 17 s
+nrg_rga_s3415 vida 30000 pred 0.95 aprender/paso 3.94e-04 cpu 17 s
+nrg_rgb_s3415 vida 30000 pred 0.95 aprender/paso 4.12e-04 cpu 17 s
+nrg_vm_s3416 vida 30000 pred 0.96 aprender/paso 3.25e-04 cpu 17 s
+nrg_rga_s3416 vida 30000 pred 0.95 aprender/paso 3.42e-04 cpu 17 s
+nrg_rgb_s3416 vida 30000 pred 0.95 aprender/paso 3.82e-04 cpu 17 s
+nrg_vm_s3417 vida 30000 pred 0.96 aprender/paso 3.59e-04 cpu 17 s
+nrg_rga_s3417 vida 30000 pred 0.97 aprender/paso 3.57e-04 cpu 18 s
+nrg_rgb_s3417 vida 30000 pred 0.97 aprender/paso 3.52e-04 cpu 18 s
+nrg_vm_s3418 vida 30000 pred 0.94 aprender/paso 3.54e-04 cpu 18 s
+nrg_rga_s3418 vida 30000 pred 0.95 aprender/paso 3.32e-04 cpu 17 s
+nrg_rgb_s3418 vida 30000 pred 0.95 aprender/paso 3.62e-04 cpu 17 s
+nrg_vm_s3419 vida 30000 pred 0.94 aprender/paso 4.20e-04 cpu 17 s
+nrg_rga_s3419 vida 30000 pred 0.94 aprender/paso 4.19e-04 cpu 17 s
+nrg_rgb_s3419 vida 30000 pred 0.95 aprender/paso 4.03e-04 cpu 17 s
+nrg_vm_s3420 vida 30000 pred 0.94 aprender/paso 4.01e-04 cpu 18 s
+nrg_rga_s3420 vida 30000 pred 0.95 aprender/paso 3.76e-04 cpu 17 s
+nrg_rgb_s3420 vida 30000 pred 0.95 aprender/paso 3.89e-04 cpu 18 s
+nrg_vm_s3421 vida 30000 pred 0.97 aprender/paso 3.91e-04 cpu 18 s
+nrg_rga_s3421 vida 30000 pred 0.96 aprender/paso 3.86e-04 cpu 17 s
+nrg_rgb_s3421 vida 30000 pred 0.96 aprender/paso 3.85e-04 cpu 18 s
+nrg_vm_s3422 vida 30000 pred 0.95 aprender/paso 3.82e-04 cpu 17 s
+nrg_rga_s3422 vida 30000 pred 0.95 aprender/paso 3.97e-04 cpu 18 s
+nrg_rgb_s3422 vida 30000 pred 0.95 aprender/paso 3.96e-04 cpu 18 s
+nrg_vm_s3423 vida 7327 pred 0.89 aprender/paso 4.93e-04 cpu 5 s
+nrg_rga_s3423 vida 30000 pred 0.96 aprender/paso 4.22e-04 cpu 18 s
+nrg_rgb_s3423 vida 30000 pred 0.94 aprender/paso 4.19e-04 cpu 17 s
+nrg_vm_s3424 vida 30000 pred 0.96 aprender/paso 3.83e-04 cpu 17 s
+nrg_rga_s3424 vida 30000 pred 0.96 aprender/paso 3.79e-04 cpu 18 s
+nrg_rgb_s3424 vida 30000 pred 0.96 aprender/paso 3.93e-04 cpu 17 s
+nrg_vm_s3425 vida 30000 pred 0.95 aprender/paso 3.51e-04 cpu 17 s
+nrg_rga_s3425 vida 19954 pred 0.92 aprender/paso 3.85e-04 cpu 12 s
+nrg_rgb_s3425 vida 30000 pred 0.95 aprender/paso 3.61e-04 cpu 18 s
+nrg_vm_s3426 vida 30000 pred 0.95 aprender/paso 3.71e-04 cpu 18 s
+nrg_rga_s3426 vida 30000 pred 0.95 aprender/paso 3.93e-04 cpu 19 s
+nrg_rgb_s3426 vida 19288 pred 0.93 aprender/paso 4.23e-04 cpu 12 s
+nrg_vm_s3427 vida 30000 pred 0.95 aprender/paso 4.14e-04 cpu 18 s
+nrg_rga_s3427 vida 30000 pred 0.94 aprender/paso 4.16e-04 cpu 18 s
+nrg_rgb_s3427 vida 30000 pred 0.94 aprender/paso 4.57e-04 cpu 18 s
+nrg_vm_s3428 vida 30000 pred 0.97 aprender/paso 3.83e-04 cpu 17 s
+nrg_rga_s3428 vida 30000 pred 0.96 aprender/paso 3.93e-04 cpu 17 s
+nrg_rgb_s3428 vida 30000 pred 0.95 aprender/paso 3.94e-04 cpu 17 s
+nrg_vm_s3429 vida 22832 pred 0.93 aprender/paso 3.99e-04 cpu 13 s
+nrg_rga_s3429 vida 11105 pred 0.92 aprender/paso 4.38e-04 cpu 7 s
+nrg_rgb_s3429 vida 23448 pred 0.96 aprender/paso 4.25e-04 cpu 14 s
+/home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+maestria default s2100 cpu 119s racha_max 815 ideal None
+/home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+maestria rga s2100 cpu 110s racha_max 1000 ideal 346449
+/home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+maestria rgb s2100 cpu 123s racha_max 885 ideal None
+maestria default s2101 cpu 92s racha_max 1000 ideal 370333
+maestria rga s2101 cpu 96s racha_max 1000 ideal 378926
+maestria rgb s2101 cpu 102s racha_max 1000 ideal 384511
+maestria default s2102 cpu 103s racha_max 570 ideal None
+maestria rga s2102 cpu 66s racha_max 1000 ideal 237184
+/home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+maestria rgb s2102 cpu 159s racha_max 658 ideal None
+maestria default s2103 cpu 36s racha_max 1000 ideal 125146
+maestria rga s2103 cpu 105s racha_max 558 ideal None
+maestria rgb s2103 cpu 104s racha_max 489 ideal None
+/home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+maestria default s2104 cpu 164s racha_max 933 ideal None
+/home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+maestria rga s2104 cpu 168s racha_max 933 ideal None
+/home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+maestria rgb s2104 cpu 156s racha_max 305 ideal None
+/home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+maestria default s2105 cpu 122s racha_max 258 ideal None
+maestria rga s2105 cpu 113s racha_max 662 ideal None
+/home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+maestria rgb s2105 cpu 124s racha_max 888 ideal None
+/home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+maestria default s2106 cpu 130s racha_max 675 ideal None
+maestria rga s2106 cpu 89s racha_max 1000 ideal 262100
+/home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+maestria rgb s2106 cpu 140s racha_max 941 ideal None
+maestria default s2107 cpu 70s racha_max 1000 ideal 260217
+maestria rga s2107 cpu 59s racha_max 1000 ideal 203706
+maestria rgb s2107 cpu 73s racha_max 1000 ideal 264317
