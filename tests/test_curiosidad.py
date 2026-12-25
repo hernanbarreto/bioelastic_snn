@@ -142,3 +142,23 @@ def test_sonda_recupera_un_objetivo_lineal():
     y = H @ rng.standard_normal(8) + 0.01 * rng.standard_normal(2000)
     r = sonda(H, X, y)
     assert r["ocultas"] > 0.99 and r["entrada"] < 0.05 and r["ambas"] > 0.99
+
+
+def _w4(ok=True, ant=(-0.01, 0.01), causa=None):
+    return {"no_empeora_w4": ok, "vida": {"ic95": [-10.0, 10.0]}, "anticipacion": {"ic95": list(ant)},
+            "causa_perdida_de_vida": causa, "anticipacion_no_inferior": ant[0] > -0.03}
+
+
+@pytest.mark.parametrize("comp,w4,juicio,deuda", [
+    ({"montana": ("gana", "final")}, _w4(), "inducida", False),
+    ({"montana": ("gana", "final"), "pong8_vida": ("gana", "tasa_final")}, _w4(), "general", False),
+    ({"montana": ("gana", "final")}, _w4(ant=(0.01, 0.02)), "general", False),
+    ({"montana": ("gana", "final"), "breakout": ("pierde", "spikes")}, _w4(), "empeora", True),
+    ({"montana": ("gana", "final"), "breakout": ("pierde", "final")}, _w4(), "empeora", False),
+    ({"montana": ("gana", "final")}, _w4(False, causa="costo_de_energia"), "empeora", True),
+    ({"montana": ("gana", "final")}, _w4(False, causa="aprende_peor"), "empeora", False),
+    ({"montana": ("empata", None)}, _w4(), "sin efecto", False)])
+def test_juicio_de_la_enmienda_4(comp, w4, juicio, deuda):
+    from exp_curiosidad import juzgar
+    r = juzgar({k: {"veredicto": v, "decide": d} for k, (v, d) in comp.items()}, w4)
+    assert r["juicio"] == juicio and r["deuda_de_energia"] is deuda

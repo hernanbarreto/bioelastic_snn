@@ -103,6 +103,21 @@ def sonda(H: np.ndarray, X: np.ndarray, y: np.ndarray, lam: float = 1e-3) -> dic
     return out
 
 
+class _Saturacion:
+    """Fracción de unidades ocultas saturadas (actividad > 0.95), muestreada cada 50 pasos (descriptivo)."""
+
+    def __init__(self):
+        self.s, self.n = 0.0, 0
+
+    def anotar(self, t: int, red) -> None:
+        if t % 50 == 0:
+            self.s += float((red.h > 0.95).mean())
+            self.n += 1
+
+    def media(self) -> float:
+        return self.s / max(self.n, 1)
+
+
 class _Registro:
     """Ventanas [t0, t1) en las que se guardan las ocultas, la entrada sensorial y el objetivo de la sonda."""
 
@@ -139,8 +154,10 @@ def vida_juego(juego: str, cond: str, semilla: int, pasos: int, sonda_pasos: int
     o = m.observar()
     spk = syn = vs = 0.0
     serie = []
+    sat = _Saturacion()
     for t in range(pasos):
         a = ag.paso(o)
+        sat.anotar(t, ag.red)
         if reg is not None and o.direccion in (2, 3) and not o.nuevo:
             reg.anotar(t, ag.red, BK.llegada(o) - o.pos)
         s_, y_ = float(ag.spikes), float(ag.sinapsis)
@@ -159,6 +176,7 @@ def vida_juego(juego: str, cond: str, semilla: int, pasos: int, sonda_pasos: int
     out = {"juego": juego, "cond": cond, "semilla": semilla, "pasos": m.t, "segundos": time.time() - t0,
            "cpu_s": time.process_time() - c0, "codigo": codigo(), "ep": compactar(m.episodios),
            "spikes_por_paso": spk / T, "sinapsis_por_paso": syn / T, "E_final": float(o.E), "serie": serie,
+           "saturadas": sat.media(),
            "cuenta": {k: float(v) for k, v in ag.red.cuenta.items()}}
     if reg is not None:
         out["sonda"] = reg.resultado()
@@ -186,9 +204,11 @@ def vida_pong(mundo: str, cond: str, semilla: int, pasos: int, fija: int, sesion
     reg = _Registro([(fija - sonda_pasos, fija), (pasos - sonda_pasos, pasos)])
     paso_orig = ag.paso
     reloj = [0]
+    sat = _Saturacion()
 
     def paso(o):
         a = paso_orig(o)
+        sat.anotar(reloj[0], ag.red)
         if o.bola and o.vx > 0:
             reg.anotar(reloj[0], ag.red, PG.llegada(o, cfg) - o.py)
         reloj[0] += 1
@@ -204,7 +224,7 @@ def vida_pong(mundo: str, cond: str, semilla: int, pasos: int, fija: int, sesion
            "segundos": time.time() - t0, "cpu_s": time.process_time() - c0, "codigo": codigo(),
            "sesion": PG.metricas(recortar(r, sesion)), "vida": PG.metricas(rf, corte=0.8), "serie": serie,
            "tasas": tasas[:nf], "spikes_por_paso": r["spikes_por_paso"], "sinapsis_por_paso": r["sinapsis_por_paso"],
-           "E_final": r["E_final"],
+           "E_final": r["E_final"], "saturadas": sat.media(),
            "spikes_fija": float(np.mean([v[3] for v in serie if v[0] <= fija])) if nf else r["spikes_por_paso"],
            "evolucion": metricas_evolucion(r, fija) if pasos > fija else {},
            "cuenta": {k: float(v) for k, v in ag.red.cuenta.items()}, "sonda": reg.resultado()}
@@ -476,45 +496,70 @@ def analizar(mundo: str, d: str = "medicion") -> dict:
     for cand in [c for c in conds if c != "default"]:
         for nombre, niveles in pruebas(mundo).items():
             out["comparaciones"][f"{nombre}:{cand}_vs_default"] = _prioridad(M[cand], M["default"], niveles)
+            if "grande" in M and cand not in ("grande", "default"):
+                out["comparaciones"][f"{nombre}:{cand}_vs_grande"] = _prioridad(M[cand], M["grande"], niveles)
     _guardar(SALIDA / mundo / d / "resumen.json", out)
     return out
 
 
+MUNDO_DE = {"montana": "MountainCar", "breakout": "Breakout", "carro": "CartPole", "pong8": "Pong", "pong32": "Pong"}
+NIVEL_ENERGIA = ("spikes", "spikes_fija", "spikes_evolucion")
+
+
+def juzgar(comp: dict, w4v: dict | None) -> dict:
+    """El juicio de la enmienda 4: comp = {prueba: {veredicto, decide}} contra el default, por mundo como
+    en el examen (5.9), y W4 por la regla 8."""
+    mundos, energia = {}, {}
+    for prueba, v in comp.items():
+        m = MUNDO_DE[prueba.split("_")[0]]
+        mundos.setdefault(m, []).append(v["veredicto"])
+        if v["veredicto"] == "pierde":
+            energia.setdefault(m, []).append(v["decide"] in NIVEL_ENERGIA)
+    est = {m: "empeora" if "pierde" in v else "mejora" if "gana" in v else "empata" for m, v in mundos.items()}
+    aprende = {MUNDO_DE[p.split("_")[0]] for p, v in comp.items()
+               if v["veredicto"] == "gana" and v["decide"] not in NIVEL_ENERGIA}
+    if w4v is not None:
+        sube = [k for k in ("vida", "anticipacion") if w4v[k]["ic95"][0] > 0]
+        est["W4"] = "empeora" if not w4v["no_empeora_w4"] else "mejora" if sube else "empata"
+        if est["W4"] == "empeora":
+            energia["W4"] = [w4v["causa_perdida_de_vida"] == "costo_de_energia" and w4v["anticipacion_no_inferior"]]
+        elif "anticipacion" in sube:
+            aprende.add("W4")
+    peor = [m for m, v in est.items() if v == "empeora"]
+    mejor = [m for m, v in est.items() if v == "mejora"]
+    juicio = "empeora" if peor else "general" if len(mejor) >= 2 else "inducida" if mejor else "sin efecto"
+    deuda = bool(peor and aprende and all(all(energia[m]) for m in peor))
+    return {"mundos": est, "juicio": juicio, "mejora_en": mejor, "empeora_en": peor,
+            "aprende_mejor_en": sorted(aprende), "deuda_de_energia": deuda}
+
+
 def veredicto() -> dict:
-    """La decisión preinscrita (curiosidad_criterios.json, enmiendas 1 y 2): la falla de cada hipótesis
-    con su prueba propia, el juicio del examen único (5.9) y la regla 8 en W4 con 272 semillas, con la
-    causa de la pérdida de vida si la hay."""
+    """La decisión preinscrita (curiosidad_criterios.json, enmiendas 2 a 4)."""
     crit = criterios()
     res = {m: analizar(m) for m in crit["mundos"] if (SALIDA / m / "medicion").exists()}
-    examen = {"C": "curiosidad", "D": "prospectiva"}
-    falla = {"C": ("montana", "montana:cu_vs_default"), "D": ("pong32", "pong32_evolucion:pr_vs_default")}
     out = {"hipotesis": {}}
-    for nombre, cand in (("C", "cu"), ("D", "pr")):
-        m, k = falla[nombre]
-        f = res.get(m, {}).get("comparaciones", {}).get(k)
-        fe = RAIZ / "results" / "examen" / examen[nombre] / "informe.json"
-        ex = json.loads(fe.read_text()) if fe.exists() else None
-        w4v = veredicto_w4(cand)
-        desc = {kk: v["veredicto"] for mm in ("pong8", "breakout", "montana", "pong32") for kk, v in
-                res.get(mm, {}).get("comparaciones", {}).items() if kk.endswith(f":{cand}_vs_default")}
-        juicio = ex["juicio"] if ex else None
-        if juicio != "general":
-            decision = "candidata (regla 6): el examen no da «general»"
-        elif w4v is None:
-            decision = "pendiente: faltan las vidas de W4"
-        elif w4v["no_empeora_w4"]:
-            decision = "entra al default"
-        elif w4v["causa_perdida_de_vida"] == "costo_de_energia" and not ex["empeora_en"]:
-            decision = "candidata con deuda de energía (regla 8, causa de la pérdida de vida)"
-        else:
-            decision = "candidata (regla 6): empeora W4"
-        out["hipotesis"][nombre] = {"falla": {"prueba": k, "veredicto": f["veredicto"] if f else None,
-                                              "decide": f["decide"] if f else None},
-                                    "examen": {"juicio": juicio, "mundos": ex["mundos"] if ex else None},
-                                    "w4": w4v, "descriptivas": desc, "decision": decision}
+    w4c = json.loads((RAIZ / "results" / "mundo" / "criterios_necesidad_cur.json").read_text())["semillas_medicion"]
+    for nombre, cand, ex in (("C", "cu", "curiosidad"), ("D", "pr", "prospectiva")):
+        comp = {k.split(":")[0]: v for m in res.values() for k, v in m["comparaciones"].items()
+                if k.endswith(f":{cand}_vs_default")}
+        juegos = juzgar(comp, None)
+        w4v, n4 = veredicto_w4(cand), 272
+        if w4v is None:
+            w4v, n4 = veredicto_w4(cand, semillas=w4c[:136]), 136
+        j = juzgar(comp, w4v)
+        gr = {k.split(":")[0]: v["veredicto"] for m in res.values() for k, v in m["comparaciones"].items()
+              if k.endswith(f":{cand}_vs_grande")}
+        fe = RAIZ / "results" / "examen" / ex / "informe.json"
+        entra = j["juicio"] == "general" and n4 == 272 and w4v is not None and "pierde" not in gr.values()
+        out["hipotesis"][nombre] = {
+            "pruebas": {k: {"veredicto": v["veredicto"], "decide": v["decide"]} for k, v in comp.items()},
+            "solo_juegos": juegos, "w4": w4v, "w4_semillas": n4 if w4v else 0, **j, "contra_grande": gr,
+            "examen": json.loads(fe.read_text())["juicio"] if fe.exists() else None, "entra_al_default": entra,
+            "decision": "entra al default" if entra else "candidata con deuda de energía" if j["deuda_de_energia"]
+            else "candidata (regla 6)"}
     _guardar(SALIDA / "veredicto.json", out)
-    print(json.dumps({k: {"falla": v["falla"]["veredicto"], "examen": v["examen"]["juicio"], "decision": v["decision"]}
-                      for k, v in out["hipotesis"].items()}, indent=1, ensure_ascii=False))
+    print(json.dumps({k: {x: v[x] for x in v if x != "w4"} for k, v in out["hipotesis"].items()}, indent=1,
+                     ensure_ascii=False))
     return out
 
 

@@ -68,7 +68,7 @@
    "juego": "el de bateria_criterios.json: MinAtar Breakout, acciones pegajosas 0.1, 3 acciones",
    "semillas_medicion": [
     4000,
-    4010
+    4020
    ],
    "pasos_vida": 200000,
    "condiciones": [
@@ -100,7 +100,7 @@
    "juego": "el de 6.19: la entrada de DishBrain (8 sitios), sesión de 10 000 pasos, dificultad fija hasta el paso 50 000 y desde ahí el mundo que evoluciona con la regla del entrenador",
    "semillas_medicion": [
     4000,
-    4010
+    4030
    ],
    "pasos_vida": 150000,
    "pasos_fija": 50000,
@@ -156,11 +156,12 @@
  },
  "videos": "si una hipótesis mejora un juego, un video comparativo con el default en la primera semilla de medición desde los registros, con el renderizador de 6.19 y 6.21 y el rótulo completo (red, versión del código, configuración, semilla, paso, nivel o episodio, rendimiento de la ventana, energía y autoría). En MountainCar, si una hipótesis empieza a llegar a la cima, un video de la primera llegada (la vida se vuelve a simular, determinista, hasta ese episodio)",
  "presupuesto": "25 h de CPU; un proceso, nice 19 y OMP_NUM_THREADS=1 mientras la CPU esté ocupada",
- "orden_de_la_cola": "calibración de w y chequeo de W4; examen de C y de D; montana (falla 4); pong32 (falla 5); pong8 y breakout (sonda); W4 con 272 semillas para la hipótesis «general»",
+ "orden_de_la_cola": "calibración de w y chequeo de W4; montana; pong32; pong8; breakout; carro; W4 (136 y, si corresponde, 272); examen de C y D",
  "desvios": [
   "enmienda_1: la batería completa pasa al examen único de 5.9 y las pruebas propias se reducen a la falla de cada hipótesis y la sonda, por el presupuesto de CPU y la llegada del examen a main; fijada antes de correr ninguna vida de medición",
   "enmienda_2: la causa de la pérdida de vida de la regla 8 (858b87f), antes de correr ninguna vida",
-  "enmienda_3: control de capacidad (Lo que sigue 14), el default con ocultas (38, 38), antes de correr ninguna vida"
+  "enmienda_3: control de capacidad (Lo que sigue 14), el default con ocultas (38, 38), antes de correr ninguna vida",
+  "enmienda_4: la decisión vuelve a la batería propia con la lógica del examen; antes de correr ninguna vida de medición"
  ],
  "enmienda_1": {
   "fecha": "2026-12-22",
@@ -196,5 +197,28 @@
   "donde": "en el examen ({\"nombre\": \"grande_38\", \"cerebro\": {\"ocultas\": [38, 38]}}), en la prueba de la falla 4 (montana, 20 semillas) y en la de la falla 5 (pong32, 10 semillas), con las mismas semillas",
   "decision": "una pieza que entraría por la enmienda 1 no entra si, en el examen, la comparación pareada de la pieza contra grande_38 (la regla de comparar_pareado, por medida y por mundo) empeora algún mundo: lo que aporta lo da también agrandar la red. La falla se declara corregida más allá de la capacidad solo si la pieza gana también contra grande en su prueba propia (regla de prioridad); si no, se informa que la corrección no se separa de la capacidad",
   "no_se_corre": "pong8 y breakout de la sonda (descriptivos) no llevan el control, por el presupuesto"
+ },
+ "enmienda_4": {
+  "fecha": "2026-12-25",
+  "momento": "antes de correr ninguna vida de medición, con la calibración de w sin terminar (w 27 hasta la semilla 123)",
+  "causa": "regulación (6.24) y velocidad (6.25) mostraron que las 5 semillas del examen no detectan daños que sí se ven con 100, y la máquina quedó con un núcleo casi libre. La enmienda 1 dejaba la decisión en el examen de 5 semillas; vuelve a la batería propia, con la lógica del examen, como en 6.24",
+  "bateria_propia": {
+   "montana": "4000 a 4019, default, cu, pr y grande",
+   "pong32": "4100 a 4109, default, pr y grande",
+   "pong8": "4000 a 4029, default, cu y pr",
+   "breakout": "4000 a 4019 (20 semillas, como en 6.25, por presupuesto), default, cu y pr",
+   "carro": "4000 a 4009, default, cu y pr",
+   "w4": "vm, cu y pr en las semillas 3600 a 3735 (136, como en 6.25). Si con los juegos solos una hipótesis todavía puede entrar (mejora al menos un mundo y no empeora ninguno), su W4 y el de vm se completan hasta la 3871 (272) y el veredicto usa las 272. Qué tamaño corre lo deciden los juegos, no el resultado de W4"
+  },
+  "decision": {
+   "mundo": "los mundos son MountainCar, Pong (pong8_sesion, pong8_vida, pong8_evolucion y, para D, pong32_evolucion), Breakout, CartPole y W4. Un juego mejora si alguna de sus pruebas gana y ninguna pierde; empeora si alguna pierde (regla de prioridad, incluido el nivel de energía). W4 empeora si no cumple la regla 8; mejora si la cumple y la vida o la anticipación tienen IC 95 % enteramente > 0",
+   "juicio": "empeora si empeora algún mundo; inducida si mejora uno solo; general si mejora dos o más y no empeora ninguno; si no, sin efecto",
+   "entra_al_default": "juicio «general» y regla 8 con las 272 semillas; y no pierde contra grande (regla de prioridad) en las pruebas donde se corre",
+   "deuda_de_energia": "si los mundos que empeoran lo hacen solo por energía (en los juegos, el nivel que decide es el de spikes; en W4, la causa es costo_de_energia de la enmienda 2) y mejora por aprendizaje al menos un mundo, queda como candidata con deuda de energía. No entra al default",
+   "examen": "se corre para C y D (5 semillas) y se informa con su juicio, sin decidir. grande_38 no se corre en el examen: el control se mide en montana y pong32"
+  },
+  "vigilancia_descriptiva": "en cada vida: spikes por paso contra el default (el costo de la pieza desde el principio), fracción de unidades ocultas saturadas (actividad mayor que 0.95) y |premio intrínseco| contra la cota 5 del error de TD",
+  "cierre": "si una hipótesis no entra, se aísla la causa con un diagnóstico descriptivo en semillas piloto y se propone, sin medir, la siguiente forma candidata de la misma función",
+  "maquina": "1 proceso, nice 10"
  }
 }

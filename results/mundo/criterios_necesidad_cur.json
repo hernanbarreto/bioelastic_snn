@@ -348,11 +348,12 @@
   "2_anticipacion_no_inferior": "IC 95 % de cand - vm > -0.03",
   "w4_no_empeora": "1 y 2"
  },
- "orden": "las 272 vidas se corren para la hipótesis cuyo examen (README 5.9) sea «general» (curiosidad_criterios.json, enmienda_1); si ninguna lo es, no se corren",
+ "orden": "136 semillas (3600 a 3735) para vm, cu y pr; si con los juegos solos una hipótesis todavía puede entrar, se completan las 272 (curiosidad_criterios.json, enmienda_4)",
  "descriptivo": "balance neto por paso, energía de aprender, premio intrínseco por paso y novedad media (cu), eventos prospectivos (pr), anticipación tras estaciones que vuelven y tras reglas nuevas, estabilidad",
  "desvios": [
   "enmienda_1 de curiosidad_criterios.json, antes de correr ninguna vida",
-  "enmienda_2: la causa de la pérdida de vida de la regla 8 (858b87f), antes de correr ninguna vida"
+  "enmienda_2: la causa de la pérdida de vida de la regla 8 (858b87f), antes de correr ninguna vida",
+  "enmienda_4 de curiosidad_criterios.json, antes de correr ninguna vida"
  ],
  "enmienda_2": {
   "fecha": "2026-12-22",
