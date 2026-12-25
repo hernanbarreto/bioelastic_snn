@@ -60,5 +60,9 @@
   "fecha": "2026-12-25",
   "antes_de": "correr ninguna vida o banco con la cadena en toda la red",
   "texto": "además de la grilla en los juegos, se leen los bancos en semillas piloto (smnist_mir 110 a 119 y pmnist_agem 110 y 111), en acierto en línea y acierto final, contra el default. Es descriptivo: dice si la cadena reduce el olvido aunque dañe los juegos. No cambia la compuerta ni la decisión"
+ },
+ "enmienda_2": {
+  "fecha": "2026-12-25",
+  "texto": "la lectura descriptiva en pmnist_agem se corta en ct2_t3000 contra el default, 2 semillas: la cadena cuadruplica el tiempo de CPU del banco (20 minutos por configuración) y el resultado no decide nada. Leído al cortar: acierto en línea 0.706 contra 0.806 y acierto final 0.650 contra 0.626"
  }
 }

@@ -123,7 +123,8 @@ def bancos() -> dict:
     out = {}
     for banco, ss in (("smnist_mir", range(110, 120)), ("pmnist_agem", (110, 111))):
         R = {}
-        for n in ["default", *_grilla(c, "toda")]:
+        # enmienda 2: en el permutado, solo la primera configuración
+        for n in ["default", *_grilla(c, "toda")][:2 if banco == "pmnist_agem" else None]:
             hp = {"eta": eta[banco], "eps": 0.3}
             if n != "default":
                 co = cerebro(n)["consolidacion"]
