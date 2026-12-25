@@ -32,6 +32,8 @@ CONFIG = {
     "rga": "Red actual con la compuerta de la acción: el actor-crítico aprende por sorpresa o por necesidad",
     "rgb": "Red actual con la temperatura por la tendencia de la utilidad: explora cuando la utilidad cae",
     "rgab": "Red actual con la compuerta de la acción y la temperatura por la tendencia",
+    "cu": "Red actual con curiosidad: la novedad de lo percibido entra como premio cuando la energía baja (w 9)",
+    "pr": "Red actual con grupos prospectivos: la salida anticipa además el futuro descontado (0,8 y 0,95)",
     "azar": "Control: acciones al azar, sin red",
     "seguidor": "Control: paleta que sigue la columna de la pelota, sin red",
     "interceptor": "Control: paleta que va a la columna de llegada predicha, sin red",
@@ -42,7 +44,7 @@ CONFIG = {
     "dqn": "Control: DQN chico (refuerzo profundo con repetición de experiencia, retropropagación)",
     "acl": "Control: AC(λ) chico (actor-crítico en línea con trazas, retropropagación)",
 }
-CORTO = {"default": "Red actual", "rga": "Compuerta de la acción", "rgb": "Temperatura por tendencia", "rgab": "Las dos piezas",
+CORTO = {"default": "Red actual", "cu": "Con curiosidad", "pr": "Con predicción larga", "rga": "Compuerta de la acción", "rgb": "Temperatura por tendencia", "rgab": "Las dos piezas",
          "logodds_sin_modos": "Log-odds sin modos", "h3c_sin_modos": "Salida H3c",
          "azar": "Azar", "seguidor": "Seguidor", "interceptor": "Interceptor", "bombeo": "Bombeo", "pd": "Control PD", "planificador": "Planificador",
          "planificador_vector": "Planificador con la información de la red",
@@ -462,7 +464,8 @@ def video_comparar(regs: list[dict], salida: str, pasos_por_ventana: int | None 
                 for x in leyenda:
                     lz.texto(8, y, x, tam - 1, SUAVE)
                     y += paso_lin
-                etapa = ETAPAS[i] if i < len(ETAPAS) else ""
+                et = regs[0].get("etapas") or ETAPAS      # el registro puede nombrar sus ventanas
+                etapa = et[i] if i < len(et) else ""
                 lz.texto(8, y, f"{semilla_txt(regs[0])} · {etapa} · paso de vida {_miles(c0[0])}", tam)
                 y += paso_lin
                 lz.texto(8, y, "Métricas de la ventana debajo de cada panel", tam - 1, SUAVE)

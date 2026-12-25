@@ -46,6 +46,8 @@ CONFIG = {
     "rga": "Red actual con la compuerta de la acción: el actor-crítico aprende por sorpresa o por necesidad",
     "rgb": "Red actual con la temperatura por la tendencia de la utilidad: explora cuando la utilidad cae",
     "rgab": "Red actual con la compuerta de la acción y la temperatura por la tendencia",
+    "cu": "Red actual con curiosidad: la novedad de lo percibido entra como premio cuando la energía baja (w 9)",
+    "pr": "Red actual con grupos prospectivos: la salida anticipa además el futuro descontado (0,8 y 0,95)",
     "azar": "Control: paleta al azar, sin red",
     "seguidor": "Control: paleta que sigue la altura de la pelota, sin red",
     "interceptor": "Control: paleta que va al punto de llegada predicho, sin red",
@@ -53,7 +55,7 @@ CONFIG = {
     "a2c": "Control: A2C chico (refuerzo profundo, retropropagación)",
     "ppo": "Control: PPO chico (refuerzo profundo, retropropagación)",
 }
-CORTO = {"default": "Red actual", "rga": "Compuerta de la acción", "rgb": "Temperatura por tendencia", "rgab": "Las dos piezas",
+CORTO = {"default": "Red actual", "cu": "Con curiosidad", "pr": "Con predicción larga", "rga": "Compuerta de la acción", "rgb": "Temperatura por tendencia", "rgab": "Las dos piezas",
          "logodds_sin_modos": "Log-odds sin modos", "h3c_sin_modos": "Salida H3c",
          "reservorio": "Reservorio", "actor_directo": "Actor directo", "azar": "Paleta al azar", "seguidor": "Seguidor", "interceptor": "Interceptor",
          "dqn": "DQN", "a2c": "A2C", "ppo": "PPO"}
