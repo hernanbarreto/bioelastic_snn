@@ -1,0 +1,56 @@
+{
+ "default": {
+  "n": 10,
+  "vidas_con_alguna_cima": 1,
+  "exitos_medios": 7.5,
+  "final_medio": -197.63299999999998,
+  "semillas": [
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109
+  ]
+ },
+ "sin_modos_tasa03": {
+  "n": 10,
+  "vidas_con_alguna_cima": 4,
+  "exitos_medios": 5.8,
+  "final_medio": -198.67800000000003,
+  "semillas": [
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109
+  ]
+ },
+ "modos_tasa01": {
+  "n": 10,
+  "vidas_con_alguna_cima": 0,
+  "exitos_medios": 0.0,
+  "final_medio": -200.0,
+  "semillas": [
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109
+  ]
+ }
+}

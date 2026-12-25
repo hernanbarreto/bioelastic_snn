@@ -463,7 +463,7 @@ class Episodio:
 
 
 class HipocampoEpisodico(Hipocampo):
-    """Hipocampo de episodios (etapa 5, décima prueba; README 6.25). Guarda episodios reales, no un
+    """Hipocampo de episodios (etapa 5, décima prueba; README 6.26). Guarda episodios reales, no un
     modelo que genera.
 
       giro dentado  cada entrada pasa por una expansión rala fija (rala.CapaRala: n_dg unidades, k_dg
