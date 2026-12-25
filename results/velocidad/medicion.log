@@ -794,3 +794,4 @@ azar_0.01 100 {'diverge_en': None, 'ocultas1_media': 0.3119868977241822, 'oculta
   Y = Xh @ self.H.T
 alineado_0.01 100 {'diverge_en': 716, 'ocultas1_media': 0.8830352546938229, 'ocultas1_saturadas': 0.875, 'final': 0.1595744680851064, 'cos_inicio': -0.28131539439334474, 'cos_final': -0.11685542364425017, 'razon_de_cambio': 0.6736244380320408}
 default 101 {'diverge_en': None, 'ocultas1_media': 0.31123934324750735, 'ocultas1_saturadas': 0.09375, 'final': 9.5, 'cos_inicio': None, 'cos_final': None, 'razon_de_cambio': None}
+azar_0.001 101 {'diverge_en': None, 'ocultas1_media': 0.309505442371119, 'ocultas1_saturadas': 0.15625, 'final': 1.4, 'cos_inicio': 0.2847038312891909, 'cos_final': 0.7186391666688018, 'razon_de_cambio': 4.03939566726965}
