@@ -6,6 +6,11 @@ temporal). Descriptivo, en semillas piloto, sin tocar criterios. Cada variante c
   cu_barajada      el mismo premio intrínseco, pero la novedad de cada paso es la de otro paso al azar de los
                    últimos 1 000: el mismo tamaño, sin dirección
   cu_tarde         C sin el transitorio del nacimiento: la novedad cuenta desde el paso 4 000
+  cu_w1            C con el premio nueve veces más chico (w 1): la escala
+  cu_se_apaga      C que se apaga para siempre cuando la vida ya llega al criterio (CartPole: la media de 20
+                   episodios pasa los 110 pasos): si el daño es seguir premiando lo nuevo cuando ya sabe. El
+                   aviso viene de afuera: es una ablación, no una pieza
+  cu_gasto         C que paga, en promedio, el gasto del default en la misma semilla (CartPole): el gasto
   pr               D
   pr_sin_ensenar   los grupos prospectivos aprenden y se cobran, pero su error no baja a las ocultas
 
@@ -29,7 +34,8 @@ from bioelastic.mundo import pong as PG  # noqa: E402
 from bioelastic.mundo.cerebro import CerebroTasas  # noqa: E402
 
 SALIDA = C.SALIDA / "diagnostico"
-BASE = {"default": "default", "cu": "cu", "cu_barajada": "cu", "cu_tarde": "cu", "pr": "pr", "pr_sin_ensenar": "pr"}
+BASE = {"default": "default", "cu": "cu", "cu_barajada": "cu", "cu_tarde": "cu", "cu_w1": "cu_1",
+        "cu_se_apaga": "cu", "cu_gasto": "cu", "pr": "pr", "pr_sin_ensenar": "pr"}
 PASOS = {"pong": 50000, "carro": 50000, "montana": 100000, "breakout": 200000}
 MEDIDA: dict = {}
 _aprender = CerebroTasas.aprender
@@ -48,7 +54,7 @@ def poner(variante: str) -> None:
             if variante == "cu_barajada":
                 cola.append(self.novedad)
                 self.novedad = cola[int(azar.integers(len(cola)))]
-            elif variante == "cu_tarde" and self.cuenta["pasos"] < 4000:
+            elif (variante == "cu_tarde" and self.cuenta["pasos"] < 4000) or MEDIDA.get("apagada"):
                 self.novedad = 0.0
         _aprender(self, delta, ganancia)
         MEDIDA["n"] += 1
@@ -132,6 +138,55 @@ def vida_pong(variante: str, s: int) -> dict:
     return out
 
 
+def vida_carro(variante: str, s: int) -> dict:
+    """CartPole: cuándo premia la novedad (por cuartos de la vida) y qué premia (el ángulo del péndulo)."""
+    from bioelastic.mundo.juegos import AgenteCerebro
+    mod, Cfg, Mundo = C.JUEGOS["carro"]
+    P, m = PASOS["carro"], Mundo(Cfg(), s)
+    ag = AgenteCerebro(mod.Interfaz, s, C.version(BASE[variante]))
+    f = 1.0
+    if variante == "cu_gasto":
+        a, b = (json.loads((SALIDA / "carro" / v / f"s{s}.json").read_text()) for v in ("default", "cu"))
+        f = a["spikes"] / b["spikes"]
+    o, spk, rint, dl, nec, ang, nov = m.observar(), 0.0, [], [], [], [], []
+    ant = dict(MEDIDA)
+    for t in range(P):
+        a = ag.paso(o)
+        ang.append(abs(o.s[2]))
+        nov.append(ag.red.novedad)
+        rint.append(MEDIDA["rint"] - ant["rint"])
+        dl.append(MEDIDA["delta"] - ant["delta"])
+        nec.append(rint[-1] > 0)
+        ant = dict(MEDIDA)
+        spk += ag.spikes
+        o = m.paso(a, ag.spikes * f, ag.sinapsis * f)
+        if variante == "cu_se_apaga" and not MEDIDA.get("apagada") and len(m.episodios) >= 20:
+            if np.mean([e[1] - e[0] for e in m.episodios[-20:]]) >= 110:
+                MEDIDA["apagada"] = True
+                MEDIDA["paso_apagada"] = t + 1
+    from exp_bateria import compactar
+    x = C.metricas("carro", {"ep": compactar(m.episodios), "pasos": m.t, "spikes_por_paso": spk / P, "serie": []})
+    out = {"final": x["final"], "pasos_hasta": x["pasos_hasta"], "spikes": spk / P, "E_final": float(o.E),
+           "paso_apagada": float(MEDIDA.get("paso_apagada", P))}
+    q = P // 4
+    for i in range(4):
+        v = slice(i * q, (i + 1) * q)
+        out[f"rint_cuarto{i + 1}"] = float(np.mean(rint[v]))
+        out[f"premia_cuarto{i + 1}"] = float(np.mean(nec[v]))
+        out[f"delta_abs_cuarto{i + 1}"] = float(np.mean(dl[v]))
+    if ag.red.conteo is not None:
+        A, N = np.array(ang[2 * q:]), np.array(nov[2 * q:])
+        c = np.quantile(A, [0.25, 0.75])
+        if N.any():
+            out["novedad_inclinado_sobre_derecho"] = float(N[A >= c[1]].mean() / N[A <= c[0]].mean())
+    ep = [e[1] - e[0] for e in m.episodios]
+    fin = [e[1] for e in m.episodios]
+    for i in range(4):
+        z = [l for l, t in zip(ep, fin) if i * q < t <= (i + 1) * q]
+        out[f"largo_cuarto{i + 1}"] = float(np.mean(z)) if z else float(P)
+    return out
+
+
 def correr(mundo: str, variantes: list[str], semillas: list[int]) -> None:
     C.registrar_versiones()
     for v in variantes:
@@ -142,6 +197,8 @@ def correr(mundo: str, variantes: list[str], semillas: list[int]) -> None:
             poner(v)
             if mundo == "pong":
                 out = vida_pong(v, s)
+            elif mundo == "carro":
+                out = vida_carro(v, s)
             elif mundo == "w4":
                 N = C._necesidad()
                 N.CONDICIONES["diag"] = N.CONDICIONES["vm" if v == "default" else BASE[v]]
