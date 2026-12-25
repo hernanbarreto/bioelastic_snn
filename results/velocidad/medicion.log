@@ -164,3 +164,633 @@ vida solo_ocultas 135 0.896
 vida nada 135 0.869
 vida sin_cobro 135 0.841
 vida default 136 0.544
+vida todo 136 0.791
+vida solo_actor 136 0.435
+vida solo_critico 136 0.795
+vida solo_ocultas 136 0.827
+vida nada 136 0.819
+vida sin_cobro 136 0.691
+vida default 137 0.745
+vida todo 137 0.747
+vida solo_actor 137 0.636
+vida solo_critico 137 0.713
+vida solo_ocultas 137 0.761
+vida nada 137 0.683
+vida sin_cobro 137 0.78
+vida default 138 0.897
+vida todo 138 0.863
+vida solo_actor 138 0.826
+vida solo_critico 138 0.864
+vida solo_ocultas 138 0.83
+vida nada 138 0.821
+vida sin_cobro 138 0.693
+vida default 139 0.878
+vida todo 139 0.87
+vida solo_actor 139 0.9
+vida solo_critico 139 0.879
+vida solo_ocultas 139 0.872
+vida nada 139 0.84
+vida sin_cobro 139 0.867
+vida default 140 0.888
+vida todo 140 0.868
+vida solo_actor 140 0.913
+vida solo_critico 140 0.853
+vida solo_ocultas 140 0.427
+vida nada 140 0.84
+vida sin_cobro 140 0.85
+vida default 141 0.753
+vida todo 141 0.782
+vida solo_actor 141 0.812
+vida solo_critico 141 0.805
+vida solo_ocultas 141 0.616
+vida nada 141 0.788
+vida sin_cobro 141 0.836
+vida default 142 0.841
+vida todo 142 0.926
+vida solo_actor 142 0.851
+vida solo_critico 142 0.85
+vida solo_ocultas 142 0.779
+vida nada 142 0.435
+vida sin_cobro 142 0.922
+vida default 143 0.661
+vida todo 143 0.873
+vida solo_actor 143 0.841
+vida solo_critico 143 0.671
+vida solo_ocultas 143 0.81
+vida nada 143 0.786
+vida sin_cobro 143 0.787
+vida default 144 0.808
+vida todo 144 0.912
+vida solo_actor 144 0.694
+vida solo_critico 144 0.884
+vida solo_ocultas 144 0.826
+vida nada 144 0.818
+vida sin_cobro 144 0.482
+vida default 145 0.704
+vida todo 145 0.817
+vida solo_actor 145 0.413
+vida solo_critico 145 0.798
+vida solo_ocultas 145 0.802
+vida nada 145 0.748
+vida sin_cobro 145 0.649
+vida default 146 0.865
+vida todo 146 0.407
+vida solo_actor 146 0.795
+vida solo_critico 146 0.845
+vida solo_ocultas 146 0.851
+vida nada 146 0.828
+vida sin_cobro 146 0.891
+vida default 147 0.827
+vida todo 147 0.871
+vida solo_actor 147 0.813
+vida solo_critico 147 0.458
+vida solo_ocultas 147 0.814
+vida nada 147 0.678
+vida sin_cobro 147 0.816
+vida default 148 0.854
+vida todo 148 0.886
+vida solo_actor 148 0.855
+vida solo_critico 148 0.848
+vida solo_ocultas 148 0.844
+vida nada 148 0.706
+vida sin_cobro 148 0.828
+vida default 149 0.855
+vida todo 149 0.821
+vida solo_actor 149 0.826
+vida solo_critico 149 0.894
+vida solo_ocultas 149 0.881
+vida nada 149 0.795
+vida sin_cobro 149 0.908
+w4 vm 100 23085 0.921
+w4 todo 100 30000 0.97
+w4 nada 100 23487 0.921
+w4 sin_cobro 100 30000 0.951
+w4 vm 101 30000 0.948
+w4 todo 101 13148 0.939
+w4 nada 101 7486 0.886
+w4 sin_cobro 101 30000 0.964
+w4 vm 102 30000 0.96
+w4 todo 102 30000 0.938
+w4 nada 102 30000 0.938
+w4 sin_cobro 102 30000 0.942
+w4 vm 103 30000 0.95
+w4 todo 103 13271 0.917
+w4 nada 103 30000 0.935
+w4 sin_cobro 103 30000 0.959
+w4 vm 104 30000 0.953
+w4 todo 104 30000 0.951
+w4 nada 104 30000 0.955
+w4 sin_cobro 104 30000 0.956
+w4 vm 105 30000 0.961
+w4 todo 105 14483 0.956
+w4 nada 105 30000 0.965
+w4 sin_cobro 105 30000 0.969
+w4 vm 106 30000 0.951
+w4 todo 106 27439 0.962
+w4 nada 106 30000 0.951
+w4 sin_cobro 106 30000 0.973
+w4 vm 107 30000 0.953
+w4 todo 107 24800 0.957
+w4 nada 107 30000 0.966
+w4 sin_cobro 107 30000 0.968
+w4 vm 108 30000 0.967
+w4 todo 108 30000 0.981
+w4 nada 108 30000 0.971
+w4 sin_cobro 108 30000 0.981
+w4 vm 109 30000 0.96
+w4 todo 109 30000 0.972
+w4 nada 109 30000 0.973
+w4 sin_cobro 109 30000 0.972
+w4 vm 110 30000 0.966
+w4 todo 110 30000 0.978
+w4 nada 110 30000 0.951
+w4 sin_cobro 110 30000 0.976
+w4 vm 111 30000 0.966
+w4 todo 111 30000 0.965
+w4 nada 111 20831 0.953
+w4 sin_cobro 111 30000 0.974
+w4 vm 112 30000 0.951
+w4 todo 112 30000 0.974
+w4 nada 112 28390 0.961
+w4 sin_cobro 112 30000 0.976
+w4 vm 113 30000 0.933
+w4 todo 113 30000 0.965
+w4 nada 113 30000 0.949
+w4 sin_cobro 113 30000 0.976
+w4 vm 114 30000 0.946
+w4 todo 114 30000 0.967
+w4 nada 114 15264 0.931
+w4 sin_cobro 114 30000 0.955
+w4 vm 115 30000 0.954
+w4 todo 115 30000 0.97
+w4 nada 115 6090 0.869
+w4 sin_cobro 115 30000 0.955
+w4 vm 116 30000 0.954
+w4 todo 116 30000 0.955
+w4 nada 116 30000 0.947
+w4 sin_cobro 116 30000 0.964
+w4 vm 117 30000 0.924
+w4 todo 117 30000 0.974
+w4 nada 117 14544 0.92
+w4 sin_cobro 117 30000 0.968
+w4 vm 118 30000 0.962
+w4 todo 118 30000 0.974
+w4 nada 118 30000 0.963
+w4 sin_cobro 118 30000 0.96
+w4 vm 119 30000 0.96
+w4 todo 119 28919 0.968
+w4 nada 119 15306 0.938
+w4 sin_cobro 119 30000 0.98
+{
+ "bifurca": {
+  "n": 30,
+  "antes": 0.7068099096301539,
+  "default": {
+   "tasa": 0.9409995752201449,
+   "dif_tasa": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "dif_temperatura": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "dif_entropia": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "dif_E_media": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "todo": {
+   "tasa": 0.921661157058734,
+   "dif_tasa": [
+    -0.0193,
+    -0.0507,
+    0.012
+   ],
+   "dif_temperatura": [
+    0.0745,
+    0.0669,
+    0.0821
+   ],
+   "dif_entropia": [
+    0.0063,
+    -0.0456,
+    0.0581
+   ],
+   "dif_E_media": [
+    -3.2116,
+    -3.852,
+    -2.5712
+   ]
+  },
+  "solo_actor": {
+   "tasa": 0.9113662657106313,
+   "dif_tasa": [
+    -0.0296,
+    -0.0542,
+    -0.005
+   ],
+   "dif_temperatura": [
+    0.076,
+    0.0672,
+    0.0849
+   ],
+   "dif_entropia": [
+    0.0311,
+    -0.0095,
+    0.0718
+   ],
+   "dif_E_media": [
+    -3.2462,
+    -3.8725,
+    -2.6199
+   ]
+  },
+  "solo_critico": {
+   "tasa": 0.9264336624756457,
+   "dif_tasa": [
+    -0.0146,
+    -0.0288,
+    -0.0003
+   ],
+   "dif_temperatura": [
+    0.0715,
+    0.0656,
+    0.0775
+   ],
+   "dif_entropia": [
+    0.0195,
+    -0.0197,
+    0.0586
+   ],
+   "dif_E_media": [
+    -2.8514,
+    -3.2664,
+    -2.4364
+   ]
+  },
+  "solo_ocultas": {
+   "tasa": 0.9318593502641118,
+   "dif_tasa": [
+    -0.0091,
+    -0.0256,
+    0.0074
+   ],
+   "dif_temperatura": [
+    0.0763,
+    0.0692,
+    0.0834
+   ],
+   "dif_entropia": [
+    0.036,
+    0.0061,
+    0.0658
+   ],
+   "dif_E_media": [
+    -3.0874,
+    -3.6145,
+    -2.5604
+   ]
+  },
+  "nada": {
+   "tasa": 0.9352258507784506,
+   "dif_tasa": [
+    -0.0058,
+    -0.0186,
+    0.0071
+   ],
+   "dif_temperatura": [
+    0.0726,
+    0.0663,
+    0.0789
+   ],
+   "dif_entropia": [
+    0.0437,
+    0.0134,
+    0.074
+   ],
+   "dif_E_media": [
+    -2.7806,
+    -3.1716,
+    -2.3896
+   ]
+  },
+  "sin_cobro": {
+   "tasa": 0.9270699429192074,
+   "dif_tasa": [
+    -0.0139,
+    -0.0321,
+    0.0043
+   ],
+   "dif_temperatura": [
+    0.0042,
+    -0.0003,
+    0.0087
+   ],
+   "dif_entropia": [
+    -0.0396,
+    -0.0896,
+    0.0104
+   ],
+   "dif_E_media": [
+    -0.4469,
+    -0.8589,
+    -0.0349
+   ]
+  }
+ },
+ "vida": {
+  "n": 30,
+  "default": {
+   "final": 0.9519602984342979,
+   "final_menor_0.8": 0,
+   "dif_final": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "dif_tasa": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "dif_temperatura": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "dif_entropia": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "dif_E_media": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "todo": {
+   "final": 0.8850619305149893,
+   "final_menor_0.8": 6,
+   "dif_final": [
+    -0.0669,
+    -0.1434,
+    0.0096
+   ],
+   "dif_tasa": [
+    -0.0037,
+    -0.0595,
+    0.0521
+   ],
+   "dif_temperatura": [
+    0.0862,
+    0.0624,
+    0.1101
+   ],
+   "dif_entropia": [
+    -0.0983,
+    -0.1569,
+    -0.0396
+   ],
+   "dif_E_media": [
+    -5.5379,
+    -8.9233,
+    -2.1526
+   ]
+  },
+  "solo_actor": {
+   "final": 0.85063047000938,
+   "final_menor_0.8": 7,
+   "dif_final": [
+    -0.1013,
+    -0.1823,
+    -0.0204
+   ],
+   "dif_tasa": [
+    -0.0627,
+    -0.1276,
+    0.0021
+   ],
+   "dif_temperatura": [
+    0.1009,
+    0.0744,
+    0.1274
+   ],
+   "dif_entropia": [
+    -0.1195,
+    -0.1857,
+    -0.0533
+   ],
+   "dif_E_media": [
+    -8.7287,
+    -12.6084,
+    -4.849
+   ]
+  },
+  "solo_critico": {
+   "final": 0.9357342939397189,
+   "final_menor_0.8": 2,
+   "dif_final": [
+    -0.0162,
+    -0.0674,
+    0.035
+   ],
+   "dif_tasa": [
+    -0.0106,
+    -0.0626,
+    0.0414
+   ],
+   "dif_temperatura": [
+    0.0979,
+    0.077,
+    0.1188
+   ],
+   "dif_entropia": [
+    0.0053,
+    -0.0472,
+    0.0578
+   ],
+   "dif_E_media": [
+    -6.8305,
+    -9.9943,
+    -3.6668
+   ]
+  },
+  "solo_ocultas": {
+   "final": 0.9379905301669524,
+   "final_menor_0.8": 2,
+   "dif_final": [
+    -0.014,
+    -0.0586,
+    0.0306
+   ],
+   "dif_tasa": [
+    -0.0005,
+    -0.0485,
+    0.0476
+   ],
+   "dif_temperatura": [
+    0.1049,
+    0.0814,
+    0.1284
+   ],
+   "dif_entropia": [
+    0.0239,
+    -0.0272,
+    0.0751
+   ],
+   "dif_E_media": [
+    -6.6537,
+    -9.8076,
+    -3.4999
+   ]
+  },
+  "nada": {
+   "final": 0.9033155373157494,
+   "final_menor_0.8": 3,
+   "dif_final": [
+    -0.0486,
+    -0.1152,
+    0.0179
+   ],
+   "dif_tasa": [
+    -0.0341,
+    -0.0871,
+    0.0189
+   ],
+   "dif_temperatura": [
+    0.1033,
+    0.0802,
+    0.1263
+   ],
+   "dif_entropia": [
+    0.0111,
+    -0.0476,
+    0.0699
+   ],
+   "dif_E_media": [
+    -7.8615,
+    -11.1726,
+    -4.5503
+   ]
+  },
+  "sin_cobro": {
+   "final": 0.921864790750035,
+   "final_menor_0.8": 2,
+   "dif_final": [
+    -0.0301,
+    -0.0888,
+    0.0286
+   ],
+   "dif_tasa": [
+    -0.0059,
+    -0.0665,
+    0.0547
+   ],
+   "dif_temperatura": [
+    0.0062,
+    -0.0232,
+    0.0356
+   ],
+   "dif_entropia": [
+    -0.1147,
+    -0.1651,
+    -0.0642
+   ],
+   "dif_E_media": [
+    -0.6995,
+    -4.6246,
+    3.2255
+   ]
+  }
+ },
+ "w4": {
+  "n": 20,
+  "vm": {
+   "vida": 29654.25,
+   "anticipacion": 0.9519527566393176,
+   "mueren": 1,
+   "dif_vida": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "dif_anticipacion": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "todo": {
+   "vida": 27103.0,
+   "anticipacion": 0.9616517926086573,
+   "mueren": 6,
+   "dif_vida": [
+    -2551.25,
+    -5505.4507,
+    402.9507
+   ],
+   "dif_anticipacion": [
+    0.0097,
+    0.0003,
+    0.0191
+   ]
+  },
+  "nada": {
+   "vida": 24569.9,
+   "anticipacion": 0.9421117301555746,
+   "mueren": 8,
+   "dif_vida": [
+    -5084.35,
+    -8985.7809,
+    -1182.9191
+   ],
+   "dif_anticipacion": [
+    -0.0098,
+    -0.0214,
+    0.0018
+   ]
+  },
+  "sin_cobro": {
+   "vida": 30000.0,
+   "anticipacion": 0.9658820132975633,
+   "mueren": 0,
+   "dif_vida": [
+    345.75,
+    -377.9131,
+    1069.4131
+   ],
+   "dif_anticipacion": [
+    0.0139,
+    0.0072,
+    0.0207
+   ]
+  }
+ }
+}
+FIN
+default 100 {'diverge_en': None, 'ocultas1_media': 0.29147802525585575, 'ocultas1_saturadas': 0.09375, 'final': 2.57, 'cos_inicio': None, 'cos_final': None, 'razon_de_cambio': None}
+azar_0.001 100 {'diverge_en': None, 'ocultas1_media': 0.39634905317961966, 'ocultas1_saturadas': 0.15625, 'final': 7.06, 'cos_inicio': 0.1848057845214179, 'cos_final': 0.44629529956945363, 'razon_de_cambio': 3.0040082264087373}
+alineado_0.001 100 {'diverge_en': None, 'ocultas1_media': 0.2538000685890438, 'ocultas1_saturadas': 0.09375, 'final': 2.59, 'cos_inicio': 0.043876514420187335, 'cos_final': 0.09902173359587953, 'razon_de_cambio': 5.4594902798046565}
+azar_0.01 100 {'diverge_en': None, 'ocultas1_media': 0.3119868977241822, 'ocultas1_saturadas': 0.25, 'final': 2.69, 'cos_inicio': 0.4385539216680838, 'cos_final': 0.7587580293505808, 'razon_de_cambio': 11.8858484066741}
+/home/claude/wt/velocidad/bioelastic/dendritas/proyeccion.py:146: RuntimeWarning: overflow encountered in matmul
+  C = np.tril(Y.T @ Y)
+/home/claude/wt/velocidad/bioelastic/dendritas/proyeccion.py:147: RuntimeWarning: overflow encountered in matmul
+  dH = (Y.T @ R - C @ self.H) * (eta / len(R))
+/home/claude/wt/velocidad/bioelastic/dendritas/proyeccion.py:147: RuntimeWarning: invalid value encountered in matmul
+  dH = (Y.T @ R - C @ self.H) * (eta / len(R))
+/home/claude/wt/velocidad/bioelastic/dendritas/modos.py:63: RuntimeWarning: invalid value encountered in divide
+  U = H / (np.linalg.norm(H, axis=1, keepdims=True) + 1e-12)
+/home/claude/wt/velocidad/bioelastic/dendritas/proyeccion.py:116: RuntimeWarning: invalid value encountered in matmul
+  Y = Xh @ self.H.T
+alineado_0.01 100 {'diverge_en': 716, 'ocultas1_media': 0.8830352546938229, 'ocultas1_saturadas': 0.875, 'final': 0.1595744680851064, 'cos_inicio': -0.28131539439334474, 'cos_final': -0.11685542364425017, 'razon_de_cambio': 0.6736244380320408}
+default 101 {'diverge_en': None, 'ocultas1_media': 0.31123934324750735, 'ocultas1_saturadas': 0.09375, 'final': 9.5, 'cos_inicio': None, 'cos_final': None, 'razon_de_cambio': None}
