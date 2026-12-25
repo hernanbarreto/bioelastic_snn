@@ -7160,7 +7160,7 @@ th = Thinker(n_symbols=20, memory=True, registers=2)
 th.observe((3, 7)); out = th.answer((3,)); th.feedback(target=7)
 ```
 
-**Tests.** `python -m pytest -q` corre `tests/`: 615 tests verdes en main al 2026-12-22. Incluye
+**Tests.** `python -m pytest -q` corre `tests/`: 638 tests verdes en main al 2026-12-24. Incluye
 tests de regresión bit a bit con golden en `tests/golden/`. El núcleo Rust y el banco de lenguajes
 tienen sus propios tests en `nucleo/` y `bench/lenguaje/`.
 
