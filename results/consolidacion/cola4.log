@@ -114,3 +114,20 @@ ct4_t3000 breakout 100 {'breakout': 1.99} E -370.5 cpu 127
 ct2_t3000 pong 101 {'pong_sesion': 0.849, 'pong_vida': 0.786, 'pong_mundo': 12.0} E 0.4 cpu 91
 ct2_t3000 carro 101 {'carro': 324.89} E 0.7 cpu 35
 ct2_t3000 breakout 101 {'breakout': 1.01} E -870.7 cpu 129
+ct2_t10000 pong 101 {'pong_sesion': 0.818, 'pong_vida': 0.926, 'pong_mundo': 12.0} E 0.7 cpu 86
+ct2_t10000 carro 101 {'carro': 365.59} E 0.6 cpu 32
+ct2_t10000 breakout 101 {'breakout': 1.16} E -850.3 cpu 111
+ct4_t1000 pong 101 {'pong_sesion': 1.067, 'pong_vida': 0.566, 'pong_mundo': 2.0} E -45.2 cpu 87
+ct4_t1000 carro 101 {'carro': 234.8} E -3.6 cpu 33
+ct4_t1000 breakout 101 {'breakout': 1.37} E -790.9 cpu 130
+ct4_t3000 pong 101 {'pong_sesion': 1.111, 'pong_vida': 0.802, 'pong_mundo': 9.0} E -1.2 cpu 95
+ct4_t3000 carro 101 {'carro': 296.07} E 0.7 cpu 33
+ct4_t3000 breakout 101 {'breakout': 0.91} E -862.7 cpu 127
+ct2_t3000 pong 102 {'pong_sesion': 1.293, 'pong_vida': 0.973, 'pong_mundo': 12.0} E 0.7 cpu 77
+ct2_t3000 carro 102 {'carro': 375.69} E 0.7 cpu 21
+ct2_t3000 breakout 102 {'breakout': 2.33} E -367.6 cpu 96
+ct2_t10000 pong 102 {'pong_sesion': 1.611, 'pong_vida': 0.99, 'pong_mundo': 11.0} E 0.6 cpu 56
+ct2_t10000 carro 102 {'carro': 367.23} E 0.7 cpu 19
+ct2_t10000 breakout 102 {'breakout': 2.03} E -574.2 cpu 119
+ct4_t1000 pong 102 {'pong_sesion': 1.293, 'pong_vida': 0.714, 'pong_mundo': 8.0} E 0.0 cpu 94
+ct4_t1000 carro 102 {'carro': 280.6} E 0.6 cpu 32
