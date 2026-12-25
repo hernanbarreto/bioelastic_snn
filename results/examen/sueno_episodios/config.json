@@ -1,0 +1,44 @@
+{
+ "nombre": "sueno_episodios",
+ "cerebro": {
+  "sueno": {
+   "memoria": "episodica",
+   "por_asamblea": 50,
+   "n_dg": 512,
+   "k_dg": 16,
+   "n_sonda": 100,
+   "muestras": 4,
+   "max_ausentes": 8,
+   "n_ausente": 100,
+   "max_repasos": 2000,
+   "chequeo": 50,
+   "margen_fiel": 1000000000.0,
+   "k": 12,
+   "seguro": true,
+   "bloque": 20,
+   "repasos_por_paso": 10,
+   "theta_on": 0.02
+  }
+ },
+ "externo": {
+  "aprendiz": "h3c_lo_vm_se",
+  "hp": {
+   "memoria": "episodica",
+   "por_asamblea": 50,
+   "n_dg": 512,
+   "k_dg": 16,
+   "n_sonda": 100,
+   "muestras": 4,
+   "max_ausentes": 8,
+   "n_ausente": 100,
+   "max_repasos": 2000,
+   "chequeo": 50,
+   "margen_fiel": 1000000000.0,
+   "k": 12,
+   "eps": 0.3,
+   "theta_on": 0.02
+  }
+ },
+ "nota": "etapa 5, d\u00e9cima prueba (README 6.25): el default con el sue\u00f1o de episodios, por necesidad y seguro; la configuraci\u00f3n de criterios_necesidad_se.json",
+ "huella": "ab5f8046393a"
+}
