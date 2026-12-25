@@ -380,6 +380,8 @@ def analizar() -> dict:
                "pong_evolucion": ("pong", list(range(*crit["pong"]["semillas_evolucion"])), PP["evolucion"]),
                "maestria": ("maestria", list(range(*crit["maestria"]["semillas"])), pruebas_maestria(crit))}
     for j, J in crit["juegos"].items():
+        if not isinstance(J, dict):        # "prueba": el texto del criterio
+            continue
         pruebas[j] = (f"juegos/{j}", list(range(*J["semillas"])), pruebas_juego(j))
     out = {"control": base, "candidatos": cands, "pruebas": {}, "resumen": {}}
     for nombre, (sub, sem, niveles) in pruebas.items():

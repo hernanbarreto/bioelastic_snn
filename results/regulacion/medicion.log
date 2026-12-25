@@ -300,3 +300,5 @@ breakout rga s2023 69s episodios 6570 final 2.71 llega False pasos_hasta 200000
 breakout rgb s2023 67s episodios 6340 final 3.10 llega True pasos_hasta 132346
 nrg_vm_s3330 vida 30000 pred 0.96 aprender/paso 3.95e-04 cpu 18 s
 nrg_rga_s3330 vida 30000 pred 0.96 aprender/paso 4.23e-04 cpu 17 s
+nrg_rgb_s3330 vida 30000 pred 0.95 aprender/paso 4.05e-04 cpu 17 s
+nrg_vm_s3331 vida 30000 pred 0.97 aprender/paso 3.84e-04 cpu 17 s
