@@ -653,3 +653,32 @@ maestria rgb s2109 cpu 108s racha_max 454 ideal None
 caso s511 verificación igual [[47, 77], [41, 85], [58, 63]] [[47, 77], [41, 85], [58, 63]]
 /home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
   return 1.0 / (1.0 + np.exp(-x))
+/home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+caso s511 rga errores 435 contra 438 del default; racha_max 524 contra 504; cpu 178s
+caso s514 verificación igual [[58, 60], [49, 76], [54, 66]] [[58, 60], [49, 76], [54, 66]]
+/home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+caso s514 rga errores 824 contra 815 del default; racha_max 174 contra 174; cpu 197s
+caso s503 verificación igual [[69, 53], [73, 52], [97, 8]] [[69, 53], [73, 52], [97, 8]]
+/home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+caso s503 rgb errores 265 contra 438 del default; racha_max 805 contra 387; cpu 240s
+caso s508 verificación igual [[53, 70], [95, 23], [116, 3]] [[53, 70], [95, 23], [116, 3]]
+/home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+caso s508 rgb errores 780 contra 324 del default; racha_max 291 contra 354; cpu 230s
+caso s510 verificación igual [[46, 78], [92, 24], [99, 4]] [[46, 78], [92, 24], [99, 4]]
+caso s510 rgb errores 176 contra 366 del default; racha_max 984 contra 325; cpu 168s
+caso s513 verificación igual [[63, 60], [49, 75], [63, 60]] [[63, 60], [49, 75], [63, 60]]
+/home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+caso s513 rgb errores 268 contra 2376 del default; racha_max 664 contra 357; cpu 179s
+regulacion_a pong 7000 {'pong_sesion': 1.457142857142857, 'pong_vida': 0.9910714285714286, 'pong_mundo': 14.0}
+regulacion_a pong 7001 {'pong_sesion': 1.0217391304347827, 'pong_vida': 1.0, 'pong_mundo': 9.0}
+regulacion_a pong 7002 {'pong_sesion': 0.9166666666666666, 'pong_vida': 0.9741379310344828, 'pong_mundo': 14.0}
+regulacion_a pong 7003 {'pong_sesion': 1.1777777777777778, 'pong_vida': 0.8773584905660378, 'pong_mundo': 15.0}
+regulacion_a pong 7004 {'pong_sesion': 0.7735849056603774, 'pong_vida': 0.9719626168224299, 'pong_mundo': 14.0}
+regulacion_a breakout 7000 {'breakout': 12.86}
+regulacion_a breakout 7001 {'breakout': 11.68}
+regulacion_a breakout 7002 {'breakout': 2.75}
