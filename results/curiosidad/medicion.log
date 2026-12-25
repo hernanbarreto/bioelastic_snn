@@ -257,3 +257,40 @@ breakout pr s4013 cpu 92s final 2.780 llega False pasos_hasta 200000.000 episodi
 breakout pr s4014 cpu 129s final 2.540 llega False pasos_hasta 200000.000 episodios 7607 spikes 1049.049
 breakout pr s4015 cpu 125s final 2.730 llega False pasos_hasta 200000.000 episodios 8396 spikes 956.374
 breakout pr s4016 cpu 90s final 11.980 llega True pasos_hasta 63502.000 episodios 4664 spikes 1244.081
+breakout pr s4017 cpu 76s final 3.280 llega True pasos_hasta 60094.000 episodios 6109 spikes 982.024
+breakout pr s4018 cpu 97s final 2.480 llega False pasos_hasta 200000.000 episodios 9131 spikes 1049.354
+breakout pr s4019 cpu 88s final 2.710 llega False pasos_hasta 200000.000 episodios 6785 spikes 1276.286
+carro default s4000 cpu 19s final 422.110 llega True pasos_hasta 17153.000 episodios 174 spikes 974.880
+carro default s4001 cpu 27s final 439.490 llega True pasos_hasta 19446.000 episodios 167 spikes 777.775
+carro default s4002 cpu 15s final 406.550 llega True pasos_hasta 21688.000 episodios 170 spikes 607.991
+carro default s4003 cpu 20s final 433.640 llega True pasos_hasta 17916.000 episodios 167 spikes 816.729
+carro default s4004 cpu 21s final 438.760 llega True pasos_hasta 19280.000 episodios 165 spikes 852.412
+carro default s4005 cpu 24s final 415.070 llega True pasos_hasta 13479.000 episodios 184 spikes 1008.256
+carro default s4006 cpu 26s final 453.900 llega True pasos_hasta 24604.000 episodios 152 spikes 825.651
+carro default s4007 cpu 24s final 370.930 llega True pasos_hasta 12936.000 episodios 199 spikes 924.062
+carro default s4008 cpu 14s final 447.610 llega True pasos_hasta 24815.000 episodios 155 spikes 631.208
+carro default s4009 cpu 28s final 383.900 llega True pasos_hasta 14668.000 episodios 187 spikes 809.516
+carro cu s4000 cpu 34s final 371.120 llega True pasos_hasta 11726.000 episodios 204 spikes 1146.167
+carro cu s4001 cpu 17s final 439.970 llega True pasos_hasta 11248.000 episodios 207 spikes 771.687
+carro cu s4002 cpu 21s final 273.390 llega True pasos_hasta 11347.000 episodios 268 spikes 700.412
+carro cu s4003 cpu 24s final 360.350 llega True pasos_hasta 11143.000 episodios 210 spikes 931.402
+carro cu s4004 cpu 31s final 398.700 llega True pasos_hasta 11499.000 episodios 208 spikes 875.082
+carro cu s4005 cpu 40s final 282.100 llega True pasos_hasta 11052.000 episodios 247 spikes 1090.420
+carro cu s4006 cpu 32s final 414.420 llega True pasos_hasta 11438.000 episodios 225 spikes 867.693
+carro cu s4007 cpu 31s final 393.340 llega True pasos_hasta 11328.000 episodios 230 spikes 968.919
+carro cu s4008 cpu 27s final 333.160 llega True pasos_hasta 11296.000 episodios 231 spikes 940.302
+carro cu s4009 cpu 20s final 388.700 llega True pasos_hasta 11417.000 episodios 213 spikes 792.668
+carro pr s4000 cpu 35s final 430.400 llega True pasos_hasta 17081.000 episodios 173 spikes 1017.389
+carro pr s4001 cpu 24s final 449.010 llega True pasos_hasta 24299.000 episodios 153 spikes 671.868
+carro pr s4002 cpu 24s final 446.920 llega True pasos_hasta 28180.000 episodios 147 spikes 685.599
+carro pr s4003 cpu 40s final 385.080 llega True pasos_hasta 18177.000 episodios 181 spikes 1278.564
+carro pr s4004 cpu 42s final 435.110 llega True pasos_hasta 14265.000 episodios 178 spikes 1568.273
+carro pr s4005 cpu 40s final 407.480 llega True pasos_hasta 15259.000 episodios 180 spikes 1278.053
+carro pr s4006 cpu 46s final 375.730 llega True pasos_hasta 11739.000 episodios 203 spikes 1444.580
+carro pr s4007 cpu 46s final 366.460 llega True pasos_hasta 14300.000 episodios 197 spikes 1211.298
+carro pr s4008 cpu 32s final 446.270 llega True pasos_hasta 19202.000 episodios 169 spikes 980.166
+carro pr s4009 cpu 39s final 410.880 llega True pasos_hasta 17602.000 episodios 179 spikes 1041.288
+ncur_vm_s3600 vida 30000 pred 0.95 aprender/paso 4.17e-04 cpu 30 s
+ncur_cu_s3600 vida 30000 pred 0.96 aprender/paso 4.18e-04 cpu 24 s
+ncur_pr_s3600 vida 30000 pred 0.92 aprender/paso 4.44e-04 cpu 31 s
+ncur_vm_s3601 vida 30000 pred 0.97 aprender/paso 3.98e-04 cpu 31 s
