@@ -196,3 +196,35 @@ pong8 pr s4022 cpu 106s sesion_largo 1.333 sesion_tasa 0.571 tasa_final 0.868 ll
 pong8 pr s4023 cpu 97s sesion_largo 1.903 sesion_tasa 0.656 tasa_final 0.990 llega_criterio True pasos_criterio 22500.000 spikes_fija 966.369 nivel_final 16 pasos_por_nivel 4769.312 spikes_evolucion 786.697 nivel_binario 10
 pong8 pr s4024 cpu 94s sesion_largo 1.268 sesion_tasa 0.559 tasa_final 0.983 llega_criterio True pasos_criterio 15000.000 spikes_fija 912.931 nivel_final 16 pasos_por_nivel 5349.188 spikes_evolucion 782.548 nivel_binario 10
 pong8 pr s4025 cpu 101s sesion_largo 0.596 sesion_tasa 0.374 tasa_final 1.000 llega_criterio True pasos_criterio 22500.000 spikes_fija 914.616 nivel_final 18 pasos_por_nivel 4762.056 spikes_evolucion 911.533 nivel_binario 10
+pong8 pr s4026 cpu 106s sesion_largo 0.957 sesion_tasa 0.489 tasa_final 0.943 llega_criterio True pasos_criterio 15000.000 spikes_fija 1064.829 nivel_final 15 pasos_por_nivel 6147.867 spikes_evolucion 977.150 nivel_binario 10
+pong8 pr s4027 cpu 79s sesion_largo 1.043 sesion_tasa 0.510 tasa_final 1.000 llega_criterio True pasos_criterio 25000.000 spikes_fija 1085.691 nivel_final 17 pasos_por_nivel 5023.176 spikes_evolucion 1018.410 nivel_binario 10
+pong8 pr s4028 cpu 68s sesion_largo 0.808 sesion_tasa 0.447 tasa_final 1.000 llega_criterio True pasos_criterio 17500.000 spikes_fija 841.226 nivel_final 14 pasos_por_nivel 6694.571 spikes_evolucion 633.029 nivel_binario 10
+pong8 pr s4029 cpu 78s sesion_largo 1.044 sesion_tasa 0.511 tasa_final 0.991 llega_criterio True pasos_criterio 20000.000 spikes_fija 882.556 nivel_final 16 pasos_por_nivel 5569.000 spikes_evolucion 750.140 nivel_binario 10
+breakout default s4000 cpu 113s final 3.090 llega True pasos_hasta 97576.000 episodios 6326 spikes 852.337
+breakout default s4001 cpu 110s final 1.340 llega False pasos_hasta 200000.000 episodios 10522 spikes 1100.903
+breakout default s4002 cpu 122s final 3.180 llega True pasos_hasta 128340.000 episodios 6492 spikes 1001.259
+breakout default s4003 cpu 127s final 2.210 llega False pasos_hasta 200000.000 episodios 9490 spikes 871.035
+breakout default s4004 cpu 126s final 3.040 llega True pasos_hasta 105408.000 episodios 6617 spikes 1024.459
+breakout default s4005 cpu 114s final 2.730 llega False pasos_hasta 200000.000 episodios 6687 spikes 1116.311
+breakout default s4006 cpu 117s final 13.520 llega True pasos_hasta 49576.000 episodios 3857 spikes 965.050
+breakout default s4007 cpu 100s final 2.590 llega False pasos_hasta 200000.000 episodios 8488 spikes 968.895
+breakout default s4008 cpu 113s final 2.900 llega True pasos_hasta 107158.000 episodios 6454 spikes 795.670
+breakout default s4009 cpu 81s final 14.700 llega True pasos_hasta 37030.000 episodios 3147 spikes 850.990
+breakout default s4010 cpu 81s final 2.950 llega True pasos_hasta 82986.000 episodios 6162 spikes 882.619
+breakout default s4011 cpu 118s final 2.980 llega True pasos_hasta 100534.000 episodios 6219 spikes 1058.118
+breakout default s4012 cpu 109s final 2.740 llega False pasos_hasta 200000.000 episodios 6971 spikes 910.335
+breakout default s4013 cpu 102s final 2.390 llega False pasos_hasta 200000.000 episodios 7596 spikes 951.729
+breakout default s4014 cpu 94s final 2.550 llega False pasos_hasta 200000.000 episodios 6662 spikes 958.757
+breakout default s4015 cpu 76s final 10.110 llega True pasos_hasta 30790.000 episodios 3400 spikes 894.798
+breakout default s4016 cpu 112s final 2.670 llega True pasos_hasta 162340.000 episodios 7667 spikes 936.044
+breakout default s4017 cpu 108s final 3.070 llega True pasos_hasta 158230.000 episodios 6875 spikes 983.815
+breakout default s4018 cpu 123s final 2.690 llega False pasos_hasta 200000.000 episodios 7910 spikes 938.651
+breakout default s4019 cpu 111s final 2.370 llega False pasos_hasta 200000.000 episodios 10026 spikes 1196.291
+breakout cu s4000 cpu 99s final 10.870 llega True pasos_hasta 31922.000 episodios 3071 spikes 804.026
+breakout cu s4001 cpu 96s final 3.070 llega True pasos_hasta 102280.000 episodios 6377 spikes 1070.286
+breakout cu s4002 cpu 89s final 9.400 llega True pasos_hasta 22748.000 episodios 2705 spikes 834.848
+breakout cu s4003 cpu 112s final 3.630 llega True pasos_hasta 79614.000 episodios 6536 spikes 1005.076
+breakout cu s4004 cpu 83s final 9.330 llega True pasos_hasta 28248.000 episodios 2979 spikes 858.628
+breakout cu s4005 cpu 102s final 11.050 llega True pasos_hasta 21530.000 episodios 2649 spikes 869.096
+breakout cu s4006 cpu 88s final 7.800 llega True pasos_hasta 73908.000 episodios 5855 spikes 1141.729
+breakout cu s4007 cpu 114s final 10.360 llega True pasos_hasta 29064.000 episodios 3024 spikes 841.124
