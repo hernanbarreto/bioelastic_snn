@@ -375,5 +375,24 @@
   "fecha": "2026-12-22",
   "cambio": "semillas de medición de 3058-3329 a 3900-4171",
   "causa": "el rango 3058-3329 se superponía con semillas preinscritas por otras pruebas (3058 a 3193, velocidad; desde 3330, regulación; desde 3600, curiosidad). La medición se cortó a los pocos minutos y las 12 vidas corridas se borraron sin leerlas; ningún resultado de W4 de esta prueba se había visto"
+ },
+ "enmienda_2": {
+  "fecha": "2026-12-25",
+  "cambio": "Pong y Breakout del examen se amplían a las 20 semillas registradas (7000 a 7019), para el candidato y para el default",
+  "por_que": "con las 5 semillas del examen, ya vistas, ningún mundo empeora, pero las medias del candidato son más bajas en las cuatro medidas (Breakout 2.55 contra 5.62; Pong, sesión 0.93 contra 1.07, vida 0.85 contra 0.95 y nivel final 9.2 contra 13.8), y con n = 5 empatar no muestra que no dañe. La ampliación se decide después de ver esas 5; las 15 nuevas no se vieron. Las 20 incluyen las 5 vistas, que son desfavorables al candidato, y se informan también las 15 nuevas aparte",
+  "regla": {
+   "daña": "alguna de las cuatro medidas (pong_sesion, pong_vida, pong_mundo, breakout) sale «empeora» con la regla simétrica de examen.comparar_pareado sobre las 20 semillas",
+   "no_daña": "ninguna empeora y el límite inferior del IC 95 % pareado queda por encima de -margen en las cuatro",
+   "no_concluyente": "cualquier otro caso; se escribe así, no como «no daña»"
+  },
+  "margen": {
+   "pong_sesion": 0.55,
+   "pong_vida": 0.084,
+   "pong_mundo": 1.5,
+   "breakout": 3.9
+  },
+  "margen_justificacion": "un desvío estándar entre semillas del default, estimado en mediciones anteriores y separadas del examen: Pong, 100 semillas (sesión 0.549, vida 0.0844) y 30 (nivel final 1.49); Breakout, 30 semillas (3.87). Es la variación que ya existe entre dos vidas del default. Con 20 pares sin correlación, el semiancho del IC es de unos 0.66 desvíos: si no hay diferencia, la prueba excluye ese daño con potencia cercana a 0.85. Es un margen amplio: no excluye daños menores que un desvío",
+  "se_decide_con": "las 20 semillas. No se vuelve a ampliar",
+  "consecuencia": "si daña, no pasa al default. Si no, el resultado se informa junto con las dos lecturas de la exigencia de mejorar dos o más mundos, que esta prueba no resuelve: (A) la de esta preinscripción, en la que cada banco formal cuenta como un mundo; (B) la del examen único (README 5.9), en la que los tres bancos son un solo mundo y la pieza es «inducida» y no entra. Mientras tanto el default no cambia"
  }
 }
