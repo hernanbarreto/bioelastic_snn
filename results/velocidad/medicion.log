@@ -1,0 +1,30 @@
+breakout rd 1012 114s final 2.52 llega False pasos_hasta 200000
+breakout tf 1012 80s final 2.63 llega False pasos_hasta 200000
+breakout default 1013 65s final 2.58 llega False pasos_hasta 200000
+breakout rd 1013 89s final 2.52 llega False pasos_hasta 200000
+breakout tf 1013 80s final 3.39 llega True pasos_hasta 75066
+breakout default 1014 67s final 1.42 llega False pasos_hasta 200000
+breakout rd 1014 83s final 11.33 llega True pasos_hasta 30794
+breakout tf 1014 86s final 3.11 llega True pasos_hasta 115068
+breakout default 1015 68s final 3.53 llega True pasos_hasta 97362
+breakout rd 1015 83s final 13.75 llega True pasos_hasta 32924
+breakout tf 1015 83s final 12.37 llega True pasos_hasta 47186
+breakout default 1016 70s final 2.58 llega False pasos_hasta 200000
+breakout rd 1016 73s final 10.32 llega True pasos_hasta 29268
+breakout tf 1016 85s final 3.21 llega True pasos_hasta 106890
+breakout default 1017 69s final 2.99 llega True pasos_hasta 186010
+breakout rd 1017 89s final 2.62 llega False pasos_hasta 200000
+breakout tf 1017 84s final 3.07 llega True pasos_hasta 157868
+breakout default 1018 68s final 2.87 llega True pasos_hasta 120916
+breakout rd 1018 85s final 2.59 llega False pasos_hasta 200000
+breakout tf 1018 80s final 3.01 llega True pasos_hasta 156478
+breakout default 1019 68s final 2.49 llega False pasos_hasta 200000
+breakout rd 1019 77s final 12.95 llega True pasos_hasta 16974
+breakout tf 1019 87s final 3.32 llega True pasos_hasta 159448
+bifurca 120 {'antes': 0.752, 'default': 0.983, 'todo': 0.986, 'solo_actor': 0.957, 'solo_critico': 0.995, 'solo_ocultas': 0.986, 'nada': 0.995, 'sin_cobro': 0.986}
+bifurca 121 {'antes': 0.728, 'default': 0.986, 'todo': 0.932, 'solo_actor': 0.986, 'solo_critico': 0.978, 'solo_ocultas': 0.959, 'nada': 0.963, 'sin_cobro': 0.986}
+bifurca 122 {'antes': 0.77, 'default': 0.986, 'todo': 0.953, 'solo_actor': 0.836, 'solo_critico': 0.944, 'solo_ocultas': 0.991, 'nada': 0.965, 'sin_cobro': 0.986}
+bifurca 123 {'antes': 0.416, 'default': 0.885, 'todo': 0.504, 'solo_actor': 0.871, 'solo_critico': 0.843, 'solo_ocultas': 0.872, 'nada': 0.835, 'sin_cobro': 0.908}
+bifurca 124 {'antes': 0.813, 'default': 0.986, 'todo': 0.995, 'solo_actor': 0.963, 'solo_critico': 1.0, 'solo_ocultas': 0.995, 'nada': 0.991, 'sin_cobro': 0.982}
+bifurca 125 {'antes': 0.492, 'default': 0.909, 'todo': 0.926, 'solo_actor': 0.903, 'solo_critico': 0.857, 'solo_ocultas': 0.846, 'nada': 0.878, 'sin_cobro': 0.894}
+bifurca 126 {'antes': 0.81, 'default': 0.977, 'todo': 0.957, 'solo_actor': 0.757, 'solo_critico': 0.965, 'solo_ocultas': 0.973, 'nada': 0.986, 'sin_cobro': 0.957}
