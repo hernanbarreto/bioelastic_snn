@@ -83,3 +83,99 @@ default breakout 105 {'breakout': 2.68} E -332.6 cpu 113
 c2_t3000 pong 105 {'pong_sesion': 0.524, 'pong_vida': 0.892, 'pong_mundo': 13.0} E 0.7 cpu 88
 c2_t3000 carro 105 {'carro': 322.28} E 0.7 cpu 38
 c2_t3000 breakout 105 {'breakout': 2.42} E -312.0 cpu 124
+c2_t10000 pong 105 {'pong_sesion': 0.732, 'pong_vida': 0.957, 'pong_mundo': 14.0} E 0.7 cpu 77
+c2_t10000 carro 105 {'carro': 402.13} E 0.7 cpu 29
+c2_t10000 breakout 105 {'breakout': 2.73} E -404.5 cpu 124
+/home/claude/wt/energia/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+c4_t1000 pong 105 {'pong_sesion': 1.611, 'pong_vida': 0.78, 'pong_mundo': 7.0} E 0.2 cpu 98
+c4_t1000 carro 105 {'carro': 293.57} E -2.1 cpu 39
+c4_t1000 breakout 105 {'breakout': 1.7} E -664.3 cpu 127
+c4_t3000 pong 105 {'pong_sesion': 0.524, 'pong_vida': 0.899, 'pong_mundo': 12.0} E 0.6 cpu 69
+c4_t3000 carro 105 {'carro': 333.83} E 0.6 cpu 21
+c4_t3000 breakout 105 {'breakout': 2.22} E -514.2 cpu 90
+== 2026-12-25T21:22:41Z python3 experiments/exp_consolidacion.py elegir
+{
+ "c2_t3000": {
+  "puntaje": -0.37786321382234217,
+  "z": {
+   "pong_vida": -0.7056579651131984,
+   "pong_mundo": -1.0248644896874035,
+   "breakout": 0.9944076915996741,
+   "carro": -0.7753380920884408
+  },
+  "spikes_por_paso": 829.8960467592593,
+  "medias": {
+   "pong_sesion": 0.8957205852050114,
+   "pong_vida": 0.953556130547281,
+   "pong_mundo": 12.166666666666666,
+   "breakout": 3.573333333333333,
+   "carro": 355.51666666666665
+  }
+ },
+ "c2_t10000": {
+  "puntaje": -0.546877920721583,
+  "z": {
+   "pong_vida": -0.08057598310288155,
+   "pong_mundo": -0.6521864934374387,
+   "breakout": -1.358303259902454,
+   "carro": -0.09644594644355807
+  },
+  "spikes_por_paso": 791.4497031481483,
+  "medias": {
+   "pong_sesion": 1.0718472234945102,
+   "pong_vida": 0.9750860171587307,
+   "pong_mundo": 12.833333333333334,
+   "breakout": 2.485,
+   "carro": 395.42833333333334
+  }
+ },
+ "c4_t1000": {
+  "puntaje": -3.589566624287201,
+  "z": {
+   "pong_vida": -6.105326797525792,
+   "pong_mundo": -2.9814239699997196,
+   "breakout": -3.285868893981533,
+   "carro": -1.9856468356417591
+  },
+  "spikes_por_paso": 891.5977253703704,
+  "medias": {
+   "pong_sesion": 1.1923608106982366,
+   "pong_vida": 0.7675737137651826,
+   "pong_mundo": 8.666666666666666,
+   "breakout": 1.5933333333333335,
+   "carro": 284.3633333333333
+  }
+ },
+ "c4_t3000": {
+  "puntaje": -2.0383398795339542,
+  "z": {
+   "pong_vida": -2.319638038633043,
+   "pong_mundo": -2.1428984784372984,
+   "breakout": -2.3563138779209676,
+   "carro": -1.3345091231445088
+  },
+  "spikes_por_paso": 837.0988203703703,
+  "medias": {
+   "pong_sesion": 0.8903630263883331,
+   "pong_vida": 0.8979653296986202,
+   "pong_mundo": 10.166666666666666,
+   "breakout": 2.023333333333334,
+   "carro": 322.6433333333333
+  }
+ },
+ "default": {
+  "medias": {
+   "pong_sesion": 1.0202144785478118,
+   "pong_vida": 0.9778613199665832,
+   "pong_mundo": 14.0,
+   "breakout": 3.1133333333333333,
+   "carro": 401.09833333333336
+  }
+ }
+}
+== 2026-12-25T21:22:41Z python3 experiments/diag_circuito_lateral.py identidad 3
+pong 7000 {'pong_sesion': True, 'pong_vida': True, 'pong_mundo': True} {'pasos': 4047, 'acotados': 0}
+pong 7001 {'pong_sesion': True, 'pong_vida': True, 'pong_mundo': True} {'pasos': 4617, 'acotados': 0}
+pong 7002 {'pong_sesion': True, 'pong_vida': True, 'pong_mundo': True} {'pasos': 4584, 'acotados': 0}
+breakout 7000 {'breakout': True} {'pasos': 4434, 'acotados': 0}

@@ -6,8 +6,20 @@
  "diagnostico_previo": "experiments/diag_consolidacion.py, semillas piloto 100 a 109, cuatro mundos (leído con 8 y 9 semillas al preinscribir). La función de estructura de los pesos del actor crece en proporción al tiempo entre 500 y 8 000 pasos, como un camino al azar, sin meseta: el ruido es lento. En Pong de nivel fijo, los pesos promediados en 30 000 pasos erran 10 veces contra 62 de la red viva; promediados en 3 000, 43. En el Pong que evoluciona, el promedio de 30 000 juega 0.084 peor (IC [-0.142, -0.026]) y el de 3 000, igual. En Breakout y CartPole ninguna rama se separa de la viva",
  "hipotesis": "Una variable lenta acoplada a cada peso atenúa el camino al azar del actor-crítico que ya sabe y deja pasar lo que se repite. Predicción que puede fallar: sube la tasa final en Pong sin bajar el nivel en el mundo que evoluciona, y le gana a la misma plasticidad más lenta con el mismo cambio total. Riesgo declarado: por el diagnóstico, el mismo filtro que sirve con dificultad fija puede atrasar a la red cuando el mundo cambia",
  "calibracion": {
-  "semillas": [100, 101, 102, 103, 104, 105],
-  "grilla": ["c2_t3000", "c2_t10000", "c4_t1000", "c4_t3000"],
+  "semillas": [
+   100,
+   101,
+   102,
+   103,
+   104,
+   105
+  ],
+  "grilla": [
+   "c2_t3000",
+   "c2_t10000",
+   "c4_t1000",
+   "c4_t3000"
+  ],
   "nota": "c<N>_t<tau>: N variables por sinapsis, razón 2, tau pasos para el primer flujo. La vuelta de la variable lenta se habilita a los 2 tau pasos: con tau 30 000 no actuaría en una vida de 50 000",
   "mundos": "Pong (vida y mundo que evoluciona), Breakout y CartPole, con las vidas del examen",
   "regla": "puntaje = media, sobre pong_vida, pong_mundo, breakout y carro, de la diferencia pareada media con el default dividida por el desvío entre semillas del default. Gana el mayor; con diferencia menor que 0.05, el de menos spikes por paso. Sin extensión de la grilla",
@@ -29,5 +41,24 @@
   "bancos": "los tres bancos de una pasada cuentan juntos como un solo mundo (regla 8 de 2.5): smnist_mir con 5 semillas y los permutados con 2, las del examen, con una muestra como un paso de tiempo",
   "juegos_y_W4": "igual que A1"
  },
- "semillas": {"piloto": "100 a 109", "examen": "7000 a 7019", "W4": "4672 a 4771 para A1 y 4772 a 4871 para A2; verificado que el README, los criterios y las otras ramas no las usan"}
+ "semillas": {
+  "piloto": "100 a 109",
+  "examen": "7000 a 7019",
+  "W4": "4672 a 4771 para A1 y 4772 a 4871 para A2; verificado que el README, los criterios y las otras ramas no las usan"
+ },
+ "resultado_calibracion_A1": {
+  "fecha": "2026-12-25",
+  "puntajes": {
+   "c2_t3000": -0.378,
+   "c2_t10000": -0.547,
+   "c4_t1000": -3.59,
+   "c4_t3000": -2.038
+  },
+  "compuerta": "cerrada: ningún puntaje mayor que 0. A1 no se mide. Por medicion_A2.cuando, la grilla se corre para toda la red con la misma regla y la misma compuerta"
+ },
+ "enmienda_1": {
+  "fecha": "2026-12-25",
+  "antes_de": "correr ninguna vida o banco con la cadena en toda la red",
+  "texto": "además de la grilla en los juegos, se leen los bancos en semillas piloto (smnist_mir 110 a 119 y pmnist_agem 110 y 111), en acierto en línea y acierto final, contra el default. Es descriptivo: dice si la cadena reduce el olvido aunque dañe los juegos. No cambia la compuerta ni la decisión"
+ }
 }

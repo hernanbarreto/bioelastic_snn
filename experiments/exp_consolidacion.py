@@ -4,6 +4,8 @@ lectura de la medición. Criterios en experiments/consolidacion_criterios.json. 
 
     python experiments/exp_consolidacion.py calibrar      grilla en semillas piloto, con caché por vida
     python experiments/exp_consolidacion.py elegir        aplica la regla preinscrita
+    python experiments/exp_consolidacion.py calibrar toda | elegir toda      lo mismo con la cadena en toda la red
+    python experiments/exp_consolidacion.py bancos        toda la red en dos bancos, semillas piloto (descriptivo)
     python experiments/exp_consolidacion.py igualar CONF  tasa del control con el mismo cambio total que CONF
 
 Nombres de configuración: «default»; «c<N>_t<tau>» (N variables, solo actor y crítico); «ct<N>_t<tau>» (toda
@@ -83,21 +85,25 @@ def _valores(nombre: str, semillas, mundos=("pong", "breakout", "carro")) -> dic
     return {k: np.array(v, float) for k, v in out.items()}
 
 
-def calibrar():
+def _grilla(c: dict, donde: str) -> list[str]:
+    return [("ct" + n[1:]) if donde == "toda" else n for n in c["grilla"]]
+
+
+def calibrar(donde: str = "accion"):
     c = json.loads(CRIT.read_text())["calibracion"]
     for s in c["semillas"]:
-        for n in ["default", *c["grilla"]]:
+        for n in ["default", *_grilla(c, donde)]:
             for m in ("pong", "carro", "breakout"):
                 vida(n, m, s)
 
 
-def elegir(grilla=None) -> dict:
+def elegir(donde: str = "accion") -> dict:
     """Media, sobre las cuatro medidas, de la diferencia pareada con el default en desvíos del default."""
     c = json.loads(CRIT.read_text())["calibracion"]
     ss = c["semillas"]
     B = _valores("default", ss)
     out = {}
-    for n in grilla or c["grilla"]:
+    for n in _grilla(c, donde):
         A = _valores(n, ss)
         z = {k: float((A[k] - B[k]).mean() / B[k].std(ddof=1)) for k in MEDIDAS}
         spk = np.mean([(vida(n, m, s)["cuenta"]["spk_percibir"] + vida(n, m, s)["cuenta"]["spk_aprender"]) /
@@ -105,7 +111,33 @@ def elegir(grilla=None) -> dict:
         out[n] = {"puntaje": float(np.mean(list(z.values()))), "z": z, "spikes_por_paso": float(spk),
                   "medias": {k: float(A[k].mean()) for k in A}}
     out["default"] = {"medias": {k: float(v.mean()) for k, v in B.items()}}
-    (PILOTO / "eleccion.json").write_text(json.dumps(out, indent=1))
+    (PILOTO / ("eleccion.json" if donde == "accion" else f"eleccion_{donde}.json")).write_text(json.dumps(out, indent=1))
+    print(json.dumps(out, indent=1))
+    return out
+
+
+def bancos() -> dict:
+    import exp_externo as XE
+    c = json.loads(CRIT.read_text())["calibracion"]
+    eta = EX.criterios()["externo"]["eta_default"]
+    out = {}
+    for banco, ss in (("smnist_mir", range(110, 120)), ("pmnist_agem", (110, 111))):
+        R = {}
+        for n in ["default", *_grilla(c, "toda")]:
+            hp = {"eta": eta[banco], "eps": 0.3}
+            if n != "default":
+                co = cerebro(n)["consolidacion"]
+                hp.update(variables=co["variables"], tau=co["tau"])
+            R[n] = []
+            for s in ss:
+                f = PILOTO / n / banco / f"s{s}.json"
+                if not f.exists():
+                    r = XE.correr(banco, "h3c_lo_vm" if n == "default" else "h3c_lo_vm_co", hp, s)
+                    EX._guardar(f, {k: r[k] for k in ("en_linea", "A", "F", "cpu_s") if k in r})
+                    print(n, banco, s, round(r["en_linea"], 4), round(r["A"], 4), flush=True)
+                R[n].append(json.loads(f.read_text()))
+        out[banco] = {n: {k: float(np.mean([r[k] for r in v])) for k in ("en_linea", "A", "F")} for n, v in R.items()}
+    (PILOTO / "bancos.json").write_text(json.dumps(out, indent=1))
     print(json.dumps(out, indent=1))
     return out
 
@@ -127,4 +159,4 @@ def igualar(nombre: str, factores=(0.25, 0.5), semillas=(100, 101, 102)) -> floa
 
 
 if __name__ == "__main__":
-    {"calibrar": calibrar, "elegir": elegir, "igualar": igualar}[sys.argv[1]](*sys.argv[2:])
+    {"calibrar": calibrar, "elegir": elegir, "igualar": igualar, "bancos": bancos}[sys.argv[1]](*sys.argv[2:])
