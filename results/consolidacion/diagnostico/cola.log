@@ -32,3 +32,9 @@ breakout 107 {'vivo': (1.378, 1008), 'lento': (1.378, 1008), 'congelado': (1.298
 carro 107 {'vivo': (500.0, 8), 'lento': (500.0, 7), 'congelado': (500.0, 13), 'prom3k': (500.0, 13), 'prom30k': (500.0, 13)} {'prom3k': np.float64(0.006), 'prom30k': np.float64(0.037)} cpu 37
 pong 108 {'vivo': (0.995, 1), 'lento': (0.995, 1), 'congelado': (0.995, 1), 'prom3k': (0.995, 1), 'prom30k': (1.0, 0)} {'prom3k': np.float64(0.011), 'prom30k': np.float64(0.15)} cpu 72
 pong_nivel 108 {'vivo': (0.695, 201), 'lento': (0.719, 188), 'congelado': (0.669, 213), 'prom3k': (0.701, 196), 'prom30k': (0.575, 257)} {'prom3k': np.float64(0.017), 'prom30k': np.float64(0.072)} cpu 124
+breakout 108 {'vivo': (2.926, 543), 'lento': (2.926, 543), 'congelado': (2.82, 561), 'prom3k': (2.716, 578), 'prom30k': (2.711, 578)} {'prom3k': np.float64(0.003), 'prom30k': np.float64(0.033)} cpu 125
+carro 108 {'vivo': (500.0, 15), 'lento': (500.0, 13), 'congelado': (500.0, 10), 'prom3k': (500.0, 21), 'prom30k': (500.0, 23)} {'prom3k': np.float64(0.011), 'prom30k': np.float64(0.058)} cpu 55
+pong 109 {'vivo': (0.99, 2), 'lento': (1.0, 0), 'congelado': (1.0, 0), 'prom3k': (1.0, 0), 'prom30k': (0.995, 1)} {'prom3k': np.float64(0.048), 'prom30k': np.float64(0.096)} cpu 154
+pong_nivel 109 {'vivo': (0.722, 192), 'lento': (0.673, 218), 'congelado': (0.65, 230), 'prom3k': (0.717, 195), 'prom30k': (0.67, 219)} {'prom3k': np.float64(0.02), 'prom30k': np.float64(0.058)} cpu 143
+breakout 109 {'vivo': (2.409, 634), 'lento': (2.454, 625), 'congelado': (2.269, 666), 'prom3k': (2.409, 634), 'prom30k': (2.28, 664)} {'prom3k': np.float64(0.011), 'prom30k': np.float64(0.048)} cpu 131
+carro 109 {'vivo': (500.0, 30), 'lento': (500.0, 23), 'congelado': (500.0, 22), 'prom3k': (384.615, 39), 'prom30k': (500.0, 30)} {'prom3k': np.float64(0.013), 'prom30k': np.float64(0.07)} cpu 59

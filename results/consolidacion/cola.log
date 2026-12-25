@@ -1,1 +1,9 @@
 == 2026-12-25T19:11:20Z tail --pid=6513 -f /dev/null
+== 2026-12-25T19:23:19Z python3 experiments/exp_consolidacion.py calibrar
+default pong 100 {'pong_sesion': 0.704, 'pong_vida': 1.0, 'pong_mundo': 12.0} E 0.7 cpu 44
+default carro 100 {'carro': 425.55} E 0.7 cpu 14
+default breakout 100 {'breakout': 3.14} E -225.8 cpu 69
+c2_t3000 pong 100 {'pong_sesion': 0.736, 'pong_vida': 0.965, 'pong_mundo': 12.0} E 0.6 cpu 90
+c2_t3000 carro 100 {'carro': 368.83} E 0.7 cpu 27
+c2_t3000 breakout 100 {'breakout': 2.94} E -245.7 cpu 128
+c2_t10000 pong 100 {'pong_sesion': 0.704, 'pong_vida': 0.982, 'pong_mundo': 13.0} E 0.2 cpu 83
