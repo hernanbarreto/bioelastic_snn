@@ -9,8 +9,14 @@ es el símbolo siguiente que la corteza anticipa. Repite además la vida con var
   solo_sonda  sondas sin sueño (theta_on infinito): el costo de sondearse y la divergencia de la vida
   sin_ensenar duerme igual, pero los repasos no cambian la corteza: aísla el tiempo y la energía
   otra_sonda  sondas sin sueño con otro reloj (n_sonda 90): otra perturbación mínima de la misma vida
+  sonda_gratis sondas sin sueño y sin cobrarlas: si la vida es la del default, la sonda solo pesa por su energía
+
+Después del veredicto de la enmienda 2 (el nivel final de Pong que evoluciona baja), las mismas
+variantes en las semillas piloto 100 a 119 separan la causa: solo_sonda - default es la sonda;
+sin_ensenar - solo_sonda, el tiempo dormida; candidato - sin_ensenar, el repaso. `resumen` las compara.
 
 Uso: python experiments/diag_sueno_juegos.py <pong|breakout> <variantes> <semillas> <pasos>
+     python experiments/diag_sueno_juegos.py resumen <semillas> <pasos>
 Resultados en results/examen/diag_sueno_juegos/. No cambia criterios ni decide nada.
 """
 from __future__ import annotations
@@ -37,15 +43,31 @@ class Testigo(C.CerebroTasas):
     """El mismo cerebro, con registro. No consume azar ni cambia la dinámica, salvo `ensenar` False."""
     ultimo = None
     ensenar = True
+    cobrar_sonda = True
 
     def __init__(self, *a, **k):
         super().__init__(*a, **k)
         Testigo.ultimo = self
         self.reg = dict(t=0, dormido=[], E=[], valido=[], repasos=collections.Counter())
         self.exp = collections.defaultdict(collections.Counter)
+        self.fase = {}
+
+    def _error_sonda(self, X, y):
+        if self.cobrar_sonda:
+            return super()._error_sonda(X, y)
+        spk = self._spk
+        err = super()._error_sonda(X, y)
+        self._spk = spk
+        return err
 
     def resultado(self, simbolo, valido, necesidad, E=None):
         self.reg["t"] += 1
+        if E is not None:
+            f = "evolucion" if self.reg["t"] > 50000 else "fija"
+            e = self.fase.setdefault(f, [0, 0.0, 0])
+            e[0] += 1
+            e[1] += float(E)
+            e[2] += int(self._hambre(E) > 0.0)
         antes = self.cuenta["pasos_dormido"]
         if self.hip is not None and valido and self._x_prev is not None and self.pendientes == 0:
             self.exp[np.rint(self._x_prev * 255).astype(np.uint8).tobytes()][int(simbolo)] += 1
@@ -93,11 +115,12 @@ def correr(juego: str, var: str, s: int, pasos: int) -> dict:
     import bioelastic.mundo.pong as P
     J.CerebroTasas = P.CerebroTasas = Testigo
     cer = copy.deepcopy(CFG)
-    if var == "solo_sonda":
+    if var in ("solo_sonda", "sonda_gratis"):
         cer["sueno"]["theta_on"] = 1e9
     if var == "otra_sonda":
         cer["sueno"].update(theta_on=1e9, n_sonda=90)
     Testigo.ensenar = var != "sin_ensenar"
+    Testigo.cobrar_sonda = var != "sonda_gratis"
     ver = "default" if var == "default" else f"diag_{var}"
     if var != "default":
         VERSIONES[ver] = cer
@@ -111,10 +134,12 @@ def correr(juego: str, var: str, s: int, pasos: int) -> dict:
         out = {"final": XB.metricas_vida("breakout", r, XB._criterios())["final"], "E_final": r["E_final"]}
     c = Testigo.ultimo
     out.update(juego=juego, variante=var, semilla=s, pasos=pasos)
+    out["fases"] = {f: {"E_media": e[1] / e[0], "con_hambre": e[2] / e[0]} for f, e in c.fase.items()}
     if c.hip is not None:
         d = np.array(c.reg["dormido"])
         out["sueno"] = {"pasos_dormido": len(d), "fraccion": len(d) / pasos, "alarmas": c.cuenta["alarmas"],
                         "repasos": c.cuenta["repasos"],
+                        "en_evolucion": int((d > 50000).sum()),
                         "por_quinto_de_vida": np.histogram(d, bins=5, range=(0, pasos))[0].tolist(),
                         "primeros": d[:5].tolist(), "E_media": float(np.mean(c.reg["E"])) if len(d) else None,
                         "con_entrada_valida": float(np.mean(c.reg["valido"])) if len(d) else None,
@@ -126,7 +151,38 @@ def correr(juego: str, var: str, s: int, pasos: int) -> dict:
     return out
 
 
+def resumen(a: int, b: int, pasos: int):
+    from scipy import stats
+    D = {}
+    for v in ("default", "solo_sonda", "sin_ensenar", "candidato"):
+        for s in range(a, b + 1):
+            f = SALIDA / f"pong_{v}_s{s}_{pasos}.json"
+            if f.exists():
+                D.setdefault(v, {})[s] = json.loads(f.read_text())
+    ss = sorted(set.intersection(*(set(x) for x in D.values())))
+    out = {"semillas": ss, "medias": {}, "diferencias": {}}
+    for v, x in D.items():
+        out["medias"][v] = {m: float(np.mean([x[s][m] for s in ss])) for m in ("sesion", "vida", "nivel")}
+        out["medias"][v]["E_evolucion"] = float(np.mean([x[s]["fases"]["evolucion"]["E_media"] for s in ss]))
+        out["medias"][v]["hambre_evolucion"] = float(np.mean([x[s]["fases"]["evolucion"]["con_hambre"] for s in ss]))
+        if v != "default":
+            out["medias"][v]["pasos_dormido"] = float(np.mean([x[s]["sueno"]["pasos_dormido"] for s in ss]))
+            out["medias"][v]["vidas_que_duermen"] = int(sum(x[s]["sueno"]["pasos_dormido"] > 0 for s in ss))
+    for p, q in (("solo_sonda", "default"), ("sin_ensenar", "solo_sonda"), ("candidato", "sin_ensenar"),
+                 ("candidato", "default")):
+        d = np.array([D[p][s]["nivel"] - D[q][s]["nivel"] for s in ss], float)
+        h = float(stats.t.ppf(0.975, len(d) - 1) * d.std(ddof=1) / np.sqrt(len(d)))
+        out["diferencias"][f"{p} - {q}"] = {"nivel": float(d.mean()), "ic95": [d.mean() - h, d.mean() + h],
+                                            "por_semilla": d.tolist()}
+    (SALIDA / "resumen_piloto.json").write_text(json.dumps(out, indent=1, default=float))
+    print(json.dumps(out, indent=1, default=float))
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "resumen":
+        a, b = sys.argv[2].split("-")
+        resumen(int(a), int(b), int(sys.argv[3]))
+        sys.exit()
     juego, vs, ss, pasos = sys.argv[1], sys.argv[2].split(","), sys.argv[3], int(sys.argv[4])
     a, b = (ss.split("-") + [ss])[:2] if "-" in ss else (ss, ss)
     for s in range(int(a), int(b) + 1):
