@@ -56,7 +56,7 @@
   "eta_logodds": 0.1,
   "eta_modos": 0.3,
   "eps_modos": 0.3,
-  "curiosidad": 27.0,
+  "curiosidad": 9.0,
   "prospectiva": [
    0.8,
    0.95

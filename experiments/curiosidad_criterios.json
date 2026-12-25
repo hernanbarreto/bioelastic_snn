@@ -41,7 +41,20 @@
   "chequeo_w4": "el elegido se corre en W4 en las semillas piloto 100 a 119 contra vm; si la anticipación media cae más de 0.03 o la vida media es menor que el 90 % de la de vm, se toma el siguiente de la calibración, hasta 3. Escrito antes de medir",
   "una_sola_red": "w es el de todos los mundos: no se recalibra por mundo"
  },
- "fijados": null,
+ "fijados": {
+  "fecha": "2026-12-25",
+  "curiosidad": 9.0,
+  "prospectiva": [
+   0.8,
+   0.95
+  ],
+  "ocultas_grande": [
+   38,
+   38
+  ],
+  "evidencia": "calibración en MountainCar, semillas 120 a 129 (results/curiosidad/montana/calibracion/eleccion.json): w 27 da el mayor retorno final (-136.8; 9 de 10 vidas llegan a la cima; el default, 0 de 10). En el chequeo de W4, semillas 100 a 119, w 27 vive 23 026 pasos contra 29 654 (78 %): no pasa. w 9, el siguiente (-155.7; 8 de 10), vive 27 048 (91 %) y anticipa 0.943 contra 0.952: pasa, por poco (chequeo_w4.json)",
+  "nota": "w 27 quedó en el borde después de las dos extensiones que la regla permite: el óptimo de MountainCar puede estar más afuera, y el costo en W4 crece con w"
+ },
  "pong": {
   "criterio_tasa": 0.9,
   "azar_tasa_resto_p95": 0.5333
