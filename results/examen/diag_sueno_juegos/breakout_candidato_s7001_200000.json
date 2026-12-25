@@ -1,0 +1,40 @@
+{
+ "final": 2.83,
+ "E_final": -218.9286229598525,
+ "juego": "breakout",
+ "variante": "candidato",
+ "semilla": 7001,
+ "pasos": 200000,
+ "sueno": {
+  "pasos_dormido": 0,
+  "fraccion": 0.0,
+  "alarmas": 1,
+  "repasos": 0,
+  "por_quinto_de_vida": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "primeros": [],
+  "E_media": null,
+  "con_entrada_valida": null,
+  "anticipa_error": 0.12505087944118817,
+  "energia_sonda_spk": 28718.0,
+  "spk_sueno": 0.0,
+  "spk_aprender": 104140363.0
+ },
+ "memoria": {
+  "episodios": 200,
+  "validos": 200,
+  "confirmados": 129795,
+  "refutados": 0,
+  "entradas_distintas": 1168,
+  "contextos": 1,
+  "clase_guardada_es_la_mayoritaria": 1.0,
+  "frecuencia_real_de_la_clase_guardada": 1.0,
+  "ambiguedad_de_las_entradas_guardadas": 0.0,
+  "techo_de_anticipacion_con_esta_entrada": 1.0
+ }
+}
