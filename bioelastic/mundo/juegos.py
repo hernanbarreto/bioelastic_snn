@@ -41,12 +41,13 @@ class AgenteCerebro:
         self.rng = np.random.default_rng(semilla)
         n = interfaz.N_SENTIDOS
         kw = dict(VERSIONES[version])
-        # dormida, el acto de reposo del juego (None: sin reposo, repite el último; README 6.24)
+        # dormida, el acto de reposo del juego (None: sin reposo, repite el último; README 6.25)
         kw.setdefault("accion_reposo", getattr(interfaz, "ACTO_REPOSO", None))
+        tendencia = kw.pop("tendencia", 0.0)          # temperatura por la tendencia (README 6.23)
         self.red = CerebroTasas(n + 2, interfaz.N_ACTOS, g, self.rng, semilla=semilla,
                                 sentidos=np.arange(n), **kw)
         self.homeo = Homeostasis(g)
-        self.emo = Emocion(g)
+        self.emo = Emocion(g, tendencia=tendencia)
         self.accion = -1
         self.V_prev = None
         self.E_prev = None

@@ -299,11 +299,12 @@ class AgentePong:
         self.g = g
         self.rng = np.random.default_rng(semilla)
         kw = dict(VERSIONES[version])
-        kw.setdefault("accion_reposo", 1)       # dormida, la paleta se queda (README 6.24)
+        kw.setdefault("accion_reposo", 1)       # dormida, la paleta se queda (README 6.25)
+        tendencia = kw.pop("tendencia", 0.0)          # temperatura por la tendencia (README 6.23)
         self.red = CerebroTasas(n_entrada(cfg), N_ACTOS, g, self.rng, semilla=semilla,
                                 sentidos=np.arange(n_sentidos(cfg)), **kw)
         self.homeo = Homeostasis(g)
-        self.emo = Emocion(g)
+        self.emo = Emocion(g, tendencia=tendencia)
         self.previo = np.zeros(cfg.sitios)
         self.sitio_previo = -1
         self.accion = -1

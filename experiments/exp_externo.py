@@ -1872,7 +1872,7 @@ def diag_lohl(banco, aprendiz, hp, semilla=100, n_test=1000):
 CRITERIOS_SN = SALIDA / "criterios_etapa5_sn.json"
 HIPER_SN = SALIDA / "hiperparametros_etapa5_sn.json"
 # prueba -> (criterios, hiperparámetros, aprendiz, prefijo de calibración, prefijo de medición, resumen).
-# "se": etapa 5, décima prueba (README 6.24; criterios_etapa5_se.json), el sueño de episodios
+# "se": etapa 5, décima prueba (README 6.25; criterios_etapa5_se.json), el sueño de episodios
 PRUEBAS_SN = {"sn": (CRITERIOS_SN, HIPER_SN, "h3c_lo_vm_sn", "calsn", "medsn", "resumen_etapa5_sn.json"),
               "se": (SALIDA / "criterios_etapa5_se.json", SALIDA / "hiperparametros_etapa5_se.json",
                      "h3c_lo_vm_se", "calse", "medse", "resumen_etapa5_se.json")}

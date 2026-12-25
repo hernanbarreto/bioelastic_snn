@@ -1,0 +1,801 @@
+pong default s2000 cpu 76s sesion 0.75 final 0.959 nivel 19
+pong default s2001 cpu 71s sesion 1.16 final 0.974 nivel 14
+pong default s2002 cpu 69s sesion 1.35 final 0.982 nivel 15
+pong default s2003 cpu 77s sesion 1.37 final 0.992 nivel 14
+pong default s2004 cpu 79s sesion 2.10 final 1.000 nivel 13
+pong default s2005 cpu 63s sesion 1.21 final 0.981 nivel 14
+pong default s2006 cpu 61s sesion 1.05 final 0.963 nivel 14
+pong default s2007 cpu 83s sesion 1.19 final 0.926 nivel 13
+pong default s2008 cpu 76s sesion 1.64 final 0.895 nivel 13
+pong default s2009 cpu 82s sesion 1.60 final 1.000 nivel 16
+pong default s2010 cpu 80s sesion 1.43 final 0.933 nivel 13
+pong default s2011 cpu 79s sesion 1.57 final 1.000 nivel 13
+pong default s2012 cpu 81s sesion 1.17 final 0.965 nivel 14
+pong default s2013 cpu 83s sesion 1.51 final 1.000 nivel 15
+pong default s2014 cpu 58s sesion 1.56 final 0.948 nivel 15
+pong default s2015 cpu 67s sesion 0.88 final 1.000 nivel 15
+pong default s2016 cpu 71s sesion 0.76 final 0.411 nivel 12
+pong default s2017 cpu 76s sesion 1.47 final 0.983 nivel 10
+pong default s2018 cpu 85s sesion 0.70 final 0.982 nivel 17
+pong default s2019 cpu 83s sesion 1.05 final 1.000 nivel 15
+pong default s2020 cpu 84s sesion 1.72 final 1.000 nivel 13
+pong default s2021 cpu 87s sesion 0.86 final 1.000 nivel 16
+pong default s2022 cpu 80s sesion 3.19 final 0.942 nivel 14
+pong default s2023 cpu 85s sesion 1.50 final 0.991 nivel 14
+pong default s2024 cpu 84s sesion 1.17 final 0.956 nivel 14
+pong default s2025 cpu 34s sesion 1.74 final 0.990 nivel -
+pong default s2026 cpu 35s sesion 1.04 final 1.000 nivel -
+pong default s2027 cpu 30s sesion 2.69 final 1.000 nivel -
+pong default s2028 cpu 35s sesion 1.04 final 1.000 nivel -
+pong default s2029 cpu 29s sesion 6.58 final 0.980 nivel -
+pong default s2030 cpu 35s sesion 1.45 final 0.963 nivel -
+pong default s2031 cpu 33s sesion 1.04 final 0.974 nivel -
+pong default s2032 cpu 37s sesion 1.17 final 0.990 nivel -
+pong default s2033 cpu 37s sesion 1.14 final 0.973 nivel -
+pong default s2034 cpu 35s sesion 1.24 final 1.000 nivel -
+pong default s2035 cpu 33s sesion 1.31 final 0.924 nivel -
+pong default s2036 cpu 37s sesion 1.26 final 0.883 nivel -
+pong default s2037 cpu 34s sesion 0.65 final 0.933 nivel -
+pong default s2038 cpu 37s sesion 1.14 final 0.990 nivel -
+pong default s2039 cpu 36s sesion 0.84 final 1.000 nivel -
+pong default s2040 cpu 37s sesion 1.47 final 0.960 nivel -
+pong default s2041 cpu 33s sesion 1.15 final 0.836 nivel -
+pong default s2042 cpu 37s sesion 1.17 final 0.990 nivel -
+pong default s2043 cpu 36s sesion 1.16 final 1.000 nivel -
+pong default s2044 cpu 33s sesion 1.39 final 1.000 nivel -
+pong default s2045 cpu 33s sesion 2.48 final 0.992 nivel -
+pong default s2046 cpu 33s sesion 1.00 final 1.000 nivel -
+pong default s2047 cpu 36s sesion 0.67 final 0.974 nivel -
+pong default s2048 cpu 37s sesion 2.25 final 0.991 nivel -
+pong default s2049 cpu 31s sesion 1.43 final 0.939 nivel -
+carro default s2000 26s episodios 205 final 380.17 llega True pasos_hasta 11092
+carro default s2001 24s episodios 176 final 430.99 llega True pasos_hasta 15942
+carro default s2002 18s episodios 176 final 410.40 llega True pasos_hasta 18319
+carro default s2003 13s episodios 154 final 447.24 llega True pasos_hasta 24375
+carro default s2004 17s episodios 196 final 370.23 llega True pasos_hasta 14069
+carro default s2005 14s episodios 167 final 431.58 llega True pasos_hasta 18369
+carro default s2006 14s episodios 165 final 417.19 llega True pasos_hasta 21824
+carro default s2007 14s episodios 151 final 453.80 llega True pasos_hasta 26107
+carro default s2008 15s episodios 175 final 425.50 llega True pasos_hasta 17363
+carro default s2009 17s episodios 185 final 408.67 llega True pasos_hasta 14721
+montana default s2000 72s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana default s2001 77s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana default s2002 57s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana default s2003 41s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana default s2004 54s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana default s2005 55s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana default s2006 45s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana default s2007 51s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana default s2008 41s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana default s2009 40s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana default s2010 45s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana default s2011 44s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana default s2012 44s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana default s2013 51s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana default s2014 64s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana default s2015 79s episodios 500 final -200.00 llega False pasos_hasta 100000
+breakout default s2000 124s episodios 6672 final 2.72 llega False pasos_hasta 200000
+breakout default s2001 93s episodios 3075 final 13.03 llega True pasos_hasta 26380
+breakout default s2002 89s episodios 6704 final 2.80 llega False pasos_hasta 200000
+breakout default s2003 66s episodios 6160 final 3.13 llega True pasos_hasta 112920
+breakout default s2004 71s episodios 6527 final 2.79 llega False pasos_hasta 200000
+breakout default s2005 107s episodios 6233 final 2.87 llega True pasos_hasta 92122
+breakout default s2006 122s episodios 6348 final 3.24 llega True pasos_hasta 90846
+breakout default s2007 122s episodios 5823 final 3.66 llega True pasos_hasta 73316
+breakout default s2008 77s episodios 6804 final 2.80 llega False pasos_hasta 200000
+breakout default s2009 66s episodios 6288 final 3.01 llega True pasos_hasta 119552
+breakout default s2010 119s episodios 7070 final 2.60 llega False pasos_hasta 200000
+breakout default s2011 120s episodios 10308 final 1.43 llega False pasos_hasta 200000
+breakout default s2012 122s episodios 6657 final 2.91 llega True pasos_hasta 142478
+breakout default s2013 79s episodios 3035 final 11.58 llega True pasos_hasta 29904
+breakout default s2014 112s episodios 6508 final 3.01 llega True pasos_hasta 140368
+breakout default s2015 113s episodios 10511 final 1.35 llega False pasos_hasta 200000
+breakout default s2016 112s episodios 4172 final 11.77 llega True pasos_hasta 52448
+breakout default s2017 84s episodios 2913 final 11.91 llega True pasos_hasta 27146
+breakout default s2018 104s episodios 7033 final 3.12 llega True pasos_hasta 159862
+breakout default s2019 109s episodios 6596 final 2.95 llega True pasos_hasta 73194
+breakout default s2020 63s episodios 3211 final 10.26 llega True pasos_hasta 36976
+breakout default s2021 75s episodios 6028 final 3.21 llega True pasos_hasta 96342
+breakout default s2022 56s episodios 2846 final 10.41 llega True pasos_hasta 23178
+breakout default s2023 73s episodios 6570 final 2.71 llega False pasos_hasta 200000
+pong rga s2000 cpu 54s sesion 0.75 final 0.959 nivel 16
+pong rgb s2000 cpu 50s sesion 1.85 final 0.952 nivel 14
+pong rga s2001 cpu 48s sesion 1.16 final 0.982 nivel 15
+pong rgb s2001 cpu 56s sesion 1.16 final 1.000 nivel 14
+pong rga s2002 cpu 66s sesion 1.35 final 0.982 nivel 15
+pong rgb s2002 cpu 50s sesion 0.84 final 0.972 nivel 13
+pong rga s2003 cpu 51s sesion 1.37 final 0.992 nivel 12
+pong rgb s2003 cpu 48s sesion 0.72 final 1.000 nivel 14
+pong rga s2004 cpu 48s sesion 2.10 final 1.000 nivel 14
+pong rgb s2004 cpu 49s sesion 2.04 final 0.991 nivel 12
+pong rga s2005 cpu 51s sesion 1.21 final 0.981 nivel 13
+pong rgb s2005 cpu 50s sesion 0.92 final 0.964 nivel 14
+pong rga s2006 cpu 46s sesion 1.05 final 0.963 nivel 13
+pong rgb s2006 cpu 72s sesion 0.94 final 0.992 nivel 14
+pong rga s2007 cpu 61s sesion 1.19 final 0.926 nivel 11
+pong rgb s2007 cpu 49s sesion 3.33 final 0.980 nivel 14
+pong rga s2008 cpu 44s sesion 1.64 final 1.000 nivel 16
+pong rgb s2008 cpu 45s sesion 0.86 final 0.907 nivel 15
+pong rga s2009 cpu 52s sesion 1.60 final 1.000 nivel 17
+pong rgb s2009 cpu 48s sesion 1.49 final 1.000 nivel 12
+pong rga s2010 cpu 48s sesion 1.43 final 0.933 nivel 16
+pong rgb s2010 cpu 46s sesion 1.18 final 0.975 nivel 13
+pong rga s2011 cpu 49s sesion 1.57 final 1.000 nivel 14
+pong rgb s2011 cpu 59s sesion 0.96 final 0.793 nivel 13
+pong rga s2012 cpu 47s sesion 1.17 final 0.965 nivel 14
+pong rgb s2012 cpu 44s sesion 1.62 final 1.000 nivel 13
+pong rga s2013 cpu 48s sesion 1.51 final 1.000 nivel 16
+pong rgb s2013 cpu 48s sesion 0.90 final 0.982 nivel 13
+pong rga s2014 cpu 46s sesion 1.56 final 0.963 nivel 15
+pong rgb s2014 cpu 57s sesion 0.68 final 1.000 nivel 16
+pong rga s2015 cpu 50s sesion 0.88 final 1.000 nivel 16
+pong rgb s2015 cpu 46s sesion 1.69 final 0.957 nivel 15
+pong rga s2016 cpu 56s sesion 0.76 final 0.411 nivel 12
+pong rgb s2016 cpu 42s sesion 2.00 final 0.981 nivel 15
+pong rga s2017 cpu 43s sesion 1.47 final 0.983 nivel 10
+pong rgb s2017 cpu 44s sesion 0.79 final 0.984 nivel 11
+pong rga s2018 cpu 47s sesion 0.70 final 0.982 nivel 16
+pong rgb s2018 cpu 50s sesion 0.70 final 0.390 nivel 0
+pong rga s2019 cpu 47s sesion 1.05 final 1.000 nivel 13
+pong rgb s2019 cpu 46s sesion 1.09 final 0.925 nivel 15
+pong rga s2020 cpu 46s sesion 1.72 final 1.000 nivel 13
+pong rgb s2020 cpu 43s sesion 1.61 final 0.976 nivel 12
+pong rga s2021 cpu 48s sesion 0.86 final 1.000 nivel 16
+pong rgb s2021 cpu 47s sesion 0.90 final 0.971 nivel 15
+pong rga s2022 cpu 46s sesion 3.19 final 0.943 nivel 15
+pong rgb s2022 cpu 44s sesion 1.72 final 0.983 nivel 12
+pong rga s2023 cpu 50s sesion 1.50 final 0.991 nivel 15
+pong rgb s2023 cpu 47s sesion 1.07 final 0.950 nivel 13
+pong rga s2024 cpu 80s sesion 1.17 final 0.956 nivel 13
+pong rgb s2024 cpu 47s sesion 0.79 final 0.982 nivel 12
+pong rga s2025 cpu 19s sesion 1.74 final 0.957 nivel -
+pong rgb s2025 cpu 16s sesion 3.75 final 0.982 nivel -
+pong rga s2026 cpu 29s sesion 1.04 final 1.000 nivel -
+pong rgb s2026 cpu 17s sesion 1.54 final 1.000 nivel -
+pong rga s2027 cpu 26s sesion 2.69 final 1.000 nivel -
+pong rgb s2027 cpu 20s sesion 2.00 final 0.991 nivel -
+pong rga s2028 cpu 20s sesion 1.04 final 1.000 nivel -
+pong rgb s2028 cpu 25s sesion 0.61 final 0.957 nivel -
+pong rga s2029 cpu 19s sesion 6.58 final 0.990 nivel -
+pong rgb s2029 cpu 20s sesion 2.91 final 1.000 nivel -
+pong rga s2030 cpu 25s sesion 1.45 final 0.963 nivel -
+pong rgb s2030 cpu 19s sesion 1.31 final 1.000 nivel -
+pong rga s2031 cpu 29s sesion 1.04 final 1.000 nivel -
+pong rgb s2031 cpu 27s sesion 0.75 final 1.000 nivel -
+pong rga s2032 cpu 20s sesion 1.17 final 0.990 nivel -
+pong rgb s2032 cpu 20s sesion 1.09 final 1.000 nivel -
+pong rga s2033 cpu 19s sesion 1.14 final 0.973 nivel -
+pong rgb s2033 cpu 20s sesion 0.94 final 1.000 nivel -
+pong rga s2034 cpu 23s sesion 1.24 final 1.000 nivel -
+pong rgb s2034 cpu 18s sesion 1.79 final 1.000 nivel -
+pong rga s2035 cpu 23s sesion 1.31 final 0.924 nivel -
+pong rgb s2035 cpu 21s sesion 1.82 final 0.991 nivel -
+pong rga s2036 cpu 21s sesion 1.26 final 0.883 nivel -
+pong rgb s2036 cpu 19s sesion 1.51 final 0.982 nivel -
+pong rga s2037 cpu 19s sesion 0.65 final 0.933 nivel -
+pong rgb s2037 cpu 19s sesion 2.00 final 1.000 nivel -
+pong rga s2038 cpu 19s sesion 1.14 final 0.990 nivel -
+pong rgb s2038 cpu 34s sesion 0.98 final 0.941 nivel -
+pong rga s2039 cpu 20s sesion 0.84 final 1.000 nivel -
+pong rgb s2039 cpu 22s sesion 0.82 final 0.982 nivel -
+pong rga s2040 cpu 23s sesion 1.47 final 0.960 nivel -
+pong rgb s2040 cpu 26s sesion 1.47 final 1.000 nivel -
+pong rga s2041 cpu 19s sesion 1.15 final 0.836 nivel -
+pong rgb s2041 cpu 20s sesion 0.77 final 0.966 nivel -
+pong rga s2042 cpu 20s sesion 1.17 final 0.990 nivel -
+pong rgb s2042 cpu 19s sesion 1.45 final 0.909 nivel -
+pong rga s2043 cpu 18s sesion 1.16 final 1.000 nivel -
+pong rgb s2043 cpu 18s sesion 1.14 final 1.000 nivel -
+pong rga s2044 cpu 19s sesion 1.39 final 1.000 nivel -
+pong rgb s2044 cpu 17s sesion 1.93 final 0.974 nivel -
+pong rga s2045 cpu 17s sesion 2.48 final 0.992 nivel -
+pong rgb s2045 cpu 17s sesion 0.86 final 1.000 nivel -
+pong rga s2046 cpu 20s sesion 1.00 final 1.000 nivel -
+pong rgb s2046 cpu 20s sesion 0.64 final 0.974 nivel -
+pong rga s2047 cpu 25s sesion 0.67 final 0.974 nivel -
+pong rgb s2047 cpu 23s sesion 0.87 final 0.965 nivel -
+pong rga s2048 cpu 22s sesion 2.25 final 0.991 nivel -
+pong rgb s2048 cpu 30s sesion 2.28 final 1.000 nivel -
+pong rga s2049 cpu 22s sesion 1.43 final 0.939 nivel -
+pong rgb s2049 cpu 19s sesion 1.71 final 0.966 nivel -
+carro rga s2000 15s episodios 206 final 375.63 llega True pasos_hasta 11092
+carro rga s2001 14s episodios 174 final 434.07 llega True pasos_hasta 15942
+carro rga s2002 14s episodios 177 final 403.69 llega True pasos_hasta 18327
+carro rga s2003 13s episodios 160 final 424.91 llega True pasos_hasta 23945
+carro rga s2004 15s episodios 195 final 373.45 llega True pasos_hasta 14069
+carro rga s2005 13s episodios 168 final 425.23 llega True pasos_hasta 18162
+carro rga s2006 13s episodios 163 final 424.54 llega True pasos_hasta 22033
+carro rga s2007 13s episodios 150 final 456.06 llega True pasos_hasta 25969
+carro rga s2008 14s episodios 175 final 424.22 llega True pasos_hasta 17199
+carro rga s2009 16s episodios 190 final 390.36 llega True pasos_hasta 14721
+carro rgb s2000 16s episodios 235 final 322.65 llega True pasos_hasta 11235
+carro rgb s2001 14s episodios 171 final 450.03 llega True pasos_hasta 16416
+carro rgb s2002 13s episodios 171 final 410.32 llega True pasos_hasta 21265
+carro rgb s2003 12s episodios 153 final 451.86 llega True pasos_hasta 24895
+carro rgb s2004 14s episodios 181 final 423.48 llega True pasos_hasta 14878
+carro rgb s2005 18s episodios 161 final 449.23 llega True pasos_hasta 21572
+carro rgb s2006 13s episodios 162 final 427.89 llega True pasos_hasta 21316
+carro rgb s2007 13s episodios 152 final 448.35 llega True pasos_hasta 25819
+carro rgb s2008 13s episodios 176 final 426.08 llega True pasos_hasta 16960
+carro rgb s2009 15s episodios 173 final 431.46 llega True pasos_hasta 16470
+montana rga s2000 42s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rgb s2000 41s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rga s2001 46s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rgb s2001 42s episodios 547 final -147.51 llega True pasos_hasta 94787
+montana rga s2002 42s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rgb s2002 42s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rga s2003 44s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rgb s2003 45s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rga s2004 41s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rgb s2004 40s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rga s2005 41s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rgb s2005 40s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rga s2006 43s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rgb s2006 43s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rga s2007 44s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rgb s2007 42s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rga s2008 44s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rgb s2008 43s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rga s2009 58s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rgb s2009 42s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rga s2010 43s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rgb s2010 43s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rga s2011 44s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rgb s2011 43s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rga s2012 46s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rgb s2012 45s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rga s2013 42s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rgb s2013 41s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rga s2014 44s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rgb s2014 44s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rga s2015 44s episodios 500 final -200.00 llega False pasos_hasta 100000
+montana rgb s2015 42s episodios 500 final -200.00 llega False pasos_hasta 100000
+breakout rga s2000 69s episodios 6672 final 2.72 llega False pasos_hasta 200000
+breakout rgb s2000 46s episodios 2689 final 8.73 llega True pasos_hasta 13968
+breakout rga s2001 56s episodios 3133 final 8.31 llega True pasos_hasta 26380
+breakout rgb s2001 67s episodios 10139 final 1.32 llega False pasos_hasta 200000
+breakout rga s2002 70s episodios 6704 final 2.80 llega False pasos_hasta 200000
+breakout rgb s2002 70s episodios 10614 final 1.36 llega False pasos_hasta 200000
+breakout rga s2003 69s episodios 6160 final 3.13 llega True pasos_hasta 112920
+breakout rgb s2003 66s episodios 7840 final 2.73 llega False pasos_hasta 200000
+breakout rga s2004 65s episodios 6527 final 2.79 llega False pasos_hasta 200000
+breakout rgb s2004 64s episodios 7245 final 2.82 llega False pasos_hasta 200000
+breakout rga s2005 66s episodios 6233 final 2.87 llega True pasos_hasta 92122
+breakout rgb s2005 64s episodios 5855 final 3.07 llega True pasos_hasta 37070
+breakout rga s2006 66s episodios 6348 final 3.24 llega True pasos_hasta 90846
+breakout rgb s2006 64s episodios 7445 final 2.64 llega False pasos_hasta 200000
+breakout rga s2007 69s episodios 5823 final 3.66 llega True pasos_hasta 73316
+breakout rgb s2007 53s episodios 3541 final 8.08 llega True pasos_hasta 24754
+breakout rga s2008 65s episodios 6804 final 2.80 llega False pasos_hasta 200000
+breakout rgb s2008 64s episodios 11203 final 1.25 llega False pasos_hasta 200000
+breakout rga s2009 64s episodios 6288 final 3.01 llega True pasos_hasta 119552
+breakout rgb s2009 53s episodios 3403 final 8.09 llega True pasos_hasta 31618
+breakout rga s2010 64s episodios 7070 final 2.60 llega False pasos_hasta 200000
+breakout rgb s2010 66s episodios 6524 final 2.68 llega False pasos_hasta 200000
+breakout rga s2011 64s episodios 10308 final 1.43 llega False pasos_hasta 200000
+breakout rgb s2011 62s episodios 10120 final 1.42 llega False pasos_hasta 200000
+breakout rga s2012 68s episodios 6657 final 2.91 llega True pasos_hasta 142478
+breakout rgb s2012 67s episodios 7641 final 2.83 llega False pasos_hasta 200000
+breakout rga s2013 52s episodios 3162 final 9.38 llega True pasos_hasta 29904
+breakout rgb s2013 49s episodios 2928 final 9.69 llega True pasos_hasta 20868
+breakout rga s2014 69s episodios 6508 final 3.01 llega True pasos_hasta 140368
+breakout rgb s2014 66s episodios 6091 final 2.81 llega True pasos_hasta 67654
+breakout rga s2015 67s episodios 10511 final 1.35 llega False pasos_hasta 200000
+breakout rgb s2015 67s episodios 10302 final 1.46 llega False pasos_hasta 200000
+breakout rga s2016 64s episodios 4158 final 11.74 llega True pasos_hasta 52448
+breakout rgb s2016 66s episodios 10031 final 1.56 llega False pasos_hasta 200000
+breakout rga s2017 58s episodios 2876 final 11.44 llega True pasos_hasta 27146
+breakout rgb s2017 71s episodios 10172 final 1.33 llega False pasos_hasta 200000
+breakout rga s2018 68s episodios 7033 final 3.12 llega True pasos_hasta 159862
+breakout rgb s2018 67s episodios 7081 final 2.63 llega False pasos_hasta 200000
+breakout rga s2019 68s episodios 6596 final 2.95 llega True pasos_hasta 73194
+breakout rgb s2019 64s episodios 10288 final 1.48 llega False pasos_hasta 200000
+breakout rga s2020 54s episodios 3150 final 11.98 llega True pasos_hasta 36976
+breakout rgb s2020 63s episodios 7131 final 2.72 llega False pasos_hasta 200000
+breakout rga s2021 65s episodios 6028 final 3.21 llega True pasos_hasta 96342
+breakout rgb s2021 63s episodios 5783 final 3.25 llega True pasos_hasta 73788
+breakout rga s2022 53s episodios 2916 final 7.04 llega True pasos_hasta 23178
+breakout rgb s2022 50s episodios 2862 final 8.36 llega True pasos_hasta 17888
+breakout rga s2023 69s episodios 6570 final 2.71 llega False pasos_hasta 200000
+breakout rgb s2023 67s episodios 6340 final 3.10 llega True pasos_hasta 132346
+nrg_vm_s3330 vida 30000 pred 0.96 aprender/paso 3.95e-04 cpu 18 s
+nrg_rga_s3330 vida 30000 pred 0.96 aprender/paso 4.23e-04 cpu 17 s
+nrg_rgb_s3330 vida 30000 pred 0.95 aprender/paso 4.05e-04 cpu 17 s
+nrg_vm_s3331 vida 30000 pred 0.97 aprender/paso 3.84e-04 cpu 17 s
+nrg_rga_s3331 vida 30000 pred 0.97 aprender/paso 3.98e-04 cpu 18 s
+nrg_rgb_s3331 vida 30000 pred 0.97 aprender/paso 3.85e-04 cpu 17 s
+nrg_vm_s3332 vida 30000 pred 0.95 aprender/paso 3.85e-04 cpu 17 s
+nrg_rga_s3332 vida 30000 pred 0.94 aprender/paso 3.83e-04 cpu 18 s
+nrg_rgb_s3332 vida 30000 pred 0.95 aprender/paso 3.64e-04 cpu 18 s
+nrg_vm_s3333 vida 24025 pred 0.95 aprender/paso 4.28e-04 cpu 15 s
+nrg_rga_s3333 vida 30000 pred 0.96 aprender/paso 4.24e-04 cpu 18 s
+nrg_rgb_s3333 vida 30000 pred 0.96 aprender/paso 3.96e-04 cpu 17 s
+nrg_vm_s3334 vida 30000 pred 0.94 aprender/paso 3.95e-04 cpu 17 s
+nrg_rga_s3334 vida 7232 pred 0.89 aprender/paso 5.01e-04 cpu 5 s
+nrg_rgb_s3334 vida 30000 pred 0.93 aprender/paso 4.46e-04 cpu 17 s
+nrg_vm_s3335 vida 30000 pred 0.93 aprender/paso 4.30e-04 cpu 18 s
+nrg_rga_s3335 vida 16067 pred 0.87 aprender/paso 4.66e-04 cpu 10 s
+nrg_rgb_s3335 vida 30000 pred 0.95 aprender/paso 4.10e-04 cpu 17 s
+nrg_vm_s3336 vida 30000 pred 0.96 aprender/paso 3.93e-04 cpu 17 s
+nrg_rga_s3336 vida 30000 pred 0.95 aprender/paso 3.81e-04 cpu 18 s
+nrg_rgb_s3336 vida 30000 pred 0.97 aprender/paso 3.83e-04 cpu 17 s
+nrg_vm_s3337 vida 30000 pred 0.98 aprender/paso 4.30e-04 cpu 17 s
+nrg_rga_s3337 vida 30000 pred 0.97 aprender/paso 4.25e-04 cpu 17 s
+nrg_rgb_s3337 vida 30000 pred 0.97 aprender/paso 4.56e-04 cpu 18 s
+nrg_vm_s3338 vida 30000 pred 0.94 aprender/paso 3.50e-04 cpu 17 s
+nrg_rga_s3338 vida 30000 pred 0.95 aprender/paso 3.53e-04 cpu 17 s
+nrg_rgb_s3338 vida 30000 pred 0.94 aprender/paso 3.54e-04 cpu 17 s
+nrg_vm_s3339 vida 30000 pred 0.96 aprender/paso 4.00e-04 cpu 17 s
+nrg_rga_s3339 vida 30000 pred 0.96 aprender/paso 4.01e-04 cpu 17 s
+nrg_rgb_s3339 vida 30000 pred 0.97 aprender/paso 3.95e-04 cpu 16 s
+nrg_vm_s3340 vida 30000 pred 0.96 aprender/paso 3.61e-04 cpu 16 s
+nrg_rga_s3340 vida 30000 pred 0.95 aprender/paso 3.68e-04 cpu 17 s
+nrg_rgb_s3340 vida 30000 pred 0.94 aprender/paso 3.64e-04 cpu 17 s
+nrg_vm_s3341 vida 30000 pred 0.97 aprender/paso 3.94e-04 cpu 17 s
+nrg_rga_s3341 vida 30000 pred 0.96 aprender/paso 4.07e-04 cpu 17 s
+nrg_rgb_s3341 vida 30000 pred 0.96 aprender/paso 3.95e-04 cpu 17 s
+nrg_vm_s3342 vida 30000 pred 0.94 aprender/paso 4.25e-04 cpu 17 s
+nrg_rga_s3342 vida 30000 pred 0.94 aprender/paso 4.46e-04 cpu 17 s
+nrg_rgb_s3342 vida 30000 pred 0.95 aprender/paso 3.88e-04 cpu 17 s
+nrg_vm_s3343 vida 30000 pred 0.95 aprender/paso 3.71e-04 cpu 17 s
+nrg_rga_s3343 vida 30000 pred 0.95 aprender/paso 3.95e-04 cpu 17 s
+nrg_rgb_s3343 vida 30000 pred 0.96 aprender/paso 3.98e-04 cpu 17 s
+nrg_vm_s3344 vida 30000 pred 0.96 aprender/paso 3.86e-04 cpu 17 s
+nrg_rga_s3344 vida 18396 pred 0.96 aprender/paso 3.99e-04 cpu 10 s
+nrg_rgb_s3344 vida 8258 pred 0.92 aprender/paso 4.40e-04 cpu 5 s
+nrg_vm_s3345 vida 30000 pred 0.96 aprender/paso 4.13e-04 cpu 17 s
+nrg_rga_s3345 vida 29316 pred 0.95 aprender/paso 4.10e-04 cpu 17 s
+nrg_rgb_s3345 vida 30000 pred 0.96 aprender/paso 4.13e-04 cpu 17 s
+nrg_vm_s3346 vida 30000 pred 0.96 aprender/paso 3.87e-04 cpu 16 s
+nrg_rga_s3346 vida 30000 pred 0.97 aprender/paso 3.78e-04 cpu 17 s
+nrg_rgb_s3346 vida 30000 pred 0.98 aprender/paso 3.68e-04 cpu 16 s
+nrg_vm_s3347 vida 30000 pred 0.94 aprender/paso 3.49e-04 cpu 17 s
+nrg_rga_s3347 vida 30000 pred 0.95 aprender/paso 3.47e-04 cpu 17 s
+nrg_rgb_s3347 vida 30000 pred 0.93 aprender/paso 4.18e-04 cpu 18 s
+nrg_vm_s3348 vida 30000 pred 0.96 aprender/paso 3.70e-04 cpu 17 s
+nrg_rga_s3348 vida 30000 pred 0.95 aprender/paso 3.75e-04 cpu 17 s
+nrg_rgb_s3348 vida 30000 pred 0.96 aprender/paso 3.53e-04 cpu 16 s
+nrg_vm_s3349 vida 30000 pred 0.95 aprender/paso 4.29e-04 cpu 17 s
+nrg_rga_s3349 vida 30000 pred 0.96 aprender/paso 4.24e-04 cpu 17 s
+nrg_rgb_s3349 vida 30000 pred 0.96 aprender/paso 3.78e-04 cpu 17 s
+nrg_vm_s3350 vida 30000 pred 0.96 aprender/paso 4.13e-04 cpu 17 s
+nrg_rga_s3350 vida 30000 pred 0.95 aprender/paso 4.05e-04 cpu 18 s
+nrg_rgb_s3350 vida 30000 pred 0.96 aprender/paso 4.04e-04 cpu 17 s
+nrg_vm_s3351 vida 27618 pred 0.97 aprender/paso 4.12e-04 cpu 16 s
+nrg_rga_s3351 vida 20471 pred 0.96 aprender/paso 4.36e-04 cpu 12 s
+nrg_rgb_s3351 vida 30000 pred 0.96 aprender/paso 3.93e-04 cpu 17 s
+nrg_vm_s3352 vida 30000 pred 0.96 aprender/paso 3.97e-04 cpu 18 s
+nrg_rga_s3352 vida 30000 pred 0.96 aprender/paso 4.05e-04 cpu 18 s
+nrg_rgb_s3352 vida 30000 pred 0.96 aprender/paso 4.20e-04 cpu 17 s
+nrg_vm_s3353 vida 30000 pred 0.96 aprender/paso 4.13e-04 cpu 17 s
+nrg_rga_s3353 vida 30000 pred 0.96 aprender/paso 4.03e-04 cpu 17 s
+nrg_rgb_s3353 vida 30000 pred 0.96 aprender/paso 4.01e-04 cpu 17 s
+nrg_vm_s3354 vida 30000 pred 0.96 aprender/paso 3.95e-04 cpu 18 s
+nrg_rga_s3354 vida 27517 pred 0.95 aprender/paso 4.13e-04 cpu 16 s
+nrg_rgb_s3354 vida 30000 pred 0.95 aprender/paso 4.00e-04 cpu 17 s
+nrg_vm_s3355 vida 30000 pred 0.95 aprender/paso 4.09e-04 cpu 17 s
+nrg_rga_s3355 vida 10742 pred 0.91 aprender/paso 4.95e-04 cpu 6 s
+nrg_rgb_s3355 vida 30000 pred 0.98 aprender/paso 4.37e-04 cpu 17 s
+nrg_vm_s3356 vida 30000 pred 0.96 aprender/paso 3.97e-04 cpu 17 s
+nrg_rga_s3356 vida 30000 pred 0.96 aprender/paso 3.72e-04 cpu 18 s
+nrg_rgb_s3356 vida 30000 pred 0.96 aprender/paso 3.63e-04 cpu 18 s
+nrg_vm_s3357 vida 30000 pred 0.95 aprender/paso 4.06e-04 cpu 18 s
+nrg_rga_s3357 vida 30000 pred 0.96 aprender/paso 3.78e-04 cpu 18 s
+nrg_rgb_s3357 vida 30000 pred 0.96 aprender/paso 3.85e-04 cpu 18 s
+nrg_vm_s3358 vida 30000 pred 0.95 aprender/paso 3.25e-04 cpu 18 s
+nrg_rga_s3358 vida 30000 pred 0.95 aprender/paso 3.40e-04 cpu 18 s
+nrg_rgb_s3358 vida 30000 pred 0.95 aprender/paso 3.43e-04 cpu 18 s
+nrg_vm_s3359 vida 30000 pred 0.95 aprender/paso 3.48e-04 cpu 18 s
+nrg_rga_s3359 vida 30000 pred 0.96 aprender/paso 3.40e-04 cpu 18 s
+nrg_rgb_s3359 vida 30000 pred 0.93 aprender/paso 3.62e-04 cpu 18 s
+nrg_vm_s3360 vida 30000 pred 0.96 aprender/paso 3.79e-04 cpu 17 s
+nrg_rga_s3360 vida 30000 pred 0.95 aprender/paso 4.02e-04 cpu 18 s
+nrg_rgb_s3360 vida 30000 pred 0.95 aprender/paso 4.07e-04 cpu 18 s
+nrg_vm_s3361 vida 29052 pred 0.96 aprender/paso 3.95e-04 cpu 18 s
+nrg_rga_s3361 vida 30000 pred 0.96 aprender/paso 3.78e-04 cpu 18 s
+nrg_rgb_s3361 vida 30000 pred 0.96 aprender/paso 3.85e-04 cpu 18 s
+nrg_vm_s3362 vida 30000 pred 0.95 aprender/paso 4.16e-04 cpu 18 s
+nrg_rga_s3362 vida 4912 pred 0.88 aprender/paso 6.11e-04 cpu 3 s
+nrg_rgb_s3362 vida 30000 pred 0.92 aprender/paso 4.67e-04 cpu 18 s
+nrg_vm_s3363 vida 30000 pred 0.97 aprender/paso 3.61e-04 cpu 17 s
+nrg_rga_s3363 vida 30000 pred 0.96 aprender/paso 3.77e-04 cpu 17 s
+nrg_rgb_s3363 vida 30000 pred 0.95 aprender/paso 3.90e-04 cpu 17 s
+nrg_vm_s3364 vida 30000 pred 0.96 aprender/paso 3.66e-04 cpu 17 s
+nrg_rga_s3364 vida 30000 pred 0.96 aprender/paso 3.89e-04 cpu 17 s
+nrg_rgb_s3364 vida 30000 pred 0.94 aprender/paso 3.99e-04 cpu 17 s
+nrg_vm_s3365 vida 30000 pred 0.96 aprender/paso 3.56e-04 cpu 17 s
+nrg_rga_s3365 vida 30000 pred 0.95 aprender/paso 4.00e-04 cpu 18 s
+nrg_rgb_s3365 vida 30000 pred 0.96 aprender/paso 4.16e-04 cpu 18 s
+nrg_vm_s3366 vida 30000 pred 0.94 aprender/paso 3.69e-04 cpu 17 s
+nrg_rga_s3366 vida 21120 pred 0.91 aprender/paso 3.91e-04 cpu 13 s
+nrg_rgb_s3366 vida 30000 pred 0.95 aprender/paso 3.80e-04 cpu 18 s
+nrg_vm_s3367 vida 23131 pred 0.94 aprender/paso 4.62e-04 cpu 14 s
+nrg_rga_s3367 vida 11649 pred 0.90 aprender/paso 5.05e-04 cpu 7 s
+nrg_rgb_s3367 vida 10148 pred 0.88 aprender/paso 5.06e-04 cpu 6 s
+nrg_vm_s3368 vida 30000 pred 0.91 aprender/paso 4.06e-04 cpu 18 s
+nrg_rga_s3368 vida 30000 pred 0.94 aprender/paso 3.78e-04 cpu 18 s
+nrg_rgb_s3368 vida 30000 pred 0.96 aprender/paso 3.83e-04 cpu 17 s
+nrg_vm_s3369 vida 30000 pred 0.95 aprender/paso 4.14e-04 cpu 18 s
+nrg_rga_s3369 vida 30000 pred 0.94 aprender/paso 4.07e-04 cpu 17 s
+nrg_rgb_s3369 vida 30000 pred 0.95 aprender/paso 4.34e-04 cpu 18 s
+nrg_vm_s3370 vida 30000 pred 0.97 aprender/paso 3.56e-04 cpu 17 s
+nrg_rga_s3370 vida 30000 pred 0.97 aprender/paso 3.42e-04 cpu 18 s
+nrg_rgb_s3370 vida 30000 pred 0.97 aprender/paso 3.08e-04 cpu 18 s
+nrg_vm_s3371 vida 30000 pred 0.98 aprender/paso 3.55e-04 cpu 18 s
+nrg_rga_s3371 vida 30000 pred 0.96 aprender/paso 3.53e-04 cpu 17 s
+nrg_rgb_s3371 vida 30000 pred 0.96 aprender/paso 3.78e-04 cpu 17 s
+nrg_vm_s3372 vida 29669 pred 0.93 aprender/paso 4.22e-04 cpu 17 s
+nrg_rga_s3372 vida 30000 pred 0.95 aprender/paso 4.26e-04 cpu 18 s
+nrg_rgb_s3372 vida 30000 pred 0.94 aprender/paso 4.04e-04 cpu 17 s
+nrg_vm_s3373 vida 30000 pred 0.95 aprender/paso 3.92e-04 cpu 18 s
+nrg_rga_s3373 vida 30000 pred 0.95 aprender/paso 3.85e-04 cpu 18 s
+nrg_rgb_s3373 vida 30000 pred 0.95 aprender/paso 3.89e-04 cpu 17 s
+nrg_vm_s3374 vida 30000 pred 0.94 aprender/paso 3.85e-04 cpu 17 s
+nrg_rga_s3374 vida 30000 pred 0.95 aprender/paso 3.73e-04 cpu 18 s
+nrg_rgb_s3374 vida 30000 pred 0.93 aprender/paso 3.72e-04 cpu 19 s
+nrg_vm_s3375 vida 30000 pred 0.97 aprender/paso 3.76e-04 cpu 18 s
+nrg_rga_s3375 vida 30000 pred 0.96 aprender/paso 3.73e-04 cpu 18 s
+nrg_rgb_s3375 vida 30000 pred 0.95 aprender/paso 3.93e-04 cpu 18 s
+nrg_vm_s3376 vida 30000 pred 0.97 aprender/paso 3.47e-04 cpu 18 s
+nrg_rga_s3376 vida 30000 pred 0.95 aprender/paso 3.56e-04 cpu 18 s
+nrg_rgb_s3376 vida 30000 pred 0.96 aprender/paso 3.41e-04 cpu 18 s
+nrg_vm_s3377 vida 30000 pred 0.96 aprender/paso 3.98e-04 cpu 17 s
+nrg_rga_s3377 vida 30000 pred 0.96 aprender/paso 4.00e-04 cpu 18 s
+nrg_rgb_s3377 vida 30000 pred 0.97 aprender/paso 4.06e-04 cpu 18 s
+nrg_vm_s3378 vida 30000 pred 0.95 aprender/paso 4.07e-04 cpu 18 s
+nrg_rga_s3378 vida 30000 pred 0.96 aprender/paso 4.14e-04 cpu 18 s
+nrg_rgb_s3378 vida 30000 pred 0.95 aprender/paso 3.86e-04 cpu 17 s
+nrg_vm_s3379 vida 11115 pred 0.92 aprender/paso 4.27e-04 cpu 7 s
+nrg_rga_s3379 vida 30000 pred 0.97 aprender/paso 3.79e-04 cpu 18 s
+nrg_rgb_s3379 vida 30000 pred 0.96 aprender/paso 3.92e-04 cpu 18 s
+nrg_vm_s3380 vida 30000 pred 0.96 aprender/paso 3.96e-04 cpu 18 s
+nrg_rga_s3380 vida 30000 pred 0.96 aprender/paso 3.72e-04 cpu 18 s
+nrg_rgb_s3380 vida 30000 pred 0.96 aprender/paso 3.89e-04 cpu 18 s
+nrg_vm_s3381 vida 30000 pred 0.96 aprender/paso 3.24e-04 cpu 18 s
+nrg_rga_s3381 vida 30000 pred 0.97 aprender/paso 3.17e-04 cpu 18 s
+nrg_rgb_s3381 vida 30000 pred 0.96 aprender/paso 3.24e-04 cpu 18 s
+nrg_vm_s3382 vida 30000 pred 0.96 aprender/paso 4.31e-04 cpu 18 s
+nrg_rga_s3382 vida 30000 pred 0.97 aprender/paso 4.15e-04 cpu 18 s
+nrg_rgb_s3382 vida 30000 pred 0.96 aprender/paso 4.45e-04 cpu 18 s
+nrg_vm_s3383 vida 12377 pred 0.92 aprender/paso 4.89e-04 cpu 9 s
+nrg_rga_s3383 vida 7283 pred 0.86 aprender/paso 5.78e-04 cpu 5 s
+nrg_rgb_s3383 vida 30000 pred 0.95 aprender/paso 4.15e-04 cpu 18 s
+nrg_vm_s3384 vida 30000 pred 0.96 aprender/paso 3.71e-04 cpu 18 s
+nrg_rga_s3384 vida 30000 pred 0.95 aprender/paso 3.80e-04 cpu 18 s
+nrg_rgb_s3384 vida 30000 pred 0.95 aprender/paso 3.97e-04 cpu 18 s
+nrg_vm_s3385 vida 30000 pred 0.96 aprender/paso 3.51e-04 cpu 18 s
+nrg_rga_s3385 vida 30000 pred 0.96 aprender/paso 3.62e-04 cpu 18 s
+nrg_rgb_s3385 vida 30000 pred 0.91 aprender/paso 4.27e-04 cpu 19 s
+nrg_vm_s3386 vida 30000 pred 0.97 aprender/paso 3.66e-04 cpu 18 s
+nrg_rga_s3386 vida 9127 pred 0.92 aprender/paso 4.36e-04 cpu 6 s
+nrg_rgb_s3386 vida 30000 pred 0.97 aprender/paso 3.59e-04 cpu 18 s
+nrg_vm_s3387 vida 30000 pred 0.93 aprender/paso 3.57e-04 cpu 18 s
+nrg_rga_s3387 vida 30000 pred 0.92 aprender/paso 3.48e-04 cpu 19 s
+nrg_rgb_s3387 vida 25883 pred 0.93 aprender/paso 3.20e-04 cpu 16 s
+nrg_vm_s3388 vida 30000 pred 0.95 aprender/paso 4.22e-04 cpu 18 s
+nrg_rga_s3388 vida 30000 pred 0.94 aprender/paso 4.62e-04 cpu 19 s
+nrg_rgb_s3388 vida 30000 pred 0.96 aprender/paso 4.19e-04 cpu 18 s
+nrg_vm_s3389 vida 30000 pred 0.96 aprender/paso 3.74e-04 cpu 18 s
+nrg_rga_s3389 vida 30000 pred 0.96 aprender/paso 3.87e-04 cpu 18 s
+nrg_rgb_s3389 vida 30000 pred 0.97 aprender/paso 3.75e-04 cpu 19 s
+nrg_vm_s3390 vida 30000 pred 0.93 aprender/paso 4.06e-04 cpu 19 s
+nrg_rga_s3390 vida 30000 pred 0.93 aprender/paso 4.11e-04 cpu 21 s
+nrg_rgb_s3390 vida 30000 pred 0.94 aprender/paso 4.09e-04 cpu 23 s
+nrg_vm_s3391 vida 30000 pred 0.95 aprender/paso 4.81e-04 cpu 28 s
+nrg_rga_s3391 vida 30000 pred 0.95 aprender/paso 4.78e-04 cpu 28 s
+nrg_rgb_s3391 vida 30000 pred 0.95 aprender/paso 4.55e-04 cpu 19 s
+nrg_vm_s3392 vida 30000 pred 0.93 aprender/paso 4.47e-04 cpu 19 s
+nrg_rga_s3392 vida 28883 pred 0.93 aprender/paso 4.23e-04 cpu 19 s
+nrg_rgb_s3392 vida 30000 pred 0.94 aprender/paso 4.05e-04 cpu 18 s
+nrg_vm_s3393 vida 30000 pred 0.94 aprender/paso 4.18e-04 cpu 26 s
+nrg_rga_s3393 vida 30000 pred 0.96 aprender/paso 3.94e-04 cpu 23 s
+nrg_rgb_s3393 vida 30000 pred 0.96 aprender/paso 3.89e-04 cpu 18 s
+nrg_vm_s3394 vida 30000 pred 0.95 aprender/paso 3.52e-04 cpu 19 s
+nrg_rga_s3394 vida 11800 pred 0.92 aprender/paso 4.08e-04 cpu 8 s
+nrg_rgb_s3394 vida 30000 pred 0.96 aprender/paso 3.44e-04 cpu 19 s
+nrg_vm_s3395 vida 30000 pred 0.94 aprender/paso 3.51e-04 cpu 21 s
+nrg_rga_s3395 vida 30000 pred 0.96 aprender/paso 3.31e-04 cpu 18 s
+nrg_rgb_s3395 vida 30000 pred 0.94 aprender/paso 3.51e-04 cpu 19 s
+nrg_vm_s3396 vida 30000 pred 0.96 aprender/paso 4.00e-04 cpu 18 s
+nrg_rga_s3396 vida 30000 pred 0.95 aprender/paso 3.88e-04 cpu 18 s
+nrg_rgb_s3396 vida 30000 pred 0.95 aprender/paso 3.72e-04 cpu 18 s
+nrg_vm_s3397 vida 30000 pred 0.94 aprender/paso 3.50e-04 cpu 18 s
+nrg_rga_s3397 vida 30000 pred 0.96 aprender/paso 3.23e-04 cpu 17 s
+nrg_rgb_s3397 vida 30000 pred 0.96 aprender/paso 3.51e-04 cpu 17 s
+nrg_vm_s3398 vida 30000 pred 0.96 aprender/paso 4.72e-04 cpu 17 s
+nrg_rga_s3398 vida 30000 pred 0.95 aprender/paso 4.65e-04 cpu 17 s
+nrg_rgb_s3398 vida 23877 pred 0.92 aprender/paso 4.74e-04 cpu 14 s
+nrg_vm_s3399 vida 30000 pred 0.98 aprender/paso 3.63e-04 cpu 17 s
+nrg_rga_s3399 vida 30000 pred 0.97 aprender/paso 3.80e-04 cpu 17 s
+nrg_rgb_s3399 vida 30000 pred 0.96 aprender/paso 3.87e-04 cpu 18 s
+nrg_vm_s3400 vida 30000 pred 0.96 aprender/paso 4.36e-04 cpu 18 s
+nrg_rga_s3400 vida 30000 pred 0.94 aprender/paso 4.14e-04 cpu 18 s
+nrg_rgb_s3400 vida 30000 pred 0.94 aprender/paso 4.10e-04 cpu 18 s
+nrg_vm_s3401 vida 5115 pred 0.74 aprender/paso 5.97e-04 cpu 3 s
+nrg_rga_s3401 vida 30000 pred 0.92 aprender/paso 4.56e-04 cpu 18 s
+nrg_rgb_s3401 vida 30000 pred 0.95 aprender/paso 4.42e-04 cpu 18 s
+nrg_vm_s3402 vida 30000 pred 0.95 aprender/paso 4.00e-04 cpu 17 s
+nrg_rga_s3402 vida 30000 pred 0.97 aprender/paso 3.90e-04 cpu 17 s
+nrg_rgb_s3402 vida 30000 pred 0.95 aprender/paso 4.12e-04 cpu 17 s
+nrg_vm_s3403 vida 25432 pred 0.95 aprender/paso 4.25e-04 cpu 14 s
+nrg_rga_s3403 vida 30000 pred 0.95 aprender/paso 4.62e-04 cpu 18 s
+nrg_rgb_s3403 vida 30000 pred 0.96 aprender/paso 4.44e-04 cpu 18 s
+nrg_vm_s3404 vida 30000 pred 0.95 aprender/paso 4.04e-04 cpu 17 s
+nrg_rga_s3404 vida 30000 pred 0.95 aprender/paso 4.18e-04 cpu 18 s
+nrg_rgb_s3404 vida 30000 pred 0.96 aprender/paso 4.33e-04 cpu 17 s
+nrg_vm_s3405 vida 30000 pred 0.95 aprender/paso 3.61e-04 cpu 17 s
+nrg_rga_s3405 vida 30000 pred 0.95 aprender/paso 3.64e-04 cpu 17 s
+nrg_rgb_s3405 vida 30000 pred 0.96 aprender/paso 3.20e-04 cpu 17 s
+nrg_vm_s3406 vida 30000 pred 0.96 aprender/paso 4.22e-04 cpu 17 s
+nrg_rga_s3406 vida 30000 pred 0.96 aprender/paso 4.20e-04 cpu 17 s
+nrg_rgb_s3406 vida 30000 pred 0.96 aprender/paso 3.92e-04 cpu 18 s
+nrg_vm_s3407 vida 30000 pred 0.93 aprender/paso 4.33e-04 cpu 18 s
+nrg_rga_s3407 vida 30000 pred 0.94 aprender/paso 4.28e-04 cpu 18 s
+nrg_rgb_s3407 vida 30000 pred 0.96 aprender/paso 3.82e-04 cpu 18 s
+nrg_vm_s3408 vida 30000 pred 0.90 aprender/paso 4.07e-04 cpu 18 s
+nrg_rga_s3408 vida 30000 pred 0.91 aprender/paso 4.12e-04 cpu 18 s
+nrg_rgb_s3408 vida 30000 pred 0.94 aprender/paso 4.10e-04 cpu 18 s
+nrg_vm_s3409 vida 30000 pred 0.96 aprender/paso 3.62e-04 cpu 18 s
+nrg_rga_s3409 vida 30000 pred 0.97 aprender/paso 3.37e-04 cpu 18 s
+nrg_rgb_s3409 vida 30000 pred 0.96 aprender/paso 3.51e-04 cpu 17 s
+nrg_vm_s3410 vida 16967 pred 0.93 aprender/paso 4.98e-04 cpu 10 s
+nrg_rga_s3410 vida 30000 pred 0.95 aprender/paso 4.36e-04 cpu 18 s
+nrg_rgb_s3410 vida 30000 pred 0.96 aprender/paso 4.81e-04 cpu 18 s
+nrg_vm_s3411 vida 30000 pred 0.97 aprender/paso 3.38e-04 cpu 17 s
+nrg_rga_s3411 vida 30000 pred 0.96 aprender/paso 3.34e-04 cpu 17 s
+nrg_rgb_s3411 vida 30000 pred 0.97 aprender/paso 3.74e-04 cpu 17 s
+nrg_vm_s3412 vida 30000 pred 0.96 aprender/paso 4.08e-04 cpu 17 s
+nrg_rga_s3412 vida 30000 pred 0.95 aprender/paso 4.10e-04 cpu 17 s
+nrg_rgb_s3412 vida 30000 pred 0.95 aprender/paso 4.35e-04 cpu 17 s
+nrg_vm_s3413 vida 21646 pred 0.92 aprender/paso 3.84e-04 cpu 13 s
+nrg_rga_s3413 vida 22584 pred 0.95 aprender/paso 3.74e-04 cpu 13 s
+nrg_rgb_s3413 vida 30000 pred 0.95 aprender/paso 3.53e-04 cpu 17 s
+nrg_vm_s3414 vida 30000 pred 0.94 aprender/paso 3.88e-04 cpu 17 s
+nrg_rga_s3414 vida 30000 pred 0.95 aprender/paso 3.76e-04 cpu 17 s
+nrg_rgb_s3414 vida 26534 pred 0.93 aprender/paso 4.19e-04 cpu 16 s
+nrg_vm_s3415 vida 30000 pred 0.94 aprender/paso 4.03e-04 cpu 17 s
+nrg_rga_s3415 vida 30000 pred 0.95 aprender/paso 3.94e-04 cpu 17 s
+nrg_rgb_s3415 vida 30000 pred 0.95 aprender/paso 4.12e-04 cpu 17 s
+nrg_vm_s3416 vida 30000 pred 0.96 aprender/paso 3.25e-04 cpu 17 s
+nrg_rga_s3416 vida 30000 pred 0.95 aprender/paso 3.42e-04 cpu 17 s
+nrg_rgb_s3416 vida 30000 pred 0.95 aprender/paso 3.82e-04 cpu 17 s
+nrg_vm_s3417 vida 30000 pred 0.96 aprender/paso 3.59e-04 cpu 17 s
+nrg_rga_s3417 vida 30000 pred 0.97 aprender/paso 3.57e-04 cpu 18 s
+nrg_rgb_s3417 vida 30000 pred 0.97 aprender/paso 3.52e-04 cpu 18 s
+nrg_vm_s3418 vida 30000 pred 0.94 aprender/paso 3.54e-04 cpu 18 s
+nrg_rga_s3418 vida 30000 pred 0.95 aprender/paso 3.32e-04 cpu 17 s
+nrg_rgb_s3418 vida 30000 pred 0.95 aprender/paso 3.62e-04 cpu 17 s
+nrg_vm_s3419 vida 30000 pred 0.94 aprender/paso 4.20e-04 cpu 17 s
+nrg_rga_s3419 vida 30000 pred 0.94 aprender/paso 4.19e-04 cpu 17 s
+nrg_rgb_s3419 vida 30000 pred 0.95 aprender/paso 4.03e-04 cpu 17 s
+nrg_vm_s3420 vida 30000 pred 0.94 aprender/paso 4.01e-04 cpu 18 s
+nrg_rga_s3420 vida 30000 pred 0.95 aprender/paso 3.76e-04 cpu 17 s
+nrg_rgb_s3420 vida 30000 pred 0.95 aprender/paso 3.89e-04 cpu 18 s
+nrg_vm_s3421 vida 30000 pred 0.97 aprender/paso 3.91e-04 cpu 18 s
+nrg_rga_s3421 vida 30000 pred 0.96 aprender/paso 3.86e-04 cpu 17 s
+nrg_rgb_s3421 vida 30000 pred 0.96 aprender/paso 3.85e-04 cpu 18 s
+nrg_vm_s3422 vida 30000 pred 0.95 aprender/paso 3.82e-04 cpu 17 s
+nrg_rga_s3422 vida 30000 pred 0.95 aprender/paso 3.97e-04 cpu 18 s
+nrg_rgb_s3422 vida 30000 pred 0.95 aprender/paso 3.96e-04 cpu 18 s
+nrg_vm_s3423 vida 7327 pred 0.89 aprender/paso 4.93e-04 cpu 5 s
+nrg_rga_s3423 vida 30000 pred 0.96 aprender/paso 4.22e-04 cpu 18 s
+nrg_rgb_s3423 vida 30000 pred 0.94 aprender/paso 4.19e-04 cpu 17 s
+nrg_vm_s3424 vida 30000 pred 0.96 aprender/paso 3.83e-04 cpu 17 s
+nrg_rga_s3424 vida 30000 pred 0.96 aprender/paso 3.79e-04 cpu 18 s
+nrg_rgb_s3424 vida 30000 pred 0.96 aprender/paso 3.93e-04 cpu 17 s
+nrg_vm_s3425 vida 30000 pred 0.95 aprender/paso 3.51e-04 cpu 17 s
+nrg_rga_s3425 vida 19954 pred 0.92 aprender/paso 3.85e-04 cpu 12 s
+nrg_rgb_s3425 vida 30000 pred 0.95 aprender/paso 3.61e-04 cpu 18 s
+nrg_vm_s3426 vida 30000 pred 0.95 aprender/paso 3.71e-04 cpu 18 s
+nrg_rga_s3426 vida 30000 pred 0.95 aprender/paso 3.93e-04 cpu 19 s
+nrg_rgb_s3426 vida 19288 pred 0.93 aprender/paso 4.23e-04 cpu 12 s
+nrg_vm_s3427 vida 30000 pred 0.95 aprender/paso 4.14e-04 cpu 18 s
+nrg_rga_s3427 vida 30000 pred 0.94 aprender/paso 4.16e-04 cpu 18 s
+nrg_rgb_s3427 vida 30000 pred 0.94 aprender/paso 4.57e-04 cpu 18 s
+nrg_vm_s3428 vida 30000 pred 0.97 aprender/paso 3.83e-04 cpu 17 s
+nrg_rga_s3428 vida 30000 pred 0.96 aprender/paso 3.93e-04 cpu 17 s
+nrg_rgb_s3428 vida 30000 pred 0.95 aprender/paso 3.94e-04 cpu 17 s
+nrg_vm_s3429 vida 22832 pred 0.93 aprender/paso 3.99e-04 cpu 13 s
+nrg_rga_s3429 vida 11105 pred 0.92 aprender/paso 4.38e-04 cpu 7 s
+nrg_rgb_s3429 vida 23448 pred 0.96 aprender/paso 4.25e-04 cpu 14 s
+/home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+maestria default s2100 cpu 119s racha_max 815 ideal None
+/home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+maestria rga s2100 cpu 110s racha_max 1000 ideal 346449
+/home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+maestria rgb s2100 cpu 123s racha_max 885 ideal None
+maestria default s2101 cpu 92s racha_max 1000 ideal 370333
+maestria rga s2101 cpu 96s racha_max 1000 ideal 378926
+maestria rgb s2101 cpu 102s racha_max 1000 ideal 384511
+maestria default s2102 cpu 103s racha_max 570 ideal None
+maestria rga s2102 cpu 66s racha_max 1000 ideal 237184
+/home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+maestria rgb s2102 cpu 159s racha_max 658 ideal None
+maestria default s2103 cpu 36s racha_max 1000 ideal 125146
+maestria rga s2103 cpu 105s racha_max 558 ideal None
+maestria rgb s2103 cpu 104s racha_max 489 ideal None
+/home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+maestria default s2104 cpu 164s racha_max 933 ideal None
+/home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+maestria rga s2104 cpu 168s racha_max 933 ideal None
+/home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+maestria rgb s2104 cpu 156s racha_max 305 ideal None
+/home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+maestria default s2105 cpu 122s racha_max 258 ideal None
+maestria rga s2105 cpu 113s racha_max 662 ideal None
+/home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+maestria rgb s2105 cpu 124s racha_max 888 ideal None
+/home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+maestria default s2106 cpu 130s racha_max 675 ideal None
+maestria rga s2106 cpu 89s racha_max 1000 ideal 262100
+/home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+maestria rgb s2106 cpu 140s racha_max 941 ideal None
+maestria default s2107 cpu 70s racha_max 1000 ideal 260217
+maestria rga s2107 cpu 59s racha_max 1000 ideal 203706
+maestria rgb s2107 cpu 73s racha_max 1000 ideal 264317
+maestria default s2108 cpu 135s racha_max 334 ideal None
+maestria rga s2108 cpu 122s racha_max 444 ideal None
+maestria rgb s2108 cpu 146s racha_max 582 ideal None
+maestria default s2109 cpu 85s racha_max 1000 ideal 331297
+maestria rga s2109 cpu 111s racha_max 888 ideal None
+maestria rgb s2109 cpu 108s racha_max 454 ideal None
+caso s511 verificación igual [[47, 77], [41, 85], [58, 63]] [[47, 77], [41, 85], [58, 63]]
+/home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+/home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+caso s511 rga errores 435 contra 438 del default; racha_max 524 contra 504; cpu 178s
+caso s514 verificación igual [[58, 60], [49, 76], [54, 66]] [[58, 60], [49, 76], [54, 66]]
+/home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+caso s514 rga errores 824 contra 815 del default; racha_max 174 contra 174; cpu 197s
+caso s503 verificación igual [[69, 53], [73, 52], [97, 8]] [[69, 53], [73, 52], [97, 8]]
+/home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+caso s503 rgb errores 265 contra 438 del default; racha_max 805 contra 387; cpu 240s
+caso s508 verificación igual [[53, 70], [95, 23], [116, 3]] [[53, 70], [95, 23], [116, 3]]
+/home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+caso s508 rgb errores 780 contra 324 del default; racha_max 291 contra 354; cpu 230s
+caso s510 verificación igual [[46, 78], [92, 24], [99, 4]] [[46, 78], [92, 24], [99, 4]]
+caso s510 rgb errores 176 contra 366 del default; racha_max 984 contra 325; cpu 168s
+caso s513 verificación igual [[63, 60], [49, 75], [63, 60]] [[63, 60], [49, 75], [63, 60]]
+/home/claude/wt/regulacion/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+caso s513 rgb errores 268 contra 2376 del default; racha_max 664 contra 357; cpu 179s
+regulacion_a pong 7000 {'pong_sesion': 1.457142857142857, 'pong_vida': 0.9910714285714286, 'pong_mundo': 14.0}
+regulacion_a pong 7001 {'pong_sesion': 1.0217391304347827, 'pong_vida': 1.0, 'pong_mundo': 9.0}
+regulacion_a pong 7002 {'pong_sesion': 0.9166666666666666, 'pong_vida': 0.9741379310344828, 'pong_mundo': 14.0}
+regulacion_a pong 7003 {'pong_sesion': 1.1777777777777778, 'pong_vida': 0.8773584905660378, 'pong_mundo': 15.0}
+regulacion_a pong 7004 {'pong_sesion': 0.7735849056603774, 'pong_vida': 0.9719626168224299, 'pong_mundo': 14.0}
+regulacion_a breakout 7000 {'breakout': 12.86}
+regulacion_a breakout 7001 {'breakout': 11.68}
+regulacion_a breakout 7002 {'breakout': 2.75}
+regulacion_a breakout 7003 {'breakout': 1.12}
+regulacion_a breakout 7004 {'breakout': 3.05}
+regulacion_a montana 7000 {'montana': -200.0}
+regulacion_a montana 7001 {'montana': -200.0}
+regulacion_a montana 7002 {'montana': -200.0}
+regulacion_a montana 7003 {'montana': -200.0}
+regulacion_a montana 7004 {'montana': -200.0}
+regulacion_a carro 7000 {'carro': 421.64}
+regulacion_a carro 7001 {'carro': 388.15}
+regulacion_a carro 7002 {'carro': 452.79}
+regulacion_a carro 7003 {'carro': 424.38}
+regulacion_a carro 7004 {'carro': 444.62}
+regulacion_a w4 7000 {'w4_vida': 30000.0, 'w4_anticipacion': 0.9447546943517859, 'w4_balance': -8.22023866669389e-06}
+regulacion_a w4 7001 {'w4_vida': 30000.0, 'w4_anticipacion': 0.9436971891705467, 'w4_balance': -1.3370050666705839e-05}
+regulacion_a w4 7002 {'w4_vida': 30000.0, 'w4_anticipacion': 0.9676059950895965, 'w4_balance': -4.6072440000032417e-05}
+regulacion_a w4 7003 {'w4_vida': 30000.0, 'w4_anticipacion': 0.9404910057698834, 'w4_balance': -3.5338632000038986e-05}
+regulacion_a w4 7004 {'w4_vida': 30000.0, 'w4_anticipacion': 0.9585807769414079, 'w4_balance': -7.321186666695273e-06}
+regulacion_a smnist_mir 7000
+regulacion_a smnist_mir 7001
+regulacion_a smnist_mir 7002
+regulacion_a smnist_mir 7003
+regulacion_a smnist_mir 7004
+regulacion_a pmnist_hlop 7000
+regulacion_a pmnist_hlop 7001
+regulacion_a pmnist_agem 7000
+regulacion_a pmnist_agem 7001
+# Examen: regulacion_a
+
+Configuración: `{"compuerta_accion": {"n0": 1000, "umbral": 9}}`
+
+Juicio: **sin efecto**. Mejora en: ninguno. Empeora en: ninguno.
+
+| Medida | n | Candidato [IC 95 %] | Default | Diferencia [IC 95 %] | McNemar | Veredicto | Contra RL |
+|---|---|---|---|---|---|---|---|
+| breakout | 5 | 6.29 [-0.565, 13.1] | 5.62 | 0.672 [-0.841, 2.19] | 0 contra 0 | empata | dqn 5.41 (empata); acl 16.1 (peor) |
+| carro | 5 | 426 [395, 457] | 424 | 2.2 [-10.8, 15.2] | 0 contra 0 | empata | dqn 158 (mejor); acl 273 (mejor) |
+| montana | 5 | -200 [-200, -200] | -200 | 0 [0, 0] | 0 contra 0 | empata | dqn -142 (peor); acl -200 (empata) |
+| pong_mundo | 5 | 13.2 [10.2, 16.2] | 13.8 | -0.6 [-2.02, 0.816] | 0 contra 1 | empata | dqn 3.63 (mejor); a2c 12.5 (empata); ppo 10.5 (mejor) |
+| pong_sesion | 5 | 1.07 [0.744, 1.4] | 1.07 | 0 [0, 0] | 0 contra 0 | empata | dqn 7.04 (peor); a2c 2.78 (peor); ppo 3.01 (peor) |
+| pong_vida | 5 | 0.963 [0.902, 1.02] | 0.95 | 0.0128 [-0.0227, 0.0482] | 0 contra 0 | empata | dqn 0.863 (mejor); a2c 0.91 (mejor); ppo 0.879 (mejor) |
+| w4_anticipacion | 5 | 0.951 [0.937, 0.965] | 0.956 | -0.00469 [-0.0156, 0.00622] | 0 contra 0 | empata | — |
+| w4_balance | 5 | -2.21e-05 [-4.39e-05, -2.27e-07] | -2.17e-05 | -3.91e-07 [-7.73e-06, 6.95e-06] | 0 contra 0 | empata | — |
+| w4_vida | 5 | 3e+04 [3e+04, 3e+04] | 3e+04 | 0 [0, 0] | 0 contra 0 | empata | — |
+
+{
+ "juicio": "sin efecto",
+ "mundos": {
+  "breakout": "empata",
+  "carro": "empata",
+  "montana": "empata",
+  "pong": "empata",
+  "w4": "empata"
+ }
+}
+regulacion_b pong 7000 {'pong_sesion': 2.259259259259259, 'pong_vida': 1.0, 'pong_mundo': 14.0}
+regulacion_b pong 7001 {'pong_sesion': 0.9787234042553191, 'pong_vida': 0.9915966386554622, 'pong_mundo': 16.0}
+regulacion_b pong 7002 {'pong_sesion': 1.4864864864864864, 'pong_vida': 0.9385964912280702, 'pong_mundo': 14.0}
+regulacion_b pong 7003 {'pong_sesion': 1.1304347826086956, 'pong_vida': 0.9743589743589743, 'pong_mundo': 16.0}
+regulacion_b pong 7004 {'pong_sesion': 0.7735849056603774, 'pong_vida': 0.9532710280373832, 'pong_mundo': 16.0}
+regulacion_b breakout 7000 {'breakout': 2.95}
+regulacion_b breakout 7001 {'breakout': 2.94}
+regulacion_b breakout 7002 {'breakout': 2.78}
+regulacion_b breakout 7003 {'breakout': 1.29}
+regulacion_b breakout 7004 {'breakout': 1.43}
+regulacion_b montana 7000 {'montana': -200.0}
+regulacion_b montana 7001 {'montana': -200.0}
+regulacion_b montana 7002 {'montana': -200.0}
+regulacion_b montana 7003 {'montana': -200.0}
+regulacion_b montana 7004 {'montana': -200.0}
+regulacion_b carro 7000 {'carro': 418.16}
+regulacion_b carro 7001 {'carro': 419.0}
+regulacion_b carro 7002 {'carro': 447.04}
+regulacion_b carro 7003 {'carro': 450.35}
+regulacion_b carro 7004 {'carro': 389.0}
+regulacion_b w4 7000 {'w4_vida': 30000.0, 'w4_anticipacion': 0.9599048838485458, 'w4_balance': -2.672307733337531e-05}
+regulacion_b w4 7001 {'w4_vida': 30000.0, 'w4_anticipacion': 0.9652710159039273, 'w4_balance': -1.9817728000030417e-05}
+regulacion_b w4 7002 {'w4_vida': 30000.0, 'w4_anticipacion': 0.955060598476994, 'w4_balance': -3.0523052000041194e-05}
+regulacion_b w4 7003 {'w4_vida': 30000.0, 'w4_anticipacion': 0.9401836593953032, 'w4_balance': -6.611259866669122e-05}
+regulacion_b w4 7004 {'w4_vida': 30000.0, 'w4_anticipacion': 0.9506427273997485, 'w4_balance': -3.8361706666820385e-06}
+regulacion_b smnist_mir 7000
+regulacion_b smnist_mir 7001
+regulacion_b smnist_mir 7002
+regulacion_b smnist_mir 7003
+regulacion_b smnist_mir 7004
+regulacion_b pmnist_hlop 7000
+regulacion_b pmnist_hlop 7001
+regulacion_b pmnist_agem 7000
+regulacion_b pmnist_agem 7001
+# Examen: regulacion_b
+
+Configuración: `{"tendencia": 10000.0}`
+
+Juicio: **sin efecto**. Mejora en: ninguno. Empeora en: ninguno.
+
+| Medida | n | Candidato [IC 95 %] | Default | Diferencia [IC 95 %] | McNemar | Veredicto | Contra RL |
+|---|---|---|---|---|---|---|---|
+| breakout | 5 | 2.28 [1.23, 3.32] | 5.62 | -3.34 [-8.32, 1.64] | 0 contra 1 | empata | dqn 5.41 (peor); acl 16.1 (peor) |
+| carro | 5 | 425 [394, 456] | 424 | 0.596 [-48.4, 49.6] | 0 contra 0 | empata | dqn 158 (mejor); acl 273 (mejor) |
+| montana | 5 | -200 [-200, -200] | -200 | 0 [0, 0] | 0 contra 0 | empata | dqn -142 (peor); acl -200 (empata) |
+| pong_mundo | 5 | 15.2 [13.8, 16.6] | 13.8 | 1.4 [-2.49, 5.29] | 0 contra 0 | empata | dqn 3.63 (mejor); a2c 12.5 (mejor); ppo 10.5 (mejor) |
+| pong_sesion | 5 | 1.33 [0.601, 2.05] | 1.07 | 0.256 [-0.242, 0.754] | 1 contra 1 | empata | dqn 7.04 (peor); a2c 2.78 (peor); ppo 3.01 (peor) |
+| pong_vida | 5 | 0.972 [0.94, 1] | 0.95 | 0.0214 [-0.0523, 0.0951] | 0 contra 0 | empata | dqn 0.863 (mejor); a2c 0.91 (mejor); ppo 0.879 (mejor) |
+| w4_anticipacion | 5 | 0.954 [0.942, 0.966] | 0.956 | -0.0015 [-0.0206, 0.0176] | 0 contra 0 | empata | — |
+| w4_balance | 5 | -2.94e-05 [-5.79e-05, -9.42e-07] | -2.17e-05 | -7.73e-06 [-3.45e-05, 1.9e-05] | 0 contra 0 | empata | — |
+| w4_vida | 5 | 3e+04 [3e+04, 3e+04] | 3e+04 | 0 [0, 0] | 0 contra 0 | empata | — |
+
+{
+ "juicio": "sin efecto",
+ "mundos": {
+  "breakout": "empata",
+  "carro": "empata",
+  "montana": "empata",
+  "pong": "empata",
+  "w4": "empata"
+ }
+}
+FIN

@@ -140,7 +140,7 @@ class CerebroTasas(AprendizTresFactores):
                  sentidos=None, eps_pred: float = 0.05, theta: float = 0.7, delta: float = 0.05,
                  tau_lento: float = 1000.0, periodo_critico: int = 4000, proyeccion: float = 0.0,
                  salida: str = "logodds", modos: float = 0.3, sueno: dict | None = None, rala: int = 0,
-                 rala_activas: int = 16, accion_reposo: int | None = 0):
+                 rala_activas: int = 16, accion_reposo: int | None = 0, compuerta_accion: dict | None = None):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -192,7 +192,7 @@ class CerebroTasas(AprendizTresFactores):
         # dormida, el acto de reposo del mundo (0: esperar en W4); None repite el último acto
         self.accion_reposo = accion_reposo
         self._a_prev = 0
-        # sueño seguro (README 6.24): la alarma queda pendiente hasta un rato seguro
+        # sueño seguro (README 6.25): la alarma queda pendiente hasta un rato seguro
         self.seguro = False
         self.bloque = 0
         self._alarma = False
@@ -212,7 +212,7 @@ class CerebroTasas(AprendizTresFactores):
                                                if x in su},
                                             **kw_hip)
                 self.hip = self.sn.hip
-                # sueño seguro (README 6.24): en ratos de a lo sumo `bloque` repasos, con la energía llena
+                # sueño seguro (README 6.25): en ratos de a lo sumo `bloque` repasos, con la energía llena
                 # y sin racha en juego
                 self.seguro = bool(su.get("seguro", False))
                 self.bloque = int(su.get("bloque", 20))
@@ -220,6 +220,13 @@ class CerebroTasas(AprendizTresFactores):
                 self.hip = Hipocampo(self.red.sizes[0], int(su.get("k", 12)), semilla, **kw_hip)
                 self.presion = PresionSueno(float(su["umbral"]), float(su["repasos_por_unidad"]))
             self.repasos_por_paso = int(su.get("repasos_por_paso", 10))
+        # compuerta de la acción (README 6.23): la plasticidad del actor y del crítico sujeta a la
+        # necesidad, como la de la corteza; None es el default (aprenden en cada paso)
+        self.ca = None
+        if compuerta_accion:
+            ca = dict(compuerta_accion)
+            self.ca = {"umbral": float(ca.get("umbral", 9.0)), "n0": float(ca.get("n0", 1000.0)),
+                       "a": 1.0 / float(ca.get("tau", tau_lento)), "v": 0.0, "n": 0.0, "G": 1.0}
         nf = n_entrada + int(sum(ocultas))
         self.nf = nf
         self.W_a = _Plastica(np.zeros((n_acciones, nf)))
@@ -244,6 +251,8 @@ class CerebroTasas(AprendizTresFactores):
                            suenos=0, repasos=0, pasos_dormido=0, spk_sueno=0.0, syn_sueno=0.0,
                            spk_sonda=0.0, sondas=0, alarmas=0,
                            spk_rala_percibir=0.0, spk_rala_aprender=0.0)
+        if self.ca is not None:
+            self.cuenta.update(ganancia_accion=0.0, sorpresas_accion=0, pasos_accion=0)
 
     # ------------------------------------------------------------------ compuerta
     def _hambre(self, E: float) -> float:
@@ -392,7 +401,7 @@ class CerebroTasas(AprendizTresFactores):
                     self.pendientes = self.sn.vig.max_repasos
 
     def _rato_seguro(self, simbolo: int, valido: bool, E: float | None) -> bool:
-        """Un rato seguro para dormir (README 6.24): la energía llena, ahora y la que trae el balance
+        """Un rato seguro para dormir (README 6.25): la energía llena, ahora y la que trae el balance
         propio (la necesidad de energía de g3 en 0, como las neuronas de orexina, que con hambre
         mantienen la vigilia), y sin racha en juego: la última anticipación sobre una entrada válida
         no acertó, o no hay entrada válida que seguir."""
@@ -544,6 +553,34 @@ class CerebroTasas(AprendizTresFactores):
             self._syn += n
             self.cuenta["syn_lectura"] += n
 
+    def ganancia_accion(self, delta: float) -> float:
+        """Compuerta de la acción (README 6.23): la ganancia G en [0, 1] de la plasticidad del actor y
+        del crítico, sujeta a la necesidad como la de la corteza (g3). Necesidad de información: el
+        error de TD es una sorpresa si delta^2 > umbral v, con v la media lenta de delta^2 (la
+        incertidumbre esperada; Yu y Dayan 2005); n cuenta los pasos desde la última sorpresa y la
+        incertidumbre relativa n0 / (n0 + n) decae como en el filtro de Kalman de un mundo estable
+        (el delta-rule bayesiano reducido de Nassar et al. 2010). Necesidad de energía: la de g3,
+        max(hambre(E), hambre(E + tau b)). G = max(las dos); abierta del todo en el período crítico.
+        Local: solo el error de TD, la energía y el balance propios; ningún aviso de tarea."""
+        ca = self.ca
+        d2 = delta * delta
+        sorpresa = d2 > ca["umbral"] * ca["v"]
+        ca["v"] += ca["a"] * (d2 - ca["v"])
+        ca["n"] = 0.0 if sorpresa else ca["n"] + 1.0
+        if 0 < self.cuenta["pasos"] <= self.periodo_critico:
+            G = 1.0
+        else:
+            G = ca["n0"] / (ca["n0"] + ca["n"])
+            E = self._E_prev
+            if E is not None:
+                G = max(G, self._hambre(E), self._hambre(E + self.tau * self.balance))
+        ca["G"] = G
+        c = self.cuenta
+        c["ganancia_accion"] += G
+        c["sorpresas_accion"] += int(sorpresa)
+        c["pasos_accion"] += 1
+        return G
+
     def aprender(self, delta: float, ganancia: float) -> None:
         if self.pendientes > 0:          # dormida: el actor y el crítico no aprenden
             return
@@ -551,6 +588,8 @@ class CerebroTasas(AprendizTresFactores):
         delta = float(np.clip(delta, -5.0, 5.0))
         if delta == 0.0:
             return
+        if self.ca is not None:
+            ganancia = ganancia * self.ganancia_accion(delta)
         k = ganancia * delta / (1.0 + float(self.phi @ self.phi))
         self._aplicar(self.w_c, g.eta_critico * k * self.w_c.eleg)
         self._aplicar(self.W_a, g.eta_actor * k * self.W_a.eleg)
