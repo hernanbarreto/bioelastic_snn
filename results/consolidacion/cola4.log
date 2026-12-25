@@ -99,3 +99,18 @@ ct2_t10000 pmnist_agem 110 0.7335 0.6288
  }
 }
 == 2026-12-25T23:00:07Z python3 experiments/exp_consolidacion.py calibrar toda
+ct2_t3000 pong 100 {'pong_sesion': 0.736, 'pong_vida': 0.946, 'pong_mundo': 12.0} E 0.4 cpu 83
+ct2_t3000 carro 100 {'carro': 357.57} E 0.7 cpu 28
+ct2_t3000 breakout 100 {'breakout': 3.13} E -210.8 cpu 126
+ct2_t10000 pong 100 {'pong_sesion': 0.704, 'pong_vida': 0.9, 'pong_mundo': 13.0} E 0.1 cpu 86
+ct2_t10000 carro 100 {'carro': 411.28} E 0.6 cpu 25
+ct2_t10000 breakout 100 {'breakout': 2.8} E -174.5 cpu 126
+ct4_t1000 pong 100 {'pong_sesion': 1.316, 'pong_vida': 0.685, 'pong_mundo': 4.0} E -8.0 cpu 75
+ct4_t1000 carro 100 {'carro': 254.37} E 0.7 cpu 22
+ct4_t1000 breakout 100 {'breakout': 1.94} E -582.0 cpu 122
+ct4_t3000 pong 100 {'pong_sesion': 0.736, 'pong_vida': 0.868, 'pong_mundo': 10.0} E -2.2 cpu 93
+ct4_t3000 carro 100 {'carro': 325.28} E 0.7 cpu 28
+ct4_t3000 breakout 100 {'breakout': 1.99} E -370.5 cpu 127
+ct2_t3000 pong 101 {'pong_sesion': 0.849, 'pong_vida': 0.786, 'pong_mundo': 12.0} E 0.4 cpu 91
+ct2_t3000 carro 101 {'carro': 324.89} E 0.7 cpu 35
+ct2_t3000 breakout 101 {'breakout': 1.01} E -870.7 cpu 129
