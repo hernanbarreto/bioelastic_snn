@@ -339,3 +339,11 @@ medicion bc1 pong 7017 {'pong_sesion': 0.933, 'pong_vida': 0.99, 'pong_mundo': 9
 medicion default breakout 7017 {'breakout': 1.23, 'llega': False, 'pasos_hasta': 200000.0, 'deuda': 1.0, 'spikes': 975.419, 'sinapsis': 425.466, 'E_final': -692.088, 'modo_bajo': 0.0, 'cpu_s': 69.83}
 medicion bc1 breakout 7017 {'breakout': 10.95, 'llega': True, 'pasos_hasta': 27772.0, 'deuda': 0.425, 'spikes': 672.616, 'sinapsis': 421.518, 'E_final': 0.646, 'modo_bajo': 0.626, 'cpu_s': 53.078}
 medicion default carro 7017 {'carro': 433.09, 'llega': True, 'pasos_hasta': 21290.0, 'deuda': 0.3, 'spikes': 809.37, 'sinapsis': 1138.411, 'E_final': 0.7, 'modo_bajo': 0.0, 'cpu_s': 13.971}
+medicion bc1 carro 7017 {'carro': 410.95, 'llega': True, 'pasos_hasta': 19680.0, 'deuda': 0.2, 'spikes': 730.485, 'sinapsis': 1039.679, 'E_final': 0.7, 'modo_bajo': 0.358, 'cpu_s': 13.079}
+medicion default pong 7018 {'pong_sesion': 0.863, 'pong_vida': 0.991, 'pong_mundo': 14.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 17500.0, 'deuda': 0.467, 'spikes': 750.614, 'sinapsis': 953.411, 'E_final': -0.108, 'cpu_s': 46.843}
+medicion bc1 pong 7018 {'pong_sesion': 1.714, 'pong_vida': 1.0, 'pong_mundo': 15.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 15000.0, 'deuda': 0.167, 'spikes': 583.832, 'sinapsis': 890.32, 'E_final': -0.782, 'cpu_s': 46.729}
+medicion default breakout 7018 {'breakout': 8.36, 'llega': True, 'pasos_hasta': 30326.0, 'deuda': 0.45, 'spikes': 776.257, 'sinapsis': 496.833, 'E_final': 0.699, 'modo_bajo': 0.0, 'cpu_s': 50.51}
+medicion bc1 breakout 7018 {'breakout': 3.14, 'llega': True, 'pasos_hasta': 75328.0, 'deuda': 1.0, 'spikes': 783.869, 'sinapsis': 469.78, 'E_final': -72.082, 'modo_bajo': 0.995, 'cpu_s': 66.677}
+medicion default carro 7018 {'carro': 392.72, 'llega': True, 'pasos_hasta': 14628.0, 'deuda': 0.6, 'spikes': 973.799, 'sinapsis': 1604.174, 'E_final': 0.669, 'modo_bajo': 0.0, 'cpu_s': 17.239}
+medicion bc1 carro 7018 {'carro': 435.59, 'llega': True, 'pasos_hasta': 20142.0, 'deuda': 0.2, 'spikes': 691.815, 'sinapsis': 1061.689, 'E_final': 0.7, 'modo_bajo': 0.308, 'cpu_s': 11.303}
+medicion default pong 7019 {'pong_sesion': 0.788, 'pong_vida': 1.0, 'pong_mundo': 14.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 17500.0, 'deuda': 0.417, 'spikes': 556.488, 'sinapsis': 933.159, 'E_final': -0.945, 'cpu_s': 44.052}
