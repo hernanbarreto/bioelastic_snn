@@ -72,5 +72,5 @@ if __name__ == "__main__":
         print(f"\n{c}: cumplen {sum(r['cumple'] for r in R)} de {len(R)}; final {np.mean([r['final'] for r in R]):.1f}; éxitos "
               f"{[r['exitos'] for r in R]}; hasta el criterio {[r['exitos_hasta_criterio'] for r in R]}")
         print("  llegan por ventana ", q("llegan"), "\n  actor de la vida solo", q("actor_solo"))
-        print("  sesgo", W[0].round(2).tolist(), "\n  N (energía)", W[1].round(2).tolist(), "\n  V desconocido", W[2].round(3).tolist(),
+        print("  sesgo", W[0].round(2).tolist(), "\n  necesidad", W[1].round(2).tolist(), "\n  V desconocido", W[2].round(3).tolist(),
               "\n  silencio", W[3].round(2).tolist())
