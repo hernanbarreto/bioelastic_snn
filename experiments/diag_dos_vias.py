@@ -7,9 +7,10 @@ para toda la red:
     w <- w + s (u - w) / tau_firme              la lenta retiene a la rápida
     u <- u + (w - u) / tau_u(s)                 la lenta sigue a la rápida: 30 000 pasos con s = 1, 1 000 con s = 0
 
-s sale del rendimiento propio, el balance de energía por paso b: con b_f y b_l sus medias rápida y lenta y sigma el
-desvío esperable de b_f - b_l si nada cambió, s = 1 - clip((b_l - b_f) / (k sigma) - 1, 0, 1). Con la utilidad estable
-el vínculo es firme; cuando la rápida cae entre k y 2 k desvíos debajo de la lenta, se suelta.
+s sale de la necesidad: ¿la red se sostiene con lo que gana? b es la media rápida del balance de energía por paso y G
+la media lenta de su propio gasto. s = clip(1 + b / (c G), 0, 1): firme si gana lo que gasta o si la reserva está
+llena, suelto si pierde más que una fracción c de su gasto. La primera señal que se probó, la caída del balance contra
+su propia media lenta, no separaba los casos (`Caida`, solo desarrollo).
 
     python experiments/diag_dos_vias.py senal 100-103      desarrollo: ¿la señal ve las subidas de nivel?
     python experiments/diag_dos_vias.py correr             el diagnóstico, semillas del JSON
@@ -37,8 +38,27 @@ SALIDA = RAIZ / "results" / "dos_vias" / "diagnostico"
 T0, CADA = 100_000, 32
 
 
-class Utilidad:
-    """El vínculo s que pide el balance de energía por paso."""
+class Sustento:
+    """El vínculo s: firme cuando la red se sostiene con lo que gana."""
+
+    def __init__(self, tau_b: float = 1000.0, tau_g: float = 20000.0, c: float = 0.25, lleno: float = 0.66):
+        self.ab, self.ag, self.c, self.lleno = 1.0 / tau_b, 1.0 / tau_g, float(c), float(lleno)
+        self.b = self.g = 0.0
+        self.E = None
+
+    def paso(self, E: float) -> float:
+        d = 0.0 if self.E is None else float(E) - self.E
+        self.E = float(E)
+        self.b += self.ab * (d - self.b)
+        gasto = -d if -0.02 < d < 0.0 else 0.0               # el gasto propio, sin los castigos del mundo
+        self.g += self.ag * (gasto - self.g)
+        if E > self.lleno:
+            return 1.0
+        return float(np.clip(1.0 + self.b / (self.c * self.g + 1e-9), 0.0, 1.0))
+
+
+class Caida:
+    """Descartada en el desarrollo: s según la caída del balance contra su media lenta."""
 
     def __init__(self, tau_f: float = 2000.0, tau_l: float = 20000.0, k: float = 1.0, bloque: int = 250):
         self.af, self.al, self.k, self.bloque = bloque / tau_f, bloque / tau_l, float(k), int(bloque)
@@ -112,7 +132,7 @@ def una(s: int, c: dict) -> dict:
     ag, m = DC.crear("pong", s)
     red = ag.red
     prom = [np.zeros_like(red.W_a.w), np.zeros_like(red.w_c.w)]
-    ut = Utilidad(**c["utilidad"])
+    ut = Sustento(**c["sustento"])
 
     def gancho(t, ag):
         a = max(1.0 / 30_000, 1.0 / (t + 1))
@@ -179,9 +199,18 @@ def resumen() -> dict:
         for b in ("suelto", "firme", "azar"):
             o[f"necesidad - {b}"] = DC._ic(x(f"{cond}/necesidad", q) - x(f"{cond}/{b}", q))
         o["firme - suelto"] = DC._ic(x(f"{cond}/firme", q) - x(f"{cond}/suelto", q))
-    f = out["fijo"]
+    f, ev, sa = out["fijo"], out["evoluciona"], out["salto"]
     gan = f["suelto"]["media"] - f["firme"]["media"]
     out["fraccion_de_la_mejora"] = (f["suelto"]["media"] - f["necesidad"]["media"]) / gan if gan > 0 else None
+    fr = out["fraccion_de_la_mejora"]
+    az = [(-1 if cond == "evoluciona" else 1, out[cond]["necesidad - azar"]) for cond in c["condiciones"]]
+    out["compuerta"] = {
+        "1_conserva": bool(f["necesidad - suelto"][2] < 0 and fr is not None and fr >= 0.5),
+        "2_no_pierde_niveles": bool(ev["necesidad - suelto"][0] >= -0.5 and ev["necesidad - suelto"][1] > -1.0),
+        "3_mundo_recien_cambiado": bool(not sa["necesidad - suelto"][1] > 0),
+        "4_le_gana_al_azar": bool(any((q[2] if g > 0 else -q[1]) < 0 for g, q in az) and
+                                  not any((-q[1] if g > 0 else q[2]) < 0 for g, q in az))}
+    out["pasa"] = all(out["compuerta"].values())
     (SALIDA / "resumen.json").write_text(json.dumps(out, indent=1))
     print(json.dumps(out, indent=1))
     return out
