@@ -399,6 +399,7 @@ class CerebroTasas(AprendizTresFactores):
         self._repasos_alarma = 0
         if sueno:
             from ..dendritas.repaso import Hipocampo, PresionSueno, SuenoPorNecesidad
+            from ..dendritas.tope import bytes_corteza
             su = dict(sueno)
             # el hipocampo guarda y genera la entrada de la red: el código ralo si hay capa rala
             kw_hip = {x: su[x] for x in ("n_max", "n_min", "theta_ctx") if x in su}
@@ -408,9 +409,9 @@ class CerebroTasas(AprendizTresFactores):
                                             **{x: su[x] for x in ("n_sonda", "theta_on", "theta_off",
                                                                   "muestras", "max_ausentes", "n_ausente",
                                                                   "max_repasos", "chequeo", "margen_fiel",
-                                                                  "memoria", "por_asamblea", "n_dg", "k_dg")
+                                                                  "memoria", "por_asamblea", "n_dg", "k_dg", "acotado")
                                                if x in su},
-                                            **kw_hip)
+                                            bytes_corteza=bytes_corteza(self.red), **kw_hip)
                 self.hip = self.sn.hip
                 # sueño seguro (README 6.26): en ratos de a lo sumo `bloque` repasos, con la energía llena
                 # y sin racha en juego
