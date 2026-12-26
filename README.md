@@ -342,7 +342,10 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    silencio de la vida, el crítico que lee solo la entrada y, si su piloto promete, la retroalimentación que aprende, y se compara contra el default
    que duerme. Está armada en la rama `agent/bateria`. La cola completa está en [8.6](#86-revisión-de-lo-descartado).
    Del sueño queda por resolver un tope para la memoria, que hoy crece con los contextos, y el costo de sondearse donde no hay olvido
-   ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)).
+   ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)). La pieza está escrita, apagada y con tests
+   (`bioelastic/dendritas/tope.py`), y su prueba preinscrita (`experiments/tope_criterios.json`), sin medir: el hipocampo no ocupa más
+   que los pesos de la corteza, suelta primero lo que la corteza demostró sostener sola, reconoce los contextos que vuelven y revisa el
+   olvido con el propio repaso.
 17. **Un mundo con varias redes y recursos compartidos** (después de la vida de desafíos). Dos entornos con la
    misma red y sin avisarle en cuál está: uno tranquilo, sola y con recursos que alcanzan, y otro con competidoras
    que agotan lo conocido. Predicción: en el tranquilo descansa, y en el otro explora. La refutaría que explore igual en

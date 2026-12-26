@@ -585,16 +585,27 @@ class SuenoPorNecesidad:
     def __init__(self, n_entrada: int, semilla: int, k: int = 12, theta_on: float = 0.1,
                  theta_off: float | None = None, n_sonda: int = 100, muestras: int = 8, max_ausentes: int = 16,
                  n_ausente: int = 100, max_repasos: int = 2000, chequeo: int = 50, margen_fiel: float = 0.15,
-                 memoria: str = "generativa", por_asamblea: int = 50, n_dg: int = 512, k_dg: int = 16, **kw):
-        if memoria == "episodica":
+                 memoria: str = "generativa", por_asamblea: int = 50, n_dg: int = 512, k_dg: int = 16,
+                 acotado: dict | None = None, bytes_corteza: int = 0, **kw):
+        Vigilancia, kv = VigilanciaOlvido, {}
+        if acotado is not None:
+            # hipocampo con tope (candidata; tope.py)
+            from .tope import ACOTADO, HipocampoConTope, VigilanciaAcotada
+            if memoria != "episodica" or set(acotado) - set(ACOTADO):
+                raise ValueError(f"acotado: con la memoria episodica y solo {sorted(ACOTADO)}")
+            ac = {**ACOTADO, **acotado}
+            Vigilancia, kv = VigilanciaAcotada, {k: ac.pop(k) for k in ("revisar", "reloj")}
+            self.hip = HipocampoConTope(n_entrada, semilla, bytes_corteza, piso=muestras, por_asamblea=por_asamblea,
+                                        n_dg=n_dg, k_dg=k_dg, n_ausente=n_ausente, **ac, **kw)
+        elif memoria == "episodica":
             self.hip = HipocampoEpisodico(n_entrada, semilla, por_asamblea=por_asamblea, n_dg=n_dg, k_dg=k_dg,
                                           **kw)
         elif memoria == "generativa":
             self.hip = Hipocampo(n_entrada, k, semilla, **kw)
         else:
             raise ValueError(memoria)
-        self.vig = VigilanciaOlvido(theta_on, theta_off, n_sonda, muestras, max_ausentes, n_ausente,
-                                    max_repasos, chequeo, margen_fiel=margen_fiel, semilla=semilla)
+        self.vig = Vigilancia(theta_on, theta_off, n_sonda, muestras, max_ausentes, n_ausente,
+                              max_repasos, chequeo, margen_fiel=margen_fiel, semilla=semilla, **kv)
         self.vigilia_muestras = 0
         self.suenos = 0
         self.repasos = 0
