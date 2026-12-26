@@ -25,3 +25,5 @@ piloto default breakout 100 {'breakout': 2.88, 'llega': True, 'pasos_hasta': 123
 piloto default carro 100 {'carro': 432.83, 'llega': True, 'pasos_hasta': 17678.0, 'deuda': 0.2, 'spikes': 629.779, 'sinapsis': 1040.114, 'E_final': 0.7, 'modo_bajo': 0.0, 'cpu_s': 12.755}
 piloto bc0.5 pong 100 {'pong_sesion': 1.268, 'pong_vida': 1.0, 'pong_mundo': 14.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 22500.0, 'deuda': 0.383, 'spikes': 567.534, 'sinapsis': 931.447, 'E_final': -0.13, 'cpu_s': 45.158}
 piloto bc0.5 breakout 100 {'breakout': 10.85, 'llega': True, 'pasos_hasta': 35574.0, 'deuda': 0.625, 'spikes': 766.368, 'sinapsis': 558.275, 'E_final': 0.698, 'modo_bajo': 0.729, 'cpu_s': 60.041}
+piloto bc0.5 carro 100 {'carro': 410.42, 'llega': True, 'pasos_hasta': 15795.0, 'deuda': 0.2, 'spikes': 584.964, 'sinapsis': 1044.39, 'E_final': 0.7, 'modo_bajo': 0.327, 'cpu_s': 14.779}
+piloto bc1 pong 100 {'pong_sesion': 1.375, 'pong_vida': 0.966, 'pong_mundo': 15.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 15000.0, 'deuda': 0.317, 'spikes': 509.414, 'sinapsis': 897.927, 'E_final': 0.694, 'cpu_s': 44.861}
