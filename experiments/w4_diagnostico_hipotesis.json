@@ -1,0 +1,27 @@
+{
+ "fecha": "2026-12-26",
+ "estado": "escrito y pusheado antes de ver las 136 vidas de W4 de la medición del silencio de la vida. Lo único conocido al escribir: el parcial de 18 pares que pasó la línea que coordina (vida -2 668 [-6 351, 1 014], mueren antes 5 contra 2). No cambia la medición ni su decisión (silencio_medicion.json)",
+ "pregunta": "¿Qué hace en W4 la pieza que explora en silencio, y qué puede decir W4 de una pieza que explora?",
+ "cuentas_del_mundo_antes_de_correr": {
+  "ingreso_maximo": "2 fuentes que pagan x 0.025 unidades por paso x 0.08 = 0.0040 por paso, acertando siempre",
+  "gasto_del_default": "0.0023 por paso (vida piloto 210): basal 0.0010, 750 spikes, sinapsis, cambios y apuestas",
+  "actos": "7: esperar; atender cada una de las 3 fuentes (0.0008 si cambia); apostar (0.0008); guardar (0.0010) y reorganizar (0.0060), que con capacidad de memoria 0 no sirven para nada",
+  "que_se_ve": "todo lo que paga está a la vista en la entrada (formato y ofertas de cada fuente) y el reflejo innato lleva ahí con hambre. No hay recurso escondido. Lo único que se puede averiguar es la regla de la fuente que no se atiende"
+ },
+ "hipotesis": {
+  "H1_cuando": "el silencio aparece en el ayuno con reserva. Saciada, la red no apuesta, la energía baja siempre igual, y eso da N = 1 y S cerca de 1 aunque no le falte nada. Predice: después del destete, dos tercios o más de la necesidad N S caen en pasos sin hambre (E >= E_eq). La refuta: menos de la mitad",
+  "H2_que_cambia": "el sesgo cambia pocos actos (menos del 5 % de los pasos) y los manda sobre todo a actos inútiles que cuestan: guardar, reorganizar, cambiar de fuente",
+  "H3_por_que_moriria": "de las cuatro cuentas del libro, la que explica las muertes de más es una de estas; se separan por la diferencia pareada por paso y, en las vidas que mueren, por los últimos 2 000 pasos: (a) gasto en actos inútiles; (b) penalidad por apuestas erradas o hechas sin saber; (c) ingreso menor, por no estar en la fuente que paga; (d) dolor, por quedarse donde hay alarma. Apuesta previa: (a), por reorganizar",
+  "H0_azar": "no hay efecto: con las 136 el IC de la vida incluye el 0 y las muertes no se separan",
+  "H4_el_mundo_permite_vivir": "con la regla conocida y el costo de la red, el balance en régimen es positivo con margen: cerca de +0.0015 por paso. Pero las reglas vencen: cada estación nueva (0.2 por cambio, una cada unos 5 000 pasos) borra lo sabido, y quien deja de aprender termina muriendo. Predice: la tabla congelada a los 15 000 pasos vive hasta el horizonte si no llegan estaciones nuevas y no si llegan",
+  "H5_nada_que_descubrir": "explorar en W4 solo puede costar. Predice: en un control que no es la pieza, la tabla que aprende en línea, desviar actos cuando está saciada no sube la vida ni el acierto con ninguna dosis, ni al azar ni de forma informada (ir a mirar la otra fuente que paga). La refuta: que la desviación informada suba el acierto o la vida con IC sobre 0",
+  "H6_suficiencia": "la suficiencia de agent/desafios (e09b816e) está cerrada en dos tercios o más de la necesidad de explorar, así que la apagaría. Puede fallar: con 0.95 de acierto, la tasa de fallos por oportunidad cae cerca de 0.02, entre sus dos barreras"
+ },
+ "como_se_lee": {
+  "vidas_guardadas": "las 136 de la medición, cuando estén completas: libro de energía desde el destete, por paso, pareado; en las que mueren y en las que no. experiments/diag_w4.py guardadas",
+  "piloto": "semillas 230 a 239, vm y sil_1000, con un registro por paso que no cambia la vida; el acto que la red habría elegido sin sesgo sale del mismo número al azar. Y sil_1000 con el sesgo apagado cuando la suficiencia está cerrada, las mismas semillas. nice 19",
+  "controles_del_mundo": "sin red, con el costo por paso del default (753 spikes y 1 075 sinapsis): cosechador que conoce la regla, tabla que aprende en línea, tabla congelada, con y sin estaciones nuevas, y la tabla en línea con dosis 0.05, 0.2 y 0.5 de actos desviados cuando está saciada. Semillas 200 a 229",
+  "techo": "lo más que una pieza puede ganar en vida es el horizonte menos la vida del default; lo más que puede perder, casi todo"
+ },
+ "que_se_concluye": "W4 no se declara inválido porque la pieza pierda. Se declara qué puede medir de una pieza que explora según los controles: si H5 se sostiene, su daño y no su valor. Si la pieza daña en W4, el daño es real aunque el mundo no pueda ver la ganancia"
+}
