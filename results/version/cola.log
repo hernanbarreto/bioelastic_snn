@@ -102,3 +102,8 @@ pong sueno 8049 74s pong_sesion=0.898 pong_vida=0.922 pong_mundo=15 pong_rapidez
 pong default 8050 45s pong_sesion=1.07 pong_vida=0.97 pong_mundo=14 pong_rapidez=-1.5e+04 pong_spikes=-871 dormida 0
 pong sueno 8050 69s pong_sesion=1.38 pong_vida=0.946 pong_mundo=15 pong_rapidez=-1.5e+04 pong_spikes=-888 dormida 152
 pong default 8051 56s pong_sesion=0.792 pong_vida=1 pong_mundo=16 pong_rapidez=-1.75e+04 pong_spikes=-769 dormida 0
+pong sueno 8051 72s pong_sesion=1.6 pong_vida=0.971 pong_mundo=14 pong_rapidez=-1.5e+04 pong_spikes=-676 dormida 312
+pong default 8052 47s pong_sesion=0.714 pong_vida=0.991 pong_mundo=14 pong_rapidez=-1.5e+04 pong_spikes=-754 dormida 0
+pong sueno 8052 67s pong_sesion=0.958 pong_vida=0.504 pong_mundo=16 pong_rapidez=-1.5e+05 pong_spikes=-779 dormida 60
+pong default 8053 49s pong_sesion=0.816 pong_vida=0.982 pong_mundo=12 pong_rapidez=-1.75e+04 pong_spikes=-782 dormida 0
+pong sueno 8053 92s pong_sesion=0.894 pong_vida=0.983 pong_mundo=14 pong_rapidez=-2.5e+04 pong_spikes=-777 dormida 278
