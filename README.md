@@ -117,7 +117,8 @@ ninguna del default con las mismas semillas. No pasa al default, porque empeora 
 
 El progreso al aprender, como premio, no da señal en estos mundos. Un segundo crítico sin premio, que lleva cuánto queda por
 conocer, resuelve MountainCar en 10 de 10 vidas piloto, y tampoco entra: con el mismo peso empeora Pong
-([6.29](#629-curiosidad-por-progreso-al-aprender-y-el-valor-de-lo-desconocido)).
+([6.29](#629-curiosidad-por-progreso-al-aprender-y-el-valor-de-lo-desconocido)). El daño es lo que la señal escribe en el
+actor; llevada solo a la elección del acto, daña menos el final y atrasa el aprendizaje ([6.33](#633-explorar-en-la-elección-y-no-en-el-aprendizaje)).
 
 La primera generación, `Cortex` con el `Thinker`, queda como vara de comparación
 ([4.5](#45-línea-de-base-cortex-y-thinker)).
@@ -164,6 +165,7 @@ Fragmentos cortos en GIF; cada uno enlaza al video completo. Las galerías compl
 | Predicción larga: grupos prospectivos | Prueba formal: no gana en ningún mundo | Candidato | 6.28 |
 | Curiosidad por progreso al aprender | Diagnóstico: sin señal, no se construyó | Descartado en estos mundos | 6.29 |
 | Valor de lo desconocido: un segundo crítico sin premio | Calibración: resuelve MountainCar y no pasa la compuerta, empeora Pong; no se midió | Candidato | 6.29 |
+| Explorar en la elección: preferencias aparte que solo sesgan el acto | Calibración: 7 de 10 vidas cumplen en MountainCar y no pasa la compuerta, 150 vidas: atrasa Pong; no se midió | Candidato | 6.33 |
 | Herencia entre generaciones | Diseño | Posterior | Lo que sigue |
 
 ### Estado del plan
@@ -209,9 +211,11 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    del default. No entró, porque empeora Pong, CartPole y W4 ([6.28](#628-curiosidad-y-memoria-temporal-la-novedad-como-premio-y-la-predicción-larga)).
    Premiar el progreso al aprender no sirve en estos mundos: no hay progreso que medir en lo nuevo. Un segundo crítico sin
    premio, que lleva cuánto queda por conocer, resuelve MountainCar en 10 de 10 vidas piloto y empeora Pong, así que no se
-   midió ([6.29](#629-curiosidad-por-progreso-al-aprender-y-el-valor-de-lo-desconocido)). En las dos formas el daño viene del tamaño de una
-   enseñanza ajena a la vida en el mismo actor. Forma siguiente, sin medir: explorar en la elección del acto y no en el
-   aprendizaje, con el valor de lo desconocido por acto y el actor que aprende solo de la vida.
+   midió ([6.29](#629-curiosidad-por-progreso-al-aprender-y-el-valor-de-lo-desconocido)). El daño es lo que esas
+   señales escriben en el actor. Llevada a unas preferencias aparte, que solo sesgan la elección, la exploración daña menos el
+   final de Pong y lo atrasa 11 900 pasos: tampoco pasó la compuerta ([6.33](#633-explorar-en-la-elección-y-no-en-el-aprendizaje)).
+   Sigue, sin medir y en este orden: recuperar lo que se perdió con la velocidad por modo y la tasa 0.3, porque la red anterior llegaba
+   a la cima en 14 de 40 vidas contra 2 del default; y después, explorar solo cuando la vida no enseña nada, leído en el error de TD.
 3. **Herencia entre generaciones.** Que una red que muere deje lo aprendido a la siguiente, para
    que la evolución no empiece cada vida desde cero en un mundo que ya evolucionó. Cuatro formas,
    comparadas en el Pong que evoluciona con la misma regla del entrenador: desde cero; clon exacto
@@ -514,6 +518,26 @@ sustituto de tasas no se trasladó a spikes ([6.1.5](#615-etapa-3-crédito-entre
    vive menos porque aprende conjunciones falsas: la anticipación baja 0.065. La capa rala
    ([6.20](#620-capa-rala-fija-en-el-cerebro-prueba-formal)) muere por energía en W4, pero aprende
    entre 11 y 15 puntos peor en los bancos.
+
+9. **Los umbrales ordenan el trabajo, no descartan piezas** (metadato: 2026-12-26). Corrige cómo se
+   aplicó la regla 8 y reemplaza su exigencia de mejorar dos mundos o más, y la de no empeorar ninguna
+   medida.
+   - **Por qué.** Varias piezas quedaron fuera por un corte y no por un daño demostrado. Con 10 vidas y un
+     mínimo de 5, una pieza que cumple la mitad de las veces se rechaza el 38 % de las veces. Con 20 vidas y el corte de
+     medio desvío en seis medidas, una pieza inocua se rechaza cerca del 30 % (cálculo con medidas
+     independientes). El caso que lo mostró: el silencio de la vida cumplió 4 de 10 en MountainCar, con un mínimo de
+     5, y en 139 vidas piloto pareadas de Pong no muestra daño.
+   - **Las piloto eligen el ajuste y nada más.** No rechazan una pieza, salvo por un daño grande y claro.
+   - **Tres resultados, no dos.** Entra; daña; o faltan vidas. Con duda se corren más vidas, con el
+     máximo y la corrección por mirar varias veces fijados antes. La duda no descarta.
+   - **Qué es dañar.** Una pérdida demostrada, con el IC entero del lado malo, y que importa: 10 % o más del
+     valor del default, el margen que ya usa W4, el mismo en todos los mundos. Una pérdida menor se informa y no veta.
+   - **Qué es ganar.** Una ganancia demostrada en un mundo alcanza, si no daña los otros. Los bancos
+     externos cuentan como un mundo, y ganar ahí vale.
+   - **Las piezas que ayudan se prueban juntas.** Se arma una versión con todas ellas y se compara entera con el default
+     vigente, con semillas nuevas. Si gana, es el default nuevo.
+   - **Lo que no cambia.** El criterio se escribe antes de medir, se mide con semillas nuevas, y los datos que
+     sugirieron una pieza no la confirman.
 
 **Reorientación: necesidad, plasticidad y supervivencia** (metadato: 2026-12-19). La etapa 3
 enseñó cada capa con la etiqueta de la respuesta correcta transportada por reglas locales, el
@@ -1374,6 +1398,9 @@ por qué regla. Las filas van de la más reciente a la más antigua. La fecha es
 | 2026-12-26 | Dos vías con el vínculo sujeto a la necesidad: no se lleva al cerebro ni se mide. La función sigue abierta, con otra forma propuesta | Cumple 1 de 4 condiciones: pierde 0.85 niveles cuando el mundo evoluciona, suma 46 errores tras un salto y empata con el vínculo al azar ([6.31](#631-actor-de-dos-vías-con-el-vínculo-sujeto-a-la-necesidad-diagnóstico-previo)) | Compuerta preinscrita; sin reajustar la señal con las semillas que la juzgaron |
 | 2026-12-26 | Modo de bajo consumo: no pasa al default y queda como candidata con tests (`CerebroTasas(bajo_consumo=...)`). Sin confirmación y sin W4. Las 20 semillas no se amplían | Ningún juego empeora y el gasto baja 18 a 33 %; el nivel en Pong puede haber bajado hasta 1.35, más que el margen de 0.995; empata con el default de 25 unidades, que gasta casi lo mismo ([6.30](#630-modo-de-bajo-consumo-la-deuda-baja-la-actividad-de-las-ocultas)) | Decisión preinscrita: ningún mundo no concluyente y ganarle a los dos controles; control de capacidad (Lo que sigue 14) |
 | 2026-12-26 | Bajar la deuda deja de ser una vía para que la red rinda más. Una pieza que solo ahorra se juzga por energía, con el rendimiento no inferior | Sin pagar spikes ni sinapsis, el default no juega mejor en ningún mundo y pierde 3.4 niveles en Pong y 16 pasos en CartPole ([6.30](#630-modo-de-bajo-consumo-la-deuda-baja-la-actividad-de-las-ocultas)) | Principio de prioridad ([2.5](#25-plan-de-investigación-por-etapas)) |
+| 2026-12-26 | Explorar en la elección: no se mide y queda como candidata con tests (`CerebroTasas(explorar=w)`) | Ningún w pasa la compuerta: con 100, la tasa final de Pong cae −0.036, IC [−0.059, −0.013], y el criterio llega 11 883 pasos después ([6.33](#633-explorar-en-la-elección-y-no-en-el-aprendizaje)) | Compuerta de no daño con 150 vidas y conteo de vidas trabadas, preinscrita |
+| 2026-12-26 | Explorar en la elección: la elegibilidad del actor usa la probabilidad con que se eligió el acto, con el sesgo | Con la propia, la exploración se escribe en el actor: 10 de 60 vidas trabadas contra 2 ([6.33](#633-explorar-en-la-elección-y-no-en-el-aprendizaje)) | Argumento y diagnóstico barato, antes de construir |
+| 2026-12-26 | Compuertas de no daño en Pong: 150 vidas y las trabadas como medida propia | Las vidas son bimodales y el default traba el 3.6 %: con 20, dos vidas deciden ([6.33](#633-explorar-en-la-elección-y-no-en-el-aprendizaje)) | Potencia de 0.84 para un 12 % |
 | 2026-12-26 | Curiosidad por progreso: no se construye. Se pasa al valor de lo desconocido, otro mecanismo | La red congelada, que no aprende, da la misma señal que la viva; y en la entrada completa lo que parecía progreso es un conteo de visitas ([6.29](#629-curiosidad-por-progreso-al-aprender-y-el-valor-de-lo-desconocido)) | Diagnóstico barato antes de construir |
 | 2026-12-26 | Valor de lo desconocido: no se mide y queda como candidata con tests (`CerebroTasas(desconocido=w)`) | Ningún w pasa la compuerta. Con 10 falla solo la tasa final de Pong (−0.070, IC [−0.143, 0.002]); con 30 y 100, más medidas ([6.29](#629-curiosidad-por-progreso-al-aprender-y-el-valor-de-lo-desconocido)) | Compuerta de no daño en Pong, CartPole y W4, preinscrita antes de calibrar |
 | 2026-12-25 | Curiosidad y predicción larga: no pasan al default y quedan como candidatas con tests (`CerebroTasas(curiosidad=9.0)`, `CerebroTasas(prospectiva=(0.8, 0.95))`). Las dos funciones siguen abiertas, con otra forma propuesta para cada una | La curiosidad corrige la exploración en MountainCar (12 de 20 vidas cumplen el criterio, contra 0) y empeora Pong, CartPole y W4; la predicción larga no gana en ningún mundo y gasta más ([6.28](#628-curiosidad-y-memoria-temporal-la-novedad-como-premio-y-la-predicción-larga)) | Mejorar dos o más mundos, no empeorar ninguno y regla 8 (preinscripción, enmienda 4) |
@@ -6958,9 +6985,9 @@ no se corrió. Queda como candidata fuera del default, con tests.
 - **Llega cuando se forma la política.** Entre los pasos 4 000 y 10 000, lo que recibe el actor de la pieza mide 0.16 por
   paso, casi lo mismo que el error de TD, 0.18. Es una segunda enseñanza del tamaño de la primera, sin relación con
   golpear la pelota.
-- **No es solo lo que queda escrito:** restarlo del actor en el paso 10 000 no rescata las vidas (−0.028 contra no
-  restarlo, IC [−0.178, 0.121]). Es coherente con que se pierde lo que el actor no aprendió en ese tramo, o con un mundo que
-  ya cambió por su conducta; este diagnóstico no los separa.
+- **Restar del actor lo escrito, en el paso 10 000, no rescata a estas 20 vidas** (−0.028 contra no restarlo, IC
+  [−0.178, 0.121]). El intervalo es ancho y la lectura cambió: con 60 vidas y un control directo, lo escrito sí es la causa
+  ([6.33](#633-explorar-en-la-elección-y-no-en-el-aprendizaje)).
 - **La necesidad no distingue los dos casos.** N mira si la energía baja, y en Pong baja mientras la red todavía aprende.
   En MountainCar el error de TD es 0.02 y no hay nada que interferir; en Pong es diez veces mayor.
 
@@ -7224,6 +7251,163 @@ dificultad fija y en 3 579 cuando el mundo cambia.
 **Limitaciones.** 10 semillas y un mundo. En los turnos la rápida aprende también de lo que hace la lenta. Tramos de 500 pasos: con
 tramos más largos la diferencia podría crecer, y decidir tardaría más.
 
+### 6.33 Explorar en la elección y no en el aprendizaje
+
+El valor de lo desconocido ([6.29](#629-curiosidad-por-progreso-al-aprender-y-el-valor-de-lo-desconocido)) resolvía
+MountainCar y dañaba Pong. Quedaba una duda: si el daño es lo que la señal escribe en el actor o el mundo distinto
+que produce una conducta distinta. **Es lo escrito.** La pieza de esta sección lleva la señal a unas preferencias aparte, que
+solo sesgan qué acto se elige. **El daño en la tasa final de Pong es menor y no desaparece, y queda otro: explorar
+donde no hace falta atrasa a la red casi 12 000 pasos. No pasó la compuerta, no se midió y no entra al default.** Criterios
+en `experiments/explorar_criterios.json`, preinscritos antes de calibrar (1cb9e1cb), con una enmienda; mecanismo en
+`CerebroTasas(explorar=w)`; banco en `experiments/exp_progreso.py` (`PIEZA=exp`); diagnósticos en
+`experiments/diag_yugo_pong.py`, `diag_senal_por_acto.py`, `diag_tamano_explorar.py` y `diag_silencio_vida.py`; tests en
+`tests/test_progreso.py`. Metadato: 2026-12-26. **Todo sale de semillas piloto (230 a 449, y 210 a 229 donde se dice).**
+
+**Lo que se leyó antes de diseñar** (regla 7 de [2.5](#25-plan-de-investigación-por-etapas): lo que funcionó y
+dónde chocaron otros).
+
+- **El bono en la regla de decisión.** Las personas suman un bono a la opción más informativa cuando les quedan
+  decisiones por delante, y además deciden con más ruido
+  ([Wilson et al. 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC5635655)). El bono de incertidumbre, como en UCB, corre el
+  punto de indiferencia; el muestreo de Thompson cambia la pendiente. Una mezcla de los dos es la que mejor ajusta
+  ([Gershman 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC5801139)). **Límite:** son bandidos de dos opciones, sin crédito
+  diferido.
+- **Separar la conducta de la política que aprende.** Con una política de tarea que solo ve el premio y otra de
+  exploración, multiplicadas al actuar, se explora sin dañar con premio denso, donde el bono dentro del premio sí daña
+  ([Whitney et al. 2021](https://arxiv.org/abs/2101.09458)). **Dónde chocan:** en que las dos políticas divergen
+  ([Schäfer et al. 2022](https://arxiv.org/abs/2107.08966)). El actor-crítico fuera de política corrige con un peso de
+  importancia, y su garantía con aproximación de funciones fue retirada en la fe de erratas
+  ([Degris, White y Sutton 2012](https://arxiv.org/abs/1205.4839)). Whitney et al. repiten la experiencia de una memoria, que
+  esta red no tiene.
+- **Aprender de lo que vivió otro.** Una red profunda que aprende de los mismos datos que otra, sin actuar, suele fallar
+  donde la otra acierta. En los juegos fáciles, Pong entre ellos, casi se igualan
+  ([Ostrovski, Castro y Dabney 2021](https://arxiv.org/abs/2110.14020)). Es el diseño del diagnóstico que sigue.
+
+**Diagnóstico 1: el daño es lo escrito** (Pong, semillas 230 a 289, 60 vidas, w 30). Factorial en yugo: en los primeros
+10 000 pasos una red actúa y un segundo actor, nacido igual, aprende de esos mismos pasos, con el mismo crítico y la misma
+corteza. En el paso 10 000 toma el mando, la señal se apaga y la vida sigue 40 000 pasos. Trabada es la vida que termina con una tasa
+menor que 0.8.
+
+| El actor que hereda | Tasa final | Contra el default | Vidas trabadas | McNemar |
+|---|---|---|---|---|
+| Vivió como el default, aprendió de la vida (el default) | 0.972 | | 0 de 60 | |
+| Vivió con la pieza, aprendió de la vida | 0.956 | −0.016 [−0.042, 0.010] | 2 | 2 a 0 |
+| Vivió como el default, aprendió de la vida y de la señal | 0.746 | −0.227 [−0.295, −0.158] | 25 | 25 a 0 |
+| Vivió con la pieza, aprendió de la vida y de la señal | 0.829 | −0.143 [−0.209, −0.078] | 17 | 17 a 0 |
+| Como la segunda, con la elegibilidad de su propia probabilidad | 0.895 | −0.077 [−0.129, −0.026] | 10 | 10 a 0 |
+
+- Efecto de lo escrito: −0.177, IC [−0.222, −0.132]. Efecto de vivir distinto: +0.033, IC [−0.018, 0.085].
+- **Corrige una lectura de 6.29.** Ahí, restar lo escrito en 20 vidas no las rescataba, y se leyó que lo escrito no
+  alcanzaba como causa. Con el factorial repetido en esas mismas 20 semillas, la segunda fila deja 2 vidas trabadas contra 4 de aquella
+  variante: con 20 vidas el azar de las bimodales tapa el efecto.
+- **Vivir distinto sí atrasa.** Entre los pasos 10 000 y 20 000 la segunda fila golpea 0.676 contra 0.801 del default.
+
+**Diagnóstico 2: con qué probabilidad aprende el actor.** Si la conducta lleva un sesgo, la elegibilidad del actor puede usar
+la probabilidad con que se eligió o la suya propia.
+
+- **Argumento.** Con la de la conducta, la elegibilidad media sobre los actos es 0: un error de TD que no depende del acto
+  no escribe nada. Con la propia queda escrita la diferencia entre las dos políticas por el error medio, o sea que la
+  exploración entra al actor por otra puerta.
+- **Medida.** La última fila de la tabla: 10 vidas trabadas contra 2, y −0.061 de tasa, IC [−0.112, −0.010]. Se usa la de la conducta. Su
+  precio es que el actor compensa el sesgo mientras dura.
+
+**Diagnóstico 3: qué forma señala qué hacer** (MountainCar, sondeos de diseño de 1 o 2 vidas, semillas 230 y 231).
+
+- **El valor por acto no alcanza.** Un acto cambia poco el estado en un paso, así que entre actos el valor de lo
+  desconocido difiere en centésimas y en una vida del default acierta el sentido del empuje como el azar. Como sesgo, recién
+  con w 3 000 llega a la cima, 12 y 14 veces en 250 episodios (código en 772a350c).
+- **Las preferencias aprendidas sí.** Integran esa diferencia en el tiempo. El sesgo tiene que durar: si se olvida en 1 000
+  pasos no alcanza, y con 4 000 llega 149 y 92 veces con w 100.
+
+**La pieza.** El crítico sin premio es el de 6.29. Su δ_u, por w, enseña a unas preferencias aparte, W_x, con la regla del
+actor. La conducta usa las preferencias del actor más N · W_x φ. W_x se olvida en 4 000 pasos, los del período crítico, y sin
+nada nuevo por conocer se borra. El actor y el crítico de la vida aprenden solo con el error de TD de la vida. El
+único parámetro libre es w.
+
+**Calibración en MountainCar** (semillas 290 a 299, 100 000 pasos).
+
+| Condición | Cumplen el criterio | Llegan a la cima | Retorno final | Primera cima, episodio (mediana) | Spikes por paso |
+|---|---|---|---|---|---|
+| Default | 0 de 10 | 0 | −200.0 | — | 918 |
+| Default con 38 + 38 ocultas | 0 | 0 | −200.0 | — | 1 002 |
+| Explorar en la elección, w 100 | 5 | 10 | −165.9 | 18 | 970 |
+| w 300 | **7** | 10 | **−145.2** | 20 | 1 005 |
+| w 1 000 | 7 | 10 | −150.4 | 22 | 1 016 |
+| w 300, repartido al azar en el tiempo | 0 | 1 | −200.0 | — | 967 |
+| w 300, apagado en el paso 10 000 | 0 | 10 | −200.0 | 20 | 905 |
+| C, la novedad como premio (6.28) | 8 | 8 | −144.5 | 177 | 981 |
+| C sin el premio del nacimiento | 10 | 10 | −140.6 | 100 | 940 |
+
+- Todas las vidas llegan a la cima, y pronto. Con w 300, +54.8 de retorno contra el default, IC [27.6, 82.0]. La dirección hace falta:
+  al azar no sirve.
+- **Llegar no es quedarse.** Si el sesgo se apaga en el paso 10 000, cada vida ya llegó unas 15 veces y ninguna cumple. El actor
+  de la vida aprende despacio de un premio escaso y necesita el sesgo mientras tanto. Es el costo de no escribir la exploración en
+  él: el valor de lo desconocido, que sí escribe, cumplía en 10 de 10 (otras semillas).
+
+**La compuerta** (Pong, 50 000 pasos, vidas pareadas). El tamaño sale de las vidas trabadas: el default deja 10 de 280, el 3.6 %, en las
+mediciones previas. Con 150 vidas, el McNemar exacto unilateral detecta un 12 % con potencia 0.84. Falla si algún IC queda
+entero del lado malo, si no se descarta una pérdida de 0.05 de tasa o de 0.20 golpes por peloteo, o si hay más vidas
+trabadas. La regla vale solo para esta pieza.
+
+| Medida | w 100 (n 150) | w 300 (n 40) | w 1 000 (n 40) |
+|---|---|---|---|
+| Tasa final | **−0.036 [−0.059, −0.013]** | | |
+| Vidas trabadas, contra el default | **13 a 4, p 0.025** | | |
+| Sesión: golpes por peloteo | **−0.50 [−0.64, −0.37]** | **−0.45 [−0.66, −0.24]** | **−0.46 [−0.65, −0.27]** |
+| Pasos de atraso hasta el criterio | **11 883 [10 156, 13 611]** | **16 438 [12 361, 20 514]** | **23 563 [19 870, 27 255]** |
+
+Con w 300 y 1 000 se cortó a las 40 vidas por futilidad, una enmienda registrada antes de leer ninguna de esas vidas: un corte puede
+adelantar un rechazo y no un pase. CartPole y W4 no se corrieron, porque Pong va primero.
+
+**Veredicto.** Ningún w pasa. No hubo medición y las semillas reservadas siguen sin usar. Queda como candidata fuera del
+default, con tests.
+
+**Causa aislada** (Pong, w 100, 60 de las mismas vidas). Lo que queda no es lo escrito: es el tiempo gastado en explorar.
+
+| Variante | Tasa final contra el default | Vidas trabadas (default, 2) | Atraso hasta el criterio |
+|---|---|---|---|
+| La pieza | −0.020 [−0.056, 0.016] | 5 | 11 417 [8 530, 14 303] |
+| Apagada en el paso 10 000 | −0.003 [−0.036, 0.030] | 3 | 6 000 [2 872, 9 128] |
+| Repartida al azar en el tiempo | −0.029 [−0.067, 0.009] | 5 | 8 958 [6 355, 11 561] |
+
+- **El atraso es el costo de actuar con sesgo,** apunte a donde apunte. Apagarlo antes lo baja a la mitad (5 417 pasos menos, IC
+  [3 053, 7 780]).
+- **Los dos mundos piden lo contrario.** MountainCar necesita que el sesgo dure más de 10 000 pasos, y Pong, que no
+  exista. Ninguna duración ni ningún peso fijo sirve a los dos.
+- **La necesidad usada no los distingue.** N mide si la energía baja, y en Pong vale 0.46 de media: la energía baja mientras
+  la red ya está aprendiendo de su propia vida.
+- **Parte de la falta la causó un cambio propio.** En un factorial en curso (rama `agent/bateria`, 40 semillas de
+  MountainCar), la red sin velocidad por modo y con la tasa 0.1 llega a la cima en 14 vidas; el default, en 2; con uno solo de los dos
+  cambios, en 3 y en 0. Es la configuración anterior a [6.14](#614-velocidad-propia-por-modo-local-prueba-formal).
+  Estas piezas le agregan desde afuera algo que la red en parte tenía. No lo explica todo: aun así, 26 de 40 no llegan.
+
+**Siguiente forma candidata** (propuesta, sin medir).
+
+1. **Primero, la causa propia:** qué quitó la velocidad por modo con la tasa 0.3, y si se recupera sin perder W4 ni los bancos.
+   Una exploración agregada se mide mejor sobre una red que no perdió la suya.
+2. **Después, otra necesidad: el silencio de la vida.** Explorar hace falta cuando la vida no enseña nada, y eso se lee en el error de
+   TD. Diagnóstico barato, 10 vidas del default por mundo y 10 000 pasos, |δ| medio por ventana:
+
+| Mundo | 0 a 1 000 | 1 000 a 2 000 | 2 000 a 4 000 | 4 000 a 10 000 |
+|---|---|---|---|---|
+| MountainCar | 0.018 | 0.017 | 0.021 | 0.022 |
+| Pong | 0.063 | 0.097 | 0.138 | 0.197 |
+| CartPole | 0.227 | 0.170 | 0.136 | 0.090 |
+| W4 | 0.125 | 0.133 | 0.087 | 0.068 |
+| Breakout | 0.873 | 1.191 | 1.196 | 1.175 |
+
+   La vida más ruidosa de MountainCar (0.034) queda debajo de la más callada de los otros cuatro (0.046) en todas las ventanas. La señal
+   existe, es local y ya está en la red. Es otro mecanismo: no regula cuánto ni cuánto tiempo se explora, sino si la vida ya está
+   enseñando. Riesgo: con la primera cima el error sube, la exploración se apaga y la red no vuelve, como en la fila apagada en
+   el paso 10 000. Lo refutaría que las vidas lleguen y no se queden, o que un mundo nuevo tenga premios chicos y el silencio lo confunda.
+
+**Limitaciones.**
+
+- MountainCar son 10 vidas piloto, y la forma y el olvido de 4 000 pasos se eligieron con sondeos de 1 o 2 vidas.
+- El factorial en yugo usa la señal de 6.29 con w 30, no la pieza de esta sección.
+- La separación por el silencio está leída en cinco mundos y sin umbral fijado: hace falta otro mundo para probarla.
+- El entorno se reinició a mitad de los diagnósticos. El procesador es el mismo y una vida repitió bit a bit.
+
 ## 7. Registro de resultados negativos
 
 Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de la medición; las
@@ -7234,6 +7418,7 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 | 2026-12-26 | Elegir entre la red que aprende y su promedio | Si una señal propia dice a tiempo cuál rinde más: balance, valor, error de TD y ventaja estimada, por turnos al azar en Pong, 10 semillas ([6.32](#632-elegir-entre-la-red-que-aprende-y-su-promedio-diagnóstico-previo-y-cierre-de-la-línea)) | Ninguna alcanza en ninguna condición. Cuando el mundo cambia las dos vías juegan igual por turnos (+0.003 y −0.004) | La información está en los errores, que son raros cuando la red juega bien; un nivel termina mucho antes de juntar los necesarios. El crítico no agrega: aprende de esos mismos errores |
 | 2026-12-26 | Actor de dos vías, vínculo sujeto a la necesidad | La vía lenta retiene a la rápida cuando la red se sostiene con lo que gana y la suelta cuando no, sobre una política madura de Pong, 20 semillas ([6.31](#631-actor-de-dos-vías-con-el-vínculo-sujeto-a-la-necesidad-diagnóstico-previo)) | Conserva toda la mejora con dificultad fija (80 a 20 errores) y no evita el atraso: −0.85 niveles (IC [−1.64, −0.06]) y 46 errores más tras un salto de nivel. Empata con soltar el vínculo al azar | La señal mide solvencia. Un mundo más rápido paga más seguido: en el nivel 8 la red se sostiene con una tasa de golpe de 0.56 a 0.60, juega a 0.79 y todavía tenía de dónde mejorar |
 | 2026-12-26 | Modo de bajo consumo | La deuda sostenida sube el umbral de las ocultas, en Pong, Breakout y CartPole (20 semillas) y MountainCar (10), contra el default, una red de 25 unidades y un umbral fijo ([6.30](#630-modo-de-bajo-consumo-la-deuda-baja-la-actividad-de-las-ocultas)) | Empata el rendimiento con menos gasto; el nivel en el Pong que evoluciona queda no concluyente (−0.55, IC [−1.35, 0.25]). No se distingue de la red chica. No pasa al default | La deuda no limita el rendimiento: con la energía gratis el default no juega mejor, y en Pong y CartPole juega peor. La pieza ahorra, y achicar la red ahorra lo mismo |
+| 2026-12-26 | Explorar en la elección | El valor de lo desconocido enseña a unas preferencias aparte, que solo sesgan el acto; 10 vidas en MountainCar y 150 en Pong ([6.33](#633-explorar-en-la-elección-y-no-en-el-aprendizaje)) | Cumplen 5 y 7 de 10 vidas en MountainCar con w 100 y 300. En Pong, con w 100, −0.036 de tasa final, IC [−0.059, −0.013], 13 vidas trabadas contra 4 y 11 883 pasos de atraso | Actuar con sesgo donde no hace falta cuesta tiempo, apunte a donde apunte. MountainCar pide que dure y Pong que no exista, y la baja de energía no los distingue |
 | 2026-12-26 | Curiosidad por progreso al aprender | La mejora de la propia anticipación, por zona de la entrada, leída en vidas del default en MountainCar (10), CartPole (6) y Pong (6) ([6.29](#629-curiosidad-por-progreso-al-aprender-y-el-valor-de-lo-desconocido)) | No hay señal que apunte a lo útil: −0.004, IC [−0.009, 0.002], entre energía alta y baja | La dinámica generaliza y en lo nuevo no queda nada que aprender. Lo que parecía señal es un conteo de visitas o una mezcla de situaciones en una zona: la red congelada la da igual |
 | 2026-12-26 | Valor de lo desconocido | Un segundo crítico sin premio, que nace en 1, enseña al actor por necesidad; calibración con compuerta, 10 vidas en MountainCar y 20 en Pong, CartPole y W4 ([6.29](#629-curiosidad-por-progreso-al-aprender-y-el-valor-de-lo-desconocido)) | Cumplen 8 y 10 de 10 vidas en MountainCar con w 10 y 30, contra 0. La tasa final de Pong cae −0.070, IC [−0.143, 0.002], y −0.129, IC [−0.224, −0.035] | El daño apunta al tamaño de la señal y no a su dirección: repartida al azar también daña. Entre los pasos 4 000 y 10 000 es tan grande como el error de TD, cuando se forma la política |
 | 2026-12-25 | Curiosidad: la novedad como premio | Lo poco visto premia al actor y al crítico cuando la energía baja, en MountainCar (20 semillas), Breakout (20), Pong (30), CartPole (10) y W4 (136) ([6.28](#628-curiosidad-y-memoria-temporal-la-novedad-como-premio-y-la-predicción-larga)) | Gana MountainCar (+41.9, IC [26.3, 57.5]) y Breakout (+2.46, IC [0.16, 4.75]). Pierde la sesión de Pong (−0.57, IC [−0.86, −0.28]), el final de CartPole (−56, IC [−96, −15]) y W4 (McNemar 21 a 10 en contra) | En Pong, el daño sigue igual si el premio pierde la dirección: apunta a su tamaño, el 60 % del error de TD, y no a lo que premia. En W4, el gasto. La caída de CartPole no quedó aislada: no hay evidencia de que sea que el premio no se apague. La mejora de Breakout no se repite en los pilotos ni en el examen |
@@ -8486,7 +8671,7 @@ experiments/lanzar_fase4.sh 0 1 100 f4r                     # mundo, fase 4 redu
 | `agent/sueno6` | etapa 5, octava prueba: sueño con salida en log-odds y sueño en W4 ([6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba)) | fusionada; el criterio de los bancos no se cumple y W4 no pasa su control de validez; el sueño sigue como candidato |
 | `agent/rala` | prueba formal de la capa rala fija en el cerebro ([6.20](#620-capa-rala-fija-en-el-cerebro-prueba-formal)) | fusionada; en W4 anticipa más y vive menos por la energía de la capa; no pasa al default y queda como candidata |
 | `agent/velocidad` | velocidad de aprendizaje ([6.25](#625-velocidad-de-aprendizaje-repaso-despierto-y-tercer-factor-en-las-ocultas)): repaso despierto y tercer factor en las ocultas, con sus diagnósticos | fusionada; las dos piezas quedan como candidatas |
-| `agent/progreso` | curiosidad por progreso y valor de lo desconocido ([6.29](#629-curiosidad-por-progreso-al-aprender-y-el-valor-de-lo-desconocido)) | fusionada; el progreso no da señal y la pieza que lo sigue queda como candidata |
+| `agent/progreso` | curiosidad por progreso y valor de lo desconocido ([6.29](#629-curiosidad-por-progreso-al-aprender-y-el-valor-de-lo-desconocido)); explorar en la elección ([6.33](#633-explorar-en-la-elección-y-no-en-el-aprendizaje)) | fusionada; el progreso no da señal y las dos piezas quedan como candidatas |
 | `agent/regulacion` | regulación ([6.24](#624-regulación-compuerta-de-la-acción-y-temperatura-por-la-tendencia)): compuerta de la acción y temperatura por la tendencia, con sus diagnósticos | fusionada; las dos piezas quedan como candidatas |
 | `agent/bateria` | batería de juegos ([6.21](#621-batería-de-juegos-breakout-mountaincar-y-cartpole)): Breakout de MinAtar, MountainCar y CartPole, y la prueba de maestría de Breakout ([6.22](#622-breakout-prueba-de-maestría)) | fusionada; Breakout, MountainCar y CartPole medidos; maestría en curso |
 | `agent/readme` | reescritura del README | fusionada |

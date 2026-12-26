@@ -1,0 +1,197 @@
+{
+ "fecha": "2026-12-26",
+ "estado": "preinscripto antes de cualquier vida con la forma y el w de la grilla fuera de las semillas de diseño 230 y 231",
+ "experimento": "Explorar en la elección y no en el aprendizaje",
+ "diagnostico_previo": {
+  "yugo": "experiments/diag_yugo_pong.py, Pong, semillas 230 a 289, w 30: factorial de vivir distinto y de lo escrito en el actor. Lectura parcial al preinscribir, 17 semillas: lo escrito -0.174, IC [-0.252, -0.096]; heredar sin la señal lo que vivió la red con la pieza, -0.002, IC [-0.013, 0.008]. A favor de separar las preferencias. Entre los pasos 10 000 y 20 000 esa red va más atrasada (0.668 contra 0.824): se espera un costo en velocidad",
+  "elegibilidad": "probabilidad con que se eligió, sesgo incluido. Argumento: su media sobre los actos es 0, y un error de TD que no depende del acto no escribe nada; con la probabilidad propia queda escrito (pi_conducta - pi_propia) por el error medio. En el yugo, la propia deja 2 vidas trabadas de 17 contra 0",
+  "forma": "el valor por acto (SARSA, valores E) no señala qué hacer: la diferencia entre actos es de centésimas y en las vidas del default acierta el sentido del empuje como el azar; en el sondeo solo llega a la cima con w 3 000 (772a350c). Las preferencias aprendidas con delta_u integran esa diferencia en el tiempo. Sondeo de duración (semillas 230 y 231, 50 000 pasos): con olvido en 1 000 pasos el sesgo no alcanza; con 4 000, w 100 da 149 y 92 llegadas"
+ },
+ "mecanismo": "CerebroTasas(explorar=w). El crítico de lo desconocido de 6.29. Su delta_u enseña, con w, a W_x, con la regla y la elegibilidad del actor. La conducta usa las preferencias del actor + N_exp W_x phi. W_x se olvida en 4 000 pasos, los del período crítico, sin grilla. El actor y el crítico de la vida aprenden solo con delta. Un parámetro libre, w, igual en todos los mundos",
+ "hipotesis": "La red explora con un sesgo de la elección que no se escribe en el actor de la vida, y así resuelve el premio escaso sin dañar Pong, CartPole ni W4",
+ "predicciones_que_la_refutan": [
+  "la tasa final de Pong cae o hay más vidas trabadas",
+  "el auto llega a la cima mientras dura el sesgo y no aprende a quedarse",
+  "delta_u repartido al azar rinde igual"
+ ],
+ "calibracion": {
+  "semillas_montana": [
+   290,
+   300
+  ],
+  "grilla": [
+   100,
+   300,
+   1000
+  ],
+  "minimo_montana": 5,
+  "semillas_pong": [
+   300,
+   450
+  ],
+  "semillas_resto": [
+   300,
+   340
+  ],
+  "trabada": 0.8,
+  "margen_tasa": 0.05,
+  "margen_sesion": 0.2,
+  "tamano": "el default deja 10 de 280 vidas trabadas (tasa final menor que 0.8) en las mediciones previas, 3.6 %. Con 150 vidas pareadas, el McNemar exacto unilateral al 5 % detecta una frecuencia de 12 % con potencia 0.84 y de 10 % con 0.66; falsa alarma, 0.03",
+  "regla": "MountainCar, 100 000 pasos: pasan los w con 5 vidas de 10 o más en el criterio. De menor a mayor, cada uno va a la compuerta; el primero que la pasa queda fijado. Sin extender la grilla. Pong va primero: si falla, no se corre el resto con ese w",
+  "compuerta": {
+   "pong": "150 vidas. Falla si: el IC 95 % de la tasa final o de la sesión queda todo bajo 0, o su extremo inferior no supera -0.05 de tasa o -0.20 golpes por peloteo; o hay más vidas trabadas por McNemar unilateral, p < 0.05; o el IC de los pasos hasta el criterio queda todo del lado malo, porque la regla de prioridad de la medición contaría ese atraso como una pérdida",
+   "carro": "40 vidas. Falla si el IC del final o de los pasos hasta 110 queda todo del lado malo, o si el extremo inferior del final no supera medio desvío del default",
+   "w4": "40 vidas, los criterios de la regla 8: vida - 0.9 default con IC sobre 0 y sin McNemar en contra; anticipación con IC sobre -0.03"
+  },
+  "alcance": "la regla vale solo para esta pieza; no reabre el valor de lo desconocido con w 10",
+  "si_nadie_pasa": "no se mide; causa aislada y otra forma",
+  "semillas_corte": [
+   300,
+   340
+  ]
+ },
+ "fijados": {
+  "explorar": null
+ },
+ "pong": {
+  "criterio_tasa": 0.9,
+  "azar_tasa_resto_p95": 0.5333
+ },
+ "mundos": {
+  "montana": {
+   "juego": "el de bateria_criterios.json: MountainCar-v0, premio escaso (+0.3 de energía en la cima, cada paso cuesta), episodios de 200 pasos en una vida",
+   "semillas_medicion": [
+    4200,
+    4220
+   ],
+   "pasos_vida": 100000,
+   "condiciones": [
+    "default",
+    "exp",
+    "exp_azar",
+    "grande"
+   ],
+   "umbral_retorno": -160.0,
+   "pasos_video": 450
+  },
+  "pong8": {
+   "juego": "el de 6.19: la entrada de DishBrain (8 sitios), sesión de 10 000 pasos, dificultad fija hasta el paso 50 000 y desde ahí el mundo que evoluciona con la regla del entrenador",
+   "semillas_medicion": [
+    4200,
+    4230
+   ],
+   "pasos_vida": 150000,
+   "pasos_fija": 50000,
+   "pasos_sesion": 10000,
+   "nivel_binario": 10,
+   "sonda_pasos": 5000,
+   "condiciones": [
+    "default",
+    "exp",
+    "exp_azar",
+    "grande"
+   ],
+   "pasos_video": 450
+  },
+  "breakout": {
+   "juego": "el de bateria_criterios.json: MinAtar Breakout, acciones pegajosas 0.1, 3 acciones",
+   "semillas_medicion": [
+    4200,
+    4220
+   ],
+   "pasos_vida": 200000,
+   "condiciones": [
+    "default",
+    "exp",
+    "exp_azar",
+    "grande"
+   ],
+   "umbral_retorno": 3.0,
+   "sonda_pasos": 10000,
+   "pasos_video": 300
+  },
+  "carro": {
+   "juego": "el de bateria_criterios.json: CartPole",
+   "semillas_medicion": [
+    4200,
+    4220
+   ],
+   "pasos_vida": 50000,
+   "condiciones": [
+    "default",
+    "exp",
+    "exp_azar",
+    "grande"
+   ],
+   "umbral_retorno": 110.0,
+   "pasos_video": 450
+  }
+ },
+ "medicion": {
+  "maquina": "todas las condiciones, el default incluido, en esta máquina; una vida del default repetida bit a bit antes de cada reanudación. Si el procesador cambia, las semillas con condiciones de dos máquinas se corren enteras otra vez",
+  "semillas_w4": [
+   5000,
+   5136
+  ],
+  "cola": [
+   [
+    "montana",
+    [
+     "default",
+     "exp",
+     "exp_azar",
+     "grande",
+     "cu",
+     "cu_tarde"
+    ]
+   ],
+   [
+    "carro",
+    [
+     "default",
+     "exp"
+    ]
+   ],
+   [
+    "pong8",
+    [
+     "default",
+     "exp"
+    ]
+   ],
+   [
+    "breakout",
+    [
+     "default",
+     "exp"
+    ]
+   ],
+   [
+    "w4",
+    [
+     "vm",
+     "exp"
+    ]
+   ]
+  ],
+  "controles_en_otros_mundos": "exp_azar y grande se corren además en cada mundo que la pieza gane, con las mismas semillas, antes del veredicto",
+  "pruebas": "las de 6.28 (exp_curiosidad.pruebas): regla de prioridad por mundo, IC 95 % pareado y McNemar. W4 por la regla 8",
+  "decision": "entra al default si mejora dos mundos o más, no empeora ninguno, cumple la regla 8 en W4, y no pierde contra grande ni contra exp_azar en ningún mundo donde se corran y les gana en al menos uno. Deuda de energía e inducida, como en 6.28 (enmienda 4). Los bancos externos no tienen actor ni paso siguiente: no aplica"
+ },
+ "semillas_nota": "diseño 230 a 289; calibración 290 a 449; medición 4200 a 4229 y W4 5000 a 5135",
+ "enmienda_1": {
+  "fecha": "2026-12-26",
+  "momento": "con la compuerta de w 100 leída y ninguna vida de Pong de w 300 ni de w 1 000 leída",
+  "texto": "corte por futilidad para w 300 y w 1 000: se corren primero 40 vidas de Pong (300 a 339); si en ellas el IC 95 % de la sesión y el de los pasos hasta el criterio quedan enteros del lado malo, ese w falla y no se completan las 150. Solo puede adelantar un rechazo: para pasar siguen haciendo falta las 150",
+  "causa": "w 100 falla en las tres medidas de Pong (sesión -0.50, IC [-0.64, -0.37]; 11 883 pasos de atraso, IC [10 156, 13 611]) y un sesgo mayor cuesta otras 100 minutos por w"
+ },
+ "resultado_calibracion": {
+  "fecha": "2026-12-26",
+  "elegido": null,
+  "texto": "ningún w pasa la compuerta (results/progreso/calibracion_explorar.json): w 100 falla en las tres medidas de Pong y en vidas trabadas con 150 vidas; w 300 y w 1 000, por el corte a las 40. No se mide. Semillas de medición sin usar"
+ },
+ "desvios": [
+  "después de cerrada la compuerta, descriptivo: controles de MountainCar en 290 a 299, variantes de Pong en 300 a 359, factorial en yugo repetido en 210 a 229 para contrastar con 6.29, y el silencio de la vida en 290 a 299",
+  "la máquina se reinició a las 13:34 UTC durante los diagnósticos; mismo procesador y una vida repitió bit a bit"
+ ]
+}

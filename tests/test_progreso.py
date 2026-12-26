@@ -74,3 +74,56 @@ def test_sin_necesidad_no_mueve_al_actor():
 def test_no_se_combina_con_la_novedad():
     with pytest.raises(ValueError):
         cerebro(desconocido=1.0, curiosidad=1.0)
+
+
+# ---------------------------------------------------------------- explorar en la elección
+def paso(c, i, delta=0.3):
+    c.percibir(linea(i), None)
+    c.aprender(delta, 1.0)
+    return c.actuar(np.zeros(3), 1.0)
+
+
+def test_explorar_no_ensena_al_actor_ni_al_critico():
+    """Con la misma conducta, el actor y el crítico de la vida quedan iguales con y sin las preferencias."""
+    a, b = cerebro(), cerebro(explorar=50.0)
+    for t in range(200):
+        for c in (a, b):
+            c.balance = 1.0                   # sin necesidad: el sesgo es 0 y la conducta es la misma
+            paso(c, t % 6)
+    assert np.array_equal(a.W_a.w, b.W_a.w) and np.array_equal(a.w_c.w, b.w_c.w)
+    assert np.abs(b.W_x).max() > 0
+
+
+def test_explorar_sesga_la_eleccion_por_necesidad():
+    c = cerebro(explorar=1.0)
+    c.percibir(linea(0), None)
+    c.W_x[1] = 5.0
+    c.balance = 1.0
+    c.actuar(np.zeros(3), 1.0)
+    assert np.allclose(c.pi, 1 / 3)
+    c.balance = -1.0
+    c.actuar(np.zeros(3), 1.0)
+    assert c.pi[1] > 0.9 and c.W_a.w.max() == 0.0
+
+
+def test_la_elegibilidad_usa_la_probabilidad_con_sesgo():
+    c = cerebro(explorar=1.0)
+    c.balance = -1.0
+    c.percibir(linea(0), None)
+    c.W_x[1] = 5.0
+    a = c.actuar(np.zeros(3), 1.0)
+    assert np.allclose(c.W_a.eleg, np.outer(np.eye(3)[a] - c.pi, c.phi))
+
+
+def test_el_sesgo_se_olvida():
+    c = cerebro(explorar=1.0, tau_explorar=50.0)
+    c.W_x[:] = 1.0
+    c.u_des[:] = 0.0                          # nada por conocer
+    for t in range(500):
+        paso(c, t % 6, 0.0)
+    assert np.abs(c.W_x).max() < 0.01
+
+
+def test_explorar_no_se_combina():
+    with pytest.raises(ValueError):
+        cerebro(explorar=1.0, desconocido=1.0)

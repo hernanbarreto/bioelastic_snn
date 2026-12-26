@@ -15,6 +15,7 @@ Condiciones:
     python experiments/exp_progreso.py calibrar          # la regla de calibración y la compuerta, entera
     python experiments/exp_progreso.py medir             # la cola de medición preinscrita
     python experiments/exp_progreso.py veredicto
+    PIEZA=exp python experiments/exp_progreso.py calibrar_explorar | medir | veredicto     # explorar en la elección
 """
 from __future__ import annotations
 
@@ -36,7 +37,10 @@ from bioelastic.mundo.cerebro import CerebroTasas  # noqa: E402
 from bioelastic.mundo.pong import VERSIONES  # noqa: E402
 from exp_bateria import ic_media  # noqa: E402
 
-C.CRITERIOS = RAIZ / "experiments" / "progreso_criterios.json"
+# PIEZA=des (por defecto): el valor de lo desconocido, con progreso_criterios.json. PIEZA=exp: explorar en la elección,
+# con explorar_criterios.json
+PIEZA = os.environ.get("PIEZA", "des")
+C.CRITERIOS = RAIZ / "experiments" / {"des": "progreso_criterios.json", "exp": "explorar_criterios.json"}[PIEZA]
 C.SALIDA = SALIDA = RAIZ / "results" / "progreso"
 _aprender = CerebroTasas.aprender
 
@@ -50,17 +54,24 @@ def preparar(cond: str) -> None:
         VERSIONES[cond] = dict(desconocido=float(fij["desconocido"]))
     elif cond.startswith("des_"):              # des_<w>, y des_<w>_azar en el diagnóstico
         VERSIONES[cond] = dict(desconocido=float(cond.removesuffix("_azar")[4:]))
+    elif cond in ("exp", "exp_azar"):
+        VERSIONES[cond] = dict(explorar=float(fij["explorar"]))
+    elif cond.startswith("exp_"):              # exp_<w> o exp_<w>_<tau>: explorar en la elección
+        w, *tau = cond.removesuffix("_azar").removesuffix("_corta10").split("_")[1:]
+        VERSIONES[cond] = dict(explorar=float(w), **({"tau_explorar": float(tau[0])} if tau else {}))
     azar, cola = np.random.default_rng(77), deque(maxlen=1000)
 
     def aprender(self, delta, ganancia):
         if cond == "cu_tarde" and self.cuenta["pasos"] < 4000:
             self.novedad = 0.0
-        elif cond.endswith("_azar"):
+        elif cond.endswith("_corta10") and self.cuenta["pasos"] >= 10000:
+            self.W_x[:] = 0.0                   # diagnóstico: el sesgo se apaga del todo en el paso 10 000
+        elif cond.endswith("_azar"):            # reparte delta_u, que es lo que enseña a explorar
             cola.append(self.delta_u)
             self.delta_u = cola[int(azar.integers(len(cola)))]
         _aprender(self, delta, ganancia)
 
-    CerebroTasas.aprender = aprender if cond == "cu_tarde" or cond.endswith("_azar") else _aprender
+    CerebroTasas.aprender = aprender if cond == "cu_tarde" or cond.endswith(("_azar", "_corta10")) else _aprender
 
 
 def correr(mundo: str, conds, semillas, d: str, pasos: int | None = None) -> None:
@@ -131,9 +142,87 @@ def calibrar() -> dict:
     return out
 
 
+def compuerta_explorar(cond: str) -> dict:
+    """La compuerta de explorar en la elección (explorar_criterios.json): Pong con 150 vidas y el conteo de vidas
+    trabadas; si pasa, CartPole y W4 con 40."""
+    from exp_bateria import comparar
+    cal = C.criterios()["calibracion"]
+    out = {}
+
+    def juzgar(nombre, a, b, margen=None, ba=None, bb=None, k=1.0):
+        a, b = np.asarray(a, float), np.asarray(b, float)
+        x = {**ic_media(a - k * b), "media_cand": float(a.mean()), "media_default": float(b.mean())}
+        if margen is not None:
+            x["falla"] = bool(x["ic95"][0] <= -margen or (k == 1.0 and x["ic95"][1] < 0))
+        else:
+            x["falla"] = bool(x["ic95"][1] < 0)
+        if ba is not None:
+            q = comparar(a, b, ba, bb)           # binario: lo malo (trabada, no llega al horizonte)
+            x["mcnemar"] = [q["mcnemar_solo_a"], q["mcnemar_solo_b"], q["p_a_mejor"]]
+            x["falla"] = bool(x["falla"] or q["p_a_mejor"] < 0.05)
+        out[nombre] = x
+        print(cond, nombre, {k_: (np.round(v, 4).tolist() if isinstance(v, list) else v) for k_, v in x.items()}, flush=True)
+
+    g = lambda M, k: [float(m[k]) for m in M]  # noqa: E731
+    if cond != f"exp_{cal['grilla'][0]:g}":      # enmienda 1: corte por futilidad con 40 vidas
+        sem = list(range(*cal["semillas_corte"]))
+        correr("pong8", ["default", cond], sem, "calibracion", 50000)
+        A, B = (_m("pong8", "calibracion", c, sem) for c in (cond, "default"))
+        juzgar("pong:sesion (corte)", g(A, "sesion_largo"), g(B, "sesion_largo"))
+        juzgar("pong:pasos_ganados (corte)", [-x for x in g(A, "pasos_criterio")], [-x for x in g(B, "pasos_criterio")])
+        if all(v["falla"] for v in out.values()):
+            return out
+        out.clear()
+    sem = list(range(*cal["semillas_pong"]))
+    correr("pong8", ["default", cond], sem, "calibracion", 50000)
+    A, B = (_m("pong8", "calibracion", c, sem) for c in (cond, "default"))
+    t = cal["trabada"]
+    juzgar("pong:tasa_final", g(A, "tasa_final"), g(B, "tasa_final"), cal["margen_tasa"],
+           [m["tasa_final"] < t for m in A], [m["tasa_final"] < t for m in B])
+    juzgar("pong:sesion", g(A, "sesion_largo"), g(B, "sesion_largo"), cal["margen_sesion"])
+    juzgar("pong:pasos_ganados", [-x for x in g(A, "pasos_criterio")], [-x for x in g(B, "pasos_criterio")])
+    if any(v["falla"] for v in out.values()):
+        return out
+    sem = list(range(*cal["semillas_resto"]))
+    correr("carro", ["default", cond], sem, "calibracion")
+    A, B = (_m("carro", "calibracion", c, sem) for c in (cond, "default"))
+    juzgar("carro:final", g(A, "final"), g(B, "final"), 0.5 * float(np.std(g(B, "final"), ddof=1)))
+    juzgar("carro:pasos_ganados", [-x for x in g(A, "pasos_hasta")], [-x for x in g(B, "pasos_hasta")])
+    w4(["vm", cond], sem)
+    N = C._necesidad()
+    A, B = ([N._hecho(f"{N.PREFIJO}_{c}_s{s}") for s in sem] for c in (cond, "vm"))
+    juzgar("w4:vida-0.9", g(A, "vida"), g(B, "vida"), 0.0, [r["murio"] for r in A], [r["murio"] for r in B], k=0.9)
+    juzgar("w4:anticipacion", g(A, "pred_real_acierto"), g(B, "pred_real_acierto"), 0.03)
+    return out
+
+
+def calibrar_explorar() -> dict:
+    cal = C.criterios()["calibracion"]
+    sem = list(range(*cal["semillas_montana"]))
+    out = {"montana": {}, "compuerta": {}, "elegido": None}
+    conds = ["default"] + [f"exp_{w:g}" for w in cal["grilla"]]
+    correr("montana", conds, sem, "calibracion")
+    for c in conds:
+        M = _m("montana", "calibracion", c, sem)
+        out["montana"][c] = {"cumplen": sum(bool(m["llega"]) for m in M), "llegan": sum(bool(m["alguna_cima"]) for m in M),
+                             "final": float(np.mean([m["final"] for m in M])), "spikes": float(np.mean([m["spikes"] for m in M]))}
+        print(c, out["montana"][c], flush=True)
+    for w in cal["grilla"]:
+        c = f"exp_{w:g}"
+        if out["montana"][c]["cumplen"] >= cal["minimo_montana"]:
+            out["compuerta"][c] = compuerta_explorar(c)
+            C._guardar(SALIDA / "calibracion_explorar.json", out)
+            if not any(v["falla"] for v in out["compuerta"][c].values()):
+                out["elegido"] = w
+                break
+    C._guardar(SALIDA / "calibracion_explorar.json", out)
+    print("elegido", out["elegido"], flush=True)
+    return out
+
+
 def medir() -> None:
     crit = C.criterios()
-    if (crit.get("fijados") or {}).get("desconocido") is None:
+    if (crit.get("fijados") or {}).get({"des": "desconocido", "exp": "explorar"}[PIEZA]) is None:
         raise SystemExit("sin w fijado: la compuerta no pasó o no se registró")
     for mundo, conds in crit["medicion"]["cola"]:
         if mundo == "w4":
@@ -154,16 +243,16 @@ def veredicto() -> dict:
                 R[d.name] = {s: C.metricas(mundo, r) for s, r in x.items()}
         for nombre, niveles in C.pruebas(mundo).items():
             for b in R:
-                if "des" in R and b != "des":
-                    res[f"{nombre}:des_vs_{b}"] = C._prioridad(R["des"], R[b], niveles)
+                if PIEZA in R and b != PIEZA:
+                    res[f"{nombre}:{PIEZA}_vs_{b}"] = C._prioridad(R[PIEZA], R[b], niveles)
     comp = {k.split(":")[0]: v for k, v in res.items() if k.endswith("_vs_default")}
     w = None
     try:
-        w = C.veredicto_w4("des", semillas=list(range(*crit["medicion"]["semillas_w4"])))
+        w = C.veredicto_w4(PIEZA, semillas=list(range(*crit["medicion"]["semillas_w4"])))
     except (KeyError, FileNotFoundError):
         pass
     out = {"juicio": C.juzgar(comp, w), "w4": w, "comparaciones": res}
-    C._guardar(SALIDA / "veredicto.json", out)
+    C._guardar(SALIDA / f"veredicto_{PIEZA}.json", out)
     for k, v in res.items():
         print(k, v["veredicto"], v["decide"], [(n["metrica"], round(n["media"], 3), [round(x, 3) for x in n["ic95"]],
                                                n["mcnemar_solo_a"], n["mcnemar_solo_b"]) for n in v["niveles"]])
@@ -179,4 +268,4 @@ if __name__ == "__main__":
     elif a[0] == "w4":
         w4(a[1].split(","), C._rango(a[2]))
     else:
-        {"calibrar": calibrar, "medir": medir, "veredicto": veredicto}[a[0]]()
+        {"calibrar": calibrar, "calibrar_explorar": calibrar_explorar, "medir": medir, "veredicto": veredicto}[a[0]]()
