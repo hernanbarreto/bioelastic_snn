@@ -576,3 +576,8 @@ w4 m0_t03 6139 11s {'w4_vida': 17475.0, 'w4_anticipacion': 0.8457446808510638, '
 w4 m3_t01 6139 31s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9194236731716213, 'w4_balance': -5.442132266670563e-05}
 w4 m3_t03 6139 22s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9492365335804359, 'w4_balance': -2.673182533340669e-05}
 == 2026-12-26T14:20:22Z python3 experiments/exp_factorial.py correr breakout --semillas 6000-6059
+breakout m0_t01 6000 62s breakout_final=2.34 breakout_rapidez=-2e+05 breakout_spikes=-1.06e+03 breakout_sigue=0
+breakout m0_t03 6000 67s breakout_final=2.51 breakout_rapidez=-2e+05 breakout_spikes=-1.02e+03 breakout_sigue=0
+breakout m3_t01 6000 74s breakout_final=6.88 breakout_rapidez=-1.4e+04 breakout_spikes=-687 breakout_sigue=1
+breakout m3_t03 6000 70s breakout_final=2.49 breakout_rapidez=-2e+05 breakout_spikes=-1.07e+03 breakout_sigue=0
+breakout m0_t01 6001 41s breakout_final=2.93 breakout_rapidez=-1.88e+05 breakout_spikes=-931 breakout_sigue=0
