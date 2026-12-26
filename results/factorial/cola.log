@@ -379,3 +379,12 @@ m0_t01 actor_sin_ocultas 419 21s montana_final=-200 montana_rapidez=-1e+05 monta
 m0_t01 critico_sin_ocultas 419 24s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-944 primera_llegada=-1e+05 energía mecánica 0.32
 m0_t01 sin_ocultas 419 23s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-954 primera_llegada=-1e+05 energía mecánica 0.24
 m0_t01 congelada 419 15s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-468 primera_llegada=-1e+05 energía mecánica 0.26
+m3_t03 base 419 45s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-922 primera_llegada=-1e+05 energía mecánica 0.19
+m3_t03 costo_fijo 419 45s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-950 primera_llegada=-1e+05 energía mecánica 0.27
+m3_t03 actor_sin_ocultas 419 46s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-963 primera_llegada=-1e+05 energía mecánica 0.15
+m3_t03 critico_sin_ocultas 419 45s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-946 primera_llegada=-1e+05 energía mecánica 0.24
+m3_t03 sin_ocultas 419 45s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-972 primera_llegada=-1e+05 energía mecánica 0.23
+m3_t03 congelada 419 15s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-401 primera_llegada=-1e+05 energía mecánica 0.17
+== 2026-12-26T12:31:17Z python3 experiments/exp_factorial.py w4 --semillas 6100-6139
+w4 m0_t03 6102 13s {'w4_vida': 30000.0, 'w4_anticipacion': 0.921537229783827, 'w4_balance': -6.55396453333531e-05}
+Terminated
