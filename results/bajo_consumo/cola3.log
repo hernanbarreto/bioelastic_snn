@@ -27,3 +27,81 @@ pong_nivel 198 {'paga': {'deuda': 0.29776, 'E_final': 0.67989584, 'tasa': 0.9838
 breakout 198 {'paga': {'deuda': 0.99965, 'E_final': -191.14016611983138, 'final': 2.74}, 'gratis': {'deuda': 0.36032, 'E_final': 0.6964000000000004, 'final': 7.45}}
 carro 198 {'paga': {'deuda': 0.18398, 'E_final': 0.7, 'final': 439.66}, 'gratis': {'deuda': 0.07538, 'E_final': 0.7, 'final': 432.12}}
 pong_nivel 199 {'paga': {'deuda': 0.40925333333333336, 'E_final': 0.6838751600000001, 'tasa': 0.9318681318681319, 'nivel': 16.0}, 'gratis': {'deuda': 0.13738666666666666, 'E_final': 0.4608000000000035, 'tasa': 0.896774193548387, 'nivel': 14.0}}
+breakout 199 {'paga': {'deuda': 0.999675, 'E_final': -200.2156154398302, 'final': 3.05}, 'gratis': {'deuda': 0.29997, 'E_final': 0.6960000000000004, 'final': 7.92}}
+carro 199 {'paga': {'deuda': 0.17608, 'E_final': 0.7, 'final': 417.98}, 'gratis': {'deuda': 0.06586, 'E_final': 0.7, 'final': 406.07}}
+== 2026-12-26T07:35:08Z python3 experiments/diag_energia_gratis.py resumen
+{
+ "pong_nivel": {
+  "n": 10,
+  "deuda": {
+   "gratis": 0.203,
+   "paga": 0.378,
+   "dif": [
+    -0.1757,
+    -0.4014,
+    0.0501
+   ]
+  },
+  "tasa": {
+   "gratis": 0.857,
+   "paga": 0.951,
+   "dif": [
+    -0.0943,
+    -0.2147,
+    0.0261
+   ]
+  },
+  "nivel": {
+   "gratis": 11.4,
+   "paga": 14.8,
+   "dif": [
+    -3.4,
+    -6.7075,
+    -0.0925
+   ]
+  }
+ },
+ "breakout": {
+  "n": 10,
+  "deuda": {
+   "gratis": 0.621,
+   "paga": 0.862,
+   "dif": [
+    -0.2408,
+    -0.5715,
+    0.0899
+   ]
+  },
+  "final": {
+   "gratis": 4.921,
+   "paga": 4.933,
+   "dif": [
+    -0.012,
+    -3.5524,
+    3.5284
+   ]
+  }
+ },
+ "carro": {
+  "n": 10,
+  "deuda": {
+   "gratis": 0.066,
+   "paga": 0.307,
+   "dif": [
+    -0.2415,
+    -0.3307,
+    -0.1523
+   ]
+  },
+  "final": {
+   "gratis": 411.146,
+   "paga": 427.438,
+   "dif": [
+    -16.292,
+    -27.6254,
+    -4.9586
+   ]
+  }
+ }
+}
+== fin
