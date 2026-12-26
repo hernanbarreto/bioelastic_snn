@@ -7,6 +7,7 @@ Se guarda en la rama `control` del repo, porque la máquina de trabajo puede ree
 - ACTIVOS (máximo 2, Opus 5.6):
   - explorar cuando la vida no enseña: agente a28447cc337b4d18f, worktree wt/progreso, rama agent/progreso.
   - batería, modos contra tasa: worktree wt/bateria, rama agent/bateria, agente a216db5834ddc45fd.
+  - vida de desafíos y aprender según la suficiencia: agente a0bd02a3d2541cafc, worktree wt/desafios, rama agent/desafios (no mide hasta que termine una de las dos mediciones largas).
 - EN ESPERA:
   0. VERSIÓN NUEVA (agent/bateria, d2708d43): sueño de episodios + silencio, armada con tests; se suman crítico que lee solo la entrada y Kolen-Pollack si sus pilotos no muestran daño grande. Lista completa de lo recuperado en README 8.6. Después: bajo consumo, tercer factor, predicción larga.
   1. mundo validado donde el default olvide (requisito de todo lo que combate el olvido).
@@ -52,3 +53,4 @@ Se guarda en la rama `control` del repo, porque la máquina de trabajo puede ree
 - 2026-12-26 17:55 UTC: MEDICIÓN DEL SILENCIO corriendo (preinscrita 15b3654e; ~8 h más controles). El agente a28447cc337b4d18f quedó detenido a propósito: retomarlo con SendMessage si la máquina se reinicia (hay que relanzar la cola) o cuando termine. Estado: en wt/progreso, PIEZA=sil python experiments/medir_silencio.py informe. Pieza para combinar: CerebroTasas(explorar=1000.0, silencio=True), b64d26f2.
 - 2026-12-26 18:00 UTC: revisión de lo descartado hecha (8.6): 9 piezas vuelven a la cola, unas 8 sirven en ciertas condiciones, 6 siguen fuera por daño grande. Versión combinada armada. Sueño en Pong corriendo (8000-8089). Factorial cerrado como 6.34.
 - 2026-12-26 18:20 UTC: 6.34 y 8.6 en main. Versión entera preinscrita (cb7a2ec7): semillas 9000-9519, siete mundos y tres bancos. Pilotos del crítico de entrada y Kolen-Pollack en cola tras el sueño. Desvío registrado: se leyó un parcial del sueño a 9 pares; se decide a los 90.
+- 2026-12-26 18:30 UTC: IDEA DEL AUTOR: dominar un desafío, dejar de aprenderlo, guardarlo, pasar a otro, y reabrir si no alcanza. Lanzado agente: mundo de desafíos en secuencia con una sola red (cubre el mundo que faltaba donde el default olvide) y mecanismo de suficiencia con tres estados.
