@@ -383,3 +383,6 @@ prospectiva breakout 7004 {'breakout': 12.75}
 prospectiva montana 7000 {'montana': -200.0}
 prospectiva montana 7001 {'montana': -200.0}
 prospectiva montana 7002 {'montana': -200.0}
+prospectiva montana 7003 {'montana': -200.0}
+prospectiva montana 7004 {'montana': -200.0}
+prospectiva carro 7000 {'carro': 435.71}
