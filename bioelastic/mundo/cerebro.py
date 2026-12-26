@@ -164,6 +164,15 @@ le hacen algo muy distinto que otros. No hay umbral: el sesgo se multiplica por 
 baja y nada la cambia. W_x aprende siempre que haya algo por conocer: la memoria de cómo explorar está en las
 preferencias y el silencio solo decide cuándo se usan, así que tras un premio aislado el sesgo se calla y, si el premio
 no vuelve, la red retoma lo que ya sabía hacer.
+
+El crítico de la entrada (candidata; critico_entrada=True): el crítico aprende solo de las líneas sensoriales y el actor
+sigue leyendo la entrada y las ocultas. Sus pesos sobre las ocultas nacen en 0 y no tienen elegibilidad. El valor no
+generaliza por las ocultas: lo que baja en un lugar no baja en los que no se visitaron.
+
+Retroalimentación que aprende (candidata; retro = lambda >= 0): la vuelta Y, hoy fija al azar, cambia con el mismo
+producto local que el peso de ida (Kolen y Pollack 1994; Akrout et al. 2019), dY_l = (dW_{l+1})^T, y los dos decaen
+lambda por evento, así que la vuelta se alinea con la ida sin copiarla. Cada sinapsis de la vuelta que cambia se cobra;
+el decaimiento, pasivo, no.
 """
 from __future__ import annotations
 
@@ -243,7 +252,8 @@ class CerebroTasas(AprendizTresFactores):
                  accion_reposo: int | None = 0, compuerta_accion: dict | None = None,
                  consolidacion: dict | None = None, bajo_consumo: dict | None = None,
                  curiosidad: float = 0.0, prospectiva=(), desconocido: float = 0.0, explorar: float = 0.0,
-                 tau_explorar: float = 4000.0, silencio: bool = False):
+                 tau_explorar: float = 4000.0, silencio: bool = False,
+                 critico_entrada: bool = False, retro: float | None = None):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -315,6 +325,8 @@ class CerebroTasas(AprendizTresFactores):
         self.w_exp = float(explorar)
         self.tau_exp = float(tau_explorar)
         self.silencio = bool(silencio)
+        self.critico_entrada = bool(critico_entrada)
+        self.retro = None if retro is None else float(retro)
         self.potencia = 0.0         # media móvil del cuadrado del cambio de energía por paso (solo con silencio)
         self.sesgo_exp = np.zeros(n_acciones)
         if self.w_exp > 0:
@@ -636,6 +648,8 @@ class CerebroTasas(AprendizTresFactores):
                                 (np.sqrt((red.W[l].astype(np.float64) ** 2).sum()) + 1e-12))
             red.W[l] += dW * m
             red.b[l] += db
+            if self.retro is not None:
+                n += self._retro_aprende(l, dW * m, n)
             self._syn += n
             c["syn_red"] += n
             if ph is not None:
@@ -736,6 +750,8 @@ class CerebroTasas(AprendizTresFactores):
                 n_syn += int(mk.sum())
                 red.W[l] += dW * mk
                 red.b[l] += db
+                if self.retro is not None:
+                    n_syn += self._retro_aprende(l, dW * mk, int(mk.sum()))
             self._spk += sp
             self._syn += n_syn
             c["spk_aprender"] += sp
@@ -867,6 +883,19 @@ class CerebroTasas(AprendizTresFactores):
         self.cuenta["necesidad_explorar"] += n_exp
         self.cuenta["sesgo_explorar"] += float(np.abs(self.sesgo_exp).max())
         return self.sesgo_exp
+
+    def _retro_aprende(self, l: int, dW: np.ndarray, n: int) -> int:
+        """La vuelta hacia la capa l - 1 cambia con el mismo producto que W_l, y las dos decaen. Devuelve las sinapsis
+        de la vuelta que cambiaron, que se cobran. La primera capa no tiene vuelta: solo decae."""
+        red, f = self.red, 1.0 - self.retro
+        if self.retro > 0:
+            red.W[l] *= f
+        if l < 2:
+            return 0
+        if self.retro > 0:
+            red.Y[l - 1] *= f
+        red.Y[l - 1] += dW.T
+        return n
 
     def _aplicar(self, M: _Plastica, d: np.ndarray):
         if self.plasticidad == "congelada":
@@ -1008,6 +1037,8 @@ class CerebroTasas(AprendizTresFactores):
         oh[a] = 1.0
         self.w_c.eleg *= gl
         self.w_c.eleg[0] += self.phi
+        if self.critico_entrada:
+            self.w_c.eleg[:, len(self.phi) - len(self.h):] = 0.0
         self.W_a.eleg *= gl
         self.W_a.eleg += np.outer(oh - pi, self.phi)
         self._a_prev = a
@@ -1072,7 +1103,10 @@ class CerebroTasas(AprendizTresFactores):
             oh = np.zeros(self.n_acciones)
             oh[tr.a] = 1.0
             if delta != 0.0:
-                self._aplicar(self.w_c, g.eta_critico * k * phi[None, :])
+                pc = phi[None, :].copy()
+                if self.critico_entrada:
+                    pc[:, len(self.phi) - len(self.h):] = 0.0
+                self._aplicar(self.w_c, g.eta_critico * k * pc)
                 self._aplicar(self.W_a, g.eta_actor * k * np.outer(oh - pi, phi))
             p = self.probabilidad_evento(self._nec, self._E)
             if self.capas and (p >= 1.0 or (p > 0.0 and self.azar_repaso.random() < p)):
@@ -1113,6 +1147,8 @@ class CerebroTasas(AprendizTresFactores):
             n_syn += int(m.sum())
             red.W[l] += dW * m
             red.b[l] += db
+            if self.retro is not None:
+                n_syn += self._retro_aprende(l, dW * m, int(m.sum()))
         self._syn += n_syn
         self.cuenta["syn_red"] += n_syn
 

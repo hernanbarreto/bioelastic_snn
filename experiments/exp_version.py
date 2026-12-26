@@ -40,6 +40,10 @@ SUENO = json.loads((RAIZ / "experiments" / "examen_sueno_episodios.json").read_t
 SILENCIO = {"explorar": 1000.0, "silencio": True}
 # cada pieza sola y la versión con las dos; la versión nueva sale de acá, con las piezas que entren
 PIEZAS = {"default": {}, "sueno": SUENO, "silencio": SILENCIO, "junta": {**SUENO, **SILENCIO}}
+PIEZAS["critico"] = {"critico_entrada": True}
+PIEZAS.update({f"retro_{k}": {"retro": v} for k, v in (("0", 0.0), ("1e-4", 1e-4))})
+PIEZAS["version_123"] = {**PIEZAS["junta"], **PIEZAS["critico"]}
+PIEZAS.update({f"version_1235_{k}": {**PIEZAS["version_123"], **PIEZAS[f"retro_{k}"]} for k in ("0", "1e-4")})
 
 
 def version(cond: str) -> str:
@@ -105,6 +109,8 @@ def corrida_banco(banco: str, cond: str, s: int) -> dict:
     hp = {"eta": eta, "eps": 0.3}
     if con_sueno:
         hp.update(json.loads((RAIZ / "experiments" / "examen_sueno_episodios.json").read_text())["externo"]["hp"])
+    if "retro" in PIEZAS[cond]:
+        hp["retro"] = PIEZAS[cond]["retro"]
     r = XE.correr(banco, "h3c_lo_vm_se" if con_sueno else "h3c_lo_vm", hp, s)
     return {"cond": cond, "segundos": r["cpu_s"], "codigo": XB.codigo(),
             **{k: r[k] for k in ("banco", "aprendiz", "hp", "semilla", "A", "F", "A_diag", "en_linea",
@@ -124,10 +130,10 @@ def medidas(mundo: str, r: dict) -> dict:
     return XF.medidas(mundo, r)
 
 
-def correr(mundo: str, conds: list[str], semillas: list[int]) -> None:
+def correr(mundo: str, conds: list[str], semillas: list[int], d: str = "") -> None:
     for s in semillas:
         for c in conds:
-            f = SALIDA / mundo / c / f"s{s}.json"
+            f = SALIDA / d / mundo / c / f"s{s}.json"
             if f.exists():
                 continue
             r = (vida_pong(c, s) if mundo == "pong" else vida_w4(c, s) if mundo == "w4" else
@@ -137,12 +143,12 @@ def correr(mundo: str, conds: list[str], semillas: list[int]) -> None:
                   " ".join(f"{k}={v[0]:.3g}" for k, v in medidas(mundo, r).items()), flush=True)
 
 
-def analizar(cand: str, confianza: float = 0.95, margen: float = 0.1) -> dict:
+def analizar(cand: str, d: str = "", confianza: float = 0.95, margen: float = 0.1) -> dict:
     """Cada medida del candidato contra el default, con los tres resultados de la regla 9."""
     out = {}
     for mundo in MUNDOS:
         M = {c: {int(f.stem[1:]): medidas(mundo, json.loads(f.read_text()))
-                 for f in (SALIDA / mundo / c).glob("s*.json")} for c in (cand, "default")}
+                 for f in (SALIDA / d / mundo / c).glob("s*.json")} for c in (cand, "default")}
         ss = sorted(set(M[cand]) & set(M["default"]))
         if len(ss) < 2:
             continue
@@ -150,7 +156,7 @@ def analizar(cand: str, confianza: float = 0.95, margen: float = 0.1) -> dict:
             a, b = (np.array([M[c][s][k][0] for s in ss]) for c in (cand, "default"))
             out[k] = {"mundo": mundo, "candidato": float(a.mean()),
                       **juicio(a - b, float(b.mean()), margen, confianza)}
-    (SALIDA / f"resumen_{cand}.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    (SALIDA / d / f"resumen_{cand}.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
     for k, v in out.items():
         print(f"{k:24s} n={v['n']:<4d} {v['candidato']:.4g} contra {v['default']:.4g}  {v['diferencia']:+.4g} "
               f"[{v['ic'][0]:+.4g}, {v['ic'][1]:+.4g}]  {v['juicio']}{', gana' if v['gana'] else ''}")
@@ -202,15 +208,18 @@ def main():
     b.add_argument("mundo", choices=MUNDOS)
     b.add_argument("--conds", required=True)
     b.add_argument("--semillas", required=True)
-    sub.add_parser("analizar").add_argument("candidato", choices=list(PIEZAS))
+    e = sub.add_parser("analizar")
+    e.add_argument("candidato", choices=list(PIEZAS))
+    for x in (b, e):
+        x.add_argument("--dir", default="", help="subcarpeta de results/version, por ejemplo piloto")
     sub.add_parser("decidir")
     args = ap.parse_args()
     if args.cmd == "pong":
         correr("pong", args.conds.split(","), XB._rango(args.semillas))
     elif args.cmd == "correr":
-        correr(args.mundo, args.conds.split(","), XB._rango(args.semillas))
+        correr(args.mundo, args.conds.split(","), XB._rango(args.semillas), args.dir)
     elif args.cmd == "analizar":
-        analizar(args.candidato)
+        analizar(args.candidato, args.dir)
     else:
         decidir()
 

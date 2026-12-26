@@ -231,13 +231,15 @@ class RedTasas:
 
     def __init__(self, sizes, regla="h3c", eta=0.1, seed=0, amp=0.125, pb=0.5, gain=4.0, y0=1.0,
                  hlop_tau=None, salida="h3c", sueno=None, modos_eps=None, rala=None, repaso=None,
-                 consolidacion=None):
+                 consolidacion=None, retro=None):
         if regla not in ("h3c", "res", "fa", "dfa", "bp"):
             raise ValueError(regla)
         if salida not in ("h3c", "logodds"):
             raise ValueError(salida)
         # salida "logodds" (README 3.9 y 6.12): la salida de h3c y res aprende con d = t - e
         self.regla_salida = salida
+        # retroalimentación que aprende (Kolen-Pollack; cerebro.py): decaimiento por muestra, o None si es fija al azar
+        self.retro = retro
         rng = np.random.default_rng(seed)
         f32 = np.float32
         # capa rala fija (README 6.20; bioelastic/dendritas/rala.py): rala = (N, k), la entrada pasa por
@@ -438,6 +440,12 @@ class RedTasas:
                 if medir:
                     cambio += float(np.linalg.norm(U[:, :-1]) / (np.linalg.norm(self.W[l]) + 1e-12))
                 self.W[l] += U[:, :-1]
+                if self.retro is not None:
+                    f = (1.0 - self.retro) ** n
+                    self.W[l] *= f
+                    if l > 1:
+                        self.Y[l - 1] *= f
+                        self.Y[l - 1] += U[:, :-1].T
                 self.b[l] += U[:, -1]
             return cambio
         for l in range(first, self.L + 1):
@@ -663,10 +671,11 @@ def construir(aprendiz: str, sizes, hp: dict, seed: int, xi: float = 0.1):
     if a == "h3c_lo":            # prueba formal de la salida en log-odds (criterios_logodds.json)
         return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds")
     if a == "h3c_lo_vm":         # velocidad por modo local con salida en log-odds (criterios_modos.json)
-        return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds", modos_eps=hp["eps"])
+        return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds", modos_eps=hp["eps"], retro=hp.get("retro"))
     if a == "h3c_lo_vm_se":      # el default con sueño por necesidad de episodios (criterios_etapa5_se.json)
         su = dict({k: hp[k] for k in CLAVES_SN if k in hp}, memoria="episodica")
-        return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds", modos_eps=hp["eps"], sueno=su)
+        return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds", modos_eps=hp["eps"], sueno=su,
+                        retro=hp.get("retro"))
     if a == "h3c_lo_vm_rd":      # el default con el repaso despierto (README 6.25, H1)
         return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds", modos_eps=hp["eps"],
                         repaso={"kappa": hp["kappa"], "largo": int(hp["largo"])})
