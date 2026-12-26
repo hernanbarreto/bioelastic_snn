@@ -1,0 +1,7 @@
+== 2026-12-26T04:10:02Z python3 experiments/exp_progreso.py calibrar
+montana default s210 cpu 43s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 807.454
+montana des_3 s210 cpu 58s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 908.084
+montana des_10 s210 cpu 53s final -140.050 llega True pasos_hasta 34812.000 exitos 536 alguna_cima True primer_exito 9772.000 primer_exito_episodio 49.000 episodios 669 spikes 962.238
+montana des_30 s210 cpu 42s final -134.290 llega True pasos_hasta 20588.000 exitos 660 alguna_cima True primer_exito 5199.000 primer_exito_episodio 26.000 episodios 707 spikes 792.271
+montana des_100 s210 cpu 43s final -141.130 llega True pasos_hasta 15539.000 exitos 683 alguna_cima True primer_exito 2373.000 primer_exito_episodio 12.000 episodios 708 spikes 716.256
+montana default s211 cpu 52s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 869.551
