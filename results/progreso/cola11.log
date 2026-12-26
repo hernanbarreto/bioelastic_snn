@@ -83,3 +83,5 @@ montana media [0.0182 0.0169 0.0205 0.0216] mínimo [0.0138 0.0124 0.0142 0.0159
 carro media [0.2271 0.1697 0.1358 0.09  ] mínimo [0.1818 0.1191 0.0992 0.0489] máximo [0.288  0.2406 0.1704 0.1205]
 pong8 media [0.0633 0.097  0.1376 0.1965] mínimo [0.0464 0.0485 0.0947 0.1683] máximo [0.0711 0.1134 0.1623 0.2266]
 breakout media [0.8729 1.1905 1.1958 1.175 ] mínimo [0.6741 0.9767 1.0358 1.0625] máximo [1.1432 1.4924 1.4919 1.3354]
+w4 media [0.1246 0.1327 0.0868 0.0684] mínimo [0.1031 0.0955 0.0711 0.0519] máximo [0.1632 0.1578 0.1088 0.0805]
+== 2026-12-26T14:14:51Z env PIEZA=exp python3 experiments/exp_progreso.py correr montana exp_300_azar,exp_300_corta10,grande,cu,cu_tarde 290-299 calibracion
