@@ -2,7 +2,12 @@
  "fecha": "2026-12-26",
  "descripcion": "Factorial 2 x 2 de los dos cambios que entraron juntos al default en README 6.14: velocidad por modo (modos 0 o 0.3) y tasa (eta 0.1 o 0.3). Todo lo demás igual al default, salida en log-odds incluida. Preinscripción fijada antes de medir",
  "pregunta": "¿Alguno de los dos cambios empeoró a la red en los juegos? Regla 6 de README 2.5: no perder algo que servía sin verificar si el problema es el mundo",
- "celdas": {"m0_t01": "sin modos, tasa 0.1: el default entre 6.12 y 6.14", "m0_t03": "sin modos, tasa 0.3", "m3_t01": "modos 0.3, tasa 0.1", "m3_t03": "modos 0.3, tasa 0.3: el default vigente"},
+ "celdas": {
+  "m0_t01": "sin modos, tasa 0.1: el default entre 6.12 y 6.14",
+  "m0_t03": "sin modos, tasa 0.3",
+  "m3_t01": "modos 0.3, tasa 0.1",
+  "m3_t03": "modos 0.3, tasa 0.3: el default vigente"
+ },
  "maquina": "las cuatro celdas, el default incluido, se corren en la misma máquina, sin usar la caché de otra. Lo ya medido en otras máquinas (6.14, 6.21, exp_velocidad_montana) solo se cita, declarado",
  "piloto": "semillas 400 a 403 en MountainCar, 400 y 401 en Breakout y CartPole, 400 en Pong y W4 (results/factorial/piloto): sirvió para medir el costo y elegir las señales del observador. En MountainCar, sin modos la energía mecánica máxima por episodio sube de 0.13 a 0.56-0.60 en la vida y con modos queda en 0.12-0.17: de ahí sale H1",
  "hipotesis": {
@@ -15,9 +20,44 @@
  },
  "semillas": {
   "piloto": "400 a 499",
-  "montana": [6000, 6040], "breakout": [6000, 6060], "carro": [6000, 6040], "pong": [6000, 6040],
-  "w4": [6100, 6140], "w4_ampliacion": [6140, 6236],
-  "externo": {"smnist_mir": [6000, 6005], "pmnist_agem": [6000, 6003], "pmnist_hlop": [6000, 6003]},
+  "montana": [
+   6000,
+   6040
+  ],
+  "breakout": [
+   6000,
+   6060
+  ],
+  "carro": [
+   6000,
+   6040
+  ],
+  "pong": [
+   6000,
+   6040
+  ],
+  "w4": [
+   6100,
+   6140
+  ],
+  "w4_ampliacion": [
+   6140,
+   6236
+  ],
+  "externo": {
+   "smnist_mir": [
+    6000,
+    6005
+   ],
+   "pmnist_agem": [
+    6000,
+    6003
+   ],
+   "pmnist_hlop": [
+    6000,
+    6003
+   ]
+  },
   "nota": "6000 a 6399, verificadas libres en el README, en los JSON de criterios, en results/ y en las ramas agent/progreso y agent/energia. Las de W4 son otras que 4400 a 4671, reservadas para el criterio 3 de la etapa 4"
  },
  "tamano": {
@@ -53,5 +93,19 @@
   "observador": "en todas las vidas medidas: temperatura, entropía, repetición del acto, spikes, saturación y deriva de los rasgos y de la política sobre 32 percepciones fijas, por ventana de 5 000 pasos",
   "exploracion_contra_aprendizaje": "MountainCar moldeado por la energía mecánica (k 0.3, 6.21), donde encontrar la cima deja de ser el problema: si las cuatro celdas aprenden igual ahí, la diferencia con el premio escaso es de exploración",
   "intervenciones": "se fijan y se commitean en una adenda antes de correrlas"
+ },
+ "adenda_1": {
+  "fecha": "2026-12-26, antes de leer ninguna vida de la medición y antes de correr las intervenciones",
+  "para_que": "aislar por qué, en el piloto de MountainCar, la red sin modos encuentra el balanceo (energía mecánica que sube) y con modos no",
+  "semillas": "piloto, 410 a 419, pareadas entre variantes; celdas m0_t01 y m3_t03",
+  "variantes": "experiments/diag_factorial.py: costo_fijo, actor_sin_ocultas, critico_sin_ocultas, sin_ocultas y congelada, cada una saca un eslabón",
+  "medida": "energía mecánica máxima media por episodio en la segunda mitad de la vida",
+  "explicaciones": {
+   "A_costo": "los spikes que cuesta cada estado son un premio oculto: sin modos la actividad varía más entre estados, y la red va hacia los que gastan menos. Predice que costo_fijo baja la energía mecánica de m0_t01 al nivel de m3_t03, y una correlación negativa entre los spikes de un estado y su energía mecánica, mayor sin modos",
+   "B_deriva": "los rasgos que se mueven hacen que el valor y la política cambien solos. Predice que congelada la baja",
+   "C_lectura": "las ocultas llevan al actor o al crítico algo que la entrada sola no lleva. Predice que sacarlas de uno de los dos la baja"
+  },
+  "regla": "una explicación queda apoyada si su intervención baja la energía mecánica de m0_t01 con IC 95 % bajo 0 y al menos la mitad de la distancia con m3_t03; queda refutada si el IC excluye esa mitad. Más de una puede quedar apoyada",
+  "luego": "montana_moldeada en las cuatro celdas, semillas 410 a 419, para separar explorar de aprender"
  }
 }
