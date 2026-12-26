@@ -2,6 +2,7 @@
 temporal). Descriptivo, en semillas piloto, sin tocar criterios. Cada variante cambia una sola cosa:
 
   default          el default vigente
+  default2         el default otra vez, en la segunda máquina (el entorno se reemplazó a mitad del diagnóstico)
   cu               C con el w fijado
   cu_barajada      el mismo premio intrínseco, pero la novedad de cada paso es la de otro paso al azar de los
                    últimos 1 000: el mismo tamaño, sin dirección
@@ -34,7 +35,7 @@ from bioelastic.mundo import pong as PG  # noqa: E402
 from bioelastic.mundo.cerebro import CerebroTasas  # noqa: E402
 
 SALIDA = C.SALIDA / "diagnostico"
-BASE = {"default": "default", "cu": "cu", "cu_barajada": "cu", "cu_tarde": "cu", "cu_w1": "cu_1",
+BASE = {"default": "default", "default2": "default", "cu": "cu", "cu_barajada": "cu", "cu_tarde": "cu", "cu_w1": "cu_1",
         "cu_se_apaga": "cu", "cu_gasto": "cu", "pr": "pr", "pr_sin_ensenar": "pr"}
 PASOS = {"pong": 50000, "carro": 50000, "montana": 100000, "breakout": 200000}
 MEDIDA: dict = {}
