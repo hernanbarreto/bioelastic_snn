@@ -1,0 +1,66 @@
+{
+ "carro": {
+  "acierto": 1.0,
+  "racha_maxima": 100,
+  "intentos": 100,
+  "ingreso_por_paso": 0.00199999999999995,
+  "gasto_por_paso": 0.0013000000000003144,
+  "balance_por_paso": 0.0006999999999996358
+ },
+ "bajo": {
+  "acierto": 1.0,
+  "racha_maxima": 222,
+  "intentos": 222,
+  "ingreso_por_paso": 0.0016650000000000109,
+  "gasto_por_paso": 0.0013000000000003144,
+  "balance_por_paso": 0.00036499999999969646
+ },
+ "alto": {
+  "acierto": 0.898876404494382,
+  "racha_maxima": 55,
+  "intentos": 445,
+  "ingreso_por_paso": 0.0027749999999999984,
+  "gasto_por_paso": 0.0013000000000003144,
+  "balance_por_paso": 0.0014749999999996838
+ },
+ "alto4": {
+  "acierto": 0.9398907103825137,
+  "racha_maxima": 91,
+  "intentos": 366,
+  "ingreso_por_paso": 0.002470000000000003,
+  "gasto_por_paso": 0.0013000000000003144,
+  "balance_por_paso": 0.0011699999999996887
+ },
+ "alto6": {
+  "acierto": 0.898876404494382,
+  "racha_maxima": 55,
+  "intentos": 445,
+  "ingreso_por_paso": 0.0027749999999999984,
+  "gasto_por_paso": 0.0013000000000003144,
+  "balance_por_paso": 0.0014749999999996838
+ },
+ "alto8": {
+  "acierto": 0.8795411089866156,
+  "racha_maxima": 48,
+  "intentos": 523,
+  "ingreso_por_paso": 0.0031349999999999915,
+  "gasto_por_paso": 0.0013000000000003144,
+  "balance_por_paso": 0.0018349999999996772
+ },
+ "cruce": {
+  "acierto": 1.0,
+  "racha_maxima": 222,
+  "intentos": 222,
+  "ingreso_por_paso": 0.0016650000000000109,
+  "gasto_por_paso": 0.0013000000000003144,
+  "balance_por_paso": 0.00036499999999969646
+ },
+ "montana": {
+  "acierto": 1.0,
+  "racha_maxima": 154,
+  "intentos": 154,
+  "ingreso_por_paso": 0.002309999999999994,
+  "gasto_por_paso": 0.0013000000000003144,
+  "balance_por_paso": 0.0010099999999996793
+ }
+}

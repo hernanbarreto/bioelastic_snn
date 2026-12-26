@@ -1,0 +1,102 @@
+"""Suficiencia: ¿lo que sé alcanza para lo que la vida me pide ahora? (README 2.5, regla 10)
+
+El riesgo que motiva aprender es que lo que la red sabe deje de alcanzar, porque el desafío es nuevo o porque cambió el
+entorno. La red no recibe un aviso de tarea ni el criterio del desafío. Lee tres cosas propias: su energía, lo que gastó en
+el paso (sus spikes, sus sinapsis y el basal) y el tiempo.
+
+    ingreso = cambio de energía + gasto propio
+
+Es lo que el mundo le dio o le quitó, sin lo que ella misma gastó. Con ingreso > 0 cobró: un acierto. Un fallo es una de
+dos cosas:
+  golpe    el mundo le quitó energía (ingreso < 0);
+  sequía   gastó sin cobrar el doble de lo que paga un acierto: un hambre que lo que sabe no sacia. El doble, porque con la
+           reserva casi llena lo cobrado se ve recortado. Cubre el mundo donde fallar no cuesta nada y solo falta el premio
+           (MountainCar).
+Ninguna de las dos mira cuánta energía hay: una red en deuda que no falla es suficiente, y una con la reserva llena que
+falla no lo es. El hambre se sacia actuando con lo que se sabe.
+
+Unidad de tiempo. Una oportunidad es el tiempo en que vivir cuesta lo mismo que fallar: u = (lo que cuesta un fallo) /
+(gasto por paso). Con eso la tasa de fallos no tiene unidades: 0.05 fallos por oportunidad quiere decir que fallar pesa el
+5 % de lo que cuesta vivir, en cualquier mundo y con cualquier escala de premios.
+
+Decisión: la prueba secuencial de Wald entre dos tasas de fallo por oportunidad, `tasa` (no alcanza) y tasa / `razon`
+(alcanza), con error `alfa` de los dos lados, puesta a vigilar en forma continua (el CUSUM de Page para un proceso de
+Poisson). Cada fallo suma ln(razon) y cada oportunidad resta tasa - tasa / razon:
+  abierta (aprende)       M = min(0, M + x); cierra con M <= -h
+  cerrada (ya sabe)       A = max(0, A + x); abre con A >= h        h = ln((1 - alfa) / alfa)
+Con 0.05, 10 y 0.05: cierra tras 65 oportunidades sin fallar (51 más por cada fallo en el medio) y abre con 2 fallos en
+menos de 37 oportunidades. Las dos barreras separadas dan la histéresis.
+
+Alerta (alerta=True). La sorpresa de la anticipación llega antes que el fallo: el mundo dejó de parecerse a lo esperado.
+Sola no abre nada, porque un cambio que no hace fallar no obliga a aprender. Deja la vigilancia a mitad de camino, A >= h / 2
+(el arranque adelantado de los CUSUM), y ahí un solo fallo alcanza.
+"""
+from __future__ import annotations
+
+import math
+
+
+class Suficiencia:
+    def __init__(self, tasa: float = 0.05, razon: float = 10.0, alfa: float = 0.05, sequia: float = 2.0,
+                 tau_gasto: float = 1000.0, alerta: bool = False):
+        self.golpe = math.log(razon)
+        self.pend = tasa - tasa / razon
+        self.h = math.log((1.0 - alfa) / alfa)
+        self.sequia = float(sequia)
+        self.a_g = 1.0 / float(tau_gasto)
+        self.alerta = bool(alerta)
+        self.memoria = 1.0 - self.pend / self.golpe      # el premio se olvida en una ventana de apertura
+        self.gasto = 0.0            # gasto propio por paso, media lenta
+        self.premio = 0.0           # lo que paga un acierto: el mayor reciente
+        self.costo = 0.0            # lo que cuesta un fallo, media de los últimos
+        self.sin_cobrar = 0.0       # gastado desde el último acierto o fallo
+        self.M = self.A = 0.0
+        self.cerrada = False
+        self.fallo = False
+        self.t = 0
+        self.fallos = 0
+        self.cambios: list[tuple[int, bool]] = []        # (paso, queda cerrada)
+
+    @property
+    def oportunidad(self) -> float:
+        """Pasos en que vivir cuesta lo mismo que fallar."""
+        s = self.costo if self.costo > 0 else self.premio
+        return max(1.0, s / self.gasto) if self.gasto > 0 else 1.0
+
+    def paso(self, dE: float, gasto: float, sorpresa: bool = False) -> bool:
+        """Un paso de vida. Devuelve si lo que sabe alcanza."""
+        self.t += 1
+        self.gasto += max(self.a_g, 1.0 / self.t) * (gasto - self.gasto)
+        ingreso = dE + gasto
+        tol = 0.01 * gasto          # redondeo, no un umbral: los premios y los golpes son mucho mayores
+        self.sin_cobrar += gasto
+        pierde = 0.0
+        if ingreso > tol:
+            self.premio = max(ingreso, self.premio * self.memoria)
+            self.sin_cobrar = 0.0
+        elif ingreso < -tol:
+            pierde = -ingreso
+            self.sin_cobrar = 0.0
+        elif self.premio > 0 and self.sin_cobrar > self.sequia * self.premio:
+            pierde = self.premio
+            self.sin_cobrar = 0.0
+        self.fallo = pierde > 0
+        if self.fallo:
+            self.fallos += 1
+            self.costo = pierde if self.costo == 0 else self.costo + 0.1 * (pierde - self.costo)
+        if self.premio <= 0:        # nunca cobró: no sabe nada
+            return False
+        x = (self.golpe if self.fallo else 0.0) - self.pend / self.oportunidad
+        if self.cerrada:
+            if self.alerta and sorpresa:
+                self.A = max(self.A, 0.5 * self.h)
+            self.A = max(0.0, self.A + x)
+            if self.A >= self.h:
+                self.cerrada, self.M = False, 0.0
+                self.cambios.append((self.t, False))
+        else:
+            self.M = min(0.0, self.M + x)
+            if self.M <= -self.h:
+                self.cerrada, self.A = True, 0.0
+                self.cambios.append((self.t, True))
+        return self.cerrada

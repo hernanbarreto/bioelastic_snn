@@ -1,0 +1,203 @@
+"""Una vida de desafíos en secuencia para una sola red (README 2.5, regla 10; Lo que sigue, punto 5).
+
+Hasta acá cada juego se midió con una red recién nacida. Acá la misma red pasa de un desafío a otro sin reiniciarse: el mundo
+cambia de desafío cuando se domina, o cuando se acaba el tope de pasos, y no avisa. La energía sigue de uno a otro.
+
+Un ojo y un cuerpo para todos los juegos:
+  * Entrada común, de N_OJO líneas sensoriales más la copia eferente del último acto (3). Cada juego dibuja en el ojo su código
+    de siempre (pong.py, carro.py, montana.py, atrapar.py), sin la copia eferente. No hay etiqueta de tarea: lo que distingue
+    a un juego de otro es lo que se ve. Con ojo="comun" todos dibujan desde la primera línea y comparten líneas; con
+    ojo="propio" cada juego tiene las suyas, la variante que separa la interferencia en la entrada de la de las ocultas.
+  * Salida común, 3 actos: bajar o izquierda, quedarse, subir o derecha. CartPole de Gymnasium tiene dos; acá el del medio es no
+    empujar (fuerza 0), sin tocar la dinámica.
+
+Un desafío es un diccionario: juego, racha (intentos seguidos sin fallar para darlo por dominado), tope (pasos para lograrlo) y quedarse (pasos
+que sigue ahí después de dominarlo, viviendo de lo que sabe), o pasos (duración fija, se domine o no). En Pong, además, nivel (la escala del mundo que evoluciona de README 6.19, fija) y cruce. Un
+intento es una llegada de la pelota a la paleta, una caída de atrapar o un episodio de MountainCar; en CartPole, un episodio que
+llega en pie a los 200 pasos, el tope de CartPole-v0.
+
+La calle cerrada (cruce=True, en Pong): con la pelota muy arriba de la paleta, en los sitios 6 y 7 de 8, bajar y subir quedan
+cambiados. Es un cambio local: se ve dónde rige, lo demás del juego es igual y se puede resolver.
+"""
+from __future__ import annotations
+
+import dataclasses
+from typing import NamedTuple
+
+import numpy as np
+
+from . import atrapar as AT
+from . import carro as CP
+from . import montana as MC
+from . import pong as PG
+from .juegos import AgenteCerebro
+
+N_ACTOS = 3
+CAMPOS = {"pong": 2 * PG.N_SITIOS, "carro": 4 * CP.K_CAMPOS, "montana": MC.N_LUGAR, "atrapar": AT.N_SENTIDOS - AT.N_ACTOS}
+N_OJO = {"comun": max(CAMPOS.values()), "propio": sum(CAMPOS.values())}
+SITIO_CRUCE = 6
+
+
+class Obs(NamedTuple):
+    lineas: np.ndarray      # lo que ve el ojo, N_OJO líneas en [0, 1]
+    simbolo: int            # lo que la percepción anterior debía anticipar, -1 si nada
+    E: float
+    intento: int            # 1 acierto, 0 fallo, -1 si en este paso no terminó un intento
+
+
+class _Pong:
+    def __init__(self, d: dict, semilla: int):
+        b = PG.ConfigPong()
+        n = int(d.get("nivel", 0))
+        self.cfg = dataclasses.replace(b, v_pelota=b.v_pelota * (1 + b.dv_nivel * n),
+                                       paleta=max(b.paleta_min, b.paleta - b.dL_nivel * n))
+        self.cruce = bool(d.get("cruce", False))
+        self.m = PG.MundoPong(self.cfg, semilla)
+        self.o = self.m.observar()
+        self.previo, self.s_previo = np.zeros(PG.N_SITIOS), -1
+
+    def ver(self):
+        x = PG.codificar(self.o, self.cfg, self.previo, -1, 0.0)[:2 * PG.N_SITIOS]
+        s = PG.sitio(self.o, self.cfg)
+        sim = PG.simbolo(s) if s >= 0 and self.s_previo >= 0 else -1
+        self.previo, self.s_previo = x[:PG.N_SITIOS].copy(), s
+        return x, sim
+
+    def acto(self, a: int) -> int:
+        return 2 - a if self.cruce and self.s_previo >= SITIO_CRUCE else a
+
+    def paso(self, a, spk, syn):
+        self.o = self.m.paso(self.acto(a), spk, syn)
+        return 1 if self.o.golpe else 0 if self.o.error else -1
+
+    def control(self) -> int:
+        """El seguidor que ve solo el sitio (README 6.19) y sabe dónde está el cruce."""
+        return self.acto(PG.AgenteSeguidorCodificado(self.cfg).paso(self.o))
+
+
+class _Episodios:
+    """MountainCar, CartPole y atrapar: el código de cada juego, sin su copia eferente."""
+
+    def __init__(self, mod, mundo, cfg, semilla: int, k: int):
+        self.mod, self.k = mod, k
+        self.m = mundo(cfg, semilla)
+        self.o = self.m.observar()
+
+    def ver(self):
+        return self.mod.codificar(self.o, -1)[:self.k], self.mod.simbolo(self.o)
+
+    def paso(self, a, spk, syn):
+        self.o = o = self.m.paso(a, spk, syn)
+        if self.mod is AT:
+            return -1 if not o.fin else int(o.r_juego > 0)
+        return -1 if not (o.fin or o.corte) else int(o.fin if self.mod is MC else o.corte)
+
+    def control(self) -> int:
+        o = self.o
+        if self.mod is AT:
+            return AT.AgenteSeguidor().paso(o)
+        return MC.AgenteBombeo().paso(o) if self.mod is MC else 2 * CP.AgentePD().paso(o)
+
+
+class _Carro(_Episodios):
+    def paso(self, a, spk, syn):
+        self.m.env.force_mag = 0.0 if a == 1 else 10.0
+        return super().paso(int(a == 2), spk, syn)
+
+
+def _crear(d: dict, semilla: int):
+    j = d["juego"]
+    if j == "pong":
+        return _Pong(d, semilla)
+    if j == "carro":
+        return _Carro(CP, CP.MundoCarro, CP.ConfigCarro(limite=200), semilla, CAMPOS[j])
+    if j == "montana":
+        return _Episodios(MC, MC.MundoMontana, MC.ConfigMontana(), semilla, CAMPOS[j])
+    return _Episodios(AT, AT.MundoAtrapar, AT.ConfigAtrapar(), semilla, CAMPOS["atrapar"])
+
+
+class MundoDesafios:
+    def __init__(self, guion: list[dict], semilla: int, ojo: str = "comun", E0: float = 0.5):
+        self.guion, self.semilla, self.ojo = list(guion), int(semilla), ojo
+        self.t = 0
+        self.gasto = 0.0
+        self.fases: list[dict] = []
+        self.fin = False
+        self._entrar(E0)
+
+    def _entrar(self, E: float) -> None:
+        i = len(self.fases)
+        self.d = self.guion[i]
+        self.j = _crear(self.d, int(np.random.SeedSequence([self.semilla, 1234, i]).generate_state(1)[0]))
+        self.j.m.E = float(E)
+        self.j.o = self.j.o._replace(E=float(E))
+        self.g0 = self.j.m.gasto
+        self.racha = 0
+        self.fase = {"desafio": self.d, "t0": self.t, "t1": None, "domina": False, "intentos": []}
+        self.fases.append(self.fase)
+        self._obs = self._mirar(-1)
+
+    def _mirar(self, intento: int) -> Obs:
+        x, s = self.j.ver()
+        y = np.zeros(N_OJO[self.ojo])
+        i = 0 if self.ojo == "comun" else sum(v for k, v in CAMPOS.items()
+                                              if list(CAMPOS).index(k) < list(CAMPOS).index(self.d["juego"]))
+        y[i:i + len(x)] = x
+        return Obs(y, int(s), float(self.j.o.E), intento)
+
+    def observar(self) -> Obs:
+        return self._obs
+
+    def control(self) -> int:
+        return self.j.control()
+
+    def paso(self, a: int, spikes: float = 0.0, sinapsis: float = 0.0) -> Obs:
+        r = self.j.paso(int(a), spikes, sinapsis)
+        self.t += 1
+        self.gasto += self.j.m.gasto - self.g0
+        self.g0 = self.j.m.gasto
+        f, d = self.fase, self.d
+        if r >= 0:
+            f["intentos"].append((self.t, r))
+            self.racha = self.racha + 1 if r else 0
+            if "racha" in d and not f["domina"] and self.racha >= d["racha"]:
+                f["domina"], f["t_domina"] = True, self.t
+        n = self.t - f["t0"]
+        fin = n >= d["pasos"] if "pasos" in d else (self.t >= f["t_domina"] + d.get("quedarse", 0) if f["domina"]
+                                                    else n >= d["tope"])
+        if fin:
+            f["t1"] = self.t
+            if len(self.fases) == len(self.guion):
+                self.fin = True
+            else:
+                self._entrar(self.j.o.E)        # el desafío nuevo empieza sin aviso, con la energía que quedó
+                self._obs = self._obs._replace(intento=r)
+                return self._obs
+        self._obs = self._mirar(r)
+        return self._obs
+
+
+class Interfaz:
+    """La interfaz delgada de `juegos.AgenteCerebro` para el ojo común."""
+
+    ACTO_REPOSO = 1
+    N_ACTOS = N_ACTOS
+
+    def __init__(self, ojo: str = "comun"):
+        self.n = N_OJO[ojo]
+        self.N_SENTIDOS = self.n + N_ACTOS
+
+    def codificar(self, o: Obs, accion_previa: int) -> np.ndarray:
+        x = np.zeros(self.N_SENTIDOS)
+        x[:self.n] = o.lineas
+        if accion_previa >= 0:
+            x[self.n + accion_previa] = 1.0
+        return x
+
+    @staticmethod
+    def simbolo(o: Obs) -> int:
+        return o.simbolo
+
+
+def agente(semilla: int, version: str = "default", ojo: str = "comun") -> AgenteCerebro:
+    return AgenteCerebro(Interfaz(ojo), semilla, version)

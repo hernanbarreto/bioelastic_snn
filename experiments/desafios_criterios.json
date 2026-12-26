@@ -1,0 +1,390 @@
+{
+ "fecha": "2026-12-26",
+ "estado": "preinscripto antes de correr ninguna vida piloto ni de medición. Antes hubo sondeos de menos de un minuto con las semillas 10000 a 10002, que se declaran abajo",
+ "reglas": "README 2.5, reglas 9 y 10",
+ "preguntas": {
+  "mundo": "¿Una sola red que pasa de un desafío a otro olvida lo que dominaba?",
+  "mecanismo": "¿Una red que aprende solo cuando lo que sabe no alcanza descansa cuando alcanza, sin rendir menos, y se reabre cuando algo cambia?"
+ },
+ "desafios": {
+  "carro": {
+   "juego": "carro",
+   "racha": 10,
+   "tope": 50000,
+   "quedarse": 10000
+  },
+  "bajo": {
+   "juego": "pong",
+   "nivel": 0,
+   "racha": 60,
+   "tope": 80000,
+   "quedarse": 10000
+  },
+  "alto": {
+   "juego": "pong",
+   "nivel": 6,
+   "racha": 20,
+   "tope": 100000,
+   "quedarse": 10000
+  },
+  "alto4": {
+   "juego": "pong",
+   "nivel": 4,
+   "racha": 60,
+   "tope": 100000,
+   "quedarse": 0
+  },
+  "alto6": {
+   "juego": "pong",
+   "nivel": 6,
+   "racha": 60,
+   "tope": 100000,
+   "quedarse": 0
+  },
+  "alto8": {
+   "juego": "pong",
+   "nivel": 8,
+   "racha": 60,
+   "tope": 100000,
+   "quedarse": 0
+  },
+  "cruce": {
+   "juego": "pong",
+   "nivel": 0,
+   "cruce": true,
+   "racha": 60,
+   "tope": 80000,
+   "quedarse": 10000
+  },
+  "montana": {
+   "juego": "montana",
+   "racha": 10,
+   "tope": 100000,
+   "quedarse": 10000
+  }
+ },
+ "guiones": {
+  "secuencia": {
+   "fases": [
+    "carro",
+    "bajo",
+    "alto",
+    "carro",
+    "bajo"
+   ],
+   "visitas": {
+    "de": [
+     "carro",
+     "bajo",
+     "alto"
+    ],
+    "rondas": 4,
+    "pasos": 3000
+   },
+   "examen": 4000,
+   "injerto": true
+  },
+  "calle": {
+   "fases": [
+    "bajo",
+    "cruce",
+    "bajo"
+   ],
+   "examen": 4000,
+   "politica": true
+  },
+  "quietud": {
+   "fases": [
+    {
+     "de": "bajo",
+     "quedarse": 0
+    },
+    {
+     "de": "bajo",
+     "pasos": 200000
+    }
+   ],
+   "serie": 10000
+  },
+  "quietud_carro": {
+   "fases": [
+    {
+     "de": "carro",
+     "quedarse": 0
+    },
+    {
+     "de": "carro",
+     "pasos": 100000
+    }
+   ],
+   "serie": 10000
+  },
+  "nueva_alto": {
+   "fases": [
+    "alto"
+   ],
+   "examen": 4000
+  },
+  "nueva_cruce": {
+   "fases": [
+    "cruce"
+   ],
+   "examen": 4000
+  },
+  "turnos": {
+   "fases": [],
+   "visitas": {
+    "de": [
+     "carro",
+     "bajo",
+     "alto"
+    ],
+    "rondas": 25,
+    "pasos": 2000
+   },
+   "examen": 4000
+  },
+  "secuencia_ojo_propio": {
+   "fases": [
+    "carro",
+    "bajo",
+    "alto",
+    "carro",
+    "bajo"
+   ],
+   "examen": 4000,
+   "injerto": true,
+   "ojo": "propio"
+  },
+  "secuencia_montana": {
+   "fases": [
+    "montana",
+    "bajo",
+    "alto",
+    "montana",
+    "bajo"
+   ],
+   "examen": 4000,
+   "injerto": true
+  },
+  "piloto_alto4": {
+   "fases": [
+    "bajo",
+    "alto4"
+   ],
+   "examen": 4000
+  },
+  "piloto_alto6": {
+   "fases": [
+    "bajo",
+    "alto6"
+   ],
+   "examen": 4000
+  },
+  "piloto_alto8": {
+   "fases": [
+    "bajo",
+    "alto8"
+   ],
+   "examen": 4000
+  }
+ },
+ "por_que_estos_desafios": {
+  "primero": "CartPole y no MountainCar: el default llega a la cima en pocas vidas y la secuencia quedaría trabada en el primer desafío. MountainCar va en secuencia_montana, con la pieza del silencio",
+  "carro": "un intento es un episodio que llega en pie a los 200 pasos, el tope de CartPole-v0. Diez seguidos: con 10 aciertos sin fallo, la tasa de fallo es menor que 0.26 con 95 % de confianza",
+  "bajo": "el control que ve lo mismo que la red no erra nunca en el nivel 0. Sesenta golpes seguidos",
+  "alto": "el nivel 20 no sirve con 8 sitios: el control que ve lo mismo que la red acierta 0.27. En los niveles 4, 6 y 8 acierta 0.94 a 0.96, 0.90 a 0.91 y 0.87 a 0.88. El nivel 6 con racha 20 es provisorio; lo fijan las piloto con la regla de abajo",
+  "cruce": "la calle cerrada: con la pelota muy arriba de la paleta, bajar y subir quedan cambiados. El control que sabe dónde está el cruce no erra"
+ },
+ "etiqueta": "ninguna. La red ve el dibujo de cada juego en el mismo ojo. Que una sola red pueda con los tres se comprueba con el control turnos",
+ "sondeos_previos": "semillas 10000 a 10002. El default domina CartPole en 8 000 a 15 000 pasos y Pong bajo en 20 000 a 52 000. Tras aprender Pong bajo, la copia congelada acierta 0 en CartPole, donde acertaba 0.93 a 1.0, en las tres vidas miradas, también con ojo propio. No cuentan como medición La quietud, en una vida de CartPole (semilla 10001, 40 000 pasos después de dominarlo): con suf cierra a los 10 467 pasos y desde ahí no gasta en aprender ni cambia ningún peso, con los mismos 2 fallos que el default; suf_alerta reabre con un fallo. El silencio de la vida con la red satisfecha (experiments/diag_silencio_satisfecho.py, 8 000 pasos por mundo, el control juega y la red mira): la necesidad de explorar queda en 0.025 como máximo en MountainCar y en 0.007 o menos en Pong, CartPole y atrapar, así que no explora",
+ "piloto": {
+  "semillas": [
+   10003,
+   10013
+  ],
+  "alto": "con piloto_alto4, piloto_alto6 y piloto_alto8 y el default. Se elige el nivel más alto en que 8 de 10 vidas o más llegan a una racha de 20 en el tope, y la racha más larga de 10, 20, 30, 40 y 60 que cumple lo mismo. Si ninguno cumple con 20, el nivel 4 con la racha más larga que cumpla. Se informa cuánto acierta en ese nivel la red que solo sabe el bajo: tiene que quedar 10 % o más debajo de lo que logra al dominarlo; si no, lo que sabe ya alcanza y se toma el nivel siguiente",
+  "alerta": "suf contra suf_alerta en calle y quietud. Se toma suf_alerta si nota el cruce antes (mediana de pasos hasta reabrir) y su reposo en quietud no baja más de 5 puntos; si no, suf. No se elige ningún otro número: tasa 0.05, razón 10, error 0.05 y sequía 2 salen de la cuenta y quedan fijos",
+  "no_descartan": "las piloto eligen el ajuste y no rechazan, salvo un daño grande y claro"
+ },
+ "semillas_medicion": {
+  "secuencia": {
+   "primera": [
+    11000,
+    11030
+   ],
+   "ampliacion": [
+    11030,
+    11060
+   ]
+  },
+  "calle": {
+   "primera": [
+    11100,
+    11130
+   ],
+   "ampliacion": [
+    11130,
+    11160
+   ]
+  },
+  "quietud": {
+   "primera": [
+    11200,
+    11220
+   ],
+   "ampliacion": [
+    11220,
+    11240
+   ]
+  },
+  "quietud_carro": {
+   "primera": [
+    11300,
+    11320
+   ],
+   "ampliacion": [
+    11320,
+    11340
+   ]
+  },
+  "nueva_alto": {
+   "primera": [
+    11000,
+    11030
+   ]
+  },
+  "nueva_cruce": {
+   "primera": [
+    11100,
+    11130
+   ]
+  },
+  "turnos": {
+   "primera": [
+    11000,
+    11015
+   ]
+  },
+  "secuencia_ojo_propio": {
+   "primera": [
+    11000,
+    11015
+   ]
+  },
+  "secuencia_montana": {
+   "primera": [
+    11400,
+    11420
+   ]
+  }
+ },
+ "condiciones": "default y la pieza elegida en las piloto, pareadas por semilla y en la misma máquina. nueva_alto, turnos y secuencia_ojo_propio, solo con el default. secuencia_montana, con sil y con la pieza más sil. La quietud se mide sin ningún mecanismo de explorar",
+ "controles": {
+  "red nueva por desafío": "el primer desafío de cada guion es una red nueva; los otros, nueva_alto y nueva_cruce, y el primer tramo de calle para Pong bajo",
+  "red congelada": "tras cada desafío se examina una copia que no aprende. Es lo que sabe en ese momento, y el techo de lo que podría conservar",
+  "turnos": "los tres desafíos intercalados en tramos de 2 000 pasos. Si conserva CartPole mejor que la secuencia, la red tiene lugar para los tres y lo que falta en la secuencia es olvido y no capacidad",
+  "injerto": "la red de después con la acción o con la corteza de cuando dominaba CartPole: dice qué parte se pisó, y por eso qué protección corresponde",
+  "ojo propio": "sin líneas compartidas: separa la interferencia en la entrada de la de las ocultas"
+ },
+ "medidas_mundo_default": {
+  "olvida": "acierto de la copia congelada en un desafío, recién dominado menos después de los desafíos nuevos. Olvida si el IC del 97.5 % de la pérdida queda entero sobre 0 y la pérdida media es del 10 % o más. Vale con que olvide uno de los dos, CartPole o Pong bajo",
+  "valido": "además, quien domina puede vivir de eso: el balance del control programado, pagando 900 spikes por paso, es positivo en todos los desafíos (exp_desafios.py validez); y turnos conserva CartPole más que la secuencia",
+  "prediccion": "olvida CartPole por completo. En Pong bajo, después del alto, poco o nada: es la misma habilidad",
+  "otras": "pasos hasta dominar cada desafío y contra la red nueva; pasos para recuperarlo al volver contra la primera vez; acierto en los primeros 20 intentos al volver; energía de aprender por fase"
+ },
+ "medidas_mecanismo": {
+  "1 quietud (principal)": "en la segunda mitad de la fase quieta: energía de aprender por paso y cambio de los pesos por bloque de 10 000 pasos, de lo que decide y de la corteza. Descansa si la media es el 10 % o menos de la del default, con el IC del 97.5 % de la diferencia entero del lado bueno. Se sostiene si el acierto no queda 10 % debajo del default (extremo malo del IC) y la energía al final no es menor que al empezar la segunda mitad",
+  "2 calle": "pasos hasta reabrir tras el cambio, en las vidas que estaban en reposo; pasos hasta dominar el cruce, contra el default y contra la red nueva; cuánto cambia la política en la zona del cambio y en el resto; acierto en los primeros 40 intentos cuando vuelve la condición original",
+  "3 convivencia": "acierto en las visitas y en el examen final, y energía de aprender en las visitas",
+  "4 aprender": "pasos hasta dominar cada desafío nuevo y vidas que lo dominan: que aprender menos no atrase",
+  "prediccion": "1, cumple. 2, reabre en menos de 1 000 pasos; al volver la condición original no recuerda la vieja, porque lo nuevo se escribió encima. 3, no mejora: dejar de aprender no protege lo sabido de lo que se aprende después. 4, sin daño"
+ },
+ "regla_de_decision": "la de la regla 9: gana, daña (IC del 97.5 % entero del lado malo y 10 % o más) o faltan vidas. Dos miradas como máximo, la primera tanda y la ampliación. La duda amplía y no descarta. Si cumple 1 y 4 sin daño, la pieza sigue a los mundos de la batería y a W4 antes de ir al default. Si 3 falla, como se predice, sigue una sola protección, elegida por el injerto: si se pisó la acción, la consolidación en la sinapsis encendida solo en reposo; si se pisó la corteza, el sueño de episodios",
+ "cuenta_de_abrir_y_cerrar": {
+  "unidad": "una oportunidad: los pasos en que vivir cuesta lo mismo que fallar. En Pong bajo, unos 78 pasos con 900 spikes por paso, cerca de una llegada",
+  "cierra": "65 oportunidades sin fallar, 51 más por cada fallo en el medio",
+  "abre": "2 fallos en menos de 37 oportunidades",
+  "simulacion": "400 corridas por fila, en oportunidades; columnas: fallos por oportunidad, media hasta abrir, media hasta cerrar, fracción del tiempo cerrada",
+  "tabla": [
+   [
+    0.001,
+    27362,
+    67,
+    0.998
+   ],
+   [
+    0.002,
+    6890,
+    69,
+    0.99
+   ],
+   [
+    0.005,
+    1401,
+    78,
+    0.947
+   ],
+   [
+    0.01,
+    438,
+    93,
+    0.824
+   ],
+   [
+    0.02,
+    148,
+    145,
+    0.505
+   ],
+   [
+    0.03,
+    86,
+    195,
+    0.305
+   ],
+   [
+    0.05,
+    44,
+    515,
+    0.078
+   ],
+   [
+    0.1,
+    19,
+    6808,
+    0.003
+   ],
+   [
+    0.2,
+    10,
+    97363,
+    0.0
+   ],
+   [
+    0.4,
+    5,
+    null,
+    0.0
+   ]
+  ],
+  "contra_6.32": "comparar dos políticas parecidas pedía 81 000 pasos. Notar que quien no fallaba pasa a fallar 0.4 veces por oportunidad pide 5 oportunidades, unos 400 pasos"
+ },
+ "lectura": {
+  "funciono": {
+   "Senn y Fusi 2005, https://physiologie.unibe.ch/PublicationPDF/Senn2005NeuralComput_2.pdf": "una sinapsis cambia solo si la respuesta es incorrecta; sin esa condición el aprendizaje oscila y no avanza. Analizado en una neurona de salida con maestro",
+   "Santucci, Baldassarre y Mirolli 2013, https://pmc.ncbi.nlm.nih.gov/articles/PMC3824099": "la señal que mejor reparte el aprendizaje entre destrezas es la que está atada a la competencia: se apaga al dominar una y reaparece con una tarea nueva",
+   "Bourke 2021, https://cora.ucc.ie/bitstreams/164094e7-6656-48ed-bbce-bc6ba3ca4c68/download": "el CUSUM para notar que subió la tasa de un proceso de Poisson, con la referencia de la prueba de Wald y el arranque a mitad de camino",
+   "Shibata et al. 2017, https://par.nsf.gov/servlets/purl/10067775": "seguir entrenando unos 20 minutos después de dominar protege lo aprendido de la tarea siguiente",
+   "PMC11751834, https://pmc.ncbi.nlm.nih.gov/articles/PMC11751834": "en una destreza motora, seguir en la meseta baja la interferencia en los dos sentidos; 10 personas por grupo"
+  },
+  "chocaron": {
+   "Shibata et al. 2017": "lo sobreaprendido estorba aprender lo siguiente, por unas 3.5 horas o menos",
+   "Smith y Graybiel 2016, https://pmc.ncbi.nlm.nih.gov/articles/PMC4808096": "con el hábito, la señal de error del estriado dorsolateral casi desaparece y vuelve cuando cambia el valor del premio. Por eso acá el reposo no apaga la cuenta de fallos",
+   "Santucci et al. 2013": "las señales que se apagan rápido dejan la destreza a medio aprender, con 80 % de acierto. Por eso cerrar pide más evidencia que abrir",
+   "Stemerding et al. 2022, https://pmc.ncbi.nlm.nih.gov/articles/PMC8831535/": "no se replicó que un solo error de predicción baste para desestabilizar una memoria",
+   "Bourke 2021": "si los fallos no llegan como un proceso de Poisson, las falsas alarmas se apartan de la cuenta",
+   "Wolczyk et al. 2021 (Continual World), https://arxiv.org/pdf/2105.10919": "seguir entrenando sin protección olvida 0.73 de 1; las protecciones que casi borran el olvido suelen frenar lo nuevo, y proteger al crítico daña: conviene proteger al actor"
+  }
+ }
+}

@@ -155,6 +155,21 @@ delta_u en lugar de delta, y se olvida solo en tau_explorar pasos (4 000, los de
 conocer, el sesgo se borra. El actor y el crítico de la vida aprenden solo con delta. La elegibilidad usa la probabilidad con que se eligió, sesgo
 incluido: su media sobre los actos es 0, así que un error de TD que no depende del acto no escribe nada. Con la
 probabilidad propia quedaría escrito (pi_conducta - pi_propia) por el error medio: la exploración pasaría al actor.
+
+El silencio de la vida (silencio=True, con explorar): el sesgo se expresa solo cuando nada de lo que pasa enseña. El
+silencio es S = b^2 / q, con b la media móvil del balance de energía por paso (la de g3) y q la de su cuadrado, con el
+mismo tiempo: la parte de lo que le pasa que explica un gasto constante. Va de 0 a 1 y no tiene unidades: multiplicar
+los premios y los costos por un número no lo cambia. Vale 1 si cada paso le hace lo mismo y cerca de 0 si unos pasos
+le hacen algo muy distinto que otros. No hay umbral: el sesgo se multiplica por S. La necesidad es N_exp S: la energía
+baja y nada la cambia. W_x aprende siempre que haya algo por conocer: la memoria de cómo explorar está en las
+preferencias y el silencio solo decide cuándo se usan, así que tras un premio aislado el sesgo se calla y, si el premio
+no vuelve, la red retoma lo que ya sabía hacer.
+
+La suficiencia es el reposo (candidata; suficiencia = True o un dict; suficiencia.py; README 2.5, regla 10). Lo que abre
+la plasticidad es el riesgo de que lo que sabe no alcance, leído en sus fallos y su gasto, y no la energía que tiene. Si no
+alcanza, aprende como el default. Si alcanza, está en reposo atento: ni el actor, ni el crítico, ni la corteza cambian, y no
+explora, aunque tenga hambre o la vida esté en silencio. Sigue percibiendo, anticipando y contando fallos: dos cercanos la
+reabren. En el período crítico aprende siempre.
 """
 from __future__ import annotations
 
@@ -166,6 +181,7 @@ from ..dendritas.proyeccion import ProyeccionHebbiana
 from ..dendritas.rala import CapaRala
 from ..dendritas.rate import RateNet
 from .aprendiz import AprendizTresFactores, _Plastica
+from .suficiencia import Suficiencia
 
 PLASTICIDADES = ("completa", "reservorio", "congelada")
 COMPUERTAS = ("siempre", "deficit", "azar", "alostatica", "alostatica_sorpresa", "alostatica_informacion")
@@ -234,7 +250,8 @@ class CerebroTasas(AprendizTresFactores):
                  accion_reposo: int | None = 0, compuerta_accion: dict | None = None,
                  consolidacion: dict | None = None, bajo_consumo: dict | None = None,
                  curiosidad: float = 0.0, prospectiva=(), desconocido: float = 0.0, explorar: float = 0.0,
-                 tau_explorar: float = 4000.0):
+                 tau_explorar: float = 4000.0, silencio: bool = False,
+                 suficiencia: bool | dict | None = None, precios=(0.0004, 1.0e-6, 4.0e-8)):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -305,6 +322,8 @@ class CerebroTasas(AprendizTresFactores):
         # explorar en la elección: el mismo crítico enseña a unas preferencias aparte, que solo sesgan la elección
         self.w_exp = float(explorar)
         self.tau_exp = float(tau_explorar)
+        self.silencio = bool(silencio)
+        self.potencia = 0.0         # media móvil del cuadrado del cambio de energía por paso (solo con silencio)
         self.sesgo_exp = np.zeros(n_acciones)
         if self.w_exp > 0:
             if self.w_cur > 0 or self.w_des > 0:
@@ -387,6 +406,9 @@ class CerebroTasas(AprendizTresFactores):
         self.aprendiendo = True     # modo de la necesidad de información (alostatica_informacion)
         self._spk = 0
         self._syn = 0
+        # suficiencia; precios: lo que cuesta vivir un paso, un spike y una sinapsis (los del mundo digital)
+        self.suf = Suficiencia(**(suficiencia if isinstance(suficiencia, dict) else {})) if suficiencia else None
+        self.precios = tuple(float(v) for v in precios)
         self._T = np.eye(4, dtype=np.float32)
         self.cuenta = dict(spk_percibir=0.0, spk_aprender=0.0, syn_red=0.0, syn_lectura=0.0,
                            eventos=0, necesidad=0.0, compuerta=0.0, pasos=0, validos=0,
@@ -458,12 +480,19 @@ class CerebroTasas(AprendizTresFactores):
             self.cuenta.update(modo_bajo=0.0)
 
     # ------------------------------------------------------------------ compuerta
+    @property
+    def sabe(self) -> bool:
+        """Lo que sabe alcanza (suficiencia.py). Siempre falso sin la pieza y en el período crítico."""
+        return self.suf is not None and self.suf.cerrada and self.cuenta["pasos"] > self.periodo_critico
+
     def _hambre(self, E: float) -> float:
         E_eq = self.g.E_eq
         return float(np.clip(2.0 * (E_eq - E) / E_eq, 0.0, 1.0))
 
     def probabilidad_evento(self, necesidad: float, E: float | None = None) -> float:
         c = self.compuerta
+        if self.sabe:
+            return 0.0
         if c == "siempre" or 0 < self.cuenta["pasos"] <= self.periodo_critico:
             return 1.0
         if c == "azar":
@@ -487,6 +516,12 @@ class CerebroTasas(AprendizTresFactores):
         self._valido_ant = bool(valido) and hubo
 
     def _resultado(self, simbolo: int, valido: bool, necesidad: float, E: float | None = None) -> None:
+        if self.suf is not None and E is not None and self._E_prev is not None:
+            b, s, y = self.precios      # lo que gastó en el paso anterior, que el mundo ya cobró
+            # la sorpresa es la de g3: el error de anticipación reciente pasó al habitual
+            self.suf.paso(E - self._E_prev, b + s * self._spk + y * self._syn,
+                          self.error - self.error_lento > self.delta)
+            self.cuenta["pasos_sabe"] = self.cuenta.get("pasos_sabe", 0) + int(self.sabe)
         self._spk = 0
         self._syn = 0
         c = self.cuenta
@@ -497,6 +532,8 @@ class CerebroTasas(AprendizTresFactores):
         if E is not None:
             if self._E_prev is not None:
                 self.balance += self.a_bal * ((E - self._E_prev) - self.balance)
+                if self.silencio:
+                    self.potencia += self.a_bal * ((E - self._E_prev) ** 2 - self.potencia)
             self._E_prev = E
             if self.bc is not None:
                 # la señal de deuda: la necesidad de energía de g3, filtrada (la escala lenta de la leptina)
@@ -776,6 +813,9 @@ class CerebroTasas(AprendizTresFactores):
     def percibir(self, x: np.ndarray, ctx: np.ndarray) -> float:
         if self.pendientes > 0:          # dormida: sin percepción
             self._x_prev = None
+            if self.w_des > 0 or self.w_exp > 0:
+                self._v_des = None       # al despertar, lo de antes del sueño no se compara con lo de ahora
+                self.delta_u = 0.0
             return self.valor
         xr = np.clip(np.asarray(x, np.float32)[self.sentidos], 0.0, 1.0)
         if self.conteo is not None:
@@ -840,8 +880,21 @@ class CerebroTasas(AprendizTresFactores):
         self._syn += n
         self.cuenta["syn_explorar"] += n
 
-    def _sesgo_explorar(self) -> np.ndarray:
+    def _necesidad_explorar(self) -> float:
+        """Cuánto explorar ahora, en [0, 1]. Hoy hay un solo motivo, la necesidad: la energía baja y, con silencio, nada de
+        lo que pasa enseña. Si lo que sabe alcanza, es 0: no explorar no mata. Otro motivo (README 2.5, regla 10: por
+        gusto, con reserva de sobra) entraría acá, sin tocar lo demás."""
+        if self.sabe:
+            return 0.0
         n_exp = float(np.clip(-self.tau * self.balance / self.g.E_eq, 0.0, 1.0))
+        if self.silencio:
+            S = self.balance ** 2 / self.potencia if self.potencia > 0 else 0.0
+            self.cuenta["silencio"] = self.cuenta.get("silencio", 0.0) + S
+            n_exp *= S
+        return n_exp
+
+    def _sesgo_explorar(self) -> np.ndarray:
+        n_exp = self._necesidad_explorar()
         b = n_exp * (self.W_x @ self.phi)
         self.sesgo_exp = b - b.mean()
         self.cuenta["necesidad_explorar"] += n_exp
@@ -887,7 +940,7 @@ class CerebroTasas(AprendizTresFactores):
         return G
 
     def aprender(self, delta: float, ganancia: float) -> None:
-        if self.pendientes > 0:          # dormida: el actor y el crítico no aprenden
+        if self.pendientes > 0 or self.sabe:      # dormida, o lo que sabe alcanza: el actor y el crítico no aprenden
             return
         g = self.g
         if self.cadenas and self.plasticidad != "congelada":
