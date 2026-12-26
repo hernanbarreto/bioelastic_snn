@@ -211,3 +211,11 @@ piloto chico24 carro 102 {'carro': 429.49, 'llega': True, 'pasos_hasta': 14236.0
  "ancho": 25
 }
 == fin
+== 2026-12-26T03:41:07Z python3 experiments/exp_bajo_consumo.py medir default,bc1 juegos
+medicion default pong 7000 {'pong_sesion': 1.457, 'pong_vida': 0.927, 'pong_mundo': 13.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 12500.0, 'deuda': 0.233, 'spikes': 606.3, 'sinapsis': 945.014, 'E_final': 0.44, 'cpu_s': 43.209}
+medicion bc1 pong 7000 {'pong_sesion': 1.529, 'pong_vida': 1.0, 'pong_mundo': 15.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 17500.0, 'deuda': 0.3, 'spikes': 434.334, 'sinapsis': 913.489, 'E_final': 0.693, 'cpu_s': 43.48}
+medicion default breakout 7000 {'breakout': 10.39, 'llega': True, 'pasos_hasta': 32278.0, 'deuda': 0.475, 'spikes': 719.851, 'sinapsis': 572.715, 'E_final': 0.695, 'modo_bajo': 0.0, 'cpu_s': 52.772}
+medicion bc1 breakout 7000 {'breakout': 8.78, 'llega': True, 'pasos_hasta': 34086.0, 'deuda': 0.475, 'spikes': 639.772, 'sinapsis': 558.519, 'E_final': 0.697, 'modo_bajo': 0.642, 'cpu_s': 64.535}
+medicion default carro 7000 {'carro': 411.85, 'llega': True, 'pasos_hasta': 21531.0, 'deuda': 0.2, 'spikes': 670.939, 'sinapsis': 1033.213, 'E_final': 0.7, 'modo_bajo': 0.0, 'cpu_s': 13.124}
+medicion bc1 carro 7000 {'carro': 375.74, 'llega': True, 'pasos_hasta': 21388.0, 'deuda': 0.1, 'spikes': 570.155, 'sinapsis': 1043.581, 'E_final': 0.7, 'modo_bajo': 0.296, 'cpu_s': 13.934}
+medicion default montana 7000 {'montana': -200.0, 'llega': False, 'pasos_hasta': 100000.0, 'deuda': 1.0, 'spikes': 990.748, 'sinapsis': 1444.324, 'E_final': -144.352, 'modo_bajo': 0.0, 'cpu_s': 51.539}
