@@ -195,3 +195,19 @@ piloto chico24 pong 100 {'pong_sesion': 1.583, 'pong_vida': 0.991, 'pong_mundo':
 piloto chico24 pong 101 {'pong_sesion': 1.25, 'pong_vida': 1.0, 'pong_mundo': 16.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 15000.0, 'deuda': 0.3, 'spikes': 613.46, 'sinapsis': 631.0, 'E_final': 0.407, 'cpu_s': 39.996}
 piloto chico24 pong 102 {'pong_sesion': 1.385, 'pong_vida': 1.0, 'pong_mundo': 16.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 12500.0, 'deuda': 0.25, 'spikes': 482.009, 'sinapsis': 597.375, 'E_final': -2.973, 'cpu_s': 40.056}
 piloto chico24 breakout 100 {'breakout': 1.42, 'llega': False, 'pasos_hasta': 200000.0, 'deuda': 1.0, 'spikes': 739.868, 'sinapsis': 414.569, 'E_final': -578.79, 'modo_bajo': 0.0, 'cpu_s': 72.445}
+piloto chico24 breakout 101 {'breakout': 2.54, 'llega': False, 'pasos_hasta': 200000.0, 'deuda': 1.0, 'spikes': 710.973, 'sinapsis': 368.824, 'E_final': -231.395, 'modo_bajo': 0.0, 'cpu_s': 75.463}
+piloto chico24 breakout 102 {'breakout': 2.88, 'llega': True, 'pasos_hasta': 77728.0, 'deuda': 1.0, 'spikes': 666.516, 'sinapsis': 367.496, 'E_final': -37.343, 'modo_bajo': 0.0, 'cpu_s': 64.827}
+piloto chico24 carro 100 {'carro': 403.56, 'llega': True, 'pasos_hasta': 21607.0, 'deuda': 0.1, 'spikes': 454.784, 'sinapsis': 681.438, 'E_final': 0.7, 'modo_bajo': 0.0, 'cpu_s': 12.432}
+piloto chico24 carro 101 {'carro': 424.18, 'llega': True, 'pasos_hasta': 11547.0, 'deuda': 0.2, 'spikes': 615.774, 'sinapsis': 812.433, 'E_final': 0.606, 'modo_bajo': 0.0, 'cpu_s': 13.988}
+piloto chico24 carro 102 {'carro': 429.49, 'llega': True, 'pasos_hasta': 14236.0, 'deuda': 0.1, 'spikes': 466.007, 'sinapsis': 681.969, 'E_final': 0.7, 'modo_bajo': 0.0, 'cpu_s': 11.711}
+{
+ "elegida": "bc1",
+ "gasto": 0.0006288092851481481,
+ "anchos": {
+  "16": 0.0004812513873629629,
+  "24": 0.0006125620641851851,
+  "32": 0.0008061152296814815
+ },
+ "ancho": 25
+}
+== fin
