@@ -170,3 +170,9 @@ ct4_t1000 pong 105 {'pong_sesion': 1.19, 'pong_vida': 0.52, 'pong_mundo': 2.0} E
 ct4_t1000 carro 105 {'carro': 285.61} E 0.7 cpu 21
 ct4_t1000 breakout 105 {'breakout': 1.49} E -777.5 cpu 72
 ct4_t3000 pong 105 {'pong_sesion': 0.557, 'pong_vida': 0.858, 'pong_mundo': 10.0} E -1.9 cpu 51
+ct4_t3000 carro 105 {'carro': 340.8} E 0.7 cpu 18
+ct4_t3000 breakout 105 {'breakout': 1.82} E -561.7 cpu 72
+== 2026-12-26T00:47:28Z python3 experiments/exp_consolidacion.py elegir toda
+default_m2 pong 103 {'pong_sesion': 1.045, 'pong_vida': 1.0, 'pong_mundo': 15.0} E 0.1 cpu 44
+default_m2 pong 104 {'pong_sesion': 1.528, 'pong_vida': 1.0, 'pong_mundo': 15.0} E 0.1 cpu 47
+default_m2 pong 105 {'pong_sesion': 0.54, 'pong_vida': 0.939, 'pong_mundo': 11.0} E -0.2 cpu 55
