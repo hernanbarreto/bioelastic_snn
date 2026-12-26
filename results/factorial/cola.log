@@ -148,3 +148,12 @@ montana m0_t03 6017 30s montana_final=-200 montana_rapidez=-1e+05 montana_spikes
 montana m3_t01 6017 62s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.09e+03 primera_llegada=-1e+05
 montana m3_t03 6017 62s montana_final=-187 montana_rapidez=-1e+05 montana_spikes=-1.17e+03 primera_llegada=-7.24e+04 despues_de_llegar=0.21
 montana m0_t01 6018 26s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.05e+03 primera_llegada=-1e+05
+montana m0_t03 6018 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-930 primera_llegada=-1e+05
+montana m3_t01 6018 48s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-937 primera_llegada=-1e+05
+montana m3_t03 6018 44s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-945 primera_llegada=-1e+05
+montana m0_t01 6019 25s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-878 primera_llegada=-1e+05
+montana m0_t03 6019 21s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-772 primera_llegada=-1e+05
+montana m3_t01 6019 49s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-842 primera_llegada=-1e+05
+montana m3_t03 6019 50s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-863 primera_llegada=-1e+05
+montana m0_t01 6020 24s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.02e+03 primera_llegada=-1e+05
+montana m0_t03 6020 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-952 primera_llegada=-1e+05
