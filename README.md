@@ -166,6 +166,7 @@ Fragmentos cortos en GIF; cada uno enlaza al video completo. Las galerías compl
 | Curiosidad por progreso al aprender | Diagnóstico: sin señal, no se construyó | Descartado en estos mundos | 6.29 |
 | Valor de lo desconocido: un segundo crítico sin premio | Calibración: resuelve MountainCar y no pasa la compuerta, empeora Pong; no se midió | Candidato | 6.29 |
 | Explorar en la elección: preferencias aparte que solo sesgan el acto | Calibración: 7 de 10 vidas cumplen en MountainCar y no pasa la compuerta, 150 vidas: atrasa Pong; no se midió | Candidato | 6.33 |
+| El crítico lee solo la entrada | Diagnóstico en MountainCar, 10 semillas piloto. No está en el cerebro | Candidato, sin medir en otros mundos | 6.34 |
 | Herencia entre generaciones | Diseño | Posterior | Lo que sigue |
 
 ### Estado del plan
@@ -294,9 +295,9 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    puntos). Lo que queda es la velocidad en una pasada: justo después de cada tarea, 81.6 % contra
    96.3 % de SGD.
 12. **Deudas abiertas del default con la velocidad por modo** (revisión externa del 2026-12-22):
-   - aislar si la caída en MountainCar, la bimodalidad de Breakout y la lentitud de CartPole vienen
-     de la velocidad por modo o de la tasa 0.3. Un piloto con la misma tasa dio 1 de 10 vidas en la
-     cima con modos y 4 de 10 sin modos, sin significancia;
+   - la caída en MountainCar viene de los dos cambios, cada uno alcanza, y la bimodalidad de Breakout, de ninguno
+     ([6.34](#634-velocidad-por-modo-y-tasa-por-separado-qué-quitó-cada-cambio)). Quedan sin medir la lentitud de CartPole y, en los
+     otros mundos, el crítico que lee solo la entrada;
    - repetir el criterio 3 de la etapa 4 en W4 con la velocidad por modo;
    - revisar por qué en Breakout el seguidor sin aprendizaje, con 8.34, supera al interceptor, con
      7.13, y verificar que DQN y AC(λ) no colapsen en CartPole, donde quedan debajo del default;
@@ -320,6 +321,11 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    saturaban de golpe ([6.25](#625-velocidad-de-aprendizaje-repaso-despierto-y-tercer-factor-en-las-ocultas)). La norma de cada
    fila lateral está acotada en 1.5, y el default es idéntico bit a bit donde no divergía
    ([6.27](#627-consolidación-en-la-sinapsis-variables-lentas-en-el-actor-el-crítico-y-toda-la-red)).
+
+16. **Versión nueva de la red.** El default más las piezas que ayudan, comparada entera con el default en todos los mundos y bancos,
+   con semillas nuevas (regla 9 de [2.5](#25-plan-de-investigación-por-etapas)). La versión con el sueño de episodios y el silencio de la
+   vida está armada en la rama `agent/bateria` y espera la medición de cada una. La cola completa está en
+   [8.6](#86-revisión-de-lo-descartado).
 
 El orden de trabajo vigente: primero las correcciones generales de la red (puntos 1, 2 y 6, medidas
 con el examen único), después la herencia entre generaciones (punto 3).
@@ -1394,6 +1400,8 @@ por qué regla. Las filas van de la más reciente a la más antigua. La fecha es
 
 | Fecha | Decisión | Evidencia | Regla |
 |---|---|---|---|
+| 2026-12-26 | Modos y tasa por separado: el default no cambia, y la medición se corta con W4, MountainCar y 47 semillas de Breakout | En W4 el default vive más y anticipa mejor que las otras tres combinaciones; CartPole, Pong y los bancos no podían cambiar la decisión ([6.34](#634-velocidad-por-modo-y-tasa-por-separado-qué-quitó-cada-cambio)) | Regla 8 y regla 9 de [2.5](#25-plan-de-investigación-por-etapas) |
+| 2026-12-26 | Las piezas descartadas se releen con la regla 9: nueve vuelven a la cola o siguen en ella, y las que ayuden se prueban juntas en una versión nueva | [8.6](#86-revisión-de-lo-descartado) | Regla 9 de 2.5 |
 | 2026-12-26 | Elegir entre la red que aprende y su promedio: no se construye, y se cierra la línea del filtro del actor, sin otra variante | Por errores harían falta 81 000 y 32 000 pasos, y un nivel dura 3 579; ninguna de cuatro señales propias decide en menos de 300 000 con el signo correcto; sin ganancia a la vista en Breakout ni en CartPole ([6.32](#632-elegir-entre-la-red-que-aprende-y-su-promedio-diagnóstico-previo-y-cierre-de-la-línea)) | Compuerta preinscrita; dos mundos o más (regla 8 de [2.5](#25-plan-de-investigación-por-etapas)) |
 | 2026-12-26 | Dos vías con el vínculo sujeto a la necesidad: no se lleva al cerebro ni se mide. La función sigue abierta, con otra forma propuesta | Cumple 1 de 4 condiciones: pierde 0.85 niveles cuando el mundo evoluciona, suma 46 errores tras un salto y empata con el vínculo al azar ([6.31](#631-actor-de-dos-vías-con-el-vínculo-sujeto-a-la-necesidad-diagnóstico-previo)) | Compuerta preinscrita; sin reajustar la señal con las semillas que la juzgaron |
 | 2026-12-26 | Modo de bajo consumo: no pasa al default y queda como candidata con tests (`CerebroTasas(bajo_consumo=...)`). Sin confirmación y sin W4. Las 20 semillas no se amplían | Ningún juego empeora y el gasto baja 18 a 33 %; el nivel en Pong puede haber bajado hasta 1.35, más que el margen de 0.995; empata con el default de 25 unidades, que gasta casi lo mismo ([6.30](#630-modo-de-bajo-consumo-la-deuda-baja-la-actividad-de-las-ocultas)) | Decisión preinscrita: ningún mundo no concluyente y ganarle a los dos controles; control de capacidad (Lo que sigue 14) |
@@ -7408,6 +7416,73 @@ default, con tests.
 - La separación por el silencio está leída en cinco mundos y sin umbral fijado: hace falta otro mundo para probarla.
 - El entorno se reinició a mitad de los diagnósticos. El procesador es el mismo y una vida repitió bit a bit.
 
+### 6.34 Velocidad por modo y tasa por separado: qué quitó cada cambio
+
+En 6.14 entraron juntos al default dos cambios: la velocidad por modo (de 0 a 0.3) y la tasa (de 0.1 a 0.3). Desde la batería
+de juegos ([6.21](#621-batería-de-juegos-breakout-mountaincar-y-cartpole)) quedaba la duda de si alguno había empeorado a la
+red en los juegos. **Sí, en uno. En MountainCar, cualquiera de los dos cambios alcanza para que la red casi deje de encontrar la
+cima: llegan 14 de 40 vidas sin ninguno, y 3, 0 y 2 con uno o con los dos. En W4 pasa lo contrario: el default vive más y
+anticipa mejor que las otras tres combinaciones. En Breakout no se separan. El default no cambia.** Criterios en
+`experiments/factorial_criterios.json`, preinscritos antes de medir (9e452074), con cuatro adendas; banco en
+`experiments/exp_factorial.py`; diagnósticos en `experiments/diag_factorial.py` y `experiments/diag_divergencia.py`;
+resultados en `results/factorial/`; tests en `tests/test_factorial.py`. Metadato: 2026-12-26.
+
+**Diseño.** Factorial 2 × 2, con todo lo demás igual al default. Las cuatro celdas se corren pareadas por semilla, en la misma
+máquina y sin usar la caché del examen. **La medición se cortó antes de terminar:** con W4 leído, ninguna celda podía
+reemplazar al default. Quedaron sin medir CartPole, Pong y los tres bancos, y Breakout quedó en 47 semillas de 60. Sobre la
+rapidez en CartPole, entonces, esta prueba no dice nada.
+
+| Medida (media) | n | Sin modos, 0.1 | Sin modos, 0.3 | Modos, 0.1 | Default: modos, 0.3 |
+|---|---|---|---|---|---|
+| MountainCar: vidas que llegan a la cima | 40 | **14** | 3 | 0 | 2 |
+| MountainCar: vidas que llegan a −160 | 40 | 4 | 0 | 0 | 1 |
+| MountainCar: retorno final | 40 | −189.1 | −199.7 | −200.0 | −198.3 |
+| MountainCar: energía mecánica máxima por episodio, segunda mitad de la vida (1 es la meta) | 40 | 0.53 | 0.31 | 0.15 | 0.15 |
+| W4: vida | 40 | 16 027 | 13 713 | 23 014 | **27 846** |
+| W4: anticipación | 40 | 0.811 | 0.779 | 0.905 | **0.944** |
+| Breakout: ladrillos por episodio | 47 | 4.46 | 3.69 | 4.13 | 4.19 |
+| Breakout: vidas que siguen la pelota (6 ladrillos o más) | 47 | 10 de 48 | 7 de 48 | 11 | 8 |
+
+Efectos, IC del 95 %, pareados por semilla:
+
+| Medida | Modos, con la tasa 0.1 | Modos, con la tasa 0.3 | Tasa, sin modos | Tasa, con modos |
+|---|---|---|---|---|
+| MountainCar: energía mecánica | **−0.38 [−0.52, −0.24]** | **−0.16 [−0.27, −0.05]** | **−0.22 [−0.35, −0.09]** | 0.00 [−0.07, 0.08] |
+| MountainCar: retorno final | **−10.9 [−17.1, −4.6]** | +1.4 [−1.6, 4.3] | **−10.5 [−16.8, −4.3]** | +1.7 [−1.1, 4.5] |
+| W4: vida | **+6 988 [2 673, 11 303]** | **+14 134 [10 519, 17 748]** | −2 314 [−7 086, 2 457] | **+4 832 [1 497, 8 166]** |
+| W4: anticipación | **+0.094 [0.063, 0.126]** | **+0.165 [0.136, 0.194]** | −0.032 [−0.071, 0.007] | **+0.039 [0.022, 0.057]** |
+| Breakout: ladrillos | −0.37 [−1.75, 1.02] | +0.45 [−0.85, 1.75] | −0.75 [−1.96, 0.46] | +0.06 [−1.25, 1.37] |
+
+- **MountainCar.** El default llega en 2 vidas contra 14 de la versión anterior (McNemar 13 a 1, p 0.002). El par sin modos
+  con la tasa 0.1 le gana al default en el retorno: +9.2, IC [3.2, 15.1]. La hipótesis decía que la causa eran los modos y no la tasa: **es
+  incorrecta.** Sin modos, subir la tasa también quita la exploración (12 a 1, p 0.003).
+- **Breakout.** La bimodalidad está en las cuatro celdas, así que no la trajo ninguno de los dos cambios.
+- **W4.** La versión anterior vive 11 819 pasos menos que el default, IC [8 560, 15 079]: volver a ella no es una opción.
+- **La tasa 0.3 sin modos satura a la red** (dos semillas piloto). Los pesos crecen toda la vida en MountainCar y CartPole y entre el 22 y el 66 % de
+  la segunda oculta queda clavado al final. No diverge a infinito: los avisos de desborde son sigmoides que dan 0 exacto. El efecto de la
+  tasa sin modos mezcla, entonces, tasa y saturación.
+
+**Por qué** (descriptivo, MountainCar, semillas piloto 410 a 419). Cada variante saca un eslabón. La medida es la energía mecánica.
+
+| Variante | Sin modos, 0.1 (0.43): diferencia | Default (0.12): diferencia | Vidas que llegan |
+|---|---|---|---|
+| El crítico no lee las ocultas | **+0.42 [0.24, 0.60]** | **+0.46 [0.22, 0.70]** | 8 y 4 de 10, contra 2 y 0 |
+| El mundo cobra siempre lo mismo por paso | +0.06 [−0.22, 0.34] | **+0.30 [0.11, 0.49]** | 2 y 2 |
+| El actor no lee las ocultas | **−0.31 [−0.56, −0.07]** | 0.00 [−0.07, 0.08] | 0 y 0 |
+| La corteza deja de aprender en el paso 4 000 | +0.03 [−0.14, 0.20] | +0.09 [−0.02, 0.21] | 3 y 1 |
+
+- **Las ocultas en el crítico frenan la exploración, en las dos redes.** La lectura propuesta, sin aislar: el valor baja donde la red ya
+  estuvo, y lo no visitado queda más alto y atrae; las ocultas reparten esa baja a los lugares que no visitó.
+- **El costo de los spikes frena solo al default.** Entre los estados visitados, los de más energía mecánica cuestan menos spikes en la
+  versión anterior (correlación de −0.10 a −0.30 en la vida) y casi lo mismo en el default (de 0.00 a −0.10).
+- **No es que los rasgos se muevan.** Congelar la corteza no quita la exploración de la versión anterior.
+- **Qué vía separa a las dos redes no quedó aislado.** El cruce, con el actor, el crítico y el costo leyendo de una u otra corteza, se
+  cortó con 4 de 10 semillas y ningún efecto se separa de cero.
+
+**Siguiente forma candidata: el crítico lee solo la entrada y el actor sigue leyendo todo.** No toca la corteza, los modos ni la
+tasa, así que puede devolver la exploración sin perder W4. Está medida solo en MountainCar y en semillas piloto; falta ver
+qué hace en los otros mundos. La refutaría que baje la vida en W4 o el juego en Pong.
+
 ## 7. Registro de resultados negativos
 
 Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de la medición; las
@@ -7415,6 +7490,7 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 
 | Fecha | Componente | Qué se probó | Qué pasó | Causa |
 |---|---|---|---|---|
+| 2026-12-26 | Velocidad por modo y tasa 0.3 | Los dos cambios de 6.14 por separado, factorial 2 × 2 con 40 semillas en MountainCar y W4 y 47 en Breakout ([6.34](#634-velocidad-por-modo-y-tasa-por-separado-qué-quitó-cada-cambio)) | En MountainCar llegan a la cima 14 de 40 vidas sin ninguno de los dos, y 3, 0 y 2 con uno o con los dos. En W4 el default gana a las tres | Que el crítico lea las ocultas frena la exploración en las dos redes, y el costo de los spikes frena solo al default. Qué separa a una de la otra no quedó aislado |
 | 2026-12-26 | Elegir entre la red que aprende y su promedio | Si una señal propia dice a tiempo cuál rinde más: balance, valor, error de TD y ventaja estimada, por turnos al azar en Pong, 10 semillas ([6.32](#632-elegir-entre-la-red-que-aprende-y-su-promedio-diagnóstico-previo-y-cierre-de-la-línea)) | Ninguna alcanza en ninguna condición. Cuando el mundo cambia las dos vías juegan igual por turnos (+0.003 y −0.004) | La información está en los errores, que son raros cuando la red juega bien; un nivel termina mucho antes de juntar los necesarios. El crítico no agrega: aprende de esos mismos errores |
 | 2026-12-26 | Actor de dos vías, vínculo sujeto a la necesidad | La vía lenta retiene a la rápida cuando la red se sostiene con lo que gana y la suelta cuando no, sobre una política madura de Pong, 20 semillas ([6.31](#631-actor-de-dos-vías-con-el-vínculo-sujeto-a-la-necesidad-diagnóstico-previo)) | Conserva toda la mejora con dificultad fija (80 a 20 errores) y no evita el atraso: −0.85 niveles (IC [−1.64, −0.06]) y 46 errores más tras un salto de nivel. Empata con soltar el vínculo al azar | La señal mide solvencia. Un mundo más rápido paga más seguido: en el nivel 8 la red se sostiene con una tasa de golpe de 0.56 a 0.60, juega a 0.79 y todavía tenía de dónde mejorar |
 | 2026-12-26 | Modo de bajo consumo | La deuda sostenida sube el umbral de las ocultas, en Pong, Breakout y CartPole (20 semillas) y MountainCar (10), contra el default, una red de 25 unidades y un umbral fijo ([6.30](#630-modo-de-bajo-consumo-la-deuda-baja-la-actividad-de-las-ocultas)) | Empata el rendimiento con menos gasto; el nivel en el Pong que evoluciona queda no concluyente (−0.55, IC [−1.35, 0.25]). No se distingue de la red chica. No pasa al default | La deuda no limita el rendimiento: con la energía gratis el default no juega mejor, y en Pong y CartPole juega peor. La pieza ahorra, y achicar la red ahorra lo mismo |
@@ -8104,6 +8180,65 @@ pena va a una prueba formal preinscrita.
 
 Quedan fuera: las trazas de Laplace tal cual, que no ganaron a los retardos del mismo tamaño en los
 horizontes medidos, y la fase en tasas. Ninguna prueba de esta sección atacó (e).
+
+### 8.6 Revisión de lo descartado
+
+Relectura de lo que quedó fuera del default, de 6.7 a 6.34, en el [registro negativo](#7-registro-de-resultados-negativos) y entre
+las piezas borradas del código, con la regla 9 de [2.5](#25-plan-de-investigación-por-etapas). Metadato: 2026-12-26. No se corrió nada
+nuevo. Una pérdida cuenta como daño si su IC del 95 % queda entero del lado malo y su media llega al 10 % del valor del default. Ganar
+en una prueba vieja no garantiza ganar hoy: donde el control era un default anterior, se dice.
+
+**Grupo 1. Quedaron fuera por un corte, por la exigencia de dos mundos o por falta de vidas: vuelven a la cola.** En orden de
+ganancia esperada y costo. El costo es de CPU en la máquina actual.
+
+| Pieza | Qué gana [IC 95 %] | Qué pierde o queda en duda [IC 95 %] | Por qué quedó fuera | Qué falta y costo |
+|---|---|---|---|---|
+| 1. Sueño de episodios ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)) | Acierto final en los tres bancos: +41.2 [38.6, 43.8], +20.4 [18.9, 21.8] y +16.2 [15.1, 17.3] puntos | Pong que evoluciona: −1.85 niveles [−3.48, −0.22] en 20 vidas, un 13 %, que contaría como daño; en 40 piloto, −0.30 [−0.98, 0.38] | Un mundo que empeora en el examen | Pong, 90 a 180 pares nuevos: 3 a 6 h. En curso |
+| 2. Silencio de la vida, explorar solo cuando nada enseña | MountainCar, piloto: 4 de 10 vidas en el criterio, contra 0 | Pong, piloto: sin daño a la vista en 139 pares | Mínimo de 5 de 10 | Siete mundos: unas 8 h. En curso |
+| 3. El crítico lee solo la entrada ([6.34](#634-velocidad-por-modo-y-tasa-por-separado-qué-quitó-cada-cambio)) | MountainCar, piloto: 4 de 10 llegan, contra 0 | Sin medir en otros mundos | No se rechazó: es nueva | Piloto en cuatro mundos, 1 h; prueba, unas 9 h |
+| 4. Modo de bajo consumo ([6.30](#630-modo-de-bajo-consumo-la-deuda-baja-la-actividad-de-las-ocultas)) | 18 a 33 % menos de spikes en los juegos | Pong que evoluciona: −0.55 niveles [−1.35, 0.25]; el extremo es un 9.4 %, dentro del margen. En duda la sesión de Pong y Breakout | Un mundo no concluyente y empate con una red más chica | W4, 136 pares: 1.6 h. No mejora el aprendizaje |
+| 5. Retroalimentación que aprende (Kolen-Pollack), hoy fija al azar | Nunca se midió con un criterio | Nunca se midió | Borrada del núcleo en spikes por la regla de red única; la red en tasas la conserva sin usar | Llevarla al cerebro; piloto en W4 y dos bancos: 1 h |
+| 6. Tercer factor en las ocultas ([6.25](#625-velocidad-de-aprendizaje-repaso-despierto-y-tercer-factor-en-las-ocultas)) | Breakout: +1.10 ladrillos [−0.50, 2.70], en duda | Nada demostrado: Pong, tasa final +0.001 [−0.025, 0.027] con 100 vidas; W4, vida +14 [−791, 819]. Gasta 6 % más en Breakout | No ganó en ningún mundo con 20 vidas en Breakout | Breakout, 60 pares: 2.5 h |
+| 7. Predicción larga ([6.28](#628-curiosidad-y-memoria-temporal-la-novedad-como-premio-y-la-predicción-larga)) | Pong que evoluciona: +0.83 niveles [−0.07, 1.73], en duda | W4: anticipación −0.004 [−0.008, −0.000], menor. Gasta 11 a 36 % más | No ganó en ningún mundo con 30 vidas | Pong, 90 pares: 3 h |
+| 8. Valor de lo desconocido, peso 10 ([6.29](#629-curiosidad-por-progreso-al-aprender-y-el-valor-de-lo-desconocido)) | MountainCar, piloto: 8 de 10; CartPole: llega 3 324 pasos antes [1 025, 5 623] | Pong, tasa final −0.070 [−0.143, 0.002], en duda | Una de seis medidas bajo el corte | Reserva de la 2, que hace lo mismo sin escribir en el actor |
+| 9. Temperatura por la tendencia ([6.24](#624-regulación-compuerta-de-la-acción-y-temperatura-por-la-tendencia)) | MountainCar: 16.7 spikes menos por paso [7.1, 26.3] | Pong que evoluciona: −1.24 niveles [−2.77, 0.29], en duda | Ganaba en un solo mundo | Pong, 90 pares: 3 h. Ganancia esperada casi nula |
+
+**Compatibles para ir juntas en la versión nueva: 1, 2, 3, 4 y 5.** Actúan en lugares distintos: el sueño, la elección del acto, el
+crítico, el umbral de las ocultas y la retroalimentación. Están comprobadas juntas en el código solo la 1 y la 2. La 6 también cabe, pero escribe en las
+mismas ocultas que el sueño. La 7 hoy no se combina con el sueño, y la 8 no se combina con la 2.
+
+**Grupo 2. Sirven en ciertas condiciones, o se midieron contra una red que ya no es el default.**
+
+| Pieza | Dónde sirve | Dónde falla | Qué haría falta |
+|---|---|---|---|
+| Consolidación en la sinapsis ([6.27](#627-consolidación-en-la-sinapsis-variables-lentas-en-el-actor-el-crítico-y-toda-la-red)) | Política madura y mundo quieto: de 82 a 14 errores en 10 vidas de Pong | Mundo que evoluciona: −1.4 niveles [−2.2, −0.6], un 14 %. Desde el nacimiento, peor en 6 piloto, sin IC | Saber cuándo el mundo está quieto. Cuatro señales propias no alcanzaron ([6.32](#632-elegir-entre-la-red-que-aprende-y-su-promedio-diagnóstico-previo-y-cierre-de-la-línea)). Sirve donde se sepa de antemano |
+| Dos vías con vínculo sujeto a la necesidad ([6.31](#631-actor-de-dos-vías-con-el-vínculo-sujeto-a-la-necesidad-diagnóstico-previo)) | Mundo quieto: 3.0 errores menos por vida, de 4 [1.3, 4.7] | Tras un salto de 8 niveles, 21 % más de errores. Cuando evoluciona, −0.85 niveles [−1.64, −0.06], un 8 %: menor que el margen | Una vida entera, no desde una copia madura |
+| Repaso despierto ([6.25](#625-velocidad-de-aprendizaje-repaso-despierto-y-tercer-factor-en-las-ocultas)) | W4: anticipa +0.006 [0.002, 0.011]. Breakout: +2.43 ladrillos [−0.09, 4.94], en duda | W4: −3 385 pasos [−4 633, −2 136], un 12 %, por energía: sin cobrarlo, +346 en piloto. Pong, tasa final: −4 %, menor | Que cueste menos: repasar menos, o solo donde la energía sobra |
+| Curiosidad, la novedad como premio ([6.28](#628-curiosidad-y-memoria-temporal-la-novedad-como-premio-y-la-predicción-larga)) | MountainCar: +41.9 de retorno [26.3, 57.5], 13 de 20 vidas | Sesión de Pong: −0.57 [−0.86, −0.28], un 43 %. CartPole: −56 [−96, −15], un 13 % | No escribir el premio en el actor: es lo que hace el silencio de la vida |
+| Explorar en la elección, sin silencio ([6.33](#633-explorar-en-la-elección-y-no-en-el-aprendizaje)) | MountainCar, piloto: 10 de 10 llegan | Sesión de Pong: −0.50 [−0.64, −0.37], con 11 883 pasos de atraso | El silencio de la vida, ya en medición |
+| Proyección ortogonal con necesidad ([6.9](#69-proyección-con-necesidad-y-mundo-con-recurrencia-etapa-5-tercera-prueba), [6.16](#616-proyección-con-necesidad-y-salida-en-log-odds-etapa-5-séptima-prueba)) | Los dos permutados: +26.2 y +11.3 puntos; 86.0 % en el de HLOP con la salida en log-odds | W4: −2 067 pasos [−2 963, −1 170], un 19 %, contra el default anterior a 6.12. No sirve en el dividido | Escribirla junto con la velocidad por modo: las dos cambian la misma traza y hoy se excluyen. Los permutados ya los cubre el sueño |
+| Marcado y captura ([6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)), borrada, en bff7a9f | Permutado de A-GEM: +18.5 puntos [14.6, 22.4], contra un default viejo | Dividido: −4.9 [−8.3, −1.5], un 26 % | Nada por ahora: la proyección y el sueño ganan más en el mismo banco |
+| Sueño por presión ([6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba)) | Permutado de A-GEM: 87.6 %, 4 puntos más que el de episodios, sin parear y con 20 veces más repasos | W4: −1 982 pasos [−3 413, −550], un 11 %, contra el default anterior a 6.14 | Dar más repasos al sueño de episodios |
+| Unión por fases y ramas dendríticas ([8.5](#85-líneas-exploratorias-cambios-de-dominio)) | Banco de conjunciones: +5.0 [2.8, 7.2] y +3.0 [0.9, 5.1] puntos en línea, contra la salida de H3c | Nunca estuvieron en el cerebro ni se contó su energía | Medirlas con el default de hoy y con la energía contada, que fue lo que frenó a la capa rala |
+| Consolidación suave por modo (8.5) | Final +3.9 puntos [3.3, 4.6] en un permutado corto, con álgebra exacta | Sin versión local | Un proyector incremental y local |
+| Historia por retardos (8.5) | Reglas que vuelven | En W2 a W4 aprende el largo fijo del ciclo | Un mundo con ciclos de largo variable |
+| Sin modos y tasa 0.1, el default de 6.12 (6.34) | MountainCar: 14 de 40 llegan, contra 2 | W4: −11 819 pasos [−15 079, −8 560], un 42 % | No volver: recuperar esa exploración con la pieza 3 |
+
+**Grupo 3. Daño demostrado y grande: siguen fuera.**
+
+| Pieza | Cifra |
+|---|---|
+| Sueño por necesidad con hipocampo de factores ([6.23](#623-sueño-por-necesidad-etapa-5-novena-prueba)) | W4: −7 093 pasos, un 25 %, y −0.065 de anticipación [−0.079, −0.050]. La reemplaza el sueño de episodios |
+| Capa rala fija, sumada a las ocultas ([6.20](#620-capa-rala-fija-en-el-cerebro-prueba-formal)) | W4: −3 624 pasos [−4 677, −2 570], un 13 %; permutados: −15.1 y −11.3 puntos. Anticipa +0.014 en W4. En lugar de la primera oculta no se midió |
+| Valor de lo desconocido con peso 100 | Pong, tasa final: −0.273 [−0.399, −0.147]; CartPole: −178 pasos [−246, −110] |
+| Aprender solo con hambre (necesidad 3, [6.2.6](#626-necesidad-3-confirmación-del-cerebro-y-compuerta-por-defecto)) | −3 966 pasos de vida [−7 566, −366] y −0.13 de anticipación. La reemplaza g3 |
+| Regla de la búsqueda evolutiva, en spikes ([6.1.5](#615-etapa-3-crédito-entre-capas)) | −13.3 puntos en la tercera capa [−15.4, −11.2] |
+| Inhibición lateral local contra el colapso de dimensión, en spikes | De 30.4 a entre 28.0 y 18.4 puntos, en piloto y sin IC |
+
+**Ni ganan ni dañan.** La compuerta de la acción (6.24) empata en los cinco mundos, porque casi nunca cierra. El progreso al aprender
+(6.29) y elegir entre la red y su promedio (6.32) no se construyeron: la señal que necesitan no está. Las piezas borradas del núcleo en spikes
+para frenar la deriva, la heterosináptica de suma cero y el escalado de los pesos, no cumplieron esa función. Las de la primera
+generación, `Cortex` y el `Thinker`, son de otra red y no se trasladan.
 
 ## 9. Comparación con referencias publicadas
 
