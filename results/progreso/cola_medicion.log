@@ -409,3 +409,9 @@ ncur_vm_s5133 vida 9078 pred 0.92 aprender/paso 4.23e-04 cpu 5 s
 ncur_sil_s5133 vida 30000 pred 0.96 aprender/paso 3.64e-04 cpu 17 s
 ncur_vm_s5134 vida 30000 pred 0.94 aprender/paso 4.12e-04 cpu 18 s
 ncur_sil_s5134 vida 30000 pred 0.95 aprender/paso 3.90e-04 cpu 20 s
+ncur_vm_s5135 vida 30000 pred 0.96 aprender/paso 3.69e-04 cpu 18 s
+ncur_sil_s5135 vida 30000 pred 0.96 aprender/paso 4.03e-04 cpu 20 s
+pong8 default s4200 cpu 47s sesion_largo 0.938 sesion_tasa 0.484 tasa_final 0.953 llega_criterio True pasos_criterio 20000.000 spikes_fija 834.840 nivel_final 13 pasos_por_nivel 7667.077 spikes_evolucion 792.665 nivel_binario 10
+pong8 sil s4200 cpu 49s sesion_largo 0.979 sesion_tasa 0.495 tasa_final 0.944 llega_criterio True pasos_criterio 15000.000 spikes_fija 725.580 nivel_final 15 pasos_por_nivel 5722.000 spikes_evolucion 543.275 nivel_binario 10
+pong8 default s4201 cpu 45s sesion_largo 0.649 sesion_tasa 0.394 tasa_final 0.983 llega_criterio True pasos_criterio 22500.000 spikes_fija 771.947 nivel_final 13 pasos_por_nivel 6678.769 spikes_evolucion 589.582 nivel_binario 10
+experiments/cola_progreso.sh: line 1: kill: (18301) - No such process
