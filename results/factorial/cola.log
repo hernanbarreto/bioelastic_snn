@@ -284,3 +284,14 @@ m0_t01 critico_sin_ocultas 411 24s montana_final=-160 montana_rapidez=-9.83e+04 
 m0_t01 sin_ocultas 411 24s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.16e+03 primera_llegada=-1e+05 energía mecánica 0.19
 m0_t01 congelada 411 16s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-505 primera_llegada=-1e+05 energía mecánica 0.52
 m3_t03 base 411 48s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-979 primera_llegada=-1e+05 energía mecánica 0.04
+m3_t03 costo_fijo 411 47s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-950 primera_llegada=-1e+05 energía mecánica 0.56
+m3_t03 actor_sin_ocultas 411 43s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-971 primera_llegada=-1e+05 energía mecánica 0.11
+m3_t03 critico_sin_ocultas 411 42s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.08e+03 primera_llegada=-4.86e+04 despues_de_llegar=0 energía mecánica 0.78
+m3_t03 sin_ocultas 411 43s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.05e+03 primera_llegada=-1e+05 energía mecánica 0.11
+m3_t03 congelada 411 15s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-426 primera_llegada=-1e+05 energía mecánica 0.13
+m0_t01 base 412 21s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.08e+03 primera_llegada=-1e+05 energía mecánica 0.83
+m0_t01 costo_fijo 412 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-950 primera_llegada=-1e+05 energía mecánica 0.51
+m0_t01 actor_sin_ocultas 412 20s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.01e+03 primera_llegada=-1e+05 energía mecánica 0.07
+m0_t01 critico_sin_ocultas 412 23s montana_final=-191 montana_rapidez=-1e+05 montana_spikes=-1.03e+03 primera_llegada=-5.22e+04 despues_de_llegar=0.12 energía mecánica 1.02
+m0_t01 sin_ocultas 412 21s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.05e+03 primera_llegada=-1e+05 energía mecánica 0.18
+m0_t01 congelada 412 14s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-480 primera_llegada=-1e+05 energía mecánica 0.33
