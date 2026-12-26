@@ -9,7 +9,11 @@ programados que pagan por paso lo que gasta el default (753 spikes y 1 075 sinap
   viva + desviación, solo saciada (E >= 0.7), con probabilidad eps por paso: «azar», uno de los 7 actos; «mirar», ir a la
              otra fuente que paga, que es lo único que en este mundo da información
 
-    python experiments/w4_controles.py
+    python experiments/w4_controles.py            # las de arriba
+    python experiments/w4_controles.py rapida     # las dosis otra vez, con una tabla que cambia una transición tras 6
+                                                  # observaciones en contra y 60 semillas (200 a 259). Agregado después de ver
+                                                  # la primera tanda: la tabla lenta moría en 18 de 30 vidas, mucho más que
+                                                  # el default, y sus IC no separaban nada
 """
 from __future__ import annotations
 
@@ -109,8 +113,13 @@ COND = {"cosecha": ("cosecha",), "viva": ("viva",), "viva_sin_nuevas": ("viva", 
         **{f"{d}_{e}": ("viva", True, d, e) for d in ("azar", "mirar") for e in (0.05, 0.2, 0.5)}}
 
 if __name__ == "__main__":
+    n_sem = 30
+    if sys.argv[1:] == ["rapida"]:
+        FUERZA, n_sem = 6, 60
+        SALIDA = SALIDA.with_name("w4_controles_rapida.json")
+        COND = {c: v for c, v in COND.items() if c != "cosecha"}
     R = json.loads(SALIDA.read_text()) if SALIDA.exists() else {}
-    for s in range(200, 230):
+    for s in range(200, 200 + n_sem):
         for c, (tipo, *a) in COND.items():
             if str(s) not in R.setdefault(c, {}):
                 R[c][str(s)] = vida(tipo, s, *a)
