@@ -59,9 +59,11 @@ def parecido(a: np.ndarray, b: np.ndarray) -> float:
 
 class Ramas:
     def __init__(self, vivos: list[np.ndarray], n_lineas: int, maximo: int = 8, sosten: float = 1000.0,
-                 tau_corto: float = 100.0, tau_largo: float = 1000.0, minimo: int = 19):
+                 tau_corto: float = 100.0, tau_largo: float = 1000.0, minimo: int = 19, azar: int | None = None):
         if maximo < 2:
             raise ValueError("ramas: al menos 2")
+        # control: con azar = semilla, no prueba ni compara; sigue aprendiendo desde una rama guardada elegida al azar
+        self.azar = None if azar is None else np.random.default_rng([int(azar), 8111])
         self.vivos = vivos                      # las sinapsis de la rama abierta: los arreglos que usa la red
         self.n = int(sum(w.size for w in vivos))
         self.maximo, self.sosten, self.minimo = int(maximo), float(sosten), int(minimo)
@@ -130,6 +132,9 @@ class Ramas:
         self.cola = sorted(self.R, key=lambda r: -parecido(self.cerca, r.visto))
         self.aguante = []
         self.historia.append((self.t, "recuerda", len(self.cola)))
+        if self.azar is not None:
+            r, self.cola = self.R[int(self.azar.integers(len(self.R)))], []
+            self.aguante = [(0.0, r)]
         return self._siguiente(suf)
 
     def _siguiente(self, suf) -> int:

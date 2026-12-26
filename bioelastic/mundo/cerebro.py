@@ -266,7 +266,7 @@ class CerebroTasas(AprendizTresFactores):
                  curiosidad: float = 0.0, prospectiva=(), desconocido: float = 0.0, explorar: float = 0.0,
                  tau_explorar: float = 4000.0, silencio: bool = False,
                  suficiencia: bool | dict | None = None, precios=(0.0004, 1.0e-6, 4.0e-8),
-                 ramas: int = 0):
+                 ramas: int | dict = 0):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -506,7 +506,9 @@ class CerebroTasas(AprendizTresFactores):
         if ramas:
             if self.suf is None or self.cadenas or sueno or self.plasticidad != "completa":
                 raise ValueError("ramas pide la suficiencia y toda la plasticidad, y no se combina con la consolidación ni con el sueño")
-            self.ram = Ramas([self.W_a.w, self.w_c.w, *self.red.W[1:], *self.red.b[1:]], self.red.sizes[0], int(ramas))
+            self.ram = Ramas([self.W_a.w, self.w_c.w, *self.red.W[1:], *self.red.b[1:]], self.red.sizes[0],
+                             **({**ramas, "azar": semilla if ramas.get("azar") else None} if isinstance(ramas, dict) else
+                                {"maximo": int(ramas)}))
             self.cuenta.update(syn_ramas=0.0)
 
     # ------------------------------------------------------------------ compuerta

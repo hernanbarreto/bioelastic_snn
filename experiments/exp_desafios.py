@@ -2,7 +2,7 @@
 
     python experiments/exp_desafios.py correr GUION COND[,COND] A-B     # semillas A..B-1, una vida por archivo, retoma
     python experiments/exp_desafios.py validez                          # controles programados: quien domina, ¿puede vivir?
-    python experiments/exp_desafios.py fijar alto|pieza|proteccion|tau|ramas  # aplica la regla preinscripta y la escribe
+    python experiments/exp_desafios.py fijar alto|pieza|proteccion|tau  # aplica la regla preinscripta y la escribe
     python experiments/exp_desafios.py refutar                          # recordar antes de aprender, con redes ya entrenadas
     python experiments/exp_desafios.py piloto                           # la elección preinscripta, de las semillas piloto
     python experiments/exp_desafios.py informe                          # la lectura de la medición, con la regla 9
@@ -42,6 +42,7 @@ _CON = dict(variables=2, tau=1000.0, donde="accion", reposo=True)
 for _b, _s in (("suf", True), ("suf_alerta", dict(alerta=True))):
     CONDICIONES.update({
         f"{_b}_ram": dict(suficiencia=_s, ramas=8),              # recordar antes de aprender
+        f"{_b}_ram_azar": dict(suficiencia=_s, ramas=dict(maximo=8, azar=True)),   # control: recuerda una al azar
         f"{_b}_con": dict(suficiencia=_s, consolidacion=_CON),
         f"{_b}_con3": dict(suficiencia=_s, consolidacion={**_CON, "tau": 3000.0}),
         f"{_b}_sue": dict(suficiencia=_s, sueno=_SUENO),
@@ -49,6 +50,10 @@ for _b, _s in (("suf", True), ("suf_alerta", dict(alerta=True))):
         f"{_b}_con3_sue": dict(suficiencia=_s, consolidacion={**_CON, "tau": 3000.0}, sueno=_SUENO),
     })
 CONDICIONES["suf_alerta_sil"] = dict(suficiencia=dict(alerta=True), explorar=1000.0, silencio=True)
+# control de capacidad: el default con tantas sinapsis plásticas como 8 ramas (35 972 contra 36 064). Tiene 4.6 veces las
+# unidades y con el precio de siempre no podría vivir: se le cobra cada spike 32 / 146, lo que gastaría una red de 32
+CONDICIONES["grande"] = dict(ocultas=(146, 146))
+COBRO = {"grande": 32 / 146}
 P_SPK, P_SYN = 1.0e-6, 4.0e-8
 
 
@@ -110,7 +115,7 @@ def congelar(ag):
     return q
 
 
-def examinar(ag, d: dict, semilla: int, pasos: int, ojo: str = "comun") -> dict:
+def examinar(ag, d: dict, semilla: int, pasos: int, ojo: str = "comun", cobro: float = 1.0) -> dict:
     """La copia congelada juega un desafío. Mide lo que sabe, no lo rápido que lo reaprende."""
     q = congelar(ag)
     q.E_prev, q.V_prev, q.accion, q.red._E_prev = None, None, -1, None
@@ -126,7 +131,7 @@ def examinar(ag, d: dict, semilla: int, pasos: int, ojo: str = "comun") -> dict:
     o = m.observar()
     while not m.fin:
         a = q.paso(o)
-        o = m.paso(a, q.spikes, q.sinapsis)
+        o = m.paso(a, q.spikes * cobro, q.sinapsis * cobro)
     I = [r for _, r in m.fases[0]["intentos"]]
     return {"acierto": float(np.mean(I)) if I else 0.0, "n": len(I)}
 
@@ -173,14 +178,14 @@ def vivir(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
     c0, w0 = cuentas(ag), pesos(ag.red)
     cs, ws, fs, ts = c0, w0, 0, 0
     pi, fotos, archivo, visto = [], {}, {}, np.zeros(ag.red.red.sizes[0])
-    cada = opc.get("serie", 0)
+    cada, cobro = opc.get("serie", 0), COBRO.get(cond, 1.0)
     while not m.fin:
         a = ag.paso(o)
         if opc.get("politica") and k == 0 and m.t % 7 == 0:       # percepciones del primer desafío, las últimas 600
             X = (X + [np.concatenate([D.Interfaz(m.ojo).codificar(o, ag.accion), ag._extra])])[-600:]
         if opc.get("fotos"):
             visto += (D.Interfaz(m.ojo).codificar(o, ag.accion) - visto) / 1000.0
-        o = m.paso(a, ag.spikes, ag.sinapsis)
+        o = m.paso(a, ag.spikes * cobro, ag.sinapsis * cobro)
         fs += o.intento == 0
         if cada and m.t % cada == 0:
             c, w = cuentas(ag), pesos(ag.red)
@@ -207,10 +212,10 @@ def vivir(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
                     vistos = list(dict.fromkeys(d["nombre"] for d in G))
                 n1 = G[0]["nombre"]
                 if opc.get("injerto") and ag.red.ram is None and todo and k > 0 and G[k]["nombre"] != n1 and n1 in fotos:
-                    r["injerto"] = {x: examinar(injertar(ag, fotos[n1], x), C["desafios"][n1], semilla, opc["examen"], m.ojo)
+                    r["injerto"] = {x: examinar(injertar(ag, fotos[n1], x), C["desafios"][n1], semilla, opc["examen"], m.ojo, cobro)
                                     for x in ("accion", "corteza")}
                 fotos.setdefault(G[k]["nombre"], foto(ag.red))
-                r["sabe"] = {x: examinar(ag, C["desafios"][x], semilla, opc["examen"], m.ojo) for x in vistos}
+                r["sabe"] = {x: examinar(ag, C["desafios"][x], semilla, opc["examen"], m.ojo, cobro) for x in vistos}
             if opc.get("fotos") and cond == "default" and f["domina"] and G[k]["nombre"] not in archivo:
                 archivo[G[k]["nombre"]] = np.concatenate([visto, *(w.ravel() for w in arreglos(ag.red))]).astype(np.float32)
             if opc.get("politica"):
@@ -225,7 +230,7 @@ def vivir(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
            "segundos": round(time.time() - t0, 1),
            "codigo": subprocess.run(["git", "-C", str(RAIZ), "rev-parse", "--short=8", "HEAD"], capture_output=True, text=True).stdout.strip()}
     if opc.get("examen"):
-        out["sabe_final"] = {x: examinar(ag, C["desafios"][x], semilla, opc["examen"], m.ojo)
+        out["sabe_final"] = {x: examinar(ag, C["desafios"][x], semilla, opc["examen"], m.ojo, cobro)
                              for x in dict.fromkeys(d["nombre"] for d in G)}
     if archivo:
         (SALIDA / "fotos" / nombre).mkdir(parents=True, exist_ok=True)
@@ -233,7 +238,12 @@ def vivir(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
     if ag.red.suf is not None:
         out["cambios"] = ag.red.suf.cambios
     if ag.red.ram is not None:
-        out["ramas"] = ag.red.ram.historia
+        q = ag.red.ram
+        out["ramas"] = q.historia
+        out["ramas_guardadas"] = {"total": len(q.R), "completas": sum(r.alcanza for r in q.R),
+                                  "maximo": max([h[2] for h in q.historia if h[1].startswith("guarda")], default=0),
+                                  "veces_que_aprende": sum(h[1] == "aprende" for h in q.historia),
+                                  "borradas": sum(h[1] == "borra" for h in q.historia)}
     if pi:      # cuánto cambió lo que elige, en la zona cambiada y en el resto (distancia de variación total)
         z = np.array([x[D.SITIO_CRUCE:PG.N_SITIOS].any() for x in X])
         tv = lambda a, b, s: float(0.5 * np.abs(a[s] - b[s]).sum(1).mean()) if s.any() else None  # noqa: E731
@@ -459,6 +469,9 @@ def informe(piezas=None) -> dict:
                       "olvido": leer_olvido(L("secuencia", p), C), "convivencia": leer_visitas(L("secuencia", p), D0),
                       "calle": leer_calle(L("calle", p), L("calle", "default"), C),
                       "aprender": {g: leer_aprender(g, L(g, p), L(g, "default"), C) for g in ("secuencia", "calle")}}
+        if "_ram" in p:
+            o["contra_controles"] = {c: leer_visitas(L("secuencia", p), L("secuencia", c)) for c in ("grande", p + "_azar")}
+            o["ramas_por_vida"] = {g: {s: r["ramas_guardadas"] for s, r in L(g, p).items()} for g in ("secuencia", "calle", "quietud")}
         out[p] = {k: v for k, v in o.items() if v and any(v.values())}
         if not out[p]:                  # una pieza con vidas piloto y ninguna de medición
             del out[p]
@@ -595,6 +608,7 @@ def fijar(que: str) -> None:
         if F:
             sys.exit(f"faltan vidas piloto: {F}")
         E["pieza"] = piloto()["alerta"]["eleccion"]
+        E["ramas"] = E["pieza"] + "_ram"
     elif que == "proteccion":
         n = C["semillas_medicion"]["secuencia"]["primera"]
         if faltan("secuencia", ["default"], n):
@@ -617,13 +631,6 @@ def fijar(que: str) -> None:
             if q[y][0] > q[x][0] and q[y][1] <= 1.1 * q[x][1]:
                 E["proteccion"] = y
         E["tau"] = "elegido"
-    elif que == "ramas":
-        f = SALIDA / "refutacion.json"
-        J = json.loads(f.read_text()).get("juicio") if f.exists() else None
-        if J is None:
-            sys.exit("falta la prueba de refutación")
-        E["refutacion"] = J
-        E["ramas"] = E["pieza"] + "_ram"
     CRIT.write_text(json.dumps(C, indent=1, ensure_ascii=False) + "\n")
     print("fijado", que, _redondo({k: v for k, v in E.items()}), flush=True)
 
@@ -632,7 +639,7 @@ def resolver(conds: str) -> list[str]:
     """PIEZA, PROTECCION y TAU3 son las elegidas por regla."""
     E = criterios().get("eleccion", {})
     v = {"PIEZA": E.get("pieza"), "PROTECCION": E.get("proteccion"), "TAU3": str(E.get("proteccion")).replace("_con", "_con3"),
-         "RAMAS": E.get("ramas")}
+         "RAMAS": E.get("ramas"), "RAMAS_AZAR": f"{E.get('ramas')}_azar"}
     out = list(dict.fromkeys(v.get(c, c) for c in conds.split(",")))
     if any(c not in CONDICIONES for c in out):
         sys.exit(f"condición sin definir: {out}")

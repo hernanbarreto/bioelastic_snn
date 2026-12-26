@@ -299,6 +299,7 @@ def test_la_lectura_y_la_eleccion(tmp_path, monkeypatch, capsys):
     a = C["semillas_medicion"]["secuencia"]["primera"][0]
     v = X.vivir("secuencia", "suf_ram", a, C)
     assert "ramas" in v and set(v["sabe_final"]) == {"carro", "bajo", "alto"}
+    assert set(v["ramas_guardadas"]) == {"total", "completas", "maximo", "veces_que_aprende", "borradas"}
     q = X.refutar(300)
     assert q["filas"] and "juicio" in q and all(0 <= z["pasos"] <= 300 for z in q["filas"])
     r = X.informe()
@@ -357,11 +358,7 @@ def test_las_elecciones_salen_de_la_regla_y_exigen_las_vidas(tmp_path, monkeypat
             vida("secuencia", c, s, [F(x, {}) for x in ("carro", "bajo", "alto")], sabe_final=ex(carro=a))
     X.fijar("tau")
     assert X.resolver("PIEZA,PROTECCION") == ["suf_alerta", "suf_alerta_con3"]
-    with pytest.raises(SystemExit, match="refutación"):
-        X.fijar("ramas")
-    (tmp_path / "refutacion.json").write_text(json.dumps({"juicio": {"refutada": False}}))
-    X.fijar("ramas")
-    assert X.resolver("RAMAS") == ["suf_alerta_ram"]
+    assert X.resolver("RAMAS,RAMAS_AZAR") == ["suf_alerta_ram", "suf_alerta_ram_azar"]
 
 
 # ---------------------------------------------------------------- recordar antes de aprender
@@ -527,3 +524,20 @@ def test_si_cambia_lo_que_ve_lo_que_aprendia_no_se_pisa():
     v.ve, v.pide, llego = 1, -2.0, v.w[0]
     v.vivir(30000)
     assert v.s.cerrada and [r.alcanza for r in v.r.R] == [False, True] and v.r.R[0].pesos[0][0] == pytest.approx(llego, abs=0.35)
+
+
+def test_controles_de_las_ramas(versiones):
+    """El azar no prueba ni compara, y no toca lo guardado; el grande tiene tantas sinapsis como 8 ramas."""
+    import exp_desafios as X
+    v = _Vida(azar=3)
+    v.pide = 2.0
+    v.vivir(20000)
+    g = v.r.R[0].pesos[0].copy()
+    v.pide = -2.0
+    v.vivir(20000)
+    assert v.que("recuerda") >= 1 and v.que("prueba") == v.que("alcanza") == 0 and np.array_equal(g, v.r.R[0].pesos[0])
+    for c in ("grande", "suf_ram", "suf_ram_azar"):
+        versiones[c] = X.CONDICIONES[c]
+    r = D.agente(0, "suf_ram").red.ram
+    assert sum(w.size for w in X.arreglos(D.agente(0, "grande").red)) == pytest.approx(r.maximo * r.n, rel=0.01)
+    assert D.agente(0, "suf_ram_azar").red.ram.azar is not None and r.azar is None

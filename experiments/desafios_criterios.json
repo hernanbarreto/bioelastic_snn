@@ -1,6 +1,6 @@
 {
  "fecha": "2026-12-26",
- "estado": "preinscripto antes de correr ninguna vida piloto ni de medición, con las enmiendas 1 y 2. Antes hubo sondeos de menos de un minuto con las semillas 10000 a 10002, que se declaran abajo y en la enmienda 2",
+ "estado": "preinscripto antes de correr ninguna vida piloto ni de medición, con las enmiendas 1 a 3. Antes hubo sondeos de menos de un minuto con las semillas 10000 a 10002, que se declaran abajo y en la enmienda 2",
  "reglas": "README 2.5, reglas 9 y 10",
  "preguntas": {
   "mundo": "¿Una sola red que pasa de un desafío a otro olvida lo que dominaba?",
@@ -455,7 +455,7 @@
    "refutada_si": "la mediana de pasos hasta quedarse con la rama que se sostiene pasa de un décimo de los que lleva reaprender, o si empezando con la correcta la red se rinde y sale a aprender en más de 1 de 20. El Pong alto se informa aparte: ahí es probable que ninguna rama alcance según la cuenta de la red",
    "si_se_refuta": "no se descarta: las vidas enteras se corren igual, porque la red viva guarda ramas que sí llegaron al reposo, y las del default no tienen por qué. Se informa junto con el resultado"
   },
-  "vidas_enteras": "al final de la cola, con las semillas de la medición: secuencia, calle y quietud, contra el default, la pieza y la protección",
+  "vidas_enteras": "con las semillas de la medición: secuencia, quietud, quietud_carro y calle, contra el default, los controles, la pieza y la protección. Orden en la enmienda 3",
   "predicciones": [
    "convivencia: gana en CartPole en el examen final",
    "calle: al volver la condición original acierta en los primeros 40 intentos más que el default, sin volver a aprender",
@@ -466,5 +466,16 @@
   "cambio_a_medio_aprender": "el desafío puede cambiar antes de que la red llegue al reposo. Dos fallos seguidos en que lo que ve está más lejos que nunca de lo que venía viendo: guarda a medias, recuerda, y si nada alcanza aprende en una rama nueva",
   "sondeos_de_diseno": "semillas 10000, 10001 y 10002, vidas cortas de CartPole, Pong bajo y CartPole con 6 000 pasos de permanencia. Con ellas se corrigió la forma: la señal de cambio comparaba con los fallos anteriores y no servía a quien ya casi no falla; ahora compara con muestras en el tiempo. En la forma final, CartPole tras aprender Pong bajo acierta 0.88, 0.88 y 0.81 en el examen, y al volver acierta 18, 17 y 13 de los primeros 20 intentos. La pieza sin ramas, en dos de esas vidas: 0.0 y 0.0 en el examen, y 0 y 2 de los primeros 20. Son las vidas con que se diseñó: no confirman nada. Guardó 3 o 4 ramas para dos desafíos",
   "arreglo_de_la_suficiencia": "el sondeo mostró un defecto de la sequía, que es de toda la pieza: al pasar de CartPole, que paga 0.002 por paso, a Pong, la red leía un fallo cada tres pasos y el costo de fallar se le achicaba, con lo que también se daba por satisfecha antes de tiempo. La sequía se mide ahora contra el mayor entre el premio y el costo de un fallo. No cambia la cuenta de abrir y cerrar. Se corrigió antes de la primera vida piloto"
+ },
+ "enmienda_3": {
+  "cuando": "2026-12-26, antes de la primera vida piloto",
+  "orden": "después de los pilotos y del olvido del default van la convivencia y la quietud con ramas, la refutación, los controles de las ramas y la pieza sin ramas. La consolidación y el sueño pasan después, para comparar: no deciden si las ramas se prueban. Reemplaza el orden de las enmiendas 1 y 2",
+  "controles_de_las_ramas": {
+   "grande": "el default con 146 + 146 ocultas, 35 972 sinapsis plásticas contra 36 064 de 8 ramas. Con el precio de siempre no podría vivir, porque tiene 4.6 veces las unidades: se le cobran los spikes y las sinapsis a 32/146. Es una ventaja para el control",
+   "azar": "las mismas ramas, el mismo tope y los mismos momentos de recordar, sin probar ni comparar: sigue aprendiendo desde una rama guardada elegida al azar. Lo guardado tampoco se toca"
+  },
+  "convivencia_con_ramas_cumple": "en el examen final gana al default en CartPole o en Pong bajo, con el IC del 97.5 %, sin dañar a los otros ni atrasar los desafíos nuevos. Para atribuirlo a recordar la correcta, además le gana al grande y al azar en ese mismo desafío. Si gana al default y empata con un control, la ganancia existe y no se atribuye a recordar",
+  "ramas_por_vida": "se informa por vida el total, las completas, el máximo, las borradas y cuántas veces salió a aprender",
+  "semillas_excluidas": "10000 a 10002: con ellas se diseñó la forma. No cuentan en ninguna elección ni medición"
  }
 }

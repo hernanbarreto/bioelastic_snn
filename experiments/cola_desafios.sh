@@ -20,16 +20,17 @@ if [ $# -eq 0 ]; then set -- \
   "correr secuencia default 11000-11030" "correr turnos default 11000-11015" \
   "correr calle suf,suf_alerta 10003-10013" "correr quietud suf,suf_alerta 10003-10013" \
   "fijar pieza" \
-  "correr quietud default,PIEZA 11200-11220" "correr quietud_carro default,PIEZA 11300-11320" \
-  "fijar proteccion" "correr secuencia PROTECCION,TAU3 10013-10018" "fijar tau" \
-  "correr secuencia PIEZA,PROTECCION 11000-11030" \
-  "correr quietud PROTECCION 11200-11220" \
+  "correr secuencia RAMAS 11000-11030" \
+  "correr quietud default,RAMAS 11200-11220" "correr quietud_carro default,RAMAS 11300-11320" \
   "refutar" \
-  "correr calle default,PIEZA,PROTECCION 11100-11130" \
+  "correr secuencia RAMAS_AZAR,grande 11000-11030" \
+  "correr secuencia PIEZA 11000-11030" "correr quietud PIEZA 11200-11220" \
+  "correr calle default,RAMAS 11100-11130" "refutar" \
+  "fijar proteccion" "correr secuencia PROTECCION,TAU3 10013-10018" "fijar tau" \
+  "correr secuencia PROTECCION 11000-11030" "correr quietud PROTECCION 11200-11220" \
+  "correr calle PIEZA,PROTECCION,RAMAS_AZAR 11100-11130" \
   "correr nueva_alto default 11000-11030" "correr nueva_cruce default 11100-11130" \
-  "correr secuencia_ojo_propio default 11000-11015" \
-  "refutar" "fijar ramas" \
-  "correr secuencia RAMAS 11000-11030" "correr calle RAMAS 11100-11130" "correr quietud RAMAS 11200-11220"
+  "correr secuencia_ojo_propio default 11000-11015"
 fi
 for t in "$@"; do
   lugar
