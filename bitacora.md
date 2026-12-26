@@ -5,11 +5,11 @@ Se guarda en la rama `control` del repo, porque la máquina de trabajo puede ree
 
 ## Estado
 - ACTIVOS (máximo 2, Opus 5.6):
-  - curiosidad: agente aee2ddb6861b80405, worktree wt/curiosidad, rama agent/curiosidad.
+  - curiosidad por progreso: worktree wt/progreso, rama agent/progreso, agente nuevo desde el 2026-12-26 02:45 UTC.
   - consolidación sináptica y energía: agente a0d1b8f08ceb61a32, worktree wt/energia, rama agent/energia.
 - EN ESPERA:
   1. batería: agente a6cf7cdd64ec0b945. Su worktree se perdió el 2026-12-26 con 9 archivos que nunca se subieron; el código y los resultados anteriores están en main (6.21 y 6.22). Rehacer el worktree desde main. Tareas: modos contra tasa (sin_modos_tasa03, modos_tasa01), criterio 3 de la etapa 4 en W4 con modos (semillas 4400 a 4671), maestría de Breakout desde la semilla 32 con la regla de meseta, diagnóstico con moldeado.
-  2. curiosidad que se apague sola, según la causa que encuentre el diagnóstico en curso.
+  2. predicción larga con modelo directo encadenado y el acto como entrada (próxima forma de D en 6.28).
   3. mundo validado donde el default olvide (requisito de todo lo que combate el olvido).
 - DESPUÉS: saturación de las ocultas; costo de moverse en Pong; proyector suave tipo OWM; juego propio con memoria y planificación; combinar las piezas ganadoras y repetir examen y maestría; herencia entre generaciones.
 
@@ -29,3 +29,4 @@ Se guarda en la rama `control` del repo, porque la máquina de trabajo puede ree
 - 2026-12-26 00:22 UTC: la máquina fue reemplazada por una nueva alrededor de las 00:05. Los dos agentes rehicieron su entorno solos. Se perdieron la bitácora anterior y lo no subido de batería. Procesador distinto: default casi igual, no bit a bit (CartPole 7001: 383.61 contra 388.84).
 - 2026-12-26 01:23 UTC: control, sin cortes. Curiosidad: en CartPole, 20 semillas piloto, la caída no se reproduce con claridad (-19 ± 41) y apagarla no la corrige (-24 ± 45): la hipótesis de que daña por no apagarse queda sin apoyo. Falta el informe. Energía: pasó al diagnóstico previo del modo de bajo consumo.
 - 2026-12-26 02:25 UTC: CONSOLIDACIÓN EN LA SINAPSIS CERRADA (94764cef en agent/energia, 6.27), NO ENTRA: desde el nacimiento frena el aprendizaje en los cuatro mundos piloto. Causa aislada: sobre una política madura con dificultad fija baja los errores de 82 a 14, pero atrasa a la red cuando el mundo cambia (-1.4 niveles). Próxima forma: dos vías con el vínculo sujeto a la necesidad; la hace el mismo agente después del bajo consumo. Cota lateral corregida, default idéntico. Curiosidad toma 6.28.
+- 2026-12-26 02:45 UTC: CURIOSIDAD Y MEMORIA TEMPORAL CERRADAS (58b303dc en main, 6.28), NINGUNA ENTRA. C corrige la exploración en MountainCar, empeora Pong, CartPole y W4; la mejora de Breakout es frágil, no se repite en piloto ni en examen. En piloto, sin el premio de los primeros 4 000 pasos, 10 de 10 cumplen en MountainCar contra 3 con C. Que no se apague no es la causa. Próxima forma, lanzada: progreso al aprender con crítico propio.
