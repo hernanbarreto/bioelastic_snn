@@ -41,3 +41,5 @@ montana cu_tarde s218 cpu 40s final -134.640 llega True pasos_hasta 30369.000 ex
 montana des_30_azar s219 cpu 47s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 929.560
 montana grande s219 cpu 42s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1155.680
 montana cu s219 cpu 36s final -135.330 llega True pasos_hasta 37917.000 exitos 538 alguna_cima True primer_exito 19780.000 primer_exito_episodio 99.000 episodios 666 spikes 919.526
+montana cu_tarde s219 cpu 41s final -149.540 llega True pasos_hasta 37322.000 exitos 538 alguna_cima True primer_exito 23537.000 primer_exito_episodio 118.000 episodios 682 spikes 946.207
+== fin
