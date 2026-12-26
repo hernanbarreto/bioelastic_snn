@@ -271,3 +271,6 @@ default_m2 carro 102 {'carro': 391.9} E 0.7 cpu 18
 103 {'vivo_fijo': (4, 0), 'vivo_evoluciona': (165, 11), 'dos_vias_fijo': (1, 0), 'dos_vias_evoluciona': (180, 8), 'tasa31_fijo': (2, 0), 'tasa31_evoluciona': (180, 8)}
 104 {'vivo_fijo': (0, 0), 'vivo_evoluciona': (204, 13), 'dos_vias_fijo': (0, 0), 'dos_vias_evoluciona': (176, 10), 'tasa31_fijo': (0, 0), 'tasa31_evoluciona': (168, 13)}
 105 {'vivo_fijo': (18, 0), 'vivo_evoluciona': (197, 9), 'dos_vias_fijo': (0, 0), 'dos_vias_evoluciona': (234, 9), 'tasa31_fijo': (3, 0), 'tasa31_evoluciona': (151, 8)}
+106 {'vivo_fijo': (22, 0), 'vivo_evoluciona': (153, 7), 'dos_vias_fijo': (2, 0), 'dos_vias_evoluciona': (201, 7), 'tasa31_fijo': (24, 0), 'tasa31_evoluciona': (133, 4)}
+107 {'vivo_fijo': (0, 0), 'vivo_evoluciona': (195, 10), 'dos_vias_fijo': (0, 0), 'dos_vias_evoluciona': (199, 9), 'tasa31_fijo': (0, 0), 'tasa31_evoluciona': (177, 8)}
+108 {'vivo_fijo': (11, 0), 'vivo_evoluciona': (202, 10), 'dos_vias_fijo': (1, 0), 'dos_vias_evoluciona': (172, 8), 'tasa31_fijo': (11, 0), 'tasa31_evoluciona': (199, 7)}
