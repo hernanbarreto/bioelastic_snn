@@ -1,0 +1,133 @@
+{
+ "fecha": "2026-12-26",
+ "estado": "preinscripto antes de correr ninguna vida de medición",
+ "regla": "README 2.5, regla 9",
+ "pieza": "CerebroTasas(explorar=1000.0, silencio=True), condición sil; contra el default, pareado por semilla, las dos en esta máquina. Un solo ajuste, sin buscar otro",
+ "hipotesis": "Explorar solo en silencio hace que la red encuentre el premio escaso, en MountainCar y en Acrobot, que no se usó para diseñarla, y no daña los mundos donde la vida ya enseña",
+ "orden": [
+  "montana",
+  "acrobot",
+  "w4",
+  "pong8",
+  "carro",
+  "atrapar",
+  "breakout"
+ ],
+ "semillas": {
+  "montana": {
+   "primera": [
+    4200,
+    4240
+   ],
+   "ampliacion": [
+    4240,
+    4280
+   ]
+  },
+  "acrobot": {
+   "primera": [
+    4200,
+    4230
+   ],
+   "ampliacion": [
+    4230,
+    4260
+   ]
+  },
+  "w4": {
+   "primera": [
+    5000,
+    5136
+   ],
+   "ampliacion": [
+    5136,
+    5272
+   ]
+  },
+  "pong8": {
+   "primera": [
+    4200,
+    4240
+   ],
+   "ampliacion": [
+    4240,
+    4280
+   ]
+  },
+  "carro": {
+   "primera": [
+    4200,
+    4230
+   ],
+   "ampliacion": [
+    4230,
+    4260
+   ]
+  },
+  "atrapar": {
+   "primera": [
+    4200,
+    4220
+   ],
+   "ampliacion": [
+    4220,
+    4240
+   ]
+  },
+  "breakout": {
+   "primera": [
+    4200,
+    4230
+   ],
+   "ampliacion": [
+    4230,
+    4260
+   ]
+  }
+ },
+ "medidas": {
+  "nivel_1": {
+   "montana": [
+    "final"
+   ],
+   "acrobot": [
+    "final"
+   ],
+   "w4": [
+    "vida",
+    "anticipacion"
+   ],
+   "pong8": [
+    "sesion_largo",
+    "tasa_final",
+    "nivel_final"
+   ],
+   "carro": [
+    "final"
+   ],
+   "atrapar": [
+    "atrapadas"
+   ],
+   "breakout": [
+    "final"
+   ]
+  },
+  "nivel_2": "pasos hasta el criterio de cada mundo (menos es mejor)",
+  "aparte": "vidas trabadas de Pong (tasa final < 0.8) y vidas que cumplen el criterio, con McNemar exacto; spikes por paso; llegar y quedarse en MountainCar y Acrobot"
+ },
+ "miradas": "dos como máximo: la primera tanda y una ampliación que duplica las vidas. Corrección por mirar dos veces: Bonferroni, IC del 97.5 % en cada mirada",
+ "dana": "el IC del 97.5 % queda entero del lado malo y la pérdida media es del 10 % o más del valor medio del default en esas vidas. Vale para el nivel 1 y el 2",
+ "no_dana": "el extremo malo del IC del 97.5 % no llega a una pérdida del 10 %. En MountainCar y Acrobot, si el default queda en el piso del retorno, no hay qué dañar",
+ "duda": "ni una cosa ni la otra. Una medida de nivel 1 en duda manda ese mundo a la ampliación, después de la primera tanda de los siete. El nivel 2 en duda se informa y no amplía. Una pérdida demostrada menor del 10 % se informa y no veta",
+ "gana": "se espera ganar en dos mundos, los del premio escaso. Para ganar uno, el IC del retorno final al 98.75 % (dos mundos por dos miradas) queda entero sobre 0. Si uno de los dos no gana ni pierde en la primera tanda, se amplía. Una ganancia en otro mundo se informa y no cuenta sola: no estaba predicha",
+ "tres_resultados": {
+  "entra": "gana en MountainCar o en Acrobot, no hay daño demostrado en ninguna medida, y W4 cumple la no inferioridad de la regla 8 (vida - 0.9 default y anticipación con margen 0.03). Las medidas que sigan en duda con el máximo de vidas se listan con su IC. Pasa a la versión que combina las piezas que ayudan, y esa se compara entera con el default",
+  "dana": "daño demostrado en alguna medida: se dice cuál y cuánto, y se busca la causa",
+  "faltan_vidas": "cualquier otro caso: sigue abierta, con el tamaño que haría falta. No se descarta"
+ },
+ "lo_que_se_sabe_de_antemano": "Breakout es bimodal: con 60 vidas pareadas el IC de la diferencia mide cerca de +-1.5 ladrillos sobre 4.2, así que lo más probable es que quede en duda. En la sesión de Pong, con 80 vidas, unos +-0.2 golpes sobre 1.3. No son un argumento en contra de la pieza",
+ "controles": "después de los siete mundos y de las ampliaciones, en los mundos que gane y con las mismas semillas: delta_u repartido al azar (sil_azar), la red agrandada (grande, 38 + 38) y la misma pieza sin silencio (exp_1000). Dicen a qué se debe la ganancia. Si grande o sil_azar ganan lo mismo, la ganancia no es de la pieza",
+ "bancos": "no tienen actor ni paso siguiente: la pieza no actúa",
+ "piloto_declarado": "MountainCar: 4 de 10 vidas en el criterio, las 10 llegan. Pong, 139 vidas: tasa final -0.004 +- 0.021, trabadas 5 contra 4. No se suman a la medición",
+ "maquina": "si el procesador cambia, las semillas con condiciones de dos máquinas se corren enteras otra vez; una vida repetida bit a bit antes de cada reanudación"
+}

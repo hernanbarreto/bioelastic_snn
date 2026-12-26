@@ -63,7 +63,7 @@
   "corte": "para todos los w: 40 vidas de Pong primero; si el IC de la sesión y el de los pasos hasta el criterio quedan enteros del lado malo, falla. Solo adelanta un rechazo"
  },
  "fijados": {
-  "explorar": null
+  "explorar": 1000.0
  },
  "pong": {
   "criterio_tasa": 0.9,
@@ -74,7 +74,7 @@
    "juego": "el de bateria_criterios.json: MountainCar-v0, premio escaso (+0.3 de energía en la cima, cada paso cuesta), episodios de 200 pasos en una vida",
    "semillas_medicion": [
     4200,
-    4220
+    4280
    ],
    "pasos_vida": 100000,
    "condiciones": [
@@ -90,7 +90,7 @@
    "juego": "el de 6.19: la entrada de DishBrain (8 sitios), sesión de 10 000 pasos, dificultad fija hasta el paso 50 000 y desde ahí el mundo que evoluciona con la regla del entrenador",
    "semillas_medicion": [
     4200,
-    4230
+    4280
    ],
    "pasos_vida": 150000,
    "pasos_fija": 50000,
@@ -109,7 +109,7 @@
    "juego": "el de bateria_criterios.json: MinAtar Breakout, acciones pegajosas 0.1, 3 acciones",
    "semillas_medicion": [
     4200,
-    4220
+    4260
    ],
    "pasos_vida": 200000,
    "condiciones": [
@@ -126,7 +126,7 @@
    "juego": "el de bateria_criterios.json: CartPole",
    "semillas_medicion": [
     4200,
-    4220
+    4260
    ],
    "pasos_vida": 50000,
    "condiciones": [
@@ -142,7 +142,7 @@
    "juego": "Acrobot-v1 de Gymnasium, premio escaso (+0.3 de energía al llegar, la economía de MountainCar); bioelastic/mundo/acrobot.py",
    "semillas_medicion": [
     4200,
-    4220
+    4260
    ],
    "pasos_vida": 200000,
    "umbral_retorno": -200.0,
@@ -157,7 +157,7 @@
    "juego": "Atrapar (Catch), premio denso, la economía de Breakout; bioelastic/mundo/atrapar.py",
    "semillas_medicion": [
     4200,
-    4220
+    4240
    ],
    "pasos_vida": 50000,
    "umbral_retorno": 0.8,
@@ -244,5 +244,9 @@
   "fecha": "2026-12-26",
   "momento": "con MountainCar leído; antes de correr Pong con la pieza y antes de correr Acrobot y atrapar con nada",
   "texto": "todo lo que sigue es descriptivo y no decide. (a) Acrobot en cualquier caso: ningún w cumple el mínimo, así que se usa w 1 000, el que más vidas deja en el criterio; semillas 300 a 319, las cuatro condiciones previstas, después de la validez con el control programado y el azar. (b) Pong con w 1 000 en las 150 vidas de la compuerta y atrapar en 40: contesta si el silencio quita el atraso, que es la mitad de la hipótesis. (c) Causa de llegar y no quedarse, MountainCar 450 a 459: la misma pieza sin silencio, y con el repaso despierto de 6.25 tal como quedó (kappa 2, largo 8); cada 20 000 pasos, una copia de la red juega 10 episodios sin sesgo: dice qué aprendió el actor de la vida"
+ },
+ "enmienda_2": {
+  "fecha": "2026-12-26",
+  "texto": "la regla 9 de README 2.5 reemplaza el mínimo de 5 vidas y la compuerta de esta preinscripción. El «no se mide» de resultado_calibracion queda sin efecto: 4 de 10 contra un mínimo de 5 no rechaza una pieza. El cambio llegó después de ver las piloto; por eso nada de lo piloto cuenta y la medición usa semillas nuevas, con su criterio en silencio_medicion.json, escrito antes de correr ninguna. w 1 000 sale de las piloto: 4 de 10 vidas en el criterio contra 2 y 1"
  }
 }
