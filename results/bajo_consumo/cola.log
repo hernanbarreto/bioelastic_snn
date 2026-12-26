@@ -408,3 +408,10 @@ medicion chico25 breakout 7004 {'breakout': 3.14, 'llega': True, 'pasos_hasta': 
 medicion fijo1 breakout 7004 {'breakout': 1.49, 'llega': False, 'pasos_hasta': 200000.0, 'deuda': 1.0, 'spikes': 822.057, 'sinapsis': 420.871, 'E_final': -580.678, 'modo_bajo': 1.0, 'cpu_s': 70.522}
 medicion chico25 carro 7004 {'carro': 353.66, 'llega': True, 'pasos_hasta': 13519.0, 'deuda': 0.2, 'spikes': 599.574, 'sinapsis': 879.515, 'E_final': 0.7, 'modo_bajo': 0.0, 'cpu_s': 13.544}
 medicion fijo1 carro 7004 {'carro': 432.81, 'llega': True, 'pasos_hasta': 19171.0, 'deuda': 0.1, 'spikes': 505.892, 'sinapsis': 937.721, 'E_final': 0.7, 'modo_bajo': 1.0, 'cpu_s': 12.087}
+medicion chico25 pong 7005 {'pong_sesion': 1.41, 'pong_vida': 1.0, 'pong_mundo': 15.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 12500.0, 'deuda': 0.25, 'spikes': 640.603, 'sinapsis': 660.062, 'E_final': -0.868, 'cpu_s': 40.577}
+medicion fijo1 pong 7005 {'pong_sesion': 1.195, 'pong_vida': 1.0, 'pong_mundo': 14.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 17500.0, 'deuda': 0.25, 'spikes': 509.083, 'sinapsis': 878.839, 'E_final': -0.495, 'cpu_s': 42.427}
+medicion chico25 breakout 7005 {'breakout': 2.93, 'llega': True, 'pasos_hasta': 115010.0, 'deuda': 1.0, 'spikes': 829.955, 'sinapsis': 383.509, 'E_final': -109.759, 'modo_bajo': 0.0, 'cpu_s': 66.499}
+medicion fijo1 breakout 7005 {'breakout': 1.52, 'llega': False, 'pasos_hasta': 200000.0, 'deuda': 1.0, 'spikes': 743.18, 'sinapsis': 475.224, 'E_final': -577.488, 'modo_bajo': 1.0, 'cpu_s': 67.488}
+medicion chico25 carro 7005 {'carro': 417.43, 'llega': True, 'pasos_hasta': 19927.0, 'deuda': 0.2, 'spikes': 578.166, 'sinapsis': 779.897, 'E_final': 0.7, 'modo_bajo': 0.0, 'cpu_s': 12.337}
+medicion fijo1 carro 7005 {'carro': 458.22, 'llega': True, 'pasos_hasta': 26434.0, 'deuda': 0.1, 'spikes': 632.929, 'sinapsis': 915.01, 'E_final': 0.7, 'modo_bajo': 1.0, 'cpu_s': 11.978}
+medicion chico25 pong 7006 {'pong_sesion': 0.759, 'pong_vida': 1.0, 'pong_mundo': 13.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 25000.0, 'deuda': 0.5, 'spikes': 633.852, 'sinapsis': 734.589, 'E_final': 0.529, 'cpu_s': 43.911}
