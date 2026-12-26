@@ -547,6 +547,9 @@ sustituto de tasas no se trasladó a spikes ([6.1.5](#615-etapa-3-crédito-entre
 
 10. **La suficiencia es el estado de reposo** (metadato: 2026-12-26). La red aprende cuando lo que sabe no
     alcanza para el desafío que enfrenta. Cuando alcanza, deja de cambiar lo que ya sabe y lo conserva.
+    - **Qué es el riesgo vital.** Que lo que sabe deje de alcanzar para el objetivo, por un desafío nuevo o por un
+      cambio del entorno. Ese riesgo abre el aprendizaje; la energía baja, por sí sola, no. Logrado el objetivo, y
+      sin cambios, no hay riesgo. Para que valga, el mundo tiene que permitir vivir de un desafío dominado.
     - **Reposo atento.** Con el desafío dominado sigue percibiendo y anticipando. El aprendizaje se reabre si
       cambia el desafío, o si el desafío es el mismo y cambió el entorno.
     - **Convivencia.** Aprender algo nuevo no pisa lo anterior. Si cambia una parte de lo conocido, se
