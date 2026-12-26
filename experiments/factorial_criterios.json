@@ -1,0 +1,57 @@
+{
+ "fecha": "2026-12-26",
+ "descripcion": "Factorial 2 x 2 de los dos cambios que entraron juntos al default en README 6.14: velocidad por modo (modos 0 o 0.3) y tasa (eta 0.1 o 0.3). Todo lo demás igual al default, salida en log-odds incluida. Preinscripción fijada antes de medir",
+ "pregunta": "¿Alguno de los dos cambios empeoró a la red en los juegos? Regla 6 de README 2.5: no perder algo que servía sin verificar si el problema es el mundo",
+ "celdas": {"m0_t01": "sin modos, tasa 0.1: el default entre 6.12 y 6.14", "m0_t03": "sin modos, tasa 0.3", "m3_t01": "modos 0.3, tasa 0.1", "m3_t03": "modos 0.3, tasa 0.3: el default vigente"},
+ "maquina": "las cuatro celdas, el default incluido, se corren en la misma máquina, sin usar la caché de otra. Lo ya medido en otras máquinas (6.14, 6.21, exp_velocidad_montana) solo se cita, declarado",
+ "piloto": "semillas 400 a 403 en MountainCar, 400 y 401 en Breakout y CartPole, 400 en Pong y W4 (results/factorial/piloto): sirvió para medir el costo y elegir las señales del observador. En MountainCar, sin modos la energía mecánica máxima por episodio sube de 0.13 a 0.56-0.60 en la vida y con modos queda en 0.12-0.17: de ahí sale H1",
+ "hipotesis": {
+  "H1": "MountainCar: la velocidad por modo reduce la exploración. Sin modos hay más vidas con alguna llegada y más energía mecánica (efecto principal de los modos); la tasa no lo explica (efecto principal de la tasa con IC que incluye 0)",
+  "H2": "Breakout: la política se cierra antes de tiempo con cualquiera de los dos cambios. La celda m0_t01 tiene la entropía más alta en el primer cuarto de la vida y al menos tantas vidas que siguen la pelota (final >= 6) como las otras",
+  "H3": "CartPole: la demora hasta 110 pasos viene de la velocidad por modo y no de la tasa",
+  "H4": "Pong: ninguna celda se separa del default en rendimiento",
+  "H5": "W4: las dos celdas sin modos pierden vida y anticipación contra el default por mucho, así que ninguna puede reemplazarlo; solo m3_t01 queda cerca. Lo dice la calibración de 6.14 (semillas 100 a 119, otra máquina): vida 21 598, 12 088, 26 847 y 29 654 para m0_t01, m0_t03, m3_t01 y m3_t03",
+  "que_las_refuta": "H1: que el IC del efecto de los modos incluya 0, o que el efecto de la tasa sea del mismo tamaño. Las demás, el IC de la diferencia en contra"
+ },
+ "semillas": {
+  "piloto": "400 a 499",
+  "montana": [6000, 6040], "breakout": [6000, 6060], "carro": [6000, 6040], "pong": [6000, 6040],
+  "w4": [6100, 6140], "w4_ampliacion": [6140, 6236],
+  "externo": {"smnist_mir": [6000, 6005], "pmnist_agem": [6000, 6003], "pmnist_hlop": [6000, 6003]},
+  "nota": "6000 a 6399, verificadas libres en el README, en los JSON de criterios, en results/ y en las ramas agent/progreso y agent/energia. Las de W4 son otras que 4400 a 4671, reservadas para el criterio 3 de la etapa 4"
+ },
+ "tamano": {
+  "montana": "40: con 1 de 20 vidas en el default y 9 de 20 en m0_t01 (6.21), la potencia de McNemar es 0.99; con 0.30 contra 0.05, 0.88. En el retorno, con desvío pareado 18.8, detecta 8.3 con potencia 0.8 (en 6.21, la diferencia fue 9.8)",
+  "breakout": "60: con desvío pareado 4.54 detecta 1.6 ladrillos entre dos celdas y 1.2 en un efecto principal, con potencia 0.8 (con 40, 2.0 y 1.4). La diferencia medida en 6.21 fue 0.3, así que un empate es un resultado probable y dirá que no hay un efecto mayor que ese",
+  "carro": "40: con desvíos pareados 70.7 y 1 870 detecta 31 pasos en el final y 830 en la rapidez",
+  "pong": "40: con desvío pareado 2.54 detecta 1.1 niveles",
+  "w4": "40: con desvío pareado de unos 10 300 pasos detecta 4 600; alcanza para ver la pérdida de las celdas sin modos. Si una celda gana en los juegos y no empeora W4 con 40, se amplía a 136 (6140 a 6235) y se exige la no inferioridad de 6.14: vida, IC de A - 0.9 B > 0; anticipación, IC > -0.03; McNemar no significativo en contra"
+ },
+ "medidas": {
+  "montana": "nivel 1: retorno de los últimos 100 episodios, binario llega a -160. Nivel 2: pasos hasta -160. Separadas, para H1: (a) exploración: vidas con alguna llegada (McNemar), paso de la primera llegada (censurado en 100 000) y energía mecánica máxima media por episodio en la segunda mitad de la vida (potencial_max del observador, 0 en el fondo y 1 en la meta); (b) después de llegar: fracción de los 100 episodios siguientes a la primera llegada que llegan, en las vidas a las que les quedan 100",
+  "breakout": "nivel 1: ladrillos por episodio de los últimos 100, binario llega a 3. Nivel 2: pasos hasta 3. Descriptiva: vidas que siguen la pelota (final >= 6; el valle de la distribución bimodal de 6.21, entre 3.5 y 9.6)",
+  "carro": "nivel 1: pasos en pie de los últimos 100 episodios, binario llega a 110. Nivel 2: pasos hasta 110",
+  "pong": "nivel 1: las tres del examen (golpes por peloteo en los minutos 6 a 20, tasa final con dificultad fija, nivel final del mundo que evoluciona). Nivel 2: pasos hasta la tasa 0.9",
+  "w4": "vida, anticipación y balance por paso del examen",
+  "externo": "acierto en línea y acierto final de los tres bancos, que cuentan como un solo mundo. La tasa alta es la calibrada del default en cada banco y la baja, un tercio de ella: la misma razón que 0.3 y 0.1",
+  "energia": "nivel 3: spikes por paso"
+ },
+ "analisis": {
+  "efectos": "por semilla: efecto de los modos = media de (m3_t01, m3_t03) - media de (m0_t01, m0_t03); efecto de la tasa = media de (m0_t03, m3_t03) - media de (m0_t01, m3_t01); interacción = (m3_t03 - m3_t01) - (m0_t03 - m0_t01). IC 95 % con t pareada. Para proporciones, además McNemar exacto por par de celdas",
+  "contra_el_default": "cada celda contra m3_t03 con la regla simétrica de 5.2 (IC 95 % y McNemar unilateral), la función comparar_pareado del examen",
+  "por_mundo": "un mundo mejora o empeora por el nivel 1; si empata, por el nivel 2 (principio de prioridad). La energía se informa y solo decide si ninguna celda se separa por los niveles 1 y 2 en ningún mundo. En Pong, W4 y los bancos, que tienen varias medidas en el nivel 1, empeora si alguna empeora y mejora si alguna mejora y ninguna empeora",
+  "multiplicidad": "son 3 celdas por unas 12 medidas: con el 95 % se esperan entre 1 y 2 separaciones por azar. Una separación aislada se informa con esa salvedad; la decisión exige dos mundos"
+ },
+ "decision": {
+  "otra_celda_gana": "mejora dos o más mundos, no empeora ninguno y no daña W4 (con la ampliación): pasa a ser el default, con la caché del examen recalculada entera",
+  "gana_en_unos_y_pierde_en_otros": "el default no cambia. Se aísla la causa con un diagnóstico barato y se propone una forma con otro mecanismo que conserve las dos ganancias",
+  "ninguna_se_separa": "el default no cambia y la deuda del punto 12 de «Lo que sigue» se cierra: las diferencias de 6.21 no se sostienen",
+  "m3_t03_gana": "el default no cambia y queda confirmado contra sus dos componentes"
+ },
+ "diagnostico": {
+  "momento": "después de MountainCar, en semillas piloto (410 a 499), descriptivo: no decide el default",
+  "observador": "en todas las vidas medidas: temperatura, entropía, repetición del acto, spikes, saturación y deriva de los rasgos y de la política sobre 32 percepciones fijas, por ventana de 5 000 pasos",
+  "exploracion_contra_aprendizaje": "MountainCar moldeado por la energía mecánica (k 0.3, 6.21), donde encontrar la cima deja de ser el problema: si las cuatro celdas aprenden igual ahí, la diferencia con el premio escaso es de exploración",
+  "intervenciones": "se fijan y se commitean en una adenda antes de correrlas"
+ }
+}

@@ -210,6 +210,28 @@ def correr_w4(semillas: list[int], celdas, d: str) -> None:
                   flush=True)
 
 
+def correr_externo(celdas, d: str) -> None:
+    """Los tres bancos. La tasa alta es la calibrada del default en cada banco; la baja, un tercio de ella."""
+    import examen as EX
+    import exp_externo as XE
+    base = EX.criterios()["externo"]["eta_default"]
+    for banco, (a, b) in json.loads(CRITERIOS.read_text())["semillas"]["externo"].items():
+        for s in range(a, b):
+            for c in celdas:
+                f = SALIDA / d / "externo" / banco / c / f"s{s}.json"
+                if f.exists():
+                    continue
+                k = CELDAS[c]
+                hp = {"eta": base[banco] * (1.0 if k["eta"] == 0.3 else 1 / 3)}
+                if k["modos"] > 0:
+                    hp["eps"] = k["modos"]
+                r = XE.correr(banco, "h3c_lo_vm" if k["modos"] > 0 else "h3c_lo", hp, s)
+                _guardar(f, {"celda": c, "codigo": XB.codigo(), **{x: r[x] for x in (
+                    "banco", "aprendiz", "hp", "semilla", "A", "F", "A_diag", "en_linea", "spikes_por_inferencia",
+                    "cpu_s")}})
+                print(banco, c, s, f"{r['cpu_s']:.0f}s en línea {r['en_linea']:.3f} final {r['A']:.3f}", flush=True)
+
+
 # ------------------------------------------------------------------ medidas por vida (más alto es mejor)
 def medidas(juego: str, r: dict) -> dict:
     """{medida: (valor, binario o None)}. Las decisivas y las descriptivas, según los criterios."""
@@ -222,6 +244,11 @@ def medidas(juego: str, r: dict) -> dict:
                 "pong_vida": (vi["tasa_golpe"], ll), "pong_mundo": (float(niv), niv >= pc["nivel_binario"]),
                 "pong_rapidez": (-XP.pasos_hasta_criterio(r, pc["criterio_tasa"]), ll),
                 "pong_spikes": (-r["spikes_por_paso"], None)}
+    if juego == "w4":
+        return {k: (r[k]["valor"], r[k]["binario"]) for k in ("w4_vida", "w4_anticipacion", "w4_balance")}
+    if juego.startswith("externo/"):
+        b = juego.split("/")[1]
+        return {f"{b}_en_linea": (r["en_linea"], None), f"{b}_final": (r["A"], None)}
     base = juego.replace("_moldeada", "")
     m = XB.metricas_vida(base, r, XB._criterios())
     out = {f"{juego}_final": (m["final"], m["llega"]), f"{juego}_rapidez": (-m["pasos_hasta"], m["llega"]),
@@ -239,6 +266,96 @@ def medidas(juego: str, r: dict) -> dict:
     return {k: (float(a), None if b is None else bool(b)) for k, (a, b) in out.items()}
 
 
+MUNDOS = {"montana": ("montana",), "breakout": ("breakout",), "carro": ("carro",), "pong": ("pong",), "w4": ("w4",),
+          "externo": ("externo/smnist_mir", "externo/pmnist_agem", "externo/pmnist_hlop"),
+          "montana_moldeada": ("montana_moldeada",)}
+NIVEL1 = {"montana": ("montana_final",), "breakout": ("breakout_final",), "carro": ("carro_final",),
+          "pong": ("pong_sesion", "pong_vida", "pong_mundo"), "w4": ("w4_vida", "w4_anticipacion", "w4_balance"),
+          "externo": tuple(f"{b}_{m}" for b in ("smnist_mir", "pmnist_agem", "pmnist_hlop") for m in ("en_linea", "final")),
+          "montana_moldeada": ("montana_moldeada_final",)}
+
+
+def _mcnemar(a, b) -> list:
+    """[solo a, solo b, p exacto bilateral]."""
+    from scipy import stats
+    a, b = np.asarray(a, bool), np.asarray(b, bool)
+    x, y = int((a & ~b).sum()), int((~a & b).sum())
+    return [x, y, float(stats.binomtest(x, x + y, 0.5).pvalue) if x + y else 1.0]
+
+
+def efectos(V: dict) -> dict:
+    """V: {celda: vector pareado por semilla}. Efectos principales e interacción con IC 95 % (t pareada)."""
+    a, b, c, d = (np.asarray(V[k], float) for k in ("m0_t01", "m0_t03", "m3_t01", "m3_t03"))
+    f = lambda x: {k: v for k, v in XB.ic_media(x).items()}  # noqa: E731
+    return {"modos": f((c + d - a - b) / 2), "tasa": f((b + d - a - c) / 2), "interaccion": f((d - c) - (b - a)),
+            "modos_con_t01": f(c - a), "modos_con_t03": f(d - b), "tasa_sin_modos": f(b - a), "tasa_con_modos": f(d - c)}
+
+
+def _estado(vs: list) -> str:
+    return "empeora" if "empeora" in vs else "mejora" if "mejora" in vs else "empata"
+
+
+def analizar(d: str = "medicion") -> dict:
+    import examen as EX
+    out = {"mundos": {}, "contra_el_default": {c: {} for c in CELDAS if c != "m3_t03"}}
+    for mundo, juegos in MUNDOS.items():
+        M: dict = {}                    # {medida: {celda: {semilla: (valor, binario)}}}
+        for juego in juegos:
+            for c in CELDAS:
+                for f in sorted((SALIDA / d / juego / c).glob("s*.json")):
+                    r = json.loads(f.read_text())
+                    x = medidas(juego, r)
+                    if juego == "montana":
+                        w = [v["potencial_max"] for v in r["observado"][len(r["observado"]) // 2:]]
+                        x["energia_mecanica"] = (float(np.mean(w)), None)
+                    for k, v in x.items():
+                        M.setdefault(k, {}).setdefault(c, {})[int(f.stem[1:])] = v
+        if not M:
+            continue
+        res = {}
+        for k, D in M.items():
+            if len(D) < 4:
+                continue
+            ss = sorted(set.intersection(*(set(v) for v in D.values())))
+            fila = {"n": len(ss), "celdas": {c: XB.ic_media([v[0] for v in D[c].values()]) for c in CELDAS}}
+            if len(ss) > 1 and k != "despues_de_llegar":
+                fila["efectos"] = efectos({c: [D[c][s][0] for s in ss] for c in CELDAS})
+            if D["m3_t03"][next(iter(D["m3_t03"]))][1] is not None:
+                fila["binario"] = {c: [sum(v[1] for v in D[c].values()), len(D[c])] for c in CELDAS}
+                if ss:
+                    B = {c: [D[c][s][1] for s in ss] for c in CELDAS}
+                    fila["mcnemar"] = {f"{x}_contra_{y}": _mcnemar(B[x], B[y]) for x, y in (
+                        ("m0_t01", "m3_t01"), ("m0_t03", "m3_t03"), ("m0_t01", "m0_t03"), ("m3_t01", "m3_t03"),
+                        ("m0_t01", "m3_t03"))}
+            fila["contra_el_default"] = {c: EX.comparar_pareado(
+                {s: {"valor": v[0], "binario": v[1]} for s, v in D[c].items()},
+                {s: {"valor": v[0], "binario": v[1]} for s, v in D["m3_t03"].items()}) for c in CELDAS if c != "m3_t03"}
+            res[k] = fila
+        out["mundos"][mundo] = res
+        for c in out["contra_el_default"]:
+            v1 = _estado([res[k]["contra_el_default"][c]["veredicto"] for k in NIVEL1[mundo] if k in res])
+            nivel = 1
+            if v1 == "empata" and f"{mundo}_rapidez" in res:
+                v1, nivel = res[f"{mundo}_rapidez"]["contra_el_default"][c]["veredicto"], 2
+            sp = res.get(f"{mundo}_spikes")
+            out["contra_el_default"][c][mundo] = {"veredicto": v1, "nivel": nivel if v1 != "empata" else None,
+                                                  "energia": sp and sp["contra_el_default"][c]["veredicto"]}
+    (SALIDA / d / "resumen.json").write_text(json.dumps(out, indent=1, default=float))
+    return out
+
+
+def imprimir(out: dict) -> None:
+    g = lambda c: f"{c['media']:.4g} [{c['ic95'][0]:.4g}, {c['ic95'][1]:.4g}]"  # noqa: E731
+    for mundo, res in out["mundos"].items():
+        for k, f in res.items():
+            print(f"{mundo} {k} n={f['n']}: " + " | ".join(f"{c} {v['media']:.4g}" for c, v in f["celdas"].items()))
+            for e, v in f.get("efectos", {}).items():
+                print(f"    {e}: {g(v)}")
+            if "binario" in f:
+                print("    binario", f["binario"], {a: [b[0], b[1], round(b[2], 4)] for a, b in f.get("mcnemar", {}).items()})
+    print(json.dumps(out["contra_el_default"], indent=1, ensure_ascii=False))
+
+
 def resumen_vida(juego: str, r: dict) -> str:
     return " ".join(f"{k}={v[0]:.3g}" for k, v in medidas(juego, r).items())
 
@@ -253,8 +370,14 @@ def main():
         p.add_argument("--semillas", required=True)
         p.add_argument("--celdas", default=",".join(CELDAS))
         p.add_argument("--dir", default="medicion")
+    for n in ("externo", "analizar"):
+        sub.add_parser(n).add_argument("--dir", default="medicion")
     args = ap.parse_args()
-    if args.cmd == "correr":
+    if args.cmd == "externo":
+        correr_externo(list(CELDAS), args.dir)
+    elif args.cmd == "analizar":
+        imprimir(analizar(args.dir))
+    elif args.cmd == "correr":
         correr(args.juego, _rango(args.semillas), args.celdas.split(","), args.dir)
     else:
         correr_w4(_rango(args.semillas), args.celdas.split(","), args.dir)
