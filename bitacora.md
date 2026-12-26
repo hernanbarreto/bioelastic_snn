@@ -1,0 +1,29 @@
+# Bitácora de control
+
+Se guarda en la rama `control` del repo, porque la máquina de trabajo puede reemplazarse. Si falta /home/claude/control:
+`git clone -b control --single-branch <repo> /home/claude/control`.
+
+## Estado
+- ACTIVOS (máximo 2, Opus 5.6):
+  - curiosidad: agente aee2ddb6861b80405, worktree wt/curiosidad, rama agent/curiosidad.
+  - consolidación sináptica y energía: agente a0d1b8f08ceb61a32, worktree wt/energia, rama agent/energia.
+- EN ESPERA:
+  1. batería: agente a6cf7cdd64ec0b945. Su worktree se perdió el 2026-12-26 con 9 archivos que nunca se subieron; el código y los resultados anteriores están en main (6.21 y 6.22). Rehacer el worktree desde main. Tareas: modos contra tasa (sin_modos_tasa03, modos_tasa01), criterio 3 de la etapa 4 en W4 con modos (semillas 4400 a 4671), maestría de Breakout desde la semilla 32 con la regla de meseta, diagnóstico con moldeado.
+  2. curiosidad que se apague sola, según la causa que encuentre el diagnóstico en curso.
+  3. mundo validado donde el default olvide (requisito de todo lo que combate el olvido).
+- DESPUÉS: saturación de las ocultas; costo de moverse en Pong; proyector suave tipo OWM; juego propio con memoria y planificación; combinar las piezas ganadoras y repetir examen y maestría; herencia entre generaciones.
+
+## Reglas de trabajo
+- Criterios preinscritos y pusheados antes de medir. Semillas piloto desde 100. W4: 3600-3899 curiosidad, 3900-4171 sueño, 4400-4671 batería, desde 4672 energía.
+- Regla 8 de README 2.5: dos o más mundos mejor, ninguno peor, sin dañar vida ni anticipación en W4. Los tres bancos externos son un solo mundo.
+- Todo rechazo cierra con la causa y con la próxima forma, con otro mecanismo.
+- Una sola red; push a main, master y v0.3-dev solo con piezas cerradas; README impersonal y científico.
+- Cada rama commitea y pushea su caché cada 5 minutos: la máquina puede desaparecer.
+- Pytest en esta máquina: BIOELASTIC_GOLDEN_RTOL=1e-4 (otro procesador, otro redondeo). No regenerar las referencias.
+
+## Registro
+- 2026-12-25 15:15 UTC: los tres bancos externos cuentan como un solo mundo (decisión del autor).
+- 2026-12-25 18:16 UTC: sueño de episodios cerrado, no entra (59996e41 en main). La caída de Pong no se reproduce en 40 semillas piloto. Próxima forma: consolidación en la sinapsis.
+- 2026-12-25 21:19 UTC: curiosidad medida (edc15571 en agent/curiosidad). Mejora MountainCar (12 de 20 contra 0) y Breakout (6.65 contra 4.19); empeora CartPole, Pong y W4 (110 contra 121 de 136 al horizonte). Memoria temporal: no mejora nada. Ninguna entra. Diagnóstico de la causa en curso.
+- 2026-12-25 22:20 UTC: reinicio. Consolidación A1 (solo actor y crítico) no pasó la compuerta de calibración; sigue toda la red (A2).
+- 2026-12-26 00:22 UTC: la máquina fue reemplazada por una nueva alrededor de las 00:05. Los dos agentes rehicieron su entorno solos. Se perdieron la bitácora anterior y lo no subido de batería. Procesador distinto: default casi igual, no bit a bit (CartPole 7001: 383.61 contra 388.84).
