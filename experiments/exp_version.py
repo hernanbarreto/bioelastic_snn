@@ -40,7 +40,14 @@ SUENO = json.loads((RAIZ / "experiments" / "examen_sueno_episodios.json").read_t
 SILENCIO = {"explorar": 1000.0, "silencio": True}
 # cada pieza sola y la versión con las dos; la versión nueva sale de acá, con las piezas que entren
 PIEZAS = {"default": {}, "sueno": SUENO, "silencio": SILENCIO, "junta": {**SUENO, **SILENCIO}}
-VERSIONES.update({f"version_{k}": v for k, v in PIEZAS.items() if v})
+
+
+def version(cond: str) -> str:
+    """Registra la condición como versión del cerebro, solo cuando se usa."""
+    if not PIEZAS[cond]:
+        return "default"
+    VERSIONES[f"version_{cond}"] = PIEZAS[cond]
+    return f"version_{cond}"
 
 
 def vida_pong(cond: str, s: int, pasos: int | None = None) -> dict:
@@ -55,7 +62,7 @@ def vida_pong(cond: str, s: int, pasos: int | None = None) -> dict:
 
     XP.fabrica = fabrica
     try:
-        r = XP.una_vida("version_" + cond if PIEZAS[cond] else "default", s, pasos or pc["pasos_vida_evolucion"],
+        r = XP.una_vida(version(cond), s, pasos or pc["pasos_vida_evolucion"],
                         pc["pasos_sesion"], False, desde=pc["evolucion_desde"], fija=pc["pasos_vida"])
     finally:
         XP.fabrica = original
@@ -78,7 +85,7 @@ def vida_juego(juego: str, cond: str, s: int, pasos: int | None = None) -> dict:
     mod, cfg, mundo = JUEGOS[juego]
     pasos = pasos or (XB._criterios()[juego] if juego in XB.JUEGOS else _mundos_nuevos()[juego])["pasos_vida"]
     t0 = time.time()
-    ag = AgenteCerebro(mod.Interfaz, s, "version_" + cond if PIEZAS[cond] else "default")
+    ag = AgenteCerebro(mod.Interfaz, s, version(cond))
     r = vivir(ag, mundo(cfg(), s), pasos)
     return {"juego": juego, "cond": cond, "semilla": s, "pasos": r["pasos"], "segundos": time.time() - t0,
             "codigo": XB.codigo(), "ep": XB.compactar(r["episodios"]), "spikes_por_paso": r["spikes_por_paso"],

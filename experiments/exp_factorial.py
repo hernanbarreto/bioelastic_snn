@@ -41,9 +41,14 @@ CRITERIOS = RAIZ / "experiments" / "factorial_criterios.json"
 SALIDA = RAIZ / "results" / "factorial"
 CELDAS = {"m0_t01": dict(modos=0.0, eta=0.1), "m0_t03": dict(modos=0.0, eta=0.3),
           "m3_t01": dict(modos=0.3, eta=0.1), "m3_t03": dict(modos=0.3, eta=0.3)}
-VERSIONES.update({f"fac_{k}": v for k, v in CELDAS.items()})
 VENTANA = 5000
 N_SONDAS, CADA_SONDA, CADA_DERIVA = 32, 50, 1000
+
+
+def version(celda: str) -> str:
+    """Registra la celda como versión del cerebro, solo cuando se usa: importar este módulo no cambia nada."""
+    VERSIONES[f"fac_{celda}"] = CELDAS[celda]
+    return f"fac_{celda}"
 
 
 def _entropia(p) -> float:
@@ -140,7 +145,7 @@ def vida_juego(juego: str, celda: str, s: int, pasos: int | None = None, observa
     J = XB.JUEGOS[juego]
     pasos = pasos or XB._criterios()[juego.replace("_moldeada", "")]["pasos_vida"]
     t0 = time.time()
-    ag = XB.fabrica(juego, f"fac_{celda}", s)
+    ag = XB.fabrica(juego, version(celda), s)
     if observar:
         ag = Observado(ag, juego.startswith("montana"))
     r = vivir(ag, J["mundo"](J["cfg"](), s), pasos)
@@ -164,7 +169,7 @@ def vida_pong(celda: str, s: int, pasos: int | None = None, observar: bool = Tru
 
     XP.fabrica = fabrica
     try:
-        r = XP.una_vida(f"fac_{celda}", s, pasos or pc["pasos_vida_evolucion"], pc["pasos_sesion"], False,
+        r = XP.una_vida(version(celda), s, pasos or pc["pasos_vida_evolucion"], pc["pasos_sesion"], False,
                         desde=pc["evolucion_desde"], fija=pc["pasos_vida"])
     finally:
         XP.fabrica = original

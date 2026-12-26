@@ -97,7 +97,7 @@ class Cruce:
     celda sin cambios, bit a bit (test). `vias` son tres letras 0 o 3: actor, crítico, costo."""
 
     def __init__(self, vias: str, s: int):
-        self.par = {"0": XB.fabrica("montana", "fac_m0_t01", s), "3": XB.fabrica("montana", "fac_m3_t03", s)}
+        self.par = {"0": XB.fabrica("montana", XF.version("m0_t01"), s), "3": XB.fabrica("montana", XF.version("m3_t03"), s)}
         self.a, self.c, self.k = (self.par[v] for v in vias)
         self.red, self.emo, self.t = self.a.red, self.a.emo, 0
         self.spikes = self.sinapsis = 0
@@ -202,7 +202,7 @@ def vida(celda: str, variante: str, s: int, pasos: int = 100000, juego: str = "m
     J = XB.JUEGOS[juego]
     t0 = time.time()
     ag = (Cruce(variante.split("_")[1], s) if variante in CRUCES
-          else Variante(XB.fabrica(juego, f"fac_{celda}", s), variante))
+          else Variante(XB.fabrica(juego, XF.version(celda), s), variante))
     ob = XF.Observado(ag, True)
     r = XF.vivir(ob, J["mundo"](J["cfg"](), s), pasos)
     return {"juego": juego, "celda": celda, "variante": variante, "semilla": s, "pasos": r["pasos"],
