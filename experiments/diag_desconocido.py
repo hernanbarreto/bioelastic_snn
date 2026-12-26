@@ -4,7 +4,7 @@ el progreso medido no da señal. Descriptivo, en las mismas vidas del default qu
 Un segundo crítico, sin premio propio, que nace en 1 en toda la entrada («todo por conocer») y aprende por TD
 con premio 0: V(x) = suma x~_i u_i, con x~ = x / suma x, u_i = 1 al nacer; delta_u = gamma V(x') - V(x);
 u <- u + eta delta_u traza / |x~|^2. Lo conocido vale 0, lo que lleva a lo desconocido vale (los valores E de
-Fox, Choshen y Loewenstein 2018). La red lo leería como delta_u, el cambio de lo que queda por conocer, y no como
+Choshen, Fox y Loewenstein 2018). La red lo leería como delta_u, el cambio de lo que queda por conocer, y no como
 un premio por estar: la suma de delta_u en una vida no puede ser grande.
 
 Qué se mira: que el valor suba con la energía mecánica en MountainCar, y que |delta_u| sea casi nulo contra el

@@ -177,5 +177,14 @@
   "pruebas": "las de 6.28 (exp_curiosidad.pruebas): regla de prioridad por mundo, IC 95 % pareado y McNemar. W4 por la regla 8",
   "decision": "entra al default si mejora dos mundos o más, no empeora ninguno, cumple la regla 8 en W4, y no pierde contra grande ni contra des_azar en ningún mundo donde se corran y les gana en al menos uno. Deuda de energía e inducida, como en 6.28 (enmienda 4). Los bancos externos no tienen actor ni paso siguiente: no aplica"
  },
- "semillas_nota": "piloto 200 a 229. Medición de juegos 4200 a 4229 (4100 a 4109 ya se usaron en Pong con 32 + 32 sitios, 6.28). W4 5000 a 5135"
+ "semillas_nota": "piloto 200 a 229. Medición de juegos 4200 a 4229 (4100 a 4109 ya se usaron en Pong con 32 + 32 sitios, 6.28). W4 5000 a 5135",
+ "resultado_calibracion": {
+  "fecha": "2026-12-26",
+  "elegido": null,
+  "texto": "ningún w pasa la compuerta (results/progreso/calibracion.json): w 3 no llega a 5 de 10 vidas; w 10 daña la tasa final de Pong; w 30 y w 100 dañan más medidas. La pieza no se mide. Semillas de medición sin usar"
+ },
+ "desvios": [
+  "después de cerrada la compuerta, descriptivo: controles de MountainCar con w 30 en las semillas 210 a 219 (al azar, grande, C y C sin nacimiento) y las variantes de Pong de diag_des_pong.py en 210 a 229. No deciden nada",
+  "el servidor se cortó dos veces; la cola siguió o se relanzó desde la caché en el mismo procesador, y la semilla 200 de MountainCar repitió bit a bit después del primer corte"
+ ]
 }
