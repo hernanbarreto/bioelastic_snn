@@ -24,9 +24,12 @@ if [ $# -eq 0 ]; then set -- \
   "fijar proteccion" "correr secuencia PROTECCION,TAU3 10013-10018" "fijar tau" \
   "correr secuencia PIEZA,PROTECCION 11000-11030" \
   "correr quietud PROTECCION 11200-11220" \
+  "refutar" \
   "correr calle default,PIEZA,PROTECCION 11100-11130" \
   "correr nueva_alto default 11000-11030" "correr nueva_cruce default 11100-11130" \
-  "correr secuencia_ojo_propio default 11000-11015"
+  "correr secuencia_ojo_propio default 11000-11015" \
+  "refutar" "fijar ramas" \
+  "correr secuencia RAMAS 11000-11030" "correr calle RAMAS 11100-11130" "correr quietud RAMAS 11200-11220"
 fi
 for t in "$@"; do
   lugar

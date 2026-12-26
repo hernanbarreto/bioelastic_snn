@@ -9,9 +9,10 @@ el paso (sus spikes, sus sinapsis y el basal) y el tiempo.
 Es lo que el mundo le dio o le quitó, sin lo que ella misma gastó. Con ingreso > 0 cobró: un acierto. Un fallo es una de
 dos cosas:
   golpe    el mundo le quitó energía (ingreso < 0);
-  sequía   gastó sin cobrar el doble de lo que paga un acierto: un hambre que lo que sabe no sacia. El doble, porque con la
-           reserva casi llena lo cobrado se ve recortado. Cubre el mundo donde fallar no cuesta nada y solo falta el premio
-           (MountainCar).
+  sequía   gastó sin cobrar el doble de lo que está en juego, el premio de un acierto o el costo de un fallo, el mayor: un
+           hambre que lo que sabe no sacia. El doble, porque con la reserva casi llena lo cobrado se ve recortado. Cubre el
+           mundo donde fallar no cuesta nada y solo falta el premio (MountainCar). Con el premio solo, quien viene de cobrar
+           migajas en cada paso (CartPole) leía un fallo cada tres pasos al llegar a un mundo que paga de a ratos.
 Ninguna de las dos mira cuánta energía hay: una red en deuda que no falla es suficiente, y una con la reserva llena que
 falla no lo es. El hambre se sacia actuando con lo que se sabe.
 
@@ -77,8 +78,8 @@ class Suficiencia:
         elif ingreso < -tol:
             pierde = -ingreso
             self.sin_cobrar = 0.0
-        elif self.premio > 0 and self.sin_cobrar > self.sequia * self.premio:
-            pierde = self.premio
+        elif self.premio > 0 and self.sin_cobrar > self.sequia * max(self.premio, self.costo):
+            pierde = max(self.premio, self.costo)
             self.sin_cobrar = 0.0
         self.fallo = pierde > 0
         if self.fallo:

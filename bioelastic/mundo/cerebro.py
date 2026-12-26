@@ -179,6 +179,10 @@ Dos piezas ya hechas, encendidas solo en reposo:
   sueno = {..., "reposo": True}           el hipocampo guarda episodios mientras la red aprende, y solo en reposo se sondea y
         duerme. La referencia de cada memoria es su error cuando la red estaba en reposo: se cuida lo que se dominó. Repasa
         la anticipación de la corteza; no toca al actor ni al crítico.
+
+Recordar antes de aprender (candidata; ramas = N > 0, el máximo de ramas; pide la suficiencia; ramas.py). Cada neurona tiene varias
+ramas y una sola abierta. Lo que alcanza se guarda; cuando deja de alcanzar, prueba lo guardado sin cambiarlo, y solo si nada alcanza
+aprende, en una rama nueva.
 """
 from __future__ import annotations
 
@@ -190,6 +194,7 @@ from ..dendritas.proyeccion import ProyeccionHebbiana
 from ..dendritas.rala import CapaRala
 from ..dendritas.rate import RateNet
 from .aprendiz import AprendizTresFactores, _Plastica
+from .ramas import Ramas
 from .suficiencia import Suficiencia
 
 PLASTICIDADES = ("completa", "reservorio", "congelada")
@@ -260,7 +265,8 @@ class CerebroTasas(AprendizTresFactores):
                  consolidacion: dict | None = None, bajo_consumo: dict | None = None,
                  curiosidad: float = 0.0, prospectiva=(), desconocido: float = 0.0, explorar: float = 0.0,
                  tau_explorar: float = 4000.0, silencio: bool = False,
-                 suficiencia: bool | dict | None = None, precios=(0.0004, 1.0e-6, 4.0e-8)):
+                 suficiencia: bool | dict | None = None, precios=(0.0004, 1.0e-6, 4.0e-8),
+                 ramas: int = 0):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -496,6 +502,13 @@ class CerebroTasas(AprendizTresFactores):
                 self.red.umbral = self.bc["kappa"]
             self.cuenta.update(modo_bajo=0.0)
 
+        self.ram = None
+        if ramas:
+            if self.suf is None or self.cadenas or sueno or self.plasticidad != "completa":
+                raise ValueError("ramas pide la suficiencia y toda la plasticidad, y no se combina con la consolidación ni con el sueño")
+            self.ram = Ramas([self.W_a.w, self.w_c.w, *self.red.W[1:], *self.red.b[1:]], self.red.sizes[0], int(ramas))
+            self.cuenta.update(syn_ramas=0.0)
+
     # ------------------------------------------------------------------ compuerta
     @property
     def sabe(self) -> bool:
@@ -534,14 +547,24 @@ class CerebroTasas(AprendizTresFactores):
 
     def _resultado(self, simbolo: int, valido: bool, necesidad: float, E: float | None = None) -> None:
         if self.suf is not None and E is not None and self._E_prev is not None:
+            antes = self.sabe
             b, s, y = self.precios      # lo que gastó en el paso anterior, que el mundo ya cobró
             # la sorpresa es la de g3: el error de anticipación reciente pasó al habitual
             self.suf.paso(E - self._E_prev, b + s * self._spk + y * self._syn,
                           self.error - self.error_lento > self.delta)
             self.cuenta["pasos_sabe"] = self.cuenta.get("pasos_sabe", 0) + int(self.sabe)
+        else:
+            antes = None
         self._spk = 0
         self._syn = 0
         c = self.cuenta
+        if self.ram is not None and antes is not None and c["pasos"] > self.periodo_critico:
+            n, otra = self.ram.paso(self.suf, antes, self.sabe)
+            self._syn += n
+            c["syn_ramas"] += n
+            if otra:                    # las trazas eran de los pesos de la otra rama
+                self.W_a.eleg[...] = 0.0
+                self.w_c.eleg[...] = 0.0
         c["pasos"] += 1
         c["necesidad"] += float(np.clip(necesidad, 0.0, 1.0))
         self._nec, self._E = necesidad, E
@@ -855,6 +878,10 @@ class CerebroTasas(AprendizTresFactores):
             self._conocer(xr)
         if self.capa_rala is not None:
             xr = self.capa_rala(xr)
+        if self.ram is not None:
+            n = self.ram.ver(xr)
+            self._syn += n
+            self.cuenta["syn_ramas"] += n
         e = self.red.forward(xr)
         self._e = e
         s = self._spikes(e, "percibir")

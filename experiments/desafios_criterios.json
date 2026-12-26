@@ -1,6 +1,6 @@
 {
  "fecha": "2026-12-26",
- "estado": "preinscripto antes de correr ninguna vida piloto ni de medición, con la enmienda 1. Antes hubo sondeos de menos de un minuto con las semillas 10000 a 10002, que se declaran abajo",
+ "estado": "preinscripto antes de correr ninguna vida piloto ni de medición, con las enmiendas 1 y 2. Antes hubo sondeos de menos de un minuto con las semillas 10000 a 10002, que se declaran abajo y en la enmienda 2",
  "reglas": "README 2.5, reglas 9 y 10",
  "preguntas": {
   "mundo": "¿Una sola red que pasa de un desafío a otro olvida lo que dominaba?",
@@ -82,7 +82,8 @@
     "pasos": 3000
    },
    "examen": 4000,
-   "injerto": true
+   "injerto": true,
+   "fotos": true
   },
   "calle": {
    "fases": [
@@ -91,7 +92,8 @@
     "bajo"
    ],
    "examen": 4000,
-   "politica": true
+   "politica": true,
+   "fotos": true
   },
   "quietud": {
    "fases": [
@@ -407,7 +409,7 @@
   "elecciones": "las escribe exp_desafios.py fijar en el campo eleccion de este archivo, y la cola las commitea antes de correr lo que depende de ellas"
  },
  "tercera_proteccion_propuesta": {
-  "estado": "propuesta, sin construir ni medir",
+  "estado": "construida como candidata apagada (CerebroTasas(suficiencia=True, ramas=8); bioelastic/mundo/ramas.py) antes de la primera vida piloto; sin medir. Ver enmienda_2",
   "nombre": "recordar antes de aprender",
   "problema": "la calle cerrada: el mismo dibujo pide actos opuestos según cómo esté el mundo. Un solo juego de pesos no puede guardar las dos respuestas, por bien que se lo proteja",
   "forma": [
@@ -439,5 +441,30 @@
    "ramas que no se usan más ocupan lugar: hace falta un tope, y con el tope, cuál se borra"
   ],
   "prueba_barata_que_la_refutaria": "con las redes de la calle ya corridas y sin entrenar nada: guardar la acción al dominar el bajo y al dominar el cruce, poner la equivocada y contar los pasos hasta descartarla y hasta que la otra se sostenga. No sirve si tarda más de un décimo de lo que lleva reaprender, o si descarta la correcta más de 1 vez en 20"
+ },
+ "enmienda_2": {
+  "cuando": "2026-12-26, antes de que empezara la primera vida piloto",
+  "pieza": "recordar antes de aprender: la pieza elegida más ramas=8. Condición suf_ram o suf_alerta_ram",
+  "corteza": "cada neurona de la corteza también tiene ramas. El sueño de episodios conserva qué símbolo predice la corteza y no la actividad de las ocultas, que es lo que lee el actor. Alternativa escrita y sin construir: ramas solo en la acción más sueño en la corteza, con 13 % de la memoria. La señalaría el injerto: si devolver solo la acción recupera casi todo lo perdido, la corteza no necesita ramas",
+  "memoria": "8 ramas como máximo, 4 508 sinapsis cada una. Llena, se borra primero la que quedó a medio aprender y hace más que no se usa, y después la completa que hace más que no se usa. Guardar, abrir, comparar y sostener se cobran como sinapsis",
+  "probar_no_es_aprender": "a prueba, la red está en reposo: ningún peso guardado cambia",
+  "numeros": "8 sale de que revisar todo no cueste más que darse por satisfecho (5 oportunidades por rama contra 65). 19 muestras, de que un récord por azar ocurra 1 vez en 20. 100 y 1 000 pasos son los tiempos que la red ya usa. Ninguno se ajusta con las piloto",
+  "refutacion": {
+   "cuando": "después de la convivencia con las redes de la secuencia, y otra vez después de la calle, que es la que decide",
+   "como": "redes del default congeladas al dominar cada desafío, puestas como ramas. En cada desafío se empieza con la correcta y con cada equivocada, 10 000 pasos, sin entrenar",
+   "refutada_si": "la mediana de pasos hasta quedarse con la rama que se sostiene pasa de un décimo de los que lleva reaprender, o si empezando con la correcta la red se rinde y sale a aprender en más de 1 de 20. El Pong alto se informa aparte: ahí es probable que ninguna rama alcance según la cuenta de la red",
+   "si_se_refuta": "no se descarta: las vidas enteras se corren igual, porque la red viva guarda ramas que sí llegaron al reposo, y las del default no tienen por qué. Se informa junto con el resultado"
+  },
+  "vidas_enteras": "al final de la cola, con las semillas de la medición: secuencia, calle y quietud, contra el default, la pieza y la protección",
+  "predicciones": [
+   "convivencia: gana en CartPole en el examen final",
+   "calle: al volver la condición original acierta en los primeros 40 intentos más que el default, sin volver a aprender",
+   "quietud: sigue cumpliendo, con el sostén de las ramas como único gasto",
+   "riesgo mayor: ramas de más. Se informa cuántas guarda cada vida; más de una por desafío y por condición es una falla de la forma aunque gane"
+  ],
+  "limite_conocido": "si el desafío cambia mientras la red todavía aprende y se ve igual, la red no se entera y sigue aprendiendo sobre la misma rama",
+  "cambio_a_medio_aprender": "el desafío puede cambiar antes de que la red llegue al reposo. Dos fallos seguidos en que lo que ve está más lejos que nunca de lo que venía viendo: guarda a medias, recuerda, y si nada alcanza aprende en una rama nueva",
+  "sondeos_de_diseno": "semillas 10000, 10001 y 10002, vidas cortas de CartPole, Pong bajo y CartPole con 6 000 pasos de permanencia. Con ellas se corrigió la forma: la señal de cambio comparaba con los fallos anteriores y no servía a quien ya casi no falla; ahora compara con muestras en el tiempo. En la forma final, CartPole tras aprender Pong bajo acierta 0.88, 0.88 y 0.81 en el examen, y al volver acierta 18, 17 y 13 de los primeros 20 intentos. La pieza sin ramas, en dos de esas vidas: 0.0 y 0.0 en el examen, y 0 y 2 de los primeros 20. Son las vidas con que se diseñó: no confirman nada. Guardó 3 o 4 ramas para dos desafíos",
+  "arreglo_de_la_suficiencia": "el sondeo mostró un defecto de la sequía, que es de toda la pieza: al pasar de CartPole, que paga 0.002 por paso, a Pong, la red leía un fallo cada tres pasos y el costo de fallar se le achicaba, con lo que también se daba por satisfecha antes de tiempo. La sequía se mide ahora contra el mayor entre el premio y el costo de un fallo. No cambia la cuenta de abrir y cerrar. Se corrigió antes de la primera vida piloto"
  }
 }

@@ -296,6 +296,11 @@ def test_la_lectura_y_la_eleccion(tmp_path, monkeypatch, capsys):
         X.correr(g, ["default"], range(p, p + 2), C)
     for g in ("calle", "quietud"):
         X.correr(g, ["suf", "suf_alerta"], range(p, p + 2), C)
+    a = C["semillas_medicion"]["secuencia"]["primera"][0]
+    v = X.vivir("secuencia", "suf_ram", a, C)
+    assert "ramas" in v and set(v["sabe_final"]) == {"carro", "bajo", "alto"}
+    q = X.refutar(300)
+    assert q["filas"] and "juicio" in q and all(0 <= z["pasos"] <= 300 for z in q["filas"])
     r = X.informe()
     assert {"olvido", "injerto", "turnos_contra_secuencia"} <= set(r["mundo"]) and set(r) == {"mundo", "suf"}
     e = X.piloto()
@@ -352,3 +357,173 @@ def test_las_elecciones_salen_de_la_regla_y_exigen_las_vidas(tmp_path, monkeypat
             vida("secuencia", c, s, [F(x, {}) for x in ("carro", "bajo", "alto")], sabe_final=ex(carro=a))
     X.fijar("tau")
     assert X.resolver("PIEZA,PROTECCION") == ["suf_alerta", "suf_alerta_con3"]
+    with pytest.raises(SystemExit, match="refutación"):
+        X.fijar("ramas")
+    (tmp_path / "refutacion.json").write_text(json.dumps({"juicio": {"refutada": False}}))
+    X.fijar("ramas")
+    assert X.resolver("RAMAS") == ["suf_alerta_ram"]
+
+
+# ---------------------------------------------------------------- recordar antes de aprender
+G0 = 0.001
+
+
+class _Vida:
+    """Ramas y suficiencia sin red: un peso, y un mundo que paga si el peso es el que pide."""
+
+    def __init__(self, **k):
+        from bioelastic.mundo.ramas import Ramas
+        self.w = np.zeros(3)
+        self.r, self.s = Ramas([self.w], 4, **k), Suficiencia()
+        self.pide, self.ve, self.aprende, self.k = 0.0, 0, True, 0
+        self.s.costo = 0.1
+
+    def vivir(self, pasos):
+        for _ in range(pasos):
+            self.k += 1
+            antes, e = self.s.cerrada, 0.0
+            if self.k % 100 == 0:
+                bien = abs(self.w[0] - self.pide) < 0.5
+                e = 0.15 if bien else -0.1
+            self.s.paso(e - G0, G0)
+            self.r.paso(self.s, antes, self.s.cerrada)
+            self.r.ver(np.eye(4)[self.ve])
+            if not self.s.cerrada and self.aprende and e < 0:
+                self.w += 0.1 * np.sign(self.pide - self.w[0])
+        return self
+
+    def que(self, x):
+        return sum(h[1] == x for h in self.r.historia)
+
+
+def test_dos_respuestas_a_lo_mismo_conviven_sin_reaprender():
+    """La calle cerrada: se ve igual y pide lo contrario."""
+    v = _Vida()
+    v.pide = 2.0
+    v.vivir(20000)
+    assert len(v.r.R) == 1 and v.s.cerrada
+    v.pide = -2.0
+    v.vivir(20000)
+    assert v.que("aprende") == 1 and len(v.r.R) == 2 and v.s.cerrada and abs(v.w[0] + 2) < 0.5
+    guardado = [r.pesos[0].copy() for r in v.r.R]
+    v.aprende = False                          # desde acá solo puede recordar
+    for pide in (2.0, -2.0, 2.0):
+        v.pide = pide
+        f = v.s.fallos
+        v.vivir(9000)
+        assert v.s.cerrada and abs(v.w[0] - pide) < 0.5 and v.s.fallos - f <= 4
+    assert v.que("aprende") == 1 and len(v.r.R) == 2
+    assert all(np.array_equal(a, r.pesos[0]) for a, r in zip(guardado, v.r.R))      # probar no es aprender
+
+
+def test_lo_que_se_ve_ordena_las_candidatas():
+    v = _Vida()
+    for ve, pide in ((0, 2.0), (1, -2.0), (2, 5.0)):
+        v.ve, v.pide = ve, pide
+        v.vivir(25000)
+    assert len(v.r.R) == 3
+    v.ve, v.pide, f, h = 0, 2.0, v.s.fallos, len(v.r.historia)
+    v.vivir(9000)
+    assert v.s.fallos - f == 2 and [x[1] for x in v.r.historia[h:]] == ["recuerda", "prueba", "alcanza"]
+
+
+def test_dos_fallos_por_azar_no_crean_ramas():
+    v = _Vida()
+    v.pide = 2.0
+    v.vivir(20000)
+    w = v.w.copy()
+    for _ in range(5):
+        v.pide = -2.0
+        v.vivir(200)                           # dos fallos y todo vuelve a ser como antes
+        v.pide = 2.0
+        v.vivir(9000)
+    assert len(v.r.R) == 1 and v.que("aprende") == 0 and np.array_equal(w, v.w) and v.s.cerrada
+
+
+def test_si_cambia_mientras_aprende_guarda_a_medias_y_recuerda():
+    v = _Vida()
+    v.pide = 2.0
+    v.vivir(20000)
+    v.ve, v.pide = 1, 50.0
+    v.vivir(6000)                              # no le alcanza nada: aprende sin llegar
+    assert not v.s.cerrada and v.que("aprende") == 1
+    v.ve, v.pide, v.aprende, llego = 0, 2.0, False, v.w[0]
+    v.vivir(9000)
+    assert v.s.cerrada and v.que("guarda a medias") == 1 and [r.alcanza for r in v.r.R] == [True, False]
+    v.ve, v.pide = 1, 50.0
+    v.vivir(3000)
+    assert v.r.actual is not None and not v.r.actual.alcanza and len(v.r.R) == 2
+    assert v.w[0] == llego > 7                 # sigue donde había quedado
+
+
+def test_la_memoria_tiene_tope_y_cada_rama_cuesta():
+    from bioelastic.mundo.ramas import Ramas
+    r = Ramas([np.zeros(500), np.zeros((50, 10))], 4, maximo=3)
+    s = Suficiencia()
+    assert r.paso(s, False, False)[0] == 0
+    for k in range(5):
+        r.t, r.actual = 10 * k, None
+        assert r.guardar(k != 1) == 1000
+    assert len(r.R) == 3 and [q.usada for q in r.R] == [20, 30, 40]                 # la incompleta se fue primero, después la más vieja
+    assert sum(r.paso(s, False, False)[0] for _ in range(100)) == pytest.approx(300, abs=1)
+    with pytest.raises(ValueError):
+        Ramas([np.zeros(3)], 4, maximo=1)
+
+
+def test_las_ramas_en_la_red(versiones):
+    """Mientras aprende es el default; en reposo guarda; al abrir otra rama cambia toda la red y lo guardado queda igual."""
+    versiones["abierta"] = dict(suficiencia=dict(tasa=1e-9), ramas=4)
+    A = []
+    for v in ("default", "abierta"):
+        ag, m = D.agente(5, v), D.MundoDesafios([{"juego": "pong", "pasos": 5000}], 5)
+        o, antes = m.observar(), 0.0
+        for _ in range(4999):
+            a = ag.paso(o)
+            c = ag.red.cuenta.get("syn_ramas", 0.0)
+            o = m.paso(a, ag.spikes, ag.sinapsis - (c - antes))
+            antes = c
+        A.append(_pesos(ag))
+    # sin cobrarle las dos medias de lo que se ve, la vida es la del default bit a bit
+    assert all(np.array_equal(x, y) for x, y in zip(*A)) and ag.red.ram.R == [] and ag.red.cuenta["syn_ramas"] > 0
+    versiones["x"] = dict(suficiencia=True, ramas=4, periodo_critico=0)
+    ag, m = D.agente(2, "x"), D.MundoDesafios([{"juego": "pong", "pasos": 9000}], 2)
+    r = ag.red
+    r.ram.minimo = 10 ** 9
+    _jugar(ag, m, 1500)
+    r.suf.premio, r.suf.costo = 0.15, 0.1
+    r.suf.M = -r.suf.h                                        # se dio por satisfecha
+    r.suf.costo, r.suf.golpe = 0.1, 0.0
+    _jugar(ag, m, 2)
+    assert r.sabe and len(r.ram.R) == 1
+    r.suf.golpe = np.log(10)
+    g = [a.copy() for a in r.ram.R[0].pesos]
+    assert all(np.array_equal(a, b) for a, b in zip(g, r.ram.vivos)) and r.ram.vivos[0] is r.W_a.w and r.ram.vivos[2] is r.red.W[1]
+    r.ram.R[0].pesos[0][:] = 7.0                              # otra respuesta guardada
+    r.suf.A = r.suf.h + 1
+    _jugar(ag, m, 1)
+    assert r.ram.prueba and r.sabe and (r.W_a.w == 7.0).all() and np.array_equal(r.red.W[1], g[2])
+    for k in (dict(ramas=4), dict(ramas=4, suficiencia=True, consolidacion=dict(variables=2, tau=200.0))):
+        versiones["mal"] = k
+        with pytest.raises(ValueError, match="ramas"):
+            D.agente(0, "mal")
+
+
+def test_venir_de_cobrar_migajas_no_inventa_fallos():
+    """De CartPole, que paga un poco en cada paso, a un mundo que paga de a ratos."""
+    s = Suficiencia()
+    for t in range(1, 4001):
+        s.paso((-0.1 if t % 50 == 0 and t < 1000 else 0.002) - G0, G0)
+    f, u = s.fallos, s.oportunidad
+    _vida(s, set(), 1000)
+    assert s.fallos == f and s.oportunidad == pytest.approx(u, rel=0.01)
+
+
+def test_si_cambia_lo_que_ve_lo_que_aprendia_no_se_pisa():
+    """Todavía no sabía nada, no hay nada guardado y cambia el desafío: lo aprendido a medias queda en su rama."""
+    v = _Vida()
+    v.pide, v.s.premio = 50.0, 0.15            # algo había cobrado
+    v.vivir(8000)
+    assert not v.r.R
+    v.ve, v.pide, llego = 1, -2.0, v.w[0]
+    v.vivir(30000)
+    assert v.s.cerrada and [r.alcanza for r in v.r.R] == [False, True] and v.r.R[0].pesos[0][0] == pytest.approx(llego, abs=0.35)
