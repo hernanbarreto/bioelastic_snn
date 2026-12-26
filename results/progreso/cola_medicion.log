@@ -135,3 +135,9 @@ acrobot default s4226 cpu 95s final -500.000 llega False pasos_hasta 200000.000 
 acrobot sil s4226 cpu 78s final -96.940 llega True pasos_hasta 58918.000 episodios 1672 spikes 787.603 exitos 1646 alguna_cima True primer_exito 3704.000 primer_exito_episodio 8.000
 acrobot default s4227 cpu 67s final -90.640 llega True pasos_hasta 44908.000 episodios 1828 spikes 897.424 exitos 1794 alguna_cima True primer_exito 6352.000 primer_exito_episodio 13.000
 acrobot sil s4227 cpu 78s final -98.810 llega True pasos_hasta 32431.000 episodios 1814 spikes 911.069 exitos 1806 alguna_cima True primer_exito 1272.000 primer_exito_episodio 3.000
+acrobot default s4228 cpu 95s final -500.000 llega False pasos_hasta 200000.000 episodios 400 spikes 1018.502 exitos 3 alguna_cima True primer_exito 30817.000 primer_exito_episodio 62.000
+acrobot sil s4228 cpu 75s final -95.450 llega True pasos_hasta 19913.000 episodios 1866 spikes 867.518 exitos 1859 alguna_cima True primer_exito 2435.000 primer_exito_episodio 5.000
+acrobot default s4229 cpu 87s final -498.660 llega False pasos_hasta 200000.000 episodios 402 spikes 963.131 exitos 12 alguna_cima True primer_exito 20278.000 primer_exito_episodio 41.000
+acrobot sil s4229 cpu 70s final -93.650 llega True pasos_hasta 29425.000 episodios 1913 spikes 764.008 exitos 1900 alguna_cima True primer_exito 2266.000 primer_exito_episodio 5.000
+ncur_vm_s5000 vida 30000 pred 0.97 aprender/paso 4.15e-04 cpu 17 s
+ncur_sil_s5000 vida 30000 pred 0.93 aprender/paso 4.36e-04 cpu 19 s
