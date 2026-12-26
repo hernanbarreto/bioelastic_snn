@@ -166,3 +166,17 @@ def test_sin_silencio_no_se_expresa_el_sesgo():
     c.potencia = 1.0
     c.actuar(np.zeros(3), 1.0)
     assert c.pi[1] > 0.9
+
+
+def test_dormir_no_deja_un_cambio_falso_de_lo_desconocido():
+    c = cerebro(explorar=1.0, silencio=True, sueno={"umbral": 1e9, "repasos_por_unidad": 1.0})
+    paso(c, 0)
+    paso(c, 1)
+    c.pendientes = 5
+    c.percibir(linea(2), None)
+    assert c._v_des is None and c.delta_u == 0.0
+    c.pendientes = 0
+    c.percibir(linea(3), None)
+    assert c.delta_u == 0.0
+    c.percibir(linea(4), None)
+    assert c.delta_u != 0.0

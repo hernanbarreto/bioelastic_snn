@@ -789,6 +789,9 @@ class CerebroTasas(AprendizTresFactores):
     def percibir(self, x: np.ndarray, ctx: np.ndarray) -> float:
         if self.pendientes > 0:          # dormida: sin percepción
             self._x_prev = None
+            if self.w_des > 0 or self.w_exp > 0:
+                self._v_des = None       # al despertar, lo de antes del sueño no se compara con lo de ahora
+                self.delta_u = 0.0
             return self.valor
         xr = np.clip(np.asarray(x, np.float32)[self.sentidos], 0.0, 1.0)
         if self.conteo is not None:
