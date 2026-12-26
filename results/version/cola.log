@@ -190,3 +190,11 @@ carro sueno 8202 48s carro_final=388 carro_rapidez=-1.39e+04 carro_spikes=-889
 carro default 8203 26s carro_final=452 carro_rapidez=-1.64e+04 carro_spikes=-567
 carro sueno 8203 38s carro_final=415 carro_rapidez=-2.25e+04 carro_spikes=-622
 carro default 8204 33s carro_final=450 carro_rapidez=-1.14e+04 carro_spikes=-802
+carro sueno 8204 49s carro_final=436 carro_rapidez=-1.12e+04 carro_spikes=-902
+carro default 8205 25s carro_final=429 carro_rapidez=-1.64e+04 carro_spikes=-671
+carro sueno 8205 44s carro_final=428 carro_rapidez=-1.59e+04 carro_spikes=-925
+carro default 8206 26s carro_final=457 carro_rapidez=-2.37e+04 carro_spikes=-572
+carro sueno 8206 35s carro_final=432 carro_rapidez=-2.62e+04 carro_spikes=-598
+carro default 8207 26s carro_final=432 carro_rapidez=-2.12e+04 carro_spikes=-593
+carro sueno 8207 40s carro_final=430 carro_rapidez=-1.85e+04 carro_spikes=-820
+carro default 8208 31s carro_final=427 carro_rapidez=-1.58e+04 carro_spikes=-760
