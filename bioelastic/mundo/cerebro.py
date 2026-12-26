@@ -147,13 +147,14 @@ El actor aprende con delta + w N_exp delta_u, con la necesidad N_exp de la hipó
 solo con delta: su valor no se infla. No es un premio por estar en un lugar: es el cambio de lo que queda por
 conocer, casi 0 al nacer (gamma - 1) y 0 cuando todo se conoce. Cada sinapsis que cambia se cobra.
 
-Explorar en la elección (candidata; explorar = w > 0): el valor de lo desconocido, llevado por acto, sesga qué acto
-se elige y no enseña nada al actor ni al crítico de la vida. U(x, a) = suma x~_i u_{a,i} nace en 1 y aprende por TD sin
-premio sobre el acto elegido, con la traza y las constantes del crítico. Las preferencias de la conducta son las del
-actor más b_a = w N_exp (U(x, a) - media de U(x, .)): el bono de incertidumbre de la regla de decisión (el corrimiento
-del intercepto en Gershman 2018), no un cambio de temperatura. La elegibilidad del actor usa la probabilidad con que
-se eligió, sesgo incluido: así su cambio esperado es 0 si el error de TD no depende del acto, y quien exploró no queda
-escrito en el actor. Con la probabilidad propia quedaría escrito (pi_conducta - pi_propia) por el error medio.
+Explorar en la elección (candidata; explorar = w > 0): el mismo crítico de lo desconocido, pero su delta_u no enseña
+al actor de la vida. Enseña a unas preferencias aparte, W_x, que solo sesgan qué acto se elige: la conducta usa las
+preferencias del actor más N_exp W_x phi, un corrimiento de la elección y no un cambio de temperatura (el bono de
+información en la regla de decisión: Wilson et al. 2014, Gershman 2018). W_x aprende con la regla del actor, con w
+delta_u en lugar de delta, y se olvida solo en tau_explorar pasos (4 000, los del período crítico): sin nada nuevo por
+conocer, el sesgo se borra. El actor y el crítico de la vida aprenden solo con delta. La elegibilidad usa la probabilidad con que se eligió, sesgo
+incluido: su media sobre los actos es 0, así que un error de TD que no depende del acto no escribe nada. Con la
+probabilidad propia quedaría escrito (pi_conducta - pi_propia) por el error medio: la exploración pasaría al actor.
 """
 from __future__ import annotations
 
@@ -232,7 +233,8 @@ class CerebroTasas(AprendizTresFactores):
                  rala_activas: int = 16, repaso: dict | None = None, tercer_factor: float = 0.0,
                  accion_reposo: int | None = 0, compuerta_accion: dict | None = None,
                  consolidacion: dict | None = None, bajo_consumo: dict | None = None,
-                 curiosidad: float = 0.0, prospectiva=(), desconocido: float = 0.0, explorar: float = 0.0):
+                 curiosidad: float = 0.0, prospectiva=(), desconocido: float = 0.0, explorar: float = 0.0,
+                 tau_explorar: float = 4000.0):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -300,17 +302,17 @@ class CerebroTasas(AprendizTresFactores):
             self.u_des, self.e_des = np.ones(n_s), np.zeros(n_s)
             self._v_des = None          # V_u de la percepción anterior y la potencia de su entrada
             self._p_des = 1.0
-        # explorar en la elección: el valor de lo desconocido por acto, que solo sesga la elección
+        # explorar en la elección: el mismo crítico enseña a unas preferencias aparte, que solo sesgan la elección
         self.w_exp = float(explorar)
+        self.tau_exp = float(tau_explorar)
         self.sesgo_exp = np.zeros(n_acciones)
         if self.w_exp > 0:
             if self.w_cur > 0 or self.w_des > 0:
                 raise ValueError("explorar no se combina con curiosidad ni con desconocido")
             n_s = len(self.sentidos)
-            self.U_exp, self.E_exp = np.ones((n_acciones, n_s)), np.zeros((n_acciones, n_s))
-            self._z_exp = None          # la percepción normalizada de este paso
-            self._q_exp = None          # U del acto elegido en el paso anterior y la potencia de su entrada
-            self._p_exp = 1.0
+            self.u_des, self.e_des = np.ones(n_s), np.zeros(n_s)
+            self._v_des = None
+            self._p_des = 1.0
         self.capas = {"completa": list(range(1, L + 1)), "reservorio": [L], "congelada": []}[plasticidad]
         # etapa 5, segunda prueba: proyección ortogonal hebbiana (proyeccion.py) con tau = proyeccion > 0;
         # la captura la disparan la transición de g3 a «aprender» y la novedad sensorial
@@ -370,6 +372,8 @@ class CerebroTasas(AprendizTresFactores):
         self.nf = nf
         self.W_a = _Plastica(np.zeros((n_acciones, nf)))
         self.w_c = _Plastica(np.zeros((1, nf)))
+        if self.w_exp > 0:
+            self.W_x = np.zeros((n_acciones, nf))
         self.phi = np.zeros(nf)
         self.pi = np.ones(n_acciones) / n_acciones
         self.valor = 0.0
@@ -420,7 +424,8 @@ class CerebroTasas(AprendizTresFactores):
         if self.w_des > 0:
             self.cuenta.update(syn_desconocido=0.0, delta_u_abs=0.0, valor_desconocido=0.0)
         if self.w_exp > 0:
-            self.cuenta.update(syn_explorar=0.0, sesgo_explorar=0.0, valor_explorar=0.0)
+            self.cuenta.update(syn_desconocido=0.0, delta_u_abs=0.0, valor_desconocido=0.0, syn_explorar=0.0,
+                               sesgo_explorar=0.0)
         if self.ca is not None:
             self.cuenta.update(ganancia_accion=0.0, sorpresas_accion=0, pasos_accion=0)
         # consolidación en la sinapsis (dendritas/consolidacion.py): variables lentas acopladas a cada peso
@@ -783,11 +788,8 @@ class CerebroTasas(AprendizTresFactores):
             self._syn += n
             self.cuenta["syn_novedad"] += n
             self.cuenta["novedad"] += self.novedad
-        if self.w_des > 0:
+        if self.w_des > 0 or self.w_exp > 0:
             self._conocer(xr)
-        if self.w_exp > 0:
-            z = xr.astype(np.float64)
-            self._z_exp = z / max(float(z.sum()), 1e-9)
         if self.capa_rala is not None:
             xr = self.capa_rala(xr)
         e = self.red.forward(xr)
@@ -826,31 +828,25 @@ class CerebroTasas(AprendizTresFactores):
         self.cuenta["delta_u_abs"] += abs(self.delta_u)
         self.cuenta["valor_desconocido"] += self._v_des
 
-    def _sesgo_explorar(self) -> np.ndarray:
-        """Cuánto más queda por conocer con cada acto que con el promedio, por necesidad."""
-        q = self.U_exp @ self._z_exp
-        n_exp = float(np.clip(-self.tau * self.balance / self.g.E_eq, 0.0, 1.0))
-        self.sesgo_exp = self.w_exp * n_exp * (q - q.mean())
-        c = self.cuenta
-        c["necesidad_explorar"] += n_exp
-        c["sesgo_explorar"] += float(np.abs(self.sesgo_exp).max())
-        c["valor_explorar"] += float(q.mean())
-        return self.sesgo_exp
+    def _aprender_a_explorar(self, ganancia: float) -> None:
+        """Las preferencias de explorar: se olvidan en tau_explorar pasos y aprenden con delta_u, con la regla y la
+        elegibilidad del actor. No tocan al actor ni al crítico de la vida."""
+        d = -self.W_x / self.tau_exp
+        du = float(np.clip(self.w_exp * self.delta_u, -5.0, 5.0))
+        d += self.g.eta_actor * ganancia * du / (1.0 + float(self.phi @ self.phi)) * self.W_a.eleg
+        m = np.abs(d) >= self.resolucion
+        n = int(m.sum())
+        self.W_x += d * m
+        self._syn += n
+        self.cuenta["syn_explorar"] += n
 
-    def _conocer_acto(self, a: int) -> None:
-        """TD con premio 0 del valor de lo desconocido sobre el acto elegido, y su traza."""
-        g, z = self.g, self._z_exp
-        if self._q_exp is not None and self.plasticidad != "congelada":
-            d = (g.eta_critico * (g.gamma * float(self.U_exp[a] @ z) - self._q_exp) / self._p_exp) * self.E_exp
-            m = np.abs(d) >= self.resolucion
-            n = int(m.sum())
-            self.U_exp = np.clip(self.U_exp + d * m, 0.0, 1.0)
-            self._syn += n
-            self.cuenta["syn_explorar"] += n
-        self.E_exp *= g.gamma * g.lam
-        self.E_exp[a] += z
-        self._p_exp = max(float(z @ z), 1e-9)
-        self._q_exp = float(self.U_exp[a] @ z)
+    def _sesgo_explorar(self) -> np.ndarray:
+        n_exp = float(np.clip(-self.tau * self.balance / self.g.E_eq, 0.0, 1.0))
+        b = n_exp * (self.W_x @ self.phi)
+        self.sesgo_exp = b - b.mean()
+        self.cuenta["necesidad_explorar"] += n_exp
+        self.cuenta["sesgo_explorar"] += float(np.abs(self.sesgo_exp).max())
+        return self.sesgo_exp
 
     def _aplicar(self, M: _Plastica, d: np.ndarray):
         if self.plasticidad == "congelada":
@@ -921,6 +917,8 @@ class CerebroTasas(AprendizTresFactores):
             self.cuenta["necesidad_explorar"] += n_exp
         delta_actor = float(np.clip(float(delta) + d_u, -5.0, 5.0))
         delta = float(np.clip(delta, -5.0, 5.0))
+        if self.w_exp > 0 and self.plasticidad != "congelada":
+            self._aprender_a_explorar(ganancia)
         if self.rd is not None:
             ad = abs(delta)
             if self._esc_delta is None:
@@ -977,9 +975,9 @@ class CerebroTasas(AprendizTresFactores):
             return self._a_prev if self.accion_reposo is None else int(self.accion_reposo)
         g = self.g
         logit = self.W_a.w @ self.phi + sesgo
-        z = logit / max(temperatura, 1e-3)
         if self.w_exp > 0:
-            z = z + self._sesgo_explorar()
+            logit = logit + self._sesgo_explorar()
+        z = logit / max(temperatura, 1e-3)
         z = z - z.max()
         pi = np.exp(z)
         pi /= pi.sum()
@@ -992,8 +990,6 @@ class CerebroTasas(AprendizTresFactores):
         self.w_c.eleg[0] += self.phi
         self.W_a.eleg *= gl
         self.W_a.eleg += np.outer(oh - pi, self.phi)
-        if self.w_exp > 0:
-            self._conocer_acto(a)
         self._a_prev = a
         if self.capas_tf and self._e is not None:
             for l, x in self._psi_tf(self._e, oh, pi).items():
