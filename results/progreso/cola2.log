@@ -13,3 +13,15 @@ desconocido montana 202
 desconocido montana 203
 desconocido montana 204
 desconocido montana 205
+desconocido montana 206
+desconocido montana 207
+desconocido montana 208
+desconocido montana 209
+== 2026-12-26T04:03:32Z python3 experiments/diag_desconocido.py correr carro 200-205
+desconocido carro 200
+desconocido carro 201
+desconocido carro 202
+desconocido carro 203
+desconocido carro 204
+desconocido carro 205
+== 2026-12-26T04:05:14Z python3 experiments/diag_desconocido.py correr pong 200-205
