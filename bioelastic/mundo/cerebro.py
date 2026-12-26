@@ -137,6 +137,15 @@ grupos prospectivos de x_{t-2}, con la actividad y la traza presináptica que de
 anterior (una elegibilidad de dos pasos; sin evento en el paso anterior, solo la anticipación); cada
 sinapsis se cobra una vez por evento. Los pesos de los grupos nuevos salen de su propio azar: con
 prospectiva vacía la red es la del default, bit a bit. Las unidades nuevas disparan y se cobran.
+
+El valor de lo desconocido (candidata; desconocido = w > 0): un segundo crítico lleva cuánto queda por conocer
+desde lo que se percibe. No recibe premio: nace en 1 en cada línea sensorial y aprende con la regla y las
+constantes del primero (TD con traza, eta_critico, gamma, lambda) que ahí no hay nada más que hallar, así que baja
+solo con las visitas y queda alto en lo que lleva a lo no visitado (los valores E de Choshen, Fox y Loewenstein
+2018, un contador que se propaga). V_u(x) = suma x~_i u_i, con x~ = x / suma x, y delta_u = gamma V_u(x') - V_u(x).
+El actor aprende con delta + w N_exp delta_u, con la necesidad N_exp de la hipótesis C; el crítico de la vida,
+solo con delta: su valor no se infla. No es un premio por estar en un lugar: es el cambio de lo que queda por
+conocer, casi 0 al nacer (gamma - 1) y 0 cuando todo se conoce. Cada sinapsis que cambia se cobra.
 """
 from __future__ import annotations
 
@@ -215,7 +224,7 @@ class CerebroTasas(AprendizTresFactores):
                  rala_activas: int = 16, repaso: dict | None = None, tercer_factor: float = 0.0,
                  accion_reposo: int | None = 0, compuerta_accion: dict | None = None,
                  consolidacion: dict | None = None, bajo_consumo: dict | None = None,
-                 curiosidad: float = 0.0, prospectiva=()):
+                 curiosidad: float = 0.0, prospectiva=(), desconocido: float = 0.0):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -273,6 +282,16 @@ class CerebroTasas(AprendizTresFactores):
         self.conteo = np.zeros(len(self.sentidos)) if self.w_cur > 0 else None
         self.novedad = 0.0
         self.r_int = 0.0
+        # el valor de lo desconocido: un segundo crítico sin premio, que nace en 1 y decae con lo que se conoce
+        self.w_des = float(desconocido)
+        self.delta_u = 0.0
+        if self.w_des > 0:
+            if self.w_cur > 0:
+                raise ValueError("desconocido no se combina con curiosidad")
+            n_s = len(self.sentidos)
+            self.u_des, self.e_des = np.ones(n_s), np.zeros(n_s)
+            self._v_des = None          # V_u de la percepción anterior y la potencia de su entrada
+            self._p_des = 1.0
         self.capas = {"completa": list(range(1, L + 1)), "reservorio": [L], "congelada": []}[plasticidad]
         # etapa 5, segunda prueba: proyección ortogonal hebbiana (proyeccion.py) con tau = proyeccion > 0;
         # la captura la disparan la transición de g3 a «aprender» y la novedad sensorial
@@ -379,6 +398,8 @@ class CerebroTasas(AprendizTresFactores):
             self.b_tf = {l: rb.standard_normal(self.red.sizes[l]) for l in self.capas_tf}
             self.E_tf = {l: np.zeros((self.red.sizes[l], self.red.sizes[l - 1] + 1)) for l in self.capas_tf}
             self.azar_tf = np.random.default_rng(semilla + 6029)
+        if self.w_des > 0:
+            self.cuenta.update(syn_desconocido=0.0, delta_u_abs=0.0, valor_desconocido=0.0)
         if self.ca is not None:
             self.cuenta.update(ganancia_accion=0.0, sorpresas_accion=0, pasos_accion=0)
         # consolidación en la sinapsis (dendritas/consolidacion.py): variables lentas acopladas a cada peso
@@ -741,6 +762,8 @@ class CerebroTasas(AprendizTresFactores):
             self._syn += n
             self.cuenta["syn_novedad"] += n
             self.cuenta["novedad"] += self.novedad
+        if self.w_des > 0:
+            self._conocer(xr)
         if self.capa_rala is not None:
             xr = self.capa_rala(xr)
         e = self.red.forward(xr)
@@ -757,6 +780,27 @@ class CerebroTasas(AprendizTresFactores):
         self.phi = np.concatenate([3.0 * xn, self.escala_rasgos * h])
         self.valor = float(self.w_c.w[0] @ self.phi)
         return self.valor
+
+    def _conocer(self, xr: np.ndarray) -> None:
+        """Un paso del crítico de lo desconocido: el TD con premio 0 de la transición que acaba de llegar, y la
+        traza de la percepción nueva. Deja en delta_u el cambio de lo que queda por conocer."""
+        g = self.g
+        z = xr.astype(np.float64)
+        z /= max(float(z.sum()), 1e-9)
+        if self._v_des is not None:
+            self.delta_u = g.gamma * float(z @ self.u_des) - self._v_des
+            if self.plasticidad != "congelada":
+                d = (g.eta_critico * self.delta_u / self._p_des) * self.e_des
+                m = np.abs(d) >= self.resolucion
+                n = int(m.sum())
+                self.u_des = np.clip(self.u_des + d * m, 0.0, 1.0)
+                self._syn += n
+                self.cuenta["syn_desconocido"] += n
+        self.e_des = g.gamma * g.lam * self.e_des + z
+        self._p_des = max(float(z @ z), 1e-9)
+        self._v_des = float(z @ self.u_des)
+        self.cuenta["delta_u_abs"] += abs(self.delta_u)
+        self.cuenta["valor_desconocido"] += self._v_des
 
     def _aplicar(self, M: _Plastica, d: np.ndarray):
         if self.plasticidad == "congelada":
@@ -817,6 +861,15 @@ class CerebroTasas(AprendizTresFactores):
             delta = float(delta) + self.r_int
             self.cuenta["r_int"] += self.r_int
             self.cuenta["necesidad_explorar"] += n_exp
+        d_u = 0.0
+        if self.w_des > 0:
+            # el valor de lo desconocido, por necesidad: solo lo lee el actor
+            n_exp = float(np.clip(-self.tau * self.balance / self.g.E_eq, 0.0, 1.0))
+            d_u = self.w_des * n_exp * self.delta_u
+            self.r_int = d_u
+            self.cuenta["r_int"] += d_u
+            self.cuenta["necesidad_explorar"] += n_exp
+        delta_actor = float(np.clip(float(delta) + d_u, -5.0, 5.0))
         delta = float(np.clip(delta, -5.0, 5.0))
         if self.rd is not None:
             ad = abs(delta)
@@ -826,13 +879,14 @@ class CerebroTasas(AprendizTresFactores):
             else:
                 self._z_delta = ad / max(self._esc_delta, 1e-12)
                 self._esc_delta += (ad - self._esc_delta) / self.rd["tau"]
-        if delta == 0.0:
+        if delta == 0.0 and delta_actor == 0.0:
             return
         if self.ca is not None:
             ganancia = ganancia * self.ganancia_accion(delta)
         k = ganancia * delta / (1.0 + float(self.phi @ self.phi))
         self._aplicar(self.w_c, g.eta_critico * k * self.w_c.eleg)
-        self._aplicar(self.W_a, g.eta_actor * k * self.W_a.eleg)
+        k_a = k if d_u == 0.0 else ganancia * delta_actor / (1.0 + float(self.phi @ self.phi))
+        self._aplicar(self.W_a, g.eta_actor * k_a * self.W_a.eleg)
         if self.capas_tf and self.plasticidad != "congelada":
             p = self.probabilidad_evento(self._nec, self._E)
             if p >= 1.0 or (p > 0.0 and self.azar_tf.random() < p):

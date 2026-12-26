@@ -1,0 +1,34 @@
+== 2026-12-26T03:47:00Z python3 experiments/diag_progreso.py correr montana_explora 200-205
+montana_explora 200 listo
+montana_explora 201 listo
+montana_explora 202 listo
+montana_explora 203 listo
+montana_explora 204 listo
+montana_explora 205 listo
+== fin
+== 2026-12-26T03:55:16Z python3 experiments/diag_desconocido.py correr montana 200-209
+desconocido montana 200
+desconocido montana 201
+desconocido montana 202
+desconocido montana 203
+desconocido montana 204
+desconocido montana 205
+desconocido montana 206
+desconocido montana 207
+desconocido montana 208
+desconocido montana 209
+== 2026-12-26T04:03:32Z python3 experiments/diag_desconocido.py correr carro 200-205
+desconocido carro 200
+desconocido carro 201
+desconocido carro 202
+desconocido carro 203
+desconocido carro 204
+desconocido carro 205
+== 2026-12-26T04:05:14Z python3 experiments/diag_desconocido.py correr pong 200-205
+desconocido pong 200
+desconocido pong 201
+desconocido pong 202
+desconocido pong 203
+desconocido pong 204
+desconocido pong 205
+== fin

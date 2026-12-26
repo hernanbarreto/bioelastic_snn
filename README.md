@@ -115,6 +115,10 @@ Con curiosidad, la novedad como premio cuando la energía baja, 13 de 20 vidas l
 ninguna del default con las mismas semillas. No pasa al default, porque empeora Pong, CartPole y W4
 ([6.28](#628-curiosidad-y-memoria-temporal-la-novedad-como-premio-y-la-predicción-larga)).
 
+El progreso al aprender, como premio, no da señal en estos mundos. Un segundo crítico sin premio, que lleva cuánto queda por
+conocer, resuelve MountainCar en 10 de 10 vidas piloto, y tampoco entra: con el mismo peso empeora Pong
+([6.29](#629-curiosidad-por-progreso-al-aprender-y-el-valor-de-lo-desconocido)).
+
 La primera generación, `Cortex` con el `Thinker`, queda como vara de comparación
 ([4.5](#45-línea-de-base-cortex-y-thinker)).
 
@@ -130,6 +134,7 @@ Fragmentos cortos en GIF; cada uno enlaza al video completo. Las galerías compl
 | [![Pong: red actual, versión anterior y azar](results/galeria/pong_comparacion.gif)](results/pong/videos/medicion/comparacion_default_h3c_azar_s0.mp4)<br>Pong: red actual, versión anterior y paleta al azar en la misma vida | [![Breakout: red actual, versión anterior y AC(λ)](results/galeria/breakout_comparacion.gif)](results/juegos/breakout/videos/breakout_comparacion_s0.mp4)<br>Breakout de MinAtar: red actual, versión anterior y AC(λ) |
 | [![MountainCar: comparación](results/galeria/montana_comparacion.gif)](results/juegos/montana/videos/montana_comparacion_s0.mp4)<br>MountainCar con premio escaso: comparación | [![CartPole: comparación](results/galeria/carro_comparacion.gif)](results/juegos/carro/videos/carro_comparacion_s0.mp4)<br>CartPole: comparación |
 | [![MountainCar: primera llegada a la cima con curiosidad](results/galeria/curiosidad_montana.gif)](results/curiosidad/montana/videos/montana_primera_llegada_curiosidad_s4002.mp4)<br>MountainCar: primera llegada a la cima con curiosidad (candidata), junto a la red actual | [![Breakout: red actual y con curiosidad](results/galeria/curiosidad_breakout.gif)](results/curiosidad/breakout/videos/breakout_comparacion_curiosidad_s4000.mp4)<br>Breakout: red actual y con curiosidad (candidata), semilla 4000 |
+| [![MountainCar: primera llegada a la cima con el valor de lo desconocido](results/galeria/desconocido_montana.gif)](results/progreso/montana/videos/montana_primera_llegada_desconocido_s210.mp4)<br>MountainCar: primera llegada a la cima con el valor de lo desconocido (candidata, semilla piloto 210), en el episodio 26, junto a la red actual | |
 
 ### Nivel de evidencia de cada mecanismo
 
@@ -155,6 +160,8 @@ Fragmentos cortos en GIF; cada uno enlaza al video completo. Las galerías compl
 | Modo de bajo consumo | Prueba formal en los juegos: gasta 18 a 33 % menos, no concluyente en Pong y no se distingue de una red más chica | Candidato | 6.30 |
 | Curiosidad: la novedad como premio | Prueba formal: explora en MountainCar y empeora Pong, CartPole y W4 | Candidato | 6.28 |
 | Predicción larga: grupos prospectivos | Prueba formal: no gana en ningún mundo | Candidato | 6.28 |
+| Curiosidad por progreso al aprender | Diagnóstico: sin señal, no se construyó | Descartado en estos mundos | 6.29 |
+| Valor de lo desconocido: un segundo crítico sin premio | Calibración: resuelve MountainCar y no pasa la compuerta, empeora Pong; no se midió | Candidato | 6.29 |
 | Herencia entre generaciones | Diseño | Posterior | Lo que sigue |
 
 ### Estado del plan
@@ -198,8 +205,11 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
 2. **Exploración dirigida por la necesidad de información.** La primera forma, premiar lo nuevo cuando la energía
    baja, hace que la red explore: en MountainCar con el premio escaso, 13 de 20 vidas llegan a la cima, contra ninguna
    del default. No entró, porque empeora Pong, CartPole y W4 ([6.28](#628-curiosidad-y-memoria-temporal-la-novedad-como-premio-y-la-predicción-larga)).
-   Forma siguiente, sin medir: premiar el progreso al aprender, que se extingue solo, con un crítico propio que no
-   infle el valor de vivir.
+   Premiar el progreso al aprender no sirve en estos mundos: no hay progreso que medir en lo nuevo. Un segundo crítico sin
+   premio, que lleva cuánto queda por conocer, resuelve MountainCar en 10 de 10 vidas piloto y empeora Pong, así que no se
+   midió ([6.29](#629-curiosidad-por-progreso-al-aprender-y-el-valor-de-lo-desconocido)). En las dos formas el daño viene del tamaño de una
+   enseñanza ajena a la vida en el mismo actor. Forma siguiente, sin medir: explorar en la elección del acto y no en el
+   aprendizaje, con el valor de lo desconocido por acto y el actor que aprende solo de la vida.
 3. **Herencia entre generaciones.** Que una red que muere deje lo aprendido a la siguiente, para
    que la evolución no empiece cada vida desde cero en un mundo que ya evolucionó. Cuatro formas,
    comparadas en el Pong que evoluciona con la misma regla del entrenador: desde cero; clon exacto
@@ -1357,6 +1367,8 @@ por qué regla. Las filas van de la más reciente a la más antigua. La fecha es
 |---|---|---|---|
 | 2026-12-26 | Modo de bajo consumo: no pasa al default y queda como candidata con tests (`CerebroTasas(bajo_consumo=...)`). Sin confirmación y sin W4. Las 20 semillas no se amplían | Ningún juego empeora y el gasto baja 18 a 33 %; el nivel en Pong puede haber bajado hasta 1.35, más que el margen de 0.995; empata con el default de 25 unidades, que gasta casi lo mismo ([6.30](#630-modo-de-bajo-consumo-la-deuda-baja-la-actividad-de-las-ocultas)) | Decisión preinscrita: ningún mundo no concluyente y ganarle a los dos controles; control de capacidad (Lo que sigue 14) |
 | 2026-12-26 | Bajar la deuda deja de ser una vía para que la red rinda más. Una pieza que solo ahorra se juzga por energía, con el rendimiento no inferior | Sin pagar spikes ni sinapsis, el default no juega mejor en ningún mundo y pierde 3.4 niveles en Pong y 16 pasos en CartPole ([6.30](#630-modo-de-bajo-consumo-la-deuda-baja-la-actividad-de-las-ocultas)) | Principio de prioridad ([2.5](#25-plan-de-investigación-por-etapas)) |
+| 2026-12-26 | Curiosidad por progreso: no se construye. Se pasa al valor de lo desconocido, otro mecanismo | La red congelada, que no aprende, da la misma señal que la viva; y en la entrada completa lo que parecía progreso es un conteo de visitas ([6.29](#629-curiosidad-por-progreso-al-aprender-y-el-valor-de-lo-desconocido)) | Diagnóstico barato antes de construir |
+| 2026-12-26 | Valor de lo desconocido: no se mide y queda como candidata con tests (`CerebroTasas(desconocido=w)`) | Ningún w pasa la compuerta. Con 10 falla solo la tasa final de Pong (−0.070, IC [−0.143, 0.002]); con 30 y 100, más medidas ([6.29](#629-curiosidad-por-progreso-al-aprender-y-el-valor-de-lo-desconocido)) | Compuerta de no daño en Pong, CartPole y W4, preinscrita antes de calibrar |
 | 2026-12-25 | Curiosidad y predicción larga: no pasan al default y quedan como candidatas con tests (`CerebroTasas(curiosidad=9.0)`, `CerebroTasas(prospectiva=(0.8, 0.95))`). Las dos funciones siguen abiertas, con otra forma propuesta para cada una | La curiosidad corrige la exploración en MountainCar (12 de 20 vidas cumplen el criterio, contra 0) y empeora Pong, CartPole y W4; la predicción larga no gana en ningún mundo y gasta más ([6.28](#628-curiosidad-y-memoria-temporal-la-novedad-como-premio-y-la-predicción-larga)) | Mejorar dos o más mundos, no empeorar ninguno y regla 8 (preinscripción, enmienda 4) |
 | 2026-12-25 | Curiosidad: se mide con peso 9, y no con el 27 que ganó la calibración | Con 27, las vidas piloto de W4 duran el 78 % de las del default; con 9, el 91 % ([6.28](#628-curiosidad-y-memoria-temporal-la-novedad-como-premio-y-la-predicción-larga)) | Chequeo de W4 preinscrito: anticipación y al menos el 90 % de la vida |
 | 2026-12-25 | Curiosidad y predicción larga: la decisión sale de una batería propia, con la lógica del examen único, y no de sus 5 semillas | 6.24 y 6.25 mostraron que 5 semillas no detectan daños; fijado antes de medir ([6.28](#628-curiosidad-y-memoria-temporal-la-novedad-como-premio-y-la-predicción-larga)) | Preinscripción, enmienda 4 ([5.4](#54-preinscripción-de-criterios)) |
@@ -6817,6 +6829,159 @@ vida cumple el criterio; «gasto igualado» le cobra el gasto del default.
 - Dos citas de la preinscripción tenían mal el autor: el trabajo de Ma, Zhao y Li figuraba como «Yang et al.» y el de
   Rafiee et al., como «Zheng et al.».
 
+### 6.29 Curiosidad por progreso al aprender y el valor de lo desconocido
+
+La novedad como premio corrige la falta de exploración y daña donde explorar no hace falta
+([6.28](#628-curiosidad-y-memoria-temporal-la-novedad-como-premio-y-la-predicción-larga)). La forma que había quedado
+propuesta era premiar el progreso al aprender: cuánto mejora la propia anticipación. **El progreso no da señal en
+estos mundos, y la pieza no se construyó.** Se pasó a otro mecanismo, **el valor de lo desconocido**, un segundo crítico
+sin premio que nace en 1. En semillas piloto resuelve MountainCar en 10 de 10 vidas. **No pasó la compuerta de no daño:
+empeora Pong. No se midió en semillas de medición y no entra al default.** Criterios en
+`experiments/progreso_criterios.json`, preinscritos antes de la primera vida con la pieza (7439f281); mecanismo en
+`CerebroTasas(desconocido=w)`; banco en `experiments/exp_progreso.py`; diagnósticos en `experiments/diag_progreso.py`,
+`diag_desconocido.py` y `diag_des_pong.py`; resultados en `results/progreso/`; tests en `tests/test_progreso.py`.
+Metadato: 2026-12-26. **Todo lo que sigue sale de semillas piloto (200 a 229).**
+
+**Lo que se leyó antes de diseñar** (regla 7 de [2.5](#25-plan-de-investigación-por-etapas): lo que funcionó y
+dónde chocaron otros).
+
+- **El progreso como premio.** Se extingue con lo aprendido y no paga el ruido
+  ([Schmidhuber 2010](https://www.ece.uvic.ca/~bctill/papers/ememcog/Schmidhuber_2010.pdf)). Tiene que medirse por
+  zona: comparar errores de situaciones distintas premia cambiar de actividad y no aprender
+  ([Oudeyer, Kaplan y Hafner 2007](https://adapt.informatik.hu-berlin.de/pub/papers/ims.pdf)). Las personas lo usan para
+  elegir qué estudiar, junto con el porcentaje de aciertos ([Ten et al. 2021](https://www.nature.com/articles/s41467-021-26196-w)).
+  Dirige bien la atención de un modelo del mundo ([Kim et al. 2020](https://arxiv.org/abs/2007.07853)), y una forma
+  reciente aprende el error que se esperaba en cada situación ([Hou, An y Du 2025](https://arxiv.org/abs/2509.25438v2)).
+- **Dónde chocó.** El premio llega tarde respecto del acto (Schmidhuber 2010). En MountainCar ya había fallado: el modelo
+  aprende la dinámica demasiado pronto y el premio queda casi en cero
+  ([Achiam y Sastry 2017](https://arxiv.org/abs/1703.01732)).
+- **Separar los críticos.** Da robustez a la escala del premio cuando también se separan las políticas
+  ([Schäfer et al. 2022](https://arxiv.org/abs/2107.08966)). Dos salidas de valor, por sí solas, no mostraron ventaja en
+  el caso episódico ([Burda et al. 2018b](https://arxiv.org/abs/1810.12894)). Con críticos lineales sobre los mismos
+  rasgos y con las mismas constantes, no puede haberla: la suma de los dos aprende igual que uno solo con los dos premios.
+- **Bonos que dañan.** Pasa en los juegos donde explorar no es el problema
+  ([Taïga et al. 2019](https://arxiv.org/abs/1908.02388)). Regular su peso según el premio externo lo reduce
+  ([Chen et al. 2022](https://cap.csail.mit.edu/sites/default/files/research-pdfs/Redeeming%20Intrinsic%20Rewards%20via%20Constrained%20Optimization.pdf)).
+- **Un valor que nace alto.** Los valores E son un contador de visitas que se propaga: un segundo valor, sin premio, que
+  nace alto y baja con la experiencia. Resuelven el MountainCar escaso, con episodios de 1 000 pasos
+  ([Choshen, Fox y Loewenstein 2018](https://arxiv.org/abs/1804.04012)). Chocan con las redes profundas, donde la
+  generalización borra el optimismo de lo no visitado ([Rashid et al. 2020](https://arxiv.org/abs/2002.12174)). Acá los
+  rasgos son las líneas sensoriales, que son fijas.
+
+**Diagnóstico 1: el progreso no da señal** (vidas del default; 10 en MountainCar, 6 en CartPole y 6 en Pong). Cada línea
+sensorial lleva una media rápida y una lenta del error de anticipar, con el reloj de sus propias visitas; el progreso es
+la lenta menos la rápida. Se midió con dos errores: el del símbolo que la red ya anticipa y el de la entrada completa,
+con un modelo directo lineal.
+
+- **En la entrada completa no hay nada que aprender en lo nuevo.** El error relativo es 0.002 desde el paso 4 000: el modelo
+  generaliza a los lugares sin visitar. Si las medias nacen en 1 aparece una señal que apunta a la frontera, pero es
+  idéntica a la que da un error constante: es un conteo de visitas, o sea novedad con otro nombre.
+- **En el símbolo propio, la señal es un artefacto.** Apunta a los lugares de más energía mecánica, los útiles: +0.035, IC
+  [0.030, 0.041], entre el 10 % más alto y el 25 % más bajo, de 4 000 a 20 000 pasos. Pero la red final congelada, que no
+  aprende, leída sobre la misma vida, da +0.039. La diferencia, el progreso real, es −0.004, IC [−0.009, 0.002]. Lo que se
+  ve es mezcla de situaciones distintas dentro de una zona, el choque que describen Oudeyer, Kaplan y Hafner.
+- **No es que al default le falte ver terreno nuevo.** En 6 vidas que sí recorren la montaña (C sin el premio del
+  nacimiento), el progreso real tampoco apunta hacia arriba: −0.034, IC [−0.045, −0.022].
+- **Se extingue, como se esperaba.** El progreso medio es +0.016 en los primeros 4 000 pasos de MountainCar y 0.0001 desde
+  los 20 000. En CartPole y Pong no se distingue de cero desde los 20 000.
+
+**La pieza: el valor de lo desconocido.** Un segundo crítico lleva cuánto queda por conocer desde cada lugar. Nace en
+1 en cada línea sensorial y aprende, con la regla y las constantes del primero, que ahí no hay nada más que hallar: baja con las
+visitas y queda alto en lo que lleva a lo no visitado. El actor aprende con δ + w · N · δ_u, donde δ_u = γ V_u(x′) − V_u(x) es
+el cambio de lo que queda por conocer y N, la necesidad de 6.28. El crítico de la vida aprende solo con δ. No paga por
+estar en un lugar, y al nacer δ_u vale apenas γ − 1. El único parámetro es w.
+
+**Diagnóstico 2: esta señal sí existe** (las mismas vidas). En el paso 10 000, V_u va de 0.06 en el fondo del valle a 0.9 en
+las energías sin visitar. Entre lo visitado, la diferencia de alto a bajo es +0.068, IC [0.055, 0.081], contra +0.007 de la novedad
+de C. En el último quinto de la vida, |δ_u| es 0.0003 en Pong y 0.0019 en CartPole, contra 0.16 y 0.029 del error de TD.
+
+**Calibración en MountainCar** (semillas 210 a 219, 100 000 pasos). Cumplir es llegar a una media de −160 en 100
+episodios. El control por energía de [6.21](#621-batería-de-juegos-breakout-mountaincar-y-cartpole), sin aprendizaje, saca −129.0.
+
+| Condición | Cumplen | Llegan a la cima | Retorno final | Pasos hasta −160 | Primera cima, episodio (mediana) | Spikes por paso |
+|---|---|---|---|---|---|---|
+| Default | 0 de 10 | 0 | −200.0 | — | — | 949 |
+| Default con 38 + 38 ocultas | 0 | 0 | −200.0 | — | — | 1 057 |
+| Valor de lo desconocido, w 3 | 3 | 3 | −181.4 | 93 316 | — | 1 014 |
+| w 10 | 8 | 10 | −144.4 | 49 405 | 55 | 955 |
+| w 30 | **10** | 10 | **−128.4** | 21 078 | 26 | 804 |
+| w 100 | 10 | 10 | −128.8 | 17 144 | 16 | 763 |
+| w 30, repartido al azar en el tiempo | 0 | 0 | −200.0 | — | — | 975 |
+| C, la novedad como premio (6.28) | 6 | 7 | −157.0 | 72 092 | 259 | 934 |
+| C sin el premio del nacimiento | 10 | 10 | −132.7 | 38 862 | 117 | 958 |
+
+- Con w 30, contra el default: +71.6 de retorno, IC [65.6, 77.5]. Contra C: +28.6, IC [1.0, 56.2]. Contra C sin nacimiento
+  empata el final (+4.3, IC [−8.2, 16.8]) y llega 17 784 pasos antes, IC [9 073, 26 495].
+- La dirección es lo que cuenta: el mismo δ_u repartido al azar no lleva a ninguna vida a la cima. Agrandar la red, tampoco.
+
+**La compuerta de no daño** (20 vidas piloto pareadas con el default, semillas 210 a 229). Una medida se da por dañada si
+el IC queda entero del lado malo o si la media empeora más de medio desvío entre semillas del default. Diferencia con el
+default; en negrita, las dañadas:
+
+| Medida | w 10 | w 30 | w 100 |
+|---|---|---|---|
+| Pong, sesión: golpes por peloteo | −0.14 [−0.53, 0.24] | **−0.39 [−0.67, −0.11]** | **−0.52 [−0.77, −0.27]** |
+| Pong, tasa final | **−0.070 [−0.143, 0.002]** | **−0.129 [−0.224, −0.035]** | **−0.273 [−0.399, −0.147]** |
+| CartPole, retorno final | +9 [−13, 32] | −9 [−37, 20] | **−178 [−246, −110]** |
+| CartPole, pasos ganados hasta 110 | +3 324 [1 025, 5 623] | +4 114 [2 059, 6 169] | **−15 448 [−20 734, −10 163]** |
+| W4, vida | +1 241 [−1 083, 3 566] | −877 [−3 000, 1 245] | **−3 960 [−8 165, 246]** |
+| W4, anticipación | −0.001 [−0.010, 0.009] | **−0.015 [−0.023, −0.007]** | **−0.060 [−0.083, −0.037]** |
+
+**Veredicto.** Ningún w pasa. Con w 3 no llegan a cumplir 5 de 10 vidas en MountainCar, el mínimo fijado. Con w 10 falla una sola de las seis medidas,
+la tasa final de Pong, por la regla del medio desvío y con un IC que toca el cero; dos de las 20 vidas quedan en 0.43 y 0.44,
+y la peor del default, en 0.89. La regla estaba fijada y no se tocó: sin w elegido no hubo medición, y Breakout
+no se corrió. Queda como candidata fuera del default, con tests.
+
+**Causa del daño en Pong** (descriptivo, w 30, 20 semillas piloto, 50 000 pasos). Cada variante cambia una sola cosa.
+
+| Variante | Tasa final contra el default | Vidas bajo 0.8 |
+|---|---|---|
+| Default (0.975) | | 0 de 20 |
+| La pieza | −0.129 [−0.224, −0.035] | 6 |
+| Repartida al azar en el tiempo | −0.136 [−0.252, −0.020] | 5 |
+| Solo los primeros 4 000 pasos | −0.036 [−0.101, 0.029] | 1 |
+| Solo los primeros 10 000 pasos | −0.087 [−0.167, −0.007] | 3 |
+| Solo desde el paso 4 000 | −0.170 [−0.268, −0.073] | 7 |
+| Los primeros 10 000, y después se resta del actor lo que δ_u le enseñó | −0.115 [−0.227, −0.003] | 4 |
+
+- **Apunta al tamaño de la señal y no a lo que señala:** sin dirección también daña, y no se distingue de la pieza (−0.007, IC
+  [−0.151, 0.137]). Es el mismo resultado que en 6.28 con otro mecanismo.
+- **No es el nacimiento.** Apagarla en los primeros 4 000 pasos no evita el daño, y dejarla solo ahí lo reduce (+0.093 contra
+  la pieza, IC [0.012, 0.175]).
+- **Llega cuando se forma la política.** Entre los pasos 4 000 y 10 000, lo que recibe el actor de la pieza mide 0.16 por
+  paso, casi lo mismo que el error de TD, 0.18. Es una segunda enseñanza del tamaño de la primera, sin relación con
+  golpear la pelota.
+- **No es solo lo que queda escrito:** restarlo del actor en el paso 10 000 no rescata las vidas (−0.028 contra no
+  restarlo, IC [−0.178, 0.121]). Es coherente con que se pierde lo que el actor no aprendió en ese tramo, o con un mundo que
+  ya cambió por su conducta; este diagnóstico no los separa.
+- **La necesidad no distingue los dos casos.** N mira si la energía baja, y en Pong baja mientras la red todavía aprende.
+  En MountainCar el error de TD es 0.02 y no hay nada que interferir; en Pong es diez veces mayor.
+
+**Siguiente forma candidata** (propuesta, sin medir; mecanismo distinto). **Explorar en la elección y no en el
+aprendizaje.** El valor de lo desconocido se lleva por acto, y sesga qué acto se elige; el actor aprende solo del error
+de TD de la vida, con lo que pasó. Las formas probadas hasta ahora, C, C sin nacimiento y esta, le enseñan al actor con una
+señal ajena a la vida, y las tres dañan Pong. Así, lo que explora no se escribe en ningún peso de la conducta y desaparece cuando no
+queda nada por conocer. Riesgo: un sesgo mayor que las preferencias del actor manda igual, así que el acto elegido deja de
+ser el de la política que aprende. Pruebas que la refutarían: que la tasa final de Pong siga cayendo, o que el auto no llegue a la
+cima cuando el actor no aprende a explorar.
+
+**Video** (semilla piloto 210, la primera de la calibración).
+
+- [MountainCar, primera llegada a la cima](results/progreso/montana/videos/montana_primera_llegada_desconocido_s210.mp4)
+  con el valor de lo desconocido, episodio 26, y el default en la misma semilla y los mismos pasos.
+- [MountainCar, final de la vida](results/progreso/montana/videos/montana_comparacion_desconocido_s210.mp4).
+
+**Limitaciones.**
+
+- No hay semillas de medición: los números de MountainCar son de 10 vidas piloto, las mismas con las que se calibró w.
+- La compuerta es estricta con las medidas de vidas bimodales: dos vidas trabadas de 20 alcanzan para cerrarla.
+- La red congelada es la del final de la vida. En Pong anticipa algo peor que la viva, así que ahí el progreso real es menos
+  exacto.
+- El progreso se midió con zonas de una línea sensorial y dos errores. Otro mundo, con cosas que se tarden en aprender,
+  podría dar señal.
+- Quedan sin usar las semillas reservadas para medir: 4200 a 4229 en los juegos y 5000 a 5135 en W4.
+- Los controles de MountainCar y las variantes de Pong se corrieron después de cerrada la compuerta, y no deciden nada.
+
 ### 6.30 Modo de bajo consumo: la deuda baja la actividad de las ocultas
 
 En los juegos la red vive con hambre. La hipótesis es que, si la deuda baja la actividad de las ocultas sin tocar la
@@ -6923,6 +7088,8 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 | Fecha | Componente | Qué se probó | Qué pasó | Causa |
 |---|---|---|---|---|
 | 2026-12-26 | Modo de bajo consumo | La deuda sostenida sube el umbral de las ocultas, en Pong, Breakout y CartPole (20 semillas) y MountainCar (10), contra el default, una red de 25 unidades y un umbral fijo ([6.30](#630-modo-de-bajo-consumo-la-deuda-baja-la-actividad-de-las-ocultas)) | Empata el rendimiento con menos gasto; el nivel en el Pong que evoluciona queda no concluyente (−0.55, IC [−1.35, 0.25]). No se distingue de la red chica. No pasa al default | La deuda no limita el rendimiento: con la energía gratis el default no juega mejor, y en Pong y CartPole juega peor. La pieza ahorra, y achicar la red ahorra lo mismo |
+| 2026-12-26 | Curiosidad por progreso al aprender | La mejora de la propia anticipación, por zona de la entrada, leída en vidas del default en MountainCar (10), CartPole (6) y Pong (6) ([6.29](#629-curiosidad-por-progreso-al-aprender-y-el-valor-de-lo-desconocido)) | No hay señal que apunte a lo útil: −0.004, IC [−0.009, 0.002], entre energía alta y baja | La dinámica generaliza y en lo nuevo no queda nada que aprender. Lo que parecía señal es un conteo de visitas o una mezcla de situaciones en una zona: la red congelada la da igual |
+| 2026-12-26 | Valor de lo desconocido | Un segundo crítico sin premio, que nace en 1, enseña al actor por necesidad; calibración con compuerta, 10 vidas en MountainCar y 20 en Pong, CartPole y W4 ([6.29](#629-curiosidad-por-progreso-al-aprender-y-el-valor-de-lo-desconocido)) | Cumplen 8 y 10 de 10 vidas en MountainCar con w 10 y 30, contra 0. La tasa final de Pong cae −0.070, IC [−0.143, 0.002], y −0.129, IC [−0.224, −0.035] | El daño apunta al tamaño de la señal y no a su dirección: repartida al azar también daña. Entre los pasos 4 000 y 10 000 es tan grande como el error de TD, cuando se forma la política |
 | 2026-12-25 | Curiosidad: la novedad como premio | Lo poco visto premia al actor y al crítico cuando la energía baja, en MountainCar (20 semillas), Breakout (20), Pong (30), CartPole (10) y W4 (136) ([6.28](#628-curiosidad-y-memoria-temporal-la-novedad-como-premio-y-la-predicción-larga)) | Gana MountainCar (+41.9, IC [26.3, 57.5]) y Breakout (+2.46, IC [0.16, 4.75]). Pierde la sesión de Pong (−0.57, IC [−0.86, −0.28]), el final de CartPole (−56, IC [−96, −15]) y W4 (McNemar 21 a 10 en contra) | En Pong, el daño sigue igual si el premio pierde la dirección: apunta a su tamaño, el 60 % del error de TD, y no a lo que premia. En W4, el gasto. La caída de CartPole no quedó aislada: no hay evidencia de que sea que el premio no se apague. La mejora de Breakout no se repite en los pilotos ni en el examen |
 | 2026-12-25 | Predicción larga: grupos prospectivos | La salida anticipa además el futuro descontado del símbolo, a 5 y 20 pasos, y su error enseña a las ocultas, en la misma batería y en Pong con 32 + 32 sitios ([6.28](#628-curiosidad-y-memoria-temporal-la-novedad-como-premio-y-la-predicción-larga)) | No gana en ninguna prueba. Con 32 + 32 sitios, el nivel empata (+1.80, IC [−0.10, 3.70]) y tampoco se separa de una red más grande. Gasta entre 11 y 36 % más de spikes | El objetivo depende de la política y no contiene la trayectoria: aun sin error de aprendizaje, da el punto de llegada con R² 0.21 |
 | 2026-12-25 | Medición, reproducibilidad | Repetir una vida guardada en otro procesador ([6.28](#628-curiosidad-y-memoria-temporal-la-novedad-como-premio-y-la-predicción-larga)) | La vida se separa: la semilla 4000 de CartPole, en el episodio 55 | El redondeo cambia con y sin instrucciones AVX-512. Las comparaciones pareadas valen como estadística; la igualdad bit a bit, solo en el mismo tipo de procesador |
@@ -8173,6 +8340,7 @@ experiments/lanzar_fase4.sh 0 1 100 f4r                     # mundo, fase 4 redu
 | `agent/sueno6` | etapa 5, octava prueba: sueño con salida en log-odds y sueño en W4 ([6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba)) | fusionada; el criterio de los bancos no se cumple y W4 no pasa su control de validez; el sueño sigue como candidato |
 | `agent/rala` | prueba formal de la capa rala fija en el cerebro ([6.20](#620-capa-rala-fija-en-el-cerebro-prueba-formal)) | fusionada; en W4 anticipa más y vive menos por la energía de la capa; no pasa al default y queda como candidata |
 | `agent/velocidad` | velocidad de aprendizaje ([6.25](#625-velocidad-de-aprendizaje-repaso-despierto-y-tercer-factor-en-las-ocultas)): repaso despierto y tercer factor en las ocultas, con sus diagnósticos | fusionada; las dos piezas quedan como candidatas |
+| `agent/progreso` | curiosidad por progreso y valor de lo desconocido ([6.29](#629-curiosidad-por-progreso-al-aprender-y-el-valor-de-lo-desconocido)) | fusionada; el progreso no da señal y la pieza que lo sigue queda como candidata |
 | `agent/regulacion` | regulación ([6.24](#624-regulación-compuerta-de-la-acción-y-temperatura-por-la-tendencia)): compuerta de la acción y temperatura por la tendencia, con sus diagnósticos | fusionada; las dos piezas quedan como candidatas |
 | `agent/bateria` | batería de juegos ([6.21](#621-batería-de-juegos-breakout-mountaincar-y-cartpole)): Breakout de MinAtar, MountainCar y CartPole, y la prueba de maestría de Breakout ([6.22](#622-breakout-prueba-de-maestría)) | fusionada; Breakout, MountainCar y CartPole medidos; maestría en curso |
 | `agent/readme` | reescritura del README | fusionada |
