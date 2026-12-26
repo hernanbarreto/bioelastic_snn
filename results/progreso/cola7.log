@@ -34,3 +34,14 @@ montana exp_1000 s297 cpu 57s final -181.920 llega False pasos_hasta 100000.000 
 montana default s298 cpu 65s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 933.619
 montana exp_100 s298 cpu 55s final -126.410 llega True pasos_hasta 72879.000 exitos 420 alguna_cima True primer_exito 1352.000 primer_exito_episodio 7.000 episodios 625 spikes 1037.686
 montana exp_300 s298 cpu 48s final -122.300 llega True pasos_hasta 85473.000 exitos 363 alguna_cima True primer_exito 4934.000 primer_exito_episodio 25.000 episodios 598 spikes 1046.010
+montana exp_1000 s298 cpu 48s final -122.900 llega True pasos_hasta 73612.000 exitos 505 alguna_cima True primer_exito 4928.000 primer_exito_episodio 25.000 episodios 627 spikes 1073.072
+montana default s299 cpu 46s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1063.432
+montana exp_100 s299 cpu 57s final -200.000 llega False pasos_hasta 100000.000 exitos 39 alguna_cima True primer_exito 2583.000 primer_exito_episodio 13.000 episodios 507 spikes 951.086
+montana exp_300 s299 cpu 61s final -132.560 llega True pasos_hasta 84128.000 exitos 380 alguna_cima True primer_exito 2953.000 primer_exito_episodio 15.000 episodios 600 spikes 1040.835
+montana exp_1000 s299 cpu 54s final -176.270 llega False pasos_hasta 100000.000 exitos 298 alguna_cima True primer_exito 4794.000 primer_exito_episodio 24.000 episodios 560 spikes 1024.495
+default {'cumplen': 0, 'llegan': 0, 'final': -200.0, 'spikes': 918.1350410000001}
+exp_100 {'cumplen': 5, 'llegan': 10, 'final': -165.94400000000002, 'spikes': 969.9176599999998}
+exp_300 {'cumplen': 7, 'llegan': 10, 'final': -145.236, 'spikes': 1005.466807}
+exp_1000 {'cumplen': 7, 'llegan': 10, 'final': -150.43200000000002, 'spikes': 1015.902591}
+pong8 default s300 cpu 19s sesion_largo 1.351 sesion_tasa 0.575 tasa_final 0.991 llega_criterio True pasos_criterio 12500.000 spikes_fija 779.176 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 exp_100 s300 cpu 19s sesion_largo 0.643 sesion_tasa 0.391 tasa_final 1.000 llega_criterio True pasos_criterio 27500.000 spikes_fija 846.817 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
