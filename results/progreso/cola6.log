@@ -1,1 +1,15 @@
 == 2026-12-26T07:38:09Z python3 experiments/diag_yugo_pong.py correr 230-289
+On branch agent/progreso
+Your branch is ahead of 'origin/agent/progreso' by 2 commits.
+  (use "git push" to publish your local commits)
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   bioelastic/mundo/cerebro.py
+	modified:   experiments/diag_tamano_explorar.py
+
+no changes added to commit (use "git add" and/or "git commit -a")
+yugo 230
+yugo 231
+yugo 232
