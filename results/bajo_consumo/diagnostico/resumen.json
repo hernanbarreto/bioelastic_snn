@@ -1,0 +1,358 @@
+{
+ "pong": {
+  "n": 6,
+  "fraccion_necesidad": 0.9965,
+  "fraccion_deuda": 0.6333,
+  "gasto": {
+   "spk_percibir": 372.3582,
+   "spk_aprender": 309.35,
+   "spk_lateral": 79.5438,
+   "eventos": 0.6077,
+   "syn_red": 565.5339,
+   "syn_lectura": 182.4922,
+   "syn_lateral": 6.5872
+  },
+  "ocultas_por_paso": 347.5022,
+  "tonicas": 0.0,
+  "tonicas_por_paso": 0.0,
+  "ramas": {
+   "vivo": {
+    "tasa": 0.9737,
+    "menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "gasto_por_paso": 10.4358,
+    "dE_menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "umbral0.5": {
+    "tasa": 0.978,
+    "menos_vivo": [
+     0.0043,
+     -0.0142,
+     0.0228
+    ],
+    "gasto_por_paso": 9.4739,
+    "dE_menos_vivo": [
+     0.0228,
+     -0.016,
+     0.0616
+    ]
+   },
+   "umbral1": {
+    "tasa": 0.9588,
+    "menos_vivo": [
+     -0.0148,
+     -0.0453,
+     0.0156
+    ],
+    "gasto_por_paso": 8.6594,
+    "dE_menos_vivo": [
+     0.0161,
+     -0.0409,
+     0.0731
+    ]
+   },
+   "tonicas": {
+    "tasa": 0.9737,
+    "menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "gasto_por_paso": 10.4358,
+    "dE_menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "sin_aprender": {
+    "tasa": 0.9634,
+    "menos_vivo": [
+     -0.0103,
+     -0.0253,
+     0.0048
+    ],
+    "gasto_por_paso": 7.8127,
+    "dE_menos_vivo": [
+     0.029,
+     -0.0171,
+     0.075
+    ]
+   }
+  }
+ },
+ "breakout": {
+  "n": 6,
+  "fraccion_necesidad": 1.0,
+  "fraccion_deuda": 0.9995,
+  "gasto": {
+   "spk_percibir": 460.0235,
+   "spk_aprender": 445.5715,
+   "spk_lateral": 105.2669,
+   "eventos": 0.7391,
+   "syn_red": 89.6239,
+   "syn_lectura": 334.5786,
+   "syn_lateral": 21.2058
+  },
+  "ocultas_por_paso": 435.293,
+  "tonicas": 2.8333,
+  "tonicas_por_paso": 68.8081,
+  "ramas": {
+   "vivo": {
+    "tasa": 2.4591,
+    "menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "gasto_por_paso": 13.2524,
+    "dE_menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "umbral0.5": {
+    "tasa": 2.5173,
+    "menos_vivo": [
+     0.0582,
+     -0.0824,
+     0.1988
+    ],
+    "gasto_por_paso": 12.283,
+    "dE_menos_vivo": [
+     1.5819,
+     0.2418,
+     2.9221
+    ]
+   },
+   "umbral1": {
+    "tasa": 2.5766,
+    "menos_vivo": [
+     0.1175,
+     0.0021,
+     0.2329
+    ],
+    "gasto_por_paso": 11.3868,
+    "dE_menos_vivo": [
+     2.9657,
+     1.4916,
+     4.4397
+    ]
+   },
+   "tonicas": {
+    "tasa": 2.5314,
+    "menos_vivo": [
+     0.0723,
+     0.0031,
+     0.1416
+    ],
+    "gasto_por_paso": 12.086,
+    "dE_menos_vivo": [
+     2.1498,
+     0.5419,
+     3.7576
+    ]
+   },
+   "sin_aprender": {
+    "tasa": 2.5745,
+    "menos_vivo": [
+     0.1155,
+     -0.0863,
+     0.3173
+    ],
+    "gasto_por_paso": 8.7328,
+    "dE_menos_vivo": [
+     5.3738,
+     2.2447,
+     8.5029
+    ]
+   }
+  }
+ },
+ "carro": {
+  "n": 6,
+  "fraccion_necesidad": 0.5845,
+  "fraccion_deuda": 0.4493,
+  "gasto": {
+   "spk_percibir": 442.5684,
+   "spk_aprender": 237.3165,
+   "spk_lateral": 54.7645,
+   "eventos": 0.4011,
+   "syn_red": 667.9413,
+   "syn_lectura": 183.8667,
+   "syn_lateral": 7.2664
+  },
+  "ocultas_por_paso": 417.5808,
+  "tonicas": 1.3333,
+  "tonicas_por_paso": 32.0027,
+  "ramas": {
+   "vivo": {
+    "tasa": 500.0,
+    "menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "gasto_por_paso": 10.2825,
+    "dE_menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "umbral0.5": {
+    "tasa": 480.7692,
+    "menos_vivo": [
+     -19.2308,
+     -68.665,
+     30.2035
+    ],
+    "gasto_por_paso": 9.7159,
+    "dE_menos_vivo": [
+     -0.0125,
+     -0.0448,
+     0.0197
+    ]
+   },
+   "umbral1": {
+    "tasa": 500.0,
+    "menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "gasto_por_paso": 9.1766,
+    "dE_menos_vivo": [
+     -0.015,
+     -0.0537,
+     0.0236
+    ]
+   },
+   "tonicas": {
+    "tasa": 496.0317,
+    "menos_vivo": [
+     -3.9683,
+     -14.169,
+     6.2325
+    ],
+    "gasto_por_paso": 9.8599,
+    "dE_menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "sin_aprender": {
+    "tasa": 500.0,
+    "menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "gasto_por_paso": 8.5549,
+    "dE_menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "montana": {
+  "n": 6,
+  "fraccion_necesidad": 1.0,
+  "fraccion_deuda": 0.9926,
+  "gasto": {
+   "spk_percibir": 412.6238,
+   "spk_aprender": 546.6487,
+   "spk_lateral": 136.027,
+   "eventos": 0.995,
+   "syn_red": 675.7451,
+   "syn_lectura": 219.8545,
+   "syn_lateral": 38.3152
+  },
+  "ocultas_por_paso": 387.6448,
+  "tonicas": 0.1667,
+  "tonicas_por_paso": 3.5185,
+  "ramas": {
+   "vivo": {
+    "tasa": 500.0,
+    "menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "gasto_por_paso": 13.8557,
+    "dE_menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "umbral0.5": {
+    "tasa": 500.0,
+    "menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "gasto_por_paso": 12.5873,
+    "dE_menos_vivo": [
+     1.2685,
+     1.1357,
+     1.4012
+    ]
+   },
+   "umbral1": {
+    "tasa": 500.0,
+    "menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "gasto_por_paso": 11.3837,
+    "dE_menos_vivo": [
+     2.472,
+     2.0717,
+     2.8722
+    ]
+   },
+   "tonicas": {
+    "tasa": 500.0,
+    "menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "gasto_por_paso": 13.7824,
+    "dE_menos_vivo": [
+     0.0733,
+     -0.1151,
+     0.2617
+    ]
+   },
+   "sin_aprender": {
+    "tasa": 500.0,
+    "menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "gasto_por_paso": 8.1192,
+    "dE_menos_vivo": [
+     6.1615,
+     4.3993,
+     7.9237
+    ]
+   }
+  }
+ }
+}
