@@ -94,6 +94,11 @@ Consolidación en la sinapsis (candidata; dendritas/consolidacion.py): con conso
 de variables cada vez más lentas (Benna y Fusi 2016). El flujo se integra en cada paso despierto y las
 variables que cambian se cobran como sinapsis.
 
+Modo de bajo consumo (candidata): con bajo_consumo = {"kappa", "tau"}, la necesidad de energía de g3, filtrada
+con tau pasos, m en [0, 1], sube el umbral de todas las ocultas en kappa m, en la entrada de su sigmoide. La
+deuda sostenida baja la actividad y el gasto, en percibir y en aprender; con la energía llena el umbral es el de
+siempre. No toca la temperatura, el actor ni el crítico.
+
 Sueño (README 6.13, 6.18 y 6.23; dendritas/repaso.py): con sueno = {...} el cerebro tiene el hipocampo
 generativo. Con "umbral" y "repasos_por_unidad", duerme por presión (6.18). Con "theta_on", duerme por
 necesidad (6.23): cada n_sonda eventos de aprendizaje se sondea a sí mismo con muestras generadas, y
@@ -137,6 +142,18 @@ class _RedH3c(RateNet):
         if salida not in SALIDAS:
             raise ValueError(f"salida {salida!r}: una de {SALIDAS}")
         self.amp, self.salida = amp, salida
+        self.umbral = 0.0               # modo de bajo consumo: cuánto más alto está el umbral de las ocultas
+
+    def forward(self, x):
+        if self.umbral == 0.0:
+            return super().forward(x)
+        e = [np.asarray(x, self.W[1].dtype)]
+        for l in range(1, self.L + 1):
+            z = self.gain * (self.W[l] @ e[-1] + self.b[l]) - 2.0
+            if l < self.L:
+                z = z - self.umbral
+            e.append((1.0 / (1.0 + np.exp(-z))).astype(self.W[l].dtype))
+        return e
 
     def deltas(self, e, target, mode=None):
         L, amp, pb = self.L, self.amp, self.pb
@@ -168,7 +185,7 @@ class CerebroTasas(AprendizTresFactores):
                  salida: str = "logodds", modos: float = 0.3, sueno: dict | None = None, rala: int = 0,
                  rala_activas: int = 16, repaso: dict | None = None, tercer_factor: float = 0.0,
                  accion_reposo: int | None = 0, compuerta_accion: dict | None = None,
-                 consolidacion: dict | None = None):
+                 consolidacion: dict | None = None, bajo_consumo: dict | None = None):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -325,6 +342,12 @@ class CerebroTasas(AprendizTresFactores):
             self.cadenas = [(w, Cadena(w, resolucion=resolucion, **co)) for w in pesos]
             self.cuenta.update(syn_consolidar=0.0, recorrido_accion=0.0)
             self._ancla = [self.W_a.w.copy(), self.w_c.w.copy()]
+        # modo de bajo consumo: la deuda sostenida sube el umbral de las ocultas
+        self.bc = None
+        if bajo_consumo:
+            bc = dict(bajo_consumo)
+            self.bc = {"kappa": float(bc["kappa"]), "a": 1.0 / float(bc.get("tau", 1000.0)), "m": 0.0}
+            self.cuenta.update(modo_bajo=0.0)
 
     # ------------------------------------------------------------------ compuerta
     def _hambre(self, E: float) -> float:
@@ -360,6 +383,12 @@ class CerebroTasas(AprendizTresFactores):
             if self._E_prev is not None:
                 self.balance += self.a_bal * ((E - self._E_prev) - self.balance)
             self._E_prev = E
+            if self.bc is not None:
+                # la señal de deuda: la necesidad de energía de g3, filtrada (la escala lenta de la leptina)
+                bc = self.bc
+                bc["m"] += bc["a"] * (max(self._hambre(E), self._hambre(E + self.tau * self.balance)) - bc["m"])
+                self.red.umbral = bc["kappa"] * bc["m"]
+                c["modo_bajo"] += bc["m"]
         if self.rd is not None:
             self._z_err = 0.0
             if self._refractario > 0:
