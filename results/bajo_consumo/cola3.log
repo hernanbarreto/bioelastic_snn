@@ -18,3 +18,7 @@ pong_nivel 195 {'paga': {'deuda': 0.31688, 'E_final': 0.20049175999999974, 'tasa
 breakout 195 {'paga': {'deuda': 0.99965, 'E_final': -314.84331703993576, 'final': 2.6}, 'gratis': {'deuda': 0.999595, 'E_final': -27.449999999836688, 'final': 3.03}}
 carro 195 {'paga': {'deuda': 0.22756, 'E_final': 0.7, 'final': 440.56}, 'gratis': {'deuda': 0.05238, 'E_final': 0.7, 'final': 416.27}}
 pong_nivel 196 {'paga': {'deuda': 0.30529333333333336, 'E_final': -0.48559708, 'tasa': 0.979498861047836, 'nivel': 14.0}, 'gratis': {'deuda': 0.04094, 'E_final': 0.22560000000000244, 'tasa': 0.9209401709401709, 'nivel': 12.0}}
+breakout 196 {'paga': {'deuda': 0.999675, 'E_final': -134.1458553599293, 'final': 2.9}, 'gratis': {'deuda': 0.436455, 'E_final': 0.6964000000000004, 'final': 3.08}}
+carro 196 {'paga': {'deuda': 0.5441, 'E_final': 0.7, 'final': 381.99}, 'gratis': {'deuda': 0.05432, 'E_final': 0.7, 'final': 368.56}}
+pong_nivel 197 {'paga': {'deuda': 0.33268, 'E_final': -0.6923758400000148, 'tasa': 0.9146608315098468, 'nivel': 15.0}, 'gratis': {'deuda': 0.08385333333333334, 'E_final': 0.4652000000000031, 'tasa': 0.8979166666666667, 'nivel': 11.0}}
+breakout 197 {'paga': {'deuda': 0.88036, 'E_final': 0.6261802799999999, 'final': 11.98}, 'gratis': {'deuda': 0.999355, 'E_final': -148.85000000173127, 'final': 2.76}}
