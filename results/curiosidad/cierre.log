@@ -386,3 +386,10 @@ prospectiva montana 7002 {'montana': -200.0}
 prospectiva montana 7003 {'montana': -200.0}
 prospectiva montana 7004 {'montana': -200.0}
 prospectiva carro 7000 {'carro': 435.71}
+prospectiva carro 7001 {'carro': 321.29}
+prospectiva carro 7002 {'carro': 372.62}
+prospectiva carro 7003 {'carro': 391.53}
+prospectiva carro 7004 {'carro': 346.35}
+prospectiva w4 7000 {'w4_vida': 30000.0, 'w4_anticipacion': 0.9625873337840883, 'w4_balance': -4.770704000048935e-06}
+prospectiva w4 7001 {'w4_vida': 29359.0, 'w4_anticipacion': 0.9539543997149982, 'w4_balance': -7.052760430870507e-05}
+prospectiva w4 7002 {'w4_vida': 30000.0, 'w4_anticipacion': 0.9768447927378462, 'w4_balance': -3.238131866671454e-05}
