@@ -155,6 +155,15 @@ delta_u en lugar de delta, y se olvida solo en tau_explorar pasos (4 000, los de
 conocer, el sesgo se borra. El actor y el crítico de la vida aprenden solo con delta. La elegibilidad usa la probabilidad con que se eligió, sesgo
 incluido: su media sobre los actos es 0, así que un error de TD que no depende del acto no escribe nada. Con la
 probabilidad propia quedaría escrito (pi_conducta - pi_propia) por el error medio: la exploración pasaría al actor.
+
+El silencio de la vida (silencio=True, con explorar): el sesgo se expresa solo cuando nada de lo que pasa enseña. El
+silencio es S = b^2 / q, con b la media móvil del balance de energía por paso (la de g3) y q la de su cuadrado, con el
+mismo tiempo: la parte de lo que le pasa que explica un gasto constante. Va de 0 a 1 y no tiene unidades: multiplicar
+los premios y los costos por un número no lo cambia. Vale 1 si cada paso le hace lo mismo y cerca de 0 si unos pasos
+le hacen algo muy distinto que otros. No hay umbral: el sesgo se multiplica por S. La necesidad es N_exp S: la energía
+baja y nada la cambia. W_x aprende siempre que haya algo por conocer: la memoria de cómo explorar está en las
+preferencias y el silencio solo decide cuándo se usan, así que tras un premio aislado el sesgo se calla y, si el premio
+no vuelve, la red retoma lo que ya sabía hacer.
 """
 from __future__ import annotations
 
@@ -234,7 +243,7 @@ class CerebroTasas(AprendizTresFactores):
                  accion_reposo: int | None = 0, compuerta_accion: dict | None = None,
                  consolidacion: dict | None = None, bajo_consumo: dict | None = None,
                  curiosidad: float = 0.0, prospectiva=(), desconocido: float = 0.0, explorar: float = 0.0,
-                 tau_explorar: float = 4000.0):
+                 tau_explorar: float = 4000.0, silencio: bool = False):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -305,6 +314,8 @@ class CerebroTasas(AprendizTresFactores):
         # explorar en la elección: el mismo crítico enseña a unas preferencias aparte, que solo sesgan la elección
         self.w_exp = float(explorar)
         self.tau_exp = float(tau_explorar)
+        self.silencio = bool(silencio)
+        self.potencia = 0.0         # media móvil del cuadrado del cambio de energía por paso (solo con silencio)
         self.sesgo_exp = np.zeros(n_acciones)
         if self.w_exp > 0:
             if self.w_cur > 0 or self.w_des > 0:
@@ -497,6 +508,8 @@ class CerebroTasas(AprendizTresFactores):
         if E is not None:
             if self._E_prev is not None:
                 self.balance += self.a_bal * ((E - self._E_prev) - self.balance)
+                if self.silencio:
+                    self.potencia += self.a_bal * ((E - self._E_prev) ** 2 - self.potencia)
             self._E_prev = E
             if self.bc is not None:
                 # la señal de deuda: la necesidad de energía de g3, filtrada (la escala lenta de la leptina)
@@ -776,6 +789,9 @@ class CerebroTasas(AprendizTresFactores):
     def percibir(self, x: np.ndarray, ctx: np.ndarray) -> float:
         if self.pendientes > 0:          # dormida: sin percepción
             self._x_prev = None
+            if self.w_des > 0 or self.w_exp > 0:
+                self._v_des = None       # al despertar, lo de antes del sueño no se compara con lo de ahora
+                self.delta_u = 0.0
             return self.valor
         xr = np.clip(np.asarray(x, np.float32)[self.sentidos], 0.0, 1.0)
         if self.conteo is not None:
@@ -842,6 +858,10 @@ class CerebroTasas(AprendizTresFactores):
 
     def _sesgo_explorar(self) -> np.ndarray:
         n_exp = float(np.clip(-self.tau * self.balance / self.g.E_eq, 0.0, 1.0))
+        if self.silencio:
+            S = self.balance ** 2 / self.potencia if self.potencia > 0 else 0.0
+            self.cuenta["silencio"] = self.cuenta.get("silencio", 0.0) + S
+            n_exp *= S
         b = n_exp * (self.W_x @ self.phi)
         self.sesgo_exp = b - b.mean()
         self.cuenta["necesidad_explorar"] += n_exp

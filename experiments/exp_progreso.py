@@ -33,6 +33,8 @@ os.environ["NECESIDAD"] = "cur"                    # el diseño de W4 de 6.28, s
 os.environ["NECESIDAD_SALIDA"] = str(RAIZ / "results" / "progreso" / "w4")
 
 import exp_curiosidad as C  # noqa: E402
+from bioelastic.mundo import acrobot as AC  # noqa: E402
+from bioelastic.mundo import atrapar as AT  # noqa: E402
 from bioelastic.mundo.cerebro import CerebroTasas  # noqa: E402
 from bioelastic.mundo.pong import VERSIONES  # noqa: E402
 from exp_bateria import ic_media  # noqa: E402
@@ -40,9 +42,49 @@ from exp_bateria import ic_media  # noqa: E402
 # PIEZA=des (por defecto): el valor de lo desconocido, con progreso_criterios.json. PIEZA=exp: explorar en la elección,
 # con explorar_criterios.json
 PIEZA = os.environ.get("PIEZA", "des")
-C.CRITERIOS = RAIZ / "experiments" / {"des": "progreso_criterios.json", "exp": "explorar_criterios.json"}[PIEZA]
+C.CRITERIOS = RAIZ / "experiments" / {"des": "progreso_criterios.json", "exp": "explorar_criterios.json",
+                                      "sil": "silencio_criterios.json"}[PIEZA]
 C.SALIDA = SALIDA = RAIZ / "results" / "progreso"
 _aprender = CerebroTasas.aprender
+
+# los dos mundos que no se usaron para diseñar nada (README, El silencio de la vida)
+C.JUEGOS["acrobot"] = (AC, AC.ConfigAcrobot, AC.MundoAcrobot)
+C.JUEGOS["atrapar"] = (AT, AT.ConfigAtrapar, AT.MundoAtrapar)
+C.MUNDO_DE.update(acrobot="Acrobot", atrapar="Atrapar")
+_metricas = C.metricas
+
+
+def metricas(mundo: str, r: dict) -> dict:
+    if mundo not in ("acrobot", "atrapar"):
+        return _metricas(mundo, r)
+    from bioelastic.mundo.juegos import media_movil_episodios, paso_hasta
+    from exp_bateria import episodios_de
+    E, u = episodios_de(r), C.criterios()["mundos"][mundo]["umbral_retorno"]
+    mm, T = media_movil_episodios(E, 100, 2), r["pasos"]
+    t_u = paso_hasta(E, u, 100, 2, True)
+    m = {"final": float(mm[-1]), "llega": t_u is not None, "pasos_hasta": float(T if t_u is None else t_u),
+         "episodios": len(E), "spikes": r["spikes_por_paso"]}
+    if mundo == "acrobot":
+        k = next((i for i, e in enumerate(E) if e[4]), None)
+        m.update(exitos=int(sum(e[4] for e in E)), alguna_cima=k is not None,
+                 primer_exito=float(T if k is None else E[k][1]), primer_exito_episodio=float(len(E) + 1 if k is None else k + 1))
+    return m
+
+
+C.metricas = metricas
+
+
+def tras_la_primera(r: dict) -> dict:
+    """Llegar y quedarse, por separado: el episodio de la primera cima, la fracción de llegadas en los 100 episodios
+    siguientes y en los últimos 100, y el hueco más largo sin llegar después de la primera."""
+    from exp_bateria import episodios_de
+    X = np.array([bool(e[4]) for e in episodios_de(r)])
+    if not X.any():
+        return {"primera": None}
+    k = int(np.argmax(X))
+    i = np.flatnonzero(np.append(X[k:], True))
+    return {"primera": k + 1, "siguientes_100": float(X[k + 1:k + 101].mean()) if k + 1 < len(X) else None,
+            "ultimos_100": float(X[-100:].mean()), "hueco_maximo": int(np.diff(i).max()) if len(i) > 1 else 0}
 
 
 def preparar(cond: str) -> None:
@@ -56,6 +98,12 @@ def preparar(cond: str) -> None:
         VERSIONES[cond] = dict(desconocido=float(cond.removesuffix("_azar")[4:]))
     elif cond in ("exp", "exp_azar"):
         VERSIONES[cond] = dict(explorar=float(fij["explorar"]))
+    elif cond in ("sil", "sil_azar"):
+        VERSIONES[cond] = dict(explorar=float(fij["explorar"]), silencio=True)
+    elif cond.startswith("sil_"):              # sil_<w>: explorar en la elección, solo en silencio
+        w, *resto = cond.removesuffix("_azar").split("_")[1:]
+        VERSIONES[cond] = dict(explorar=float(w), silencio=True,
+                               **({"repaso": {"kappa": 2.0, "largo": 8}} if resto == ["rd"] else {}))
     elif cond.startswith("exp_"):              # exp_<w> o exp_<w>_<tau>: explorar en la elección
         w, *tau = cond.removesuffix("_azar").removesuffix("_corta10").split("_")[1:]
         VERSIONES[cond] = dict(explorar=float(w), **({"tau_explorar": float(tau[0])} if tau else {}))
@@ -164,7 +212,7 @@ def compuerta_explorar(cond: str) -> dict:
         print(cond, nombre, {k_: (np.round(v, 4).tolist() if isinstance(v, list) else v) for k_, v in x.items()}, flush=True)
 
     g = lambda M, k: [float(m[k]) for m in M]  # noqa: E731
-    if cond != f"exp_{cal['grilla'][0]:g}":      # enmienda 1: corte por futilidad con 40 vidas
+    if PIEZA == "sil" or cond != f"exp_{cal['grilla'][0]:g}":      # corte por futilidad con 40 vidas
         sem = list(range(*cal["semillas_corte"]))
         correr("pong8", ["default", cond], sem, "calibracion", 50000)
         A, B = (_m("pong8", "calibracion", c, sem) for c in (cond, "default"))
@@ -193,6 +241,11 @@ def compuerta_explorar(cond: str) -> dict:
     A, B = ([N._hecho(f"{N.PREFIJO}_{c}_s{s}") for s in sem] for c in (cond, "vm"))
     juzgar("w4:vida-0.9", g(A, "vida"), g(B, "vida"), 0.0, [r["murio"] for r in A], [r["murio"] for r in B], k=0.9)
     juzgar("w4:anticipacion", g(A, "pred_real_acierto"), g(B, "pred_real_acierto"), 0.03)
+    if "atrapar" in C.criterios()["mundos"]:
+        correr("atrapar", ["default", cond], sem, "calibracion")
+        A, B = (_m("atrapar", "calibracion", c, sem) for c in (cond, "default"))
+        juzgar("atrapar:final", g(A, "final"), g(B, "final"), max(0.5 * float(np.std(g(B, "final"), ddof=1)), 0.05))
+        juzgar("atrapar:pasos_ganados", [-x for x in g(A, "pasos_hasta")], [-x for x in g(B, "pasos_hasta")])
     return out
 
 
@@ -200,29 +253,32 @@ def calibrar_explorar() -> dict:
     cal = C.criterios()["calibracion"]
     sem = list(range(*cal["semillas_montana"]))
     out = {"montana": {}, "compuerta": {}, "elegido": None}
-    conds = ["default"] + [f"exp_{w:g}" for w in cal["grilla"]]
+    conds = ["default"] + [f"{PIEZA}_{w:g}" for w in cal["grilla"]]
     correr("montana", conds, sem, "calibracion")
     for c in conds:
         M = _m("montana", "calibracion", c, sem)
         out["montana"][c] = {"cumplen": sum(bool(m["llega"]) for m in M), "llegan": sum(bool(m["alguna_cima"]) for m in M),
                              "final": float(np.mean([m["final"] for m in M])), "spikes": float(np.mean([m["spikes"] for m in M]))}
-        print(c, out["montana"][c], flush=True)
+        R = [tras_la_primera(json.loads((SALIDA / "montana" / "calibracion" / c / f"s{s}.json").read_text())) for s in sem]
+        out["montana"][c]["tras_la_primera"] = R
+        print(c, {k: v for k, v in out["montana"][c].items() if k != "tras_la_primera"}, flush=True)
+        print("   ", [(x["primera"], x.get("siguientes_100"), x.get("ultimos_100"), x.get("hueco_maximo")) for x in R], flush=True)
     for w in cal["grilla"]:
-        c = f"exp_{w:g}"
+        c = f"{PIEZA}_{w:g}"
         if out["montana"][c]["cumplen"] >= cal["minimo_montana"]:
             out["compuerta"][c] = compuerta_explorar(c)
-            C._guardar(SALIDA / "calibracion_explorar.json", out)
+            C._guardar(SALIDA / f"calibracion_{PIEZA}.json", out)
             if not any(v["falla"] for v in out["compuerta"][c].values()):
                 out["elegido"] = w
                 break
-    C._guardar(SALIDA / "calibracion_explorar.json", out)
+    C._guardar(SALIDA / f"calibracion_{PIEZA}.json", out)
     print("elegido", out["elegido"], flush=True)
     return out
 
 
 def medir() -> None:
     crit = C.criterios()
-    if (crit.get("fijados") or {}).get({"des": "desconocido", "exp": "explorar"}[PIEZA]) is None:
+    if (crit.get("fijados") or {}).get({"des": "desconocido", "exp": "explorar", "sil": "explorar"}[PIEZA]) is None:
         raise SystemExit("sin w fijado: la compuerta no pasó o no se registró")
     for mundo, conds in crit["medicion"]["cola"]:
         if mundo == "w4":

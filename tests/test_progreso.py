@@ -127,3 +127,56 @@ def test_el_sesgo_se_olvida():
 def test_explorar_no_se_combina():
     with pytest.raises(ValueError):
         cerebro(explorar=1.0, desconocido=1.0)
+
+
+def silencio(cambios, k=1.0):
+    """El silencio S al final de una serie de cambios de energía, multiplicados por k."""
+    c = cerebro(explorar=1.0, silencio=True)
+    E = 0.0
+    for d in cambios:
+        c.resultado(0, False, 0.0, E=E)
+        E += k * d
+    c.resultado(0, False, 0.0, E=E)
+    return c.balance ** 2 / c.potencia
+
+
+def test_silencio_uno_si_cada_paso_hace_lo_mismo():
+    assert silencio([-0.0014] * 2000) == pytest.approx(1.0, abs=1e-3)
+
+
+def test_silencio_bajo_si_pasan_cosas_y_no_depende_de_la_escala():
+    x = ([-0.0014] * 29 + [-0.1]) * 60
+    assert silencio(x) < 0.3
+    assert silencio(x, 1000.0) == pytest.approx(silencio(x), rel=1e-6)
+
+
+def test_el_silencio_vuelve_tras_un_premio_aislado():
+    base = [-0.0014] * 2000
+    assert silencio([*base, 0.3]) < 0.02
+    assert silencio([*base, 0.3, *base]) > 0.95
+
+
+def test_sin_silencio_no_se_expresa_el_sesgo():
+    c = cerebro(explorar=1.0, silencio=True)
+    c.percibir(linea(0), None)
+    c.W_x[1] = 5.0
+    c.balance, c.potencia = -1.0, 1e6
+    c.actuar(np.zeros(3), 1.0)
+    assert np.allclose(c.pi, 1 / 3, atol=1e-3)
+    c.potencia = 1.0
+    c.actuar(np.zeros(3), 1.0)
+    assert c.pi[1] > 0.9
+
+
+def test_dormir_no_deja_un_cambio_falso_de_lo_desconocido():
+    c = cerebro(explorar=1.0, silencio=True, sueno={"umbral": 1e9, "repasos_por_unidad": 1.0})
+    paso(c, 0)
+    paso(c, 1)
+    c.pendientes = 5
+    c.percibir(linea(2), None)
+    assert c._v_des is None and c.delta_u == 0.0
+    c.pendientes = 0
+    c.percibir(linea(3), None)
+    assert c.delta_u == 0.0
+    c.percibir(linea(4), None)
+    assert c.delta_u != 0.0
