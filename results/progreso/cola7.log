@@ -22,3 +22,9 @@ montana exp_1000 s294 cpu 47s final -156.560 llega True pasos_hasta 99289.000 ex
 montana default s295 cpu 46s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 804.372
 montana exp_100 s295 cpu 47s final -200.000 llega False pasos_hasta 100000.000 exitos 38 alguna_cima True primer_exito 3946.000 primer_exito_episodio 20.000 episodios 506 spikes 878.828
 montana exp_300 s295 cpu 52s final -120.270 llega True pasos_hasta 82166.000 exitos 429 alguna_cima True primer_exito 3366.000 primer_exito_episodio 17.000 episodios 614 spikes 1020.355
+montana exp_1000 s295 cpu 54s final -115.920 llega True pasos_hasta 78640.000 exitos 453 alguna_cima True primer_exito 3945.000 primer_exito_episodio 20.000 episodios 633 spikes 1021.258
+montana default s296 cpu 43s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 924.113
+montana exp_100 s296 cpu 46s final -139.170 llega True pasos_hasta 62732.000 exitos 450 alguna_cima True primer_exito 4949.000 primer_exito_episodio 25.000 episodios 623 spikes 978.961
+montana exp_300 s296 cpu 49s final -117.820 llega True pasos_hasta 81940.000 exitos 426 alguna_cima True primer_exito 5358.000 primer_exito_episodio 27.000 episodios 607 spikes 941.579
+montana exp_1000 s296 cpu 54s final -155.790 llega True pasos_hasta 98482.000 exitos 341 alguna_cima True primer_exito 7157.000 primer_exito_episodio 36.000 episodios 576 spikes 920.909
+montana default s297 cpu 46s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 871.824
