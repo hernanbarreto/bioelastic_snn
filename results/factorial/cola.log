@@ -139,3 +139,12 @@ montana m0_t01 6016 28s montana_final=-200 montana_rapidez=-1e+05 montana_spikes
 /home/claude/wt/bateria/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
   return 1.0 / (1.0 + np.exp(-x))
 montana m0_t03 6016 25s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.09e+03 primera_llegada=-1e+05
+montana m3_t01 6016 54s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-845 primera_llegada=-1e+05
+montana m3_t03 6016 75s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-877 primera_llegada=-1e+05
+montana m0_t01 6017 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.15e+03 primera_llegada=-1e+05
+/home/claude/wt/bateria/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+montana m0_t03 6017 30s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.05e+03 primera_llegada=-1e+05
+montana m3_t01 6017 62s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.09e+03 primera_llegada=-1e+05
+montana m3_t03 6017 62s montana_final=-187 montana_rapidez=-1e+05 montana_spikes=-1.17e+03 primera_llegada=-7.24e+04 despues_de_llegar=0.21
+montana m0_t01 6018 26s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.05e+03 primera_llegada=-1e+05
