@@ -216,3 +216,10 @@ carro sueno 8215 39s carro_final=423 carro_rapidez=-2.39e+04 carro_spikes=-631
 carro default 8216 29s carro_final=414 carro_rapidez=-1.88e+04 carro_spikes=-631
 carro sueno 8216 36s carro_final=381 carro_rapidez=-1.67e+04 carro_spikes=-696
 carro default 8217 29s carro_final=394 carro_rapidez=-1.32e+04 carro_spikes=-764
+carro sueno 8217 45s carro_final=399 carro_rapidez=-1.61e+04 carro_spikes=-842
+carro default 8218 22s carro_final=420 carro_rapidez=-1.83e+04 carro_spikes=-685
+carro sueno 8218 35s carro_final=404 carro_rapidez=-1.79e+04 carro_spikes=-968
+carro default 8219 25s carro_final=423 carro_rapidez=-1.71e+04 carro_spikes=-1.04e+03
+carro sueno 8219 40s carro_final=407 carro_rapidez=-1.25e+04 carro_spikes=-1.01e+03
+== 2026-12-26T21:31:54Z python3 experiments/exp_version.py correr montana --conds default,sueno --semillas 8200-8209
+montana default 8200 64s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-718 primera_llegada=-1e+05
