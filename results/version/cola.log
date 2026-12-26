@@ -180,3 +180,13 @@ pong sueno 8088 84s pong_sesion=2.26 pong_vida=0.956 pong_mundo=12 pong_rapidez=
 pong default 8089 73s pong_sesion=1 pong_vida=1 pong_mundo=14 pong_rapidez=-2.25e+04 pong_spikes=-935 dormida 0
 pong sueno 8089 103s pong_sesion=2.03 pong_vida=0.917 pong_mundo=13 pong_rapidez=-1.5e+04 pong_spikes=-941 dormida 224
 == fin
+== 2026-12-26T21:09:27Z python3 experiments/exp_version.py correr carro --conds default,sueno --semillas 8200-8219
+carro default 8200 23s carro_final=425 carro_rapidez=-1.17e+04 carro_spikes=-787
+carro sueno 8200 35s carro_final=405 carro_rapidez=-1.34e+04 carro_spikes=-1.06e+03
+carro default 8201 25s carro_final=353 carro_rapidez=-1.43e+04 carro_spikes=-820
+carro sueno 8201 37s carro_final=420 carro_rapidez=-1.13e+04 carro_spikes=-972
+carro default 8202 29s carro_final=393 carro_rapidez=-1.9e+04 carro_spikes=-723
+carro sueno 8202 48s carro_final=388 carro_rapidez=-1.39e+04 carro_spikes=-889
+carro default 8203 26s carro_final=452 carro_rapidez=-1.64e+04 carro_spikes=-567
+carro sueno 8203 38s carro_final=415 carro_rapidez=-2.25e+04 carro_spikes=-622
+carro default 8204 33s carro_final=450 carro_rapidez=-1.14e+04 carro_spikes=-802
