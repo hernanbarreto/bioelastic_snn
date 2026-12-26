@@ -2,7 +2,7 @@
 Calibración, controles, medición y veredicto. Criterios en experiments/bajo_consumo_criterios.json.
 
     python experiments/exp_bajo_consumo.py calibrar | elegir | igualar
-    python experiments/exp_bajo_consumo.py medir COND,COND [juegos|w4]
+    python experiments/exp_bajo_consumo.py medir COND,COND [juegos|w4|pong+carro]
     python experiments/exp_bajo_consumo.py analizar
 
 Condiciones: «default»; «bc<kappa>» (tau 1 000); «fijo<kappa>» (el mismo umbral, sin mirar la energía);
@@ -165,7 +165,7 @@ def medir(conds: str, que: str = "juegos"):
                 vida("medicion", n, "w4", s)
         return
     for s in range(7000, 7020):
-        for m in JUEGOS:
+        for m in (JUEGOS if que == "juegos" else que.split("+")):
             if m == "montana" and s >= 7000 + c["semillas_montana"]:
                 continue
             for n in conds.split(","):
