@@ -4,3 +4,4 @@ pong sueno 8000 61s pong_sesion=1.71 pong_vida=1 pong_mundo=13 pong_rapidez=-1.5
 pong default 8001 44s pong_sesion=2.33 pong_vida=1 pong_mundo=15 pong_rapidez=-1.5e+04 pong_spikes=-776 dormida 0
 pong sueno 8001 74s pong_sesion=3.24 pong_vida=0.973 pong_mundo=14 pong_rapidez=-1e+04 pong_spikes=-895 dormida 138
 pong default 8002 50s pong_sesion=0.508 pong_vida=1 pong_mundo=14 pong_rapidez=-1.75e+04 pong_spikes=-647 dormida 0
+pong sueno 8002 74s pong_sesion=0.824 pong_vida=1 pong_mundo=14 pong_rapidez=-2e+04 pong_spikes=-691 dormida 184

@@ -3,6 +3,11 @@ Criterios en `experiments/version_criterios.json`.
 
     python experiments/exp_version.py pong --conds default,sueno --semillas 8000-8089
     python experiments/exp_version.py decidir            # la decisión preinscrita sobre el sueño de episodios
+    python experiments/exp_version.py correr MUNDO --conds default,junta --semillas A-B
+    python experiments/exp_version.py analizar CANDIDATO
+
+MUNDO: pong, breakout, montana, carro, acrobot, atrapar, w4, smnist_mir, pmnist_agem o pmnist_hlop. En los bancos no hay
+actos: el silencio no actúa ahí, y la versión junta es la del sueño.
 
 Las dos condiciones se corren pareadas por semilla y en la misma máquina, sin usar la caché del examen. Caché por
 vida en `results/version/<mundo>/<cond>/s<semilla>.json`.
@@ -13,6 +18,7 @@ import argparse
 import json
 import pathlib
 import sys
+import time
 
 import numpy as np
 
@@ -23,12 +29,17 @@ sys.path.insert(0, str(RAIZ / "experiments"))
 import exp_bateria as XB  # noqa: E402
 import exp_factorial as XF  # noqa: E402
 import exp_pong as XP  # noqa: E402
+from bioelastic.mundo import acrobot as AC  # noqa: E402
+from bioelastic.mundo import atrapar as AT  # noqa: E402
+from bioelastic.mundo.juegos import AgenteCerebro, media_movil_episodios, paso_hasta, vivir  # noqa: E402
 from bioelastic.mundo.pong import VERSIONES  # noqa: E402
 
 CRITERIOS = RAIZ / "experiments" / "version_criterios.json"
 SALIDA = RAIZ / "results" / "version"
 SUENO = json.loads((RAIZ / "experiments" / "examen_sueno_episodios.json").read_text())["cerebro"]
-PIEZAS = {"default": {}, "sueno": SUENO}
+SILENCIO = {"explorar": 1000.0, "silencio": True}
+# cada pieza sola y la versión con las dos; la versión nueva sale de acá, con las piezas que entren
+PIEZAS = {"default": {}, "sueno": SUENO, "silencio": SILENCIO, "junta": {**SUENO, **SILENCIO}}
 VERSIONES.update({f"version_{k}": v for k, v in PIEZAS.items() if v})
 
 
@@ -53,16 +64,90 @@ def vida_pong(cond: str, s: int, pasos: int | None = None) -> dict:
     return r
 
 
-def correr_pong(conds: list[str], semillas: list[int]) -> None:
+JUEGOS = {k: (v["mod"], v["cfg"], v["mundo"]) for k, v in XB.JUEGOS.items() if k != "montana_moldeada"}
+JUEGOS.update(acrobot=(AC, AC.ConfigAcrobot, AC.MundoAcrobot), atrapar=(AT, AT.ConfigAtrapar, AT.MundoAtrapar))
+BANCOS = ("smnist_mir", "pmnist_agem", "pmnist_hlop")
+MUNDOS = ("pong", *JUEGOS, "w4", *BANCOS)
+
+
+def _mundos_nuevos() -> dict:
+    return json.loads((RAIZ / "experiments" / "silencio_criterios.json").read_text())["mundos"]
+
+
+def vida_juego(juego: str, cond: str, s: int, pasos: int | None = None) -> dict:
+    mod, cfg, mundo = JUEGOS[juego]
+    pasos = pasos or (XB._criterios()[juego] if juego in XB.JUEGOS else _mundos_nuevos()[juego])["pasos_vida"]
+    t0 = time.time()
+    ag = AgenteCerebro(mod.Interfaz, s, "version_" + cond if PIEZAS[cond] else "default")
+    r = vivir(ag, mundo(cfg(), s), pasos)
+    return {"juego": juego, "cond": cond, "semilla": s, "pasos": r["pasos"], "segundos": time.time() - t0,
+            "codigo": XB.codigo(), "ep": XB.compactar(r["episodios"]), "spikes_por_paso": r["spikes_por_paso"],
+            "sinapsis_por_paso": r["sinapsis_por_paso"], "E_final": r["E_final"],
+            "cuenta": {k: float(v) for k, v in ag.red.cuenta.items()}}
+
+
+def vida_w4(cond: str, s: int) -> dict:
+    import examen as EX
+    return {**EX._w4({"nombre": cond, "cerebro": PIEZAS[cond]}, s, EX.criterios()), "codigo": XB.codigo()}
+
+
+def corrida_banco(banco: str, cond: str, s: int) -> dict:
+    import exp_externo as XE
+    eta = json.loads((RAIZ / "experiments" / "examen_criterios.json").read_text())["externo"]["eta_default"][banco]
+    con_sueno = "sueno" in PIEZAS[cond]
+    hp = {"eta": eta, "eps": 0.3}
+    if con_sueno:
+        hp.update(json.loads((RAIZ / "experiments" / "examen_sueno_episodios.json").read_text())["externo"]["hp"])
+    r = XE.correr(banco, "h3c_lo_vm_se" if con_sueno else "h3c_lo_vm", hp, s)
+    return {"cond": cond, "segundos": r["cpu_s"], "codigo": XB.codigo(),
+            **{k: r[k] for k in ("banco", "aprendiz", "hp", "semilla", "A", "F", "A_diag", "en_linea",
+                                 "spikes_por_inferencia")}}
+
+
+def medidas(mundo: str, r: dict) -> dict:
+    """{medida: (valor, binario o None)}, más alto es mejor."""
+    if mundo in BANCOS:
+        return XF.medidas("externo/" + mundo, r)
+    if mundo in ("acrobot", "atrapar"):
+        E, u = XB.episodios_de(r), _mundos_nuevos()[mundo]["umbral_retorno"]
+        t = paso_hasta(E, u, 100, 2, True)
+        return {f"{mundo}_final": (float(media_movil_episodios(E, 100, 2)[-1]), t is not None),
+                f"{mundo}_rapidez": (-float(r["pasos"] if t is None else t), t is not None),
+                f"{mundo}_spikes": (-r["spikes_por_paso"], None)}
+    return XF.medidas(mundo, r)
+
+
+def correr(mundo: str, conds: list[str], semillas: list[int]) -> None:
     for s in semillas:
         for c in conds:
-            f = SALIDA / "pong" / c / f"s{s}.json"
+            f = SALIDA / mundo / c / f"s{s}.json"
             if f.exists():
                 continue
-            r = vida_pong(c, s)
+            r = (vida_pong(c, s) if mundo == "pong" else vida_w4(c, s) if mundo == "w4" else
+                 corrida_banco(mundo, c, s) if mundo in BANCOS else vida_juego(mundo, c, s))
             XF._guardar(f, r)
-            print("pong", c, s, f"{r['segundos']:.0f}s", XF.resumen_vida("pong", r),
-                  f"dormida {r['cuenta']['pasos_dormido']:.0f}", flush=True)
+            print(mundo, c, s, f"{r['segundos']:.0f}s",
+                  " ".join(f"{k}={v[0]:.3g}" for k, v in medidas(mundo, r).items()), flush=True)
+
+
+def analizar(cand: str, confianza: float = 0.95, margen: float = 0.1) -> dict:
+    """Cada medida del candidato contra el default, con los tres resultados de la regla 9."""
+    out = {}
+    for mundo in MUNDOS:
+        M = {c: {int(f.stem[1:]): medidas(mundo, json.loads(f.read_text()))
+                 for f in (SALIDA / mundo / c).glob("s*.json")} for c in (cand, "default")}
+        ss = sorted(set(M[cand]) & set(M["default"]))
+        if len(ss) < 2:
+            continue
+        for k in M["default"][ss[0]]:
+            a, b = (np.array([M[c][s][k][0] for s in ss]) for c in (cand, "default"))
+            out[k] = {"mundo": mundo, "candidato": float(a.mean()),
+                      **juicio(a - b, float(b.mean()), margen, confianza)}
+    (SALIDA / f"resumen_{cand}.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    for k, v in out.items():
+        print(f"{k:24s} n={v['n']:<4d} {v['candidato']:.4g} contra {v['default']:.4g}  {v['diferencia']:+.4g} "
+              f"[{v['ic'][0]:+.4g}, {v['ic'][1]:+.4g}]  {v['juicio']}{', gana' if v['gana'] else ''}")
+    return out
 
 
 def ic(x, confianza: float) -> list:
@@ -106,10 +191,19 @@ def main():
     a = sub.add_parser("pong")
     a.add_argument("--conds", default="default,sueno")
     a.add_argument("--semillas", required=True)
+    b = sub.add_parser("correr")
+    b.add_argument("mundo", choices=MUNDOS)
+    b.add_argument("--conds", required=True)
+    b.add_argument("--semillas", required=True)
+    sub.add_parser("analizar").add_argument("candidato", choices=list(PIEZAS))
     sub.add_parser("decidir")
     args = ap.parse_args()
     if args.cmd == "pong":
-        correr_pong(args.conds.split(","), XB._rango(args.semillas))
+        correr("pong", args.conds.split(","), XB._rango(args.semillas))
+    elif args.cmd == "correr":
+        correr(args.mundo, args.conds.split(","), XB._rango(args.semillas))
+    elif args.cmd == "analizar":
+        analizar(args.candidato)
     else:
         decidir()
 
