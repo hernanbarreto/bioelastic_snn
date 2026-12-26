@@ -52,3 +52,14 @@ w4 m0_t03 400 2s {'w4_vida': 4274.0, 'w4_anticipacion': 0.5268595041322314, 'w4_
 w4 m3_t01 400 10s {'w4_vida': 12265.0, 'w4_anticipacion': 0.8145011907912146, 'w4_balance': -0.00025286885041841446}
 w4 m3_t03 400 25s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9602837417494879, 'w4_balance': -3.863597466669758e-05}
 == fin
+== 2026-12-26T09:48:46Z python3 experiments/exp_factorial.py correr montana --semillas 6000-6039
+montana m0_t01 6000 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.11e+03 primera_llegada=-1e+05
+/home/claude/wt/bateria/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+montana m0_t03 6000 24s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.06e+03 primera_llegada=-1e+05
+montana m3_t01 6000 54s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-995 primera_llegada=-1e+05
+montana m3_t03 6000 48s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.06e+03 primera_llegada=-1e+05
+montana m0_t01 6001 23s montana_final=-181 montana_rapidez=-1e+05 montana_spikes=-1.02e+03 primera_llegada=-4.32e+04 despues_de_llegar=0.04
+montana m0_t03 6001 22s montana_final=-187 montana_rapidez=-1e+05 montana_spikes=-1.09e+03 primera_llegada=-5.94e+04 despues_de_llegar=0.09
+montana m3_t01 6001 51s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-944 primera_llegada=-1e+05
+montana m3_t03 6001 50s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.03e+03 primera_llegada=-1e+05
