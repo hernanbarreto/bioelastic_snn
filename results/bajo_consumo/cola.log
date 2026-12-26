@@ -57,3 +57,10 @@ piloto bc2 pong 102 {'pong_sesion': 0.696, 'pong_vida': 0.46, 'pong_mundo': 15.0
 piloto bc2 breakout 102 {'breakout': 2.69, 'llega': False, 'pasos_hasta': 200000.0, 'deuda': 1.0, 'spikes': 520.786, 'sinapsis': 402.924, 'E_final': -466.381, 'modo_bajo': 0.995, 'cpu_s': 83.005}
 piloto bc2 carro 102 {'carro': 355.9, 'llega': True, 'pasos_hasta': 15314.0, 'deuda': 0.1, 'spikes': 442.22, 'sinapsis': 1006.604, 'E_final': 0.7, 'modo_bajo': 0.275, 'cpu_s': 13.269}
 piloto default pong 103 {'pong_sesion': 1.045, 'pong_vida': 1.0, 'pong_mundo': 15.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 12500.0, 'deuda': 0.5, 'spikes': 726.778, 'sinapsis': 1052.365, 'E_final': 0.133, 'cpu_s': 46.913}
+piloto default breakout 103 {'breakout': 2.57, 'llega': False, 'pasos_hasta': 200000.0, 'deuda': 1.0, 'spikes': 1003.138, 'sinapsis': 524.968, 'E_final': -468.227, 'modo_bajo': 0.0, 'cpu_s': 74.315}
+piloto default carro 103 {'carro': 461.63, 'llega': True, 'pasos_hasta': 26830.0, 'deuda': 0.1, 'spikes': 542.163, 'sinapsis': 927.885, 'E_final': 0.7, 'modo_bajo': 0.0, 'cpu_s': 13.638}
+piloto bc0.5 pong 103 {'pong_sesion': 1.022, 'pong_vida': 1.0, 'pong_mundo': 16.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 15000.0, 'deuda': 0.317, 'spikes': 633.883, 'sinapsis': 934.906, 'E_final': 0.683, 'cpu_s': 42.188}
+piloto bc0.5 breakout 103 {'breakout': 3.06, 'llega': True, 'pasos_hasta': 187806.0, 'deuda': 1.0, 'spikes': 891.461, 'sinapsis': 504.781, 'E_final': -380.38, 'modo_bajo': 0.995, 'cpu_s': 65.726}
+piloto bc0.5 carro 103 {'carro': 437.42, 'llega': True, 'pasos_hasta': 26383.0, 'deuda': 0.1, 'spikes': 518.296, 'sinapsis': 885.666, 'E_final': 0.7, 'modo_bajo': 0.215, 'cpu_s': 11.034}
+piloto bc1 pong 103 {'pong_sesion': 1.143, 'pong_vida': 1.0, 'pong_mundo': 14.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 15000.0, 'deuda': 0.233, 'spikes': 483.961, 'sinapsis': 880.394, 'E_final': 0.278, 'cpu_s': 39.146}
+piloto bc1 breakout 103 {'breakout': 3.13, 'llega': True, 'pasos_hasta': 82014.0, 'deuda': 1.0, 'spikes': 803.553, 'sinapsis': 458.543, 'E_final': -78.029, 'modo_bajo': 0.995, 'cpu_s': 64.83}
