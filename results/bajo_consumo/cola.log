@@ -377,3 +377,11 @@ medicion bc1 carro 7019 {'carro': 408.7, 'llega': True, 'pasos_hasta': 16699.0, 
      fraccion_en_deuda: -1 contra -1, 0 [0, 0] McN 0-0 empata
      spikes: -658.2 contra -917.2, 259 [223, 295] McN 0-0 mejora
 == fin
+== 2026-12-26T05:21:14Z python3 experiments/exp_bajo_consumo.py medir chico25,fijo1 pong+breakout+carro
+medicion chico25 pong 7000 {'pong_sesion': 1.625, 'pong_vida': 0.966, 'pong_mundo': 14.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 17500.0, 'deuda': 0.217, 'spikes': 557.301, 'sinapsis': 619.78, 'E_final': 0.699, 'cpu_s': 41.558}
+medicion fijo1 pong 7000 {'pong_sesion': 1.244, 'pong_vida': 1.0, 'pong_mundo': 14.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 17500.0, 'deuda': 0.15, 'spikes': 374.114, 'sinapsis': 790.847, 'E_final': 0.443, 'cpu_s': 42.085}
+medicion chico25 breakout 7000 {'breakout': 2.86, 'llega': True, 'pasos_hasta': 139706.0, 'deuda': 1.0, 'spikes': 745.512, 'sinapsis': 363.428, 'E_final': -132.76, 'modo_bajo': 0.0, 'cpu_s': 62.526}
+medicion fijo1 breakout 7000 {'breakout': 2.49, 'llega': False, 'pasos_hasta': 200000.0, 'deuda': 1.0, 'spikes': 697.201, 'sinapsis': 421.578, 'E_final': -210.113, 'modo_bajo': 1.0, 'cpu_s': 69.306}
+medicion chico25 carro 7000 {'carro': 397.69, 'llega': True, 'pasos_hasta': 17844.0, 'deuda': 0.2, 'spikes': 574.992, 'sinapsis': 778.741, 'E_final': 0.7, 'modo_bajo': 0.0, 'cpu_s': 15.829}
+medicion fijo1 carro 7000 {'carro': 420.01, 'llega': True, 'pasos_hasta': 19889.0, 'deuda': 0.1, 'spikes': 467.422, 'sinapsis': 917.972, 'E_final': 0.7, 'modo_bajo': 1.0, 'cpu_s': 11.117}
+medicion chico25 pong 7001 {'pong_sesion': 1.114, 'pong_vida': 0.982, 'pong_mundo': 14.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 22500.0, 'deuda': 0.4, 'spikes': 561.68, 'sinapsis': 659.488, 'E_final': 0.699, 'cpu_s': 42.0}
