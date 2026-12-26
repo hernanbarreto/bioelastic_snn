@@ -187,3 +187,11 @@ piloto chico16 pong 101 {'pong_sesion': 1.385, 'pong_vida': 1.0, 'pong_mundo': 1
 piloto chico16 pong 102 {'pong_sesion': 2.067, 'pong_vida': 0.957, 'pong_mundo': 13.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 15000.0, 'deuda': 0.133, 'spikes': 440.572, 'sinapsis': 362.834, 'E_final': 0.693, 'cpu_s': 37.507}
 piloto chico16 breakout 100 {'breakout': 2.79, 'llega': False, 'pasos_hasta': 200000.0, 'deuda': 1.0, 'spikes': 680.202, 'sinapsis': 314.918, 'E_final': -232.81, 'modo_bajo': 0.0, 'cpu_s': 70.666}
 piloto chico16 breakout 101 {'breakout': 7.79, 'llega': True, 'pasos_hasta': 24438.0, 'deuda': 0.3, 'spikes': 372.381, 'sinapsis': 250.48, 'E_final': 0.675, 'modo_bajo': 0.0, 'cpu_s': 45.993}
+piloto chico16 breakout 102 {'breakout': 2.69, 'llega': False, 'pasos_hasta': 200000.0, 'deuda': 1.0, 'spikes': 531.778, 'sinapsis': 313.552, 'E_final': -362.864, 'modo_bajo': 0.0, 'cpu_s': 68.132}
+piloto chico16 carro 100 {'carro': 408.69, 'llega': True, 'pasos_hasta': 17484.0, 'deuda': 0.1, 'spikes': 469.754, 'sinapsis': 446.182, 'E_final': 0.7, 'modo_bajo': 0.0, 'cpu_s': 12.647}
+piloto chico16 carro 101 {'carro': 436.88, 'llega': True, 'pasos_hasta': 14521.0, 'deuda': 0.1, 'spikes': 419.009, 'sinapsis': 461.471, 'E_final': 0.7, 'modo_bajo': 0.0, 'cpu_s': 16.427}
+piloto chico16 carro 102 {'carro': 422.2, 'llega': True, 'pasos_hasta': 24390.0, 'deuda': 0.0, 'spikes': 279.288, 'sinapsis': 375.901, 'E_final': 0.7, 'modo_bajo': 0.0, 'cpu_s': 12.798}
+piloto chico24 pong 100 {'pong_sesion': 1.583, 'pong_vida': 0.991, 'pong_mundo': 12.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 15000.0, 'deuda': 0.3, 'spikes': 559.23, 'sinapsis': 555.834, 'E_final': 0.663, 'cpu_s': 42.169}
+piloto chico24 pong 101 {'pong_sesion': 1.25, 'pong_vida': 1.0, 'pong_mundo': 16.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 15000.0, 'deuda': 0.3, 'spikes': 613.46, 'sinapsis': 631.0, 'E_final': 0.407, 'cpu_s': 39.996}
+piloto chico24 pong 102 {'pong_sesion': 1.385, 'pong_vida': 1.0, 'pong_mundo': 16.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 12500.0, 'deuda': 0.25, 'spikes': 482.009, 'sinapsis': 597.375, 'E_final': -2.973, 'cpu_s': 40.056}
+piloto chico24 breakout 100 {'breakout': 1.42, 'llega': False, 'pasos_hasta': 200000.0, 'deuda': 1.0, 'spikes': 739.868, 'sinapsis': 414.569, 'E_final': -578.79, 'modo_bajo': 0.0, 'cpu_s': 72.445}
