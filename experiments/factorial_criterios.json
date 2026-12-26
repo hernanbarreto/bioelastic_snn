@@ -107,5 +107,11 @@
   },
   "regla": "una explicación queda apoyada si su intervención baja la energía mecánica de m0_t01 con IC 95 % bajo 0 y al menos la mitad de la distancia con m3_t03; queda refutada si el IC excluye esa mitad. Más de una puede quedar apoyada",
   "luego": "montana_moldeada en las cuatro celdas, semillas 410 a 419, para separar explorar de aprender"
+ },
+ "adenda_2": {
+  "fecha": "2026-12-26, con MountainCar medido y las intervenciones de la adenda 1 leídas en 8 de 10 semillas; antes de correr nada de lo que sigue",
+  "que_se_vio": "MountainCar: 14, 3, 0 y 2 de 40 vidas llegan a la cima con m0_t01, m0_t03, m3_t01 y m3_t03: cualquiera de los dos cambios alcanza para perder la exploración. En las intervenciones, sacar las ocultas del crítico sube la energía mecánica en las dos celdas; sacarlas del actor la anula; el costo fijo la sube solo con modos; congelar la corteza no cambia nada",
+  "cruce": "dos cortezas, m0_t01 y m3_t03, ven la misma vida, y el actor, el crítico y el costo leen de una u otra (2 x 2 x 2, semillas 420 a 429). Dice por qué vía pasa la diferencia. Medida: la misma energía mecánica; efecto de cada vía con IC 95 %. La vía que explica es la que tiene un efecto con IC bajo 0; si hay más de una, se informan todas",
+  "generalidad": "base y critico_sin_ocultas en m0_t03 y m3_t01, semillas 410 a 419"
  }
 }

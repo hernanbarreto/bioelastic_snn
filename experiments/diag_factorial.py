@@ -3,6 +3,7 @@ Descriptivo, semillas piloto, no decide el default. Criterios en `experiments/fa
 (diagnostico y adendas).
 
     python experiments/diag_factorial.py correr --semillas 410-419 [--celdas m0_t01,m3_t03] [--variantes base,...]
+    python experiments/diag_factorial.py correr --semillas 420-429 --celdas cruce --variantes cruces
     python experiments/diag_factorial.py resumen
 
 Variantes, cada una saca una pieza de la cadena que va de las ocultas al acto:
@@ -90,10 +91,62 @@ class Variante:
                            "spikes": S.round(1).tolist(), "visitas": self.visitas.astype(int).tolist()})
 
 
+class Cruce:
+    """Dos cortezas, la de m0_t01 y la de m3_t03, que ven la misma vida, y tres vías que eligen de cuál leen: el
+    actor, el crítico y el costo (los spikes y las sinapsis que se cobran). Con las tres vías en la misma corteza es la
+    celda sin cambios, bit a bit (test). `vias` son tres letras 0 o 3: actor, crítico, costo."""
+
+    def __init__(self, vias: str, s: int):
+        self.par = {"0": XB.fabrica("montana", "fac_m0_t01", s), "3": XB.fabrica("montana", "fac_m3_t03", s)}
+        self.a, self.c, self.k = (self.par[v] for v in vias)
+        self.red, self.emo, self.t = self.a.red, self.a.emo, 0
+        self.spikes = self.sinapsis = 0
+        self.fotos = []
+
+    def paso(self, o) -> int:
+        g = self.a.g
+        if self.t == 0:
+            self.E_prev, self.V_prev, self.accion = o.E, None, -1
+        Dp, Dn = self.a.homeo.D(self.E_prev, 0.0, 0.0), self.a.homeo.D(o.E, 0.0, 0.0)
+        r = g.g_recompensa * min(Dp - Dn, Dp)
+        self.E_prev = o.E
+        hambre = float(np.clip(2.0 * (g.E_eq - o.E) / g.E_eq, 0.0, 1.0))
+        self.emo.paso(r, abs(r))
+        s = MC.simbolo(o)
+        x = np.concatenate([MC.codificar(o, self.accion), [hambre, 1.0]])
+        for ag in self.par.values():
+            ag.red.resultado(max(s, 0), s >= 0, hambre, E=o.E)
+            ag.red.percibir(x, None)
+        ra, rc = self.a.red, self.c.red
+        V, n_syn = rc.valor, 0
+        if self.V_prev is not None:
+            delta = float(np.clip(r + g.gamma * V - self.V_prev, -5.0, 5.0))
+            for red, M, eta in ((rc, rc.w_c, g.eta_critico), (ra, ra.W_a, g.eta_actor)):
+                k = self.emo.ganancia() * delta / (1.0 + float(red.phi @ red.phi))
+                s0 = red._syn
+                red._aplicar(M, eta * k * M.eleg)
+                n_syn += red._syn - s0
+                red._syn = s0
+        self.V_prev = V
+        e_c = rc.w_c.eleg.copy()
+        a = ra.actuar(np.zeros(MC.N_ACTOS), self.emo.temperatura())
+        rc.w_c.eleg[:] = e_c * (g.gamma * g.lam)
+        rc.w_c.eleg[0] += rc.phi
+        self.accion = a
+        self.spikes, y = self.k.red.actividad()
+        self.sinapsis = y + n_syn
+        self.t += 1
+        return a
+
+
+CRUCES = tuple(f"cruce_{a}{c}{k}" for a in "03" for c in "03" for k in "03")
+
+
 def vida(celda: str, variante: str, s: int, pasos: int = 100000, juego: str = "montana") -> dict:
     J = XB.JUEGOS[juego]
     t0 = time.time()
-    ag = Variante(XB.fabrica(juego, f"fac_{celda}", s), variante)
+    ag = (Cruce(variante.split("_")[1], s) if variante in CRUCES
+          else Variante(XB.fabrica(juego, f"fac_{celda}", s), variante))
     ob = XF.Observado(ag, True)
     r = XF.vivir(ob, J["mundo"](J["cfg"](), s), pasos)
     return {"juego": juego, "celda": celda, "variante": variante, "semilla": s, "pasos": r["pasos"],
@@ -132,7 +185,7 @@ def _corr(foto: dict, k: str) -> float:
 
 def resumen() -> dict:
     out = {}
-    for dc in sorted(p for p in DIR.iterdir() if p.is_dir()):
+    for dc in sorted(p for p in DIR.iterdir() if p.is_dir() and p.name != "cruce"):
         base = {}
         for v in VARIANTES:
             R = {int(f.stem[1:]): json.loads(f.read_text()) for f in sorted((dc / v).glob("s*.json"))}
@@ -150,6 +203,16 @@ def resumen() -> dict:
                                         for k in range(len(FOTOS))],
                 "corr_valor_energia": [round(float(np.nanmean([_corr(r["fotos"][k], "V") for r in R.values()])), 3)
                                        for k in range(len(FOTOS))]}
+    C = {v: {int(f.stem[1:]): energia_mecanica(json.loads(f.read_text()))
+             for f in sorted((DIR / "cruce" / v).glob("s*.json"))} for v in CRUCES}
+    ss = sorted(set.intersection(*(set(x) for x in C.values())))
+    if len(ss) > 1:
+        # efecto de que cada vía lea de la corteza m3_t03 en lugar de m0_t01, promediado en las otras dos
+        ef = {via: XB.ic_media([np.mean([C[v][s] for v in CRUCES if v[6 + i] == "3"]) -
+                                np.mean([C[v][s] for v in CRUCES if v[6 + i] == "0"]) for s in ss])
+              for i, via in enumerate(("actor", "critico", "costo"))}
+        out["cruce"] = {"n": len(ss), "medias": {v: float(np.mean([C[v][s] for s in ss])) for v in CRUCES},
+                        "efectos": ef}
     (DIR / "resumen.json").write_text(json.dumps(out, indent=1, default=float))
     return out
 
@@ -164,9 +227,13 @@ def main():
     sub.add_parser("resumen")
     args = ap.parse_args()
     if args.cmd == "correr":
-        correr(XB._rango(args.semillas), args.celdas.split(","), args.variantes.split(","))
+        correr(XB._rango(args.semillas), args.celdas.split(","),
+               CRUCES if args.variantes == "cruces" else args.variantes.split(","))
     else:
         for k, v in resumen().items():
+            if k == "cruce":
+                print(json.dumps(v, indent=1))
+                continue
             c = v["contra_base"]
             print(f"{k:28s} n={v['n']} energía mecánica {v['energia_mecanica']['media']:.3f}",
                   f"contra base {c['media']:+.3f} [{c['ic95'][0]:+.3f}, {c['ic95'][1]:+.3f}]" if c else "",

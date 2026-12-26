@@ -28,3 +28,12 @@ def test_las_celdas_son_el_factorial_y_una_es_el_default():
     c = AgenteCerebro(Interfaz, 0, "fac_m3_t03").red
     assert d.red.eta == c.red.eta and d.vm.eps == c.vm.eps and np.array_equal(d.red.W[1], c.red.W[1])
     assert {(v["modos"], v["eta"]) for v in XF.CELDAS.values()} == {(0.0, 0.1), (0.0, 0.3), (0.3, 0.1), (0.3, 0.3)}
+
+
+@pytest.mark.parametrize("vias,celda", [("000", "m0_t01"), ("333", "m3_t03")])
+def test_el_cruce_con_las_tres_vias_en_una_corteza_es_la_celda(vias, celda):
+    import diag_factorial as D
+    a = D.vida("cruce", f"cruce_{vias}", 5, pasos=5000)
+    b = XF.vida_juego("montana", celda, 5, pasos=5000)
+    assert a["E_final"] == b["E_final"] and a["spikes_por_paso"] == b["spikes_por_paso"]
+    assert a["observado"] == b["observado"]
