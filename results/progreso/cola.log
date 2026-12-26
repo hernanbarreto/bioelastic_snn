@@ -18,3 +18,12 @@ montana 209 listo
 carro 200 listo
 carro 201 listo
 carro 202 listo
+carro 203 listo
+carro 204 listo
+carro 205 listo
+== 2026-12-26T03:42:57Z python3 experiments/diag_progreso.py correr pong 200-205
+pong 200 listo
+pong 201 listo
+pong 202 listo
+pong 203 listo
+pong 204 listo
