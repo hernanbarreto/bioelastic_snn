@@ -320,3 +320,7 @@ curiosidad breakout 7003 {'breakout': 2.39}
 curiosidad breakout 7004 {'breakout': 2.14}
 curiosidad montana 7000 {'montana': -123.98}
 curiosidad montana 7001 {'montana': -132.24}
+curiosidad montana 7002 {'montana': -125.21}
+curiosidad montana 7003 {'montana': -119.77}
+curiosidad montana 7004 {'montana': -200.0}
+curiosidad carro 7000 {'carro': 365.37}
