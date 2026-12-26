@@ -12,3 +12,20 @@ pong default2 160 {'sesion_largo': 1.667, 'tasa_final': 1.0, 'spikes': 879.414, 
 pong default2 161 {'sesion_largo': 0.84, 'tasa_final': 1.0, 'spikes': 968.668, 'r_int_medio': 0.0, 'delta_abs_medio': 0.208, 'frac_en_la_cota': 0.01}
 pong default2 162 {'sesion_largo': 0.765, 'tasa_final': 0.911, 'spikes': 990.069, 'r_int_medio': 0.0, 'delta_abs_medio': 0.236, 'frac_en_la_cota': 0.011}
 pong default2 163 {'sesion_largo': 1.021, 'tasa_final': 0.953, 'spikes': 898.402, 'r_int_medio': 0.0, 'delta_abs_medio': 0.207, 'frac_en_la_cota': 0.01}
+pong default2 164 {'sesion_largo': 2.625, 'tasa_final': 1.0, 'spikes': 894.649, 'r_int_medio': 0.0, 'delta_abs_medio': 0.14, 'frac_en_la_cota': 0.005}
+pong default2 165 {'sesion_largo': 2.179, 'tasa_final': 1.0, 'spikes': 915.137, 'r_int_medio': 0.0, 'delta_abs_medio': 0.174, 'frac_en_la_cota': 0.007}
+pong default2 166 {'sesion_largo': 1.432, 'tasa_final': 0.981, 'spikes': 872.114, 'r_int_medio': 0.0, 'delta_abs_medio': 0.196, 'frac_en_la_cota': 0.009}
+pong default2 167 {'sesion_largo': 0.82, 'tasa_final': 0.982, 'spikes': 936.841, 'r_int_medio': 0.0, 'delta_abs_medio': 0.216, 'frac_en_la_cota': 0.01}
+pong default2 168 {'sesion_largo': 1.293, 'tasa_final': 0.991, 'spikes': 721.375, 'r_int_medio': 0.0, 'delta_abs_medio': 0.181, 'frac_en_la_cota': 0.007}
+pong default2 169 {'sesion_largo': 1.022, 'tasa_final': 0.982, 'spikes': 783.252, 'r_int_medio': 0.0, 'delta_abs_medio': 0.247, 'frac_en_la_cota': 0.01}
+w4 default 100 {'vida': 30000.0, 'anticipacion': 0.952, 'balance': -0.0, 'ingreso_paso': 0.002, 'gasto_paso': 0.002, 'penalidad_paso': 0.0, 'r_int_medio': 0.0, 'delta_abs_medio': 0.065, 'frac_en_la_cota': 0.0}
+w4 default 101 {'vida': 30000.0, 'anticipacion': 0.956, 'balance': -0.0, 'ingreso_paso': 0.002, 'gasto_paso': 0.002, 'penalidad_paso': 0.0, 'r_int_medio': 0.0, 'delta_abs_medio': 0.074, 'frac_en_la_cota': 0.0}
+w4 default 102 {'vida': 30000.0, 'anticipacion': 0.953, 'balance': -0.0, 'ingreso_paso': 0.002, 'gasto_paso': 0.002, 'penalidad_paso': 0.0, 'r_int_medio': 0.0, 'delta_abs_medio': 0.061, 'frac_en_la_cota': 0.0}
+w4 default 103 {'vida': 30000.0, 'anticipacion': 0.96, 'balance': -0.0, 'ingreso_paso': 0.002, 'gasto_paso': 0.002, 'penalidad_paso': 0.0, 'r_int_medio': 0.0, 'delta_abs_medio': 0.068, 'frac_en_la_cota': 0.0}
+w4 default 104 {'vida': 30000.0, 'anticipacion': 0.952, 'balance': -0.0, 'ingreso_paso': 0.002, 'gasto_paso': 0.002, 'penalidad_paso': 0.0, 'r_int_medio': 0.0, 'delta_abs_medio': 0.076, 'frac_en_la_cota': 0.0}
+w4 default 105 {'vida': 30000.0, 'anticipacion': 0.963, 'balance': -0.0, 'ingreso_paso': 0.002, 'gasto_paso': 0.002, 'penalidad_paso': 0.0, 'r_int_medio': 0.0, 'delta_abs_medio': 0.067, 'frac_en_la_cota': 0.0}
+w4 default 106 {'vida': 30000.0, 'anticipacion': 0.94, 'balance': -0.0, 'ingreso_paso': 0.002, 'gasto_paso': 0.002, 'penalidad_paso': 0.0, 'r_int_medio': 0.0, 'delta_abs_medio': 0.07, 'frac_en_la_cota': 0.0}
+w4 default 107 {'vida': 30000.0, 'anticipacion': 0.958, 'balance': 0.0, 'ingreso_paso': 0.002, 'gasto_paso': 0.002, 'penalidad_paso': 0.0, 'r_int_medio': 0.0, 'delta_abs_medio': 0.078, 'frac_en_la_cota': 0.0}
+w4 default 108 {'vida': 30000.0, 'anticipacion': 0.954, 'balance': -0.0, 'ingreso_paso': 0.002, 'gasto_paso': 0.002, 'penalidad_paso': 0.0, 'r_int_medio': 0.0, 'delta_abs_medio': 0.067, 'frac_en_la_cota': 0.0}
+w4 default 109 {'vida': 30000.0, 'anticipacion': 0.962, 'balance': -0.0, 'ingreso_paso': 0.002, 'gasto_paso': 0.002, 'penalidad_paso': 0.0, 'r_int_medio': 0.0, 'delta_abs_medio': 0.064, 'frac_en_la_cota': 0.0}
+w4 default 110 {'vida': 30000.0, 'anticipacion': 0.961, 'balance': 0.0, 'ingreso_paso': 0.002, 'gasto_paso': 0.002, 'penalidad_paso': 0.0, 'r_int_medio': 0.0, 'delta_abs_medio': 0.077, 'frac_en_la_cota': 0.0}
