@@ -1,0 +1,238 @@
+{
+ "fecha": "2026-12-26",
+ "estado": "preinscripto antes de leer el silencio en ningún mundo y antes de correr Acrobot y atrapar con la red o con el control",
+ "experimento": "El silencio de la vida: explorar en la elección, solo cuando nada de lo que pasa enseña",
+ "mecanismo": "CerebroTasas(explorar=w, silencio=True). La pieza de 6.33 con el sesgo multiplicado por S = b^2 / q; b, la media móvil del balance de energía por paso que ya usa g3 (100 pasos), y q la de su cuadrado, con el mismo tiempo. Necesidad: N_exp S. W_x aprende siempre; el silencio solo decide cuándo se expresa",
+ "por_que_esta_senal": {
+  "sin_escala": "S no tiene unidades: si todos los premios y costos se multiplican por un número, no cambia. El |delta| de TD sí depende de la escala, y separar mundos por su tamaño sería un umbral elegido mirando esos mundos",
+  "sin_umbral": "S es una fracción, la parte de lo que le pasa que explica un gasto constante, y entra como factor. No se elige un corte",
+  "sin_constante_nueva": "la ventana es la del balance de g3",
+  "memoria": "tras un premio aislado S cae y vuelve a 1 en unos cientos de pasos si no se repite (cuenta con los costos de MountainCar: 100 ln(0.3^2 / (100 x 0.0014^2)) = 610 pasos). Lo aprendido para explorar no se borra con el silencio: W_x se olvida en 4 000 pasos",
+  "limite_conocido": "S mide que lo que pasa no varía, no que no dependa de los actos. Un mundo con azar que no se puede controlar no está en silencio, y ahí la red no exploraría"
+ },
+ "diagnostico_previo_regla": "experiments/diag_silencio.py: 10 vidas del default en los cinco mundos conocidos (semillas 440 a 449). Necesidad media N_exp S desde el paso 2 000. Si en MountainCar es menor que 0.5, o si en algún otro mundo pasa la mitad de la de MountainCar, la señal no discrimina: no se calibra",
+ "hipotesis": "Explorar solo en silencio resuelve el premio escaso sin atrasar los mundos donde la vida ya enseña, y vale en un mundo escaso que no se usó para diseñarlo",
+ "predicciones_que_la_refutan": [
+  "tras la primera cima el sesgo se apaga y las vidas llegan y no se quedan",
+  "Pong, CartPole, W4 o atrapar se atrasan",
+  "en Acrobot no llega más que el default",
+  "delta_u repartido al azar rinde igual"
+ ],
+ "llegar_y_quedarse": "en cada vida de MountainCar y Acrobot: episodio de la primera cima, fracción de llegadas en los 100 episodios siguientes y en los últimos 100, y el hueco más largo sin llegar después de la primera. Contra la misma pieza sin silencio (exp_<w>)",
+ "mundos_nuevos": {
+  "acrobot": "premio escaso, no usado para diseñar. Validez: el control programado (torque en el sentido de la velocidad de la articulación, el bombeo) llega en el 90 % de los episodios o más, y el default cumple el criterio en menos de la mitad de las vidas; si no, no mide la exploración y se declara. Umbral -200: el punto de equilibrio de la energía con unos 0.0014 por paso es 214 pasos",
+  "atrapar": "premio denso, no usado para diseñar. Validez: el control programado atrapa el 100 % y el default cumple el criterio (0.8 de retorno, 90 % atrapadas) en la mitad de las vidas o más",
+  "acrobot_en_cualquier_caso": "si ningún w pasa la compuerta, Acrobot se corre igual, descriptivo, con el menor w que cumpla en MountainCar, semillas 300 a 319: default, la pieza, la pieza sin silencio y la repartida al azar"
+ },
+ "calibracion": {
+  "semillas_montana": [
+   450,
+   460
+  ],
+  "grilla": [
+   100,
+   300,
+   1000
+  ],
+  "minimo_montana": 5,
+  "semillas_pong": [
+   300,
+   450
+  ],
+  "semillas_resto": [
+   300,
+   340
+  ],
+  "trabada": 0.8,
+  "margen_tasa": 0.05,
+  "margen_sesion": 0.2,
+  "regla": "la de explorar en la elección (6.33), sin cambios: MountainCar primero, 5 vidas de 10 en el criterio; de menor a mayor, cada w va a la compuerta y el primero que la pasa queda fijado; sin extender la grilla",
+  "compuerta": {
+   "pong": "150 vidas. Falla si: el IC 95 % de la tasa final o de la sesión queda todo bajo 0, o su extremo inferior no supera -0.05 de tasa o -0.20 golpes por peloteo; o hay más vidas trabadas por McNemar unilateral, p < 0.05; o el IC de los pasos hasta el criterio queda todo del lado malo, porque la regla de prioridad de la medición contaría ese atraso como una pérdida",
+   "carro": "40 vidas. Falla si el IC del final o de los pasos hasta 110 queda todo del lado malo, o si el extremo inferior del final no supera medio desvío del default",
+   "w4": "40 vidas, los criterios de la regla 8: vida - 0.9 default con IC sobre 0 y sin McNemar en contra; anticipación con IC sobre -0.03",
+   "atrapar": "40 vidas. Falla si el IC del final o de los pasos hasta el criterio queda todo del lado malo, o si no se descarta una pérdida del mayor entre medio desvío del default y 0.05 de retorno",
+   "orden": "Pong, CartPole, W4, atrapar; se corta en la primera etapa de Pong que falla"
+  },
+  "alcance": "las vidas del default en Pong (300 a 449) son las de 6.33, misma máquina; son semillas piloto",
+  "si_nadie_pasa": "no se mide; causa aislada y otra forma",
+  "semillas_corte": [
+   300,
+   340
+  ],
+  "corte": "para todos los w: 40 vidas de Pong primero; si el IC de la sesión y el de los pasos hasta el criterio quedan enteros del lado malo, falla. Solo adelanta un rechazo"
+ },
+ "fijados": {
+  "explorar": null
+ },
+ "pong": {
+  "criterio_tasa": 0.9,
+  "azar_tasa_resto_p95": 0.5333
+ },
+ "mundos": {
+  "montana": {
+   "juego": "el de bateria_criterios.json: MountainCar-v0, premio escaso (+0.3 de energía en la cima, cada paso cuesta), episodios de 200 pasos en una vida",
+   "semillas_medicion": [
+    4200,
+    4220
+   ],
+   "pasos_vida": 100000,
+   "condiciones": [
+    "default",
+    "sil",
+    "sil_azar",
+    "grande"
+   ],
+   "umbral_retorno": -160.0,
+   "pasos_video": 450
+  },
+  "pong8": {
+   "juego": "el de 6.19: la entrada de DishBrain (8 sitios), sesión de 10 000 pasos, dificultad fija hasta el paso 50 000 y desde ahí el mundo que evoluciona con la regla del entrenador",
+   "semillas_medicion": [
+    4200,
+    4230
+   ],
+   "pasos_vida": 150000,
+   "pasos_fija": 50000,
+   "pasos_sesion": 10000,
+   "nivel_binario": 10,
+   "sonda_pasos": 5000,
+   "condiciones": [
+    "default",
+    "sil",
+    "sil_azar",
+    "grande"
+   ],
+   "pasos_video": 450
+  },
+  "breakout": {
+   "juego": "el de bateria_criterios.json: MinAtar Breakout, acciones pegajosas 0.1, 3 acciones",
+   "semillas_medicion": [
+    4200,
+    4220
+   ],
+   "pasos_vida": 200000,
+   "condiciones": [
+    "default",
+    "sil",
+    "sil_azar",
+    "grande"
+   ],
+   "umbral_retorno": 3.0,
+   "sonda_pasos": 10000,
+   "pasos_video": 300
+  },
+  "carro": {
+   "juego": "el de bateria_criterios.json: CartPole",
+   "semillas_medicion": [
+    4200,
+    4220
+   ],
+   "pasos_vida": 50000,
+   "condiciones": [
+    "default",
+    "sil",
+    "sil_azar",
+    "grande"
+   ],
+   "umbral_retorno": 110.0,
+   "pasos_video": 450
+  },
+  "acrobot": {
+   "juego": "Acrobot-v1 de Gymnasium, premio escaso (+0.3 de energía al llegar, la economía de MountainCar); bioelastic/mundo/acrobot.py",
+   "semillas_medicion": [
+    4200,
+    4220
+   ],
+   "pasos_vida": 200000,
+   "umbral_retorno": -200.0,
+   "condiciones": [
+    "default",
+    "sil",
+    "sil_azar",
+    "grande"
+   ]
+  },
+  "atrapar": {
+   "juego": "Atrapar (Catch), premio denso, la economía de Breakout; bioelastic/mundo/atrapar.py",
+   "semillas_medicion": [
+    4200,
+    4220
+   ],
+   "pasos_vida": 50000,
+   "umbral_retorno": 0.8,
+   "condiciones": [
+    "default",
+    "sil"
+   ]
+  }
+ },
+ "medicion": {
+  "maquina": "todas las condiciones, el default incluido, en esta máquina; una vida del default repetida bit a bit antes de cada reanudación. Si el procesador cambia, las semillas con condiciones de dos máquinas se corren enteras otra vez",
+  "semillas_w4": [
+   5000,
+   5136
+  ],
+  "cola": [
+   [
+    "montana",
+    [
+     "default",
+     "sil",
+     "sil_azar",
+     "grande",
+     "cu",
+     "cu_tarde"
+    ]
+   ],
+   [
+    "acrobot",
+    [
+     "default",
+     "sil",
+     "sil_azar",
+     "grande"
+    ]
+   ],
+   [
+    "atrapar",
+    [
+     "default",
+     "sil"
+    ]
+   ],
+   [
+    "carro",
+    [
+     "default",
+     "sil"
+    ]
+   ],
+   [
+    "pong8",
+    [
+     "default",
+     "sil"
+    ]
+   ],
+   [
+    "breakout",
+    [
+     "default",
+     "sil"
+    ]
+   ],
+   [
+    "w4",
+    [
+     "vm",
+     "sil"
+    ]
+   ]
+  ],
+  "controles_en_otros_mundos": "sil_azar y grande se corren además en cada mundo que la pieza gane, con las mismas semillas, antes del veredicto",
+  "pruebas": "las de 6.28 (exp_curiosidad.pruebas): regla de prioridad por mundo, IC 95 % pareado y McNemar. W4 por la regla 8",
+  "decision": "entra al default si mejora dos mundos o más, no empeora ninguno, cumple la regla 8 en W4, y no pierde contra grande ni contra sil_azar en ningún mundo donde se corran y les gana en al menos uno. Deuda de energía e inducida, como en 6.28 (enmienda 4). Los bancos externos no tienen actor ni paso siguiente: no aplica. MountainCar y Acrobot cuentan como dos mundos, porque la dinámica y la entrada son distintas; si son los únicos dos que mejoran, el veredicto lo dice"
+ },
+ "semillas_nota": "diagnóstico 440 a 449; calibración 450 a 459 y 300 a 449; medición 4200 a 4229 y W4 5000 a 5135"
+}

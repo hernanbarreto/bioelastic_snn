@@ -1,88 +1,54 @@
-"""Diagnóstico de F13 (silencio de la causa vieja, BioElasticNet._silent): por qué baja el
-cambio de etiqueta (10 <-> 12) en validación, sobre todo con la semilla 11 (final 0.58 contra
-0.88 sin el silencio; results/consolidacion_f13_validacion5.json).
+"""El silencio S y la necesidad N_exp S en vidas del default (README, El silencio de la vida). Regla fijada antes de leerlo en
+`silencio_criterios.json`. La definición es la del cerebro; acá se calcula aparte, sin cambiar la vida.
 
-Corre el escenario de cambio con la red por defecto (c2) dos veces, con el silencio y sin él
-(«fijo»: `_silent` siempre devuelve True, la red de agent/estabilidad5), y registra cada
-veredicto que pasa el umbral: paso, par (a -> b), si el silencio lo frena y por qué (rama del
-nombre o de la causa, f, m, entradas con el nombre a), y cada reconsolidación (cuántos recuerdos).
-
-  OMP_NUM_THREADS=1 nice -n 10 python3 experiments/diag_silencio.py --seed 11
-
-Necesita el código del silencio (commit 12af4f7 de agent/estabilidad5-veredicto; se borró
-después porque no pasó la regla). Resultados en results/diag_silencio/.
+    PIEZA=sil python experiments/diag_silencio.py
 """
 from __future__ import annotations
 
-import argparse
-import json
-
 import numpy as np
 
-from common import RESULTS
-from exp_consolidation import C2, DRIFT, drift_row, load_data, run_scenario, split_data
-from bioelastic.network import BioElasticNet
+import exp_progreso as P
+from bioelastic.mundo.cerebro import CerebroTasas
 
-OUT = RESULTS / "diag_silencio"
+C, PASOS = P.C, {"montana": 30000, "carro": 50000, "pong8": 50000, "breakout": 50000, "w4": 30000}
+V = (0, 500, 2000, 10000, 60000)
 
 
-def run(seed: int, variant: str, data) -> dict:
-    log = []
-    silent0, relabel0 = BioElasticNet._silent, BioElasticNet._relabel
+def leer(mundo: str, s: int) -> list:
+    x = []
+    res0 = CerebroTasas._resultado
 
-    def silent(self, a, Ai):
-        n_a = float(self._cf_n[a])
-        y = self.ep["y"][:self.layer.n]
-        f = len(Ai) / max(float(np.sum(y == a)), 1.0)
-        m = n_a - float(self.ep["cf"][Ai].max()) if len(Ai) else 0.0
-        gap = float(self.layer.t - self._cf_last[a]); K = float(np.log(max(n_a, 1.0) / self.REASSIGN_ALPHA))
-        r = silent0(self, a, Ai)
-        log.append(dict(ev="test", t=int(self.layer.t), a=int(a), n_a=n_a, Ai=int(len(Ai)),
-                        a_all=int(np.sum(y == a)), f=f, m=m, gap=gap, K_gap=K * float(self._cf_g[a]),
-                        silent=bool(r)))
-        return True if variant == "fijo" else r
+    def resultado(self, simbolo, valido, necesidad, E=None):
+        d = None if self._E_prev is None or E is None else E - self._E_prev
+        res0(self, simbolo, valido, necesidad, E)
+        if d is not None:
+            self.potencia += self.a_bal * (d * d - self.potencia)
+            S = self.balance ** 2 / self.potencia if self.potencia > 0 else 0.0
+            x.append((S, S * float(np.clip(-self.tau * self.balance / self.g.E_eq, 0.0, 1.0))))
 
-    def relabel(self, cols, a, b):
-        log.append(dict(ev="relabel", t=int(self.layer.t), a=int(a), b=int(b), n=int(len(cols))))
-        return relabel0(self, cols, a, b)
-    BioElasticNet._silent, BioElasticNet._relabel = silent, relabel
+    CerebroTasas._resultado = resultado
     try:
-        r = run_scenario("drift", C2, seed, data, phases=DRIFT)
-    finally:
-        BioElasticNet._silent, BioElasticNet._relabel = silent0, relabel0
-    row = drift_row(C2, seed, r)
-    return dict(row=row, log=log)
-
-
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--seed", type=int, default=11)
-    a = ap.parse_args()
-    D = split_data(load_data())["val"]
-    OUT.mkdir(parents=True, exist_ok=True)
-    res = {}
-    for variant in ("fijo", "silencio"):
-        out = OUT / f"cambio_s{a.seed}_{variant}.json"
-        if out.exists():
-            res[variant] = json.loads(out.read_text())
+        if mundo == "pong8":
+            cfg = C.cfg_pong("pong8", 10**9)
+            C.PG.jugar(C.PG.AgentePong(cfg, s, "default"), cfg, s, PASOS[mundo], serie=2500)
+        elif mundo == "w4":
+            N = C._necesidad()
+            N.vida("vm", s, N.diseno())
         else:
-            res[variant] = run(a.seed, variant, D)
-            out.write_text(json.dumps(res[variant], indent=1, default=float))
-        rw = res[variant]["row"]
-        print(f"== {variant} s{a.seed}: a los 200 {rw['full_swapped_mid']:.3f}, final {rw['full_swapped_end']:.3f}, "
-              f"vecinas {rw['full_kept_end']:.3f}", flush=True)
-        tests = [e for e in res[variant]["log"] if e["ev"] == "test"]
-        rel = [e for e in res[variant]["log"] if e["ev"] == "relabel"]
-        print(f"   pruebas del silencio: {len(tests)}, frenadas {sum(not e['silent'] for e in tests)}; "
-              f"reconsolidaciones: {len(rel)}", flush=True)
-        for e in res[variant]["log"][:60]:
-            if e["ev"] == "relabel":
-                print(f"   t={e['t']} reconsolida {e['a']}->{e['b']}: {e['n']}", flush=True)
-            else:
-                print(f"   t={e['t']} prueba a={e['a']} silencio={e['silent']} f={e['f']:.2f} m={e['m']:.0f} "
-                      f"n_a={e['n_a']:.0f} viejos={e['Ai']}/{e['a_all']} hueco={e['gap']:.0f} (K*g={e['K_gap']:.0f})",
-                      flush=True)
+            C.vida_juego(mundo, "default", s, PASOS[mundo])
+    finally:
+        CerebroTasas._resultado = res0
+    x = np.array(x)
+    return [[float(v) for v in x[a:b].mean(0)] if len(x) > a else None for a, b in zip(V, V[1:])] + [[float(v) for v in x[2000:].mean(0)]]
 
 
 if __name__ == "__main__":
-    main()
+    f = P.SALIDA / "diagnostico_silencio_S.json"
+    out = {}
+    for m in PASOS:
+        out[m] = [leer(m, s) for s in range(440, 450)]
+        for i, n in enumerate([f"{a}-{b}" for a, b in zip(V, V[1:])] + ["desde 2000"]):
+            z = np.array([v[i] for v in out[m] if v[i] is not None])
+            print(f"{m:9s}{n:12s} S {z[:, 0].mean():.3f} [{z[:, 0].min():.3f}, {z[:, 0].max():.3f}]   N S {z[:, 1].mean():.3f}"
+                  f" [{z[:, 1].min():.3f}, {z[:, 1].max():.3f}]", flush=True)
+        C._guardar(f, out)
