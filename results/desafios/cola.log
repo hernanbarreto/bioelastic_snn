@@ -109,3 +109,6 @@ secuencia default 11008 [('carro', 20857, True, 0.523), ('bajo', 41809, True, 0.
 secuencia default 11009 [('carro', 21035, True, 0.548), ('bajo', 30415, True, 0.875), ('alto', 24634, True, 0.817), ('carro', 12837, True, 0.743), ('bajo', 19884, True, 0.995), ('alto', 3000, False, 0.732)] 95.4 s
 secuencia default 11010 [('carro', 17115, True, 0.617), ('bajo', 37450, True, 0.803), ('alto', 22640, True, 0.898), ('carro', 17737, True, 0.566), ('bajo', 16467, True, 0.973), ('carro', 3000, False, 0.625)] 100.1 s
 secuencia default 11011 [('carro', 21410, True, 0.577), ('bajo', 27979, True, 0.867), ('alto', 45879, True, 0.83), ('carro', 29846, True, 0.361), ('bajo', 15606, True, 0.994), ('alto', 3000, False, 0.671)] 108.9 s
+secuencia default 11012 [('carro', 14925, True, 0.5), ('bajo', 32644, True, 0.874), ('alto', 25408, True, 0.834), ('carro', 12350, True, 0.821), ('bajo', 15347, True, 1.0), ('carro', 3000, False, 0.5)] 97.5 s
+secuencia default 11013 [('carro', 18828, True, 0.433), ('bajo', 26770, True, 0.872), ('alto', 29558, True, 0.787), ('carro', 19362, True, 0.575), ('bajo', 15306, True, 1.0), ('alto', 3000, False, 0.69)] 101.0 s
+secuencia default 11014 [('carro', 20413, True, 0.576), ('bajo', 47240, True, 0.873), ('alto', 39071, True, 0.827), ('carro', 28262, True, 0.446), ('bajo', 16109, True, 0.994), ('carro', 3000, False, 0.8)] 132.0 s
