@@ -219,3 +219,10 @@ medicion bc1 breakout 7000 {'breakout': 8.78, 'llega': True, 'pasos_hasta': 3408
 medicion default carro 7000 {'carro': 411.85, 'llega': True, 'pasos_hasta': 21531.0, 'deuda': 0.2, 'spikes': 670.939, 'sinapsis': 1033.213, 'E_final': 0.7, 'modo_bajo': 0.0, 'cpu_s': 13.124}
 medicion bc1 carro 7000 {'carro': 375.74, 'llega': True, 'pasos_hasta': 21388.0, 'deuda': 0.1, 'spikes': 570.155, 'sinapsis': 1043.581, 'E_final': 0.7, 'modo_bajo': 0.296, 'cpu_s': 13.934}
 medicion default montana 7000 {'montana': -200.0, 'llega': False, 'pasos_hasta': 100000.0, 'deuda': 1.0, 'spikes': 990.748, 'sinapsis': 1444.324, 'E_final': -144.352, 'modo_bajo': 0.0, 'cpu_s': 51.539}
+medicion bc1 montana 7000 {'montana': -200.0, 'llega': False, 'pasos_hasta': 100000.0, 'deuda': 1.0, 'spikes': 750.852, 'sinapsis': 1173.657, 'E_final': -119.28, 'modo_bajo': 0.99, 'cpu_s': 52.697}
+medicion default pong 7001 {'pong_sesion': 1.022, 'pong_vida': 1.0, 'pong_mundo': 13.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 25000.0, 'deuda': 0.617, 'spikes': 768.713, 'sinapsis': 1014.55, 'E_final': 0.277, 'cpu_s': 52.775}
+medicion bc1 pong 7001 {'pong_sesion': 1.282, 'pong_vida': 1.0, 'pong_mundo': 14.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 20000.0, 'deuda': 0.283, 'spikes': 456.428, 'sinapsis': 852.399, 'E_final': 0.695, 'cpu_s': 41.324}
+medicion default breakout 7001 {'breakout': 13.81, 'llega': True, 'pasos_hasta': 30436.0, 'deuda': 0.65, 'spikes': 996.264, 'sinapsis': 499.685, 'E_final': 0.697, 'modo_bajo': 0.0, 'cpu_s': 67.533}
+medicion bc1 breakout 7001 {'breakout': 9.96, 'llega': True, 'pasos_hasta': 21010.0, 'deuda': 0.375, 'spikes': 752.246, 'sinapsis': 417.822, 'E_final': 0.695, 'modo_bajo': 0.579, 'cpu_s': 58.848}
+medicion default carro 7001 {'carro': 383.61, 'llega': True, 'pasos_hasta': 17265.0, 'deuda': 0.4, 'spikes': 834.42, 'sinapsis': 1303.534, 'E_final': 0.7, 'modo_bajo': 0.0, 'cpu_s': 16.365}
+medicion bc1 carro 7001 {'carro': 421.88, 'llega': True, 'pasos_hasta': 19232.0, 'deuda': 0.1, 'spikes': 595.071, 'sinapsis': 996.357, 'E_final': 0.7, 'modo_bajo': 0.278, 'cpu_s': 12.445}
