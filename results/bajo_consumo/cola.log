@@ -494,3 +494,108 @@ medicion chico25 carro 7018 {'carro': 392.51, 'llega': True, 'pasos_hasta': 2048
 medicion fijo1 carro 7018 {'carro': 429.85, 'llega': True, 'pasos_hasta': 22869.0, 'deuda': 0.1, 'spikes': 600.898, 'sinapsis': 972.948, 'E_final': 0.7, 'modo_bajo': 1.0, 'cpu_s': 12.185}
 medicion chico25 pong 7019 {'pong_sesion': 0.827, 'pong_vida': 1.0, 'pong_mundo': 13.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 15000.0, 'deuda': 0.35, 'spikes': 579.082, 'sinapsis': 633.97, 'E_final': 0.698, 'cpu_s': 40.307}
 medicion fijo1 pong 7019 {'pong_sesion': 1.0, 'pong_vida': 0.99, 'pong_mundo': 10.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 27500.0, 'deuda': 0.4, 'spikes': 364.367, 'sinapsis': 732.735, 'E_final': 0.689, 'cpu_s': 38.574}
+medicion chico25 breakout 7019 {'breakout': 2.76, 'llega': False, 'pasos_hasta': 200000.0, 'deuda': 1.0, 'spikes': 790.704, 'sinapsis': 377.547, 'E_final': -179.111, 'modo_bajo': 0.0, 'cpu_s': 65.416}
+medicion fijo1 breakout 7019 {'breakout': 3.0, 'llega': True, 'pasos_hasta': 106700.0, 'deuda': 1.0, 'spikes': 832.606, 'sinapsis': 522.737, 'E_final': -138.853, 'modo_bajo': 1.0, 'cpu_s': 61.862}
+medicion chico25 carro 7019 {'carro': 411.62, 'llega': True, 'pasos_hasta': 13000.0, 'deuda': 0.3, 'spikes': 702.55, 'sinapsis': 874.97, 'E_final': 0.647, 'modo_bajo': 0.0, 'cpu_s': 12.446}
+medicion fijo1 carro 7019 {'carro': 413.62, 'llega': True, 'pasos_hasta': 16221.0, 'deuda': 0.1, 'spikes': 433.973, 'sinapsis': 991.6, 'E_final': 0.7, 'modo_bajo': 1.0, 'cpu_s': 12.002}
+== 2026-12-26T06:43:56Z python3 experiments/exp_bajo_consumo.py analizar
+== bc1 - chico25
+  pong n=20 nivel 3: no concluyente, no inferior False
+     pong_sesion: 1.139 contra 1.251, -0.112 [-0.342, 0.118] McN 0-0 empata
+     pong_vida: 0.9525 contra 0.9802, -0.0277 [-0.0832, 0.0277] McN 0-1 empata
+     pong_mundo: 13.85 contra 13.45, 0.4 [-0.667, 1.47] McN 0-1 empata
+     pasos_hasta: -2.712e+04 contra -1.938e+04, -7.75e+03 [-2.2e+04, 6.54e+03] McN 0-0 empata
+     fraccion_en_deuda: -0.3325 contra -0.3592, 0.0267 [-0.0729, 0.126] McN 0-0 empata
+     spikes: -512.2 contra -604.2, 92 [46, 138] McN 0-0 mejora
+  breakout n=20 nivel 3: empata, no inferior True
+     breakout: 5.29 contra 3.967, 1.32 [-1.02, 3.66] McN 5-5 empata
+     pasos_hasta: -1.158e+05 contra -1.375e+05, 2.17e+04 [-2.65e+04, 6.99e+04] McN 0-0 empata
+     fraccion_en_deuda: -0.7913 contra -0.9175, 0.126 [-0.0405, 0.293] McN 0-0 empata
+     spikes: -755.7 contra -761.3, 5.62 [-60, 71.2] McN 0-0 empata
+  carro n=20 nivel 3: empata, no inferior True
+     carro: 421.8 contra 413.2, 8.58 [-7.25, 24.4] McN 0-0 empata
+     pasos_hasta: -1.856e+04 contra -1.746e+04, -1.09e+03 [-3.47e+03, 1.29e+03] McN 0-0 empata
+     fraccion_en_deuda: -0.19 contra -0.205, 0.015 [-0.0499, 0.0799] McN 0-0 empata
+     spikes: -661.9 contra -611.6, -50.3 [-117, 16.7] McN 0-0 empata
+== bc1 - default
+  pong n=20 nivel 3: no concluyente, no inferior False
+     pong_sesion: 1.139 contra 0.9944, 0.145 [-0.129, 0.419] McN 0-0 empata
+     pong_vida: 0.9525 contra 0.9371, 0.0154 [-0.071, 0.102] McN 1-1 empata
+     pong_mundo: 13.85 contra 14.4, -0.55 [-1.35, 0.246] McN 0-1 empata
+     pasos_hasta: -2.712e+04 contra -2.438e+04, -2.75e+03 [-2.33e+04, 1.78e+04] McN 0-0 empata
+     fraccion_en_deuda: -0.3325 contra -0.5117, 0.179 [0.0941, 0.264] McN 0-0 mejora
+     spikes: -512.2 contra -762.4, 250 [213, 287] McN 0-0 mejora
+  breakout n=20 nivel 3: mejora, no inferior True
+     breakout: 5.29 contra 3.685, 1.6 [-0.504, 3.71] McN 7-4 empata
+     pasos_hasta: -1.158e+05 contra -1.494e+05, 3.36e+04 [-6.77e+03, 7.4e+04] McN 0-0 empata
+     fraccion_en_deuda: -0.7913 contra -0.9287, 0.138 [-0.00851, 0.284] McN 0-0 empata
+     spikes: -755.7 contra -956.8, 201 [152, 250] McN 0-0 mejora
+  carro n=20 nivel 3: mejora, no inferior True
+     carro: 421.8 contra 406.8, 14.9 [-10.6, 40.5] McN 0-0 empata
+     pasos_hasta: -1.856e+04 contra -1.78e+04, -752 [-1.87e+03, 364] McN 0-0 empata
+     fraccion_en_deuda: -0.19 contra -0.395, 0.205 [0.116, 0.294] McN 0-0 mejora
+     spikes: -661.9 contra -808.7, 147 [101, 193] McN 0-0 mejora
+  montana n=10 nivel 3: mejora, no inferior True
+     montana: -200 contra -200, 0 [0, 0] McN 0-0 empata
+     pasos_hasta: -1e+05 contra -1e+05, 0 [0, 0] McN 0-0 empata
+     fraccion_en_deuda: -1 contra -1, 0 [0, 0] McN 0-0 empata
+     spikes: -658.2 contra -917.2, 259 [223, 295] McN 0-0 mejora
+== bc1 - fijo1
+  pong n=20 nivel 3: empeora, no inferior False
+     pong_sesion: 1.139 contra 1.194, -0.0546 [-0.266, 0.157] McN 0-0 empata
+     pong_vida: 0.9525 contra 0.9767, -0.0242 [-0.0817, 0.0332] McN 0-1 empata
+     pong_mundo: 13.85 contra 13.45, 0.4 [-0.71, 1.51] McN 0-1 empata
+     pasos_hasta: -2.712e+04 contra -1.95e+04, -7.62e+03 [-2.2e+04, 6.74e+03] McN 0-0 empata
+     fraccion_en_deuda: -0.3325 contra -0.2742, -0.0583 [-0.133, 0.0164] McN 0-0 empata
+     spikes: -512.2 contra -444.7, -67.5 [-87.7, -47.3] McN 0-0 empeora
+  breakout n=20 nivel 1: mejora, no inferior True
+     breakout: 5.29 contra 3.498, 1.79 [0.0314, 3.55] McN 4-3 mejora
+     pasos_hasta: -1.158e+05 contra -1.335e+05, 1.78e+04 [-1.93e+04, 5.48e+04] McN 0-0 empata
+     fraccion_en_deuda: -0.7913 contra -0.9412, 0.15 [0.0266, 0.273] McN 0-0 mejora
+     spikes: -755.7 contra -785.8, 30.1 [-15.2, 75.3] McN 0-0 empata
+  carro n=20 nivel 3: empeora, no inferior False
+     carro: 421.8 contra 426, -4.19 [-14.8, 6.41] McN 0-0 empata
+     pasos_hasta: -1.856e+04 contra -2.025e+04, 1.69e+03 [-237, 3.62e+03] McN 0-0 empata
+     fraccion_en_deuda: -0.19 contra -0.135, -0.055 [-0.0965, -0.0135] McN 0-0 empeora
+     spikes: -661.9 contra -544.7, -117 [-167, -67.6] McN 0-0 empeora
+== chico25 - default
+  pong n=20 nivel 1: empeora, no inferior False
+     pong_sesion: 1.251 contra 0.9944, 0.257 [-0.0291, 0.542] McN 0-0 empata
+     pong_vida: 0.9802 contra 0.9371, 0.0431 [-0.0136, 0.0998] McN 1-0 empata
+     pong_mundo: 13.45 contra 14.4, -0.95 [-1.79, -0.112] McN 0-0 empeora
+     pasos_hasta: -1.938e+04 contra -2.438e+04, 5e+03 [-9.03e+03, 1.9e+04] McN 0-0 empata
+     fraccion_en_deuda: -0.3592 contra -0.5117, 0.153 [0.0662, 0.239] McN 0-0 mejora
+     spikes: -604.2 contra -762.4, 158 [99.7, 217] McN 0-0 mejora
+  breakout n=20 nivel 3: mejora, no inferior True
+     breakout: 3.967 contra 3.685, 0.283 [-1.29, 1.86] McN 6-3 empata
+     pasos_hasta: -1.375e+05 contra -1.494e+05, 1.19e+04 [-2.98e+04, 5.36e+04] McN 0-0 empata
+     fraccion_en_deuda: -0.9175 contra -0.9287, 0.0113 [-0.108, 0.13] McN 0-0 empata
+     spikes: -761.3 contra -956.8, 195 [136, 254] McN 0-0 mejora
+  carro n=20 nivel 3: mejora, no inferior True
+     carro: 413.2 contra 406.8, 6.35 [-24, 36.7] McN 0-0 empata
+     pasos_hasta: -1.746e+04 contra -1.78e+04, 339 [-2.25e+03, 2.92e+03] McN 0-0 empata
+     fraccion_en_deuda: -0.205 contra -0.395, 0.19 [0.0568, 0.323] McN 0-0 mejora
+     spikes: -611.6 contra -808.7, 197 [105, 289] McN 0-0 mejora
+== fijo1 - default
+  pong n=20 nivel 3: no concluyente, no inferior False
+     pong_sesion: 1.194 contra 0.9944, 0.199 [-0.0277, 0.427] McN 0-0 empata
+     pong_vida: 0.9767 contra 0.9371, 0.0396 [-0.0173, 0.0965] McN 1-0 empata
+     pong_mundo: 13.45 contra 14.4, -0.95 [-1.92, 0.016] McN 0-0 empata
+     pasos_hasta: -1.95e+04 contra -2.438e+04, 4.88e+03 [-9.54e+03, 1.93e+04] McN 0-0 empata
+     fraccion_en_deuda: -0.2742 contra -0.5117, 0.237 [0.158, 0.317] McN 0-0 mejora
+     spikes: -444.7 contra -762.4, 318 [274, 362] McN 0-0 mejora
+  breakout n=20 nivel 3: mejora, no inferior True
+     breakout: 3.498 contra 3.685, -0.186 [-2.31, 1.94] McN 7-5 empata
+     pasos_hasta: -1.335e+05 contra -1.494e+05, 1.59e+04 [-3.19e+04, 6.36e+04] McN 0-0 empata
+     fraccion_en_deuda: -0.9412 contra -0.9287, -0.0125 [-0.14, 0.115] McN 0-0 empata
+     spikes: -785.8 contra -956.8, 171 [121, 221] McN 0-0 mejora
+  carro n=20 nivel 2: empeora, no inferior True
+     carro: 426 contra 406.8, 19.1 [-8.51, 46.8] McN 0-0 empata
+     pasos_hasta: -2.025e+04 contra -1.78e+04, -2.44e+03 [-4.74e+03, -143] McN 0-0 empeora
+     fraccion_en_deuda: -0.135 contra -0.395, 0.26 [0.146, 0.374] McN 0-0 mejora
+     spikes: -544.7 contra -808.7, 264 [193, 335] McN 0-0 mejora
+== 2026-12-26T06:43:57Z python3 experiments/diag_dos_vias.py senal 100-103
+senal pong 100 0
+senal pong_nivel 100 13
+senal pong 101 0
+senal pong_nivel 101 15
