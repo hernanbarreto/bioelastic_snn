@@ -30,3 +30,36 @@ exp_1000 457
 sil_1000_rd 457
 sil_1000 458
 exp_1000 458
+sil_1000_rd 458
+sil_1000 459
+exp_1000 459
+sil_1000_rd 459
+
+sil_1000: cumplen 4 de 10; final -166.4; éxitos [305, 150, 124, 324, 310, 121, 304, 36, 172, 78]; hasta el criterio [178, None, None, 177, 178, None, 201, None, None, None]
+  llegan por ventana  [0.16, 0.25, 0.24, 0.22, 0.24, 0.27, 0.35, 0.43, 0.53, 0.56] 
+  actor de la vida solo [0.0, 0.0, 0.12, 0.38, 0.52]
+  sesgo [1.23, 0.88, 0.62, 0.88, 0.5, 0.48, 0.3, 0.25, 0.17, 0.12] 
+  N (energía) [0.54, 0.27, 0.28, 0.36, 0.33, 0.31, 0.25, 0.25, 0.26, 0.24] 
+  V desconocido [0.174, 0.064, 0.031, 0.024, 0.017, 0.013, 0.012, 0.011, 0.011, 0.012] 
+  silencio [0.54, 0.27, 0.28, 0.36, 0.33, 0.31, 0.25, 0.25, 0.26, 0.24]
+
+exp_1000: cumplen 7 de 10; final -144.4; éxitos [541, 358, 372, 405, 429, 370, 471, 254, 390, 409]; hasta el criterio [226, None, None, 295, 358, 347, 288, None, 294, 320]
+  llegan por ventana  [0.26, 0.49, 0.54, 0.63, 0.64, 0.68, 0.75, 0.83, 0.87, 0.92] 
+  actor de la vida solo [0.0, 0.04, 0.25, 0.66, 0.89]
+  sesgo [1.74, 1.43, 1.18, 1.0, 1.0, 0.91, 0.91, 0.65, 0.54, 0.34] 
+  N (energía) [0.86, 0.72, 0.69, 0.63, 0.63, 0.59, 0.52, 0.46, 0.35, 0.26] 
+  V desconocido [0.194, 0.063, 0.031, 0.019, 0.016, 0.014, 0.013, 0.014, 0.014, 0.013] 
+  silencio [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+sil_1000_rd: cumplen 0 de 10; final -198.8; éxitos [67, 55, 50, 44, 112, 45, 85, 29, 83, 38]; hasta el criterio [None, None, None, None, None, None, None, None, None, None]
+  llegan por ventana  [0.17, 0.25, 0.22, 0.18, 0.13, 0.08, 0.05, 0.02, 0.02, 0.02] 
+  actor de la vida solo [0.01, 0.0, 0.0, 0.0, 0.0]
+  sesgo [1.25, 0.77, 0.74, 0.79, 0.65, 0.51, 0.36, 0.23, 0.14, 0.09] 
+  N (energía) [0.41, 0.22, 0.26, 0.34, 0.47, 0.57, 0.66, 0.72, 0.72, 0.74] 
+  V desconocido [0.177, 0.063, 0.027, 0.017, 0.01, 0.006, 0.004, 0.003, 0.003, 0.002] 
+  silencio [0.41, 0.22, 0.26, 0.34, 0.47, 0.57, 0.66, 0.72, 0.72, 0.74]
+== 2026-12-26T16:34:13Z env PIEZA=sil python3 experiments/exp_progreso.py correr pong8 sil_1000 300-449 calibracion 50000
+pong8 sil_1000 s300 cpu 24s sesion_largo 1.140 sesion_tasa 0.533 tasa_final 0.991 llega_criterio True pasos_criterio 17500.000 spikes_fija 932.543 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 sil_1000 s301 cpu 26s sesion_largo 1.385 sesion_tasa 0.581 tasa_final 0.981 llega_criterio True pasos_criterio 15000.000 spikes_fija 937.900 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 sil_1000 s302 cpu 24s sesion_largo 1.875 sesion_tasa 0.652 tasa_final 0.974 llega_criterio True pasos_criterio 17500.000 spikes_fija 1009.525 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 sil_1000 s303 cpu 23s sesion_largo 1.067 sesion_tasa 0.516 tasa_final 0.960 llega_criterio True pasos_criterio 15000.000 spikes_fija 817.907 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
