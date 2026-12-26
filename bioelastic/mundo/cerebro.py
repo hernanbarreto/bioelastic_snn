@@ -164,6 +164,14 @@ le hacen algo muy distinto que otros. No hay umbral: el sesgo se multiplica por 
 baja y nada la cambia. W_x aprende siempre que haya algo por conocer: la memoria de cómo explorar está en las
 preferencias y el silencio solo decide cuándo se usan, así que tras un premio aislado el sesgo se calla y, si el premio
 no vuelve, la red retoma lo que ya sabía hacer.
+
+Lo que sabe la sustenta (sustento=True, con silencio; candidata): el hambre se saca usando lo que se sabe, y se explora por
+necesidad solo cuando lo que se sabe no paga. La red lleva la cuenta de lo cobrado que todavía no gastó, C: suma su
+ingreso (el cambio de energía más el gasto propio) y resta el gasto, sin bajar de 0. Con C > 0 lo que sabe viene pagando
+lo que gasta y el sesgo no se expresa; con C = 0 nunca cobró, o ya se gastó todo lo que cobró. Ingreso menos gasto es el
+cambio de energía, así que alcanza con la energía. Un premio P calla el sesgo los P / gasto pasos que ese premio paga, y
+nada más. C no pasa de E_eq, la reserva que la red busca tener: haber cobrado mucho alguna vez no la deja sin explorar
+para siempre. No hay umbral.
 """
 from __future__ import annotations
 
@@ -243,7 +251,8 @@ class CerebroTasas(AprendizTresFactores):
                  accion_reposo: int | None = 0, compuerta_accion: dict | None = None,
                  consolidacion: dict | None = None, bajo_consumo: dict | None = None,
                  curiosidad: float = 0.0, prospectiva=(), desconocido: float = 0.0, explorar: float = 0.0,
-                 tau_explorar: float = 4000.0, silencio: bool = False):
+                 tau_explorar: float = 4000.0, silencio: bool = False,
+                 sustento: bool = False):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -315,6 +324,10 @@ class CerebroTasas(AprendizTresFactores):
         self.w_exp = float(explorar)
         self.tau_exp = float(tau_explorar)
         self.silencio = bool(silencio)
+        self.sustento = bool(sustento)
+        if self.sustento and not (self.silencio and self.w_exp > 0):
+            raise ValueError("sustento pide explorar y silencio")
+        self.cobrado = 0.0          # lo cobrado que todavía no gastó (solo con sustento)
         self.potencia = 0.0         # media móvil del cuadrado del cambio de energía por paso (solo con silencio)
         self.sesgo_exp = np.zeros(n_acciones)
         if self.w_exp > 0:
@@ -510,6 +523,8 @@ class CerebroTasas(AprendizTresFactores):
                 self.balance += self.a_bal * ((E - self._E_prev) - self.balance)
                 if self.silencio:
                     self.potencia += self.a_bal * ((E - self._E_prev) ** 2 - self.potencia)
+                if self.sustento:
+                    self.cobrado = min(self.g.E_eq, max(0.0, self.cobrado + (E - self._E_prev)))
             self._E_prev = E
             if self.bc is not None:
                 # la señal de deuda: la necesidad de energía de g3, filtrada (la escala lenta de la leptina)
@@ -862,6 +877,8 @@ class CerebroTasas(AprendizTresFactores):
             S = self.balance ** 2 / self.potencia if self.potencia > 0 else 0.0
             self.cuenta["silencio"] = self.cuenta.get("silencio", 0.0) + S
             n_exp *= S
+        if self.sustento and self.cobrado > 0.0:
+            n_exp = 0.0
         b = n_exp * (self.W_x @ self.phi)
         self.sesgo_exp = b - b.mean()
         self.cuenta["necesidad_explorar"] += n_exp

@@ -98,6 +98,8 @@ def preparar(cond: str) -> None:
         VERSIONES[cond] = dict(desconocido=float(cond.removesuffix("_azar")[4:]))
     elif cond in ("exp", "exp_azar"):
         VERSIONES[cond] = dict(explorar=float(fij["explorar"]))
+    elif cond.startswith("sus"):               # sus, sus_azar: en silencio y si lo que sabe no la sustenta, w 1 000
+        VERSIONES[cond] = dict(explorar=1000.0, silencio=True, sustento=True)
     elif cond in ("sil", "sil_azar"):
         VERSIONES[cond] = dict(explorar=float(fij["explorar"]), silencio=True)
     elif cond.startswith("sil_"):              # sil_<w>: explorar en la elección, solo en silencio
