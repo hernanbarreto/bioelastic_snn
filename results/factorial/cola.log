@@ -264,3 +264,13 @@ w4 m3_t01 6101 8s {'w4_vida': 12275.0, 'w4_anticipacion': 0.8979535903526402, 'w
 w4 m3_t03 6101 16s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9585280373831776, 'w4_balance': -4.0790424000026035e-05}
 w4 m0_t01 6102 5s {'w4_vida': 10159.0, 'w4_anticipacion': 0.8513853904282116, 'w4_balance': -0.00025337784349802224}
 Terminated
+== 2026-12-26T11:27:06Z python3 experiments/diag_factorial.py correr --semillas 410-419
+m0_t01 base 410 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-886 primera_llegada=-1e+05 energía mecánica 0.13
+m0_t01 costo_fijo 410 22s montana_final=-199 montana_rapidez=-1e+05 montana_spikes=-950 primera_llegada=-8.08e+04 energía mecánica 0.70
+m0_t01 actor_sin_ocultas 410 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-893 primera_llegada=-1e+05 energía mecánica 0.08
+m0_t01 critico_sin_ocultas 410 25s montana_final=-186 montana_rapidez=-1e+05 montana_spikes=-900 primera_llegada=-7e+04 despues_de_llegar=0.31 energía mecánica 1.04
+m0_t01 sin_ocultas 410 27s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-950 primera_llegada=-1e+05 energía mecánica 0.25
+m0_t01 congelada 410 14s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-454 primera_llegada=-9.94e+04 energía mecánica 0.57
+m3_t03 base 410 47s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-878 primera_llegada=-1e+05 energía mecánica 0.03
+m3_t03 costo_fijo 410 45s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-950 primera_llegada=-1e+05 energía mecánica 0.19
+m3_t03 actor_sin_ocultas 410 51s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-894 primera_llegada=-1e+05 energía mecánica 0.11
