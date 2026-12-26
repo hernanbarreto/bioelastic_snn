@@ -80,3 +80,6 @@ montana sil s4238 cpu 58s final -200.000 llega False pasos_hasta 100000.000 exit
 montana default s4239 cpu 45s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 979.046
 montana sil s4239 cpu 48s final -131.230 llega True pasos_hasta 66336.000 exitos 412 alguna_cima True primer_exito 4760.000 primer_exito_episodio 24.000 episodios 615 spikes 1075.292
 acrobot default s4200 cpu 103s final -500.000 llega False pasos_hasta 200000.000 episodios 400 spikes 1188.384 exitos 1 alguna_cima True primer_exito 6427.000 primer_exito_episodio 13.000
+acrobot sil s4200 cpu 82s final -92.810 llega True pasos_hasta 34686.000 episodios 1904 spikes 1023.821 exitos 1892 alguna_cima True primer_exito 2865.000 primer_exito_episodio 6.000
+acrobot default s4201 cpu 98s final -496.730 llega False pasos_hasta 200000.000 episodios 401 spikes 1013.395 exitos 5 alguna_cima True primer_exito 145917.000 primer_exito_episodio 292.000
+acrobot sil s4201 cpu 81s final -89.350 llega True pasos_hasta 48038.000 episodios 1814 spikes 877.447 exitos 1804 alguna_cima True primer_exito 824.000 primer_exito_episodio 2.000
