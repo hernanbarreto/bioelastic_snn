@@ -13,3 +13,9 @@ Changes not staged for commit:
 no changes added to commit (use "git add" and/or "git commit -a")
 == 2026-12-26T21:08:30Z correr piloto_alto6 default 10003-10013
 piloto_alto6 default 10003 [('bajo', 37522, True, 0.758), ('alto6', 86125, True, 0.919)] 36.2 s
+piloto_alto6 default 10004 [('bajo', 30035, True, 0.847), ('alto6', 90381, True, 0.894)] 50.4 s
+piloto_alto6 default 10005 [('bajo', 30061, True, 0.824), ('alto6', 8308, True, 0.866)] 27.5 s
+piloto_alto6 default 10006 [('bajo', 37164, True, 0.798), ('alto6', 54657, True, 0.885)] 51.4 s
+piloto_alto6 default 10007 [('bajo', 29739, True, 0.821), ('alto6', 17588, True, 0.826)] 41.3 s
+piloto_alto6 default 10008 [('bajo', 26525, True, 0.794), ('alto6', 17865, True, 0.922)] 38.3 s
+piloto_alto6 default 10009 [('bajo', 80000, False, 0.502), ('alto6', 29555, True, 0.855)] 95.5 s
