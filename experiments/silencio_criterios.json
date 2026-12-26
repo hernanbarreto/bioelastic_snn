@@ -10,7 +10,7 @@
   "memoria": "tras un premio aislado S cae y vuelve a 1 en unos cientos de pasos si no se repite (cuenta con los costos de MountainCar: 100 ln(0.3^2 / (100 x 0.0014^2)) = 610 pasos). Lo aprendido para explorar no se borra con el silencio: W_x se olvida en 4 000 pasos",
   "limite_conocido": "S mide que lo que pasa no varía, no que no dependa de los actos. Un mundo con azar que no se puede controlar no está en silencio, y ahí la red no exploraría"
  },
- "diagnostico_previo_regla": "experiments/diag_silencio.py: 10 vidas del default en los cinco mundos conocidos (semillas 440 a 449). Necesidad media N_exp S desde el paso 2 000. Si en MountainCar es menor que 0.5, o si en algún otro mundo pasa la mitad de la de MountainCar, la señal no discrimina: no se calibra",
+ "diagnostico_previo_regla": "experiments/diag_silencio_S.py: 10 vidas del default en los cinco mundos conocidos (semillas 440 a 449). Necesidad media N_exp S desde el paso 2 000. Si en MountainCar es menor que 0.5, o si en algún otro mundo pasa la mitad de la de MountainCar, la señal no discrimina: no se calibra",
  "hipotesis": "Explorar solo en silencio resuelve el premio escaso sin atrasar los mundos donde la vida ya enseña, y vale en un mundo escaso que no se usó para diseñarlo",
  "predicciones_que_la_refutan": [
   "tras la primera cima el sesgo se apaga y las vidas llegan y no se quedan",

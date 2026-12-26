@@ -131,13 +131,15 @@ def correr(mundo: str, conds, semillas, d: str, pasos: int | None = None) -> Non
             C.correr(mundo, [c], [s], d, pasos)
 
 
-def w4(conds, semillas) -> None:
+def w4(conds, semillas, sueno: dict | None = None) -> None:
+    """Vidas de W4. Con sueno, todas las condiciones duermen, como el default desde 0.3.0: ahí el default es «base»."""
     N = C._necesidad()
+    VERSIONES["base"] = {}
     for s in semillas:
         for c in conds:
             preparar(c)
             if c != "vm" and c != "cu":
-                ex = dict(N.CONDICIONES["vm"][2], **VERSIONES[c])
+                ex = dict(N.CONDICIONES["vm"][2], **({"sueno": dict(sueno)} if sueno else {}), **VERSIONES[c])
                 N.CONDICIONES[c] = (*N.CONDICIONES["vm"][:2], ex)
             N.correr([c], [s])
 
@@ -320,6 +322,8 @@ def veredicto() -> dict:
 
 
 if __name__ == "__main__":
+    from bioelastic.mundo.pong import base_anterior
+    base_anterior()         # medición cerrada: su «default» es el de entonces, sin sueño (README 6.26)
     a = sys.argv[1:]
     if a[0] == "correr":
         correr(a[1], a[2].split(","), C._rango(a[3]), a[4], int(a[5]) if len(a) > 5 else None)

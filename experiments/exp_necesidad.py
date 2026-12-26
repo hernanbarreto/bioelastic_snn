@@ -348,9 +348,9 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
         return "minimo"          # el aprendiz mínimo con la tabla del modelo del mundo
     plasticidad, compuerta, *extra = spec
     # sin período crítico salvo que la condición lo pida (necesidad 1 a 5 se midieron sin él), y con
-    # la salida de H3c salvo que la condición pida la de log-odds: las condiciones viejas no cambian
+    # la salida de H3c salvo que la condición pida la de log-odds, y sin sueño salvo que lo pida: las condiciones viejas no cambian
     # con el default del cerebro
-    kw = {"periodo_critico": 0, "salida": "h3c", "modos": 0.0, "rala": 0}
+    kw = {"periodo_critico": 0, "salida": "h3c", "modos": 0.0, "rala": 0, "sueno": None}
     marcas = {"crianza": lambda: d["crianza"]["pasos"], "tau_mundo": lambda: d["proyeccion"],
               "eta_logodds": lambda: d["eta_logodds"], "eta_modos": lambda: d["eta_modos"],
               "eps_modos": lambda: d["eps_modos"], "sueno_mundo": lambda: d["sueno"],

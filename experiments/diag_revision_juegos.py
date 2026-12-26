@@ -75,6 +75,8 @@ def carro_dqn_epsilon(semillas=(100, 101, 102)) -> dict:
 
 
 if __name__ == "__main__":
+    from bioelastic.mundo.pong import base_anterior
+    base_anterior()         # medición cerrada: su «default» es el de entonces, sin sueño (README 6.26)
     res = {"breakout_controles": breakout_controles(), "carro_curvas": carro_curvas(),
            "carro_dqn_epsilon": carro_dqn_epsilon()}
     f = RAIZ / "results" / "juegos" / "diagnosticos_revision.json"

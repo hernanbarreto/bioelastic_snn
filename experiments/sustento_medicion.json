@@ -143,5 +143,10 @@
  "tempranas": "muertes antes del paso 8 000 en W4, con McNemar: es la confirmación, con semillas nuevas, de dónde estaba el daño. Se informa y no decide",
  "lo_que_se_sabe_de_antemano": "en W4 la pieza casi nunca va a actuar, así que un empate ahí es lo esperado y no dice nada de su valor (6.35). Con 136 vidas el IC del 97.5 % de la vida mide unos +-1 700 pasos y el margen es de 2 900. Breakout lo más probable es que quede en duda, con 60 vidas",
  "piloto": "corto, solo para detectar un error grueso, semillas 470 a 479: W4 10 vidas, MountainCar 4, Acrobot 2. Se considera error grueso: que en MountainCar no lleguen las 4, que en Acrobot no lleguen las 2, o que en W4 la necesidad de explorar después del destete no baje de la de sil (0.024). Ningún otro resultado cambia nada",
- "turno": "máximo dos mediciones en la máquina, con prioridad para la línea de desafíos: la cola espera a que haya lugar"
+ "turno": "máximo dos mediciones en la máquina, con prioridad para la línea de desafíos: la cola espera a que haya lugar",
+ "enmienda_1": {
+  "fecha": "2026-12-26",
+  "momento": "antes de correr ninguna vida de medición; 2 vidas piloto de W4 corridas con el default viejo y descartadas",
+  "texto": "el default pasó a 0.3.0, que duerme (README 6.26). La medición compara el default de 0.3.0 con el mismo default más la pieza, en todos los mundos, W4 incluido (ahí las condiciones son base y sus). El umbral del piloto no cambia: 0.024 sale de la pieza del silencio sin sueño, y solo busca un error grueso. La comparación con la medición del silencio (6.35), que fue contra el default que no duerme, es indirecta"
+ }
 }

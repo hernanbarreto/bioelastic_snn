@@ -58,6 +58,8 @@ def vida(cond: str, s: int) -> dict:
 
 
 if __name__ == "__main__":
+    from bioelastic.mundo.pong import base_anterior
+    base_anterior()         # diagnóstico cerrado: su «default» es el de entonces, sin sueño (README 6.26)
     conds, sem = sys.argv[1].split(","), C._rango(sys.argv[2])
     for s in sem:
         for c in conds:

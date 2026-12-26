@@ -19,12 +19,15 @@ from scipy import stats
 
 os.environ["PIEZA"] = "sil"
 import exp_progreso as P  # noqa: E402
+from bioelastic.mundo.cerebro import SUENO_DEFECTO  # noqa: E402
+from bioelastic.mundo.pong import base_anterior  # noqa: E402
 from exp_bateria import comparar  # noqa: E402
 
 C = P.C
 FORMA = os.environ.get("FORMA", "sil")
 CR = json.loads((P.RAIZ / "experiments" / {"sil": "silencio_medicion.json", "sus": "sustento_medicion.json"}[FORMA]).read_text())
 ORDEN, SEM = CR["orden"], CR["semillas"]
+W4_BASE = {"sil": "vm", "sus": "base"}[FORMA]
 ESCASOS = ("montana", "acrobot")
 PASOS2 = {"montana": "pasos_hasta", "acrobot": "pasos_hasta", "pong8": "pasos_criterio", "carro": "pasos_hasta",
           "atrapar": "pasos_hasta", "breakout": "pasos_hasta"}
@@ -32,7 +35,9 @@ PASOS2 = {"montana": "pasos_hasta", "acrobot": "pasos_hasta", "pong8": "pasos_cr
 
 def correr(mundo: str, tanda: str, conds=("default", FORMA)) -> None:
     s = range(*SEM[mundo][tanda])
-    if mundo == "w4":
+    if mundo == "w4" and FORMA == "sus":          # contra el default de 0.3.0, que duerme
+        P.w4(["base" if c == "default" else c for c in conds], s, sueno=SUENO_DEFECTO)
+    elif mundo == "w4":
         P.w4(["vm" if c == "default" else c for c in conds], s)
     else:
         P.correr(mundo, conds, s, "medicion")
@@ -44,7 +49,7 @@ def vidas(mundo: str, cond: str) -> dict:
         for s in range(*SEM[mundo][tanda]):
             if mundo == "w4":
                 N = C._necesidad()
-                r = N._hecho(f"{N.PREFIJO}_{'vm' if cond == 'default' else cond}_s{s}")
+                r = N._hecho(f"{N.PREFIJO}_{W4_BASE if cond == 'default' else cond}_s{s}")
                 if r:
                     out[s] = {"vida": float(r["vida"]), "anticipacion": float(r["pred_real_acierto"]), "murio": bool(r["murio"])}
             else:
@@ -157,6 +162,8 @@ def informe() -> dict:
 
 if __name__ == "__main__":
     cmd = sys.argv[1]
+    if FORMA == "sil":
+        base_anterior()     # medición cerrada: su «default» es el de entonces, sin sueño (README 6.26)
     if cmd == "correr":
         for m in ORDEN:
             correr(m, "primera")

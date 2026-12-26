@@ -15,8 +15,9 @@ from bioelastic.mundo.genoma import Genoma  # noqa: E402
 G = Genoma.defecto().valores()
 
 
-def cerebro(n=6, acciones=3, **kw):
-    return CerebroTasas(n, acciones, G, np.random.default_rng(0), semilla=3, **kw)
+def cerebro(n=6, acciones=3, sueno=None, **kw):
+    """Sin sueño: así se midieron estas piezas, y la predicción larga no se combina con él."""
+    return CerebroTasas(n, acciones, G, np.random.default_rng(0), semilla=3, sueno=sueno, **kw)
 
 
 def test_por_defecto_sin_las_piezas_nuevas():

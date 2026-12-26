@@ -6,10 +6,11 @@ import numpy as np
 
 os.environ["PIEZA"] = "sil"
 import exp_progreso as P  # noqa: E402
+from bioelastic.mundo.cerebro import SUENO_DEFECTO  # noqa: E402
 
 N, d = P.C._necesidad(), {}
 P.preparar("sus")
-N.CONDICIONES["sus"] = (*N.CONDICIONES["vm"][:2], dict(N.CONDICIONES["vm"][2], **P.VERSIONES["sus"]))
+N.CONDICIONES["sus"] = (*N.CONDICIONES["vm"][:2], dict(N.CONDICIONES["vm"][2], sueno=dict(SUENO_DEFECTO), **P.VERSIONES["sus"]))
 R = []
 for s in range(470, 480):
     c = {}
