@@ -1,0 +1,490 @@
+{
+ "nombre": "sueno_episodios",
+ "config": {
+  "nombre": "sueno_episodios",
+  "cerebro": {
+   "sueno": {
+    "memoria": "episodica",
+    "por_asamblea": 50,
+    "n_dg": 512,
+    "k_dg": 16,
+    "n_sonda": 100,
+    "muestras": 4,
+    "max_ausentes": 8,
+    "n_ausente": 100,
+    "max_repasos": 2000,
+    "chequeo": 50,
+    "margen_fiel": 1000000000.0,
+    "k": 12,
+    "seguro": true,
+    "bloque": 20,
+    "repasos_por_paso": 10,
+    "theta_on": 0.02
+   }
+  },
+  "externo": {
+   "aprendiz": "h3c_lo_vm_se",
+   "hp": {
+    "memoria": "episodica",
+    "por_asamblea": 50,
+    "n_dg": 512,
+    "k_dg": 16,
+    "n_sonda": 100,
+    "muestras": 4,
+    "max_ausentes": 8,
+    "n_ausente": 100,
+    "max_repasos": 2000,
+    "chequeo": 50,
+    "margen_fiel": 1000000000.0,
+    "k": 12,
+    "eps": 0.3,
+    "theta_on": 0.02
+   }
+  },
+  "nota": "etapa 5, d\u00e9cima prueba (README 6.25): el default con el sue\u00f1o de episodios, por necesidad y seguro; la configuraci\u00f3n de criterios_necesidad_se.json",
+  "huella": "ab5f8046393a"
+ },
+ "mundos": {
+  "breakout": "empata",
+  "carro": "empata",
+  "externo": "mejora",
+  "montana": "empata",
+  "pong": "empeora",
+  "w4": "empata"
+ },
+ "mejora_en": [
+  "externo"
+ ],
+ "empeora_en": [
+  "pong"
+ ],
+ "juicio": "empeora",
+ "medidas": {
+  "breakout": {
+   "mundo": "breakout",
+   "candidato_ic95": [
+    2.523158044944516,
+    5.4598419550554835
+   ],
+   "candidato": 3.9915,
+   "n": 20,
+   "contra_default": {
+    "n": 20,
+    "candidato": 3.9915,
+    "default": 3.5800000000000005,
+    "diferencia": 0.41150000000000003,
+    "ic95": [
+     -1.8201636811709616,
+     2.643163681170962
+    ],
+    "mcnemar_solo_candidato": 7,
+    "mcnemar_solo_default": 3,
+    "veredicto": "empata"
+   },
+   "contra_rl": {
+    "dqn": {
+     "referencia": 5.408333333333332,
+     "n_referencia": 30,
+     "diferencia": -1.4168333333333325,
+     "ic95": [
+      -2.835419959017644,
+      0.0017532923509790965
+     ],
+     "veredicto": "empata"
+    },
+    "acl": {
+     "referencia": 16.092333333333332,
+     "n_referencia": 30,
+     "diferencia": -12.100833333333332,
+     "ic95": [
+      -13.940126185954423,
+      -10.261540480712242
+     ],
+     "veredicto": "peor"
+    }
+   }
+  },
+  "carro": {
+   "mundo": "carro",
+   "candidato_ic95": [
+    380.1401949985641,
+    448.86780500143595
+   ],
+   "candidato": 414.504,
+   "n": 5,
+   "contra_default": {
+    "n": 5,
+    "candidato": 414.504,
+    "default": 424.11400000000003,
+    "diferencia": -9.60999999999999,
+    "ic95": [
+     -31.511772119071857,
+     12.291772119071874
+    ],
+    "mcnemar_solo_candidato": 0,
+    "mcnemar_solo_default": 0,
+    "veredicto": "empata"
+   },
+   "contra_rl": {
+    "dqn": {
+     "referencia": 158.08599999999998,
+     "n_referencia": 10,
+     "diferencia": 256.418,
+     "ic95": [
+      216.02785137784673,
+      296.8081486221533
+     ],
+     "veredicto": "mejor"
+    },
+    "acl": {
+     "referencia": 272.786,
+     "n_referencia": 10,
+     "diferencia": 141.71800000000002,
+     "ic95": [
+      107.76052994764802,
+      175.675470052352
+     ],
+     "veredicto": "mejor"
+    }
+   }
+  },
+  "externo_pmnist_agem": {
+   "mundo": "externo",
+   "candidato_ic95": [
+    0.7928033359057529,
+    0.8389692131138549
+   ],
+   "candidato": 0.8158862745098039,
+   "n": 2,
+   "contra_default": {
+    "n": 2,
+    "candidato": 0.8158862745098039,
+    "default": 0.8019151960784314,
+    "diferencia": 0.013971078431372463,
+    "ic95": [
+     0.009218708718774107,
+     0.018723448143970818
+    ],
+    "mcnemar_solo_candidato": 0,
+    "mcnemar_solo_default": 0,
+    "veredicto": "mejora"
+   }
+  },
+  "externo_pmnist_hlop": {
+   "mundo": "externo",
+   "candidato_ic95": [
+    0.8496759957921421,
+    0.8677823375411912
+   ],
+   "candidato": 0.8587291666666667,
+   "n": 2,
+   "contra_default": {
+    "n": 2,
+    "candidato": 0.8587291666666667,
+    "default": 0.8508533333333334,
+    "diferencia": 0.007875833333333304,
+    "ic95": [
+     -0.01542946385360077,
+     0.03118113052026738
+    ],
+    "mcnemar_solo_candidato": 0,
+    "mcnemar_solo_default": 0,
+    "veredicto": "empata"
+   }
+  },
+  "externo_smnist_mir": {
+   "mundo": "externo",
+   "candidato_ic95": [
+    0.4529248078486738,
+    0.6385151921513261
+   ],
+   "candidato": 0.54572,
+   "n": 5,
+   "contra_default": {
+    "n": 5,
+    "candidato": 0.54572,
+    "default": 0.43823999999999996,
+    "diferencia": 0.10748000000000002,
+    "ic95": [
+     0.029911350887939323,
+     0.1850486491120607
+    ],
+    "mcnemar_solo_candidato": 0,
+    "mcnemar_solo_default": 0,
+    "veredicto": "mejora"
+   }
+  },
+  "montana": {
+   "mundo": "montana",
+   "candidato_ic95": [
+    -200.0,
+    -200.0
+   ],
+   "candidato": -200.0,
+   "n": 5,
+   "contra_default": {
+    "n": 5,
+    "candidato": -200.0,
+    "default": -200.0,
+    "diferencia": 0.0,
+    "ic95": [
+     0.0,
+     0.0
+    ],
+    "mcnemar_solo_candidato": 0,
+    "mcnemar_solo_default": 0,
+    "veredicto": "empata"
+   },
+   "contra_rl": {
+    "dqn": {
+     "referencia": -142.3005,
+     "n_referencia": 20,
+     "diferencia": -57.6995,
+     "ic95": [
+      -61.83323638555095,
+      -53.565763614449054
+     ],
+     "veredicto": "peor"
+    },
+    "acl": {
+     "referencia": -199.99200000000002,
+     "n_referencia": 20,
+     "diferencia": -0.007999999999981355,
+     "ic95": [
+      -0.024549260883333396,
+      0.008549260883370685
+     ],
+     "veredicto": "empata"
+    }
+   }
+  },
+  "pong_mundo": {
+   "mundo": "pong",
+   "candidato_ic95": [
+    10.904226193666307,
+    14.195773806333694
+   ],
+   "candidato": 12.55,
+   "n": 20,
+   "contra_default": {
+    "n": 20,
+    "candidato": 12.55,
+    "default": 14.4,
+    "diferencia": -1.85,
+    "ic95": [
+     -3.480290450040224,
+     -0.2197095499597761
+    ],
+    "mcnemar_solo_candidato": 0,
+    "mcnemar_solo_default": 2,
+    "veredicto": "empeora"
+   },
+   "contra_rl": {
+    "dqn": {
+     "referencia": 3.6333333333333333,
+     "n_referencia": 30,
+     "diferencia": 8.916666666666668,
+     "ic95": [
+      7.1457979792541,
+      10.687535354079236
+     ],
+     "veredicto": "mejor"
+    },
+    "a2c": {
+     "referencia": 12.5,
+     "n_referencia": 30,
+     "diferencia": 0.05000000000000071,
+     "ic95": [
+      -1.6300228434419288,
+      1.7300228434419302
+     ],
+     "veredicto": "empata"
+    },
+    "ppo": {
+     "referencia": 10.5,
+     "n_referencia": 30,
+     "diferencia": 2.0500000000000007,
+     "ic95": [
+      0.323597538706075,
+      3.7764024612939266
+     ],
+     "veredicto": "mejor"
+    }
+   }
+  },
+  "pong_sesion": {
+   "mundo": "pong",
+   "candidato_ic95": [
+    0.852354583624721,
+    1.2096807627967614
+   ],
+   "candidato": 1.0310176732107412,
+   "n": 20,
+   "contra_default": {
+    "n": 20,
+    "candidato": 1.0310176732107412,
+    "default": 0.9944017476065378,
+    "diferencia": 0.036615925604203486,
+    "ic95": [
+     -0.14438044615088724,
+     0.21761229735929422
+    ],
+    "mcnemar_solo_candidato": 2,
+    "mcnemar_solo_default": 4,
+    "veredicto": "empata"
+   },
+   "contra_rl": {
+    "dqn": {
+     "referencia": 7.037366422438034,
+     "n_referencia": 100,
+     "diferencia": -6.006348749227293,
+     "ic95": [
+      -6.790105958276975,
+      -5.222591540177611
+     ],
+     "veredicto": "peor"
+    },
+    "a2c": {
+     "referencia": 2.780420535012644,
+     "n_referencia": 100,
+     "diferencia": -1.7494028618019026,
+     "ic95": [
+      -2.159547729828707,
+      -1.3392579937750981
+     ],
+     "veredicto": "peor"
+    },
+    "ppo": {
+     "referencia": 3.0080865081585544,
+     "n_referencia": 100,
+     "diferencia": -1.9770688349478132,
+     "ic95": [
+      -2.51914684402367,
+      -1.4349908258719561
+     ],
+     "veredicto": "peor"
+    }
+   }
+  },
+  "pong_vida": {
+   "mundo": "pong",
+   "candidato_ic95": [
+    0.8937287116004755,
+    1.0080602018118092
+   ],
+   "candidato": 0.9508944567061424,
+   "n": 20,
+   "contra_default": {
+    "n": 20,
+    "candidato": 0.9508944567061424,
+    "default": 0.9373650515247391,
+    "diferencia": 0.013529405181403267,
+    "ic95": [
+     -0.06823369136253919,
+     0.09529250172534572
+    ],
+    "mcnemar_solo_candidato": 1,
+    "mcnemar_solo_default": 1,
+    "veredicto": "empata"
+   },
+   "contra_rl": {
+    "dqn": {
+     "referencia": 0.8630341863156705,
+     "n_referencia": 100,
+     "diferencia": 0.08786027039047184,
+     "ic95": [
+      0.03143131673575157,
+      0.14428922404519212
+     ],
+     "veredicto": "mejor"
+    },
+    "a2c": {
+     "referencia": 0.9099216051642027,
+     "n_referencia": 100,
+     "diferencia": 0.04097285154193964,
+     "ic95": [
+      -0.014532032275338731,
+      0.096477735359218
+     ],
+     "veredicto": "empata"
+    },
+    "ppo": {
+     "referencia": 0.8792167144661548,
+     "n_referencia": 100,
+     "diferencia": 0.07167774223998757,
+     "ic95": [
+      0.014201714494789304,
+      0.12915376998518585
+     ],
+     "veredicto": "mejor"
+    }
+   }
+  },
+  "w4_anticipacion": {
+   "mundo": "w4",
+   "candidato_ic95": [
+    0.9154098276595227,
+    0.9808771468084282
+   ],
+   "candidato": 0.9481434872339755,
+   "n": 5,
+   "contra_default": {
+    "n": 5,
+    "candidato": 0.9481434872339755,
+    "default": 0.9557120614114755,
+    "diferencia": -0.007568574177500098,
+    "ic95": [
+     -0.027098140072299923,
+     0.011960991717299729
+    ],
+    "mcnemar_solo_candidato": 0,
+    "mcnemar_solo_default": 2,
+    "veredicto": "empata"
+   }
+  },
+  "w4_balance": {
+   "mundo": "w4",
+   "candidato_ic95": [
+    -7.488238263047137e-05,
+    5.568634240934482e-06
+   ],
+   "candidato": -3.465687419476844e-05,
+   "n": 5,
+   "contra_default": {
+    "n": 5,
+    "candidato": -3.465687419476844e-05,
+    "default": -2.1673544000037726e-05,
+    "diferencia": -1.2983330194730718e-05,
+    "ic95": [
+     -5.06365577801817e-05,
+     2.466989739072027e-05
+    ],
+    "mcnemar_solo_candidato": 0,
+    "mcnemar_solo_default": 2,
+    "veredicto": "empata"
+   }
+  },
+  "w4_vida": {
+   "mundo": "w4",
+   "candidato_ic95": [
+    27110.37367054035,
+    31210.826329459647
+   ],
+   "candidato": 29160.6,
+   "n": 5,
+   "contra_default": {
+    "n": 5,
+    "candidato": 29160.6,
+    "default": 30000.0,
+    "diferencia": -839.4,
+    "ic95": [
+     -2889.626329459649,
+     1210.8263294596486
+    ],
+    "mcnemar_solo_candidato": 0,
+    "mcnemar_solo_default": 2,
+    "veredicto": "empata"
+   }
+  }
+ }
+}

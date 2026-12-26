@@ -1,5 +1,5 @@
 """Hipótesis C (la novedad como premio intrínseco por necesidad) y D (grupos prospectivos de la salida)
-del cerebro en tasas (README 6.26; bioelastic/mundo/cerebro.py)."""
+del cerebro en tasas (README 6.27; bioelastic/mundo/cerebro.py)."""
 import sys
 from pathlib import Path
 

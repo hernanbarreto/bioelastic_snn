@@ -1,0 +1,124 @@
+{
+ "banco": "smnist_mir",
+ "aprendiz": "h3c_lo_vm_se",
+ "hp": {
+  "eta": 0.03,
+  "eps": 0.3,
+  "memoria": "episodica",
+  "por_asamblea": 50,
+  "n_dg": 512,
+  "k_dg": 16,
+  "n_sonda": 100,
+  "muestras": 4,
+  "max_ausentes": 8,
+  "n_ausente": 100,
+  "max_repasos": 2000,
+  "chequeo": 50,
+  "margen_fiel": 1000000000.0,
+  "k": 12,
+  "theta_on": 0.02
+ },
+ "semilla": 130,
+ "fase": "med",
+ "n_tareas": 5,
+ "acc": [
+  [
+   0.9953,
+   NaN,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9702,
+   0.8222,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9589,
+   0.8379,
+   0.8917,
+   NaN,
+   NaN
+  ],
+  [
+   0.9437,
+   0.811,
+   0.8239,
+   0.922,
+   NaN
+  ],
+  [
+   0.9579,
+   0.8232,
+   0.778,
+   0.8661,
+   0.7368
+  ]
+ ],
+ "A": 0.8323944035857618,
+ "F": 0.0553988956181477,
+ "BWT": -0.051481167900224084,
+ "A_diag": 0.8735793379059409,
+ "en_linea": 0.6234,
+ "en_linea_por_tarea": [
+  0.939,
+  0.539,
+  0.602,
+  0.626,
+  0.411
+ ],
+ "muestras_por_tarea": [
+  300,
+  1100,
+  1100,
+  600,
+  1100
+ ],
+ "muestras_media": 840.0,
+ "tareas_que_llegan": 2,
+ "lca_Z": [
+  0.1073,
+  0.1072,
+  0.0927,
+  0.1026,
+  0.1139,
+  0.1222,
+  0.1277,
+  0.1122,
+  0.1214,
+  0.1638,
+  0.1686
+ ],
+ "LCA10": 0.12178809370298732,
+ "spikes_por_inferencia": 4263.763732910156,
+ "capturas_acumuladas_por_tarea": null,
+ "sorpresas_error": null,
+ "laterales": null,
+ "spikes_laterales_por_muestra": null,
+ "sueno": {
+  "suenos": 17,
+  "repasos": 10850,
+  "repasos_por_muestra": 2.17,
+  "asambleas": 10,
+  "contextos_abiertos": 0,
+  "floats_memoria": 7930,
+  "sondas": 50,
+  "muestras_sonda": 5840,
+  "sonda_por_muestra": 1.168,
+  "alarmas": 17,
+  "habituaciones": 0,
+  "ausentes_sondeadas": 200,
+  "brecha_fidelidad": 0.00527993900595595,
+  "fiel": true,
+  "bytes_memoria": 473200,
+  "episodios": 500,
+  "confirmados": 0,
+  "refutados": 0,
+  "cambio_sinaptico_por_muestra": 0.0005887293128776946,
+  "cambio_sinaptico_al_dormir": 0.17315568025814548
+ },
+ "cpu_s": 8.724069024999999
+}

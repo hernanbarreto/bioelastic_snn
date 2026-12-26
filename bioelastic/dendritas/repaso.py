@@ -180,6 +180,14 @@ class Hipocampo:
     def maduras(self) -> list[Asamblea]:
         return [a for a in self.asambleas if a.n >= self.n_min]
 
+    def muestras_de(self, a: Asamblea, m: int, rng: np.random.Generator) -> np.ndarray:
+        """m muestras generadas de la asamblea a (las sondas del sueño por necesidad)."""
+        return np.clip(a.generar(rng.standard_normal((m, len(a.V)))), 0.0, 1.0)
+
+    def bytes_memoria(self) -> int:
+        """Bytes reales guardados, con el tipo de la implementación (float64)."""
+        return int(8 * self.floats())
+
     def error_real(self, y, errores, alfa: float = 0.1) -> None:
         """Error de anticipación de la corteza en las muestras reales de vigilia de cada clase, en la
         asamblea vigente de esa clase (media móvil)."""
@@ -323,6 +331,7 @@ class VigilanciaOlvido:
         self.n_sonda = int(n_sonda)
         self.margen_fiel = float(margen_fiel)
         self.brecha = None
+        self._hip = None
         self.theta_on = float(theta_on)
         self.theta_off = float(theta_on) / 2.0 if theta_off is None else float(theta_off)
         self.m, self.max_aus, self.n_ausente = int(muestras), int(max_ausentes), int(n_ausente)
@@ -351,9 +360,13 @@ class VigilanciaOlvido:
             return True
         return False
 
-    def _sonda(self, a: Asamblea, error_fn) -> float:
-        X = np.clip(a.generar(self.rng.standard_normal((self.m, len(a.V)))), 0.0, 1.0)
-        e = float(np.mean(error_fn(X, np.full(self.m, a.clase))))
+    def _sonda(self, a: Asamblea, error_fn) -> float | None:
+        """Error de la corteza en m muestras de la memoria a: generadas (Hipocampo) o episodios reales
+        (HipocampoEpisodico). None si la memoria no tiene muestras."""
+        X = self._hip.muestras_de(a, self.m, self.rng)
+        if X is None:
+            return None
+        e = float(np.mean(error_fn(X, np.full(len(X), a.clase))))
         self.muestras_sonda += self.m
         a.debil += 0.1 * (e - a.debil)
         return e
@@ -385,10 +398,13 @@ class VigilanciaOlvido:
         """Sonda de vigilia: refresca la referencia de una asamblea presente al azar y mide el olvido
         de las ausentes. True si hay que dormir (N >= theta_on); la alarma guarda las sondeadas."""
         self.sondas += 1
+        self._hip = hip
         pres = [a for a in hip.maduras() if hip.n_vigilia - a.ultima < self.n_ausente]
+        e = None
         if pres:
             p = pres[int(self.rng.integers(len(pres)))]
             e = self._sonda(p, error_fn)
+        if e is not None:
             p.ref = e if p.ref is None else p.ref + self.alfa * (e - p.ref)
             p.e_sonda = p.ref
             if p.e_real is not None:
@@ -397,9 +413,14 @@ class VigilanciaOlvido:
         pres, aus = self.candidatas(hip)
         if len(aus) > self.max_aus:
             aus = [aus[i] for i in self.rng.choice(len(aus), self.max_aus, replace=False)]
+        sondeadas = []
         for a in aus:
             e = self._sonda(a, error_fn)
+            if e is None:
+                continue
             a.e_sonda = e if a.e_sonda is None else a.e_sonda + self.alfa * (e - a.e_sonda)
+            sondeadas.append(a)
+        aus = sondeadas
         self.ausentes_sondeadas += len(aus)
         self.N = self.necesidad(aus)
         if aus and self.N >= self.theta_on:
@@ -414,7 +435,8 @@ class VigilanciaOlvido:
         """Durante el sueño, sobre las asambleas de la alarma: True si hay que despertar."""
         for a in self.alarma:
             e = self._sonda(a, error_fn)
-            a.e_sonda += self.alfa * (e - a.e_sonda)
+            if e is not None:
+                a.e_sonda += self.alfa * (e - a.e_sonda)
         self.N = self.necesidad(self.alarma)
         return self.N <= self.theta_off
 
@@ -429,14 +451,148 @@ class VigilanciaOlvido:
         self.habituaciones += 1
 
 
+class Episodio:
+    """Un episodio real: la entrada en uint8, su clase, las confirmaciones y si el mundo lo refutó."""
+
+    __slots__ = ("x", "y", "conf", "refutado", "clave")
+
+    def __init__(self, x: np.ndarray, y: int, clave: bytes):
+        self.x, self.y, self.clave = x, int(y), clave
+        self.conf = 0
+        self.refutado = False
+
+
+class HipocampoEpisodico(Hipocampo):
+    """Hipocampo de episodios (etapa 5, décima prueba; README 6.26). Guarda episodios reales, no un
+    modelo que genera.
+
+      giro dentado  cada entrada pasa por una expansión rala fija (rala.CapaRala: n_dg unidades, k_dg
+                    activas por inhibición global): separación de patrones (Marr 1971; McNaughton y
+                    Morris 1987; Yassa y Stark 2011). Entradas distintas dan códigos distintos.
+      CA3, índice   el código ralo es la clave de un índice (Teyler y DiScenna 1986): una entrada que
+                    vuelve completa su episodio. Si vuelve con la misma clase, el episodio se confirma.
+                    Si vuelve con otra, el mundo lo refutó: no se repasa más, y lo nuevo se guarda como
+                    episodio propio (reconsolidación por error de predicción, Sevenster et al. 2013).
+      almacén       por asamblea (clase y contexto, las de Hipocampo con k = 0, que llevan la media, la
+                    distancia típica y los contextos), hasta por_asamblea episodios por muestreo de
+                    reservorio; al llenarse, primero se descartan los refutados. La entrada se guarda en
+                    uint8 (el tipo de ER y A-GEM en MNIST).
+      repaso        episodios reales no refutados, con la prioridad por debilidad de su asamblea. Las
+                    sondas del sueño por necesidad usan los mismos episodios.
+
+    Memoria en bytes reales (bytes_memoria): n + 4 por episodio (entrada, clase, confirmaciones y
+    marca), 2 k_dg por entrada del índice y 8 (n + 6) por asamblea (media y escalares en float64)."""
+
+    def __init__(self, n_entrada: int, semilla: int, por_asamblea: int = 50, n_dg: int = 512, k_dg: int = 16,
+                 **kw):
+        from .rala import CapaRala
+        super().__init__(n_entrada, 0, semilla, **kw)
+        self.m = int(por_asamblea)
+        self.dg = CapaRala(n_entrada, int(n_dg), int(k_dg), semilla + 4091)
+        self.rng_ep = np.random.default_rng(semilla + 4093)
+        self.indice: dict[bytes, Episodio] = {}
+        self.episodios: dict[int, list[Episodio]] = {}
+        self.ofrecidos: dict[int, int] = {}
+        self.confirmados = 0
+        self.refutados = 0
+
+    def _claves(self, X: np.ndarray) -> list[bytes]:
+        Z = self.dg(np.asarray(X, np.float32))
+        return [np.flatnonzero(z).astype(np.int16).tobytes() for z in Z]
+
+    def observar(self, X: np.ndarray, y: np.ndarray) -> None:
+        X = np.asarray(X, np.float64)
+        y = np.asarray(y)
+        super().observar(X, y)
+        Q = np.clip(np.rint(X * 255.0), 0, 255).astype(np.uint8)
+        for q, c, clave in zip(Q, y, self._claves(X)):
+            c = int(c)
+            ep = self.indice.get(clave)
+            if ep is not None and not ep.refutado:
+                if ep.y == c:
+                    ep.conf += 1
+                    self.confirmados += 1
+                    continue
+                ep.refutado = True          # el mundo cambió lo que este episodio decía
+                self.refutados += 1
+            self._guardar(Episodio(q, c, clave), self.actual[c])
+
+    def _guardar(self, ep: Episodio, a: Asamblea) -> None:
+        i = id(a)
+        L = self.episodios.setdefault(i, [])
+        self.ofrecidos[i] = self.ofrecidos.get(i, 0) + 1
+        if len(L) < self.m:
+            L.append(ep)
+        else:
+            j = next((j for j, e in enumerate(L) if e.refutado), None)
+            if j is None:
+                j = int(self.rng_ep.integers(self.ofrecidos[i]))
+                if j >= self.m:
+                    return
+            viejo = L[j]
+            if self.indice.get(viejo.clave) is viejo:
+                del self.indice[viejo.clave]
+            L[j] = ep
+        self.indice[ep.clave] = ep
+
+    def validos(self, a: Asamblea) -> list[Episodio]:
+        return [e for e in self.episodios.get(id(a), []) if not e.refutado]
+
+    def maduras(self) -> list[Asamblea]:
+        return [a for a in self.asambleas if a.n >= self.n_min and self.validos(a)]
+
+    def muestras_de(self, a: Asamblea, m: int, rng: np.random.Generator) -> np.ndarray | None:
+        V = self.validos(a)
+        if not V:
+            return None
+        idx = rng.integers(len(V), size=m)
+        return np.stack([V[i].x for i in idx]).astype(np.float64) / 255.0
+
+    def generar(self, m: int, A: list[Asamblea] | None = None) -> tuple[np.ndarray, np.ndarray] | None:
+        """m episodios reales: asamblea por prioridad de debilidad, episodio al azar entre sus válidos."""
+        A = [a for a in (self.maduras() if A is None else A) if self.validos(a)]
+        if not A:
+            return None
+        if self.prioridad:
+            w = np.array([a.debil for a in A]) + 0.05
+            idx = self.rng.choice(len(A), size=m, p=w / w.sum())
+        else:
+            idx = self.rng.integers(len(A), size=m)
+        self._ultimo = (A, idx)
+        X = np.empty((m, self.n_entrada))
+        y = np.empty(m, np.int64)
+        for j in np.unique(idx):
+            sel = np.flatnonzero(idx == j)
+            X[sel] = self.muestras_de(A[j], len(sel), self.rng)
+            y[sel] = A[j].clase
+        return X, y
+
+    def n_episodios(self) -> int:
+        return int(sum(len(L) for L in self.episodios.values()))
+
+    def floats(self) -> int:
+        return int(sum(a.mu.size + 6 for a in self.asambleas))
+
+    def bytes_memoria(self) -> int:
+        return int(self.n_episodios() * (self.n_entrada + 4) + len(self.indice) * 2 * self.dg.k +
+                   8 * self.floats())
+
+
 class SuenoPorNecesidad:
-    """El hipocampo de la sexta prueba con la vigilancia del olvido como disparador del sueño."""
+    """El hipocampo de la sexta prueba (o el de episodios, memoria="episodica") con la vigilancia del
+    olvido como disparador del sueño."""
 
     def __init__(self, n_entrada: int, semilla: int, k: int = 12, theta_on: float = 0.1,
                  theta_off: float | None = None, n_sonda: int = 100, muestras: int = 8, max_ausentes: int = 16,
                  n_ausente: int = 100, max_repasos: int = 2000, chequeo: int = 50, margen_fiel: float = 0.15,
-                 **kw):
-        self.hip = Hipocampo(n_entrada, k, semilla, **kw)
+                 memoria: str = "generativa", por_asamblea: int = 50, n_dg: int = 512, k_dg: int = 16, **kw):
+        if memoria == "episodica":
+            self.hip = HipocampoEpisodico(n_entrada, semilla, por_asamblea=por_asamblea, n_dg=n_dg, k_dg=k_dg,
+                                          **kw)
+        elif memoria == "generativa":
+            self.hip = Hipocampo(n_entrada, k, semilla, **kw)
+        else:
+            raise ValueError(memoria)
         self.vig = VigilanciaOlvido(theta_on, theta_off, n_sonda, muestras, max_ausentes, n_ausente,
                                     max_repasos, chequeo, margen_fiel=margen_fiel, semilla=semilla)
         self.vigilia_muestras = 0
@@ -463,5 +619,9 @@ class SuenoPorNecesidad:
                 "alarmas": v.alarmas, "habituaciones": v.habituaciones,
                 "ausentes_sondeadas": v.ausentes_sondeadas,
                 "brecha_fidelidad": v.brecha, "fiel": v.fiel(),
+                "bytes_memoria": self.hip.bytes_memoria(),
+                "episodios": self.hip.n_episodios() if hasattr(self.hip, "n_episodios") else None,
+                "confirmados": getattr(self.hip, "confirmados", None),
+                "refutados": getattr(self.hip, "refutados", None),
                 "cambio_sinaptico_por_muestra": v.S_total / max(1, self.vigilia_muestras),
                 "cambio_sinaptico_al_dormir": float(np.mean(v.S_al_dormir)) if v.S_al_dormir else None}

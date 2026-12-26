@@ -1,0 +1,129 @@
+{
+ "experimento": "etapa 5, décima prueba, bancos: el sueño de episodios por necesidad (h3c_lo_vm_se) contra el default vigente (h3c_lo_vm), en los tres bancos de la comparación 1",
+ "fecha_preinscripcion": "2026-12-22",
+ "commit_base": "a5adde6",
+ "antecedente": "novena prueba (README 6.23): el sueño por necesidad con el hipocampo de factores gana en los tres bancos (81.2, 80.9 y 86.1 %) y daña en W4 (vida -7 093, anticipación -0.065), porque el modelo de factores genera conjunciones falsas; en el diagnóstico, repasar entradas reales sube el acierto en lo vigente (+5.7 y +2.1 puntos por sueño) y lo generado lo baja",
+ "mecanismo": {
+  "h3c_lo_vm_se": "RedTasas(salida='logodds', modos_eps=0.3, sueno={memoria: 'episodica', theta_on, ...}): repaso.HipocampoEpisodico. Giro dentado: expansión rala fija (rala.CapaRala, 512 unidades, 16 activas) que separa patrones; su código es la clave de un índice (CA3) que completa el episodio cuando la entrada vuelve; si vuelve con otra clase, el episodio queda refutado y no se repasa. Almacén de hasta 50 episodios reales por asamblea (clase y contexto), en uint8, por muestreo de reservorio, descartando primero los refutados. El disparador es el de la novena prueba (sonda del olvido de lo ausente, disparo de Schmitt) sobre episodios reales; sin control de realidad (margen_fiel infinito: los episodios son reales)",
+  "control": "h3c_lo_vm, el default vigente en los bancos, con la misma tasa y eps por banco"
+ },
+ "sueno_fijo": {
+  "memoria": "episodica",
+  "por_asamblea": 50,
+  "n_dg": 512,
+  "k_dg": 16,
+  "n_sonda": 100,
+  "muestras": 4,
+  "max_ausentes": 8,
+  "n_ausente": 100,
+  "max_repasos": 2000,
+  "chequeo": 50,
+  "margen_fiel": 1000000000.0,
+  "k": 12
+ },
+ "sueno_fijo_nota": "fijados en el desarrollo (semilla piloto 130 de smnist_mir y 100 a 103 de W4, descriptivo): 50 episodios por asamblea, el presupuesto por clase de ER; muestras 4 y max_ausentes 8 bajan el costo de las sondas a la mitad (en W4 llegaban a 1.0e-4 por paso); sin control de realidad, porque con episodios reales la brecha mide lo difícil de lo guardado (la fuente de ruido), no la fidelidad",
+ "calibracion": {
+  "parametro": "theta_on",
+  "grilla_theta_on": [
+   0.02,
+   0.05,
+   0.1
+  ],
+  "banco": "smnist_mir",
+  "semillas": [
+   130,
+   131,
+   132,
+   133,
+   134,
+   135,
+   136,
+   137,
+   138,
+   139
+  ],
+  "regla": "mayor acierto final medio A; empate dentro de tolerancia_A, menos repasos por muestra. Los permutados, W4 y el examen usan el mismo theta_on",
+  "tolerancia_A": 0.01,
+  "regla_borde": "si gana un extremo de la grilla, se informa y no se extiende"
+ },
+ "semillas_medicion": {
+  "smnist_mir": [
+   50,
+   51,
+   52,
+   53,
+   54,
+   55,
+   56,
+   57,
+   58,
+   59,
+   60,
+   61,
+   62,
+   63,
+   64,
+   65,
+   66,
+   67,
+   68,
+   69
+  ],
+  "pmnist_agem": [
+   40,
+   41,
+   42,
+   43,
+   44,
+   45,
+   46,
+   47,
+   48,
+   49
+  ],
+  "pmnist_hlop": [
+   40,
+   41,
+   42,
+   43,
+   44,
+   45,
+   46,
+   47,
+   48,
+   49
+  ]
+ },
+ "semillas_nota": "nuevas: los bancos usaron hasta ahora las semillas 0 a 49 (smnist_mir), 0 a 39 (permutados) y las piloto 100 a 129; la calibración usa las piloto 130 a 139",
+ "criterio": {
+  "medida": "acierto final A, pareado por semilla, IC 95 % t de A(h3c_lo_vm_se) - A(h3c_lo_vm)",
+  "regla_simetrica": "gana si el límite inferior del IC > 0, pierde si el superior < 0, empata si contiene el 0",
+  "victoria_en_bancos": "gana en al menos un banco y no pierde en ninguno"
+ },
+ "se_informa": "olvido F, acierto justo después de aprender, en línea, por tarea, CPU, spikes por inferencia, y del sueño: sueños, repasos y sondas por muestra, episodios, confirmados y refutados, y la memoria en bytes reales contra ER (392 000 bytes en uint8) y A-GEM (3 332 000)",
+ "publicado": {
+  "pmnist_agem": {
+   "A-GEM": 89.1,
+   "GEM": 89.5,
+   "RWALK": 85.7,
+   "EWC": 68.3,
+   "PROG-NN": 93.5
+  },
+  "pmnist_hlop": {
+   "HLOP": 95.15,
+   "EWC": 91.45,
+   "MR": 92.53,
+   "Baseline": 70.61
+  },
+  "smnist_mir": {
+   "ER": 82.1,
+   "ER-MIR": 87.6,
+   "GEN": 79.3,
+   "GEN-MIR": 82.1,
+   "GEM": 86.3,
+   "iid online": 86.8
+  }
+ },
+ "decision": "ver criterios_necesidad_se.json",
+ "procesos": "1, con nice 19"
+}

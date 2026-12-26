@@ -1,0 +1,124 @@
+{
+ "banco": "smnist_mir",
+ "aprendiz": "h3c_lo_vm_se",
+ "hp": {
+  "eta": 0.03,
+  "eps": 0.3,
+  "memoria": "episodica",
+  "por_asamblea": 50,
+  "n_dg": 512,
+  "k_dg": 16,
+  "n_sonda": 100,
+  "muestras": 4,
+  "max_ausentes": 8,
+  "n_ausente": 100,
+  "max_repasos": 2000,
+  "chequeo": 50,
+  "margen_fiel": 1000000000.0,
+  "k": 12,
+  "theta_on": 0.02
+ },
+ "semilla": 51,
+ "fase": "med",
+ "n_tareas": 5,
+ "acc": [
+  [
+   0.9967,
+   NaN,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9872,
+   0.8359,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9551,
+   0.6347,
+   0.8335,
+   NaN,
+   NaN
+  ],
+  [
+   0.9598,
+   0.8071,
+   0.802,
+   0.9199,
+   NaN
+  ],
+  [
+   0.8988,
+   0.7341,
+   0.6217,
+   0.8691,
+   0.7867
+  ]
+ ],
+ "A": 0.7820675018417936,
+ "F": 0.11560889276785921,
+ "BWT": -0.11560889276785921,
+ "A_diag": 0.8745546160560809,
+ "en_linea": 0.5252,
+ "en_linea_por_tarea": [
+  0.944,
+  0.326,
+  0.331,
+  0.63,
+  0.395
+ ],
+ "muestras_por_tarea": [
+  200,
+  1100,
+  1100,
+  700,
+  1100
+ ],
+ "muestras_media": 840.0,
+ "tareas_que_llegan": 2,
+ "lca_Z": [
+  0.0,
+  0.0759,
+  0.0927,
+  0.0924,
+  0.0908,
+  0.0926,
+  0.1121,
+  0.1775,
+  0.1818,
+  0.1878,
+  0.1891
+ ],
+ "LCA10": 0.11751558134536859,
+ "spikes_por_inferencia": 3921.6104888916016,
+ "capturas_acumuladas_por_tarea": null,
+ "sorpresas_error": null,
+ "laterales": null,
+ "spikes_laterales_por_muestra": null,
+ "sueno": {
+  "suenos": 12,
+  "repasos": 8750,
+  "repasos_por_muestra": 1.75,
+  "asambleas": 10,
+  "contextos_abiertos": 0,
+  "floats_memoria": 7930,
+  "sondas": 50,
+  "muestras_sonda": 4640,
+  "sonda_por_muestra": 0.928,
+  "alarmas": 12,
+  "habituaciones": 0,
+  "ausentes_sondeadas": 200,
+  "brecha_fidelidad": -0.04088377112120574,
+  "fiel": true,
+  "bytes_memoria": 473200,
+  "episodios": 500,
+  "confirmados": 0,
+  "refutados": 0,
+  "cambio_sinaptico_por_muestra": 0.0006557255056584836,
+  "cambio_sinaptico_al_dormir": 0.2644641889013049
+ },
+ "cpu_s": 9.107040212999998
+}

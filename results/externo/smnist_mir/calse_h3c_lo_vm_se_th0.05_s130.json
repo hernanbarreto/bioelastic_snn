@@ -1,0 +1,124 @@
+{
+ "banco": "smnist_mir",
+ "aprendiz": "h3c_lo_vm_se",
+ "hp": {
+  "eta": 0.03,
+  "eps": 0.3,
+  "memoria": "episodica",
+  "por_asamblea": 50,
+  "n_dg": 512,
+  "k_dg": 16,
+  "n_sonda": 100,
+  "muestras": 4,
+  "max_ausentes": 8,
+  "n_ausente": 100,
+  "max_repasos": 2000,
+  "chequeo": 50,
+  "margen_fiel": 1000000000.0,
+  "k": 12,
+  "theta_on": 0.05
+ },
+ "semilla": 130,
+ "fase": "med",
+ "n_tareas": 5,
+ "acc": [
+  [
+   0.9953,
+   NaN,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9806,
+   0.7909,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9768,
+   0.8178,
+   0.8266,
+   NaN,
+   NaN
+  ],
+  [
+   0.9532,
+   0.7561,
+   0.7892,
+   0.9074,
+   NaN
+  ],
+  [
+   0.9631,
+   0.7635,
+   0.5411,
+   0.8343,
+   0.7489
+  ]
+ ],
+ "A": 0.7701764150366488,
+ "F": 0.11125161054532454,
+ "BWT": -0.10451801603014332,
+ "A_diag": 0.8537908278607634,
+ "en_linea": 0.5248,
+ "en_linea_por_tarea": [
+  0.939,
+  0.423,
+  0.411,
+  0.508,
+  0.343
+ ],
+ "muestras_por_tarea": [
+  300,
+  1100,
+  1100,
+  900,
+  1100
+ ],
+ "muestras_media": 900.0,
+ "tareas_que_llegan": 2,
+ "lca_Z": [
+  0.1073,
+  0.1072,
+  0.0927,
+  0.1026,
+  0.1139,
+  0.1222,
+  0.1277,
+  0.1122,
+  0.1214,
+  0.1638,
+  0.1686
+ ],
+ "LCA10": 0.12178809370298732,
+ "spikes_por_inferencia": 4155.100936889648,
+ "capturas_acumuladas_por_tarea": null,
+ "sorpresas_error": null,
+ "laterales": null,
+ "spikes_laterales_por_muestra": null,
+ "sueno": {
+  "suenos": 9,
+  "repasos": 5400,
+  "repasos_por_muestra": 1.08,
+  "asambleas": 10,
+  "contextos_abiertos": 0,
+  "floats_memoria": 7930,
+  "sondas": 50,
+  "muestras_sonda": 3216,
+  "sonda_por_muestra": 0.6432,
+  "alarmas": 9,
+  "habituaciones": 0,
+  "ausentes_sondeadas": 200,
+  "brecha_fidelidad": 0.01017875099834463,
+  "fiel": true,
+  "bytes_memoria": 473200,
+  "episodios": 500,
+  "confirmados": 0,
+  "refutados": 0,
+  "cambio_sinaptico_por_muestra": 0.0007126471922107157,
+  "cambio_sinaptico_al_dormir": 0.38989943439648617
+ },
+ "cpu_s": 6.6522246719999885
+}

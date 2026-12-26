@@ -1,0 +1,124 @@
+{
+ "banco": "smnist_mir",
+ "aprendiz": "h3c_lo_vm_se",
+ "hp": {
+  "eta": 0.03,
+  "eps": 0.3,
+  "memoria": "episodica",
+  "por_asamblea": 50,
+  "n_dg": 512,
+  "k_dg": 16,
+  "n_sonda": 100,
+  "muestras": 4,
+  "max_ausentes": 8,
+  "n_ausente": 100,
+  "max_repasos": 2000,
+  "chequeo": 50,
+  "margen_fiel": 1000000000.0,
+  "k": 12,
+  "theta_on": 0.02
+ },
+ "semilla": 66,
+ "fase": "med",
+ "n_tareas": 5,
+ "acc": [
+  [
+   0.9939,
+   NaN,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.956,
+   0.8976,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9546,
+   0.7733,
+   0.8597,
+   NaN,
+   NaN
+  ],
+  [
+   0.9371,
+   0.7385,
+   0.8314,
+   0.9265,
+   NaN
+  ],
+  [
+   0.9069,
+   0.7101,
+   0.6307,
+   0.8676,
+   0.8351
+  ]
+ ],
+ "A": 0.7900703361021865,
+ "F": 0.14059833222965784,
+ "BWT": -0.14059833222965784,
+ "A_diag": 0.9025490018859127,
+ "en_linea": 0.5444,
+ "en_linea_por_tarea": [
+  0.915,
+  0.348,
+  0.398,
+  0.537,
+  0.524
+ ],
+ "muestras_por_tarea": [
+  300,
+  1100,
+  1100,
+  600,
+  1100
+ ],
+ "muestras_media": 840.0,
+ "tareas_que_llegan": 2,
+ "lca_Z": [
+  0.015,
+  0.0927,
+  0.0929,
+  0.1466,
+  0.1587,
+  0.1079,
+  0.1073,
+  0.1362,
+  0.1257,
+  0.1835,
+  0.1744
+ ],
+ "LCA10": 0.12188997842070236,
+ "spikes_por_inferencia": 3979.586944580078,
+ "capturas_acumuladas_por_tarea": null,
+ "sorpresas_error": null,
+ "laterales": null,
+ "spikes_laterales_por_muestra": null,
+ "sueno": {
+  "suenos": 13,
+  "repasos": 8800,
+  "repasos_por_muestra": 1.76,
+  "asambleas": 10,
+  "contextos_abiertos": 0,
+  "floats_memoria": 7930,
+  "sondas": 50,
+  "muestras_sonda": 4632,
+  "sonda_por_muestra": 0.9264,
+  "alarmas": 13,
+  "habituaciones": 1,
+  "ausentes_sondeadas": 200,
+  "brecha_fidelidad": -0.010613445250752387,
+  "fiel": true,
+  "bytes_memoria": 473200,
+  "episodios": 500,
+  "confirmados": 0,
+  "refutados": 0,
+  "cambio_sinaptico_por_muestra": 0.000652846851751383,
+  "cambio_sinaptico_al_dormir": 0.24772610239261456
+ },
+ "cpu_s": 8.07255823600002
+}

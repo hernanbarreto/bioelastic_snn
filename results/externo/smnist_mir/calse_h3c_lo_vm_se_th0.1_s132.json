@@ -1,0 +1,124 @@
+{
+ "banco": "smnist_mir",
+ "aprendiz": "h3c_lo_vm_se",
+ "hp": {
+  "eta": 0.03,
+  "eps": 0.3,
+  "memoria": "episodica",
+  "por_asamblea": 50,
+  "n_dg": 512,
+  "k_dg": 16,
+  "n_sonda": 100,
+  "muestras": 4,
+  "max_ausentes": 8,
+  "n_ausente": 100,
+  "max_repasos": 2000,
+  "chequeo": 50,
+  "margen_fiel": 1000000000.0,
+  "k": 12,
+  "theta_on": 0.1
+ },
+ "semilla": 132,
+ "fase": "med",
+ "n_tareas": 5,
+ "acc": [
+  [
+   0.9967,
+   NaN,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9792,
+   0.6528,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9324,
+   0.6787,
+   0.7513,
+   NaN,
+   NaN
+  ],
+  [
+   0.8686,
+   0.4177,
+   0.6846,
+   0.8812,
+   NaN
+  ],
+  [
+   0.9253,
+   0.6792,
+   0.3431,
+   0.786,
+   0.7292
+  ]
+ ],
+ "A": 0.6925696157490815,
+ "F": 0.1435722405867221,
+ "BWT": -0.13708350405391115,
+ "A_diag": 0.8022364189922104,
+ "en_linea": 0.393,
+ "en_linea_por_tarea": [
+  0.927,
+  0.166,
+  0.196,
+  0.356,
+  0.32
+ ],
+ "muestras_por_tarea": [
+  300,
+  1100,
+  1100,
+  1100,
+  1100
+ ],
+ "muestras_media": 940.0,
+ "tareas_que_llegan": 1,
+ "lca_Z": [
+  0.0,
+  0.0,
+  0.07,
+  0.0922,
+  0.0927,
+  0.0923,
+  0.0926,
+  0.0927,
+  0.1294,
+  0.1696,
+  0.1878
+ ],
+ "LCA10": 0.09264560498603051,
+ "spikes_por_inferencia": 3708.609848022461,
+ "capturas_acumuladas_por_tarea": null,
+ "sorpresas_error": null,
+ "laterales": null,
+ "spikes_laterales_por_muestra": null,
+ "sueno": {
+  "suenos": 2,
+  "repasos": 1950,
+  "repasos_por_muestra": 0.39,
+  "asambleas": 10,
+  "contextos_abiertos": 0,
+  "floats_memoria": 7930,
+  "sondas": 50,
+  "muestras_sonda": 1896,
+  "sonda_por_muestra": 0.3792,
+  "alarmas": 2,
+  "habituaciones": 0,
+  "ausentes_sondeadas": 200,
+  "brecha_fidelidad": -0.006126669006039709,
+  "fiel": true,
+  "bytes_memoria": 473200,
+  "episodios": 500,
+  "confirmados": 0,
+  "refutados": 0,
+  "cambio_sinaptico_por_muestra": 0.000725762371813471,
+  "cambio_sinaptico_al_dormir": 1.7523081897415977
+ },
+ "cpu_s": 6.194463311999982
+}

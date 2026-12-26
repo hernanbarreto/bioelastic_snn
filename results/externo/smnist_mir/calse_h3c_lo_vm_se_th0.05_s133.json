@@ -1,0 +1,124 @@
+{
+ "banco": "smnist_mir",
+ "aprendiz": "h3c_lo_vm_se",
+ "hp": {
+  "eta": 0.03,
+  "eps": 0.3,
+  "memoria": "episodica",
+  "por_asamblea": 50,
+  "n_dg": 512,
+  "k_dg": 16,
+  "n_sonda": 100,
+  "muestras": 4,
+  "max_ausentes": 8,
+  "n_ausente": 100,
+  "max_repasos": 2000,
+  "chequeo": 50,
+  "margen_fiel": 1000000000.0,
+  "k": 12,
+  "theta_on": 0.05
+ },
+ "semilla": 133,
+ "fase": "med",
+ "n_tareas": 5,
+ "acc": [
+  [
+   0.9972,
+   NaN,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9655,
+   0.8756,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9735,
+   0.7973,
+   0.8693,
+   NaN,
+   NaN
+  ],
+  [
+   0.9409,
+   0.7434,
+   0.8394,
+   0.9255,
+   NaN
+  ],
+  [
+   0.8634,
+   0.6964,
+   0.4392,
+   0.7064,
+   0.8341
+  ]
+ ],
+ "A": 0.7078871021364251,
+ "F": 0.2405428683807072,
+ "BWT": -0.2405428683807072,
+ "A_diag": 0.9003213968409909,
+ "en_linea": 0.5074,
+ "en_linea_por_tarea": [
+  0.938,
+  0.173,
+  0.566,
+  0.455,
+  0.405
+ ],
+ "muestras_por_tarea": [
+  300,
+  1100,
+  1100,
+  800,
+  1100
+ ],
+ "muestras_media": 880.0,
+ "tareas_que_llegan": 2,
+ "lca_Z": [
+  0.0,
+  0.0684,
+  0.1076,
+  0.1073,
+  0.1073,
+  0.112,
+  0.1079,
+  0.1085,
+  0.1188,
+  0.1578,
+  0.1258
+ ],
+ "LCA10": 0.10193853427895982,
+ "spikes_por_inferencia": 4207.728271484375,
+ "capturas_acumuladas_por_tarea": null,
+ "sorpresas_error": null,
+ "laterales": null,
+ "spikes_laterales_por_muestra": null,
+ "sueno": {
+  "suenos": 5,
+  "repasos": 7300,
+  "repasos_por_muestra": 1.46,
+  "asambleas": 10,
+  "contextos_abiertos": 0,
+  "floats_memoria": 7930,
+  "sondas": 50,
+  "muestras_sonda": 3872,
+  "sonda_por_muestra": 0.7744,
+  "alarmas": 5,
+  "habituaciones": 0,
+  "ausentes_sondeadas": 200,
+  "brecha_fidelidad": -0.0379704004155188,
+  "fiel": true,
+  "bytes_memoria": 473200,
+  "episodios": 500,
+  "confirmados": 0,
+  "refutados": 0,
+  "cambio_sinaptico_por_muestra": 0.0006972942157415673,
+  "cambio_sinaptico_al_dormir": 0.646093851851765
+ },
+ "cpu_s": 7.19058941199998
+}

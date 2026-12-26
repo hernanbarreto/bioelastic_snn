@@ -1,0 +1,124 @@
+{
+ "banco": "smnist_mir",
+ "aprendiz": "h3c_lo_vm_se",
+ "hp": {
+  "eta": 0.03,
+  "eps": 0.3,
+  "memoria": "episodica",
+  "por_asamblea": 50,
+  "n_dg": 512,
+  "k_dg": 16,
+  "n_sonda": 100,
+  "muestras": 4,
+  "max_ausentes": 8,
+  "n_ausente": 100,
+  "max_repasos": 2000,
+  "chequeo": 50,
+  "margen_fiel": 1000000000.0,
+  "k": 12,
+  "theta_on": 0.02
+ },
+ "semilla": 68,
+ "fase": "med",
+ "n_tareas": 5,
+ "acc": [
+  [
+   0.9962,
+   NaN,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9816,
+   0.8291,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9589,
+   0.8217,
+   0.9098,
+   NaN,
+   NaN
+  ],
+  [
+   0.966,
+   0.8173,
+   0.8911,
+   0.851,
+   NaN
+  ],
+  [
+   0.9612,
+   0.8232,
+   0.8308,
+   0.8565,
+   0.7292
+  ]
+ ],
+ "A": 0.8401957240649981,
+ "F": 0.028575363355339417,
+ "BWT": -0.028575363355339417,
+ "A_diag": 0.8630560147492696,
+ "en_linea": 0.5676,
+ "en_linea_por_tarea": [
+  0.929,
+  0.322,
+  0.712,
+  0.474,
+  0.401
+ ],
+ "muestras_por_tarea": [
+  300,
+  1100,
+  600,
+  1000,
+  1100
+ ],
+ "muestras_media": 820.0,
+ "tareas_que_llegan": 3,
+ "lca_Z": [
+  0.0,
+  0.0845,
+  0.0927,
+  0.1168,
+  0.1255,
+  0.1513,
+  0.1076,
+  0.1118,
+  0.1192,
+  0.1312,
+  0.1493
+ ],
+ "LCA10": 0.10817107242639157,
+ "spikes_por_inferencia": 3993.9061737060547,
+ "capturas_acumuladas_por_tarea": null,
+ "sorpresas_error": null,
+ "laterales": null,
+ "spikes_laterales_por_muestra": null,
+ "sueno": {
+  "suenos": 16,
+  "repasos": 11250,
+  "repasos_por_muestra": 2.25,
+  "asambleas": 10,
+  "contextos_abiertos": 0,
+  "floats_memoria": 7930,
+  "sondas": 50,
+  "muestras_sonda": 6120,
+  "sonda_por_muestra": 1.224,
+  "alarmas": 16,
+  "habituaciones": 1,
+  "ausentes_sondeadas": 200,
+  "brecha_fidelidad": -0.019099679227086677,
+  "fiel": true,
+  "bytes_memoria": 473200,
+  "episodios": 500,
+  "confirmados": 0,
+  "refutados": 0,
+  "cambio_sinaptico_por_muestra": 0.0006633668020964251,
+  "cambio_sinaptico_al_dormir": 0.20730212565513284
+ },
+ "cpu_s": 10.728252142000002
+}

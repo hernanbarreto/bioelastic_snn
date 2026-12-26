@@ -1,0 +1,124 @@
+{
+ "banco": "smnist_mir",
+ "aprendiz": "h3c_lo_vm_se",
+ "hp": {
+  "eta": 0.03,
+  "eps": 0.3,
+  "memoria": "episodica",
+  "por_asamblea": 50,
+  "n_dg": 512,
+  "k_dg": 16,
+  "n_sonda": 100,
+  "muestras": 4,
+  "max_ausentes": 8,
+  "n_ausente": 100,
+  "max_repasos": 2000,
+  "chequeo": 50,
+  "margen_fiel": 1000000000.0,
+  "k": 12,
+  "theta_on": 0.1
+ },
+ "semilla": 137,
+ "fase": "med",
+ "n_tareas": 5,
+ "acc": [
+  [
+   0.9962,
+   NaN,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.982,
+   0.7062,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.8473,
+   0.3795,
+   0.825,
+   NaN,
+   NaN
+  ],
+  [
+   0.9466,
+   0.618,
+   0.666,
+   0.9104,
+   NaN
+  ],
+  [
+   0.93,
+   0.5622,
+   0.3629,
+   0.7654,
+   0.7529
+  ]
+ ],
+ "A": 0.67466698196071,
+ "F": 0.20432464495070926,
+ "BWT": -0.20432464495070926,
+ "A_diag": 0.8381266979212774,
+ "en_linea": 0.4484,
+ "en_linea_por_tarea": [
+  0.962,
+  0.223,
+  0.32,
+  0.443,
+  0.294
+ ],
+ "muestras_por_tarea": [
+  200,
+  1100,
+  1100,
+  900,
+  1100
+ ],
+ "muestras_media": 880.0,
+ "tareas_que_llegan": 2,
+ "lca_Z": [
+  0.0787,
+  0.1266,
+  0.14,
+  0.1428,
+  0.1077,
+  0.1771,
+  0.1849,
+  0.1522,
+  0.113,
+  0.1159,
+  0.1444
+ ],
+ "LCA10": 0.1348549323017408,
+ "spikes_por_inferencia": 3913.907470703125,
+ "capturas_acumuladas_por_tarea": null,
+ "sorpresas_error": null,
+ "laterales": null,
+ "spikes_laterales_por_muestra": null,
+ "sueno": {
+  "suenos": 3,
+  "repasos": 1800,
+  "repasos_por_muestra": 0.36,
+  "asambleas": 10,
+  "contextos_abiertos": 0,
+  "floats_memoria": 7930,
+  "sondas": 50,
+  "muestras_sonda": 1864,
+  "sonda_por_muestra": 0.3728,
+  "alarmas": 3,
+  "habituaciones": 0,
+  "ausentes_sondeadas": 200,
+  "brecha_fidelidad": -0.022872059704204292,
+  "fiel": true,
+  "bytes_memoria": 473200,
+  "episodios": 500,
+  "confirmados": 0,
+  "refutados": 0,
+  "cambio_sinaptico_por_muestra": 0.0007480680843960727,
+  "cambio_sinaptico_al_dormir": 1.2064985999265143
+ },
+ "cpu_s": 6.81524868599999
+}

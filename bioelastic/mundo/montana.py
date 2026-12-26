@@ -185,6 +185,7 @@ def codificar(o: ObsMontana, accion_previa: int) -> np.ndarray:
 class Interfaz:
     N_SENTIDOS = N_SENTIDOS
     N_ACTOS = N_ACTOS
+    ACTO_REPOSO = NADA            # el acto de reposo, para el sueño (README 6.26)
     codificar = staticmethod(codificar)
     simbolo = staticmethod(simbolo)
 

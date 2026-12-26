@@ -1,0 +1,124 @@
+{
+ "banco": "smnist_mir",
+ "aprendiz": "h3c_lo_vm_se",
+ "hp": {
+  "eta": 0.03,
+  "eps": 0.3,
+  "memoria": "episodica",
+  "por_asamblea": 50,
+  "n_dg": 512,
+  "k_dg": 16,
+  "n_sonda": 100,
+  "muestras": 4,
+  "max_ausentes": 8,
+  "n_ausente": 100,
+  "max_repasos": 2000,
+  "chequeo": 50,
+  "margen_fiel": 1000000000.0,
+  "k": 12,
+  "theta_on": 0.02
+ },
+ "semilla": 64,
+ "fase": "med",
+ "n_tareas": 5,
+ "acc": [
+  [
+   0.9929,
+   NaN,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.982,
+   0.8893,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9608,
+   0.8213,
+   0.8597,
+   NaN,
+   NaN
+  ],
+  [
+   0.9778,
+   0.8071,
+   0.8469,
+   0.8872,
+   NaN
+  ],
+  [
+   0.9622,
+   0.8213,
+   0.7193,
+   0.8333,
+   0.7963
+  ]
+ ],
+ "A": 0.8264694393069665,
+ "F": 0.07325550876844905,
+ "BWT": -0.07325550876844905,
+ "A_diag": 0.8850738463217256,
+ "en_linea": 0.6024,
+ "en_linea_por_tarea": [
+  0.952,
+  0.647,
+  0.499,
+  0.565,
+  0.349
+ ],
+ "muestras_por_tarea": [
+  200,
+  900,
+  1000,
+  700,
+  1100
+ ],
+ "muestras_media": 780.0,
+ "tareas_que_llegan": 4,
+ "lca_Z": [
+  0.0,
+  0.0406,
+  0.1539,
+  0.121,
+  0.1599,
+  0.1302,
+  0.1693,
+  0.1726,
+  0.1735,
+  0.1765,
+  0.1766
+ ],
+ "LCA10": 0.13401246507629486,
+ "spikes_por_inferencia": 3984.1836547851562,
+ "capturas_acumuladas_por_tarea": null,
+ "sorpresas_error": null,
+ "laterales": null,
+ "spikes_laterales_por_muestra": null,
+ "sueno": {
+  "suenos": 18,
+  "repasos": 11450,
+  "repasos_por_muestra": 2.29,
+  "asambleas": 10,
+  "contextos_abiertos": 0,
+  "floats_memoria": 7930,
+  "sondas": 50,
+  "muestras_sonda": 5552,
+  "sonda_por_muestra": 1.1104,
+  "alarmas": 18,
+  "habituaciones": 1,
+  "ausentes_sondeadas": 200,
+  "brecha_fidelidad": -0.003147473526036458,
+  "fiel": true,
+  "bytes_memoria": 473200,
+  "episodios": 500,
+  "confirmados": 0,
+  "refutados": 0,
+  "cambio_sinaptico_por_muestra": 0.0005871001014864305,
+  "cambio_sinaptico_al_dormir": 0.16308336152400849
+ },
+ "cpu_s": 9.200531288000008
+}

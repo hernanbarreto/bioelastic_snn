@@ -1,0 +1,124 @@
+{
+ "banco": "smnist_mir",
+ "aprendiz": "h3c_lo_vm_se",
+ "hp": {
+  "eta": 0.03,
+  "eps": 0.3,
+  "memoria": "episodica",
+  "por_asamblea": 50,
+  "n_dg": 512,
+  "k_dg": 16,
+  "n_sonda": 100,
+  "muestras": 4,
+  "max_ausentes": 8,
+  "n_ausente": 100,
+  "max_repasos": 2000,
+  "chequeo": 50,
+  "margen_fiel": 1000000000.0,
+  "k": 12,
+  "theta_on": 0.02
+ },
+ "semilla": 69,
+ "fase": "med",
+ "n_tareas": 5,
+ "acc": [
+  [
+   0.9953,
+   NaN,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9764,
+   0.8355,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   0.9433,
+   0.7929,
+   0.8965,
+   NaN,
+   NaN
+  ],
+  [
+   0.9489,
+   0.7654,
+   0.8228,
+   0.9129,
+   NaN
+  ],
+  [
+   0.9522,
+   0.7693,
+   0.7834,
+   0.8726,
+   0.8064
+  ]
+ ],
+ "A": 0.8367806061941698,
+ "F": 0.06563665871301147,
+ "BWT": -0.06563665871301147,
+ "A_diag": 0.8892899331645789,
+ "en_linea": 0.5916,
+ "en_linea_por_tarea": [
+  0.92,
+  0.407,
+  0.583,
+  0.608,
+  0.44
+ ],
+ "muestras_por_tarea": [
+  300,
+  1100,
+  1100,
+  900,
+  1100
+ ],
+ "muestras_media": 900.0,
+ "tareas_que_llegan": 2,
+ "lca_Z": [
+  0.0086,
+  0.0743,
+  0.0708,
+  0.1075,
+  0.1078,
+  0.111,
+  0.1303,
+  0.11,
+  0.1452,
+  0.1095,
+  0.1449
+ ],
+ "LCA10": 0.10180958521384054,
+ "spikes_por_inferencia": 4099.295120239258,
+ "capturas_acumuladas_por_tarea": null,
+ "sorpresas_error": null,
+ "laterales": null,
+ "spikes_laterales_por_muestra": null,
+ "sueno": {
+  "suenos": 14,
+  "repasos": 12300,
+  "repasos_por_muestra": 2.46,
+  "asambleas": 10,
+  "contextos_abiertos": 0,
+  "floats_memoria": 7930,
+  "sondas": 50,
+  "muestras_sonda": 6872,
+  "sonda_por_muestra": 1.3744,
+  "alarmas": 14,
+  "habituaciones": 0,
+  "ausentes_sondeadas": 200,
+  "brecha_fidelidad": -0.02248686367046058,
+  "fiel": true,
+  "bytes_memoria": 473200,
+  "episodios": 500,
+  "confirmados": 0,
+  "refutados": 0,
+  "cambio_sinaptico_por_muestra": 0.0006629006579882116,
+  "cambio_sinaptico_al_dormir": 0.23308020141692914
+ },
+ "cpu_s": 10.490112548000013
+}

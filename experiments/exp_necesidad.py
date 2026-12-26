@@ -28,6 +28,7 @@ Uso (nice y un hilo; caché reanudable por semilla):
     NECESIDAD=e5f ... auditar_balance | saturacion lo,pc 100-119 | resumen_saturacion
     NECESIDAD=e5f ... correr lo,lo_siempre 1698-1969 | veredicto_e5f   etapa 4 con log-odds
     NECESIDAD=sn ... correr vm,sn 2786-3057 | veredicto_sn   sueño por necesidad (README 6.23)
+    NECESIDAD=se ... correr vm,se 3900-4171 | veredicto_se   sueño de episodios (README 6.26)
     NECESIDAD=e4vm ... correr vm,vm_siempre 4400-4671   etapa 4 con el default vigente (exp_etapa4_vm.py)
 """
 from __future__ import annotations
@@ -83,6 +84,11 @@ CONDICIONES = {"a": ("completa", "deficit"), "b": ("completa", "siempre"), "c": 
                "sn": ("completa", "alostatica_informacion",
                       {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
                        "sueno": "sueno_mundo"}),
+               # etapa 5, décima prueba (README 6.26): el mismo cerebro con el sueño de episodios, por
+               # necesidad y seguro (criterios_necesidad_se.json)
+               "se": ("completa", "alostatica_informacion",
+                      {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
+                       "sueno": "sueno_mundo"}),
                # la etapa 4 con la salida en log-odds (README, chequeo de la etapa 4 con la salida en
                # log-odds): el mismo aprendizaje sin compuerta, que aprende en cada paso
                "lo_siempre": ("completa", "siempre", {"salida": "logodds", "eta": "eta_logodds"}),
@@ -99,7 +105,7 @@ CONDICIONES = {"a": ("completa", "deficit"), "b": ("completa", "siempre"), "c": 
                "ra": ("completa", "alostatica_informacion",
                       {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_rala", "modos": "eps_modos",
                        "rala": "rala_n", "rala_activas": "rala_k"}),
-               # curiosidad y memoria temporal (README 6.26): el default vigente (vm) con la novedad como
+               # curiosidad y memoria temporal (README 6.27): el default vigente (vm) con la novedad como
                # premio intrínseco por necesidad (hipótesis C, w de la calibración en MountainCar), con los
                # grupos prospectivos de la salida (hipótesis D) y con las dos
                "cu": ("completa", "alostatica_informacion",
@@ -1550,7 +1556,37 @@ def veredicto_su(prefijo=PREFIJO):
     print(json.dumps({k: out[k] for k in ("criterios", "prueba_valida", "pasa_al_default", "fraccion_estable",
                                           "costo_del_sueno")}, indent=1, default=float))
     return out
-def veredicto_sn(prefijo=PREFIJO):
+def veredicto_se(prefijo=PREFIJO):
+    """Etapa 5, décima prueba (criterios_necesidad_se.json): los criterios de veredicto_sn con el
+    candidato se, y la causa de la pérdida de vida de la regla 8 de 2.5, con el libro de energía."""
+    out = veredicto_sn(prefijo, cand="se")
+    if out is None:
+        return None
+    crit = json.loads(CRITERIOS.read_text())
+    semillas = crit["semillas_medicion"]
+    se = [_hecho(f"{prefijo}_se_s{s_}") for s_ in semillas]
+    vm = [_hecho(f"{prefijo}_vm_s{s_}") for s_ in semillas]
+    for r in se + vm:
+        F = r["flujos"]
+        r["_gasto_por_paso"] = F["gasto"] / max(r["vida"], 1)
+        r["_penalidad_por_paso"] = F["penalidad"] / max(r["vida"], 1)
+        r["_ingreso_por_paso"] = F["ingreso"] / max(r["vida"], 1)
+        r["_e_sueno_sonda_por_paso"] = (r.get("energia_sueno", 0.0) + r.get("energia_sonda", 0.0)) / max(r["vida"], 1)
+    L = {k: comparar(se, vm, k) for k in ("_gasto_por_paso", "_penalidad_por_paso", "_ingreso_por_paso",
+                                          "_e_sueno_sonda_por_paso")}
+    c1, c2 = out["criterios"]["1_vida_no_inferior"], out["criterios"]["2_anticipacion_no_inferior"]
+    causa = None if c1 else ("vive menos porque aprende peor" if not c2 else "vive menos por energía")
+    out["libro_de_energia"] = L
+    out["causas_de_muerte"] = {c: dict(zip(*np.unique([r["causa"] for r in R if r["murio"]], return_counts=True)))
+                               for c, R in (("se", se), ("vm", vm))}
+    out["causa_de_la_perdida_de_vida"] = causa
+    _guardar(f"{prefijo}_veredicto", out)
+    print(json.dumps({"causa_de_la_perdida_de_vida": causa,
+                      "libro": {k: [v["media"], v["ic95"]] for k, v in L.items()}}, indent=1, default=float))
+    return out
+
+
+def veredicto_sn(prefijo=PREFIJO, cand="sn"):
     """Etapa 5, novena prueba (criterios_necesidad_sn.json), parte del mundo, por la regla 8 de 2.5:
     el sueño por necesidad no empeora W4 contra el default vigente (vm). (1) Vida no inferior: IC 95 %
     de sn - 0.9 vm > 0 y McNemar no significativo a favor de vm; (2) anticipación no inferior: IC de
@@ -1558,27 +1594,27 @@ def veredicto_sn(prefijo=PREFIJO):
     crit = json.loads(CRITERIOS.read_text())
     semillas = crit["semillas_medicion"]
     M = crit["margenes"]
-    R = {c: [_hecho(f"{prefijo}_{c}_s{s_}") for s_ in semillas] for c in ("sn", "vm")}
+    R = {c: [_hecho(f"{prefijo}_{c}_s{s_}") for s_ in semillas] for c in (cand, "vm")}
     faltan = {c: sum(r is None for r in v) for c, v in R.items() if any(r is None for r in v)}
     if faltan:
         print("faltan vidas:", faltan)
         return None
-    sn, vm = R["sn"], R["vm"]
-    C = {"vida_sn-0.9vm": comparar(sn, vm, factor=1 - M["vida"]), "vida_sn-vm": comparar(sn, vm),
-         "anticipacion_sn-vm": comparar(sn, vm, "pred_real_acierto"),
-         "balance_sn-vm": comparar(sn, vm, "balance_por_paso"),
-         "energia_aprender_sn-vm": comparar(sn, vm, "energia_aprender_por_paso")}
+    sn, vm = R[cand], R["vm"]
+    C = {f"vida_{cand}-0.9vm": comparar(sn, vm, factor=1 - M["vida"]), f"vida_{cand}-vm": comparar(sn, vm),
+         f"anticipacion_{cand}-vm": comparar(sn, vm, "pred_real_acierto"),
+         f"balance_{cand}-vm": comparar(sn, vm, "balance_por_paso"),
+         f"energia_aprender_{cand}-vm": comparar(sn, vm, "energia_aprender_por_paso")}
     for tp in ("vuelve", "nueva"):
         par = [(x, y) for x, y in zip(sn, vm) if (x.get("acierto_por_tipo") or {}).get(tp) is not None
                and (y.get("acierto_por_tipo") or {}).get(tp) is not None]
         if len(par) > 2:
-            C[f"anticipacion_{tp}_sn-vm"] = comparar([{**x, "t": x["acierto_por_tipo"][tp]} for x, _ in par],
+            C[f"anticipacion_{tp}_{cand}-vm"] = comparar([{**x, "t": x["acierto_por_tipo"][tp]} for x, _ in par],
                                                      [{**y, "t": y["acierto_por_tipo"][tp]} for _, y in par], "t")
-    reap = {c: {tp: _reap(R[c], tp) for tp in ("vuelve", "nueva")} for c in ("sn", "vm")}
-    est = {c: [estabilidad(r) for r in R[c]] for c in ("sn", "vm")}
+    reap = {c: {tp: _reap(R[c], tp) for tp in ("vuelve", "nueva")} for c in (cand, "vm")}
+    est = {c: [estabilidad(r) for r in R[c]] for c in (cand, "vm")}
     frac_est = {c: float(np.mean([e is not None and e["estable"] for e in v])) for c, v in est.items()}
-    c1 = no_inferior(C["vida_sn-0.9vm"], 0.0)
-    c2 = bool(C["anticipacion_sn-vm"]["ic95"][0] > -M["anticipacion"])
+    c1 = no_inferior(C[f"vida_{cand}-0.9vm"], 0.0)
+    c2 = bool(C[f"anticipacion_{cand}-vm"]["ic95"][0] > -M["anticipacion"])
     su = [r["sueno_resumen"] for r in sn]
     sueno = {k: float(np.mean([r[k] for r in sn])) for k in
              ("suenos", "repasos", "pasos_dormido", "fraccion_dormido", "sondas", "alarmas", "energia_sueno",
@@ -1592,7 +1628,7 @@ def veredicto_sn(prefijo=PREFIJO):
     sueno["habituaciones"] = float(np.mean([x["habituaciones"] for x in su]))
     sueno["cambio_sinaptico_por_muestra"] = float(np.mean([x["cambio_sinaptico_por_muestra"] for x in su]))
     out = {"semillas": [semillas[0], semillas[-1], len(semillas)], "sueno": crit["diseno"]["sueno"],
-           "tabla": tabla(semillas, prefijo, ("sn", "vm")), "comparaciones": C, "reaprendizaje_por_tipo": reap,
+           "tabla": tabla(semillas, prefijo, (cand, "vm")), "comparaciones": C, "reaprendizaje_por_tipo": reap,
            "fraccion_estable": frac_est, "costo_del_sueno": sueno,
            "criterios": {"1_vida_no_inferior": c1, "2_anticipacion_no_inferior": c2},
            "w4_no_empeora": bool(c1 and c2)}
@@ -2303,6 +2339,8 @@ def main(argv):
         veredicto_su()
     elif cmd == "veredicto_sn":
         veredicto_sn()
+    elif cmd == "veredicto_se":
+        veredicto_se()
     elif cmd == "auditar_balance":
         r = auditar_balance()
         print(json.dumps(r, indent=1, default=float)[:20000])
