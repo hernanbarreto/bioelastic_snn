@@ -152,6 +152,7 @@ Fragmentos cortos en GIF; cada uno enlaza al video completo. Las galerías compl
 | Repaso despierto | Prueba formal: no entra | Candidato | 6.25 |
 | Tercer factor en las ocultas | Prueba formal: no gana en ningún mundo | Candidato | 6.25 |
 | Consolidación en la sinapsis | Calibración: no pasa la compuerta, no se midió. Diagnóstico: filtra una política madura y atrasa a la red cuando el mundo cambia | Candidato | 6.27 |
+| Modo de bajo consumo | Prueba formal en los juegos: gasta 18 a 33 % menos, no concluyente en Pong y no se distingue de una red más chica | Candidato | 6.29 |
 | Curiosidad: la novedad como premio | Prueba formal: explora en MountainCar y empeora Pong, CartPole y W4 | Candidato | 6.28 |
 | Predicción larga: grupos prospectivos | Prueba formal: no gana en ningún mundo | Candidato | 6.28 |
 | Herencia entre generaciones | Diseño | Posterior | Lo que sigue |
@@ -224,8 +225,10 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    ([6.27](#627-consolidación-en-la-sinapsis-variables-lentas-en-el-actor-el-crítico-y-toda-la-red)):
    filtra el ruido de una política madura y atrasa a la red cuando el mundo cambia. Forma siguiente, sin medir: el vínculo
    entre la vía rápida y la lenta sujeto a la utilidad propia, que retiene cuando el rendimiento es estable y se suelta
-   cuando cae. En prueba, un modo de bajo consumo, en el que la deuda baja la actividad de las ocultas y no toca la
-   política. Predecir el futuro descontado no alcanzó ([6.28](#628-curiosidad-y-memoria-temporal-la-novedad-como-premio-y-la-predicción-larga));
+   cuando cae. El modo de bajo
+   consumo ([6.29](#629-modo-de-bajo-consumo-la-deuda-baja-la-actividad-de-las-ocultas)) ahorra energía y no
+   rinde más: la deuda no es lo que limita a la red. Forma siguiente para el gasto, sin medir: que el hambre no abra la
+   plasticidad de la corteza cuando la anticipación ya es buena. Predecir el futuro descontado no alcanzó ([6.28](#628-curiosidad-y-memoria-temporal-la-novedad-como-premio-y-la-predicción-larga));
    la forma siguiente, sin medir, es un modelo directo encadenado, con el acto como entrada. Queda además anticipar con más de un cuadro, la capacidad que falta para pasar del nivel
    26 cuando la información alcanza.
 7. **Etapa 5, siguiente pieza.** La proyección ortogonal hebbiana cerró su ciclo de pruebas en el
@@ -291,6 +294,9 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
 14. **Control de capacidad.** Toda pieza nueva se compara también contra el default con más unidades,
    con el mismo gasto de energía o de parámetros. Así queda probado que aporta algo que no se obtiene
    solo agrandando la red.
+   Medido en 6.29: con 25 unidades por oculta en lugar de 32, Breakout y CartPole empatan con 20 a 24 % menos de spikes,
+   y el Pong que evoluciona pierde 0.95 niveles. El default es más grande de lo que piden dos mundos y no de lo que
+   pide el tercero.
 15. **Cota del circuito lateral: hecha.** La regla de Sanger de la velocidad por modo podía divergir si las ocultas se
    saturaban de golpe ([6.25](#625-velocidad-de-aprendizaje-repaso-despierto-y-tercer-factor-en-las-ocultas)). La norma de cada
    fila lateral está acotada en 1.5, y el default es idéntico bit a bit donde no divergía
@@ -1349,6 +1355,8 @@ por qué regla. Las filas van de la más reciente a la más antigua. La fecha es
 
 | Fecha | Decisión | Evidencia | Regla |
 |---|---|---|---|
+| 2026-12-26 | Modo de bajo consumo: no pasa al default y queda como candidata con tests (`CerebroTasas(bajo_consumo=...)`). Sin confirmación y sin W4. Las 20 semillas no se amplían | Ningún juego empeora y el gasto baja 18 a 33 %; el nivel en Pong puede haber bajado hasta 1.35, más que el margen de 0.995; empata con el default de 25 unidades, que gasta casi lo mismo ([6.29](#629-modo-de-bajo-consumo-la-deuda-baja-la-actividad-de-las-ocultas)) | Decisión preinscrita: ningún mundo no concluyente y ganarle a los dos controles; control de capacidad (Lo que sigue 14) |
+| 2026-12-26 | Bajar la deuda deja de ser una vía para que la red rinda más. Una pieza que solo ahorra se juzga por energía, con el rendimiento no inferior | Sin pagar spikes ni sinapsis, el default no juega mejor en ningún mundo y pierde 3.4 niveles en Pong y 16 pasos en CartPole ([6.29](#629-modo-de-bajo-consumo-la-deuda-baja-la-actividad-de-las-ocultas)) | Principio de prioridad ([2.5](#25-plan-de-investigación-por-etapas)) |
 | 2026-12-25 | Curiosidad y predicción larga: no pasan al default y quedan como candidatas con tests (`CerebroTasas(curiosidad=9.0)`, `CerebroTasas(prospectiva=(0.8, 0.95))`). Las dos funciones siguen abiertas, con otra forma propuesta para cada una | La curiosidad corrige la exploración en MountainCar (12 de 20 vidas cumplen el criterio, contra 0) y empeora Pong, CartPole y W4; la predicción larga no gana en ningún mundo y gasta más ([6.28](#628-curiosidad-y-memoria-temporal-la-novedad-como-premio-y-la-predicción-larga)) | Mejorar dos o más mundos, no empeorar ninguno y regla 8 (preinscripción, enmienda 4) |
 | 2026-12-25 | Curiosidad: se mide con peso 9, y no con el 27 que ganó la calibración | Con 27, las vidas piloto de W4 duran el 78 % de las del default; con 9, el 91 % ([6.28](#628-curiosidad-y-memoria-temporal-la-novedad-como-premio-y-la-predicción-larga)) | Chequeo de W4 preinscrito: anticipación y al menos el 90 % de la vida |
 | 2026-12-25 | Curiosidad y predicción larga: la decisión sale de una batería propia, con la lógica del examen único, y no de sus 5 semillas | 6.24 y 6.25 mostraron que 5 semillas no detectan daños; fijado antes de medir ([6.28](#628-curiosidad-y-memoria-temporal-la-novedad-como-premio-y-la-predicción-larga)) | Preinscripción, enmienda 4 ([5.4](#54-preinscripción-de-criterios)) |
@@ -6809,6 +6817,104 @@ vida cumple el criterio; «gasto igualado» le cobra el gasto del default.
 - Dos citas de la preinscripción tenían mal el autor: el trabajo de Ma, Zhao y Li figuraba como «Yang et al.» y el de
   Rafiee et al., como «Zheng et al.».
 
+### 6.29 Modo de bajo consumo: la deuda baja la actividad de las ocultas
+
+En los juegos la red vive con hambre. La hipótesis es que, si la deuda baja la actividad de las ocultas sin tocar la
+política ni la temperatura, la red gasta menos por la misma conducta, sale antes de la deuda y no rinde menos.
+**La pieza no entra al default.** Gasta entre 18 y 33 % menos de spikes y ningún juego empeora, pero en el Pong que
+evoluciona no se pudo descartar una pérdida, y no se distingue de una red más chica con el mismo gasto. **La causa de fondo
+es que la deuda no limita el rendimiento:** el default sin pagar ni un spike no juega mejor en ningún mundo, y juega
+peor en dos. Criterios en `experiments/bajo_consumo_criterios.json`, preinscritos antes de calibrar (c6dcdb81); banco en
+`experiments/exp_bajo_consumo.py`; diagnósticos en `experiments/diag_bajo_consumo.py` y
+`experiments/diag_energia_gratis.py`; resultados en `results/bajo_consumo/`; tests en `tests/test_bajo_consumo.py`.
+Metadato: 2026-12-26.
+
+**Lo que se leyó antes de diseñar.**
+
+- **Corteza.** Con restricción de alimento, la corteza visual del ratón usa 29 % menos ATP en sus corrientes excitatorias
+  y pierde precisión: la sintonía se ensancha 32 %. La tasa de spikes no cambia, y la leptina, la señal de reserva, lo
+  revierte ([Padamsey et al. 2022](https://doi.org/10.1016/j.neuron.2021.10.024)). Un modelo de código óptimo con
+  presupuesto de energía y tasa fija reproduce ese ensanchamiento
+  ([Hung et al. 2025](https://arxiv.org/abs/2507.07874)).
+- **Drosophila.** En ayuno, la mosca deja de formar la memoria aversiva de largo plazo, que es cara, y conserva una más
+  barata; forzarle la cara le acorta la supervivencia
+  ([Plaçais y Preat 2013](https://www.bio.espci.fr/sites/www.bio.espci.fr/IMG/pdf/placaispreat2013_.pdf)). Aprender una
+  asociación le cuesta unos 100 mJ, con mucha incertidumbre
+  ([Girard et al. 2023](https://nottingham-repository.worktribe.com/OutputFile/16497270)).
+- **Diferencia declarada.** En la corteza baja el costo por spike y no la cantidad. Acá el mundo cobra spikes, así que
+  la misma función, gastar menos con deuda, se hace bajando la actividad.
+
+**Diagnóstico previo** (semillas piloto 100 a 105). La necesidad de energía es mayor que 0 en el 99.7 % de los pasos de
+Pong, en el 100 % de Breakout y de MountainCar y en el 58 % de CartPole. Subir una unidad el umbral de las ocultas de una
+red madura baja el gasto entre 11 y 18 % sin una pérdida clara en 20 000 pasos. Las unidades tónicas, que disparan
+casi constante, son el 16 % del gasto de las ocultas en Breakout, el 8 % en CartPole y menos del 1 % en los otros dos. Que la corteza deje de
+aprender ahorra más, entre 17 y 41 %.
+
+**La pieza** (`CerebroTasas(bajo_consumo={"kappa", "tau"})`). La necesidad de energía de g3, filtrada con 1 000 pasos, da m
+entre 0 y 1, y el umbral de todas las ocultas sube κ m en la entrada de su sigmoide, al percibir y al aprender. Con la
+reserva llena es el default bit a bit. La calibración (semillas 100 a 105) eligió κ 1 por la regla preinscrita:
+puntaje de rendimiento −0.04 y 21 % menos de gasto variable; con κ 0.5, −0.16; con κ 2, −0.81.
+
+**Medición** (semillas 7000 a 7019, y 7000 a 7009 en MountainCar; default corrido de nuevo en la misma máquina). El ahorro de
+spikes gana por construcción, así que solo cuenta como mejora si el rendimiento es no inferior, con un margen de un desvío
+entre semillas del default. Controles con las mismas semillas: el default con 25 unidades por oculta, que iguala el
+gasto en las piloto, y el mismo umbral más alto desde el nacimiento, sin mirar la energía.
+
+| Medida | Default | Bajo consumo | Diferencia con el default | Red de 25 | Umbral fijo |
+|---|---|---|---|---|---|
+| Pong, sesión: golpes por peloteo | 0.99 | 1.14 | +0.15 [−0.13, 0.42] | 1.25 | 1.19 |
+| Pong, vida: tasa final | 0.937 | 0.953 | +0.015 [−0.071, 0.102] | 0.980 | 0.977 |
+| Pong que evoluciona: nivel final (margen 0.995) | 14.40 | 13.85 | −0.55 [**−1.35**, 0.25] | 13.45 | 13.45 |
+| Breakout: ladrillos por episodio | 3.69 | 5.29 | +1.60 [−0.50, 3.71] | 3.97 | 3.50 |
+| CartPole: pasos en pie | 406.8 | 421.8 | +14.9 [−10.6, 40.5] | 413.2 | 426.0 |
+| MountainCar: retorno | −200 | −200 | 0 | — | — |
+| Pong: spikes por paso | 762 | 512 | −250 [−287, −213] | 604 | 445 |
+| Breakout: spikes por paso | 957 | 756 | −201 [−250, −152] | 761 | 786 |
+| CartPole: spikes por paso | 809 | 662 | −147 [−193, −101] | 612 | 545 |
+| MountainCar: spikes por paso | 917 | 658 | −259 [−295, −223] | — | — |
+| Pong: fracción de la vida con E < 0 | 0.51 | 0.33 | −0.18 [−0.26, −0.09] | 0.36 | 0.27 |
+| CartPole: fracción de la vida con E < 0 | 0.40 | 0.19 | −0.21 [−0.29, −0.12] | 0.21 | 0.14 |
+
+- **Contra el default.** Ningún juego empeora. Breakout, CartPole y MountainCar mejoran por energía. Pong queda **no
+  concluyente**: el nivel puede haber bajado hasta 1.35, más que el margen. La decisión exigía que ningún mundo quedara
+  así, y no se amplían semillas.
+- **Contra la red de 25 unidades.** Empata en las cinco medidas de rendimiento, con el mismo gasto en Breakout y CartPole y 92
+  spikes menos en Pong. No queda probado que aporte algo que no se obtenga achicando la red.
+- **Contra el umbral fijo.** Gana Breakout (+1.79, IC [0.03, 3.55]), una de cinco medidas y por poco, y empata las demás.
+- **Veredicto preinscrito: no entra.** La enmienda 3 habilitaba una confirmación en 100 semillas nuevas solo si la pieza se
+  distinguía de los dos controles; no se distinguió, y no se corrió. W4 tampoco: la decisión ya no podía cambiar
+  (enmienda 2). Queda como candidata fuera del default, con tests.
+
+**Causa: la deuda no es lo que limita a la red** (descriptivo, semillas piloto 190 a 199, vidas enteras). El mismo default,
+pagando sus spikes y sinapsis o sin pagarlos. Es el techo de cualquier pieza que solo ahorre energía.
+
+| Medida | Paga | Gratis | Gratis − paga |
+|---|---|---|---|
+| Pong, dificultad fija: tasa de golpe, pasos 10 000 a 50 000 | 0.951 | 0.857 | −0.094 [−0.215, 0.026] |
+| Pong que evoluciona: nivel final | 14.8 | 11.4 | **−3.4 [−6.7, −0.1]** |
+| Breakout: ladrillos por episodio | 4.93 | 4.92 | −0.01 [−3.55, 3.53] |
+| CartPole: pasos en pie | 427 | 411 | **−16 [−28, −5]** |
+
+- **Con energía gratis la red no aprende mejor, y en dos mundos aprende peor.** Es lo que se espera de una recompensa que es la
+  reducción del impulso: con la reserva llena, acertar no premia. Esa explicación no está aislada: la necesidad
+  también abre la compuerta g3.
+- Cierra una hipótesis que venía de [6.19.1](#6191-prueba-de-maestría): la deuda acompaña a las vidas malas, y sacarla no las
+  mejora. Ahorrar vale por el tercer nivel de la prioridad, la energía, y por la vida donde la deuda mata, como en W4.
+
+**¿Es el default más grande de lo que necesita?** Depende del mundo. Con 25 unidades por oculta en lugar de 32, Breakout y
+CartPole empatan con 20 a 24 % menos de spikes. El Pong que evoluciona pierde 0.95 niveles (IC [−1.79, −0.11]): ahí la
+capacidad se usa. Achicar el default no es gratis.
+
+**Siguiente forma candidata** (propuesta, sin medir; mecanismo distinto). **Que la deuda no pague aprendizaje que no hace
+falta.** Hoy g3 abre la plasticidad de la corteza con hambre aunque la anticipación ya sea buena, y aprender es hasta el
+41 % del gasto. La mosca hace lo contrario: con hambre corta la memoria cara. La forma es que la necesidad de energía
+abra la plasticidad solo si además queda error de anticipación por bajar. Se juzga por no inferioridad en los juegos y
+por vida en W4, no por rendimiento. Prueba que la refutaría: que la anticipación se deteriore, como cuando se congeló la
+corteza en 6.24.
+
+**Limitaciones.** 20 semillas, con vidas bimodales en Breakout. El ancho de la red chica se igualó en 3 semillas piloto, y en
+la medición gasta 18 % más que la pieza en Pong. El diagnóstico del techo tiene 10 semillas.
+
 ## 7. Registro de resultados negativos
 
 Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de la medición; las
@@ -6816,6 +6922,7 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 
 | Fecha | Componente | Qué se probó | Qué pasó | Causa |
 |---|---|---|---|---|
+| 2026-12-26 | Modo de bajo consumo | La deuda sostenida sube el umbral de las ocultas, en Pong, Breakout y CartPole (20 semillas) y MountainCar (10), contra el default, una red de 25 unidades y un umbral fijo ([6.29](#629-modo-de-bajo-consumo-la-deuda-baja-la-actividad-de-las-ocultas)) | Empata el rendimiento con menos gasto; el nivel en el Pong que evoluciona queda no concluyente (−0.55, IC [−1.35, 0.25]). No se distingue de la red chica. No pasa al default | La deuda no limita el rendimiento: con la energía gratis el default no juega mejor, y en Pong y CartPole juega peor. La pieza ahorra, y achicar la red ahorra lo mismo |
 | 2026-12-25 | Curiosidad: la novedad como premio | Lo poco visto premia al actor y al crítico cuando la energía baja, en MountainCar (20 semillas), Breakout (20), Pong (30), CartPole (10) y W4 (136) ([6.28](#628-curiosidad-y-memoria-temporal-la-novedad-como-premio-y-la-predicción-larga)) | Gana MountainCar (+41.9, IC [26.3, 57.5]) y Breakout (+2.46, IC [0.16, 4.75]). Pierde la sesión de Pong (−0.57, IC [−0.86, −0.28]), el final de CartPole (−56, IC [−96, −15]) y W4 (McNemar 21 a 10 en contra) | En Pong, el daño sigue igual si el premio pierde la dirección: apunta a su tamaño, el 60 % del error de TD, y no a lo que premia. En W4, el gasto. La caída de CartPole no quedó aislada: no hay evidencia de que sea que el premio no se apague. La mejora de Breakout no se repite en los pilotos ni en el examen |
 | 2026-12-25 | Predicción larga: grupos prospectivos | La salida anticipa además el futuro descontado del símbolo, a 5 y 20 pasos, y su error enseña a las ocultas, en la misma batería y en Pong con 32 + 32 sitios ([6.28](#628-curiosidad-y-memoria-temporal-la-novedad-como-premio-y-la-predicción-larga)) | No gana en ninguna prueba. Con 32 + 32 sitios, el nivel empata (+1.80, IC [−0.10, 3.70]) y tampoco se separa de una red más grande. Gasta entre 11 y 36 % más de spikes | El objetivo depende de la política y no contiene la trayectoria: aun sin error de aprendizaje, da el punto de llegada con R² 0.21 |
 | 2026-12-25 | Medición, reproducibilidad | Repetir una vida guardada en otro procesador ([6.28](#628-curiosidad-y-memoria-temporal-la-novedad-como-premio-y-la-predicción-larga)) | La vida se separa: la semilla 4000 de CartPole, en el episodio 55 | El redondeo cambia con y sin instrucciones AVX-512. Las comparaciones pareadas valen como estadística; la igualdad bit a bit, solo en el mismo tipo de procesador |
