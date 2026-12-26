@@ -5,7 +5,7 @@ Se guarda en la rama `control` del repo, porque la máquina de trabajo puede ree
 
 ## Estado
 - ACTIVOS (máximo 2, Opus 5.6):
-  - explorar en la elección: agente a28447cc337b4d18f, worktree wt/progreso, rama agent/progreso.
+  - explorar cuando la vida no enseña: agente a28447cc337b4d18f, worktree wt/progreso, rama agent/progreso.
   - batería, modos contra tasa: worktree wt/bateria, rama agent/bateria, agente a216db5834ddc45fd.
 - EN ESPERA:
   1. mundo validado donde el default olvide (requisito de todo lo que combate el olvido).
@@ -44,3 +44,4 @@ Se guarda en la rama `control` del repo, porque la máquina de trabajo puede ree
 - 2026-12-26 11:33 UTC: control, sin cortes. MountainCar del factorial COMPLETO (40 semillas): llegan a la cima 14 con modos 0 y tasa 0.1 (versión anterior), 3 con modos 0 y tasa 0.3, 0 con modos 0.3 y tasa 0.1, 2 con el default. Siguen diagnóstico, W4 y los otros juegos. Explorar en la elección: 121 de 150 vidas de Pong, final -0.042 ± 0.028, trabadas 13 contra 3, 12 000 pasos más lenta: camino a no pasar.
 - 2026-12-26 13:35 UTC: REINICIO de la máquina (agentes cortados desde las 13:04), archivos intactos. Batería y progreso reanudados.
 - 2026-12-26 14:36 UTC: control, sin cortes. W4 del factorial (41 semillas): vida 27 900 default, 22 750 modos con tasa 0.1, 15 910 versión anterior, 13 480 sin modos con tasa 0.3; anticipación 0.945, 0.903, 0.808, 0.773. La versión anterior NO puede volver a ser el default. Breakout en curso. Batería pilotea la próxima forma: el crítico lee solo la entrada (adenda 4). Progreso: controles finales.
+- 2026-12-26 15:00 UTC: EXPLORAR EN LA ELECCIÓN CERRADA (6855e2f5, 6.33), no pasa la compuerta. El yugo de 60 vidas aisló la causa del daño en Pong: es lo que se escribe en el actor (25 trabadas contra 0), no la conducta distinta (2). Sin escribirlo queda el costo de actuar con sesgo donde no hace falta. Main verificado. Sigue el mismo agente: explorar solo cuando la vida no enseña nada, leído en el error de TD.
