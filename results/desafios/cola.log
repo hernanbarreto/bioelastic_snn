@@ -1,0 +1,13 @@
+On branch agent/desafios
+Your branch is ahead of 'origin/agent/desafios' by 6 commits.
+  (use "git push" to publish your local commits)
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   bioelastic/mundo/cerebro.py
+	modified:   experiments/desafios_criterios.json
+	modified:   experiments/exp_desafios.py
+	modified:   tests/test_desafios.py
+
+no changes added to commit (use "git add" and/or "git commit -a")
