@@ -15,6 +15,10 @@ propias visitas (tau_r y tau_l), y LP(x) = suma x_i (lenta_i - rápida_i) / suma
   constante  lo mismo, con E fijo en su media de la vida: solo queda el transitorio de nacer en 1, un conteo de
              visitas. Es el control: lo que «uno» comparte con él es novedad, no progreso
   visto      las medias sin sesgo de nacimiento (num / den): solo cuenta la mejora medida. Es el progreso
+  antes      como «visto», leído antes de que llegue el error de este paso: lo que la zona viene mejorando, sin la
+             suerte de este instante
+Nulo exacto, `congelada`: la misma vida leída por la red final, que ya no aprende. Su progreso verdadero es cero:
+lo que la señal marque ahí es mezcla de situaciones distintas dentro de una zona, no aprendizaje.
 
     python experiments/diag_progreso.py correr {montana|carro|pong|breakout} A-B
     python experiments/diag_progreso.py informe
@@ -37,15 +41,15 @@ from bioelastic.mundo import pong as PG  # noqa: E402
 SALIDA = RAIZ / "results" / "progreso" / "diagnostico"
 PASOS = {"pong": 50000, "carro": 50000, "montana": 100000, "breakout": 200000}
 TAUS = ((10, 100), (30, 300), (100, 1000))
-NACER = ("uno", "constante", "visto")
-ETAS = (0.3, 0.03)
+NACER = ("uno", "constante", "visto", "antes")
+ETAS = (0.3,)
 BANDAS = (0.0, 0.05, 0.15, 0.4, 1.0, 9.0)      # energía mecánica del auto: 0 en el fondo, 1 en la meta
 
 
 def vida(mundo: str, s: int, version: str = "default") -> dict:
     """Una vida con lo que la red percibe, su acto, su error de anticipación, |delta| y lo que mide el mundo."""
     P = PASOS[mundo]
-    reg = {k: [] for k in ("x", "a", "err", "valido", "delta", "util")}
+    reg = {k: [] for k in ("x", "a", "err", "valido", "delta", "util", "s")}
     if mundo == "pong":
         cfg = C.cfg_pong("pong8", 10**9)
         ag = PG.AgentePong(cfg, s, version)
@@ -59,6 +63,7 @@ def vida(mundo: str, s: int, version: str = "default") -> dict:
     def resultado(sim, valido, nec, E=None):
         reg["err"].append(1.0 - float(red.pred[int(sim)]))
         reg["valido"].append(bool(valido))
+        reg["s"].append(int(sim))
         res0(sim, valido, nec, E=E)
 
     def aprender(d, g):
@@ -83,7 +88,17 @@ def vida(mundo: str, s: int, version: str = "default") -> dict:
         for _ in range(P):
             a = ag.paso(o)
             o = m.paso(a, ag.spikes, ag.sinapsis)
-    return {k: np.array(v) for k, v in reg.items()}
+    out = {k: np.array(v) for k, v in reg.items()}
+    # la red final, congelada, sobre la misma vida
+    e = out["x"]
+    r = red.red
+    for l in range(1, r.L + 1):
+        e = 1.0 / (1.0 + np.exp(-(r.gain * (e @ r.W[l].T + r.b[l]) - 2.0)))
+    p = (e[:, :4] + red.eps_pred) / (e[:, :4].sum(1, keepdims=True) + 4 * red.eps_pred)
+    fin = np.ones(len(p))
+    fin[1:] = 1.0 - p[np.arange(len(p) - 1), out["s"][1:]]
+    out["err_congelada"] = fin
+    return out
 
 
 def error_entrada(X: np.ndarray, A: np.ndarray, eta: float) -> np.ndarray:
@@ -112,19 +127,22 @@ def progreso(X: np.ndarray, E: np.ndarray, val: np.ndarray, tr: float, tl: float
     M = {}
 
     def tabla():
-        if nacer == "visto":
+        if nacer in ("visto", "antes"):
             v = dr > 1e-6
             return np.where(v, nl / np.maximum(dl, 1e-12) - nr / np.maximum(dr, 1e-12), 0.0)
         return (nl + 1 - dl) - (nr + 1 - dr)
 
     for t in range(1, len(X)):
         x = X[t - 1]
+        if nacer == "antes":
+            T = tabla()
         if val[t]:
             nr += x / tr * (E[t] - nr)
             nl += x / tl * (E[t] - nl)
             dr += x / tr * (1 - dr)
             dl += x / tl * (1 - dl)
-        T = tabla()
+        if nacer != "antes":
+            T = tabla()
         LP[t] = float(x @ T) / max(float(x.sum()), 1e-9)
         if t in mapas:
             M[t] = T.copy()
@@ -150,7 +168,7 @@ def resumen(mundo: str, d: dict) -> dict:
     X, A, U = d["x"], d["a"], d["util"]
     P = len(X)
     v1 = np.ones(P, bool)
-    err = {"simbolo": (d["err"], d["valido"])}
+    err = {"simbolo": (d["err"], d["valido"]), "congelada": (d["err_congelada"], d["valido"])}
     for eta in ETAS:
         err[f"entrada_{eta}"] = (error_entrada(X, A, eta), v1)
     tramos = {"0-4k": (1, 4000), "4k-20k": (4000, 20000), "20k-fin": (20000, P), "ultimo": (int(0.8 * P), P)}
@@ -167,7 +185,7 @@ def resumen(mundo: str, d: dict) -> dict:
         out.setdefault("error", {})[nom] = {k: float(E[a:b][val[a:b]].mean()) for k, (a, b) in tramos.items()}
         for tr, tl in TAUS:
             mp = (4000, 10000, 30000, 99999) if mundo == "montana" else ()
-            for nac in NACER:
+            for nac in (NACER if nom == "simbolo" else NACER[2:]) if nom != "entrada_0.3" else NACER[:3]:
                 sen[f"{nom}|{tr}-{tl}|{nac}"] = progreso(X, E, val, tr, tl, nac, mp)
     sen["novedad"] = (novedad(X), {})
     for nom, (L, M) in sen.items():
