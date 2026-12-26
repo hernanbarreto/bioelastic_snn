@@ -44,7 +44,11 @@
    "w4": "40 vidas, los criterios de la regla 8: vida - 0.9 default con IC sobre 0 y sin McNemar en contra; anticipación con IC sobre -0.03"
   },
   "alcance": "la regla vale solo para esta pieza; no reabre el valor de lo desconocido con w 10",
-  "si_nadie_pasa": "no se mide; causa aislada y otra forma"
+  "si_nadie_pasa": "no se mide; causa aislada y otra forma",
+  "semillas_corte": [
+   300,
+   340
+  ]
  },
  "fijados": {
   "explorar": null
@@ -174,5 +178,11 @@
   "pruebas": "las de 6.28 (exp_curiosidad.pruebas): regla de prioridad por mundo, IC 95 % pareado y McNemar. W4 por la regla 8",
   "decision": "entra al default si mejora dos mundos o más, no empeora ninguno, cumple la regla 8 en W4, y no pierde contra grande ni contra exp_azar en ningún mundo donde se corran y les gana en al menos uno. Deuda de energía e inducida, como en 6.28 (enmienda 4). Los bancos externos no tienen actor ni paso siguiente: no aplica"
  },
- "semillas_nota": "diseño 230 a 289; calibración 290 a 449; medición 4200 a 4229 y W4 5000 a 5135"
+ "semillas_nota": "diseño 230 a 289; calibración 290 a 449; medición 4200 a 4229 y W4 5000 a 5135",
+ "enmienda_1": {
+  "fecha": "2026-12-26",
+  "momento": "con la compuerta de w 100 leída y ninguna vida de Pong de w 300 ni de w 1 000 leída",
+  "texto": "corte por futilidad para w 300 y w 1 000: se corren primero 40 vidas de Pong (300 a 339); si en ellas el IC 95 % de la sesión y el de los pasos hasta el criterio quedan enteros del lado malo, ese w falla y no se completan las 150. Solo puede adelantar un rechazo: para pasar siguen haciendo falta las 150",
+  "causa": "w 100 falla en las tres medidas de Pong (sesión -0.50, IC [-0.64, -0.37]; 11 883 pasos de atraso, IC [10 156, 13 611]) y un sesgo mayor cuesta otras 100 minutos por w"
+ }
 }

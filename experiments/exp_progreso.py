@@ -57,19 +57,21 @@ def preparar(cond: str) -> None:
     elif cond in ("exp", "exp_azar"):
         VERSIONES[cond] = dict(explorar=float(fij["explorar"]))
     elif cond.startswith("exp_"):              # exp_<w> o exp_<w>_<tau>: explorar en la elección
-        w, *tau = cond.split("_")[1:]
+        w, *tau = cond.removesuffix("_azar").removesuffix("_corta10").split("_")[1:]
         VERSIONES[cond] = dict(explorar=float(w), **({"tau_explorar": float(tau[0])} if tau else {}))
     azar, cola = np.random.default_rng(77), deque(maxlen=1000)
 
     def aprender(self, delta, ganancia):
         if cond == "cu_tarde" and self.cuenta["pasos"] < 4000:
             self.novedad = 0.0
+        elif cond.endswith("_corta10") and self.cuenta["pasos"] >= 10000:
+            self.W_x[:] = 0.0                   # diagnóstico: el sesgo se apaga del todo en el paso 10 000
         elif cond.endswith("_azar"):            # reparte delta_u, que es lo que enseña a explorar
             cola.append(self.delta_u)
             self.delta_u = cola[int(azar.integers(len(cola)))]
         _aprender(self, delta, ganancia)
 
-    CerebroTasas.aprender = aprender if cond == "cu_tarde" or cond.endswith("_azar") else _aprender
+    CerebroTasas.aprender = aprender if cond == "cu_tarde" or cond.endswith(("_azar", "_corta10")) else _aprender
 
 
 def correr(mundo: str, conds, semillas, d: str, pasos: int | None = None) -> None:
@@ -161,10 +163,19 @@ def compuerta_explorar(cond: str) -> dict:
         out[nombre] = x
         print(cond, nombre, {k_: (np.round(v, 4).tolist() if isinstance(v, list) else v) for k_, v in x.items()}, flush=True)
 
+    g = lambda M, k: [float(m[k]) for m in M]  # noqa: E731
+    if cond != f"exp_{cal['grilla'][0]:g}":      # enmienda 1: corte por futilidad con 40 vidas
+        sem = list(range(*cal["semillas_corte"]))
+        correr("pong8", ["default", cond], sem, "calibracion", 50000)
+        A, B = (_m("pong8", "calibracion", c, sem) for c in (cond, "default"))
+        juzgar("pong:sesion (corte)", g(A, "sesion_largo"), g(B, "sesion_largo"))
+        juzgar("pong:pasos_ganados (corte)", [-x for x in g(A, "pasos_criterio")], [-x for x in g(B, "pasos_criterio")])
+        if all(v["falla"] for v in out.values()):
+            return out
+        out.clear()
     sem = list(range(*cal["semillas_pong"]))
     correr("pong8", ["default", cond], sem, "calibracion", 50000)
     A, B = (_m("pong8", "calibracion", c, sem) for c in (cond, "default"))
-    g = lambda M, k: [float(m[k]) for m in M]  # noqa: E731
     t = cal["trabada"]
     juzgar("pong:tasa_final", g(A, "tasa_final"), g(B, "tasa_final"), cal["margen_tasa"],
            [m["tasa_final"] < t for m in A], [m["tasa_final"] < t for m in B])
