@@ -234,5 +234,15 @@
   "pruebas": "las de 6.28 (exp_curiosidad.pruebas): regla de prioridad por mundo, IC 95 % pareado y McNemar. W4 por la regla 8",
   "decision": "entra al default si mejora dos mundos o más, no empeora ninguno, cumple la regla 8 en W4, y no pierde contra grande ni contra sil_azar en ningún mundo donde se corran y les gana en al menos uno. Deuda de energía e inducida, como en 6.28 (enmienda 4). Los bancos externos no tienen actor ni paso siguiente: no aplica. MountainCar y Acrobot cuentan como dos mundos, porque la dinámica y la entrada son distintas; si son los únicos dos que mejoran, el veredicto lo dice"
  },
- "semillas_nota": "diagnóstico 440 a 449; calibración 450 a 459 y 300 a 449; medición 4200 a 4229 y W4 5000 a 5135"
+ "semillas_nota": "diagnóstico 440 a 449; calibración 450 a 459 y 300 a 449; medición 4200 a 4229 y W4 5000 a 5135",
+ "resultado_calibracion": {
+  "fecha": "2026-12-26",
+  "elegido": null,
+  "texto": "ningún w llega al mínimo de MountainCar: 2, 1 y 4 de 10 con w 100, 300 y 1 000 (results/progreso/calibracion_sil.json). Las 30 vidas llegan a la cima; no se quedan. La compuerta no se corre y no se mide"
+ },
+ "enmienda_1": {
+  "fecha": "2026-12-26",
+  "momento": "con MountainCar leído; antes de correr Pong con la pieza y antes de correr Acrobot y atrapar con nada",
+  "texto": "todo lo que sigue es descriptivo y no decide. (a) Acrobot en cualquier caso: ningún w cumple el mínimo, así que se usa w 1 000, el que más vidas deja en el criterio; semillas 300 a 319, las cuatro condiciones previstas, después de la validez con el control programado y el azar. (b) Pong con w 1 000 en las 150 vidas de la compuerta y atrapar en 40: contesta si el silencio quita el atraso, que es la mitad de la hipótesis. (c) Causa de llegar y no quedarse, MountainCar 450 a 459: la misma pieza sin silencio, y con el repaso despierto de 6.25 tal como quedó (kappa 2, largo 8); cada 20 000 pasos, una copia de la red juega 10 episodios sin sesgo: dice qué aprendió el actor de la vida"
+ }
 }

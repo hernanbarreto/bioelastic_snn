@@ -101,7 +101,9 @@ def preparar(cond: str) -> None:
     elif cond in ("sil", "sil_azar"):
         VERSIONES[cond] = dict(explorar=float(fij["explorar"]), silencio=True)
     elif cond.startswith("sil_"):              # sil_<w>: explorar en la elección, solo en silencio
-        VERSIONES[cond] = dict(explorar=float(cond.removesuffix("_azar")[4:]), silencio=True)
+        w, *resto = cond.removesuffix("_azar").split("_")[1:]
+        VERSIONES[cond] = dict(explorar=float(w), silencio=True,
+                               **({"repaso": {"kappa": 2.0, "largo": 8}} if resto == ["rd"] else {}))
     elif cond.startswith("exp_"):              # exp_<w> o exp_<w>_<tau>: explorar en la elección
         w, *tau = cond.removesuffix("_azar").removesuffix("_corta10").split("_")[1:]
         VERSIONES[cond] = dict(explorar=float(w), **({"tau_explorar": float(tau[0])} if tau else {}))
