@@ -27,3 +27,10 @@ montana grande s215 cpu 41s final -200.000 llega False pasos_hasta 100000.000 ex
 montana cu s215 cpu 43s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 776.846
 montana cu_tarde s215 cpu 40s final -136.730 llega True pasos_hasta 38174.000 exitos 540 alguna_cima True primer_exito 22998.000 primer_exito_episodio 115.000 episodios 674 spikes 1049.487
 montana des_30_azar s216 cpu 41s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 978.574
+montana grande s216 cpu 43s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1004.715
+montana cu s216 cpu 42s final -199.900 llega False pasos_hasta 100000.000 exitos 2 alguna_cima True primer_exito 98598.000 primer_exito_episodio 493.000 episodios 500 spikes 961.973
+montana cu_tarde s216 cpu 38s final -139.330 llega True pasos_hasta 32364.000 exitos 589 alguna_cima True primer_exito 21971.000 primer_exito_episodio 110.000 episodios 709 spikes 879.844
+montana des_30_azar s217 cpu 43s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 960.041
+montana grande s217 cpu 43s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1191.899
+montana cu s217 cpu 43s final -119.810 llega True pasos_hasta 63536.000 exitos 359 alguna_cima True primer_exito 48194.000 primer_exito_episodio 241.000 episodios 631 spikes 902.217
+montana cu_tarde s217 cpu 49s final -117.040 llega True pasos_hasta 63746.000 exitos 372 alguna_cima True primer_exito 48199.000 primer_exito_episodio 241.000 episodios 638 spikes 1008.695
