@@ -298,3 +298,19 @@ ncur_des_100_s218 vida 4873 pred 0.81 aprender/paso 6.30e-04 cpu 6 s
 ncur_des_100_s219 vida 24330 pred 0.88 aprender/paso 4.75e-04 cpu 16 s
 ncur_des_100_s220 vida 30000 pred 0.90 aprender/paso 4.33e-04 cpu 22 s
 ncur_des_100_s221 vida 30000 pred 0.86 aprender/paso 5.07e-04 cpu 22 s
+ncur_des_100_s222 vida 30000 pred 0.90 aprender/paso 3.71e-04 cpu 22 s
+ncur_des_100_s223 vida 30000 pred 0.94 aprender/paso 3.84e-04 cpu 20 s
+ncur_des_100_s224 vida 6477 pred 0.86 aprender/paso 4.72e-04 cpu 5 s
+ncur_des_100_s225 vida 30000 pred 0.91 aprender/paso 4.10e-04 cpu 19 s
+ncur_des_100_s226 vida 30000 pred 0.93 aprender/paso 3.93e-04 cpu 19 s
+ncur_des_100_s227 vida 17250 pred 0.85 aprender/paso 4.94e-04 cpu 13 s
+ncur_des_100_s228 vida 30000 pred 0.94 aprender/paso 4.01e-04 cpu 19 s
+ncur_des_100_s229 vida 30000 pred 0.95 aprender/paso 4.33e-04 cpu 18 s
+des_100 pong8:sesion_largo -0.5222 [np.float64(-0.7734), np.float64(-0.2711)] DAÑA
+des_100 pong8:tasa_final -0.2729 [np.float64(-0.3989), np.float64(-0.1469)] DAÑA
+des_100 carro:final -178.323 [np.float64(-246.2976), np.float64(-110.3484)] DAÑA
+des_100 carro:pasos_hasta -15448.3 [np.float64(-20733.9008), np.float64(-10162.6992)] DAÑA
+des_100 w4:vida -3959.8 [np.float64(-8165.4543), np.float64(245.8543)] DAÑA
+des_100 w4:pred_real_acierto -0.06 [np.float64(-0.083), np.float64(-0.037)] DAÑA
+elegido None
+== fin
