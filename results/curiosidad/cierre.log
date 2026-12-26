@@ -312,3 +312,8 @@ curiosidad pong 7000 {'pong_sesion': 0.7959183673469388, 'pong_vida': 1.0, 'pong
 curiosidad pong 7001 {'pong_sesion': 1.205128205128205, 'pong_vida': 0.9745762711864406, 'pong_mundo': 11.0}
 curiosidad pong 7002 {'pong_sesion': 1.0465116279069768, 'pong_vida': 0.9067796610169492, 'pong_mundo': 14.0}
 curiosidad pong 7003 {'pong_sesion': 0.9333333333333333, 'pong_vida': 0.9906542056074766, 'pong_mundo': 14.0}
+curiosidad pong 7004 {'pong_sesion': 0.8269230769230769, 'pong_vida': 0.9743589743589743, 'pong_mundo': 13.0}
+curiosidad breakout 7000 {'breakout': 2.66}
+curiosidad breakout 7001 {'breakout': 2.6}
+curiosidad breakout 7002 {'breakout': 10.01}
+curiosidad breakout 7003 {'breakout': 2.39}
