@@ -48,3 +48,23 @@ montana default s219 cpu 45s final -200.000 llega False pasos_hasta 100000.000 e
 montana des_3 s219 cpu 43s final -140.320 llega True pasos_hasta 86745.000 exitos 209 alguna_cima True primer_exito 38168.000 primer_exito_episodio 191.000 episodios 554 spikes 1058.601
 montana des_10 s219 cpu 43s final -125.370 llega True pasos_hasta 48368.000 exitos 430 alguna_cima True primer_exito 22994.000 primer_exito_episodio 115.000 episodios 639 spikes 1023.715
 montana des_30 s219 cpu 41s final -113.500 llega True pasos_hasta 34980.000 exitos 548 alguna_cima True primer_exito 23539.000 primer_exito_episodio 118.000 episodios 708 spikes 935.195
+montana des_100 s219 cpu 29s final -117.610 llega True pasos_hasta 14825.000 exitos 749 alguna_cima True primer_exito 3396.000 primer_exito_episodio 17.000 episodios 772 spikes 650.781
+default {'cumplen': 0, 'llegan': 0, 'final': -200.0, 'spikes': 948.635563}
+des_3 {'cumplen': 3, 'llegan': 3, 'final': -181.449, 'spikes': 1014.2281639999999}
+des_10 {'cumplen': 8, 'llegan': 10, 'final': -144.42800000000003, 'spikes': 954.887674}
+des_30 {'cumplen': 10, 'llegan': 10, 'final': -128.414, 'spikes': 804.1646929999999}
+des_100 {'cumplen': 10, 'llegan': 10, 'final': -128.766, 'spikes': 762.946536}
+pong8 default s210 cpu 18s sesion_largo 0.830 sesion_tasa 0.454 tasa_final 0.991 llega_criterio True pasos_criterio 30000.000 spikes_fija 825.347 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 des_10 s210 cpu 18s sesion_largo 1.405 sesion_tasa 0.584 tasa_final 1.000 llega_criterio True pasos_criterio 12500.000 spikes_fija 745.071 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 default s211 cpu 19s sesion_largo 1.844 sesion_tasa 0.648 tasa_final 0.983 llega_criterio True pasos_criterio 20000.000 spikes_fija 775.682 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 des_10 s211 cpu 19s sesion_largo 0.977 sesion_tasa 0.494 tasa_final 0.928 llega_criterio True pasos_criterio 20000.000 spikes_fija 821.917 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 default s212 cpu 19s sesion_largo 0.896 sesion_tasa 0.473 tasa_final 1.000 llega_criterio True pasos_criterio 22500.000 spikes_fija 872.476 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 des_10 s212 cpu 19s sesion_largo 0.590 sesion_tasa 0.371 tasa_final 0.944 llega_criterio True pasos_criterio 27500.000 spikes_fija 835.693 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 default s213 cpu 20s sesion_largo 1.938 sesion_tasa 0.660 tasa_final 0.887 llega_criterio True pasos_criterio 15000.000 spikes_fija 937.774 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 des_10 s213 cpu 20s sesion_largo 1.068 sesion_tasa 0.516 tasa_final 0.919 llega_criterio True pasos_criterio 17500.000 spikes_fija 901.937 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 default s214 cpu 20s sesion_largo 1.351 sesion_tasa 0.575 tasa_final 1.000 llega_criterio True pasos_criterio 20000.000 spikes_fija 891.156 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 des_10 s214 cpu 18s sesion_largo 0.740 sesion_tasa 0.425 tasa_final 0.863 llega_criterio True pasos_criterio 30000.000 spikes_fija 991.296 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 default s215 cpu 17s sesion_largo 2.500 sesion_tasa 0.714 tasa_final 1.000 llega_criterio True pasos_criterio 15000.000 spikes_fija 778.296 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 des_10 s215 cpu 20s sesion_largo 0.661 sesion_tasa 0.398 tasa_final 0.992 llega_criterio True pasos_criterio 32500.000 spikes_fija 795.264 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 default s216 cpu 20s sesion_largo 1.528 sesion_tasa 0.604 tasa_final 0.983 llega_criterio True pasos_criterio 17500.000 spikes_fija 995.335 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 des_10 s216 cpu 20s sesion_largo 2.250 sesion_tasa 0.692 tasa_final 0.930 llega_criterio True pasos_criterio 12500.000 spikes_fija 830.975 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
