@@ -1,0 +1,22 @@
+{
+ "fecha": "2026-12-26",
+ "descripcion": "Versión nueva de la red: el default más las piezas que ayudan, comparada entera con el default (regla 9 de README 2.5). Preinscripción por etapas: cada una se fija antes de correrla",
+ "sueno_pong": {
+  "pregunta": "¿El sueño de episodios (6.26) daña el Pong que evoluciona? Gana en los tres bancos y cumple en W4. Quedó fuera por -1.85 niveles [-3.48, -0.22] en 20 vidas del examen, que en 40 vidas piloto fueron -0.30 [-0.98, 0.38]",
+  "condiciones": "el default y el default con experiments/examen_sueno_episodios.json, sin cambios, pareados por semilla y en la misma máquina",
+  "medida": "nivel final del Pong que evoluciona, la vida del examen (150 000 pasos). Las otras dos medidas de Pong, golpes por peloteo de la sesión y tasa final con dificultad fija, se juzgan igual y se informan; un daño demostrado en ellas también cuenta",
+  "margen": 0.1,
+  "margen_nota": "el 10 % del valor del default en estas mismas vidas, cerca de 1.4 niveles",
+  "semillas": [8000, 8180],
+  "semillas_nota": "nuevas, verificadas libres en main y en agent/progreso",
+  "miradas": [90, 180],
+  "confianza": 0.9706,
+  "confianza_nota": "dos miradas como máximo, a los 90 y a los 180 pares, con la corrección de Pocock para un 5 % global: cada IC es del 97.06 %",
+  "tamano": "desvío pareado del nivel: 3.48 en las 20 del examen, con una vida trabada, y 2.13 en las 40 piloto; se toma 3.0. Con 90 pares y una pérdida real de 0.3 niveles, la de las piloto, la potencia de excluir el margen es 0.92; sin pérdida, mayor que 0.98",
+  "decision": {
+   "no daña": "el IC excluye una pérdida del 10 %: el sueño entra en la versión nueva",
+   "daña": "el IC queda entero bajo 0 y la pérdida media es del 10 % o más: no entra en esta forma, y se busca la causa en estas vidas",
+   "faltan vidas": "cualquier otro caso: a los 90, se corren las otras 90; a los 180, la duda no descarta y el sueño entra en la versión nueva, que se mide entera contra el default"},
+  "datos_viejos": "las 20 vidas del examen y las 40 piloto no entran en la decisión; se informan al lado"
+ }
+}
