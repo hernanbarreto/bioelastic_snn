@@ -1,0 +1,385 @@
+{
+ "nombre": "prospectiva",
+ "config": {
+  "nombre": "prospectiva",
+  "cerebro": {
+   "prospectiva": [
+    0.8,
+    0.95
+   ]
+  },
+  "huella": "ab6879a91f54"
+ },
+ "mundos": {
+  "breakout": "empata",
+  "carro": "empata",
+  "montana": "empata",
+  "pong": "empata",
+  "w4": "empata"
+ },
+ "mejora_en": [],
+ "empeora_en": [],
+ "juicio": "sin efecto",
+ "medidas": {
+  "breakout": {
+   "mundo": "breakout",
+   "candidato_ic95": [
+    -0.6743070159609283,
+    10.346307015960928
+   ],
+   "candidato": 4.836,
+   "n": 5,
+   "contra_default": {
+    "n": 5,
+    "candidato": 4.836,
+    "default": 5.62,
+    "diferencia": -0.7840000000000004,
+    "ic95": [
+     -10.072072481317486,
+     8.504072481317484
+    ],
+    "mcnemar_solo_candidato": 1,
+    "mcnemar_solo_default": 2,
+    "veredicto": "empata"
+   },
+   "contra_rl": {
+    "dqn": {
+     "referencia": 5.408333333333332,
+     "n_referencia": 30,
+     "diferencia": -0.572333333333332,
+     "ic95": [
+      -4.613044334775203,
+      3.4683776681085385
+     ],
+     "veredicto": "empata"
+    },
+    "acl": {
+     "referencia": 16.092333333333332,
+     "n_referencia": 30,
+     "diferencia": -11.256333333333332,
+     "ic95": [
+      -15.467117905781826,
+      -7.045548760884837
+     ],
+     "veredicto": "peor"
+    }
+   }
+  },
+  "carro": {
+   "mundo": "carro",
+   "candidato_ic95": [
+    319.1676365600156,
+    427.8323634399844
+   ],
+   "candidato": 373.5,
+   "n": 5,
+   "contra_default": {
+    "n": 5,
+    "candidato": 373.5,
+    "default": 424.11400000000003,
+    "diferencia": -50.614,
+    "ic95": [
+     -115.84166699407919,
+     14.613666994079203
+    ],
+    "mcnemar_solo_candidato": 0,
+    "mcnemar_solo_default": 0,
+    "veredicto": "empata"
+   },
+   "contra_rl": {
+    "dqn": {
+     "referencia": 158.08599999999998,
+     "n_referencia": 10,
+     "diferencia": 215.41400000000002,
+     "ic95": [
+      163.41692547174472,
+      267.4110745282553
+     ],
+     "veredicto": "mejor"
+    },
+    "acl": {
+     "referencia": 272.786,
+     "n_referencia": 10,
+     "diferencia": 100.714,
+     "ic95": [
+      53.53941546411155,
+      147.88858453588844
+     ],
+     "veredicto": "mejor"
+    }
+   }
+  },
+  "montana": {
+   "mundo": "montana",
+   "candidato_ic95": [
+    -200.0,
+    -200.0
+   ],
+   "candidato": -200.0,
+   "n": 5,
+   "contra_default": {
+    "n": 5,
+    "candidato": -200.0,
+    "default": -200.0,
+    "diferencia": 0.0,
+    "ic95": [
+     0.0,
+     0.0
+    ],
+    "mcnemar_solo_candidato": 0,
+    "mcnemar_solo_default": 0,
+    "veredicto": "empata"
+   },
+   "contra_rl": {
+    "dqn": {
+     "referencia": -142.3005,
+     "n_referencia": 20,
+     "diferencia": -57.6995,
+     "ic95": [
+      -61.83323638555095,
+      -53.565763614449054
+     ],
+     "veredicto": "peor"
+    },
+    "acl": {
+     "referencia": -199.99200000000002,
+     "n_referencia": 20,
+     "diferencia": -0.007999999999981355,
+     "ic95": [
+      -0.024549260883333396,
+      0.008549260883370685
+     ],
+     "veredicto": "empata"
+    }
+   }
+  },
+  "pong_mundo": {
+   "mundo": "pong",
+   "candidato_ic95": [
+    11.516923311651562,
+    15.283076688348439
+   ],
+   "candidato": 13.4,
+   "n": 5,
+   "contra_default": {
+    "n": 5,
+    "candidato": 13.4,
+    "default": 13.8,
+    "diferencia": -0.4,
+    "ic95": [
+     -2.9747692679290765,
+     2.1747692679290767
+    ],
+    "mcnemar_solo_candidato": 0,
+    "mcnemar_solo_default": 0,
+    "veredicto": "empata"
+   },
+   "contra_rl": {
+    "dqn": {
+     "referencia": 3.6333333333333333,
+     "n_referencia": 30,
+     "diferencia": 9.766666666666667,
+     "ic95": [
+      8.1680075785811,
+      11.365325754752234
+     ],
+     "veredicto": "mejor"
+    },
+    "a2c": {
+     "referencia": 12.5,
+     "n_referencia": 30,
+     "diferencia": 0.9000000000000004,
+     "ic95": [
+      -0.5948981809645042,
+      2.394898180964505
+     ],
+     "veredicto": "empata"
+    },
+    "ppo": {
+     "referencia": 10.5,
+     "n_referencia": 30,
+     "diferencia": 2.9000000000000004,
+     "ic95": [
+      1.3519417123112312,
+      4.448058287688769
+     ],
+     "veredicto": "mejor"
+    }
+   }
+  },
+  "pong_sesion": {
+   "mundo": "pong",
+   "candidato_ic95": [
+    0.7461173434797232,
+    1.463734699202508
+   ],
+   "candidato": 1.1049260213411156,
+   "n": 5,
+   "contra_default": {
+    "n": 5,
+    "candidato": 1.1049260213411158,
+    "default": 1.0693822675364921,
+    "diferencia": 0.03554375380462334,
+    "ic95": [
+     -0.3226693779172057,
+     0.3937568855264523
+    ],
+    "mcnemar_solo_candidato": 0,
+    "mcnemar_solo_default": 1,
+    "veredicto": "empata"
+   },
+   "contra_rl": {
+    "dqn": {
+     "referencia": 7.037366422438034,
+     "n_referencia": 100,
+     "diferencia": -5.932440401096919,
+     "ic95": [
+      -6.740625997905521,
+      -5.1242548042883165
+     ],
+     "veredicto": "peor"
+    },
+    "a2c": {
+     "referencia": 2.780420535012644,
+     "n_referencia": 100,
+     "diferencia": -1.6754945136715282,
+     "ic95": [
+      -2.1291006656527816,
+      -1.221888361690275
+     ],
+     "veredicto": "peor"
+    },
+    "ppo": {
+     "referencia": 3.0080865081585544,
+     "n_referencia": 100,
+     "diferencia": -1.9031604868174388,
+     "ic95": [
+      -2.479153714747519,
+      -1.3271672588873586
+     ],
+     "veredicto": "peor"
+    }
+   }
+  },
+  "pong_vida": {
+   "mundo": "pong",
+   "candidato_ic95": [
+    0.9635823501252894,
+    1.0003401969845611
+   ],
+   "candidato": 0.9819612735549252,
+   "n": 5,
+   "contra_default": {
+    "n": 5,
+    "candidato": 0.9819612735549252,
+    "default": 0.9501463531391355,
+    "diferencia": 0.031814920415789726,
+    "ic95": [
+     -0.03949780583660751,
+     0.10312764666818697
+    ],
+    "mcnemar_solo_candidato": 0,
+    "mcnemar_solo_default": 0,
+    "veredicto": "empata"
+   },
+   "contra_rl": {
+    "dqn": {
+     "referencia": 0.8630341863156705,
+     "n_referencia": 100,
+     "diferencia": 0.11892708723925471,
+     "ic95": [
+      0.09814136360818233,
+      0.1397128108703271
+     ],
+     "veredicto": "mejor"
+    },
+    "a2c": {
+     "referencia": 0.9099216051642027,
+     "n_referencia": 100,
+     "diferencia": 0.07203966839072251,
+     "ic95": [
+      0.05392064967946193,
+      0.09015868710198309
+     ],
+     "veredicto": "mejor"
+    },
+    "ppo": {
+     "referencia": 0.8792167144661548,
+     "n_referencia": 100,
+     "diferencia": 0.10274455908877045,
+     "ic95": [
+      0.07925681924405212,
+      0.12623229893348878
+     ],
+     "veredicto": "mejor"
+    }
+   }
+  },
+  "w4_anticipacion": {
+   "mundo": "w4",
+   "candidato_ic95": [
+    0.9438989391721249,
+    0.9735780376743652
+   ],
+   "candidato": 0.958738488423245,
+   "n": 5,
+   "contra_default": {
+    "n": 5,
+    "candidato": 0.958738488423245,
+    "default": 0.9557120614114755,
+    "diferencia": 0.0030264270117695614,
+    "ic95": [
+     -0.006265134381049725,
+     0.012317988404588847
+    ],
+    "mcnemar_solo_candidato": 0,
+    "mcnemar_solo_default": 1,
+    "veredicto": "empata"
+   }
+  },
+  "w4_balance": {
+   "mundo": "w4",
+   "candidato_ic95": [
+    -6.109326415839727e-05,
+    2.021994168180691e-06
+   ],
+   "candidato": -2.953563499510829e-05,
+   "n": 5,
+   "contra_default": {
+    "n": 5,
+    "candidato": -2.953563499510829e-05,
+    "default": -2.1673544000037726e-05,
+    "diferencia": -7.862090995070566e-06,
+    "ic95": [
+     -4.06658903575625e-05,
+     2.4941708367421375e-05
+    ],
+    "mcnemar_solo_candidato": 0,
+    "mcnemar_solo_default": 1,
+    "veredicto": "empata"
+   }
+  },
+  "w4_vida": {
+   "mundo": "w4",
+   "candidato_ic95": [
+    29515.85973751364,
+    30227.740262486357
+   ],
+   "candidato": 29871.8,
+   "n": 5,
+   "contra_default": {
+    "n": 5,
+    "candidato": 29871.8,
+    "default": 30000.0,
+    "diferencia": -128.2,
+    "ic95": [
+     -484.1402624863571,
+     227.7402624863571
+    ],
+    "mcnemar_solo_candidato": 0,
+    "mcnemar_solo_default": 1,
+    "veredicto": "empata"
+   }
+  }
+ }
+}
