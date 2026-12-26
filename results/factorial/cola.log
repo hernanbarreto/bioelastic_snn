@@ -424,3 +424,25 @@ cruce cruce_333 423 65s montana_final=-200 montana_rapidez=-1e+05 montana_spikes
 cruce cruce_000 424 62s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.02e+03 primera_llegada=-1e+05 energía mecánica 0.22
 cruce cruce_003 424 62s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.05e+03 primera_llegada=-1e+05 energía mecánica 0.02
 cruce cruce_030 424 61s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.14e+03 primera_llegada=-1e+05 energía mecánica 0.34
+== 2026-12-26T13:45:41Z python3 experiments/exp_factorial.py w4 --semillas 6100-6139
+w4 m3_t01 6102 21s {'w4_vida': 30000.0, 'w4_anticipacion': 0.913480201863354, 'w4_balance': -3.242796133337743e-05}
+w4 m3_t03 6102 21s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9417918552036199, 'w4_balance': -3.591355733339558e-05}
+w4 m0_t01 6103 2s {'w4_vida': 5327.0, 'w4_anticipacion': 0.7424435930183056, 'w4_balance': -0.00034794622452869584}
+w4 m0_t03 6103 10s {'w4_vida': 22509.0, 'w4_anticipacion': 0.8793183101483497, 'w4_balance': -0.00011922839915042252}
+w4 m3_t01 6103 19s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9347560750083219, 'w4_balance': -3.552123466670826e-05}
+w4 m3_t03 6103 20s {'w4_vida': 30000.0, 'w4_anticipacion': 0.96197092315405, 'w4_balance': -1.4743270666692983e-05}
+w4 m0_t01 6104 7s {'w4_vida': 15488.0, 'w4_anticipacion': 0.8370750932507566, 'w4_balance': -0.00015428743203393063}
+w4 m0_t03 6104 5s {'w4_vida': 10134.0, 'w4_anticipacion': 0.6866209461815646, 'w4_balance': -0.0002561047913823254}
+w4 m3_t01 6104 5s {'w4_vida': 6169.0, 'w4_anticipacion': 0.7567667096299024, 'w4_balance': -0.0003203046685775951}
+w4 m3_t03 6104 24s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9663968896294534, 'w4_balance': -3.149393866668701e-05}
+w4 m0_t01 6105 4s {'w4_vida': 7427.0, 'w4_anticipacion': 0.7538391363843697, 'w4_balance': -0.00033952678844166877}
+w4 m0_t03 6105 3s {'w4_vida': 7547.0, 'w4_anticipacion': 0.7324830977258758, 'w4_balance': -0.0003151065828011034}
+w4 m3_t01 6105 21s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9351403678606002, 'w4_balance': -2.7256210666702068e-05}
+w4 m3_t03 6105 22s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9627859577608321, 'w4_balance': -3.483944000039463e-06}
+w4 m0_t01 6106 17s {'w4_vida': 27405.0, 'w4_anticipacion': 0.8802703724711666, 'w4_balance': -9.660013350198094e-05}
+w4 m0_t03 6106 6s {'w4_vida': 12455.0, 'w4_anticipacion': 0.8072310099078741, 'w4_balance': -0.0002669666768698074}
+w4 m3_t01 6106 21s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9499905285091873, 'w4_balance': -3.3420874666700655e-05}
+w4 m3_t03 6106 24s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9578546891737155, 'w4_balance': -1.324077733336694e-05}
+w4 m0_t01 6107 6s {'w4_vida': 9570.0, 'w4_anticipacion': 0.7451446136649434, 'w4_balance': -0.00031976279895528476}
+w4 m0_t03 6107 4s {'w4_vida': 8897.0, 'w4_anticipacion': 0.7579097510373444, 'w4_balance': -0.0003193702151248976}
+w4 m3_t01 6107 17s {'w4_vida': 25840.0, 'w4_anticipacion': 0.8633986133073835, 'w4_balance': -4.53534055674307e-05}
