@@ -7,11 +7,12 @@ infinito.
 
     python experiments/diag_circuito_lateral.py caso      circuito solo, con un salto de potencia
     python experiments/diag_circuito_lateral.py default   vidas del default en cada mundo
-    python experiments/diag_circuito_lateral.py identidad [n]   con la cota del paso (proyeccion.A_MAX), el
+    python experiments/diag_circuito_lateral.py identidad [n]   con la cota de la norma (proyeccion.NORMA_MAX), el
                                                           default repite sus vidas del examen en caché; vale
                                                           solo en la máquina que hizo la caché
     python experiments/diag_circuito_lateral.py pareada [n]     la regla sin la cota y con ella, las dos corridas
                                                           en esta máquina: los mismos valores exactos
+    python experiments/diag_circuito_lateral.py norma [n]       la mayor norma lateral al empezar la vida
 """
 from __future__ import annotations
 
@@ -169,28 +170,59 @@ def _hebb_anterior(self, R):
     self.syn_hebb += self.H.size
 
 
-def pareada(n: int = 2) -> None:
+def pareada(n: int = 3) -> None:
+    """Vidas enteras del examen con la regla sin cota y con ella, en la misma máquina, y cuántas veces actuó."""
     import examen as EX
     cr = EX.criterios()
     c = {"nombre": "default", "cerebro": {}}
     nueva = CircuitoLateral.hebb
-    trabajos = [(m, s) for m in ("carro", "pong", "w4", "breakout", "montana") for s in cr["semillas"][:n]]
-    for m, s in trabajos:
-        f = DIR / "pareada" / f"{m}_s{s}.json"
-        if f.exists():
-            continue
-        out = {}
-        for nombre, regla in (("anterior", _hebb_anterior), ("con_cota", nueva)):
-            CircuitoLateral.hebb = regla
-            r = (EX._pong("default", s, cr) if m == "pong" else EX._w4(c, s, cr) if m == "w4"
-                 else EX._juego(m, "default", s, cr))
-            out[nombre] = {k: v["valor"] for k, v in r.items() if isinstance(v, dict)}
-        CircuitoLateral.hebb = nueva
-        out["identica"] = out["anterior"] == out["con_cota"]
-        f.parent.mkdir(parents=True, exist_ok=True)
-        f.write_text(json.dumps({"mundo": m, "semilla": s, **out}))
-        print("pareada", m, s, out, flush=True)
+    cont = {"acotados": 0, "norma_max": 0.0}
+
+    def con_registro(self, R):
+        a = self.pasos_acotados
+        nueva(self, R)
+        cont["acotados"] += self.pasos_acotados - a
+        cont["norma_max"] = max(cont["norma_max"], float(np.linalg.norm(self.H, axis=1).max()))
+
+    for s in cr["semillas"][:n]:
+        for m in ("carro", "breakout", "pong", "w4", "montana", "smnist_mir"):
+            f = DIR / "pareada" / f"{m}_s{s}.json"
+            if f.exists():
+                continue
+            out = {}
+            for nombre, regla in (("sin_cota", _hebb_anterior), ("con_cota", con_registro)):
+                CircuitoLateral.hebb = regla
+                cont.update(acotados=0, norma_max=0.0)
+                r = (EX._pong("default", s, cr) if m == "pong" else EX._w4(c, s, cr) if m == "w4"
+                     else EX._externo(c, m, s, cr) if "mnist" in m else EX._juego(m, "default", s, cr))
+                out[nombre] = {k: v["valor"] for k, v in r.items() if isinstance(v, dict) and "valor" in v}
+            CircuitoLateral.hebb = nueva
+            out["identica"] = out["sin_cota"] == out["con_cota"]
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(json.dumps({"mundo": m, "semilla": s, **out, **cont}))
+            print("pareada", m, s, out, cont, flush=True)
+
+
+def norma(n: int = 20, pasos: int = 6000) -> None:
+    """La mayor norma de una fila lateral en los primeros pasos de la vida del default, donde está su máximo."""
+    import diag_consolidacion as DC
+    nueva = CircuitoLateral.hebb
+    reg = {}
+
+    def con_registro(self, R):
+        nueva(self, R)
+        reg[clave] = max(reg.get(clave, 0.0), float(np.linalg.norm(self.H, axis=1).max()))
+
+    CircuitoLateral.hebb = con_registro
+    for m in ("pong", "breakout", "carro", "montana"):
+        for s in range(7000, 7000 + n):
+            clave = f"{m}_s{s}"
+            DC.correr(*DC.crear(m, s), pasos)
+    CircuitoLateral.hebb = nueva
+    out = {"pasos": pasos, "norma_max": max(reg.values()), "por_vida": reg}
+    (DIR / "norma.json").write_text(json.dumps(out, indent=1))
+    print("norma máxima", out["norma_max"], "en", len(reg), "vidas")
 
 
 if __name__ == "__main__":
-    {"caso": caso, "default": default, "identidad": identidad, "pareada": pareada}[sys.argv[1]](*map(int, sys.argv[2:]))
+    {"caso": caso, "default": default, "identidad": identidad, "pareada": pareada, "norma": norma}[sys.argv[1]](*map(int, sys.argv[2:]))

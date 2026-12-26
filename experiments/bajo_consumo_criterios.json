@@ -41,5 +41,10 @@
   },
   "orden_y_compuertas": "primero el default y la pieza en los juegos. Si algún juego empeora, se corta y se aísla la causa. Si no, los dos controles en los juegos y las cuatro condiciones en W4",
   "decision": "entra al default si mejora dos mundos o más, no empeora ninguno, ninguno queda no concluyente, cumple W4, y a cada control le gana en rendimiento en al menos un mundo sin perder en ninguno. Si empata con el umbral fijo, la deuda no aporta y la pieza no entra; si empata con la red chica, no aporta nada que no se obtenga achicando la red. En cualquier otro caso queda como candidata con tests, con la causa y la forma siguiente"
+ },
+ "enmienda_1": {
+  "fecha": "2026-12-26",
+  "antes_de": "terminar la primera semilla de la calibración",
+  "texto": "la calibración se cortó y sus vidas se borraron: corría con la primera versión de la cota del circuito lateral, que actuaba en las primeras actualizaciones de algunas vidas del default. Se vuelve a correr entera con la cota corregida, que deja al default idéntico. Ninguna regla cambia"
  }
 }

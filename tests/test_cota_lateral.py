@@ -1,4 +1,4 @@
-"""Cota del paso de la regla de Sanger del circuito lateral (README 6.25 y 6.14): sin la cota, un salto de
+"""Cota de la norma en la regla de Sanger del circuito lateral (README 6.27, 6.25 y 6.14): sin la cota, un salto de
 potencia de la entrada manda los pesos laterales a infinito; con la cota no, y el cálculo es el mismo bit a
 bit mientras no actúa."""
 import numpy as np
@@ -47,13 +47,16 @@ def test_sin_actuar_es_identica_bit_a_bit(monkeypatch):
     assert all(np.array_equal(a, b) for a, b in zip(t, t0))
 
 
-@pytest.mark.parametrize("f", [1.0, 3.0, 10.0])
-def test_un_salto_de_potencia_no_diverge(f):
+@pytest.mark.parametrize("f", [3.0, 10.0])
+def test_un_salto_de_potencia_no_diverge_y_el_circuito_se_recupera(f):
+    acotados = 0
     for s in range(3):
-        c, _ = _vivir(_salto(f, semilla=s), s)
-        assert c.pasos_acotados > 0
-        assert np.isfinite(c.H).all()
-        assert np.linalg.norm(c.H, axis=1).max() < 1.6
+        c, _ = _vivir(_salto(f, n1=8000, semilla=s), s)
+        acotados += c.pasos_acotados
+        n = np.linalg.norm(c.H, axis=1)
+        assert np.isfinite(c.H).all() and n.max() <= P.NORMA_MAX + 1e-5
+        assert n[0] == pytest.approx(1.0, abs=0.1)      # la primera componente vuelve al equilibrio
+    assert acotados > 0
 
 
 def test_sin_la_cota_el_mismo_salto_diverge(monkeypatch):
@@ -61,23 +64,24 @@ def test_sin_la_cota_el_mismo_salto_diverge(monkeypatch):
     assert any(not np.isfinite(_vivir(_salto(10.0, semilla=s), s)[0].H).all() for s in range(3))
 
 
-def test_el_mapa_de_la_norma_queda_encerrado():
-    """h <- h (1 + a (1 - h^2)) con a = A_MAX: el intervalo |h| <= sqrt((a + 2) / a) se aplica en sí mismo."""
-    a = P.A_MAX
-    b = np.sqrt((a + 2) / a)
-    h = np.linspace(-b, b, 10_001)
-    assert np.abs(h * (1 + a * (1 - h ** 2))).max() <= b + 1e-9
-
-
-def test_una_vida_corta_del_default_es_identica_con_y_sin_la_cota(monkeypatch):
-    """La regla anterior y la nueva en la misma máquina: los mismos pesos, golpes y energía."""
+@pytest.mark.parametrize("juego,semilla", [("pong", 7003), ("carro", 7000), ("carro", 7001), ("breakout", 7002)])
+def test_una_vida_corta_del_default_es_identica_con_y_sin_la_cota(monkeypatch, juego, semilla):
+    """La regla anterior y la nueva en la misma máquina: los mismos pesos, eventos y energía. Son vidas donde las
+    primeras actualizaciones tienen la mayor potencia medida en las salidas laterales."""
+    from bioelastic.mundo import breakout, carro
+    from bioelastic.mundo.juegos import AgenteCerebro, vivir
     from bioelastic.mundo.pong import AgentePong, ConfigPong, jugar
-    cfg = ConfigPong()
 
     def vida():
-        a = AgentePong(cfg, 5)
-        r = jugar(a, cfg, 5, 2500)
-        return a.red, r
+        if juego == "pong":
+            a = AgentePong(ConfigPong(), semilla)
+            r = jugar(a, ConfigPong(), semilla, 2500)
+            return a.red, {"eventos": r["eventos"], "E_final": r["E_final"]}
+        mod, mundo = ((carro, carro.MundoCarro(carro.ConfigCarro(), semilla)) if juego == "carro"
+                      else (breakout, breakout.MundoBreakout(breakout.ConfigBreakout(), semilla)))
+        a = AgenteCerebro(mod.Interfaz, semilla)
+        r = vivir(a, mundo, 2500)
+        return a.red, {"eventos": r["episodios"], "E_final": r["E_final"]}
 
     a, ra = vida()
     monkeypatch.setattr(P.CircuitoLateral, "hebb", _hebb_sin_cota)

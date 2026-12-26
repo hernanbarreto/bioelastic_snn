@@ -103,5 +103,9 @@
    "ct4_t3000/pong/s100.json",
    "ct4_t3000/pong/s101.json"
   ]
+ },
+ "nota_cota": {
+  "fecha": "2026-12-26",
+  "texto": "las vidas de la grilla y de los diagnósticos corrieron con la primera versión de la cota del circuito lateral, que acotaba unas pocas actualizaciones al empezar la vida en algunas semillas. Todas las condiciones, el default incluido, corrieron con el mismo código, así que las comparaciones pareadas valen; ese default no es bit a bit el de main en esas semillas"
  }
 }
