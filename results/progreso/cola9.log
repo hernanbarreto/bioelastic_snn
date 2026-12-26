@@ -84,3 +84,10 @@ pong8 exp_1000 s334 cpu 20s sesion_largo 0.863 sesion_tasa 0.463 tasa_final 0.85
 pong8 exp_1000 s335 cpu 18s sesion_largo 0.655 sesion_tasa 0.396 tasa_final 0.938 llega_criterio True pasos_criterio 42500.000 spikes_fija 818.568 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
 pong8 exp_1000 s336 cpu 19s sesion_largo 0.915 sesion_tasa 0.478 tasa_final 0.719 llega_criterio True pasos_criterio 50000.000 spikes_fija 791.212 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
 pong8 exp_1000 s337 cpu 22s sesion_largo 0.936 sesion_tasa 0.484 tasa_final 0.937 llega_criterio True pasos_criterio 37500.000 spikes_fija 803.338 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 exp_1000 s338 cpu 23s sesion_largo 0.780 sesion_tasa 0.438 tasa_final 0.517 llega_criterio False pasos_criterio 50000.000 spikes_fija 828.009 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 exp_1000 s339 cpu 21s sesion_largo 0.714 sesion_tasa 0.417 tasa_final 0.966 llega_criterio True pasos_criterio 35000.000 spikes_fija 708.984 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+exp_1000 pong:sesion (corte) {'n': 40, 'media': -0.46129994186919293, 'ic95': [-0.6544, -0.2682], 'media_cand': 0.7386002461099788, 'media_default': 1.1999001879791718, 'falla': True}
+exp_1000 pong:pasos_ganados (corte) {'n': 40, 'media': -23562.5, 'ic95': [-27254.9121, -19870.0879], 'media_cand': -42875.0, 'media_default': -19312.5, 'falla': True}
+elegido None
+== 2026-12-26T12:52:06Z env PIEZA=exp python3 experiments/exp_progreso.py correr pong8 exp_100_corta10,exp_100_azar 300-359 calibracion 50000
+pong8 exp_100_corta10 s300 cpu 20s sesion_largo 0.643 sesion_tasa 0.391 tasa_final 1.000 llega_criterio True pasos_criterio 22500.000 spikes_fija 871.383 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
