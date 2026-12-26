@@ -91,3 +91,14 @@ exp_1000 pong:pasos_ganados (corte) {'n': 40, 'media': -23562.5, 'ic95': [-27254
 elegido None
 == 2026-12-26T12:52:06Z env PIEZA=exp python3 experiments/exp_progreso.py correr pong8 exp_100_corta10,exp_100_azar 300-359 calibracion 50000
 pong8 exp_100_corta10 s300 cpu 20s sesion_largo 0.643 sesion_tasa 0.391 tasa_final 1.000 llega_criterio True pasos_criterio 22500.000 spikes_fija 871.383 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 exp_100_azar s300 cpu 20s sesion_largo 0.698 sesion_tasa 0.411 tasa_final 0.975 llega_criterio True pasos_criterio 32500.000 spikes_fija 907.325 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 exp_100_corta10 s301 cpu 23s sesion_largo 0.804 sesion_tasa 0.446 tasa_final 0.935 llega_criterio True pasos_criterio 22500.000 spikes_fija 978.867 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 exp_100_azar s301 cpu 24s sesion_largo 0.820 sesion_tasa 0.451 tasa_final 0.904 llega_criterio True pasos_criterio 25000.000 spikes_fija 897.419 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 exp_100_corta10 s302 cpu 25s sesion_largo 0.607 sesion_tasa 0.378 tasa_final 0.991 llega_criterio True pasos_criterio 22500.000 spikes_fija 828.946 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 exp_100_azar s302 cpu 21s sesion_largo 0.655 sesion_tasa 0.396 tasa_final 0.439 llega_criterio False pasos_criterio 50000.000 spikes_fija 864.643 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 exp_100_corta10 s303 cpu 25s sesion_largo 0.896 sesion_tasa 0.473 tasa_final 0.912 llega_criterio True pasos_criterio 27500.000 spikes_fija 804.826 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 exp_100_azar s303 cpu 21s sesion_largo 0.541 sesion_tasa 0.351 tasa_final 1.000 llega_criterio True pasos_criterio 30000.000 spikes_fija 811.787 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 exp_100_corta10 s304 cpu 22s sesion_largo 1.130 sesion_tasa 0.531 tasa_final 0.861 llega_criterio True pasos_criterio 22500.000 spikes_fija 953.688 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 exp_100_azar s304 cpu 21s sesion_largo 0.548 sesion_tasa 0.354 tasa_final 0.935 llega_criterio True pasos_criterio 25000.000 spikes_fija 881.568 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 exp_100_corta10 s305 cpu 21s sesion_largo 0.673 sesion_tasa 0.402 tasa_final 0.973 llega_criterio True pasos_criterio 20000.000 spikes_fija 875.929 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 exp_100_azar s305 cpu 23s sesion_largo 0.957 sesion_tasa 0.489 tasa_final 0.992 llega_criterio True pasos_criterio 17500.000 spikes_fija 900.500 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
