@@ -185,4 +185,6 @@ def resumen():
 
 
 if __name__ == "__main__":
+    from bioelastic.mundo.pong import base_anterior
+    base_anterior()         # medición cerrada: su «default» es el de entonces, sin sueño (README 6.26)
     {"bifurca": bifurca, "vida": vida, "w4": w4, "resumen": resumen}[sys.argv[1]]()

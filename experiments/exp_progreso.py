@@ -262,6 +262,8 @@ def veredicto() -> dict:
 
 
 if __name__ == "__main__":
+    from bioelastic.mundo.pong import base_anterior
+    base_anterior()         # medición cerrada: su «default» es el de entonces, sin sueño (README 6.26)
     a = sys.argv[1:]
     if a[0] == "correr":
         correr(a[1], a[2].split(","), C._rango(a[3]), a[4], int(a[5]) if len(a) > 5 else None)

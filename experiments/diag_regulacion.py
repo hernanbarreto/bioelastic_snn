@@ -191,6 +191,8 @@ def _rango(x):
 
 
 if __name__ == "__main__":
+    from bioelastic.mundo.pong import base_anterior
+    base_anterior()         # medición cerrada: su «default» es el de entonces, sin sueño (README 6.26)
     if sys.argv[1] == "fallas":
         fallas(_rango(sys.argv[2]), *(int(x) for x in sys.argv[3:5]))
     elif sys.argv[1] in ("causa_a", "causa_b"):

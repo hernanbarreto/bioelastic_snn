@@ -172,4 +172,6 @@ def resumen() -> dict:
 
 
 if __name__ == "__main__":
+    from bioelastic.mundo.pong import base_anterior
+    base_anterior()         # medición cerrada: su «default» es el de entonces, sin sueño (README 6.26)
     todo(DC._rango(sys.argv[2])) if sys.argv[1] == "correr" else resumen()

@@ -48,7 +48,9 @@ semillas nuevas, anticipa 0.187 más, vuelve a anticipar tras reglas nuevas en 6
 1 061 y vive 7 592 pasos más que la misma red con la salida de H3c. Desde la prueba formal de 6.14, la
 plasticidad usa la velocidad propia por modo (modos=0.3) con la tasa 0.3: en W4, con 272 semillas
 nuevas, anticipa 0.952 contra 0.830 y vive 9 986 pasos más que el default anterior (salida en log-odds
-con la tasa 0.1, sin modos). Es el cerebro por defecto del agente.
+con la tasa 0.1, sin modos). Desde la versión 0.3.0 duerme: el sueño de episodios, por necesidad y seguro (README 6.26;
+SUENO_DEFECTO), que gana en los tres bancos y no daña W4 ni Pong. sueno=None es el default anterior, bit a bit. Es el
+cerebro por defecto del agente.
 
 Proyección ortogonal hebbiana (etapa 5, segunda prueba; proyeccion.py): con proyeccion = tau > 0, cada
 capa plástica tiene un circuito lateral que aprende con la regla hebbiana generalizada el subespacio de
@@ -100,8 +102,8 @@ deuda sostenida baja la actividad y el gasto, en percibir y en aprender; con la 
 siempre. No toca la temperatura, el actor ni el crítico. Con "fijo", m es 1 siempre: el control que no mira la
 energía.
 
-Sueño (README 6.13, 6.18 y 6.23; dendritas/repaso.py): con sueno = {...} el cerebro tiene el hipocampo
-generativo. Con "umbral" y "repasos_por_unidad", duerme por presión (6.18). Con "theta_on", duerme por
+Sueño (README 6.13, 6.18, 6.23 y 6.26; dendritas/repaso.py): el default tiene el hipocampo de episodios de
+SUENO_DEFECTO; con otro sueno = {...}, el hipocampo generativo; con sueno=None, no duerme. Con "umbral" y "repasos_por_unidad", duerme por presión (6.18). Con "theta_on", duerme por
 necesidad (6.23): cada n_sonda eventos de aprendizaje se sondea a sí mismo con muestras generadas, y
 duerme si detecta el olvido de lo ausente (VigilanciaOlvido), con disparo de Schmitt y control de
 realidad. Las sondas se cobran como aprender (spk_sonda); dormida, la traza de la velocidad por modo
@@ -173,6 +175,11 @@ COMPUERTAS = ("siempre", "deficit", "azar", "alostatica", "alostatica_sorpresa",
 
 SALIDAS = ("h3c", "logodds")
 
+# el sueño del default (README 6.26): de episodios, por necesidad y seguro, con los parámetros con que se midió
+SUENO_DEFECTO = {"memoria": "episodica", "por_asamblea": 50, "n_dg": 512, "k_dg": 16, "n_sonda": 100, "muestras": 4,
+                 "max_ausentes": 8, "n_ausente": 100, "max_repasos": 2000, "chequeo": 50, "margen_fiel": 1e9, "k": 12,
+                 "seguro": True, "bloque": 20, "repasos_por_paso": 10, "theta_on": 0.02}
+
 
 class _RedH3c(RateNet):
     """Red en tasas con H3c (la misma inicialización que rate.RateNet).
@@ -229,7 +236,7 @@ class CerebroTasas(AprendizTresFactores):
                  kappa: float = 0.5, tau_balance: float = 100.0, tau_error: float = 100.0,
                  sentidos=None, eps_pred: float = 0.05, theta: float = 0.7, delta: float = 0.05,
                  tau_lento: float = 1000.0, periodo_critico: int = 4000, proyeccion: float = 0.0,
-                 salida: str = "logodds", modos: float = 0.3, sueno: dict | None = None, rala: int = 0,
+                 salida: str = "logodds", modos: float = 0.3, sueno: dict | None = SUENO_DEFECTO, rala: int = 0,
                  rala_activas: int = 16, repaso: dict | None = None, tercer_factor: float = 0.0,
                  accion_reposo: int | None = 0, compuerta_accion: dict | None = None,
                  consolidacion: dict | None = None, bajo_consumo: dict | None = None,

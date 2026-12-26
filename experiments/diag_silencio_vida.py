@@ -36,6 +36,8 @@ def delta(mundo: str, s: int) -> list[float]:
 
 
 if __name__ == "__main__":
+    from bioelastic.mundo.pong import base_anterior
+    base_anterior()         # medición cerrada: su «default» es el de entonces, sin sueño (README 6.26)
     f = P.SALIDA / "diagnostico_silencio.json"
     out = {}
     for m in ("montana", "carro", "pong8", "breakout", "w4"):

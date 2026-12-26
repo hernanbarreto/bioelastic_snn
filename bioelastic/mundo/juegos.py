@@ -25,7 +25,7 @@ import numpy as np
 
 from .cerebro import CerebroTasas
 from .genoma import Genoma
-from .pong import VERSIONES
+from .pong import config_version
 from .repaso_despierto import MemoriaReciente
 from .senales import Emocion, Homeostasis
 
@@ -41,7 +41,7 @@ class AgenteCerebro:
         self.it = interfaz
         self.rng = np.random.default_rng(semilla)
         n = interfaz.N_SENTIDOS
-        kw = dict(VERSIONES[version])
+        kw = config_version(version)
         # dormida, el acto de reposo del juego (None: sin reposo, repite el último; README 6.26)
         kw.setdefault("accion_reposo", getattr(interfaz, "ACTO_REPOSO", None))
         tendencia = kw.pop("tendencia", 0.0)          # temperatura por la tendencia (README 6.23)

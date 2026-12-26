@@ -39,6 +39,7 @@
    "theta_on": 0.02
   }
  },
- "nota": "etapa 5, d\u00e9cima prueba (README 6.25): el default con el sue\u00f1o de episodios, por necesidad y seguro; la configuraci\u00f3n de criterios_necesidad_se.json",
- "huella": "ab5f8046393a"
+ "nota": "etapa 5, décima prueba (README 6.25): el default con el sueño de episodios, por necesidad y seguro; la configuración de criterios_necesidad_se.json",
+ "huella": "ab5f8046393a",
+ "contra": "default_sin_sueno"
 }

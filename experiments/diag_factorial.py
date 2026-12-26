@@ -174,7 +174,7 @@ def correr_forma(semillas) -> None:
                     continue
                 with critico_de_la_entrada() if si else contextlib.nullcontext():
                     r = (XF.vida_pong("m3_t03", s) if juego == "pong" else
-                         EX._w4({"nombre": nombre, "cerebro": {}}, s, EX.criterios()) if juego == "w4" else
+                         EX._w4({"nombre": nombre, "cerebro": XF.CELDAS["m3_t03"]}, s, EX.criterios()) if juego == "w4" else
                          XF.vida_juego(juego, "m3_t03", s))
                 r["codigo"] = XB.codigo()
                 XF._guardar(f, r)

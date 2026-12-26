@@ -169,4 +169,6 @@ def igualar(nombre: str, factores=(0.25, 0.5), semillas=(100, 101, 102)) -> floa
 
 
 if __name__ == "__main__":
+    from bioelastic.mundo.pong import base_anterior
+    base_anterior()         # medición cerrada: su «default» es el de entonces, sin sueño (README 6.26)
     {"calibrar": calibrar, "elegir": elegir, "igualar": igualar, "bancos": bancos}[sys.argv[1]](*sys.argv[2:])

@@ -279,6 +279,8 @@ def analizar() -> dict:
 
 
 if __name__ == "__main__":
+    from bioelastic.mundo.pong import base_anterior
+    base_anterior()         # medición cerrada: su «default» es el de entonces, sin sueño (README 6.26)
     {"calibrar": calibrar, "elegir": elegir, "igualar": igualar, "medir": medir, "analizar": analizar,
      "distingue": lambda: print(json.dumps(distingue(), indent=1)), "confirmar": confirmar,
      "veredicto_confirmacion": veredicto_confirmacion}[sys.argv[1]](*sys.argv[2:])

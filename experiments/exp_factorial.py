@@ -39,8 +39,9 @@ from bioelastic.mundo.pong import VERSIONES  # noqa: E402
 
 CRITERIOS = RAIZ / "experiments" / "factorial_criterios.json"
 SALIDA = RAIZ / "results" / "factorial"
-CELDAS = {"m0_t01": dict(modos=0.0, eta=0.1), "m0_t03": dict(modos=0.0, eta=0.3),
-          "m3_t01": dict(modos=0.3, eta=0.1), "m3_t03": dict(modos=0.3, eta=0.3)}
+# sin sueño: el factorial se midió antes de que entrara al default
+CELDAS = {"m0_t01": dict(modos=0.0, eta=0.1, sueno=None), "m0_t03": dict(modos=0.0, eta=0.3, sueno=None),
+          "m3_t01": dict(modos=0.3, eta=0.1, sueno=None), "m3_t03": dict(modos=0.3, eta=0.3, sueno=None)}
 VENTANA = 5000
 N_SONDAS, CADA_SONDA, CADA_DERIVA = 32, 50, 1000
 

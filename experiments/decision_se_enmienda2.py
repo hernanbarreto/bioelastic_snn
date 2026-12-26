@@ -27,7 +27,7 @@ def cargar(nombre: str, medida: str, semillas) -> dict:
 def main():
     en = json.loads((RAIZ / "results/mundo/criterios_necesidad_se.json").read_text())["enmienda_2"]
     grupos = {"las_20": range(7000, 7020), "las_5_vistas": range(7000, 7005), "las_15_nuevas": range(7005, 7020)}
-    res = {g: {m: comparar_pareado(cargar("sueno_episodios", m, ss), cargar("default", m, ss)) for m in MEDIDAS}
+    res = {g: {m: comparar_pareado(cargar("sueno_episodios", m, ss), cargar("default_sin_sueno", m, ss)) for m in MEDIDAS}
            for g, ss in grupos.items()}
     d = res["las_20"]
     for m in MEDIDAS:
