@@ -1,0 +1,22 @@
+== 2026-12-26T12:26:24Z env PIEZA=exp python3 experiments/exp_progreso.py calibrar_explorar
+default {'cumplen': 0, 'llegan': 0, 'final': -200.0, 'spikes': 918.1350410000001}
+exp_100 {'cumplen': 5, 'llegan': 10, 'final': -165.94400000000002, 'spikes': 969.9176599999998}
+exp_300 {'cumplen': 7, 'llegan': 10, 'final': -145.236, 'spikes': 1005.466807}
+exp_1000 {'cumplen': 7, 'llegan': 10, 'final': -150.43200000000002, 'spikes': 1015.902591}
+exp_100 pong:tasa_final {'n': 150, 'media': -0.03563168617058815, 'ic95': [-0.0586, -0.0126], 'media_cand': 0.92881433411393, 'media_default': 0.9644460202845183, 'falla': True, 'mcnemar': [13.0, 4.0, 0.0245]}
+exp_100 pong:sesion {'n': 150, 'media': -0.5031047704810407, 'ic95': [-0.637, -0.3692], 'media_cand': 0.7964431064020027, 'media_default': 1.2995478768830435, 'falla': True}
+exp_100 pong:pasos_ganados {'n': 150, 'media': -11883.333333333334, 'ic95': [-13611.0808, -10155.5858], 'media_cand': -30283.333333333332, 'media_default': -18400.0, 'falla': True}
+pong8 exp_300 s302 cpu 21s sesion_largo 0.857 sesion_tasa 0.462 tasa_final 1.000 llega_criterio True pasos_criterio 32500.000 spikes_fija 878.572 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 exp_300 s303 cpu 19s sesion_largo 0.911 sesion_tasa 0.477 tasa_final 0.395 llega_criterio False pasos_criterio 50000.000 spikes_fija 706.003 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 exp_300 s304 cpu 19s sesion_largo 0.863 sesion_tasa 0.463 tasa_final 0.426 llega_criterio False pasos_criterio 50000.000 spikes_fija 835.288 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 exp_300 s305 cpu 19s sesion_largo 0.741 sesion_tasa 0.426 tasa_final 0.565 llega_criterio True pasos_criterio 50000.000 spikes_fija 800.355 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 exp_300 s306 cpu 21s sesion_largo 0.690 sesion_tasa 0.408 tasa_final 0.945 llega_criterio True pasos_criterio 27500.000 spikes_fija 800.042 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 exp_300 s307 cpu 21s sesion_largo 0.727 sesion_tasa 0.421 tasa_final 0.983 llega_criterio True pasos_criterio 32500.000 spikes_fija 794.356 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 exp_300 s308 cpu 20s sesion_largo 1.000 sesion_tasa 0.500 tasa_final 0.891 llega_criterio True pasos_criterio 45000.000 spikes_fija 872.592 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 exp_300 s309 cpu 20s sesion_largo 0.476 sesion_tasa 0.323 tasa_final 0.807 llega_criterio True pasos_criterio 27500.000 spikes_fija 824.680 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 exp_300 s310 cpu 18s sesion_largo 1.045 sesion_tasa 0.511 tasa_final 0.818 llega_criterio True pasos_criterio 37500.000 spikes_fija 806.486 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 exp_300 s311 cpu 17s sesion_largo 0.673 sesion_tasa 0.402 tasa_final 0.951 llega_criterio True pasos_criterio 30000.000 spikes_fija 809.976 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 exp_300 s312 cpu 21s sesion_largo 0.917 sesion_tasa 0.478 tasa_final 0.966 llega_criterio True pasos_criterio 40000.000 spikes_fija 788.113 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 exp_300 s313 cpu 22s sesion_largo 0.860 sesion_tasa 0.462 tasa_final 0.964 llega_criterio True pasos_criterio 30000.000 spikes_fija 691.805 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 exp_300 s314 cpu 20s sesion_largo 0.709 sesion_tasa 0.415 tasa_final 0.981 llega_criterio True pasos_criterio 32500.000 spikes_fija 869.334 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
+pong8 exp_300 s315 cpu 19s sesion_largo 0.586 sesion_tasa 0.370 tasa_final 0.574 llega_criterio True pasos_criterio 42500.000 spikes_fija 782.661 nivel_final nan pasos_por_nivel nan spikes_evolucion nan nivel_binario 10
