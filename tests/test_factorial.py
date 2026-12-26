@@ -25,7 +25,7 @@ def test_las_celdas_son_el_factorial_y_una_es_el_default():
     from bioelastic.mundo.juegos import AgenteCerebro
     from bioelastic.mundo.montana import Interfaz
     d = AgenteCerebro(Interfaz, 0).red
-    c = AgenteCerebro(Interfaz, 0, "fac_m3_t03").red
+    c = AgenteCerebro(Interfaz, 0, XF.version("m3_t03")).red
     assert d.red.eta == c.red.eta and d.vm.eps == c.vm.eps and np.array_equal(d.red.W[1], c.red.W[1])
     assert {(v["modos"], v["eta"]) for v in XF.CELDAS.values()} == {(0.0, 0.1), (0.0, 0.3), (0.3, 0.1), (0.3, 0.3)}
 

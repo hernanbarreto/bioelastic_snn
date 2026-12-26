@@ -21,7 +21,7 @@ CADA = 10000
 def vida(juego: str, celda: str, s: int) -> list:
     J = XB.JUEGOS[juego]
     pasos = XB._criterios()[juego]["pasos_vida"]
-    m, ag = J["mundo"](J["cfg"](), s), XB.fabrica(juego, f"fac_{celda}", s)
+    m, ag = J["mundo"](J["cfg"](), s), XB.fabrica(juego, XF.version(celda), s)
     red, r = ag.red, ag.red.red
     o, X, filas, ok, n = m.observar(), [], [], 0, 0
     for t in range(1, pasos + 1):

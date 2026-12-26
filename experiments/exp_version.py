@@ -29,7 +29,14 @@ CRITERIOS = RAIZ / "experiments" / "version_criterios.json"
 SALIDA = RAIZ / "results" / "version"
 SUENO = json.loads((RAIZ / "experiments" / "examen_sueno_episodios.json").read_text())["cerebro"]
 PIEZAS = {"default": {}, "sueno": SUENO}
-VERSIONES.update({f"version_{k}": v for k, v in PIEZAS.items() if v})
+
+
+def version(cond: str) -> str:
+    """Registra la condición como versión del cerebro, solo cuando se usa."""
+    if not PIEZAS[cond]:
+        return "default"
+    VERSIONES[f"version_{cond}"] = PIEZAS[cond]
+    return f"version_{cond}"
 
 
 def vida_pong(cond: str, s: int, pasos: int | None = None) -> dict:
@@ -44,7 +51,7 @@ def vida_pong(cond: str, s: int, pasos: int | None = None) -> dict:
 
     XP.fabrica = fabrica
     try:
-        r = XP.una_vida("version_" + cond if PIEZAS[cond] else "default", s, pasos or pc["pasos_vida_evolucion"],
+        r = XP.una_vida(version(cond), s, pasos or pc["pasos_vida_evolucion"],
                         pc["pasos_sesion"], False, desde=pc["evolucion_desde"], fija=pc["pasos_vida"])
     finally:
         XP.fabrica = original
