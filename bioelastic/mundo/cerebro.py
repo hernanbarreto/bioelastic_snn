@@ -170,6 +170,15 @@ la plasticidad es el riesgo de que lo que sabe no alcance, leído en sus fallos 
 alcanza, aprende como el default. Si alcanza, está en reposo atento: ni el actor, ni el crítico, ni la corteza cambian, y no
 explora, aunque tenga hambre o la vida esté en silencio. Sigue percibiendo, anticipando y contando fallos: dos cercanos la
 reabren. En el período crítico aprende siempre.
+
+Guardar lo que alcanza (candidatas; piden la suficiencia). Dejar de aprender no protege lo sabido de lo que se aprende después.
+Dos piezas ya hechas, encendidas solo en reposo:
+  consolidacion = {..., "reposo": True}   la cadena de variables lentas corre solo en reposo. Mientras la red aprende, la
+        variable lenta queda quieta y la rápida es libre: no frena, que fue su daño (README 6.27). En el reposo siguiente, la
+        lenta, que guarda lo anterior, y la rápida, que trae lo nuevo, se acercan. Si eso rompe lo nuevo, los fallos reabren.
+  sueno = {..., "reposo": True}           el hipocampo guarda episodios mientras la red aprende, y solo en reposo se sondea y
+        duerme. La referencia de cada memoria es su error cuando la red estaba en reposo: se cuida lo que se dominó. Repasa
+        la anticipación de la corteza; no toca al actor ni al crítico.
 """
 from __future__ import annotations
 
@@ -258,6 +267,9 @@ class CerebroTasas(AprendizTresFactores):
             raise ValueError(f"compuerta {compuerta!r}: una de {COMPUERTAS}")
         self.n_entrada = n_entrada
         self.n_acciones = n_acciones
+        # suficiencia; precios: lo que cuesta vivir un paso, un spike y una sinapsis (los del mundo digital)
+        self.suf = Suficiencia(**(suficiencia if isinstance(suficiencia, dict) else {})) if suficiencia else None
+        self.precios = tuple(float(v) for v in precios)
         self.g = genoma
         self.rng = rng
         self.azar_evento = np.random.default_rng(semilla + 7919)
@@ -349,6 +361,7 @@ class CerebroTasas(AprendizTresFactores):
         self.hip = self.presion = self.sn = None
         self.pendientes = 0
         self._chequeo = 0
+        self.sueno_reposo = False
         # dormida, el acto de reposo del mundo (0: esperar en W4); None repite el último acto
         self.accion_reposo = accion_reposo
         self._a_prev = 0
@@ -380,6 +393,9 @@ class CerebroTasas(AprendizTresFactores):
                 self.hip = Hipocampo(self.red.sizes[0], int(su.get("k", 12)), semilla, **kw_hip)
                 self.presion = PresionSueno(float(su["umbral"]), float(su["repasos_por_unidad"]))
             self.repasos_por_paso = int(su.get("repasos_por_paso", 10))
+            self.sueno_reposo = bool(su.get("reposo", False))
+            if self.sueno_reposo and (self.sn is None or self.suf is None):
+                raise ValueError("el sueño en reposo pide el sueño por necesidad y la suficiencia")
         # compuerta de la acción (README 6.23): la plasticidad del actor y del crítico sujeta a la
         # necesidad, como la de la corteza; None es el default (aprenden en cada paso)
         self.ca = None
@@ -406,9 +422,6 @@ class CerebroTasas(AprendizTresFactores):
         self.aprendiendo = True     # modo de la necesidad de información (alostatica_informacion)
         self._spk = 0
         self._syn = 0
-        # suficiencia; precios: lo que cuesta vivir un paso, un spike y una sinapsis (los del mundo digital)
-        self.suf = Suficiencia(**(suficiencia if isinstance(suficiencia, dict) else {})) if suficiencia else None
-        self.precios = tuple(float(v) for v in precios)
         self._T = np.eye(4, dtype=np.float32)
         self.cuenta = dict(spk_percibir=0.0, spk_aprender=0.0, syn_red=0.0, syn_lectura=0.0,
                            eventos=0, necesidad=0.0, compuerta=0.0, pasos=0, validos=0,
@@ -454,11 +467,15 @@ class CerebroTasas(AprendizTresFactores):
         # del actor y del crítico (donde "accion") o de toda la red ("toda"). tasa escala la plasticidad del
         # actor y del crítico; con variables = 1 y tasa < 1 es el control que solo aprende más despacio
         self.cadenas = []
+        self.cadena_reposo = False
         self.tasa_accion = 1.0
         if consolidacion:
             from ..dendritas.consolidacion import Cadena
             co = dict(consolidacion)
             donde = co.pop("donde", "accion")
+            self.cadena_reposo = bool(co.pop("reposo", False))
+            if self.cadena_reposo and self.suf is None:
+                raise ValueError("consolidar en reposo pide la suficiencia")
             if donde not in ("accion", "toda"):
                 raise ValueError(f"donde {donde!r}: accion o toda")
             self.tasa_accion = float(co.pop("tasa", 1.0))
@@ -549,7 +566,7 @@ class CerebroTasas(AprendizTresFactores):
         if self.pendientes > 0:
             self._dormir_paso()
             return
-        if self._alarma and self._rato_seguro(simbolo, valido, E):
+        if self._alarma and (self.sabe or not self.sueno_reposo) and self._rato_seguro(simbolo, valido, E):
             # sueño seguro: un rato de sueño, sin aprender del mundo en este paso
             self.pendientes = min(self.bloque, self.sn.vig.max_repasos - self._repasos_alarma)
             c["suenos"] += 1
@@ -581,6 +598,8 @@ class CerebroTasas(AprendizTresFactores):
         if not self.capas or not valido or self._x_prev is None:
             return
         c["validos"] += 1
+        if self.sueno_reposo and self.sabe and self.sn.vig.vigilia(1):
+            self._sondear()
         p = self.probabilidad_evento(necesidad, E)
         c["compuerta"] += p
         if p <= 0.0 or (p < 1.0 and self.azar_evento.random() >= p):
@@ -674,19 +693,23 @@ class CerebroTasas(AprendizTresFactores):
                 c["spk_lateral"] += s1
                 self._syn += ci.syn_hebb - h0
                 c["syn_lateral"] += ci.syn_hebb - h0
-        if self.sn is not None and self.sn.vig.vigilia(1, cambio):
-            # sueño por necesidad (README 6.23): la sonda del olvido; si hace falta, se duerme ya
-            c["sondas"] += 1
-            if not self._alarma and self.sn.vig.sondear(self.hip, self._error_sonda):
-                c["alarmas"] += 1
-                self.sn.suenos += 1
-                self._chequeo = 0
-                if self.seguro:
-                    self._alarma = True          # se duerme en el próximo rato seguro
-                    self._repasos_alarma = 0
-                else:
-                    c["suenos"] += 1
-                    self.pendientes = self.sn.vig.max_repasos
+        if self.sn is not None and not self.sueno_reposo and self.sn.vig.vigilia(1, cambio):
+            self._sondear()
+
+    def _sondear(self) -> None:
+        """Sueño por necesidad (README 6.23): la sonda del olvido; si hace falta, se duerme ya, o en el próximo rato seguro."""
+        c = self.cuenta
+        c["sondas"] += 1
+        if not self._alarma and self.sn.vig.sondear(self.hip, self._error_sonda):
+            c["alarmas"] += 1
+            self.sn.suenos += 1
+            self._chequeo = 0
+            if self.seguro:
+                self._alarma = True
+                self._repasos_alarma = 0
+            else:
+                c["suenos"] += 1
+                self.pendientes = self.sn.vig.max_repasos
 
     def _rato_seguro(self, simbolo: int, valido: bool, E: float | None) -> bool:
         """Un rato seguro para dormir (README 6.26): la energía llena, ahora y la que trae el balance
@@ -940,10 +963,18 @@ class CerebroTasas(AprendizTresFactores):
         return G
 
     def aprender(self, delta: float, ganancia: float) -> None:
-        if self.pendientes > 0 or self.sabe:      # dormida, o lo que sabe alcanza: el actor y el crítico no aprenden
+        if self.pendientes > 0:          # dormida: el actor y el crítico no aprenden
+            return
+        if self.sabe:                    # lo que sabe alcanza: el actor y el crítico no aprenden; a lo sumo, se guarda
+            if self.cadena_reposo and self.plasticidad != "congelada":
+                n = sum(cad.paso(w) for w, cad in self.cadenas)
+                self._syn += n
+                self.cuenta["syn_consolidar"] += n
             return
         g = self.g
-        if self.cadenas and self.plasticidad != "congelada":
+        if self.cadenas and self.cadena_reposo:
+            ganancia = ganancia * self.tasa_accion
+        elif self.cadenas and self.plasticidad != "congelada":
             n = sum(cad.paso(w) for w, cad in self.cadenas)
             self._syn += n
             self.cuenta["syn_consolidar"] += n

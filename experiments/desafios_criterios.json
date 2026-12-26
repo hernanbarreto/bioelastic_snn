@@ -1,6 +1,6 @@
 {
  "fecha": "2026-12-26",
- "estado": "preinscripto antes de correr ninguna vida piloto ni de medición. Antes hubo sondeos de menos de un minuto con las semillas 10000 a 10002, que se declaran abajo",
+ "estado": "preinscripto antes de correr ninguna vida piloto ni de medición, con la enmienda 1. Antes hubo sondeos de menos de un minuto con las semillas 10000 a 10002, que se declaran abajo",
  "reglas": "README 2.5, reglas 9 y 10",
  "preguntas": {
   "mundo": "¿Una sola red que pasa de un desafío a otro olvida lo que dominaba?",
@@ -172,21 +172,24 @@
     "bajo",
     "alto4"
    ],
-   "examen": 4000
+   "examen": 4000,
+   "adelanto": true
   },
   "piloto_alto6": {
    "fases": [
     "bajo",
     "alto6"
    ],
-   "examen": 4000
+   "examen": 4000,
+   "adelanto": true
   },
   "piloto_alto8": {
    "fases": [
     "bajo",
     "alto8"
    ],
-   "examen": 4000
+   "examen": 4000,
+   "adelanto": true
   }
  },
  "por_que_estos_desafios": {
@@ -386,5 +389,55 @@
    "Bourke 2021": "si los fallos no llegan como un proceso de Poisson, las falsas alarmas se apartan de la cuenta",
    "Wolczyk et al. 2021 (Continual World), https://arxiv.org/pdf/2105.10919": "seguir entrenando sin protección olvida 0.73 de 1; las protecciones que casi borran el olvido suelen frenar lo nuevo, y proteger al crítico daña: conviene proteger al actor"
   }
+ },
+ "enmienda_1": {
+  "cuando": "2026-12-26, antes de que empezara la primera vida piloto",
+  "orden": "primero secuencia con el default y turnos (olvido e injerto); después quietud y quietud_carro; después secuencia con la pieza y la protección (convivencia); la calle al final",
+  "piloto_alto": "los tres guiones piloto examinan además el Pong alto antes de aprenderlo, que es lo que pide la regla de elección",
+  "protecciones": "dos piezas ya hechas, encendidas solo en reposo. suf_con: la cadena de dos variables de 6.27 en el actor y el crítico, tau 1 000; mientras la red aprende, la lenta queda quieta y no frena. suf_sue: el sueño de episodios de 6.26 con su configuración, que guarda mientras aprende y se sondea y duerme solo en reposo. suf_con_sue: las dos",
+  "cual_primero": "la decide el injerto en la secuencia del default (30 vidas). Una parte está pisada si devolverla recupera la mitad o más de lo perdido en CartPole. Solo la acción: suf_con. Solo la corteza: suf_sue. Las dos, o ninguna por separado: suf_con_sue. No se prueban las otras en busca de una mejor",
+  "tau": "con la pieza elegida, si lleva la cadena: tau 1 000 contra 3 000 en secuencia, 5 vidas, semillas 10013 a 10017; se toma el que más conserva CartPole en el examen final sin atrasar más de 10 % los desafíos nuevos",
+  "convivencia_cumple": "acierto de CartPole y de Pong bajo en el examen final: gana al default en uno al menos, con el IC del 97.5 %, y no daña a los otros ni atrasa los desafíos nuevos. Se informa la fracción de lo olvidado que evita",
+  "lo_que_no_pueden": "la cadena acerca lo viejo y lo nuevo: sirve si hay unos pesos que resuelvan los dos. El sueño repasa la anticipación y no la acción. En la calle cerrada lo mismo que se percibe pide actos opuestos y ninguna de las dos alcanza: se predice que al volver la condición original haya que reaprender",
+  "energia": "consolidar y dormir cuestan, y se cobran. En la quietud el gasto de aprender tiene que tender a 0 también con la protección",
+  "semillas_tau": [
+   10013,
+   10018
+  ],
+  "elecciones": "las escribe exp_desafios.py fijar en el campo eleccion de este archivo, y la cola las commitea antes de correr lo que depende de ellas"
+ },
+ "tercera_proteccion_propuesta": {
+  "estado": "propuesta, sin construir ni medir",
+  "nombre": "recordar antes de aprender",
+  "problema": "la calle cerrada: el mismo dibujo pide actos opuestos según cómo esté el mundo. Un solo juego de pesos no puede guardar las dos respuestas, por bien que se lo proteja",
+  "forma": [
+   "cada neurona del actor tiene varias ramas dendríticas, cada una con sus pesos; una sola está abierta, la misma en todas las neuronas. Solo la rama abierta decide y solo ella cambia",
+   "al entrar en reposo, la rama abierta queda guardada con dos datos: qué se veía (la media de la entrada) y que alcanzaba",
+   "cuando la suficiencia se abre, la red no aprende todavía: abre la rama guardada cuyo recuerdo más se parece a lo que ve y sigue contando fallos con la misma cuenta. Dos fallos cercanos la descartan y prueba la siguiente",
+   "si ninguna alcanza, copia la mejor en una rama nueva y ahí aprende. Lo anterior queda intacto"
+  ],
+  "por_que_es_simple": "no agrega una señal: usa la suficiencia que ya cuenta fallos. No hay etiqueta ni modelo del mundo. Lo que se ve ordena las candidatas y los fallos deciden, que es lo único que distingue la calle abierta de la cerrada",
+  "cuenta": "descartar una rama que falla 0.4 veces por oportunidad lleva 5 oportunidades, unos 400 pasos en Pong. Con tres ramas, menos de 1 500 pasos, contra 20 000 a 52 000 de aprender Pong bajo en los sondeos",
+  "lectura_a_favor": {
+   "Heald, Lengyel y Wolpert 2021 (COIN), https://pmc.ncbi.nlm.nih.gov/articles/PMC8809113": "crear, cambiar y expresar memorias motoras sale de inferir el contexto; parte de lo que parece aprender es expresar una memoria que ya estaba. La consecuencia pesa más que la señal visual",
+   "Gershman et al. 2017, https://pmc.ncbi.nlm.nih.gov/articles/PMC5391211": "un error chico corrige la memoria vieja; uno muy grande crea una nueva y deja la vieja intacta",
+   "Doya et al. 2002, https://bicr.atr.jp/~kawato/Ppdf/Neural_Comput.pdf": "varios módulos, y el que mejor predice actúa y aprende; con un péndulo que cambia de masa y largo, los módulos se especializan",
+   "Iyer et al. 2022, https://pmc.ncbi.nlm.nih.gov/articles/PMC9100780": "dendritas que abren o cierran cada neurona según el contexto: con el contexto inferido de lo que se ve, 94.3 % en 10 tareas y 76.9 % en 100",
+   "Kessler et al. 2021 (OWL), https://arxiv.org/pdf/2106.02940": "con la misma observación en tareas distintas, una sola salida falla aun con repaso; una cabeza por tarea y un bandido que elige por el error de TD llega a 0.86 de 1 en 3 tareas"
+  },
+  "donde_chocaron": {
+   "Iyer et al. 2022": "en refuerzo el contexto era la etiqueta de la tarea. Y un contexto sacado de lo que se ve no distingue dos situaciones que se ven igual",
+   "Kessler et al. 2021": "al aprender se le avisa cuándo cambia la tarea; con 5 tareas baja a 0.59 a 0.63, y si las cabezas dan errores parecidos elige casi al azar",
+   "Doya et al. 2002": "en 4 de 10 corridas el reparto inicial dejó tres módulos en la misma zona. Acá las ramas nacen de a una, cuando ninguna alcanza",
+   "Hamadanian et al. 2025, https://arxiv.org/pdf/2302.02182v4": "detectar cambios es frágil: un método abrió de 3 a 7 políticas según la semilla. Riesgo directo: una rama de más por cada falsa alarma",
+   "Gershman et al. 2017": "un cambio gradual, de errores chicos, modifica la memoria vieja en lugar de crear otra",
+   "COIN": "infiere con un filtro de partículas sobre un modelo bayesiano no paramétrico: es una teoría de la conducta y no una regla local"
+  },
+  "riesgos": [
+   "la rama guarda la acción, pero lee una corteza que sigue cambiando: pide la corteza protegida, o que la rama lea solo la entrada",
+   "cambiar de rama es un acto de toda la red, como un neuromodulador; elegir por parecido y descartar por fallos es local a cada rama, y copiar la mejor en una rama nueva no lo es: la alternativa es nacer en cero",
+   "ramas que no se usan más ocupan lugar: hace falta un tope, y con el tope, cuál se borra"
+  ],
+  "prueba_barata_que_la_refutaria": "con las redes de la calle ya corridas y sin entrenar nada: guardar la acción al dominar el bajo y al dominar el cruce, poner la equivocada y contar los pasos hasta descartarla y hasta que la otra se sostenga. No sirve si tarda más de un décimo de lo que lleva reaprender, o si descarta la correcta más de 1 vez en 20"
  }
 }

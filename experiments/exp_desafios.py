@@ -2,7 +2,9 @@
 
     python experiments/exp_desafios.py correr GUION COND[,COND] A-B     # semillas A..B-1, una vida por archivo, retoma
     python experiments/exp_desafios.py validez                          # controles programados: quien domina, ¿puede vivir?
-    python experiments/exp_desafios.py informe
+    python experiments/exp_desafios.py fijar alto|pieza|proteccion|tau  # aplica la regla preinscripta y la escribe
+    python experiments/exp_desafios.py piloto                           # la elección preinscripta, de las semillas piloto
+    python experiments/exp_desafios.py informe                          # la lectura de la medición, con la regla 9
 
 Los guiones, las rachas, los topes y las semillas salen de experiments/desafios_criterios.json.
 Resultados: results/desafios/<guion>/<cond>/s<semilla>.json
@@ -17,6 +19,7 @@ import sys
 import time
 
 import numpy as np
+from scipy import stats
 
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
@@ -32,6 +35,18 @@ CONDICIONES = {
     "sil": dict(explorar=1000.0, silencio=True),
     "suf_sil": dict(suficiencia=True, explorar=1000.0, silencio=True),
 }
+# guardar lo que alcanza: las piezas de 6.27 y 6.26, encendidas solo en reposo
+_SUENO = {**json.loads((RAIZ / "experiments" / "examen_sueno_episodios.json").read_text())["cerebro"]["sueno"], "reposo": True}
+_CON = dict(variables=2, tau=1000.0, donde="accion", reposo=True)
+for _b, _s in (("suf", True), ("suf_alerta", dict(alerta=True))):
+    CONDICIONES.update({
+        f"{_b}_con": dict(suficiencia=_s, consolidacion=_CON),
+        f"{_b}_con3": dict(suficiencia=_s, consolidacion={**_CON, "tau": 3000.0}),
+        f"{_b}_sue": dict(suficiencia=_s, sueno=_SUENO),
+        f"{_b}_con_sue": dict(suficiencia=_s, consolidacion=_CON, sueno=_SUENO),
+        f"{_b}_con3_sue": dict(suficiencia=_s, consolidacion={**_CON, "tau": 3000.0}, sueno=_SUENO),
+    })
+CONDICIONES["suf_alerta_sil"] = dict(suficiencia=dict(alerta=True), explorar=1000.0, silencio=True)
 P_SPK, P_SYN = 1.0e-6, 4.0e-8
 
 
@@ -81,7 +96,8 @@ def rachas(I: list, t0: int, cortes=(10, 20, 30, 40, 60)) -> dict:
 def cuentas(ag) -> dict:
     c = ag.red.cuenta
     syn = c["syn_red"] + c["syn_lectura"] + c["syn_lateral"]
-    return {"energia_aprender": P_SPK * c["spk_aprender"] + P_SYN * syn, "reposo": float(c.get("pasos_sabe", 0)),
+    syn += c.get("syn_consolidar", 0.0)
+    return {"energia_aprender": P_SPK * c["spk_aprender"] + P_SYN * syn, "repasos": float(c["repasos"]), "reposo": float(c.get("pasos_sabe", 0)),
             "sesgo": float(c.get("sesgo_explorar", 0.0))}
 
 
@@ -96,6 +112,7 @@ def examinar(ag, d: dict, semilla: int, pasos: int, ojo: str = "comun") -> dict:
     """La copia congelada juega un desafío. Mide lo que sabe, no lo rápido que lo reaprende."""
     q = congelar(ag)
     q.E_prev, q.V_prev, q.accion, q.red._E_prev, q.red.suf = None, None, -1, None, None
+    q.red.pendientes, q.red.w_exp = 0, 0.0          # despierta y sin explorar: solo lo que sabe
     m = D.MundoDesafios([dict({k: v for k, v in d.items() if k not in ("racha", "tope", "pasos")}, pasos=pasos)],
                         semilla + 500_000, ojo)
     o = m.observar()
@@ -172,6 +189,8 @@ def vivir(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
                 # lo que acaba de aprender, y todo lo visto tras los desafíos nuevos y al cerrar la secuencia
                 todo = k == len(opc["fases"]) - 1 or G[k]["nombre"] not in [d["nombre"] for d in G[:k]]
                 vistos = list(dict.fromkeys(d["nombre"] for d in G[:k + 1])) if todo else [G[k]["nombre"]]
+                if opc.get("adelanto"):          # también lo que todavía no vio
+                    vistos = list(dict.fromkeys(d["nombre"] for d in G))
                 n1 = G[0]["nombre"]
                 if opc.get("injerto") and todo and k > 0 and G[k]["nombre"] != n1 and n1 in fotos:
                     r["injerto"] = {x: examinar(injertar(ag, fotos[n1], x), C["desafios"][n1], semilla, opc["examen"], m.ojo)
@@ -241,9 +260,298 @@ def validez(pasos: int = 20000, spikes: float = 900.0) -> dict:
     return out
 
 
+# ---------------------------------------------------------------------- lectura, con la regla 9
+CONF = 0.975        # dos miradas
+
+
+def cargar(nombre: str, cond: str, sem=None) -> dict[int, dict]:
+    out = {}
+    for f in sorted((SALIDA / nombre / cond).glob("s*.json")):
+        r = json.loads(f.read_text())
+        if sem is None or any(a <= r["semilla"] < b for a, b in sem):
+            out[r["semilla"]] = r
+    return out
+
+
+def ic(d, conf: float = CONF) -> list[float]:
+    d = np.asarray(d, float)
+    if len(d) < 2:
+        return [float("-inf"), float("inf")]
+    h = float(stats.t.ppf(0.5 + conf / 2, len(d) - 1) * d.std(ddof=1) / np.sqrt(len(d)))
+    return [float(d.mean() - h), float(d.mean() + h)]
+
+
+def comparar(a, b, signo: int = 1) -> dict:
+    """a contra b, pareados. signo 1: más es mejor. gana, daña (10 % o más del valor de b), no daña o duda."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    d = signo * (a - b)
+    i, ref = ic(d), abs(float(b.mean()))
+    e = ("gana" if i[0] > 0 else "daña" if i[1] < 0 and d.mean() <= -0.1 * ref else "no daña" if i[0] > -0.1 * ref else "duda")
+    return {"n": len(d), "pieza": float(a.mean()), "default": float(b.mean()), "mejora": float(d.mean()), "ic": i, "estado": e}
+
+
+def fase(r: dict, nombre: str, cual: int = 0) -> dict | None:
+    F = [f for f in r["fases"] if f["nombre"] == nombre]
+    return F[cual] if len(F) > cual else None
+
+
+def hasta_dominar(f: dict, C: dict) -> float:
+    """Pasos hasta la racha; el tope si no llegó."""
+    d = C["desafios"][f["nombre"]]
+    return float(f["pasos"] - d.get("quedarse", 0)) if f["domina"] else float(d["tope"])
+
+
+def leer_olvido(R: dict[int, dict], C: dict) -> dict:
+    """Acierto de la copia congelada recién dominado el desafío, y después de los desafíos nuevos."""
+    out = {}
+    if not R:
+        return out
+    G = C["guiones"][next(iter(R.values()))["guion"]]["fases"]
+    nuevos = [x for i, x in enumerate(G) if x not in G[:i]]
+    for x in nuevos[:-1]:
+        S = [r for r in R.values() if fase(r, x)["domina"]]
+        if len(S) < 2:
+            continue
+        a, b = (np.array([(fase(r, y))["sabe"][x]["acierto"] for r in S]) for y in (x, nuevos[-1]))
+        i = ic(a - b)
+        out[x] = {"n": len(S), "de": len(R), "recien": float(a.mean()), "despues": float(b.mean()), "perdida": float((a - b).mean()),
+                  "ic": i, "olvida": bool(i[0] > 0 and (a - b).mean() >= 0.1 * a.mean())}
+        if G.count(x) > 1:
+            v = [r for r in S if fase(r, x, 1)]
+            p1, p2 = (np.array([hasta_dominar(fase(r, x, k), C) for r in v]) for k in (0, 1))
+            out[x]["pasos_primera_y_vuelta"] = [float(p1.mean()), float(p2.mean())]
+            out[x]["ahorro_ic"] = ic(p1 - p2)
+            out[x]["primeros_20_al_volver"] = float(np.mean([np.mean(fase(r, x, 1)["primeros"][:20]) for r in v]))
+    return out
+
+
+def leer_injerto(R: dict[int, dict], C: dict) -> dict:
+    """Qué parte devuelve lo olvidado del primer desafío: la fracción de la pérdida que recupera cada injerto, en la última
+    fase nueva, sobre las vidas que lo dominaron y lo perdieron."""
+    G = C["guiones"][next(iter(R.values()))["guion"]]["fases"] if R else []
+    if not G:
+        return {}
+    x, u = G[0], [y for i, y in enumerate(G) if y not in G[:i]][-1]
+    S = [r for r in R.values() if fase(r, x)["domina"] and "injerto" in fase(r, u)]
+    a = np.array([fase(r, x)["sabe"][x]["acierto"] for r in S])
+    b = np.array([fase(r, u)["sabe"][x]["acierto"] for r in S])
+    if not len(S) or (a - b).mean() <= 0:
+        return {"n": len(S)}
+    out = {"n": len(S)}
+    for k in ("accion", "corteza"):
+        g = np.array([fase(r, u)["injerto"][k]["acierto"] for r in S])
+        out[k] = {"acierto": float(g.mean()), "recupera": float((g - b).mean() / (a - b).mean()), "ic": ic(g - b)}
+    s = [k for k in ("accion", "corteza") if out[k]["recupera"] >= 0.5]
+    out["primero"] = {"accion": "consolidación en reposo", "corteza": "sueño de episodios en reposo"}[s[0]] if len(s) == 1 else "las dos juntas"
+    return out
+
+
+def leer_quietud(A: dict, B: dict) -> dict:
+    """Segunda mitad de la fase quieta."""
+    S = [s for s in sorted(set(A) & set(B)) if A[s]["fases"][0]["domina"] and B[s]["fases"][0]["domina"]]
+    if len(S) < 2:
+        return {}
+
+    def m(r, k):
+        q = [x for x in r["serie"] if x["fase"] == 1]
+        return float(np.mean([x[k] for x in q[len(q) // 2:]]))
+    out = {"n": len(S)}
+    for k in ("energia_aprender", "cambio_decide", "cambio_corteza", "fallos"):
+        a, b = np.array([m(A[s], k) for s in S]), np.array([m(B[s], k) for s in S])
+        out[k] = {**comparar(a, b, -1), "fraccion": float(a.mean() / max(b.mean(), 1e-15))}
+        if k != "fallos":
+            out[k]["descansa"] = bool(out[k]["fraccion"] <= 0.1 and out[k]["ic"][0] > 0)
+    out["acierto"] = comparar([A[s]["fases"][1]["acierto"] for s in S], [B[s]["fases"][1]["acierto"] for s in S])
+    for c, M in (("pieza", A), ("default", B)):
+        q = [[x["E"] for x in M[s]["serie"] if x["fase"] == 1] for s in S]
+        out[f"energia_{c}"] = {"mitad": float(np.mean([x[len(x) // 2] for x in q])), "final": float(np.mean([x[-1] for x in q])),
+                               "vidas_que_la_pierden": int(sum(x[-1] < x[len(x) // 2] - 0.1 for x in q))}
+        out[f"reposo_{c}"] = float(np.mean([m(M[s], "reposo") for s in S]))
+    return out
+
+
+def leer_visitas(A: dict, B: dict) -> dict:
+    S = sorted(set(A) & set(B))
+    out = {}
+    if len(S) < 2:
+        return out
+    V = lambda r, x: [f for f in r["fases"][5:] if f["nombre"] == x]  # noqa: E731
+    for x in dict.fromkeys(f["nombre"] for f in A[S[0]]["fases"][5:]):
+        out[x] = comparar([np.mean([f["acierto"] for f in V(A[s], x)]) for s in S], [np.mean([f["acierto"] for f in V(B[s], x)]) for s in S])
+        out[x + "_examen_final"] = comparar([A[s]["sabe_final"][x]["acierto"] for s in S], [B[s]["sabe_final"][x]["acierto"] for s in S])
+    out["energia_aprender"] = comparar(*([sum(f["energia_aprender"] for f in M[s]["fases"][5:]) for s in S] for M in (A, B)), -1)
+    return out
+
+
+def leer_calle(A: dict, B: dict, C: dict) -> dict:
+    S = sorted(set(A) & set(B))
+    if len(S) < 2:
+        return {}
+    out = {"n": len(S), "dominar_cruce": comparar(*([hasta_dominar(M[s]["fases"][1], C) for s in S] for M in (A, B)), -1),
+           "volver_primeros_40": comparar(*([np.mean(M[s]["fases"][2]["primeros"]) for s in S] for M in (A, B))),
+           "volver_pasos": comparar(*([hasta_dominar(M[s]["fases"][2], C) for s in S] for M in (A, B)), -1)}
+    nota, en_reposo = [], 0
+    for s in S:
+        t = A[s]["fases"][1]["t0"]
+        h = [c for c in A[s].get("cambios", []) if c[0] <= t]
+        if h and h[-1][1]:
+            en_reposo += 1
+            d = [c[0] - t for c in A[s]["cambios"] if c[0] > t and not c[1]]
+            nota.append(d[0] if d else None)
+    n = [x for x in nota if x is not None]
+    out["nota"] = {"en_reposo": en_reposo, "reabren": len(n), "pasos_mediana": float(np.median(n)) if n else None, "pasos": sorted(n)}
+    for c, M in (("pieza", A), ("default", B)):
+        out[f"politica_{c}"] = [{k: float(np.mean([M[s]["politica"][i][k] for s in S if M[s]["politica"][i][k] is not None]))
+                                 for k in ("zona", "resto")} for i in range(2)]
+    return out
+
+
+def leer_aprender(nombre: str, A: dict, B: dict, C: dict) -> dict:
+    """Pasos hasta dominar cada desafío la primera vez."""
+    S, out = sorted(set(A) & set(B)), {}
+    if len(S) < 2:
+        return out
+    for x in dict.fromkeys(f["nombre"] for f in A[S[0]]["fases"] if "tope" in C["desafios"][f["nombre"]]):
+        if fase(A[S[0]], x) is A[S[0]]["fases"][1] and nombre.startswith("quietud"):
+            continue
+        a, b = ([fase(M[s], x) for s in S] for M in (A, B))
+        out[x] = {**comparar([hasta_dominar(f, C) for f in a], [hasta_dominar(f, C) for f in b], -1),
+                  "dominan": [sum(f["domina"] for f in a), sum(f["domina"] for f in b)]}
+    return out
+
+
+def informe(piezas=None) -> dict:
+    C = criterios()
+    M = {g: list(v.values()) for g, v in C["semillas_medicion"].items()}
+    L = lambda g, c: cargar(g, c, M.get(g))  # noqa: E731
+    D0 = L("secuencia", "default")
+    out = {"mundo": {"olvido": leer_olvido(D0, C), "injerto": leer_injerto(D0, C),
+                     "ojo_propio": leer_olvido(L("secuencia_ojo_propio", "default"), C)}}
+    T = L("turnos", "default")
+    S = [s for s in sorted(set(T) & set(D0)) if fase(D0[s], "alto")]
+    if len(S) > 1:
+        out["mundo"]["turnos_contra_secuencia"] = {x: comparar([T[s]["sabe_final"][x]["acierto"] for s in S],
+                                                               [fase(D0[s], "alto")["sabe"][x]["acierto"] for s in S]) for x in ("carro", "bajo", "alto")}
+    piezas = piezas or sorted({f.name for g in M for f in (SALIDA / g).glob("*") if f.is_dir() and f.name != "default"})
+    for p in piezas:
+        o = out[p] = {"quietud": {g: leer_quietud(L(g, p), L(g, "default")) for g in ("quietud", "quietud_carro")},
+                      "olvido": leer_olvido(L("secuencia", p), C), "convivencia": leer_visitas(L("secuencia", p), D0),
+                      "calle": leer_calle(L("calle", p), L("calle", "default"), C),
+                      "aprender": {g: leer_aprender(g, L(g, p), L(g, "default"), C) for g in ("secuencia", "calle")}}
+        out[p] = {k: v for k, v in o.items() if v and any(v.values())}
+        if not out[p]:                  # una pieza con vidas piloto y ninguna de medición
+            del out[p]
+    SALIDA.mkdir(parents=True, exist_ok=True)
+    (SALIDA / "informe.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    print(json.dumps(_redondo(out), indent=1, ensure_ascii=False))
+    return out
+
+
+def _redondo(x):
+    if isinstance(x, dict):
+        return {k: _redondo(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return "[" + ", ".join(str(_redondo(v)) for v in x) + "]" if not any(isinstance(v, dict) for v in x) else [_redondo(v) for v in x]
+    return float(f"{x:.4g}") if isinstance(x, float) else x
+
+
+def piloto() -> dict:
+    """La elección preinscripta: nivel y racha del Pong alto, y si la sorpresa adelanta la vigilancia."""
+    C, out = criterios(), {"alto": {}}
+    sem = [C["piloto"]["semillas"]]
+    eleccion = None
+    for n in (4, 6, 8):
+        x = f"alto{n}"
+        R = list(cargar(f"piloto_{x}", "default", sem).values())
+        F = [fase(r, x) for r in R]
+        llegan = {str(k): sum(str(k) in f["t_racha"] for f in F) for k in (10, 20, 30, 40, 60)}
+        antes = [fase(r, "bajo")["sabe"][x]["acierto"] for r in R]
+        despues = [f["sabe"][x]["acierto"] for f in F]
+        o = out["alto"][x] = {"vidas": len(R), "llegan_a_la_racha": llegan, "acierto_sabiendo_solo_el_bajo": float(np.mean(antes)) if R else None,
+                              "acierto_al_terminar": float(np.mean(despues)) if R else None}
+        if not R:
+            continue
+        ok = [k for k in (10, 20, 30, 40, 60) if llegan[str(k)] >= 0.8 * len(R)]
+        o["racha"] = max(ok) if ok else None
+        o["no_le_alcanza"] = bool(np.mean(antes) <= 0.9 * np.mean(despues))
+        if o["racha"] and (o["racha"] >= 20 or n == 4):
+            eleccion = {"nivel": n, "racha": o["racha"]}
+    out["alto"]["eleccion"] = eleccion
+    a = {c: (list(cargar("calle", c, sem).values()), list(cargar("quietud", c, sem).values())) for c in ("suf", "suf_alerta")}
+    if all(x and y for x, y in a.values()):
+        q = {c: (leer_calle(dict(enumerate(x)), dict(enumerate(x)), C)["nota"],
+                 float(np.mean([np.mean([z["reposo"] for z in r["serie"] if z["fase"] == 1]) for r in y]))) for c, (x, y) in a.items()}
+        n0, n1 = q["suf"][0]["pasos_mediana"], q["suf_alerta"][0]["pasos_mediana"]
+        gana = n1 is not None and (n0 is None or n1 < n0) and q["suf_alerta"][1] >= q["suf"][1] - 0.05
+        out["alerta"] = {c: {"nota": v[0], "reposo_en_quietud": v[1]} for c, v in q.items()}
+        out["alerta"]["eleccion"] = "suf_alerta" if gana else "suf"
+    (SALIDA / "piloto.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    print(json.dumps(_redondo(out), indent=1, ensure_ascii=False))
+    return out
+
+
+def fijar(que: str) -> None:
+    """Aplica una regla preinscripta y la escribe en los criterios, antes de correr lo que depende de ella."""
+    C = criterios()
+    E = C.setdefault("eleccion", {})
+    a, b = C["piloto"]["semillas"]
+    faltan = lambda g, conds, n: [(g, c) for c in conds if len(cargar(g, c, [[*n]])) < n[1] - n[0]]  # noqa: E731
+    if que in E:
+        return
+    if que == "alto":
+        F = [x for n in (4, 6, 8) for x in faltan(f"piloto_alto{n}", ["default"], (a, b))]
+        if F:
+            sys.exit(f"faltan vidas piloto: {F}")
+        E["alto"] = piloto()["alto"]["eleccion"]
+        if E["alto"] is None:
+            sys.exit("ningún nivel cumple la regla: hay que rever el desafío")
+        C["desafios"]["alto"].update(E["alto"])
+    elif que == "pieza":
+        F = faltan("calle", ["suf", "suf_alerta"], (a, b)) + faltan("quietud", ["suf", "suf_alerta"], (a, b))
+        if F:
+            sys.exit(f"faltan vidas piloto: {F}")
+        E["pieza"] = piloto()["alerta"]["eleccion"]
+    elif que == "proteccion":
+        n = C["semillas_medicion"]["secuencia"]["primera"]
+        if faltan("secuencia", ["default"], n):
+            sys.exit("falta la secuencia del default")
+        I = leer_injerto(cargar("secuencia", "default", [n]), C)
+        E["injerto"] = _redondo(I)
+        if "primero" not in I:
+            sys.exit("el default no perdió nada: no hay qué proteger")
+        E["proteccion"] = E["pieza"] + {"cons": "_con", "sueñ": "_sue", "las ": "_con_sue"}[I["primero"][:4]]
+    elif que == "tau":
+        x = E["proteccion"]
+        if "_con" in x:
+            y, n = x.replace("_con", "_con3"), C["enmienda_1"]["semillas_tau"]
+            if faltan("secuencia", [x, y], n):
+                sys.exit("faltan vidas piloto de tau")
+            R = {c: list(cargar("secuencia", c, [n]).values()) for c in (x, y)}
+            q = {c: (np.mean([r["sabe_final"]["carro"]["acierto"] for r in v]),
+                     np.mean([sum(hasta_dominar(fase(r, d), C) for d in ("carro", "bajo", "alto")) for r in v])) for c, v in R.items()}
+            E["tau_piloto"] = {c: [round(float(z), 4) for z in v] for c, v in q.items()}
+            if q[y][0] > q[x][0] and q[y][1] <= 1.1 * q[x][1]:
+                E["proteccion"] = y
+        E["tau"] = "elegido"
+    CRIT.write_text(json.dumps(C, indent=1, ensure_ascii=False) + "\n")
+    print("fijado", que, _redondo({k: v for k, v in E.items()}), flush=True)
+
+
+def resolver(conds: str) -> list[str]:
+    """PIEZA, PROTECCION y TAU3 son las elegidas por regla."""
+    E = criterios().get("eleccion", {})
+    v = {"PIEZA": E.get("pieza"), "PROTECCION": E.get("proteccion"), "TAU3": str(E.get("proteccion")).replace("_con", "_con3")}
+    out = list(dict.fromkeys(v.get(c, c) for c in conds.split(",")))
+    if any(c not in CONDICIONES for c in out):
+        sys.exit(f"condición sin definir: {out}")
+    return out
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "correr":
         a, b = map(int, sys.argv[4].split("-"))
-        correr(sys.argv[2], sys.argv[3].split(","), range(a, b))
-    elif sys.argv[1] == "validez":
-        validez()
+        correr(sys.argv[2], resolver(sys.argv[3]), range(a, b))
+    elif sys.argv[1] == "fijar":
+        fijar(sys.argv[2])
+    else:
+        {"validez": validez, "informe": informe, "piloto": piloto}[sys.argv[1]]()

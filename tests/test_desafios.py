@@ -201,3 +201,154 @@ def test_el_examen_no_toca_a_la_red():
     assert set(C["semillas_medicion"]) <= set(C["guiones"])
     for n in C["guiones"]:
         assert X.guion(n, 0, C) == X.guion(n, 0, C)
+
+
+# ---------------------------------------------------------------- guardar lo que alcanza
+def _en_reposo(ag, m):
+    r = ag.red
+    r.suf.premio, r.suf.cerrada, r.suf.h = 0.15, True, 1e9
+    return r
+
+
+def test_las_protecciones_piden_la_suficiencia(versiones):
+    import exp_desafios as X
+    for k in ("consolidacion", "sueno"):
+        versiones["x"] = {k: X.CONDICIONES["suf_con_sue"][k]}
+        with pytest.raises(ValueError, match="suficiencia"):
+            D.agente(0, "x")
+
+
+def test_mientras_aprende_las_protecciones_no_cambian_nada(versiones):
+    """Abierta, la vida es la del default bit a bit: ni la cadena frena ni el sueño se sondea."""
+    import exp_desafios as X
+    versiones["x"] = dict(X.CONDICIONES["suf_con_sue"], suficiencia=dict(tasa=1e-9))
+    A = []
+    for v in ("default", "x"):
+        ag = D.agente(5, v)
+        m = D.MundoDesafios([{"juego": "carro", "pasos": 5000}, {"juego": "pong", "pasos": 1500}], 5)
+        _jugar(ag, m, 6499)
+        A.append([*_pesos(ag), np.array([m.observar().E])])
+    assert all(np.array_equal(x, y) for x, y in zip(*A))
+    assert ag.red.hip.n_episodios() > 0 and ag.red.cuenta["sondas"] == 0
+
+
+def test_la_cadena_guarda_en_reposo_y_acerca_lo_viejo_y_lo_nuevo(versiones):
+    versiones["x"] = dict(suficiencia=True, periodo_critico=0, consolidacion=dict(variables=2, tau=200.0, reposo=True))
+    ag, m = D.agente(1, "x"), D.MundoDesafios([{"juego": "pong", "pasos": 9000}], 1)
+    _jugar(ag, m, 1500)
+    r = _en_reposo(ag, m)
+    w, cad = r.cadenas[0]
+    assert w is r.W_a.w and cad.t == 0 and not cad.u[0].any()      # aprendiendo, la lenta no se movió
+    viejo = w.copy()
+    _jugar(ag, m, 2500)
+    guardado = cad.u[0].copy()
+    assert np.linalg.norm(guardado - viejo) < 0.35 * np.linalg.norm(viejo)
+    r.W_a.w += 1.0                                                 # lo que se aprende después pisa la rápida
+    r.suf.cerrada = False
+    _jugar(ag, m, 100)
+    assert np.array_equal(cad.u[0], guardado)                      # y la lenta conserva lo de antes
+    lejos = np.linalg.norm(w - guardado)
+    r.suf.cerrada = True
+    _jugar(ag, m, 1500)
+    assert np.linalg.norm(w - guardado) < 0.6 * lejos and np.linalg.norm(cad.u[0] - guardado) > 0
+
+
+def test_el_sueno_solo_ocurre_en_reposo_y_no_toca_la_accion(versiones):
+    import exp_desafios as X
+    versiones["x"] = dict(X.CONDICIONES["suf_sue"], periodo_critico=0)
+    ag, m = D.agente(4, "x"), D.MundoDesafios([{"juego": "carro", "pasos": 3000}, {"juego": "pong", "pasos": 9000}], 4)
+    _jugar(ag, m, 2900)
+    r = _en_reposo(ag, m)
+    _jugar(ag, m, 90)                                     # sondas en reposo: cada memoria presente toma su referencia
+    for a in r.hip.maduras():
+        a.ref = a.e_sonda = 0.0                           # lo dominaba sin error
+    r.suf.cerrada = False
+    _jugar(ag, m, 3000)
+    assert r.cuenta["sondas"] <= 1 and r.cuenta["pasos_dormido"] == 0
+    r.suf.cerrada = True
+    actor, corteza = r.W_a.w.copy(), r.red.W[1].copy()
+    r._rato_seguro = lambda *a: True
+    _jugar(ag, m, 1500)
+    assert r.cuenta["repasos"] > 0 and r.cuenta["pasos_dormido"] > 0
+    assert np.array_equal(actor, r.W_a.w) and not np.array_equal(corteza, r.red.W[1])
+
+
+# ---------------------------------------------------------------- la lectura
+def test_la_lectura_y_la_eleccion(tmp_path, monkeypatch, capsys):
+    """El banco entero en chico: corre, retoma, elige y lee."""
+    import exp_desafios as X
+    monkeypatch.setattr(X, "SALIDA", tmp_path)
+    C = X.criterios()
+    for d in C["desafios"].values():
+        d.update(racha=1, tope=600, quedarse=100)
+    for g in C["guiones"].values():
+        g["fases"] = [x if isinstance(x, str) else {**x, **({"pasos": 400} if "pasos" in x else {})} for x in g["fases"]]
+        g.update({k: v for k, v in (("examen", 150), ("serie", 100)) if k in g})
+        if "visitas" in g:
+            g["visitas"] = dict(g["visitas"], rondas=1, pasos=200)
+    monkeypatch.setattr(X, "criterios", lambda: C)
+    for g in ("secuencia", "calle", "quietud", "quietud_carro", "turnos"):
+        a = C["semillas_medicion"][g]["primera"][0]
+        X.correr(g, ["default"] + (["suf"] if g != "turnos" else []), range(a, a + 2), C)
+        X.correr(g, ["default"], range(a, a + 1), C)
+    p = C["piloto"]["semillas"][0]
+    for g in ("piloto_alto4", "piloto_alto6", "piloto_alto8"):
+        X.correr(g, ["default"], range(p, p + 2), C)
+    for g in ("calle", "quietud"):
+        X.correr(g, ["suf", "suf_alerta"], range(p, p + 2), C)
+    r = X.informe()
+    assert {"olvido", "injerto", "turnos_contra_secuencia"} <= set(r["mundo"]) and set(r) == {"mundo", "suf"}
+    e = X.piloto()
+    assert set(e["alto"]) == {"alto4", "alto6", "alto8", "eleccion"} and e["alerta"]["eleccion"] in ("suf", "suf_alerta")
+
+
+def test_gana_dana_y_duda():
+    import exp_desafios as X
+    b = np.linspace(9, 11, 20)
+    r = np.random.default_rng(0).normal(0, 0.1, 20)
+    assert [X.comparar(b + d + r, b)["estado"] for d in (1, -0.5, -2)] == ["gana", "no daña", "daña"]
+    assert X.comparar(b - 1 + 50 * r, b)["estado"] == "duda" and X.comparar(b - 2 + r, b, -1)["estado"] == "gana"
+
+
+def test_las_elecciones_salen_de_la_regla_y_exigen_las_vidas(tmp_path, monkeypatch, capsys):
+    import json
+
+    import exp_desafios as X
+    C = X.criterios()
+    C.pop("eleccion", None)
+    monkeypatch.setattr(X, "SALIDA", tmp_path)
+    monkeypatch.setattr(X, "CRIT", tmp_path / "c.json")
+    X.CRIT.write_text(json.dumps(C))
+    with pytest.raises(SystemExit, match="faltan"):
+        X.fijar("alto")
+
+    def vida(g, c, s, fases, **k):
+        f = tmp_path / g / c / f"s{s}.json"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps({"guion": g, "cond": c, "semilla": s, "fases": fases, **k}))
+
+    ex = lambda **k: {a: {"acierto": b, "n": 9} for a, b in k.items()}  # noqa: E731
+    F = lambda n, sabe, **k: {"nombre": n, "domina": True, "pasos": 20000, "sabe": sabe, "primeros": [1], **k}  # noqa: E731
+    for n, r in ((4, ["10", "20", "30"]), (6, ["10", "20"]), (8, ["10"])):
+        for s in range(*C["piloto"]["semillas"]):
+            vida(f"piloto_alto{n}", "default", s, [F("bajo", ex(**{f"alto{n}": 0.5})), F(f"alto{n}", ex(**{f"alto{n}": 0.9}), t_racha=dict.fromkeys(r, 1))])
+    X.fijar("alto")
+    C = X.criterios()
+    assert C["eleccion"]["alto"] == {"nivel": 6, "racha": 20} and C["desafios"]["alto"]["nivel"] == 6
+    for c, t in (("suf", 900), ("suf_alerta", 300)):
+        for s in range(*C["piloto"]["semillas"]):
+            vida("calle", c, s, [F("bajo", {}), F("cruce", {}, t0=100), F("bajo", {})], cambios=[[50, True], [100 + t, False]],
+                 politica=[{"zona": 0.1, "resto": 0.1}] * 2)
+            vida("quietud", c, s, [], serie=[{"fase": 1, "reposo": 0.99}])
+    X.fijar("pieza")
+    assert X.resolver("default,PIEZA") == ["default", "suf_alerta"]
+    for s in range(*C["semillas_medicion"]["secuencia"]["primera"]):
+        vida("secuencia", "default", s, [F("carro", ex(carro=0.9)), F("bajo", {}),
+                                         F("alto", ex(carro=0.0), injerto=ex(accion=0.8, corteza=0.1))])
+    X.fijar("proteccion")
+    assert X.resolver("PROTECCION,TAU3") == ["suf_alerta_con", "suf_alerta_con3"]
+    for c, a in (("suf_alerta_con", 0.3), ("suf_alerta_con3", 0.6)):
+        for s in range(*C["enmienda_1"]["semillas_tau"]):
+            vida("secuencia", c, s, [F(x, {}) for x in ("carro", "bajo", "alto")], sabe_final=ex(carro=a))
+    X.fijar("tau")
+    assert X.resolver("PIEZA,PROTECCION") == ["suf_alerta", "suf_alerta_con3"]
