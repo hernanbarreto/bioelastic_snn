@@ -164,3 +164,9 @@ ct2_t3000 pong 105 {'pong_sesion': 0.574, 'pong_vida': 0.892, 'pong_mundo': 14.0
 ct2_t3000 carro 105 {'carro': 382.69} E 0.7 cpu 17
 ct2_t3000 breakout 105 {'breakout': 1.2} E -739.1 cpu 69
 ct2_t10000 pong 105 {'pong_sesion': 0.59, 'pong_vida': 0.945, 'pong_mundo': 14.0} E -3.0 cpu 45
+ct2_t10000 carro 105 {'carro': 403.44} E 0.7 cpu 17
+ct2_t10000 breakout 105 {'breakout': 2.36} E -364.8 cpu 71
+ct4_t1000 pong 105 {'pong_sesion': 1.19, 'pong_vida': 0.52, 'pong_mundo': 2.0} E -49.2 cpu 57
+ct4_t1000 carro 105 {'carro': 285.61} E 0.7 cpu 21
+ct4_t1000 breakout 105 {'breakout': 1.49} E -777.5 cpu 72
+ct4_t3000 pong 105 {'pong_sesion': 0.557, 'pong_vida': 0.858, 'pong_mundo': 10.0} E -1.9 cpu 51
