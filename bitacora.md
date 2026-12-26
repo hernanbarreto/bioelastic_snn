@@ -8,7 +8,7 @@ Se guarda en la rama `control` del repo, porque la máquina de trabajo puede ree
   - explorar cuando la vida no enseña: agente a28447cc337b4d18f, worktree wt/progreso, rama agent/progreso.
   - batería, modos contra tasa: worktree wt/bateria, rama agent/bateria, agente a216db5834ddc45fd.
 - EN ESPERA:
-  0. RECUPERAR LO DESCARTADO: batería arma la lista completa (6.7 a 6.33, §7 y lo borrado en git), en tres grupos; el grupo 1 vuelve a medirse con la regla 9 y entra en la versión nueva.
+  0. VERSIÓN NUEVA (agent/bateria, d2708d43): sueño de episodios + silencio, armada con tests; se suman crítico que lee solo la entrada y Kolen-Pollack si sus pilotos no muestran daño grande. Lista completa de lo recuperado en README 8.6. Después: bajo consumo, tercer factor, predicción larga.
   1. mundo validado donde el default olvide (requisito de todo lo que combate el olvido).
   2. velocidad por modo en actor y crítico (velocidad inicial, punto 1 de «Lo que sigue»).
   3. predicción larga con modelo directo encadenado y el acto como entrada (próxima forma de D en 6.28).
@@ -50,3 +50,4 @@ Se guarda en la rama `control` del repo, porque la máquina de trabajo puede ree
 - 2026-12-26 17:45 UTC: CAMBIO DE REGLA pedido por el autor: no descartar por umbrales inventados. Regla 9 en README 2.5. El silencio de la vida se reabre (Pong, 139 vidas pareadas: sin daño) y va a medición completa (progreso). Batería corta el factorial y pasa a armar la VERSIÓN NUEVA: sueño de episodios + silencio, comparada entera con el default; antes, tabla de candidatas rechazadas por corte. Reinicio de máquina a las 17:35, agentes reanudados.
 - 2026-12-26 17:41 UTC: el autor pide recuperar todo lo descartado que podría servir. Revisión ampliada a toda la historia, encargada a batería.
 - 2026-12-26 17:55 UTC: MEDICIÓN DEL SILENCIO corriendo (preinscrita 15b3654e; ~8 h más controles). El agente a28447cc337b4d18f quedó detenido a propósito: retomarlo con SendMessage si la máquina se reinicia (hay que relanzar la cola) o cuando termine. Estado: en wt/progreso, PIEZA=sil python experiments/medir_silencio.py informe. Pieza para combinar: CerebroTasas(explorar=1000.0, silencio=True), b64d26f2.
+- 2026-12-26 18:00 UTC: revisión de lo descartado hecha (8.6): 9 piezas vuelven a la cola, unas 8 sirven en ciertas condiciones, 6 siguen fuera por daño grande. Versión combinada armada. Sueño en Pong corriendo (8000-8089). Factorial cerrado como 6.34.
