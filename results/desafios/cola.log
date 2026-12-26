@@ -129,3 +129,7 @@ secuencia default 11023 [('carro', 17559, True, 0.469), ('bajo', 31616, True, 0.
 secuencia default 11024 [('carro', 15589, True, 0.496), ('bajo', 35005, True, 0.887), ('alto', 40578, True, 0.789), ('carro', 18503, True, 0.463), ('bajo', 15596, True, 1.0), ('alto', 3000, False, 0.592)] 58.3 s
 secuencia default 11025 [('carro', 19038, True, 0.524), ('bajo', 39526, True, 0.896), ('alto', 15814, True, 0.797), ('carro', 16927, True, 0.792), ('bajo', 15088, True, 1.0), ('carro', 3000, False, 0.8)] 44.1 s
 secuencia default 11026 [('carro', 18007, True, 0.526), ('bajo', 36299, True, 0.857), ('alto', 30380, True, 0.828), ('carro', 12000, True, 0.394), ('bajo', 15748, True, 1.0), ('carro', 3000, False, 0.176)] 50.6 s
+== 2026-12-26T23:45:49Z correr piloto_alto6 default 10003-10013
+== 2026-12-26T23:45:50Z correr piloto_alto4 default 10003-10013
+== 2026-12-26T23:45:51Z correr piloto_alto8 default 10003-10013
+== 2026-12-26T23:45:52Z fijar alto
