@@ -85,3 +85,9 @@ pong8 media [0.0633 0.097  0.1376 0.1965] mínimo [0.0464 0.0485 0.0947 0.1683] 
 breakout media [0.8729 1.1905 1.1958 1.175 ] mínimo [0.6741 0.9767 1.0358 1.0625] máximo [1.1432 1.4924 1.4919 1.3354]
 w4 media [0.1246 0.1327 0.0868 0.0684] mínimo [0.1031 0.0955 0.0711 0.0519] máximo [0.1632 0.1578 0.1088 0.0805]
 == 2026-12-26T14:14:51Z env PIEZA=exp python3 experiments/exp_progreso.py correr montana exp_300_azar,exp_300_corta10,grande,cu,cu_tarde 290-299 calibracion
+montana exp_300_azar s290 cpu 66s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 861.056
+montana exp_300_corta10 s290 cpu 64s final -200.000 llega False pasos_hasta 100000.000 exitos 14 alguna_cima True primer_exito 3992.000 primer_exito_episodio 20.000 episodios 503 spikes 790.347
+montana grande s290 cpu 51s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 961.859
+montana cu s290 cpu 56s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 855.211
+montana cu_tarde s290 cpu 48s final -153.830 llega True pasos_hasta 31181.000 exitos 569 alguna_cima True primer_exito 18930.000 primer_exito_episodio 95.000 episodios 679 spikes 872.474
+montana exp_300_azar s291 cpu 72s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1007.707
