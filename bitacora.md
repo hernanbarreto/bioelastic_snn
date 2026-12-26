@@ -8,12 +8,12 @@ Se guarda en la rama `control` del repo, porque la máquina de trabajo puede ree
   - explorar cuando la vida no enseña: agente a28447cc337b4d18f, worktree wt/progreso, rama agent/progreso.
   - batería y versión nueva: worktree wt/bateria, rama agent/bateria, agente a216db5834ddc45fd.
   - vida de desafíos y aprender según la suficiencia: agente a0bd02a3d2541cafc, worktree wt/desafios, rama agent/desafios (no mide hasta que termine una de las dos mediciones largas).
-- EN ESPERA:
-  0. VERSIÓN NUEVA (agent/bateria, d2708d43): sueño de episodios + silencio, armada con tests; se suman crítico que lee solo la entrada y Kolen-Pollack si sus pilotos no muestran daño grande. Lista completa de lo recuperado en README 8.6. Después: bajo consumo, tercer factor, predicción larga.
-  1. mundo validado donde el default olvide (requisito de todo lo que combate el olvido).
-  2. velocidad por modo en actor y crítico (velocidad inicial, punto 1 de «Lo que sigue»).
-  3. predicción larga con modelo directo encadenado y el acto como entrada (próxima forma de D en 6.28).
-  4. que el hambre no abra la plasticidad de la corteza cuando ya anticipa bien (ahorro, para W4).
+- ORDEN DE PROCESADOR (2): uno siempre para desafíos (cola_desafios.sh sigue sola). El otro, en orden:
+  1. exploración corregida «lo que sabe la sustenta» (agent/progreso; piloto_sustento.py en curso, después W4, MountainCar, Acrobot y el resto; preinscrita 86f75e29).
+  2. tope del hipocampo (agent/bateria 5a6dc1c7, ~9 h). Desde wt/bateria, a experiments/cola_tope.sh en orden: "python3 experiments/exp_tope.py calibrar", "... fijar" (commitear lo elegido), "... bancos", "... mundos". Falta pytest completo antes de fusionar.
+  3. pilotos del crítico de la entrada y de la retroalimentación que aprende (exp_version.py, semillas 430-459).
+  4. versión siguiente contra el default 0.3.0.
+  5. caché del examen del default (experiments/cola_examen.sh en agent/promocion), DESPUÉS del tope para no recalcularla dos veces. Se detuvo su espera.
 - DESPUÉS: saturación de las ocultas; costo de moverse en Pong; proyector suave tipo OWM; juego propio con memoria y planificación; combinar las piezas ganadoras y repetir examen y maestría; herencia entre generaciones.
 
 ## Reglas de trabajo
@@ -70,3 +70,4 @@ Se guarda en la rama `control` del repo, porque la máquina de trabajo puede ree
 - 2026-12-26 21:43 UTC: control. Corte de servidor 21:23 sin reinicio; agentes reanudados.
 - 2026-12-26 22:05 UTC: SILENCIO en W4 (136 pares): DAÑA, vida -2 922 [-4 421, -1 422], 30 muertes contra 17, casi todas en los 4 000 pasos tras el destete. W4 NO es el culpable: deja vivir de lo sabido; pero no tiene nada que descubrir, así que mide el daño de explorar y no su valor. Causa probable: explora con hambre cuando lo que ya sabe le daría de comer. Se corta esa medición y se corrige: explorar solo si lo conocido no paga. Gana completos MountainCar y Acrobot.
 - 2026-12-26 22:20 UTC: EL SUEÑO DE EPISODIOS ES DEFAULT, versión 0.3.0 (563669d4, tres ramas). CartPole y MountainCar sin daño; CartPole gasta 20 % más spikes. DEUDA: la memoria del hipocampo no tiene tope en vidas largas (478 a 685 KB en una vida). Encargado a batería: tope con olvido de lo ya consolidado. Caché del examen en cola detrás de todo.
+- 2026-12-26 22:37 UTC: tope del hipocampo listo para medir. Silencio cerrado como 6.35 y forma corregida implementada. Orden de procesador escrito arriba.
