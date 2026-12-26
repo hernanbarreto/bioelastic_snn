@@ -519,6 +519,26 @@ sustituto de tasas no se trasladó a spikes ([6.1.5](#615-etapa-3-crédito-entre
    ([6.20](#620-capa-rala-fija-en-el-cerebro-prueba-formal)) muere por energía en W4, pero aprende
    entre 11 y 15 puntos peor en los bancos.
 
+9. **Los umbrales ordenan el trabajo, no descartan piezas** (metadato: 2026-12-26). Corrige cómo se
+   aplicó la regla 8 y reemplaza su exigencia de mejorar dos mundos o más, y la de no empeorar ninguna
+   medida.
+   - **Por qué.** Varias piezas quedaron fuera por un corte y no por un daño demostrado. Con 10 vidas y un
+     mínimo de 5, una pieza que cumple la mitad de las veces se rechaza el 38 % de las veces. Con 20 vidas y el corte de
+     medio desvío en seis medidas, una pieza inocua se rechaza cerca del 30 % (cálculo con medidas
+     independientes). El caso que lo mostró: el silencio de la vida cumplió 4 de 10 en MountainCar, con un mínimo de
+     5, y en 139 vidas piloto pareadas de Pong no muestra daño.
+   - **Las piloto eligen el ajuste y nada más.** No rechazan una pieza, salvo por un daño grande y claro.
+   - **Tres resultados, no dos.** Entra; daña; o faltan vidas. Con duda se corren más vidas, con el
+     máximo y la corrección por mirar varias veces fijados antes. La duda no descarta.
+   - **Qué es dañar.** Una pérdida demostrada, con el IC entero del lado malo, y que importa: 10 % o más del
+     valor del default, el margen que ya usa W4, el mismo en todos los mundos. Una pérdida menor se informa y no veta.
+   - **Qué es ganar.** Una ganancia demostrada en un mundo alcanza, si no daña los otros. Los bancos
+     externos cuentan como un mundo, y ganar ahí vale.
+   - **Las piezas que ayudan se prueban juntas.** Se arma una versión con todas ellas y se compara entera con el default
+     vigente, con semillas nuevas. Si gana, es el default nuevo.
+   - **Lo que no cambia.** El criterio se escribe antes de medir, se mide con semillas nuevas, y los datos que
+     sugirieron una pieza no la confirman.
+
 **Reorientación: necesidad, plasticidad y supervivencia** (metadato: 2026-12-19). La etapa 3
 enseñó cada capa con la etiqueta de la respuesta correcta transportada por reglas locales, el
 problema clásico del campo. El avance fue chico: la sonda de la capa 3 pasó de 27.49 % (H3d) a
