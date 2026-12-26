@@ -1510,13 +1510,14 @@ Toda corrección futura del cerebro se juzga con un solo comando, que corre la b
 presupuesto corto y fijo y la compara con el default vigente en las mismas semillas:
 
 ```
-python experiments/examen.py correr '{"nombre": "mi_pieza", "cerebro": {"modos": 0.0, "eta": 0.1}}'
+python experiments/examen.py correr '{"nombre": "mi_pieza", "cerebro": {"modos": 0.0, "eta": 0.1, "sueno": null}}'
 python experiments/examen.py informe mi_pieza
 ```
 
 - **Configuración.** Los argumentos de `CerebroTasas` que cambian respecto del default. El cerebro
-  vacío es el default. Los bancos externos derivan su aprendiz de la salida, los modos y la capa rala,
-  con la tasa del default calibrada para cada banco. Si la configuración cambia otra cosa, se pasa el
+  vacío es el default. Los bancos externos derivan su aprendiz de la salida, los modos, la capa rala y el
+  sueño, con la tasa del default calibrada para cada banco. El sueño del default solo tiene equivalente ahí con la salida y los
+  modos del default: para cambiar esos, se apaga con `"sueno": null`. Si la configuración cambia otra cosa, se pasa el
   aprendiz con la clave `externo`; si no se pasa, el banco queda «no aplica».
 - **Mundos.**
   - Pong: la sesión comparable con DishBrain, la vida de 50 000 pasos y el mundo que evoluciona
