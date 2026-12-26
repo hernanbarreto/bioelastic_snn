@@ -7,16 +7,180 @@
   "medida": "nivel final del Pong que evoluciona, la vida del examen (150 000 pasos). Las otras dos medidas de Pong, golpes por peloteo de la sesión y tasa final con dificultad fija, se juzgan igual y se informan; un daño demostrado en ellas también cuenta",
   "margen": 0.1,
   "margen_nota": "el 10 % del valor del default en estas mismas vidas, cerca de 1.4 niveles",
-  "semillas": [8000, 8180],
+  "semillas": [
+   8000,
+   8180
+  ],
   "semillas_nota": "nuevas, verificadas libres en main y en agent/progreso",
-  "miradas": [90, 180],
+  "miradas": [
+   90,
+   180
+  ],
   "confianza": 0.9706,
   "confianza_nota": "dos miradas como máximo, a los 90 y a los 180 pares, con la corrección de Pocock para un 5 % global: cada IC es del 97.06 %",
   "tamano": "desvío pareado del nivel: 3.48 en las 20 del examen, con una vida trabada, y 2.13 en las 40 piloto; se toma 3.0. Con 90 pares y una pérdida real de 0.3 niveles, la de las piloto, la potencia de excluir el margen es 0.92; sin pérdida, mayor que 0.98",
   "decision": {
    "no daña": "el IC excluye una pérdida del 10 %: el sueño entra en la versión nueva",
    "daña": "el IC queda entero bajo 0 y la pérdida media es del 10 % o más: no entra en esta forma, y se busca la causa en estas vidas",
-   "faltan vidas": "cualquier otro caso: a los 90, se corren las otras 90; a los 180, la duda no descarta y el sueño entra en la versión nueva, que se mide entera contra el default"},
-  "datos_viejos": "las 20 vidas del examen y las 40 piloto no entran en la decisión; se informan al lado"
+   "faltan vidas": "cualquier otro caso: a los 90, se corren las otras 90; a los 180, la duda no descarta y el sueño entra en la versión nueva, que se mide entera contra el default"
+  },
+  "datos_viejos": "las 20 vidas del examen y las 40 piloto no entran en la decisión; se informan al lado",
+  "desvio": "2026-12-26: al probar el comando de análisis se leyó el parcial con 9 pares (nivel -1.00 [-2.15, 0.15]). No estaba prevista esa lectura. No cambia nada: se sigue decidiendo solo a los 90 y a los 180 pares, y las reglas de la versión entera ya estaban subidas (cb7a2ec7)"
+ },
+ "version": {
+  "fecha": "2026-12-26, con el sueño de episodios y el silencio de la vida todavía en medición y sin leer ninguno de los dos; antes de los pilotos de las piezas 3 y 5",
+  "pregunta": "¿El default más las piezas que ayudan, todas juntas, es mejor red que el default?",
+  "piezas": {
+   "1_sueno": "sueño de episodios, por necesidad y seguro (6.26), sin cambios",
+   "2_silencio": "explorar en la elección, solo en el silencio de la vida: CerebroTasas(explorar=1000.0, silencio=True), sin cambios",
+   "3_critico": "el crítico aprende solo de la entrada (6.34)",
+   "5_retro": "la retroalimentación aprende con el mismo producto local que el peso (Kolen-Pollack), hoy fija al azar"
+  },
+  "entrada": {
+   "comun": "una pieza entra si su propia prueba no demuestra un daño del 10 %: IC entero del lado malo y pérdida media del 10 % o más del valor del default. La duda no la deja afuera",
+   "1_sueno": "la decisión de sueno_pong, con las reglas de arriba",
+   "2_silencio": "la medición de la rama agent/progreso (silencio_medicion.json), con su regla: entra salvo daño demostrado",
+   "3_critico": "piloto, semillas 430 a 439, contra el default, en Pong, CartPole y W4: busca solo un daño grande, con IC del 95 %. Breakout queda fuera del piloto",
+   "5_retro": "piloto en semillas 440 a 459 (W4) y 440 a 449 (smnist_mir) y 440 a 442 (pmnist_hlop), con decaimiento 0 y 1e-4 por evento. Entra si promete: sin daño demostrado y con al menos una ganancia con IC del 95 % sobre 0 en anticipación de W4 o en acierto final o en línea de un banco. El decaimiento es el de mayor anticipación en W4; empate dentro de 0.005, mayor acierto final en smnist_mir",
+   "sin_buscar_otro_ajuste": "las piezas 1, 2 y 3 van con un solo ajuste"
+  },
+  "comparacion": "la versión entera contra el default, pareadas por semilla, en la misma máquina, sin la caché del examen y sin medir cada pieza en todos los mundos por separado",
+  "semillas": {
+   "nota": "nuevas; verificadas libres en main, en agent/progreso y en los criterios",
+   "pong": [
+    [
+     9000,
+     9090
+    ],
+    [
+     9090,
+     9180
+    ]
+   ],
+   "montana": [
+    [
+     9000,
+     9040
+    ],
+    [
+     9040,
+     9080
+    ]
+   ],
+   "acrobot": [
+    [
+     9000,
+     9030
+    ],
+    [
+     9030,
+     9060
+    ]
+   ],
+   "carro": [
+    [
+     9000,
+     9040
+    ],
+    [
+     9040,
+     9080
+    ]
+   ],
+   "atrapar": [
+    [
+     9000,
+     9020
+    ],
+    [
+     9020,
+     9040
+    ]
+   ],
+   "breakout": [
+    [
+     9000,
+     9060
+    ],
+    [
+     9060,
+     9120
+    ]
+   ],
+   "w4": [
+    [
+     9200,
+     9336
+    ],
+    [
+     9336,
+     9472
+    ]
+   ],
+   "smnist_mir": [
+    [
+     9500,
+     9520
+    ],
+    null
+   ],
+   "pmnist_agem": [
+    [
+     9500,
+     9510
+    ],
+    null
+   ],
+   "pmnist_hlop": [
+    [
+     9500,
+     9510
+    ],
+    null
+   ]
+  },
+  "medidas": {
+   "nivel_1": {
+    "pong": [
+     "pong_mundo",
+     "pong_vida",
+     "pong_sesion"
+    ],
+    "montana": [
+     "montana_final"
+    ],
+    "acrobot": [
+     "acrobot_final"
+    ],
+    "carro": [
+     "carro_final"
+    ],
+    "atrapar": [
+     "atrapar_final"
+    ],
+    "breakout": [
+     "breakout_final"
+    ],
+    "w4": [
+     "w4_vida",
+     "w4_anticipacion"
+    ],
+    "bancos": [
+     "acierto final de cada uno; el acierto en línea se juzga por daño"
+    ]
+   },
+   "nivel_2": "pasos hasta el criterio de cada juego: un daño demostrado se informa y no veta si el nivel 1 gana en ese mundo; si no gana, cuenta",
+   "nivel_3": "spikes por paso, informado"
+  },
+  "miradas": "dos como máximo por mundo: la primera tanda y, si una medida de nivel 1 queda en duda, la ampliación. Daño y no daño con IC del 97.06 % (Pocock, dos miradas). Los bancos, una sola",
+  "lo_que_no_se_puede_resolver": "Breakout, bimodal, con desvío pareado de 4.5 ladrillos sobre 4.2: excluir una pérdida del 10 % pediría más de 1 000 vidas. La sesión de Pong, con desvío de 0.8 sobre 1.3, unas 450. En las dos, con el máximo de vidas, la duda se informa con su IC y no veta; un daño demostrado sí",
+  "ganar": "IC del 98.75 % entero sobre 0 (Bonferroni: dos familias por dos miradas) en el acierto final de algún banco o en el retorno final de MountainCar o Acrobot. Son las dos ganancias predichas. Una ganancia en otra medida se informa y, sola, no decide",
+  "decision": {
+   "es_el_default_nuevo": "gana en al menos una de las dos familias, ningún daño demostrado en el nivel 1, y en W4 cumple la no inferioridad: vida - 0.9 default con IC sobre 0 y anticipación con IC sobre -0.03. Pasa al default con número de versión, y se recalcula entera la caché del examen",
+   "no_gana_o_dana": "con las mismas semillas y solo en los mundos con el daño y en los de la ganancia esperada, se saca de a una pieza. Sobra la pieza sin la cual el daño deja de estar demostrado y la ganancia sigue. La versión reducida se confirma con semillas nuevas antes de ser el default, porque se eligió mirando estas",
+   "faltan_vidas": "cualquier otro caso: se informa el tamaño que haría falta y la versión sigue abierta"
+  },
+  "control": "si gana: el default con más unidades y el mismo gasto de spikes, en los mundos que gane, descriptivo (Lo que sigue 14)",
+  "sin_ver_antes": "en la versión entera las piezas pueden pisarse. La unión de 1 y 2 tiene tests; la de 3 y 5 con ellas se prueba en el código antes de medir"
  }
 }

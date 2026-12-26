@@ -92,7 +92,8 @@ conjunciones de orden 2 falsas, y cada sueño enseña lo que el mundo no produce
 La décima prueba corrige esa causa: el hipocampo guarda episodios reales y la red duerme solo en ratos
 seguros. Gana en los tres bancos (79.8, 83.5 y 87.6 %; +41.2, +20.4 y +16.2 puntos) y en W4 ya no daña: la
 vida y la anticipación cumplen la no inferioridad. En el examen único, con 20 semillas, baja 1.85 niveles
-en el Pong que evoluciona (IC [−3.48, −0.22]): no pasa al default y queda como candidato
+en el Pong que evoluciona (IC [−3.48, −0.22]). En 90 vidas nuevas esa caída no se repite: −0.12 niveles (IC [−0.61, 0.36]).
+Entra en la versión nueva de la red, que se compara entera con el default
 ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)).
 La séptima prueba suma la salida en log-odds a la proyección con necesidad. Supera a cada pieza sola
 en los dos permutados: 86.0 % en el de HLOP, el mejor acierto final del proyecto en ese banco, y
@@ -161,7 +162,7 @@ Fragmentos cortos en GIF; cada uno enlaza al video completo. Las galerías compl
 | Período crítico y compuerta g3 por necesidad | Prueba formal, etapa 4 | Default | 6.2, 6.17 |
 | Sueño con repaso generativo | Prueba formal: gana en los bancos, falla en W4 | Candidato | 6.13, 6.18 |
 | Sueño por necesidad | Prueba formal: gana en los tres bancos, falla la no inferioridad en W4 | Candidato | 6.23 |
-| Sueño de episodios, por necesidad y seguro | Prueba formal: gana en los tres bancos, no daña W4 y empeora Pong | Candidato | 6.26 |
+| Sueño de episodios, por necesidad y seguro | Prueba formal: gana en los tres bancos y no daña W4 ni, con 90 vidas nuevas, el Pong que evoluciona | Candidato, en la versión nueva | 6.26 |
 | Proyección ortogonal hebbiana | Prueba formal en los bancos | Candidato | 6.8, 6.16 |
 | Capa rala fija | Prueba formal: no entra | Candidato | 6.20 |
 | Compuerta de la acción | Prueba formal: sin efecto | Candidato | 6.24 |
@@ -194,7 +195,7 @@ Una etapa empieza solo cuando la anterior cumple su criterio de salida, preinscr
 | 2. Una capa | **Cumplida** | Una capa en spikes supera al reservorio en 10 de 10 semillas: MNIST +3.86, Fashion +2.32, CIFAR gris local +4.15, paridad de 4 bits +0.20 ([6.1.3](#613-etapa-2-una-capa)) |
 | 3. Crédito entre capas | **Cerrada en su forma supervisada** | La retroalimentación directa resolvió el relevo; el colapso de dimensión fue un síntoma; el oráculo y la regla evolutiva no sirvieron. 3 capas quedan 1.94 puntos debajo de 1 capa ([6.1.5](#615-etapa-3-crédito-entre-capas)) |
 | 4. Anticipar por necesidad | **Cumplida** | Necesidad 6, prueba de salida con 272 semillas nuevas: el cerebro en tasas con período crítico igual a la crianza y después la compuerta g3 cumple los 4 criterios de 2.5 contra aprender siempre. Vive más que la red sin plasticidad y que el reservorio con la misma compuerta (+5 553 pasos, IC [4 333, 6 774]), con balance no inferior, la misma vida y anticipación (+0.003, IC [−0.009, 0.014]) con 23 % menos de energía de aprender, y actividad estable en 270 de 272 vidas ([6.2.9](#629-necesidad-6-período-crítico-y-salida-de-la-etapa-4)). Antes: necesidad 1 y 2 en spikes, el banco que eligió tasas, 2t y 3 que confirmaron el cerebro, y 4 y 5, que fallaron la anticipación ([6.2](#62-mundo-digital-y-etapa-4)). Con la salida en log-odds, el default desde 6.12, la etapa 4 se sostiene en W4: vive 14 507 pasos más que la red sin plasticidad y 13 595 más que su reservorio ([6.12](#612-error-de-salida-en-el-dominio-log-odds-prueba-formal)), y con ese default la compuerta ahorra un 30 % de energía de aprender contra aprender siempre, con vida no inferior y anticipación −0.016 (IC [−0.026, −0.006]), dentro del margen; el default con la velocidad por modo de 6.14 no tiene ese chequeo ([6.17](#617-la-etapa-4-con-la-salida-en-log-odds-la-compuerta-en-w4)) |
-| 5. Memoria y aprendizaje continuo | **En curso** | La proyección ortogonal hebbiana con necesidad gana en los dos MNIST permutados (+26.2 y +11.3 puntos) y queda como candidata de bancos: en W4, el mundo de evaluación, el default ya recuerda las estaciones, y W5, de memoria de largo plazo, no se pudo validar ([6.11](#611-memoria-de-largo-plazo-w5-etapa-5-quinta-prueba), [6.10](#610-un-mundo-en-el-que-la-inteligencia-paga-w4-etapa-5-cuarta-prueba)). El sueño con repaso generativo, sexta prueba, gana en los tres bancos: 75.0 % contra 19.0 % en el dividido por clases, 80.9 % contra 46.9 % en el permutado de A-GEM y 78.5 % contra 70.3 % en el de HLOP; queda como candidato para W4 ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)). La proyección con la salida en log-odds, séptima prueba, supera a cada pieza sola (86.0 % en el de HLOP, 76.7 % en el de A-GEM) y falla el control de daño en el de A-GEM ([6.16](#616-proyección-con-necesidad-y-salida-en-log-odds-etapa-5-séptima-prueba)). En W4, el mundo de evaluación, el default no olvida al volver una estación: W4 no mide el sueño, y dormir le cuesta vida (−1 982 pasos) y anticipación (−0.039). Sigue como candidato ([6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba)). Con la regla 8, el sueño por necesidad, novena prueba, gana en los tres bancos (81.2 % contra 36.7 % en el dividido) y no cumple la no inferioridad en W4 (vida −7 093 pasos, anticipación −0.065): sigue como candidato ([6.23](#623-sueño-por-necesidad-etapa-5-novena-prueba)). El sueño de episodios, por necesidad y seguro, décima prueba, gana en los tres bancos (79.8, 83.5 y 87.6 %), cumple la no inferioridad en W4 (vida −454 pasos, IC [−1 124, 215]; anticipación −0.002) y empeora el Pong que evoluciona (−1.85 niveles, IC [−3.48, −0.22]): sigue como candidato ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)) |
+| 5. Memoria y aprendizaje continuo | **En curso** | La proyección ortogonal hebbiana con necesidad gana en los dos MNIST permutados (+26.2 y +11.3 puntos) y queda como candidata de bancos: en W4, el mundo de evaluación, el default ya recuerda las estaciones, y W5, de memoria de largo plazo, no se pudo validar ([6.11](#611-memoria-de-largo-plazo-w5-etapa-5-quinta-prueba), [6.10](#610-un-mundo-en-el-que-la-inteligencia-paga-w4-etapa-5-cuarta-prueba)). El sueño con repaso generativo, sexta prueba, gana en los tres bancos: 75.0 % contra 19.0 % en el dividido por clases, 80.9 % contra 46.9 % en el permutado de A-GEM y 78.5 % contra 70.3 % en el de HLOP; queda como candidato para W4 ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)). La proyección con la salida en log-odds, séptima prueba, supera a cada pieza sola (86.0 % en el de HLOP, 76.7 % en el de A-GEM) y falla el control de daño en el de A-GEM ([6.16](#616-proyección-con-necesidad-y-salida-en-log-odds-etapa-5-séptima-prueba)). En W4, el mundo de evaluación, el default no olvida al volver una estación: W4 no mide el sueño, y dormir le cuesta vida (−1 982 pasos) y anticipación (−0.039). Sigue como candidato ([6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba)). Con la regla 8, el sueño por necesidad, novena prueba, gana en los tres bancos (81.2 % contra 36.7 % en el dividido) y no cumple la no inferioridad en W4 (vida −7 093 pasos, anticipación −0.065): sigue como candidato ([6.23](#623-sueño-por-necesidad-etapa-5-novena-prueba)). El sueño de episodios, por necesidad y seguro, décima prueba, gana en los tres bancos (79.8, 83.5 y 87.6 %), cumple la no inferioridad en W4 (vida −454 pasos, IC [−1 124, 215]; anticipación −0.002) y empeora el Pong que evoluciona en el examen (−1.85 niveles, IC [−3.48, −0.22]), pero no en 90 vidas nuevas (−0.12, IC [−0.61, 0.36]): entra en la versión nueva ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)) |
 | 6. Regulación y acción | Bloqueada | Espera la etapa 5 |
 | 7. Vida autónoma | Bloqueada | Espera la etapa 6. Referencia: el aprendiz mínimo con tabla vive 30 000 de 30 000 pasos |
 | 8. Evolución de la arquitectura | Bloqueada | La regla evolutiva de la etapa 3 no se trasladó a spikes ([6.1.5](#615-etapa-3-crédito-entre-capas)) |
@@ -277,7 +278,7 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    hipótesis para los bancos: el proyector suave de tipo OWM, sin capturas, con la tasa de la salida en
    log-odds.
 8. **Contra el olvido, sin repaso.** El hipocampo de episodios resolvió las memorias falsas de
-   [6.23](#623-sueño-por-necesidad-etapa-5-novena-prueba) y dejó de dañar W4, pero empeora Pong
+   [6.23](#623-sueño-por-necesidad-etapa-5-novena-prueba) y no daña W4 ni, con 90 vidas nuevas, el Pong que evoluciona: entra en la versión nueva
    ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)). Consolidar en cada sinapsis con
    variables lentas no pasó la calibración
    ([6.27](#627-consolidación-en-la-sinapsis-variables-lentas-en-el-actor-el-crítico-y-toda-la-red)): baja el
@@ -1443,6 +1444,7 @@ por qué regla. Las filas van de la más reciente a la más antigua. La fecha es
 
 | Fecha | Decisión | Evidencia | Regla |
 |---|---|---|---|
+| 2026-12-26 | El sueño de episodios entra en la versión nueva de la red. El default no cambia hasta comparar la versión entera | En 90 vidas nuevas del Pong que evoluciona, −0.12 niveles, IC [−0.61, 0.36]: queda excluida una pérdida del 10 % ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)) | Regla 9 de [2.5](#25-plan-de-investigación-por-etapas), preinscrita antes de medir |
 | 2026-12-26 | Modos y tasa por separado: el default no cambia, y la medición se corta con W4, MountainCar y 47 semillas de Breakout | En W4 el default vive más y anticipa mejor que las otras tres combinaciones; CartPole, Pong y los bancos no podían cambiar la decisión ([6.34](#634-velocidad-por-modo-y-tasa-por-separado-qué-quitó-cada-cambio)) | Regla 8 y regla 9 de [2.5](#25-plan-de-investigación-por-etapas) |
 | 2026-12-26 | Las piezas descartadas se releen con la regla 9: nueve vuelven a la cola o siguen en ella, y las que ayuden se prueban juntas en una versión nueva | [8.6](#86-revisión-de-lo-descartado) | Regla 9 de 2.5 |
 | 2026-12-26 | Elegir entre la red que aprende y su promedio: no se construye, y se cierra la línea del filtro del actor, sin otra variante | Por errores harían falta 81 000 y 32 000 pasos, y un nivel dura 3 579; ninguna de cuatro señales propias decide en menos de 300 000 con el signo correcto; sin ganancia a la vista en Breakout ni en CartPole ([6.32](#632-elegir-entre-la-red-que-aprende-y-su-promedio-diagnóstico-previo-y-cierre-de-la-línea)) | Compuerta preinscrita; dos mundos o más (regla 8 de [2.5](#25-plan-de-investigación-por-etapas)) |
@@ -6537,6 +6539,26 @@ default. No se lee como «deuda de energía» de la regla 8, porque lo que baja 
 alcanza, y no solo la energía. Queda como candidato con tests (regla 6): `CerebroTasas(sueno={"memoria":
 "episodica", "seguro": True, ...})` y `h3c_lo_vm_se`.
 
+**Segunda medición en Pong: el sueño no daña el mundo que evoluciona, y entra en la versión nueva** (metadato: 2026-12-26). La regla 9 de
+[2.5](#25-plan-de-investigación-por-etapas) pide separar una duda de un daño, y la caída del examen no se repetía en las piloto. Se midió de
+nuevo con la misma pieza, sin cambios: 90 semillas nuevas, de la 8000 a la 8089, pareadas y en una sola máquina. El tamaño se fijó
+antes, para excluir una pérdida del 10 %. Criterios en `experiments/version_criterios.json` (68e46a7b), banco en
+`experiments/exp_version.py`, resultados en `results/version/pong/`. Los IC son del 97.06 %, porque estaban previstas dos miradas; alcanzó una.
+
+| Medida | Default | Diferencia [IC] | Pérdida que importa | Resultado |
+|---|---|---|---|---|
+| Pong que evoluciona: nivel final | 13.81 | **−0.12 [−0.61, 0.36]** | −1.38 | no daña |
+| Pong, vida: tasa final | 0.960 | +0.004 [−0.021, 0.030] | −0.096 | no daña |
+| Pong, sesión: golpes por peloteo | 1.35 | +0.05 [−0.18, 0.28] | −0.14 | en duda, sin daño demostrado |
+
+- **Los −1.85 niveles del examen no se repiten.** Una pérdida de ese tamaño queda excluida. Las 20 vidas del examen (−1.85 [−3.48, −0.22]) y las 40
+  piloto (−0.30 [−0.98, 0.38]) no entraron en la decisión.
+- **Vida por vida:** el sueño termina en un nivel más alto en 36, igual en 8 y más bajo en 46. Ninguna vida queda trabada en un nivel bajo, con ni sin sueño.
+- **Tampoco gana en Pong.** Duerme en todas las vidas, unos 256 pasos de 150 000, y gasta 22 spikes más por paso (3 %).
+- **Desvío.** Al probar el comando de análisis se leyó el parcial con 9 pares. La decisión se tomó con los 90, como estaba escrito.
+- **Qué cambia.** La pieza gana en los tres bancos, cumple en W4 y ya no tiene un daño demostrado: entra en la versión nueva, que se compara
+  entera con el default ([lo que sigue](#lo-que-sigue), punto 16). Hasta esa comparación, el default no cambia.
+
 **Siguiente forma candidata para la misma función** (propuesta, sin medir; otro mecanismo, no otros
 parámetros): **que la consolidación ocurra en la sinapsis, sin sondas, sin repaso y sin dormir.** No se
 elige por la caída en Pong, cuya causa no se aisló, sino porque puede ganar fuera de los bancos.
@@ -7753,7 +7775,8 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
     dormir cuesta vida. El sueño queda como candidato fuera del default.
   - La novena ([6.23](#623-sueño-por-necesidad-etapa-5-novena-prueba)), sueño por necesidad, gana en los bancos y daña W4 con memorias falsas. La décima
     ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)), con episodios reales y ratos seguros,
-    gana en los bancos, no daña W4 y empeora Pong. Las dos quedan como candidatas.
+    gana en los bancos y no daña W4 ni, con 90 vidas nuevas, el Pong que evoluciona. La primera queda como candidata y la segunda entra en la
+    versión nueva.
 - **Balance de energía auditado** ([6.15](#615-auditoría-del-balance-de-energía)). El balance por
   paso incluye desde ahí la penalidad de las apuestas erradas y el daño; las vidas nuevas llevan el
   libro de energía por agente.
@@ -8236,7 +8259,7 @@ ganancia esperada y costo. El costo es de CPU en la máquina actual.
 
 | Pieza | Qué gana [IC 95 %] | Qué pierde o queda en duda [IC 95 %] | Por qué quedó fuera | Qué falta y costo |
 |---|---|---|---|---|
-| 1. Sueño de episodios ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)) | Acierto final en los tres bancos: +41.2 [38.6, 43.8], +20.4 [18.9, 21.8] y +16.2 [15.1, 17.3] puntos | Pong que evoluciona: −1.85 niveles [−3.48, −0.22] en 20 vidas, un 13 %, que contaría como daño; en 40 piloto, −0.30 [−0.98, 0.38] | Un mundo que empeora en el examen | Pong, 90 a 180 pares nuevos: 3 a 6 h. En curso |
+| 1. Sueño de episodios ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)) | Acierto final en los tres bancos: +41.2 [38.6, 43.8], +20.4 [18.9, 21.8] y +16.2 [15.1, 17.3] puntos | Pong que evoluciona: −1.85 niveles [−3.48, −0.22] en 20 vidas, un 13 %, que contaría como daño; en 40 piloto, −0.30 [−0.98, 0.38] | Un mundo que empeora en el examen | Nada: con 90 vidas nuevas, −0.12 niveles [−0.61, 0.36]. Entra en la versión nueva |
 | 2. Silencio de la vida, explorar solo cuando nada enseña | MountainCar, piloto: 4 de 10 vidas en el criterio, contra 0 | Pong, piloto: sin daño a la vista en 139 pares | Mínimo de 5 de 10 | Siete mundos: unas 8 h. En curso |
 | 3. El crítico lee solo la entrada ([6.34](#634-velocidad-por-modo-y-tasa-por-separado-qué-quitó-cada-cambio)) | MountainCar, piloto: 4 de 10 llegan, contra 0 | Sin medir en otros mundos | No se rechazó: es nueva | Piloto en cuatro mundos, 1 h; prueba, unas 9 h |
 | 4. Modo de bajo consumo ([6.30](#630-modo-de-bajo-consumo-la-deuda-baja-la-actividad-de-las-ocultas)) | 18 a 33 % menos de spikes en los juegos | Pong que evoluciona: −0.55 niveles [−1.35, 0.25]; el extremo es un 9.4 %, dentro del margen. En duda la sesión de Pong y Breakout | Un mundo no concluyente y empate con una red más chica | W4, 136 pares: 1.6 h. No mejora el aprendizaje |
@@ -8561,7 +8584,7 @@ Filas en las tablas de arriba.
   ER-MIR. Guarda 500 ejemplos en uint8, como ER: 473 200 bytes con el índice, contra 392 000.
 - En los permutados, 83.5 % en el de A-GEM (+20.4 sobre el default; 5.6 debajo de A-GEM, con 2.4 veces su
   memoria) y 87.6 % en el de HLOP (+16.2; 7.6 debajo de HLOP).
-- No pasó al default: empeora el Pong que evoluciona.
+- No está en el default. La caída en el Pong que evoluciona no se repitió con 90 vidas nuevas, y entra en la versión nueva.
 
 **Velocidad por modo local, en el default desde 6.14** ([6.14](#614-velocidad-propia-por-modo-local-prueba-formal)).
 `h3c_lo_vm` contra `h3c_lo`, los dos calibrados con la secuencia completa, semillas 0 a 9
