@@ -50,6 +50,8 @@ def preparar(cond: str) -> None:
         VERSIONES[cond] = dict(desconocido=float(fij["desconocido"]))
     elif cond.startswith("des_"):              # des_<w>, y des_<w>_azar en el diagnóstico
         VERSIONES[cond] = dict(desconocido=float(cond.removesuffix("_azar")[4:]))
+    elif cond.startswith("exp_"):              # exp_<w>, y exp_<w>_azar: explorar en la elección
+        VERSIONES[cond] = dict(explorar=float(cond.removesuffix("_azar")[4:]))
     azar, cola = np.random.default_rng(77), deque(maxlen=1000)
 
     def aprender(self, delta, ganancia):
