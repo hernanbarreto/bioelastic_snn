@@ -347,3 +347,33 @@ medicion bc1 breakout 7018 {'breakout': 3.14, 'llega': True, 'pasos_hasta': 7532
 medicion default carro 7018 {'carro': 392.72, 'llega': True, 'pasos_hasta': 14628.0, 'deuda': 0.6, 'spikes': 973.799, 'sinapsis': 1604.174, 'E_final': 0.669, 'modo_bajo': 0.0, 'cpu_s': 17.239}
 medicion bc1 carro 7018 {'carro': 435.59, 'llega': True, 'pasos_hasta': 20142.0, 'deuda': 0.2, 'spikes': 691.815, 'sinapsis': 1061.689, 'E_final': 0.7, 'modo_bajo': 0.308, 'cpu_s': 11.303}
 medicion default pong 7019 {'pong_sesion': 0.788, 'pong_vida': 1.0, 'pong_mundo': 14.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 17500.0, 'deuda': 0.417, 'spikes': 556.488, 'sinapsis': 933.159, 'E_final': -0.945, 'cpu_s': 44.052}
+medicion bc1 pong 7019 {'pong_sesion': 1.111, 'pong_vida': 1.0, 'pong_mundo': 13.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 22500.0, 'deuda': 0.233, 'spikes': 425.547, 'sinapsis': 778.144, 'E_final': 0.602, 'cpu_s': 39.395}
+medicion default breakout 7019 {'breakout': 1.42, 'llega': False, 'pasos_hasta': 200000.0, 'deuda': 1.0, 'spikes': 918.008, 'sinapsis': 425.529, 'E_final': -616.606, 'modo_bajo': 0.0, 'cpu_s': 64.648}
+medicion bc1 breakout 7019 {'breakout': 3.04, 'llega': True, 'pasos_hasta': 109274.0, 'deuda': 1.0, 'spikes': 765.191, 'sinapsis': 448.313, 'E_final': -85.675, 'modo_bajo': 0.995, 'cpu_s': 66.279}
+medicion default carro 7019 {'carro': 424.69, 'llega': True, 'pasos_hasta': 13589.0, 'deuda': 0.2, 'spikes': 579.887, 'sinapsis': 1088.519, 'E_final': 0.7, 'modo_bajo': 0.0, 'cpu_s': 12.971}
+medicion bc1 carro 7019 {'carro': 408.7, 'llega': True, 'pasos_hasta': 16699.0, 'deuda': 0.1, 'spikes': 529.749, 'sinapsis': 999.482, 'E_final': 0.604, 'modo_bajo': 0.296, 'cpu_s': 13.054}
+== 2026-12-26T05:19:56Z python3 experiments/exp_bajo_consumo.py analizar
+== bc1 - default
+  pong n=20 nivel 3: no concluyente, no inferior False
+     pong_sesion: 1.139 contra 0.9944, 0.145 [-0.129, 0.419] McN 0-0 empata
+     pong_vida: 0.9525 contra 0.9371, 0.0154 [-0.071, 0.102] McN 1-1 empata
+     pong_mundo: 13.85 contra 14.4, -0.55 [-1.35, 0.246] McN 0-1 empata
+     pasos_hasta: -2.712e+04 contra -2.438e+04, -2.75e+03 [-2.33e+04, 1.78e+04] McN 0-0 empata
+     fraccion_en_deuda: -0.3325 contra -0.5117, 0.179 [0.0941, 0.264] McN 0-0 mejora
+     spikes: -512.2 contra -762.4, 250 [213, 287] McN 0-0 mejora
+  breakout n=20 nivel 3: mejora, no inferior True
+     breakout: 5.29 contra 3.685, 1.6 [-0.504, 3.71] McN 7-4 empata
+     pasos_hasta: -1.158e+05 contra -1.494e+05, 3.36e+04 [-6.77e+03, 7.4e+04] McN 0-0 empata
+     fraccion_en_deuda: -0.7913 contra -0.9287, 0.138 [-0.00851, 0.284] McN 0-0 empata
+     spikes: -755.7 contra -956.8, 201 [152, 250] McN 0-0 mejora
+  carro n=20 nivel 3: mejora, no inferior True
+     carro: 421.8 contra 406.8, 14.9 [-10.6, 40.5] McN 0-0 empata
+     pasos_hasta: -1.856e+04 contra -1.78e+04, -752 [-1.87e+03, 364] McN 0-0 empata
+     fraccion_en_deuda: -0.19 contra -0.395, 0.205 [0.116, 0.294] McN 0-0 mejora
+     spikes: -661.9 contra -808.7, 147 [101, 193] McN 0-0 mejora
+  montana n=10 nivel 3: mejora, no inferior True
+     montana: -200 contra -200, 0 [0, 0] McN 0-0 empata
+     pasos_hasta: -1e+05 contra -1e+05, 0 [0, 0] McN 0-0 empata
+     fraccion_en_deuda: -1 contra -1, 0 [0, 0] McN 0-0 empata
+     spikes: -658.2 contra -917.2, 259 [223, 295] McN 0-0 mejora
+== fin
