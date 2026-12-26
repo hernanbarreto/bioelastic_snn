@@ -1,0 +1,6 @@
+== 2026-12-26T09:32:59Z env PIEZA=exp python3 experiments/exp_progreso.py calibrar_explorar
+montana default s290 cpu 52s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 887.239
+montana exp_100 s290 cpu 58s final -135.770 llega True pasos_hasta 84777.000 exitos 317 alguna_cima True primer_exito 2741.000 primer_exito_episodio 14.000 episodios 580 spikes 1006.871
+montana exp_300 s290 cpu 46s final -117.140 llega True pasos_hasta 78286.000 exitos 409 alguna_cima True primer_exito 3992.000 primer_exito_episodio 20.000 episodios 625 spikes 897.566
+montana exp_1000 s290 cpu 47s final -143.460 llega True pasos_hasta 95217.000 exitos 319 alguna_cima True primer_exito 3991.000 primer_exito_episodio 20.000 episodios 584 spikes 943.318
+montana default s291 cpu 45s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1011.157
