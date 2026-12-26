@@ -1,0 +1,4 @@
+== 2026-12-26T08:51:28Z python3 experiments/diag_eleccion_vias.py correr
+300 {'fijo': 80, 'evoluciona': 100, 'salto': 100}
+301 {'fijo': 80, 'evoluciona': 100, 'salto': 100}
+302 {'fijo': 80, 'evoluciona': 100, 'salto': 100}
