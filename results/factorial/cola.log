@@ -1,0 +1,8 @@
+== 2026-12-26T09:21:32Z python3 experiments/exp_factorial.py correr montana --semillas 400-403 --dir piloto
+montana m0_t01 400 29s montana_final=-192 montana_rapidez=-1e+05 montana_spikes=-977 primera_llegada=-8.08e+04 despues_de_llegar=0.33
+montana m0_t03 400 26s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.08e+03 primera_llegada=-1e+05
+montana m3_t01 400 57s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-958 primera_llegada=-1e+05
+montana m3_t03 400 69s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-909 primera_llegada=-1e+05
+montana m0_t01 401 30s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.06e+03 primera_llegada=-1e+05
+montana m0_t03 401 26s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-879 primera_llegada=-1e+05
+montana m3_t01 401 60s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-828 primera_llegada=-1e+05
