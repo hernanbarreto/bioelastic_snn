@@ -22,8 +22,8 @@
   },
   "alto": {
    "juego": "pong",
-   "nivel": 6,
-   "racha": 20,
+   "nivel": 8,
+   "racha": 40,
    "tope": 100000,
    "quedarse": 10000
   },
@@ -477,5 +477,11 @@
   "convivencia_con_ramas_cumple": "en el examen final gana al default en CartPole o en Pong bajo, con el IC del 97.5 %, sin dañar a los otros ni atrasar los desafíos nuevos. Para atribuirlo a recordar la correcta, además le gana al grande y al azar en ese mismo desafío. Si gana al default y empata con un control, la ganancia existe y no se atribuye a recordar",
   "ramas_por_vida": "se informa por vida el total, las completas, el máximo, las borradas y cuántas veces salió a aprender",
   "semillas_excluidas": "10000 a 10002: con ellas se diseñó la forma. No cuentan en ninguna elección ni medición"
+ },
+ "eleccion": {
+  "alto": {
+   "nivel": 8,
+   "racha": 40
+  }
  }
 }

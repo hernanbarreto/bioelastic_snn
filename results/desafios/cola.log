@@ -42,3 +42,57 @@ piloto_alto8 default 10007 [('bajo', 29739, True, 0.821), ('alto8', 70335, True,
 piloto_alto8 default 10008 [('bajo', 26525, True, 0.794), ('alto8', 42932, True, 0.875)] 36.7 s
 piloto_alto8 default 10009 [('bajo', 80000, False, 0.502), ('alto8', 36870, True, 0.872)] 52.0 s
 piloto_alto8 default 10010 [('bajo', 37137, True, 0.801), ('alto8', 62794, True, 0.861)] 47.0 s
+piloto_alto8 default 10011 [('bajo', 28363, True, 0.792), ('alto8', 17874, True, 0.834)] 19.2 s
+piloto_alto8 default 10012 [('bajo', 40351, True, 0.79), ('alto8', 19149, True, 0.806)] 37.1 s
+== 2026-12-26T22:05:51Z fijar alto
+{
+ "alto": {
+  "alto4": {
+   "vidas": 10,
+   "llegan_a_la_racha": {
+    "10": 10,
+    "20": 10,
+    "30": 10,
+    "40": 10,
+    "60": 10
+   },
+   "acierto_sabiendo_solo_el_bajo": 0.9109,
+   "acierto_al_terminar": 0.9476,
+   "racha": 60,
+   "no_le_alcanza": false
+  },
+  "alto6": {
+   "vidas": 10,
+   "llegan_a_la_racha": {
+    "10": 10,
+    "20": 10,
+    "30": 10,
+    "40": 10,
+    "60": 10
+   },
+   "acierto_sabiendo_solo_el_bajo": 0.7903,
+   "acierto_al_terminar": 0.8777,
+   "racha": 60,
+   "no_le_alcanza": false
+  },
+  "alto8": {
+   "vidas": 10,
+   "llegan_a_la_racha": {
+    "10": 10,
+    "20": 10,
+    "30": 10,
+    "40": 10,
+    "60": 7
+   },
+   "acierto_sabiendo_solo_el_bajo": 0.7672,
+   "acierto_al_terminar": 0.8993,
+   "racha": 40,
+   "no_le_alcanza": true
+  },
+  "eleccion": {
+   "nivel": 8,
+   "racha": 40
+  }
+ }
+}
+fijado alto {'alto': {'nivel': 8, 'racha': 40}}
