@@ -141,3 +141,21 @@ acrobot default s4229 cpu 87s final -498.660 llega False pasos_hasta 200000.000 
 acrobot sil s4229 cpu 70s final -93.650 llega True pasos_hasta 29425.000 episodios 1913 spikes 764.008 exitos 1900 alguna_cima True primer_exito 2266.000 primer_exito_episodio 5.000
 ncur_vm_s5000 vida 30000 pred 0.97 aprender/paso 4.15e-04 cpu 17 s
 ncur_sil_s5000 vida 30000 pred 0.93 aprender/paso 4.36e-04 cpu 19 s
+ncur_vm_s5001 vida 30000 pred 0.91 aprender/paso 4.33e-04 cpu 18 s
+ncur_sil_s5001 vida 20565 pred 0.94 aprender/paso 3.84e-04 cpu 13 s
+ncur_vm_s5002 vida 30000 pred 0.97 aprender/paso 4.45e-04 cpu 15 s
+ncur_sil_s5002 vida 4592 pred 0.83 aprender/paso 6.48e-04 cpu 3 s
+ncur_vm_s5003 vida 30000 pred 0.95 aprender/paso 3.82e-04 cpu 17 s
+ncur_sil_s5003 vida 30000 pred 0.96 aprender/paso 4.01e-04 cpu 18 s
+ncur_vm_s5004 vida 30000 pred 0.97 aprender/paso 3.65e-04 cpu 17 s
+ncur_sil_s5004 vida 30000 pred 0.97 aprender/paso 3.18e-04 cpu 19 s
+ncur_vm_s5005 vida 30000 pred 0.96 aprender/paso 3.75e-04 cpu 17 s
+ncur_sil_s5005 vida 30000 pred 0.95 aprender/paso 4.54e-04 cpu 20 s
+ncur_vm_s5006 vida 30000 pred 0.97 aprender/paso 3.66e-04 cpu 17 s
+ncur_sil_s5006 vida 30000 pred 0.95 aprender/paso 3.61e-04 cpu 19 s
+ncur_vm_s5007 vida 30000 pred 0.96 aprender/paso 3.63e-04 cpu 17 s
+ncur_sil_s5007 vida 30000 pred 0.95 aprender/paso 3.52e-04 cpu 17 s
+ncur_vm_s5008 vida 30000 pred 0.95 aprender/paso 4.01e-04 cpu 18 s
+ncur_sil_s5008 vida 30000 pred 0.95 aprender/paso 3.86e-04 cpu 18 s
+ncur_vm_s5009 vida 30000 pred 0.93 aprender/paso 4.61e-04 cpu 18 s
+ncur_sil_s5009 vida 30000 pred 0.93 aprender/paso 4.24e-04 cpu 18 s
