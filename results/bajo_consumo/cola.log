@@ -392,3 +392,4 @@ medicion chico25 carro 7001 {'carro': 381.55, 'llega': True, 'pasos_hasta': 2089
 medicion fijo1 carro 7001 {'carro': 413.08, 'llega': True, 'pasos_hasta': 20647.0, 'deuda': 0.2, 'spikes': 605.428, 'sinapsis': 1070.275, 'E_final': 0.7, 'modo_bajo': 1.0, 'cpu_s': 13.187}
 medicion chico25 pong 7002 {'pong_sesion': 0.898, 'pong_vida': 0.933, 'pong_mundo': 13.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 25000.0, 'deuda': 0.567, 'spikes': 644.355, 'sinapsis': 733.919, 'E_final': 0.481, 'cpu_s': 42.886}
 medicion fijo1 pong 7002 {'pong_sesion': 1.3, 'pong_vida': 0.962, 'pong_mundo': 14.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 17500.0, 'deuda': 0.25, 'spikes': 382.113, 'sinapsis': 792.479, 'E_final': 0.55, 'cpu_s': 36.237}
+medicion chico25 breakout 7002 {'breakout': 3.08, 'llega': True, 'pasos_hasta': 84136.0, 'deuda': 1.0, 'spikes': 833.192, 'sinapsis': 466.995, 'E_final': -103.274, 'modo_bajo': 0.0, 'cpu_s': 65.052}

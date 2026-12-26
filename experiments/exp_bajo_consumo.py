@@ -4,6 +4,7 @@ Calibración, controles, medición y veredicto. Criterios en experiments/bajo_co
     python experiments/exp_bajo_consumo.py calibrar | elegir | igualar
     python experiments/exp_bajo_consumo.py medir COND,COND [juegos|w4|pong+carro]
     python experiments/exp_bajo_consumo.py analizar
+    python experiments/exp_bajo_consumo.py confirmar | veredicto_confirmacion     una vez, si los controles lo habilitan
 
 Condiciones: «default»; «bc<kappa>» (tau 1 000); «fijo<kappa>» (el mismo umbral, sin mirar la energía);
 «chico<n>» (el default con dos ocultas de n unidades). Caché por vida en results/bajo_consumo/<etapa>/. El default
@@ -217,6 +218,49 @@ def comparar(cand: str, base: str) -> dict:
     return out
 
 
+def distingue() -> dict:
+    """La condición de la confirmación (enmienda 3): contra cada control, gana el rendimiento (nivel 1) en al menos un
+    juego y no lo pierde en ninguno."""
+    out = {}
+    for b in ("chico25", "fijo1"):
+        r = comparar("bc1", b)
+        v = {m: [x["veredicto"] for k, x in q["medidas"].items() if k not in ("pasos_hasta", "fraccion_en_deuda", "spikes")]
+             for m, q in r.items()}
+        out[b] = {"medidas": v, "distingue": any("mejora" in x and "empeora" not in x for x in v.values()) and
+                  not any("empeora" in x for x in v.values())}
+    out["confirma"] = all(out[b]["distingue"] for b in ("chico25", "fijo1"))
+    return out
+
+
+def confirmar():
+    if not distingue()["confirma"]:
+        print("los controles no habilitan la confirmación")
+        return
+    a, b = json.loads(CRIT.read_text())["enmienda_3"]["confirmacion"]["semillas"]
+    for s in range(a, b + 1):
+        for n in ("default", "bc1"):
+            vida("confirmacion", n, "pong", s)
+
+
+def veredicto_confirmacion() -> dict:
+    c = json.loads(CRIT.read_text())["enmienda_3"]["confirmacion"]
+    ss = range(c["semillas"][0], c["semillas"][1] + 1)
+    A, B = ([vida("confirmacion", n, "pong", s) for s in ss] for n in ("bc1", "default"))
+    assert all(x["maquina"] == y["maquina"] for x, y in zip(A, B))
+    out = {}
+    for k, b in (("pong_sesion", None), ("pong_vida", "llega"), ("pong_mundo", "llega_mundo")):
+        g = lambda R, q: [r[q] for r in R]
+        out[k] = par(g(A, k), g(B, k), g(A, b) if b else None, g(B, b) if b else None)
+        out[k]["margen"] = c["margenes"][k]
+        out[k]["no_inferior"] = out[k]["ic95"][0] > -c["margenes"][k]
+    for k in ("deuda", "spikes"):
+        out[k] = par([-r[k] for r in A], [-r[k] for r in B])
+    out["pasa"] = all(out[k]["no_inferior"] and out[k]["veredicto"] != "empeora" for k in c["margenes"])
+    (DIR / "confirmacion" / "veredicto.json").write_text(json.dumps(out, indent=1, default=float))
+    print(json.dumps(out, indent=1, default=float))
+    return out
+
+
 def analizar() -> dict:
     d = DIR / "medicion"
     conds = [x.name for x in d.iterdir() if x.is_dir()] if d.exists() else []
@@ -235,4 +279,6 @@ def analizar() -> dict:
 
 
 if __name__ == "__main__":
-    {"calibrar": calibrar, "elegir": elegir, "igualar": igualar, "medir": medir, "analizar": analizar}[sys.argv[1]](*sys.argv[2:])
+    {"calibrar": calibrar, "elegir": elegir, "igualar": igualar, "medir": medir, "analizar": analizar,
+     "distingue": lambda: print(json.dumps(distingue(), indent=1)), "confirmar": confirmar,
+     "veredicto_confirmacion": veredicto_confirmacion}[sys.argv[1]](*sys.argv[2:])
