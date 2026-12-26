@@ -65,3 +65,4 @@ Se guarda en la rama `control` del repo, porque la máquina de trabajo puede ree
 - 2026-12-26 19:45 UTC: RECORDAR ANTES DE APRENDER construida (f7ddcfca, ramas=8, corteza y acción). Sondeo en 3 vidas con las que se corrigió la forma: CartPole tras Pong 0.88, 0.88, 0.81 con ramas; 0.0, 0.0 sin ramas. Pasa al frente de la cola, con controles de red más grande y ramas al azar.
 - 2026-12-26 19:28 UTC: enmienda 3 de desafíos (e09b816e): ramas primero, controles de red grande y ramas al azar. Cola relanzada y esperando procesador. Agente a0bd02a3d2541cafc detenido hasta que haya datos.
 - 2026-12-26 20:42 UTC: control. Silencio: MountainCar completo, gana (40 de 40 llegan, 13 cumplen; default 0 y 0).
+- 2026-12-26 20:46 UTC: el autor pide revisar si el que falla es W4 antes de juzgar al silencio (regla 6). Agente a28447cc337b4d18f retomado para el diagnóstico, sin tocar la medición. Acrobot completo: gana, 30 de 30 contra 21.
