@@ -1,0 +1,4 @@
+== 2026-12-26T01:56:48Z python3 experiments/diag_circuito_lateral.py norma 20
+norma máxima 1.1956830024719238 en 80 vidas
+== 2026-12-26T01:59:46Z python3 experiments/diag_circuito_lateral.py pareada 3
+pareada carro 7000 {'sin_cota': {'carro': 411.85}, 'con_cota': {'carro': 411.85}, 'identica': True} {'acotados': 0, 'norma_max': 1.1073086261749268}
