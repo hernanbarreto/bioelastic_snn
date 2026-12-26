@@ -8,7 +8,7 @@ flock 9
 # guarda la caché en la rama agent/energia cada 5 minutos: el contenedor puede rehacerse desde cero
 guardar() { [ "$(git branch --show-current)" = agent/energia ] || return 0
   git add results && git commit -qm "Línea de energía: caché de las mediciones" && git push -q origin agent/energia; }
-( while sleep 300; do guardar; done ) & G=$!
+( while sleep 300; do guardar; done ) 9>&- & G=$!
 trap 'kill $G; guardar' EXIT
 for t in "$@"; do echo "== $(date -u +%FT%TZ) $t"; nice $t; done
 echo "== fin"

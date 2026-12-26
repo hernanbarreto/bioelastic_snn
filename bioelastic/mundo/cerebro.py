@@ -97,7 +97,8 @@ variables que cambian se cobran como sinapsis.
 Modo de bajo consumo (candidata): con bajo_consumo = {"kappa", "tau"}, la necesidad de energía de g3, filtrada
 con tau pasos, m en [0, 1], sube el umbral de todas las ocultas en kappa m, en la entrada de su sigmoide. La
 deuda sostenida baja la actividad y el gasto, en percibir y en aprender; con la energía llena el umbral es el de
-siempre. No toca la temperatura, el actor ni el crítico.
+siempre. No toca la temperatura, el actor ni el crítico. Con "fijo", m es 1 siempre: el control que no mira la
+energía.
 
 Sueño (README 6.13, 6.18 y 6.23; dendritas/repaso.py): con sueno = {...} el cerebro tiene el hipocampo
 generativo. Con "umbral" y "repasos_por_unidad", duerme por presión (6.18). Con "theta_on", duerme por
@@ -346,7 +347,11 @@ class CerebroTasas(AprendizTresFactores):
         self.bc = None
         if bajo_consumo:
             bc = dict(bajo_consumo)
-            self.bc = {"kappa": float(bc["kappa"]), "a": 1.0 / float(bc.get("tau", 1000.0)), "m": 0.0}
+            self.bc = {"kappa": float(bc["kappa"]), "a": 1.0 / float(bc.get("tau", 1000.0)), "m": 0.0,
+                       "fijo": bool(bc.get("fijo", False))}
+            if self.bc["fijo"]:             # control: el mismo umbral más alto, sin mirar la energía
+                self.bc["m"] = 1.0
+                self.red.umbral = self.bc["kappa"]
             self.cuenta.update(modo_bajo=0.0)
 
     # ------------------------------------------------------------------ compuerta
@@ -386,7 +391,8 @@ class CerebroTasas(AprendizTresFactores):
             if self.bc is not None:
                 # la señal de deuda: la necesidad de energía de g3, filtrada (la escala lenta de la leptina)
                 bc = self.bc
-                bc["m"] += bc["a"] * (max(self._hambre(E), self._hambre(E + self.tau * self.balance)) - bc["m"])
+                if not bc["fijo"]:
+                    bc["m"] += bc["a"] * (max(self._hambre(E), self._hambre(E + self.tau * self.balance)) - bc["m"])
                 self.red.umbral = bc["kappa"] * bc["m"]
                 c["modo_bajo"] += bc["m"]
         if self.rd is not None:

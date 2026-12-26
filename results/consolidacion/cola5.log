@@ -1,0 +1,3 @@
+== 2026-12-26T01:41:38Z python3 experiments/diag_circuito_lateral.py pareada 2
+pareada carro 7000 {'anterior': {'carro': 411.85}, 'con_cota': {'carro': 377.96}, 'identica': False}
+pareada carro 7001 {'anterior': {'carro': 383.61}, 'con_cota': {'carro': 413.8}, 'identica': False}
