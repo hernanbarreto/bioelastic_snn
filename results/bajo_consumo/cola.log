@@ -2,3 +2,9 @@
 norma máxima 1.1956830024719238 en 80 vidas
 == 2026-12-26T01:59:46Z python3 experiments/diag_circuito_lateral.py pareada 3
 pareada carro 7000 {'sin_cota': {'carro': 411.85}, 'con_cota': {'carro': 411.85}, 'identica': True} {'acotados': 0, 'norma_max': 1.1073086261749268}
+pareada breakout 7000 {'sin_cota': {'breakout': 10.39}, 'con_cota': {'breakout': 10.39}, 'identica': True} {'acotados': 0, 'norma_max': 1.1084920167922974}
+pareada pong 7000 {'sin_cota': {'pong_sesion': 1.457142857142857, 'pong_vida': 0.9272727272727272, 'pong_mundo': 13.0}, 'con_cota': {'pong_sesion': 1.457142857142857, 'pong_vida': 0.9272727272727272, 'pong_mundo': 13.0}, 'identica': True} {'acotados': 0, 'norma_max': 1.0841963291168213}
+pareada w4 7000 {'sin_cota': {'w4_vida': 30000.0, 'w4_anticipacion': 0.957921069335026, 'w4_balance': -1.88873013333741e-05}, 'con_cota': {'w4_vida': 30000.0, 'w4_anticipacion': 0.957921069335026, 'w4_balance': -1.88873013333741e-05}, 'identica': True} {'acotados': 0, 'norma_max': 1.0821257829666138}
+pareada montana 7000 {'sin_cota': {'montana': -200.0}, 'con_cota': {'montana': -200.0}, 'identica': True} {'acotados': 0, 'norma_max': 1.0970126390457153}
+pareada smnist_mir 7000 {'sin_cota': {'externo_smnist_mir': 0.444}, 'con_cota': {'externo_smnist_mir': 0.444}, 'identica': True} {'acotados': 0, 'norma_max': 1.0611475706100464}
+pareada carro 7001 {'sin_cota': {'carro': 383.61}, 'con_cota': {'carro': 383.61}, 'identica': True} {'acotados': 0, 'norma_max': 1.1329903602600098}
