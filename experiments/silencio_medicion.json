@@ -129,5 +129,26 @@
  "controles": "después de los siete mundos y de las ampliaciones, en los mundos que gane y con las mismas semillas: delta_u repartido al azar (sil_azar), la red agrandada (grande, 38 + 38) y la misma pieza sin silencio (exp_1000). Dicen a qué se debe la ganancia. Si grande o sil_azar ganan lo mismo, la ganancia no es de la pieza",
  "bancos": "no tienen actor ni paso siguiente: la pieza no actúa",
  "piloto_declarado": "MountainCar: 4 de 10 vidas en el criterio, las 10 llegan. Pong, 139 vidas: tasa final -0.004 +- 0.021, trabadas 5 contra 4. No se suman a la medición",
- "maquina": "si el procesador cambia, las semillas con condiciones de dos máquinas se corren enteras otra vez; una vida repetida bit a bit antes de cada reanudación"
+ "maquina": "si el procesador cambia, las semillas con condiciones de dos máquinas se corren enteras otra vez; una vida repetida bit a bit antes de cada reanudación",
+ "enmienda_1": {
+  "fecha": "2026-12-26",
+  "momento": "con MountainCar, Acrobot y W4 completos en la primera tanda y 3 vidas de Pong",
+  "texto": "(a) El texto amplía solo lo que está en duda; el código, commiteado con el texto, ampliaba además W4 si no cumplía la regla 8. Vale el texto: W4 dio «daña» en la primera mirada y no se amplía. (b) La medición se detiene ahí: con W4 dañado esta forma no puede entrar, y el resto se gastaría en una forma que cambia. Pong, CartPole, atrapar y Breakout quedan sin medir; las vidas parciales de Pong se guardan y no se leen"
+ },
+ "resultado": {
+  "gana": [
+   "montana",
+   "acrobot"
+  ],
+  "dana": [
+   "w4: vida -2 922, IC 97.5 % [-4 641, -1 203], margen 2 875"
+  ],
+  "sin_medir": [
+   "pong8",
+   "carro",
+   "atrapar",
+   "breakout"
+  ],
+  "veredicto": "daña; causa en w4_diagnostico_hipotesis.json"
+ }
 }

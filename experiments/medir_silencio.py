@@ -4,6 +4,9 @@
     PIEZA=sil python experiments/medir_silencio.py ampliar     # los mundos en duda, según la regla
     PIEZA=sil python experiments/medir_silencio.py controles   # en los mundos que gane
     PIEZA=sil python experiments/medir_silencio.py informe
+
+Con FORMA=sus, la forma corregida, que explora solo si lo que sabe no la sustenta (`sustento_medicion.json`): los mismos
+comandos y la misma regla, con sus semillas. Ahí W4 va primero y, si daña, no se corre lo demás.
 """
 from __future__ import annotations
 
@@ -19,14 +22,15 @@ import exp_progreso as P  # noqa: E402
 from exp_bateria import comparar  # noqa: E402
 
 C = P.C
-CR = json.loads((P.RAIZ / "experiments" / "silencio_medicion.json").read_text())
+FORMA = os.environ.get("FORMA", "sil")
+CR = json.loads((P.RAIZ / "experiments" / {"sil": "silencio_medicion.json", "sus": "sustento_medicion.json"}[FORMA]).read_text())
 ORDEN, SEM = CR["orden"], CR["semillas"]
 ESCASOS = ("montana", "acrobot")
 PASOS2 = {"montana": "pasos_hasta", "acrobot": "pasos_hasta", "pong8": "pasos_criterio", "carro": "pasos_hasta",
           "atrapar": "pasos_hasta", "breakout": "pasos_hasta"}
 
 
-def correr(mundo: str, tanda: str, conds=("default", "sil")) -> None:
+def correr(mundo: str, tanda: str, conds=("default", FORMA)) -> None:
     s = range(*SEM[mundo][tanda])
     if mundo == "w4":
         P.w4(["vm" if c == "default" else c for c in conds], s)
@@ -82,7 +86,7 @@ def medida(a, b, signo: int, piso: float | None = None) -> dict:
 
 
 def analizar(mundo: str) -> dict:
-    A, B = vidas(mundo, "sil"), vidas(mundo, "default")
+    A, B = vidas(mundo, FORMA), vidas(mundo, "default")
     ss = sorted(set(A) & set(B))
     if len(ss) < 2:
         return {}
@@ -105,10 +109,14 @@ def analizar(mundo: str) -> dict:
                       "p_mas_en_sil": q["p_a_mejor"], "p_mas_en_default": q["p_b_mejor"]}
     if mundo == "w4":
         d = np.array(g(A, "vida")) - 0.9 * np.array(g(B, "vida"))
+        t = [np.array([M[s]["vida"] < 8000 for s in ss]) for M in (A, B)]
+        q = comparar(z, z, *t)
+        out["tempranas"] = {"que": "mueren antes del paso 8 000", "pieza": int(t[0].sum()), "default": int(t[1].sum()),
+                            "solo_pieza": q["mcnemar_solo_a"], "solo_default": q["mcnemar_solo_b"], "p_mas_en_pieza": q["p_a_mejor"]}
         out["regla_8"] = {"vida-0.9default": ic(d, 0.975), "anticipacion": out["nivel_1"]["anticipacion"]["ic975"],
                           "cumple": bool(ic(d, 0.975)[0] > 0 and out["nivel_1"]["anticipacion"]["ic975"][0] > -0.03)}
     if mundo in ESCASOS:
-        for c, M in (("sil", A), ("default", B)):
+        for c, M in (("pieza", A), ("default", B)):
             T = [M[s]["tras"] for s in ss if M[s]["tras"]["primera"]]
             out[f"tras_{c}"] = {"llegan": len(T), **({k: float(np.mean([t[k] for t in T if t[k] is not None])) for k in
                                 ("primera", "siguientes_100", "ultimos_100", "hueco_maximo")} if T else {})}
@@ -118,7 +126,9 @@ def analizar(mundo: str) -> dict:
 def en_duda(mundo: str, a: dict) -> bool:
     if mundo in ESCASOS and not a["nivel_1"]["final"]["gana_9875"]:
         return True
-    return any(v["estado"] == "duda" for v in a["nivel_1"].values()) or (mundo == "w4" and not a["regla_8"]["cumple"])
+    # en silencio_medicion.json el texto amplía solo lo que está en duda y el código ampliaba además W4 si no cumplía la
+    # regla 8; vale el texto (enmienda 1 de ese archivo)
+    return any(v["estado"] == "duda" for v in a["nivel_1"].values())
 
 
 def informe() -> dict:
@@ -131,14 +141,14 @@ def informe() -> dict:
     r8 = out.get("w4", {}).get("regla_8", {}).get("cumple")
     v = ("daña" if dana else "entra" if gana and completo and r8 else "faltan vidas") if completo else "en curso"
     res = {"resultado": v, "gana_en": gana, "dana_en": dana, "en_duda": duda, "w4_regla_8": r8, "mundos": out}
-    C._guardar(P.SALIDA / "medicion_silencio.json", res)
+    C._guardar(P.SALIDA / {"sil": "medicion_silencio.json", "sus": "medicion_sustento.json"}[FORMA], res)
     for m, a in out.items():
-        print(f"\n{m} n={a['n']}  {a['binario']}")
+        print(f"\n{m} n={a['n']} (sil = la pieza)  {a['binario']}")
         for n in ("nivel_1", "nivel_2"):
             for k, x in a.get(n, {}).items():
                 print(f"   {k}: sil {x['sil']:.3f} default {x['default']:.3f} dif {x['dif']:+.3f} IC97.5 [{x['ic975'][0]:+.3f}, "
                       f"{x['ic975'][1]:+.3f}] margen {x['margen']:.3f} -> {x['estado']}{' · GANA' if x['gana_9875'] else ''}")
-        for k in ("regla_8", "tras_sil", "tras_default", "spikes"):
+        for k in ("regla_8", "tempranas", "tras_pieza", "tras_default", "spikes"):
             if k in a:
                 print("   ", k, a[k])
     print("\n", {k: res[k] for k in res if k != "mundos"})
@@ -150,10 +160,15 @@ if __name__ == "__main__":
     if cmd == "correr":
         for m in ORDEN:
             correr(m, "primera")
+            if FORMA == "sus" and m == "w4" and any(v["estado"] == "daña" for v in analizar(m)["nivel_1"].values()):
+                print("W4 daña: no se corre lo demás", flush=True)
+                break
         informe()
     elif cmd == "ampliar":
         A = {m: analizar(m) for m in ORDEN}
         for m in ORDEN:
+            if not A[m]:
+                continue
             n = SEM[m]["primera"]
             if (A[m]["n"] > n[1] - n[0]) or en_duda(m, A[m]):
                 print("amplía", m, flush=True)
@@ -163,6 +178,6 @@ if __name__ == "__main__":
         for m in informe()["gana_en"]:
             for t in ("primera", "ampliacion"):
                 if (P.SALIDA / m / "medicion" / "sil" / f"s{SEM[m][t][0]}.json").exists():
-                    correr(m, t, ("sil_azar", "grande", "exp_1000"))
+                    correr(m, t, (f"{FORMA}_azar", "grande", "sil" if FORMA == "sus" else "exp_1000"))
     else:
         informe()
