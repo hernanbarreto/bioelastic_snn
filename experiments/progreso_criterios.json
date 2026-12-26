@@ -1,0 +1,181 @@
+{
+ "fecha": "2026-12-26",
+ "estado": "preinscripto antes de cualquier vida con la pieza: ni la calibración ni la medición corrieron",
+ "experimento": "Curiosidad por progreso al aprender, y la forma que la sigue: el valor de lo desconocido",
+ "diagnostico_1_progreso": {
+  "codigo": "experiments/diag_progreso.py y leer_diag_progreso.py; vidas del default, semillas piloto 200 a 209 (MountainCar) y 200 a 205 (CartPole, Pong), y 6 vidas de C sin nacimiento que recorren la montaña",
+  "resultado": "el progreso medido no da señal. (a) La entrada completa: el error ya es 0.002 a 0.006 cuando la red llega a un lugar nuevo, porque el modelo generaliza; con las medias sin sesgo de nacimiento el progreso es 0, y lo que parecía señal es idéntica a un conteo de visitas. (b) El símbolo propio: la señal apunta a la energía alta, pero la red final congelada, que no aprende, da la misma en la misma vida. Progreso real entre energía alta y baja, pasos 4 000 a 20 000, medias 30-300: -0.0036, IC [-0.0090, 0.0018]. (c) En las vidas que sí exploran tampoco apunta a lo alto. (d) En CartPole y Pong es nulo una vez aprendidos",
+  "decision": "la curiosidad por progreso no se construye ni se mide"
+ },
+ "diagnostico_2_desconocido": {
+  "codigo": "experiments/diag_desconocido.py, las mismas vidas",
+  "resultado": "el valor de lo desconocido va de 0.06 en el fondo a 0.9 en las energías no visitadas (paso 10 000); en lo visitado, alta menos baja +0.068, IC [0.055, 0.081], contra +0.007 de la novedad de C. |delta_u| en el último quinto de la vida: 0.0003 en Pong y 0.0019 en CartPole, contra 0.16 y 0.029 del error de TD del default"
+ },
+ "hipotesis": "La red explora si un segundo crítico lleva cuánto queda por conocer desde cada lugar y el actor aprende con su cambio, por necesidad. Corrige el premio escaso sin el daño de C porque (1) no paga por estar: la suma está acotada, casi 0 al nacer; (2) no toca el valor de la vida; (3) se propaga por TD: lo que lleva a lo desconocido también vale; (4) se extingue solo",
+ "mecanismo": "CerebroTasas(desconocido=w). u nace en 1 en cada línea sensorial; V_u(x) = suma x~_i u_i; TD sin premio con eta_critico, gamma y lambda del primer crítico; delta_u = gamma V_u(x') - V_u(x); el actor aprende con delta + w N_exp delta_u, el crítico de la vida solo con delta. Un solo parámetro libre, w, igual en todos los mundos",
+ "por_que_no_alcanza_separar_criticos": "con críticos lineales sobre los mismos rasgos y con la misma regla, dos críticos suman exactamente lo mismo que uno solo con los dos premios: separar no cambia nada por sí solo. Acá cambian la necesidad, que multiplica delta_u y no el premio; la entrada, solo sensorial; y el valor inicial",
+ "predicciones_que_la_refutan": [
+  "con delta_u repartido al azar en el tiempo rinde igual en MountainCar",
+  "la sesión de Pong cae, como con C",
+  "agrandar la red da lo mismo"
+ ],
+ "literatura": "valores E: Choshen, Fox y Loewenstein 2018 (1804.04012), un crítico que nace alto, sin premio, y se propaga; resuelve el MountainCar escaso con episodios de 1 000 pasos y rasgos fijos. Dónde chocaron: con una red profunda el optimismo inicial se pierde por generalización (Rashid et al. 2020, 2002.12174); acá los rasgos son las líneas sensoriales, fijas y locales. Los bonos dañan donde explorar no es el problema (Taïga et al. 2019, 1908.02388). El progreso en MountainCar ya había fallado porque el modelo converge antes (Achiam y Sastry 2017, 1703.01732)",
+ "calibracion": {
+  "semillas_montana": [
+   210,
+   220
+  ],
+  "grilla": [
+   3,
+   10,
+   30,
+   100
+  ],
+  "minimo_montana": 5,
+  "semillas_compuerta": [
+   210,
+   230
+  ],
+  "regla": "MountainCar, 100 000 pasos: pasan los w con 5 vidas de 10 o más en el criterio (-160). De menor a mayor, cada uno va a la compuerta; el primero que la pasa queda fijado. Sin extender la grilla",
+  "compuerta": "20 vidas pareadas contra el default en Pong (50 000 pasos: golpes por peloteo de la sesión y tasa final), CartPole (retorno final y pasos hasta 110) y W4 (vida y anticipación). Daña si el IC 95 % de la diferencia queda todo del lado malo o si la media empeora más de medio desvío entre semillas del default, en cualquiera de las seis",
+  "si_nadie_pasa": "la pieza no se mide; se aísla la causa y se propone otra forma"
+ },
+ "fijados": {
+  "desconocido": null
+ },
+ "pong": {
+  "criterio_tasa": 0.9,
+  "azar_tasa_resto_p95": 0.5333
+ },
+ "mundos": {
+  "montana": {
+   "juego": "el de bateria_criterios.json: MountainCar-v0, premio escaso (+0.3 de energía en la cima, cada paso cuesta), episodios de 200 pasos en una vida",
+   "semillas_medicion": [
+    4200,
+    4220
+   ],
+   "pasos_vida": 100000,
+   "condiciones": [
+    "default",
+    "des",
+    "des_azar",
+    "grande",
+    "cu",
+    "cu_tarde"
+   ],
+   "umbral_retorno": -160.0,
+   "pasos_video": 450
+  },
+  "pong8": {
+   "juego": "el de 6.19: la entrada de DishBrain (8 sitios), sesión de 10 000 pasos, dificultad fija hasta el paso 50 000 y desde ahí el mundo que evoluciona con la regla del entrenador",
+   "semillas_medicion": [
+    4200,
+    4230
+   ],
+   "pasos_vida": 150000,
+   "pasos_fija": 50000,
+   "pasos_sesion": 10000,
+   "nivel_binario": 10,
+   "sonda_pasos": 5000,
+   "condiciones": [
+    "default",
+    "des",
+    "des_azar",
+    "grande",
+    "cu",
+    "cu_tarde"
+   ],
+   "pasos_video": 450
+  },
+  "breakout": {
+   "juego": "el de bateria_criterios.json: MinAtar Breakout, acciones pegajosas 0.1, 3 acciones",
+   "semillas_medicion": [
+    4200,
+    4220
+   ],
+   "pasos_vida": 200000,
+   "condiciones": [
+    "default",
+    "des",
+    "des_azar",
+    "grande",
+    "cu",
+    "cu_tarde"
+   ],
+   "umbral_retorno": 3.0,
+   "sonda_pasos": 10000,
+   "pasos_video": 300
+  },
+  "carro": {
+   "juego": "el de bateria_criterios.json: CartPole",
+   "semillas_medicion": [
+    4200,
+    4220
+   ],
+   "pasos_vida": 50000,
+   "condiciones": [
+    "default",
+    "des",
+    "des_azar",
+    "grande",
+    "cu",
+    "cu_tarde"
+   ],
+   "umbral_retorno": 110.0,
+   "pasos_video": 450
+  }
+ },
+ "medicion": {
+  "maquina": "todas las condiciones, el default incluido, en esta máquina; una vida del default repetida bit a bit antes de cada reanudación. Si el procesador cambia, las semillas con condiciones de dos máquinas se corren enteras otra vez",
+  "semillas_w4": [
+   5000,
+   5136
+  ],
+  "cola": [
+   [
+    "montana",
+    [
+     "default",
+     "des",
+     "des_azar",
+     "grande",
+     "cu",
+     "cu_tarde"
+    ]
+   ],
+   [
+    "carro",
+    [
+     "default",
+     "des"
+    ]
+   ],
+   [
+    "pong8",
+    [
+     "default",
+     "des",
+     "cu"
+    ]
+   ],
+   [
+    "breakout",
+    [
+     "default",
+     "des"
+    ]
+   ],
+   [
+    "w4",
+    [
+     "vm",
+     "des"
+    ]
+   ]
+  ],
+  "controles_en_otros_mundos": "des_azar, grande, cu y cu_tarde se corren además en cada mundo que la pieza gane, con las mismas semillas, antes del veredicto. cu se corre en Pong en cualquier caso",
+  "pruebas": "las de 6.28 (exp_curiosidad.pruebas): regla de prioridad por mundo, IC 95 % pareado y McNemar. W4 por la regla 8",
+  "decision": "entra al default si mejora dos mundos o más, no empeora ninguno, cumple la regla 8 en W4, y no pierde contra grande ni contra des_azar en ningún mundo donde se corran y les gana en al menos uno. Deuda de energía e inducida, como en 6.28 (enmienda 4). Los bancos externos no tienen actor ni paso siguiente: no aplica"
+ },
+ "semillas_nota": "piloto 200 a 229. Medición de juegos 4200 a 4229 (4100 a 4109 ya se usaron en Pong con 32 + 32 sitios, 6.28). W4 5000 a 5135"
+}
