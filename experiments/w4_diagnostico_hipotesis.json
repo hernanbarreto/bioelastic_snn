@@ -23,5 +23,18 @@
   "controles_del_mundo": "sin red, con el costo por paso del default (753 spikes y 1 075 sinapsis): cosechador que conoce la regla, tabla que aprende en línea, tabla congelada, con y sin estaciones nuevas, y la tabla en línea con dosis 0.05, 0.2 y 0.5 de actos desviados cuando está saciada. Semillas 200 a 229",
   "techo": "lo más que una pieza puede ganar en vida es el horizonte menos la vida del default; lo más que puede perder, casi todo"
  },
- "que_se_concluye": "W4 no se declara inválido porque la pieza pierda. Se declara qué puede medir de una pieza que explora según los controles: si H5 se sostiene, su daño y no su valor. Si la pieza daña en W4, el daño es real aunque el mundo no pueda ver la ganancia"
+ "que_se_concluye": "W4 no se declara inválido porque la pieza pierda. Se declara qué puede medir de una pieza que explora según los controles: si H5 se sostiene, su daño y no su valor. Si la pieza daña en W4, el daño es real aunque el mundo no pueda ver la ganancia",
+ "resultado": {
+  "fecha": "2026-12-26",
+  "lectura": "results/progreso/w4_lectura.txt, w4_diag.log y w4_diag_rapida.log",
+  "H1_cuando": "refutada: el 12 % de la necesidad de explorar cae sin hambre, no dos tercios. Se enciende con hambre, y sobre todo entre los pasos 1 000 y 8 000",
+  "H2_que_cambia": "a medias: cambia el 1.7 % de los actos después del destete (4.5 % en la crianza), pero hacia atender y apostar, no hacia actos inútiles; su costo directo es nulo",
+  "H3_por_que_moriria": "refutada la apuesta (a), el gasto. Es (c), ingreso menor: en las 24 que mueren solo con la pieza, acierta 0.072 menos al apostar",
+  "H0_azar": "refutada: vida -2 922 [-4 421, -1 422]; mueren 30 contra 17, McNemar 24 a 11, p 0.02",
+  "H4_el_mundo_permite_vivir": "sostenida",
+  "H5_nada_que_descubrir": "sostenida en lo que predice: ninguna dosis sube la vida ni el acierto. Pero explorar saciado tampoco mata: 0 de 60 vidas con hasta la mitad de esos pasos desviados",
+  "H6_suficiencia": "refutada: la suficiencia está cerrada el 0.9 % del tiempo en W4 y no apagaría nada; con ella las 10 vidas piloto dan lo mismo",
+  "exploratorio": "la pérdida está en los 4 000 pasos que siguen al destete: 17 muertes contra 1. Entre las 118 parejas que pasan el paso 8 000, -383 [-1 210, 444] y 13 muertes contra 13. El corte en 8 000 se eligió después de mirar: hay que confirmarlo con otras semillas",
+  "desvio": "la tabla en línea lenta se corrigió dos veces antes de servir de control: apostaba sin confianza y después moría mucho más que el default; se repitió con una más rápida y 60 semillas"
+ }
 }
