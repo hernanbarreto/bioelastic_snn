@@ -140,3 +140,9 @@ secuencia default 11029 [('carro', 20224, True, 0.479), ('bajo', 26784, True, 0.
 == 2026-12-26T23:48:47Z correr turnos default 11000-11015
 turnos default 11000 [('alto', 2000, False, 0.413), ('bajo', 2000, False, 0.565), ('carro', 2000, False, 0.0), ('alto', 2000, False, 0.415), ('bajo', 2000, False, 0.444), ('carro', 2000, False, 0.0)] 55.6 s
 turnos default 11001 [('alto', 2000, False, 0.25), ('carro', 2000, False, 0.019), ('bajo', 2000, False, 0.385), ('alto', 2000, False, 0.302), ('carro', 2000, False, 0.174), ('bajo', 2000, False, 0.375)] 47.9 s
+turnos default 11002 [('bajo', 2000, False, 0.391), ('carro', 2000, False, 0.0), ('alto', 2000, False, 0.357), ('carro', 2000, False, 0.5), ('alto', 2000, False, 0.478), ('bajo', 2000, False, 0.923)] 46.1 s
+turnos default 11003 [('carro', 2000, False, 0.021), ('bajo', 2000, False, 0.346), ('alto', 2000, False, 0.364), ('bajo', 2000, False, 0.36), ('alto', 2000, False, 0.333), ('carro', 2000, False, 0.188)] 47.9 s
+turnos default 11004 [('bajo', 2000, False, 0.346), ('alto', 2000, False, 0.326), ('carro', 2000, False, 0.0), ('alto', 2000, False, 0.31), ('bajo', 2000, False, 0.385), ('carro', 2000, False, 0.0)] 45.5 s
+turnos default 11005 [('bajo', 2000, False, 0.4), ('alto', 2000, False, 0.262), ('carro', 2000, False, 0.0), ('bajo', 2000, False, 0.571), ('alto', 2000, False, 0.356), ('carro', 2000, False, 0.0)] 56.7 s
+turnos default 11006 [('carro', 2000, False, 0.019), ('alto', 2000, False, 0.372), ('bajo', 2000, False, 0.652), ('carro', 2000, False, 0.176), ('alto', 2000, False, 0.349), ('bajo', 2000, False, 0.609)] 47.1 s
+turnos default 11007 [('carro', 2000, False, 0.0), ('alto', 2000, False, 0.214), ('bajo', 2000, False, 0.478), ('carro', 2000, False, 0.312), ('alto', 2000, False, 0.395), ('bajo', 2000, False, 0.64)] 54.9 s
