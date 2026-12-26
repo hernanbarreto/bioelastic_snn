@@ -1,0 +1,23 @@
+{"w": 27.0, "medias": {"cu": {"vida": 23025.75, "anticipacion": 0.94023184166418, "llegan_al_horizonte": 13}, "vm": {"vida": 29654.25, "anticipacion": 0.9519527566393176, "llegan_al_horizonte": 19}}, "gasto": {"n": 20, "media": 0.00018745316850612225, "ic95": [9.641730635794553e-06, 0.00036526460637644994], "a_mejor_en": 11, "b_mejor_en": 9, "mcnemar_a_sobrevive_b_no": 1, "mcnemar_b_sobrevive_a_no": 7, "p_a_mejor": 0.99609375, "p_b_mejor": 0.03515625}, "pasa": false}
+ncur_cu_s100 vida 30000 pred 0.96 aprender/paso 3.90e-04 cpu 17 s
+ncur_cu_s101 vida 30000 pred 0.97 aprender/paso 3.51e-04 cpu 17 s
+ncur_cu_s102 vida 6210 pred 0.88 aprender/paso 5.22e-04 cpu 4 s
+ncur_cu_s103 vida 30000 pred 0.95 aprender/paso 4.55e-04 cpu 17 s
+ncur_cu_s104 vida 30000 pred 0.96 aprender/paso 3.71e-04 cpu 17 s
+ncur_cu_s105 vida 30000 pred 0.97 aprender/paso 4.16e-04 cpu 17 s
+ncur_cu_s106 vida 30000 pred 0.97 aprender/paso 3.55e-04 cpu 16 s
+ncur_cu_s107 vida 30000 pred 0.96 aprender/paso 3.96e-04 cpu 17 s
+ncur_cu_s108 vida 30000 pred 0.96 aprender/paso 3.58e-04 cpu 16 s
+ncur_cu_s109 vida 30000 pred 0.98 aprender/paso 3.91e-04 cpu 16 s
+ncur_cu_s110 vida 30000 pred 0.97 aprender/paso 3.51e-04 cpu 16 s
+ncur_cu_s111 vida 30000 pred 0.96 aprender/paso 4.01e-04 cpu 17 s
+ncur_cu_s112 vida 30000 pred 0.97 aprender/paso 3.56e-04 cpu 15 s
+ncur_cu_s113 vida 30000 pred 0.95 aprender/paso 3.80e-04 cpu 16 s
+ncur_cu_s114 vida 30000 pred 0.95 aprender/paso 3.55e-04 cpu 16 s
+ncur_cu_s115 vida 30000 pred 0.95 aprender/paso 3.66e-04 cpu 16 s
+ncur_cu_s116 vida 5103 pred 0.68 aprender/paso 5.37e-04 cpu 3 s
+ncur_cu_s117 vida 30000 pred 0.97 aprender/paso 3.51e-04 cpu 16 s
+ncur_cu_s118 vida 19654 pred 0.93 aprender/paso 4.45e-04 cpu 11 s
+ncur_cu_s119 vida 30000 pred 0.96 aprender/paso 3.94e-04 cpu 15 s
+{"w": 9.0, "medias": {"cu": {"vida": 27048.35, "anticipacion": 0.9429946533312863, "llegan_al_horizonte": 17}, "vm": {"vida": 29654.25, "anticipacion": 0.9519527566393176, "llegan_al_horizonte": 19}}, "gasto": {"n": 20, "media": 3.085021960155927e-05, "ic95": [-0.00010309921495062177, 0.00016479965415374032], "a_mejor_en": 9, "b_mejor_en": 11, "mcnemar_a_sobrevive_b_no": 1, "mcnemar_b_sobrevive_a_no": 3, "p_a_mejor": 0.9375, "p_b_mejor": 0.3125}, "pasa": true}
+fijado 9.0

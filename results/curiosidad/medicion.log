@@ -1,0 +1,701 @@
+montana default s4000 cpu 41s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1086.850
+montana default s4001 cpu 41s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1059.702
+montana default s4002 cpu 40s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 913.687
+montana default s4003 cpu 39s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1073.857
+montana default s4004 cpu 39s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1101.329
+montana default s4005 cpu 38s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1016.611
+montana default s4006 cpu 38s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1062.648
+montana default s4007 cpu 38s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 809.066
+montana default s4008 cpu 39s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 909.035
+montana default s4009 cpu 39s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1079.982
+montana default s4010 cpu 38s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1081.389
+montana default s4011 cpu 38s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1029.579
+montana default s4012 cpu 38s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 856.769
+montana default s4013 cpu 37s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 829.470
+montana default s4014 cpu 38s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1018.021
+montana default s4015 cpu 38s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 787.694
+montana default s4016 cpu 38s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 985.044
+montana default s4017 cpu 38s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1036.067
+montana default s4018 cpu 38s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 852.475
+montana default s4019 cpu 37s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 974.399
+montana cu s4000 cpu 38s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1053.717
+montana cu s4001 cpu 38s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 876.905
+montana cu s4002 cpu 36s final -126.980 llega True pasos_hasta 48128.000 exitos 491 alguna_cima True primer_exito 22580.000 primer_exito_episodio 113.000 episodios 675 spikes 918.544
+montana cu s4003 cpu 35s final -124.470 llega True pasos_hasta 40996.000 exitos 563 alguna_cima True primer_exito 26575.000 primer_exito_episodio 133.000 episodios 719 spikes 1002.962
+montana cu s4004 cpu 35s final -153.500 llega True pasos_hasta 33384.000 exitos 552 alguna_cima True primer_exito 20371.000 primer_exito_episodio 102.000 episodios 675 spikes 1076.776
+montana cu s4005 cpu 36s final -131.350 llega True pasos_hasta 37394.000 exitos 563 alguna_cima True primer_exito 22574.000 primer_exito_episodio 113.000 episodios 697 spikes 1114.386
+montana cu s4006 cpu 38s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 918.141
+montana cu s4007 cpu 38s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 915.430
+montana cu s4008 cpu 37s final -133.320 llega True pasos_hasta 40945.000 exitos 513 alguna_cima True primer_exito 30178.000 primer_exito_episodio 151.000 episodios 681 spikes 1026.585
+montana cu s4009 cpu 29s final -146.000 llega True pasos_hasta 18739.000 exitos 651 alguna_cima True primer_exito 7393.000 primer_exito_episodio 37.000 episodios 698 spikes 925.049
+montana cu s4010 cpu 38s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 889.868
+montana cu s4011 cpu 38s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 941.752
+montana cu s4012 cpu 38s final -169.450 llega False pasos_hasta 100000.000 exitos 56 alguna_cima True primer_exito 86199.000 primer_exito_episodio 431.000 episodios 515 spikes 873.333
+montana cu s4013 cpu 38s final -134.190 llega True pasos_hasta 65760.000 exitos 333 alguna_cima True primer_exito 50588.000 primer_exito_episodio 253.000 episodios 601 spikes 926.366
+montana cu s4014 cpu 38s final -129.610 llega True pasos_hasta 49988.000 exitos 450 alguna_cima True primer_exito 38195.000 primer_exito_episodio 191.000 episodios 647 spikes 1019.223
+montana cu s4015 cpu 38s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 742.629
+montana cu s4016 cpu 38s final -128.530 llega True pasos_hasta 49557.000 exitos 454 alguna_cima True primer_exito 34170.000 primer_exito_episodio 171.000 episodios 649 spikes 1116.344
+montana cu s4017 cpu 38s final -121.850 llega True pasos_hasta 66527.000 exitos 303 alguna_cima True primer_exito 49143.000 primer_exito_episodio 246.000 episodios 610 spikes 1035.038
+montana cu s4018 cpu 38s final -134.510 llega True pasos_hasta 67819.000 exitos 337 alguna_cima True primer_exito 48190.000 primer_exito_episodio 241.000 episodios 605 spikes 957.949
+montana cu s4019 cpu 34s final -128.450 llega True pasos_hasta 36739.000 exitos 581 alguna_cima True primer_exito 17555.000 primer_exito_episodio 88.000 episodios 700 spikes 979.372
+montana pr s4000 cpu 56s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1129.223
+montana pr s4001 cpu 56s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1054.590
+montana pr s4002 cpu 49s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1010.986
+montana pr s4003 cpu 62s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1252.921
+montana pr s4004 cpu 64s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1160.085
+montana pr s4005 cpu 51s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1220.646
+montana pr s4006 cpu 51s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1066.368
+montana pr s4007 cpu 60s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 918.306
+montana pr s4008 cpu 70s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1021.530
+montana pr s4009 cpu 56s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1129.289
+montana pr s4010 cpu 73s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1206.279
+montana pr s4011 cpu 61s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1021.476
+montana pr s4012 cpu 62s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1088.819
+montana pr s4013 cpu 65s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1041.849
+montana pr s4014 cpu 57s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1062.953
+montana pr s4015 cpu 63s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 809.208
+montana pr s4016 cpu 63s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 993.303
+montana pr s4017 cpu 78s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1248.727
+montana pr s4018 cpu 99s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1008.029
+montana pr s4019 cpu 99s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1203.657
+montana grande s4000 cpu 86s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1118.628
+montana grande s4001 cpu 92s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1208.372
+montana grande s4002 cpu 89s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1278.418
+montana grande s4003 cpu 78s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 950.962
+montana grande s4004 cpu 83s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 980.299
+montana grande s4005 cpu 67s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1177.349
+montana grande s4006 cpu 71s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1078.000
+montana grande s4007 cpu 76s final -198.110 llega False pasos_hasta 100000.000 exitos 16 alguna_cima True primer_exito 62797.000 primer_exito_episodio 314.000 episodios 501 spikes 989.258
+montana grande s4008 cpu 70s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1039.596
+montana grande s4009 cpu 77s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1238.005
+montana grande s4010 cpu 72s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1252.363
+montana grande s4011 cpu 71s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1027.965
+montana grande s4012 cpu 77s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1146.492
+montana grande s4013 cpu 63s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 774.739
+montana grande s4014 cpu 67s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1104.924
+montana grande s4015 cpu 74s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1073.816
+montana grande s4016 cpu 63s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1005.180
+montana grande s4017 cpu 75s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1116.867
+montana grande s4018 cpu 60s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1105.272
+montana grande s4019 cpu 63s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1033.702
+pong32 default s4100 cpu 182s sesion_largo 0.830 sesion_tasa 0.454 tasa_final 0.930 llega_criterio True pasos_criterio 30000.000 spikes_fija 750.208 nivel_final 20 pasos_por_nivel 14884.000 spikes_evolucion 614.047 nivel_binario 22
+pong32 default s4101 cpu 190s sesion_largo 0.525 sesion_tasa 0.344 tasa_final 0.930 llega_criterio True pasos_criterio 45000.000 spikes_fija 715.058 nivel_final 18 pasos_por_nivel 12598.389 spikes_evolucion 581.038 nivel_binario 22
+pong32 default s4102 cpu 179s sesion_largo 0.778 sesion_tasa 0.438 tasa_final 0.894 llega_criterio True pasos_criterio 22500.000 spikes_fija 822.687 nivel_final 21 pasos_por_nivel 16273.143 spikes_evolucion 654.562 nivel_binario 22
+pong32 default s4103 cpu 197s sesion_largo 1.000 sesion_tasa 0.500 tasa_final 1.000 llega_criterio True pasos_criterio 15000.000 spikes_fija 674.937 nivel_final 21 pasos_por_nivel 15044.952 spikes_evolucion 497.033 nivel_binario 22
+pong32 default s4104 cpu 216s sesion_largo 0.843 sesion_tasa 0.457 tasa_final 0.965 llega_criterio True pasos_criterio 30000.000 spikes_fija 862.593 nivel_final 21 pasos_por_nivel 15546.667 spikes_evolucion 857.343 nivel_binario 22
+pong32 default s4105 cpu 200s sesion_largo 1.528 sesion_tasa 0.604 tasa_final 0.991 llega_criterio True pasos_criterio 20000.000 spikes_fija 805.246 nivel_final 20 pasos_por_nivel 12065.600 spikes_evolucion 604.607 nivel_binario 22
+pong32 default s4106 cpu 184s sesion_largo 0.840 sesion_tasa 0.457 tasa_final 0.959 llega_criterio True pasos_criterio 30000.000 spikes_fija 776.182 nivel_final 21 pasos_por_nivel 14520.238 spikes_evolucion 625.942 nivel_binario 22
+pong32 default s4107 cpu 253s sesion_largo 0.900 sesion_tasa 0.474 tasa_final 0.422 llega_criterio False pasos_criterio 50000.000 spikes_fija 758.117 nivel_final 18 pasos_por_nivel 17546.167 spikes_evolucion 828.234 nivel_binario 22
+pong32 default s4108 cpu 251s sesion_largo 0.979 sesion_tasa 0.495 tasa_final 0.464 llega_criterio False pasos_criterio 50000.000 spikes_fija 707.657 nivel_final 19 pasos_por_nivel 17131.368 spikes_evolucion 734.954 nivel_binario 22
+pong32 default s4109 cpu 189s sesion_largo 1.067 sesion_tasa 0.516 tasa_final 1.000 llega_criterio True pasos_criterio 17500.000 spikes_fija 779.083 nivel_final 21 pasos_por_nivel 9083.905 spikes_evolucion 654.462 nivel_binario 22
+pong32 pr s4100 cpu 233s sesion_largo 0.800 sesion_tasa 0.444 tasa_final 1.000 llega_criterio True pasos_criterio 15000.000 spikes_fija 973.063 nivel_final 20 pasos_por_nivel 15672.700 spikes_evolucion 818.559 nivel_binario 22
+pong32 pr s4101 cpu 226s sesion_largo 0.655 sesion_tasa 0.396 tasa_final 0.967 llega_criterio True pasos_criterio 40000.000 spikes_fija 900.683 nivel_final 22 pasos_por_nivel 15480.909 spikes_evolucion 816.113 nivel_binario 22
+pong32 pr s4102 cpu 187s sesion_largo 0.485 sesion_tasa 0.327 tasa_final 0.895 llega_criterio True pasos_criterio 47500.000 spikes_fija 877.135 nivel_final 23 pasos_por_nivel 14580.652 spikes_evolucion 850.660 nivel_binario 22
+pong32 pr s4103 cpu 199s sesion_largo 1.022 sesion_tasa 0.505 tasa_final 0.992 llega_criterio True pasos_criterio 17500.000 spikes_fija 940.420 nivel_final 22 pasos_por_nivel 13792.864 spikes_evolucion 766.273 nivel_binario 22
+pong32 pr s4104 cpu 145s sesion_largo 0.939 sesion_tasa 0.484 tasa_final 0.982 llega_criterio True pasos_criterio 17500.000 spikes_fija 1121.876 nivel_final 24 pasos_por_nivel 12445.375 spikes_evolucion 943.844 nivel_binario 22
+pong32 pr s4105 cpu 185s sesion_largo 0.632 sesion_tasa 0.387 tasa_final 0.975 llega_criterio True pasos_criterio 25000.000 spikes_fija 963.848 nivel_final 18 pasos_por_nivel 15224.778 spikes_evolucion 929.137 nivel_binario 22
+pong32 pr s4106 cpu 158s sesion_largo 0.698 sesion_tasa 0.411 tasa_final 0.829 llega_criterio True pasos_criterio 32500.000 spikes_fija 1071.239 nivel_final 21 pasos_por_nivel 16194.810 spikes_evolucion 989.989 nivel_binario 22
+pong32 pr s4107 cpu 167s sesion_largo 1.114 sesion_tasa 0.527 tasa_final 0.982 llega_criterio True pasos_criterio 22500.000 spikes_fija 1167.830 nivel_final 24 pasos_por_nivel 13044.792 spikes_evolucion 971.846 nivel_binario 22
+pong32 pr s4108 cpu 192s sesion_largo 1.400 sesion_tasa 0.583 tasa_final 0.991 llega_criterio True pasos_criterio 22500.000 spikes_fija 1054.459 nivel_final 24 pasos_por_nivel 12667.958 spikes_evolucion 892.810 nivel_binario 22
+pong32 pr s4109 cpu 229s sesion_largo 1.293 sesion_tasa 0.564 tasa_final 0.983 llega_criterio True pasos_criterio 15000.000 spikes_fija 881.703 nivel_final 20 pasos_por_nivel 12036.800 spikes_evolucion 734.086 nivel_binario 22
+pong32 grande s4100 cpu 229s sesion_largo 0.702 sesion_tasa 0.412 tasa_final 0.990 llega_criterio True pasos_criterio 17500.000 spikes_fija 950.189 nivel_final 23 pasos_por_nivel 15152.870 spikes_evolucion 725.763 nivel_binario 22
+pong32 grande s4101 cpu 218s sesion_largo 0.830 sesion_tasa 0.453 tasa_final 1.000 llega_criterio True pasos_criterio 22500.000 spikes_fija 901.009 nivel_final 19 pasos_por_nivel 13641.526 spikes_evolucion 759.583 nivel_binario 22
+pong32 grande s4102 cpu 209s sesion_largo 0.938 sesion_tasa 0.484 tasa_final 0.971 llega_criterio True pasos_criterio 42500.000 spikes_fija 744.637 nivel_final 21 pasos_por_nivel 15016.619 spikes_evolucion 623.008 nivel_binario 22
+pong32 grande s4103 cpu 180s sesion_largo 0.784 sesion_tasa 0.440 tasa_final 0.990 llega_criterio True pasos_criterio 22500.000 spikes_fija 991.766 nivel_final 21 pasos_por_nivel 15835.429 spikes_evolucion 792.079 nivel_binario 22
+pong32 grande s4104 cpu 201s sesion_largo 0.679 sesion_tasa 0.404 tasa_final 0.990 llega_criterio True pasos_criterio 25000.000 spikes_fija 902.417 nivel_final 21 pasos_por_nivel 13210.952 spikes_evolucion 737.083 nivel_binario 22
+pong32 grande s4105 cpu 194s sesion_largo 0.593 sesion_tasa 0.372 tasa_final 0.975 llega_criterio True pasos_criterio 22500.000 spikes_fija 1033.328 nivel_final 23 pasos_por_nivel 13739.565 spikes_evolucion 875.576 nivel_binario 22
+pong32 grande s4106 cpu 160s sesion_largo 1.163 sesion_tasa 0.538 tasa_final 1.000 llega_criterio True pasos_criterio 22500.000 spikes_fija 910.827 nivel_final 20 pasos_por_nivel 15806.100 spikes_evolucion 740.401 nivel_binario 22
+pong32 grande s4107 cpu 171s sesion_largo 1.021 sesion_tasa 0.505 tasa_final 0.964 llega_criterio True pasos_criterio 30000.000 spikes_fija 1016.274 nivel_final 22 pasos_por_nivel 14396.636 spikes_evolucion 850.313 nivel_binario 22
+pong32 grande s4108 cpu 186s sesion_largo 0.804 sesion_tasa 0.446 tasa_final 0.965 llega_criterio True pasos_criterio 30000.000 spikes_fija 806.950 nivel_final 20 pasos_por_nivel 13127.100 spikes_evolucion 615.804 nivel_binario 22
+/home/claude/wt/curiosidad/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+pong32 grande s4109 cpu 169s sesion_largo 0.722 sesion_tasa 0.419 tasa_final 0.967 llega_criterio True pasos_criterio 25000.000 spikes_fija 1041.314 nivel_final 21 pasos_por_nivel 13330.048 spikes_evolucion 1222.250 nivel_binario 22
+pong8 default s4000 cpu 73s sesion_largo 0.679 sesion_tasa 0.404 tasa_final 1.000 llega_criterio True pasos_criterio 32500.000 spikes_fija 862.163 nivel_final 17 pasos_por_nivel 5824.882 spikes_evolucion 722.361 nivel_binario 10
+pong8 default s4001 cpu 71s sesion_largo 0.940 sesion_tasa 0.485 tasa_final 0.991 llega_criterio True pasos_criterio 22500.000 spikes_fija 901.083 nivel_final 11 pasos_por_nivel 5888.727 spikes_evolucion 691.908 nivel_binario 10
+pong8 default s4002 cpu 89s sesion_largo 1.182 sesion_tasa 0.542 tasa_final 0.966 llega_criterio True pasos_criterio 20000.000 spikes_fija 1011.437 nivel_final 14 pasos_por_nivel 5899.643 spikes_evolucion 966.447 nivel_binario 10
+pong8 default s4003 cpu 83s sesion_largo 0.846 sesion_tasa 0.458 tasa_final 1.000 llega_criterio True pasos_criterio 20000.000 spikes_fija 848.791 nivel_final 13 pasos_por_nivel 6969.923 spikes_evolucion 689.478 nivel_binario 10
+pong8 default s4004 cpu 73s sesion_largo 1.400 sesion_tasa 0.583 tasa_final 0.975 llega_criterio True pasos_criterio 12500.000 spikes_fija 987.647 nivel_final 14 pasos_por_nivel 5942.571 spikes_evolucion 860.964 nivel_binario 10
+pong8 default s4005 cpu 73s sesion_largo 1.159 sesion_tasa 0.537 tasa_final 0.954 llega_criterio True pasos_criterio 20000.000 spikes_fija 888.888 nivel_final 13 pasos_por_nivel 6347.308 spikes_evolucion 720.612 nivel_binario 10
+pong8 default s4006 cpu 80s sesion_largo 0.709 sesion_tasa 0.415 tasa_final 1.000 llega_criterio True pasos_criterio 20000.000 spikes_fija 901.351 nivel_final 13 pasos_por_nivel 7428.846 spikes_evolucion 762.068 nivel_binario 10
+pong8 default s4007 cpu 92s sesion_largo 1.676 sesion_tasa 0.626 tasa_final 0.837 llega_criterio True pasos_criterio 12500.000 spikes_fija 991.339 nivel_final 14 pasos_por_nivel 5630.643 spikes_evolucion 858.943 nivel_binario 10
+pong8 default s4008 cpu 103s sesion_largo 1.136 sesion_tasa 0.532 tasa_final 0.368 llega_criterio False pasos_criterio 50000.000 spikes_fija 752.643 nivel_final 12 pasos_por_nivel 8124.250 spikes_evolucion 907.701 nivel_binario 10
+pong8 default s4009 cpu 79s sesion_largo 2.129 sesion_tasa 0.680 tasa_final 1.000 llega_criterio True pasos_criterio 15000.000 spikes_fija 729.937 nivel_final 11 pasos_por_nivel 4953.091 spikes_evolucion 645.862 nivel_binario 10
+pong8 default s4010 cpu 74s sesion_largo 2.593 sesion_tasa 0.722 tasa_final 0.990 llega_criterio True pasos_criterio 17500.000 spikes_fija 659.769 nivel_final 11 pasos_por_nivel 8947.909 spikes_evolucion 569.349 nivel_binario 10
+pong8 default s4011 cpu 75s sesion_largo 4.647 sesion_tasa 0.823 tasa_final 0.982 llega_criterio True pasos_criterio 7500.000 spikes_fija 629.511 nivel_final 13 pasos_por_nivel 6079.231 spikes_evolucion 643.483 nivel_binario 10
+pong8 default s4012 cpu 90s sesion_largo 1.758 sesion_tasa 0.637 tasa_final 0.964 llega_criterio True pasos_criterio 17500.000 spikes_fija 937.506 nivel_final 14 pasos_por_nivel 6859.071 spikes_evolucion 722.823 nivel_binario 10
+pong8 default s4013 cpu 77s sesion_largo 0.840 sesion_tasa 0.457 tasa_final 1.000 llega_criterio True pasos_criterio 25000.000 spikes_fija 1036.710 nivel_final 14 pasos_por_nivel 7053.071 spikes_evolucion 940.765 nivel_binario 10
+pong8 default s4014 cpu 90s sesion_largo 1.366 sesion_tasa 0.577 tasa_final 0.896 llega_criterio True pasos_criterio 15000.000 spikes_fija 951.188 nivel_final 15 pasos_por_nivel 6621.533 spikes_evolucion 779.401 nivel_binario 10
+pong8 default s4015 cpu 81s sesion_largo 1.268 sesion_tasa 0.559 tasa_final 0.966 llega_criterio True pasos_criterio 20000.000 spikes_fija 802.407 nivel_final 15 pasos_por_nivel 5974.733 spikes_evolucion 663.831 nivel_binario 10
+pong8 default s4016 cpu 86s sesion_largo 1.583 sesion_tasa 0.613 tasa_final 0.870 llega_criterio True pasos_criterio 25000.000 spikes_fija 810.000 nivel_final 11 pasos_por_nivel 8951.273 spikes_evolucion 669.742 nivel_binario 10
+pong8 default s4017 cpu 89s sesion_largo 0.567 sesion_tasa 0.362 tasa_final 0.939 llega_criterio True pasos_criterio 30000.000 spikes_fija 692.739 nivel_final 16 pasos_por_nivel 5022.312 spikes_evolucion 543.761 nivel_binario 10
+pong8 default s4018 cpu 88s sesion_largo 0.878 sesion_tasa 0.467 tasa_final 0.924 llega_criterio True pasos_criterio 15000.000 spikes_fija 851.560 nivel_final 12 pasos_por_nivel 5877.750 spikes_evolucion 718.325 nivel_binario 10
+pong8 default s4019 cpu 88s sesion_largo 0.955 sesion_tasa 0.488 tasa_final 0.991 llega_criterio True pasos_criterio 22500.000 spikes_fija 952.302 nivel_final 14 pasos_por_nivel 5139.357 spikes_evolucion 764.985 nivel_binario 10
+pong8 default s4020 cpu 73s sesion_largo 1.333 sesion_tasa 0.571 tasa_final 0.869 llega_criterio True pasos_criterio 17500.000 spikes_fija 936.378 nivel_final 15 pasos_por_nivel 5643.400 spikes_evolucion 865.858 nivel_binario 10
+pong8 default s4021 cpu 52s sesion_largo 0.898 sesion_tasa 0.473 tasa_final 0.961 llega_criterio True pasos_criterio 22500.000 spikes_fija 869.114 nivel_final 14 pasos_por_nivel 7078.143 spikes_evolucion 702.860 nivel_binario 10
+pong8 default s4022 cpu 92s sesion_largo 1.487 sesion_tasa 0.598 tasa_final 0.852 llega_criterio True pasos_criterio 22500.000 spikes_fija 923.603 nivel_final 15 pasos_por_nivel 6552.200 spikes_evolucion 783.304 nivel_binario 10
+pong8 default s4023 cpu 82s sesion_largo 1.268 sesion_tasa 0.559 tasa_final 0.991 llega_criterio True pasos_criterio 15000.000 spikes_fija 811.048 nivel_final 13 pasos_por_nivel 7322.308 spikes_evolucion 604.941 nivel_binario 10
+pong8 default s4024 cpu 73s sesion_largo 0.936 sesion_tasa 0.484 tasa_final 1.000 llega_criterio True pasos_criterio 15000.000 spikes_fija 759.729 nivel_final 13 pasos_por_nivel 4999.385 spikes_evolucion 617.127 nivel_binario 10
+pong8 default s4025 cpu 58s sesion_largo 1.225 sesion_tasa 0.551 tasa_final 0.981 llega_criterio True pasos_criterio 17500.000 spikes_fija 859.289 nivel_final 15 pasos_por_nivel 6383.067 spikes_evolucion 697.517 nivel_binario 10
+pong8 default s4026 cpu 81s sesion_largo 1.378 sesion_tasa 0.580 tasa_final 0.913 llega_criterio True pasos_criterio 25000.000 spikes_fija 936.829 nivel_final 15 pasos_por_nivel 6535.333 spikes_evolucion 765.100 nivel_binario 10
+pong8 default s4027 cpu 76s sesion_largo 0.808 sesion_tasa 0.447 tasa_final 1.000 llega_criterio True pasos_criterio 17500.000 spikes_fija 797.892 nivel_final 11 pasos_por_nivel 8594.182 spikes_evolucion 592.027 nivel_binario 10
+pong8 default s4028 cpu 67s sesion_largo 0.667 sesion_tasa 0.400 tasa_final 0.991 llega_criterio True pasos_criterio 15000.000 spikes_fija 721.356 nivel_final 14 pasos_por_nivel 6305.143 spikes_evolucion 553.552 nivel_binario 10
+pong8 default s4029 cpu 81s sesion_largo 1.389 sesion_tasa 0.581 tasa_final 0.870 llega_criterio True pasos_criterio 17500.000 spikes_fija 736.077 nivel_final 13 pasos_por_nivel 5586.231 spikes_evolucion 536.107 nivel_binario 10
+pong8 cu s4000 cpu 102s sesion_largo 0.462 sesion_tasa 0.316 tasa_final 1.000 llega_criterio True pasos_criterio 35000.000 spikes_fija 989.112 nivel_final 12 pasos_por_nivel 7345.333 spikes_evolucion 900.878 nivel_binario 10
+pong8 cu s4001 cpu 95s sesion_largo 0.581 sesion_tasa 0.367 tasa_final 0.990 llega_criterio True pasos_criterio 42500.000 spikes_fija 779.280 nivel_final 13 pasos_por_nivel 6788.538 spikes_evolucion 728.789 nivel_binario 10
+pong8 cu s4002 cpu 93s sesion_largo 0.736 sesion_tasa 0.424 tasa_final 0.954 llega_criterio True pasos_criterio 35000.000 spikes_fija 714.110 nivel_final 13 pasos_por_nivel 6688.846 spikes_evolucion 634.329 nivel_binario 10
+pong8 cu s4003 cpu 95s sesion_largo 0.880 sesion_tasa 0.468 tasa_final 0.982 llega_criterio True pasos_criterio 25000.000 spikes_fija 849.817 nivel_final 13 pasos_por_nivel 5478.308 spikes_evolucion 709.186 nivel_binario 10
+pong8 cu s4004 cpu 97s sesion_largo 0.898 sesion_tasa 0.473 tasa_final 0.937 llega_criterio True pasos_criterio 25000.000 spikes_fija 848.114 nivel_final 8 pasos_por_nivel 11731.625 spikes_evolucion 721.923 nivel_binario 10
+pong8 cu s4005 cpu 96s sesion_largo 0.727 sesion_tasa 0.421 tasa_final 0.991 llega_criterio True pasos_criterio 15000.000 spikes_fija 881.336 nivel_final 9 pasos_por_nivel 11064.889 spikes_evolucion 760.437 nivel_binario 10
+pong8 cu s4006 cpu 98s sesion_largo 0.579 sesion_tasa 0.367 tasa_final 0.982 llega_criterio True pasos_criterio 27500.000 spikes_fija 912.210 nivel_final 13 pasos_por_nivel 7422.692 spikes_evolucion 799.444 nivel_binario 10
+pong8 cu s4007 cpu 104s sesion_largo 0.655 sesion_tasa 0.396 tasa_final 0.957 llega_criterio True pasos_criterio 32500.000 spikes_fija 998.433 nivel_final 15 pasos_por_nivel 5798.333 spikes_evolucion 1018.137 nivel_binario 10
+pong8 cu s4008 cpu 99s sesion_largo 0.610 sesion_tasa 0.379 tasa_final 0.892 llega_criterio True pasos_criterio 25000.000 spikes_fija 875.412 nivel_final 12 pasos_por_nivel 7426.417 spikes_evolucion 837.952 nivel_binario 10
+pong8 cu s4009 cpu 78s sesion_largo 0.957 sesion_tasa 0.489 tasa_final 0.973 llega_criterio True pasos_criterio 25000.000 spikes_fija 858.195 nivel_final 14 pasos_por_nivel 6613.357 spikes_evolucion 804.575 nivel_binario 10
+pong8 cu s4010 cpu 86s sesion_largo 0.508 sesion_tasa 0.337 tasa_final 0.835 llega_criterio True pasos_criterio 27500.000 spikes_fija 770.974 nivel_final 9 pasos_por_nivel 4745.222 spikes_evolucion 595.001 nivel_binario 10
+pong8 cu s4011 cpu 71s sesion_largo 0.755 sesion_tasa 0.430 tasa_final 0.904 llega_criterio True pasos_criterio 22500.000 spikes_fija 769.196 nivel_final 15 pasos_por_nivel 6467.267 spikes_evolucion 621.637 nivel_binario 10
+pong8 cu s4012 cpu 62s sesion_largo 0.691 sesion_tasa 0.409 tasa_final 0.970 llega_criterio True pasos_criterio 30000.000 spikes_fija 805.407 nivel_final 12 pasos_por_nivel 5801.083 spikes_evolucion 770.203 nivel_binario 10
+pong8 cu s4013 cpu 72s sesion_largo 0.774 sesion_tasa 0.436 tasa_final 0.962 llega_criterio True pasos_criterio 25000.000 spikes_fija 904.698 nivel_final 10 pasos_por_nivel 7869.600 spikes_evolucion 838.121 nivel_binario 10
+pong8 cu s4014 cpu 70s sesion_largo 0.548 sesion_tasa 0.354 tasa_final 0.964 llega_criterio True pasos_criterio 32500.000 spikes_fija 894.702 nivel_final 15 pasos_por_nivel 5704.533 spikes_evolucion 761.882 nivel_binario 10
+pong8 cu s4015 cpu 91s sesion_largo 0.709 sesion_tasa 0.415 tasa_final 0.991 llega_criterio True pasos_criterio 27500.000 spikes_fija 814.385 nivel_final 12 pasos_por_nivel 6345.833 spikes_evolucion 654.275 nivel_binario 10
+pong8 cu s4016 cpu 103s sesion_largo 1.268 sesion_tasa 0.559 tasa_final 0.845 llega_criterio True pasos_criterio 20000.000 spikes_fija 911.312 nivel_final 14 pasos_por_nivel 5982.429 spikes_evolucion 897.565 nivel_binario 10
+pong8 cu s4017 cpu 95s sesion_largo 0.621 sesion_tasa 0.383 tasa_final 0.956 llega_criterio True pasos_criterio 22500.000 spikes_fija 874.159 nivel_final 18 pasos_por_nivel 4905.167 spikes_evolucion 740.259 nivel_binario 10
+pong8 cu s4018 cpu 95s sesion_largo 0.804 sesion_tasa 0.446 tasa_final 0.974 llega_criterio True pasos_criterio 32500.000 spikes_fija 828.581 nivel_final 11 pasos_por_nivel 6494.182 spikes_evolucion 776.481 nivel_binario 10
+pong8 cu s4019 cpu 101s sesion_largo 0.760 sesion_tasa 0.432 tasa_final 0.717 llega_criterio False pasos_criterio 50000.000 spikes_fija 867.285 nivel_final 10 pasos_por_nivel 9548.100 spikes_evolucion 901.532 nivel_binario 10
+pong8 cu s4020 cpu 94s sesion_largo 0.759 sesion_tasa 0.432 tasa_final 1.000 llega_criterio True pasos_criterio 12500.000 spikes_fija 840.383 nivel_final 12 pasos_por_nivel 8069.000 spikes_evolucion 755.771 nivel_binario 10
+pong8 cu s4021 cpu 95s sesion_largo 0.574 sesion_tasa 0.365 tasa_final 0.904 llega_criterio True pasos_criterio 42500.000 spikes_fija 798.372 nivel_final 12 pasos_por_nivel 8302.917 spikes_evolucion 865.767 nivel_binario 10
+pong8 cu s4022 cpu 88s sesion_largo 1.022 sesion_tasa 0.505 tasa_final 0.932 llega_criterio True pasos_criterio 22500.000 spikes_fija 871.053 nivel_final 10 pasos_por_nivel 8288.700 spikes_evolucion 728.039 nivel_binario 10
+pong8 cu s4023 cpu 80s sesion_largo 0.633 sesion_tasa 0.388 tasa_final 1.000 llega_criterio True pasos_criterio 35000.000 spikes_fija 807.445 nivel_final 14 pasos_por_nivel 5980.143 spikes_evolucion 800.908 nivel_binario 10
+pong8 cu s4024 cpu 85s sesion_largo 0.679 sesion_tasa 0.404 tasa_final 0.936 llega_criterio True pasos_criterio 32500.000 spikes_fija 738.945 nivel_final 13 pasos_por_nivel 7565.846 spikes_evolucion 801.398 nivel_binario 10
+pong8 cu s4025 cpu 59s sesion_largo 0.769 sesion_tasa 0.435 tasa_final 0.982 llega_criterio True pasos_criterio 17500.000 spikes_fija 832.758 nivel_final 13 pasos_por_nivel 7297.231 spikes_evolucion 684.480 nivel_binario 10
+pong8 cu s4026 cpu 94s sesion_largo 1.022 sesion_tasa 0.505 tasa_final 0.811 llega_criterio True pasos_criterio 25000.000 spikes_fija 908.385 nivel_final 14 pasos_por_nivel 6769.643 spikes_evolucion 802.572 nivel_binario 10
+pong8 cu s4027 cpu 69s sesion_largo 0.894 sesion_tasa 0.472 tasa_final 0.983 llega_criterio True pasos_criterio 20000.000 spikes_fija 855.802 nivel_final 15 pasos_por_nivel 6397.200 spikes_evolucion 755.350 nivel_binario 10
+pong8 cu s4028 cpu 87s sesion_largo 0.745 sesion_tasa 0.427 tasa_final 0.991 llega_criterio True pasos_criterio 22500.000 spikes_fija 880.426 nivel_final 16 pasos_por_nivel 5487.062 spikes_evolucion 794.162 nivel_binario 10
+pong8 cu s4029 cpu 54s sesion_largo 1.022 sesion_tasa 0.505 tasa_final 0.841 llega_criterio True pasos_criterio 27500.000 spikes_fija 776.518 nivel_final 11 pasos_por_nivel 8913.091 spikes_evolucion 652.304 nivel_binario 10
+pong8 pr s4000 cpu 80s sesion_largo 0.880 sesion_tasa 0.468 tasa_final 0.983 llega_criterio True pasos_criterio 15000.000 spikes_fija 1168.806 nivel_final 15 pasos_por_nivel 5788.600 spikes_evolucion 1067.403 nivel_binario 10
+pong8 pr s4001 cpu 87s sesion_largo 1.317 sesion_tasa 0.568 tasa_final 1.000 llega_criterio True pasos_criterio 17500.000 spikes_fija 994.635 nivel_final 15 pasos_por_nivel 5273.800 spikes_evolucion 888.951 nivel_binario 10
+pong8 pr s4002 cpu 88s sesion_largo 0.938 sesion_tasa 0.484 tasa_final 0.819 llega_criterio True pasos_criterio 15000.000 spikes_fija 979.883 nivel_final 14 pasos_por_nivel 6851.500 spikes_evolucion 852.316 nivel_binario 10
+pong8 pr s4003 cpu 85s sesion_largo 1.824 sesion_tasa 0.646 tasa_final 0.945 llega_criterio True pasos_criterio 12500.000 spikes_fija 1073.213 nivel_final 12 pasos_por_nivel 5767.667 spikes_evolucion 952.706 nivel_binario 10
+pong8 pr s4004 cpu 100s sesion_largo 1.903 sesion_tasa 0.656 tasa_final 0.975 llega_criterio True pasos_criterio 15000.000 spikes_fija 1021.470 nivel_final 13 pasos_por_nivel 4446.000 spikes_evolucion 847.479 nivel_binario 10
+pong8 pr s4005 cpu 106s sesion_largo 0.667 sesion_tasa 0.400 tasa_final 0.991 llega_criterio True pasos_criterio 17500.000 spikes_fija 1078.656 nivel_final 14 pasos_por_nivel 6635.571 spikes_evolucion 951.914 nivel_binario 10
+pong8 pr s4006 cpu 101s sesion_largo 0.704 sesion_tasa 0.413 tasa_final 0.934 llega_criterio True pasos_criterio 22500.000 spikes_fija 1003.721 nivel_final 15 pasos_por_nivel 6084.867 spikes_evolucion 984.780 nivel_binario 10
+pong8 pr s4007 cpu 97s sesion_largo 1.900 sesion_tasa 0.655 tasa_final 0.991 llega_criterio True pasos_criterio 15000.000 spikes_fija 1069.894 nivel_final 14 pasos_por_nivel 6907.929 spikes_evolucion 865.180 nivel_binario 10
+pong8 pr s4008 cpu 101s sesion_largo 0.800 sesion_tasa 0.444 tasa_final 0.955 llega_criterio True pasos_criterio 27500.000 spikes_fija 1041.272 nivel_final 16 pasos_por_nivel 5200.750 spikes_evolucion 975.066 nivel_binario 10
+pong8 pr s4009 cpu 77s sesion_largo 1.474 sesion_tasa 0.596 tasa_final 0.990 llega_criterio True pasos_criterio 12500.000 spikes_fija 934.195 nivel_final 12 pasos_por_nivel 8229.333 spikes_evolucion 759.557 nivel_binario 10
+pong8 pr s4010 cpu 59s sesion_largo 1.262 sesion_tasa 0.558 tasa_final 0.938 llega_criterio True pasos_criterio 12500.000 spikes_fija 1024.372 nivel_final 13 pasos_por_nivel 6748.923 spikes_evolucion 831.904 nivel_binario 10
+pong8 pr s4011 cpu 67s sesion_largo 0.880 sesion_tasa 0.468 tasa_final 0.991 llega_criterio True pasos_criterio 17500.000 spikes_fija 1002.444 nivel_final 16 pasos_por_nivel 4476.375 spikes_evolucion 812.005 nivel_binario 10
+pong8 pr s4012 cpu 91s sesion_largo 1.568 sesion_tasa 0.611 tasa_final 0.982 llega_criterio True pasos_criterio 17500.000 spikes_fija 1057.692 nivel_final 8 pasos_por_nivel 9919.750 spikes_evolucion 809.781 nivel_binario 10
+pong8 pr s4013 cpu 100s sesion_largo 1.486 sesion_tasa 0.598 tasa_final 0.957 llega_criterio True pasos_criterio 22500.000 spikes_fija 1150.533 nivel_final 13 pasos_por_nivel 5463.385 spikes_evolucion 1045.507 nivel_binario 10
+pong8 pr s4014 cpu 96s sesion_largo 1.186 sesion_tasa 0.543 tasa_final 0.991 llega_criterio True pasos_criterio 17500.000 spikes_fija 1102.417 nivel_final 13 pasos_por_nivel 6066.769 spikes_evolucion 892.268 nivel_binario 10
+pong8 pr s4015 cpu 98s sesion_largo 1.818 sesion_tasa 0.645 tasa_final 1.000 llega_criterio True pasos_criterio 12500.000 spikes_fija 1124.297 nivel_final 16 pasos_por_nivel 6143.938 spikes_evolucion 1163.859 nivel_binario 10
+pong8 pr s4016 cpu 93s sesion_largo 2.000 sesion_tasa 0.667 tasa_final 0.991 llega_criterio True pasos_criterio 25000.000 spikes_fija 1020.775 nivel_final 13 pasos_por_nivel 5066.077 spikes_evolucion 851.195 nivel_binario 10
+pong8 pr s4017 cpu 98s sesion_largo 1.186 sesion_tasa 0.543 tasa_final 0.968 llega_criterio True pasos_criterio 15000.000 spikes_fija 945.052 nivel_final 14 pasos_por_nivel 5671.643 spikes_evolucion 787.419 nivel_binario 10
+pong8 pr s4018 cpu 98s sesion_largo 0.958 sesion_tasa 0.489 tasa_final 0.941 llega_criterio True pasos_criterio 20000.000 spikes_fija 1012.925 nivel_final 15 pasos_por_nivel 6567.133 spikes_evolucion 888.753 nivel_binario 10
+pong8 pr s4019 cpu 105s sesion_largo 0.755 sesion_tasa 0.430 tasa_final 0.870 llega_criterio True pasos_criterio 27500.000 spikes_fija 1118.499 nivel_final 14 pasos_por_nivel 5968.143 spikes_evolucion 1034.007 nivel_binario 10
+pong8 pr s4020 cpu 105s sesion_largo 1.244 sesion_tasa 0.554 tasa_final 0.991 llega_criterio True pasos_criterio 17500.000 spikes_fija 1112.586 nivel_final 15 pasos_por_nivel 6600.333 spikes_evolucion 1009.686 nivel_binario 10
+pong8 pr s4021 cpu 98s sesion_largo 1.067 sesion_tasa 0.516 tasa_final 1.000 llega_criterio True pasos_criterio 15000.000 spikes_fija 1098.770 nivel_final 13 pasos_por_nivel 5482.769 spikes_evolucion 1009.010 nivel_binario 10
+pong8 pr s4022 cpu 106s sesion_largo 1.333 sesion_tasa 0.571 tasa_final 0.868 llega_criterio True pasos_criterio 17500.000 spikes_fija 1101.319 nivel_final 15 pasos_por_nivel 6404.333 spikes_evolucion 1049.031 nivel_binario 10
+pong8 pr s4023 cpu 97s sesion_largo 1.903 sesion_tasa 0.656 tasa_final 0.990 llega_criterio True pasos_criterio 22500.000 spikes_fija 966.369 nivel_final 16 pasos_por_nivel 4769.312 spikes_evolucion 786.697 nivel_binario 10
+pong8 pr s4024 cpu 94s sesion_largo 1.268 sesion_tasa 0.559 tasa_final 0.983 llega_criterio True pasos_criterio 15000.000 spikes_fija 912.931 nivel_final 16 pasos_por_nivel 5349.188 spikes_evolucion 782.548 nivel_binario 10
+pong8 pr s4025 cpu 101s sesion_largo 0.596 sesion_tasa 0.374 tasa_final 1.000 llega_criterio True pasos_criterio 22500.000 spikes_fija 914.616 nivel_final 18 pasos_por_nivel 4762.056 spikes_evolucion 911.533 nivel_binario 10
+pong8 pr s4026 cpu 106s sesion_largo 0.957 sesion_tasa 0.489 tasa_final 0.943 llega_criterio True pasos_criterio 15000.000 spikes_fija 1064.829 nivel_final 15 pasos_por_nivel 6147.867 spikes_evolucion 977.150 nivel_binario 10
+pong8 pr s4027 cpu 79s sesion_largo 1.043 sesion_tasa 0.510 tasa_final 1.000 llega_criterio True pasos_criterio 25000.000 spikes_fija 1085.691 nivel_final 17 pasos_por_nivel 5023.176 spikes_evolucion 1018.410 nivel_binario 10
+pong8 pr s4028 cpu 68s sesion_largo 0.808 sesion_tasa 0.447 tasa_final 1.000 llega_criterio True pasos_criterio 17500.000 spikes_fija 841.226 nivel_final 14 pasos_por_nivel 6694.571 spikes_evolucion 633.029 nivel_binario 10
+pong8 pr s4029 cpu 78s sesion_largo 1.044 sesion_tasa 0.511 tasa_final 0.991 llega_criterio True pasos_criterio 20000.000 spikes_fija 882.556 nivel_final 16 pasos_por_nivel 5569.000 spikes_evolucion 750.140 nivel_binario 10
+breakout default s4000 cpu 113s final 3.090 llega True pasos_hasta 97576.000 episodios 6326 spikes 852.337
+breakout default s4001 cpu 110s final 1.340 llega False pasos_hasta 200000.000 episodios 10522 spikes 1100.903
+breakout default s4002 cpu 122s final 3.180 llega True pasos_hasta 128340.000 episodios 6492 spikes 1001.259
+breakout default s4003 cpu 127s final 2.210 llega False pasos_hasta 200000.000 episodios 9490 spikes 871.035
+breakout default s4004 cpu 126s final 3.040 llega True pasos_hasta 105408.000 episodios 6617 spikes 1024.459
+breakout default s4005 cpu 114s final 2.730 llega False pasos_hasta 200000.000 episodios 6687 spikes 1116.311
+breakout default s4006 cpu 117s final 13.520 llega True pasos_hasta 49576.000 episodios 3857 spikes 965.050
+breakout default s4007 cpu 100s final 2.590 llega False pasos_hasta 200000.000 episodios 8488 spikes 968.895
+breakout default s4008 cpu 113s final 2.900 llega True pasos_hasta 107158.000 episodios 6454 spikes 795.670
+breakout default s4009 cpu 81s final 14.700 llega True pasos_hasta 37030.000 episodios 3147 spikes 850.990
+breakout default s4010 cpu 81s final 2.950 llega True pasos_hasta 82986.000 episodios 6162 spikes 882.619
+breakout default s4011 cpu 118s final 2.980 llega True pasos_hasta 100534.000 episodios 6219 spikes 1058.118
+breakout default s4012 cpu 109s final 2.740 llega False pasos_hasta 200000.000 episodios 6971 spikes 910.335
+breakout default s4013 cpu 102s final 2.390 llega False pasos_hasta 200000.000 episodios 7596 spikes 951.729
+breakout default s4014 cpu 94s final 2.550 llega False pasos_hasta 200000.000 episodios 6662 spikes 958.757
+breakout default s4015 cpu 76s final 10.110 llega True pasos_hasta 30790.000 episodios 3400 spikes 894.798
+breakout default s4016 cpu 112s final 2.670 llega True pasos_hasta 162340.000 episodios 7667 spikes 936.044
+breakout default s4017 cpu 108s final 3.070 llega True pasos_hasta 158230.000 episodios 6875 spikes 983.815
+breakout default s4018 cpu 123s final 2.690 llega False pasos_hasta 200000.000 episodios 7910 spikes 938.651
+breakout default s4019 cpu 111s final 2.370 llega False pasos_hasta 200000.000 episodios 10026 spikes 1196.291
+breakout cu s4000 cpu 99s final 10.870 llega True pasos_hasta 31922.000 episodios 3071 spikes 804.026
+breakout cu s4001 cpu 96s final 3.070 llega True pasos_hasta 102280.000 episodios 6377 spikes 1070.286
+breakout cu s4002 cpu 89s final 9.400 llega True pasos_hasta 22748.000 episodios 2705 spikes 834.848
+breakout cu s4003 cpu 112s final 3.630 llega True pasos_hasta 79614.000 episodios 6536 spikes 1005.076
+breakout cu s4004 cpu 83s final 9.330 llega True pasos_hasta 28248.000 episodios 2979 spikes 858.628
+breakout cu s4005 cpu 102s final 11.050 llega True pasos_hasta 21530.000 episodios 2649 spikes 869.096
+breakout cu s4006 cpu 88s final 7.800 llega True pasos_hasta 73908.000 episodios 5855 spikes 1141.729
+breakout cu s4007 cpu 114s final 10.360 llega True pasos_hasta 29064.000 episodios 3024 spikes 841.124
+breakout cu s4008 cpu 126s final 3.330 llega True pasos_hasta 46978.000 episodios 5902 spikes 837.323
+breakout cu s4009 cpu 84s final 10.710 llega True pasos_hasta 27356.000 episodios 3054 spikes 773.561
+breakout cu s4010 cpu 110s final 2.770 llega True pasos_hasta 178486.000 episodios 8062 spikes 861.741
+breakout cu s4011 cpu 106s final 2.620 llega False pasos_hasta 200000.000 episodios 8965 spikes 1001.044
+breakout cu s4012 cpu 109s final 9.810 llega True pasos_hasta 29300.000 episodios 3006 spikes 879.694
+breakout cu s4013 cpu 130s final 3.190 llega True pasos_hasta 133154.000 episodios 6375 spikes 1015.766
+breakout cu s4014 cpu 122s final 2.860 llega False pasos_hasta 200000.000 episodios 6664 spikes 952.757
+breakout cu s4015 cpu 126s final 2.980 llega True pasos_hasta 102272.000 episodios 6340 spikes 1025.407
+breakout cu s4016 cpu 103s final 11.070 llega True pasos_hasta 35150.000 episodios 3220 spikes 727.000
+breakout cu s4017 cpu 103s final 12.130 llega True pasos_hasta 29190.000 episodios 3104 spikes 787.318
+breakout cu s4018 cpu 129s final 3.000 llega True pasos_hasta 81434.000 episodios 6481 spikes 1045.877
+breakout cu s4019 cpu 130s final 2.980 llega True pasos_hasta 185502.000 episodios 6575 spikes 1068.847
+breakout pr s4000 cpu 136s final 3.190 llega True pasos_hasta 59864.000 episodios 6022 spikes 924.141
+breakout pr s4001 cpu 132s final 3.440 llega True pasos_hasta 99808.000 episodios 6080 spikes 1134.526
+breakout pr s4002 cpu 116s final 2.490 llega False pasos_hasta 200000.000 episodios 8598 spikes 1060.830
+breakout pr s4003 cpu 128s final 3.900 llega True pasos_hasta 74188.000 episodios 5790 spikes 1006.741
+breakout pr s4004 cpu 122s final 2.570 llega False pasos_hasta 200000.000 episodios 7597 spikes 1216.579
+breakout pr s4005 cpu 120s final 1.270 llega False pasos_hasta 200000.000 episodios 11126 spikes 1291.330
+breakout pr s4006 cpu 135s final 10.450 llega True pasos_hasta 62390.000 episodios 5124 spikes 1078.505
+breakout pr s4007 cpu 126s final 1.330 llega False pasos_hasta 200000.000 episodios 10444 spikes 1173.899
+breakout pr s4008 cpu 127s final 2.640 llega False pasos_hasta 200000.000 episodios 7690 spikes 1104.898
+breakout pr s4009 cpu 112s final 8.770 llega True pasos_hasta 21038.000 episodios 3047 spikes 894.002
+breakout pr s4010 cpu 140s final 2.460 llega False pasos_hasta 200000.000 episodios 7046 spikes 1046.196
+breakout pr s4011 cpu 120s final 2.500 llega False pasos_hasta 200000.000 episodios 8683 spikes 1150.938
+breakout pr s4012 cpu 90s final 4.160 llega True pasos_hasta 59812.000 episodios 5855 spikes 1045.354
+breakout pr s4013 cpu 92s final 2.780 llega False pasos_hasta 200000.000 episodios 8283 spikes 1120.278
+breakout pr s4014 cpu 129s final 2.540 llega False pasos_hasta 200000.000 episodios 7607 spikes 1049.049
+breakout pr s4015 cpu 125s final 2.730 llega False pasos_hasta 200000.000 episodios 8396 spikes 956.374
+breakout pr s4016 cpu 90s final 11.980 llega True pasos_hasta 63502.000 episodios 4664 spikes 1244.081
+breakout pr s4017 cpu 76s final 3.280 llega True pasos_hasta 60094.000 episodios 6109 spikes 982.024
+breakout pr s4018 cpu 97s final 2.480 llega False pasos_hasta 200000.000 episodios 9131 spikes 1049.354
+breakout pr s4019 cpu 88s final 2.710 llega False pasos_hasta 200000.000 episodios 6785 spikes 1276.286
+carro default s4000 cpu 19s final 422.110 llega True pasos_hasta 17153.000 episodios 174 spikes 974.880
+carro default s4001 cpu 27s final 439.490 llega True pasos_hasta 19446.000 episodios 167 spikes 777.775
+carro default s4002 cpu 15s final 406.550 llega True pasos_hasta 21688.000 episodios 170 spikes 607.991
+carro default s4003 cpu 20s final 433.640 llega True pasos_hasta 17916.000 episodios 167 spikes 816.729
+carro default s4004 cpu 21s final 438.760 llega True pasos_hasta 19280.000 episodios 165 spikes 852.412
+carro default s4005 cpu 24s final 415.070 llega True pasos_hasta 13479.000 episodios 184 spikes 1008.256
+carro default s4006 cpu 26s final 453.900 llega True pasos_hasta 24604.000 episodios 152 spikes 825.651
+carro default s4007 cpu 24s final 370.930 llega True pasos_hasta 12936.000 episodios 199 spikes 924.062
+carro default s4008 cpu 14s final 447.610 llega True pasos_hasta 24815.000 episodios 155 spikes 631.208
+carro default s4009 cpu 28s final 383.900 llega True pasos_hasta 14668.000 episodios 187 spikes 809.516
+carro cu s4000 cpu 34s final 371.120 llega True pasos_hasta 11726.000 episodios 204 spikes 1146.167
+carro cu s4001 cpu 17s final 439.970 llega True pasos_hasta 11248.000 episodios 207 spikes 771.687
+carro cu s4002 cpu 21s final 273.390 llega True pasos_hasta 11347.000 episodios 268 spikes 700.412
+carro cu s4003 cpu 24s final 360.350 llega True pasos_hasta 11143.000 episodios 210 spikes 931.402
+carro cu s4004 cpu 31s final 398.700 llega True pasos_hasta 11499.000 episodios 208 spikes 875.082
+carro cu s4005 cpu 40s final 282.100 llega True pasos_hasta 11052.000 episodios 247 spikes 1090.420
+carro cu s4006 cpu 32s final 414.420 llega True pasos_hasta 11438.000 episodios 225 spikes 867.693
+carro cu s4007 cpu 31s final 393.340 llega True pasos_hasta 11328.000 episodios 230 spikes 968.919
+carro cu s4008 cpu 27s final 333.160 llega True pasos_hasta 11296.000 episodios 231 spikes 940.302
+carro cu s4009 cpu 20s final 388.700 llega True pasos_hasta 11417.000 episodios 213 spikes 792.668
+carro pr s4000 cpu 35s final 430.400 llega True pasos_hasta 17081.000 episodios 173 spikes 1017.389
+carro pr s4001 cpu 24s final 449.010 llega True pasos_hasta 24299.000 episodios 153 spikes 671.868
+carro pr s4002 cpu 24s final 446.920 llega True pasos_hasta 28180.000 episodios 147 spikes 685.599
+carro pr s4003 cpu 40s final 385.080 llega True pasos_hasta 18177.000 episodios 181 spikes 1278.564
+carro pr s4004 cpu 42s final 435.110 llega True pasos_hasta 14265.000 episodios 178 spikes 1568.273
+carro pr s4005 cpu 40s final 407.480 llega True pasos_hasta 15259.000 episodios 180 spikes 1278.053
+carro pr s4006 cpu 46s final 375.730 llega True pasos_hasta 11739.000 episodios 203 spikes 1444.580
+carro pr s4007 cpu 46s final 366.460 llega True pasos_hasta 14300.000 episodios 197 spikes 1211.298
+carro pr s4008 cpu 32s final 446.270 llega True pasos_hasta 19202.000 episodios 169 spikes 980.166
+carro pr s4009 cpu 39s final 410.880 llega True pasos_hasta 17602.000 episodios 179 spikes 1041.288
+ncur_vm_s3600 vida 30000 pred 0.95 aprender/paso 4.17e-04 cpu 30 s
+ncur_cu_s3600 vida 30000 pred 0.96 aprender/paso 4.18e-04 cpu 24 s
+ncur_pr_s3600 vida 30000 pred 0.92 aprender/paso 4.44e-04 cpu 31 s
+ncur_vm_s3601 vida 30000 pred 0.97 aprender/paso 3.98e-04 cpu 31 s
+ncur_cu_s3601 vida 30000 pred 0.96 aprender/paso 4.35e-04 cpu 26 s
+ncur_pr_s3601 vida 30000 pred 0.97 aprender/paso 5.02e-04 cpu 30 s
+ncur_vm_s3602 vida 30000 pred 0.95 aprender/paso 3.80e-04 cpu 31 s
+ncur_cu_s3602 vida 30000 pred 0.95 aprender/paso 3.77e-04 cpu 31 s
+ncur_pr_s3602 vida 30000 pred 0.95 aprender/paso 3.93e-04 cpu 33 s
+ncur_vm_s3603 vida 30000 pred 0.97 aprender/paso 3.52e-04 cpu 27 s
+ncur_cu_s3603 vida 12108 pred 0.93 aprender/paso 4.28e-04 cpu 13 s
+ncur_pr_s3603 vida 18937 pred 0.91 aprender/paso 4.60e-04 cpu 21 s
+ncur_vm_s3604 vida 30000 pred 0.96 aprender/paso 3.19e-04 cpu 30 s
+ncur_cu_s3604 vida 30000 pred 0.96 aprender/paso 3.82e-04 cpu 32 s
+ncur_pr_s3604 vida 30000 pred 0.96 aprender/paso 3.92e-04 cpu 31 s
+ncur_vm_s3605 vida 30000 pred 0.95 aprender/paso 4.38e-04 cpu 32 s
+ncur_cu_s3605 vida 28125 pred 0.94 aprender/paso 4.67e-04 cpu 29 s
+ncur_pr_s3605 vida 15920 pred 0.94 aprender/paso 5.23e-04 cpu 17 s
+ncur_vm_s3606 vida 30000 pred 0.96 aprender/paso 3.65e-04 cpu 28 s
+ncur_cu_s3606 vida 30000 pred 0.97 aprender/paso 3.70e-04 cpu 18 s
+ncur_pr_s3606 vida 30000 pred 0.95 aprender/paso 3.88e-04 cpu 22 s
+ncur_vm_s3607 vida 30000 pred 0.94 aprender/paso 3.75e-04 cpu 28 s
+ncur_cu_s3607 vida 30000 pred 0.95 aprender/paso 3.80e-04 cpu 34 s
+ncur_pr_s3607 vida 18194 pred 0.94 aprender/paso 4.28e-04 cpu 22 s
+ncur_vm_s3608 vida 30000 pred 0.95 aprender/paso 4.37e-04 cpu 33 s
+ncur_cu_s3608 vida 30000 pred 0.95 aprender/paso 4.09e-04 cpu 30 s
+ncur_pr_s3608 vida 30000 pred 0.93 aprender/paso 4.25e-04 cpu 32 s
+ncur_vm_s3609 vida 30000 pred 0.97 aprender/paso 3.83e-04 cpu 30 s
+ncur_cu_s3609 vida 30000 pred 0.98 aprender/paso 4.10e-04 cpu 33 s
+ncur_pr_s3609 vida 30000 pred 0.97 aprender/paso 4.10e-04 cpu 29 s
+ncur_vm_s3610 vida 22243 pred 0.95 aprender/paso 3.73e-04 cpu 23 s
+ncur_cu_s3610 vida 30000 pred 0.95 aprender/paso 3.65e-04 cpu 28 s
+ncur_pr_s3610 vida 30000 pred 0.96 aprender/paso 4.06e-04 cpu 33 s
+ncur_vm_s3611 vida 30000 pred 0.96 aprender/paso 3.93e-04 cpu 32 s
+ncur_cu_s3611 vida 25278 pred 0.97 aprender/paso 4.49e-04 cpu 31 s
+ncur_pr_s3611 vida 30000 pred 0.95 aprender/paso 4.84e-04 cpu 34 s
+ncur_vm_s3612 vida 30000 pred 0.94 aprender/paso 3.94e-04 cpu 32 s
+ncur_cu_s3612 vida 30000 pred 0.95 aprender/paso 4.09e-04 cpu 29 s
+ncur_pr_s3612 vida 30000 pred 0.95 aprender/paso 4.44e-04 cpu 26 s
+ncur_vm_s3613 vida 30000 pred 0.95 aprender/paso 4.25e-04 cpu 24 s
+ncur_cu_s3613 vida 30000 pred 0.95 aprender/paso 3.81e-04 cpu 22 s
+ncur_pr_s3613 vida 30000 pred 0.94 aprender/paso 4.04e-04 cpu 25 s
+ncur_vm_s3614 vida 30000 pred 0.95 aprender/paso 4.86e-04 cpu 21 s
+ncur_cu_s3614 vida 9496 pred 0.90 aprender/paso 4.96e-04 cpu 9 s
+ncur_pr_s3614 vida 30000 pred 0.96 aprender/paso 3.96e-04 cpu 24 s
+ncur_vm_s3615 vida 17388 pred 0.96 aprender/paso 4.05e-04 cpu 16 s
+ncur_cu_s3615 vida 4483 pred 0.85 aprender/paso 6.51e-04 cpu 4 s
+ncur_pr_s3615 vida 30000 pred 0.96 aprender/paso 3.82e-04 cpu 29 s
+ncur_vm_s3616 vida 30000 pred 0.95 aprender/paso 4.03e-04 cpu 31 s
+ncur_cu_s3616 vida 30000 pred 0.95 aprender/paso 4.45e-04 cpu 33 s
+ncur_pr_s3616 vida 30000 pred 0.95 aprender/paso 4.09e-04 cpu 34 s
+ncur_vm_s3617 vida 25295 pred 0.94 aprender/paso 4.50e-04 cpu 29 s
+ncur_cu_s3617 vida 30000 pred 0.96 aprender/paso 4.00e-04 cpu 34 s
+ncur_pr_s3617 vida 30000 pred 0.96 aprender/paso 4.70e-04 cpu 34 s
+ncur_vm_s3618 vida 30000 pred 0.95 aprender/paso 3.81e-04 cpu 34 s
+ncur_cu_s3618 vida 30000 pred 0.96 aprender/paso 4.07e-04 cpu 34 s
+ncur_pr_s3618 vida 26176 pred 0.94 aprender/paso 4.99e-04 cpu 31 s
+ncur_vm_s3619 vida 30000 pred 0.96 aprender/paso 3.56e-04 cpu 33 s
+ncur_cu_s3619 vida 30000 pred 0.95 aprender/paso 3.33e-04 cpu 33 s
+ncur_pr_s3619 vida 30000 pred 0.96 aprender/paso 3.84e-04 cpu 29 s
+ncur_vm_s3620 vida 30000 pred 0.94 aprender/paso 4.11e-04 cpu 28 s
+ncur_cu_s3620 vida 30000 pred 0.97 aprender/paso 3.86e-04 cpu 28 s
+ncur_pr_s3620 vida 30000 pred 0.96 aprender/paso 4.59e-04 cpu 30 s
+ncur_vm_s3621 vida 30000 pred 0.96 aprender/paso 4.42e-04 cpu 33 s
+ncur_cu_s3621 vida 30000 pred 0.96 aprender/paso 4.30e-04 cpu 32 s
+ncur_pr_s3621 vida 30000 pred 0.96 aprender/paso 4.44e-04 cpu 29 s
+ncur_vm_s3622 vida 30000 pred 0.97 aprender/paso 4.08e-04 cpu 20 s
+ncur_cu_s3622 vida 30000 pred 0.97 aprender/paso 4.24e-04 cpu 20 s
+ncur_pr_s3622 vida 30000 pred 0.96 aprender/paso 4.29e-04 cpu 19 s
+ncur_vm_s3623 vida 30000 pred 0.96 aprender/paso 3.51e-04 cpu 18 s
+ncur_cu_s3623 vida 28033 pred 0.96 aprender/paso 3.82e-04 cpu 17 s
+ncur_pr_s3623 vida 30000 pred 0.93 aprender/paso 4.47e-04 cpu 32 s
+ncur_vm_s3624 vida 30000 pred 0.95 aprender/paso 3.74e-04 cpu 32 s
+ncur_cu_s3624 vida 30000 pred 0.96 aprender/paso 3.96e-04 cpu 33 s
+ncur_pr_s3624 vida 30000 pred 0.95 aprender/paso 3.89e-04 cpu 34 s
+ncur_vm_s3625 vida 12547 pred 0.93 aprender/paso 4.58e-04 cpu 14 s
+ncur_cu_s3625 vida 30000 pred 0.93 aprender/paso 4.47e-04 cpu 34 s
+ncur_pr_s3625 vida 30000 pred 0.96 aprender/paso 4.68e-04 cpu 30 s
+ncur_vm_s3626 vida 30000 pred 0.96 aprender/paso 3.68e-04 cpu 32 s
+ncur_cu_s3626 vida 30000 pred 0.97 aprender/paso 4.11e-04 cpu 31 s
+ncur_pr_s3626 vida 30000 pred 0.95 aprender/paso 4.24e-04 cpu 31 s
+ncur_vm_s3627 vida 30000 pred 0.95 aprender/paso 3.98e-04 cpu 31 s
+ncur_cu_s3627 vida 30000 pred 0.96 aprender/paso 3.66e-04 cpu 32 s
+ncur_pr_s3627 vida 30000 pred 0.95 aprender/paso 4.02e-04 cpu 28 s
+ncur_vm_s3628 vida 30000 pred 0.96 aprender/paso 3.59e-04 cpu 32 s
+ncur_cu_s3628 vida 30000 pred 0.95 aprender/paso 3.81e-04 cpu 33 s
+ncur_pr_s3628 vida 17523 pred 0.92 aprender/paso 4.59e-04 cpu 21 s
+ncur_vm_s3629 vida 30000 pred 0.97 aprender/paso 3.75e-04 cpu 33 s
+ncur_cu_s3629 vida 30000 pred 0.97 aprender/paso 3.54e-04 cpu 32 s
+ncur_pr_s3629 vida 30000 pred 0.96 aprender/paso 3.65e-04 cpu 28 s
+ncur_vm_s3630 vida 30000 pred 0.93 aprender/paso 4.13e-04 cpu 22 s
+ncur_cu_s3630 vida 30000 pred 0.94 aprender/paso 4.46e-04 cpu 22 s
+ncur_pr_s3630 vida 30000 pred 0.95 aprender/paso 4.47e-04 cpu 23 s
+ncur_vm_s3631 vida 30000 pred 0.97 aprender/paso 4.04e-04 cpu 24 s
+ncur_cu_s3631 vida 30000 pred 0.98 aprender/paso 3.75e-04 cpu 25 s
+ncur_pr_s3631 vida 30000 pred 0.96 aprender/paso 4.83e-04 cpu 31 s
+ncur_vm_s3632 vida 30000 pred 0.96 aprender/paso 4.42e-04 cpu 28 s
+ncur_cu_s3632 vida 30000 pred 0.96 aprender/paso 4.02e-04 cpu 23 s
+ncur_pr_s3632 vida 30000 pred 0.94 aprender/paso 4.69e-04 cpu 20 s
+ncur_vm_s3633 vida 30000 pred 0.95 aprender/paso 4.25e-04 cpu 20 s
+ncur_cu_s3633 vida 30000 pred 0.95 aprender/paso 3.73e-04 cpu 20 s
+ncur_pr_s3633 vida 30000 pred 0.96 aprender/paso 4.25e-04 cpu 23 s
+ncur_vm_s3634 vida 30000 pred 0.94 aprender/paso 4.20e-04 cpu 24 s
+ncur_cu_s3634 vida 30000 pred 0.94 aprender/paso 3.84e-04 cpu 24 s
+ncur_pr_s3634 vida 30000 pred 0.95 aprender/paso 4.18e-04 cpu 23 s
+ncur_vm_s3635 vida 13891 pred 0.94 aprender/paso 4.73e-04 cpu 11 s
+ncur_cu_s3635 vida 13594 pred 0.90 aprender/paso 4.53e-04 cpu 11 s
+ncur_pr_s3635 vida 30000 pred 0.94 aprender/paso 4.23e-04 cpu 27 s
+ncur_vm_s3636 vida 30000 pred 0.95 aprender/paso 3.96e-04 cpu 26 s
+ncur_cu_s3636 vida 30000 pred 0.97 aprender/paso 3.56e-04 cpu 26 s
+ncur_pr_s3636 vida 30000 pred 0.95 aprender/paso 3.91e-04 cpu 26 s
+ncur_vm_s3637 vida 30000 pred 0.92 aprender/paso 3.51e-04 cpu 21 s
+ncur_cu_s3637 vida 30000 pred 0.97 aprender/paso 3.83e-04 cpu 23 s
+ncur_pr_s3637 vida 17046 pred 0.92 aprender/paso 4.27e-04 cpu 19 s
+ncur_vm_s3638 vida 30000 pred 0.97 aprender/paso 3.65e-04 cpu 32 s
+ncur_cu_s3638 vida 30000 pred 0.97 aprender/paso 3.83e-04 cpu 33 s
+ncur_pr_s3638 vida 30000 pred 0.97 aprender/paso 4.38e-04 cpu 33 s
+ncur_vm_s3639 vida 30000 pred 0.97 aprender/paso 4.14e-04 cpu 33 s
+ncur_cu_s3639 vida 30000 pred 0.97 aprender/paso 3.96e-04 cpu 33 s
+ncur_pr_s3639 vida 30000 pred 0.97 aprender/paso 4.06e-04 cpu 33 s
+ncur_vm_s3640 vida 30000 pred 0.92 aprender/paso 3.29e-04 cpu 32 s
+ncur_cu_s3640 vida 30000 pred 0.94 aprender/paso 2.96e-04 cpu 32 s
+ncur_pr_s3640 vida 30000 pred 0.96 aprender/paso 3.57e-04 cpu 31 s
+ncur_vm_s3641 vida 30000 pred 0.96 aprender/paso 3.30e-04 cpu 33 s
+ncur_cu_s3641 vida 30000 pred 0.96 aprender/paso 3.74e-04 cpu 34 s
+ncur_pr_s3641 vida 30000 pred 0.95 aprender/paso 4.51e-04 cpu 34 s
+ncur_vm_s3642 vida 30000 pred 0.96 aprender/paso 3.98e-04 cpu 33 s
+ncur_cu_s3642 vida 26613 pred 0.95 aprender/paso 4.79e-04 cpu 31 s
+ncur_pr_s3642 vida 30000 pred 0.95 aprender/paso 4.51e-04 cpu 32 s
+ncur_vm_s3643 vida 25567 pred 0.94 aprender/paso 4.27e-04 cpu 16 s
+ncur_cu_s3643 vida 30000 pred 0.96 aprender/paso 3.75e-04 cpu 21 s
+ncur_pr_s3643 vida 30000 pred 0.97 aprender/paso 4.37e-04 cpu 19 s
+ncur_vm_s3644 vida 30000 pred 0.97 aprender/paso 3.51e-04 cpu 24 s
+ncur_cu_s3644 vida 30000 pred 0.96 aprender/paso 3.73e-04 cpu 25 s
+ncur_pr_s3644 vida 30000 pred 0.95 aprender/paso 3.66e-04 cpu 20 s
+ncur_vm_s3645 vida 30000 pred 0.95 aprender/paso 3.60e-04 cpu 27 s
+ncur_cu_s3645 vida 25151 pred 0.95 aprender/paso 4.39e-04 cpu 16 s
+ncur_pr_s3645 vida 30000 pred 0.95 aprender/paso 4.37e-04 cpu 19 s
+ncur_vm_s3646 vida 30000 pred 0.93 aprender/paso 4.06e-04 cpu 18 s
+ncur_cu_s3646 vida 30000 pred 0.95 aprender/paso 3.82e-04 cpu 18 s
+ncur_pr_s3646 vida 10535 pred 0.91 aprender/paso 4.93e-04 cpu 7 s
+ncur_vm_s3647 vida 30000 pred 0.96 aprender/paso 3.99e-04 cpu 19 s
+ncur_cu_s3647 vida 30000 pred 0.96 aprender/paso 3.77e-04 cpu 27 s
+ncur_pr_s3647 vida 30000 pred 0.96 aprender/paso 4.55e-04 cpu 34 s
+ncur_vm_s3648 vida 30000 pred 0.96 aprender/paso 3.59e-04 cpu 30 s
+ncur_cu_s3648 vida 30000 pred 0.96 aprender/paso 3.67e-04 cpu 29 s
+ncur_pr_s3648 vida 30000 pred 0.94 aprender/paso 4.17e-04 cpu 32 s
+ncur_vm_s3649 vida 30000 pred 0.96 aprender/paso 3.67e-04 cpu 31 s
+ncur_cu_s3649 vida 30000 pred 0.97 aprender/paso 3.42e-04 cpu 26 s
+ncur_pr_s3649 vida 30000 pred 0.95 aprender/paso 3.83e-04 cpu 31 s
+ncur_vm_s3650 vida 30000 pred 0.96 aprender/paso 4.38e-04 cpu 32 s
+ncur_cu_s3650 vida 30000 pred 0.96 aprender/paso 4.16e-04 cpu 31 s
+ncur_pr_s3650 vida 30000 pred 0.97 aprender/paso 4.81e-04 cpu 27 s
+ncur_vm_s3651 vida 30000 pred 0.97 aprender/paso 3.64e-04 cpu 23 s
+ncur_cu_s3651 vida 30000 pred 0.96 aprender/paso 4.08e-04 cpu 28 s
+ncur_pr_s3651 vida 30000 pred 0.96 aprender/paso 4.09e-04 cpu 28 s
+ncur_vm_s3652 vida 30000 pred 0.97 aprender/paso 3.88e-04 cpu 27 s
+ncur_cu_s3652 vida 30000 pred 0.96 aprender/paso 3.92e-04 cpu 21 s
+ncur_pr_s3652 vida 30000 pred 0.94 aprender/paso 4.91e-04 cpu 29 s
+ncur_vm_s3653 vida 30000 pred 0.94 aprender/paso 4.04e-04 cpu 30 s
+ncur_cu_s3653 vida 30000 pred 0.96 aprender/paso 4.01e-04 cpu 32 s
+ncur_pr_s3653 vida 30000 pred 0.93 aprender/paso 4.58e-04 cpu 33 s
+ncur_vm_s3654 vida 27522 pred 0.92 aprender/paso 3.98e-04 cpu 27 s
+ncur_cu_s3654 vida 30000 pred 0.96 aprender/paso 4.25e-04 cpu 31 s
+ncur_pr_s3654 vida 30000 pred 0.95 aprender/paso 4.55e-04 cpu 31 s
+ncur_vm_s3655 vida 30000 pred 0.95 aprender/paso 3.72e-04 cpu 31 s
+ncur_cu_s3655 vida 30000 pred 0.95 aprender/paso 3.93e-04 cpu 31 s
+ncur_pr_s3655 vida 30000 pred 0.95 aprender/paso 4.09e-04 cpu 32 s
+ncur_vm_s3656 vida 30000 pred 0.96 aprender/paso 3.55e-04 cpu 30 s
+ncur_cu_s3656 vida 30000 pred 0.97 aprender/paso 3.68e-04 cpu 31 s
+ncur_pr_s3656 vida 30000 pred 0.96 aprender/paso 3.84e-04 cpu 31 s
+ncur_vm_s3657 vida 30000 pred 0.95 aprender/paso 3.64e-04 cpu 31 s
+ncur_cu_s3657 vida 30000 pred 0.95 aprender/paso 3.68e-04 cpu 31 s
+ncur_pr_s3657 vida 30000 pred 0.94 aprender/paso 4.02e-04 cpu 32 s
+ncur_vm_s3658 vida 30000 pred 0.94 aprender/paso 3.64e-04 cpu 30 s
+ncur_cu_s3658 vida 17335 pred 0.91 aprender/paso 3.96e-04 cpu 19 s
+ncur_pr_s3658 vida 19688 pred 0.89 aprender/paso 4.33e-04 cpu 22 s
+ncur_vm_s3659 vida 30000 pred 0.94 aprender/paso 4.41e-04 cpu 31 s
+ncur_cu_s3659 vida 30000 pred 0.96 aprender/paso 3.68e-04 cpu 31 s
+ncur_pr_s3659 vida 30000 pred 0.94 aprender/paso 5.06e-04 cpu 33 s
+ncur_vm_s3660 vida 30000 pred 0.94 aprender/paso 3.56e-04 cpu 30 s
+ncur_cu_s3660 vida 30000 pred 0.97 aprender/paso 3.62e-04 cpu 31 s
+ncur_pr_s3660 vida 30000 pred 0.94 aprender/paso 4.07e-04 cpu 27 s
+ncur_vm_s3661 vida 30000 pred 0.95 aprender/paso 4.13e-04 cpu 23 s
+ncur_cu_s3661 vida 30000 pred 0.96 aprender/paso 3.80e-04 cpu 21 s
+ncur_pr_s3661 vida 30000 pred 0.95 aprender/paso 4.28e-04 cpu 20 s
+ncur_vm_s3662 vida 30000 pred 0.95 aprender/paso 4.12e-04 cpu 22 s
+ncur_cu_s3662 vida 30000 pred 0.95 aprender/paso 3.89e-04 cpu 26 s
+ncur_pr_s3662 vida 30000 pred 0.94 aprender/paso 4.53e-04 cpu 32 s
+ncur_vm_s3663 vida 30000 pred 0.96 aprender/paso 3.43e-04 cpu 30 s
+ncur_cu_s3663 vida 30000 pred 0.94 aprender/paso 4.14e-04 cpu 31 s
+ncur_pr_s3663 vida 30000 pred 0.96 aprender/paso 3.88e-04 cpu 31 s
+ncur_vm_s3664 vida 30000 pred 0.96 aprender/paso 3.91e-04 cpu 31 s
+ncur_cu_s3664 vida 30000 pred 0.95 aprender/paso 3.87e-04 cpu 31 s
+ncur_pr_s3664 vida 30000 pred 0.95 aprender/paso 4.34e-04 cpu 31 s
+ncur_vm_s3665 vida 30000 pred 0.93 aprender/paso 3.73e-04 cpu 30 s
+ncur_cu_s3665 vida 30000 pred 0.96 aprender/paso 3.85e-04 cpu 29 s
+ncur_pr_s3665 vida 30000 pred 0.94 aprender/paso 4.66e-04 cpu 28 s
+ncur_vm_s3666 vida 30000 pred 0.96 aprender/paso 4.13e-04 cpu 20 s
+ncur_cu_s3666 vida 30000 pred 0.94 aprender/paso 3.82e-04 cpu 31 s
+ncur_pr_s3666 vida 26933 pred 0.96 aprender/paso 4.43e-04 cpu 29 s
+ncur_vm_s3667 vida 27368 pred 0.96 aprender/paso 4.49e-04 cpu 29 s
+ncur_cu_s3667 vida 30000 pred 0.97 aprender/paso 3.95e-04 cpu 31 s
+ncur_pr_s3667 vida 30000 pred 0.93 aprender/paso 4.50e-04 cpu 33 s
+ncur_vm_s3668 vida 30000 pred 0.95 aprender/paso 4.02e-04 cpu 31 s
+ncur_cu_s3668 vida 30000 pred 0.96 aprender/paso 3.75e-04 cpu 30 s
+ncur_pr_s3668 vida 30000 pred 0.96 aprender/paso 4.03e-04 cpu 31 s
+ncur_vm_s3669 vida 30000 pred 0.97 aprender/paso 3.25e-04 cpu 30 s
+ncur_cu_s3669 vida 30000 pred 0.93 aprender/paso 3.98e-04 cpu 32 s
+ncur_pr_s3669 vida 30000 pred 0.95 aprender/paso 4.00e-04 cpu 28 s
+ncur_vm_s3670 vida 30000 pred 0.95 aprender/paso 3.53e-04 cpu 30 s
+ncur_cu_s3670 vida 30000 pred 0.96 aprender/paso 4.19e-04 cpu 30 s
+ncur_pr_s3670 vida 30000 pred 0.95 aprender/paso 3.74e-04 cpu 31 s
+ncur_vm_s3671 vida 30000 pred 0.96 aprender/paso 3.67e-04 cpu 30 s
+ncur_cu_s3671 vida 30000 pred 0.96 aprender/paso 3.92e-04 cpu 27 s
+ncur_pr_s3671 vida 30000 pred 0.96 aprender/paso 4.09e-04 cpu 28 s
+ncur_vm_s3672 vida 30000 pred 0.96 aprender/paso 3.41e-04 cpu 30 s
+ncur_cu_s3672 vida 30000 pred 0.95 aprender/paso 3.56e-04 cpu 30 s
+ncur_pr_s3672 vida 30000 pred 0.95 aprender/paso 4.01e-04 cpu 30 s
+ncur_vm_s3673 vida 30000 pred 0.96 aprender/paso 3.61e-04 cpu 33 s
+ncur_cu_s3673 vida 30000 pred 0.95 aprender/paso 3.70e-04 cpu 29 s
+ncur_pr_s3673 vida 30000 pred 0.93 aprender/paso 4.25e-04 cpu 34 s
+ncur_vm_s3674 vida 30000 pred 0.93 aprender/paso 4.08e-04 cpu 30 s
+ncur_cu_s3674 vida 30000 pred 0.93 aprender/paso 3.90e-04 cpu 19 s
+ncur_pr_s3674 vida 30000 pred 0.95 aprender/paso 3.79e-04 cpu 18 s
+ncur_vm_s3675 vida 30000 pred 0.95 aprender/paso 3.77e-04 cpu 17 s
+ncur_cu_s3675 vida 30000 pred 0.95 aprender/paso 4.49e-04 cpu 27 s
+ncur_pr_s3675 vida 30000 pred 0.95 aprender/paso 4.26e-04 cpu 28 s
+ncur_vm_s3676 vida 30000 pred 0.96 aprender/paso 3.34e-04 cpu 23 s
+ncur_cu_s3676 vida 27278 pred 0.96 aprender/paso 4.28e-04 cpu 21 s
+ncur_pr_s3676 vida 30000 pred 0.96 aprender/paso 3.75e-04 cpu 30 s
+ncur_vm_s3677 vida 30000 pred 0.95 aprender/paso 3.73e-04 cpu 31 s
+ncur_cu_s3677 vida 30000 pred 0.95 aprender/paso 3.79e-04 cpu 31 s
+ncur_pr_s3677 vida 30000 pred 0.96 aprender/paso 4.83e-04 cpu 33 s
+ncur_vm_s3678 vida 30000 pred 0.97 aprender/paso 3.62e-04 cpu 31 s
+ncur_cu_s3678 vida 30000 pred 0.97 aprender/paso 3.71e-04 cpu 32 s
+ncur_pr_s3678 vida 24334 pred 0.92 aprender/paso 4.58e-04 cpu 26 s
+ncur_vm_s3679 vida 30000 pred 0.97 aprender/paso 3.82e-04 cpu 30 s
+ncur_cu_s3679 vida 30000 pred 0.96 aprender/paso 4.29e-04 cpu 28 s
+ncur_pr_s3679 vida 30000 pred 0.92 aprender/paso 4.92e-04 cpu 28 s
+ncur_vm_s3680 vida 30000 pred 0.96 aprender/paso 3.69e-04 cpu 26 s
+ncur_cu_s3680 vida 23661 pred 0.96 aprender/paso 3.61e-04 cpu 24 s
+ncur_pr_s3680 vida 30000 pred 0.95 aprender/paso 4.09e-04 cpu 29 s
+ncur_vm_s3681 vida 30000 pred 0.95 aprender/paso 3.84e-04 cpu 28 s
+ncur_cu_s3681 vida 30000 pred 0.97 aprender/paso 3.71e-04 cpu 31 s
+ncur_pr_s3681 vida 30000 pred 0.96 aprender/paso 4.64e-04 cpu 32 s
+ncur_vm_s3682 vida 30000 pred 0.94 aprender/paso 4.44e-04 cpu 29 s
+ncur_cu_s3682 vida 30000 pred 0.94 aprender/paso 4.49e-04 cpu 32 s
+ncur_pr_s3682 vida 30000 pred 0.95 aprender/paso 4.05e-04 cpu 32 s
+ncur_vm_s3683 vida 30000 pred 0.94 aprender/paso 3.67e-04 cpu 29 s
+ncur_cu_s3683 vida 9659 pred 0.92 aprender/paso 5.28e-04 cpu 11 s
+ncur_pr_s3683 vida 30000 pred 0.92 aprender/paso 4.47e-04 cpu 32 s
+ncur_vm_s3684 vida 28303 pred 0.95 aprender/paso 3.68e-04 cpu 29 s
+ncur_cu_s3684 vida 30000 pred 0.97 aprender/paso 3.68e-04 cpu 31 s
+ncur_pr_s3684 vida 22283 pred 0.93 aprender/paso 4.66e-04 cpu 24 s
+ncur_vm_s3685 vida 30000 pred 0.95 aprender/paso 3.48e-04 cpu 30 s
+ncur_cu_s3685 vida 30000 pred 0.95 aprender/paso 3.54e-04 cpu 31 s
+ncur_pr_s3685 vida 30000 pred 0.95 aprender/paso 3.92e-04 cpu 32 s
+ncur_vm_s3686 vida 30000 pred 0.97 aprender/paso 3.37e-04 cpu 30 s
+ncur_cu_s3686 vida 30000 pred 0.95 aprender/paso 3.76e-04 cpu 31 s
+ncur_pr_s3686 vida 30000 pred 0.95 aprender/paso 4.63e-04 cpu 32 s
+ncur_vm_s3687 vida 30000 pred 0.94 aprender/paso 3.36e-04 cpu 30 s
+ncur_cu_s3687 vida 30000 pred 0.95 aprender/paso 3.56e-04 cpu 31 s
+ncur_pr_s3687 vida 30000 pred 0.94 aprender/paso 4.64e-04 cpu 32 s
+ncur_vm_s3688 vida 30000 pred 0.96 aprender/paso 3.17e-04 cpu 30 s
+ncur_cu_s3688 vida 30000 pred 0.96 aprender/paso 3.97e-04 cpu 32 s
+ncur_pr_s3688 vida 30000 pred 0.96 aprender/paso 4.18e-04 cpu 32 s
+ncur_vm_s3689 vida 9841 pred 0.90 aprender/paso 4.46e-04 cpu 11 s
+ncur_cu_s3689 vida 15121 pred 0.92 aprender/paso 4.45e-04 cpu 16 s
+ncur_pr_s3689 vida 30000 pred 0.96 aprender/paso 4.25e-04 cpu 31 s
+ncur_vm_s3690 vida 30000 pred 0.95 aprender/paso 3.52e-04 cpu 30 s
+ncur_cu_s3690 vida 30000 pred 0.96 aprender/paso 3.44e-04 cpu 30 s
+ncur_pr_s3690 vida 30000 pred 0.93 aprender/paso 4.23e-04 cpu 31 s
+ncur_vm_s3691 vida 30000 pred 0.95 aprender/paso 3.93e-04 cpu 30 s
+ncur_cu_s3691 vida 30000 pred 0.96 aprender/paso 3.90e-04 cpu 31 s
+ncur_pr_s3691 vida 30000 pred 0.94 aprender/paso 4.50e-04 cpu 32 s
+ncur_vm_s3692 vida 30000 pred 0.96 aprender/paso 3.83e-04 cpu 30 s
+ncur_cu_s3692 vida 30000 pred 0.96 aprender/paso 3.92e-04 cpu 31 s
+ncur_pr_s3692 vida 11870 pred 0.90 aprender/paso 4.81e-04 cpu 13 s
+ncur_vm_s3693 vida 30000 pred 0.97 aprender/paso 3.55e-04 cpu 30 s
+ncur_cu_s3693 vida 30000 pred 0.96 aprender/paso 3.95e-04 cpu 31 s
+ncur_pr_s3693 vida 21986 pred 0.94 aprender/paso 4.23e-04 cpu 24 s
+ncur_vm_s3694 vida 30000 pred 0.95 aprender/paso 3.83e-04 cpu 31 s
+ncur_cu_s3694 vida 30000 pred 0.95 aprender/paso 3.61e-04 cpu 31 s
+ncur_pr_s3694 vida 23112 pred 0.95 aprender/paso 4.25e-04 cpu 24 s
+ncur_vm_s3695 vida 30000 pred 0.95 aprender/paso 3.82e-04 cpu 30 s
+ncur_cu_s3695 vida 30000 pred 0.95 aprender/paso 4.12e-04 cpu 31 s
+ncur_pr_s3695 vida 30000 pred 0.96 aprender/paso 4.00e-04 cpu 31 s
+ncur_vm_s3696 vida 30000 pred 0.95 aprender/paso 4.09e-04 cpu 31 s
+ncur_cu_s3696 vida 30000 pred 0.96 aprender/paso 3.82e-04 cpu 30 s
+ncur_pr_s3696 vida 16932 pred 0.93 aprender/paso 4.48e-04 cpu 18 s
+ncur_vm_s3697 vida 10376 pred 0.88 aprender/paso 5.71e-04 cpu 11 s
+ncur_cu_s3697 vida 28484 pred 0.96 aprender/paso 4.78e-04 cpu 30 s
+ncur_pr_s3697 vida 30000 pred 0.95 aprender/paso 4.66e-04 cpu 32 s
+ncur_vm_s3698 vida 30000 pred 0.97 aprender/paso 3.93e-04 cpu 30 s
+ncur_cu_s3698 vida 30000 pred 0.97 aprender/paso 3.56e-04 cpu 31 s
+ncur_pr_s3698 vida 30000 pred 0.97 aprender/paso 4.05e-04 cpu 32 s
+ncur_vm_s3699 vida 30000 pred 0.95 aprender/paso 3.87e-04 cpu 30 s
+ncur_cu_s3699 vida 30000 pred 0.97 aprender/paso 3.50e-04 cpu 31 s
+ncur_pr_s3699 vida 30000 pred 0.93 aprender/paso 4.57e-04 cpu 32 s
+ncur_vm_s3700 vida 30000 pred 0.95 aprender/paso 4.07e-04 cpu 31 s
+ncur_cu_s3700 vida 30000 pred 0.96 aprender/paso 3.86e-04 cpu 31 s
+ncur_pr_s3700 vida 30000 pred 0.96 aprender/paso 4.56e-04 cpu 32 s
+ncur_vm_s3701 vida 30000 pred 0.96 aprender/paso 3.72e-04 cpu 30 s
+ncur_cu_s3701 vida 30000 pred 0.96 aprender/paso 3.47e-04 cpu 31 s
+ncur_pr_s3701 vida 30000 pred 0.96 aprender/paso 4.39e-04 cpu 30 s
+ncur_vm_s3702 vida 30000 pred 0.93 aprender/paso 3.90e-04 cpu 31 s
+ncur_cu_s3702 vida 28759 pred 0.97 aprender/paso 4.15e-04 cpu 31 s
+ncur_pr_s3702 vida 30000 pred 0.97 aprender/paso 3.89e-04 cpu 32 s
+ncur_vm_s3703 vida 30000 pred 0.97 aprender/paso 3.58e-04 cpu 30 s
+ncur_cu_s3703 vida 30000 pred 0.96 aprender/paso 3.82e-04 cpu 31 s
+ncur_pr_s3703 vida 30000 pred 0.96 aprender/paso 4.06e-04 cpu 31 s
+ncur_vm_s3704 vida 13313 pred 0.93 aprender/paso 4.46e-04 cpu 14 s
+ncur_cu_s3704 vida 30000 pred 0.97 aprender/paso 3.27e-04 cpu 32 s
+ncur_pr_s3704 vida 7743 pred 0.92 aprender/paso 5.34e-04 cpu 10 s
+ncur_vm_s3705 vida 30000 pred 0.96 aprender/paso 4.36e-04 cpu 33 s
+ncur_cu_s3705 vida 13480 pred 0.93 aprender/paso 5.21e-04 cpu 13 s
+ncur_pr_s3705 vida 30000 pred 0.94 aprender/paso 4.65e-04 cpu 32 s
+ncur_vm_s3706 vida 30000 pred 0.94 aprender/paso 3.92e-04 cpu 31 s
+ncur_cu_s3706 vida 29911 pred 0.94 aprender/paso 4.49e-04 cpu 32 s
+ncur_pr_s3706 vida 17120 pred 0.93 aprender/paso 4.28e-04 cpu 18 s
+ncur_vm_s3707 vida 30000 pred 0.96 aprender/paso 3.78e-04 cpu 31 s
+ncur_cu_s3707 vida 29635 pred 0.96 aprender/paso 3.71e-04 cpu 30 s
+ncur_pr_s3707 vida 22858 pred 0.94 aprender/paso 4.43e-04 cpu 22 s
+ncur_vm_s3708 vida 30000 pred 0.97 aprender/paso 3.56e-04 cpu 30 s
+ncur_cu_s3708 vida 30000 pred 0.95 aprender/paso 3.85e-04 cpu 26 s
+ncur_pr_s3708 vida 30000 pred 0.95 aprender/paso 3.90e-04 cpu 32 s
+ncur_vm_s3709 vida 30000 pred 0.96 aprender/paso 3.70e-04 cpu 30 s
+ncur_cu_s3709 vida 17880 pred 0.95 aprender/paso 4.76e-04 cpu 20 s
+ncur_pr_s3709 vida 30000 pred 0.96 aprender/paso 4.54e-04 cpu 29 s
+ncur_vm_s3710 vida 30000 pred 0.95 aprender/paso 3.77e-04 cpu 26 s
+ncur_cu_s3710 vida 30000 pred 0.95 aprender/paso 4.37e-04 cpu 31 s
+ncur_pr_s3710 vida 30000 pred 0.96 aprender/paso 4.36e-04 cpu 31 s
+ncur_vm_s3711 vida 12698 pred 0.87 aprender/paso 4.96e-04 cpu 14 s
+ncur_cu_s3711 vida 13237 pred 0.93 aprender/paso 4.86e-04 cpu 14 s
+ncur_pr_s3711 vida 30000 pred 0.96 aprender/paso 4.61e-04 cpu 32 s
+ncur_vm_s3712 vida 30000 pred 0.95 aprender/paso 3.96e-04 cpu 30 s
+ncur_cu_s3712 vida 30000 pred 0.96 aprender/paso 4.34e-04 cpu 31 s
+ncur_pr_s3712 vida 30000 pred 0.95 aprender/paso 4.91e-04 cpu 32 s
+ncur_vm_s3713 vida 30000 pred 0.96 aprender/paso 4.25e-04 cpu 31 s
+ncur_cu_s3713 vida 30000 pred 0.96 aprender/paso 3.95e-04 cpu 31 s
+ncur_pr_s3713 vida 24562 pred 0.95 aprender/paso 4.48e-04 cpu 26 s
+ncur_vm_s3714 vida 30000 pred 0.93 aprender/paso 3.83e-04 cpu 31 s
+ncur_cu_s3714 vida 9182 pred 0.91 aprender/paso 4.70e-04 cpu 10 s
+ncur_pr_s3714 vida 30000 pred 0.96 aprender/paso 3.96e-04 cpu 32 s
+ncur_vm_s3715 vida 30000 pred 0.92 aprender/paso 3.79e-04 cpu 30 s
+ncur_cu_s3715 vida 13036 pred 0.89 aprender/paso 4.74e-04 cpu 14 s
+ncur_pr_s3715 vida 30000 pred 0.97 aprender/paso 4.36e-04 cpu 32 s
+ncur_vm_s3716 vida 30000 pred 0.97 aprender/paso 3.76e-04 cpu 28 s
+ncur_cu_s3716 vida 30000 pred 0.95 aprender/paso 4.07e-04 cpu 28 s
+ncur_pr_s3716 vida 30000 pred 0.95 aprender/paso 4.71e-04 cpu 29 s
+ncur_vm_s3717 vida 30000 pred 0.95 aprender/paso 3.63e-04 cpu 30 s
+ncur_cu_s3717 vida 30000 pred 0.97 aprender/paso 3.55e-04 cpu 31 s
+ncur_pr_s3717 vida 14012 pred 0.94 aprender/paso 4.25e-04 cpu 15 s
+ncur_vm_s3718 vida 30000 pred 0.96 aprender/paso 3.54e-04 cpu 30 s
+ncur_cu_s3718 vida 30000 pred 0.96 aprender/paso 3.83e-04 cpu 30 s
+ncur_pr_s3718 vida 30000 pred 0.95 aprender/paso 4.04e-04 cpu 32 s
+ncur_vm_s3719 vida 30000 pred 0.96 aprender/paso 4.14e-04 cpu 30 s
+ncur_cu_s3719 vida 30000 pred 0.94 aprender/paso 4.40e-04 cpu 30 s
+ncur_pr_s3719 vida 15835 pred 0.91 aprender/paso 4.54e-04 cpu 17 s
+ncur_vm_s3720 vida 30000 pred 0.96 aprender/paso 3.86e-04 cpu 30 s
+ncur_cu_s3720 vida 30000 pred 0.94 aprender/paso 3.90e-04 cpu 26 s
+ncur_pr_s3720 vida 30000 pred 0.96 aprender/paso 4.54e-04 cpu 31 s
+ncur_vm_s3721 vida 30000 pred 0.95 aprender/paso 3.48e-04 cpu 30 s
+ncur_cu_s3721 vida 30000 pred 0.94 aprender/paso 3.81e-04 cpu 31 s
+ncur_pr_s3721 vida 30000 pred 0.94 aprender/paso 4.15e-04 cpu 32 s
+ncur_vm_s3722 vida 30000 pred 0.95 aprender/paso 3.74e-04 cpu 25 s
+ncur_cu_s3722 vida 30000 pred 0.95 aprender/paso 4.05e-04 cpu 29 s
+ncur_pr_s3722 vida 30000 pred 0.95 aprender/paso 4.91e-04 cpu 32 s
+ncur_vm_s3723 vida 30000 pred 0.96 aprender/paso 3.60e-04 cpu 28 s
+ncur_cu_s3723 vida 9484 pred 0.88 aprender/paso 6.01e-04 cpu 11 s
+ncur_pr_s3723 vida 30000 pred 0.96 aprender/paso 4.14e-04 cpu 32 s
+ncur_vm_s3724 vida 30000 pred 0.97 aprender/paso 3.64e-04 cpu 28 s
+ncur_cu_s3724 vida 30000 pred 0.96 aprender/paso 3.52e-04 cpu 27 s
+ncur_pr_s3724 vida 30000 pred 0.95 aprender/paso 4.18e-04 cpu 27 s
+ncur_vm_s3725 vida 30000 pred 0.95 aprender/paso 3.47e-04 cpu 25 s
+ncur_cu_s3725 vida 30000 pred 0.96 aprender/paso 3.95e-04 cpu 31 s
+ncur_pr_s3725 vida 19063 pred 0.92 aprender/paso 4.51e-04 cpu 20 s
+ncur_vm_s3726 vida 30000 pred 0.97 aprender/paso 3.38e-04 cpu 30 s
+ncur_cu_s3726 vida 30000 pred 0.96 aprender/paso 4.47e-04 cpu 31 s
+ncur_pr_s3726 vida 30000 pred 0.96 aprender/paso 4.52e-04 cpu 32 s
+ncur_vm_s3727 vida 30000 pred 0.96 aprender/paso 3.63e-04 cpu 31 s
+ncur_cu_s3727 vida 30000 pred 0.96 aprender/paso 4.05e-04 cpu 30 s
+ncur_pr_s3727 vida 30000 pred 0.96 aprender/paso 3.88e-04 cpu 31 s
+ncur_vm_s3728 vida 30000 pred 0.96 aprender/paso 3.56e-04 cpu 30 s
+ncur_cu_s3728 vida 9837 pred 0.91 aprender/paso 5.17e-04 cpu 11 s
+ncur_pr_s3728 vida 30000 pred 0.95 aprender/paso 4.82e-04 cpu 32 s
+ncur_vm_s3729 vida 30000 pred 0.95 aprender/paso 3.87e-04 cpu 31 s
+ncur_cu_s3729 vida 22783 pred 0.97 aprender/paso 3.78e-04 cpu 23 s
+ncur_pr_s3729 vida 4538 pred 0.84 aprender/paso 6.51e-04 cpu 6 s
+ncur_vm_s3730 vida 26238 pred 0.95 aprender/paso 3.63e-04 cpu 26 s
+ncur_cu_s3730 vida 30000 pred 0.97 aprender/paso 3.87e-04 cpu 32 s
+ncur_pr_s3730 vida 30000 pred 0.94 aprender/paso 3.89e-04 cpu 32 s
+ncur_vm_s3731 vida 30000 pred 0.96 aprender/paso 3.77e-04 cpu 31 s
+ncur_cu_s3731 vida 30000 pred 0.96 aprender/paso 3.54e-04 cpu 31 s
+ncur_pr_s3731 vida 30000 pred 0.97 aprender/paso 4.12e-04 cpu 31 s
+ncur_vm_s3732 vida 30000 pred 0.97 aprender/paso 3.82e-04 cpu 31 s
+ncur_cu_s3732 vida 30000 pred 0.96 aprender/paso 3.59e-04 cpu 28 s
+ncur_pr_s3732 vida 30000 pred 0.95 aprender/paso 4.21e-04 cpu 32 s
+ncur_vm_s3733 vida 7780 pred 0.87 aprender/paso 5.27e-04 cpu 9 s
+ncur_cu_s3733 vida 30000 pred 0.97 aprender/paso 4.04e-04 cpu 31 s
+ncur_pr_s3733 vida 10170 pred 0.91 aprender/paso 5.77e-04 cpu 12 s
+ncur_vm_s3734 vida 30000 pred 0.95 aprender/paso 3.79e-04 cpu 30 s
+ncur_cu_s3734 vida 30000 pred 0.95 aprender/paso 3.88e-04 cpu 27 s
+ncur_pr_s3734 vida 30000 pred 0.93 aprender/paso 4.44e-04 cpu 27 s
+ncur_vm_s3735 vida 30000 pred 0.95 aprender/paso 3.48e-04 cpu 28 s
+ncur_cu_s3735 vida 30000 pred 0.97 aprender/paso 3.93e-04 cpu 34 s
+ncur_pr_s3735 vida 30000 pred 0.97 aprender/paso 3.89e-04 cpu 33 s
+COLA TERMINADA

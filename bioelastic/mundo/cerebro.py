@@ -110,12 +110,40 @@ no actualiza sus estadísticas y sus spikes laterales se cobran.
 Energía (la cobra el mundo): spikes esperados con el conteo de net.spikes() en spikes, 10 e eventos
 por unidad oculta o de salida y presentación (0.5 eventos por ms en 20 ms) y 3 pb spikes extra por
 evento (25 e con pb 0.5), en percibir y en aprender; y cada sinapsis cambiada (red y lecturas).
+
+Hipótesis C, la necesidad de saber mueve la acción (README 6.28; curiosidad = w > 0): la novedad de lo
+que se percibe entra como premio intrínseco al error de TD del actor y del crítico, el alimento
+epistémico. Cada línea sensorial lleva su habituación, la suma de su actividad en la vida, n_i (la
+depresión de la sinapsis sensorial sobre el detector de novedad; Kakade y Dayan 2002, los conteos de
+Bellemare et al. 2016 factorizados por línea). La novedad del percepto x es nu = sum_i x_i (1 + n_i)^-1/2
+/ sum_i x_i, en [0, 1]: 1 al nacer y hacia 0 cuando todo lo que llega ya se conoce. Se mide antes de
+habituar. Por necesidad: el premio es r_int = w N_exp nu, con N_exp = clip(-tau b / E_eq, 0, 1), donde b
+es la media móvil del balance de energía por paso (la interocepción de g3) y tau la de g3: la necesidad
+de saber crece cuando lo que se sabe no sostiene la vida y se apaga cuando la sostiene. Cada línea que
+se habitúa en un paso es una sinapsis cambiada y se cobra.
+
+Hipótesis D, predecir más lejos que el paso siguiente (README 6.28; prospectiva = (gamma_1, ...)): la
+salida suma, por cada gamma_k, un grupo de 4 unidades que anticipa la ocupación futura descontada del
+símbolo, P_k(x_t) ~ (1 - gamma_k) sum_j gamma_k^j onehot(s_{t+1+j}): la representación sucesora del
+símbolo (Dayan 1993; Stachenfeld, Botvinick y Gershman 2017) con varias escalas de tiempo, como las
+funciones de valor generales de Horde (Sutton et al. 2011) y los descuentos diversos de las neuronas de
+dopamina (Masset et al. 2025). Cada grupo aprende por TD, en el dominio log-odds, con su propio objetivo
+y = (1 - gamma_k) onehot(s_{t-1}) + gamma_k P_k(x_{t-1}), sin aviso del mundo, y su error baja a las
+ocultas por la retroalimentación fija al azar, como el de la anticipación: las ocultas aprenden rasgos
+que predicen lo que viene, no solo el próximo paso. Como el objetivo de x_{t-2} necesita la predicción de
+x_{t-1}, el error de cada grupo llega con un paso de retraso: en el evento de plasticidad del paso t, el
+cambio de cada sinapsis suma el término de la anticipación de x_{t-1} (como el default) y el de los
+grupos prospectivos de x_{t-2}, con la actividad y la traza presináptica que dejó el evento del paso
+anterior (una elegibilidad de dos pasos; sin evento en el paso anterior, solo la anticipación); cada
+sinapsis se cobra una vez por evento. Los pesos de los grupos nuevos salen de su propio azar: con
+prospectiva vacía la red es la del default, bit a bit. Las unidades nuevas disparan y se cobran.
 """
 from __future__ import annotations
 
 import numpy as np
 
 from ..dendritas.modos import VelocidadPorModo
+from ..dendritas.proyeccion import SPK_POR_UNIDAD as SPK_LATERAL
 from ..dendritas.proyeccion import ProyeccionHebbiana
 from ..dendritas.rala import CapaRala
 from ..dendritas.rate import RateNet
@@ -186,7 +214,8 @@ class CerebroTasas(AprendizTresFactores):
                  salida: str = "logodds", modos: float = 0.3, sueno: dict | None = None, rala: int = 0,
                  rala_activas: int = 16, repaso: dict | None = None, tercer_factor: float = 0.0,
                  accion_reposo: int | None = 0, compuerta_accion: dict | None = None,
-                 consolidacion: dict | None = None, bajo_consumo: dict | None = None):
+                 consolidacion: dict | None = None, bajo_consumo: dict | None = None,
+                 curiosidad: float = 0.0, prospectiva=()):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -218,6 +247,32 @@ class CerebroTasas(AprendizTresFactores):
         self.red = _RedH3c([n_red, *ocultas, 4], eta=eta, seed=semilla, amp=amp, salida=salida)
         self.k_spk = self.SPK_POR_UNIDAD * (1 + 3 * self.red.pb)
         L = self.red.L
+        # hipótesis D (README 6.28): grupos prospectivos de la salida, uno por gamma, con su propio azar
+        # (la red común queda igual a la del default)
+        self.gammas_p = tuple(float(x) for x in (prospectiva or ()))
+        if any(not 0.0 < x < 1.0 for x in self.gammas_p):
+            raise ValueError("prospectiva: cada gamma en (0, 1)")
+        if self.gammas_p:
+            if sueno or proyeccion > 0:
+                raise ValueError("prospectiva no se combina con el sueño ni con la proyección")
+            red = self.red
+            rp = np.random.default_rng([semilla, 6230])
+            n_ant, nk = red.sizes[L - 1], 4 * len(self.gammas_p)
+            f32 = red.W[L].dtype
+            red.W[L] = np.concatenate([red.W[L], (rp.standard_normal((nk, n_ant)) / np.sqrt(n_ant)).astype(f32)])
+            red.b[L] = np.concatenate([red.b[L], np.zeros(nk, f32)])
+            red.Y[L - 1] = np.concatenate([red.Y[L - 1], (rp.standard_normal((n_ant, nk)) / np.sqrt(n_ant)).astype(f32)],
+                                          axis=1)
+            red.sizes = list(red.sizes)
+            red.sizes[L] = 4 + nk
+        self._ev_ant = None        # (paso, actividad, trazas) de la muestra del último evento (D)
+        self._s_ant = -1           # símbolo que llegó en el paso anterior y si su transición valía (D)
+        self._valido_ant = False
+        # hipótesis C (README 6.28): habituación de cada línea sensorial y premio intrínseco por necesidad
+        self.w_cur = float(curiosidad)
+        self.conteo = np.zeros(len(self.sentidos)) if self.w_cur > 0 else None
+        self.novedad = 0.0
+        self.r_int = 0.0
         self.capas = {"completa": list(range(1, L + 1)), "reservorio": [L], "congelada": []}[plasticidad]
         # etapa 5, segunda prueba: proyección ortogonal hebbiana (proyeccion.py) con tau = proyeccion > 0;
         # la captura la disparan la transición de g3 a «aprender» y la novedad sensorial
@@ -298,7 +353,8 @@ class CerebroTasas(AprendizTresFactores):
                            spk_sonda=0.0, sondas=0, alarmas=0,
                            spk_rala_percibir=0.0, spk_rala_aprender=0.0,
                            barridos=0, repasadas=0, spk_repaso=0.0, syn_repaso=0.0,
-                           eventos_tf=0, syn_tf=0.0)
+                           eventos_tf=0, syn_tf=0.0, syn_novedad=0.0, r_int=0.0,
+                           novedad=0.0, necesidad_explorar=0.0, eventos_prospectivos=0)
         self._e = None              # activaciones de la última percepción
         self._nec, self._E = 0.0, None
         self.ultimo_resultado = (0, False)
@@ -377,6 +433,13 @@ class CerebroTasas(AprendizTresFactores):
     def resultado(self, simbolo: int, valido: bool, necesidad: float, E: float | None = None) -> None:
         """Llegó el símbolo que la presentación anterior debía anticipar (valido: la fuente es la
         misma); necesidad: hambre del momento; E: energía (interocepción)."""
+        hubo = self._x_prev is not None and self.pendientes <= 0
+        self._resultado(simbolo, valido, necesidad, E)
+        # para los grupos prospectivos (D): el símbolo de este paso y si su transición valía
+        self._s_ant = int(simbolo)
+        self._valido_ant = bool(valido) and hubo
+
+    def _resultado(self, simbolo: int, valido: bool, necesidad: float, E: float | None = None) -> None:
         self._spk = 0
         self._syn = 0
         c = self.cuenta
@@ -453,7 +516,25 @@ class CerebroTasas(AprendizTresFactores):
                 self.pendientes = self.presion.dormir()
                 if self.pendientes > 0:
                     c["suenos"] += 1
-        d = red.deltas(e, self._T[int(simbolo)])
+        L = red.L
+        t1 = self._T[int(simbolo)]
+        d2 = e2 = tr2 = None
+        if self.gammas_p:
+            # la anticipación de x_{t-1} (los grupos prospectivos sin error: su objetivo todavía no se
+            # conoce) y, con un paso de retraso, los grupos prospectivos de x_{t-2}, con la predicción
+            # fresca de x_{t-1} como continuación (TD en el dominio log-odds). x_{t-2} es la muestra del
+            # evento del paso anterior: su actividad y su traza quedaron en la elegibilidad
+            t1 = np.concatenate([t1, e[L][4:]]).astype(e[L].dtype)
+            ev = self._ev_ant
+            if ev is not None and ev[0] == c["pasos"] - 1 and self._valido_ant and self._s_ant >= 0:
+                e2, tr2 = ev[1], ev[2]
+                y2 = [e2[L][:4]]
+                for k, gk in enumerate(self.gammas_p):
+                    y2.append((1.0 - gk) * self._T[self._s_ant] + gk * e[L][4 + 4 * k:8 + 4 * k])
+                d2 = red.deltas(e2, np.concatenate(y2).astype(e[L].dtype))
+                c["eventos_prospectivos"] += 1
+            self._ev_ant = (c["pasos"], e, {})
+        d = red.deltas(e, t1)
         ph = self.ph
         vm = self.vm
         cambio = 0.0
@@ -463,6 +544,10 @@ class CerebroTasas(AprendizTresFactores):
                 s0, h0 = ci.spk_laterales, ci.syn_hebb
                 Xp = vm.traza(l, vm.aumentar(e[l - 1][None]))
                 u = (red.eta * np.outer(d[l], Xp[0])).astype(red.W[l].dtype)
+                if self.gammas_p:
+                    if d2 is not None:
+                        u = u + (red.eta * np.outer(d2[l], tr2[l])).astype(red.W[l].dtype)
+                    self._ev_ant[2][l] = Xp[0]
                 dW, db = u[:, :-1], u[:, -1]
                 Xa = Xh = MX = None
                 s1 = int(round(ci.spk_laterales - s0))
@@ -474,6 +559,9 @@ class CerebroTasas(AprendizTresFactores):
             elif ph is None or not len(ph.circ[l].M):
                 dW = (red.eta * np.outer(d[l], e[l - 1])).astype(red.W[l].dtype)
                 db = (red.eta * d[l]).astype(red.b[l].dtype)
+                if d2 is not None:
+                    dW = dW + (red.eta * np.outer(d2[l], e2[l - 1])).astype(red.W[l].dtype)
+                    db = db + (red.eta * d2[l]).astype(red.b[l].dtype)
                 Xa = Xh = MX = None
             else:
                 Xa = ph.aumentar(e[l - 1][None])
@@ -643,6 +731,16 @@ class CerebroTasas(AprendizTresFactores):
             self._x_prev = None
             return self.valor
         xr = np.clip(np.asarray(x, np.float32)[self.sentidos], 0.0, 1.0)
+        if self.conteo is not None:
+            # hipótesis C: novedad del percepto antes de habituar; cada línea activa se habitúa
+            a = xr.astype(np.float64)
+            sa = float(a.sum())
+            self.novedad = float((a / np.sqrt(1.0 + self.conteo)).sum() / sa) if sa > 0 else 0.0
+            self.conteo += a
+            n = int(np.count_nonzero(a))
+            self._syn += n
+            self.cuenta["syn_novedad"] += n
+            self.cuenta["novedad"] += self.novedad
         if self.capa_rala is not None:
             xr = self.capa_rala(xr)
         e = self.red.forward(xr)
@@ -651,7 +749,7 @@ class CerebroTasas(AprendizTresFactores):
         self._spk += s
         self.cuenta["spk_percibir"] += s
         self._x_prev = xr
-        y = e[-1].astype(np.float64)
+        y = e[-1][:4].astype(np.float64)
         self.pred = (y + self.eps_pred) / (y.sum() + 4 * self.eps_pred)
         h = np.concatenate([e[l] for l in range(1, self.red.L)]).astype(np.float64)
         xn = x / (np.linalg.norm(x) + 1e-9)
@@ -712,6 +810,13 @@ class CerebroTasas(AprendizTresFactores):
                 for x, w in zip(self._ancla, (self.W_a.w, self.w_c.w)):
                     self.cuenta["recorrido_accion"] += float(np.linalg.norm(w - x))
                     x[:] = w
+        if self.w_cur > 0:
+            # hipótesis C: el premio intrínseco por la novedad del percepto, por necesidad
+            n_exp = float(np.clip(-self.tau * self.balance / self.g.E_eq, 0.0, 1.0))
+            self.r_int = self.w_cur * n_exp * self.novedad
+            delta = float(delta) + self.r_int
+            self.cuenta["r_int"] += self.r_int
+            self.cuenta["necesidad_explorar"] += n_exp
         delta = float(np.clip(delta, -5.0, 5.0))
         if self.rd is not None:
             ad = abs(delta)

@@ -1,0 +1,70 @@
+{
+ "orden": [
+  27.0,
+  9.0,
+  3.0
+ ],
+ "resultados": [
+  {
+   "w": 27.0,
+   "medias": {
+    "cu": {
+     "vida": 23025.75,
+     "anticipacion": 0.94023184166418,
+     "llegan_al_horizonte": 13
+    },
+    "vm": {
+     "vida": 29654.25,
+     "anticipacion": 0.9519527566393176,
+     "llegan_al_horizonte": 19
+    }
+   },
+   "gasto": {
+    "n": 20,
+    "media": 0.00018745316850612225,
+    "ic95": [
+     9.641730635794553e-06,
+     0.00036526460637644994
+    ],
+    "a_mejor_en": 11,
+    "b_mejor_en": 9,
+    "mcnemar_a_sobrevive_b_no": 1,
+    "mcnemar_b_sobrevive_a_no": 7,
+    "p_a_mejor": 0.99609375,
+    "p_b_mejor": 0.03515625
+   },
+   "pasa": false
+  },
+  {
+   "w": 9.0,
+   "medias": {
+    "cu": {
+     "vida": 27048.35,
+     "anticipacion": 0.9429946533312863,
+     "llegan_al_horizonte": 17
+    },
+    "vm": {
+     "vida": 29654.25,
+     "anticipacion": 0.9519527566393176,
+     "llegan_al_horizonte": 19
+    }
+   },
+   "gasto": {
+    "n": 20,
+    "media": 3.085021960155927e-05,
+    "ic95": [
+     -0.00010309921495062177,
+     0.00016479965415374032
+    ],
+    "a_mejor_en": 9,
+    "b_mejor_en": 11,
+    "mcnemar_a_sobrevive_b_no": 1,
+    "mcnemar_b_sobrevive_a_no": 3,
+    "p_a_mejor": 0.9375,
+    "p_b_mejor": 0.3125
+   },
+   "pasa": true
+  }
+ ],
+ "fijado": 9.0
+}

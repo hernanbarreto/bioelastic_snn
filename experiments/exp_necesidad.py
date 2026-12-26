@@ -105,6 +105,18 @@ CONDICIONES = {"a": ("completa", "deficit"), "b": ("completa", "siempre"), "c": 
                "ra": ("completa", "alostatica_informacion",
                       {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_rala", "modos": "eps_modos",
                        "rala": "rala_n", "rala_activas": "rala_k"}),
+               # curiosidad y memoria temporal (README 6.28): el default vigente (vm) con la novedad como
+               # premio intrínseco por necesidad (hipótesis C, w de la calibración en MountainCar), con los
+               # grupos prospectivos de la salida (hipótesis D) y con las dos
+               "cu": ("completa", "alostatica_informacion",
+                      {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
+                       "curiosidad": "w_cur"}),
+               "pr": ("completa", "alostatica_informacion",
+                      {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
+                       "prospectiva": "gammas_p"}),
+               "cupr": ("completa", "alostatica_informacion",
+                        {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
+                         "curiosidad": "w_cur", "prospectiva": "gammas_p"}),
                # regulación (README 6.23): el default vigente (vm) con la compuerta de la acción (rga), con
                # la temperatura por la tendencia de la utilidad (rgb) y con las dos (rgab), con los
                # parámetros fijados en la calibración ("rga_u<umbral>_n<n0>" y "rgb_<tau>" en los pilotos)
@@ -344,7 +356,8 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
               "eps_modos": lambda: d["eps_modos"], "sueno_mundo": lambda: d["sueno"],
               "eta_rala": lambda: d["eta_rala"], "rala_n": lambda: d["rala_n"], "rala_k": lambda: d["rala_k"],
               "repaso_mundo": lambda: d["repaso"], "tf_mundo": lambda: d["tercer_factor"],
-              "compuerta_accion_mundo": lambda: d["compuerta_accion"], "tendencia_mundo": lambda: d["tendencia"]}
+              "compuerta_accion_mundo": lambda: d["compuerta_accion"], "tendencia_mundo": lambda: d["tendencia"],
+              "w_cur": lambda: d["curiosidad"], "gammas_p": lambda: tuple(d["prospectiva"])}
     kw.update({k: (marcas[v]() if isinstance(v, str) and v in marcas else v)
                for k, v in (extra[0] if extra else {}).items()})
     rt = d["red_tasas"]
