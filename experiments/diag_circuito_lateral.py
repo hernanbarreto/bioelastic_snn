@@ -8,7 +8,10 @@ infinito.
     python experiments/diag_circuito_lateral.py caso      circuito solo, con un salto de potencia
     python experiments/diag_circuito_lateral.py default   vidas del default en cada mundo
     python experiments/diag_circuito_lateral.py identidad [n]   con la cota del paso (proyeccion.A_MAX), el
-                                                          default repite sus vidas del examen en caché
+                                                          default repite sus vidas del examen en caché; vale
+                                                          solo en la máquina que hizo la caché
+    python experiments/diag_circuito_lateral.py pareada [n]     la regla sin la cota y con ella, las dos corridas
+                                                          en esta máquina: los mismos valores exactos
 """
 from __future__ import annotations
 
@@ -154,5 +157,40 @@ def identidad(n: int = 3) -> None:
         print(m, s, igual, cont, flush=True)
 
 
+def _hebb_anterior(self, R):
+    """La regla de Sanger como era antes de la cota."""
+    if not self.P:
+        return
+    eta = self.alfa / self.P
+    Y = R @ self.H.T
+    C = np.tril(Y.T @ Y)
+    dH = (Y.T @ R - C @ self.H) * (eta / len(R))
+    self.H += dH.astype(self.dtype)
+    self.syn_hebb += self.H.size
+
+
+def pareada(n: int = 2) -> None:
+    import examen as EX
+    cr = EX.criterios()
+    c = {"nombre": "default", "cerebro": {}}
+    nueva = CircuitoLateral.hebb
+    trabajos = [(m, s) for m in ("carro", "pong", "w4", "breakout", "montana") for s in cr["semillas"][:n]]
+    for m, s in trabajos:
+        f = DIR / "pareada" / f"{m}_s{s}.json"
+        if f.exists():
+            continue
+        out = {}
+        for nombre, regla in (("anterior", _hebb_anterior), ("con_cota", nueva)):
+            CircuitoLateral.hebb = regla
+            r = (EX._pong("default", s, cr) if m == "pong" else EX._w4(c, s, cr) if m == "w4"
+                 else EX._juego(m, "default", s, cr))
+            out[nombre] = {k: v["valor"] for k, v in r.items() if isinstance(v, dict)}
+        CircuitoLateral.hebb = nueva
+        out["identica"] = out["anterior"] == out["con_cota"]
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps({"mundo": m, "semilla": s, **out}))
+        print("pareada", m, s, out, flush=True)
+
+
 if __name__ == "__main__":
-    {"caso": caso, "default": default, "identidad": identidad}[sys.argv[1]](*map(int, sys.argv[2:]))
+    {"caso": caso, "default": default, "identidad": identidad, "pareada": pareada}[sys.argv[1]](*map(int, sys.argv[2:]))

@@ -64,5 +64,44 @@
  "enmienda_2": {
   "fecha": "2026-12-25",
   "texto": "la lectura descriptiva en pmnist_agem se corta en ct2_t3000 contra el default, 2 semillas: la cadena cuadruplica el tiempo de CPU del banco (20 minutos por configuración) y el resultado no decide nada. Leído al cortar: acierto en línea 0.706 contra 0.806 y acierto final 0.650 contra 0.626"
+ },
+ "enmienda_3": {
+  "fecha": "2026-12-25",
+  "antes_de": "terminar la grilla de toda la red y de cualquier vida de medición",
+  "texto": "el entorno se rehízo en otro procesador, con otro redondeo: una vida del default no repite bit a bit la de la caché (CartPole, semilla 7001: 383.61 contra 388.84). (1) La grilla de A1 y su default son enteros de la máquina anterior. (2) La grilla de toda la red quedó a caballo: las vidas listadas en 'vidas_maquina_1' son de la anterior y se comparan con el default de esa máquina; las demás, con un default corrido de nuevo en esta ('default_m2', semillas 102 a 105). (3) Toda medición formal de esta línea corre también el default pareado en esta máquina, en otra carpeta, y no usa results/examen/default. (4) La identidad bit a bit de la cota lateral se prueba con la regla anterior y la nueva en la misma máquina",
+  "vidas_maquina_1": [
+   "ct2_t10000/breakout/s100.json",
+   "ct2_t10000/breakout/s101.json",
+   "ct2_t10000/breakout/s102.json",
+   "ct2_t10000/carro/s100.json",
+   "ct2_t10000/carro/s101.json",
+   "ct2_t10000/carro/s102.json",
+   "ct2_t10000/pong/s100.json",
+   "ct2_t10000/pong/s101.json",
+   "ct2_t10000/pong/s102.json",
+   "ct2_t3000/breakout/s100.json",
+   "ct2_t3000/breakout/s101.json",
+   "ct2_t3000/breakout/s102.json",
+   "ct2_t3000/carro/s100.json",
+   "ct2_t3000/carro/s101.json",
+   "ct2_t3000/carro/s102.json",
+   "ct2_t3000/pong/s100.json",
+   "ct2_t3000/pong/s101.json",
+   "ct2_t3000/pong/s102.json",
+   "ct4_t1000/breakout/s100.json",
+   "ct4_t1000/breakout/s101.json",
+   "ct4_t1000/carro/s100.json",
+   "ct4_t1000/carro/s101.json",
+   "ct4_t1000/carro/s102.json",
+   "ct4_t1000/pong/s100.json",
+   "ct4_t1000/pong/s101.json",
+   "ct4_t1000/pong/s102.json",
+   "ct4_t3000/breakout/s100.json",
+   "ct4_t3000/breakout/s101.json",
+   "ct4_t3000/carro/s100.json",
+   "ct4_t3000/carro/s101.json",
+   "ct4_t3000/pong/s100.json",
+   "ct4_t3000/pong/s101.json"
+  ]
  }
 }

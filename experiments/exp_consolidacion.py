@@ -36,7 +36,7 @@ MEDIDAS = ("pong_vida", "pong_mundo", "breakout", "carro")
 
 
 def cerebro(nombre: str) -> dict:
-    if nombre == "default":
+    if nombre in ("default", "default_m2"):          # _m2: el mismo cerebro, corrido en la segunda máquina
         return {}
     if nombre[0] == "r":
         return {"consolidacion": {"variables": 1, "tasa": float(nombre[1:])}}
@@ -97,15 +97,24 @@ def calibrar(donde: str = "accion"):
                 vida(n, m, s)
 
 
+def _base(n: str, m: str, s: int, viejas: set) -> str:
+    """El default pareado de una vida de la grilla: el de la misma máquina (enmienda 3)."""
+    return "default" if not n.startswith("ct") or f"{n}/{m}/s{s}.json" in viejas else "default_m2"
+
+
 def elegir(donde: str = "accion") -> dict:
-    """Media, sobre las cuatro medidas, de la diferencia pareada con el default en desvíos del default."""
+    """Media, sobre las cuatro medidas, de la diferencia pareada con el default en desvíos del default. Cada vida
+    se compara con el default de su misma máquina (enmienda 3)."""
+    viejas = set(json.loads(CRIT.read_text())["enmienda_3"]["vidas_maquina_1"])
     c = json.loads(CRIT.read_text())["calibracion"]
     ss = c["semillas"]
     B = _valores("default", ss)
     out = {}
     for n in _grilla(c, donde):
         A = _valores(n, ss)
-        z = {k: float((A[k] - B[k]).mean() / B[k].std(ddof=1)) for k in MEDIDAS}
+        P = {k: np.array([vida(_base(n, m, s, viejas), m, s)[k]["valor"] for s in ss], float)
+             for k, m in zip(MEDIDAS, ("pong", "pong", "breakout", "carro"))}
+        z = {k: float((A[k] - P[k]).mean() / B[k].std(ddof=1)) for k in MEDIDAS}
         spk = np.mean([(vida(n, m, s)["cuenta"]["spk_percibir"] + vida(n, m, s)["cuenta"]["spk_aprender"]) /
                        vida(n, m, s)["cuenta"]["pasos"] for m in ("pong", "breakout", "carro") for s in ss])
         out[n] = {"puntaje": float(np.mean(list(z.values()))), "z": z, "spikes_por_paso": float(spk),

@@ -67,3 +67,23 @@ def test_el_mapa_de_la_norma_queda_encerrado():
     b = np.sqrt((a + 2) / a)
     h = np.linspace(-b, b, 10_001)
     assert np.abs(h * (1 + a * (1 - h ** 2))).max() <= b + 1e-9
+
+
+def test_una_vida_corta_del_default_es_identica_con_y_sin_la_cota(monkeypatch):
+    """La regla anterior y la nueva en la misma máquina: los mismos pesos, golpes y energía."""
+    from bioelastic.mundo.pong import AgentePong, ConfigPong, jugar
+    cfg = ConfigPong()
+
+    def vida():
+        a = AgentePong(cfg, 5)
+        r = jugar(a, cfg, 5, 2500)
+        return a.red, r
+
+    a, ra = vida()
+    monkeypatch.setattr(P.CircuitoLateral, "hebb", _hebb_sin_cota)
+    b, rb = vida()
+    assert ra["eventos"] == rb["eventos"] and ra["E_final"] == rb["E_final"]
+    for l in a.capas:
+        assert np.array_equal(a.red.W[l], b.red.W[l])
+        assert np.array_equal(a.vm.circ[l].H, b.vm.circ[l].H)
+        assert a.vm.circ[l].syn_hebb > 0 and a.vm.circ[l].pasos_acotados == 0
