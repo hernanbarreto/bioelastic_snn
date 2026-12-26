@@ -27,3 +27,21 @@ breakout m3_t03 400 74s breakout_final=2.88 breakout_rapidez=-5.36e+04 breakout_
 breakout m0_t01 401 50s breakout_final=2.36 breakout_rapidez=-2e+05 breakout_spikes=-1.2e+03 breakout_sigue=0
 breakout m0_t03 401 38s breakout_final=2.46 breakout_rapidez=-2e+05 breakout_spikes=-999 breakout_sigue=0
 breakout m3_t01 401 104s breakout_final=2.45 breakout_rapidez=-2e+05 breakout_spikes=-1.17e+03 breakout_sigue=0
+breakout m3_t03 401 74s breakout_final=2.9 breakout_rapidez=-1.89e+05 breakout_spikes=-1.11e+03 breakout_sigue=0
+== 2026-12-26T09:41:56Z python3 experiments/exp_factorial.py correr carro --semillas 400-401 --dir piloto
+carro m0_t01 400 9s carro_final=398 carro_rapidez=-1.12e+04 carro_spikes=-922
+/home/claude/wt/bateria/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+carro m0_t03 400 14s carro_final=337 carro_rapidez=-1.19e+04 carro_spikes=-1.27e+03
+carro m3_t01 400 21s carro_final=271 carro_rapidez=-1.13e+04 carro_spikes=-1.14e+03
+carro m3_t03 400 26s carro_final=411 carro_rapidez=-1.14e+04 carro_spikes=-1.11e+03
+carro m0_t01 401 11s carro_final=402 carro_rapidez=-1.37e+04 carro_spikes=-622
+/home/claude/wt/bateria/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+carro m0_t03 401 14s carro_final=320 carro_rapidez=-1.12e+04 carro_spikes=-1.27e+03
+carro m3_t01 401 16s carro_final=339 carro_rapidez=-1.47e+04 carro_spikes=-628
+carro m3_t03 401 21s carro_final=397 carro_rapidez=-1.6e+04 carro_spikes=-694
+== 2026-12-26T09:44:10Z python3 experiments/exp_factorial.py correr pong --semillas 400 --dir piloto
+pong m0_t01 400 30s pong_sesion=1.14 pong_vida=0.965 pong_mundo=14 pong_rapidez=-2.75e+04 pong_spikes=-1.11e+03
+pong m0_t03 400 28s pong_sesion=0.84 pong_vida=0.958 pong_mundo=14 pong_rapidez=-2.5e+04 pong_spikes=-763
+pong m3_t01 400 61s pong_sesion=0.696 pong_vida=0.981 pong_mundo=15 pong_rapidez=-2.25e+04 pong_spikes=-762
