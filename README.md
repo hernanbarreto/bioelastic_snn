@@ -8,6 +8,19 @@ aprendizaje online bioinspirada: una mente sin cuerpo que vive en un mundo digit
 necesidad, que se regula, duerme y aprende sola. El aprendizaje lo gobierna la necesidad: ningún
 organismo aprende porque sí, y la etapa en curso se evalúa por la vida en el mundo digital.
 
+**Principio rector: inteligencia persistente y suficiente** (metadato: 2026-12-26; reglas completas en
+[2.5](#25-plan-de-investigación-por-etapas), regla 10). Es la referencia para diseñar y juzgar cada pieza.
+
+1. **El riesgo vital es que lo que se sabe deje de alcanzar,** porque aparece un desafío nuevo o porque cambia el
+   entorno. Ese riesgo abre el aprendizaje.
+2. **Alcanzado el objetivo, y sin cambios, no hay riesgo.** La red deja de aprender eso, vive de lo que sabe y
+   sigue atenta.
+3. **Lo aprendido se conserva.** Lo nuevo no pisa lo anterior; si cambia una parte, se reaprende esa parte.
+4. **No hay hambre de aprender.** Una necesidad permanente de aprender para vivir es incompatible con existir.
+
+Estado: es el objetivo de diseño. La red actual no lo cumple todavía: sigue aprendiendo lo que ya domina, y
+olvida en los bancos externos.
+
 El sustrato se elige por evidencia, en este orden: la red que mejor aprende, después la que aprende
 más rápido y después la que menos energía consume ([2.5](#25-plan-de-investigación-por-etapas)).
 Hoy es una red en tasas de piramidales de dos compartimentos, con plasticidad local por ráfagas en
