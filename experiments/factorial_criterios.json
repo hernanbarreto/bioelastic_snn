@@ -113,5 +113,11 @@
   "que_se_vio": "MountainCar: 14, 3, 0 y 2 de 40 vidas llegan a la cima con m0_t01, m0_t03, m3_t01 y m3_t03: cualquiera de los dos cambios alcanza para perder la exploración. En las intervenciones, sacar las ocultas del crítico sube la energía mecánica en las dos celdas; sacarlas del actor la anula; el costo fijo la sube solo con modos; congelar la corteza no cambia nada",
   "cruce": "dos cortezas, m0_t01 y m3_t03, ven la misma vida, y el actor, el crítico y el costo leen de una u otra (2 x 2 x 2, semillas 420 a 429). Dice por qué vía pasa la diferencia. Medida: la misma energía mecánica; efecto de cada vía con IC 95 %. La vía que explica es la que tiene un efecto con IC bajo 0; si hay más de una, se informan todas",
   "generalidad": "base y critico_sin_ocultas en m0_t03 y m3_t01, semillas 410 a 419"
+ },
+ "adenda_3": {
+  "fecha": "2026-12-26, tras un reinicio de la máquina (mismo procesador; la cola retomó desde la caché) y antes de medir W4, Breakout, CartPole y Pong",
+  "divergencia": "experiments/diag_divergencia.py, semillas piloto 410 y 411. La celda m0_t03 desborda exp en float32 en algunas vidas. El desborde no altera la cuenta (la sigmoide da 0 exacto) y ningún peso se va a infinito, pero los pesos crecen toda la vida (norma de la salida 24 a 39, contra 7 a 11 en las otras celdas) y la segunda oculta queda clavada entre un 22 y un 66 %. En MountainCar anticipa igual que las otras; en CartPole, peor (0.63 a 0.65, contra 0.70 a 0.83); en Breakout es estable",
+  "consecuencia": "el efecto principal de la tasa mezcla la tasa con una red saturada. El efecto de la tasa se lee por separado con modos (m3_t03 - m3_t01) y sin modos (m0_t03 - m0_t01), y el segundo se informa como tasa demasiado alta para una red sin freno. La decisión, que compara cada celda con el default, no cambia",
+  "orden": "primero W4, Breakout, CartPole, Pong y los bancos; el cruce de vías se completa después"
  }
 }
