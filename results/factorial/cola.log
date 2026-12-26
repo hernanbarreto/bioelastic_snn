@@ -388,3 +388,9 @@ m3_t03 congelada 419 15s montana_final=-200 montana_rapidez=-1e+05 montana_spike
 == 2026-12-26T12:31:17Z python3 experiments/exp_factorial.py w4 --semillas 6100-6139
 w4 m0_t03 6102 13s {'w4_vida': 30000.0, 'w4_anticipacion': 0.921537229783827, 'w4_balance': -6.55396453333531e-05}
 Terminated
+== 2026-12-26T12:31:57Z python3 experiments/diag_factorial.py correr --semillas 420-429 --celdas cruce --variantes cruces
+cruce cruce_000 420 59s montana_final=-199 montana_rapidez=-1e+05 montana_spikes=-1.06e+03 primera_llegada=-4.86e+04 despues_de_llegar=0.04 energía mecánica 0.77
+cruce cruce_003 420 56s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-990 primera_llegada=-1e+05 energía mecánica 0.16
+cruce cruce_030 420 58s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.03e+03 primera_llegada=-1e+05 energía mecánica 0.18
+cruce cruce_033 420 61s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-938 primera_llegada=-1e+05 energía mecánica 0.09
+cruce cruce_300 420 60s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.04e+03 primera_llegada=-1e+05 energía mecánica 0.37
