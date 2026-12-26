@@ -377,3 +377,9 @@ prospectiva pong 7003 {'pong_sesion': 1.5675675675675675, 'pong_vida': 0.9918032
 prospectiva pong 7004 {'pong_sesion': 0.7735849056603774, 'pong_vida': 1.0, 'pong_mundo': 12.0}
 prospectiva breakout 7000 {'breakout': 2.64}
 prospectiva breakout 7001 {'breakout': 2.62}
+prospectiva breakout 7002 {'breakout': 2.71}
+prospectiva breakout 7003 {'breakout': 3.46}
+prospectiva breakout 7004 {'breakout': 12.75}
+prospectiva montana 7000 {'montana': -200.0}
+prospectiva montana 7001 {'montana': -200.0}
+prospectiva montana 7002 {'montana': -200.0}
