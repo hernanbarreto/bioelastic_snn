@@ -218,3 +218,20 @@ carro des_30 s224 cpu 20s final 437.940 llega True pasos_hasta 13211.000 episodi
 carro des_30 s225 cpu 19s final 452.200 llega True pasos_hasta 13646.000 episodios 400 spikes 1067.927
 carro des_30 s226 cpu 24s final 418.710 llega True pasos_hasta 13020.000 episodios 362 spikes 1034.632
 carro des_30 s227 cpu 21s final 335.660 llega True pasos_hasta 14162.000 episodios 491 spikes 1221.987
+carro des_30 s228 cpu 19s final 386.430 llega True pasos_hasta 12338.000 episodios 281 spikes 946.813
+carro des_30 s229 cpu 22s final 389.170 llega True pasos_hasta 14163.000 episodios 455 spikes 1098.607
+ncur_des_30_s210 vida 30000 pred 0.96 aprender/paso 4.12e-04 cpu 19 s
+ncur_des_30_s211 vida 30000 pred 0.93 aprender/paso 3.92e-04 cpu 19 s
+ncur_des_30_s212 vida 30000 pred 0.95 aprender/paso 3.66e-04 cpu 18 s
+ncur_des_30_s213 vida 30000 pred 0.91 aprender/paso 4.32e-04 cpu 18 s
+ncur_des_30_s214 vida 7605 pred 0.85 aprender/paso 5.36e-04 cpu 5 s
+ncur_des_30_s215 vida 30000 pred 0.95 aprender/paso 3.67e-04 cpu 18 s
+ncur_des_30_s216 vida 10022 pred 0.91 aprender/paso 4.74e-04 cpu 7 s
+ncur_des_30_s217 vida 30000 pred 0.96 aprender/paso 3.95e-04 cpu 18 s
+ncur_des_30_s218 vida 30000 pred 0.95 aprender/paso 4.20e-04 cpu 19 s
+ncur_des_30_s219 vida 30000 pred 0.93 aprender/paso 4.73e-04 cpu 19 s
+ncur_des_30_s220 vida 30000 pred 0.95 aprender/paso 4.07e-04 cpu 19 s
+ncur_des_30_s221 vida 30000 pred 0.94 aprender/paso 4.08e-04 cpu 19 s
+ncur_des_30_s222 vida 30000 pred 0.93 aprender/paso 3.96e-04 cpu 25 s
+ncur_des_30_s223 vida 30000 pred 0.95 aprender/paso 4.04e-04 cpu 18 s
+ncur_des_30_s224 vida 30000 pred 0.95 aprender/paso 3.88e-04 cpu 19 s
