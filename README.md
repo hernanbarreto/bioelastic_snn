@@ -8,6 +8,19 @@ aprendizaje online bioinspirada: una mente sin cuerpo que vive en un mundo digit
 necesidad, que se regula, duerme y aprende sola. El aprendizaje lo gobierna la necesidad: ningún
 organismo aprende porque sí, y la etapa en curso se evalúa por la vida en el mundo digital.
 
+**Principio rector: inteligencia persistente y suficiente** (metadato: 2026-12-26; reglas completas en
+[2.5](#25-plan-de-investigación-por-etapas), regla 10). Es la referencia para diseñar y juzgar cada pieza.
+
+1. **El riesgo vital es que lo que se sabe deje de alcanzar,** porque aparece un desafío nuevo o porque cambia el
+   entorno. Ese riesgo abre el aprendizaje.
+2. **Alcanzado el objetivo, y sin cambios, no hay riesgo.** La red deja de aprender eso, vive de lo que sabe y
+   sigue atenta.
+3. **Lo aprendido se conserva.** Lo nuevo no pisa lo anterior; si cambia una parte, se reaprende esa parte.
+4. **No hay hambre de aprender.** Una necesidad permanente de aprender para vivir es incompatible con existir.
+
+Estado: es el objetivo de diseño. La red actual no lo cumple todavía: sigue aprendiendo lo que ya domina, y
+olvida en los bancos externos.
+
 El sustrato se elige por evidencia, en este orden: la red que mejor aprende, después la que aprende
 más rápido y después la que menos energía consume ([2.5](#25-plan-de-investigación-por-etapas)).
 Hoy es una red en tasas de piramidales de dos compartimentos, con plasticidad local por ráfagas en
@@ -326,9 +339,15 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    con semillas nuevas (regla 9 de [2.5](#25-plan-de-investigación-por-etapas)). La versión con el sueño de episodios y el silencio de la
    vida está armada en la rama `agent/bateria` y espera la medición de cada una. La cola completa está en
    [8.6](#86-revisión-de-lo-descartado).
+17. **Un mundo con varias redes y recursos compartidos** (después de la vida de desafíos). Dos entornos con la
+   misma red y sin avisarle en cuál está: uno tranquilo, sola y con recursos que alcanzan, y otro con competidoras
+   que agotan lo conocido. Predicción: en el tranquilo descansa, y en el otro explora. La refutaría que explore igual en
+   los dos, o que en el segundo reaccione cuando ya no le queda reserva. Con herencia entre generaciones, el mundo podría
+   además seleccionar cuánto explora por gusto cada linaje.
 
-El orden de trabajo vigente: primero las correcciones generales de la red (puntos 1, 2 y 6, medidas
-con el examen único), después la herencia entre generaciones (punto 3).
+El orden de trabajo vigente (metadato: 2026-12-26): primero la vida de desafíos y el aprendizaje según la suficiencia
+(regla 10 de [2.5](#25-plan-de-investigación-por-etapas)), junto con la versión que reúne las piezas que ayudan
+(regla 9); después el mundo con varias redes (punto 17) y la herencia entre generaciones (punto 3).
 
 Todo lo que figura abajo está medido con los scripts de `experiments/`, y los archivos de cada
 corrida están en `results/`. El documento separa lo **medido** de lo que sigue siendo
@@ -547,6 +566,9 @@ sustituto de tasas no se trasladó a spikes ([6.1.5](#615-etapa-3-crédito-entre
 
 10. **La suficiencia es el estado de reposo** (metadato: 2026-12-26). La red aprende cuando lo que sabe no
     alcanza para el desafío que enfrenta. Cuando alcanza, deja de cambiar lo que ya sabe y lo conserva.
+    - **Qué es el riesgo vital.** Que lo que sabe deje de alcanzar para el objetivo, por un desafío nuevo o por un
+      cambio del entorno. Ese riesgo abre el aprendizaje; la energía baja, por sí sola, no. Logrado el objetivo, y
+      sin cambios, no hay riesgo. Para que valga, el mundo tiene que permitir vivir de un desafío dominado.
     - **Reposo atento.** Con el desafío dominado sigue percibiendo y anticipando. El aprendizaje se reabre si
       cambia el desafío, o si el desafío es el mismo y cambió el entorno.
     - **Convivencia.** Aprender algo nuevo no pisa lo anterior. Si cambia una parte de lo conocido, se
@@ -554,6 +576,14 @@ sustituto de tasas no se trasladó a spikes ([6.1.5](#615-etapa-3-crédito-entre
     - **Sin hambre de aprender.** Si nada cambia y el objetivo está logrado, lo que sabe es suficiente para
       vivir. La energía se repone actuando con lo que sabe: una red que necesita aprender siempre para
       sobrevivir no es viable.
+    - **Explorar premia; no explorar no mata.** Hay dos motivos para explorar. Por necesidad: lo que sabe no alcanza
+      y no mejora. Por gusto: con reserva de sobra y sin riesgo, da un premio chico que se agota con lo
+      conocido. No hacerlo no cuesta energía ni abre el aprendizaje de lo dominado, y se corta apenas baja la reserva o
+      aparece un riesgo. Estado: hipótesis, sin construir; va después de la suficiencia.
+    - **El entorno decide cuánto hay que explorar.** Sola y sin amenaza, una red quieta no pierde nada. Con otras que
+      compiten por los mismos recursos, la que explora los acapara y la quieta pierde capacidad de vivir: ahí
+      explorar es necesidad. No pide una regla aparte: es el mismo riesgo vital, lo que sabe deja de alcanzar porque cambió el
+      entorno. Lo que sí pide es notarlo a tiempo, por la caída de lo que obtiene y antes de quedarse sin reserva.
     - **Cómo se mide.** Una vida larga sin cambios después de dominar un desafío: el cambio de los pesos y la
       energía de aprender tienden a cero, y el rendimiento se sostiene. Estado: sin medir; ninguna versión
       actual lo cumple por diseño.
