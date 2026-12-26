@@ -45,3 +45,10 @@ carro m3_t03 401 21s carro_final=397 carro_rapidez=-1.6e+04 carro_spikes=-694
 pong m0_t01 400 30s pong_sesion=1.14 pong_vida=0.965 pong_mundo=14 pong_rapidez=-2.75e+04 pong_spikes=-1.11e+03
 pong m0_t03 400 28s pong_sesion=0.84 pong_vida=0.958 pong_mundo=14 pong_rapidez=-2.5e+04 pong_spikes=-763
 pong m3_t01 400 61s pong_sesion=0.696 pong_vida=0.981 pong_mundo=15 pong_rapidez=-2.25e+04 pong_spikes=-762
+pong m3_t03 400 55s pong_sesion=1.09 pong_vida=0.991 pong_mundo=15 pong_rapidez=-1.5e+04 pong_spikes=-633
+== 2026-12-26T09:47:05Z python3 experiments/exp_factorial.py w4 --semillas 400 --dir piloto
+w4 m0_t01 400 5s {'w4_vida': 11109.0, 'w4_anticipacion': 0.7057718793038688, 'w4_balance': -0.000597314566249098}
+w4 m0_t03 400 2s {'w4_vida': 4274.0, 'w4_anticipacion': 0.5268595041322314, 'w4_balance': -0.001161849798868691}
+w4 m3_t01 400 10s {'w4_vida': 12265.0, 'w4_anticipacion': 0.8145011907912146, 'w4_balance': -0.00025286885041841446}
+w4 m3_t03 400 25s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9602837417494879, 'w4_balance': -3.863597466669758e-05}
+== fin
