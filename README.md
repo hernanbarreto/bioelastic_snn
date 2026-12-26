@@ -545,6 +545,19 @@ sustituto de tasas no se trasladó a spikes ([6.1.5](#615-etapa-3-crédito-entre
    - **Lo que no cambia.** El criterio se escribe antes de medir, se mide con semillas nuevas, y los datos que
      sugirieron una pieza no la confirman.
 
+10. **La suficiencia es el estado de reposo** (metadato: 2026-12-26). La red aprende cuando lo que sabe no
+    alcanza para el desafío que enfrenta. Cuando alcanza, deja de cambiar lo que ya sabe y lo conserva.
+    - **Reposo atento.** Con el desafío dominado sigue percibiendo y anticipando. El aprendizaje se reabre si
+      cambia el desafío, o si el desafío es el mismo y cambió el entorno.
+    - **Convivencia.** Aprender algo nuevo no pisa lo anterior. Si cambia una parte de lo conocido, se
+      reaprende esa parte.
+    - **Sin hambre de aprender.** Si nada cambia y el objetivo está logrado, lo que sabe es suficiente para
+      vivir. La energía se repone actuando con lo que sabe: una red que necesita aprender siempre para
+      sobrevivir no es viable.
+    - **Cómo se mide.** Una vida larga sin cambios después de dominar un desafío: el cambio de los pesos y la
+      energía de aprender tienden a cero, y el rendimiento se sostiene. Estado: sin medir; ninguna versión
+      actual lo cumple por diseño.
+
 **Reorientación: necesidad, plasticidad y supervivencia** (metadato: 2026-12-19). La etapa 3
 enseñó cada capa con la etiqueta de la respuesta correcta transportada por reglas locales, el
 problema clásico del campo. El avance fue chico: la sonda de la capa 3 pasó de 27.49 % (H3d) a
