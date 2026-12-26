@@ -252,3 +252,15 @@ montana m3_t03 6038 47s montana_final=-200 montana_rapidez=-1e+05 montana_spikes
 montana m0_t01 6039 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.11e+03 primera_llegada=-1e+05
 montana m0_t03 6039 24s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-916 primera_llegada=-1e+05
 montana m3_t01 6039 58s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-982 primera_llegada=-1e+05
+montana m3_t03 6039 47s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-925 primera_llegada=-1e+05
+== 2026-12-26T11:25:13Z python3 experiments/exp_factorial.py w4 --semillas 6100-6139
+w4 m0_t01 6100 4s {'w4_vida': 7100.0, 'w4_anticipacion': 0.6051394020826335, 'w4_balance': -0.0004259272290081458}
+w4 m0_t03 6100 2s {'w4_vida': 4374.0, 'w4_anticipacion': 0.5720196534781484, 'w4_balance': -0.0009684987379074299}
+w4 m3_t01 6100 20s {'w4_vida': 20890.0, 'w4_anticipacion': 0.8301873935264055, 'w4_balance': -0.0001211057980887086}
+w4 m3_t03 6100 21s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9433805476864967, 'w4_balance': -5.043044000001898e-05}
+w4 m0_t01 6101 11s {'w4_vida': 20541.0, 'w4_anticipacion': 0.8014482990906029, 'w4_balance': -9.512624073092746e-05}
+w4 m0_t03 6101 8s {'w4_vida': 17253.0, 'w4_anticipacion': 0.7617117117117117, 'w4_balance': -4.31333281396894e-05}
+w4 m3_t01 6101 8s {'w4_vida': 12275.0, 'w4_anticipacion': 0.8979535903526402, 'w4_balance': -4.6742146098177766e-05}
+w4 m3_t03 6101 16s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9585280373831776, 'w4_balance': -4.0790424000026035e-05}
+w4 m0_t01 6102 5s {'w4_vida': 10159.0, 'w4_anticipacion': 0.8513853904282116, 'w4_balance': -0.00025337784349802224}
+Terminated
