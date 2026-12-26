@@ -599,3 +599,8 @@ senal pong 100 0
 senal pong_nivel 100 13
 senal pong 101 0
 senal pong_nivel 101 15
+senal pong 102 0
+senal pong_nivel 102 14
+senal pong 103 0
+senal pong_nivel 103 15
+== fin
