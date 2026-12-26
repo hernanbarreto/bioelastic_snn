@@ -182,5 +182,20 @@
   },
   "control": "si gana: el default con más unidades y el mismo gasto de spikes, en los mundos que gane, descriptivo (Lo que sigue 14)",
   "sin_ver_antes": "en la versión entera las piezas pueden pisarse. La unión de 1 y 2 tiene tests; la de 3 y 5 con ellas se prueba en el código antes de medir"
+ },
+ "promocion_sueno": {
+  "fecha": "2026-12-26",
+  "que": "el sueño de episodios pasa al default por la regla 9: gana en los tres bancos, cumple en W4 con 272 semillas y no daña Pong con 90 pares. Antes se cubre el hueco: CartPole y MountainCar, que tenían 5 pares",
+  "semillas": {
+   "carro": [
+    8200,
+    8220
+   ],
+   "montana": [
+    8200,
+    8210
+   ]
+  },
+  "regla": "solo lo frena un daño demostrado en el retorno final (nivel 1): IC del 95 % entero bajo 0 y pérdida media del 10 % o más del default. Una mirada. La duda y los pasos hasta el criterio se informan y no frenan"
  }
 }
