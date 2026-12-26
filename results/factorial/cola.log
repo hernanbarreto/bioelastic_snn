@@ -719,3 +719,9 @@ breakout m3_t03 6034 75s breakout_final=2.83 breakout_rapidez=-1.03e+05 breakout
 breakout m0_t01 6035 41s breakout_final=3.08 breakout_rapidez=-1.11e+05 breakout_spikes=-942 breakout_sigue=0
 breakout m0_t03 6035 36s breakout_final=2.46 breakout_rapidez=-2e+05 breakout_spikes=-832 breakout_sigue=0
 breakout m3_t01 6035 52s breakout_final=8.64 breakout_rapidez=-1.91e+04 breakout_spikes=-676 breakout_sigue=1
+breakout m3_t03 6035 77s breakout_final=3.77 breakout_rapidez=-3.72e+04 breakout_spikes=-797 breakout_sigue=0
+breakout m0_t01 6036 43s breakout_final=2.6 breakout_rapidez=-2e+05 breakout_spikes=-1.09e+03 breakout_sigue=0
+breakout m0_t03 6036 38s breakout_final=2.99 breakout_rapidez=-1.56e+05 breakout_spikes=-1.07e+03 breakout_sigue=0
+breakout m3_t01 6036 93s breakout_final=2.52 breakout_rapidez=-2e+05 breakout_spikes=-1.05e+03 breakout_sigue=0
+breakout m3_t03 6036 74s breakout_final=3.01 breakout_rapidez=-1.8e+05 breakout_spikes=-922 breakout_sigue=0
+breakout m0_t01 6037 37s breakout_final=2.33 breakout_rapidez=-2e+05 breakout_spikes=-1.07e+03 breakout_sigue=0
