@@ -226,3 +226,8 @@ medicion default breakout 7001 {'breakout': 13.81, 'llega': True, 'pasos_hasta':
 medicion bc1 breakout 7001 {'breakout': 9.96, 'llega': True, 'pasos_hasta': 21010.0, 'deuda': 0.375, 'spikes': 752.246, 'sinapsis': 417.822, 'E_final': 0.695, 'modo_bajo': 0.579, 'cpu_s': 58.848}
 medicion default carro 7001 {'carro': 383.61, 'llega': True, 'pasos_hasta': 17265.0, 'deuda': 0.4, 'spikes': 834.42, 'sinapsis': 1303.534, 'E_final': 0.7, 'modo_bajo': 0.0, 'cpu_s': 16.365}
 medicion bc1 carro 7001 {'carro': 421.88, 'llega': True, 'pasos_hasta': 19232.0, 'deuda': 0.1, 'spikes': 595.071, 'sinapsis': 996.357, 'E_final': 0.7, 'modo_bajo': 0.278, 'cpu_s': 12.445}
+medicion default montana 7001 {'montana': -200.0, 'llega': False, 'pasos_hasta': 100000.0, 'deuda': 1.0, 'spikes': 910.065, 'sinapsis': 1035.107, 'E_final': -134.647, 'modo_bajo': 0.0, 'cpu_s': 45.2}
+medicion bc1 montana 7001 {'montana': -200.0, 'llega': False, 'pasos_hasta': 100000.0, 'deuda': 1.0, 'spikes': 601.432, 'sinapsis': 864.221, 'E_final': -103.1, 'modo_bajo': 0.99, 'cpu_s': 52.334}
+medicion default pong 7002 {'pong_sesion': 0.917, 'pong_vida': 0.974, 'pong_mundo': 15.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 25000.0, 'deuda': 0.533, 'spikes': 740.117, 'sinapsis': 1098.787, 'E_final': -1.636, 'cpu_s': 55.604}
+medicion bc1 pong 7002 {'pong_sesion': 1.07, 'pong_vida': 1.0, 'pong_mundo': 15.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 25000.0, 'deuda': 0.25, 'spikes': 469.511, 'sinapsis': 934.387, 'E_final': 0.682, 'cpu_s': 50.86}
+medicion default breakout 7002 {'breakout': 2.95, 'llega': True, 'pasos_hasta': 173458.0, 'deuda': 1.0, 'spikes': 1036.701, 'sinapsis': 505.607, 'E_final': -205.685, 'modo_bajo': 0.0, 'cpu_s': 68.34}
