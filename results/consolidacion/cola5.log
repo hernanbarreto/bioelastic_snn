@@ -8,3 +8,5 @@ pareada w4 7001 {'anterior': {'w4_vida': 30000.0, 'w4_anticipacion': 0.947357789
 pareada breakout 7000 {'anterior': {'breakout': 10.39}, 'con_cota': {'breakout': 10.39}, 'identica': True}
 pareada breakout 7001 {'anterior': {'breakout': 13.81}, 'con_cota': {'breakout': 13.81}, 'identica': True}
 pareada montana 7000 {'anterior': {'montana': -200.0}, 'con_cota': {'montana': -200.0}, 'identica': True}
+pareada montana 7001 {'anterior': {'montana': -200.0}, 'con_cota': {'montana': -200.0}, 'identica': True}
+== fin
