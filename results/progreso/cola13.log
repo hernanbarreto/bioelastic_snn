@@ -33,3 +33,19 @@ montana sil_300 s457 cpu 49s final -200.000 llega False pasos_hasta 100000.000 e
 montana sil_1000 s457 cpu 50s final -200.000 llega False pasos_hasta 100000.000 exitos 36 alguna_cima True primer_exito 3148.000 primer_exito_episodio 16.000 episodios 507 spikes 927.241
 montana default s458 cpu 44s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1051.875
 montana sil_100 s458 cpu 51s final -200.000 llega False pasos_hasta 100000.000 exitos 14 alguna_cima True primer_exito 2169.000 primer_exito_episodio 11.000 episodios 502 spikes 1068.307
+montana sil_300 s458 cpu 50s final -190.580 llega False pasos_hasta 100000.000 exitos 116 alguna_cima True primer_exito 6391.000 primer_exito_episodio 32.000 episodios 520 spikes 1112.170
+montana sil_1000 s458 cpu 57s final -175.310 llega False pasos_hasta 100000.000 exitos 172 alguna_cima True primer_exito 2392.000 primer_exito_episodio 12.000 episodios 532 spikes 1132.531
+montana default s459 cpu 45s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 993.680
+montana sil_100 s459 cpu 53s final -200.000 llega False pasos_hasta 100000.000 exitos 35 alguna_cima True primer_exito 1932.000 primer_exito_episodio 10.000 episodios 504 spikes 990.347
+montana sil_300 s459 cpu 53s final -200.000 llega False pasos_hasta 100000.000 exitos 74 alguna_cima True primer_exito 3954.000 primer_exito_episodio 20.000 episodios 512 spikes 947.950
+montana sil_1000 s459 cpu 60s final -200.000 llega False pasos_hasta 100000.000 exitos 78 alguna_cima True primer_exito 3394.000 primer_exito_episodio 17.000 episodios 518 spikes 895.032
+default {'cumplen': 0, 'llegan': 0, 'final': -200.0, 'spikes': 1003.325614}
+    [(None, None, None, None), (None, None, None, None), (None, None, None, None), (None, None, None, None), (None, None, None, None), (None, None, None, None), (None, None, None, None), (None, None, None, None), (None, None, None, None), (None, None, None, None)]
+sil_100 {'cumplen': 2, 'llegan': 10, 'final': -186.359, 'spikes': 1027.1373209999997}
+    [(15, 0.19, 0.21, 12), (32, 0.17, 0.0, 280), (14, 0.1, 0.0, 401), (38, 0.21, 0.98, 11), (14, 0.13, 0.0, 295), (25, 0.1, 0.0, 408), (16, 0.22, 1.0, 6), (18, 0.16, 0.0, 364), (11, 0.13, 0.0, 405), (10, 0.2, 0.0, 270)]
+sil_300 {'cumplen': 1, 'llegan': 10, 'final': -183.564, 'spikes': 1037.976557}
+    [(34, 0.22, 0.93, 8), (20, 0.27, 0.69, 9), (17, 0.23, 0.11, 35), (21, 0.23, 0.49, 13), (22, 0.18, 0.29, 37), (16, 0.22, 0.19, 30), (25, 0.21, 0.35, 13), (17, 0.22, 0.0, 247), (32, 0.24, 0.29, 10), (20, 0.27, 0.0, 152)]
+sil_1000 {'cumplen': 4, 'llegan': 10, 'final': -166.397, 'spikes': 1038.550077}
+    [(26, 0.27, 1.0, 23), (23, 0.25, 0.44, 14), (31, 0.22, 0.32, 16), (31, 0.27, 0.99, 13), (18, 0.32, 1.0, 22), (28, 0.25, 0.29, 13), (18, 0.25, 0.99, 10), (16, 0.23, 0.0, 313), (12, 0.21, 0.56, 16), (17, 0.25, 0.0, 116)]
+elegido None
+== fin
