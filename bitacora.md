@@ -6,7 +6,7 @@ Se guarda en la rama `control` del repo, porque la máquina de trabajo puede ree
 ## Estado
 - ACTIVOS (máximo 2, Opus 5.6):
   - explorar en la elección: agente a28447cc337b4d18f, worktree wt/progreso, rama agent/progreso.
-  - batería, modos contra tasa: worktree wt/bateria, rama agent/bateria, agente ID_BATERIA.
+  - batería, modos contra tasa: worktree wt/bateria, rama agent/bateria, agente a216db5834ddc45fd.
 - EN ESPERA:
   1. mundo validado donde el default olvide (requisito de todo lo que combate el olvido).
   2. velocidad por modo en actor y crítico (velocidad inicial, punto 1 de «Lo que sigue»).
