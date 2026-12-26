@@ -20,7 +20,10 @@ propias visitas (tau_r y tau_l), y LP(x) = suma x_i (lenta_i - rápida_i) / suma
 Nulo exacto, `congelada`: la misma vida leída por la red final, que ya no aprende. Su progreso verdadero es cero:
 lo que la señal marque ahí es mezcla de situaciones distintas dentro de una zona, no aprendizaje.
 
-    python experiments/diag_progreso.py correr {montana|carro|pong|breakout} A-B
+Con `montana_explora`, las mismas señales sobre vidas que sí recorren la montaña (C sin el premio del nacimiento,
+6.28): contesta si en el terreno nuevo hay algo que aprender, que el default no podría mostrar porque no llega.
+
+    python experiments/diag_progreso.py correr {montana|montana_explora|carro|pong|breakout} A-B
     python experiments/diag_progreso.py informe
 """
 from __future__ import annotations
@@ -204,11 +207,17 @@ def resumen(mundo: str, d: dict) -> dict:
 
 
 def correr(mundo: str, semillas: list[int]) -> None:
+    m = mundo.removesuffix("_explora")
+    if m != mundo:
+        import diag_curiosidad as DC
+        C.registrar_versiones()
     for s in semillas:
         f = SALIDA / mundo / f"s{s}.json"
         if f.exists():
             continue
-        r = resumen(mundo, vida(mundo, s))
+        if m != mundo:
+            DC.poner("cu_tarde")
+        r = resumen(m, vida(m, s, "default" if m == mundo else "cu"))
         C._guardar(f, r)
         print(mundo, s, "listo", flush=True)
 
