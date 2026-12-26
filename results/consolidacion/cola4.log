@@ -176,3 +176,10 @@ ct4_t3000 breakout 105 {'breakout': 1.82} E -561.7 cpu 72
 default_m2 pong 103 {'pong_sesion': 1.045, 'pong_vida': 1.0, 'pong_mundo': 15.0} E 0.1 cpu 44
 default_m2 pong 104 {'pong_sesion': 1.528, 'pong_vida': 1.0, 'pong_mundo': 15.0} E 0.1 cpu 47
 default_m2 pong 105 {'pong_sesion': 0.54, 'pong_vida': 0.939, 'pong_mundo': 11.0} E -0.2 cpu 55
+default_m2 breakout 103 {'breakout': 3.24} E -287.2 cpu 80
+default_m2 breakout 104 {'breakout': 3.64} E -76.5 cpu 83
+default_m2 breakout 105 {'breakout': 2.41} E -395.9 cpu 78
+default_m2 carro 103 {'carro': 461.63} E 0.7 cpu 12
+default_m2 carro 104 {'carro': 445.7} E 0.7 cpu 14
+default_m2 carro 105 {'carro': 397.45} E 0.7 cpu 15
+default_m2 breakout 102 {'breakout': 1.43} E -614.4 cpu 80
