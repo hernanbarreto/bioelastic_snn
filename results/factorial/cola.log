@@ -1,0 +1,768 @@
+== 2026-12-26T09:21:32Z python3 experiments/exp_factorial.py correr montana --semillas 400-403 --dir piloto
+montana m0_t01 400 29s montana_final=-192 montana_rapidez=-1e+05 montana_spikes=-977 primera_llegada=-8.08e+04 despues_de_llegar=0.33
+montana m0_t03 400 26s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.08e+03 primera_llegada=-1e+05
+montana m3_t01 400 57s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-958 primera_llegada=-1e+05
+montana m3_t03 400 69s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-909 primera_llegada=-1e+05
+montana m0_t01 401 30s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.06e+03 primera_llegada=-1e+05
+montana m0_t03 401 26s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-879 primera_llegada=-1e+05
+montana m3_t01 401 60s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-828 primera_llegada=-1e+05
+montana m3_t03 401 56s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-856 primera_llegada=-1e+05
+montana m0_t01 402 34s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-985 primera_llegada=-1e+05
+/home/claude/wt/bateria/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+montana m0_t03 402 37s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.12e+03 primera_llegada=-1e+05
+montana m3_t01 402 61s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-985 primera_llegada=-1e+05
+montana m3_t03 402 56s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.02e+03 primera_llegada=-1e+05
+montana m0_t01 403 30s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.09e+03 primera_llegada=-1e+05
+/home/claude/wt/bateria/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+montana m0_t03 403 27s montana_final=-146 montana_rapidez=-9.03e+04 montana_spikes=-1.04e+03 primera_llegada=-6.6e+04 despues_de_llegar=0.63
+montana m3_t01 403 76s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-899 primera_llegada=-1e+05
+montana m3_t03 403 53s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-857 primera_llegada=-1e+05
+== 2026-12-26T09:33:40Z python3 experiments/exp_factorial.py correr breakout --semillas 400-401 --dir piloto
+breakout m0_t01 400 41s breakout_final=9.89 breakout_rapidez=-5.54e+04 breakout_spikes=-1.27e+03 breakout_sigue=1
+breakout m0_t03 400 40s breakout_final=2.78 breakout_rapidez=-1.78e+05 breakout_spikes=-1.08e+03 breakout_sigue=0
+breakout m3_t01 400 74s breakout_final=2.74 breakout_rapidez=-2e+05 breakout_spikes=-1.07e+03 breakout_sigue=0
+breakout m3_t03 400 74s breakout_final=2.88 breakout_rapidez=-5.36e+04 breakout_spikes=-1.03e+03 breakout_sigue=0
+breakout m0_t01 401 50s breakout_final=2.36 breakout_rapidez=-2e+05 breakout_spikes=-1.2e+03 breakout_sigue=0
+breakout m0_t03 401 38s breakout_final=2.46 breakout_rapidez=-2e+05 breakout_spikes=-999 breakout_sigue=0
+breakout m3_t01 401 104s breakout_final=2.45 breakout_rapidez=-2e+05 breakout_spikes=-1.17e+03 breakout_sigue=0
+breakout m3_t03 401 74s breakout_final=2.9 breakout_rapidez=-1.89e+05 breakout_spikes=-1.11e+03 breakout_sigue=0
+== 2026-12-26T09:41:56Z python3 experiments/exp_factorial.py correr carro --semillas 400-401 --dir piloto
+carro m0_t01 400 9s carro_final=398 carro_rapidez=-1.12e+04 carro_spikes=-922
+/home/claude/wt/bateria/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+carro m0_t03 400 14s carro_final=337 carro_rapidez=-1.19e+04 carro_spikes=-1.27e+03
+carro m3_t01 400 21s carro_final=271 carro_rapidez=-1.13e+04 carro_spikes=-1.14e+03
+carro m3_t03 400 26s carro_final=411 carro_rapidez=-1.14e+04 carro_spikes=-1.11e+03
+carro m0_t01 401 11s carro_final=402 carro_rapidez=-1.37e+04 carro_spikes=-622
+/home/claude/wt/bateria/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+carro m0_t03 401 14s carro_final=320 carro_rapidez=-1.12e+04 carro_spikes=-1.27e+03
+carro m3_t01 401 16s carro_final=339 carro_rapidez=-1.47e+04 carro_spikes=-628
+carro m3_t03 401 21s carro_final=397 carro_rapidez=-1.6e+04 carro_spikes=-694
+== 2026-12-26T09:44:10Z python3 experiments/exp_factorial.py correr pong --semillas 400 --dir piloto
+pong m0_t01 400 30s pong_sesion=1.14 pong_vida=0.965 pong_mundo=14 pong_rapidez=-2.75e+04 pong_spikes=-1.11e+03
+pong m0_t03 400 28s pong_sesion=0.84 pong_vida=0.958 pong_mundo=14 pong_rapidez=-2.5e+04 pong_spikes=-763
+pong m3_t01 400 61s pong_sesion=0.696 pong_vida=0.981 pong_mundo=15 pong_rapidez=-2.25e+04 pong_spikes=-762
+pong m3_t03 400 55s pong_sesion=1.09 pong_vida=0.991 pong_mundo=15 pong_rapidez=-1.5e+04 pong_spikes=-633
+== 2026-12-26T09:47:05Z python3 experiments/exp_factorial.py w4 --semillas 400 --dir piloto
+w4 m0_t01 400 5s {'w4_vida': 11109.0, 'w4_anticipacion': 0.7057718793038688, 'w4_balance': -0.000597314566249098}
+w4 m0_t03 400 2s {'w4_vida': 4274.0, 'w4_anticipacion': 0.5268595041322314, 'w4_balance': -0.001161849798868691}
+w4 m3_t01 400 10s {'w4_vida': 12265.0, 'w4_anticipacion': 0.8145011907912146, 'w4_balance': -0.00025286885041841446}
+w4 m3_t03 400 25s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9602837417494879, 'w4_balance': -3.863597466669758e-05}
+== fin
+== 2026-12-26T09:48:46Z python3 experiments/exp_factorial.py correr montana --semillas 6000-6039
+montana m0_t01 6000 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.11e+03 primera_llegada=-1e+05
+/home/claude/wt/bateria/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+montana m0_t03 6000 24s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.06e+03 primera_llegada=-1e+05
+montana m3_t01 6000 54s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-995 primera_llegada=-1e+05
+montana m3_t03 6000 48s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.06e+03 primera_llegada=-1e+05
+montana m0_t01 6001 23s montana_final=-181 montana_rapidez=-1e+05 montana_spikes=-1.02e+03 primera_llegada=-4.32e+04 despues_de_llegar=0.04
+montana m0_t03 6001 22s montana_final=-187 montana_rapidez=-1e+05 montana_spikes=-1.09e+03 primera_llegada=-5.94e+04 despues_de_llegar=0.09
+montana m3_t01 6001 51s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-944 primera_llegada=-1e+05
+montana m3_t03 6001 50s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.03e+03 primera_llegada=-1e+05
+montana m0_t01 6002 23s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.01e+03 primera_llegada=-1e+05
+montana m0_t03 6002 19s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.05e+03 primera_llegada=-1e+05
+montana m3_t01 6002 45s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-975 primera_llegada=-1e+05
+montana m3_t03 6002 47s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.07e+03 primera_llegada=-1e+05
+montana m0_t01 6003 24s montana_final=-195 montana_rapidez=-1e+05 montana_spikes=-1.01e+03 primera_llegada=-6.18e+04 despues_de_llegar=0.13
+/home/claude/wt/bateria/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+montana m0_t03 6003 26s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.23e+03 primera_llegada=-1e+05
+montana m3_t01 6003 47s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-978 primera_llegada=-1e+05
+montana m3_t03 6003 47s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.06e+03 primera_llegada=-1e+05
+montana m0_t01 6004 32s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.03e+03 primera_llegada=-1e+05
+montana m0_t03 6004 25s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.06e+03 primera_llegada=-1e+05
+montana m3_t01 6004 59s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-951 primera_llegada=-1e+05
+montana m3_t03 6004 76s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-983 primera_llegada=-1e+05
+montana m0_t01 6005 23s montana_final=-152 montana_rapidez=-9.67e+04 montana_spikes=-1.3e+03 primera_llegada=-4.9e+04 despues_de_llegar=0.06
+/home/claude/wt/bateria/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+montana m0_t03 6005 23s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-971 primera_llegada=-7.82e+04 despues_de_llegar=0.02
+montana m3_t01 6005 44s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.04e+03 primera_llegada=-1e+05
+montana m3_t03 6005 46s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.02e+03 primera_llegada=-1e+05
+montana m0_t01 6006 23s montana_final=-142 montana_rapidez=-9.13e+04 montana_spikes=-1.2e+03 primera_llegada=-4.56e+04 despues_de_llegar=0.21
+/home/claude/wt/bateria/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+montana m0_t03 6006 23s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.18e+03 primera_llegada=-1e+05
+montana m3_t01 6006 52s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-932 primera_llegada=-1e+05
+montana m3_t03 6006 57s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.02e+03 primera_llegada=-1e+05
+montana m0_t01 6007 24s montana_final=-171 montana_rapidez=-1e+05 montana_spikes=-1.02e+03 primera_llegada=-7.26e+04 despues_de_llegar=0.37
+/home/claude/wt/bateria/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+montana m0_t03 6007 25s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.11e+03 primera_llegada=-1e+05
+montana m3_t01 6007 50s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-986 primera_llegada=-1e+05
+montana m3_t03 6007 50s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.04e+03 primera_llegada=-1e+05
+montana m0_t01 6008 23s montana_final=-170 montana_rapidez=-1e+05 montana_spikes=-1.16e+03 primera_llegada=-6.44e+04 despues_de_llegar=0.03
+/home/claude/wt/bateria/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+montana m0_t03 6008 24s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.21e+03 primera_llegada=-1e+05
+montana m3_t01 6008 49s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.05e+03 primera_llegada=-1e+05
+montana m3_t03 6008 51s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.08e+03 primera_llegada=-1e+05
+montana m0_t01 6009 26s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.16e+03 primera_llegada=-1e+05
+montana m0_t03 6009 23s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-910 primera_llegada=-1e+05
+montana m3_t01 6009 53s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.07e+03 primera_llegada=-1e+05
+montana m3_t03 6009 45s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1e+03 primera_llegada=-1e+05
+montana m0_t01 6010 21s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.02e+03 primera_llegada=-1e+05
+/home/claude/wt/bateria/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+montana m0_t03 6010 20s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.1e+03 primera_llegada=-1e+05
+montana m3_t01 6010 44s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.04e+03 primera_llegada=-1e+05
+montana m3_t03 6010 43s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-985 primera_llegada=-1e+05
+montana m0_t01 6011 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-976 primera_llegada=-1e+05
+montana m0_t03 6011 21s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-899 primera_llegada=-1e+05
+montana m3_t01 6011 44s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-666 primera_llegada=-1e+05
+montana m3_t03 6011 45s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-669 primera_llegada=-1e+05
+montana m0_t01 6012 23s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-955 primera_llegada=-1e+05
+montana m0_t03 6012 23s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-997 primera_llegada=-1e+05
+montana m3_t01 6012 46s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.05e+03 primera_llegada=-1e+05
+montana m3_t03 6012 47s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.07e+03 primera_llegada=-1e+05
+montana m0_t01 6013 23s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-872 primera_llegada=-1e+05
+/home/claude/wt/bateria/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+montana m0_t03 6013 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.06e+03 primera_llegada=-9e+04
+montana m3_t01 6013 44s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-817 primera_llegada=-1e+05
+montana m3_t03 6013 48s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-879 primera_llegada=-1e+05
+montana m0_t01 6014 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-984 primera_llegada=-1e+05
+/home/claude/wt/bateria/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+montana m0_t03 6014 24s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.02e+03 primera_llegada=-1e+05
+montana m3_t01 6014 48s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-898 primera_llegada=-1e+05
+montana m3_t03 6014 47s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-839 primera_llegada=-1e+05
+montana m0_t01 6015 27s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.02e+03 primera_llegada=-1e+05
+montana m0_t03 6015 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-892 primera_llegada=-1e+05
+montana m3_t01 6015 50s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-852 primera_llegada=-1e+05
+montana m3_t03 6015 51s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-870 primera_llegada=-1e+05
+montana m0_t01 6016 28s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-952 primera_llegada=-1e+05
+/home/claude/wt/bateria/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+montana m0_t03 6016 25s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.09e+03 primera_llegada=-1e+05
+montana m3_t01 6016 54s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-845 primera_llegada=-1e+05
+montana m3_t03 6016 75s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-877 primera_llegada=-1e+05
+montana m0_t01 6017 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.15e+03 primera_llegada=-1e+05
+/home/claude/wt/bateria/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+montana m0_t03 6017 30s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.05e+03 primera_llegada=-1e+05
+montana m3_t01 6017 62s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.09e+03 primera_llegada=-1e+05
+montana m3_t03 6017 62s montana_final=-187 montana_rapidez=-1e+05 montana_spikes=-1.17e+03 primera_llegada=-7.24e+04 despues_de_llegar=0.21
+montana m0_t01 6018 26s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.05e+03 primera_llegada=-1e+05
+montana m0_t03 6018 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-930 primera_llegada=-1e+05
+montana m3_t01 6018 48s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-937 primera_llegada=-1e+05
+montana m3_t03 6018 44s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-945 primera_llegada=-1e+05
+montana m0_t01 6019 25s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-878 primera_llegada=-1e+05
+montana m0_t03 6019 21s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-772 primera_llegada=-1e+05
+montana m3_t01 6019 49s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-842 primera_llegada=-1e+05
+montana m3_t03 6019 50s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-863 primera_llegada=-1e+05
+montana m0_t01 6020 24s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.02e+03 primera_llegada=-1e+05
+montana m0_t03 6020 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-952 primera_llegada=-1e+05
+montana m3_t01 6020 44s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.06e+03 primera_llegada=-1e+05
+montana m3_t03 6020 48s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-939 primera_llegada=-1e+05
+montana m0_t01 6021 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-923 primera_llegada=-9.94e+04
+montana m0_t03 6021 25s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-849 primera_llegada=-1e+05
+montana m3_t01 6021 49s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-893 primera_llegada=-1e+05
+montana m3_t03 6021 46s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-996 primera_llegada=-1e+05
+montana m0_t01 6022 21s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.03e+03 primera_llegada=-9.76e+04
+montana m0_t03 6022 25s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.11e+03 primera_llegada=-1e+05
+montana m3_t01 6022 47s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-917 primera_llegada=-1e+05
+montana m3_t03 6022 54s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-826 primera_llegada=-1e+05
+montana m0_t01 6023 26s montana_final=-186 montana_rapidez=-1e+05 montana_spikes=-1.08e+03 primera_llegada=-6.52e+04 despues_de_llegar=0.24
+/home/claude/wt/bateria/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+montana m0_t03 6023 21s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.05e+03 primera_llegada=-1e+05
+montana m3_t01 6023 47s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.02e+03 primera_llegada=-1e+05
+montana m3_t03 6023 45s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-936 primera_llegada=-1e+05
+montana m0_t01 6024 21s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-992 primera_llegada=-1e+05
+montana m0_t03 6024 24s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-998 primera_llegada=-1e+05
+montana m3_t01 6024 52s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-828 primera_llegada=-1e+05
+montana m3_t03 6024 48s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-918 primera_llegada=-1e+05
+montana m0_t01 6025 19s montana_final=-162 montana_rapidez=-1e+05 montana_spikes=-996 primera_llegada=-7.38e+04 despues_de_llegar=0.36
+montana m0_t03 6025 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.04e+03 primera_llegada=-1e+05
+montana m3_t01 6025 48s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-825 primera_llegada=-1e+05
+montana m3_t03 6025 46s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-913 primera_llegada=-1e+05
+montana m0_t01 6026 23s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-969 primera_llegada=-1e+05
+montana m0_t03 6026 21s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-913 primera_llegada=-1e+05
+montana m3_t01 6026 44s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-962 primera_llegada=-1e+05
+montana m3_t03 6026 45s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1e+03 primera_llegada=-1e+05
+montana m0_t01 6027 21s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-979 primera_llegada=-1e+05
+/home/claude/wt/bateria/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+montana m0_t03 6027 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.03e+03 primera_llegada=-1e+05
+montana m3_t01 6027 44s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-983 primera_llegada=-1e+05
+montana m3_t03 6027 45s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-982 primera_llegada=-1e+05
+montana m0_t01 6028 22s montana_final=-168 montana_rapidez=-1e+05 montana_spikes=-1.16e+03 primera_llegada=-5.78e+04 despues_de_llegar=0.11
+/home/claude/wt/bateria/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+montana m0_t03 6028 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-974 primera_llegada=-1e+05
+montana m3_t01 6028 45s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1e+03 primera_llegada=-1e+05
+montana m3_t03 6028 44s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-985 primera_llegada=-1e+05
+montana m0_t01 6029 21s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.06e+03 primera_llegada=-1e+05
+montana m0_t03 6029 23s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-968 primera_llegada=-1e+05
+montana m3_t01 6029 43s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-949 primera_llegada=-1e+05
+montana m3_t03 6029 46s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-928 primera_llegada=-1e+05
+montana m0_t01 6030 20s montana_final=-129 montana_rapidez=-8.44e+04 montana_spikes=-993 primera_llegada=-5.06e+04 despues_de_llegar=0.47
+/home/claude/wt/bateria/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+montana m0_t03 6030 20s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.12e+03 primera_llegada=-1e+05
+montana m3_t01 6030 44s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-936 primera_llegada=-1e+05
+montana m3_t03 6030 46s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-940 primera_llegada=-1e+05
+montana m0_t01 6031 22s montana_final=-146 montana_rapidez=-9.48e+04 montana_spikes=-1.07e+03 primera_llegada=-6.06e+04 despues_de_llegar=0.56
+/home/claude/wt/bateria/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+montana m0_t03 6031 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-961 primera_llegada=-1e+05
+montana m3_t01 6031 47s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.09e+03 primera_llegada=-1e+05
+montana m3_t03 6031 46s montana_final=-145 montana_rapidez=-8.9e+04 montana_spikes=-1.1e+03 primera_llegada=-4.74e+04 despues_de_llegar=0.19
+montana m0_t01 6032 23s montana_final=-164 montana_rapidez=-1e+05 montana_spikes=-1.03e+03 primera_llegada=-5.06e+04 despues_de_llegar=0.28
+montana m0_t03 6032 20s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-994 primera_llegada=-1e+05
+montana m3_t01 6032 43s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.04e+03 primera_llegada=-1e+05
+montana m3_t03 6032 50s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-970 primera_llegada=-1e+05
+montana m0_t01 6033 23s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.06e+03 primera_llegada=-1e+05
+/home/claude/wt/bateria/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+montana m0_t03 6033 24s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.12e+03 primera_llegada=-1e+05
+montana m3_t01 6033 47s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.17e+03 primera_llegada=-1e+05
+montana m3_t03 6033 50s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.18e+03 primera_llegada=-1e+05
+montana m0_t01 6034 21s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-838 primera_llegada=-1e+05
+montana m0_t03 6034 25s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.04e+03 primera_llegada=-1e+05
+montana m3_t01 6034 44s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-970 primera_llegada=-1e+05
+montana m3_t03 6034 48s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.04e+03 primera_llegada=-1e+05
+montana m0_t01 6035 20s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-990 primera_llegada=-1e+05
+montana m0_t03 6035 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-821 primera_llegada=-1e+05
+montana m3_t01 6035 49s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-762 primera_llegada=-1e+05
+montana m3_t03 6035 45s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-763 primera_llegada=-1e+05
+montana m0_t01 6036 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.05e+03 primera_llegada=-1e+05
+/home/claude/wt/bateria/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+montana m0_t03 6036 23s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.06e+03 primera_llegada=-1e+05
+montana m3_t01 6036 56s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-898 primera_llegada=-1e+05
+montana m3_t03 6036 60s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-890 primera_llegada=-1e+05
+montana m0_t01 6037 27s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.08e+03 primera_llegada=-1e+05
+/home/claude/wt/bateria/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+montana m0_t03 6037 30s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.11e+03 primera_llegada=-1e+05
+montana m3_t01 6037 51s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.11e+03 primera_llegada=-1e+05
+montana m3_t03 6037 44s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.22e+03 primera_llegada=-1e+05
+montana m0_t01 6038 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.16e+03 primera_llegada=-1e+05
+/home/claude/wt/bateria/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+montana m0_t03 6038 29s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.17e+03 primera_llegada=-1e+05
+montana m3_t01 6038 46s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.02e+03 primera_llegada=-1e+05
+montana m3_t03 6038 47s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.07e+03 primera_llegada=-1e+05
+montana m0_t01 6039 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.11e+03 primera_llegada=-1e+05
+montana m0_t03 6039 24s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-916 primera_llegada=-1e+05
+montana m3_t01 6039 58s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-982 primera_llegada=-1e+05
+montana m3_t03 6039 47s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-925 primera_llegada=-1e+05
+== 2026-12-26T11:25:13Z python3 experiments/exp_factorial.py w4 --semillas 6100-6139
+w4 m0_t01 6100 4s {'w4_vida': 7100.0, 'w4_anticipacion': 0.6051394020826335, 'w4_balance': -0.0004259272290081458}
+w4 m0_t03 6100 2s {'w4_vida': 4374.0, 'w4_anticipacion': 0.5720196534781484, 'w4_balance': -0.0009684987379074299}
+w4 m3_t01 6100 20s {'w4_vida': 20890.0, 'w4_anticipacion': 0.8301873935264055, 'w4_balance': -0.0001211057980887086}
+w4 m3_t03 6100 21s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9433805476864967, 'w4_balance': -5.043044000001898e-05}
+w4 m0_t01 6101 11s {'w4_vida': 20541.0, 'w4_anticipacion': 0.8014482990906029, 'w4_balance': -9.512624073092746e-05}
+w4 m0_t03 6101 8s {'w4_vida': 17253.0, 'w4_anticipacion': 0.7617117117117117, 'w4_balance': -4.31333281396894e-05}
+w4 m3_t01 6101 8s {'w4_vida': 12275.0, 'w4_anticipacion': 0.8979535903526402, 'w4_balance': -4.6742146098177766e-05}
+w4 m3_t03 6101 16s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9585280373831776, 'w4_balance': -4.0790424000026035e-05}
+w4 m0_t01 6102 5s {'w4_vida': 10159.0, 'w4_anticipacion': 0.8513853904282116, 'w4_balance': -0.00025337784349802224}
+Terminated
+== 2026-12-26T11:27:06Z python3 experiments/diag_factorial.py correr --semillas 410-419
+m0_t01 base 410 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-886 primera_llegada=-1e+05 energía mecánica 0.13
+m0_t01 costo_fijo 410 22s montana_final=-199 montana_rapidez=-1e+05 montana_spikes=-950 primera_llegada=-8.08e+04 energía mecánica 0.70
+m0_t01 actor_sin_ocultas 410 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-893 primera_llegada=-1e+05 energía mecánica 0.08
+m0_t01 critico_sin_ocultas 410 25s montana_final=-186 montana_rapidez=-1e+05 montana_spikes=-900 primera_llegada=-7e+04 despues_de_llegar=0.31 energía mecánica 1.04
+m0_t01 sin_ocultas 410 27s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-950 primera_llegada=-1e+05 energía mecánica 0.25
+m0_t01 congelada 410 14s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-454 primera_llegada=-9.94e+04 energía mecánica 0.57
+m3_t03 base 410 47s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-878 primera_llegada=-1e+05 energía mecánica 0.03
+m3_t03 costo_fijo 410 45s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-950 primera_llegada=-1e+05 energía mecánica 0.19
+m3_t03 actor_sin_ocultas 410 51s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-894 primera_llegada=-1e+05 energía mecánica 0.11
+m3_t03 critico_sin_ocultas 410 47s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-935 primera_llegada=-1e+05 energía mecánica 0.64
+m3_t03 sin_ocultas 410 48s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-915 primera_llegada=-1e+05 energía mecánica 0.19
+m3_t03 congelada 410 16s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-376 primera_llegada=-9.94e+04 energía mecánica 0.53
+m0_t01 base 411 23s montana_final=-199 montana_rapidez=-1e+05 montana_spikes=-1.08e+03 primera_llegada=-5.1e+04 despues_de_llegar=0.01 energía mecánica 0.63
+m0_t01 costo_fijo 411 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-950 primera_llegada=-1e+05 energía mecánica 0.42
+m0_t01 actor_sin_ocultas 411 23s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.11e+03 primera_llegada=-1e+05 energía mecánica 0.11
+m0_t01 critico_sin_ocultas 411 24s montana_final=-160 montana_rapidez=-9.83e+04 montana_spikes=-1.12e+03 primera_llegada=-5.36e+04 despues_de_llegar=0.19 energía mecánica 1.12
+m0_t01 sin_ocultas 411 24s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.16e+03 primera_llegada=-1e+05 energía mecánica 0.19
+m0_t01 congelada 411 16s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-505 primera_llegada=-1e+05 energía mecánica 0.52
+m3_t03 base 411 48s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-979 primera_llegada=-1e+05 energía mecánica 0.04
+m3_t03 costo_fijo 411 47s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-950 primera_llegada=-1e+05 energía mecánica 0.56
+m3_t03 actor_sin_ocultas 411 43s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-971 primera_llegada=-1e+05 energía mecánica 0.11
+m3_t03 critico_sin_ocultas 411 42s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.08e+03 primera_llegada=-4.86e+04 despues_de_llegar=0 energía mecánica 0.78
+m3_t03 sin_ocultas 411 43s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.05e+03 primera_llegada=-1e+05 energía mecánica 0.11
+m3_t03 congelada 411 15s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-426 primera_llegada=-1e+05 energía mecánica 0.13
+m0_t01 base 412 21s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.08e+03 primera_llegada=-1e+05 energía mecánica 0.83
+m0_t01 costo_fijo 412 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-950 primera_llegada=-1e+05 energía mecánica 0.51
+m0_t01 actor_sin_ocultas 412 20s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.01e+03 primera_llegada=-1e+05 energía mecánica 0.07
+m0_t01 critico_sin_ocultas 412 23s montana_final=-191 montana_rapidez=-1e+05 montana_spikes=-1.03e+03 primera_llegada=-5.22e+04 despues_de_llegar=0.12 energía mecánica 1.02
+m0_t01 sin_ocultas 412 21s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.05e+03 primera_llegada=-1e+05 energía mecánica 0.18
+m0_t01 congelada 412 14s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-480 primera_llegada=-1e+05 energía mecánica 0.33
+m3_t03 base 412 45s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-874 primera_llegada=-1e+05 energía mecánica 0.02
+m3_t03 costo_fijo 412 48s montana_final=-193 montana_rapidez=-1e+05 montana_spikes=-950 primera_llegada=-7.3e+04 despues_de_llegar=0.15 energía mecánica 0.82
+m3_t03 actor_sin_ocultas 412 51s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-930 primera_llegada=-1e+05 energía mecánica 0.05
+m3_t03 critico_sin_ocultas 412 46s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-976 primera_llegada=-1e+05 energía mecánica 0.26
+m3_t03 sin_ocultas 412 55s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-976 primera_llegada=-1e+05 energía mecánica 0.11
+m3_t03 congelada 412 18s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-382 primera_llegada=-1e+05 energía mecánica 0.05
+m0_t01 base 413 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.01e+03 primera_llegada=-1e+05 energía mecánica 0.10
+m0_t01 costo_fijo 413 23s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-950 primera_llegada=-1e+05 energía mecánica 0.52
+m0_t01 actor_sin_ocultas 413 24s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-967 primera_llegada=-1e+05 energía mecánica 0.14
+m0_t01 critico_sin_ocultas 413 20s montana_final=-199 montana_rapidez=-1e+05 montana_spikes=-1.03e+03 primera_llegada=-8.02e+04 energía mecánica 0.70
+m0_t01 sin_ocultas 413 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.01e+03 primera_llegada=-1e+05 energía mecánica 0.17
+m0_t01 congelada 413 13s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-496 primera_llegada=-1e+05 energía mecánica 0.30
+m3_t03 base 413 46s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.02e+03 primera_llegada=-1e+05 energía mecánica 0.15
+m3_t03 costo_fijo 413 45s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-950 primera_llegada=-1e+05 energía mecánica 0.49
+m3_t03 actor_sin_ocultas 413 44s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.04e+03 primera_llegada=-1e+05 energía mecánica 0.11
+m3_t03 critico_sin_ocultas 413 47s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.05e+03 primera_llegada=-1e+05 energía mecánica 0.27
+m3_t03 sin_ocultas 413 49s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.06e+03 primera_llegada=-1e+05 energía mecánica 0.14
+m3_t03 congelada 413 17s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-446 primera_llegada=-1e+05 energía mecánica 0.16
+m0_t01 base 414 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-948 primera_llegada=-1e+05 energía mecánica 0.85
+m0_t01 costo_fijo 414 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-950 primera_llegada=-1e+05 energía mecánica 0.39
+m0_t01 actor_sin_ocultas 414 23s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-935 primera_llegada=-1e+05 energía mecánica 0.08
+m0_t01 critico_sin_ocultas 414 23s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-946 primera_llegada=-3.46e+04 despues_de_llegar=0.02 energía mecánica 1.06
+m0_t01 sin_ocultas 414 23s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-920 primera_llegada=-1e+05 energía mecánica 0.11
+m0_t01 congelada 414 15s montana_final=-199 montana_rapidez=-1e+05 montana_spikes=-443 primera_llegada=-8.4e+04 energía mecánica 0.83
+m3_t03 base 414 49s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-795 primera_llegada=-1e+05 energía mecánica 0.05
+m3_t03 costo_fijo 414 46s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-950 primera_llegada=-1e+05 energía mecánica 0.04
+m3_t03 actor_sin_ocultas 414 47s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-839 primera_llegada=-1e+05 energía mecánica 0.12
+m3_t03 critico_sin_ocultas 414 46s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-923 primera_llegada=-1e+05 energía mecánica 0.21
+m3_t03 sin_ocultas 414 46s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-871 primera_llegada=-1e+05 energía mecánica 0.15
+m3_t03 congelada 414 19s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-328 primera_llegada=-1e+05 energía mecánica 0.09
+m0_t01 base 415 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.04e+03 primera_llegada=-1e+05 energía mecánica 0.16
+m0_t01 costo_fijo 415 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-950 primera_llegada=-1e+05 energía mecánica 0.34
+m0_t01 actor_sin_ocultas 415 24s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.09e+03 primera_llegada=-1e+05 energía mecánica 0.10
+m0_t01 critico_sin_ocultas 415 28s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.03e+03 primera_llegada=-6.56e+04 despues_de_llegar=0 energía mecánica 0.84
+m0_t01 sin_ocultas 415 26s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.06e+03 primera_llegada=-1e+05 energía mecánica 0.19
+m0_t01 congelada 415 13s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-505 primera_llegada=-1e+05 energía mecánica 0.21
+m3_t03 base 415 50s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.04e+03 primera_llegada=-1e+05 energía mecánica 0.02
+m3_t03 costo_fijo 415 47s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-950 primera_llegada=-1e+05 energía mecánica 0.36
+m3_t03 actor_sin_ocultas 415 49s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.09e+03 primera_llegada=-1e+05 energía mecánica 0.14
+m3_t03 critico_sin_ocultas 415 43s montana_final=-181 montana_rapidez=-1e+05 montana_spikes=-1.15e+03 primera_llegada=-6.56e+04 despues_de_llegar=0.17 energía mecánica 1.02
+m3_t03 sin_ocultas 415 44s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.12e+03 primera_llegada=-1e+05 energía mecánica 0.23
+m3_t03 congelada 415 16s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-457 primera_llegada=-1e+05 energía mecánica 0.05
+m0_t01 base 416 23s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-950 primera_llegada=-1e+05 energía mecánica 0.25
+m0_t01 costo_fijo 416 20s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-950 primera_llegada=-1e+05 energía mecánica 0.54
+m0_t01 actor_sin_ocultas 416 23s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.02e+03 primera_llegada=-1e+05 energía mecánica 0.24
+m0_t01 critico_sin_ocultas 416 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-998 primera_llegada=-1e+05 energía mecánica 0.56
+m0_t01 sin_ocultas 416 25s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.03e+03 primera_llegada=-1e+05 energía mecánica 0.26
+m0_t01 congelada 416 15s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-459 primera_llegada=-1e+05 energía mecánica 0.23
+m3_t03 base 416 44s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.11e+03 primera_llegada=-1e+05 energía mecánica 0.45
+m3_t03 costo_fijo 416 45s montana_final=-173 montana_rapidez=-1e+05 montana_spikes=-950 primera_llegada=-6.08e+04 despues_de_llegar=0.13 energía mecánica 1.01
+m3_t03 actor_sin_ocultas 416 45s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.14e+03 primera_llegada=-1e+05 energía mecánica 0.19
+m3_t03 critico_sin_ocultas 416 48s montana_final=-158 montana_rapidez=-8.66e+04 montana_spikes=-1.13e+03 primera_llegada=-3.66e+04 despues_de_llegar=0.49 energía mecánica 1.25
+m3_t03 sin_ocultas 416 51s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.12e+03 primera_llegada=-1e+05 energía mecánica 0.27
+m3_t03 congelada 416 16s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-478 primera_llegada=-1e+05 energía mecánica 0.63
+m0_t01 base 417 23s montana_final=-198 montana_rapidez=-1e+05 montana_spikes=-1e+03 primera_llegada=-5.62e+04 despues_de_llegar=0.03 energía mecánica 0.82
+m0_t01 costo_fijo 417 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-950 primera_llegada=-1e+05 energía mecánica 0.33
+m0_t01 actor_sin_ocultas 417 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-964 primera_llegada=-1e+05 energía mecánica 0.07
+m0_t01 critico_sin_ocultas 417 22s montana_final=-188 montana_rapidez=-1e+05 montana_spikes=-1.03e+03 primera_llegada=-4.54e+04 despues_de_llegar=0.12 energía mecánica 1.15
+m0_t01 sin_ocultas 417 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-960 primera_llegada=-1e+05 energía mecánica 0.16
+m0_t01 congelada 417 17s montana_final=-182 montana_rapidez=-1e+05 montana_spikes=-500 primera_llegada=-7.24e+04 despues_de_llegar=0.33 energía mecánica 0.98
+m3_t03 base 417 52s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-956 primera_llegada=-1e+05 energía mecánica 0.23
+m3_t03 costo_fijo 417 49s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-950 primera_llegada=-1e+05 energía mecánica 0.31
+m3_t03 actor_sin_ocultas 417 44s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-964 primera_llegada=-1e+05 energía mecánica 0.18
+m3_t03 critico_sin_ocultas 417 52s montana_final=-190 montana_rapidez=-1e+05 montana_spikes=-1.01e+03 primera_llegada=-7.24e+04 despues_de_llegar=0.13 energía mecánica 0.90
+m3_t03 sin_ocultas 417 49s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-969 primera_llegada=-1e+05 energía mecánica 0.23
+m3_t03 congelada 417 15s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-417 primera_llegada=-1e+05 energía mecánica 0.22
+m0_t01 base 418 34s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-981 primera_llegada=-1e+05 energía mecánica 0.30
+m0_t01 costo_fijo 418 25s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-950 primera_llegada=-9.12e+04 energía mecánica 0.63
+m0_t01 actor_sin_ocultas 418 24s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-985 primera_llegada=-1e+05 energía mecánica 0.07
+m0_t01 critico_sin_ocultas 418 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-995 primera_llegada=-6.86e+04 despues_de_llegar=0.01 energía mecánica 0.66
+m0_t01 sin_ocultas 418 28s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-974 primera_llegada=-1e+05 energía mecánica 0.15
+m0_t01 congelada 418 17s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-479 primera_llegada=-1e+05 energía mecánica 0.37
+m3_t03 base 418 61s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-898 primera_llegada=-1e+05 energía mecánica 0.02
+m3_t03 costo_fijo 418 53s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-950 primera_llegada=-1e+05 energía mecánica 0.14
+m3_t03 actor_sin_ocultas 418 47s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-994 primera_llegada=-1e+05 energía mecánica 0.07
+m3_t03 critico_sin_ocultas 418 57s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-990 primera_llegada=-1e+05 energía mecánica 0.22
+m3_t03 sin_ocultas 418 48s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.02e+03 primera_llegada=-1e+05 energía mecánica 0.12
+m3_t03 congelada 418 15s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-425 primera_llegada=-1e+05 energía mecánica 0.10
+m0_t01 base 419 25s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-943 primera_llegada=-1e+05 energía mecánica 0.23
+m0_t01 costo_fijo 419 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-950 primera_llegada=-1e+05 energía mecánica 0.53
+m0_t01 actor_sin_ocultas 419 21s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-926 primera_llegada=-1e+05 energía mecánica 0.20
+m0_t01 critico_sin_ocultas 419 24s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-944 primera_llegada=-1e+05 energía mecánica 0.32
+m0_t01 sin_ocultas 419 23s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-954 primera_llegada=-1e+05 energía mecánica 0.24
+m0_t01 congelada 419 15s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-468 primera_llegada=-1e+05 energía mecánica 0.26
+m3_t03 base 419 45s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-922 primera_llegada=-1e+05 energía mecánica 0.19
+m3_t03 costo_fijo 419 45s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-950 primera_llegada=-1e+05 energía mecánica 0.27
+m3_t03 actor_sin_ocultas 419 46s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-963 primera_llegada=-1e+05 energía mecánica 0.15
+m3_t03 critico_sin_ocultas 419 45s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-946 primera_llegada=-1e+05 energía mecánica 0.24
+m3_t03 sin_ocultas 419 45s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-972 primera_llegada=-1e+05 energía mecánica 0.23
+m3_t03 congelada 419 15s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-401 primera_llegada=-1e+05 energía mecánica 0.17
+== 2026-12-26T12:31:17Z python3 experiments/exp_factorial.py w4 --semillas 6100-6139
+w4 m0_t03 6102 13s {'w4_vida': 30000.0, 'w4_anticipacion': 0.921537229783827, 'w4_balance': -6.55396453333531e-05}
+Terminated
+== 2026-12-26T12:31:57Z python3 experiments/diag_factorial.py correr --semillas 420-429 --celdas cruce --variantes cruces
+cruce cruce_000 420 59s montana_final=-199 montana_rapidez=-1e+05 montana_spikes=-1.06e+03 primera_llegada=-4.86e+04 despues_de_llegar=0.04 energía mecánica 0.77
+cruce cruce_003 420 56s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-990 primera_llegada=-1e+05 energía mecánica 0.16
+cruce cruce_030 420 58s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.03e+03 primera_llegada=-1e+05 energía mecánica 0.18
+cruce cruce_033 420 61s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-938 primera_llegada=-1e+05 energía mecánica 0.09
+cruce cruce_300 420 60s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.04e+03 primera_llegada=-1e+05 energía mecánica 0.37
+cruce cruce_303 420 60s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.01e+03 primera_llegada=-1e+05 energía mecánica 0.16
+cruce cruce_330 420 58s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.02e+03 primera_llegada=-1e+05 energía mecánica 0.31
+cruce cruce_333 420 60s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-922 primera_llegada=-1e+05 energía mecánica 0.01
+cruce cruce_000 421 55s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-944 primera_llegada=-1e+05 energía mecánica 0.08
+cruce cruce_003 421 58s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-999 primera_llegada=-1e+05 energía mecánica 0.04
+cruce cruce_030 421 52s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-892 primera_llegada=-1e+05 energía mecánica 0.03
+cruce cruce_033 421 54s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-939 primera_llegada=-1e+05 energía mecánica 0.04
+cruce cruce_300 421 57s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-964 primera_llegada=-1e+05 energía mecánica 0.02
+cruce cruce_303 421 57s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-944 primera_llegada=-1e+05 energía mecánica 0.02
+cruce cruce_330 421 55s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-956 primera_llegada=-1e+05 energía mecánica 0.03
+cruce cruce_333 421 57s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-935 primera_llegada=-1e+05 energía mecánica 0.03
+cruce cruce_000 422 63s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-992 primera_llegada=-1e+05 energía mecánica 0.25
+cruce cruce_003 422 58s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-857 primera_llegada=-1e+05 energía mecánica 0.19
+cruce cruce_030 422 58s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.08e+03 primera_llegada=-7.34e+04 despues_de_llegar=0.03 energía mecánica 0.66
+cruce cruce_033 422 61s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-862 primera_llegada=-1e+05 energía mecánica 0.18
+cruce cruce_300 422 67s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-939 primera_llegada=-1e+05 energía mecánica 0.14
+cruce cruce_303 422 63s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-848 primera_llegada=-1e+05 energía mecánica 0.15
+cruce cruce_330 422 63s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.06e+03 primera_llegada=-1e+05 energía mecánica 0.33
+cruce cruce_333 422 59s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-861 primera_llegada=-1e+05 energía mecánica 0.16
+cruce cruce_000 423 63s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-985 primera_llegada=-1e+05 energía mecánica 0.34
+cruce cruce_003 423 62s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-836 primera_llegada=-1e+05 energía mecánica 0.03
+cruce cruce_030 423 76s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-986 primera_llegada=-1e+05 energía mecánica 0.21
+cruce cruce_033 423 65s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-815 primera_llegada=-1e+05 energía mecánica 0.02
+cruce cruce_300 423 60s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-993 primera_llegada=-1e+05 energía mecánica 0.49
+cruce cruce_303 423 66s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-826 primera_llegada=-1e+05 energía mecánica 0.03
+cruce cruce_330 423 69s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-977 primera_llegada=-1e+05 energía mecánica 0.13
+cruce cruce_333 423 65s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-813 primera_llegada=-1e+05 energía mecánica 0.01
+cruce cruce_000 424 62s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.02e+03 primera_llegada=-1e+05 energía mecánica 0.22
+cruce cruce_003 424 62s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.05e+03 primera_llegada=-1e+05 energía mecánica 0.02
+cruce cruce_030 424 61s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.14e+03 primera_llegada=-1e+05 energía mecánica 0.34
+== 2026-12-26T13:45:41Z python3 experiments/exp_factorial.py w4 --semillas 6100-6139
+w4 m3_t01 6102 21s {'w4_vida': 30000.0, 'w4_anticipacion': 0.913480201863354, 'w4_balance': -3.242796133337743e-05}
+w4 m3_t03 6102 21s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9417918552036199, 'w4_balance': -3.591355733339558e-05}
+w4 m0_t01 6103 2s {'w4_vida': 5327.0, 'w4_anticipacion': 0.7424435930183056, 'w4_balance': -0.00034794622452869584}
+w4 m0_t03 6103 10s {'w4_vida': 22509.0, 'w4_anticipacion': 0.8793183101483497, 'w4_balance': -0.00011922839915042252}
+w4 m3_t01 6103 19s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9347560750083219, 'w4_balance': -3.552123466670826e-05}
+w4 m3_t03 6103 20s {'w4_vida': 30000.0, 'w4_anticipacion': 0.96197092315405, 'w4_balance': -1.4743270666692983e-05}
+w4 m0_t01 6104 7s {'w4_vida': 15488.0, 'w4_anticipacion': 0.8370750932507566, 'w4_balance': -0.00015428743203393063}
+w4 m0_t03 6104 5s {'w4_vida': 10134.0, 'w4_anticipacion': 0.6866209461815646, 'w4_balance': -0.0002561047913823254}
+w4 m3_t01 6104 5s {'w4_vida': 6169.0, 'w4_anticipacion': 0.7567667096299024, 'w4_balance': -0.0003203046685775951}
+w4 m3_t03 6104 24s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9663968896294534, 'w4_balance': -3.149393866668701e-05}
+w4 m0_t01 6105 4s {'w4_vida': 7427.0, 'w4_anticipacion': 0.7538391363843697, 'w4_balance': -0.00033952678844166877}
+w4 m0_t03 6105 3s {'w4_vida': 7547.0, 'w4_anticipacion': 0.7324830977258758, 'w4_balance': -0.0003151065828011034}
+w4 m3_t01 6105 21s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9351403678606002, 'w4_balance': -2.7256210666702068e-05}
+w4 m3_t03 6105 22s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9627859577608321, 'w4_balance': -3.483944000039463e-06}
+w4 m0_t01 6106 17s {'w4_vida': 27405.0, 'w4_anticipacion': 0.8802703724711666, 'w4_balance': -9.660013350198094e-05}
+w4 m0_t03 6106 6s {'w4_vida': 12455.0, 'w4_anticipacion': 0.8072310099078741, 'w4_balance': -0.0002669666768698074}
+w4 m3_t01 6106 21s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9499905285091873, 'w4_balance': -3.3420874666700655e-05}
+w4 m3_t03 6106 24s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9578546891737155, 'w4_balance': -1.324077733336694e-05}
+w4 m0_t01 6107 6s {'w4_vida': 9570.0, 'w4_anticipacion': 0.7451446136649434, 'w4_balance': -0.00031976279895528476}
+w4 m0_t03 6107 4s {'w4_vida': 8897.0, 'w4_anticipacion': 0.7579097510373444, 'w4_balance': -0.0003193702151248976}
+w4 m3_t01 6107 17s {'w4_vida': 25840.0, 'w4_anticipacion': 0.8633986133073835, 'w4_balance': -4.53534055674307e-05}
+w4 m3_t03 6107 27s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9452611585944919, 'w4_balance': -3.128391066670423e-05}
+w4 m0_t01 6108 4s {'w4_vida': 5883.0, 'w4_anticipacion': 0.5671396257454246, 'w4_balance': -0.0009378733367318049}
+w4 m0_t03 6108 14s {'w4_vida': 30000.0, 'w4_anticipacion': 0.8946343191074907, 'w4_balance': -1.9264514666720632e-05}
+w4 m3_t01 6108 22s {'w4_vida': 23644.0, 'w4_anticipacion': 0.9134494773519164, 'w4_balance': -8.555597373092566e-05}
+w4 m3_t03 6108 16s {'w4_vida': 16973.0, 'w4_anticipacion': 0.9243162476450335, 'w4_balance': -6.229759973721101e-05}
+w4 m0_t01 6109 4s {'w4_vida': 4765.0, 'w4_anticipacion': 0.7447503499766682, 'w4_balance': -0.0002451718970573339}
+w4 m0_t03 6109 9s {'w4_vida': 18347.0, 'w4_anticipacion': 0.86854488785675, 'w4_balance': -0.00015325797758113498}
+w4 m3_t01 6109 9s {'w4_vida': 13489.0, 'w4_anticipacion': 0.934445469025065, 'w4_balance': -9.065589832150039e-05}
+w4 m3_t03 6109 20s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9605292920153812, 'w4_balance': -1.9196234666715395e-05}
+w4 m0_t01 6110 15s {'w4_vida': 30000.0, 'w4_anticipacion': 0.75751183371064, 'w4_balance': -5.70614666667067e-05}
+w4 m0_t03 6110 6s {'w4_vida': 11801.0, 'w4_anticipacion': 0.8160381954594174, 'w4_balance': -8.082771243578259e-05}
+w4 m3_t01 6110 19s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9268153463529988, 'w4_balance': -1.1407840000353885e-06}
+w4 m3_t03 6110 19s {'w4_vida': 29981.0, 'w4_anticipacion': 0.9368952623260476, 'w4_balance': -2.3744759682329096e-05}
+w4 m0_t01 6111 4s {'w4_vida': 8086.0, 'w4_anticipacion': 0.8575766338924233, 'w4_balance': -0.0001791561230912192}
+w4 m0_t03 6111 13s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9029422317904557, 'w4_balance': -6.0015380000040935e-05}
+w4 m3_t01 6111 18s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9293452315375859, 'w4_balance': -2.941091066669034e-05}
+w4 m3_t03 6111 17s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9510588748999345, 'w4_balance': -1.4572458666718142e-05}
+w4 m0_t01 6112 8s {'w4_vida': 15570.0, 'w4_anticipacion': 0.7604080180287036, 'w4_balance': -0.0002256421076933649}
+w4 m0_t03 6112 10s {'w4_vida': 19603.0, 'w4_anticipacion': 0.852522411671647, 'w4_balance': -0.0001814945899330099}
+w4 m3_t01 6112 20s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9240209808015482, 'w4_balance': -1.1194089333384358e-05}
+w4 m3_t03 6112 20s {'w4_vida': 30000.0, 'w4_anticipacion': 0.940793698360375, 'w4_balance': -3.200606400001961e-05}
+w4 m0_t01 6113 3s {'w4_vida': 7286.0, 'w4_anticipacion': 0.7477547228244038, 'w4_balance': -0.00045220449095167135}
+w4 m0_t03 6113 13s {'w4_vida': 30000.0, 'w4_anticipacion': 0.8668274582560297, 'w4_balance': -0.0001146522840000283}
+w4 m3_t01 6113 21s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9462689133425034, 'w4_balance': -7.295001600006153e-05}
+w4 m3_t03 6113 5s {'w4_vida': 6974.0, 'w4_anticipacion': 0.8497711851033612, 'w4_balance': -0.0003618831410731541}
+w4 m0_t01 6114 5s {'w4_vida': 10092.0, 'w4_anticipacion': 0.8228752048700538, 'w4_balance': -0.00023527949136750522}
+w4 m0_t03 6114 5s {'w4_vida': 4787.0, 'w4_anticipacion': 0.7317191283292979, 'w4_balance': -0.0003305247192153014}
+w4 m3_t01 6114 24s {'w4_vida': 26013.0, 'w4_anticipacion': 0.92399658411614, 'w4_balance': -0.00010267524441815291}
+w4 m3_t03 6114 19s {'w4_vida': 24692.0, 'w4_anticipacion': 0.9405597593217249, 'w4_balance': -0.00010653975607681427}
+w4 m0_t01 6115 8s {'w4_vida': 16530.0, 'w4_anticipacion': 0.7167302148237701, 'w4_balance': -0.00018124433790940096}
+w4 m0_t03 6115 8s {'w4_vida': 14237.0, 'w4_anticipacion': 0.8265029500877054, 'w4_balance': -0.00018282248368130062}
+w4 m3_t01 6115 31s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9355341919100308, 'w4_balance': -4.070386933336657e-05}
+w4 m3_t03 6115 26s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9268479314390654, 'w4_balance': -4.1859146667107145e-06}
+w4 m0_t01 6116 11s {'w4_vida': 13091.0, 'w4_anticipacion': 0.8627140453330694, 'w4_balance': -0.00010804822995840752}
+w4 m0_t03 6116 4s {'w4_vida': 8560.0, 'w4_anticipacion': 0.8040816326530612, 'w4_balance': -0.0002055036829122479}
+w4 m3_t01 6116 25s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9492369856027617, 'w4_balance': -2.026284666671532e-05}
+w4 m3_t03 6116 19s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9604698523528984, 'w4_balance': -2.5206097333357895e-05}
+w4 m0_t01 6117 11s {'w4_vida': 27730.0, 'w4_anticipacion': 0.9080561122244489, 'w4_balance': -9.529469860478734e-05}
+w4 m0_t03 6117 5s {'w4_vida': 9309.0, 'w4_anticipacion': 0.7392578125, 'w4_balance': -0.000364152519016759}
+w4 m3_t01 6117 23s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9487762526872829, 'w4_balance': -8.363294666718386e-06}
+w4 m3_t03 6117 23s {'w4_vida': 27850.0, 'w4_anticipacion': 0.9579012400158863, 'w4_balance': -2.9916134227713654e-05}
+w4 m0_t01 6118 11s {'w4_vida': 19759.0, 'w4_anticipacion': 0.8919295799198187, 'w4_balance': -7.687180868689977e-05}
+w4 m0_t03 6118 6s {'w4_vida': 8743.0, 'w4_anticipacion': 0.705593451568895, 'w4_balance': -0.0005198586124630678}
+w4 m3_t01 6118 19s {'w4_vida': 19038.0, 'w4_anticipacion': 0.879994925789674, 'w4_balance': -5.7795399687474874e-05}
+w4 m3_t03 6118 32s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9593234448312395, 'w4_balance': -4.10254053333656e-05}
+w4 m0_t01 6119 7s {'w4_vida': 7549.0, 'w4_anticipacion': 0.7938301771533293, 'w4_balance': -0.00033173357448160916}
+w4 m0_t03 6119 7s {'w4_vida': 8211.0, 'w4_anticipacion': 0.7763012181616833, 'w4_balance': -0.0003390323092318309}
+w4 m3_t01 6119 4s {'w4_vida': 5604.0, 'w4_anticipacion': 0.8357981731187473, 'w4_balance': -0.00031512502180748304}
+w4 m3_t03 6119 20s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9393963182478314, 'w4_balance': -4.0759738666703664e-05}
+w4 m0_t01 6120 4s {'w4_vida': 8480.0, 'w4_anticipacion': 0.840604467805519, 'w4_balance': -0.00011262003293657032}
+w4 m0_t03 6120 3s {'w4_vida': 6139.0, 'w4_anticipacion': 0.7519266055045871, 'w4_balance': -0.0003499694590502782}
+w4 m3_t01 6120 21s {'w4_vida': 24261.0, 'w4_anticipacion': 0.9225977788507967, 'w4_balance': -5.545427834409661e-05}
+w4 m3_t03 6120 22s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9462820091923835, 'w4_balance': -3.196974666670695e-05}
+w4 m0_t01 6121 9s {'w4_vida': 19708.0, 'w4_anticipacion': 0.8792586054721977, 'w4_balance': -0.00016701607475011105}
+w4 m0_t03 6121 3s {'w4_vida': 6091.0, 'w4_anticipacion': 0.7337723424270931, 'w4_balance': -0.0003685129913482529}
+w4 m3_t01 6121 5s {'w4_vida': 5922.0, 'w4_anticipacion': 0.7805685358255452, 'w4_balance': -0.00040169870058580663}
+w4 m3_t03 6121 4s {'w4_vida': 5306.0, 'w4_anticipacion': 0.8239088368092883, 'w4_balance': -0.0003312429882424487}
+w4 m0_t01 6122 8s {'w4_vida': 10045.0, 'w4_anticipacion': 0.71591942820013, 'w4_balance': -0.0003712718060789817}
+w4 m0_t03 6122 7s {'w4_vida': 8216.0, 'w4_anticipacion': 0.7457577530719719, 'w4_balance': -0.00013827848450645477}
+w4 m3_t01 6122 34s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9419202341199865, 'w4_balance': -2.303590533336239e-05}
+w4 m3_t03 6122 21s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9535662824207493, 'w4_balance': -2.064352400003047e-05}
+w4 m0_t01 6123 21s {'w4_vida': 26409.0, 'w4_anticipacion': 0.8206459319152846, 'w4_balance': -0.00010275088467401414}
+w4 m0_t03 6123 2s {'w4_vida': 4504.0, 'w4_anticipacion': 0.6047765793528506, 'w4_balance': -0.0007953958243032514}
+w4 m3_t01 6123 11s {'w4_vida': 14020.0, 'w4_anticipacion': 0.90921073034579, 'w4_balance': -0.00011270286076971674}
+w4 m3_t03 6123 19s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9320748878229924, 'w4_balance': -4.7874873333360696e-05}
+w4 m0_t01 6124 3s {'w4_vida': 5571.0, 'w4_anticipacion': 0.7610278372591006, 'w4_balance': -0.0004191852794558991}
+w4 m0_t03 6124 14s {'w4_vida': 30000.0, 'w4_anticipacion': 0.8908867190600936, 'w4_balance': -5.489957066669735e-05}
+w4 m3_t01 6124 8s {'w4_vida': 13055.0, 'w4_anticipacion': 0.8471427230928028, 'w4_balance': -0.00020449492195645516}
+w4 m3_t03 6124 19s {'w4_vida': 30000.0, 'w4_anticipacion': 0.963801562783936, 'w4_balance': -4.828832266668878e-05}
+w4 m0_t01 6125 5s {'w4_vida': 9265.0, 'w4_anticipacion': 0.7631614562187035, 'w4_balance': -0.0001382293746500963}
+w4 m0_t03 6125 14s {'w4_vida': 30000.0, 'w4_anticipacion': 0.895646881935992, 'w4_balance': -2.4311181333372188e-05}
+w4 m3_t01 6125 17s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9422462626176583, 'w4_balance': 6.276283999983079e-06}
+w4 m3_t03 6125 20s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9656627382511276, 'w4_balance': -3.056791200003232e-05}
+w4 m0_t01 6126 10s {'w4_vida': 17757.0, 'w4_anticipacion': 0.8829239689882077, 'w4_balance': -7.961021526080781e-05}
+w4 m0_t03 6126 15s {'w4_vida': 30000.0, 'w4_anticipacion': 0.876719690455718, 'w4_balance': -3.826175866671839e-05}
+w4 m3_t01 6126 13s {'w4_vida': 19594.0, 'w4_anticipacion': 0.9125153923653868, 'w4_balance': -8.556652666611481e-05}
+w4 m3_t03 6126 24s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9401149965645681, 'w4_balance': -4.514689333394143e-06}
+w4 m0_t01 6127 7s {'w4_vida': 15185.0, 'w4_anticipacion': 0.8293009693435259, 'w4_balance': -0.0001422570244543236}
+w4 m0_t03 6127 9s {'w4_vida': 18720.0, 'w4_anticipacion': 0.7491630653113397, 'w4_balance': -0.00016065178174011046}
+w4 m3_t01 6127 7s {'w4_vida': 10106.0, 'w4_anticipacion': 0.8762921731227991, 'w4_balance': -0.00018633613157306708}
+w4 m3_t03 6127 23s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9612685406471682, 'w4_balance': -3.0716400000283195e-06}
+w4 m0_t01 6128 3s {'w4_vida': 5833.0, 'w4_anticipacion': 0.7775797187561894, 'w4_balance': -0.0003074164115358532}
+w4 m0_t03 6128 3s {'w4_vida': 5373.0, 'w4_anticipacion': 0.6707155477031802, 'w4_balance': -0.0007419328084582177}
+w4 m3_t01 6128 19s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9327424023154848, 'w4_balance': -4.055483466669272e-05}
+w4 m3_t03 6128 21s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9494044406059952, 'w4_balance': -3.2262402666717526e-05}
+w4 m0_t01 6129 13s {'w4_vida': 30000.0, 'w4_anticipacion': 0.911704480301417, 'w4_balance': -4.61109026666981e-05}
+w4 m0_t03 6129 3s {'w4_vida': 5689.0, 'w4_anticipacion': 0.7409052453468697, 'w4_balance': -0.0002691520676485978}
+w4 m3_t01 6129 22s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9156557915480622, 'w4_balance': -3.109950800004377e-05}
+w4 m3_t03 6129 22s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9558817818167696, 'w4_balance': -7.378970666718295e-06}
+w4 m0_t01 6130 15s {'w4_vida': 30000.0, 'w4_anticipacion': 0.8953075950915244, 'w4_balance': -2.848529600002875e-05}
+w4 m0_t03 6130 4s {'w4_vida': 7790.0, 'w4_anticipacion': 0.8278016942091376, 'w4_balance': -0.00023516003795068008}
+w4 m3_t01 6130 5s {'w4_vida': 7973.0, 'w4_anticipacion': 0.8615843270868825, 'w4_balance': -0.0002630058197881386}
+w4 m3_t03 6130 20s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9660051383252038, 'w4_balance': -1.4543100000026654e-05}
+w4 m0_t01 6131 14s {'w4_vida': 29084.0, 'w4_anticipacion': 0.9230278884462152, 'w4_balance': -4.79653819986064e-05}
+w4 m0_t03 6131 7s {'w4_vida': 14010.0, 'w4_anticipacion': 0.8482480463826569, 'w4_balance': -0.00013214614016826966}
+w4 m3_t01 6131 22s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9439655172413793, 'w4_balance': -1.6831318904180382e-06}
+w4 m3_t03 6131 22s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9534224225001943, 'w4_balance': -1.0964152000017088e-05}
+w4 m0_t01 6132 20s {'w4_vida': 29148.0, 'w4_anticipacion': 0.8953398467702256, 'w4_balance': -7.314937402006843e-05}
+w4 m0_t03 6132 5s {'w4_vida': 6737.0, 'w4_anticipacion': 0.716750418760469, 'w4_balance': -0.0005557469812169291}
+w4 m3_t01 6132 5s {'w4_vida': 4684.0, 'w4_anticipacion': 0.7716421509524958, 'w4_balance': -0.0004451496511257404}
+w4 m3_t03 6132 19s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9594899873645518, 'w4_balance': -2.9788386666702766e-05}
+w4 m0_t01 6133 12s {'w4_vida': 28736.0, 'w4_anticipacion': 0.889557847911953, 'w4_balance': -9.931774493370745e-05}
+w4 m0_t03 6133 3s {'w4_vida': 6111.0, 'w4_anticipacion': 0.7298964968152867, 'w4_balance': -0.0003261595984642219}
+w4 m3_t01 6133 18s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9444883222385196, 'w4_balance': -1.2209018666684439e-05}
+w4 m3_t03 6133 22s {'w4_vida': 25977.0, 'w4_anticipacion': 0.9563289268066055, 'w4_balance': -6.101554839122063e-05}
+w4 m0_t01 6134 22s {'w4_vida': 30000.0, 'w4_anticipacion': 0.8955800477218497, 'w4_balance': -2.5188914666708398e-05}
+w4 m0_t03 6134 3s {'w4_vida': 4649.0, 'w4_anticipacion': 0.712, 'w4_balance': -0.0007649401847892383}
+w4 m3_t01 6134 26s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9386478378576132, 'w4_balance': -4.011265333349717e-06}
+w4 m3_t03 6134 22s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9423750654371199, 'w4_balance': -4.0346705333356415e-05}
+w4 m0_t01 6135 10s {'w4_vida': 19206.0, 'w4_anticipacion': 0.8975581729388107, 'w4_balance': -0.00010999837566393629}
+w4 m0_t03 6135 8s {'w4_vida': 13898.0, 'w4_anticipacion': 0.8069892015985035, 'w4_balance': -0.00011782585799156396}
+w4 m3_t01 6135 22s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9444085027726432, 'w4_balance': -2.6500076000034686e-05}
+w4 m3_t03 6135 24s {'w4_vida': 20482.0, 'w4_anticipacion': 0.9461281220608214, 'w4_balance': -9.127080946610458e-05}
+w4 m0_t01 6136 8s {'w4_vida': 13647.0, 'w4_anticipacion': 0.9003310977162747, 'w4_balance': -0.00010369346561228007}
+w4 m0_t03 6136 9s {'w4_vida': 16853.0, 'w4_anticipacion': 0.8681410390152305, 'w4_balance': -0.00020600815652416107}
+w4 m3_t01 6136 21s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9552902795284348, 'w4_balance': -3.0432074666692072e-05}
+w4 m3_t03 6136 26s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9800795179735213, 'w4_balance': -1.0023718666698287e-05}
+w4 m0_t01 6137 6s {'w4_vida': 10333.0, 'w4_anticipacion': 0.6964329947981174, 'w4_balance': -0.00011404796208868047}
+w4 m0_t03 6137 3s {'w4_vida': 4618.0, 'w4_anticipacion': 0.5861978483337706, 'w4_balance': -0.0007824557220199754}
+w4 m3_t01 6137 31s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9198163733741392, 'w4_balance': -3.356684666671534e-05}
+w4 m3_t03 6137 28s {'w4_vida': 30000.0, 'w4_anticipacion': 0.8895264028007391, 'w4_balance': -1.127961333338426e-05}
+w4 m0_t01 6138 18s {'w4_vida': 23531.0, 'w4_anticipacion': 0.8625632776647585, 'w4_balance': -0.00012141936842727263}
+w4 m0_t03 6138 3s {'w4_vida': 4860.0, 'w4_anticipacion': 0.6663605051664753, 'w4_balance': -0.0006419975616115499}
+w4 m3_t01 6138 6s {'w4_vida': 8000.0, 'w4_anticipacion': 0.8888420460933109, 'w4_balance': -0.00017390619577774982}
+w4 m3_t03 6138 20s {'w4_vida': 25607.0, 'w4_anticipacion': 0.9518870282429392, 'w4_balance': -5.611473406024125e-05}
+w4 m0_t01 6139 5s {'w4_vida': 9779.0, 'w4_anticipacion': 0.752850702731371, 'w4_balance': -0.00028743465024673654}
+w4 m0_t03 6139 11s {'w4_vida': 17475.0, 'w4_anticipacion': 0.8457446808510638, 'w4_balance': -9.477838318456407e-05}
+w4 m3_t01 6139 31s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9194236731716213, 'w4_balance': -5.442132266670563e-05}
+w4 m3_t03 6139 22s {'w4_vida': 30000.0, 'w4_anticipacion': 0.9492365335804359, 'w4_balance': -2.673182533340669e-05}
+== 2026-12-26T14:20:22Z python3 experiments/exp_factorial.py correr breakout --semillas 6000-6059
+breakout m0_t01 6000 62s breakout_final=2.34 breakout_rapidez=-2e+05 breakout_spikes=-1.06e+03 breakout_sigue=0
+breakout m0_t03 6000 67s breakout_final=2.51 breakout_rapidez=-2e+05 breakout_spikes=-1.02e+03 breakout_sigue=0
+breakout m3_t01 6000 74s breakout_final=6.88 breakout_rapidez=-1.4e+04 breakout_spikes=-687 breakout_sigue=1
+breakout m3_t03 6000 70s breakout_final=2.49 breakout_rapidez=-2e+05 breakout_spikes=-1.07e+03 breakout_sigue=0
+breakout m0_t01 6001 41s breakout_final=2.93 breakout_rapidez=-1.88e+05 breakout_spikes=-931 breakout_sigue=0
+breakout m0_t03 6001 38s breakout_final=2.83 breakout_rapidez=-4.76e+04 breakout_spikes=-914 breakout_sigue=0
+breakout m3_t01 6001 62s breakout_final=10.7 breakout_rapidez=-1.91e+04 breakout_spikes=-749 breakout_sigue=1
+breakout m3_t03 6001 71s breakout_final=3 breakout_rapidez=-9e+04 breakout_spikes=-891 breakout_sigue=0
+breakout m0_t01 6002 46s breakout_final=3.36 breakout_rapidez=-7.92e+04 breakout_spikes=-1.05e+03 breakout_sigue=0
+breakout m0_t03 6002 40s breakout_final=2.94 breakout_rapidez=-1.08e+05 breakout_spikes=-891 breakout_sigue=0
+breakout m3_t01 6002 73s breakout_final=2.68 breakout_rapidez=-2e+05 breakout_spikes=-1.01e+03 breakout_sigue=0
+breakout m3_t03 6002 79s breakout_final=2.48 breakout_rapidez=-2e+05 breakout_spikes=-1.05e+03 breakout_sigue=0
+breakout m0_t01 6003 39s breakout_final=3.22 breakout_rapidez=-1.54e+05 breakout_spikes=-926 breakout_sigue=0
+breakout m0_t03 6003 38s breakout_final=2.56 breakout_rapidez=-2e+05 breakout_spikes=-914 breakout_sigue=0
+breakout m3_t01 6003 87s breakout_final=2.97 breakout_rapidez=-2.59e+04 breakout_spikes=-902 breakout_sigue=0
+breakout m3_t03 6003 74s breakout_final=2.75 breakout_rapidez=-1.89e+05 breakout_spikes=-907 breakout_sigue=0
+breakout m0_t01 6004 36s breakout_final=2.48 breakout_rapidez=-2e+05 breakout_spikes=-1e+03 breakout_sigue=0
+breakout m0_t03 6004 37s breakout_final=2.53 breakout_rapidez=-2e+05 breakout_spikes=-1.02e+03 breakout_sigue=0
+breakout m3_t01 6004 70s breakout_final=2.49 breakout_rapidez=-2e+05 breakout_spikes=-989 breakout_sigue=0
+breakout m3_t03 6004 79s breakout_final=2.52 breakout_rapidez=-2e+05 breakout_spikes=-955 breakout_sigue=0
+breakout m0_t01 6005 39s breakout_final=14.2 breakout_rapidez=-6.87e+04 breakout_spikes=-1.11e+03 breakout_sigue=1
+breakout m0_t03 6005 61s breakout_final=2.86 breakout_rapidez=-1.56e+05 breakout_spikes=-1.14e+03 breakout_sigue=0
+breakout m3_t01 6005 75s breakout_final=1.36 breakout_rapidez=-2e+05 breakout_spikes=-1.15e+03 breakout_sigue=0
+breakout m3_t03 6005 67s breakout_final=9.68 breakout_rapidez=-3.61e+04 breakout_spikes=-939 breakout_sigue=1
+breakout m0_t01 6006 39s breakout_final=2.95 breakout_rapidez=-1.4e+05 breakout_spikes=-963 breakout_sigue=0
+breakout m0_t03 6006 37s breakout_final=3.63 breakout_rapidez=-6.27e+04 breakout_spikes=-880 breakout_sigue=0
+breakout m3_t01 6006 82s breakout_final=2.65 breakout_rapidez=-2e+05 breakout_spikes=-975 breakout_sigue=0
+breakout m3_t03 6006 71s breakout_final=2.95 breakout_rapidez=-1.06e+05 breakout_spikes=-875 breakout_sigue=0
+breakout m0_t01 6007 37s breakout_final=2.51 breakout_rapidez=-2e+05 breakout_spikes=-1.09e+03 breakout_sigue=0
+breakout m0_t03 6007 37s breakout_final=3.26 breakout_rapidez=-1.28e+05 breakout_spikes=-1.02e+03 breakout_sigue=0
+breakout m3_t01 6007 70s breakout_final=3.78 breakout_rapidez=-7.93e+04 breakout_spikes=-973 breakout_sigue=0
+breakout m3_t03 6007 75s breakout_final=1.45 breakout_rapidez=-2e+05 breakout_spikes=-992 breakout_sigue=0
+breakout m0_t01 6008 35s breakout_final=2.97 breakout_rapidez=-5.15e+04 breakout_spikes=-1.09e+03 breakout_sigue=0
+breakout m0_t03 6008 36s breakout_final=2.91 breakout_rapidez=-1.56e+05 breakout_spikes=-1.01e+03 breakout_sigue=0
+breakout m3_t01 6008 74s breakout_final=2.83 breakout_rapidez=-8.41e+04 breakout_spikes=-1.01e+03 breakout_sigue=0
+breakout m3_t03 6008 73s breakout_final=3.23 breakout_rapidez=-1.01e+05 breakout_spikes=-934 breakout_sigue=0
+breakout m0_t01 6009 40s breakout_final=2.64 breakout_rapidez=-2e+05 breakout_spikes=-1.22e+03 breakout_sigue=0
+breakout m0_t03 6009 35s breakout_final=0.99 breakout_rapidez=-2e+05 breakout_spikes=-1.18e+03 breakout_sigue=0
+breakout m3_t01 6009 58s breakout_final=9.15 breakout_rapidez=-2.55e+04 breakout_spikes=-840 breakout_sigue=1
+breakout m3_t03 6009 65s breakout_final=12 breakout_rapidez=-4.35e+04 breakout_spikes=-1.03e+03 breakout_sigue=1
+breakout m0_t01 6010 38s breakout_final=2.85 breakout_rapidez=-1.52e+05 breakout_spikes=-1.01e+03 breakout_sigue=0
+breakout m0_t03 6010 38s breakout_final=2.95 breakout_rapidez=-1.93e+05 breakout_spikes=-792 breakout_sigue=0
+breakout m3_t01 6010 70s breakout_final=2.55 breakout_rapidez=-2e+05 breakout_spikes=-1.01e+03 breakout_sigue=0
+breakout m3_t03 6010 75s breakout_final=3.89 breakout_rapidez=-5.36e+04 breakout_spikes=-813 breakout_sigue=0
+breakout m0_t01 6011 37s breakout_final=2.97 breakout_rapidez=-1.41e+05 breakout_spikes=-1.07e+03 breakout_sigue=0
+breakout m0_t03 6011 37s breakout_final=12.3 breakout_rapidez=-4.67e+04 breakout_spikes=-878 breakout_sigue=1
+breakout m3_t01 6011 68s breakout_final=3.06 breakout_rapidez=-1.35e+05 breakout_spikes=-1.04e+03 breakout_sigue=0
+breakout m3_t03 6011 79s breakout_final=1.33 breakout_rapidez=-2e+05 breakout_spikes=-972 breakout_sigue=0
+breakout m0_t01 6012 40s breakout_final=2.51 breakout_rapidez=-2e+05 breakout_spikes=-1.12e+03 breakout_sigue=0
+breakout m0_t03 6012 39s breakout_final=2.96 breakout_rapidez=-7.7e+04 breakout_spikes=-933 breakout_sigue=0
+breakout m3_t01 6012 65s breakout_final=11.8 breakout_rapidez=-6.18e+04 breakout_spikes=-994 breakout_sigue=1
+breakout m3_t03 6012 79s breakout_final=3.33 breakout_rapidez=-9.7e+04 breakout_spikes=-975 breakout_sigue=0
+breakout m0_t01 6013 33s breakout_final=10.1 breakout_rapidez=-1.58e+04 breakout_spikes=-681 breakout_sigue=1
+breakout m0_t03 6013 37s breakout_final=2.69 breakout_rapidez=-2e+05 breakout_spikes=-731 breakout_sigue=0
+breakout m3_t01 6013 87s breakout_final=3.2 breakout_rapidez=-8.85e+04 breakout_spikes=-796 breakout_sigue=0
+breakout m3_t03 6013 88s breakout_final=2.95 breakout_rapidez=-1.37e+05 breakout_spikes=-696 breakout_sigue=0
+breakout m0_t01 6014 43s breakout_final=2.99 breakout_rapidez=-1.87e+05 breakout_spikes=-1.07e+03 breakout_sigue=0
+breakout m0_t03 6014 43s breakout_final=2.89 breakout_rapidez=-1.5e+05 breakout_spikes=-842 breakout_sigue=0
+breakout m3_t01 6014 62s breakout_final=8.85 breakout_rapidez=-1.95e+04 breakout_spikes=-857 breakout_sigue=1
+breakout m3_t03 6014 79s breakout_final=3.41 breakout_rapidez=-6.66e+04 breakout_spikes=-983 breakout_sigue=0
+breakout m0_t01 6015 65s breakout_final=2.79 breakout_rapidez=-1.87e+05 breakout_spikes=-1.04e+03 breakout_sigue=0
+breakout m0_t03 6015 45s breakout_final=10.7 breakout_rapidez=-4.17e+04 breakout_spikes=-982 breakout_sigue=1
+breakout m3_t01 6015 72s breakout_final=9.95 breakout_rapidez=-1.8e+04 breakout_spikes=-770 breakout_sigue=1
+breakout m3_t03 6015 103s breakout_final=3.02 breakout_rapidez=-1.44e+05 breakout_spikes=-1.06e+03 breakout_sigue=0
+breakout m0_t01 6016 45s breakout_final=2.54 breakout_rapidez=-2e+05 breakout_spikes=-1.16e+03 breakout_sigue=0
+breakout m0_t03 6016 51s breakout_final=1.4 breakout_rapidez=-2e+05 breakout_spikes=-1.07e+03 breakout_sigue=0
+breakout m3_t01 6016 98s breakout_final=1.18 breakout_rapidez=-2e+05 breakout_spikes=-1.14e+03 breakout_sigue=0
+breakout m3_t03 6016 96s breakout_final=7.87 breakout_rapidez=-6.09e+04 breakout_spikes=-1.06e+03 breakout_sigue=1
+breakout m0_t01 6017 48s breakout_final=2.9 breakout_rapidez=-1.97e+05 breakout_spikes=-1.01e+03 breakout_sigue=0
+breakout m0_t03 6017 48s breakout_final=2.74 breakout_rapidez=-2e+05 breakout_spikes=-1e+03 breakout_sigue=0
+breakout m3_t01 6017 82s breakout_final=9.55 breakout_rapidez=-2.85e+04 breakout_spikes=-931 breakout_sigue=1
+breakout m3_t03 6017 99s breakout_final=2.52 breakout_rapidez=-2e+05 breakout_spikes=-1.02e+03 breakout_sigue=0
+breakout m0_t01 6018 45s breakout_final=3.19 breakout_rapidez=-5.15e+04 breakout_spikes=-948 breakout_sigue=0
+breakout m0_t03 6018 54s breakout_final=2.87 breakout_rapidez=-1.35e+05 breakout_spikes=-945 breakout_sigue=0
+breakout m3_t01 6018 92s breakout_final=2.94 breakout_rapidez=-1.3e+05 breakout_spikes=-955 breakout_sigue=0
+breakout m3_t03 6018 96s breakout_final=2.51 breakout_rapidez=-2e+05 breakout_spikes=-808 breakout_sigue=0
+breakout m0_t01 6019 46s breakout_final=2.93 breakout_rapidez=-1.79e+05 breakout_spikes=-1.02e+03 breakout_sigue=0
+breakout m0_t03 6019 65s breakout_final=1.37 breakout_rapidez=-2e+05 breakout_spikes=-1.03e+03 breakout_sigue=0
+breakout m3_t01 6019 93s breakout_final=2.77 breakout_rapidez=-2e+05 breakout_spikes=-1.04e+03 breakout_sigue=0
+breakout m3_t03 6019 77s breakout_final=13.9 breakout_rapidez=-5.51e+04 breakout_spikes=-876 breakout_sigue=1
+breakout m0_t01 6020 35s breakout_final=7.04 breakout_rapidez=-1.57e+04 breakout_spikes=-745 breakout_sigue=1
+breakout m0_t03 6020 42s breakout_final=2.87 breakout_rapidez=-2e+05 breakout_spikes=-960 breakout_sigue=0
+breakout m3_t01 6020 88s breakout_final=3.1 breakout_rapidez=-1.06e+05 breakout_spikes=-883 breakout_sigue=0
+breakout m3_t03 6020 83s breakout_final=3.36 breakout_rapidez=-1.09e+05 breakout_spikes=-819 breakout_sigue=0
+breakout m0_t01 6021 40s breakout_final=1.23 breakout_rapidez=-2e+05 breakout_spikes=-896 breakout_sigue=0
+breakout m0_t03 6021 39s breakout_final=2.37 breakout_rapidez=-2e+05 breakout_spikes=-849 breakout_sigue=0
+breakout m3_t01 6021 78s breakout_final=1.28 breakout_rapidez=-2e+05 breakout_spikes=-880 breakout_sigue=0
+breakout m3_t03 6021 79s breakout_final=2.6 breakout_rapidez=-2e+05 breakout_spikes=-900 breakout_sigue=0
+breakout m0_t01 6022 37s breakout_final=3.12 breakout_rapidez=-1.22e+05 breakout_spikes=-1.08e+03 breakout_sigue=0
+breakout m0_t03 6022 36s breakout_final=10.6 breakout_rapidez=-4.51e+04 breakout_spikes=-929 breakout_sigue=1
+breakout m3_t01 6022 71s breakout_final=2.33 breakout_rapidez=-2e+05 breakout_spikes=-970 breakout_sigue=0
+breakout m3_t03 6022 71s breakout_final=3 breakout_rapidez=-9.99e+04 breakout_spikes=-904 breakout_sigue=0
+breakout m0_t01 6023 36s breakout_final=10.5 breakout_rapidez=-2.48e+04 breakout_spikes=-845 breakout_sigue=1
+breakout m0_t03 6023 38s breakout_final=7.98 breakout_rapidez=-4.39e+04 breakout_spikes=-943 breakout_sigue=1
+breakout m3_t01 6023 80s breakout_final=3.3 breakout_rapidez=-5.47e+04 breakout_spikes=-921 breakout_sigue=0
+breakout m3_t03 6023 93s breakout_final=2.99 breakout_rapidez=-1.65e+05 breakout_spikes=-1.1e+03 breakout_sigue=0
+breakout m0_t01 6024 44s breakout_final=3.14 breakout_rapidez=-1.03e+05 breakout_spikes=-1e+03 breakout_sigue=0
+breakout m0_t03 6024 35s breakout_final=9.21 breakout_rapidez=-3.75e+04 breakout_spikes=-774 breakout_sigue=1
+breakout m3_t01 6024 96s breakout_final=2.99 breakout_rapidez=-1.4e+05 breakout_spikes=-999 breakout_sigue=0
+breakout m3_t03 6024 65s breakout_final=10 breakout_rapidez=-2.38e+04 breakout_spikes=-755 breakout_sigue=1
+breakout m0_t01 6025 44s breakout_final=3.14 breakout_rapidez=-1.71e+05 breakout_spikes=-1.05e+03 breakout_sigue=0
+breakout m0_t03 6025 41s breakout_final=1.47 breakout_rapidez=-2e+05 breakout_spikes=-876 breakout_sigue=0
+breakout m3_t01 6025 85s breakout_final=2.38 breakout_rapidez=-2e+05 breakout_spikes=-1.13e+03 breakout_sigue=0
+breakout m3_t03 6025 78s breakout_final=3.2 breakout_rapidez=-1.26e+05 breakout_spikes=-968 breakout_sigue=0
+breakout m0_t01 6026 37s breakout_final=3.45 breakout_rapidez=-7.8e+04 breakout_spikes=-1.07e+03 breakout_sigue=0
+breakout m0_t03 6026 37s breakout_final=2.52 breakout_rapidez=-2e+05 breakout_spikes=-946 breakout_sigue=0
+breakout m3_t01 6026 70s breakout_final=1.46 breakout_rapidez=-2e+05 breakout_spikes=-1.1e+03 breakout_sigue=0
+breakout m3_t03 6026 65s breakout_final=12.3 breakout_rapidez=-3.96e+04 breakout_spikes=-929 breakout_sigue=1
+breakout m0_t01 6027 40s breakout_final=2.6 breakout_rapidez=-2e+05 breakout_spikes=-1.04e+03 breakout_sigue=0
+breakout m0_t03 6027 39s breakout_final=2.4 breakout_rapidez=-2e+05 breakout_spikes=-905 breakout_sigue=0
+breakout m3_t01 6027 74s breakout_final=2.62 breakout_rapidez=-2e+05 breakout_spikes=-953 breakout_sigue=0
+breakout m3_t03 6027 76s breakout_final=2.42 breakout_rapidez=-2e+05 breakout_spikes=-905 breakout_sigue=0
+breakout m0_t01 6028 37s breakout_final=10.4 breakout_rapidez=-3.25e+04 breakout_spikes=-858 breakout_sigue=1
+breakout m0_t03 6028 38s breakout_final=2.94 breakout_rapidez=-1.8e+05 breakout_spikes=-910 breakout_sigue=0
+breakout m3_t01 6028 73s breakout_final=3.03 breakout_rapidez=-8.84e+04 breakout_spikes=-977 breakout_sigue=0
+breakout m3_t03 6028 73s breakout_final=2.94 breakout_rapidez=-1.54e+05 breakout_spikes=-1e+03 breakout_sigue=0
+breakout m0_t01 6029 38s breakout_final=2.68 breakout_rapidez=-2e+05 breakout_spikes=-1.03e+03 breakout_sigue=0
+breakout m0_t03 6029 37s breakout_final=2.72 breakout_rapidez=-2e+05 breakout_spikes=-850 breakout_sigue=0
+breakout m3_t01 6029 74s breakout_final=2.96 breakout_rapidez=-1.55e+05 breakout_spikes=-1.04e+03 breakout_sigue=0
+breakout m3_t03 6029 81s breakout_final=2.69 breakout_rapidez=-2e+05 breakout_spikes=-974 breakout_sigue=0
+breakout m0_t01 6030 36s breakout_final=11.6 breakout_rapidez=-2.6e+04 breakout_spikes=-805 breakout_sigue=1
+breakout m0_t03 6030 43s breakout_final=12.3 breakout_rapidez=-2.24e+04 breakout_spikes=-706 breakout_sigue=1
+breakout m3_t01 6030 60s breakout_final=9.7 breakout_rapidez=-1.77e+04 breakout_spikes=-689 breakout_sigue=1
+breakout m3_t03 6030 58s breakout_final=9.07 breakout_rapidez=-2.41e+04 breakout_spikes=-661 breakout_sigue=1
+breakout m0_t01 6031 38s breakout_final=11 breakout_rapidez=-4.95e+04 breakout_spikes=-1.06e+03 breakout_sigue=1
+breakout m0_t03 6031 46s breakout_final=3.12 breakout_rapidez=-1.52e+05 breakout_spikes=-913 breakout_sigue=0
+breakout m3_t01 6031 86s breakout_final=1.38 breakout_rapidez=-2e+05 breakout_spikes=-925 breakout_sigue=0
+breakout m3_t03 6031 77s breakout_final=2.44 breakout_rapidez=-2e+05 breakout_spikes=-1e+03 breakout_sigue=0
+breakout m0_t01 6032 46s breakout_final=11.2 breakout_rapidez=-6.26e+04 breakout_spikes=-965 breakout_sigue=1
+breakout m0_t03 6032 39s breakout_final=1.3 breakout_rapidez=-2e+05 breakout_spikes=-1.06e+03 breakout_sigue=0
+breakout m3_t01 6032 83s breakout_final=2.43 breakout_rapidez=-2e+05 breakout_spikes=-1.09e+03 breakout_sigue=0
+breakout m3_t03 6032 79s breakout_final=1.21 breakout_rapidez=-2e+05 breakout_spikes=-1.17e+03 breakout_sigue=0
+breakout m0_t01 6033 41s breakout_final=2.92 breakout_rapidez=-1.71e+05 breakout_spikes=-1.01e+03 breakout_sigue=0
+breakout m0_t03 6033 38s breakout_final=2.56 breakout_rapidez=-2e+05 breakout_spikes=-902 breakout_sigue=0
+breakout m3_t01 6033 54s breakout_final=9.83 breakout_rapidez=-1.44e+04 breakout_spikes=-747 breakout_sigue=1
+breakout m3_t03 6033 79s breakout_final=3.13 breakout_rapidez=-1.22e+05 breakout_spikes=-945 breakout_sigue=0
+breakout m0_t01 6034 37s breakout_final=5.75 breakout_rapidez=-3.94e+04 breakout_spikes=-1.09e+03 breakout_sigue=0
+breakout m0_t03 6034 40s breakout_final=9.75 breakout_rapidez=-3.44e+04 breakout_spikes=-831 breakout_sigue=1
+breakout m3_t01 6034 70s breakout_final=3.12 breakout_rapidez=-7.62e+04 breakout_spikes=-935 breakout_sigue=0
+breakout m3_t03 6034 75s breakout_final=2.83 breakout_rapidez=-1.03e+05 breakout_spikes=-818 breakout_sigue=0
+breakout m0_t01 6035 41s breakout_final=3.08 breakout_rapidez=-1.11e+05 breakout_spikes=-942 breakout_sigue=0
+breakout m0_t03 6035 36s breakout_final=2.46 breakout_rapidez=-2e+05 breakout_spikes=-832 breakout_sigue=0
+breakout m3_t01 6035 52s breakout_final=8.64 breakout_rapidez=-1.91e+04 breakout_spikes=-676 breakout_sigue=1
+breakout m3_t03 6035 77s breakout_final=3.77 breakout_rapidez=-3.72e+04 breakout_spikes=-797 breakout_sigue=0
+breakout m0_t01 6036 43s breakout_final=2.6 breakout_rapidez=-2e+05 breakout_spikes=-1.09e+03 breakout_sigue=0
+breakout m0_t03 6036 38s breakout_final=2.99 breakout_rapidez=-1.56e+05 breakout_spikes=-1.07e+03 breakout_sigue=0
+breakout m3_t01 6036 93s breakout_final=2.52 breakout_rapidez=-2e+05 breakout_spikes=-1.05e+03 breakout_sigue=0
+breakout m3_t03 6036 74s breakout_final=3.01 breakout_rapidez=-1.8e+05 breakout_spikes=-922 breakout_sigue=0
+breakout m0_t01 6037 37s breakout_final=2.33 breakout_rapidez=-2e+05 breakout_spikes=-1.07e+03 breakout_sigue=0
+breakout m0_t03 6037 37s breakout_final=1.44 breakout_rapidez=-2e+05 breakout_spikes=-861 breakout_sigue=0
+breakout m3_t01 6037 72s breakout_final=2.44 breakout_rapidez=-2e+05 breakout_spikes=-1e+03 breakout_sigue=0
+breakout m3_t03 6037 68s breakout_final=2.42 breakout_rapidez=-2e+05 breakout_spikes=-882 breakout_sigue=0
+breakout m0_t01 6038 32s breakout_final=9.51 breakout_rapidez=-2.32e+04 breakout_spikes=-764 breakout_sigue=1
+breakout m0_t03 6038 35s breakout_final=3.07 breakout_rapidez=-8.16e+04 breakout_spikes=-849 breakout_sigue=0
+breakout m3_t01 6038 54s breakout_final=6.9 breakout_rapidez=-1.83e+04 breakout_spikes=-718 breakout_sigue=1
+breakout m3_t03 6038 71s breakout_final=3.19 breakout_rapidez=-1.16e+05 breakout_spikes=-868 breakout_sigue=0
+breakout m0_t01 6039 39s breakout_final=1.36 breakout_rapidez=-2e+05 breakout_spikes=-1.03e+03 breakout_sigue=0
+breakout m0_t03 6039 35s breakout_final=2.58 breakout_rapidez=-2e+05 breakout_spikes=-967 breakout_sigue=0
+breakout m3_t01 6039 65s breakout_final=3.68 breakout_rapidez=-8.69e+04 breakout_spikes=-1.05e+03 breakout_sigue=0
+breakout m3_t03 6039 71s breakout_final=3.08 breakout_rapidez=-1.72e+05 breakout_spikes=-1.04e+03 breakout_sigue=0
+breakout m0_t01 6040 36s breakout_final=11.6 breakout_rapidez=-2.67e+04 breakout_spikes=-983 breakout_sigue=1
+breakout m0_t03 6040 38s breakout_final=3.58 breakout_rapidez=-8.73e+04 breakout_spikes=-979 breakout_sigue=0
+breakout m3_t01 6040 72s breakout_final=3 breakout_rapidez=-6.88e+04 breakout_spikes=-1.01e+03 breakout_sigue=0
+breakout m3_t03 6040 63s breakout_final=14.1 breakout_rapidez=-4.03e+04 breakout_spikes=-828 breakout_sigue=1
+breakout m0_t01 6041 35s breakout_final=2.62 breakout_rapidez=-2e+05 breakout_spikes=-1e+03 breakout_sigue=0
+breakout m0_t03 6041 37s breakout_final=2.45 breakout_rapidez=-2e+05 breakout_spikes=-1.03e+03 breakout_sigue=0
+breakout m3_t01 6041 73s breakout_final=1.38 breakout_rapidez=-2e+05 breakout_spikes=-891 breakout_sigue=0
+breakout m3_t03 6041 72s breakout_final=2.85 breakout_rapidez=-1.11e+05 breakout_spikes=-867 breakout_sigue=0
+breakout m0_t01 6042 39s breakout_final=2.67 breakout_rapidez=-2e+05 breakout_spikes=-1.15e+03 breakout_sigue=0
+breakout m0_t03 6042 38s breakout_final=2.8 breakout_rapidez=-2e+05 breakout_spikes=-1.18e+03 breakout_sigue=0
+breakout m3_t01 6042 71s breakout_final=2.37 breakout_rapidez=-2e+05 breakout_spikes=-1.13e+03 breakout_sigue=0
+breakout m3_t03 6042 74s breakout_final=2.27 breakout_rapidez=-2e+05 breakout_spikes=-977 breakout_sigue=0
+breakout m0_t01 6043 38s breakout_final=3.38 breakout_rapidez=-4.79e+04 breakout_spikes=-919 breakout_sigue=0
+breakout m0_t03 6043 36s breakout_final=2.9 breakout_rapidez=-9.14e+04 breakout_spikes=-820 breakout_sigue=0
+breakout m3_t01 6043 69s breakout_final=2.84 breakout_rapidez=-8.92e+04 breakout_spikes=-1.04e+03 breakout_sigue=0
+breakout m3_t03 6043 71s breakout_final=3.39 breakout_rapidez=-6.65e+04 breakout_spikes=-961 breakout_sigue=0
+breakout m0_t01 6044 37s breakout_final=1.3 breakout_rapidez=-2e+05 breakout_spikes=-1.11e+03 breakout_sigue=0
+breakout m0_t03 6044 38s breakout_final=2.53 breakout_rapidez=-2e+05 breakout_spikes=-1.15e+03 breakout_sigue=0
+breakout m3_t01 6044 77s breakout_final=1.42 breakout_rapidez=-2e+05 breakout_spikes=-1.23e+03 breakout_sigue=0
+breakout m3_t03 6044 74s breakout_final=1.46 breakout_rapidez=-2e+05 breakout_spikes=-1.26e+03 breakout_sigue=0
+breakout m0_t01 6045 43s breakout_final=2.51 breakout_rapidez=-2e+05 breakout_spikes=-986 breakout_sigue=0
+breakout m0_t03 6045 47s breakout_final=2.51 breakout_rapidez=-2e+05 breakout_spikes=-889 breakout_sigue=0
+breakout m3_t01 6045 89s breakout_final=2.44 breakout_rapidez=-2e+05 breakout_spikes=-993 breakout_sigue=0
+breakout m3_t03 6045 76s breakout_final=2.95 breakout_rapidez=-1.47e+05 breakout_spikes=-898 breakout_sigue=0
+breakout m0_t01 6046 37s breakout_final=3.12 breakout_rapidez=-1.05e+05 breakout_spikes=-1.07e+03 breakout_sigue=0
+breakout m0_t03 6046 37s breakout_final=2.5 breakout_rapidez=-2e+05 breakout_spikes=-991 breakout_sigue=0
+breakout m3_t01 6046 74s breakout_final=3.17 breakout_rapidez=-6.85e+04 breakout_spikes=-918 breakout_sigue=0
+breakout m3_t03 6046 68s breakout_final=2.95 breakout_rapidez=-9.79e+04 breakout_spikes=-884 breakout_sigue=0
+breakout m0_t01 6047 30s breakout_final=2.65 breakout_rapidez=-2e+05 breakout_spikes=-1.11e+03 breakout_sigue=0
+breakout m0_t03 6047 35s breakout_final=1.11 breakout_rapidez=-2e+05 breakout_spikes=-1.02e+03 breakout_sigue=0
