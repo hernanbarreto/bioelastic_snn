@@ -8279,7 +8279,7 @@ th = Thinker(n_symbols=20, memory=True, registers=2)
 th.observe((3, 7)); out = th.answer((3,)); th.feedback(target=7)
 ```
 
-**Tests.** `python -m pytest -q` corre `tests/`: 696 tests verdes en main al 2026-12-26. Incluye
+**Tests.** `python -m pytest -q` corre `tests/`: 703 tests verdes en main al 2026-12-26. Incluye
 tests de regresión bit a bit con golden en `tests/golden/`. En un procesador con otro redondeo, la comparación estricta
 puede fallar sin que el código haya cambiado: con `BIOELASTIC_GOLDEN_RTOL=1e-4` se compara con esa tolerancia. El núcleo Rust y el banco de lenguajes
 tienen sus propios tests en `nucleo/` y `bench/lenguaje/`.
