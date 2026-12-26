@@ -50,3 +50,10 @@ piloto default carro 102 {'carro': 391.9, 'llega': True, 'pasos_hasta': 17950.0,
 piloto bc0.5 pong 102 {'pong_sesion': 1.385, 'pong_vida': 0.963, 'pong_mundo': 14.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 15000.0, 'deuda': 0.2, 'spikes': 562.823, 'sinapsis': 864.888, 'E_final': -1.594, 'cpu_s': 39.915}
 piloto bc0.5 breakout 102 {'breakout': 1.35, 'llega': False, 'pasos_hasta': 200000.0, 'deuda': 1.0, 'spikes': 725.244, 'sinapsis': 422.841, 'E_final': -572.381, 'modo_bajo': 0.995, 'cpu_s': 67.984}
 piloto bc0.5 carro 102 {'carro': 400.08, 'llega': True, 'pasos_hasta': 20394.0, 'deuda': 0.1, 'spikes': 591.023, 'sinapsis': 1074.64, 'E_final': 0.7, 'modo_bajo': 0.295, 'cpu_s': 12.519}
+piloto bc1 pong 102 {'pong_sesion': 1.583, 'pong_vida': 1.0, 'pong_mundo': 16.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 12500.0, 'deuda': 0.2, 'spikes': 507.695, 'sinapsis': 863.693, 'E_final': 0.173, 'cpu_s': 40.797}
+piloto bc1 breakout 102 {'breakout': 2.25, 'llega': False, 'pasos_hasta': 200000.0, 'deuda': 1.0, 'spikes': 648.096, 'sinapsis': 421.644, 'E_final': -532.842, 'modo_bajo': 0.995, 'cpu_s': 66.525}
+piloto bc1 carro 102 {'carro': 393.48, 'llega': True, 'pasos_hasta': 15438.0, 'deuda': 0.1, 'spikes': 525.357, 'sinapsis': 1080.526, 'E_final': 0.7, 'modo_bajo': 0.294, 'cpu_s': 13.065}
+piloto bc2 pong 102 {'pong_sesion': 0.696, 'pong_vida': 0.46, 'pong_mundo': 15.0, 'llega': False, 'llega_mundo': True, 'pasos_hasta': 150000.0, 'deuda': 0.7, 'spikes': 372.081, 'sinapsis': 883.045, 'E_final': 0.698, 'cpu_s': 48.597}
+piloto bc2 breakout 102 {'breakout': 2.69, 'llega': False, 'pasos_hasta': 200000.0, 'deuda': 1.0, 'spikes': 520.786, 'sinapsis': 402.924, 'E_final': -466.381, 'modo_bajo': 0.995, 'cpu_s': 83.005}
+piloto bc2 carro 102 {'carro': 355.9, 'llega': True, 'pasos_hasta': 15314.0, 'deuda': 0.1, 'spikes': 442.22, 'sinapsis': 1006.604, 'E_final': 0.7, 'modo_bajo': 0.275, 'cpu_s': 13.269}
+piloto default pong 103 {'pong_sesion': 1.045, 'pong_vida': 1.0, 'pong_mundo': 15.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 12500.0, 'deuda': 0.5, 'spikes': 726.778, 'sinapsis': 1052.365, 'E_final': 0.133, 'cpu_s': 46.913}
