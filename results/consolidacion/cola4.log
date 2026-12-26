@@ -267,3 +267,7 @@ default_m2 carro 102 {'carro': 391.9} E 0.7 cpu 18
 == 2026-12-26T00:57:03Z python3 experiments/diag_consolidacion.py causa 100-109
 100 {'vivo_fijo': (0, 0), 'vivo_evoluciona': (187, 10), 'dos_vias_fijo': (0, 0), 'dos_vias_evoluciona': (178, 9), 'tasa31_fijo': (0, 0), 'tasa31_evoluciona': (211, 10)}
 101 {'vivo_fijo': (15, 0), 'vivo_evoluciona': (178, 10), 'dos_vias_fijo': (3, 0), 'dos_vias_evoluciona': (237, 8), 'tasa31_fijo': (24, 0), 'tasa31_evoluciona': (161, 5)}
+102 {'vivo_fijo': (0, 0), 'vivo_evoluciona': (166, 11), 'dos_vias_fijo': (0, 0), 'dos_vias_evoluciona': (231, 10), 'tasa31_fijo': (0, 0), 'tasa31_evoluciona': (207, 10)}
+103 {'vivo_fijo': (4, 0), 'vivo_evoluciona': (165, 11), 'dos_vias_fijo': (1, 0), 'dos_vias_evoluciona': (180, 8), 'tasa31_fijo': (2, 0), 'tasa31_evoluciona': (180, 8)}
+104 {'vivo_fijo': (0, 0), 'vivo_evoluciona': (204, 13), 'dos_vias_fijo': (0, 0), 'dos_vias_evoluciona': (176, 10), 'tasa31_fijo': (0, 0), 'tasa31_evoluciona': (168, 13)}
+105 {'vivo_fijo': (18, 0), 'vivo_evoluciona': (197, 9), 'dos_vias_fijo': (0, 0), 'dos_vias_evoluciona': (234, 9), 'tasa31_fijo': (3, 0), 'tasa31_evoluciona': (151, 8)}
