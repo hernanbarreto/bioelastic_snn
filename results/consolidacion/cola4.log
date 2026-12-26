@@ -345,3 +345,9 @@ pong 101 deuda 0.81 ocultas 332 tónicas 0 (0) {'vivo': (0.936, 10.1), 'umbral0.
 breakout 101 deuda 1.00 ocultas 427 tónicas 4 (98) {'vivo': (3.238, 13.0), 'umbral0.5': (3.223, 12.3), 'umbral1': (3.385, 11.5), 'tonicas': (3.271, 11.4), 'sin_aprender': (3.315, 8.7)} cpu 65
 carro 101 deuda 0.73 ocultas 449 tónicas 2 (49) {'vivo': (500.0, 11.2), 'umbral0.5': (384.615, 10.8), 'umbral1': (500.0, 10.4), 'tonicas': (476.19, 10.5), 'sin_aprender': (500.0, 9.0)} cpu 30
 montana 101 deuda 0.99 ocultas 289 tónicas 0 (0) {'vivo': (500.0, 11.6), 'umbral0.5': (500.0, 10.3), 'umbral1': (500.0, 9.3), 'tonicas': (500.0, 11.6), 'sin_aprender': (500.0, 7.0)} cpu 70
+pong 102 deuda 0.57 ocultas 340 tónicas 0 (0) {'vivo': (1.0, 10.3), 'umbral0.5': (0.982, 9.5), 'umbral1': (0.995, 8.6), 'tonicas': (1.0, 10.3), 'sin_aprender': (0.981, 7.8)} cpu 63
+breakout 102 deuda 1.00 ocultas 386 tónicas 1 (25) {'vivo': (1.388, 12.3), 'umbral0.5': (1.411, 11.4), 'umbral1': (1.386, 10.5), 'tonicas': (1.387, 11.9), 'sin_aprender': (1.418, 8.2)} cpu 75
+carro 102 deuda 0.34 ocultas 434 tónicas 1 (25) {'vivo': (500.0, 10.9), 'umbral0.5': (500.0, 10.0), 'umbral1': (500.0, 9.3), 'tonicas': (500.0, 10.8), 'sin_aprender': (500.0, 8.8)} cpu 20
+montana 102 deuda 0.99 ocultas 452 tónicas 0 (0) {'vivo': (500.0, 15.4), 'umbral0.5': (500.0, 14.3), 'umbral1': (500.0, 13.2), 'tonicas': (500.0, 15.4), 'sin_aprender': (500.0, 8.7)} cpu 60
+pong 103 deuda 0.48 ocultas 373 tónicas 0 (0) {'vivo': (0.982, 11.3), 'umbral0.5': (0.982, 9.9), 'umbral1': (0.979, 9.3), 'tonicas': (0.982, 11.3), 'sin_aprender': (0.977, 8.1)} cpu 51
+breakout 103 deuda 1.00 ocultas 492 tónicas 3 (73) {'vivo': (2.633, 14.2), 'umbral0.5': (2.57, 13.1), 'umbral1': (2.767, 12.0), 'tonicas': (2.728, 13.0), 'sin_aprender': (3.027, 9.3)} cpu 61
