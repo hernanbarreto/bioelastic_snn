@@ -91,3 +91,99 @@ piloto bc1 breakout 105 {'breakout': 1.45, 'llega': False, 'pasos_hasta': 200000
 piloto bc1 carro 105 {'carro': 387.57, 'llega': True, 'pasos_hasta': 16624.0, 'deuda': 0.2, 'spikes': 692.223, 'sinapsis': 1105.034, 'E_final': 0.7, 'modo_bajo': 0.366, 'cpu_s': 16.735}
 piloto bc2 pong 105 {'pong_sesion': 0.878, 'pong_vida': 1.0, 'pong_mundo': 13.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 22500.0, 'deuda': 0.183, 'spikes': 440.74, 'sinapsis': 751.597, 'E_final': 0.311, 'cpu_s': 52.034}
 piloto bc2 breakout 105 {'breakout': 2.59, 'llega': False, 'pasos_hasta': 200000.0, 'deuda': 1.0, 'spikes': 568.05, 'sinapsis': 424.563, 'E_final': -389.256, 'modo_bajo': 0.995, 'cpu_s': 90.596}
+== 2026-12-26T03:25:47Z python3 experiments/exp_bajo_consumo.py calibrar
+piloto bc2 carro 105 {'carro': 405.62, 'llega': True, 'pasos_hasta': 15690.0, 'deuda': 0.1, 'spikes': 560.637, 'sinapsis': 1038.546, 'E_final': 0.7, 'modo_bajo': 0.288, 'cpu_s': 13.442}
+== 2026-12-26T03:26:01Z python3 experiments/exp_bajo_consumo.py elegir
+{
+ "default": {
+  "puntaje": 0.0,
+  "z": {
+   "pong_vida": 0.0,
+   "pong_mundo": 0.0,
+   "breakout": 0.0,
+   "carro": 0.0
+  },
+  "gasto_por_paso": 0.000817188284937037,
+  "medias": {
+   "pong_vida": 0.9757737512035187,
+   "pong_mundo": 14.333333333333334,
+   "breakout": 3.668333333333333,
+   "carro": 413.6033333333334
+  },
+  "deuda": {
+   "pong": 0.4444444444444444,
+   "breakout": 0.9125,
+   "carro": 0.3
+  }
+ },
+ "bc0.5": {
+  "puntaje": -0.15506979661054826,
+  "z": {
+   "pong_vida": -1.0364992924365513,
+   "pong_mundo": 0.2041241452319315,
+   "breakout": -0.07945463886915013,
+   "carro": 0.2915505996315768
+  },
+  "gasto_por_paso": 0.0007116674727555555,
+  "medias": {
+   "pong_vida": 0.9404747011398387,
+   "pong_mundo": 14.5,
+   "breakout": 3.463333333333333,
+   "carro": 426.365
+  },
+  "deuda": {
+   "pong": 0.3611111111111111,
+   "breakout": 0.9375,
+   "carro": 0.18333333333333332
+  }
+ },
+ "bc1": {
+  "puntaje": -0.03629715814150655,
+  "z": {
+   "pong_vida": 0.13402895056912043,
+   "pong_mundo": 0.6123724356957945,
+   "breakout": -0.09560395571247333,
+   "carro": -0.7959860631184678
+  },
+  "gasto_por_paso": 0.0006477315006592593,
+  "medias": {
+   "pong_vida": 0.9803382450441274,
+   "pong_mundo": 14.833333333333334,
+   "breakout": 3.4216666666666664,
+   "carro": 378.7616666666667
+  },
+  "deuda": {
+   "pong": 0.2777777777777778,
+   "breakout": 0.9,
+   "carro": 0.16666666666666666
+  }
+ },
+ "bc2": {
+  "puntaje": -0.8075641663790348,
+  "z": {
+   "pong_vida": -2.5659426470484354,
+   "pong_mundo": -0.816496580927726,
+   "breakout": 0.2454696160185125,
+   "carro": -0.09328705355849062
+  },
+  "gasto_por_paso": 0.000534295033188889,
+  "medias": {
+   "pong_vida": 0.8883879337508369,
+   "pong_mundo": 13.666666666666666,
+   "breakout": 4.301666666666667,
+   "carro": 409.52
+  },
+  "deuda": {
+   "pong": 0.27777777777777773,
+   "breakout": 0.7791666666666668,
+   "carro": 0.08333333333333333
+  }
+ },
+ "elegida": "bc1"
+}
+== 2026-12-26T03:26:01Z python3 experiments/exp_bajo_consumo.py igualar
+piloto chico16 pong 100 {'pong_sesion': 1.244, 'pong_vida': 1.0, 'pong_mundo': 14.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 20000.0, 'deuda': 0.283, 'spikes': 596.928, 'sinapsis': 369.458, 'E_final': 0.7, 'cpu_s': 39.398}
+piloto chico16 pong 101 {'pong_sesion': 1.385, 'pong_vida': 1.0, 'pong_mundo': 17.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 15000.0, 'deuda': 0.2, 'spikes': 412.054, 'sinapsis': 337.607, 'E_final': -1.241, 'cpu_s': 40.596}
+piloto chico16 pong 102 {'pong_sesion': 2.067, 'pong_vida': 0.957, 'pong_mundo': 13.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 15000.0, 'deuda': 0.133, 'spikes': 440.572, 'sinapsis': 362.834, 'E_final': 0.693, 'cpu_s': 37.507}
+piloto chico16 breakout 100 {'breakout': 2.79, 'llega': False, 'pasos_hasta': 200000.0, 'deuda': 1.0, 'spikes': 680.202, 'sinapsis': 314.918, 'E_final': -232.81, 'modo_bajo': 0.0, 'cpu_s': 70.666}
+piloto chico16 breakout 101 {'breakout': 7.79, 'llega': True, 'pasos_hasta': 24438.0, 'deuda': 0.3, 'spikes': 372.381, 'sinapsis': 250.48, 'E_final': 0.675, 'modo_bajo': 0.0, 'cpu_s': 45.993}
