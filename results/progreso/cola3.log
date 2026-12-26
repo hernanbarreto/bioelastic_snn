@@ -119,3 +119,20 @@ carro des_10 s220 cpu 19s final 429.730 llega True pasos_hasta 11800.000 episodi
 carro default s221 cpu 14s final 440.080 llega True pasos_hasta 18858.000 episodios 168 spikes 704.520
 carro des_10 s221 cpu 16s final 419.720 llega True pasos_hasta 16267.000 episodios 181 spikes 747.841
 carro default s222 cpu 20s final 335.270 llega True pasos_hasta 13966.000 episodios 212 spikes 1148.889
+carro des_10 s222 cpu 21s final 426.490 llega True pasos_hasta 11915.000 episodios 245 spikes 1070.808
+carro default s223 cpu 13s final 423.590 llega True pasos_hasta 15758.000 episodios 175 spikes 732.967
+carro des_10 s223 cpu 16s final 413.910 llega True pasos_hasta 11302.000 episodios 199 spikes 678.660
+carro default s224 cpu 13s final 442.440 llega True pasos_hasta 25076.000 episodios 152 spikes 584.048
+carro des_10 s224 cpu 15s final 459.210 llega True pasos_hasta 20528.000 episodios 160 spikes 591.336
+carro default s225 cpu 15s final 432.440 llega True pasos_hasta 20454.000 episodios 167 spikes 812.769
+carro des_10 s225 cpu 19s final 413.710 llega True pasos_hasta 20158.000 episodios 171 spikes 729.923
+carro default s226 cpu 17s final 409.730 llega True pasos_hasta 15325.000 episodios 182 spikes 721.811
+carro des_10 s226 cpu 18s final 443.180 llega True pasos_hasta 15077.000 episodios 175 spikes 770.105
+carro default s227 cpu 20s final 399.580 llega True pasos_hasta 14164.000 episodios 187 spikes 1005.792
+carro des_10 s227 cpu 23s final 359.870 llega True pasos_hasta 11483.000 episodios 222 spikes 1165.344
+carro default s228 cpu 14s final 430.360 llega True pasos_hasta 19342.000 episodios 169 spikes 587.594
+carro des_10 s228 cpu 16s final 397.610 llega True pasos_hasta 22381.000 episodios 173 spikes 711.248
+carro default s229 cpu 17s final 433.300 llega True pasos_hasta 11501.000 episodios 192 spikes 870.501
+carro des_10 s229 cpu 28s final 341.370 llega True pasos_hasta 11248.000 episodios 227 spikes 942.398
+ncur_vm_s210 vida 30000 pred 0.96 aprender/paso 3.57e-04 cpu 25 s
+ncur_des_10_s210 vida 30000 pred 0.96 aprender/paso 4.32e-04 cpu 19 s
