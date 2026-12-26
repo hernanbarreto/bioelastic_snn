@@ -395,3 +395,17 @@ ncur_vm_s5126 vida 30000 pred 0.95 aprender/paso 3.88e-04 cpu 18 s
 ncur_sil_s5126 vida 4870 pred 0.88 aprender/paso 4.83e-04 cpu 4 s
 ncur_vm_s5127 vida 30000 pred 0.96 aprender/paso 4.37e-04 cpu 18 s
 ncur_sil_s5127 vida 30000 pred 0.94 aprender/paso 4.14e-04 cpu 20 s
+ncur_vm_s5128 vida 30000 pred 0.96 aprender/paso 3.52e-04 cpu 17 s
+ncur_sil_s5128 vida 30000 pred 0.93 aprender/paso 4.03e-04 cpu 18 s
+ncur_vm_s5129 vida 30000 pred 0.95 aprender/paso 4.00e-04 cpu 18 s
+ncur_sil_s5129 vida 30000 pred 0.94 aprender/paso 3.94e-04 cpu 20 s
+ncur_vm_s5130 vida 30000 pred 0.95 aprender/paso 3.81e-04 cpu 17 s
+ncur_sil_s5130 vida 30000 pred 0.94 aprender/paso 4.26e-04 cpu 18 s
+ncur_vm_s5131 vida 19933 pred 0.95 aprender/paso 3.94e-04 cpu 11 s
+ncur_sil_s5131 vida 4471 pred 0.87 aprender/paso 6.70e-04 cpu 3 s
+ncur_vm_s5132 vida 30000 pred 0.96 aprender/paso 3.64e-04 cpu 17 s
+ncur_sil_s5132 vida 30000 pred 0.96 aprender/paso 3.69e-04 cpu 18 s
+ncur_vm_s5133 vida 9078 pred 0.92 aprender/paso 4.23e-04 cpu 5 s
+ncur_sil_s5133 vida 30000 pred 0.96 aprender/paso 3.64e-04 cpu 17 s
+ncur_vm_s5134 vida 30000 pred 0.94 aprender/paso 4.12e-04 cpu 18 s
+ncur_sil_s5134 vida 30000 pred 0.95 aprender/paso 3.90e-04 cpu 20 s
