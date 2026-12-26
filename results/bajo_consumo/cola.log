@@ -17,3 +17,11 @@ pareada carro 7002 {'sin_cota': {'carro': 464.3}, 'con_cota': {'carro': 464.3}, 
 pareada breakout 7002 {'sin_cota': {'breakout': 2.95}, 'con_cota': {'breakout': 2.95}, 'identica': True} {'acotados': 0, 'norma_max': 1.1219335794448853}
 pareada pong 7002 {'sin_cota': {'pong_sesion': 0.9166666666666666, 'pong_vida': 0.9741379310344828, 'pong_mundo': 15.0}, 'con_cota': {'pong_sesion': 0.9166666666666666, 'pong_vida': 0.9741379310344828, 'pong_mundo': 15.0}, 'identica': True} {'acotados': 0, 'norma_max': 1.072287917137146}
 pareada w4 7002 {'sin_cota': {'w4_vida': 30000.0, 'w4_anticipacion': 0.9742921412504016, 'w4_balance': -4.436700666669532e-05}, 'con_cota': {'w4_vida': 30000.0, 'w4_anticipacion': 0.9742921412504016, 'w4_balance': -4.436700666669532e-05}, 'identica': True} {'acotados': 0, 'norma_max': 1.0824114084243774}
+pareada montana 7002 {'sin_cota': {'montana': -200.0}, 'con_cota': {'montana': -200.0}, 'identica': True} {'acotados': 0, 'norma_max': 1.0797252655029297}
+pareada smnist_mir 7002 {'sin_cota': {'externo_smnist_mir': 0.4124}, 'con_cota': {'externo_smnist_mir': 0.4124}, 'identica': True} {'acotados': 0, 'norma_max': 1.0566394329071045}
+== 2026-12-26T02:17:56Z python3 experiments/exp_bajo_consumo.py calibrar
+piloto default pong 100 {'pong_sesion': 0.704, 'pong_vida': 0.99, 'pong_mundo': 13.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 20000.0, 'deuda': 0.55, 'spikes': 730.789, 'sinapsis': 993.902, 'E_final': -3.764, 'cpu_s': 45.213}
+piloto default breakout 100 {'breakout': 2.88, 'llega': True, 'pasos_hasta': 123988.0, 'deuda': 1.0, 'spikes': 937.886, 'sinapsis': 524.013, 'E_final': -151.969, 'modo_bajo': 0.0, 'cpu_s': 69.152}
+piloto default carro 100 {'carro': 432.83, 'llega': True, 'pasos_hasta': 17678.0, 'deuda': 0.2, 'spikes': 629.779, 'sinapsis': 1040.114, 'E_final': 0.7, 'modo_bajo': 0.0, 'cpu_s': 12.755}
+piloto bc0.5 pong 100 {'pong_sesion': 1.268, 'pong_vida': 1.0, 'pong_mundo': 14.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 22500.0, 'deuda': 0.383, 'spikes': 567.534, 'sinapsis': 931.447, 'E_final': -0.13, 'cpu_s': 45.158}
+piloto bc0.5 breakout 100 {'breakout': 10.85, 'llega': True, 'pasos_hasta': 35574.0, 'deuda': 0.625, 'spikes': 766.368, 'sinapsis': 558.275, 'E_final': 0.698, 'modo_bajo': 0.729, 'cpu_s': 60.041}
