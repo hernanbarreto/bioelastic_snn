@@ -1,0 +1,50 @@
+{
+ "fecha": "2026-12-26",
+ "experimento": "Modo de bajo consumo: la deuda de energía sostenida sube el umbral de las ocultas y baja su actividad, sin tocar la política ni la temperatura",
+ "estado": "preinscripto antes de calibrar y de medir",
+ "codigo": "CerebroTasas(bajo_consumo={kappa, tau}), experiments/exp_bajo_consumo.py",
+ "base_biologica": "Corteza visual del ratón con restricción de alimento: 29 % menos ATP en las corrientes excitatorias, con sintonía 32 % más ancha (Padamsey et al. 2022). Drosophila en ayuno: apaga la memoria aversiva costosa, y forzarla acorta la supervivencia (Plaçais y Preat 2013). En el ratón la tasa de spikes no baja; acá sí, porque el mundo cobra spikes: es la misma función, gastar menos con deuda, con otra variable",
+ "diagnostico_previo": "experiments/diag_bajo_consumo.py, semillas piloto 100 a 105. La necesidad de energía es mayor que 0 en el 99.7 % de los pasos en Pong, el 100 % en Breakout y MountainCar y el 58 % en CartPole. Subir el umbral 1 unidad en una red madura baja el gasto 17, 14, 18 y 11 %, y la energía por paso sube en Breakout y MountainCar. El rendimiento no baja de forma clara en 20 000 pasos",
+ "hipotesis": "Con menos gasto por la misma conducta, la red sale antes de la deuda y no rinde menos. Predicción que puede fallar: el rendimiento es no inferior en todos los mundos, gasta menos, y le gana en rendimiento a una red más chica con el mismo gasto y al mismo umbral puesto sin mirar la energía. Riesgo declarado: en Pong, Breakout y MountainCar la necesidad está encendida casi siempre, así que ahí la pieza es casi un umbral fijo; la diferencia entre los dos solo puede verse en CartPole y W4",
+ "calibracion": {
+  "semillas": [
+   100,
+   101,
+   102,
+   103,
+   104,
+   105
+  ],
+  "grilla": [
+   "bc0.5",
+   "bc1",
+   "bc2"
+  ],
+  "tau": 1000,
+  "piso": -0.25,
+  "regla": "puntaje = media, en pong_vida, pong_mundo, breakout y carro, de la diferencia pareada con el default en desvíos entre semillas del default. Son elegibles las de puntaje mayor o igual que -0.25; entre ellas, la de menos gasto por paso. Sin extender la grilla. El default se corre de nuevo en esta máquina",
+  "compuerta": "si ninguna es elegible, no se mide"
+ },
+ "medicion": {
+  "juegos": "semillas 7000 a 7019 en Pong, Breakout y CartPole y 7000 a 7009 en MountainCar, con las vidas del examen",
+  "semillas_montana": 10,
+  "w4": [
+   4672,
+   4771
+  ],
+  "w4_nota": "100 vidas por condición; el rango 4672 a 4771 estaba reservado para la consolidación A1, que no se midió",
+  "default": "corrido de nuevo, pareado por semilla, en la misma máquina que las demás condiciones; no se usa la caché de results/examen/default. Si la máquina cambia a mitad, una semilla con condiciones de dos máquinas se corre entera otra vez",
+  "regla_por_mundo": "prioridad de 2.5 con la regla simétrica pareada: rendimiento (Pong: sesión, tasa final y nivel; los demás: su medida final; W4: vida y anticipación); si empata, pasos hasta el criterio; si empata, spikes por paso. El nivel de energía cuenta como mejora solo si además el rendimiento es no inferior: el IC 95 % de cada medida excluye una pérdida de un desvío entre semillas del default; en W4, vida contra 0.9 del default y anticipación con margen 0.03. Sin eso, el mundo es no concluyente",
+  "controles": {
+   "chico": "el default con las dos ocultas de n unidades, con n fijado en las piloto 100 a 102 para igualar el gasto variable por paso (Pong, Breakout y CartPole)",
+   "fijo": "el mismo umbral más alto desde el nacimiento, sin mirar la energía"
+  },
+  "orden_y_compuertas": "primero el default y la pieza en los juegos. Si algún juego empeora, se corta y se aísla la causa. Si no, los dos controles en los juegos y las cuatro condiciones en W4",
+  "decision": "entra al default si mejora dos mundos o más, no empeora ninguno, ninguno queda no concluyente, cumple W4, y a cada control le gana en rendimiento en al menos un mundo sin perder en ninguno. Si empata con el umbral fijo, la deuda no aporta y la pieza no entra; si empata con la red chica, no aporta nada que no se obtenga achicando la red. En cualquier otro caso queda como candidata con tests, con la causa y la forma siguiente"
+ },
+ "enmienda_1": {
+  "fecha": "2026-12-26",
+  "antes_de": "terminar la primera semilla de la calibración",
+  "texto": "la calibración se cortó y sus vidas se borraron: corría con la primera versión de la cota del circuito lateral, que actuaba en las primeras actualizaciones de algunas vidas del default. Se vuelve a correr entera con la cota corregida, que deja al default idéntico. Ninguna regla cambia"
+ }
+}

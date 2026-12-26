@@ -105,7 +105,7 @@ CONDICIONES = {"a": ("completa", "deficit"), "b": ("completa", "siempre"), "c": 
                "ra": ("completa", "alostatica_informacion",
                       {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_rala", "modos": "eps_modos",
                        "rala": "rala_n", "rala_activas": "rala_k"}),
-               # curiosidad y memoria temporal (README 6.27): el default vigente (vm) con la novedad como
+               # curiosidad y memoria temporal (README 6.28): el default vigente (vm) con la novedad como
                # premio intrínseco por necesidad (hipótesis C, w de la calibración en MountainCar), con los
                # grupos prospectivos de la salida (hipótesis D) y con las dos
                "cu": ("completa", "alostatica_informacion",

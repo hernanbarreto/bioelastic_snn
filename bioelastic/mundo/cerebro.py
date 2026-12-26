@@ -89,6 +89,17 @@ aprendizaje de e-prop con recompensa, Bellec et al. 2020). El cambio es eta_tf k
 ganancia delta / (1 + |phi|^2) del actor, cuando la compuerta de las ocultas abre (con su propio sorteo).
 Las sinapsis cambiadas se cobran.
 
+Consolidación en la sinapsis (candidata; dendritas/consolidacion.py): con consolidacion = {"variables",
+"tau", "donde"}, cada peso del actor y del crítico, o de toda la red, es la variable rápida de una cadena
+de variables cada vez más lentas (Benna y Fusi 2016). El flujo se integra en cada paso despierto y las
+variables que cambian se cobran como sinapsis.
+
+Modo de bajo consumo (candidata): con bajo_consumo = {"kappa", "tau"}, la necesidad de energía de g3, filtrada
+con tau pasos, m en [0, 1], sube el umbral de todas las ocultas en kappa m, en la entrada de su sigmoide. La
+deuda sostenida baja la actividad y el gasto, en percibir y en aprender; con la energía llena el umbral es el de
+siempre. No toca la temperatura, el actor ni el crítico. Con "fijo", m es 1 siempre: el control que no mira la
+energía.
+
 Sueño (README 6.13, 6.18 y 6.23; dendritas/repaso.py): con sueno = {...} el cerebro tiene el hipocampo
 generativo. Con "umbral" y "repasos_por_unidad", duerme por presión (6.18). Con "theta_on", duerme por
 necesidad (6.23): cada n_sonda eventos de aprendizaje se sondea a sí mismo con muestras generadas, y
@@ -100,7 +111,7 @@ Energía (la cobra el mundo): spikes esperados con el conteo de net.spikes() en 
 por unidad oculta o de salida y presentación (0.5 eventos por ms en 20 ms) y 3 pb spikes extra por
 evento (25 e con pb 0.5), en percibir y en aprender; y cada sinapsis cambiada (red y lecturas).
 
-Hipótesis C, la necesidad de saber mueve la acción (README 6.27; curiosidad = w > 0): la novedad de lo
+Hipótesis C, la necesidad de saber mueve la acción (README 6.28; curiosidad = w > 0): la novedad de lo
 que se percibe entra como premio intrínseco al error de TD del actor y del crítico, el alimento
 epistémico. Cada línea sensorial lleva su habituación, la suma de su actividad en la vida, n_i (la
 depresión de la sinapsis sensorial sobre el detector de novedad; Kakade y Dayan 2002, los conteos de
@@ -111,7 +122,7 @@ es la media móvil del balance de energía por paso (la interocepción de g3) y 
 de saber crece cuando lo que se sabe no sostiene la vida y se apaga cuando la sostiene. Cada línea que
 se habitúa en un paso es una sinapsis cambiada y se cobra.
 
-Hipótesis D, predecir más lejos que el paso siguiente (README 6.27; prospectiva = (gamma_1, ...)): la
+Hipótesis D, predecir más lejos que el paso siguiente (README 6.28; prospectiva = (gamma_1, ...)): la
 salida suma, por cada gamma_k, un grupo de 4 unidades que anticipa la ocupación futura descontada del
 símbolo, P_k(x_t) ~ (1 - gamma_k) sum_j gamma_k^j onehot(s_{t+1+j}): la representación sucesora del
 símbolo (Dayan 1993; Stachenfeld, Botvinick y Gershman 2017) con varias escalas de tiempo, como las
@@ -160,6 +171,18 @@ class _RedH3c(RateNet):
         if salida not in SALIDAS:
             raise ValueError(f"salida {salida!r}: una de {SALIDAS}")
         self.amp, self.salida = amp, salida
+        self.umbral = 0.0               # modo de bajo consumo: cuánto más alto está el umbral de las ocultas
+
+    def forward(self, x):
+        if self.umbral == 0.0:
+            return super().forward(x)
+        e = [np.asarray(x, self.W[1].dtype)]
+        for l in range(1, self.L + 1):
+            z = self.gain * (self.W[l] @ e[-1] + self.b[l]) - 2.0
+            if l < self.L:
+                z = z - self.umbral
+            e.append((1.0 / (1.0 + np.exp(-z))).astype(self.W[l].dtype))
+        return e
 
     def deltas(self, e, target, mode=None):
         L, amp, pb = self.L, self.amp, self.pb
@@ -191,6 +214,7 @@ class CerebroTasas(AprendizTresFactores):
                  salida: str = "logodds", modos: float = 0.3, sueno: dict | None = None, rala: int = 0,
                  rala_activas: int = 16, repaso: dict | None = None, tercer_factor: float = 0.0,
                  accion_reposo: int | None = 0, compuerta_accion: dict | None = None,
+                 consolidacion: dict | None = None, bajo_consumo: dict | None = None,
                  curiosidad: float = 0.0, prospectiva=()):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
@@ -223,7 +247,7 @@ class CerebroTasas(AprendizTresFactores):
         self.red = _RedH3c([n_red, *ocultas, 4], eta=eta, seed=semilla, amp=amp, salida=salida)
         self.k_spk = self.SPK_POR_UNIDAD * (1 + 3 * self.red.pb)
         L = self.red.L
-        # hipótesis D (README 6.27): grupos prospectivos de la salida, uno por gamma, con su propio azar
+        # hipótesis D (README 6.28): grupos prospectivos de la salida, uno por gamma, con su propio azar
         # (la red común queda igual a la del default)
         self.gammas_p = tuple(float(x) for x in (prospectiva or ()))
         if any(not 0.0 < x < 1.0 for x in self.gammas_p):
@@ -244,7 +268,7 @@ class CerebroTasas(AprendizTresFactores):
         self._ev_ant = None        # (paso, actividad, trazas) de la muestra del último evento (D)
         self._s_ant = -1           # símbolo que llegó en el paso anterior y si su transición valía (D)
         self._valido_ant = False
-        # hipótesis C (README 6.27): habituación de cada línea sensorial y premio intrínseco por necesidad
+        # hipótesis C (README 6.28): habituación de cada línea sensorial y premio intrínseco por necesidad
         self.w_cur = float(curiosidad)
         self.conteo = np.zeros(len(self.sentidos)) if self.w_cur > 0 else None
         self.novedad = 0.0
@@ -357,6 +381,34 @@ class CerebroTasas(AprendizTresFactores):
             self.azar_tf = np.random.default_rng(semilla + 6029)
         if self.ca is not None:
             self.cuenta.update(ganancia_accion=0.0, sorpresas_accion=0, pasos_accion=0)
+        # consolidación en la sinapsis (dendritas/consolidacion.py): variables lentas acopladas a cada peso
+        # del actor y del crítico (donde "accion") o de toda la red ("toda"). tasa escala la plasticidad del
+        # actor y del crítico; con variables = 1 y tasa < 1 es el control que solo aprende más despacio
+        self.cadenas = []
+        self.tasa_accion = 1.0
+        if consolidacion:
+            from ..dendritas.consolidacion import Cadena
+            co = dict(consolidacion)
+            donde = co.pop("donde", "accion")
+            if donde not in ("accion", "toda"):
+                raise ValueError(f"donde {donde!r}: accion o toda")
+            self.tasa_accion = float(co.pop("tasa", 1.0))
+            pesos = [self.W_a.w, self.w_c.w]
+            if donde == "toda":
+                pesos += [x for l in self.capas for x in (self.red.W[l], self.red.b[l])]
+            self.cadenas = [(w, Cadena(w, resolucion=resolucion, **co)) for w in pesos]
+            self.cuenta.update(syn_consolidar=0.0, recorrido_accion=0.0)
+            self._ancla = [self.W_a.w.copy(), self.w_c.w.copy()]
+        # modo de bajo consumo: la deuda sostenida sube el umbral de las ocultas
+        self.bc = None
+        if bajo_consumo:
+            bc = dict(bajo_consumo)
+            self.bc = {"kappa": float(bc["kappa"]), "a": 1.0 / float(bc.get("tau", 1000.0)), "m": 0.0,
+                       "fijo": bool(bc.get("fijo", False))}
+            if self.bc["fijo"]:             # control: el mismo umbral más alto, sin mirar la energía
+                self.bc["m"] = 1.0
+                self.red.umbral = self.bc["kappa"]
+            self.cuenta.update(modo_bajo=0.0)
 
     # ------------------------------------------------------------------ compuerta
     def _hambre(self, E: float) -> float:
@@ -399,6 +451,13 @@ class CerebroTasas(AprendizTresFactores):
             if self._E_prev is not None:
                 self.balance += self.a_bal * ((E - self._E_prev) - self.balance)
             self._E_prev = E
+            if self.bc is not None:
+                # la señal de deuda: la necesidad de energía de g3, filtrada (la escala lenta de la leptina)
+                bc = self.bc
+                if not bc["fijo"]:
+                    bc["m"] += bc["a"] * (max(self._hambre(E), self._hambre(E + self.tau * self.balance)) - bc["m"])
+                self.red.umbral = bc["kappa"] * bc["m"]
+                c["modo_bajo"] += bc["m"]
         if self.rd is not None:
             self._z_err = 0.0
             if self._refractario > 0:
@@ -741,6 +800,16 @@ class CerebroTasas(AprendizTresFactores):
         if self.pendientes > 0:          # dormida: el actor y el crítico no aprenden
             return
         g = self.g
+        if self.cadenas and self.plasticidad != "congelada":
+            n = sum(cad.paso(w) for w, cad in self.cadenas)
+            self._syn += n
+            self.cuenta["syn_consolidar"] += n
+            ganancia = ganancia * self.tasa_accion
+            if self.cadenas[0][1].t % 1000 == 0:
+                # cambio total del actor y del crítico (descriptivo): suma de |W(t + 1000) - W(t)|
+                for x, w in zip(self._ancla, (self.W_a.w, self.w_c.w)):
+                    self.cuenta["recorrido_accion"] += float(np.linalg.norm(w - x))
+                    x[:] = w
         if self.w_cur > 0:
             # hipótesis C: el premio intrínseco por la novedad del percepto, por necesidad
             n_exp = float(np.clip(-self.tau * self.balance / self.g.E_eq, 0.0, 1.0))

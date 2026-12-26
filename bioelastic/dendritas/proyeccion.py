@@ -31,6 +31,10 @@ from __future__ import annotations
 import numpy as np
 
 SPK_POR_UNIDAD = 25.0       # el conteo de 4.1: spikes esperados por unidad con tasa 1
+# cota de la norma de cada fila en la regla de Sanger (README 6.27). El equilibrio de la regla es norma 1; en el
+# default, la mayor medida es 1.20, en las primeras actualizaciones. Si la potencia de la entrada salta más rápido
+# que su media P, el paso queda grande y la norma se iría a infinito
+NORMA_MAX = 1.5
 
 
 class Sorpresa:
@@ -81,6 +85,7 @@ class CircuitoLateral:
         self.spk_laterales = 0.0            # spikes laterales esperados acumulados
         self.syn_hebb = 0                   # sinapsis laterales cambiadas por la regla hebbiana
         self.muestras = 0
+        self.pasos_acotados = 0             # cuántas veces actuó la cota de la norma (NORMA_MAX)
         self._nuevas()
 
     def _nuevas(self):
@@ -138,7 +143,9 @@ class CircuitoLateral:
             self._buf, self._nbuf = [], 0
 
     def hebb(self, R: np.ndarray) -> None:
-        """Un paso de la regla hebbiana generalizada (Sanger 1989) sobre el residuo R."""
+        """Un paso de la regla hebbiana generalizada (Sanger 1989) sobre el residuo R. Una fila que pasa de
+        NORMA_MAX vuelve a esa norma, sin cambiar de dirección: así los pesos quedan finitos con cualquier
+        entrada finita. Mientras ninguna fila la pasa, el cálculo es el de la regla sin cota, bit a bit."""
         if not self.P:
             return
         eta = self.alfa / self.P
@@ -146,6 +153,10 @@ class CircuitoLateral:
         C = np.tril(Y.T @ Y)
         dH = (Y.T @ R - C @ self.H) * (eta / len(R))
         self.H += dH.astype(self.dtype)
+        norma = np.linalg.norm(self.H, axis=1)
+        if norma.max() > NORMA_MAX:
+            self.H *= np.minimum(1.0, NORMA_MAX / np.maximum(norma, 1e-12)).astype(self.dtype)[:, None]
+            self.pasos_acotados += 1
         self.syn_hebb += self.H.size
 
     def capturar(self) -> int:

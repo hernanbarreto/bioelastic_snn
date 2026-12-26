@@ -146,6 +146,7 @@ Fragmentos cortos en GIF; cada uno enlaza al video completo. Las galerías compl
 | Multiplexación por fase | Hipótesis: necesita sustrato en spikes | Objetivo | 8.5 |
 | Repaso despierto | Prueba formal: no entra | Candidato | 6.25 |
 | Tercer factor en las ocultas | Prueba formal: no gana en ningún mundo | Candidato | 6.25 |
+| Consolidación en la sinapsis | Calibración: no pasa la compuerta, no se midió. Diagnóstico: filtra una política madura y atrasa a la red cuando el mundo cambia | Candidato | 6.27 |
 | Curiosidad, memoria temporal | Pruebas preinscritas en curso | En prueba | Lo que sigue |
 | Herencia entre generaciones | Diseño | Posterior | Lo que sigue |
 
@@ -218,8 +219,11 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
 6. **Lo que dejó la maestría de Pong** ([6.19.1](#6191-prueba-de-maestría)). La primera forma de
    frenar el actor-crítico que ya sabe y de cortar la espiral de deuda no entró
    ([6.24](#624-regulación-compuerta-de-la-acción-y-temperatura-por-la-tendencia)).
-   Formas siguientes, sin medir: un actor de dos vías, en el que una lenta consolida el promedio de la
-   rápida, y un modo de bajo consumo, en el que la deuda baja la actividad de las ocultas y no toca la
+   El actor de dos vías, en su forma de variables lentas en cada sinapsis, tampoco pasó
+   ([6.27](#627-consolidación-en-la-sinapsis-variables-lentas-en-el-actor-el-crítico-y-toda-la-red)):
+   filtra el ruido de una política madura y atrasa a la red cuando el mundo cambia. Forma siguiente, sin medir: el vínculo
+   entre la vía rápida y la lenta sujeto a la utilidad propia, que retiene cuando el rendimiento es estable y se suelta
+   cuando cae. En prueba, un modo de bajo consumo, en el que la deuda baja la actividad de las ocultas y no toca la
    política. Queda además anticipar con más de un cuadro, la capacidad que falta para pasar del nivel
    26 cuando la información alcanza.
 7. **Etapa 5, siguiente pieza.** La proyección ortogonal hebbiana cerró su ciclo de pruebas en el
@@ -234,13 +238,14 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    ([6.16](#616-proyección-con-necesidad-y-salida-en-log-odds-etapa-5-séptima-prueba)). Siguiente
    hipótesis para los bancos: el proyector suave de tipo OWM, sin capturas, con la tasa de la salida en
    log-odds.
-8. **Contra el olvido: consolidar en la sinapsis, sin repaso.** El hipocampo de episodios resolvió las
-   memorias falsas de [6.23](#623-sueño-por-necesidad-etapa-5-novena-prueba) y dejó de dañar W4, pero
-   empeora Pong ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)).
-   Forma siguiente, sin medir: variables lentas en cada sinapsis, acopladas a la rápida, que guarden lo
-   consistente sin sondas, repaso ni sueño. Es la misma pieza que el actor de dos vías del punto 6, en
-   toda la red, y puede medirse en los bancos y en Pong. Como los tres bancos cuentan como un solo mundo,
-   una pieza que solo repare el olvido necesita además el mundo del punto 5.
+8. **Contra el olvido, sin repaso.** El hipocampo de episodios resolvió las memorias falsas de
+   [6.23](#623-sueño-por-necesidad-etapa-5-novena-prueba) y dejó de dañar W4, pero empeora Pong
+   ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)). Consolidar en cada sinapsis con
+   variables lentas no pasó la calibración
+   ([6.27](#627-consolidación-en-la-sinapsis-variables-lentas-en-el-actor-el-crítico-y-toda-la-red)): baja el
+   olvido en `pmnist_agem` y frena todo lo demás. La forma siguiente es la del punto 6, un vínculo sujeto a la necesidad,
+   llevado a toda la red. Como los tres bancos cuentan como un solo mundo, una pieza que solo repare el olvido necesita
+   además el mundo del punto 5.
 9. **Profundidad sin etiquetas.** La etapa 3 dejó abierta la pregunta de si la profundidad paga.
    En el mundo: dos capas ocultas contra una con el mismo número de neuronas.
 10. **Distancia con el techo.** Con la salida en log-odds
@@ -284,11 +289,10 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
 14. **Control de capacidad.** Toda pieza nueva se compara también contra el default con más unidades,
    con el mismo gasto de energía o de parámetros. Así queda probado que aporta algo que no se obtiene
    solo agrandando la red.
-15. **Cota del circuito lateral.** El paso de la regla de Sanger de la velocidad por modo no está acotado y
-   puede divergir si las ocultas se saturan de golpe
-   ([6.25](#625-velocidad-de-aprendizaje-repaso-despierto-y-tercer-factor-en-las-ocultas)).
-   En el default no ocurrió. Corrección propuesta: dividir por el máximo entre la potencia media y la del
-   lote, y verificar que las vidas del default no cambian donde el máximo no actúa.
+15. **Cota del circuito lateral: hecha.** La regla de Sanger de la velocidad por modo podía divergir si las ocultas se
+   saturaban de golpe ([6.25](#625-velocidad-de-aprendizaje-repaso-despierto-y-tercer-factor-en-las-ocultas)). La norma de cada
+   fila lateral está acotada en 1.5, y el default es idéntico bit a bit donde no divergía
+   ([6.27](#627-consolidación-en-la-sinapsis-variables-lentas-en-el-actor-el-crítico-y-toda-la-red)).
 
 El orden de trabajo vigente: primero las correcciones generales de la red (puntos 1, 2 y 6, medidas
 con el examen único), después la herencia entre generaciones (punto 3).
@@ -958,7 +962,7 @@ flowchart LR
 | Red | Entrada sensorial de K + 14 líneas, 17 en el mundo W2 con sus 3 fuentes (fuente atendida, símbolo actual y anterior, recuerdo y contexto); ocultas de 32 y 32; salida de 4. La interocepción y el resto de la observación van al actor y al crítico | El mismo tamaño que el cerebro en spikes de necesidad 1 y 2 |
 | Objetivo de aprendizaje | Anticipar el próximo símbolo de la fuente atendida. El símbolo que llega es la enseñanza del apical de la salida; no hay etiquetas externas. Solo la salida anticipa: las ocultas aprenden con el error de anticipación que baja por la retroalimentación. Que cada capa anticipe su propia entrada sigue como objetivo de la etapa 4 | [6.2.2](#622-necesidad-1-anticipar-solo-cuando-hace-falta) |
 | Plasticidad local por ráfagas (H3c) en las ocultas; salida en log-odds | Ocultas: ráfaga esperada p = clip(pb + amp h u, 0, 1), con pb 0.5, amp 0.125 y ganancia apical h = gain (1 − e), el análogo de la SST local. ΔW = eta (p − pb) e / amp · e_abajo, con eta 0.3 (0.1 hasta 6.14). Salida: d = t − e, el error en el dominio log-odds, en lugar de la regla de ráfagas, que en la salida es d = gain e (1 − e) (t − e) y no desaprende lo saturado ([3.9](#39-error-de-salida-en-el-dominio-log-odds)) | En tasas, 3 capas dan 38.16 en CIFAR gris local, igual a fa ([6.1.5](#615-etapa-3-crédito-entre-capas)); en el banco, 0.955 ([6.2.4](#624-banco-de-conjunciones-la-causa-y-el-sustrato)). La salida en log-odds, en W4: anticipación +0.187, vida +7 592 pasos y reaprendizaje tras reglas nuevas en 609 pasos contra 1 061, 272 semillas ([6.12](#612-error-de-salida-en-el-dominio-log-odds-prueba-formal)) |
-| Velocidad propia por modo | El circuito lateral de cada capa (el de la proyección, sin consolidar) aprende con la regla de Sanger las primeras n/4 componentes de su entrada; la traza de la plasticidad frena cada modo fuerte con la ganancia mín(1, (1 + ε) m / (λᵢ + ε m)), ε 0.3; tasa 0.3. Los spikes y las sinapsis laterales se cobran | En W4, contra la salida en log-odds sola: anticipación +0.123, vida +9 986 pasos, reaprendizaje tras reglas nuevas en 336 pasos contra 597, 272 semillas ([6.14](#614-velocidad-propia-por-modo-local-prueba-formal)) |
+| Velocidad propia por modo | El circuito lateral de cada capa (el de la proyección, sin consolidar) aprende con la regla de Sanger las primeras n/4 componentes de su entrada; la traza de la plasticidad frena cada modo fuerte con la ganancia mín(1, (1 + ε) m / (λᵢ + ε m)), ε 0.3; tasa 0.3. La norma de cada fila lateral está acotada en 1.5. Los spikes y las sinapsis laterales se cobran | En W4, contra la salida en log-odds sola: anticipación +0.123, vida +9 986 pasos, reaprendizaje tras reglas nuevas en 336 pasos contra 597, 272 semillas ([6.14](#614-velocidad-propia-por-modo-local-prueba-formal)) |
 | Retroalimentación | Fija al azar, de cada capa a la de abajo, como el alineamiento por feedback: la oculta 2 la recibe de la salida y la oculta 1 de la oculta 2. No es la retroalimentación directa (`direct`) del núcleo en spikes | [Lillicrap et al. 2016](https://doi.org/10.1038/ncomms13276) |
 | Compuerta de necesidad con período crítico | En los primeros 4 000 pasos de la vida, igual a la crianza, el evento que habilita la plasticidad ocurre en cada paso. Después, g3 (`alostatica_informacion`): N = max(N_E, N_inf), con N_E = max(hambre(E), hambre(E + τ b̂)), τ 1 000, donde b̂ es la media móvil del balance de energía por paso; N_inf = 1 en modo «aprender» y κ ε en modo «consolidado» (κ 0.5), con histéresis sobre el error de anticipación (θ 0.7, δ 0.05). Otras compuertas, como condiciones de prueba: `siempre`, `deficit`, `alostatica`, `alostatica_sorpresa` (g2) | Necesidad 6: la misma vida y anticipación que aprender siempre con 23 % menos de energía de aprender, 272 semillas ([6.2.9](#629-necesidad-6-período-crítico-y-salida-de-la-etapa-4)); sin período crítico, g2 y g3 anticipaban peor ([6.2.7](#627-necesidad-4-prueba-de-salida-de-la-etapa-4), [6.2.8](#628-necesidad-5-compuerta-g3-la-necesidad-de-información-manda)) |
 | Energía | Spikes esperados: 25 por unidad con tasa 1 (10 eventos y 3 pb de ráfaga), al percibir y al aprender, más cada sinapsis cambiada. Precio por spike: 10⁻⁶ | El mismo conteo que los spikes del núcleo en el banco |
@@ -1343,6 +1347,9 @@ por qué regla. Las filas van de la más reciente a la más antigua. La fecha es
 
 | Fecha | Decisión | Evidencia | Regla |
 |---|---|---|---|
+| 2026-12-25 | Consolidación en la sinapsis: no se mide, ni en el actor y el crítico ni en toda la red, y queda como candidata con tests (`CerebroTasas(consolidacion=...)`). La función sigue abierta, con otra forma propuesta | Ninguna de las 8 configuraciones supera al default en las semillas piloto (puntajes de −0.38 a −5.01), y el daño crece con el largo de la cadena ([6.27](#627-consolidación-en-la-sinapsis-variables-lentas-en-el-actor-el-crítico-y-toda-la-red)) | Compuerta preinscrita: sin una configuración que prometa, no se mide; regla 6 de [2.5](#25-plan-de-investigación-por-etapas) |
+| 2026-12-26 | Circuito lateral de la velocidad por modo: la norma de cada fila se acota en 1.5. Entra al default como arreglo, no como pieza | La regla sin cota diverge ante un salto de potencia. En el default la cota no actúa: 18 vidas enteras idénticas bit a bit con y sin ella ([6.27](#627-consolidación-en-la-sinapsis-variables-lentas-en-el-actor-el-crítico-y-toda-la-red)) | Un arreglo no puede cambiar al default donde el defecto no aparece |
+| 2026-12-25 | Las mediciones que siguen a un cambio de máquina corren el default pareado en la misma máquina, sin usar la caché del examen | Otro procesador redondea distinto: CartPole, semilla 7001, da 383.61 contra 388.84 en la caché | Comparación pareada ([5.2](#52-regla-de-comparación)) |
 | 2026-12-25 | Sueño de episodios, por necesidad y seguro: no pasa al default y queda como candidato con tests (`CerebroTasas(sueno={"memoria": "episodica", "seguro": True, ...})`). La función sigue abierta, con otra forma propuesta | Gana en los tres bancos y cumple en W4, pero empeora el Pong que evoluciona: −1.85 niveles, IC [−3.48, −0.22], 20 semillas ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)) | La preinscripción pide un examen sin ningún mundo que empeore; regla 6 de [2.5](#25-plan-de-investigación-por-etapas) |
 | 2026-12-25 | Sueño de episodios: Pong y Breakout del examen se amplían de 5 a 20 semillas, con la regla «daña, no daña o no concluyente» y un margen de un desvío del default, fijados antes de correr. No se vuelve a ampliar | Con 5 semillas las cuatro medidas empataban con medias más bajas: empatar con ese intervalo no muestra que la pieza no dañe ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)) | Preinscripción, enmienda 2 ([5.4](#54-preinscripción-de-criterios)) |
 | 2026-12-25 | Velocidad de aprendizaje: el repaso despierto y el tercer factor en las ocultas no pasan al default y quedan como candidatas con tests (`CerebroTasas(repaso=...)`, `CerebroTasas(tercer_factor=...)`). La función sigue abierta, con otra forma propuesta para cada una | H1 baja la tasa final en Pong 0.041 (100 semillas) y la vida en W4 3 385 pasos (136 semillas); H2 empata Pong y gasta más en Breakout sin mejorar ([6.25](#625-velocidad-de-aprendizaje-repaso-despierto-y-tercer-factor-en-las-ocultas)) | Criterios preinscritos; regla 8 de 2.5; regla 6 |
@@ -6187,8 +6194,8 @@ default, puede irse a infinito.
   6 veces y diverge en 4 de 20 semillas con 8 (`python experiments/diag_circuito_lateral.py caso`).
 - **Breakout.** No explica las vidas que no despegan: en 8 que despegan y 8 que no, la norma máxima es parecida,
   de 1.07 a 1.15.
-- Es un defecto latente. La corrección propuesta, sin aplicar, es acotar el paso con la potencia del lote:
-  0.5 / máx(P, |x|² del lote).
+- Era un defecto latente. Se corrigió después, acotando la norma de cada fila
+  ([6.27](#627-consolidación-en-la-sinapsis-variables-lentas-en-el-actor-el-crítico-y-toda-la-red)).
 
 **Siguiente forma candidata para cada función** (propuesta, sin medir; mecanismo distinto, no otros parámetros).
 
@@ -6457,6 +6464,144 @@ menores. La ampliación a 20 semillas se decidió después de ver las 5 primeras
 tienen solo 5 semillas en el examen. La causa de la caída en Pong quedó sin aislar. La pieza se comparó con el default del mismo tamaño, sin el control
 de capacidad de una red más grande.
 
+### 6.27 Consolidación en la sinapsis: variables lentas en el actor, el crítico y toda la red
+
+En la maestría de Pong ([6.19.1](#6191-prueba-de-maestría)), la copia congelada no erraba y la red que seguía
+aprendiendo sí. La hipótesis es que cada peso lleve variables lentas acopladas a la rápida: lo que se repite
+se guarda y el ruido se cancela, sin sondas, repaso ni sueño. **La cadena de variables lentas no pasó la
+compuerta de la calibración, ni en el actor y el crítico ni en toda la red, y no se midió:** desde el
+nacimiento, frena el aprendizaje en los cuatro mundos piloto. **El filtro en sí funciona sobre una política
+madura:** baja los errores de 82 a 14 con dificultad fija, y atrasa a la red cuando el mundo cambia. Criterios en
+`experiments/consolidacion_criterios.json`, preinscritos antes de calibrar (ad1ceb95); mecanismo en
+`bioelastic/dendritas/consolidacion.py`; banco en `experiments/exp_consolidacion.py`; diagnósticos en
+`experiments/diag_consolidacion.py`; resultados en `results/consolidacion/`; tests en
+`tests/test_consolidacion_sinaptica.py`. Metadato: 2026-12-25.
+
+**Lo que se leyó antes de diseñar** (regla 7 de [2.5](#25-plan-de-investigación-por-etapas): lo que
+funcionó y dónde chocaron otros).
+
+- **El modelo.** En [Benna y Fusi 2016](https://arxiv.org/abs/1507.07580), cada sinapsis es una cadena de
+  variables cada vez más lentas que se equilibran con sus vecinas, y un recuerdo decae como 1/√t. Con dos
+  variables es el modelo de dos estados de la adaptación motora, uno rápido que retiene poco y uno lento que
+  retiene mucho ([Smith, Ghazizadeh y Shadmehr 2006](https://pmc.ncbi.nlm.nih.gov/articles/PMC1463025)).
+- **En refuerzo.** Con la cadena en cada peso, un DQN chico reaprende más rápido la tarea que vuelve y aprende
+  CartPole en línea sin memoria de repaso ([Kaplanis et al. 2018](https://arxiv.org/abs/1802.07239)). Una
+  cascada de políticas que se recuerdan entre sí olvida menos ([Kaplanis et al. 2019](https://arxiv.org/abs/1902.00255)),
+  y separar un valor permanente de uno transitorio mejora la predicción y el control en un mundo que cambia
+  ([Anand y Precup 2023](https://arxiv.org/abs/2312.11669)). Promediar los pesos de un A2C da una política más
+  estable, evaluada aparte del entrenamiento
+  ([Nikishin et al. 2018](https://izmailovpavel.github.io/files/swa_rl/paper.pdf)).
+- **Dónde chocaron.** En redes grandes con Atari, los agentes con la cadena no alcanzaron a sus controles, y el
+  trabajo no explica por qué (Kaplanis 2018). La cascada de políticas nace sobreconsolidada, aprende lento al
+  principio y le cuesta cambiar de tarea seguido (Kaplanis 2019). La teoría supone cambios equilibrados y sin
+  correlación, y los de una red que aprende no lo son
+  ([Zenke y Laborieux 2024](https://arxiv.org/abs/2405.16922)).
+
+**Diagnóstico previo: ¿hay algo que filtrar?** (descriptivo, semillas piloto 100 a 109). Desde un paso de la
+vida del default, la misma red sigue en copias con el mismo mundo: viva; con el actor y el crítico quietos en su
+valor instantáneo; o quietos en la media móvil de sus pesos. La corteza sigue aprendiendo en todas.
+
+| Mundo (paso en que se copia) | Viva | Un décimo de plasticidad | Quieta | Promedio de 3 000 pasos | Promedio de 30 000 pasos |
+|---|---|---|---|---|---|
+| Pong, dificultad fija (100 000): errores | 64 | 44 | 56 | 43 | **11** |
+| Pong, dificultad fija: tasa de golpe | 0.971 | 0.981 | 0.975 | 0.981 | 0.995 |
+| Pong en el nivel alcanzado (150 000): tasa de golpe | 0.699 | 0.689 | 0.686 | 0.698 | 0.615 |
+| Breakout (100 000): ladrillos por pelota | 3.94 | 3.86 | 3.62 | 3.83 | 3.48 |
+| CartPole (40 000): pasos por caída | 481 | 485 | 489 | 470 | 500 |
+
+- Con dificultad fija hay ruido que filtrar: el promedio de 30 000 pasos juega mejor que la red viva, +0.024 de
+  tasa (IC [0.003, 0.045]). En un nivel recién alcanzado ese promedio es una política vieja: −0.084 (IC [−0.130, −0.039]).
+  En Breakout y CartPole ninguna copia se separa de la viva.
+- El ruido es lento. El cuadrado de lo que se mueven los pesos del actor crece en proporción al tiempo entre 500
+  y 8 000 pasos, como un camino al azar, sin meseta. Un filtro que sirva tiene que promediar decenas de miles de
+  pasos, y en esa escala el mundo que evoluciona ya cambió.
+
+**La pieza** (`CerebroTasas(consolidacion={"variables", "tau", "donde"})`). El peso es la primera de N variables; la
+plasticidad cambia solo esa. Cada una intercambia con sus vecinas un flujo proporcional a la diferencia, y cada una
+es el doble de ancha y cuatro veces más lenta que la anterior. Un cambio aislado decae a la fracción
+1 / (1 + 2 + … + 2^(N−1)); uno que se repite queda. La vuelta de cada variable lenta se habilita cuando pasó su
+propia escala de tiempo, como en Kaplanis et al. 2018, para no frenar lo primero que se aprende. El flujo se
+integra cada 32 pasos, y toda variable que cambia se cobra como una sinapsis.
+
+**Calibración y compuerta** (semillas piloto 100 a 105, vidas del examen). El puntaje es la diferencia pareada con
+el default, en desvíos entre semillas del default, promediada en las cuatro medidas. La regla: si ninguna
+configuración supera 0, la forma no se mide.
+
+| Configuración | Puntaje | Pong, tasa final | Pong que evoluciona, nivel | Breakout, ladrillos | CartPole, pasos |
+|---|---|---|---|---|---|
+| Default | 0 | 0.978 | 14.0 | 3.11 | 401 |
+| Actor y crítico, 2 variables, tau 3 000 | −0.38 | 0.954 | 12.2 | 3.57 | 356 |
+| Actor y crítico, 2 variables, tau 10 000 | −0.55 | 0.975 | 12.8 | 2.49 | 395 |
+| Actor y crítico, 4 variables, tau 3 000 | −2.04 | 0.898 | 10.2 | 2.02 | 323 |
+| Actor y crítico, 4 variables, tau 1 000 | −3.59 | 0.768 | 8.7 | 1.59 | 284 |
+| Toda la red, 2 variables, tau 10 000 | −0.87 | 0.956 | 12.3 | 2.27 | 392 |
+| Toda la red, 2 variables, tau 3 000 | −1.15 | 0.927 | 13.0 | 2.16 | 367 |
+| Toda la red, 4 variables, tau 3 000 | −2.37 | 0.868 | 9.7 | 1.76 | 319 |
+| Toda la red, 4 variables, tau 1 000 | −5.01 | 0.651 | 4.0 | 1.65 | 268 |
+
+- **La compuerta cierra en las dos formas.** El daño crece con el largo de la cadena. No se corrieron vidas de
+  medición, W4 ni los controles de tasa y de capacidad: sin una ganancia en las piloto no había qué controlar.
+- **En los bancos** (descriptivo, piloto, toda la red, 2 variables, tau 3 000). En `pmnist_agem`, 2 semillas, el olvido
+  baja de 0.28 a 0.19 y el acierto final sube de 62.6 a 65.0 %, y el acierto en línea cae de 80.6 a 70.6 %. En
+  `smnist_mir` la secuencia dura 5 000 muestras, menos de lo que tarda en habilitarse la vuelta de la variable
+  lenta, y el resultado es el del default; con 4 variables y tau 1 000, que sí actúa, el acierto final cae de 40.4 a
+  22.4 %.
+
+**Causa aislada** (descriptivo, Pong, semillas piloto 100 a 109). La cadena se enciende recién en el paso 100 000, sobre
+una política madura, con la variable lenta en el promedio de los últimos 30 000 pasos y 30 veces más ancha que la
+rápida: el actor de dos vías. El control es la plasticidad del actor y del crítico dividida por 31, la que esa cadena
+deja a la larga.
+
+| Desde el paso 100 000 | Viva | Dos vías | Plasticidad / 31 |
+|---|---|---|---|
+| Dificultad fija, 20 000 pasos: errores en 10 vidas | 82 | **14** | 96 |
+| Diferencia con la viva, por vida | | −6.8 [−12.3, −1.3] | +1.4 [−4.9, 7.7] |
+| Mundo que evoluciona, 50 000 pasos: nivel final | 10.2 | 8.8 | 7.9 |
+| Diferencia con la viva | | −1.4 [−2.2, −0.6] | −2.3 [−3.6, −1.0] |
+
+- **El filtro hace lo que promete, y no es aprender más despacio.** Con dificultad fija erra menos que la
+  viva y que el control de tasa (−8.2 errores por vida, IC [−15.7, −0.7]). Congelar o frenar deja a la red en un punto
+  cualquiera del camino al azar; la variable lenta la lleva al centro.
+- **El precio es el atraso.** La misma inercia que cancela el ruido se opone a los cambios que hacen falta. En una vida
+  que empieza de cero, casi todo lo que se aprende en 50 000 a 200 000 pasos es de esa clase: por eso la cadena
+  daña en la calibración y daña más cuanto más larga es.
+- **La sinapsis sola no puede distinguir los dos casos.** Se comparó, por peso, la media de los cambios al cuadrado sobre
+  la media de sus cuadrados, contra el mismo cociente con los signos sorteados por tramos, en 4 semillas. En el actor da
+  0.97 veces el sorteado en Pong, 0.70 con el juego fijo ya aprendido y 1.07 cuando el mundo evoluciona; 0.58 en Breakout y
+  2.6 en CartPole. Donde más importa, el cambio útil no asoma sobre el ruido de cada peso en 2 000 pasos. Una regla que
+  regule cada peso por su consistencia, como la tasa óptima de [Schaul, Zhang y LeCun 2013](https://arxiv.org/abs/1206.1106),
+  tendría señal en CartPole y no en Pong.
+
+**Siguiente forma candidata** (propuesta, sin medir; mecanismo distinto). **Dos vías con un vínculo sujeto a la
+necesidad.** Un actor rápido y uno lento, y el vínculo entre los dos regulado para toda la red por el rendimiento
+propio: con la utilidad estable, la vía lenta retiene a la rápida; cuando la utilidad cae, el vínculo se suelta y la
+lenta sigue a la rápida. Es la lógica de g3 llevada al actor, y la señal es de toda la red porque la de cada sinapsis no
+alcanza. No es la compuerta de 6.24, que apagaba la plasticidad: acá la red aprende siempre y lo que se regula es a
+qué vuelve. Prueba que la refutaría: que la utilidad no caiga a tiempo al subir de nivel, o que el vínculo suelto
+no recupere los 1.4 niveles.
+
+**Limitaciones.** La calibración usa 6 semillas y la causa, 10. La grilla no buscó otras razones entre variables. Las
+semillas que juzgan la causa son las del diagnóstico previo. **Cambio de máquina:** la grilla de toda la red quedó a
+caballo de dos procesadores con distinto redondeo; cada vida se comparó con el default corrido en su misma máquina
+(enmienda 3). Las dos enmiendas anteriores agregaron y recortaron la lectura descriptiva de los bancos.
+
+**La cota del circuito lateral.** El defecto latente de [6.25](#625-velocidad-de-aprendizaje-repaso-despierto-y-tercer-factor-en-las-ocultas)
+quedó corregido (`bioelastic/dendritas/proyeccion.py`, tests en `tests/test_cota_lateral.py`): una fila de pesos
+laterales que pasa de norma 1.5 vuelve a esa norma sin cambiar de dirección. Con eso los pesos quedan finitos con
+cualquier entrada finita.
+
+- **Por qué no la corrección propuesta.** Dividir siempre por el máximo entre la potencia media y la del lote cambiaría al
+  default en cada lote más potente que la media.
+- **Un primer intento falló.** Acotar el paso cuando la potencia de la entrada o la de las salidas laterales pasaba 3
+  veces la media sí actuaba en el default: en las primeras actualizaciones, con las filas todavía sin ortogonalizar, la
+  potencia de las salidas llega a 5.5 veces la media sin que la regla diverja. Cambió 3 de 20 corridas del examen
+  (CartPole 7000 y 7001, Breakout 7002). Las vidas de esta sección corrieron con esa versión en todas las condiciones, el
+  default incluido.
+- **Verificación.** Un salto de potencia que manda a infinito a la regla sin cota deja los pesos acotados, y la primera
+  componente vuelve a norma 1. En el default la norma máxima es 1.196 en los primeros 6 000 pasos de 80 vidas, y la
+  cota no actuó. Con la regla sin cota y con ella, corridas en la misma máquina, 18 vidas enteras del
+  examen (tres semillas en los cinco mundos y en `smnist_mir`) dan los mismos valores exactos.
+
 ## 7. Registro de resultados negativos
 
 Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de la medición; las
@@ -6464,6 +6609,9 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 
 | Fecha | Componente | Qué se probó | Qué pasó | Causa |
 |---|---|---|---|---|
+| 2026-12-26 | Velocidad por modo, circuito lateral | Primera versión de la cota: frenar el paso cuando la potencia de la entrada o de las salidas laterales pasa 3 veces la media ([6.27](#627-consolidación-en-la-sinapsis-variables-lentas-en-el-actor-el-crítico-y-toda-la-red)) | Actuaba en el default: cambió 3 de 20 corridas del examen. Se reemplazó por una cota de la norma de cada fila | Al nacer, las filas no son ortogonales y la potencia de las salidas llega a 5.5 veces la media sin divergir. Medir la potencia no distingue ese transitorio de una divergencia; medir la norma sí |
+| 2026-12-25 | Consolidación en la sinapsis, actor y crítico | Cadena de 2 y 4 variables cada vez más lentas en cada peso, 6 semillas piloto, en Pong, Breakout y CartPole ([6.27](#627-consolidación-en-la-sinapsis-variables-lentas-en-el-actor-el-crítico-y-toda-la-red)) | Ninguna configuración supera al default: puntajes de −0.38 a −3.59. No se midió | La inercia que cancela el ruido se opone también a los cambios útiles. Encendida sobre una política madura baja los errores de 82 a 14 con dificultad fija y pierde 1.4 niveles cuando el mundo evoluciona; en una vida que empieza de cero, casi todo lo que se aprende es cambio útil |
+| 2026-12-25 | Consolidación en la sinapsis, toda la red | La misma cadena en todos los pesos plásticos, 6 semillas piloto, y dos bancos como lectura descriptiva ([6.27](#627-consolidación-en-la-sinapsis-variables-lentas-en-el-actor-el-crítico-y-toda-la-red)) | Peor que en el actor y el crítico solos: puntajes de −0.87 a −5.01. En `pmnist_agem` baja el olvido de 0.28 a 0.19 y cuesta 10 puntos de acierto en línea | La misma: la red aprende más lento en todas sus capas |
 | 2026-12-25 | Etapa 5 | Décima prueba: sueño de episodios, por necesidad y seguro (episodios reales con código ralo; duerme en ratos de 2 pasos, con la energía llena y sin racha en juego), en los bancos, en W4 y en el examen único ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)) | Gana en los tres bancos (+41.2, +20.4 y +16.2 puntos) y cumple la no inferioridad en W4, con 272 semillas. En el examen, con 20 semillas, el nivel final del Pong que evoluciona baja 1.85 (IC [−3.48, −0.22]); Breakout y las otras dos medidas de Pong empatan. No pasa al default | Sin aislar. En 40 semillas piloto la caída no se reproduce (−0.30, IC [−0.98, 0.38]). Ni el repaso ni el tiempo dormida muestran daño, y el costo de las sondas, la hipótesis, no se confirmó: cobradas tres veces dan +0.75 (IC [−0.28, 1.78]). El veredicto preinscrito se mantiene |
 | 2026-12-25 | Velocidad de aprendizaje, repaso despierto | Repasar en orden inverso las últimas 8 transiciones cuando algo sorprende, en Pong (100 semillas), Breakout (20), W4 (136) y los bancos ([6.25](#625-velocidad-de-aprendizaje-repaso-despierto-y-tercer-factor-en-las-ocultas)) | Pierde la tasa final en Pong (−0.041, IC [−0.075, −0.008]) y la vida en W4 (−3 385 pasos). Empata la sesión de Pong y el retorno de Breakout, con 31 % más de spikes. En `pmnist_hlop` gana 0.18 puntos en línea y baja 1.62 el acierto final | El actor cuenta dos veces el mismo acto y la política se decide antes de tiempo; en W4, el repaso cuesta 2.6 × 10⁻⁴ por paso y no se paga. El disparo relativo no se apaga cuando la red ya sabe |
 | 2026-12-25 | Velocidad de aprendizaje, tercer factor en las ocultas | El error de TD modula también las ocultas, con elegibilidad y retroalimentación fija al azar, en Pong, Breakout y W4 ([6.25](#625-velocidad-de-aprendizaje-repaso-despierto-y-tercer-factor-en-las-ocultas)) | Sin ganancia: empata Pong y el retorno de Breakout, y gasta 6 % más de spikes en Breakout. En los pilotos de Pong, todas las tasas quedan debajo del default | No es la dirección del crédito, que se alinea (coseno 0.24 a 0.63). El cambio por el error de TD es 3.6 veces el de la anticipación y satura las ocultas |
@@ -7608,6 +7756,9 @@ python experiments/exp_externo.py calibrar smnist_mir todos   # comparación ext
 python experiments/exp_externo.py fijar                     # hiperparámetros por la regla preinscrita
 python experiments/exp_externo.py medir pmnist_hlop todos   # semillas 0-9 (pmnist_agem, smnist_mir)
 python experiments/exp_externo.py resumen                   # tablas y diferencias pareadas (9.1)
+python experiments/exp_consolidacion.py elegir              # consolidación en la sinapsis: grilla (6.27)
+python experiments/diag_consolidacion.py resumen_causa      # y su causa: filtro contra atraso
+python experiments/diag_circuito_lateral.py pareada 3       # la cota lateral no cambia al default
 ```
 
 ```python
@@ -7644,8 +7795,9 @@ th = Thinker(n_symbols=20, memory=True, registers=2)
 th.observe((3, 7)); out = th.answer((3,)); th.feedback(target=7)
 ```
 
-**Tests.** `python -m pytest -q` corre `tests/`: 655 tests verdes en main al 2026-12-25. Incluye
-tests de regresión bit a bit con golden en `tests/golden/`. El núcleo Rust y el banco de lenguajes
+**Tests.** `python -m pytest -q` corre `tests/`: 673 tests verdes en main al 2026-12-26. Incluye
+tests de regresión bit a bit con golden en `tests/golden/`. En un procesador con otro redondeo, la comparación estricta
+puede fallar sin que el código haya cambiado: con `BIOELASTIC_GOLDEN_RTOL=1e-4` se compara con esa tolerancia. El núcleo Rust y el banco de lenguajes
 tienen sus propios tests en `nucleo/` y `bench/lenguaje/`.
 
 **Motor Rust.** `bioelastic/dendritas/net.py` compila `nucleo/` con cargo. La equivalencia con el C

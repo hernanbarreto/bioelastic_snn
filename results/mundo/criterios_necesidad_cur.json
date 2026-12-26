@@ -1,5 +1,5 @@
 {
- "experimento": "Curiosidad y memoria temporal (README 6.27), W4 por la regla 8 de 2.5: las hipótesis C (cu) y D (pr) contra el default vigente (vm)",
+ "experimento": "Curiosidad y memoria temporal (README 6.28), W4 por la regla 8 de 2.5: las hipótesis C (cu) y D (pr) contra el default vigente (vm)",
  "fecha_preinscripcion": "2026-12-22",
  "commit_base": "aa7b195 (main)",
  "regla": "regla 8 de 2.5: el mundo de evaluación no tiene que mostrar la ganancia; tiene que mostrar que la pieza no daña. Prueba de no inferioridad con los márgenes de necesidad 4",

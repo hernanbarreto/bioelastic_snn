@@ -1,4 +1,4 @@
-"""Curiosidad y memoria temporal (README 6.27): las hipótesis C y D contra el default vigente.
+"""Curiosidad y memoria temporal (README 6.28): las hipótesis C y D contra el default vigente.
 
 C, la necesidad de saber mueve la acción: `CerebroTasas(curiosidad=w)`, la novedad del percepto como
 premio intrínseco del TD, por necesidad (cerebro.py). D, predecir más lejos que el paso siguiente:

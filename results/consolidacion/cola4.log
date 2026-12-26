@@ -1,0 +1,723 @@
+== 2026-12-25T22:20:17Z python3 experiments/diag_circuito_lateral.py identidad 3
+pmnist_agem 7000 {'externo_pmnist_agem': True} {'pasos': 43713, 'acotados': 0}
+== 2026-12-25T22:25:13Z python3 experiments/exp_consolidacion.py bancos
+default smnist_mir 110 0.4044 0.4249
+default smnist_mir 111 0.4112 0.3775
+default smnist_mir 112 0.399 0.4001
+default smnist_mir 113 0.4232 0.3904
+default smnist_mir 114 0.3794 0.4076
+default smnist_mir 115 0.3804 0.4122
+default smnist_mir 116 0.3984 0.4473
+default smnist_mir 117 0.4474 0.3829
+default smnist_mir 118 0.431 0.3964
+default smnist_mir 119 0.3856 0.4048
+ct2_t3000 smnist_mir 110 0.4044 0.4249
+ct2_t3000 smnist_mir 111 0.4112 0.3775
+ct2_t3000 smnist_mir 112 0.399 0.4001
+ct2_t3000 smnist_mir 113 0.4232 0.3904
+ct2_t3000 smnist_mir 114 0.3794 0.4076
+ct2_t3000 smnist_mir 115 0.3804 0.4122
+ct2_t3000 smnist_mir 116 0.3984 0.4473
+ct2_t3000 smnist_mir 117 0.4474 0.3829
+ct2_t3000 smnist_mir 118 0.431 0.3964
+ct2_t3000 smnist_mir 119 0.3856 0.4048
+ct2_t10000 smnist_mir 110 0.4044 0.4249
+ct2_t10000 smnist_mir 111 0.4112 0.3775
+ct2_t10000 smnist_mir 112 0.399 0.4001
+ct2_t10000 smnist_mir 113 0.4232 0.3904
+ct2_t10000 smnist_mir 114 0.3794 0.4076
+ct2_t10000 smnist_mir 115 0.3804 0.4122
+ct2_t10000 smnist_mir 116 0.3984 0.4473
+ct2_t10000 smnist_mir 117 0.4474 0.3829
+ct2_t10000 smnist_mir 118 0.431 0.3964
+ct2_t10000 smnist_mir 119 0.3856 0.4048
+ct4_t1000 smnist_mir 110 0.2686 0.2068
+ct4_t1000 smnist_mir 111 0.275 0.2342
+ct4_t1000 smnist_mir 112 0.2722 0.2061
+ct4_t1000 smnist_mir 113 0.304 0.2551
+ct4_t1000 smnist_mir 114 0.2504 0.2072
+ct4_t1000 smnist_mir 115 0.2386 0.2181
+ct4_t1000 smnist_mir 116 0.2824 0.222
+ct4_t1000 smnist_mir 117 0.3274 0.2808
+ct4_t1000 smnist_mir 118 0.295 0.2083
+ct4_t1000 smnist_mir 119 0.2532 0.2027
+ct4_t3000 smnist_mir 110 0.4044 0.4249
+ct4_t3000 smnist_mir 111 0.4112 0.3775
+ct4_t3000 smnist_mir 112 0.399 0.4001
+ct4_t3000 smnist_mir 113 0.4232 0.3904
+ct4_t3000 smnist_mir 114 0.3794 0.4076
+ct4_t3000 smnist_mir 115 0.3804 0.4122
+ct4_t3000 smnist_mir 116 0.3984 0.4473
+ct4_t3000 smnist_mir 117 0.4474 0.3829
+ct4_t3000 smnist_mir 118 0.431 0.3964
+ct4_t3000 smnist_mir 119 0.3856 0.4048
+default pmnist_agem 110 0.7999 0.6196
+default pmnist_agem 111 0.8114 0.6321
+ct2_t3000 pmnist_agem 110 0.6934 0.6419
+ct2_t3000 pmnist_agem 111 0.7195 0.6573
+ct2_t10000 pmnist_agem 110 0.7335 0.6288
+== 2026-12-25T23:00:06Z python3 experiments/exp_consolidacion.py bancos
+{
+ "smnist_mir": {
+  "default": {
+   "en_linea": 0.40599999999999997,
+   "A": 0.4044072055148916,
+   "F": 0.49554373882643415
+  },
+  "ct2_t3000": {
+   "en_linea": 0.40599999999999997,
+   "A": 0.4044072055148916,
+   "F": 0.49554373882643415
+  },
+  "ct2_t10000": {
+   "en_linea": 0.40599999999999997,
+   "A": 0.4044072055148916,
+   "F": 0.49554373882643415
+  },
+  "ct4_t1000": {
+   "en_linea": 0.27668000000000004,
+   "A": 0.22413026983350792,
+   "F": 0.3894831580686155
+  },
+  "ct4_t3000": {
+   "en_linea": 0.40599999999999997,
+   "A": 0.4044072055148916,
+   "F": 0.49554373882643415
+  }
+ },
+ "pmnist_agem": {
+  "default": {
+   "en_linea": 0.805614705882353,
+   "A": 0.6258735294117648,
+   "F": 0.275790625
+  },
+  "ct2_t3000": {
+   "en_linea": 0.706478431372549,
+   "A": 0.6496117647058823,
+   "F": 0.185828125
+  }
+ }
+}
+== 2026-12-25T23:00:07Z python3 experiments/exp_consolidacion.py calibrar toda
+ct2_t3000 pong 100 {'pong_sesion': 0.736, 'pong_vida': 0.946, 'pong_mundo': 12.0} E 0.4 cpu 83
+ct2_t3000 carro 100 {'carro': 357.57} E 0.7 cpu 28
+ct2_t3000 breakout 100 {'breakout': 3.13} E -210.8 cpu 126
+ct2_t10000 pong 100 {'pong_sesion': 0.704, 'pong_vida': 0.9, 'pong_mundo': 13.0} E 0.1 cpu 86
+ct2_t10000 carro 100 {'carro': 411.28} E 0.6 cpu 25
+ct2_t10000 breakout 100 {'breakout': 2.8} E -174.5 cpu 126
+ct4_t1000 pong 100 {'pong_sesion': 1.316, 'pong_vida': 0.685, 'pong_mundo': 4.0} E -8.0 cpu 75
+ct4_t1000 carro 100 {'carro': 254.37} E 0.7 cpu 22
+ct4_t1000 breakout 100 {'breakout': 1.94} E -582.0 cpu 122
+ct4_t3000 pong 100 {'pong_sesion': 0.736, 'pong_vida': 0.868, 'pong_mundo': 10.0} E -2.2 cpu 93
+ct4_t3000 carro 100 {'carro': 325.28} E 0.7 cpu 28
+ct4_t3000 breakout 100 {'breakout': 1.99} E -370.5 cpu 127
+ct2_t3000 pong 101 {'pong_sesion': 0.849, 'pong_vida': 0.786, 'pong_mundo': 12.0} E 0.4 cpu 91
+ct2_t3000 carro 101 {'carro': 324.89} E 0.7 cpu 35
+ct2_t3000 breakout 101 {'breakout': 1.01} E -870.7 cpu 129
+ct2_t10000 pong 101 {'pong_sesion': 0.818, 'pong_vida': 0.926, 'pong_mundo': 12.0} E 0.7 cpu 86
+ct2_t10000 carro 101 {'carro': 365.59} E 0.6 cpu 32
+ct2_t10000 breakout 101 {'breakout': 1.16} E -850.3 cpu 111
+ct4_t1000 pong 101 {'pong_sesion': 1.067, 'pong_vida': 0.566, 'pong_mundo': 2.0} E -45.2 cpu 87
+ct4_t1000 carro 101 {'carro': 234.8} E -3.6 cpu 33
+ct4_t1000 breakout 101 {'breakout': 1.37} E -790.9 cpu 130
+ct4_t3000 pong 101 {'pong_sesion': 1.111, 'pong_vida': 0.802, 'pong_mundo': 9.0} E -1.2 cpu 95
+ct4_t3000 carro 101 {'carro': 296.07} E 0.7 cpu 33
+ct4_t3000 breakout 101 {'breakout': 0.91} E -862.7 cpu 127
+ct2_t3000 pong 102 {'pong_sesion': 1.293, 'pong_vida': 0.973, 'pong_mundo': 12.0} E 0.7 cpu 77
+ct2_t3000 carro 102 {'carro': 375.69} E 0.7 cpu 21
+ct2_t3000 breakout 102 {'breakout': 2.33} E -367.6 cpu 96
+ct2_t10000 pong 102 {'pong_sesion': 1.611, 'pong_vida': 0.99, 'pong_mundo': 11.0} E 0.6 cpu 56
+ct2_t10000 carro 102 {'carro': 367.23} E 0.7 cpu 19
+ct2_t10000 breakout 102 {'breakout': 2.03} E -574.2 cpu 119
+ct4_t1000 pong 102 {'pong_sesion': 1.293, 'pong_vida': 0.714, 'pong_mundo': 8.0} E 0.0 cpu 94
+ct4_t1000 carro 102 {'carro': 280.6} E 0.6 cpu 32
+== 2026-12-26T00:15:57Z python3 experiments/exp_consolidacion.py calibrar toda
+ct4_t1000 breakout 102 {'breakout': 1.58} E -657.3 cpu 69
+ct4_t3000 pong 102 {'pong_sesion': 1.114, 'pong_vida': 0.903, 'pong_mundo': 8.0} E -1.5 cpu 46
+ct4_t3000 carro 102 {'carro': 308.71} E 0.6 cpu 15
+ct4_t3000 breakout 102 {'breakout': 1.84} E -425.9 cpu 65
+ct2_t3000 pong 103 {'pong_sesion': 0.755, 'pong_vida': 0.974, 'pong_mundo': 14.0} E 0.5 cpu 47
+ct2_t3000 carro 103 {'carro': 372.31} E 0.7 cpu 12
+ct2_t3000 breakout 103 {'breakout': 2.13} E -556.2 cpu 67
+ct2_t10000 pong 103 {'pong_sesion': 1.111, 'pong_vida': 0.991, 'pong_mundo': 11.0} E 0.7 cpu 44
+ct2_t10000 carro 103 {'carro': 421.55} E 0.7 cpu 12
+ct2_t10000 breakout 103 {'breakout': 2.69} E -361.1 cpu 67
+ct4_t1000 pong 103 {'pong_sesion': 1.171, 'pong_vida': 0.74, 'pong_mundo': 6.0} E -1.9 cpu 59
+ct4_t1000 carro 103 {'carro': 260.28} E 0.7 cpu 16
+ct4_t1000 breakout 103 {'breakout': 1.56} E -721.1 cpu 68
+ct4_t3000 pong 103 {'pong_sesion': 0.542, 'pong_vida': 0.87, 'pong_mundo': 11.0} E 0.5 cpu 49
+ct4_t3000 carro 103 {'carro': 307.95} E 0.7 cpu 11
+ct4_t3000 breakout 103 {'breakout': 1.75} E -553.6 cpu 68
+ct2_t3000 pong 104 {'pong_sesion': 1.526, 'pong_vida': 0.991, 'pong_mundo': 14.0} E 0.5 cpu 41
+ct2_t3000 carro 104 {'carro': 389.22} E 0.7 cpu 16
+ct2_t3000 breakout 104 {'breakout': 3.13} E -196.1 cpu 68
+ct2_t10000 pong 104 {'pong_sesion': 1.275, 'pong_vida': 0.983, 'pong_mundo': 13.0} E 0.3 cpu 42
+ct2_t10000 carro 104 {'carro': 382.52} E 0.7 cpu 18
+ct2_t10000 breakout 104 {'breakout': 2.59} E -206.8 cpu 69
+ct4_t1000 pong 104 {'pong_sesion': 1.114, 'pong_vida': 0.68, 'pong_mundo': 2.0} E -34.4 cpu 56
+ct4_t1000 carro 104 {'carro': 293.06} E 0.7 cpu 22
+ct4_t1000 breakout 104 {'breakout': 1.98} E -555.7 cpu 71
+ct4_t3000 pong 104 {'pong_sesion': 1.526, 'pong_vida': 0.905, 'pong_mundo': 10.0} E 0.7 cpu 47
+ct4_t3000 carro 104 {'carro': 337.89} E 0.7 cpu 18
+ct4_t3000 breakout 104 {'breakout': 2.26} E -332.2 cpu 72
+ct2_t3000 pong 105 {'pong_sesion': 0.574, 'pong_vida': 0.892, 'pong_mundo': 14.0} E -0.6 cpu 49
+ct2_t3000 carro 105 {'carro': 382.69} E 0.7 cpu 17
+ct2_t3000 breakout 105 {'breakout': 1.2} E -739.1 cpu 69
+ct2_t10000 pong 105 {'pong_sesion': 0.59, 'pong_vida': 0.945, 'pong_mundo': 14.0} E -3.0 cpu 45
+ct2_t10000 carro 105 {'carro': 403.44} E 0.7 cpu 17
+ct2_t10000 breakout 105 {'breakout': 2.36} E -364.8 cpu 71
+ct4_t1000 pong 105 {'pong_sesion': 1.19, 'pong_vida': 0.52, 'pong_mundo': 2.0} E -49.2 cpu 57
+ct4_t1000 carro 105 {'carro': 285.61} E 0.7 cpu 21
+ct4_t1000 breakout 105 {'breakout': 1.49} E -777.5 cpu 72
+ct4_t3000 pong 105 {'pong_sesion': 0.557, 'pong_vida': 0.858, 'pong_mundo': 10.0} E -1.9 cpu 51
+ct4_t3000 carro 105 {'carro': 340.8} E 0.7 cpu 18
+ct4_t3000 breakout 105 {'breakout': 1.82} E -561.7 cpu 72
+== 2026-12-26T00:47:28Z python3 experiments/exp_consolidacion.py elegir toda
+default_m2 pong 103 {'pong_sesion': 1.045, 'pong_vida': 1.0, 'pong_mundo': 15.0} E 0.1 cpu 44
+default_m2 pong 104 {'pong_sesion': 1.528, 'pong_vida': 1.0, 'pong_mundo': 15.0} E 0.1 cpu 47
+default_m2 pong 105 {'pong_sesion': 0.54, 'pong_vida': 0.939, 'pong_mundo': 11.0} E -0.2 cpu 55
+default_m2 breakout 103 {'breakout': 3.24} E -287.2 cpu 80
+default_m2 breakout 104 {'breakout': 3.64} E -76.5 cpu 83
+default_m2 breakout 105 {'breakout': 2.41} E -395.9 cpu 78
+default_m2 carro 103 {'carro': 461.63} E 0.7 cpu 12
+default_m2 carro 104 {'carro': 445.7} E 0.7 cpu 14
+default_m2 carro 105 {'carro': 397.45} E 0.7 cpu 15
+default_m2 breakout 102 {'breakout': 1.43} E -614.4 cpu 80
+default_m2 pong 102 {'pong_sesion': 1.486, 'pong_vida': 1.0, 'pong_mundo': 14.0} E -0.1 cpu 45
+default_m2 carro 102 {'carro': 391.9} E 0.7 cpu 18
+{
+ "ct2_t3000": {
+  "puntaje": -1.1527711841495265,
+  "z": {
+   "pong_vida": -1.4751908030359389,
+   "pong_mundo": -0.46584749531245623,
+   "breakout": -2.0500651323196184,
+   "carro": -0.6199813059300928
+  },
+  "spikes_por_paso": 774.1718498148148,
+  "medias": {
+   "pong_sesion": 0.9553986416026108,
+   "pong_vida": 0.9270508796824587,
+   "pong_mundo": 13.0,
+   "breakout": 2.155,
+   "carro": 367.06166666666667
+  }
+ },
+ "ct2_t10000": {
+  "puntaje": -0.8680228353297753,
+  "z": {
+   "pong_vida": -0.6388163551007595,
+   "pong_mundo": -0.8385254915624212,
+   "breakout": -1.7978602830008612,
+   "carro": -0.19688921165505943
+  },
+  "spikes_por_paso": 769.1630887037037,
+  "medias": {
+   "pong_sesion": 1.018211946422329,
+   "pong_vida": 0.9558583762141074,
+   "pong_mundo": 12.333333333333334,
+   "breakout": 2.2716666666666665,
+   "carro": 391.93499999999995
+  }
+ },
+ "ct4_t1000": {
+  "puntaje": -5.012621773365464,
+  "z": {
+   "pong_vida": -9.490679105595857,
+   "pong_mundo": -5.497000444686983,
+   "breakout": -2.75984163683098,
+   "carro": -2.3029659063480343
+  },
+  "spikes_por_paso": 816.7850061111111,
+  "medias": {
+   "pong_sesion": 1.1916638881016288,
+   "pong_vida": 0.6509710065520421,
+   "pong_mundo": 4.0,
+   "breakout": 1.6533333333333335,
+   "carro": 268.11999999999995
+  }
+ },
+ "ct4_t3000": {
+  "puntaje": -2.371953335364653,
+  "z": {
+   "pong_vida": -3.2030750170631905,
+   "pong_mundo": -2.329237476562281,
+   "breakout": -2.525651419606419,
+   "carro": -1.4298494282267213
+  },
+  "spikes_por_paso": 772.8987187037036,
+  "medias": {
+   "pong_sesion": 0.9311103752268655,
+   "pong_vida": 0.867536844281728,
+   "pong_mundo": 9.666666666666666,
+   "breakout": 1.7616666666666667,
+   "carro": 319.45
+  }
+ },
+ "default": {
+  "medias": {
+   "pong_sesion": 1.0202144785478118,
+   "pong_vida": 0.9778613199665832,
+   "pong_mundo": 14.0,
+   "breakout": 3.1133333333333333,
+   "carro": 401.09833333333336
+  }
+ }
+}
+== 2026-12-26T00:57:03Z python3 experiments/diag_consolidacion.py causa 100-109
+100 {'vivo_fijo': (0, 0), 'vivo_evoluciona': (187, 10), 'dos_vias_fijo': (0, 0), 'dos_vias_evoluciona': (178, 9), 'tasa31_fijo': (0, 0), 'tasa31_evoluciona': (211, 10)}
+101 {'vivo_fijo': (15, 0), 'vivo_evoluciona': (178, 10), 'dos_vias_fijo': (3, 0), 'dos_vias_evoluciona': (237, 8), 'tasa31_fijo': (24, 0), 'tasa31_evoluciona': (161, 5)}
+102 {'vivo_fijo': (0, 0), 'vivo_evoluciona': (166, 11), 'dos_vias_fijo': (0, 0), 'dos_vias_evoluciona': (231, 10), 'tasa31_fijo': (0, 0), 'tasa31_evoluciona': (207, 10)}
+103 {'vivo_fijo': (4, 0), 'vivo_evoluciona': (165, 11), 'dos_vias_fijo': (1, 0), 'dos_vias_evoluciona': (180, 8), 'tasa31_fijo': (2, 0), 'tasa31_evoluciona': (180, 8)}
+104 {'vivo_fijo': (0, 0), 'vivo_evoluciona': (204, 13), 'dos_vias_fijo': (0, 0), 'dos_vias_evoluciona': (176, 10), 'tasa31_fijo': (0, 0), 'tasa31_evoluciona': (168, 13)}
+105 {'vivo_fijo': (18, 0), 'vivo_evoluciona': (197, 9), 'dos_vias_fijo': (0, 0), 'dos_vias_evoluciona': (234, 9), 'tasa31_fijo': (3, 0), 'tasa31_evoluciona': (151, 8)}
+106 {'vivo_fijo': (22, 0), 'vivo_evoluciona': (153, 7), 'dos_vias_fijo': (2, 0), 'dos_vias_evoluciona': (201, 7), 'tasa31_fijo': (24, 0), 'tasa31_evoluciona': (133, 4)}
+107 {'vivo_fijo': (0, 0), 'vivo_evoluciona': (195, 10), 'dos_vias_fijo': (0, 0), 'dos_vias_evoluciona': (199, 9), 'tasa31_fijo': (0, 0), 'tasa31_evoluciona': (177, 8)}
+108 {'vivo_fijo': (11, 0), 'vivo_evoluciona': (202, 10), 'dos_vias_fijo': (1, 0), 'dos_vias_evoluciona': (172, 8), 'tasa31_fijo': (11, 0), 'tasa31_evoluciona': (199, 7)}
+109 {'vivo_fijo': (12, 0), 'vivo_evoluciona': (172, 11), 'dos_vias_fijo': (7, 0), 'dos_vias_evoluciona': (158, 10), 'tasa31_fijo': (32, 0), 'tasa31_evoluciona': (143, 6)}
+== 2026-12-26T01:11:57Z python3 experiments/diag_consolidacion.py resumen_causa
+{
+ "n": 10,
+ "vivo_fijo": {
+  "errores": 82,
+  "nivel": 0.0
+ },
+ "vivo_evoluciona": {
+  "errores": 1819,
+  "nivel": 10.2
+ },
+ "dos_vias_fijo": {
+  "errores": 14,
+  "nivel": 0.0,
+  "menos_vivo": [
+   -6.8,
+   -12.3391,
+   -1.2609
+  ]
+ },
+ "dos_vias_evoluciona": {
+  "errores": 1966,
+  "nivel": 8.8,
+  "menos_vivo": [
+   -1.4,
+   -2.169,
+   -0.631
+  ]
+ },
+ "tasa31_fijo": {
+  "errores": 96,
+  "nivel": 0.0,
+  "menos_vivo": [
+   1.4,
+   -4.8836,
+   7.6836
+  ]
+ },
+ "tasa31_evoluciona": {
+  "errores": 1730,
+  "nivel": 7.9,
+  "menos_vivo": [
+   -2.3,
+   -3.6082,
+   -0.9918
+  ]
+ }
+}
+== 2026-12-26T01:11:58Z python3 experiments/diag_consolidacion.py consistencia 100-103
+consistencia pong_nivel 100 [[5000, 0.0002, 0.0005, 0.0003, 0.0003], [35000, 0.0001, 0.0002, 0.0, 0.0003], [65000, 0.0002, 0.0001, 0.0001, 0.0002], [95000, 0.0002, 0.0005, 0.0, 0.0001], [125000, 0.0001, 0.0002, 0.0, 0.0001]]
+consistencia breakout 100 [[5000, 0.0003, 0.0003, 0.0001, 0.0], [25000, 0.0002, 0.0003, 0.0, 0.0002], [45000, 0.0002, 0.0002, 0.0, 0.0004], [65000, 0.0002, 0.0005, 0.0, 0.0003], [85000, 0.0002, 0.0007, 0.0, 0.0002]]
+consistencia carro 100 [[5000, 0.0007, 0.0002, 0.0002, 0.0], [15000, 0.0006, 0.0002, 0.0007, 0.0004], [25000, 0.0003, 0.0005, 0.0002, 0.0], [35000, 0.0002, 0.0, 0.0001, 0.0001], [45000, 0.0004, 0.0005, 0.0001, 0.0001]]
+consistencia pong_nivel 101 [[5000, 0.0007, 0.0002, 0.0003, 0.0002], [35000, 0.0003, 0.0005, 0.0001, 0.0005], [65000, 0.0006, 0.0002, 0.0, 0.0], [95000, 0.0001, 0.0001, 0.0002, 0.0001], [125000, 0.0001, 0.0001, 0.0, 0.0001]]
+consistencia breakout 101 [[5000, 0.0003, 0.0001, 0.0001, 0.0007], [25000, 0.0001, 0.0001, 0.0, 0.0], [45000, 0.0001, 0.0002, 0.0001, 0.0], [65000, 0.0001, 0.0001, 0.0, 0.0005], [85000, 0.0002, 0.0001, 0.0, 0.0]]
+consistencia carro 101 [[5000, 0.0008, 0.0001, 0.0002, 0.0002], [15000, 0.0006, 0.0002, 0.0001, 0.0001], [25000, 0.0005, 0.0008, 0.0001, 0.0001], [35000, 0.0003, 0.0, 0.0001, 0.0], [45000, 0.0001, 0.0, 0.0002, 0.0001]]
+consistencia pong_nivel 102 [[5000, 0.0001, 0.0005, 0.0004, 0.0005], [35000, 0.0002, 0.0003, 0.0001, 0.0004], [65000, 0.0002, 0.0002, 0.0002, 0.0002], [95000, 0.0004, 0.0003, 0.0001, 0.0001], [125000, 0.0002, 0.0001, 0.0, 0.0001]]
+consistencia breakout 102 [[5000, 0.0003, 0.0003, 0.0001, 0.0], [25000, 0.0, 0.0001, 0.0, 0.0], [45000, 0.0001, 0.0002, 0.0, 0.0], [65000, 0.0001, 0.0, 0.0, 0.0], [85000, 0.0001, 0.0001, 0.0, 0.0002]]
+consistencia carro 102 [[5000, 0.0009, 0.0, 0.0002, 0.0], [15000, 0.0003, 0.0, 0.0001, 0.0], [25000, 0.001, 0.0001, 0.0001, 0.0], [35000, 0.0001, 0.0, 0.0001, 0.0001], [45000, 0.0001, 0.0003, 0.0, 0.0004]]
+consistencia pong_nivel 103 [[5000, 0.0003, 0.0003, 0.0003, 0.0001], [35000, 0.0002, 0.0004, 0.0001, 0.0004], [65000, 0.0004, 0.0001, 0.0004, 0.0003], [95000, 0.0003, 0.0001, 0.0003, 0.0], [125000, 0.0001, 0.0002, 0.0, 0.0]]
+consistencia breakout 103 [[5000, 0.0003, 0.0001, 0.0001, 0.0], [25000, 0.0001, 0.0002, 0.0001, 0.0], [45000, 0.0001, 0.0001, 0.0, 0.0], [65000, 0.0001, 0.0, 0.0, 0.0001], [85000, 0.0001, 0.0001, 0.0, 0.0]]
+consistencia carro 103 [[5000, 0.0008, 0.0005, 0.0001, 0.0002], [15000, 0.0006, 0.0001, 0.0001, 0.0], [25000, 0.0002, 0.0002, 0.0001, 0.0001], [35000, 0.0001, 0.0001, 0.0, 0.0], [45000, 0.0001, 0.0001, 0.0001, 0.0001]]
+== 2026-12-26T01:18:34Z python3 experiments/diag_bajo_consumo.py correr 100-105
+pong 100 deuda 0.99 ocultas 372 tónicas 0 (0) {'vivo': (1.0, 10.2), 'umbral0.5': (1.0, 9.3), 'umbral1': (1.0, 8.5), 'tonicas': (1.0, 10.2), 'sin_aprender': (0.991, 8.1)} cpu 59
+breakout 100 deuda 1.00 ocultas 449 tónicas 2 (46) {'vivo': (2.731, 13.5), 'umbral0.5': (2.823, 12.4), 'umbral1': (2.948, 11.4), 'tonicas': (2.746, 12.7), 'sin_aprender': (2.866, 8.9)} cpu 67
+carro 100 deuda 0.31 ocultas 371 tónicas 1 (24) {'vivo': (500.0, 9.3), 'umbral0.5': (500.0, 8.9), 'umbral1': (500.0, 8.5), 'tonicas': (500.0, 9.0), 'sin_aprender': (500.0, 8.0)} cpu 29
+montana 100 deuda 0.99 ocultas 340 tónicas 0 (0) {'vivo': (500.0, 12.7), 'umbral0.5': (500.0, 11.5), 'umbral1': (500.0, 10.4), 'tonicas': (500.0, 12.7), 'sin_aprender': (500.0, 7.6)} cpu 58
+pong 101 deuda 0.81 ocultas 332 tónicas 0 (0) {'vivo': (0.936, 10.1), 'umbral0.5': (0.944, 9.2), 'umbral1': (0.933, 8.1), 'tonicas': (0.936, 10.1), 'sin_aprender': (0.901, 7.6)} cpu 63
+breakout 101 deuda 1.00 ocultas 427 tónicas 4 (98) {'vivo': (3.238, 13.0), 'umbral0.5': (3.223, 12.3), 'umbral1': (3.385, 11.5), 'tonicas': (3.271, 11.4), 'sin_aprender': (3.315, 8.7)} cpu 65
+carro 101 deuda 0.73 ocultas 449 tónicas 2 (49) {'vivo': (500.0, 11.2), 'umbral0.5': (384.615, 10.8), 'umbral1': (500.0, 10.4), 'tonicas': (476.19, 10.5), 'sin_aprender': (500.0, 9.0)} cpu 30
+montana 101 deuda 0.99 ocultas 289 tónicas 0 (0) {'vivo': (500.0, 11.6), 'umbral0.5': (500.0, 10.3), 'umbral1': (500.0, 9.3), 'tonicas': (500.0, 11.6), 'sin_aprender': (500.0, 7.0)} cpu 70
+pong 102 deuda 0.57 ocultas 340 tónicas 0 (0) {'vivo': (1.0, 10.3), 'umbral0.5': (0.982, 9.5), 'umbral1': (0.995, 8.6), 'tonicas': (1.0, 10.3), 'sin_aprender': (0.981, 7.8)} cpu 63
+breakout 102 deuda 1.00 ocultas 386 tónicas 1 (25) {'vivo': (1.388, 12.3), 'umbral0.5': (1.411, 11.4), 'umbral1': (1.386, 10.5), 'tonicas': (1.387, 11.9), 'sin_aprender': (1.418, 8.2)} cpu 75
+carro 102 deuda 0.34 ocultas 434 tónicas 1 (25) {'vivo': (500.0, 10.9), 'umbral0.5': (500.0, 10.0), 'umbral1': (500.0, 9.3), 'tonicas': (500.0, 10.8), 'sin_aprender': (500.0, 8.8)} cpu 20
+montana 102 deuda 0.99 ocultas 452 tónicas 0 (0) {'vivo': (500.0, 15.4), 'umbral0.5': (500.0, 14.3), 'umbral1': (500.0, 13.2), 'tonicas': (500.0, 15.4), 'sin_aprender': (500.0, 8.7)} cpu 60
+pong 103 deuda 0.48 ocultas 373 tónicas 0 (0) {'vivo': (0.982, 11.3), 'umbral0.5': (0.982, 9.9), 'umbral1': (0.979, 9.3), 'tonicas': (0.982, 11.3), 'sin_aprender': (0.977, 8.1)} cpu 51
+breakout 103 deuda 1.00 ocultas 492 tónicas 3 (73) {'vivo': (2.633, 14.2), 'umbral0.5': (2.57, 13.1), 'umbral1': (2.767, 12.0), 'tonicas': (2.728, 13.0), 'sin_aprender': (3.027, 9.3)} cpu 61
+carro 103 deuda 0.19 ocultas 335 tónicas 1 (23) {'vivo': (500.0, 9.0), 'umbral0.5': (500.0, 8.2), 'umbral1': (500.0, 8.0), 'tonicas': (500.0, 8.6), 'sin_aprender': (500.0, 7.6)} cpu 18
+montana 103 deuda 0.99 ocultas 447 tónicas 1 (21) {'vivo': (500.0, 15.0), 'umbral0.5': (500.0, 13.8), 'umbral1': (500.0, 12.7), 'tonicas': (500.0, 14.6), 'sin_aprender': (500.0, 8.8)} cpu 57
+pong 104 deuda 0.24 ocultas 347 tónicas 0 (0) {'vivo': (1.0, 10.8), 'umbral0.5': (1.0, 10.0), 'umbral1': (0.995, 9.3), 'tonicas': (1.0, 10.8), 'sin_aprender': (1.0, 7.8)} cpu 53
+breakout 104 deuda 1.00 ocultas 460 tónicas 3 (73) {'vivo': (2.946, 13.6), 'umbral0.5': (3.258, 12.6), 'umbral1': (3.183, 11.6), 'tonicas': (3.087, 12.4), 'sin_aprender': (3.179, 9.0)} cpu 60
+carro 104 deuda 0.49 ocultas 459 tónicas 3 (71) {'vivo': (500.0, 10.7), 'umbral0.5': (500.0, 10.0), 'umbral1': (500.0, 9.4), 'tonicas': (500.0, 9.6), 'sin_aprender': (500.0, 9.0)} cpu 21
+montana 104 deuda 0.99 ocultas 350 tónicas 0 (0) {'vivo': (500.0, 13.1), 'umbral0.5': (500.0, 11.9), 'umbral1': (500.0, 10.8), 'tonicas': (500.0, 13.1), 'sin_aprender': (500.0, 7.9)} cpu 58
+pong 105 deuda 0.71 ocultas 321 tónicas 0 (0) {'vivo': (0.924, 9.8), 'umbral0.5': (0.96, 8.9), 'umbral1': (0.85, 8.1), 'tonicas': (0.924, 9.8), 'sin_aprender': (0.93, 7.6)} cpu 58
+breakout 105 deuda 1.00 ocultas 399 tónicas 4 (97) {'vivo': (1.818, 12.7), 'umbral0.5': (1.819, 11.9), 'umbral1': (1.79, 11.2), 'tonicas': (1.97, 11.1), 'sin_aprender': (1.642, 8.4)} cpu 57
+carro 105 deuda 0.63 ocultas 458 tónicas 0 (0) {'vivo': (500.0, 10.6), 'umbral0.5': (500.0, 10.3), 'umbral1': (500.0, 9.6), 'tonicas': (500.0, 10.6), 'sin_aprender': (500.0, 8.9)} cpu 22
+montana 105 deuda 0.99 ocultas 448 tónicas 0 (0) {'vivo': (500.0, 15.2), 'umbral0.5': (500.0, 13.7), 'umbral1': (500.0, 11.9), 'tonicas': (500.0, 15.2), 'sin_aprender': (500.0, 8.7)} cpu 67
+== 2026-12-26T01:39:23Z python3 experiments/diag_bajo_consumo.py resumen
+{
+ "pong": {
+  "n": 6,
+  "fraccion_necesidad": 0.9965,
+  "fraccion_deuda": 0.6333,
+  "gasto": {
+   "spk_percibir": 372.3582,
+   "spk_aprender": 309.35,
+   "spk_lateral": 79.5438,
+   "eventos": 0.6077,
+   "syn_red": 565.5339,
+   "syn_lectura": 182.4922,
+   "syn_lateral": 6.5872
+  },
+  "ocultas_por_paso": 347.5022,
+  "tonicas": 0.0,
+  "tonicas_por_paso": 0.0,
+  "ramas": {
+   "vivo": {
+    "tasa": 0.9737,
+    "menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "gasto_por_paso": 10.4358,
+    "dE_menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "umbral0.5": {
+    "tasa": 0.978,
+    "menos_vivo": [
+     0.0043,
+     -0.0142,
+     0.0228
+    ],
+    "gasto_por_paso": 9.4739,
+    "dE_menos_vivo": [
+     0.0228,
+     -0.016,
+     0.0616
+    ]
+   },
+   "umbral1": {
+    "tasa": 0.9588,
+    "menos_vivo": [
+     -0.0148,
+     -0.0453,
+     0.0156
+    ],
+    "gasto_por_paso": 8.6594,
+    "dE_menos_vivo": [
+     0.0161,
+     -0.0409,
+     0.0731
+    ]
+   },
+   "tonicas": {
+    "tasa": 0.9737,
+    "menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "gasto_por_paso": 10.4358,
+    "dE_menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "sin_aprender": {
+    "tasa": 0.9634,
+    "menos_vivo": [
+     -0.0103,
+     -0.0253,
+     0.0048
+    ],
+    "gasto_por_paso": 7.8127,
+    "dE_menos_vivo": [
+     0.029,
+     -0.0171,
+     0.075
+    ]
+   }
+  }
+ },
+ "breakout": {
+  "n": 6,
+  "fraccion_necesidad": 1.0,
+  "fraccion_deuda": 0.9995,
+  "gasto": {
+   "spk_percibir": 460.0235,
+   "spk_aprender": 445.5715,
+   "spk_lateral": 105.2669,
+   "eventos": 0.7391,
+   "syn_red": 89.6239,
+   "syn_lectura": 334.5786,
+   "syn_lateral": 21.2058
+  },
+  "ocultas_por_paso": 435.293,
+  "tonicas": 2.8333,
+  "tonicas_por_paso": 68.8081,
+  "ramas": {
+   "vivo": {
+    "tasa": 2.4591,
+    "menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "gasto_por_paso": 13.2524,
+    "dE_menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "umbral0.5": {
+    "tasa": 2.5173,
+    "menos_vivo": [
+     0.0582,
+     -0.0824,
+     0.1988
+    ],
+    "gasto_por_paso": 12.283,
+    "dE_menos_vivo": [
+     1.5819,
+     0.2418,
+     2.9221
+    ]
+   },
+   "umbral1": {
+    "tasa": 2.5766,
+    "menos_vivo": [
+     0.1175,
+     0.0021,
+     0.2329
+    ],
+    "gasto_por_paso": 11.3868,
+    "dE_menos_vivo": [
+     2.9657,
+     1.4916,
+     4.4397
+    ]
+   },
+   "tonicas": {
+    "tasa": 2.5314,
+    "menos_vivo": [
+     0.0723,
+     0.0031,
+     0.1416
+    ],
+    "gasto_por_paso": 12.086,
+    "dE_menos_vivo": [
+     2.1498,
+     0.5419,
+     3.7576
+    ]
+   },
+   "sin_aprender": {
+    "tasa": 2.5745,
+    "menos_vivo": [
+     0.1155,
+     -0.0863,
+     0.3173
+    ],
+    "gasto_por_paso": 8.7328,
+    "dE_menos_vivo": [
+     5.3738,
+     2.2447,
+     8.5029
+    ]
+   }
+  }
+ },
+ "carro": {
+  "n": 6,
+  "fraccion_necesidad": 0.5845,
+  "fraccion_deuda": 0.4493,
+  "gasto": {
+   "spk_percibir": 442.5684,
+   "spk_aprender": 237.3165,
+   "spk_lateral": 54.7645,
+   "eventos": 0.4011,
+   "syn_red": 667.9413,
+   "syn_lectura": 183.8667,
+   "syn_lateral": 7.2664
+  },
+  "ocultas_por_paso": 417.5808,
+  "tonicas": 1.3333,
+  "tonicas_por_paso": 32.0027,
+  "ramas": {
+   "vivo": {
+    "tasa": 500.0,
+    "menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "gasto_por_paso": 10.2825,
+    "dE_menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "umbral0.5": {
+    "tasa": 480.7692,
+    "menos_vivo": [
+     -19.2308,
+     -68.665,
+     30.2035
+    ],
+    "gasto_por_paso": 9.7159,
+    "dE_menos_vivo": [
+     -0.0125,
+     -0.0448,
+     0.0197
+    ]
+   },
+   "umbral1": {
+    "tasa": 500.0,
+    "menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "gasto_por_paso": 9.1766,
+    "dE_menos_vivo": [
+     -0.015,
+     -0.0537,
+     0.0236
+    ]
+   },
+   "tonicas": {
+    "tasa": 496.0317,
+    "menos_vivo": [
+     -3.9683,
+     -14.169,
+     6.2325
+    ],
+    "gasto_por_paso": 9.8599,
+    "dE_menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "sin_aprender": {
+    "tasa": 500.0,
+    "menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "gasto_por_paso": 8.5549,
+    "dE_menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "montana": {
+  "n": 6,
+  "fraccion_necesidad": 1.0,
+  "fraccion_deuda": 0.9926,
+  "gasto": {
+   "spk_percibir": 412.6238,
+   "spk_aprender": 546.6487,
+   "spk_lateral": 136.027,
+   "eventos": 0.995,
+   "syn_red": 675.7451,
+   "syn_lectura": 219.8545,
+   "syn_lateral": 38.3152
+  },
+  "ocultas_por_paso": 387.6448,
+  "tonicas": 0.1667,
+  "tonicas_por_paso": 3.5185,
+  "ramas": {
+   "vivo": {
+    "tasa": 500.0,
+    "menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "gasto_por_paso": 13.8557,
+    "dE_menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "umbral0.5": {
+    "tasa": 500.0,
+    "menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "gasto_por_paso": 12.5873,
+    "dE_menos_vivo": [
+     1.2685,
+     1.1357,
+     1.4012
+    ]
+   },
+   "umbral1": {
+    "tasa": 500.0,
+    "menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "gasto_por_paso": 11.3837,
+    "dE_menos_vivo": [
+     2.472,
+     2.0717,
+     2.8722
+    ]
+   },
+   "tonicas": {
+    "tasa": 500.0,
+    "menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "gasto_por_paso": 13.7824,
+    "dE_menos_vivo": [
+     0.0733,
+     -0.1151,
+     0.2617
+    ]
+   },
+   "sin_aprender": {
+    "tasa": 500.0,
+    "menos_vivo": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "gasto_por_paso": 8.1192,
+    "dE_menos_vivo": [
+     6.1615,
+     4.3993,
+     7.9237
+    ]
+   }
+  }
+ }
+}
+== fin
