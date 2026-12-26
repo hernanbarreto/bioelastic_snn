@@ -1,0 +1,11 @@
+== 2026-12-26T16:05:49Z env PIEZA=sil python3 experiments/validez_mundos_nuevos.py
+acrobot control éxito 0.996 mínimo 0.99 retorno -91.33
+acrobot azar éxito 0.02 mínimo 0.0 retorno -499.03
+atrapar control éxito 1.0 mínimo 1.0 retorno 1.0
+atrapar azar éxito 0.199 mínimo 0.181 retorno -0.6
+== 2026-12-26T16:06:05Z env PIEZA=sil python3 experiments/diag_quedarse.py sil_1000,exp_1000,sil_1000_rd 450-459
+sil_1000 450
+exp_1000 450
+sil_1000_rd 450
+sil_1000 451
+exp_1000 451
