@@ -157,6 +157,7 @@ Fragmentos cortos en GIF; cada uno enlaza al video completo. Las galerías compl
 | Repaso despierto | Prueba formal: no entra | Candidato | 6.25 |
 | Tercer factor en las ocultas | Prueba formal: no gana en ningún mundo | Candidato | 6.25 |
 | Consolidación en la sinapsis | Calibración: no pasa la compuerta, no se midió. Diagnóstico: filtra una política madura y atrasa a la red cuando el mundo cambia | Candidato | 6.27 |
+| Dos vías con vínculo sujeto a la necesidad | Diagnóstico con compuerta, 20 semillas: conserva la mejora con dificultad fija y no evita el atraso. No está en el cerebro | Descartada en esta forma | 6.31 |
 | Modo de bajo consumo | Prueba formal en los juegos: gasta 18 a 33 % menos, no concluyente en Pong y no se distingue de una red más chica | Candidato | 6.30 |
 | Curiosidad: la novedad como premio | Prueba formal: explora en MountainCar y empeora Pong, CartPole y W4 | Candidato | 6.28 |
 | Predicción larga: grupos prospectivos | Prueba formal: no gana en ningún mundo | Candidato | 6.28 |
@@ -233,9 +234,10 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    ([6.24](#624-regulación-compuerta-de-la-acción-y-temperatura-por-la-tendencia)).
    El actor de dos vías, en su forma de variables lentas en cada sinapsis, tampoco pasó
    ([6.27](#627-consolidación-en-la-sinapsis-variables-lentas-en-el-actor-el-crítico-y-toda-la-red)):
-   filtra el ruido de una política madura y atrasa a la red cuando el mundo cambia. Forma siguiente, sin medir: el vínculo
-   entre la vía rápida y la lenta sujeto a la utilidad propia, que retiene cuando el rendimiento es estable y se suelta
-   cuando cae. El modo de bajo
+   filtra el ruido de una política madura y atrasa a la red cuando el mundo cambia. Sujetar el vínculo entre
+   las dos vías a la necesidad tampoco alcanzó ([6.31](#631-actor-de-dos-vías-con-el-vínculo-sujeto-a-la-necesidad-diagnóstico-previo)):
+   la red puede sostenerse y no haber terminado de aprender. Forma siguiente, sin medir: elegir en lugar de atraer, con la vía
+   rápida intacta, la lenta como su promedio, y cada una actuando según lo que rinde. El modo de bajo
    consumo ([6.30](#630-modo-de-bajo-consumo-la-deuda-baja-la-actividad-de-las-ocultas)) ahorra energía y no
    rinde más: la deuda no es lo que limita a la red. Forma siguiente para el gasto, sin medir: que el hambre no abra la
    plasticidad de la corteza cuando la anticipación ya es buena. Predecir el futuro descontado no alcanzó ([6.28](#628-curiosidad-y-memoria-temporal-la-novedad-como-premio-y-la-predicción-larga));
@@ -258,8 +260,8 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)). Consolidar en cada sinapsis con
    variables lentas no pasó la calibración
    ([6.27](#627-consolidación-en-la-sinapsis-variables-lentas-en-el-actor-el-crítico-y-toda-la-red)): baja el
-   olvido en `pmnist_agem` y frena todo lo demás. La forma siguiente es la del punto 6, un vínculo sujeto a la necesidad,
-   llevado a toda la red. Como los tres bancos cuentan como un solo mundo, una pieza que solo repare el olvido necesita
+   olvido en `pmnist_agem` y frena todo lo demás. La forma siguiente es la del punto 6, elegir entre la
+   red que aprende y su promedio. Como los tres bancos cuentan como un solo mundo, una pieza que solo repare el olvido necesita
    además el mundo del punto 5.
 9. **Profundidad sin etiquetas.** La etapa 3 dejó abierta la pregunta de si la profundidad paga.
    En el mundo: dos capas ocultas contra una con el mismo número de neuronas.
@@ -1365,6 +1367,7 @@ por qué regla. Las filas van de la más reciente a la más antigua. La fecha es
 
 | Fecha | Decisión | Evidencia | Regla |
 |---|---|---|---|
+| 2026-12-26 | Dos vías con el vínculo sujeto a la necesidad: no se lleva al cerebro ni se mide. La función sigue abierta, con otra forma propuesta | Cumple 1 de 4 condiciones: pierde 0.85 niveles cuando el mundo evoluciona, suma 46 errores tras un salto y empata con el vínculo al azar ([6.31](#631-actor-de-dos-vías-con-el-vínculo-sujeto-a-la-necesidad-diagnóstico-previo)) | Compuerta preinscrita; sin reajustar la señal con las semillas que la juzgaron |
 | 2026-12-26 | Modo de bajo consumo: no pasa al default y queda como candidata con tests (`CerebroTasas(bajo_consumo=...)`). Sin confirmación y sin W4. Las 20 semillas no se amplían | Ningún juego empeora y el gasto baja 18 a 33 %; el nivel en Pong puede haber bajado hasta 1.35, más que el margen de 0.995; empata con el default de 25 unidades, que gasta casi lo mismo ([6.30](#630-modo-de-bajo-consumo-la-deuda-baja-la-actividad-de-las-ocultas)) | Decisión preinscrita: ningún mundo no concluyente y ganarle a los dos controles; control de capacidad (Lo que sigue 14) |
 | 2026-12-26 | Bajar la deuda deja de ser una vía para que la red rinda más. Una pieza que solo ahorra se juzga por energía, con el rendimiento no inferior | Sin pagar spikes ni sinapsis, el default no juega mejor en ningún mundo y pierde 3.4 niveles en Pong y 16 pasos en CartPole ([6.30](#630-modo-de-bajo-consumo-la-deuda-baja-la-actividad-de-las-ocultas)) | Principio de prioridad ([2.5](#25-plan-de-investigación-por-etapas)) |
 | 2026-12-26 | Curiosidad por progreso: no se construye. Se pasa al valor de lo desconocido, otro mecanismo | La red congelada, que no aprende, da la misma señal que la viva; y en la entrada completa lo que parecía progreso es un conteo de visitas ([6.29](#629-curiosidad-por-progreso-al-aprender-y-el-valor-de-lo-desconocido)) | Diagnóstico barato antes de construir |
@@ -7080,6 +7083,72 @@ corteza en 6.24.
 **Limitaciones.** 20 semillas, con vidas bimodales en Breakout. El ancho de la red chica se igualó en 3 semillas piloto, y en
 la medición gasta 18 % más que la pieza en Pong. El diagnóstico del techo tiene 10 semillas.
 
+### 6.31 Actor de dos vías con el vínculo sujeto a la necesidad: diagnóstico previo
+
+En [6.27](#627-consolidación-en-la-sinapsis-variables-lentas-en-el-actor-el-crítico-y-toda-la-red), una vía lenta que
+retiene a la rápida cancela el ruido de una política madura y atrasa a la red cuando el mundo cambia. Hipótesis: si el
+vínculo es firme cuando a la red le va bien y se suelta cuando no, queda la mejora sin el atraso. **No pasó la compuerta del
+diagnóstico, cumple una de cuatro condiciones, y no se llevó al cerebro.** La mejora con dificultad fija se repite en
+semillas nuevas, y el atraso también: la señal elegida mide si la red se sostiene, no si le queda algo por aprender.
+Criterios en `experiments/dos_vias_criterios.json`, preinscritos antes de correr (e68e5712); script en
+`experiments/diag_dos_vias.py`; resultados en `results/dos_vias/diagnostico/`. Metadato: 2026-12-26.
+
+**Mecanismo.** Cada peso del actor y del crítico tiene una vía lenta u, y un vínculo s, uno para toda la red, regula las dos
+direcciones. Con s = 1 la lenta atrae a la rápida (tau 1 000 pasos) y la sigue despacio (30 000); con s = 0 no la atrae y
+la sigue rápido (1 000).
+
+**La señal** se eligió fuera de línea, en las semillas ya usadas 100 a 103. Fracción de pasos con el vínculo suelto:
+
+| Señal | Al nacer | Dificultad fija, ya aprendida | Mundo que evoluciona |
+|---|---|---|---|
+| El balance de energía cae respecto de su propia media lenta | — | 0.17 | 0.22 |
+| El balance es negativo: la red no se sostiene con lo que gana | 0.88 | 0.06 | 0.24 |
+
+La primera casi no separa los casos. Se preinscribió la segunda: s = clip(1 + b / (0.25 G), 0, 1), con b el balance propio
+por paso (tau 1 000) y G el gasto propio (tau 20 000), y s = 1 con la reserva llena. Usa la misma información que g3.
+
+**Diagnóstico** (Pong, 20 semillas nuevas, 170 a 189). Desde el paso 100 000 de una vida del default, la misma red sigue en
+tres condiciones y cuatro copias. «Siempre suelto» es el default. «Al azar» repite la serie de s de la pieza corrida en el
+tiempo: la misma frecuencia, sin relación con la necesidad.
+
+| Condición y medida | Siempre suelto | Siempre firme | Según la necesidad | Al azar | Necesidad − suelto | Necesidad − azar |
+|---|---|---|---|---|---|---|
+| Dificultad fija, 20 000 pasos: errores por vida | 4.00 | 1.15 | **1.00** | 1.55 | **−3.0 [−4.7, −1.3]** | −0.6 [−1.1, 0.0] |
+| Mundo que evoluciona, 50 000 pasos: nivel final | **10.50** | 9.15 | 9.65 | 9.30 | −0.85 [−1.64, −0.06] | +0.35 [−0.16, 0.86] |
+| Salto de golpe al nivel 8, 50 000 pasos: errores por vida | **217** | 292 | 263 | 252 | +46 [24, 68] | +11 [−3, 24] |
+| Fracción media de vínculo firme en las tres | 0 | 1 | 0.95, 0.83 y 0.76 | las mismas | | |
+
+| Compuerta preinscrita | Resultado |
+|---|---|
+| 1. Conserva al menos la mitad de la mejora con dificultad fija | Cumple: toda |
+| 2. No pierde niveles: media de −0.5 o más, y límite inferior mayor que −1 | No cumple: −0.85, y −1.64 |
+| 3. No empeora con el mundo recién cambiado | No cumple: 46 errores más por vida |
+| 4. Le gana al azar en alguna condición y no pierde en ninguna | No cumple: empata en las tres |
+
+- **La mejora con dificultad fija se repite** en semillas independientes: 80 errores en 20 vidas del default contra 23 con
+  el vínculo firme. En 6.27, 82 contra 14 en 10 vidas.
+- **El atraso también:** el vínculo firme pierde 1.35 niveles (IC [−2.16, −0.54]) y suma 75 errores tras el salto. La pieza
+  recupera algo más de un tercio, y no se distingue de soltar el vínculo al azar con la misma frecuencia.
+- **Causa: sostenerse no es haber terminado de aprender.** Un mundo más rápido también paga más seguido. La pelota llega cada 90
+  pasos en el nivel 0 y cada 40 en el nivel 8. Con el gasto de la red, de 1.0 a 1.25 × 10⁻³ por paso, el punto de
+  equilibrio baja de una tasa de golpe de 0.76 a 0.85 en el nivel 0 a una de 0.56 a 0.60 en el nivel 8. La red juega ahí a
+  0.79: gana energía, el vínculo queda firme el 76 % del tiempo, y todavía tenía de dónde mejorar.
+- Es la tercera señal propia que no distingue «ya sé» de «me falta»: tampoco sirvieron la sorpresa del error de TD
+  ([6.24](#624-regulación-compuerta-de-la-acción-y-temperatura-por-la-tendencia)) ni la consistencia de los cambios en cada
+  sinapsis (6.27).
+
+**Siguiente forma candidata** (propuesta, sin medir; mecanismo distinto). **Elegir en lugar de atraer.** La vía rápida aprende
+siempre y sin freno, y es el default intacto. La lenta es su promedio y no la toca. Las dos se turnan para actuar en
+tramos, cada una lleva la cuenta de lo que rinde, y actúa más la que rinde más, como en el arbitraje entre el hábito y el
+sistema dirigido ([Daw, Niv y Dayan 2005](https://doi.org/10.1038/nn1560)). No hace falta detectar cambios ni saber si
+queda por aprender: basta comparar dos conductas en el mismo mundo. El diagnóstico de 6.27 dice que hay qué elegir: con
+dificultad fija el promedio erra 11 veces contra 64, y en un nivel recién alcanzado juega 0.084 peor. Riesgo: distinguirlas
+pide cientos de llegadas, y el turno de la vía mala se paga. Prueba que la refutaría: que las llegadas necesarias para
+decidir superen lo que dura un nivel.
+
+**Limitaciones.** Un solo mundo. Las copias salen de una política madura del default, no de una vida entera con las dos vías. La
+fracción que suelta el vínculo se eligió en cuatro semillas.
+
 ## 7. Registro de resultados negativos
 
 Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de la medición; las
@@ -7087,6 +7156,7 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 
 | Fecha | Componente | Qué se probó | Qué pasó | Causa |
 |---|---|---|---|---|
+| 2026-12-26 | Actor de dos vías, vínculo sujeto a la necesidad | La vía lenta retiene a la rápida cuando la red se sostiene con lo que gana y la suelta cuando no, sobre una política madura de Pong, 20 semillas ([6.31](#631-actor-de-dos-vías-con-el-vínculo-sujeto-a-la-necesidad-diagnóstico-previo)) | Conserva toda la mejora con dificultad fija (80 a 20 errores) y no evita el atraso: −0.85 niveles (IC [−1.64, −0.06]) y 46 errores más tras un salto de nivel. Empata con soltar el vínculo al azar | La señal mide solvencia. Un mundo más rápido paga más seguido: en el nivel 8 la red se sostiene con una tasa de golpe de 0.56 a 0.60, juega a 0.79 y todavía tenía de dónde mejorar |
 | 2026-12-26 | Modo de bajo consumo | La deuda sostenida sube el umbral de las ocultas, en Pong, Breakout y CartPole (20 semillas) y MountainCar (10), contra el default, una red de 25 unidades y un umbral fijo ([6.30](#630-modo-de-bajo-consumo-la-deuda-baja-la-actividad-de-las-ocultas)) | Empata el rendimiento con menos gasto; el nivel en el Pong que evoluciona queda no concluyente (−0.55, IC [−1.35, 0.25]). No se distingue de la red chica. No pasa al default | La deuda no limita el rendimiento: con la energía gratis el default no juega mejor, y en Pong y CartPole juega peor. La pieza ahorra, y achicar la red ahorra lo mismo |
 | 2026-12-26 | Curiosidad por progreso al aprender | La mejora de la propia anticipación, por zona de la entrada, leída en vidas del default en MountainCar (10), CartPole (6) y Pong (6) ([6.29](#629-curiosidad-por-progreso-al-aprender-y-el-valor-de-lo-desconocido)) | No hay señal que apunte a lo útil: −0.004, IC [−0.009, 0.002], entre energía alta y baja | La dinámica generaliza y en lo nuevo no queda nada que aprender. Lo que parecía señal es un conteo de visitas o una mezcla de situaciones en una zona: la red congelada la da igual |
 | 2026-12-26 | Valor de lo desconocido | Un segundo crítico sin premio, que nace en 1, enseña al actor por necesidad; calibración con compuerta, 10 vidas en MountainCar y 20 en Pong, CartPole y W4 ([6.29](#629-curiosidad-por-progreso-al-aprender-y-el-valor-de-lo-desconocido)) | Cumplen 8 y 10 de 10 vidas en MountainCar con w 10 y 30, contra 0. La tasa final de Pong cae −0.070, IC [−0.143, 0.002], y −0.129, IC [−0.224, −0.035] | El daño apunta al tamaño de la señal y no a su dirección: repartida al azar también daña. Entre los pasos 4 000 y 10 000 es tan grande como el error de TD, cuando se forma la política |
