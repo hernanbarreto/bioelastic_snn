@@ -136,3 +136,19 @@ carro default s229 cpu 17s final 433.300 llega True pasos_hasta 11501.000 episod
 carro des_10 s229 cpu 28s final 341.370 llega True pasos_hasta 11248.000 episodios 227 spikes 942.398
 ncur_vm_s210 vida 30000 pred 0.96 aprender/paso 3.57e-04 cpu 25 s
 ncur_des_10_s210 vida 30000 pred 0.96 aprender/paso 4.32e-04 cpu 19 s
+ncur_vm_s211 vida 30000 pred 0.97 aprender/paso 3.46e-04 cpu 20 s
+ncur_des_10_s211 vida 30000 pred 0.94 aprender/paso 4.03e-04 cpu 19 s
+ncur_vm_s212 vida 30000 pred 0.96 aprender/paso 4.07e-04 cpu 22 s
+ncur_des_10_s212 vida 30000 pred 0.95 aprender/paso 3.99e-04 cpu 29 s
+ncur_vm_s213 vida 30000 pred 0.97 aprender/paso 3.84e-04 cpu 19 s
+ncur_des_10_s213 vida 30000 pred 0.97 aprender/paso 3.89e-04 cpu 20 s
+ncur_vm_s214 vida 7805 pred 0.88 aprender/paso 5.20e-04 cpu 5 s
+ncur_des_10_s214 vida 30000 pred 0.95 aprender/paso 4.02e-04 cpu 21 s
+ncur_vm_s215 vida 30000 pred 0.97 aprender/paso 3.91e-04 cpu 18 s
+ncur_des_10_s215 vida 30000 pred 0.96 aprender/paso 3.96e-04 cpu 21 s
+ncur_vm_s216 vida 30000 pred 0.94 aprender/paso 3.84e-04 cpu 16 s
+ncur_des_10_s216 vida 30000 pred 0.94 aprender/paso 3.99e-04 cpu 19 s
+ncur_vm_s217 vida 30000 pred 0.95 aprender/paso 3.66e-04 cpu 17 s
+ncur_des_10_s217 vida 30000 pred 0.95 aprender/paso 3.95e-04 cpu 18 s
+ncur_vm_s218 vida 30000 pred 0.95 aprender/paso 4.00e-04 cpu 18 s
+ncur_des_10_s218 vida 30000 pred 0.96 aprender/paso 4.04e-04 cpu 18 s
