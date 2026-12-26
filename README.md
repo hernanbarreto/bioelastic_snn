@@ -570,6 +570,10 @@ sustituto de tasas no se trasladó a spikes ([6.1.5](#615-etapa-3-crédito-entre
     - **Sin hambre de aprender.** Si nada cambia y el objetivo está logrado, lo que sabe es suficiente para
       vivir. La energía se repone actuando con lo que sabe: una red que necesita aprender siempre para
       sobrevivir no es viable.
+    - **Explorar premia; no explorar no mata.** Hay dos motivos para explorar. Por necesidad: lo que sabe no alcanza
+      y no mejora. Por gusto: con reserva de sobra y sin riesgo, da un premio chico que se agota con lo
+      conocido. No hacerlo no cuesta energía ni abre el aprendizaje de lo dominado, y se corta apenas baja la reserva o
+      aparece un riesgo. Estado: hipótesis, sin construir; va después de la suficiencia.
     - **Cómo se mide.** Una vida larga sin cambios después de dominar un desafío: el cambio de los pesos y la
       energía de aprender tienden a cero, y el rendimiento se sostiene. Estado: sin medir; ninguna versión
       actual lo cumple por diseño.
