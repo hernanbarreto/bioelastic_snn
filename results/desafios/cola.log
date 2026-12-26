@@ -22,3 +22,9 @@ piloto_alto6 default 10009 [('bajo', 80000, False, 0.502), ('alto6', 29555, True
 piloto_alto6 default 10010 [('bajo', 37137, True, 0.801), ('alto6', 70911, True, 0.899)] 72.6 s
 piloto_alto6 default 10011 [('bajo', 28363, True, 0.792), ('alto6', 12990, True, 0.896)] 35.2 s
 piloto_alto6 default 10012 [('bajo', 40351, True, 0.79), ('alto6', 64027, True, 0.901)] 76.4 s
+== 2026-12-26T21:52:33Z correr piloto_alto4 default 10003-10013
+piloto_alto4 default 10003 [('bajo', 37522, True, 0.758), ('alto4', 11596, True, 0.939)] 18.8 s
+piloto_alto4 default 10004 [('bajo', 30035, True, 0.847), ('alto4', 34352, True, 0.911)] 20.0 s
+piloto_alto4 default 10005 [('bajo', 30061, True, 0.824), ('alto4', 16158, True, 0.919)] 16.9 s
+piloto_alto4 default 10006 [('bajo', 37164, True, 0.798), ('alto4', 4486, True, 0.932)] 25.5 s
+piloto_alto4 default 10007 [('bajo', 29739, True, 0.821), ('alto4', 18388, True, 0.969)] 30.5 s
