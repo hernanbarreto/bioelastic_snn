@@ -72,3 +72,11 @@ piloto default pong 104 {'pong_sesion': 1.528, 'pong_vida': 1.0, 'pong_mundo': 1
 piloto default breakout 104 {'breakout': 3.64, 'llega': True, 'pasos_hasta': 59684.0, 'deuda': 1.0, 'spikes': 944.833, 'sinapsis': 504.911, 'E_final': -76.556, 'modo_bajo': 0.0, 'cpu_s': 70.201}
 piloto default carro 104 {'carro': 458.06, 'llega': True, 'pasos_hasta': 18170.0, 'deuda': 0.3, 'spikes': 799.641, 'sinapsis': 1102.039, 'E_final': 0.7, 'modo_bajo': 0.0, 'cpu_s': 12.077}
 piloto bc0.5 pong 104 {'pong_sesion': 1.282, 'pong_vida': 1.0, 'pong_mundo': 16.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 15000.0, 'deuda': 0.3, 'spikes': 554.092, 'sinapsis': 882.917, 'E_final': 0.377, 'cpu_s': 37.449}
+piloto bc0.5 breakout 104 {'breakout': 2.87, 'llega': True, 'pasos_hasta': 112850.0, 'deuda': 1.0, 'spikes': 854.299, 'sinapsis': 411.803, 'E_final': -135.054, 'modo_bajo': 0.995, 'cpu_s': 63.177}
+piloto bc0.5 carro 104 {'carro': 438.78, 'llega': True, 'pasos_hasta': 19191.0, 'deuda': 0.2, 'spikes': 798.928, 'sinapsis': 1114.387, 'E_final': 0.7, 'modo_bajo': 0.4, 'cpu_s': 13.329}
+piloto bc1 pong 104 {'pong_sesion': 1.159, 'pong_vida': 1.0, 'pong_mundo': 15.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 15000.0, 'deuda': 0.2, 'spikes': 534.269, 'sinapsis': 906.11, 'E_final': 0.559, 'cpu_s': 38.143}
+piloto bc1 breakout 104 {'breakout': 1.25, 'llega': False, 'pasos_hasta': 200000.0, 'deuda': 1.0, 'spikes': 745.741, 'sinapsis': 470.701, 'E_final': -575.564, 'modo_bajo': 0.995, 'cpu_s': 65.865}
+piloto bc1 carro 104 {'carro': 448.17, 'llega': True, 'pasos_hasta': 19033.0, 'deuda': 0.2, 'spikes': 724.564, 'sinapsis': 1001.477, 'E_final': 0.7, 'modo_bajo': 0.326, 'cpu_s': 13.429}
+piloto bc2 pong 104 {'pong_sesion': 1.19, 'pong_vida': 1.0, 'pong_mundo': 14.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 15000.0, 'deuda': 0.15, 'spikes': 397.633, 'sinapsis': 799.227, 'E_final': 0.577, 'cpu_s': 37.066}
+piloto bc2 breakout 104 {'breakout': 7.9, 'llega': True, 'pasos_hasta': 45172.0, 'deuda': 0.475, 'spikes': 598.476, 'sinapsis': 512.866, 'E_final': 0.697, 'modo_bajo': 0.648, 'cpu_s': 52.828}
+piloto bc2 carro 104 {'carro': 436.24, 'llega': True, 'pasos_hasta': 19725.0, 'deuda': 0.1, 'spikes': 610.611, 'sinapsis': 918.766, 'E_final': 0.7, 'modo_bajo': 0.248, 'cpu_s': 12.312}
