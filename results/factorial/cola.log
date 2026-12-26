@@ -409,3 +409,8 @@ cruce cruce_000 422 63s montana_final=-200 montana_rapidez=-1e+05 montana_spikes
 cruce cruce_003 422 58s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-857 primera_llegada=-1e+05 energía mecánica 0.19
 cruce cruce_030 422 58s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.08e+03 primera_llegada=-7.34e+04 despues_de_llegar=0.03 energía mecánica 0.66
 cruce cruce_033 422 61s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-862 primera_llegada=-1e+05 energía mecánica 0.18
+cruce cruce_300 422 67s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-939 primera_llegada=-1e+05 energía mecánica 0.14
+cruce cruce_303 422 63s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-848 primera_llegada=-1e+05 energía mecánica 0.15
+cruce cruce_330 422 63s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.06e+03 primera_llegada=-1e+05 energía mecánica 0.33
+cruce cruce_333 422 59s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-861 primera_llegada=-1e+05 energía mecánica 0.16
+cruce cruce_000 423 63s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-985 primera_llegada=-1e+05 energía mecánica 0.34
