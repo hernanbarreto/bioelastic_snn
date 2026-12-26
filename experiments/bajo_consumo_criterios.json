@@ -46,5 +46,52 @@
   "fecha": "2026-12-26",
   "antes_de": "terminar la primera semilla de la calibración",
   "texto": "la calibración se cortó y sus vidas se borraron: corría con la primera versión de la cota del circuito lateral, que actuaba en las primeras actualizaciones de algunas vidas del default. Se vuelve a correr entera con la cota corregida, que deja al default idéntico. Ninguna regla cambia"
+ },
+ "fijados": {
+  "fecha": "2026-12-26",
+  "antes_de": "la primera vida de medición",
+  "pieza": "bc1",
+  "puntajes": {
+   "bc0.5": -0.155,
+   "bc1": -0.036,
+   "bc2": -0.808
+  },
+  "gasto_variable": {
+   "default": 0.000817,
+   "bc0.5": 0.000712,
+   "bc1": 0.000648,
+   "bc2": 0.000534
+  },
+  "chico": "chico25",
+  "fijo": "fijo1"
+ },
+ "enmienda_2": {
+  "fecha": "2026-12-26",
+  "despues_de": "leer el default y la pieza en los juegos",
+  "antes_de": "correr ningún control",
+  "resultado_leido": "ningún juego empeora; los cuatro empatan en rendimiento y en pasos hasta el criterio, con menos spikes. Pong no pasa la no inferioridad: el nivel del mundo que evoluciona da -0.55, IC [-1.35, 0.25], con un margen de 0.995. Queda no concluyente, y la decisión exige que ningún mundo lo quede: la pieza no entra, sin ampliar semillas",
+  "cambio": "no se corren las 400 vidas de W4: la decisión ya no puede cambiar, y costarían unas 9 horas de CPU. Los dos controles se corren en Pong, Breakout y CartPole con las mismas 20 semillas, para la causa: si la pieza se distingue de una red chica con el mismo gasto y de un umbral fijo. MountainCar no, porque todas las vidas dan -200"
+ },
+ "enmienda_3": {
+  "fecha": "2026-12-26",
+  "antes_de": "leer los resultados de los controles (corren las primeras semillas; solo se vio una línea del registro, chico25 en Breakout 7002) y de correr ninguna vida de confirmación",
+  "texto": "una sola confirmación independiente, condicionada a los controles. El veredicto de las 20 semillas no cambia ni se junta con ella",
+  "condicion": "bc1 se distingue de los dos controles: contra chico25 y contra fijo1, por separado, gana en el rendimiento (nivel 1 de la regla por mundo) en al menos uno de los tres juegos y no pierde en ninguno. Si no se distingue de alguno de los dos, no hay confirmación: la pieza se cierra con esa causa",
+  "confirmacion": {
+   "mundo": "Pong completo (sesión, vida y mundo que evoluciona), default y bc1 pareados en la misma máquina",
+   "semillas": [
+    7100,
+    7199
+   ],
+   "tamano": "con el desvío medido de la diferencia de nivel, 1.70, 100 semillas dan una potencia de 0.98 contra el margen de 0.995 si la pérdida real es 0.3 niveles y de 0.82 si es 0.5",
+   "margenes": {
+    "pong_sesion": 0.324,
+    "pong_vida": 0.125,
+    "pong_mundo": 0.995
+   },
+   "margenes_nota": "los desvíos entre semillas del default de la primera prueba, fijos",
+   "regla": "pasa si ninguna de las tres medidas empeora con la regla simétrica y el límite inferior del IC 95 % de cada una es mayor que menos su margen. Se juzga sola. No hay segunda confirmación",
+   "despues": "si pasa, W4 con las semillas 4672 a 4771 (default y bc1) y su regla ya preinscrita. Entra al default si W4 también cumple"
+  }
  }
 }

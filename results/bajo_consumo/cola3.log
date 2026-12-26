@@ -1,0 +1,107 @@
+== 2026-12-26T06:57:50Z python3 experiments/diag_energia_gratis.py correr 190-199
+pong_nivel 190 {'paga': {'deuda': 0.36782, 'E_final': 0.6823639200000001, 'tasa': 0.9578713968957872, 'nivel': 16.0}, 'gratis': {'deuda': 0.23173333333333335, 'E_final': 0.6976000000000002, 'tasa': 0.7463002114164905, 'nivel': 13.0}}
+breakout 190 {'paga': {'deuda': 0.39236, 'E_final': 0.6218551200000001, 'final': 10.57}, 'gratis': {'deuda': 0.41974, 'E_final': 0.541600000000001, 'final': 9.16}}
+carro 190 {'paga': {'deuda': 0.48518, 'E_final': 0.7, 'final': 434.18}, 'gratis': {'deuda': 0.07794, 'E_final': 0.7, 'final': 438.61}}
+pong_nivel 191 {'paga': {'deuda': 0.30574666666666667, 'E_final': 0.6789544399999998, 'tasa': 0.9835294117647059, 'nivel': 14.0}, 'gratis': {'deuda': 0.11237333333333334, 'E_final': -0.19640000000000027, 'tasa': 0.9785867237687366, 'nivel': 13.0}}
+breakout 191 {'paga': {'deuda': 0.999775, 'E_final': -335.5830287999417, 'final': 2.71}, 'gratis': {'deuda': 0.366185, 'E_final': 0.6972000000000003, 'final': 5.86}}
+carro 191 {'paga': {'deuda': 0.3034, 'E_final': 0.7, 'final': 436.95}, 'gratis': {'deuda': 0.04922, 'E_final': 0.7, 'final': 430.37}}
+pong_nivel 192 {'paga': {'deuda': 0.57226, 'E_final': -1.1694301199999997, 'tasa': 0.9393258426966292, 'nivel': 15.0}, 'gratis': {'deuda': 0.11984, 'E_final': 0.6936000000000007, 'tasa': 0.9676025917926566, 'nivel': 14.0}}
+breakout 192 {'paga': {'deuda': 0.349065, 'E_final': 0.6490958400000002, 'final': 8.86}, 'gratis': {'deuda': 0.999725, 'E_final': -396.40000000180777, 'final': 1.41}}
+carro 192 {'paga': {'deuda': 0.20622, 'E_final': 0.7, 'final': 455.88}, 'gratis': {'deuda': 0.05956, 'E_final': 0.7, 'final': 411.42}}
+pong_nivel 193 {'paga': {'deuda': 0.44658, 'E_final': 0.2704719200000003, 'tasa': 0.9157427937915743, 'nivel': 13.0}, 'gratis': {'deuda': 0.12792666666666666, 'E_final': 0.6592000000000021, 'tasa': 0.933920704845815, 'nivel': 12.0}}
+breakout 193 {'paga': {'deuda': 0.999805, 'E_final': -601.4846128801198, 'final': 1.41}, 'gratis': {'deuda': 0.999775, 'E_final': -404.4000000018129, 'final': 1.35}}
+carro 193 {'paga': {'deuda': 0.3053, 'E_final': 0.7, 'final': 394.25}, 'gratis': {'deuda': 0.0827, 'E_final': 0.7, 'final': 396.47}}
+pong_nivel 194 {'paga': {'deuda': 0.4296066666666667, 'E_final': -0.7778827600000019, 'tasa': 0.9116997792494481, 'nivel': 13.0}, 'gratis': {'deuda': 0.09177333333333333, 'E_final': 0.5712000000000046, 'tasa': 0.8700440528634361, 'nivel': 13.0}}
+breakout 194 {'paga': {'deuda': 0.999615, 'E_final': -199.704212079876, 'final': 2.51}, 'gratis': {'deuda': 0.33055, 'E_final': 0.5952000000000005, 'final': 7.19}}
+carro 194 {'paga': {'deuda': 0.35444, 'E_final': 0.7, 'final': 436.7}, 'gratis': {'deuda': 0.07276, 'E_final': 0.7, 'final': 408.95}}
+pong_nivel 195 {'paga': {'deuda': 0.31688, 'E_final': 0.20049175999999974, 'tasa': 0.9929245283018868, 'nivel': 16.0}, 'gratis': {'deuda': 0.0953, 'E_final': 0.3287999999999977, 'tasa': 0.9048672566371682, 'nivel': 12.0}}
+breakout 195 {'paga': {'deuda': 0.99965, 'E_final': -314.84331703993576, 'final': 2.6}, 'gratis': {'deuda': 0.999595, 'E_final': -27.449999999836688, 'final': 3.03}}
+carro 195 {'paga': {'deuda': 0.22756, 'E_final': 0.7, 'final': 440.56}, 'gratis': {'deuda': 0.05238, 'E_final': 0.7, 'final': 416.27}}
+pong_nivel 196 {'paga': {'deuda': 0.30529333333333336, 'E_final': -0.48559708, 'tasa': 0.979498861047836, 'nivel': 14.0}, 'gratis': {'deuda': 0.04094, 'E_final': 0.22560000000000244, 'tasa': 0.9209401709401709, 'nivel': 12.0}}
+breakout 196 {'paga': {'deuda': 0.999675, 'E_final': -134.1458553599293, 'final': 2.9}, 'gratis': {'deuda': 0.436455, 'E_final': 0.6964000000000004, 'final': 3.08}}
+carro 196 {'paga': {'deuda': 0.5441, 'E_final': 0.7, 'final': 381.99}, 'gratis': {'deuda': 0.05432, 'E_final': 0.7, 'final': 368.56}}
+pong_nivel 197 {'paga': {'deuda': 0.33268, 'E_final': -0.6923758400000148, 'tasa': 0.9146608315098468, 'nivel': 15.0}, 'gratis': {'deuda': 0.08385333333333334, 'E_final': 0.4652000000000031, 'tasa': 0.8979166666666667, 'nivel': 11.0}}
+breakout 197 {'paga': {'deuda': 0.88036, 'E_final': 0.6261802799999999, 'final': 11.98}, 'gratis': {'deuda': 0.999355, 'E_final': -148.85000000173127, 'final': 2.76}}
+carro 197 {'paga': {'deuda': 0.28474, 'E_final': 0.7, 'final': 436.23}, 'gratis': {'deuda': 0.0659, 'E_final': 0.7, 'final': 402.62}}
+pong_nivel 198 {'paga': {'deuda': 0.29776, 'E_final': 0.67989584, 'tasa': 0.9838709677419355, 'nivel': 16.0}, 'gratis': {'deuda': 0.9862533333333333, 'E_final': -22.249999999958074, 'tasa': 0.4514851485148515, 'nivel': 0.0}}
+breakout 198 {'paga': {'deuda': 0.99965, 'E_final': -191.14016611983138, 'final': 2.74}, 'gratis': {'deuda': 0.36032, 'E_final': 0.6964000000000004, 'final': 7.45}}
+carro 198 {'paga': {'deuda': 0.18398, 'E_final': 0.7, 'final': 439.66}, 'gratis': {'deuda': 0.07538, 'E_final': 0.7, 'final': 432.12}}
+pong_nivel 199 {'paga': {'deuda': 0.40925333333333336, 'E_final': 0.6838751600000001, 'tasa': 0.9318681318681319, 'nivel': 16.0}, 'gratis': {'deuda': 0.13738666666666666, 'E_final': 0.4608000000000035, 'tasa': 0.896774193548387, 'nivel': 14.0}}
+breakout 199 {'paga': {'deuda': 0.999675, 'E_final': -200.2156154398302, 'final': 3.05}, 'gratis': {'deuda': 0.29997, 'E_final': 0.6960000000000004, 'final': 7.92}}
+carro 199 {'paga': {'deuda': 0.17608, 'E_final': 0.7, 'final': 417.98}, 'gratis': {'deuda': 0.06586, 'E_final': 0.7, 'final': 406.07}}
+== 2026-12-26T07:35:08Z python3 experiments/diag_energia_gratis.py resumen
+{
+ "pong_nivel": {
+  "n": 10,
+  "deuda": {
+   "gratis": 0.203,
+   "paga": 0.378,
+   "dif": [
+    -0.1757,
+    -0.4014,
+    0.0501
+   ]
+  },
+  "tasa": {
+   "gratis": 0.857,
+   "paga": 0.951,
+   "dif": [
+    -0.0943,
+    -0.2147,
+    0.0261
+   ]
+  },
+  "nivel": {
+   "gratis": 11.4,
+   "paga": 14.8,
+   "dif": [
+    -3.4,
+    -6.7075,
+    -0.0925
+   ]
+  }
+ },
+ "breakout": {
+  "n": 10,
+  "deuda": {
+   "gratis": 0.621,
+   "paga": 0.862,
+   "dif": [
+    -0.2408,
+    -0.5715,
+    0.0899
+   ]
+  },
+  "final": {
+   "gratis": 4.921,
+   "paga": 4.933,
+   "dif": [
+    -0.012,
+    -3.5524,
+    3.5284
+   ]
+  }
+ },
+ "carro": {
+  "n": 10,
+  "deuda": {
+   "gratis": 0.066,
+   "paga": 0.307,
+   "dif": [
+    -0.2415,
+    -0.3307,
+    -0.1523
+   ]
+  },
+  "final": {
+   "gratis": 411.146,
+   "paga": 427.438,
+   "dif": [
+    -16.292,
+    -27.6254,
+    -4.9586
+   ]
+  }
+ }
+}
+== fin

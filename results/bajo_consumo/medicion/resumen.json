@@ -1,0 +1,1102 @@
+{
+ "bc1 - chico25": {
+  "pong": {
+   "n": 20,
+   "no_inferior": false,
+   "nivel": 3,
+   "veredicto": "no concluyente",
+   "medidas": {
+    "pong_sesion": {
+     "n": 20,
+     "candidato": 1.139298661585651,
+     "default": 1.2509385856269162,
+     "diferencia": -0.11163992404126528,
+     "ic95": [
+      -0.3415132638803743,
+      0.1182334157978437
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "pong_vida": {
+     "n": 20,
+     "candidato": 0.9524933184012724,
+     "default": 0.9802233776029269,
+     "diferencia": -0.027730059201654444,
+     "ic95": [
+      -0.08315961237096897,
+      0.02769949396766009
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 1,
+     "veredicto": "empata"
+    },
+    "pong_mundo": {
+     "n": 20,
+     "candidato": 13.85,
+     "default": 13.45,
+     "diferencia": 0.4,
+     "ic95": [
+      -0.6672370495847052,
+      1.4672370495847051
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 1,
+     "veredicto": "empata"
+    },
+    "pasos_hasta": {
+     "n": 20,
+     "candidato": -27125.0,
+     "default": -19375.0,
+     "diferencia": -7750.0,
+     "ic95": [
+      -22044.212332588322,
+      6544.212332588324
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "fraccion_en_deuda": {
+     "n": 20,
+     "candidato": -0.3325,
+     "default": -0.35916666666666663,
+     "diferencia": 0.02666666666666666,
+     "ic95": [
+      -0.07288475466009635,
+      0.12621808799342968
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "spikes": {
+     "n": 20,
+     "candidato": -512.2327053333333,
+     "default": -604.2167226666668,
+     "diferencia": 91.98401733333334,
+     "ic95": [
+      46.04304089498735,
+      137.92499377167934
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "mejora"
+    }
+   }
+  },
+  "breakout": {
+   "n": 20,
+   "no_inferior": true,
+   "nivel": 3,
+   "veredicto": "empata",
+   "medidas": {
+    "breakout": {
+     "n": 20,
+     "candidato": 5.2895,
+     "default": 3.9675,
+     "diferencia": 1.3220000000000003,
+     "ic95": [
+      -1.0209618870231798,
+      3.66496188702318
+     ],
+     "mcnemar_solo_candidato": 5,
+     "mcnemar_solo_default": 5,
+     "veredicto": "empata"
+    },
+    "pasos_hasta": {
+     "n": 20,
+     "candidato": -115761.6,
+     "default": -137457.0,
+     "diferencia": 21695.4,
+     "ic95": [
+      -26460.44182677193,
+      69851.24182677193
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "fraccion_en_deuda": {
+     "n": 20,
+     "candidato": -0.79125,
+     "default": -0.9175000000000001,
+     "diferencia": 0.12625,
+     "ic95": [
+      -0.04049660704955624,
+      0.2929966070495562
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "spikes": {
+     "n": 20,
+     "candidato": -755.6818592500001,
+     "default": -761.2994837499999,
+     "diferencia": 5.617624499999988,
+     "ic95": [
+      -59.99174411208219,
+      71.22699311208217
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    }
+   }
+  },
+  "carro": {
+   "n": 20,
+   "no_inferior": true,
+   "nivel": 3,
+   "veredicto": "empata",
+   "medidas": {
+    "carro": {
+     "n": 20,
+     "candidato": 421.78000000000003,
+     "default": 413.20050000000003,
+     "diferencia": 8.579499999999996,
+     "ic95": [
+      -7.245354960740878,
+      24.404354960740868
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "pasos_hasta": {
+     "n": 20,
+     "candidato": -18556.6,
+     "default": -17464.75,
+     "diferencia": -1091.85,
+     "ic95": [
+      -3471.358765431149,
+      1287.6587654311493
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "fraccion_en_deuda": {
+     "n": 20,
+     "candidato": -0.19000000000000003,
+     "default": -0.20500000000000002,
+     "diferencia": 0.014999999999999996,
+     "ic95": [
+      -0.049912167632142304,
+      0.0799121676321423
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "spikes": {
+     "n": 20,
+     "candidato": -661.938688,
+     "default": -611.6490390000001,
+     "diferencia": -50.28964899999999,
+     "ic95": [
+      -117.32338049301015,
+      16.744082493010175
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    }
+   }
+  }
+ },
+ "bc1 - default": {
+  "pong": {
+   "n": 20,
+   "no_inferior": false,
+   "nivel": 3,
+   "veredicto": "no concluyente",
+   "medidas": {
+    "pong_sesion": {
+     "n": 20,
+     "candidato": 1.139298661585651,
+     "default": 0.9944017476065378,
+     "diferencia": 0.1448969139791134,
+     "ic95": [
+      -0.12902246000454318,
+      0.41881628796276993
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "pong_vida": {
+     "n": 20,
+     "candidato": 0.9524933184012724,
+     "default": 0.9371193043284995,
+     "diferencia": 0.01537401407277289,
+     "ic95": [
+      -0.07104783293218371,
+      0.10179586107772949
+     ],
+     "mcnemar_solo_candidato": 1,
+     "mcnemar_solo_default": 1,
+     "veredicto": "empata"
+    },
+    "pong_mundo": {
+     "n": 20,
+     "candidato": 13.85,
+     "default": 14.4,
+     "diferencia": -0.55,
+     "ic95": [
+      -1.3459142303593432,
+      0.24591423035934312
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 1,
+     "veredicto": "empata"
+    },
+    "pasos_hasta": {
+     "n": 20,
+     "candidato": -27125.0,
+     "default": -24375.0,
+     "diferencia": -2750.0,
+     "ic95": [
+      -23262.633323791048,
+      17762.633323791048
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "fraccion_en_deuda": {
+     "n": 20,
+     "candidato": -0.3325,
+     "default": -0.5116666666666666,
+     "diferencia": 0.1791666666666667,
+     "ic95": [
+      0.09406198131798667,
+      0.26427135201534674
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "mejora"
+    },
+    "spikes": {
+     "n": 20,
+     "candidato": -512.2327053333333,
+     "default": -762.429619,
+     "diferencia": 250.1969136666666,
+     "ic95": [
+      213.02210079555755,
+      287.37172653777566
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "mejora"
+    }
+   }
+  },
+  "breakout": {
+   "n": 20,
+   "no_inferior": true,
+   "nivel": 3,
+   "veredicto": "mejora",
+   "medidas": {
+    "breakout": {
+     "n": 20,
+     "candidato": 5.2895,
+     "default": 3.6845000000000008,
+     "diferencia": 1.6049999999999998,
+     "ic95": [
+      -0.5039161444728417,
+      3.713916144472841
+     ],
+     "mcnemar_solo_candidato": 7,
+     "mcnemar_solo_default": 4,
+     "veredicto": "empata"
+    },
+    "pasos_hasta": {
+     "n": 20,
+     "candidato": -115761.6,
+     "default": -149388.3,
+     "diferencia": 33626.7,
+     "ic95": [
+      -6769.760123974687,
+      74023.16012397468
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "fraccion_en_deuda": {
+     "n": 20,
+     "candidato": -0.79125,
+     "default": -0.92875,
+     "diferencia": 0.1375,
+     "ic95": [
+      -0.008514139205908405,
+      0.2835141392059084
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "spikes": {
+     "n": 20,
+     "candidato": -755.6818592500001,
+     "default": -956.75306075,
+     "diferencia": 201.0712015,
+     "ic95": [
+      152.11352920818464,
+      250.02887379181536
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "mejora"
+    }
+   }
+  },
+  "carro": {
+   "n": 20,
+   "no_inferior": true,
+   "nivel": 3,
+   "veredicto": "mejora",
+   "medidas": {
+    "carro": {
+     "n": 20,
+     "candidato": 421.78000000000003,
+     "default": 406.84650000000005,
+     "diferencia": 14.933499999999992,
+     "ic95": [
+      -10.595774198937917,
+      40.4627741989379
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "pasos_hasta": {
+     "n": 20,
+     "candidato": -18556.6,
+     "default": -17804.1,
+     "diferencia": -752.5,
+     "ic95": [
+      -1868.9463129575763,
+      363.9463129575763
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "fraccion_en_deuda": {
+     "n": 20,
+     "candidato": -0.19000000000000003,
+     "default": -0.39499999999999996,
+     "diferencia": 0.205,
+     "ic95": [
+      0.11584420919620868,
+      0.2941557908037913
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "mejora"
+    },
+    "spikes": {
+     "n": 20,
+     "candidato": -661.938688,
+     "default": -808.726543,
+     "diferencia": 146.78785499999998,
+     "ic95": [
+      100.93544998512323,
+      192.64026001487673
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "mejora"
+    }
+   }
+  },
+  "montana": {
+   "n": 10,
+   "no_inferior": true,
+   "nivel": 3,
+   "veredicto": "mejora",
+   "medidas": {
+    "montana": {
+     "n": 10,
+     "candidato": -200.0,
+     "default": -200.0,
+     "diferencia": 0.0,
+     "ic95": [
+      0.0,
+      0.0
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "pasos_hasta": {
+     "n": 10,
+     "candidato": -100000.0,
+     "default": -100000.0,
+     "diferencia": 0.0,
+     "ic95": [
+      0.0,
+      0.0
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "fraccion_en_deuda": {
+     "n": 10,
+     "candidato": -1.0,
+     "default": -1.0,
+     "diferencia": 0.0,
+     "ic95": [
+      0.0,
+      0.0
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "spikes": {
+     "n": 10,
+     "candidato": -658.205564,
+     "default": -917.160269,
+     "diferencia": 258.954705,
+     "ic95": [
+      222.75535131889856,
+      295.1540586811014
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "mejora"
+    }
+   }
+  }
+ },
+ "bc1 - fijo1": {
+  "pong": {
+   "n": 20,
+   "no_inferior": false,
+   "nivel": 3,
+   "veredicto": "empeora",
+   "medidas": {
+    "pong_sesion": {
+     "n": 20,
+     "candidato": 1.139298661585651,
+     "default": 1.1938811082391991,
+     "diferencia": -0.05458244665354791,
+     "ic95": [
+      -0.26615634630494156,
+      0.15699145299784575
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "pong_vida": {
+     "n": 20,
+     "candidato": 0.9524933184012724,
+     "default": 0.9767026561064774,
+     "diferencia": -0.024209337705204913,
+     "ic95": [
+      -0.08165186103184141,
+      0.033233185621431585
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 1,
+     "veredicto": "empata"
+    },
+    "pong_mundo": {
+     "n": 20,
+     "candidato": 13.85,
+     "default": 13.45,
+     "diferencia": 0.4,
+     "ic95": [
+      -0.7096040867437875,
+      1.5096040867437877
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 1,
+     "veredicto": "empata"
+    },
+    "pasos_hasta": {
+     "n": 20,
+     "candidato": -27125.0,
+     "default": -19500.0,
+     "diferencia": -7625.0,
+     "ic95": [
+      -21987.47585522071,
+      6737.4758552207095
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "fraccion_en_deuda": {
+     "n": 20,
+     "candidato": -0.3325,
+     "default": -0.2741666666666666,
+     "diferencia": -0.05833333333333333,
+     "ic95": [
+      -0.13304352738230515,
+      0.016376860715638507
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "spikes": {
+     "n": 20,
+     "candidato": -512.2327053333333,
+     "default": -444.7180946666666,
+     "diferencia": -67.51461066666668,
+     "ic95": [
+      -87.70860494045121,
+      -47.320616392882165
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empeora"
+    }
+   }
+  },
+  "breakout": {
+   "n": 20,
+   "no_inferior": true,
+   "nivel": 1,
+   "veredicto": "mejora",
+   "medidas": {
+    "breakout": {
+     "n": 20,
+     "candidato": 5.2895,
+     "default": 3.4979999999999998,
+     "diferencia": 1.7914999999999999,
+     "ic95": [
+      0.03138048606969135,
+      3.5516195139303086
+     ],
+     "mcnemar_solo_candidato": 4,
+     "mcnemar_solo_default": 3,
+     "veredicto": "mejora"
+    },
+    "pasos_hasta": {
+     "n": 20,
+     "candidato": -115761.6,
+     "default": -133534.2,
+     "diferencia": 17772.6,
+     "ic95": [
+      -19280.735297377636,
+      54825.93529737763
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "fraccion_en_deuda": {
+     "n": 20,
+     "candidato": -0.79125,
+     "default": -0.9412499999999999,
+     "diferencia": 0.15,
+     "ic95": [
+      0.026641412797807323,
+      0.27335858720219264
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "mejora"
+    },
+    "spikes": {
+     "n": 20,
+     "candidato": -755.6818592500001,
+     "default": -785.7629984999999,
+     "diferencia": 30.08113924999999,
+     "ic95": [
+      -15.179862621208766,
+      75.34214112120874
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    }
+   }
+  },
+  "carro": {
+   "n": 20,
+   "no_inferior": false,
+   "nivel": 3,
+   "veredicto": "empeora",
+   "medidas": {
+    "carro": {
+     "n": 20,
+     "candidato": 421.78000000000003,
+     "default": 425.9665000000001,
+     "diferencia": -4.186500000000009,
+     "ic95": [
+      -14.78641279292763,
+      6.413412792927611
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "pasos_hasta": {
+     "n": 20,
+     "candidato": -18556.6,
+     "default": -20247.4,
+     "diferencia": 1690.8,
+     "ic95": [
+      -236.60286233951797,
+      3618.202862339518
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "fraccion_en_deuda": {
+     "n": 20,
+     "candidato": -0.19000000000000003,
+     "default": -0.13500000000000004,
+     "diferencia": -0.055000000000000014,
+     "ic95": [
+      -0.09651480645833052,
+      -0.013485193541669514
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empeora"
+    },
+    "spikes": {
+     "n": 20,
+     "candidato": -661.938688,
+     "default": -544.6501219999999,
+     "diferencia": -117.28856599999999,
+     "ic95": [
+      -166.93378747499315,
+      -67.64334452500684
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empeora"
+    }
+   }
+  }
+ },
+ "chico25 - default": {
+  "pong": {
+   "n": 20,
+   "no_inferior": false,
+   "nivel": 1,
+   "veredicto": "empeora",
+   "medidas": {
+    "pong_sesion": {
+     "n": 20,
+     "candidato": 1.2509385856269162,
+     "default": 0.9944017476065378,
+     "diferencia": 0.25653683802037863,
+     "ic95": [
+      -0.029062243491766837,
+      0.5421359195325242
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "pong_vida": {
+     "n": 20,
+     "candidato": 0.9802233776029269,
+     "default": 0.9371193043284995,
+     "diferencia": 0.043104073274427335,
+     "ic95": [
+      -0.013569596559227778,
+      0.09977774310808245
+     ],
+     "mcnemar_solo_candidato": 1,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "pong_mundo": {
+     "n": 20,
+     "candidato": 13.45,
+     "default": 14.4,
+     "diferencia": -0.95,
+     "ic95": [
+      -1.788241727709073,
+      -0.11175827229092694
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empeora"
+    },
+    "pasos_hasta": {
+     "n": 20,
+     "candidato": -19375.0,
+     "default": -24375.0,
+     "diferencia": 5000.0,
+     "ic95": [
+      -9025.028532235847,
+      19025.028532235847
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "fraccion_en_deuda": {
+     "n": 20,
+     "candidato": -0.35916666666666663,
+     "default": -0.5116666666666666,
+     "diferencia": 0.15250000000000002,
+     "ic95": [
+      0.06622189119227845,
+      0.2387781088077216
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "mejora"
+    },
+    "spikes": {
+     "n": 20,
+     "candidato": -604.2167226666668,
+     "default": -762.429619,
+     "diferencia": 158.2128963333333,
+     "ic95": [
+      99.6825232884967,
+      216.7432693781699
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "mejora"
+    }
+   }
+  },
+  "breakout": {
+   "n": 20,
+   "no_inferior": true,
+   "nivel": 3,
+   "veredicto": "mejora",
+   "medidas": {
+    "breakout": {
+     "n": 20,
+     "candidato": 3.9675,
+     "default": 3.6845000000000008,
+     "diferencia": 0.2829999999999997,
+     "ic95": [
+      -1.2947643969597367,
+      1.860764396959736
+     ],
+     "mcnemar_solo_candidato": 6,
+     "mcnemar_solo_default": 3,
+     "veredicto": "empata"
+    },
+    "pasos_hasta": {
+     "n": 20,
+     "candidato": -137457.0,
+     "default": -149388.3,
+     "diferencia": 11931.3,
+     "ic95": [
+      -29752.57004470313,
+      53615.17004470313
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "fraccion_en_deuda": {
+     "n": 20,
+     "candidato": -0.9175000000000001,
+     "default": -0.92875,
+     "diferencia": 0.011250000000000005,
+     "ic95": [
+      -0.10779717391573142,
+      0.13029717391573142
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "spikes": {
+     "n": 20,
+     "candidato": -761.2994837499999,
+     "default": -956.75306075,
+     "diferencia": 195.453577,
+     "ic95": [
+      136.41273002364838,
+      254.4944239763516
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "mejora"
+    }
+   }
+  },
+  "carro": {
+   "n": 20,
+   "no_inferior": true,
+   "nivel": 3,
+   "veredicto": "mejora",
+   "medidas": {
+    "carro": {
+     "n": 20,
+     "candidato": 413.20050000000003,
+     "default": 406.84650000000005,
+     "diferencia": 6.3539999999999965,
+     "ic95": [
+      -23.972907766114943,
+      36.680907766114935
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "pasos_hasta": {
+     "n": 20,
+     "candidato": -17464.75,
+     "default": -17804.1,
+     "diferencia": 339.35,
+     "ic95": [
+      -2245.262458240236,
+      2923.9624582402357
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "fraccion_en_deuda": {
+     "n": 20,
+     "candidato": -0.20500000000000002,
+     "default": -0.39499999999999996,
+     "diferencia": 0.19,
+     "ic95": [
+      0.05684404645199023,
+      0.32315595354800974
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "mejora"
+    },
+    "spikes": {
+     "n": 20,
+     "candidato": -611.6490390000001,
+     "default": -808.726543,
+     "diferencia": 197.07750399999998,
+     "ic95": [
+      105.21940507332978,
+      288.9356029266702
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "mejora"
+    }
+   }
+  }
+ },
+ "fijo1 - default": {
+  "pong": {
+   "n": 20,
+   "no_inferior": false,
+   "nivel": 3,
+   "veredicto": "no concluyente",
+   "medidas": {
+    "pong_sesion": {
+     "n": 20,
+     "candidato": 1.1938811082391991,
+     "default": 0.9944017476065378,
+     "diferencia": 0.1994793606326613,
+     "ic95": [
+      -0.027702420067909433,
+      0.4266611413332321
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "pong_vida": {
+     "n": 20,
+     "candidato": 0.9767026561064774,
+     "default": 0.9371193043284995,
+     "diferencia": 0.0395833517779778,
+     "ic95": [
+      -0.01730970742197701,
+      0.09647641097793261
+     ],
+     "mcnemar_solo_candidato": 1,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "pong_mundo": {
+     "n": 20,
+     "candidato": 13.45,
+     "default": 14.4,
+     "diferencia": -0.95,
+     "ic95": [
+      -1.9160305209222495,
+      0.016030520922249436
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "pasos_hasta": {
+     "n": 20,
+     "candidato": -19500.0,
+     "default": -24375.0,
+     "diferencia": 4875.0,
+     "ic95": [
+      -9542.553619914237,
+      19292.553619914237
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "fraccion_en_deuda": {
+     "n": 20,
+     "candidato": -0.2741666666666666,
+     "default": -0.5116666666666666,
+     "diferencia": 0.2375,
+     "ic95": [
+      0.15815943057979764,
+      0.31684056942020233
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "mejora"
+    },
+    "spikes": {
+     "n": 20,
+     "candidato": -444.7180946666666,
+     "default": -762.429619,
+     "diferencia": 317.7115243333333,
+     "ic95": [
+      273.72694577454985,
+      361.6961028921167
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "mejora"
+    }
+   }
+  },
+  "breakout": {
+   "n": 20,
+   "no_inferior": true,
+   "nivel": 3,
+   "veredicto": "mejora",
+   "medidas": {
+    "breakout": {
+     "n": 20,
+     "candidato": 3.4979999999999998,
+     "default": 3.6845000000000008,
+     "diferencia": -0.18649999999999994,
+     "ic95": [
+      -2.3141879089337536,
+      1.9411879089337536
+     ],
+     "mcnemar_solo_candidato": 7,
+     "mcnemar_solo_default": 5,
+     "veredicto": "empata"
+    },
+    "pasos_hasta": {
+     "n": 20,
+     "candidato": -133534.2,
+     "default": -149388.3,
+     "diferencia": 15854.1,
+     "ic95": [
+      -31869.216414751492,
+      63577.41641475149
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "fraccion_en_deuda": {
+     "n": 20,
+     "candidato": -0.9412499999999999,
+     "default": -0.92875,
+     "diferencia": -0.0125,
+     "ic95": [
+      -0.13968345030592055,
+      0.11468345030592055
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "spikes": {
+     "n": 20,
+     "candidato": -785.7629984999999,
+     "default": -956.75306075,
+     "diferencia": 170.99006225,
+     "ic95": [
+      121.37634105604322,
+      220.6037834439568
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "mejora"
+    }
+   }
+  },
+  "carro": {
+   "n": 20,
+   "no_inferior": true,
+   "nivel": 2,
+   "veredicto": "empeora",
+   "medidas": {
+    "carro": {
+     "n": 20,
+     "candidato": 425.9665000000001,
+     "default": 406.84650000000005,
+     "diferencia": 19.12,
+     "ic95": [
+      -8.51308249859127,
+      46.75308249859127
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empata"
+    },
+    "pasos_hasta": {
+     "n": 20,
+     "candidato": -20247.4,
+     "default": -17804.1,
+     "diferencia": -2443.3,
+     "ic95": [
+      -4743.720689223816,
+      -142.87931077618396
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "empeora"
+    },
+    "fraccion_en_deuda": {
+     "n": 20,
+     "candidato": -0.13500000000000004,
+     "default": -0.39499999999999996,
+     "diferencia": 0.26,
+     "ic95": [
+      0.14596531399163226,
+      0.37403468600836776
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "mejora"
+    },
+    "spikes": {
+     "n": 20,
+     "candidato": -544.6501219999999,
+     "default": -808.726543,
+     "diferencia": 264.076421,
+     "ic95": [
+      193.0975602901816,
+      335.05528170981836
+     ],
+     "mcnemar_solo_candidato": 0,
+     "mcnemar_solo_default": 0,
+     "veredicto": "mejora"
+    }
+   }
+  }
+ }
+}

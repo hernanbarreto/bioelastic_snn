@@ -1,0 +1,39 @@
+{
+ "fecha": "2026-12-26",
+ "experimento": "Actor de dos vías con el vínculo sujeto a la necesidad: diagnóstico previo sobre una política madura",
+ "estado": "preinscripto antes de correr las semillas del diagnóstico",
+ "origen": "README 6.27: el vínculo firme baja los errores de 82 a 14 con dificultad fija y pierde 1.4 niveles cuando el mundo evoluciona",
+ "mecanismo": "una vía lenta u por peso del actor y del crítico y un vínculo s, uno para toda la red. Firme: la lenta retiene a la rápida (tau 1 000) y la sigue despacio (30 000). Suelto: no la retiene y la sigue rápido (1 000). s = clip(1 + b / (c G), 0, 1), con b la media del balance de energía propio (tau 1 000), G la del gasto propio (tau 20 000) y c 0.25; s = 1 con la reserva llena (E > 0.66)",
+ "desarrollo": "semillas 100 a 103, ya usadas, solo para elegir la señal fuera de línea. La caída del balance contra su propia media lenta soltaba el vínculo el 17 % de los pasos con dificultad fija y el 22 % cuando el mundo evoluciona: no separa. El sustento lo suelta el 88 % al nacer, el 6 % con dificultad fija madura, el 24 % cuando evoluciona y el 33 % en la segunda mitad de esa evolución",
+ "semillas": [
+  170,
+  189
+ ],
+ "sustento": {
+  "tau_b": 1000,
+  "tau_g": 20000,
+  "c": 0.25,
+  "lleno": 0.66
+ },
+ "nivel_salto": 8,
+ "condiciones": {
+  "fijo": 20000,
+  "evoluciona": 50000,
+  "salto": 50000
+ },
+ "condiciones_nota": "desde el paso 100 000 de una vida del default en Pong: dificultad fija; el mundo evoluciona con la regla del entrenador; el mundo salta de golpe al nivel 8 y queda fijo",
+ "ramas": {
+  "suelto": "siempre suelto: es el default",
+  "firme": "siempre firme: el de 6.27",
+  "necesidad": "la pieza",
+  "azar": "la serie de s de la pieza en la misma semilla y condición, corrida en el tiempo una cantidad al azar: la misma frecuencia, sin relación con la necesidad"
+ },
+ "medidas": "errores en fijo y salto (menos es mejor), nivel final en evoluciona (más es mejor)",
+ "compuerta": {
+  "1_conserva": "en fijo, la pieza erra menos que el suelto (IC 95 % por debajo de 0) y conserva al menos la mitad de la mejora del firme",
+  "2_no_pierde_niveles": "en evoluciona, la diferencia media con el suelto es -0.5 o más y el límite inferior del IC es mayor que -1",
+  "3_mundo_recien_cambiado": "en salto, no empeora contra el suelto (el IC no queda entero por encima de 0)",
+  "4_le_gana_al_azar": "le gana al azar en al menos una condición y no pierde en ninguna (IC 95 %)"
+ },
+ "decision": "si pasan las cuatro, se lleva al cerebro y se preinscribe la medición completa (examen, W4 y controles) aparte. Si falla alguna, no se mide: se cierra con la causa y la forma siguiente. Sin reajustar la señal con estas semillas"
+}

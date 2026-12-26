@@ -1,0 +1,128 @@
+{
+ "n": 20,
+ "fijo": {
+  "medida": "errores",
+  "suelto": {
+   "media": 4.0,
+   "s_medio": 0.0
+  },
+  "firme": {
+   "media": 1.15,
+   "s_medio": 1.0
+  },
+  "necesidad": {
+   "media": 1.0,
+   "s_medio": 0.946
+  },
+  "azar": {
+   "media": 1.55,
+   "s_medio": 0.946
+  },
+  "necesidad - suelto": [
+   -3.0,
+   -4.6772,
+   -1.3228
+  ],
+  "necesidad - firme": [
+   -0.15,
+   -0.5304,
+   0.2304
+  ],
+  "necesidad - azar": [
+   -0.55,
+   -1.1277,
+   0.0277
+  ],
+  "firme - suelto": [
+   -2.85,
+   -4.7052,
+   -0.9948
+  ]
+ },
+ "evoluciona": {
+  "medida": "nivel",
+  "suelto": {
+   "media": 10.5,
+   "s_medio": 0.0
+  },
+  "firme": {
+   "media": 9.15,
+   "s_medio": 1.0
+  },
+  "necesidad": {
+   "media": 9.65,
+   "s_medio": 0.832
+  },
+  "azar": {
+   "media": 9.3,
+   "s_medio": 0.832
+  },
+  "necesidad - suelto": [
+   -0.85,
+   -1.643,
+   -0.057
+  ],
+  "necesidad - firme": [
+   0.5,
+   -0.0782,
+   1.0782
+  ],
+  "necesidad - azar": [
+   0.35,
+   -0.1599,
+   0.8599
+  ],
+  "firme - suelto": [
+   -1.35,
+   -2.1574,
+   -0.5426
+  ]
+ },
+ "salto": {
+  "medida": "errores",
+  "suelto": {
+   "media": 217.3,
+   "s_medio": 0.0
+  },
+  "firme": {
+   "media": 292.3,
+   "s_medio": 1.0
+  },
+  "necesidad": {
+   "media": 263.35,
+   "s_medio": 0.764
+  },
+  "azar": {
+   "media": 252.45,
+   "s_medio": 0.764
+  },
+  "necesidad - suelto": [
+   46.05,
+   24.3456,
+   67.7544
+  ],
+  "necesidad - firme": [
+   -28.95,
+   -49.9124,
+   -7.9876
+  ],
+  "necesidad - azar": [
+   10.9,
+   -2.6038,
+   24.4038
+  ],
+  "firme - suelto": [
+   75.0,
+   46.0276,
+   103.9724
+  ]
+ },
+ "fraccion_de_la_mejora": 1.0526315789473684,
+ "compuerta": {
+  "1_conserva": true,
+  "2_no_pierde_niveles": false,
+  "3_mundo_recien_cambiado": false,
+  "4_le_gana_al_azar": false
+ },
+ "pasa": false
+}
