@@ -8,6 +8,7 @@ Se guarda en la rama `control` del repo, porque la máquina de trabajo puede ree
   - explorar cuando la vida no enseña: agente a28447cc337b4d18f, worktree wt/progreso, rama agent/progreso.
   - batería, modos contra tasa: worktree wt/bateria, rama agent/bateria, agente a216db5834ddc45fd.
 - EN ESPERA:
+  0. RECUPERAR LO DESCARTADO: batería arma la lista completa (6.7 a 6.33, §7 y lo borrado en git), en tres grupos; el grupo 1 vuelve a medirse con la regla 9 y entra en la versión nueva.
   1. mundo validado donde el default olvide (requisito de todo lo que combate el olvido).
   2. velocidad por modo en actor y crítico (velocidad inicial, punto 1 de «Lo que sigue»).
   3. predicción larga con modelo directo encadenado y el acto como entrada (próxima forma de D en 6.28).
@@ -47,3 +48,4 @@ Se guarda en la rama `control` del repo, porque la máquina de trabajo puede ree
 - 2026-12-26 15:00 UTC: EXPLORAR EN LA ELECCIÓN CERRADA (6855e2f5, 6.33), no pasa la compuerta. El yugo de 60 vidas aisló la causa del daño en Pong: es lo que se escribe en el actor (25 trabadas contra 0), no la conducta distinta (2). Sin escribirlo queda el costo de actuar con sesgo donde no hace falta. Main verificado. Sigue el mismo agente: explorar solo cuando la vida no enseña nada, leído en el error de TD.
 - 2026-12-26 16:38 UTC: control, sin cortes. Silencio de la vida (e49ba32d): ningún w cumple el mínimo de MountainCar (4 de 10 con w 1000, pedía 5); las 10 vidas llegan a la cima muchas veces. Lectura descriptiva de Pong, Acrobot y atrapar en curso. Batería en Breakout.
 - 2026-12-26 17:45 UTC: CAMBIO DE REGLA pedido por el autor: no descartar por umbrales inventados. Regla 9 en README 2.5. El silencio de la vida se reabre (Pong, 139 vidas pareadas: sin daño) y va a medición completa (progreso). Batería corta el factorial y pasa a armar la VERSIÓN NUEVA: sueño de episodios + silencio, comparada entera con el default; antes, tabla de candidatas rechazadas por corte. Reinicio de máquina a las 17:35, agentes reanudados.
+- 2026-12-26 17:41 UTC: el autor pide recuperar todo lo descartado que podría servir. Revisión ampliada a toda la historia, encargada a batería.
