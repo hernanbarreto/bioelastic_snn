@@ -1,0 +1,6 @@
+== 2026-12-26T17:40:46Z env PIEZA=sil python3 experiments/medir_silencio.py correr
+montana default s4200 cpu 47s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1021.016
+montana sil s4200 cpu 50s final -188.780 llega False pasos_hasta 100000.000 exitos 103 alguna_cima True primer_exito 6992.000 primer_exito_episodio 35.000 episodios 522 spikes 1109.662
+montana default s4201 cpu 42s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 742.832
+montana sil s4201 cpu 51s final -140.090 llega True pasos_hasta 71595.000 exitos 352 alguna_cima True primer_exito 2715.000 primer_exito_episodio 14.000 episodios 599 spikes 1018.178
+montana default s4202 cpu 42s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 945.149
