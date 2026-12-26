@@ -23,3 +23,7 @@ montana m3_t03 403 53s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=
 breakout m0_t01 400 41s breakout_final=9.89 breakout_rapidez=-5.54e+04 breakout_spikes=-1.27e+03 breakout_sigue=1
 breakout m0_t03 400 40s breakout_final=2.78 breakout_rapidez=-1.78e+05 breakout_spikes=-1.08e+03 breakout_sigue=0
 breakout m3_t01 400 74s breakout_final=2.74 breakout_rapidez=-2e+05 breakout_spikes=-1.07e+03 breakout_sigue=0
+breakout m3_t03 400 74s breakout_final=2.88 breakout_rapidez=-5.36e+04 breakout_spikes=-1.03e+03 breakout_sigue=0
+breakout m0_t01 401 50s breakout_final=2.36 breakout_rapidez=-2e+05 breakout_spikes=-1.2e+03 breakout_sigue=0
+breakout m0_t03 401 38s breakout_final=2.46 breakout_rapidez=-2e+05 breakout_spikes=-999 breakout_sigue=0
+breakout m3_t01 401 104s breakout_final=2.45 breakout_rapidez=-2e+05 breakout_spikes=-1.17e+03 breakout_sigue=0
