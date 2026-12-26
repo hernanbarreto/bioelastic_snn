@@ -1,0 +1,6 @@
+== 2026-12-26T17:39:46Z python3 experiments/exp_version.py pong --conds default,sueno --semillas 8000-8089
+pong default 8000 43s pong_sesion=1.68 pong_vida=0.983 pong_mundo=15 pong_rapidez=-1.5e+04 pong_spikes=-658 dormida 0
+pong sueno 8000 61s pong_sesion=1.71 pong_vida=1 pong_mundo=13 pong_rapidez=-1.5e+04 pong_spikes=-689 dormida 234
+pong default 8001 44s pong_sesion=2.33 pong_vida=1 pong_mundo=15 pong_rapidez=-1.5e+04 pong_spikes=-776 dormida 0
+pong sueno 8001 74s pong_sesion=3.24 pong_vida=0.973 pong_mundo=14 pong_rapidez=-1e+04 pong_spikes=-895 dormida 138
+pong default 8002 50s pong_sesion=0.508 pong_vida=1 pong_mundo=14 pong_rapidez=-1.75e+04 pong_spikes=-647 dormida 0
