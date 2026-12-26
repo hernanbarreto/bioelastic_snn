@@ -16,7 +16,7 @@ Se guarda en la rama `control` del repo, porque la máquina de trabajo puede ree
 
 ## Reglas de trabajo
 - Criterios preinscritos y pusheados antes de medir. Semillas piloto desde 100. W4: 3600-3899 curiosidad, 3900-4171 sueño, 4400-4671 batería, desde 4672 energía.
-- Regla 8 de README 2.5: dos o más mundos mejor, ninguno peor, sin dañar vida ni anticipación en W4. Los tres bancos externos son un solo mundo.
+- Regla 9 de README 2.5: entra si gana en un mundo y no hay daño demostrado del 10 % o más en otro; con duda, más vidas; las piezas que ayudan se prueban juntas.
 - Todo rechazo cierra con la causa y con la próxima forma, con otro mecanismo.
 - Una sola red; push a main, master y v0.3-dev solo con piezas cerradas; README impersonal y científico.
 - Cada rama commitea y pushea su caché cada 5 minutos: la máquina puede desaparecer.
@@ -46,3 +46,4 @@ Se guarda en la rama `control` del repo, porque la máquina de trabajo puede ree
 - 2026-12-26 14:36 UTC: control, sin cortes. W4 del factorial (41 semillas): vida 27 900 default, 22 750 modos con tasa 0.1, 15 910 versión anterior, 13 480 sin modos con tasa 0.3; anticipación 0.945, 0.903, 0.808, 0.773. La versión anterior NO puede volver a ser el default. Breakout en curso. Batería pilotea la próxima forma: el crítico lee solo la entrada (adenda 4). Progreso: controles finales.
 - 2026-12-26 15:00 UTC: EXPLORAR EN LA ELECCIÓN CERRADA (6855e2f5, 6.33), no pasa la compuerta. El yugo de 60 vidas aisló la causa del daño en Pong: es lo que se escribe en el actor (25 trabadas contra 0), no la conducta distinta (2). Sin escribirlo queda el costo de actuar con sesgo donde no hace falta. Main verificado. Sigue el mismo agente: explorar solo cuando la vida no enseña nada, leído en el error de TD.
 - 2026-12-26 16:38 UTC: control, sin cortes. Silencio de la vida (e49ba32d): ningún w cumple el mínimo de MountainCar (4 de 10 con w 1000, pedía 5); las 10 vidas llegan a la cima muchas veces. Lectura descriptiva de Pong, Acrobot y atrapar en curso. Batería en Breakout.
+- 2026-12-26 17:45 UTC: CAMBIO DE REGLA pedido por el autor: no descartar por umbrales inventados. Regla 9 en README 2.5. El silencio de la vida se reabre (Pong, 139 vidas pareadas: sin daño) y va a medición completa (progreso). Batería corta el factorial y pasa a armar la VERSIÓN NUEVA: sueño de episodios + silencio, comparada entera con el default; antes, tabla de candidatas rechazadas por corte. Reinicio de máquina a las 17:35, agentes reanudados.
