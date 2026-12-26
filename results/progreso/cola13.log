@@ -27,3 +27,9 @@ montana default s456 cpu 37s final -200.000 llega False pasos_hasta 100000.000 e
 montana sil_100 s456 cpu 48s final -129.910 llega True pasos_hasta 71088.000 exitos 381 alguna_cima True primer_exito 3155.000 primer_exito_episodio 16.000 episodios 606 spikes 1120.854
 montana sil_300 s456 cpu 47s final -188.840 llega False pasos_hasta 100000.000 exitos 129 alguna_cima True primer_exito 4919.000 primer_exito_episodio 25.000 episodios 524 spikes 1068.963
 montana sil_1000 s456 cpu 45s final -146.950 llega True pasos_hasta 84759.000 exitos 304 alguna_cima True primer_exito 3524.000 primer_exito_episodio 18.000 episodios 572 spikes 1077.383
+montana default s457 cpu 44s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1033.464
+montana sil_100 s457 cpu 59s final -200.000 llega False pasos_hasta 100000.000 exitos 19 alguna_cima True primer_exito 3565.000 primer_exito_episodio 18.000 episodios 501 spikes 1006.557
+montana sil_300 s457 cpu 49s final -200.000 llega False pasos_hasta 100000.000 exitos 42 alguna_cima True primer_exito 3320.000 primer_exito_episodio 17.000 episodios 507 spikes 964.626
+montana sil_1000 s457 cpu 50s final -200.000 llega False pasos_hasta 100000.000 exitos 36 alguna_cima True primer_exito 3148.000 primer_exito_episodio 16.000 episodios 507 spikes 927.241
+montana default s458 cpu 44s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1051.875
+montana sil_100 s458 cpu 51s final -200.000 llega False pasos_hasta 100000.000 exitos 14 alguna_cima True primer_exito 2169.000 primer_exito_episodio 11.000 episodios 502 spikes 1068.307
