@@ -274,19 +274,35 @@ def codificar(o: ObsPong, cfg: ConfigPong, previo: np.ndarray, accion_previa: in
 # ---------------------------------------------------------------------- versiones del cerebro
 VERSIONES = {
     # el default vigente (README 4.1): salida en log-odds, velocidad por modo 0.3, tasa 0.3,
-    # período crítico de 4 000 pasos y compuerta g3
+    # período crítico de 4 000 pasos, compuerta g3 y sueño de episodios
     "default": {},
+    # el default entre 6.14 y 6.26 (paquete 0.2.0): el mismo, sin sueño
+    "sin_sueno": dict(sueno=None),
     # el default entre 6.12 y 6.14: salida en log-odds con la tasa 0.1, sin modos
-    "logodds_sin_modos": dict(salida="logodds", modos=0.0, eta=0.1),
+    "logodds_sin_modos": dict(salida="logodds", modos=0.0, eta=0.1, sueno=None),
     # el default hasta 6.12: salida de H3c con la tasa 0.1, sin modos
-    "h3c_sin_modos": dict(salida="h3c", modos=0.0, eta=0.1),
+    "h3c_sin_modos": dict(salida="h3c", modos=0.0, eta=0.1, sueno=None),
     # control de la regla del reservorio: el default con las ocultas fijas al azar
-    "reservorio": dict(plasticidad="reservorio"),
+    "reservorio": dict(plasticidad="reservorio", sueno=None),
     # control descriptivo (agregado después de preinscribir): el default con el actor y el crítico
     # leyendo solo la entrada (escala_rasgos 0: las ocultas siguen aprendiendo y cobrándose, pero no
     # llegan a la lectura). Responde si la capa oculta aporta a la acción
-    "actor_directo": dict(escala_rasgos=0.0),
+    "actor_directo": dict(escala_rasgos=0.0, sueno=None),
 }
+
+# argumentos que van debajo de cualquier versión en este proceso. Vacío es el default vigente
+BASE: dict = {}
+
+
+def base_anterior() -> None:
+    """Para los experimentos cerrados antes de que el sueño entrara al default: en este proceso, «default» y las
+    versiones que parten de él vuelven a ser las de entonces. Se llama solo al correr el experimento, no al importarlo."""
+    BASE["sueno"] = None
+
+
+def config_version(version: str) -> dict:
+    """Los argumentos de CerebroTasas de una versión, sobre la base del proceso."""
+    return {**BASE, **VERSIONES[version]}
 
 
 class AgentePong:
@@ -299,7 +315,7 @@ class AgentePong:
         g = (genoma or Genoma.defecto()).valores()
         self.g = g
         self.rng = np.random.default_rng(semilla)
-        kw = dict(VERSIONES[version])
+        kw = config_version(version)
         kw.setdefault("accion_reposo", 1)       # dormida, la paleta se queda (README 6.26)
         tendencia = kw.pop("tendencia", 0.0)          # temperatura por la tendencia (README 6.23)
         self.red = CerebroTasas(n_entrada(cfg), N_ACTOS, g, self.rng, semilla=semilla,

@@ -41,10 +41,13 @@ def test_configuracion_y_huella(tmp_path, monkeypatch):
 
 def test_aprendiz_de_los_bancos_externos():
     cr = EX.criterios()
-    assert EX.externo_aprendiz({"cerebro": {}}, "smnist_mir", cr) == ("h3c_lo_vm", {"eta": 0.03, "eps": 0.3})
-    assert EX.externo_aprendiz({"cerebro": {"modos": 0.0, "eta": 0.1}}, "pmnist_hlop", cr) == ("h3c_lo", {"eta": 0.1})
-    assert EX.externo_aprendiz({"cerebro": {"salida": "h3c", "modos": 0.0}}, "pmnist_agem", cr)[0] == "h3c"
-    assert EX.externo_aprendiz({"cerebro": {"rala": 128, "rala_activas": 8}}, "smnist_mir", cr) == \
+    sin = {"sueno": None}
+    assert EX.externo_aprendiz({"cerebro": {}}, "smnist_mir", cr)[0] == "h3c_lo_vm_se"
+    assert EX.externo_aprendiz({"cerebro": sin}, "smnist_mir", cr) == ("h3c_lo_vm", {"eta": 0.03, "eps": 0.3})
+    assert EX.externo_aprendiz({"cerebro": {"modos": 0.0}}, "smnist_mir", cr) is None      # el sueño, solo con la red del default
+    assert EX.externo_aprendiz({"cerebro": {"modos": 0.0, "eta": 0.1, **sin}}, "pmnist_hlop", cr) == ("h3c_lo", {"eta": 0.1})
+    assert EX.externo_aprendiz({"cerebro": {"salida": "h3c", "modos": 0.0, **sin}}, "pmnist_agem", cr)[0] == "h3c"
+    assert EX.externo_aprendiz({"cerebro": {"rala": 128, "rala_activas": 8, **sin}}, "smnist_mir", cr) == \
         ("h3c_lo_vm_ra", {"eta": 0.03, "eps": 0.3, "N": 128, "k": 8})
     assert EX.externo_aprendiz({"cerebro": {"proyeccion": 0.5}}, "smnist_mir", cr) is None
     c = {"cerebro": {"proyeccion": 0.5}, "externo": {"aprendiz": "h3c_lo_hlopn", "hp": {"tau": 0.5}}}
@@ -122,9 +125,11 @@ def test_corrida_corta_de_punta_a_punta(tmp_path, monkeypatch):
     assert set(out["medidas"]) >= {"pong_sesion", "pong_vida", "pong_mundo", "carro", "w4_vida", "w4_balance"}
 
 
-def test_w4_del_default_es_la_condicion_vm(monkeypatch):
-    """La configuración vacía en W4 es la condición «vm» de exp_necesidad (el default vigente): la
-    misma vida, bit a bit, en un horizonte corto."""
+@pytest.mark.parametrize("cerebro, cond", [({}, "se"), ({"sueno": None}, "vm")])
+def test_w4_del_default_es_la_condicion_medida(monkeypatch, cerebro, cond):
+    """En W4, la configuración vacía es la condición «se» de exp_necesidad (el default, que duerme) y con sueno=None es
+    «vm», el default anterior: la misma vida, bit a bit, en un horizonte corto."""
+    from bioelastic.mundo.cerebro import SUENO_DEFECTO
     import exp_necesidad as XN
     d0 = EX.diseno_w4()
 
@@ -132,10 +137,11 @@ def test_w4_del_default_es_la_condicion_vm(monkeypatch):
         d = json.loads(json.dumps(d0))
         d["horizonte"] = 500
         d["crianza"]["pasos"] = 150
+        d["sueno"] = SUENO_DEFECTO
         return d
     monkeypatch.setattr(EX, "diseno_w4", diseno_corto)
-    r = EX._w4({"nombre": "default", "cerebro": {}}, 7003, EX.criterios())
-    v = XN.vida("vm", 7003, diseno_corto())
+    r = EX._w4({"nombre": "default", "cerebro": cerebro}, 7003, EX.criterios())
+    v = XN.vida(cond, 7003, diseno_corto())
     assert r["w4_vida"]["valor"] == v["vida"] and r["w4_anticipacion"]["valor"] == v["pred_real_acierto"]
     assert r["w4_balance"]["valor"] == v["balance_por_paso"]
 

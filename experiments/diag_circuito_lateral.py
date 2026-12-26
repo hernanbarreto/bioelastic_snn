@@ -151,7 +151,7 @@ def identidad(n: int = 3) -> None:
         banco = "mnist" in m
         r = (EX._externo(c, m, s, cr) if banco else EX._pong("default", s, cr) if m == "pong" else
              EX._w4(c, s, cr) if m == "w4" else EX._juego(m, "default", s, cr))
-        ref = json.loads((EX.SALIDA / "default" / (f"externo/{m}" if banco else m) / f"s{s}.json").read_text())
+        ref = json.loads((EX.SALIDA / "default_sin_sueno" / (f"externo/{m}" if banco else m) / f"s{s}.json").read_text())
         igual = {k: float(v["valor"]) == float(ref[k]["valor"]) for k, v in r.items() if isinstance(v, dict)}
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(json.dumps({"mundo": m, "semilla": s, "igual": igual, **cont}))
@@ -225,4 +225,6 @@ def norma(n: int = 20, pasos: int = 6000) -> None:
 
 
 if __name__ == "__main__":
+    from bioelastic.mundo.pong import base_anterior
+    base_anterior()         # medición cerrada: su «default» es el de entonces, sin sueño (README 6.26)
     {"caso": caso, "default": default, "identidad": identidad, "pareada": pareada, "norma": norma}[sys.argv[1]](*map(int, sys.argv[2:]))

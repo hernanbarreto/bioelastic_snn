@@ -43,6 +43,8 @@ def leer(mundo: str, s: int) -> list:
 
 
 if __name__ == "__main__":
+    from bioelastic.mundo.pong import base_anterior
+    base_anterior()         # medición cerrada: su «default» es el de entonces, sin sueño (README 6.26)
     f = P.SALIDA / "diagnostico_silencio_S.json"
     out = {}
     for m in PASOS:

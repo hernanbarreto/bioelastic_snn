@@ -38,19 +38,18 @@ def test_cada_pieza_apagada_deja_al_default_bit_a_bit():
         return r["E_final"], r["spikes_por_paso"], ag.red.W_a.w.copy(), ag.red.red.W[1].copy()
 
     base = vida()
-    for kw in (dict(explorar=0.0, silencio=True), dict(sueno=None), dict(sueno=None, explorar=0.0, silencio=False),
-               dict(critico_entrada=False, retro=None)):
+    for kw in (dict(explorar=0.0, silencio=True), dict(XV.SUENO), dict(critico_entrada=False, retro=None)):
         np.testing.assert_equal(vida(**kw), base)
 
 
-def test_la_version_junta_con_una_pieza_sin_actuar_es_la_otra_sola():
-    """Sin sondas el sueño no hace nada: junta es el silencio solo, bit a bit. Las dos piezas no se pisan."""
+def test_el_silencio_con_un_sueno_que_no_actua_es_el_silencio_sin_sueno():
+    """Sin sondas el sueño no hace nada: las dos piezas no se pisan, bit a bit."""
     from bioelastic.mundo.juegos import AgenteCerebro, vivir
     from bioelastic.mundo.pong import VERSIONES
     mod, cfg, mundo = XV.JUEGOS["carro"]
-    sin_sondas = {**XV.PIEZAS["junta"], "sueno": {**XV.SUENO["sueno"], "n_sonda": 10**9}}
+    sin_sondas = {**XV.PIEZAS["silencio"], "sueno": {**XV.SUENO["sueno"], "n_sonda": 10**9}}
     R = []
-    for kw in (sin_sondas, XV.PIEZAS["silencio"]):
+    for kw in (sin_sondas, XV.PIEZAS["silencio_sin_sueno"]):
         VERSIONES["prueba_version"] = kw
         ag = AgenteCerebro(mod.Interfaz, 4, "prueba_version")
         r = vivir(ag, mundo(cfg(), 4), 5000)
@@ -58,10 +57,10 @@ def test_la_version_junta_con_una_pieza_sin_actuar_es_la_otra_sola():
     np.testing.assert_equal(R[0], R[1])
 
 
-def test_la_version_junta_duerme_y_explora():
+def test_la_red_duerme_y_explora():
     from bioelastic.mundo.genoma import Genoma
     from bioelastic.mundo.cerebro import CerebroTasas
-    kw = {**XV.PIEZAS["junta"], "sueno": {**XV.SUENO["sueno"], "theta_on": -1.0, "n_ausente": 1}}
+    kw = {**XV.PIEZAS["silencio"], "sueno": {**XV.SUENO["sueno"], "theta_on": -1.0, "n_ausente": 1}}
     c = CerebroTasas(10, 3, Genoma.defecto().valores(), np.random.default_rng(0), semilla=0, sentidos=np.arange(8), **kw)
     r = np.random.default_rng(1)
     for t in range(2500):
@@ -81,7 +80,7 @@ def test_el_critico_de_la_entrada_es_el_del_diagnostico():
     import exp_factorial as XF
     from bioelastic.mundo.juegos import AgenteCerebro, vivir
     mod, cfg, mundo = XV.JUEGOS["montana"]
-    ag = AgenteCerebro(mod.Interfaz, 5, XV.version("critico"))
+    ag = AgenteCerebro(mod.Interfaz, 5, XV.version("critico_sin_sueno"))
     r = vivir(ag, mundo(cfg(), 5), 5000)
     b = D.vida("m3_t03", "critico_sin_ocultas", 5, pasos=5000)
     assert XF.XB.compactar(r["episodios"]) == b["ep"] and r["E_final"] == b["E_final"]
@@ -127,7 +126,7 @@ def test_la_retroalimentacion_que_aprende_en_la_red_de_los_bancos():
 def test_la_version_entera_corre_en_un_juego():
     from bioelastic.mundo.juegos import AgenteCerebro, vivir
     mod, cfg, mundo = XV.JUEGOS["carro"]
-    ag = AgenteCerebro(mod.Interfaz, 4, XV.version("version_1235_1e-4"))
+    ag = AgenteCerebro(mod.Interfaz, 4, XV.version("version_235_1e-4"))
     r = vivir(ag, mundo(cfg(), 4), 6000)
     red = ag.red
     assert red.critico_entrada and red.silencio and red.sn is not None and red.retro == 1e-4

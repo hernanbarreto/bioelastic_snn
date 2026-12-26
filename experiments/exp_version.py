@@ -1,13 +1,13 @@
 """Versión nueva de la red: el default más las piezas que ayudan, por la regla 9 de README 2.5.
 Criterios en `experiments/version_criterios.json`.
 
-    python experiments/exp_version.py pong --conds default,sueno --semillas 8000-8089
+    python experiments/exp_version.py pong --conds sin_sueno,sueno --semillas 8000-8089
     python experiments/exp_version.py decidir            # la decisión preinscrita sobre el sueño de episodios
-    python experiments/exp_version.py correr MUNDO --conds default,junta --semillas A-B
+    python experiments/exp_version.py correr MUNDO --conds default,version_23 --semillas A-B
     python experiments/exp_version.py analizar CANDIDATO
 
 MUNDO: pong, breakout, montana, carro, acrobot, atrapar, w4, smnist_mir, pmnist_agem o pmnist_hlop. En los bancos no hay
-actos: el silencio no actúa ahí, y la versión junta es la del sueño.
+actos: ahí el silencio y el crítico de la entrada no actúan, solo la retroalimentación que aprende.
 
 Las dos condiciones se corren pareadas por semilla y en la misma máquina, sin usar la caché del examen. Caché por
 vida en `results/version/<mundo>/<cond>/s<semilla>.json`.
@@ -38,12 +38,15 @@ CRITERIOS = RAIZ / "experiments" / "version_criterios.json"
 SALIDA = RAIZ / "results" / "version"
 SUENO = json.loads((RAIZ / "experiments" / "examen_sueno_episodios.json").read_text())["cerebro"]
 SILENCIO = {"explorar": 1000.0, "silencio": True}
-# cada pieza sola y la versión con las dos; la versión nueva sale de acá, con las piezas que entren
-PIEZAS = {"default": {}, "sueno": SUENO, "silencio": SILENCIO, "junta": {**SUENO, **SILENCIO}}
-PIEZAS["critico"] = {"critico_entrada": True}
+# desde la versión 0.3.0 el default duerme: «default» y «sueno» son la misma red, «sin_sueno» es el default anterior, y toda
+# pieza que no diga lo contrario va sobre la red que duerme
+PIEZAS = {"default": {}, "sueno": SUENO, "sin_sueno": {"sueno": None}, "silencio": SILENCIO,
+          "silencio_sin_sueno": {**SILENCIO, "sueno": None}, "critico": {"critico_entrada": True},
+          "critico_sin_sueno": {"critico_entrada": True, "sueno": None}}
 PIEZAS.update({f"retro_{k}": {"retro": v} for k, v in (("0", 0.0), ("1e-4", 1e-4))})
-PIEZAS["version_123"] = {**PIEZAS["junta"], **PIEZAS["critico"]}
-PIEZAS.update({f"version_1235_{k}": {**PIEZAS["version_123"], **PIEZAS[f"retro_{k}"]} for k in ("0", "1e-4")})
+# la versión siguiente: el default más las piezas 2, 3 y, si promete, 5 (version_criterios.json)
+PIEZAS["version_23"] = {**SILENCIO, **PIEZAS["critico"]}
+PIEZAS.update({f"version_235_{k}": {**PIEZAS["version_23"], **PIEZAS[f"retro_{k}"]} for k in ("0", "1e-4")})
 
 
 def version(cond: str) -> str:
@@ -105,7 +108,7 @@ def vida_w4(cond: str, s: int) -> dict:
 def corrida_banco(banco: str, cond: str, s: int) -> dict:
     import exp_externo as XE
     eta = json.loads((RAIZ / "experiments" / "examen_criterios.json").read_text())["externo"]["eta_default"][banco]
-    con_sueno = "sueno" in PIEZAS[cond]
+    con_sueno = PIEZAS[cond].get("sueno", SUENO["sueno"]) is not None
     hp = {"eta": eta, "eps": 0.3}
     if con_sueno:
         hp.update(json.loads((RAIZ / "experiments" / "examen_sueno_episodios.json").read_text())["externo"]["hp"])
@@ -186,15 +189,15 @@ def juicio(dif, base: float, margen: float, confianza: float) -> dict:
 def decidir() -> dict:
     cr = json.loads(CRITERIOS.read_text())["sueno_pong"]
     M = {c: {int(f.stem[1:]): XF.medidas("pong", json.loads(f.read_text()))
-             for f in (SALIDA / "pong" / c).glob("s*.json")} for c in ("sueno", "default")}
+             for f in (SALIDA / "pong" / c).glob("s*.json")} for c in ("sueno", "sin_sueno")}
     a0, a1 = cr["semillas"]
-    ss = sorted(s for s in set(M["sueno"]) & set(M["default"]) if a0 <= s < a1)
+    ss = sorted(s for s in set(M["sueno"]) & set(M["sin_sueno"]) if a0 <= s < a1)
     out = {"n": len(ss)}
     if len(ss) not in cr["miradas"]:
         print(f"{len(ss)} pares: solo se decide con {cr['miradas']}")
         return out
     for k in ("pong_mundo", "pong_vida", "pong_sesion"):
-        a, b = (np.array([M[c][s][k][0] for s in ss]) for c in ("sueno", "default"))
+        a, b = (np.array([M[c][s][k][0] for s in ss]) for c in ("sueno", "sin_sueno"))
         out[k] = juicio(a - b, float(b.mean()), cr["margen"], cr["confianza"])
     XF._guardar(SALIDA / "pong" / f"decision_{len(ss)}.json", out)
     print(json.dumps(out, indent=1, ensure_ascii=False))
@@ -205,7 +208,7 @@ def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("pong")
-    a.add_argument("--conds", default="default,sueno")
+    a.add_argument("--conds", default="sin_sueno,sueno")
     a.add_argument("--semillas", required=True)
     b = sub.add_parser("correr")
     b.add_argument("mundo", choices=MUNDOS)
