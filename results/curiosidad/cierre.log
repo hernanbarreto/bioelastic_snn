@@ -309,3 +309,6 @@ montana cu_tarde 157 {'final': -116.07, 'llega': 1.0, 'pasos_hasta': 41172.0, 'e
 montana cu_tarde 158 {'final': -129.95, 'llega': 1.0, 'pasos_hasta': 44929.0, 'exitos': 504.0, 'alguna_cima': 1.0, 'primer_exito': 29537.0, 'primer_exito_episodio': 148.0, 'episodios': 671.0, 'spikes': 1112.306, 'r_int_medio': 0.076, 'delta_abs_medio': 0.194, 'frac_en_la_cota': 0.002}
 montana cu_tarde 159 {'final': -140.92, 'llega': 1.0, 'pasos_hasta': 29754.0, 'exitos': 607.0, 'alguna_cima': 1.0, 'primer_exito': 18399.0, 'primer_exito_episodio': 92.0, 'episodios': 705.0, 'spikes': 822.662, 'r_int_medio': 0.067, 'delta_abs_medio': 0.146, 'frac_en_la_cota': 0.002}
 curiosidad pong 7000 {'pong_sesion': 0.7959183673469388, 'pong_vida': 1.0, 'pong_mundo': 15.0}
+curiosidad pong 7001 {'pong_sesion': 1.205128205128205, 'pong_vida': 0.9745762711864406, 'pong_mundo': 11.0}
+curiosidad pong 7002 {'pong_sesion': 1.0465116279069768, 'pong_vida': 0.9067796610169492, 'pong_mundo': 14.0}
+curiosidad pong 7003 {'pong_sesion': 0.9333333333333333, 'pong_vida': 0.9906542056074766, 'pong_mundo': 14.0}
