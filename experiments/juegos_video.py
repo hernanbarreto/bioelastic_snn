@@ -33,6 +33,7 @@ CONFIG = {
     "rgb": "Red actual con la temperatura por la tendencia de la utilidad: explora cuando la utilidad cae",
     "rgab": "Red actual con la compuerta de la acción y la temperatura por la tendencia",
     "cu": "Red actual con curiosidad: la novedad de lo percibido entra como premio cuando la energía baja (w 9)",
+    "des_30": "Red actual con el valor de lo desconocido: un segundo crítico, sin premio, que nace en 1 (w 30)",
     "pr": "Red actual con grupos prospectivos: la salida anticipa además el futuro descontado (0,8 y 0,95)",
     "azar": "Control: acciones al azar, sin red",
     "seguidor": "Control: paleta que sigue la columna de la pelota, sin red",
@@ -44,7 +45,7 @@ CONFIG = {
     "dqn": "Control: DQN chico (refuerzo profundo con repetición de experiencia, retropropagación)",
     "acl": "Control: AC(λ) chico (actor-crítico en línea con trazas, retropropagación)",
 }
-CORTO = {"default": "Red actual", "cu": "Con curiosidad", "pr": "Con predicción larga", "rga": "Compuerta de la acción", "rgb": "Temperatura por tendencia", "rgab": "Las dos piezas",
+CORTO = {"default": "Red actual", "cu": "Con curiosidad", "des_30": "Valor de lo desconocido", "pr": "Con predicción larga", "rga": "Compuerta de la acción", "rgb": "Temperatura por tendencia", "rgab": "Las dos piezas",
          "logodds_sin_modos": "Log-odds sin modos", "h3c_sin_modos": "Salida H3c",
          "azar": "Azar", "seguidor": "Seguidor", "interceptor": "Interceptor", "bombeo": "Bombeo", "pd": "Control PD", "planificador": "Planificador",
          "planificador_vector": "Planificador con la información de la red",

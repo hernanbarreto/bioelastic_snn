@@ -48,19 +48,19 @@ def preparar(cond: str) -> None:
     VERSIONES["cu"] = VERSIONES["cu_tarde"] = dict(curiosidad=9.0)
     if cond in ("des", "des_azar"):
         VERSIONES[cond] = dict(desconocido=float(fij["desconocido"]))
-    elif cond.startswith("des_"):
-        VERSIONES[cond] = dict(desconocido=float(cond[4:]))
+    elif cond.startswith("des_"):              # des_<w>, y des_<w>_azar en el diagnóstico
+        VERSIONES[cond] = dict(desconocido=float(cond.removesuffix("_azar")[4:]))
     azar, cola = np.random.default_rng(77), deque(maxlen=1000)
 
     def aprender(self, delta, ganancia):
         if cond == "cu_tarde" and self.cuenta["pasos"] < 4000:
             self.novedad = 0.0
-        elif cond == "des_azar":
+        elif cond.endswith("_azar"):
             cola.append(self.delta_u)
             self.delta_u = cola[int(azar.integers(len(cola)))]
         _aprender(self, delta, ganancia)
 
-    CerebroTasas.aprender = aprender if cond in ("cu_tarde", "des_azar") else _aprender
+    CerebroTasas.aprender = aprender if cond == "cu_tarde" or cond.endswith("_azar") else _aprender
 
 
 def correr(mundo: str, conds, semillas, d: str, pasos: int | None = None) -> None:
