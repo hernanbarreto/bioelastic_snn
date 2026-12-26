@@ -5,7 +5,7 @@ Se guarda en la rama `control` del repo, porque la máquina de trabajo puede ree
 
 ## Estado
 - ACTIVOS (máximo 2, Opus 5.6):
-  - curiosidad por progreso: worktree wt/progreso, rama agent/progreso, agente nuevo desde el 2026-12-26 02:45 UTC.
+  - curiosidad por progreso: worktree wt/progreso, rama agent/progreso, agente a28447cc337b4d18f.
   - consolidación sináptica y energía: agente a0d1b8f08ceb61a32, worktree wt/energia, rama agent/energia.
 - EN ESPERA:
   1. batería: agente a6cf7cdd64ec0b945. Su worktree se perdió el 2026-12-26 con 9 archivos que nunca se subieron; el código y los resultados anteriores están en main (6.21 y 6.22). Rehacer el worktree desde main. Tareas: modos contra tasa (sin_modos_tasa03, modos_tasa01), criterio 3 de la etapa 4 en W4 con modos (semillas 4400 a 4671), maestría de Breakout desde la semilla 32 con la regla de meseta, diagnóstico con moldeado.
