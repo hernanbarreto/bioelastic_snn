@@ -148,5 +148,9 @@
   "fecha": "2026-12-26",
   "momento": "antes de correr ninguna vida de medición; 2 vidas piloto de W4 corridas con el default viejo y descartadas",
   "texto": "el default pasó a 0.3.0, que duerme (README 6.26). La medición compara el default de 0.3.0 con el mismo default más la pieza, en todos los mundos, W4 incluido (ahí las condiciones son base y sus). El umbral del piloto no cambia: 0.024 sale de la pieza del silencio sin sueño, y solo busca un error grueso. La comparación con la medición del silencio (6.35), que fue contra el default que no duerme, es indirecta"
+ },
+ "resultado_piloto": {
+  "fecha": "2026-12-26",
+  "texto": "sin error grueso, contra el default de 0.3.0. W4: las 10 llegan al horizonte y la necesidad de explorar después del destete es 0.0001 (la del silencio, 0.024). MountainCar: llegan las 4, en los episodios 17 a 26. Acrobot: llegan las 2. No hay comparación con el default y no dice nada del resultado"
  }
 }
