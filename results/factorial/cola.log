@@ -351,3 +351,11 @@ m3_t03 sin_ocultas 416 51s montana_final=-200 montana_rapidez=-1e+05 montana_spi
 m3_t03 congelada 416 16s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-478 primera_llegada=-1e+05 energía mecánica 0.63
 m0_t01 base 417 23s montana_final=-198 montana_rapidez=-1e+05 montana_spikes=-1e+03 primera_llegada=-5.62e+04 despues_de_llegar=0.03 energía mecánica 0.82
 m0_t01 costo_fijo 417 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-950 primera_llegada=-1e+05 energía mecánica 0.33
+m0_t01 actor_sin_ocultas 417 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-964 primera_llegada=-1e+05 energía mecánica 0.07
+m0_t01 critico_sin_ocultas 417 22s montana_final=-188 montana_rapidez=-1e+05 montana_spikes=-1.03e+03 primera_llegada=-4.54e+04 despues_de_llegar=0.12 energía mecánica 1.15
+m0_t01 sin_ocultas 417 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-960 primera_llegada=-1e+05 energía mecánica 0.16
+m0_t01 congelada 417 17s montana_final=-182 montana_rapidez=-1e+05 montana_spikes=-500 primera_llegada=-7.24e+04 despues_de_llegar=0.33 energía mecánica 0.98
+m3_t03 base 417 52s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-956 primera_llegada=-1e+05 energía mecánica 0.23
+m3_t03 costo_fijo 417 49s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-950 primera_llegada=-1e+05 energía mecánica 0.31
+m3_t03 actor_sin_ocultas 417 44s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-964 primera_llegada=-1e+05 energía mecánica 0.18
+m3_t03 critico_sin_ocultas 417 52s montana_final=-190 montana_rapidez=-1e+05 montana_spikes=-1.01e+03 primera_llegada=-7.24e+04 despues_de_llegar=0.13 energía mecánica 0.90
