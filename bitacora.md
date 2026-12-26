@@ -5,12 +5,13 @@ Se guarda en la rama `control` del repo, porque la máquina de trabajo puede ree
 
 ## Estado
 - ACTIVOS (máximo 2, Opus 5.6):
-  - curiosidad por progreso: worktree wt/progreso, rama agent/progreso, agente a28447cc337b4d18f.
-  - consolidación sináptica y energía: agente a0d1b8f08ceb61a32, worktree wt/energia, rama agent/energia.
+  - explorar en la elección: agente a28447cc337b4d18f, worktree wt/progreso, rama agent/progreso.
+  - batería, modos contra tasa: worktree wt/bateria, rama agent/bateria, agente ID_BATERIA.
 - EN ESPERA:
-  1. batería: agente a6cf7cdd64ec0b945. Su worktree se perdió el 2026-12-26 con 9 archivos que nunca se subieron; el código y los resultados anteriores están en main (6.21 y 6.22). Rehacer el worktree desde main. Tareas: modos contra tasa (sin_modos_tasa03, modos_tasa01), criterio 3 de la etapa 4 en W4 con modos (semillas 4400 a 4671), maestría de Breakout desde la semilla 32 con la regla de meseta, diagnóstico con moldeado.
-  2. predicción larga con modelo directo encadenado y el acto como entrada (próxima forma de D en 6.28).
-  3. mundo validado donde el default olvide (requisito de todo lo que combate el olvido).
+  1. mundo validado donde el default olvide (requisito de todo lo que combate el olvido).
+  2. velocidad por modo en actor y crítico (velocidad inicial, punto 1 de «Lo que sigue»).
+  3. predicción larga con modelo directo encadenado y el acto como entrada (próxima forma de D en 6.28).
+  4. que el hambre no abra la plasticidad de la corteza cuando ya anticipa bien (ahorro, para W4).
 - DESPUÉS: saturación de las ocultas; costo de moverse en Pong; proyector suave tipo OWM; juego propio con memoria y planificación; combinar las piezas ganadoras y repetir examen y maestría; herencia entre generaciones.
 
 ## Reglas de trabajo
@@ -38,3 +39,4 @@ Se guarda en la rama `control` del repo, porque la máquina de trabajo puede ree
 - 2026-12-26 07:45 UTC: 6d94a08b verificado en las tres ramas. Mismo agente (a28447cc337b4d18f, Opus 5.6 confirmado) sigue con 'explorar en la elección' en agent/progreso: piloto desde 230, medición 4200-4229, W4 5000-5135.
 - 2026-12-26 08:30 UTC: control, sin cortes. BAJO CONSUMO en main como 6.30 (7374b647). HIPÓTESIS DE LA ENERGÍA REFUTADA EN JUEGOS: con energía gratis el default no juega mejor; deja de ser el frente principal. En curso: dos vías con vínculo sujeto a la necesidad; factorial en yugo en Pong y calibración de explorar en la elección (compuerta de 150 vidas, 1cb9e1cb).
 - 2026-12-26 08:45 UTC: DOS VÍAS CON VÍNCULO SUJETO A LA NECESIDAD CERRADA (25734abe, 6.31), no pasa la compuerta: con dificultad fija la mejora se repite en semillas nuevas (80 a 23 errores), pero pierde 0.85 niveles al evolucionar. Causa: la señal mide si se sostiene, no si le falta aprender. Main verificado. Sigue el mismo agente (a0d1b8f08ceb61a32, Opus 5.6 confirmado) con 'elegir en lugar de atraer', solo diagnóstico con compuerta; si no pasa, cierra la línea y entra batería (modos contra tasa primero).
+- 2026-12-26 09:10 UTC: ELEGIR EN LUGAR DE ATRAER CERRADA (6948dc03, 6.32), no se construyó: para notar cuál vía juega mejor hacen falta 32 000 a 81 000 pasos y un nivel dura 3 579. Línea del filtro del actor cerrada. Main verificado. LANZADA batería nueva: factorial modos por tasa.
