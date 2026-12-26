@@ -184,5 +184,14 @@
   "momento": "con la compuerta de w 100 leída y ninguna vida de Pong de w 300 ni de w 1 000 leída",
   "texto": "corte por futilidad para w 300 y w 1 000: se corren primero 40 vidas de Pong (300 a 339); si en ellas el IC 95 % de la sesión y el de los pasos hasta el criterio quedan enteros del lado malo, ese w falla y no se completan las 150. Solo puede adelantar un rechazo: para pasar siguen haciendo falta las 150",
   "causa": "w 100 falla en las tres medidas de Pong (sesión -0.50, IC [-0.64, -0.37]; 11 883 pasos de atraso, IC [10 156, 13 611]) y un sesgo mayor cuesta otras 100 minutos por w"
- }
+ },
+ "resultado_calibracion": {
+  "fecha": "2026-12-26",
+  "elegido": null,
+  "texto": "ningún w pasa la compuerta (results/progreso/calibracion_explorar.json): w 100 falla en las tres medidas de Pong y en vidas trabadas con 150 vidas; w 300 y w 1 000, por el corte a las 40. No se mide. Semillas de medición sin usar"
+ },
+ "desvios": [
+  "después de cerrada la compuerta, descriptivo: controles de MountainCar en 290 a 299, variantes de Pong en 300 a 359, factorial en yugo repetido en 210 a 229 para contrastar con 6.29, y el silencio de la vida en 290 a 299",
+  "la máquina se reinició a las 13:34 UTC durante los diagnósticos; mismo procesador y una vida repitió bit a bit"
+ ]
 }
