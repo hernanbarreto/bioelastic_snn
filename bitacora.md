@@ -17,6 +17,7 @@ Se guarda en la rama `control` del repo, porque la máquina de trabajo puede ree
 - DESPUÉS: saturación de las ocultas; costo de moverse en Pong; proyector suave tipo OWM; juego propio con memoria y planificación; combinar las piezas ganadoras y repetir examen y maestría; herencia entre generaciones.
 
 ## Reglas de trabajo
+- PRINCIPIO RECTOR (README 1 y regla 10): el riesgo vital es que lo que sabe no alcance; alcanzado el objetivo y sin cambios, reposo atento; lo nuevo no pisa lo viejo; sin hambre de aprender. Toda pieza nueva se diseña y se juzga contra esto. La línea de desafíos es la prioridad cuando se libere un procesador.
 - Criterios preinscritos y pusheados antes de medir. Semillas piloto desde 100. W4: 3600-3899 curiosidad, 3900-4171 sueño, 4400-4671 batería, desde 4672 energía.
 - Regla 9 de README 2.5: entra si gana en un mundo y no hay daño demostrado del 10 % o más en otro; con duda, más vidas; las piezas que ayudan se prueban juntas.
 - Todo rechazo cierra con la causa y con la próxima forma, con otro mecanismo.
@@ -55,3 +56,4 @@ Se guarda en la rama `control` del repo, porque la máquina de trabajo puede ree
 - 2026-12-26 18:20 UTC: 6.34 y 8.6 en main. Versión entera preinscrita (cb7a2ec7): semillas 9000-9519, siete mundos y tres bancos. Pilotos del crítico de entrada y Kolen-Pollack en cola tras el sueño. Desvío registrado: se leyó un parcial del sueño a 9 pares; se decide a los 90.
 - 2026-12-26 18:30 UTC: IDEA DEL AUTOR: dominar un desafío, dejar de aprenderlo, guardarlo, pasar a otro, y reabrir si no alcanza. Lanzado agente: mundo de desafíos en secuencia con una sola red (cubre el mundo que faltaba donde el default olvide) y mecanismo de suficiencia con tres estados.
 - 2026-12-26 18:35 UTC: regla 10 en README 2.5 (suficiencia como reposo, convivencia, sin hambre de aprender). Requisitos nuevos enviados a la línea de desafíos: prueba de quietud, cambio local, convivencia, y que la exploración por silencio no se encienda en una red satisfecha.
+- 2026-12-26 18:45 UTC: el autor lo declara el concepto más importante. Principio rector en el resumen del README. Prioridad de CPU: desafíos primero al liberarse un procesador.
