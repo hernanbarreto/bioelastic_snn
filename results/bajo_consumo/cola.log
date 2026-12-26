@@ -64,3 +64,11 @@ piloto bc0.5 breakout 103 {'breakout': 3.06, 'llega': True, 'pasos_hasta': 18780
 piloto bc0.5 carro 103 {'carro': 437.42, 'llega': True, 'pasos_hasta': 26383.0, 'deuda': 0.1, 'spikes': 518.296, 'sinapsis': 885.666, 'E_final': 0.7, 'modo_bajo': 0.215, 'cpu_s': 11.034}
 piloto bc1 pong 103 {'pong_sesion': 1.143, 'pong_vida': 1.0, 'pong_mundo': 14.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 15000.0, 'deuda': 0.233, 'spikes': 483.961, 'sinapsis': 880.394, 'E_final': 0.278, 'cpu_s': 39.146}
 piloto bc1 breakout 103 {'breakout': 3.13, 'llega': True, 'pasos_hasta': 82014.0, 'deuda': 1.0, 'spikes': 803.553, 'sinapsis': 458.543, 'E_final': -78.029, 'modo_bajo': 0.995, 'cpu_s': 64.83}
+piloto bc1 carro 103 {'carro': 409.95, 'llega': True, 'pasos_hasta': 24210.0, 'deuda': 0.1, 'spikes': 474.297, 'sinapsis': 923.937, 'E_final': 0.7, 'modo_bajo': 0.214, 'cpu_s': 12.895}
+piloto bc2 pong 103 {'pong_sesion': 0.78, 'pong_vida': 0.973, 'pong_mundo': 14.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 20000.0, 'deuda': 0.25, 'spikes': 397.012, 'sinapsis': 864.733, 'E_final': 0.684, 'cpu_s': 40.255}
+piloto bc2 breakout 103 {'breakout': 2.61, 'llega': False, 'pasos_hasta': 200000.0, 'deuda': 1.0, 'spikes': 613.103, 'sinapsis': 415.241, 'E_final': -124.243, 'modo_bajo': 0.995, 'cpu_s': 65.235}
+piloto bc2 carro 103 {'carro': 423.15, 'llega': True, 'pasos_hasta': 25521.0, 'deuda': 0.0, 'spikes': 462.657, 'sinapsis': 900.655, 'E_final': 0.7, 'modo_bajo': 0.192, 'cpu_s': 10.511}
+piloto default pong 104 {'pong_sesion': 1.528, 'pong_vida': 1.0, 'pong_mundo': 15.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 12500.0, 'deuda': 0.183, 'spikes': 616.818, 'sinapsis': 956.525, 'E_final': 0.11, 'cpu_s': 38.952}
+piloto default breakout 104 {'breakout': 3.64, 'llega': True, 'pasos_hasta': 59684.0, 'deuda': 1.0, 'spikes': 944.833, 'sinapsis': 504.911, 'E_final': -76.556, 'modo_bajo': 0.0, 'cpu_s': 70.201}
+piloto default carro 104 {'carro': 458.06, 'llega': True, 'pasos_hasta': 18170.0, 'deuda': 0.3, 'spikes': 799.641, 'sinapsis': 1102.039, 'E_final': 0.7, 'modo_bajo': 0.0, 'cpu_s': 12.077}
+piloto bc0.5 pong 104 {'pong_sesion': 1.282, 'pong_vida': 1.0, 'pong_mundo': 16.0, 'llega': True, 'llega_mundo': True, 'pasos_hasta': 15000.0, 'deuda': 0.3, 'spikes': 554.092, 'sinapsis': 882.917, 'E_final': 0.377, 'cpu_s': 37.449}
