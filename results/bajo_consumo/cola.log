@@ -8,3 +8,8 @@ pareada w4 7000 {'sin_cota': {'w4_vida': 30000.0, 'w4_anticipacion': 0.957921069
 pareada montana 7000 {'sin_cota': {'montana': -200.0}, 'con_cota': {'montana': -200.0}, 'identica': True} {'acotados': 0, 'norma_max': 1.0970126390457153}
 pareada smnist_mir 7000 {'sin_cota': {'externo_smnist_mir': 0.444}, 'con_cota': {'externo_smnist_mir': 0.444}, 'identica': True} {'acotados': 0, 'norma_max': 1.0611475706100464}
 pareada carro 7001 {'sin_cota': {'carro': 383.61}, 'con_cota': {'carro': 383.61}, 'identica': True} {'acotados': 0, 'norma_max': 1.1329903602600098}
+pareada breakout 7001 {'sin_cota': {'breakout': 13.81}, 'con_cota': {'breakout': 13.81}, 'identica': True} {'acotados': 0, 'norma_max': 1.0958173274993896}
+pareada pong 7001 {'sin_cota': {'pong_sesion': 1.0217391304347827, 'pong_vida': 1.0, 'pong_mundo': 13.0}, 'con_cota': {'pong_sesion': 1.0217391304347827, 'pong_vida': 1.0, 'pong_mundo': 13.0}, 'identica': True} {'acotados': 0, 'norma_max': 1.0801289081573486}
+pareada w4 7001 {'sin_cota': {'w4_vida': 30000.0, 'w4_anticipacion': 0.9473577892695539, 'w4_balance': -1.690162533335374e-05}, 'con_cota': {'w4_vida': 30000.0, 'w4_anticipacion': 0.9473577892695539, 'w4_balance': -1.690162533335374e-05}, 'identica': True} {'acotados': 0, 'norma_max': 1.0584830045700073}
+pareada montana 7001 {'sin_cota': {'montana': -200.0}, 'con_cota': {'montana': -200.0}, 'identica': True} {'acotados': 0, 'norma_max': 1.0635243654251099}
+pareada smnist_mir 7001 {'sin_cota': {'externo_smnist_mir': 0.4556}, 'con_cota': {'externo_smnist_mir': 0.4556}, 'identica': True} {'acotados': 0, 'norma_max': 1.0548123121261597}
