@@ -602,3 +602,8 @@ breakout m3_t01 6005 75s breakout_final=1.36 breakout_rapidez=-2e+05 breakout_sp
 breakout m3_t03 6005 67s breakout_final=9.68 breakout_rapidez=-3.61e+04 breakout_spikes=-939 breakout_sigue=1
 breakout m0_t01 6006 39s breakout_final=2.95 breakout_rapidez=-1.4e+05 breakout_spikes=-963 breakout_sigue=0
 breakout m0_t03 6006 37s breakout_final=3.63 breakout_rapidez=-6.27e+04 breakout_spikes=-880 breakout_sigue=0
+breakout m3_t01 6006 82s breakout_final=2.65 breakout_rapidez=-2e+05 breakout_spikes=-975 breakout_sigue=0
+breakout m3_t03 6006 71s breakout_final=2.95 breakout_rapidez=-1.06e+05 breakout_spikes=-875 breakout_sigue=0
+breakout m0_t01 6007 37s breakout_final=2.51 breakout_rapidez=-2e+05 breakout_spikes=-1.09e+03 breakout_sigue=0
+breakout m0_t03 6007 37s breakout_final=3.26 breakout_rapidez=-1.28e+05 breakout_spikes=-1.02e+03 breakout_sigue=0
+breakout m3_t01 6007 70s breakout_final=3.78 breakout_rapidez=-7.93e+04 breakout_spikes=-973 breakout_sigue=0
