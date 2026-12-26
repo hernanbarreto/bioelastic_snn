@@ -46,5 +46,23 @@
   "fecha": "2026-12-26",
   "antes_de": "terminar la primera semilla de la calibración",
   "texto": "la calibración se cortó y sus vidas se borraron: corría con la primera versión de la cota del circuito lateral, que actuaba en las primeras actualizaciones de algunas vidas del default. Se vuelve a correr entera con la cota corregida, que deja al default idéntico. Ninguna regla cambia"
+ },
+ "fijados": {
+  "fecha": "2026-12-26",
+  "antes_de": "la primera vida de medición",
+  "pieza": "bc1",
+  "puntajes": {
+   "bc0.5": -0.155,
+   "bc1": -0.036,
+   "bc2": -0.808
+  },
+  "gasto_variable": {
+   "default": 0.000817,
+   "bc0.5": 0.000712,
+   "bc1": 0.000648,
+   "bc2": 0.000534
+  },
+  "chico": "chico25",
+  "fijo": "fijo1"
  }
 }
