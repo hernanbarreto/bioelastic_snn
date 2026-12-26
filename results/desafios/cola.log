@@ -133,3 +133,10 @@ secuencia default 11026 [('carro', 18007, True, 0.526), ('bajo', 36299, True, 0.
 == 2026-12-26T23:45:50Z correr piloto_alto4 default 10003-10013
 == 2026-12-26T23:45:51Z correr piloto_alto8 default 10003-10013
 == 2026-12-26T23:45:52Z fijar alto
+== 2026-12-26T23:45:54Z correr secuencia default 11000-11030
+secuencia default 11027 [('carro', 18926, True, 0.507), ('bajo', 36296, True, 0.788), ('alto', 17072, True, 0.871), ('carro', 28669, True, 0.49), ('bajo', 15490, True, 0.994), ('carro', 3000, False, 1.0)] 53.4 s
+secuencia default 11028 [('carro', 20101, True, 0.579), ('bajo', 42780, True, 0.755), ('alto', 48984, True, 0.791), ('carro', 19556, True, 0.34), ('bajo', 19687, True, 0.995), ('carro', 3000, False, 0.667)] 66.3 s
+secuencia default 11029 [('carro', 20224, True, 0.479), ('bajo', 26784, True, 0.817), ('alto', 21574, True, 0.764), ('carro', 17797, True, 0.55), ('bajo', 17386, True, 0.99), ('alto', 3000, False, 0.803)] 48.0 s
+== 2026-12-26T23:48:47Z correr turnos default 11000-11015
+turnos default 11000 [('alto', 2000, False, 0.413), ('bajo', 2000, False, 0.565), ('carro', 2000, False, 0.0), ('alto', 2000, False, 0.415), ('bajo', 2000, False, 0.444), ('carro', 2000, False, 0.0)] 55.6 s
+turnos default 11001 [('alto', 2000, False, 0.25), ('carro', 2000, False, 0.019), ('bajo', 2000, False, 0.385), ('alto', 2000, False, 0.302), ('carro', 2000, False, 0.174), ('bajo', 2000, False, 0.375)] 47.9 s
