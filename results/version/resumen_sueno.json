@@ -1,1 +1,182 @@
-{}
+{
+ "pong_sesion": {
+  "mundo": "pong",
+  "candidato": 1.4024126753877502,
+  "n": 90,
+  "default": 1.3547985549359411,
+  "diferencia": 0.04761412045180906,
+  "ic": [
+   -0.15900088037546112,
+   0.25422912127907926
+  ],
+  "confianza": 0.95,
+  "margen": -0.13547985549359412,
+  "juicio": "faltan vidas",
+  "gana": false
+ },
+ "pong_vida": {
+  "mundo": "pong",
+  "candidato": 0.9648444453241097,
+  "n": 90,
+  "default": 0.960397840906077,
+  "diferencia": 0.004446604418032633,
+  "ic": [
+   -0.018448753274796195,
+   0.02734196211086146
+  ],
+  "confianza": 0.95,
+  "margen": -0.0960397840906077,
+  "juicio": "no daña",
+  "gana": false
+ },
+ "pong_mundo": {
+  "mundo": "pong",
+  "candidato": 13.688888888888888,
+  "n": 90,
+  "default": 13.811111111111112,
+  "diferencia": -0.12222222222222222,
+  "ic": [
+   -0.5559455164857142,
+   0.31150107204126976
+  ],
+  "confianza": 0.95,
+  "margen": -1.3811111111111112,
+  "juicio": "no daña",
+  "gana": false
+ },
+ "pong_rapidez": {
+  "mundo": "pong",
+  "candidato": -20833.333333333332,
+  "n": 90,
+  "default": -22000.0,
+  "diferencia": 1166.6666666666667,
+  "ic": [
+   -4745.490995310083,
+   7078.824328643417
+  ],
+  "confianza": 0.95,
+  "margen": -2200.0,
+  "juicio": "faltan vidas",
+  "gana": false
+ },
+ "pong_spikes": {
+  "mundo": "pong",
+  "candidato": -769.9114566666667,
+  "n": 90,
+  "default": -747.749328148148,
+  "diferencia": -22.162128518518507,
+  "ic": [
+   -35.50250672597628,
+   -8.821750311060734
+  ],
+  "confianza": 0.95,
+  "margen": -74.7749328148148,
+  "juicio": "no daña",
+  "gana": false
+ },
+ "montana_final": {
+  "mundo": "montana",
+  "candidato": -191.837,
+  "n": 10,
+  "default": -193.173,
+  "diferencia": 1.3359999999999985,
+  "ic": [
+   -1.6862419694983997,
+   4.358241969498397
+  ],
+  "confianza": 0.95,
+  "margen": -19.317300000000003,
+  "juicio": "no daña",
+  "gana": false
+ },
+ "montana_rapidez": {
+  "mundo": "montana",
+  "candidato": -96986.7,
+  "n": 10,
+  "default": -96389.5,
+  "diferencia": -597.2,
+  "ic": [
+   -1948.160257623088,
+   753.7602576230879
+  ],
+  "confianza": 0.95,
+  "margen": -9638.95,
+  "juicio": "no daña",
+  "gana": false
+ },
+ "montana_spikes": {
+  "mundo": "montana",
+  "candidato": -929.84938,
+  "n": 10,
+  "default": -916.397191,
+  "diferencia": -13.452188999999999,
+  "ic": [
+   -33.38619294236146,
+   6.481814942361465
+  ],
+  "confianza": 0.95,
+  "margen": -91.63971910000001,
+  "juicio": "no daña",
+  "gana": false
+ },
+ "primera_llegada": {
+  "mundo": "montana",
+  "candidato": -94039.4,
+  "n": 10,
+  "default": -94039.9,
+  "diferencia": 0.5,
+  "ic": [
+   -0.6310785813991024,
+   1.6310785813991024
+  ],
+  "confianza": 0.95,
+  "margen": -9403.99,
+  "juicio": "no daña",
+  "gana": false
+ },
+ "carro_final": {
+  "mundo": "carro",
+  "candidato": 417.28900000000004,
+  "n": 20,
+  "default": 426.1505,
+  "diferencia": -8.861500000000003,
+  "ic": [
+   -19.168463386107163,
+   1.4454633861071553
+  ],
+  "confianza": 0.95,
+  "margen": -42.615050000000004,
+  "juicio": "no daña",
+  "gana": false
+ },
+ "carro_rapidez": {
+  "mundo": "carro",
+  "candidato": -17573.8,
+  "n": 20,
+  "default": -18142.8,
+  "diferencia": 569.0,
+  "ic": [
+   -984.5751104940441,
+   2122.575110494044
+  ],
+  "confianza": 0.95,
+  "margen": -1814.28,
+  "juicio": "no daña",
+  "gana": false
+ },
+ "carro_spikes": {
+  "mundo": "carro",
+  "candidato": -846.9804499999998,
+  "n": 20,
+  "default": -705.3667340000001,
+  "diferencia": -141.613716,
+  "ic": [
+   -182.0992112546987,
+   -101.12822074530132
+  ],
+  "confianza": 0.95,
+  "margen": -70.53667340000001,
+  "juicio": "daña",
+  "gana": false
+ }
+}
