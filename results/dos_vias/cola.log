@@ -19,3 +19,135 @@
 185 {'fijo/suelto': (16, 0, 0.0), 'fijo/firme': (3, 0, 1.0), 'fijo/necesidad': (5, 0, 0.8), 'fijo/azar': (6, 0, 0.8), 'evoluciona/suelto': (199, 11, 0.0), 'evoluciona/firme': (238, 11, 1.0), 'evoluciona/necesidad': (195, 10, 0.85), 'evoluciona/azar': (194, 9, 0.85), 'salto/suelto': (196, 8, 0.0), 'salto/firme': (225, 8, 1.0), 'salto/necesidad': (272, 8, 0.79), 'salto/azar': (218, 8, 0.79)}
 186 {'fijo/suelto': (5, 0, 0.0), 'fijo/firme': (2, 0, 1.0), 'fijo/necesidad': (0, 0, 0.98), 'fijo/azar': (2, 0, 0.98), 'evoluciona/suelto': (170, 13, 0.0), 'evoluciona/firme': (174, 10, 1.0), 'evoluciona/necesidad': (226, 10, 0.88), 'evoluciona/azar': (170, 11, 0.88), 'salto/suelto': (196, 8, 0.0), 'salto/firme': (301, 8, 1.0), 'salto/necesidad': (229, 8, 0.87), 'salto/azar': (202, 8, 0.87)}
 187 {'fijo/suelto': (0, 0, 0.0), 'fijo/firme': (0, 0, 1.0), 'fijo/necesidad': (0, 0, 0.95), 'fijo/azar': (0, 0, 0.95), 'evoluciona/suelto': (144, 8, 0.0), 'evoluciona/firme': (199, 8, 1.0), 'evoluciona/necesidad': (260, 10, 0.78), 'evoluciona/azar': (221, 9, 0.78), 'salto/suelto': (258, 8, 0.0), 'salto/firme': (324, 8, 1.0), 'salto/necesidad': (283, 8, 0.71), 'salto/azar': (279, 8, 0.71)}
+188 {'fijo/suelto': (0, 0, 0.0), 'fijo/firme': (0, 0, 1.0), 'fijo/necesidad': (0, 0, 0.96), 'fijo/azar': (0, 0, 0.96), 'evoluciona/suelto': (205, 9, 0.0), 'evoluciona/firme': (218, 9, 1.0), 'evoluciona/necesidad': (172, 9, 0.84), 'evoluciona/azar': (205, 10, 0.84), 'salto/suelto': (235, 8, 0.0), 'salto/firme': (249, 8, 1.0), 'salto/necesidad': (223, 8, 0.79), 'salto/azar': (230, 8, 0.79)}
+189 {'fijo/suelto': (8, 0, 0.0), 'fijo/firme': (0, 0, 1.0), 'fijo/necesidad': (0, 0, 0.96), 'fijo/azar': (0, 0, 0.96), 'evoluciona/suelto': (155, 12, 0.0), 'evoluciona/firme': (206, 10, 1.0), 'evoluciona/necesidad': (219, 11, 0.79), 'evoluciona/azar': (164, 9, 0.79), 'salto/suelto': (197, 8, 0.0), 'salto/firme': (259, 8, 1.0), 'salto/necesidad': (210, 8, 0.81), 'salto/azar': (216, 8, 0.81)}
+== 2026-12-26T08:29:52Z python3 experiments/diag_dos_vias.py resumen
+{
+ "n": 20,
+ "fijo": {
+  "medida": "errores",
+  "suelto": {
+   "media": 4.0,
+   "s_medio": 0.0
+  },
+  "firme": {
+   "media": 1.15,
+   "s_medio": 1.0
+  },
+  "necesidad": {
+   "media": 1.0,
+   "s_medio": 0.946
+  },
+  "azar": {
+   "media": 1.55,
+   "s_medio": 0.946
+  },
+  "necesidad - suelto": [
+   -3.0,
+   -4.6772,
+   -1.3228
+  ],
+  "necesidad - firme": [
+   -0.15,
+   -0.5304,
+   0.2304
+  ],
+  "necesidad - azar": [
+   -0.55,
+   -1.1277,
+   0.0277
+  ],
+  "firme - suelto": [
+   -2.85,
+   -4.7052,
+   -0.9948
+  ]
+ },
+ "evoluciona": {
+  "medida": "nivel",
+  "suelto": {
+   "media": 10.5,
+   "s_medio": 0.0
+  },
+  "firme": {
+   "media": 9.15,
+   "s_medio": 1.0
+  },
+  "necesidad": {
+   "media": 9.65,
+   "s_medio": 0.832
+  },
+  "azar": {
+   "media": 9.3,
+   "s_medio": 0.832
+  },
+  "necesidad - suelto": [
+   -0.85,
+   -1.643,
+   -0.057
+  ],
+  "necesidad - firme": [
+   0.5,
+   -0.0782,
+   1.0782
+  ],
+  "necesidad - azar": [
+   0.35,
+   -0.1599,
+   0.8599
+  ],
+  "firme - suelto": [
+   -1.35,
+   -2.1574,
+   -0.5426
+  ]
+ },
+ "salto": {
+  "medida": "errores",
+  "suelto": {
+   "media": 217.3,
+   "s_medio": 0.0
+  },
+  "firme": {
+   "media": 292.3,
+   "s_medio": 1.0
+  },
+  "necesidad": {
+   "media": 263.35,
+   "s_medio": 0.764
+  },
+  "azar": {
+   "media": 252.45,
+   "s_medio": 0.764
+  },
+  "necesidad - suelto": [
+   46.05,
+   24.3456,
+   67.7544
+  ],
+  "necesidad - firme": [
+   -28.95,
+   -49.9124,
+   -7.9876
+  ],
+  "necesidad - azar": [
+   10.9,
+   -2.6038,
+   24.4038
+  ],
+  "firme - suelto": [
+   75.0,
+   46.0276,
+   103.9724
+  ]
+ },
+ "fraccion_de_la_mejora": 1.0526315789473684,
+ "compuerta": {
+  "1_conserva": true,
+  "2_no_pierde_niveles": false,
+  "3_mundo_recien_cambiado": false,
+  "4_le_gana_al_azar": false
+ },
+ "pasa": false
+}
+== fin
