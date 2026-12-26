@@ -1,0 +1,9 @@
+== 2026-12-26T06:51:21Z python3 results/progreso/grabar_llegada.py
+default 210 5199 idéntica
+des_30 210 5199 idéntica
+== 2026-12-26T06:52:45Z python3 experiments/exp_progreso.py correr montana des_30_azar,grande,cu,cu_tarde 210-219 calibracion
+montana des_30_azar s210 cpu 41s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 859.279
+montana grande s210 cpu 41s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 974.207
+montana cu s210 cpu 42s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 898.696
+montana cu_tarde s210 cpu 39s final -129.770 llega True pasos_hasta 40757.000 exitos 522 alguna_cima True primer_exito 26938.000 primer_exito_episodio 135.000 episodios 684 spikes 935.100
+montana des_30_azar s211 cpu 45s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 932.514
