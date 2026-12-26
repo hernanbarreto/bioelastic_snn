@@ -4,3 +4,7 @@ pareada carro 7001 {'anterior': {'carro': 383.61}, 'con_cota': {'carro': 413.8},
 pareada pong 7000 {'anterior': {'pong_sesion': 1.457142857142857, 'pong_vida': 0.9272727272727272, 'pong_mundo': 13.0}, 'con_cota': {'pong_sesion': 1.457142857142857, 'pong_vida': 0.9272727272727272, 'pong_mundo': 13.0}, 'identica': True}
 pareada pong 7001 {'anterior': {'pong_sesion': 1.0217391304347827, 'pong_vida': 1.0, 'pong_mundo': 13.0}, 'con_cota': {'pong_sesion': 1.0217391304347827, 'pong_vida': 1.0, 'pong_mundo': 13.0}, 'identica': True}
 pareada w4 7000 {'anterior': {'w4_vida': 30000.0, 'w4_anticipacion': 0.957921069335026, 'w4_balance': -1.88873013333741e-05}, 'con_cota': {'w4_vida': 30000.0, 'w4_anticipacion': 0.957921069335026, 'w4_balance': -1.88873013333741e-05}, 'identica': True}
+pareada w4 7001 {'anterior': {'w4_vida': 30000.0, 'w4_anticipacion': 0.9473577892695539, 'w4_balance': -1.690162533335374e-05}, 'con_cota': {'w4_vida': 30000.0, 'w4_anticipacion': 0.9473577892695539, 'w4_balance': -1.690162533335374e-05}, 'identica': True}
+pareada breakout 7000 {'anterior': {'breakout': 10.39}, 'con_cota': {'breakout': 10.39}, 'identica': True}
+pareada breakout 7001 {'anterior': {'breakout': 13.81}, 'con_cota': {'breakout': 13.81}, 'identica': True}
+pareada montana 7000 {'anterior': {'montana': -200.0}, 'con_cota': {'montana': -200.0}, 'identica': True}
