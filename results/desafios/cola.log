@@ -99,3 +99,7 @@ fijado alto {'alto': {'nivel': 8, 'racha': 40}}
 == 2026-12-26T22:05:55Z correr secuencia default 11000-11030
 secuencia default 11000 [('carro', 17584, True, 0.529), ('bajo', 49833, True, 0.852), ('alto', 37633, True, 0.794), ('carro', 20466, True, 0.617), ('bajo', 15809, True, 1.0), ('alto', 3000, False, 0.76)] 94.8 s
 secuencia default 11001 [('carro', 20975, True, 0.482), ('bajo', 39521, True, 0.902), ('alto', 58334, True, 0.866), ('carro', 25448, True, 0.597), ('bajo', 15303, True, 1.0), ('alto', 3000, False, 0.676)] 99.9 s
+secuencia default 11002 [('carro', 15158, True, 0.542), ('bajo', 28457, True, 0.825), ('alto', 17324, True, 0.834), ('carro', 30405, True, 0.653), ('bajo', 15220, True, 1.0), ('carro', 3000, False, 0.933)] 77.9 s
+secuencia default 11003 [('carro', 18804, True, 0.585), ('bajo', 35262, True, 0.873), ('alto', 34430, True, 0.804), ('carro', 19625, True, 0.65), ('bajo', 15678, True, 1.0), ('carro', 3000, False, 0.933)] 83.4 s
+secuencia default 11004 [('carro', 17474, True, 0.531), ('bajo', 28156, True, 0.823), ('alto', 12696, True, 0.779), ('carro', 24097, True, 0.398), ('bajo', 16767, True, 0.978), ('alto', 3000, False, 0.833)] 71.5 s
+secuencia default 11005 [('carro', 16928, True, 0.431), ('bajo', 37342, True, 0.864), ('alto', 19210, True, 0.832), ('carro', 23763, True, 0.672), ('bajo', 15264, True, 1.0), ('alto', 3000, False, 0.873)] 55.1 s
