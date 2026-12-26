@@ -289,3 +289,12 @@ ncur_vm_s5073 vida 30000 pred 0.95 aprender/paso 3.76e-04 cpu 19 s
 ncur_sil_s5073 vida 20602 pred 0.95 aprender/paso 4.47e-04 cpu 15 s
 ncur_vm_s5074 vida 25636 pred 0.95 aprender/paso 3.89e-04 cpu 15 s
 ncur_sil_s5074 vida 15221 pred 0.87 aprender/paso 4.08e-04 cpu 10 s
+ncur_vm_s5075 vida 30000 pred 0.96 aprender/paso 3.99e-04 cpu 20 s
+ncur_sil_s5075 vida 30000 pred 0.93 aprender/paso 4.45e-04 cpu 22 s
+ncur_vm_s5076 vida 30000 pred 0.96 aprender/paso 4.01e-04 cpu 19 s
+ncur_sil_s5076 vida 30000 pred 0.97 aprender/paso 3.80e-04 cpu 20 s
+ncur_vm_s5077 vida 11329 pred 0.90 aprender/paso 4.41e-04 cpu 8 s
+ncur_sil_s5077 vida 4503 pred 0.83 aprender/paso 5.90e-04 cpu 3 s
+ncur_vm_s5078 vida 30000 pred 0.96 aprender/paso 4.08e-04 cpu 17 s
+ncur_sil_s5078 vida 23212 pred 0.94 aprender/paso 3.91e-04 cpu 15 s
+ncur_vm_s5079 vida 30000 pred 0.95 aprender/paso 3.54e-04 cpu 19 s
