@@ -96,3 +96,6 @@ piloto_alto8 default 10012 [('bajo', 40351, True, 0.79), ('alto8', 19149, True, 
  }
 }
 fijado alto {'alto': {'nivel': 8, 'racha': 40}}
+== 2026-12-26T22:05:55Z correr secuencia default 11000-11030
+secuencia default 11000 [('carro', 17584, True, 0.529), ('bajo', 49833, True, 0.852), ('alto', 37633, True, 0.794), ('carro', 20466, True, 0.617), ('bajo', 15809, True, 1.0), ('alto', 3000, False, 0.76)] 94.8 s
+secuencia default 11001 [('carro', 20975, True, 0.482), ('bajo', 39521, True, 0.902), ('alto', 58334, True, 0.866), ('carro', 25448, True, 0.597), ('bajo', 15303, True, 1.0), ('alto', 3000, False, 0.676)] 99.9 s
