@@ -181,6 +181,33 @@
    "faltan_vidas": "cualquier otro caso: se informa el tamaño que haría falta y la versión sigue abierta"
   },
   "control": "si gana: el default con más unidades y el mismo gasto de spikes, en los mundos que gane, descriptivo (Lo que sigue 14)",
-  "sin_ver_antes": "en la versión entera las piezas pueden pisarse. La unión de 1 y 2 tiene tests; la de 3 y 5 con ellas se prueba en el código antes de medir"
+  "sin_ver_antes": "en la versión entera las piezas pueden pisarse. La unión de 1 y 2 tiene tests; la de 3 y 5 con ellas se prueba en el código antes de medir",
+  "adenda_1": {
+   "fecha": "2026-12-26, sin haber corrido ningún piloto ni ninguna vida de la versión entera",
+   "que_cambia": "el sueño ya es el default. La versión entera es el default nuevo más las piezas 2, 3 y, si promete, 5, y se compara contra el default nuevo, el que duerme. Los pilotos de 3 y 5 también. En los bancos solo actúa la pieza 5: si no entra, los bancos no se corren y la ganancia tiene que salir del premio escaso, con IC del 97.5 % (una familia, dos miradas)",
+   "que_no_cambia": "semillas, tamaños, márgenes, miradas y la salida de a una pieza"
+  }
+ },
+ "promocion_sueno": {
+  "fecha": "2026-12-26",
+  "que": "el sueño de episodios pasa al default por la regla 9: gana en los tres bancos, cumple en W4 con 272 semillas y no daña Pong con 90 pares. Antes se cubre el hueco: CartPole y MountainCar, que tenían 5 pares",
+  "semillas": {
+   "carro": [
+    8200,
+    8220
+   ],
+   "montana": [
+    8200,
+    8210
+   ]
+  },
+  "regla": "solo lo frena un daño demostrado en el retorno final (nivel 1): IC del 95 % entero bajo 0 y pérdida media del 10 % o más del default. Una mirada. La duda y los pasos hasta el criterio se informan y no frenan",
+  "resultado": {
+   "fecha": "2026-12-26",
+   "carro_final": "-8.9 [-19.2, 1.4] sobre 426.2, 20 pares",
+   "montana_final": "+1.3 [-1.7, 4.4] sobre -193.2, 10 pares",
+   "juicio": "sin daño demostrado: pasa al default",
+   "costo": "CartPole gasta 141.6 spikes más por paso [101.1, 182.1], un 20 %. No estaba entre las medidas que frenan"
+  }
  }
 }
