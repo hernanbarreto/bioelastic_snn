@@ -152,6 +152,9 @@ def analizar(cand: str, d: str = "", confianza: float = 0.95, margen: float = 0.
         ss = sorted(set(M[cand]) & set(M["default"]))
         if len(ss) < 2:
             continue
+        if cand == "sueno" and not d and mundo == "pong" and len(ss) not in (90, 180):
+            print(f"pong: {len(ss)} pares, sin leer: la preinscripción mira solo a los 90 y a los 180")
+            continue
         for k in M["default"][ss[0]]:
             a, b = (np.array([M[c][s][k][0] for s in ss]) for c in (cand, "default"))
             out[k] = {"mundo": mundo, "candidato": float(a.mean()),

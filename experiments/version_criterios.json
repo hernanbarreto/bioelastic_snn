@@ -24,7 +24,8 @@
    "daña": "el IC queda entero bajo 0 y la pérdida media es del 10 % o más: no entra en esta forma, y se busca la causa en estas vidas",
    "faltan vidas": "cualquier otro caso: a los 90, se corren las otras 90; a los 180, la duda no descarta y el sueño entra en la versión nueva, que se mide entera contra el default"
   },
-  "datos_viejos": "las 20 vidas del examen y las 40 piloto no entran en la decisión; se informan al lado"
+  "datos_viejos": "las 20 vidas del examen y las 40 piloto no entran en la decisión; se informan al lado",
+  "desvio": "2026-12-26: al probar el comando de análisis se leyó el parcial con 9 pares (nivel -1.00 [-2.15, 0.15]). No estaba prevista esa lectura. No cambia nada: se sigue decidiendo solo a los 90 y a los 180 pares, y las reglas de la versión entera ya estaban subidas (cb7a2ec7)"
  },
  "version": {
   "fecha": "2026-12-26, con el sueño de episodios y el silencio de la vida todavía en medición y sin leer ninguno de los dos; antes de los pilotos de las piezas 3 y 5",
