@@ -6,7 +6,7 @@ Se guarda en la rama `control` del repo, porque la máquina de trabajo puede ree
 ## Estado
 - ACTIVOS (máximo 2, Opus 5.6):
   - explorar cuando la vida no enseña: agente a28447cc337b4d18f, worktree wt/progreso, rama agent/progreso.
-  - batería, modos contra tasa: worktree wt/bateria, rama agent/bateria, agente a216db5834ddc45fd.
+  - batería y versión nueva: worktree wt/bateria, rama agent/bateria, agente a216db5834ddc45fd.
   - vida de desafíos y aprender según la suficiencia: agente a0bd02a3d2541cafc, worktree wt/desafios, rama agent/desafios (no mide hasta que termine una de las dos mediciones largas).
 - EN ESPERA:
   0. VERSIÓN NUEVA (agent/bateria, d2708d43): sueño de episodios + silencio, armada con tests; se suman crítico que lee solo la entrada y Kolen-Pollack si sus pilotos no muestran daño grande. Lista completa de lo recuperado en README 8.6. Después: bajo consumo, tercer factor, predicción larga.
@@ -66,3 +66,4 @@ Se guarda en la rama `control` del repo, porque la máquina de trabajo puede ree
 - 2026-12-26 19:28 UTC: enmienda 3 de desafíos (e09b816e): ramas primero, controles de red grande y ramas al azar. Cola relanzada y esperando procesador. Agente a0bd02a3d2541cafc detenido hasta que haya datos.
 - 2026-12-26 20:42 UTC: control. Silencio: MountainCar completo, gana (40 de 40 llegan, 13 cumplen; default 0 y 0).
 - 2026-12-26 20:46 UTC: el autor pide revisar si el que falla es W4 antes de juzgar al silencio (regla 6). Agente a28447cc337b4d18f retomado para el diagnóstico, sin tocar la medición. Acrobot completo: gana, 30 de 30 contra 21.
+- 2026-12-26 21:02 UTC: SUEÑO DE EPISODIOS: 90 pares nuevos en el Pong que evoluciona, nivel -0.12 [-0.61, 0.36], NO DAÑA. Con la regla 9 entra: gana en los bancos (+41, +20, +16), W4 dentro del margen, Pong sin daño. ORDEN: pasarlo al default (batería), con CartPole 20 pares antes. La versión con más piezas se compara después contra ese default nuevo. Pilotos pendientes de batería (crítico de la entrada, retroalimentación que aprende): después de desafíos.
