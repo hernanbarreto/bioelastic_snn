@@ -37,3 +37,14 @@ def test_el_cruce_con_las_tres_vias_en_una_corteza_es_la_celda(vias, celda):
     b = XF.vida_juego("montana", celda, 5, pasos=5000)
     assert a["E_final"] == b["E_final"] and a["spikes_por_paso"] == b["spikes_por_paso"]
     assert a["observado"] == b["observado"]
+
+
+def test_el_critico_de_la_entrada_es_la_variante_y_se_deshace():
+    import diag_factorial as D
+    from bioelastic.mundo.cerebro import CerebroTasas
+    antes = CerebroTasas.actuar
+    with D.critico_de_la_entrada():
+        a = XF.vida_juego("montana", "m3_t03", 5, pasos=5000)
+    assert CerebroTasas.actuar is antes
+    b = D.vida("m3_t03", "critico_sin_ocultas", 5, pasos=5000)
+    assert a["ep"] == b["ep"] and a["E_final"] == b["E_final"]

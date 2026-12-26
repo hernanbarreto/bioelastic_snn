@@ -119,5 +119,11 @@
   "divergencia": "experiments/diag_divergencia.py, semillas piloto 410 y 411. La celda m0_t03 desborda exp en float32 en algunas vidas. El desborde no altera la cuenta (la sigmoide da 0 exacto) y ningún peso se va a infinito, pero los pesos crecen toda la vida (norma de la salida 24 a 39, contra 7 a 11 en las otras celdas) y la segunda oculta queda clavada entre un 22 y un 66 %. En MountainCar anticipa igual que las otras; en CartPole, peor (0.63 a 0.65, contra 0.70 a 0.83); en Breakout es estable",
   "consecuencia": "el efecto principal de la tasa mezcla la tasa con una red saturada. El efecto de la tasa se lee por separado con modos (m3_t03 - m3_t01) y sin modos (m0_t03 - m0_t01), y el segundo se informa como tasa demasiado alta para una red sin freno. La decisión, que compara cada celda con el default, no cambia",
   "orden": "primero W4, Breakout, CartPole, Pong y los bancos; el cruce de vías se completa después"
+ },
+ "adenda_4": {
+  "fecha": "2026-12-26, con MountainCar y W4 medidos y las intervenciones de la adenda 1 completas; antes de correr el piloto",
+  "que_se_vio": "W4: el default le gana a las tres celdas en vida, anticipación y balance. Ninguna puede reemplazarlo, y los otros mundos se miden para saber qué cambio pesa en cada uno",
+  "proxima_forma": "el crítico lee solo la entrada (el código de lugar) y el actor sigue leyendo la entrada y las ocultas. No toca la corteza, la velocidad por modo ni la tasa. En MountainCar, en semillas piloto, sube la energía mecánica en las dos celdas: +0.42 [0.24, 0.60] en m0_t01 y +0.46 [0.22, 0.70] en el default",
+  "piloto": "descriptivo, no decide nada: el default con y sin el crítico de la entrada en Pong, CartPole, Breakout y W4, semillas piloto 430 a 439 (experiments/diag_factorial.py forma). Dice si vale la pena preinscribir la prueba formal o si daña algún mundo"
  }
 }

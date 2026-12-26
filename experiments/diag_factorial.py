@@ -139,6 +139,62 @@ class Cruce:
         return a
 
 
+class critico_de_la_entrada:
+    """Mientras dura el contexto, el crítico de todo CerebroTasas aprende solo de la entrada (sus pesos sobre las
+    ocultas, que nacen en 0, no tienen elegibilidad). Es critico_sin_ocultas para cualquier mundo."""
+
+    def __enter__(self):
+        from bioelastic.mundo.cerebro import CerebroTasas
+        self.C, self.original = CerebroTasas, CerebroTasas.actuar
+        original = self.original
+
+        def actuar(red, sesgo, temperatura):
+            a = original(red, sesgo, temperatura)
+            red.w_c.eleg[:, len(red.phi) - len(red.h):] = 0.0
+            return a
+        self.C.actuar = actuar
+
+    def __exit__(self, *_):
+        self.C.actuar = self.original
+
+
+FORMAS = {"forma_default": False, "forma_critico": True}
+
+
+def correr_forma(semillas) -> None:
+    """Piloto de la próxima forma en los otros mundos: el default y el default con el crítico de la entrada."""
+    import contextlib
+
+    import examen as EX
+    for s in semillas:
+        for juego in ("pong", "carro", "breakout", "w4"):
+            for nombre, si in FORMAS.items():
+                f = XF.SALIDA / "forma" / juego / nombre / f"s{s}.json"
+                if f.exists():
+                    continue
+                with critico_de_la_entrada() if si else contextlib.nullcontext():
+                    r = (XF.vida_pong("m3_t03", s) if juego == "pong" else
+                         EX._w4({"nombre": nombre, "cerebro": {}}, s, EX.criterios()) if juego == "w4" else
+                         XF.vida_juego(juego, "m3_t03", s))
+                r["codigo"] = XB.codigo()
+                XF._guardar(f, r)
+                print(juego, nombre, s, f"{r['segundos']:.0f}s", XF.resumen_vida(juego, r), flush=True)
+
+
+def resumen_forma() -> dict:
+    out = {}
+    for juego in ("pong", "carro", "breakout", "w4"):
+        M = {n: {int(f.stem[1:]): XF.medidas(juego, json.loads(f.read_text()))
+                 for f in sorted((XF.SALIDA / "forma" / juego / n).glob("s*.json"))} for n in FORMAS}
+        ss = sorted(set(M["forma_default"]) & set(M["forma_critico"]))
+        for k in (M["forma_default"][ss[0]] if len(ss) > 1 else ()):
+            a, b = ([M[n][s][k][0] for s in ss] for n in ("forma_critico", "forma_default"))
+            out[k] = {"n": len(ss), "critico": float(np.mean(a)), "default": float(np.mean(b)),
+                      "diferencia": XB.ic_media(np.subtract(a, b))}
+    (XF.SALIDA / "forma" / "resumen.json").write_text(json.dumps(out, indent=1, default=float))
+    return out
+
+
 CRUCES = tuple(f"cruce_{a}{c}{k}" for a in "03" for c in "03" for k in "03")
 
 
@@ -225,10 +281,19 @@ def main():
     a.add_argument("--celdas", default="m0_t01,m3_t03")
     a.add_argument("--variantes", default=",".join(VARIANTES))
     sub.add_parser("resumen")
+    sub.add_parser("forma").add_argument("--semillas", required=True)
+    sub.add_parser("resumen_forma")
     args = ap.parse_args()
     if args.cmd == "correr":
         correr(XB._rango(args.semillas), args.celdas.split(","),
                CRUCES if args.variantes == "cruces" else args.variantes.split(","))
+    elif args.cmd == "forma":
+        correr_forma(XB._rango(args.semillas))
+    elif args.cmd == "resumen_forma":
+        for k, v in resumen_forma().items():
+            d = v["diferencia"]
+            print(f"{k:18s} n={v['n']} crítico de la entrada {v['critico']:.4g} default {v['default']:.4g} "
+                  f"diferencia {d['media']:+.4g} [{d['ic95'][0]:+.4g}, {d['ic95'][1]:+.4g}]")
     else:
         for k, v in resumen().items():
             if k == "cruce":
