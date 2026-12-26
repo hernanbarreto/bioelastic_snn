@@ -88,3 +88,8 @@ breakout default 156 {'final': 1.47, 'llega': 0.0, 'pasos_hasta': 200000.0, 'epi
 breakout default 157 {'final': 2.48, 'llega': 0.0, 'pasos_hasta': 200000.0, 'episodios': 8606.0, 'spikes': 982.252, 'r_int_medio': 0.0, 'delta_abs_medio': 1.363, 'frac_en_la_cota': 0.049}
 breakout default 158 {'final': 11.53, 'llega': 1.0, 'pasos_hasta': 49860.0, 'episodios': 3953.0, 'spikes': 888.915, 'r_int_medio': 0.0, 'delta_abs_medio': 1.011, 'frac_en_la_cota': 0.021}
 breakout default 159 {'final': 2.57, 'llega': 0.0, 'pasos_hasta': 200000.0, 'episodios': 6890.0, 'spikes': 948.248, 'r_int_medio': 0.0, 'delta_abs_medio': 1.226, 'frac_en_la_cota': 0.032}
+breakout cu 150 {'final': 2.95, 'llega': 1.0, 'pasos_hasta': 118634.0, 'episodios': 6650.0, 'spikes': 1091.994, 'r_int_medio': 0.046, 'delta_abs_medio': 1.189, 'frac_en_la_cota': 0.028}
+breakout cu 151 {'final': 1.38, 'llega': 0.0, 'pasos_hasta': 200000.0, 'episodios': 10484.0, 'spikes': 1095.352, 'r_int_medio': 0.06, 'delta_abs_medio': 1.377, 'frac_en_la_cota': 0.051}
+breakout cu 152 {'final': 2.75, 'llega': 0.0, 'pasos_hasta': 200000.0, 'episodios': 6830.0, 'spikes': 966.233, 'r_int_medio': 0.047, 'delta_abs_medio': 1.106, 'frac_en_la_cota': 0.03}
+breakout cu 153 {'final': 2.64, 'llega': 0.0, 'pasos_hasta': 200000.0, 'episodios': 7735.0, 'spikes': 986.415, 'r_int_medio': 0.052, 'delta_abs_medio': 1.367, 'frac_en_la_cota': 0.046}
+breakout cu 154 {'final': 1.53, 'llega': 0.0, 'pasos_hasta': 200000.0, 'episodios': 10247.0, 'spikes': 1046.565, 'r_int_medio': 0.06, 'delta_abs_medio': 1.076, 'frac_en_la_cota': 0.033}
