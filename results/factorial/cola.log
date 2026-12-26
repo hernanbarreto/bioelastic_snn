@@ -332,3 +332,14 @@ m0_t01 critico_sin_ocultas 415 28s montana_final=-200 montana_rapidez=-1e+05 mon
 m0_t01 sin_ocultas 415 26s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.06e+03 primera_llegada=-1e+05 energía mecánica 0.19
 m0_t01 congelada 415 13s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-505 primera_llegada=-1e+05 energía mecánica 0.21
 m3_t03 base 415 50s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.04e+03 primera_llegada=-1e+05 energía mecánica 0.02
+m3_t03 costo_fijo 415 47s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-950 primera_llegada=-1e+05 energía mecánica 0.36
+m3_t03 actor_sin_ocultas 415 49s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.09e+03 primera_llegada=-1e+05 energía mecánica 0.14
+m3_t03 critico_sin_ocultas 415 43s montana_final=-181 montana_rapidez=-1e+05 montana_spikes=-1.15e+03 primera_llegada=-6.56e+04 despues_de_llegar=0.17 energía mecánica 1.02
+m3_t03 sin_ocultas 415 44s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.12e+03 primera_llegada=-1e+05 energía mecánica 0.23
+m3_t03 congelada 415 16s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-457 primera_llegada=-1e+05 energía mecánica 0.05
+m0_t01 base 416 23s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-950 primera_llegada=-1e+05 energía mecánica 0.25
+m0_t01 costo_fijo 416 20s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-950 primera_llegada=-1e+05 energía mecánica 0.54
+m0_t01 actor_sin_ocultas 416 23s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.02e+03 primera_llegada=-1e+05 energía mecánica 0.24
+m0_t01 critico_sin_ocultas 416 22s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-998 primera_llegada=-1e+05 energía mecánica 0.56
+m0_t01 sin_ocultas 416 25s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-1.03e+03 primera_llegada=-1e+05 energía mecánica 0.26
+m0_t01 congelada 416 15s montana_final=-200 montana_rapidez=-1e+05 montana_spikes=-459 primera_llegada=-1e+05 energía mecánica 0.23
