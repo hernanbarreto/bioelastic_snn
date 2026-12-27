@@ -3,12 +3,14 @@
 Un eje es un par de actos opuestos (atrás, adelante): el cuerpo sabe qué músculos se oponen, y nada más. Por cada eje, cada línea del ojo tiene una
 coordenada W, que nace en 0. Todo es local a la línea que se enciende y a las que se acaban de apagar:
 
-  la misma cosa  dos líneas que nunca se encendieron a la vez son dos lugares de una misma cosa. Lo recuerda una sinapsis por par.
+  la misma cosa  dos líneas que nunca se encendieron a la vez pueden ser dos lugares de una misma cosa. Lo recuerda una sinapsis por par.
   coordenada     cuando una cosa pasa de la línea v a la q con un acto del eje, W_q - W_v se acerca a m(a), -1 o 1, tanto como ese paso
                  estaba anunciado: lo que el mundo mueve por su cuenta no dice nada de los propios actos.
   anuncio        S aprende, por acto, qué línea se enciende después de cada una; compiten los lugares de una misma cosa.
-  ajeno          cuánto la sorprende adónde va, 1 - S con el mejor anuncio, en los cambios de todos los lugares de la cosa.
+  ajeno          cuánto sorprende que se encienda, 1 - S con el mejor anuncio, en sus cambios.
   obedece        cuánto se mueve hacia donde empuja el acto, m(a) (W_q - W_v), en los mismos cambios.
+  se contagia    cuando una cosa pasa de v a q, las dos líneas emparejan lo que saben de la cosa, tanto como ese paso estaba anunciado. Así lo
+                 aprendido en un lugar vale en los demás, y no pasa a las líneas de otra escena.
 
 Cada cosa es del eje al que más obedece, y en cada eje manda la más ajena de las suyas. El cuerpo obedece y no es ajeno; el eco de otra línea tampoco es
 ajeno; lo que se mueve en otro eje no es de este. Elegir por el producto de las dos no sirve: en Pong la pelota se mueve más sola que por el acto, y
@@ -71,6 +73,11 @@ class MarcoPropio:
                         d = 0.5 * self.eta * anuncio * (m - dif) * mueve
                         self.W[:, q] += d
                         self.W[:, v] -= d
+                        g = 0.5 * self.eta * anuncio
+                        for x in (self.ajeno, self.cambia, *self.obedece):
+                            d = g * (x[v] - x[q])
+                            x[q] += d
+                            x[v] -= d
                         self.visto[q] += 1.0
                         self.visto[v] += 1.0
                         k += 2 * int((np.abs(d) >= self.res).sum())
@@ -81,10 +88,7 @@ class MarcoPropio:
         self.antes = z
         mejor, self.manda = np.full(len(self.ejes), -1.0), [None] * len(self.ejes)
         for q in on:
-            misma = (~self.juntas[q]).astype(np.float64)        # los otros lugares de la misma cosa, y ella
-            misma[q] = 1.0
-            a = float(misma @ self.ajeno) / max(float(misma @ self.cambia), 1e-12)
-            d = int(np.argmax([float(misma @ o) for o in self.obedece]))
+            a, d = float(self.ajeno[q]) / max(float(self.cambia[q]), 1e-12), int(np.argmax(self.obedece[:, q]))
             if a > mejor[d]:
                 self.manda[d], mejor[d] = int(q), a
         self.lugar[:] = 0.0

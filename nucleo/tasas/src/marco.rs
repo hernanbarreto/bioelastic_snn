@@ -1,7 +1,5 @@
 //! El marco propio con cualquier cantidad de ejes (`mundo/marco.py`): dónde está lo que importa, según el efecto de los propios actos.
 
-use crate::blas::ddot;
-
 #[derive(Clone)]
 pub struct Ejes {
     n: usize,
@@ -22,7 +20,6 @@ pub struct Ejes {
     juntas: Vec<bool>,
     antes: Vec<bool>,
     hay: bool,
-    misma: Vec<f64>,
     pub lugar: Vec<f64>,
 }
 
@@ -49,12 +46,11 @@ impl Ejes {
             obedece: vec![0.0; d * n],
             visto: v.clone(),
             ajeno: v.clone(),
-            cambia: v.clone(),
+            cambia: v,
             s: vec![0.0; n_actos * n * n],
             juntas: vec![false; n * n],
             antes: vec![false; n],
             hay: false,
-            misma: v,
             lugar: vec![0.0; 3 * d],
         })
     }
@@ -104,6 +100,16 @@ impl Ejes {
                         self.w[e * n + v] -= d;
                         k += 2 * (d.abs() >= self.res) as u64;
                     }
+                    // las dos líneas emparejan lo que saben de la cosa, tanto como ese paso estaba anunciado
+                    let g = 0.5 * self.eta * anuncio;
+                    let empareja = |x: &mut [f64]| {
+                        let d = g * (x[v] - x[q]);
+                        x[q] += d;
+                        x[v] -= d;
+                    };
+                    empareja(&mut self.ajeno);
+                    empareja(&mut self.cambia);
+                    self.obedece.chunks_exact_mut(n).for_each(empareja);
                     self.visto[q] += 1.0;
                     self.visto[v] += 1.0;
                 }
@@ -128,15 +134,11 @@ impl Ejes {
         // cada cosa es del eje al que más obedece, y en cada eje manda la más ajena de las suyas
         let mut manda: Vec<(Option<usize>, f64)> = vec![(None, -1.0); dd];
         for &q in &on {
-            for (i, v) in self.misma.iter_mut().enumerate() {
-                *v = if i == q || !self.juntas[q * n + i] { 1.0 } else { 0.0 };
-            }
-            let a = ddot(&self.misma, &self.ajeno) / ddot(&self.misma, &self.cambia).max(1e-12);
+            let a = self.ajeno[q] / self.cambia[q].max(1e-12);
             let (mut e, mut max) = (0, f64::NEG_INFINITY);
             for i in 0..dd {
-                let o = ddot(&self.misma, &self.obedece[i * n..(i + 1) * n]);
-                if o > max {
-                    (e, max) = (i, o);
+                if self.obedece[i * n + q] > max {
+                    (e, max) = (i, self.obedece[i * n + q]);
                 }
             }
             if a > manda[e].1 {
