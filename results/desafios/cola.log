@@ -272,3 +272,4 @@ quietud suf_alerta 10012 [('bajo', 30351, True, 0.723), ('bajo', 200000, False, 
  }
 }
 fijado pieza {'alto': {'nivel': 8, 'racha': 40}, 'pieza': 'suf', 'ramas': 'suf_ram'}
+== 2026-12-27T00:20:23Z correr secuencia RAMAS 11000-11030
