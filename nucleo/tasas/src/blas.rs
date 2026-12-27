@@ -58,6 +58,52 @@ fn resto32(y: f32, a: &[f32], x: &[f32]) -> f32 {
     }
 }
 
+/// Las filas de a 4 de `sgemv_t`, con las mismas sumas que el camino portable de abajo: 8 acumuladores por fila, reducidos de a pares.
+/// Devuelve cuántas filas hizo.
+#[cfg(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "fma"))]
+fn de_a_cuatro(a: &[f32], x: &[f32], y: &mut [f32]) -> usize {
+    use std::arch::x86_64::*;
+    let n = x.len();
+    let nb = n & !3;
+    let filas = y.len() & !3;
+    for (f, y) in a.chunks_exact(4 * n).zip(y.chunks_exact_mut(4)) {
+        let mut t = [0f32; 4];
+        // SEGURIDAD: f tiene 4 filas de n y cada lectura termina en i + 8 <= nb <= n; el procesador tiene AVX2 y FMA (cfg).
+        unsafe {
+            let p = [f.as_ptr(), f.as_ptr().add(n), f.as_ptr().add(2 * n), f.as_ptr().add(3 * n)];
+            let px = x.as_ptr();
+            let mut c = [_mm256_setzero_ps(); 4];
+            let mut i = 0;
+            if nb & 4 != 0 {
+                let v = _mm_loadu_ps(px);
+                for (c, p) in c.iter_mut().zip(p) {
+                    *c = _mm256_zextps128_ps256(_mm_fmadd_ps(_mm_loadu_ps(p), v, _mm_setzero_ps()));
+                }
+                i = 4;
+            }
+            while i < nb {
+                let v = _mm256_loadu_ps(px.add(i));
+                c[0] = _mm256_fmadd_ps(_mm256_loadu_ps(p[0].add(i)), v, c[0]);
+                c[1] = _mm256_fmadd_ps(_mm256_loadu_ps(p[1].add(i)), v, c[1]);
+                c[2] = _mm256_fmadd_ps(_mm256_loadu_ps(p[2].add(i)), v, c[2]);
+                c[3] = _mm256_fmadd_ps(_mm256_loadu_ps(p[3].add(i)), v, c[3]);
+                i += 8;
+            }
+            let s = c.map(|c| _mm_add_ps(_mm256_castps256_ps128(c), _mm256_extractf128_ps::<1>(c)));
+            _mm_storeu_ps(t.as_mut_ptr(), _mm_hadd_ps(_mm_hadd_ps(s[0], s[1]), _mm_hadd_ps(s[2], s[3])));
+        }
+        for ((y, t), f) in y.iter_mut().zip(t).zip(f.chunks_exact(n)) {
+            *y = resto32(t, &f[nb..], &x[nb..]);
+        }
+    }
+    filas
+}
+
+#[cfg(not(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "fma")))]
+fn de_a_cuatro(_: &[f32], _: &[f32], _: &mut [f32]) -> usize {
+    0
+}
+
 /// `y = A @ x` con A (m x n) en f32: `sgemv_t`.
 pub fn sgemv(a: &[f32], x: &[f32], y: &mut [f32]) {
     let (m, n) = (y.len(), x.len());
@@ -66,10 +112,11 @@ pub fn sgemv(a: &[f32], x: &[f32], y: &mut [f32]) {
         y.fill(0.0);
         return;
     }
+    let hechas = if n >= 4 { de_a_cuatro(a, x, y) } else { 0 };
     let nb = n & !3;
     let (xb, xr) = x.split_at(nb);
     let de_a_4 = m & !3;
-    for (j, (fila, yj)) in a.chunks_exact(n).zip(y.iter_mut()).enumerate() {
+    for (j, (fila, yj)) in a.chunks_exact(n).zip(y.iter_mut()).enumerate().skip(hechas) {
         let (f, r) = fila.split_at(nb);
         let t = if nb == 0 {
             0.0

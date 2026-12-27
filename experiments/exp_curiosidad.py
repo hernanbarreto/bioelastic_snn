@@ -52,6 +52,7 @@ SERIE_PONG = 2500            # ventana de la serie de Pong (6.19)
 GAMMAS_D = (0.8, 0.95)
 OCULTAS_GRANDE = (38, 38)
 PARCHES: list[str] = []      # lo que un experimento cambió del cerebro en este proceso: con algo acá no se usa el núcleo
+EXPLORAR_AZAR: list[int] = []  # la semilla con que se reparte al azar lo que enseña a explorar (control «_azar»), que el núcleo sí tiene
 
 
 def criterios() -> dict:
@@ -146,9 +147,9 @@ def vida_juego(juego: str, cond: str, semilla: int, pasos: int, sonda_pasos: int
                grabar: list | None = None) -> dict:
     """Una vida en un juego de la batería, como juegos.vivir, con la sonda de Breakout (la columna de
     llegada de la pelota relativa a la paleta, mientras la pelota baja) en los últimos sonda_pasos."""
-    if not grabar and not PARCHES:
+    if not grabar and (not PARCHES or EXPLORAR_AZAR):
         import con_nucleo
-        r = con_nucleo.juego(juego, cond, version(cond), semilla, pasos, SERIE, codigo())
+        r = con_nucleo.juego(juego, cond, version(cond), semilla, pasos, SERIE, codigo(), *EXPLORAR_AZAR)
         if r is not None:
             return r
     mod, Cfg, Mundo = JUEGOS[juego]

@@ -7942,15 +7942,30 @@ Acrobot dejen de ganar.
 | Forma corregida | −179.3 | 8 de 40 | −99.1 | 60 de 60 | 37 726 |
 | Sin la cuenta de sustento | −179.2 | 9 de 40 | −106.5 | 60 de 60 | 39 298 |
 | Default con 38 + 38 ocultas | −200.0 | 0 de 40 | −209.7 | 43 de 60 | 102 227 |
+| Forma corregida, con la dirección al azar | −200.0 | 0 de 40 | −258.8 | 36 de 60 | 136 362 |
 | Default | −200.0 | 0 de 40 | −146.8 | 53 de 60 | 81 841 |
 
 - **No es la capacidad.** La red agrandada gasta más que la pieza, 1 % en MountainCar y 21 % en Acrobot, y no llega nunca a la cima de MountainCar.
-- **La cuenta de sustento no cuesta ganancia:** −0.1 [−5.6, 5.4] en MountainCar y +7.4 [1.7, 13.2] en Acrobot contra la forma anterior.
-- **Falta** el control que reparte al azar el cambio de incertidumbre, que solo corre en la referencia en Python. Sin él no está demostrado, en esta forma, que haga falta la
-  dirección del sesgo y no solo su tamaño.
+- **La cuenta de sustento se justifica por W4, no por los mundos que gana.** En MountainCar y Acrobot la forma anterior gana parecido: agregarla suma
+  −0.1 [−5.6, 5.4] y +7.4 [1.7, 13.2] de retorno. En W4, con las tres redes durmiendo y 272 semillas compartidas:
+
+| W4, 272 pares | Vida | Mueren antes del paso 8 000 | Anticipación |
+|---|---|---|---|
+| Default | 28 671 | 2 | 0.950 |
+| Sin la cuenta de sustento | 27 099 | 19 | 0.946 |
+| Forma corregida | 28 774 | 3 | 0.951 |
+| Corregida − sin la cuenta [IC 97.5 %] | **+1 674 [617, 2 732]** | McNemar 2 a 18 | +0.006 [0.002, 0.010] |
+| Sin la cuenta − default [IC 97.5 %] | −1 572 [−2 707, −438] | McNemar 19 a 2 | −0.005 [−0.009, −0.001] |
+
+  Contra el default que duerme, la forma sin la cuenta pierde un 5.5 % de vida, demostrado y menor que el 10 % que cuenta como daño; el 10 % de la primera medición era
+  contra el default sin sueño. El daño sigue en el mismo lugar, después del destete, y la cuenta lo saca. Este control se agregó después de la medición, y se
+  extendió de 136 a 272 semillas porque con 136 la vida quedaba en duda: es descriptivo.
+- **Lo que ayuda es la dirección del sesgo, no mover la elección.** Con el mismo cambio de incertidumbre repartido al azar entre los últimos 1 000 pasos, ninguna vida cumple en
+  MountainCar y en Acrobot cumplen 36 de 60, con menos retorno que el default (−112.0 [−189.2, −34.9]). La forma corregida le saca +20.7 [12.4, 28.9] y +159.7 [100.9, 218.6] de retorno.
 
 **Cómo se corrió.** Los juegos, con el núcleo en Rust ([4.6](#46-la-vida-entera-en-rust)), mezclados con las vidas ya corridas en Python. Antes se comprobó que da la misma vida bit a bit en
-82 vidas del largo real, con las dos condiciones y en cinco mundos, y en 6 de Breakout de 20 000 pasos. En W4, las 272 vidas de la medición, corridas en Python, y las mismas en el núcleo dan igual la vida, la anticipación, los spikes y las sinapsis.
+82 vidas del largo real, con las dos condiciones y en cinco mundos, y en 6 de Breakout de 20 000 pasos. Breakout se corrió con la versión del núcleo que lo tenía
+(18806ada); después salió, por la licencia de MinAtar, y repetirlo pide la referencia en Python. En W4, las 272 vidas de la medición, corridas en Python, y las mismas en el núcleo dan igual la vida, la anticipación, los spikes y las sinapsis.
 
 **Limitaciones y desvíos.**
 
