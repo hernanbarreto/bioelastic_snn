@@ -57,7 +57,7 @@ impl Agente {
     pub fn paso(&mut self, m: &mut impl Mundo) -> (usize, f64, f64) {
         let g = &self.g;
         let e = m.energia();
-        let dn = impulso(g, e, 0.0, 0.0);
+        let dn = impulso(g, &self.fx, e, 0.0, 0.0);
         let dp = self.impulso_previo.replace(dn).unwrap_or(dn);
         let r = g.g_recompensa * (dp - dn).min(dp);
         let hambre = (2.0 * (g.E_eq - e) / g.E_eq).clamp(0.0, 1.0);

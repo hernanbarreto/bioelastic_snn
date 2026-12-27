@@ -120,8 +120,8 @@ impl Pong {
         self.by = self.rng.uniforme(r, c.alto - r);
         let th = radianes(self.rng.uniforme(-c.angulo_max, c.angulo_max));
         let sx = if self.rng.uniforme01() < 0.5 { 1.0 } else { -1.0 };
-        self.vx = sx * self.v_pel * th.cos();
-        self.vy = self.v_pel * th.sin();
+        self.vx = sx * self.v_pel * self.fx.cos(th);
+        self.vy = self.v_pel * self.fx.sen(th);
         self.bola = true;
         self.peloteos.push((self.t, None, 0, false));
     }
@@ -241,8 +241,8 @@ impl Mundo for Pong {
                     th += radianes(self.rng.uniforme(-self.c.giro_golpe, self.c.giro_golpe));
                     let max = radianes(self.c.angulo_max);
                     th = th.max(-max).min(max);
-                    self.vx = -self.v_pel * th.cos();
-                    self.vy = self.v_pel * th.sin();
+                    self.vx = -self.v_pel * self.fx.cos(th);
+                    self.vy = self.v_pel * self.fx.sen(th);
                     self.llegada(true);
                 } else {
                     self.error = true;

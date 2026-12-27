@@ -6,7 +6,7 @@ use std::collections::VecDeque;
 use crate::azar::Azar;
 use crate::blas::{ddot, dgemv};
 use crate::hipocampo::{ConfSueno, Hipocampo, Vigilancia};
-use crate::mate::{cuadrado, Funciones};
+use crate::mate::Funciones;
 use crate::modos::Circuito;
 use crate::profunda::{nacer, volver, ConfProfundidad, Siguiente};
 use crate::ramas::{ConfRamas, Decisor, Ramas, Vivos};
@@ -588,7 +588,7 @@ impl Cerebro {
                 let de = e - antes;
                 self.balance += a * (de - self.balance);
                 if self.c.silencio {
-                    self.potencia += a * (cuadrado(de) - self.potencia);
+                    self.potencia += a * (self.fx.cuadrado(de) - self.potencia);
                 }
                 if self.c.sustento {
                     self.cobrado = self.g.E_eq.min((self.cobrado + de).max(0.0));
@@ -1056,7 +1056,7 @@ impl Cerebro {
         }
         let mut n = (-self.c.tau * self.balance / self.g.E_eq).clamp(0.0, 1.0);
         if self.c.silencio {
-            let s = if self.potencia > 0.0 { cuadrado(self.balance) / self.potencia } else { 0.0 };
+            let s = if self.potencia > 0.0 { self.fx.cuadrado(self.balance) / self.potencia } else { 0.0 };
             self.cuenta.silencio += s;
             n *= s;
         }

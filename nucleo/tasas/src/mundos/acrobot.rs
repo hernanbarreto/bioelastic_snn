@@ -5,7 +5,7 @@ use std::f64::consts::PI;
 use super::carro::{centros, semilla_entorno};
 use super::{Economia, Episodio, Mundo};
 use crate::azar::Azar;
-use crate::mate::{cuadrado, Funciones};
+use crate::mate::Funciones;
 
 #[derive(Clone, Debug, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -44,15 +44,15 @@ pub struct Acrobot {
 }
 
 /// Las ecuaciones del libro, con brazos y masas de 1 y centros a 0.5.
-fn derivada(s: &[f64; 4], a: f64) -> [f64; 4] {
+fn derivada(fx: &Funciones, s: &[f64; 4], a: f64) -> [f64; 4] {
     let [t1, t2, d1t, d2t] = *s;
     let g = 9.8;
-    let (c2, s2) = (t2.cos(), t2.sin());
+    let (c2, s2) = (fx.cos(t2), fx.sen(t2));
     let d1 = 0.25 + (1.25 + 1.0 * c2) + 1.0 + 1.0;
     let d2 = (0.25 + 0.5 * c2) + 1.0;
-    let phi2 = 0.5 * g * (t1 + t2 - PI / 2.0).cos();
-    let phi1 = -0.5 * cuadrado(d2t) * s2 - 1.0 * d2t * d1t * s2 + 1.5 * g * (t1 - PI / 2.0).cos() + phi2;
-    let dd2 = (a + d2 / d1 * phi1 - 0.5 * cuadrado(d1t) * s2 - phi2) / (0.25 + 1.0 - cuadrado(d2) / d1);
+    let phi2 = 0.5 * g * fx.cos(t1 + t2 - PI / 2.0);
+    let phi1 = -0.5 * fx.cuadrado(d2t) * s2 - 1.0 * d2t * d1t * s2 + 1.5 * g * fx.cos(t1 - PI / 2.0) + phi2;
+    let dd2 = (a + d2 / d1 * phi1 - 0.5 * fx.cuadrado(d1t) * s2 - phi2) / (0.25 + 1.0 - fx.cuadrado(d2) / d1);
     let dd1 = -(d2 * dd2 + phi1) / d1;
     [d1t, d2t, dd1, dd2]
 }
@@ -113,13 +113,13 @@ impl Acrobot {
         let dt = 0.2;
         let h = dt / 2.0;
         let y = self.s;
-        let k1 = derivada(&y, torque);
-        let k2 = derivada(&sumar(&y, h, &k1), torque);
-        let k3 = derivada(&sumar(&y, h, &k2), torque);
-        let k4 = derivada(&sumar(&y, dt, &k3), torque);
+        let k1 = derivada(&self.fx, &y, torque);
+        let k2 = derivada(&self.fx, &sumar(&y, h, &k1), torque);
+        let k3 = derivada(&self.fx, &sumar(&y, h, &k2), torque);
+        let k4 = derivada(&self.fx, &sumar(&y, dt, &k3), torque);
         let n: [f64; 4] = std::array::from_fn(|i| y[i] + dt / 6.0 * (k1[i] + 2.0 * k2[i] + 2.0 * k3[i] + k4[i]));
         self.s = [envolver(n[0]), envolver(n[1]), n[2].max(-VEL[0]).min(VEL[0]), n[3].max(-VEL[1]).min(VEL[1])];
-        -self.s[0].cos() - (self.s[1] + self.s[0]).cos() > 1.0
+        -self.fx.cos(self.s[0]) - self.fx.cos(self.s[1] + self.s[0]) > 1.0
     }
 }
 

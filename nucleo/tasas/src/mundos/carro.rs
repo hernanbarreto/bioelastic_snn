@@ -98,7 +98,7 @@ impl Carro {
         let largo = 0.5;
         let ml = mp * largo;
         let f = if derecha { self.fuerza } else { -self.fuerza };
-        let (cos, sen) = (th.cos(), th.sin());
+        let (cos, sen) = (self.fx.cos(th), self.fx.sen(th));
         let temp = (f + ml * (thp * thp) * sen) / total;
         let thpp = (g * sen - cos * temp) / (largo * (4.0 / 3.0 - mp * (cos * cos) / total));
         let xpp = temp - ml * thpp * cos / total;

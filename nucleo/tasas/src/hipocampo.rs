@@ -160,7 +160,7 @@ fn k_esimo(a: &[f32], k: usize, m: &mut [f32]) -> f32 {
     let tramos = a.chunks_exact(16);
     let resto = tramos.remainder();
     for t in tramos {
-        if t.iter().fold(false, |h, v| h | (*v > corte)) {
+        if t.iter().map(|v| (*v > corte) as u32).sum::<u32>() > 0 {
             for v in t {
                 corte = meter(*v);
             }
@@ -225,7 +225,11 @@ impl Hipocampo {
         let (act, k) = (&self.act, self.c.k_dg);
         let corte = k_esimo(act, k, &mut self.mayores);
         self.orden.clear();
-        self.orden.extend((0..act.len() as u16).filter(|u| act[*u as usize] >= corte));
+        for (b, t) in act.chunks(16).enumerate() {
+            if t.iter().map(|v| (*v >= corte) as u32).sum::<u32>() > 0 {
+                self.orden.extend((0..t.len()).filter(|i| t[*i] >= corte).map(|i| (16 * b + i) as u16));
+            }
+        }
         if self.orden.len() > k {
             // un empate en el borde: lo decide NumPy, o el índice menor
             if fx.desempatar(act, &mut self.empate) {

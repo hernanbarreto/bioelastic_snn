@@ -24,9 +24,9 @@ const K: usize = 9;
 pub const LINEAS: usize = K * K;
 const GRAVEDAD: f64 = 0.0025;
 
-fn potencial(x: f64, v: f64) -> f64 {
-    let (min, meta) = (-GRAVEDAD / 3.0, GRAVEDAD * (3.0f64 * 0.5).sin() / 3.0);
-    (GRAVEDAD * (3.0 * x).sin() / 3.0 + 0.5 * v * v - min) / (meta - min)
+fn potencial(fx: &Funciones, x: f64, v: f64) -> f64 {
+    let (min, meta) = (-GRAVEDAD / 3.0, GRAVEDAD * fx.sen(3.0f64 * 0.5) / 3.0);
+    (GRAVEDAD * fx.sen(3.0 * x) / 3.0 + 0.5 * v * v - min) / (meta - min)
 }
 
 pub struct Montana {
@@ -120,7 +120,7 @@ impl Mundo for Montana {
     }
     fn paso(&mut self, accion: usize, spikes: f64, sinapsis: f64) {
         let (mut p, mut v) = self.s;
-        v += (accion as f64 - 1.0) * 0.001 + (3.0 * p).cos() * (-GRAVEDAD);
+        v += (accion as f64 - 1.0) * 0.001 + self.fx.cos(3.0 * p) * (-GRAVEDAD);
         v = v.clamp(-0.07, 0.07);
         p += v;
         p = p.clamp(-1.2, 0.6);
@@ -144,7 +144,7 @@ impl Mundo for Montana {
         self.ep.1 -= 1.0;
         self.ep.2 += 1;
         if self.c.moldeado != 0.0 {
-            let d = potencial(self.x, self.v) - potencial(antes.0, antes.1);
+            let d = potencial(&self.fx, self.x, self.v) - potencial(&self.fx, antes.0, antes.1);
             self.e = (self.e + self.c.moldeado * d).min(self.eco.e_max);
         }
         self.nuevo = self.fin || self.corte;
