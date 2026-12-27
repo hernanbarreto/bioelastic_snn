@@ -13,7 +13,9 @@ struct Vida {
 
     DENTRO_ Vida(const Plano& p, uint8_t* bloque, int carril) : q(p), c(p.c), b(bloque), c0(carril) {}
     template <class T> DENTRO_ T* t(Campo f, size_t i = 0) const { return (T*)(b + q.en[f] * A) + i * A + c0; }
-    template <class T> DENTRO_ T* s(Campo f, int carril) const { return (T*)(b + q.en[f] * A) + (size_t)(c0 + carril) * q.largo[f]; }
+    template <class T> DENTRO_ Tira<T> s(Campo f, int carril) const {
+        return Tira<T>((T*)(b + q.en[f] * A) + (TODO_TEJIDO ? (size_t)(c0 + carril) : (size_t)carril * q.largo[f]));
+    }
 #define F(n, i) t<float>(F_##n, i)
 #define Z(n, i) t<R>(F_##n, i)
 #define D(n, i) t<double>(F_##n, i)
@@ -152,19 +154,22 @@ struct Vida {
     DENTRO_ void base_de(int l, int v) const {
         int n = (int)c.tam[l - 1] + 1, k = q.k[l];
         const float* h = F(H, q.h0[l]) + v;
-        R *u = s<R>(F_C_U, v), *ut = Z(U, q.h0[l]) + v, *a = Z(AT, q.a0[l]) + v;
+        Tira<R> u = s<R>(F_C_U, v);
+        R *ut = Z(U, q.h0[l]) + v, *a = Z(AT, q.a0[l]) + v;
         for (int i = 0; i < k; i++) {
             const float* f = EN(h, i * n);
-            R norma = sqrt(suma<R>(n, [=] FN_LAMBDA(int j) { return (R)f[j * A] * (R)f[j * A]; })) + (R)1e-12;
+            R norma = raiz1(suma<R>(n, [=] FN_LAMBDA(int j) { return (R)f[j * A] * (R)f[j * A]; })) + (R)1e-12;
             for (int j = 0; j < n; j++) u[i * n + j] = (R)f[j * A] / norma;
         }
         for (int i = 0; i < k * n; i++) ut[i * A] = u[i];
-        for (int i = 1; i < k; i++)
-            for (int j = 0; j < i; j++) {
-                R r = 0;
-                for (int t_ = 0; t_ < n; t_++) r = fma1(u[i * n + t_], u[j * n + t_], r);
-                a[(i * k + j) * A] = r;
-            }
+        // la parte inferior de U @ U^T, fila por fila: U^T está en C_UT
+        Tira<R> tr = s<R>(F_C_UT, v), fila = s<R>(F_C_FILA, v);
+        for (int i = 0; i < k; i++)
+            for (int j = 0; j < n; j++) tr[j * k + i] = u[i * n + j];
+        for (int i = 1; i < k; i++) {
+            cadena<R>(u + i * n, 1, tr, n, k, 0, i, fila);
+            for (int j = 0; j < i; j++) a[(i * k + j) * A] = fila[j];
+        }
         I(AL_DIA, l)[v] = 1;
     }
     // Un paso de la regla de Sanger con las últimas 64 entradas de una vida.
@@ -172,29 +177,27 @@ struct Vida {
         R p = Z(POTENCIA, l)[v];
         if (p == (R)0) return;
         int n = (int)c.tam[l - 1] + 1, k = q.k[l];
-        const float* buf = s<float>(F_BUF, v) + (size_t)LOTE_HEBB * q.x0[l];
-        float *h = s<float>(F_C_H, v), *ht = s<float>(F_C_HT, v), *yb = s<float>(F_C_YB, v), *yt = s<float>(F_C_YBT, v), *cc = s<float>(F_C_C, v),
-              *d1 = s<float>(F_C_D1, v), *d2 = s<float>(F_C_D2, v), *he = F(H, q.h0[l]) + v;
+        Tira<float> buf = s<float>(F_BUF, v) + (size_t)LOTE_HEBB * q.x0[l];
+        Tira<float> h = s<float>(F_C_H, v), ht = s<float>(F_C_HT, v), yb = s<float>(F_C_YB, v), yt = s<float>(F_C_YBT, v), cc = s<float>(F_C_C, v),
+                    d1 = s<float>(F_C_D1, v), d2 = s<float>(F_C_D2, v);
+        float* he = F(H, q.h0[l]) + v;
         for (int i = 0; i < k; i++)
             for (int j = 0; j < n; j++) ht[j * k + i] = h[i * n + j] = he[(i * n + j) * A];
         sgemm(buf, ht, LOTE_HEBB, n, k, yb);
         for (int i = 0; i < LOTE_HEBB; i++)
             for (int j = 0; j < k; j++) yt[j * LOTE_HEBB + i] = yb[i * k + j];
-        for (int i = 0; i < k; i++)
-            for (int j = 0; j < k; j++) {
-                float r = 0.0f;
-                if (j <= i)
-                    for (int t_ = 0; t_ < LOTE_HEBB; t_++) r = fma1(yt[i * LOTE_HEBB + t_], yt[j * LOTE_HEBB + t_], r);
-                cc[i * k + j] = r;
-            }
+        for (int i = 0; i < k; i++) {
+            cadena<float>(yb + i, k, yb, LOTE_HEBB, k, 0, i + 1, cc + i * k);
+            for (int j = i + 1; j < k; j++) cc[i * k + j] = 0.0f;
+        }
         sgemm(yt, buf, k, LOTE_HEBB, n, d1);
         sgemm(cc, h, k, k, n, d2);
         float g = (float)(((R)0.5 / p) / (R)LOTE_HEBB);
-        for (int i = 0; i < k * n; i++) h[i] += (d1[i] - d2[i]) * g;
+        for (int i = 0; i < k * n; i++) h[i] = h[i] + (d1[i] - d2[i]) * g;
         float mayor_ = -INFINITY;
         for (int i = 0; i < k; i++) {
-            const float* f = h + i * n;
-            yb[i] = sqrtf(suma<float>(n, [=] FN_LAMBDA(int j) { return f[j] * f[j]; }));
+            Tira<float> f = h + i * n;
+            yb[i] = raiz1(suma<float>(n, [=] FN_LAMBDA(int j) { return f[j] * f[j]; }));
             mayor_ = yb[i] > mayor_ ? yb[i] : mayor_;
         }
         if (mayor_ > 1.5f) {
@@ -264,7 +267,7 @@ struct Vida {
         guarda(D(SPK_L, l), s1);
         CARRILES(v, m) {
             int32_t* nb = I(NBUF, l) + v;
-            float* f = s<float>(F_BUF, v) + (size_t)LOTE_HEBB * q.x0[l] + (size_t)*nb * n;
+            Tira<float> f = s<float>(F_BUF, v) + (size_t)LOTE_HEBB * q.x0[l] + (size_t)*nb * n;
             for (int i = 0; i < n; i++) f[i] = x[i * A + v];
             if (++*nb == LOTE_HEBB) {
                 *nb = 0;
@@ -277,17 +280,17 @@ struct Vida {
     DENTRO_ vr fila_h64(const float* a, const R* x, int n, int modo) const {
         int nb = n & ~3, r = n - nb;
         vr y(0.0f), k[4];
-        for (int j = 0; j < 4; j++) k[j] = vr(0.0f);
+        ABRE for (int j = 0; j < 4; j++) k[j] = vr(0.0f);
         if (nb) {
             if (modo == 0) {
                 for (int i = 0; i < nb; i += 4)
-                    for (int j = 0; j < 4; j++) k[j] = fm(r_de(carga(EN(a, i + j))), carga(EN(x, i + j)), k[j]);
+                    ABRE for (int j = 0; j < 4; j++) k[j] = fm(r_de(carga(EN(a, i + j))), carga(EN(x, i + j)), k[j]);
             } else if (modo == 1) {
                 for (int i = 0; i < nb; i += 2)
-                    for (int j = 0; j < 2; j++) k[j] = k[j] + r_de(carga(EN(a, i + j))) * carga(EN(x, i + j));
+                    ABRE for (int j = 0; j < 2; j++) k[j] = k[j] + r_de(carga(EN(a, i + j))) * carga(EN(x, i + j));
             } else {
                 for (int i = 0; i < nb; i += 4)
-                    for (int j = 0; j < 4; j++) k[j] = k[j] + r_de(carga(EN(a, i + j))) * carga(EN(x, i + j));
+                    ABRE for (int j = 0; j < 4; j++) k[j] = k[j] + r_de(carga(EN(a, i + j))) * carga(EN(x, i + j));
             }
             y = y + (modo == 1 ? k[0] + k[1] : (k[0] + k[2]) + (k[1] + k[3]));
         }
@@ -397,7 +400,14 @@ struct Vida {
         guarda(I(PASOS, 0), pasos);
         cuenta(Q_necesidad, d_de(acota(necesidad, cero, uno)));
         vr bal = carga(Z(BALANCE, 0));
-        bal = si(ar(carga(I(HAY_E, 0)) != vi(0)), bal + vr((R)c.a_balance) * ((e - carga(Z(E_PREVIA, 0))) - bal), bal);
+        mr habia = ar(carga(I(HAY_E, 0)) != vi(0));
+        vr de = e - carga(Z(E_PREVIA, 0));
+        bal = si(habia, bal + vr((R)c.a_balance) * (de - bal), bal);
+        if (c.con_silencio) {
+            vr pm = carga(Z(POT_MOV, 0));
+            guarda_si(habia, Z(POT_MOV, 0), pm + vr((R)c.a_balance) * (de * de - pm));
+        }
+        if (c.con_sustento) guarda_si(habia, Z(COBRADO, 0), menor(vr((R)c.E_eq), mayor(carga(Z(COBRADO, 0)) + de, cero)));
         guarda(Z(BALANCE, 0), bal);
         guarda(Z(E_PREVIA, 0), e);
         guarda(I(HAY_E, 0), vi(1));
@@ -509,13 +519,91 @@ struct Vida {
     }
 
     // Percibe T_X. Devuelve el valor del estado.
-    DENTRO_ vr percibir(vd& spk) const {
+    // Un paso del crítico de lo desconocido, en los carriles de m; en los demás, que duermen, olvida dónde estaba.
+    DENTRO_ void conocer(mf m, vd& syn) const {
+        const vr cero((R)0), uno((R)1), piso((R)1e-9), res((R)c.resolucion), gl((R)(c.gamma * c.lam));
+        const mr m_ = ar(m);
+        const int ns = q.ns;
+        const float* e = F(ACT, 0);
+        R *z = Z(T_XZ, 0), *u = Z(X_U, 0), *hu = Z(X_E, 0);
+        vr s_ = mayor(suma<vr>(ns, [=] FN_LAMBDA(int i) { return r_de(carga(EN(e, i))); }), piso);
+        for (int i = 0; i < ns; i++) guarda(EN(z, i), r_de(carga(EN(e, i))) / s_);
+        mf sigue = m & (carga(I(X_HAY, 0)) != vi(0));
+        mr sg = ar(sigue);
+        vr delta = si(sg, vr((R)c.gamma) * ddot(z, u, ns) - carga(Z(X_V, 0)), si(m_, carga(Z(X_D, 0)), cero));
+        guarda(Z(X_D, 0), delta);
+        vr k = vr((R)c.eta_critico) * delta / si(sg, carga(Z(X_P, 0)), uno);
+        vi cambian(0);
+        for (int i = 0; i < ns; i++) {
+            vr d = k * carga(EN(hu, i));
+            mr si_ = sg & (valor_abs(d) >= res);
+            guarda_si(sg, EN(u, i), acota(carga(EN(u, i)) + si(si_, d, cero), cero, uno));
+            cambian = cambian + si(a32(si_), 1, 0);
+        }
+        vd n = d_de(cambian);
+        syn = syn + n;
+        cuenta(Q_syn_desconocido, n);
+        for (int i = 0; i < ns; i++) guarda_si(m_, EN(hu, i), gl * carga(EN(hu, i)) + carga(EN(z, i)));
+        guarda_si(m_, Z(X_P, 0), mayor(ddot(z, z, ns), piso));
+        vr v = ddot(z, u, ns);
+        guarda_si(m_, Z(X_V, 0), v);
+        guarda(I(X_HAY, 0), si(m, 1, 0));
+        cuenta(Q_delta_u_abs, m, d_de(valor_abs(delta)));
+        cuenta(Q_valor_desconocido, m, d_de(v));
+    }
+    // Las preferencias de explorar aprenden del cambio de lo desconocido.
+    DENTRO_ void aprender_a_explorar(mr m, vr ganancia, vr norma, vd& syn) const {
+        const vr cero((R)0), res((R)c.resolucion), tau((R)c.tau_explorar);
+        vr du = acota(vr((R)c.explorar) * carga(Z(X_D, 0)), vr((R)-5), vr((R)5));
+        vr k = vr((R)c.eta_actor) * ganancia * du / norma;
+        R* w = Z(X_W, 0);
+        const R* e = Z(EA, 0);
+        vi cambian(0);
+        for (int i = 0; i < (int)c.n_acc * q.nf; i++) {
+            vr wi = carga(EN(w, i)), d = -wi / tau + k * carga(EN(e, i));
+            mr si_ = m & (valor_abs(d) >= res);
+            guarda(EN(w, i), wi + si(si_, d, cero));
+            cambian = cambian + si(a32(si_), 1, 0);
+        }
+        vd n = d_de(cambian);
+        syn = syn + n;
+        cuenta(Q_syn_explorar, n);
+    }
+    // Cuánto explorar ahora y hacia dónde: suma el sesgo a los logits.
+    DENTRO_ void explorar(mf m, R* logit) const {
+        const vr cero((R)0), uno((R)1);
+        const int na = (int)c.n_acc;
+        vr bal = carga(Z(BALANCE, 0)), n = acota(vr((R)-c.tau) * bal / vr((R)c.E_eq), cero, uno);
+        if (c.con_silencio) {
+            vr pm = carga(Z(POT_MOV, 0));
+            mr hay = pm > cero;
+            vr s_ = si(hay, bal * bal / si(hay, pm, uno), cero);
+            cuenta(Q_silencio, m, d_de(s_));
+            n = n * s_;
+        }
+        if (c.con_sustento) n = si(carga(Z(COBRADO, 0)) > cero, cero, n);
+        R* b_ = Z(T_SES, 0);
+        dgemv(Z(X_W, 0), Z(PHI, 0), na, q.nf, b_);
+        for (int i = 0; i < na; i++) guarda(EN(b_, i), carga(EN(b_, i)) * n);
+        const R* f = b_;
+        vr media = suma<vr>(na, [=] FN_LAMBDA(int i) { return carga(EN(f, i)); }) / vr((R)na), alto(-(R)INFINITY);
+        for (int i = 0; i < na; i++) {
+            vr b1 = carga(EN(b_, i)) - media;
+            guarda(EN(logit, i), carga(EN(logit, i)) + b1);
+            alto = mayor(alto, valor_abs(b1));
+        }
+        cuenta(Q_necesidad_explorar, m, d_de(n));
+        cuenta(Q_sesgo_explorar, m, d_de(alto));
+    }
+
+    DENTRO_ vr percibir(vd& spk, vd& syn) const {
         mf m = carga(I(PENDIENTES, 0)) <= vi(0);
         mr m_ = ar(m);
         guarda(I(HAY_PREVIO, 0), si(m, 1, 0));
         const R* x = Z(T_X, 0);
         // la que duerme no percibe: su actividad de antes no se vuelve a usar, porque hay_previo queda en 0
         for (int i = 0; i < q.ns; i++) guarda(F(ACT, i), acota(f_de(carga(EN(x, i))), vf(0.0f), vf(1.0f)));
+        if (c.con_explorar) conocer(m, syn);
         propagar(F(ACT, 0));
         vd s_ = si(a64(m), spikes(F(ACT, 0)), vd(0.0));
         spk = spk + s_;
@@ -545,8 +633,10 @@ struct Vida {
     }
     DENTRO_ void aprender(mf m, vr delta, vr ganancia, vd& syn) const {
         delta = acota(delta, vr((R)-5), vr((R)5));
-        mr m_ = ar(m & (carga(I(PENDIENTES, 0)) <= vi(0))) & (delta != vr((R)0));
-        vr norma = vr((R)1) + ddot(Z(PHI, 0), Z(PHI, 0), q.nf), k = ganancia * delta / norma;
+        mr despierta = ar(m & (carga(I(PENDIENTES, 0)) <= vi(0))), m_ = despierta & (delta != vr((R)0));
+        vr norma = vr((R)1) + ddot(Z(PHI, 0), Z(PHI, 0), q.nf);
+        if (c.con_explorar) aprender_a_explorar(despierta, ganancia, norma, syn);
+        vr k = ganancia * delta / norma;
         vd n = d_de(ajustar(m_, Z(WC, 0), Z(EC, 0), q.nf, vr((R)c.eta_critico) * k)) +
                d_de(ajustar(m_, Z(WA, 0), Z(EA, 0), (int)c.n_acc * q.nf, vr((R)c.eta_actor) * k));
         syn = syn + n;
@@ -558,9 +648,11 @@ struct Vida {
         mr m_ = ar(m);
         R *logit = Z(T_LOGIT, 0), *pi = Z(T_PI, 0);
         dgemv(Z(WA, 0), Z(PHI, 0), na, nf, logit);
+        for (int i = 0; i < na; i++) guarda(EN(logit, i), carga(EN(logit, i)) + vr((R)0));
+        if (c.con_explorar) explorar(m, logit);
         vr t_ = mayor(temperatura, vr((R)1e-3)), alto(-(R)INFINITY);
         for (int i = 0; i < na; i++) {
-            vr z = (carga(EN(logit, i)) + vr((R)0)) / t_;
+            vr z = carga(EN(logit, i)) / t_;
             guarda(EN(pi, i), z);
             alto = mayor(alto, z);
         }
@@ -616,7 +708,7 @@ struct Vida {
         codificar(carga(I(ACCION, 0)));
         guarda(Z(T_X, n - 2), ham);
         guarda(Z(T_X, n - 1), uno);
-        vr v = percibir(spk);
+        vr v = percibir(spk, syn);
         vr gan = uno + vr((R)c.k_plast_activacion) * ea;
         aprender(carga(I(HAY_V, 0)) != vi(0), r + vr((R)c.gamma) * v - carga(Z(V_PREV, 0)), gan, syn);
         guarda(Z(V_PREV, 0), v);

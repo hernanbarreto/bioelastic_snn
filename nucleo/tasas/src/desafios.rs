@@ -410,6 +410,15 @@ pub struct Llegada {
     pub desafio: Desafio,
     /// La semilla del mundo.
     pub semilla: u64,
+    /// Partes que se traen de otra red antes de entrar: (parte, red). Es un diagnóstico; la referencia no lo tiene.
+    #[serde(default)]
+    pub injertos: Vec<(String, String)>,
+    /// La energía con que entra, en lugar de la que traía.
+    #[serde(default)]
+    pub energia: Option<f64>,
+    /// Devuelve todos los intentos y la energía cada 500 pasos.
+    #[serde(default)]
+    pub detalle: bool,
 }
 
 /// Una cadena de llegadas (`exp_transferencia.py`, una).
@@ -434,7 +443,16 @@ pub fn correr_cadena(c: ConfCadena, fx: Funciones) -> Result<Value, String> {
     let mut out = Vec::new();
     for l in &c.llegadas {
         let i = redes.iter().rposition(|r| r.0 == l.de).ok_or_else(|| format!("no hay red {:?}", l.de))?;
-        let (mut ag, e) = (redes[i].1.clone(), redes[i].2);
+        let (mut ag, mut e) = (redes[i].1.clone(), redes[i].2);
+        for (parte, de) in &l.injertos {
+            let otra = &redes.iter().rev().find(|r| &r.0 == de).ok_or_else(|| format!("no hay red {de:?}"))?.1;
+            if parte == "emocion" {
+                ag.emo = otra.emo.clone();
+            } else {
+                ag.cerebro.injertar(parte, &otra.cerebro, Desafios::n_ojo(c.ojo_propio))?;
+            }
+        }
+        e = l.energia.unwrap_or(e);
         let (r, e) = llegar(&mut ag, l, e, &c, fx)?;
         out.push(r);
         if let Some(n) = &l.guarda {
@@ -457,9 +475,23 @@ fn llegar(ag: &mut Agente, l: &Llegada, e: f64, c: &ConfCadena, fx: Funciones) -
     let t0 = ag.cerebro.suf.as_ref().map_or(0, |s| s.t);
     let sabia = ag.cerebro.sabe();
     let mut syn = None;
+    let mut energias = Vec::new();
+    // con la pelota encima y con la pelota a un lado: cuántas veces, y cuántas se quedó quieta, cada 2 000 pasos
+    let mut quieta: Vec<[u32; 4]> = Vec::new();
     while !m.fin {
+        let encima = m.alineada();
+        let tramo = m.t as usize / 2000;
         let (a, s, y) = ag.paso(&mut m);
         m.paso(a, s, y);
+        if l.detalle && d.juego == "atrapar" {
+            quieta.resize(tramo + 1, [0; 4]);
+            let k = if encima { 0 } else { 2 };
+            quieta[tramo][k] += 1;
+            quieta[tramo][k + 1] += (a == 1) as u32;
+        }
+        if l.detalle && m.t % 500 == 1 {
+            energias.push(m.energia());
+        }
         if syn.is_none() && m.fases[0].domina {
             syn = Some(sinapsis(&ag.cerebro) - s0);
         }
@@ -472,6 +504,11 @@ fn llegar(ag: &mut Agente, l: &Llegada, e: f64, c: &ConfCadena, fx: Funciones) -
         "sinapsis": syn.unwrap_or_else(|| sinapsis(&ag.cerebro) - s0), "primeros": i.iter().take(40).map(|x| x.1).collect::<Vec<_>>(),
         "acierto": if i.is_empty() { None } else { Some(media(aciertos(i), i.len())) }, "E": m.energia(),
     });
+    if l.detalle {
+        r["intentos"] = json!(i.iter().map(|x| if x.1 == 1 { '1' } else { '0' }).collect::<String>());
+        r["energias"] = json!(energias);
+        r["quieta"] = json!(quieta);
+    }
     let q = &ag.cerebro;
     if let Some(s) = &q.suf {
         r["llega_en_reposo"] = json!(sabia);

@@ -12,6 +12,7 @@ pub mod externo;
 pub mod ffi;
 pub mod hipocampo;
 pub mod lote;
+pub mod locales;
 pub mod mate;
 pub mod modos;
 pub mod mundos;

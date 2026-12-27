@@ -4,7 +4,7 @@
 #define SZ(n) s<R>(F_##n, v)
 
     // ---- el índice: clave del giro -> episodio, con sondeo lineal
-    DENTRO_ static uint32_t huella(const uint16_t* k, int n) {
+    DENTRO_ static uint32_t huella(Tira<const uint16_t> k, int n) {
         u64 h = 0xcbf29ce484222325ull;
         for (int i = 0; i < n; i++) {
             h = (h ^ k[i]) * 0x9e3779b97f4a7c15ull;
@@ -12,22 +12,22 @@
         }
         return (uint32_t)(h ^ (h >> 32));
     }
-    DENTRO_ static bool misma(const uint16_t* a, const uint16_t* b_, int n) {
+    DENTRO_ static bool misma(Tira<const uint16_t> a, Tira<const uint16_t> b_, int n) {
         for (int i = 0; i < n; i++)
             if (a[i] != b_[i]) return false;
         return true;
     }
     // El lugar de la clave en la tabla, o el vacío donde iría.
-    DENTRO_ int lugar(int v, const uint16_t* clave) const {
-        const int32_t* t_ = SI(TABLA);
-        const uint16_t* todas = s<uint16_t>(F_EP_CLAVE, v);
+    DENTRO_ int lugar(int v, Tira<const uint16_t> clave) const {
+        Tira<int32_t> t_ = SI(TABLA);
+        Tira<uint16_t> todas = s<uint16_t>(F_EP_CLAVE, v);
         int n = (int)c.k_dg, tope = q.tabla - 1, i = (int)(huella(clave, n) & (uint32_t)tope);
         while (t_[i] && !misma(todas + (size_t)(t_[i] - 1) * n, clave, n)) i = (i + 1) & tope;
         return i;
     }
     DENTRO_ void borrar(int v, int i) const {
-        int32_t* t_ = SI(TABLA);
-        const uint16_t* todas = s<uint16_t>(F_EP_CLAVE, v);
+        Tira<int32_t> t_ = SI(TABLA);
+        Tira<uint16_t> todas = s<uint16_t>(F_EP_CLAVE, v);
         int n = (int)c.k_dg, tope = q.tabla - 1, j = i;
         for (;;) {
             j = (j + 1) & tope;
@@ -41,26 +41,52 @@
         t_[i] = 0;
     }
 
+    // La expansión fija del giro: la de esta vida, o si es común, la del primer carril del grupo.
+    DENTRO_ Tira<const float> giro_de(int v) const { return c.giro_comun ? Tira<const float>((const float*)(b + q.en[F_DG] * A)) : Tira<const float>(s<float>(F_DG, v)); }
+    // Si alguno de los P que siguen pasa el corte, o con igual también lo alcanza. `n_dg` es múltiplo de P.
+    DENTRO_ static bool hay_mayor(Tira<const float> a, float corte, bool igual) {
+#ifdef LOTE_PLACA
+        return a[0] > corte || (igual && a[0] == corte);
+#else
+        vf v = carga(a);
+        return alguno(igual ? v >= vf(corte) : v > vf(corte));
+#endif
+    }
     // Las unidades activas del giro dentado, en orden: las k mayores; con un empate, el índice menor.
-    DENTRO_ void clave_de(int v, const float* x) const {
+    DENTRO_ void clave_de(int v, Tira<const float> x) const {
         int n = (int)c.n_dg, k = (int)c.k_dg;
-        float *act = s<float>(F_C_ACT, v), *may = s<float>(F_C_MAY, v);
-        uint16_t* sale = s<uint16_t>(F_C_CLAVE, v);
-        giro(s<float>(F_DG, v), x, n, q.ns, act);
+        Tira<float> act = s<float>(F_C_ACT, v), may = s<float>(F_C_MAY, v);
+        Tira<uint16_t> sale = s<uint16_t>(F_C_CLAVE, v);
+        giro(giro_de(v), x, n, q.ns, act);
         for (int i = 0; i < k; i++) may[i] = -INFINITY;
-        float corte = -INFINITY;
-        for (int i = 0; i < n; i++)
-            if (act[i] > corte) {
-                int j = k - 1;
-                while (j > 0 && may[j - 1] < act[i]) may[j] = may[j - 1], j--;
-                may[j] = act[i];
-                corte = may[k - 1];
-            }
+        float corte = -INFINITY, piso_ = -INFINITY;
+#ifndef LOTE_PLACA
+        if (k <= 16) {
+            // de 16 columnas, cada una tiene un máximo: el menor de los 16 no pasa al corte, y lo que está por debajo no puede entrar
+            vf m0(-INFINITY), m1(-INFINITY);
+            for (int i = 0; i < n; i += 16) m0 = mayor(m0, carga(act + i)), m1 = mayor(m1, carga(act + i + (16 - P)));
+            float t_[2 * P];
+            guarda(t_, m0), guarda(t_ + P, m1);
+            piso_ = INFINITY;
+            for (int i = 0; i < 2 * P; i++) piso_ = t_[i] < piso_ ? t_[i] : piso_;
+        }
+#endif
+        for (int b_ = 0; b_ < n; b_ += P)
+            if (hay_mayor(act + b_, piso_ > corte ? piso_ : corte, true))
+                for (int i = b_; i < b_ + P && i < n; i++)
+                    if (act[i] > corte && act[i] >= piso_) {
+                        int j = k - 1;
+                        while (j > 0 && may[j - 1] < act[i]) may[j] = may[j - 1], j--;
+                        may[j] = act[i];
+                        corte = may[k - 1];
+                    }
         int mayores = 0, hay = 0;
         for (int i = 0; i < k; i++) mayores += may[i] > corte;
         int quedan = k - mayores;
-        for (int i = 0; i < n && hay < k; i++)
-            if (act[i] > corte || (act[i] == corte && quedan-- > 0)) sale[hay++] = (uint16_t)i;
+        for (int b_ = 0; b_ < n && hay < k; b_ += P)
+            if (hay_mayor(act + b_, corte, true))
+                for (int i = b_; i < b_ + P && i < n && hay < k; i++)
+                    if (act[i] > corte || (act[i] == corte && quedan-- > 0)) sale[hay++] = (uint16_t)i;
     }
 
     DENTRO_ int abrir(int v, int clase) const {
@@ -78,22 +104,22 @@
         SI(AS_N)[i] = SI(AS_ULTIMA)[i] = SI(AS_OFRECIDOS)[i] = SI(AS_GUARDADOS)[i] = SI(AS_VALIDOS)[i] = SI(AS_HAY)[i] = 0;
         SZ(AS_D)[i] = SZ(AS_REF)[i] = SZ(AS_SONDA)[i] = SZ(AS_REAL)[i] = 0;
         SZ(AS_DEBIL)[i] = 1;
-        R* mu = SZ(AS_MU) + (size_t)i * q.ns;
+        Tira<R> mu = SZ(AS_MU) + (size_t)i * q.ns;
         for (int j = 0; j < q.ns; j++) mu[j] = 0;
         return i;
     }
     // Una muestra despierta: la percepción de ACT y el símbolo que le siguió. Verdadero si guardó un episodio.
     DENTRO_ bool observar(int v, int clase) const {
         int n = q.ns;
-        float* x = s<float>(F_C_X, v);
+        Tira<float> x = s<float>(F_C_X, v);
         const float* e = F(ACT, 0) + v;
         for (int i = 0; i < n; i++) x[i] = e[i * A];
         int32_t* vig = I(N_VIGILIA, 0) + v;
         ++*vig;
         int i = I(ACTUAL, clase)[v] - 1;
-        R* mus = SZ(AS_MU);
+        Tira<R> mus = SZ(AS_MU);
         if (i >= 0 && SI(AS_N)[i] >= c.n_min && SZ(AS_D)[i] > 0) {
-            const R* mu = mus + (size_t)i * n;
+            Tira<R> mu = mus + (size_t)i * n;
             R d = suma<R>(n, [=] FN_LAMBDA(int j) { return ((R)x[j] - mu[j]) * ((R)x[j] - mu[j]); }) / SZ(AS_D)[i];
             R* nov = Z(NOVEDAD, 0) + v;
             *nov += (R)(1.0 / 100.0) * (d - *nov);
@@ -109,7 +135,8 @@
             i = abrir(v, clase);
             I(ACTUAL, clase)[v] = i + 1;
         }
-        R *mu = mus + (size_t)i * n, *d = SZ(AS_D) + i;
+        Tira<R> mu = mus + (size_t)i * n;
+        R* d = &SZ(AS_D)[i];
         int n0 = SI(AS_N)[i], n1 = n0 + 1;
         SI(AS_N)[i] = n1;
         R b_ = (R)1 / (R)(n1 < c.n_max ? n1 : (int)c.n_max);
@@ -122,9 +149,9 @@
         SI(AS_ULTIMA)[i] = *vig;
         clave_de(v, x);
         int k = (int)c.k_dg, m = (int)c.por_asamblea;
-        uint16_t *clave = s<uint16_t>(F_C_CLAVE, v), *claves = s<uint16_t>(F_EP_CLAVE, v);
-        uint8_t* ref = s<uint8_t>(F_EP_REF, v);
-        int32_t* t_ = SI(TABLA);
+        Tira<uint16_t> clave = s<uint16_t>(F_C_CLAVE, v), claves = s<uint16_t>(F_EP_CLAVE, v);
+        Tira<uint8_t> ref = s<uint8_t>(F_EP_REF, v);
+        Tira<int32_t> t_ = SI(TABLA);
         int l = lugar(v, clave);
         if (t_[l]) {
             int ep = t_[l] - 1;
@@ -157,7 +184,7 @@
             if (t_[viejo] == ep + 1) borrar(v, viejo);
         }
         I(GUARDADOS, 0)[v]++;
-        uint8_t* ex = s<uint8_t>(F_EP_X, v) + (size_t)ep * n;
+        Tira<uint8_t> ex = s<uint8_t>(F_EP_X, v) + (size_t)ep * n;
         for (int j = 0; j < n; j++) {
             double y = (double)x[j] * 255.0;
             ex[j] = (uint8_t)(int)((y + 4503599627370496.0) - 4503599627370496.0);
@@ -171,27 +198,27 @@
     DENTRO_ void error_real(int v, int clase, R e) const {
         int i = I(ACTUAL, clase)[v] - 1;
         if (i < 0) return;
-        R* r = SZ(AS_REAL) + i;
+        R* r = &SZ(AS_REAL)[i];
         *r = SI(AS_HAY)[i] & 4 ? *r + (R)0.1 * (e - *r) : e;
         SI(AS_HAY)[i] |= 4;
     }
     DENTRO_ bool madura(int v, int i) const { return SI(AS_N)[i] >= c.n_min && SI(AS_VALIDOS)[i] > 0; }
     // El episodio que ocupa el lugar j entre los no refutados de la asamblea i.
     DENTRO_ int valido(int v, int i, int j) const {
-        const uint8_t* ref = s<uint8_t>(F_EP_REF, v) + (size_t)i * c.por_asamblea;
+        Tira<uint8_t> ref = s<uint8_t>(F_EP_REF, v) + (size_t)i * c.por_asamblea;
         int e = 0;
         for (;; e++)
             if (!ref[e] && j-- == 0) return i * (int)c.por_asamblea + e;
     }
     DENTRO_ void leer(int v, int ep, float* e) const {
-        const uint8_t* x = s<uint8_t>(F_EP_X, v) + (size_t)ep * q.ns;
+        Tira<uint8_t> x = s<uint8_t>(F_EP_X, v) + (size_t)ep * q.ns;
         for (int i = 0; i < q.ns; i++) e[i * A + v] = (float)((double)x[i] / 255.0);
     }
 
     // m episodios para repasar, con más probabilidad los de las asambleas más débiles. Falso si no hay nada.
     DENTRO_ bool generar(int v, int m) const {
-        int32_t *lista = SI(C_LISTA), *eleg = SI(C_ELEG), *epi = SI(C_EPI), *clase = SI(C_CLASE);
-        R *cdf = SZ(C_CDF), *debil = SZ(AS_DEBIL);
+        Tira<int32_t> lista = SI(C_LISTA), eleg = SI(C_ELEG), epi = SI(C_EPI), clase = SI(C_CLASE);
+        Tira<R> cdf = SZ(C_CDF), debil = SZ(AS_DEBIL);
         int n = 0, na = I(N_ASAM, 0)[v];
         for (int i = 0; i < na; i++)
             if (madura(v, i)) lista[n++] = i;
@@ -229,7 +256,7 @@
         int n = (int)c.muestras;
         CARRILES(v, m) {
             int i = en(cual, v);
-            int32_t* epi = SI(C_EPI);
+            Tira<int32_t> epi = SI(C_EPI);
             for (int r = 0; r < n; r++) epi[r] = entero(azar(AZ_VIGILANCIA, v), (uint32_t)SI(AS_VALIDOS)[i]);
             for (int r = 0; r < n; r++) epi[r] = valido(v, i, epi[r]);
         }
@@ -253,9 +280,9 @@
         return media;
     }
     DENTRO_ bool fiel(int v) const { return !I(HAY_BRECHA, 0)[v] || Z(BRECHA, 0)[v] <= (R)c.margen_fiel; }
-    DENTRO_ R medir_necesidad(int v, const int32_t* l, int n) const {
+    DENTRO_ R medir_necesidad(int v, Tira<const int32_t> l, int n) const {
         if (!n) return 0;
-        const R *so = SZ(AS_SONDA), *re = SZ(AS_REF);
+        Tira<R> so = SZ(AS_SONDA), re = SZ(AS_REF);
         return suma<R>(n, [=] FN_LAMBDA(int j) {
                    R d = so[l[j]] - re[l[j]];
                    return d > (R)0 ? d : (R)0;
@@ -276,7 +303,7 @@
         mf hay = no(m) & m;
         CARRILES(v, m) {
             I(V_SONDAS, 0)[v]++;
-            int32_t* lista = SI(C_LISTA);
+            Tira<int32_t> lista = SI(C_LISTA);
             int n = 0, na = I(N_ASAM, 0)[v], t_ = I(N_VIGILIA, 0)[v];
             for (int i = 0; i < na; i++)
                 if (madura(v, i) && t_ - SI(AS_ULTIMA)[i] < c.n_ausente) lista[n++] = i;
@@ -300,7 +327,7 @@
             }
         }
         CARRILES(v, m) {
-            int32_t *lista = SI(C_LISTA), *aus = SI(C_AUS);
+            Tira<int32_t> lista = SI(C_LISTA), aus = SI(C_AUS);
             int n = 0, na = I(N_ASAM, 0)[v], t_ = I(N_VIGILIA, 0)[v], tope = (int)c.max_ausentes;
             if (fiel(v))
                 for (int i = 0; i < na; i++)
@@ -336,14 +363,14 @@
             vr e = sonda(sigue, cual, gasto);
             CARRILES(v, sigue) {
                 int i = en(cual, v);
-                R* o = SZ(AS_SONDA) + i;
+                R* o = &SZ(AS_SONDA)[i];
                 *o = SI(AS_HAY)[i] & 2 ? *o + (R)0.5 * (en(e, v) - *o) : en(e, v);
                 SI(AS_HAY)[i] |= 2;
             }
         }
         CARRILES(v, m) {
             int n = en(cuantas, v);
-            const int32_t* aus = SI(C_AUS);
+            Tira<int32_t> aus = SI(C_AUS);
             I(V_AUSENTES, 0)[v] += n;
             R ne = medir_necesidad(v, aus, n);
             Z(NECESIDAD, 0)[v] = ne;
@@ -393,7 +420,7 @@
         CARRILES(v, hay) {
             int k = en(cuantos, v);
             for (int r = 0; r < k; r++) {
-                R* de = SZ(AS_DEBIL) + SI(C_LISTA)[SI(C_ELEG)[r]];
+                R* de = &SZ(AS_DEBIL)[SI(C_LISTA)[SI(C_ELEG)[r]]];
                 *de += (R)0.1 * (errores[r * A + v] - *de);
             }
             D(CUENTA, Q_repasos)[v] += (double)k;
@@ -416,12 +443,12 @@
             if (!alguno(puede)) continue;
             vr er = sonda(puede, cual, gasto);
             CARRILES(v, puede) {
-                R* o = SZ(AS_SONDA) + en(cual, v);
+                R* o = &SZ(AS_SONDA)[en(cual, v)];
                 *o += (R)0.5 * (en(er, v) - *o);
             }
         }
         CARRILES(v, revisa) {
-            const int32_t* al = SI(L_ALARMA);
+            Tira<int32_t> al = SI(L_ALARMA);
             int n = I(N_ALARMA, 0)[v];
             R ne = medir_necesidad(v, al, n);
             Z(NECESIDAD, 0)[v] = ne;
@@ -431,7 +458,7 @@
                 if (ne >= (R)c.theta_on) {
                     // lo que el sueño no reparó se acepta como cambiado
                     for (int j = 0; j < n; j++) {
-                        R *re = SZ(AS_REF) + al[j], so = SZ(AS_SONDA)[al[j]];
+                        R *re = &SZ(AS_REF)[al[j]], so = SZ(AS_SONDA)[al[j]];
                         *re = so > *re ? so : *re;
                     }
                     I(V_HABITUACIONES, 0)[v]++;

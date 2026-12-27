@@ -9,7 +9,8 @@ use serde_json::{json, Value};
 
 use crate::agente::Agente;
 use crate::azar::Azar;
-use crate::hipocampo::{huella, Asamblea, Hipocampo, Vigilancia};
+use crate::cerebro::ConfCerebro;
+use crate::hipocampo::{huella, Asamblea, ConfSueno, Hipocampo, Vigilancia};
 use crate::mate::Funciones;
 use crate::mundos::{acrobot, atrapar, carro, montana, pong, Economia};
 use crate::vida::{correr, resumir, ConfMundo, ConfVida, PongAnotado, Ventana};
@@ -31,8 +32,10 @@ struct Conf {
     con_siguiente: i64,
     reposo: i64,
     periodo_critico: i64,
-    sueno: [i64; 13],
-    red: [f64; 16],
+    /// Si explora, con silencio y con sustento.
+    explorar: [i64; 3],
+    sueno: [i64; 14],
+    red: [f64; 18],
     umbrales: [f64; 4],
     genes: [f64; 14],
     eco: [f64; 4],
@@ -40,6 +43,7 @@ struct Conf {
 }
 
 type Avanzar = unsafe extern "C" fn(*const u64, *mut u8, i64, i64, c_int) -> c_int;
+type Bajar = unsafe extern "C" fn(*const u64, *mut u8, i64) -> c_int;
 type Campo = unsafe extern "C" fn(*const u64, *const c_char, *mut i64, *mut i64, *mut c_int, *mut c_int) -> c_int;
 
 /// Las entradas de la biblioteca del motor.
@@ -50,6 +54,8 @@ pub struct Motor {
     campo: Campo,
     avanzar: Avanzar,
     ancho: unsafe extern "C" fn() -> c_int,
+    /// Trae los bloques enteros a la memoria del anfitrión y suelta los de la placa; en CPU no hace nada.
+    bajar: Bajar,
 }
 
 /// Lo que un mundo le da al lote: su número, sus constantes y su estado.
@@ -394,13 +400,33 @@ fn configurar(m: &impl EnLote, c: &ConfVida, cual: i64) -> Result<Conf, String> 
     let (k, g) = (&c.cerebro, &c.genes);
     let no = |hay: bool, que: &str| if hay { Err(format!("{que} no está en el lote")) } else { Ok(()) };
     no(k.plasticidad != "completa" || k.compuerta != "alostatica_informacion" || k.salida != "logodds", "otra plasticidad, compuerta o salida")?;
-    no(k.explorar > 0.0 || k.silencio || k.suficiencia.is_some() || k.ramas.is_some() || !k.sin.is_empty(), "explorar, la suficiencia, las ramas o sacar piezas")?;
+    // todos los campos, por su nombre: una pieza nueva del cerebro o del sueño no compila hasta decidir acá qué hace el lote con ella
+    #[rustfmt::skip]
+    let ConfCerebro {
+        // las lleva
+        ocultas: _, eta: _, amp: _, resolucion: _, semilla: _, escala_rasgos: _, tau: _, kappa: _, tau_balance: _, tau_error: _, eps_pred: _, theta: _,
+        delta: _, tau_lento: _, periodo_critico: _, modos: _, accion_reposo: _, explorar: _, tau_explorar: _, silencio: _, sustento: _, profundidad: _,
+        // solo cuentan con una pieza que se rechaza
+        p_azar: _, precios: _, tau_soltar: _, eta_marco: _, marco_azar: _,
+        // se miran acá o arriba
+        plasticidad: _, compuerta: _, salida: _, sueno, suficiencia, ramas, sin, explorar_azar, lee_anticipo, soltar, marco,
+    } = k;
+    no(suficiencia.is_some() || ramas.is_some() || !sin.is_empty(), "la suficiencia, las ramas o sacar piezas")?;
+    no(explorar_azar.is_some() || lee_anticipo.k > 0.0 || *soltar > 0.0 || *marco > 0.0, "explorar_azar, lee_anticipo, soltar o el marco propio")?;
     no(c.tendencia != 0.0 || c.registrar, "la tendencia o el registro paso a paso")?;
     no(k.ocultas.is_empty() || k.ocultas.len() + 1 > CAPAS, "esa cantidad de capas")?;
     let ns = m.n_sentidos();
     no(k.modos > 0.0 && k.ocultas.iter().chain([&ns]).any(|n| *n > 255), "una capa de más de 255 con modos")?;
-    if let Some(s) = &k.sueno {
-        no(!s.seguro || s.goteo || s.reposo || s.cobra_hipocampo || !s.prioridad || !s.separacion || !s.indice || s.n_dg % 4 != 0, "ese sueño")?;
+    if let Some(s) = sueno {
+        #[rustfmt::skip]
+        let ConfSueno {
+            por_asamblea: _, k_dg: _, n_sonda: _, muestras: _, max_ausentes: _, n_ausente: _, max_repasos: _, margen_fiel: _, bloque: _,
+            repasos_por_paso: _, theta_on: _, theta_off: _, n_max: _, n_min: _, theta_ctx: _, semilla_giro: _,
+            // `chequeo` es del sueño que no es seguro; `reserva`, del goteo; `k` y `memoria`, del generativo, que el cerebro ya rechaza
+            chequeo: _, reserva: _, k: _, memoria: _,
+            seguro: _, goteo: _, reposo: _, cobra_hipocampo: _, prioridad: _, separacion: _, indice: _, n_dg: _,
+        } = s;
+        no(!s.seguro || s.goteo || s.reposo || s.cobra_hipocampo || !s.prioridad || !s.separacion || !s.indice || s.n_dg % 16 != 0, "ese sueño")?;
     }
     let mut tam = [0; CAPAS + 1];
     tam[0] = ns as i64;
@@ -424,6 +450,7 @@ fn configurar(m: &impl EnLote, c: &ConfVida, cual: i64) -> Result<Conf, String> 
         con_siguiente: p.is_some_and(|p| p.siguiente > 0.0) as i64,
         reposo: k.accion_reposo.map_or(-1, |a| a as i64),
         periodo_critico: k.periodo_critico,
+        explorar: [(k.explorar > 0.0) as i64, k.silencio as i64, k.sustento as i64],
         sueno: [
             tope,
             s.por_asamblea as i64,
@@ -438,6 +465,7 @@ fn configurar(m: &impl EnLote, c: &ConfVida, cual: i64) -> Result<Conf, String> 
             s.repasos_por_paso,
             s.n_min,
             s.n_max,
+            s.semilla_giro.is_some() as i64,
         ],
         red: [
             k.eta,
@@ -456,6 +484,8 @@ fn configurar(m: &impl EnLote, c: &ConfVida, cual: i64) -> Result<Conf, String> 
             k.modos,
             p.map_or(0.0, |p| p.olvido),
             p.map_or(0.0, |p| p.siguiente),
+            k.explorar,
+            k.tau_explorar,
         ],
         umbrales: [s.theta_on, s.theta_off.unwrap_or(s.theta_on / 2.0), s.theta_ctx, s.margen_fiel],
         genes: [
@@ -516,6 +546,14 @@ fn meter(b: &mut Bloques, v: usize, m: &impl EnLote, ag: &mut Agente) {
         ("P_VALIA", si(c.prof.as_ref().is_some_and(|p| p.valia))),
     ] {
         b.uno(n, v, x);
+    }
+    if let Some(q) = &c.expl {
+        b.poner("X_U", v, d(&q.u));
+        b.poner("X_E", v, d(&q.e));
+        b.poner("X_W", v, d(&q.wx));
+        for (n, x) in [("X_HAY", si(q.v.is_some())), ("X_V", q.v.unwrap_or(0.0)), ("X_P", q.p), ("X_D", q.delta), ("POT_MOV", c.potencia), ("COBRADO", c.cobrado)] {
+            b.uno(n, v, x);
+        }
     }
     let ci: Vec<_> = c.circuitos.iter().flatten().collect();
     if !ci.is_empty() {
@@ -605,6 +643,13 @@ fn sacar(b: &mut Bloques, v: usize, m: &mut impl EnLote, ag: &mut Agente) {
                 }
             }
         }
+    }
+    if let Some(q) = c.expl.as_mut() {
+        (q.u, q.e, q.wx) = (b.sacar("X_U", v), b.sacar("X_E", v), b.sacar("X_W", v));
+        let mut n = |k: &str| b.dame(k, v);
+        q.v = (n("X_HAY") != 0.0).then_some(n("X_V"));
+        (q.p, q.delta) = (n("X_P"), n("X_D"));
+        (c.potencia, c.cobrado) = (n("POT_MOV"), n("COBRADO"));
     }
     if c.circuitos.iter().any(|q| q.is_some()) {
         let [h, u, a, lam, buf] = ["H", "U", "AT", "LAM", "BUF"].map(|k| b.sacar(k, v));
@@ -700,7 +745,7 @@ fn sacar_vigilancia(b: &mut Bloques, v: usize, g: &mut Vigilancia) {
 /// Pasos por llamada: con el diario de 256 líneas por vida sobra en todos los mundos.
 const TRAMO: u64 = 1000;
 
-fn vivir<M: EnLote>(motor: Motor, c: &[ConfVida], hilos: usize, nace: impl Fn(&ConfVida) -> M) -> Result<Vec<Value>, String> {
+fn vivir<M: EnLote>(motor: Motor, c: &[ConfVida], hilos: usize, solo_bytes: bool, nace: impl Fn(&ConfVida) -> M) -> Result<Vec<Value>, String> {
     let fx = Funciones::propias();
     let mut vidas: Vec<(M, Agente)> = Vec::with_capacity(c.len());
     let mut conf: Option<Conf> = None;
@@ -716,6 +761,9 @@ fn vivir<M: EnLote>(motor: Motor, c: &[ConfVida], hilos: usize, nace: impl Fn(&C
     }
     let conf = conf.ok_or("un lote sin vidas")?;
     let mut b = Bloques::nuevos(motor, &conf, vidas.len());
+    if solo_bytes {
+        return Ok(vec![json!(b.por_vida)]);
+    }
     // los carriles que sobran repiten la primera vida
     for v in 0..b.ancho * b.grupos {
         let i = if v < vidas.len() { v } else { 0 };
@@ -752,6 +800,11 @@ fn vivir<M: EnLote>(motor: Motor, c: &[ConfVida], hilos: usize, nace: impl Fn(&C
             }
         }
     }
+    // SEGURIDAD: los mismos bloques que recibió `avanzar`.
+    let e = unsafe { (b.motor.bajar)(b.plano.as_ptr(), b.datos.as_mut_ptr() as *mut u8, b.grupos as i64) };
+    if e != 0 {
+        return Err(format!("el motor del lote dio el error {e} al bajar"));
+    }
     let mut r = Vec::with_capacity(c.len());
     for ((v, (mut m, mut ag)), serie) in vidas.into_iter().enumerate().zip(series) {
         if b.dame("ROTA", v) != 0.0 {
@@ -766,12 +819,12 @@ fn vivir<M: EnLote>(motor: Motor, c: &[ConfVida], hilos: usize, nace: impl Fn(&C
     Ok(r)
 }
 
-/// Un lote de vidas de un juego.
-pub fn correr_lote(motor: Motor, c: Vec<ConfVida>, hilos: usize) -> Result<Value, String> {
+/// Un lote de vidas de un juego. Con `solo_bytes` no corre: devuelve cuánta memoria ocupa cada vida en el motor.
+pub fn correr_lote(motor: Motor, c: Vec<ConfVida>, hilos: usize, solo_bytes: bool) -> Result<Value, String> {
     let fx = Funciones::propias();
     macro_rules! con {
         ($t:ident, $nace:expr) => {
-            vivir(motor, &c, hilos, |k| {
+            vivir(motor, &c, hilos, solo_bytes, |k| {
                 let ConfMundo::$t(q) = k.mundo.clone() else { unreachable!() };
                 $nace(q, k.semilla)
             })

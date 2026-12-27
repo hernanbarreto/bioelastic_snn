@@ -108,7 +108,7 @@ def test_el_estado_que_viene(banco, blanco):
 
 
 def test_lo_que_no_esta():
-    p = capas.Pila((8, 8, 1), [("local", 4, 2, 3)], 4, [1])
+    p = capas.Pila((8, 8, 1), [("local", 4, 2, 3)], 4, [1], modos=0.3)
     with pytest.raises(nucleo.SinNucleo):
         nucleo_capas.aprender(p, np.zeros((1, 2, 64)), np.zeros((1, 2)))
 
