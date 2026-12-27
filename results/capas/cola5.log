@@ -1224,3 +1224,7 @@ nothing to commit, working tree clean
    secuencia critico 13280 {'rapidez': -95035.75, 'sabe': 0.809, 'domina': 0.97, 'visitas': 0.875}
    secuencia vuelta 13280 {'rapidez': -59579.1, 'sabe': 0.862, 'domina': 1.0, 'visitas': 0.91}
    secuencia vuelta_critico 13280 {'rapidez': -61165.3, 'sabe': 0.854, 'domina': 1.0, 'visitas': 0.905}
+   secuencia ambas 13280 {'rapidez': -58267.75, 'sabe': 0.887, 'domina': 1.0, 'visitas': 0.9}
+   secuencia ambas_critico 13280 {'rapidez': -61501.8, 'sabe': 0.897, 'domina': 1.0, 'visitas': 0.922}
+   calle default 13200 {'rapidez': -75490.6, 'sabe': 0.96, 'domina': 1.0}
+   calle critico 13200 {'rapidez': -56964.4, 'sabe': 0.981, 'domina': 0.983}
