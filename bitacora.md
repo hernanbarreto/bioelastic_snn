@@ -108,3 +108,4 @@ Se guarda en la rama `control` del repo, porque la máquina de trabajo puede ree
 - Corte del proceso de la sesión a las 06:32 UTC: las mediciones no pararon; los cuatro agentes se retoman solos.
 - Agente «Mediciones con el núcleo»: a2c68dc2284be1a35, ACTIVO (wt/progreso y wt/necesaria). Núcleo a5c4f0e0b3c0986a0: orden ramas y desafíos, W4, capas, bancos.
 - 06:55 UTC: cola_transferencia había muerto con el corte y dejó un flock huérfano (13867), que impedía relanzarla; quitado y relanzada.
+- 2026-12-27 06:54 UTC: control: todo corre. El núcleo ya incorporó vida de desafíos, suficiencia, ramas y práctica (5ae823b1), falta su verificación larga. Exploración y auditoría con el núcleo en verificación bit a bit.
