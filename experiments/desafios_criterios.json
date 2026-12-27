@@ -510,7 +510,22 @@
    "racha": 40
   },
   "pieza": "suf",
-  "ramas": "suf_ram"
+  "ramas": "suf_ram",
+  "injerto": {
+   "n": 29,
+   "accion": {
+    "acierto": 0.8984,
+    "recupera": 0.9441,
+    "ic": "[0.7709, 0.9604]"
+   },
+   "corteza": {
+    "acierto": 0.07485,
+    "recupera": 0.04591,
+    "ic": "[-0.03971, 0.1239]"
+   },
+   "primero": "consolidación en reposo"
+  },
+  "proteccion": "suf_con"
  },
  "enmienda_4": {
   "cuando": "2026-12-27, con la secuencia de la primera versión leída (30 pares) y antes de correr ninguna vida con las semillas de esta enmienda",

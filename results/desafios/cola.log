@@ -1055,3 +1055,110 @@ calle suf_ram 11128 [('bajo', 46592, True, 0.872), ('cruce', 16920, True, 0.99),
 calle default 11129 [('bajo', 34446, True, 0.822), ('cruce', 16298, True, 0.994), ('bajo', 15474, True, 1.0)] 1.4 s
 calle suf_ram 11129 [('bajo', 37070, True, 0.86), ('cruce', 16298, True, 0.954), ('bajo', 17418, True, 0.995)] 1.0 s
 == 2026-12-27T07:42:43Z refutar
+{
+ "casos": {
+  "carro, empieza con carro": {
+   "n": 30,
+   "pasos_mediana": 0.0,
+   "reaprender_mediana": 10510.0,
+   "se_rinde": 0.1,
+   "termina_en_la_suya": 0.9,
+   "acierto_despues": 0.9501
+  },
+  "carro, empieza con bajo": {
+   "n": 30,
+   "pasos_mediana": 78.5,
+   "reaprender_mediana": 10510.0,
+   "se_rinde": 0.1333,
+   "termina_en_la_suya": 0.8667,
+   "acierto_despues": 0.9516
+  },
+  "carro, empieza con alto": {
+   "n": 30,
+   "pasos_mediana": 106.5,
+   "reaprender_mediana": 10510.0,
+   "se_rinde": 0.2667,
+   "termina_en_la_suya": 0.7333,
+   "acierto_despues": 0.957
+  },
+  "bajo, empieza con carro": {
+   "n": 30,
+   "pasos_mediana": 335.5,
+   "reaprender_mediana": 5642.0,
+   "se_rinde": 0.0,
+   "termina_en_la_suya": 0.4667,
+   "acierto_despues": 0.9981
+  },
+  "bajo, empieza con bajo": {
+   "n": 60,
+   "pasos_mediana": 0.0,
+   "reaprender_mediana": 5888.0,
+   "se_rinde": 0.05,
+   "termina_en_la_suya": 0.8833,
+   "acierto_despues": 0.9891
+  },
+  "bajo, empieza con alto": {
+   "n": 30,
+   "pasos_mediana": 0.0,
+   "reaprender_mediana": 5642.0,
+   "se_rinde": 0.0,
+   "termina_en_la_suya": 0.0,
+   "acierto_despues": 0.9997
+  },
+  "alto, empieza con carro": {
+   "n": 30,
+   "pasos_mediana": 1285.0,
+   "reaprender_mediana": 19970.0,
+   "se_rinde": 1.0,
+   "termina_en_la_suya": 0.03333,
+   "acierto_despues": 0.7989
+  },
+  "alto, empieza con bajo": {
+   "n": 30,
+   "pasos_mediana": 1599.0,
+   "reaprender_mediana": 19970.0,
+   "se_rinde": 1.0,
+   "termina_en_la_suya": 0.0,
+   "acierto_despues": 0.7868
+  },
+  "alto, empieza con alto": {
+   "n": 30,
+   "pasos_mediana": 1736.0,
+   "reaprender_mediana": 19970.0,
+   "se_rinde": 1.0,
+   "termina_en_la_suya": 0.0,
+   "acierto_despues": 0.7726
+  },
+  "bajo, empieza con cruce": {
+   "n": 30,
+   "pasos_mediana": 0.0,
+   "reaprender_mediana": 6361.0,
+   "se_rinde": 0.06667,
+   "termina_en_la_suya": 0.2667,
+   "acierto_despues": 0.9804
+  },
+  "cruce, empieza con bajo": {
+   "n": 30,
+   "pasos_mediana": 116.5,
+   "reaprender_mediana": 10790.0,
+   "se_rinde": 0.1,
+   "termina_en_la_suya": 0.2333,
+   "acierto_despues": 0.9845
+  },
+  "cruce, empieza con cruce": {
+   "n": 30,
+   "pasos_mediana": 1330.0,
+   "reaprender_mediana": 10790.0,
+   "se_rinde": 0.1333,
+   "termina_en_la_suya": 0.6333,
+   "acierto_despues": 0.9902
+  }
+ },
+ "juicio": {
+  "tiempo_sobre_reaprender": 0.009034,
+  "descarta_la_correcta": 0.08333,
+  "refutada": true
+ }
+}
+== 2026-12-27T08:07:50Z fijar proteccion
+fijado proteccion {'alto': {'nivel': 8, 'racha': 40}, 'pieza': 'suf', 'ramas': 'suf_ram', 'injerto': {'n': 29, 'accion': {'acierto': 0.8984, 'recupera': 0.9441, 'ic': '[0.7709, 0.9604]'}, 'corteza': {'acierto': 0.07485, 'recupera': 0.04591, 'ic': '[-0.03971, 0.1239]'}, 'primero': 'consolidación en reposo'}, 'proteccion': 'suf_con'}
