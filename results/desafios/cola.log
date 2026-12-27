@@ -693,3 +693,85 @@ secuencia grande 11017 [('carro', 15766, True, 0.466), ('bajo', 49700, True, 0.6
 == 2026-12-27T04:05:31Z correr quietud default,RAMAS 11200-11220
 == 2026-12-27T04:05:33Z correr quietud_carro default,RAMAS 11300-11320
 == 2026-12-27T04:05:33Z refutar
+{
+ "casos": {
+  "carro, empieza con carro": {
+   "n": 30,
+   "pasos_mediana": 0.0,
+   "reaprender_mediana": 10510.0,
+   "se_rinde": 0.1,
+   "termina_en_la_suya": 0.9,
+   "acierto_despues": 0.9501
+  },
+  "carro, empieza con bajo": {
+   "n": 30,
+   "pasos_mediana": 78.5,
+   "reaprender_mediana": 10510.0,
+   "se_rinde": 0.1333,
+   "termina_en_la_suya": 0.8667,
+   "acierto_despues": 0.9516
+  },
+  "carro, empieza con alto": {
+   "n": 30,
+   "pasos_mediana": 106.5,
+   "reaprender_mediana": 10510.0,
+   "se_rinde": 0.2667,
+   "termina_en_la_suya": 0.7333,
+   "acierto_despues": 0.957
+  },
+  "bajo, empieza con carro": {
+   "n": 30,
+   "pasos_mediana": 335.5,
+   "reaprender_mediana": 5642.0,
+   "se_rinde": 0.0,
+   "termina_en_la_suya": 0.4667,
+   "acierto_despues": 0.9981
+  },
+  "bajo, empieza con bajo": {
+   "n": 30,
+   "pasos_mediana": 0.0,
+   "reaprender_mediana": 5642.0,
+   "se_rinde": 0.0,
+   "termina_en_la_suya": 0.9333,
+   "acierto_despues": 0.9986
+  },
+  "bajo, empieza con alto": {
+   "n": 30,
+   "pasos_mediana": 0.0,
+   "reaprender_mediana": 5642.0,
+   "se_rinde": 0.0,
+   "termina_en_la_suya": 0.0,
+   "acierto_despues": 0.9997
+  },
+  "alto, empieza con carro": {
+   "n": 30,
+   "pasos_mediana": 1285.0,
+   "reaprender_mediana": 19970.0,
+   "se_rinde": 1.0,
+   "termina_en_la_suya": 0.03333,
+   "acierto_despues": 0.7989
+  },
+  "alto, empieza con bajo": {
+   "n": 30,
+   "pasos_mediana": 1599.0,
+   "reaprender_mediana": 19970.0,
+   "se_rinde": 1.0,
+   "termina_en_la_suya": 0.0,
+   "acierto_despues": 0.7868
+  },
+  "alto, empieza con alto": {
+   "n": 30,
+   "pasos_mediana": 1736.0,
+   "reaprender_mediana": 19970.0,
+   "se_rinde": 1.0,
+   "termina_en_la_suya": 0.0,
+   "acierto_despues": 0.7726
+  }
+ },
+ "juicio": {
+  "tiempo_sobre_reaprender": 0.009207,
+  "descarta_la_correcta": 0.05,
+  "refutada": false
+ }
+}
+== 2026-12-27T04:15:03Z correr secuencia RAMAS_AZAR,grande 11000-11030
