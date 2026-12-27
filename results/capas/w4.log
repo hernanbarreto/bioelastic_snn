@@ -1,0 +1,88 @@
+   capv 0.3 12000 12099 vida 29991 anticipa 0.948
+   cap 0.03 12000 12099 vida 28240 anticipa 0.948
+   cap 0.1 12000 12099 vida 29767 anticipa 0.973
+   cap 0.3 12000 12099 vida 29742 anticipa 0.954
+   se3 0.03 12000 12099 vida 5984 anticipa 0.503
+   se3 0.1 12000 12099 vida 16315 anticipa 0.777
+   se3 0.3 12000 12099 vida 23243 anticipa 0.873
+   se3 0.9 12000 12099 vida 12171 anticipa 0.731
+   cap3 0.03 12000 12099 vida 26488 anticipa 0.936
+   cap3 0.1 12000 12099 vida 29289 anticipa 0.960
+   cap3 0.3 12000 12099 vida 27001 anticipa 0.879
+se 0.3 {0.03: (0.652, 9477), 0.1: (0.905, 23234), 0.3: (0.952, 29197), 0.9: (0.895, 24252)}
+capv 0.1 {0.03: (0.921, 27009), 0.1: (0.969, 29862), 0.3: (0.948, 29991)}
+cap 0.1 {0.03: (0.948, 28240), 0.1: (0.973, 29767), 0.3: (0.954, 29742)}
+se3 0.3 {0.03: (0.503, 5984), 0.1: (0.777, 16315), 0.3: (0.873, 23243), 0.9: (0.731, 12171)}
+cap3 0.1 {0.03: (0.936, 26488), 0.1: (0.96, 29289), 0.3: (0.879, 27001)}
+se 0.3 {0.03: (0.652, 9477), 0.1: (0.905, 23234), 0.3: (0.952, 29197), 0.9: (0.895, 24252)}
+capv 0.1 {0.03: (0.921, 27009), 0.1: (0.969, 29862), 0.3: (0.948, 29991)}
+cap 0.1 {0.03: (0.948, 28240), 0.1: (0.973, 29767), 0.3: (0.954, 29742)}
+se3 0.3 {0.03: (0.503, 5984), 0.1: (0.777, 16315), 0.3: (0.873, 23243), 0.9: (0.731, 12171)}
+cap3 0.1 {0.03: (0.936, 26488), 0.1: (0.96, 29289), 0.3: (0.879, 27001)}
+   se 0.3 13000 13099 vida 28963 anticipa 0.951
+   capv 0.1 13000 13099 vida 29752 anticipa 0.967
+   cap 0.1 13000 13099 vida 29844 anticipa 0.971
+   se3 0.3 13000 13099 vida 21019 anticipa 0.861
+   cap3 0.1 13000 13099 vida 29535 anticipa 0.958
+   se 0.3 13100 13199 vida 28290 anticipa 0.948
+   capv 0.1 13100 13199 vida 29919 anticipa 0.967
+   cap 0.1 13100 13199 vida 29832 anticipa 0.971
+   se3 0.3 13100 13199 vida 21450 anticipa 0.862
+   cap3 0.1 13100 13199 vida 29472 anticipa 0.957
+   se 0.3 13200 13299 vida 28013 anticipa 0.946
+   capv 0.1 13200 13299 vida 29954 anticipa 0.968
+   cap 0.1 13200 13299 vida 29926 anticipa 0.971
+   se3 0.3 13200 13299 vida 22765 anticipa 0.874
+   cap3 0.1 13200 13299 vida 29260 anticipa 0.958
+   se 0.3 13300 13399 vida 28798 anticipa 0.951
+   capv 0.1 13300 13399 vida 29914 anticipa 0.968
+   cap 0.1 13300 13399 vida 30000 anticipa 0.972
+   se3 0.3 13300 13399 vida 23565 anticipa 0.875
+   cap3 0.1 13300 13399 vida 29119 anticipa 0.956
+   se 0.3 13400 13499 vida 29409 anticipa 0.952
+   capv 0.1 13400 13499 vida 29444 anticipa 0.967
+   cap 0.1 13400 13499 vida 30000 anticipa 0.973
+   se3 0.3 13400 13499 vida 22202 anticipa 0.867
+   cap3 0.1 13400 13499 vida 29774 anticipa 0.958
+   se 0.3 13500 13599 vida 27908 anticipa 0.950
+   capv 0.1 13500 13599 vida 29742 anticipa 0.967
+   cap 0.1 13500 13599 vida 29777 anticipa 0.972
+   se3 0.3 13500 13599 vida 21745 anticipa 0.865
+   cap3 0.1 13500 13599 vida 28910 anticipa 0.954
+   se 0.3 13600 13699 vida 28084 anticipa 0.951
+   capv 0.1 13600 13699 vida 29998 anticipa 0.967
+   cap 0.1 13600 13699 vida 30000 anticipa 0.972
+   se3 0.3 13600 13699 vida 23632 anticipa 0.881
+   cap3 0.1 13600 13699 vida 29692 anticipa 0.958
+   se 0.3 13700 13799 vida 27988 anticipa 0.948
+   capv 0.1 13700 13799 vida 29898 anticipa 0.968
+   cap 0.1 13700 13799 vida 29972 anticipa 0.972
+   se3 0.3 13700 13799 vida 22866 anticipa 0.874
+   cap3 0.1 13700 13799 vida 28783 anticipa 0.956
+   se 0.3 13800 13899 vida 28239 anticipa 0.949
+   capv 0.1 13800 13899 vida 30000 anticipa 0.968
+   cap 0.1 13800 13899 vida 29837 anticipa 0.971
+   se3 0.3 13800 13899 vida 21663 anticipa 0.868
+   cap3 0.1 13800 13899 vida 28690 anticipa 0.955
+   se 0.3 13900 13999 vida 28991 anticipa 0.953
+   capv 0.1 13900 13999 vida 29969 anticipa 0.967
+   cap 0.1 13900 13999 vida 29888 anticipa 0.972
+   se3 0.3 13900 13999 vida 22723 anticipa 0.872
+   cap3 0.1 13900 13999 vida 29410 anticipa 0.959
+se    tasa 0.3 n 1000 vida 28468 llegan 0.86 anticipa 0.950 balance -4.72e-06 aprender 4.89e-04 saturadas 0.108 estables 1.00 cota 0.0
+capv  tasa 0.1 n 1000 vida 29859 llegan 0.98 anticipa 0.968 balance +5.39e-06 aprender 4.34e-04 saturadas 0.088 estables 0.99 cota 0.0
+cap   tasa 0.1 n 1000 vida 29907 llegan 0.99 anticipa 0.972 balance +6.00e-06 aprender 4.21e-04 saturadas 0.072 estables 1.00 cota 0.0
+se3   tasa 0.3 n 1000 vida 22363 llegan 0.47 anticipa 0.870 balance -8.50e-05 aprender 6.06e-04 saturadas 0.081 estables 1.00 cota 0.0
+cap3  tasa 0.1 n 1000 vida 29264 llegan 0.94 anticipa 0.957 balance +4.46e-07 aprender 5.28e-04 saturadas 0.074 estables 0.99 cota 0.0
+cap - se pred_real_acierto: +0.02211 [+0.02094, +0.02328] n 1000: gana
+cap - se vida: +1439 [+1144, +1735] n 1000: gana
+capv - se pred_real_acierto: +0.0177 [+0.01653, +0.01888] n 1000: gana
+capv - se vida: +1391 [+1089, +1692] n 1000: gana
+cap - capv pred_real_acierto: +0.004409 [+0.003849, +0.004969] n 1000: gana
+cap - capv vida: +48.51 [-60.86, +157.9] n 1000: sin diferencia demostrada
+cap3 - se3 pred_real_acierto: +0.08712 [+0.08262, +0.09162] n 1000: gana
+cap3 - se3 vida: +6901 [+6305, +7498] n 1000: gana
+cap3 - cap pred_real_acierto: -0.01494 [-0.01585, -0.01404] n 1000: daña
+cap3 - cap vida: -643.1 [-856.4, -429.7] n 1000: pierde menos del margen
+se3 - se pred_real_acierto: -0.07995 [-0.0846, -0.07531] n 1000: daña
+se3 - se vida: -6105 [-6741, -5470] n 1000: daña

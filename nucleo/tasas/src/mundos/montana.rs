@@ -24,30 +24,30 @@ const K: usize = 9;
 pub const LINEAS: usize = K * K;
 const GRAVEDAD: f64 = 0.0025;
 
-fn potencial(x: f64, v: f64) -> f64 {
-    let (min, meta) = (-GRAVEDAD / 3.0, GRAVEDAD * (3.0f64 * 0.5).sin() / 3.0);
-    (GRAVEDAD * (3.0 * x).sin() / 3.0 + 0.5 * v * v - min) / (meta - min)
+fn potencial(fx: &Funciones, x: f64, v: f64) -> f64 {
+    let (min, meta) = (-GRAVEDAD / 3.0, GRAVEDAD * fx.sen(3.0f64 * 0.5) / 3.0);
+    (GRAVEDAD * fx.sen(3.0 * x) / 3.0 + 0.5 * v * v - min) / (meta - min)
 }
 
 pub struct Montana {
-    c: Conf,
-    eco: Economia,
-    rng: Azar,
-    fx: Funciones,
-    s: (f64, f64),
+    pub(crate) c: Conf,
+    pub(crate) eco: Economia,
+    pub(crate) rng: Azar,
+    pub(crate) fx: Funciones,
+    pub(crate) s: (f64, f64),
     pub x: f64,
     pub v: f64,
     pub t: u64,
-    t_ep: u64,
+    pub(crate) t_ep: u64,
     pub e: f64,
     pub gasto: f64,
     pub nuevo: bool,
     pub fin: bool,
     pub corte: bool,
-    ep: (u64, f64, u64),
+    pub(crate) ep: (u64, f64, u64),
     pub episodios: Vec<Episodio>,
-    centros: [f64; K],
-    sig2: f64,
+    pub(crate) centros: [f64; K],
+    pub(crate) sig2: f64,
 }
 
 impl Montana {
@@ -81,7 +81,18 @@ impl Montana {
         self.mirar();
     }
 
-    fn mirar(&mut self) {
+    /// Para el lote: el estado y dos veces la varianza de un sitio.
+    pub(crate) fn estado(&self) -> [f64; 2] {
+        [self.s.0, self.s.1]
+    }
+    pub(crate) fn poner(&mut self, s: &[f64; 12]) {
+        self.s = (s[0], s[1]);
+    }
+    pub(crate) fn ancho_de_sitio(&self) -> f64 {
+        self.sig2
+    }
+
+    pub(crate) fn mirar(&mut self) {
         self.x = self.s.0 as f32 as f64;
         self.v = self.s.1 as f32 as f64;
     }
@@ -120,7 +131,7 @@ impl Mundo for Montana {
     }
     fn paso(&mut self, accion: usize, spikes: f64, sinapsis: f64) {
         let (mut p, mut v) = self.s;
-        v += (accion as f64 - 1.0) * 0.001 + (3.0 * p).cos() * (-GRAVEDAD);
+        v += (accion as f64 - 1.0) * 0.001 + self.fx.cos(3.0 * p) * (-GRAVEDAD);
         v = v.clamp(-0.07, 0.07);
         p += v;
         p = p.clamp(-1.2, 0.6);
@@ -144,7 +155,7 @@ impl Mundo for Montana {
         self.ep.1 -= 1.0;
         self.ep.2 += 1;
         if self.c.moldeado != 0.0 {
-            let d = potencial(self.x, self.v) - potencial(antes.0, antes.1);
+            let d = potencial(&self.fx, self.x, self.v) - potencial(&self.fx, antes.0, antes.1);
             self.e = (self.e + self.c.moldeado * d).min(self.eco.e_max);
         }
         self.nuevo = self.fin || self.corte;

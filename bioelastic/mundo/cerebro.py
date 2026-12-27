@@ -177,6 +177,13 @@ cambio de energía, así que alcanza con la energía. Un premio P calla el sesgo
 nada más. C no pasa de E_eq, la reserva que la red busca tener: haber cobrado mucho alguna vez no la deja sin explorar
 para siempre. No hay umbral.
 
+Profundidad (candidata; profundidad = {"columna", "azar", "olvido"}; dendritas/profunda.py): la vuelta del error, hoy fija al azar,
+aprende con el mismo producto local que la ida, y las ocultas del mismo ancho nacen en columna. Es lo que hace que las capas de más
+paguen en los bancos. Cada sinapsis de la vuelta que cambia se cobra. None es el default, bit a bit. retro = lambda es la forma corta de la
+vuelta que aprende sola, sin nacer en columna. Con profundidad = {..., "siguiente": w > 0}, además cada oculta anticipa el estado que viene de
+la de abajo y aprende de ese error. Lo que viene de x_{t-2} es x_{t-1}: el error llega con un paso de retraso, como en la hipótesis D, y solo
+si hubo evento de plasticidad en los dos pasos y la fuente es la misma. Se cobran la actividad del error y las sinapsis.
+
 La suficiencia es el reposo (candidata; suficiencia = True o un dict; suficiencia.py; README 2.5, regla 10). Lo que abre
 la plasticidad es el riesgo de que lo que sabe no alcance, leído en sus fallos y su gasto, y no la energía que tiene. Si no
 alcanza, aprende como el default. Si alcanza, está en reposo atento: ni el actor, ni el crítico, ni la corteza cambian, y no
@@ -207,6 +214,9 @@ from __future__ import annotations
 import numpy as np
 
 from ..dendritas.modos import VelocidadPorModo
+from ..dendritas.profunda import Siguiente
+from ..dendritas.profunda import armar as armar_profundidad
+from ..dendritas.profunda import sinapsis_vivas
 from ..dendritas.proyeccion import SPK_POR_UNIDAD as SPK_LATERAL
 from ..dendritas.proyeccion import ProyeccionHebbiana
 from ..dendritas.rala import CapaRala
@@ -312,7 +322,8 @@ class CerebroTasas(AprendizTresFactores):
                  curiosidad: float = 0.0, prospectiva=(), desconocido: float = 0.0, explorar: float = 0.0,
                  tau_explorar: float = 4000.0, silencio: bool = False,
                  sustento: bool = False, suficiencia: bool | dict | None = None, precios=(0.0004, 1.0e-6, 4.0e-8),
-                 ramas: int | dict = 0, sin=()):
+                 ramas: int | dict = 0, profundidad: dict | None = None,
+                 retro: float | None = None, sin=()):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -352,6 +363,13 @@ class CerebroTasas(AprendizTresFactores):
         self.red = _RedH3c([n_red, *ocultas, 4], eta=eta, seed=semilla, amp=amp, salida=salida)
         self.red.lineal = "rafaga" in self.sin
         self.k_spk = self.SPK_POR_UNIDAD * (1 if self.red.lineal else 1 + 3 * self.red.pb)
+        self.prof = armar_profundidad(self.red, profundidad, retro)
+        w_sig = float((profundidad or {}).get("siguiente", 0.0))
+        if w_sig > 0 and prospectiva:
+            raise ValueError("siguiente no se combina con prospectiva")
+        self.sig = Siguiente(self.red, w_sig, semilla) if w_sig > 0 else None
+        if self.prof is not None and plasticidad != "completa":
+            raise ValueError("profundidad pide toda la plasticidad")
         L = self.red.L
         # hipótesis D (README 6.28): grupos prospectivos de la salida, uno por gamma, con su propio azar
         # (la red común queda igual a la del default)
@@ -577,6 +595,8 @@ class CerebroTasas(AprendizTresFactores):
             self.cadenas = [(w, Cadena(w, resolucion=resolucion, **co)) for w in pesos]
             self.cuenta.update(syn_consolidar=0.0, recorrido_accion=0.0)
             self._ancla = [self.W_a.w.copy(), self.w_c.w.copy()]
+        if self.prof is not None:
+            self.cuenta.update(syn_vuelta=0.0, syn_siguiente=0.0, spk_siguiente=0.0, eventos_siguiente=0)
         # modo de bajo consumo: la deuda sostenida sube el umbral de las ocultas
         self.bc = None
         if bajo_consumo:
@@ -603,10 +623,7 @@ class CerebroTasas(AprendizTresFactores):
                 raise ValueError("ramas en toda la red no se combinan con el sueño, que cambiaría la rama abierta: sueno=None, "
                                  "o ramas solo en la acción")
             kr["azar"] = semilla if kr.get("azar") else None
-            vivos = [self.W_a.w, self.w_c.w]
-            if not self.ram_accion:
-                vivos += [*self.red.W[1:], *self.red.b[1:]]
-            self.ram = Ramas(vivos, self.red.sizes[0], **kr)
+            self.ram = Ramas(self.sinapsis_de_rama(donde), self.red.sizes[0], **kr)
             self.ram.decide = self._decide_rama
             self.cuenta.update(syn_ramas=0.0)
 
@@ -788,6 +805,20 @@ class CerebroTasas(AprendizTresFactores):
                 d2 = red.deltas(e2, np.concatenate(y2).astype(e[L].dtype))
                 c["eventos_prospectivos"] += 1
             self._ev_ant = (c["pasos"], e, {})
+        if self.sig is not None:
+            ev = self._ev_ant
+            if ev is not None and ev[0] == c["pasos"] - 1 and self._valido_ant:
+                e2, tr2 = ev[1], ev[2]
+                d2, act, n = self.sig.llega(e2, e, self.resolucion)
+                s = int(round(self.k_spk * act))
+                self._spk += s
+                self._syn += n
+                c["spk_aprender"] += s
+                c["spk_siguiente"] += s
+                c["syn_red"] += n
+                c["syn_siguiente"] += n
+                c["eventos_siguiente"] += 1
+            self._ev_ant = (c["pasos"], e, {})
         d = red.deltas(e, t1)
         ph = self.ph
         vm = self.vm
@@ -798,8 +829,8 @@ class CerebroTasas(AprendizTresFactores):
                 s0, h0 = ci.spk_laterales, ci.syn_hebb
                 Xp = vm.traza(l, vm.aumentar(e[l - 1][None]))
                 u = (red.eta * np.outer(d[l], Xp[0])).astype(red.W[l].dtype)
-                if self.gammas_p:
-                    if d2 is not None:
+                if self.gammas_p or self.sig is not None:
+                    if d2 is not None and d2[l] is not None:
                         u = u + (red.eta * np.outer(d2[l], tr2[l])).astype(red.W[l].dtype)
                     self._ev_ant[2][l] = Xp[0]
                 dW, db = u[:, :-1], u[:, -1]
@@ -813,7 +844,7 @@ class CerebroTasas(AprendizTresFactores):
             elif ph is None or not len(ph.circ[l].M):
                 dW = (red.eta * np.outer(d[l], e[l - 1])).astype(red.W[l].dtype)
                 db = (red.eta * d[l]).astype(red.b[l].dtype)
-                if d2 is not None:
+                if d2 is not None and d2[l] is not None:
                     dW = dW + (red.eta * np.outer(d2[l], e2[l - 1])).astype(red.W[l].dtype)
                     db = db + (red.eta * d2[l]).astype(red.b[l].dtype)
                 Xa = Xh = MX = None
@@ -831,6 +862,8 @@ class CerebroTasas(AprendizTresFactores):
             red.W[l] += dW * m
             if "sesgos" not in self.sin:
                 red.b[l] += db
+            if self.prof is not None:
+                n += self._vuelta_aprende(l, dW * m)
             self._syn += n
             c["syn_red"] += n
             if ph is not None:
@@ -929,6 +962,23 @@ class CerebroTasas(AprendizTresFactores):
                 err[j] += self.rest.distancia(e, self.hip.tocados[j:j + 1], self._lectura())[0]
         return err
 
+    def _vuelta_aprende(self, l: int, dW: np.ndarray) -> int:
+        n = self.prof.aprende(l, dW)
+        self.cuenta["syn_vuelta"] += n
+        return n
+
+    def sinapsis_de_rama(self, donde: str = "toda") -> list[np.ndarray]:
+        """El enganche para las ramas (recordar antes de aprender): los arreglos vivos, sin copia, que guarda y vuelve a poner cada rama.
+        "accion": solo el actor y el crítico. La corteza, con su vuelta, es una sola para todas las ramas y la cuida el sueño, así que no
+        se guarda. "toda": además la corteza; si la vuelta aprende, va con ella, porque una ida vieja con una vuelta nueva apunta mal."""
+        if donde not in ("accion", "toda"):
+            raise ValueError(f"donde {donde!r}: accion o toda")
+        accion = [self.W_a.w, self.w_c.w]
+        if donde == "accion":
+            return accion
+        corteza = sinapsis_vivas(self.red) if self.prof is not None else [*self.red.W[1:], *self.red.b[1:]]
+        return accion + corteza + (self.sig.sinapsis() if self.sig is not None else [])
+
     def _lectura(self) -> np.ndarray | None:
         """Cuánto lee la acción a cada oculta, en la rama abierta y en las guardadas (restituir.py); None: todas por igual."""
         if self.rest.modo != "leidas":
@@ -1000,6 +1050,8 @@ class CerebroTasas(AprendizTresFactores):
                 red.W[l] += dW * mk
                 if "sesgos" not in self.sin:
                     red.b[l] += db
+                if self.prof is not None:
+                    n_syn += self._vuelta_aprende(l, dW * mk)
             self._spk += sp
             self._syn += n_syn
             c["spk_aprender"] += sp
@@ -1442,6 +1494,8 @@ class CerebroTasas(AprendizTresFactores):
             red.W[l] += dW * m
             if "sesgos" not in self.sin:
                 red.b[l] += db
+            if self.prof is not None:
+                n_syn += self._vuelta_aprende(l, dW * m)
         self._syn += n_syn
         self.cuenta["syn_red"] += n_syn
 
