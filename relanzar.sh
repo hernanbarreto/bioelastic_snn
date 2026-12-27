@@ -16,7 +16,8 @@ if ! pgrep -f cola_capas.sh >/dev/null; then cd /home/claude/wt/capas
   sleep 2
 fi
 sleep 5
-pgrep -f cola_practica.sh >/dev/null || ( cd /home/claude/wt/desafios; [ -f /home/claude/control/practica_ok ] && setsid nohup bash experiments/cola_practica.sh >> results/desafios/cola_practica.log 2>&1 < /dev/null & )
+pgrep -f cola_convivencia.sh >/dev/null || ( cd /home/claude/wt/convivencia; setsid nohup bash experiments/cola_convivencia.sh >> results/desafios/cola_convivencia.log 2>&1 < /dev/null & )
+# cola_practica.sh: postergada, no relanzar
 # exploración corregida: cede el lugar a capas; vuelve cuando capas termine
 if ! pgrep -f cola_capas.sh >/dev/null; then
 pgrep -f cola_progreso.sh >/dev/null || ( cd /home/claude/wt/progreso
