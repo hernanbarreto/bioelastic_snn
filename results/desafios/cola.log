@@ -146,3 +146,9 @@ turnos default 11004 [('bajo', 2000, False, 0.346), ('alto', 2000, False, 0.326)
 turnos default 11005 [('bajo', 2000, False, 0.4), ('alto', 2000, False, 0.262), ('carro', 2000, False, 0.0), ('bajo', 2000, False, 0.571), ('alto', 2000, False, 0.356), ('carro', 2000, False, 0.0)] 56.7 s
 turnos default 11006 [('carro', 2000, False, 0.019), ('alto', 2000, False, 0.372), ('bajo', 2000, False, 0.652), ('carro', 2000, False, 0.176), ('alto', 2000, False, 0.349), ('bajo', 2000, False, 0.609)] 47.1 s
 turnos default 11007 [('carro', 2000, False, 0.0), ('alto', 2000, False, 0.214), ('bajo', 2000, False, 0.478), ('carro', 2000, False, 0.312), ('alto', 2000, False, 0.395), ('bajo', 2000, False, 0.64)] 54.9 s
+turnos default 11008 [('carro', 2000, False, 0.0), ('alto', 2000, False, 0.22), ('bajo', 2000, False, 0.435), ('carro', 2000, False, 0.429), ('alto', 2000, False, 0.409), ('bajo', 2000, False, 0.542)] 42.1 s
+turnos default 11009 [('alto', 2000, False, 0.341), ('bajo', 2000, False, 0.435), ('carro', 2000, False, 0.022), ('bajo', 2000, False, 0.64), ('alto', 2000, False, 0.465), ('carro', 2000, False, 0.312)] 52.2 s
+turnos default 11010 [('bajo', 2000, False, 0.48), ('carro', 2000, False, 0.0), ('alto', 2000, False, 0.256), ('carro', 2000, False, 0.158), ('alto', 2000, False, 0.465), ('bajo', 2000, False, 0.346)] 40.3 s
+turnos default 11011 [('bajo', 2000, False, 0.458), ('alto', 2000, False, 0.19), ('carro', 2000, False, 0.026), ('alto', 2000, False, 0.262), ('carro', 2000, False, 0.5), ('bajo', 2000, False, 0.591)] 43.8 s
+turnos default 11012 [('carro', 2000, False, 0.0), ('alto', 2000, False, 0.262), ('bajo', 2000, False, 0.5), ('alto', 2000, False, 0.244), ('bajo', 2000, False, 0.36), ('carro', 2000, False, 0.103)] 50.3 s
+turnos default 11013 [('bajo', 2000, False, 0.417), ('alto', 2000, False, 0.293), ('carro', 2000, False, 0.019), ('bajo', 2000, False, 0.304), ('alto', 2000, False, 0.341), ('carro', 2000, False, 0.15)] 46.3 s
