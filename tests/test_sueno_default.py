@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from bioelastic.mundo import pong as P
-from bioelastic.mundo.cerebro import SUENO_DEFECTO, CerebroTasas
+from bioelastic.mundo.cerebro import DEFECTO_030, SUENO_DEFECTO, CerebroTasas
 from bioelastic.mundo.genoma import Genoma
 
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
@@ -32,10 +32,10 @@ def test_los_bancos_usan_el_mismo_sueno():
     import exp_externo as XE
     medido = json.loads((RAIZ / "experiments" / "examen_sueno_episodios.json").read_text())["externo"]
     cr = EX.criterios()
-    ap, hp = EX.externo_aprendiz({"cerebro": {}}, "smnist_mir", cr)
+    ap, hp = EX.externo_aprendiz({"cerebro": dict(DEFECTO_030)}, "smnist_mir", cr)
     assert ap == medido["aprendiz"] == "h3c_lo_vm_se" and hp == {"eta": 0.03, **medido["hp"]}
     assert XE.construir(ap, [12, 6, 4], hp, 0).sn
-    assert EX.externo_aprendiz({"cerebro": {"sueno": None}}, "smnist_mir", cr) == ("h3c_lo_vm", {"eta": 0.03, "eps": 0.3})
+    assert EX.externo_aprendiz({"cerebro": dict(DEFECTO_030, sueno=None)}, "smnist_mir", cr) == ("h3c_lo_vm", {"eta": 0.03, "eps": 0.3})
 
 
 def test_la_version_anterior_se_reproduce_bit_a_bit():

@@ -162,6 +162,8 @@ def analizar() -> dict:
 
 
 if __name__ == "__main__":
+    from bioelastic.mundo.pong import base_anterior
+    base_anterior("0.3.0")      # medido contra ese default (README 6.37)
     cmd, resto = sys.argv[1], sys.argv[2:]
     {"calibrar": calibrar, "fijar": fijar, "analizar": analizar,
      "bancos": lambda: bancos(resto), "mundos": lambda: mundos(resto)}[cmd]()

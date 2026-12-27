@@ -535,6 +535,22 @@ class HipocampoEpisodico(Hipocampo):
             setattr(q, k, {b for a, b in P if a in d} if isinstance(d, set) else {b: copy.deepcopy(d[a], memo) for a, b in P if a in d})
         return q
 
+    def __getstate__(self) -> dict:
+        """Para guardar en disco: lo que está por id de la asamblea va por su lugar en la lista, que es lo que se puede volver a unir."""
+        lugar = {id(a): i for i, a in enumerate(self.asambleas)}
+        q = dict(self.__dict__)
+        for k in self.POR_ID:
+            d = q[k]
+            q[k] = {lugar[i] for i in d if i in lugar} if isinstance(d, set) else {lugar[i]: v for i, v in d.items() if i in lugar}
+        return q
+
+    def __setstate__(self, q: dict) -> None:
+        self.__dict__.update(q)
+        ids = [id(a) for a in self.asambleas]
+        for k in self.POR_ID:
+            d = q[k]
+            setattr(self, k, {ids[i] for i in d} if isinstance(d, set) else {ids[i]: v for i, v in d.items()})
+
     def _claves(self, X: np.ndarray) -> list[bytes]:
         if not self.con_indice:
             return [None] * len(X)

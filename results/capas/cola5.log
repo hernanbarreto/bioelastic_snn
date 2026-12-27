@@ -1044,3 +1044,371 @@ nothing to commit, working tree clean
    acrobot vuelta 13200 {'final': -459.1927, 'media': -464.8625, 'gasto': 0.0009}
    acrobot explora 13200 {'final': -99.9942, 'media': -145.3292, 'gasto': 0.001}
    acrobot ambas 13200 {'final': -94.8374, 'media': -132.0846, 'gasto': 0.0009}
+   acrobot explora_forma 13200 {'final': -94.6652, 'media': -131.3997, 'gasto': 0.0009}
+   acrobot default 13220 {'final': -227.8525, 'media': -297.674, 'gasto': 0.0011}
+   acrobot vuelta 13220 {'final': -479.4924, 'media': -483.2657, 'gasto': 0.0009}
+   acrobot explora 13220 {'final': -96.86, 'media': -147.765, 'gasto': 0.0011}
+   acrobot ambas 13220 {'final': -94.6729, 'media': -136.9829, 'gasto': 0.001}
+   acrobot explora_forma 13220 {'final': -95.7613, 'media': -129.8761, 'gasto': 0.0009}
+   acrobot default 13240 {'final': -180.8363, 'media': -268.7666, 'gasto': 0.0011}
+   acrobot vuelta 13240 {'final': -479.7696, 'media': -483.1912, 'gasto': 0.0009}
+   acrobot explora 13240 {'final': -106.4101, 'media': -150.8635, 'gasto': 0.001}
+   acrobot ambas 13240 {'final': -98.5825, 'media': -134.4502, 'gasto': 0.0009}
+   acrobot explora_forma 13240 {'final': -95.7232, 'media': -131.0154, 'gasto': 0.0009}
+   montana default 13200 {'final': -200.0, 'media': -200.0, 'gasto': 0.001}
+   montana vuelta 13200 {'final': -200.0, 'media': -200.0, 'gasto': 0.001}
+   montana explora 13200 {'final': -175.8731, 'media': -187.7618, 'gasto': 0.0011}
+   montana ambas 13200 {'final': -155.9322, 'media': -180.7072, 'gasto': 0.0012}
+   montana explora_forma 13200 {'final': -174.8338, 'media': -187.5588, 'gasto': 0.0011}
+   montana default 13220 {'final': -198.4987, 'media': -199.6596, 'gasto': 0.001}
+   montana vuelta 13220 {'final': -200.0, 'media': -200.0, 'gasto': 0.001}
+   montana explora 13220 {'final': -172.0932, 'media': -186.4701, 'gasto': 0.0011}
+   montana ambas 13220 {'final': -169.0498, 'media': -185.0377, 'gasto': 0.0011}
+   montana explora_forma 13220 {'final': -162.8638, 'media': -184.006, 'gasto': 0.0011}
+   montana default 13240 {'final': -197.1261, 'media': -199.1753, 'gasto': 0.001}
+   montana vuelta 13240 {'final': -200.0, 'media': -200.0, 'gasto': 0.001}
+On branch agent/capas
+Your branch is up to date with 'origin/agent/capas'.
+
+nothing to commit, working tree clean
+   montana explora 13240 {'final': -180.2821, 'media': -189.7996, 'gasto': 0.0011}
+   montana ambas 13240 {'final': -175.0785, 'media': -189.1514, 'gasto': 0.0011}
+   montana explora_forma 13240 {'final': -185.0201, 'media': -191.7967, 'gasto': 0.0012}
+   pong default 13200 {'nivel': 14.05, 'tasa_final': 0.9742, 'sesion': 1.4145, 'gasto': 0.0008}
+   pong vuelta 13200 {'nivel': 15.35, 'tasa_final': 0.9943, 'sesion': 1.9182, 'gasto': 0.0008}
+   pong explora 13200 {'nivel': 14.2, 'tasa_final': 0.9813, 'sesion': 1.2949, 'gasto': 0.0008}
+   pong ambas 13200 {'nivel': 14.95, 'tasa_final': 0.986, 'sesion': 1.9779, 'gasto': 0.0008}
+   pong explora_forma 13200 {'nivel': 15.2, 'tasa_final': 0.9856, 'sesion': 1.7109, 'gasto': 0.0008}
+   pong default 13220 {'nivel': 14.2, 'tasa_final': 0.9798, 'sesion': 1.3531, 'gasto': 0.0008}
+   pong vuelta 13220 {'nivel': 14.2, 'tasa_final': 0.9934, 'sesion': 1.7511, 'gasto': 0.0008}
+   pong explora 13220 {'nivel': 13.7, 'tasa_final': 0.9588, 'sesion': 1.1491, 'gasto': 0.0008}
+   pong ambas 13220 {'nivel': 15.2, 'tasa_final': 0.9896, 'sesion': 2.0247, 'gasto': 0.0008}
+   pong explora_forma 13220 {'nivel': 14.6, 'tasa_final': 0.9869, 'sesion': 1.9158, 'gasto': 0.0008}
+   pong default 13240 {'nivel': 13.9, 'tasa_final': 0.9815, 'sesion': 1.702, 'gasto': 0.0008}
+   pong vuelta 13240 {'nivel': 14.95, 'tasa_final': 0.9784, 'sesion': 1.9765, 'gasto': 0.0008}
+   pong explora 13240 {'nivel': 14.0, 'tasa_final': 0.9579, 'sesion': 1.2803, 'gasto': 0.0008}
+   pong ambas 13240 {'nivel': 15.0, 'tasa_final': 0.9892, 'sesion': 2.1633, 'gasto': 0.0008}
+   pong explora_forma 13240 {'nivel': 15.2, 'tasa_final': 0.9857, 'sesion': 1.4308, 'gasto': 0.0008}
+   pong default 13260 {'nivel': 13.7, 'tasa_final': 0.9748, 'sesion': 1.3386, 'gasto': 0.0008}
+   pong vuelta 13260 {'nivel': 14.95, 'tasa_final': 0.9737, 'sesion': 2.066, 'gasto': 0.0008}
+   pong explora 13260 {'nivel': 14.2, 'tasa_final': 0.9614, 'sesion': 1.2385, 'gasto': 0.0008}
+   pong ambas 13260 {'nivel': 15.25, 'tasa_final': 0.9824, 'sesion': 1.8, 'gasto': 0.0008}
+   pong explora_forma 13260 {'nivel': 14.95, 'tasa_final': 0.9896, 'sesion': 2.176, 'gasto': 0.0008}
+   pong default 13280 {'nivel': 14.3, 'tasa_final': 0.9819, 'sesion': 1.5022, 'gasto': 0.0009}
+   pong vuelta 13280 {'nivel': 14.85, 'tasa_final': 0.9794, 'sesion': 2.1663, 'gasto': 0.0008}
+   pong explora 13280 {'nivel': 14.15, 'tasa_final': 0.9465, 'sesion': 1.1264, 'gasto': 0.0009}
+   pong ambas 13280 {'nivel': 15.2, 'tasa_final': 0.9826, 'sesion': 1.7866, 'gasto': 0.0009}
+   pong explora_forma 13280 {'nivel': 14.95, 'tasa_final': 0.9863, 'sesion': 1.8322, 'gasto': 0.0009}
+   carro default 13200 {'final': 450.4192, 'media': 414.9108, 'gasto': 0.0009}
+   carro vuelta 13200 {'final': 464.5623, 'media': 441.1874, 'gasto': 0.0008}
+   carro explora 13200 {'final': 453.3028, 'media': 417.3435, 'gasto': 0.001}
+   carro ambas 13200 {'final': 477.2537, 'media': 446.453, 'gasto': 0.0008}
+   carro explora_forma 13200 {'final': 482.8493, 'media': 444.7808, 'gasto': 0.0007}
+   carro default 13220 {'final': 426.2531, 'media': 392.6728, 'gasto': 0.001}
+   carro vuelta 13220 {'final': 467.6713, 'media': 434.2086, 'gasto': 0.0007}
+   carro explora 13220 {'final': 398.1201, 'media': 380.3137, 'gasto': 0.001}
+   carro ambas 13220 {'final': 477.74, 'media': 441.9394, 'gasto': 0.0007}
+   carro explora_forma 13220 {'final': 469.81, 'media': 449.2843, 'gasto': 0.0007}
+   carro default 13240 {'final': 459.4746, 'media': 419.4663, 'gasto': 0.0009}
+   carro vuelta 13240 {'final': 476.2616, 'media': 452.9817, 'gasto': 0.0007}
+   carro explora 13240 {'final': 437.3235, 'media': 408.7422, 'gasto': 0.0009}
+   carro ambas 13240 {'final': 465.8934, 'media': 442.2467, 'gasto': 0.0007}
+   carro explora_forma 13240 {'final': 469.8237, 'media': 435.7379, 'gasto': 0.0007}
+   carro default 13260 {'final': 442.9708, 'media': 415.9591, 'gasto': 0.0009}
+   carro vuelta 13260 {'final': 455.6831, 'media': 436.023, 'gasto': 0.0007}
+   carro explora 13260 {'final': 429.3895, 'media': 407.0334, 'gasto': 0.0009}
+   carro ambas 13260 {'final': 473.5689, 'media': 444.278, 'gasto': 0.0007}
+   carro explora_forma 13260 {'final': 456.6801, 'media': 434.0696, 'gasto': 0.0007}
+   carro default 13280 {'final': 436.7219, 'media': 406.6061, 'gasto': 0.0009}
+   carro vuelta 13280 {'final': 471.8907, 'media': 446.5751, 'gasto': 0.0007}
+   carro explora 13280 {'final': 444.1808, 'media': 411.5996, 'gasto': 0.0009}
+   carro ambas 13280 {'final': 478.5266, 'media': 452.528, 'gasto': 0.0007}
+   carro explora_forma 13280 {'final': 445.0361, 'media': 434.4011, 'gasto': 0.0007}
+   atrapar default 13200 {'final': 0.9501, 'media': 0.8385, 'gasto': 0.0006}
+   atrapar vuelta 13200 {'final': 0.9572, 'media': 0.8666, 'gasto': 0.0005}
+   atrapar explora 13200 {'final': 0.9529, 'media': 0.8349, 'gasto': 0.0006}
+   atrapar ambas 13200 {'final': 0.9679, 'media': 0.8699, 'gasto': 0.0005}
+   atrapar explora_forma 13200 {'final': 0.986, 'media': 0.9109, 'gasto': 0.0005}
+   atrapar default 13220 {'final': 0.9746, 'media': 0.8604, 'gasto': 0.0006}
+   atrapar vuelta 13220 {'final': 0.983, 'media': 0.8989, 'gasto': 0.0005}
+   atrapar explora 13220 {'final': 0.9568, 'media': 0.8353, 'gasto': 0.0006}
+   atrapar ambas 13220 {'final': 0.9847, 'media': 0.8937, 'gasto': 0.0005}
+   atrapar explora_forma 13220 {'final': 0.9445, 'media': 0.8721, 'gasto': 0.0005}
+   atrapar default 13240 {'final': 0.9694, 'media': 0.8514, 'gasto': 0.0006}
+   atrapar vuelta 13240 {'final': 0.9828, 'media': 0.9077, 'gasto': 0.0005}
+   atrapar explora 13240 {'final': 0.971, 'media': 0.8337, 'gasto': 0.0006}
+   atrapar ambas 13240 {'final': 0.9851, 'media': 0.9127, 'gasto': 0.0005}
+   atrapar explora_forma 13240 {'final': 0.984, 'media': 0.8973, 'gasto': 0.0005}
+   acrobot critico 13200 {'final': -97.2802, 'media': -187.5955, 'gasto': 0.0011}
+   acrobot vuelta_critico 13200 {'final': -94.4824, 'media': -161.9287, 'gasto': 0.001}
+   acrobot ambas_critico 13200 {'final': -95.658, 'media': -132.7478, 'gasto': 0.0009}
+   acrobot critico 13220 {'final': -99.8005, 'media': -176.0655, 'gasto': 0.0011}
+   acrobot vuelta_critico 13220 {'final': -94.8114, 'media': -177.9779, 'gasto': 0.001}
+   acrobot ambas_critico 13220 {'final': -96.7404, 'media': -134.3598, 'gasto': 0.0009}
+   acrobot critico 13240 {'final': -95.6058, 'media': -188.7969, 'gasto': 0.0011}
+   acrobot vuelta_critico 13240 {'final': -97.8454, 'media': -166.0538, 'gasto': 0.0009}
+   acrobot ambas_critico 13240 {'final': -96.5681, 'media': -134.2829, 'gasto': 0.0009}
+   montana critico 13200 {'final': -194.3344, 'media': -198.6304, 'gasto': 0.0011}
+   montana vuelta_critico 13200 {'final': -198.8404, 'media': -199.6164, 'gasto': 0.0011}
+   montana ambas_critico 13200 {'final': -174.4976, 'media': -187.4384, 'gasto': 0.0012}
+   montana critico 13220 {'final': -194.3415, 'media': -198.1468, 'gasto': 0.001}
+   montana vuelta_critico 13220 {'final': -196.4966, 'media': -198.8905, 'gasto': 0.0011}
+   montana ambas_critico 13220 {'final': -179.2945, 'media': -188.3676, 'gasto': 0.0011}
+   montana critico 13240 {'final': -195.2599, 'media': -198.7992, 'gasto': 0.0011}
+   montana vuelta_critico 13240 {'final': -199.8584, 'media': -199.9336, 'gasto': 0.0011}
+   montana ambas_critico 13240 {'final': -182.7432, 'media': -190.3335, 'gasto': 0.0011}
+   pong critico 13200 {'nivel': 14.2, 'tasa_final': 0.9798, 'sesion': 1.1726, 'gasto': 0.0008}
+   pong vuelta_critico 13200 {'nivel': 14.75, 'tasa_final': 0.9901, 'sesion': 1.029, 'gasto': 0.0008}
+   pong ambas_critico 13200 {'nivel': 14.85, 'tasa_final': 0.9659, 'sesion': 1.1017, 'gasto': 0.0008}
+   pong critico 13220 {'nivel': 14.45, 'tasa_final': 0.9762, 'sesion': 1.0637, 'gasto': 0.0008}
+   pong vuelta_critico 13220 {'nivel': 14.85, 'tasa_final': 0.9908, 'sesion': 1.2422, 'gasto': 0.0008}
+   pong ambas_critico 13220 {'nivel': 14.95, 'tasa_final': 0.993, 'sesion': 1.1715, 'gasto': 0.0008}
+   pong critico 13240 {'nivel': 14.5, 'tasa_final': 0.9831, 'sesion': 1.0806, 'gasto': 0.0008}
+   pong vuelta_critico 13240 {'nivel': 15.05, 'tasa_final': 0.9955, 'sesion': 1.7969, 'gasto': 0.0008}
+   pong ambas_critico 13240 {'nivel': 15.3, 'tasa_final': 0.9853, 'sesion': 1.3295, 'gasto': 0.0008}
+   pong critico 13260 {'nivel': 14.5, 'tasa_final': 0.977, 'sesion': 1.0132, 'gasto': 0.0008}
+   pong vuelta_critico 13260 {'nivel': 14.9, 'tasa_final': 0.9922, 'sesion': 1.2586, 'gasto': 0.0008}
+   pong ambas_critico 13260 {'nivel': 14.9, 'tasa_final': 0.9766, 'sesion': 1.3632, 'gasto': 0.0008}
+   pong critico 13280 {'nivel': 14.35, 'tasa_final': 0.9804, 'sesion': 1.2227, 'gasto': 0.0008}
+   pong vuelta_critico 13280 {'nivel': 15.45, 'tasa_final': 0.9903, 'sesion': 1.2716, 'gasto': 0.0009}
+   pong ambas_critico 13280 {'nivel': 15.35, 'tasa_final': 0.9832, 'sesion': 1.1621, 'gasto': 0.0009}
+   carro critico 13200 {'final': 438.7955, 'media': 398.0749, 'gasto': 0.001}
+   carro vuelta_critico 13200 {'final': 477.519, 'media': 434.3911, 'gasto': 0.0008}
+   carro ambas_critico 13200 {'final': 477.4347, 'media': 439.3601, 'gasto': 0.0008}
+   carro critico 13220 {'final': 445.6154, 'media': 404.7879, 'gasto': 0.001}
+   carro vuelta_critico 13220 {'final': 475.5477, 'media': 439.4675, 'gasto': 0.0007}
+   carro ambas_critico 13220 {'final': 477.09, 'media': 434.3101, 'gasto': 0.0007}
+   carro critico 13240 {'final': 440.9309, 'media': 399.7956, 'gasto': 0.0009}
+   carro vuelta_critico 13240 {'final': 473.7681, 'media': 441.4494, 'gasto': 0.0007}
+   carro ambas_critico 13240 {'final': 468.6847, 'media': 435.917, 'gasto': 0.0007}
+   carro critico 13260 {'final': 453.7089, 'media': 413.4491, 'gasto': 0.0009}
+   carro vuelta_critico 13260 {'final': 471.8372, 'media': 436.6609, 'gasto': 0.0008}
+   carro ambas_critico 13260 {'final': 469.1165, 'media': 427.3923, 'gasto': 0.0008}
+   carro critico 13280 {'final': 463.9036, 'media': 411.0794, 'gasto': 0.001}
+   carro vuelta_critico 13280 {'final': 470.6566, 'media': 433.1742, 'gasto': 0.0007}
+   carro ambas_critico 13280 {'final': 473.3112, 'media': 439.5514, 'gasto': 0.0007}
+   atrapar critico 13200 {'final': 0.9617, 'media': 0.832, 'gasto': 0.0006}
+   atrapar vuelta_critico 13200 {'final': 0.9192, 'media': 0.843, 'gasto': 0.0005}
+   atrapar ambas_critico 13200 {'final': 0.981, 'media': 0.8885, 'gasto': 0.0005}
+   atrapar critico 13220 {'final': 0.9242, 'media': 0.7868, 'gasto': 0.0006}
+   atrapar vuelta_critico 13220 {'final': 0.9794, 'media': 0.8777, 'gasto': 0.0005}
+   atrapar ambas_critico 13220 {'final': 0.9649, 'media': 0.8681, 'gasto': 0.0005}
+   atrapar critico 13240 {'final': 0.9392, 'media': 0.823, 'gasto': 0.0006}
+   atrapar vuelta_critico 13240 {'final': 0.9725, 'media': 0.8817, 'gasto': 0.0005}
+   atrapar ambas_critico 13240 {'final': 0.972, 'media': 0.8888, 'gasto': 0.0005}
+   secuencia default 13200 {'rapidez': -99329.45, 'sabe': 0.791, 'domina': 0.98, 'visitas': 0.833}
+   secuencia critico 13200 {'rapidez': -96538.9, 'sabe': 0.842, 'domina': 0.97, 'visitas': 0.912}
+   secuencia vuelta 13200 {'rapidez': -57753.0, 'sabe': 0.909, 'domina': 1.0, 'visitas': 0.908}
+   secuencia vuelta_critico 13200 {'rapidez': -54050.25, 'sabe': 0.903, 'domina': 1.0, 'visitas': 0.918}
+   secuencia ambas 13200 {'rapidez': -59170.15, 'sabe': 0.88, 'domina': 0.99, 'visitas': 0.901}
+   secuencia ambas_critico 13200 {'rapidez': -58113.35, 'sabe': 0.883, 'domina': 1.0, 'visitas': 0.917}
+   secuencia default 13220 {'rapidez': -88399.75, 'sabe': 0.838, 'domina': 0.99, 'visitas': 0.858}
+   secuencia critico 13220 {'rapidez': -85996.35, 'sabe': 0.808, 'domina': 0.96, 'visitas': 0.88}
+   secuencia vuelta 13220 {'rapidez': -57899.1, 'sabe': 0.871, 'domina': 1.0, 'visitas': 0.895}
+   secuencia vuelta_critico 13220 {'rapidez': -62509.7, 'sabe': 0.875, 'domina': 1.0, 'visitas': 0.907}
+   secuencia ambas 13220 {'rapidez': -55310.9, 'sabe': 0.856, 'domina': 1.0, 'visitas': 0.901}
+   secuencia ambas_critico 13220 {'rapidez': -62770.6, 'sabe': 0.868, 'domina': 1.0, 'visitas': 0.914}
+   secuencia default 13240 {'rapidez': -79448.2, 'sabe': 0.827, 'domina': 0.99, 'visitas': 0.862}
+   secuencia critico 13240 {'rapidez': -93043.2, 'sabe': 0.849, 'domina': 0.98, 'visitas': 0.867}
+   secuencia vuelta 13240 {'rapidez': -59822.35, 'sabe': 0.877, 'domina': 1.0, 'visitas': 0.89}
+   secuencia vuelta_critico 13240 {'rapidez': -54483.3, 'sabe': 0.877, 'domina': 1.0, 'visitas': 0.926}
+   secuencia ambas 13240 {'rapidez': -53422.45, 'sabe': 0.834, 'domina': 1.0, 'visitas': 0.88}
+   secuencia ambas_critico 13240 {'rapidez': -59274.75, 'sabe': 0.881, 'domina': 1.0, 'visitas': 0.909}
+   secuencia default 13260 {'rapidez': -87152.75, 'sabe': 0.858, 'domina': 0.99, 'visitas': 0.879}
+   secuencia critico 13260 {'rapidez': -80274.2, 'sabe': 0.884, 'domina': 1.0, 'visitas': 0.92}
+   secuencia vuelta 13260 {'rapidez': -50167.0, 'sabe': 0.845, 'domina': 1.0, 'visitas': 0.907}
+   secuencia vuelta_critico 13260 {'rapidez': -63866.85, 'sabe': 0.861, 'domina': 0.99, 'visitas': 0.899}
+   secuencia ambas 13260 {'rapidez': -57405.55, 'sabe': 0.851, 'domina': 1.0, 'visitas': 0.909}
+   secuencia ambas_critico 13260 {'rapidez': -55061.9, 'sabe': 0.87, 'domina': 1.0, 'visitas': 0.912}
+   secuencia default 13280 {'rapidez': -86361.9, 'sabe': 0.801, 'domina': 1.0, 'visitas': 0.866}
+   secuencia critico 13280 {'rapidez': -95035.75, 'sabe': 0.809, 'domina': 0.97, 'visitas': 0.875}
+   secuencia vuelta 13280 {'rapidez': -59579.1, 'sabe': 0.862, 'domina': 1.0, 'visitas': 0.91}
+   secuencia vuelta_critico 13280 {'rapidez': -61165.3, 'sabe': 0.854, 'domina': 1.0, 'visitas': 0.905}
+   secuencia ambas 13280 {'rapidez': -58267.75, 'sabe': 0.887, 'domina': 1.0, 'visitas': 0.9}
+   secuencia ambas_critico 13280 {'rapidez': -61501.8, 'sabe': 0.897, 'domina': 1.0, 'visitas': 0.922}
+   calle default 13200 {'rapidez': -75490.6, 'sabe': 0.96, 'domina': 1.0}
+   calle critico 13200 {'rapidez': -56964.4, 'sabe': 0.981, 'domina': 0.983}
+   calle vuelta 13200 {'rapidez': -39635.45, 'sabe': 0.984, 'domina': 1.0}
+   calle vuelta_critico 13200 {'rapidez': -39204.0, 'sabe': 0.989, 'domina': 1.0}
+   calle ambas 13200 {'rapidez': -47655.5, 'sabe': 0.973, 'domina': 1.0}
+   calle ambas_critico 13200 {'rapidez': -44820.15, 'sabe': 0.986, 'domina': 1.0}
+   calle default 13220 {'rapidez': -61109.5, 'sabe': 0.978, 'domina': 0.967}
+   calle critico 13220 {'rapidez': -62305.5, 'sabe': 0.978, 'domina': 0.983}
+   calle vuelta 13220 {'rapidez': -41818.6, 'sabe': 0.961, 'domina': 0.983}
+   calle vuelta_critico 13220 {'rapidez': -45316.1, 'sabe': 0.992, 'domina': 1.0}
+   calle ambas 13220 {'rapidez': -52941.55, 'sabe': 0.956, 'domina': 1.0}
+   calle ambas_critico 13220 {'rapidez': -41053.3, 'sabe': 0.996, 'domina': 1.0}
+   calle default 13240 {'rapidez': -63092.95, 'sabe': 0.965, 'domina': 0.983}
+   calle critico 13240 {'rapidez': -50350.25, 'sabe': 0.981, 'domina': 0.983}
+   calle vuelta 13240 {'rapidez': -37286.95, 'sabe': 0.977, 'domina': 1.0}
+   calle vuelta_critico 13240 {'rapidez': -48017.4, 'sabe': 0.995, 'domina': 1.0}
+   calle ambas 13240 {'rapidez': -37207.15, 'sabe': 0.981, 'domina': 1.0}
+   calle ambas_critico 13240 {'rapidez': -44334.35, 'sabe': 0.995, 'domina': 1.0}
+   calle default 13260 {'rapidez': -60001.7, 'sabe': 0.961, 'domina': 1.0}
+   calle critico 13260 {'rapidez': -60294.2, 'sabe': 0.991, 'domina': 0.983}
+   calle vuelta 13260 {'rapidez': -43124.95, 'sabe': 0.987, 'domina': 1.0}
+   calle vuelta_critico 13260 {'rapidez': -43147.75, 'sabe': 0.978, 'domina': 1.0}
+   calle ambas 13260 {'rapidez': -45735.75, 'sabe': 0.967, 'domina': 1.0}
+   calle ambas_critico 13260 {'rapidez': -50456.15, 'sabe': 0.992, 'domina': 1.0}
+   calle default 13280 {'rapidez': -66236.5, 'sabe': 0.96, 'domina': 0.967}
+   calle critico 13280 {'rapidez': -55238.3, 'sabe': 0.971, 'domina': 1.0}
+   calle vuelta 13280 {'rapidez': -43269.05, 'sabe': 0.966, 'domina': 1.0}
+   calle vuelta_critico 13280 {'rapidez': -43294.05, 'sabe': 0.991, 'domina': 1.0}
+   calle ambas 13280 {'rapidez': -41146.75, 'sabe': 0.97, 'domina': 1.0}
+   calle ambas_critico 13280 {'rapidez': -41507.1, 'sabe': 0.996, 'domina': 1.0}
+   w4 default 41000 {'vida': 27831.77, 'anticipacion': 0.9502, 'anticipacion_inicial': 0.9051, 'reglas_nuevas': 0.8618, 'gasto': -0.001}
+   w4 v04 41000 {'vida': 29880.73, 'anticipacion': 0.9677, 'anticipacion_inicial': 0.9348, 'reglas_nuevas': 0.9139, 'gasto': -0.0009}
+   w4 sin_vuelta 41000 {'vida': 25747.29, 'anticipacion': 0.9161, 'anticipacion_inicial': 0.8518, 'reglas_nuevas': 0.7912, 'gasto': -0.001}
+   w4 sin_sueno 41000 {'vida': 29407.41, 'anticipacion': 0.9518, 'anticipacion_inicial': 0.9148, 'reglas_nuevas': 0.8713, 'gasto': -0.0009}
+   w4 default 41100 {'vida': 27689.98, 'anticipacion': 0.9471, 'anticipacion_inicial': 0.9039, 'reglas_nuevas': 0.8511, 'gasto': -0.001}
+   w4 v04 41100 {'vida': 29581.59, 'anticipacion': 0.9688, 'anticipacion_inicial': 0.9374, 'reglas_nuevas': 0.9008, 'gasto': -0.0009}
+   w4 sin_vuelta 41100 {'vida': 24692.14, 'anticipacion': 0.9176, 'anticipacion_inicial': 0.8512, 'reglas_nuevas': 0.7938, 'gasto': -0.001}
+   w4 sin_sueno 41100 {'vida': 28807.17, 'anticipacion': 0.9529, 'anticipacion_inicial': 0.9146, 'reglas_nuevas': 0.8811, 'gasto': -0.0009}
+   w4 default 41200 {'vida': 28648.97, 'anticipacion': 0.9505, 'anticipacion_inicial': 0.9103, 'reglas_nuevas': 0.8687, 'gasto': -0.001}
+   w4 v04 41200 {'vida': 29946.28, 'anticipacion': 0.9685, 'anticipacion_inicial': 0.9374, 'reglas_nuevas': 0.9008, 'gasto': -0.0009}
+   w4 sin_vuelta 41200 {'vida': 25343.47, 'anticipacion': 0.9178, 'anticipacion_inicial': 0.8495, 'reglas_nuevas': 0.7914, 'gasto': -0.001}
+   w4 sin_sueno 41200 {'vida': 28816.35, 'anticipacion': 0.9515, 'anticipacion_inicial': 0.9119, 'reglas_nuevas': 0.8817, 'gasto': -0.0009}
+   w4 default 41300 {'vida': 28438.91, 'anticipacion': 0.9495, 'anticipacion_inicial': 0.9071, 'reglas_nuevas': 0.8687, 'gasto': -0.001}
+   w4 v04 41300 {'vida': 29938.44, 'anticipacion': 0.9683, 'anticipacion_inicial': 0.936, 'reglas_nuevas': 0.9158, 'gasto': -0.0009}
+   w4 sin_vuelta 41300 {'vida': 24522.14, 'anticipacion': 0.9156, 'anticipacion_inicial': 0.8432, 'reglas_nuevas': 0.7896, 'gasto': -0.001}
+   w4 sin_sueno 41300 {'vida': 28947.48, 'anticipacion': 0.9537, 'anticipacion_inicial': 0.9137, 'reglas_nuevas': 0.8698, 'gasto': -0.0009}
+   w4 default 41400 {'vida': 28318.16, 'anticipacion': 0.9496, 'anticipacion_inicial': 0.9074, 'reglas_nuevas': 0.8648, 'gasto': -0.001}
+   w4 v04 41400 {'vida': 29819.07, 'anticipacion': 0.9679, 'anticipacion_inicial': 0.9358, 'reglas_nuevas': 0.9043, 'gasto': -0.0009}
+   w4 sin_vuelta 41400 {'vida': 24116.49, 'anticipacion': 0.9156, 'anticipacion_inicial': 0.8474, 'reglas_nuevas': 0.7871, 'gasto': -0.001}
+   w4 sin_sueno 41400 {'vida': 27590.12, 'anticipacion': 0.9443, 'anticipacion_inicial': 0.899, 'reglas_nuevas': 0.872, 'gasto': -0.0009}
+   w4 default 41500 {'vida': 28733.36, 'anticipacion': 0.9515, 'anticipacion_inicial': 0.9101, 'reglas_nuevas': 0.8741, 'gasto': -0.001}
+   w4 v04 41500 {'vida': 29737.54, 'anticipacion': 0.968, 'anticipacion_inicial': 0.9365, 'reglas_nuevas': 0.9045, 'gasto': -0.0009}
+   w4 sin_vuelta 41500 {'vida': 26214.25, 'anticipacion': 0.9196, 'anticipacion_inicial': 0.8575, 'reglas_nuevas': 0.7955, 'gasto': -0.001}
+   w4 sin_sueno 41500 {'vida': 28347.01, 'anticipacion': 0.9526, 'anticipacion_inicial': 0.9124, 'reglas_nuevas': 0.8777, 'gasto': -0.0009}
+   w4 default 41600 {'vida': 28210.19, 'anticipacion': 0.9502, 'anticipacion_inicial': 0.9073, 'reglas_nuevas': 0.8682, 'gasto': -0.001}
+   w4 v04 41600 {'vida': 30000.0, 'anticipacion': 0.9675, 'anticipacion_inicial': 0.9349, 'reglas_nuevas': 0.9113, 'gasto': -0.0009}
+   w4 sin_vuelta 41600 {'vida': 24370.79, 'anticipacion': 0.9114, 'anticipacion_inicial': 0.841, 'reglas_nuevas': 0.7819, 'gasto': -0.001}
+   w4 sin_sueno 41600 {'vida': 29204.68, 'anticipacion': 0.9521, 'anticipacion_inicial': 0.9122, 'reglas_nuevas': 0.8787, 'gasto': -0.0009}
+   w4 default 41700 {'vida': 29294.68, 'anticipacion': 0.9532, 'anticipacion_inicial': 0.9134, 'reglas_nuevas': 0.877, 'gasto': -0.001}
+   w4 v04 41700 {'vida': 29918.66, 'anticipacion': 0.9682, 'anticipacion_inicial': 0.9355, 'reglas_nuevas': 0.9094, 'gasto': -0.0009}
+   w4 sin_vuelta 41700 {'vida': 24938.36, 'anticipacion': 0.9167, 'anticipacion_inicial': 0.8507, 'reglas_nuevas': 0.7862, 'gasto': -0.001}
+   w4 sin_sueno 41700 {'vida': 28382.93, 'anticipacion': 0.9522, 'anticipacion_inicial': 0.912, 'reglas_nuevas': 0.8728, 'gasto': -0.0009}
+   w4 default 41800 {'vida': 28864.72, 'anticipacion': 0.9506, 'anticipacion_inicial': 0.9058, 'reglas_nuevas': 0.867, 'gasto': -0.001}
+   w4 v04 41800 {'vida': 29824.38, 'anticipacion': 0.968, 'anticipacion_inicial': 0.9347, 'reglas_nuevas': 0.9156, 'gasto': -0.0009}
+   w4 sin_vuelta 41800 {'vida': 23043.2, 'anticipacion': 0.9089, 'anticipacion_inicial': 0.833, 'reglas_nuevas': 0.7725, 'gasto': -0.001}
+   w4 sin_sueno 41800 {'vida': 28846.31, 'anticipacion': 0.9513, 'anticipacion_inicial': 0.9104, 'reglas_nuevas': 0.876, 'gasto': -0.0009}
+   w4 default 41900 {'vida': 28962.26, 'anticipacion': 0.951, 'anticipacion_inicial': 0.9095, 'reglas_nuevas': 0.8787, 'gasto': -0.001}
+   w4 v04 41900 {'vida': 29727.58, 'anticipacion': 0.9679, 'anticipacion_inicial': 0.9353, 'reglas_nuevas': 0.9139, 'gasto': -0.0009}
+   w4 sin_vuelta 41900 {'vida': 25654.36, 'anticipacion': 0.9195, 'anticipacion_inicial': 0.8526, 'reglas_nuevas': 0.8003, 'gasto': -0.001}
+   w4 sin_sueno 41900 {'vida': 28984.09, 'anticipacion': 0.9499, 'anticipacion_inicial': 0.911, 'reglas_nuevas': 0.8671, 'gasto': -0.0009}
+   pong default 41000 {'nivel': 14.55, 'tasa_final': 0.9667, 'sesion': 1.1807, 'gasto': -0.0008}
+   pong v04 41000 {'nivel': 14.7, 'tasa_final': 0.9926, 'sesion': 1.6888, 'gasto': -0.0008}
+   pong sin_vuelta 41000 {'nivel': 14.0, 'tasa_final': 0.9714, 'sesion': 1.0168, 'gasto': -0.0008}
+   pong sin_sueno 41000 {'nivel': 14.6, 'tasa_final': 0.9787, 'sesion': 1.1512, 'gasto': -0.0008}
+   pong logodds_sin_modos 41000 {'nivel': 11.95, 'tasa_final': 0.8985, 'sesion': 1.042, 'gasto': -0.0009}
+   pong h3c_sin_modos 41000 {'nivel': 14.05, 'tasa_final': 0.9049, 'sesion': 0.9115, 'gasto': -0.0009}
+   pong default 41020 {'nivel': 14.5, 'tasa_final': 0.9524, 'sesion': 1.3982, 'gasto': -0.0008}
+   pong v04 41020 {'nivel': 14.8, 'tasa_final': 0.9937, 'sesion': 1.8596, 'gasto': -0.0008}
+   pong sin_vuelta 41020 {'nivel': 14.4, 'tasa_final': 0.9698, 'sesion': 1.1151, 'gasto': -0.0008}
+   pong sin_sueno 41020 {'nivel': 14.75, 'tasa_final': 0.9665, 'sesion': 1.757, 'gasto': -0.0008}
+   pong logodds_sin_modos 41020 {'nivel': 12.65, 'tasa_final': 0.9202, 'sesion': 1.2208, 'gasto': -0.0009}
+   pong h3c_sin_modos 41020 {'nivel': 15.3, 'tasa_final': 0.9655, 'sesion': 1.0094, 'gasto': -0.0009}
+   pong default 41040 {'nivel': 14.3, 'tasa_final': 0.9822, 'sesion': 1.2364, 'gasto': -0.0008}
+   pong v04 41040 {'nivel': 14.5, 'tasa_final': 0.9809, 'sesion': 1.9958, 'gasto': -0.0008}
+   pong sin_vuelta 41040 {'nivel': 13.95, 'tasa_final': 0.9422, 'sesion': 1.0986, 'gasto': -0.0008}
+   pong sin_sueno 41040 {'nivel': 14.25, 'tasa_final': 0.961, 'sesion': 1.3961, 'gasto': -0.0008}
+   pong logodds_sin_modos 41040 {'nivel': 13.15, 'tasa_final': 0.9422, 'sesion': 1.0027, 'gasto': -0.0008}
+   pong h3c_sin_modos 41040 {'nivel': 14.6, 'tasa_final': 0.938, 'sesion': 1.0488, 'gasto': -0.0008}
+   pong default 41060 {'nivel': 13.75, 'tasa_final': 0.9576, 'sesion': 1.5811, 'gasto': -0.0008}
+   pong v04 41060 {'nivel': 14.75, 'tasa_final': 0.9916, 'sesion': 1.7039, 'gasto': -0.0008}
+   pong sin_vuelta 41060 {'nivel': 14.55, 'tasa_final': 0.9595, 'sesion': 1.1456, 'gasto': -0.0008}
+   pong sin_sueno 41060 {'nivel': 13.85, 'tasa_final': 0.978, 'sesion': 1.5606, 'gasto': -0.0008}
+   pong logodds_sin_modos 41060 {'nivel': 13.25, 'tasa_final': 0.9602, 'sesion': 1.1537, 'gasto': -0.0008}
+   pong h3c_sin_modos 41060 {'nivel': 15.05, 'tasa_final': 0.9314, 'sesion': 0.9326, 'gasto': -0.0009}
+   pong default 41080 {'nivel': 13.9, 'tasa_final': 0.9643, 'sesion': 1.5318, 'gasto': -0.0008}
+   pong v04 41080 {'nivel': 15.65, 'tasa_final': 0.9863, 'sesion': 1.6605, 'gasto': -0.0008}
+   pong sin_vuelta 41080 {'nivel': 13.45, 'tasa_final': 0.9663, 'sesion': 1.005, 'gasto': -0.0008}
+   pong sin_sueno 41080 {'nivel': 14.2, 'tasa_final': 0.9341, 'sesion': 1.4937, 'gasto': -0.0008}
+   pong logodds_sin_modos 41080 {'nivel': 12.95, 'tasa_final': 0.9394, 'sesion': 1.1627, 'gasto': -0.0009}
+   pong h3c_sin_modos 41080 {'nivel': 14.65, 'tasa_final': 0.9186, 'sesion': 1.0106, 'gasto': -0.0009}
+   pong default 41100 {'nivel': 14.25, 'tasa_final': 0.9704, 'sesion': 1.2376, 'gasto': -0.0008}
+   pong v04 41100 {'nivel': 15.1, 'tasa_final': 0.979, 'sesion': 1.8578, 'gasto': -0.0008}
+   pong sin_vuelta 41100 {'nivel': 14.0, 'tasa_final': 0.9689, 'sesion': 1.1077, 'gasto': -0.0008}
+   pong sin_sueno 41100 {'nivel': 13.6, 'tasa_final': 0.9783, 'sesion': 1.2657, 'gasto': -0.0008}
+   pong logodds_sin_modos 41100 {'nivel': 12.25, 'tasa_final': 0.9004, 'sesion': 1.0074, 'gasto': -0.0009}
+   pong h3c_sin_modos 41100 {'nivel': 15.4, 'tasa_final': 0.9248, 'sesion': 0.9478, 'gasto': -0.0009}
+   pong default 41120 {'nivel': 13.7, 'tasa_final': 0.973, 'sesion': 1.3077, 'gasto': -0.0008}
+   pong v04 41120 {'nivel': 14.55, 'tasa_final': 0.9862, 'sesion': 1.4726, 'gasto': -0.0008}
+   pong sin_vuelta 41120 {'nivel': 14.0, 'tasa_final': 0.9361, 'sesion': 1.0471, 'gasto': -0.0008}
+   pong sin_sueno 41120 {'nivel': 13.55, 'tasa_final': 0.9802, 'sesion': 1.2684, 'gasto': -0.0008}
+   pong logodds_sin_modos 41120 {'nivel': 12.75, 'tasa_final': 0.9491, 'sesion': 1.1218, 'gasto': -0.0009}
+   pong h3c_sin_modos 41120 {'nivel': 14.6, 'tasa_final': 0.9542, 'sesion': 1.0814, 'gasto': -0.0009}
+   pong default 41140 {'nivel': 13.8, 'tasa_final': 0.9585, 'sesion': 1.1988, 'gasto': -0.0008}
+   pong v04 41140 {'nivel': 15.1, 'tasa_final': 0.9823, 'sesion': 1.5463, 'gasto': -0.0008}
+   pong sin_vuelta 41140 {'nivel': 13.95, 'tasa_final': 0.9427, 'sesion': 1.1038, 'gasto': -0.0008}
+   pong sin_sueno 41140 {'nivel': 13.7, 'tasa_final': 0.9496, 'sesion': 1.1569, 'gasto': -0.0008}
+   pong logodds_sin_modos 41140 {'nivel': 12.85, 'tasa_final': 0.9418, 'sesion': 0.9758, 'gasto': -0.0009}
+   pong h3c_sin_modos 41140 {'nivel': 14.65, 'tasa_final': 0.9453, 'sesion': 1.0459, 'gasto': -0.0009}
+   pong default 41160 {'nivel': 14.0, 'tasa_final': 0.9644, 'sesion': 1.2186, 'gasto': -0.0008}
+   pong v04 41160 {'nivel': 15.05, 'tasa_final': 0.9856, 'sesion': 1.7416, 'gasto': -0.0008}
+   pong sin_vuelta 41160 {'nivel': 13.35, 'tasa_final': 0.943, 'sesion': 0.9885, 'gasto': -0.0008}
+   pong sin_sueno 41160 {'nivel': 13.65, 'tasa_final': 0.9561, 'sesion': 1.0403, 'gasto': -0.0008}
+   pong logodds_sin_modos 41160 {'nivel': 12.4, 'tasa_final': 0.8899, 'sesion': 0.9366, 'gasto': -0.0009}
+   pong h3c_sin_modos 41160 {'nivel': 13.85, 'tasa_final': 0.884, 'sesion': 1.0121, 'gasto': -0.0009}
+   pong default 41180 {'nivel': 13.7, 'tasa_final': 0.9611, 'sesion': 1.3434, 'gasto': -0.0008}
+   pong v04 41180 {'nivel': 15.55, 'tasa_final': 0.9899, 'sesion': 1.7258, 'gasto': -0.0008}
+   pong sin_vuelta 41180 {'nivel': 13.75, 'tasa_final': 0.9582, 'sesion': 1.1536, 'gasto': -0.0008}
+   pong sin_sueno 41180 {'nivel': 13.95, 'tasa_final': 0.9558, 'sesion': 1.2878, 'gasto': -0.0008}
+   pong logodds_sin_modos 41180 {'nivel': 13.0, 'tasa_final': 0.9048, 'sesion': 1.0003, 'gasto': -0.0009}
+   pong h3c_sin_modos 41180 {'nivel': 14.4, 'tasa_final': 0.9214, 'sesion': 0.9187, 'gasto': -0.0009}
+   pong default 41200 {'nivel': 14.2, 'tasa_final': 0.9789, 'sesion': 1.3487, 'gasto': -0.0008}
+   pong v04 41200 {'nivel': 15.6, 'tasa_final': 0.9822, 'sesion': 1.86, 'gasto': -0.0008}
+   pong sin_vuelta 41200 {'nivel': 14.15, 'tasa_final': 0.9394, 'sesion': 1.2392, 'gasto': -0.0008}
+   pong sin_sueno 41200 {'nivel': 13.9, 'tasa_final': 0.9763, 'sesion': 1.3206, 'gasto': -0.0008}
+   pong logodds_sin_modos 41200 {'nivel': 13.25, 'tasa_final': 0.9135, 'sesion': 0.9819, 'gasto': -0.0009}
+   pong h3c_sin_modos 41200 {'nivel': 14.75, 'tasa_final': 0.9548, 'sesion': 0.9046, 'gasto': -0.0009}
+   pong default 41220 {'nivel': 13.6, 'tasa_final': 0.9564, 'sesion': 1.2287, 'gasto': -0.0008}
+   pong v04 41220 {'nivel': 14.25, 'tasa_final': 0.9664, 'sesion': 1.4779, 'gasto': -0.0008}
+   pong sin_vuelta 41220 {'nivel': 14.15, 'tasa_final': 0.9589, 'sesion': 1.1131, 'gasto': -0.0008}
+   pong sin_sueno 41220 {'nivel': 13.75, 'tasa_final': 0.9367, 'sesion': 1.1563, 'gasto': -0.0008}
+   pong logodds_sin_modos 41220 {'nivel': 12.5, 'tasa_final': 0.8961, 'sesion': 1.0731, 'gasto': -0.0009}
+   pong h3c_sin_modos 41220 {'nivel': 14.1, 'tasa_final': 0.8884, 'sesion': 0.946, 'gasto': -0.0009}
+   pong default 41240 {'nivel': 12.95, 'tasa_final': 0.9271, 'sesion': 1.3467, 'gasto': -0.0008}
+   pong v04 41240 {'nivel': 14.5, 'tasa_final': 0.9783, 'sesion': 1.7256, 'gasto': -0.0008}
+   pong sin_vuelta 41240 {'nivel': 14.65, 'tasa_final': 0.9287, 'sesion': 1.0654, 'gasto': -0.0008}
+   pong sin_sueno 41240 {'nivel': 14.0, 'tasa_final': 0.9161, 'sesion': 1.3296, 'gasto': -0.0008}
+   pong logodds_sin_modos 41240 {'nivel': 13.2, 'tasa_final': 0.93, 'sesion': 0.9271, 'gasto': -0.0009}
+   pong h3c_sin_modos 41240 {'nivel': 13.65, 'tasa_final': 0.8778, 'sesion': 1.0352, 'gasto': -0.0009}
+   pong default 41260 {'nivel': 14.15, 'tasa_final': 0.976, 'sesion': 1.185, 'gasto': -0.0008}
+   pong v04 41260 {'nivel': 15.15, 'tasa_final': 0.9803, 'sesion': 2.1229, 'gasto': -0.0008}
+   pong sin_vuelta 41260 {'nivel': 13.9, 'tasa_final': 0.9433, 'sesion': 1.2891, 'gasto': -0.0008}
+   pong sin_sueno 41260 {'nivel': 13.8, 'tasa_final': 0.9821, 'sesion': 1.4013, 'gasto': -0.0008}
+   pong logodds_sin_modos 41260 {'nivel': 13.35, 'tasa_final': 0.9484, 'sesion': 1.1006, 'gasto': -0.0008}
+   pong h3c_sin_modos 41260 {'nivel': 14.2, 'tasa_final': 0.9158, 'sesion': 1.022, 'gasto': -0.0009}
+   pong default 41280 {'nivel': 14.35, 'tasa_final': 0.9662, 'sesion': 1.2591, 'gasto': -0.0008}
+   pong v04 41280 {'nivel': 15.15, 'tasa_final': 0.9782, 'sesion': 1.939, 'gasto': -0.0008}
+   pong sin_vuelta 41280 {'nivel': 14.35, 'tasa_final': 0.9601, 'sesion': 1.0907, 'gasto': -0.0008}
+   pong sin_sueno 41280 {'nivel': 14.5, 'tasa_final': 0.9447, 'sesion': 1.2661, 'gasto': -0.0008}
+   pong logodds_sin_modos 41280 {'nivel': 12.7, 'tasa_final': 0.8895, 'sesion': 1.0494, 'gasto': -0.0009}
+   pong h3c_sin_modos 41280 {'nivel': 13.55, 'tasa_final': 0.921, 'sesion': 1.0093, 'gasto': -0.0009}
+   pong default 41300 {'nivel': 13.95, 'tasa_final': 0.9373, 'sesion': 1.6245, 'gasto': -0.0008}
+   pong v04 41300 {'nivel': 14.85, 'tasa_final': 0.9907, 'sesion': 2.0309, 'gasto': -0.0008}
+   pong sin_vuelta 41300 {'nivel': 12.65, 'tasa_final': 0.899, 'sesion': 1.0925, 'gasto': -0.0008}
+   pong sin_sueno 41300 {'nivel': 13.15, 'tasa_final': 0.9435, 'sesion': 1.5376, 'gasto': -0.0007}
+   pong logodds_sin_modos 41300 {'nivel': 12.6, 'tasa_final': 0.9096, 'sesion': 0.9304, 'gasto': -0.0008}
+   pong h3c_sin_modos 41300 {'nivel': 14.85, 'tasa_final': 0.9543, 'sesion': 1.0083, 'gasto': -0.0009}
+   pong default 41320 {'nivel': 14.05, 'tasa_final': 0.9784, 'sesion': 1.3091, 'gasto': -0.0008}
+   pong v04 41320 {'nivel': 14.8, 'tasa_final': 0.9801, 'sesion': 1.4689, 'gasto': -0.0008}
+   pong sin_vuelta 41320 {'nivel': 13.9, 'tasa_final': 0.961, 'sesion': 0.9979, 'gasto': -0.0008}
+   pong sin_sueno 41320 {'nivel': 13.65, 'tasa_final': 0.9208, 'sesion': 1.4659, 'gasto': -0.0008}
+   pong logodds_sin_modos 41320 {'nivel': 12.5, 'tasa_final': 0.8994, 'sesion': 1.1626, 'gasto': -0.0009}
+   pong h3c_sin_modos 41320 {'nivel': 13.6, 'tasa_final': 0.9138, 'sesion': 0.9855, 'gasto': -0.0009}
+   pong default 41340 {'nivel': 14.0, 'tasa_final': 0.9395, 'sesion': 1.1607, 'gasto': -0.0008}
+   pong v04 41340 {'nivel': 14.45, 'tasa_final': 0.9898, 'sesion': 1.9461, 'gasto': -0.0008}
+   pong sin_vuelta 41340 {'nivel': 14.4, 'tasa_final': 0.9789, 'sesion': 1.2319, 'gasto': -0.0008}
+   pong sin_sueno 41340 {'nivel': 14.0, 'tasa_final': 0.9711, 'sesion': 1.3614, 'gasto': -0.0008}
+   pong logodds_sin_modos 41340 {'nivel': 13.05, 'tasa_final': 0.9414, 'sesion': 1.0116, 'gasto': -0.0009}
+   pong h3c_sin_modos 41340 {'nivel': 14.7, 'tasa_final': 0.9267, 'sesion': 0.9288, 'gasto': -0.0009}
+   pong default 41360 {'nivel': 13.65, 'tasa_final': 0.9411, 'sesion': 1.2, 'gasto': -0.0008}
+   pong v04 41360 {'nivel': 15.55, 'tasa_final': 0.9816, 'sesion': 1.8122, 'gasto': -0.0008}
+   pong sin_vuelta 41360 {'nivel': 13.7, 'tasa_final': 0.9114, 'sesion': 1.1633, 'gasto': -0.0008}
+   pong sin_sueno 41360 {'nivel': 13.45, 'tasa_final': 0.9282, 'sesion': 1.2519, 'gasto': -0.0008}
+   pong logodds_sin_modos 41360 {'nivel': 13.05, 'tasa_final': 0.9335, 'sesion': 1.0676, 'gasto': -0.0009}
+   pong h3c_sin_modos 41360 {'nivel': 14.5, 'tasa_final': 0.8799, 'sesion': 0.9807, 'gasto': -0.0009}
+   pong default 41380 {'nivel': 14.05, 'tasa_final': 0.9686, 'sesion': 1.3609, 'gasto': -0.0008}
+   pong v04 41380 {'nivel': 15.0, 'tasa_final': 0.9822, 'sesion': 1.7643, 'gasto': -0.0008}

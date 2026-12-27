@@ -29,7 +29,7 @@ olvida mucho menos desde que duerme, y todavía olvida. Lo aprendido le sirve en
 
 | Línea | Qué busca | Qué se sabe hasta ahora | Rama |
 |---|---|---|---|
-| Capas | Que agregar capas mejore a la red | **Tres ejercicios, 100 semillas nuevas, iguales sinapsis:** tres capas con la vuelta que aprende y velocidad por modo dan 1.00, 0.82 y 0.81; una ancha, 0.75, 0.74 y 0.76; la regla vigente con tres, 0.46, 0.60 y 0.62. En W4, 1 000 vidas: +1 439 pasos, por la regla y no por más capas. En los juegos gana en CartPole, Pong y atrapar, y **sola daña Acrobot** (−466 contra −206). Midiendo la salida: con la exploración, o con el crítico leyendo solo la entrada ([6.37](#637-capas-que-pagan-la-vuelta-del-error-que-aprende)) | fusionada, apagada; sigue en `agent/capas` |
+| Capas | Que agregar capas mejore a la red | **Tres ejercicios, 100 semillas nuevas, iguales sinapsis:** tres capas con la vuelta que aprende y velocidad por modo dan 1.00, 0.82 y 0.81; una ancha, 0.75, 0.74 y 0.76; la regla vigente con tres, 0.46, 0.60 y 0.62. En W4, 1 000 vidas: +1 439 pasos, por la regla y no por más capas. En los juegos gana en CartPole, Pong y atrapar, y **sola daña Acrobot** (−466 contra −206). Con la exploración corregida gana en Acrobot, MountainCar, CartPole y Pong y no daña ninguno: es la candidata a versión 0.4.0, en medición ([6.37](#637-capas-que-pagan-la-vuelta-del-error-que-aprende)) | fusionada, apagada; sigue en `agent/capas` |
 | Recuerdos que conviven | Que lo nuevo no pise lo anterior | **Calle cerrada, 430 pares nuevos:** domina el cambio en 13 130 pasos contra 17 260 y, al volver lo de antes, acierta 0.963 contra 0.859. Después de otros desafíos conserva CartPole entre 0.66 y 0.78, contra 0.01 sin ramas. **La forma completa no reemplaza al default 0.3.0:** gana en eso, en la calle, en la quietud de Pong y en energía, y daña las visitas a Pong bajo, el Pong alto (10 810 pasos después), el Pong que evoluciona (12.1 niveles contra 13.9) y la quietud en CartPole (0.969 contra 0.990). Buscando una forma que siga mejorando lo que sabe ([6.36](#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender)) | fusionada, apagada; sigue en `agent/restituir` |
 | Dormir | Si hace falta, o si alcanza con repasar en reposo | El repaso está demostrado en los bancos; que haga falta dormir para hacerlo, no | `agent/restituir` |
 | Explorar solo si hace falta | Encontrar lo que nunca vio sin arriesgar lo que ya sostiene | **Entra a la versión que junta las piezas.** MountainCar, 40 pares: llega a la cima en 40 vidas contra 0. Acrobot, 60 pares: cumple en 60 contra 53 y 44 115 pasos antes. No daña W4 en 136 y otros 272 pares; Breakout queda en duda ([6.35](#635-el-silencio-de-la-vida-explorar-solo-cuando-nada-de-lo-que-pasa-enseña)) | fusionada, apagada |
@@ -8308,9 +8308,9 @@ dice, el default es el que no duerme (la forma completa se midió contra el 0.3.
 **Tres capas superan a una ancha con las mismas sinapsis en símbolos, imágenes y voz, en una sola pasada y muestra por muestra; y en W4 la misma
 pieza, con las dos ocultas del default, anticipa mejor y vive más.** Agregar capas empeoraba a la red vigente porque el error de la salida pierde la
 dirección al bajar por matrices fijas al azar. Se corrige si las conexiones de vuelta aprenden con el mismo producto local que las de ida, y si las ocultas nacen en
-columna. La pieza está apagada, con tests (`CerebroTasas(profundidad={})`, `bioelastic/dendritas/profunda.py`). En los juegos gana en CartPole, Pong y Atrapar y daña Acrobot, así que no
-va sola al default. Criterios en `experiments/capas_criterios.json`, `results/mundo/criterios_necesidad_cap.json` y
-`experiments/capas_juegos_criterios.json`; bancos en `experiments/bancos_capas.py`, `pila_capas.py` y `exp_capas.py`, y W4 en `w4_capas.py`; resultados
+columna. La pieza está apagada, con tests (`CerebroTasas(profundidad={})`, `bioelastic/dendritas/profunda.py`). En los juegos sin exploración gana en CartPole, Pong y Atrapar y daña Acrobot; **con la exploración corregida gana en Acrobot, MountainCar, CartPole y Pong y no daña ninguno**.
+Las dos juntas, sin nacer en columna, son la candidata a versión 0.4.0. Criterios en `experiments/capas_criterios.json`, `results/mundo/criterios_necesidad_cap.json`,
+`experiments/capas_juegos_criterios.json` y `capas_juegos_sus_criterios.json`; bancos en `experiments/bancos_capas.py`, `pila_capas.py` y `exp_capas.py`, y W4 en `w4_capas.py`; resultados
 en `results/capas/`. Medido con el motor en Rust, igual bit a bit a la referencia. Metadato: 2026-12-27.
 
 **Resultado en los bancos** (100 semillas nuevas, 60 000 muestras, una pasada; acierto en línea en el último quinto; mismas sinapsis de ida salvo la
@@ -8386,10 +8386,33 @@ En negrita, lo que difiere con el IC entero de un lado. MountainCar no juzga: ca
 - **Coincide con [6.34](#634-velocidad-por-modo-y-tasa-por-separado-qué-quitó-cada-cambio):** las ocultas en el crítico frenan la exploración. Con la vuelta que aprende las ocultas cambian cerca del doble cada
   1 000 pasos (3 semillas), pero que ese cambio sea la causa no está demostrado: en 6.34, congelar la corteza no alcanzaba.
 - **No es la tasa ni la temperatura.** Con la tasa 0.3 el retorno queda en −459 (10 semillas). Las dos redes eligen casi al azar en los primeros 20 000 pasos, y subir la temperatura empeora: aprenden 0 de 20.
-- **La exploración corregida también lo repone** (piloto, 10 semillas): −101 sola y −94 con la vuelta que aprende.
-- **Lo que decide** está preinscrito y en curso (`experiments/capas_juegos_sus_criterios.json`): la vuelta, la exploración y el crítico de la entrada, solos y juntos, en los cinco juegos, la vida de desafíos y W4. Ahí
-  está escrito dónde se espera que ese crítico pierda: en Pong, porque el valor depende de la pelota contra la paleta, una relación que una lectura lineal de la entrada no puede formar. Hasta el
-  veredicto, la vuelta que aprende solo puede ir con la exploración.
+
+**La vuelta y la exploración, dos por dos** (`experiments/capas_juegos_sus_criterios.json`; semillas nuevas y pareadas, 60 vidas en Acrobot, MountainCar y Atrapar y 100 en
+CartPole y Pong). Las redes con la vuelta usan la tasa 0.1 en todos los juegos, la que eligió la piloto de W4; las otras, la 0.3 del default. Exploración: la corregida de
+[6.35](#635-el-silencio-de-la-vida-explorar-solo-cuando-nada-de-lo-que-pasa-enseña).
+
+| Juego y medida | Default | Vuelta | Exploración | **Las dos** | Las dos contra el default |
+|---|---|---|---|---|---|
+| Acrobot, retorno al final | −188.5 | −472.8 | −101.1 | **−96.0** | +92.4 [49.3, 135.6] |
+| MountainCar, retorno al final | −198.5 | −200.0 | −176.1 | **−166.7** | +31.9 [24.1, 39.7] |
+| CartPole, retorno al final | 443.2 | 467.2 | 432.5 | **474.6** | +31.4 [21.1, 41.8] |
+| Pong que evoluciona, nivel | 14.03 | 14.86 | 14.05 | **15.12** | +1.09 [0.71, 1.47] |
+| Pong, tasa de golpe al final | 0.979 | 0.984 | 0.961 | **0.986** | +0.007 [0.001, 0.014] |
+| Atrapar, retorno al final | 0.965 | 0.974 | 0.960 | 0.979 | +0.015 [−0.002, 0.031] |
+
+- **Se necesitan entre sí.** La vuelta sola daña Acrobot. La exploración sola daña la tasa de golpe de Pong (−0.017 [−0.033, −0.001]). Juntas no dañan nada, y su efecto supera la suma en
+  Acrobot, MountainCar, CartPole y la tasa de Pong. Las dos contra la exploración sola ganan en los cinco juegos.
+- **Dos necesidades distintas.** Para la red, la exploración hace falta en MountainCar: ni la vuelta ni el crítico de la entrada lo destraban. Para la vuelta, hace falta en Acrobot, y ahí también alcanza con que el crítico
+  lea solo la entrada (−95.7).
+- **El gasto no sube:** por paso, igual o menor que el del default en cuatro juegos (0.0007 contra 0.0009 en CartPole) y 0.0011 contra 0.0010 en MountainCar.
+- **Lo que no entra.** Nacer en columna no suma sobre las dos y pierde en CartPole (−9.8 [−19.1, −0.4]). El crítico de la entrada, sumado a las dos, no gana en ninguno y daña MountainCar (−12.2 [−17.5, −6.8]).
+- **Una predicción refutada.** Se había escrito que ese crítico perdería en Pong, porque el valor depende de la pelota contra la paleta y una lectura lineal de la entrada no puede formar esa relación. No
+  perdió: solo, sube el nivel +0.37 [0.02, 0.72]; con la vuelta, queda igual que las dos.
+- **En la vida de desafíos también** (100 vidas nuevas por guion; [6.36](#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender)). Con varios juegos en una sola vida, las dos dominan cada fase en 36 % menos pasos que el default (−31 420 [−37 870, −24 980]), y al
+  final saben más de lo que ya habían visto (0.861 contra 0.823; en las visitas, 0.898 contra 0.859). En la calle que cambia, 31 % menos (−20 250 [−27 610, −12 890]) y sin diferencia demostrada en lo que saben. Lo da la vuelta: sola rinde igual.
+  Sumarles el crítico de la entrada mejora lo que sabe en la calle (+0.024 [0.011, 0.036]) y en las visitas (+0.017 [0.006, 0.027]): queda como candidata para cuando MountainCar no lo pague.
+- **Lo que falta para que sea el default** está preinscrito (`experiments/version04_criterios.json`): W4 con 1 000 vidas, los cinco juegos, los tres bancos externos y Breakout, con semillas nuevas, contra el default y contra la mejor
+  versión anterior de cada mundo. Un control lleva la exploración con la tasa 0.1 y sin la vuelta, para separar lo que da la vuelta de lo que da la tasa.
 
 **Sin la ráfaga de base** ([6.38](#638-qué-es-necesario-auditoría-del-default)) la forma sirve igual: la ráfaga solo cambia el cálculo cuando recorta, y recorta a lo sumo el 4 % de las señales de una oculta. En 100
 vidas piloto de W4, anticipación 0.974 sin ella y 0.973 con ella, y 40 % menos de energía al aprender.
