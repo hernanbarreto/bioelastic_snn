@@ -1146,6 +1146,9 @@
  },
  "paga_igual": {
   "piezas": "reducida",
-  "cobro": null
+  "cobro": {
+   "carro": 2.504,
+   "desafios": 2.741
+  }
  }
 }
