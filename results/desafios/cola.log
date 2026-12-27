@@ -333,3 +333,7 @@ quietud suf_ram 11212 [('bajo', 25876, True, 0.767), ('bajo', 200000, False, 0.9
 /home/claude/wt/desafios/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
   return 1.0 / (1.0 + np.exp(-x))
 quietud default 11213 [('bajo', 24559, True, 0.72), ('bajo', 200000, False, 0.954)] 155.4 s
+quietud suf_ram 11213 [('bajo', 25259, True, 0.702), ('bajo', 200000, False, 1.0)] 50.5 s
+quietud default 11214 [('bajo', 20450, True, 0.685), ('bajo', 200000, False, 0.991)] 56.3 s
+quietud suf_ram 11214 [('bajo', 20450, True, 0.685), ('bajo', 200000, False, 0.998)] 44.4 s
+quietud default 11215 [('bajo', 25653, True, 0.705), ('bajo', 200000, False, 0.97)] 128.4 s
