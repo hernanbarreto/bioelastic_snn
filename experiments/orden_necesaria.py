@@ -4,6 +4,7 @@
     python experiments/orden_necesaria.py enmienda   # la vara de la enmienda 2 sobre lo medido, y las partes de lo que perdió poco
     python experiments/orden_necesaria.py enmienda3  # el mundo de su función, la confirmación de las pérdidas chicas y qué sale
     python experiments/orden_necesaria.py devolver    # qué hay que devolverle a la red reducida (enmienda 5)
+    python experiments/orden_necesaria.py prediccion  # los dos atrasos con sus dos causas corregidas (enmienda 6)
     python experiments/orden_necesaria.py tabla
 
 Miradas: la corta (20 pares) solo para lo que la piloto mostró con un daño grande; después la entera y, si faltan vidas, la ampliada.
@@ -260,6 +261,17 @@ def devolver() -> None:
     print("== enmienda 5 completa:", v, queda, flush=True)
 
 
+def prediccion() -> None:
+    J = {}
+    for m, r in C["semillas"]["prediccion"].items():
+        N.pares(m, ["con_sesgos_paga"], r)
+        J[m] = N.comparar(m, "con_sesgos_paga", r, C)
+        for x, j in J[m].items():
+            print(f"## prediccion {m}:{x} {j['default']:.5g} {j['diferencia']:+.4g} [{j['ic'][0]:+.4g}, {j['ic'][1]:+.4g}] margen {j['margen']:.3g} {j['juicio']}", flush=True)
+    N.XF._guardar(N.SALIDA / "prediccion.json", J)
+    print("== enmienda 6 completa", flush=True)
+
+
 def tabla() -> None:
     for c, h in HECHO.items():
         print(f"\n{c} · tanda {h['tanda']} · {h['camino']} -> {h['veredicto']}")
@@ -276,6 +288,8 @@ if __name__ == "__main__":
     elif sys.argv[1:] == ["enmienda"]:
         revisar()
         partes()
+    elif sys.argv[1:] == ["prediccion"]:
+        prediccion()
     elif sys.argv[1:] == ["devolver"]:
         devolver()
     elif sys.argv[1:] == ["enmienda3"]:

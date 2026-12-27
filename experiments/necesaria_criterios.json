@@ -905,6 +905,16 @@
     30400,
     30600
    ]
+  },
+  "prediccion": {
+   "carro": [
+    30600,
+    30800
+   ],
+   "desafios": [
+    30800,
+    31000
+   ]
   }
  },
  "desvios_pareados": {
@@ -1150,5 +1160,14 @@
    "carro": 2.504,
    "desafios": 2.741
   }
+ },
+ "enmienda_6": {
+  "fecha": "2026-12-27",
+  "momento": "después de leer la enmienda 5 y antes de correr estas vidas",
+  "prediccion": "los dos atrasos tienen causas distintas: el de CartPole, los sesgos; el de los desafíos, gastar menos. Sin segunda propagación, ráfaga ni modos, con los sesgos y pagando lo mismo que el default, no queda ninguno",
+  "brazo": "con_sesgos_paga: con_sesgos con el multiplicador ya fijado (las dos redes gastan lo mismo con diferencia del 2 % en CartPole y del 4 % en los desafíos)",
+  "semillas": "nuevas, 200 pares por mundo contra el default, una mirada, IC del 97.8 %",
+  "la_refuta": "una pérdida demostrada en los pasos de CartPole o en los del Pong alto",
+  "alcance": "es un diagnóstico: el precio es del mundo y no de la red. Si se cumple, la pieza que falta es una señal de fallo que abra la compuerta sin depender del gasto"
  }
 }

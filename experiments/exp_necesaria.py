@@ -52,14 +52,14 @@ def cerebro(cond: str, C: dict | None = None) -> dict:
     if cond in XV.VERSIONES:                # la mejor versión anterior de cada mundo
         return dict(XV.VERSIONES[cond])
     C = C or criterios()
-    return (C["reducida"] if cond in ("reducida", "paga_igual") else C.get("devueltas", {}).get(cond) or C["condiciones"][cond])["cerebro"]
+    return (C["reducida"] if cond in ("reducida", "paga_igual") else C.get("devueltas", {}).get(cond.removesuffix("_paga")) or C["condiciones"][cond])["cerebro"]
 
 
 # ---------------------------------------------------------------------- vidas
 def vida(mundo: str, cond: str, s: int, pasos: int | None = None, cobro: float | None = None) -> dict:
     """Una vida. pasos acorta la vida, solo para los tests."""
     k, nombre, caro = cerebro(cond), f"nec_{cond}", 1.0
-    if cond == "paga_igual":                # la red reducida, que paga lo mismo que el default (enmienda 5)
+    if cond in ("paga_igual", "con_sesgos_paga"):                # la red reducida, que paga lo mismo que el default (enmienda 5)
         caro = cobro or criterios()["paga_igual"]["cobro"][mundo]
     if mundo == "w4":
         return vida_w4(k, s, pasos)
