@@ -211,10 +211,9 @@ MUNDOS = {"pong": (pong.ConfigPong, 1), "carro": (carro.ConfigCarro, None), "mon
 
 
 def _mundo(nombre: str):
-    """(configuración, acto de reposo). Breakout se carga al pedirlo: necesita minatar instalado."""
-    if nombre == "breakout" and nombre not in MUNDOS:
-        from . import breakout
-        MUNDOS[nombre] = (breakout.ConfigBreakout, breakout.Interfaz.ACTO_REPOSO)
+    """(configuración, acto de reposo). Breakout corre solo en Python, con el paquete minatar."""
+    if nombre not in MUNDOS:
+        raise SinNucleo(f"mundo {nombre}")
     return MUNDOS[nombre]
 
 
