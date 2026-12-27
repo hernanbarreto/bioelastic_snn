@@ -225,7 +225,8 @@ acción aprendió en ese marco sirve en otra apariencia apenas las líneas nueva
 El cuerpo y el mundo (candidata; marco_por="ajeno"). Si el juego dibuja también la propia paleta, sus líneas se quedan con la coordenada: el
 acto las mueve sin falta. Como en el cerebelo y en el lóbulo eléctrico de los peces, un modelo directo local predice las líneas que vienen de
 las de ahora y la copia del acto; lo que no predice es ajeno. Cada línea lleva qué parte de sus cambios es ajena, u = |z - pred| / |z - z_antes|
-(medias de tau_lento pasos), y de las encendidas manda la más ajena: la coordenada es la suya, y solo aprende cuando esa se apagó y otra se encendió.
+(medias de tau_lento pasos), junto con las líneas que nunca se encendieron a la vez que ella: son los otros lugares de la misma cosa, y
+cambian por lo mismo. De las encendidas manda la más ajena: la coordenada es la suya, y solo aprende cuando esa se apagó y otra se encendió.
 No hay umbral: es una competencia entre las líneas que se ven a la vez.
 
 Soltar el hábito (candidata; soltar = rho > 0; README 6.39). La elegibilidad del actor es (acto - pi) phi: si un acto ya es seguro,
@@ -565,6 +566,7 @@ class CerebroTasas(AprendizTresFactores):
         if self.marco_ajeno:                # el modelo directo, por acto, y lo ajeno y lo que cambia en cada línea
             self.A_marco = np.zeros((n_acciones, self.n_marco, self.n_marco))
             self.ajeno, self.cambia = np.zeros(self.n_marco), np.zeros(self.n_marco)
+            self.juntas = np.zeros((self.n_marco, self.n_marco), bool)      # líneas que alguna vez se encendieron a la vez
         self._z_marco = None                # las líneas encendidas en la percepción anterior
         self._gana_marco = None             # la línea que mandaba
         self.lugar = np.zeros(3)
@@ -1311,8 +1313,17 @@ class CerebroTasas(AprendizTresFactores):
             k += int(m.sum()) * len(on)
             self.ajeno += self.a_lento * (np.abs(e) - self.ajeno)
             self.cambia += self.a_lento * (np.abs(z - antes) - self.cambia)
-        u = np.where(z > 0, self.ajeno / np.maximum(self.cambia, 1e-12), -1.0)
-        i, j = int(np.argmax(u)), self._gana_marco
+        on = np.flatnonzero(z)
+        if self.plasticidad != "congelada":
+            k += int((~self.juntas[np.ix_(on, on)]).sum())
+            self.juntas[np.ix_(on, on)] = True
+        i, mejor, j = int(on[0]), -1.0, self._gana_marco
+        for q in on:
+            misma = (~self.juntas[q]).astype(np.float64)        # los otros lugares de la misma cosa, y ella
+            misma[q] = 1.0
+            u = float(misma @ self.ajeno) / max(float(misma @ self.cambia), 1e-12)
+            if u > mejor:
+                i, mejor = int(q), u
         if aprende and j is not None and z[j] == 0.0 and antes[i] == 0.0:
             d = 0.5 * self.eta_marco * ((self._a_prev - 1.0) - (self.w_marco[i] - self.w_marco[j]))
             if abs(d) >= res:

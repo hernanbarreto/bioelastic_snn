@@ -211,6 +211,8 @@ struct Marco {
     a: Vec<f64>,
     ajeno: Vec<f64>,
     cambia: Vec<f64>,
+    /// Líneas que alguna vez se encendieron a la vez.
+    juntas: Vec<bool>,
     gana: usize,
 }
 
@@ -235,8 +237,25 @@ impl Marco {
                 self.cambia[i] += lento * ((self.z[i] - self.antes[i]).abs() - self.cambia[i]);
             }
         }
-        let u = |i: usize| if self.z[i] > 0.0 { self.ajeno[i] / self.cambia[i].max(1e-12) } else { -1.0 };
-        let i = (1..n).fold(0, |g, i| if u(i) > u(g) { i } else { g });
+        let on: Vec<usize> = (0..n).filter(|&j| self.z[j] != 0.0).collect();
+        if plastica {
+            for &a in &on {
+                for &b in &on {
+                    k += !self.juntas[a * n + b] as u64;
+                    self.juntas[a * n + b] = true;
+                }
+            }
+        }
+        let (mut i, mut mejor) = (on[0], -1.0);
+        for &q in &on {
+            for (r, v) in self.dz.iter_mut().enumerate() {
+                *v = if r == q || !self.juntas[q * n + r] { 1.0 } else { 0.0 };
+            }
+            let u = ddot(&self.dz, &self.ajeno) / ddot(&self.dz, &self.cambia).max(1e-12);
+            if u > mejor {
+                (i, mejor) = (q, u);
+            }
+        }
         let j = self.gana;
         if aprende && self.z[j] == 0.0 && self.antes[i] == 0.0 {
             let d = 0.5 * eta * ((acto as f64 - 1.0) - (self.w[i] - self.w[j]));
@@ -585,7 +604,7 @@ impl Cerebro {
                 let v = vec![0.0; ns - n_acc];
                 let mut r = Azar::nuevo(&[c.semilla, 6390]);
                 let w = if c.marco_azar { v.iter().map(|_| r.normal()).collect() } else { v.clone() };
-                Marco { w, visto: v.clone(), fe: v.clone(), antes: v.clone(), z: v.clone(), dz: v.clone(), hay: false, lugar: [0.0; 3], a: vec![0.0; if c.marco_por == "ajeno" { n_acc * v.len() * v.len() } else { 0 }], ajeno: v.clone(), cambia: v.clone(), gana: 0 }
+                Marco { w, visto: v.clone(), fe: v.clone(), antes: v.clone(), z: v.clone(), dz: v.clone(), hay: false, lugar: [0.0; 3], a: vec![0.0; if c.marco_por == "ajeno" { n_acc * v.len() * v.len() } else { 0 }], ajeno: v.clone(), cambia: v.clone(), juntas: vec![false; if c.marco_por == "ajeno" { v.len() * v.len() } else { 0 }], gana: 0 }
             }),
             ultimo: None,
             wc: vec![0.0; nf],
