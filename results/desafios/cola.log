@@ -1195,3 +1195,7 @@ secuencia suf_con3 11002 [('carro', 15158, True, 0.534), ('bajo', 35843, True, 0
    en Python: consolidacion={'variables': 2, 'tau': 3000.0, 'donde': 'accion', 'reposo': True} no está en el núcleo
 experiments/cola_desafios.sh: line 1: kill: (2599) - No such process
 Terminated
+== 2026-12-27T11:09:11Z correr piloto_alto6 default 10003-10013
+== 2026-12-27T11:09:13Z correr piloto_alto4 default 10003-10013
+== 2026-12-27T11:09:14Z correr piloto_alto8 default 10003-10013
+== 2026-12-27T11:09:15Z fijar alto
