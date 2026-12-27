@@ -2497,3 +2497,8 @@ carro norma_paso 16053 {'final': 443.66, 'rapidez': -19002.0, 'gasto': -0.00103}
 carro norma_paso 16054 {'final': 458.74, 'rapidez': -23359.0, 'gasto': -0.00077}
 carro norma_paso 16055 {'final': 357.83, 'rapidez': -14747.0, 'gasto': -0.00146}
 carro norma_paso 16056 {'final': 430.77, 'rapidez': -21970.0, 'gasto': -0.00101}
+carro norma_paso 16057 {'final': 454.96, 'rapidez': -18796.0, 'gasto': -0.00092}
+carro norma_paso 16058 {'final': 404.68, 'rapidez': -17789.0, 'gasto': -0.001}
+carro norma_paso 16059 {'final': 452.92, 'rapidez': -27244.0, 'gasto': -0.00078}
+## norma_paso entera hace falta
+== tandas 1 a 3 completas
