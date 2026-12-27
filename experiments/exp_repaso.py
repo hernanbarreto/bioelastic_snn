@@ -100,12 +100,13 @@ class ConRepaso(XE.RedTasas):
         if su is not None:
             lote = len(y)
             while self.got.cuota >= lote:
+                g = su.generar(lote)
+                if g is None:               # todavía no hay nada maduro que repasar: se debe
+                    break
                 self.got.cuota -= lote
                 self.got.al_maximo += lote if self.got.rho >= self.got.maximo else 0
-                g = su.generar(lote)
-                if g is not None:
-                    self._repasar(*g)
-                    su.repasos += lote
+                self._repasar(*g)
+                su.repasos += lote
         return dicho
 
     # -------------------------------------------------- examen con ramas: sin etiqueta y sin fallos, la elige lo que se ve

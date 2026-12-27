@@ -1,0 +1,17 @@
+{
+ "banco": "pcorto",
+ "forma": "bloque",
+ "semilla": 101,
+ "rho": 0.0,
+ "muestras": 24000,
+ "A": 0.793625,
+ "en_linea": 0.7444166666666667,
+ "recien": 0.8246875,
+ "repasos": 2250,
+ "muestras_sonda": 9084,
+ "guardados": 11090,
+ "bytes_memoria": 3785600,
+ "spikes_por_muestra": 6431.56435418129,
+ "giro_por_muestra": 400.0,
+ "cpu_s": 13.20152860600001
+}

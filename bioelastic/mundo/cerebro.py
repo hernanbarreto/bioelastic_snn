@@ -902,8 +902,11 @@ class CerebroTasas(AprendizTresFactores):
         if g.cuota < 1.0 or not self.capas:
             return
         m = g.toca(0.0 if E is None else self._hambre(E))
-        if m > 0 and self._repasar(m):
-            self.sn.repasos += m
+        if m > 0:
+            if self._repasar(m):
+                self.sn.repasos += m
+            else:
+                g.cuota += m                # nada maduro que repasar: se debe
 
     def _rato_seguro(self, simbolo: int, valido: bool, E: float | None) -> bool:
         """Un rato seguro para dormir (README 6.26): la energía llena, ahora y la que trae el balance
