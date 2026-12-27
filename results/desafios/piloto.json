@@ -1,0 +1,82 @@
+{
+ "alto": {
+  "alto4": {
+   "vidas": 10,
+   "llegan_a_la_racha": {
+    "10": 10,
+    "20": 10,
+    "30": 10,
+    "40": 10,
+    "60": 10
+   },
+   "acierto_sabiendo_solo_el_bajo": 0.9108563051686742,
+   "acierto_al_terminar": 0.947609529767375,
+   "racha": 60,
+   "no_le_alcanza": false
+  },
+  "alto6": {
+   "vidas": 10,
+   "llegan_a_la_racha": {
+    "10": 10,
+    "20": 10,
+    "30": 10,
+    "40": 10,
+    "60": 10
+   },
+   "acierto_sabiendo_solo_el_bajo": 0.7903196830160261,
+   "acierto_al_terminar": 0.8776656755267324,
+   "racha": 60,
+   "no_le_alcanza": false
+  },
+  "alto8": {
+   "vidas": 10,
+   "llegan_a_la_racha": {
+    "10": 10,
+    "20": 10,
+    "30": 10,
+    "40": 10,
+    "60": 7
+   },
+   "acierto_sabiendo_solo_el_bajo": 0.7672432740086325,
+   "acierto_al_terminar": 0.8993401558690264,
+   "racha": 40,
+   "no_le_alcanza": true
+  },
+  "eleccion": {
+   "nivel": 8,
+   "racha": 40
+  }
+ },
+ "alerta": {
+  "suf": {
+   "nota": {
+    "en_reposo": 8,
+    "reabren": 4,
+    "pasos_mediana": 6390.5,
+    "pasos": [
+     1096,
+     1386,
+     11395,
+     12058
+    ]
+   },
+   "reposo_en_quietud": 0.9311680000000001
+  },
+  "suf_alerta": {
+   "nota": {
+    "en_reposo": 6,
+    "reabren": 5,
+    "pasos_mediana": 10160.0,
+    "pasos": [
+     785,
+     5923,
+     10160,
+     10999,
+     11080
+    ]
+   },
+   "reposo_en_quietud": 0.775593
+  },
+  "eleccion": "suf"
+ }
+}
