@@ -1,0 +1,33 @@
+{
+ "vida": 30000,
+ "murio": false,
+ "causa": "",
+ "spikes": 21672991,
+ "sinapsis": 34454020,
+ "pred_real_acierto": 0.9326043453401944,
+ "pred_real_acierto_tercios": [
+  0.9066680937600342,
+  0.9375859515497725,
+  0.9538528515454942
+ ],
+ "acierto_por_tipo": {
+  "inicial": 0.3319919517102616,
+  "vuelve": 0.9585801643416778,
+  "nueva": 0.8951945080091533,
+  "n_inicial": 497,
+  "n_vuelve": 20932,
+  "n_nueva": 6555
+ },
+ "balance_por_paso": -2.3931726666696195e-05,
+ "energia_aprender_por_paso": 0.00034524924799999993,
+ "energia_total": 59.47795179999992,
+ "compuerta_media": 0.5964523197962912,
+ "modo_aprender_media": 0.1701532650541149,
+ "spk_percibir": 12648692.0,
+ "spk_aprender": 9024299.0,
+ "spk_lateral": 2217047.0,
+ "eventos": 16391.0,
+ "pasos_acotados": 0,
+ "cpu_s": 0.17074731599999993,
+ "segundos": 0.5280735492706299
+}
