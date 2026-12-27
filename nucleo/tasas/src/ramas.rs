@@ -222,6 +222,9 @@ pub struct Ramas {
     aqui: Vec<f64>,
     salida: u64,
     hondo: f64,
+    /// Notar al ver: la que se dejó por no alcanzar, y si lo que veía podía ser todavía lo suyo.
+    vino: Option<usize>,
+    dudosa: bool,
     /// Sinapsis de una rama.
     pub n: usize,
     maximo: usize,
@@ -301,6 +304,8 @@ impl Ramas {
             aqui: vec![0.0; lineas],
             salida: 0,
             hondo: f64::INFINITY,
+            vino: None,
+            dudosa: false,
             n,
             maximo: c.maximo,
             sosten: c.sosten,
@@ -612,16 +617,16 @@ impl Ramas {
         self.cola = if self.reconoce == Reconoce::Ver && self.salida > 0 {
             // salió de lo suyo y falló antes de poder decir de quién es lo que ve: las que se guardaron viendo otra cosa
             let igual = |i: usize| self.conocido.iter().any(|&k| k == i || self.se_ven_igual(k, i));
-            let mut c = self.ordenar(self.r.iter().copied().filter(|&i| !igual(i)).collect());
-            // recién salió, y puede ser la caída misma: la abierta también merece otra oportunidad
-            c.extend(self.actual.filter(|&i| self.salida < self.cada && self.todas[i].alcanza));
-            c
+            self.ordenar(self.r.iter().copied().filter(|&i| !igual(i)).collect())
         } else if self.reconoce == Reconoce::Ver {
-            self.actual.filter(|&i| self.todas[i].alcanza).into_iter().collect()
+            Vec::new()
         } else {
             self.ordenar(self.r.clone())
         };
         self.aguante.clear();
+        // la abierta acaba de mostrar que no alcanza: no se la vuelve a probar, y es de donde se sigue
+        self.vino = self.actual.filter(|&i| self.reconoce == Reconoce::Ver && suf.fallo && !self.prueba && self.todas[i].alcanza);
+        self.dudosa = self.salida < self.cada;
         self.historia.push((self.t, "recuerda", self.cola.len() as i64));
         if let Some(a) = self.azar.as_mut() {
             let i = self.r[a.entero(self.r.len())];
@@ -636,7 +641,7 @@ impl Ramas {
         self.van = 0.0;
         if self.reconoce == Reconoce::Ver {
             // las que se guardaron viendo esto; si ninguna, las que dejó `recordar`
-            let probada = |i: usize| self.aguante.iter().any(|q| q.1 == i);
+            let probada = |i: usize| self.vino == Some(i) || self.aguante.iter().any(|q| q.1 == i);
             let c: Vec<usize> = self.r.iter().copied().filter(|&i| !probada(i) && self.normal(&self.cerca, i)).collect();
             self.cola = if c.is_empty() { self.cola.iter().copied().filter(|&i| !probada(i)).collect() } else { self.ordenar(c) };
             if self.cola.is_empty() {
@@ -707,7 +712,9 @@ impl Ramas {
         self.dejada = None;
         self.prueba = false;
         self.elegida(mejor);
-        if !sigue {
+        // si recién salió de lo suyo puede ser la caída misma: la copia empieza en la situación de la que viene
+        let misma = self.normal(&self.cerca, mejor) || self.vino == Some(mejor) && self.dudosa;
+        if !sigue && !misma {
             let cerca = self.cerca.clone();
             self.desde(&cerca);
         }
