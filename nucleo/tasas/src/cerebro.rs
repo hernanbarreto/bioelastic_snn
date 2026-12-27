@@ -93,6 +93,9 @@ pub struct ConfCerebro {
     pub marco: f64,
     #[serde(default)]
     pub eta_marco: f64,
+    /// Control: coordenadas sorteadas al nacer, que no aprenden.
+    #[serde(default)]
+    pub marco_azar: bool,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -473,7 +476,9 @@ impl Cerebro {
             pierde: 0.0,
             marco: (c.marco > 0.0).then(|| {
                 let v = vec![0.0; ns - n_acc];
-                Marco { w: v.clone(), visto: v.clone(), fe: v.clone(), antes: v.clone(), z: v.clone(), dz: v, hay: false, lugar: [0.0; 3] }
+                let mut r = Azar::nuevo(&[c.semilla, 6390]);
+                let w = if c.marco_azar { v.iter().map(|_| r.normal()).collect() } else { v.clone() };
+                Marco { w, visto: v.clone(), fe: v.clone(), antes: v.clone(), z: v.clone(), dz: v, hay: false, lugar: [0.0; 3] }
             }),
             ultimo: None,
             wc: vec![0.0; nf],
@@ -1085,7 +1090,7 @@ impl Cerebro {
                 let mut cambian = 0u64;
                 for ((w, v), dz) in m.w.iter_mut().zip(m.visto.iter_mut()).zip(&m.dz) {
                     let d = k * dz;
-                    if d.abs() >= self.c.resolucion {
+                    if d.abs() >= self.c.resolucion && !self.c.marco_azar {
                         *w += d;
                         cambian += 1;
                     }

@@ -211,7 +211,7 @@ red ajusta w para que el cambio de c sea el acto que acaba de hacer (-1, 0, 1: d
 lugar de la i, w_j queda una unidad más allá de w_i. No hay premio ni símbolo: es el espacio que se infiere de los propios movimientos. El
 actor y el crítico leen dónde está con tres rasgos (de un lado, cerca, del otro), pesados por cuánto conoce esas líneas. Lo que la
 acción aprendió en ese marco sirve en otra apariencia apenas las líneas nuevas tienen coordenada. Pide tres actos sobre una recta y que las
-últimas líneas de los sentidos sean la copia del acto, que no entran.
+últimas líneas de los sentidos sean la copia del acto, que no entran. marco_azar=True es el control: coordenadas sorteadas al nacer, fijas.
 
 Soltar el hábito (candidata; soltar = rho > 0; README 6.39). La elegibilidad del actor es (acto - pi) phi: si un acto ya es seguro,
 pi = 1 y castigarlo no cambia nada, el mismo defecto que tenía la salida de la corteza antes del error en log-odds (6.12). Con rho > 0,
@@ -338,7 +338,7 @@ class CerebroTasas(AprendizTresFactores):
                  tau_explorar: float = 4000.0, silencio: bool = False,
                  sustento: bool = False, suficiencia: bool | dict | None = None, precios=(0.0004, 1.0e-6, 4.0e-8),
                  ramas: int | dict = 0, sin=(), lee_anticipo: float | dict = 0.0, soltar: float = 0.0, tau_soltar: float = 500.0,
-                 marco: float = 0.0, eta_marco: float = 0.1):
+                 marco: float = 0.0, eta_marco: float = 0.3, marco_azar: bool = False):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -509,6 +509,9 @@ class CerebroTasas(AprendizTresFactores):
             raise ValueError("marco pide tres actos y no se combina todavía con ramas ni con el repaso despierto")
         self.n_marco = len(self.sentidos) - n_acciones
         self.w_marco, self.n_visto = np.zeros(max(self.n_marco, 0)), np.zeros(max(self.n_marco, 0))
+        self.marco_azar = bool(marco_azar) and self.k_marco > 0
+        if self.marco_azar:
+            self.w_marco = np.random.default_rng([semilla, 6390]).standard_normal(self.n_marco)
         self._z_marco = None                # las líneas encendidas en la percepción anterior
         self.lugar = np.zeros(3)
         self.rho = float(soltar)
@@ -1087,7 +1090,7 @@ class CerebroTasas(AprendizTresFactores):
             q = float(dz @ dz)
             if q > 0.0:
                 d = (self.eta_marco * ((self._a_prev - 1.0) - float(dz @ self.w_marco)) / q) * dz
-                m = np.abs(d) >= self.resolucion
+                m = (np.abs(d) >= self.resolucion) & (not self.marco_azar)
                 self.w_marco += d * m
                 self.n_visto += dz != 0.0
                 k = int(m.sum())
