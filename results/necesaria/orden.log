@@ -2502,3 +2502,6 @@ carro norma_paso 16058 {'final': 404.68, 'rapidez': -17789.0, 'gasto': -0.001}
 carro norma_paso 16059 {'final': 452.92, 'rapidez': -27244.0, 'gasto': -0.00078}
 ## norma_paso entera hace falta
 == tandas 1 a 3 completas
+== tandas 1 a 3 completas
+## emocion sobra -> queda
+## energia sobra -> queda
