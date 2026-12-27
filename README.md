@@ -28,12 +28,12 @@ olvida mucho menos desde que duerme, y todavía olvida. Tampoco está demostrado
 
 | Línea | Qué busca | Qué se sabe hasta ahora | Rama |
 |---|---|---|---|
-| Capas | Que agregar capas mejore a la red | **Medido con 100 semillas nuevas en dos ejercicios, iguales sinapsis.** `arbol`: tres capas con la vuelta que aprende y velocidad por modo, 1.00; una ancha con lo mismo, 0.75; la regla vigente con tres capas, 0.46. `habla`: 0.82, 0.74 y 0.60. Siguen `cifras`, W4 y los juegos | `agent/capas` |
-| Recuerdos que conviven | Que lo nuevo no pise lo anterior | **Calle cerrada, 430 pares nuevos:** domina el cambio en 13 130 pasos contra 17 260 y, al volver lo de antes, acierta 0.963 contra 0.859. 30 vidas: después de aprender Pong, CartPole pasa de 0.95 a 0.03 en la red vigente y de 0.96 a 0.80 si recuerda antes de aprender. Con desafíos en orden sorteado empeora en Pong, −0.16 y −0.14 ([6.36](#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender)) | `agent/desafios` |
+| Capas | Que agregar capas mejore a la red | **Tres ejercicios, 100 semillas nuevas, iguales sinapsis:** tres capas con la vuelta que aprende y velocidad por modo dan 1.00, 0.82 y 0.81; una ancha, 0.75, 0.74 y 0.76; la regla vigente con tres, 0.46, 0.60 y 0.62. En W4, 1 000 vidas: +1 439 pasos, por la regla y no por más capas. En los juegos gana en CartPole, Pong y atrapar, y **sola daña Acrobot** (−466 contra −206). Midiendo la salida: con la exploración, o con el crítico leyendo solo la entrada ([6.37](#637-capas-que-pagan-la-vuelta-del-error-que-aprende)) | fusionada, apagada; sigue en `agent/capas` |
+| Recuerdos que conviven | Que lo nuevo no pise lo anterior | **Calle cerrada, 430 pares nuevos:** domina el cambio en 13 130 pasos contra 17 260 y, al volver lo de antes, acierta 0.963 contra 0.859. Después de otros desafíos conserva CartPole entre 0.66 y 0.78, contra 0.01 sin ramas. Reconocer lo vivido mejora las visitas cortas; todavía pierde en ellas con Pong bajo, atrasa el Pong alto 13 860 pasos y acierta menos en reposo en CartPole, 0.963 contra 0.987. Midiendo la forma completa ([6.36](#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender)) | fusionada, apagada; sigue en `agent/restituir` |
 | Dormir | Si hace falta, o si alcanza con repasar en reposo | El repaso está demostrado en los bancos; que haga falta dormir para hacerlo, no | `agent/restituir` |
 | Explorar solo si hace falta | Encontrar lo que nunca vio sin arriesgar lo que ya sostiene | **Entra a la versión que junta las piezas.** MountainCar, 40 pares: llega a la cima en 40 vidas contra 0. Acrobot, 60 pares: cumple en 60 contra 53 y 44 115 pasos antes. No daña W4 en 136 y otros 272 pares; Breakout queda en duda ([6.35](#635-el-silencio-de-la-vida-explorar-solo-cuando-nada-de-lo-que-pasa-enseña)) | fusionada, apagada |
-| Necesidad de cada función | Sacar lo que sobra (regla 11) | Preinscrita, sin medir. 15 de 27 funciones y partes nunca se probaron sacándolas ([6.38](#638-qué-es-necesario-auditoría-del-default)) | `agent/necesaria` |
-| Usar lo que sabe en lo nuevo | Punto 5 del principio rector | En diseño | Punto 23 de «Lo que sigue» |
+| Necesidad de cada función | Sacar lo que sobra (regla 11) | Sobran la segunda propagación al aprender y la ráfaga de base: sin ellas gasta 64 a 67 % menos y en W4 vive 2 362 pasos más; también dos modos internos y los sesgos. Hacen falta las trazas, el crítico, el período crítico, la compuerta y el premio por progreso. Falta medir la red reducida | `agent/necesaria` |
+| Usar lo que sabe en lo nuevo | Punto 5 del principio rector | **Hoy no lo hace.** 20 pares: después de Pong llega a atrapar con 0.30 de acierto contra 0.20 de la recién nacida y no lo domina antes; con otros sentidos, ninguna ventaja. Sí nota que no le alcanza, 50 de 50 veces. Buscando la causa | `agent/transferencia` |
 
 El sustrato se elige por evidencia, en este orden: la red que mejor aprende, después la que aprende
 más rápido y después la que menos energía consume ([2.5](#25-plan-de-investigación-por-etapas)).
@@ -201,7 +201,9 @@ Fragmentos cortos en GIF; cada uno enlaza al video completo. Las galerías compl
 | Silencio de la vida: explorar solo cuando nada enseña | Prueba formal en siete mundos. Con la cuenta de sustento gana en MountainCar y Acrobot y no daña ninguno; sin ella daña W4 | Entra a la versión que junta las piezas | 6.35 |
 | El crítico lee solo la entrada | Diagnóstico en MountainCar, 10 semillas piloto. No está en el cerebro | Candidato, sin medir en otros mundos | 6.34 |
 | Suficiencia: dejar de aprender lo que alcanza | Prueba formal, 20 pares: conserva Pong y en CartPole acierta 0.978 contra 0.991 | Candidato, en medición | 6.36 |
-| Ramas: recordar antes de aprender | Prueba formal, 30 pares: conserva CartPole, 0.80 contra 0.03, y pierde en las visitas de Pong | Candidato, en medición | 6.36 |
+| Ramas: recordar antes de aprender | Prueba formal, 30 pares: conserva CartPole, 0.80 contra 0.03, y pierde en las visitas de Pong. Calle cerrada, 430 pares: gana en las tres medidas | Candidato, en medición | 6.36 |
+| Ramas que reconocen por lo que se ve | Prueba formal, 60 pares: gana a las ramas solas en las visitas de los tres desafíos; contra el default daña Pong bajo y atrasa el Pong alto | Candidato, en medición con mantenimiento | 6.36 |
+| Ramas solo en la acción | Prueba formal, 60 pares: conserva CartPole; con reconocer pierde 0.10 contra las ramas en toda la red | Candidato apagado; falta la transferencia | 6.36 |
 | Capas con la vuelta del error que aprende | Piloto, 3 semillas | Candidato, en medición | Lo que sigue, 19 |
 | Herencia entre generaciones | Diseño | Posterior | Lo que sigue |
 
@@ -366,7 +368,10 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    silencio de la vida con la cuenta de sustento, ya medido, el crítico que lee solo la entrada y, si su piloto promete, la retroalimentación que aprende, y se compara contra el default
    que duerme. Está armada en la rama `agent/bateria`. La cola completa está en [8.6](#86-revisión-de-lo-descartado).
    Del sueño queda por resolver un tope para la memoria, que hoy crece con los contextos, y el costo de sondearse donde no hay olvido
-   ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)).
+   ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)). La pieza está escrita, apagada y con tests
+   (`bioelastic/dendritas/tope.py`), y su prueba preinscrita (`experiments/tope_criterios.json`), sin medir: el hipocampo no ocupa más
+   que los pesos de la corteza, suelta primero lo que la corteza demostró sostener sola, reconoce los contextos que vuelven y revisa el
+   olvido con el propio repaso.
 17. **Un mundo con varias redes y recursos compartidos** (después de la vida de desafíos). Dos entornos con la
    misma red y sin avisarle en cuál está: uno tranquilo, sola y con recursos que alcanzan, y otro con competidoras
    que agotan lo conocido. Predicción: en el tranquilo descansa, y en el otro explora. La refutaría que explore igual en
@@ -7942,15 +7947,30 @@ Acrobot dejen de ganar.
 | Forma corregida | −179.3 | 8 de 40 | −99.1 | 60 de 60 | 37 726 |
 | Sin la cuenta de sustento | −179.2 | 9 de 40 | −106.5 | 60 de 60 | 39 298 |
 | Default con 38 + 38 ocultas | −200.0 | 0 de 40 | −209.7 | 43 de 60 | 102 227 |
+| Forma corregida, con la dirección al azar | −200.0 | 0 de 40 | −258.8 | 36 de 60 | 136 362 |
 | Default | −200.0 | 0 de 40 | −146.8 | 53 de 60 | 81 841 |
 
 - **No es la capacidad.** La red agrandada gasta más que la pieza, 1 % en MountainCar y 21 % en Acrobot, y no llega nunca a la cima de MountainCar.
-- **La cuenta de sustento no cuesta ganancia:** −0.1 [−5.6, 5.4] en MountainCar y +7.4 [1.7, 13.2] en Acrobot contra la forma anterior.
-- **Falta** el control que reparte al azar el cambio de incertidumbre, que solo corre en la referencia en Python. Sin él no está demostrado, en esta forma, que haga falta la
-  dirección del sesgo y no solo su tamaño.
+- **La cuenta de sustento se justifica por W4, no por los mundos que gana.** En MountainCar y Acrobot la forma anterior gana parecido: agregarla suma
+  −0.1 [−5.6, 5.4] y +7.4 [1.7, 13.2] de retorno. En W4, con las tres redes durmiendo y 272 semillas compartidas:
+
+| W4, 272 pares | Vida | Mueren antes del paso 8 000 | Anticipación |
+|---|---|---|---|
+| Default | 28 671 | 2 | 0.950 |
+| Sin la cuenta de sustento | 27 099 | 19 | 0.946 |
+| Forma corregida | 28 774 | 3 | 0.951 |
+| Corregida − sin la cuenta [IC 97.5 %] | **+1 674 [617, 2 732]** | McNemar 2 a 18 | +0.006 [0.002, 0.010] |
+| Sin la cuenta − default [IC 97.5 %] | −1 572 [−2 707, −438] | McNemar 19 a 2 | −0.005 [−0.009, −0.001] |
+
+  Contra el default que duerme, la forma sin la cuenta pierde un 5.5 % de vida, demostrado y menor que el 10 % que cuenta como daño; el 10 % de la primera medición era
+  contra el default sin sueño. El daño sigue en el mismo lugar, después del destete, y la cuenta lo saca. Este control se agregó después de la medición, y se
+  extendió de 136 a 272 semillas porque con 136 la vida quedaba en duda: es descriptivo.
+- **Lo que ayuda es la dirección del sesgo, no mover la elección.** Con el mismo cambio de incertidumbre repartido al azar entre los últimos 1 000 pasos, ninguna vida cumple en
+  MountainCar y en Acrobot cumplen 36 de 60, con menos retorno que el default (−112.0 [−189.2, −34.9]). La forma corregida le saca +20.7 [12.4, 28.9] y +159.7 [100.9, 218.6] de retorno.
 
 **Cómo se corrió.** Los juegos, con el núcleo en Rust ([4.6](#46-la-vida-entera-en-rust)), mezclados con las vidas ya corridas en Python. Antes se comprobó que da la misma vida bit a bit en
-82 vidas del largo real, con las dos condiciones y en cinco mundos, y en 6 de Breakout de 20 000 pasos. En W4, las 272 vidas de la medición, corridas en Python, y las mismas en el núcleo dan igual la vida, la anticipación, los spikes y las sinapsis.
+82 vidas del largo real, con las dos condiciones y en cinco mundos, y en 6 de Breakout de 20 000 pasos. Breakout se corrió con la versión del núcleo que lo tenía
+(18806ada); después salió, por la licencia de MinAtar, y repetirlo pide la referencia en Python. En W4, las 272 vidas de la medición, corridas en Python, y las mismas en el núcleo dan igual la vida, la anticipación, los spikes y las sinapsis.
 
 **Limitaciones y desvíos.**
 
@@ -7969,7 +7989,9 @@ default olvida: CartPole, dominado, cae de 0.950 a 0.033 de acierto después de 
 cualquier pieza contra el olvido.** Se construyó una red que aprende según la suficiencia (regla 10 de
 [2.5](#25-plan-de-investigación-por-etapas)) y que guarda lo que alcanza en ramas y lo prueba antes de aprender. **La primera versión gana
 contra el olvido y pierde al cambiar de desafío: conserva 0.799 de CartPole, y en las visitas cortas acierta 0.15 menos que el default en
-los dos Pong. No entra al default.** Criterios en `experiments/desafios_criterios.json`, preinscritos antes de medir (13a0c15e), con sus
+los dos Pong.** La segunda, que además reconoce por lo que ve, gana a la primera en las visitas de los tres desafíos y gasta tres veces menos en
+aprender, pero todavía pierde contra el default en Pong bajo. En la calle cerrada, donde se ve igual y cambia lo que hay que hacer, las ramas ganan en las tres medidas.
+**Ninguna forma entra al default todavía.** Criterios en `experiments/desafios_criterios.json`, preinscritos antes de medir (13a0c15e), con sus
 enmiendas; mundo en `bioelastic/mundo/desafios.py`; mecanismos en `suficiencia.py` y `ramas.py`; banco en `experiments/exp_desafios.py`;
 diagnóstico en `experiments/diag_ramas.py`; resultados en `results/desafios/`; tests en `tests/test_desafios.py`. El default de esta sección
 es el de la versión 0.2, sin sueño. Metadato: 2026-12-27.
@@ -8073,36 +8095,264 @@ máximo, de 4 508 sinapsis, y guardar, abrir y sostener cada una se cobra.
 - **Parte del costo es del mundo.** El Pong alto nunca llega al reposo, en ninguna de las 30 vidas, así que cada visita deja a la red aprendiendo.
 - **Guarda ramas de más:** 5.2 por vida, de 3 a 8, para tres desafíos, y solo 1.9 completas. Casi todas las demás son copias a medio aprender.
 
+**La calle cerrada: recordar ayuda a aprender el cambio y a recuperar lo anterior.** Pong bajo, después el mismo Pong con subir y bajar cambiados cuando la
+pelota está muy arriba de la paleta, y vuelta al de antes. Se ve igual y nadie avisa. 430 pares con semillas nuevas, el tamaño fijado por potencia para la mitad del efecto que
+sugirieron los 30 primeros, una sola mirada, IC del 98.3 % por ser tres medidas. **Gana en las tres.** Criterios en `experiments/calle_criterios.json`
+(5f9e5fdd); lectura en `experiments/exp_calle.py`; resultados en `results/desafios/informe_calle.txt`, en la rama `agent/desafios`. Metadato: 2026-12-27.
+
+| Medida | Con ramas | Default | Mejora, IC 98.3 % | Mediana | Vidas mejor, peor, igual |
+|---|---|---|---|---|---|
+| Pasos hasta dominar el cruce | **13 130** | 17 260 | 4 123 [1 693, 6 553] | 1 064 | 225, 141, 64 |
+| Acierto en los primeros 40 al volver | **0.963** | 0.859 | +0.104 [0.082, 0.125] | 0.025 | 239, 56, 135 |
+| Pasos hasta volver a dominar | **7 896** | 13 700 | 5 805 [4 252, 7 358] | 2 286 | 245, 75, 110 |
+
+La mediana es bastante menor que la media: parte de la ventaja viene de vidas en que el default tarda mucho. En una de cada tres vidas aprender el
+cruce lleva más pasos con ramas. El default es el de la versión 0.2, sin sueño.
+
 **Prueba de refutación, primera pasada.** Con las redes del default congeladas y puestas como ramas, encontrar la que se sostiene lleva el 0.9 % de lo que
 lleva reaprender. Empezando con la correcta, la red se rinde en 3 de 60 casos, justo el 5 % que se había fijado como límite. No queda refutada, y
 la pasada que decide es la de la calle cerrada.
 
-**Formas siguientes, implementadas, apagadas y preinscritas con semillas nuevas.**
+**Reconocer por lo que se ve paga** (enmienda 4; `ramas=dict(reconoce="ahora")`). Cada rama guarda qué es normal ver en su situación; dos fallos seguidos
+fuera de eso hacen recordar sin esperar. 60 pares con semillas nuevas: los 30 primeros dejaban duda y la regla manda ampliar una vez. IC del 97.5 %; daña con el corte de la regla 9,
+también cerca del techo.
 
-1. **Reconocer por lo que se ve** (enmienda 4). Cada rama guarda qué es normal ver en su situación; salirse de eso hace recordar sin esperar. Reconocer con la
-   anticipación de la corteza separa los juegos, pero en vivo tardaba de 400 a 1 500 pasos, contra 20 a 40 de lo que se ve.
-2. **Mejorar sin arruinar** (enmienda 5). En reposo, si todavía falla, la red practica en una copia y la adopta solo si demuestra fallar menos.
-   Practicar crece más lento que vivir, así que tiende a 0 donde no mejora. Distinguir 0.978 de 0.991 con una muestra fija pide 446 000 pasos.
-3. **Ramas solo en la acción** (enmienda 6; `ramas=dict(donde="accion")`). Una sola corteza, y cada desafío guarda solo cómo actuar: el 13 % de la
-   memoria. Se mide sobre el default 0.3.0, que duerme. Aprendiendo, la corteza cambia y el sueño repasa; en reposo queda quieta. Dormir nunca
-   cambia una rama, y lo que pasa dormida no cuenta como fallo de la rama abierta. Practicar se mide después, sobre la forma que quede.
+| Medida | Reconoce | Ramas solas | Default | Contra las ramas solas | Contra el default |
+|---|---|---|---|---|---|
+| Visitas, CartPole | 0.783 | 0.593 | 0.783 | **+0.190 [0.132, 0.248]** | 0.000 [−0.069, 0.068] |
+| Visitas, Pong bajo | 0.943 | 0.889 | 0.994 | **+0.055 [0.019, 0.091]** | **−0.051 [−0.068, −0.033], daña** |
+| Visitas, Pong alto | 0.760 | 0.687 | 0.810 | **+0.072 [0.025, 0.119]** | −0.051 [−0.083, −0.018], duda |
+| Energía de aprender en las visitas | 3.36 | 11.18 | 11.56 | **tres veces menos** | **tres veces menos** |
+| Pasos hasta dominar el Pong alto | 37 840 | 28 130 | 23 980 | **−9 706 [−18 200, −1 210], daña** | **−13 860 [−24 200, −3 510], daña** |
+| Calle: pasos hasta dominar el cruce | 14 530 | 12 930 | 16 810 | −1 608 [−6 840, 3 620], duda | 2 275 [−3 090, 7 640], duda |
+| Calle: primeros 40 al volver | 0.953 | 0.983 | 0.874 | −0.029 [−0.059, 0.001] | **+0.080 [0.030, 0.130]** |
+| Quietud: acierto en Pong | 0.990 | | 0.973 | | **+0.017 [0.007, 0.028]** |
+| Quietud: acierto en CartPole | 0.963 | | 0.987 | | **−0.024 [−0.034, −0.014], daña** |
 
-**Sondeo de la corteza compartida, con semillas de diseño: el sueño no cuida lo que lee la acción.** No decide nada; fija qué se espera de la enmienda 6.
+- **Gana la medida principal preinscrita, los dos Pong en las visitas, y no alcanza al default en Pong bajo.** Notar pide dos fallos, y una visita trae unos 34
+  intentos: aunque después no falle nunca, no pasa de 0.94. El default juega los dos Pong con los mismos pesos y no tiene nada que notar.
+- **De dónde salen los fallos que quedan** (30 vidas). Los de no haber notado el cambio bajan de 7.7 a 1.9 por visita en CartPole y de 3.4 a 0.4 en Pong bajo. En el Pong alto,
+  que nunca se domina según la red, 8.3 de 19 ocurren probando ramas y 6.4 aprendiendo.
+- **Atrasa el Pong alto.** La causa no está medida.
 
-| Medida | Duerme | No duerme |
+**Una rama por desafío solo en la acción no se justifica** (enmienda 6; `ramas=dict(donde="accion")`, 60 pares). Con una corteza para todos y el 13 % de la memoria,
+conserva CartPole: 0.676 contra 0.013 del default. Contra las ramas en toda la red no gana en conjunto: sin reconocer, +0.039 [0.003, 0.075] en Pong bajo y
+gasta más en aprender. Reconociendo, pierde CartPole después de los desafíos nuevos: 0.679 contra 0.776, −0.097 [−0.193, −0.002]. Por la regla escrita antes de medir, quedan las ramas en toda
+la red. La rama de CartPole, sola, baja de 0.960 a 0.878 al cerrar la secuencia, porque la corteza que lee siguió cambiando. Falta la prueba de transferencia, que es donde
+compartir la corteza podría servir.
+
+**Dormir no se nota en esta vida.** Con ramas en la acción, dormir contra no dormir: CartPole después de los nuevos +0.013 [−0.086, 0.112]; Pong bajo en las visitas
++0.033 [0.003, 0.063], con más energía de aprender. Con 30 pares el Pong alto se atrasaba 12 900 pasos; con 60 son 7 558 [−16 600, 1 520] y no se
+separa de cero. El sondeo previo, que sugería que el sueño arruinaba lo que lee la acción, no se confirmó. Restituir la actividad de la corteza al dormir
+(`sueno={"restituye": ...}`) quedó construido y apagado: sin daño que reparar, no hace falta.
+
+**En medición** (`experiments/forma_criterios.json`): la forma que reconoce, con mantenimiento de las ramas, contra el default 0.3.0, en siete mundos.
+**Implementado, sin medir:** practicar en una copia (enmienda 5), que apunta a la quietud en CartPole.
+
+**Limitaciones.** Dos juegos y una variante de uno: nada fuera de los juegos. El injerto y las ramas se midieron en la misma secuencia. Salvo donde se
+dice, el default es el que no duerme; las enmiendas 4 y 6 usan semillas distintas y sus columnas no se comparan entre sí. Son decenas de medidas: una sola que apenas se separa de cero pesa poco.
+
+**La ganancia viene de recordar la rama correcta** (29 pares, IC 97.5 %). Después de los desafíos nuevos acierta en CartPole 0.799; con ramas elegidas al azar,
+0.273, diferencia 0.525 [0.351, 0.700]; y un default con tantas sinapsis como ocho ramas, 0.037, diferencia 0.762 [0.694, 0.830].
+
+### 6.37 Capas que pagan: la vuelta del error que aprende
+
+**Tres capas superan a una ancha con las mismas sinapsis en símbolos, imágenes y voz, en una sola pasada y muestra por muestra; y en W4 la misma
+pieza, con las dos ocultas del default, anticipa mejor y vive más.** Agregar capas empeoraba a la red vigente porque el error de la salida pierde la
+dirección al bajar por matrices fijas al azar. Se corrige si las conexiones de vuelta aprenden con el mismo producto local que las de ida, y si las ocultas nacen en
+columna. La pieza está apagada, con tests (`CerebroTasas(profundidad={})`, `bioelastic/dendritas/profunda.py`). En los juegos gana en CartPole, Pong y Atrapar y daña Acrobot, así que no
+va sola al default. Criterios en `experiments/capas_criterios.json`, `results/mundo/criterios_necesidad_cap.json` y
+`experiments/capas_juegos_criterios.json`; bancos en `experiments/bancos_capas.py`, `pila_capas.py` y `exp_capas.py`, y W4 en `w4_capas.py`; resultados
+en `results/capas/`. Medido con el motor en Rust, igual bit a bit a la referencia. Metadato: 2026-12-27.
+
+**Resultado en los bancos** (100 semillas nuevas, 60 000 muestras, una pasada; acierto en línea en el último quinto; mismas sinapsis de ida salvo la
+de 4 veces; la tasa de cada condición, elegida en 4 semillas piloto).
+
+| Red | `arbol` | `habla` | `cifras` |
+|---|---|---|---|
+| Regla vigente, ancha | 0.611 | 0.679 | 0.677 |
+| Regla vigente, tres capas | 0.457 | 0.604 | 0.620 |
+| Vuelta que aprende, ancha | 0.743 | 0.693 | 0.704 |
+| Lo mismo con 4 veces las sinapsis | 0.765 | 0.703 | 0.736 |
+| **La forma, tres capas** | **0.958** | **0.792** | **0.735** |
+| La forma, cuatro capas | 0.934 | 0.774 | 0.717 |
+| Sin nacer en columna, tres capas | 0.883 | 0.751 | 0.723 |
+| Con la vuelta fija, tres capas | 0.538 | 0.669 | 0.648 |
+| La forma y anticipar la capa de abajo | 0.961 | 0.740 | 0.732 |
+| Retropropagación, ancha y tres capas | 0.741 y 0.907 | 0.702 y 0.807 | 0.714 y 0.750 |
+| Con velocidad por modo: regla vigente, ancha | 0.690 | 0.692 | 0.735 |
+| Con velocidad por modo: vuelta que aprende, ancha | 0.750 | 0.742 | 0.761 |
+| **Con velocidad por modo: la forma, tres capas** | **1.000** | **0.820** | **0.813** |
+| Con velocidad por modo: sin nacer en columna | 0.991 | 0.803 | 0.799 |
+
+- **La profundidad paga en los tres.** La forma contra la ancha: +0.215 [0.199, 0.231], +0.099 [0.094, 0.105] y +0.030 [0.026, 0.035]. Con la velocidad por
+  modo: +0.250 [0.230, 0.270], +0.078 [0.074, 0.083] y +0.052 [0.049, 0.056].
+- **La energía.** La ancha con 4 veces las sinapsis gasta más al aprender y pierde en `arbol` y `habla`; en `cifras` no hay diferencia demostrada
+  (−0.002 [−0.006, 0.003]). Por inferencia la forma gasta más spikes que la ancha: 764 contra 140, 1 225 contra 675 y 1 073 contra 794. Entre
+  un 2 y un 22 % del gasto de la forma con velocidad por modo sobra sin discusión: es el de unidades que disparan más de la mitad del tiempo, que se pueden
+  cambiar por su espejo sin cambiar lo que la red calcula (4 semillas piloto). Cuánto del resto hace falta está preinscrito
+  (`experiments/capas_energia_criterios.json`).
+- **Contra la retropropagación:** +0.051 en `arbol` y −0.015 en los otros dos.
+- **Cuatro capas rinden menos que tres** con las mismas sinapsis, en los tres bancos.
+- **Es la dirección del error, y también su tamaño** (`arbol`, 4 semillas piloto). Con la dirección de la vuelta que aprende y la norma de la fija, 0.813; al
+  revés, 0.479; la forma, 0.976, y la vuelta fija, 0.541.
+- **Estabilidad.** La cota de la norma del circuito lateral no actuó en ninguna corrida, y a lo sumo el 1.3 % de las unidades de la forma con velocidad por modo queda constante.
+
+**Resultado en W4** (1 000 vidas nuevas por brazo, pareadas; cada brazo con la tasa que eligió su piloto).
+
+| Brazo | Tasa | Vida media | Llegan al horizonte | Anticipación | Energía de aprender por paso |
+|---|---|---|---|---|---|
+| Default, 32 y 32 | 0.3 | 28 468 | 86 % | 0.950 | 4.89 × 10⁻⁴ |
+| Con la vuelta que aprende | 0.1 | 29 859 | 98 % | 0.968 | 4.34 × 10⁻⁴ |
+| **La forma, 32 y 32** | 0.1 | **29 907** | 99 % | **0.972** | 4.21 × 10⁻⁴ |
+| Tres ocultas de 24, sin la forma | 0.3 | 22 363 | 47 % | 0.870 | 6.06 × 10⁻⁴ |
+| La forma, tres ocultas de 24 | 0.1 | 29 264 | 94 % | 0.957 | 5.28 × 10⁻⁴ |
+
+- **La forma contra el default:** anticipación +0.022 [0.021, 0.023] y vida +1 439 pasos [1 144, 1 735]. Casi todo lo da la vuelta que aprende.
+- **Acá la mejora viene de la regla y no de más capas:** son las mismas dos ocultas de 32 del default, que ahora reciben el error con la dirección correcta.
+- **Tres ocultas chicas rinden menos que dos.** W4 pide un solo nivel de conjunción: no mide profundidad.
+
+**Resultado en los juegos, sin exploración** (vidas nuevas y pareadas contra el default; las tasas son las de W4, sin calibrar en ningún juego).
+
+| Juego | Medida | Vidas | Default | Vuelta que aprende | La forma, 32 y 32 |
+|---|---|---|---|---|---|
+| CartPole | retorno al final | 200 | 440 | **475** | **466** |
+| Pong que evoluciona | nivel | 100 | 13.6 | **14.9** | **15.0** |
+| Pong, dificultad fija | tasa de golpe al final | 100 | 0.947 | **0.985** | 0.968 |
+| Atrapar | retorno al final | 100 | 0.952 | **0.980** | 0.972 |
+| MountainCar | retorno al final | 100 | −198 | −200 | −200 |
+| Acrobot | retorno al final | 60 | **−206** | −466 | −480 |
+
+En negrita, lo que difiere con el IC entero de un lado. MountainCar no juzga: casi nadie llega a la cima sin explorar.
+
+**La forma daña Acrobot, y el camino es el crítico.** La vuelta que aprende pierde 260 de retorno [206, 314]. En piloto, 20 vidas, sin exploración y con la tasa 0.1:
+
+| Red | Vidas que aprenden | Retorno al final |
 |---|---|---|
-| Pérdida de CartPole que recupera la acción vieja, 16 pares | 79 % | 91 % |
-| Acierto con la acción vieja (diferencia −0.12, IC 95 % [−0.29, 0.05]) | 0.770 | 0.892 |
-| Primera rama de CartPole, sola, al cerrar la secuencia (4 y 3 vidas) | 0.44 | 0.90 |
-| Pasos hasta volver a dominar CartPole con ramas en la acción (5 vidas) | 8 031 | 2 663 |
+| Vuelta que aprende | 3 de 20 | −439 |
+| **Vuelta que aprende, el crítico lee solo la entrada** | **20 de 20** | **−99** |
+| Vuelta que aprende, el actor lee solo la entrada | 0 de 20 | −499 |
+| Default | 16 de 20 | −180 |
+| Default, el crítico lee solo la entrada | 20 de 20 | −95 |
 
-La diferencia de los 16 pares no se separa de cero, y las otras dos filas son de pocas vidas. Van en el mismo sentido, y hay una causa posible: el sueño
-repasa qué símbolo viene, y muchas actividades ocultas distintas dan el mismo símbolo. La enmienda 6 suma la misma red sin sueño para decidirlo. Si se confirma, la
-forma siguiente es que el hipocampo guarde también la actividad de la corteza en cada episodio y el sueño la restituya. Sin construir.
+- **Coincide con [6.34](#634-velocidad-por-modo-y-tasa-por-separado-qué-quitó-cada-cambio):** las ocultas en el crítico frenan la exploración. Con la vuelta que aprende las ocultas cambian cerca del doble cada
+  1 000 pasos (3 semillas), pero que ese cambio sea la causa no está demostrado: en 6.34, congelar la corteza no alcanzaba.
+- **No es la tasa ni la temperatura.** Con la tasa 0.3 el retorno queda en −459 (10 semillas). Las dos redes eligen casi al azar en los primeros 20 000 pasos, y subir la temperatura empeora: aprenden 0 de 20.
+- **La exploración corregida también lo repone** (piloto, 10 semillas): −101 sola y −94 con la vuelta que aprende.
+- **Lo que decide** está preinscrito y en curso (`experiments/capas_juegos_sus_criterios.json`): la vuelta, la exploración y el crítico de la entrada, solos y juntos, en los cinco juegos, la vida de desafíos y W4. Ahí
+  está escrito dónde se espera que ese crítico pierda: en Pong, porque el valor depende de la pelota contra la paleta, una relación que una lectura lineal de la entrada no puede formar. Hasta el
+  veredicto, la vuelta que aprende solo puede ir con la exploración.
 
-**Limitaciones.** Dos juegos y una variante de uno: nada fuera de los juegos. El injerto y las ramas se midieron en la misma secuencia. Falta
-medir la calle cerrada, un cambio local que se ve igual y pide actos opuestos, y los controles de las ramas: un default con las mismas sinapsis y
-ramas elegidas al azar. Hasta entonces no está probado que la ganancia venga de recordar la rama correcta.
+**Sin la ráfaga de base** ([6.38](#638-qué-es-necesario-auditoría-del-default)) la forma sirve igual: la ráfaga solo cambia el cálculo cuando recorta, y recorta a lo sumo el 4 % de las señales de una oculta. En 100
+vidas piloto de W4, anticipación 0.974 sin ella y 0.973 con ella, y 40 % menos de energía al aprender.
+
+**Qué parte hace falta** (regla 11 de [2.5](#25-plan-de-investigación-por-etapas)). La vuelta que aprende, sí: sin ella la forma pierde 0.420, 0.123 y 0.086. Nacer
+en columna gana en los tres bancos y cumple el criterio preinscrito, pero con la velocidad por modo suma poco (+0.017 en `habla`, +0.014 en `cifras`, +0.004 de
+anticipación en W4 y nada demostrado en vida), menos que el margen de la regla 9. La decide la prueba con 4 y 6 capas, en curso. Otra prueba, preinscrita, pregunta cuándo conviene agregar una capa: problemas de
+2 a 5 niveles contra redes de 1 a 5 ocultas con las mismas sinapsis (`experiments/capas_niveles_criterios.json`). Las vueltas, anticipar la capa de abajo y una cuarta capa con
+las mismas sinapsis no suman a la forma y no entran.
+
+Lo que sigue es cómo se llegó: la literatura, el diagnóstico y las piloto.
+
+**Lo que se leyó** (regla 7 de [2.5](#25-plan-de-investigación-por-etapas)). Solo trabajos abiertos y leídos en parte o enteros.
+
+| Trabajo | Capas y datos | Qué dio la profundidad | Pasadas | Local | En línea |
+|---|---|---|---|---|---|
+| [SoftHebb](https://arxiv.org/abs/2209.11883), hebbiano sin error | 3 convolucionales, CIFAR-10 | 71.1 % con una y 80.3 % con tres. Completas, sin convolución: 43.9 % con una y 32.9 % con dos | 1, más 50 de la lectura | Sí, con pesos compartidos | Las capas sí; la lectura no |
+| [CLAPP](https://arxiv.org/abs/2010.08262), cada capa predice | 6, STL-10 | Sube hasta la quinta, 73.6 %; el mismo objetivo con retropropagación, 80.3 % | 300 | Sí | La regla sí; se promedia en lotes de 32 |
+| [LPL](https://www.nature.com/articles/s41593-023-01460-y), cada capa predice | VGG-11 | Sube hasta la sexta, 63.2 %. Sin el término hebbiano o sin decorrelar, colapsa | 800 | Sí | No |
+| [Errores locales por capa](https://arxiv.org/abs/1711.06756) | 5, CIFAR-10 | 39.3, 71.5, 80.6, 82.3 y 81.9 % por capa; alineación por feedback, 79.1 %; retropropagación, 87.5 % | 100 | Sí, con etiqueta en cada capa | No |
+| [Codificación predictiva](https://arxiv.org/abs/2506.23800) | 5 a 18, CIFAR-10 | Empeora: 88.0 % con 5, 76.2 % con 10 y 15.6 % con 18. Corregida, 93.3 % con 10 | No visto | Sí, con muchas iteraciones | No |
+| [μPC](https://arxiv.org/abs/2505.13124) | 8 a 128 con atajos, MNIST | Se entrena estable a toda profundidad; no muestra que más capas acierten más | 1 a 15 | Casi: escala global | No visto |
+| [Kolen-Pollack](https://arxiv.org/abs/1904.05391), vuelta que aprende | ResNet-18, ImageNet | Error de 29.2 %, contra 30.1 % de retropropagación y 97.4 % de la vuelta fija al azar | Decenas | Sí | No |
+| [Propagación dual](https://arxiv.org/abs/2302.01228) con esa vuelta | VGG-16, CIFAR-10 | 91.8 %, contra 92.3 % de retropropagación. En ImageNet 32 x 32 no funcionó | 130 | Sí | No |
+| [Ráfagas](https://www.biorxiv.org/content/10.1101/2020.03.30.015511.full.pdf) | Convolucional, CIFAR-10 | 20.1 % de error con la vuelta que aprende; fija, mucho peor | 400 | Sí | No |
+| [Aprendizaje profundo en línea](https://arxiv.org/abs/1711.03705), retropropagación | 2 a 20, 5 millones de muestras | Error de 0.294 con 2, 0.268 con 8 y 0.287 con 20: la llana gana al principio y la profunda después | 1 | No | Sí |
+| [Recurrencia](https://pmc.ncbi.nlm.nih.gov/articles/PMC7556458), 8 vueltas | 7 etapas, ImageNet | 64.4 %, contra 62.7 % de una más profunda con los mismos parámetros | 90 | No | No |
+
+Tres lecturas. Lo que separa a las reglas locales que escalan de las que no es la vuelta: la fija al azar se cae en redes profundas y
+la que aprende casi iguala a la retropropagación. Que cada capa prediga funciona con cientos de pasadas, convolución y vistas del mismo
+objeto. Y ninguno muestra una regla local, en línea y de una sola pasada en la que las capas paguen a igual número de sinapsis.
+
+**Qué banco sirve.** Tiene que ganar la retropropagación con tres capas contra una ancha con las mismas sinapsis, en una pasada.
+
+- **CIFAR en grises no sirve a igual capacidad** (piloto, 1 semilla). Una pasada: 0.411 con tres capas y 0.419 con la ancha. Cuatro
+  pasadas con vistas nuevas: 0.493 y 0.487. La ventaja de tres capas de [6.1.5](#615-etapa-3-crédito-entre-capas) es contra una capa con cinco veces menos
+  sinapsis (50 176 contra 280 576): mezcla profundidad con capacidad. Falta confirmarlo con más semillas.
+- **Los dígitos hablados sueltos tampoco:** 0.952 la ancha y 0.925 tres capas.
+- **Sí sirve anticipar un símbolo que depende de otros por niveles**, con una tabla propia en cada nodo: es la conjunción del mundo,
+  repetida. Tres bancos: `arbol`, con 8 símbolos y 3 niveles; `cifras`, con 4 cifras manuscritas, y `habla`, con 4 palabras habladas, y 2 niveles.
+
+**Diagnóstico en `arbol`** (40 000 muestras, una pasada, 3 semillas piloto, unas 10 500 sinapsis en todos los casos, sin velocidad por modo;
+la mejor de dos tasas).
+
+| Regla | 1 capa | 2 capas | 3 capas | 4 capas | Coseno del cambio de cada capa con el exacto, 3 capas | Se lee la raíz en cada capa, 3 capas |
+|---|---|---|---|---|---|---|
+| Ocultas fijas al azar | 0.411 | 0.363 | 0.332 | 0.307 | — | 0.40 / 0.39 / 0.38 |
+| Red vigente | 0.593 | 0.494 | 0.437 | 0.400 | 0.26 / 0.34 / 0.11 | 0.45 / 0.49 / 0.52 |
+| **La forma** | 0.735 | **0.884** | **0.859** | 0.826 | 0.88 / 0.86 / 0.79 | 0.62 / 0.77 / 0.91 |
+| Retropropagación, sin nacer en columna | 0.730 | 0.839 | 0.764 | 0.661 | 1 | 0.58 / 0.74 / 0.85 |
+
+- **El crédito llega con la dirección equivocada.** Con la vuelta que aprende, el coseno pasa de 0.11–0.34 a 0.79–0.88.
+- **La saturación no es el problema:** la forma satura más (0.62 a 0.73 de las respuestas) que la red vigente (0.32 a 0.66), y
+  casi ninguna unidad queda constante. Son códigos binarios que informan.
+- **La dimensión baja con la capa en las dos,** de 21 a 8 y de 19 a 6. Lo que cambia es qué conserva: en la forma, cada capa lee mejor el nivel que sigue.
+- **Más capas no es siempre mejor.** Con 10 500 sinapsis y 40 000 muestras, dos o tres rinden más que cuatro.
+
+**La forma.** Dos piezas, sin etiqueta de tarea ni historia guardada:
+
+1. **La vuelta aprende** ([Kolen y Pollack, en Akrout et al. 2019](https://arxiv.org/abs/1904.05391)). La sinapsis que baja cambia lo mismo que la que sube
+   entre las mismas dos neuronas. Con tres capas, sin nada más, iguala a la retropropagación (piloto: 0.968 y 0.951 a las 80 000 muestras).
+2. **Las ocultas nacen en columna:** cada unidad recibe una sinapsis fuerte de su par de abajo y le devuelve otra, más un azar chico. Con seis
+   capas, el acierto al final pasa de 0.43 a 0.74 (piloto, 2 semillas).
+
+Vale igual despierta, dormida y en el repaso. Con ramas, la vuelta es parte de lo que se guarda (`sinapsis_vivas`). Cada sinapsis de la vuelta
+que cambia se cobra. Con la velocidad por modo se suman: 0.905 a las 20 000 muestras, contra 0.575 de la regla del default con tres capas y 0.781 de la ancha con la
+vuelta que aprende.
+
+**Los tres puntos que guían la línea** («Lo que sigue», 19), en las piloto, 2 o 3 semillas:
+
+| Punto | Lectura de las piloto |
+|---|---|
+| Varias capas | Es lo que más aporta. Ni con cuatro veces las sinapsis la ancha la alcanza en `arbol` (0.851 contra 0.928) ni en `habla` (0.629 contra 0.694); en `cifras` empatan (0.687 contra 0.694) |
+| Varias vueltas por las mismas capas | Una capa con cuatro vueltas supera por poco a la ancha en `arbol` y empata en los otros; sumadas a tres capas no agregan. La red puede decidir cuántas: si para cuando su salida cambia menos de 0.1, usa 2.5 a 2.7 de 4 y no pierde acierto |
+| Cada capa anticipa la actividad de la de abajo | Contradicho en esta forma. Sola no supera a las ocultas al azar. Sumada con peso chico es neutra y gasta más; con peso 1 daña. Tampoco ayuda donde debería: con la consecuencia en 1 de cada 10 muestras baja de 0.405 a 0.360 en `cifras` |
+
+- **Por qué falla anticipar la de abajo.** Lo que aprende es a copiar. En `arbol` las hojas son independientes y no hay nada que anticipar en
+  ellas; en `cifras` y `habla` lo que más varía de la entrada no es lo que decide el resultado. Es la misma causa de fondo de
+  [6.1.2](#612-fase-4-aprendizaje-predictivo-por-capa-y-campos-receptivos-locales): allá el objetivo propio de cada capa colapsó la tercera en LPL. Lo que evita
+  copiar es que el error venga de la consecuencia, y eso pide una vuelta que lo traiga con sentido.
+- **Qué queda de esa idea.** La vía descendente que aprende, pero lleva lo que falló y no la actividad; y la segunda forma, que sigue.
+
+**Segunda forma del tercer punto: anticipar lo que viene.** Cada oculta anticipa, con lo que sabe ahora, el estado *siguiente* de la capa de
+abajo, y aprende de ese error cuando llega. Está apagada, con tests (`profundidad={"siguiente": w}`), y sin medir; criterios en
+`experiments/capas_tiempo_criterios.json`.
+
+- **Cómo evita copiar.** El estado de ahora no es el blanco. Pero el que viene también se puede copiar si el mundo cambia despacio, o si parte de
+  lo que se ve es memoria de lo anterior. Por eso la capa de abajo se anticipa primero sola, con sinapsis laterales que nacen en «sigue igual», y a la de arriba le
+  llega solo lo que esa no pudo. Lo que una capa anticipa no cambia a la de abajo, así que ninguna gana volviéndose constante.
+- **Dónde se mide.** En flujos con tiempo: `relato`, en el que lo que viene y la consecuencia dependen de los mismos nodos; `relato_ajeno`, en el que no
+  comparten nada, para ver el daño; y `ventanas`, palabras habladas por partes. La consecuencia llega en 1 de cada 10 pasos.
+- **Piloto previa** (`relato`, 2 semillas, 20 000 pasos): 0.388 sin la pieza y 0.406 con ella. Sin descontar lo que la de abajo anticipa sola,
+  0.356; con el estado de un momento cualquiera, 0.259. Con peso 1 daña (0.334). Es una diferencia chica y no confirma nada.
+
+**Tamaño.** Con tres niveles, tres capas ya llegan a 0.97 y no queda lugar para más. La prueba que sigue suma un nivel, 300 000 muestras y de 4 a 6 capas de 64 y 128,
+contra la ancha y contra tres capas con las mismas sinapsis (`experiments/capas_tamano_criterios.json`). En una piloto con 4 niveles y 1 semilla, cuatro capas de 128 dan
+0.603 a las 190 000 muestras, contra 0.519 de la ancha y 0.601 de la retropropagación, y siguen subiendo.
+
+**Costo de cómputo** (Xeon a 2.3 GHz, un hilo, muestra por muestra; el prototipo es la misma regla en Rust con instrucciones nativas).
+
+| Red | Sinapsis de ida | numpy, 5 semillas apiladas | Prototipo en Rust |
+|---|---|---|---|
+| 192, tres de 64 | 20 736 | 64 µs | 13 µs |
+| 192, cuatro de 128 | 74 240 | 193 µs | 42 µs |
+| 192, seis de 128 | 107 008 | 277 µs | 63 µs |
+| 784, cuatro de 256 | 399 000 | 999 µs | 303 µs |
+
+Con esos números los bancos pasaron al núcleo en Rust, que reproduce la referencia bit a bit.
+
+**Deudas.** Por inferencia, tres capas gastan más spikes que la ancha (699 contra 161 en `arbol`). Con el precio por sinapsis de W4, tres capas de 64 cambiarían unas 17 000 por paso, 0.017 de energía: por estimación, más
+de lo que se gana: ahí se mide con las sinapsis del default. W4 pide un solo nivel de conjunción, así que solo dice si la pieza daña.
 
 ### 6.38 Qué es necesario: auditoría del default
 
@@ -8210,6 +8460,8 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 
 | Fecha | Componente | Qué se probó | Qué pasó | Causa |
 |---|---|---|---|---|
+| 2026-12-27 | Ramas solo en la acción | Una corteza para todos los desafíos y una rama de actor y crítico por desafío, 60 pares (6.36) | Reconociendo, CartPole después de los nuevos 0.679 contra 0.776 con ramas en toda la red, −0.097 [−0.193, −0.002] | La corteza que lee la rama guardada sigue cambiando: la rama de CartPole, sola, baja de 0.960 a 0.878 |
+| 2026-12-27 | Reconocer por lo que se ve, contra el default | Las ramas que reconocen contra el default en la vida de desafíos, 60 pares (6.36) | Pong bajo en las visitas −0.051 [−0.068, −0.033]; Pong alto se domina 13 860 pasos después [3 510, 24 200]; CartPole quieto 0.963 contra 0.987 | Notar pide dos fallos en visitas de unos 34 intentos, y descansar deja de pulir. El atraso del Pong alto no tiene causa medida |
 | 2026-12-27 | Recordar antes de aprender, primera versión | Ramas que se prueban antes de aprender, en una vida de tres desafíos, 30 pares ([6.36](#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender)) | Conserva CartPole, 0.799 contra 0.033, y daña los dos Pong en las visitas: −0.145 [−0.207, −0.083] y −0.159 [−0.222, −0.096] | Lo guardado está intacto. La red que recién aprende tarda unos 3 000 pasos en poder notar que el desafío cambió |
 | 2026-12-27 | Descansar al alcanzar para vivir | La suficiencia en una vida quieta, 20 pares por mundo (6.36) | En CartPole acierta 0.978 contra 0.991, peor en las 20 vidas; en Pong, 0.992 contra 0.970 | El default sigue puliendo lo que ya alcanzaba. En CartPole eso mejora y en Pong arruina |
 | 2026-12-26 | Velocidad por modo y tasa 0.3 | Los dos cambios de 6.14 por separado, factorial 2 × 2 con 40 semillas en MountainCar y W4 y 47 en Breakout ([6.34](#634-velocidad-por-modo-y-tasa-por-separado-qué-quitó-cada-cambio)) | En MountainCar llegan a la cima 14 de 40 vidas sin ninguno de los dos, y 3, 0 y 2 con uno o con los dos. En W4 el default gana a las tres | Que el crítico lea las ocultas frena la exploración en las dos redes, y el costo de los spikes frena solo al default. Qué separa a una de la otra no quedó aislado |
@@ -9516,7 +9768,7 @@ experiments/lanzar_fase4.sh 0 1 100 f4r                     # mundo, fase 4 redu
 |---|---|---|
 | `main` (= `master` y `v0.3-dev`, versión 0.3.0) | cerebro en tasas en el mundo digital (etapa 4), banco de conjunciones, núcleo en spikes en Rust, línea de base con su batería, piezas del sueño | integración |
 | `agent/capas` | capas con la vuelta del error que aprende | en medición |
-| `agent/desafios` | la vida de desafíos y recordar antes de aprender ([6.36](#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender)) | fusionada en parte; siguen los controles |
+| `agent/desafios` | la vida de desafíos y recordar antes de aprender ([6.36](#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender)) | fusionada |
 | `agent/convivencia` y `agent/restituir` | ramas solo en la acción con el sueño encendido; sueño que restituye la actividad de las ocultas | en medición |
 | `agent/necesaria` | qué funciones del default hacen falta (regla 11; [6.38](#638-qué-es-necesario-auditoría-del-default)) | preinscrita, sin medir |
 | `agent/dendritas` | neurona de dos compartimentos, etapas 1 a 3 y fase 4 (LPL) | fusionada, 417bd6a; etapa 3 cerrada en su forma supervisada |

@@ -1,0 +1,93 @@
+
+== arbol
+  ancha         n 100 final 0.743 en línea 0.634 examen 0.756 spikes   140 vueltas 1.0 sinapsis 10512
+  ancha_vm      n 100 final 0.750 en línea 0.650 examen 0.761 spikes   269 vueltas 1.0 sinapsis 10512
+  ancha_x4      n 100 final 0.765 en línea 0.651 examen 0.779 spikes   279 vueltas 1.0 sinapsis 42048
+  bp_1          n 100 final 0.741 en línea 0.633 examen 0.753 spikes   137 vueltas 1.0 sinapsis 10512
+  bp_3          n 100 final 0.907 en línea 0.693 examen 0.933 spikes   549 vueltas 1.0 sinapsis 10496
+  hoy_1         n 100 final 0.611 en línea 0.511 examen 0.628 spikes  1838 vueltas 1.0 sinapsis 10512
+  hoy_1_vm      n 100 final 0.690 en línea 0.572 examen 0.705 spikes  2080 vueltas 1.0 sinapsis 10512
+  hoy_3         n 100 final 0.457 en línea 0.398 examen 0.469 spikes  1349 vueltas 1.0 sinapsis 10496
+  prof          n 100 final 0.958 en línea 0.718 examen 0.978 spikes   764 vueltas 1.0 sinapsis 10496
+  prof_4        n 100 final 0.934 en línea 0.691 examen 0.960 spikes   910 vueltas 1.0 sinapsis 10335
+  prof_abajo    n 100 final 0.961 en línea 0.719 examen 0.982 spikes  1019 vueltas 1.0 sinapsis 10496
+  prof_vm       n 100 final 1.000 en línea 0.836 examen 1.000 spikes   999 vueltas 1.0 sinapsis 10496
+  sin_columna   n 100 final 0.883 en línea 0.633 examen 0.922 spikes   845 vueltas 1.0 sinapsis 10496
+  sin_columna_vm n 100 final 0.991 en línea 0.790 examen 0.996 spikes  1243 vueltas 1.0 sinapsis 10496
+  sin_vuelta    n 100 final 0.538 en línea 0.452 examen 0.557 spikes  1471 vueltas 1.0 sinapsis 10496
+  bp_3 - bp_1: +0.167 [+0.150, +0.183], mejor en 97 de 100: gana
+  prof - ancha: +0.215 [+0.199, +0.231], mejor en 100 de 100: gana
+  prof - ancha_x4: +0.193 [+0.178, +0.208], mejor en 100 de 100: gana
+  prof - hoy_1: +0.348 [+0.331, +0.364], mejor en 100 de 100: gana
+  prof - hoy_3: +0.502 [+0.488, +0.515], mejor en 100 de 100: gana
+  ancha - hoy_1: +0.132 [+0.127, +0.138], mejor en 100 de 100: gana
+  prof - bp_3: +0.051 [+0.043, +0.059], mejor en 94 de 100: gana
+  prof_4 - prof: -0.024 [-0.034, -0.015], mejor en 21 de 100: daña
+  prof_abajo - prof: +0.003 [-0.001, +0.006], mejor en 51 de 100: faltan vidas
+  prof_vm - ancha_vm: +0.250 [+0.230, +0.270], mejor en 100 de 100: gana
+  prof_vm - hoy_1_vm: +0.309 [+0.288, +0.330], mejor en 100 de 100: gana
+  prof - sin_columna: +0.076 [+0.060, +0.091], mejor en 97 de 100: gana
+  prof - sin_vuelta: +0.420 [+0.403, +0.437], mejor en 100 de 100: gana
+  prof_vm - sin_columna_vm: +0.045 [+0.040, +0.050], mejor en 100 de 100: gana (en línea)
+
+== cifras
+  ancha         n 100 final 0.704 en línea 0.604 examen 0.724 spikes   794 vueltas 1.0 sinapsis 21000
+  ancha_vm      n 100 final 0.761 en línea 0.685 examen 0.781 spikes   924 vueltas 1.0 sinapsis 21000
+  ancha_x4      n 100 final 0.736 en línea 0.656 examen 0.757 spikes   547 vueltas 1.0 sinapsis 84000
+  bp_1          n 100 final 0.714 en línea 0.639 examen 0.732 spikes   277 vueltas 1.0 sinapsis 21000
+  bp_3          n 100 final 0.750 en línea 0.640 examen 0.779 spikes   873 vueltas 1.0 sinapsis 20992
+  hoy_1         n 100 final 0.677 en línea 0.595 examen 0.698 spikes  1033 vueltas 1.0 sinapsis 21000
+  hoy_1_vm      n 100 final 0.735 en línea 0.656 examen 0.754 spikes   981 vueltas 1.0 sinapsis 21000
+  hoy_3         n 100 final 0.620 en línea 0.533 examen 0.637 spikes  1715 vueltas 1.0 sinapsis 20992
+  prof          n 100 final 0.735 en línea 0.624 examen 0.765 spikes  1073 vueltas 1.0 sinapsis 20992
+  prof_4        n 100 final 0.717 en línea 0.601 examen 0.745 spikes  1832 vueltas 1.0 sinapsis 20608
+  prof_abajo    n 100 final 0.732 en línea 0.621 examen 0.762 spikes  1391 vueltas 1.0 sinapsis 20992
+  prof_vm       n 100 final 0.813 en línea 0.708 examen 0.841 spikes  1941 vueltas 1.0 sinapsis 20992
+  sin_columna   n 100 final 0.723 en línea 0.612 examen 0.749 spikes  1186 vueltas 1.0 sinapsis 20992
+  sin_columna_vm n 100 final 0.799 en línea 0.703 examen 0.827 spikes  1543 vueltas 1.0 sinapsis 20992
+  sin_vuelta    n 100 final 0.648 en línea 0.561 examen 0.669 spikes  2052 vueltas 1.0 sinapsis 20992
+  bp_3 - bp_1: +0.036 [+0.032, +0.040], mejor en 96 de 100: gana
+  prof - ancha: +0.030 [+0.026, +0.035], mejor en 91 de 100: gana
+  prof - ancha_x4: -0.002 [-0.006, +0.003], mejor en 44 de 100: faltan vidas
+  prof - hoy_1: +0.057 [+0.052, +0.062], mejor en 100 de 100: gana
+  prof - hoy_3: +0.115 [+0.109, +0.121], mejor en 100 de 100: gana
+  ancha - hoy_1: +0.027 [+0.025, +0.029], mejor en 100 de 100: gana
+  prof - bp_3: -0.015 [-0.019, -0.012], mejor en 18 de 100: pierde menos del margen
+  prof_4 - prof: -0.018 [-0.021, -0.014], mejor en 16 de 100: pierde menos del margen
+  prof_abajo - prof: -0.002 [-0.006, +0.002], mejor en 40 de 100: faltan vidas
+  prof_vm - ancha_vm: +0.052 [+0.049, +0.056], mejor en 100 de 100: gana
+  prof_vm - hoy_1_vm: +0.078 [+0.074, +0.082], mejor en 100 de 100: gana
+  prof - sin_columna: +0.012 [+0.007, +0.016], mejor en 71 de 100: gana
+  prof - sin_vuelta: +0.086 [+0.080, +0.092], mejor en 100 de 100: gana
+  prof_vm - sin_columna_vm: +0.014 [+0.011, +0.016], mejor en 86 de 100: gana
+
+== habla
+  ancha         n 100 final 0.693 en línea 0.613 examen 0.683 spikes   675 vueltas 1.0 sinapsis 20776
+  ancha_vm      n 100 final 0.742 en línea 0.646 examen 0.722 spikes   906 vueltas 1.0 sinapsis 20776
+  ancha_x4      n 100 final 0.703 en línea 0.612 examen 0.698 spikes  1286 vueltas 1.0 sinapsis 83104
+  bp_1          n 100 final 0.702 en línea 0.620 examen 0.692 spikes   448 vueltas 1.0 sinapsis 20776
+  bp_3          n 100 final 0.807 en línea 0.686 examen 0.803 spikes   941 vueltas 1.0 sinapsis 20736
+  hoy_1         n 100 final 0.679 en línea 0.592 examen 0.670 spikes   910 vueltas 1.0 sinapsis 20776
+  hoy_1_vm      n 100 final 0.692 en línea 0.605 examen 0.680 spikes   917 vueltas 1.0 sinapsis 20776
+  hoy_3         n 100 final 0.604 en línea 0.520 examen 0.601 spikes  1594 vueltas 1.0 sinapsis 20736
+  prof          n 100 final 0.792 en línea 0.662 examen 0.788 spikes  1225 vueltas 1.0 sinapsis 20736
+  prof_4        n 100 final 0.774 en línea 0.646 examen 0.773 spikes  1443 vueltas 1.0 sinapsis 20384
+  prof_abajo    n 100 final 0.740 en línea 0.623 examen 0.739 spikes  1449 vueltas 1.0 sinapsis 20736
+  prof_vm       n 100 final 0.820 en línea 0.684 examen 0.802 spikes  1926 vueltas 1.0 sinapsis 20736
+  sin_columna   n 100 final 0.751 en línea 0.624 examen 0.749 spikes  1246 vueltas 1.0 sinapsis 20736
+  sin_columna_vm n 100 final 0.803 en línea 0.680 examen 0.788 spikes  1562 vueltas 1.0 sinapsis 20736
+  sin_vuelta    n 100 final 0.669 en línea 0.575 examen 0.661 spikes  1854 vueltas 1.0 sinapsis 20736
+  bp_3 - bp_1: +0.105 [+0.097, +0.112], mejor en 100 de 100: gana
+  prof - ancha: +0.099 [+0.094, +0.105], mejor en 100 de 100: gana
+  prof - ancha_x4: +0.089 [+0.083, +0.094], mejor en 100 de 100: gana
+  prof - hoy_1: +0.113 [+0.107, +0.118], mejor en 100 de 100: gana
+  prof - hoy_3: +0.188 [+0.181, +0.194], mejor en 100 de 100: gana
+  ancha - hoy_1: +0.013 [+0.012, +0.015], mejor en 94 de 100: gana
+  prof - bp_3: -0.015 [-0.019, -0.011], mejor en 25 de 100: pierde menos del margen
+  prof_4 - prof: -0.018 [-0.022, -0.014], mejor en 18 de 100: pierde menos del margen
+  prof_abajo - prof: -0.052 [-0.056, -0.048], mejor en 0 de 100: pierde menos del margen
+  prof_vm - ancha_vm: +0.078 [+0.074, +0.083], mejor en 100 de 100: gana
+  prof_vm - hoy_1_vm: +0.128 [+0.123, +0.133], mejor en 100 de 100: gana
+  prof - sin_columna: +0.041 [+0.037, +0.045], mejor en 100 de 100: gana
+  prof - sin_vuelta: +0.123 [+0.118, +0.128], mejor en 100 de 100: gana
+  prof_vm - sin_columna_vm: +0.017 [+0.014, +0.021], mejor en 78 de 100: gana

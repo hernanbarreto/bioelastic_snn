@@ -1,0 +1,159 @@
+{
+ "experimento": "capas que pagan con aprendizaje local, en línea y en una pasada",
+ "fecha_preinscripcion": "2026-12-27",
+ "hipotesis": "con la vuelta fija al azar el error pierde la dirección al bajar, y por eso sumar capas empeora la red. Con la vuelta que aprende y las capas que nacen en columna, la misma regla local saca de tres capas más que de una ancha con las mismas sinapsis",
+ "la_refuta": "que prof no supere a ancha en dos de los tres bancos en los que bp_3 supera a bp_1, o que ancha_x4 la iguale en todos",
+ "puntos": {
+  "1 capas": "prof, prof_4",
+  "2 vueltas": "vueltas, sola; prof_vueltas, con 1",
+  "3 anticipar la de abajo": "abajo, solo; prof_abajo, con 1",
+  "juntas": "todo"
+ },
+ "bancos": {
+  "arbol": "símbolos: el dominio de la corriente sensorial del mundo",
+  "cifras": "imágenes",
+  "habla": "sonido"
+ },
+ "muestras": 60000,
+ "lote": 1,
+ "pasadas": 1,
+ "medida": "final",
+ "medida_nota": "acierto en línea, antes de aprender de cada muestra, en el último quinto del flujo. Descriptivos: acierto en línea de toda la vida, examen, spikes por inferencia, vueltas y sinapsis de aprender. Con vueltas, el acierto en línea es el de la última vuelta; la parada decidida por la red (quieta 0.1: ninguna salida cambió más que eso) se aplica en el examen y da las vueltas y los spikes",
+ "piloto": {
+  "semillas": "12000-12003",
+  "tasas": {
+   "arbol": [
+    0.03,
+    0.1
+   ],
+   "cifras": [
+    0.01,
+    0.03
+   ],
+   "habla": [
+    0.01,
+    0.03
+   ]
+  },
+  "regla": "mayor final medio; si la mejor queda en un borde se prueba un paso más hacia afuera (media década), hasta dos veces. Las piloto eligen la tasa y nada más"
+ },
+ "medicion": {
+  "semillas": "13000-13099",
+  "miradas": 1
+ },
+ "confianza_por_mirada": 0.95,
+ "confianza_nota": "una sola mirada, con 100 semillas",
+ "dano_relativo": 0.1,
+ "comparaciones": [
+  {
+   "a": "bp_3",
+   "contra": "bp_1",
+   "para": "validez: el banco discrimina profundidad en una pasada. Si no gana, el banco no cuenta para la profundidad"
+  },
+  {
+   "a": "prof",
+   "contra": "ancha",
+   "para": "principal: mismas sinapsis de ida"
+  },
+  {
+   "a": "prof",
+   "contra": "ancha_x4",
+   "para": "energía"
+  },
+  {
+   "a": "prof",
+   "contra": "hoy_1",
+   "para": "contra la regla del default"
+  },
+  {
+   "a": "prof",
+   "contra": "hoy_3",
+   "para": "qué aporta la forma a igual arquitectura"
+  },
+  {
+   "a": "ancha",
+   "contra": "hoy_1",
+   "para": "la vuelta que aprende sin profundidad"
+  },
+  {
+   "a": "prof",
+   "contra": "bp_3",
+   "para": "distancia al techo"
+  },
+  {
+   "a": "prof_4",
+   "contra": "prof",
+   "para": "cuatro capas"
+  },
+  {
+   "a": "vueltas",
+   "contra": "ancha",
+   "para": "punto 2 solo"
+  },
+  {
+   "a": "abajo",
+   "contra": "ancha",
+   "para": "punto 3 solo"
+  },
+  {
+   "a": "prof_vueltas",
+   "contra": "prof",
+   "para": "punto 2 sumado a 1"
+  },
+  {
+   "a": "prof_abajo",
+   "contra": "prof",
+   "para": "punto 3 sumado a 1"
+  },
+  {
+   "a": "todo",
+   "contra": "prof",
+   "para": "las tres juntas"
+  },
+  {
+   "a": "prof_vm",
+   "contra": "ancha_vm",
+   "para": "principal con la velocidad por modo del cerebro vigente"
+  },
+  {
+   "a": "prof_vm",
+   "contra": "hoy_1_vm",
+   "para": "contra la regla completa del default, ancha"
+  },
+  {
+   "a": "prof",
+   "contra": "sin_columna",
+   "para": "necesidad: nacer en columna"
+  },
+  {
+   "a": "prof",
+   "contra": "sin_vuelta",
+   "para": "necesidad: la vuelta que aprende"
+  },
+  {
+   "a": "prof_vm",
+   "contra": "sin_columna_vm",
+   "para": "necesidad: nacer en columna, con la velocidad por modo del cerebro"
+  }
+ ],
+ "energia": "ancha_x4 tiene 4 veces las sinapsis de ida, y cada sinapsis que cambia se cobra como un spike: por muestra aprendida gasta más que prof, contando la vuelta. Por inferencia, sin aprender, las anchas gastan menos spikes que prof: esa deuda se informa siempre",
+ "decision": "la forma sigue al cerebro si gana a ancha en dos bancos válidos y no daña en el tercero ni en W4 (criterios_necesidad_cap.json). Un punto (2 o 3) entra si gana sumado a prof en un banco sin dañar los otros. Lo que no entra cierra con su causa y la forma siguiente",
+ "vm": "las condiciones _vm suman la velocidad por modo (README 6.14, eps 0.3), que es parte del default: dicen si la forma vale en el cerebro vigente y no solo en la regla desnuda",
+ "enmienda_1": "2026-12-27, antes de correr las piloto y la medición: se agregan las tres condiciones _vm y sus dos comparaciones",
+ "necesidad": "regla 11 de README 2.5: cada parte se prueba sacándola. Hace falta si prof le gana a la red sin esa parte en un banco válido, acá o en capas_tamano_criterios.json. Se saca si está demostrado que sin ella no se pierde nada que importe: en todos los bancos, el IC de sin la parte - prof queda por encima de -10 % del valor de prof (margen de la regla 9). En otro caso faltan vidas, y se amplía. hoy_3 es la red sin las dos. Las vueltas y anticipar la de abajo entran solo si suman a prof; si no suman, no entran",
+ "enmienda_2": "2026-12-27, antes de medir ninguna semilla de medición y con la piloto de arbol en curso: se agregan sin_columna, sin_vuelta y sin_columna_vm, con sus comparaciones y la regla de necesidad. En la piloto previa ya se había visto la ventaja de las dos partes (semillas 12000 y 12001); no la confirma",
+ "dano_cerca_del_techo": "regla 9 de README 2.5 (cambio del 2026-12-27): además del 10 % del acierto, es daño que la parte que falla, 1 - acierto, crezca la mitad o más, con el IC entero del lado malo",
+ "enmienda_3": "2026-12-27, antes de medir ninguna semilla de medición: (a) el daño cerca del techo; (b) control de dirección contra tamaño del error que baja, en arbol y en las semillas piloto (exp_capas.py direccion): la vuelta fija al azar con la norma igualada, por capa y por muestra, a la de la que aprende, y al revés. Predicción: la dirección sola alcanza a la forma y el tamaño solo queda con la fija. La refuta que el tamaño solo recupere la mitad o más de la distancia entre las dos; (c) descriptivo de estabilidad en las corridas con velocidad por modo: fracción de pasos en que la cota de la norma del circuito de Sanger actúa, por capa, y fracción de respuestas en un extremo y de unidades constantes. Es un problema si la cota actúa en más del 5 % de los pasos de una oculta, o si más del 10 % de sus unidades quedan constantes",
+ "techo": 0.97,
+ "techo_nota": "si en una comparación las dos condiciones tienen una medida media de 0.97 o más, están en el techo y esa medida no las separa: se comparan por el acierto en línea de toda la vida, de las mismas corridas, que dice cuál llega antes",
+ "enmienda_4": "2026-12-27, con la piloto de arbol completa y antes de medir ninguna semilla de medición: la regla del techo. En la piloto solo prof_vm llega (1.000, y 0.847 en línea; ancha_vm, 0.764 y 0.667). Hace falta para las comparaciones de prof_vm con la red sin nacer en columna, que puede llegar también",
+ "no_se_miden": [
+  "vueltas",
+  "prof_vueltas",
+  "todo",
+  "abajo"
+ ],
+ "enmienda_5": "2026-12-27, con las piloto de arbol y habla y antes de medir ninguna semilla de medición: vueltas, prof_vueltas, todo y abajo hacen la piloto y no la medición. Las vueltas entraban solo si sumaban a prof y en las piloto quedan debajo con más gasto (arbol 0.945 contra 0.976; habla 0.696 contra 0.708): por la regla 11 no entran. Eso no demuestra que dañen. abajo, sola, es un daño grande y claro (0.370 y 0.395, contra 0.762 y 0.613 de la ancha). prof_abajo se mide, para cerrar el punto 3 con evidencia",
+ "enmienda_6": "2026-12-27, antes de medir: el circuito de la velocidad por modo se calcula con las semillas apiladas, 2.6 veces más rápido. Son las mismas cuentas, iguales a dendritas/modos.py salvo redondeo (test_los_modos_apilados_son_los_del_cerebro). Las piloto _vm de arbol y parte de habla usaron el cálculo anterior; la medición entera usa este",
+ "enmienda_7": "2026-12-27, antes de medir ninguna semilla de medición: con el motor en Rust (igual bit a bit a la referencia) la medición pasa de 20 a 100 semillas por condición, con una sola mirada y confianza 0.95. Se rehicieron con el cálculo vigente las piloto _vm de arbol y habla; las viejas están en results/capas/piloto_viejo. Cambia una elección: habla/prof_vm pasa de 0.03 a 0.01 (0.7501 y 0.7561; antes 0.7652 y 0.7530). El control de dirección, ya corrido en las piloto con la grilla 0.01, 0.03 y 0.1, tiene su mejor tasa en el borde en dos casos: se extiende media década con la misma regla de las piloto"
+}

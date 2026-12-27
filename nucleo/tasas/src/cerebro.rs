@@ -1,10 +1,12 @@
 //! El cerebro (`mundo/cerebro.py`, CerebroTasas): percibir, aprender, actuar, la compuerta de la plasticidad y el sueño de episodios.
 //! Nada reserva memoria en un paso; solo abrir una asamblea nueva del hipocampo.
 
+use std::collections::VecDeque;
+
 use crate::azar::Azar;
 use crate::blas::{ddot, dgemv, sgemv};
 use crate::hipocampo::{ConfSueno, Hipocampo, Vigilancia};
-use crate::mate::{cuadrado, Funciones};
+use crate::mate::Funciones;
 use crate::modos::Circuito;
 use crate::profunda::{nacer, volver, ConfProfundidad, Siguiente};
 use crate::ramas::{ConfRamas, Decisor, Ramas, Vivos};
@@ -75,6 +77,9 @@ pub struct ConfCerebro {
     pub tau_explorar: f64,
     pub silencio: bool,
     pub sustento: bool,
+    /// Control de la dirección del sesgo de explorar: aprende con el delta de un momento al azar de los últimos 1 000. La semilla del sorteo.
+    #[serde(default)]
+    pub explorar_azar: Option<u64>,
     pub suficiencia: Option<ConfSuficiencia>,
     pub precios: [f64; 3],
     pub sin: Vec<String>,
@@ -166,6 +171,9 @@ struct Sin {
     modo: bool,
 }
 
+/// Cuántos momentos guarda el control de `explorar_azar`.
+const BARAJA: usize = 1000;
+
 /// El crítico de lo desconocido y las preferencias de explorar.
 #[derive(Clone)]
 struct Explora {
@@ -177,6 +185,7 @@ struct Explora {
     v: Option<f64>,
     p: f64,
     delta: f64,
+    baraja: Option<(Azar, VecDeque<f64>)>,
     wx: Vec<f64>,
     b: Vec<f64>,
 }
@@ -195,47 +204,47 @@ struct Marco {
 }
 
 #[derive(Clone)]
-struct Profunda {
-    olvido: f64,
-    dw: Vec<f32>,
-    siguiente: Option<Siguiente>,
+pub(crate) struct Profunda {
+    pub(crate) olvido: f64,
+    pub(crate) dw: Vec<f32>,
+    pub(crate) siguiente: Option<Siguiente>,
     /// El evento anterior: su paso, sus actividades y las trazas de cada capa, y si la transición de entonces valía.
-    paso: Option<i64>,
-    e: Vec<f32>,
-    trazas: Vec<f32>,
-    valia: bool,
-    d: Vec<f32>,
+    pub(crate) paso: Option<i64>,
+    pub(crate) e: Vec<f32>,
+    pub(crate) trazas: Vec<f32>,
+    pub(crate) valia: bool,
+    pub(crate) d: Vec<f32>,
 }
 
 #[derive(Clone)]
-struct Sueno {
-    c: ConfSueno,
-    hip: Hipocampo,
-    vig: Vigilancia,
-    chequeo: i64,
-    alarma: bool,
-    repasos_alarma: i64,
-    x: Vec<f32>,
-    y: Vec<usize>,
-    errores: Vec<f64>,
+pub(crate) struct Sueno {
+    pub(crate) c: ConfSueno,
+    pub(crate) hip: Hipocampo,
+    pub(crate) vig: Vigilancia,
+    pub(crate) chequeo: i64,
+    pub(crate) alarma: bool,
+    pub(crate) repasos_alarma: i64,
+    pub(crate) x: Vec<f32>,
+    pub(crate) y: Vec<usize>,
+    pub(crate) errores: Vec<f64>,
 }
 
 #[derive(Clone)]
 pub struct Cerebro {
     pub red: Red,
     pub circuitos: Vec<Option<Circuito>>,
-    n_entrada: usize,
-    n_acc: usize,
-    nf: usize,
-    sentidos: Vec<usize>,
-    g: Genes,
-    c: ConfCerebro,
+    pub(crate) n_entrada: usize,
+    pub(crate) n_acc: usize,
+    pub(crate) nf: usize,
+    pub(crate) sentidos: Vec<usize>,
+    pub(crate) g: Genes,
+    pub(crate) c: ConfCerebro,
     sin: Sin,
-    compuerta: Compuerta,
-    desde_capa: usize,
-    congelada: bool,
+    pub(crate) compuerta: Compuerta,
+    pub(crate) desde_capa: usize,
+    pub(crate) congelada: bool,
     pub rng: Azar,
-    azar_evento: Azar,
+    pub(crate) azar_evento: Azar,
     // lectura: actor y crítico, con sus elegibilidades
     pub wa: Vec<f64>,
     pub ea: Vec<f64>,
@@ -249,42 +258,42 @@ pub struct Cerebro {
     pub wc: Vec<f64>,
     pub ec: Vec<f64>,
     pub phi: Vec<f64>,
-    h: Vec<f64>,
-    norma0: Option<f64>,
+    pub(crate) h: Vec<f64>,
+    pub(crate) norma0: Option<f64>,
     pub valor: f64,
     pub pred: [f64; 4],
     // la percepción anterior: sus actividades (e[0] es la entrada) y si los pesos siguen siendo los de entonces
-    e: Vec<f32>,
-    hay_previo: bool,
-    e_vale: bool,
-    e_previa: Option<f64>,
+    pub(crate) e: Vec<f32>,
+    pub(crate) hay_previo: bool,
+    pub(crate) e_vale: bool,
+    pub(crate) e_previa: Option<f64>,
     pub balance: f64,
     pub potencia: f64,
     pub cobrado: f64,
     pub error: f64,
     pub error_lento: f64,
     pub aprendiendo: bool,
-    spk: f64,
-    syn: f64,
-    sueno: Option<Sueno>,
-    pendientes: i64,
-    a_prev: usize,
+    pub(crate) spk: f64,
+    pub(crate) syn: f64,
+    pub(crate) sueno: Option<Sueno>,
+    pub(crate) pendientes: i64,
+    pub(crate) a_prev: usize,
     expl: Option<Explora>,
     pub suf: Option<Suficiencia>,
     pub ramas: Option<Ramas>,
     /// Las ramas son solo del actor y del crítico.
     pub ramas_accion: bool,
-    durmio: bool,
-    prof: Option<Profunda>,
+    pub(crate) durmio: bool,
+    pub(crate) prof: Option<Profunda>,
     pub cuenta: Cuenta,
-    fx: Funciones,
+    pub(crate) fx: Funciones,
     // lugar de trabajo
-    e2: Vec<f32>,
-    d: Vec<f32>,
-    xa: Vec<f32>,
-    xp: Vec<f32>,
-    logit: Vec<f64>,
-    pi: Vec<f64>,
+    pub(crate) e2: Vec<f32>,
+    pub(crate) d: Vec<f32>,
+    pub(crate) xa: Vec<f32>,
+    pub(crate) xp: Vec<f32>,
+    pub(crate) logit: Vec<f64>,
+    pub(crate) pi: Vec<f64>,
 }
 
 /// La normalización de la predicción: 1 - p(clase).
@@ -304,6 +313,39 @@ fn aplicar(w: &mut [f64], e: &[f64], k: f64, res: f64) -> f64 {
         n += m as u64;
     }
     n as f64
+}
+
+impl Cuenta {
+    /// Las cuentas que lleva el lote, en el orden de `CUENTAS` en nucleo/lote/plano.h.
+    pub(crate) fn del_lote(&mut self) -> [&mut f64; 25] {
+        [
+            &mut self.spk_percibir,
+            &mut self.spk_aprender,
+            &mut self.syn_red,
+            &mut self.syn_lectura,
+            &mut self.eventos,
+            &mut self.necesidad,
+            &mut self.compuerta,
+            &mut self.validos,
+            &mut self.modo_aprender,
+            &mut self.syn_lateral,
+            &mut self.spk_lateral,
+            &mut self.suenos,
+            &mut self.repasos,
+            &mut self.pasos_dormido,
+            &mut self.spk_sueno,
+            &mut self.syn_sueno,
+            &mut self.spk_sonda,
+            &mut self.sondas,
+            &mut self.alarmas,
+            &mut self.spk_giro,
+            &mut self.syn_guardar,
+            &mut self.syn_vuelta,
+            &mut self.syn_siguiente,
+            &mut self.spk_siguiente,
+            &mut self.eventos_siguiente,
+        ]
+    }
 }
 
 impl Cerebro {
@@ -330,6 +372,9 @@ impl Cerebro {
             "alostatica_informacion" => Compuerta::AlostaticaInformacion,
             x => return Err(format!("compuerta {x:?} desconocida")),
         };
+        if c.explorar_azar.is_some() && !(c.explorar > 0.0) {
+            return Err("explorar_azar pide explorar".into());
+        }
         if n_acc < 2 {
             return Err("hacen falta al menos 2 actos".into());
         }
@@ -408,7 +453,7 @@ impl Cerebro {
             if c.suficiencia.is_none() || c.plasticidad != "completa" || c.sueno.as_ref().is_some_and(|s| s.reposo) {
                 return Err("ramas pide la suficiencia y toda la plasticidad, y no se combina con el sueño solo en reposo".into());
             }
-            if c.sueno.is_some() && !ramas_accion {
+            if c.sueno.as_ref().is_some_and(|s| !s.goteo) && !ramas_accion {
                 return Err("ramas en toda la red no se combinan con el sueño".into());
             }
         }
@@ -433,6 +478,7 @@ impl Cerebro {
             v: None,
             p: 1.0,
             delta: 0.0,
+            baraja: c.explorar_azar.map(|s| (Azar::semilla(s), VecDeque::with_capacity(BARAJA + 1))),
             wx: vec![0.0; n_acc * nf],
             b: vec![0.0; n_acc],
         });
@@ -651,7 +697,7 @@ impl Cerebro {
                 let de = e - antes;
                 self.balance += a * (de - self.balance);
                 if self.c.silencio {
-                    self.potencia += a * (cuadrado(de) - self.potencia);
+                    self.potencia += a * (self.fx.cuadrado(de) - self.potencia);
                 }
                 if self.c.sustento {
                     self.cobrado = self.g.E_eq.min((self.cobrado + de).max(0.0));
@@ -1147,6 +1193,15 @@ impl Cerebro {
     }
 
     pub fn aprender(&mut self, delta: f64, ganancia: f64) {
+        if let Some((q, azar, cola)) = self.expl.as_mut().and_then(|q| q.baraja.take().map(|(a, c)| (q, a, c))) {
+            let (mut azar, mut cola) = (azar, cola);
+            cola.push_back(q.delta);
+            if cola.len() > BARAJA {
+                cola.pop_front();
+            }
+            q.delta = cola[azar.entero(cola.len())];
+            q.baraja = Some((azar, cola));
+        }
         if self.pendientes > 0 || self.sabe() {
             return;
         }
@@ -1208,7 +1263,7 @@ impl Cerebro {
         }
         let mut n = (-self.c.tau * self.balance / self.g.E_eq).clamp(0.0, 1.0);
         if self.c.silencio {
-            let s = if self.potencia > 0.0 { cuadrado(self.balance) / self.potencia } else { 0.0 };
+            let s = if self.potencia > 0.0 { self.fx.cuadrado(self.balance) / self.potencia } else { 0.0 };
             self.cuenta.silencio += s;
             n *= s;
         }

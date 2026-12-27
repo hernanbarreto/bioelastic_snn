@@ -11,6 +11,7 @@ pub mod desafios;
 pub mod externo;
 pub mod ffi;
 pub mod hipocampo;
+pub mod lote;
 pub mod mate;
 pub mod modos;
 pub mod mundos;

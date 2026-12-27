@@ -22,14 +22,14 @@ const COLS: usize = 5;
 pub const LINEAS: usize = 3 * COLS - 1;
 
 pub struct Atrapar {
-    c: Conf,
-    eco: Economia,
-    rng: Azar,
-    fila: usize,
-    col: usize,
-    paleta: usize,
+    pub(crate) c: Conf,
+    pub(crate) eco: Economia,
+    pub(crate) rng: Azar,
+    pub(crate) fila: usize,
+    pub(crate) col: usize,
+    pub(crate) paleta: usize,
     pub t: u64,
-    t0: u64,
+    pub(crate) t0: u64,
     pub e: f64,
     pub gasto: f64,
     pub nuevo: bool,

@@ -47,6 +47,29 @@ pub unsafe extern "C" fn prueba_f64(op: i32, m: usize, n: usize, a: *const f64, 
     }
 }
 
+/// Las funciones propias en f64, en el orden de `lote_prueba_funcion`.
+///
+/// # Safety
+/// `x`, `y` y `r` con n elementos.
+#[no_mangle]
+pub unsafe extern "C" fn prueba_funcion(cual: i32, n: usize, x: *const f64, y: *const f64, r: *mut f64) {
+    use crate::mate::{exp32, propias as p};
+    for ((r, x), y) in vm(r, n).iter_mut().zip(v(x, n)).zip(v(y, n)) {
+        *r = match cual {
+            0 => exp32(*x as f32) as f64,
+            1 => p::exp(*x),
+            2 => p::tanh(*x),
+            3 => p::ln(*x),
+            4 => p::elevar(*x, *y),
+            5 => p::sen_cos(*x).0,
+            6 => p::sen_cos(*x).1,
+            7 => p::atan2(*x, *y),
+            8 => suma::redondear(*x),
+            _ => unreachable!(),
+        };
+    }
+}
+
 /// # Safety
 /// `ent` con n_ent palabras y `out` con n lugares.
 #[no_mangle]

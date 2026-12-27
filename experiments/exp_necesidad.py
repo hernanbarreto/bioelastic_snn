@@ -98,6 +98,33 @@ CONDICIONES = {"a": ("completa", "deficit"), "b": ("completa", "siempre"), "c": 
                "vm_siempre": ("completa", "siempre", {"salida": "logodds", "eta": "eta_modos", "modos": "eps_modos"}),
                # prueba formal de la velocidad por modo local (README 6.14): el default con la salida en
                # log-odds y el circuito lateral que frena los modos fuertes ("vm_<eta>" en la calibración)
+               # capas que pagan (dendritas/profunda.py): el default con la vuelta que aprende y las ocultas que nacen en columna
+               # («cap»), y lo mismo con tres ocultas de 24, las mismas sinapsis de ida que 32 y 32 («cap3»)
+               # y, para saber si cada parte hace falta: solo la vuelta («capv») y tres ocultas de
+               # 24 sin la forma («se3»)
+               "capv": ("completa", "alostatica_informacion",
+                        {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
+                         "sueno": "sueno_mundo", "retro": 0.0}),
+               # la forma sin la ráfaga de base (auditoría, README 6.38): el error de las ocultas sin recorte, y cada unidad paga solo sus eventos
+               "capr": ("completa", "alostatica_informacion",
+                        {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
+                         "sueno": "sueno_mundo", "profundidad": {}, "sin": ("rafaga",)}),
+               # la vuelta que aprende con el crítico leyendo solo la entrada, y el default con ese crítico
+               "capvc": ("completa", "alostatica_informacion",
+                         {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
+                          "sueno": "sueno_mundo", "retro": 0.0, "sin": ("rasgos_critico",)}),
+               "sec": ("completa", "alostatica_informacion",
+                       {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
+                        "sueno": "sueno_mundo", "sin": ("rasgos_critico",)}),
+               "se3": ("completa", "alostatica_informacion",
+                        {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
+                         "sueno": "sueno_mundo", "ocultas": (24, 24, 24)}),
+               "cap": ("completa", "alostatica_informacion",
+                       {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
+                        "sueno": "sueno_mundo", "profundidad": {}}),
+               "cap3": ("completa", "alostatica_informacion",
+                        {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
+                         "sueno": "sueno_mundo", "profundidad": {}, "ocultas": (24, 24, 24)}),
                "vm": ("completa", "alostatica_informacion",
                       {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos"}),
                # prueba formal de la capa rala fija (README 6.20): el default vigente (vm) con la
@@ -300,6 +327,7 @@ class CuriosidadUnSimbolo(Curiosidad):
 
 
 def fabrica(cond: str, semilla: int, d: dict, K: int):
+    cond, _, tasa_ = cond.partition("@")          # «cond@0.1»: la misma condición con otra tasa de la corteza
     if cond.startswith("or_"):          # W4: oráculo con acierto controlado
         return "minimo"
     if cond in CONDICIONES:
@@ -363,10 +391,12 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
                for k, v in (extra[0] if extra else {}).items()})
     rt = d["red_tasas"]
     eta = kw.pop("eta", rt["eta"])
+    eta = float(tasa_) if tasa_ else eta
+    ocultas = tuple(kw.pop("ocultas", d["ocultas"]))
     tendencia = float(kw.pop("tendencia", 0.0) or 0.0)    # de la Emocion del agente, no del cerebro (6.23)
     genes = kw.pop("genes", None)                         # del agente: genes distintos de los del default (6.38)
 
-    args = dict(plasticidad=plasticidad, compuerta=compuerta, ocultas=tuple(d["ocultas"]), eta=eta, amp=rt.get("amp", 0.125),
+    args = dict(plasticidad=plasticidad, compuerta=compuerta, ocultas=ocultas, eta=eta, amp=rt.get("amp", 0.125),
                 semilla=20_000 + semilla, p_azar=d.get("p_azar") or 0.0, tau=d.get("tau") or 300.0, kappa=d.get("kappa") or 0.5,
                 theta=d.get("theta") or 0.6, delta=d.get("delta") or 0.05, tau_lento=d.get("tau_lento") or 1000.0, **kw)
 

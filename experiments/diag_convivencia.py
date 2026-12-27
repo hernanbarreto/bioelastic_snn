@@ -18,6 +18,7 @@ import numpy as np
 
 import exp_desafios as X
 from bioelastic.mundo import desafios as D
+from bioelastic.mundo.cerebro import SUENO_DEFECTO  # noqa: F401  (diag_restituir.py)
 
 DESTINO = X.SALIDA / "sondeo_convivencia"
 
@@ -29,7 +30,7 @@ def _guardar(f, r):
 
 def injerto(a: int, b: int, cond: str = "duerme") -> None:
     C = X.criterios()
-    C["guiones"]["sondeo"] = {"fases": ["carro", "bajo", "alto"], "examen": 4000, "injerto": True}
+    C["guiones"]["sondeo"] = {"fases": ["carro", "bajo", "alto"], "examen": 4000, "injerto": True, "politica": True}
     for s in range(a, b):
         f = DESTINO / ("injerto" if cond == "duerme" else f"injerto_{cond}") / f"s{s}.json"
         if not f.exists():
