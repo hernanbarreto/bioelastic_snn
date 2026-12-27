@@ -1388,3 +1388,14 @@ calle duerme 24413 [('bajo', 29753, True, 0.771), ('cruce', 40522, True, 0.966),
 calle suf_ram 24413 [('bajo', 36083, True, 0.829), ('cruce', 15640, True, 0.972), ('bajo', 16298, True, 1.0)] 1.3 s
 calle suf_ram_rec2 24413 [('bajo', 45216, True, 0.774), ('cruce', 80000, False, 0.857), ('bajo', 27756, True, 0.915)] 4.2 s
 calle suf_ram_rec2_man 24413 [('bajo', 30768, True, 0.804), ('cruce', 15640, True, 1.0), ('bajo', 16298, True, 0.988)] 2.0 s
+calle suf_ram_rec2_man_got 24413 [('bajo', 42992, True, 0.765), ('cruce', 27744, True, 0.819), ('bajo', 16298, True, 0.989)] 5.5 s
+calle duerme 24414 [('bajo', 38983, True, 0.84), ('cruce', 21323, True, 0.909), ('bajo', 62739, True, 0.92)] 6.2 s
+calle suf_ram 24414 [('bajo', 41415, True, 0.759), ('cruce', 18906, True, 0.94), ('bajo', 15481, True, 1.0)] 1.8 s
+calle suf_ram_rec2 24414 [('bajo', 34090, True, 0.754), ('cruce', 15226, True, 1.0), ('bajo', 15481, True, 1.0)] 1.4 s
+calle suf_ram_rec2_man 24414 [('bajo', 38938, True, 0.776), ('cruce', 15226, True, 0.983), ('bajo', 15481, True, 0.989)] 1.1 s
+calle suf_ram_rec2_man_got 24414 [('bajo', 41075, True, 0.852), ('cruce', 15226, True, 1.0), ('bajo', 15481, True, 0.994)] 2.6 s
+calle duerme 24415 [('bajo', 30134, True, 0.816), ('cruce', 19223, True, 0.972), ('bajo', 38967, True, 0.939)] 5.4 s
+calle suf_ram 24415 [('bajo', 47634, True, 0.832), ('cruce', 15121, True, 0.968), ('bajo', 18376, True, 0.965)] 2.4 s
+calle suf_ram_rec2 24415 [('bajo', 47634, True, 0.832), ('cruce', 15121, True, 0.957), ('bajo', 26568, True, 0.957)] 1.9 s
+calle suf_ram_rec2_man 24415 [('bajo', 47634, True, 0.832), ('cruce', 15121, True, 0.981), ('bajo', 15523, True, 0.994)] 1.9 s
+calle suf_ram_rec2_man_got 24415 [('bajo', 30134, True, 0.826), ('cruce', 29087, True, 0.982), ('bajo', 15523, True, 1.0)] 1.8 s
