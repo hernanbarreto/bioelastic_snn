@@ -1295,3 +1295,17 @@ nothing to commit, working tree clean
    w4 default 41900 {'vida': 28962.26, 'anticipacion': 0.951, 'anticipacion_inicial': 0.9095, 'reglas_nuevas': 0.8787, 'gasto': -0.001}
    w4 v04 41900 {'vida': 29727.58, 'anticipacion': 0.9679, 'anticipacion_inicial': 0.9353, 'reglas_nuevas': 0.9139, 'gasto': -0.0009}
    w4 sin_vuelta 41900 {'vida': 25654.36, 'anticipacion': 0.9195, 'anticipacion_inicial': 0.8526, 'reglas_nuevas': 0.8003, 'gasto': -0.001}
+   w4 sin_sueno 41900 {'vida': 28984.09, 'anticipacion': 0.9499, 'anticipacion_inicial': 0.911, 'reglas_nuevas': 0.8671, 'gasto': -0.0009}
+   pong default 41000 {'nivel': 14.55, 'tasa_final': 0.9667, 'sesion': 1.1807, 'gasto': -0.0008}
+   pong v04 41000 {'nivel': 14.7, 'tasa_final': 0.9926, 'sesion': 1.6888, 'gasto': -0.0008}
+   pong sin_vuelta 41000 {'nivel': 14.0, 'tasa_final': 0.9714, 'sesion': 1.0168, 'gasto': -0.0008}
+   pong sin_sueno 41000 {'nivel': 14.6, 'tasa_final': 0.9787, 'sesion': 1.1512, 'gasto': -0.0008}
+   pong logodds_sin_modos 41000 {'nivel': 11.95, 'tasa_final': 0.8985, 'sesion': 1.042, 'gasto': -0.0009}
+   pong h3c_sin_modos 41000 {'nivel': 14.05, 'tasa_final': 0.9049, 'sesion': 0.9115, 'gasto': -0.0009}
+   pong default 41020 {'nivel': 14.5, 'tasa_final': 0.9524, 'sesion': 1.3982, 'gasto': -0.0008}
+   pong v04 41020 {'nivel': 14.8, 'tasa_final': 0.9937, 'sesion': 1.8596, 'gasto': -0.0008}
+   pong sin_vuelta 41020 {'nivel': 14.4, 'tasa_final': 0.9698, 'sesion': 1.1151, 'gasto': -0.0008}
+   pong sin_sueno 41020 {'nivel': 14.75, 'tasa_final': 0.9665, 'sesion': 1.757, 'gasto': -0.0008}
+   pong logodds_sin_modos 41020 {'nivel': 12.65, 'tasa_final': 0.9202, 'sesion': 1.2208, 'gasto': -0.0009}
+   pong h3c_sin_modos 41020 {'nivel': 15.3, 'tasa_final': 0.9655, 'sesion': 1.0094, 'gasto': -0.0009}
+   pong default 41040 {'nivel': 14.3, 'tasa_final': 0.9822, 'sesion': 1.2364, 'gasto': -0.0008}
