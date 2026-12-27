@@ -4,7 +4,7 @@ la velocidad por modo, por lotes. El flujo, el sueño, el repaso sin dormir y la
     net = nucleo_externo.acelerar(net)            # una RedTasas o una clase que la extienda; la misma red, con otros brazos
 
 El resultado es el de la referencia bit a bit: los productos de matrices los hace el mismo OpenBLAS de NumPy y de SciPy, con los mismos
-argumentos. Lo que el núcleo no tiene (otra regla, la proyección, la consolidación, un lote de una muestra) lo hace la referencia.
+argumentos. Lo que el núcleo no tiene (otra regla, la proyección, la consolidación, la plasticidad con la vuelta que aprende, un lote de una muestra) lo hace la referencia.
 
 Los spikes laterales de los circuitos (`spk_laterales`, `spk_sin_observar`) no entran en ninguna medida de estos bancos y cuestan un producto por
 capa y por lote: sin `contar=True` no se calculan, y quedan en nan para que nadie los lea por error.
@@ -110,7 +110,7 @@ class _EnRust:
 
     def _plasticidad(self, E, T, despierto=True, medir=False, **kw):
         n, vm = len(T), self.vm
-        if vm is None or n < 2 or self.cadenas or self.ph is not None:
+        if vm is None or n < 2 or self.cadenas or self.ph is not None or self.prof is not None:        # la vuelta aprende con el dW de la ida, que Rust no devuelve
             return super()._plasticidad(E, T, despierto=despierto, medir=medir, **kw)
         D = self.deltas(E, T)
         episodios = kw.pop("episodios", None)
