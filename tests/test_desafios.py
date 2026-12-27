@@ -852,3 +852,36 @@ def test_las_condiciones_medidas_no_duermen_y_las_nuevas_si():
     assert X.CONDICIONES["duerme"] == {} and all("sueno" not in X.CONDICIONES[k] for k in nuevas)
     viejas = [v for k, v in X.CONDICIONES.items() if k not in nuevas]
     assert all(v["sueno"] is None or v["sueno"]["reposo"] for v in viejas)
+
+
+def test_la_lectura_de_la_convivencia(tmp_path, monkeypatch, capsys):
+    """El banco en chico, con las condiciones de la enmienda 6, y la rama leída sola sin tocar a la red."""
+    import exp_desafios as X
+    C = X.criterios()
+    C["eleccion"] = {"pieza": "suf", "ramas": "suf_ram", "reconoce": "suf_ram_rec"}
+    for d in C["desafios"].values():
+        d.update(racha=1, tope=600, quedarse=100)
+    for g in ("secuencia", "quietud", "quietud_carro"):
+        G = C["guiones"][g]
+        G["fases"] = [x if isinstance(x, str) else {**x, **({"pasos": 400} if "pasos" in x else {})} for x in G["fases"]]
+        G.update({k: v for k, v in (("examen", 150), ("serie", 100)) if k in G})
+        if "visitas" in G:
+            G["visitas"] = dict(G["visitas"], rondas=1, pasos=200)
+    monkeypatch.setattr(X, "SALIDA", tmp_path)
+    monkeypatch.setattr(X, "criterios", lambda: C)
+    conds = X.resolver("duerme,ACC,ACC_REC,RAMAS,RECONOCE")
+    assert conds == ["duerme", "suf_acc", "suf_acc_rec", "suf_ram", "suf_ram_rec"]
+    for g, s in C["enmienda_6"]["semillas"].items():
+        X.correr(g, conds, range(s["primera"][0], s["primera"][0] + 2), C)
+    assert VERSIONES["default"] == {}                         # el banco no cambia el default del paquete
+    r = X.leer_convivencia()
+    assert {"suf_acc contra duerme", "suf_acc contra suf_ram", "suf_acc_rec contra suf_acc", "olvido", "lectura suf_acc"} <= set(r)
+    assert "lectura" in X.cargar("secuencia", "suf_acc")[C["enmienda_6"]["semillas"]["secuencia"]["primera"][0]]
+
+
+def test_una_rama_sola_se_examina_sin_tocar_a_la_red(versiones):
+    import exp_desafios as X
+    ag, _ = _con_dos_ramas(versiones)
+    w = [x.copy() for x in _pesos(ag)]
+    a = [X.sola(ag, r, {"juego": "pong"}, 3, 400) for r in ag.red.ram.R for _ in range(2)]
+    assert a[0] == a[1] and a[2] == a[3] and all(np.array_equal(x, y) for x, y in zip(w, _pesos(ag))) and len(ag.red.ram.R) == 2

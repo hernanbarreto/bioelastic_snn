@@ -152,6 +152,15 @@ def examinar(ag, d: dict, semilla: int, pasos: int, ojo: str = "comun", cobro: f
     return {"acierto": float(np.mean(I)) if I else 0.0, "n": len(I)}
 
 
+def sola(ag, r, d: dict, semilla: int, pasos: int, ojo: str = "comun", cobro: float = 1.0) -> float:
+    """El acierto de una rama guardada, sola y con la corteza de este momento: si la corteza que comparte la sigue sirviendo."""
+    i = next(i for i, q in enumerate(ag.red.ram.R) if q is r)
+    q = copy.deepcopy(ag)
+    q.red.ram._abrir(q.red.ram.R[i])
+    q.red.ram = None
+    return examinar(q, d, semilla, pasos, ojo, cobro)["acierto"]
+
+
 def arreglos(red) -> list[np.ndarray]:
     return [red.W_a.w, red.w_c.w, *red.red.W[1:], *red.red.b[1:]]
 
@@ -186,17 +195,23 @@ def vivir(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
     C = C or criterios()
     G = guion(nombre, semilla, C)
     opc = C["guiones"][nombre]
-    PG.VERSIONES[cond] = CONDICIONES[cond]
+    PG.VERSIONES["desafios: " + cond] = CONDICIONES[cond]          # sin tocar el default del paquete, que ahora duerme
     t0 = time.time()
-    m, ag = D.MundoDesafios(G, semilla, opc.get("ojo", "comun")), D.agente(semilla, cond, opc.get("ojo", "comun"))
+    m, ag = D.MundoDesafios(G, semilla, opc.get("ojo", "comun")), D.agente(semilla, "desafios: " + cond, opc.get("ojo", "comun"))
     o, k = m.observar(), 0
     fases, serie, X = [], [], []
     c0, w0 = cuentas(ag), pesos(ag.red)
     cs, ws, fs, ts = c0, w0, 0, 0
     pi, fotos, archivo, visto = [], {}, {}, np.zeros(ag.red.red.sizes[0])
+    lectura, H = [], 0          # ramas solo en la acción: cada rama que alcanza, sola, al guardarla y al cerrar la secuencia
     cada, cobro = opc.get("serie", 0), COBRO.get(cond, 1.0)
     while not m.fin:
         a = ag.paso(o)
+        if ag.red.ram_accion and opc.get("examen") and len(ag.red.ram.historia) > H:
+            H, r = len(ag.red.ram.historia), ag.red.ram.actual
+            if r is not None and r.alcanza and not any(r is q["rama"] for q in lectura):
+                lectura.append({"rama": r, "desafio": G[k]["nombre"], "t": m.t,
+                                "recien": sola(ag, r, C["desafios"][G[k]["nombre"]], semilla, opc["examen"], m.ojo, cobro)})
         if opc.get("politica") and k == 0 and m.t % 7 == 0:       # percepciones del primer desafío, las últimas 600
             X = (X + [np.concatenate([D.Interfaz(m.ojo).codificar(o, ag.accion), ag._extra])])[-600:]
         if opc.get("fotos"):
@@ -237,6 +252,10 @@ def vivir(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
             if opc.get("politica"):
                 pi.append(politica(ag, X))
             fases.append(r)
+            if k == len(opc["fases"]) - 1:
+                for q in lectura:
+                    if any(q["rama"] is z for z in ag.red.ram.R):
+                        q["al_cerrar"] = sola(ag, q["rama"], C["desafios"][q["desafio"]], semilla, opc["examen"], m.ojo, cobro)
             if opc.get("charla"):
                 print("  ", cond, semilla, r["nombre"], r["pasos"], r["domina"], round(r["acierto"], 3), "reposo", r["reposo"],
                       "primeros 20:", sum(r["primeros"][:20]), {x: round(v["acierto"], 2) for x, v in r.get("sabe", {}).items()},
@@ -263,6 +282,9 @@ def vivir(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
                                   "maximo": max([h[2] for h in q.historia if h[1].startswith("guarda")], default=0),
                                   "veces_que_aprende": sum(h[1] == "aprende" for h in q.historia),
                                   "borradas": sum(h[1] == "borra" for h in q.historia)}
+    if ag.red.ram_accion:
+        out["lectura"] = [{x: y for x, y in q.items() if x != "rama"} for q in lectura]
+    out["sueno"] = {x: ag.red.cuenta[x] for x in ("repasos", "pasos_dormido", "alarmas")}
     if pi:      # cuánto cambió lo que elige, en la zona cambiada y en el resto (distancia de variación total)
         z = np.array([x[D.SITIO_CRUCE:PG.N_SITIOS].any() for x in X])
         tv = lambda a, b, s: float(0.5 * np.abs(a[s] - b[s]).sum(1).mean()) if s.any() else None  # noqa: E731
@@ -527,6 +549,32 @@ def leer_practica() -> dict:
     return out
 
 
+def leer_convivencia() -> dict:
+    """Enmienda 6: ramas solo en la acción sobre el default que duerme, contra ese default y contra las ramas en toda la red."""
+    C = criterios()
+    M = {g: list(v.values()) for g, v in C["enmienda_6"]["semillas"].items()}
+    L = lambda g, c: cargar(g, c, M[g])  # noqa: E731
+    a, ar, t, tr = resolver("ACC,ACC_REC,RAMAS,RECONOCE")
+    out = {}
+    for p, b in ((a, "duerme"), (ar, "duerme"), (a, t), (ar, tr), (ar, a), (t, "duerme"), (tr, "duerme")):
+        A, B = L("secuencia", p), L("secuencia", b)
+        S = [s for s in sorted(set(A) & set(B)) if fase(A[s], "carro")["domina"] and fase(B[s], "carro")["domina"]]
+        o = out[f"{p} contra {b}"] = {"visitas": leer_visitas(A, B), "aprender": leer_aprender("secuencia", A, B, C),
+                                      "quietud": {g: leer_quietud(L(g, p), L(g, b)) for g in ("quietud", "quietud_carro")}}
+        if len(S) > 1:
+            o["carro_tras_los_nuevos"] = comparar(*([fase(R[s], "alto")["sabe"]["carro"]["acierto"] for s in S] for R in (A, B)))
+            o["carro_pasos_al_volver"] = comparar(*([hasta_dominar(fase(R[s], "carro", 1), C) for s in S] for R in (A, B)), -1)
+    out["olvido"] = {c: leer_olvido(L("secuencia", c), C) for c in (a, ar, t, tr, "duerme")}
+    for c in (a, ar):
+        q = [z for r in L("secuencia", c).values() for z in r["lectura"] if "al_cerrar" in z]
+        out[f"lectura {c}"] = {d: {"n": len(v), "recien": float(np.mean([z["recien"] for z in v])), "al_cerrar": float(np.mean([z["al_cerrar"] for z in v]))}
+                               for d in ("carro", "bajo", "alto") if (v := [z for z in q if z["desafio"] == d])}
+    out["ramas_por_vida"] = {c: {s: r["ramas_guardadas"] for s, r in L("secuencia", c).items()} for c in (a, ar, t, tr)}
+    (SALIDA / "informe_convivencia.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    print(json.dumps(_redondo(out), indent=1, ensure_ascii=False))
+    return out
+
+
 def informe(piezas=None) -> dict:
     C = criterios()
     M = {g: list(v.values()) for g, v in C["semillas_medicion"].items()}
@@ -676,7 +724,12 @@ def fijar(que: str) -> None:
     E = C.setdefault("eleccion", {})
     a, b = C["piloto"]["semillas"]
     faltan = lambda g, conds, n: [(g, c) for c in conds if len(cargar(g, c, [[*n]])) < n[1] - n[0]]  # noqa: E731
-    if que in E:
+    if que == "heredar":            # las elecciones hechas en la rama agent/desafios con sus reglas, sin cambiarlas
+        r = subprocess.run(["git", "-C", str(RAIZ), "show", "agent/desafios:experiments/desafios_criterios.json"], capture_output=True, text=True)
+        E.update({k: v for k, v in json.loads(r.stdout)["eleccion"].items() if k not in E})
+        if "reconoce" not in E:
+            sys.exit("falta elegir la forma de reconocer (cola_reconocer.sh)")
+    elif que in E:
         return
     if que == "alto":
         F = [x for n in (4, 6, 8) for x in faltan(f"piloto_alto{n}", ["default"], (a, b))]
@@ -728,10 +781,12 @@ def fijar(que: str) -> None:
 
 
 def resolver(conds: str) -> list[str]:
-    """PIEZA, PROTECCION y TAU3 son las elegidas por regla."""
+    """PIEZA, PROTECCION y TAU3 son las elegidas por regla; ACC es RAMAS solo en la acción, sobre el default que duerme."""
     E = criterios().get("eleccion", {})
+    acc = lambda k: str(E.get(k)).replace("_ram", "_acc")  # noqa: E731
     v = {"PIEZA": E.get("pieza"), "PROTECCION": E.get("proteccion"), "TAU3": str(E.get("proteccion")).replace("_con", "_con3"),
-         "RECONOCE": E.get("reconoce"), "PRACTICA": f"{E.get('reconoce')}_pra", "RAMAS": E.get("ramas"), "RAMAS_AZAR": f"{E.get('ramas')}_azar"}
+         "RECONOCE": E.get("reconoce"), "PRACTICA": f"{E.get('reconoce')}_pra", "RAMAS": E.get("ramas"), "RAMAS_AZAR": f"{E.get('ramas')}_azar",
+         "ACC": acc("ramas"), "ACC_REC": acc("reconoce")}
     out = list(dict.fromkeys(v.get(c, c) for c in conds.split(",")))
     if any(c not in CONDICIONES for c in out):
         sys.exit(f"condición sin definir: {out}")
@@ -745,4 +800,4 @@ if __name__ == "__main__":
     elif sys.argv[1] == "fijar":
         fijar(sys.argv[2])
     else:
-        {"validez": validez, "informe": informe, "piloto": piloto, "refutar": refutar, "reconocer": leer_reconocer, "practicar": leer_practica}[sys.argv[1]]()
+        {"validez": validez, "informe": informe, "piloto": piloto, "refutar": refutar, "reconocer": leer_reconocer, "practicar": leer_practica, "convivencia": leer_convivencia}[sys.argv[1]]()
