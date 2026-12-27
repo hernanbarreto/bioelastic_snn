@@ -6120,3 +6120,10 @@ quietud_carro suf_ram_rec2 25899 [('carro', 14713, True, 0.366), ('carro', 10000
 quietud_carro suf_ram_rec2_man 25899 [('carro', 17425, True, 0.394), ('carro', 100000, False, 0.972)] 0.8 s
 quietud_carro suf_ram_rec2_man_got 25899 [('carro', 11156, True, 0.33), ('carro', 100000, False, 0.988)] 1.1 s
 w4 26000 26400 listo
+pong 26800 27000 listo
+== 2026-12-27T17:33:48Z experiments/exp_repaso.py igualdad_bancos ninguno,bloque,acoplado,goteo,ram_tod,ram_sal,ram_sal_aco
+ninguno igual {'A': 0.37187699850061157, 'repasos': 0}
+bloque igual {'A': 0.7593642412138019, 'repasos': 8150}
+acoplado igual {'A': 0.781229935695628, 'repasos': 9000}
+goteo igual {'A': 0.7571560767271848, 'repasos': 7500}
+ram_tod igual {'A': 0.5967478019679522, 'repasos': 0, 'ramas': 5}
