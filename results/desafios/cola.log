@@ -1162,3 +1162,5 @@ calle suf_ram 11129 [('bajo', 37070, True, 0.86), ('cruce', 16298, True, 0.954),
 }
 == 2026-12-27T08:07:50Z fijar proteccion
 fijado proteccion {'alto': {'nivel': 8, 'racha': 40}, 'pieza': 'suf', 'ramas': 'suf_ram', 'injerto': {'n': 29, 'accion': {'acierto': 0.8984, 'recupera': 0.9441, 'ic': '[0.7709, 0.9604]'}, 'corteza': {'acierto': 0.07485, 'recupera': 0.04591, 'ic': '[-0.03971, 0.1239]'}, 'primero': 'consolidación en reposo'}, 'proteccion': 'suf_con'}
+== 2026-12-27T08:07:56Z correr secuencia PROTECCION,TAU3 10013-10018
+   en Python: consolidacion={'variables': 2, 'tau': 1000.0, 'donde': 'accion', 'reposo': True} no está en el núcleo
