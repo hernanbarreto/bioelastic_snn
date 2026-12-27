@@ -399,3 +399,7 @@ Traceback (most recent call last):
                                                  ~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 IndexError: list index out of range
 == se detiene en: refutar
+== 2026-12-27T02:05:55Z correr piloto_alto6 default 10003-10013
+== 2026-12-27T02:05:58Z correr piloto_alto4 default 10003-10013
+== 2026-12-27T02:06:00Z correr piloto_alto8 default 10003-10013
+== 2026-12-27T02:06:01Z fijar alto
