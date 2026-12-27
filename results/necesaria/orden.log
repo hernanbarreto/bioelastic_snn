@@ -2282,3 +2282,12 @@ carro sesgos 16059 {'final': 416.09, 'rapidez': -27903.0, 'gasto': -0.00077}
 carro no_sensorial 16000 {'final': 445.26, 'rapidez': -12935.0, 'gasto': -0.0009}
 carro no_sensorial 16001 {'final': 381.59, 'rapidez': -17624.0, 'gasto': -0.00106}
 carro no_sensorial 16002 {'final': 347.18, 'rapidez': -16784.0, 'gasto': -0.00105}
+carro no_sensorial 16003 {'final': 209.58, 'rapidez': -11493.0, 'gasto': -0.00112}
+carro no_sensorial 16004 {'final': 396.76, 'rapidez': -20549.0, 'gasto': -0.00083}
+carro no_sensorial 16005 {'final': 414.27, 'rapidez': -20567.0, 'gasto': -0.0009}
+carro no_sensorial 16006 {'final': 418.28, 'rapidez': -19537.0, 'gasto': -0.00072}
+carro no_sensorial 16007 {'final': 441.48, 'rapidez': -21161.0, 'gasto': -0.0009}
+carro no_sensorial 16008 {'final': 418.51, 'rapidez': -19938.0, 'gasto': -0.00101}
+carro no_sensorial 16009 {'final': 269.76, 'rapidez': -17829.0, 'gasto': -0.00095}
+carro no_sensorial 16010 {'final': 445.01, 'rapidez': -23642.0, 'gasto': -0.00086}
+carro no_sensorial 16011 {'final': 418.85, 'rapidez': -21136.0, 'gasto': -0.00078}
