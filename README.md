@@ -621,6 +621,17 @@ sustituto de tasas no se trasladó a spikes ([6.1.5](#615-etapa-3-crédito-entre
       energía de aprender tienden a cero, y el rendimiento se sostiene. Estado: sin medir; ninguna versión
       actual lo cumple por diseño.
 
+11. **Cada función tiene que ser necesaria** (metadato: 2026-12-27). Una función está en la red solo si al sacarla la red
+    empeora o pierde una capacidad.
+    - **La prueba es sacarla,** no recordar que ganó al entrar: las piezas que llegaron después pueden haberla vuelto
+      innecesaria. Se repite cada vez que cambia el default.
+    - **En qué se mira.** En todos los dominios y también en capacidades: no olvidar, reposar, explorar, aprender rápido, gastar
+      menos. Alcanza con que haga falta en uno.
+    - **Que no se note no es que sobre.** Se saca cuando está demostrado que sin ella no se pierde nada que importe, con el
+      margen de la regla 9. Con duda, más vidas.
+    - **Piezas que se cubren entre sí.** Si sacar una no cambia nada, se prueba también sacar las dos.
+    - **Lo que sobra se borra del default** y queda en el historial con su medición.
+
 **Reorientación: necesidad, plasticidad y supervivencia** (metadato: 2026-12-19). La etapa 3
 enseñó cada capa con la etiqueta de la respuesta correcta transportada por reglas locales, el
 problema clásico del campo. El avance fue chico: la sonda de la capa 3 pasó de 27.49 % (H3d) a
