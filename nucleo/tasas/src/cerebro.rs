@@ -186,17 +186,17 @@ const BARAJA: usize = 1000;
 
 /// El crítico de lo desconocido y las preferencias de explorar.
 #[derive(Clone)]
-struct Explora {
+pub(crate) struct Explora {
     w: f64,
     tau: f64,
-    u: Vec<f64>,
-    e: Vec<f64>,
+    pub(crate) u: Vec<f64>,
+    pub(crate) e: Vec<f64>,
     z: Vec<f64>,
-    v: Option<f64>,
-    p: f64,
-    delta: f64,
+    pub(crate) v: Option<f64>,
+    pub(crate) p: f64,
+    pub(crate) delta: f64,
     baraja: Option<(Azar, VecDeque<f64>)>,
-    wx: Vec<f64>,
+    pub(crate) wx: Vec<f64>,
     b: Vec<f64>,
 }
 
@@ -363,7 +363,7 @@ pub struct Cerebro {
     pub(crate) sueno: Option<Sueno>,
     pub(crate) pendientes: i64,
     pub(crate) a_prev: usize,
-    expl: Option<Explora>,
+    pub(crate) expl: Option<Explora>,
     pub suf: Option<Suficiencia>,
     pub ramas: Option<Ramas>,
     /// Las ramas son solo del actor y del crítico.
@@ -402,7 +402,7 @@ fn aplicar(w: &mut [f64], e: &[f64], k: f64, res: f64) -> f64 {
 
 impl Cuenta {
     /// Las cuentas que lleva el lote, en el orden de `CUENTAS` en nucleo/lote/plano.h.
-    pub(crate) fn del_lote(&mut self) -> [&mut f64; 25] {
+    pub(crate) fn del_lote(&mut self) -> [&mut f64; 32] {
         [
             &mut self.spk_percibir,
             &mut self.spk_aprender,
@@ -429,6 +429,13 @@ impl Cuenta {
             &mut self.syn_siguiente,
             &mut self.spk_siguiente,
             &mut self.eventos_siguiente,
+            &mut self.necesidad_explorar,
+            &mut self.syn_desconocido,
+            &mut self.delta_u_abs,
+            &mut self.valor_desconocido,
+            &mut self.syn_explorar,
+            &mut self.sesgo_explorar,
+            &mut self.silencio,
         ]
     }
 }
