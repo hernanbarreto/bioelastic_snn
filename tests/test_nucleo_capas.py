@@ -71,6 +71,38 @@ def test_igual_a_la_referencia(caso):
     assert all(np.array_equal(x, y) for x, y in zip(_estado(p)[:8], _estado(q)[:8]))
 
 
+@pytest.mark.parametrize("blanco", ("propia", "estado", "barajado"))
+@pytest.mark.parametrize("banco", ("relato", "relato_ajeno", "ventanas"))
+def test_el_estado_que_viene(banco, blanco):
+    """Los flujos con tiempo: cada capa anticipa a la de abajo y la consecuencia llega a veces."""
+    sem, n = (3, 4), 240
+    if banco == "ventanas":
+        try:
+            bancos.fsdd()
+        except Exception as e:                       # los datos se bajan aparte
+            pytest.skip(f"sin fsdd: {e}")
+
+    def nueva():
+        if banco == "ventanas":
+            f = bancos.FlujoVentanas(sem, n, 0.5)
+        else:
+            f = bancos.FlujoRelato(sem, n, banco == "relato_ajeno", examen=20)
+        return f, capas.Pila(f.entrada, [("llena", 20), ("llena", 13)], f.clases, sem, "h3c", 0.05, **FORMA, siguiente=0.3, blanco=blanco)
+
+    llega = np.random.default_rng(1).random((2, n)) < 0.5
+    f, p = nueva()
+    ok = []
+    for i, l in enumerate(f.lotes(1)):
+        ok.append(p.aprender(l[0], l[1], l[3] if len(l) > 3 else llega[:, i:i + 1], l[2])[:, 0])
+    g, q = nueva()
+    assert np.array_equal(np.array(ok), nucleo_capas.vivir(q, g, llega=llega, tramo=71))
+    for k in ("A", "PS", "cs", "QS"):
+        assert all(np.array_equal(x, y) for x, y in zip(getattr(p, k), getattr(q, k)))
+    assert all(np.array_equal(x, y) for x, y in zip(_estado(p), _estado(q)))
+    assert all(np.array_equal(x, y) for x, y in zip(p.antes[0] + p.antes[1], q.antes[0] + q.antes[1]))
+    assert len(p.guardados) == len(q.guardados) and all(np.array_equal(x, y) for a, b in zip(p.guardados, q.guardados) for x, y in zip(a, b))
+
+
 def test_lo_que_no_esta():
     p = capas.Pila((8, 8, 1), [("local", 4, 2, 3)], 4, [1])
     with pytest.raises(nucleo.SinNucleo):
