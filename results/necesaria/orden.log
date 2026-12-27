@@ -8096,3 +8096,159 @@ are terminated then try again. If it still fails, a git process
 may have crashed in this repository earlier:
 remove the file manually to continue.
 Terminated
+== tandas 1 a 3 completas
+## partes emocion {'final': (-1.2175, [-10.16372, 7.72872], 'no pierde'), 'rapidez': (1575.235, [1005.15097, 2145.31903], 'no pierde'), 'gasto': (-1e-05, [-3e-05, 1e-05], 'no pierde')}
+## partes temperatura {'final': (4.09895, [-2.98508, 11.18298], 'no pierde'), 'rapidez': (-263.52, [-745.87909, 218.83909], 'no pierde'), 'gasto': (0.0, [-2e-05, 3e-05], 'no pierde')}
+## partes ganancia {'final': (0.8587, [-7.49361, 9.21101], 'no pierde'), 'rapidez': (1300.685, [711.62271, 1889.74729], 'no pierde'), 'gasto': (-2e-05, [-5e-05, 0.0], 'no pierde')}
+## partes energia {'final': (12.14985, [5.03932, 19.26038], 'no pierde'), 'rapidez': (-502.54, [-808.35691, -196.72309], 'no pierde'), 'gasto': (0.00027, [0.00025, 0.00029], 'no pierde')}
+## partes prevista {'final': (0.6745, [-1.58314, 2.93214], 'no pierde'), 'rapidez': (6.96, [-40.54438, 54.46438], 'no pierde'), 'gasto': (6e-05, [5e-05, 7e-05], 'no pierde')}
+== enmienda 2 completa
+## final reactivacion sobra []
+## final reactivacion_rafaga sobra []
+## final emocion queda, en duda []
+## final modo sobra []
+## final energia hace falta []
+## final informacion queda, en duda []
+## final sesgos sobra []
+## final no_sensorial queda ['montana:gasto']
+## final temperatura sobra []
+## final ganancia sobra []
+## final prevista queda, en duda []
+## final temperatura queda: sin medir en la vida de desafíos, donde las dos juntas no sobran
+## final ganancia queda: sin medir en la vida de desafíos, donde las dos juntas no sobran
+== enmienda 3 completa
+pong_fija reducida 17043 0.9s
+pong_fija default 17044 1.2s
+pong_fija reducida 17044 0.9s
+pong_fija default 17045 1.3s
+pong_fija reducida 17045 0.7s
+pong_fija default 17046 1.2s
+pong_fija reducida 17046 0.8s
+pong_fija default 17047 1.0s
+pong_fija reducida 17047 0.7s
+pong_fija default 17048 1.2s
+pong_fija reducida 17048 1.1s
+pong_fija default 17049 1.2s
+pong_fija reducida 17049 0.6s
+pong_fija default 17050 1.1s
+pong_fija reducida 17050 0.7s
+pong_fija default 17051 1.7s
+pong_fija reducida 17051 1.4s
+pong_fija default 17052 1.7s
+pong_fija reducida 17052 1.0s
+pong_fija default 17053 1.5s
+pong_fija reducida 17053 0.7s
+pong_fija default 17054 1.1s
+pong_fija reducida 17054 0.7s
+pong_fija default 17055 1.5s
+pong_fija reducida 17055 0.7s
+pong_fija default 17056 1.0s
+pong_fija reducida 17056 0.8s
+pong_fija default 17057 1.2s
+pong_fija reducida 17057 0.7s
+pong_fija default 17058 1.2s
+pong_fija reducida 17058 0.6s
+pong_fija default 17059 1.2s
+pong_fija reducida 17059 0.9s
+pong_fija default 17060 1.2s
+pong_fija reducida 17060 0.7s
+pong_fija default 17061 1.2s
+pong_fija reducida 17061 0.8s
+pong_fija default 17062 1.2s
+pong_fija reducida 17062 0.9s
+pong_fija default 17063 0.9s
+pong_fija reducida 17063 0.8s
+pong_fija default 17064 1.0s
+pong_fija reducida 17064 0.8s
+pong_fija default 17065 1.2s
+pong_fija reducida 17065 0.8s
+pong_fija default 17066 1.2s
+pong_fija reducida 17066 0.7s
+pong_fija default 17067 1.2s
+pong_fija reducida 17067 0.8s
+pong_fija default 17068 1.1s
+pong_fija reducida 17068 0.7s
+pong_fija default 17069 1.3s
+pong_fija reducida 17069 1.0s
+pong_fija default 17070 1.0s
+pong_fija reducida 17070 0.7s
+pong_fija default 17071 1.2s
+pong_fija reducida 17071 0.8s
+pong_fija default 17072 1.3s
+pong_fija reducida 17072 0.7s
+pong_fija default 17073 1.2s
+pong_fija reducida 17073 0.8s
+pong_fija default 17074 1.1s
+pong_fija reducida 17074 0.9s
+pong_fija default 17075 1.2s
+pong_fija reducida 17075 1.0s
+pong_fija default 17076 1.0s
+pong_fija reducida 17076 0.6s
+pong_fija default 17077 1.0s
+pong_fija reducida 17077 0.7s
+pong_fija default 17078 1.2s
+pong_fija reducida 17078 0.7s
+pong_fija default 17079 1.1s
+pong_fija reducida 17079 0.6s
+pong_fija default 17080 1.1s
+pong_fija reducida 17080 0.8s
+pong_fija default 17081 1.3s
+pong_fija reducida 17081 0.8s
+pong_fija default 17082 1.4s
+pong_fija reducida 17082 1.0s
+pong_fija default 17083 1.4s
+pong_fija reducida 17083 0.8s
+pong_fija default 17084 1.4s
+pong_fija reducida 17084 0.8s
+pong_fija default 17085 1.3s
+pong_fija reducida 17085 1.0s
+pong_fija default 17086 1.2s
+pong_fija reducida 17086 1.2s
+pong_fija default 17087 2.3s
+pong_fija reducida 17087 1.4s
+pong_fija default 17088 2.3s
+pong_fija reducida 17088 1.5s
+pong_fija default 17089 2.2s
+pong_fija reducida 17089 0.7s
+pong_fija default 17090 1.4s
+pong_fija reducida 17090 1.3s
+pong_fija default 17091 1.3s
+pong_fija reducida 17091 0.5s
+pong_fija default 17092 1.0s
+pong_fija reducida 17092 0.8s
+pong_fija default 17093 1.0s
+pong_fija reducida 17093 0.8s
+pong_fija default 17094 1.3s
+pong_fija reducida 17094 0.8s
+pong_fija default 17095 1.3s
+pong_fija reducida 17095 0.8s
+pong_fija default 17096 1.3s
+pong_fija reducida 17096 0.8s
+pong_fija default 17097 1.3s
+pong_fija reducida 17097 0.8s
+pong_fija default 17098 1.2s
+pong_fija reducida 17098 1.0s
+pong_fija default 17099 1.3s
+pong_fija reducida 17099 0.7s
+pong_fija default 17100 1.3s
+pong_fija reducida 17100 0.9s
+pong_fija default 17101 1.4s
+pong_fija reducida 17101 0.8s
+pong_fija default 17102 1.4s
+pong_fija reducida 17102 1.2s
+pong_fija default 17103 1.1s
+pong_fija reducida 17103 0.8s
+pong_fija default 17104 1.1s
+pong_fija reducida 17104 0.7s
+pong_fija default 17105 0.9s
+pong_fija reducida 17105 0.7s
+pong_fija default 17106 1.1s
+pong_fija reducida 17106 1.1s
+pong_fija default 17107 1.4s
+pong_fija reducida 17107 0.7s
+pong_fija default 17108 1.2s
+pong_fija reducida 17108 1.3s
+pong_fija default 17109 1.8s
+pong_fija reducida 17109 1.4s
+pong_fija default 17110 1.9s
+pong_fija reducida 17110 1.3s
