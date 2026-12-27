@@ -7728,6 +7728,89 @@ Acrobot dejen de ganar.
 - La tabla de control que aprende en línea se corrigió dos veces: las primeras morían mucho más que el default.
 - En 10 vidas piloto de W4 con registro por paso el daño no se ve (+245 [−3 446, 3 936]): el mecanismo sale de las vidas guardadas.
 
+### 6.36 Capas que pagan: la vuelta del error que aprende
+
+**Diagnóstico y preinscripción; la medición está pendiente.** Agregar capas empeora a la red vigente porque el error de la salida pierde la dirección al
+bajar por matrices fijas al azar. Si las conexiones de vuelta aprenden con el mismo producto local que las de ida, y las ocultas nacen
+en columna, tres capas superan en las piloto a una ancha con las mismas sinapsis, en una sola pasada y muestra por muestra. La pieza está
+apagada, con tests (`CerebroTasas(profundidad={})`, `bioelastic/dendritas/profunda.py`). Criterios en
+`experiments/capas_criterios.json` y `results/mundo/criterios_necesidad_cap.json`; bancos en `experiments/bancos_capas.py`,
+`pila_capas.py` y `exp_capas.py`. Metadato: 2026-12-27.
+
+**Lo que se leyó** (regla 7 de [2.5](#25-plan-de-investigación-por-etapas)). Solo trabajos abiertos y leídos en parte o enteros.
+
+| Trabajo | Capas y datos | Qué dio la profundidad | Pasadas | Local | En línea |
+|---|---|---|---|---|---|
+| [SoftHebb](https://arxiv.org/abs/2209.11883), hebbiano sin error | 3 convolucionales, CIFAR-10 | 71.1 % con una y 80.3 % con tres. Completas, sin convolución: 43.9 % con una y 32.9 % con dos | 1, más 50 de la lectura | Sí, con pesos compartidos | Las capas sí; la lectura no |
+| [CLAPP](https://arxiv.org/abs/2010.08262), cada capa predice | 6, STL-10 | Sube hasta la quinta, 73.6 %; el mismo objetivo con retropropagación, 80.3 % | 300 | Sí | La regla sí; se promedia en lotes de 32 |
+| [LPL](https://www.nature.com/articles/s41593-023-01460-y), cada capa predice | VGG-11 | Sube hasta la sexta, 63.2 %. Sin el término hebbiano o sin decorrelar, colapsa | 800 | Sí | No |
+| [Errores locales por capa](https://arxiv.org/abs/1711.06756) | 5, CIFAR-10 | 39.3, 71.5, 80.6, 82.3 y 81.9 % por capa; alineación por feedback, 79.1 %; retropropagación, 87.5 % | 100 | Sí, con etiqueta en cada capa | No |
+| [Codificación predictiva](https://arxiv.org/abs/2506.23800) | 5 a 18, CIFAR-10 | Empeora: 88.0 % con 5, 76.2 % con 10 y 15.6 % con 18. Corregida, 93.3 % con 10 | No visto | Sí, con muchas iteraciones | No |
+| [μPC](https://arxiv.org/abs/2505.13124) | 8 a 128 con atajos, MNIST | Se entrena estable a toda profundidad; no muestra que más capas acierten más | 1 a 15 | Casi: escala global | No visto |
+| [Kolen-Pollack](https://arxiv.org/abs/1904.05391), vuelta que aprende | ResNet-18, ImageNet | Error de 29.2 %, contra 30.1 % de retropropagación y 97.4 % de la vuelta fija al azar | Decenas | Sí | No |
+| [Propagación dual](https://arxiv.org/abs/2302.01228) con esa vuelta | VGG-16, CIFAR-10 | 91.8 %, contra 92.3 % de retropropagación. En ImageNet 32 x 32 no funcionó | 130 | Sí | No |
+| [Ráfagas](https://www.biorxiv.org/content/10.1101/2020.03.30.015511.full.pdf) | Convolucional, CIFAR-10 | 20.1 % de error con la vuelta que aprende; fija, mucho peor | 400 | Sí | No |
+| [Aprendizaje profundo en línea](https://arxiv.org/abs/1711.03705), retropropagación | 2 a 20, 5 millones de muestras | Error de 0.294 con 2, 0.268 con 8 y 0.287 con 20: la llana gana al principio y la profunda después | 1 | No | Sí |
+| [Recurrencia](https://pmc.ncbi.nlm.nih.gov/articles/PMC7556458), 8 vueltas | 7 etapas, ImageNet | 64.4 %, contra 62.7 % de una más profunda con los mismos parámetros | 90 | No | No |
+
+Tres lecturas. Lo que separa a las reglas locales que escalan de las que no es la vuelta: la fija al azar se cae en redes profundas y
+la que aprende casi iguala a la retropropagación. Que cada capa prediga funciona con cientos de pasadas, convolución y vistas del mismo
+objeto. Y ninguno muestra una regla local, en línea y de una sola pasada en la que las capas paguen a igual número de sinapsis.
+
+**Qué banco sirve.** Tiene que ganar la retropropagación con tres capas contra una ancha con las mismas sinapsis, en una pasada.
+
+- **CIFAR en grises no sirve a igual capacidad** (piloto, 1 semilla). Una pasada: 0.411 con tres capas y 0.419 con la ancha. Cuatro
+  pasadas con vistas nuevas: 0.493 y 0.487. La ventaja de tres capas de [6.1.5](#615-etapa-3-crédito-entre-capas) es contra una capa con cinco veces menos
+  sinapsis (56 448 contra 280 576): mezcla profundidad con capacidad. Falta confirmarlo con más semillas.
+- **Los dígitos hablados sueltos tampoco:** 0.952 la ancha y 0.925 tres capas.
+- **Sí sirve anticipar un símbolo que depende de otros por niveles**, con una tabla propia en cada nodo: es la conjunción del mundo,
+  repetida. Tres bancos: `arbol`, con 8 símbolos y 3 niveles; `cifras`, con 4 cifras manuscritas, y `habla`, con 4 palabras habladas, y 2 niveles.
+
+**Diagnóstico en `arbol`** (40 000 muestras, una pasada, 3 semillas piloto, unas 10 500 sinapsis en todos los casos, sin velocidad por modo;
+la mejor de dos tasas).
+
+| Regla | 1 capa | 2 capas | 3 capas | 4 capas | Coseno del cambio de cada capa con el exacto, 3 capas | Se lee la raíz en cada capa, 3 capas |
+|---|---|---|---|---|---|---|
+| Ocultas fijas al azar | 0.411 | 0.363 | 0.332 | 0.307 | — | 0.40 / 0.39 / 0.38 |
+| Red vigente | 0.593 | 0.494 | 0.437 | 0.400 | 0.26 / 0.34 / 0.11 | 0.45 / 0.49 / 0.52 |
+| **La forma** | 0.735 | **0.884** | **0.859** | 0.826 | 0.88 / 0.86 / 0.79 | 0.62 / 0.77 / 0.91 |
+| Retropropagación, sin nacer en columna | 0.730 | 0.839 | 0.764 | 0.661 | 1 | 0.58 / 0.74 / 0.85 |
+
+- **El crédito llega con la dirección equivocada.** Con la vuelta que aprende, el coseno pasa de 0.11–0.34 a 0.79–0.88.
+- **La saturación no es el problema:** la forma satura más (0.62 a 0.73 de las respuestas) que la red vigente (0.32 a 0.66), y
+  casi ninguna unidad queda constante. Son códigos binarios que informan.
+- **La dimensión baja con la capa en las dos,** de 21 a 8 y de 19 a 6. Lo que cambia es qué conserva: en la forma, cada capa lee mejor el nivel que sigue.
+- **Más capas no es siempre mejor.** Con 10 500 sinapsis y 40 000 muestras, dos o tres rinden más que cuatro.
+
+**La forma.** Dos piezas, sin etiqueta de tarea ni historia guardada:
+
+1. **La vuelta aprende** ([Kolen y Pollack, en Akrout et al. 2019](https://arxiv.org/abs/1904.05391)). La sinapsis que baja cambia lo mismo que la que sube
+   entre las mismas dos neuronas. Con tres capas, sin nada más, iguala a la retropropagación (piloto: 0.968 y 0.951 a las 80 000 muestras).
+2. **Las ocultas nacen en columna:** cada unidad recibe una sinapsis fuerte de su par de abajo y le devuelve otra, más un azar chico. Con seis
+   capas, el acierto al final pasa de 0.43 a 0.74 (piloto, 2 semillas).
+
+Vale igual despierta, dormida y en el repaso. Con ramas, la vuelta es parte de lo que se guarda (`sinapsis_vivas`). Cada sinapsis de la vuelta
+que cambia se cobra. Con la velocidad por modo se suman: 0.905 a las 20 000 muestras, contra 0.575 de la regla del default con tres capas y 0.781 de la ancha con la
+vuelta que aprende.
+
+**Los tres puntos que guían la línea** («Lo que sigue», 19), en las piloto, 2 o 3 semillas:
+
+| Punto | Lectura provisoria |
+|---|---|
+| Varias capas | Es lo que más aporta. Ni con cuatro veces las sinapsis la ancha la alcanza en `arbol` (0.851 contra 0.928) ni en `habla` (0.629 contra 0.694); en `cifras` empatan (0.687 contra 0.694) |
+| Varias vueltas por las mismas capas | Una capa con cuatro vueltas supera por poco a la ancha en `arbol` y empata en los otros; sumadas a tres capas no agregan. La red puede decidir cuántas: si para cuando su salida cambia menos de 0.1, usa 2.5 a 2.7 de 4 y no pierde acierto |
+| Cada capa anticipa la actividad de la de abajo | Contradicho en esta forma. Sola no supera a las ocultas al azar. Sumada con peso chico es neutra y gasta más; con peso 1 daña. Tampoco ayuda donde debería: con la consecuencia en 1 de cada 10 muestras baja de 0.405 a 0.360 en `cifras` |
+
+- **Por qué falla anticipar la de abajo.** Lo que aprende es a copiar. En `arbol` las hojas son independientes y no hay nada que anticipar en
+  ellas; en `cifras` y `habla` lo que más varía de la entrada no es lo que decide el resultado. Es la misma causa de fondo de
+  [6.1.2](#612-fase-4-aprendizaje-predictivo-por-capa-y-campos-receptivos-locales): allá el objetivo propio de cada capa colapsó la tercera en LPL. Lo que evita
+  copiar es que el error venga de la consecuencia, y eso pide una vuelta que lo traiga con sentido.
+- **Qué queda de esa idea.** La vía descendente que aprende, pero lleva lo que falló y no la actividad. Sin medir: anticipar el estado
+  *siguiente* de la capa de abajo, que solo tiene sentido en un flujo con tiempo, como el mundo.
+
+**Deudas.** Por inferencia, tres capas gastan más spikes que la ancha (699 contra 161 en `arbol`). Con 17 líneas y el precio por sinapsis de W4, 64 unidades por capa costarían más
+de lo que se gana: ahí se mide con las sinapsis del default. W4 pide un solo nivel de conjunción, así que solo dice si la pieza daña.
+
 ## 7. Registro de resultados negativos
 
 Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de la medición; las

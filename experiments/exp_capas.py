@@ -71,6 +71,9 @@ def condiciones(banco):
         "prof_abajo": (llenas(*P), dict(FORMA, abajo=0.1, **lin)),                      # 1 y 3
         "prof_vueltas": (llenas(*(v3,) * 3), dict(FORMA, vueltas=3, quieta=0.1)),        # 1 y 2
         "todo": (llenas(*(v3,) * 3), dict(FORMA, vueltas=3, quieta=0.1, abajo=0.1, **lin)),
+        "hoy_1_vm": (llenas(ancho_igual(banco, n)), dict(modos=0.3)),                   # con la velocidad por modo del cerebro
+        "ancha_vm": (llenas(ancho_igual(banco, n)), dict(kp=0.0, modos=0.3)),
+        "prof_vm": (llenas(*P), dict(FORMA, modos=0.3)),
         "bp_1": (llenas(ancho_igual(banco, n)), dict(regla="bp")),
         "bp_3": (llenas(*P), dict(regla="bp", columna=1.0, azar_ida=0.3)),
     }

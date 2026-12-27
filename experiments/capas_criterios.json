@@ -109,8 +109,20 @@
    "a": "todo",
    "contra": "prof",
    "para": "las tres juntas"
+  },
+  {
+   "a": "prof_vm",
+   "contra": "ancha_vm",
+   "para": "principal con la velocidad por modo del cerebro vigente"
+  },
+  {
+   "a": "prof_vm",
+   "contra": "hoy_1_vm",
+   "para": "contra la regla completa del default, ancha"
   }
  ],
  "energia": "ancha_x4 tiene 4 veces las sinapsis de ida, y cada sinapsis que cambia se cobra como un spike: por muestra aprendida gasta más que prof, contando la vuelta. Por inferencia, sin aprender, las anchas gastan menos spikes que prof: esa deuda se informa siempre",
- "decision": "la forma sigue al cerebro si gana a ancha en dos bancos válidos y no daña en el tercero ni en W4 (criterios_necesidad_cap.json). Un punto (2 o 3) entra si gana sumado a prof en un banco sin dañar los otros. Lo que no entra cierra con su causa y la forma siguiente"
+ "decision": "la forma sigue al cerebro si gana a ancha en dos bancos válidos y no daña en el tercero ni en W4 (criterios_necesidad_cap.json). Un punto (2 o 3) entra si gana sumado a prof en un banco sin dañar los otros. Lo que no entra cierra con su causa y la forma siguiente",
+ "vm": "las condiciones _vm suman la velocidad por modo (README 6.14, eps 0.3), que es parte del default: dicen si la forma vale en el cerebro vigente y no solo en la regla desnuda",
+ "enmienda_1": "2026-12-27, antes de correr las piloto y la medición: se agregan las tres condiciones _vm y sus dos comparaciones"
 }
