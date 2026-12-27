@@ -41,7 +41,7 @@ def diferencias(a, b, ruta="") -> list[str]:
 def main() -> None:
     f_out = P.SALIDA / "verificacion_nucleo.json"
     out = json.loads(f_out.read_text()) if f_out.exists() else {}
-    for mundo in sys.argv[1:] or ["montana", "carro", "atrapar", "acrobot", "pong8"]:
+    for mundo in sys.argv[1:] or ["montana", "carro", "atrapar", "acrobot", "pong8", "breakout"]:
         for cond in ("default", M.FORMA):
             sem = list(range(*M.SEM[mundo]["primera"]))
             d = P.SALIDA / mundo / "medicion" / cond

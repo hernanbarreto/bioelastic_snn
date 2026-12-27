@@ -30,11 +30,9 @@ def vida(mundo: str, version: str, semilla: int, pasos: int, serie: int = 0, cfg
     if not activo():
         return None
     from bioelastic.mundo import nucleo
-    if mundo not in nucleo.MUNDOS:
-        return None
     try:
         p = nucleo.pedido(mundo, semilla, pasos, version=version, cfg=cfg, serie=serie)
-    except nucleo.SinNucleo:
+    except (nucleo.SinNucleo, KeyError):         # KeyError: el mundo no está
         return None
     t0, c0 = time.time(), time.process_time()
     r = nucleo.vidas([p], hilos=1)[0]
@@ -42,7 +40,8 @@ def vida(mundo: str, version: str, semilla: int, pasos: int, serie: int = 0, cfg
 
 
 def juego(mundo: str, cond: str, version: str, semilla: int, pasos: int, serie: int, codigo: str) -> dict | None:
-    """Lo que devuelve exp_curiosidad.vida_juego. Las ocultas saturadas, que solo describen, no las cuenta el núcleo."""
+    """Lo que devuelve exp_curiosidad.vida_juego. Las ocultas saturadas y la sonda de Breakout, que solo describen,
+    no las cuenta el núcleo."""
     r = vida(mundo, version, semilla, pasos, serie)
     if r is None:
         return None
@@ -50,7 +49,7 @@ def juego(mundo: str, cond: str, version: str, semilla: int, pasos: int, serie: 
     return {"juego": mundo, "cond": cond, "semilla": semilla, "pasos": r["pasos"], "segundos": r["segundos"], "cpu_s": r["cpu_s"],
             "codigo": codigo, "motor": "nucleo", "ep": compactar(r["episodios"]), "spikes_por_paso": r["spikes_por_paso"],
             "sinapsis_por_paso": r["sinapsis_por_paso"], "E_final": r["E_final"], "serie": r["serie"], "saturadas": None,
-            "cuenta": {k: float(v) for k, v in r["cuenta"].items()}}
+            "cuenta": {k: float(v) for k, v in r["cuenta"].items()}, **({"sonda": {}} if mundo == "breakout" else {})}
 
 
 def pong8(cond: str, version: str, semilla: int, pasos: int, fija: int, sesion: int, cfg, serie: int, codigo: str) -> dict | None:
