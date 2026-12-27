@@ -11,6 +11,8 @@ pub struct Ejes {
     d: usize,
     /// Una fila por eje.
     pub w: Vec<f64>,
+    /// El control: las coordenadas quedan como nacieron.
+    fija: bool,
     obedece: Vec<f64>,
     visto: Vec<f64>,
     ajeno: Vec<f64>,
@@ -24,7 +26,7 @@ pub struct Ejes {
 }
 
 impl Ejes {
-    pub fn nuevo(n: usize, n_actos: usize, ejes: &[[usize; 2]], eta: f64, lento: f64, res: f64) -> Result<Self, String> {
+    pub fn nuevo(n: usize, n_actos: usize, ejes: &[[usize; 2]], eta: f64, lento: f64, res: f64, sorteadas: Option<Vec<f64>>) -> Result<Self, String> {
         if ejes.iter().flatten().any(|a| *a >= n_actos) {
             return Err("ejes: pares de actos que existan".into());
         }
@@ -42,7 +44,8 @@ impl Ejes {
             res,
             m,
             d,
-            w: vec![0.0; d * n],
+            fija: sorteadas.is_some(),
+            w: sorteadas.unwrap_or(vec![0.0; d * n]),
             obedece: vec![0.0; d * n],
             visto: v.clone(),
             ajeno: v.clone(),
@@ -96,6 +99,9 @@ impl Ejes {
                         let dif = self.w[e * n + q] - self.w[e * n + v];
                         ob[e] = m[e] * dif;
                         let d = 0.5 * self.eta * anuncio * (m[e] - dif) * if m[e] != 0.0 { 1.0 } else { 0.0 };
+                        if self.fija {
+                            continue;
+                        }
                         self.w[e * n + q] += d;
                         self.w[e * n + v] -= d;
                         k += 2 * (d.abs() >= self.res) as u64;

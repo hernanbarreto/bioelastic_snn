@@ -38,6 +38,7 @@ PIEZAS = [dict(lee_anticipo=6.0), dict(lee_anticipo=dict(k=6.0, azar=True)), dic
           dict(soltar=0.01, soltar_por="critico", marco=6.0),
           dict(marco=6.0, marco_por="ajeno", soltar=0.01, soltar_por="siempre"),
           dict(marco=6.0, marco_ejes=((0, 2),), soltar=0.01, soltar_por="siempre"),
+          dict(marco=6.0, marco_ejes=((0, 2),), marco_azar=True),
           dict(lee_anticipo=6.0, soltar=0.05, tau_soltar=200.0, sin=("rasgos_actor", "rasgos_critico"))]
 
 

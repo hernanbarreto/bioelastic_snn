@@ -558,7 +558,9 @@ class CerebroTasas(AprendizTresFactores):
         self.ejes = None
         if marco_ejes and self.k_marco > 0:
             from .marco import MarcoPropio
-            self.ejes = MarcoPropio(len(self.sentidos) - n_acciones, n_acciones, marco_ejes, eta_marco, self.a_lento, resolucion)
+            nm = len(self.sentidos) - n_acciones
+            self.ejes = MarcoPropio(nm, n_acciones, marco_ejes, eta_marco, self.a_lento, resolucion,
+                                    np.random.default_rng([semilla, 6390]).standard_normal(len(marco_ejes) * nm) if marco_azar else None)
         if self.k_marco < 0 or (self.k_marco > 0 and ((n_acciones != 3 and self.ejes is None) or ramas or repaso)):
             raise ValueError("marco pide tres actos y no se combina todavía con ramas ni con el repaso despierto")
         self.n_marco = len(self.sentidos) - n_acciones

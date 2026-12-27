@@ -561,7 +561,9 @@ impl Cerebro {
         }
         let nf = n_entrada + n_oculta + if c.lee_anticipo.k > 0.0 { 4 } else { 0 } + if c.marco > 0.0 { 3 * c.marco_ejes.len().max(1) } else { 0 };
         let ejes = if c.marco > 0.0 && !c.marco_ejes.is_empty() {
-            Some(Ejes::nuevo(ns - n_acc, n_acc, &c.marco_ejes, c.eta_marco, 1.0 / c.tau_lento, c.resolucion)?)
+            let mut r = Azar::nuevo(&[c.semilla, 6390]);
+            let sorteadas = c.marco_azar.then(|| (0..c.marco_ejes.len() * (ns - n_acc)).map(|_| r.normal()).collect());
+            Some(Ejes::nuevo(ns - n_acc, n_acc, &c.marco_ejes, c.eta_marco, 1.0 / c.tau_lento, c.resolucion, sorteadas)?)
         } else {
             None
         };

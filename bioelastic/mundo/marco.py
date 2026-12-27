@@ -23,7 +23,7 @@ import numpy as np
 
 
 class MarcoPropio:
-    def __init__(self, n: int, n_actos: int, ejes, eta: float = 0.3, lento: float = 0.001, resolucion: float = 1e-6):
+    def __init__(self, n: int, n_actos: int, ejes, eta: float = 0.3, lento: float = 0.001, resolucion: float = 1e-6, sorteadas=None):
         self.n, self.eta, self.lento, self.res = int(n), float(eta), float(lento), float(resolucion)
         self.ejes = [(int(a), int(b)) for a, b in ejes]
         if any(not (0 <= x < n_actos) for e in self.ejes for x in e):
@@ -32,7 +32,8 @@ class MarcoPropio:
         self.m = np.zeros((n_actos, D))
         for d, (a, b) in enumerate(self.ejes):
             self.m[a, d], self.m[b, d] = -1.0, 1.0
-        self.W, self.visto = np.zeros((D, n)), np.zeros(n)          # una fila por eje
+        self.fija = sorteadas is not None        # el control: las coordenadas quedan como nacieron
+        self.W, self.visto = np.array(sorteadas, float).reshape(D, n) if self.fija else np.zeros((D, n)), np.zeros(n)          # una fila por eje
         self.S = np.zeros((n_actos, n, n))
         self.juntas = np.zeros((n, n), bool)
         self.ajeno, self.obedece, self.cambia = np.zeros(n), np.zeros((D, n)), np.zeros(n)
@@ -70,7 +71,7 @@ class MarcoPropio:
                     if not z[v] and lugares[v]:         # la misma cosa, que pasó de v a q
                         dif = self.W[:, q] - self.W[:, v]
                         ob = m * dif
-                        d = 0.5 * self.eta * anuncio * (m - dif) * mueve
+                        d = 0.5 * self.eta * anuncio * (m - dif) * (mueve & (not self.fija))
                         self.W[:, q] += d
                         self.W[:, v] -= d
                         g = 0.5 * self.eta * anuncio
