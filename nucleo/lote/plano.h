@@ -32,7 +32,7 @@ struct Conf {
     X(H, float, nh, 1) X(U, R, nh, 1) X(AT, R, nk2, 1) X(LAM, R, nk, 1) X(POT, R, L1, 1) X(POTENCIA, R, L1, 1) X(CON_POT, int32_t, L1, 1)      \
     X(AL_DIA, int32_t, L1, 1) X(NBUF, int32_t, L1, 1) X(SYN_H, double, L1, 1) X(SPK_L, double, L1, 1) X(SPK_SO, double, L1, 1)                 \
     X(ACOTADOS, int32_t, L1, 1) X(BUF, float, nh ? LOTE_HEBB * nx : 0, 0)                                                                      \
-    X(P_ACT, float, c.con_siguiente ? na : 0, 1) X(P_TRAZA, float, c.con_siguiente ? nx : 0, 1) X(P_VALIA, int32_t, 1, 1)                      \
+    X(P_ACT, float, c.con_siguiente ? na : 0, 1) X(P_TRAZA, float, c.con_siguiente ? na + L : 0, 1) X(P_VALIA, int32_t, 1, 1)                      \
     X(P_PASO, int32_t, 1, 1) X(S_A, float, ns_a, 1) X(S_P, float, ns_p, 1) X(S_C, float, ns_c, 1) X(S_Q, float, ns_p, 1)                       \
     X(AZAR, u64, 6 * AZARES, 1)                                                                                                                \
     X(N_ASAM, int32_t, 1, 1) X(ACTUAL, int32_t, 4, 1) X(CONTEXTO, int32_t, 1, 1) X(ABIERTOS, int32_t, 1, 1) X(N_VIGILIA, int32_t, 1, 1)        \
