@@ -128,7 +128,7 @@ class Ramas:
     def __init__(self, vivos: list[np.ndarray], n_lineas: int, maximo: int = 8, sosten: float = 1000.0,
                  tau_corto: float = 100.0, tau_largo: float = 1000.0, minimo: int = 19, azar: int | None = None, reconoce: str | None = None,
                  practica: bool = False, mantiene: bool = False, igual: float = 0.08, n_casos: int = 32, papelera: bool = False,
-                 desmiente: bool = False):
+                 desmiente: bool = False, directa: bool = False):
         if maximo < 2:
             raise ValueError("ramas: al menos 2")
         # control: con azar = semilla, no prueba ni compara; sigue aprendiendo desde una rama guardada elegida al azar
@@ -138,7 +138,9 @@ class Ramas:
         if desmiente and reconoce != "ver":
             raise ValueError("desmiente: solo con reconoce ver")
         self.reconoce, self.desmiente = reconoce, bool(desmiente)
-        self.practica = Practica() if practica else None
+        if directa and not practica:
+            raise ValueError("directa: solo con practica")
+        self.practica = Practica(directa=directa) if practica else None
         self.mantiene, self.igual, self.n_casos = bool(mantiene), float(igual), int(n_casos)
         self.papelera: list | None = [] if papelera else None           # (paso, motivo, rama): solo para medir lo que se perdió
         self.casos: deque = deque(maxlen=self.n_casos)

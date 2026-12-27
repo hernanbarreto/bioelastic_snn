@@ -87,6 +87,7 @@ PIEZAS = {
     "suficiencia": {"suficiencia": True},
     "ramas": {"suficiencia": True, "ramas": {"maximo": 4, "donde": "accion", "reconoce": "previo"}},
     "ramas_ver": {"suficiencia": True, "ramas": {"maximo": 8, "reconoce": "ver"}, "sueno": None},
+    "ramas_ver_directa": {"suficiencia": True, "ramas": {"maximo": 8, "reconoce": "ver", "practica": True, "directa": True}, "sueno": None},
     "ramas_ver_explorar": {"suficiencia": True, "ramas": {"maximo": 8, "reconoce": "ver", "desmiente": True}, "sueno": None,
                            "explorar": 500.0, "silencio": True, "sustento": True},
     "sin_varias": {"sin": ("reactivacion", "rafaga", "sesgos")},

@@ -735,6 +735,42 @@ def test_no_adopta_la_copia_que_empeora_y_practica_cada_vez_menos():
     assert p[400000:].mean() < 0.5 * p[:200000].mean() and p.mean() < 0.25
 
 
+def test_la_practica_directa_pone_al_dia_lo_guardado_y_descarta_lo_que_se_arruina():
+    v = _Practica(lambda w: max(0.012 - 0.0002 * w, 0.0), 1.0, 3)
+    v.r.practica.directa = True
+    v.vivir(200000)
+    assert v.que("adopta") >= 1 and v.que("compara") == 0 and v.guardado[-1] > 0 and len(v.r.R) == 1
+    v = _Practica(lambda w: 0.008 + 0.002 * abs(w), 1.0, 1)      # practicar arruina
+    v.r.practica.directa = True
+    v.vivir(200000)
+    assert v.que("descarta la copia") >= 1 and len(v.r.R) >= 1 and v.r.R[0].alcanza
+    with pytest.raises(ValueError):
+        _Vida(directa=True)
+
+
+def test_seguir_mejorando_se_refuta_como_esta_escrito():
+    import json
+    import subprocess
+    raiz = pathlib.Path(__file__).resolve().parents[1]
+    # en otro proceso: exp_mejora cambia los criterios y la salida de exp_ver
+    guion = """
+import sys, json; sys.path.insert(0, "experiments")
+import exp_mejora as M
+C, K = M.V.criterios()
+assert C["condiciones"][2] == M.FORMA and set(C["condiciones"]) <= set(M.X.CONDICIONES) and M.V.SALIDA.name == "mejora"
+g, n, d = {"estado": "gana"}, {"estado": "no daña"}, {"estado": "daña"}
+o = {M.FORMA + " contra duerme": {"secuencia": {"carro_tras_los_nuevos": g, "energia_de_aprender_en_visitas": g, "visitas_bajo": n, "dominar_alto": n},
+      "calle": dict.fromkeys(("dominar_el_cruce", "primeros_40_al_volver", "volver_a_dominar"), g), "quietud_carro": {"acierto": n},
+      "pong": {"nivel": n, "tasa_final": n}}, M.FORMA + " contra suf_ram_ver": {"resumen": {"gana": ["x"], "daña": []}}}
+a = M.refutaciones(o)
+o[M.FORMA + " contra duerme"]["pong"]["nivel"] = d
+o[M.FORMA + " contra suf_ram_ver"]["resumen"]["gana"] = []
+print(json.dumps([a, M.refutaciones(o)]))
+"""
+    a, b = json.loads(subprocess.run([sys.executable, "-c", guion], cwd=raiz, capture_output=True, text=True, check=True).stdout)
+    assert not any(a.values()) and b == {"pierde_lo_ganado": False, "no_arregla": True, "la_practica_sobra": True}
+
+
 def test_sin_fallos_no_practica():
     v = _Practica(lambda w: 0.0, 1.0).vivir(100000)
     assert v.s.cerrada and v.que("practica") == 0

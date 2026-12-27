@@ -21,6 +21,7 @@ pub struct ConfRamas {
     pub azar: bool,
     pub reconoce: Option<String>,
     pub practica: bool,
+    pub directa: bool,
     pub desmiente: bool,
     pub mantiene: bool,
     pub igual: f64,
@@ -40,6 +41,7 @@ impl Default for ConfRamas {
             azar: false,
             reconoce: None,
             practica: false,
+            directa: false,
             desmiente: false,
             mantiene: false,
             igual: 0.08,
@@ -184,6 +186,8 @@ pub struct Practica {
     quedan: f64,
     espera: f64,
     pub practicado: f64,
+    /// Sin turnos: la copia que practicó una vuelta sin dos fallos cercanos pasa a ser lo guardado.
+    directa: bool,
     pub pagados: [i64; 2],
 }
 
@@ -307,6 +311,7 @@ impl Ramas {
                 quedan: 0.0,
                 espera: 0.0,
                 practicado: 0.0,
+                directa: c.directa,
                 pagados: [0, 0],
             }),
             abre: 0,
@@ -950,6 +955,7 @@ impl Practica {
             let copia = self.copia.get_or_insert_with(|| q.pesos.clone());
             self.fase = Fase::Practica;
             self.quedan = tt * 2f64.powi(q.vueltas);
+            (self.n, self.k) = (0.0, 0);
             v.poner(copia);
             r.anota("practica");
             return Some((r.n, true));
@@ -964,8 +970,20 @@ impl Practica {
                 r.todas[o].vueltas += 1;
                 return Some((self.volver(r, v, suf, "descarta la copia"), true));
             }
+            if self.directa {
+                (self.n, self.k) = (self.n + u, self.k + fallo);
+            }
             if self.quedan > 0.0 {
                 return Some((0, false));
+            }
+            if self.directa {
+                // siguió aprendiendo una vuelta entera y siempre alcanzó: lo guardado se pone al día. Si falló alguna vez, sigue
+                let q = &mut r.todas[o];
+                q.pesos = v.copia();
+                (q.n, q.k, q.vueltas) = (self.n, self.k, 0);
+                self.copia = None;
+                self.espera = 0.0;
+                return Some((self.volver(r, v, suf, "adopta"), false));
             }
             self.copia = Some(v.copia());
             self.n = 0.0;

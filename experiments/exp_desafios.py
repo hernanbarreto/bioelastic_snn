@@ -60,6 +60,9 @@ for _b, _s in (("suf", True), ("suf_alerta", dict(alerta=True))):
 # nota el cambio al ver, sin esperar los fallos (ramas.py)
 CONDICIONES.update(suf_ram_ver=dict(suficiencia=True, ramas=dict(maximo=8, reconoce="ver")),
                    suf_ram_ver_des=dict(suficiencia=True, ramas=dict(maximo=8, reconoce="ver", desmiente=True)),
+                   # y sigue mejorando lo que sabe: practica cuando falla y pone al día lo guardado (practica.py, directa)
+                   suf_ram_ver_dir=dict(suficiencia=True, ramas=dict(maximo=8, reconoce="ver", practica=True, directa=True)),
+                   suf_ram_ver_dir_man=dict(suficiencia=True, ramas=dict(maximo=8, reconoce="ver", practica=True, directa=True, mantiene=True)),
                    suf_ram_ver_pra=dict(suficiencia=True, ramas=dict(maximo=8, reconoce="ver", practica=True)))
 CONDICIONES["suf_alerta_sil"] = dict(suficiencia=dict(alerta=True), explorar=1000.0, silencio=True)
 # control de capacidad: el default con tantas sinapsis plásticas como 8 ramas (35 972 contra 36 064). Tiene 4.6 veces las

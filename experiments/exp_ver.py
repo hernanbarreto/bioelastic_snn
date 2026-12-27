@@ -15,6 +15,7 @@ import numpy as np
 
 CRIT = X.RAIZ / "experiments" / "ver_criterios.json"
 SALIDA = X.RAIZ / "results" / "ver"
+FORMAS = ("suf_ram_ver", "suf_ram_ver_des")
 NACE = 4000        # el período crítico: las ramas cuentan los pasos desde que termina
 
 
@@ -91,7 +92,7 @@ def leer() -> dict:
     for q in out.values():
         q["resumen"] = {e: [f"{m}: {k}" for m, z in q.items() if m != "resumen" for k, v in z.items() if v["estado"] == e] for e in ("gana", "daña", "duda")}
     out["cambios_por_la_vista"], out["nivel"] = vista, nivel
-    out["refutaciones"] = {c: refutaciones(out, c) for c in ("suf_ram_ver", "suf_ram_ver_des")}
+    out["refutaciones"] = {c: refutaciones(out, c) for c in FORMAS}
     SALIDA.mkdir(parents=True, exist_ok=True)
     (SALIDA / "informe.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
     print(json.dumps(X._redondo(out), indent=1, ensure_ascii=False))
