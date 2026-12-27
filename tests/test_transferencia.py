@@ -35,6 +35,7 @@ def test_corre_repite_y_se_lee(chico, capsys):
 
 PIEZAS = [dict(lee_anticipo=6.0), dict(lee_anticipo=dict(k=6.0, azar=True)), dict(soltar=0.01),
           dict(lee_anticipo=dict(k=6.0, verdad=True)), dict(marco=6.0, soltar=0.01), dict(marco=6.0, marco_azar=True),
+          dict(soltar=0.01, soltar_por="critico", marco=6.0),
           dict(lee_anticipo=6.0, soltar=0.05, tau_soltar=200.0, sin=("rasgos_actor", "rasgos_critico"))]
 
 
@@ -54,6 +55,7 @@ def test_las_piezas_son_iguales_en_el_nucleo(kw):
         d.update(racha=2, tope=900, quedarse=50)
     C["desafios"]["atrapar"].update(lado=True, desde=20, simbolos=[2, 0, 3, 1])
     C["desafios"]["carro"].update(mudo=True)
+    C["desafios"]["espejo"].update(sin_cuerpo=True)
     T.X.CONDICIONES["_prueba"] = kw
     a, b = T.una("_prueba", "comun", 5, C), T.una_nucleo("_prueba", "comun", 5, C)
     for r in (a, b):

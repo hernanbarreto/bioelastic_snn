@@ -78,11 +78,11 @@ ESCALERA = [(a, b) for b in ("atrapar'", "pong'") for a in ("nueva", "carro", "a
 SIN_PUNTO_FIJO = [p for p in itertools.permutations(range(4)) if all(i != x for i, x in enumerate(p))]
 
 
-def escalera(nombre: str, a: int, b: int, cond: dict, simbolo: str = "igual", llegadas=ESCALERA) -> None:
+def escalera(nombre: str, a: int, b: int, cond: dict, simbolo: str = "igual", llegadas=ESCALERA, mundo: dict | None = None) -> None:
     """Las llegadas de la escalera con un cerebro cualquiera. simbolo: «igual»; «permutado», en el segundo mundo cada símbolo quiere decir
     otra cosa, una permutación sin puntos fijos por semilla; «mudo», ningún mundo da símbolos."""
     X.CONDICIONES["_esc"] = cond
-    dd = {k: dict(v, nombre=k, mudo=simbolo == "mudo") for k, v in MUNDOS.items()}
+    dd = {k: dict(v, nombre=k, mudo=simbolo == "mudo", **(mundo or {})) for k, v in MUNDOS.items()}
     P = []
     for s in range(a, b):
         nuevo = {"simbolos": SIN_PUNTO_FIJO[np.random.default_rng([s, 639]).integers(9)]} if simbolo == "permutado" else {}
@@ -129,7 +129,7 @@ if __name__ == "__main__":
         injertos(sys.argv[2], *map(int, sys.argv[3].split("-")), *sys.argv[4:])
     elif sys.argv[1] == "escalera":         # escalera <nombre> 40000-40010 '<dict del cerebro>'
         escalera(sys.argv[2], *map(int, sys.argv[3].split("-")), ast.literal_eval(sys.argv[4]), sys.argv[5] if len(sys.argv) > 5 else "igual",
-                  [x for x in ESCALERA if x[1] in sys.argv[6:]] or ESCALERA)
+                  [x for x in ESCALERA if x[1] in sys.argv[6:]] or ESCALERA, {"sin_cuerpo": True} if "sin_cuerpo" in sys.argv else None)
     elif sys.argv[1] == "leer_escalera":
         leer_escalera(*sys.argv[2:])
     else:

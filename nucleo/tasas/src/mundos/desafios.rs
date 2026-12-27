@@ -32,6 +32,9 @@ pub struct Desafio {
     /// Qué quiere decir cada símbolo, cambiado.
     #[serde(default)]
     pub simbolos: Option<[usize; 4]>,
+    /// En atrapar, la posición de la paleta no se dibuja: solo se ve la pelota respecto de ella.
+    #[serde(default)]
+    pub sin_cuerpo: bool,
     /// No da ningún símbolo.
     #[serde(default)]
     pub mudo: bool,
@@ -196,7 +199,12 @@ impl Mundo for Desafios {
             Juego::Pong(m) => m.codificar(-1, y),
             Juego::Carro(m) => m.codificar(-1, y),
             Juego::Montana(m) => m.codificar(-1, y),
-            Juego::Atrapar(m) => m.codificar(-1, y),
+            Juego::Atrapar(m) => {
+                m.codificar(-1, y);
+                if self.guion[self.fases.len() - 1].sin_cuerpo {
+                    y[atrapar::CUERPO..].fill(0.0);
+                }
+            }
         }
         if previa >= 0 {
             x[ojo + previa as usize] = 1.0;

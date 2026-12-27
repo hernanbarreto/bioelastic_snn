@@ -93,6 +93,9 @@ pub struct ConfCerebro {
     pub soltar: f64,
     #[serde(default)]
     pub tau_soltar: f64,
+    /// Qué más pide, además de fallar: «anticipo», «critico» (que el fracaso no sorprenda) o «siempre».
+    #[serde(default)]
+    pub soltar_por: String,
     /// El marco propio: una coordenada por línea, aprendida del efecto de los actos, que leen el actor y el crítico.
     #[serde(default)]
     pub marco: f64,
@@ -253,6 +256,9 @@ pub struct Cerebro {
     /// Medias móviles de lo que el mundo da y quita (solo con soltar).
     gana: f64,
     pierde: f64,
+    v_ant: Option<f64>,
+    err2: f64,
+    pre2: f64,
     marco: Option<Marco>,
     ultimo: Option<usize>,
     pub wc: Vec<f64>,
@@ -520,6 +526,9 @@ impl Cerebro {
             salida0: if c.lee_anticipo.k > 0.0 && c.lee_anticipo.azar { red.w[red.forma.rw(capas)].to_vec() } else { Vec::new() },
             gana: 0.0,
             pierde: 0.0,
+            v_ant: None,
+            err2: 0.0,
+            pre2: 0.0,
             marco: (c.marco > 0.0).then(|| {
                 let v = vec![0.0; ns - n_acc];
                 let mut r = Azar::nuevo(&[c.semilla, 6390]);
@@ -1193,6 +1202,15 @@ impl Cerebro {
     }
 
     pub fn aprender(&mut self, delta: f64, ganancia: f64) {
+        if self.c.soltar > 0.0 && self.c.soltar_por == "critico" {
+            let antes = self.v_ant.replace(self.valor);
+            if let (Some(v), true) = (antes, self.pendientes <= 0) {
+                let r = delta - self.g.gamma * self.valor + v;
+                let a = 1.0 / self.c.tau_soltar;
+                self.err2 += a * (delta * delta - self.err2);
+                self.pre2 += a * (r * r - self.pre2);
+            }
+        }
         if let Some((q, azar, cola)) = self.expl.as_mut().and_then(|q| q.baraja.take().map(|(a, c)| (q, a, c))) {
             let (mut azar, mut cola) = (azar, cola);
             cola.push_back(q.delta);
@@ -1233,7 +1251,13 @@ impl Cerebro {
             let mut n = aplicar(&mut self.wc, &self.ec, g.eta_critico * k, res) + aplicar(&mut self.wa, &self.ea, g.eta_actor * k, res);
             if self.c.soltar > 0.0 {
                 let f = if self.pierde > self.gana { (self.pierde - self.gana) / (self.pierde + self.gana) } else { 0.0 };
-                let c = self.c.soltar * f * (1.0 - self.error / 0.75).max(0.0) / norma;
+                let a = match self.c.soltar_por.as_str() {
+                    "critico" if self.pre2 > 0.0 => (1.0 - self.err2 / self.pre2).max(0.0),
+                    "critico" => 0.0,
+                    "siempre" => 1.0,
+                    _ => (1.0 - self.error / 0.75).max(0.0),
+                };
+                let c = self.c.soltar * f * a / norma;
                 self.cuenta.soltar += c * norma;
                 if c > 0.0 {
                     dgemv(&self.wa, &self.phi, &mut self.logit);

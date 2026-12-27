@@ -229,7 +229,10 @@ indiferencia: W <- W - rho F A (l - media(l)) phi / (1 + |phi|^2), con l = W phi
 móviles (tau_soltar pasos) de lo que el mundo le da y le quita, sin contar lo que ella gastó, como en suficiencia.py; no tiene unidades. A = max(0, 1 -
 error / 0.75), cuánto mejor que al azar anticipa: si falla y no sabe anticipar, lo que falta es de la corteza y el hábito no se
 toca; si falla y anticipa bien, el que se equivoca es el actor. Es la variabilidad que aparece cuando la regla cambió sin aviso
-(cingulada y noradrenalina: Tervo et al. 2014), hecha local.
+(cingulada y noradrenalina: Tervo et al. 2014), hecha local. soltar_por="critico" pide otra cosa en lugar de anticipar bien, y no usa
+ningún símbolo: que el fracaso no sorprenda. A = max(0, 1 - D / R), con D y R las medias móviles del cuadrado del error de TD y del premio: la
+parte de lo que le pasa que el crítico ya veía venir. Si falla y ya lo veía venir, el que se equivoca es el actor; si falla y la
+sorprende, todavía no conoce la situación. soltar_por="siempre" es A = 1, el control.
 
 Sacar una pieza (sin = ("nombre", ...); README 6.38 y regla 11 de 2.5). Cada función del default tiene que ser necesaria, y la
 prueba es sacarla. SACABLES dice qué queda en su lugar. Lo que ya se saca con otro argumento no está ahí: sueno=None, modos=0,
@@ -351,7 +354,8 @@ class CerebroTasas(AprendizTresFactores):
                  sustento: bool = False, suficiencia: bool | dict | None = None, precios=(0.0004, 1.0e-6, 4.0e-8),
                  ramas: int | dict = 0, profundidad: dict | None = None,
                  retro: float | None = None, sin=(), lee_anticipo: float | dict = 0.0, soltar: float = 0.0, tau_soltar: float = 500.0,
-                 marco: float = 0.0, eta_marco: float = 0.3, marco_azar: bool = False):
+                 marco: float = 0.0, eta_marco: float = 0.3, marco_azar: bool = False,
+                 soltar_por: str = "anticipo"):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -553,6 +557,10 @@ class CerebroTasas(AprendizTresFactores):
         self.lugar = np.zeros(3)
         self.rho = float(soltar)
         self.a_sol = 1.0 / float(tau_soltar)
+        if soltar_por not in ("anticipo", "critico", "siempre"):
+            raise ValueError("soltar_por: anticipo, critico o siempre")
+        self.sol_por = soltar_por
+        self._v_ant, self.err2, self.pre2 = None, 0.0, 0.0      # el valor anterior y los cuadrados del error de TD y del premio
         self.gana = self.pierde = 0.0       # medias móviles de lo que el mundo da y quita (solo con soltar)
         if self.k_ant < 0 or self.rho < 0:
             raise ValueError("lee_anticipo y soltar no pueden ser negativos")
@@ -1342,7 +1350,13 @@ class CerebroTasas(AprendizTresFactores):
     def _soltar(self, norma: float) -> None:
         """Mientras pierde más de lo que gana y anticipa bien, las preferencias por los actos en lo que percibe se achican."""
         F = (self.pierde - self.gana) / (self.pierde + self.gana) if self.pierde > self.gana else 0.0
-        c = self.rho * F * max(0.0, 1.0 - self.error / 0.75) / norma
+        if self.sol_por == "anticipo":
+            A = max(0.0, 1.0 - self.error / 0.75)
+        elif self.sol_por == "critico":
+            A = max(0.0, 1.0 - self.err2 / self.pre2) if self.pre2 > 0.0 else 0.0
+        else:
+            A = 1.0
+        c = self.rho * F * A / norma
         self.cuenta["soltar"] = self.cuenta.get("soltar", 0.0) + c * norma
         if c > 0.0:
             l = self.W_a.w @ self.phi
@@ -1377,6 +1391,12 @@ class CerebroTasas(AprendizTresFactores):
         return G
 
     def aprender(self, delta: float, ganancia: float) -> None:
+        if self.sol_por == "critico" and self.rho > 0:
+            ant, self._v_ant = self._v_ant, self.valor
+            if ant is not None and self.pendientes <= 0:
+                r = float(delta) - self.g.gamma * self.valor + ant
+                self.err2 += self.a_sol * (float(delta) ** 2 - self.err2)
+                self.pre2 += self.a_sol * (r ** 2 - self.pre2)
         if self.pendientes > 0:          # dormida: el actor y el crítico no aprenden
             return
         if self.sabe:                    # lo que sabe alcanza: el actor y el crítico no aprenden; a lo sumo, se guarda
