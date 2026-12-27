@@ -310,3 +310,7 @@ quietud_carro suf_acc_rec2 14339 [('carro', 6726, True, 0.241), ('carro', 100000
 quietud_carro suf_ram 14339 [('carro', 6726, True, 0.154), ('carro', 100000, False, 0.98)] 0.7 s
 == 2026-12-27T11:29:12Z experiments/exp_forma.py igualdad 5
 w4 duerme igual
+pong duerme igual
+w4 suf_ram_rec2 igual
+pong suf_ram_rec2 igual
+w4 suf_ram_rec2_man igual
