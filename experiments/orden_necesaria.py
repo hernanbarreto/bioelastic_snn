@@ -1,6 +1,7 @@
 """Las tandas 1 a 3 de la auditoría en el orden y con las reglas de necesaria_criterios.json (README 6.38). Retoma desde la caché.
 
     python experiments/orden_necesaria.py            # repite la piloto con el núcleo de hoy, mide y decide
+    python experiments/orden_necesaria.py enmienda   # la vara de la enmienda 2 sobre lo medido, y las partes de lo que perdió poco
     python experiments/orden_necesaria.py tabla
 
 Miradas: la corta (20 pares) solo para lo que la piloto mostró con un daño grande; después la entera y, si faltan vidas, la ampliada.
@@ -100,6 +101,49 @@ def main() -> None:
     print("== tandas 1 a 3 completas", flush=True)
 
 
+def revisar() -> None:
+    """Vuelve a leer lo medido con el veredicto de la enmienda 2."""
+    for c, h in HECHO.items():
+        v = N.veredicto(h["mundos"], C, h["mirada"])
+        if v != h["veredicto"]:
+            print("##", c, h["veredicto"], "->", v, flush=True)
+            h.update(antes=h["veredicto"], veredicto=v)
+    N.XF._guardar(F, HECHO)
+
+
+def partes() -> None:
+    P = C["enmienda_2"]["partes"]
+    r = C["semillas"]["partes"]
+    N.correr(P["condiciones"], r, C=C)
+    J = {}
+    for c in P["condiciones"]:
+        J[c] = {}
+        for m in r:
+            A, B = N.leer(m, c, r[m]), N.leer(m, "default", r[m])
+            ss = range(*r[m])
+            J[c][m] = {x: N.juzgar([A[s][x] for s in ss], [B[s][x] for s in ss],
+                                   N.margen(C, f"{m}:{x}", float(N.np.nanmean([B[s][x] for s in ss]))), C["confianza"]) for x in A[r[m][0]]}
+        print("## partes", c, {x: (round(j["diferencia"], 5), [round(i, 5) for i in j["ic"]], j["juicio"]) for x, j in J[c]["carro"].items()},
+              flush=True)
+    N.XF._guardar(N.SALIDA / "partes.json", J)
+    for c in ("temperatura", "ganancia"):       # W4 y Pong con las miradas de siempre; CartPole, de los 200 pares nuevos
+        if c in HECHO:
+            continue
+        camino = {}
+        for mirada in ("entera", "ampliada"):
+            rs = {m: N.rango(C, mirada, m) for m in ("w4", "pong")}
+            N.correr([c], rs, C=C)
+            m2 = {m: y for m, y in N.informe(mirada, C)[c]["mundos"].items() if m in rs}
+            mundos = {**m2, "carro": J[c]["carro"]}
+            camino[mirada] = v = N.veredicto(mundos, C)
+            print("##", c, mirada, v, flush=True)
+            if v != "faltan vidas":
+                break
+        HECHO[c] = {"tanda": 1, "mirada": mirada, "camino": camino, "veredicto": v, "mundos": mundos}
+        N.XF._guardar(F, HECHO)
+    print("== enmienda 2 completa", flush=True)
+
+
 def tabla() -> None:
     for c, h in HECHO.items():
         print(f"\n{c} · tanda {h['tanda']} · {h['camino']} -> {h['veredicto']}")
@@ -111,4 +155,10 @@ def tabla() -> None:
 
 
 if __name__ == "__main__":
-    tabla() if sys.argv[1:] == ["tabla"] else main()
+    if sys.argv[1:] == ["tabla"]:
+        tabla()
+    elif sys.argv[1:] == ["enmienda"]:
+        revisar()
+        partes()
+    else:
+        main()

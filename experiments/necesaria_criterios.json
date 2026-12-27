@@ -631,6 +631,22 @@
    ],
    "pmnist_agem": [
     "final"
+   ],
+   "pong_fija": [
+    "tasa_final"
+   ],
+   "montana": [
+    "final"
+   ],
+   "acrobot": [
+    "final"
+   ],
+   "breakout": [
+    "final"
+   ],
+   "desafios": [
+    "acierto",
+    "final"
    ]
   },
   "capacidad": {
@@ -639,6 +655,12 @@
     "reglas_nuevas"
    ],
    "carro": [
+    "rapidez"
+   ],
+   "acrobot": [
+    "rapidez"
+   ],
+   "desafios": [
     "rapidez"
    ]
   },
@@ -657,12 +679,33 @@
    ],
    "pmnist_agem": [
     "cpu"
+   ],
+   "pong_fija": [
+    "gasto"
+   ],
+   "montana": [
+    "gasto"
+   ],
+   "acrobot": [
+    "gasto"
+   ],
+   "breakout": [
+    "gasto"
+   ],
+   "desafios": [
+    "gasto"
    ]
   },
   "informadas": {
    "pong": [
     "tasa_final",
     "sesion",
+    "rapidez"
+   ],
+   "montana": [
+    "rapidez"
+   ],
+   "breakout": [
     "rapidez"
    ]
   },
@@ -672,7 +715,10 @@
    "w4:reglas_nuevas",
    "pong:tasa_final",
    "smnist_mir:final",
-   "pmnist_agem:final"
+   "pmnist_agem:final",
+   "pong_fija:tasa_final",
+   "desafios:acierto",
+   "desafios:final"
   ],
   "nota": "gasto: energía de los spikes y de las sinapsis por paso, lo que la red controla. anticipacion_inicial: la del primer tercio de la vida. reglas_nuevas: el acierto en los tramos con reglas nuevas. rapidez: pasos hasta el umbral del juego. En los bancos se informa el tiempo de cálculo, que no decide. Las informadas no llegan a resolver la pérdida que importa con estos tamaños: un daño demostrado en ellas cuenta, la duda no. La tasa final de Pong pide unas 310 vidas con el corte del error (desvío pareado 0.109, por las vidas trabadas) y se resuelve en la red reducida"
  },
@@ -772,16 +818,18 @@
     17000,
     17060
    ],
-   "smnist_mir": [
-    17000,
-    17020
-   ],
-   "pmnist_agem": [
-    17000,
-    17005
+   "desafios": [
+    20500,
+    20560
    ]
   },
-  "nota": "verificadas libres en todas las ramas"
+  "nota": "verificadas libres en todas las ramas",
+  "partes": {
+   "carro": [
+    20000,
+    20200
+   ]
+  }
  },
  "desvios_pareados": {
   "w4:vida": 7400,
@@ -823,7 +871,8 @@
   "acrobot": 100,
   "breakout": 80,
   "smnist_mir": 9,
-  "pmnist_agem": 450
+  "pmnist_agem": 450,
+  "desafios": 8
  },
  "piloto": "10 pares en W4 y CartPole de las tandas 1 a 3. Eligen el ajuste de la traza (la condición con mayor suma de vida y retorno relativos al default) y ordenan. No declaran nada: ni que una pieza sobra ni que hace falta. Un daño grande y claro manda la condición a la mirada corta",
  "veredicto": {
@@ -851,5 +900,38 @@
   "modos, tasa 0.3, ocultas plásticas": "su necesidad está demostrada en la red vigente (README 6.38)",
   "cota de la norma lateral": "en el default no actúa nunca; protege de una divergencia medida fuera de él. Se cuenta en cada vida de W4 cuántas veces actuó (pasos_acotados)",
   "instintos y señales del agente de W4": "son del mundo digital y no del cerebro; en W4 el miedo, el asco, lo social y la cultura no se encienden nunca, así que W4 no puede juzgarlos (regla 6)"
+ },
+ "enmienda_2": {
+  "fecha": "2026-12-27",
+  "momento": "después de leer la tanda 1 y la 2, y antes de correr las vidas que agrega. Endurece el criterio: ninguna pieza sale por ella",
+  "sobra": "además de excluir la pérdida que importa en todas las medidas que deciden, no puede haber ninguna pérdida demostrada (IC entero del lado malo) en ninguna medida, tampoco en las informadas. El margen del 10 % veta una pieza que entra; no da por sobrante una con pérdida demostrada (regla 11)",
+  "queda": "veredicto nuevo: pérdida demostrada menor que el margen. La pieza queda en el default",
+  "falsos_positivos": "con 13 medidas al 97.8 %, una pieza inocua muestra alguna pérdida demostrada cerca de 1 de cada 10 veces. El error va para el lado de conservar",
+  "revision": "emocion pasa de sobra a queda: CartPole, retorno final. energia pasa de sobra a queda: CartPole, rapidez. reactivacion, reactivacion_rafaga, modo e informacion no tienen pérdidas demostradas y siguen sobrando",
+  "partes": {
+   "pregunta": "qué parte sostiene la pérdida de emocion (temperatura o ganancia) y la de energia (entera, o solo la prospectiva)",
+   "semillas": {
+    "carro": [
+     20000,
+     20200
+    ]
+   },
+   "condiciones": [
+    "emocion",
+    "temperatura",
+    "ganancia",
+    "energia",
+    "prevista"
+   ],
+   "regla": "200 pares nuevos en CartPole, una sola mirada, IC del 97.8 %. Deciden solo los nuevos; los que sugirieron la pérdida no la confirman. temperatura y ganancia se miden además en W4 y Pong con la mirada entera y la ampliación de siempre. Una parte sale si sobra en los tres mundos. Si las dos sobran solas y juntas pierden, se cubren: queda la que más perdió en la media. energia queda en esta vuelta pase lo que pase; sus datos se informan"
+  },
+  "red_reducida": {
+   "que": "todas las que dan sobra con la vara nueva, sacadas a la vez. Se fija en `reducida` con su commit antes de correr una vida",
+   "mundos_que_se_agregan": "la vida de desafíos, guion secuencia (CartPole, Pong bajo, Pong alto, CartPole, Pong bajo y 12 visitas), 60 pares, semillas 20500 a 20559. El Pong que evoluciona ya estaba: es pong, 150 000 pasos",
+   "por_que": "la segunda propagación y la ráfaga cambian la economía: la red reducida gasta un tercio, y puede dominar, olvidar o explorar distinto",
+   "medidas_desafios": "acierto: media del acierto en las visitas, por desafío y después entre los tres. final: media del examen final de los tres. rapidez: pasos hasta dominar los tres la primera vez, sumados. gasto: energía de aprender por paso",
+   "bancos": "no se corren: ninguna de las piezas que salen existe en la red de los bancos (examen.externo_aprendiz), así que los dos brazos serían la misma",
+   "decision": "daña si alguna medida pierde el margen o más con el IC entero del lado malo, o si la suma de lo que perdió cada pieza en ese mundo llega al margen. Una pérdida demostrada menor no se adopta sin más: se repite esa medida una vez con semillas nuevas. Contra la mejor versión anterior se lee igual"
+  }
  }
 }

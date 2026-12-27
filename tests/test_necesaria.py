@@ -179,9 +179,22 @@ def test_el_veredicto():
     assert N.veredicto(J(), C) == "sobra" and N.veredicto(J(), C, "corta") == "faltan vidas"
     assert N.veredicto(J(gasto="pierde"), C) == "hace falta" == N.veredicto(J(vida="pierde"), C, "corta")
     assert N.veredicto(J(vida="en duda"), C) == "faltan vidas"
+    # enmienda 2: con una pérdida demostrada, aunque sea menor que el margen, la pieza queda
+    k = J()
+    k["w4"]["gasto"]["ic"] = [-3.0, -1.0]
+    assert N.veredicto(k, C) == "queda" and N.veredicto(k, C, "corta") == "faltan vidas"
     r = np.random.default_rng(0)
     b = r.normal(100, 5, 50)
     assert N.juzgar(b - 20 + r.normal(0, 3, 50), b, 10, 0.978)["juicio"] == "pierde"
     j = N.juzgar(b - 4 + r.normal(0, 3, 50), b, 10, 0.978)
     assert j["juicio"] == "no pierde" and j["pierde_menos_que_el_margen"]
     assert N.juzgar(b[:4] + [30, -30, 30, -40], b[:4], 10, 0.978)["juicio"] == "en duda"
+
+
+def test_la_red_reducida_junta_las_que_sobran():
+    C = N.criterios()
+    k = N.fijar_reducida(["reactivacion", "reactivacion_rafaga", "modo", "temperatura"], C)
+    assert k["piezas"] == ["reactivacion_rafaga", "modo", "temperatura"]
+    assert k["cerebro"] == {"sin": ["modo", "rafaga", "reactivacion"], "genes": C["condiciones"]["temperatura"]["cerebro"]["genes"]}
+    with pytest.raises(ValueError):
+        N.fijar_reducida(["una_capa", "una_capa_32"], C)

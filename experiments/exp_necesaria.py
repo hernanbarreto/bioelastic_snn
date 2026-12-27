@@ -5,6 +5,7 @@
     python experiments/exp_necesaria.py piloto [--tandas 1,2,3]
     python experiments/exp_necesaria.py medir COND[,COND] [--mirada corta|entera|ampliada] [--mundos w4,carro]
     python experiments/exp_necesaria.py informe [--mirada entera]
+    python experiments/exp_necesaria.py reducida fijar | correr [--mundos w4,pong] | informe     # las que sobran, sacadas a la vez
 
 Las condiciones, las semillas, los márgenes y las reglas salen de experiments/necesaria_criterios.json. Una vida por archivo, y
 retoma: results/necesaria/<mundo>/<cond>/s<semilla>.json. El default se corre una vez por semilla y lo comparten todas.
@@ -36,7 +37,8 @@ CRITERIOS = RAIZ / "experiments" / "necesaria_criterios.json"
 SALIDA = RAIZ / "results" / "necesaria"
 P_SPK, P_SYN = 1.0e-6, 4.0e-8
 BANCOS = ("smnist_mir", "pmnist_agem")
-JUEGOS = ("carro", "montana", "breakout")
+JUEGOS = ("carro", "montana", "breakout", "acrobot")
+PASOS_ACROBOT, UMBRAL_ACROBOT = 200_000, -200.0          # los de README 6.35
 
 
 def criterios() -> dict:
@@ -44,7 +46,12 @@ def criterios() -> dict:
 
 
 def cerebro(cond: str, C: dict | None = None) -> dict:
-    return {} if cond == "default" else (C or criterios())["condiciones"][cond]["cerebro"]
+    if cond == "default":
+        return {}
+    if cond in XV.VERSIONES:                # la mejor versión anterior de cada mundo
+        return dict(XV.VERSIONES[cond])
+    C = C or criterios()
+    return (C["reducida"] if cond == "reducida" else C["condiciones"][cond])["cerebro"]
 
 
 # ---------------------------------------------------------------------- vidas
@@ -55,6 +62,15 @@ def vida(mundo: str, cond: str, s: int, pasos: int | None = None) -> dict:
         return vida_w4(k, s, pasos)
     if mundo in BANCOS:
         return vida_banco(mundo, k, s)
+    if mundo == "desafios":
+        return vida_desafios(k, nombre, s)
+    if mundo == "acrobot":
+        import exp_bateria as XB
+        from bioelastic.mundo import acrobot as AC
+        XB.JUEGOS["acrobot"] = {"mod": AC, "cfg": AC.ConfigAcrobot, "mundo": AC.MundoAcrobot, "controles": {}}
+        pasos = pasos or PASOS_ACROBOT
+    if mundo == "pong_fija":                # solo la dificultad fija
+        mundo, pasos = "pong", pasos or 50_000
     if mundo == "pong":
         XV.PIEZAS[nombre] = k
         return CN.de_la_bateria(mundo, XV.version, nombre, s, pasos) or XV.vida_pong(nombre, s, pasos)
@@ -76,6 +92,15 @@ def vida_w4(k: dict, s: int, pasos: int | None = None) -> dict:
              "spk_percibir", "spk_aprender", "spk_lateral", "spk_sonda", "spk_sueno", "eventos", "suenos", "asambleas",
              "pasos_acotados", "cpu_s")
     return {**{x: r[x] for x in sirve if x in r}, "segundos": time.time() - t0}
+
+
+def vida_desafios(k: dict, nombre: str, s: int) -> dict:
+    """La vida de desafíos (6.36), guion secuencia, sobre el default que duerme."""
+    import exp_desafios as XD
+    XD.CONDICIONES[nombre] = k
+    r = XD.vivir_motor("secuencia", nombre, s)
+    r["fases"] = [{x: v for x, v in f.items() if x not in ("t_fallos", "intentos", "injerto")} for f in r["fases"]]
+    return {x: r[x] for x in ("pasos", "fases", "sabe_final", "segundos", "codigo", "motor") if x in r}
 
 
 def vida_banco(banco: str, k: dict, s: int) -> dict:
@@ -119,6 +144,22 @@ def medidas(mundo: str, r: dict) -> dict:
                 "gasto": -(P_SPK * r["spikes"] + P_SYN * r["sinapsis"]) / r["vida"]}
     if mundo in BANCOS:
         return {"final": r["A"], "cpu": -r["cpu_s"]}
+    if mundo == "desafios":
+        import exp_desafios as XD
+        C, F = XD.criterios(), r["fases"]
+        n = len(C["guiones"]["secuencia"]["fases"])
+        V = [np.mean([f["acierto"] for f in F[n:] if f["nombre"] == x]) for x in r["sabe_final"]]
+        return {"acierto": float(np.mean(V)), "final": float(np.mean([x["acierto"] for x in r["sabe_final"].values()])),
+                "rapidez": -float(sum(XD.hasta_dominar(XD.fase(r, x), C) for x in r["sabe_final"])),
+                "gasto": -sum(f["energia_aprender"] for f in F) / r["pasos"]}
+    if mundo == "acrobot":
+        from bioelastic.mundo.juegos import media_movil_episodios, paso_hasta
+        E = XF.XB.episodios_de(r)
+        t = paso_hasta(E, UMBRAL_ACROBOT, 100, 2, True)
+        return {"final": float(media_movil_episodios(E, 100, 2)[-1]), "rapidez": -float(r["pasos"] if t is None else t),
+                "gasto": -(P_SPK * r["spikes_por_paso"] + P_SYN * r["sinapsis_por_paso"])}
+    if mundo == "pong_fija":
+        return {k: v for k, v in medidas("pong", r).items() if k != "nivel"}
     x = {k: v[0] for k, v in XF.medidas(mundo, r).items()}
     gasto = -(P_SPK * r["spikes_por_paso"] + P_SYN * r["sinapsis_por_paso"])
     if mundo == "pong":
@@ -150,10 +191,13 @@ def margen(C: dict, clave: str, valor: float) -> float:
 
 
 def veredicto(J: dict, C: dict, mirada: str = "entera") -> str:
-    """J: {mundo: {medida: juicio}}. La mirada corta solo puede decir que la pieza hace falta."""
+    """J: {mundo: {medida: juicio}}. La mirada corta solo puede decir que la pieza hace falta. «queda»: una pérdida demostrada menor que el
+    margen, que no deja darla por sobrante (enmienda 2)."""
     M = C["medidas"]
     if any(j["juicio"] == "pierde" and x != "cpu" for r in J.values() for x, j in r.items()):
         return "hace falta"
+    if mirada != "corta" and any(j.get("ic", [0, 0])[1] < 0 for r in J.values() for x, j in r.items() if x != "cpu"):
+        return "queda"
     decisivas = [J[m].get(x, {"juicio": "en duda"})["juicio"] for m in J for nivel in ("nivel_1", "capacidad", "gasto")
                  for x in M[nivel].get(m, []) if x != "cpu"]
     if mirada != "corta" and decisivas and all(j == "no pierde" for j in decisivas):
@@ -197,6 +241,72 @@ def informe(mirada: str = "entera", C: dict | None = None) -> dict:
             # nadie decide a mitad de una mirada, ni con las piloto
             out[c] = {"veredicto": veredicto(J, C, mirada) if completa and mirada != "piloto" else "sin decidir", "mundos": J}
     XF._guardar(SALIDA / f"informe_{mirada}.json", out)
+    return out
+
+
+# ---------------------------------------------------------------------- la red reducida
+def fijar_reducida(sobran: list[str], C: dict) -> dict:
+    """Todas las piezas que sobran, sacadas a la vez: se unen los `sin` y los genes; dos valores distintos de un argumento son un error."""
+    k: dict = {}
+    sin = lambda c: set(C["condiciones"][c]["cerebro"].get("sin", []))  # noqa: E731
+    # la que ya está entera dentro de otra no se cuenta dos veces
+    sobran = [c for c in sobran if not (set(C["condiciones"][c]["cerebro"]) == {"sin"} and any(sin(c) < sin(d) for d in sobran))]
+    for c in sobran:
+        for a, v in C["condiciones"][c]["cerebro"].items():
+            if a == "sin":
+                k["sin"] = sorted({*k.get("sin", []), *v})
+            elif a == "genes":
+                k["genes"] = {**k.get("genes", {}), **v}
+            elif k.setdefault(a, v) != v:
+                raise ValueError(f"{a}: {k[a]!r} y {v!r}")
+    return {"piezas": sobran, "cerebro": k}
+
+
+def correr_reducida(mundos=None, C: dict | None = None) -> None:
+    C = C or criterios()
+    for m, r in C["semillas"]["red_reducida"].items():
+        if mundos is None or m in mundos:
+            conds = ["default", "reducida"] + ([C["mejor_anterior"][m]] if m in C["mejor_anterior"] else [])
+            for s in range(*r):
+                for c in conds:
+                    f = SALIDA / "red_reducida" / m / c / f"s{s}.json"
+                    if not f.exists():
+                        v = vida(m, c, s)
+                        XF._guardar(f, v)
+                        print(m, c, s, f"{v.get('segundos', 0):.1f}s", flush=True)
+
+
+def informe_reducida(sueltas: dict, C: dict | None = None) -> dict:
+    """sueltas: {pieza: {mundo: {medida: juicio}}} de las tandas, para la suma de lo que perdió cada una."""
+    C = C or criterios()
+    out = {"piezas": C["reducida"]["piezas"], "mundos": {}, "suma_de_perdidas": {}}
+    for m, r in C["semillas"]["red_reducida"].items():
+        V = {}
+        for d in (SALIDA / "red_reducida" / m).glob("*"):
+            V[d.name] = {s: medidas(m, json.loads(f.read_text())) for s in range(*r) if (f := d / f"s{s}.json").exists()}
+        if not {"default", "reducida"} <= set(V):
+            continue
+        out["mundos"][m] = {}
+        for b in [x for x in V if x != "reducida"]:
+            ss = sorted(set(V["reducida"]) & set(V[b]))
+            y = {x: juzgar([V["reducida"][s][x] for s in ss], [V[b][s][x] for s in ss],
+                           margen(C, f"{m}:{x}", float(np.nanmean([V[b][s][x] for s in ss]))), C["confianza"]) for x in V[b][ss[0]]}
+            out["mundos"][m][b] = {"completo": len(ss) == r[1] - r[0], "medidas": y}
+    for c in C["reducida"]["piezas"]:
+        for m, y in sueltas.get(c, {}).items():
+            for x, j in y.items():
+                if x in C["medidas"]["nivel_1"].get(m, []) and j["diferencia"] < 0:
+                    q = out["suma_de_perdidas"].setdefault(f"{m}:{x}", {"suma": 0.0, "margen": j["margen"], "piezas": {}})
+                    q["suma"] += j["diferencia"]
+                    q["piezas"][c] = j["diferencia"]
+    for q in out["suma_de_perdidas"].values():
+        q["llega_al_margen"] = bool(-q["suma"] >= q["margen"])
+    juicios = [j for m in out["mundos"].values() for j in m["default"]["medidas"].values()]
+    out["completa"] = len(out["mundos"]) == len(C["semillas"]["red_reducida"]) and all(v["completo"] for m in out["mundos"].values() for v in m.values())
+    out["resultado"] = ("incompleta" if not out["completa"] else "daña" if any(j["juicio"] == "pierde" for j in juicios) or
+                        any(q["llega_al_margen"] for q in out["suma_de_perdidas"].values()) else
+                        "repetir lo que perdió" if any(j["ic"][1] < 0 for j in juicios) else "no pierde nada demostrado")
+    XF._guardar(SALIDA / "informe_reducida.json", out)
     return out
 
 
@@ -249,6 +359,9 @@ def main():
     m.add_argument("--mirada", default="entera", choices=["corta", "entera", "ampliada"])
     i = sub.add_parser("informe")
     i.add_argument("--mirada", default="entera", choices=["piloto", "corta", "entera", "ampliada"])
+    d = sub.add_parser("reducida")
+    d.add_argument("que", choices=["fijar", "correr", "informe"])
+    d.add_argument("--mundos", default=None)
     a = ap.parse_args()
     C = criterios()
     if a.cmd == "potencia":
@@ -259,6 +372,23 @@ def main():
     elif a.cmd == "piloto":
         ts = {int(x) for x in a.tandas.split(",")}
         correr([c for c, k in C["condiciones"].items() if k["tanda"] in ts], C["semillas"]["piloto"], C=C)
+    elif a.cmd == "reducida":
+        V = json.loads((SALIDA / "veredictos.json").read_text())
+        if a.que == "fijar":
+            if "reducida" in C:
+                raise SystemExit("ya está fijada")
+            C["reducida"] = fijar_reducida([c for c, v in V.items() if v["veredicto"] == "sobra"], C)
+            CRITERIOS.write_text(json.dumps(C, ensure_ascii=False, indent=1) + "\n")
+            print(C["reducida"])
+        elif a.que == "correr":
+            correr_reducida(a.mundos.split(",") if a.mundos else None, C)
+        else:
+            I = informe_reducida({c: v["mundos"] for c, v in V.items()}, C)
+            print(json.dumps({k: I[k] for k in ("piezas", "resultado", "suma_de_perdidas")}, ensure_ascii=False, indent=1))
+            for m, y in I["mundos"].items():
+                for b, z in y.items():
+                    for x, j in z["medidas"].items():
+                        print(f"{m} contra {b} {x} n={j['n']} {j.get('default', 0):.5g} {j.get('diferencia', 0):+.4g} {j.get('ic')} {j['juicio']}")
     elif a.cmd == "medir":
         cs = a.conds.split(",")
         ms = {m for c in cs for m in C["condiciones"][c]["mundos"]}
