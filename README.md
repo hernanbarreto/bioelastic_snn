@@ -13,8 +13,8 @@ organismo aprende porque sí, y la etapa en curso se evalúa por la vida en el m
 
 1. **El riesgo vital es que lo que se sabe deje de alcanzar,** porque aparece un desafío nuevo o porque cambia el
    entorno. Ese riesgo abre el aprendizaje.
-2. **Alcanzado el objetivo, y sin cambios, no hay riesgo.** La red deja de aprender eso, vive de lo que sabe y
-   sigue atenta.
+2. **Alcanzado el máximo nivel que puede, y sin cambios, no hay riesgo.** La red deja de aprender eso, vive de lo
+   que sabe y sigue atenta. Si todavía puede mejorar, sigue mejorando.
 3. **Lo aprendido se conserva.** Lo nuevo no pisa lo anterior; si cambia una parte, se reaprende esa parte.
 4. **No hay hambre de aprender.** Una necesidad permanente de aprender para vivir es incompatible con existir.
 
@@ -356,7 +356,15 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
 18. **Dominios que no son juegos en la misma vida** (metadato: 2026-12-27). El diseño no es para juegos: tiene que
    dominar dominios distintos, y después imágenes, voz, texto y código. Primer paso: agregar a la vida de desafíos uno de
    percepción, con dígitos escritos o hablados, en la misma red que juega, y medir si conviven. Requisito para lo que sigue: capacidad
-   y profundidad. La red tiene dos capas de 32 unidades y la etapa 3 no mostró que apilar capas locales pague.
+   y profundidad. La red tiene dos capas de 32 unidades. En spikes, apilar capas no
+   pagó; en tasas, el sustrato actual, tres capas con la misma regla local (H3c) superaron a una en CIFAR gris, +2.42 puntos
+   ([6.1.5](#615-etapa-3-crédito-entre-capas)). Nunca se midió en el cerebro vigente.
+19. **Capas, con la corteza como guía** (metadato: 2026-12-27; rama `agent/capas`). Tres hipótesis, medidas por separado y
+   juntas: pocas capas, de 4 a 10, y más anchas que las 32 unidades actuales; varias vueltas por las mismas capas cuando el
+   problema es difícil, con la cantidad decidida por la red; y que cada capa anticipe a la de abajo y aprenda de ese error
+   local. Antecedentes en contra: en la red en spikes la predicción descendente no hizo que la profundidad sumara, y LPL
+   colapsó en la tercera capa. Control: la red ancha con las mismas sinapsis y la misma energía. Dominios: imágenes,
+   sonido y un juego.
 
 El orden de trabajo vigente (metadato: 2026-12-26): primero la vida de desafíos y el aprendizaje según la suficiencia
 (regla 10 de [2.5](#25-plan-de-investigación-por-etapas)), junto con la versión que reúne las piezas que ayudan
@@ -582,6 +590,11 @@ sustituto de tasas no se trasladó a spikes ([6.1.5](#615-etapa-3-crédito-entre
     - **Qué es el riesgo vital.** Que lo que sabe deje de alcanzar para el objetivo, por un desafío nuevo o por un
       cambio del entorno. Ese riesgo abre el aprendizaje; la energía baja, por sí sola, no. Logrado el objetivo, y
       sin cambios, no hay riesgo. Para que valga, el mundo tiene que permitir vivir de un desafío dominado.
+    - **Suficiente es el máximo alcanzable, no lo justo para vivir** (metadato: 2026-12-27). Mientras pueda mejorar, la red
+      sigue mejorando. Descansa cuando ya no falla, o cuando practicar dejó de mejorarla. Mejora sobre una copia y la adopta
+      solo si demuestra ser mejor, para no arruinar lo que ya sabe. Origen: en la prueba de quietud, la forma que descansaba al
+      alcanzarle para vivir acertó 0.978 en CartPole contra 0.991 del default, que seguía aprendiendo; en Pong pasó lo contrario,
+      0.992 contra 0.970.
     - **Reposo atento.** Con el desafío dominado sigue percibiendo y anticipando. El aprendizaje se reabre si
       cambia el desafío, o si el desafío es el mismo y cambió el entorno.
     - **Convivencia.** Aprender algo nuevo no pisa lo anterior. Si cambia una parte de lo conocido, se
