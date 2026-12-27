@@ -334,3 +334,12 @@ U	bioelastic/mundo/cerebro.py
 U	experiments/exp_necesidad.py
   cifras [105] h3c 120 s
   cifras [105] h3c 100 s
+On branch agent/capas
+Your branch is ahead of 'origin/agent/capas' by 3 commits.
+  (use "git push" to publish your local commits)
+
+nothing to commit, working tree clean
+To https://github.com/hernanbarreto/bioelastic_snn
+ ! [remote rejected]   agent/capas -> agent/capas (cannot lock ref 'refs/heads/agent/capas': is at 53468c586d8dd94a8fed6207557acc2133bd441e but expected 2c600354cd7d97996ef102a78c98b5b2a866af47)
+error: failed to push some refs to 'https://github.com/hernanbarreto/bioelastic_snn'
+  cifras [420] h3c 277 s
