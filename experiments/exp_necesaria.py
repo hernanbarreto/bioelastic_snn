@@ -286,7 +286,7 @@ def fijar_reducida(sobran: list[str], C: dict) -> dict:
 
 def correr_reducida(mundos=None, C: dict | None = None) -> None:
     C = C or criterios()
-    for m, r in C["semillas"]["red_reducida"].items():
+    for m, r in sorted(C["semillas"]["red_reducida"].items(), key=lambda x: x[0] == "breakout"):      # Breakout, en Python, al final
         if mundos is None or m in mundos:
             conds = ["default", "reducida"] + ([C["mejor_anterior"][m]] if m in C["mejor_anterior"] else [])
             for s in range(*r):
