@@ -1,7 +1,7 @@
 """La versión 0.4.0 entera contra el default 0.3.0: la vuelta que aprende y la exploración corregida (README 6.35 y 6.37).
 Criterios: experiments/version04_criterios.json. Todo corre en el núcleo en Rust menos los bancos externos y Breakout.
 
-  BIOELASTIC_NUCLEO=1 python experiments/version04.py calibrar | medir [mundo ...] | ampliar mundo | veredicto
+  BIOELASTIC_NUCLEO=1 python experiments/version04.py calibrar [banco ...] | medir [mundo ...] | ampliar mundo | veredicto
 """
 from __future__ import annotations
 
@@ -144,9 +144,10 @@ def veredicto():
 
 def main(q, *mundos):
     if q == "calibrar":
-        E = {b: calibrar(b) for b in EX.criterios()["externo"]["eta_default"]}
+        E = {b: calibrar(b) for b in mundos or EX.criterios()["externo"]["eta_default"]}
         print(json.dumps(E, indent=1))
-        _guardar(SAL / "tasas.json", {b: e for b, (e, _) in E.items()})
+        f = SAL / "tasas.json"
+        _guardar(f, {**(json.loads(f.read_text()) if f.exists() else {}), **{b: e for b, (e, _) in E.items()}})
     elif q == "veredicto":
         veredicto()
     else:
