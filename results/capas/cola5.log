@@ -1693,3 +1693,4 @@ On branch agent/capas
 Your branch is up to date with 'origin/agent/capas'.
 
 nothing to commit, working tree clean
+   pmnist_agem 0.03 100 {'A': 0.5002117647058822, 'en_linea': 0.9379088235294117, 'cpu_s': 438.430611007}
