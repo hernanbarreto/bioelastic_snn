@@ -70,12 +70,17 @@ CONDICIONES.update(suf_ram_ver=dict(suficiencia=True, ramas=dict(maximo=8, recon
 _V04 = dict(explorar=1000.0, silencio=True, sustento=True, retro=0.0, eta=0.1)
 _VER = dict(maximo=8, reconoce="ver")
 _DIR = dict(_VER, practica=True, directa=True)
+_CTR = dict(_DIR, contrasta=True)
 _V04_SUENO = dict(_V04)                          # con el sueño del default: es la 0.4.0 entera
 CONDICIONES.update(v04_sin=dict(_V04, sueno=None), v04_suf=dict(_V04, sueno=None, suficiencia=True),
-                   **{f"v04_{n}": dict(_V04, sueno=None, suficiencia=True, ramas=r) for n, r in dict(ram=8, ver=_VER, dir=_DIR).items()},
-                   **{f"v04_{n}_sol": dict(_V04, sueno=None, suficiencia=True, ramas=r, soltar=0.01) for n, r in dict(ram=8, ver=_VER, dir=_DIR).items()},
+                   **{f"v04_{n}": dict(_V04, sueno=None, suficiencia=True, ramas=r) for n, r in dict(ram=8, ver=_VER, dir=_DIR, ctr=_CTR).items()},
+                   **{f"v04_{n}_sol": dict(_V04, sueno=None, suficiencia=True, ramas=r, soltar=0.01) for n, r in dict(ram=8, ver=_VER, dir=_DIR, ctr=_CTR).items()},
                    v04_sin_sol=dict(_V04, sueno=None, soltar=0.01),
-                   **{f"suf_ram{n}_sol": dict(suficiencia=True, ramas=r, soltar=0.01) for n, r in {"": 8, "_ver": _VER, "_ver_dir": _DIR}.items()})
+                   **{f"suf_ram{n}_sol": dict(suficiencia=True, ramas=r, soltar=0.01) for n, r in {"": 8, "_ver": _VER, "_ver_dir": _DIR, "_ver_ctr": _CTR}.items()})
+_MAN = dict(mantiene=True, papelera=True)
+CONDICIONES.update({f"v04_{n}_man{s}": dict(_V04, sueno=None, suficiencia=True, ramas={**r, **_MAN}, **q) for n, r in dict(dir=_DIR, ctr=_CTR).items()
+                    for s, q in (("", {}), ("_sol", dict(soltar=0.01)))})
+CONDICIONES.update(suf_ram_ver_ctr=dict(suficiencia=True, sueno=None, ramas=_CTR))
 CONDICIONES["suf_alerta_sil"] = dict(suficiencia=dict(alerta=True), explorar=1000.0, silencio=True)
 # control de capacidad: el default con tantas sinapsis plásticas como 8 ramas (35 972 contra 36 064). Tiene 4.6 veces las
 # unidades y con el precio de siempre no podría vivir: se le cobra cada spike 32 / 146, lo que gastaría una red de 32

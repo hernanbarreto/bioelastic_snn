@@ -748,6 +748,64 @@ def test_la_practica_directa_pone_al_dia_lo_guardado_y_descarta_lo_que_se_arruin
         _Vida(directa=True)
 
 
+def _situaciones(r, s, x, pasos, azar):
+    """Ramas viendo una mezcla de líneas, sin fallos, con la suficiencia cerrada: hasta que propone otra. Devuelve en cuántos pasos, o None."""
+    for t in range(pasos):
+        n = len(r.historia)
+        r.t += 1
+        if r._avisa() is not None:
+            r._cambio(s, True)
+            assert r.historia[n][1] == "ve otra"
+            return t
+        r.ver((azar.random(4) < x).astype(np.float32) + np.float32(1e-3))
+    return None
+
+
+def test_el_contraste_nota_en_pocos_pasos_y_no_se_deja_enganar():
+    from bioelastic.mundo.ramas import Ramas
+    azar, A, B, C = np.random.default_rng(0), np.array([.8, .5, .1, .1]), np.array([.1, .1, .5, .8]), np.array([.8, .5, .1, .15])
+    w = np.zeros(3)
+    r, s = Ramas([w], 4, reconoce="ver", contrasta=True), Suficiencia()
+    s.premio = 0.15
+    for k, x in enumerate((A, B, C)):
+        r.actual, r.duena, r.lados = None, None, []
+        r._desde(np.zeros(4))
+        w[:] = k
+        for _ in range(4000):
+            r.ver((azar.random(4) < x).astype(np.float32) + np.float32(1e-3))
+        r.guardar(True)
+    a, b, c = r.R
+    guardado = [q.pesos[0].copy() for q in r.R]
+    r._abrir(a)
+    r.actual, r.prueba = a, False
+    primero = _situaciones(r, s, A, 6000, azar)                      # en lo suyo: aprende cuánto se le parece cada otra
+    assert primero is None and a.marcas == {}
+    t = _situaciones(r, s, B, 200, azar)
+    assert t is not None and t < 25 and r.actual is b and r.prueba    # cambió de verdad: pocos pasos, y queda a prueba
+    assert id(b) in a.marcas and a.marcas[id(b)][1] >= 10
+    antes = a.marcas[id(b)][0]
+    r._desmentida(a)                                                  # se volvió a la que se había dejado: la marca sube
+    assert a.marcas[id(b)][0] > antes
+    assert all(np.array_equal(p, q.pesos[0]) for p, q in zip(guardado, r.R))
+    r._abrir(a)
+    r.actual, r.prueba = a, False
+    assert sum(_situaciones(r, s, A if k % 2 else C, 1500, azar) is not None for k in range(8)) <= 1      # casi iguales: mandan los fallos
+    for mal in (dict(contrasta=True), dict(reconoce="ver", contrasta=True, desmiente=True)):
+        with pytest.raises(ValueError):
+            Ramas([w], 4, **mal)
+
+
+def test_soltar_solo_en_la_copia_que_aprende():
+    v = _Vida(reconoce="ver")
+    assert v.r.suelta
+    v.pide = 2.0
+    v.vivir(20000)
+    assert v.s.cerrada and not v.r.suelta                             # la que alcanza no se toca, tampoco si despierta
+    v.pide = -2.0
+    v.vivir(300)
+    assert v.r.actual is None and v.r.suelta
+
+
 def test_a_mano_ordena_por_frecuencia_y_por_lo_reciente_y_no_toca_nada():
     from bioelastic.mundo.ramas import Rama, Ramas
     r = Ramas([np.zeros(3)], 4, reconoce="ver", orden="mano")
