@@ -149,7 +149,7 @@ class Pila:
                    red, cada muestra y cada capa: "tamano", la dirección de la fija con la norma de la que aprende; "direccion", la
                    dirección de la que aprende con la norma de la fija.
     costo > 0      cada spike cuesta: una inhibición tónica en el apical de las ocultas, u_l -= costo, la misma en todas. Es la derivada local
-                   de costo por la suma de las tasas. El núcleo en Rust no la tiene: con costo, en Python.
+                   de costo por la suma de las tasas.
     vueltas > 1    cada capa tiene además sinapsis laterales R sobre su propia actividad de la vuelta anterior. La salida anticipa en
                    cada vuelta y cada vuelta aprende con su propio error, sin guardar la historia (nada de retropropagar en el
                    tiempo). En bp, la retropropagación en el tiempo completa. Con quieta > 0 una muestra para cuando su salida cambió

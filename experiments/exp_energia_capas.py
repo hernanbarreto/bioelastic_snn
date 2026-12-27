@@ -27,8 +27,7 @@ def correr(banco, red, costo, sem):
     ok = None
     if os.environ.get("BIOELASTIC_NUCLEO") == "1":
         from bioelastic.dendritas import nucleo_capas
-        if not p.con_costo or getattr(nucleo_capas, "TIENE_COSTO", False):
-            ok = nucleo_capas.vivir(p, f).astype(float)
+        ok = nucleo_capas.vivir(p, f).astype(float)
     if ok is None:
         ok = np.array([p.aprender(X, y)[:, 0] for X, y in f.lotes(1)], float)
     X = f.X[:, f.examen:]
