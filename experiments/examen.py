@@ -51,6 +51,7 @@ RAIZ = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 sys.path.insert(0, str(RAIZ / "experiments"))
 
+from bioelastic.mundo.cerebro import SUENO_DEFECTO  # noqa: E402
 from bioelastic.mundo.pong import VERSIONES  # noqa: E402
 
 CRITERIOS = RAIZ / "experiments" / "examen_criterios.json"
@@ -135,11 +136,13 @@ def diseno_w4() -> dict:
     return json.loads((RAIZ / "results" / "mundo" / "criterios_necesidad_vm.json").read_text())["diseno"]
 
 
-def _w4(c: dict, s: int, cr: dict) -> dict:
+def condicion_w4(c: dict, nombre: str = "examen_w4") -> dict:
+    """Registra la configuración como condición de exp_necesidad y devuelve el diseño de W4 con que se corre."""
     import exp_necesidad as XN
     d = copy.deepcopy(diseno_w4())
     cer = dict(c["cerebro"])
-    spec = {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos"}
+    spec = {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
+            "sueno": SUENO_DEFECTO}
     plast = cer.pop("plasticidad", "completa")
     comp = cer.pop("compuerta", "alostatica_informacion")
     for k in ("tau", "kappa", "theta", "delta", "tau_lento"):
@@ -152,15 +155,25 @@ def _w4(c: dict, s: int, cr: dict) -> dict:
     if "periodo_critico" in cer:
         spec["periodo_critico"] = cer.pop("periodo_critico")
     spec.update(cer)
-    nombre = "examen_w4"
     XN.CONDICIONES[nombre] = (plast, comp, spec)
+    return d
+
+
+def _w4(c: dict, s: int, cr: dict) -> dict:
+    import exp_necesidad as XN
+    d = condicion_w4(c)
     t0 = time.time()
-    r = XN.vida(nombre, s, d)
+    r = XN.vida("examen_w4", s, d)
     H = d["horizonte"]
     return {"w4_vida": {"valor": float(r["vida"]), "binario": r["vida"] >= H},
             "w4_anticipacion": {"valor": float(r["pred_real_acierto"]), "binario": r["vida"] >= H},
             "w4_balance": {"valor": float(r["balance_por_paso"]), "binario": r["vida"] >= H},
             "segundos": time.time() - t0}
+
+
+def hp_sueno() -> dict:
+    """El sueño del default en la red de los bancos: lo mismo, menos los ratos seguros, que son del mundo."""
+    return {k: v for k, v in SUENO_DEFECTO.items() if k not in ("seguro", "bloque", "repasos_por_paso")}
 
 
 def externo_aprendiz(c: dict, banco: str, cr: dict) -> tuple[str, dict] | None:
@@ -171,10 +184,15 @@ def externo_aprendiz(c: dict, banco: str, cr: dict) -> tuple[str, dict] | None:
         hp = dict(c["externo"].get("hp", {}))
         hp.setdefault("eta", eta)
         return c["externo"]["aprendiz"], hp
-    cer = {"salida": "logodds", "modos": 0.3, "rala": 0, "rala_activas": 16, **c["cerebro"]}
-    extra = set(cer) - {"salida", "modos", "rala", "rala_activas", "eta"}
+    cer = {"salida": "logodds", "modos": 0.3, "rala": 0, "rala_activas": 16, "sueno": SUENO_DEFECTO, **c["cerebro"]}
+    extra = set(cer) - {"salida", "modos", "rala", "rala_activas", "eta", "sueno"}
     if extra:
         return None
+    if cer["sueno"]:
+        # el sueño del default tiene su red en los bancos; otro sueño, o el sueño con otra red, no
+        if cer["sueno"] != SUENO_DEFECTO or cer["salida"] != "logodds" or not cer["modos"] > 0 or cer["rala"] > 0:
+            return None
+        return "h3c_lo_vm_se", {"eta": eta, "eps": cer["modos"], **hp_sueno()}
     nombre = "h3c" + ("_lo" if cer["salida"] == "logodds" else "") + ("_vm" if cer["modos"] > 0 else "") + \
         ("_ra" if cer["rala"] > 0 else "")
     hp = {"eta": eta}
@@ -328,7 +346,8 @@ def informe(nombre: str) -> dict:
     d = SALIDA / nombre
     c = json.loads((d / "config.json").read_text())
     A = _cargar(d)
-    B = _cargar(SALIDA / "default") if nombre != "default" else A
+    # las configuraciones examinadas antes de la versión 0.3.0 se comparan con el default de entonces («contra»)
+    B = _cargar(SALIDA / c.get("contra", "default")) if nombre != "default" else A
     refs = referencias_rl(cr)
     filas = {}
     for med in sorted(A):

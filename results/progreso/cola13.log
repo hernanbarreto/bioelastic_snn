@@ -1,0 +1,51 @@
+== 2026-12-26T15:29:06Z env PIEZA=sil python3 experiments/exp_progreso.py calibrar_explorar
+montana default s450 cpu 62s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1031.113
+montana sil_100 s450 cpu 72s final -194.070 llega False pasos_hasta 100000.000 exitos 83 alguna_cima True primer_exito 2991.000 primer_exito_episodio 15.000 episodios 510 spikes 1091.668
+montana sil_300 s450 cpu 61s final -137.900 llega True pasos_hasta 82191.000 exitos 285 alguna_cima True primer_exito 6800.000 primer_exito_episodio 34.000 episodios 575 spikes 1091.511
+montana sil_1000 s450 cpu 55s final -134.490 llega True pasos_hasta 82634.000 exitos 305 alguna_cima True primer_exito 5121.000 primer_exito_episodio 26.000 episodios 578 spikes 1062.950
+montana default s451 cpu 42s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1099.103
+montana sil_100 s451 cpu 62s final -200.000 llega False pasos_hasta 100000.000 exitos 28 alguna_cima True primer_exito 6396.000 primer_exito_episodio 32.000 episodios 503 spikes 1068.402
+montana sil_300 s451 cpu 61s final -161.740 llega False pasos_hasta 100000.000 exitos 208 alguna_cima True primer_exito 3999.000 primer_exito_episodio 20.000 episodios 550 spikes 1124.977
+montana sil_1000 s451 cpu 54s final -175.880 llega False pasos_hasta 100000.000 exitos 150 alguna_cima True primer_exito 4565.000 primer_exito_episodio 23.000 episodios 534 spikes 1100.418
+montana default s452 cpu 48s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1143.168
+montana sil_100 s452 cpu 71s final -200.000 llega False pasos_hasta 100000.000 exitos 11 alguna_cima True primer_exito 2771.000 primer_exito_episodio 14.000 episodios 501 spikes 1071.380
+montana sil_300 s452 cpu 70s final -196.590 llega False pasos_hasta 100000.000 exitos 76 alguna_cima True primer_exito 3353.000 primer_exito_episodio 17.000 episodios 513 spikes 992.240
+montana sil_1000 s452 cpu 65s final -181.240 llega False pasos_hasta 100000.000 exitos 124 alguna_cima True primer_exito 6133.000 primer_exito_episodio 31.000 episodios 530 spikes 1068.120
+montana default s453 cpu 52s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 823.629
+montana sil_100 s453 cpu 52s final -139.610 llega True pasos_hasta 79595.000 exitos 299 alguna_cima True primer_exito 7570.000 primer_exito_episodio 38.000 episodios 574 spikes 940.968
+montana sil_300 s453 cpu 55s final -173.430 llega False pasos_hasta 100000.000 exitos 140 alguna_cima True primer_exito 4159.000 primer_exito_episodio 21.000 episodios 530 spikes 925.542
+montana sil_1000 s453 cpu 52s final -137.120 llega True pasos_hasta 78474.000 exitos 324 alguna_cima True primer_exito 6168.000 primer_exito_episodio 31.000 episodios 585 spikes 922.585
+montana default s454 cpu 44s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1012.611
+montana sil_100 s454 cpu 48s final -200.000 llega False pasos_hasta 100000.000 exitos 19 alguna_cima True primer_exito 2753.000 primer_exito_episodio 14.000 episodios 502 spikes 964.586
+montana sil_300 s454 cpu 52s final -192.300 llega False pasos_hasta 100000.000 exitos 94 alguna_cima True primer_exito 4346.000 primer_exito_episodio 22.000 episodios 513 spikes 1103.512
+montana sil_1000 s454 cpu 51s final -125.760 llega True pasos_hasta 82915.000 exitos 310 alguna_cima True primer_exito 3519.000 primer_exito_episodio 18.000 episodios 588 spikes 1134.452
+montana default s455 cpu 43s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 926.541
+montana sil_100 s455 cpu 47s final -200.000 llega False pasos_hasta 100000.000 exitos 11 alguna_cima True primer_exito 4974.000 primer_exito_episodio 25.000 episodios 501 spikes 948.304
+montana sil_300 s455 cpu 46s final -194.260 llega False pasos_hasta 100000.000 exitos 79 alguna_cima True primer_exito 3157.000 primer_exito_episodio 16.000 episodios 512 spikes 1048.274
+montana sil_1000 s455 cpu 46s final -187.220 llega False pasos_hasta 100000.000 exitos 121 alguna_cima True primer_exito 5599.000 primer_exito_episodio 28.000 episodios 522 spikes 1064.790
+montana default s456 cpu 37s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 918.071
+montana sil_100 s456 cpu 48s final -129.910 llega True pasos_hasta 71088.000 exitos 381 alguna_cima True primer_exito 3155.000 primer_exito_episodio 16.000 episodios 606 spikes 1120.854
+montana sil_300 s456 cpu 47s final -188.840 llega False pasos_hasta 100000.000 exitos 129 alguna_cima True primer_exito 4919.000 primer_exito_episodio 25.000 episodios 524 spikes 1068.963
+montana sil_1000 s456 cpu 45s final -146.950 llega True pasos_hasta 84759.000 exitos 304 alguna_cima True primer_exito 3524.000 primer_exito_episodio 18.000 episodios 572 spikes 1077.383
+montana default s457 cpu 44s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1033.464
+montana sil_100 s457 cpu 59s final -200.000 llega False pasos_hasta 100000.000 exitos 19 alguna_cima True primer_exito 3565.000 primer_exito_episodio 18.000 episodios 501 spikes 1006.557
+montana sil_300 s457 cpu 49s final -200.000 llega False pasos_hasta 100000.000 exitos 42 alguna_cima True primer_exito 3320.000 primer_exito_episodio 17.000 episodios 507 spikes 964.626
+montana sil_1000 s457 cpu 50s final -200.000 llega False pasos_hasta 100000.000 exitos 36 alguna_cima True primer_exito 3148.000 primer_exito_episodio 16.000 episodios 507 spikes 927.241
+montana default s458 cpu 44s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1051.875
+montana sil_100 s458 cpu 51s final -200.000 llega False pasos_hasta 100000.000 exitos 14 alguna_cima True primer_exito 2169.000 primer_exito_episodio 11.000 episodios 502 spikes 1068.307
+montana sil_300 s458 cpu 50s final -190.580 llega False pasos_hasta 100000.000 exitos 116 alguna_cima True primer_exito 6391.000 primer_exito_episodio 32.000 episodios 520 spikes 1112.170
+montana sil_1000 s458 cpu 57s final -175.310 llega False pasos_hasta 100000.000 exitos 172 alguna_cima True primer_exito 2392.000 primer_exito_episodio 12.000 episodios 532 spikes 1132.531
+montana default s459 cpu 45s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 993.680
+montana sil_100 s459 cpu 53s final -200.000 llega False pasos_hasta 100000.000 exitos 35 alguna_cima True primer_exito 1932.000 primer_exito_episodio 10.000 episodios 504 spikes 990.347
+montana sil_300 s459 cpu 53s final -200.000 llega False pasos_hasta 100000.000 exitos 74 alguna_cima True primer_exito 3954.000 primer_exito_episodio 20.000 episodios 512 spikes 947.950
+montana sil_1000 s459 cpu 60s final -200.000 llega False pasos_hasta 100000.000 exitos 78 alguna_cima True primer_exito 3394.000 primer_exito_episodio 17.000 episodios 518 spikes 895.032
+default {'cumplen': 0, 'llegan': 0, 'final': -200.0, 'spikes': 1003.325614}
+    [(None, None, None, None), (None, None, None, None), (None, None, None, None), (None, None, None, None), (None, None, None, None), (None, None, None, None), (None, None, None, None), (None, None, None, None), (None, None, None, None), (None, None, None, None)]
+sil_100 {'cumplen': 2, 'llegan': 10, 'final': -186.359, 'spikes': 1027.1373209999997}
+    [(15, 0.19, 0.21, 12), (32, 0.17, 0.0, 280), (14, 0.1, 0.0, 401), (38, 0.21, 0.98, 11), (14, 0.13, 0.0, 295), (25, 0.1, 0.0, 408), (16, 0.22, 1.0, 6), (18, 0.16, 0.0, 364), (11, 0.13, 0.0, 405), (10, 0.2, 0.0, 270)]
+sil_300 {'cumplen': 1, 'llegan': 10, 'final': -183.564, 'spikes': 1037.976557}
+    [(34, 0.22, 0.93, 8), (20, 0.27, 0.69, 9), (17, 0.23, 0.11, 35), (21, 0.23, 0.49, 13), (22, 0.18, 0.29, 37), (16, 0.22, 0.19, 30), (25, 0.21, 0.35, 13), (17, 0.22, 0.0, 247), (32, 0.24, 0.29, 10), (20, 0.27, 0.0, 152)]
+sil_1000 {'cumplen': 4, 'llegan': 10, 'final': -166.397, 'spikes': 1038.550077}
+    [(26, 0.27, 1.0, 23), (23, 0.25, 0.44, 14), (31, 0.22, 0.32, 16), (31, 0.27, 0.99, 13), (18, 0.32, 1.0, 22), (28, 0.25, 0.29, 13), (18, 0.25, 0.99, 10), (16, 0.23, 0.0, 313), (12, 0.21, 0.56, 16), (17, 0.25, 0.0, 116)]
+elegido None
+== fin

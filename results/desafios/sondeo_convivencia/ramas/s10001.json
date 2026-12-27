@@ -1,0 +1,280 @@
+{
+ "semilla": 10001,
+ "ramas": [
+  {
+   "desafio": "carro",
+   "t": 12344,
+   "recien": 0.95,
+   "final": 0.07894736842105263
+  },
+  {
+   "desafio": "bajo",
+   "t": 39296,
+   "recien": 1.0,
+   "final": 0.9787234042553191
+  },
+  {
+   "desafio": "bajo",
+   "t": 112435,
+   "recien": 1.0,
+   "final": 1.0
+  }
+ ],
+ "guardadas": 7,
+ "repasos": 2380,
+ "pasos_dormido": 238,
+ "historia": [
+  [
+   3659,
+   "guarda a medias",
+   1
+  ],
+  [
+   3659,
+   "recuerda",
+   1
+  ],
+  [
+   3659,
+   "prueba",
+   0
+  ],
+  [
+   4016,
+   "aprende",
+   0
+  ],
+  [
+   8344,
+   "guarda",
+   2
+  ],
+  [
+   13213,
+   "recuerda",
+   2
+  ],
+  [
+   13213,
+   "prueba",
+   0
+  ],
+  [
+   13444,
+   "prueba",
+   1
+  ],
+  [
+   13785,
+   "aprende",
+   1
+  ],
+  [
+   35296,
+   "guarda",
+   3
+  ],
+  [
+   44527,
+   "recuerda",
+   3
+  ],
+  [
+   44527,
+   "prueba",
+   2
+  ],
+  [
+   44771,
+   "prueba",
+   0
+  ],
+  [
+   44880,
+   "prueba",
+   1
+  ],
+  [
+   44967,
+   "aprende",
+   2
+  ],
+  [
+   79726,
+   "guarda a medias",
+   4
+  ],
+  [
+   79726,
+   "recuerda",
+   4
+  ],
+  [
+   79726,
+   "prueba",
+   1
+  ],
+  [
+   79818,
+   "prueba",
+   0
+  ],
+  [
+   79876,
+   "prueba",
+   3
+  ],
+  [
+   80017,
+   "prueba",
+   2
+  ],
+  [
+   80079,
+   "aprende",
+   3
+  ],
+  [
+   83690,
+   "guarda a medias",
+   5
+  ],
+  [
+   83690,
+   "recuerda",
+   5
+  ],
+  [
+   83690,
+   "prueba",
+   4
+  ],
+  [
+   84003,
+   "prueba",
+   0
+  ],
+  [
+   84115,
+   "prueba",
+   1
+  ],
+  [
+   84172,
+   "prueba",
+   3
+  ],
+  [
+   84283,
+   "prueba",
+   2
+  ],
+  [
+   84389,
+   "aprende",
+   4
+  ],
+  [
+   88979,
+   "guarda a medias",
+   6
+  ],
+  [
+   88979,
+   "recuerda",
+   6
+  ],
+  [
+   88979,
+   "prueba",
+   5
+  ],
+  [
+   89262,
+   "prueba",
+   0
+  ],
+  [
+   89323,
+   "prueba",
+   4
+  ],
+  [
+   89505,
+   "prueba",
+   1
+  ],
+  [
+   89578,
+   "prueba",
+   3
+  ],
+  [
+   89749,
+   "prueba",
+   2
+  ],
+  [
+   89831,
+   "aprende",
+   5
+  ],
+  [
+   108435,
+   "guarda",
+   7
+  ],
+  [
+   118869,
+   "recuerda",
+   7
+  ],
+  [
+   118869,
+   "prueba",
+   2
+  ],
+  [
+   120657,
+   "prueba",
+   3
+  ],
+  [
+   122147,
+   "prueba",
+   6
+  ]
+ ],
+ "fases": [
+  {
+   "nombre": "carro",
+   "domina": true,
+   "pasos": 17074,
+   "acierto": 0.4405594405594406
+  },
+  {
+   "nombre": "bajo",
+   "domina": true,
+   "pasos": 31163,
+   "acierto": 0.8773841961852861
+  },
+  {
+   "nombre": "alto",
+   "domina": true,
+   "pasos": 35347,
+   "acierto": 0.7468499427262314
+  },
+  {
+   "nombre": "carro",
+   "domina": true,
+   "pasos": 26944,
+   "acierto": 0.4301675977653631
+  },
+  {
+   "nombre": "bajo",
+   "domina": true,
+   "pasos": 17915,
+   "acierto": 0.9605911330049262
+  }
+ ]
+}

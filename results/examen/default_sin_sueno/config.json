@@ -1,0 +1,8 @@
+{
+ "nombre": "default_sin_sueno",
+ "cerebro": {
+  "sueno": null
+ },
+ "nota": "el default del paquete 0.2.0, anterior al sueño. Se corrió con la configuración vacía de entonces, que es la misma red",
+ "huella": "6120b84d7604"
+}

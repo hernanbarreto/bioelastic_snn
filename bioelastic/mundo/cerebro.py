@@ -48,7 +48,9 @@ semillas nuevas, anticipa 0.187 más, vuelve a anticipar tras reglas nuevas en 6
 1 061 y vive 7 592 pasos más que la misma red con la salida de H3c. Desde la prueba formal de 6.14, la
 plasticidad usa la velocidad propia por modo (modos=0.3) con la tasa 0.3: en W4, con 272 semillas
 nuevas, anticipa 0.952 contra 0.830 y vive 9 986 pasos más que el default anterior (salida en log-odds
-con la tasa 0.1, sin modos). Es el cerebro por defecto del agente.
+con la tasa 0.1, sin modos). Desde la versión 0.3.0 duerme: el sueño de episodios, por necesidad y seguro (README 6.26;
+SUENO_DEFECTO), que gana en los tres bancos y no daña W4 ni Pong. sueno=None es el default anterior, bit a bit. Es el
+cerebro por defecto del agente.
 
 Proyección ortogonal hebbiana (etapa 5, segunda prueba; proyeccion.py): con proyeccion = tau > 0, cada
 capa plástica tiene un circuito lateral que aprende con la regla hebbiana generalizada el subespacio de
@@ -100,8 +102,8 @@ deuda sostenida baja la actividad y el gasto, en percibir y en aprender; con la 
 siempre. No toca la temperatura, el actor ni el crítico. Con "fijo", m es 1 siempre: el control que no mira la
 energía.
 
-Sueño (README 6.13, 6.18 y 6.23; dendritas/repaso.py): con sueno = {...} el cerebro tiene el hipocampo
-generativo. Con "umbral" y "repasos_por_unidad", duerme por presión (6.18). Con "theta_on", duerme por
+Sueño (README 6.13, 6.18, 6.23 y 6.26; dendritas/repaso.py): el default tiene el hipocampo de episodios de
+SUENO_DEFECTO; con otro sueno = {...}, el hipocampo generativo; con sueno=None, no duerme. Con "umbral" y "repasos_por_unidad", duerme por presión (6.18). Con "theta_on", duerme por
 necesidad (6.23): cada n_sonda eventos de aprendizaje se sondea a sí mismo con muestras generadas, y
 duerme si detecta el olvido de lo ausente (VigilanciaOlvido), con disparo de Schmitt y control de
 realidad. Las sondas se cobran como aprender (spk_sonda); dormida, la traza de la velocidad por modo
@@ -165,6 +167,14 @@ baja y nada la cambia. W_x aprende siempre que haya algo por conocer: la memoria
 preferencias y el silencio solo decide cuándo se usan, así que tras un premio aislado el sesgo se calla y, si el premio
 no vuelve, la red retoma lo que ya sabía hacer.
 
+Lo que sabe la sustenta (sustento=True, con silencio; candidata): el hambre se saca usando lo que se sabe, y se explora por
+necesidad solo cuando lo que se sabe no paga. La red lleva la cuenta de lo cobrado que todavía no gastó, C: suma su
+ingreso (el cambio de energía más el gasto propio) y resta el gasto, sin bajar de 0. Con C > 0 lo que sabe viene pagando
+lo que gasta y el sesgo no se expresa; con C = 0 nunca cobró, o ya se gastó todo lo que cobró. Ingreso menos gasto es el
+cambio de energía, así que alcanza con la energía. Un premio P calla el sesgo los P / gasto pasos que ese premio paga, y
+nada más. C no pasa de E_eq, la reserva que la red busca tener: haber cobrado mucho alguna vez no la deja sin explorar
+para siempre. No hay umbral.
+
 La suficiencia es el reposo (candidata; suficiencia = True o un dict; suficiencia.py; README 2.5, regla 10). Lo que abre
 la plasticidad es el riesgo de que lo que sabe no alcance, leído en sus fallos y su gasto, y no la energía que tiene. Si no
 alcanza, aprende como el default. Si alcanza, está en reposo atento: ni el actor, ni el crítico, ni la corteza cambian, y no
@@ -182,7 +192,13 @@ Dos piezas ya hechas, encendidas solo en reposo:
 
 Recordar antes de aprender (candidata; ramas = N > 0, el máximo de ramas; pide la suficiencia; ramas.py). Cada neurona tiene varias
 ramas y una sola abierta. Lo que alcanza se guarda; cuando deja de alcanzar, prueba lo guardado sin cambiarlo, y solo si nada alcanza
-aprende, en una rama nueva.
+aprende, en una rama nueva. Con ramas = {"donde": "accion", ...} solo el actor y el crítico tienen ramas: la corteza es una, la leen
+todas y la cuida el sueño del default.
+
+Sacar una pieza (sin = ("nombre", ...); README 6.38 y regla 11 de 2.5). Cada función del default tiene que ser necesaria, y la
+prueba es sacarla. SACABLES dice qué queda en su lugar. Lo que ya se saca con otro argumento no está ahí: sueno=None, modos=0,
+salida="h3c", periodo_critico=0, compuerta="siempre", ocultas=(64,), plasticidad="reservorio"; y con genes (senales.Emocion y las
+trazas): k_temp_valencia y k_temp_activacion, k_plast_activacion, lam, eta_critico. Con sin=() es el default, bit a bit.
 """
 from __future__ import annotations
 
@@ -203,6 +219,30 @@ COMPUERTAS = ("siempre", "deficit", "azar", "alostatica", "alostatica_sorpresa",
 
 SALIDAS = ("h3c", "logodds")
 
+# el sueño del default (README 6.26): de episodios, por necesidad y seguro, con los parámetros con que se midió
+SUENO_DEFECTO = {"memoria": "episodica", "por_asamblea": 50, "n_dg": 512, "k_dg": 16, "n_sonda": 100, "muestras": 4,
+                 "max_ausentes": 8, "n_ausente": 100, "max_repasos": 2000, "chequeo": 50, "margen_fiel": 1e9, "k": 12,
+                 "seguro": True, "bloque": 20, "repasos_por_paso": 10, "theta_on": 0.02}
+
+
+# piezas que se pueden sacar y qué queda sin cada una (README 6.38)
+SACABLES = {
+    "reactivacion": "aprende con las activaciones que dejó la percepción, sin volver a propagar la entrada anterior ni pagarla",
+    "rafaga": "el error de las ocultas llega sin ráfaga de base: d = h e (Y d_arriba), sin recorte; una unidad paga solo sus eventos",
+    "sesgos": "los sesgos de las ocultas y de la salida quedan en 0",
+    "modos_1": "la entrada de la oculta 1 aprende con la traza sin frenar y sin circuito lateral",
+    "modos_2": "lo mismo en la oculta 2",
+    "modos_salida": "lo mismo en la salida",
+    "rasgos_actor": "el actor lee solo la entrada",
+    "rasgos_critico": "el crítico lee solo la entrada",
+    "no_sensorial": "el actor y el crítico no reciben lo que no es de los sentidos: en los juegos, el hambre y la constante",
+    "norma_paso": "el paso del actor y del crítico se divide por la norma de la primera percepción y no por la de ahora",
+    "prevista": "la necesidad de energía es solo el hambre de ahora, sin la que traería el balance",
+    "energia": "g3 abre solo por la necesidad de información",
+    "informacion": "g3 abre solo por la necesidad de energía",
+    "modo": "la necesidad de información es kappa por el error, sin los modos «aprender» y «consolidado»",
+}
+
 
 class _RedH3c(RateNet):
     """Red en tasas con H3c (la misma inicialización que rate.RateNet).
@@ -219,6 +259,7 @@ class _RedH3c(RateNet):
         if salida not in SALIDAS:
             raise ValueError(f"salida {salida!r}: una de {SALIDAS}")
         self.amp, self.salida = amp, salida
+        self.lineal = False             # sin la ráfaga de base (SACABLES): el error de las ocultas, sin recorte
         self.umbral = 0.0               # modo de bajo consumo: cuánto más alto está el umbral de las ocultas
 
     def forward(self, x):
@@ -243,6 +284,9 @@ class _RedH3c(RateNet):
             d[L] = (p - pb) * e[L] / amp
         for l in range(L - 1, 0, -1):
             h = self.gain * (1 - e[l])
+            if self.lineal:
+                d[l] = h * (self.Y[l] @ d[l + 1]) * e[l]
+                continue
             p = np.clip(pb + amp * h * (self.Y[l] @ d[l + 1]), 0.0, 1.0)
             d[l] = (p - pb) * e[l] / amp
         return d
@@ -259,18 +303,23 @@ class CerebroTasas(AprendizTresFactores):
                  kappa: float = 0.5, tau_balance: float = 100.0, tau_error: float = 100.0,
                  sentidos=None, eps_pred: float = 0.05, theta: float = 0.7, delta: float = 0.05,
                  tau_lento: float = 1000.0, periodo_critico: int = 4000, proyeccion: float = 0.0,
-                 salida: str = "logodds", modos: float = 0.3, sueno: dict | None = None, rala: int = 0,
+                 salida: str = "logodds", modos: float = 0.3, sueno: dict | None = SUENO_DEFECTO, rala: int = 0,
                  rala_activas: int = 16, repaso: dict | None = None, tercer_factor: float = 0.0,
                  accion_reposo: int | None = 0, compuerta_accion: dict | None = None,
                  consolidacion: dict | None = None, bajo_consumo: dict | None = None,
                  curiosidad: float = 0.0, prospectiva=(), desconocido: float = 0.0, explorar: float = 0.0,
                  tau_explorar: float = 4000.0, silencio: bool = False,
-                 suficiencia: bool | dict | None = None, precios=(0.0004, 1.0e-6, 4.0e-8),
-                 ramas: int | dict = 0):
+                 sustento: bool = False, suficiencia: bool | dict | None = None, precios=(0.0004, 1.0e-6, 4.0e-8),
+                 ramas: int | dict = 0, sin=()):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
             raise ValueError(f"compuerta {compuerta!r}: una de {COMPUERTAS}")
+        self.sin = frozenset((sin,) if isinstance(sin, str) else sin)
+        if self.sin - set(SACABLES):
+            raise ValueError(f"sin {sorted(self.sin - set(SACABLES))}: solo {sorted(SACABLES)}")
+        if "reactivacion" in self.sin and ramas:
+            raise ValueError("sin reactivacion no se combina con ramas, que cambian los pesos entre percibir y aprender")
         self.n_entrada = n_entrada
         self.n_acciones = n_acciones
         # suficiencia; precios: lo que cuesta vivir un paso, un spike y una sinapsis (los del mundo digital)
@@ -299,7 +348,8 @@ class CerebroTasas(AprendizTresFactores):
                           if rala and rala > 0 else None)
         n_red = self.capa_rala.N if self.capa_rala is not None else len(self.sentidos)
         self.red = _RedH3c([n_red, *ocultas, 4], eta=eta, seed=semilla, amp=amp, salida=salida)
-        self.k_spk = self.SPK_POR_UNIDAD * (1 + 3 * self.red.pb)
+        self.red.lineal = "rafaga" in self.sin
+        self.k_spk = self.SPK_POR_UNIDAD * (1 if self.red.lineal else 1 + 3 * self.red.pb)
         L = self.red.L
         # hipótesis D (README 6.28): grupos prospectivos de la salida, uno por gamma, con su propio azar
         # (la red común queda igual a la del default)
@@ -341,6 +391,10 @@ class CerebroTasas(AprendizTresFactores):
         self.w_exp = float(explorar)
         self.tau_exp = float(tau_explorar)
         self.silencio = bool(silencio)
+        self.sustento = bool(sustento)
+        if self.sustento and not (self.silencio and self.w_exp > 0):
+            raise ValueError("sustento pide explorar y silencio")
+        self.cobrado = 0.0          # lo cobrado que todavía no gastó (solo con sustento)
         self.potencia = 0.0         # media móvil del cuadrado del cambio de energía por paso (solo con silencio)
         self.sesgo_exp = np.zeros(n_acciones)
         if self.w_exp > 0:
@@ -358,6 +412,13 @@ class CerebroTasas(AprendizTresFactores):
         # velocidad propia por modo, local (README 6.14; modos.py), con eps = modos > 0
         self.vm = (VelocidadPorModo(self.red.sizes, self.capas, modos, semilla)
                    if modos > 0 and self.capas else None)
+        fuera = {l for l, x in ((1, "modos_1"), (2, "modos_2"), (L, "modos_salida")) if x in self.sin}
+        if "modos_2" in self.sin and L < 3:
+            raise ValueError("sin modos_2 pide dos ocultas")
+        if self.vm is not None and fuera:       # los circuitos que quedan nacen iguales a los del default
+            self.vm.circ = {l: c for l, c in self.vm.circ.items() if l not in fuera}
+            self.vm.capas = list(self.vm.circ)
+            self.vm = self.vm if self.vm.circ else None
         if self.vm is not None and self.ph is not None:
             raise ValueError("modos y proyeccion no se combinan en el cerebro")
         # etapa 5, octava prueba (README 6.18): sueño con repaso generativo (dendritas/repaso.py). El
@@ -366,6 +427,7 @@ class CerebroTasas(AprendizTresFactores):
         # repasos_por_paso muestras generadas por paso, que se cobran como aprender
         self.hip = self.presion = self.sn = None
         self.pendientes = 0
+        self._durmio = False        # el paso anterior fue de sueño
         self._chequeo = 0
         self.sueno_reposo = False
         # dormida, el acto de reposo del mundo (0: esperar en W4); None repite el último acto
@@ -380,7 +442,7 @@ class CerebroTasas(AprendizTresFactores):
             from ..dendritas.repaso import Hipocampo, PresionSueno, SuenoPorNecesidad
             su = dict(sueno)
             # el hipocampo guarda y genera la entrada de la red: el código ralo si hay capa rala
-            kw_hip = {x: su[x] for x in ("n_max", "n_min", "theta_ctx") if x in su}
+            kw_hip = {x: su[x] for x in ("n_max", "n_min", "theta_ctx", "prioridad", "separacion", "indice") if x in su}
             if "theta_on" in su:
                 # etapa 5, novena prueba (README 6.23): el sueño lo dispara el olvido detectado
                 self.sn = SuenoPorNecesidad(self.red.sizes[0], semilla, k=int(su.get("k", 12)),
@@ -416,6 +478,11 @@ class CerebroTasas(AprendizTresFactores):
         if self.w_exp > 0:
             self.W_x = np.zeros((n_acciones, nf))
         self.phi = np.zeros(nf)
+        self._norma0 = None         # sin norma_paso: la norma de la primera percepción
+        self.mira = None            # sin no_sensorial: qué líneas de la entrada ven el actor y el crítico
+        if "no_sensorial" in self.sin:
+            self.mira = np.zeros(n_entrada)
+            self.mira[self.sentidos] = 1.0
         self.pi = np.ones(n_acciones) / n_acciones
         self.valor = 0.0
         self.pred = np.full(4, 0.25)
@@ -503,12 +570,24 @@ class CerebroTasas(AprendizTresFactores):
             self.cuenta.update(modo_bajo=0.0)
 
         self.ram = None
+        self.ram_accion = False
         if ramas:
-            if self.suf is None or self.cadenas or sueno or self.plasticidad != "completa":
-                raise ValueError("ramas pide la suficiencia y toda la plasticidad, y no se combina con la consolidación ni con el sueño")
-            self.ram = Ramas([self.W_a.w, self.w_c.w, *self.red.W[1:], *self.red.b[1:]], self.red.sizes[0],
-                             **({**ramas, "azar": semilla if ramas.get("azar") else None} if isinstance(ramas, dict) else
-                                {"maximo": int(ramas)}))
+            kr = dict(ramas) if isinstance(ramas, dict) else {"maximo": int(ramas)}
+            donde = kr.pop("donde", "toda")
+            if donde not in ("accion", "toda"):
+                raise ValueError(f"ramas: donde {donde!r}: accion o toda")
+            self.ram_accion = donde == "accion"
+            if self.suf is None or self.cadenas or self.plasticidad != "completa" or self.sueno_reposo:
+                raise ValueError("ramas pide la suficiencia y toda la plasticidad, y no se combina con la consolidación ni con el sueño "
+                                 "solo en reposo")
+            if sueno and not self.ram_accion:
+                raise ValueError("ramas en toda la red no se combinan con el sueño, que cambiaría la rama abierta: sueno=None, "
+                                 "o ramas solo en la acción")
+            kr["azar"] = semilla if kr.get("azar") else None
+            vivos = [self.W_a.w, self.w_c.w]
+            if not self.ram_accion:
+                vivos += [*self.red.W[1:], *self.red.b[1:]]
+            self.ram = Ramas(vivos, self.red.sizes[0], **kr)
             self.cuenta.update(syn_ramas=0.0)
 
     # ------------------------------------------------------------------ compuerta
@@ -528,7 +607,7 @@ class CerebroTasas(AprendizTresFactores):
 
     def probabilidad_evento(self, necesidad: float, E: float | None = None) -> float:
         c = self.compuerta
-        if self.sabe:
+        if self.sabe or (self.ram_accion and self._vigila):      # con ramas solo en la acción se practica con la corteza quieta
             return 0.0
         if c == "siempre" or 0 < self.cuenta["pasos"] <= self.periodo_critico:
             return 1.0
@@ -536,11 +615,16 @@ class CerebroTasas(AprendizTresFactores):
             return self.p_azar
         if c == "deficit" or E is None:
             return float(np.clip(necesidad, 0.0, 1.0))
-        N = max(self._hambre(E), self._hambre(E + self.tau * self.balance))
+        N = self._hambre(E)
+        if "prevista" not in self.sin:
+            N = max(N, self._hambre(E + self.tau * self.balance))
+        if "energia" in self.sin:
+            N = 0.0
         if c == "alostatica_sorpresa":
             N = min(1.0, N + self.kappa * self.error)
-        elif c == "alostatica_informacion":
-            N = max(N, 1.0 if self.aprendiendo else min(1.0, self.kappa * self.error))
+        elif c == "alostatica_informacion" and "informacion" not in self.sin:
+            aprende = self.aprendiendo and "modo" not in self.sin
+            N = max(N, 1.0 if aprende else min(1.0, self.kappa * self.error))
         return float(N)
 
     def resultado(self, simbolo: int, valido: bool, necesidad: float, E: float | None = None) -> None:
@@ -553,7 +637,9 @@ class CerebroTasas(AprendizTresFactores):
         self._valido_ant = bool(valido) and hubo
 
     def _resultado(self, simbolo: int, valido: bool, necesidad: float, E: float | None = None) -> None:
-        if self.suf is not None and E is not None and self._E_prev is not None:
+        # con ramas, lo que pasó mientras dormía no juzga a la rama abierta: no decidió ella, y el gasto fue del sueño
+        dormia, self._durmio = self._durmio and self.ram is not None, False
+        if self.suf is not None and E is not None and self._E_prev is not None and not dormia:
             antes = self._vigila
             b, s, y = self.precios      # lo que gastó en el paso anterior, que el mundo ya cobró
             # la sorpresa es la de g3: el error de anticipación reciente pasó al habitual
@@ -572,6 +658,10 @@ class CerebroTasas(AprendizTresFactores):
             if otra:                    # las trazas eran de los pesos de la otra rama
                 self.W_a.eleg[...] = 0.0
                 self.w_c.eleg[...] = 0.0
+        elif dormia:
+            n = self.ram.sostener()
+            self._syn += n
+            c["syn_ramas"] += n
         c["pasos"] += 1
         c["necesidad"] += float(np.clip(necesidad, 0.0, 1.0))
         self._nec, self._E = necesidad, E
@@ -581,6 +671,8 @@ class CerebroTasas(AprendizTresFactores):
                 self.balance += self.a_bal * ((E - self._E_prev) - self.balance)
                 if self.silencio:
                     self.potencia += self.a_bal * ((E - self._E_prev) ** 2 - self.potencia)
+                if self.sustento:
+                    self.cobrado = min(self.g.E_eq, max(0.0, self.cobrado + (E - self._E_prev)))
             self._E_prev = E
             if self.bc is not None:
                 # la señal de deuda: la necesidad de energía de g3, filtrada (la escala lenta de la leptina)
@@ -635,8 +727,11 @@ class CerebroTasas(AprendizTresFactores):
         if p <= 0.0 or (p < 1.0 and self.azar_evento.random() >= p):
             return
         red = self.red
-        e = red.forward(self._x_prev)
-        s = self._spikes(e, "aprender")
+        if "reactivacion" in self.sin:
+            e, s = self._e, 0
+        else:
+            e = red.forward(self._x_prev)
+            s = self._spikes(e, "aprender")
         self._spk += s
         c["spk_aprender"] += s
         c["eventos"] += 1
@@ -672,7 +767,7 @@ class CerebroTasas(AprendizTresFactores):
         vm = self.vm
         cambio = 0.0
         for l in self.capas:
-            if vm is not None:
+            if vm is not None and l in vm.circ:
                 ci = vm.circ[l]
                 s0, h0 = ci.spk_laterales, ci.syn_hebb
                 Xp = vm.traza(l, vm.aumentar(e[l - 1][None]))
@@ -708,7 +803,8 @@ class CerebroTasas(AprendizTresFactores):
                 cambio += float(np.sqrt(((dW * m).astype(np.float64) ** 2).sum()) /
                                 (np.sqrt((red.W[l].astype(np.float64) ** 2).sum()) + 1e-12))
             red.W[l] += dW * m
-            red.b[l] += db
+            if "sesgos" not in self.sin:
+                red.b[l] += db
             self._syn += n
             c["syn_red"] += n
             if ph is not None:
@@ -775,6 +871,7 @@ class CerebroTasas(AprendizTresFactores):
         símbolo de la asamblea como enseñanza del apical de salida y la misma plasticidad; sin
         entrada sensorial ni detectores. Los spikes y las sinapsis se cobran como aprender."""
         c = self.cuenta
+        self._durmio = True
         c["pasos_dormido"] += 1
         m = min(self.repasos_por_paso, self.pendientes)
         g = self.sn.generar(m) if self.sn is not None else self.hip.generar(m)
@@ -795,7 +892,7 @@ class CerebroTasas(AprendizTresFactores):
                 dW = (red.eta * np.outer(d[l], e[l - 1])).astype(red.W[l].dtype)
                 db = (red.eta * d[l]).astype(red.b[l].dtype)
                 vm = getattr(self, "vm", None)
-                if vm is not None:
+                if vm is not None and l in vm.circ:
                     # la traza de la velocidad por modo, sin actualizar sus estadísticas: dormida, la
                     # red no observa. Los spikes laterales de la traza se cobran
                     s0 = vm.spk_sin_observar
@@ -812,7 +909,8 @@ class CerebroTasas(AprendizTresFactores):
                 mk = np.abs(dW) >= self.resolucion
                 n_syn += int(mk.sum())
                 red.W[l] += dW * mk
-                red.b[l] += db
+                if "sesgos" not in self.sin:
+                    red.b[l] += db
             self._spk += sp
             self._syn += n_syn
             c["spk_aprender"] += sp
@@ -898,6 +996,8 @@ class CerebroTasas(AprendizTresFactores):
         y = e[-1][:4].astype(np.float64)
         self.pred = (y + self.eps_pred) / (y.sum() + 4 * self.eps_pred)
         h = np.concatenate([e[l] for l in range(1, self.red.L)]).astype(np.float64)
+        if self.mira is not None:
+            x = np.asarray(x) * self.mira
         xn = x / (np.linalg.norm(x) + 1e-9)
         self.h = h
         self.phi = np.concatenate([3.0 * xn, self.escala_rasgos * h])
@@ -948,6 +1048,8 @@ class CerebroTasas(AprendizTresFactores):
             S = self.balance ** 2 / self.potencia if self.potencia > 0 else 0.0
             self.cuenta["silencio"] = self.cuenta.get("silencio", 0.0) + S
             n_exp *= S
+        if self.sustento and self.cobrado > 0.0:
+            n_exp = 0.0
         return n_exp
 
     def _sesgo_explorar(self) -> np.ndarray:
@@ -1049,9 +1151,12 @@ class CerebroTasas(AprendizTresFactores):
             return
         if self.ca is not None:
             ganancia = ganancia * self.ganancia_accion(delta)
-        k = ganancia * delta / (1.0 + float(self.phi @ self.phi))
+        norma = 1.0 + float(self.phi @ self.phi)
+        if "norma_paso" in self.sin:
+            norma = self._norma0 = self._norma0 or norma
+        k = ganancia * delta / norma
         self._aplicar(self.w_c, g.eta_critico * k * self.w_c.eleg)
-        k_a = k if d_u == 0.0 else ganancia * delta_actor / (1.0 + float(self.phi @ self.phi))
+        k_a = k if d_u == 0.0 else ganancia * delta_actor / norma
         self._aplicar(self.W_a, g.eta_actor * k_a * self.W_a.eleg)
         if self.capas_tf and self.plasticidad != "congelada":
             p = self.probabilidad_evento(self._nec, self._E)
@@ -1108,6 +1213,11 @@ class CerebroTasas(AprendizTresFactores):
         self.w_c.eleg[0] += self.phi
         self.W_a.eleg *= gl
         self.W_a.eleg += np.outer(oh - pi, self.phi)
+        # lo que no tiene elegibilidad no aprende: sus pesos nacen en 0 y ahí quedan
+        if "rasgos_actor" in self.sin:
+            self.W_a.eleg[:, self.n_entrada:] = 0.0
+        if "rasgos_critico" in self.sin:
+            self.w_c.eleg[:, self.n_entrada:] = 0.0
         self._a_prev = a
         if self.capas_tf and self._e is not None:
             for l, x in self._psi_tf(self._e, oh, pi).items():
@@ -1189,7 +1299,7 @@ class CerebroTasas(AprendizTresFactores):
         red = self.red
         n_syn = 0
         for l in self.capas:
-            if self.vm is not None:
+            if self.vm is not None and l in self.vm.circ:
                 # la traza sin observar; sus spikes laterales se cobran (como en el sueño)
                 s0 = self.vm.spk_sin_observar
                 Xp = self.vm.traza(l, self.vm.aumentar(e[l - 1][None]), observar=False)
@@ -1210,7 +1320,8 @@ class CerebroTasas(AprendizTresFactores):
             m = np.abs(dW) >= self.resolucion
             n_syn += int(m.sum())
             red.W[l] += dW * m
-            red.b[l] += db
+            if "sesgos" not in self.sin:
+                red.b[l] += db
         self._syn += n_syn
         self.cuenta["syn_red"] += n_syn
 

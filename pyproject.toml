@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bioelastic-snn"
-version = "0.2.0"
+version = "0.3.0"
 description = "SNN bio-elástica y profunda de aprendizaje online, agnóstica a la modalidad"
 readme = "README.md"
 requires-python = ">=3.10"

@@ -163,13 +163,15 @@ def test_interfaz_usa_el_cerebro_tal_como_esta(version):
     red = ag.red
     assert type(red) is CerebroTasas
     assert red.n_acciones == 3 and len(red.sentidos) == N_SENTIDOS
-    esperado = {"default": ("logodds", True, 0.3, "completa"), "logodds_sin_modos": ("logodds", False, 0.1, "completa"),
+    esperado = {"default": ("logodds", True, 0.3, "completa"), "sin_sueno": ("logodds", True, 0.3, "completa"),
+                "logodds_sin_modos": ("logodds", False, 0.1, "completa"),
                 "h3c_sin_modos": ("h3c", False, 0.1, "completa"), "reservorio": ("logodds", True, 0.3, "reservorio"),
                 "actor_directo": ("logodds", True, 0.3, "completa")}
     sal, modos, eta, plast = esperado[version]
     assert red.red.salida == sal and (red.vm is not None) == modos and red.red.eta == pytest.approx(eta)
     assert red.plasticidad == plast and red.compuerta == "alostatica_informacion" and red.periodo_critico == 4000
     assert red.escala_rasgos == (0.0 if version == "actor_directo" else 1.0)
+    assert (red.sn is not None) == (version == "default")
     r = jugar(ag, CFG, 11, 600)
     assert r["spikes_por_paso"] > 0 and red.cuenta["eventos"] > 0
     assert len(r["eventos"]) > 0

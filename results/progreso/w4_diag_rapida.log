@@ -1,0 +1,16 @@
+viva                  vida 29928 [29785, 30072] mueren 1/60 acierto 0.980 [0.978, 0.982] balance x1000 0.001 [-0.001, 0.003] | x1000: ingreso 1.838 gasto 1.819 penalidad 0.018 dolor 0.000 recorte 0.002
+viva_sin_nuevas       vida 30000 [30000, 30000] mueren 0/60 acierto 0.999 [0.999, 0.999] balance x1000 -0.001 [-0.002, 0.000] | x1000: ingreso 1.817 gasto 1.818 penalidad 0.000 dolor 0.000 recorte 0.000
+congelada             vida 19587 [18422, 20751] mueren 56/60 acierto 0.966 [0.962, 0.970] balance x1000 -0.054 [-0.058, -0.049] | x1000: ingreso 1.789 gasto 1.819 penalidad 0.024 dolor 0.000 recorte 0.002
+congelada_sin_nuevas  vida 30000 [30000, 30000] mueren 0/60 acierto 0.999 [0.999, 0.999] balance x1000 -0.001 [-0.002, 0.000] | x1000: ingreso 1.817 gasto 1.818 penalidad 0.000 dolor 0.000 recorte 0.000
+azar_0.05             vida 30000 [30000, 30000] mueren 0/60 acierto 0.978 [0.976, 0.980] balance x1000 0.007 [0.006, 0.009] | x1000: ingreso 1.914 gasto 1.884 penalidad 0.020 dolor 0.002 recorte 0.007
+                      contra viva: vida 72 [-72, 215] acierto -0.0018 [-0.0046, 0.0010]  pasos desviados 0.048
+azar_0.2              vida 30000 [30000, 30000] mueren 0/60 acierto 0.979 [0.977, 0.982] balance x1000 0.215 [0.207, 0.224] | x1000: ingreso 2.337 gasto 2.086 penalidad 0.025 dolor 0.010 recorte 0.216
+                      contra viva: vida 72 [-72, 215] acierto -0.0007 [-0.0031, 0.0017]  pasos desviados 0.196
+azar_0.5              vida 30000 [30000, 30000] mueren 0/60 acierto 0.976 [0.973, 0.978] balance x1000 0.801 [0.780, 0.823] | x1000: ingreso 3.358 gasto 2.494 penalidad 0.036 dolor 0.026 recorte 0.802
+                      contra viva: vida 72 [-72, 215] acierto -0.0046 [-0.0073, -0.0018]  pasos desviados 0.487
+mirar_0.05            vida 30000 [30000, 30000] mueren 0/60 acierto 0.979 [0.976, 0.981] balance x1000 -0.000 [-0.001, 0.001] | x1000: ingreso 1.874 gasto 1.856 penalidad 0.018 dolor 0.000 recorte 0.002
+                      contra viva: vida 72 [-72, 215] acierto -0.0016 [-0.0043, 0.0010]  pasos desviados 0.048
+mirar_0.2             vida 30000 [30000, 30000] mueren 0/60 acierto 0.976 [0.974, 0.978] balance x1000 0.002 [0.001, 0.003] | x1000: ingreso 1.993 gasto 1.968 penalidad 0.023 dolor 0.000 recorte 0.002
+                      contra viva: vida 72 [-72, 215] acierto -0.0044 [-0.0071, -0.0017]  pasos desviados 0.191
+mirar_0.5             vida 30000 [30000, 30000] mueren 0/60 acierto 0.964 [0.960, 0.967] balance x1000 0.000 [-0.001, 0.002] | x1000: ingreso 2.216 gasto 2.187 penalidad 0.029 dolor 0.000 recorte 0.002
+                      contra viva: vida 72 [-72, 215] acierto -0.0164 [-0.0199, -0.0128]  pasos desviados 0.470

@@ -14,7 +14,7 @@ import numpy as np
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 from bioelastic.mundo import desafios as D  # noqa: E402
-from bioelastic.mundo.pong import VERSIONES  # noqa: E402
+from bioelastic.mundo.pong import VERSIONES, base_anterior  # noqa: E402
 
 VERSIONES.setdefault("sil", dict(explorar=1000.0, silencio=True))
 VERSIONES.setdefault("sil_suf", dict(explorar=1000.0, silencio=True, suficiencia=True))
@@ -40,6 +40,7 @@ def medir(juego: dict, version: str, pasos: int, semilla: int = 10000) -> dict:
 
 
 if __name__ == "__main__":
+    base_anterior()         # medición cerrada: su «default» es el de entonces, sin sueño (README 6.26)
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 12000
     out = []
     for j in ({"juego": "montana"}, {"juego": "pong"}, {"juego": "carro"}, {"juego": "atrapar"}):

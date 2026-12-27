@@ -59,4 +59,6 @@ def main(variante: str, semilla: int, cuadros_tramo: int = 600, rapido: int = 3,
 
 
 if __name__ == "__main__":
+    from bioelastic.mundo.pong import base_anterior
+    base_anterior()         # medición cerrada: su «default» es el de entonces, sin sueño (README 6.26)
     main(sys.argv[1], int(sys.argv[2]))

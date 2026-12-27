@@ -48,6 +48,7 @@ from bioelastic.mundo import Agente, Mundo, config  # noqa: E402
 from bioelastic.mundo.mundo import contenido_segun_flujos  # noqa: E402
 from bioelastic.mundo.agente import indices_sentidos  # noqa: E402
 from bioelastic.mundo.cerebro import CerebroTasas  # noqa: E402
+from bioelastic.mundo.genoma import Genoma  # noqa: E402
 from bioelastic.mundo.senales import Curiosidad  # noqa: E402
 
 EXP = os.environ.get("NECESIDAD", "3")
@@ -348,9 +349,9 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
         return "minimo"          # el aprendiz mínimo con la tabla del modelo del mundo
     plasticidad, compuerta, *extra = spec
     # sin período crítico salvo que la condición lo pida (necesidad 1 a 5 se midieron sin él), y con
-    # la salida de H3c salvo que la condición pida la de log-odds: las condiciones viejas no cambian
+    # la salida de H3c salvo que la condición pida la de log-odds, y sin sueño salvo que lo pida: las condiciones viejas no cambian
     # con el default del cerebro
-    kw = {"periodo_critico": 0, "salida": "h3c", "modos": 0.0, "rala": 0}
+    kw = {"periodo_critico": 0, "salida": "h3c", "modos": 0.0, "rala": 0, "sueno": None}
     marcas = {"crianza": lambda: d["crianza"]["pasos"], "tau_mundo": lambda: d["proyeccion"],
               "eta_logodds": lambda: d["eta_logodds"], "eta_modos": lambda: d["eta_modos"],
               "eps_modos": lambda: d["eps_modos"], "sueno_mundo": lambda: d["sueno"],
@@ -363,6 +364,7 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
     rt = d["red_tasas"]
     eta = kw.pop("eta", rt["eta"])
     tendencia = float(kw.pop("tendencia", 0.0) or 0.0)    # de la Emocion del agente, no del cerebro (6.23)
+    genes = kw.pop("genes", None)                         # del agente: genes distintos de los del default (6.38)
 
     def f(n_in, n_acc, g, rng):
         return CerebroTasas(n_in, n_acc, g, rng, plasticidad=plasticidad, compuerta=compuerta,
@@ -372,6 +374,7 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
                             theta=d.get("theta") or 0.6, delta=d.get("delta") or 0.05,
                             tau_lento=d.get("tau_lento") or 1000.0, **kw)
     f.tendencia = tendencia
+    f.genes = genes
     return f
 
 
@@ -399,7 +402,9 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
     m = Mundo(config(**mk), semilla=semilla)
     cfg = m.cfg
     fab = fabrica(cond, semilla, d, cfg.K)
-    ag = Agente(semilla=10_000 + semilla, K=cfg.K, aprendiz=fab, tendencia=getattr(fab, "tendencia", 0.0))
+    genes = getattr(fab, "genes", None)
+    ag = Agente(Genoma.defecto().con(**genes) if genes else None, semilla=10_000 + semilla, K=cfg.K, aprendiz=fab,
+                tendencia=getattr(fab, "tendencia", 0.0))
     if CONDICIONES.get(cond) == "tabla1":
         ag.curio = CuriosidadUnSimbolo(ag.g, cfg.K)
     if CONDICIONES.get(cond) == "tabla_ctx":
@@ -569,6 +574,7 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
             # velocidad por modo: lo mismo con el circuito lateral que estima los modos
             out["energia_aprender"] += c["syn_lateral"] * por_sin
             out.update({k: c[k] for k in ("syn_lateral", "spk_lateral")})
+            out["pasos_acotados"] = sum(ci.pasos_acotados for ci in ag.red.vm.circ.values())
         if getattr(ag.red, "rd", None) is not None:
             # repaso despierto: sus spikes y sinapsis ya están en spk_aprender, syn_red y syn_lectura; acá, aparte
             out.update({k: c[k] for k in ("barridos", "repasadas", "spk_repaso", "syn_repaso")})
