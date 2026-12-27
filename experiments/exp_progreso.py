@@ -121,7 +121,9 @@ def preparar(cond: str) -> None:
             self.delta_u = cola[int(azar.integers(len(cola)))]
         _aprender(self, delta, ganancia)
 
-    CerebroTasas.aprender = aprender if cond == "cu_tarde" or cond.endswith(("_azar", "_corta10")) else _aprender
+    cambia = cond == "cu_tarde" or cond.endswith(("_azar", "_corta10"))
+    CerebroTasas.aprender = aprender if cambia else _aprender
+    C.PARCHES[:] = [cond] if cambia else []          # ese cambio vive en Python: esa condición no va al núcleo
 
 
 def correr(mundo: str, conds, semillas, d: str, pasos: int | None = None) -> None:
