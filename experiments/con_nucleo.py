@@ -1,8 +1,9 @@
 """Las vidas de los corredores con el núcleo en Rust (README 4.4), en el mismo formato de caché que en Python.
 
-`exp_curiosidad` usa `juego` y `pong8`; `exp_factorial` y `exp_version`, `vida` directamente. Con NUCLEO=0 en el entorno, o si el mundo o la
+`exp_curiosidad` usa `juego` y `pong8`; `exp_factorial` y `exp_version`, `vida` directamente. Con BIOELASTIC_NUCLEO=0 en el entorno, o si el mundo o la
 condición no están en el núcleo, devuelven None y el corredor sigue con la referencia. El núcleo repite la referencia bit a bit con
-OPENBLAS_CORETYPE=Haswell y OPENBLAS_NUM_THREADS=1, puestos antes de importar NumPy: `preparar_entorno` en la primera línea del corredor.
+OPENBLAS_CORETYPE=Haswell y OPENBLAS_NUM_THREADS=1, puestos antes de importar NumPy: `preparar_entorno` en la primera línea del corredor. W4
+y los desafíos los corren exp_necesidad y exp_desafios con la misma variable.
 """
 from __future__ import annotations
 
@@ -17,10 +18,11 @@ def preparar_entorno() -> None:
     if "numpy" in sys.modules and any(os.environ.get(k) != v for k, v in ENTORNO.items()):
         raise RuntimeError("con_nucleo.preparar_entorno() va antes de importar NumPy")
     os.environ.update(ENTORNO)
+    os.environ.setdefault("BIOELASTIC_NUCLEO", "1")
 
 
 def activo() -> bool:
-    return os.environ.get("NUCLEO", "1") != "0" and all(os.environ.get(k) == v for k, v in ENTORNO.items())
+    return os.environ.get("BIOELASTIC_NUCLEO") == "1" and all(os.environ.get(k) == v for k, v in ENTORNO.items())
 
 
 def vida(mundo: str, version: str, semilla: int, pasos: int, serie: int = 0, cfg=None) -> dict | None:
