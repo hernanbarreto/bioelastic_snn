@@ -18,7 +18,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from bancos_capas import FlujoArbol, FlujoPercibido, FlujoVentanas, flujo  # noqa: E402
-from exp_capas import FORMA, SAL, _cache, _rango, ic, importa, llenas  # noqa: E402
+from exp_capas import FORMA, SAL, _cache, _rango, ic, importa, llenas, medida_de  # noqa: E402
 from pila_capas import Pila  # noqa: E402
 
 AQUI = Path(__file__).resolve().parent
@@ -214,10 +214,11 @@ def veredicto(q):
         for c in C["comparaciones"]:
             if c["a"] in D and c["contra"] in D and b in c.get("bancos", C["bancos"]):
                 s = sorted(set(D[c["a"]]) & set(D[c["contra"]]))
-                x, y = (np.array([D[k][i][C["medida"]] for i in s]) for k in (c["a"], c["contra"]))
+                q_ = medida_de([D[c["a"]][i] for i in s], [D[c["contra"]][i] for i in s], C["medida"], C["techo"])
+                x, y = (np.array([D[k][i][q_] for i in s]) for k in (c["a"], c["contra"]))
                 d, lo, hi = ic(x - y, C["confianza_por_mirada"])
                 r = "gana" if lo > 0 else "faltan vidas" if hi >= 0 else "daña" if importa(x.mean(), y.mean(), C["dano_relativo"]) else "pierde menos del margen"
-                out[f"{b}: {c['a']} - {c['contra']}"] = dict(n=len(s), dif=d, ic=[lo, hi], resultado=r)
+                out[f"{b}: {c['a']} - {c['contra']}"] = dict(n=len(s), dif=d, ic=[lo, hi], medida=q_, resultado=r)
                 print(f"  {c['a']} - {c['contra']}: {d:+.3f} [{lo:+.3f}, {hi:+.3f}], mejor en {int((x > y).sum())} de {len(s)}: {r}")
     (SAL / q / "veredicto.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
 

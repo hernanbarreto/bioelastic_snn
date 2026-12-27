@@ -263,6 +263,12 @@ def importa(a, c, rel=0.10):
     return bool(c - a >= rel * c or (1.0 - a) >= 1.5 * (1.0 - c))
 
 
+def medida_de(a, c, medida, techo):
+    """La medida con la que se comparan dos condiciones: la de los criterios, o el acierto en línea de toda la vida si las dos llegan al
+    techo, donde la primera ya no las separa. a y c: listas de resultados."""
+    return "en_linea" if min(np.mean([r[medida] for r in x]) for x in (a, c)) >= techo else medida
+
+
 def ic(d, conf):
     from scipy.stats import t
     d = np.asarray(d, float)
@@ -288,11 +294,12 @@ def veredicto():
             if a not in D or c not in D:
                 continue
             s = sorted(set(D[a]) & set(D[c]))
-            x = np.array([[D[k][i][C["medida"]] for i in s] for k in (a, c)])
+            q_ = medida_de([D[a][i] for i in s], [D[c][i] for i in s], C["medida"], C["techo"])
+            x = np.array([[D[k][i][q_] for i in s] for k in (a, c)])
             m, lo, hi = ic(x[0] - x[1], C["confianza_por_mirada"])
             r = "gana" if lo > 0 else ("daña" if hi < 0 and importa(x[0].mean(), x[1].mean(), C["dano_relativo"]) else ("pierde menos del margen" if hi < 0 else "faltan vidas"))
-            out[f"{b}: {a} - {c}"] = dict(n=len(s), dif=m, ic=[lo, hi], mejor=int((x[0] > x[1]).sum()), resultado=r)
-            print(f"  {a} - {c}: {m:+.3f} [{lo:+.3f}, {hi:+.3f}], mejor en {int((x[0] > x[1]).sum())} de {len(s)}: {r}")
+            out[f"{b}: {a} - {c}"] = dict(n=len(s), dif=m, ic=[lo, hi], mejor=int((x[0] > x[1]).sum()), medida=q_, resultado=r)
+            print(f"  {a} - {c}: {m:+.3f} [{lo:+.3f}, {hi:+.3f}], mejor en {int((x[0] > x[1]).sum())} de {len(s)}: {r}{' (en línea)' if q_ == 'en_linea' else ''}")
     (SAL / "veredicto.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
 
 
