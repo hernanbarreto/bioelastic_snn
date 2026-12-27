@@ -215,9 +215,16 @@ def direccion():
              "fija": dict(columna=1.0, azar_ida=0.3)}
     T = {}
     for nom, kw in casos.items():
-        for e in (0.01, 0.03, 0.1):
-            r = _cache(f"direccion/{nom}_{e}.json", lambda: correr("arbol", P, kw, (e,), _rango(C["piloto"]["semillas"]), C["muestras"]))
-            T.setdefault(nom, {})[e] = [x["final"] for x in r]
+        t, tasas = T.setdefault(nom, {}), [0.01, 0.03, 0.1]
+        for _ in range(3):                                         # la misma regla del borde que las piloto
+            for e in tasas:
+                if e not in t:
+                    t[e] = [x["final"] for x in _cache(f"direccion/{nom}_{e}.json", lambda e=e: correr(
+                        "arbol", P, kw, (e,), _rango(C["piloto"]["semillas"]), C["muestras"]))]
+            m = max(t, key=lambda k: np.mean(t[k]))
+            if m not in (min(t), max(t)):
+                break
+            tasas = [float(f"{m * (3.1623 if m == max(t) else 1 / 3.1623):.1g}")]
     for nom, t in T.items():
         e = max(t, key=lambda k: np.mean(t[k]))
         print(f"{nom:15s} tasa {e}: {np.mean(t[e]):.3f}  por semilla {np.round(t[e], 3)}  todas {({k: round(float(np.mean(v)), 3) for k, v in t.items()})}")

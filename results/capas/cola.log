@@ -362,3 +362,6 @@ Untracked files:
 	results/mundo/necesidad_cap/piloto/cap3@0.1_12000_12099.json
 
 no changes added to commit (use "git add" and/or "git commit -a")
+To https://github.com/hernanbarreto/bioelastic_snn
+ ! [remote rejected]   agent/capas -> agent/capas (cannot lock ref 'refs/heads/agent/capas': is at 77e0fe9c221fbc11838a64ef039ce402835ad23b but expected 6539e8414847cb54691ba7b95afcfd1145392f7f)
+error: failed to push some refs to 'https://github.com/hernanbarreto/bioelastic_snn'

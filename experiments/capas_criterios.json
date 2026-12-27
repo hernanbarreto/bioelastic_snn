@@ -38,11 +38,11 @@
   "regla": "mayor final medio; si la mejor queda en un borde se prueba un paso más hacia afuera (media década), hasta dos veces. Las piloto eligen la tasa y nada más"
  },
  "medicion": {
-  "semillas": "13000-13019",
-  "ampliacion": "13020-13039, una sola vez, para las comparaciones en duda"
+  "semillas": "13000-13099",
+  "miradas": 1
  },
- "confianza_por_mirada": 0.975,
- "confianza_nota": "dos miradas; 0.975 en cada una deja 0.05 en total",
+ "confianza_por_mirada": 0.95,
+ "confianza_nota": "una sola mirada, con 100 semillas",
  "dano_relativo": 0.1,
  "comparaciones": [
   {
@@ -154,5 +154,6 @@
   "abajo"
  ],
  "enmienda_5": "2026-12-27, con las piloto de arbol y habla y antes de medir ninguna semilla de medición: vueltas, prof_vueltas, todo y abajo hacen la piloto y no la medición. Las vueltas entraban solo si sumaban a prof y en las piloto quedan debajo con más gasto (arbol 0.945 contra 0.976; habla 0.696 contra 0.708): por la regla 11 no entran. Eso no demuestra que dañen. abajo, sola, es un daño grande y claro (0.370 y 0.395, contra 0.762 y 0.613 de la ancha). prof_abajo se mide, para cerrar el punto 3 con evidencia",
- "enmienda_6": "2026-12-27, antes de medir: el circuito de la velocidad por modo se calcula con las semillas apiladas, 2.6 veces más rápido. Son las mismas cuentas, iguales a dendritas/modos.py salvo redondeo (test_los_modos_apilados_son_los_del_cerebro). Las piloto _vm de arbol y parte de habla usaron el cálculo anterior; la medición entera usa este"
+ "enmienda_6": "2026-12-27, antes de medir: el circuito de la velocidad por modo se calcula con las semillas apiladas, 2.6 veces más rápido. Son las mismas cuentas, iguales a dendritas/modos.py salvo redondeo (test_los_modos_apilados_son_los_del_cerebro). Las piloto _vm de arbol y parte de habla usaron el cálculo anterior; la medición entera usa este",
+ "enmienda_7": "2026-12-27, antes de medir ninguna semilla de medición: con el motor en Rust (igual bit a bit a la referencia) la medición pasa de 20 a 100 semillas por condición, con una sola mirada y confianza 0.95. Se rehicieron con el cálculo vigente las piloto _vm de arbol y habla; las viejas están en results/capas/piloto_viejo. Cambia una elección: habla/prof_vm pasa de 0.03 a 0.01 (0.7501 y 0.7561; antes 0.7652 y 0.7530). El control de dirección, ya corrido en las piloto con la grilla 0.01, 0.03 y 0.1, tiene su mejor tasa en el borde en dos casos: se extiende media década con la misma regla de las piloto"
 }
