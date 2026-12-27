@@ -1541,7 +1541,8 @@ lotes: velocidad por modo, capa de abajo, vueltas, control y estado que viene. N
 
 **Muchas vidas juntas (el lote).** En `nucleo/lote/`, un motor en C++ hace avanzar a la vez muchas vidas que solo difieren en la semilla. La misma fuente compila para
 CPU, donde 16 vidas van en los registros, y para una placa de NVIDIA, donde cada hilo es una vida y los datos de 64 van entretejidos. Las vidas nacen y se resumen en
-Rust, con el código de siempre. Cubre los cinco juegos con el default, el sueño, los modos y la corteza profunda.
+Rust, con el código de siempre. Cubre los cinco juegos con el default 0.3.0 y con la candidata 0.4.0 (vuelta que aprende, exploración corregida y tasa 0.1), el sueño, los modos y
+la corteza profunda.
 
 *Fidelidad.* La placa se valida en eslabones:
 
@@ -1556,7 +1557,9 @@ Rust, con el código de siempre. Cubre los cinco juegos con el default, el sueñ
 El código intermedio para la placa ya sale con clang: no llama a ninguna biblioteca, todas sus operaciones redondean según IEEE y cada multiplicación con suma fusionada
 está escrita. Falta compilarlo con `nvcc`.
 
-*Equivalencia en distribución.* 192 vidas por brazo y por juego, con las mismas semillas; 50 000 pasos en Pong y CartPole y 30 000 en los demás; default. Nueve medidas: rendimiento
+La 0.4.0 da lo mismo, bit a bit, en los cinco juegos: 16 vidas por juego de 15 000 a 50 000 pasos, con 52 120 repasos en CartPole, y vidas más cortas por el camino de la placa.
+
+*Equivalencia en distribución.* Medida solo con el default 0.3.0; con la 0.4.0 falta. 192 vidas por brazo y por juego, con las mismas semillas; 50 000 pasos en Pong y CartPole y 30 000 en los demás; default. Nueve medidas: rendimiento
 final, episodios, spikes, sinapsis, repasos, eventos, recuerdos, alarmas y energía. Criterio fijado antes: el IC 95 % de la diferencia media tiene que caber en ±0.25 desvíos entre
 semillas.
 
@@ -1583,8 +1586,21 @@ mostró un daño claro, pero tampoco quedó demostrado que sea equivalente: es u
 para la placa. Aparte, el giro de las vidas sueltas pasó a registros de 512 bits: las vidas son las mismas y, contra la versión anterior turnándose, cuestan de 1.2 a 1.3 veces menos, salvo
 en MountainCar, donde da igual. La tabla de velocidad contra Python es de antes de ese cambio.
 
+*Lo que todavía no corre por lotes.* El lote lo rechaza con un error. El tamaño es una estimación, a partir de lo que ocupa cada pieza en Rust.
+
+| Pieza | Qué falta | Tamaño estimado | Costo por vida en la placa |
+|---|---|---|---|
+| `soltar` | dos medias de lo ganado y lo perdido y un término en el actor | 30 líneas | casi nulo |
+| Marco propio (`marco`) | la coordenada de cada línea y tres rasgos más en la lectura | 80 líneas | menos de 2 KB; la lectura crece en tres columnas |
+| Retomar una vida empezada | meter en el lote un hipocampo con recuerdos; hoy solo entran recién nacidas | 120 líneas en Rust, nada en el motor | ninguno |
+| Suficiencia y ramas | la prueba de los fallos, guardar y abrir ramas, los casos y la práctica | 800 líneas, casi todas de vida en vida | con ramas de la acción, unos 25 KB; en toda la red, 200 KB o más |
+| Vida de desafíos | el guion, el ojo común y que cada vida esté en un juego distinto, porque pasan de fase a destiempo. Los exámenes pueden seguir en Rust si una vida se puede sacar a mitad de camino | 400 líneas, y lo de retomar; con ramas, también lo suyo | los hilos de un grupo se separan mientras juegan juegos distintos |
+| W4 | el mundo y el agente enteros: ínsula, Pavlov, reflejos, apuesta y crianza | 900 líneas | las vidas terminan en momentos distintos: hay que reponer las que mueren o desperdiciar su lugar |
+
+Conviene ese orden. W4 es la más cara y la que más vidas pide en las mediciones. Los bancos de capas y los externos no son vidas: necesitan su propio motor.
+
 **La placa, cuando esté.** `python experiments/medir_lote.py --motor placa` compila con `nvcc`, comprueba en cada juego que las vidas sean iguales a las de CPU, se detiene si no lo son y mide
-pasos por segundo según la cantidad de vidas, en 64 y en 32 bits, con giro propio y común. Con `--motor cpu` corre el mismo recorrido como ensayo.
+pasos por segundo según la cantidad de vidas, en 64 y en 32 bits, con giro propio y común. `--cerebro` cambia la configuración. Con `--motor cpu` corre el mismo recorrido como ensayo.
 
 - **Memoria.** De 0.8 a 1.9 MB por vida de 50 000 pasos, según el juego: en 32 GB entran más de 16 000 vidas.
 - **Placa.** Una de NVIDIA con mucha memoria y ancho de banda. De referencia, la [RTX 5090](https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090.html): 32 GB y
