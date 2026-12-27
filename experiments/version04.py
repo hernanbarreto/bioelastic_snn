@@ -137,7 +137,7 @@ def veredicto():
            for q in ("default", "misma_tasa", "mejor_anterior")}
     suma = {f"{w}:{k}": round(j["mejor_anterior"]["diferencia"] / j["mejor_anterior"]["margen"], 3) for w, r in V.items() for k, j in r.items()
             if k in C["mundos"][w]["deciden"] and "mejor_anterior" in j and j["mejor_anterior"]["diferencia"] < 0}
-    entra = bool(res["default"]["gana"] and res["misma_tasa"]["gana"] and not any(r["daña"] for r in res.values()))
+    entra = "sin decidir" if set(falta) - {"breakout"} else bool(res["default"]["gana"] and res["misma_tasa"]["gana"] and not any(r["daña"] for r in res.values()))
     print(json.dumps({"falta": falta, "resumen": res, "perdidas_sobre_el_margen": suma, "entra": entra}, indent=1, ensure_ascii=False))
     _guardar(SAL / "veredicto.json", {"falta": falta, "resumen": res, "perdidas_sobre_el_margen": suma, "entra": entra, "mundos": V})
 
