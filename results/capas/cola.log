@@ -43,3 +43,16 @@ Untracked files:
 	experiments/fijar_capas.sh
 
 nothing added to commit but untracked files present (use "git add" to track)
+On branch agent/capas
+Your branch is ahead of 'origin/agent/capas' by 2 commits.
+  (use "git push" to publish your local commits)
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   README.md
+	modified:   bioelastic/dendritas/profunda.py
+	modified:   bioelastic/mundo/cerebro.py
+	modified:   experiments/exp_externo.py
+
+no changes added to commit (use "git add" and/or "git commit -a")
