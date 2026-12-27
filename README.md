@@ -731,6 +731,17 @@ sustituto de tasas no se trasladó a spikes ([6.1.5](#615-etapa-3-crédito-entre
 12. **Cada pieza se juzga también por lo que deja aprovechar** (metadato: 2026-12-27). Conservar lo aprendido no alcanza si queda aislado. Las piezas
     de memoria y de capas se miden, además, por si lo aprendido ayuda en un problema distinto (punto 5 del principio rector).
 
+13. **Decide el balance contra la red vigente, en la vida entera** (metadato: 2026-12-27). Corrige cómo se usan los cortes que fija el propio proyecto.
+    - **La pregunta es una:** con la pieza, ¿la red es mejor que la vigente? Se responde sobre la vida completa: cuánto tarda en dominar todo, cuánto acierta,
+      cuánto conserva y cuánto gasta, en ese orden de prioridad.
+    - **Un corte escrito de antemano no deja afuera a una pieza.** Sirve para saber cuántas vidas hacen falta y para refutar una explicación. Que una pieza no funcione
+      como se predijo cambia lo que se sabe de ella, no lo que aporta.
+    - **La comparación es con la vigente.** Ser peor que otra candidata, o fallar donde la vigente también falla, no es un daño.
+    - **Una pérdida chica se informa y se pesa.** También la del corte por tasa de error de la regla 9: avisa, no veta. Queda afuera lo que empeora el balance, o lo que
+      hace perder una capacidad.
+    - **El caso que lo mostró:** notar el cambio al ver se dio por refutado porque en el espejo cambia de rama en más del 20 % de las vidas, un límite elegido a mano. Contra la
+      vigente, en el espejo no pierde: vuelve a dominar en 24 631 pasos contra 25 618, IC [−3 165, 5 138].
+
 **Reorientación: necesidad, plasticidad y supervivencia** (metadato: 2026-12-19). La etapa 3
 enseñó cada capa con la etiqueta de la respuesta correcta transportada por reglas locales, el
 problema clásico del campo. El avance fue chico: la sonda de la capa 3 pasó de 27.49 % (H3d) a
