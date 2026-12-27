@@ -9,6 +9,7 @@ const NORMA_MAX: f64 = 1.5;
 const LOTE: usize = 64;
 const ALFA: f64 = 0.5;
 
+#[derive(Clone)]
 pub struct Circuito {
     /// Entradas (con el 1 del sesgo) y neuronas laterales.
     pub n: usize,

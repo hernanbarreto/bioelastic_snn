@@ -7,8 +7,9 @@ use std::sync::Mutex;
 
 use serde_json::{json, Value};
 
+use crate::desafios::{correr_cadena, correr_desafios, ConfCadena, ConfVidaDesafios};
 use crate::mate::{Desempate, Funciones, Lazo};
-use crate::vida::{correr, ConfVida};
+use crate::vida::{correr, correr_w4, ConfVida, ConfVidaW4};
 
 /// Los lazos de NumPy, o todos nulos para usar las funciones propias.
 #[repr(C)]
@@ -45,19 +46,28 @@ pub(crate) fn a_c(v: Value) -> *mut c_char {
     CString::new(v.to_string()).unwrap_or_default().into_raw()
 }
 
-/// Corre una lista de vidas independientes, a lo sumo `hilos` a la vez. Devuelve la lista de resultados, en JSON; se libera con
-/// `tasas_liberar`.
+/// Corre una lista de vidas independientes, a lo sumo `hilos` a la vez: de un juego (tipo 0), de desafíos (1), de W4 (2) o
+/// cadenas de llegadas (3). Devuelve la lista
+/// de resultados, en JSON; se libera con `tasas_liberar`.
 ///
 /// # Safety
 /// `json` son `n` bytes de UTF-8 válidos durante la llamada, y cada lazo no nulo es el de NumPy de esa función.
 #[no_mangle]
-pub unsafe extern "C" fn tasas_vidas(json: *const u8, n: usize, hilos: usize, lazos: Lazos) -> *mut c_char {
+pub unsafe extern "C" fn tasas_vidas(tipo: i32, json: *const u8, n: usize, hilos: usize, lazos: Lazos) -> *mut c_char {
     // SEGURIDAD: lo garantiza quien llama.
     let (datos, fx) = unsafe { (std::slice::from_raw_parts(json, n), lazos.funciones()) };
-    a_c(protegida(|| {
-        let vidas: Vec<ConfVida> = serde_json::from_slice(datos).map_err(|e| e.to_string())?;
-        Ok(Value::Array(en_paralelo(vidas, hilos, |c| protegida(|| correr(c, fx)))))
+    a_c(protegida(|| match tipo {
+        0 => varias(datos, hilos, |c: ConfVida| correr(c, fx)),
+        1 => varias(datos, hilos, |c: ConfVidaDesafios| correr_desafios(c, fx)),
+        2 => varias(datos, hilos, |c: ConfVidaW4| correr_w4(c, fx)),
+        3 => varias(datos, hilos, |c: ConfCadena| correr_cadena(c, fx)),
+        _ => Err(format!("tipo de vida {tipo} desconocido")),
     }))
+}
+
+fn varias<C: serde::de::DeserializeOwned + Send>(datos: &[u8], hilos: usize, f: impl Fn(C) -> Result<Value, String> + Sync) -> Result<Value, String> {
+    let vidas: Vec<C> = serde_json::from_slice(datos).map_err(|e| e.to_string())?;
+    Ok(Value::Array(en_paralelo(vidas, hilos, |c| protegida(|| f(c)))))
 }
 
 /// Cada hilo toma la siguiente tarea que falta; los resultados salen en el orden de entrada.

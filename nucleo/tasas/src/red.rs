@@ -68,6 +68,7 @@ impl Forma {
     }
 }
 
+#[derive(Clone)]
 pub struct Red {
     pub forma: Forma,
     pub w: Vec<f32>,
@@ -107,29 +108,12 @@ impl Red {
 
     /// Las actividades de todas las capas con la entrada que ya está en e[0].
     pub fn propagar(&self, e: &mut [f32], fx: &Funciones) {
-        let f = &self.forma;
-        for l in 1..=f.capas() {
-            let (abajo, arriba) = e.split_at_mut(f.e[l]);
-            let (x, z) = (&abajo[f.e[l - 1]..], &mut arriba[..f.tam[l]]);
-            sgemv(&self.w[f.rw(l)], x, z);
-            for (v, b) in z.iter_mut().zip(&self.b[f.rb(l)]) {
-                *v = -(GAIN * (*v + *b) - 2.0);
-            }
-            fx.exp_f(z);
-            for v in z.iter_mut() {
-                *v = 1.0 / (1.0 + *v);
-            }
-        }
+        propagar(&self.forma, &self.w, &self.b, e, fx)
     }
 
     /// Spikes esperados de una propagación: ocultas y salida.
     pub fn spikes(&self, e: &[f32]) -> f64 {
-        let f = &self.forma;
-        let mut s = 0f32;
-        for l in 1..=f.capas() {
-            s += suma_f(&e[f.re(l)]);
-        }
-        redondear(self.k_spk * s as f64)
+        spikes(&self.forma, self.k_spk, e)
     }
 
     /// El error de cada capa (d[l] en el lugar de e[l]) cuando llega `simbolo` a la salida de 4.
@@ -193,4 +177,28 @@ impl Red {
         }
         total
     }
+}
+
+/// Una propagación con los pesos w y b.
+pub fn propagar(f: &Forma, w: &[f32], b: &[f32], e: &mut [f32], fx: &Funciones) {
+    for l in 1..=f.capas() {
+        let (abajo, arriba) = e.split_at_mut(f.e[l]);
+        let (x, z) = (&abajo[f.e[l - 1]..], &mut arriba[..f.tam[l]]);
+        sgemv(&w[f.rw(l)], x, z);
+        for (v, b) in z.iter_mut().zip(&b[f.rb(l)]) {
+            *v = -(GAIN * (*v + *b) - 2.0);
+        }
+        fx.exp_f(z);
+        for v in z.iter_mut() {
+            *v = 1.0 / (1.0 + *v);
+        }
+    }
+}
+
+pub fn spikes(f: &Forma, k_spk: f64, e: &[f32]) -> f64 {
+    let mut s = 0f32;
+    for l in 1..=f.capas() {
+        s += suma_f(&e[f.re(l)]);
+    }
+    redondear(k_spk * s as f64)
 }

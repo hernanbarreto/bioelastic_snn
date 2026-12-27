@@ -35,6 +35,11 @@ pub struct ConfSueno {
     pub separacion: bool,
     pub indice: bool,
     pub reposo: bool,
+    /// Repasar sin dormir, mientras el hambre no llegue a `reserva`.
+    pub goteo: bool,
+    pub reserva: f64,
+    /// El giro dentado y guardar un episodio se pagan.
+    pub cobra_hipocampo: bool,
 }
 
 impl Default for ConfSueno {
@@ -64,11 +69,15 @@ impl Default for ConfSueno {
             separacion: true,
             indice: true,
             reposo: false,
+            goteo: false,
+            reserva: 0.25,
+            cobra_hipocampo: false,
         }
     }
 }
 
 /// Una clase en un contexto.
+#[derive(Clone)]
 pub struct Asamblea {
     pub clase: usize,
     pub contexto: usize,
@@ -86,6 +95,7 @@ pub struct Asamblea {
     validos: usize,
 }
 
+#[derive(Clone)]
 pub struct Hipocampo {
     n: usize,
     c: ConfSueno,
@@ -107,6 +117,8 @@ pub struct Hipocampo {
     indice: HashMap<u64, usize>,
     pub confirmados: u64,
     pub refutados: u64,
+    /// Episodios escritos en la vida.
+    pub guardados: u64,
     // lugar de trabajo
     act: Vec<f32>,
     orden: Vec<u16>,
@@ -156,6 +168,7 @@ impl Hipocampo {
             indice: HashMap::new(),
             confirmados: 0,
             refutados: 0,
+            guardados: 0,
             act: vec![0.0; c.n_dg],
             orden: Vec::with_capacity(c.n_dg),
             empate: vec![0; c.k_dg],
@@ -320,6 +333,7 @@ impl Hipocampo {
             }
             ep
         };
+        self.guardados += 1;
         self.x[ep * n..(ep + 1) * n].copy_from_slice(&self.q);
         self.y[ep] = clase as u8;
         self.refutado[ep] = false;
@@ -421,6 +435,7 @@ impl Hipocampo {
 }
 
 /// La necesidad de dormir: el olvido que la red detecta en sí misma.
+#[derive(Clone)]
 pub struct Vigilancia {
     pub theta_on: f64,
     pub theta_off: f64,

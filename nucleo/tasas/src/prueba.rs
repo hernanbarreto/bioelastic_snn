@@ -23,6 +23,7 @@ pub unsafe extern "C" fn prueba_f32(op: i32, m: usize, n: usize, k: usize, a: *c
             vm(c, n).copy_from_slice(v(a, n));
             Funciones::propias().exp_f(vm(c, n))
         }
+        5 => *c = blas::sdot(v(a, n), v(b, n)),
         _ => unreachable!(),
     }
 }
