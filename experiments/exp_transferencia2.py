@@ -4,6 +4,7 @@
     exp_transferencia2.py leer
     exp_transferencia2.py recien primera|ampliacion [mundo,mundo]           # la recién nacida en los juegos y en W4
     exp_transferencia2.py leer_recien
+    exp_transferencia2.py sol primera|ampliacion, leer_sol                  # soltar sola (enmienda 1)
 """
 from __future__ import annotations
 
@@ -108,10 +109,10 @@ def leer() -> dict:
 
 
 # ------------------------------------------------------------------ la recién nacida, sin transferencia
-def _banco():
+def _banco(cual: str = "ant"):
     os.environ["FORMA"], os.environ["PIEZA"] = "sus", "sil"
     import medir_silencio as M
-    q = CR["aparte_recien_nacida"]
+    q = CR["aparte_recien_nacida"] if cual == "ant" else {"verdad_en": [], **CR["enmienda_1"]["sol_sola"]}
     M.P.C.SALIDA = M.P.SALIDA = SALIDA / "recien"
     N = M.C._necesidad()
     N.SALIDA = SALIDA / "recien" / "w4"
@@ -122,14 +123,14 @@ def _banco():
     return M, q
 
 
-def recien(tanda: str, mundos=None) -> None:
-    M, q = _banco()
+def recien(tanda: str, mundos=None, cual: str = "ant") -> None:
+    M, q = _banco(cual)
     for m in mundos or q["mundos"]:
         M.correr(m, tanda, [c for c in q["condiciones"] if c != "verdad" or m in q["verdad_en"]])
 
 
-def leer_recien() -> dict:
-    M, q = _banco()
+def leer_recien(cual: str = "ant") -> dict:
+    M, q = _banco(cual)
     out = {}
     for m in q["mundos"]:
         for c in q["condiciones"]:
@@ -149,10 +150,11 @@ def leer_recien() -> dict:
             for k in ("regla_8", "tempranas", "spikes"):
                 if k in a:
                     print("   ", k, a[k])
-    (SALIDA / "recien" / "informe.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    (SALIDA / "recien" / f"informe_{cual}.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
     return out
 
 
 if __name__ == "__main__":
-    f = {"correr": correr, "leer": leer, "recien": recien, "leer_recien": leer_recien}[sys.argv[1]]
+    f = {"correr": correr, "leer": leer, "recien": recien, "leer_recien": leer_recien,
+         "sol": lambda t, m=None: recien(t, m, "sol"), "leer_sol": lambda: leer_recien("sol")}[sys.argv[1]]
     f(*sys.argv[2:3], *[x.split(",") for x in sys.argv[3:4]])

@@ -6,5 +6,7 @@ guardar() { git add results/transferencia/medicion && git commit -qm "Transferen
 ( while sleep 1200; do guardar; done ) & S=$!
 trap 'kill $S 2>/dev/null' EXIT
 nice python3 experiments/exp_transferencia2.py correr primera && nice python3 experiments/exp_transferencia2.py recien primera
+nice python3 experiments/exp_transferencia2.py sol primera
+nice python3 experiments/exp_transferencia2.py correr ampliacion ant_permutado,marco_mudo,marco_azar_mudo,sol_mudo
 guardar
-echo LISTO primera
+echo LISTO enmienda 1

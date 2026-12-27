@@ -1231,3 +1231,4 @@ acrobot antsol s41228 cpu 2s final -99.150 llega True pasos_hasta 31238.000 epis
 acrobot default s41229 cpu 2s final -102.490 llega True pasos_hasta 67043.000 episodios 1577 spikes 1184.438 exitos 1506 alguna_cima True primer_exito 13884.000 primer_exito_episodio 28.000
 acrobot ant s41229 cpu 2s final -102.180 llega True pasos_hasta 33944.000 episodios 1729 spikes 1057.941 exitos 1710 alguna_cima True primer_exito 6342.000 primer_exito_episodio 13.000
 acrobot antsol s41229 cpu 2s final -102.180 llega True pasos_hasta 33944.000 episodios 1729 spikes 1057.941 exitos 1710 alguna_cima True primer_exito 6342.000 primer_exito_episodio 13.000
+LISTO primera
