@@ -138,6 +138,13 @@ impl Desafios {
     }
 }
 
+impl Desafios {
+    /// En atrapar, la pelota está encima de la paleta.
+    pub fn alineada(&self) -> bool {
+        matches!(&self.j, Juego::Atrapar(m) if m.alineada())
+    }
+}
+
 fn crear(d: &Desafio, b: &Bases, semilla: u64, i: u64, fx: Funciones) -> Juego {
     let s = SecuenciaSemilla::nueva(&[semilla, 1234, i]).estado32(1)[0] as u64;
     match d.juego.as_str() {

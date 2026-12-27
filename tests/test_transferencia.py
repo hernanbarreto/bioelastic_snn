@@ -33,12 +33,13 @@ def test_corre_repite_y_se_lee(chico, capsys):
     assert set(r["propio duerme"]) == {"n", "pong->atrapar contra nueva->atrapar", "pong->atrapar contra carro->atrapar", "carro->atrapar contra nueva->atrapar"}
 
 
-PIEZAS = [dict(lee_anticipo=6.0), dict(castigo=0.5), dict(lee_anticipo=6.0, castigo=1.0, sin=("rasgos_actor", "rasgos_critico"))]
+PIEZAS = [dict(lee_anticipo=6.0), dict(lee_anticipo=dict(k=6.0, azar=True)), dict(soltar=0.01),
+          dict(lee_anticipo=6.0, soltar=0.05, tau_soltar=200.0, sin=("rasgos_actor", "rasgos_critico"))]
 
 
 @pytest.mark.parametrize("kw", PIEZAS)
 def test_las_piezas_son_iguales_en_el_nucleo(kw):
-    """Leer lo que anticipa y el castigo que no se satura, en Python y en Rust, con los mundos de otra apariencia."""
+    """Leer lo que anticipa y soltar el hábito, en Python y en Rust, con los mundos de otra apariencia."""
     import os
     if os.environ.get("OPENBLAS_CORETYPE") != "Haswell":
         pytest.skip("pide OPENBLAS_CORETYPE=Haswell")
@@ -72,29 +73,31 @@ def test_apagadas_son_el_default():
             o = m.paso(ag.paso(o), ag.spikes, ag.sinapsis)
         return ag, o.E
 
-    (a, x), (b, y), (c, z) = vida(), vida(lee_anticipo=0.0, castigo=0.0), vida(lee_anticipo=6.0, castigo=0.5)
+    (a, x), (b, y), (c, z) = vida(), vida(lee_anticipo=0.0, soltar=0.0), vida(lee_anticipo=6.0, soltar=0.01)
     assert x == y and np.array_equal(a.red.W_a.w, b.red.W_a.w) and all(np.array_equal(p, q) for p, q in zip(a.red.red.W[1:], b.red.red.W[1:]))
     assert z != x and c.red.phi.size == a.red.phi.size + 4 and abs(c.red.phi[-4:].sum()) < 1e-9
     with pytest.raises(ValueError):
         vida(lee_anticipo=1.0, ramas=4, suficiencia=True, sueno=None)
 
 
-def test_el_castigo_baja_un_acto_seguro():
-    """Con pi = 1 la elegibilidad de siempre vale 0 y castigar no cambia nada; con la segunda traza, sí."""
+def test_suelta_solo_si_falla_y_anticipa_bien():
+    """Con pi = 1 castigar no cambia nada; soltar achica la preferencia, y solo si pierde más de lo que gana y anticipa bien."""
     import numpy as np
     from bioelastic.mundo.cerebro import CerebroTasas
     from bioelastic.mundo.genoma import Genoma
 
-    def logit(w):
-        r = CerebroTasas(6, 3, Genoma.defecto().valores(), np.random.default_rng(0), semilla=0, castigo=w, sueno=None)
+    def logit(rho, error=0.1, gana=0.0, pierde=0.01):
+        r = CerebroTasas(6, 3, Genoma.defecto().valores(), np.random.default_rng(0), semilla=0, soltar=rho, sueno=None)
         x = np.eye(6)[0]
         r.W_a.w[1, 0] = 20.0
         r.percibir(x, None)
         assert r.actuar(np.zeros(3), 0.5) == 1
+        r.error, r.gana, r.pierde = error, gana, pierde
         r.aprender(-1.0, 1.0)
         return float(r.W_a.w[1, 0])
 
-    assert logit(0.0) == 20.0 and logit(0.5) < 19.999
+    assert logit(0.0) == 20.0 and logit(0.1) < 19.0
+    assert logit(0.1, error=0.75) == 20.0 and logit(0.1, gana=0.02) == 20.0
 
 
 def test_otra_apariencia_y_el_lado():

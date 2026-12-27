@@ -2,7 +2,7 @@
 //! Nada reserva memoria en un paso; solo abrir una asamblea nueva del hipocampo.
 
 use crate::azar::Azar;
-use crate::blas::{ddot, dgemv};
+use crate::blas::{ddot, dgemv, sgemv};
 use crate::hipocampo::{ConfSueno, Hipocampo, Vigilancia};
 use crate::mate::{cuadrado, Funciones};
 use crate::modos::Circuito;
@@ -33,6 +33,14 @@ pub struct Genes {
     pub k_temp_activacion: f64,
     pub k_plast_activacion: f64,
     pub temperatura: f64,
+}
+
+/// El actor y el crítico leen también lo que la salida anticipa; con azar, lo que diría la salida del nacimiento.
+#[derive(Clone, Copy, Default, Debug, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ConfAnticipo {
+    pub k: f64,
+    pub azar: bool,
 }
 
 /// Los argumentos de CerebroTasas que el núcleo conoce. Los valores por defecto están en la referencia y llegan todos escritos.
@@ -71,12 +79,13 @@ pub struct ConfCerebro {
     pub ramas: Option<ConfRamas>,
     #[serde(default)]
     pub profundidad: Option<ConfProfundidad>,
-    /// El actor y el crítico leen también lo que la salida anticipa.
     #[serde(default)]
-    pub lee_anticipo: f64,
-    /// Cuánto del castigo usa la traza que no mira cuán seguro era el acto.
+    pub lee_anticipo: ConfAnticipo,
+    /// Con qué rapidez se achican las preferencias por los actos mientras falla y anticipa bien.
     #[serde(default)]
-    pub castigo: f64,
+    pub soltar: f64,
+    #[serde(default)]
+    pub tau_soltar: f64,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -128,6 +137,7 @@ pub struct Cuenta {
     pub syn_siguiente: f64,
     pub spk_siguiente: f64,
     pub eventos_siguiente: f64,
+    pub soltar: f64,
 }
 
 /// Lo que se saca del default (SACABLES).
@@ -205,8 +215,11 @@ pub struct Cerebro {
     // lectura: actor y crítico, con sus elegibilidades
     pub wa: Vec<f64>,
     pub ea: Vec<f64>,
-    /// La traza del castigo que no se satura; vacía sin la pieza.
-    e_cas: Vec<f64>,
+    /// Los pesos de salida del nacimiento, para el control de lee_anticipo; vacío sin él.
+    salida0: Vec<f32>,
+    /// Medias móviles de lo que el mundo da y quita (solo con soltar).
+    gana: f64,
+    pierde: f64,
     pub wc: Vec<f64>,
     pub ec: Vec<f64>,
     pub phi: Vec<f64>,
@@ -374,13 +387,13 @@ impl Cerebro {
             }
         }
         let n_oculta = red.forma.ocultas();
-        if c.lee_anticipo < 0.0 || !(0.0..=1.0).contains(&c.castigo) {
-            return Err("lee_anticipo no puede ser negativo y castigo está en [0, 1]".into());
+        if c.lee_anticipo.k < 0.0 || c.soltar < 0.0 || (c.soltar > 0.0 && c.tau_soltar < 1.0) {
+            return Err("lee_anticipo y soltar no pueden ser negativos, y tau_soltar es 1 o más".into());
         }
-        if (c.lee_anticipo > 0.0 || c.castigo > 0.0) && c.ramas.is_some() {
-            return Err("lee_anticipo y castigo no se combinan todavía con ramas".into());
+        if (c.lee_anticipo.k > 0.0 || c.soltar > 0.0) && c.ramas.is_some() {
+            return Err("lee_anticipo y soltar no se combinan todavía con ramas".into());
         }
-        let nf = n_entrada + n_oculta + if c.lee_anticipo > 0.0 { 4 } else { 0 };
+        let nf = n_entrada + n_oculta + if c.lee_anticipo.k > 0.0 { 4 } else { 0 };
         let ancho = tam.iter().max().unwrap() + 1;
         let expl = (c.explorar > 0.0).then(|| Explora {
             w: c.explorar,
@@ -429,7 +442,9 @@ impl Cerebro {
             azar_evento: Azar::semilla(c.semilla + 7919),
             wa: vec![0.0; n_acc * nf],
             ea: vec![0.0; n_acc * nf],
-            e_cas: vec![0.0; if c.castigo > 0.0 { n_acc * nf } else { 0 }],
+            salida0: if c.lee_anticipo.k > 0.0 && c.lee_anticipo.azar { red.w[red.forma.rw(capas)].to_vec() } else { Vec::new() },
+            gana: 0.0,
+            pierde: 0.0,
             wc: vec![0.0; nf],
             ec: vec![0.0; nf],
             phi: vec![0.0; nf],
@@ -558,6 +573,15 @@ impl Cerebro {
                 self.cuenta.pasos_sabe += self.sabe() as u8 as f64;
                 conto = true;
             }
+        }
+        if let (true, Some(e), Some(antes)) = (self.c.soltar > 0.0, energia, self.e_previa) {
+            let [b, p, y] = self.c.precios;
+            let gasto = b + p * self.spk + y * self.syn;
+            let da = e - antes + gasto;
+            let da = if da.abs() > 0.01 * gasto { da } else { 0.0 };
+            let a = 1.0 / self.c.tau_soltar;
+            self.gana += a * (da.max(0.0) - self.gana);
+            self.pierde += a * ((-da).max(0.0) - self.pierde);
         }
         self.spk = 0.0;
         self.syn = 0.0;
@@ -962,9 +986,19 @@ impl Cerebro {
             *h = *e as f64;
             *v = self.c.escala_rasgos * *h;
         }
-        if self.c.lee_anticipo > 0.0 {
-            for (v, p) in ocu[self.h.len()..].iter_mut().zip(&self.pred) {
-                *v = self.c.lee_anticipo * (*p - 0.25);
+        if self.c.lee_anticipo.k > 0.0 {
+            let mut q = self.pred;
+            if !self.salida0.is_empty() {
+                let mut z = [0f32; 4];
+                sgemv(&self.salida0, &self.e[f.re(f.capas() - 1)], &mut z);
+                z.iter_mut().for_each(|v| *v = -(4.0 * *v - 2.0));
+                self.fx.exp_f(&mut z);
+                let z = z.map(|v| (1.0 / (1.0 + v)) as f64);
+                let total = 0.0 + (((-0.0 + z[0]) + z[1]) + z[2]) + z[3];
+                q = z.map(|v| (v + eps) / (total + 4.0 * eps));
+            }
+            for (v, p) in ocu[self.h.len()..].iter_mut().zip(&q) {
+                *v = self.c.lee_anticipo.k * (*p - 0.25);
             }
         }
         self.valor = ddot(&self.wc, &self.phi);
@@ -1041,20 +1075,26 @@ impl Cerebro {
         }
         let k = ganancia * delta / norma;
         if !self.congelada {
-            let mut n = aplicar(&mut self.wc, &self.ec, g.eta_critico * k, res);
-            if self.c.castigo > 0.0 && k < 0.0 {
-                let (w, ka) = (self.c.castigo, g.eta_actor * k);
-                let mut m = 0u64;
-                for ((x, a), b) in self.wa.iter_mut().zip(&self.ea).zip(&self.e_cas) {
-                    let d = ka * ((1.0 - w) * a + w * b);
-                    if d.abs() >= res {
-                        *x += d;
-                        m += 1;
+            let mut n = aplicar(&mut self.wc, &self.ec, g.eta_critico * k, res) + aplicar(&mut self.wa, &self.ea, g.eta_actor * k, res);
+            if self.c.soltar > 0.0 {
+                let f = if self.pierde > self.gana { (self.pierde - self.gana) / (self.pierde + self.gana) } else { 0.0 };
+                let c = self.c.soltar * f * (1.0 - self.error / 0.75).max(0.0) / norma;
+                self.cuenta.soltar += c * norma;
+                if c > 0.0 {
+                    dgemv(&self.wa, &self.phi, &mut self.logit);
+                    let media = suma(&self.logit) / self.n_acc as f64;
+                    let mut m = 0u64;
+                    for (fila, l) in self.wa.chunks_exact_mut(self.nf).zip(&self.logit) {
+                        for (w, x) in fila.iter_mut().zip(&self.phi) {
+                            let d = (l - media) * x * -c;
+                            if d.abs() >= res {
+                                *w += d;
+                                m += 1;
+                            }
+                        }
                     }
+                    n += m as f64;
                 }
-                n += m as f64;
-            } else {
-                n += aplicar(&mut self.wa, &self.ea, g.eta_actor * k, res);
             }
             self.syn += n;
             self.cuenta.syn_lectura += n;
@@ -1137,18 +1177,9 @@ impl Cerebro {
                 *e = *e * gl + c * f;
             }
         }
-        if self.c.castigo > 0.0 {
-            let u = 1.0 / self.n_acc as f64;
-            for (i, fila) in self.e_cas.chunks_exact_mut(self.nf).enumerate() {
-                let c = if i == a { 1.0 } else { 0.0 } - u;
-                for (e, f) in fila.iter_mut().zip(&self.phi) {
-                    *e = *e * gl + c * f;
-                }
-            }
-        }
         let ocultas = self.n_entrada..self.n_entrada + self.h.len();
         if self.sin.rasgos_actor {
-            for f in self.ea.chunks_exact_mut(self.nf).chain(self.e_cas.chunks_exact_mut(self.nf)) {
+            for f in self.ea.chunks_exact_mut(self.nf) {
                 f[ocultas.clone()].fill(0.0);
             }
         }
@@ -1245,7 +1276,6 @@ impl Cerebro {
             x => return Err(format!("parte {x:?} desconocida")),
         }
         self.ea.fill(0.0);
-        self.e_cas.fill(0.0);
         self.ec.fill(0.0);
         self.e_vale = false;
         self.hay_previo = false;

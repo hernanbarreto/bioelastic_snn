@@ -63,6 +63,10 @@ impl Atrapar {
 }
 
 impl Atrapar {
+    pub fn alineada(&self) -> bool {
+        self.col == self.paleta
+    }
+
     /// El lado y la distancia de la pelota en cuatro grupos, como el símbolo de Pong; nada si está alineada o recién aparece.
     pub fn lado(&self) -> Option<usize> {
         if self.nuevo {
