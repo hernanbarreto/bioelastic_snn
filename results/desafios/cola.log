@@ -1164,3 +1164,7 @@ calle suf_ram 11129 [('bajo', 37070, True, 0.86), ('cruce', 16298, True, 0.954),
 fijado proteccion {'alto': {'nivel': 8, 'racha': 40}, 'pieza': 'suf', 'ramas': 'suf_ram', 'injerto': {'n': 29, 'accion': {'acierto': 0.8984, 'recupera': 0.9441, 'ic': '[0.7709, 0.9604]'}, 'corteza': {'acierto': 0.07485, 'recupera': 0.04591, 'ic': '[-0.03971, 0.1239]'}, 'primero': 'consolidación en reposo'}, 'proteccion': 'suf_con'}
 == 2026-12-27T08:07:56Z correr secuencia PROTECCION,TAU3 10013-10018
    en Python: consolidacion={'variables': 2, 'tau': 1000.0, 'donde': 'accion', 'reposo': True} no está en el núcleo
+secuencia suf_con 10013 [('carro', 17913, True, 0.538), ('bajo', 27781, True, 0.808), ('alto', 78539, True, 0.855), ('carro', 28678, True, 0.431), ('bajo', 38575, True, 0.968), ('alto', 3000, False, 0.671)] 150.1 s
+   en Python: consolidacion={'variables': 2, 'tau': 3000.0, 'donde': 'accion', 'reposo': True} no está en el núcleo
+secuencia suf_con3 10013 [('carro', 17913, True, 0.538), ('bajo', 42861, True, 0.798), ('alto', 28832, True, 0.791), ('carro', 50000, False, 0.433), ('bajo', 14826, True, 0.971), ('alto', 3000, False, 0.726)] 111.1 s
+   en Python: consolidacion={'variables': 2, 'tau': 1000.0, 'donde': 'accion', 'reposo': True} no está en el núcleo
