@@ -6,6 +6,7 @@ use crate::mate::Funciones;
 use crate::mundos::Mundo;
 use crate::senales::{impulso, Emocion};
 
+#[derive(Clone)]
 pub struct Agente {
     pub cerebro: Cerebro,
     g: Genes,
@@ -32,6 +33,24 @@ impl Agente {
             x: vec![0.0; n + 2],
             sesgo: vec![0.0; m.n_actos()],
         })
+    }
+
+    /// La entrada del último paso, con la copia del acto que se acaba de elegir.
+    pub fn entrada_con_acto(&self, n_lineas: usize, x: &mut [f64]) {
+        x.copy_from_slice(&self.x);
+        let n = x.len();
+        x[n_lineas..n - 2].fill(0.0);
+        x[n_lineas + self.accion as usize] = 1.0;
+    }
+
+    /// Una copia que no aprende nada y empieza de nuevo: lo que la red sabe en este momento.
+    pub fn para_examen(&self) -> Self {
+        let mut a = self.clone();
+        a.cerebro.congelar(true);
+        a.accion = -1;
+        a.v_previo = None;
+        a.impulso_previo = None;
+        a
     }
 
     /// Un paso: mira, aprende y elige. Devuelve el acto y lo que gastó (spikes, sinapsis).

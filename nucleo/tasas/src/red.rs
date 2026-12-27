@@ -68,6 +68,7 @@ impl Forma {
     }
 }
 
+#[derive(Clone)]
 pub struct Red {
     pub forma: Forma,
     pub w: Vec<f32>,

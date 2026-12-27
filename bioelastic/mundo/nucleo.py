@@ -21,7 +21,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import acrobot, atrapar, carro, juegos, montana, pong
+from . import acrobot, atrapar, carro, montana, pong
 from .cerebro import SACABLES, CerebroTasas
 from .genoma import NOMBRES, Genoma
 
@@ -75,7 +75,7 @@ def biblioteca() -> ctypes.CDLL:
     global _LIB
     if _LIB is None:
         L = ctypes.CDLL(str(compilar()))
-        L.tasas_vidas.argtypes = [ctypes.c_char_p, ctypes.c_size_t, ctypes.c_size_t, _Lazos]
+        L.tasas_vidas.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_size_t, ctypes.c_size_t, _Lazos]
         L.tasas_vidas.restype = ctypes.c_void_p
         L.tasas_liberar.argtypes = [ctypes.c_void_p]
         L.tasas_liberar.restype = None
@@ -98,7 +98,7 @@ _DEFECTO = {k: p.default for k, p in inspect.signature(CerebroTasas.__init__).pa
 # lo que el núcleo conoce; lo demás tiene que valer lo de siempre
 _CONOCE = {"plasticidad", "compuerta", "ocultas", "eta", "amp", "resolucion", "semilla", "escala_rasgos", "p_azar", "tau", "kappa",
            "tau_balance", "tau_error", "eps_pred", "theta", "delta", "tau_lento", "periodo_critico", "salida", "modos", "sueno",
-           "accion_reposo", "explorar", "tau_explorar", "silencio", "sustento", "suficiencia", "precios", "sin"}
+           "accion_reposo", "explorar", "tau_explorar", "silencio", "sustento", "suficiencia", "precios", "sin", "ramas"}
 _IGNORA = {"sentidos", "rala_activas"}
 _SUENO = {"memoria", "por_asamblea", "n_dg", "k_dg", "n_sonda", "muestras", "max_ausentes", "n_ausente", "max_repasos", "chequeo",
           "margen_fiel", "k", "seguro", "bloque", "repasos_por_paso", "theta_on", "theta_off", "n_max", "n_min", "theta_ctx",
@@ -120,6 +120,11 @@ def config_cerebro(kw: dict) -> dict:
     out["sueno"] = s
     suf = c["suficiencia"]
     out["suficiencia"] = dict(suf) if isinstance(suf, dict) else {} if suf else None
+    r = c["ramas"]
+    r = dict(r) if isinstance(r, dict) else {"maximo": int(r)} if r else None
+    if r is not None:
+        r["azar"] = bool(r.get("azar"))
+    out["ramas"] = r
     sin = (c["sin"],) if isinstance(c["sin"], str) else tuple(c["sin"])
     if set(sin) - set(SACABLES):
         raise ValueError(f"sin {sorted(set(sin) - set(SACABLES))}: solo {sorted(SACABLES)}")
@@ -151,23 +156,25 @@ def pedido(mundo: str, semilla: int, pasos: int, version: str = "default", cereb
     Conf, reposo = MUNDOS[mundo]
     kw = {**pong.config_version(version), **(cerebro or {})}
     kw.setdefault("accion_reposo", reposo)
-    tendencia = kw.pop("tendencia", 0.0)
-    g = (genoma or Genoma.defecto()).valores().con(**kw.pop("genes", {}))
-    kw["semilla"] = semilla
-    return {"mundo": {"tipo": mundo, "cfg": dataclasses.asdict(cfg or Conf())}, "semilla": int(semilla), "genes": _genes(g),
-            "cerebro": config_cerebro(kw), "tendencia": float(tendencia or 0.0), "pasos": int(pasos), "serie": int(serie),
+    return {"mundo": {"tipo": mundo, "cfg": dataclasses.asdict(cfg or Conf())}, **_agente(kw, semilla, genoma), "pasos": int(pasos), "serie": int(serie),
             "registrar": bool(registrar), "estado": bool(estado)}
 
 
-def vidas(pedidos: list[dict], hilos: int = 1, exacto: bool = True) -> list[dict]:
-    """Corre las vidas, a lo sumo `hilos` a la vez, y devuelve los resultados en el orden de los pedidos."""
+def _correr(tipo: int, pedidos: list[dict], hilos: int, exacto: bool) -> list[dict]:
     d = json.dumps(pedidos, default=_numeros).encode()
-    R = _leer(biblioteca().tasas_vidas(d, len(d), int(hilos), _lazos(exacto)))
+    R = _leer(biblioteca().tasas_vidas(tipo, d, len(d), int(hilos), _lazos(exacto)))
     if isinstance(R, dict):
         raise RuntimeError(f"núcleo: {R['error']}")
     for p, r in zip(pedidos, R):
         if "error" in r:
-            raise RuntimeError(f"núcleo, {p['mundo']['tipo']} semilla {p['semilla']}: {r['error']}")
+            raise RuntimeError(f"núcleo, semilla {p['semilla']}: {r['error']}")
+    return R
+
+
+def vidas(pedidos: list[dict], hilos: int = 1, exacto: bool = True) -> list[dict]:
+    """Corre las vidas de juego, a lo sumo `hilos` a la vez, y devuelve los resultados en el orden de los pedidos."""
+    R = _correr(0, pedidos, hilos, exacto)
+    for p, r in zip(pedidos, R):
         r["cfg"] = p["mundo"]["cfg"]
         if p["mundo"]["tipo"] == "pong":
             r["eventos"] = [tuple(e) for e in r["eventos"]]
@@ -179,4 +186,33 @@ def vida(mundo: str, semilla: int, pasos: int, exacto: bool = True, **kw) -> dic
     return vidas([pedido(mundo, semilla, pasos, **kw)], exacto=exacto)[0]
 
 
-__all__ = ["MUNDOS", "SinNucleo", "biblioteca", "compilar", "config_cerebro", "pedido", "vida", "vidas", "juegos"]
+def _agente(kw: dict, semilla: int, genoma: Genoma | None = None) -> dict:
+    """La parte del pedido que es el agente: genes, cerebro y temperatura por la tendencia."""
+    kw = dict(kw)
+    tendencia = kw.pop("tendencia", 0.0)
+    g = (genoma or Genoma.defecto()).valores().con(**kw.pop("genes", {}))
+    kw["semilla"] = semilla
+    return {"semilla": int(semilla), "genes": _genes(g), "cerebro": config_cerebro(kw), "tendencia": float(tendencia or 0.0)}
+
+
+def pedido_desafios(guion: list[dict], n_fases: int, desafios: dict[str, dict], semilla: int, cerebro: dict | None = None,
+                    ojo: str = "comun", examen: int = 0, serie: int = 0, adelanto: bool = False, injerto: bool = False,
+                    politica: bool = False, fotos: bool = False, cobro: float = 1.0) -> dict:
+    """La vida de `experiments/exp_desafios.py` (vivir), con sus exámenes. guion: los desafíos de la vida, con `nombre`; los primeros
+    n_fases son fases y los demás, visitas. desafios: los de los exámenes, por nombre."""
+    kw = {**pong.BASE, **(cerebro or {})}
+    kw.setdefault("accion_reposo", 1)
+    d = dataclasses.asdict
+    bases = {"pong": d(pong.ConfigPong()), "carro": d(carro.ConfigCarro(limite=200)), "montana": d(montana.ConfigMontana()),
+             "atrapar": d(atrapar.ConfigAtrapar())}
+    return {**_agente(kw, semilla), "guion": guion, "n_fases": int(n_fases), "desafios": [{**v, "nombre": k} for k, v in desafios.items()],
+            "bases": bases, "ojo_propio": ojo == "propio", "examen": int(examen or 0), "serie": int(serie or 0), "adelanto": bool(adelanto),
+            "injerto": bool(injerto), "politica": bool(politica), "fotos": bool(fotos), "cobro": float(cobro)}
+
+
+def vidas_desafios(pedidos: list[dict], hilos: int = 1, exacto: bool = True) -> list[dict]:
+    return _correr(1, pedidos, hilos, exacto)
+
+
+__all__ = ["MUNDOS", "SinNucleo", "biblioteca", "compilar", "config_cerebro", "pedido", "pedido_desafios", "vida", "vidas",
+           "vidas_desafios"]

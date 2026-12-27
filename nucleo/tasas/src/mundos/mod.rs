@@ -3,6 +3,7 @@
 pub mod acrobot;
 pub mod atrapar;
 pub mod carro;
+pub mod desafios;
 pub mod montana;
 pub mod pong;
 

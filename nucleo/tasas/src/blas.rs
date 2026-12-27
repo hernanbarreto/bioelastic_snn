@@ -216,6 +216,30 @@ pub fn ddot(x: &[f64], y: &[f64]) -> f64 {
     s
 }
 
+/// `x @ y` en f32: `sdot`; el resto se acumula en f64.
+pub fn sdot(x: &[f32], y: &[f32]) -> f32 {
+    let n = x.len();
+    assert!(y.len() == n);
+    let nb = n & !31;
+    let mut s = 0f32;
+    if nb > 0 {
+        let mut c = [0f32; 32];
+        for (p, q) in x[..nb].chunks_exact(32).zip(y[..nb].chunks_exact(32)) {
+            fma32::<32>(&mut c, p, q);
+        }
+        let r: [f32; 4] = std::array::from_fn(|k| {
+            let v = |j: usize| c[8 * j + k + 4] + c[8 * j + k];
+            (v(1) + v(0)) + (v(3) + v(2))
+        });
+        s = (r[0] + r[1]) + (r[2] + r[3]);
+    }
+    let mut resto = 0f64;
+    for i in nb..n {
+        resto += (y[i] * x[i]) as f64;
+    }
+    (resto + s as f64) as f32
+}
+
 /// Resuelve (I + L) y = b en el lugar, con L la parte estrictamente inferior de a (k x k): `dtrsv` de LAPACK (`trtrs`) con una columna.
 pub fn resolver_unitaria(a: &[f64], b: &mut [f64]) {
     let k = b.len();
