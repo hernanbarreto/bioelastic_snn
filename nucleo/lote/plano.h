@@ -12,7 +12,7 @@ CONSTANTE int DIARIO = 256;      // renglones del diario por llamada
 // Todo en 64 bits para que C, Rust y CUDA vean lo mismo.
 struct Conf {
     i64 mundo, capas, tam[CAPAS + 1], n_entrada, n_acc, con_modos, con_sueno, con_profundidad, con_siguiente, reposo, periodo_critico;
-    i64 max_asambleas, por_asamblea, n_dg, k_dg, n_sonda, muestras, max_ausentes, n_ausente, max_repasos, bloque, repasos_por_paso, n_min, n_max;
+    i64 max_asambleas, por_asamblea, n_dg, k_dg, n_sonda, muestras, max_ausentes, n_ausente, max_repasos, bloque, repasos_por_paso, n_min, n_max, giro_comun;
     double eta, amp, k_spk, resolucion, escala, eps_pred, kappa, theta, delta, tau, a_balance, a_error, a_lento, eps_modos, olvido, peso_siguiente;
     double theta_on, theta_off, theta_ctx, margen_fiel;
     double E_eq, imp_n, imp_m, g_recompensa, eta_actor, eta_critico, lam, gamma, tau_valencia, tau_activacion, k_temp_valencia, k_temp_activacion,
@@ -21,18 +21,20 @@ struct Conf {
 };
 
 // nombre, tipo, largo por vida, entretejido (1) o contiguo por vida (0)
+// Adelante, lo que el anfitrión mira o toca entre tramos; hasta W, que es el primero de lo demás.
 #define CAMPOS(X)                                                                                                                             \
+    X(N_DIARIO, int32_t, 1, 1) X(L_DIARIO, double, 5 * DIARIO, 0) X(ENERGIA, double, 1, 1) X(SPK_T, double, 1, 1) X(M_I, int32_t, 12, 1)       \
     X(W, float, nw, 1) X(B, float, nb, 1) X(Y, float, ny, 1) X(ACT, float, na, 1)                                                              \
     X(WA, R, c.n_acc * nf, 1) X(EA, R, c.n_acc * nf, 1) X(WC, R, nf, 1) X(EC, R, nf, 1) X(PHI, R, nf, 1) X(VALOR, R, 1, 1) X(PRED, R, 4, 1)    \
     X(HAY_PREVIO, int32_t, 1, 1) X(HAY_E, int32_t, 1, 1) X(HAY_IMPULSO, int32_t, 1, 1) X(HAY_V, int32_t, 1, 1) X(APRENDIENDO, int32_t, 1, 1)   \
     X(PENDIENTES, int32_t, 1, 1) X(A_PREV, int32_t, 1, 1) X(ACCION, int32_t, 1, 1) X(ALARMA, int32_t, 1, 1) X(REP_ALARMA, int32_t, 1, 1)       \
     X(PASOS, int32_t, 1, 1) X(E_PREVIA, R, 1, 1) X(BALANCE, R, 1, 1) X(ERR, R, 1, 1) X(ERR_LENTO, R, 1, 1) X(EMO_V, R, 1, 1)                   \
-    X(EMO_A, R, 1, 1) X(V_PREV, R, 1, 1) X(IMPULSO, R, 1, 1) X(ENERGIA, double, 1, 1) X(GASTO, double, 1, 1) X(SPK_T, double, 1, 1)            \
+    X(EMO_A, R, 1, 1) X(V_PREV, R, 1, 1) X(IMPULSO, R, 1, 1) X(GASTO, double, 1, 1) \
     X(SYN_T, double, 1, 1) X(CUENTA, double, N_CUENTA, 1)                                                                                      \
     X(H, float, nh, 1) X(U, R, nh, 1) X(AT, R, nk2, 1) X(LAM, R, nk, 1) X(POT, R, L1, 1) X(POTENCIA, R, L1, 1) X(CON_POT, int32_t, L1, 1)      \
     X(AL_DIA, int32_t, L1, 1) X(NBUF, int32_t, L1, 1) X(SYN_H, double, L1, 1) X(SPK_L, double, L1, 1) X(SPK_SO, double, L1, 1)                 \
     X(ACOTADOS, int32_t, L1, 1) X(BUF, float, nh ? LOTE_HEBB * nx : 0, 0)                                                                      \
-    X(P_ACT, float, c.con_siguiente ? na : 0, 1) X(P_TRAZA, float, c.con_siguiente ? nx : 0, 1) X(P_VALIA, int32_t, 1, 1)                      \
+    X(P_ACT, float, c.con_siguiente ? na : 0, 1) X(P_TRAZA, float, c.con_siguiente ? na + L : 0, 1) X(P_VALIA, int32_t, 1, 1)                      \
     X(P_PASO, int32_t, 1, 1) X(S_A, float, ns_a, 1) X(S_P, float, ns_p, 1) X(S_C, float, ns_c, 1) X(S_Q, float, ns_p, 1)                       \
     X(AZAR, u64, 6 * AZARES, 1)                                                                                                                \
     X(N_ASAM, int32_t, 1, 1) X(ACTUAL, int32_t, 4, 1) X(CONTEXTO, int32_t, 1, 1) X(ABIERTOS, int32_t, 1, 1) X(N_VIGILIA, int32_t, 1, 1)        \
@@ -40,13 +42,13 @@ struct Conf {
     X(AS_CLASE, int32_t, ma, 0) X(AS_CONTEXTO, int32_t, ma, 0) X(AS_N, int32_t, ma, 0) X(AS_ULTIMA, int32_t, ma, 0)                            \
     X(AS_OFRECIDOS, int32_t, ma, 0) X(AS_GUARDADOS, int32_t, ma, 0) X(AS_VALIDOS, int32_t, ma, 0) X(AS_HAY, int32_t, ma, 0)                    \
     X(AS_D, R, ma, 0) X(AS_DEBIL, R, ma, 0) X(AS_REF, R, ma, 0) X(AS_SONDA, R, ma, 0) X(AS_REAL, R, ma, 0) X(AS_MU, R, ma * ns, 0)             \
-    X(DG, float, ndg * ns, 0) X(EP_X, uint8_t, me * ns, 0) X(EP_Y, uint8_t, me, 0) X(EP_REF, uint8_t, me, 0)                                   \
+    /* el giro dentado, en bloques de 16 unidades */ X(DG, float, ndg * ns, 0) X(EP_X, uint8_t, me * ns, 0) X(EP_Y, uint8_t, me, 0) X(EP_REF, uint8_t, me, 0)                                   \
     X(EP_CLAVE, uint16_t, me * c.k_dg, 0) X(TABLA, int32_t, tabla, 0)                                                                          \
     X(HAY_BRECHA, int32_t, 1, 1) X(BRECHA, R, 1, 1) X(DESDE, int32_t, 1, 1) X(NECESIDAD, R, 1, 1) X(N_ALARMA, int32_t, 1, 1)                   \
     X(L_ALARMA, int32_t, c.max_ausentes, 0) X(V_SONDAS, int32_t, 1, 1) X(V_MUESTRAS, int32_t, 1, 1) X(V_ALARMAS, int32_t, 1, 1)                \
     X(V_HABITUACIONES, int32_t, 1, 1) X(V_AUSENTES, int32_t, 1, 1)                                                                             \
-    X(M_S, double, 12, 1) X(M_I, int32_t, 12, 1)                                                                                               \
-    X(T_SIN, int32_t, 1, 1) X(ROTA, int32_t, 1, 1) X(N_DIARIO, int32_t, 1, 1) X(L_DIARIO, double, 5 * DIARIO, 0)                               \
+    X(M_S, double, 12, 1)                                                                \
+    X(T_SIN, int32_t, 1, 1) X(ROTA, int32_t, 1, 1)                               \
     /* lugar de trabajo: no pasa nada de un paso a otro */                                                                                     \
     X(T_X, R, c.n_entrada, 1) X(T_E, float, na, 1) X(T_D, float, na, 1) X(T_D2, float, c.con_siguiente ? na : 0, 1) X(T_XA, float, mx, 1)       \
     X(T_XP, float, mx, 1) X(T_X8, R, mx, 1) X(T_Y, R, mx, 1) X(T_Z, R, mx, 1) X(T_FRENO, R, mx, 1) X(T_V, float, mx, 1)                         \
@@ -56,7 +58,7 @@ struct Conf {
     X(C_LISTA, int32_t, ma, 0) X(C_AUS, int32_t, c.max_ausentes, 0) X(C_CDF, R, ma, 0) X(C_ELEG, int32_t, me_rep, 0)                           \
     X(C_EPI, int32_t, me_rep, 0) X(C_CLASE, int32_t, me_rep, 0) X(C_H, float, mh, 0) X(C_HT, float, mh, 0)                                     \
     X(C_YB, float, LOTE_HEBB * mk, 0) X(C_YBT, float, LOTE_HEBB * mk, 0) X(C_C, float, mk * mk, 0) X(C_D1, float, mh, 0)                       \
-    X(C_D2, float, mh, 0) X(C_U, R, mh, 0)
+    X(C_D2, float, mh, 0) X(C_U, R, mh, 0) X(C_UT, R, mh, 0) X(C_FILA, R, mk, 0) X(MARGEN, double, 32, 0)
 
 enum Campo {
 #define X(n, t, l, e) F_##n,
@@ -81,7 +83,7 @@ struct Plano {
     Conf c;
     int L, ns, nf, w0[CAPAS + 2], b0[CAPAS + 2], y0[CAPAS + 2], e0[CAPAS + 2], h0[CAPAS + 2], k0[CAPAS + 2], a0[CAPAS + 2], x0[CAPAS + 2],
         k[CAPAS + 1], sa0[CAPAS + 2], sp0[CAPAS + 2], tabla;
-    i64 en[N_CAMPOS], largo[N_CAMPOS], bytes;       // bytes por vida
+    i64 en[N_CAMPOS], largo[N_CAMPOS], ida_y_vuelta, bytes;       // bytes por vida
 };
 
 #ifndef __CUDA_ARCH__
@@ -115,6 +117,29 @@ FN_HOST void hacer_plano(const Conf& c, Plano& q) {
     b += (q.largo[F_##n] * (i64)sizeof(t) + 7) / 8 * 8;
     CAMPOS(X)
 #undef X
+    q.ida_y_vuelta = q.en[F_W];
     q.bytes = b;
+}
+// Dónde está un campo: su comienzo y su largo por vida, el tipo (0 f32, 1 f64, 2 i32, 3 u64, 4 u8, 5 u16) y si va entretejido. Falso si no existe.
+struct TipoDe {
+    static int de(float) { return 0; }
+    static int de(double) { return 1; }
+    static int de(int32_t) { return 2; }
+    static int de(u64) { return 3; }
+    static int de(uint8_t) { return 4; }
+    static int de(uint16_t) { return 5; }
+};
+FN_HOST int buscar_campo(const Plano* q, const char* nombre, i64* en, i64* largo, int* tipo, int* tejido) {
+#define X(n, t, l, e)            \
+    if (!strcmp(nombre, #n)) {   \
+        *en = q->en[F_##n];      \
+        *largo = q->largo[F_##n]; \
+        *tipo = TipoDe::de(t()); \
+        *tejido = e || TODO_TEJIDO; \
+        return 1;                \
+    }
+    CAMPOS(X)
+#undef X
+    return 0;
 }
 #endif

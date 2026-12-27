@@ -4,7 +4,6 @@
 use std::collections::HashMap;
 
 use crate::azar::Azar;
-use crate::blas::sgemv;
 use crate::mate::Funciones;
 use crate::suma::{redondear, suma, suma64};
 
@@ -40,6 +39,8 @@ pub struct ConfSueno {
     pub reserva: f64,
     /// El giro dentado y guardar un episodio se pagan.
     pub cobra_hipocampo: bool,
+    /// La semilla de la expansión fija del giro dentado, si no es la de la vida: en un lote, las vidas con la misma la comparten.
+    pub semilla_giro: Option<u64>,
 }
 
 impl Default for ConfSueno {
@@ -72,6 +73,7 @@ impl Default for ConfSueno {
             goteo: false,
             reserva: 0.05,
             cobra_hipocampo: false,
+            semilla_giro: None,
         }
     }
 }
@@ -142,32 +144,207 @@ pub(crate) fn huella(clave: &[u8]) -> u64 {
     h
 }
 
-/// El k-ésimo mayor valor. `m` guarda los k mayores vistos, de mayor a menor; casi ningún tramo de 16 trae uno nuevo.
-fn k_esimo(a: &[f32], k: usize, m: &mut [f32]) -> f32 {
-    m.fill(f32::NEG_INFINITY);
-    let mut meter = |v: f32| {
-        if v > m[k - 1] {
-            let mut i = k - 1;
-            while i > 0 && m[i - 1] < v {
-                m[i] = m[i - 1];
-                i -= 1;
+/// Unidades por bloque en la matriz del giro dentado.
+pub(crate) const BLOQUE: usize = 16;
+type Paquete = [f32; BLOQUE];
+
+/// Lo mismo que `giro` y `k_esimo`, con registros de 512 bits.
+#[cfg(all(target_arch = "x86_64", target_feature = "avx512f"))]
+mod rapido {
+    use super::BLOQUE;
+    use std::arch::x86_64::*;
+
+    pub fn giro(a: &[f32], x: &[f32], y: &mut [f32]) {
+        let n = x.len();
+        let (nb, corre) = (n & !3, if n & 4 != 0 { 4 } else { 0 });
+        assert!(a.len() % (BLOQUE * n) == 0 && y.len() * n == a.len());
+        // las columnas activas, juntas las de un mismo acumulador
+        let mut activa = [0u16; 512];
+        let mut hasta = [0usize; 8];
+        assert!(nb <= activa.len());
+        let mut hay = 0;
+        for (k, h) in hasta.iter_mut().enumerate() {
+            for i in (k < corre).then_some(k).into_iter().chain((corre + k..nb).step_by(8)) {
+                if x[i] != 0.0 {
+                    activa[hay] = i as u16;
+                    hay += 1;
+                }
             }
-            m[i] = v;
+            *h = hay;
         }
-        m[k - 1]
-    };
-    let mut corte = f32::NEG_INFINITY;
-    let tramos = a.chunks_exact(16);
-    let resto = tramos.remainder();
-    for t in tramos {
-        if t.iter().map(|v| (*v > corte) as u32).sum::<u32>() > 0 {
-            for v in t {
-                corte = meter(*v);
+        for (a, y) in a.chunks_exact(BLOQUE * n).zip(y.chunks_exact_mut(BLOQUE)) {
+            // SEGURIDAD: cada columna i < n tiene sus 16 valores en a, y `y` tiene 16; el procesador tiene AVX-512 (cfg).
+            unsafe {
+                let col = |i: usize| _mm512_loadu_ps(a.as_ptr().add(BLOQUE * i));
+                let v = |i: usize| _mm512_set1_ps(*x.get_unchecked(i));
+                let cero = _mm512_setzero_ps();
+                let (mut c0, mut c1, mut c2, mut c3, mut c4, mut c5, mut c6, mut c7) = (cero, cero, cero, cero, cero, cero, cero, cero);
+                if hay == nb {
+                    if corre > 0 {
+                        c0 = _mm512_fmadd_ps(col(0), v(0), cero);
+                        c1 = _mm512_fmadd_ps(col(1), v(1), cero);
+                        c2 = _mm512_fmadd_ps(col(2), v(2), cero);
+                        c3 = _mm512_fmadd_ps(col(3), v(3), cero);
+                    }
+                    let mut i = corre;
+                    while i < nb {
+                        c0 = _mm512_fmadd_ps(col(i), v(i), c0);
+                        c1 = _mm512_fmadd_ps(col(i + 1), v(i + 1), c1);
+                        c2 = _mm512_fmadd_ps(col(i + 2), v(i + 2), c2);
+                        c3 = _mm512_fmadd_ps(col(i + 3), v(i + 3), c3);
+                        c4 = _mm512_fmadd_ps(col(i + 4), v(i + 4), c4);
+                        c5 = _mm512_fmadd_ps(col(i + 5), v(i + 5), c5);
+                        c6 = _mm512_fmadd_ps(col(i + 6), v(i + 6), c6);
+                        c7 = _mm512_fmadd_ps(col(i + 7), v(i + 7), c7);
+                        i += 8;
+                    }
+                } else {
+                    let mut h = 0;
+                    for (c, fin) in [&mut c0, &mut c1, &mut c2, &mut c3, &mut c4, &mut c5, &mut c6, &mut c7].into_iter().zip(hasta) {
+                        let mut s = cero;
+                        while h < fin {
+                            let i = activa[h] as usize;
+                            s = _mm512_fmadd_ps(col(i), v(i), s);
+                            h += 1;
+                        }
+                        *c = s;
+                    }
+                }
+                let s = _mm512_add_ps;
+                let mut t = s(s(s(c0, c4), s(c1, c5)), s(s(c2, c6), s(c3, c7)));
+                let z = |i: usize| _mm512_mul_ps(col(nb + i), v(nb + i));
+                t = match n - nb {
+                    0 => t,
+                    1 => s(t, z(0)),
+                    2 => s(t, s(z(0), z(1))),
+                    _ => s(t, s(s(z(0), z(1)), z(2))),
+                };
+                _mm512_storeu_ps(y.as_mut_ptr(), t);
             }
         }
     }
-    for v in resto {
-        corte = meter(*v);
+
+    pub fn k_esimo(a: &[f32], k: usize, m: &mut [f32]) -> f32 {
+        // SEGURIDAD: lecturas de 16 valores sobre tramos de 16; `quedan` tiene lugar para todos más un registro.
+        unsafe {
+            let mut alto = _mm512_set1_ps(f32::NEG_INFINITY);
+            for t in a.chunks_exact(BLOQUE) {
+                alto = _mm512_max_ps(alto, _mm512_loadu_ps(t.as_ptr()));
+            }
+            let piso = _mm512_reduce_min_ps(alto);
+            let mut quedan = [0f32; 1040];
+            assert!(a.len() <= 1024);
+            let mut n = 0;
+            for t in a.chunks_exact(BLOQUE) {
+                let v = _mm512_loadu_ps(t.as_ptr());
+                let q = _mm512_cmp_ps_mask::<_CMP_GE_OQ>(v, _mm512_set1_ps(piso));
+                _mm512_storeu_ps(quedan.as_mut_ptr().add(n), _mm512_maskz_compress_ps(q, v));
+                n += q.count_ones() as usize;
+            }
+            m.fill(f32::NEG_INFINITY);
+            let mut corte = f32::NEG_INFINITY;
+            for v in &quedan[..n] {
+                if *v > corte {
+                    let mut i = k - 1;
+                    while i > 0 && m[i - 1] < *v {
+                        m[i] = m[i - 1];
+                        i -= 1;
+                    }
+                    m[i] = *v;
+                    corte = m[k - 1];
+                }
+            }
+            corte
+        }
+    }
+}
+
+/// El giro dentado: y = A @ x, con las sumas de `sgemv_t` (8 acumuladores por unidad) y A en bloques de 16 unidades, cada uno por columnas. Una
+/// entrada en 0 no cambia ninguna suma, así que su columna no se lee.
+fn giro(a: &[f32], x: &[f32], y: &mut [f32]) {
+    let n = x.len();
+    #[cfg(all(target_arch = "x86_64", target_feature = "avx512f"))]
+    if n >= 4 {
+        return rapido::giro(a, x, y);
+    }
+    let (nb, corre) = (n & !3, if n & 4 != 0 { 4 } else { 0 });
+    let resto = &x[nb..];
+    let acum = |i: usize| if i < corre { i } else { (i - corre) % 8 };
+    let todas = x[..nb].iter().all(|v| *v != 0.0);
+    let suma = |c: &mut Paquete, f: &[f32], v: f32| {
+        let f: &Paquete = f.try_into().unwrap();
+        for i in 0..BLOQUE {
+            c[i] = f[i].mul_add(v, c[i]);
+        }
+    };
+    for (a, y) in a.chunks_exact(BLOQUE * n).zip(y.chunks_exact_mut(BLOQUE)) {
+        let mut c = [[0f32; BLOQUE]; 8];
+        if todas {
+            let (corta, larga) = a[..BLOQUE * nb].split_at(BLOQUE * corre);
+            for ((c, f), v) in c.iter_mut().zip(corta.chunks_exact(BLOQUE)).zip(x) {
+                suma(c, f, *v);
+            }
+            for (f, v) in larga.chunks_exact(8 * BLOQUE).zip(x[corre..nb].chunks_exact(8)) {
+                for k in 0..8 {
+                    suma(&mut c[k], &f[k * BLOQUE..(k + 1) * BLOQUE], v[k]);
+                }
+            }
+        } else {
+            for (i, (f, v)) in a.chunks_exact(BLOQUE).zip(&x[..nb]).enumerate() {
+                if *v != 0.0 {
+                    suma(&mut c[acum(i)], f, *v);
+                }
+            }
+        }
+        let g = &a[BLOQUE * nb..];
+        for (u, y) in y.iter_mut().enumerate() {
+            let t = ((c[0][u] + c[4][u]) + (c[1][u] + c[5][u])) + ((c[2][u] + c[6][u]) + (c[3][u] + c[7][u]));
+            let z = |i: usize| g[i * BLOQUE + u] * resto[i];
+            *y = match resto.len() {
+                0 => t,
+                1 => t + z(0),
+                2 => t + (z(0) + z(1)),
+                _ => t + ((z(0) + z(1)) + z(2)),
+            };
+        }
+    }
+}
+
+/// El k-ésimo mayor valor. `m` guarda los k mayores vistos, de mayor a menor. De 16 columnas de `a`, cada una tiene un máximo: el menor de los
+/// 16 no pasa al k-ésimo mayor si k <= 16, y lo que queda por debajo no puede entrar.
+fn k_esimo(a: &[f32], k: usize, m: &mut [f32]) -> f32 {
+    #[cfg(all(target_arch = "x86_64", target_feature = "avx512f"))]
+    if k <= BLOQUE && a.len() % BLOQUE == 0 {
+        return rapido::k_esimo(a, k, m);
+    }
+    m.fill(f32::NEG_INFINITY);
+    let mut piso = f32::NEG_INFINITY;
+    if k <= BLOQUE {
+        let mut alto = [f32::NEG_INFINITY; BLOQUE];
+        for t in a.chunks_exact(BLOQUE) {
+            for (h, v) in alto.iter_mut().zip(t) {
+                *h = if *v > *h { *v } else { *h };
+            }
+        }
+        piso = alto.into_iter().fold(f32::INFINITY, f32::min);
+    }
+    let mut corte = f32::NEG_INFINITY;
+    for t in a.chunks(BLOQUE) {
+        let pasa = piso.max(corte);
+        if t.iter().map(|v| (*v >= pasa) as u32).sum::<u32>() == 0 {
+            continue;
+        }
+        for v in t {
+            if *v > corte && *v >= piso {
+                let mut i = k - 1;
+                while i > 0 && m[i - 1] < *v {
+                    m[i] = m[i - 1];
+                    i -= 1;
+                }
+                m[i] = *v;
+                corte = m[k - 1];
+            }
+        }
     }
     corte
 }
@@ -176,9 +353,16 @@ impl Hipocampo {
     pub fn nuevo(n: usize, semilla: u64, c: &ConfSueno) -> Self {
         assert!(c.memoria == "episodica", "el núcleo solo tiene el hipocampo de episodios");
         assert!(0 < c.k_dg && c.k_dg < c.n_dg && c.n_dg <= u16::MAX as usize);
-        let mut r = Azar::semilla(semilla + 4091 + 4243);
+        let mut r = Azar::semilla(c.semilla_giro.unwrap_or(semilla) + 4091 + 4243);
         let f = (n as f64).sqrt();
-        let dg = (0..c.n_dg * n).map(|_| (r.normal() / f) as f32).collect();
+        // se sortea por filas, una por unidad, y se guarda en bloques de 16 unidades, cada uno por columnas
+        let filas: Vec<f32> = (0..c.n_dg * n).map(|_| (r.normal() / f) as f32).collect();
+        let mut dg = vec![0.0; c.n_dg.div_ceil(BLOQUE) * BLOQUE * n];
+        for (u, fila) in filas.chunks_exact(n).enumerate() {
+            for (i, v) in fila.iter().enumerate() {
+                dg[(u / BLOQUE * n + i) * BLOQUE + u % BLOQUE] = *v;
+            }
+        }
         let largo_clave = if !c.indice { 0 } else if c.separacion { 2 * c.k_dg } else { n };
         Self {
             n,
@@ -200,7 +384,7 @@ impl Hipocampo {
             confirmados: 0,
             refutados: 0,
             guardados: 0,
-            act: vec![0.0; c.n_dg],
+            act: vec![0.0; c.n_dg.div_ceil(BLOQUE) * BLOQUE],
             orden: Vec::with_capacity(c.n_dg),
             mayores: vec![0.0; c.k_dg],
             empate: vec![0; c.k_dg],
@@ -221,8 +405,8 @@ impl Hipocampo {
             self.clave_ahora.copy_from_slice(&self.q);
             return;
         }
-        sgemv(&self.dg, x, &mut self.act);
-        let (act, k) = (&self.act, self.c.k_dg);
+        giro(&self.dg, x, &mut self.act);
+        let (act, k) = (&self.act[..self.c.n_dg], self.c.k_dg);
         let corte = k_esimo(act, k, &mut self.mayores);
         self.orden.clear();
         for (b, t) in act.chunks(16).enumerate() {
