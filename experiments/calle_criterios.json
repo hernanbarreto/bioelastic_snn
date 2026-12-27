@@ -1,0 +1,13 @@
+{
+ "cuando": "2026-12-27, antes de correr ninguna vida con estas semillas",
+ "pregunta": "si una parte de lo conocido cambia y se ve igual, ¿recordar antes de aprender ayuda a aprender el cambio y a recuperar lo anterior?",
+ "por_que": "los 30 pares de 11100 a 11129 dieron a favor en las tres medidas sin separarse de cero: 4 197 pasos [-867, 9 261], 0.058 [-0.008, 0.123] y 4 125 pasos [-173, 8 422], IC del 97.5 %. Esos pares sugieren el efecto y fijan el desvío. Se informan aparte y no se suman a la confirmación",
+ "condiciones": ["suf_ram", "default"],
+ "condiciones_dichas": "la primera versión de las ramas contra el default 0.2, sin sueño: las mismas dos, sin ningún cambio",
+ "semillas": [23000, 23430],
+ "tamano": "430 pares: potencia de 0.9 en la medida más ruidosa, los pasos hasta dominar el cruce, desvío 11 734, para la mitad del efecto visto. La mitad, porque un efecto que llamó la atención suele salir más chico. En las otras dos alcanzan 381 y 315",
+ "confianza": 0.98333,
+ "lectura": "una sola mirada, con las 430 completas. Tres medidas, IC del 98.3 % cada una, así la confianza conjunta es del 95 %. Cada una se lee por separado: gana si el IC queda entero sobre 0. No se amplía",
+ "se_informa": "la mediana y cuántas vidas mejoran, empeoran o empatan. En los 30 pares la mediana es mucho menor que la media, 929 pasos contra 4 197: el efecto puede ser de unas pocas vidas que el default pierde, y eso se dice",
+ "motor": "BIOELASTIC_NUCLEO=1, igual a la referencia bit a bit"
+}
