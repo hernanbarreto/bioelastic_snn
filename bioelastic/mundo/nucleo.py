@@ -1,4 +1,4 @@
-"""La vida entera en Rust (README 4.4; nucleo/tasas): el mismo cerebro, las mismas señales y los mismos mundos que en Python, que es la
+"""La vida entera en Rust (README 4.6; nucleo/tasas): el mismo cerebro, las mismas señales y los mismos mundos que en Python, que es la
 referencia. Con `exacto=True` (por defecto) la vida es la de la referencia bit a bit: usa el azar de NumPy, el orden de sumas de su BLAS y
 sus propios lazos de exp, tanh y arcotangente. Con `exacto=False` usa las funciones propias del núcleo, sin NumPy.
 

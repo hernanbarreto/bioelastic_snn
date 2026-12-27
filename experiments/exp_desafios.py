@@ -296,7 +296,7 @@ def vivir(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
 
 
 def vivir_nucleo(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
-    """La misma vida en Rust (README 4.4), bit a bit. nucleo.SinNucleo si la condición tiene una pieza que no está."""
+    """La misma vida en Rust (README 4.6), bit a bit. nucleo.SinNucleo si la condición tiene una pieza que no está."""
     from bioelastic.mundo import nucleo
     C = C or criterios()
     opc, t0 = C["guiones"][nombre], time.time()

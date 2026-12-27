@@ -1435,6 +1435,100 @@ red corresponde, en esencia, al cerebro humano. No corresponde.
 Conclusión: la línea de base es un programa con partes que aprenden, no un cerebro. Agregar una
 caja por cada falla lleva a una colección de soluciones, no a un principio.
 
+### 4.6 La vida entera en Rust
+
+La vida de la red en tasas (cerebro, señales internas, sueño y mundos) corre también en Rust, en `nucleo/tasas/`. La referencia sigue siendo
+Python: el núcleo da **los mismos números bit a bit**, y lo que no tiene da un error y no un número distinto. Metadato: 2026-12-27.
+
+**Dónde se va el tiempo.** En Python, una vida cuesta de 0.5 a 1 ms de CPU por paso (perfil de 6 000 pasos en Pong, CartPole y W4). La red es chica
+(2 624 sinapsis en CartPole) y casi todo ese tiempo es el costo fijo de unas 230 llamadas cortas a NumPy por paso, no la aritmética. En los bancos
+externos (784 entradas, lotes de 10 a 64) es al revés: domina la aritmética de matrices.
+
+**Diseño.**
+
+- **Una vida es una estructura cerrada.** No comparte nada con otra, así que muchas corren a la vez, una por hilo.
+- **Sin reservas de memoria en el cálculo.** Solo reserva lo que se guarda: episodios del juego y recuerdos del hipocampo. En MountainCar, menos de una reserva
+  cada 20 pasos (test).
+- **Pesos contiguos.** Los de todas las capas van en un arreglo por clase, y una tabla de desplazamientos (`Forma`) dice dónde empieza cada
+  capa, para cualquier cantidad y tamaño de capas. Un lote de vidas en la placa es una dimensión más de esos arreglos.
+- **Precisión.** Hoy cada cuenta usa la de la referencia: pesos en 32 bits; actor, crítico, trazas y modos en 64. Elegirla queda para la placa.
+
+**Cómo se logra la igualdad.** El azar de NumPy está reescrito número por número. Los productos siguen el orden de sumas de los núcleos Haswell de OpenBLAS. exp,
+tanh y arcotangente son los lazos del propio NumPy, llamados por puntero. El empate en el borde de las k mayores del giro dentado, que ocurre una vez cada
+muchos miles de eventos, se le pregunta a NumPy.
+
+**Fidelidad, por mundo.** «Guardadas» son vidas que ya había medido Python, rehechas enteras.
+
+| Mundo o banco | Guardadas, iguales | Comparado paso a paso, con todos los pesos |
+|---|---|---|
+| Pong, también el que evoluciona (150 000 pasos) | 180 de 180; 90 con sueño | vidas cortas |
+| CartPole (50 000) | 40 de 40 | 60 000 pasos |
+| MountainCar (100 000) | 20 de 20 | vidas cortas |
+| Breakout de MinAtar (200 000) | 20 de 20 de `results/bajo_consumo` | 12 000 pasos |
+| Acrobot (200 000) | 30 de 30 | 9 000 pasos |
+| atrapar | sin comparar | 3 000 pasos |
+| Vida de desafíos, con suficiencia y ramas | 294 de 294 | seis condiciones en guiones cortos |
+| W4 | ver abajo | 16 vidas, 7 de 30 000 pasos |
+| Transferencia entre juegos | — | 9 pruebas acortadas |
+| Corteza profunda dentro del cerebro | — | 8 vidas, una de 30 000 pasos |
+| Bancos de capas: árbol, habla y cifras | 147 de 147 | 19 condiciones por banco |
+| Bancos con tiempo: relato y ventanas | — | 2 corridas enteras y 8 cortas |
+| Bancos externos | — | smnist_mir entero con sueño; los otros dos, acortados |
+
+**Condiciones de uso.** La igualdad vale con `OPENBLAS_CORETYPE=Haswell` y `OPENBLAS_NUM_THREADS=1`, puestos antes de arrancar Python. Otro orden de sumas cambia los
+últimos bits, y con ellos la vida. El núcleo compara sus productos con los de NumPy y SciPy la primera vez, en menos de un segundo, y si difieren da
+`OrdenDistinto`. En los bancos externos no hace falta: ahí los productos los hace el OpenBLAS de ese mismo proceso.
+
+**Vidas guardadas que Haswell no reproduce.** Ni la referencia en Python ni el núcleo repiten las de W4 de `results/` que se probaron (0 de 544 de la décima prueba) ni las 20 del default de
+Breakout en `results/curiosidad`. Con `OPENBLAS_CORETYPE=SkylakeX`, Python sí repitió las que se probaron: una de W4 entera y 12 000 pasos de una de Breakout. Se midieron con otro orden de sumas. Las
+conclusiones no cambian, porque cada comparación se hizo dentro de un mismo entorno; lo que no se puede es mezclar esas vidas, semilla por semilla, con vidas nuevas.
+
+**Velocidad.** CPU por paso, una semilla, con la máquina ocupada por otras mediciones. Python, 6 000 pasos; Rust, la vida entera.
+
+| Mundo | Python, µs | Rust, µs | Veces |
+|---|---|---|---|
+| Pong | 570 | 9.7 | 59 |
+| CartPole | 718 | 6.5 | 110 |
+| MountainCar | 748 | 13.3 | 56 |
+| Acrobot | 822 | 12.3 | 67 |
+| atrapar | 591 | 3.3 | 178 |
+| Breakout | 561 | 11.2 | 50 |
+
+- **W4 y desafíos.** Una vida de W4 de 30 000 pasos, 0.30 s contra 29; una vida de desafíos (secuencia), 1.2 s contra 79.
+- **Bancos de capas.** De 7 a 45 veces en tramos cortos, según la condición; 28 y 15 en las dos corridas enteras con tiempo.
+- **Bancos externos.** Solo de 1.1 a 1.5 veces. OpenBLAS ya corre ahí cerca del máximo del procesador, y con sus núcleos de 512 bits cada producto gana a lo sumo 1.4 veces.
+- **Dos vidas a la vez.** El CPU por vida no sube (diferencia máxima, 3 %). La ganancia en tiempo de reloj no se pudo medir: con los 2 procesadores ocupados por
+  otros procesos, dos hilos y uno tardan lo mismo.
+
+**Uso.** `BIOELASTIC_NUCLEO=1` activa el núcleo en `exp_desafios.py`, `exp_necesidad.py`, `exp_transferencia.py` y `exp_externo.py`; con una pieza que el núcleo no
+tiene, los tres primeros avisan y siguen en Python. La primera vez compila con cargo.
+
+```python
+from bioelastic.mundo import nucleo
+r = nucleo.vida("pong", semilla=7000, pasos=50_000)                       # lo que devuelve pong.jugar, más la cuenta del cerebro
+R = nucleo.vidas([nucleo.pedido("carro", s, 50_000) for s in range(20)], hilos=2)
+```
+
+`exacto=False` usa las funciones propias del núcleo y no llama a NumPy. Es otra vida; que sea equivalente en distribución está sin medir.
+
+**Lo que no tiene.** En el cerebro: consolidación en la sinapsis, sueño acotado o con restitución, capa rala, proyección, grupos prospectivos, curiosidad, repaso
+despierto, tercer factor, compuerta de la acción y modo de bajo consumo. En W4: memoria de largo plazo, parásitos, reproducción y lugares. En los bancos de capas: campo
+receptivo local. No calcula el cambio sináptico por muestra del sueño, que es descriptivo.
+
+**La placa, propuesta.** Muchas vidas iguales y chicas a la vez son un buen caso para una placa: el límite pasa a ser leer y escribir los pesos.
+
+- **Placa.** Una de NVIDIA con mucha memoria y ancho de banda. De referencia, la [RTX 5090](https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090.html): 32 GB y
+  [1 792 GB/s](https://www.tomshardware.com/uk/tag/rtx-5090). Las placas de consumo son lentas en 64 bits, así que los modos, el actor y el crítico tendrían que pasar a 32. Ya no sería la misma
+  vida bit a bit: habría que medir la equivalencia en distribución contra la CPU.
+- **Biblioteca.** Núcleos en CUDA C++ cargados desde Rust, como ya preveía [6.4](#64-lenguaje-de-implementación-banco-de-c-c-y-rust). Las alternativas en Rust,
+  [CubeCL](https://github.com/tracel-ai/cubecl) y [CUDA Rust](https://developer.nvidia.com/blog/?p=122285), avanzan; NVIDIA prevé madurar la segunda durante 2027. Conviene decidir con un prototipo de una sola capa.
+- **Ganancia esperada: una cota, no una medición.** Un paso con aprendizaje mueve del orden de 150 KB, y dos tercios son la expansión fija del giro dentado, que las vidas podrían compartir.
+  A 1 792 GB/s son unos 12 millones de pasos por segundo entre todas las vidas, contra unos 100 000 de un hilo de CPU: unas 100 veces un hilo. Lo real será menor. En los bancos de
+  matrices grandes la placa debería rendir más que en las vidas, porque ahí manda la aritmética.
+
+Tests en `tests/test_nucleo_tasas.py`, `tests/test_nucleo_capas.py` y `tests/test_nucleo_externo.py`. Licencias de lo que se reescribió, en `nucleo/tasas/LICENCIAS.md`: las reglas
+de Breakout siguen el código de MinAtar, que es GPL.
+
 ## 5. Métodos
 
 ### 5.1 Batería de estabilidad
@@ -9270,6 +9364,7 @@ los mejores sistemas en cada prueba humana.
 pip install -e ".[dev]"
 python -m pytest -q                             # tests/ (testpaths de pyproject.toml)
 python -m pytest -q nucleo bench/lenguaje       # equivalencia del núcleo Rust y banco de lenguajes
+BIOELASTIC_NUCLEO=1 OPENBLAS_CORETYPE=Haswell OPENBLAS_NUM_THREADS=1 python experiments/exp_desafios.py ...   # la vida en Rust (4.6)
 ```
 
 **Línea vigente: etapa 4 en el mundo digital y banco de conjunciones.** Un hilo, `nice` y caché

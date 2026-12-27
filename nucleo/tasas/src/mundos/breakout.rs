@@ -1,4 +1,5 @@
 //! Breakout de MinAtar (`mundo/breakout.py`): el juego de Young y Tian (2019), sin cambios, con la economía de energía de los demás.
+//! Las reglas siguen el código de MinAtar, con licencia GPL (ver LICENCIAS.md).
 
 use super::{Economia, Episodio, Mundo};
 use crate::azar::{Antiguo, SecuenciaSemilla};

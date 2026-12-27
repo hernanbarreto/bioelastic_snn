@@ -81,7 +81,7 @@ def una(cond: str, ojo: str, s: int, C: dict | None = None) -> dict:
 
 
 def una_nucleo(cond: str, ojo: str, s: int, C: dict | None = None) -> dict:
-    """La misma prueba en Rust (README 4.4), bit a bit. nucleo.SinNucleo si la condición tiene una pieza que no está."""
+    """La misma prueba en Rust (README 4.6), bit a bit. nucleo.SinNucleo si la condición tiene una pieza que no está."""
     from bioelastic.mundo import nucleo
     C, t0 = C or criterios(), time.time()
     dd = {k: dict(v, nombre=k) for k, v in C["desafios"].items()}
