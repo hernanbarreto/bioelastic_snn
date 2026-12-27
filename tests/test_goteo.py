@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 
 from bioelastic.mundo import desafios as D
-from bioelastic.mundo.cerebro import SUENO_DEFECTO
+from bioelastic.mundo.cerebro import DEFECTO_030, SUENO_DEFECTO
 from bioelastic.mundo.pong import VERSIONES
 
 GOTA = {**SUENO_DEFECTO, "goteo": True}
@@ -18,7 +18,7 @@ def versiones():
 
 
 def _red(versiones, sueno, semilla=4, **kw):
-    versiones["r"] = dict(sueno=sueno, **kw)
+    versiones["r"] = dict(DEFECTO_030, sueno=sueno, **kw)
     return D.agente(semilla, "r"), D.MundoDesafios([{"juego": "pong", "pasos": 90000}], semilla)
 
 

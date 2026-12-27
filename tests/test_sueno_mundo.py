@@ -92,3 +92,22 @@ def test_criterios_del_sueno_en_w4_son_los_preinscritos():
     lo = json.loads((RAIZ / "results" / "mundo" / "criterios_necesidad_lo.json").read_text())["diseno"]
     assert {k: v for k, v in c["diseno"].items() if k != "sueno"} == lo
     assert X.CONDICIONES["su"][2]["sueno"] == "sueno_mundo"
+
+
+def test_el_hipocampo_guardado_en_disco_conserva_sus_episodios():
+    """Los episodios están por el id de su asamblea, que al volver del disco es otro."""
+    import pickle
+
+    from bioelastic.dendritas.repaso import HipocampoEpisodico
+    rng = np.random.default_rng(0)
+    h = HipocampoEpisodico(12, 3)
+    for k in range(200):
+        h.observar(rng.random((1, 12)), np.array([k % 3]))
+    q = pickle.loads(pickle.dumps(h))
+    assert sum(len(v) for v in q.episodios.values()) == sum(len(v) for v in h.episodios.values()) > 0
+    assert [len(q.validos(a)) for a in q.asambleas] == [len(h.validos(a)) for a in h.asambleas]
+    X = rng.random((60, 12))
+    for x in X:
+        for z in (h, q):
+            z.observar(x[None], np.array([1]))
+    assert [[e.x.tobytes() for e in q.validos(a)] for a in q.asambleas] == [[e.x.tobytes() for e in h.validos(a)] for a in h.asambleas]

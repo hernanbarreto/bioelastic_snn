@@ -1,0 +1,704 @@
+{
+ "acrobot: vuelta - default, final": {
+  "n": 60,
+  "dif": -284.35748588536995,
+  "ic": [
+   -331.3542937418891,
+   -237.36067802885083
+  ],
+  "resultado": "daña"
+ },
+ "acrobot: explora - default, final": {
+  "n": 60,
+  "dif": 87.37265763353427,
+  "ic": [
+   44.90198144715808,
+   129.84333381991047
+  ],
+  "resultado": "gana"
+ },
+ "acrobot: ambas - default, final": {
+  "n": 60,
+  "dif": 92.42980024474141,
+  "ic": [
+   49.29051512686941,
+   135.5690853626134
+  ],
+  "resultado": "gana"
+ },
+ "acrobot: ambas - explora, final": {
+  "n": 60,
+  "dif": 5.057142611207128,
+  "ic": [
+   0.7753113653164458,
+   9.33897385709781
+  ],
+  "resultado": "gana"
+ },
+ "acrobot: ambas - vuelta, final": {
+  "n": 60,
+  "dif": 376.78728613011134,
+  "ic": [
+   350.16244970478203,
+   403.41212255544065
+  ],
+  "resultado": "gana"
+ },
+ "acrobot: explora_forma - ambas, final": {
+  "n": 60,
+  "dif": 0.6476980571578309,
+  "ic": [
+   -2.043924085676408,
+   3.33932019999207
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "acrobot: critico - default, final": {
+  "n": 60,
+  "dif": 90.89854229961198,
+  "ic": [
+   48.08011609456823,
+   133.7169685046557
+  ],
+  "resultado": "gana"
+ },
+ "acrobot: vuelta_critico - critico, final": {
+  "n": 60,
+  "dif": 1.849110713655181,
+  "ic": [
+   -2.15530806083759,
+   5.853529488147951
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "acrobot: vuelta_critico - default, final": {
+  "n": 60,
+  "dif": 92.74765301326715,
+  "ic": [
+   49.53125456626746,
+   135.96405146026686
+  ],
+  "resultado": "gana"
+ },
+ "acrobot: vuelta_critico - ambas, final": {
+  "n": 60,
+  "dif": 0.31785276852574496,
+  "ic": [
+   -3.5354198082693933,
+   4.171125345320883
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "acrobot: ambas_critico - ambas, final": {
+  "n": 60,
+  "dif": -0.2912278527488269,
+  "ic": [
+   -3.019706764888589,
+   2.4372510593909356
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "acrobot: ambas_critico - vuelta_critico, final": {
+  "n": 60,
+  "dif": -0.6090806212745719,
+  "ic": [
+   -3.529660312812871,
+   2.3114990702637273
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "acrobot: interacción (ambas - explora) - (vuelta - default), final": {
+  "n": 60,
+  "dif": 289.4146284965771,
+  "ic": [
+   242.76202787257557,
+   336.06722912057865
+  ],
+  "resultado": "gana"
+ },
+ "montana: vuelta - default, final": {
+  "n": 60,
+  "dif": -1.4584035409035407,
+  "ic": [
+   -3.6059994142690033,
+   0.6891923324619218
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "montana: explora - default, final": {
+  "n": 60,
+  "dif": 22.458817414423272,
+  "ic": [
+   15.910656963742753,
+   29.006977865103792
+  ],
+  "resultado": "gana"
+ },
+ "montana: ambas - default, final": {
+  "n": 60,
+  "dif": 31.85473334806318,
+  "ic": [
+   24.049667980115867,
+   39.6597987160105
+  ],
+  "resultado": "gana"
+ },
+ "montana: ambas - explora, final": {
+  "n": 60,
+  "dif": 9.395915933639909,
+  "ic": [
+   1.827061138343712,
+   16.964770728936106
+  ],
+  "resultado": "gana"
+ },
+ "montana: ambas - vuelta, final": {
+  "n": 60,
+  "dif": 33.313136888966724,
+  "ic": [
+   25.41602011763121,
+   41.21025366030224
+  ],
+  "resultado": "gana"
+ },
+ "montana: explora_forma - ambas, final": {
+  "n": 60,
+  "dif": -7.5523647679089185,
+  "ic": [
+   -15.599036943722801,
+   0.49430740790496497
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "montana: critico - default, final": {
+  "n": 60,
+  "dif": 3.8963253427836753,
+  "ic": [
+   -0.0028234286206698656,
+   7.79547411418802
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "montana: vuelta_critico - critico, final": {
+  "n": 60,
+  "dif": -3.753189908615848,
+  "ic": [
+   -8.017215641922258,
+   0.5108358246905627
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "montana: vuelta_critico - default, final": {
+  "n": 60,
+  "dif": 0.1431354341678272,
+  "ic": [
+   -2.6838599369263676,
+   2.9701308052620217
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "montana: vuelta_critico - ambas, final": {
+  "n": 60,
+  "dif": -31.711597913895353,
+  "ic": [
+   -39.58857663699576,
+   -23.834619190794943
+  ],
+  "resultado": "daña"
+ },
+ "montana: ambas_critico - ambas, final": {
+  "n": 60,
+  "dif": -12.158240408311284,
+  "ic": [
+   -17.536271765304583,
+   -6.780209051317986
+  ],
+  "resultado": "daña"
+ },
+ "montana: ambas_critico - vuelta_critico, final": {
+  "n": 60,
+  "dif": 19.553357505584067,
+  "ic": [
+   14.01316277319982,
+   25.093552237968314
+  ],
+  "resultado": "gana"
+ },
+ "montana: interacción (ambas - explora) - (vuelta - default), final": {
+  "n": 60,
+  "dif": 10.854319474543452,
+  "ic": [
+   3.046076533906259,
+   18.662562415180645
+  ],
+  "resultado": "gana"
+ },
+ "pong: vuelta - default, nivel": {
+  "n": 100,
+  "dif": 0.83,
+  "ic": [
+   0.3867146486576226,
+   1.2732853513423774
+  ],
+  "resultado": "gana"
+ },
+ "pong: explora - default, nivel": {
+  "n": 100,
+  "dif": 0.02,
+  "ic": [
+   -0.39542861578893296,
+   0.435428615788933
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "pong: ambas - default, nivel": {
+  "n": 100,
+  "dif": 1.09,
+  "ic": [
+   0.7125770656845926,
+   1.4674229343154077
+  ],
+  "resultado": "gana"
+ },
+ "pong: ambas - explora, nivel": {
+  "n": 100,
+  "dif": 1.07,
+  "ic": [
+   0.6709032048234707,
+   1.4690967951765295
+  ],
+  "resultado": "gana"
+ },
+ "pong: ambas - vuelta, nivel": {
+  "n": 100,
+  "dif": 0.26,
+  "ic": [
+   -0.15316321803072747,
+   0.6731632180307274
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "pong: explora_forma - ambas, nivel": {
+  "n": 100,
+  "dif": -0.14,
+  "ic": [
+   -0.4760944262743988,
+   0.19609442627439877
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "pong: critico - default, nivel": {
+  "n": 100,
+  "dif": 0.37,
+  "ic": [
+   0.01814146185743315,
+   0.7218585381425668
+  ],
+  "resultado": "gana"
+ },
+ "pong: vuelta_critico - critico, nivel": {
+  "n": 100,
+  "dif": 0.6,
+  "ic": [
+   0.23993545570554975,
+   0.9600645442944502
+  ],
+  "resultado": "gana"
+ },
+ "pong: vuelta_critico - default, nivel": {
+  "n": 100,
+  "dif": 0.97,
+  "ic": [
+   0.6017935188796558,
+   1.338206481120344
+  ],
+  "resultado": "gana"
+ },
+ "pong: vuelta_critico - ambas, nivel": {
+  "n": 100,
+  "dif": -0.12,
+  "ic": [
+   -0.5018071826663453,
+   0.26180718266634534
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "pong: ambas_critico - ambas, nivel": {
+  "n": 100,
+  "dif": -0.05,
+  "ic": [
+   -0.5571539086780257,
+   0.4571539086780257
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "pong: ambas_critico - vuelta_critico, nivel": {
+  "n": 100,
+  "dif": 0.07,
+  "ic": [
+   -0.4275591582758708,
+   0.5675591582758708
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "pong: interacción (ambas - explora) - (vuelta - default), nivel": {
+  "n": 100,
+  "dif": 0.24,
+  "ic": [
+   -0.3963508595947328,
+   0.8763508595947328
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "pong: vuelta - default, tasa_final": {
+  "n": 100,
+  "dif": 0.005379119813592767,
+  "ic": [
+   -0.001421007233607498,
+   0.012179246860793032
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "pong: explora - default, tasa_final": {
+  "n": 100,
+  "dif": -0.017284269438361574,
+  "ic": [
+   -0.03340788989414625,
+   -0.0011606489825768916
+  ],
+  "resultado": "daña"
+ },
+ "pong: ambas - default, tasa_final": {
+  "n": 100,
+  "dif": 0.007491194333386745,
+  "ic": [
+   0.0010983356163487912,
+   0.0138840530504247
+  ],
+  "resultado": "gana"
+ },
+ "pong: ambas - explora, tasa_final": {
+  "n": 100,
+  "dif": 0.024775463771748326,
+  "ic": [
+   0.009409631633290968,
+   0.04014129591020568
+  ],
+  "resultado": "gana"
+ },
+ "pong: ambas - vuelta, tasa_final": {
+  "n": 100,
+  "dif": 0.0021120745197939785,
+  "ic": [
+   -0.0050804920797583395,
+   0.009304641119346296
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "pong: explora_forma - ambas, tasa_final": {
+  "n": 100,
+  "dif": 0.000907901564734076,
+  "ic": [
+   -0.005050067998324012,
+   0.006865871127792165
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "pong: critico - default, tasa_final": {
+  "n": 100,
+  "dif": 0.0008415313960409387,
+  "ic": [
+   -0.006392982356390808,
+   0.008076045148472686
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "pong: vuelta_critico - critico, tasa_final": {
+  "n": 100,
+  "dif": 0.012462829250626735,
+  "ic": [
+   0.00643473758759047,
+   0.018490920913663
+  ],
+  "resultado": "gana"
+ },
+ "pong: vuelta_critico - default, tasa_final": {
+  "n": 100,
+  "dif": 0.013304360646667674,
+  "ic": [
+   0.006923772595730732,
+   0.019684948697604614
+  ],
+  "resultado": "gana"
+ },
+ "pong: vuelta_critico - ambas, tasa_final": {
+  "n": 100,
+  "dif": 0.00581316631328093,
+  "ic": [
+   0.0007741495934385197,
+   0.010852183033123339
+  ],
+  "resultado": "gana"
+ },
+ "pong: ambas_critico - ambas, tasa_final": {
+  "n": 100,
+  "dif": -0.005145404125008195,
+  "ic": [
+   -0.018219846839817463,
+   0.007929038589801072
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "pong: ambas_critico - vuelta_critico, tasa_final": {
+  "n": 100,
+  "dif": -0.010958570438289126,
+  "ic": [
+   -0.02416896198657379,
+   0.002251821109995538
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "pong: interacción (ambas - explora) - (vuelta - default), tasa_final": {
+  "n": 100,
+  "dif": 0.01939634395815556,
+  "ic": [
+   0.002021006051964761,
+   0.03677168186434636
+  ],
+  "resultado": "gana"
+ },
+ "carro: vuelta - default, final": {
+  "n": 100,
+  "dif": 24.045884183539545,
+  "ic": [
+   12.131235404979657,
+   35.960532962099435
+  ],
+  "resultado": "gana"
+ },
+ "carro: explora - default, final": {
+  "n": 100,
+  "dif": -10.70458225313058,
+  "ic": [
+   -23.379063137441136,
+   1.9698986311799782
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "carro: ambas - default, final": {
+  "n": 100,
+  "dif": 31.42857480547799,
+  "ic": [
+   21.08617819153649,
+   41.77097141941949
+  ],
+  "resultado": "gana"
+ },
+ "carro: ambas - explora, final": {
+  "n": 100,
+  "dif": 42.13315705860857,
+  "ic": [
+   29.327812701893393,
+   54.93850141532374
+  ],
+  "resultado": "gana"
+ },
+ "carro: ambas - vuelta, final": {
+  "n": 100,
+  "dif": 7.382690621938448,
+  "ic": [
+   0.25572149809846856,
+   14.509659745778427
+  ],
+  "resultado": "gana"
+ },
+ "carro: explora_forma - ambas, final": {
+  "n": 100,
+  "dif": -9.756669594024167,
+  "ic": [
+   -19.104591172122717,
+   -0.4087480159256174
+  ],
+  "resultado": "pierde menos del margen"
+ },
+ "carro: critico - default, final": {
+  "n": 100,
+  "dif": 5.422960874401014,
+  "ic": [
+   -5.296570339743173,
+   16.1424920885452
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "carro: vuelta_critico - critico, final": {
+  "n": 100,
+  "dif": 25.27480614160397,
+  "ic": [
+   16.99536360832358,
+   33.55424867488436
+  ],
+  "resultado": "gana"
+ },
+ "carro: vuelta_critico - default, final": {
+  "n": 100,
+  "dif": 30.69776701600498,
+  "ic": [
+   21.23217650986135,
+   40.163357522148615
+  ],
+  "resultado": "gana"
+ },
+ "carro: vuelta_critico - ambas, final": {
+  "n": 100,
+  "dif": -0.7308077894730064,
+  "ic": [
+   -6.655886816480074,
+   5.194271237534061
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "carro: ambas_critico - ambas, final": {
+  "n": 100,
+  "dif": -1.4690826383761169,
+  "ic": [
+   -8.003734440700223,
+   5.065569163947989
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "carro: ambas_critico - vuelta_critico, final": {
+  "n": 100,
+  "dif": -0.7382748489031105,
+  "ic": [
+   -6.527021568030896,
+   5.050471870224675
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "carro: interacción (ambas - explora) - (vuelta - default), final": {
+  "n": 100,
+  "dif": 18.087272875069026,
+  "ic": [
+   2.6885033287121285,
+   33.48604242142592
+  ],
+  "resultado": "gana"
+ },
+ "atrapar: vuelta - default, final": {
+  "n": 60,
+  "dif": 0.009630963096309635,
+  "ic": [
+   -0.0005000342753166236,
+   0.019761960467935893
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "atrapar: explora - default, final": {
+  "n": 60,
+  "dif": -0.004470447044704451,
+  "ic": [
+   -0.02809156812599453,
+   0.01915067403658563
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "atrapar: ambas - default, final": {
+  "n": 60,
+  "dif": 0.014521452145214553,
+  "ic": [
+   -0.0018881060580766378,
+   0.030931010348505743
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "atrapar: ambas - explora, final": {
+  "n": 60,
+  "dif": 0.018991899189919004,
+  "ic": [
+   0.00024141992524331565,
+   0.03774237845459469
+  ],
+  "resultado": "gana"
+ },
+ "atrapar: ambas - vuelta, final": {
+  "n": 60,
+  "dif": 0.004890489048904919,
+  "ic": [
+   -0.010206605490394618,
+   0.019987583588204454
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "atrapar: explora_forma - ambas, final": {
+  "n": 60,
+  "dif": -0.007770777077707788,
+  "ic": [
+   -0.028567897398557123,
+   0.013026343243141548
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "atrapar: critico - default, final": {
+  "n": 60,
+  "dif": -0.023012301230123024,
+  "ic": [
+   -0.0503764545076769,
+   0.004351852047430858
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "atrapar: vuelta_critico - critico, final": {
+  "n": 60,
+  "dif": 0.015301530153015327,
+  "ic": [
+   -0.01873989010029935,
+   0.04934295040633001
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "atrapar: vuelta_critico - default, final": {
+  "n": 60,
+  "dif": -0.007710771077107696,
+  "ic": [
+   -0.03751909882897177,
+   0.022097556674756373
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "atrapar: vuelta_critico - ambas, final": {
+  "n": 60,
+  "dif": -0.02223222322232225,
+  "ic": [
+   -0.045508564902631485,
+   0.0010441184579869853
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "atrapar: ambas_critico - ambas, final": {
+  "n": 60,
+  "dif": -0.0066006600660066285,
+  "ic": [
+   -0.01915988633957716,
+   0.005958566207563904
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "atrapar: ambas_critico - vuelta_critico, final": {
+  "n": 60,
+  "dif": 0.01563156315631562,
+  "ic": [
+   -0.01208149906123638,
+   0.04334462537386762
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "atrapar: interacción (ambas - explora) - (vuelta - default), final": {
+  "n": 60,
+  "dif": 0.009360936093609369,
+  "ic": [
+   -0.017129271053990765,
+   0.0358511432412095
+  ],
+  "resultado": "sin diferencia demostrada"
+ }
+}

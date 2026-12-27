@@ -155,6 +155,8 @@ def leer_recien(cual: str = "ant") -> dict:
 
 
 if __name__ == "__main__":
+    from bioelastic.mundo.pong import base_anterior
+    base_anterior("0.3.0")      # medido contra ese default (README 6.37)
     f = {"correr": correr, "leer": leer, "recien": recien, "leer_recien": leer_recien,
          "sol": lambda t, m=None: recien(t, m, "sol"), "leer_sol": lambda: leer_recien("sol")}[sys.argv[1]]
     f(*sys.argv[2:3], *[x.split(",") for x in sys.argv[3:4]])
