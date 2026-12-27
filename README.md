@@ -356,7 +356,9 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
 18. **Dominios que no son juegos en la misma vida** (metadato: 2026-12-27). El diseño no es para juegos: tiene que
    dominar dominios distintos, y después imágenes, voz, texto y código. Primer paso: agregar a la vida de desafíos uno de
    percepción, con dígitos escritos o hablados, en la misma red que juega, y medir si conviven. Requisito para lo que sigue: capacidad
-   y profundidad. La red tiene dos capas de 32 unidades y la etapa 3 no mostró que apilar capas locales pague.
+   y profundidad. La red tiene dos capas de 32 unidades. En spikes, apilar capas no
+   pagó; en tasas, el sustrato actual, tres capas con la misma regla local (H3c) superaron a una en CIFAR gris, +2.42 puntos
+   ([6.1.5](#615-etapa-3-crédito-entre-capas)). Nunca se midió en el cerebro vigente.
 
 El orden de trabajo vigente (metadato: 2026-12-26): primero la vida de desafíos y el aprendizaje según la suficiencia
 (regla 10 de [2.5](#25-plan-de-investigación-por-etapas)), junto con la versión que reúne las piezas que ayudan
