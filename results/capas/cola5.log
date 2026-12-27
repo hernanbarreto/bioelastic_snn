@@ -847,3 +847,27 @@
   cifras [64, 64, 64] h3c 8 s
   cifras [64, 64, 64] h3c 6 s
   cifras [64, 64, 64] h3c 18 s
+  cifras [105] h3c 24 s
+  cifras [105] h3c 18 s
+  cifras [64, 64, 64] h3c 20 s
+  cifras [64, 64, 64] h3c 23 s
+  cifras [105] bp 5 s
+  cifras [64, 64, 64] bp 5 s
+  cifras [105] h3c 5 s
+  cifras [64, 64, 64] h3c 6 s
+  cifras [105] h3c 5 s
+  cifras [420] h3c 17 s
+  cifras [64, 64, 64] h3c 7 s
+  cifras [56, 56, 56, 56] h3c 10 s
+  cifras [64, 64, 64] h3c 8 s
+  cifras [64, 64, 64] h3c 7 s
+  cifras [64, 64, 64] h3c 17 s
+  cifras [105] h3c 19 s
+  cifras [105] h3c 20 s
+  cifras [64, 64, 64] h3c 23 s
+  cifras [64, 64, 64] h3c 21 s
+  cifras [105] bp 5 s
+  cifras [64, 64, 64] bp 6 s
+  cifras [105] h3c 7 s
+  cifras [64, 64, 64] h3c 9 s
+  cifras [105] h3c 8 s
