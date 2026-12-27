@@ -48,6 +48,7 @@ from bioelastic.mundo import Agente, Mundo, config  # noqa: E402
 from bioelastic.mundo.mundo import contenido_segun_flujos  # noqa: E402
 from bioelastic.mundo.agente import indices_sentidos  # noqa: E402
 from bioelastic.mundo.cerebro import CerebroTasas  # noqa: E402
+from bioelastic.mundo.genoma import Genoma  # noqa: E402
 from bioelastic.mundo.senales import Curiosidad  # noqa: E402
 
 EXP = os.environ.get("NECESIDAD", "3")
@@ -99,6 +100,14 @@ CONDICIONES = {"a": ("completa", "deficit"), "b": ("completa", "siempre"), "c": 
                # log-odds y el circuito lateral que frena los modos fuertes ("vm_<eta>" en la calibración)
                # capas que pagan (dendritas/profunda.py): el default con la vuelta que aprende y las ocultas que nacen en columna
                # («cap»), y lo mismo con tres ocultas de 24, las mismas sinapsis de ida que 32 y 32 («cap3»)
+               # y, para saber si cada parte hace falta: solo la vuelta («capv») y tres ocultas de
+               # 24 sin la forma («se3»)
+               "capv": ("completa", "alostatica_informacion",
+                        {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
+                         "sueno": "sueno_mundo", "retro": 0.0}),
+               "se3": ("completa", "alostatica_informacion",
+                        {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
+                         "sueno": "sueno_mundo", "ocultas": (24, 24, 24)}),
                "cap": ("completa", "alostatica_informacion",
                        {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
                         "sueno": "sueno_mundo", "profundidad": {}}),
@@ -372,15 +381,17 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
     eta = kw.pop("eta", rt["eta"])
     ocultas = tuple(kw.pop("ocultas", d["ocultas"]))
     tendencia = float(kw.pop("tendencia", 0.0) or 0.0)    # de la Emocion del agente, no del cerebro (6.23)
+    genes = kw.pop("genes", None)                         # del agente: genes distintos de los del default (6.38)
+
+    args = dict(plasticidad=plasticidad, compuerta=compuerta, ocultas=ocultas, eta=eta, amp=rt.get("amp", 0.125),
+                semilla=20_000 + semilla, p_azar=d.get("p_azar") or 0.0, tau=d.get("tau") or 300.0, kappa=d.get("kappa") or 0.5,
+                theta=d.get("theta") or 0.6, delta=d.get("delta") or 0.05, tau_lento=d.get("tau_lento") or 1000.0, **kw)
 
     def f(n_in, n_acc, g, rng):
-        return CerebroTasas(n_in, n_acc, g, rng, plasticidad=plasticidad, compuerta=compuerta,
-                            ocultas=ocultas, eta=eta, amp=rt.get("amp", 0.125),
-                            semilla=20_000 + semilla, p_azar=d.get("p_azar") or 0.0,
-                            tau=d.get("tau") or 300.0, kappa=d.get("kappa") or 0.5, sentidos=indices_sentidos(K),
-                            theta=d.get("theta") or 0.6, delta=d.get("delta") or 0.05,
-                            tau_lento=d.get("tau_lento") or 1000.0, **kw)
+        return CerebroTasas(n_in, n_acc, g, rng, sentidos=indices_sentidos(K), **args)
+    f.args = args
     f.tendencia = tendencia
+    f.genes = genes
     return f
 
 
@@ -398,6 +409,35 @@ def balance_total(f: dict) -> float:
     return balance_neto(f) - f["recorte"] - f["reproduccion"]
 
 
+def _en_nucleo(fab, m, ag, d: dict, semilla: int) -> dict | None:
+    """Con BIOELASTIC_NUCLEO=1, la vida en Rust (README 4.4), bit a bit: deja en el mundo y en el agente lo que las medidas leen, y
+    devuelve lo que se fue anotando. None si no se pidió o si la condición tiene una pieza que el núcleo no tiene."""
+    if os.environ.get("BIOELASTIC_NUCLEO") != "1" or not isinstance(ag.red, CerebroTasas):
+        return None
+    from types import SimpleNamespace
+
+    from bioelastic.mundo import nucleo
+    try:
+        r = nucleo.vidas_w4([nucleo.pedido_w4(m.cfg, semilla, 10_000 + semilla, {**fab.args, "tendencia": fab.tendencia}, d["crianza"],
+                                              d["horizonte"], VENTANA_ACTIVIDAD, genoma=ag.genoma)])[0]
+    except nucleo.SinNucleo as e:
+        print("   en Python:", e, flush=True)
+        return None
+    i = next(iter(m.agentes))
+    if r["causa"]:
+        m.agentes.pop(i)
+        m.muertos.append({"causa": r["causa"]})
+    m.flujos[i] = r["flujos"]
+    ag.red.cuenta.update({k: v for k, v in r["cuenta"].items() if k in ag.red.cuenta})
+    if ag.red.vm is not None:
+        next(iter(ag.red.vm.circ.values())).pasos_acotados = r["pasos_acotados"]
+    if r["sueno"]:
+        q = r["sueno"]
+        ag.red.hip = SimpleNamespace(asambleas=[None] * q["asambleas"], contextos_abiertos=q["contextos_abiertos"])
+        ag.red.sn = SimpleNamespace(resumen=lambda: q)
+    return r
+
+
 def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False,
          observador=None) -> dict:
     """Una vida completa. Devuelve vida, energía, aprendizaje y desempeño en las fuentes.
@@ -408,7 +448,9 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
     m = Mundo(config(**mk), semilla=semilla)
     cfg = m.cfg
     fab = fabrica(cond, semilla, d, cfg.K)
-    ag = Agente(semilla=10_000 + semilla, K=cfg.K, aprendiz=fab, tendencia=getattr(fab, "tendencia", 0.0))
+    genes = getattr(fab, "genes", None)
+    ag = Agente(Genoma.defecto().con(**genes) if genes else None, semilla=10_000 + semilla, K=cfg.K, aprendiz=fab,
+                tendencia=getattr(fab, "tendencia", 0.0))
     if CONDICIONES.get(cond) == "tabla1":
         ag.curio = CuriosidadUnSimbolo(ag.g, cfg.K)
     if CONDICIONES.get(cond) == "tabla_ctx":
@@ -445,7 +487,18 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
     tipos = []
     flujos_destete = None
     t = 0
-    while t < H and i in m.agentes:
+    crudo = _en_nucleo(fab, m, ag, d, semilla) if observador is None and not registrar else None
+    if crudo is not None:
+        t, gasto, racion, ingreso = crudo["t"], crudo["gasto"], crudo["racion"], crudo["ingreso"]
+        spikes, sinapsis, apuestas = int(crudo["spikes"]), int(crudo["sinapsis"]), crudo["apuestas"]
+        pred_serie = [tuple(x) for x in crudo["pred"]]
+        n_pred = t_real = len(pred_serie)
+        n_pred_ok = sum(ok for _, ok in pred_serie)
+        serie_E = [round(e, 4) for e in crudo["serie_E"]]
+        serie_act = [[x, round(y, 3), round(z, 4)] for x, y, z in crudo["serie_act"]]
+        cambios_t, tipos = [x for x, _ in crudo["cambios"]], [y for _, y in crudo["cambios"]]
+        flujos_destete = crudo["flujos_destete"]
+    while crudo is None and t < H and i in m.agentes:
         if t < Nc:
             # crianza: el progenitor sostiene a la cría en E_cria (déficit moderado: la cría tiene
             # hambre y aprende, pero no muere); repone lo que falta, hasta r_max por paso
@@ -578,6 +631,7 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
             # velocidad por modo: lo mismo con el circuito lateral que estima los modos
             out["energia_aprender"] += c["syn_lateral"] * por_sin
             out.update({k: c[k] for k in ("syn_lateral", "spk_lateral")})
+            out["pasos_acotados"] = sum(ci.pasos_acotados for ci in ag.red.vm.circ.values())
         if getattr(ag.red, "rd", None) is not None:
             # repaso despierto: sus spikes y sinapsis ya están en spk_aprender, syn_red y syn_lectura; acá, aparte
             out.update({k: c[k] for k in ("barridos", "repasadas", "spk_repaso", "syn_repaso")})

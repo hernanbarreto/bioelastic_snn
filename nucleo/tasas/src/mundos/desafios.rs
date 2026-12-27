@@ -1,0 +1,242 @@
+//! Una vida de desafíos (`mundo/desafios.py`): un juego detrás de otro para la misma red, con un ojo y un cuerpo comunes.
+
+use super::{atrapar, carro, montana, pong, Mundo};
+use crate::azar::SecuenciaSemilla;
+use crate::mate::Funciones;
+
+/// Las configuraciones de base de cada juego, que llegan de Python (CartPole, con su límite de 200 pasos).
+#[derive(Clone, Debug, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Bases {
+    pub pong: pong::Conf,
+    pub carro: carro::Conf,
+    pub montana: montana::Conf,
+    pub atrapar: atrapar::Conf,
+}
+
+#[derive(Clone, Debug, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Desafio {
+    pub juego: String,
+    #[serde(default)]
+    pub nombre: String,
+    #[serde(default)]
+    pub nivel: i64,
+    #[serde(default)]
+    pub cruce: bool,
+    #[serde(default)]
+    pub espejo: bool,
+    #[serde(default)]
+    pub racha: Option<u64>,
+    #[serde(default)]
+    pub tope: Option<u64>,
+    #[serde(default)]
+    pub quedarse: u64,
+    #[serde(default)]
+    pub pasos: Option<u64>,
+    #[serde(default)]
+    pub visita: bool,
+}
+
+/// Líneas de cada juego en el ojo, en el orden del ojo propio.
+const CAMPOS: [(&str, usize); 4] = [("pong", 16), ("carro", carro::LINEAS), ("montana", montana::LINEAS), ("atrapar", atrapar::LINEAS)];
+const SITIO_CRUCE: usize = 6;
+
+enum Juego {
+    Pong(pong::Pong),
+    Carro(carro::Carro),
+    Montana(montana::Montana),
+    Atrapar(atrapar::Atrapar),
+}
+
+pub struct Fase {
+    pub t0: u64,
+    pub t1: u64,
+    pub domina: bool,
+    /// (paso, 1 acierto | 0 fallo).
+    pub intentos: Vec<(u64, u8)>,
+    pub t_domina: u64,
+}
+
+pub struct Desafios {
+    guion: Vec<Desafio>,
+    bases: Bases,
+    semilla: u64,
+    propio: bool,
+    fx: Funciones,
+    pub t: u64,
+    pub fases: Vec<Fase>,
+    pub fin: bool,
+    /// El resultado del intento que terminó en este paso, si terminó uno.
+    pub intento: Option<u8>,
+    j: Juego,
+    desde: usize,
+    lineas: usize,
+    racha: u64,
+}
+
+impl Desafios {
+    pub fn nuevo(guion: Vec<Desafio>, bases: Bases, semilla: u64, propio: bool, e0: f64, fx: Funciones) -> Result<Self, String> {
+        if let Some(d) = guion.iter().find(|d| !CAMPOS.iter().any(|c| c.0 == d.juego)) {
+            return Err(format!("juego {:?} desconocido", d.juego));
+        }
+        if let Some(d) = guion.iter().find(|d| d.pasos.is_none() && d.tope.is_none()) {
+            return Err(format!("{:?}: hace falta pasos o tope", d.juego));
+        }
+        let primero = guion.first().ok_or("el guion está vacío")?;
+        let j = crear(primero, &bases, semilla, 0, fx);
+        let mut m = Self {
+            j,
+            guion,
+            bases,
+            semilla,
+            propio,
+            fx,
+            t: 0,
+            fases: Vec::new(),
+            fin: false,
+            intento: None,
+            desde: 0,
+            lineas: 0,
+            racha: 0,
+        };
+        m.empezar(e0);
+        Ok(m)
+    }
+
+    pub fn n_ojo(propio: bool) -> usize {
+        if propio {
+            CAMPOS.iter().map(|c| c.1).sum()
+        } else {
+            CAMPOS.iter().map(|c| c.1).max().unwrap()
+        }
+    }
+
+    /// Deja listo el juego recién creado de la fase que empieza.
+    fn empezar(&mut self, e: f64) {
+        let d = &self.guion[self.fases.len()];
+        let i = CAMPOS.iter().position(|c| c.0 == d.juego).unwrap();
+        self.lineas = CAMPOS[i].1;
+        self.desde = if self.propio { CAMPOS[..i].iter().map(|c| c.1).sum() } else { 0 };
+        match &mut self.j {
+            Juego::Pong(m) => m.e = e,
+            Juego::Carro(m) => m.e = e,
+            Juego::Montana(m) => m.e = e,
+            Juego::Atrapar(m) => m.e = e,
+        }
+        self.racha = 0;
+        self.fases.push(Fase { t0: self.t, t1: self.t, domina: false, intentos: Vec::with_capacity(4096), t_domina: 0 });
+    }
+}
+
+fn crear(d: &Desafio, b: &Bases, semilla: u64, i: u64, fx: Funciones) -> Juego {
+    let s = SecuenciaSemilla::nueva(&[semilla, 1234, i]).estado32(1)[0] as u64;
+    match d.juego.as_str() {
+        "pong" => {
+            let mut c = b.pong.clone();
+            let n = d.nivel as f64;
+            c.v_pelota *= 1.0 + c.dv_nivel * n;
+            c.paleta = c.paleta_min.max(c.paleta - c.dl_nivel * n);
+            Juego::Pong(pong::Pong::nuevo(c, s, fx))
+        }
+        "carro" => Juego::Carro(carro::Carro::nuevo(b.carro.clone(), s, fx)),
+        "montana" => Juego::Montana(montana::Montana::nueva(b.montana.clone(), s, fx)),
+        _ => Juego::Atrapar(atrapar::Atrapar::nuevo(b.atrapar.clone(), s)),
+    }
+}
+
+impl Mundo for Desafios {
+    fn n_sentidos(&self) -> usize {
+        Self::n_ojo(self.propio) + 3
+    }
+    fn n_actos(&self) -> usize {
+        3
+    }
+    fn simbolo(&mut self) -> Option<usize> {
+        match &mut self.j {
+            Juego::Pong(m) => m.simbolo(),
+            Juego::Carro(m) => m.simbolo(),
+            Juego::Montana(m) => m.simbolo(),
+            Juego::Atrapar(m) => m.simbolo(),
+        }
+    }
+    fn codificar(&mut self, previa: i64, x: &mut [f64]) {
+        let ojo = Self::n_ojo(self.propio);
+        let y = &mut x[self.desde..self.desde + self.lineas];
+        match &mut self.j {
+            Juego::Pong(m) => m.codificar(-1, y),
+            Juego::Carro(m) => m.codificar(-1, y),
+            Juego::Montana(m) => m.codificar(-1, y),
+            Juego::Atrapar(m) => m.codificar(-1, y),
+        }
+        if previa >= 0 {
+            x[ojo + previa as usize] = 1.0;
+        }
+    }
+    fn energia(&self) -> f64 {
+        match &self.j {
+            Juego::Pong(m) => m.e,
+            Juego::Carro(m) => m.e,
+            Juego::Montana(m) => m.e,
+            Juego::Atrapar(m) => m.e,
+        }
+    }
+    fn paso(&mut self, a: usize, spk: f64, syn: f64) {
+        let i = self.fases.len() - 1;
+        let d = &self.guion[i];
+        let si = |b: bool| Some(b as u8);
+        let r = match &mut self.j {
+            Juego::Pong(m) => {
+                let cruza = d.cruce && m.sitio_visto().is_some_and(|s| s >= SITIO_CRUCE);
+                m.paso(if cruza { 2 - a } else { a }, spk, syn);
+                if m.golpe || m.error { si(m.golpe) } else { None }
+            }
+            Juego::Carro(m) => {
+                m.fuerza = if a == 1 { 0.0 } else { 10.0 };
+                m.paso((a == 2) as usize, spk, syn);
+                if m.fin || m.corte { si(m.corte) } else { None }
+            }
+            Juego::Montana(m) => {
+                m.paso(a, spk, syn);
+                if m.fin || m.corte { si(m.fin) } else { None }
+            }
+            Juego::Atrapar(m) => {
+                m.paso(if d.espejo { 2 - a } else { a }, spk, syn);
+                if m.fin { si(m.r > 0.0) } else { None }
+            }
+        };
+        self.t += 1;
+        self.intento = r;
+        let f = &mut self.fases[i];
+        if let Some(x) = r {
+            f.intentos.push((self.t, x));
+            self.racha = if x == 1 { self.racha + 1 } else { 0 };
+            if d.racha.is_some_and(|n| !f.domina && self.racha >= n) {
+                f.domina = true;
+                f.t_domina = self.t;
+            }
+        }
+        let n = self.t - f.t0;
+        let termina = match d.pasos {
+            Some(p) => n >= p,
+            None if f.domina => self.t >= f.t_domina + d.quedarse,
+            None => n >= d.tope.unwrap(),
+        };
+        if termina {
+            f.t1 = self.t;
+            if i + 1 == self.guion.len() {
+                self.fin = true;
+            } else {
+                let e = self.energia();
+                self.j = crear(&self.guion[i + 1], &self.bases, self.semilla, i as u64 + 1, self.fx);
+                self.empezar(e);
+            }
+        }
+    }
+    fn t(&self) -> u64 {
+        self.t
+    }
+    fn gasto(&self) -> f64 {
+        0.0
+    }
+}

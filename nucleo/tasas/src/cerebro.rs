@@ -1,0 +1,1198 @@
+//! El cerebro (`mundo/cerebro.py`, CerebroTasas): percibir, aprender, actuar, la compuerta de la plasticidad y el sueño de episodios.
+//! Nada reserva memoria en un paso; solo abrir una asamblea nueva del hipocampo.
+
+use crate::azar::Azar;
+use crate::blas::{ddot, dgemv};
+use crate::hipocampo::{ConfSueno, Hipocampo, Vigilancia};
+use crate::mate::{cuadrado, Funciones};
+use crate::modos::Circuito;
+use crate::profunda::{nacer, volver, ConfProfundidad, Siguiente};
+use crate::ramas::{ConfRamas, Decisor, Ramas, Vivos};
+use crate::red::Red;
+use crate::suficiencia::{ConfSuficiencia, Suficiencia};
+use crate::suma::suma;
+
+/// Los genes que usa la vida (`mundo/genoma.py`); los valores llegan de Python.
+#[allow(non_snake_case)]
+#[derive(Clone, Debug, serde::Deserialize)]
+pub struct Genes {
+    pub E_eq: f64,
+    pub imp_n: f64,
+    pub imp_m: f64,
+    pub M_eq: f64,
+    pub w_memoria: f64,
+    pub w_corrupcion: f64,
+    pub g_recompensa: f64,
+    pub eta_actor: f64,
+    pub eta_critico: f64,
+    pub lam: f64,
+    pub gamma: f64,
+    pub tau_valencia: f64,
+    pub tau_activacion: f64,
+    pub k_temp_valencia: f64,
+    pub k_temp_activacion: f64,
+    pub k_plast_activacion: f64,
+    pub temperatura: f64,
+}
+
+/// Los argumentos de CerebroTasas que el núcleo conoce. Los valores por defecto están en la referencia y llegan todos escritos.
+#[derive(Clone, Debug, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ConfCerebro {
+    pub plasticidad: String,
+    pub compuerta: String,
+    pub ocultas: Vec<usize>,
+    pub eta: f64,
+    pub amp: f64,
+    pub resolucion: f64,
+    pub semilla: u64,
+    pub escala_rasgos: f64,
+    pub p_azar: f64,
+    pub tau: f64,
+    pub kappa: f64,
+    pub tau_balance: f64,
+    pub tau_error: f64,
+    pub eps_pred: f64,
+    pub theta: f64,
+    pub delta: f64,
+    pub tau_lento: f64,
+    pub periodo_critico: i64,
+    pub salida: String,
+    pub modos: f64,
+    pub sueno: Option<ConfSueno>,
+    pub accion_reposo: Option<usize>,
+    pub explorar: f64,
+    pub tau_explorar: f64,
+    pub silencio: bool,
+    pub sustento: bool,
+    pub suficiencia: Option<ConfSuficiencia>,
+    pub precios: [f64; 3],
+    pub sin: Vec<String>,
+    pub ramas: Option<ConfRamas>,
+    #[serde(default)]
+    pub profundidad: Option<ConfProfundidad>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Compuerta {
+    Siempre,
+    Deficit,
+    Azar,
+    Alostatica,
+    AlostaticaSorpresa,
+    AlostaticaInformacion,
+}
+
+/// La cuenta de la vida, con los nombres de la referencia.
+#[derive(Clone, Default, Debug, serde::Serialize)]
+pub struct Cuenta {
+    pub spk_percibir: f64,
+    pub spk_aprender: f64,
+    pub syn_red: f64,
+    pub syn_lectura: f64,
+    pub eventos: f64,
+    pub necesidad: f64,
+    pub compuerta: f64,
+    pub pasos: i64,
+    pub validos: f64,
+    pub modo_aprender: f64,
+    pub syn_lateral: f64,
+    pub spk_lateral: f64,
+    pub suenos: f64,
+    pub repasos: f64,
+    pub pasos_dormido: f64,
+    pub spk_sueno: f64,
+    pub syn_sueno: f64,
+    pub spk_sonda: f64,
+    pub sondas: f64,
+    pub alarmas: f64,
+    pub necesidad_explorar: f64,
+    pub syn_desconocido: f64,
+    pub delta_u_abs: f64,
+    pub valor_desconocido: f64,
+    pub syn_explorar: f64,
+    pub sesgo_explorar: f64,
+    pub silencio: f64,
+    pub pasos_sabe: f64,
+    pub syn_ramas: f64,
+    /// Lo que cuesta el hipocampo, se cobre o no.
+    pub spk_giro: f64,
+    pub syn_guardar: f64,
+    pub syn_vuelta: f64,
+    pub syn_siguiente: f64,
+    pub spk_siguiente: f64,
+    pub eventos_siguiente: f64,
+}
+
+/// Lo que se saca del default (SACABLES).
+#[derive(Clone, Copy, Default)]
+struct Sin {
+    reactivacion: bool,
+    sesgos: bool,
+    rasgos_actor: bool,
+    rasgos_critico: bool,
+    no_sensorial: bool,
+    norma_paso: bool,
+    prevista: bool,
+    energia: bool,
+    informacion: bool,
+    modo: bool,
+}
+
+/// El crítico de lo desconocido y las preferencias de explorar.
+#[derive(Clone)]
+struct Explora {
+    w: f64,
+    tau: f64,
+    u: Vec<f64>,
+    e: Vec<f64>,
+    z: Vec<f64>,
+    v: Option<f64>,
+    p: f64,
+    delta: f64,
+    wx: Vec<f64>,
+    b: Vec<f64>,
+}
+
+#[derive(Clone)]
+struct Profunda {
+    olvido: f64,
+    dw: Vec<f32>,
+    siguiente: Option<Siguiente>,
+    /// El evento anterior: su paso, sus actividades y las trazas de cada capa, y si la transición de entonces valía.
+    paso: Option<i64>,
+    e: Vec<f32>,
+    trazas: Vec<f32>,
+    valia: bool,
+    d: Vec<f32>,
+}
+
+#[derive(Clone)]
+struct Sueno {
+    c: ConfSueno,
+    hip: Hipocampo,
+    vig: Vigilancia,
+    chequeo: i64,
+    alarma: bool,
+    repasos_alarma: i64,
+    x: Vec<f32>,
+    y: Vec<usize>,
+    errores: Vec<f64>,
+}
+
+#[derive(Clone)]
+pub struct Cerebro {
+    pub red: Red,
+    pub circuitos: Vec<Option<Circuito>>,
+    n_entrada: usize,
+    n_acc: usize,
+    nf: usize,
+    sentidos: Vec<usize>,
+    g: Genes,
+    c: ConfCerebro,
+    sin: Sin,
+    compuerta: Compuerta,
+    desde_capa: usize,
+    congelada: bool,
+    pub rng: Azar,
+    azar_evento: Azar,
+    // lectura: actor y crítico, con sus elegibilidades
+    pub wa: Vec<f64>,
+    pub ea: Vec<f64>,
+    pub wc: Vec<f64>,
+    pub ec: Vec<f64>,
+    pub phi: Vec<f64>,
+    h: Vec<f64>,
+    norma0: Option<f64>,
+    pub valor: f64,
+    pub pred: [f64; 4],
+    // la percepción anterior: sus actividades (e[0] es la entrada) y si los pesos siguen siendo los de entonces
+    e: Vec<f32>,
+    hay_previo: bool,
+    e_vale: bool,
+    e_previa: Option<f64>,
+    pub balance: f64,
+    pub potencia: f64,
+    pub cobrado: f64,
+    pub error: f64,
+    pub error_lento: f64,
+    pub aprendiendo: bool,
+    spk: f64,
+    syn: f64,
+    sueno: Option<Sueno>,
+    pendientes: i64,
+    a_prev: usize,
+    expl: Option<Explora>,
+    pub suf: Option<Suficiencia>,
+    pub ramas: Option<Ramas>,
+    /// Las ramas son solo del actor y del crítico.
+    pub ramas_accion: bool,
+    durmio: bool,
+    prof: Option<Profunda>,
+    pub cuenta: Cuenta,
+    fx: Funciones,
+    // lugar de trabajo
+    e2: Vec<f32>,
+    d: Vec<f32>,
+    xa: Vec<f32>,
+    xp: Vec<f32>,
+    logit: Vec<f64>,
+    pi: Vec<f64>,
+}
+
+/// La normalización de la predicción: 1 - p(clase).
+fn error_de(salida: &[f32], clase: usize, eps: f64) -> f64 {
+    let o = |i: usize| salida[i] as f64;
+    let s = 0.0 + (((-0.0 + o(0)) + o(1)) + o(2)) + o(3);
+    1.0 - (o(clase) + eps) / (s + 4.0 * eps)
+}
+
+/// W += d donde |d| llega a la resolución; devuelve cuántas sinapsis cambian. d = k e.
+fn aplicar(w: &mut [f64], e: &[f64], k: f64, res: f64) -> f64 {
+    let mut n = 0u64;
+    for (w, e) in w.iter_mut().zip(e) {
+        let d = k * e;
+        let m = d.abs() >= res;
+        *w += if m { d } else { 0.0 };
+        n += m as u64;
+    }
+    n as f64
+}
+
+impl Cerebro {
+    pub fn nuevo(n_entrada: usize, n_acc: usize, sentidos: Vec<usize>, g: Genes, c: ConfCerebro, rng: Azar, fx: Funciones) -> Result<Self, String> {
+        let hay = |s: &str| c.sin.iter().any(|x| x == s);
+        let sin = Sin {
+            reactivacion: hay("reactivacion"),
+            sesgos: hay("sesgos"),
+            rasgos_actor: hay("rasgos_actor"),
+            rasgos_critico: hay("rasgos_critico"),
+            no_sensorial: hay("no_sensorial"),
+            norma_paso: hay("norma_paso"),
+            prevista: hay("prevista"),
+            energia: hay("energia"),
+            informacion: hay("informacion"),
+            modo: hay("modo"),
+        };
+        let compuerta = match c.compuerta.as_str() {
+            "siempre" => Compuerta::Siempre,
+            "deficit" => Compuerta::Deficit,
+            "azar" => Compuerta::Azar,
+            "alostatica" => Compuerta::Alostatica,
+            "alostatica_sorpresa" => Compuerta::AlostaticaSorpresa,
+            "alostatica_informacion" => Compuerta::AlostaticaInformacion,
+            x => return Err(format!("compuerta {x:?} desconocida")),
+        };
+        if n_acc < 2 {
+            return Err("hacen falta al menos 2 actos".into());
+        }
+        let mut tam = vec![sentidos.len()];
+        tam.extend(&c.ocultas);
+        tam.push(4);
+        let mut red = Red::nueva(&tam, c.eta, c.amp, c.semilla, c.salida == "logodds", hay("rafaga"));
+        let capas = red.forma.capas();
+        if let Some(p) = &c.profundidad {
+            if c.plasticidad != "completa" || !(0.0..1.0).contains(&p.olvido) {
+                return Err("profundidad pide toda la plasticidad y el olvido en [0, 1)".into());
+            }
+            if p.siguiente > 0.0 && c.ramas.as_ref().is_some_and(|r| r.donde == "toda") {
+                return Err("siguiente con ramas en toda la red no está en el núcleo".into());
+            }
+            nacer(&mut red, p);
+        }
+        let desde_capa = match c.plasticidad.as_str() {
+            "completa" => 1,
+            "reservorio" => capas,
+            "congelada" => capas + 1,
+            x => return Err(format!("plasticidad {x:?} desconocida")),
+        };
+        if hay("modos_2") && capas < 3 {
+            return Err("sin modos_2 pide dos ocultas".into());
+        }
+        let mut circuitos: Vec<Option<Circuito>> = (0..=capas).map(|_| None).collect();
+        if c.modos > 0.0 {
+            let mut r = Azar::semilla(c.semilla + 9001);
+            for (l, lugar) in circuitos.iter_mut().enumerate().skip(desde_capa) {
+                let x = Circuito::nuevo(tam[l - 1] + 1, &mut r);
+                let fuera = (l == 1 && hay("modos_1")) || (l == 2 && hay("modos_2")) || (l == capas && hay("modos_salida"));
+                if !fuera {
+                    *lugar = Some(x);
+                }
+            }
+        }
+        let ns = sentidos.len();
+        let sueno = match &c.sueno {
+            Some(s) if s.memoria != "episodica" => return Err("el núcleo solo tiene el sueño de episodios".into()),
+            Some(s) => {
+                let m = s.repasos_por_paso.max(1) as usize;
+                Some(Sueno {
+                    hip: Hipocampo::nuevo(ns, c.semilla, s),
+                    vig: Vigilancia::nueva(ns, c.semilla, s),
+                    chequeo: 0,
+                    alarma: false,
+                    repasos_alarma: 0,
+                    x: vec![0.0; m * ns],
+                    y: vec![0; m],
+                    errores: vec![0.0; m],
+                    c: s.clone(),
+                })
+            }
+            None => None,
+        };
+        if c.sueno.as_ref().is_some_and(|s| s.reposo) && c.suficiencia.is_none() {
+            return Err("el sueño en reposo pide la suficiencia".into());
+        }
+        if c.sueno.as_ref().is_some_and(|s| s.goteo && (!s.seguro || s.reposo || !(s.reserva > 0.0 && s.reserva <= 1.0))) {
+            return Err("goteo pide el sueño seguro, no va con el sueño solo en reposo, y la reserva está en (0, 1]".into());
+        }
+        if c.sustento && !(c.silencio && c.explorar > 0.0) {
+            return Err("sustento pide explorar y silencio".into());
+        }
+        let mut ramas_accion = false;
+        if let Some(r) = &c.ramas {
+            ramas_accion = match r.donde.as_str() {
+                "accion" => true,
+                "toda" => false,
+                x => return Err(format!("ramas: donde {x:?}: accion o toda")),
+            };
+            if hay("reactivacion") {
+                return Err("sin reactivacion no se combina con ramas".into());
+            }
+            if c.suficiencia.is_none() || c.plasticidad != "completa" || c.sueno.as_ref().is_some_and(|s| s.reposo) {
+                return Err("ramas pide la suficiencia y toda la plasticidad, y no se combina con el sueño solo en reposo".into());
+            }
+            if c.sueno.is_some() && !ramas_accion {
+                return Err("ramas en toda la red no se combinan con el sueño".into());
+            }
+        }
+        let n_oculta = red.forma.ocultas();
+        let nf = n_entrada + n_oculta;
+        let ancho = tam.iter().max().unwrap() + 1;
+        let expl = (c.explorar > 0.0).then(|| Explora {
+            w: c.explorar,
+            tau: c.tau_explorar,
+            u: vec![1.0; ns],
+            e: vec![0.0; ns],
+            z: vec![0.0; ns],
+            v: None,
+            p: 1.0,
+            delta: 0.0,
+            wx: vec![0.0; n_acc * nf],
+            b: vec![0.0; n_acc],
+        });
+        let ramas = match &c.ramas {
+            Some(r) => {
+                let vuelta = if c.profundidad.is_some() { red.y.len() } else { 0 };
+                let corteza = if ramas_accion { 0 } else { red.w.len() + red.b.len() + vuelta };
+                Some(Ramas::nuevas(r, (n_acc + 1) * nf + corteza, ns, c.semilla)?)
+            }
+            None => None,
+        };
+        Ok(Self {
+            ramas,
+            ramas_accion,
+            durmio: false,
+            prof: c.profundidad.as_ref().map(|p| Profunda {
+                olvido: p.olvido,
+                dw: vec![0.0; (1..=capas).map(|l| red.forma.rw(l).len()).max().unwrap()],
+                siguiente: (p.siguiente > 0.0).then(|| Siguiente::nueva(&red.forma, p.siguiente, c.semilla)),
+                paso: None,
+                e: vec![0.0; red.forma.n_act()],
+                trazas: vec![0.0; red.forma.n_act() + capas],
+                valia: false,
+                d: vec![0.0; red.forma.n_act()],
+            }),
+            circuitos,
+            n_entrada,
+            n_acc,
+            nf,
+            sentidos,
+            sin,
+            compuerta,
+            desde_capa,
+            congelada: c.plasticidad == "congelada",
+            rng,
+            azar_evento: Azar::semilla(c.semilla + 7919),
+            wa: vec![0.0; n_acc * nf],
+            ea: vec![0.0; n_acc * nf],
+            wc: vec![0.0; nf],
+            ec: vec![0.0; nf],
+            phi: vec![0.0; nf],
+            h: vec![0.0; n_oculta],
+            norma0: None,
+            valor: 0.0,
+            pred: [0.25; 4],
+            e: vec![0.0; red.forma.n_act()],
+            hay_previo: false,
+            e_vale: false,
+            e_previa: None,
+            balance: 0.0,
+            potencia: 0.0,
+            cobrado: 0.0,
+            error: 0.75,
+            error_lento: 0.75,
+            aprendiendo: true,
+            spk: 0.0,
+            syn: 0.0,
+            sueno,
+            pendientes: 0,
+            a_prev: 0,
+            expl,
+            suf: c.suficiencia.as_ref().map(Suficiencia::nueva),
+            cuenta: Cuenta::default(),
+            fx,
+            e2: vec![0.0; red.forma.n_act()],
+            d: vec![0.0; red.forma.n_act()],
+            xa: vec![0.0; ancho],
+            xp: vec![0.0; ancho],
+            logit: vec![0.0; n_acc],
+            pi: vec![0.0; n_acc],
+            red,
+            g,
+            c,
+        })
+    }
+
+    // ------------------------------------------------------------------ compuerta
+    /// Cuenta fallos para notar que dejó de alcanzar.
+    fn vigila(&self) -> bool {
+        self.suf.as_ref().is_some_and(|s| s.cerrada) && self.cuenta.pasos > self.c.periodo_critico
+    }
+
+    /// Lo que sabe alcanza.
+    pub fn sabe(&self) -> bool {
+        self.vigila() && !self.ramas.as_ref().is_some_and(|r| r.practicando())
+    }
+
+    /// Las ramas y la suficiencia, con las sinapsis que cambian de rama.
+    fn con_ramas(&mut self) -> Option<(&mut Ramas, Option<&mut Suficiencia>, Vivos<'_>)> {
+        let toda = !self.ramas_accion;
+        let r = self.ramas.as_mut()?;
+        let red = &mut self.red;
+        let (corteza, comun) = if toda {
+            let vuelta = if self.prof.is_some() { &mut red.y[..] } else { &mut [][..] };
+            ([&mut red.w[..], &mut red.b[..], vuelta], None)
+        } else {
+            ([&mut [][..], &mut [], &mut []], Some((&red.w[..], &red.b[..])))
+        };
+        let decisor = Decisor {
+            forma: &red.forma,
+            comun,
+            sentidos: &self.sentidos,
+            k_spk: red.k_spk,
+            escala: self.c.escala_rasgos,
+            temperatura: self.g.temperatura,
+            fx: self.fx,
+            gasto: 0.0,
+        };
+        Some((r, self.suf.as_mut(), Vivos { wa: &mut self.wa, wc: &mut self.wc, corteza, decisor }))
+    }
+
+    fn hambre(&self, e: f64) -> f64 {
+        (2.0 * (self.g.E_eq - e) / self.g.E_eq).clamp(0.0, 1.0)
+    }
+
+    fn probabilidad_evento(&self, necesidad: f64, e: Option<f64>) -> f64 {
+        if self.sabe() || (self.ramas_accion && self.vigila()) {
+            return 0.0;
+        }
+        if self.compuerta == Compuerta::Siempre || (0 < self.cuenta.pasos && self.cuenta.pasos <= self.c.periodo_critico) {
+            return 1.0;
+        }
+        if self.compuerta == Compuerta::Azar {
+            return self.c.p_azar;
+        }
+        let Some(e) = e.filter(|_| self.compuerta != Compuerta::Deficit) else { return necesidad.clamp(0.0, 1.0) };
+        let mut n = self.hambre(e);
+        if !self.sin.prevista {
+            n = n.max(self.hambre(e + self.c.tau * self.balance));
+        }
+        if self.sin.energia {
+            n = 0.0;
+        }
+        if self.compuerta == Compuerta::AlostaticaSorpresa {
+            n = (n + self.c.kappa * self.error).min(1.0);
+        } else if self.compuerta == Compuerta::AlostaticaInformacion && !self.sin.informacion {
+            let aprende = self.aprendiendo && !self.sin.modo;
+            n = n.max(if aprende { 1.0 } else { (self.c.kappa * self.error).min(1.0) });
+        }
+        n
+    }
+
+    /// Llegó el símbolo que la percepción anterior debía anticipar.
+    pub fn resultado(&mut self, simbolo: usize, valido: bool, necesidad: f64, energia: Option<f64>) {
+        let hubo = self.hay_previo && self.pendientes <= 0;
+        self.llega(simbolo, valido, necesidad, energia);
+        if let Some(p) = self.prof.as_mut() {
+            p.valia = valido && hubo;
+        }
+        if self.sueno.as_ref().is_some_and(|s| s.c.goteo && s.alarma) {
+            self.gotear(energia);
+        }
+    }
+
+    fn llega(&mut self, simbolo: usize, valido: bool, necesidad: f64, energia: Option<f64>) {
+        // con ramas, lo que pasó mientras dormía no juzga a la rama abierta
+        let dormia = std::mem::take(&mut self.durmio) && self.ramas.is_some();
+        let vigilaba = self.vigila();
+        let mut conto = false;
+        if let (Some(e), Some(antes), false) = (energia, self.e_previa, dormia) {
+            if let Some(s) = self.suf.as_mut() {
+                let [b, p, y] = self.c.precios;
+                s.paso(e - antes, b + p * self.spk + y * self.syn, self.error - self.error_lento > self.c.delta);
+                self.cuenta.pasos_sabe += self.sabe() as u8 as f64;
+                conto = true;
+            }
+        }
+        self.spk = 0.0;
+        self.syn = 0.0;
+        if self.ramas.is_some() {
+            if conto && self.cuenta.pasos > self.c.periodo_critico {
+                let vigila = self.vigila();
+                let (r, s, mut v) = self.con_ramas().unwrap();
+                let (n, otra) = r.paso(&mut v, s.unwrap(), vigilaba, vigila);
+                let decidir = v.decisor.gasto;
+                self.spk += decidir;
+                self.cuenta.spk_percibir += decidir;
+                self.syn += n;
+                self.cuenta.syn_ramas += n;
+                if otra {
+                    self.ea.fill(0.0);
+                    self.ec.fill(0.0);
+                    self.e_vale = false;
+                }
+            } else if dormia {
+                let n = self.ramas.as_mut().unwrap().sostener();
+                self.syn += n;
+                self.cuenta.syn_ramas += n;
+            }
+        }
+        self.cuenta.pasos += 1;
+        self.cuenta.necesidad += necesidad.clamp(0.0, 1.0);
+        if let Some(e) = energia {
+            if let Some(antes) = self.e_previa {
+                let a = 1.0 / self.c.tau_balance;
+                let de = e - antes;
+                self.balance += a * (de - self.balance);
+                if self.c.silencio {
+                    self.potencia += a * (cuadrado(de) - self.potencia);
+                }
+                if self.c.sustento {
+                    self.cobrado = self.g.E_eq.min((self.cobrado + de).max(0.0));
+                }
+            }
+            self.e_previa = Some(e);
+        }
+        if self.pendientes > 0 {
+            self.dormir_paso();
+            return;
+        }
+        let sabe = self.sabe();
+        if let Some(s) = &self.sueno {
+            if s.alarma && !s.c.goteo && (sabe || !s.c.reposo) && self.rato_seguro(simbolo, valido, energia) {
+                self.pendientes = s.c.bloque.min(s.vig.max_repasos - s.repasos_alarma);
+                self.cuenta.suenos += 1.0;
+                self.dormir_paso();
+                return;
+            }
+        }
+        if valido && self.hay_previo {
+            let err = 1.0 - self.pred[simbolo];
+            self.error += 1.0 / self.c.tau_error * (err - self.error);
+            self.error_lento += 1.0 / self.c.tau_lento * (err - self.error_lento);
+            let dif = self.error - self.error_lento;
+            let (theta, delta) = (self.c.theta, self.c.delta);
+            self.aprendiendo = if self.aprendiendo {
+                !(self.error < theta && dif.abs() < delta)
+            } else {
+                self.error > theta + delta || dif > delta
+            };
+            self.cuenta.modo_aprender += self.aprendiendo as u8 as f64;
+        }
+        if self.congelada || !valido || !self.hay_previo {
+            return;
+        }
+        self.cuenta.validos += 1.0;
+        if let Some(s) = self.sueno.as_mut() {
+            if s.c.reposo && sabe && s.vig.vigilia() {
+                self.sondear();
+            }
+        }
+        let p = self.probabilidad_evento(necesidad, energia);
+        self.cuenta.compuerta += p;
+        if p <= 0.0 || (p < 1.0 && self.azar_evento.uniforme01() >= p) {
+            return;
+        }
+        self.evento(simbolo);
+    }
+
+    /// El evento de plasticidad: la corteza aprende con la percepción anterior y el símbolo que llegó.
+    fn evento(&mut self, simbolo: usize) {
+        // la reactivación da las mismas actividades mientras los pesos no cambien desde que percibió: no se vuelven a calcular
+        if !self.e_vale {
+            self.red.propagar(&mut self.e, &self.fx);
+        }
+        if !self.sin.reactivacion {
+            let s = self.red.spikes(&self.e);
+            self.spk += s;
+            self.cuenta.spk_aprender += s;
+        }
+        self.cuenta.eventos += 1.0;
+        let ns = self.sentidos.len();
+        if let Some(s) = self.sueno.as_mut() {
+            let g0 = s.hip.guardados;
+            s.hip.observar(&self.e[..ns], simbolo, &self.fx);
+            // el giro dentado, con el conteo de la capa rala, y al guardar, una sinapsis por línea activa y por unidad del índice
+            let k = s.c.k_dg as f64;
+            let giro = (self.red.k_spk * k).round_ties_even();
+            let escribe = (s.hip.guardados - g0) as f64 * (self.e[..ns].iter().filter(|v| **v != 0.0).count() as f64 + k);
+            self.cuenta.spk_giro += giro;
+            self.cuenta.syn_guardar += escribe;
+            if s.c.cobra_hipocampo {
+                self.spk += giro;
+                self.syn += escribe;
+                self.cuenta.spk_aprender += giro;
+                self.cuenta.syn_red += escribe;
+            }
+            s.hip.error_real(simbolo, 1.0 - self.pred[simbolo]);
+        }
+        let res = self.c.resolucion as f32;
+        // lo que viene de la percepción del evento anterior es la de este: su error llega con un paso de retraso
+        let mut hay_mas = false;
+        if let Some(p) = self.prof.as_mut() {
+            if let Some(s) = p.siguiente.as_mut() {
+                if p.paso == Some(self.cuenta.pasos - 1) && p.valia {
+                    let (act, n) = s.llega(&self.red.forma, self.c.amp, &p.e, &self.e, res, &mut p.d);
+                    let spk = (self.red.k_spk * act).round_ties_even();
+                    self.spk += spk;
+                    self.syn += n as f64;
+                    self.cuenta.spk_aprender += spk;
+                    self.cuenta.spk_siguiente += spk;
+                    self.cuenta.syn_red += n as f64;
+                    self.cuenta.syn_siguiente += n as f64;
+                    self.cuenta.eventos_siguiente += 1.0;
+                    hay_mas = true;
+                }
+                p.paso = Some(self.cuenta.pasos);
+                p.e.copy_from_slice(&self.e);
+            }
+        }
+        self.red.deltas(&self.e, simbolo, &mut self.d);
+        for l in self.desde_capa..=self.red.forma.capas() {
+            let n = self.red.forma.tam[l - 1];
+            self.xa[..n].copy_from_slice(&self.e[self.red.forma.re(l - 1)]);
+            self.xa[n] = 1.0;
+            let traza = if let Some(ci) = self.circuitos[l].as_mut() {
+                let h0 = ci.syn;
+                let s = ci.traza(&self.xa[..=n], self.c.modos, 2000.0, true, &mut self.xp[..=n]);
+                self.spk += s;
+                self.cuenta.spk_aprender += s;
+                self.cuenta.spk_lateral += s;
+                let y = (ci.syn - h0) as f64;
+                self.syn += y;
+                self.cuenta.syn_lateral += y;
+                &self.xp[..=n]
+            } else {
+                &self.xa[..=n]
+            };
+            let r = self.red.forma.re(l);
+            let k = match self.prof.as_mut() {
+                None => self.red.aplicar(l, &self.d[r], traza, res, !self.sin.sesgos),
+                Some(p) => {
+                    let i = self.red.forma.e[l - 1] + l - 1;
+                    let mas = (hay_mas && l < self.red.forma.capas()).then(|| (&p.d[r.clone()], &p.trazas[i..i + n + 1]));
+                    let dw = &mut p.dw[..self.red.forma.rw(l).len()];
+                    let k = self.red.aplicar_y_anotar(l, &self.d[r], traza, mas, res, !self.sin.sesgos, dw);
+                    if p.siguiente.is_some() {
+                        p.trazas[i..i + n + 1].copy_from_slice(traza);
+                    }
+                    let v = volver(&mut self.red, l, dw, p.olvido);
+                    self.cuenta.syn_vuelta += v as f64;
+                    k + v
+                }
+            } as f64;
+            self.syn += k;
+            self.cuenta.syn_red += k;
+        }
+        self.e_vale = false;
+        if let Some(s) = self.sueno.as_mut() {
+            if !s.c.reposo && s.vig.vigilia() {
+                self.sondear();
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ sueño
+    fn sondear(&mut self) {
+        self.cuenta.sondas += 1.0;
+        let Some(s) = self.sueno.as_mut() else { return };
+        if s.alarma {
+            return;
+        }
+        let mut gasto = 0.0;
+        let mut f = sonda(&self.red, &mut self.e2, &self.fx, self.c.eps_pred, &mut gasto);
+        let duerme = s.vig.sondear(&mut s.hip, &mut f);
+        if duerme {
+            self.cuenta.alarmas += 1.0;
+            s.chequeo = 0;
+            if s.c.seguro {
+                s.alarma = true;
+                s.repasos_alarma = 0;
+            } else {
+                self.cuenta.suenos += 1.0;
+                self.pendientes = s.vig.max_repasos;
+            }
+        }
+        drop(f);
+        self.cobrar_sonda(gasto);
+    }
+
+    fn cobrar_sonda(&mut self, s: f64) {
+        self.spk += s;
+        self.cuenta.spk_aprender += s;
+        self.cuenta.spk_sonda += s;
+    }
+
+    /// La energía llena, ahora y la que trae el balance propio, y sin racha en juego.
+    fn rato_seguro(&self, simbolo: usize, valido: bool, energia: Option<f64>) -> bool {
+        if let Some(e) = energia {
+            if self.hambre(e).max(self.hambre(e + self.c.tau * self.balance)) > 0.0 {
+                return false;
+            }
+        }
+        let racha = valido && self.hay_previo && mayor(&self.pred) == simbolo;
+        !racha
+    }
+
+    /// Repasar sin dormir: con la alarma encendida, cada paso vivido repasa además unos episodios, con lo que sobra de energía.
+    fn gotear(&mut self, energia: Option<f64>) {
+        let hambre = energia.map_or(0.0, |e| self.hambre(e));
+        let s = self.sueno.as_ref().unwrap();
+        let m = (s.c.repasos_por_paso as f64 * (1.0 - hambre / s.c.reserva).max(0.0)) as i64;
+        let m = m.min(s.vig.max_repasos - s.repasos_alarma);
+        if m <= 0 || self.congelada || !self.repasar(m as usize) {
+            return;
+        }
+        let s = self.sueno.as_mut().unwrap();
+        s.repasos_alarma += m;
+        s.chequeo += m;
+        let tope = s.repasos_alarma >= s.vig.max_repasos;
+        if s.chequeo < s.c.bloque && !tope {
+            return;
+        }
+        s.chequeo = 0;
+        let mut gasto = 0.0;
+        let mut f = sonda(&self.red, &mut self.e2, &self.fx, self.c.eps_pred, &mut gasto);
+        if s.vig.rechequear(&mut s.hip, &mut f) {
+            s.alarma = false;
+        } else if tope {
+            s.vig.habituar(&mut s.hip);
+            s.alarma = false;
+        }
+        drop(f);
+        self.cobrar_sonda(gasto);
+    }
+
+    fn dormir_paso(&mut self) {
+        self.durmio = true;
+        self.cuenta.pasos_dormido += 1.0;
+        let m = self.sueno.as_ref().unwrap().c.repasos_por_paso.min(self.pendientes) as usize;
+        if self.repasar(m) {
+            self.fin_de_rato(m);
+        } else {
+            self.pendientes = 0;
+        }
+    }
+
+    /// m episodios del hipocampo, con la misma plasticidad que la vigilia. Falso si no hay nada que repasar.
+    fn repasar(&mut self, m: usize) -> bool {
+        let s = self.sueno.as_mut().unwrap();
+        let ns = self.sentidos.len();
+        if !s.vig.fiel() || !s.hip.generar(m, &mut s.x[..m * ns], &mut s.y[..m]) {
+            return false;
+        }
+        self.e_vale = false;
+        let res = self.c.resolucion as f32;
+        for r in 0..m {
+            let y = s.y[r];
+            self.e2[..ns].copy_from_slice(&s.x[r * ns..(r + 1) * ns]);
+            self.red.propagar(&mut self.e2, &self.fx);
+            let mut sp = self.red.spikes(&self.e2);
+            let salida = self.red.forma.re(self.red.forma.capas());
+            s.errores[r] = error_de(&self.e2[salida], y, self.c.eps_pred);
+            self.red.deltas(&self.e2, y, &mut self.d);
+            let mut n_syn = 0.0;
+            for l in self.desde_capa..=self.red.forma.capas() {
+                let n = self.red.forma.tam[l - 1];
+                self.xa[..n].copy_from_slice(&self.e2[self.red.forma.re(l - 1)]);
+                self.xa[n] = 1.0;
+                let traza = if let Some(ci) = self.circuitos[l].as_mut() {
+                    let q = ci.traza(&self.xa[..=n], self.c.modos, 2000.0, false, &mut self.xp[..=n]);
+                    sp += q;
+                    self.cuenta.spk_lateral += q;
+                    &self.xp[..=n]
+                } else {
+                    &self.xa[..=n]
+                };
+                let r = self.red.forma.re(l);
+                n_syn += match self.prof.as_mut() {
+                    None => self.red.aplicar(l, &self.d[r], traza, res, !self.sin.sesgos),
+                    Some(p) => {
+                        let dw = &mut p.dw[..self.red.forma.rw(l).len()];
+                        let k = self.red.aplicar_y_anotar(l, &self.d[r], traza, None, res, !self.sin.sesgos, dw);
+                        let v = volver(&mut self.red, l, dw, p.olvido);
+                        self.cuenta.syn_vuelta += v as f64;
+                        k + v
+                    }
+                } as f64;
+            }
+            self.spk += sp;
+            self.syn += n_syn;
+            self.cuenta.spk_aprender += sp;
+            self.cuenta.syn_red += n_syn;
+            self.cuenta.spk_sueno += sp;
+            self.cuenta.syn_sueno += n_syn;
+        }
+        s.hip.repaso_error(&s.errores[..m]);
+        self.cuenta.repasos += m as f64;
+        true
+    }
+
+    fn fin_de_rato(&mut self, m: usize) {
+        self.pendientes -= m as i64;
+        let s = self.sueno.as_mut().unwrap();
+        let mut gasto = 0.0;
+        let mut f = sonda(&self.red, &mut self.e2, &self.fx, self.c.eps_pred, &mut gasto);
+        if s.c.seguro {
+            s.repasos_alarma += m as i64;
+            if self.pendientes <= 0 {
+                if s.vig.rechequear(&mut s.hip, &mut f) {
+                    s.alarma = false;
+                } else if s.repasos_alarma >= s.vig.max_repasos {
+                    s.vig.habituar(&mut s.hip);
+                    s.alarma = false;
+                }
+            }
+        } else {
+            s.chequeo += m as i64;
+            if self.pendientes <= 0 {
+                s.vig.rechequear(&mut s.hip, &mut f);
+                s.vig.habituar(&mut s.hip);
+            } else if s.chequeo >= s.vig.chequeo {
+                s.chequeo = 0;
+                if s.vig.rechequear(&mut s.hip, &mut f) {
+                    self.pendientes = 0;
+                }
+            }
+        }
+        drop(f);
+        self.cobrar_sonda(gasto);
+        if self.pendientes <= 0 {
+            self.pendientes = 0;
+            self.hay_previo = false;
+        }
+    }
+
+    // ------------------------------------------------------------------ interfaz
+    /// x: la entrada entera, con lo que no es de los sentidos. Devuelve el valor del estado.
+    pub fn percibir(&mut self, x: &[f64]) -> f64 {
+        debug_assert_eq!(x.len(), self.n_entrada);
+        if self.pendientes > 0 {
+            self.hay_previo = false;
+            if let Some(q) = self.expl.as_mut() {
+                q.v = None;
+                q.delta = 0.0;
+            }
+            return self.valor;
+        }
+        for (v, i) in self.e.iter_mut().zip(&self.sentidos) {
+            *v = (x[*i] as f32).clamp(0.0, 1.0);
+        }
+        if self.expl.is_some() {
+            self.conocer();
+        }
+        if let Some(r) = self.ramas.as_mut() {
+            let n = r.ver(&self.e[..self.sentidos.len()]) + r.caso(x);
+            self.syn += n;
+            self.cuenta.syn_ramas += n;
+        }
+        self.red.propagar(&mut self.e, &self.fx);
+        self.e_vale = true;
+        let s = self.red.spikes(&self.e);
+        self.spk += s;
+        self.cuenta.spk_percibir += s;
+        self.hay_previo = true;
+        let f = &self.red.forma;
+        let salida = &self.e[f.re(f.capas())];
+        let o = |i: usize| salida[i] as f64;
+        let total = 0.0 + (((-0.0 + o(0)) + o(1)) + o(2)) + o(3);
+        let eps = self.c.eps_pred;
+        for i in 0..4 {
+            self.pred[i] = (o(i) + eps) / (total + 4.0 * eps);
+        }
+        let (ent, ocu) = self.phi.split_at_mut(self.n_entrada);
+        ent.copy_from_slice(x);
+        if self.sin.no_sensorial {
+            // lo que no es de los sentidos no llega: queda lo sensorial y el resto en 0
+            ent.fill(0.0);
+            for i in &self.sentidos {
+                ent[*i] = x[*i];
+            }
+        }
+        let norma = ddot(ent, ent).sqrt() + 1e-9;
+        for v in ent.iter_mut() {
+            *v = 3.0 * (*v / norma);
+        }
+        for ((v, h), e) in ocu.iter_mut().zip(self.h.iter_mut()).zip(&self.e[f.e[1]..]) {
+            *h = *e as f64;
+            *v = self.c.escala_rasgos * *h;
+        }
+        self.valor = ddot(&self.wc, &self.phi);
+        self.valor
+    }
+
+    /// Las ocultas en la última percepción; en 0 antes de la primera. Dormida, las de antes de dormir.
+    pub fn ocultas_vistas(&self) -> &[f64] {
+        &self.h
+    }
+
+    /// Un paso del crítico de lo desconocido.
+    fn conocer(&mut self) {
+        let q = self.expl.as_mut().unwrap();
+        for (z, x) in q.z.iter_mut().zip(&self.e) {
+            *z = *x as f64;
+        }
+        let s = suma(&q.z).max(1e-9);
+        for z in q.z.iter_mut() {
+            *z /= s;
+        }
+        if let Some(v) = q.v {
+            q.delta = self.g.gamma * ddot(&q.z, &q.u) - v;
+            if !self.congelada {
+                let k = self.g.eta_critico * q.delta / q.p;
+                let mut n = 0u64;
+                for (u, e) in q.u.iter_mut().zip(&q.e) {
+                    let d = k * e;
+                    let m = d.abs() >= self.c.resolucion;
+                    *u = (*u + if m { d } else { 0.0 }).clamp(0.0, 1.0);
+                    n += m as u64;
+                }
+                self.syn += n as f64;
+                self.cuenta.syn_desconocido += n as f64;
+            }
+        }
+        let gl = self.g.gamma * self.g.lam;
+        for (e, z) in q.e.iter_mut().zip(&q.z) {
+            *e = gl * *e + z;
+        }
+        q.p = ddot(&q.z, &q.z).max(1e-9);
+        let v = ddot(&q.z, &q.u);
+        q.v = Some(v);
+        self.cuenta.delta_u_abs += q.delta.abs();
+        self.cuenta.valor_desconocido += v;
+    }
+
+    pub fn aprender(&mut self, delta: f64, ganancia: f64) {
+        if self.pendientes > 0 || self.sabe() {
+            return;
+        }
+        let delta = delta.clamp(-5.0, 5.0);
+        let g = &self.g;
+        let res = self.c.resolucion;
+        if let Some(q) = self.expl.as_mut().filter(|_| !self.congelada) {
+            let du = (q.w * q.delta).clamp(-5.0, 5.0);
+            let k = g.eta_actor * ganancia * du / (1.0 + ddot(&self.phi, &self.phi));
+            let mut n = 0u64;
+            for (w, e) in q.wx.iter_mut().zip(&self.ea) {
+                let d = -*w / q.tau + k * e;
+                let m = d.abs() >= res;
+                *w += if m { d } else { 0.0 };
+                n += m as u64;
+            }
+            self.syn += n as f64;
+            self.cuenta.syn_explorar += n as f64;
+        }
+        if delta == 0.0 {
+            return;
+        }
+        let mut norma = 1.0 + ddot(&self.phi, &self.phi);
+        if self.sin.norma_paso {
+            norma = *self.norma0.get_or_insert(norma);
+        }
+        let k = ganancia * delta / norma;
+        if !self.congelada {
+            let n = aplicar(&mut self.wc, &self.ec, g.eta_critico * k, res) + aplicar(&mut self.wa, &self.ea, g.eta_actor * k, res);
+            self.syn += n;
+            self.cuenta.syn_lectura += n;
+        }
+    }
+
+    /// Cuánto explorar ahora, en [0, 1].
+    fn necesidad_explorar(&mut self) -> f64 {
+        if self.sabe() {
+            return 0.0;
+        }
+        let mut n = (-self.c.tau * self.balance / self.g.E_eq).clamp(0.0, 1.0);
+        if self.c.silencio {
+            let s = if self.potencia > 0.0 { cuadrado(self.balance) / self.potencia } else { 0.0 };
+            self.cuenta.silencio += s;
+            n *= s;
+        }
+        if self.c.sustento && self.cobrado > 0.0 {
+            n = 0.0;
+        }
+        n
+    }
+
+    pub fn actuar(&mut self, sesgo: &[f64], temperatura: f64) -> usize {
+        if self.pendientes > 0 {
+            return self.c.accion_reposo.unwrap_or(self.a_prev);
+        }
+        dgemv(&self.wa, &self.phi, &mut self.logit);
+        for (l, s) in self.logit.iter_mut().zip(sesgo) {
+            *l += s;
+        }
+        if self.expl.is_some() {
+            let n = self.necesidad_explorar();
+            let q = self.expl.as_mut().unwrap();
+            dgemv(&q.wx, &self.phi, &mut q.b);
+            for b in q.b.iter_mut() {
+                *b *= n;
+            }
+            let media = suma(&q.b) / q.b.len() as f64;
+            let mut max = f64::NEG_INFINITY;
+            for (l, b) in self.logit.iter_mut().zip(q.b.iter_mut()) {
+                *b -= media;
+                *l += *b;
+                max = max.max(b.abs());
+            }
+            self.cuenta.necesidad_explorar += n;
+            self.cuenta.sesgo_explorar += max;
+        }
+        let t = temperatura.max(1e-3);
+        for (z, l) in self.pi.iter_mut().zip(&self.logit) {
+            *z = l / t;
+        }
+        let max = self.pi.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+        for z in self.pi.iter_mut() {
+            *z -= max;
+        }
+        self.fx.exp(&mut self.pi);
+        let total = suma(&self.pi);
+        for p in self.pi.iter_mut() {
+            *p /= total;
+        }
+        let u = self.rng.uniforme01() * (1.0 - 1e-12);
+        let mut acum = 0.0;
+        let mut a = self.n_acc;
+        for (i, p) in self.pi.iter().enumerate() {
+            acum = if i == 0 { *p } else { acum + p };
+            if acum >= u {
+                a = i;
+                break;
+            }
+        }
+        assert!(a < self.n_acc, "la probabilidad acumulada no llega a 1");
+        let gl = self.g.gamma * self.g.lam;
+        for (e, f) in self.ec.iter_mut().zip(&self.phi) {
+            *e = *e * gl + f;
+        }
+        for (i, (fila, p)) in self.ea.chunks_exact_mut(self.nf).zip(&self.pi).enumerate() {
+            let c = if i == a { 1.0 } else { 0.0 } - p;
+            for (e, f) in fila.iter_mut().zip(&self.phi) {
+                *e = *e * gl + c * f;
+            }
+        }
+        if self.sin.rasgos_actor {
+            for f in self.ea.chunks_exact_mut(self.nf) {
+                f[self.n_entrada..].fill(0.0);
+            }
+        }
+        if self.sin.rasgos_critico {
+            self.ec[self.n_entrada..].fill(0.0);
+        }
+        self.a_prev = a;
+        a
+    }
+
+    /// La deja como lo que sabe ahora: despierta, sin aprender nada y sin explorar. Con ramas, lo que sabe incluye recordar.
+    pub fn congelar(&mut self, para_examen: bool) {
+        self.congelada = true;
+        if !para_examen {
+            return;
+        }
+        self.e_previa = None;
+        self.pendientes = 0;
+        if let Some(s) = self.sueno.as_mut() {
+            s.alarma = false;
+        }
+        self.expl = None;
+        if self.ramas.is_none() {
+            self.suf = None;
+            return;
+        }
+        let (r, _, mut v) = self.con_ramas().unwrap();
+        r.sin_practica(&mut v);
+        let sabe = self.sabe();
+        let (r, s, mut v) = self.con_ramas().unwrap();
+        if !sabe {
+            r.guardar(&mut v, false);
+        }
+        r.prueba = false;
+        let s = s.unwrap();
+        s.cerrada = true;
+        s.a = 0.0;
+        self.e_vale = false;
+    }
+
+    /// La rama i sola, sin las demás.
+    pub fn solo_con(&mut self, i: usize) {
+        let (r, _, mut v) = self.con_ramas().unwrap();
+        r.abrir(&mut v, i);
+        self.ramas = None;
+        self.e_vale = false;
+    }
+
+    /// Los pesos cambiaron desde afuera.
+    pub fn pesos_nuevos(&mut self) {
+        self.e_vale = false;
+    }
+
+    /// Spikes y sinapsis cambiadas desde el último `resultado`.
+    pub fn actividad(&self) -> (f64, f64) {
+        (self.spk, self.syn)
+    }
+
+    pub fn durmiendo(&self) -> bool {
+        self.pendientes > 0
+    }
+
+    pub fn sueno(&self) -> Option<(&Hipocampo, &Vigilancia)> {
+        self.sueno.as_ref().map(|s| (&s.hip, &s.vig))
+    }
+
+    pub fn acotados(&self) -> u64 {
+        self.circuitos.iter().flatten().map(|c| c.acotados).sum()
+    }
+}
+
+/// `np.argmax`: el primero de los mayores.
+pub fn mayor(x: &[f64]) -> usize {
+    let mut j = 0;
+    for (i, v) in x.iter().enumerate() {
+        if *v > x[j] {
+            j = i;
+        }
+    }
+    j
+}
+
+/// La sonda del olvido: el error de la corteza en una entrada guardada, sin aprender, anotando sus spikes en `gasto`.
+fn sonda<'a>(red: &'a Red, e: &'a mut [f32], fx: &'a Funciones, eps: f64, gasto: &'a mut f64) -> impl FnMut(&[f32], usize) -> f64 + 'a {
+    move |x, clase| {
+        e[..x.len()].copy_from_slice(x);
+        red.propagar(e, fx);
+        *gasto += red.spikes(e);
+        error_de(&e[red.forma.re(red.forma.capas())], clase, eps)
+    }
+}

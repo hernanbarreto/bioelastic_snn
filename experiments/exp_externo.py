@@ -658,7 +658,7 @@ class MLPRelu:
 
 
 CLAVES_SN = ("k", "memoria", "por_asamblea", "n_dg", "k_dg", "n_sonda", "theta_on", "theta_off", "muestras", "max_ausentes", "n_ausente", "max_repasos",
-             "chequeo", "margen_fiel")
+             "chequeo", "margen_fiel", "theta_ctx", "prioridad", "separacion", "indice")
 
 
 def base(aprendiz: str) -> str:

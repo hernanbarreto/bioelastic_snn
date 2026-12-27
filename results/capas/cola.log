@@ -304,3 +304,33 @@ Your branch is up to date with 'origin/agent/capas'.
 
 nothing to commit, working tree clean
   cifras [105] h3c 62 s
+  cifras [105] h3c 59 s
+  cifras [105] h3c 77 s
+error: Committing is not possible because you have unmerged files.
+hint: Fix them up in the work tree, and then use 'git add/rm <file>'
+hint: as appropriate to mark resolution and make a commit.
+fatal: Exiting because of an unresolved conflict.
+U	README.md
+U	bioelastic/mundo/cerebro.py
+U	experiments/exp_necesidad.py
+  cifras [64, 64, 64] h3c 103 s
+  cifras [64, 64, 64] h3c 102 s
+  cifras [64, 64, 64] h3c 123 s
+error: Committing is not possible because you have unmerged files.
+hint: Fix them up in the work tree, and then use 'git add/rm <file>'
+hint: as appropriate to mark resolution and make a commit.
+fatal: Exiting because of an unresolved conflict.
+U	README.md
+U	bioelastic/mundo/cerebro.py
+U	experiments/exp_necesidad.py
+  cifras [105] h3c 95 s
+  cifras [105] h3c 115 s
+error: Committing is not possible because you have unmerged files.
+hint: Fix them up in the work tree, and then use 'git add/rm <file>'
+hint: as appropriate to mark resolution and make a commit.
+fatal: Exiting because of an unresolved conflict.
+U	README.md
+U	bioelastic/mundo/cerebro.py
+U	experiments/exp_necesidad.py
+  cifras [105] h3c 120 s
+  cifras [105] h3c 100 s
