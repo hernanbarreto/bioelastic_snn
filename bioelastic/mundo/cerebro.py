@@ -108,6 +108,8 @@ necesidad (6.23): cada n_sonda eventos de aprendizaje se sondea a sí mismo con 
 duerme si detecta el olvido de lo ausente (VigilanciaOlvido), con disparo de Schmitt y control de
 realidad. Las sondas se cobran como aprender (spk_sonda); dormida, la traza de la velocidad por modo
 no actualiza sus estadísticas y sus spikes laterales se cobran.
+Con "goteo" (candidata), la misma alarma repasa sin dormir: unos episodios por paso mientras vive, con la reserva llena, hasta reparar.
+En calma no hay alarma y no repasa. Con "cobra_hipocampo", el giro dentado y guardar episodios se pagan (README 6.38).
 
 Energía (la cobra el mundo): spikes esperados con el conteo de net.spikes() en spikes, 10 e eventos
 por unidad oculta o de salida y presentación (0.5 eventos por ms en 20 ms) y 3 pb spikes extra por
@@ -428,7 +430,7 @@ class CerebroTasas(AprendizTresFactores):
         self.hip = self.presion = self.sn = None
         self.rest = None
         self.pendientes = 0
-        self.got = None             # repasar sin dormir (candidata; dendritas/goteo.py)
+        self.goteo = False          # repasar sin dormir (candidata; _gotear)
         self.cobra_hipocampo = False
         self.hip_sin_cobrar = {"spk_giro": 0.0, "syn_guardar": 0.0}      # README 6.38: lo que el hipocampo hace y el mundo no cobraba
         self._durmio = False        # el paso anterior fue de sueño
@@ -473,12 +475,11 @@ class CerebroTasas(AprendizTresFactores):
                 self.presion = PresionSueno(float(su["umbral"]), float(su["repasos_por_unidad"]))
             self.repasos_por_paso = int(su.get("repasos_por_paso", 10))
             self.cobra_hipocampo = bool(su.get("cobra_hipocampo", False))
-            if su.get("goteo"):
-                from ..dendritas.goteo import Goteo
-                if self.sn is None or su.get("reposo"):
-                    raise ValueError("el goteo pide el sueño por necesidad y no va con el sueño solo en reposo")
-                kg = dict(su["goteo"]) if isinstance(su["goteo"], dict) else {}
-                self.got = Goteo(**{"por_paso": self.repasos_por_paso, "tope": self.sn.vig.max_repasos, **kg})
+            # repasar sin dormir (candidata): la misma alarma, sin bloque
+            self.goteo = bool(su.get("goteo", False))
+            self.reserva = float(su.get("reserva", 0.25))
+            if self.goteo and (not self.seguro or su.get("reposo") or not 0.0 < self.reserva <= 1.0):
+                raise ValueError("goteo pide el sueño por necesidad y seguro, no va con el sueño solo en reposo, y la reserva está en (0, 1]")
             self.sueno_reposo = bool(su.get("reposo", False))
             if self.sueno_reposo and (self.sn is None or self.suf is None):
                 raise ValueError("el sueño en reposo pide el sueño por necesidad y la suficiencia")
@@ -606,6 +607,7 @@ class CerebroTasas(AprendizTresFactores):
             if not self.ram_accion:
                 vivos += [*self.red.W[1:], *self.red.b[1:]]
             self.ram = Ramas(vivos, self.red.sizes[0], **kr)
+            self.ram.decide = self._decide_rama
             self.cuenta.update(syn_ramas=0.0)
 
     # ------------------------------------------------------------------ compuerta
@@ -649,10 +651,9 @@ class CerebroTasas(AprendizTresFactores):
         """Llegó el símbolo que la presentación anterior debía anticipar (valido: la fuente es la
         misma); necesidad: hambre del momento; E: energía (interocepción)."""
         hubo = self._x_prev is not None and self.pendientes <= 0
-        ev = self.cuenta["eventos"]
         self._resultado(simbolo, valido, necesidad, E)
-        if self.got is not None:
-            self._gotear(self.cuenta["eventos"] > ev, E)
+        if self.goteo and self._alarma:
+            self._gotear(E)
         # para los grupos prospectivos (D): el símbolo de este paso y si su transición valía
         self._s_ant = int(simbolo)
         self._valido_ant = bool(valido) and hubo
@@ -674,8 +675,6 @@ class CerebroTasas(AprendizTresFactores):
         c = self.cuenta
         if self.ram is not None and antes is not None and c["pasos"] > self.periodo_critico:
             n, otra = self.ram.paso(self.suf, antes, self._vigila)
-            if self.ram.ordena:
-                self.ram.ordenar(self._decide_rama)
             self._syn += n
             c["syn_ramas"] += n
             if otra:                    # las trazas eran de los pesos de la otra rama
@@ -711,7 +710,7 @@ class CerebroTasas(AprendizTresFactores):
         if self.pendientes > 0:
             self._dormir_paso()
             return
-        if self._alarma and (self.sabe or not self.sueno_reposo) and self._rato_seguro(simbolo, valido, E):
+        if self._alarma and not self.goteo and (self.sabe or not self.sueno_reposo) and self._rato_seguro(simbolo, valido, E):
             # sueño seguro: un rato de sueño, sin aprender del mundo en este paso
             self.pendientes = min(self.bloque, self.sn.vig.max_repasos - self._repasos_alarma)
             c["suenos"] += 1
@@ -853,15 +852,6 @@ class CerebroTasas(AprendizTresFactores):
         """Sueño por necesidad (README 6.23): la sonda del olvido; si hace falta, se duerme ya, o en el próximo rato seguro."""
         c = self.cuenta
         c["sondas"] += 1
-        if self.got is not None:
-            vig, antes = self.sn.vig, self.got.rho
-            vig.sondear(self.hip, self._error_sonda)
-            if self.got.sonda(vig.N, vig.theta_on, vig.theta_off):
-                vig.habituar()
-            if antes == 0.0 and self.got.rho > 0.0:
-                c["alarmas"] += 1
-                self.sn.suenos += 1
-            return
         if not self._alarma and self.sn.vig.sondear(self.hip, self._error_sonda):
             c["alarmas"] += 1
             self.sn.suenos += 1
@@ -890,23 +880,26 @@ class CerebroTasas(AprendizTresFactores):
             self.cuenta["spk_aprender"] += s
             self.cuenta["syn_red"] += y
 
-    def _gotear(self, aprendio: bool, E: float | None) -> None:
-        """Repasar sin dormir (dendritas/goteo.py): lo que toca en este paso, además de vivirlo."""
-        g = self.got
-        if self.sabe and g.rho > 0.0 and not (self.ram is not None and self.ram.prueba):
-            aprendio = True                 # en reposo, con olvido sin reparar, el paso cuenta como un evento
-            if self.sn.vig.vigilia(1):
-                self._sondear()
-        if aprendio:
-            g.evento()
-        if g.cuota < 1.0 or not self.capas:
+    def _gotear(self, E: float | None) -> None:
+        """Repasar sin dormir: con la alarma del olvido encendida, cada paso vivido repasa además unos episodios, hasta que la revisión da
+        por reparado lo que la encendió. Los mismos repasos por paso, la misma revisión y el mismo tope que el sueño, sin dejar de percibir
+        ni de actuar. Paga solo lo que sobra: repasos_por_paso con la reserva llena, y nada si el hambre llega a `reserva`."""
+        hambre = 0.0 if E is None else self._hambre(E)
+        vig = self.sn.vig
+        m = min(int(self.repasos_por_paso * max(0.0, 1.0 - hambre / self.reserva)), vig.max_repasos - self._repasos_alarma)
+        if m <= 0 or not self.capas or not self._repasar(m):
             return
-        m = g.toca(0.0 if E is None else self._hambre(E))
-        if m > 0:
-            if self._repasar(m):
-                self.sn.repasos += m
-            else:
-                g.cuota += m                # nada maduro que repasar: se debe
+        self.sn.repasos += m
+        self._repasos_alarma += m
+        self._chequeo += m
+        tope = self._repasos_alarma >= vig.max_repasos
+        if self._chequeo >= self.bloque or tope:
+            self._chequeo = 0
+            if vig.rechequear(self._error_sonda):
+                self._alarma = False
+            elif tope:
+                vig.habituar()
+                self._alarma = False
 
     def _rato_seguro(self, simbolo: int, valido: bool, E: float | None) -> bool:
         """Un rato seguro para dormir (README 6.26): la energía llena, ahora y la que trae el balance

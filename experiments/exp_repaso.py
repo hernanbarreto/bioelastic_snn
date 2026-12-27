@@ -9,7 +9,7 @@ Formas en los bancos. Todas parten del default (h3c_lo_vm), con el hipocampo de 
   ninguno       no repasa
   bloque        el sueño del default: en bloque, cuando la alarma suena
   acoplado      los mismos repasos que gastó «bloque» en esa semilla, repartidos por igual entre todas las muestras. Solo cambia cuándo
-  goteo         repasar sin dormir (dendritas/goteo.py): cuántos los decide la red con la misma alarma
+  goteo         repasar sin dormir (CerebroTasas._gotear): la alarma, la revisión y los repasos por paso del sueño, sin parar de vivir
   ram_tod       ramas en la red entera, sin repaso
   ram_sal       ramas en la salida, con las ocultas compartidas, sin repaso
   ram_sal_aco   lo mismo, con los repasos de «acoplado»
@@ -28,7 +28,6 @@ sys.path[:0] = [str(RAIZ), str(RAIZ / "experiments")]
 
 import exp_externo as XE  # noqa: E402
 
-from bioelastic.dendritas.goteo import Goteo  # noqa: E402
 from bioelastic.dendritas.proyeccion import error_de_anticipacion  # noqa: E402
 from bioelastic.mundo.cerebro import SUENO_DEFECTO  # noqa: E402
 from bioelastic.mundo.ramas import Ramas  # noqa: E402
@@ -47,14 +46,12 @@ def criterios() -> dict:
 
 # ---------------------------------------------------------------------- redes de los bancos
 class ConRepaso(XE.RedTasas):
-    """rho: repasos por muestra fijos, o None si los decide la red. ramas: None, "sal" o "tod"; cada imagen es un paso y errarla, un fallo."""
+    """rho: repasos por muestra, fijos; goteo: los decide la red. ramas: None, "sal" o "tod"; cada imagen es un paso y errarla, un fallo."""
 
-    def __init__(self, sizes, *a, rho: float | None = 0.0, goteo: dict | None = None, ramas: str | None = None, reconoce=None, **kw):
+    def __init__(self, sizes, *a, rho: float = 0.0, goteo: bool = False, ramas: str | None = None, reconoce=None, **kw):
         super().__init__(sizes, *a, **kw)
-        self.fija, self.got = rho, Goteo(**(goteo or {}))
-        self.got.rho = rho or 0.0
-        self.got.tope = float("inf")
-        self.repasos_dados = 0
+        self.rho, self.goteo, self.cuota = float(rho), bool(goteo), 0.0
+        self.alarma, self.hechos, self.desde = False, 0, 0
         self.ram = None
         if ramas:
             L = self.L
@@ -92,22 +89,53 @@ class ConRepaso(XE.RedTasas):
                 su.hip.error_real(yb, error_de_anticipacion(E[-1], yb))
             cambio = self._plasticidad(E, T, despierto=True, medir=True)
             if su is not None:
-                if su.vig.vigilia(n, cambio) and self.fija is None:
-                    su.vig.sondear(su.hip, self._error_sonda)
-                    if self.got.sonda(su.vig.N, su.vig.theta_on, su.vig.theta_off):
-                        su.vig.habituar()
-                self.got.evento(n)
+                toca = su.vig.vigilia(n, cambio)
+                if self.goteo:
+                    if toca and not self.alarma and su.vig.sondear(su.hip, self._error_sonda):
+                        self.alarma, self.hechos, self.desde = True, 0, 0
+                        su.suenos += 1
+                else:
+                    self.cuota += self.rho * n
         if su is not None:
-            lote = len(y)
-            while self.got.cuota >= lote:
-                g = su.generar(lote)
-                if g is None:               # todavía no hay nada maduro que repasar: se debe
-                    break
-                self.got.cuota -= lote
-                self.got.al_maximo += lote if self.got.rho >= self.got.maximo else 0
-                self._repasar(*g)
-                su.repasos += lote
+            if self.goteo and self.alarma:
+                self._gotear(len(y))
+            while self.cuota >= len(y) and self._un_lote(len(y)):
+                self.cuota -= len(y)
         return dicho
+
+    def _un_lote(self, lote: int) -> bool:
+        """Falso si todavía no hay nada maduro que repasar: queda debiendo."""
+        g = self.sueno.generar(lote)
+        if g is None:
+            return False
+        self._repasar(*g)
+        self.sueno.repasos += lote
+        return True
+
+    def _gotear(self, lote: int) -> None:
+        """CerebroTasas._gotear en lotes: los repasos por paso del sueño por cada muestra vivida, hasta que la revisión da por reparado. Un
+        banco no tiene energía: la reserva está siempre llena."""
+        vig = self.sueno.vig
+        for _ in range(SUENO_DEFECTO["repasos_por_paso"]):
+            if not self._un_lote(lote):
+                return
+            self.hechos += lote
+            self.desde += lote
+            tope = self.hechos >= vig.max_repasos
+            if self.desde >= vig.chequeo or tope:
+                self.desde = 0
+                if vig.rechequear(self._error_sonda):
+                    self.alarma = False
+                elif tope:
+                    vig.habituar()
+                    self.alarma = False
+                if not self.alarma:
+                    return
+
+    def descansar(self, lote: int) -> None:
+        """Terminó la corriente: en reposo, termina lo pendiente."""
+        while self.goteo and self.alarma:
+            self._gotear(lote)
 
     # -------------------------------------------------- examen con ramas: sin etiqueta y sin fallos, la elige lo que se ve
     def salida(self, X):
@@ -143,14 +171,14 @@ def hp_sueno() -> dict:
 
 
 def red(forma: str, sizes, eta: float, semilla: int, rho: float = 0.0, op: dict | None = None):
-    """op: lo que fija el piloto, {"goteo": {...}, "reconoce": ...}."""
+    """op: lo que fija el piloto, {"reconoce": ...}."""
     op, kw = op or {}, dict(salida="logodds", modos_eps=0.3)
     if forma == "ninguno":
         return XE.RedTasas(sizes, "h3c", eta, semilla, **kw)
     if forma == "bloque":
         return XE.RedTasas(sizes, "h3c", eta, semilla, sueno=hp_sueno(), **kw)
     if forma == "goteo":
-        return ConRepaso(sizes, "h3c", eta, semilla, sueno=hp_sueno(), rho=None, goteo=op.get("goteo"), **kw)
+        return ConRepaso(sizes, "h3c", eta, semilla, sueno=hp_sueno(), goteo=True, **kw)
     if forma == "acoplado":
         return ConRepaso(sizes, "h3c", eta, semilla, sueno=hp_sueno(), rho=rho, **kw)
     if forma in ("ram_tod", "ram_sal"):
@@ -199,6 +227,10 @@ def una(banco: str, forma: str, semilla: int, rho: float = 0.0, op: dict | None 
             el.append(float((V.argmax(1) == A.argmax()).mean()))
         out.update(ramas=len(ram.R), completas=sum(r.alcanza for r in ram.R), si_supiera_cual=float(np.mean(m)), elige_la_mejor=float(np.mean(el)))
     out.update(A=float(np.mean([acierto(net.salida, t) for t in T])), en_linea=float(np.mean(linea)), recien=float(np.mean(recien)))
+    if forma == "goteo":            # se informa aparte: la medida es al terminar la corriente, como en las demás
+        n_r = net.sueno.repasos
+        net.descansar(B)
+        out.update(A_descansada=float(np.mean([acierto(net.salida, t) for t in T])), repasos_del_descanso=net.sueno.repasos - n_r)
     spk = net.actividad(ver(T[-1], Xte[:500]))
     out["repasos"] = out["muestras_sonda"] = out["guardados"] = 0
     if net.sueno is not None:
@@ -232,12 +264,11 @@ def banco(b: str, formas: str, a: int, z: int, op: dict | None = None, donde: st
             print(b, x, s, {k: round(v, 3) for k, v in r.items() if isinstance(v, (int, float)) and k != "semilla"}, flush=True)
 
 
-PILOTO = {**{f"goteo_{m}": ("goteo", {"goteo": {"maximo": float(m)}}) for m in (2, 4, 8)},
-          "ram_tod": ("ram_tod", {}), "ram_tod_previo": ("ram_tod", {"reconoce": "previo"})}
+PILOTO = {"ram_tod": ("ram_tod", {}), "ram_tod_previo": ("ram_tod", {"reconoce": "previo"})}
 
 
 def piloto() -> None:
-    """Semillas piloto: solo eligen la tasa máxima del goteo y la forma de reconocer."""
+    """Semillas piloto: solo eligen la forma de reconocer."""
     for b, (a, z) in (("smnist_mir", (100, 106)), ("pcorto", (100, 103))):
         for s in range(a, z):
             for x, (forma, op) in {"bloque": ("bloque", {}), "ninguno": ("ninguno", {}), **PILOTO}.items():
@@ -255,13 +286,9 @@ def fijar() -> None:
         return
     A = lambda x: float(np.mean([np.mean([json.loads(f.read_text())["A"] for f in sorted((SALIDA / "piloto" / b / x).glob("s*.json"))])  # noqa: E731
                                  for b in ("smnist_mir", "pcorto")]))
-    R = lambda x: float(np.mean([json.loads(f.read_text())["repasos"] for f in (SALIDA / "piloto" / "smnist_mir" / x).glob("s*.json")]))  # noqa: E731
-    G = {m: {"A": A(f"goteo_{m}"), "repasos": R(f"goteo_{m}")} for m in (2, 4, 8)}
-    tope = 1.25 * R("bloque")
-    m = max([m for m in G if G[m]["repasos"] <= tope], key=lambda m: G[m]["A"], default=2)
-    r = {x: A(x) for x in ("ram_tod", "ram_tod_previo")}
-    C["eleccion"] = {"goteo": {"maximo": float(m)}, "reconoce": "previo" if r["ram_tod_previo"] > r["ram_tod"] else None}
-    C["eleccion_por"] = {"goteo": G, "bloque": {"A": A("bloque"), "repasos": R("bloque")}, "ramas": r}
+    r = {x: A(x) for x in PILOTO}
+    C["eleccion"] = {"reconoce": "previo" if r["ram_tod_previo"] > r["ram_tod"] else None}
+    C["eleccion_por"] = r
     CRIT.write_text(json.dumps(C, indent=1, ensure_ascii=False) + "\n")
     print(json.dumps(C["eleccion"], ensure_ascii=False), json.dumps(C["eleccion_por"], ensure_ascii=False))
 

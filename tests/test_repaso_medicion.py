@@ -29,7 +29,7 @@ def chico(tmp_path, monkeypatch):
     monkeypatch.setattr(R, "CRIT", tmp_path / "c.json")
     C = json.loads((R.RAIZ / "experiments" / "repaso_criterios.json").read_text())
     C["bancos"]["semillas"] = {"smnist_mir": {"primera": [3, 5]}}
-    C["eleccion"] = {"goteo": {"maximo": 4.0}, "reconoce": "previo"}
+    C["eleccion"] = {"reconoce": "previo"}
     R.CRIT.write_text(json.dumps(C))
     return R
 
@@ -40,7 +40,7 @@ def test_todas_las_formas_corren_con_el_mismo_presupuesto(chico, capsys):
     r = {x: json.loads((R.SALIDA / "bancos" / "smnist_mir" / x / "s3.json").read_text()) for x in R.FORMAS}
     assert r["bloque"]["repasos"] > 0 and r["ninguno"]["repasos"] == r["ram_tod"]["repasos"] == r["ram_sal"]["repasos"] == 0
     assert r["acoplado"]["repasos"] == pytest.approx(r["bloque"]["repasos"], abs=20) and r["acoplado"]["muestras_sonda"] == 0
-    assert r["goteo"]["repasos"] > 0 and r["goteo"]["giro_por_muestra"] == 400
+    assert r["goteo"]["repasos"] > 0 and "A_descansada" in r["goteo"] and r["goteo"]["giro_por_muestra"] == 400
     assert r["bloque"]["A"] > r["ninguno"]["A"] and r["goteo"]["A"] > r["ninguno"]["A"]
     assert all(r[x]["ramas"] >= 1 for x in R.FORMAS if x.startswith("ram"))
     o = R.leer()
@@ -66,11 +66,10 @@ def test_el_piloto_elige_con_su_regla(chico):
     C["eleccion"] = None
     R.CRIT.write_text(json.dumps(C))
     for b in ("smnist_mir", "pcorto"):
-        for x, (A, q) in {"bloque": (0.8, 1000), "goteo_2": (0.7, 700), "goteo_4": (0.75, 1200), "goteo_8": (0.9, 1300), "ram_tod": (0.5, 0),
-                          "ram_tod_previo": (0.6, 0)}.items():
-            R._guardar(R.SALIDA / "piloto" / b / x / "s1.json", {"A": A, "repasos": q})
+        for x, A in {"ram_tod": 0.5, "ram_tod_previo": 0.6}.items():
+            R._guardar(R.SALIDA / "piloto" / b / x / "s1.json", {"A": A})
     R.fijar()
-    assert json.loads(R.CRIT.read_text())["eleccion"] == {"goteo": {"maximo": 4.0}, "reconoce": "previo"}       # el de 8 gasta de más
+    assert json.loads(R.CRIT.read_text())["eleccion"] == {"reconoce": "previo"}
 
 
 def test_w4_corre_las_condiciones(tmp_path, monkeypatch, capsys):

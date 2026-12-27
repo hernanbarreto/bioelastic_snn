@@ -924,35 +924,44 @@ def _ramas(pesos, alcanza, casos, saltos=0):
     return r
 
 
-def test_ordenar_junta_lo_que_decide_igual_y_no_lo_que_sirve_en_otra_situacion():
+def test_junta_lo_que_decide_igual_y_no_lo_que_sirve_en_otra_situacion():
     from bioelastic.mundo.ramas import Ramas
-    R = Ramas([np.zeros(1)], 3, maximo=8, mantiene=True, papelera=True)
-    # cada rama es un umbral: decide 1 en los casos por encima. En los casos 10 y 20 todas las de umbral 5 y 7 coinciden
+    # cada rama es un umbral: decide 1 en los casos por encima. En los casos 10 y 3 las de umbral 5 y 2 coinciden a medias; las de 5 y 7, del todo
     decide = lambda r, C: np.array([[1.0, 0.0] if c[0] > r.pesos[0][0] else [0.0, 1.0] for c in C])  # noqa: E731
-    nueva, igual, otra = _ramas([5], True, [10, 20]), _ramas([7], True, [10, 3]), _ramas([50], True, [40, 60])
-    media_vieja, media_util = _ramas([90], False, [95], 2), _ramas([80], False, [85, 70], 1)
-    nueva.rango, igual.rango = 0.9, 0.7
-    R.R, R.actual, R.ordena = [igual, otra, media_vieja, media_util, nueva], nueva, True
-    R.ordenar(decide)
-    assert [r.pesos[0][0] for r in R.R] == [50, 80, 5] and not R.ordena
-    assert [(q, r.pesos[0][0]) for _, q, r in R.papelera] == [("olvida", 90), ("junta", 7)]
-    assert nueva.rango == 0.7 and len(nueva.casos) == 4 and len(R.medidas) == 3
+
+    def armar(nueva, *otras):
+        R = Ramas([np.zeros(1)], 3, maximo=8, mantiene=True, papelera=True)
+        R.R, R.actual, R.decide = [*otras, nueva], nueva, decide
+        R._juntar()
+        return R
+    nueva, igual, otra, media = _ramas([5], True, [10, 20]), _ramas([7], True, [10, 3]), _ramas([50], True, [40, 60]), _ramas([6], False, [30, 1])
+    nueva.rango, igual.rango, media.rango = 0.9, 0.7, 0.8
+    R = armar(nueva, igual, otra, media)
+    assert [r.pesos[0][0] for r in R.R] == [50, 5] and R.actual is nueva and len(R.medidas) == 3
+    assert [(q, r.pesos[0][0]) for _, q, r in R.papelera] == [("junta", 7), ("junta", 6)] and nueva.rango == 0.7 and len(nueva.casos) == 6
+    a, b = _ramas([5], False, [10, 20]), _ramas([7], True, [10, 3])          # a medias contra una completa que decide igual: queda la completa
+    R = armar(a, b)
+    assert R.R == [b] and R.actual is b and R.papelera[0][2] is a
 
 
-def test_elegir_cuenta_las_busquedas_en_que_una_rama_sobro():
+def test_borra_la_rama_a_medias_que_sobra_en_lo_suyo():
     from bioelastic.mundo.ramas import Ramas
-    R = Ramas([np.zeros(1)], 3, mantiene=True)
-    a, b, c = (_ramas([i], False, []) for i in range(3))
-    R._elegida(a, [a, b])
-    R._elegida(c, [a, b])
-    assert (a.saltos, b.saltos, c.saltos) == (1, 2, 0)
-    R._elegida(b, [a])
-    assert (a.saltos, b.saltos) == (2, 0)
+    R = Ramas([np.zeros(1)], 3, mantiene=True, papelera=True)
+    a, b, c, d = (_ramas([i], i == 3, []) for i in range(4))
+    a.visto = b.visto = d.visto = np.array([1.0, 0.0, 0.0])
+    c.visto = np.array([0.0, 1.0, 0.0])
+    R.R, R.cerca = [a, b, c, d], np.array([1.0, 0.1, 0.0])
+    R._elegida(a, [a, b, c, d])
+    assert (a.saltos, b.saltos, c.saltos, d.saltos) == (0, 1, 0, 1) and len(R.R) == 4      # caer en la situación de otra no cuenta
+    R._elegida(b, [a, b])
+    assert (a.saltos, b.saltos) == (1, 0)
+    R._elegida(b, [a, d])
+    assert R.R == [b, c, d] and R.papelera[0][1] == "olvida"                               # la completa no se borra por no usarse
 
 
 @pytest.mark.parametrize("donde", ["accion", "toda"])
 def test_el_mantenimiento_en_la_red(versiones, donde):
-    """Apagado no cambia nada; encendido, al volver a guardar lo mismo queda una sola, se cobra, y lo borrado se puede examinar."""
+    """Al volver a guardar lo mismo queda una sola, se cobra, y lo borrado se puede examinar."""
     import exp_desafios as X
     base = dict(suficiencia=True, periodo_critico=0, **({} if donde == "accion" else {"sueno": None}))
     versiones["m"] = dict(base, ramas=dict(maximo=4, donde=donde, mantiene=True, papelera=True))
@@ -965,17 +974,14 @@ def test_el_mantenimiento_en_la_red(versiones, donde):
     casos = list(r.ram.casos)
     assert len(casos) == 32 and casos[0].shape == (r.n_entrada,)
     r.ram.guardar(True)
-    r.ram.casos.extend(casos)
-    r.ram.actual = None
+    r.ram.actual, spk = None, r.cuenta["spk_percibir"]
     r.ram.guardar(True)                                       # otra copia de lo mismo
-    r.ram.casos.extend(casos)
+    assert len(r.ram.R) == 1 and [q for _, q, _ in r.ram.papelera] == ["junta"] and r.cuenta["spk_percibir"] > spk
     r.ram.actual = None
     r.W_a.w[2] += 30.0                                        # y una que hace siempre lo mismo
     r.ram.guardar(True)
-    r.ram.actual, spk = r.ram.R[1], r.cuenta["spk_percibir"]
-    r.ram.ordenar(r._decide_rama)
-    assert len(r.ram.R) == 2 and [q for _, q, _ in r.ram.papelera] == ["junta"] and r.cuenta["spk_percibir"] > spk
-    assert [d for _, d in r.ram.medidas][0] == 0.0 and r.ram.medidas[1][1] > 0.2
+    assert len(r.ram.R) == 2 and r.ram.medidas[0][1] == 0.0 and r.ram.medidas[1][1] > 0.2
+    assert copy.deepcopy(ag).red.ram.decide.__self__ is not r                    # la copia mira con su propia red
     a = X.sola(ag, r.ram.papelera[0][2], {"juego": "pong"}, 3, 600)
     assert a == X.sola(ag, r.ram.R[0], {"juego": "pong"}, 3, 600)
     p = r._decide_rama(r.ram.R[1], casos[:3])                 # la política que se compara es la que actúa
