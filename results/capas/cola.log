@@ -35,3 +35,11 @@ bp_2       [86, 86]           0.839 0.874   388 | 1.00/0.84/0.01/26/0.96-0.86-0.
 bp_3       [64, 64, 64]       0.764 0.800   583 | 1.00/0.84/0.00/22/0.92-0.80-0.58  1.00/0.76/0.01/11/0.83-0.88-0.74  1.00/0.82/0.04/8/0.73-0.87-0.85
 bp_4       [53, 53, 53, 53]   0.661 0.672   707 | 1.00/0.81/0.00/20/0.86-0.73-0.57  1.00/0.68/0.00/10/0.77-0.80-0.69  1.00/0.73/0.02/7/0.70-0.78-0.73  1.00/0.80/0.11/5/0.64-0.77-0.74
 == 2026-12-27T03:30:11Z python3 experiments/exp_capas.py diag habla
+On branch agent/capas
+Your branch is up to date with 'origin/agent/capas'.
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	experiments/fijar_capas.sh
+
+nothing added to commit but untracked files present (use "git add" to track)
