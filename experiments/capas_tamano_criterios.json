@@ -1,0 +1,84 @@
+{
+ "experimento": "tamaño: de 4 a 6 capas de 64 a 128 unidades con un flujo cinco veces más largo, contra una ancha con las mismas sinapsis",
+ "fecha_preinscripcion": "2026-12-27",
+ "lote": 1,
+ "confianza_por_mirada": 0.975,
+ "confianza_nota": "dos miradas, 0.975 en cada una",
+ "dano_relativo": 0.1,
+ "medida": "final",
+ "medida_nota": "acierto en línea, antes de aprender de cada muestra, en el último quinto del flujo",
+ "hipotesis": "con un problema de más niveles y más muestras, la cuarta y la sexta capa también pagan. A 60 000 muestras y con las capas angostas no alcanzaban",
+ "la_refuta": "que ninguna de las cuatro supere a su ancha en dos bancos válidos. Que la profundidad deje de pagar después de la tercera capa lo dice p3 con las mismas sinapsis",
+ "bancos": [
+  "arbol4",
+  "cifras8",
+  "habla8"
+ ],
+ "bancos_nota": "un nivel más que en la primera tanda, porque con tres niveles tres capas ya llegan a 0.97: 16 hojas y 4 niveles con símbolos; 8 hojas y 3 niveles con imágenes y con voz",
+ "muestras": 300000,
+ "piloto": {
+  "regla": "mayor medida media; si la mejor tasa queda en un borde, se prueba media década más afuera, hasta dos veces. Las piloto eligen el ajuste y nada más",
+  "semillas": "12000-12002",
+  "tasas": {
+   "arbol4": [
+    0.01,
+    0.03
+   ],
+   "cifras8": [
+    0.003,
+    0.01
+   ],
+   "habla8": [
+    0.003,
+    0.01
+   ]
+  }
+ },
+ "medicion": {
+  "semillas": "13000-13009",
+  "ampliacion": "13010-13019, una vez, para las comparaciones en duda"
+ },
+ "comparaciones": [
+  {
+   "a": "bp_4x128",
+   "contra": "bp_ancha_4x128",
+   "para": "validez del banco"
+  },
+  {
+   "a": "p4x64",
+   "contra": "ancha_4x64",
+   "para": "principal, mismas sinapsis"
+  },
+  {
+   "a": "p6x64",
+   "contra": "ancha_6x64",
+   "para": "principal, mismas sinapsis"
+  },
+  {
+   "a": "p4x128",
+   "contra": "ancha_4x128",
+   "para": "principal, mismas sinapsis"
+  },
+  {
+   "a": "p6x128",
+   "contra": "ancha_6x128",
+   "para": "principal, mismas sinapsis"
+  },
+  {
+   "a": "p4x128",
+   "contra": "p3_4x128",
+   "para": "¿paga la cuarta capa?"
+  },
+  {
+   "a": "p6x128",
+   "contra": "p3_6x128",
+   "para": "¿pagan de la cuarta a la sexta?"
+  },
+  {
+   "a": "p4x128",
+   "contra": "bp_4x128",
+   "para": "distancia al techo"
+  }
+ ],
+ "energia": "se informan los spikes por inferencia; la deuda contra la ancha ya se conoce"
+}

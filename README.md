@@ -7806,8 +7806,34 @@ vuelta que aprende.
   ellas; en `cifras` y `habla` lo que más varía de la entrada no es lo que decide el resultado. Es la misma causa de fondo de
   [6.1.2](#612-fase-4-aprendizaje-predictivo-por-capa-y-campos-receptivos-locales): allá el objetivo propio de cada capa colapsó la tercera en LPL. Lo que evita
   copiar es que el error venga de la consecuencia, y eso pide una vuelta que lo traiga con sentido.
-- **Qué queda de esa idea.** La vía descendente que aprende, pero lleva lo que falló y no la actividad. Sin medir: anticipar el estado
-  *siguiente* de la capa de abajo, que solo tiene sentido en un flujo con tiempo, como el mundo.
+- **Qué queda de esa idea.** La vía descendente que aprende, pero lleva lo que falló y no la actividad; y la segunda forma, que sigue.
+
+**Segunda forma del tercer punto: anticipar lo que viene.** Cada oculta anticipa, con lo que sabe ahora, el estado *siguiente* de la capa de
+abajo, y aprende de ese error cuando llega. Está apagada, con tests (`profundidad={"siguiente": w}`), y sin medir; criterios en
+`experiments/capas_tiempo_criterios.json`.
+
+- **Cómo evita copiar.** El estado de ahora no es el blanco. Pero el que viene también se puede copiar si el mundo cambia despacio, o si parte de
+  lo que se ve es memoria de lo anterior. Por eso la capa de abajo se anticipa primero sola, con sinapsis laterales que nacen en «sigue igual», y a la de arriba le
+  llega solo lo que esa no pudo. Lo que una capa anticipa no cambia a la de abajo, así que ninguna gana volviéndose constante.
+- **Dónde se mide.** En flujos con tiempo: `relato`, en el que lo que viene y la consecuencia dependen de los mismos nodos; `relato_ajeno`, en el que no
+  comparten nada, para ver el daño; y `ventanas`, palabras habladas por partes. La consecuencia llega en 1 de cada 10 pasos.
+- **Piloto previa** (`relato`, 2 semillas, 20 000 pasos): 0.388 sin la pieza y 0.406 con ella. Sin descontar lo que la de abajo anticipa sola,
+  0.356; con el estado de un momento cualquiera, 0.259. Con peso 1 daña (0.334). Es una diferencia chica y no confirma nada.
+
+**Tamaño.** Con tres niveles, tres capas ya llegan a 0.97 y no queda lugar para más. La prueba que sigue suma un nivel, 300 000 muestras y de 4 a 6 capas de 64 y 128,
+contra la ancha y contra tres capas con las mismas sinapsis (`experiments/capas_tamano_criterios.json`). En una piloto con 4 niveles y 1 semilla, cuatro capas de 128 dan
+0.603 a las 190 000 muestras, contra 0.519 de la ancha y 0.601 de la retropropagación, y siguen subiendo.
+
+**Costo de cómputo** (Xeon a 2.3 GHz, un hilo, muestra por muestra; el prototipo es la misma regla en Rust con instrucciones nativas).
+
+| Red | Sinapsis de ida | numpy, 5 semillas apiladas | Prototipo en Rust |
+|---|---|---|---|
+| 192, tres de 64 | 20 736 | 64 µs | 13 µs |
+| 192, cuatro de 128 | 74 240 | 193 µs | 42 µs |
+| 192, seis de 128 | 107 008 | 277 µs | 63 µs |
+| 784, cuatro de 256 | 399 000 | 999 µs | 303 µs |
+
+La prueba de tamaño cuesta unas 12 horas de un procesador en numpy y alcanza. Para imágenes y texto a más de 100 000 sinapsis conviene el núcleo nativo: gana entre 3 y 5 veces.
 
 **Deudas.** Por inferencia, tres capas gastan más spikes que la ancha (699 contra 161 en `arbol`). Con el precio por sinapsis de W4, tres capas de 64 cambiarían unas 17 000 por paso, 0.017 de energía: por estimación, más
 de lo que se gana: ahí se mide con las sinapsis del default. W4 pide un solo nivel de conjunción, así que solo dice si la pieza daña.

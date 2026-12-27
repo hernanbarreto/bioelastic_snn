@@ -271,3 +271,39 @@ def test_flujos_con_tiempo():
     assert (a[1:] == b[:-1]).all() and L[0][2].all() and len(L) == 50
     g = flujo("relato_ajeno", [1, 2], 50)
     assert (g.X == f.X).all() and (g.y != f.y).any()           # el mismo flujo, otra consecuencia
+
+
+def test_segunda_tanda_corre_y_no_fija_a_medias(tmp_path, monkeypatch):
+    import exp_capas
+    import exp_capas2 as E2
+    for m in (exp_capas, E2):
+        monkeypatch.setattr(m, "SAL", tmp_path)
+    for q, b, nom, aj in (("tiempo", "relato", "propia", dict(eta=0.03, peso=0.1)), ("tamano", "arbol4", "p4x64", dict(eta=0.03)),
+                          ("cifar", "una", None, None)):
+        assert E2.criterios(q)["bancos"] and set(E2.CONDICIONES[q](b)) >= {x for c in E2.criterios(q)["comparaciones"] for x in (c["a"], c["contra"])}
+        if nom:
+            r = E2.correr(q, b, nom, aj, [1, 2], 200)
+            assert len(r) == 2 and all(x["finito"] and len(x["curva"]) == 20 for x in r)
+        with pytest.raises(SystemExit):
+            E2.fijar(q)
+    for b in ("arbol4", "cifras8"):                       # cada ancha tiene las sinapsis de su profunda
+        C = E2.cond_tamano(b)
+        for k in ("4x64", "6x128"):
+            n = [E2._sin(b, [c[1] for c in C[x][0]]) for x in (f"p{k}", f"ancha_{k}")]
+            assert abs(n[0] - n[1]) / n[0] < 0.02
+
+
+def test_el_piloto_elige_y_fija_un_solo_peso(tmp_path, monkeypatch):
+    import exp_capas
+    import exp_capas2 as E2
+    for m in (exp_capas, E2):
+        monkeypatch.setattr(m, "SAL", tmp_path)
+    monkeypatch.setattr(E2, "correr", lambda q, b, nom, aj, sem, n: [
+        dict(finito=True, final=0.5 - abs(np.log10(aj["eta"] / 0.1)) * 0.1 - abs(aj.get("peso", 0.1) - (0.3 if b == "ventanas" else 0.1)) * 0.1)])
+    for b in E2.criterios("tiempo")["bancos"]:
+        E2.piloto("tiempo", b)
+    E2.fijar("tiempo")
+    import json
+    A = json.loads((tmp_path / "tiempo" / "ajustes.json").read_text())
+    assert len({A[b]["propia"]["peso"] for b in A}) == 1 and "peso" not in A["relato"]["prof"]
+    assert all(0.05 < v["eta"] < 0.2 for x in A.values() for v in x.values())      # la grilla se extendió hacia afuera
