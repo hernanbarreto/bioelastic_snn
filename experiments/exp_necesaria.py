@@ -38,6 +38,7 @@ SALIDA = RAIZ / "results" / "necesaria"
 P_SPK, P_SYN = 1.0e-6, 4.0e-8
 BANCOS = ("smnist_mir", "pmnist_agem")
 JUEGOS = ("carro", "montana", "breakout", "acrobot")
+DESAFIOS = {"desafios": "secuencia", "calle": "calle"}     # los guiones de la vida de desafíos (README 6.36)
 PASOS_ACROBOT, UMBRAL_ACROBOT = 200_000, -200.0          # los de README 6.35
 
 
@@ -62,8 +63,8 @@ def vida(mundo: str, cond: str, s: int, pasos: int | None = None) -> dict:
         return vida_w4(k, s, pasos)
     if mundo in BANCOS:
         return vida_banco(mundo, k, s)
-    if mundo == "desafios":
-        return vida_desafios(k, nombre, s)
+    if mundo in DESAFIOS:
+        return vida_desafios(DESAFIOS[mundo], k, nombre, s)
     if mundo == "acrobot":
         import exp_bateria as XB
         from bioelastic.mundo import acrobot as AC
@@ -94,11 +95,11 @@ def vida_w4(k: dict, s: int, pasos: int | None = None) -> dict:
     return {**{x: r[x] for x in sirve if x in r}, "segundos": time.time() - t0}
 
 
-def vida_desafios(k: dict, nombre: str, s: int) -> dict:
-    """La vida de desafíos (6.36), guion secuencia, sobre el default que duerme."""
+def vida_desafios(guion: str, k: dict, nombre: str, s: int) -> dict:
+    """La vida de desafíos (6.36), sobre el default que duerme."""
     import exp_desafios as XD
     XD.CONDICIONES[nombre] = k
-    r = XD.vivir_motor("secuencia", nombre, s)
+    r = XD.vivir_motor(guion, nombre, s)
     r["fases"] = [{x: v for x, v in f.items() if x not in ("t_fallos", "intentos", "injerto")} for f in r["fases"]]
     return {x: r[x] for x in ("pasos", "fases", "sabe_final", "segundos", "codigo", "motor") if x in r}
 
@@ -112,6 +113,23 @@ def vida_banco(banco: str, k: dict, s: int) -> dict:
     hp = {**hp, **{x: v for x, v in (k.get("sueno") or {}).items() if x not in ("seguro", "bloque", "repasos_por_paso")}}
     r = XE.correr(banco, ap, hp, s)
     return {x: r[x] for x in ("A", "F", "A_diag", "en_linea", "spikes_por_inferencia", "cpu_s")}
+
+
+def pares(mundo: str, conds, rango) -> None:
+    """Las vidas que faltan de esas condiciones y del default, en un mundo y un rango."""
+    for s in range(*rango):
+        for c in ("default", *conds):
+            f = SALIDA / mundo / c / f"s{s}.json"
+            if not f.exists():
+                XF._guardar(f, vida(mundo, c, s))
+                print(mundo, c, s, flush=True)
+
+
+def comparar(mundo: str, cond: str, rango, C: dict) -> dict:
+    """Los juicios de esa condición contra el default, con todas las vidas del rango."""
+    A, B, ss = leer(mundo, cond, rango), leer(mundo, "default", rango), range(*rango)
+    return {x: juzgar([A[s][x] for s in ss], [B[s][x] for s in ss], margen(C, f"{mundo}:{x}", float(np.nanmean([B[s][x] for s in ss]))),
+                      C["confianza"]) for x in A[rango[0]]}
 
 
 def correr(conds, semillas: dict, mundos=None, C: dict | None = None) -> None:
@@ -144,14 +162,18 @@ def medidas(mundo: str, r: dict) -> dict:
                 "gasto": -(P_SPK * r["spikes"] + P_SYN * r["sinapsis"]) / r["vida"]}
     if mundo in BANCOS:
         return {"final": r["A"], "cpu": -r["cpu_s"]}
-    if mundo == "desafios":
+    if mundo in DESAFIOS:
         import exp_desafios as XD
         C, F = XD.criterios(), r["fases"]
+        hasta = lambda x, cual=0: -float(XD.hasta_dominar(XD.fase(r, x, cual), C))  # noqa: E731
+        gasto = -sum(f["energia_aprender"] for f in F) / r["pasos"]
+        if mundo == "calle":
+            return {"rapidez_cruce": hasta("cruce"), "volver": hasta("bajo", 1), "primeros": float(np.mean(F[2]["primeros"])), "gasto": gasto}
         n = len(C["guiones"]["secuencia"]["fases"])
         V = [np.mean([f["acierto"] for f in F[n:] if f["nombre"] == x]) for x in r["sabe_final"]]
-        return {"acierto": float(np.mean(V)), "final": float(np.mean([x["acierto"] for x in r["sabe_final"].values()])),
-                "rapidez": -float(sum(XD.hasta_dominar(XD.fase(r, x), C) for x in r["sabe_final"])),
-                "gasto": -sum(f["energia_aprender"] for f in F) / r["pasos"]}
+        R = {f"rapidez_{x}": hasta(x) for x in ("carro", "bajo", "alto")}
+        return {**R, "rapidez": sum(R.values()), "acierto": float(np.mean(V)),
+                "final": float(np.mean([x["acierto"] for x in r["sabe_final"].values()])), "gasto": gasto}
     if mundo == "acrobot":
         from bioelastic.mundo.juegos import media_movil_episodios, paso_hasta
         E = XF.XB.episodios_de(r)
@@ -373,7 +395,7 @@ def main():
         ts = {int(x) for x in a.tandas.split(",")}
         correr([c for c, k in C["condiciones"].items() if k["tanda"] in ts], C["semillas"]["piloto"], C=C)
     elif a.cmd == "reducida":
-        V = json.loads((SALIDA / "veredictos.json").read_text())
+        V = json.loads((SALIDA / "veredictos_finales.json").read_text())
         if a.que == "fijar":
             if "reducida" in C:
                 raise SystemExit("ya está fijada")

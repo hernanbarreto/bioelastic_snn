@@ -2,6 +2,7 @@
 
     python experiments/orden_necesaria.py            # repite la piloto con el núcleo de hoy, mide y decide
     python experiments/orden_necesaria.py enmienda   # la vara de la enmienda 2 sobre lo medido, y las partes de lo que perdió poco
+    python experiments/orden_necesaria.py enmienda3  # el mundo de su función, la confirmación de las pérdidas chicas y qué sale
     python experiments/orden_necesaria.py tabla
 
 Miradas: la corta (20 pares) solo para lo que la piloto mostró con un daño grande; después la entera y, si faltan vidas, la ampliada.
@@ -144,6 +145,55 @@ def partes() -> None:
     print("== enmienda 2 completa", flush=True)
 
 
+def enmienda3() -> None:
+    S, E = C["semillas"], C["enmienda_3"]
+    part = json.loads((N.SALIDA / "partes.json").read_text())
+    J: dict = {}
+    # la vida de desafíos, con una ampliación por condición y mundo
+    for c in E["desafios"]["condiciones"]:
+        for m in E["desafios"]["mundos"]:
+            for rango in (S["desafios_piezas"][m], S["desafios_piezas_ampliada"][m]):
+                N.pares(m, [c], rango)
+                J.setdefault(c, {})[m] = y = N.comparar(m, c, rango, C)
+                if not any(y[x]["juicio"] == "en duda" for x in C["medidas"]["capacidad"][m]):
+                    break
+    for m, rango in E["no_sensorial"]["mundos"].items():
+        N.pares(m, ["no_sensorial"], rango)
+        y = N.comparar(m, "no_sensorial", rango, C)
+        if m == "pong" and any(y[x]["juicio"] == "en duda" for n in ("nivel_1", "gasto") for x in C["medidas"][n][m]):
+            N.pares(m, ["no_sensorial"], S["ampliada"][m])
+            y = N.comparar(m, "no_sensorial", S["ampliada"][m], C)
+        J.setdefault("no_sensorial", {})[m] = y
+    # cada pieza, con todos sus mundos; en CartPole, los 200 pares nuevos donde los hay
+    out = {}
+    for c, h in HECHO.items():
+        if h["veredicto"] == "hace falta":
+            continue
+        M = {**h["mundos"], **({"carro": part[c]["carro"]} if c in part else {}), **J.get(c, {})}
+        # la confirmación: una pérdida chica vista fuera de esos 200 se repite una vez, en esa sola medida
+        conf = {}
+        for m in M:
+            chicas = [x for x, j in M[m].items() if x != "cpu" and j["ic"][1] < 0 and j["juicio"] != "pierde" and not (m == "carro" and c in part)]
+            if chicas:
+                N.pares(m, [c], S["confirmacion"][m])
+                y = N.comparar(m, c, S["confirmacion"][m], C)
+                for x in chicas:
+                    conf[f"{m}:{x}"] = {"antes": M[m][x], "nuevo": y[x]}
+                    M[m] = {**M[m], x: y[x]}
+        v = N.veredicto(M, C)
+        out[c] = {"veredicto": {"faltan vidas": "queda, en duda"}.get(v, v), "confirmacion": conf, "mundos": M}
+        print("## final", c, out[c]["veredicto"], sorted(conf), flush=True)
+    if out["energia"]["veredicto"] == out["informacion"]["veredicto"] == "sobra":
+        # hace falta una de las dos: queda la que menos gasto agrega, o sea la que menos ahorra al salir
+        ahorro = {c: sum(out[c]["mundos"][m]["gasto"]["diferencia"] / abs(out[c]["mundos"][m]["gasto"]["default"]) for m in ("w4", "carro"))
+                  for c in ("energia", "informacion")}
+        q = min(ahorro, key=ahorro.get)
+        out[q]["veredicto"] = "queda: cubre a la otra"
+        print("## final", q, "queda, cubre a la otra", ahorro, flush=True)
+    N.XF._guardar(N.SALIDA / "veredictos_finales.json", out)
+    print("== enmienda 3 completa", flush=True)
+
+
 def tabla() -> None:
     for c, h in HECHO.items():
         print(f"\n{c} · tanda {h['tanda']} · {h['camino']} -> {h['veredicto']}")
@@ -160,5 +210,7 @@ if __name__ == "__main__":
     elif sys.argv[1:] == ["enmienda"]:
         revisar()
         partes()
+    elif sys.argv[1:] == ["enmienda3"]:
+        enmienda3()
     else:
         main()
