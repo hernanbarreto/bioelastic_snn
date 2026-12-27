@@ -50,7 +50,7 @@ def test_la_tasa_sube_con_el_olvido_baja_sin_el_y_en_calma_es_cero():
     assert [g.toca() for _ in range(11)] == [4] * 10 + [0]              # la cuota se paga de a poco
     g.rho, g.al_maximo = 8.0, 100
     g.cuota = 100.0
-    assert [g.toca(h) for h in (0.0, 0.5, 0.8, 1.0)] == [4, 2, 0, 0]    # con menos reserva paga menos
+    assert [g.toca(h) for h in (0.0, 0.125, 0.2, 1.0)] == [4, 2, 0, 0]    # con menos reserva paga menos
     g.al_maximo = 100
     assert g.sonda(0.05, 0.02, 0.01) and g.rho == 4.0 and g.al_maximo == 0      # repasar no lo repara: se habitúa
 

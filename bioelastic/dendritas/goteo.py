@@ -7,8 +7,10 @@ separadas:
             está olvidando (N >= theta_on), rho se duplica, desde `inicial` hasta `maximo`; si no (N <= theta_off), baja a la mitad, y debajo de
             1/8 es 0. Entre los dos umbrales queda igual. La corteza solo olvida cuando cambia, así que repasar en proporción a lo que se
             aprende alcanza, y en calma, sin eventos, no se repasa.
-  cuándo    lo que toca se anota en una cuota y se paga en cada paso, hasta por_paso (1 - hambre): con la reserva llena, diez; con la mitad de
-            la reserva, nada, y se debe. Es el hambre de ahora y no la prevista, que con cualquier gasto sin cobrar vale 1. Del «rato
+  cuándo    lo que toca se anota en una cuota y se paga en cada paso, hasta por_paso (1 - hambre / reserva): con la reserva llena, diez; con un
+            hambre de `reserva` o más, nada, y se debe. Repasar gasta, y así gasta solo lo que sobra: la energía se estaciona cerca de
+            llena. Con reserva = 1 la red pagaba hasta la mitad de la energía, el hambre abría el aprendizaje, y repasaba el triple que
+            el sueño (una vida de diseño). Es el hambre de ahora y no la prevista, que con cualquier gasto sin cobrar vale 1. Del «rato
             seguro» del sueño queda solo eso: no cortar una racha sobra, porque la red no deja de actuar.
 
 En reposo, si quedó olvido sin reparar, cada paso cuenta como un evento hasta que rho llega a 0. Así termina lo que quedó pendiente, que es lo que
@@ -21,9 +23,10 @@ from __future__ import annotations
 
 
 class Goteo:
-    def __init__(self, inicial: float = 1.0, maximo: float = 8.0, por_paso: int = 10, tope: int = 2000):
-        if not 0.0 < inicial <= maximo or por_paso < 1:
-            raise ValueError("goteo: 0 < inicial <= maximo y por_paso >= 1")
+    def __init__(self, inicial: float = 1.0, maximo: float = 8.0, por_paso: int = 10, tope: int = 2000, reserva: float = 0.25):
+        if not 0.0 < inicial <= maximo or por_paso < 1 or not 0.0 < reserva <= 1.0:
+            raise ValueError("goteo: 0 < inicial <= maximo, por_paso >= 1 y reserva en (0, 1]")
+        self.reserva = float(reserva)
         self.inicial, self.maximo, self.por_paso, self.tope = float(inicial), float(maximo), int(por_paso), int(tope)
         self.rho = 0.0              # repasos por evento
         self.cuota = 0.0            # repasos que debe
@@ -49,7 +52,7 @@ class Goteo:
 
     def toca(self, hambre: float = 0.0) -> int:
         """Repasos de este paso; salen de la cuota."""
-        m = min(int(self.cuota), int(self.por_paso * (1.0 - hambre)))
+        m = min(int(self.cuota), int(self.por_paso * max(0.0, 1.0 - hambre / self.reserva)))
         self.cuota -= m
         if self.rho >= self.maximo:
             self.al_maximo += m
