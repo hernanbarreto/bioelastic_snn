@@ -83,6 +83,17 @@ impl Azar {
         r
     }
 
+    /// Desde el estado de un `np.random.PCG64`: estado e incremento, cada uno la palabra alta y la baja, y el medio guardado.
+    pub fn de_estado(e: &[u64; 6]) -> Self {
+        let u = |a: u64, b: u64| ((a as u128) << 64) | b as u128;
+        Self { estado: u(e[0], e[1]), inc: u(e[2], e[3]), resto: (e[4] != 0).then_some(e[5] as u32) }
+    }
+
+    pub fn a_estado(&self) -> [u64; 6] {
+        let (a, b) = ((self.estado >> 64) as u64, self.estado as u64);
+        [a, b, (self.inc >> 64) as u64, self.inc as u64, self.resto.is_some() as u64, self.resto.unwrap_or(0) as u64]
+    }
+
     pub fn semilla(s: u64) -> Self {
         Self::nuevo(&[s])
     }
@@ -190,5 +201,50 @@ impl Azar {
             let j = self.hasta(i as u32) as usize;
             idx.swap(i, j);
         }
+    }
+}
+
+/// `np.random.RandomState(semilla)`: Mersenne Twister, el azar que usa MinAtar.
+#[derive(Clone)]
+pub struct Antiguo {
+    k: [u32; 624],
+    i: usize,
+}
+
+impl Antiguo {
+    pub fn semilla(mut s: u32) -> Self {
+        let k = std::array::from_fn(|i| {
+            let v = s;
+            s = 1_812_433_253u32.wrapping_mul(s ^ (s >> 30)).wrapping_add(i as u32 + 1);
+            v
+        });
+        Self { k, i: 624 }
+    }
+
+    fn u32(&mut self) -> u32 {
+        if self.i == 624 {
+            for i in 0..624 {
+                let y = (self.k[i] & 0x8000_0000) | (self.k[(i + 1) % 624] & 0x7fff_ffff);
+                self.k[i] = self.k[(i + 397) % 624] ^ (y >> 1) ^ ((y & 1) * 0x9908_b0df);
+            }
+            self.i = 0;
+        }
+        let mut y = self.k[self.i];
+        self.i += 1;
+        y ^= y >> 11;
+        y ^= (y << 7) & 0x9d2c_5680;
+        y ^= (y << 15) & 0xefc6_0000;
+        y ^ (y >> 18)
+    }
+
+    /// `rand()`, en [0, 1).
+    pub fn uniforme01(&mut self) -> f64 {
+        let (a, b) = ((self.u32() >> 5) as f64, (self.u32() >> 6) as f64);
+        (a * 67_108_864.0 + b) / 9_007_199_254_740_992.0
+    }
+
+    /// `randint(2)`.
+    pub fn moneda(&mut self) -> bool {
+        self.u32() & 1 == 1
     }
 }
