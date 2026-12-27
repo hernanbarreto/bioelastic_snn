@@ -7935,6 +7935,20 @@ máximo, de 4 508 sinapsis, y guardar, abrir y sostener cada una se cobra.
 - **Parte del costo es del mundo.** El Pong alto nunca llega al reposo, en ninguna de las 30 vidas, así que cada visita deja a la red aprendiendo.
 - **Guarda ramas de más:** 5.2 por vida, de 3 a 8, para tres desafíos, y solo 1.9 completas. Casi todas las demás son copias a medio aprender.
 
+**La calle cerrada: recordar ayuda a aprender el cambio y a recuperar lo anterior.** Pong bajo, después el mismo Pong con subir y bajar cambiados cuando la
+pelota está muy arriba de la paleta, y vuelta al de antes. Se ve igual y nadie avisa. 430 pares con semillas nuevas, el tamaño fijado por potencia para la mitad del efecto que
+sugirieron los 30 primeros, una sola mirada, IC del 98.3 % por ser tres medidas. **Gana en las tres.** Criterios en `experiments/calle_criterios.json`
+(5f9e5fdd); lectura en `experiments/exp_calle.py`; resultados en `results/desafios/informe_calle.txt`, en la rama `agent/desafios`. Metadato: 2026-12-27.
+
+| Medida | Con ramas | Default | Mejora, IC 98.3 % | Mediana | Vidas mejor, peor, igual |
+|---|---|---|---|---|---|
+| Pasos hasta dominar el cruce | **13 130** | 17 260 | 4 123 [1 693, 6 553] | 1 064 | 225, 141, 64 |
+| Acierto en los primeros 40 al volver | **0.963** | 0.859 | +0.104 [0.082, 0.125] | 0.025 | 239, 56, 135 |
+| Pasos hasta volver a dominar | **7 896** | 13 700 | 5 805 [4 252, 7 358] | 2 286 | 245, 75, 110 |
+
+La mediana es bastante menor que la media: parte de la ventaja viene de vidas en que el default tarda mucho. En una de cada tres vidas aprender el
+cruce lleva más pasos con ramas. El default es el de la versión 0.2, sin sueño.
+
 **Prueba de refutación, primera pasada.** Con las redes del default congeladas y puestas como ramas, encontrar la que se sostiene lleva el 0.9 % de lo que
 lleva reaprender. Empezando con la correcta, la red se rinde en 3 de 60 casos, justo el 5 % que se había fijado como límite. No queda refutada, y
 la pasada que decide es la de la calle cerrada.
@@ -7962,9 +7976,11 @@ La diferencia de los 16 pares no se separa de cero, y las otras dos filas son de
 repasa qué símbolo viene, y muchas actividades ocultas distintas dan el mismo símbolo. La enmienda 6 suma la misma red sin sueño para decidirlo. Si se confirma, la
 forma siguiente es que el hipocampo guarde también la actividad de la corteza en cada episodio y el sueño la restituya. Sin construir.
 
-**Limitaciones.** Dos juegos y una variante de uno: nada fuera de los juegos. El injerto y las ramas se midieron en la misma secuencia. Falta
-medir la calle cerrada, un cambio local que se ve igual y pide actos opuestos, y los controles de las ramas: un default con las mismas sinapsis y
-ramas elegidas al azar. Hasta entonces no está probado que la ganancia venga de recordar la rama correcta.
+**Limitaciones.** Dos juegos y una variante de uno: nada fuera de los juegos. El injerto y las ramas se midieron en la misma secuencia. Las
+ramas de esta sección son la primera versión, y el default es el que no duerme.
+
+**La ganancia viene de recordar la rama correcta** (29 pares, IC 97.5 %). Después de los desafíos nuevos acierta en CartPole 0.799; con ramas elegidas al azar,
+0.273, diferencia 0.525 [0.351, 0.700]; y un default con tantas sinapsis como ocho ramas, 0.037, diferencia 0.762 [0.694, 0.830].
 
 ### 6.38 Qué es necesario: auditoría del default
 
