@@ -1,0 +1,17 @@
+{
+ "banco": "smnist_mir",
+ "forma": "goteo",
+ "semilla": 100,
+ "rho": 0.0,
+ "muestras": 5000,
+ "A": 0.85104514144581,
+ "en_linea": 0.6054,
+ "recien": 0.8907559313373419,
+ "repasos": 16100,
+ "muestras_sonda": 1000,
+ "guardados": 1680,
+ "bytes_memoria": 473200,
+ "spikes_por_muestra": 21932.19135284424,
+ "giro_por_muestra": 400.0,
+ "cpu_s": 9.029570629000002
+}

@@ -1,0 +1,962 @@
+{
+ "suf_ram_rec2 contra suf_ram": {
+  "visitas": {
+   "alto": {
+    "n": 30,
+    "pieza": 0.7443,
+    "default": 0.6832,
+    "mejora": 0.06112,
+    "ic": "[-0.02059, 0.1428]",
+    "estado": "no daña"
+   },
+   "alto_examen_final": {
+    "n": 30,
+    "pieza": 0.7901,
+    "default": 0.7636,
+    "mejora": 0.02647,
+    "ic": "[-0.03619, 0.08912]",
+    "estado": "no daña"
+   },
+   "carro": {
+    "n": 30,
+    "pieza": 0.7568,
+    "default": 0.5893,
+    "mejora": 0.1675,
+    "ic": "[0.08799, 0.247]",
+    "estado": "gana"
+   },
+   "carro_examen_final": {
+    "n": 30,
+    "pieza": 0.859,
+    "default": 0.8369,
+    "mejora": 0.02213,
+    "ic": "[-0.08261, 0.1269]",
+    "estado": "no daña"
+   },
+   "bajo": {
+    "n": 30,
+    "pieza": 0.9338,
+    "default": 0.8809,
+    "mejora": 0.05291,
+    "ic": "[-0.003572, 0.1094]",
+    "estado": "no daña"
+   },
+   "bajo_examen_final": {
+    "n": 30,
+    "pieza": 0.9773,
+    "default": 0.9691,
+    "mejora": 0.008206,
+    "ic": "[-0.02196, 0.03837]",
+    "estado": "no daña"
+   },
+   "energia_aprender": {
+    "n": 30,
+    "pieza": 3.549,
+    "default": 11.28,
+    "mejora": 7.733,
+    "ic": "[5.796, 9.67]",
+    "estado": "gana"
+   }
+  },
+  "calle": {
+   "n": 30,
+   "dominar_cruce": {
+    "n": 30,
+    "pieza": 17910.0,
+    "default": 15070.0,
+    "mejora": -2839.0,
+    "ic": "[-12190.0, 6511.0]",
+    "estado": "duda"
+   },
+   "volver_primeros_40": {
+    "n": 30,
+    "pieza": 0.9317,
+    "default": 0.9742,
+    "mejora": -0.0425,
+    "ic": "[-0.09745, 0.01245]",
+    "estado": "duda"
+   },
+   "volver_pasos": {
+    "n": 30,
+    "pieza": 10600.0,
+    "default": 6540.0,
+    "mejora": -4062.0,
+    "ic": "[-9928.0, 1804.0]",
+    "estado": "duda"
+   },
+   "nota": {
+    "en_reposo": 27,
+    "reabren": 18,
+    "pasos_mediana": 3648.0,
+    "pasos": "[480, 625, 817, 1015, 1155, 1712, 1899, 2013, 2164, 5133, 5493, 6275, 7810, 8473, 10227, 11264, 14813, 16657]"
+   },
+   "politica_pieza": [
+    {
+     "zona": 0.1047,
+     "resto": 0.06605
+    },
+    {
+     "zona": 0.09242,
+     "resto": 0.05201
+    }
+   ],
+   "politica_default": [
+    {
+     "zona": 0.1039,
+     "resto": 0.05634
+    },
+    {
+     "zona": 0.09328,
+     "resto": 0.0337
+    }
+   ]
+  },
+  "aprender": {
+   "secuencia": {
+    "carro": {
+     "n": 30,
+     "pieza": 10150.0,
+     "default": 10020.0,
+     "mejora": -134.3,
+     "ic": "[-402.2, 133.6]",
+     "estado": "no daña",
+     "dominan": "[29, 29]"
+    },
+    "bajo": {
+     "n": 30,
+     "pieza": 29320.0,
+     "default": 26350.0,
+     "mejora": -2973.0,
+     "ic": "[-7995.0, 2049.0]",
+     "estado": "duda",
+     "dominan": "[30, 30]"
+    },
+    "alto": {
+     "n": 30,
+     "pieza": 37010.0,
+     "default": 29850.0,
+     "mejora": -7166.0,
+     "ic": "[-18420.0, 4088.0]",
+     "estado": "duda",
+     "dominan": "[29, 30]"
+    }
+   },
+   "calle": {
+    "bajo": {
+     "n": 30,
+     "pieza": 34400.0,
+     "default": 32250.0,
+     "mejora": -2153.0,
+     "ic": "[-8424.0, 4118.0]",
+     "estado": "duda",
+     "dominan": "[29, 29]"
+    },
+    "cruce": {
+     "n": 30,
+     "pieza": 17910.0,
+     "default": 15070.0,
+     "mejora": -2839.0,
+     "ic": "[-12190.0, 6511.0]",
+     "estado": "duda",
+     "dominan": "[28, 30]"
+    }
+   }
+  }
+ },
+ "suf_ram_rec2 contra default": {
+  "visitas": {
+   "alto": {
+    "n": 30,
+    "pieza": 0.7443,
+    "default": 0.8129,
+    "mejora": -0.0686,
+    "ic": "[-0.1229, -0.01429]",
+    "estado": "duda"
+   },
+   "alto_examen_final": {
+    "n": 30,
+    "pieza": 0.7901,
+    "default": 0.8363,
+    "mejora": -0.04625,
+    "ic": "[-0.09176, -0.0007493]",
+    "estado": "duda"
+   },
+   "carro": {
+    "n": 30,
+    "pieza": 0.7568,
+    "default": 0.8296,
+    "mejora": -0.07281,
+    "ic": "[-0.1513, 0.005676]",
+    "estado": "duda"
+   },
+   "carro_examen_final": {
+    "n": 30,
+    "pieza": 0.859,
+    "default": 0.7972,
+    "mejora": 0.06188,
+    "ic": "[-0.056, 0.1798]",
+    "estado": "no daña"
+   },
+   "bajo": {
+    "n": 30,
+    "pieza": 0.9338,
+    "default": 0.9963,
+    "mejora": -0.06258,
+    "ic": "[-0.08905, -0.0361]",
+    "estado": "no daña"
+   },
+   "bajo_examen_final": {
+    "n": 30,
+    "pieza": 0.9773,
+    "default": 0.9992,
+    "mejora": -0.02197,
+    "ic": "[-0.03586, -0.008076]",
+    "estado": "no daña"
+   },
+   "energia_aprender": {
+    "n": 30,
+    "pieza": 3.549,
+    "default": 10.81,
+    "mejora": 7.264,
+    "ic": "[5.639, 8.889]",
+    "estado": "gana"
+   }
+  },
+  "calle": {
+   "n": 30,
+   "dominar_cruce": {
+    "n": 30,
+    "pieza": 17910.0,
+    "default": 17580.0,
+    "mejora": -328.5,
+    "ic": "[-9797.0, 9140.0]",
+    "estado": "duda"
+   },
+   "volver_primeros_40": {
+    "n": 30,
+    "pieza": 0.9317,
+    "default": 0.85,
+    "mejora": 0.08167,
+    "ic": "[-9.936e-06, 0.1633]",
+    "estado": "no daña"
+   },
+   "volver_pasos": {
+    "n": 30,
+    "pieza": 10600.0,
+    "default": 12260.0,
+    "mejora": 1656.0,
+    "ic": "[-5417.0, 8729.0]",
+    "estado": "duda"
+   },
+   "nota": {
+    "en_reposo": 27,
+    "reabren": 18,
+    "pasos_mediana": 3648.0,
+    "pasos": "[480, 625, 817, 1015, 1155, 1712, 1899, 2013, 2164, 5133, 5493, 6275, 7810, 8473, 10227, 11264, 14813, 16657]"
+   },
+   "politica_pieza": [
+    {
+     "zona": 0.1047,
+     "resto": 0.06605
+    },
+    {
+     "zona": 0.09242,
+     "resto": 0.05201
+    }
+   ],
+   "politica_default": [
+    {
+     "zona": 0.2649,
+     "resto": 0.2119
+    },
+    {
+     "zona": 0.2245,
+     "resto": 0.1199
+    }
+   ]
+  },
+  "aprender": {
+   "secuencia": {
+    "carro": {
+     "n": 30,
+     "pieza": 10150.0,
+     "default": 9591.0,
+     "mejora": -561.3,
+     "ic": "[-1586.0, 463.8]",
+     "estado": "duda",
+     "dominan": "[29, 30]"
+    },
+    "bajo": {
+     "n": 30,
+     "pieza": 29320.0,
+     "default": 27910.0,
+     "mejora": -1412.0,
+     "ic": "[-7882.0, 5058.0]",
+     "estado": "duda",
+     "dominan": "[30, 30]"
+    },
+    "alto": {
+     "n": 30,
+     "pieza": 37010.0,
+     "default": 25650.0,
+     "mejora": -11370.0,
+     "ic": "[-25600.0, 2864.0]",
+     "estado": "duda",
+     "dominan": "[29, 30]"
+    }
+   },
+   "calle": {
+    "bajo": {
+     "n": 30,
+     "pieza": 34400.0,
+     "default": 30130.0,
+     "mejora": -4277.0,
+     "ic": "[-10350.0, 1792.0]",
+     "estado": "duda",
+     "dominan": "[29, 29]"
+    },
+    "cruce": {
+     "n": 30,
+     "pieza": 17910.0,
+     "default": 17580.0,
+     "mejora": -328.5,
+     "ic": "[-9797.0, 9140.0]",
+     "estado": "duda",
+     "dominan": "[28, 30]"
+    }
+   }
+  },
+  "quietud": {
+   "quietud": {
+    "n": 19,
+    "energia_aprender": {
+     "n": 19,
+     "pieza": 1.111e-06,
+     "default": 0.0002993,
+     "mejora": 0.0002982,
+     "ic": "[0.0002281, 0.0003682]",
+     "estado": "gana",
+     "fraccion": 0.003713,
+     "descansa": true
+    },
+    "cambio_decide": {
+     "n": 19,
+     "pieza": 0.03252,
+     "default": 0.065,
+     "mejora": 0.03248,
+     "ic": "[0.002223, 0.06273]",
+     "estado": "gana",
+     "fraccion": 0.5004,
+     "descansa": false
+    },
+    "cambio_corteza": {
+     "n": 19,
+     "pieza": 0.01556,
+     "default": 0.09418,
+     "mejora": 0.07862,
+     "ic": "[0.06163, 0.09561]",
+     "estado": "gana",
+     "fraccion": 0.1652,
+     "descansa": false
+    },
+    "fallos": {
+     "n": 19,
+     "pieza": 0.6211,
+     "default": 2.732,
+     "mejora": 2.111,
+     "ic": "[0.3719, 3.849]",
+     "estado": "gana",
+     "fraccion": 0.2274
+    },
+    "acierto": {
+     "n": 19,
+     "pieza": 0.9918,
+     "default": 0.9708,
+     "mejora": 0.02104,
+     "ic": "[0.007436, 0.03464]",
+     "estado": "gana"
+    },
+    "energia_pieza": {
+     "mitad": 0.6591,
+     "final": 0.6644,
+     "vidas_que_la_pierden": 0
+    },
+    "reposo_pieza": 0.9987,
+    "energia_default": {
+     "mitad": -0.2,
+     "final": -0.8466,
+     "vidas_que_la_pierden": 2
+    },
+    "reposo_default": 0.0
+   },
+   "quietud_carro": {
+    "n": 20,
+    "energia_aprender": {
+     "n": 20,
+     "pieza": 1.531e-05,
+     "default": 0.0001336,
+     "mejora": 0.0001183,
+     "ic": "[0.0001073, 0.0001292]",
+     "estado": "gana",
+     "fraccion": 0.1146,
+     "descansa": false
+    },
+    "cambio_decide": {
+     "n": 20,
+     "pieza": 0.05078,
+     "default": 0.02697,
+     "mejora": -0.02381,
+     "ic": "[-0.05905, 0.01142]",
+     "estado": "duda",
+     "fraccion": 1.883,
+     "descansa": false
+    },
+    "cambio_corteza": {
+     "n": 20,
+     "pieza": 0.05368,
+     "default": 0.1268,
+     "mejora": 0.07316,
+     "ic": "[0.03647, 0.1099]",
+     "estado": "gana",
+     "fraccion": 0.4232,
+     "descansa": false
+    },
+    "fallos": {
+     "n": 20,
+     "pieza": 1.7,
+     "default": 0.51,
+     "mejora": -1.19,
+     "ic": "[-1.882, -0.4977]",
+     "estado": "daña",
+     "fraccion": 3.333
+    },
+    "acierto": {
+     "n": 20,
+     "pieza": 0.9582,
+     "default": 0.9858,
+     "mejora": -0.02761,
+     "ic": "[-0.04165, -0.01357]",
+     "estado": "no daña"
+    },
+    "energia_pieza": {
+     "mitad": 0.7,
+     "final": 0.7,
+     "vidas_que_la_pierden": 0
+    },
+    "reposo_pieza": 0.9265,
+    "energia_default": {
+     "mitad": 0.7,
+     "final": 0.7,
+     "vidas_que_la_pierden": 0
+    },
+    "reposo_default": 0.0
+   }
+  }
+ },
+ "olvido": {
+  "suf_ram_rec2": {
+   "carro": {
+    "n": 29,
+    "de": 30,
+    "recien": 0.9603,
+    "despues": 0.768,
+    "perdida": 0.1923,
+    "ic": "[0.1063, 0.2783]",
+    "olvida": true,
+    "pasos_primera_y_vuelta": "[8779.0, 3665.0]",
+    "ahorro_ic": "[2876.0, 7352.0]",
+    "primeros_20_al_volver": 0.7638
+   },
+   "bajo": {
+    "n": 30,
+    "de": 30,
+    "recien": 0.9886,
+    "despues": 0.9957,
+    "perdida": -0.007012,
+    "ic": "[-0.0177, 0.003673]",
+    "olvida": false,
+    "pasos_primera_y_vuelta": "[29320.0, 6481.0]",
+    "ahorro_ic": "[17540.0, 28130.0]",
+    "primeros_20_al_volver": 0.8717
+   }
+  },
+  "suf_ram": {
+   "carro": {
+    "n": 29,
+    "de": 30,
+    "recien": 0.9638,
+    "despues": 0.6982,
+    "perdida": 0.2656,
+    "ic": "[0.1762, 0.355]",
+    "olvida": true,
+    "pasos_primera_y_vuelta": "[8640.0, 3180.0]",
+    "ahorro_ic": "[3317.0, 7602.0]",
+    "primeros_20_al_volver": 0.681
+   },
+   "bajo": {
+    "n": 30,
+    "de": 30,
+    "recien": 0.9894,
+    "despues": 1.0,
+    "perdida": -0.01061,
+    "ic": "[-0.01905, -0.002169]",
+    "olvida": false,
+    "pasos_primera_y_vuelta": "[26350.0, 6344.0]",
+    "ahorro_ic": "[16180.0, 23830.0]",
+    "primeros_20_al_volver": 0.835
+   }
+  },
+  "default": {
+   "carro": {
+    "n": 30,
+    "de": 30,
+    "recien": 0.9689,
+    "despues": 0.002268,
+    "perdida": 0.9666,
+    "ic": "[0.9266, 1.007]",
+    "olvida": true,
+    "pasos_primera_y_vuelta": "[9591.0, 11950.0]",
+    "ahorro_ic": "[-5875.0, 1161.0]",
+    "primeros_20_al_volver": 0.006667
+   },
+   "bajo": {
+    "n": 30,
+    "de": 30,
+    "recien": 0.9912,
+    "despues": 1.0,
+    "perdida": -0.008815,
+    "ic": "[-0.02809, 0.01046]",
+    "olvida": false,
+    "pasos_primera_y_vuelta": "[27910.0, 7188.0]",
+    "ahorro_ic": "[17010.0, 24430.0]",
+    "primeros_20_al_volver": 0.945
+   }
+  }
+ },
+ "ramas_por_vida": {
+  "suf_ram_rec2": {
+   "12000": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 6,
+    "total": 6,
+    "veces_que_aprende": 9
+   },
+   "12001": {
+    "borradas": 1,
+    "completas": 2,
+    "maximo": 8,
+    "total": 8,
+    "veces_que_aprende": 11
+   },
+   "12002": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 6,
+    "total": 6,
+    "veces_que_aprende": 7
+   },
+   "12003": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 5,
+    "total": 5,
+    "veces_que_aprende": 8
+   },
+   "12004": {
+    "borradas": 0,
+    "completas": 1,
+    "maximo": 4,
+    "total": 4,
+    "veces_que_aprende": 6
+   },
+   "12005": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 7,
+    "total": 7,
+    "veces_que_aprende": 8
+   },
+   "12006": {
+    "borradas": 0,
+    "completas": 3,
+    "maximo": 5,
+    "total": 5,
+    "veces_que_aprende": 8
+   },
+   "12007": {
+    "borradas": 1,
+    "completas": 3,
+    "maximo": 8,
+    "total": 8,
+    "veces_que_aprende": 12
+   },
+   "12008": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 6,
+    "total": 6,
+    "veces_que_aprende": 10
+   },
+   "12009": {
+    "borradas": 0,
+    "completas": 1,
+    "maximo": 5,
+    "total": 5,
+    "veces_que_aprende": 6
+   },
+   "12010": {
+    "borradas": 0,
+    "completas": 1,
+    "maximo": 8,
+    "total": 8,
+    "veces_que_aprende": 13
+   },
+   "12011": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 4,
+    "total": 4,
+    "veces_que_aprende": 8
+   },
+   "12012": {
+    "borradas": 0,
+    "completas": 1,
+    "maximo": 4,
+    "total": 4,
+    "veces_que_aprende": 5
+   },
+   "12013": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 8,
+    "total": 8,
+    "veces_que_aprende": 9
+   },
+   "12014": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 7,
+    "total": 7,
+    "veces_que_aprende": 11
+   },
+   "12015": {
+    "borradas": 0,
+    "completas": 1,
+    "maximo": 7,
+    "total": 7,
+    "veces_que_aprende": 8
+   },
+   "12016": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 7,
+    "total": 7,
+    "veces_que_aprende": 8
+   },
+   "12017": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 7,
+    "total": 7,
+    "veces_que_aprende": 9
+   },
+   "12018": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 6,
+    "total": 6,
+    "veces_que_aprende": 7
+   },
+   "12019": {
+    "borradas": 1,
+    "completas": 2,
+    "maximo": 8,
+    "total": 8,
+    "veces_que_aprende": 17
+   },
+   "12020": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 8,
+    "total": 8,
+    "veces_que_aprende": 12
+   },
+   "12021": {
+    "borradas": 2,
+    "completas": 1,
+    "maximo": 8,
+    "total": 8,
+    "veces_que_aprende": 12
+   },
+   "12022": {
+    "borradas": 0,
+    "completas": 3,
+    "maximo": 8,
+    "total": 8,
+    "veces_que_aprende": 12
+   },
+   "12023": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 6,
+    "total": 6,
+    "veces_que_aprende": 8
+   },
+   "12024": {
+    "borradas": 0,
+    "completas": 1,
+    "maximo": 5,
+    "total": 5,
+    "veces_que_aprende": 8
+   },
+   "12025": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 7,
+    "total": 7,
+    "veces_que_aprende": 9
+   },
+   "12026": {
+    "borradas": 0,
+    "completas": 1,
+    "maximo": 6,
+    "total": 6,
+    "veces_que_aprende": 10
+   },
+   "12027": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 6,
+    "total": 6,
+    "veces_que_aprende": 7
+   },
+   "12028": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 4,
+    "total": 4,
+    "veces_que_aprende": 6
+   },
+   "12029": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 8,
+    "total": 8,
+    "veces_que_aprende": 8
+   }
+  },
+  "suf_ram": {
+   "12000": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 6,
+    "total": 6,
+    "veces_que_aprende": 6
+   },
+   "12001": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 7,
+    "total": 7,
+    "veces_que_aprende": 7
+   },
+   "12002": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 7,
+    "total": 7,
+    "veces_que_aprende": 7
+   },
+   "12003": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 5,
+    "total": 5,
+    "veces_que_aprende": 6
+   },
+   "12004": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 8,
+    "total": 8,
+    "veces_que_aprende": 9
+   },
+   "12005": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 6,
+    "total": 6,
+    "veces_que_aprende": 6
+   },
+   "12006": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 7,
+    "total": 7,
+    "veces_que_aprende": 7
+   },
+   "12007": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 4,
+    "total": 4,
+    "veces_que_aprende": 5
+   },
+   "12008": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 7,
+    "total": 7,
+    "veces_que_aprende": 8
+   },
+   "12009": {
+    "borradas": 0,
+    "completas": 1,
+    "maximo": 4,
+    "total": 4,
+    "veces_que_aprende": 6
+   },
+   "12010": {
+    "borradas": 0,
+    "completas": 1,
+    "maximo": 4,
+    "total": 4,
+    "veces_que_aprende": 5
+   },
+   "12011": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 5,
+    "total": 5,
+    "veces_que_aprende": 6
+   },
+   "12012": {
+    "borradas": 0,
+    "completas": 1,
+    "maximo": 4,
+    "total": 4,
+    "veces_que_aprende": 5
+   },
+   "12013": {
+    "borradas": 0,
+    "completas": 4,
+    "maximo": 5,
+    "total": 5,
+    "veces_que_aprende": 4
+   },
+   "12014": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 5,
+    "total": 5,
+    "veces_que_aprende": 6
+   },
+   "12015": {
+    "borradas": 4,
+    "completas": 1,
+    "maximo": 8,
+    "total": 8,
+    "veces_que_aprende": 12
+   },
+   "12016": {
+    "borradas": 2,
+    "completas": 3,
+    "maximo": 8,
+    "total": 8,
+    "veces_que_aprende": 11
+   },
+   "12017": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 4,
+    "total": 4,
+    "veces_que_aprende": 5
+   },
+   "12018": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 4,
+    "total": 4,
+    "veces_que_aprende": 4
+   },
+   "12019": {
+    "borradas": 0,
+    "completas": 3,
+    "maximo": 5,
+    "total": 5,
+    "veces_que_aprende": 5
+   },
+   "12020": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 6,
+    "total": 6,
+    "veces_que_aprende": 5
+   },
+   "12021": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 5,
+    "total": 5,
+    "veces_que_aprende": 5
+   },
+   "12022": {
+    "borradas": 0,
+    "completas": 4,
+    "maximo": 7,
+    "total": 7,
+    "veces_que_aprende": 7
+   },
+   "12023": {
+    "borradas": 0,
+    "completas": 1,
+    "maximo": 5,
+    "total": 5,
+    "veces_que_aprende": 6
+   },
+   "12024": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 3,
+    "total": 3,
+    "veces_que_aprende": 5
+   },
+   "12025": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 4,
+    "total": 4,
+    "veces_que_aprende": 4
+   },
+   "12026": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 8,
+    "total": 8,
+    "veces_que_aprende": 8
+   },
+   "12027": {
+    "borradas": 0,
+    "completas": 3,
+    "maximo": 5,
+    "total": 5,
+    "veces_que_aprende": 4
+   },
+   "12028": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 7,
+    "total": 7,
+    "veces_que_aprende": 7
+   },
+   "12029": {
+    "borradas": 0,
+    "completas": 2,
+    "maximo": 7,
+    "total": 7,
+    "veces_que_aprende": 6
+   }
+  }
+ }
+}

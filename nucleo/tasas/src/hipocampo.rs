@@ -71,7 +71,7 @@ impl Default for ConfSueno {
             indice: true,
             reposo: false,
             goteo: false,
-            reserva: 0.25,
+            reserva: 0.05,
             cobra_hipocampo: false,
             semilla_giro: None,
         }
