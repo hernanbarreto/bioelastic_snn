@@ -1,0 +1,248 @@
+{
+ "cuando": "2026-12-27, antes de correr ninguna vida con las semillas de medición (41000 en adelante). Lo que se sabe de antemano viene de pilotos de 8 semillas, 40000 a 40026, en results/transferencia/piloto",
+ "preguntas": [
+  "1. ¿La red usa lo aprendido cuando el mismo tipo de problema se ve con otras líneas?",
+  "2. Si lo hace leyendo lo que anticipa, ¿es mérito de la red o del rótulo común que da el mundo?",
+  "3. ¿Puede sacar lo común sola, sin ningún símbolo, del efecto de sus propios actos?",
+  "4. Cuando se ve igual y pide lo contrario, ¿suelta el hábito a tiempo?"
+ ],
+ "piezas": {
+  "ant": {
+   "lee_anticipo": 6.0,
+   "soltar": 0.01
+  },
+  "ant_azar": {
+   "lee_anticipo": {
+    "k": 6.0,
+    "azar": true
+   },
+   "soltar": 0.01
+  },
+  "verdad": {
+   "lee_anticipo": {
+    "k": 6.0,
+    "verdad": true
+   },
+   "soltar": 0.01
+  },
+  "sol": {
+   "soltar": 0.01
+  },
+  "marco": {
+   "marco": 6.0,
+   "eta_marco": 0.3,
+   "soltar": 0.01
+  },
+  "marco_azar": {
+   "marco": 6.0,
+   "marco_azar": true,
+   "soltar": 0.01
+  },
+  "default": {}
+ },
+ "condiciones": {
+  "default": {
+   "cerebro": "default",
+   "simbolo": "igual"
+  },
+  "sol": {
+   "cerebro": "sol",
+   "simbolo": "igual"
+  },
+  "ant": {
+   "cerebro": "ant",
+   "simbolo": "igual"
+  },
+  "ant_permutado": {
+   "cerebro": "ant",
+   "simbolo": "permutado"
+  },
+  "ant_azar": {
+   "cerebro": "ant_azar",
+   "simbolo": "igual"
+  },
+  "verdad": {
+   "cerebro": "verdad",
+   "simbolo": "igual"
+  },
+  "marco_mudo": {
+   "cerebro": "marco",
+   "simbolo": "mudo"
+  },
+  "marco_azar_mudo": {
+   "cerebro": "marco_azar",
+   "simbolo": "mudo"
+  },
+  "sol_mudo": {
+   "cerebro": "sol",
+   "simbolo": "mudo"
+  }
+ },
+ "mundos": "experiments/diag_transferencia.py, MUNDOS y ESCALERA. La prima (') es el mismo juego dibujado desde la línea 44 del ojo, que ningún desafío anterior enciende. El símbolo dice el lado en los dos juegos. «permutado»: en el segundo mundo los cuatro símbolos quieren decir otra cosa, una permutación sin puntos fijos por semilla. «mudo»: ningún mundo da símbolo, así que la corteza no aprende",
+ "distancia": {
+  "mismo problema, otra apariencia": [
+   "atrapar -> atrapar'",
+   "pong -> pong'"
+  ],
+  "otro juego del mismo tipo, otra apariencia": [
+   "atrapar -> pong'",
+   "pong -> atrapar'"
+  ],
+  "sin relación": [
+   "carro -> pong'",
+   "carro -> atrapar'"
+  ],
+  "se ve igual y pide lo contrario": [
+   "atrapar -> atrapar espejo"
+  ],
+  "otra apariencia y pide lo contrario": [
+   "atrapar -> atrapar' espejo"
+  ]
+ },
+ "medidas": {
+  "p20": "acierto en los primeros 20 intentos: la que decide",
+  "p100": "en los primeros 100: la que decide si transfiere algo que tarda en ubicarse; dominado antes, el resto cuenta como acierto",
+  "pasos": "hasta 60 golpes o 40 atrapadas seguidos; el tope si no llega. Se informa",
+  "sabe": "acierto de la copia congelada al llegar. Se informa"
+ },
+ "regla": {
+  "transfiere": "en una llegada, gana en p20 o en p100 contra la recién nacida Y contra la que viene de CartPole, las dos con el mismo cerebro y el mismo símbolo, y no daña en la otra medida. IC del 98.75 % (dos miradas por dos medidas)",
+  "de_quien_es": "si con el símbolo permutado la ventaja de `ant` desaparece, la transferencia es del rótulo. Si `verdad` iguala o supera a `ant`, la corteza no aporta a la transferencia. Las dos cosas se escriben así en el README aunque `ant` gane por mucho",
+  "marco": "lo mismo, sin símbolo. Además la ventaja de venir de un juego y no de CartPole tiene que ser mayor con el marco aprendido que con el sorteado: diferencia de diferencias con IC del 97.5 % entero del lado bueno",
+  "espejo": "soltar sirve si `sol` tarda menos que `default` en atrapar -> atrapar espejo, IC del 97.5 %, y no daña a la recién nacida. Daño según la regla 9 de README 2.5, también cerca del techo",
+  "miradas": "dos: 60 semillas y, si alguna comparación que decide queda en duda, otras 60 en todas las condiciones de esa comparación",
+  "tamano": "con los desvíos del piloto (diferencia de p20, 0.05 a 0.31; de p100, 0.06 a 0.26), 60 pares ven 0.10 en p20 con potencia 0.9 si el desvío es 0.2. Los pasos tienen desvíos de 15 000 a 36 000 en varias condiciones: no se resuelven y por eso no deciden"
+ },
+ "se_espera": [
+  "ant transfiere en atrapar -> pong', pong -> pong' y atrapar -> atrapar'",
+  "con el símbolo permutado, no transfiere en ninguna, y en p100 queda debajo de la recién nacida",
+  "verdad acierta cerca de 1 al llegar a pong', sin aprender: la corteza no aporta y tarda",
+  "marco sin símbolo transfiere en atrapar -> pong' y pong -> pong', y en ninguna llegada a atrapar'",
+  "sol domina el espejo en menos de 6 000 pasos y el default no lo domina"
+ ],
+ "limites": [
+  "la distancia que combina dos problemas (README, Lo que sigue 21) no está: ninguna pieza combina",
+  "el marco supone una recta y dos actos opuestos: es del cuerpo de estos juegos y no se puede llevar a W4 tal cual",
+  "todas son vidas de dos desafíos; `carro` y los dos juegos comparten ojo y cuerpo"
+ ],
+ "semillas": {
+  "primera": [
+   41000,
+   41060
+  ],
+  "ampliacion": [
+   41060,
+   41120
+  ]
+ },
+ "aparte_recien_nacida": {
+  "pregunta": "leer lo que anticipa acelera a la red recién nacida: ¿vale en los juegos y en W4, sin transferencia de por medio?",
+  "condiciones": {
+   "default": {},
+   "ant": {
+    "lee_anticipo": 6.0
+   },
+   "antsol": {
+    "lee_anticipo": 6.0,
+    "soltar": 0.01
+   },
+   "verdad": {
+    "lee_anticipo": {
+     "k": 6.0,
+     "verdad": true
+    }
+   }
+  },
+  "mundos": {
+   "w4": [
+    41200,
+    41336,
+    41472
+   ],
+   "pong8": [
+    41200,
+    41240,
+    41280
+   ],
+   "carro": [
+    41200,
+    41240,
+    41280
+   ],
+   "atrapar": [
+    41200,
+    41240,
+    41280
+   ],
+   "montana": [
+    41200,
+    41240,
+    41280
+   ],
+   "acrobot": [
+    41200,
+    41230,
+    41260
+   ]
+  },
+  "verdad_en": [
+   "pong8",
+   "carro",
+   "atrapar"
+  ],
+  "regla": "la de sustento_medicion.json y la regla 9: gana si el IC del 98.75 % queda entero del lado bueno en una medida de nivel 1 o en los pasos hasta el criterio; daña con el IC del 97.5 % entero del lado malo y 10 % o más, o la parte que falla crece la mitad; duda, se amplía una vez. En W4, además, la no inferioridad de la regla 8. MountainCar y Acrobot están para ver daño: ahí el default casi no llega",
+  "simbolo": "en los juegos el símbolo dice el lado y `verdad` mide cuánto alcanza con leerlo. En W4 el símbolo es lo que hay que anticipar para apostar, y el actual ya está en la entrada: ahí `verdad` no agrega nada y no se corre",
+  "breakout": "corre solo en Python: no se mide acá y queda pendiente antes de entrar a la versión conjunta",
+  "entra": "como candidata a la versión conjunta si gana en algún mundo y no daña en ninguno. La que se propone es antsol si no pierde contra ant; si no, ant"
+ },
+ "enmienda_1": {
+  "cuando": "2026-12-27, después de la primera mirada (60 semillas; recién nacida: W4 136, juegos 40) y antes de correr ninguna semilla de las que siguen",
+  "resultado_de_la_primera_mirada": "ant transfiere, y con el símbolo permutado no; verdad la supera: la transferencia de ant es del rótulo. ant gana en Pong, atrapar y MountainCar y daña CartPole (28 284 pasos contra 17 853): no entra. soltar sola domina el espejo en 4 449 pasos contra 37 708",
+  "ampliacion": "según la regla, van otras 60 semillas en las condiciones con comparaciones que deciden en duda: ant_permutado, marco_mudo, marco_azar_mudo y sol_mudo",
+  "recien_nacida": "ant ya dañó CartPole: no se amplía, porque ninguna otra medida puede hacerla entrar",
+  "sol_sola": {
+   "por_que": "soltar es una pieza aparte, con su ganancia en el espejo, y su daño en los juegos y en W4 no se midió sola",
+   "condiciones": {
+    "default": {},
+    "sol": {
+     "soltar": 0.01
+    }
+   },
+   "mundos": {
+    "w4": [
+     41500,
+     41636,
+     41772
+    ],
+    "pong8": [
+     41500,
+     41540,
+     41580
+    ],
+    "carro": [
+     41500,
+     41540,
+     41580
+    ],
+    "atrapar": [
+     41500,
+     41540,
+     41580
+    ],
+    "montana": [
+     41500,
+     41540,
+     41580
+    ],
+    "acrobot": [
+     41500,
+     41530,
+     41560
+    ]
+   },
+   "regla": "la misma de aparte_recien_nacida. El espejo cuenta como el mundo en que gana; entra a la versión conjunta si además no daña en ninguno",
+   "se_espera": "igual al default en W4, MountainCar y Acrobot, donde casi no actúa; sin daño en Pong, CartPole y atrapar"
+  },
+  "marco_contra_sorteado": "la regla no decía en qué medida. Se lee en las dos que deciden, p20 y p100, y se informa cada una: con una sola a favor se dice así, sin llamarlo demostrado en la otra"
+ }
+}

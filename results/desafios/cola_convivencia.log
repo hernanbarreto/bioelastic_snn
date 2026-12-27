@@ -344,3 +344,9 @@ quietud_carro suf_acc 14319 [('carro', 6803, True, 0.203), ('carro', 100000, Fal
 quietud_carro suf_acc_rec2 14319 [('carro', 6803, True, 0.203), ('carro', 100000, False, 0.978)] 0.9 s
 quietud_carro suf_ram 14319 [('carro', 13378, True, 0.44), ('carro', 100000, False, 0.972)] 0.6 s
 == fin
+== 2026-12-27T12:27:24Z fijar heredar
+fijado heredar {'alto': {'nivel': 8, 'racha': 40}, 'pieza': 'suf', 'ramas': 'suf_ram', 'injerto': {'n': 29, 'accion': {'acierto': 0.8984, 'recupera': 0.9441, 'ic': '[0.7709, 0.9604]'}, 'corteza': {'acierto': 0.07485, 'recupera': 0.04591, 'ic': '[-0.03971, 0.1239]'}, 'primero': 'consolidación en reposo'}, 'proteccion': 'suf_con3', 'tau_piloto': {'suf_con': '[0.4338, 79390.0]', 'suf_con3': '[0.5186, 57320.0]'}, 'tau': 'elegido', 'reconoce_piloto': {'suf_ram': {'carro': 0.6413, 'bajo': 0.8665, 'alto': 0.6238}, 'suf_ram_rec': {'carro': 0.7615, 'bajo': 0.9585, 'alto': 0.7745}, 'suf_ram_rec2': {'carro': 0.8079, 'bajo': 0.9507, 'alto': 0.7389}}, 'reconoce': 'suf_ram_rec2'}
+== 2026-12-27T12:27:30Z correr secuencia duerme,ACC,ACC_REC,RAMAS,RECONOCE,ACC_SIN 14000-14030
+== 2026-12-27T12:27:34Z correr quietud duerme,ACC,ACC_REC,RAMAS 14200-14220
+== 2026-12-27T12:27:39Z correr quietud_carro duerme,ACC,ACC_REC,RAMAS 14300-14320
+== fin
