@@ -886,3 +886,32 @@ def test_una_rama_sola_se_examina_sin_tocar_a_la_red(versiones):
     w = [x.copy() for x in _pesos(ag)]
     a = [X.sola(ag, r, {"juego": "pong"}, 3, 400) for r in ag.red.ram.R for _ in range(2)]
     assert a[0] == a[1] and a[2] == a[3] and all(np.array_equal(x, y) for x, y in zip(w, _pesos(ag))) and len(ag.red.ram.R) == 2
+
+
+def test_los_pasos_hasta_dominar_no_dependen_de_lo_que_se_queda():
+    """En la quietud el guion pisa con 0 los pasos que se queda: restar los del desafío daba de menos."""
+    import exp_desafios as X
+    C = {"desafios": {"x": {"racha": 10, "tope": 500, "quedarse": 100}}}
+    f = {"nombre": "x", "domina": True, "pasos": 70}
+    assert X.hasta_dominar({**f, "quedarse": 0}, C) == 70 and X.hasta_dominar({**f, "t_racha": {"10": 70}}, C) == 70
+    assert X.hasta_dominar({**f, "pasos": 170}, C) == 70 and X.hasta_dominar({**f, "pasos": 170, "quedarse": 100}, C) == 70
+    assert X.hasta_dominar({**f, "domina": False}, C) == 500
+
+
+def test_el_espejo_se_ve_igual_y_pide_lo_contrario():
+    a, b = (D.MundoDesafios([{"juego": "atrapar", "pasos": 900, "espejo": e}], 3) for e in (False, True))
+    x, y = a.observar(), b.observar()
+    while not a.fin:
+        c = a.control()
+        assert np.array_equal(x.lineas, y.lineas) and b.control() == 2 - c
+        x, y = a.paso(c), b.paso(2 - c)
+    assert all(r for _, r in b.fases[0]["intentos"])
+
+
+def test_cerca_del_techo_manda_el_error():
+    """0.978 contra 0.991 es 2.4 veces el error: daña con la regla nueva y no con la vieja. Lejos del techo las dos dicen lo mismo."""
+    import exp_desafios as X
+    r = np.random.default_rng(0).normal(0, 0.002, 20)
+    assert [X.comparar(0.978 + r, np.full(20, 0.991), techo=t)["estado"] for t in (False, True)] == ["no daña", "daña"]
+    assert [X.comparar(0.989 + r, np.full(20, 0.991), techo=t)["estado"] for t in (False, True)] == ["no daña", "no daña"]
+    assert [X.comparar(0.5 + r, np.full(20, 0.6), techo=t)["estado"] for t in (False, True)] == ["daña", "daña"]

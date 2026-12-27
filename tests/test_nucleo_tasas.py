@@ -1,0 +1,202 @@
+"""La vida entera en Rust (nucleo/tasas) contra la referencia en Python, bit a bit: cada mundo, con sueño y sin él, y cada pieza."""
+import copy
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+RAIZ = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RAIZ / "experiments"))
+from bioelastic.mundo import acrobot, atrapar, carro, juegos, montana, nucleo, pong  # noqa: E402
+
+try:
+    nucleo.verificar()
+except (nucleo.OrdenDistinto, RuntimeError, OSError) as e:
+    pytest.skip(f"núcleo exacto no disponible: {e}", allow_module_level=True)
+
+def _sueno():
+    """Un sueño que llega pronto: con el del default una vida corta no alcanza a dormir."""
+    from bioelastic.mundo.cerebro import SUENO_DEFECTO
+    return {**SUENO_DEFECTO, "theta_on": 0.004, "n_sonda": 30, "n_ausente": 30, "max_repasos": 200}
+
+
+MUNDOS = {"carro": (carro, "MundoCarro"), "montana": (montana, "MundoMontana"), "acrobot": (acrobot, "MundoAcrobot"), "atrapar": (atrapar, "MundoAtrapar")}
+
+
+def _referencia(mundo, s, pasos, cer, cfg):
+    pong.VERSIONES["_nucleo"] = {**pong.VERSIONES["default"], **cer}
+    try:
+        if mundo == "pong":
+            ag, m = pong.AgentePong(cfg, s, "_nucleo"), pong.MundoPong(cfg, s)
+        else:
+            mod, clase = MUNDOS[mundo]
+            ag, m = juegos.AgenteCerebro(mod.Interfaz(), s, "_nucleo"), getattr(mod, clase)(cfg, s)
+    finally:
+        del pong.VERSIONES["_nucleo"]
+    reg, o = [], m.observar()
+    for _ in range(pasos):
+        a = ag.paso(o)
+        o = m.paso(a, float(ag.spikes), float(ag.sinapsis))
+        reg.append((a, ag.spikes, ag.sinapsis, o.E, ag.red.valor))
+    return ag.red, m, np.array(reg, float)
+
+
+def _comparar(mundo, s, pasos, cer=None, cfg=None):
+    cer = dict(cer or {})
+    cfg = cfg or nucleo._mundo(mundo)[0]()
+    red, m, reg = _referencia(mundo, s, pasos, cer, cfg)
+    r = nucleo.vida(mundo, s, pasos, cerebro=cer, cfg=cfg, registrar=True, estado=True)
+    assert np.array_equal(reg, np.array(r["registro"], float))
+    e = r["estado"]
+    for l in range(1, red.red.L + 1):
+        assert np.array_equal(red.red.W[l].ravel(), np.array(e["W"][l - 1], np.float32))
+        assert np.array_equal(red.red.b[l], np.array(e["b"][l - 1], np.float32))
+        if red.vm is not None and l in red.vm.circ:
+            assert np.array_equal(red.vm.circ[l].H.ravel(), np.array(e["H"][l - 1], np.float32))
+    assert np.array_equal(red.W_a.w.ravel(), e["W_a"]) and np.array_equal(red.W_a.eleg.ravel(), e["eleg_a"])
+    assert {k: float(v) for k, v in red.cuenta.items() if k in r["cuenta"]} == {k: r["cuenta"][k] for k in red.cuenta if k in r["cuenta"]}
+    return red, m, r
+
+
+@pytest.mark.parametrize("mundo", ("pong", "carro", "montana", "acrobot", "atrapar"))
+def test_cada_mundo_con_el_default(mundo):
+    _, m, r = _comparar(mundo, 11, 2500)
+    if mundo != "pong":
+        assert [list(e) for e in m.episodios] == [list(e) for e in r["episodios"]] and r["gasto"] == m.gasto
+
+
+@pytest.mark.parametrize("mundo, semilla, seguro", (("pong", 7, True), ("carro", 3, False)))
+def test_dormir(mundo, semilla, seguro):
+    red, _, r = _comparar(mundo, semilla, 5000, {"sueno": {**_sueno(), "seguro": seguro}})
+    assert red.cuenta["repasos"] > 0 and r["sueno"]["repasos"] == red.cuenta["repasos"]
+
+
+def test_pong_que_evoluciona():
+    """El mundo cambia de nivel: se pone el dominio al alcance de una vida corta."""
+    cfg = pong.ConfigPong(evolucion_desde=1, dominio_llegadas=5, dominio_tasa=0.2)
+    _, m, r = _comparar("pong", 5, 3000, cfg=cfg)
+    assert r["nivel_final"] == m.nivel > 0 and [tuple(c) for c in m.cambios] == r["cambios"]
+
+
+PIEZAS = {
+    "explorar": {"explorar": 500.0, "silencio": True, "sustento": True},
+    "suficiencia": {"suficiencia": True},
+    "ramas": {"suficiencia": True, "ramas": {"maximo": 4, "donde": "accion", "reconoce": "previo"}},
+    "sin_varias": {"sin": ("reactivacion", "rafaga", "sesgos")},
+    "tres_ocultas": {"ocultas": (16, 24, 40), "sueno": None},
+    "sin_modos": {"modos": 0.0, "sueno": None},
+}
+
+
+@pytest.mark.parametrize("pieza", PIEZAS)
+def test_cada_pieza(pieza):
+    _comparar("carro", 21, 2500, PIEZAS[pieza])
+
+
+def test_corteza_profunda():
+    if "profundidad" not in nucleo._DEFECTO:
+        pytest.skip("cerebro.py sin profundidad")
+    _comparar("carro", 9, 2500, {"profundidad": {"siguiente": 0.3, "olvido": 1e-4, "azar": 0.5}, "ocultas": (20, 20, 20)})
+
+
+def test_lo_que_no_esta_da_un_error_claro():
+    with pytest.raises(nucleo.SinNucleo):
+        nucleo.pedido("carro", 1, 10, cerebro={"curiosidad": 0.1})
+    with pytest.raises(TypeError):
+        nucleo.pedido("carro", 1, 10, cerebro={"no_existe": 1})
+
+
+def test_otro_orden_de_sumas_da_un_error_claro():
+    r = subprocess.run([sys.executable, "-c", "from bioelastic.mundo import nucleo\ntry: nucleo.vida('carro', 1, 10)\nexcept nucleo.OrdenDistinto: print('bien')"],
+                       cwd=RAIZ, env={**os.environ, "OPENBLAS_CORETYPE": "Nehalem"}, capture_output=True, text=True, timeout=300)
+    assert r.stdout.strip() == "bien", r.stderr
+
+
+def test_varias_vidas_a_la_vez_dan_lo_mismo():
+    P = [nucleo.pedido("carro", s, 1500) for s in range(4)]
+    assert nucleo.vidas(P, hilos=1) == nucleo.vidas(P, hilos=2)
+
+
+def test_casi_no_reserva_memoria_por_paso():
+    """Lo único que reserva al vivir es lo que se guarda: episodios del juego y recuerdos del hipocampo."""
+    L = nucleo.biblioteca()
+
+    def reservas(pasos):
+        a = L.tasas_reservas()
+        nucleo.vida("montana", 3, pasos)
+        return L.tasas_reservas() - a
+    reservas(500)
+    assert (reservas(12_000) - reservas(2_000)) / 10_000 < 0.05
+
+
+# ---------------------------------------------------------------------- las vidas de los bancos
+FUERA = {"segundos", "codigo", "motor", "cpu_s", "pasos_por_segundo", "cambio_sinaptico_por_muestra", "cambio_sinaptico_al_dormir"}
+
+
+def _distinto(a, b, donde=""):
+    """El primer lugar en que b no es a, o None. b puede traer cuentas de más."""
+    if isinstance(a, dict):
+        for k in a.keys() - FUERA:
+            if k not in b:
+                return f"{donde}/{k} falta"
+            if d := _distinto(a[k], b[k], f"{donde}/{k}"):
+                return d
+        return None
+    if isinstance(a, list):
+        if len(a) != len(b):
+            return f"{donde}: largos {len(a)} y {len(b)}"
+        return next((d for i, (x, y) in enumerate(zip(a, b)) if (d := _distinto(x, y, f"{donde}[{i}]"))), None)
+    return None if a == b else f"{donde}: {a} y {b}"
+
+
+def _iguales(a, b):
+    a, b = (json.loads(json.dumps(x, default=float)) for x in (a, b))
+    assert _distinto(a, b) is None
+
+
+def test_una_vida_de_desafios(monkeypatch):
+    X = pytest.importorskip("exp_desafios")
+    C = copy.deepcopy(X.criterios())
+    C["guiones"]["corta"] = {"fases": ["carro", "bajo"], "visitas": {"de": ["carro", "bajo"], "rondas": 1, "pasos": 600}, "examen": 200}
+    for d in C["desafios"].values():
+        if "tope" in d:
+            d["tope"], d["quedarse"] = 2500, 500
+    cond = next(c for c in ("suf_acc_rec_pra", "suf_acc_rec", "suf_acc") if c in X.CONDICIONES)
+    _iguales(X.vivir("corta", cond, 5, C), X.vivir_nucleo("corta", cond, 5, C))
+
+
+def test_una_vida_de_w4(monkeypatch):
+    XN, EX = pytest.importorskip("exp_necesidad"), pytest.importorskip("examen")
+    d = EX.condicion_w4({"cerebro": {}}, "_nucleo")
+    d["horizonte"] = 3000
+    monkeypatch.setenv("BIOELASTIC_NUCLEO", "0")
+    a = XN.vida("_nucleo", 5, d)
+    monkeypatch.setenv("BIOELASTIC_NUCLEO", "1")
+    _iguales(a, XN.vida("_nucleo", 5, d))
+
+
+def test_una_cadena_de_llegadas():
+    T = pytest.importorskip("exp_transferencia")
+    C = copy.deepcopy(T.criterios())
+    C["examen"] = 200
+    for d in C["desafios"].values():
+        if "tope" in d:
+            d["tope"], d["quedarse"] = 1200, min(d.get("quedarse", 0), 300)
+    cond = next(iter(C["condiciones"])) if "condiciones" in C else "default"
+    ojo = next(iter(C["llegadas"]))
+    _iguales(T.una(cond, ojo, 3, C), T.una_nucleo(cond, ojo, 3, C))
+
+
+def test_copiar_un_hipocampo_conserva_sus_episodios():
+    """Están guardados por el id de su asamblea, y la copia tiene otras."""
+    from bioelastic.dendritas.repaso import HipocampoEpisodico
+    h, r = HipocampoEpisodico(12, 3), np.random.default_rng(0)
+    for _ in range(40):
+        h.observar(r.random((1, 12)), np.array([r.integers(3)]))
+    q = copy.deepcopy(h)
+    assert q.n_episodios() == h.n_episodios() > 0
+    assert [len(q.validos(a)) for a in q.asambleas] == [len(h.validos(a)) for a in h.asambleas]

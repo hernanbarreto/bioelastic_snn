@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -231,7 +232,7 @@ def vivir(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
             f, c, w = m.fases[k], cuentas(ag), pesos(ag.red)
             I = f["intentos"]
             r = {"nombre": G[k]["nombre"], "t0": f["t0"], "t1": f["t1"], "domina": f["domina"],
-                 "pasos": f["t1"] - f["t0"], "acierto": float(np.mean([x for _, x in I])) if I else 0.0, "n": len(I),
+                 "pasos": f["t1"] - f["t0"], "quedarse": G[k].get("quedarse", 0), "acierto": float(np.mean([x for _, x in I])) if I else 0.0, "n": len(I),
                  "intentos": "".join(str(x) for _, x in I), "primeros": [x for _, x in I[:40]],
                  "t_fallos": [t - f["t0"] for t, x in I if x == 0][:60], "t_racha": rachas(I, f["t0"]),
                  "E": o.E, **{q: c[q] - c0[q] for q in c},
@@ -294,13 +295,42 @@ def vivir(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
     return out
 
 
+def vivir_nucleo(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
+    """La misma vida en Rust (README 4.6), bit a bit. nucleo.SinNucleo si la condición tiene una pieza que no está."""
+    from bioelastic.mundo import nucleo
+    C = C or criterios()
+    opc, t0 = C["guiones"][nombre], time.time()
+    archivar = bool(opc.get("fotos")) and cond == "default"
+    p = nucleo.pedido_desafios(guion(nombre, semilla, C), len(opc["fases"]), C["desafios"], semilla, cerebro=CONDICIONES[cond],
+                               ojo=opc.get("ojo", "comun"), cobro=COBRO.get(cond, 1.0), fotos=archivar,
+                               **{k: opc[k] for k in ("examen", "serie", "adelanto", "injerto", "politica") if k in opc})
+    r = nucleo.vidas_desafios([p])[0]
+    archivo = r.pop("fotos", None)
+    if archivo:
+        (SALIDA / "fotos" / nombre).mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(SALIDA / "fotos" / nombre / f"s{semilla}.npz", **{k: np.array(v, np.float32) for k, v in archivo.items()})
+    return {"guion": nombre, "cond": cond, "semilla": semilla, **r, "motor": "rust", "segundos": round(time.time() - t0, 1),
+            "codigo": subprocess.run(["git", "-C", str(RAIZ), "rev-parse", "--short=8", "HEAD"], capture_output=True, text=True).stdout.strip()}
+
+
+def vivir_motor(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
+    """Con BIOELASTIC_NUCLEO=1, la vida en Rust; si la condición tiene una pieza que el núcleo no tiene, la referencia."""
+    if os.environ.get("BIOELASTIC_NUCLEO") == "1":
+        from bioelastic.mundo import nucleo
+        try:
+            return vivir_nucleo(nombre, cond, semilla, C)
+        except nucleo.SinNucleo as e:
+            print("   en Python:", e, flush=True)
+    return vivir(nombre, cond, semilla, C)
+
+
 def correr(nombre: str, conds: list[str], semillas, C: dict | None = None) -> None:
     for s in semillas:
         for c in conds:
             f = SALIDA / nombre / c / f"s{s}.json"
             if f.exists():
                 continue
-            r = vivir(nombre, c, s, C)
+            r = vivir_motor(nombre, c, s, C)
             r["pasos_por_segundo"] = round(r["pasos"] / max(r["segundos"], 0.1))
             f.parent.mkdir(parents=True, exist_ok=True)
             f.with_suffix(".tmp").write_text(json.dumps(r, ensure_ascii=False))
@@ -354,12 +384,14 @@ def ic(d, conf: float = CONF) -> list[float]:
     return [float(d.mean() - h), float(d.mean() + h)]
 
 
-def comparar(a, b, signo: int = 1) -> dict:
-    """a contra b, pareados. signo 1: más es mejor. gana, daña (10 % o más del valor de b), no daña o duda."""
+def comparar(a, b, signo: int = 1, techo: bool = False) -> dict:
+    """a contra b, pareados. signo 1: más es mejor. gana, daña (10 % o más del valor de b), no daña o duda. techo, para proporciones medidas
+    desde el 2026-12-27: también daña si lo que falla, 1 - acierto, crece la mitad o más (README 2.5, regla 9)."""
     a, b = np.asarray(a, float), np.asarray(b, float)
     d = signo * (a - b)
     i, ref = ic(d), abs(float(b.mean()))
-    e = ("gana" if i[0] > 0 else "daña" if i[1] < 0 and d.mean() <= -0.1 * ref else "no daña" if i[0] > -0.1 * ref else "duda")
+    corte = min(0.1 * ref, 0.5 * (1.0 - float(b.mean()))) if techo else 0.1 * ref
+    e = ("gana" if i[0] > 0 else "daña" if i[1] < 0 and d.mean() <= -corte else "no daña" if i[0] > -corte else "duda")
     return {"n": len(d), "pieza": float(a.mean()), "default": float(b.mean()), "mejora": float(d.mean()), "ic": i, "estado": e}
 
 
@@ -369,9 +401,14 @@ def fase(r: dict, nombre: str, cual: int = 0) -> dict | None:
 
 
 def hasta_dominar(f: dict, C: dict) -> float:
-    """Pasos hasta la racha; el tope si no llegó."""
+    """Pasos hasta la racha; el tope si no llegó. El guion puede pisar los pasos que se queda después de dominar (en la quietud, 0): la fase
+    lo dice, o en las vidas anteriores a ese campo, la racha misma."""
     d = C["desafios"][f["nombre"]]
-    return float(f["pasos"] - d.get("quedarse", 0)) if f["domina"] else float(d["tope"])
+    if not f["domina"]:
+        return float(d["tope"])
+    if "quedarse" not in f and str(d.get("racha")) in f.get("t_racha", {}):
+        return float(f["t_racha"][str(d["racha"])])
+    return float(f["pasos"] - f.get("quedarse", d.get("quedarse", 0)))
 
 
 def leer_olvido(R: dict[int, dict], C: dict) -> dict:
@@ -419,7 +456,7 @@ def leer_injerto(R: dict[int, dict], C: dict) -> dict:
     return out
 
 
-def leer_quietud(A: dict, B: dict) -> dict:
+def leer_quietud(A: dict, B: dict, techo: bool = False) -> dict:
     """Segunda mitad de la fase quieta."""
     S = [s for s in sorted(set(A) & set(B)) if A[s]["fases"][0]["domina"] and B[s]["fases"][0]["domina"]]
     if len(S) < 2:
@@ -434,7 +471,7 @@ def leer_quietud(A: dict, B: dict) -> dict:
         out[k] = {**comparar(a, b, -1), "fraccion": float(a.mean() / max(b.mean(), 1e-15))}
         if k != "fallos":
             out[k]["descansa"] = bool(out[k]["fraccion"] <= 0.1 and out[k]["ic"][0] > 0)
-    out["acierto"] = comparar([A[s]["fases"][1]["acierto"] for s in S], [B[s]["fases"][1]["acierto"] for s in S])
+    out["acierto"] = comparar([A[s]["fases"][1]["acierto"] for s in S], [B[s]["fases"][1]["acierto"] for s in S], techo=techo)
     for c, M in (("pieza", A), ("default", B)):
         q = [[x["E"] for x in M[s]["serie"] if x["fase"] == 1] for s in S]
         out[f"energia_{c}"] = {"mitad": float(np.mean([x[len(x) // 2] for x in q])), "final": float(np.mean([x[-1] for x in q])),
@@ -443,15 +480,17 @@ def leer_quietud(A: dict, B: dict) -> dict:
     return out
 
 
-def leer_visitas(A: dict, B: dict) -> dict:
+def leer_visitas(A: dict, B: dict, techo: bool = False) -> dict:
     S = sorted(set(A) & set(B))
     out = {}
     if len(S) < 2:
         return out
     V = lambda r, x: [f for f in r["fases"][5:] if f["nombre"] == x]  # noqa: E731
     for x in dict.fromkeys(f["nombre"] for f in A[S[0]]["fases"][5:]):
-        out[x] = comparar([np.mean([f["acierto"] for f in V(A[s], x)]) for s in S], [np.mean([f["acierto"] for f in V(B[s], x)]) for s in S])
-        out[x + "_examen_final"] = comparar([A[s]["sabe_final"][x]["acierto"] for s in S], [B[s]["sabe_final"][x]["acierto"] for s in S])
+        out[x] = comparar([np.mean([f["acierto"] for f in V(A[s], x)]) for s in S], [np.mean([f["acierto"] for f in V(B[s], x)]) for s in S],
+                          techo=techo)
+        out[x + "_examen_final"] = comparar([A[s]["sabe_final"][x]["acierto"] for s in S], [B[s]["sabe_final"][x]["acierto"] for s in S],
+                                              techo=techo)
     out["energia_aprender"] = comparar(*([sum(f["energia_aprender"] for f in M[s]["fases"][5:]) for s in S] for M in (A, B)), -1)
     return out
 
@@ -506,11 +545,11 @@ def leer_reconocer() -> dict:
     L = lambda g, c: cargar(g, c, M[g])  # noqa: E731
     p, out = E["reconoce"], {}
     for b in (E["ramas"], "default"):
-        o = out[f"{p} contra {b}"] = {"visitas": leer_visitas(L("secuencia", p), L("secuencia", b)),
+        o = out[f"{p} contra {b}"] = {"visitas": leer_visitas(L("secuencia", p), L("secuencia", b), techo=True),
                                       "calle": leer_calle(L("calle", p), L("calle", b), C),
                                       "aprender": {g: leer_aprender(g, L(g, p), L(g, b), C) for g in ("secuencia", "calle")}}
         if b == "default":
-            o["quietud"] = {g: leer_quietud(L(g, p), L(g, b)) for g in ("quietud", "quietud_carro")}
+            o["quietud"] = {g: leer_quietud(L(g, p), L(g, b), techo=True) for g in ("quietud", "quietud_carro")}
     out["olvido"] = {c: leer_olvido(L("secuencia", c), C) for c in (p, E["ramas"], "default")}
     out["ramas_por_vida"] = {c: {s: r["ramas_guardadas"] for s, r in L("secuencia", c).items()} for c in (p, E["ramas"])}
     (SALIDA / "informe_reconocer.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
@@ -560,10 +599,10 @@ def leer_convivencia() -> dict:
     for p, b in ((a, "duerme"), (ar, "duerme"), (a, t), (ar, tr), (ar, a), (a, sn), (sn, t), (t, "duerme"), (tr, "duerme")):
         A, B = L("secuencia", p), L("secuencia", b)
         S = [s for s in sorted(set(A) & set(B)) if fase(A[s], "carro")["domina"] and fase(B[s], "carro")["domina"]]
-        o = out[f"{p} contra {b}"] = {"visitas": leer_visitas(A, B), "aprender": leer_aprender("secuencia", A, B, C),
-                                      "quietud": {g: leer_quietud(L(g, p), L(g, b)) for g in ("quietud", "quietud_carro")}}
+        o = out[f"{p} contra {b}"] = {"visitas": leer_visitas(A, B, techo=True), "aprender": leer_aprender("secuencia", A, B, C),
+                                      "quietud": {g: leer_quietud(L(g, p), L(g, b), techo=True) for g in ("quietud", "quietud_carro")}}
         if len(S) > 1:
-            o["carro_tras_los_nuevos"] = comparar(*([fase(R[s], "alto")["sabe"]["carro"]["acierto"] for s in S] for R in (A, B)))
+            o["carro_tras_los_nuevos"] = comparar(*([fase(R[s], "alto")["sabe"]["carro"]["acierto"] for s in S] for R in (A, B)), techo=True)
             o["carro_pasos_al_volver"] = comparar(*([hasta_dominar(fase(R[s], "carro", 1), C) for s in S] for R in (A, B)), -1)
     out["olvido"] = {c: leer_olvido(L("secuencia", c), C) for c in (a, ar, t, tr, sn, "duerme")}
     for c in (a, ar, sn):

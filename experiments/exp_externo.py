@@ -754,6 +754,9 @@ def correr(banco: str, aprendiz: str, hp: dict, semilla: int, fase: str = "med",
     ev = todas[a0:a1]
     sizes = [784, *spec["ocultas"], 10]
     net = construir(aprendiz, sizes, hp, 20_000 + semilla, xi=spec["xi_si"])
+    if os.environ.get("BIOELASTIC_NUCLEO") == "1" and isinstance(net, RedTasas):        # la misma red, con lo pesado en Rust
+        from bioelastic.dendritas.nucleo_externo import acelerar
+        net = acelerar(net)
     B = 1 if base(aprendiz) == "h3c_b1" else spec["lote"]
     K = len(ev)
     t0 = time.process_time()
