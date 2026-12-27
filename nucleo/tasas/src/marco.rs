@@ -125,23 +125,29 @@ impl Ejes {
             *a = *x > 0.0;
         }
         self.hay = true;
-        let mut manda = vec![(on[0], -1.0); dd];
+        // cada cosa es del eje al que más obedece, y en cada eje manda la más ajena de las suyas
+        let mut manda: Vec<(Option<usize>, f64)> = vec![(None, -1.0); dd];
         for &q in &on {
             for (i, v) in self.misma.iter_mut().enumerate() {
                 *v = if i == q || !self.juntas[q * n + i] { 1.0 } else { 0.0 };
             }
-            let c = ddot(&self.misma, &self.cambia).max(1e-12);
-            let a = ddot(&self.misma, &self.ajeno) / c;
-            for (e, m) in manda.iter_mut().enumerate() {
-                let u = a * (ddot(&self.misma, &self.obedece[e * n..(e + 1) * n]) / c).max(0.0);
-                if u > m.1 {
-                    *m = (q, u);
+            let a = ddot(&self.misma, &self.ajeno) / ddot(&self.misma, &self.cambia).max(1e-12);
+            let (mut e, mut max) = (0, f64::NEG_INFINITY);
+            for i in 0..dd {
+                let o = ddot(&self.misma, &self.obedece[i * n..(i + 1) * n]);
+                if o > max {
+                    (e, max) = (i, o);
                 }
             }
+            if a > manda[e].1 {
+                manda[e] = (Some(q), a);
+            }
         }
+        self.lugar.fill(0.0);
         for (e, (q, _)) in manda.iter().enumerate() {
+            let Some(q) = *q else { continue };
             let x = self.w[e * n + q].clamp(-1.0, 1.0);
-            let f = self.visto[*q] / (self.visto[*q] + 5.0);
+            let f = self.visto[q] / (self.visto[q] + 5.0);
             for (l, v) in self.lugar[3 * e..3 * e + 3].iter_mut().zip([(-x).max(0.0), 1.0 - x.abs(), x.max(0.0)]) {
                 *l = f * (v - 1.0 / 3.0);
             }

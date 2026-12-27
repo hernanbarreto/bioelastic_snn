@@ -10,8 +10,9 @@ coordenada W, que nace en 0. Todo es local a la línea que se enciende y a las q
   ajeno          cuánto la sorprende adónde va, 1 - S con el mejor anuncio, en los cambios de todos los lugares de la cosa.
   obedece        cuánto se mueve hacia donde empuja el acto, m(a) (W_q - W_v), en los mismos cambios.
 
-En cada eje manda la cosa que obedece y además se mueve sola: la de mayor ajeno por obedece. El cuerpo obedece y no es ajeno; el eco de otra línea tampoco
-es ajeno; lo que se mueve en otro eje no obedece en este. El actor y el crítico leen, por eje, de qué lado está, con tres rasgos pesados por cuánto
+Cada cosa es del eje al que más obedece, y en cada eje manda la más ajena de las suyas. El cuerpo obedece y no es ajeno; el eco de otra línea tampoco es
+ajeno; lo que se mueve en otro eje no es de este. Elegir por el producto de las dos no sirve: en Pong la pelota se mueve más sola que por el acto, y
+ganaba el cuerpo. El actor y el crítico leen, por eje, de qué lado está, con tres rasgos pesados por cuánto
 conoce la línea.
 """
 from __future__ import annotations
@@ -78,17 +79,17 @@ class MarcoPropio:
             k += int((~self.juntas[np.ix_(on, on)]).sum())
             self.juntas[np.ix_(on, on)] = True
         self.antes = z
-        mejor = np.full(len(self.ejes), -1.0)
+        mejor, self.manda = np.full(len(self.ejes), -1.0), [None] * len(self.ejes)
         for q in on:
             misma = (~self.juntas[q]).astype(np.float64)        # los otros lugares de la misma cosa, y ella
             misma[q] = 1.0
-            c = max(float(misma @ self.cambia), 1e-12)
-            a = float(misma @ self.ajeno) / c
-            for d in range(len(mejor)):
-                u = a * max(float(misma @ self.obedece[d]) / c, 0.0)
-                if u > mejor[d]:
-                    self.manda[d], mejor[d] = int(q), u
+            a = float(misma @ self.ajeno) / max(float(misma @ self.cambia), 1e-12)
+            d = int(np.argmax([float(misma @ o) for o in self.obedece]))
+            if a > mejor[d]:
+                self.manda[d], mejor[d] = int(q), a
+        self.lugar[:] = 0.0
         for d, q in enumerate(self.manda):
-            x, f = float(np.clip(self.W[d, q], -1.0, 1.0)), float(self.visto[q] / (self.visto[q] + 5.0))
-            self.lugar[3 * d:3 * d + 3] = f * (np.array([max(-x, 0.0), 1.0 - abs(x), max(x, 0.0)]) - 1.0 / 3.0)
+            if q is not None:
+                x, f = float(np.clip(self.W[d, q], -1.0, 1.0)), float(self.visto[q] / (self.visto[q] + 5.0))
+                self.lugar[3 * d:3 * d + 3] = f * (np.array([max(-x, 0.0), 1.0 - abs(x), max(x, 0.0)]) - 1.0 / 3.0)
         return k
