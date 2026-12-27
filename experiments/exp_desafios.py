@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -323,13 +324,42 @@ def vivir(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
     return out
 
 
+def vivir_nucleo(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
+    """La misma vida en Rust (README 4.4), bit a bit. nucleo.SinNucleo si la condición tiene una pieza que no está."""
+    from bioelastic.mundo import nucleo
+    C = C or criterios()
+    opc, t0 = C["guiones"][nombre], time.time()
+    archivar = bool(opc.get("fotos")) and cond == "default"
+    p = nucleo.pedido_desafios(guion(nombre, semilla, C), len(opc["fases"]), C["desafios"], semilla, cerebro=CONDICIONES[cond],
+                               ojo=opc.get("ojo", "comun"), cobro=COBRO.get(cond, 1.0), fotos=archivar,
+                               **{k: opc[k] for k in ("examen", "serie", "adelanto", "injerto", "politica") if k in opc})
+    r = nucleo.vidas_desafios([p])[0]
+    archivo = r.pop("fotos", None)
+    if archivo:
+        (SALIDA / "fotos" / nombre).mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(SALIDA / "fotos" / nombre / f"s{semilla}.npz", **{k: np.array(v, np.float32) for k, v in archivo.items()})
+    return {"guion": nombre, "cond": cond, "semilla": semilla, **r, "motor": "rust", "segundos": round(time.time() - t0, 1),
+            "codigo": subprocess.run(["git", "-C", str(RAIZ), "rev-parse", "--short=8", "HEAD"], capture_output=True, text=True).stdout.strip()}
+
+
+def vivir_motor(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
+    """Con BIOELASTIC_NUCLEO=1, la vida en Rust; si la condición tiene una pieza que el núcleo no tiene, la referencia."""
+    if os.environ.get("BIOELASTIC_NUCLEO") == "1":
+        from bioelastic.mundo import nucleo
+        try:
+            return vivir_nucleo(nombre, cond, semilla, C)
+        except nucleo.SinNucleo as e:
+            print("   en Python:", e, flush=True)
+    return vivir(nombre, cond, semilla, C)
+
+
 def correr(nombre: str, conds: list[str], semillas, C: dict | None = None) -> None:
     for s in semillas:
         for c in conds:
             f = SALIDA / nombre / c / f"s{s}.json"
             if f.exists():
                 continue
-            r = vivir(nombre, c, s, C)
+            r = vivir_motor(nombre, c, s, C)
             r["pasos_por_segundo"] = round(r["pasos"] / max(r["segundos"], 0.1))
             f.parent.mkdir(parents=True, exist_ok=True)
             f.with_suffix(".tmp").write_text(json.dumps(r, ensure_ascii=False))
