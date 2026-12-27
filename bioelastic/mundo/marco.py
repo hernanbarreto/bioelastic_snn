@@ -75,9 +75,9 @@ class MarcoPropio:
                         self.W[:, v] -= d
                         g = 0.5 * self.eta * anuncio
                         for x in (self.ajeno, self.cambia, *self.obedece):
-                            d = g * (x[v] - x[q])
-                            x[q] += d
-                            x[v] -= d
+                            pasa = g * (x[v] - x[q])
+                            x[q] += pasa
+                            x[v] -= pasa
                         self.visto[q] += 1.0
                         self.visto[v] += 1.0
                         k += 2 * int((np.abs(d) >= self.res).sum())
