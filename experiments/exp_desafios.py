@@ -231,7 +231,7 @@ def vivir(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
             f, c, w = m.fases[k], cuentas(ag), pesos(ag.red)
             I = f["intentos"]
             r = {"nombre": G[k]["nombre"], "t0": f["t0"], "t1": f["t1"], "domina": f["domina"],
-                 "pasos": f["t1"] - f["t0"], "acierto": float(np.mean([x for _, x in I])) if I else 0.0, "n": len(I),
+                 "pasos": f["t1"] - f["t0"], "quedarse": G[k].get("quedarse", 0), "acierto": float(np.mean([x for _, x in I])) if I else 0.0, "n": len(I),
                  "intentos": "".join(str(x) for _, x in I), "primeros": [x for _, x in I[:40]],
                  "t_fallos": [t - f["t0"] for t, x in I if x == 0][:60], "t_racha": rachas(I, f["t0"]),
                  "E": o.E, **{q: c[q] - c0[q] for q in c},
@@ -369,9 +369,14 @@ def fase(r: dict, nombre: str, cual: int = 0) -> dict | None:
 
 
 def hasta_dominar(f: dict, C: dict) -> float:
-    """Pasos hasta la racha; el tope si no llegó."""
+    """Pasos hasta la racha; el tope si no llegó. El guion puede pisar los pasos que se queda después de dominar (en la quietud, 0): la fase
+    lo dice, o en las vidas anteriores a ese campo, la racha misma."""
     d = C["desafios"][f["nombre"]]
-    return float(f["pasos"] - d.get("quedarse", 0)) if f["domina"] else float(d["tope"])
+    if not f["domina"]:
+        return float(d["tope"])
+    if "quedarse" not in f and str(d.get("racha")) in f.get("t_racha", {}):
+        return float(f["t_racha"][str(d["racha"])])
+    return float(f["pasos"] - f.get("quedarse", d.get("quedarse", 0)))
 
 
 def leer_olvido(R: dict[int, dict], C: dict) -> dict:

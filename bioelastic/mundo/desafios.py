@@ -18,6 +18,8 @@ llega en pie a los 200 pasos, el tope de CartPole-v0.
 
 La calle cerrada (cruce=True, en Pong): con la pelota muy arriba de la paleta, en los sitios 6 y 7 de 8, bajar y subir quedan
 cambiados. Es un cambio local: se ve dónde rige, lo demás del juego es igual y se puede resolver.
+
+El espejo (espejo=True, en atrapar): se ve exactamente lo mismo y los actos izquierda y derecha están cambiados.
 """
 from __future__ import annotations
 
@@ -78,8 +80,8 @@ class _Pong:
 class _Episodios:
     """MountainCar, CartPole y atrapar: el código de cada juego, sin su copia eferente."""
 
-    def __init__(self, mod, mundo, cfg, semilla: int, k: int):
-        self.mod, self.k = mod, k
+    def __init__(self, mod, mundo, cfg, semilla: int, k: int, espejo: bool = False):
+        self.mod, self.k, self.espejo = mod, k, espejo
         self.m = mundo(cfg, semilla)
         self.o = self.m.observar()
 
@@ -87,7 +89,7 @@ class _Episodios:
         return self.mod.codificar(self.o, -1)[:self.k], self.mod.simbolo(self.o)
 
     def paso(self, a, spk, syn):
-        self.o = o = self.m.paso(a, spk, syn)
+        self.o = o = self.m.paso(2 - a if self.espejo else a, spk, syn)
         if self.mod is AT:
             return -1 if not o.fin else int(o.r_juego > 0)
         return -1 if not (o.fin or o.corte) else int(o.fin if self.mod is MC else o.corte)
@@ -95,7 +97,8 @@ class _Episodios:
     def control(self) -> int:
         o = self.o
         if self.mod is AT:
-            return AT.AgenteSeguidor().paso(o)
+            a = AT.AgenteSeguidor().paso(o)
+            return 2 - a if self.espejo else a
         return MC.AgenteBombeo().paso(o) if self.mod is MC else 2 * CP.AgentePD().paso(o)
 
 
@@ -113,7 +116,7 @@ def _crear(d: dict, semilla: int):
         return _Carro(CP, CP.MundoCarro, CP.ConfigCarro(limite=200), semilla, CAMPOS[j])
     if j == "montana":
         return _Episodios(MC, MC.MundoMontana, MC.ConfigMontana(), semilla, CAMPOS[j])
-    return _Episodios(AT, AT.MundoAtrapar, AT.ConfigAtrapar(), semilla, CAMPOS["atrapar"])
+    return _Episodios(AT, AT.MundoAtrapar, AT.ConfigAtrapar(), semilla, CAMPOS["atrapar"], bool(d.get("espejo", False)))
 
 
 class MundoDesafios:
