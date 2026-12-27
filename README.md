@@ -17,9 +17,23 @@ organismo aprende porque sí, y la etapa en curso se evalúa por la vida en el m
    que sabe y sigue atenta. Si todavía puede mejorar, sigue mejorando.
 3. **Lo aprendido se conserva.** Lo nuevo no pisa lo anterior; si cambia una parte, se reaprende esa parte.
 4. **No hay hambre de aprender.** Una necesidad permanente de aprender para vivir es incompatible con existir.
+5. **Inteligencia es usar lo que se sabe en lo que nunca se vio** (metadato: 2026-12-27). Ante un problema nuevo, la red entiende qué
+   tipo de problema es, ve qué herramientas propias sirven, de uno o de varios dominios, y juzga si alcanzan. Si alcanzan, las usa o
+   las combina; si no, aprende solo lo que falta. Prueba y controles en el punto 23 de «Lo que sigue».
 
-Estado: es el objetivo de diseño. La red actual no lo cumple todavía: sigue aprendiendo lo que ya domina. En los
-bancos externos olvida mucho menos desde que duerme, y todavía olvida.
+Estado: es el objetivo de diseño. La red actual no lo cumple todavía: sigue aprendiendo lo que ya domina. En los bancos externos
+olvida mucho menos desde que duerme, y todavía olvida. Tampoco está demostrado que aproveche lo aprendido en un problema distinto.
+
+**En medición** (metadato: 2026-12-27). Todavía no forma parte de la red; cada línea entra a esta rama cuando se cierra.
+
+| Línea | Qué busca | Qué se sabe hasta ahora | Rama |
+|---|---|---|---|
+| Capas | Que agregar capas mejore a la red | Piloto, 3 semillas, prueba `arbol`: con la regla vigente, 0.593 con una capa, 0.494 con dos y 0.437 con tres; con la vuelta del error que aprende, 0.735, 0.884 y 0.859. Falta la medición formal | `agent/capas` |
+| Recuerdos que conviven | Que lo nuevo no pise lo anterior | 30 vidas: después de aprender Pong, CartPole pasa de 0.95 a 0.03 en la red vigente y de 0.96 a 0.80 si recuerda antes de aprender. Con desafíos en orden sorteado empeora en Pong, −0.16 y −0.14 ([6.36](#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender)) | `agent/desafios` |
+| Dormir | Si hace falta, o si alcanza con repasar en reposo | El repaso está demostrado en los bancos; que haga falta dormir para hacerlo, no | `agent/restituir` |
+| Explorar solo si hace falta | Encontrar lo que nunca vio sin arriesgar lo que ya sostiene | MountainCar, 22 vidas: llega a la meta en las 22 y cumple el criterio en 5, contra 0. No daña en W4 con 136 pares | `agent/progreso` |
+| Necesidad de cada función | Sacar lo que sobra (regla 11) | En preparación | `agent/necesaria` |
+| Usar lo que sabe en lo nuevo | Punto 5 del principio rector | En diseño | Punto 23 de «Lo que sigue» |
 
 El sustrato se elige por evidencia, en este orden: la red que mejor aprende, después la que aprende
 más rápido y después la que menos energía consume ([2.5](#25-plan-de-investigación-por-etapas)).
@@ -82,7 +96,7 @@ log-odds del default, en la octava prueba, sube a 87.6 % en el permutado de A-GE
 con gradiente, y a 86.8 % en el de HLOP; en el dividido aprende la tarea nueva y olvida más las
 viejas, y el acierto final no sube con claridad (+2.3 puntos, IC [−2.9, 7.4]). En W4 el default no
 olvida al volver una estación, así que W4 no mide lo que el sueño aporta, y dormir le cuesta 1 982
-pasos de vida. El sueño queda como candidato fuera del default ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba), [6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba)).
+pasos de vida. Ese sueño, el generativo, queda como candidato fuera del default ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba), [6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba)).
 La novena prueba es el sueño por necesidad, la primera que se decide con la regla 8 de 2.5. La red
 duerme cuando detecta, sondeándose con su hipocampo, que olvidó lo que no está viendo. En el dividido
 llega a 81.2 % contra 36.7 % del default, el mejor acierto del proyecto en ese banco, con un tercio
@@ -186,12 +200,15 @@ Fragmentos cortos en GIF; cada uno enlaza al video completo. Las galerías compl
 | Explorar en la elección: preferencias aparte que solo sesgan el acto | Calibración: 7 de 10 vidas cumplen en MountainCar y no pasa la compuerta, 150 vidas: atrasa Pong; no se midió | Candidato | 6.33 |
 | Silencio de la vida: explorar solo cuando nada enseña | Prueba formal: gana en MountainCar y Acrobot y daña W4 después del destete | Candidato apagado; forma corregida sin medir | 6.35 |
 | El crítico lee solo la entrada | Diagnóstico en MountainCar, 10 semillas piloto. No está en el cerebro | Candidato, sin medir en otros mundos | 6.34 |
+| Suficiencia: dejar de aprender lo que alcanza | Prueba formal, 20 pares: conserva Pong y en CartPole acierta 0.978 contra 0.991 | Candidato, en medición | 6.36 |
+| Ramas: recordar antes de aprender | Prueba formal, 30 pares: conserva CartPole, 0.80 contra 0.03, y pierde en las visitas de Pong | Candidato, en medición | 6.36 |
+| Capas con la vuelta del error que aprende | Piloto, 3 semillas | Candidato, en medición | Lo que sigue, 19 |
 | Herencia entre generaciones | Diseño | Posterior | Lo que sigue |
 
 ### Estado del plan
 
 Una etapa empieza solo cuando la anterior cumple su criterio de salida, preinscrito antes de medir
-([2.5](#25-plan-de-investigación-por-etapas)). Estado al 2026-12-22:
+([2.5](#25-plan-de-investigación-por-etapas)). Estado al 2026-12-27:
 
 | Etapa | Estado | Resultado que la cierra o la bloquea |
 |---|---|---|
@@ -314,7 +331,8 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    11.7: en el de HLOP, lo que queda hasta HLOP (13.2 puntos) es casi todo aprender en una pasada. El sueño con repaso
    generativo ([6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)) deja el olvido casi en cero en el permutado de A-GEM (BWT −0.8
    puntos). Lo que queda es la velocidad en una pasada: justo después de cada tarea, 81.6 % contra
-   96.3 % de SGD.
+   96.3 % de SGD. Al 2026-12-27, con el sueño de episodios en el default, los tres bancos dan 83.5 % en el permutado de A-GEM,
+   87.6 % en el de HLOP y 79.8 % en el dividido ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)): 10, 7.5 y 8 puntos debajo de la mejor cifra publicada de cada uno.
 12. **Deudas abiertas del default con la velocidad por modo** (revisión externa del 2026-12-22):
    - la caída en MountainCar viene de los dos cambios, cada uno alcanza, y la bimodalidad de Breakout, de ninguno
      ([6.34](#634-velocidad-por-modo-y-tasa-por-separado-qué-quitó-cada-cambio)). Quedan sin medir la lentitud de CartPole y, en los
@@ -385,6 +403,26 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    prueba en copias. Un nivel empieza cuando el anterior está demostrado. En todos: el cambio se prueba en una copia, se adopta solo si gana
    en desafíos que no usó para elegirlo y no daña lo que ya sabía, se puede deshacer, y la red no puede tocar la vara con la que se la mide.
    Prueba propia del nivel (b) en adelante: el décimo desafío nuevo le cuesta menos que el primero, contra la misma red sin mejorarse.
+23. **Usar lo que sabe en problemas que nunca vio** (metadato: 2026-12-27). Es la capacidad que ordena a las otras. Cuatro pasos: entender
+   qué tipo de problema es; ver qué herramientas propias sirven; juzgar si alcanzan; y si no, aprender solo lo que falta. Se resuelve
+   nuevo con lo viejo, no solo se recuerda.
+   - **Hoy no está demostrado.** Lectura exploratoria sobre vidas ya medidas de 6.36, sin preinscribir y con semillas distintas en cada
+     grupo: dominar Pong le cuesta 28 573 pasos a la red recién nacida (20 vidas) y 26 409 a la que antes aprendió CartPole (30 vidas),
+     diferencia −2 163 [−6 182, 1 855]; con ramas, +751 [−4 858, 6 361]. Son problemas poco parecidos: no prueba que no pueda.
+   - **Tensión de diseño.** Las ramas separadas evitan el olvido porque aíslan, y lo aislado no se aprovecha en otro lado. Hipótesis: lo
+     común a varios problemas vive en las capas compartidas y lo propio de cada uno en las ramas. Depende de los puntos 19 y 20.
+   - **Prueba, por distancia creciente.** El mismo problema con otra apariencia (Pong y después atrapar: ir adonde va a caer la pelota);
+     un problema que comparte una parte; uno que combina dos (punto 21); y uno sin relación, donde debe notar que no le alcanza.
+     Controles: red recién nacida, y red con la misma experiencia en un desafío sin relación. Medidas: acierto en los
+     primeros intentos, pasos hasta dominarlo, si juzgó bien que le alcanzaba, y cuánto cambió para lograrlo.
+   - **Riesgo:** usar una herramienta equivocada porque el problema se parece por fuera. Se mide con dos que se ven igual y piden lo contrario.
+24. **Qué premia al actor cuando no le falta nada** (metadato: 2026-12-27; revisión externa). Hoy la recompensa es la reducción del impulso de energía: con
+   la reserva llena, acertar no premia ([6.30](#630-modo-de-bajo-consumo-la-deuda-baja-la-actividad-de-las-ocultas)). La regla 10 pide las dos cosas, no tener hambre de aprender y
+   llegar al máximo, y con ese premio una red satisfecha no tiene con qué mejorar. Hay que medir si alcanza con el resultado del propio
+   desafío, acertar o fallar, como premio aparte de la energía.
+
+**Orden y alcance** (metadato: 2026-12-27). Los puntos 17, 21 y 22, salvo la práctica en copia ya construida, no empiezan hasta cerrar tres preguntas: si los recuerdos
+conviven con el sueño o sin él, si las capas pagan, y si lo aprendido sirve en un problema distinto (19, 20 y 23).
 
 El orden de trabajo vigente (metadato: 2026-12-26): primero la vida de desafíos y el aprendizaje según la suficiencia
 (regla 10 de [2.5](#25-plan-de-investigación-por-etapas)), junto con la versión que reúne las piezas que ayudan
@@ -598,6 +636,13 @@ sustituto de tasas no se trasladó a spikes ([6.1.5](#615-etapa-3-crédito-entre
      máximo y la corrección por mirar varias veces fijados antes. La duda no descarta.
    - **Qué es dañar.** Una pérdida demostrada, con el IC entero del lado malo, y que importa: 10 % o más del
      valor del default, el margen que ya usa W4, el mismo en todos los mundos. Una pérdida menor se informa y no veta.
+     El 10 % se lee en la media y el IC solo dice de qué lado está.
+   - **Cerca del techo manda el error** (metadato: 2026-12-27; rige para lo que se mida desde ahora). En una proporción, perder 10 % desde 0.96 multiplica
+     los errores por 3.4. También es daño que la parte que falla, 1 − acierto, crezca la mitad o más, con el IC entero del lado
+     malo. Los dos cortes coinciden en un acierto de 0.83; por encima el del error es el más exigente. El valor es una convención, fijada
+     antes de usarla.
+   - **Las pérdidas chicas no se acumulan sin que se vea.** Cada versión nueva se compara con la vigente y también, en cada mundo, con
+     la mejor versión anterior. Lo que cada una perdió sin llegar a daño se suma en una tabla; si la suma llega al margen, es daño.
    - **Qué es ganar.** Una ganancia demostrada en un mundo alcanza, si no daña los otros. Los bancos
      externos cuentan como un mundo, y ganar ahí vale.
    - **Las piezas que ayudan se prueban juntas.** Se arma una versión con todas ellas y se compara entera con el default
@@ -644,6 +689,9 @@ sustituto de tasas no se trasladó a spikes ([6.1.5](#615-etapa-3-crédito-entre
       margen de la regla 9. Con duda, más vidas.
     - **Piezas que se cubren entre sí.** Si sacar una no cambia nada, se prueba también sacar las dos.
     - **Lo que sobra se borra del default** y queda en el historial con su medición.
+
+12. **Cada pieza se juzga también por lo que deja aprovechar** (metadato: 2026-12-27). Conservar lo aprendido no alcanza si queda aislado. Las piezas
+    de memoria y de capas se miden, además, por si lo aprendido ayuda en un problema distinto (punto 5 del principio rector).
 
 **Reorientación: necesidad, plasticidad y supervivencia** (metadato: 2026-12-19). La etapa 3
 enseñó cada capa con la etiqueta de la respuesta correcta transportada por reglas locales, el
@@ -1520,11 +1568,11 @@ por qué regla. Las filas van de la más reciente a la más antigua. La fecha es
 | 2026-12-26 | Compuertas de no daño en Pong: 150 vidas y las trabadas como medida propia | Las vidas son bimodales y el default traba el 3.6 %: con 20, dos vidas deciden ([6.33](#633-explorar-en-la-elección-y-no-en-el-aprendizaje)) | Potencia de 0.84 para un 12 % |
 | 2026-12-26 | Curiosidad por progreso: no se construye. Se pasa al valor de lo desconocido, otro mecanismo | La red congelada, que no aprende, da la misma señal que la viva; y en la entrada completa lo que parecía progreso es un conteo de visitas ([6.29](#629-curiosidad-por-progreso-al-aprender-y-el-valor-de-lo-desconocido)) | Diagnóstico barato antes de construir |
 | 2026-12-26 | Valor de lo desconocido: no se mide y queda como candidata con tests (`CerebroTasas(desconocido=w)`) | Ningún w pasa la compuerta. Con 10 falla solo la tasa final de Pong (−0.070, IC [−0.143, 0.002]); con 30 y 100, más medidas ([6.29](#629-curiosidad-por-progreso-al-aprender-y-el-valor-de-lo-desconocido)) | Compuerta de no daño en Pong, CartPole y W4, preinscrita antes de calibrar |
+| 2026-12-26 | Circuito lateral de la velocidad por modo: la norma de cada fila se acota en 1.5. Entra al default como arreglo, no como pieza | La regla sin cota diverge ante un salto de potencia. En el default la cota no actúa: 18 vidas enteras idénticas bit a bit con y sin ella ([6.27](#627-consolidación-en-la-sinapsis-variables-lentas-en-el-actor-el-crítico-y-toda-la-red)) | Un arreglo no puede cambiar al default donde el defecto no aparece |
 | 2026-12-25 | Curiosidad y predicción larga: no pasan al default y quedan como candidatas con tests (`CerebroTasas(curiosidad=9.0)`, `CerebroTasas(prospectiva=(0.8, 0.95))`). Las dos funciones siguen abiertas, con otra forma propuesta para cada una | La curiosidad corrige la exploración en MountainCar (12 de 20 vidas cumplen el criterio, contra 0) y empeora Pong, CartPole y W4; la predicción larga no gana en ningún mundo y gasta más ([6.28](#628-curiosidad-y-memoria-temporal-la-novedad-como-premio-y-la-predicción-larga)) | Mejorar dos o más mundos, no empeorar ninguno y regla 8 (preinscripción, enmienda 4) |
 | 2026-12-25 | Curiosidad: se mide con peso 9, y no con el 27 que ganó la calibración | Con 27, las vidas piloto de W4 duran el 78 % de las del default; con 9, el 91 % ([6.28](#628-curiosidad-y-memoria-temporal-la-novedad-como-premio-y-la-predicción-larga)) | Chequeo de W4 preinscrito: anticipación y al menos el 90 % de la vida |
 | 2026-12-25 | Curiosidad y predicción larga: la decisión sale de una batería propia, con la lógica del examen único, y no de sus 5 semillas | 6.24 y 6.25 mostraron que 5 semillas no detectan daños; fijado antes de medir ([6.28](#628-curiosidad-y-memoria-temporal-la-novedad-como-premio-y-la-predicción-larga)) | Preinscripción, enmienda 4 ([5.4](#54-preinscripción-de-criterios)) |
 | 2026-12-25 | Consolidación en la sinapsis: no se mide, ni en el actor y el crítico ni en toda la red, y queda como candidata con tests (`CerebroTasas(consolidacion=...)`). La función sigue abierta, con otra forma propuesta | Ninguna de las 8 configuraciones supera al default en las semillas piloto (puntajes de −0.38 a −5.01), y el daño crece con el largo de la cadena ([6.27](#627-consolidación-en-la-sinapsis-variables-lentas-en-el-actor-el-crítico-y-toda-la-red)) | Compuerta preinscrita: sin una configuración que prometa, no se mide; regla 6 de [2.5](#25-plan-de-investigación-por-etapas) |
-| 2026-12-26 | Circuito lateral de la velocidad por modo: la norma de cada fila se acota en 1.5. Entra al default como arreglo, no como pieza | La regla sin cota diverge ante un salto de potencia. En el default la cota no actúa: 18 vidas enteras idénticas bit a bit con y sin ella ([6.27](#627-consolidación-en-la-sinapsis-variables-lentas-en-el-actor-el-crítico-y-toda-la-red)) | Un arreglo no puede cambiar al default donde el defecto no aparece |
 | 2026-12-25 | Las mediciones que siguen a un cambio de máquina corren el default pareado en la misma máquina, sin usar la caché del examen | Otro procesador redondea distinto: CartPole, semilla 7001, da 383.61 contra 388.84 en la caché | Comparación pareada ([5.2](#52-regla-de-comparación)) |
 | 2026-12-25 | Sueño de episodios, por necesidad y seguro: no pasa al default y queda como candidato con tests (`CerebroTasas(sueno={"memoria": "episodica", "seguro": True, ...})`). La función sigue abierta, con otra forma propuesta | Gana en los tres bancos y cumple en W4, pero empeora el Pong que evoluciona: −1.85 niveles, IC [−3.48, −0.22], 20 semillas ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)) | La preinscripción pide un examen sin ningún mundo que empeore; regla 6 de [2.5](#25-plan-de-investigación-por-etapas) |
 | 2026-12-25 | Sueño de episodios: Pong y Breakout del examen se amplían de 5 a 20 semillas, con la regla «daña, no daña o no concluyente» y un margen de un desvío del default, fijados antes de correr. No se vuelve a ampliar | Con 5 semillas las cuatro medidas empataban con medias más bajas: empatar con ese intervalo no muestra que la pieza no dañe ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)) | Preinscripción, enmienda 2 ([5.4](#54-preinscripción-de-criterios)) |
@@ -1538,13 +1586,13 @@ por qué regla. Las filas van de la más reciente a la más antigua. La fecha es
 | 2026-12-22 | Pong, prueba de maestría: el ideal es una racha de 1 000 llegadas seguidas sin errar en el juego fijo y el nivel 30 en el mundo que evoluciona, en vidas de hasta 2 millones de pasos, con semillas nuevas: 500 a 509 con la entrada de DishBrain y 510 a 514 con una variante diagnóstica de 32 sitios relativos y la altura de la paleta en 32 sitios | Antes de correr se midió qué alcanza con la información de la red, con controles que ven lo mismo: con 8 sitios, el seguidor codificado no erra en el nivel 0 y los controles codificados no pasan del nivel 11; con 32 + 32 sitios, un interceptor de dos cuadros llega al 27 a 30. La variante va aparte de la comparación con DishBrain, que conserva sus 8 sitios | El ideal tiene que poder alcanzarse con la entrada que recibe la red; preinscripción antes de medir ([6.19.1](#6191-prueba-de-maestría)) |
 | 2026-12-22 | Batería de juegos: la prueba de maestría de Breakout usa vidas de hasta 3 millones de pasos en 10 semillas nuevas, de la 30 a la 39. El ideal se juzga contra un control programado que recibe la misma información de un paso que la red | Con acciones pegajosas ningún control llega a cero pérdidas: el que ve el estado exacto pierde 0.9 pelotas por cada 10 000 pasos. Sin memoria, la dirección de la pelota queda ambigua tras algunos rebotes, y el control de un paso pierde 5.0, contra 1.0 del que recuerda el paso anterior (semillas piloto 100 a 109) | El ideal tiene que poder alcanzarse con la entrada que recibe la red ([6.22](#622-breakout-prueba-de-maestría)) |
 | 2026-12-22 | Batería de juegos: el moldeado de MountainCar (que acercarse a la meta también pague) queda como diagnóstico en las semillas piloto 100 a 104, sin RL, fuera de la medición. Usa como potencial la energía mecánica | La medición tiene que ser comparable con lo publicado, que usa el premio escaso. El moldeado es una pista externa, como un entrenador. Sirve para separar la exploración del control. Con la energía mecánica como potencial, se paga el balanceo de ida y vuelta y un ciclo no deja ganancia ([Ng, Harada y Russell 1999](https://mlanthology.org/icml/1999/ng1999icml-policy/)) | Preinscripción (5.4); la mejora interna que sigue, la exploración por necesidad de información, se mide con el premio escaso |
+| 2026-12-22 | Capa rala fija: no pasa al default y queda como candidata fuera del default, con tests (`CerebroTasas(rala=128, rala_activas=8)`). Diseño: la versión densa de la prueba de concepto de 8.5; k activas calibradas en las semillas piloto con la energía contada; la serie de la estabilidad sin la capa, constante por construcción; en los bancos, N = 1 024 por presupuesto de CPU | En W4, 272 semillas nuevas: anticipa +0.014 (IC [0.011, 0.017]) y vive 3 624 pasos menos (ra − 0.9 vm, IC [−1 792, 266]; McNemar 16 contra 87), por la energía de la capa, 3.2 × 10⁻⁴ por paso. Antes de decidir se verificaron el mundo, el código y la cuenta de energía ([6.20](#620-capa-rala-fija-en-el-cerebro-prueba-formal)) | Criterios preinscritos de necesidad 4; regla 8 de [2.5](#25-plan-de-investigación-por-etapas): gana en una prueba válida pero empeora la vida; regla 6: no se borra |
+| 2026-12-22 | Sueño por necesidad: el sueño no pasa al default y queda como candidato | W4 no cumple la no inferioridad en vida ni en anticipación ([6.23](#623-sueño-por-necesidad-etapa-5-novena-prueba)); el dividido gana | Regla 8 y regla 6 de [2.5](#25-plan-de-investigación-por-etapas) |
 | 2026-12-21 | Batería de juegos: los juegos son Breakout de MinAtar, MountainCar de Gymnasium y CartPole como chequeo rápido. Seaquest queda fuera | Cada juego pone a prueba algo que Pong no exige: Breakout, el crédito diferido y la estrategia; MountainCar, la exploración con premio escaso; CartPole, el control fino. En Seaquest, el DQN publicado sigue cerca del azar al millón de pasos (figura 3 de [Young y Tian 2019](https://arxiv.org/abs/1903.03176)): a esta escala no discriminaría | Regla 7 de 2.5: lo que funcionó y dónde chocaron otros |
 | 2026-12-21 | Batería de juegos: la red recibe vectores con códigos de lugar, no píxeles, y el RL de control recibe el mismo vector | Es la decisión de Pong: la interfaz es delgada y vive en el mundo, sin piezas nuevas en el cerebro. Las cifras publicadas de Breakout usan la grilla completa, con la posición exacta de cada ladrillo, y la diferencia se declara | Red única (2.3) |
 | 2026-12-21 | Batería de juegos: el umbral de cada juego es el punto de equilibrio de la energía de la red | Liga el criterio a la necesidad: con ese rendimiento, la vida se sostiene. Breakout: 3 ladrillos por episodio; MountainCar: −160; CartPole: 110 pasos. Los umbrales publicados (−110, 195 y 475) se informan sin veredicto | Principio de necesidad (2.5) |
 | 2026-12-21 | Batería de juegos: DQN y AC(λ) chicos en numpy, como los ejemplos de MinAtar, con los hiperparámetros elegidos en las semillas piloto 100 a 102. Si el elegido caía en el borde de la grilla, se agregaba un punto más allá antes de elegir | Mismo presupuesto de pasos y misma entrada que la red. Con el elegido en el borde, no se sabe si el óptimo está afuera. Pasó con DQN y AC(λ) en Breakout y en CartPole | Semillas piloto (5.5) |
 | 2026-12-21 | Batería de juegos: 30 semillas de medición en Breakout, 20 en MountainCar y 10 en CartPole; resultados en `results/juegos/` | Por el costo: unos 13 minutos por semilla en Breakout con las 8 condiciones, con la máquina compartida. MinAtar también usa 30 corridas. `results/bateria/` ya guarda la batería de la línea de base | Preinscripción (5.4) |
-| 2026-12-22 | Capa rala fija: no pasa al default y queda como candidata fuera del default, con tests (`CerebroTasas(rala=128, rala_activas=8)`). Diseño: la versión densa de la prueba de concepto de 8.5; k activas calibradas en las semillas piloto con la energía contada; la serie de la estabilidad sin la capa, constante por construcción; en los bancos, N = 1 024 por presupuesto de CPU | En W4, 272 semillas nuevas: anticipa +0.014 (IC [0.011, 0.017]) y vive 3 624 pasos menos (ra − 0.9 vm, IC [−1 792, 266]; McNemar 16 contra 87), por la energía de la capa, 3.2 × 10⁻⁴ por paso. Antes de decidir se verificaron el mundo, el código y la cuenta de energía ([6.20](#620-capa-rala-fija-en-el-cerebro-prueba-formal)) | Criterios preinscritos de necesidad 4; regla 8 de [2.5](#25-plan-de-investigación-por-etapas): gana en una prueba válida pero empeora la vida; regla 6: no se borra |
-| 2026-12-22 | Sueño por necesidad: el sueño no pasa al default y queda como candidato | W4 no cumple la no inferioridad en vida ni en anticipación ([6.23](#623-sueño-por-necesidad-etapa-5-novena-prueba)); el dividido gana | Regla 8 y regla 6 de [2.5](#25-plan-de-investigación-por-etapas) |
 | 2026-12-21 | Sueño por necesidad: θ_on 0.02, el extremo inferior de la grilla, sin extenderla | Acierto final 0.812, 0.750 y 0.615 en `smnist_mir`, semillas piloto 120 a 129 | Regla del borde preinscrita en `criterios_etapa5_sn.json` |
 | 2026-12-21 | Sueño por necesidad: sin calibración propia en W4; usa el θ_on de los bancos | La red es una sola | Red única ([2.3](#23-reglas-de-evidencia)) |
 | 2026-12-21 | Sueño por necesidad: control de realidad, con un margen de 0.15 sobre la brecha entre el error en lo generado y el error real | Brecha de desarrollo: 0.05 en el dividido y de 0.26 a 0.30 en W4 (3 semillas). Sin el control, las sondas de W4 disparaban falsas alarmas | Regla 7 (el silenciador de un receptor) |
@@ -6657,7 +6705,7 @@ antes que solo un daño demostrado en el retorno final frenaba la entrada.
 | `pmnist_agem` | 8 044 400 bytes | 1.7 veces |
 | `pmnist_hlop` | 4 732 000 bytes | 1.5 veces |
 | W4 | sin medir | energía de aprender +1.0 × 10⁻⁴ por paso |
-| Pong | 11 800 bytes a los 15 000 pasos | +22 spikes por paso [9, 36], 3 % |
+| Pong | 11 800 bytes, iguales a los 15 000 y a los 150 000 pasos: no crece | +22 spikes por paso [9, 36], 3 % |
 | CartPole | 478 472 bytes al final de la vida, 46 veces los pesos | +142 spikes por paso, 20 % |
 | MountainCar | 685 152 bytes al final de la vida, 45 veces los pesos | sin diferencia clara |
 
@@ -7620,8 +7668,8 @@ rapidez en CartPole, entonces, esta prueba no dice nada.
 | MountainCar: energía mecánica máxima por episodio, segunda mitad de la vida (1 es la meta) | 40 | 0.53 | 0.31 | 0.15 | 0.15 |
 | W4: vida | 40 | 16 027 | 13 713 | 23 014 | **27 846** |
 | W4: anticipación | 40 | 0.811 | 0.779 | 0.905 | **0.944** |
-| Breakout: ladrillos por episodio | 47 | 4.46 | 3.69 | 4.13 | 4.19 |
-| Breakout: vidas que siguen la pelota (6 ladrillos o más) | 47 | 10 de 48 | 7 de 48 | 11 | 8 |
+| Breakout: ladrillos por episodio | 47 | 4.50 | 3.74 | 4.13 | 4.19 |
+| Breakout: vidas que siguen la pelota (6 ladrillos o más) | 47 | 10 | 7 | 11 | 8 |
 
 Efectos, IC del 95 %, pareados por semilla:
 
@@ -7808,7 +7856,7 @@ los dos primeros; después, 12 visitas de 3 000 pasos en orden sorteado. Tras ca
 | Acierto recién dominado | 0.950 | 0.998 |
 | Acierto después de los desafíos nuevos | **0.033** | 1.000 |
 | Pérdida | **0.917 [0.836, 0.998]** | −0.002 [−0.008, 0.003] |
-| Pasos hasta dominarlo, primera vez y vuelta | 8 426 y 11 490 | 26 410 y 6 161 |
+| Pasos hasta dominarlo, primera vez y vuelta | 8 426 y 11 493 | 26 410 y 6 161 |
 
 - **CartPole se pierde entero y volver a dominarlo cuesta más que la primera vez:** 3 067 pasos más, IC [645, 5 489]. Pong bajo no se pierde: el
   alto es la misma habilidad.
@@ -7853,8 +7901,9 @@ máximo, de 4 508 sinapsis, y guardar, abrir y sostener cada una se cobra.
 
 | Medida | Con ramas | Default | Diferencia, IC 97.5 % |
 |---|---|---|---|
+| CartPole recién dominado, 29 de 30 vidas | 0.963 | 0.950 | |
 | CartPole después de los desafíos nuevos | **0.799** | 0.033 | |
-| Pasos hasta volver a dominarlo | **2 290** | 11 490 | |
+| Pasos hasta volver a dominarlo | **2 290** | 11 493 | |
 | Aciertos en los primeros 20 intentos al volver | **0.82** | 0.11 | |
 | Examen final, CartPole | **0.817** | 0.609 | +0.208 [0.036, 0.380] |
 | Examen final, Pong alto | 0.718 | **0.824** | −0.106 [−0.168, −0.044] |
@@ -8026,16 +8075,16 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 | 2026-12-26 | Explorar en la elección | El valor de lo desconocido enseña a unas preferencias aparte, que solo sesgan el acto; 10 vidas en MountainCar y 150 en Pong ([6.33](#633-explorar-en-la-elección-y-no-en-el-aprendizaje)) | Cumplen 5 y 7 de 10 vidas en MountainCar con w 100 y 300. En Pong, con w 100, −0.036 de tasa final, IC [−0.059, −0.013], 13 vidas trabadas contra 4 y 11 883 pasos de atraso | Actuar con sesgo donde no hace falta cuesta tiempo, apunte a donde apunte. MountainCar pide que dure y Pong que no exista, y la baja de energía no los distingue |
 | 2026-12-26 | Curiosidad por progreso al aprender | La mejora de la propia anticipación, por zona de la entrada, leída en vidas del default en MountainCar (10), CartPole (6) y Pong (6) ([6.29](#629-curiosidad-por-progreso-al-aprender-y-el-valor-de-lo-desconocido)) | No hay señal que apunte a lo útil: −0.004, IC [−0.009, 0.002], entre energía alta y baja | La dinámica generaliza y en lo nuevo no queda nada que aprender. Lo que parecía señal es un conteo de visitas o una mezcla de situaciones en una zona: la red congelada la da igual |
 | 2026-12-26 | Valor de lo desconocido | Un segundo crítico sin premio, que nace en 1, enseña al actor por necesidad; calibración con compuerta, 10 vidas en MountainCar y 20 en Pong, CartPole y W4 ([6.29](#629-curiosidad-por-progreso-al-aprender-y-el-valor-de-lo-desconocido)) | Cumplen 8 y 10 de 10 vidas en MountainCar con w 10 y 30, contra 0. La tasa final de Pong cae −0.070, IC [−0.143, 0.002], y −0.129, IC [−0.224, −0.035] | El daño apunta al tamaño de la señal y no a su dirección: repartida al azar también daña. Entre los pasos 4 000 y 10 000 es tan grande como el error de TD, cuando se forma la política |
+| 2026-12-26 | Velocidad por modo, circuito lateral | Primera versión de la cota: frenar el paso cuando la potencia de la entrada o de las salidas laterales pasa 3 veces la media ([6.27](#627-consolidación-en-la-sinapsis-variables-lentas-en-el-actor-el-crítico-y-toda-la-red)) | Actuaba en el default: cambió 3 de 20 corridas del examen. Se reemplazó por una cota de la norma de cada fila | Al nacer, las filas no son ortogonales y la potencia de las salidas llega a 5.5 veces la media sin divergir. Medir la potencia no distingue ese transitorio de una divergencia; medir la norma sí |
 | 2026-12-25 | Curiosidad: la novedad como premio | Lo poco visto premia al actor y al crítico cuando la energía baja, en MountainCar (20 semillas), Breakout (20), Pong (30), CartPole (10) y W4 (136) ([6.28](#628-curiosidad-y-memoria-temporal-la-novedad-como-premio-y-la-predicción-larga)) | Gana MountainCar (+41.9, IC [26.3, 57.5]) y Breakout (+2.46, IC [0.16, 4.75]). Pierde la sesión de Pong (−0.57, IC [−0.86, −0.28]), el final de CartPole (−56, IC [−96, −15]) y W4 (McNemar 21 a 10 en contra) | En Pong, el daño sigue igual si el premio pierde la dirección: apunta a su tamaño, el 60 % del error de TD, y no a lo que premia. En W4, el gasto. La caída de CartPole no quedó aislada: no hay evidencia de que sea que el premio no se apague. La mejora de Breakout no se repite en los pilotos ni en el examen |
 | 2026-12-25 | Predicción larga: grupos prospectivos | La salida anticipa además el futuro descontado del símbolo, a 5 y 20 pasos, y su error enseña a las ocultas, en la misma batería y en Pong con 32 + 32 sitios ([6.28](#628-curiosidad-y-memoria-temporal-la-novedad-como-premio-y-la-predicción-larga)) | No gana en ninguna prueba. Con 32 + 32 sitios, el nivel empata (+1.80, IC [−0.10, 3.70]) y tampoco se separa de una red más grande. Gasta entre 11 y 36 % más de spikes | El objetivo depende de la política y no contiene la trayectoria: aun sin error de aprendizaje, da el punto de llegada con R² 0.21 |
 | 2026-12-25 | Medición, reproducibilidad | Repetir una vida guardada en otro procesador ([6.28](#628-curiosidad-y-memoria-temporal-la-novedad-como-premio-y-la-predicción-larga)) | La vida se separa: la semilla 4000 de CartPole, en el episodio 55 | El redondeo cambia con y sin instrucciones AVX-512. Las comparaciones pareadas valen como estadística; la igualdad bit a bit, solo en el mismo tipo de procesador |
-| 2026-12-26 | Velocidad por modo, circuito lateral | Primera versión de la cota: frenar el paso cuando la potencia de la entrada o de las salidas laterales pasa 3 veces la media ([6.27](#627-consolidación-en-la-sinapsis-variables-lentas-en-el-actor-el-crítico-y-toda-la-red)) | Actuaba en el default: cambió 3 de 20 corridas del examen. Se reemplazó por una cota de la norma de cada fila | Al nacer, las filas no son ortogonales y la potencia de las salidas llega a 5.5 veces la media sin divergir. Medir la potencia no distingue ese transitorio de una divergencia; medir la norma sí |
 | 2026-12-25 | Consolidación en la sinapsis, actor y crítico | Cadena de 2 y 4 variables cada vez más lentas en cada peso, 6 semillas piloto, en Pong, Breakout y CartPole ([6.27](#627-consolidación-en-la-sinapsis-variables-lentas-en-el-actor-el-crítico-y-toda-la-red)) | Ninguna configuración supera al default: puntajes de −0.38 a −3.59. No se midió | La inercia que cancela el ruido se opone también a los cambios útiles. Encendida sobre una política madura baja los errores de 82 a 14 con dificultad fija y pierde 1.4 niveles cuando el mundo evoluciona; en una vida que empieza de cero, casi todo lo que se aprende es cambio útil |
 | 2026-12-25 | Consolidación en la sinapsis, toda la red | La misma cadena en todos los pesos plásticos, 6 semillas piloto, y dos bancos como lectura descriptiva ([6.27](#627-consolidación-en-la-sinapsis-variables-lentas-en-el-actor-el-crítico-y-toda-la-red)) | Peor que en el actor y el crítico solos: puntajes de −0.87 a −5.01. En `pmnist_agem` baja el olvido de 0.28 a 0.19 y cuesta 10 puntos de acierto en línea | La misma: la red aprende más lento en todas sus capas |
-| 2026-12-25 | Etapa 5 | Décima prueba: sueño de episodios, por necesidad y seguro (episodios reales con código ralo; duerme en ratos de 2 pasos, con la energía llena y sin racha en juego), en los bancos, en W4 y en el examen único ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)) | Gana en los tres bancos (+41.2, +20.4 y +16.2 puntos) y cumple la no inferioridad en W4, con 272 semillas. En el examen, con 20 semillas, el nivel final del Pong que evoluciona baja 1.85 (IC [−3.48, −0.22]); Breakout y las otras dos medidas de Pong empatan. No pasa al default | Sin aislar. En 40 semillas piloto la caída no se reproduce (−0.30, IC [−0.98, 0.38]). Ni el repaso ni el tiempo dormida muestran daño, y el costo de las sondas, la hipótesis, no se confirmó: cobradas tres veces dan +0.75 (IC [−0.28, 1.78]). El veredicto preinscrito se mantiene |
+| 2026-12-25 | Etapa 5 | Décima prueba: sueño de episodios, por necesidad y seguro (episodios reales con código ralo; duerme en ratos de 2 pasos, con la energía llena y sin racha en juego), en los bancos, en W4 y en el examen único ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)) | Gana en los tres bancos (+41.2, +20.4 y +16.2 puntos) y cumple la no inferioridad en W4, con 272 semillas. En el examen, con 20 semillas, el nivel final del Pong que evoluciona baja 1.85 (IC [−3.48, −0.22]); Breakout y las otras dos medidas de Pong empatan. No pasa al default. Superado el 2026-12-26: con 90 semillas nuevas no hay daño y es el default desde la 0.3.0 | Sin aislar. En 40 semillas piloto la caída no se reproduce (−0.30, IC [−0.98, 0.38]). Ni el repaso ni el tiempo dormida muestran daño, y el costo de las sondas, la hipótesis, no se confirmó: cobradas tres veces dan +0.75 (IC [−0.28, 1.78]). El veredicto preinscrito se mantiene |
 | 2026-12-25 | Velocidad de aprendizaje, repaso despierto | Repasar en orden inverso las últimas 8 transiciones cuando algo sorprende, en Pong (100 semillas), Breakout (20), W4 (136) y los bancos ([6.25](#625-velocidad-de-aprendizaje-repaso-despierto-y-tercer-factor-en-las-ocultas)) | Pierde la tasa final en Pong (−0.041, IC [−0.075, −0.008]) y la vida en W4 (−3 385 pasos). Empata la sesión de Pong y el retorno de Breakout, con 31 % más de spikes. En `pmnist_hlop` gana 0.18 puntos en línea y baja 1.62 el acierto final | El actor cuenta dos veces el mismo acto y la política se decide antes de tiempo; en W4, el repaso cuesta 2.6 × 10⁻⁴ por paso y no se paga. El disparo relativo no se apaga cuando la red ya sabe |
 | 2026-12-25 | Velocidad de aprendizaje, tercer factor en las ocultas | El error de TD modula también las ocultas, con elegibilidad y retroalimentación fija al azar, en Pong, Breakout y W4 ([6.25](#625-velocidad-de-aprendizaje-repaso-despierto-y-tercer-factor-en-las-ocultas)) | Sin ganancia: empata Pong y el retorno de Breakout, y gasta 6 % más de spikes en Breakout. En los pilotos de Pong, todas las tasas quedan debajo del default | No es la dirección del crédito, que se alinea (coseno 0.24 a 0.63). El cambio por el error de TD es 3.6 veces el de la anticipación y satura las ocultas |
-| 2026-12-25 | Velocidad por modo, circuito lateral | Hallazgo del diagnóstico: los pesos de la regla de Sanger pueden irse a infinito ([6.25](#625-velocidad-de-aprendizaje-repaso-despierto-y-tercer-factor-en-las-ocultas)) | Diverge en 2 de 10 vidas piloto con un tercer factor diez veces mayor que el medido; nunca en el default | El paso se divide por una media lenta de la potencia de la entrada, que no sigue una saturación rápida de las ocultas. Defecto latente, sin corregir |
+| 2026-12-25 | Velocidad por modo, circuito lateral | Hallazgo del diagnóstico: los pesos de la regla de Sanger pueden irse a infinito ([6.25](#625-velocidad-de-aprendizaje-repaso-despierto-y-tercer-factor-en-las-ocultas)) | Diverge en 2 de 10 vidas piloto con un tercer factor diez veces mayor que el medido; nunca en el default | El paso se divide por una media lenta de la potencia de la entrada, que no sigue una saturación rápida de las ocultas. Defecto latente. Corregido el 2026-12-26: la norma de cada fila lateral no pasa de 1.5 ([6.27](#627-consolidación-en-la-sinapsis-variables-lentas-en-el-actor-el-crítico-y-toda-la-red)) |
 | 2026-12-24 | Regulación, compuerta de la acción | La plasticidad del actor y del crítico sujeta a la sorpresa del error de TD y a la necesidad de energía, en Pong, Breakout, MountainCar, CartPole y W4 ([6.24](#624-regulación-compuerta-de-la-acción-y-temperatura-por-la-tendencia)) | Sin efecto: empata en los cinco mundos | La compuerta casi no cierra, ganancia media 0.99: la deuda la abre el 61 % de los pasos y cada llegada de la pelota cuenta como sorpresa. Con la ganancia fija en 0.1 bajan los errores de las vidas que ya juegan bien y suben los de la que todavía aprende |
 | 2026-12-24 | Regulación, temperatura por la tendencia | La exploración sube cuando la utilidad cae y no por el nivel de la deuda, en la misma batería ([6.24](#624-regulación-compuerta-de-la-acción-y-temperatura-por-la-tendencia)) | Inducida: solo mejora la energía en MountainCar; el aprendizaje empata en todos | Con temperaturas de 0.3 a 0.7 los errores no cambian, y la deuda habitual la deja en 0.6 a 0.7. Recién desde 1.0 se duplican |
 | 2026-12-22 | Etapa 5, medición | Desvío en la décima prueba ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)) | Las semillas de W4 preinscritas, 3058 a 3329, se superponían con otras pruebas; la medición se cortó a los pocos minutos, las 12 vidas se borraron sin leerlas y la enmienda 1 pasó a 3900 a 4171 antes de ver resultados | Rango elegido sin revisar las preinscripciones de otras pruebas |
@@ -8831,10 +8880,10 @@ con DSR, así que no se exige reproducción: van da 84.6 % contra 70.61 % del Ba
 | h3c con proyección y necesidad, τ 0.70 (etapa 5, [6.9](#69-proyección-con-necesidad-y-mundo-con-recurrencia-etapa-5-tercera-prueba); candidata fuera del default) | 73.1 [70.6, 75.7] | 0.18 | 90.0 | 77.5 | 42 959 | 3 939 |
 | **h3c con sueño con repaso generativo, Θ 30, r 16 (etapa 5, [6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba); candidata fuera del default)** | **80.9** [78.9, 82.8] | 0.04 | 81.6 | 70.9 | 50 394 | 5 062 |
 | **h3c con salida en log-odds y sueño (etapa 5, [6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba))** | **87.6** [87.4, 87.8] | 0.05 | 92.5 | 88.4 | 20 547 | 5 061 |
-| `h3c_lo_vm`, el default vigente, semillas 30 a 39 ([6.23](#623-sueño-por-necesidad-etapa-5-novena-prueba)) | 63.1 [62.3, 63.9] | 0.27 | 88.6 | 80.4 | 60 018 | 2 610 |
+| `h3c_lo_vm`, el default hasta la 0.3.0, sin sueño, semillas 30 a 39 ([6.23](#623-sueño-por-necesidad-etapa-5-novena-prueba)) | 63.1 [62.3, 63.9] | 0.27 | 88.6 | 80.4 | 60 018 | 2 610 |
 | **`h3c_lo_vm` con sueño por necesidad, θ_on 0.02, semillas 30 a 39 ([6.23](#623-sueño-por-necesidad-etapa-5-novena-prueba); candidato fuera del default)** | **80.9** [80.7, 81.2] | 0.08 | 88.8 | 81.2 | 59 053 | 3 198 |
-| `h3c_lo_vm`, el default vigente, semillas 40 a 49 ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)) | 63.1 [61.8, 64.4] | 0.27 | 88.5 | 80.3 | 60 465 | 2 585 |
-| **`h3c_lo_vm` con sueño de episodios, θ_on 0.02, semillas 40 a 49 ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)); candidato fuera del default** | **83.5** [83.2, 83.7] | 0.06 | 89.0 | 81.6 | 58 676 | 2 965 |
+| `h3c_lo_vm`, el default hasta la 0.3.0, sin sueño, semillas 40 a 49 ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)) | 63.1 [61.8, 64.4] | 0.27 | 88.5 | 80.3 | 60 465 | 2 585 |
+| **`h3c_lo_vm` con sueño de episodios, θ_on 0.02, semillas 40 a 49 ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)); default desde la 0.3.0, `h3c_lo_vm_se`** | **83.5** [83.2, 83.7] | 0.06 | 89.0 | 81.6 | 58 676 | 2 965 |
 | h3c, muestra por muestra | 46.6 [43.9, 49.3] | 0.37 | 81.7 | 68.7 | 49 847 | 5 197 |
 | fa | 46.8 [43.5, 50.1] | 0.37 | 81.8 | 68.2 | 50 394 | 5 201 |
 | DFA | 43.2 [39.8, 46.6] | 0.18 | 59.8 | 50.1 | 53 629 | 4 100 |
@@ -8868,10 +8917,10 @@ aprendizaje y la Fisher acumulada en la única pasada.
 | h3c con proyección y necesidad, τ 0.90 (etapa 5, [6.9](#69-proyección-con-necesidad-y-mundo-con-recurrencia-etapa-5-tercera-prueba); candidata fuera del default) | 81.6 [81.2, 81.9] | 0.04 | 85.2 | 67.9 | 61 000 | 9 372 |
 | h3c con sueño con repaso generativo, Θ 30, r 16 (etapa 5, [6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba); candidata fuera del default) | 78.5 [76.7, 80.2] | 0.02 | 77.5 | 67.0 | 56 560 | 14 224 |
 | **h3c con salida en log-odds y sueño (etapa 5, [6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba))** | **86.8** [86.5, 87.2] | 0.03 | 89.3 | 84.3 | 50 810 | 14 218 |
-| `h3c_lo_vm`, el default vigente, semillas 30 a 39 ([6.23](#623-sueño-por-necesidad-etapa-5-novena-prueba)) | 72.4 [71.0, 73.8] | 0.20 | 90.8 | 85.1 | 38 770 | 7 208 |
+| `h3c_lo_vm`, el default hasta la 0.3.0, sin sueño, semillas 30 a 39 ([6.23](#623-sueño-por-necesidad-etapa-5-novena-prueba)) | 72.4 [71.0, 73.8] | 0.20 | 90.8 | 85.1 | 38 770 | 7 208 |
 | **`h3c_lo_vm` con sueño por necesidad, θ_on 0.02, semillas 30 a 39 ([6.23](#623-sueño-por-necesidad-etapa-5-novena-prueba); candidato fuera del default)** | **86.1** [86.0, 86.3] | 0.05 | 90.9 | 85.3 | 37 080 | 8 034 |
-| `h3c_lo_vm`, el default vigente, semillas 40 a 49 ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)) | 71.4 [70.3, 72.5] | 0.22 | 90.7 | 85.0 | 37 520 | 7 192 |
-| **`h3c_lo_vm` con sueño de episodios, θ_on 0.02, semillas 40 a 49 ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)); candidato fuera del default** | **87.6** [87.4, 87.7] | 0.04 | 91.0 | 85.9 | 33 780 | 8 021 |
+| `h3c_lo_vm`, el default hasta la 0.3.0, sin sueño, semillas 40 a 49 ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)) | 71.4 [70.3, 72.5] | 0.22 | 90.7 | 85.0 | 37 520 | 7 192 |
+| **`h3c_lo_vm` con sueño de episodios, θ_on 0.02, semillas 40 a 49 ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)); default desde la 0.3.0, `h3c_lo_vm_se`** | **87.6** [87.4, 87.7] | 0.04 | 91.0 | 85.9 | 33 780 | 8 021 |
 | fa | 70.3 [68.6, 71.9] | 0.17 | 86.0 | 70.6 | 60 990 | 13 077 |
 | DFA | 74.1 [72.5, 75.8] | 0.14 | 87.0 | 72.5 | 60 870 | 13 272 |
 | bp en la misma red en tasas | 69.4 [67.7, 71.1] | 0.25 | 91.9 | 83.5 | 27 480 | 7 269 |
@@ -8902,10 +8951,10 @@ h3c (BWT −17.5) queda en el nivel del Baseline, 24.9 puntos debajo de HLOP.
 | h3c con sueño y proyección con necesidad | 77.3 [71.9, 82.6] | 0.07 | 82.8 | 70.7 | 516 | 6 781 |
 | h3c con salida en log-odds y sueño (diagnóstico posterior, [6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba)) | 79.0 [73.8, 84.3] | 0.20 | 95.2 | 89.9 | 302 | 7 119 |
 | h3c con salida en log-odds y sueño, semillas 10 a 29 ([6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba)) | 77.1 [73.4, 80.8] | 0.23 | 95.6 | 89.8 | 285 | 7 047 |
-| `h3c_lo_vm`, el default vigente, semillas 30 a 49 ([6.23](#623-sueño-por-necesidad-etapa-5-novena-prueba)) | 36.7 [35.3, 38.2] | 0.57 | 82.6 | 42.6 | 889 | 3 877 |
+| `h3c_lo_vm`, el default hasta la 0.3.0, sin sueño, semillas 30 a 49 ([6.23](#623-sueño-por-necesidad-etapa-5-novena-prueba)) | 36.7 [35.3, 38.2] | 0.57 | 82.6 | 42.6 | 889 | 3 877 |
 | **`h3c_lo_vm` con sueño por necesidad, θ_on 0.02, semillas 30 a 49 ([6.23](#623-sueño-por-necesidad-etapa-5-novena-prueba); candidato fuera del default)** | **81.2** [80.1, 82.3] | 0.07 | 86.4 | 52.5 | 884 | 4 131 |
-| `h3c_lo_vm`, el default vigente, semillas 50 a 69 ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)) | 38.6 [37.1, 40.0] | 0.55 | 82.3 | 42.1 | 905 | 3 810 |
-| **`h3c_lo_vm` con sueño de episodios, θ_on 0.02, semillas 50 a 69 ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)); candidato fuera del default** | **79.8** [78.4, 81.2] | 0.11 | 88.1 | 55.7 | 846 | 4 071 |
+| `h3c_lo_vm`, el default hasta la 0.3.0, sin sueño, semillas 50 a 69 ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)) | 38.6 [37.1, 40.0] | 0.55 | 82.3 | 42.1 | 905 | 3 810 |
+| **`h3c_lo_vm` con sueño de episodios, θ_on 0.02, semillas 50 a 69 ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)); default desde la 0.3.0, `h3c_lo_vm_se`** | **79.8** [78.4, 81.2] | 0.11 | 88.1 | 55.7 | 846 | 4 071 |
 | h3c, muestra por muestra | 18.9 [18.7, 19.0] | 0.98 | 97.0 | 89.3 | 304 | 5 834 |
 | fa | 19.1 [18.0, 20.1] | 0.96 | 95.9 | 81.9 | 476 | 5 250 |
 | DFA | 18.8 [18.6, 19.1] | 0.98 | 97.1 | 83.2 | 416 | 5 702 |
@@ -9243,7 +9292,7 @@ python experiments/diag_circuito_lateral.py pareada 3       # la cota lateral no
 
 ```python
 from bioelastic.mundo import Agente
-agente = Agente(semilla=0)                    # CerebroTasas por defecto (4.1): período crítico, g3, log-odds, modos
+agente = Agente(semilla=0)                    # CerebroTasas por defecto (4.1): período crítico, g3, log-odds, modos y sueño de episodios (0.3.0)
 techo = Agente(semilla=0, aprendiz="minimo")  # aprendiz mínimo con la tabla de pares
 ```
 
@@ -9319,7 +9368,11 @@ experiments/lanzar_fase4.sh 0 1 100 f4r                     # mundo, fase 4 redu
 
 | Rama | Contenido | Estado |
 |---|---|---|
-| `main` (= `master`, v0.3-dev) | cerebro en tasas en el mundo digital (etapa 4), banco de conjunciones, núcleo en spikes en Rust, línea de base con su batería, piezas del sueño | integración |
+| `main` (= `master` y `v0.3-dev`, versión 0.3.0) | cerebro en tasas en el mundo digital (etapa 4), banco de conjunciones, núcleo en spikes en Rust, línea de base con su batería, piezas del sueño | integración |
+| `agent/capas` | capas con la vuelta del error que aprende | en medición |
+| `agent/desafios` | la vida de desafíos y recordar antes de aprender ([6.36](#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender)) | fusionada en parte; siguen los controles |
+| `agent/convivencia` y `agent/restituir` | ramas solo en la acción con el sueño encendido; sueño que restituye la actividad de las ocultas | en medición |
+| `agent/necesaria` | qué funciones del default hacen falta (regla 11) | en preparación |
 | `agent/dendritas` | neurona de dos compartimentos, etapas 1 a 3 y fase 4 (LPL) | fusionada, 417bd6a; etapa 3 cerrada en su forma supervisada |
 | `agent/mundo` | mundo digital, fases 1 a 4 | fases 1 a 3d y f4r fusionadas; fase 4b en pausa |
 | `agent/necesidad` | etapa 4: necesidad 1, 2, 2t y 3 en el mundo digital; mundo de orden 2; banco de conjunciones | fusionada. El cerebro se borró tres veces por el criterio fijado (queda en e0155a0, 751393a y, en tasas, 492430a); necesidad 3 lo restituyó en tasas y es el cerebro por defecto |
