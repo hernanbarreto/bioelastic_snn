@@ -45,13 +45,16 @@ def cadena(s: int, llegadas: list[dict], cond: str = "duerme", ojo: str = "comun
     return q
 
 
-def injertos(ojo: str, a: int, b: int, viejo: str = "bajo") -> None:
+CORTO = {**{k: JUNTAS[k] for k in ("nada", "accion", "corteza", "todo")}, "modos": ["modos"], "contadores": ["contadores"], "sueno": ["sueno"]}
+
+
+def injertos(ojo: str, a: int, b: int, viejo: str = "bajo", corto: str = "") -> None:
     dd = {k: dict(v, nombre=k) for k, v in T.criterios()["desafios"].items()}
     P = []
     for s in range(a, b):
         L = [dict(nombre="pasado", de="nueva", guarda="pong", desafio=dd[viejo], semilla=s + 100_000)]
         for base, otra in (("pong", "nueva"), ("nueva", "pong")):
-            for n, partes in {**JUNTAS, **{x: [x] for x in SOLAS}}.items():
+            for n, partes in (CORTO if corto else {**JUNTAS, **{x: [x] for x in SOLAS}}).items():
                 L.append(dict(nombre=f"{base} con {n}", de=base, desafio=dict(dd["atrapar"], quedarse=0), semilla=s + 200_000,
                               injertos=[(x, otra) for x in partes], detalle=True))
         L.append(dict(nombre="pong a 0.5", de="pong", desafio=dict(dd["atrapar"], quedarse=0), semilla=s + 200_000, energia=0.5, detalle=True))
