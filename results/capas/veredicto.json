@@ -1,0 +1,310 @@
+{
+ "arbol: bp_3 - bp_1": {
+  "n": 100,
+  "dif": 0.16663166666666665,
+  "ic": [
+   0.1501645237394876,
+   0.1830988095938457
+  ],
+  "mejor": 97,
+  "medida": "final",
+  "resultado": "gana"
+ },
+ "arbol: prof - ancha": {
+  "n": 100,
+  "dif": 0.21521916666666666,
+  "ic": [
+   0.19933418636404726,
+   0.23110414696928605
+  ],
+  "mejor": 100,
+  "medida": "final",
+  "resultado": "gana"
+ },
+ "arbol: prof - ancha_x4": {
+  "n": 100,
+  "dif": 0.1932141666666667,
+  "ic": [
+   0.1779857693116852,
+   0.20844256402164818
+  ],
+  "mejor": 100,
+  "medida": "final",
+  "resultado": "gana"
+ },
+ "arbol: prof - hoy_1": {
+  "n": 100,
+  "dif": 0.34767583333333335,
+  "ic": [
+   0.3312270990103351,
+   0.3641245676563316
+  ],
+  "mejor": 100,
+  "medida": "final",
+  "resultado": "gana"
+ },
+ "arbol: prof - hoy_3": {
+  "n": 100,
+  "dif": 0.501675,
+  "ic": [
+   0.4883839155389381,
+   0.5149660844610618
+  ],
+  "mejor": 100,
+  "medida": "final",
+  "resultado": "gana"
+ },
+ "arbol: ancha - hoy_1": {
+  "n": 100,
+  "dif": 0.13245666666666664,
+  "ic": [
+   0.1273301422832879,
+   0.13758319105004538
+  ],
+  "mejor": 100,
+  "medida": "final",
+  "resultado": "gana"
+ },
+ "arbol: prof - bp_3": {
+  "n": 100,
+  "dif": 0.051223333333333336,
+  "ic": [
+   0.04300683200387696,
+   0.05943983466278971
+  ],
+  "mejor": 94,
+  "medida": "final",
+  "resultado": "gana"
+ },
+ "arbol: prof_4 - prof": {
+  "n": 100,
+  "dif": -0.02439166666666666,
+  "ic": [
+   -0.033577901570200686,
+   -0.01520543176313263
+  ],
+  "mejor": 21,
+  "medida": "final",
+  "resultado": "daña"
+ },
+ "arbol: prof_abajo - prof": {
+  "n": 100,
+  "dif": 0.00268083333333333,
+  "ic": [
+   -0.0010430655741130216,
+   0.0064047322407796824
+  ],
+  "mejor": 51,
+  "medida": "final",
+  "resultado": "faltan vidas"
+ },
+ "arbol: prof_vm - ancha_vm": {
+  "n": 100,
+  "dif": 0.25003333333333333,
+  "ic": [
+   0.23019930556530735,
+   0.26986736110135934
+  ],
+  "mejor": 100,
+  "medida": "final",
+  "resultado": "gana"
+ },
+ "arbol: prof_vm - hoy_1_vm": {
+  "n": 100,
+  "dif": 0.309365,
+  "ic": [
+   0.288313699573906,
+   0.330416300426094
+  ],
+  "mejor": 100,
+  "medida": "final",
+  "resultado": "gana"
+ },
+ "arbol: prof - sin_columna": {
+  "n": 100,
+  "dif": 0.07553666666666667,
+  "ic": [
+   0.06022629896366495,
+   0.09084703436966839
+  ],
+  "mejor": 97,
+  "medida": "final",
+  "resultado": "gana"
+ },
+ "arbol: prof - sin_vuelta": {
+  "n": 100,
+  "dif": 0.4198941666666666,
+  "ic": [
+   0.4030888726536866,
+   0.43669946067964666
+  ],
+  "mejor": 100,
+  "medida": "final",
+  "resultado": "gana"
+ },
+ "arbol: prof_vm - sin_columna_vm": {
+  "n": 100,
+  "dif": 0.04535499999999999,
+  "ic": [
+   0.040420161333189465,
+   0.05028983866681052
+  ],
+  "mejor": 100,
+  "medida": "en_linea",
+  "resultado": "gana"
+ },
+ "habla: bp_3 - bp_1": {
+  "n": 50,
+  "dif": 0.10247833333333332,
+  "ic": [
+   0.09233464932858772,
+   0.11262201733807893
+  ],
+  "mejor": 50,
+  "medida": "final",
+  "resultado": "gana"
+ },
+ "habla: prof - ancha": {
+  "n": 50,
+  "dif": 0.10000333333333333,
+  "ic": [
+   0.09258264320833234,
+   0.10742402345833432
+  ],
+  "mejor": 50,
+  "medida": "final",
+  "resultado": "gana"
+ },
+ "habla: prof - ancha_x4": {
+  "n": 50,
+  "dif": 0.08968333333333334,
+  "ic": [
+   0.0826582568818604,
+   0.09670840978480627
+  ],
+  "mejor": 50,
+  "medida": "final",
+  "resultado": "gana"
+ },
+ "habla: prof - hoy_1": {
+  "n": 50,
+  "dif": 0.11351833333333333,
+  "ic": [
+   0.10627686714191707,
+   0.12075979952474959
+  ],
+  "mejor": 50,
+  "medida": "final",
+  "resultado": "gana"
+ },
+ "habla: prof - hoy_3": {
+  "n": 50,
+  "dif": 0.19035833333333332,
+  "ic": [
+   0.18246205954983977,
+   0.19825460711682688
+  ],
+  "mejor": 50,
+  "medida": "final",
+  "resultado": "gana"
+ },
+ "habla: ancha - hoy_1": {
+  "n": 55,
+  "dif": 0.013163636363636353,
+  "ic": [
+   0.010829288420472994,
+   0.015497984306799712
+  ],
+  "mejor": 51,
+  "medida": "final",
+  "resultado": "gana"
+ },
+ "habla: prof - bp_3": {
+  "n": 50,
+  "dif": -0.01240666666666667,
+  "ic": [
+   -0.01787589951369767,
+   -0.0069374338196356725
+  ],
+  "mejor": 15,
+  "medida": "final",
+  "resultado": "pierde menos del margen"
+ },
+ "habla: prof_4 - prof": {
+  "n": 50,
+  "dif": -0.021079999999999998,
+  "ic": [
+   -0.026426853541200147,
+   -0.01573314645879985
+  ],
+  "mejor": 5,
+  "medida": "final",
+  "resultado": "pierde menos del margen"
+ },
+ "habla: prof_abajo - prof": {
+  "n": 50,
+  "dif": -0.052236666666666653,
+  "ic": [
+   -0.057475807937650024,
+   -0.04699752539568328
+  ],
+  "mejor": 0,
+  "medida": "final",
+  "resultado": "pierde menos del margen"
+ },
+ "habla: prof_vm - ancha_vm": {
+  "n": 50,
+  "dif": 0.077955,
+  "ic": [
+   0.07124843665110409,
+   0.08466156334889591
+  ],
+  "mejor": 50,
+  "medida": "final",
+  "resultado": "gana"
+ },
+ "habla: prof_vm - hoy_1_vm": {
+  "n": 50,
+  "dif": 0.12617166666666665,
+  "ic": [
+   0.11905313264334119,
+   0.13329020068999212
+  ],
+  "mejor": 50,
+  "medida": "final",
+  "resultado": "gana"
+ },
+ "habla: prof - sin_columna": {
+  "n": 50,
+  "dif": 0.040013333333333324,
+  "ic": [
+   0.03483208024863445,
+   0.0451945864180322
+  ],
+  "mejor": 50,
+  "medida": "final",
+  "resultado": "gana"
+ },
+ "habla: prof - sin_vuelta": {
+  "n": 50,
+  "dif": 0.12258166666666667,
+  "ic": [
+   0.11642852846563202,
+   0.12873480486770134
+  ],
+  "mejor": 50,
+  "medida": "final",
+  "resultado": "gana"
+ },
+ "habla: prof_vm - sin_columna_vm": {
+  "n": 50,
+  "dif": 0.016958333333333325,
+  "ic": [
+   0.01129798070879329,
+   0.02261868595787336
+  ],
+  "mejor": 37,
+  "medida": "final",
+  "resultado": "gana"
+ }
+}
