@@ -1041,3 +1041,6 @@ Your branch is up to date with 'origin/agent/capas'.
 
 nothing to commit, working tree clean
    acrobot default 13200 {'final': -156.6934, 'media': -227.4851, 'gasto': 0.0011}
+   acrobot vuelta 13200 {'final': -459.1927, 'media': -464.8625, 'gasto': 0.0009}
+   acrobot explora 13200 {'final': -99.9942, 'media': -145.3292, 'gasto': 0.001}
+   acrobot ambas 13200 {'final': -94.8374, 'media': -132.0846, 'gasto': 0.0009}
