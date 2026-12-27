@@ -18,3 +18,427 @@ On branch agent/necesaria
 Your branch is up to date with 'origin/agent/necesaria'.
 
 nothing to commit, working tree clean
+On branch agent/necesaria
+Your branch is up to date with 'origin/agent/necesaria'.
+
+nothing to commit, working tree clean
+w4 default 15000 {'vida': 30000.0, 'anticipacion': 0.93651, 'anticipacion_inicial': 0.90316, 'reglas_nuevas': 0.94337, 'gasto': -0.00087}
+w4 reactivacion 15000 {'vida': 30000.0, 'anticipacion': 0.9584, 'anticipacion_inicial': 0.91258, 'reglas_nuevas': 0.92772, 'gasto': -0.00068}
+w4 reactivacion_rafaga 15000 {'vida': 30000.0, 'anticipacion': 0.94286, 'anticipacion_inicial': 0.91132, 'reglas_nuevas': 0.91532, 'gasto': -0.0003}
+w4 emocion 15000 {'vida': 30000.0, 'anticipacion': 0.95097, 'anticipacion_inicial': 0.91342, 'reglas_nuevas': 0.91972, 'gasto': -0.00088}
+w4 temperatura 15000 {'vida': 30000.0, 'anticipacion': 0.95129, 'anticipacion_inicial': 0.90976, 'reglas_nuevas': 0.85427, 'gasto': -0.00109}
+w4 ganancia 15000 {'vida': 14822.0, 'anticipacion': 0.92191, 'anticipacion_inicial': 0.81392, 'reglas_nuevas': 0.78453, 'gasto': -0.00084}
+w4 progreso 15000 {'vida': 30000.0, 'anticipacion': 0.90374, 'anticipacion_inicial': 0.87476, 'reglas_nuevas': 0.85236, 'gasto': -0.00097}
+w4 traza 15000 {'vida': 30000.0, 'anticipacion': 0.92563, 'anticipacion_inicial': 0.87874, 'reglas_nuevas': 0.88145, 'gasto': -0.00087}
+w4 traza_x6 15000 {'vida': 7365.0, 'anticipacion': 0.88402, 'anticipacion_inicial': 0.78581, 'reglas_nuevas': 0.84652, 'gasto': -0.00108}
+w4 critico 15000 {'vida': 30000.0, 'anticipacion': 0.93121, 'anticipacion_inicial': 0.91968, 'reglas_nuevas': 0.86127, 'gasto': -0.00097}
+w4 traza_critico 15000 {'vida': 30000.0, 'anticipacion': 0.93285, 'anticipacion_inicial': 0.88111, 'reglas_nuevas': 0.8576, 'gasto': -0.00091}
+w4 periodo_modo 15000 {'vida': 30000.0, 'anticipacion': 0.91052, 'anticipacion_inicial': 0.84184, 'reglas_nuevas': 0.84011, 'gasto': -0.00075}
+w4 periodo 15000 {'vida': 30000.0, 'anticipacion': 0.89503, 'anticipacion_inicial': 0.84916, 'reglas_nuevas': 0.81273, 'gasto': -0.00081}
+w4 modo 15000 {'vida': 30000.0, 'anticipacion': 0.928, 'anticipacion_inicial': 0.91059, 'reglas_nuevas': 0.89917, 'gasto': -0.00085}
+w4 energia 15000 {'vida': 30000.0, 'anticipacion': 0.93504, 'anticipacion_inicial': 0.92169, 'reglas_nuevas': 0.85242, 'gasto': -0.00068}
+w4 prevista 15000 {'vida': 30000.0, 'anticipacion': 0.9299, 'anticipacion_inicial': 0.87893, 'reglas_nuevas': 0.91511, 'gasto': -0.00075}
+w4 informacion 15000 {'vida': 20652.0, 'anticipacion': 0.89068, 'anticipacion_inicial': 0.85645, 'reglas_nuevas': 0.78638, 'gasto': -0.00088}
+w4 energia_informacion 15000 {'vida': 4642.0, 'anticipacion': 0.79919, 'anticipacion_inicial': 0.55775, 'reglas_nuevas': 0.34393, 'gasto': -0.00099}
+w4 siempre 15000 {'vida': 30000.0, 'anticipacion': 0.94672, 'anticipacion_inicial': 0.89872, 'reglas_nuevas': 0.91051, 'gasto': -0.00129}
+w4 sesgos 15000 {'vida': 13335.0, 'anticipacion': 0.913, 'anticipacion_inicial': 0.86302, 'reglas_nuevas': 0.88319, 'gasto': -0.00112}
+w4 norma_paso 15000 {'vida': 14474.0, 'anticipacion': 0.92232, 'anticipacion_inicial': 0.84829, 'reglas_nuevas': 0.78828, 'gasto': -0.00103}
+w4 default 15001 {'vida': 8899.0, 'anticipacion': 0.9088, 'anticipacion_inicial': 0.76944, 'reglas_nuevas': 0.79404, 'gasto': -0.00135}
+w4 reactivacion 15001 {'vida': 30000.0, 'anticipacion': 0.9693, 'anticipacion_inicial': 0.93251, 'reglas_nuevas': 0.94114, 'gasto': -0.00081}
+w4 reactivacion_rafaga 15001 {'vida': 30000.0, 'anticipacion': 0.96607, 'anticipacion_inicial': 0.93483, 'reglas_nuevas': 0.85011, 'gasto': -0.00034}
+w4 emocion 15001 {'vida': 30000.0, 'anticipacion': 0.95123, 'anticipacion_inicial': 0.89257, 'reglas_nuevas': 0.85181, 'gasto': -0.00111}
+w4 temperatura 15001 {'vida': 30000.0, 'anticipacion': 0.94165, 'anticipacion_inicial': 0.93396, 'reglas_nuevas': 0.83959, 'gasto': -0.00115}
+w4 ganancia 15001 {'vida': 30000.0, 'anticipacion': 0.95883, 'anticipacion_inicial': 0.93783, 'reglas_nuevas': 0.92388, 'gasto': -0.00103}
+w4 progreso 15001 {'vida': 17296.0, 'anticipacion': 0.82063, 'anticipacion_inicial': 0.79465, 'reglas_nuevas': 0.60225, 'gasto': -0.00118}
+w4 traza 15001 {'vida': 30000.0, 'anticipacion': 0.95638, 'anticipacion_inicial': 0.88138, 'reglas_nuevas': 0.72133, 'gasto': -0.00097}
+w4 traza_x6 15001 {'vida': 17370.0, 'anticipacion': 0.95386, 'anticipacion_inicial': 0.91304, 'reglas_nuevas': 0.87652, 'gasto': -0.00101}
+w4 critico 15001 {'vida': 30000.0, 'anticipacion': 0.95952, 'anticipacion_inicial': 0.94361, 'reglas_nuevas': 0.91796, 'gasto': -0.0011}
+w4 traza_critico 15001 {'vida': 11484.0, 'anticipacion': 0.8989, 'anticipacion_inicial': 0.76169, 'reglas_nuevas': 0.58618, 'gasto': -0.00098}
+w4 periodo_modo 15001 {'vida': 30000.0, 'anticipacion': 0.92942, 'anticipacion_inicial': 0.86868, 'reglas_nuevas': 0.80987, 'gasto': -0.00093}
+w4 periodo 15001 {'vida': 28256.0, 'anticipacion': 0.91027, 'anticipacion_inicial': 0.8819, 'reglas_nuevas': 0.84406, 'gasto': -0.00097}
+w4 modo 15001 {'vida': 30000.0, 'anticipacion': 0.94368, 'anticipacion_inicial': 0.92196, 'reglas_nuevas': 0.90553, 'gasto': -0.00126}
+w4 energia 15001 {'vida': 30000.0, 'anticipacion': 0.92904, 'anticipacion_inicial': 0.90565, 'reglas_nuevas': 0.85004, 'gasto': -0.00108}
+w4 prevista 15001 {'vida': 30000.0, 'anticipacion': 0.94362, 'anticipacion_inicial': 0.90348, 'reglas_nuevas': 0.82338, 'gasto': -0.00098}
+w4 informacion 15001 {'vida': 30000.0, 'anticipacion': 0.94856, 'anticipacion_inicial': 0.91806, 'reglas_nuevas': 0.88648, 'gasto': -0.00111}
+w4 energia_informacion 15001 {'vida': 12198.0, 'anticipacion': 0.89348, 'anticipacion_inicial': 0.82691, 'reglas_nuevas': 0.75574, 'gasto': -0.00089}
+w4 siempre 15001 {'vida': 30000.0, 'anticipacion': 0.95127, 'anticipacion_inicial': 0.92681, 'reglas_nuevas': 0.89397, 'gasto': -0.00161}
+w4 sesgos 15001 {'vida': 30000.0, 'anticipacion': 0.97003, 'anticipacion_inicial': 0.94399, 'reglas_nuevas': 0.93338, 'gasto': -0.00107}
+w4 norma_paso 15001 {'vida': 30000.0, 'anticipacion': 0.94477, 'anticipacion_inicial': 0.89038, 'reglas_nuevas': 0.89412, 'gasto': -0.00102}
+w4 default 15002 {'vida': 30000.0, 'anticipacion': 0.97105, 'anticipacion_inicial': 0.94166, 'reglas_nuevas': 0.9256, 'gasto': -0.00087}
+w4 reactivacion 15002 {'vida': 30000.0, 'anticipacion': 0.96302, 'anticipacion_inicial': 0.92656, 'reglas_nuevas': 0.93135, 'gasto': -0.00065}
+w4 reactivacion_rafaga 15002 {'vida': 30000.0, 'anticipacion': 0.94415, 'anticipacion_inicial': 0.88983, 'reglas_nuevas': 0.9028, 'gasto': -0.00038}
+w4 emocion 15002 {'vida': 30000.0, 'anticipacion': 0.972, 'anticipacion_inicial': 0.92805, 'reglas_nuevas': 0.93836, 'gasto': -0.00094}
+w4 temperatura 15002 {'vida': 30000.0, 'anticipacion': 0.96085, 'anticipacion_inicial': 0.92751, 'reglas_nuevas': 0.94191, 'gasto': -0.00093}
+w4 ganancia 15002 {'vida': 30000.0, 'anticipacion': 0.97203, 'anticipacion_inicial': 0.93052, 'reglas_nuevas': 0.94481, 'gasto': -0.00094}
+w4 progreso 15002 {'vida': 24042.0, 'anticipacion': 0.90197, 'anticipacion_inicial': 0.86204, 'reglas_nuevas': 0.86663, 'gasto': -0.00085}
+w4 traza 15002 {'vida': 30000.0, 'anticipacion': 0.94916, 'anticipacion_inicial': 0.91493, 'reglas_nuevas': 0.94234, 'gasto': -0.0008}
+w4 traza_x6 15002 {'vida': 6058.0, 'anticipacion': 0.89615, 'anticipacion_inicial': 0.76606, 'reglas_nuevas': 0.5374, 'gasto': -0.00097}
+w4 critico 15002 {'vida': 30000.0, 'anticipacion': 0.96656, 'anticipacion_inicial': 0.92469, 'reglas_nuevas': 0.91821, 'gasto': -0.00091}
+w4 traza_critico 15002 {'vida': 30000.0, 'anticipacion': 0.97133, 'anticipacion_inicial': 0.92594, 'reglas_nuevas': 0.93742, 'gasto': -0.00086}
+w4 periodo_modo 15002 {'vida': 6107.0, 'anticipacion': 0.85727, 'anticipacion_inicial': 0.70017, 'reglas_nuevas': 0.58571, 'gasto': -0.0008}
+w4 periodo 15002 {'vida': 30000.0, 'anticipacion': 0.95721, 'anticipacion_inicial': 0.91116, 'reglas_nuevas': 0.80108, 'gasto': -0.00077}
+w4 modo 15002 {'vida': 30000.0, 'anticipacion': 0.96565, 'anticipacion_inicial': 0.93633, 'reglas_nuevas': 0.90006, 'gasto': -0.00078}
+w4 energia 15002 {'vida': 30000.0, 'anticipacion': 0.96007, 'anticipacion_inicial': 0.93565, 'reglas_nuevas': 0.85958, 'gasto': -0.00075}
+w4 prevista 15002 {'vida': 30000.0, 'anticipacion': 0.94687, 'anticipacion_inicial': 0.92135, 'reglas_nuevas': 0.93258, 'gasto': -0.00083}
+w4 informacion 15002 {'vida': 30000.0, 'anticipacion': 0.97217, 'anticipacion_inicial': 0.93994, 'reglas_nuevas': 0.96583, 'gasto': -0.00076}
+w4 energia_informacion 15002 {'vida': 8569.0, 'anticipacion': 0.88149, 'anticipacion_inicial': 0.84375, 'reglas_nuevas': 0.85324, 'gasto': -0.00081}
+w4 siempre 15002 {'vida': 30000.0, 'anticipacion': 0.9683, 'anticipacion_inicial': 0.92568, 'reglas_nuevas': 0.9265, 'gasto': -0.00116}
+w4 sesgos 15002 {'vida': 30000.0, 'anticipacion': 0.96636, 'anticipacion_inicial': 0.9351, 'reglas_nuevas': 0.94308, 'gasto': -0.00102}
+w4 norma_paso 15002 {'vida': 30000.0, 'anticipacion': 0.95829, 'anticipacion_inicial': 0.89247, 'reglas_nuevas': 0.78959, 'gasto': -0.00092}
+w4 default 15003 {'vida': 30000.0, 'anticipacion': 0.93579, 'anticipacion_inicial': 0.91183, 'reglas_nuevas': 0.85226, 'gasto': -0.00108}
+w4 reactivacion 15003 {'vida': 30000.0, 'anticipacion': 0.9536, 'anticipacion_inicial': 0.91306, 'reglas_nuevas': 0.84747, 'gasto': -0.00075}
+w4 reactivacion_rafaga 15003 {'vida': 30000.0, 'anticipacion': 0.95753, 'anticipacion_inicial': 0.91423, 'reglas_nuevas': 0.86032, 'gasto': -0.00045}
+w4 emocion 15003 {'vida': 8608.0, 'anticipacion': 0.87346, 'anticipacion_inicial': 0.77245, 'reglas_nuevas': 0.76193, 'gasto': -0.00121}
+w4 temperatura 15003 {'vida': 30000.0, 'anticipacion': 0.95719, 'anticipacion_inicial': 0.94032, 'reglas_nuevas': 0.80549, 'gasto': -0.00109}
+w4 ganancia 15003 {'vida': 30000.0, 'anticipacion': 0.95692, 'anticipacion_inicial': 0.91527, 'reglas_nuevas': 0.85145, 'gasto': -0.00101}
+w4 progreso 15003 {'vida': 14072.0, 'anticipacion': 0.85817, 'anticipacion_inicial': 0.80154, 'reglas_nuevas': 0.81756, 'gasto': -0.00105}
+w4 traza 15003 {'vida': 13798.0, 'anticipacion': 0.90705, 'anticipacion_inicial': 0.86714, 'reglas_nuevas': 0.71341, 'gasto': -0.00106}
+w4 traza_x6 15003 {'vida': 30000.0, 'anticipacion': 0.95825, 'anticipacion_inicial': 0.92159, 'reglas_nuevas': 0.92069, 'gasto': -0.00104}
+w4 critico 15003 {'vida': 25793.0, 'anticipacion': 0.91931, 'anticipacion_inicial': 0.85368, 'reglas_nuevas': 0.83402, 'gasto': -0.00108}
+w4 traza_critico 15003 {'vida': 30000.0, 'anticipacion': 0.94768, 'anticipacion_inicial': 0.93177, 'reglas_nuevas': 0.90494, 'gasto': -0.00109}
+w4 periodo_modo 15003 {'vida': 30000.0, 'anticipacion': 0.9261, 'anticipacion_inicial': 0.86725, 'reglas_nuevas': 0.89179, 'gasto': -0.00081}
+w4 periodo 15003 {'vida': 30000.0, 'anticipacion': 0.90774, 'anticipacion_inicial': 0.85564, 'reglas_nuevas': 0.68017, 'gasto': -0.00095}
+w4 modo 15003 {'vida': 26553.0, 'anticipacion': 0.92247, 'anticipacion_inicial': 0.90788, 'reglas_nuevas': 0.85957, 'gasto': -0.00103}
+w4 energia 15003 {'vida': 30000.0, 'anticipacion': 0.9172, 'anticipacion_inicial': 0.91015, 'reglas_nuevas': 0.87772, 'gasto': -0.00093}
+w4 prevista 15003 {'vida': 20058.0, 'anticipacion': 0.92889, 'anticipacion_inicial': 0.8833, 'reglas_nuevas': 0.9015, 'gasto': -0.00094}
+w4 informacion 15003 {'vida': 30000.0, 'anticipacion': 0.92843, 'anticipacion_inicial': 0.89904, 'reglas_nuevas': 0.86828, 'gasto': -0.00095}
+w4 energia_informacion 15003 {'vida': 6635.0, 'anticipacion': 0.80243, 'anticipacion_inicial': 0.76266, 'reglas_nuevas': 0.89935, 'gasto': -0.00097}
+w4 siempre 15003 {'vida': 30000.0, 'anticipacion': 0.94312, 'anticipacion_inicial': 0.91025, 'reglas_nuevas': 0.85045, 'gasto': -0.00133}
+w4 sesgos 15003 {'vida': 30000.0, 'anticipacion': 0.93674, 'anticipacion_inicial': 0.92162, 'reglas_nuevas': 0.88423, 'gasto': -0.00119}
+w4 norma_paso 15003 {'vida': 30000.0, 'anticipacion': 0.95067, 'anticipacion_inicial': 0.92057, 'reglas_nuevas': 0.88617, 'gasto': -0.00119}
+w4 default 15004 {'vida': 30000.0, 'anticipacion': 0.96278, 'anticipacion_inicial': 0.94246, 'reglas_nuevas': 0.87453, 'gasto': -0.00092}
+w4 reactivacion 15004 {'vida': 30000.0, 'anticipacion': 0.95222, 'anticipacion_inicial': 0.8966, 'reglas_nuevas': 0.87202, 'gasto': -0.00053}
+w4 reactivacion_rafaga 15004 {'vida': 30000.0, 'anticipacion': 0.93615, 'anticipacion_inicial': 0.86543, 'reglas_nuevas': 0.8671, 'gasto': -0.00028}
+w4 emocion 15004 {'vida': 30000.0, 'anticipacion': 0.93333, 'anticipacion_inicial': 0.84699, 'reglas_nuevas': 0.82236, 'gasto': -0.00082}
+w4 temperatura 15004 {'vida': 30000.0, 'anticipacion': 0.93809, 'anticipacion_inicial': 0.87108, 'reglas_nuevas': 0.87905, 'gasto': -0.0009}
+w4 ganancia 15004 {'vida': 30000.0, 'anticipacion': 0.95765, 'anticipacion_inicial': 0.91339, 'reglas_nuevas': 0.9079, 'gasto': -0.00084}
+w4 progreso 15004 {'vida': 30000.0, 'anticipacion': 0.88447, 'anticipacion_inicial': 0.84164, 'reglas_nuevas': 0.72276, 'gasto': -0.00082}
+w4 traza 15004 {'vida': 30000.0, 'anticipacion': 0.95781, 'anticipacion_inicial': 0.91811, 'reglas_nuevas': 0.77289, 'gasto': -0.00077}
+w4 traza_x6 15004 {'vida': 30000.0, 'anticipacion': 0.97023, 'anticipacion_inicial': 0.92586, 'reglas_nuevas': 0.93006, 'gasto': -0.00089}
+w4 critico 15004 {'vida': 30000.0, 'anticipacion': 0.96987, 'anticipacion_inicial': 0.9326, 'reglas_nuevas': 0.8559, 'gasto': -0.00084}
+w4 traza_critico 15004 {'vida': 30000.0, 'anticipacion': 0.9593, 'anticipacion_inicial': 0.90152, 'reglas_nuevas': 0.85116, 'gasto': -0.00076}
+w4 periodo_modo 15004 {'vida': 13592.0, 'anticipacion': 0.87446, 'anticipacion_inicial': 0.76447, 'reglas_nuevas': 0.715, 'gasto': -0.00069}
+w4 periodo 15004 {'vida': 30000.0, 'anticipacion': 0.93413, 'anticipacion_inicial': 0.83738, 'reglas_nuevas': 0.78361, 'gasto': -0.00082}
+w4 modo 15004 {'vida': 30000.0, 'anticipacion': 0.96012, 'anticipacion_inicial': 0.94841, 'reglas_nuevas': 0.90306, 'gasto': -0.00081}
+w4 energia 15004 {'vida': 30000.0, 'anticipacion': 0.95484, 'anticipacion_inicial': 0.90631, 'reglas_nuevas': 0.91261, 'gasto': -0.00067}
+w4 prevista 15004 {'vida': 30000.0, 'anticipacion': 0.96433, 'anticipacion_inicial': 0.93569, 'reglas_nuevas': 0.86047, 'gasto': -0.00066}
+w4 informacion 15004 {'vida': 30000.0, 'anticipacion': 0.95402, 'anticipacion_inicial': 0.89893, 'reglas_nuevas': 0.89529, 'gasto': -0.00077}
+w4 energia_informacion 15004 {'vida': 9731.0, 'anticipacion': 0.86001, 'anticipacion_inicial': 0.86354, 'reglas_nuevas': 0.82178, 'gasto': -0.00066}
+w4 siempre 15004 {'vida': 30000.0, 'anticipacion': 0.96721, 'anticipacion_inicial': 0.93646, 'reglas_nuevas': 0.93068, 'gasto': -0.00116}
+w4 sesgos 15004 {'vida': 30000.0, 'anticipacion': 0.95386, 'anticipacion_inicial': 0.90068, 'reglas_nuevas': 0.8807, 'gasto': -0.00099}
+w4 norma_paso 15004 {'vida': 27672.0, 'anticipacion': 0.95182, 'anticipacion_inicial': 0.92008, 'reglas_nuevas': 0.7797, 'gasto': -0.00077}
+w4 default 15005 {'vida': 30000.0, 'anticipacion': 0.92582, 'anticipacion_inicial': 0.89141, 'reglas_nuevas': 0.8412, 'gasto': -0.00094}
+w4 reactivacion 15005 {'vida': 30000.0, 'anticipacion': 0.95546, 'anticipacion_inicial': 0.92891, 'reglas_nuevas': 0.94375, 'gasto': -0.00064}
+w4 reactivacion_rafaga 15005 {'vida': 30000.0, 'anticipacion': 0.97152, 'anticipacion_inicial': 0.94781, 'reglas_nuevas': 0.82204, 'gasto': -0.00033}
+w4 emocion 15005 {'vida': 30000.0, 'anticipacion': 0.95529, 'anticipacion_inicial': 0.92744, 'reglas_nuevas': 0.86001, 'gasto': -0.00097}
+w4 temperatura 15005 {'vida': 30000.0, 'anticipacion': 0.9703, 'anticipacion_inicial': 0.94205, 'reglas_nuevas': 0.95797, 'gasto': -0.0009}
+w4 ganancia 15005 {'vida': 30000.0, 'anticipacion': 0.95805, 'anticipacion_inicial': 0.91883, 'reglas_nuevas': 0.93668, 'gasto': -0.00099}
+w4 progreso 15005 {'vida': 30000.0, 'anticipacion': 0.86566, 'anticipacion_inicial': 0.84804, 'reglas_nuevas': 0.73579, 'gasto': -0.0008}
+w4 traza 15005 {'vida': 30000.0, 'anticipacion': 0.95755, 'anticipacion_inicial': 0.90424, 'reglas_nuevas': 0.87077, 'gasto': -0.00079}
+w4 traza_x6 15005 {'vida': 14941.0, 'anticipacion': 0.93133, 'anticipacion_inicial': 0.85166, 'reglas_nuevas': 0.92423, 'gasto': -0.00081}
+w4 critico 15005 {'vida': 30000.0, 'anticipacion': 0.96502, 'anticipacion_inicial': 0.93101, 'reglas_nuevas': 0.86566, 'gasto': -0.00094}
+w4 traza_critico 15005 {'vida': 30000.0, 'anticipacion': 0.92112, 'anticipacion_inicial': 0.86481, 'reglas_nuevas': 0.83171, 'gasto': -0.00089}
+w4 periodo_modo 15005 {'vida': 30000.0, 'anticipacion': 0.92916, 'anticipacion_inicial': 0.87244, 'reglas_nuevas': 0.85198, 'gasto': -0.00071}
+w4 periodo 15005 {'vida': 30000.0, 'anticipacion': 0.94973, 'anticipacion_inicial': 0.88736, 'reglas_nuevas': 0.74987, 'gasto': -0.00088}
+w4 modo 15005 {'vida': 30000.0, 'anticipacion': 0.93261, 'anticipacion_inicial': 0.89778, 'reglas_nuevas': 0.84119, 'gasto': -0.00092}
+w4 energia 15005 {'vida': 30000.0, 'anticipacion': 0.94454, 'anticipacion_inicial': 0.87057, 'reglas_nuevas': 0.87049, 'gasto': -0.00071}
+w4 prevista 15005 {'vida': 8850.0, 'anticipacion': 0.86261, 'anticipacion_inicial': 0.78322, 'reglas_nuevas': 0.87064, 'gasto': -0.00092}
+w4 informacion 15005 {'vida': 30000.0, 'anticipacion': 0.94018, 'anticipacion_inicial': 0.88612, 'reglas_nuevas': 0.90688, 'gasto': -0.00085}
+w4 energia_informacion 15005 {'vida': 8050.0, 'anticipacion': 0.86031, 'anticipacion_inicial': 0.76011, 'reglas_nuevas': 0.87621, 'gasto': -0.0008}
+w4 siempre 15005 {'vida': 30000.0, 'anticipacion': 0.96266, 'anticipacion_inicial': 0.90129, 'reglas_nuevas': 0.90639, 'gasto': -0.00121}
+w4 sesgos 15005 {'vida': 30000.0, 'anticipacion': 0.95928, 'anticipacion_inicial': 0.94497, 'reglas_nuevas': 0.90685, 'gasto': -0.00106}
+w4 norma_paso 15005 {'vida': 30000.0, 'anticipacion': 0.96773, 'anticipacion_inicial': 0.93969, 'reglas_nuevas': 0.93001, 'gasto': -0.0009}
+w4 default 15006 {'vida': 19252.0, 'anticipacion': 0.92951, 'anticipacion_inicial': 0.8767, 'reglas_nuevas': 0.91008, 'gasto': -0.00105}
+w4 reactivacion 15006 {'vida': 30000.0, 'anticipacion': 0.95717, 'anticipacion_inicial': 0.89661, 'reglas_nuevas': 0.84467, 'gasto': -0.00063}
+w4 reactivacion_rafaga 15006 {'vida': 30000.0, 'anticipacion': 0.95343, 'anticipacion_inicial': 0.91691, 'reglas_nuevas': 0.91437, 'gasto': -0.00044}
+w4 emocion 15006 {'vida': 30000.0, 'anticipacion': 0.95076, 'anticipacion_inicial': 0.91488, 'reglas_nuevas': 0.90359, 'gasto': -0.00106}
+w4 temperatura 15006 {'vida': 30000.0, 'anticipacion': 0.97123, 'anticipacion_inicial': 0.93119, 'reglas_nuevas': 0.92804, 'gasto': -0.00108}
+w4 ganancia 15006 {'vida': 30000.0, 'anticipacion': 0.95551, 'anticipacion_inicial': 0.91214, 'reglas_nuevas': 0.9076, 'gasto': -0.00119}
+w4 progreso 15006 {'vida': 30000.0, 'anticipacion': 0.89406, 'anticipacion_inicial': 0.87689, 'reglas_nuevas': 0.88401, 'gasto': -0.00117}
+w4 traza 15006 {'vida': 7682.0, 'anticipacion': 0.87131, 'anticipacion_inicial': 0.76639, 'reglas_nuevas': 0.89892, 'gasto': -0.0012}
+w4 traza_x6 15006 {'vida': 8836.0, 'anticipacion': 0.94083, 'anticipacion_inicial': 0.9007, 'reglas_nuevas': 0.92648, 'gasto': -0.00101}
+w4 critico 15006 {'vida': 30000.0, 'anticipacion': 0.94275, 'anticipacion_inicial': 0.90432, 'reglas_nuevas': 0.90766, 'gasto': -0.00116}
+w4 traza_critico 15006 {'vida': 30000.0, 'anticipacion': 0.95479, 'anticipacion_inicial': 0.9147, 'reglas_nuevas': 0.92373, 'gasto': -0.00106}
+w4 periodo_modo 15006 {'vida': 30000.0, 'anticipacion': 0.9444, 'anticipacion_inicial': 0.88533, 'reglas_nuevas': 0.90082, 'gasto': -0.00093}
+w4 periodo 15006 {'vida': 30000.0, 'anticipacion': 0.94543, 'anticipacion_inicial': 0.88682, 'reglas_nuevas': 0.92535, 'gasto': -0.00126}
+w4 modo 15006 {'vida': 30000.0, 'anticipacion': 0.95777, 'anticipacion_inicial': 0.89272, 'reglas_nuevas': 0.89379, 'gasto': -0.00095}
+w4 energia 15006 {'vida': 30000.0, 'anticipacion': 0.94899, 'anticipacion_inicial': 0.88671, 'reglas_nuevas': 0.8779, 'gasto': -0.00087}
+w4 prevista 15006 {'vida': 30000.0, 'anticipacion': 0.94017, 'anticipacion_inicial': 0.88637, 'reglas_nuevas': 0.90838, 'gasto': -0.00083}
+w4 informacion 15006 {'vida': 10642.0, 'anticipacion': 0.87796, 'anticipacion_inicial': 0.83705, 'reglas_nuevas': 0.87582, 'gasto': -0.00103}
+w4 energia_informacion 15006 {'vida': 17696.0, 'anticipacion': 0.79816, 'anticipacion_inicial': 0.79617, 'reglas_nuevas': 0.68181, 'gasto': -0.0007}
+w4 siempre 15006 {'vida': 30000.0, 'anticipacion': 0.9584, 'anticipacion_inicial': 0.91501, 'reglas_nuevas': 0.90859, 'gasto': -0.00132}
+w4 sesgos 15006 {'vida': 30000.0, 'anticipacion': 0.95738, 'anticipacion_inicial': 0.8878, 'reglas_nuevas': 0.88255, 'gasto': -0.00104}
+w4 norma_paso 15006 {'vida': 7142.0, 'anticipacion': 0.83292, 'anticipacion_inicial': 0.81264, 'reglas_nuevas': 0.82217, 'gasto': -0.00145}
+w4 default 15007 {'vida': 30000.0, 'anticipacion': 0.93108, 'anticipacion_inicial': 0.86899, 'reglas_nuevas': 0.87311, 'gasto': -0.00088}
+w4 reactivacion 15007 {'vida': 30000.0, 'anticipacion': 0.95027, 'anticipacion_inicial': 0.88655, 'reglas_nuevas': 0.83637, 'gasto': -0.00078}
+w4 reactivacion_rafaga 15007 {'vida': 30000.0, 'anticipacion': 0.94011, 'anticipacion_inicial': 0.8845, 'reglas_nuevas': 0.91248, 'gasto': -0.00033}
+w4 emocion 15007 {'vida': 30000.0, 'anticipacion': 0.9549, 'anticipacion_inicial': 0.91743, 'reglas_nuevas': 0.83637, 'gasto': -0.00095}
+w4 temperatura 15007 {'vida': 30000.0, 'anticipacion': 0.948, 'anticipacion_inicial': 0.8757, 'reglas_nuevas': 0.84038, 'gasto': -0.00086}
+w4 ganancia 15007 {'vida': 30000.0, 'anticipacion': 0.90086, 'anticipacion_inicial': 0.83869, 'reglas_nuevas': 0.83917, 'gasto': -0.00099}
+w4 progreso 15007 {'vida': 6968.0, 'anticipacion': 0.79474, 'anticipacion_inicial': 0.65902, 'reglas_nuevas': 0.85261, 'gasto': -0.0012}
+w4 traza 15007 {'vida': 30000.0, 'anticipacion': 0.95018, 'anticipacion_inicial': 0.88851, 'reglas_nuevas': 0.92377, 'gasto': -0.0009}
+w4 traza_x6 15007 {'vida': 30000.0, 'anticipacion': 0.96018, 'anticipacion_inicial': 0.89034, 'reglas_nuevas': 0.92237, 'gasto': -0.00103}
+w4 critico 15007 {'vida': 24117.0, 'anticipacion': 0.93082, 'anticipacion_inicial': 0.89074, 'reglas_nuevas': 0.84357, 'gasto': -0.00101}
+w4 traza_critico 15007 {'vida': 29334.0, 'anticipacion': 0.94259, 'anticipacion_inicial': 0.9146, 'reglas_nuevas': 0.8403, 'gasto': -0.00095}
+w4 periodo_modo 15007 {'vida': 30000.0, 'anticipacion': 0.92737, 'anticipacion_inicial': 0.83246, 'reglas_nuevas': 0.91664, 'gasto': -0.00083}
+w4 periodo 15007 {'vida': 30000.0, 'anticipacion': 0.91342, 'anticipacion_inicial': 0.81037, 'reglas_nuevas': 0.88569, 'gasto': -0.00093}
+w4 modo 15007 {'vida': 30000.0, 'anticipacion': 0.94739, 'anticipacion_inicial': 0.87217, 'reglas_nuevas': 0.81561, 'gasto': -0.00088}
+w4 energia 15007 {'vida': 30000.0, 'anticipacion': 0.93182, 'anticipacion_inicial': 0.88414, 'reglas_nuevas': 0.84974, 'gasto': -0.00076}
+w4 prevista 15007 {'vida': 30000.0, 'anticipacion': 0.92735, 'anticipacion_inicial': 0.86857, 'reglas_nuevas': 0.79773, 'gasto': -0.0008}
+w4 informacion 15007 {'vida': 30000.0, 'anticipacion': 0.93167, 'anticipacion_inicial': 0.8852, 'reglas_nuevas': 0.86769, 'gasto': -0.00091}
+w4 energia_informacion 15007 {'vida': 5535.0, 'anticipacion': 0.83961, 'anticipacion_inicial': 0.67714, 'reglas_nuevas': 0.57006, 'gasto': -0.001}
+w4 siempre 15007 {'vida': 30000.0, 'anticipacion': 0.9509, 'anticipacion_inicial': 0.88972, 'reglas_nuevas': 0.88346, 'gasto': -0.00129}
+w4 sesgos 15007 {'vida': 30000.0, 'anticipacion': 0.95494, 'anticipacion_inicial': 0.90416, 'reglas_nuevas': 0.86577, 'gasto': -0.00103}
+w4 norma_paso 15007 {'vida': 26269.0, 'anticipacion': 0.94318, 'anticipacion_inicial': 0.87415, 'reglas_nuevas': 0.89119, 'gasto': -0.0011}
+w4 default 15008 {'vida': 30000.0, 'anticipacion': 0.93292, 'anticipacion_inicial': 0.89964, 'reglas_nuevas': 0.88942, 'gasto': -0.00098}
+w4 reactivacion 15008 {'vida': 14479.0, 'anticipacion': 0.92268, 'anticipacion_inicial': 0.85879, 'reglas_nuevas': 0.88143, 'gasto': -0.0008}
+w4 reactivacion_rafaga 15008 {'vida': 30000.0, 'anticipacion': 0.94338, 'anticipacion_inicial': 0.90615, 'reglas_nuevas': 0.90236, 'gasto': -0.0003}
+w4 emocion 15008 {'vida': 17834.0, 'anticipacion': 0.93068, 'anticipacion_inicial': 0.85014, 'reglas_nuevas': 0.83309, 'gasto': -0.00105}
+w4 temperatura 15008 {'vida': 18549.0, 'anticipacion': 0.93046, 'anticipacion_inicial': 0.90214, 'reglas_nuevas': 0.84186, 'gasto': -0.00107}
+w4 ganancia 15008 {'vida': 17033.0, 'anticipacion': 0.9217, 'anticipacion_inicial': 0.89582, 'reglas_nuevas': 0.88082, 'gasto': -0.001}
+w4 progreso 15008 {'vida': 11649.0, 'anticipacion': 0.904, 'anticipacion_inicial': 0.89071, 'reglas_nuevas': 0.88334, 'gasto': -0.00098}
+w4 traza 15008 {'vida': 30000.0, 'anticipacion': 0.93563, 'anticipacion_inicial': 0.90241, 'reglas_nuevas': 0.89349, 'gasto': -0.00086}
+w4 traza_x6 15008 {'vida': 4375.0, 'anticipacion': 0.9158, 'anticipacion_inicial': 0.80328, 'reglas_nuevas': nan, 'gasto': -0.00103}
+w4 critico 15008 {'vida': 23427.0, 'anticipacion': 0.93948, 'anticipacion_inicial': 0.92051, 'reglas_nuevas': 0.87212, 'gasto': -0.00096}
+w4 traza_critico 15008 {'vida': 21343.0, 'anticipacion': 0.9112, 'anticipacion_inicial': 0.86075, 'reglas_nuevas': 0.85173, 'gasto': -0.00084}
+w4 periodo_modo 15008 {'vida': 30000.0, 'anticipacion': 0.94252, 'anticipacion_inicial': 0.88543, 'reglas_nuevas': 0.893, 'gasto': -0.00108}
+w4 periodo 15008 {'vida': 30000.0, 'anticipacion': 0.8968, 'anticipacion_inicial': 0.89968, 'reglas_nuevas': 0.80172, 'gasto': -0.00096}
+w4 modo 15008 {'vida': 30000.0, 'anticipacion': 0.96173, 'anticipacion_inicial': 0.91857, 'reglas_nuevas': 0.81603, 'gasto': -0.00101}
+w4 energia 15008 {'vida': 30000.0, 'anticipacion': 0.91018, 'anticipacion_inicial': 0.87939, 'reglas_nuevas': 0.83507, 'gasto': -0.00087}
+w4 prevista 15008 {'vida': 21665.0, 'anticipacion': 0.90886, 'anticipacion_inicial': 0.86502, 'reglas_nuevas': 0.7849, 'gasto': -0.00088}
+w4 informacion 15008 {'vida': 30000.0, 'anticipacion': 0.92945, 'anticipacion_inicial': 0.92227, 'reglas_nuevas': 0.80513, 'gasto': -0.00094}
+w4 energia_informacion 15008 {'vida': 6606.0, 'anticipacion': 0.83179, 'anticipacion_inicial': 0.80745, 'reglas_nuevas': 0.79337, 'gasto': -0.0009}
+w4 siempre 15008 {'vida': 30000.0, 'anticipacion': 0.9628, 'anticipacion_inicial': 0.92396, 'reglas_nuevas': 0.83204, 'gasto': -0.00132}
+w4 sesgos 15008 {'vida': 30000.0, 'anticipacion': 0.9651, 'anticipacion_inicial': 0.92381, 'reglas_nuevas': 0.88595, 'gasto': -0.00088}
+w4 norma_paso 15008 {'vida': 30000.0, 'anticipacion': 0.94018, 'anticipacion_inicial': 0.90353, 'reglas_nuevas': 0.88842, 'gasto': -0.0009}
+w4 default 15009 {'vida': 30000.0, 'anticipacion': 0.93194, 'anticipacion_inicial': 0.87644, 'reglas_nuevas': 0.87833, 'gasto': -0.00104}
+w4 reactivacion 15009 {'vida': 30000.0, 'anticipacion': 0.94206, 'anticipacion_inicial': 0.89508, 'reglas_nuevas': 0.92621, 'gasto': -0.00074}
+w4 reactivacion_rafaga 15009 {'vida': 30000.0, 'anticipacion': 0.96172, 'anticipacion_inicial': 0.93061, 'reglas_nuevas': 0.86665, 'gasto': -0.00039}
+w4 emocion 15009 {'vida': 30000.0, 'anticipacion': 0.92825, 'anticipacion_inicial': 0.88874, 'reglas_nuevas': 0.86783, 'gasto': -0.00113}
+w4 temperatura 15009 {'vida': 30000.0, 'anticipacion': 0.9462, 'anticipacion_inicial': 0.90269, 'reglas_nuevas': 0.906, 'gasto': -0.0011}
+w4 ganancia 15009 {'vida': 30000.0, 'anticipacion': 0.94095, 'anticipacion_inicial': 0.91154, 'reglas_nuevas': 0.87682, 'gasto': -0.00104}
+w4 progreso 15009 {'vida': 30000.0, 'anticipacion': 0.92176, 'anticipacion_inicial': 0.88941, 'reglas_nuevas': 0.85158, 'gasto': -0.0011}
+w4 traza 15009 {'vida': 30000.0, 'anticipacion': 0.93152, 'anticipacion_inicial': 0.92214, 'reglas_nuevas': 0.90176, 'gasto': -0.00106}
+w4 traza_x6 15009 {'vida': 13246.0, 'anticipacion': 0.89724, 'anticipacion_inicial': 0.77831, 'reglas_nuevas': 0.73504, 'gasto': -0.00109}
+w4 critico 15009 {'vida': 24189.0, 'anticipacion': 0.9375, 'anticipacion_inicial': 0.89003, 'reglas_nuevas': 0.83613, 'gasto': -0.0011}
+w4 traza_critico 15009 {'vida': 30000.0, 'anticipacion': 0.92281, 'anticipacion_inicial': 0.8982, 'reglas_nuevas': 0.86597, 'gasto': -0.0011}
+w4 periodo_modo 15009 {'vida': 30000.0, 'anticipacion': 0.87985, 'anticipacion_inicial': 0.79683, 'reglas_nuevas': 0.81929, 'gasto': -0.00093}
+w4 periodo 15009 {'vida': 30000.0, 'anticipacion': 0.95372, 'anticipacion_inicial': 0.92678, 'reglas_nuevas': 0.91514, 'gasto': -0.00099}
+w4 modo 15009 {'vida': 30000.0, 'anticipacion': 0.95257, 'anticipacion_inicial': 0.89927, 'reglas_nuevas': 0.89361, 'gasto': -0.001}
+w4 energia 15009 {'vida': 13622.0, 'anticipacion': 0.87304, 'anticipacion_inicial': 0.82313, 'reglas_nuevas': 0.77085, 'gasto': -0.00092}
+w4 prevista 15009 {'vida': 28403.0, 'anticipacion': 0.93996, 'anticipacion_inicial': 0.90347, 'reglas_nuevas': 0.81956, 'gasto': -0.00081}
+w4 informacion 15009 {'vida': 4602.0, 'anticipacion': 0.81753, 'anticipacion_inicial': 0.734, 'reglas_nuevas': 0.80616, 'gasto': -0.00125}
+w4 energia_informacion 15009 {'vida': 12623.0, 'anticipacion': 0.84604, 'anticipacion_inicial': 0.82633, 'reglas_nuevas': 0.8723, 'gasto': -0.00075}
+w4 siempre 15009 {'vida': 30000.0, 'anticipacion': 0.94858, 'anticipacion_inicial': 0.90892, 'reglas_nuevas': 0.88991, 'gasto': -0.00137}
+w4 sesgos 15009 {'vida': 30000.0, 'anticipacion': 0.96015, 'anticipacion_inicial': 0.92572, 'reglas_nuevas': 0.87221, 'gasto': -0.00112}
+w4 norma_paso 15009 {'vida': 30000.0, 'anticipacion': 0.92594, 'anticipacion_inicial': 0.8584, 'reglas_nuevas': 0.86902, 'gasto': -0.00112}
+carro default 15000 {'final': 443.43, 'rapidez': -19967.0, 'gasto': -0.00081}
+carro reactivacion 15000 {'final': 403.72, 'rapidez': -15443.0, 'gasto': -0.00055}
+carro reactivacion_rafaga 15000 {'final': 412.15, 'rapidez': -15436.0, 'gasto': -0.00028}
+carro emocion 15000 {'final': 369.11, 'rapidez': -16922.0, 'gasto': -0.00106}
+carro temperatura 15000 {'final': 399.98, 'rapidez': -15846.0, 'gasto': -0.00111}
+carro ganancia 15000 {'final': 418.27, 'rapidez': -16821.0, 'gasto': -0.00079}
+carro traza 15000 {'final': 184.38, 'rapidez': -13834.0, 'gasto': -0.00106}
+carro traza_x6 15000 {'final': 321.53, 'rapidez': -11139.0, 'gasto': -0.00116}
+carro critico 15000 {'final': 158.39, 'rapidez': -12583.0, 'gasto': -0.00117}
+carro traza_critico 15000 {'final': 53.65, 'rapidez': -31013.0, 'gasto': -0.00116}
+carro periodo_modo 15000 {'final': 409.07, 'rapidez': -16482.0, 'gasto': -0.001}
+carro periodo 15000 {'final': 443.43, 'rapidez': -19967.0, 'gasto': -0.00081}
+carro modo 15000 {'final': 455.32, 'rapidez': -20477.0, 'gasto': -0.0008}
+carro energia 15000 {'final': 429.41, 'rapidez': -17765.0, 'gasto': -0.00058}
+carro prevista 15000 {'final': 452.52, 'rapidez': -20837.0, 'gasto': -0.00073}
+carro informacion 15000 {'final': 440.69, 'rapidez': -20828.0, 'gasto': -0.0006}
+carro energia_informacion 15000 {'final': 437.76, 'rapidez': -18938.0, 'gasto': -0.00043}
+carro siempre 15000 {'final': 451.34, 'rapidez': -20155.0, 'gasto': -0.0013}
+carro sesgos 15000 {'final': 401.94, 'rapidez': -20227.0, 'gasto': -0.00103}
+carro no_sensorial 15000 {'final': 414.1, 'rapidez': -16694.0, 'gasto': -0.0009}
+carro norma_paso 15000 {'final': 420.57, 'rapidez': -20240.0, 'gasto': -0.00107}
+carro default 15001 {'final': 420.98, 'rapidez': -21846.0, 'gasto': -0.00077}
+carro reactivacion 15001 {'final': 417.32, 'rapidez': -18611.0, 'gasto': -0.00046}
+carro reactivacion_rafaga 15001 {'final': 386.99, 'rapidez': -15212.0, 'gasto': -0.00024}
+carro emocion 15001 {'final': 410.47, 'rapidez': -15446.0, 'gasto': -0.00088}
+carro temperatura 15001 {'final': 411.2, 'rapidez': -16278.0, 'gasto': -0.00078}
+carro ganancia 15001 {'final': 425.33, 'rapidez': -16566.0, 'gasto': -0.00071}
+carro traza 15001 {'final': 225.14, 'rapidez': -13150.0, 'gasto': -0.001}
+carro traza_x6 15001 {'final': 427.41, 'rapidez': -14222.0, 'gasto': -0.00089}
+carro critico 15001 {'final': 323.58, 'rapidez': -12469.0, 'gasto': -0.00081}
+carro traza_critico 15001 {'final': 82.96, 'rapidez': -50000.0, 'gasto': -0.00092}
+carro periodo_modo 15001 {'final': 421.6, 'rapidez': -12535.0, 'gasto': -0.0008}
+carro periodo 15001 {'final': 420.98, 'rapidez': -21846.0, 'gasto': -0.00077}
+carro modo 15001 {'final': 433.73, 'rapidez': -23089.0, 'gasto': -0.0008}
+carro energia 15001 {'final': 438.34, 'rapidez': -24015.0, 'gasto': -0.00058}
+carro prevista 15001 {'final': 428.68, 'rapidez': -22699.0, 'gasto': -0.00066}
+carro informacion 15001 {'final': 415.93, 'rapidez': -22934.0, 'gasto': -0.00058}
+carro energia_informacion 15001 {'final': 419.99, 'rapidez': -23477.0, 'gasto': -0.00042}
+carro siempre 15001 {'final': 430.19, 'rapidez': -22023.0, 'gasto': -0.00129}
+carro sesgos 15001 {'final': 439.87, 'rapidez': -17791.0, 'gasto': -0.00089}
+carro no_sensorial 15001 {'final': 399.02, 'rapidez': -18391.0, 'gasto': -0.00069}
+carro norma_paso 15001 {'final': 393.09, 'rapidez': -21506.0, 'gasto': -0.00078}
+carro default 15002 {'final': 439.66, 'rapidez': -25611.0, 'gasto': -0.00094}
+carro reactivacion 15002 {'final': 426.19, 'rapidez': -18280.0, 'gasto': -0.0009}
+carro reactivacion_rafaga 15002 {'final': 383.75, 'rapidez': -21682.0, 'gasto': -0.00038}
+carro emocion 15002 {'final': 412.33, 'rapidez': -15841.0, 'gasto': -0.00119}
+carro temperatura 15002 {'final': 415.72, 'rapidez': -26114.0, 'gasto': -0.00088}
+carro ganancia 15002 {'final': 436.28, 'rapidez': -14614.0, 'gasto': -0.00113}
+carro traza 15002 {'final': 267.29, 'rapidez': -12670.0, 'gasto': -0.00105}
+carro traza_x6 15002 {'final': 328.86, 'rapidez': -11328.0, 'gasto': -0.00131}
+carro critico 15002 {'final': 407.25, 'rapidez': -11492.0, 'gasto': -0.00108}
+carro traza_critico 15002 {'final': 9.36, 'rapidez': -50000.0, 'gasto': -0.00107}
+carro periodo_modo 15002 {'final': 408.9, 'rapidez': -12451.0, 'gasto': -0.00097}
+carro periodo 15002 {'final': 456.21, 'rapidez': -23212.0, 'gasto': -0.00082}
+carro modo 15002 {'final': 435.25, 'rapidez': -26299.0, 'gasto': -0.00092}
+carro energia 15002 {'final': 455.16, 'rapidez': -25777.0, 'gasto': -0.00065}
+carro prevista 15002 {'final': 447.11, 'rapidez': -26209.0, 'gasto': -0.00077}
+carro informacion 15002 {'final': 444.12, 'rapidez': -26351.0, 'gasto': -0.0007}
+carro energia_informacion 15002 {'final': 441.37, 'rapidez': -24634.0, 'gasto': -0.0005}
+carro siempre 15002 {'final': 457.43, 'rapidez': -27334.0, 'gasto': -0.00134}
+carro sesgos 15002 {'final': 399.6, 'rapidez': -14714.0, 'gasto': -0.00104}
+carro no_sensorial 15002 {'final': 455.77, 'rapidez': -23077.0, 'gasto': -0.00108}
+carro norma_paso 15002 {'final': 435.56, 'rapidez': -24282.0, 'gasto': -0.00108}
+carro default 15003 {'final': 406.92, 'rapidez': -11095.0, 'gasto': -0.00102}
+carro reactivacion 15003 {'final': 419.79, 'rapidez': -15729.0, 'gasto': -0.00066}
+carro reactivacion_rafaga 15003 {'final': 409.36, 'rapidez': -13109.0, 'gasto': -0.00033}
+carro emocion 15003 {'final': 401.76, 'rapidez': -11807.0, 'gasto': -0.00113}
+carro temperatura 15003 {'final': 357.11, 'rapidez': -11790.0, 'gasto': -0.001}
+carro ganancia 15003 {'final': 416.25, 'rapidez': -11855.0, 'gasto': -0.00098}
+carro traza 15003 {'final': 264.3, 'rapidez': -23498.0, 'gasto': -0.00113}
+carro traza_x6 15003 {'final': 216.27, 'rapidez': -12888.0, 'gasto': -0.00118}
+carro critico 15003 {'final': 257.38, 'rapidez': -11736.0, 'gasto': -0.00118}
+carro traza_critico 15003 {'final': 9.44, 'rapidez': -50000.0, 'gasto': -0.00085}
+carro periodo_modo 15003 {'final': 439.75, 'rapidez': -14238.0, 'gasto': -0.00092}
+carro periodo 15003 {'final': 406.92, 'rapidez': -11095.0, 'gasto': -0.00102}
+carro modo 15003 {'final': 407.03, 'rapidez': -11095.0, 'gasto': -0.00095}
+carro energia 15003 {'final': 394.91, 'rapidez': -11219.0, 'gasto': -0.00082}
+carro prevista 15003 {'final': 403.81, 'rapidez': -11095.0, 'gasto': -0.00103}
+carro informacion 15003 {'final': 402.95, 'rapidez': -11095.0, 'gasto': -0.00089}
+carro energia_informacion 15003 {'final': 404.17, 'rapidez': -11200.0, 'gasto': -0.00051}
+carro siempre 15003 {'final': 406.16, 'rapidez': -11095.0, 'gasto': -0.00126}
+carro sesgos 15003 {'final': 424.38, 'rapidez': -15578.0, 'gasto': -0.00109}
+carro no_sensorial 15003 {'final': 403.91, 'rapidez': -14474.0, 'gasto': -0.00098}
+carro norma_paso 15003 {'final': 424.7, 'rapidez': -17016.0, 'gasto': -0.00088}
+carro default 15004 {'final': 426.53, 'rapidez': -18102.0, 'gasto': -0.00077}
+carro reactivacion 15004 {'final': 385.01, 'rapidez': -14490.0, 'gasto': -0.00059}
+carro reactivacion_rafaga 15004 {'final': 376.44, 'rapidez': -16090.0, 'gasto': -0.0004}
+carro emocion 15004 {'final': 446.81, 'rapidez': -19916.0, 'gasto': -0.00077}
+carro temperatura 15004 {'final': 428.36, 'rapidez': -11165.0, 'gasto': -0.00074}
+carro ganancia 15004 {'final': 396.71, 'rapidez': -16946.0, 'gasto': -0.00075}
+carro traza 15004 {'final': 221.67, 'rapidez': -13393.0, 'gasto': -0.00116}
+carro traza_x6 15004 {'final': 228.32, 'rapidez': -11782.0, 'gasto': -0.00112}
+carro critico 15004 {'final': 255.26, 'rapidez': -11276.0, 'gasto': -0.00087}
+carro traza_critico 15004 {'final': 9.51, 'rapidez': -50000.0, 'gasto': -0.00114}
+carro periodo_modo 15004 {'final': 336.32, 'rapidez': -14008.0, 'gasto': -0.00125}
+carro periodo 15004 {'final': 432.35, 'rapidez': -17141.0, 'gasto': -0.00073}
+carro modo 15004 {'final': 413.36, 'rapidez': -18242.0, 'gasto': -0.00069}
+carro energia 15004 {'final': 439.97, 'rapidez': -18303.0, 'gasto': -0.00056}
+carro prevista 15004 {'final': 432.4, 'rapidez': -17887.0, 'gasto': -0.00063}
+carro informacion 15004 {'final': 431.8, 'rapidez': -18404.0, 'gasto': -0.00055}
+carro energia_informacion 15004 {'final': 423.55, 'rapidez': -19114.0, 'gasto': -0.00042}
+carro siempre 15004 {'final': 444.9, 'rapidez': -18524.0, 'gasto': -0.0013}
+carro sesgos 15004 {'final': 450.41, 'rapidez': -20800.0, 'gasto': -0.00106}
+carro no_sensorial 15004 {'final': 440.12, 'rapidez': -18473.0, 'gasto': -0.00083}
+carro norma_paso 15004 {'final': 437.26, 'rapidez': -23548.0, 'gasto': -0.00087}
+carro default 15005 {'final': 448.84, 'rapidez': -21933.0, 'gasto': -0.00089}
+carro reactivacion 15005 {'final': 404.48, 'rapidez': -16229.0, 'gasto': -0.00052}
+carro reactivacion_rafaga 15005 {'final': 449.9, 'rapidez': -20555.0, 'gasto': -0.00031}
+carro emocion 15005 {'final': 454.21, 'rapidez': -16750.0, 'gasto': -0.00079}
+carro temperatura 15005 {'final': 425.99, 'rapidez': -24422.0, 'gasto': -0.00068}
+carro ganancia 15005 {'final': 440.83, 'rapidez': -18776.0, 'gasto': -0.00074}
+carro traza 15005 {'final': 157.9, 'rapidez': -13811.0, 'gasto': -0.00104}
+carro traza_x6 15005 {'final': 438.56, 'rapidez': -12929.0, 'gasto': -0.0009}
+carro critico 15005 {'final': 418.93, 'rapidez': -11271.0, 'gasto': -0.0008}
+carro traza_critico 15005 {'final': 9.38, 'rapidez': -50000.0, 'gasto': -0.00084}
+carro periodo_modo 15005 {'final': 448.1, 'rapidez': -17192.0, 'gasto': -0.00067}
+carro periodo 15005 {'final': 449.92, 'rapidez': -22264.0, 'gasto': -0.00083}
+carro modo 15005 {'final': 448.83, 'rapidez': -22285.0, 'gasto': -0.00075}
+carro energia 15005 {'final': 447.96, 'rapidez': -22653.0, 'gasto': -0.00058}
+carro prevista 15005 {'final': 449.65, 'rapidez': -21912.0, 'gasto': -0.00069}
+carro informacion 15005 {'final': 452.14, 'rapidez': -22709.0, 'gasto': -0.00055}
+carro energia_informacion 15005 {'final': 434.1, 'rapidez': -22656.0, 'gasto': -0.00041}
+carro siempre 15005 {'final': 448.55, 'rapidez': -22023.0, 'gasto': -0.00132}
+carro sesgos 15005 {'final': 463.63, 'rapidez': -22586.0, 'gasto': -0.00073}
+carro no_sensorial 15005 {'final': 464.34, 'rapidez': -24241.0, 'gasto': -0.00075}
+carro norma_paso 15005 {'final': 446.4, 'rapidez': -22865.0, 'gasto': -0.0009}
+carro default 15006 {'final': 432.44, 'rapidez': -21018.0, 'gasto': -0.00079}
+carro reactivacion 15006 {'final': 415.07, 'rapidez': -18383.0, 'gasto': -0.00054}
+carro reactivacion_rafaga 15006 {'final': 412.31, 'rapidez': -17092.0, 'gasto': -0.00025}
+carro emocion 15006 {'final': 418.21, 'rapidez': -12155.0, 'gasto': -0.00089}
+carro temperatura 15006 {'final': 438.65, 'rapidez': -22059.0, 'gasto': -0.00099}
+carro ganancia 15006 {'final': 421.78, 'rapidez': -13265.0, 'gasto': -0.00073}
+carro traza 15006 {'final': 171.63, 'rapidez': -12440.0, 'gasto': -0.00104}
+carro traza_x6 15006 {'final': 346.81, 'rapidez': -11049.0, 'gasto': -0.00103}
+carro critico 15006 {'final': 261.71, 'rapidez': -15882.0, 'gasto': -0.00079}
+carro traza_critico 15006 {'final': 9.47, 'rapidez': -50000.0, 'gasto': -0.00098}
+carro periodo_modo 15006 {'final': 416.75, 'rapidez': -14545.0, 'gasto': -0.00082}
+carro periodo 15006 {'final': 428.9, 'rapidez': -14086.0, 'gasto': -0.00081}
+carro modo 15006 {'final': 429.87, 'rapidez': -20680.0, 'gasto': -0.00076}
+carro energia 15006 {'final': 431.07, 'rapidez': -20548.0, 'gasto': -0.00057}
+carro prevista 15006 {'final': 433.08, 'rapidez': -20975.0, 'gasto': -0.00061}
+carro informacion 15006 {'final': 432.44, 'rapidez': -20125.0, 'gasto': -0.00054}
+carro energia_informacion 15006 {'final': 454.03, 'rapidez': -22933.0, 'gasto': -0.00041}
+carro siempre 15006 {'final': 437.94, 'rapidez': -20603.0, 'gasto': -0.00131}
+carro sesgos 15006 {'final': 419.74, 'rapidez': -16927.0, 'gasto': -0.00089}
+carro no_sensorial 15006 {'final': 375.65, 'rapidez': -15108.0, 'gasto': -0.0008}
+carro norma_paso 15006 {'final': 445.51, 'rapidez': -22384.0, 'gasto': -0.00093}
+carro default 15007 {'final': 425.16, 'rapidez': -19662.0, 'gasto': -0.00092}
+carro reactivacion 15007 {'final': 450.88, 'rapidez': -21689.0, 'gasto': -0.00064}
+carro reactivacion_rafaga 15007 {'final': 441.84, 'rapidez': -22260.0, 'gasto': -0.00026}
+carro emocion 15007 {'final': 401.68, 'rapidez': -19927.0, 'gasto': -0.00103}
+carro temperatura 15007 {'final': 405.99, 'rapidez': -16827.0, 'gasto': -0.00102}
+carro ganancia 15007 {'final': 422.18, 'rapidez': -20749.0, 'gasto': -0.00074}
+carro traza 15007 {'final': 129.91, 'rapidez': -11968.0, 'gasto': -0.00098}
+carro traza_x6 15007 {'final': 406.16, 'rapidez': -11249.0, 'gasto': -0.00082}
+carro critico 15007 {'final': 270.25, 'rapidez': -16289.0, 'gasto': -0.00105}
+carro traza_critico 15007 {'final': 9.35, 'rapidez': -50000.0, 'gasto': -0.00081}
+carro periodo_modo 15007 {'final': 265.84, 'rapidez': -15050.0, 'gasto': -0.0009}
+carro periodo 15007 {'final': 444.22, 'rapidez': -20296.0, 'gasto': -0.00089}
+carro modo 15007 {'final': 401.79, 'rapidez': -19695.0, 'gasto': -0.001}
+carro energia 15007 {'final': 432.39, 'rapidez': -20959.0, 'gasto': -0.00059}
+carro prevista 15007 {'final': 424.1, 'rapidez': -19455.0, 'gasto': -0.00086}
+carro informacion 15007 {'final': 436.4, 'rapidez': -19890.0, 'gasto': -0.00062}
+carro energia_informacion 15007 {'final': 422.23, 'rapidez': -20160.0, 'gasto': -0.00041}
+carro siempre 15007 {'final': 402.09, 'rapidez': -19443.0, 'gasto': -0.00127}
+carro sesgos 15007 {'final': 438.13, 'rapidez': -17849.0, 'gasto': -0.00097}
+carro no_sensorial 15007 {'final': 437.23, 'rapidez': -24836.0, 'gasto': -0.00065}
+carro norma_paso 15007 {'final': 432.88, 'rapidez': -24078.0, 'gasto': -0.00073}
+carro default 15008 {'final': 445.98, 'rapidez': -25928.0, 'gasto': -0.00092}
+carro reactivacion 15008 {'final': 404.2, 'rapidez': -18432.0, 'gasto': -0.0006}
+carro reactivacion_rafaga 15008 {'final': 416.64, 'rapidez': -18952.0, 'gasto': -0.00029}
+carro emocion 15008 {'final': 456.38, 'rapidez': -17022.0, 'gasto': -0.00074}
+carro temperatura 15008 {'final': 430.94, 'rapidez': -24607.0, 'gasto': -0.00086}
+carro ganancia 15008 {'final': 435.93, 'rapidez': -20481.0, 'gasto': -0.00086}
+carro traza 15008 {'final': 118.96, 'rapidez': -13184.0, 'gasto': -0.00111}
+carro traza_x6 15008 {'final': 349.08, 'rapidez': -11422.0, 'gasto': -0.0011}
+carro critico 15008 {'final': 250.55, 'rapidez': -11496.0, 'gasto': -0.00081}
+carro traza_critico 15008 {'final': 51.74, 'rapidez': -33659.0, 'gasto': -0.00091}
+carro periodo_modo 15008 {'final': 405.43, 'rapidez': -22892.0, 'gasto': -0.00072}
+carro periodo 15008 {'final': 445.98, 'rapidez': -25928.0, 'gasto': -0.00092}
+carro modo 15008 {'final': 446.1, 'rapidez': -25828.0, 'gasto': -0.00075}
+carro energia 15008 {'final': 422.11, 'rapidez': -23965.0, 'gasto': -0.00065}
+carro prevista 15008 {'final': 446.62, 'rapidez': -25951.0, 'gasto': -0.0007}
+carro informacion 15008 {'final': 447.17, 'rapidez': -26398.0, 'gasto': -0.00063}
+carro energia_informacion 15008 {'final': 394.29, 'rapidez': -23976.0, 'gasto': -0.00048}
+carro siempre 15008 {'final': 441.8, 'rapidez': -25995.0, 'gasto': -0.00134}
+carro sesgos 15008 {'final': 459.5, 'rapidez': -29446.0, 'gasto': -0.00102}
+carro no_sensorial 15008 {'final': 379.73, 'rapidez': -21023.0, 'gasto': -0.00083}
+carro norma_paso 15008 {'final': 320.18, 'rapidez': -18408.0, 'gasto': -0.00096}
+carro default 15009 {'final': 454.01, 'rapidez': -18538.0, 'gasto': -0.00101}
+carro reactivacion 15009 {'final': 426.73, 'rapidez': -16357.0, 'gasto': -0.00057}
+carro reactivacion_rafaga 15009 {'final': 425.6, 'rapidez': -17431.0, 'gasto': -0.00031}
+carro emocion 15009 {'final': 386.03, 'rapidez': -14878.0, 'gasto': -0.00118}
+carro temperatura 15009 {'final': 456.66, 'rapidez': -11674.0, 'gasto': -0.001}
+carro ganancia 15009 {'final': 441.64, 'rapidez': -16109.0, 'gasto': -0.00082}
+carro traza 15009 {'final': 174.83, 'rapidez': -13563.0, 'gasto': -0.00116}
+carro traza_x6 15009 {'final': 370.51, 'rapidez': -11445.0, 'gasto': -0.00108}
+carro critico 15009 {'final': 392.63, 'rapidez': -11606.0, 'gasto': -0.00098}
+carro traza_critico 15009 {'final': 9.56, 'rapidez': -50000.0, 'gasto': -0.00104}
+carro periodo_modo 15009 {'final': 441.78, 'rapidez': -17622.0, 'gasto': -0.00091}
+carro periodo 15009 {'final': 454.01, 'rapidez': -18538.0, 'gasto': -0.00101}
+carro modo 15009 {'final': 452.04, 'rapidez': -18499.0, 'gasto': -0.00082}
+carro energia 15009 {'final': 453.05, 'rapidez': -18782.0, 'gasto': -0.00065}
+carro prevista 15009 {'final': 445.32, 'rapidez': -18651.0, 'gasto': -0.00083}
+carro informacion 15009 {'final': 449.49, 'rapidez': -18512.0, 'gasto': -0.00073}
+carro energia_informacion 15009 {'final': 412.62, 'rapidez': -18336.0, 'gasto': -0.00049}
+carro siempre 15009 {'final': 441.13, 'rapidez': -18888.0, 'gasto': -0.00133}
+carro sesgos 15009 {'final': 448.97, 'rapidez': -22115.0, 'gasto': -0.00079}
+carro no_sensorial 15009 {'final': 457.17, 'rapidez': -14136.0, 'gasto': -0.00098}
+carro norma_paso 15009 {'final': 372.18, 'rapidez': -24519.0, 'gasto': -0.00081}
