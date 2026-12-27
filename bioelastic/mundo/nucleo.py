@@ -84,7 +84,9 @@ def verificar() -> None:
             A, x, z = rng.standard_normal((m, n)), rng.standard_normal(n), rng.standard_normal(m)
             Af, xf, B = A.astype(np.float32), x.astype(np.float32), rng.standard_normal((n, m)).astype(np.float32)
             Bt = np.ascontiguousarray(Af.T)
-            for nombre, a, b in (("sgemv", f(0, m, n, 0, Af, xf, m), Af @ xf), ("dgemv", f(0, m, n, 0, A, x, m), A @ x),
+            zf = z.astype(np.float32)
+            for nombre, a, b in (("sgemv", f(0, m, n, 0, Af, xf, m), Af @ xf), ("sgemv_n", f(6, m, n, n, Af, zf, n), (zf[None] @ Af)[0]),
+                                 ("sgemv_n", f(6, m, n - 5, n, Af, zf, n - 5), (zf[None] @ Af[:, :n - 5])[0]), ("dgemv", f(0, m, n, 0, A, x, m), A @ x),
                                  ("dgemv_n", f(1, m, n, 0, A, z, n), (z[None] @ A)[0]),
                                  ("sgemm", f(2, m, m, n, Af, B, (m, m)), Af @ B),
                                  ("sgemm", f(2, n, n, m, Bt, Af, (n, n)), Bt @ (Af + 0)),
