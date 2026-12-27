@@ -93,10 +93,14 @@ def correr(banco, capas, kw, etas, semillas, n, diag=False):
     p = Pila(f.entrada, capas, f.clases, [s for _, s in comb], regla, [e for e, _ in comb], **kw)
     t = time.time()
     ok, cred, marcas = [], [], set(np.linspace(0, n - 1, 41).astype(int)[1:].tolist())
-    for i, (X, y) in enumerate(f.lotes(1)):
-        ok.append(p.aprender(X, y)[:, 0])
-        if diag and i in marcas:
-            cred.append(p.credito(f.X[:, :200], f.y[:, :200]))
+    if os.environ.get("BIOELASTIC_NUCLEO") == "1":              # el mismo flujo en Rust, bit a bit
+        from bioelastic.dendritas import nucleo_capas
+        ok = nucleo_capas.vivir(p, f, marcas if diag else (), lambda i: cred.append(p.credito(f.X[:, :200], f.y[:, :200])))
+    else:
+        for i, (X, y) in enumerate(f.lotes(1)):
+            ok.append(p.aprender(X, y)[:, 0])
+            if diag and i in marcas:
+                cred.append(p.credito(f.X[:, :200], f.y[:, :200]))
     ok = np.array(ok, float)
     Z, o, spk, vu = p.codigos(f.X[:, f.examen:])
     y = f.y[:, f.examen:]
