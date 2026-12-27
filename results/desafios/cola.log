@@ -183,3 +183,11 @@ quietud suf 10003 [('bajo', 27522, True, 0.704), ('bajo', 200000, False, 0.998)]
 quietud suf_alerta 10003 [('bajo', 27522, True, 0.704), ('bajo', 200000, False, 0.996)] 37.2 s
 quietud suf 10004 [('bajo', 20035, True, 0.782), ('bajo', 200000, False, 0.998)] 30.4 s
 quietud suf_alerta 10004 [('bajo', 20035, True, 0.782), ('bajo', 200000, False, 0.994)] 39.2 s
+quietud suf 10005 [('bajo', 20061, True, 0.767), ('bajo', 200000, False, 0.99)] 34.4 s
+quietud suf_alerta 10005 [('bajo', 20061, True, 0.767), ('bajo', 200000, False, 0.979)] 44.7 s
+quietud suf 10006 [('bajo', 27164, True, 0.73), ('bajo', 200000, False, 0.996)] 31.1 s
+quietud suf_alerta 10006 [('bajo', 27164, True, 0.73), ('bajo', 200000, False, 0.989)] 42.8 s
+quietud suf 10007 [('bajo', 19739, True, 0.755), ('bajo', 200000, False, 0.999)] 26.7 s
+quietud suf_alerta 10007 [('bajo', 19739, True, 0.755), ('bajo', 200000, False, 0.999)] 29.3 s
+quietud suf 10008 [('bajo', 16525, True, 0.702), ('bajo', 200000, False, 0.996)] 30.0 s
+quietud suf_alerta 10008 [('bajo', 16525, True, 0.702), ('bajo', 200000, False, 0.998)] 29.5 s
