@@ -1204,3 +1204,8 @@ Terminated
 == 2026-12-27T11:09:21Z correr calle suf,suf_alerta 10003-10013
 == 2026-12-27T11:09:22Z correr quietud suf,suf_alerta 10003-10013
 == 2026-12-27T11:09:22Z fijar pieza
+== 2026-12-27T11:09:25Z correr secuencia RAMAS 11000-11030
+== 2026-12-27T11:09:26Z correr quietud default,RAMAS 11200-11220
+== 2026-12-27T11:09:27Z correr quietud_carro default,RAMAS 11300-11320
+== 2026-12-27T11:09:28Z refutar
+Terminated
