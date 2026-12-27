@@ -63,5 +63,6 @@
    "contra": "chica_fija",
    "para": "la comparación de 6.1.5"
   }
- ]
+ ],
+ "dano_cerca_del_techo": "regla 9 de README 2.5 (cambio del 2026-12-27): además del 10 % del acierto, es daño que la parte que falla, 1 - acierto, crezca la mitad o más, con el IC entero del lado malo"
 }

@@ -87,6 +87,9 @@ class Pila:
     siguiente > 0  cada capa anticipa el estado que viene de la de abajo, con lo que sabe ahora (dendritas/profunda.py, Siguiente). Pide un
                    flujo con tiempo: aprender(..., sigue). blanco: "propia", lo que la de abajo no anticipa sola; "estado", el estado que
                    viene, sin descontar nada; "barajado", el control: el estado de un momento cualquiera de los últimos 200.
+    control        separa la dirección del error que baja de su tamaño (pide kp). Con la vuelta que aprende y la fija al azar en la misma
+                   red, cada muestra y cada capa: "tamano", la dirección de la fija con la norma de la que aprende; "direccion", la
+                   dirección de la que aprende con la norma de la fija.
     vueltas > 1    cada capa tiene además sinapsis laterales R sobre su propia actividad de la vuelta anterior. La salida anticipa en
                    cada vuelta y cada vuelta aprende con su propio error, sin guardar la historia (nada de retropropagar en el
                    tiempo). En bp, la retropropagación en el tiempo completa. Con quieta > 0 una muestra para cuando su salida cambió
@@ -95,7 +98,7 @@ class Pila:
 
     def __init__(self, entrada, capas, n_out, semillas, regla="h3c", eta=0.1, lectura="ultima", relevo=1.0, directo=0.0,
                  kp=None, modos=None, amp=0.125, gain=4.0, abajo=0.0, espejo=False, vueltas=1, quieta=0.0, columna=0.0,
-                 azar_ida=1.0, entrada_lineal=False, siguiente=0.0, blanco="propia", eta_p=0.1):
+                 azar_ida=1.0, entrada_lineal=False, siguiente=0.0, blanco="propia", eta_p=0.1, control=None):
         self.regla, self.lectura, self.amp, self.gain = regla, lectura, amp, gain
         self.semillas = list(semillas)
         S = self.S = len(self.semillas)
@@ -151,6 +154,11 @@ class Pila:
             self.guardados, self.azar_b = [], np.random.default_rng(97)
         if self.vueltas > 1:
             self.R = [np.stack([(a.standard_normal((c.pos, c.C, c.C)) * azar_ida / np.sqrt(c.C)).astype(F) for a in azar]) for c in self.con]
+        self.control = control
+        if control is not None:
+            if control not in ("tamano", "direccion") or kp is None or lectura != "ultima" or self.con_directo or self.con_abajo:
+                raise ValueError("control: tamano o direccion, con la vuelta que aprende y la lectura de la última oculta")
+            self.Y0, self.F0 = [y.copy() for y in self.Y], self.F_[-1].copy()       # la vuelta fija al azar, la de nacimiento
         self.modos = None
         if modos:
             from bioelastic.dendritas.modos import VelocidadPorModo
@@ -213,6 +221,12 @@ class Pila:
                 if futuro is not None:
                     c = self.con[l]
                     u = u + (c.partir(futuro[l]) @ self.R[l]).transpose(0, 2, 1, 3).reshape(E[l + 1].shape)
+            elif self.control is not None:
+                a, b = ((dL @ M[:, 0] for M in (self.F_[l], self.F0)) if l == L - 1 else
+                        (self.con[l + 1].vuelta(D[l + 1], M) for M in (self.Y[l], self.Y0[l])))
+                if self.control == "tamano":
+                    a, b = b, a                                                      # a pone la dirección y b la norma
+                u = a * (np.linalg.norm(b, axis=2, keepdims=True) / (np.linalg.norm(a, axis=2, keepdims=True) + 1e-12)).astype(F)
             else:
                 if l == L - 1 and self.lectura == "ultima":
                     u = dL @ self.F_[l][:, 0]
@@ -384,6 +398,15 @@ class Pila:
             a, b = (np.einsum("spbc,spbf->spcf", c.partir(d), g).reshape(self.S, -1) for d in (D[l], R[l]))
             out.append((a * b).sum(1) / (np.linalg.norm(a, axis=1) * np.linalg.norm(b, axis=1) + 1e-12))
         return np.stack(out, 1)
+
+
+def estado_lateral(p):
+    """Por miembro y capa (ocultas y salida): cuánto trabaja la cota de la norma del circuito de Sanger. (fracción de sus pasos en que
+    actuó, norma mayor de una fila al final); None sin velocidad por modo."""
+    if p.modos is None:
+        return None
+    return [[[v.circ[1].pasos_acotados / max(1, v.circ[1].muestras // v.circ[1].lote_hebb),
+              float(np.linalg.norm(v.circ[1].H, axis=1).max())] for v in fila] for fila in p.modos]
 
 
 def aumentar(X):

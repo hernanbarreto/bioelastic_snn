@@ -18,7 +18,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from bancos_capas import FlujoArbol, FlujoPercibido, FlujoVentanas, flujo  # noqa: E402
-from exp_capas import FORMA, SAL, _cache, _rango, ic, llenas  # noqa: E402
+from exp_capas import FORMA, SAL, _cache, _rango, ic, importa, llenas  # noqa: E402
 from pila_capas import Pila  # noqa: E402
 
 AQUI = Path(__file__).resolve().parent
@@ -119,10 +119,11 @@ def correr(q, banco, nombre, aj, semillas, n, tope=None):
     m = len(ok)
     Xe, ye = (f.X[f.examen:], np.broadcast_to(f.y[f.examen:], (len(sem), len(f.y) - f.examen))) if f.X.ndim == 2 else \
         (f.X[:, f.examen:], f.y[:, f.examen:])
-    _, o, spk, _ = p.codigos(Xe)
+    Z, o, spk, _ = p.codigos(Xe)
     return [dict(banco=banco, semilla=int(s), **aj, capas=[c[1:] for c in capas], n=m * B, sinapsis=p.sinapsis(),
                  curva=[float(x.mean()) for x in np.array_split(ok[:, j], 20)], final=float(ok[-(m // 5):, j].mean()),
-                 en_linea=float(ok[:, j].mean()), examen=float((o[j].argmax(1) == ye[j]).mean()), spikes=float(spk[j]),
+                 saturada=[float(((x[j] > 0.95) | (x[j] < 0.05)).mean()) for x in Z],
+                 constante=[float((x[j].std(0) < 0.02).mean()) for x in Z], en_linea=float(ok[:, j].mean()), examen=float((o[j].argmax(1) == ye[j]).mean()), spikes=float(spk[j]),
                  finito=bool(np.isfinite(o[j]).all())) for j, s in enumerate(sem)]
 
 
@@ -215,7 +216,7 @@ def veredicto(q):
                 s = sorted(set(D[c["a"]]) & set(D[c["contra"]]))
                 x, y = (np.array([D[k][i][C["medida"]] for i in s]) for k in (c["a"], c["contra"]))
                 d, lo, hi = ic(x - y, C["confianza_por_mirada"])
-                r = "gana" if lo > 0 else "faltan vidas" if hi >= 0 else "daña" if -d >= C["dano_relativo"] * y.mean() else "pierde menos del margen"
+                r = "gana" if lo > 0 else "faltan vidas" if hi >= 0 else "daña" if importa(x.mean(), y.mean(), C["dano_relativo"]) else "pierde menos del margen"
                 out[f"{b}: {c['a']} - {c['contra']}"] = dict(n=len(s), dif=d, ic=[lo, hi], resultado=r)
                 print(f"  {c['a']} - {c['contra']}: {d:+.3f} [{lo:+.3f}, {hi:+.3f}], mejor en {int((x > y).sum())} de {len(s)}: {r}")
     (SAL / q / "veredicto.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))

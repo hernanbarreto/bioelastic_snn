@@ -87,10 +87,11 @@
   "cap3"
  ],
  "criterios": {
-  "dano": "regla 9: pérdida demostrada (IC entero del lado malo) del 10 % o más de la vida media del default, o de 0.03 de anticipación",
+  "dano": "regla 9 de README 2.5, con su cambio del 2026-12-27: pérdida demostrada (IC entero del lado malo) del 10 % o más de la vida media del default; de 0.03 de anticipación; o que la parte que no anticipa, 1 - anticipación, crezca la mitad o más",
   "gana": "IC entero del lado bueno en la anticipación o en la vida",
   "duda": "se amplía una vez con las semillas de ampliación",
   "confianza": "0.975 en cada una de las dos miradas"
  },
- "causa": "si vive menos sin anticipar peor, el libro de energía dice cuánto es de las sinapsis de la vuelta (syn_vuelta)"
+ "causa": "si vive menos sin anticipar peor, el libro de energía dice cuánto es de las sinapsis de la vuelta (syn_vuelta)",
+ "enmienda_1": "2026-12-27, antes de correr ninguna vida: se agrega el daño cerca del techo en la anticipación"
 }

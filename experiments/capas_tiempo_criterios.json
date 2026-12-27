@@ -75,5 +75,6 @@
    "para": "con la consecuencia siempre"
   }
  ],
- "w4": "si propia gana en un banco y no daña en relato_ajeno, se corre en W4 la condición capsig, con el peso elegido y las semillas de criterios_necesidad_cap.json"
+ "w4": "si propia gana en un banco y no daña en relato_ajeno, se corre en W4 la condición capsig, con el peso elegido y las semillas de criterios_necesidad_cap.json",
+ "dano_cerca_del_techo": "regla 9 de README 2.5 (cambio del 2026-12-27): además del 10 % del acierto, es daño que la parte que falla, 1 - acierto, crezca la mitad o más, con el IC entero del lado malo"
 }

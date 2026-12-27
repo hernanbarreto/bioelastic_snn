@@ -91,5 +91,6 @@
   }
  ],
  "energia": "se informan los spikes por inferencia; la deuda contra la ancha ya se conoce",
- "enmienda_1": "2026-12-27, antes de correr la piloto: se agregan las redes sin nacer en columna (regla 11 de README 2.5; la regla de decisión está en capas_criterios.json)"
+ "enmienda_1": "2026-12-27, antes de correr la piloto: se agregan las redes sin nacer en columna (regla 11 de README 2.5; la regla de decisión está en capas_criterios.json)",
+ "dano_cerca_del_techo": "regla 9 de README 2.5 (cambio del 2026-12-27): además del 10 % del acierto, es daño que la parte que falla, 1 - acierto, crezca la mitad o más, con el IC entero del lado malo"
 }

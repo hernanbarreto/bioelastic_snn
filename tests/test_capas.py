@@ -325,3 +325,35 @@ def test_cada_parte_de_la_forma_tiene_su_red_sin_ella():
         assert C["prof"][0] == C["sin_columna"][0] == C["sin_vuelta"][0]
         assert C["prof"][1] == {**C["sin_columna"][1], **C["sin_vuelta"][1]}
         assert {x for q in E1.criterios()["comparaciones"] for x in (q["a"], q["contra"])} <= set(C)
+
+
+def test_control_de_direccion_y_tamano():
+    """Cada mezcla lleva la dirección de una vuelta y la norma de la otra; las dos vueltas nacen iguales y se separan al aprender."""
+    rng = np.random.default_rng(0)
+    kw = dict(kp=0.0, columna=1.0, azar_ida=0.3)
+    P = {c: Pila(8, [("llena", 9)] * 2, 4, [0, 1], "h3c", 0.05, control=c, **kw) for c in ("tamano", "direccion")}
+    lib = Pila(8, [("llena", 9)] * 2, 4, [0, 1], "h3c", 0.05, **kw)
+    X, y = rng.random((2, 1, 8), np.float32), rng.integers(4, size=(2, 1))
+    for p in (*P.values(), lib):
+        p.aprender(X, y)
+    assert np.allclose(P["tamano"].con[0].W, lib.con[0].W, atol=1e-6)          # el primer paso, antes de separarse, es el mismo
+    for _ in range(50):
+        for p in P.values():
+            p.aprender(X, y)
+    for c, p in P.items():
+        E, _, o = p.forward(X)[-1]
+        T = np.eye(4, dtype=np.float32)[y]
+        d = (T - o)
+        u = {k: (d @ M[:, 0])[:, 0] for k, M in (("aprende", p.F_[-1]), ("fija", p.F0))}
+        pide = p.deltas(E, o, T)[0][-1][:, 0] / (p.gain * E[-1][:, 0] * (1 - E[-1][:, 0]))     # sin recorte, es u
+        dir_, nor = ("fija", "aprende") if c == "tamano" else ("aprende", "fija")
+        cos = (pide * u[dir_]).sum(1) / np.linalg.norm(pide, axis=1) / np.linalg.norm(u[dir_], axis=1)
+        assert cos.min() > 0.999 and np.allclose(np.linalg.norm(pide, axis=1), np.linalg.norm(u[nor], axis=1), rtol=1e-3)
+        assert (p.Y0[0] != p.Y[0]).any()
+
+
+def test_se_informa_la_estabilidad_y_el_techo():
+    import exp_capas as E1
+    r = E1.correr("arbol", E1.llenas(12, 12), dict(E1.FORMA, modos=0.3), (0.03,), [0, 1], 200)[1]
+    assert len(r["saturada"]) == len(r["constante"]) == 2 and len(r["lateral"]) == 3
+    assert E1.importa(0.935, 0.96) and not E1.importa(0.95, 0.96) and E1.importa(0.45, 0.5) and not E1.importa(0.47, 0.5)

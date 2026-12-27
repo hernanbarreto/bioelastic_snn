@@ -6,6 +6,7 @@ la de pila_capas.py, la del cerebro con las semillas apiladas. Criterios: experi
   python experiments/exp_capas.py diag arbol                 crédito, saturación, dimensión y lo que se decodifica, por capa
   python experiments/exp_capas.py diag arbol abajo           lo mismo con cada capa anticipando a la de abajo
   python experiments/exp_capas.py piloto arbol               elige la tasa de cada condición, semillas 12000 a 12003
+  python experiments/exp_capas.py direccion                  control: ¿es la dirección del error que baja, o su tamaño?
   python experiments/exp_capas.py fijar                      escribe las tasas elegidas en results/capas/tasas.json
   python experiments/exp_capas.py medir arbol 13000-13019    las condiciones con su tasa, en tandas de 5 semillas, con caché
   python experiments/exp_capas.py veredicto                  aplica los criterios
@@ -22,7 +23,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from bancos_capas import flujo  # noqa: E402
-from pila_capas import Pila, dimension, sonda  # noqa: E402
+from pila_capas import Pila, dimension, estado_lateral, sonda  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parents[1]
 SAL = Path(os.environ.get("CAPAS_SALIDA", RAIZ / "results" / "capas"))
@@ -99,13 +100,16 @@ def correr(banco, capas, kw, etas, semillas, n, diag=False):
     ok = np.array(ok, float)
     Z, o, spk, vu = p.codigos(f.X[:, f.examen:])
     y = f.y[:, f.examen:]
-    out = []
+    out, lat = [], estado_lateral(p)
     for j, (e, s) in enumerate(comb):
         r = dict(banco=banco, semilla=int(s), eta=e, regla=regla, capas=[c[1] for c in capas], n=n,
                  curva=[float(x) for x in ok[:, j].reshape(-1, n // 20).mean(1)] if n % 20 == 0 else [],
                  en_linea=float(ok[:, j].mean()), final=float(ok[-n // 5:, j].mean()),
                  examen=float((o[j].argmax(1) == y[j]).mean()), spikes=float(spk[j]), vueltas=float(vu[j]),
                  sinapsis=p.sinapsis(), sinapsis_de_aprender=p.sinapsis_de_aprender(), finito=bool(np.isfinite(o[j]).all()))
+        r["saturada"] = [float(((z[j] > 0.95) | (z[j] < 0.05)).mean()) for z in Z]          # respuestas en un extremo, por oculta
+        r["constante"] = [float((z[j].std(0) < 0.02).mean()) for z in Z]                    # unidades que no cambian: saturadas de verdad
+        r["lateral"] = None if lat is None else lat[j]
         out.append(r)
     if diag:
         Ztr = p.codigos(f.X[:, :f.examen])[0]
@@ -199,6 +203,22 @@ def piloto(banco):
                 break
 
 
+def direccion():
+    """¿Dirección o tamaño? En arbol, semillas piloto: la forma, la vuelta fija al azar, y las dos mezclas (Pila, control)."""
+    C = criterios()
+    P = llenas(64, 64, 64)
+    casos = {"aprende": FORMA, "direccion_sola": dict(FORMA, control="direccion"), "tamano_solo": dict(FORMA, control="tamano"),
+             "fija": dict(columna=1.0, azar_ida=0.3)}
+    T = {}
+    for nom, kw in casos.items():
+        for e in (0.01, 0.03, 0.1):
+            r = _cache(f"direccion/{nom}_{e}.json", lambda: correr("arbol", P, kw, (e,), _rango(C["piloto"]["semillas"]), C["muestras"]))
+            T.setdefault(nom, {})[e] = [x["final"] for x in r]
+    for nom, t in T.items():
+        e = max(t, key=lambda k: np.mean(t[k]))
+        print(f"{nom:15s} tasa {e}: {np.mean(t[e]):.3f}  por semilla {np.round(t[e], 3)}  todas {({k: round(float(np.mean(v)), 3) for k, v in t.items()})}")
+
+
 def elegidas():
     C = criterios()
     out = {}
@@ -238,6 +258,11 @@ def leer(banco):
     return D
 
 
+def importa(a, c, rel=0.10):
+    """Regla 9 de README 2.5: la pérdida de a contra c importa si es el 10 % del acierto o si la parte que falla crece la mitad."""
+    return bool(c - a >= rel * c or (1.0 - a) >= 1.5 * (1.0 - c))
+
+
 def ic(d, conf):
     from scipy.stats import t
     d = np.asarray(d, float)
@@ -265,8 +290,7 @@ def veredicto():
             s = sorted(set(D[a]) & set(D[c]))
             x = np.array([[D[k][i][C["medida"]] for i in s] for k in (a, c)])
             m, lo, hi = ic(x[0] - x[1], C["confianza_por_mirada"])
-            dano = C["dano_relativo"] * x[1].mean()
-            r = "gana" if lo > 0 else ("daña" if hi < 0 and -m >= dano else ("pierde menos del margen" if hi < 0 else "faltan vidas"))
+            r = "gana" if lo > 0 else ("daña" if hi < 0 and importa(x[0].mean(), x[1].mean(), C["dano_relativo"]) else ("pierde menos del margen" if hi < 0 else "faltan vidas"))
             out[f"{b}: {a} - {c}"] = dict(n=len(s), dif=m, ic=[lo, hi], mejor=int((x[0] > x[1]).sum()), resultado=r)
             print(f"  {a} - {c}: {m:+.3f} [{lo:+.3f}, {hi:+.3f}], mejor en {int((x[0] > x[1]).sum())} de {len(s)}: {r}")
     (SAL / "veredicto.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
@@ -279,6 +303,8 @@ if __name__ == "__main__":
     elif q == "piloto":
         for b in (a or BANCOS):
             piloto(b)
+    elif q == "direccion":
+        direccion()
     elif q == "fijar":
         E_ = elegidas()
         falta = [f"{b}/{c}" for b in BANCOS for c in condiciones(b) if len(E_.get(f"{b}/{c}", {}).get("final", {})) < 2]
