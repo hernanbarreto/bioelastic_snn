@@ -400,7 +400,14 @@ struct Vida {
         guarda(I(PASOS, 0), pasos);
         cuenta(Q_necesidad, d_de(acota(necesidad, cero, uno)));
         vr bal = carga(Z(BALANCE, 0));
-        bal = si(ar(carga(I(HAY_E, 0)) != vi(0)), bal + vr((R)c.a_balance) * ((e - carga(Z(E_PREVIA, 0))) - bal), bal);
+        mr habia = ar(carga(I(HAY_E, 0)) != vi(0));
+        vr de = e - carga(Z(E_PREVIA, 0));
+        bal = si(habia, bal + vr((R)c.a_balance) * (de - bal), bal);
+        if (c.con_silencio) {
+            vr pm = carga(Z(POT_MOV, 0));
+            guarda_si(habia, Z(POT_MOV, 0), pm + vr((R)c.a_balance) * (de * de - pm));
+        }
+        if (c.con_sustento) guarda_si(habia, Z(COBRADO, 0), menor(vr((R)c.E_eq), mayor(carga(Z(COBRADO, 0)) + de, cero)));
         guarda(Z(BALANCE, 0), bal);
         guarda(Z(E_PREVIA, 0), e);
         guarda(I(HAY_E, 0), vi(1));
@@ -512,13 +519,91 @@ struct Vida {
     }
 
     // Percibe T_X. Devuelve el valor del estado.
-    DENTRO_ vr percibir(vd& spk) const {
+    // Un paso del crítico de lo desconocido, en los carriles de m; en los demás, que duermen, olvida dónde estaba.
+    DENTRO_ void conocer(mf m, vd& syn) const {
+        const vr cero((R)0), uno((R)1), piso((R)1e-9), res((R)c.resolucion), gl((R)(c.gamma * c.lam));
+        const mr m_ = ar(m);
+        const int ns = q.ns;
+        const float* e = F(ACT, 0);
+        R *z = Z(T_XZ, 0), *u = Z(X_U, 0), *hu = Z(X_E, 0);
+        vr s_ = mayor(suma<vr>(ns, [=] FN_LAMBDA(int i) { return r_de(carga(EN(e, i))); }), piso);
+        for (int i = 0; i < ns; i++) guarda(EN(z, i), r_de(carga(EN(e, i))) / s_);
+        mf sigue = m & (carga(I(X_HAY, 0)) != vi(0));
+        mr sg = ar(sigue);
+        vr delta = si(sg, vr((R)c.gamma) * ddot(z, u, ns) - carga(Z(X_V, 0)), si(m_, carga(Z(X_D, 0)), cero));
+        guarda(Z(X_D, 0), delta);
+        vr k = vr((R)c.eta_critico) * delta / si(sg, carga(Z(X_P, 0)), uno);
+        vi cambian(0);
+        for (int i = 0; i < ns; i++) {
+            vr d = k * carga(EN(hu, i));
+            mr si_ = sg & (valor_abs(d) >= res);
+            guarda_si(sg, EN(u, i), acota(carga(EN(u, i)) + si(si_, d, cero), cero, uno));
+            cambian = cambian + si(a32(si_), 1, 0);
+        }
+        vd n = d_de(cambian);
+        syn = syn + n;
+        cuenta(Q_syn_desconocido, n);
+        for (int i = 0; i < ns; i++) guarda_si(m_, EN(hu, i), gl * carga(EN(hu, i)) + carga(EN(z, i)));
+        guarda_si(m_, Z(X_P, 0), mayor(ddot(z, z, ns), piso));
+        vr v = ddot(z, u, ns);
+        guarda_si(m_, Z(X_V, 0), v);
+        guarda(I(X_HAY, 0), si(m, 1, 0));
+        cuenta(Q_delta_u_abs, m, d_de(valor_abs(delta)));
+        cuenta(Q_valor_desconocido, m, d_de(v));
+    }
+    // Las preferencias de explorar aprenden del cambio de lo desconocido.
+    DENTRO_ void aprender_a_explorar(mr m, vr ganancia, vr norma, vd& syn) const {
+        const vr cero((R)0), res((R)c.resolucion), tau((R)c.tau_explorar);
+        vr du = acota(vr((R)c.explorar) * carga(Z(X_D, 0)), vr((R)-5), vr((R)5));
+        vr k = vr((R)c.eta_actor) * ganancia * du / norma;
+        R* w = Z(X_W, 0);
+        const R* e = Z(EA, 0);
+        vi cambian(0);
+        for (int i = 0; i < (int)c.n_acc * q.nf; i++) {
+            vr wi = carga(EN(w, i)), d = -wi / tau + k * carga(EN(e, i));
+            mr si_ = m & (valor_abs(d) >= res);
+            guarda(EN(w, i), wi + si(si_, d, cero));
+            cambian = cambian + si(a32(si_), 1, 0);
+        }
+        vd n = d_de(cambian);
+        syn = syn + n;
+        cuenta(Q_syn_explorar, n);
+    }
+    // Cuánto explorar ahora y hacia dónde: suma el sesgo a los logits.
+    DENTRO_ void explorar(mf m, R* logit) const {
+        const vr cero((R)0), uno((R)1);
+        const int na = (int)c.n_acc;
+        vr bal = carga(Z(BALANCE, 0)), n = acota(vr((R)-c.tau) * bal / vr((R)c.E_eq), cero, uno);
+        if (c.con_silencio) {
+            vr pm = carga(Z(POT_MOV, 0));
+            mr hay = pm > cero;
+            vr s_ = si(hay, bal * bal / si(hay, pm, uno), cero);
+            cuenta(Q_silencio, m, d_de(s_));
+            n = n * s_;
+        }
+        if (c.con_sustento) n = si(carga(Z(COBRADO, 0)) > cero, cero, n);
+        R* b_ = Z(T_SES, 0);
+        dgemv(Z(X_W, 0), Z(PHI, 0), na, q.nf, b_);
+        for (int i = 0; i < na; i++) guarda(EN(b_, i), carga(EN(b_, i)) * n);
+        const R* f = b_;
+        vr media = suma<vr>(na, [=] FN_LAMBDA(int i) { return carga(EN(f, i)); }) / vr((R)na), alto(-(R)INFINITY);
+        for (int i = 0; i < na; i++) {
+            vr b1 = carga(EN(b_, i)) - media;
+            guarda(EN(logit, i), carga(EN(logit, i)) + b1);
+            alto = mayor(alto, valor_abs(b1));
+        }
+        cuenta(Q_necesidad_explorar, m, d_de(n));
+        cuenta(Q_sesgo_explorar, m, d_de(alto));
+    }
+
+    DENTRO_ vr percibir(vd& spk, vd& syn) const {
         mf m = carga(I(PENDIENTES, 0)) <= vi(0);
         mr m_ = ar(m);
         guarda(I(HAY_PREVIO, 0), si(m, 1, 0));
         const R* x = Z(T_X, 0);
         // la que duerme no percibe: su actividad de antes no se vuelve a usar, porque hay_previo queda en 0
         for (int i = 0; i < q.ns; i++) guarda(F(ACT, i), acota(f_de(carga(EN(x, i))), vf(0.0f), vf(1.0f)));
+        if (c.con_explorar) conocer(m, syn);
         propagar(F(ACT, 0));
         vd s_ = si(a64(m), spikes(F(ACT, 0)), vd(0.0));
         spk = spk + s_;
@@ -548,8 +633,10 @@ struct Vida {
     }
     DENTRO_ void aprender(mf m, vr delta, vr ganancia, vd& syn) const {
         delta = acota(delta, vr((R)-5), vr((R)5));
-        mr m_ = ar(m & (carga(I(PENDIENTES, 0)) <= vi(0))) & (delta != vr((R)0));
-        vr norma = vr((R)1) + ddot(Z(PHI, 0), Z(PHI, 0), q.nf), k = ganancia * delta / norma;
+        mr despierta = ar(m & (carga(I(PENDIENTES, 0)) <= vi(0))), m_ = despierta & (delta != vr((R)0));
+        vr norma = vr((R)1) + ddot(Z(PHI, 0), Z(PHI, 0), q.nf);
+        if (c.con_explorar) aprender_a_explorar(despierta, ganancia, norma, syn);
+        vr k = ganancia * delta / norma;
         vd n = d_de(ajustar(m_, Z(WC, 0), Z(EC, 0), q.nf, vr((R)c.eta_critico) * k)) +
                d_de(ajustar(m_, Z(WA, 0), Z(EA, 0), (int)c.n_acc * q.nf, vr((R)c.eta_actor) * k));
         syn = syn + n;
@@ -561,9 +648,11 @@ struct Vida {
         mr m_ = ar(m);
         R *logit = Z(T_LOGIT, 0), *pi = Z(T_PI, 0);
         dgemv(Z(WA, 0), Z(PHI, 0), na, nf, logit);
+        for (int i = 0; i < na; i++) guarda(EN(logit, i), carga(EN(logit, i)) + vr((R)0));
+        if (c.con_explorar) explorar(m, logit);
         vr t_ = mayor(temperatura, vr((R)1e-3)), alto(-(R)INFINITY);
         for (int i = 0; i < na; i++) {
-            vr z = (carga(EN(logit, i)) + vr((R)0)) / t_;
+            vr z = carga(EN(logit, i)) / t_;
             guarda(EN(pi, i), z);
             alto = mayor(alto, z);
         }
@@ -619,7 +708,7 @@ struct Vida {
         codificar(carga(I(ACCION, 0)));
         guarda(Z(T_X, n - 2), ham);
         guarda(Z(T_X, n - 1), uno);
-        vr v = percibir(spk);
+        vr v = percibir(spk, syn);
         vr gan = uno + vr((R)c.k_plast_activacion) * ea;
         aprender(carga(I(HAY_V, 0)) != vi(0), r + vr((R)c.gamma) * v - carga(Z(V_PREV, 0)), gan, syn);
         guarda(Z(V_PREV, 0), v);
