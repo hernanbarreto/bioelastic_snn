@@ -680,3 +680,7 @@ secuencia suf_ram_azar 11016 [('carro', 17772, True, 0.514), ('bajo', 28699, Tru
 secuencia grande 11016 [('carro', 16593, True, 0.54), ('bajo', 25779, True, 0.861), ('alto', 39193, True, 0.713), ('carro', 50000, False, 0.254), ('bajo', 15595, True, 1.0), ('carro', 3000, False, 0.933)] 51.6 s
 secuencia suf_ram_azar 11017 [('carro', 18755, True, 0.49), ('bajo', 56727, True, 0.651), ('alto', 94676, True, 0.455), ('carro', 17477, True, 0.74), ('bajo', 16575, True, 0.995), ('carro', 3000, False, 0.44)] 70.4 s
 secuencia grande 11017 [('carro', 15766, True, 0.466), ('bajo', 49700, True, 0.652), ('alto', 54496, True, 0.801), ('carro', 19901, True, 0.463), ('bajo', 15354, True, 0.994), ('carro', 3000, False, 0.867)] 70.2 s
+== 2026-12-27T04:05:16Z correr piloto_alto6 default 10003-10013
+== 2026-12-27T04:05:18Z correr piloto_alto4 default 10003-10013
+== 2026-12-27T04:05:19Z correr piloto_alto8 default 10003-10013
+== 2026-12-27T04:05:20Z fijar alto
