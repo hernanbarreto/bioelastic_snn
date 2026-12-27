@@ -1067,3 +1067,11 @@ nothing to commit, working tree clean
    montana explora_forma 13220 {'final': -162.8638, 'media': -184.006, 'gasto': 0.0011}
    montana default 13240 {'final': -197.1261, 'media': -199.1753, 'gasto': 0.001}
    montana vuelta 13240 {'final': -200.0, 'media': -200.0, 'gasto': 0.001}
+On branch agent/capas
+Your branch is up to date with 'origin/agent/capas'.
+
+nothing to commit, working tree clean
+   montana explora 13240 {'final': -180.2821, 'media': -189.7996, 'gasto': 0.0011}
+   montana ambas 13240 {'final': -175.0785, 'media': -189.1514, 'gasto': 0.0011}
+   montana explora_forma 13240 {'final': -185.0201, 'media': -191.7967, 'gasto': 0.0012}
+   pong default 13200 {'nivel': 14.05, 'tasa_final': 0.9742, 'sesion': 1.4145, 'gasto': 0.0008}
