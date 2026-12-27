@@ -1674,3 +1674,12 @@ Terminated
    smnist_mir default 41005 {'final': 0.8297, 'en_linea': 0.5633, 'cpu': -7.3485, 'eta': 0.03}
    smnist_mir v04 41005 {'final': 0.8591, 'en_linea': 0.6908, 'cpu': -9.741, 'eta': 0.03}
    smnist_mir default 41010 {'final': 0.8035, 'en_linea': 0.529, 'cpu': -7.3141, 'eta': 0.03}
+   smnist_mir v04 41010 {'final': 0.8442, 'en_linea': 0.6994, 'cpu': -10.463, 'eta': 0.03}
+   smnist_mir default 41015 {'final': 0.804, 'en_linea': 0.5916, 'cpu': -8.1652, 'eta': 0.03}
+   smnist_mir v04 41015 {'final': 0.8485, 'en_linea': 0.7116, 'cpu': -12.022, 'eta': 0.03}
+   smnist_mir_comun default 41000 {'final': 0.8675, 'en_linea': 0.9104, 'cpu': -10.3676, 'eta': 0.3}
+   smnist_mir_comun v04 41000 {'final': 0.8487, 'en_linea': 0.8875, 'cpu': -12.9083, 'eta': 0.1}
+   smnist_mir_comun default 41005 {'final': 0.8868, 'en_linea': 0.9091, 'cpu': -9.6398, 'eta': 0.3}
+   smnist_mir_comun v04 41005 {'final': 0.8716, 'en_linea': 0.8878, 'cpu': -12.6824, 'eta': 0.1}
+   smnist_mir_comun default 41010 {'final': 0.8839, 'en_linea': 0.9122, 'cpu': -10.3768, 'eta': 0.3}
+   smnist_mir_comun v04 41010 {'final': 0.8779, 'en_linea': 0.8882, 'cpu': -12.1142, 'eta': 0.1}
