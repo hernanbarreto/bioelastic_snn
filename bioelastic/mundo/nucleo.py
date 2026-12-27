@@ -23,7 +23,8 @@ from pathlib import Path
 import numpy as np
 
 from . import acrobot, atrapar, carro, montana, pong
-from .cerebro import SACABLES, CerebroTasas
+from . import cerebro as _cerebro
+from .cerebro import CerebroTasas
 from .genoma import NOMBRES, Genoma
 
 _RAIZ = Path(__file__).resolve().parents[2] / "nucleo" / "tasas"
@@ -147,6 +148,7 @@ def _leer(p: int):
 # ---------------------------------------------------------------------- configuración
 _DEFECTO = {k: p.default for k, p in inspect.signature(CerebroTasas.__init__).parameters.items()
             if p.default is not inspect.Parameter.empty}
+SACABLES = getattr(_cerebro, "SACABLES", {})        # un cerebro.py anterior a `sin` no tiene ninguna
 # lo que el núcleo conoce; lo demás tiene que valer lo de siempre
 _CONOCE = {"plasticidad", "compuerta", "ocultas", "eta", "amp", "resolucion", "semilla", "escala_rasgos", "p_azar", "tau", "kappa",
            "tau_balance", "tau_error", "eps_pred", "theta", "delta", "tau_lento", "periodo_critico", "salida", "modos", "sueno",
@@ -165,7 +167,7 @@ def config_cerebro(kw: dict) -> dict:
     for k, v in c.items():
         if k not in _CONOCE | _IGNORA and v != _DEFECTO[k] and v:
             raise SinNucleo(f"{k}={v!r} no está en el núcleo")
-    out = {k: c[k] for k in _CONOCE}
+    out = {k: c[k] for k in _CONOCE if k in c}
     # la vuelta que aprende y el nacimiento en columna (dendritas/profunda.py): retro es la forma corta de la vuelta sola
     retro, prof = out.pop("retro", None), out.get("profundidad")
     if retro is not None and prof is not None:
@@ -175,14 +177,14 @@ def config_cerebro(kw: dict) -> dict:
     if s is not None and (s.get("memoria") != "episodica" or "theta_on" not in s or set(s) - _SUENO):
         raise SinNucleo("el núcleo solo tiene el sueño de episodios por necesidad")
     out["sueno"] = s
-    suf = c["suficiencia"]
+    suf = c.get("suficiencia")
     out["suficiencia"] = dict(suf) if isinstance(suf, dict) else {} if suf else None
-    r = c["ramas"]
+    r = c.get("ramas")
     r = dict(r) if isinstance(r, dict) else {"maximo": int(r)} if r else None
     if r is not None:
         r["azar"] = bool(r.get("azar"))
     out["ramas"] = r
-    sin = (c["sin"],) if isinstance(c["sin"], str) else tuple(c["sin"])
+    sin = (c.get("sin"),) if isinstance(c.get("sin"), str) else tuple(c.get("sin", ()))
     if set(sin) - set(SACABLES):
         raise ValueError(f"sin {sorted(set(sin) - set(SACABLES))}: solo {sorted(SACABLES)}")
     out["sin"] = sorted(sin)
