@@ -1168,3 +1168,20 @@ nothing to commit, working tree clean
    pong ambas_critico 13240 {'nivel': 15.3, 'tasa_final': 0.9853, 'sesion': 1.3295, 'gasto': 0.0008}
    pong critico 13260 {'nivel': 14.5, 'tasa_final': 0.977, 'sesion': 1.0132, 'gasto': 0.0008}
    pong vuelta_critico 13260 {'nivel': 14.9, 'tasa_final': 0.9922, 'sesion': 1.2586, 'gasto': 0.0008}
+   pong ambas_critico 13260 {'nivel': 14.9, 'tasa_final': 0.9766, 'sesion': 1.3632, 'gasto': 0.0008}
+   pong critico 13280 {'nivel': 14.35, 'tasa_final': 0.9804, 'sesion': 1.2227, 'gasto': 0.0008}
+   pong vuelta_critico 13280 {'nivel': 15.45, 'tasa_final': 0.9903, 'sesion': 1.2716, 'gasto': 0.0009}
+   pong ambas_critico 13280 {'nivel': 15.35, 'tasa_final': 0.9832, 'sesion': 1.1621, 'gasto': 0.0009}
+   carro critico 13200 {'final': 438.7955, 'media': 398.0749, 'gasto': 0.001}
+   carro vuelta_critico 13200 {'final': 477.519, 'media': 434.3911, 'gasto': 0.0008}
+   carro ambas_critico 13200 {'final': 477.4347, 'media': 439.3601, 'gasto': 0.0008}
+   carro critico 13220 {'final': 445.6154, 'media': 404.7879, 'gasto': 0.001}
+   carro vuelta_critico 13220 {'final': 475.5477, 'media': 439.4675, 'gasto': 0.0007}
+   carro ambas_critico 13220 {'final': 477.09, 'media': 434.3101, 'gasto': 0.0007}
+   carro critico 13240 {'final': 440.9309, 'media': 399.7956, 'gasto': 0.0009}
+   carro vuelta_critico 13240 {'final': 473.7681, 'media': 441.4494, 'gasto': 0.0007}
+   carro ambas_critico 13240 {'final': 468.6847, 'media': 435.917, 'gasto': 0.0007}
+   carro critico 13260 {'final': 453.7089, 'media': 413.4491, 'gasto': 0.0009}
+   carro vuelta_critico 13260 {'final': 471.8372, 'media': 436.6609, 'gasto': 0.0008}
+   carro ambas_critico 13260 {'final': 469.1165, 'media': 427.3923, 'gasto': 0.0008}
+   carro critico 13280 {'final': 463.9036, 'media': 411.0794, 'gasto': 0.001}
