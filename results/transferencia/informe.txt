@@ -1,0 +1,972 @@
+{
+ "comun duerme": {
+  "n": 20,
+  "pong->atrapar contra nueva->atrapar": {
+   "sabe_al_llegar": {
+    "n": 20,
+    "pieza": 0.2961,
+    "default": 0.1971,
+    "mejora": 0.09895,
+    "ic": "[0.06862, 0.1293]",
+    "estado": "gana"
+   },
+   "primeros_20": {
+    "n": 20,
+    "pieza": 0.315,
+    "default": 0.175,
+    "mejora": 0.14,
+    "ic": "[0.06905, 0.2109]",
+    "estado": "gana"
+   },
+   "pasos": {
+    "n": 20,
+    "pieza": 19750.0,
+    "default": 13740.0,
+    "mejora": -6013.0,
+    "ic": "[-21210.0, 9188.0]",
+    "estado": "duda"
+   },
+   "sinapsis": {
+    "n": 20,
+    "pieza": 30080000.0,
+    "default": 31840000.0,
+    "mejora": 1757000.0,
+    "ic": "[-21720000.0, 25240000.0]",
+    "estado": "duda"
+   }
+  },
+  "pong->atrapar contra carro->atrapar": {
+   "sabe_al_llegar": {
+    "n": 20,
+    "pieza": 0.2961,
+    "default": 0.2102,
+    "mejora": 0.08589,
+    "ic": "[0.05419, 0.1176]",
+    "estado": "gana"
+   },
+   "primeros_20": {
+    "n": 20,
+    "pieza": 0.315,
+    "default": 0.2375,
+    "mejora": 0.0775,
+    "ic": "[0.009426, 0.1456]",
+    "estado": "gana"
+   },
+   "pasos": {
+    "n": 20,
+    "pieza": 19750.0,
+    "default": 10090.0,
+    "mejora": -9663.0,
+    "ic": "[-21000.0, 1678.0]",
+    "estado": "duda"
+   },
+   "sinapsis": {
+    "n": 20,
+    "pieza": 30080000.0,
+    "default": 23610000.0,
+    "mejora": -6477000.0,
+    "ic": "[-22940000.0, 9989000.0]",
+    "estado": "duda"
+   }
+  },
+  "carro->atrapar contra nueva->atrapar": {
+   "sabe_al_llegar": {
+    "n": 20,
+    "pieza": 0.2102,
+    "default": 0.1971,
+    "mejora": 0.01306,
+    "ic": "[-0.001303, 0.02743]",
+    "estado": "no daña"
+   },
+   "primeros_20": {
+    "n": 20,
+    "pieza": 0.2375,
+    "default": 0.175,
+    "mejora": 0.0625,
+    "ic": "[-0.01022, 0.1352]",
+    "estado": "no daña"
+   },
+   "pasos": {
+    "n": 20,
+    "pieza": 10090.0,
+    "default": 13740.0,
+    "mejora": 3650.0,
+    "ic": "[-6613.0, 13910.0]",
+    "estado": "duda"
+   },
+   "sinapsis": {
+    "n": 20,
+    "pieza": 23610000.0,
+    "default": 31840000.0,
+    "mejora": 8234000.0,
+    "ic": "[-9347000.0, 25810000.0]",
+    "estado": "duda"
+   }
+  },
+  "pong->espejo contra nueva->atrapar": {
+   "sabe_al_llegar": {
+    "n": 20,
+    "pieza": 0.08514,
+    "default": 0.1971,
+    "mejora": -0.112,
+    "ic": "[-0.1336, -0.0904]",
+    "estado": "daña"
+   },
+   "primeros_20": {
+    "n": 20,
+    "pieza": 0.055,
+    "default": 0.175,
+    "mejora": -0.12,
+    "ic": "[-0.1808, -0.05923]",
+    "estado": "daña"
+   },
+   "pasos": {
+    "n": 20,
+    "pieza": 21090.0,
+    "default": 13740.0,
+    "mejora": -7358.0,
+    "ic": "[-18930.0, 4217.0]",
+    "estado": "duda"
+   },
+   "sinapsis": {
+    "n": 20,
+    "pieza": 24420000.0,
+    "default": 31840000.0,
+    "mejora": 7420000.0,
+    "ic": "[-9250000.0, 24090000.0]",
+    "estado": "duda"
+   }
+  },
+  "atrapar->espejo contra nueva->atrapar": {
+   "sabe_al_llegar": {
+    "n": 20,
+    "pieza": 0.07673,
+    "default": 0.1971,
+    "mejora": -0.1204,
+    "ic": "[-0.1436, -0.09728]",
+    "estado": "daña"
+   },
+   "primeros_20": {
+    "n": 20,
+    "pieza": 0.105,
+    "default": 0.175,
+    "mejora": -0.07,
+    "ic": "[-0.1392, -0.0008331]",
+    "estado": "daña"
+   },
+   "pasos": {
+    "n": 20,
+    "pieza": 37970.0,
+    "default": 13740.0,
+    "mejora": -24240.0,
+    "ic": "[-31960.0, -16510.0]",
+    "estado": "daña"
+   },
+   "sinapsis": {
+    "n": 20,
+    "pieza": 29560000.0,
+    "default": 31840000.0,
+    "mejora": 2281000.0,
+    "ic": "[-11910000.0, 16470000.0]",
+    "estado": "duda"
+   }
+  }
+ },
+ "comun suf_ram": {
+  "n": 20,
+  "pong->atrapar contra nueva->atrapar": {
+   "sabe_al_llegar": {
+    "n": 20,
+    "pieza": 0.2722,
+    "default": 0.1971,
+    "mejora": 0.07508,
+    "ic": "[0.04581, 0.1043]",
+    "estado": "gana"
+   },
+   "primeros_20": {
+    "n": 20,
+    "pieza": 0.3125,
+    "default": 0.175,
+    "mejora": 0.1375,
+    "ic": "[0.0797, 0.1953]",
+    "estado": "gana"
+   },
+   "pasos": {
+    "n": 20,
+    "pieza": 8810.0,
+    "default": 6581.0,
+    "mejora": -2229.0,
+    "ic": "[-7866.0, 3408.0]",
+    "estado": "duda"
+   },
+   "sinapsis": {
+    "n": 20,
+    "pieza": 16950000.0,
+    "default": 19800000.0,
+    "mejora": 2854000.0,
+    "ic": "[-7423000.0, 13130000.0]",
+    "estado": "duda"
+   }
+  },
+  "pong->atrapar contra carro->atrapar": {
+   "sabe_al_llegar": {
+    "n": 20,
+    "pieza": 0.2722,
+    "default": 0.2006,
+    "mejora": 0.07162,
+    "ic": "[0.03535, 0.1079]",
+    "estado": "gana"
+   },
+   "primeros_20": {
+    "n": 20,
+    "pieza": 0.3125,
+    "default": 0.2225,
+    "mejora": 0.09,
+    "ic": "[0.02301, 0.157]",
+    "estado": "gana"
+   },
+   "pasos": {
+    "n": 20,
+    "pieza": 8810.0,
+    "default": 11250.0,
+    "mejora": 2435.0,
+    "ic": "[-5181.0, 10050.0]",
+    "estado": "duda"
+   },
+   "sinapsis": {
+    "n": 20,
+    "pieza": 16950000.0,
+    "default": 27470000.0,
+    "mejora": 10520000.0,
+    "ic": "[-3122000.0, 24160000.0]",
+    "estado": "duda"
+   }
+  },
+  "carro->atrapar contra nueva->atrapar": {
+   "sabe_al_llegar": {
+    "n": 20,
+    "pieza": 0.2006,
+    "default": 0.1971,
+    "mejora": 0.003453,
+    "ic": "[-0.01525, 0.02215]",
+    "estado": "no daña"
+   },
+   "primeros_20": {
+    "n": 20,
+    "pieza": 0.2225,
+    "default": 0.175,
+    "mejora": 0.0475,
+    "ic": "[-0.03363, 0.1286]",
+    "estado": "duda"
+   },
+   "pasos": {
+    "n": 20,
+    "pieza": 11250.0,
+    "default": 6581.0,
+    "mejora": -4664.0,
+    "ic": "[-11420.0, 2092.0]",
+    "estado": "duda"
+   },
+   "sinapsis": {
+    "n": 20,
+    "pieza": 27470000.0,
+    "default": 19800000.0,
+    "mejora": -7665000.0,
+    "ic": "[-20530000.0, 5198000.0]",
+    "estado": "duda"
+   }
+  },
+  "pong->espejo contra nueva->atrapar": {
+   "sabe_al_llegar": {
+    "n": 20,
+    "pieza": 0.1063,
+    "default": 0.1971,
+    "mejora": -0.09084,
+    "ic": "[-0.1112, -0.07049]",
+    "estado": "daña"
+   },
+   "primeros_20": {
+    "n": 20,
+    "pieza": 0.09,
+    "default": 0.175,
+    "mejora": -0.085,
+    "ic": "[-0.138, -0.03196]",
+    "estado": "daña"
+   },
+   "pasos": {
+    "n": 20,
+    "pieza": 14550.0,
+    "default": 6581.0,
+    "mejora": -7967.0,
+    "ic": "[-16600.0, 668.2]",
+    "estado": "duda"
+   },
+   "sinapsis": {
+    "n": 20,
+    "pieza": 20380000.0,
+    "default": 19800000.0,
+    "mejora": -574500.0,
+    "ic": "[-12870000.0, 11720000.0]",
+    "estado": "duda"
+   }
+  },
+  "atrapar->espejo contra nueva->atrapar": {
+   "sabe_al_llegar": {
+    "n": 20,
+    "pieza": 0.0976,
+    "default": 0.1971,
+    "mejora": -0.09955,
+    "ic": "[-0.1217, -0.07737]",
+    "estado": "daña"
+   },
+   "primeros_20": {
+    "n": 20,
+    "pieza": 0.1125,
+    "default": 0.175,
+    "mejora": -0.0625,
+    "ic": "[-0.1107, -0.01425]",
+    "estado": "daña"
+   },
+   "pasos": {
+    "n": 20,
+    "pieza": 37610.0,
+    "default": 6581.0,
+    "mejora": -31030.0,
+    "ic": "[-35450.0, -26610.0]",
+    "estado": "daña"
+   },
+   "sinapsis": {
+    "n": 20,
+    "pieza": 31290000.0,
+    "default": 19800000.0,
+    "mejora": -11480000.0,
+    "ic": "[-19570000.0, -3391000.0]",
+    "estado": "daña"
+   }
+  },
+  "juicio": {
+   "no_alcanzaba": 50,
+   "y_lo_dijo": 50,
+   "pasos_mediana": 19.0,
+   "alcanzaba": 0,
+   "y_dijo_que_no": 0
+  }
+ },
+ "comun suf_acc": {
+  "n": 20,
+  "pong->atrapar contra nueva->atrapar": {
+   "sabe_al_llegar": {
+    "n": 20,
+    "pieza": 0.2721,
+    "default": 0.1971,
+    "mejora": 0.07492,
+    "ic": "[0.04544, 0.1044]",
+    "estado": "gana"
+   },
+   "primeros_20": {
+    "n": 20,
+    "pieza": 0.295,
+    "default": 0.175,
+    "mejora": 0.12,
+    "ic": "[0.0549, 0.1851]",
+    "estado": "gana"
+   },
+   "pasos": {
+    "n": 20,
+    "pieza": 14450.0,
+    "default": 8878.0,
+    "mejora": -5572.0,
+    "ic": "[-14990.0, 3850.0]",
+    "estado": "duda"
+   },
+   "sinapsis": {
+    "n": 20,
+    "pieza": 24770000.0,
+    "default": 24280000.0,
+    "mejora": -488700.0,
+    "ic": "[-16260000.0, 15280000.0]",
+    "estado": "duda"
+   }
+  },
+  "pong->atrapar contra carro->atrapar": {
+   "sabe_al_llegar": {
+    "n": 20,
+    "pieza": 0.2721,
+    "default": 0.2117,
+    "mejora": 0.06036,
+    "ic": "[0.03051, 0.09021]",
+    "estado": "gana"
+   },
+   "primeros_20": {
+    "n": 20,
+    "pieza": 0.295,
+    "default": 0.23,
+    "mejora": 0.065,
+    "ic": "[-0.007843, 0.1378]",
+    "estado": "no daña"
+   },
+   "pasos": {
+    "n": 20,
+    "pieza": 14450.0,
+    "default": 7125.0,
+    "mejora": -7325.0,
+    "ic": "[-14300.0, -347.6]",
+    "estado": "daña"
+   },
+   "sinapsis": {
+    "n": 20,
+    "pieza": 24770000.0,
+    "default": 19320000.0,
+    "mejora": -5443000.0,
+    "ic": "[-17470000.0, 6580000.0]",
+    "estado": "duda"
+   }
+  },
+  "carro->atrapar contra nueva->atrapar": {
+   "sabe_al_llegar": {
+    "n": 20,
+    "pieza": 0.2117,
+    "default": 0.1971,
+    "mejora": 0.01456,
+    "ic": "[0.0004754, 0.02865]",
+    "estado": "gana"
+   },
+   "primeros_20": {
+    "n": 20,
+    "pieza": 0.23,
+    "default": 0.175,
+    "mejora": 0.055,
+    "ic": "[0.0006583, 0.1093]",
+    "estado": "gana"
+   },
+   "pasos": {
+    "n": 20,
+    "pieza": 7125.0,
+    "default": 8878.0,
+    "mejora": 1753.0,
+    "ic": "[-4493.0, 8000.0]",
+    "estado": "duda"
+   },
+   "sinapsis": {
+    "n": 20,
+    "pieza": 19320000.0,
+    "default": 24280000.0,
+    "mejora": 4955000.0,
+    "ic": "[-7678000.0, 17590000.0]",
+    "estado": "duda"
+   }
+  },
+  "pong->espejo contra nueva->atrapar": {
+   "sabe_al_llegar": {
+    "n": 20,
+    "pieza": 0.1074,
+    "default": 0.1971,
+    "mejora": -0.08979,
+    "ic": "[-0.1124, -0.0672]",
+    "estado": "daña"
+   },
+   "primeros_20": {
+    "n": 20,
+    "pieza": 0.1,
+    "default": 0.175,
+    "mejora": -0.075,
+    "ic": "[-0.1204, -0.02956]",
+    "estado": "daña"
+   },
+   "pasos": {
+    "n": 20,
+    "pieza": 13110.0,
+    "default": 8878.0,
+    "mejora": -4233.0,
+    "ic": "[-12790.0, 4322.0]",
+    "estado": "duda"
+   },
+   "sinapsis": {
+    "n": 20,
+    "pieza": 19220000.0,
+    "default": 24280000.0,
+    "mejora": 5055000.0,
+    "ic": "[-7346000.0, 17460000.0]",
+    "estado": "duda"
+   }
+  },
+  "atrapar->espejo contra nueva->atrapar": {
+   "sabe_al_llegar": {
+    "n": 20,
+    "pieza": 0.07342,
+    "default": 0.1971,
+    "mejora": -0.1237,
+    "ic": "[-0.144, -0.1034]",
+    "estado": "daña"
+   },
+   "primeros_20": {
+    "n": 20,
+    "pieza": 0.08,
+    "default": 0.175,
+    "mejora": -0.095,
+    "ic": "[-0.1574, -0.03265]",
+    "estado": "daña"
+   },
+   "pasos": {
+    "n": 20,
+    "pieza": 36480.0,
+    "default": 8878.0,
+    "mejora": -27610.0,
+    "ic": "[-33290.0, -21930.0]",
+    "estado": "daña"
+   },
+   "sinapsis": {
+    "n": 20,
+    "pieza": 30440000.0,
+    "default": 24280000.0,
+    "mejora": -6159000.0,
+    "ic": "[-15550000.0, 3236000.0]",
+    "estado": "duda"
+   }
+  },
+  "juicio": {
+   "no_alcanzaba": 50,
+   "y_lo_dijo": 50,
+   "pasos_mediana": 19.0,
+   "alcanzaba": 0,
+   "y_dijo_que_no": 0
+  }
+ },
+ "comun: ventaja de suf_acc menos la de suf_ram": {
+  "sabe_al_llegar": {
+   "diferencia": -0.01126,
+   "ic": "[-0.05511, 0.03259]"
+  },
+  "primeros_20": {
+   "diferencia": -0.025,
+   "ic": "[-0.1215, 0.07149]"
+  },
+  "pasos": {
+   "diferencia": -9760.0,
+   "ic": "[-18690.0, -826.1]"
+  },
+  "sinapsis": {
+   "diferencia": -15960000.0,
+   "ic": "[-33100000.0, 1180000.0]"
+  }
+ },
+ "comun: ventaja de suf_acc menos la de duerme": {
+  "sabe_al_llegar": {
+   "diferencia": -0.02553,
+   "ic": "[-0.06428, 0.01322]"
+  },
+  "primeros_20": {
+   "diferencia": -0.0125,
+   "ic": "[-0.1067, 0.0817]"
+  },
+  "pasos": {
+   "diferencia": 2338.0,
+   "ic": "[-7150.0, 11830.0]"
+  },
+  "sinapsis": {
+   "diferencia": 1033000.0,
+   "ic": "[-14470000.0, 16540000.0]"
+  }
+ },
+ "comun: ventaja de suf_ram menos la de duerme": {
+  "sabe_al_llegar": {
+   "diferencia": -0.01426,
+   "ic": "[-0.04876, 0.02023]"
+  },
+  "primeros_20": {
+   "diferencia": 0.0125,
+   "ic": "[-0.06882, 0.09382]"
+  },
+  "pasos": {
+   "diferencia": 12100.0,
+   "ic": "[-1180.0, 25380.0]"
+  },
+  "sinapsis": {
+   "diferencia": 17000000.0,
+   "ic": "[-3798000.0, 37790000.0]"
+  }
+ },
+ "propio duerme": {
+  "n": 20,
+  "pong->atrapar contra nueva->atrapar": {
+   "sabe_al_llegar": {
+    "n": 20,
+    "pieza": 0.1931,
+    "default": 0.1971,
+    "mejora": -0.004054,
+    "ic": "[-0.02293, 0.01482]",
+    "estado": "duda"
+   },
+   "primeros_20": {
+    "n": 20,
+    "pieza": 0.2075,
+    "default": 0.175,
+    "mejora": 0.0325,
+    "ic": "[-0.03193, 0.09693]",
+    "estado": "duda"
+   },
+   "pasos": {
+    "n": 20,
+    "pieza": 18850.0,
+    "default": 8313.0,
+    "mejora": -10540.0,
+    "ic": "[-20240.0, -828.5]",
+    "estado": "daña"
+   },
+   "sinapsis": {
+    "n": 20,
+    "pieza": 52650000.0,
+    "default": 35660000.0,
+    "mejora": -16990000.0,
+    "ic": "[-39660000.0, 5682000.0]",
+    "estado": "duda"
+   }
+  },
+  "pong->atrapar contra carro->atrapar": {
+   "sabe_al_llegar": {
+    "n": 20,
+    "pieza": 0.1931,
+    "default": 0.2075,
+    "mejora": -0.01441,
+    "ic": "[-0.03442, 0.005589]",
+    "estado": "duda"
+   },
+   "primeros_20": {
+    "n": 20,
+    "pieza": 0.2075,
+    "default": 0.2275,
+    "mejora": -0.02,
+    "ic": "[-0.07177, 0.03177]",
+    "estado": "duda"
+   },
+   "pasos": {
+    "n": 20,
+    "pieza": 18850.0,
+    "default": 5893.0,
+    "mejora": -12960.0,
+    "ic": "[-21530.0, -4385.0]",
+    "estado": "daña"
+   },
+   "sinapsis": {
+    "n": 20,
+    "pieza": 52650000.0,
+    "default": 25520000.0,
+    "mejora": -27130000.0,
+    "ic": "[-47940000.0, -6312000.0]",
+    "estado": "daña"
+   }
+  },
+  "carro->atrapar contra nueva->atrapar": {
+   "sabe_al_llegar": {
+    "n": 20,
+    "pieza": 0.2075,
+    "default": 0.1971,
+    "mejora": 0.01036,
+    "ic": "[-0.004441, 0.02516]",
+    "estado": "no daña"
+   },
+   "primeros_20": {
+    "n": 20,
+    "pieza": 0.2275,
+    "default": 0.175,
+    "mejora": 0.0525,
+    "ic": "[-0.00832, 0.1133]",
+    "estado": "no daña"
+   },
+   "pasos": {
+    "n": 20,
+    "pieza": 5893.0,
+    "default": 8313.0,
+    "mejora": 2419.0,
+    "ic": "[-2635.0, 7474.0]",
+    "estado": "duda"
+   },
+   "sinapsis": {
+    "n": 20,
+    "pieza": 25520000.0,
+    "default": 35660000.0,
+    "mejora": 10140000.0,
+    "ic": "[-4522000.0, 24800000.0]",
+    "estado": "duda"
+   }
+  }
+ },
+ "propio suf_ram": {
+  "n": 20,
+  "pong->atrapar contra nueva->atrapar": {
+   "sabe_al_llegar": {
+    "n": 20,
+    "pieza": 0.1962,
+    "default": 0.1971,
+    "mejora": -0.0009009,
+    "ic": "[-0.01809, 0.01629]",
+    "estado": "no daña"
+   },
+   "primeros_20": {
+    "n": 20,
+    "pieza": 0.195,
+    "default": 0.175,
+    "mejora": 0.02,
+    "ic": "[-0.02946, 0.06946]",
+    "estado": "duda"
+   },
+   "pasos": {
+    "n": 20,
+    "pieza": 10920.0,
+    "default": 5505.0,
+    "mejora": -5414.0,
+    "ic": "[-11820.0, 992.2]",
+    "estado": "duda"
+   },
+   "sinapsis": {
+    "n": 20,
+    "pieza": 33890000.0,
+    "default": 27550000.0,
+    "mejora": -6341000.0,
+    "ic": "[-23680000.0, 11000000.0]",
+    "estado": "duda"
+   }
+  },
+  "pong->atrapar contra carro->atrapar": {
+   "sabe_al_llegar": {
+    "n": 20,
+    "pieza": 0.1962,
+    "default": 0.2002,
+    "mejora": -0.003904,
+    "ic": "[-0.02074, 0.01293]",
+    "estado": "duda"
+   },
+   "primeros_20": {
+    "n": 20,
+    "pieza": 0.195,
+    "default": 0.235,
+    "mejora": -0.04,
+    "ic": "[-0.1028, 0.02279]",
+    "estado": "duda"
+   },
+   "pasos": {
+    "n": 20,
+    "pieza": 10920.0,
+    "default": 9492.0,
+    "mejora": -1427.0,
+    "ic": "[-8459.0, 5605.0]",
+    "estado": "duda"
+   },
+   "sinapsis": {
+    "n": 20,
+    "pieza": 33890000.0,
+    "default": 37110000.0,
+    "mejora": 3220000.0,
+    "ic": "[-15360000.0, 21800000.0]",
+    "estado": "duda"
+   }
+  },
+  "carro->atrapar contra nueva->atrapar": {
+   "sabe_al_llegar": {
+    "n": 20,
+    "pieza": 0.2002,
+    "default": 0.1971,
+    "mejora": 0.003003,
+    "ic": "[-0.01384, 0.01984]",
+    "estado": "no daña"
+   },
+   "primeros_20": {
+    "n": 20,
+    "pieza": 0.235,
+    "default": 0.175,
+    "mejora": 0.06,
+    "ic": "[-0.003407, 0.1234]",
+    "estado": "no daña"
+   },
+   "pasos": {
+    "n": 20,
+    "pieza": 9492.0,
+    "default": 5505.0,
+    "mejora": -3987.0,
+    "ic": "[-8820.0, 845.6]",
+    "estado": "duda"
+   },
+   "sinapsis": {
+    "n": 20,
+    "pieza": 37110000.0,
+    "default": 27550000.0,
+    "mejora": -9561000.0,
+    "ic": "[-25050000.0, 5929000.0]",
+    "estado": "duda"
+   }
+  },
+  "juicio": {
+   "no_alcanzaba": 31,
+   "y_lo_dijo": 31,
+   "pasos_mediana": 19.0,
+   "alcanzaba": 0,
+   "y_dijo_que_no": 0
+  }
+ },
+ "propio suf_acc": {
+  "n": 20,
+  "pong->atrapar contra nueva->atrapar": {
+   "sabe_al_llegar": {
+    "n": 20,
+    "pieza": 0.1977,
+    "default": 0.1971,
+    "mejora": 0.0006006,
+    "ic": "[-0.01305, 0.01425]",
+    "estado": "no daña"
+   },
+   "primeros_20": {
+    "n": 20,
+    "pieza": 0.25,
+    "default": 0.175,
+    "mejora": 0.075,
+    "ic": "[-0.0001593, 0.1502]",
+    "estado": "no daña"
+   },
+   "pasos": {
+    "n": 20,
+    "pieza": 10380.0,
+    "default": 9119.0,
+    "mejora": -1264.0,
+    "ic": "[-9512.0, 6984.0]",
+    "estado": "duda"
+   },
+   "sinapsis": {
+    "n": 20,
+    "pieza": 31670000.0,
+    "default": 37200000.0,
+    "mejora": 5522000.0,
+    "ic": "[-15020000.0, 26060000.0]",
+    "estado": "duda"
+   }
+  },
+  "pong->atrapar contra carro->atrapar": {
+   "sabe_al_llegar": {
+    "n": 20,
+    "pieza": 0.1977,
+    "default": 0.1991,
+    "mejora": -0.001351,
+    "ic": "[-0.01799, 0.01529]",
+    "estado": "no daña"
+   },
+   "primeros_20": {
+    "n": 20,
+    "pieza": 0.25,
+    "default": 0.19,
+    "mejora": 0.06,
+    "ic": "[-0.004624, 0.1246]",
+    "estado": "no daña"
+   },
+   "pasos": {
+    "n": 20,
+    "pieza": 10380.0,
+    "default": 5058.0,
+    "mejora": -5325.0,
+    "ic": "[-11730.0, 1077.0]",
+    "estado": "duda"
+   },
+   "sinapsis": {
+    "n": 20,
+    "pieza": 31670000.0,
+    "default": 23250000.0,
+    "mejora": -8426000.0,
+    "ic": "[-25440000.0, 8585000.0]",
+    "estado": "duda"
+   }
+  },
+  "carro->atrapar contra nueva->atrapar": {
+   "sabe_al_llegar": {
+    "n": 20,
+    "pieza": 0.1991,
+    "default": 0.1971,
+    "mejora": 0.001952,
+    "ic": "[-0.01394, 0.01784]",
+    "estado": "no daña"
+   },
+   "primeros_20": {
+    "n": 20,
+    "pieza": 0.19,
+    "default": 0.175,
+    "mejora": 0.015,
+    "ic": "[-0.04685, 0.07685]",
+    "estado": "duda"
+   },
+   "pasos": {
+    "n": 20,
+    "pieza": 5058.0,
+    "default": 9119.0,
+    "mejora": 4061.0,
+    "ic": "[-1472.0, 9594.0]",
+    "estado": "duda"
+   },
+   "sinapsis": {
+    "n": 20,
+    "pieza": 23250000.0,
+    "default": 37200000.0,
+    "mejora": 13950000.0,
+    "ic": "[132500.0, 27760000.0]",
+    "estado": "gana"
+   }
+  },
+  "juicio": {
+   "no_alcanzaba": 34,
+   "y_lo_dijo": 34,
+   "pasos_mediana": 19.0,
+   "alcanzaba": 0,
+   "y_dijo_que_no": 0
+  }
+ },
+ "propio: ventaja de suf_acc menos la de suf_ram": {
+  "sabe_al_llegar": {
+   "diferencia": 0.002553,
+   "ic": "[-0.02002, 0.02513]"
+  },
+  "primeros_20": {
+   "diferencia": 0.1,
+   "ic": "[-0.00954, 0.2095]"
+  },
+  "pasos": {
+   "diferencia": -3898.0,
+   "ic": "[-14010.0, 6212.0]"
+  },
+  "sinapsis": {
+   "diferencia": -11650000.0,
+   "ic": "[-38410000.0, 15120000.0]"
+  }
+ },
+ "propio: ventaja de suf_acc menos la de duerme": {
+  "sabe_al_llegar": {
+   "diferencia": 0.01306,
+   "ic": "[-0.01043, 0.03656]"
+  },
+  "primeros_20": {
+   "diferencia": 0.08,
+   "ic": "[0.005937, 0.1541]"
+  },
+  "pasos": {
+   "diferencia": 7630.0,
+   "ic": "[-663.5, 15920.0]"
+  },
+  "sinapsis": {
+   "diferencia": 18700000.0,
+   "ic": "[-3618000.0, 41020000.0]"
+  }
+ },
+ "propio: ventaja de suf_ram menos la de duerme": {
+  "sabe_al_llegar": {
+   "diferencia": 0.01051,
+   "ic": "[-0.01003, 0.03105]"
+  },
+  "primeros_20": {
+   "diferencia": -0.02,
+   "ic": "[-0.1044, 0.06439]"
+  },
+  "pasos": {
+   "diferencia": 11530.0,
+   "ic": "[568.6, 22490.0]"
+  },
+  "sinapsis": {
+   "diferencia": 30350000.0,
+   "ic": "[3096000.0, 57590000.0]"
+  }
+ }
+}
