@@ -7965,12 +7965,63 @@ ramas elegidas al azar. Hasta entonces no está probado que la ganancia venga de
 
 ### 6.37 Capas que pagan: la vuelta del error que aprende
 
-**Diagnóstico y preinscripción; la medición está pendiente.** Agregar capas empeora a la red vigente porque el error de la salida pierde la dirección al
-bajar por matrices fijas al azar. Si las conexiones de vuelta aprenden con el mismo producto local que las de ida, y las ocultas nacen
-en columna, tres capas superan en las piloto a una ancha con las mismas sinapsis, en una sola pasada y muestra por muestra. La pieza está
-apagada, con tests (`CerebroTasas(profundidad={})`, `bioelastic/dendritas/profunda.py`). Criterios en
-`experiments/capas_criterios.json` y `results/mundo/criterios_necesidad_cap.json`; bancos en `experiments/bancos_capas.py`,
-`pila_capas.py` y `exp_capas.py`. Metadato: 2026-12-27.
+**Tres capas superan a una ancha con las mismas sinapsis en símbolos, imágenes y voz, en una sola pasada y muestra por muestra; y en W4 la misma
+pieza, con las dos ocultas del default, anticipa mejor y vive más.** Agregar capas empeoraba a la red vigente porque el error de la salida pierde la
+dirección al bajar por matrices fijas al azar. Se corrige si las conexiones de vuelta aprenden con el mismo producto local que las de ida, y si las ocultas nacen en
+columna. La pieza está apagada, con tests (`CerebroTasas(profundidad={})`, `bioelastic/dendritas/profunda.py`). Falta medirla en los
+juegos antes de decidir el default. Criterios en `experiments/capas_criterios.json`, `results/mundo/criterios_necesidad_cap.json` y
+`experiments/capas_juegos_criterios.json`; bancos en `experiments/bancos_capas.py`, `pila_capas.py` y `exp_capas.py`, y W4 en `w4_capas.py`; resultados
+en `results/capas/`. Medido con el motor en Rust, igual bit a bit a la referencia. Metadato: 2026-12-27.
+
+**Resultado en los bancos** (100 semillas nuevas, 60 000 muestras, una pasada; acierto en línea en el último quinto; mismas sinapsis de ida salvo la
+de 4 veces; la tasa de cada condición, elegida en 4 semillas piloto).
+
+| Red | `arbol` | `habla` | `cifras` |
+|---|---|---|---|
+| Regla vigente, ancha | 0.611 | 0.679 | 0.677 |
+| Regla vigente, tres capas | 0.457 | 0.604 | 0.620 |
+| Vuelta que aprende, ancha | 0.743 | 0.693 | 0.704 |
+| Lo mismo con 4 veces las sinapsis | 0.765 | 0.703 | 0.736 |
+| **La forma, tres capas** | **0.958** | **0.792** | **0.735** |
+| La forma, cuatro capas | 0.934 | 0.774 | 0.717 |
+| Sin nacer en columna, tres capas | 0.883 | 0.751 | 0.723 |
+| Con la vuelta fija, tres capas | 0.538 | 0.669 | 0.648 |
+| La forma y anticipar la capa de abajo | 0.961 | 0.740 | 0.732 |
+| Retropropagación, ancha y tres capas | 0.741 y 0.907 | 0.702 y 0.807 | 0.714 y 0.750 |
+| Con velocidad por modo: regla vigente, ancha | 0.690 | 0.692 | 0.735 |
+| Con velocidad por modo: vuelta que aprende, ancha | 0.750 | 0.742 | 0.761 |
+| **Con velocidad por modo: la forma, tres capas** | **1.000** | **0.820** | **0.813** |
+| Con velocidad por modo: sin nacer en columna | 0.991 | 0.803 | 0.799 |
+
+- **La profundidad paga en los tres.** La forma contra la ancha: +0.215 [0.199, 0.231], +0.099 [0.094, 0.105] y +0.030 [0.026, 0.035]. Con la velocidad por
+  modo: +0.250 [0.230, 0.270], +0.078 [0.074, 0.083] y +0.052 [0.049, 0.056].
+- **La energía.** La ancha con 4 veces las sinapsis gasta más al aprender y pierde en `arbol` y `habla`; en `cifras` no hay diferencia demostrada
+  (−0.002 [−0.006, 0.003]). Por inferencia la forma gasta más spikes que la ancha: 764 contra 140, 1 225 contra 675 y 1 073 contra 794.
+- **Contra la retropropagación:** +0.051 en `arbol` y −0.015 en los otros dos.
+- **Cuatro capas rinden menos que tres** con las mismas sinapsis, en los tres bancos.
+- **Es la dirección del error, y también su tamaño** (`arbol`, 4 semillas piloto). Con la dirección de la vuelta que aprende y la norma de la fija, 0.813; al
+  revés, 0.479; la forma, 0.976, y la vuelta fija, 0.541.
+- **Estabilidad.** La cota de la norma del circuito lateral no actuó en ninguna corrida, y a lo sumo el 1.3 % de las unidades de la forma con velocidad por modo queda constante.
+
+**Resultado en W4** (1 000 vidas nuevas por brazo, pareadas; cada brazo con la tasa que eligió su piloto).
+
+| Brazo | Tasa | Vida media | Llegan al horizonte | Anticipación | Energía de aprender por paso |
+|---|---|---|---|---|---|
+| Default, 32 y 32 | 0.3 | 28 468 | 86 % | 0.950 | 4.89 × 10⁻⁴ |
+| Con la vuelta que aprende | 0.1 | 29 859 | 98 % | 0.968 | 4.34 × 10⁻⁴ |
+| **La forma, 32 y 32** | 0.1 | **29 907** | 99 % | **0.972** | 4.21 × 10⁻⁴ |
+| Tres ocultas de 24, sin la forma | 0.3 | 22 363 | 47 % | 0.870 | 6.06 × 10⁻⁴ |
+| La forma, tres ocultas de 24 | 0.1 | 29 264 | 94 % | 0.957 | 5.28 × 10⁻⁴ |
+
+- **La forma contra el default:** anticipación +0.022 [0.021, 0.023] y vida +1 439 pasos [1 144, 1 735]. Casi todo lo da la vuelta que aprende.
+- **Tres ocultas chicas rinden menos que dos.** W4 pide un solo nivel de conjunción: no mide profundidad.
+
+**Qué parte hace falta** (regla 11 de [2.5](#25-plan-de-investigación-por-etapas)). La vuelta que aprende, sí: sin ella la forma pierde 0.420, 0.123 y 0.086. Nacer
+en columna gana en los tres bancos y cumple el criterio preinscrito, pero con la velocidad por modo suma poco (+0.017 en `habla`, +0.014 en `cifras`, +0.004 de
+anticipación en W4 y nada demostrado en vida), menos que el margen de la regla 9. La decide la prueba con 4 y 6 capas, en curso. Las vueltas y anticipar la capa de abajo no
+suman a la forma y no entran.
+
+Lo que sigue es cómo se llegó: la literatura, el diagnóstico y las piloto.
 
 **Lo que se leyó** (regla 7 de [2.5](#25-plan-de-investigación-por-etapas)). Solo trabajos abiertos y leídos en parte o enteros.
 

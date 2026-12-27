@@ -906,3 +906,5 @@
    carro capv 13020 {'final': 465.7687, 'media': 436.6469, 'gasto': 0.0007}
    carro cap 13020 {'final': 466.7695, 'media': 433.813, 'gasto': 0.0007}
    carro cap3 13020 {'final': 469.7106, 'media': 423.9632, 'gasto': 0.0009}
+   carro default 13040 {'final': 411.5139, 'media': 395.4579, 'gasto': 0.0009}
+   carro capv 13040 {'final': 478.667, 'media': 449.3632, 'gasto': 0.0007}
