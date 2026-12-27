@@ -12,8 +12,6 @@ pgrep -f cola_capas5.sh >/dev/null || ( cd /home/claude/wt/capas
   setsid nohup bash experiments/cola_capas5.sh >> results/capas/cola5.log 2>&1 < /dev/null & )
 sleep 5
 pgrep -f cola_convivencia.sh >/dev/null || ( cd /home/claude/wt/convivencia; setsid nohup bash experiments/cola_convivencia.sh >> results/desafios/cola_convivencia.log 2>&1 < /dev/null & )
-# transferencia, en Rust, detrás de convivencia
-pgrep -f cola_transferencia.sh >/dev/null || ( cd /home/claude/wt/convivencia; setsid nohup bash experiments/cola_transferencia.sh >> results/desafios/cola_transferencia.log 2>&1 < /dev/null & )
 # cola_practica.sh: postergada, no relanzar
 # exploración corregida, en Rust; retoma de la caché y termina enseguida si ya está
 pgrep -f 'cola_sustento.sh|medir_silencio.py' >/dev/null || ( cd /home/claude/wt/progreso
