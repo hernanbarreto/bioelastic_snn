@@ -273,3 +273,10 @@ quietud suf_alerta 10012 [('bajo', 30351, True, 0.723), ('bajo', 200000, False, 
 }
 fijado pieza {'alto': {'nivel': 8, 'racha': 40}, 'pieza': 'suf', 'ramas': 'suf_ram'}
 == 2026-12-27T00:20:23Z correr secuencia RAMAS 11000-11030
+secuencia suf_ram 11000 [('carro', 17584, True, 0.544), ('bajo', 30018, True, 0.811), ('alto', 39701, True, 0.541), ('carro', 12078, True, 0.919), ('bajo', 16068, True, 0.994), ('alto', 3000, False, 0.73)] 46.5 s
+secuencia suf_ram 11001 [('carro', 16839, True, 0.374), ('bajo', 27295, True, 0.863), ('alto', 21618, True, 0.837), ('carro', 12116, True, 0.968), ('bajo', 15841, True, 0.989), ('alto', 3000, False, 0.753)] 37.2 s
+secuencia suf_ram 11002 [('carro', 15158, True, 0.542), ('bajo', 34268, True, 0.815), ('alto', 35948, True, 0.774), ('carro', 13602, True, 0.957), ('bajo', 16181, True, 0.967), ('carro', 3000, False, 0.812)] 41.5 s
+secuencia suf_ram 11003 [('carro', 17816, True, 0.581), ('bajo', 27085, True, 0.83), ('alto', 34615, True, 0.694), ('carro', 12043, True, 0.968), ('bajo', 16253, True, 0.972), ('carro', 3000, False, 0.571)] 41.0 s
+secuencia suf_ram 11004 [('carro', 19492, True, 0.527), ('bajo', 36783, True, 0.737), ('alto', 32534, True, 0.847), ('carro', 12154, True, 0.938), ('bajo', 15528, True, 0.988), ('alto', 3000, False, 0.757)] 44.4 s
+secuencia suf_ram 11005 [('carro', 20454, True, 0.543), ('bajo', 31378, True, 0.876), ('alto', 35295, True, 0.791), ('carro', 12068, True, 0.952), ('bajo', 15798, True, 0.977), ('alto', 3000, False, 0.8)] 40.6 s
+secuencia suf_ram 11006 [('carro', 17896, True, 0.525), ('bajo', 30697, True, 0.803), ('alto', 42217, True, 0.776), ('carro', 12108, True, 0.896), ('bajo', 16115, True, 0.988), ('carro', 3000, False, 0.6)] 45.1 s
