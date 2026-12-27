@@ -8081,7 +8081,7 @@ vuelta que aprende.
 
 **Los tres puntos que guían la línea** («Lo que sigue», 19), en las piloto, 2 o 3 semillas:
 
-| Punto | Lectura provisoria |
+| Punto | Lectura de las piloto |
 |---|---|
 | Varias capas | Es lo que más aporta. Ni con cuatro veces las sinapsis la ancha la alcanza en `arbol` (0.851 contra 0.928) ni en `habla` (0.629 contra 0.694); en `cifras` empatan (0.687 contra 0.694) |
 | Varias vueltas por las mismas capas | Una capa con cuatro vueltas supera por poco a la ancha en `arbol` y empata en los otros; sumadas a tres capas no agregan. La red puede decidir cuántas: si para cuando su salida cambia menos de 0.1, usa 2.5 a 2.7 de 4 y no pierde acierto |
@@ -8118,7 +8118,7 @@ contra la ancha y contra tres capas con las mismas sinapsis (`experiments/capas_
 | 192, seis de 128 | 107 008 | 277 µs | 63 µs |
 | 784, cuatro de 256 | 399 000 | 999 µs | 303 µs |
 
-La prueba de tamaño cuesta unas 12 horas de un procesador en numpy y alcanza. Para imágenes y texto a más de 100 000 sinapsis conviene el núcleo nativo: gana entre 3 y 5 veces.
+Con esos números los bancos pasaron al núcleo en Rust, que reproduce la referencia bit a bit.
 
 **Deudas.** Por inferencia, tres capas gastan más spikes que la ancha (699 contra 161 en `arbol`). Con el precio por sinapsis de W4, tres capas de 64 cambiarían unas 17 000 por paso, 0.017 de energía: por estimación, más
 de lo que se gana: ahí se mide con las sinapsis del default. W4 pide un solo nivel de conjunción, así que solo dice si la pieza daña.
