@@ -7,6 +7,7 @@ nice python3 experiments/exp_ejes.py una primera && sube "Marco con ejes: primer
 nice python3 experiments/exp_soltar04.py desafios primera && sube "Soltar sobre la 0.4.0: desafíos"
 nice python3 experiments/exp_soltar04.py traer /home/claude/wt/capas-v04/results/capas/version04
 nice python3 experiments/exp_soltar04.py medir pong carro atrapar acrobot montana && sube "Soltar sobre la 0.4.0: juegos"
-nice python3 experiments/exp_ejes.py dos primera && sube "Marco con ejes: primera tanda en dos dimensiones"
 nice python3 experiments/exp_soltar04.py medir w4 && sube "Soltar sobre la 0.4.0: W4"
+nice python3 experiments/exp_ejes.py una ampliacion 030_ejes,030_ajeno,030_sorteado,040_ejes,040_ajeno,040_sorteado,040_nada && sube "Marco con ejes: ampliación en una dimensión"
+nice python3 experiments/exp_ejes.py dos primera && sube "Marco con ejes: primera tanda en dos dimensiones"
 echo LISTO sin breakout
