@@ -7729,7 +7729,7 @@ Acrobot dejen de ganar.
 - La tabla de control que aprende en línea se corrigió dos veces: las primeras morían mucho más que el default.
 - En 10 vidas piloto de W4 con registro por paso el daño no se ve (+245 [−3 446, 3 936]): el mecanismo sale de las vidas guardadas.
 
-### 6.36 Capas que pagan: la vuelta del error que aprende
+### 6.37 Capas que pagan: la vuelta del error que aprende
 
 **Diagnóstico y preinscripción; la medición está pendiente.** Agregar capas empeora a la red vigente porque el error de la salida pierde la dirección al
 bajar por matrices fijas al azar. Si las conexiones de vuelta aprenden con el mismo producto local que las de ida, y las ocultas nacen

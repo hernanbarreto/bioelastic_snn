@@ -5,7 +5,7 @@ import sys
 import numpy as np
 import pytest
 
-from bioelastic.dendritas.profunda import Profundidad, sinapsis_vivas
+from bioelastic.dendritas.profunda import Profundidad, Siguiente, sinapsis_vivas
 from bioelastic.mundo import Genoma
 from bioelastic.mundo.cerebro import CerebroTasas, _RedH3c
 
@@ -182,3 +182,92 @@ def test_lo_que_guarda_una_rama():
 def test_pide_toda_la_plasticidad():
     with pytest.raises(ValueError):
         _cerebro(profundidad={}, plasticidad="reservorio")
+
+
+def test_retro_es_la_forma_corta():
+    """La vuelta que aprende sola, como la usaban las versiones de la red: una sola implementación."""
+    a = _vivir(_cerebro(ocultas=(32, 32), retro=1e-4))
+    b = _vivir(_cerebro(ocultas=(32, 32), profundidad={"columna": 0.0, "olvido": 1e-4}))
+    assert all((x == y).all() for x, y in zip(sinapsis_vivas(a.red), sinapsis_vivas(b.red)))
+    with pytest.raises(ValueError):
+        _cerebro(retro=0.0, profundidad={})
+
+
+def test_el_enganche_de_las_ramas():
+    c = _vivir(_cerebro(profundidad={"siguiente": 0.1}))
+    ac, toda = c.sinapsis_de_rama("accion"), c.sinapsis_de_rama("toda")
+    assert len(ac) == 2 and ac[0] is c.W_a.w and ac[1] is c.w_c.w
+    ids = {id(w) for w in toda}
+    assert all(id(w) in ids for w in (*c.red.W[1:], *c.red.b[1:], *c.red.Y[1:], c.sig.P[1], c.sig.A[2]))
+    # cambiar solo la acción no toca la corteza ni su vuelta
+    corteza = [w.copy() for w in toda[2:]]
+    for w in ac:
+        w[...] = 0.0
+    assert all((w == v).all() for w, v in zip(toda[2:], corteza))
+    assert len(_cerebro().sinapsis_de_rama("toda")) == 2 + 2 * 4           # sin la pieza, la vuelta fija no se guarda
+
+
+def test_siguiente_no_aprende_de_lo_que_sigue_igual():
+    """Un mundo quieto o que solo se corre lo anticipa la capa de abajo sola: a la de arriba no le llega nada."""
+    red = _RedH3c([12, 10, 10, 4], 0.1, 3, salida="logodds")
+    s = Siguiente(red, 1.0, 0)
+    e = red.forward(np.random.default_rng(0).random(12).astype(np.float32))
+    d, act, _ = s.llega(e, e)
+    assert act < 1e-4 and max(np.abs(x).max() for x in d[1:3]) < 1e-5 and d[3] is None
+    # corrimiento: cada línea recibe lo que tenía la vecina, y la última algo nuevo
+    rng = np.random.default_rng(1)
+    v = list(rng.integers(3, size=4))
+    errs = []
+    for _ in range(4000):
+        x = np.eye(3, dtype=np.float32)[v].ravel()
+        v = [*v[1:], int(rng.integers(3))]
+        a, b = red.forward(x), red.forward(np.eye(3, dtype=np.float32)[v].ravel())
+        s.llega(a, b)
+        errs.append(np.abs(b[0] - s.A[1] @ a[0])[:9].mean())
+    assert np.mean(errs[-200:]) < 0.05 < np.mean(errs[:20])
+
+
+def test_siguiente_en_el_cerebro_se_cobra_y_anticipa():
+    c = _vivir(_cerebro(profundidad={"siguiente": 0.3}), 1500)
+    k = c.cuenta
+    assert k["eventos_siguiente"] > 1000 and k["syn_siguiente"] > 0 and k["spk_siguiente"] > 0
+    assert all(np.isfinite(w).all() for w in c.sinapsis_de_rama("toda"))
+    sin = _vivir(_cerebro(profundidad={}), 1500)
+    assert (sin.red.W[1] != c.red.W[1]).any() and sin.cuenta["eventos_siguiente"] == 0
+    with pytest.raises(ValueError):
+        _cerebro(profundidad={"siguiente": 0.3}, prospectiva=(0.8,), sueno=None)
+
+
+def test_la_pila_y_el_cerebro_anticipan_igual():
+    rng = np.random.default_rng(0)
+    red = _RedH3c([9, 7, 7, 4], 0.1, 3, salida="logodds")
+    p = Pila(9, [("llena", 7)] * 2, 4, [3], "h3c", 0.1, siguiente=0.5)
+    _igualar(p, red)
+    s = Siguiente(red, 0.5, 0)
+    for l in (1, 2):
+        s.Q[l][...] = p.QS[l - 1][0].T
+    ant = None
+    for _ in range(30):
+        x, y = rng.random(9).astype(np.float32), int(rng.integers(4))
+        e = red.forward(x)
+        if ant is not None:
+            d, _, _ = s.llega(ant, e)
+            for l in (1, 2):
+                red.W[l] += 0.1 * np.outer(d[l], ant[l - 1]).astype(np.float32)
+                red.b[l] += 0.1 * d[l]
+        ant = e = red.forward(x)
+        d = red.deltas(e, np.eye(4, dtype=np.float32)[y])
+        for l in range(1, 4):
+            red.W[l] += (0.1 * np.outer(d[l], e[l - 1])).astype(np.float32)
+            red.b[l] += 0.1 * d[l]
+        p.aprender(x[None, None], np.array([[y]]))
+    assert all(np.allclose(c.W[0, 0], red.W[l + 1], atol=1e-5) for l, c in enumerate(p.con))
+
+
+def test_flujos_con_tiempo():
+    f = flujo("relato", [1, 2], 50)
+    L = list(f.lotes())
+    a, b = L[10][0][0, 0].reshape(8, 4), L[11][0][0, 0].reshape(8, 4)
+    assert (a[1:] == b[:-1]).all() and L[0][2].all() and len(L) == 50
+    g = flujo("relato_ajeno", [1, 2], 50)
+    assert (g.X == f.X).all() and (g.y != f.y).any()           # el mismo flujo, otra consecuencia

@@ -84,6 +84,9 @@ class Pila:
     columna > 0    las capas completas del mismo ancho nacen en columna (identidad por columna, más el azar por azar_ida).
     abajo > 0      cada capa anticipa la actividad de la de abajo, r = sig(gain (P e_l + c) - 2), y aprende de ese error por una
                    vuelta propia: u_l += abajo Q (e_{l-1} - r). P aprende con la regla delta. Con espejo, Q = P^T (el techo).
+    siguiente > 0  cada capa anticipa el estado que viene de la de abajo, con lo que sabe ahora (dendritas/profunda.py, Siguiente). Pide un
+                   flujo con tiempo: aprender(..., sigue). blanco: "propia", lo que la de abajo no anticipa sola; "estado", el estado que
+                   viene, sin descontar nada; "barajado", el control: el estado de un momento cualquiera de los últimos 200.
     vueltas > 1    cada capa tiene además sinapsis laterales R sobre su propia actividad de la vuelta anterior. La salida anticipa en
                    cada vuelta y cada vuelta aprende con su propio error, sin guardar la historia (nada de retropropagar en el
                    tiempo). En bp, la retropropagación en el tiempo completa. Con quieta > 0 una muestra para cuando su salida cambió
@@ -92,7 +95,7 @@ class Pila:
 
     def __init__(self, entrada, capas, n_out, semillas, regla="h3c", eta=0.1, lectura="ultima", relevo=1.0, directo=0.0,
                  kp=None, modos=None, amp=0.125, gain=4.0, abajo=0.0, espejo=False, vueltas=1, quieta=0.0, columna=0.0,
-                 azar_ida=1.0, entrada_lineal=False):
+                 azar_ida=1.0, entrada_lineal=False, siguiente=0.0, blanco="propia", eta_p=0.1):
         self.regla, self.lectura, self.amp, self.gain = regla, lectura, amp, gain
         self.semillas = list(semillas)
         S = self.S = len(self.semillas)
@@ -135,6 +138,17 @@ class Pila:
             self.P = [np.stack([(a.standard_normal(c.W.shape[1:]) * 0.1 / np.sqrt(c.C)).astype(F) for a in azar]) for c in self.con]
             self.c = [np.zeros((S, c.pos, 1, c.fan), F) for c in self.con]
             self.Q = [np.stack([(a.standard_normal(c.W.shape[1:]) / np.sqrt(c.C)).astype(F) for a in azar]) for c in self.con]
+        self.siguiente = _por_miembro(siguiente, S)
+        self.con_siguiente, self.blanco, self.eta_p, self.antes = bool(np.any(self.siguiente)), blanco, float(eta_p), None
+        if self.con_siguiente:
+            if any(c.idx is not None for c in self.con) or self.vueltas > 1 or blanco not in ("propia", "estado", "barajado"):
+                raise ValueError("siguiente: capas completas, una vuelta, y blanco propia, estado o barajado")
+            t = [c.n_in for c in self.con]
+            self.A = [np.broadcast_to(np.eye(m, dtype=F), (S, m, m)).copy() for m in t]
+            self.PS = [np.zeros((S, m, c.n), F) for m, c in zip(t, self.con)]
+            self.cs = [np.zeros((S, 1, m), F) for m in t]
+            self.QS = [np.stack([(a.standard_normal((m, c.n)) / np.sqrt(c.n)).astype(F) for a in azar]) for m, c in zip(t, self.con)]
+            self.guardados, self.azar_b = [], np.random.default_rng(97)
         if self.vueltas > 1:
             self.R = [np.stack([(a.standard_normal((c.pos, c.C, c.C)) * azar_ida / np.sqrt(c.C)).astype(F) for a in azar]) for c in self.con]
         self.modos = None
@@ -233,10 +247,50 @@ class Pila:
         X = np.stack([self.modos[s][j].traza(1, aumentar(G[s, 0])) for s in range(self.S)])
         return X[:, None, :, :-1].astype(F), X[:, None, :, -1:].astype(F)
 
-    def aprender(self, X, y, llega=None):
+    def _anticipar_lo_que_viene(self, E, sigue):
+        """Llegó E: cada capa corrige, en el estado de antes, lo que anticipaba de la de abajo. sigue (S,): si es el mismo flujo."""
+        ant, self.antes = self.antes, None
+        if ant is not None and sigue.any():
+            Ea, Ga = ant
+            Ev = E
+            if self.blanco == "barajado":
+                self.guardados = [*self.guardados[-199:], E]
+                Ev = self.guardados[int(self.azar_b.integers(len(self.guardados)))]
+            m = sigue.astype(F).reshape(-1, 1, 1)
+            for l, c in enumerate(self.con):
+                x, z = Ea[l], Ea[l + 1]
+                nx, nz = (self.eta_p * m / (1.0 + (v * v).sum((1, 2), keepdims=True)) for v in (x, z))
+                viene = Ev[l]
+                if self.blanco != "estado":
+                    sola = viene - x @ self.A[l].transpose(0, 2, 1)
+                    self.A[l] += nx * (sola.transpose(0, 2, 1) @ x)
+                    viene = sola
+                err = viene - z @ self.PS[l].transpose(0, 2, 1) - self.cs[l]
+                u = self.siguiente * (err @ self.QS[l])
+                d = (np.clip(0.5 + self.amp * self.gain * (1.0 - z) * u, 0.0, 1.0) - 0.5) * z / self.amp
+                dP = nz * (err.transpose(0, 2, 1) @ z)
+                self.PS[l] += dP
+                self.QS[l] += dP
+                self.cs[l] += nz * err.sum(1, keepdims=True)
+                d = (d * m * self.eta).astype(F)
+                Xh, uno = self._traza_sin_observar(l, Ga[l])
+                c.W += (d.transpose(0, 2, 1) @ Xh[:, 0])[:, None]
+                c.b += (d if uno is None else d * uno[:, 0]).sum(1, keepdims=True)[:, None]
+
+    def _traza_sin_observar(self, j, G):
+        if self.modos is None:
+            return G, None
+        X = np.stack([self.modos[s][j].traza(1, aumentar(G[s, 0]), observar=False) for s in range(self.S)])
+        return X[:, None, :, :-1].astype(F), X[:, None, :, -1:].astype(F)
+
+    def aprender(self, X, y, llega=None, sigue=None):
         """Un lote: X (S, B, n), y (S, B). llega (S, B): dónde llega la consecuencia; sin ella la salida no tiene error y solo
         queda lo que cada capa anticipa de la de abajo. Devuelve los aciertos (S, B) de antes de aprender."""
+        if self.con_siguiente:
+            self._anticipar_lo_que_viene(self.pasada(X)[0], np.ones(self.S, bool) if sigue is None else sigue)
         V = self.forward(X)
+        if self.con_siguiente:
+            self.antes = (V[-1][0], V[-1][1])
         S, B = y.shape
         T = np.zeros_like(V[-1][2])
         np.put_along_axis(T, y[:, :, None], 1.0, 2)
@@ -280,15 +334,14 @@ class Pila:
         """Kolen y Pollack: la vuelta cambia lo mismo que la ida, y los dos decaen. La vuelta directa aprende del bloque de la
         salida que lee esa capa."""
         f = 1.0 - self.kp
+        c.W *= f
         if j == self.L:
-            c.W *= f
             for l in range(self.L):
                 if self.lectura == "todas":
                     self.F_[l] = f * self.F_[l] + dW[:, :, :, self.corte[l]:self.corte[l + 1]]
                 elif l == self.L - 1:
                     self.F_[l] = f * self.F_[l] + dW
         elif j > 0:
-            c.W *= f
             self.Y[j - 1] = f * self.Y[j - 1] + dW
 
     # ------------------------------------------------------------------ medidas

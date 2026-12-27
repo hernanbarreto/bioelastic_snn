@@ -7,6 +7,11 @@ cifar   CIFAR-10 en grises, cada imagen una sola vez (45 000), con campo recepti
 cifras  el árbol sobre lo percibido, con imágenes: cada una de las 4 hojas es una cifra manuscrita de 0 a 3 (MNIST, 7 x 7) y no su
         símbolo. Hay que percibir y después combinar por niveles. Cada combinación de imágenes es nueva; examen con imágenes no vistas.
 habla   lo mismo con palabras habladas (FSDD, espectrograma de 6 x 8). Examen con grabaciones no oídas.
+relato  un flujo con tiempo: se ven los últimos 8 símbolos y el que sigue sale del árbol de esos 8 (con 1 de cada 4 al azar). La
+        consecuencia que hay que anticipar es otra raíz sobre los mismos nodos, y puede llegar solo a veces. relato_ajeno es el control: la
+        consecuencia sale de otro árbol, que lo que viene no enseña.
+ventanas  palabras habladas por ventanas de 6 cuadros de 16 bandas que avanzan de a 2; la consecuencia, qué dígito era, llega en algunas
+        palabras. Un flujo natural, con tiempo.
 fsdd    dígitos hablados, el espectrograma de la palabra (24 x 32); examen: las grabaciones 0 a 4 de cada locutor.
 """
 from __future__ import annotations
@@ -171,6 +176,71 @@ class FlujoPercibido:
             yield np.stack([p[0] for p in P]), np.stack([p[1] for p in P])
 
 
+class FlujoRelato:
+    """lotes da (X, y, sigue). En cada paso, sigue dice si X viene después del X anterior del mismo flujo."""
+
+    def __init__(self, semillas, n, ajeno=False, niveles=3, ruido=0.25, examen=3000):
+        self.arboles = [Arbol(s, niveles) for s in semillas]
+        otros = [Arbol(int(s) + 500_000, niveles) for s in semillas]
+        self.fin = [o if ajeno else None for o in otros]
+        self.raiz = [o.tablas[-1] for o in otros]
+        self.azar = [np.random.default_rng([int(s), 79]) for s in semillas]
+        self.h = self.arboles[0].hojas
+        self.entrada, self.clases, self.n, self.ruido, self.examen = 4 * self.h, 4, n, ruido, examen
+        self.v = np.stack([z.integers(4, size=self.h) for z in self.azar])
+        P = [self._paso() for _ in range(2 * examen)]
+        self.X, self.y = np.concatenate([p[0] for p in P], 1), np.concatenate([p[1] for p in P], 1)
+        self.nodos = [np.concatenate([p[2][i] for p in P], 1) for i in range(niveles)]
+
+    def _paso(self):
+        S = len(self.arboles)
+        X = np.zeros((S, 1, self.entrada), F)
+        y, N = np.zeros((S, 1), np.int64), []
+        for s, (a, z) in enumerate(zip(self.arboles, self.azar)):
+            v = self.v[s]
+            X[s, 0, np.arange(self.h) * 4 + v] = 1.0
+            nod = a.nodos(v[None])
+            y[s, 0] = self.fin[s].nodos(v[None])[-1][0, 0] if self.fin[s] else self.raiz[s][0, nod[-2][0, 0], nod[-2][0, 1]]
+            sig = int(z.integers(4)) if z.random() < self.ruido else int(nod[-1][0, 0])
+            self.v[s] = np.append(v[1:], sig)
+            N.append(nod)
+        return X, y, [np.stack([q[i] for q in N]) for i in range(len(N[0]))]
+
+    def lotes(self, B=1):
+        si = np.ones(len(self.arboles), bool)
+        for _ in range(self.n):
+            X, y, _ = self._paso()
+            yield X, y, si
+
+
+class FlujoVentanas:
+    """El flujo de palabras por ventanas. llega se sortea por palabra (fraccion), no por ventana."""
+    CUADROS, SALTO, BANDAS = 6, 2, 16
+
+    def __init__(self, semillas, n=None, fraccion=1.0):
+        Xa, ya, Xb, yb = fsdd()
+        v = lambda X: np.stack([X.reshape(-1, 24, 32).reshape(-1, 24, 16, 2).mean(3)[:, i:i + self.CUADROS].reshape(len(X), -1)
+                                for i in range(0, 24 - self.CUADROS + 1, self.SALTO)], 1).astype(F)
+        self.V, self.ya, Vb = v(Xa), ya, v(Xb)
+        self.pasos = self.V.shape[1]
+        self.entrada, self.clases, self.S = self.V.shape[2], 10, len(semillas)
+        self.orden = [np.random.default_rng([int(s), 47, 0]).permutation(len(ya)) for s in semillas]
+        self.con = [np.random.default_rng([int(s), 83]).random(len(ya)) < fraccion for s in semillas]
+        self.n = len(ya) * self.pasos if n is None else min(n, len(ya) * self.pasos)
+        a = np.random.default_rng(59).permutation(len(ya))[:300]
+        self.X = np.concatenate([self.V[a].reshape(-1, self.entrada), Vb.reshape(-1, self.entrada)])
+        self.y, self.examen = np.concatenate([np.repeat(ya[a], self.pasos), np.repeat(yb, self.pasos)]), 300 * self.pasos
+        self.nodos = []
+
+    def lotes(self, B=1):
+        """Da además llega, la consecuencia de esa palabra."""
+        for t in range(self.n):
+            w, k = divmod(t, self.pasos)
+            j = [o[w] for o in self.orden]
+            yield (np.stack([self.V[q, k] for q in j])[:, None], np.array([[self.ya[q]] for q in j]), np.full(self.S, k > 0),
+                   np.array([[c[w]] for c in self.con]))
+
+
 def flujo(banco, semillas, n=None, pasadas=1, vistas=False, niveles=3):
     if banco == "arbol":
         return FlujoArbol(semillas, n or 60000, niveles)
@@ -180,4 +250,6 @@ def flujo(banco, semillas, n=None, pasadas=1, vistas=False, niveles=3):
         return FlujoDatos(semillas, *fsdd(), (24, 32, 1), pasadas, n)
     if banco in ("cifras", "habla"):
         return FlujoPercibido(banco, semillas, n or 60000)
+    if banco in ("relato", "relato_ajeno"):
+        return FlujoRelato(semillas, n or 60000, banco == "relato_ajeno")
     raise ValueError(banco)

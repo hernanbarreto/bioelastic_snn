@@ -231,7 +231,7 @@ class RedTasas:
 
     def __init__(self, sizes, regla="h3c", eta=0.1, seed=0, amp=0.125, pb=0.5, gain=4.0, y0=1.0,
                  hlop_tau=None, salida="h3c", sueno=None, modos_eps=None, rala=None, repaso=None,
-                 consolidacion=None):
+                 consolidacion=None, retro=None, profundidad=None):
         if regla not in ("h3c", "res", "fa", "dfa", "bp"):
             raise ValueError(regla)
         if salida not in ("h3c", "logodds"):
@@ -260,6 +260,11 @@ class RedTasas:
             self.B = [None] + [(r2.standard_normal((sizes[l], sizes[L])) * y0 / np.sqrt(sizes[l])).astype(f32)
                                for l in range(1, L)]
         self.f32 = f32
+        # la vuelta que aprende y el nacimiento en columna (bioelastic/dendritas/profunda.py)
+        from bioelastic.dendritas.profunda import armar
+        self.prof = armar(self, profundidad, retro)
+        if self.prof is not None and (regla != "h3c" or modos_eps is None):
+            raise ValueError("la vuelta que aprende va con h3c y la velocidad por modo")
         # etapa 5, segunda prueba: proyección ortogonal hebbiana (proyeccion.py) con la captura
         # disparada por la sorpresa (error inesperado de g3 y novedad sensorial)
         self.ph = None
@@ -409,6 +414,8 @@ class RedTasas:
                     Xa = self.vm.traza(l, self.vm.aumentar(E[l - 1]), observar=False)
                     U = (self.eta / len(yb)) * (D[l].T @ Xa)
                     self.W[l] += U[:, :-1]
+                    if self.prof is not None:
+                        self.prof.aprende(l, U[:, :-1], len(yb))
                     self.b[l] += U[:, -1]
                 else:
                     _acumular(self.W[l], self.eta / len(yb), D[l], E[l - 1])
@@ -438,6 +445,8 @@ class RedTasas:
                 if medir:
                     cambio += float(np.linalg.norm(U[:, :-1]) / (np.linalg.norm(self.W[l]) + 1e-12))
                 self.W[l] += U[:, :-1]
+                if self.prof is not None:
+                    self.prof.aprende(l, U[:, :-1], n)
                 self.b[l] += U[:, -1]
             return cambio
         for l in range(first, self.L + 1):
@@ -663,10 +672,12 @@ def construir(aprendiz: str, sizes, hp: dict, seed: int, xi: float = 0.1):
     if a == "h3c_lo":            # prueba formal de la salida en log-odds (criterios_logodds.json)
         return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds")
     if a == "h3c_lo_vm":         # velocidad por modo local con salida en log-odds (criterios_modos.json)
-        return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds", modos_eps=hp["eps"])
+        return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds", modos_eps=hp["eps"], retro=hp.get("retro"),
+                        profundidad=hp.get("profundidad"))
     if a == "h3c_lo_vm_se":      # el default con sueño por necesidad de episodios (criterios_etapa5_se.json)
         su = dict({k: hp[k] for k in CLAVES_SN if k in hp}, memoria="episodica")
-        return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds", modos_eps=hp["eps"], sueno=su)
+        return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds", modos_eps=hp["eps"], sueno=su,
+                        retro=hp.get("retro"), profundidad=hp.get("profundidad"))
     if a == "h3c_lo_vm_rd":      # el default con el repaso despierto (README 6.25, H1)
         return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds", modos_eps=hp["eps"],
                         repaso={"kappa": hp["kappa"], "largo": int(hp["largo"])})
