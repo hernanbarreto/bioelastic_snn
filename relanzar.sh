@@ -22,6 +22,9 @@ pgrep -f 'cola_orden|orden_necesaria.py' >/dev/null || ( cd /home/claude/wt/nece
 # ramas: la forma que sigue, si hace falta dormir y los bancos (forma_criterios.json y repaso_criterios.json), en Rust
 pgrep -f cola_repaso.sh >/dev/null || ( cd /home/claude/wt/restituir; mkdir -p results/repaso
   setsid nohup bash experiments/cola_repaso.sh >> results/repaso/cola.log 2>&1 < /dev/null & )
+# notar al ver (ver_criterios.json), en Rust, detrás de la forma; retoma de la caché
+pgrep -f cola_ver.sh >/dev/null || ( cd /home/claude/wt/ver; mkdir -p results/ver
+  setsid nohup bash experiments/cola_ver.sh >> results/ver/cola.log 2>&1 < /dev/null & )
 # transferencia por distancia y la recién nacida (anticipo_criterios.json), en Rust; retoma de la caché y termina enseguida si ya está
 pgrep -f cola_transferencia2.sh >/dev/null || ( cd /home/claude/wt/transferencia; mkdir -p results/transferencia/medicion
   setsid nohup bash experiments/cola_transferencia2.sh >> results/transferencia/medicion/cola.log 2>&1 < /dev/null & )
