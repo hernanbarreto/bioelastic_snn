@@ -1199,3 +1199,8 @@ Terminated
 == 2026-12-27T11:09:13Z correr piloto_alto4 default 10003-10013
 == 2026-12-27T11:09:14Z correr piloto_alto8 default 10003-10013
 == 2026-12-27T11:09:15Z fijar alto
+== 2026-12-27T11:09:19Z correr secuencia default 11000-11030
+== 2026-12-27T11:09:20Z correr turnos default 11000-11015
+== 2026-12-27T11:09:21Z correr calle suf,suf_alerta 10003-10013
+== 2026-12-27T11:09:22Z correr quietud suf,suf_alerta 10003-10013
+== 2026-12-27T11:09:22Z fijar pieza
