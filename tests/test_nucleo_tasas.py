@@ -32,9 +32,6 @@ def _referencia(mundo, s, pasos, cer, cfg):
     try:
         if mundo == "pong":
             ag, m = pong.AgentePong(cfg, s, "_nucleo"), pong.MundoPong(cfg, s)
-        elif mundo == "breakout":
-            from bioelastic.mundo import breakout
-            ag, m = juegos.AgenteCerebro(breakout.Interfaz(), s, "_nucleo"), breakout.MundoBreakout(cfg, s)
         else:
             mod, clase = MUNDOS[mundo]
             ag, m = juegos.AgenteCerebro(mod.Interfaz(), s, "_nucleo"), getattr(mod, clase)(cfg, s)
@@ -65,10 +62,8 @@ def _comparar(mundo, s, pasos, cer=None, cfg=None):
     return red, m, r
 
 
-@pytest.mark.parametrize("mundo", ("pong", "carro", "montana", "acrobot", "atrapar", "breakout"))
+@pytest.mark.parametrize("mundo", ("pong", "carro", "montana", "acrobot", "atrapar"))
 def test_cada_mundo_con_el_default(mundo):
-    if mundo == "breakout":
-        pytest.importorskip("minatar")
     _, m, r = _comparar(mundo, 11, 2500)
     if mundo != "pong":
         assert [list(e) for e in m.episodios] == [list(e) for e in r["episodios"]] and r["gasto"] == m.gasto

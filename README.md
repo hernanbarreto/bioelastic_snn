@@ -28,10 +28,10 @@ olvida mucho menos desde que duerme, y todavía olvida. Tampoco está demostrado
 
 | Línea | Qué busca | Qué se sabe hasta ahora | Rama |
 |---|---|---|---|
-| Capas | Que agregar capas mejore a la red | Piloto, 3 semillas, prueba `arbol`: con la regla vigente, 0.593 con una capa, 0.494 con dos y 0.437 con tres; con la vuelta del error que aprende, 0.735, 0.884 y 0.859. Falta la medición formal | `agent/capas` |
-| Recuerdos que conviven | Que lo nuevo no pise lo anterior | 30 vidas: después de aprender Pong, CartPole pasa de 0.95 a 0.03 en la red vigente y de 0.96 a 0.80 si recuerda antes de aprender. Con desafíos en orden sorteado empeora en Pong, −0.16 y −0.14 ([6.36](#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender)) | `agent/desafios` |
+| Capas | Que agregar capas mejore a la red | **Medido con 100 semillas nuevas en dos ejercicios, iguales sinapsis.** `arbol`: tres capas con la vuelta que aprende y velocidad por modo, 1.00; una ancha con lo mismo, 0.75; la regla vigente con tres capas, 0.46. `habla`: 0.82, 0.74 y 0.60. Siguen `cifras`, W4 y los juegos | `agent/capas` |
+| Recuerdos que conviven | Que lo nuevo no pise lo anterior | **Calle cerrada, 430 pares nuevos:** domina el cambio en 13 130 pasos contra 17 260 y, al volver lo de antes, acierta 0.963 contra 0.859. 30 vidas: después de aprender Pong, CartPole pasa de 0.95 a 0.03 en la red vigente y de 0.96 a 0.80 si recuerda antes de aprender. Con desafíos en orden sorteado empeora en Pong, −0.16 y −0.14 ([6.36](#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender)) | `agent/desafios` |
 | Dormir | Si hace falta, o si alcanza con repasar en reposo | El repaso está demostrado en los bancos; que haga falta dormir para hacerlo, no | `agent/restituir` |
-| Explorar solo si hace falta | Encontrar lo que nunca vio sin arriesgar lo que ya sostiene | MountainCar, 22 vidas: llega a la meta en las 22 y cumple el criterio en 5, contra 0. No daña en W4 con 136 pares | `agent/progreso` |
+| Explorar solo si hace falta | Encontrar lo que nunca vio sin arriesgar lo que ya sostiene | **Entra a la versión que junta las piezas.** MountainCar, 40 pares: llega a la cima en 40 vidas contra 0. Acrobot, 60 pares: cumple en 60 contra 53 y 44 115 pasos antes. No daña W4 en 136 y otros 272 pares; Breakout queda en duda ([6.35](#635-el-silencio-de-la-vida-explorar-solo-cuando-nada-de-lo-que-pasa-enseña)) | fusionada, apagada |
 | Necesidad de cada función | Sacar lo que sobra (regla 11) | Preinscrita, sin medir. 15 de 27 funciones y partes nunca se probaron sacándolas ([6.38](#638-qué-es-necesario-auditoría-del-default)) | `agent/necesaria` |
 | Usar lo que sabe en lo nuevo | Punto 5 del principio rector | En diseño | Punto 23 de «Lo que sigue» |
 
@@ -1464,7 +1464,6 @@ muchos miles de eventos, se le pregunta a NumPy.
 | Pong, también el que evoluciona (150 000 pasos) | 180 de 180; 90 con sueño | vidas cortas |
 | CartPole (50 000) | 40 de 40 | 60 000 pasos |
 | MountainCar (100 000) | 20 de 20 | vidas cortas |
-| Breakout de MinAtar (200 000) | 20 de 20 de `results/bajo_consumo` | 12 000 pasos |
 | Acrobot (200 000) | 30 de 30 | 9 000 pasos |
 | atrapar | sin comparar | 3 000 pasos |
 | Vida de desafíos, con suficiencia y ramas | 294 de 294 | seis condiciones en guiones cortos |
@@ -1492,7 +1491,6 @@ conclusiones no cambian, porque cada comparación se hizo dentro de un mismo ent
 | MountainCar | 748 | 13.3 | 56 |
 | Acrobot | 822 | 12.3 | 67 |
 | atrapar | 591 | 3.3 | 178 |
-| Breakout | 561 | 11.2 | 50 |
 
 - **W4 y desafíos.** Una vida de W4 de 30 000 pasos, 0.30 s contra 29; una vida de desafíos (secuencia), 1.2 s contra 79.
 - **Bancos de capas.** De 7 a 45 veces en tramos cortos, según la condición; 28 y 15 en las dos corridas enteras con tiempo.
@@ -1526,8 +1524,8 @@ receptivo local. No calcula el cambio sináptico por muestra del sueño, que es 
   A 1 792 GB/s son unos 12 millones de pasos por segundo entre todas las vidas, contra unos 100 000 de un hilo de CPU: unas 100 veces un hilo. Lo real será menor. En los bancos de
   matrices grandes la placa debería rendir más que en las vidas, porque ahí manda la aritmética.
 
-Tests en `tests/test_nucleo_tasas.py`, `tests/test_nucleo_capas.py` y `tests/test_nucleo_externo.py`. Licencias de lo que se reescribió, en `nucleo/tasas/LICENCIAS.md`: las reglas
-de Breakout siguen el código de MinAtar, que es GPL.
+Tests en `tests/test_nucleo_tasas.py`, `tests/test_nucleo_capas.py` y `tests/test_nucleo_externo.py`. Licencias de lo que se reescribió, en `nucleo/tasas/LICENCIAS.md`. Breakout
+se deja en Python: usa el paquete MinAtar, con licencia GPL, y reescribir sus reglas acá podía arrastrar esa licencia al núcleo.
 
 ## 5. Métodos
 

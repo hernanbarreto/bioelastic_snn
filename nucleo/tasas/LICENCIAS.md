@@ -1,15 +1,11 @@
 # Código de terceros
 
-El núcleo reproduce algoritmos de NumPy y de OpenBLAS, los dos con licencia BSD de 3 cláusulas, y las reglas de un juego de MinAtar, que es GPL.
+El núcleo reproduce algoritmos de NumPy y de OpenBLAS, los dos con licencia BSD de 3 cláusulas.
 No incluye sus binarios.
 
 - **NumPy** (Copyright (c) 2005-2025, NumPy Developers): `src/zigurat.rs` (las tablas de la normal), `src/azar.rs` (SeedSequence, PCG64,
   Mersenne Twister y las distribuciones), `src/suma.rs` (la suma por pares) y `exp32` en `src/mate.rs`. PCG64: Copyright 2014 Melissa O'Neill, licencia MIT.
 - **OpenBLAS** (Copyright (c) 2011-2014, The OpenBLAS Project): `src/blas.rs` sigue el orden de operaciones de los núcleos de Haswell.
-
-- **MinAtar** (Kenny Young y Tian Tian, licencia GPL): `src/mundos/breakout.rs` sigue las reglas de `minatar/environments/breakout.py`. Si el
-  núcleo se distribuye, ese archivo puede arrastrar la GPL. Se puede sacar sin tocar nada más que `mundos/mod.rs`, `vida.rs` y `nucleo.py`; Breakout
-  sigue corriendo en Python.
 
 Las funciones exp, tanh y arcotangente de NumPy para AVX-512 vienen de la biblioteca SVML de Intel. No se copiaron: el núcleo las llama
 por puntero dentro de la instalación de NumPy.

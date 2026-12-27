@@ -7,7 +7,7 @@ use crate::agente::Agente;
 use crate::agente_w4::{AgenteW4, GenesW4, Preparacion};
 use crate::cerebro::{mayor, Cerebro, ConfCerebro, Genes};
 use crate::mate::Funciones;
-use crate::mundos::{acrobot, atrapar, breakout, carro, montana, pong, w4, Mundo};
+use crate::mundos::{acrobot, atrapar, carro, montana, pong, w4, Mundo};
 
 #[derive(Clone, Debug, serde::Deserialize)]
 #[serde(tag = "tipo", content = "cfg", rename_all = "lowercase")]
@@ -17,7 +17,6 @@ pub enum ConfMundo {
     Montana(montana::Conf),
     Acrobot(acrobot::Conf),
     Atrapar(atrapar::Conf),
-    Breakout(breakout::Conf),
 }
 
 #[derive(Clone, Debug, serde::Deserialize)]
@@ -92,13 +91,6 @@ impl Ventana for carro::Carro {}
 impl Ventana for montana::Montana {}
 impl Ventana for acrobot::Acrobot {}
 impl Ventana for atrapar::Atrapar {}
-impl Ventana for breakout::Breakout {
-    fn agregar(&self, r: &mut Value) {
-        let e = self.episodios.iter().zip(&self.maestria);
-        r["episodios"] = json!(e.map(|(e, m)| (e.0, e.1, e.2, e.3, e.4, m.0, m.1)).collect::<Vec<_>>());
-        r["maestria"] = json!({"golpes": self.golpes, "ladrillos_arriba": self.ladrillos_arriba, "limpiezas": self.limpiezas});
-    }
-}
 
 struct PongAnotado {
     m: pong::Pong,
@@ -214,7 +206,6 @@ pub fn correr(c: ConfVida, fx: Funciones) -> Result<Value, String> {
         ConfMundo::Montana(k) => vivir(montana::Montana::nueva(k, s, fx), c, fx),
         ConfMundo::Acrobot(k) => vivir(acrobot::Acrobot::nuevo(k, s, fx), c, fx),
         ConfMundo::Atrapar(k) => vivir(atrapar::Atrapar::nuevo(k, s), c, fx),
-        ConfMundo::Breakout(k) => vivir(breakout::Breakout::nuevo(k, s), c, fx),
     }
 }
 
