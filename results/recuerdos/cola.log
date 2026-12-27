@@ -1,1 +1,30 @@
 == 2026-12-27T22:31:25Z w4
+== 2026-12-27T22:59:45Z secuencia
+secuencia v030 51200 [('carro', 19725, True, 0.552), ('bajo', 32779, True, 0.732), ('alto', 67410, True, 0.8), ('carro', 14884, True, 0.789), ('bajo', 15129, True, 0.994), ('carro', 3000, False, 0.8)] 5.1 s
+secuencia v04 51200 [('carro', 18148, True, 0.587), ('bajo', 28362, True, 0.911), ('alto', 18254, True, 0.837), ('carro', 17745, True, 0.75), ('bajo', 15129, True, 1.0), ('carro', 3000, False, 0.8)] 4.9 s
+secuencia v04_ctr 51200 [('carro', 15368, True, 0.562), ('bajo', 25913, True, 0.851), ('alto', 18888, True, 0.84), ('carro', 12000, True, 0.951), ('bajo', 15129, True, 1.0), ('carro', 3000, False, 1.0)] 2.4 s
+secuencia v04_ctr_got 51200 [('carro', 18148, True, 0.592), ('bajo', 23028, True, 0.911), ('alto', 21649, True, 0.843), ('carro', 12000, True, 1.0), ('bajo', 15129, True, 1.0), ('carro', 3000, False, 1.0)] 2.7 s
+secuencia v030 51201 [('carro', 16051, True, 0.386), ('bajo', 36783, True, 0.863), ('alto', 36492, True, 0.863), ('carro', 19254, True, 0.733), ('bajo', 15563, True, 1.0), ('carro', 3000, False, 0.8)] 4.4 s
+secuencia v04 51201 [('carro', 15902, True, 0.575), ('bajo', 22683, True, 0.912), ('alto', 57364, True, 0.846), ('carro', 18485, True, 0.764), ('bajo', 15563, True, 1.0), ('carro', 3000, False, 0.933)] 5.8 s
+secuencia v04_ctr 51201 [('carro', 19000, True, 0.579), ('bajo', 33199, True, 0.931), ('alto', 23238, True, 0.804), ('carro', 15345, True, 0.974), ('bajo', 15563, True, 1.0), ('carro', 3000, False, 1.0)] 2.4 s
+secuencia v04_ctr_got 51201 [('carro', 15903, True, 0.575), ('bajo', 29595, True, 0.906), ('alto', 19770, True, 0.826), ('carro', 12792, True, 0.984), ('bajo', 15563, True, 1.0), ('carro', 3000, False, 0.867)] 2.9 s
+secuencia v030 51202 [('carro', 19882, True, 0.52), ('bajo', 31219, True, 0.921), ('alto', 50557, True, 0.814), ('carro', 21864, True, 0.624), ('bajo', 15072, True, 0.994), ('carro', 3000, False, 1.0)] 5.3 s
+secuencia v04 51202 [('carro', 15846, True, 0.569), ('bajo', 23721, True, 0.927), ('alto', 33435, True, 0.858), ('carro', 19181, True, 0.689), ('bajo', 15072, True, 0.994), ('carro', 3000, False, 1.0)] 5.4 s
+secuencia v04_ctr 51202 [('carro', 14953, True, 0.562), ('bajo', 25031, True, 0.92), ('alto', 16255, True, 0.831), ('carro', 12000, True, 1.0), ('bajo', 15072, True, 1.0), ('carro', 3000, False, 0.933)] 2.1 s
+secuencia v04_ctr_got 51202 [('carro', 13714, True, 0.542), ('bajo', 26545, True, 0.897), ('alto', 41944, True, 0.86), ('carro', 12000, True, 1.0), ('bajo', 20287, True, 0.982), ('carro', 3000, False, 0.867)] 3.9 s
+secuencia v030 51203 [('carro', 19849, True, 0.534), ('bajo', 27538, True, 0.884), ('alto', 41783, True, 0.814), ('carro', 19869, True, 0.53), ('bajo', 19781, True, 0.99), ('carro', 3000, False, 1.0)] 4.6 s
+secuencia v04 51203 [('carro', 15056, True, 0.61), ('bajo', 24886, True, 0.846), ('alto', 25763, True, 0.86), ('carro', 16984, True, 0.609), ('bajo', 15595, True, 1.0), ('carro', 3000, False, 1.0)] 5.2 s
+secuencia v04_ctr 51203 [('carro', 14786, True, 0.583), ('bajo', 22882, True, 0.895), ('alto', 11403, True, 0.839), ('carro', 12000, True, 0.983), ('bajo', 15595, True, 1.0), ('carro', 3000, False, 1.0)] 1.9 s
+secuencia v04_ctr_got 51203 [('carro', 15056, True, 0.594), ('bajo', 22645, True, 0.941), ('alto', 53428, True, 0.854), ('carro', 12000, True, 1.0), ('bajo', 19501, True, 0.995), ('carro', 3000, False, 1.0)] 4.0 s
+secuencia v030 51204 [('carro', 19254, True, 0.477), ('bajo', 24569, True, 0.884), ('alto', 19475, True, 0.819), ('carro', 18753, True, 0.65), ('bajo', 18477, True, 0.995), ('carro', 3000, False, 0.8)] 3.7 s
+secuencia v04 51204 [('carro', 18352, True, 0.528), ('bajo', 27342, True, 0.863), ('alto', 74750, True, 0.829), ('carro', 18392, True, 0.814), ('bajo', 15804, True, 1.0), ('carro', 3000, False, 0.867)] 6.8 s
+secuencia v04_ctr 51204 [('carro', 16715, True, 0.583), ('bajo', 23054, True, 0.931), ('alto', 31297, True, 0.844), ('carro', 12000, True, 0.983), ('bajo', 15804, True, 1.0), ('carro', 3000, False, 1.0)] 2.3 s
+secuencia v04_ctr_got 51204 [('carro', 18352, True, 0.528), ('bajo', 26545, True, 0.896), ('alto', 48465, True, 0.836), ('carro', 12000, True, 1.0), ('bajo', 17800, True, 0.995), ('carro', 3000, False, 1.0)] 3.8 s
+secuencia v030 51205 [('carro', 17465, True, 0.486), ('bajo', 38631, True, 0.814), ('alto', 65599, True, 0.844), ('carro', 22479, True, 0.622), ('bajo', 15016, True, 1.0), ('carro', 3000, False, 0.733)] 5.6 s
+secuencia v04 51205 [('carro', 16433, True, 0.664), ('bajo', 23395, True, 0.896), ('alto', 18907, True, 0.832), ('carro', 14309, True, 0.855), ('bajo', 15016, True, 1.0), ('carro', 3000, False, 1.0)] 4.2 s
+secuencia v04_ctr 51205 [('carro', 13559, True, 0.596), ('bajo', 21826, True, 0.908), ('alto', 37945, True, 0.836), ('carro', 12000, True, 1.0), ('bajo', 15016, True, 1.0), ('carro', 3000, False, 0.933)] 2.6 s
+secuencia v04_ctr_got 51205 [('carro', 16561, True, 0.643), ('bajo', 21160, True, 0.921), ('alto', 37608, True, 0.832), ('carro', 12000, True, 1.0), ('bajo', 18824, True, 0.991), ('carro', 3000, False, 0.933)] 3.3 s
+secuencia v030 51206 [('carro', 15064, True, 0.484), ('bajo', 19372, True, 0.915), ('alto', 36474, True, 0.829), ('carro', 19813, True, 0.612), ('bajo', 15678, True, 0.994), ('alto', 3000, False, 0.789)] 4.0 s
+secuencia v04 51206 [('carro', 17454, True, 0.579), ('bajo', 25299, True, 0.875), ('alto', 34099, True, 0.841), ('carro', 21282, True, 0.735), ('bajo', 15678, True, 1.0), ('alto', 3000, False, 0.897)] 6.9 s
+secuencia v04_ctr 51206 [('carro', 17783, True, 0.631), ('bajo', 25367, True, 0.858), ('alto', 39605, True, 0.775), ('carro', 12000, True, 0.967), ('bajo', 15678, True, 1.0), ('alto', 3000, False, 0.914)] 2.9 s
+secuencia v04_ctr_got 51206 [('carro', 17454, True, 0.579), ('bajo', 20051, True, 0.894), ('alto', 33587, True, 0.821), ('carro', 12000, True, 1.0), ('bajo', 15678, True, 1.0), ('alto', 3000, False, 0.813)] 3.5 s
