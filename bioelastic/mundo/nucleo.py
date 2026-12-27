@@ -15,6 +15,7 @@ import ctypes
 import dataclasses
 import inspect
 import json
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -32,6 +33,10 @@ _LIB = None
 
 class SinNucleo(NotImplementedError):
     """La configuración pide algo que el núcleo en Rust no tiene."""
+
+
+class OrdenDistinto(RuntimeError):
+    """El BLAS de este proceso no suma en el orden que el núcleo reproduce: la vida exacta no sería la de la referencia."""
 
 
 # ---------------------------------------------------------------------- biblioteca
@@ -53,9 +58,56 @@ def _lazo(ufunc: np.ufunc, tipos: str) -> int:
     return ctypes.c_void_p.from_address(tabla + 8 * ufunc.types.index(tipos)).value
 
 
+_VERIFICADO = False
+
+
+def verificar() -> None:
+    """Compara los productos del núcleo con los de NumPy y SciPy en este proceso, bit a bit, y da `OrdenDistinto` si alguno difiere: otro
+    OPENBLAS_CORETYPE, otra versión de OpenBLAS u otro procesador cambian los últimos bits, y con ellos la vida. Se hace una sola vez."""
+    global _VERIFICADO
+    if _VERIFICADO:
+        return
+    from scipy.linalg import solve_triangular
+    L, P, S = biblioteca(), ctypes.c_void_p, ctypes.c_size_t
+    L.prueba_f32.argtypes, L.prueba_f32.restype = [ctypes.c_int, S, S, S, P, P, P], None
+    L.prueba_f64.argtypes, L.prueba_f64.restype = [ctypes.c_int, S, S, P, P, P], None
+    rng, malos = np.random.default_rng(0), set()
+
+    def f(op, m, n, k, a, b, forma):
+        c, t = np.zeros(forma, a.dtype), (m, n, k) if a.dtype == np.float32 else (m, n)
+        (L.prueba_f32 if a.dtype == np.float32 else L.prueba_f64)(op, *t, a.ctypes.data, b.ctypes.data, c.ctypes.data)
+        return c
+
+    for n in (17, 18, 19, 20, 32, 33, 46, 47, 84, 85, 147):
+        for m in (3, 4, 5, 9, 12, 22, 32, 64):
+            A, x, z = rng.standard_normal((m, n)), rng.standard_normal(n), rng.standard_normal(m)
+            Af, xf, B = A.astype(np.float32), x.astype(np.float32), rng.standard_normal((n, m)).astype(np.float32)
+            Bt = np.ascontiguousarray(Af.T)
+            for nombre, a, b in (("sgemv", f(0, m, n, 0, Af, xf, m), Af @ xf), ("dgemv", f(0, m, n, 0, A, x, m), A @ x),
+                                 ("dgemv_n", f(1, m, n, 0, A, z, n), (z[None] @ A)[0]),
+                                 ("sgemm", f(2, m, m, n, Af, B, (m, m)), Af @ B),
+                                 ("sgemm", f(2, n, n, m, Bt, Af, (n, n)), Bt @ (Af + 0)),
+                                 ("dsyrk", f(4, m, n, 0, A, A, (m, m)), np.tril(A @ A.T, -1))):
+                if not np.array_equal(a, b):
+                    malos.add(nombre)
+        x, y = rng.standard_normal((2, n))
+        T, b = np.tril(rng.standard_normal((n, n)) * 0.2, -1) + np.eye(n), rng.standard_normal((n, 1))
+        if f(2, 0, n, 0, x, y, 1)[0] != x @ y:
+            malos.add("ddot")
+        if not np.array_equal(f(3, 0, n, 0, T, b, n), solve_triangular(T, b, lower=True, unit_diagonal=True, check_finite=False)[:, 0]):
+            malos.add("trtrs")
+    if malos:
+        raise OrdenDistinto(f"este proceso suma en otro orden que el núcleo en {', '.join(sorted(malos))} (OPENBLAS_CORETYPE="
+                            f"{os.environ.get('OPENBLAS_CORETYPE', 'sin fijar')}). La vida no sería la de la referencia: poné "
+                            "OPENBLAS_CORETYPE=Haswell y OPENBLAS_NUM_THREADS=1 antes de arrancar Python, o pedí exacto=False, que no "
+                            "usa NumPy y es otra vida")
+    _VERIFICADO = True
+
+
 def _lazos(exacto: bool) -> _Lazos:
     if not exacto:
         return _Lazos()
+    verificar()
     return _Lazos(_lazo(np.exp, "f->f"), _lazo(np.exp, "d->d"), _lazo(np.tanh, "d->d"), _lazo(np.arctan2, "dd->d"),
                   ctypes.cast(_desempate, ctypes.c_void_p).value)
 
@@ -214,5 +266,5 @@ def vidas_desafios(pedidos: list[dict], hilos: int = 1, exacto: bool = True) -> 
     return _correr(1, pedidos, hilos, exacto)
 
 
-__all__ = ["MUNDOS", "SinNucleo", "biblioteca", "compilar", "config_cerebro", "pedido", "pedido_desafios", "vida", "vidas",
+__all__ = ["MUNDOS", "OrdenDistinto", "SinNucleo", "biblioteca", "compilar", "config_cerebro", "pedido", "pedido_desafios", "verificar", "vida", "vidas",
            "vidas_desafios"]
