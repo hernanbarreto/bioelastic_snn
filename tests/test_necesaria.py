@@ -155,10 +155,20 @@ def test_las_condiciones_se_construyen_y_las_semillas_no_se_pisan():
 
 def test_el_tamano_alcanza_para_demostrar_que_no_se_pierde_nada():
     T = N.tabla_potencia()
-    assert all(v2[0] >= 0.8 for v in T.values() for k, v2 in v.items() if k.startswith("n"))
+    informadas = {f"{m}:{x}" for m, xs in N.criterios()["medidas"]["informadas"].items() for x in xs}
+    assert all(v2[0] >= 0.8 for c, v in T.items() if c not in informadas for k, v2 in v.items() if k.startswith("n"))
+    assert N.potencia(0.109, 0.0198, 320, 0.978) >= 0.8         # la tasa final de Pong, en la red reducida
     x = np.random.default_rng(0).normal(0, 7400, (4000, 100))
     simulada = np.mean([N.juzgar(d, np.zeros(100), 2860, 0.978)["juicio"] == "no pierde" for d in x])
     assert simulada == pytest.approx(T["w4:vida"]["n100"][0], abs=0.02)
+
+
+def test_cerca_del_techo_manda_el_error():
+    C = N.criterios()
+    assert N.margen(C, "pong:tasa_final", 0.96) == pytest.approx(0.02)
+    assert N.margen(C, "smnist_mir:final", 0.80) == pytest.approx(0.08)
+    assert N.margen(C, "w4:anticipacion", 0.95) == pytest.approx(0.025) and N.margen(C, "w4:anticipacion", 0.90) == 0.03
+    assert N.margen(C, "w4:vida", 28600.0) == pytest.approx(2860) and N.margen(C, "carro:gasto", -9e-4) == pytest.approx(9e-5)
 
 
 def test_el_veredicto():

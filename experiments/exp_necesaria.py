@@ -123,7 +123,7 @@ def medidas(mundo: str, r: dict) -> dict:
 
 
 def juzgar(a, b, margen: float, confianza: float) -> dict:
-    """Sacar la pieza (a) contra el default (b), pareadas. margen: la pérdida que importa, en unidades de la medida."""
+    """Sacar la pieza (a) contra el default (b), pareadas. margen: la pérdida que importa (función margen)."""
     a, b = np.asarray(a, float), np.asarray(b, float)
     ok = ~(np.isnan(a) | np.isnan(b))
     d = a[ok] - b[ok]
@@ -134,6 +134,14 @@ def juzgar(a, b, margen: float, confianza: float) -> dict:
     v = "pierde" if hi < 0 and m <= -margen else "no pierde" if lo > -margen else "en duda"
     return {"n": len(d), "default": float(b[ok].mean()), "diferencia": m, "ic": [lo, hi], "margen": margen, "juicio": v,
             "mejora": bool(lo > 0), "pierde_menos_que_el_margen": bool(hi < 0 and v == "no pierde")}
+
+
+def margen(C: dict, clave: str, valor: float) -> float:
+    """La pérdida que importa (regla 9): una fracción del valor del default y, en las proporciones, que los errores crezcan la mitad."""
+    m = [C["margen"] * abs(valor)]
+    if clave in C["medidas"]["proporciones"]:
+        m.append(C["margen_error"] * (1.0 - valor))
+    return min(m + [C["margen_absoluto"][clave]] if clave in C["margen_absoluto"] else m)
 
 
 def veredicto(J: dict, C: dict, mirada: str = "entera") -> str:
@@ -179,8 +187,7 @@ def informe(mirada: str = "entera", C: dict | None = None) -> dict:
             J[m] = {}
             for x in A[ss[0]]:
                 a, b = [A[s][x] for s in ss], [B[s][x] for s in ss]
-                margen = C["margen_absoluto"].get(f"{m}:{x}", C["margen"] * abs(float(np.nanmean(b))))
-                J[m][x] = juzgar(a, b, margen, C["confianza"])
+                J[m][x] = juzgar(a, b, margen(C, f"{m}:{x}", float(np.nanmean(b))), C["confianza"])
         if J:
             # nadie decide a mitad de una mirada, ni con las piloto
             out[c] = {"veredicto": veredicto(J, C, mirada) if completa and mirada != "piloto" else "sin decidir", "mundos": J}
@@ -189,10 +196,10 @@ def informe(mirada: str = "entera", C: dict | None = None) -> dict:
 
 
 # ---------------------------------------------------------------------- tamaño y costo
-def potencia(sd: float, margen: float, n: int, confianza: float, perdida: float = 0.0) -> float:
+def potencia(sd: float, perdida_que_importa: float, n: int, confianza: float, perdida: float = 0.0) -> float:
     """Probabilidad de excluir la pérdida que importa cuando la pérdida real es `perdida` (t no central)."""
     from scipy import stats
-    ncp = (margen - perdida) / (sd / np.sqrt(n))
+    ncp = (perdida_que_importa - perdida) / (sd / np.sqrt(n))
     return float(stats.nct.sf(stats.t.ppf(0.5 + confianza / 2, n - 1), n - 1, ncp))
 
 
@@ -200,10 +207,9 @@ def tabla_potencia(C: dict | None = None) -> dict:
     C = C or criterios()
     out = {}
     for k, sd in C["desvios_pareados"].items():
-        base = C["valores_default"][k]
-        margen = C["margen_absoluto"].get(k, C["margen"] * base)
+        mg = margen(C, k, C["valores_default"][k])
         n = [C["semillas"][x][k.split(":")[0]] for x in ("entera", "ampliada")]
-        out[k] = {"margen": margen, "sd": sd, **{f"n{b - a}": [round(potencia(sd, margen, b - a, C["confianza"], q * margen), 3)
+        out[k] = {"margen": mg, "sd": sd, **{f"n{b - a}": [round(potencia(sd, mg, b - a, C["confianza"], q * mg), 3)
                                                               for q in (0.0, 0.3)] for a, b in n}}
     return out
 
@@ -221,7 +227,7 @@ def costo(C: dict | None = None) -> dict:
         out[t] = out.get(t, 0.0) + x
     pil = [k for k in C["condiciones"].values() if k["tanda"] <= 3]
     out["piloto"] = sum(h(m, r) * (1 + sum(m in k["mundos"] for k in pil)) for m, r in S["piloto"].items())
-    out["red reducida"] = 2 * sum(h(m, r) for m, r in S["red_reducida"].items())
+    out["red reducida"] = sum(h(m, r) * (3 if m in C["mejor_anterior"] else 2) for m, r in S["red_reducida"].items())
     return {k: round(v, 1) for k, v in sorted(out.items())}
 
 
