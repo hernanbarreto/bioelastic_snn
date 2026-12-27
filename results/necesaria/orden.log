@@ -4114,3 +4114,5 @@ pong ganancia 16086 {'nivel': 13.0, 'tasa_final': 1.0, 'sesion': 1.14286, 'rapid
 pong ganancia 16087 {'nivel': 12.0, 'tasa_final': 0.98198, 'sesion': 0.95652, 'rapidez': -17500.0, 'gasto': -0.00096}
 pong ganancia 16088 {'nivel': 14.0, 'tasa_final': 0.98095, 'sesion': 0.80769, 'rapidez': -22500.0, 'gasto': -0.00078}
 pong ganancia 16089 {'nivel': 13.0, 'tasa_final': 0.99091, 'sesion': 0.95833, 'rapidez': -17500.0, 'gasto': -0.0007}
+## ganancia entera sobra
+== enmienda 2 completa
