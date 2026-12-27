@@ -18,8 +18,8 @@ if ! pgrep -f cola_capas.sh >/dev/null; then cd /home/claude/wt/capas
 fi
 sleep 5
 pgrep -f cola_convivencia.sh >/dev/null || ( cd /home/claude/wt/convivencia; setsid nohup bash experiments/cola_convivencia.sh >> results/desafios/cola_convivencia.log 2>&1 < /dev/null & )
-# transferencia: espera a que el núcleo corra exp_transferencia.una
-# pgrep -f cola_transferencia.sh >/dev/null || ( cd /home/claude/wt/convivencia; setsid nohup bash experiments/cola_transferencia.sh >> results/desafios/cola_transferencia.log 2>&1 < /dev/null & )
+# transferencia, en Rust, detrás de convivencia
+pgrep -f cola_transferencia.sh >/dev/null || ( cd /home/claude/wt/convivencia; setsid nohup bash experiments/cola_transferencia.sh >> results/desafios/cola_transferencia.log 2>&1 < /dev/null & )
 # cola_practica.sh: postergada, no relanzar
 # exploración corregida: cede el lugar a capas; vuelve cuando capas termine
 if ! pgrep -f cola_capas.sh >/dev/null; then
