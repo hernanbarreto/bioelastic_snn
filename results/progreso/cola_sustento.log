@@ -235,3 +235,10 @@ ncur_base_s5415 vida 30000 pred 0.93 aprender/paso 4.80e-04 cpu 24 s
 ncur_sus_s5415 vida 24195 pred 0.94 aprender/paso 5.38e-04 cpu 20 s
 ncur_base_s5416 vida 30000 pred 0.93 aprender/paso 3.94e-04 cpu 22 s
 ncur_sus_s5416 vida 5420 pred 0.82 aprender/paso 6.29e-04 cpu 5 s
+ncur_base_s5417 vida 30000 pred 0.95 aprender/paso 4.75e-04 cpu 22 s
+ncur_sus_s5417 vida 30000 pred 0.96 aprender/paso 6.47e-04 cpu 26 s
+ncur_base_s5418 vida 30000 pred 0.96 aprender/paso 5.30e-04 cpu 25 s
+ncur_sus_s5418 vida 30000 pred 0.97 aprender/paso 4.76e-04 cpu 26 s
+ncur_base_s5419 vida 30000 pred 0.96 aprender/paso 4.91e-04 cpu 20 s
+ncur_sus_s5419 vida 30000 pred 0.92 aprender/paso 5.89e-04 cpu 22 s
+ncur_base_s5420 vida 30000 pred 0.93 aprender/paso 5.70e-04 cpu 21 s
