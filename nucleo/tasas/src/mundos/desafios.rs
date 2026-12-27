@@ -29,6 +29,12 @@ pub struct Desafio {
     /// En atrapar, el símbolo dice el lado como en Pong, en cuatro grupos; alineada no hay nada que anticipar.
     #[serde(default)]
     pub lado: bool,
+    /// Qué quiere decir cada símbolo, cambiado.
+    #[serde(default)]
+    pub simbolos: Option<[usize; 4]>,
+    /// No da ningún símbolo.
+    #[serde(default)]
+    pub mudo: bool,
     /// La primera línea del ojo donde se dibuja, en lugar de la de siempre.
     #[serde(default)]
     pub desde: Option<usize>,
@@ -91,6 +97,9 @@ impl Desafios {
         }
         if let Some(d) = guion.iter().find(|d| d.desde.is_some_and(|i| i + CAMPOS.iter().find(|c| c.0 == d.juego).unwrap().1 > Self::n_ojo(propio))) {
             return Err(format!("{:?} no entra en el ojo desde esa línea", d.juego));
+        }
+        if guion.iter().any(|d| d.simbolos.is_some_and(|c| c.iter().any(|x| *x > 3))) {
+            return Err("simbolos: cuatro números de 0 a 3".into());
         }
         let primero = guion.first().ok_or("el guion está vacío")?;
         let j = crear(primero, &bases, semilla, 0, fx);
@@ -169,14 +178,16 @@ impl Mundo for Desafios {
         3
     }
     fn simbolo(&mut self) -> Option<usize> {
-        let lado = self.guion[self.fases.len() - 1].lado;
-        match &mut self.j {
+        let d = &self.guion[self.fases.len() - 1];
+        let (lado, mudo, cambio) = (d.lado, d.mudo, d.simbolos);
+        let s = match &mut self.j {
             Juego::Atrapar(m) if lado => m.lado(),
             Juego::Pong(m) => m.simbolo(),
             Juego::Carro(m) => m.simbolo(),
             Juego::Montana(m) => m.simbolo(),
             Juego::Atrapar(m) => m.simbolo(),
-        }
+        };
+        if mudo { None } else { s.map(|s| cambio.map_or(s, |c| c[s])) }
     }
     fn codificar(&mut self, previa: i64, x: &mut [f64]) {
         let ojo = Self::n_ojo(self.propio);

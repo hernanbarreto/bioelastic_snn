@@ -41,6 +41,8 @@ pub struct Genes {
 pub struct ConfAnticipo {
     pub k: f64,
     pub azar: bool,
+    /// El símbolo que acaba de llegar, sin corteza.
+    pub verdad: bool,
 }
 
 /// Los argumentos de CerebroTasas que el núcleo conoce. Los valores por defecto están en la referencia y llegan todos escritos.
@@ -86,6 +88,11 @@ pub struct ConfCerebro {
     pub soltar: f64,
     #[serde(default)]
     pub tau_soltar: f64,
+    /// El marco propio: una coordenada por línea, aprendida del efecto de los actos, que leen el actor y el crítico.
+    #[serde(default)]
+    pub marco: f64,
+    #[serde(default)]
+    pub eta_marco: f64,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -138,6 +145,7 @@ pub struct Cuenta {
     pub spk_siguiente: f64,
     pub eventos_siguiente: f64,
     pub soltar: f64,
+    pub syn_marco: f64,
 }
 
 /// Lo que se saca del default (SACABLES).
@@ -168,6 +176,19 @@ struct Explora {
     delta: f64,
     wx: Vec<f64>,
     b: Vec<f64>,
+}
+
+/// El marco propio (`marco`): la coordenada de cada línea, cuánto la vio cambiar, y dónde está lo que percibe.
+#[derive(Clone)]
+struct Marco {
+    w: Vec<f64>,
+    visto: Vec<f64>,
+    fe: Vec<f64>,
+    antes: Vec<f64>,
+    z: Vec<f64>,
+    dz: Vec<f64>,
+    hay: bool,
+    lugar: [f64; 3],
 }
 
 #[derive(Clone)]
@@ -220,6 +241,8 @@ pub struct Cerebro {
     /// Medias móviles de lo que el mundo da y quita (solo con soltar).
     gana: f64,
     pierde: f64,
+    marco: Option<Marco>,
+    ultimo: Option<usize>,
     pub wc: Vec<f64>,
     pub ec: Vec<f64>,
     pub phi: Vec<f64>,
@@ -393,7 +416,10 @@ impl Cerebro {
         if (c.lee_anticipo.k > 0.0 || c.soltar > 0.0) && c.ramas.is_some() {
             return Err("lee_anticipo y soltar no se combinan todavía con ramas".into());
         }
-        let nf = n_entrada + n_oculta + if c.lee_anticipo.k > 0.0 { 4 } else { 0 };
+        if c.marco < 0.0 || (c.marco > 0.0 && (n_acc != 3 || c.ramas.is_some())) {
+            return Err("marco pide tres actos y no se combina todavía con ramas".into());
+        }
+        let nf = n_entrada + n_oculta + if c.lee_anticipo.k > 0.0 { 4 } else { 0 } + if c.marco > 0.0 { 3 } else { 0 };
         let ancho = tam.iter().max().unwrap() + 1;
         let expl = (c.explorar > 0.0).then(|| Explora {
             w: c.explorar,
@@ -445,6 +471,11 @@ impl Cerebro {
             salida0: if c.lee_anticipo.k > 0.0 && c.lee_anticipo.azar { red.w[red.forma.rw(capas)].to_vec() } else { Vec::new() },
             gana: 0.0,
             pierde: 0.0,
+            marco: (c.marco > 0.0).then(|| {
+                let v = vec![0.0; ns - n_acc];
+                Marco { w: v.clone(), visto: v.clone(), fe: v.clone(), antes: v.clone(), z: v.clone(), dz: v, hay: false, lugar: [0.0; 3] }
+            }),
+            ultimo: None,
             wc: vec![0.0; nf],
             ec: vec![0.0; nf],
             phi: vec![0.0; nf],
@@ -562,6 +593,7 @@ impl Cerebro {
     }
 
     fn llega(&mut self, simbolo: usize, valido: bool, necesidad: f64, energia: Option<f64>) {
+        self.ultimo = valido.then_some(simbolo);
         // con ramas, lo que pasó mientras dormía no juzga a la rama abierta
         let dormia = std::mem::take(&mut self.durmio) && self.ramas.is_some();
         let vigilaba = self.vigila();
@@ -938,6 +970,9 @@ impl Cerebro {
         debug_assert_eq!(x.len(), self.n_entrada);
         if self.pendientes > 0 {
             self.hay_previo = false;
+            if let Some(m) = self.marco.as_mut() {
+                m.hay = false;
+            }
             if let Some(q) = self.expl.as_mut() {
                 q.v = None;
                 q.delta = 0.0;
@@ -949,6 +984,9 @@ impl Cerebro {
         }
         if self.expl.is_some() {
             self.conocer();
+        }
+        if self.marco.is_some() {
+            self.ubicar();
         }
         if let Some(r) = self.ramas.as_mut() {
             let n = r.ver(&self.e[..self.sentidos.len()]) + r.caso(x);
@@ -997,8 +1035,21 @@ impl Cerebro {
                 let total = 0.0 + (((-0.0 + z[0]) + z[1]) + z[2]) + z[3];
                 q = z.map(|v| (v + eps) / (total + 4.0 * eps));
             }
+            if self.c.lee_anticipo.verdad {
+                q = [0.25; 4];
+                if let Some(s) = self.ultimo {
+                    q = [0.0; 4];
+                    q[s] = 1.0;
+                }
+            }
             for (v, p) in ocu[self.h.len()..].iter_mut().zip(&q) {
                 *v = self.c.lee_anticipo.k * (*p - 0.25);
+            }
+        }
+        if let Some(m) = &self.marco {
+            let n = ocu.len() - 3;
+            for (v, l) in ocu[n..].iter_mut().zip(&m.lugar) {
+                *v = self.c.marco * l;
             }
         }
         self.valor = ddot(&self.wc, &self.phi);
@@ -1008,6 +1059,50 @@ impl Cerebro {
     /// Las ocultas en la última percepción; en 0 antes de la primera. Dormida, las de antes de dormir.
     pub fn ocultas_vistas(&self) -> &[f64] {
         &self.h
+    }
+
+    /// Ajusta la coordenada de las líneas que cambiaron con el último acto y deja dónde está lo que percibe.
+    fn ubicar(&mut self) {
+        let m = self.marco.as_mut().unwrap();
+        let mut n = 0.0;
+        for (z, x) in m.z.iter_mut().zip(&self.e) {
+            *z = if *x > 0.0 { 1.0 } else { 0.0 };
+            n += *z;
+        }
+        if n == 0.0 {
+            m.hay = false;
+            m.lugar = [0.0; 3];
+            return;
+        }
+        m.z.iter_mut().for_each(|z| *z /= n);
+        if m.hay && !self.congelada {
+            for ((d, z), a) in m.dz.iter_mut().zip(&m.z).zip(&m.antes) {
+                *d = z - a;
+            }
+            let q = ddot(&m.dz, &m.dz);
+            if q > 0.0 {
+                let k = self.c.eta_marco * ((self.a_prev as f64 - 1.0) - ddot(&m.dz, &m.w)) / q;
+                let mut cambian = 0u64;
+                for ((w, v), dz) in m.w.iter_mut().zip(m.visto.iter_mut()).zip(&m.dz) {
+                    let d = k * dz;
+                    if d.abs() >= self.c.resolucion {
+                        *w += d;
+                        cambian += 1;
+                    }
+                    *v += (*dz != 0.0) as u8 as f64;
+                }
+                self.syn += cambian as f64;
+                self.cuenta.syn_marco += cambian as f64;
+            }
+        }
+        m.antes.copy_from_slice(&m.z);
+        m.hay = true;
+        let c = ddot(&m.z, &m.w).clamp(-1.0, 1.0);
+        for (f, v) in m.fe.iter_mut().zip(&m.visto) {
+            *f = v / (v + 5.0);
+        }
+        let f = ddot(&m.z, &m.fe);
+        m.lugar = [(-c).max(0.0), 1.0 - c.abs(), c.max(0.0)].map(|v| f * (v - 1.0 / 3.0));
     }
 
     /// Un paso del crítico de lo desconocido.

@@ -202,7 +202,16 @@ la acción aprendió queda atado a lo que va a pasar y no a cómo se ve, y ante 
 tiene error en cada paso y no espera al premio. Es la conexión de la capa 5, la que habla con el estriado, y el mapa que se alinea con la
 enseñanza de otro sentido (lechuza: Hyde y Knudsen 2001).
 
-Con lee_anticipo = {"k": k, "azar": True} es el control: los mismos cuatro rasgos, con los pesos de salida del nacimiento, que no aprenden.
+Dos controles: con "azar": True, los mismos cuatro rasgos con los pesos de salida del nacimiento, que no aprenden; con "verdad": True, el
+símbolo que acaba de llegar, sin corteza: es el techo, y dice cuánto de la ventaja viene de que el mundo da un rótulo común.
+
+El marco propio (candidata; marco = k > 0; README 6.39). Lo mismo sin ningún rótulo del mundo: lo común a dos apariencias son los actos.
+Cada línea del ojo tiene una coordenada, w_i, que nace en 0, y lo que se percibe está en c = media de w sobre las líneas encendidas. La
+red ajusta w para que el cambio de c sea el acto que acaba de hacer (-1, 0, 1: dos músculos opuestos): si subir enciende la línea j en
+lugar de la i, w_j queda una unidad más allá de w_i. No hay premio ni símbolo: es el espacio que se infiere de los propios movimientos. El
+actor y el crítico leen dónde está con tres rasgos (de un lado, cerca, del otro), pesados por cuánto conoce esas líneas. Lo que la
+acción aprendió en ese marco sirve en otra apariencia apenas las líneas nuevas tienen coordenada. Pide tres actos sobre una recta y que las
+últimas líneas de los sentidos sean la copia del acto, que no entran.
 
 Soltar el hábito (candidata; soltar = rho > 0; README 6.39). La elegibilidad del actor es (acto - pi) phi: si un acto ya es seguro,
 pi = 1 y castigarlo no cambia nada, el mismo defecto que tenía la salida de la corteza antes del error en log-odds (6.12). Con rho > 0,
@@ -328,7 +337,8 @@ class CerebroTasas(AprendizTresFactores):
                  curiosidad: float = 0.0, prospectiva=(), desconocido: float = 0.0, explorar: float = 0.0,
                  tau_explorar: float = 4000.0, silencio: bool = False,
                  sustento: bool = False, suficiencia: bool | dict | None = None, precios=(0.0004, 1.0e-6, 4.0e-8),
-                 ramas: int | dict = 0, sin=(), lee_anticipo: float | dict = 0.0, soltar: float = 0.0, tau_soltar: float = 500.0):
+                 ramas: int | dict = 0, sin=(), lee_anticipo: float | dict = 0.0, soltar: float = 0.0, tau_soltar: float = 500.0,
+                 marco: float = 0.0, eta_marco: float = 0.1):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -491,9 +501,16 @@ class CerebroTasas(AprendizTresFactores):
                        "a": 1.0 / float(ca.get("tau", tau_lento)), "v": 0.0, "n": 0.0, "G": 1.0}
         # leer lo que anticipa y soltar el hábito (README 6.39)
         la = lee_anticipo if isinstance(lee_anticipo, dict) else {"k": lee_anticipo}
-        if set(la) - {"k", "azar"}:
-            raise ValueError("lee_anticipo: un número, o un dict con k y azar")
-        self.k_ant, self.ant_azar = float(la.get("k", 0.0)), bool(la.get("azar", False))
+        if set(la) - {"k", "azar", "verdad"} or (la.get("azar") and la.get("verdad")):
+            raise ValueError("lee_anticipo: un número, o un dict con k y uno de los controles, azar o verdad")
+        self.k_ant, self.ant_azar, self.ant_verdad = float(la.get("k", 0.0)), bool(la.get("azar", False)), bool(la.get("verdad", False))
+        self.k_marco, self.eta_marco = float(marco), float(eta_marco)
+        if self.k_marco < 0 or (self.k_marco > 0 and (n_acciones != 3 or ramas or repaso)):
+            raise ValueError("marco pide tres actos y no se combina todavía con ramas ni con el repaso despierto")
+        self.n_marco = len(self.sentidos) - n_acciones
+        self.w_marco, self.n_visto = np.zeros(max(self.n_marco, 0)), np.zeros(max(self.n_marco, 0))
+        self._z_marco = None                # las líneas encendidas en la percepción anterior
+        self.lugar = np.zeros(3)
         self.rho = float(soltar)
         self.a_sol = 1.0 / float(tau_soltar)
         self.gana = self.pierde = 0.0       # medias móviles de lo que el mundo da y quita (solo con soltar)
@@ -503,7 +520,7 @@ class CerebroTasas(AprendizTresFactores):
             raise ValueError("lee_anticipo y soltar no se combinan todavía con ramas ni con el repaso despierto")
         self._salida0 = self.red.W[L].copy() if self.k_ant > 0 and self.ant_azar else None
         self.n_rasgos = n_entrada + int(sum(ocultas))       # hasta dónde llegan la entrada y las ocultas en phi
-        nf = self.n_rasgos + (4 if self.k_ant > 0 else 0)
+        nf = self.n_rasgos + (4 if self.k_ant > 0 else 0) + (3 if self.k_marco > 0 else 0)
         self.nf = nf
         self.W_a = _Plastica(np.zeros((n_acciones, nf)))
         self.w_c = _Plastica(np.zeros((1, nf)))
@@ -1003,6 +1020,7 @@ class CerebroTasas(AprendizTresFactores):
     def percibir(self, x: np.ndarray, ctx: np.ndarray) -> float:
         if self.pendientes > 0:          # dormida: sin percepción
             self._x_prev = None
+            self._z_marco = None
             if self.w_des > 0 or self.w_exp > 0:
                 self._v_des = None       # al despertar, lo de antes del sueño no se compara con lo de ahora
                 self.delta_u = 0.0
@@ -1020,6 +1038,8 @@ class CerebroTasas(AprendizTresFactores):
             self.cuenta["novedad"] += self.novedad
         if self.w_des > 0 or self.w_exp > 0:
             self._conocer(xr)
+        if self.k_marco > 0:
+            self._ubicar(xr)
         if self.capa_rala is not None:
             xr = self.capa_rala(xr)
         if self.ram is not None:
@@ -1045,9 +1065,38 @@ class CerebroTasas(AprendizTresFactores):
             if self._salida0 is not None:       # control: lo que diría una salida que nunca aprendió
                 z = (1.0 / (1.0 + np.exp(-(self.red.gain * (self._salida0[:4] @ e[-2]) - 2.0)))).astype(e[-1].dtype).astype(np.float64)
                 q = (z + self.eps_pred) / (z.sum() + 4 * self.eps_pred)
+            if self.ant_verdad:                 # control: el símbolo que acaba de llegar, sin corteza
+                y_, hay = self.ultimo_resultado
+                q = np.eye(4)[y_] if hay else np.full(4, 0.25)
             self.phi = np.concatenate([self.phi, self.k_ant * (q - 0.25)])
+        if self.k_marco > 0:
+            self.phi = np.concatenate([self.phi, self.k_marco * self.lugar])
         self.valor = float(self.w_c.w[0] @ self.phi)
         return self.valor
+
+    def _ubicar(self, xr: np.ndarray) -> None:
+        """El marco propio: ajusta la coordenada de las líneas que cambiaron con el último acto y deja en `lugar` dónde está."""
+        z = (xr[:self.n_marco] > 0).astype(np.float64)
+        n = float(z.sum())
+        if n == 0.0:
+            self._z_marco, self.lugar = None, np.zeros(3)
+            return
+        z = z / n
+        if self._z_marco is not None and self.plasticidad != "congelada":
+            dz = z - self._z_marco
+            q = float(dz @ dz)
+            if q > 0.0:
+                d = (self.eta_marco * ((self._a_prev - 1.0) - float(dz @ self.w_marco)) / q) * dz
+                m = np.abs(d) >= self.resolucion
+                self.w_marco += d * m
+                self.n_visto += dz != 0.0
+                k = int(m.sum())
+                self._syn += k
+                self.cuenta["syn_marco"] = self.cuenta.get("syn_marco", 0.0) + k
+        self._z_marco = z
+        c = float(np.clip(float(z @ self.w_marco), -1.0, 1.0))
+        f = float(z @ (self.n_visto / (self.n_visto + 5.0)))         # cuánto conoce lo que ve
+        self.lugar = f * (np.array([max(-c, 0.0), 1.0 - abs(c), max(c, 0.0)]) - 1.0 / 3.0)
 
     def _conocer(self, xr: np.ndarray) -> None:
         """Un paso del crítico de lo desconocido: el TD con premio 0 de la transición que acaba de llegar, y la

@@ -23,7 +23,8 @@ El espejo (espejo=True, en atrapar): se ve exactamente lo mismo y los actos izqu
 
 Para medir transferencia (README 6.39): desde = i dibuja el juego a partir de la línea i del ojo, la misma escena con otra apariencia.
 lado=True, en atrapar: el símbolo dice el lado y la distancia en cuatro grupos, como en Pong (lejos y cerca de cada lado), y alineada no
-hay nada que anticipar. Con el símbolo de siempre (izquierda, encima, derecha) el mismo número dice cosas distintas en los dos juegos.
+hay nada que anticipar. simbolos = (4 números) cambia qué quiere decir cada símbolo, y mudo=True no da ninguno: sin símbolo la corteza no
+aprende. Con el símbolo de siempre (izquierda, encima, derecha) el mismo número dice cosas distintas en los dos juegos.
 """
 from __future__ import annotations
 
@@ -153,6 +154,10 @@ class MundoDesafios:
 
     def _mirar(self, intento: int) -> Obs:
         x, s = self.j.ver()
+        if self.d.get("mudo"):
+            s = -1
+        elif s >= 0 and self.d.get("simbolos") is not None:
+            s = self.d["simbolos"][s]
         y = np.zeros(N_OJO[self.ojo])
         i = 0 if self.ojo == "comun" else sum(v for k, v in CAMPOS.items()
                                               if list(CAMPOS).index(k) < list(CAMPOS).index(self.d["juego"]))

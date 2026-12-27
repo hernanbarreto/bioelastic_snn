@@ -34,6 +34,7 @@ def test_corre_repite_y_se_lee(chico, capsys):
 
 
 PIEZAS = [dict(lee_anticipo=6.0), dict(lee_anticipo=dict(k=6.0, azar=True)), dict(soltar=0.01),
+          dict(lee_anticipo=dict(k=6.0, verdad=True)), dict(marco=6.0, soltar=0.01),
           dict(lee_anticipo=6.0, soltar=0.05, tau_soltar=200.0, sin=("rasgos_actor", "rasgos_critico"))]
 
 
@@ -51,7 +52,8 @@ def test_las_piezas_son_iguales_en_el_nucleo(kw):
     C["examen"] = 60
     for d in C["desafios"].values():
         d.update(racha=2, tope=900, quedarse=50)
-    C["desafios"]["atrapar"].update(lado=True, desde=20)
+    C["desafios"]["atrapar"].update(lado=True, desde=20, simbolos=[2, 0, 3, 1])
+    C["desafios"]["carro"].update(mudo=True)
     T.X.CONDICIONES["_prueba"] = kw
     a, b = T.una("_prueba", "comun", 5, C), T.una_nucleo("_prueba", "comun", 5, C)
     for r in (a, b):
@@ -119,3 +121,26 @@ def test_otra_apariencia_y_el_lado():
     assert vistos == {-1, 0, 1, 2, 3}
     with pytest.raises(ValueError):
         D.MundoDesafios([dict(juego="pong", pasos=3, desde=60)], 1)
+
+
+def test_el_marco_ordena_las_lineas_con_los_actos():
+    """Actos al azar en Pong, sin símbolo: la coordenada de los sitios queda ordenada, en las líneas que sean."""
+    import numpy as np
+    from bioelastic.mundo.cerebro import CerebroTasas
+    from bioelastic.mundo import desafios as D
+    from bioelastic.mundo.genoma import Genoma
+    for desde in (0, 44):
+        r = CerebroTasas(D.N_OJO["comun"] + 3 + 2, 3, Genoma.defecto().valores(), np.random.default_rng(0), semilla=0, marco=6.0, sueno=None,
+                         sentidos=np.arange(D.N_OJO["comun"] + 3))
+        m, rng = D.MundoDesafios([dict(juego="pong", nivel=0, pasos=6000, mudo=True, desde=desde)], 5), np.random.default_rng(1)
+        o = m.observar()
+        assert o.simbolo == -1
+        a = 1
+        while not m.fin:
+            r.percibir(np.concatenate([o.lineas, np.eye(3)[a], [0.0, 1.0]]), None)
+            if m.t % 4 == 0:
+                a = int(rng.integers(3))
+            r._a_prev = a
+            o = m.paso(a)
+        w = r.w_marco[desde:desde + 8]
+        assert abs(np.corrcoef(w, np.arange(8))[0, 1]) > 0.8 and not np.delete(r.w_marco, np.arange(desde, desde + 16)).any()
