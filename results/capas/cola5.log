@@ -1212,3 +1212,5 @@ nothing to commit, working tree clean
    secuencia critico 13240 {'rapidez': -93043.2, 'sabe': 0.849, 'domina': 0.98, 'visitas': 0.867}
    secuencia vuelta 13240 {'rapidez': -59822.35, 'sabe': 0.877, 'domina': 1.0, 'visitas': 0.89}
    secuencia vuelta_critico 13240 {'rapidez': -54483.3, 'sabe': 0.877, 'domina': 1.0, 'visitas': 0.926}
+   secuencia ambas 13240 {'rapidez': -53422.45, 'sabe': 0.834, 'domina': 1.0, 'visitas': 0.88}
+   secuencia ambas_critico 13240 {'rapidez': -59274.75, 'sabe': 0.881, 'domina': 1.0, 'visitas': 0.909}
