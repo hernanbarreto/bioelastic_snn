@@ -3,8 +3,10 @@
 pub mod acrobot;
 pub mod atrapar;
 pub mod carro;
+pub mod desafios;
 pub mod montana;
 pub mod pong;
+pub mod w4;
 
 /// Lo que cobra vivir un paso, igual en todos los mundos de juego.
 #[derive(Clone, Copy, Debug)]

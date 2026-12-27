@@ -17,6 +17,7 @@ impl Default for ConfSuficiencia {
     }
 }
 
+#[derive(Clone)]
 pub struct Suficiencia {
     pub golpe: f64,
     pub pend: f64,
@@ -72,6 +73,13 @@ impl Suficiencia {
         } else {
             1.0
         }
+    }
+
+    /// En reposo, con la vigilancia desde cero.
+    pub fn poner_cerrada(&mut self) {
+        self.cerrada = true;
+        self.a = 0.0;
+        self.m = 0.0;
     }
 
     pub fn paso(&mut self, de: f64, gasto: f64, sorpresa: bool) -> bool {

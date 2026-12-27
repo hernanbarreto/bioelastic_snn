@@ -157,6 +157,11 @@ impl Pong {
         }
     }
 
+    /// El sitio que se vio al pedir el símbolo de este paso.
+    pub fn sitio_visto(&self) -> Option<usize> {
+        self.sitio_previo
+    }
+
     /// El sitio de la altura de la pelota relativa a la paleta.
     pub fn sitio(&self) -> Option<usize> {
         self.bola.then(|| {

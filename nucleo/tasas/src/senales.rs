@@ -12,6 +12,7 @@ pub fn impulso(g: &Genes, e: f64, ocupacion: f64, c: f64) -> f64 {
 }
 
 /// Valencia y activación, lentas; con tendencia > 0, la temperatura lee la caída de la utilidad y no su nivel.
+#[derive(Clone)]
 pub struct Emocion {
     pub v: f64,
     pub a: f64,

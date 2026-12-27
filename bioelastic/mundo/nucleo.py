@@ -15,13 +15,14 @@ import ctypes
 import dataclasses
 import inspect
 import json
+import os
 import shutil
 import subprocess
 from pathlib import Path
 
 import numpy as np
 
-from . import acrobot, atrapar, carro, juegos, montana, pong
+from . import acrobot, atrapar, carro, montana, pong
 from .cerebro import SACABLES, CerebroTasas
 from .genoma import NOMBRES, Genoma
 
@@ -32,6 +33,10 @@ _LIB = None
 
 class SinNucleo(NotImplementedError):
     """La configuración pide algo que el núcleo en Rust no tiene."""
+
+
+class OrdenDistinto(RuntimeError):
+    """El BLAS de este proceso no suma en el orden que el núcleo reproduce: la vida exacta no sería la de la referencia."""
 
 
 # ---------------------------------------------------------------------- biblioteca
@@ -53,9 +58,56 @@ def _lazo(ufunc: np.ufunc, tipos: str) -> int:
     return ctypes.c_void_p.from_address(tabla + 8 * ufunc.types.index(tipos)).value
 
 
+_VERIFICADO = False
+
+
+def verificar() -> None:
+    """Compara los productos del núcleo con los de NumPy y SciPy en este proceso, bit a bit, y da `OrdenDistinto` si alguno difiere: otro
+    OPENBLAS_CORETYPE, otra versión de OpenBLAS u otro procesador cambian los últimos bits, y con ellos la vida. Se hace una sola vez."""
+    global _VERIFICADO
+    if _VERIFICADO:
+        return
+    from scipy.linalg import solve_triangular
+    L, P, S = biblioteca(), ctypes.c_void_p, ctypes.c_size_t
+    L.prueba_f32.argtypes, L.prueba_f32.restype = [ctypes.c_int, S, S, S, P, P, P], None
+    L.prueba_f64.argtypes, L.prueba_f64.restype = [ctypes.c_int, S, S, P, P, P], None
+    rng, malos = np.random.default_rng(0), set()
+
+    def f(op, m, n, k, a, b, forma):
+        c, t = np.zeros(forma, a.dtype), (m, n, k) if a.dtype == np.float32 else (m, n)
+        (L.prueba_f32 if a.dtype == np.float32 else L.prueba_f64)(op, *t, a.ctypes.data, b.ctypes.data, c.ctypes.data)
+        return c
+
+    for n in (17, 18, 19, 20, 32, 33, 46, 47, 84, 85, 147):
+        for m in (3, 4, 5, 9, 12, 22, 32, 64):
+            A, x, z = rng.standard_normal((m, n)), rng.standard_normal(n), rng.standard_normal(m)
+            Af, xf, B = A.astype(np.float32), x.astype(np.float32), rng.standard_normal((n, m)).astype(np.float32)
+            Bt = np.ascontiguousarray(Af.T)
+            for nombre, a, b in (("sgemv", f(0, m, n, 0, Af, xf, m), Af @ xf), ("dgemv", f(0, m, n, 0, A, x, m), A @ x),
+                                 ("dgemv_n", f(1, m, n, 0, A, z, n), (z[None] @ A)[0]),
+                                 ("sgemm", f(2, m, m, n, Af, B, (m, m)), Af @ B),
+                                 ("sgemm", f(2, n, n, m, Bt, Af, (n, n)), Bt @ (Af + 0)),
+                                 ("dsyrk", f(4, m, n, 0, A, A, (m, m)), np.tril(A @ A.T, -1))):
+                if not np.array_equal(a, b):
+                    malos.add(nombre)
+        x, y = rng.standard_normal((2, n))
+        T, b = np.tril(rng.standard_normal((n, n)) * 0.2, -1) + np.eye(n), rng.standard_normal((n, 1))
+        if f(2, 0, n, 0, x, y, 1)[0] != x @ y:
+            malos.add("ddot")
+        if not np.array_equal(f(3, 0, n, 0, T, b, n), solve_triangular(T, b, lower=True, unit_diagonal=True, check_finite=False)[:, 0]):
+            malos.add("trtrs")
+    if malos:
+        raise OrdenDistinto(f"este proceso suma en otro orden que el núcleo en {', '.join(sorted(malos))} (OPENBLAS_CORETYPE="
+                            f"{os.environ.get('OPENBLAS_CORETYPE', 'sin fijar')}). La vida no sería la de la referencia: poné "
+                            "OPENBLAS_CORETYPE=Haswell y OPENBLAS_NUM_THREADS=1 antes de arrancar Python, o pedí exacto=False, que no "
+                            "usa NumPy y es otra vida")
+    _VERIFICADO = True
+
+
 def _lazos(exacto: bool) -> _Lazos:
     if not exacto:
         return _Lazos()
+    verificar()
     return _Lazos(_lazo(np.exp, "f->f"), _lazo(np.exp, "d->d"), _lazo(np.tanh, "d->d"), _lazo(np.arctan2, "dd->d"),
                   ctypes.cast(_desempate, ctypes.c_void_p).value)
 
@@ -75,7 +127,7 @@ def biblioteca() -> ctypes.CDLL:
     global _LIB
     if _LIB is None:
         L = ctypes.CDLL(str(compilar()))
-        L.tasas_vidas.argtypes = [ctypes.c_char_p, ctypes.c_size_t, ctypes.c_size_t, _Lazos]
+        L.tasas_vidas.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_size_t, ctypes.c_size_t, _Lazos]
         L.tasas_vidas.restype = ctypes.c_void_p
         L.tasas_liberar.argtypes = [ctypes.c_void_p]
         L.tasas_liberar.restype = None
@@ -98,7 +150,7 @@ _DEFECTO = {k: p.default for k, p in inspect.signature(CerebroTasas.__init__).pa
 # lo que el núcleo conoce; lo demás tiene que valer lo de siempre
 _CONOCE = {"plasticidad", "compuerta", "ocultas", "eta", "amp", "resolucion", "semilla", "escala_rasgos", "p_azar", "tau", "kappa",
            "tau_balance", "tau_error", "eps_pred", "theta", "delta", "tau_lento", "periodo_critico", "salida", "modos", "sueno",
-           "accion_reposo", "explorar", "tau_explorar", "silencio", "sustento", "suficiencia", "precios", "sin"}
+           "accion_reposo", "explorar", "tau_explorar", "silencio", "sustento", "suficiencia", "precios", "sin", "ramas"}
 _IGNORA = {"sentidos", "rala_activas"}
 _SUENO = {"memoria", "por_asamblea", "n_dg", "k_dg", "n_sonda", "muestras", "max_ausentes", "n_ausente", "max_repasos", "chequeo",
           "margen_fiel", "k", "seguro", "bloque", "repasos_por_paso", "theta_on", "theta_off", "n_max", "n_min", "theta_ctx",
@@ -120,6 +172,11 @@ def config_cerebro(kw: dict) -> dict:
     out["sueno"] = s
     suf = c["suficiencia"]
     out["suficiencia"] = dict(suf) if isinstance(suf, dict) else {} if suf else None
+    r = c["ramas"]
+    r = dict(r) if isinstance(r, dict) else {"maximo": int(r)} if r else None
+    if r is not None:
+        r["azar"] = bool(r.get("azar"))
+    out["ramas"] = r
     sin = (c["sin"],) if isinstance(c["sin"], str) else tuple(c["sin"])
     if set(sin) - set(SACABLES):
         raise ValueError(f"sin {sorted(set(sin) - set(SACABLES))}: solo {sorted(SACABLES)}")
@@ -151,23 +208,25 @@ def pedido(mundo: str, semilla: int, pasos: int, version: str = "default", cereb
     Conf, reposo = MUNDOS[mundo]
     kw = {**pong.config_version(version), **(cerebro or {})}
     kw.setdefault("accion_reposo", reposo)
-    tendencia = kw.pop("tendencia", 0.0)
-    g = (genoma or Genoma.defecto()).valores().con(**kw.pop("genes", {}))
-    kw["semilla"] = semilla
-    return {"mundo": {"tipo": mundo, "cfg": dataclasses.asdict(cfg or Conf())}, "semilla": int(semilla), "genes": _genes(g),
-            "cerebro": config_cerebro(kw), "tendencia": float(tendencia or 0.0), "pasos": int(pasos), "serie": int(serie),
+    return {"mundo": {"tipo": mundo, "cfg": dataclasses.asdict(cfg or Conf())}, **_agente(kw, semilla, genoma), "pasos": int(pasos), "serie": int(serie),
             "registrar": bool(registrar), "estado": bool(estado)}
 
 
-def vidas(pedidos: list[dict], hilos: int = 1, exacto: bool = True) -> list[dict]:
-    """Corre las vidas, a lo sumo `hilos` a la vez, y devuelve los resultados en el orden de los pedidos."""
+def _correr(tipo: int, pedidos: list[dict], hilos: int, exacto: bool) -> list[dict]:
     d = json.dumps(pedidos, default=_numeros).encode()
-    R = _leer(biblioteca().tasas_vidas(d, len(d), int(hilos), _lazos(exacto)))
+    R = _leer(biblioteca().tasas_vidas(tipo, d, len(d), int(hilos), _lazos(exacto)))
     if isinstance(R, dict):
         raise RuntimeError(f"núcleo: {R['error']}")
     for p, r in zip(pedidos, R):
         if "error" in r:
-            raise RuntimeError(f"núcleo, {p['mundo']['tipo']} semilla {p['semilla']}: {r['error']}")
+            raise RuntimeError(f"núcleo, semilla {p['semilla']}: {r['error']}")
+    return R
+
+
+def vidas(pedidos: list[dict], hilos: int = 1, exacto: bool = True) -> list[dict]:
+    """Corre las vidas de juego, a lo sumo `hilos` a la vez, y devuelve los resultados en el orden de los pedidos."""
+    R = _correr(0, pedidos, hilos, exacto)
+    for p, r in zip(pedidos, R):
         r["cfg"] = p["mundo"]["cfg"]
         if p["mundo"]["tipo"] == "pong":
             r["eventos"] = [tuple(e) for e in r["eventos"]]
@@ -179,4 +238,61 @@ def vida(mundo: str, semilla: int, pasos: int, exacto: bool = True, **kw) -> dic
     return vidas([pedido(mundo, semilla, pasos, **kw)], exacto=exacto)[0]
 
 
-__all__ = ["MUNDOS", "SinNucleo", "biblioteca", "compilar", "config_cerebro", "pedido", "vida", "vidas", "juegos"]
+def _agente(kw: dict, semilla: int, genoma: Genoma | None = None) -> dict:
+    """La parte del pedido que es el agente: genes, cerebro y temperatura por la tendencia."""
+    kw = dict(kw)
+    tendencia = kw.pop("tendencia", 0.0)
+    g = (genoma or Genoma.defecto()).valores().con(**kw.pop("genes", {}))
+    kw["semilla"] = semilla
+    return {"semilla": int(semilla), "genes": _genes(g), "cerebro": config_cerebro(kw), "tendencia": float(tendencia or 0.0)}
+
+
+def pedido_desafios(guion: list[dict], n_fases: int, desafios: dict[str, dict], semilla: int, cerebro: dict | None = None,
+                    ojo: str = "comun", examen: int = 0, serie: int = 0, adelanto: bool = False, injerto: bool = False,
+                    politica: bool = False, fotos: bool = False, cobro: float = 1.0) -> dict:
+    """La vida de `experiments/exp_desafios.py` (vivir), con sus exámenes. guion: los desafíos de la vida, con `nombre`; los primeros
+    n_fases son fases y los demás, visitas. desafios: los de los exámenes, por nombre."""
+    kw = {**pong.BASE, **(cerebro or {})}
+    kw.setdefault("accion_reposo", 1)
+    d = dataclasses.asdict
+    bases = {"pong": d(pong.ConfigPong()), "carro": d(carro.ConfigCarro(limite=200)), "montana": d(montana.ConfigMontana()),
+             "atrapar": d(atrapar.ConfigAtrapar())}
+    return {**_agente(kw, semilla), "guion": guion, "n_fases": int(n_fases), "desafios": [{**v, "nombre": k} for k, v in desafios.items()],
+            "bases": bases, "ojo_propio": ojo == "propio", "examen": int(examen or 0), "serie": int(serie or 0), "adelanto": bool(adelanto),
+            "injerto": bool(injerto), "politica": bool(politica), "fotos": bool(fotos), "cobro": float(cobro)}
+
+
+def vidas_desafios(pedidos: list[dict], hilos: int = 1, exacto: bool = True) -> list[dict]:
+    return _correr(1, pedidos, hilos, exacto)
+
+
+# ConfigMundo: lo que el núcleo no tiene y con qué valor no hace falta
+_W4_SIN = {"capacidad": 0, "tasa_cambio": 0.0, "estaciones_lugares": 0, "parasitos": False, "reproduccion": False}
+
+
+def pedido_w4(cfg, semilla_mundo: int, semilla: int, cerebro: dict, crianza: dict, horizonte: int, ventana_actividad: int = 1000,
+              genoma: Genoma | None = None, registrar: bool = False, estado: bool = False) -> dict:
+    """Una vida de W4 (o W3) con `agente.Agente`: cfg es la ConfigMundo, semilla la del agente, y crianza el dict de los diseños
+    (pasos, E_cria, racion_max). La semilla del cerebro va en `cerebro`."""
+    malos = {k: getattr(cfg, k) for k, v in _W4_SIN.items() if getattr(cfg, k) != v}
+    if malos:
+        raise SinNucleo(f"el mundo digital del núcleo no tiene {malos}")
+    p = {**_agente(cerebro, semilla, genoma), "mundo": dataclasses.asdict(cfg)}
+    p["cerebro"]["semilla"] = int(cerebro["semilla"])
+    g = (genoma or Genoma.defecto()).valores()
+    # las ventanas de Pavlov: gamma_c = exp(-1 / tau_c) elevado a cada edad, como en senales.Pavlov
+    gam = np.exp(-1.0 / np.array([g.tau_malestar, g.tau_dolor]))
+    pot = [(gam[c] ** np.arange(int(3 * t) + 2)).tolist() for c, t in enumerate((g.tau_malestar, g.tau_dolor))]
+    return {**p, "genes_w4": _genes(g), "preparacion": {"prep": g.prep().tolist(), "potencias": pot}, "semilla_mundo": int(semilla_mundo),
+            "horizonte": int(horizonte), "crianza": int(crianza["pasos"]), "E_cria": float(crianza["E_cria"]),
+            "racion_max": float(crianza["racion_max"]), "ventana_actividad": int(ventana_actividad), "registrar": bool(registrar),
+            "estado": bool(estado)}
+
+
+def vidas_w4(pedidos: list[dict], hilos: int = 1, exacto: bool = True) -> list[dict]:
+    """Lo que se anotó en cada vida, sin las medidas: `experiments/exp_necesidad.py` las saca con el mismo código que las de Python."""
+    return _correr(2, pedidos, hilos, exacto)
+
+
+__all__ = ["MUNDOS", "OrdenDistinto", "SinNucleo", "biblioteca", "compilar", "config_cerebro", "pedido", "pedido_desafios", "pedido_w4", "verificar", "vida", "vidas",
+           "vidas_desafios", "vidas_w4"]

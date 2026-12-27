@@ -6,6 +6,7 @@ use crate::blas::{ddot, dgemv};
 use crate::hipocampo::{ConfSueno, Hipocampo, Vigilancia};
 use crate::mate::{cuadrado, Funciones};
 use crate::modos::Circuito;
+use crate::ramas::{ConfRamas, Ramas, Vivos};
 use crate::red::Red;
 use crate::suficiencia::{ConfSuficiencia, Suficiencia};
 use crate::suma::suma;
@@ -66,6 +67,7 @@ pub struct ConfCerebro {
     pub suficiencia: Option<ConfSuficiencia>,
     pub precios: [f64; 3],
     pub sin: Vec<String>,
+    pub ramas: Option<ConfRamas>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -109,6 +111,7 @@ pub struct Cuenta {
     pub sesgo_explorar: f64,
     pub silencio: f64,
     pub pasos_sabe: f64,
+    pub syn_ramas: f64,
 }
 
 /// Lo que se saca del default (SACABLES).
@@ -127,6 +130,7 @@ struct Sin {
 }
 
 /// El crítico de lo desconocido y las preferencias de explorar.
+#[derive(Clone)]
 struct Explora {
     w: f64,
     tau: f64,
@@ -140,6 +144,7 @@ struct Explora {
     b: Vec<f64>,
 }
 
+#[derive(Clone)]
 struct Sueno {
     c: ConfSueno,
     hip: Hipocampo,
@@ -152,12 +157,12 @@ struct Sueno {
     errores: Vec<f64>,
 }
 
+#[derive(Clone)]
 pub struct Cerebro {
     pub red: Red,
     pub circuitos: Vec<Option<Circuito>>,
     n_entrada: usize,
     n_acc: usize,
-    n_oculta: usize,
     nf: usize,
     sentidos: Vec<usize>,
     g: Genes,
@@ -174,6 +179,7 @@ pub struct Cerebro {
     pub wc: Vec<f64>,
     pub ec: Vec<f64>,
     pub phi: Vec<f64>,
+    h: Vec<f64>,
     norma0: Option<f64>,
     pub valor: f64,
     pub pred: [f64; 4],
@@ -195,6 +201,10 @@ pub struct Cerebro {
     a_prev: usize,
     expl: Option<Explora>,
     pub suf: Option<Suficiencia>,
+    pub ramas: Option<Ramas>,
+    /// Las ramas son solo del actor y del crítico.
+    pub ramas_accion: bool,
+    durmio: bool,
     pub cuenta: Cuenta,
     fx: Funciones,
     // lugar de trabajo
@@ -302,6 +312,23 @@ impl Cerebro {
         if c.sustento && !(c.silencio && c.explorar > 0.0) {
             return Err("sustento pide explorar y silencio".into());
         }
+        let mut ramas_accion = false;
+        if let Some(r) = &c.ramas {
+            ramas_accion = match r.donde.as_str() {
+                "accion" => true,
+                "toda" => false,
+                x => return Err(format!("ramas: donde {x:?}: accion o toda")),
+            };
+            if hay("reactivacion") {
+                return Err("sin reactivacion no se combina con ramas".into());
+            }
+            if c.suficiencia.is_none() || c.plasticidad != "completa" || c.sueno.as_ref().is_some_and(|s| s.reposo) {
+                return Err("ramas pide la suficiencia y toda la plasticidad, y no se combina con el sueño solo en reposo".into());
+            }
+            if c.sueno.is_some() && !ramas_accion {
+                return Err("ramas en toda la red no se combinan con el sueño".into());
+            }
+        }
         let n_oculta = red.forma.ocultas();
         let nf = n_entrada + n_oculta;
         let ancho = tam.iter().max().unwrap() + 1;
@@ -317,11 +344,20 @@ impl Cerebro {
             wx: vec![0.0; n_acc * nf],
             b: vec![0.0; n_acc],
         });
+        let ramas = match &c.ramas {
+            Some(r) => {
+                let corteza = if ramas_accion { 0 } else { red.w.len() + red.b.len() };
+                Some(Ramas::nuevas(r, (n_acc + 1) * nf + corteza, ns, c.semilla)?)
+            }
+            None => None,
+        };
         Ok(Self {
+            ramas,
+            ramas_accion,
+            durmio: false,
             circuitos,
             n_entrada,
             n_acc,
-            n_oculta,
             nf,
             sentidos,
             sin,
@@ -335,6 +371,7 @@ impl Cerebro {
             wc: vec![0.0; nf],
             ec: vec![0.0; nf],
             phi: vec![0.0; nf],
+            h: vec![0.0; n_oculta],
             norma0: None,
             valor: 0.0,
             pred: [0.25; 4],
@@ -377,7 +414,15 @@ impl Cerebro {
 
     /// Lo que sabe alcanza.
     pub fn sabe(&self) -> bool {
-        self.vigila()
+        self.vigila() && !self.ramas.as_ref().is_some_and(|r| r.practicando())
+    }
+
+    /// Las ramas y la suficiencia, con las sinapsis que cambian de rama.
+    fn con_ramas(&mut self) -> Option<(&mut Ramas, Option<&mut Suficiencia>, Vivos<'_>)> {
+        let toda = !self.ramas_accion;
+        let r = self.ramas.as_mut()?;
+        let corteza = if toda { [&mut self.red.w[..], &mut self.red.b[..], &mut []] } else { [&mut [][..], &mut [], &mut []] };
+        Some((r, self.suf.as_mut(), Vivos { wa: &mut self.wa, wc: &mut self.wc, corteza }))
     }
 
     fn hambre(&self, e: f64) -> f64 {
@@ -385,7 +430,7 @@ impl Cerebro {
     }
 
     fn probabilidad_evento(&self, necesidad: f64, e: Option<f64>) -> f64 {
-        if self.sabe() {
+        if self.sabe() || (self.ramas_accion && self.vigila()) {
             return 0.0;
         }
         if self.compuerta == Compuerta::Siempre || (0 < self.cuenta.pasos && self.cuenta.pasos <= self.c.periodo_critico) {
@@ -413,16 +458,38 @@ impl Cerebro {
 
     /// Llegó el símbolo que la percepción anterior debía anticipar.
     pub fn resultado(&mut self, simbolo: usize, valido: bool, necesidad: f64, energia: Option<f64>) {
-        if let (Some(e), Some(antes)) = (energia, self.e_previa) {
+        // con ramas, lo que pasó mientras dormía no juzga a la rama abierta
+        let dormia = std::mem::take(&mut self.durmio) && self.ramas.is_some();
+        let vigilaba = self.vigila();
+        let mut conto = false;
+        if let (Some(e), Some(antes), false) = (energia, self.e_previa, dormia) {
             if let Some(s) = self.suf.as_mut() {
                 let [b, p, y] = self.c.precios;
                 s.paso(e - antes, b + p * self.spk + y * self.syn, self.error - self.error_lento > self.c.delta);
-                let sabe = self.sabe();
-                self.cuenta.pasos_sabe += sabe as u8 as f64;
+                self.cuenta.pasos_sabe += self.sabe() as u8 as f64;
+                conto = true;
             }
         }
         self.spk = 0.0;
         self.syn = 0.0;
+        if self.ramas.is_some() {
+            if conto && self.cuenta.pasos > self.c.periodo_critico {
+                let vigila = self.vigila();
+                let (r, s, mut v) = self.con_ramas().unwrap();
+                let (n, otra) = r.paso(&mut v, s.unwrap(), vigilaba, vigila);
+                self.syn += n;
+                self.cuenta.syn_ramas += n;
+                if otra {
+                    self.ea.fill(0.0);
+                    self.ec.fill(0.0);
+                    self.e_vale = false;
+                }
+            } else if dormia {
+                let n = self.ramas.as_mut().unwrap().sostener();
+                self.syn += n;
+                self.cuenta.syn_ramas += n;
+            }
+        }
         self.cuenta.pasos += 1;
         self.cuenta.necesidad += necesidad.clamp(0.0, 1.0);
         if let Some(e) = energia {
@@ -573,6 +640,7 @@ impl Cerebro {
     }
 
     fn dormir_paso(&mut self) {
+        self.durmio = true;
         self.cuenta.pasos_dormido += 1.0;
         let s = self.sueno.as_mut().unwrap();
         let m = s.c.repasos_por_paso.min(self.pendientes) as usize;
@@ -666,6 +734,11 @@ impl Cerebro {
         if self.expl.is_some() {
             self.conocer();
         }
+        if let Some(r) = self.ramas.as_mut() {
+            let n = r.ver(&self.e[..self.sentidos.len()]);
+            self.syn += n;
+            self.cuenta.syn_ramas += n;
+        }
         self.red.propagar(&mut self.e, &self.fx);
         self.e_vale = true;
         let s = self.red.spikes(&self.e);
@@ -693,17 +766,17 @@ impl Cerebro {
         for v in ent.iter_mut() {
             *v = 3.0 * (*v / norma);
         }
-        for (v, h) in ocu.iter_mut().zip(&self.e[f.e[1]..]) {
-            *v = self.c.escala_rasgos * *h as f64;
+        for ((v, h), e) in ocu.iter_mut().zip(self.h.iter_mut()).zip(&self.e[f.e[1]..]) {
+            *h = *e as f64;
+            *v = self.c.escala_rasgos * *h;
         }
         self.valor = ddot(&self.wc, &self.phi);
         self.valor
     }
 
-    /// Las actividades de las ocultas en la última percepción.
-    pub fn ocultas(&self) -> &[f32] {
-        let i = self.red.forma.e[1];
-        &self.e[i..i + self.n_oculta]
+    /// Las ocultas en la última percepción; en 0 antes de la primera. Dormida, las de antes de dormir.
+    pub fn ocultas_vistas(&self) -> &[f64] {
+        &self.h
     }
 
     /// Un paso del crítico de lo desconocido.
@@ -863,6 +936,49 @@ impl Cerebro {
         }
         self.a_prev = a;
         a
+    }
+
+    /// La deja como lo que sabe ahora: despierta, sin aprender nada y sin explorar. Con ramas, lo que sabe incluye recordar.
+    pub fn congelar(&mut self, para_examen: bool) {
+        self.congelada = true;
+        if !para_examen {
+            return;
+        }
+        self.e_previa = None;
+        self.pendientes = 0;
+        if let Some(s) = self.sueno.as_mut() {
+            s.alarma = false;
+        }
+        self.expl = None;
+        if self.ramas.is_none() {
+            self.suf = None;
+            return;
+        }
+        let (r, _, mut v) = self.con_ramas().unwrap();
+        r.sin_practica(&mut v);
+        let sabe = self.sabe();
+        let (r, s, v) = self.con_ramas().unwrap();
+        if !sabe {
+            r.guardar(&v, false);
+        }
+        r.prueba = false;
+        let s = s.unwrap();
+        s.cerrada = true;
+        s.a = 0.0;
+        self.e_vale = false;
+    }
+
+    /// La rama i sola, sin las demás.
+    pub fn solo_con(&mut self, i: usize) {
+        let (r, _, mut v) = self.con_ramas().unwrap();
+        r.abrir(&mut v, i);
+        self.ramas = None;
+        self.e_vale = false;
+    }
+
+    /// Los pesos cambiaron desde afuera.
+    pub fn pesos_nuevos(&mut self) {
+        self.e_vale = false;
     }
 
     /// Spikes y sinapsis cambiadas desde el último `resultado`.

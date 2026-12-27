@@ -69,6 +69,7 @@ impl Default for ConfSueno {
 }
 
 /// Una clase en un contexto.
+#[derive(Clone)]
 pub struct Asamblea {
     pub clase: usize,
     pub contexto: usize,
@@ -86,6 +87,7 @@ pub struct Asamblea {
     validos: usize,
 }
 
+#[derive(Clone)]
 pub struct Hipocampo {
     n: usize,
     c: ConfSueno,
@@ -421,6 +423,7 @@ impl Hipocampo {
 }
 
 /// La necesidad de dormir: el olvido que la red detecta en sí misma.
+#[derive(Clone)]
 pub struct Vigilancia {
     pub theta_on: f64,
     pub theta_off: f64,
