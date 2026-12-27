@@ -12,6 +12,10 @@ for b in arbol habla cifras; do nice python3 experiments/exp_capas.py medir $b 1
 nice python3 experiments/exp_capas.py veredicto > results/capas/veredicto.txt
 nice python3 experiments/juegos_capas.py medir
 nice python3 experiments/juegos_capas.py veredicto > results/capas/juegos_veredicto.txt
+export PRUEBA=sus
+nice python3 experiments/juegos_capas.py medir
+nice python3 experiments/juegos_capas.py veredicto > results/capas/juegos_sus_veredicto.txt
+unset PRUEBA
 # segunda tanda: tamaño (decide si nacer en columna queda), niveles, energía, tiempo, y CIFAR a igual capacidad, en Python, al final
 tanda() { nice python3 experiments/exp_capas2.py piloto $1 && bash experiments/fijar_capas2.sh $1 && nice python3 experiments/exp_capas2.py medir $1
   nice python3 experiments/exp_capas2.py veredicto $1 > results/capas/$1.txt; }

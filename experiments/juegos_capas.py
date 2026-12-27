@@ -1,4 +1,6 @@
-"""La forma de las capas en los juegos, en el núcleo en Rust (README 6.37): ¿daña lo que el default ya hace? Criterios:
+"""Con PRUEBA=sus, los mismos brazos sobre la red que explora (capas_juegos_sus_criterios.json).
+
+La forma de las capas en los juegos, en el núcleo en Rust (README 6.37): ¿daña lo que el default ya hace? Criterios:
 experiments/capas_juegos_criterios.json. Las tasas de la corteza son las que eligió la piloto de W4, una sola por brazo para todos los juegos.
 
   python experiments/juegos_capas.py medir [juego] | veredicto
@@ -6,6 +8,7 @@ experiments/capas_juegos_criterios.json. Las tasas de la corteza son las que eli
 from __future__ import annotations
 
 import json
+import os
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -15,13 +18,17 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from exp_capas import RAIZ, ic, importa  # noqa: E402
 
-SAL = RAIZ / "results" / "capas" / "juegos"
-CRIT = json.loads((Path(__file__).resolve().parent / "capas_juegos_criterios.json").read_text())
+PRUEBA = os.environ.get("PRUEBA", "")
+SAL = RAIZ / "results" / "capas" / ("juegos_sus" if PRUEBA == "sus" else "juegos")
+CRIT = json.loads((Path(__file__).resolve().parent / f"capas_juegos_{'sus_' if PRUEBA == 'sus' else ''}criterios.json").read_text())
+# la exploración corregida (README 6.35), que entra a la versión conjunta
+EXPLORA = dict(explorar=1000.0, silencio=True, sustento=True) if PRUEBA == "sus" else {}
 BRAZOS = {"default": {}, "capv": {"retro": 0.0}, "cap": {"profundidad": {}}, "cap3": {"profundidad": {}, "ocultas": (24, 24, 24)}}
+BRAZOS = {b: BRAZOS[b] for b in CRIT.get("lista", BRAZOS)}
 
 
 def cerebro(brazo, T):
-    return {} if brazo == "default" else {**BRAZOS[brazo], "eta": T[brazo]}
+    return dict(EXPLORA) if brazo == "default" else {**EXPLORA, **BRAZOS[brazo], "eta": T[brazo]}
 
 
 def lote(juego, brazo, T, sem):
@@ -67,11 +74,11 @@ def main(q, *cuales):
                 sem = list(range(s, min(s + 20, z + 1)))
                 if q == "medir" or (SAL / f"{j}_{b}_{sem[0]}_{sem[-1]}.json").exists():
                     D.setdefault(b, {}).update({r["semilla"]: r for r in lote(j, b, T, sem)})
-        if q != "veredicto" or "default" not in D:
+        if q != "veredicto" or len(D) < len(BRAZOS):
             continue
         for b in BRAZOS:
             print(f"{j:8s} {b:8s} n {len(D[b])}", {k: round(float(np.mean([r[k] for r in D[b].values()])), 4) for k in (*c["medidas"], *c["informadas"], "gasto")})
-        for b in ("capv", "cap", "cap3"):
+        for b in [x for x in BRAZOS if x != "default"]:
             for k in c["medidas"]:
                 s = sorted(set(D[b]) & set(D["default"]))
                 x, y = (np.array([D[w][i][k] for i in s]) for w in (b, "default"))

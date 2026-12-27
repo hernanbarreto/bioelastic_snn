@@ -1,0 +1,94 @@
+{
+ "experimento": "la forma de las capas en los juegos, sobre la red que explora",
+ "fecha_preinscripcion": "2026-12-27, con la primera prueba a medio correr (carro y montana completos y 20 vidas de acrobot) y antes de correr ninguna vida de esta",
+ "brazos": "los tres con explorar 1000, silencio y sustento. default: el default más la exploración",
+ "tasa": "la de la corteza elegida por la piloto de W4 para cada brazo; una sola para todos los juegos, sin calibrar en ninguno",
+ "juegos": {
+  "acrobot": {
+   "pasos": 200000,
+   "semillas": [
+    13200,
+    13259
+   ],
+   "piso": -500.0,
+   "medidas": [
+    "final"
+   ],
+   "informadas": [
+    "media"
+   ]
+  },
+  "montana": {
+   "pasos": 100000,
+   "semillas": [
+    13200,
+    13259
+   ],
+   "piso": -200.0,
+   "medidas": [
+    "final"
+   ],
+   "informadas": [
+    "media"
+   ]
+  },
+  "pong": {
+   "pasos": 150000,
+   "pasos_fija": 50000,
+   "semillas": [
+    13200,
+    13299
+   ],
+   "medidas": [
+    "nivel",
+    "tasa_final"
+   ],
+   "informadas": [
+    "sesion"
+   ]
+  },
+  "carro": {
+   "pasos": 50000,
+   "semillas": [
+    13200,
+    13299
+   ],
+   "medidas": [
+    "final"
+   ],
+   "informadas": [
+    "media"
+   ]
+  },
+  "atrapar": {
+   "pasos": 50000,
+   "semillas": [
+    13200,
+    13259
+   ],
+   "piso": -1.0,
+   "medidas": [
+    "final"
+   ],
+   "informadas": [
+    "media"
+   ]
+  }
+ },
+ "medida_nota": "final: retorno medio de los episodios que terminan en el último quinto de la vida, contado desde el peor posible. nivel: el que alcanza el Pong que evoluciona. tasa_final: golpes en el último quinto del tramo de dificultad fija. Breakout no está: el núcleo no lo tiene",
+ "proporciones": [
+  "tasa_final"
+ ],
+ "confianza": 0.95,
+ "miradas": 1,
+ "dano": "regla 9 de README 2.5, con el corte del error en las proporciones",
+ "decision": "si se sostiene, la vuelta que aprende entra a la versión conjunta solo junto con la exploración corregida",
+ "por_que": "sin exploración la forma daña Acrobot. Piloto, semillas 12000 a 12009, retorno al final: default -221; default con la tasa 0.1, -140; vuelta que aprende con 0.1, -500, y con 0.3, -459. No es la tasa: con la vuelta que aprende la red casi no llega nunca a la meta. Con la exploración corregida (README 6.35), que entra a la versión conjunta, -101 sin la forma y -94 con la vuelta que aprende",
+ "hipotesis": "el default encontraba la meta de Acrobot sin buscarla; con la vuelta que aprende eso se pierde, y la exploración corregida lo repone. Sobre la red que explora, la forma no daña ningún juego",
+ "la_refuta": "un daño demostrado de capv o de cap en cualquiera de los cinco",
+ "lista": [
+  "default",
+  "capv",
+  "cap"
+ ]
+}
