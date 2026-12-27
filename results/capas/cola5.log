@@ -1005,3 +1005,14 @@ U	bioelastic/mundo/cerebro.py
    atrapar cap 13020 {'final': 0.9718, 'media': 0.9048, 'gasto': 0.0005}
    atrapar cap3 13020 {'final': 0.951, 'media': 0.8606, 'gasto': 0.0007}
    atrapar default 13040 {'final': 0.9707, 'media': 0.8606, 'gasto': 0.0006}
+   atrapar capv 13040 {'final': 0.985, 'media': 0.9073, 'gasto': 0.0005}
+   atrapar cap 13040 {'final': 0.9462, 'media': 0.8707, 'gasto': 0.0005}
+   atrapar cap3 13040 {'final': 0.9848, 'media': 0.9127, 'gasto': 0.0006}
+   atrapar default 13060 {'final': 0.9737, 'media': 0.8381, 'gasto': 0.0006}
+   atrapar capv 13060 {'final': 0.9791, 'media': 0.8881, 'gasto': 0.0005}
+   atrapar cap 13060 {'final': 0.9831, 'media': 0.907, 'gasto': 0.0005}
+   atrapar cap3 13060 {'final': 0.9781, 'media': 0.9143, 'gasto': 0.0006}
+   atrapar default 13080 {'final': 0.93, 'media': 0.8091, 'gasto': 0.0006}
+   atrapar capv 13080 {'final': 0.9846, 'media': 0.891, 'gasto': 0.0005}
+   atrapar cap 13080 {'final': 0.9844, 'media': 0.917, 'gasto': 0.0005}
+   atrapar cap3 13080 {'final': 0.9705, 'media': 0.8921, 'gasto': 0.0007}
