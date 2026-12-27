@@ -50,6 +50,8 @@ def cond_tamano(banco):
     for L, n in ((4, 128), (6, 128)):
         k = next(k for k in range(600, 8, -1) if _sin(banco, (k,) * 3) <= _sin(banco, (n,) * L))
         out[f"p3_{L}x{n}"] = (llenas(*(k,) * 3), FORMA)              # tres capas con las mismas sinapsis: ¿pagan la cuarta y la sexta?
+    for L in (4, 6):                                                     # regla 11: ¿hace falta nacer en columna con más capas?
+        out[f"sin_columna_{L}x128"] = (llenas(*(128,) * L), dict(kp=0.0))
     out["bp_4x128"] = (llenas(*(128,) * 4), dict(regla="bp", columna=1.0, azar_ida=0.3))
     out["bp_ancha_4x128"] = (_ancha(banco, (128,) * 4), dict(regla="bp"))
     return out

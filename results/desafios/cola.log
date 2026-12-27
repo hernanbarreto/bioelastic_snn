@@ -1,0 +1,545 @@
+On branch agent/desafios
+Your branch is ahead of 'origin/agent/desafios' by 6 commits.
+  (use "git push" to publish your local commits)
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   bioelastic/mundo/cerebro.py
+	modified:   experiments/desafios_criterios.json
+	modified:   experiments/exp_desafios.py
+	modified:   tests/test_desafios.py
+
+no changes added to commit (use "git add" and/or "git commit -a")
+== 2026-12-26T21:08:30Z correr piloto_alto6 default 10003-10013
+piloto_alto6 default 10003 [('bajo', 37522, True, 0.758), ('alto6', 86125, True, 0.919)] 36.2 s
+piloto_alto6 default 10004 [('bajo', 30035, True, 0.847), ('alto6', 90381, True, 0.894)] 50.4 s
+piloto_alto6 default 10005 [('bajo', 30061, True, 0.824), ('alto6', 8308, True, 0.866)] 27.5 s
+piloto_alto6 default 10006 [('bajo', 37164, True, 0.798), ('alto6', 54657, True, 0.885)] 51.4 s
+piloto_alto6 default 10007 [('bajo', 29739, True, 0.821), ('alto6', 17588, True, 0.826)] 41.3 s
+piloto_alto6 default 10008 [('bajo', 26525, True, 0.794), ('alto6', 17865, True, 0.922)] 38.3 s
+piloto_alto6 default 10009 [('bajo', 80000, False, 0.502), ('alto6', 29555, True, 0.855)] 95.5 s
+piloto_alto6 default 10010 [('bajo', 37137, True, 0.801), ('alto6', 70911, True, 0.899)] 72.6 s
+piloto_alto6 default 10011 [('bajo', 28363, True, 0.792), ('alto6', 12990, True, 0.896)] 35.2 s
+piloto_alto6 default 10012 [('bajo', 40351, True, 0.79), ('alto6', 64027, True, 0.901)] 76.4 s
+== 2026-12-26T21:52:33Z correr piloto_alto4 default 10003-10013
+piloto_alto4 default 10003 [('bajo', 37522, True, 0.758), ('alto4', 11596, True, 0.939)] 18.8 s
+piloto_alto4 default 10004 [('bajo', 30035, True, 0.847), ('alto4', 34352, True, 0.911)] 20.0 s
+piloto_alto4 default 10005 [('bajo', 30061, True, 0.824), ('alto4', 16158, True, 0.919)] 16.9 s
+piloto_alto4 default 10006 [('bajo', 37164, True, 0.798), ('alto4', 4486, True, 0.932)] 25.5 s
+piloto_alto4 default 10007 [('bajo', 29739, True, 0.821), ('alto4', 18388, True, 0.969)] 30.5 s
+piloto_alto4 default 10008 [('bajo', 26525, True, 0.794), ('alto4', 18493, True, 0.959)] 28.9 s
+piloto_alto4 default 10009 [('bajo', 80000, False, 0.502), ('alto4', 43195, True, 0.943)] 76.1 s
+piloto_alto4 default 10010 [('bajo', 37137, True, 0.801), ('alto4', 11743, True, 0.879)] 32.3 s
+piloto_alto4 default 10011 [('bajo', 28363, True, 0.792), ('alto4', 16933, True, 0.933)] 29.8 s
+piloto_alto4 default 10012 [('bajo', 40351, True, 0.79), ('alto4', 15669, True, 0.872)] 32.9 s
+== 2026-12-26T21:57:58Z correr piloto_alto8 default 10003-10013
+piloto_alto8 default 10003 [('bajo', 37522, True, 0.758), ('alto8', 100000, False, 0.853)] 64.3 s
+piloto_alto8 default 10004 [('bajo', 30035, True, 0.847), ('alto8', 100000, False, 0.861)] 55.2 s
+piloto_alto8 default 10005 [('bajo', 30061, True, 0.824), ('alto8', 42340, True, 0.811)] 37.9 s
+piloto_alto8 default 10006 [('bajo', 37164, True, 0.798), ('alto8', 100000, False, 0.858)] 63.3 s
+piloto_alto8 default 10007 [('bajo', 29739, True, 0.821), ('alto8', 70335, True, 0.881)] 48.1 s
+piloto_alto8 default 10008 [('bajo', 26525, True, 0.794), ('alto8', 42932, True, 0.875)] 36.7 s
+piloto_alto8 default 10009 [('bajo', 80000, False, 0.502), ('alto8', 36870, True, 0.872)] 52.0 s
+piloto_alto8 default 10010 [('bajo', 37137, True, 0.801), ('alto8', 62794, True, 0.861)] 47.0 s
+piloto_alto8 default 10011 [('bajo', 28363, True, 0.792), ('alto8', 17874, True, 0.834)] 19.2 s
+piloto_alto8 default 10012 [('bajo', 40351, True, 0.79), ('alto8', 19149, True, 0.806)] 37.1 s
+== 2026-12-26T22:05:51Z fijar alto
+{
+ "alto": {
+  "alto4": {
+   "vidas": 10,
+   "llegan_a_la_racha": {
+    "10": 10,
+    "20": 10,
+    "30": 10,
+    "40": 10,
+    "60": 10
+   },
+   "acierto_sabiendo_solo_el_bajo": 0.9109,
+   "acierto_al_terminar": 0.9476,
+   "racha": 60,
+   "no_le_alcanza": false
+  },
+  "alto6": {
+   "vidas": 10,
+   "llegan_a_la_racha": {
+    "10": 10,
+    "20": 10,
+    "30": 10,
+    "40": 10,
+    "60": 10
+   },
+   "acierto_sabiendo_solo_el_bajo": 0.7903,
+   "acierto_al_terminar": 0.8777,
+   "racha": 60,
+   "no_le_alcanza": false
+  },
+  "alto8": {
+   "vidas": 10,
+   "llegan_a_la_racha": {
+    "10": 10,
+    "20": 10,
+    "30": 10,
+    "40": 10,
+    "60": 7
+   },
+   "acierto_sabiendo_solo_el_bajo": 0.7672,
+   "acierto_al_terminar": 0.8993,
+   "racha": 40,
+   "no_le_alcanza": true
+  },
+  "eleccion": {
+   "nivel": 8,
+   "racha": 40
+  }
+ }
+}
+fijado alto {'alto': {'nivel': 8, 'racha': 40}}
+== 2026-12-26T22:05:55Z correr secuencia default 11000-11030
+secuencia default 11000 [('carro', 17584, True, 0.529), ('bajo', 49833, True, 0.852), ('alto', 37633, True, 0.794), ('carro', 20466, True, 0.617), ('bajo', 15809, True, 1.0), ('alto', 3000, False, 0.76)] 94.8 s
+secuencia default 11001 [('carro', 20975, True, 0.482), ('bajo', 39521, True, 0.902), ('alto', 58334, True, 0.866), ('carro', 25448, True, 0.597), ('bajo', 15303, True, 1.0), ('alto', 3000, False, 0.676)] 99.9 s
+secuencia default 11002 [('carro', 15158, True, 0.542), ('bajo', 28457, True, 0.825), ('alto', 17324, True, 0.834), ('carro', 30405, True, 0.653), ('bajo', 15220, True, 1.0), ('carro', 3000, False, 0.933)] 77.9 s
+secuencia default 11003 [('carro', 18804, True, 0.585), ('bajo', 35262, True, 0.873), ('alto', 34430, True, 0.804), ('carro', 19625, True, 0.65), ('bajo', 15678, True, 1.0), ('carro', 3000, False, 0.933)] 83.4 s
+secuencia default 11004 [('carro', 17474, True, 0.531), ('bajo', 28156, True, 0.823), ('alto', 12696, True, 0.779), ('carro', 24097, True, 0.398), ('bajo', 16767, True, 0.978), ('alto', 3000, False, 0.833)] 71.5 s
+secuencia default 11005 [('carro', 16928, True, 0.431), ('bajo', 37342, True, 0.864), ('alto', 19210, True, 0.832), ('carro', 23763, True, 0.672), ('bajo', 15264, True, 1.0), ('alto', 3000, False, 0.873)] 55.1 s
+secuencia default 11006 [('carro', 21443, True, 0.554), ('bajo', 42530, True, 0.76), ('alto', 22312, True, 0.812), ('carro', 18336, True, 0.507), ('bajo', 15221, True, 1.0), ('carro', 3000, False, 1.0)] 60.9 s
+secuencia default 11007 [('carro', 17166, True, 0.482), ('bajo', 44670, True, 0.83), ('alto', 19944, True, 0.809), ('carro', 18473, True, 0.389), ('bajo', 16294, True, 0.977), ('carro', 3000, False, 0.933)] 103.2 s
+secuencia default 11008 [('carro', 20857, True, 0.523), ('bajo', 41809, True, 0.85), ('alto', 55513, True, 0.795), ('carro', 22443, True, 0.723), ('bajo', 14945, True, 1.0), ('carro', 3000, False, 1.0)] 106.7 s
+secuencia default 11009 [('carro', 21035, True, 0.548), ('bajo', 30415, True, 0.875), ('alto', 24634, True, 0.817), ('carro', 12837, True, 0.743), ('bajo', 19884, True, 0.995), ('alto', 3000, False, 0.732)] 95.4 s
+secuencia default 11010 [('carro', 17115, True, 0.617), ('bajo', 37450, True, 0.803), ('alto', 22640, True, 0.898), ('carro', 17737, True, 0.566), ('bajo', 16467, True, 0.973), ('carro', 3000, False, 0.625)] 100.1 s
+secuencia default 11011 [('carro', 21410, True, 0.577), ('bajo', 27979, True, 0.867), ('alto', 45879, True, 0.83), ('carro', 29846, True, 0.361), ('bajo', 15606, True, 0.994), ('alto', 3000, False, 0.671)] 108.9 s
+secuencia default 11012 [('carro', 14925, True, 0.5), ('bajo', 32644, True, 0.874), ('alto', 25408, True, 0.834), ('carro', 12350, True, 0.821), ('bajo', 15347, True, 1.0), ('carro', 3000, False, 0.5)] 97.5 s
+secuencia default 11013 [('carro', 18828, True, 0.433), ('bajo', 26770, True, 0.872), ('alto', 29558, True, 0.787), ('carro', 19362, True, 0.575), ('bajo', 15306, True, 1.0), ('alto', 3000, False, 0.69)] 101.0 s
+secuencia default 11014 [('carro', 20413, True, 0.576), ('bajo', 47240, True, 0.873), ('alto', 39071, True, 0.827), ('carro', 28262, True, 0.446), ('bajo', 16109, True, 0.994), ('carro', 3000, False, 0.8)] 132.0 s
+secuencia default 11015 [('carro', 15693, True, 0.521), ('bajo', 31284, True, 0.856), ('alto', 41951, True, 0.816), ('carro', 23403, True, 0.325), ('bajo', 19018, True, 0.995), ('alto', 3000, False, 0.816)] 103.0 s
+secuencia default 11016 [('carro', 17772, True, 0.518), ('bajo', 29354, True, 0.84), ('alto', 52155, True, 0.849), ('carro', 20802, True, 0.541), ('bajo', 15968, True, 0.977), ('carro', 3000, False, 1.0)] 85.2 s
+secuencia default 11017 [('carro', 20423, True, 0.525), ('bajo', 35749, True, 0.801), ('alto', 42003, True, 0.817), ('carro', 24446, True, 0.567), ('bajo', 15354, True, 1.0), ('carro', 3000, False, 1.0)] 62.7 s
+secuencia default 11018 [('carro', 16739, True, 0.52), ('bajo', 48384, True, 0.801), ('alto', 31911, True, 0.794), ('carro', 20314, True, 0.338), ('bajo', 16195, True, 1.0), ('carro', 3000, False, 0.438)] 95.1 s
+secuencia default 11019 [('carro', 16677, True, 0.463), ('bajo', 44094, True, 0.878), ('alto', 44397, True, 0.805), ('carro', 22828, True, 0.593), ('bajo', 18156, True, 0.99), ('alto', 3000, False, 0.805)] 61.5 s
+secuencia default 11020 [('carro', 50000, False, 0.138), ('bajo', 27415, True, 0.819), ('alto', 28870, True, 0.754), ('carro', 50384, True, 0.134), ('bajo', 15097, True, 0.988), ('carro', 3000, False, 0.062)] 91.9 s
+secuencia default 11021 [('carro', 19339, True, 0.51), ('bajo', 37118, True, 0.784), ('alto', 26546, True, 0.78), ('carro', 20546, True, 0.744), ('bajo', 16601, True, 0.989), ('alto', 3000, False, 0.726)] 55.2 s
+secuencia default 11022 [('carro', 18143, True, 0.504), ('bajo', 40496, True, 0.874), ('alto', 14490, True, 0.799), ('carro', 34144, True, 0.543), ('bajo', 14864, True, 1.0), ('carro', 3000, False, 1.0)] 55.2 s
+== 2026-12-26T22:43:48Z correr piloto_alto6 default 10003-10013
+== 2026-12-26T22:43:49Z correr piloto_alto4 default 10003-10013
+== 2026-12-26T22:43:49Z correr piloto_alto8 default 10003-10013
+== 2026-12-26T22:43:50Z fijar alto
+== 2026-12-26T22:43:53Z correr secuencia default 11000-11030
+secuencia default 11023 [('carro', 17559, True, 0.469), ('bajo', 31616, True, 0.852), ('alto', 38270, True, 0.828), ('carro', 19909, True, 0.678), ('bajo', 15351, True, 1.0), ('carro', 3000, False, 1.0)] 54.4 s
+secuencia default 11024 [('carro', 15589, True, 0.496), ('bajo', 35005, True, 0.887), ('alto', 40578, True, 0.789), ('carro', 18503, True, 0.463), ('bajo', 15596, True, 1.0), ('alto', 3000, False, 0.592)] 58.3 s
+secuencia default 11025 [('carro', 19038, True, 0.524), ('bajo', 39526, True, 0.896), ('alto', 15814, True, 0.797), ('carro', 16927, True, 0.792), ('bajo', 15088, True, 1.0), ('carro', 3000, False, 0.8)] 44.1 s
+secuencia default 11026 [('carro', 18007, True, 0.526), ('bajo', 36299, True, 0.857), ('alto', 30380, True, 0.828), ('carro', 12000, True, 0.394), ('bajo', 15748, True, 1.0), ('carro', 3000, False, 0.176)] 50.6 s
+== 2026-12-26T23:45:49Z correr piloto_alto6 default 10003-10013
+== 2026-12-26T23:45:50Z correr piloto_alto4 default 10003-10013
+== 2026-12-26T23:45:51Z correr piloto_alto8 default 10003-10013
+== 2026-12-26T23:45:52Z fijar alto
+== 2026-12-26T23:45:54Z correr secuencia default 11000-11030
+secuencia default 11027 [('carro', 18926, True, 0.507), ('bajo', 36296, True, 0.788), ('alto', 17072, True, 0.871), ('carro', 28669, True, 0.49), ('bajo', 15490, True, 0.994), ('carro', 3000, False, 1.0)] 53.4 s
+secuencia default 11028 [('carro', 20101, True, 0.579), ('bajo', 42780, True, 0.755), ('alto', 48984, True, 0.791), ('carro', 19556, True, 0.34), ('bajo', 19687, True, 0.995), ('carro', 3000, False, 0.667)] 66.3 s
+secuencia default 11029 [('carro', 20224, True, 0.479), ('bajo', 26784, True, 0.817), ('alto', 21574, True, 0.764), ('carro', 17797, True, 0.55), ('bajo', 17386, True, 0.99), ('alto', 3000, False, 0.803)] 48.0 s
+== 2026-12-26T23:48:47Z correr turnos default 11000-11015
+turnos default 11000 [('alto', 2000, False, 0.413), ('bajo', 2000, False, 0.565), ('carro', 2000, False, 0.0), ('alto', 2000, False, 0.415), ('bajo', 2000, False, 0.444), ('carro', 2000, False, 0.0)] 55.6 s
+turnos default 11001 [('alto', 2000, False, 0.25), ('carro', 2000, False, 0.019), ('bajo', 2000, False, 0.385), ('alto', 2000, False, 0.302), ('carro', 2000, False, 0.174), ('bajo', 2000, False, 0.375)] 47.9 s
+turnos default 11002 [('bajo', 2000, False, 0.391), ('carro', 2000, False, 0.0), ('alto', 2000, False, 0.357), ('carro', 2000, False, 0.5), ('alto', 2000, False, 0.478), ('bajo', 2000, False, 0.923)] 46.1 s
+turnos default 11003 [('carro', 2000, False, 0.021), ('bajo', 2000, False, 0.346), ('alto', 2000, False, 0.364), ('bajo', 2000, False, 0.36), ('alto', 2000, False, 0.333), ('carro', 2000, False, 0.188)] 47.9 s
+turnos default 11004 [('bajo', 2000, False, 0.346), ('alto', 2000, False, 0.326), ('carro', 2000, False, 0.0), ('alto', 2000, False, 0.31), ('bajo', 2000, False, 0.385), ('carro', 2000, False, 0.0)] 45.5 s
+turnos default 11005 [('bajo', 2000, False, 0.4), ('alto', 2000, False, 0.262), ('carro', 2000, False, 0.0), ('bajo', 2000, False, 0.571), ('alto', 2000, False, 0.356), ('carro', 2000, False, 0.0)] 56.7 s
+turnos default 11006 [('carro', 2000, False, 0.019), ('alto', 2000, False, 0.372), ('bajo', 2000, False, 0.652), ('carro', 2000, False, 0.176), ('alto', 2000, False, 0.349), ('bajo', 2000, False, 0.609)] 47.1 s
+turnos default 11007 [('carro', 2000, False, 0.0), ('alto', 2000, False, 0.214), ('bajo', 2000, False, 0.478), ('carro', 2000, False, 0.312), ('alto', 2000, False, 0.395), ('bajo', 2000, False, 0.64)] 54.9 s
+turnos default 11008 [('carro', 2000, False, 0.0), ('alto', 2000, False, 0.22), ('bajo', 2000, False, 0.435), ('carro', 2000, False, 0.429), ('alto', 2000, False, 0.409), ('bajo', 2000, False, 0.542)] 42.1 s
+turnos default 11009 [('alto', 2000, False, 0.341), ('bajo', 2000, False, 0.435), ('carro', 2000, False, 0.022), ('bajo', 2000, False, 0.64), ('alto', 2000, False, 0.465), ('carro', 2000, False, 0.312)] 52.2 s
+turnos default 11010 [('bajo', 2000, False, 0.48), ('carro', 2000, False, 0.0), ('alto', 2000, False, 0.256), ('carro', 2000, False, 0.158), ('alto', 2000, False, 0.465), ('bajo', 2000, False, 0.346)] 40.3 s
+turnos default 11011 [('bajo', 2000, False, 0.458), ('alto', 2000, False, 0.19), ('carro', 2000, False, 0.026), ('alto', 2000, False, 0.262), ('carro', 2000, False, 0.5), ('bajo', 2000, False, 0.591)] 43.8 s
+turnos default 11012 [('carro', 2000, False, 0.0), ('alto', 2000, False, 0.262), ('bajo', 2000, False, 0.5), ('alto', 2000, False, 0.244), ('bajo', 2000, False, 0.36), ('carro', 2000, False, 0.103)] 50.3 s
+turnos default 11013 [('bajo', 2000, False, 0.417), ('alto', 2000, False, 0.293), ('carro', 2000, False, 0.019), ('bajo', 2000, False, 0.304), ('alto', 2000, False, 0.341), ('carro', 2000, False, 0.15)] 46.3 s
+turnos default 11014 [('carro', 2000, False, 0.0), ('alto', 2000, False, 0.4), ('bajo', 2000, False, 0.692), ('carro', 2000, False, 0.316), ('alto', 2000, False, 0.455), ('bajo', 2000, False, 0.864)] 45.2 s
+== 2026-12-27T00:01:08Z correr calle suf,suf_alerta 10003-10013
+calle suf 10003 [('bajo', 37522, True, 0.78), ('cruce', 14644, True, 0.982), ('bajo', 15339, True, 0.988)] 18.9 s
+calle suf_alerta 10003 [('bajo', 37522, True, 0.779), ('cruce', 14644, True, 1.0), ('bajo', 15339, True, 1.0)] 20.4 s
+calle suf 10004 [('bajo', 30035, True, 0.844), ('cruce', 24119, True, 0.972), ('bajo', 14744, True, 1.0)] 20.1 s
+calle suf_alerta 10004 [('bajo', 30035, True, 0.844), ('cruce', 18053, True, 0.965), ('bajo', 14744, True, 1.0)] 19.8 s
+calle suf 10005 [('bajo', 30061, True, 0.829), ('cruce', 15308, True, 1.0), ('bajo', 16316, True, 1.0)] 17.3 s
+calle suf_alerta 10005 [('bajo', 30061, True, 0.829), ('cruce', 15308, True, 0.994), ('bajo', 16316, True, 1.0)] 18.7 s
+calle suf 10006 [('bajo', 37164, True, 0.8), ('cruce', 15533, True, 0.995), ('bajo', 18516, True, 0.995)] 16.7 s
+calle suf_alerta 10006 [('bajo', 37164, True, 0.8), ('cruce', 15533, True, 0.995), ('bajo', 15271, True, 1.0)] 18.0 s
+calle suf 10007 [('bajo', 29739, True, 0.833), ('cruce', 15636, True, 0.966), ('bajo', 15531, True, 0.983)] 14.0 s
+calle suf_alerta 10007 [('bajo', 29739, True, 0.833), ('cruce', 15636, True, 0.977), ('bajo', 16383, True, 0.988)] 15.7 s
+calle suf 10008 [('bajo', 26525, True, 0.806), ('cruce', 15412, True, 0.994), ('bajo', 15516, True, 0.994)] 13.7 s
+calle suf_alerta 10008 [('bajo', 26525, True, 0.806), ('cruce', 15412, True, 0.966), ('bajo', 16659, True, 0.989)] 18.2 s
+calle suf 10009 [('bajo', 80000, False, 0.502), ('cruce', 19283, True, 0.947), ('bajo', 24621, True, 0.911)] 42.0 s
+/home/claude/wt/desafios/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+/home/claude/wt/desafios/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+calle suf_alerta 10009 [('bajo', 80000, False, 0.502), ('cruce', 30945, True, 0.955), ('bajo', 40661, True, 0.824)] 59.0 s
+calle suf 10010 [('bajo', 41654, True, 0.819), ('cruce', 15216, True, 0.994), ('bajo', 15723, True, 1.0)] 17.1 s
+calle suf_alerta 10010 [('bajo', 41654, True, 0.819), ('cruce', 15216, True, 0.972), ('bajo', 15723, True, 1.0)] 20.0 s
+calle suf 10011 [('bajo', 28363, True, 0.801), ('cruce', 48100, True, 0.954), ('bajo', 15094, True, 1.0)] 20.6 s
+calle suf_alerta 10011 [('bajo', 28363, True, 0.801), ('cruce', 22498, True, 0.942), ('bajo', 15094, True, 1.0)] 18.6 s
+calle suf 10012 [('bajo', 40351, True, 0.79), ('cruce', 15697, True, 1.0), ('bajo', 15062, True, 1.0)] 19.0 s
+calle suf_alerta 10012 [('bajo', 40351, True, 0.79), ('cruce', 15697, True, 1.0), ('bajo', 15062, True, 1.0)] 19.0 s
+== 2026-12-27T00:08:32Z correr quietud suf,suf_alerta 10003-10013
+quietud suf 10003 [('bajo', 27522, True, 0.704), ('bajo', 200000, False, 0.998)] 31.2 s
+quietud suf_alerta 10003 [('bajo', 27522, True, 0.704), ('bajo', 200000, False, 0.996)] 37.2 s
+quietud suf 10004 [('bajo', 20035, True, 0.782), ('bajo', 200000, False, 0.998)] 30.4 s
+quietud suf_alerta 10004 [('bajo', 20035, True, 0.782), ('bajo', 200000, False, 0.994)] 39.2 s
+quietud suf 10005 [('bajo', 20061, True, 0.767), ('bajo', 200000, False, 0.99)] 34.4 s
+quietud suf_alerta 10005 [('bajo', 20061, True, 0.767), ('bajo', 200000, False, 0.979)] 44.7 s
+quietud suf 10006 [('bajo', 27164, True, 0.73), ('bajo', 200000, False, 0.996)] 31.1 s
+quietud suf_alerta 10006 [('bajo', 27164, True, 0.73), ('bajo', 200000, False, 0.989)] 42.8 s
+quietud suf 10007 [('bajo', 19739, True, 0.755), ('bajo', 200000, False, 0.999)] 26.7 s
+quietud suf_alerta 10007 [('bajo', 19739, True, 0.755), ('bajo', 200000, False, 0.999)] 29.3 s
+quietud suf 10008 [('bajo', 16525, True, 0.702), ('bajo', 200000, False, 0.996)] 30.0 s
+quietud suf_alerta 10008 [('bajo', 16525, True, 0.702), ('bajo', 200000, False, 0.998)] 29.5 s
+quietud suf 10009 [('bajo', 80000, False, 0.502), ('bajo', 200000, False, 0.968)] 60.8 s
+quietud suf_alerta 10009 [('bajo', 80000, False, 0.502), ('bajo', 200000, False, 0.995)] 54.0 s
+quietud suf 10010 [('bajo', 31654, True, 0.76), ('bajo', 200000, False, 0.999)] 30.8 s
+quietud suf_alerta 10010 [('bajo', 31654, True, 0.76), ('bajo', 200000, False, 0.993)] 40.8 s
+quietud suf 10011 [('bajo', 18363, True, 0.699), ('bajo', 200000, False, 0.998)] 24.8 s
+quietud suf_alerta 10011 [('bajo', 18363, True, 0.699), ('bajo', 200000, False, 0.999)] 26.3 s
+quietud suf 10012 [('bajo', 30351, True, 0.723), ('bajo', 200000, False, 1.0)] 32.6 s
+quietud suf_alerta 10012 [('bajo', 30351, True, 0.723), ('bajo', 200000, False, 1.0)] 30.8 s
+== 2026-12-27T00:20:20Z fijar pieza
+{
+ "alto": {
+  "alto4": {
+   "vidas": 10,
+   "llegan_a_la_racha": {
+    "10": 10,
+    "20": 10,
+    "30": 10,
+    "40": 10,
+    "60": 10
+   },
+   "acierto_sabiendo_solo_el_bajo": 0.9109,
+   "acierto_al_terminar": 0.9476,
+   "racha": 60,
+   "no_le_alcanza": false
+  },
+  "alto6": {
+   "vidas": 10,
+   "llegan_a_la_racha": {
+    "10": 10,
+    "20": 10,
+    "30": 10,
+    "40": 10,
+    "60": 10
+   },
+   "acierto_sabiendo_solo_el_bajo": 0.7903,
+   "acierto_al_terminar": 0.8777,
+   "racha": 60,
+   "no_le_alcanza": false
+  },
+  "alto8": {
+   "vidas": 10,
+   "llegan_a_la_racha": {
+    "10": 10,
+    "20": 10,
+    "30": 10,
+    "40": 10,
+    "60": 7
+   },
+   "acierto_sabiendo_solo_el_bajo": 0.7672,
+   "acierto_al_terminar": 0.8993,
+   "racha": 40,
+   "no_le_alcanza": true
+  },
+  "eleccion": {
+   "nivel": 8,
+   "racha": 40
+  }
+ },
+ "alerta": {
+  "suf": {
+   "nota": {
+    "en_reposo": 8,
+    "reabren": 4,
+    "pasos_mediana": 6390.0,
+    "pasos": "[1096, 1386, 11395, 12058]"
+   },
+   "reposo_en_quietud": 0.9312
+  },
+  "suf_alerta": {
+   "nota": {
+    "en_reposo": 6,
+    "reabren": 5,
+    "pasos_mediana": 10160.0,
+    "pasos": "[785, 5923, 10160, 10999, 11080]"
+   },
+   "reposo_en_quietud": 0.7756
+  },
+  "eleccion": "suf"
+ }
+}
+fijado pieza {'alto': {'nivel': 8, 'racha': 40}, 'pieza': 'suf', 'ramas': 'suf_ram'}
+== 2026-12-27T00:20:23Z correr secuencia RAMAS 11000-11030
+secuencia suf_ram 11000 [('carro', 17584, True, 0.544), ('bajo', 30018, True, 0.811), ('alto', 39701, True, 0.541), ('carro', 12078, True, 0.919), ('bajo', 16068, True, 0.994), ('alto', 3000, False, 0.73)] 46.5 s
+secuencia suf_ram 11001 [('carro', 16839, True, 0.374), ('bajo', 27295, True, 0.863), ('alto', 21618, True, 0.837), ('carro', 12116, True, 0.968), ('bajo', 15841, True, 0.989), ('alto', 3000, False, 0.753)] 37.2 s
+secuencia suf_ram 11002 [('carro', 15158, True, 0.542), ('bajo', 34268, True, 0.815), ('alto', 35948, True, 0.774), ('carro', 13602, True, 0.957), ('bajo', 16181, True, 0.967), ('carro', 3000, False, 0.812)] 41.5 s
+secuencia suf_ram 11003 [('carro', 17816, True, 0.581), ('bajo', 27085, True, 0.83), ('alto', 34615, True, 0.694), ('carro', 12043, True, 0.968), ('bajo', 16253, True, 0.972), ('carro', 3000, False, 0.571)] 41.0 s
+secuencia suf_ram 11004 [('carro', 19492, True, 0.527), ('bajo', 36783, True, 0.737), ('alto', 32534, True, 0.847), ('carro', 12154, True, 0.938), ('bajo', 15528, True, 0.988), ('alto', 3000, False, 0.757)] 44.4 s
+secuencia suf_ram 11005 [('carro', 20454, True, 0.543), ('bajo', 31378, True, 0.876), ('alto', 35295, True, 0.791), ('carro', 12068, True, 0.952), ('bajo', 15798, True, 0.977), ('alto', 3000, False, 0.8)] 40.6 s
+secuencia suf_ram 11006 [('carro', 17896, True, 0.525), ('bajo', 30697, True, 0.803), ('alto', 42217, True, 0.776), ('carro', 12108, True, 0.896), ('bajo', 16115, True, 0.988), ('carro', 3000, False, 0.6)] 45.1 s
+secuencia suf_ram 11007 [('carro', 16696, True, 0.46), ('bajo', 62199, True, 0.626), ('alto', 40437, True, 0.812), ('carro', 14564, True, 0.795), ('bajo', 16109, True, 0.971), ('carro', 3000, False, 0.417)] 60.6 s
+secuencia suf_ram 11008 [('carro', 15554, True, 0.484), ('bajo', 28382, True, 0.85), ('alto', 36174, True, 0.776), ('carro', 12376, True, 0.938), ('bajo', 16004, True, 0.989), ('carro', 3000, False, 0.875)] 40.3 s
+secuencia suf_ram 11009 [('carro', 21421, True, 0.544), ('bajo', 28449, True, 0.855), ('alto', 34468, True, 0.867), ('carro', 12060, True, 0.937), ('bajo', 16209, True, 0.989), ('alto', 3000, False, 0.846)] 36.8 s
+secuencia suf_ram 11010 [('carro', 15890, True, 0.538), ('bajo', 32488, True, 0.852), ('alto', 41915, True, 0.869), ('carro', 12052, True, 0.937), ('bajo', 15831, True, 0.976), ('carro', 3000, False, 0.824)] 40.0 s
+secuencia suf_ram 11011 [('carro', 22428, True, 0.6), ('bajo', 44616, True, 0.871), ('alto', 45448, True, 0.766), ('carro', 12831, True, 0.795), ('bajo', 18708, True, 0.965), ('alto', 3000, False, 0.74)] 55.3 s
+secuencia suf_ram 11012 [('carro', 18504, True, 0.524), ('bajo', 27520, True, 0.852), ('alto', 38257, True, 0.691), ('carro', 12050, True, 0.952), ('bajo', 20776, True, 0.983), ('carro', 3000, False, 0.867)] 45.8 s
+secuencia suf_ram 11013 [('carro', 20533, True, 0.462), ('bajo', 27127, True, 0.834), ('alto', 31003, True, 0.873), ('carro', 12054, True, 0.952), ('bajo', 15614, True, 0.989), ('alto', 3000, False, 0.844)] 41.0 s
+secuencia suf_ram 11014 [('carro', 20384, True, 0.571), ('bajo', 38546, True, 0.779), ('alto', 79069, True, 0.816), ('carro', 12545, True, 0.864), ('bajo', 15783, True, 0.984), ('carro', 3000, False, 0.812)] 51.8 s
+secuencia suf_ram 11015 [('carro', 15693, True, 0.496), ('bajo', 30293, True, 0.864), ('alto', 47986, True, 0.519), ('carro', 12047, True, 0.968), ('bajo', 15540, True, 0.978), ('alto', 3000, False, 0.74)] 46.4 s
+secuencia suf_ram 11016 [('carro', 17772, True, 0.514), ('bajo', 35368, True, 0.774), ('alto', 48195, True, 0.872), ('carro', 12061, True, 0.952), ('bajo', 16320, True, 0.977), ('carro', 3000, False, 0.778)] 45.4 s
+secuencia suf_ram 11017 [('carro', 18755, True, 0.49), ('bajo', 52388, True, 0.773), ('alto', 12903, True, 0.882), ('carro', 12038, True, 0.968), ('bajo', 16206, True, 0.988), ('carro', 3000, False, 0.7)] 42.7 s
+secuencia suf_ram 11018 [('carro', 18634, True, 0.547), ('bajo', 41656, True, 0.842), ('alto', 28842, True, 0.665), ('carro', 12136, True, 0.935), ('bajo', 20822, True, 0.974), ('carro', 3000, False, 0.812)] 39.8 s
+secuencia suf_ram 11019 [('carro', 16677, True, 0.474), ('bajo', 32669, True, 0.872), ('alto', 56926, True, 0.856), ('carro', 12065, True, 0.938), ('bajo', 16041, True, 0.977), ('alto', 3000, False, 0.795)] 42.5 s
+secuencia suf_ram 11020 [('carro', 50000, False, 0.285), ('bajo', 43322, True, 0.856), ('alto', 14799, True, 0.809), ('carro', 50000, False, 0.064), ('bajo', 15366, True, 0.983), ('carro', 3000, False, 0.0)] 72.2 s
+secuencia suf_ram 11021 [('carro', 19339, True, 0.497), ('bajo', 39135, True, 0.768), ('alto', 23055, True, 0.84), ('carro', 12277, True, 0.937), ('bajo', 15962, True, 0.973), ('alto', 3000, False, 0.792)] 39.1 s
+secuencia suf_ram 11022 [('carro', 18127, True, 0.5), ('bajo', 42107, True, 0.832), ('alto', 37941, True, 0.812), ('carro', 12098, True, 0.968), ('bajo', 16392, True, 0.989), ('carro', 3000, False, 0.875)] 42.0 s
+secuencia suf_ram 11023 [('carro', 17929, True, 0.486), ('bajo', 80000, False, 0.42), ('alto', 100000, False, 0.348), ('carro', 12051, True, 0.968), ('bajo', 15751, True, 0.977), ('carro', 3000, False, 0.875)] 82.8 s
+secuencia suf_ram 11024 [('carro', 19469, True, 0.528), ('bajo', 28185, True, 0.872), ('alto', 34613, True, 0.82), ('carro', 12048, True, 0.952), ('bajo', 15392, True, 0.989), ('alto', 3000, False, 0.859)] 37.4 s
+secuencia suf_ram 11025 [('carro', 19038, True, 0.517), ('bajo', 30113, True, 0.844), ('alto', 26246, True, 0.834), ('carro', 12069, True, 0.952), ('bajo', 15424, True, 0.988), ('carro', 3000, False, 0.875)] 41.4 s
+secuencia suf_ram 11026 [('carro', 18002, True, 0.483), ('bajo', 45239, True, 0.755), ('alto', 28993, True, 0.853), ('carro', 12061, True, 0.938), ('bajo', 15533, True, 0.988), ('carro', 3000, False, 0.7)] 47.9 s
+secuencia suf_ram 11027 [('carro', 19290, True, 0.514), ('bajo', 53278, True, 0.835), ('alto', 52394, True, 0.723), ('carro', 12535, True, 0.938), ('bajo', 15513, True, 0.965), ('carro', 3000, False, 0.765)] 57.4 s
+secuencia suf_ram 11028 [('carro', 20058, True, 0.589), ('bajo', 42216, True, 0.809), ('alto', 83095, True, 0.781), ('carro', 12151, True, 0.87), ('bajo', 15198, True, 0.978), ('carro', 3000, False, 0.722)] 52.6 s
+secuencia suf_ram 11029 [('carro', 19565, True, 0.455), ('bajo', 31197, True, 0.819), ('alto', 20933, True, 0.783), ('carro', 12058, True, 0.938), ('bajo', 15492, True, 0.976), ('alto', 3000, False, 0.77)] 35.8 s
+== 2026-12-27T00:44:16Z correr quietud default,RAMAS 11200-11220
+quietud default 11200 [('bajo', 19904, True, 0.703), ('bajo', 200000, False, 0.976)] 61.5 s
+quietud suf_ram 11200 [('bajo', 19904, True, 0.703), ('bajo', 200000, False, 0.998)] 27.9 s
+quietud default 11201 [('bajo', 30044, True, 0.795), ('bajo', 200000, False, 0.967)] 67.1 s
+quietud suf_ram 11201 [('bajo', 32663, True, 0.814), ('bajo', 200000, False, 0.999)] 34.4 s
+quietud default 11202 [('bajo', 20592, True, 0.776), ('bajo', 200000, False, 0.994)] 61.4 s
+quietud suf_ram 11202 [('bajo', 23810, True, 0.795), ('bajo', 200000, False, 0.966)] 45.7 s
+quietud default 11203 [('bajo', 27311, True, 0.723), ('bajo', 200000, False, 0.981)] 100.8 s
+quietud suf_ram 11203 [('bajo', 20533, True, 0.685), ('bajo', 200000, False, 0.99)] 52.0 s
+quietud default 11204 [('bajo', 44488, True, 0.744), ('bajo', 200000, False, 0.998)] 88.7 s
+quietud suf_ram 11204 [('bajo', 33994, True, 0.689), ('bajo', 200000, False, 0.99)] 61.6 s
+quietud default 11205 [('bajo', 31155, True, 0.8), ('bajo', 200000, False, 0.971)] 95.6 s
+quietud suf_ram 11205 [('bajo', 24503, True, 0.73), ('bajo', 200000, False, 0.987)] 61.0 s
+quietud default 11206 [('bajo', 26622, True, 0.786), ('bajo', 200000, False, 0.98)] 121.0 s
+quietud suf_ram 11206 [('bajo', 35073, True, 0.769), ('bajo', 200000, False, 0.997)] 63.7 s
+quietud default 11207 [('bajo', 31107, True, 0.767), ('bajo', 200000, False, 0.979)] 115.6 s
+quietud suf_ram 11207 [('bajo', 24008, True, 0.736), ('bajo', 200000, False, 0.995)] 56.4 s
+quietud default 11208 [('bajo', 24306, True, 0.672), ('bajo', 200000, False, 0.958)] 125.7 s
+quietud suf_ram 11208 [('bajo', 35615, True, 0.753), ('bajo', 200000, False, 0.983)] 80.7 s
+quietud default 11209 [('bajo', 42920, True, 0.566), ('bajo', 200000, False, 0.975)] 181.5 s
+quietud suf_ram 11209 [('bajo', 17799, True, 0.702), ('bajo', 200000, False, 0.994)] 45.5 s
+quietud default 11210 [('bajo', 20868, True, 0.692), ('bajo', 200000, False, 0.943)] 104.8 s
+quietud suf_ram 11210 [('bajo', 21680, True, 0.767), ('bajo', 200000, False, 0.993)] 51.2 s
+quietud default 11211 [('bajo', 30988, True, 0.609), ('bajo', 200000, False, 0.967)] 138.7 s
+quietud suf_ram 11211 [('bajo', 36185, True, 0.654), ('bajo', 200000, False, 0.999)] 66.7 s
+quietud default 11212 [('bajo', 23643, True, 0.712), ('bajo', 200000, False, 0.988)] 97.5 s
+quietud suf_ram 11212 [('bajo', 25876, True, 0.767), ('bajo', 200000, False, 0.996)] 42.6 s
+/home/claude/wt/desafios/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+quietud default 11213 [('bajo', 24559, True, 0.72), ('bajo', 200000, False, 0.954)] 155.4 s
+quietud suf_ram 11213 [('bajo', 25259, True, 0.702), ('bajo', 200000, False, 1.0)] 50.5 s
+quietud default 11214 [('bajo', 20450, True, 0.685), ('bajo', 200000, False, 0.991)] 56.3 s
+quietud suf_ram 11214 [('bajo', 20450, True, 0.685), ('bajo', 200000, False, 0.998)] 44.4 s
+quietud default 11215 [('bajo', 25653, True, 0.705), ('bajo', 200000, False, 0.97)] 128.4 s
+quietud suf_ram 11215 [('bajo', 25653, True, 0.705), ('bajo', 200000, False, 0.972)] 76.4 s
+/home/claude/wt/desafios/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+quietud default 11216 [('bajo', 38147, True, 0.649), ('bajo', 200000, False, 0.882)] 110.1 s
+quietud suf_ram 11216 [('bajo', 38147, True, 0.649), ('bajo', 200000, False, 0.984)] 68.8 s
+quietud default 11217 [('bajo', 30452, True, 0.724), ('bajo', 200000, False, 0.971)] 106.6 s
+quietud suf_ram 11217 [('bajo', 30452, True, 0.724), ('bajo', 200000, False, 1.0)] 48.9 s
+quietud default 11218 [('bajo', 27351, True, 0.647), ('bajo', 200000, False, 0.98)] 95.4 s
+quietud suf_ram 11218 [('bajo', 25149, True, 0.785), ('bajo', 200000, False, 0.999)] 52.9 s
+quietud default 11219 [('bajo', 30895, True, 0.758), ('bajo', 200000, False, 0.979)] 112.8 s
+quietud suf_ram 11219 [('bajo', 30895, True, 0.758), ('bajo', 200000, False, 1.0)] 46.8 s
+== 2026-12-27T01:37:40Z correr quietud_carro default,RAMAS 11300-11320
+quietud_carro default 11300 [('carro', 10097, True, 0.366), ('carro', 100000, False, 0.992)] 38.2 s
+quietud_carro suf_ram 11300 [('carro', 7549, True, 0.289), ('carro', 100000, False, 0.974)] 27.5 s
+quietud_carro default 11301 [('carro', 6045, True, 0.203), ('carro', 100000, False, 0.99)] 35.8 s
+quietud_carro suf_ram 11301 [('carro', 7856, True, 0.277), ('carro', 100000, False, 0.958)] 28.1 s
+quietud_carro default 11302 [('carro', 7020, True, 0.2), ('carro', 100000, False, 0.99)] 42.5 s
+quietud_carro suf_ram 11302 [('carro', 7255, True, 0.196), ('carro', 100000, False, 0.968)] 27.1 s
+quietud_carro default 11303 [('carro', 5929, True, 0.167), ('carro', 100000, False, 0.982)] 35.1 s
+quietud_carro suf_ram 11303 [('carro', 5929, True, 0.167), ('carro', 100000, False, 0.972)] 17.6 s
+quietud_carro default 11304 [('carro', 8635, True, 0.255), ('carro', 100000, False, 0.988)] 29.1 s
+quietud_carro suf_ram 11304 [('carro', 8638, True, 0.271), ('carro', 100000, False, 0.978)] 29.4 s
+quietud_carro default 11305 [('carro', 7368, True, 0.247), ('carro', 100000, False, 0.996)] 40.2 s
+quietud_carro suf_ram 11305 [('carro', 8567, True, 0.289), ('carro', 100000, False, 0.962)] 16.7 s
+quietud_carro default 11306 [('carro', 10168, True, 0.28), ('carro', 100000, False, 0.99)] 37.5 s
+quietud_carro suf_ram 11306 [('carro', 7816, True, 0.213), ('carro', 100000, False, 0.98)] 27.7 s
+quietud_carro default 11307 [('carro', 8728, True, 0.258), ('carro', 100000, False, 0.986)] 39.5 s
+quietud_carro suf_ram 11307 [('carro', 8728, True, 0.258), ('carro', 100000, False, 0.982)] 29.0 s
+quietud_carro default 11308 [('carro', 6513, True, 0.286), ('carro', 100000, False, 0.996)] 35.5 s
+quietud_carro suf_ram 11308 [('carro', 6513, True, 0.286), ('carro', 100000, False, 0.972)] 23.6 s
+quietud_carro default 11309 [('carro', 6789, True, 0.128), ('carro', 100000, False, 0.996)] 40.5 s
+quietud_carro suf_ram 11309 [('carro', 6789, True, 0.128), ('carro', 100000, False, 0.984)] 22.3 s
+quietud_carro default 11310 [('carro', 6982, True, 0.284), ('carro', 100000, False, 0.994)] 21.5 s
+quietud_carro suf_ram 11310 [('carro', 7108, True, 0.276), ('carro', 100000, False, 0.982)] 15.1 s
+quietud_carro default 11311 [('carro', 6482, True, 0.241), ('carro', 100000, False, 0.994)] 35.0 s
+quietud_carro suf_ram 11311 [('carro', 6482, True, 0.241), ('carro', 100000, False, 0.99)] 21.2 s
+quietud_carro default 11312 [('carro', 7432, True, 0.215), ('carro', 100000, False, 0.998)] 28.6 s
+quietud_carro suf_ram 11312 [('carro', 7432, True, 0.215), ('carro', 100000, False, 0.994)] 24.1 s
+quietud_carro default 11313 [('carro', 7666, True, 0.168), ('carro', 100000, False, 0.982)] 32.8 s
+quietud_carro suf_ram 11313 [('carro', 7666, True, 0.168), ('carro', 100000, False, 0.974)] 29.1 s
+quietud_carro default 11314 [('carro', 5690, True, 0.205), ('carro', 100000, False, 0.986)] 39.4 s
+quietud_carro suf_ram 11314 [('carro', 5690, True, 0.205), ('carro', 100000, False, 0.976)] 28.3 s
+quietud_carro default 11315 [('carro', 9478, True, 0.28), ('carro', 100000, False, 0.988)] 44.0 s
+quietud_carro suf_ram 11315 [('carro', 9478, True, 0.28), ('carro', 100000, False, 0.982)] 34.2 s
+quietud_carro default 11316 [('carro', 9896, True, 0.271), ('carro', 100000, False, 1.0)] 42.8 s
+quietud_carro suf_ram 11316 [('carro', 9886, True, 0.28), ('carro', 100000, False, 0.99)] 26.3 s
+quietud_carro default 11317 [('carro', 6189, True, 0.296), ('carro', 100000, False, 1.0)] 43.8 s
+quietud_carro suf_ram 11317 [('carro', 6189, True, 0.296), ('carro', 100000, False, 0.984)] 26.4 s
+quietud_carro default 11318 [('carro', 6319, True, 0.189), ('carro', 100000, False, 0.994)] 41.6 s
+quietud_carro suf_ram 11318 [('carro', 6765, True, 0.17), ('carro', 100000, False, 0.974)] 26.4 s
+quietud_carro default 11319 [('carro', 6245, True, 0.228), ('carro', 100000, False, 0.984)] 41.5 s
+quietud_carro suf_ram 11319 [('carro', 6245, True, 0.228), ('carro', 100000, False, 0.978)] 28.6 s
+== 2026-12-27T01:58:35Z refutar
+Traceback (most recent call last):
+  File "/home/claude/wt/desafios/experiments/exp_desafios.py", line 656, in <module>
+    {"validez": validez, "informe": informe, "piloto": piloto, "refutar": refutar}[sys.argv[1]]()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/claude/wt/desafios/experiments/exp_desafios.py", line 570, in refutar
+    "termina": None if r.ram.actual is None else N[next(i for i, q in enumerate(r.ram.R) if q is r.ram.actual)],
+                                                 ~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: list index out of range
+== se detiene en: refutar
+== 2026-12-27T02:05:55Z correr piloto_alto6 default 10003-10013
+== 2026-12-27T02:05:58Z correr piloto_alto4 default 10003-10013
+== 2026-12-27T02:06:00Z correr piloto_alto8 default 10003-10013
+== 2026-12-27T02:06:01Z fijar alto
+== 2026-12-27T02:06:06Z correr secuencia default 11000-11030
+== 2026-12-27T02:06:07Z correr turnos default 11000-11015
+== 2026-12-27T02:06:08Z correr calle suf,suf_alerta 10003-10013
+== 2026-12-27T02:06:10Z correr quietud suf,suf_alerta 10003-10013
+== 2026-12-27T02:06:11Z fijar pieza
+== 2026-12-27T02:06:16Z correr secuencia RAMAS 11000-11030
+== 2026-12-27T02:06:17Z correr quietud default,RAMAS 11200-11220
+== 2026-12-27T02:06:19Z correr quietud_carro default,RAMAS 11300-11320
+== 2026-12-27T02:06:20Z refutar
+{
+ "casos": {
+  "carro, empieza con carro": {
+   "n": 30,
+   "pasos_mediana": 0.0,
+   "reaprender_mediana": 10510.0,
+   "se_rinde": 0.1,
+   "termina_en_la_suya": 0.9,
+   "acierto_despues": 0.9501
+  },
+  "carro, empieza con bajo": {
+   "n": 30,
+   "pasos_mediana": 78.5,
+   "reaprender_mediana": 10510.0,
+   "se_rinde": 0.1333,
+   "termina_en_la_suya": 0.8667,
+   "acierto_despues": 0.9516
+  },
+  "carro, empieza con alto": {
+   "n": 30,
+   "pasos_mediana": 106.5,
+   "reaprender_mediana": 10510.0,
+   "se_rinde": 0.2667,
+   "termina_en_la_suya": 0.7333,
+   "acierto_despues": 0.957
+  },
+  "bajo, empieza con carro": {
+   "n": 30,
+   "pasos_mediana": 335.5,
+   "reaprender_mediana": 5642.0,
+   "se_rinde": 0.0,
+   "termina_en_la_suya": 0.4667,
+   "acierto_despues": 0.9981
+  },
+  "bajo, empieza con bajo": {
+   "n": 30,
+   "pasos_mediana": 0.0,
+   "reaprender_mediana": 5642.0,
+   "se_rinde": 0.0,
+   "termina_en_la_suya": 0.9333,
+   "acierto_despues": 0.9986
+  },
+  "bajo, empieza con alto": {
+   "n": 30,
+   "pasos_mediana": 0.0,
+   "reaprender_mediana": 5642.0,
+   "se_rinde": 0.0,
+   "termina_en_la_suya": 0.0,
+   "acierto_despues": 0.9997
+  },
+  "alto, empieza con carro": {
+   "n": 30,
+   "pasos_mediana": 1285.0,
+   "reaprender_mediana": 19970.0,
+   "se_rinde": 1.0,
+   "termina_en_la_suya": 0.03333,
+   "acierto_despues": 0.7989
+  },
+  "alto, empieza con bajo": {
+   "n": 30,
+   "pasos_mediana": 1599.0,
+   "reaprender_mediana": 19970.0,
+   "se_rinde": 1.0,
+   "termina_en_la_suya": 0.0,
+   "acierto_despues": 0.7868
+  },
+  "alto, empieza con alto": {
+   "n": 30,
+   "pasos_mediana": 1736.0,
+   "reaprender_mediana": 19970.0,
+   "se_rinde": 1.0,
+   "termina_en_la_suya": 0.0,
+   "acierto_despues": 0.7726
+  }
+ },
+ "juicio": {
+  "tiempo_sobre_reaprender": 0.009207,
+  "descarta_la_correcta": 0.05,
+  "refutada": false
+ }
+}
+== 2026-12-27T02:18:03Z correr secuencia RAMAS_AZAR,grande 11000-11030
+secuencia suf_ram_azar 11000 [('carro', 17584, True, 0.544), ('bajo', 31400, True, 0.793), ('alto', 37020, True, 0.845), ('carro', 35230, True, 0.515), ('bajo', 16295, True, 0.949), ('alto', 3000, False, 0.359)] 128.9 s
+/home/claude/wt/desafios/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+/home/claude/wt/desafios/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+secuencia grande 11000 [('carro', 17595, True, 0.426), ('bajo', 67921, True, 0.586), ('alto', 44458, True, 0.803), ('carro', 14687, True, 0.353), ('bajo', 15809, True, 0.994), ('alto', 3000, False, 0.708)] 189.9 s
+secuencia suf_ram_azar 11001 [('carro', 16839, True, 0.374), ('bajo', 42924, True, 0.852), ('alto', 87692, True, 0.811), ('carro', 23283, True, 0.7), ('bajo', 30644, True, 0.845), ('alto', 3000, False, 0.844)] 157.5 s
+/home/claude/wt/desafios/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+/home/claude/wt/desafios/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+secuencia grande 11001 [('carro', 23558, True, 0.473), ('bajo', 71341, True, 0.635), ('alto', 30023, True, 0.837), ('carro', 30137, True, 0.234), ('bajo', 23610, True, 0.939), ('alto', 3000, False, 0.552)] 243.6 s
+secuencia suf_ram_azar 11002 [('carro', 15158, True, 0.542), ('bajo', 51736, True, 0.71), ('alto', 17348, True, 0.546), ('carro', 14111, True, 0.747), ('bajo', 41283, True, 0.957), ('carro', 3000, False, 0.067)] 122.1 s
+secuencia grande 11002 [('carro', 17443, True, 0.418), ('bajo', 60793, True, 0.88), ('alto', 44254, True, 0.765), ('carro', 32282, True, 0.641), ('bajo', 15220, True, 1.0), ('carro', 3000, False, 1.0)] 145.6 s
+secuencia suf_ram_azar 11003 [('carro', 17816, True, 0.581), ('bajo', 44559, True, 0.837), ('alto', 31525, True, 0.819), ('carro', 16928, True, 0.684), ('bajo', 15678, True, 0.994), ('carro', 3000, False, 0.321)] 96.0 s
+/home/claude/wt/desafios/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+/home/claude/wt/desafios/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+secuencia grande 11003 [('carro', 17577, True, 0.421), ('bajo', 44882, True, 0.789), ('alto', 28972, True, 0.844), ('carro', 22334, True, 0.601), ('bajo', 16140, True, 0.973), ('carro', 3000, False, 0.6)] 144.0 s
+secuencia suf_ram_azar 11004 [('carro', 19492, True, 0.531), ('bajo', 35897, True, 0.814), ('alto', 42499, True, 0.829), ('carro', 12064, True, 0.952), ('bajo', 15833, True, 0.989), ('alto', 3000, False, 0.883)] 109.2 s
+/home/claude/wt/desafios/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+secuencia grande 11004 [('carro', 17624, True, 0.482), ('bajo', 37131, True, 0.736), ('alto', 40640, True, 0.769), ('carro', 21990, True, 0.55), ('bajo', 19454, True, 0.995), ('alto', 3000, False, 0.671)] 138.6 s
+secuencia suf_ram_azar 11005 [('carro', 18171, True, 0.504), ('bajo', 33195, True, 0.734), ('alto', 36044, True, 0.774), ('carro', 12076, True, 0.938), ('bajo', 40341, True, 0.777), ('alto', 3000, False, 0.446)] 128.2 s
+/home/claude/wt/desafios/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+/home/claude/wt/desafios/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+secuencia grande 11005 [('carro', 17924, True, 0.452), ('bajo', 48977, True, 0.82), ('alto', 44029, True, 0.751), ('carro', 13590, True, 0.679), ('bajo', 21053, True, 0.94), ('alto', 3000, False, 0.648)] 134.4 s
+secuencia suf_ram_azar 11006 [('carro', 17896, True, 0.525), ('bajo', 33178, True, 0.81), ('alto', 34004, True, 0.745), ('carro', 18161, True, 0.417), ('bajo', 19606, True, 0.968), ('carro', 3000, False, 0.172)] 110.5 s
+/home/claude/wt/desafios/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+/home/claude/wt/desafios/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+secuencia grande 11006 [('carro', 16900, True, 0.432), ('bajo', 39549, True, 0.823), ('alto', 100000, False, 0.837), ('carro', 31863, True, 0.616), ('bajo', 15221, True, 0.994), ('carro', 3000, False, 1.0)] 186.7 s
+secuencia suf_ram_azar 11007 [('carro', 17888, True, 0.483), ('bajo', 66477, True, 0.66), ('alto', 48872, True, 0.758), ('carro', 13084, True, 0.87), ('bajo', 15046, True, 0.983), ('carro', 3000, False, 0.0)] 175.0 s
+/home/claude/wt/desafios/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+/home/claude/wt/desafios/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+secuencia grande 11007 [('carro', 16249, True, 0.418), ('bajo', 40664, True, 0.841), ('alto', 62596, True, 0.78), ('carro', 17376, True, 0.574), ('bajo', 16018, True, 0.983), ('carro', 3000, False, 1.0)] 143.6 s
+secuencia suf_ram_azar 11008 [('carro', 15554, True, 0.484), ('bajo', 33481, True, 0.885), ('alto', 84244, True, 0.638), ('carro', 24151, True, 0.409), ('bajo', 43633, True, 0.88), ('carro', 3000, False, 0.412)] 190.3 s
+/home/claude/wt/desafios/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+/home/claude/wt/desafios/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+secuencia grande 11008 [('carro', 15467, True, 0.464), ('bajo', 41730, True, 0.741), ('alto', 47038, True, 0.79), ('carro', 21505, True, 0.51), ('bajo', 14945, True, 1.0), ('carro', 3000, False, 1.0)] 152.3 s
+secuencia suf_ram_azar 11009 [('carro', 21041, True, 0.541), ('bajo', 30159, True, 0.732), ('alto', 44996, True, 0.845), ('carro', 12108, True, 0.937), ('bajo', 16394, True, 0.994), ('alto', 3000, False, 0.792)] 100.5 s

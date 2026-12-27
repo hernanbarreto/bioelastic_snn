@@ -254,7 +254,8 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
 5. **Un mundo donde el default olvide.** Es el requisito para medir cualquier pieza contra el olvido,
    la proyección y el sueño incluidos: en W4 el default no olvida
    ([6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba)) y W5 no se pudo
-   validar ([6.11](#611-memoria-de-largo-plazo-w5-etapa-5-quinta-prueba)).
+   validar ([6.11](#611-memoria-de-largo-plazo-w5-etapa-5-quinta-prueba)). **Hecho:** en la vida de desafíos el default pierde CartPole
+   entero al aprender Pong ([6.36](#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender)).
 6. **Lo que dejó la maestría de Pong** ([6.19.1](#6191-prueba-de-maestría)). La primera forma de
    frenar el actor-crítico que ya sabe y de cortar la espiral de deuda no entró
    ([6.24](#624-regulación-compuerta-de-la-acción-y-temperatura-por-la-tendencia)).
@@ -366,6 +367,24 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    local. Antecedentes en contra: en la red en spikes la predicción descendente no hizo que la profundidad sumara, y LPL
    colapsó en la tercera capa. Control: la red ancha con las mismas sinapsis y la misma energía. Dominios: imágenes,
    sonido y un juego.
+20. **¿Hace falta dormir?** (metadato: 2026-12-27). En un ser vivo dormir cumple funciones biológicas; acá solo se justifica por lo que
+   le hace a lo aprendido. Cada función se prueba por separado y se queda en la forma más simple que la cumpla. Repasar:
+   si las ramas solas igualan al sueño en los bancos, sobra. Un estado aparte: si repasar en reposo, sin dejar de percibir, da lo mismo,
+   sobra. Ordenar y eliminar: hoy no lo hace, y es lo que falta, porque la red guarda ramas de más y el hipocampo no tiene tope.
+   El default no cambia hasta medirlo: la ganancia en los bancos está demostrada, y que estorbe a las ramas es una sospecha.
+21. **Creatividad: combinar lo que ya sabe para resolver lo que nunca vio** (metadato: 2026-12-27). Definición medible: una solución nueva,
+   que resuelve, y que sale de lo aprendido. Hoy no existe: explorar es probar acciones al azar, y las ramas se eligen
+   pero no se combinan. Hace falta anticipar varias consecuencias seguidas, armar por dentro combinaciones de ramas,
+   ensayarlas sin actuar y probar en el mundo solo la mejor. La enciende la necesidad (regla 10): cuando lo que sabe no alcanza.
+   Prueba: aprende A y B por separado y después enfrenta un desafío que ninguna resuelve sola y las dos juntas sí. Controles:
+   red sin combinar, combinaciones al azar, y red que nunca aprendió A o B. Gana si lo resuelve con menos intentos que las tres.
+   Requiere ramas que convivan y capas que anticipen (puntos 19 y 20). Riesgo: si la anticipación es mala, ensaya fantasías.
+22. **Mejorarse a sí misma, por niveles** (metadato: 2026-12-27). (a) Mejora lo que hace: practica sobre una copia y adopta solo si mejora;
+   construido, sin medir. (b) Mejora cómo aprende: ajusta sus propias velocidades, umbrales y repaso. (c) Mejora su forma: agrega capas,
+   neuronas o ramas donde faltan y saca lo que no aporta (regla 11). (d) Mejora sus reglas: propone reglas de aprendizaje nuevas y las
+   prueba en copias. Un nivel empieza cuando el anterior está demostrado. En todos: el cambio se prueba en una copia, se adopta solo si gana
+   en desafíos que no usó para elegirlo y no daña lo que ya sabía, se puede deshacer, y la red no puede tocar la vara con la que se la mide.
+   Prueba propia del nivel (b) en adelante: el décimo desafío nuevo le cuesta menos que el primero, contra la misma red sin mejorarse.
 
 El orden de trabajo vigente (metadato: 2026-12-26): primero la vida de desafíos y el aprendizaje según la suficiencia
 (regla 10 de [2.5](#25-plan-de-investigación-por-etapas)), junto con la versión que reúne las piezas que ayudan
@@ -614,6 +633,17 @@ sustituto de tasas no se trasladó a spikes ([6.1.5](#615-etapa-3-crédito-entre
     - **Cómo se mide.** Una vida larga sin cambios después de dominar un desafío: el cambio de los pesos y la
       energía de aprender tienden a cero, y el rendimiento se sostiene. Estado: sin medir; ninguna versión
       actual lo cumple por diseño.
+
+11. **Cada función tiene que ser necesaria** (metadato: 2026-12-27). Una función está en la red solo si al sacarla la red
+    empeora o pierde una capacidad.
+    - **La prueba es sacarla,** no recordar que ganó al entrar: las piezas que llegaron después pueden haberla vuelto
+      innecesaria. Se repite cada vez que cambia el default.
+    - **En qué se mira.** En todos los dominios y también en capacidades: no olvidar, reposar, explorar, aprender rápido, gastar
+      menos. Alcanza con que haga falta en uno.
+    - **Que no se note no es que sobre.** Se saca cuando está demostrado que sin ella no se pierde nada que importe, con el
+      margen de la regla 9. Con duda, más vidas.
+    - **Piezas que se cubren entre sí.** Si sacar una no cambia nada, se prueba también sacar las dos.
+    - **Lo que sobra se borra del default** y queda en el historial con su medición.
 
 **Reorientación: necesidad, plasticidad y supervivencia** (metadato: 2026-12-19). La etapa 3
 enseñó cada capa con la etiqueta de la respuesta correcta transportada por reglas locales, el
@@ -7729,6 +7759,7 @@ Acrobot dejen de ganar.
 - La tabla de control que aprende en línea se corrigió dos veces: las primeras morían mucho más que el default.
 - En 10 vidas piloto de W4 con registro por paso el daño no se ve (+245 [−3 446, 3 936]): el mecanismo sale de las vidas guardadas.
 
+<<<<<<< HEAD
 ### 6.37 Capas que pagan: la vuelta del error que aprende
 
 **Diagnóstico y preinscripción; la medición está pendiente.** Agregar capas empeora a la red vigente porque el error de la salida pierde la dirección al
@@ -7837,6 +7868,148 @@ La prueba de tamaño cuesta unas 12 horas de un procesador en numpy y alcanza. P
 
 **Deudas.** Por inferencia, tres capas gastan más spikes que la ancha (699 contra 161 en `arbol`). Con el precio por sinapsis de W4, tres capas de 64 cambiarían unas 17 000 por paso, 0.017 de energía: por estimación, más
 de lo que se gana: ahí se mide con las sinapsis del default. W4 pide un solo nivel de conjunción, así que solo dice si la pieza daña.
+=======
+### 6.36 Una vida de desafíos: olvidar, descansar y recordar antes de aprender
+
+Hasta acá cada juego se midió con una red recién nacida. Acá una sola red pasa de un desafío a otro sin reiniciarse y sin aviso. **El
+default olvida: CartPole, dominado, cae de 0.950 a 0.033 de acierto después de aprender Pong. Es el mundo que faltaba para medir
+cualquier pieza contra el olvido.** Se construyó una red que aprende según la suficiencia (regla 10 de
+[2.5](#25-plan-de-investigación-por-etapas)) y que guarda lo que alcanza en ramas y lo prueba antes de aprender. **La primera versión gana
+contra el olvido y pierde al cambiar de desafío: conserva 0.799 de CartPole, y en las visitas cortas acierta 0.15 menos que el default en
+los dos Pong. No entra al default.** Criterios en `experiments/desafios_criterios.json`, preinscritos antes de medir (13a0c15e), con sus
+enmiendas; mundo en `bioelastic/mundo/desafios.py`; mecanismos en `suficiencia.py` y `ramas.py`; banco en `experiments/exp_desafios.py`;
+diagnóstico en `experiments/diag_ramas.py`; resultados en `results/desafios/`; tests en `tests/test_desafios.py`. El default de esta sección
+es el de la versión 0.2, sin sueño. Metadato: 2026-12-27.
+
+**Lo que se leyó antes de diseñar** (regla 7 de [2.5](#25-plan-de-investigación-por-etapas): lo que funcionó y dónde chocaron otros).
+
+- **Aprender solo cuando hace falta.** Una sinapsis que cambia solo si la respuesta es incorrecta converge donde la que cambia siempre oscila
+  ([Senn y Fusi 2005](https://physiologie.unibe.ch/PublicationPDF/Senn2005NeuralComput_2.pdf)), en una sola neurona y con maestro. Con el
+  hábito, la señal de error del estriado dorsolateral casi desaparece y vuelve si cambia el valor del premio
+  ([Smith y Graybiel 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC4808096)). La señal de aprendizaje que mejor reparte el
+  esfuerzo entre destrezas es la que se apaga con la competencia; las que se apagan antes dejan destrezas al 80 %
+  ([Santucci et al. 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC3824099)).
+- **Notar que algo cambió.** El CUSUM sigue la tasa de un proceso de Poisson con la referencia de la prueba de Wald; si los sucesos no son de
+  Poisson, las falsas alarmas se apartan de la cuenta
+  ([Bourke 2021](https://cora.ucc.ie/bitstreams/164094e7-6656-48ed-bbce-bc6ba3ca4c68/download)). Con cambios graduales, detectar es frágil: un
+  método abrió de 3 a 7 políticas según la semilla ([Hamadanian et al. 2025](https://arxiv.org/pdf/2302.02182v4)).
+- **Olvido en refuerzo.** Seguir entrenando sin protección pierde 0.73 de 1 en veinte tareas de un robot; varias protecciones que casi borran el
+  olvido frenan lo nuevo, y conviene proteger al actor y no al crítico ([Wołczyk et al. 2021](https://arxiv.org/pdf/2105.10919)).
+- **Memorias por situación.** Parte de lo que parece aprender es volver a expresar una memoria que ya estaba, y la consecuencia pesa más que la señal
+  visual ([Heald, Lengyel y Wolpert 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8809113)). Con la misma observación en tareas distintas, una
+  sola salida falla aun con repaso; una cabeza por tarea y un selector por el error de TD llegan a 0.86 en tres tareas y a 0.6 en cinco, con aviso del
+  cambio al aprender ([Kessler et al. 2021](https://arxiv.org/pdf/2106.02940)). Un contexto sacado de lo que se ve no separa dos situaciones
+  que se ven igual, y en refuerzo se usó la etiqueta de la tarea ([Iyer et al. 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9100780)).
+
+**El mundo.** Todos los juegos se dibujan en las mismas líneas de entrada y comparten tres actos. La energía sigue de uno a otro. La secuencia es
+CartPole (10 episodios seguidos en pie a los 200 pasos), Pong en el nivel 0 (60 golpes seguidos), Pong en el nivel 8 (40 seguidos), y vuelta a
+los dos primeros; después, 12 visitas de 3 000 pasos en orden sorteado. Tras cada desafío se examina una copia que no aprende.
+
+- **Pong en el nivel 20 no sirve con 8 sitios:** el control que ve lo mismo que la red acierta 0.27. El nivel 8 y la racha de 40 los fijó un piloto de 10
+  vidas; ahí ese control acierta 0.88.
+- **Quien domina puede vivir de eso.** Con el control programado pagando 900 spikes por paso, el balance es positivo en todos los desafíos.
+- **La red tiene lugar para los tres.** Con los desafíos intercalados en tramos de 2 000 pasos, el default conserva 0.761 de CartPole en 15
+  vidas, contra 0 en la secuencia con las mismas semillas. Lo que falta en la secuencia es memoria y no capacidad.
+
+**El default olvida** (30 vidas; IC del 97.5 %, por dos miradas posibles).
+
+| Medida | CartPole | Pong bajo |
+|---|---|---|
+| Acierto recién dominado | 0.950 | 0.998 |
+| Acierto después de los desafíos nuevos | **0.033** | 1.000 |
+| Pérdida | **0.917 [0.836, 0.998]** | −0.002 [−0.008, 0.003] |
+| Pasos hasta dominarlo, primera vez y vuelta | 8 426 y 11 490 | 26 410 y 6 161 |
+
+- **CartPole se pierde entero y volver a dominarlo cuesta más que la primera vez:** 3 067 pasos más, IC [645, 5 489]. Pong bajo no se pierde: el
+  alto es la misma habilidad.
+- **Lo que se pisa es la acción.** A la red de después se le devolvió una parte de cuando dominaba CartPole. Con el actor y el crítico viejos recupera
+  el 94 % de lo perdido; con la corteza vieja, el 5 %.
+
+**Aprender según la suficiencia** (`CerebroTasas(suficiencia=True)`). La red mira lo que el mundo le da o le quita, sin lo que ella misma gastó.
+Un fallo es un golpe de energía, o gastar sin cobrar el doble de lo que está en juego. No mira cuánta energía hay: el hambre sola no abre nada.
+Una oportunidad es el tiempo en que vivir cuesta lo mismo que fallar. Con la prueba secuencial de Wald entre 0.05 y 0.005 fallos por
+oportunidad y 5 % de error, descansa tras 65 oportunidades sin fallar y vuelve a aprender con dos fallos en menos de 37.
+
+| Fallos por oportunidad | Oportunidades hasta reabrir | Hasta descansar | Tiempo en reposo |
+|---|---|---|---|
+| 0.002 | 6 890 | 69 | 99 % |
+| 0.01 | 438 | 93 | 82 % |
+| 0.05 | 44 | 515 | 8 % |
+| 0.4 | 5 | no descansa | 0 % |
+
+En reposo no cambian el actor, el crítico ni la corteza. La red sigue percibiendo, anticipando y contando fallos.
+
+**Recordar antes de aprender** (`ramas=8`). Dejar de aprender no protege lo sabido de lo que se aprende después. Cada neurona tiene varias
+ramas y una sola abierta. Lo que alcanza se guarda. Cuando deja de alcanzar, la red prueba lo guardado sin cambiarlo, de lo más parecido a lo que ve a lo
+menos, y dos fallos descartan una rama. Solo si ninguna alcanza aprende, en una rama nueva. No hay etiqueta de tarea. Son 8 ramas como
+máximo, de 4 508 sinapsis, y guardar, abrir y sostener cada una se cobra.
+
+**Quietud: 20 pares por mundo.** Después de dominar un desafío, 200 000 pasos en Pong bajo y 100 000 en CartPole, sin que nada cambie.
+
+| Medida | Pong: con ramas | Default | CartPole: con ramas | Default |
+|---|---|---|---|---|
+| Acierto | **0.992** | 0.970 | 0.978 | **0.991** |
+| Diferencia | +0.022 [0.008, 0.036] | | −0.0135 [−0.018, −0.009] | |
+| Fallos por vida | 17.9 | 67.3 | 11.2 | 4.4 |
+| Energía de aprender, segunda mitad | 1 % del default | | 6 % del default | |
+| Cambio de los pesos que deciden | 68 % | | 27 % | |
+
+- **Descansar ahorra casi toda la energía de aprender.** El cambio de los pesos no baja al 10 % que pedía el criterio: abrir otra rama cuenta como cambio, y la
+  medida no lo separa de aprender. La condición preinscrita queda cumplida en parte.
+- **En Pong seguir aprendiendo arruina, y en CartPole mejora.** La baja en CartPole aparece en las 20 vidas. No llega al margen del 10 % y no
+  veta, pero es real: es el precio de conformarse con lo que alcanza. De ahí sale la forma siguiente, practicar en una copia.
+
+**Recuerda, y le cuesta cambiar: 30 pares.**
+
+| Medida | Con ramas | Default | Diferencia, IC 97.5 % |
+|---|---|---|---|
+| CartPole después de los desafíos nuevos | **0.799** | 0.033 | |
+| Pasos hasta volver a dominarlo | **2 290** | 11 490 | |
+| Aciertos en los primeros 20 intentos al volver | **0.82** | 0.11 | |
+| Examen final, CartPole | **0.817** | 0.609 | +0.208 [0.036, 0.380] |
+| Examen final, Pong alto | 0.718 | **0.824** | −0.106 [−0.168, −0.044] |
+| Visitas, Pong bajo | 0.853 | **0.998** | −0.145 [−0.207, −0.083] |
+| Visitas, Pong alto | 0.639 | **0.798** | −0.159 [−0.222, −0.096] |
+| Visitas, CartPole | 0.623 | 0.718 | −0.095 [−0.228, 0.037] |
+
+- **El costo es encontrar, no guardar.** En 8 vidas repetidas bit a bit, la mejor rama sola acierta 0.99 en CartPole tras el Pong alto, y la red al recordar,
+  0.73. En el Pong alto, al final, 0.86 contra 0.65; elegir la mejor de varias infla algo la primera cifra.
+- **La causa mayor es no notar el cambio.** De los fallos por visita, 6.7 de 9.7 en CartPole, 4.6 de 5.4 en Pong bajo y 10.6 de 24.5 en el alto ocurren mientras
+  la red sigue aprendiendo lo de antes. Al empezar a aprender tarda unos 3 000 pasos en tener con qué comparar lo que ve, y eso dura una visita.
+- **Parte del costo es del mundo.** El Pong alto nunca llega al reposo, en ninguna de las 30 vidas, así que cada visita deja a la red aprendiendo.
+- **Guarda ramas de más:** 5.2 por vida, de 3 a 8, para tres desafíos, y solo 1.9 completas. Casi todas las demás son copias a medio aprender.
+
+**Prueba de refutación, primera pasada.** Con las redes del default congeladas y puestas como ramas, encontrar la que se sostiene lleva el 0.9 % de lo que
+lleva reaprender. Empezando con la correcta, la red se rinde en 3 de 60 casos, justo el 5 % que se había fijado como límite. No queda refutada, y
+la pasada que decide es la de la calle cerrada.
+
+**Formas siguientes, implementadas, apagadas y preinscritas con semillas nuevas.**
+
+1. **Reconocer por lo que se ve** (enmienda 4). Cada rama guarda qué es normal ver en su situación; salirse de eso hace recordar sin esperar. Reconocer con la
+   anticipación de la corteza separa los juegos, pero en vivo tardaba de 400 a 1 500 pasos, contra 20 a 40 de lo que se ve.
+2. **Mejorar sin arruinar** (enmienda 5). En reposo, si todavía falla, la red practica en una copia y la adopta solo si demuestra fallar menos.
+   Practicar crece más lento que vivir, así que tiende a 0 donde no mejora. Distinguir 0.978 de 0.991 con una muestra fija pide 446 000 pasos.
+3. **Ramas solo en la acción** (enmienda 6; `ramas=dict(donde="accion")`). Una sola corteza, y cada desafío guarda solo cómo actuar: el 13 % de la
+   memoria. Se mide sobre el default 0.3.0, que duerme. Aprendiendo, la corteza cambia y el sueño repasa; en reposo queda quieta. Dormir nunca
+   cambia una rama, y lo que pasa dormida no cuenta como fallo de la rama abierta. Practicar se mide después, sobre la forma que quede.
+
+**Sondeo de la corteza compartida, con semillas de diseño: el sueño no cuida lo que lee la acción.** No decide nada; fija qué se espera de la enmienda 6.
+
+| Medida | Duerme | No duerme |
+|---|---|---|
+| Pérdida de CartPole que recupera la acción vieja, 16 pares | 79 % | 91 % |
+| Acierto con la acción vieja (diferencia −0.12, IC 95 % [−0.29, 0.05]) | 0.770 | 0.892 |
+| Primera rama de CartPole, sola, al cerrar la secuencia (4 y 3 vidas) | 0.44 | 0.90 |
+| Pasos hasta volver a dominar CartPole con ramas en la acción (5 vidas) | 8 031 | 2 663 |
+
+La diferencia de los 16 pares no se separa de cero, y las otras dos filas son de pocas vidas. Van en el mismo sentido, y hay una causa posible: el sueño
+repasa qué símbolo viene, y muchas actividades ocultas distintas dan el mismo símbolo. La enmienda 6 suma la misma red sin sueño para decidirlo. Si se confirma, la
+forma siguiente es que el hipocampo guarde también la actividad de la corteza en cada episodio y el sueño la restituya. Sin construir.
+
+**Limitaciones.** Dos juegos y una variante de uno: nada fuera de los juegos. El injerto y las ramas se midieron en la misma secuencia. Falta
+medir la calle cerrada, un cambio local que se ve igual y pide actos opuestos, y los controles de las ramas: un default con las mismas sinapsis y
+ramas elegidas al azar. Hasta entonces no está probado que la ganancia venga de recordar la rama correcta.
+>>>>>>> origin/main
 
 ## 7. Registro de resultados negativos
 
@@ -7845,6 +8018,8 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 
 | Fecha | Componente | Qué se probó | Qué pasó | Causa |
 |---|---|---|---|---|
+| 2026-12-27 | Recordar antes de aprender, primera versión | Ramas que se prueban antes de aprender, en una vida de tres desafíos, 30 pares ([6.36](#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender)) | Conserva CartPole, 0.799 contra 0.033, y daña los dos Pong en las visitas: −0.145 [−0.207, −0.083] y −0.159 [−0.222, −0.096] | Lo guardado está intacto. La red que recién aprende tarda unos 3 000 pasos en poder notar que el desafío cambió |
+| 2026-12-27 | Descansar al alcanzar para vivir | La suficiencia en una vida quieta, 20 pares por mundo (6.36) | En CartPole acierta 0.978 contra 0.991, peor en las 20 vidas; en Pong, 0.992 contra 0.970 | El default sigue puliendo lo que ya alcanzaba. En CartPole eso mejora y en Pong arruina |
 | 2026-12-26 | Velocidad por modo y tasa 0.3 | Los dos cambios de 6.14 por separado, factorial 2 × 2 con 40 semillas en MountainCar y W4 y 47 en Breakout ([6.34](#634-velocidad-por-modo-y-tasa-por-separado-qué-quitó-cada-cambio)) | En MountainCar llegan a la cima 14 de 40 vidas sin ninguno de los dos, y 3, 0 y 2 con uno o con los dos. En W4 el default gana a las tres | Que el crítico lea las ocultas frena la exploración en las dos redes, y el costo de los spikes frena solo al default. Qué separa a una de la otra no quedó aislado |
 | 2026-12-26 | Elegir entre la red que aprende y su promedio | Si una señal propia dice a tiempo cuál rinde más: balance, valor, error de TD y ventaja estimada, por turnos al azar en Pong, 10 semillas ([6.32](#632-elegir-entre-la-red-que-aprende-y-su-promedio-diagnóstico-previo-y-cierre-de-la-línea)) | Ninguna alcanza en ninguna condición. Cuando el mundo cambia las dos vías juegan igual por turnos (+0.003 y −0.004) | La información está en los errores, que son raros cuando la red juega bien; un nivel termina mucho antes de juntar los necesarios. El crítico no agrega: aprende de esos mismos errores |
 | 2026-12-26 | Actor de dos vías, vínculo sujeto a la necesidad | La vía lenta retiene a la rápida cuando la red se sostiene con lo que gana y la suelta cuando no, sobre una política madura de Pong, 20 semillas ([6.31](#631-actor-de-dos-vías-con-el-vínculo-sujeto-a-la-necesidad-diagnóstico-previo)) | Conserva toda la mejora con dificultad fija (80 a 20 errores) y no evita el atraso: −0.85 niveles (IC [−1.64, −0.06]) y 46 errores más tras un salto de nivel. Empata con soltar el vínculo al azar | La señal mide solvencia. Un mundo más rápido paga más seguido: en el nivel 8 la red se sostiene con una tasa de golpe de 0.56 a 0.60, juega a 0.79 y todavía tenía de dónde mejorar |

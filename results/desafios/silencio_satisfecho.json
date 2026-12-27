@@ -1,0 +1,114 @@
+[
+ {
+  "juego": {
+   "juego": "montana"
+  },
+  "version": "sil",
+  "acierto": 1.0,
+  "E_final": 0.4991090800000001,
+  "NS_media": 0.001631284673612173,
+  "NS_max": 0.024872660359526226,
+  "pasos_con_NS_mayor_0.1": 0.0,
+  "sesgo_sobre_T_media": 0.049939041773425376,
+  "sesgo_sobre_T_mayor_1": 0.0,
+  "reposo": 0.0
+ },
+ {
+  "juego": {
+   "juego": "montana"
+  },
+  "version": "sil_suf",
+  "acierto": 1.0,
+  "E_final": 0.4991090800000001,
+  "NS_media": 0.001631284673612173,
+  "NS_max": 0.024872660359526226,
+  "pasos_con_NS_mayor_0.1": 0.0,
+  "sesgo_sobre_T_media": 0.049939041773425376,
+  "sesgo_sobre_T_mayor_1": 0.0,
+  "reposo": 0.0
+ },
+ {
+  "juego": {
+   "juego": "pong"
+  },
+  "version": "sil",
+  "acierto": 1.0,
+  "E_final": 0.65322604,
+  "NS_media": 0.00025683701307596066,
+  "NS_max": 0.006824445832242211,
+  "pasos_con_NS_mayor_0.1": 0.0,
+  "sesgo_sobre_T_media": 0.0038870210417126716,
+  "sesgo_sobre_T_mayor_1": 0.0,
+  "reposo": 0.0
+ },
+ {
+  "juego": {
+   "juego": "pong"
+  },
+  "version": "sil_suf",
+  "acierto": 1.0,
+  "E_final": 0.6575885599999997,
+  "NS_media": 8.496833429534347e-05,
+  "NS_max": 0.0034594740365895284,
+  "pasos_con_NS_mayor_0.1": 0.0,
+  "sesgo_sobre_T_media": 0.0014945860825525056,
+  "sesgo_sobre_T_mayor_1": 0.0,
+  "reposo": 0.25325
+ },
+ {
+  "juego": {
+   "juego": "carro"
+  },
+  "version": "sil",
+  "acierto": 1.0,
+  "E_final": 0.7,
+  "NS_media": 0.0,
+  "NS_max": 0.0,
+  "pasos_con_NS_mayor_0.1": 0.0,
+  "sesgo_sobre_T_media": 0.0,
+  "sesgo_sobre_T_mayor_1": 0.0,
+  "reposo": 0.0
+ },
+ {
+  "juego": {
+   "juego": "carro"
+  },
+  "version": "sil_suf",
+  "acierto": 1.0,
+  "E_final": 0.7,
+  "NS_media": 0.0,
+  "NS_max": 0.0,
+  "pasos_con_NS_mayor_0.1": 0.0,
+  "sesgo_sobre_T_media": 0.0,
+  "sesgo_sobre_T_mayor_1": 0.0,
+  "reposo": 0.499875
+ },
+ {
+  "juego": {
+   "juego": "atrapar"
+  },
+  "version": "sil",
+  "acierto": 1.0,
+  "E_final": 0.6938145600000002,
+  "NS_media": 1.5397931170058983e-06,
+  "NS_max": 2.96129055766746e-05,
+  "pasos_con_NS_mayor_0.1": 0.0,
+  "sesgo_sobre_T_media": 5.088400727769948e-05,
+  "sesgo_sobre_T_mayor_1": 0.0,
+  "reposo": 0.0
+ },
+ {
+  "juego": {
+   "juego": "atrapar"
+  },
+  "version": "sil_suf",
+  "acierto": 1.0,
+  "E_final": 0.6943892799999999,
+  "NS_media": 0.0,
+  "NS_max": 0.0,
+  "pasos_con_NS_mayor_0.1": 0.0,
+  "sesgo_sobre_T_media": 0.0,
+  "sesgo_sobre_T_mayor_1": 0.0,
+  "reposo": 0.499875
+ }
+]

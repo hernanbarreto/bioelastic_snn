@@ -66,6 +66,9 @@ def condiciones(banco):
         "ancha_x4": (llenas(4 * ancho_igual(banco, n)), dict(kp=0.0)),                 # control de energía: 4 veces las sinapsis
         "prof": (llenas(*P), FORMA),                                                 # la forma
         "prof_4": (llenas(*(c4,) * 4), FORMA),
+        # regla 11 de README 2.5: ¿hace falta cada parte de la forma?
+        "sin_columna": (llenas(*P), dict(kp=0.0)),
+        "sin_vuelta": (llenas(*P), dict(columna=1.0, azar_ida=0.3)),
         "vueltas": (llenas(ancho_vueltas(banco, n)), dict(FORMA, vueltas=4, quieta=0.1)),          # punto 2, solo
         "abajo": (llenas(*P), dict(FORMA, lectura="todas", relevo=0.0, abajo=0.1, **lin)),         # punto 3, solo
         "prof_abajo": (llenas(*P), dict(FORMA, abajo=0.1, **lin)),                      # 1 y 3
@@ -74,6 +77,7 @@ def condiciones(banco):
         "hoy_1_vm": (llenas(ancho_igual(banco, n)), dict(modos=0.3)),                   # con la velocidad por modo del cerebro
         "ancha_vm": (llenas(ancho_igual(banco, n)), dict(kp=0.0, modos=0.3)),
         "prof_vm": (llenas(*P), dict(FORMA, modos=0.3)),
+        "sin_columna_vm": (llenas(*P), dict(kp=0.0, modos=0.3)),
         "bp_1": (llenas(ancho_igual(banco, n)), dict(regla="bp")),
         "bp_3": (llenas(*P), dict(regla="bp", columna=1.0, azar_ida=0.3)),
     }
@@ -214,6 +218,9 @@ def elegidas():
 def medir(banco, semillas):
     T = json.loads((SAL / "tasas.json").read_text())
     C = criterios()
+    falta = [c for c in condiciones(banco) if f"{banco}/{c}" not in T]
+    if falta:
+        raise SystemExit(f"sin tasa elegida: {falta}")
     S = _rango(semillas)
     for i in range(0, len(S), 5):
         for nom, (capas, kw) in condiciones(banco).items():

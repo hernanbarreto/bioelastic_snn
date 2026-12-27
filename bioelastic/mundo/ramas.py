@@ -1,0 +1,298 @@
+"""Recordar antes de aprender: ramas dendríticas para situaciones distintas (candidata; README 2.5, regla 10).
+
+Un solo juego de pesos no puede guardar dos respuestas opuestas a lo mismo que se ve: la calle abierta y la calle cerrada. Acá
+cada neurona, de la corteza, del actor y del crítico, tiene varias ramas, cada una con sus sinapsis, y una sola está abierta, la
+misma en todas. Solo la rama abierta decide y solo ella puede cambiar. Qué rama se abre lo dice una señal común, como la de un
+neuromodulador; lo demás es de cada neurona.
+
+Todo cuelga de la suficiencia (suficiencia.py), que ya cuenta los fallos. No hay etiqueta ni modelo del mundo:
+  1. Cuando lo que sabe alcanza, la rama abierta se guarda, con la media de lo que se veía.
+  2. Cuando deja de alcanzar, la red no aprende todavía: recuerda. Abre las ramas guardadas de a una, primero la que se guardó
+     viendo lo más parecido a lo de ahora, y sigue contando fallos con la misma cuenta. La que venía usando también compite: tiene
+     una segunda oportunidad, y así dos fallos por azar no abren el aprendizaje.
+  3. Dos fallos cercanos descartan una rama. Probar no es aprender: mientras prueba está en reposo y nada cambia.
+  4. Si una se sostiene, sigue con esa. Si ninguna alcanza, aprende en una rama nueva, copia de la que más aguantó. Lo guardado
+     queda intacto. Si la que más aguantó estaba a medio aprender y es la que se guardó viendo lo más parecido, sigue con ella.
+
+Lo que se ve ordena las candidatas; los fallos deciden. En la calle cerrada se ve lo mismo, y solo los fallos la distinguen.
+
+El desafío también puede cambiar mientras la red todavía aprende, sin haber llegado a saber. Ahí no hay reposo que se rompa. La
+señal son dos fallos seguidos en que lo que ve está más lejos de lo que venía viendo que en cualquier momento anterior de esa rama. Lo
+anterior son muestras cada 100 pasos, 19 como mínimo, y cuentan recién 1 000 pasos después, para que el cambio no se compare
+consigo mismo. Con 19 muestras, un récord por azar ocurre 1 vez en 20, y con el tiempo cada vez menos. Entonces guarda a medias lo
+que aprendía y recuerda; esa rama ya no se sigue cambiando: si nada alcanza, aprende en una nueva. No se compara con los fallos
+anteriores porque quien casi aprendió casi no falla.
+
+Por qué también la corteza tiene ramas. El actor lee las ocultas, y las ocultas siguen cambiando con lo que se aprende después: una
+rama de acción guardada leería otra cosa. Las otras dos salidas, y por qué no:
+  * protegerla con el sueño de episodios: el sueño repasa qué símbolo viene, y muchas capas ocultas distintas predicen lo mismo.
+    Conserva la salida de la corteza y no la actividad que lee el actor. Queda escrita como alternativa: ramas solo en la acción y
+    sueño en la corteza, con 13 % de la memoria (600 sinapsis por rama en lugar de 4 508). Es donde="accion", abajo;
+  * que las ramas lean solo la entrada, que es fija: el actor que lee solo la entrada aprende más tarde y peor (README 6.19).
+El precio es memoria: una copia de las sinapsis plásticas por rama.
+
+Ramas solo en la acción (candidata; donde="accion", en CerebroTasas). El miedo de arriba se midió y no se cumplió: a una red que perdió
+CartPole por aprender Pong se le devolvió solo el actor y el crítico viejos, sobre la corteza nueva, y recuperó el 94 % (README 6.36). Así
+que cada situación guarda solo cómo actuar, 600 sinapsis, y la corteza es una y la leen todas. Lo que cambia con el sueño encendido:
+  * al aprender algo nuevo la corteza sigue aprendiendo, como en el default, y el sueño repasa lo que se está olvidando. En reposo, a
+    prueba y practicando, queda quieta;
+  * el sueño se sondea al aprender, que es cuando la corteza cambia y puede olvidar. En reposo no hay sondas, y solo se termina el sueño que
+    quedó pendiente. Dormir cambia la corteza y nunca una rama, ni la abierta ni las guardadas;
+  * lo que pasa dormida no juzga a la rama abierta: un fallo ahí no es de lo que sabe, y el gasto es del sueño. No cuenta como fallo ni como
+    oportunidad;
+  * nada obliga a la corteza a conservar la actividad que leen las ramas viejas. Se mide: si una deja de servir, los fallos lo dicen.
+
+Reconocer (candidata; reconoce="previo" o "ahora"). En la primera medición lo guardado estaba intacto y el costo era encontrarlo. La red que
+aprendía tardaba unos 3 000 pasos en poder notar un cambio, porque al empezar a aprender no tiene con qué comparar, y seguía sobre la
+rama equivocada; y al recordar probaba también las de otros juegos, que caen enseguida. Pero las ramas guardadas ya saben qué es normal
+ver en su situación: cada una guarda lo más lejos que estuvo de su media, su rango. Con eso:
+  * si lo que venía viendo es normal para alguna guardada, eso es lo conocido. Dos fallos seguidos viendo algo fuera del rango de todas
+    esas y de lo que venía viendo, y el desafío cambió: recuerda, sin esperar. "previo" toma lo conocido del fallo anterior, así no
+    lleva nada del cambio, y pide que otra guardada se parezca más; "ahora" lo toma en el fallo mismo;
+  * al recordar, la que sigue se elige con lo que ve en ese momento, entre todas las que esa búsqueda no descartó; y si lo que ve es
+    normal para alguna guardada, no prueba las que se le parecen menos que todas esas;
+  * si una rama a prueba estaba en lo suyo y ya no, no se la descarta: el desafío cambió, y busca de nuevo entre todas;
+  * si ninguna alcanza, aprende desde la que se guardó viendo lo más parecido, y no desde la que más aguantó: con dos fallos cada una, el
+    aguante es ruido, y la que venía de antes del cambio traía el suyo. Si esa quedó a medias, sigue en ella en lugar de copiarla.
+Lo que ve ahora es la media de los últimos 100 pasos o desde el último fallo, lo más corto: tras un cambio, enseguida es todo de lo
+nuevo. Para que un juego que enciende muchas líneas no tape a otro, lo que ve se normaliza en cada paso. No hay parámetros nuevos. Lo
+que se ve separa juegos y no condiciones del mismo juego: en la calle cerrada siguen decidiendo solo los fallos.
+Se probó en su lugar la anticipación de la corteza, la rama que mejor anticipa el símbolo que viene. Separa los juegos, pero necesita
+de 200 a 800 pasos, y lo que se ve, unos 50.
+
+Mejorar sin arruinar (candidata; practica=True): practica.py. En reposo, si todavía falla, practica en una copia de la rama abierta.
+
+Límite. A lo sumo `maximo` ramas, 8. Recordar no puede costar más que saber: descartar una rama lleva unas 5 oportunidades si falla
+0.4 veces por oportunidad, así que revisar 8 lleva 40, menos que las 65 que pide darse por satisfecha. Llena, se borra primero la
+que quedó a medio aprender y hace más que no se usa; si no hay, la completa que hace más que no se usa. Lo borrado se pierde.
+
+Energía. Se cobra como sinapsis cambiadas: guardar o abrir una rama, todas las suyas; las dos medias de lo que se ve, cada línea activa; y
+el sostén, cada sinapsis guardada una vez cada `sosten` pasos, que hace que cada rama de más cueste mientras exista.
+"""
+from __future__ import annotations
+
+from collections import deque
+
+import numpy as np
+
+from .practica import Practica
+
+
+class Rama:
+    __slots__ = ("alcanza", "k", "n", "pesos", "rango", "usada", "visto", "vueltas")
+
+    def __init__(self, pesos: list[np.ndarray], visto: np.ndarray, alcanza: bool, usada: int):
+        self.pesos, self.visto, self.alcanza, self.usada = pesos, visto, bool(alcanza), int(usada)
+        self.n, self.k, self.vueltas = 0.0, 0, 0        # en reposo: oportunidades, fallos y prácticas sin mejorar (practica.py)
+        self.rango: float | None = None         # el menor parecido con su media que tuvo en su situación; None si no se sabe
+
+
+def parecido(a: np.ndarray, b: np.ndarray) -> float:
+    n = float(np.linalg.norm(a) * np.linalg.norm(b))
+    return float(a @ b) / n if n > 0 else 0.0
+
+
+class Ramas:
+    def __init__(self, vivos: list[np.ndarray], n_lineas: int, maximo: int = 8, sosten: float = 1000.0,
+                 tau_corto: float = 100.0, tau_largo: float = 1000.0, minimo: int = 19, azar: int | None = None, reconoce: str | None = None,
+                 practica: bool = False):
+        if maximo < 2:
+            raise ValueError("ramas: al menos 2")
+        # control: con azar = semilla, no prueba ni compara; sigue aprendiendo desde una rama guardada elegida al azar
+        self.azar = None if azar is None else np.random.default_rng([int(azar), 8111])
+        if reconoce not in (None, "previo", "ahora"):
+            raise ValueError(f"reconoce {reconoce!r}: previo o ahora")
+        self.reconoce = reconoce
+        self.practica = Practica() if practica else None
+        self.abre = 0                           # pasos desde que abrió esta rama
+        self.intento = 0                        # pasos desde el último fallo
+        self.corta = np.zeros(n_lineas)         # la media de los últimos pasos sin empezar de nuevo: con ella se mide el rango
+        self.suya = False                       # vio lo normal de la rama abierta desde que la abrió
+        self.conocido: list[Rama] = []          # las que tenían por normal lo que venía viendo, hasta el último fallo
+        self.fuera = 0                          # fallos seguidos fuera de lo conocido
+        if self.reconoce and azar is not None:
+            raise ValueError("ramas: reconocer y elegir al azar no se combinan")
+        self.vivos = vivos                      # las sinapsis de la rama abierta: los arreglos que usa la red
+        self.n = int(sum(w.size for w in vivos))
+        self.maximo, self.sosten, self.minimo = int(maximo), float(sosten), int(minimo)
+        self.a_c, self.a_l = 1.0 / float(tau_corto), 1.0 / float(tau_largo)
+        self.cerca = np.zeros(n_lineas)         # lo que ve ahora
+        self.propio = np.zeros(n_lineas)        # lo que venía viendo con la rama abierta
+        self.R: list[Rama] = []
+        self.actual: Rama | None = None         # la rama abierta; None si es nueva y todavía no se guardó
+        self.prueba = False                     # la abierta está a prueba
+        self.cola: list[Rama] = []
+        self.aguante: list[tuple[float, Rama]] = []
+        self.van = 0.0                          # oportunidades que lleva aguantando la que está a prueba
+        self.muestras: deque = deque()          # parecido con lo propio, cada tau_corto pasos, todavía sin contar
+        self.piso, self.contadas = np.inf, 0    # el menor parecido de las muestras que ya cuentan, y cuántas son
+        self.lejos = 0                          # fallos seguidos más lejos que ese piso
+        self._cada = int(tau_corto)
+        self._espera = int(np.ceil(tau_largo / tau_corto))
+        self._k = 0
+        self.dejada: Rama | None = None         # la que dejó a medias porque cambió lo que ve
+        self.t = 0
+        self._deuda = 0.0
+        self.historia: list[tuple[int, str, int]] = []       # (paso, qué, cuántas ramas o cuál)
+
+    # ------------------------------------------------------------------ lo que ve
+    def ver(self, x: np.ndarray) -> int:
+        a_c, a_l = self.a_c, self.a_l
+        if self.reconoce:
+            x = x / max(float(np.linalg.norm(x)), 1e-9)
+            self.abre += 1
+            self.intento += 1
+            a_c = max(a_c, 1.0 / self.intento)                          # lo de ahora empieza de nuevo en cada intento
+            if self.actual is None or not self.actual.alcanza:
+                a_l = max(a_l, 1.0 / (self.abre + self._cada))          # recién abierta, la media se forma con lo que hay
+            self.corta += self.a_c * (x - self.corta)
+        self.cerca += a_c * (x - self.cerca)
+        self.propio += a_l * (x - self.propio)
+        self._k += 1
+        if self._k % self._cada == 0 and (self.reconoce != "ahora" or self.intento >= self._cada):
+            self.muestras.append(parecido(self.corta if self.reconoce == "previo" else self.cerca, self.propio))
+            if len(self.muestras) > self._espera:
+                self.piso, self.contadas = min(self.piso, self.muestras.popleft()), self.contadas + 1
+        return 2 * int(np.count_nonzero(x))
+
+    def anota(self, que: str) -> None:
+        self.historia.append((self.t, que, next((i for i, q in enumerate(self.R) if q is self.actual), -1)))
+
+    @property
+    def practicando(self) -> bool:
+        return self.practica is not None and self.practica.practicando
+
+    # ------------------------------------------------------------------ guardar y abrir
+    def guardar(self, alcanza: bool) -> int:
+        """Lo que sabe la rama abierta, a la memoria."""
+        r = self.actual
+        if r is None:
+            if len(self.R) >= self.maximo:
+                viejo = min(self.R, key=lambda q: (q.alcanza, q.usada))
+                self.R = [q for q in self.R if q is not viejo]
+                self.historia.append((self.t, "borra", len(self.R)))
+            r = self.actual = Rama([w.copy() for w in self.vivos], self.propio.copy(), alcanza, self.t)
+            self.R.append(r)
+        else:
+            for a, w in zip(r.pesos, self.vivos):
+                a[...] = w
+            r.visto, r.alcanza, r.usada = self.propio.copy(), bool(alcanza), self.t
+            r.n, r.k, r.vueltas = 0.0, 0, 0
+        if self.reconoce and self.contadas >= self.minimo:
+            r.rango = float(self.piso)
+        self.historia.append((self.t, "guarda" if alcanza else "guarda a medias", len(self.R)))
+        return self.n
+
+    def _abrir(self, r: Rama) -> int:
+        for w, a in zip(self.vivos, r.pesos):
+            w[...] = a
+        self._desde(r.visto)
+        return self.n
+
+    def _desde(self, visto: np.ndarray) -> None:
+        self.propio = visto.copy()
+        self.muestras.clear()
+        self.abre = self.fuera = 0
+        self.suya = False
+        self.conocido = []
+        self.piso, self.contadas, self.lejos = np.inf, 0, 0
+
+    def _normal(self, v: np.ndarray, r: Rama) -> bool:
+        return r.rango is not None and parecido(v, r.visto) >= r.rango
+
+    def _salio(self) -> bool:
+        """Falló mientras aprende: ¿lo que ve se fue de lo conocido, y de lo que venía viendo?"""
+        if self.reconoce == "ahora":
+            con = [r for r in self.R if self._normal(self.propio, r)]
+            s = parecido(self.cerca, self.propio)
+            return bool(con) and all(max(s, parecido(self.cerca, r.visto)) < r.rango for r in con)
+        con = self.conocido
+        mio = max([parecido(self.corta, self.propio), *(parecido(self.corta, r.visto) for r in con)])
+        salio = bool(con) and all(mio < r.rango for r in con) and any(parecido(self.corta, r.visto) > mio for r in self.R)
+        if not salio:
+            self.conocido = [r for r in self.R if self._normal(self.propio, r)]
+        return salio
+
+    # ------------------------------------------------------------------ recordar
+    def _recordar(self, suf) -> int:
+        self.cola = sorted(self.R, key=lambda r: -parecido(self.cerca, r.visto))
+        self.aguante = []
+        self.historia.append((self.t, "recuerda", len(self.cola)))
+        if self.azar is not None:
+            r, self.cola = self.R[int(self.azar.integers(len(self.R)))], []
+            self.aguante = [(0.0, r)]
+        return self._siguiente(suf)
+
+    def _siguiente(self, suf) -> int:
+        """Abre la candidata que sigue, a prueba y en reposo; sin candidatas, a aprender."""
+        self.van = 0.0
+        if self.reconoce:
+            suelo = min((parecido(self.cerca, r.visto) for r in self.R if self._normal(self.cerca, r)), default=-1.0)
+            ya = [q for _, q in self.aguante]
+            self.cola = sorted((r for r in self.R if not any(r is q for q in ya)
+                                and (r.rango is None or parecido(self.cerca, r.visto) >= suelo)),
+                               key=lambda r: -parecido(self.cerca, r.visto))
+        if self.cola:
+            r = self.actual = self.cola.pop(0)
+            self.prueba = True
+            suf.cerrada, suf.A, suf.M = True, 0.0, 0.0
+            suf.cambios.append((suf.t, True))
+            self.historia.append((self.t, "prueba", next(i for i, q in enumerate(self.R) if q is r)))
+            return self._abrir(r)
+        mejor = max(self.aguante, key=lambda q: parecido(self.cerca, q[1].visto) if self.reconoce else q[0])[1]
+        n = self._abrir(mejor)
+        sigue = not mejor.alcanza and mejor is not self.dejada and (
+            mejor is self.aguante[0][1] or (self.reconoce and self._normal(self.cerca, mejor)))
+        self.actual, self.dejada = mejor if sigue else None, None
+        self.prueba = False
+        self._desde(self.cerca)
+        self.historia.append((self.t, "aprende", next(i for i, q in enumerate(self.R) if q is mejor)))
+        return n
+
+    def sostener(self) -> int:
+        """Pasa un paso y se paga el sostén de lo guardado; dormida, es lo único que ocurre."""
+        self.t += 1
+        self._deuda += self.n * len(self.R) / self.sosten
+        n = int(self._deuda)
+        self._deuda -= n
+        return n
+
+    def paso(self, suf, antes: bool, sabe: bool) -> tuple[int, bool]:
+        """Un paso, después de contar fallos. antes y sabe: si lo que sabe alcanzaba en el paso anterior y ahora. Devuelve las
+        sinapsis cambiadas y si se abrió otra rama."""
+        n = self.sostener()
+        if suf.fallo:
+            self.intento = 0
+        if self.practica is not None:
+            q = self.practica.paso(self, suf, antes, sabe)
+            if q is not None:
+                return n + q[0], q[1]
+        if self.prueba:
+            self.van += 1.0 / suf.oportunidad
+            self.suya = self.suya or (bool(self.reconoce) and self._normal(self.cerca, self.actual))
+        if sabe:
+            if not antes and not self.prueba:
+                n += self.guardar(True)
+            elif self.prueba and self.van >= suf.h / suf.pend:       # se sostuvo lo mismo que pide darse por satisfecha
+                self.prueba, self.cola, self.dejada, self.actual.usada = False, [], None, self.t
+                self.historia.append((self.t, "alcanza", next(i for i, q in enumerate(self.R) if q is self.actual)))
+            return n, False
+        if antes:                                                     # la abierta dejó de alcanzar
+            if self.prueba and self.suya and not self._normal(self.cerca, self.actual):
+                return n + self._recordar(suf), True                  # no la descarta: cambió el desafío. Busca de nuevo
+            if self.prueba:
+                self.aguante.append((self.van, self.actual))
+                return n + self._siguiente(suf), True
+            if self.actual is None:
+                n += self.guardar(True)
+            self.actual.usada = self.t
+            return n + self._recordar(suf), True
+        if suf.fallo and suf.premio > 0:                              # aprende, y falló: ¿sigue en lo mismo?
+            lejos = self.contadas >= self.minimo and parecido(self.cerca, self.propio) < self.piso
+            self.lejos = self.lejos + 1 if lejos else 0
+            self.fuera = self.fuera + 1 if self.reconoce and self._salio() else 0
+            if self.lejos >= 2 or self.fuera >= 2:
+                n += self.guardar(False)
+                self.dejada = self.actual
+                return n + self._recordar(suf), True
+        return n, False

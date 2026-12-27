@@ -307,3 +307,13 @@ def test_el_piloto_elige_y_fija_un_solo_peso(tmp_path, monkeypatch):
     A = json.loads((tmp_path / "tiempo" / "ajustes.json").read_text())
     assert len({A[b]["propia"]["peso"] for b in A}) == 1 and "peso" not in A["relato"]["prof"]
     assert all(0.05 < v["eta"] < 0.2 for x in A.values() for v in x.values())      # la grilla se extendió hacia afuera
+
+
+def test_cada_parte_de_la_forma_tiene_su_red_sin_ella():
+    """Regla 11: las condiciones quitan una parte por vez y dejan lo demás igual."""
+    import exp_capas as E1
+    for b in E1.BANCOS:
+        C = E1.condiciones(b)
+        assert C["prof"][0] == C["sin_columna"][0] == C["sin_vuelta"][0]
+        assert C["prof"][1] == {**C["sin_columna"][1], **C["sin_vuelta"][1]}
+        assert {x for q in E1.criterios()["comparaciones"] for x in (q["a"], q["contra"])} <= set(C)

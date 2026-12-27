@@ -78,7 +78,18 @@
    "a": "p4x128",
    "contra": "bp_4x128",
    "para": "distancia al techo"
+  },
+  {
+   "a": "p4x128",
+   "contra": "sin_columna_4x128",
+   "para": "necesidad: nacer en columna"
+  },
+  {
+   "a": "p6x128",
+   "contra": "sin_columna_6x128",
+   "para": "necesidad: nacer en columna"
   }
  ],
- "energia": "se informan los spikes por inferencia; la deuda contra la ancha ya se conoce"
+ "energia": "se informan los spikes por inferencia; la deuda contra la ancha ya se conoce",
+ "enmienda_1": "2026-12-27, antes de correr la piloto: se agregan las redes sin nacer en columna (regla 11 de README 2.5; la regla de decisión está en capas_criterios.json)"
 }
