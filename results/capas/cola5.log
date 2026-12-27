@@ -1050,3 +1050,6 @@ nothing to commit, working tree clean
    acrobot explora 13220 {'final': -96.86, 'media': -147.765, 'gasto': 0.0011}
    acrobot ambas 13220 {'final': -94.6729, 'media': -136.9829, 'gasto': 0.001}
    acrobot explora_forma 13220 {'final': -95.7613, 'media': -129.8761, 'gasto': 0.0009}
+   acrobot default 13240 {'final': -180.8363, 'media': -268.7666, 'gasto': 0.0011}
+   acrobot vuelta 13240 {'final': -479.7696, 'media': -483.1912, 'gasto': 0.0009}
+   acrobot explora 13240 {'final': -106.4101, 'media': -150.8635, 'gasto': 0.001}
