@@ -4208,3 +4208,176 @@ desafios informacion 21040
 desafios default 21041
 experiments/cola_orden2.sh: line 1: kill: (19094) - No such process
 Terminated
+== tandas 1 a 3 completas
+## partes emocion {'final': (-1.2175, [-10.16372, 7.72872], 'no pierde'), 'rapidez': (1575.235, [1005.15097, 2145.31903], 'no pierde'), 'gasto': (-1e-05, [-3e-05, 1e-05], 'no pierde')}
+## partes temperatura {'final': (4.09895, [-2.98508, 11.18298], 'no pierde'), 'rapidez': (-263.52, [-745.87909, 218.83909], 'no pierde'), 'gasto': (0.0, [-2e-05, 3e-05], 'no pierde')}
+## partes ganancia {'final': (0.8587, [-7.49361, 9.21101], 'no pierde'), 'rapidez': (1300.685, [711.62271, 1889.74729], 'no pierde'), 'gasto': (-2e-05, [-5e-05, 0.0], 'no pierde')}
+## partes energia {'final': (12.14985, [5.03932, 19.26038], 'no pierde'), 'rapidez': (-502.54, [-808.35691, -196.72309], 'no pierde'), 'gasto': (0.00027, [0.00025, 0.00029], 'no pierde')}
+## partes prevista {'final': (0.6745, [-1.58314, 2.93214], 'no pierde'), 'rapidez': (6.96, [-40.54438, 54.46438], 'no pierde'), 'gasto': (6e-05, [5e-05, 7e-05], 'no pierde')}
+== enmienda 2 completa
+w4 prevista 16000 {'vida': 30000.0, 'anticipacion': 0.91691, 'anticipacion_inicial': 0.83285, 'reglas_nuevas': 0.82606, 'gasto': -0.00081}
+w4 prevista 16001 {'vida': 30000.0, 'anticipacion': 0.93663, 'anticipacion_inicial': 0.88626, 'reglas_nuevas': 0.89045, 'gasto': -0.00094}
+w4 prevista 16002 {'vida': 30000.0, 'anticipacion': 0.95606, 'anticipacion_inicial': 0.92445, 'reglas_nuevas': 0.8962, 'gasto': -0.00079}
+w4 prevista 16003 {'vida': 28979.0, 'anticipacion': 0.93351, 'anticipacion_inicial': 0.92409, 'reglas_nuevas': 0.8708, 'gasto': -0.00082}
+w4 prevista 16004 {'vida': 30000.0, 'anticipacion': 0.93252, 'anticipacion_inicial': 0.91432, 'reglas_nuevas': 0.87349, 'gasto': -0.00082}
+w4 prevista 16005 {'vida': 30000.0, 'anticipacion': 0.90784, 'anticipacion_inicial': 0.83753, 'reglas_nuevas': 0.76148, 'gasto': -0.00076}
+w4 prevista 16006 {'vida': 30000.0, 'anticipacion': 0.95026, 'anticipacion_inicial': 0.90965, 'reglas_nuevas': 0.93778, 'gasto': -0.00074}
+w4 prevista 16007 {'vida': 30000.0, 'anticipacion': 0.95482, 'anticipacion_inicial': 0.91866, 'reglas_nuevas': 0.85692, 'gasto': -0.0009}
+w4 prevista 16008 {'vida': 30000.0, 'anticipacion': 0.94818, 'anticipacion_inicial': 0.8924, 'reglas_nuevas': 0.82581, 'gasto': -0.00084}
+w4 prevista 16009 {'vida': 30000.0, 'anticipacion': 0.95475, 'anticipacion_inicial': 0.89809, 'reglas_nuevas': 0.83787, 'gasto': -0.00081}
+w4 prevista 16010 {'vida': 30000.0, 'anticipacion': 0.95867, 'anticipacion_inicial': 0.91301, 'reglas_nuevas': 0.76054, 'gasto': -0.00071}
+w4 prevista 16011 {'vida': 30000.0, 'anticipacion': 0.94478, 'anticipacion_inicial': 0.90784, 'reglas_nuevas': 0.8595, 'gasto': -0.00077}
+w4 prevista 16012 {'vida': 24094.0, 'anticipacion': 0.92445, 'anticipacion_inicial': 0.91979, 'reglas_nuevas': 0.83488, 'gasto': -0.00087}
+w4 prevista 16013 {'vida': 19652.0, 'anticipacion': 0.91989, 'anticipacion_inicial': 0.8615, 'reglas_nuevas': 0.85991, 'gasto': -0.00081}
+w4 prevista 16014 {'vida': 30000.0, 'anticipacion': 0.93625, 'anticipacion_inicial': 0.90261, 'reglas_nuevas': 0.86063, 'gasto': -0.00068}
+w4 prevista 16015 {'vida': 30000.0, 'anticipacion': 0.95246, 'anticipacion_inicial': 0.95377, 'reglas_nuevas': 0.90796, 'gasto': -0.00084}
+w4 prevista 16016 {'vida': 30000.0, 'anticipacion': 0.94576, 'anticipacion_inicial': 0.9173, 'reglas_nuevas': 0.92114, 'gasto': -0.00075}
+w4 prevista 16017 {'vida': 30000.0, 'anticipacion': 0.96393, 'anticipacion_inicial': 0.93504, 'reglas_nuevas': 0.86803, 'gasto': -0.0008}
+w4 prevista 16018 {'vida': 30000.0, 'anticipacion': 0.92544, 'anticipacion_inicial': 0.89572, 'reglas_nuevas': 0.90113, 'gasto': -0.0009}
+w4 prevista 16019 {'vida': 30000.0, 'anticipacion': 0.92035, 'anticipacion_inicial': 0.8346, 'reglas_nuevas': 0.85331, 'gasto': -0.00086}
+w4 prevista 16020 {'vida': 30000.0, 'anticipacion': 0.91932, 'anticipacion_inicial': 0.89357, 'reglas_nuevas': 0.89347, 'gasto': -0.00071}
+w4 prevista 16021 {'vida': 30000.0, 'anticipacion': 0.90611, 'anticipacion_inicial': 0.86033, 'reglas_nuevas': 0.80969, 'gasto': -0.00073}
+w4 prevista 16022 {'vida': 30000.0, 'anticipacion': 0.95865, 'anticipacion_inicial': 0.92606, 'reglas_nuevas': 0.86108, 'gasto': -0.00082}
+w4 prevista 16023 {'vida': 30000.0, 'anticipacion': 0.96431, 'anticipacion_inicial': 0.92251, 'reglas_nuevas': 0.93469, 'gasto': -0.00079}
+w4 prevista 16024 {'vida': 30000.0, 'anticipacion': 0.94843, 'anticipacion_inicial': 0.89786, 'reglas_nuevas': 0.91113, 'gasto': -0.00079}
+w4 prevista 16025 {'vida': 30000.0, 'anticipacion': 0.93712, 'anticipacion_inicial': 0.89028, 'reglas_nuevas': 0.8688, 'gasto': -0.00092}
+w4 prevista 16026 {'vida': 30000.0, 'anticipacion': 0.894, 'anticipacion_inicial': 0.83247, 'reglas_nuevas': 0.85002, 'gasto': -0.00103}
+w4 prevista 16027 {'vida': 11991.0, 'anticipacion': 0.94172, 'anticipacion_inicial': 0.88487, 'reglas_nuevas': 0.83099, 'gasto': -0.00105}
+w4 prevista 16028 {'vida': 30000.0, 'anticipacion': 0.92486, 'anticipacion_inicial': 0.8813, 'reglas_nuevas': 0.77162, 'gasto': -0.00073}
+w4 prevista 16029 {'vida': 30000.0, 'anticipacion': 0.93066, 'anticipacion_inicial': 0.87303, 'reglas_nuevas': 0.89326, 'gasto': -0.00092}
+w4 prevista 16030 {'vida': 30000.0, 'anticipacion': 0.9431, 'anticipacion_inicial': 0.90027, 'reglas_nuevas': 0.91962, 'gasto': -0.0008}
+w4 prevista 16031 {'vida': 30000.0, 'anticipacion': 0.94313, 'anticipacion_inicial': 0.8977, 'reglas_nuevas': 0.71671, 'gasto': -0.00083}
+w4 prevista 16032 {'vida': 6521.0, 'anticipacion': 0.89085, 'anticipacion_inicial': 0.81065, 'reglas_nuevas': 0.89697, 'gasto': -0.00093}
+w4 prevista 16033 {'vida': 12568.0, 'anticipacion': 0.91878, 'anticipacion_inicial': 0.89023, 'reglas_nuevas': 0.89719, 'gasto': -0.00098}
+w4 prevista 16034 {'vida': 6671.0, 'anticipacion': 0.83856, 'anticipacion_inicial': 0.63003, 'reglas_nuevas': 0.44231, 'gasto': -0.00079}
+w4 prevista 16035 {'vida': 30000.0, 'anticipacion': 0.94737, 'anticipacion_inicial': 0.91294, 'reglas_nuevas': 0.86708, 'gasto': -0.00075}
+w4 prevista 16036 {'vida': 30000.0, 'anticipacion': 0.90921, 'anticipacion_inicial': 0.88373, 'reglas_nuevas': 0.859, 'gasto': -0.00081}
+w4 prevista 16037 {'vida': 30000.0, 'anticipacion': 0.93244, 'anticipacion_inicial': 0.89653, 'reglas_nuevas': 0.87942, 'gasto': -0.0008}
+w4 prevista 16038 {'vida': 30000.0, 'anticipacion': 0.96348, 'anticipacion_inicial': 0.91258, 'reglas_nuevas': 0.94714, 'gasto': -0.0009}
+w4 prevista 16039 {'vida': 23871.0, 'anticipacion': 0.92341, 'anticipacion_inicial': 0.89975, 'reglas_nuevas': 0.8753, 'gasto': -0.00082}
+w4 prevista 16040 {'vida': 14589.0, 'anticipacion': 0.89993, 'anticipacion_inicial': 0.80503, 'reglas_nuevas': 0.88093, 'gasto': -0.0008}
+w4 prevista 16041 {'vida': 30000.0, 'anticipacion': 0.95243, 'anticipacion_inicial': 0.92039, 'reglas_nuevas': 0.89412, 'gasto': -0.00087}
+w4 prevista 16042 {'vida': 30000.0, 'anticipacion': 0.94768, 'anticipacion_inicial': 0.86745, 'reglas_nuevas': 0.90393, 'gasto': -0.00074}
+w4 prevista 16043 {'vida': 30000.0, 'anticipacion': 0.94304, 'anticipacion_inicial': 0.90596, 'reglas_nuevas': 0.91845, 'gasto': -0.00075}
+w4 prevista 16044 {'vida': 30000.0, 'anticipacion': 0.93996, 'anticipacion_inicial': 0.93423, 'reglas_nuevas': 0.80638, 'gasto': -0.00073}
+w4 prevista 16045 {'vida': 30000.0, 'anticipacion': 0.92831, 'anticipacion_inicial': 0.89807, 'reglas_nuevas': 0.88372, 'gasto': -0.00085}
+w4 prevista 16046 {'vida': 29596.0, 'anticipacion': 0.90911, 'anticipacion_inicial': 0.85845, 'reglas_nuevas': 0.77042, 'gasto': -0.00071}
+w4 prevista 16047 {'vida': 30000.0, 'anticipacion': 0.91627, 'anticipacion_inicial': 0.91177, 'reglas_nuevas': 0.85936, 'gasto': -0.00085}
+w4 prevista 16048 {'vida': 28480.0, 'anticipacion': 0.95523, 'anticipacion_inicial': 0.8847, 'reglas_nuevas': 0.79123, 'gasto': -0.00098}
+w4 prevista 16049 {'vida': 16797.0, 'anticipacion': 0.93625, 'anticipacion_inicial': 0.8656, 'reglas_nuevas': 0.88157, 'gasto': -0.00079}
+w4 prevista 16050 {'vida': 30000.0, 'anticipacion': 0.94139, 'anticipacion_inicial': 0.91013, 'reglas_nuevas': 0.89377, 'gasto': -0.00072}
+w4 prevista 16051 {'vida': 30000.0, 'anticipacion': 0.96005, 'anticipacion_inicial': 0.92953, 'reglas_nuevas': 0.90912, 'gasto': -0.00074}
+w4 prevista 16052 {'vida': 30000.0, 'anticipacion': 0.95471, 'anticipacion_inicial': 0.91189, 'reglas_nuevas': 0.87481, 'gasto': -0.00072}
+w4 prevista 16053 {'vida': 30000.0, 'anticipacion': 0.91334, 'anticipacion_inicial': 0.84822, 'reglas_nuevas': 0.88573, 'gasto': -0.00099}
+w4 prevista 16054 {'vida': 30000.0, 'anticipacion': 0.94569, 'anticipacion_inicial': 0.92221, 'reglas_nuevas': 0.8334, 'gasto': -0.00081}
+w4 prevista 16055 {'vida': 30000.0, 'anticipacion': 0.93855, 'anticipacion_inicial': 0.91057, 'reglas_nuevas': 0.87331, 'gasto': -0.00076}
+w4 prevista 16056 {'vida': 30000.0, 'anticipacion': 0.94981, 'anticipacion_inicial': 0.91049, 'reglas_nuevas': 0.87709, 'gasto': -0.00088}
+w4 prevista 16057 {'vida': 30000.0, 'anticipacion': 0.96215, 'anticipacion_inicial': 0.94337, 'reglas_nuevas': 0.94543, 'gasto': -0.00079}
+w4 prevista 16058 {'vida': 24620.0, 'anticipacion': 0.93322, 'anticipacion_inicial': 0.89488, 'reglas_nuevas': 0.88516, 'gasto': -0.00075}
+w4 prevista 16059 {'vida': 30000.0, 'anticipacion': 0.94221, 'anticipacion_inicial': 0.871, 'reglas_nuevas': 0.68154, 'gasto': -0.00067}
+w4 prevista 16060 {'vida': 30000.0, 'anticipacion': 0.95509, 'anticipacion_inicial': 0.93269, 'reglas_nuevas': 0.89303, 'gasto': -0.00075}
+w4 prevista 16061 {'vida': 30000.0, 'anticipacion': 0.95396, 'anticipacion_inicial': 0.93918, 'reglas_nuevas': 0.84871, 'gasto': -0.00087}
+w4 prevista 16062 {'vida': 16702.0, 'anticipacion': 0.94216, 'anticipacion_inicial': 0.9008, 'reglas_nuevas': 0.85529, 'gasto': -0.00098}
+w4 prevista 16063 {'vida': 30000.0, 'anticipacion': 0.96293, 'anticipacion_inicial': 0.93553, 'reglas_nuevas': 0.93216, 'gasto': -0.00079}
+w4 prevista 16064 {'vida': 30000.0, 'anticipacion': 0.94139, 'anticipacion_inicial': 0.89143, 'reglas_nuevas': 0.89502, 'gasto': -0.00088}
+w4 prevista 16065 {'vida': 15267.0, 'anticipacion': 0.87842, 'anticipacion_inicial': 0.84867, 'reglas_nuevas': 0.86782, 'gasto': -0.00098}
+w4 prevista 16066 {'vida': 30000.0, 'anticipacion': 0.93858, 'anticipacion_inicial': 0.92123, 'reglas_nuevas': 0.9028, 'gasto': -0.0008}
+w4 prevista 16067 {'vida': 4238.0, 'anticipacion': 0.78195, 'anticipacion_inicial': 0.56053, 'reglas_nuevas': 0.53794, 'gasto': -0.00111}
+w4 prevista 16068 {'vida': 30000.0, 'anticipacion': 0.93473, 'anticipacion_inicial': 0.91271, 'reglas_nuevas': 0.91182, 'gasto': -0.00091}
+w4 prevista 16069 {'vida': 30000.0, 'anticipacion': 0.93395, 'anticipacion_inicial': 0.91023, 'reglas_nuevas': 0.89139, 'gasto': -0.00085}
+w4 prevista 16070 {'vida': 30000.0, 'anticipacion': 0.96294, 'anticipacion_inicial': 0.93498, 'reglas_nuevas': 0.71102, 'gasto': -0.00069}
+w4 prevista 16071 {'vida': 30000.0, 'anticipacion': 0.9329, 'anticipacion_inicial': 0.88556, 'reglas_nuevas': 0.84204, 'gasto': -0.00085}
+w4 prevista 16072 {'vida': 30000.0, 'anticipacion': 0.93711, 'anticipacion_inicial': 0.88384, 'reglas_nuevas': 0.77809, 'gasto': -0.00062}
+w4 prevista 16073 {'vida': 30000.0, 'anticipacion': 0.94377, 'anticipacion_inicial': 0.923, 'reglas_nuevas': 0.8626, 'gasto': -0.00074}
+w4 prevista 16074 {'vida': 30000.0, 'anticipacion': 0.95074, 'anticipacion_inicial': 0.92428, 'reglas_nuevas': 0.9006, 'gasto': -0.00072}
+w4 prevista 16075 {'vida': 30000.0, 'anticipacion': 0.94662, 'anticipacion_inicial': 0.91457, 'reglas_nuevas': 0.88951, 'gasto': -0.00108}
+w4 prevista 16076 {'vida': 30000.0, 'anticipacion': 0.9388, 'anticipacion_inicial': 0.93781, 'reglas_nuevas': 0.78844, 'gasto': -0.00066}
+w4 prevista 16077 {'vida': 30000.0, 'anticipacion': 0.95227, 'anticipacion_inicial': 0.93756, 'reglas_nuevas': 0.87217, 'gasto': -0.0008}
+w4 prevista 16078 {'vida': 30000.0, 'anticipacion': 0.93612, 'anticipacion_inicial': 0.90996, 'reglas_nuevas': 0.86375, 'gasto': -0.00083}
+w4 prevista 16079 {'vida': 24014.0, 'anticipacion': 0.91535, 'anticipacion_inicial': 0.86993, 'reglas_nuevas': 0.83867, 'gasto': -0.00078}
+w4 prevista 16080 {'vida': 30000.0, 'anticipacion': 0.92055, 'anticipacion_inicial': 0.87946, 'reglas_nuevas': 0.89205, 'gasto': -0.00091}
+w4 prevista 16081 {'vida': 30000.0, 'anticipacion': 0.94244, 'anticipacion_inicial': 0.89385, 'reglas_nuevas': 0.84893, 'gasto': -0.00082}
+w4 prevista 16082 {'vida': 30000.0, 'anticipacion': 0.96135, 'anticipacion_inicial': 0.94452, 'reglas_nuevas': 0.91347, 'gasto': -0.00076}
+w4 prevista 16083 {'vida': 30000.0, 'anticipacion': 0.94342, 'anticipacion_inicial': 0.90279, 'reglas_nuevas': 0.8644, 'gasto': -0.00082}
+w4 prevista 16084 {'vida': 30000.0, 'anticipacion': 0.94524, 'anticipacion_inicial': 0.90712, 'reglas_nuevas': 0.89532, 'gasto': -0.00079}
+w4 prevista 16085 {'vida': 30000.0, 'anticipacion': 0.93868, 'anticipacion_inicial': 0.89757, 'reglas_nuevas': 0.82109, 'gasto': -0.00078}
+w4 prevista 16086 {'vida': 30000.0, 'anticipacion': 0.95602, 'anticipacion_inicial': 0.89593, 'reglas_nuevas': 0.90146, 'gasto': -0.00073}
+w4 prevista 16087 {'vida': 30000.0, 'anticipacion': 0.93199, 'anticipacion_inicial': 0.94262, 'reglas_nuevas': 0.86605, 'gasto': -0.00083}
+w4 prevista 16088 {'vida': 30000.0, 'anticipacion': 0.9344, 'anticipacion_inicial': 0.88177, 'reglas_nuevas': 0.88756, 'gasto': -0.00072}
+w4 prevista 16089 {'vida': 30000.0, 'anticipacion': 0.88301, 'anticipacion_inicial': 0.80422, 'reglas_nuevas': 0.69804, 'gasto': -0.00093}
+w4 prevista 16090 {'vida': 9224.0, 'anticipacion': 0.8936, 'anticipacion_inicial': 0.79874, 'reglas_nuevas': 0.89176, 'gasto': -0.00104}
+w4 prevista 16091 {'vida': 30000.0, 'anticipacion': 0.94499, 'anticipacion_inicial': 0.91496, 'reglas_nuevas': 0.89011, 'gasto': -0.0008}
+w4 prevista 16092 {'vida': 30000.0, 'anticipacion': 0.94735, 'anticipacion_inicial': 0.91671, 'reglas_nuevas': 0.90852, 'gasto': -0.00077}
+w4 prevista 16093 {'vida': 30000.0, 'anticipacion': 0.93813, 'anticipacion_inicial': 0.90987, 'reglas_nuevas': 0.87777, 'gasto': -0.00062}
+w4 prevista 16094 {'vida': 30000.0, 'anticipacion': 0.9294, 'anticipacion_inicial': 0.87706, 'reglas_nuevas': 0.87, 'gasto': -0.00076}
+w4 prevista 16095 {'vida': 30000.0, 'anticipacion': 0.96409, 'anticipacion_inicial': 0.95003, 'reglas_nuevas': 0.95003, 'gasto': -0.00088}
+w4 prevista 16096 {'vida': 30000.0, 'anticipacion': 0.95672, 'anticipacion_inicial': 0.91971, 'reglas_nuevas': 0.83054, 'gasto': -0.00083}
+w4 prevista 16097 {'vida': 4919.0, 'anticipacion': 0.85219, 'anticipacion_inicial': 0.68173, 'reglas_nuevas': 0.77635, 'gasto': -0.00117}
+w4 prevista 16098 {'vida': 30000.0, 'anticipacion': 0.96945, 'anticipacion_inicial': 0.95888, 'reglas_nuevas': 0.83641, 'gasto': -0.00074}
+w4 prevista 16099 {'vida': 22826.0, 'anticipacion': 0.93826, 'anticipacion_inicial': 0.89431, 'reglas_nuevas': 0.8936, 'gasto': -0.00076}
+carro prevista 16000 {'final': 444.75, 'rapidez': -21325.0, 'gasto': -0.00067}
+carro prevista 16001 {'final': 349.95, 'rapidez': -16147.0, 'gasto': -0.00081}
+carro prevista 16002 {'final': 387.24, 'rapidez': -13337.0, 'gasto': -0.00081}
+carro prevista 16003 {'final': 424.74, 'rapidez': -15115.0, 'gasto': -0.0008}
+carro prevista 16004 {'final': 402.66, 'rapidez': -16865.0, 'gasto': -0.00076}
+carro prevista 16005 {'final': 401.72, 'rapidez': -21157.0, 'gasto': -0.0008}
+carro prevista 16006 {'final': 443.27, 'rapidez': -14688.0, 'gasto': -0.00092}
+carro prevista 16007 {'final': 429.28, 'rapidez': -21333.0, 'gasto': -0.00073}
+carro prevista 16008 {'final': 422.07, 'rapidez': -19519.0, 'gasto': -0.00087}
+carro prevista 16009 {'final': 399.45, 'rapidez': -16869.0, 'gasto': -0.00109}
+carro prevista 16010 {'final': 426.39, 'rapidez': -22442.0, 'gasto': -0.00077}
+carro prevista 16011 {'final': 441.63, 'rapidez': -21713.0, 'gasto': -0.00068}
+carro prevista 16012 {'final': 454.62, 'rapidez': -19960.0, 'gasto': -0.00091}
+carro prevista 16013 {'final': 436.92, 'rapidez': -22020.0, 'gasto': -0.00075}
+carro prevista 16014 {'final': 426.52, 'rapidez': -14967.0, 'gasto': -0.00083}
+carro prevista 16015 {'final': 424.15, 'rapidez': -11272.0, 'gasto': -0.00105}
+carro prevista 16016 {'final': 418.88, 'rapidez': -12891.0, 'gasto': -0.00108}
+carro prevista 16017 {'final': 425.75, 'rapidez': -20095.0, 'gasto': -0.00103}
+carro prevista 16018 {'final': 443.36, 'rapidez': -13166.0, 'gasto': -0.00119}
+carro prevista 16019 {'final': 447.54, 'rapidez': -23366.0, 'gasto': -0.00067}
+carro prevista 16020 {'final': 427.68, 'rapidez': -15814.0, 'gasto': -0.0007}
+carro prevista 16021 {'final': 430.49, 'rapidez': -16597.0, 'gasto': -0.00087}
+carro prevista 16022 {'final': 336.67, 'rapidez': -20655.0, 'gasto': -0.00129}
+carro prevista 16023 {'final': 363.79, 'rapidez': -14771.0, 'gasto': -0.00093}
+carro prevista 16024 {'final': 442.14, 'rapidez': -24261.0, 'gasto': -0.00076}
+carro prevista 16025 {'final': 419.72, 'rapidez': -18393.0, 'gasto': -0.00085}
+carro prevista 16026 {'final': 402.81, 'rapidez': -13803.0, 'gasto': -0.00107}
+carro prevista 16027 {'final': 378.28, 'rapidez': -18865.0, 'gasto': -0.00116}
+carro prevista 16028 {'final': 411.14, 'rapidez': -26306.0, 'gasto': -0.00063}
+carro prevista 16029 {'final': 394.17, 'rapidez': -16445.0, 'gasto': -0.00079}
+carro prevista 16030 {'final': 417.75, 'rapidez': -18545.0, 'gasto': -0.00082}
+carro prevista 16031 {'final': 447.26, 'rapidez': -17056.0, 'gasto': -0.00071}
+carro prevista 16032 {'final': 396.63, 'rapidez': -17034.0, 'gasto': -0.00068}
+carro prevista 16033 {'final': 311.23, 'rapidez': -14537.0, 'gasto': -0.00122}
+carro prevista 16034 {'final': 415.39, 'rapidez': -19425.0, 'gasto': -0.00099}
+carro prevista 16035 {'final': 412.77, 'rapidez': -18298.0, 'gasto': -0.00085}
+carro prevista 16036 {'final': 441.09, 'rapidez': -15349.0, 'gasto': -0.00074}
+carro prevista 16037 {'final': 428.37, 'rapidez': -20688.0, 'gasto': -0.0008}
+carro prevista 16038 {'final': 435.24, 'rapidez': -22235.0, 'gasto': -0.0006}
+carro prevista 16039 {'final': 431.73, 'rapidez': -21586.0, 'gasto': -0.00068}
+carro prevista 16040 {'final': 418.83, 'rapidez': -19576.0, 'gasto': -0.00069}
+carro prevista 16041 {'final': 458.5, 'rapidez': -13047.0, 'gasto': -0.0009}
+carro prevista 16042 {'final': 411.18, 'rapidez': -16778.0, 'gasto': -0.00099}
+carro prevista 16043 {'final': 437.16, 'rapidez': -17014.0, 'gasto': -0.00072}
+carro prevista 16044 {'final': 446.04, 'rapidez': -25339.0, 'gasto': -0.00072}
+carro prevista 16045 {'final': 432.44, 'rapidez': -16398.0, 'gasto': -0.00075}
+carro prevista 16046 {'final': 439.45, 'rapidez': -17725.0, 'gasto': -0.00104}
+carro prevista 16047 {'final': 439.87, 'rapidez': -18364.0, 'gasto': -0.00088}
+carro prevista 16048 {'final': 433.06, 'rapidez': -21441.0, 'gasto': -0.00063}
+carro prevista 16049 {'final': 415.15, 'rapidez': -14492.0, 'gasto': -0.00085}
+carro prevista 16050 {'final': 408.89, 'rapidez': -14960.0, 'gasto': -0.00105}
+carro prevista 16051 {'final': 310.26, 'rapidez': -18322.0, 'gasto': -0.00095}
+carro prevista 16052 {'final': 410.23, 'rapidez': -15583.0, 'gasto': -0.00103}
+carro prevista 16053 {'final': 424.52, 'rapidez': -14820.0, 'gasto': -0.00086}
+carro prevista 16054 {'final': 422.57, 'rapidez': -16485.0, 'gasto': -0.00107}
+carro prevista 16055 {'final': 336.62, 'rapidez': -12466.0, 'gasto': -0.00131}
+carro prevista 16056 {'final': 448.3, 'rapidez': -19807.0, 'gasto': -0.00099}
+carro prevista 16057 {'final': 418.88, 'rapidez': -16150.0, 'gasto': -0.00091}
+carro prevista 16058 {'final': 417.99, 'rapidez': -15743.0, 'gasto': -0.00084}
+carro prevista 16059 {'final': 437.48, 'rapidez': -18537.0, 'gasto': -0.00071}
+## prevista entera sobra
+desafios informacion 21041
+desafios default 21042
+desafios informacion 21042
+desafios default 21043
+desafios informacion 21043
