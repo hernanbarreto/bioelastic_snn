@@ -7761,7 +7761,7 @@ objeto. Y ninguno muestra una regla local, en línea y de una sola pasada en la 
 
 - **CIFAR en grises no sirve a igual capacidad** (piloto, 1 semilla). Una pasada: 0.411 con tres capas y 0.419 con la ancha. Cuatro
   pasadas con vistas nuevas: 0.493 y 0.487. La ventaja de tres capas de [6.1.5](#615-etapa-3-crédito-entre-capas) es contra una capa con cinco veces menos
-  sinapsis (56 448 contra 280 576): mezcla profundidad con capacidad. Falta confirmarlo con más semillas.
+  sinapsis (50 176 contra 280 576): mezcla profundidad con capacidad. Falta confirmarlo con más semillas.
 - **Los dígitos hablados sueltos tampoco:** 0.952 la ancha y 0.925 tres capas.
 - **Sí sirve anticipar un símbolo que depende de otros por niveles**, con una tabla propia en cada nodo: es la conjunción del mundo,
   repetida. Tres bancos: `arbol`, con 8 símbolos y 3 niveles; `cifras`, con 4 cifras manuscritas, y `habla`, con 4 palabras habladas, y 2 niveles.
@@ -7808,7 +7808,7 @@ vuelta que aprende.
 - **Qué queda de esa idea.** La vía descendente que aprende, pero lleva lo que falló y no la actividad. Sin medir: anticipar el estado
   *siguiente* de la capa de abajo, que solo tiene sentido en un flujo con tiempo, como el mundo.
 
-**Deudas.** Por inferencia, tres capas gastan más spikes que la ancha (699 contra 161 en `arbol`). Con 17 líneas y el precio por sinapsis de W4, 64 unidades por capa costarían más
+**Deudas.** Por inferencia, tres capas gastan más spikes que la ancha (699 contra 161 en `arbol`). Con el precio por sinapsis de W4, tres capas de 64 cambiarían unas 17 000 por paso, 0.017 de energía: por estimación, más
 de lo que se gana: ahí se mide con las sinapsis del default. W4 pide un solo nivel de conjunción, así que solo dice si la pieza daña.
 
 ## 7. Registro de resultados negativos
