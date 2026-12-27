@@ -21,6 +21,7 @@ pub struct ConfRamas {
     pub azar: bool,
     pub reconoce: Option<String>,
     pub practica: bool,
+    pub desmiente: bool,
     pub mantiene: bool,
     pub igual: f64,
     pub n_casos: usize,
@@ -39,6 +40,7 @@ impl Default for ConfRamas {
             azar: false,
             reconoce: None,
             practica: false,
+            desmiente: false,
             mantiene: false,
             igual: 0.08,
             n_casos: 32,
@@ -142,6 +144,8 @@ pub struct Rama {
     casos: Vec<Vec<u8>>,
     /// Búsquedas seguidas en que se la probó y no se la eligió.
     saltos: u32,
+    /// Las que se ven igual que esta aunque el rango no lo diga: lo mostraron los fallos.
+    iguales: Vec<usize>,
 }
 
 fn parecido(a: &[f64], b: &[f64]) -> f64 {
@@ -158,6 +162,7 @@ enum Reconoce {
     No,
     Previo,
     Ahora,
+    Ver,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -217,6 +222,20 @@ pub struct Ramas {
     suya: bool,
     conocido: Vec<usize>,
     fuera: u32,
+    /// Notar al ver: lo que ve desde que salió de lo suyo, hace cuántos pasos salió y lo más lejos que llegó.
+    aqui: Vec<f64>,
+    salida: u64,
+    hondo: f64,
+    /// Notar al ver: la que se dejó por no alcanzar, y si lo que veía podía ser todavía lo suyo.
+    vino: Option<usize>,
+    dudosa: bool,
+    /// La que se dejó por lo que se veía, y las que se ven igual que la nueva, todavía sin guardar.
+    partida: Option<usize>,
+    heredadas: Vec<usize>,
+    /// Búsquedas seguidas que volvieron a donde estaba: cada una dobla los pasos afuera que pide la vista para la próxima.
+    vanas: u32,
+    /// Los fallos corrigen a la vista: anota las que se ven igual y le pide más.
+    desmiente: bool,
     /// Sinapsis de una rama.
     pub n: usize,
     maximo: usize,
@@ -262,8 +281,12 @@ impl Ramas {
             None => Reconoce::No,
             Some("previo") => Reconoce::Previo,
             Some("ahora") => Reconoce::Ahora,
-            Some(x) => return Err(format!("reconoce {x:?}: previo o ahora")),
+            Some("ver") => Reconoce::Ver,
+            Some(x) => return Err(format!("reconoce {x:?}: previo, ahora o ver")),
         };
+        if c.desmiente && reconoce != Reconoce::Ver {
+            return Err("desmiente: solo con reconoce ver".into());
+        }
         if c.maximo < 2 {
             return Err("ramas: al menos 2".into());
         }
@@ -292,6 +315,15 @@ impl Ramas {
             suya: false,
             conocido: Vec::new(),
             fuera: 0,
+            aqui: vec![0.0; lineas],
+            salida: 0,
+            hondo: f64::INFINITY,
+            vino: None,
+            dudosa: false,
+            partida: None,
+            heredadas: Vec::new(),
+            vanas: 0,
+            desmiente: c.desmiente,
             n,
             maximo: c.maximo,
             sosten: c.sosten,
@@ -338,16 +370,23 @@ impl Ramas {
             self.xn.iter_mut().for_each(|v| *v /= norma);
             self.abre += 1;
             self.intento += 1;
-            a_c = a_c.max(1.0 / self.intento as f64);
+            if self.reconoce != Reconoce::Ver {
+                a_c = a_c.max(1.0 / self.intento as f64);
+            }
             if self.actual.is_none_or(|i| !self.todas[i].alcanza) {
                 a_l = a_l.max(1.0 / (self.abre + self.cada) as f64);
             }
             media(&mut self.corta, &self.xn, self.a_c);
         }
         media(&mut self.cerca, &self.xn, a_c);
-        media(&mut self.propio, &self.xn, a_l);
+        if self.reconoce == Reconoce::Ver {
+            self.mirar();
+        }
+        if self.salida == 0 {
+            media(&mut self.propio, &self.xn, a_l);
+        }
         self.pasos_vistos += 1;
-        if self.pasos_vistos % self.cada == 0 && (self.reconoce != Reconoce::Ahora || self.intento >= self.cada) {
+        if self.pasos_vistos % self.cada == 0 && self.salida == 0 && (self.reconoce != Reconoce::Ahora || self.intento >= self.cada) {
             let de = if self.reconoce == Reconoce::Previo { &self.corta } else { &self.cerca };
             self.muestras.push_back(parecido(de, &self.propio));
             if self.muestras.len() > self.espera {
@@ -356,6 +395,70 @@ impl Ramas {
             }
         }
         2.0 * self.xn.iter().filter(|v| **v != 0.0).count() as f64
+    }
+
+    /// Notar al ver: ¿sigue viendo lo normal de la rama abierta, o de las guardadas en lo mismo?
+    fn mirar(&mut self) {
+        if self.conocido.is_empty() || self.salida == 0 && self.pasos_vistos % self.cada == 0 {
+            // las que se guardaron viendo lo mismo que se venía viendo: entre ellas deciden los fallos, y no lo que se ve
+            self.conocido = self.r.iter().copied().filter(|&i| Some(i) == self.actual || self.normal(&self.propio, i)).collect();
+        }
+        let madura = self.contadas >= self.minimo;
+        let s = if madura { parecido(&self.cerca, &self.propio) } else { 0.0 };
+        let dentro = madura && s >= self.piso || self.conocido.iter().any(|&i| self.normal(&self.cerca, i));
+        if dentro {
+            if self.salida > 0 {
+                // volvió: lo que vio en el medio también era lo suyo
+                self.piso = self.piso.min(self.hondo);
+                self.salida = 0;
+            }
+            self.suya = true;
+        } else if self.suya {
+            if self.salida == 0 {
+                self.hondo = f64::INFINITY;
+            }
+            self.salida += 1;
+            self.hondo = self.hondo.min(parecido(&self.cerca, &self.propio));
+            media(&mut self.aqui, &self.xn, self.a_c.max(1.0 / self.salida as f64));
+        }
+    }
+
+    /// Lo que vio una es normal para la otra: lo que se ve no las distingue.
+    fn se_ven_igual(&self, a: usize, b: usize) -> bool {
+        self.todas[a].iguales.contains(&b)
+            || self.todas[b].iguales.contains(&a)
+            || self.normal(&self.todas[a].visto, b)
+            || self.normal(&self.todas[b].visto, a)
+    }
+
+    /// Es de las conocidas, o se ve igual que una.
+    fn igual_a_lo_conocido(&self, i: usize) -> bool {
+        self.heredadas.contains(&i) || self.conocido.iter().any(|&k| k == i || self.se_ven_igual(k, i))
+    }
+
+    /// Lo que se veía propuso otras, fallaron, y se volvió a la que se había dejado: la vista no las distingue.
+    fn desmentida(&mut self, i: usize) {
+        if self.partida.take() == Some(i) {
+            for k in 0..self.aguante.len() {
+                let q = self.aguante[k].1;
+                if q != i && !self.todas[i].iguales.contains(&q) {
+                    self.todas[i].iguales.push(q);
+                }
+            }
+        }
+    }
+
+    /// Otra guardada para la que esto es lo normal, y para la abierta no.
+    fn otra_situacion(&self) -> bool {
+        let v = if self.salida > self.cada * ((1 << self.vanas.min(20)) - 1) {
+            &self.aqui
+        } else if self.salida == 0 && !self.suya && !self.prueba && (!self.desmiente || self.abre >= self.cada << self.vanas.min(20)) {
+            // recién abierta, lo que ve todavía es en parte de lo que hacía la anterior
+            &self.cerca
+        } else {
+            return false;
+        };
+        self.r.iter().any(|&i| self.normal(v, i) && !self.igual_a_lo_conocido(i))
     }
 
     /// Una percepción entera de la situación de la rama abierta, cada tau_corto pasos. Devuelve las sinapsis que cuesta.
@@ -467,6 +570,7 @@ impl Ramas {
                     rango: None,
                     casos: Vec::new(),
                     saltos: 0,
+                    iguales: std::mem::take(&mut self.heredadas),
                 });
                 let i = self.todas.len() - 1;
                 self.r.push(i);
@@ -513,6 +617,7 @@ impl Ramas {
         self.piso = f64::INFINITY;
         self.contadas = 0;
         self.lejos = 0;
+        self.salida = 0;
     }
 
     fn normal(&self, v: &[f64], i: usize) -> bool {
@@ -548,8 +653,19 @@ impl Ramas {
     }
 
     fn recordar(&mut self, v: &mut Vivos, suf: &mut Suficiencia) -> usize {
-        self.cola = self.ordenar(self.r.clone());
+        self.cola = if self.reconoce == Reconoce::Ver && self.salida > 0 {
+            // salió de lo suyo y falló antes de poder decir de quién es lo que ve: las que se guardaron viendo otra cosa
+            self.ordenar(self.r.iter().copied().filter(|&i| !self.igual_a_lo_conocido(i)).collect())
+        } else if self.reconoce == Reconoce::Ver {
+            Vec::new()
+        } else {
+            self.ordenar(self.r.clone())
+        };
         self.aguante.clear();
+        // la abierta acaba de mostrar que no alcanza: no se la vuelve a probar, y es de donde se sigue
+        self.vino = self.actual.filter(|&i| self.reconoce == Reconoce::Ver && suf.fallo && !self.prueba && self.todas[i].alcanza);
+        self.dudosa = self.salida < self.cada;
+        self.heredadas.clear();
         self.historia.push((self.t, "recuerda", self.cola.len() as i64));
         if let Some(a) = self.azar.as_mut() {
             let i = self.r[a.entero(self.r.len())];
@@ -562,7 +678,15 @@ impl Ramas {
     /// Abre la candidata que sigue, a prueba; sin candidatas, a aprender.
     fn siguiente(&mut self, v: &mut Vivos, suf: &mut Suficiencia) -> usize {
         self.van = 0.0;
-        if self.reconoce != Reconoce::No {
+        if self.reconoce == Reconoce::Ver {
+            // las que se guardaron viendo esto; si ninguna, las que dejó `recordar`
+            let probada = |i: usize| self.vino == Some(i) || self.aguante.iter().any(|q| q.1 == i);
+            let c: Vec<usize> = self.r.iter().copied().filter(|&i| !probada(i) && self.normal(&self.cerca, i)).collect();
+            self.cola = if c.is_empty() { self.cola.iter().copied().filter(|&i| !probada(i)).collect() } else { self.ordenar(c) };
+            if self.cola.is_empty() {
+                return self.a_aprender(v);
+            }
+        } else if self.reconoce != Reconoce::No {
             let p = |i: usize| parecido(&self.cerca, &self.todas[i].visto);
             let suelo = self.r.iter().filter(|&&i| self.normal(&self.cerca, i)).map(|&i| p(i)).fold(None, |m: Option<f64>, x| {
                 Some(m.map_or(x, |m| m.min(x)))
@@ -608,6 +732,53 @@ impl Ramas {
         n
     }
 
+    /// Notar al ver: ninguna de las que vieron esto alcanza. Si estaba aprendiendo, sigue desde ahí y no pierde lo que llevaba, salvo que lo
+    /// que ve no sea lo suyo y haya probado otras; si no, desde la que más aguantó. En la misma rama si es suya la situación y estaba a medias; si no, en una copia.
+    fn a_aprender(&mut self, v: &mut Vivos) -> usize {
+        // la que venía aprendiendo es de esto si lo que ve es lo suyo, o si se ve igual que una probada de la que sí lo es
+        let suya = |d: usize| {
+            self.normal(&self.cerca, d) || self.desmiente && self.aguante.iter().any(|q| self.normal(&self.cerca, q.1) && self.se_ven_igual(d, q.1))
+        };
+        let es_suya = self.dejada.is_some_and(suya);
+        let mejor = self.dejada.filter(|_| es_suya || self.aguante.is_empty()).or_else(|| {
+            let mut m: Option<(f64, usize)> = None;
+            for q in &self.aguante {
+                if m.is_none_or(|x| q.0 > x.0) {
+                    m = Some(*q);
+                }
+            }
+            m.map(|q| q.1).or(self.actual)
+        });
+        let mejor = mejor.unwrap();
+        let n = self.abrir(v, mejor);
+        // se volvió a la que se había dejado, y lo que se ve es lo suyo: la vista se había equivocado
+        let vuelve = self.desmiente && self.dejada == Some(mejor) && self.normal(&self.cerca, mejor);
+        self.vanas = if vuelve { self.vanas + 1 } else { 0 };
+        let es_suya = es_suya && self.dejada == Some(mejor);
+        let sigue = !self.todas[mejor].alcanza && (es_suya || self.normal(&self.cerca, mejor));
+        self.actual = sigue.then_some(mejor);
+        self.dejada = None;
+        self.prueba = false;
+        self.elegida(mejor);
+        // si recién salió de lo suyo puede ser la caída misma: la copia empieza en la situación de la que viene
+        let misma = self.normal(&self.cerca, mejor) || self.vino == Some(mejor) && self.dudosa;
+        if vuelve {
+            self.desmentida(mejor);
+        }
+        self.partida = None;
+        if !sigue && misma && self.desmiente {
+            self.heredadas = self.todas[mejor].iguales.clone();
+            self.heredadas.push(mejor);
+        }
+        if !sigue && !misma {
+            let cerca = self.cerca.clone();
+            self.desde(&cerca);
+        }
+        let i = self.lugar(Some(mejor));
+        self.historia.push((self.t, "aprende", i));
+        n
+    }
+
     /// El sostén de lo guardado; dormida, es lo único que ocurre.
     pub fn sostener(&mut self) -> f64 {
         self.t += 1;
@@ -623,6 +794,34 @@ impl Ramas {
         if suf.fallo {
             self.intento = 0;
         }
+        if self.reconoce == Reconoce::Ver && suf.premio > 0.0 && self.otra_situacion() {
+            // cambió el desafío, y no hizo falta fallar: lo que se ve es de otra
+            if self.salida > 0 {
+                self.cerca.copy_from_slice(&self.aqui);
+                self.corta.copy_from_slice(&self.aqui);
+            }
+            let mut m = 0;
+            if let Some(p) = self.practica.as_mut().filter(|p| p.fase != Fase::Reposo) {
+                (p.fase, p.copia) = (Fase::Reposo, None);
+                v.poner(&self.todas[self.actual.unwrap()].pesos);
+            }
+            // una rama que se abrió hace menos de lo que tarda en saber qué ve no es de nadie: no se guarda
+            if !self.prueba && (self.actual.is_some() || antes || self.abre >= self.cada) {
+                if !antes || self.actual.is_none() {
+                    m += self.guardar(v, antes);
+                }
+                let i = self.actual.unwrap();
+                self.todas[i].usada = self.t;
+                if !antes {
+                    self.dejada = Some(i);
+                }
+            }
+            self.anota("ve otra");
+            if !self.prueba {
+                self.partida = self.actual;
+            }
+            return (n + (m + self.recordar(v, suf)) as f64, true);
+        }
         if let Some(mut p) = self.practica.take() {
             let q = p.paso(self, v, suf, antes, sabe);
             self.practica = Some(p);
@@ -636,6 +835,7 @@ impl Ramas {
         }
         if sabe {
             if !antes && !self.prueba {
+                self.vanas = 0;
                 return (n + self.guardar(v, true) as f64, false);
             }
             if self.prueba && self.van >= suf.h / suf.pend {
@@ -644,6 +844,17 @@ impl Ramas {
                 self.dejada = None;
                 let i = self.actual.unwrap();
                 self.todas[i].usada = self.t;
+                if self.reconoce == Reconoce::Ver {
+                    // se sostuvo: lo que ve es suyo, aunque no lo pareciera
+                    let s = parecido(&self.cerca, &self.todas[i].visto);
+                    if let Some(g) = self.todas[i].rango.as_mut() {
+                        *g = g.min(s);
+                    }
+                }
+                if self.desmiente {
+                    self.vanas = if self.partida == Some(i) { self.vanas + 1 } else { 0 };
+                    self.desmentida(i);
+                }
                 self.elegida(i);
                 self.anota("alcanza");
             }
@@ -652,7 +863,7 @@ impl Ramas {
         if antes {
             if self.prueba {
                 let i = self.actual.unwrap();
-                if self.suya && !self.normal(&self.cerca, i) {
+                if self.reconoce != Reconoce::Ver && self.suya && !self.normal(&self.cerca, i) {
                     return (n + self.recordar(v, suf) as f64, true);
                 }
                 self.aguante.push((self.van, i));
@@ -663,16 +874,19 @@ impl Ramas {
                 m += self.guardar(v, true);
             }
             self.todas[self.actual.unwrap()].usada = self.t;
+            self.partida = None;
             m += self.recordar(v, suf);
             return (n + m as f64, true);
         }
         if suf.fallo && suf.premio > 0.0 {
-            let lejos = self.contadas >= self.minimo && parecido(&self.cerca, &self.propio) < self.piso;
+            let propio = self.reconoce != Reconoce::Ver || self.desmiente;
+            let lejos = self.salida > 0 || propio && self.contadas >= self.minimo && parecido(&self.cerca, &self.propio) < self.piso;
             self.lejos = if lejos { self.lejos + 1 } else { 0 };
-            self.fuera = if self.reconoce != Reconoce::No && self.salio() { self.fuera + 1 } else { 0 };
+            self.fuera = if matches!(self.reconoce, Reconoce::Previo | Reconoce::Ahora) && self.salio() { self.fuera + 1 } else { 0 };
             if self.lejos >= 2 || self.fuera >= 2 {
                 let m = self.guardar(v, false);
                 self.dejada = self.actual;
+                self.partida = None;
                 return (n + (m + self.recordar(v, suf)) as f64, true);
             }
         }
