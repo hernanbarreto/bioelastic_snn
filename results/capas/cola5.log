@@ -582,3 +582,39 @@
   habla [64, 64, 64] h3c 15 s
   habla [64, 64, 64] h3c 19 s
   habla [106] bp 6 s
+  habla [64, 64, 64] bp 8 s
+  habla [106] h3c 4 s
+  habla [64, 64, 64] h3c 5 s
+  habla [106] h3c 4 s
+  habla [424] h3c 14 s
+  habla [64, 64, 64] h3c 7 s
+  habla [56, 56, 56, 56] h3c 7 s
+  habla [64, 64, 64] h3c 7 s
+  habla [64, 64, 64] h3c 5 s
+  habla [64, 64, 64] h3c 11 s
+  habla [106] h3c 11 s
+  habla [106] h3c 13 s
+  habla [64, 64, 64] h3c 15 s
+  habla [64, 64, 64] h3c 14 s
+  habla [106] bp 4 s
+  habla [64, 64, 64] bp 4 s
+  cifras [105] h3c 4 s
+  cifras [64, 64, 64] h3c 4 s
+  cifras [105] h3c 3 s
+  cifras [420] h3c 12 s
+  cifras [64, 64, 64] h3c 5 s
+  cifras [56, 56, 56, 56] h3c 6 s
+  cifras [64, 64, 64] h3c 6 s
+  cifras [64, 64, 64] h3c 5 s
+  cifras [64, 64, 64] h3c 13 s
+  cifras [105] h3c 14 s
+  cifras [105] h3c 15 s
+  cifras [64, 64, 64] h3c 18 s
+  cifras [64, 64, 64] h3c 19 s
+  cifras [105] bp 4 s
+  cifras [64, 64, 64] bp 5 s
+  cifras [105] h3c 4 s
+  cifras [64, 64, 64] h3c 5 s
+  cifras [105] h3c 4 s
+  cifras [420] h3c 15 s
+  cifras [64, 64, 64] h3c 6 s
