@@ -66,9 +66,9 @@ impl SecuenciaSemilla {
 /// `np.random.default_rng(entropia)`.
 #[derive(Clone)]
 pub struct Azar {
-    estado: u128,
-    inc: u128,
-    resto: Option<u32>,
+    pub(crate) estado: u128,
+    pub(crate) inc: u128,
+    pub(crate) resto: Option<u32>,
 }
 
 impl Azar {

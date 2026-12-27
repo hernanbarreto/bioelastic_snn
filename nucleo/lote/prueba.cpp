@@ -17,4 +17,3 @@ extern "C" void lote_prueba_funcion(int cual, size_t n, const double* x, const d
         guarda(r + i, z);
     }
 }
-extern "C" int lote_ancho() { return P; }

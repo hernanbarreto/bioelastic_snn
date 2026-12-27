@@ -1,4 +1,5 @@
 """Los bancos de profundidad en Rust: la Pila que aprende en el núcleo queda igual, bit a bit, que la que aprende en Python."""
+import inspect
 import os
 import subprocess
 import sys
@@ -34,6 +35,9 @@ CASOS = {
     "bp": (P3, dict(regla="bp", lectura="todas", vueltas=2)),
     "res": (P3, dict(regla="res", modos=0.3)),
 }
+if "costo" in inspect.signature(capas.Pila.__init__).parameters:
+    CASOS.update({"costo": (P3, dict(FORMA, modos=0.3, costo=[0.02, 0.3])), "costo_abajo": (P3, dict(FORMA, abajo=0.1, costo=0.05)),
+                  "costo_control": (P3, dict(FORMA, control="tamano", costo=0.05)), "costo_bp": (P3, dict(regla="bp", costo=0.05))})
 
 
 def _estado(p):

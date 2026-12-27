@@ -30,24 +30,24 @@ fn potencial(fx: &Funciones, x: f64, v: f64) -> f64 {
 }
 
 pub struct Montana {
-    c: Conf,
-    eco: Economia,
-    rng: Azar,
-    fx: Funciones,
-    s: (f64, f64),
+    pub(crate) c: Conf,
+    pub(crate) eco: Economia,
+    pub(crate) rng: Azar,
+    pub(crate) fx: Funciones,
+    pub(crate) s: (f64, f64),
     pub x: f64,
     pub v: f64,
     pub t: u64,
-    t_ep: u64,
+    pub(crate) t_ep: u64,
     pub e: f64,
     pub gasto: f64,
     pub nuevo: bool,
     pub fin: bool,
     pub corte: bool,
-    ep: (u64, f64, u64),
+    pub(crate) ep: (u64, f64, u64),
     pub episodios: Vec<Episodio>,
-    centros: [f64; K],
-    sig2: f64,
+    pub(crate) centros: [f64; K],
+    pub(crate) sig2: f64,
 }
 
 impl Montana {
@@ -81,7 +81,18 @@ impl Montana {
         self.mirar();
     }
 
-    fn mirar(&mut self) {
+    /// Para el lote: el estado y dos veces la varianza de un sitio.
+    pub(crate) fn estado(&self) -> [f64; 2] {
+        [self.s.0, self.s.1]
+    }
+    pub(crate) fn poner(&mut self, s: &[f64; 12]) {
+        self.s = (s[0], s[1]);
+    }
+    pub(crate) fn ancho_de_sitio(&self) -> f64 {
+        self.sig2
+    }
+
+    pub(crate) fn mirar(&mut self) {
         self.x = self.s.0 as f32 as f64;
         self.v = self.s.1 as f32 as f64;
     }

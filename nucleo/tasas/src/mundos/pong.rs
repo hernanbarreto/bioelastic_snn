@@ -44,9 +44,9 @@ pub type Peloteo = (u64, Option<u64>, u64, bool);
 
 pub struct Pong {
     pub c: Conf,
-    eco: Economia,
-    rng: Azar,
-    fx: Funciones,
+    pub(crate) eco: Economia,
+    pub(crate) rng: Azar,
+    pub(crate) fx: Funciones,
     pub t: u64,
     pub e: f64,
     pub vivo: bool,
@@ -56,22 +56,22 @@ pub struct Pong {
     pub by: f64,
     pub vx: f64,
     pub vy: f64,
-    espera: i64,
+    pub(crate) espera: i64,
     pub golpe: bool,
     pub error: bool,
     pub gasto: f64,
     pub nivel: i64,
-    v_pel: f64,
-    pal: f64,
-    llegadas: usize,
-    golpes: u64,
+    pub(crate) v_pel: f64,
+    pub(crate) pal: f64,
+    pub(crate) llegadas: usize,
+    pub(crate) golpes: u64,
     pub peloteos: Vec<Peloteo>,
     /// (paso, golpe, nivel).
     pub eventos: Vec<(u64, u8, i64)>,
     pub cambios: Vec<(u64, i64)>,
     pub bloques_subida: Vec<u64>,
-    previo: Vec<f64>,
-    sitio_previo: Option<usize>,
+    pub(crate) previo: Vec<f64>,
+    pub(crate) sitio_previo: Option<usize>,
 }
 
 fn radianes(g: f64) -> f64 {

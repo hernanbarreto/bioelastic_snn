@@ -14,9 +14,15 @@
 #if defined(__CUDA__) || defined(__CUDACC__)
 #define LOTE_PLACA 1
 #define FN __device__ __forceinline__
+#define FN_METODO static __device__
+#define DENTRO_ __device__ __forceinline__
+#define FN_LAMBDA __device__
 #define CONSTANTE static constexpr
 #else
 #define FN static inline __attribute__((always_inline))
+#define FN_METODO static inline __attribute__((always_inline))
+#define DENTRO_ inline __attribute__((always_inline))
+#define FN_LAMBDA
 #define DENTRO inline __attribute__((always_inline))
 #define CONSTANTE static constexpr
 #endif

@@ -35,25 +35,25 @@ pub fn centros<const N: usize>() -> [f64; N] {
 }
 
 pub struct Carro {
-    c: Conf,
-    eco: Economia,
-    rng: Azar,
-    fx: Funciones,
-    s: [f64; 4],
+    pub(crate) c: Conf,
+    pub(crate) eco: Economia,
+    pub(crate) rng: Azar,
+    pub(crate) fx: Funciones,
+    pub(crate) s: [f64; 4],
     /// Lo que se ve: el estado redondeado a f32, como lo entrega Gymnasium.
     pub obs: [f64; 4],
     pub fuerza: f64,
     pub t: u64,
-    t_ep: u64,
+    pub(crate) t_ep: u64,
     pub e: f64,
     pub gasto: f64,
     pub nuevo: bool,
     pub fin: bool,
     pub corte: bool,
-    ep: (u64, f64, u64),
+    pub(crate) ep: (u64, f64, u64),
     pub episodios: Vec<Episodio>,
-    centros: [f64; CAMPOS],
-    sig2: f64,
+    pub(crate) centros: [f64; CAMPOS],
+    pub(crate) sig2: f64,
 }
 
 impl Carro {
@@ -87,7 +87,18 @@ impl Carro {
         self.mirar();
     }
 
-    fn mirar(&mut self) {
+    /// Para el lote: el estado y dos veces la varianza de un sitio.
+    pub(crate) fn estado(&self) -> [f64; 4] {
+        self.s
+    }
+    pub(crate) fn poner(&mut self, s: &[f64; 12]) {
+        self.s.copy_from_slice(&s[..4]);
+    }
+    pub(crate) fn ancho_de_sitio(&self) -> f64 {
+        self.sig2
+    }
+
+    pub(crate) fn mirar(&mut self) {
         self.obs = self.s.map(|v| v as f32 as f64);
     }
 

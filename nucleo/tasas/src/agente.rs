@@ -9,14 +9,14 @@ use crate::senales::{impulso, Emocion};
 #[derive(Clone)]
 pub struct Agente {
     pub cerebro: Cerebro,
-    g: Genes,
-    fx: Funciones,
+    pub(crate) g: Genes,
+    pub(crate) fx: Funciones,
     pub emo: Emocion,
-    accion: i64,
-    v_previo: Option<f64>,
-    impulso_previo: Option<f64>,
-    x: Vec<f64>,
-    sesgo: Vec<f64>,
+    pub(crate) accion: i64,
+    pub(crate) v_previo: Option<f64>,
+    pub(crate) impulso_previo: Option<f64>,
+    pub(crate) x: Vec<f64>,
+    pub(crate) sesgo: Vec<f64>,
 }
 
 impl Agente {

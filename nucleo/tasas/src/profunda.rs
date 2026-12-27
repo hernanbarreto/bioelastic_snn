@@ -67,20 +67,20 @@ pub fn volver(r: &mut Red, l: usize, dw: &[f32], olvido: f64) -> u64 {
 
 /// Las sinapsis de anticipar lo que viene en una capa: A (la de abajo, sola), P (desde la capa), c y Q (el error, de vuelta).
 #[derive(Clone)]
-struct Capa {
-    a: Vec<f32>,
-    p: Vec<f32>,
-    c: Vec<f32>,
-    q: Vec<f32>,
+pub(crate) struct Capa {
+    pub(crate) a: Vec<f32>,
+    pub(crate) p: Vec<f32>,
+    pub(crate) c: Vec<f32>,
+    pub(crate) q: Vec<f32>,
 }
 
 #[derive(Clone)]
 pub struct Siguiente {
-    peso: f32,
-    eta: f64,
-    capas: Vec<Capa>,
-    sola: Vec<f32>,
-    err: Vec<f32>,
+    pub(crate) peso: f32,
+    pub(crate) eta: f64,
+    pub(crate) capas: Vec<Capa>,
+    pub(crate) sola: Vec<f32>,
+    pub(crate) err: Vec<f32>,
 }
 
 impl Siguiente {
