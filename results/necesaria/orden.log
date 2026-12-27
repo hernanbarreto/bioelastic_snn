@@ -1862,3 +1862,9 @@ pong energia 16074 {'nivel': 13.0, 'tasa_final': 1.0, 'sesion': 0.95556, 'rapide
 pong energia 16075 {'nivel': 13.0, 'tasa_final': 1.0, 'sesion': 1.96774, 'rapidez': -12500.0, 'gasto': -0.00064}
 pong energia 16076 {'nivel': 13.0, 'tasa_final': 0.98113, 'sesion': 2.33333, 'rapidez': -12500.0, 'gasto': -0.00056}
 pong energia 16077 {'nivel': 14.0, 'tasa_final': 0.95495, 'sesion': 0.58333, 'rapidez': -22500.0, 'gasto': -0.00044}
+pong energia 16078 {'nivel': 18.0, 'tasa_final': 1.0, 'sesion': 0.91667, 'rapidez': -17500.0, 'gasto': -0.00055}
+pong energia 16079 {'nivel': 14.0, 'tasa_final': 1.0, 'sesion': 1.14286, 'rapidez': -20000.0, 'gasto': -0.00058}
+pong energia 16080 {'nivel': 13.0, 'tasa_final': 1.0, 'sesion': 1.0, 'rapidez': -27500.0, 'gasto': -0.00058}
+pong energia 16081 {'nivel': 15.0, 'tasa_final': 0.94737, 'sesion': 0.71698, 'rapidez': -30000.0, 'gasto': -0.00056}
+pong energia 16082 {'nivel': 15.0, 'tasa_final': 0.95652, 'sesion': 0.95652, 'rapidez': -17500.0, 'gasto': -0.00057}
+pong energia 16083 {'nivel': 12.0, 'tasa_final': 0.98148, 'sesion': 1.44737, 'rapidez': -25000.0, 'gasto': -0.00056}
