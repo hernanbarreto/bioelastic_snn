@@ -851,3 +851,7 @@ secuencia suf 11003 [('carro', 18804, True, 0.585), ('bajo', 35610, True, 0.837)
 secuencia suf 11004 [('carro', 17474, True, 0.531), ('bajo', 28156, True, 0.83), ('alto', 49862, True, 0.783), ('carro', 26647, True, 0.475), ('bajo', 21033, True, 0.969), ('alto', 3000, False, 0.833)] 99.0 s
 secuencia suf 11005 [('carro', 16928, True, 0.431), ('bajo', 37342, True, 0.855), ('alto', 34465, True, 0.858), ('carro', 21038, True, 0.717), ('bajo', 15264, True, 1.0), ('alto', 3000, False, 0.844)] 90.5 s
 secuencia suf 11006 [('carro', 21443, True, 0.548), ('bajo', 34302, True, 0.852), ('alto', 65791, True, 0.828), ('carro', 16620, True, 0.539), ('bajo', 15221, True, 0.994), ('carro', 3000, False, 0.933)] 104.1 s
+secuencia suf 11007 [('carro', 17166, True, 0.482), ('bajo', 38102, True, 0.817), ('alto', 17062, True, 0.855), ('carro', 21296, True, 0.515), ('bajo', 16294, True, 1.0), ('carro', 3000, False, 1.0)] 49.9 s
+secuencia suf 11008 [('carro', 20857, True, 0.523), ('bajo', 39684, True, 0.824), ('alto', 72622, True, 0.786), ('carro', 20424, True, 0.792), ('bajo', 14945, True, 1.0), ('carro', 3000, False, 0.933)] 78.1 s
+secuencia suf 11009 [('carro', 21035, True, 0.548), ('bajo', 30812, True, 0.836), ('alto', 33290, True, 0.771), ('carro', 17190, True, 0.617), ('bajo', 15724, True, 1.0), ('alto', 3000, False, 0.761)] 85.9 s
+secuencia suf 11010 [('carro', 17115, True, 0.608), ('bajo', 23254, True, 0.851), ('alto', 33012, True, 0.803), ('carro', 15769, True, 0.534), ('bajo', 16867, True, 0.98), ('carro', 3000, False, 0.611)] 78.5 s
