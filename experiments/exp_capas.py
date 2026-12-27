@@ -244,6 +244,8 @@ def medir(banco, semillas):
     S = _rango(semillas)
     for i in range(0, len(S), 5):
         for nom, (capas, kw) in condiciones(banco).items():
+            if nom in C["no_se_miden"]:
+                continue
             g = S[i:i + 5]
             _cache(f"med/{banco}_{nom}_{g[0]}_{g[-1]}.json",
                    lambda: correr(banco, capas, kw, (T[f"{banco}/{nom}"]["eta"],), g, C["muestras"]))
