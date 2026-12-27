@@ -116,3 +116,4 @@ Se guarda en la rama `control` del repo, porque la máquina de trabajo puede ree
 - 2026-12-27 09:00 UTC: bancos de capas en Rust, 147 de 147 resultados guardados iguales. Decidido: rehacer las piloto _vm de arbol y habla (cálculo viejo), fijar y medir desde 13000 con tamaño ampliado; núcleo sigue con bancos externos, después siguiente y Breakout, y fusión a main.
 - 2026-12-27 09:02 UTC: la protección por consolidación (en Python, ~100 s por vida) cede el lugar: primero reconocer, convivencia y transferencia, que corren en Rust. cola_desafios se relanza sola cuando esas liberen el candado.
 - 2026-12-27 09:07 UTC: control: todo corre (capas pilotos _vm y W4 de capas midiendo; ampliación de calle cerrada; auditoría verificando). Reconocer espera lugar.
+- 2026-12-27 09:19 UTC: bancos externos en el núcleo: iguales y solo 1.1 a 1.5 veces más rápidos. Orden: smnist, vida y W4 con goteo, y al final los permutados (~8 h).
