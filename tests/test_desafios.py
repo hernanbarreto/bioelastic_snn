@@ -748,6 +748,24 @@ def test_la_practica_directa_pone_al_dia_lo_guardado_y_descarta_lo_que_se_arruin
         _Vida(directa=True)
 
 
+def test_a_mano_ordena_por_frecuencia_y_por_lo_reciente_y_no_toca_nada():
+    from bioelastic.mundo.ramas import Rama, Ramas
+    r = Ramas([np.zeros(3)], 4, reconoce="ver", orden="mano")
+    A, B, C = (Rama([np.zeros(3)], np.ones(4), True, 0) for _ in range(3))
+    A.usos, B.usos, C.usos = [100, 200, 300], [320], [990]
+    r.R, r.t = [A, B, C], 1000
+    assert r._entre_iguales([A, B, C]) == [C, A, B]                    # la reciente, la frecuente, la rara
+    r.t = 100000
+    assert r._entre_iguales([B, C, A]) == [A, C, B] and r.a_mano(B) > 0   # con el tiempo pesa más la frecuencia
+    r.abierta = r.t
+    r._usar(B)
+    r.t += 50
+    r._usar(B)
+    assert B.usos == [320, 100050] and r._entre_iguales([A, B, C])[0] is B and len(r.R) == 3      # una vez por tramo
+    with pytest.raises(ValueError):
+        Ramas([np.zeros(3)], 4, orden="mano")
+
+
 def test_seguir_mejorando_se_refuta_como_esta_escrito():
     import json
     import subprocess

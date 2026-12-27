@@ -62,6 +62,8 @@ CONDICIONES.update(suf_ram_ver=dict(suficiencia=True, ramas=dict(maximo=8, recon
                    suf_ram_ver_des=dict(suficiencia=True, ramas=dict(maximo=8, reconoce="ver", desmiente=True)),
                    # y sigue mejorando lo que sabe: practica cuando falla y pone al día lo guardado (practica.py, directa)
                    suf_ram_ver_dir=dict(suficiencia=True, ramas=dict(maximo=8, reconoce="ver", practica=True, directa=True)),
+                   **{f"suf_ram_ver_dir_{o}": dict(suficiencia=True, ramas=dict(maximo=8, reconoce="ver", practica=True, directa=True, orden=o))
+                      for o in ("mano", "azar")},      # entre las que se ven igual, primero la que está más a mano, o una al azar
                    suf_ram_ver_dir_man=dict(suficiencia=True, ramas=dict(maximo=8, reconoce="ver", practica=True, directa=True, mantiene=True)),
                    suf_ram_ver_pra=dict(suficiencia=True, ramas=dict(maximo=8, reconoce="ver", practica=True)))
 CONDICIONES["suf_alerta_sil"] = dict(suficiencia=dict(alerta=True), explorar=1000.0, silencio=True)
@@ -109,8 +111,10 @@ def guion(nombre: str, semilla: int, C: dict | None = None) -> list[dict]:
     if v:       # cada desafío de la lista, en orden sorteado por la semilla, de a rondas y sin repetir el que acaba de pasar
         rng, ant = np.random.default_rng([semilla, 77]), g[-1]["nombre"] if g else None
         for _ in range(v["rondas"]):
-            p = list(rng.permutation(v["de"]))
-            if p[0] == ant and len(p) > 1:
+            p = list(rng.permutation(v["de"] if isinstance(v["de"], list) else [x for x, n in v["de"].items() for _ in range(n)]))
+            while any(x == y for x, y in zip([ant, *p], p)) and not isinstance(v["de"], list):     # con veces distintas: sin repetir seguido
+                p = list(rng.permutation(p))
+            if isinstance(v["de"], list) and p[0] == ant and len(p) > 1:
                 p = p[1:] + p[:1]
             ant = p[-1]
             for x in p:

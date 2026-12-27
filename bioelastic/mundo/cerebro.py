@@ -623,6 +623,8 @@ class CerebroTasas(AprendizTresFactores):
                 raise ValueError("ramas en toda la red no se combinan con el sueño, que cambiaría la rama abierta: sueno=None, "
                                  "o ramas solo en la acción")
             kr["azar"] = semilla if kr.get("azar") else None
+            if kr.get("orden") == "azar":
+                kr["semilla"] = semilla
             self.ram = Ramas(self.sinapsis_de_rama(donde), self.red.sizes[0], **kr)
             self.ram.decide = self._decide_rama
             self.cuenta.update(syn_ramas=0.0)

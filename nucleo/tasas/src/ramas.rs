@@ -19,6 +19,7 @@ pub struct ConfRamas {
     pub tau_largo: f64,
     pub minimo: u64,
     pub azar: bool,
+    pub orden: String,
     pub reconoce: Option<String>,
     pub practica: bool,
     pub directa: bool,
@@ -39,6 +40,7 @@ impl Default for ConfRamas {
             tau_largo: 1000.0,
             minimo: 19,
             azar: false,
+            orden: "vista".into(),
             reconoce: None,
             practica: false,
             directa: false,
@@ -138,6 +140,8 @@ pub struct Rama {
     visto: Vec<f64>,
     pub alcanza: bool,
     usada: u64,
+    /// El último paso de cada vez que sirvió.
+    usos: Vec<u64>,
     n: f64,
     k: i64,
     vueltas: i32,
@@ -165,6 +169,13 @@ enum Reconoce {
     Previo,
     Ahora,
     Ver,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Orden {
+    Vista,
+    Mano,
+    Azar,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -218,6 +229,11 @@ fn evidencia(k_o: i64, n_o: f64, k_c: i64, n_c: f64) -> f64 {
 #[derive(Clone)]
 pub struct Ramas {
     azar: Option<Azar>,
+    /// Entre las que la vista no separa, cuál se prueba primero.
+    orden: Orden,
+    moneda: Azar,
+    /// Cuándo se abrió la rama abierta.
+    abierta: u64,
     reconoce: Reconoce,
     pub practica: Option<Practica>,
     abre: u64,
@@ -294,10 +310,22 @@ impl Ramas {
         if c.maximo < 2 {
             return Err("ramas: al menos 2".into());
         }
+        let orden = match c.orden.as_str() {
+            "vista" => Orden::Vista,
+            "mano" => Orden::Mano,
+            "azar" => Orden::Azar,
+            x => return Err(format!("orden {x:?}: vista, mano o azar")),
+        };
+        if orden != Orden::Vista && reconoce != Reconoce::Ver {
+            return Err("orden: solo con reconoce ver".into());
+        }
         if c.azar && reconoce != Reconoce::No {
             return Err("ramas: reconocer y elegir al azar no se combinan".into());
         }
         Ok(Self {
+            orden,
+            moneda: Azar::nuevo(&[semilla, 8117]),
+            abierta: 0,
             azar: c.azar.then(|| Azar::nuevo(&[semilla, 8111])),
             reconoce,
             practica: c.practica.then(|| Practica {
@@ -569,6 +597,7 @@ impl Ramas {
                     visto: self.propio.clone(),
                     alcanza,
                     usada: self.t,
+                    usos: vec![self.t],
                     n: 0.0,
                     k: 0,
                     vueltas: 0,
@@ -587,6 +616,7 @@ impl Ramas {
                 r.pesos = v.copia();
                 r.visto.copy_from_slice(&self.propio);
                 (r.alcanza, r.usada, r.n, r.k, r.vueltas) = (alcanza, self.t, 0.0, 0, 0);
+                self.usar(i);
                 i
             }
         };
@@ -607,8 +637,41 @@ impl Ramas {
     pub fn abrir(&mut self, v: &mut Vivos, i: usize) -> usize {
         v.poner(&self.todas[i].pesos);
         let visto = self.todas[i].visto.clone();
+        self.abierta = self.t;
         self.desde(&visto);
         self.n
+    }
+
+    /// Sirvió: una vez por cada tramo que estuvo abierta, con el último paso del tramo.
+    fn usar(&mut self, i: usize) {
+        let (t, abierta) = (self.t, self.abierta);
+        match self.todas[i].usos.last_mut() {
+            Some(u) if *u >= abierta => *u = t,
+            _ => self.todas[i].usos.push(t),
+        }
+    }
+
+    /// Cuán a mano está: cada uso pesa la inversa del tiempo que pasó.
+    fn a_mano(&self, i: usize) -> f64 {
+        sum_py(self.todas[i].usos.iter().map(|&u| 1.0 / (self.t - u + 1) as f64))
+    }
+
+    /// Las que la vista no separa, en el orden en que se prueban. No borra ni cambia nada.
+    fn entre_iguales(&mut self, c: Vec<usize>) -> Vec<usize> {
+        let mut c = self.ordenar(c);
+        match self.orden {
+            Orden::Vista => {}
+            Orden::Mano => {
+                let m: Vec<f64> = (0..self.todas.len()).map(|i| self.a_mano(i)).collect();
+                c.sort_by(|a, b| m[*b].total_cmp(&m[*a]));
+            }
+            Orden::Azar => {
+                let k = self.moneda.entero(c.len());
+                let i = c.remove(k);
+                c.insert(0, i);
+            }
+        }
+        c
     }
 
     fn desde(&mut self, visto: &[f64]) {
@@ -687,7 +750,7 @@ impl Ramas {
             // las que se guardaron viendo esto; si ninguna, las que dejó `recordar`
             let probada = |i: usize| self.vino == Some(i) || self.aguante.iter().any(|q| q.1 == i);
             let c: Vec<usize> = self.r.iter().copied().filter(|&i| !probada(i) && self.normal(&self.cerca, i)).collect();
-            self.cola = if c.is_empty() { self.cola.iter().copied().filter(|&i| !probada(i)).collect() } else { self.ordenar(c) };
+            self.cola = if c.is_empty() { self.cola.iter().copied().filter(|&i| !probada(i)).collect() } else { self.entre_iguales(c) };
             if self.cola.is_empty() {
                 return self.a_aprender(v);
             }
@@ -817,6 +880,7 @@ impl Ramas {
                 }
                 let i = self.actual.unwrap();
                 self.todas[i].usada = self.t;
+                self.usar(i);
                 if !antes {
                     self.dejada = Some(i);
                 }
@@ -849,6 +913,7 @@ impl Ramas {
                 self.dejada = None;
                 let i = self.actual.unwrap();
                 self.todas[i].usada = self.t;
+                self.usar(i);
                 if self.reconoce == Reconoce::Ver {
                     // se sostuvo: lo que ve es suyo, aunque no lo pareciera
                     let s = parecido(&self.cerca, &self.todas[i].visto);
@@ -879,6 +944,7 @@ impl Ramas {
                 m += self.guardar(v, true);
             }
             self.todas[self.actual.unwrap()].usada = self.t;
+            self.usar(self.actual.unwrap());
             self.partida = None;
             m += self.recordar(v, suf);
             return (n + m as f64, true);

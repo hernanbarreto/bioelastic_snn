@@ -74,6 +74,10 @@ tau_corto pasos) con lo normal de la rama abierta y de las que se guardaron vien
 Con desmiente=True, los fallos corrigen a la vista. Lo que se ve depende también de cómo se juega, y mientras aprende puede parecer otra
 situación. Si la vista propuso otra, falló, y se volvió a la que se había dejado, esas dos quedan anotadas como que se ven igual, y la vista
 pide el doble de pasos afuera para volver a proponer, hasta que una búsqueda sirva o lo que aprende alcance. A los fallos no se les pide más.
+A mano (orden="mano"). Guardado y a mano son dos cosas distintas. La vista propone las que se guardaron viendo esto; entre ellas no distingue, y
+se prueba primero la que está más a mano: cada vez que sirvió pesa la inversa del tiempo que pasó desde entonces. Lo frecuente y lo reciente
+sube, lo viejo baja y nunca llega a cero. Solo ordena: no borra ni degrada. La inversa es la potencia más simple, sin escala de tiempo que elegir;
+el exponente 1 es una elección y no una medida. Controles: "vista", la más parecida primero, y "azar".
 Buscar no cambia nada de lo guardado. No hay umbral de parecido puesto a mano: el rango lo mide cada rama en su situación.
 
 Mantenimiento (candidata; mantiene=True). En 30 vidas quedaban 5.2 ramas y 1.9 completas; de 100 a medias, 69 nunca se sostuvieron, y
@@ -108,10 +112,11 @@ from .practica import Practica
 
 
 class Rama:
-    __slots__ = ("alcanza", "casos", "iguales", "k", "n", "pesos", "rango", "saltos", "usada", "visto", "vueltas")
+    __slots__ = ("alcanza", "casos", "iguales", "k", "n", "pesos", "rango", "saltos", "usada", "usos", "visto", "vueltas")
 
     def __init__(self, pesos: list[np.ndarray], visto: np.ndarray, alcanza: bool, usada: int):
         self.pesos, self.visto, self.alcanza, self.usada = pesos, visto, bool(alcanza), int(usada)
+        self.usos = [int(usada)]                # el último paso de cada vez que sirvió
         self.n, self.k, self.vueltas = 0.0, 0, 0        # en reposo: oportunidades, fallos y prácticas sin mejorar (practica.py)
         self.casos: list[np.ndarray] = []       # percepciones de su situación, en uint8 (mantiene)
         self.saltos = 0                         # búsquedas seguidas en que se la probó y no se la eligió
@@ -128,7 +133,13 @@ class Ramas:
     def __init__(self, vivos: list[np.ndarray], n_lineas: int, maximo: int = 8, sosten: float = 1000.0,
                  tau_corto: float = 100.0, tau_largo: float = 1000.0, minimo: int = 19, azar: int | None = None, reconoce: str | None = None,
                  practica: bool = False, mantiene: bool = False, igual: float = 0.08, n_casos: int = 32, papelera: bool = False,
-                 desmiente: bool = False, directa: bool = False):
+                 desmiente: bool = False, directa: bool = False, orden: str = "vista", semilla: int = 0):
+        if orden not in ("vista", "mano", "azar"):
+            raise ValueError(f"orden {orden!r}: vista, mano o azar")
+        if orden != "vista" and reconoce != "ver":
+            raise ValueError("orden: solo con reconoce ver")
+        self.orden, self.abierta = orden, 0     # entre las que la vista no separa, cuál se prueba primero; cuándo se abrió la abierta
+        self.moneda = np.random.default_rng([int(semilla), 8117]) if orden == "azar" else None
         if maximo < 2:
             raise ValueError("ramas: al menos 2")
         # control: con azar = semilla, no prueba ni compara; sigue aprendiendo desde una rama guardada elegida al azar
@@ -316,6 +327,7 @@ class Ramas:
                 a[...] = w
             r.visto, r.alcanza, r.usada = self.propio.copy(), bool(alcanza), self.t
             r.n, r.k, r.vueltas = 0.0, 0, 0
+            self._usar(r)
         if self.reconoce and self.contadas >= self.minimo:
             r.rango = float(self.piso)
         if self.mantiene:
@@ -328,8 +340,28 @@ class Ramas:
     def _abrir(self, r: Rama) -> int:
         for w, a in zip(self.vivos, r.pesos):
             w[...] = a
+        self.abierta = self.t
         self._desde(r.visto)
         return self.n
+
+    def _usar(self, r: Rama) -> None:
+        """Sirvió: una vez por cada tramo que estuvo abierta, con el último paso del tramo."""
+        if r.usos and r.usos[-1] >= self.abierta:
+            r.usos[-1] = self.t
+        else:
+            r.usos.append(self.t)
+
+    def a_mano(self, r: Rama) -> float:
+        """Cuán a mano está: cada uso pesa la inversa del tiempo que pasó."""
+        return sum(1.0 / (self.t - u + 1) for u in r.usos)
+
+    def _entre_iguales(self, c: list[Rama]) -> list[Rama]:
+        """Las que la vista no separa, en el orden en que se prueban. No borra ni cambia nada."""
+        if self.orden == "mano":
+            c = sorted(c, key=lambda r: -self.a_mano(r))
+        elif self.orden == "azar" and c:
+            c = [c.pop(int(self.moneda.integers(len(c)))), *c]
+        return c
 
     def _desde(self, visto: np.ndarray) -> None:
         self.casos.clear()
@@ -381,7 +413,7 @@ class Ramas:
             ya = [self.vino, *(q for _, q in self.aguante)]
             c = [r for r in self.R if not any(r is q for q in ya)]
             c = sorted((r for r in c if self._normal(self.cerca, r)), key=lambda r: -parecido(self.cerca, r.visto))
-            self.cola = c or [r for r in self.cola if not any(r is q for q in ya)]
+            self.cola = self._entre_iguales(c) or [r for r in self.cola if not any(r is q for q in ya)]
             if not self.cola:
                 return self._a_aprender()
         elif self.reconoce:
@@ -450,6 +482,7 @@ class Ramas:
             if not antes or self.actual is None:
                 n += self.guardar(antes)
             self.actual.usada = self.t
+            self._usar(self.actual)
             if not antes:
                 self.dejada = self.actual
         self.anota("ve otra")
@@ -486,6 +519,7 @@ class Ramas:
                 n += self.guardar(True)
             elif self.prueba and self.van >= suf.h / suf.pend:       # se sostuvo lo mismo que pide darse por satisfecha
                 self.prueba, self.cola, self.dejada, self.actual.usada = False, [], None, self.t
+                self._usar(self.actual)
                 if self.reconoce == "ver":
                     if self.actual.rango is not None:                             # se sostuvo: lo que ve es suyo
                         self.actual.rango = min(self.actual.rango, parecido(self.cerca, self.actual.visto))
@@ -504,6 +538,7 @@ class Ramas:
             if self.actual is None:
                 n += self.guardar(True)
             self.actual.usada, self.partida = self.t, None
+            self._usar(self.actual)
             return n + self._recordar(suf), True
         if suf.fallo and suf.premio > 0:                              # aprende, y falló: ¿sigue en lo mismo?
             lejos = self.salida > 0 or ((self.reconoce != "ver" or self.desmiente) and self.contadas >= self.minimo and parecido(self.cerca, self.propio) < self.piso)
