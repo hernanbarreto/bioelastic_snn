@@ -963,3 +963,6 @@ remove the file manually to continue.
    montana cap3 13040 {'final': -200.0, 'media': -200.0, 'gasto': 0.0011}
    montana default 13060 {'final': -200.0, 'media': -200.0, 'gasto': 0.001}
    montana capv 13060 {'final': -200.0, 'media': -200.0, 'gasto': 0.001}
+   montana cap 13060 {'final': -200.0, 'media': -200.0, 'gasto': 0.001}
+   montana cap3 13060 {'final': -200.0, 'media': -200.0, 'gasto': 0.0011}
+   montana default 13080 {'final': -195.2244, 'media': -198.4351, 'gasto': 0.001}
