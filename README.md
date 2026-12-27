@@ -32,7 +32,7 @@ olvida mucho menos desde que duerme, y todavía olvida. Tampoco está demostrado
 | Recuerdos que conviven | Que lo nuevo no pise lo anterior | **Calle cerrada, 430 pares nuevos:** domina el cambio en 13 130 pasos contra 17 260 y, al volver lo de antes, acierta 0.963 contra 0.859. Después de otros desafíos conserva CartPole entre 0.66 y 0.78, contra 0.01 sin ramas. Reconocer lo vivido mejora las visitas cortas; todavía pierde en ellas con Pong bajo, atrasa el Pong alto 13 860 pasos y acierta menos en reposo en CartPole, 0.963 contra 0.987. Midiendo la forma completa ([6.36](#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender)) | fusionada, apagada; sigue en `agent/restituir` |
 | Dormir | Si hace falta, o si alcanza con repasar en reposo | El repaso está demostrado en los bancos; que haga falta dormir para hacerlo, no | `agent/restituir` |
 | Explorar solo si hace falta | Encontrar lo que nunca vio sin arriesgar lo que ya sostiene | **Entra a la versión que junta las piezas.** MountainCar, 40 pares: llega a la cima en 40 vidas contra 0. Acrobot, 60 pares: cumple en 60 contra 53 y 44 115 pasos antes. No daña W4 en 136 y otros 272 pares; Breakout queda en duda ([6.35](#635-el-silencio-de-la-vida-explorar-solo-cuando-nada-de-lo-que-pasa-enseña)) | fusionada, apagada |
-| Necesidad de cada función | Sacar lo que sobra (regla 11) | Tandas 1 a 3 medidas: sobran cuatro piezas y sin dos de ellas se gasta un tercio; sigue la red reducida ([6.38](#638-qué-es-necesario-auditoría-del-default)) | `agent/necesaria` |
+| Necesidad de cada función | Sacar lo que sobra (regla 11) | Medida: cuatro piezas sobran solas, y sacarlas juntas atrasa el aprendizaje. Sigue separar si es la economía o una pieza ([6.38](#638-qué-es-necesario-auditoría-del-default)) | `agent/necesaria` |
 | Usar lo que sabe en lo nuevo | Punto 5 del principio rector | **Hoy no lo hace.** 20 pares: después de Pong llega a atrapar con 0.30 de acierto contra 0.20 de la recién nacida y no lo domina antes; con otros sentidos, ninguna ventaja. Sí nota que no le alcanza, 50 de 50 veces. Buscando la causa | `agent/transferencia` |
 
 El sustrato se elige por evidencia, en este orden: la red que mejor aprende, después la que aprende
@@ -426,7 +426,7 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    llegar al máximo, y con ese premio una red satisfecha no tiene con qué mejorar. Hay que medir si alcanza con el resultado del propio
    desafío, acertar o fallar, como premio aparte de la energía.
 25. **Sacar lo que sobra** (metadato: 2026-12-27; rama `agent/necesaria`). La regla 11 aplicada al default: 15 de sus 27 funciones y partes nunca se probaron
-   sacándolas. Las tandas 1 a 3 están medidas y las cuatro que sobran salen juntas en la red reducida ([6.38](#638-qué-es-necesario-auditoría-del-default)).
+   sacándolas. Las tandas 1 a 3 están medidas; las cuatro que sobran solas, sacadas juntas, atrasan el aprendizaje ([6.38](#638-qué-es-necesario-auditoría-del-default)).
 
 **Orden y alcance** (metadato: 2026-12-27). Los puntos 17, 21 y 22, salvo la práctica en copia ya construida, no empiezan hasta cerrar tres preguntas: si los recuerdos
 conviven con el sueño o sin él, si las capas pagan, y si lo aprendido sirve en un problema distinto (19, 20 y 23).
@@ -8157,9 +8157,9 @@ dice, el default es el que no duerme; las enmiendas 4 y 6 usan semillas distinta
 
 ### 6.38 Qué es necesario: auditoría del default
 
-**Tandas 1 a 3 medidas.** Sobran cuatro cosas: la segunda propagación, la ráfaga de base, los modos «aprender» y «consolidado» y los sesgos. Sin las dos primeras la red gasta 64 a 67 % menos y no se
-demuestra ninguna pérdida. Hacen falta las trazas, el crítico, el premio por progreso, el período crítico, la compuerta, la necesidad de energía, la norma del paso y las ocultas en el actor. La necesidad de información, la
-parte prospectiva del hambre, la modulación por emoción y las entradas no sensoriales quedan: no está demostrado que sobren. El default no cambia hasta medir la red reducida, con las que sobran sacadas a la vez. La regla 11 de [2.5](#25-plan-de-investigación-por-etapas) pide que cada función
+**Cuatro piezas sobran solas y no se pueden sacar juntas.** Son la segunda propagación, la ráfaga de base, los modos «aprender» y «consolidado» y los sesgos. Sin las cuatro la red gasta 63 a 72 % menos, vive más en W4 y termina igual en
+los juegos, pero aprende más tarde: domina CartPole 1 917 pasos después y el Pong alto 10 060 después. **El default no cambia.** Hacen falta las trazas, el crítico, el premio por progreso, el período crítico, la compuerta, la necesidad de
+energía, la norma del paso y las ocultas en el actor. La necesidad de información, la parte prospectiva del hambre, la modulación por emoción y las entradas no sensoriales quedan: no está demostrado que sobren. La regla 11 de [2.5](#25-plan-de-investigación-por-etapas) pide que cada función
 del default haga falta, y que se pruebe sacándola. Antes de medir, de 27 funciones y partes, 6 tenían la necesidad demostrada en la red vigente, 6 contra un default que
 ya no es, y 15 nunca se habían probado sacándolas. Dos de esas 15 no hacen nada por el aprendizaje, por construcción, y son una parte grande del
 gasto. Criterios en `experiments/necesaria_criterios.json`; banco en `experiments/exp_necesaria.py`; cada pieza se saca con
@@ -8304,6 +8304,32 @@ resultado nuevo.
 - **Ocultas en el actor** (tanda 5, solo esta). Sin ellas Pong pierde 2.1 niveles de 13.95 [1.2, 3.0], 0.095 de tasa final [0.065, 0.125] y 45 000 pasos [17 145, 72 855], con 20 pares: **hacen falta**. En Acrobot, una piloto de `agent/capas`
   da 0 y 5 vidas de 20 que cumplen sin ellas. El crítico que lee solo la entrada se mide en esa rama y acá no se toca.
 - **Lo que queda en duda** pide más de 200 pares en la calle: el desvío pareado de los pasos hasta dominarla es de unos 14 000 a 27 000 pasos.
+
+**La red reducida: daña.** El default 0.3.0 sin las cuatro, sacadas a la vez, contra el default, con semillas nuevas, una mirada e IC del 97.8 %.
+
+| Mundo | n | Medida | Default | Diferencia [IC 97.8 %] | |
+|---|---|---|---|---|---|
+| CartPole | 40 | Pasos hasta el umbral | 16 381 | **+1 917 [231, 3 602]** | daña |
+| | | Retorno final | 405.9 | +2.7 [−12.3, 17.7] | no pierde |
+| Vida de desafíos | 60 | Pasos hasta dominar el Pong alto | 27 819 | **+10 060 [2 180, 17 944]** | daña |
+| | | CartPole / Pong bajo | 9 167 / 28 002 | −282 [−1 386, 821] / +1 476 [−3 517, 6 470] | no pierde / en duda |
+| | | Acierto en las visitas | 0.862 | +0.019 [−0.007, 0.046] | no pierde |
+| Calle | 60 | Pasos hasta dominar la calle cruzada | 18 129 | +5 801 [−1 773, 13 375] | en duda |
+| W4 | 136 | Vida | 28 587 | **+1 385 [454, 2 315]** | mejora |
+| | | Anticipación | 0.949 | **+0.005 [0.001, 0.009]** | mejora |
+| Pong que evoluciona | 90 | Nivel final | 13.71 | −0.26 [−0.95, 0.44] | no pierde |
+| Pong con dificultad fija | 320 | Tasa final | 0.962 | +0.007 [−0.005, 0.020] | no pierde |
+| Acrobot | 30 | Retorno final | −220.8 | **+99.9 [6.0, 193.8]** | mejora |
+| MountainCar | 40 | Retorno final | −200.0 | 0.0 [0.0, 0.0] | las dos en el piso |
+
+- **Para esto era la prueba conjunta.** Ninguna de las cuatro perdía nada sola, y la suma de sus pérdidas medias tampoco lo anunciaba: 7.6 de un margen de 41.5 en CartPole.
+- **Lo que cambia es la velocidad, no el final.** El gasto por paso baja entre 63 % (MountainCar) y 72 % (Pong con dificultad fija).
+- **Contra la mejor versión anterior** de cada mundo: en Pong queda 1.14 niveles por debajo de la de salida de ráfagas sin modos [0.38, 1.91], menos que el margen de 1.46, y el default de hoy ya estaba 0.9 por debajo en esas semillas; en W4 vive 1 327
+  pasos más que sin sueño [473, 2 181]. En CartPole y MountainCar no hay diferencia demostrada.
+- **Desvíos.** Se leyó sin Breakout, decidido antes de mirar: pide unos 1 400 pares y corre una sola vez, con la versión que quede. Los bancos externos no se corrieron porque ninguna de las cuatro piezas existe en su red.
+- **La hipótesis:** gastar menos baja el hambre, y el hambre mantiene abierta la compuerta. La prueba, en curso (enmienda 5): la misma red reducida con los spikes y las sinapsis más caros, para que pague lo mismo que el default, con 200 pares nuevos. Si el
+  atraso desaparece, las piezas sobran y lo que hay que corregir es la señal que abre el aprendizaje. Si sigue, alguna pieza hace un trabajo propio y se devuelve de a una.
+- **La 0.4.0 se mide aparte,** con y sin las cuatro (`experiments/necesaria_v04_criterios.json`, preinscrita y sin correr): cambia la regla de las ocultas, donde actúan la ráfaga y los sesgos.
 
 **Cómo se corrió.** Todo con el núcleo en Rust ([4.6](#46-la-vida-entera-en-rust)). Antes se comprobó, contra la referencia en Python y bit a bit, que da la misma vida en las 51 combinaciones de mundo y
 condición de las tandas 1 a 3, el default incluido, con tres vidas cada una: 10 000 pasos en CartPole y W4, y 55 000, 15 000 y 15 000 en Pong. Las 420 vidas de la piloto se repitieron enteras y dieron igual. Las piezas de la enmienda 3 se
@@ -9632,7 +9658,7 @@ experiments/lanzar_fase4.sh 0 1 100 f4r                     # mundo, fase 4 redu
 | `agent/capas` | capas con la vuelta del error que aprende | en medición |
 | `agent/desafios` | la vida de desafíos y recordar antes de aprender ([6.36](#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender)) | fusionada |
 | `agent/convivencia` y `agent/restituir` | ramas solo en la acción con el sueño encendido; sueño que restituye la actividad de las ocultas | en medición |
-| `agent/necesaria` | qué funciones del default hacen falta (regla 11; [6.38](#638-qué-es-necesario-auditoría-del-default)) | en medición: tandas 1 a 3 completas, sigue la red reducida |
+| `agent/necesaria` | qué funciones del default hacen falta (regla 11; [6.38](#638-qué-es-necesario-auditoría-del-default)) | tandas 1 a 3 y red reducida medidas; en curso, qué causa el atraso |
 | `agent/dendritas` | neurona de dos compartimentos, etapas 1 a 3 y fase 4 (LPL) | fusionada, 417bd6a; etapa 3 cerrada en su forma supervisada |
 | `agent/mundo` | mundo digital, fases 1 a 4 | fases 1 a 3d y f4r fusionadas; fase 4b en pausa |
 | `agent/necesidad` | etapa 4: necesidad 1, 2, 2t y 3 en el mundo digital; mundo de orden 2; banco de conjunciones | fusionada. El cerebro se borró tres veces por el criterio fijado (queda en e0155a0, 751393a y, en tasas, 492430a); necesidad 3 lo restituyó en tasas y es el cerebro por defecto |
