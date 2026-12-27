@@ -14,7 +14,10 @@ nice python3 experiments/juegos_capas.py medir
 nice python3 experiments/juegos_capas.py veredicto > results/capas/juegos_veredicto.txt
 export PRUEBA=sus
 nice python3 experiments/juegos_capas.py medir
+nice python3 experiments/juegos_capas.py medir      # completa los brazos agregados mientras corría
 nice python3 experiments/juegos_capas.py veredicto > results/capas/juegos_sus_veredicto.txt
+nice python3 experiments/desafios_capas.py medir
+nice python3 experiments/desafios_capas.py veredicto > results/capas/desafios_sus_veredicto.txt
 PRUEBA=critico nice python3 experiments/w4_capas.py medir
 PRUEBA=critico nice python3 experiments/w4_capas.py veredicto > results/capas/w4_critico.txt
 unset PRUEBA

@@ -140,5 +140,54 @@
  "columna": "explora_forma - ambas dice si nacer en columna suma en los juegos (regla 11)",
  "enmienda_1": "2026-12-27, antes de correr ninguna vida de esta prueba: pasa de tres brazos a dos por dos más la forma entera, para leer la interacción. Había, por error, -94 para la forma entera en un mensaje de trabajo: ese brazo no se había medido",
  "enmienda_2": "2026-12-27, antes de correr ninguna vida de esta prueba: se agregan los tres brazos en los que el crítico lee solo la entrada. En piloto (acrobot, semillas 12000 a 12019, sin exploración) repone la vuelta que aprende: aprenden 20 de 20, contra 3 de 20 con el crítico leyendo las ocultas; y también mejora al default a la tasa 0.1, 20 contra 16",
- "pregunta_critico": "¿el crítico que lee solo la entrada hace innecesaria la exploración corregida para la vuelta que aprende (ambas_critico - vuelta_critico), y daña algún juego?"
+ "pregunta_critico": "¿el crítico que lee solo la entrada hace innecesaria la exploración corregida para la vuelta que aprende (ambas_critico - vuelta_critico), y daña algún juego?",
+ "desafios": {
+  "guiones": [
+   "secuencia",
+   "calle"
+  ],
+  "semillas": [
+   13200,
+   13299
+  ],
+  "brazos": [
+   "default",
+   "critico",
+   "vuelta",
+   "vuelta_critico",
+   "ambas",
+   "ambas_critico"
+  ],
+  "pares": [
+   [
+    "critico",
+    "default"
+   ],
+   [
+    "vuelta",
+    "default"
+   ],
+   [
+    "vuelta_critico",
+    "vuelta"
+   ],
+   [
+    "vuelta_critico",
+    "default"
+   ],
+   [
+    "ambas_critico",
+    "ambas"
+   ],
+   [
+    "ambas",
+    "default"
+   ]
+  ],
+  "medidas": "rapidez: menos los pasos hasta dominar, sumados en las fases. sabe: acierto de la última copia congelada en cada desafío de la vida. visitas (secuencia): acierto en las visitas al azar",
+  "por_que": "el crítico que lee solo la entrada puede no distinguir situaciones que piden contexto"
+ },
+ "donde_espero_que_pierda": "escrito antes de correr los brazos del crítico en Pong, atrapar, montana, los desafíos y W4 a escala. El valor de un estado de Pong depende de una relación, la pelota contra la paleta, que una lectura lineal de la entrada no puede formar y las ocultas sí. Espero que critico pierda contra default, y vuelta_critico contra vuelta, en el nivel de Pong, y en la rapidez de secuencia y de calle, que tienen dos Pong. En atrapar, por lo mismo, una pérdida menor. En W4 espero una pérdida chica de vida. No espero pérdida en MountainCar ni en Acrobot, y en CartPole no sé: hay una vida de prueba de cada brazo, una mejor y otra peor. 6.34 lo refuta como pieza general si baja la vida en W4 o el juego en Pong",
+ "dos_preguntas": "el informe separa «la exploración hace falta para la vuelta que aprende» (ambas_critico contra vuelta_critico en Acrobot y en los otros) de «la exploración hace falta para la red» (explora contra default, y ambas_critico contra vuelta_critico, en MountainCar)",
+ "enmienda_3": "2026-12-27: se agregan la vida de desafíos y la predicción de dónde pierde. Se habían corrido unas pocas vidas de acrobot de los brazos viejos de esta prueba, y ninguna de los brazos del crítico, salvo una de prueba en carro con la semilla 12000 y otra en los desafíos"
 }
