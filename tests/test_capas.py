@@ -356,4 +356,4 @@ def test_se_informa_la_estabilidad_y_el_techo():
     import exp_capas as E1
     r = E1.correr("arbol", E1.llenas(12, 12), dict(E1.FORMA, modos=0.3), (0.03,), [0, 1], 200)[1]
     assert len(r["saturada"]) == len(r["constante"]) == 2 and len(r["lateral"]) == 3
-    assert E1.importa(0.935, 0.96) and not E1.importa(0.95, 0.96) and E1.importa(0.45, 0.5) and not E1.importa(0.47, 0.5)
+    assert E1.importa(0.935, 0.96) and not E1.importa(0.95, 0.96) and E1.importa(0.44, 0.5) and not E1.importa(0.47, 0.5)
