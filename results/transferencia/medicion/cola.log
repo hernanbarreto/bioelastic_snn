@@ -1224,3 +1224,10 @@ acrobot ant s41226 cpu 3s final -93.850 llega True pasos_hasta 41644.000 episodi
 acrobot antsol s41226 cpu 3s final -93.850 llega True pasos_hasta 41644.000 episodios 1823 spikes 1110.668 exitos 1795 alguna_cima True primer_exito 5369.000 primer_exito_episodio 11.000
 acrobot default s41227 cpu 2s final -88.990 llega True pasos_hasta 80010.000 episodios 1490 spikes 1065.621 exitos 1407 alguna_cima True primer_exito 15343.000 primer_exito_episodio 31.000
 acrobot ant s41227 cpu 2s final -95.850 llega True pasos_hasta 38917.000 episodios 1767 spikes 997.013 exitos 1739 alguna_cima True primer_exito 6488.000 primer_exito_episodio 13.000
+acrobot antsol s41227 cpu 2s final -95.850 llega True pasos_hasta 38917.000 episodios 1767 spikes 997.013 exitos 1739 alguna_cima True primer_exito 6488.000 primer_exito_episodio 13.000
+acrobot default s41228 cpu 3s final -95.210 llega True pasos_hasta 67561.000 episodios 1584 spikes 835.852 exitos 1501 alguna_cima True primer_exito 7851.000 primer_exito_episodio 16.000
+acrobot ant s41228 cpu 2s final -99.150 llega True pasos_hasta 31238.000 episodios 1833 spikes 936.629 exitos 1820 alguna_cima True primer_exito 6321.000 primer_exito_episodio 13.000
+acrobot antsol s41228 cpu 2s final -99.150 llega True pasos_hasta 31238.000 episodios 1833 spikes 936.629 exitos 1820 alguna_cima True primer_exito 6321.000 primer_exito_episodio 13.000
+acrobot default s41229 cpu 2s final -102.490 llega True pasos_hasta 67043.000 episodios 1577 spikes 1184.438 exitos 1506 alguna_cima True primer_exito 13884.000 primer_exito_episodio 28.000
+acrobot ant s41229 cpu 2s final -102.180 llega True pasos_hasta 33944.000 episodios 1729 spikes 1057.941 exitos 1710 alguna_cima True primer_exito 6342.000 primer_exito_episodio 13.000
+acrobot antsol s41229 cpu 2s final -102.180 llega True pasos_hasta 33944.000 episodios 1729 spikes 1057.941 exitos 1710 alguna_cima True primer_exito 6342.000 primer_exito_episodio 13.000
