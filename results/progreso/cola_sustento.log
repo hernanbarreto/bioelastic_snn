@@ -332,3 +332,7 @@ montana sus s4327 cpu 63s final -200.000 llega False pasos_hasta 100000.000 exit
 montana default s4328 cpu 63s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 968.751
 montana sus s4328 cpu 62s final -200.000 llega False pasos_hasta 100000.000 exitos 65 alguna_cima True primer_exito 5748.000 primer_exito_episodio 29.000 episodios 513 spikes 1201.187
 == 2026-12-27T03:25:30Z bash experiments/esperar_turno.sh env PIEZA=sil FORMA=sus python3 experiments/medir_silencio.py correr
+On branch agent/progreso
+Your branch is up to date with 'origin/agent/progreso'.
+
+nothing to commit, working tree clean
