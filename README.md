@@ -1591,9 +1591,9 @@ en MountainCar, donde da igual. La tabla de velocidad contra Python es de antes 
 | Pieza | Qué falta | Tamaño estimado | Costo por vida en la placa |
 |---|---|---|---|
 | `soltar` | dos medias de lo ganado y lo perdido y un término en el actor | 30 líneas | casi nulo |
-| Marco propio (`marco`) | la coordenada de cada línea y tres rasgos más en la lectura | 80 líneas | menos de 2 KB; la lectura crece en tres columnas |
+| Marco propio (`marco`) | la coordenada de cada línea y tres rasgos más en la lectura | 80 líneas | de 2 a 4 KB; la lectura crece en tres columnas |
 | Retomar una vida empezada | meter en el lote un hipocampo con recuerdos; hoy solo entran recién nacidas | 120 líneas en Rust, nada en el motor | ninguno |
-| Suficiencia y ramas | la prueba de los fallos, guardar y abrir ramas, los casos y la práctica | 800 líneas, casi todas de vida en vida | con ramas de la acción, unos 25 KB; en toda la red, 200 KB o más |
+| Suficiencia y ramas | la prueba de los fallos, guardar y abrir ramas, los casos y la práctica | 800 líneas, casi todas de vida en vida | con 8 ramas de la acción, de 21 a 38 KB; en toda la red, de 112 a 198 |
 | Vida de desafíos | el guion, el ojo común y que cada vida esté en un juego distinto, porque pasan de fase a destiempo. Los exámenes pueden seguir en Rust si una vida se puede sacar a mitad de camino | 400 líneas, y lo de retomar; con ramas, también lo suyo | los hilos de un grupo se separan mientras juegan juegos distintos |
 | W4 | el mundo y el agente enteros: ínsula, Pavlov, reflejos, apuesta y crianza | 900 líneas | las vidas terminan en momentos distintos: hay que reponer las que mueren o desperdiciar su lugar |
 
