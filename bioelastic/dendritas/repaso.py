@@ -523,14 +523,16 @@ class HipocampoEpisodico(Hipocampo):
             if ep is not None and not ep.refutado:
                 ep.h = h.copy()
 
+    POR_ID = ("episodios", "ofrecidos")
+
     def __deepcopy__(self, memo):
         """La copia conserva sus episodios: están guardados por el id de su asamblea, y las asambleas copiadas tienen otro."""
         q = object.__new__(type(self))
         memo[id(self)] = q
-        q.__dict__.update({k: copy.deepcopy(v, memo) for k, v in self.__dict__.items() if k not in ("episodios", "ofrecidos")})
-        for k in ("episodios", "ofrecidos"):
-            d = getattr(self, k)
-            setattr(q, k, {id(b): copy.deepcopy(d[id(a)], memo) for a, b in zip(self.asambleas, q.asambleas) if id(a) in d})
+        q.__dict__.update({k: copy.deepcopy(v, memo) for k, v in self.__dict__.items() if k not in self.POR_ID})
+        for k in self.POR_ID:
+            d, P = getattr(self, k), [(id(a), id(b)) for a, b in zip(self.asambleas, q.asambleas)]
+            setattr(q, k, {b for a, b in P if a in d} if isinstance(d, set) else {b: copy.deepcopy(d[a], memo) for a, b in P if a in d})
         return q
 
     def _claves(self, X: np.ndarray) -> list[bytes]:

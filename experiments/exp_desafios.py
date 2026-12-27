@@ -332,7 +332,7 @@ def vivir_nucleo(nombre: str, cond: str, semilla: int, C: dict | None = None) ->
     archivar = bool(opc.get("fotos")) and cond == "default"
     p = nucleo.pedido_desafios(guion(nombre, semilla, C), len(opc["fases"]), C["desafios"], semilla, cerebro=CONDICIONES[cond],
                                ojo=opc.get("ojo", "comun"), cobro=COBRO.get(cond, 1.0), fotos=archivar,
-                               **{k: opc[k] for k in ("examen", "serie", "adelanto", "injerto", "politica") if k in opc})
+                               **{k: opc[k] for k in ("examen", "serie", "adelanto", "injerto", "politica", "examen_borradas") if k in opc})
     r = nucleo.vidas_desafios([p])[0]
     archivo = r.pop("fotos", None)
     if archivo:
@@ -670,9 +670,9 @@ def leer_mantenimiento() -> dict:
     M, f = {g: list(v.values()) for g, v in R["semillas"].items()}, C["eleccion"]["forma"]
     L = lambda g, c: cargar(g, c, M[g])  # noqa: E731
 
-    def a_prueba(r):            # pasos con una rama a prueba: hasta el suceso siguiente
+    def a_prueba(r):            # pasos a prueba en ramas que terminan cayendo; los de la que se sostiene no se pierden
         H = r["ramas"]
-        return float(sum(H[i + 1][0] - h[0] for i, h in enumerate(H[:-1]) if h[1] == "prueba"))
+        return float(sum(H[i + 1][0] - h[0] for i, h in enumerate(H[:-1]) if h[1] == "prueba" and H[i + 1][1] != "alcanza"))
     out = {}
     for p in [x for x in (f + "_man", f + "_man_tope") if x in CONDICIONES]:
         A, B = L("secuencia", p), L("secuencia", f)

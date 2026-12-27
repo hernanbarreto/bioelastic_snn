@@ -310,11 +310,18 @@ def w4(conds: str, a: int, z: int) -> None:
 def igualdad(conds: str, semillas: str = "10000,10001,10002") -> None:
     """Las mismas vidas de diseño en Python y en Rust, clave por clave. Sale con error si alguna difiere."""
     import exp_desafios as X
+
+    from bioelastic.mundo.nucleo import SinNucleo
     C, malas = X.criterios(), []
     for g in ("secuencia", "calle"):
         for c in X.resolver(conds):
             for s in map(int, semillas.split(",")):
-                a, b = (json.loads(json.dumps(f(g, c, s, C))) for f in (X.vivir, X.vivir_nucleo))
+                try:
+                    b = json.loads(json.dumps(X.vivir_nucleo(g, c, s, C)))
+                except SinNucleo as e:          # exp_desafios.correr la corre en Python
+                    print(g, c, "solo en Python:", e, flush=True)
+                    break
+                a = json.loads(json.dumps(X.vivir(g, c, s, C)))
                 d = [k for k in sorted(set(a) | set(b)) if k not in ("segundos", "codigo", "motor", "pasos_por_segundo") and a.get(k) != b.get(k)]
                 print(g, c, s, "igual" if not d else d, a["segundos"], b["segundos"], flush=True)
                 malas += [(g, c, s)] * bool(d)

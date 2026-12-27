@@ -273,9 +273,9 @@
     ]
    }
   },
-  "principal": "pasos hasta descartar o sostener, a prueba, por vida, y acierto en las visitas",
+  "principal": "acierto en las visitas. Se informan los pasos a prueba en ramas que terminan cayendo y las ramas que quedan. Los pasos a prueba solos no son un costo: en 60 pares de diseño reconocer los duplicó y mejoró las visitas en los tres desafíos",
   "no_borrar_lo_que_sirve": "cada rama borrada se examina, sola, en todos los desafíos vistos, contra la mejor de las que quedan. Se informa la pérdida media y la parte que pierde más de 0.1. Si pasa de 1 en 20, la regla de borrar está mal aunque las visitas mejoren",
-  "entra": "si bajan los pasos a prueba o sube el acierto en las visitas, sin daño en las visitas, en el examen final ni en la quietud",
+  "entra": "si sube el acierto en las visitas sin dañar ninguno. Si no cambia las visitas y deja menos ramas, entra como ahorro de memoria. En los dos casos, sin daño en el examen final, en la quietud ni en la calle",
   "cuando": "despierta, en dos momentos que ya existen. Se probó solo al entrar en reposo: en 4 vidas de diseño borró una sola rama, porque el Pong alto nunca llega al reposo y las ramas a medias se juntan ahí",
   "umbral": "0.15 de distancia media entre lo que eligen. En 6 vidas de diseño, las parejas que sabían lo mismo dieron hasta 0.11 y las que no, 0.19 o más",
   "calle": "la calle cerrada se ve igual y pide lo contrario: es donde juntar podría borrar lo que sirve. Mismas medidas, y pasos al volver"
@@ -288,5 +288,10 @@
  "eleccion_por": {
   "ram_tod": 0.614760597861792,
   "ram_tod_previo": 0.6910569615031186
+ },
+ "diseno_60_pares": {
+  "que": "semillas 10100 a 10159, en Rust, para fijar tamaños. No confirman nada",
+  "dormir": "en la vida de desafíos dormir no se nota: visitas -0.014, 0.001 y -0.013 contra la red sin sueño, los tres IC del 95 % con el 0 adentro. Con ramas en la acción tampoco: CartPole tras los nuevos -0.007 [-0.097, 0.082]. No confirma la sospecha del primer sondeo de que el sueño arruina las ramas",
+  "tamano": "con 100 pares el IC del 97.5 % de las visitas a CartPole es de 0.03 a 0.06 a cada lado, y el corte de daño ahí es de 0.07; en los Pong, de 0.01 a 0.03. Con 400, la mitad"
  }
 }

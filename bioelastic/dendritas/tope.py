@@ -56,6 +56,8 @@ class EpisodioConError(Episodio):
 
 
 class HipocampoConTope(HipocampoEpisodico):
+    POR_ID = (*HipocampoEpisodico.POR_ID, "del_repaso", "miradas", "pruebas")
+
     def __init__(self, n_entrada: int, semilla: int, bytes_corteza: int, piso: int, tope: float | None = 1.0,
                  suelta: str = "firme", fundir: bool = True, n_ausente: int = 100, **kw):
         if suelta not in ("firme", "azar", "error"):
