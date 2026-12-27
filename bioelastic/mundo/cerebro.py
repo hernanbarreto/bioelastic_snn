@@ -48,7 +48,9 @@ semillas nuevas, anticipa 0.187 más, vuelve a anticipar tras reglas nuevas en 6
 1 061 y vive 7 592 pasos más que la misma red con la salida de H3c. Desde la prueba formal de 6.14, la
 plasticidad usa la velocidad propia por modo (modos=0.3) con la tasa 0.3: en W4, con 272 semillas
 nuevas, anticipa 0.952 contra 0.830 y vive 9 986 pasos más que el default anterior (salida en log-odds
-con la tasa 0.1, sin modos). Es el cerebro por defecto del agente.
+con la tasa 0.1, sin modos). Desde la versión 0.3.0 duerme: el sueño de episodios, por necesidad y seguro (README 6.26;
+SUENO_DEFECTO), que gana en los tres bancos y no daña W4 ni Pong. sueno=None es el default anterior, bit a bit. Es el
+cerebro por defecto del agente.
 
 Proyección ortogonal hebbiana (etapa 5, segunda prueba; proyeccion.py): con proyeccion = tau > 0, cada
 capa plástica tiene un circuito lateral que aprende con la regla hebbiana generalizada el subespacio de
@@ -100,8 +102,8 @@ deuda sostenida baja la actividad y el gasto, en percibir y en aprender; con la 
 siempre. No toca la temperatura, el actor ni el crítico. Con "fijo", m es 1 siempre: el control que no mira la
 energía.
 
-Sueño (README 6.13, 6.18 y 6.23; dendritas/repaso.py): con sueno = {...} el cerebro tiene el hipocampo
-generativo. Con "umbral" y "repasos_por_unidad", duerme por presión (6.18). Con "theta_on", duerme por
+Sueño (README 6.13, 6.18, 6.23 y 6.26; dendritas/repaso.py): el default tiene el hipocampo de episodios de
+SUENO_DEFECTO; con otro sueno = {...}, el hipocampo generativo; con sueno=None, no duerme. Con "umbral" y "repasos_por_unidad", duerme por presión (6.18). Con "theta_on", duerme por
 necesidad (6.23): cada n_sonda eventos de aprendizaje se sondea a sí mismo con muestras generadas, y
 duerme si detecta el olvido de lo ausente (VigilanciaOlvido), con disparo de Schmitt y control de
 realidad. Las sondas se cobran como aprender (spk_sonda); dormida, la traza de la velocidad por modo
@@ -165,6 +167,14 @@ baja y nada la cambia. W_x aprende siempre que haya algo por conocer: la memoria
 preferencias y el silencio solo decide cuándo se usan, así que tras un premio aislado el sesgo se calla y, si el premio
 no vuelve, la red retoma lo que ya sabía hacer.
 
+Lo que sabe la sustenta (sustento=True, con silencio; candidata): el hambre se saca usando lo que se sabe, y se explora por
+necesidad solo cuando lo que se sabe no paga. La red lleva la cuenta de lo cobrado que todavía no gastó, C: suma su
+ingreso (el cambio de energía más el gasto propio) y resta el gasto, sin bajar de 0. Con C > 0 lo que sabe viene pagando
+lo que gasta y el sesgo no se expresa; con C = 0 nunca cobró, o ya se gastó todo lo que cobró. Ingreso menos gasto es el
+cambio de energía, así que alcanza con la energía. Un premio P calla el sesgo los P / gasto pasos que ese premio paga, y
+nada más. C no pasa de E_eq, la reserva que la red busca tener: haber cobrado mucho alguna vez no la deja sin explorar
+para siempre. No hay umbral.
+
 La suficiencia es el reposo (candidata; suficiencia = True o un dict; suficiencia.py; README 2.5, regla 10). Lo que abre
 la plasticidad es el riesgo de que lo que sabe no alcance, leído en sus fallos y su gasto, y no la energía que tiene. Si no
 alcanza, aprende como el default. Si alcanza, está en reposo atento: ni el actor, ni el crítico, ni la corteza cambian, y no
@@ -182,7 +192,8 @@ Dos piezas ya hechas, encendidas solo en reposo:
 
 Recordar antes de aprender (candidata; ramas = N > 0, el máximo de ramas; pide la suficiencia; ramas.py). Cada neurona tiene varias
 ramas y una sola abierta. Lo que alcanza se guarda; cuando deja de alcanzar, prueba lo guardado sin cambiarlo, y solo si nada alcanza
-aprende, en una rama nueva.
+aprende, en una rama nueva. Con ramas = {"donde": "accion", ...} solo el actor y el crítico tienen ramas: la corteza es una, la leen
+todas y la cuida el sueño del default.
 """
 from __future__ import annotations
 
@@ -202,6 +213,11 @@ COMPUERTAS = ("siempre", "deficit", "azar", "alostatica", "alostatica_sorpresa",
 
 
 SALIDAS = ("h3c", "logodds")
+
+# el sueño del default (README 6.26): de episodios, por necesidad y seguro, con los parámetros con que se midió
+SUENO_DEFECTO = {"memoria": "episodica", "por_asamblea": 50, "n_dg": 512, "k_dg": 16, "n_sonda": 100, "muestras": 4,
+                 "max_ausentes": 8, "n_ausente": 100, "max_repasos": 2000, "chequeo": 50, "margen_fiel": 1e9, "k": 12,
+                 "seguro": True, "bloque": 20, "repasos_por_paso": 10, "theta_on": 0.02}
 
 
 class _RedH3c(RateNet):
@@ -259,13 +275,13 @@ class CerebroTasas(AprendizTresFactores):
                  kappa: float = 0.5, tau_balance: float = 100.0, tau_error: float = 100.0,
                  sentidos=None, eps_pred: float = 0.05, theta: float = 0.7, delta: float = 0.05,
                  tau_lento: float = 1000.0, periodo_critico: int = 4000, proyeccion: float = 0.0,
-                 salida: str = "logodds", modos: float = 0.3, sueno: dict | None = None, rala: int = 0,
+                 salida: str = "logodds", modos: float = 0.3, sueno: dict | None = SUENO_DEFECTO, rala: int = 0,
                  rala_activas: int = 16, repaso: dict | None = None, tercer_factor: float = 0.0,
                  accion_reposo: int | None = 0, compuerta_accion: dict | None = None,
                  consolidacion: dict | None = None, bajo_consumo: dict | None = None,
                  curiosidad: float = 0.0, prospectiva=(), desconocido: float = 0.0, explorar: float = 0.0,
                  tau_explorar: float = 4000.0, silencio: bool = False,
-                 suficiencia: bool | dict | None = None, precios=(0.0004, 1.0e-6, 4.0e-8),
+                 sustento: bool = False, suficiencia: bool | dict | None = None, precios=(0.0004, 1.0e-6, 4.0e-8),
                  ramas: int | dict = 0):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
@@ -341,6 +357,10 @@ class CerebroTasas(AprendizTresFactores):
         self.w_exp = float(explorar)
         self.tau_exp = float(tau_explorar)
         self.silencio = bool(silencio)
+        self.sustento = bool(sustento)
+        if self.sustento and not (self.silencio and self.w_exp > 0):
+            raise ValueError("sustento pide explorar y silencio")
+        self.cobrado = 0.0          # lo cobrado que todavía no gastó (solo con sustento)
         self.potencia = 0.0         # media móvil del cuadrado del cambio de energía por paso (solo con silencio)
         self.sesgo_exp = np.zeros(n_acciones)
         if self.w_exp > 0:
@@ -366,6 +386,7 @@ class CerebroTasas(AprendizTresFactores):
         # repasos_por_paso muestras generadas por paso, que se cobran como aprender
         self.hip = self.presion = self.sn = None
         self.pendientes = 0
+        self._durmio = False        # el paso anterior fue de sueño
         self._chequeo = 0
         self.sueno_reposo = False
         # dormida, el acto de reposo del mundo (0: esperar en W4); None repite el último acto
@@ -503,12 +524,24 @@ class CerebroTasas(AprendizTresFactores):
             self.cuenta.update(modo_bajo=0.0)
 
         self.ram = None
+        self.ram_accion = False
         if ramas:
-            if self.suf is None or self.cadenas or sueno or self.plasticidad != "completa":
-                raise ValueError("ramas pide la suficiencia y toda la plasticidad, y no se combina con la consolidación ni con el sueño")
-            self.ram = Ramas([self.W_a.w, self.w_c.w, *self.red.W[1:], *self.red.b[1:]], self.red.sizes[0],
-                             **({**ramas, "azar": semilla if ramas.get("azar") else None} if isinstance(ramas, dict) else
-                                {"maximo": int(ramas)}))
+            kr = dict(ramas) if isinstance(ramas, dict) else {"maximo": int(ramas)}
+            donde = kr.pop("donde", "toda")
+            if donde not in ("accion", "toda"):
+                raise ValueError(f"ramas: donde {donde!r}: accion o toda")
+            self.ram_accion = donde == "accion"
+            if self.suf is None or self.cadenas or self.plasticidad != "completa" or self.sueno_reposo:
+                raise ValueError("ramas pide la suficiencia y toda la plasticidad, y no se combina con la consolidación ni con el sueño "
+                                 "solo en reposo")
+            if sueno and not self.ram_accion:
+                raise ValueError("ramas en toda la red no se combinan con el sueño, que cambiaría la rama abierta: sueno=None, "
+                                 "o ramas solo en la acción")
+            kr["azar"] = semilla if kr.get("azar") else None
+            vivos = [self.W_a.w, self.w_c.w]
+            if not self.ram_accion:
+                vivos += [*self.red.W[1:], *self.red.b[1:]]
+            self.ram = Ramas(vivos, self.red.sizes[0], **kr)
             self.cuenta.update(syn_ramas=0.0)
 
     # ------------------------------------------------------------------ compuerta
@@ -528,7 +561,7 @@ class CerebroTasas(AprendizTresFactores):
 
     def probabilidad_evento(self, necesidad: float, E: float | None = None) -> float:
         c = self.compuerta
-        if self.sabe:
+        if self.sabe or (self.ram_accion and self._vigila):      # con ramas solo en la acción se practica con la corteza quieta
             return 0.0
         if c == "siempre" or 0 < self.cuenta["pasos"] <= self.periodo_critico:
             return 1.0
@@ -553,7 +586,9 @@ class CerebroTasas(AprendizTresFactores):
         self._valido_ant = bool(valido) and hubo
 
     def _resultado(self, simbolo: int, valido: bool, necesidad: float, E: float | None = None) -> None:
-        if self.suf is not None and E is not None and self._E_prev is not None:
+        # con ramas, lo que pasó mientras dormía no juzga a la rama abierta: no decidió ella, y el gasto fue del sueño
+        dormia, self._durmio = self._durmio and self.ram is not None, False
+        if self.suf is not None and E is not None and self._E_prev is not None and not dormia:
             antes = self._vigila
             b, s, y = self.precios      # lo que gastó en el paso anterior, que el mundo ya cobró
             # la sorpresa es la de g3: el error de anticipación reciente pasó al habitual
@@ -572,6 +607,10 @@ class CerebroTasas(AprendizTresFactores):
             if otra:                    # las trazas eran de los pesos de la otra rama
                 self.W_a.eleg[...] = 0.0
                 self.w_c.eleg[...] = 0.0
+        elif dormia:
+            n = self.ram.sostener()
+            self._syn += n
+            c["syn_ramas"] += n
         c["pasos"] += 1
         c["necesidad"] += float(np.clip(necesidad, 0.0, 1.0))
         self._nec, self._E = necesidad, E
@@ -581,6 +620,8 @@ class CerebroTasas(AprendizTresFactores):
                 self.balance += self.a_bal * ((E - self._E_prev) - self.balance)
                 if self.silencio:
                     self.potencia += self.a_bal * ((E - self._E_prev) ** 2 - self.potencia)
+                if self.sustento:
+                    self.cobrado = min(self.g.E_eq, max(0.0, self.cobrado + (E - self._E_prev)))
             self._E_prev = E
             if self.bc is not None:
                 # la señal de deuda: la necesidad de energía de g3, filtrada (la escala lenta de la leptina)
@@ -775,6 +816,7 @@ class CerebroTasas(AprendizTresFactores):
         símbolo de la asamblea como enseñanza del apical de salida y la misma plasticidad; sin
         entrada sensorial ni detectores. Los spikes y las sinapsis se cobran como aprender."""
         c = self.cuenta
+        self._durmio = True
         c["pasos_dormido"] += 1
         m = min(self.repasos_por_paso, self.pendientes)
         g = self.sn.generar(m) if self.sn is not None else self.hip.generar(m)
@@ -948,6 +990,8 @@ class CerebroTasas(AprendizTresFactores):
             S = self.balance ** 2 / self.potencia if self.potencia > 0 else 0.0
             self.cuenta["silencio"] = self.cuenta.get("silencio", 0.0) + S
             n_exp *= S
+        if self.sustento and self.cobrado > 0.0:
+            n_exp = 0.0
         return n_exp
 
     def _sesgo_explorar(self) -> np.ndarray:

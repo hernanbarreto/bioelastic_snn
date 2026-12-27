@@ -1,4 +1,5 @@
 """Una vida de desafíos con una sola red y la suficiencia como reposo (mundo/desafios.py, mundo/suficiencia.py)."""
+import copy
 import pathlib
 import sys
 
@@ -223,7 +224,7 @@ def test_mientras_aprende_las_protecciones_no_cambian_nada(versiones):
     import exp_desafios as X
     versiones["x"] = dict(X.CONDICIONES["suf_con_sue"], suficiencia=dict(tasa=1e-9))
     A = []
-    for v in ("default", "x"):
+    for v in ("sin_sueno", "x"):
         ag = D.agente(5, v)
         m = D.MundoDesafios([{"juego": "carro", "pasos": 5000}, {"juego": "pong", "pasos": 1500}], 5)
         _jugar(ag, m, 6499)
@@ -472,9 +473,9 @@ def test_la_memoria_tiene_tope_y_cada_rama_cuesta():
 
 def test_las_ramas_en_la_red(versiones):
     """Mientras aprende es el default; en reposo guarda; al abrir otra rama cambia toda la red y lo guardado queda igual."""
-    versiones["abierta"] = dict(suficiencia=dict(tasa=1e-9), ramas=4)
+    versiones["abierta"] = dict(suficiencia=dict(tasa=1e-9), ramas=4, sueno=None)
     A = []
-    for v in ("default", "abierta"):
+    for v in ("sin_sueno", "abierta"):
         ag, m = D.agente(5, v), D.MundoDesafios([{"juego": "pong", "pasos": 5000}], 5)
         o, antes = m.observar(), 0.0
         for _ in range(4999):
@@ -485,7 +486,7 @@ def test_las_ramas_en_la_red(versiones):
         A.append(_pesos(ag))
     # sin cobrarle las dos medias de lo que se ve, la vida es la del default bit a bit
     assert all(np.array_equal(x, y) for x, y in zip(*A)) and ag.red.ram.R == [] and ag.red.cuenta["syn_ramas"] > 0
-    versiones["x"] = dict(suficiencia=True, ramas=4, periodo_critico=0)
+    versiones["x"] = dict(suficiencia=True, ramas=4, periodo_critico=0, sueno=None)
     ag, m = D.agente(2, "x"), D.MundoDesafios([{"juego": "pong", "pasos": 9000}], 2)
     r = ag.red
     r.ram.minimo = 10 ** 9
@@ -502,7 +503,8 @@ def test_las_ramas_en_la_red(versiones):
     r.suf.A = r.suf.h + 1
     _jugar(ag, m, 1)
     assert r.ram.prueba and r.sabe and (r.W_a.w == 7.0).all() and np.array_equal(r.red.W[1], g[2])
-    for k in (dict(ramas=4), dict(ramas=4, suficiencia=True, consolidacion=dict(variables=2, tau=200.0))):
+    for k in (dict(ramas=4, sueno=None), dict(ramas=4, suficiencia=True, sueno=None, consolidacion=dict(variables=2, tau=200.0)),
+              dict(ramas=4, suficiencia=True), dict(ramas=dict(donde="corteza"), suficiencia=True)):
         versiones["mal"] = k
         with pytest.raises(ValueError, match="ramas"):
             D.agente(0, "mal")
@@ -695,7 +697,7 @@ def test_la_evidencia_no_se_deja_enganar_por_mirar_muchas_veces():
 def test_practicar_en_la_red(versiones):
     """La copia aprende y lo guardado no cambia; dos fallos la descartan; el examen es con la original."""
     import exp_desafios as X
-    versiones["x"] = dict(suficiencia=True, ramas=dict(maximo=4, practica=True), periodo_critico=0)
+    versiones["x"] = dict(suficiencia=True, ramas=dict(maximo=4, practica=True), periodo_critico=0, sueno=None)
     ag, m = D.agente(2, "x"), D.MundoDesafios([{"juego": "pong", "pasos": 9000}], 2)
     r = ag.red
     r.ram.minimo = 10 ** 9
@@ -735,3 +737,118 @@ def test_la_lectura_de_la_practica(tmp_path, monkeypatch, capsys):
     r = X.leer_practica()
     assert set(r) == {"quieta_larga", "quieta_larga_carro"}
     assert all(q["n"] == 2 and set(q["contra default"]) == {"mejora", "ic", "no_inferior", "gana"} and "cumple" in q for q in r.values())
+
+
+# ---------------------------------------------------------------- ramas solo en la acción, sobre el default que duerme
+ACC = dict(maximo=4, donde="accion")
+
+
+def _dormir(r, repasos):
+    """La alarma ya sonó y hay un rato seguro: duerme esos repasos."""
+    r.pendientes = repasos
+
+
+def _con_dos_ramas(versiones, **kw):
+    """Aprende Pong 3 000 pasos, lo guarda y abre una rama nueva. Devuelve la red en reposo con la segunda abierta."""
+    versiones["acc"] = dict(suficiencia=True, ramas=dict(ACC, **kw), periodo_critico=0)
+    ag, m = D.agente(2, "acc"), D.MundoDesafios([{"juego": "pong", "pasos": 20000}], 2)
+    r = ag.red
+    r.ram.minimo = 10 ** 9
+    _jugar(ag, m, 3000)
+    r.ram.R.clear()
+    r.ram.actual = None
+    r.ram.guardar(True)
+    r.ram.actual = None
+    r.W_a.w[:] += 0.01
+    r.ram.guardar(True)
+    r.suf.premio, r.suf.costo, r.suf.cerrada, r.suf.A, r.suf.h = 0.15, 0.1, True, 0.0, 1e9
+    return ag, m
+
+
+def test_ramas_en_la_accion_mientras_aprende_es_el_default_que_duerme(versiones):
+    """Sin cobrar las medias de lo que se ve, la vida es la del default bit a bit, sueño incluido."""
+    versiones["abierta"] = dict(suficiencia=dict(tasa=1e-9), ramas=ACC)
+    A = []
+    for v in ("default", "abierta"):
+        ag = D.agente(5, v)
+        m = D.MundoDesafios([{"juego": "carro", "pasos": 5000}, {"juego": "pong", "pasos": 3000}], 5)
+        o, antes = m.observar(), 0.0
+        if ag.red.ram is not None:
+            ag.red.ram.minimo = 10 ** 9                       # que el cambio de juego no la haga recordar
+        for _ in range(7999):
+            if m.t == 6000:
+                _dormir(ag.red, 200)
+            a = ag.paso(o)
+            c = ag.red.cuenta.get("syn_ramas", 0.0)
+            o = m.paso(a, ag.spikes, ag.sinapsis - (c - antes))
+            antes = c
+        assert ag.red.cuenta["repasos"] >= 200
+        A.append(_pesos(ag))
+    assert all(np.array_equal(x, y) for x, y in zip(*A))
+    assert ag.red.ram.n == ag.red.W_a.w.size + ag.red.w_c.w.size and ag.red.ram_accion
+
+
+def test_dormir_en_reposo_no_toca_ninguna_rama_ni_juzga_a_la_abierta(versiones):
+    ag, m = _con_dos_ramas(versiones)
+    r = ag.red
+    g = [[a.copy() for a in q.pesos] for q in r.ram.R]
+    vivos, corteza = [w.copy() for w in r.ram.vivos], r.red.W[1].copy()
+    abierta, hist, t = r.ram.actual, len(r.ram.historia), r.suf.t
+    _dormir(r, 500)
+    vistos = []
+    _jugar(ag, m, 50, lambda: vistos.append((r.suf.t, r.suf.A, r.sabe)))
+    assert r.cuenta["pasos_dormido"] == 50 and not np.array_equal(corteza, r.red.W[1])       # durmió y la corteza cambió
+    assert all(np.array_equal(a, b) for a, b in zip(vivos, r.ram.vivos))
+    assert all(np.array_equal(a, b) for p, q in zip(g, r.ram.R) for a, b in zip(p, q.pesos))
+    assert r.ram.actual is abierta and len(r.ram.historia) == hist
+    assert len({v[0] for v in vistos[1:]}) == 1 and vistos[-1][0] <= t + 1 and all(v[2] for v in vistos)   # nada contó
+    _jugar(ag, m, 20)
+    assert r.suf.t > t + 1 and r.sabe                                                         # despierta, vuelve a contar
+
+
+def test_en_reposo_la_corteza_queda_quieta_y_termina_el_sueno_pendiente(versiones):
+    ag, m = _con_dos_ramas(versiones, practica=True)
+    r = ag.red
+    corteza, sondas = r.red.W[1].copy(), r.cuenta["sondas"]
+    r._alarma = False
+    _jugar(ag, m, 300)
+    assert np.array_equal(corteza, r.red.W[1]) and r.cuenta["sondas"] == sondas
+    r.ram.practica.fase = "practica"                         # practica la acción, y la corteza que leen todas no se mueve
+    r.ram.practica.de, r.ram.practica.quedan = r.ram.actual, 1e9
+    actor = r.W_a.w.copy()
+    _jugar(ag, m, 300)
+    assert not np.array_equal(actor, r.W_a.w) and np.array_equal(corteza, r.red.W[1])
+    r.ram.practica.cancelar(r.ram)
+    r._alarma, r._repasos_alarma, r._rato_seguro = True, 0, lambda *a: True
+    _jugar(ag, m, 5)
+    assert r.cuenta["pasos_dormido"] > 0 and not np.array_equal(corteza, r.red.W[1])
+
+
+def test_una_rama_vieja_se_lee_igual_despues_de_dormir(versiones):
+    """El sueño cambia la corteza; lo que elige la rama guardada, sobre lo que se veía, casi no cambia."""
+    import exp_desafios as X
+    ag, m = _con_dos_ramas(versiones)
+    r = ag.red
+    V, percibir = [], r.percibir
+    r.percibir = lambda x, ctx: (V.append(x.copy()), percibir(x, ctx))[1]
+    _jugar(ag, m, 400)
+    del r.percibir
+    r.ram._abrir(r.ram.R[0])
+    antes, corteza = X.politica(ag, V), r.red.W[1].copy()
+    _dormir(r, 2000)
+    _jugar(ag, m, 200)
+    assert r.cuenta["repasos"] >= 2000 and not np.array_equal(corteza, r.red.W[1])
+    r.ram._abrir(r.ram.R[0])
+    tv = 0.5 * np.abs(X.politica(ag, V) - antes).sum(1).mean()
+    ajena = copy.deepcopy(ag)                                # la escala: la misma rama sobre una corteza que no es la suya
+    otra = D.agente(77, "acc").red.red
+    ajena.red.red.W, ajena.red.red.b = otra.W, otra.b
+    assert tv < 0.1 and tv < 0.5 * 0.5 * np.abs(X.politica(ajena, V) - antes).sum(1).mean()
+
+
+def test_las_condiciones_medidas_no_duermen_y_las_nuevas_si():
+    import exp_desafios as X
+    nuevas = {k for k in X.CONDICIONES if k == "duerme" or k.startswith("suf_acc")}
+    assert X.CONDICIONES["duerme"] == {} and all("sueno" not in X.CONDICIONES[k] for k in nuevas)
+    viejas = [v for k, v in X.CONDICIONES.items() if k not in nuevas]
+    assert all(v["sueno"] is None or v["sueno"]["reposo"] for v in viejas)

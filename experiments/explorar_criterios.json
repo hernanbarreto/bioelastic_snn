@@ -188,7 +188,7 @@
  "resultado_calibracion": {
   "fecha": "2026-12-26",
   "elegido": null,
-  "texto": "ningún w pasa la compuerta (results/progreso/calibracion_explorar.json): w 100 falla en las tres medidas de Pong y en vidas trabadas con 150 vidas; w 300 y w 1 000, por el corte a las 40. No se mide. Semillas de medición sin usar"
+  "texto": "ningún w pasa la compuerta (results/progreso/calibracion_exp.json): w 100 falla en las tres medidas de Pong y en vidas trabadas con 150 vidas; w 300 y w 1 000, por el corte a las 40. No se mide. Semillas de medición sin usar"
  },
  "desvios": [
   "después de cerrada la compuerta, descriptivo: controles de MountainCar en 290 a 299, variantes de Pong en 300 a 359, factorial en yugo repetido en 210 a 229 para contrastar con 6.29, y el silencio de la vida en 290 a 299",

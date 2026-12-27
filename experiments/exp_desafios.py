@@ -58,6 +58,14 @@ CONDICIONES["suf_alerta_sil"] = dict(suficiencia=dict(alerta=True), explorar=100
 # control de capacidad: el default con tantas sinapsis plásticas como 8 ramas (35 972 contra 36 064). Tiene 4.6 veces las
 # unidades y con el precio de siempre no podría vivir: se le cobra cada spike 32 / 146, lo que gastaría una red de 32
 CONDICIONES["grande"] = dict(ocultas=(146, 146))
+# todo lo de arriba se mide contra el default 0.2, que no duerme (README 6.36)
+for _c in CONDICIONES.values():
+    _c.setdefault("sueno", None)
+# sobre el default vigente, que duerme: la corteza es una sola y cada desafío guarda solo cómo actuar
+CONDICIONES["duerme"] = {}
+for _n, _r in {"acc": {}, "acc_rec": dict(reconoce="previo"), "acc_rec2": dict(reconoce="ahora"), "acc_pra": dict(practica=True),
+               "acc_rec_pra": dict(reconoce="previo", practica=True), "acc_rec2_pra": dict(reconoce="ahora", practica=True)}.items():
+    CONDICIONES[f"suf_{_n}"] = dict(suficiencia=True, ramas=dict(maximo=8, donde="accion", **_r))
 COBRO = {"grande": 32 / 146}
 P_SPK, P_SYN = 1.0e-6, 4.0e-8
 
@@ -133,7 +141,7 @@ def examinar(ag, d: dict, semilla: int, pasos: int, ojo: str = "comun", cobro: f
         if not q.red.sabe:
             q.red.ram.guardar(False)
         q.red.suf.cerrada, q.red.suf.A, q.red.ram.prueba = True, 0.0, False
-    q.red.pendientes, q.red.w_exp = 0, 0.0          # despierta y sin explorar: solo lo que sabe
+    q.red.pendientes, q.red._alarma, q.red.w_exp = 0, False, 0.0          # despierta y sin explorar: solo lo que sabe
     m = D.MundoDesafios([dict({k: v for k, v in d.items() if k not in ("racha", "tope", "pasos")}, pasos=pasos)],
                         semilla + 500_000, ojo)
     o = m.observar()

@@ -27,9 +27,20 @@ Por qué también la corteza tiene ramas. El actor lee las ocultas, y las oculta
 rama de acción guardada leería otra cosa. Las otras dos salidas, y por qué no:
   * protegerla con el sueño de episodios: el sueño repasa qué símbolo viene, y muchas capas ocultas distintas predicen lo mismo.
     Conserva la salida de la corteza y no la actividad que lee el actor. Queda escrita como alternativa: ramas solo en la acción y
-    sueño en la corteza, con 13 % de la memoria (600 sinapsis por rama en lugar de 4 508);
+    sueño en la corteza, con 13 % de la memoria (600 sinapsis por rama en lugar de 4 508). Es donde="accion", abajo;
   * que las ramas lean solo la entrada, que es fija: el actor que lee solo la entrada aprende más tarde y peor (README 6.19).
 El precio es memoria: una copia de las sinapsis plásticas por rama.
+
+Ramas solo en la acción (candidata; donde="accion", en CerebroTasas). El miedo de arriba se midió y no se cumplió: a una red que perdió
+CartPole por aprender Pong se le devolvió solo el actor y el crítico viejos, sobre la corteza nueva, y recuperó el 94 % (README 6.36). Así
+que cada situación guarda solo cómo actuar, 600 sinapsis, y la corteza es una y la leen todas. Lo que cambia con el sueño encendido:
+  * al aprender algo nuevo la corteza sigue aprendiendo, como en el default, y el sueño repasa lo que se está olvidando. En reposo, a
+    prueba y practicando, queda quieta;
+  * el sueño se sondea al aprender, que es cuando la corteza cambia y puede olvidar. En reposo no hay sondas, y solo se termina el sueño que
+    quedó pendiente. Dormir cambia la corteza y nunca una rama, ni la abierta ni las guardadas;
+  * lo que pasa dormida no juzga a la rama abierta: un fallo ahí no es de lo que sabe, y el gasto es del sueño. No cuenta como fallo ni como
+    oportunidad;
+  * nada obliga a la corteza a conservar la actividad que leen las ramas viejas. Se mide: si una deja de servir, los fallos lo dicen.
 
 Reconocer (candidata; reconoce="previo" o "ahora"). En la primera medición lo guardado estaba intacto y el costo era encontrarlo. La red que
 aprendía tardaba unos 3 000 pasos en poder notar un cambio, porque al empezar a aprender no tiene con qué comparar, y seguía sobre la
@@ -238,13 +249,18 @@ class Ramas:
         self.historia.append((self.t, "aprende", next(i for i, q in enumerate(self.R) if q is mejor)))
         return n
 
-    def paso(self, suf, antes: bool, sabe: bool) -> tuple[int, bool]:
-        """Un paso, después de contar fallos. antes y sabe: si lo que sabe alcanzaba en el paso anterior y ahora. Devuelve las
-        sinapsis cambiadas y si se abrió otra rama."""
+    def sostener(self) -> int:
+        """Pasa un paso y se paga el sostén de lo guardado; dormida, es lo único que ocurre."""
         self.t += 1
         self._deuda += self.n * len(self.R) / self.sosten
         n = int(self._deuda)
         self._deuda -= n
+        return n
+
+    def paso(self, suf, antes: bool, sabe: bool) -> tuple[int, bool]:
+        """Un paso, después de contar fallos. antes y sabe: si lo que sabe alcanzaba en el paso anterior y ahora. Devuelve las
+        sinapsis cambiadas y si se abrió otra rama."""
+        n = self.sostener()
         if suf.fallo:
             self.intento = 0
         if self.practica is not None:

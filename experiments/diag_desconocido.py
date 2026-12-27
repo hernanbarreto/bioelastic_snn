@@ -98,6 +98,8 @@ def informe() -> None:
 
 
 if __name__ == "__main__":
+    from bioelastic.mundo.pong import base_anterior
+    base_anterior()         # medición cerrada: su «default» es el de entonces, sin sueño (README 6.26)
     if sys.argv[1] == "correr":
         for s in D.C._rango(sys.argv[3]):
             fi = SALIDA / sys.argv[2] / f"s{s}.json"

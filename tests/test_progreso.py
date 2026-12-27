@@ -180,3 +180,61 @@ def test_dormir_no_deja_un_cambio_falso_de_lo_desconocido():
     assert c.delta_u == 0.0
     c.percibir(linea(4), None)
     assert c.delta_u != 0.0
+
+
+# ---------------------------------------------------------------- lo que sabe la sustenta
+def vivir_energia(c, cambios, E=0.5):
+    """Pasa una serie de cambios de energía y devuelve si el sesgo puede expresarse en cada paso."""
+    out = []
+    for d in cambios:
+        c.resultado(0, False, 0.0, E=E)
+        c.percibir(linea(0), None)
+        c.W_x[1] = 5.0
+        c.actuar(np.zeros(3), 1.0)
+        out.append(bool(np.abs(c.sesgo_exp).max() > 0))
+        E += d
+    return np.array(out)
+
+
+def test_sustento_pide_explorar_en_silencio():
+    with pytest.raises(ValueError):
+        cerebro(sustento=True)
+    with pytest.raises(ValueError):
+        cerebro(explorar=1.0, sustento=True)
+
+
+def test_si_nunca_cobro_explora_igual_que_sin_la_pieza():
+    d = [-0.0014] * 300
+    a = vivir_energia(cerebro(explorar=1.0, silencio=True), d)
+    b = vivir_energia(cerebro(explorar=1.0, silencio=True, sustento=True), d)
+    assert np.array_equal(a, b) and b[5:].all()
+
+
+def test_un_premio_raro_la_calla_lo_que_ese_premio_paga():
+    c = cerebro(explorar=1.0, silencio=True, sustento=True)
+    x = vivir_energia(c, [-0.001] * 200 + [0.301] + [-0.001] * 1500)
+    callada = np.flatnonzero(~x[201:])
+    assert x[190] and callada.max() == pytest.approx(300, abs=3) and x[-1]
+
+
+def test_si_lo_que_sabe_paga_no_explora_aunque_tenga_hambre():
+    """Cobra 0.08 cada 40 pasos y gasta 0.0015 por paso: la energía baja casi siempre, y no explora."""
+    d = ([-0.0015] * 39 + [0.0785]) * 60
+    assert not vivir_energia(cerebro(explorar=1.0, silencio=True, sustento=True), d)[80:].any()
+    assert vivir_energia(cerebro(explorar=1.0, silencio=True), d)[80:].any()
+
+
+def test_haber_cobrado_mucho_no_la_calla_para_siempre():
+    c = cerebro(explorar=1.0, silencio=True, sustento=True)
+    x = vivir_energia(c, [0.05] * 2000 + [-0.001] * 3000, E=-100.0)
+    assert c.cobrado == 0.0 and not x[:2600].any() and x[-1]
+
+
+def test_sin_sustento_la_red_no_cambia():
+    a, b = cerebro(explorar=30.0, silencio=True), cerebro(explorar=30.0, silencio=True)
+    assert a.sustento is False
+    for t in range(300):
+        for c in (a, b):
+            c.resultado(t % 4, True, 0.5, E=0.5 - 0.001 * t)
+            paso(c, t % 6)
+    assert np.array_equal(a.W_a.w, b.W_a.w) and a.cobrado == 0.0
