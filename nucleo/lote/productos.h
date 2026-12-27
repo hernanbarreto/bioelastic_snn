@@ -20,27 +20,27 @@ FN vf fila32(const float* a, const float* x, int n, int modo) {
     vf t(0.0f);
     if (nb) {
         vf c[8];
-        for (int k = 0; k < 8; k++) c[k] = vf(0.0f);
+        ABRE for (int k = 0; k < 8; k++) c[k] = vf(0.0f);
         if (modo == 0) {
             if (nb & 4) {
-                for (int k = 0; k < 4; k++) c[k] = fm(carga(EN(a, k)), carga(EN(x, k)), vf(0.0f));
+                ABRE for (int k = 0; k < 4; k++) c[k] = fm(carga(EN(a, k)), carga(EN(x, k)), vf(0.0f));
                 i = 4;
             }
             for (; i < nb; i += 8)
-                for (int k = 0; k < 8; k++) c[k] = fm(carga(EN(a, i + k)), carga(EN(x, i + k)), c[k]);
+                ABRE for (int k = 0; k < 8; k++) c[k] = fm(carga(EN(a, i + k)), carga(EN(x, i + k)), c[k]);
         } else if (modo == 1) {
             for (; i < nb; i += 4)
-                for (int k = 0; k < 4; k++) c[k] = c[k] + carga(EN(a, i + k)) * carga(EN(x, i + k));
+                ABRE for (int k = 0; k < 4; k++) c[k] = c[k] + carga(EN(a, i + k)) * carga(EN(x, i + k));
         } else {
             if (nb & 4) {
-                for (int k = 0; k < 4; k++) c[k] = c[k] + carga(EN(a, k)) * carga(EN(x, k));
+                ABRE for (int k = 0; k < 4; k++) c[k] = c[k] + carga(EN(a, k)) * carga(EN(x, k));
                 i = 4;
             }
             for (; i < nb; i += 8)
-                for (int k = 0; k < 8; k++) c[k] = c[k] + carga(EN(a, i + k)) * carga(EN(x, i + k));
+                ABRE for (int k = 0; k < 8; k++) c[k] = c[k] + carga(EN(a, i + k)) * carga(EN(x, i + k));
         }
         if (modo != 1)
-            for (int k = 0; k < 4; k++) c[k] = c[k] + c[k + 4];
+            ABRE for (int k = 0; k < 4; k++) c[k] = c[k] + c[k + 4];
         t = (c[0] + c[1]) + (c[2] + c[3]);
     }
     return resto32(t, EN(a, nb), EN(x, nb), n - nb);
@@ -54,16 +54,16 @@ FN vr fila64(const R* a, const R* x, int n, int modo) {
     vr y(0.0f);
     if (nb) {
         vr c[4];
-        for (int k = 0; k < 4; k++) c[k] = vr(0.0f);
+        ABRE for (int k = 0; k < 4; k++) c[k] = vr(0.0f);
         if (modo == 0) {
             for (int i = 0; i < nb; i += 4)
-                for (int k = 0; k < 4; k++) c[k] = fm(carga(EN(a, i + k)), carga(EN(x, i + k)), c[k]);
+                ABRE for (int k = 0; k < 4; k++) c[k] = fm(carga(EN(a, i + k)), carga(EN(x, i + k)), c[k]);
         } else if (modo == 1) {
             for (int i = 0; i < nb; i += 2)
-                for (int k = 0; k < 2; k++) c[k] = c[k] + carga(EN(a, i + k)) * carga(EN(x, i + k));
+                ABRE for (int k = 0; k < 2; k++) c[k] = c[k] + carga(EN(a, i + k)) * carga(EN(x, i + k));
         } else {
             for (int i = 0; i < nb; i += 4)
-                for (int k = 0; k < 4; k++) c[k] = c[k] + carga(EN(a, i + k)) * carga(EN(x, i + k));
+                ABRE for (int k = 0; k < 4; k++) c[k] = c[k] + carga(EN(a, i + k)) * carga(EN(x, i + k));
         }
         y = y + (modo == 1 ? c[0] + c[1] : (c[0] + c[2]) + (c[1] + c[3]));
     }
@@ -106,9 +106,9 @@ FN vr ddot(const R* x, const R* y, int n) {
     vr s(0.0f);
     if (nb) {
         vr c[16];
-        for (int k = 0; k < 16; k++) c[k] = vr(0.0f);
+        ABRE for (int k = 0; k < 16; k++) c[k] = vr(0.0f);
         for (int i = 0; i < nb; i += 16)
-            for (int k = 0; k < 16; k++) c[k] = fm(carga(EN(x, i + k)), carga(EN(y, i + k)), c[k]);
+            ABRE for (int k = 0; k < 16; k++) c[k] = fm(carga(EN(x, i + k)), carga(EN(y, i + k)), c[k]);
         vr p = ((c[0] + c[2]) + (c[4] + c[6])) + ((c[8] + c[10]) + (c[12] + c[14]));
         vr q = ((c[1] + c[3]) + (c[5] + c[7])) + ((c[9] + c[11]) + (c[13] + c[15]));
         s = p + q;
@@ -121,10 +121,10 @@ FN vf sdot(const float* x, const float* y, int n) {
     vf s(0.0f);
     if (nb) {
         vf c[32], r[4];
-        for (int k = 0; k < 32; k++) c[k] = vf(0.0f);
+        ABRE for (int k = 0; k < 32; k++) c[k] = vf(0.0f);
         for (int i = 0; i < nb; i += 32)
-            for (int k = 0; k < 32; k++) c[k] = fm(carga(EN(x, i + k)), carga(EN(y, i + k)), c[k]);
-        for (int k = 0; k < 4; k++)
+            ABRE for (int k = 0; k < 32; k++) c[k] = fm(carga(EN(x, i + k)), carga(EN(y, i + k)), c[k]);
+        ABRE for (int k = 0; k < 4; k++)
             r[k] = ((c[12 + k] + c[8 + k]) + (c[4 + k] + c[k])) + ((c[28 + k] + c[24 + k]) + (c[20 + k] + c[16 + k]));
         s = (r[0] + r[1]) + (r[2] + r[3]);
     }
@@ -151,10 +151,10 @@ template <int HONDO, class T, class F> struct Tramo {
             return r;
         }
         T r[8];
-        for (int k = 0; k < 8; k++) r[k] = f(a + k);
+        ABRE for (int k = 0; k < 8; k++) r[k] = f(a + k);
         int i = 8, m = n - n % 8;
         for (; i < m; i += 8)
-            for (int k = 0; k < 8; k++) r[k] = r[k] + f(a + i + k);
+            ABRE for (int k = 0; k < 8; k++) r[k] = r[k] + f(a + i + k);
         T s = ((r[0] + r[1]) + (r[2] + r[3])) + ((r[4] + r[5]) + (r[6] + r[7]));
         for (; i < n; i++) s = s + f(a + i);
         return s;
@@ -166,73 +166,148 @@ template <class T, class F> struct Tramo<0, T, F> {
 template <class T, class F> FN T suma(int n, F f) { return T(0.0f) + Tramo<4, T, F>::suma(0, n, f); }
 
 // ---- de una sola vida, sobre arreglos contiguos
-FN float fma1(float a, float b, float c) { return __builtin_fmaf(a, b, c); }
-FN double fma1(double a, double b, double c) { return __builtin_fma(a, b, c); }
+FN float fma1(float a, float b, float c) { return FMA32(a, b, c); }
+FN float raiz1(float a) { return RAIZ32(a); }
+FN double raiz1(double a) { return RAIZ64(a); }
+FN double fma1(double a, double b, double c) { return FMA64(a, b, c); }
 
-// y = A @ x en f32 con m múltiplo de 4 (el giro dentado).
-FN void giro(const float* a, const float* x, int m, int n, float* y) {
-    int nb = n & ~3, r = n - nb;
-    for (int j = 0; j < m; j++, a += n) {
-        float t;
-#if !defined(LOTE_PLACA) && defined(__AVX2__) && defined(__FMA__)
-        __m256 c = _mm256_setzero_ps();
-        int i = 0;
-        if (nb & 4) c = _mm256_zextps128_ps256(_mm_fmadd_ps(_mm_loadu_ps(a), _mm_loadu_ps(x), _mm_setzero_ps())), i = 4;
-        for (; i < nb; i += 8) c = _mm256_fmadd_ps(_mm256_loadu_ps(a + i), _mm256_loadu_ps(x + i), c);
-        __m128 s = _mm_add_ps(_mm256_castps256_ps128(c), _mm256_extractf128_ps(c, 1));
-        s = _mm_hadd_ps(s, s);
-        t = _mm_cvtss_f32(_mm_hadd_ps(s, s));
-#else
+// y = A @ x en f32 (el giro dentado). A va en bloques de 16 unidades, y adentro de cada bloque por columnas: se lee de corrido y los 8 acumuladores
+// de cada unidad quedan en registros. Una entrada en 0 no cambia ninguna suma, así que su columna no se lee.
+CONSTANTE int BLOQUE_GIRO = 16;
+FN void giro(Tira<const float> a, Tira<const float> x, int m, int n, Tira<float> y) {
+    int nb = n & ~3, r = n - nb, corre = nb & 4 ? 4 : 0;
+    const float x0 = r > 0 ? x[nb] : 0.0f, x1 = r > 1 ? x[nb + 1] : 0.0f, x2 = r > 2 ? x[nb + 2] : 0.0f;
+#ifdef LOTE_PLACA
+    for (int j = 0; j < m; j++) {
+        Tira<const float> f = a + ((ptrdiff_t)(j / BLOQUE_GIRO) * BLOQUE_GIRO * n + j % BLOQUE_GIRO);
         float c[8] = {0, 0, 0, 0, 0, 0, 0, 0};
-        int i = 0;
-        if (nb & 4) {
-            for (int k = 0; k < 4; k++) c[k] = fma1(a[k], x[k], 0.0f);
-            i = 4;
+        for (int i = 0; i < nb; i++) {
+            float v = x[i];
+            if (v != 0.0f) {
+                int k = (i < corre ? i : i - corre) & 7;
+                c[k] = fma1(f[i * BLOQUE_GIRO], v, c[k]);
+            }
         }
-        for (; i < nb; i += 8)
-            for (int k = 0; k < 8; k++) c[k] = fma1(a[i + k], x[i + k], c[k]);
-        t = ((c[0] + c[4]) + (c[1] + c[5])) + ((c[2] + c[6]) + (c[3] + c[7]));
+        float z0 = r > 0 ? f[nb * BLOQUE_GIRO] * x0 : 0.0f, z1 = r > 1 ? f[(nb + 1) * BLOQUE_GIRO] * x1 : 0.0f, z2 = r > 2 ? f[(nb + 2) * BLOQUE_GIRO] * x2 : 0.0f;
+        float t = ((c[0] + c[4]) + (c[1] + c[5])) + ((c[2] + c[6]) + (c[3] + c[7]));
+        y[j] = r == 0 ? t : r == 1 ? t + z0 : r == 2 ? t + (z0 + z1) : t + ((z0 + z1) + z2);
+    }
+#else
+    // las columnas activas, juntas las de un mismo acumulador
+    int activa[256], hasta[8], hay = 0;
+    ABRE for (int k = 0; k < 8; k++) {
+        if (k < corre && x[k] != 0.0f) activa[hay++] = k;
+        for (int i = corre + k; i < nb; i += 8)
+            if (x[i] != 0.0f) activa[hay++] = i;
+        hasta[k] = hay;
+    }
+    const bool todas = hay == nb;
+    for (int j = 0; j < m; j += BLOQUE_GIRO, a += (size_t)BLOQUE_GIRO * n)
+        for (int de = 0; de < BLOQUE_GIRO; de += P) {
+            const float* f = a + de;
+            vf c[8];
+            ABRE for (int k = 0; k < 8; k++) c[k] = vf(0.0f);
+            if (todas) {
+                for (int k = 0; k < corre; k++) c[k] = fm(carga(f + k * BLOQUE_GIRO), vf(x[k]), c[k]);
+                for (int i = corre; i < nb; i += 8)
+                    ABRE for (int k = 0; k < 8; k++) c[k] = fm(carga(f + (i + k) * BLOQUE_GIRO), vf(x[i + k]), c[k]);
+            } else {
+                for (int k = 0, h = 0; k < 8; k++) {
+                    vf s(0.0f);
+                    for (; h < hasta[k]; h++) s = fm(carga(f + activa[h] * BLOQUE_GIRO), vf(x[activa[h]]), s);
+                    c[k] = s;
+                }
+            }
+            vf t = ((c[0] + c[4]) + (c[1] + c[5])) + ((c[2] + c[6]) + (c[3] + c[7]));
+            const float* g = f + nb * BLOQUE_GIRO;
+            if (r == 1) t = t + carga(g) * vf(x0);
+            else if (r == 2) t = t + (carga(g) * vf(x0) + carga(g + BLOQUE_GIRO) * vf(x1));
+            else if (r == 3) t = t + ((carga(g) * vf(x0) + carga(g + BLOQUE_GIRO) * vf(x1)) + carga(g + 2 * BLOQUE_GIRO) * vf(x2));
+            guarda(y + j + de, t);
+        }
 #endif
-        const float *p = a + nb, *q = x + nb;
-        y[j] = r == 0 ? t : r == 1 ? t + p[0] * q[0] : r == 2 ? t + (p[0] * q[0] + p[1] * q[1]) : t + ((p[0] * q[0] + p[1] * q[1]) + p[2] * q[2]);
+}
+#ifndef LOTE_PLACA
+template <class T, class V> FN void guarda_n(T* p, V v, int n) {
+    if (n >= P) {
+        guarda(p, v);
+    } else {
+        T t[P];
+        guarda(t, v);
+        for (int i = 0; i < n; i++) p[i] = t[i];
     }
 }
-FN void cadena(const float* a, const float* b, int k, int n, int de, int a_, float* c) {
-    for (int j = de; j < a_; j++) c[j] = 0.0f;
-    for (int t = 0; t < k; t++)
-        for (int j = de; j < a_; j++) c[j] = fma1(a[t], b[t * n + j], c[j]);
-}
-FN void cadena_doble(const float* a, const float* b, int k, int n, int de, int a_, float* c) {
-    int k8 = k & ~7;
-    for (int j = de; j < a_; j += 8) {
-        float p[8] = {0, 0, 0, 0, 0, 0, 0, 0}, q[8] = {0, 0, 0, 0, 0, 0, 0, 0};
-        for (int t = 0; t < k8; t += 2) {
-            for (int i = 0; i < 8; i++) p[i] = fma1(a[t], b[t * n + j + i], p[i]);
-            for (int i = 0; i < 8; i++) q[i] = fma1(a[t + 1], b[(t + 1) * n + j + i], q[i]);
+#endif
+// Una fila de un producto: c[j] = suma_t a[t] b[t][j], cada elemento una cadena de FMA en el orden de t. `salto` separa los a[t].
+template <class T> FN void cadena(Tira<const T> a, int salto, Tira<const T> b, int k, int n, int de, int hasta, Tira<T> c) {
+    int j = de;
+#ifndef LOTE_PLACA
+    typedef decltype(carga((const T*)nullptr)) V;
+    for (; j + 2 * P <= hasta; j += 2 * P) {
+        V x((T)0), y((T)0);
+        for (int t = 0; t < k; t++) {
+            V v(a[(size_t)t * salto]);
+            x = fm(v, carga(b + (size_t)t * n + j), x);
+            y = fm(v, carga(b + (size_t)t * n + j + P), y);
         }
-        for (int t = k8; t < k; t++)
-            for (int i = 0; i < 8; i++) p[i] = fma1(a[t], b[t * n + j + i], p[i]);
-        for (int i = 0; i < 8; i++) c[j + i] = p[i] + q[i];
+        guarda(c + j, x);
+        guarda(c + j + P, y);
+    }
+    // el resto también va por registros: lee de más, siempre adentro del bloque, y guarda solo lo suyo
+    for (; j < hasta; j += P) {
+        V x((T)0);
+        for (int t = 0; t < k; t++) x = fm(V(a[(size_t)t * salto]), carga(b + (size_t)t * n + j), x);
+        guarda_n(c + j, x, hasta - j);
+    }
+#endif
+    for (; j < hasta; j++) {
+        T x = 0;
+        for (int t = 0; t < k; t++) x = fma1(a[(ptrdiff_t)t * salto], b[(ptrdiff_t)t * n + j], x);
+        c[j] = x;
+    }
+}
+// Lo mismo con dos cadenas, la de los t pares y la de los impares hasta el último múltiplo de 8.
+FN void cadena_doble(Tira<const float> a, Tira<const float> b, int k, int n, int de, int hasta, Tira<float> c) {
+    int k8 = k & ~7, j = de;
+#ifndef LOTE_PLACA
+    for (; j < hasta; j += P) {
+        vf x(0.0f), y(0.0f);
+        for (int t = 0; t < k8; t += 2) {
+            x = fm(vf(a[t]), carga(b + (size_t)t * n + j), x);
+            y = fm(vf(a[t + 1]), carga(b + (size_t)(t + 1) * n + j), y);
+        }
+        for (int t = k8; t < k; t++) x = fm(vf(a[t]), carga(b + (size_t)t * n + j), x);
+        guarda_n(c + j, x + y, hasta - j);
+    }
+#endif
+    for (; j < hasta; j++) {
+        float x = 0.0f, y = 0.0f;
+        for (int t = 0; t < k8; t += 2) {
+            x = fma1(a[t], b[(ptrdiff_t)t * n + j], x);
+            y = fma1(a[t + 1], b[(ptrdiff_t)(t + 1) * n + j], y);
+        }
+        for (int t = k8; t < k; t++) x = fma1(a[t], b[(ptrdiff_t)t * n + j], x);
+        c[j] = x + y;
     }
 }
 // c = A @ B, con A (m x k) y B (k x n), k y n menores que 320.
-FN void sgemm(const float* a, const float* b, int m, int k, int n, float* c) {
+FN void sgemm(Tira<const float> a, Tira<const float> b, int m, int k, int n, Tira<float> c) {
     int q = n / 8, doce = m - m % 12, cuatro = doce + (m - doce) / 4 * 4;
-    for (int i = 0; i < m; i++, a += k, c += n) {
+    for (int i = 0; i < m; i++, a = a + k, c = c + n) {
         if (i < doce) {
             bool baja = i % 12 < 6, ultimo = q >= 2 && baja == (q % 2 == 0);
             int de = q >= 2 && baja ? 8 : 0, a_ = ultimo ? 8 * (q - 1) : n;
-            cadena(a, b, k, n, de, a_ > de ? a_ : de, c);
+            cadena<float>(a, 1, b, k, n, de, a_ > de ? a_ : de, c);
             if (de) cadena_doble(a, b, k, n, 0, 8, c);
             if (ultimo) {
                 cadena_doble(a, b, k, n, 8 * (q - 1), 8 * q, c);
-                cadena(a, b, k, n, 8 * q, n, c);
+                cadena<float>(a, 1, b, k, n, 8 * q, n, c);
             }
         } else if (i < cuatro) {
             cadena_doble(a, b, k, n, 0, 8 * q, c);
-            cadena(a, b, k, n, 8 * q, n, c);
+            cadena<float>(a, 1, b, k, n, 8 * q, n, c);
         } else {
-            cadena(a, b, k, n, 0, n, c);
+            cadena<float>(a, 1, b, k, n, 0, n, c);
         }
     }
 }

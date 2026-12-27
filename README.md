@@ -1492,6 +1492,7 @@ muchos miles de eventos, se le pregunta a NumPy.
 | Corteza profunda dentro del cerebro | — | 8 vidas, una de 30 000 pasos |
 | Bancos de capas: árbol, habla y cifras | 147 de 147 | 19 condiciones por banco |
 | Bancos con tiempo: relato y ventanas | — | 2 corridas enteras y 8 cortas |
+| Capas de campo local y lotes | — | 2 corridas enteras de CIFAR y una acortada; 56 combinaciones cortas de red, regla y lote |
 | Bancos externos | — | smnist_mir entero con sueño; los otros dos, acortados |
 
 **Condiciones de uso.** La igualdad vale con `OPENBLAS_CORETYPE=Haswell` y `OPENBLAS_NUM_THREADS=1`, puestos antes de arrancar Python. Otro orden de sumas cambia los
@@ -1514,6 +1515,8 @@ conclusiones no cambian, porque cada comparación se hizo dentro de un mismo ent
 
 - **W4 y desafíos.** Una vida de W4 de 30 000 pasos, 0.30 s contra 29; una vida de desafíos (secuencia), 1.2 s contra 79.
 - **Bancos de capas.** De 7 a 45 veces en tramos cortos, según la condición; 28 y 15 en las dos corridas enteras con tiempo.
+- **Capas de campo local, por lotes de 10 imágenes.** De 1.7 a 2.8 veces, porque manda OpenBLAS; de a una muestra, de 3 a 11. Aprender las 45 000 imágenes de CIFAR
+  pasa de 9.0 a 3.9 s con tres capas y de 5.2 a 2.6 s con una ancha.
 - **Bancos externos.** Solo de 1.1 a 1.5 veces. OpenBLAS ya corre ahí cerca del máximo del procesador, y con sus núcleos de 512 bits cada producto gana a lo sumo 1.4 veces.
 - **Dos vidas a la vez.** El CPU por vida no sube (diferencia máxima, 3 %). La ganancia en tiempo de reloj no se pudo medir: con los 2 procesadores ocupados por
   otros procesos, dos hilos y uno tardan lo mismo.
@@ -1527,24 +1530,67 @@ r = nucleo.vida("pong", semilla=7000, pasos=50_000)                       # lo q
 R = nucleo.vidas([nucleo.pedido("carro", s, 50_000) for s in range(20)], hilos=2)
 ```
 
-`exacto=False` usa las funciones propias del núcleo y no llama a NumPy. Es otra vida; que sea equivalente en distribución está sin medir.
+`exacto=False` usa las funciones propias del núcleo y no llama a NumPy. Es otra vida, equivalente en distribución (abajo, «Muchas vidas juntas»).
 
 **Lo que no tiene.** En el cerebro: consolidación en la sinapsis, sueño acotado o con restitución, capa rala, proyección, grupos prospectivos, curiosidad, repaso
-despierto, tercer factor, compuerta de la acción y modo de bajo consumo. En W4: memoria de largo plazo, parásitos, reproducción y lugares. En los bancos de capas: campo
-receptivo local. No calcula el cambio sináptico por muestra del sueño, que es descriptivo.
+despierto, tercer factor, compuerta de la acción y modo de bajo consumo. En W4: memoria de largo plazo, parásitos, reproducción y lugares. En los bancos de capas, con campo local o por
+lotes: velocidad por modo, capa de abajo, vueltas, control y estado que viene. No calcula el cambio sináptico por muestra del sueño, que es descriptivo.
 
-**La placa, propuesta.** Muchas vidas iguales y chicas a la vez son un buen caso para una placa: el límite pasa a ser leer y escribir los pesos.
+**Muchas vidas juntas (el lote).** En `nucleo/lote/`, un motor en C++ hace avanzar a la vez muchas vidas que solo difieren en la semilla. La misma fuente compila para
+CPU, donde 16 vidas van en los registros, y para una placa de NVIDIA, donde cada hilo es una vida y los datos de 64 van entretejidos. Las vidas nacen y se resumen en
+Rust, con el código de siempre. Cubre los cinco juegos con el default, el sueño, los modos y la corteza profunda.
 
+*Fidelidad.* La placa se valida en eslabones:
+
+| Eslabón | Comparación | Resultado |
+|---|---|---|
+| Python y núcleo exacto | bit a bit | igual (tabla de arriba) |
+| Núcleo exacto y funciones propias (`exacto=False`) | en distribución | equivalente en 38 de 38 medidas |
+| Funciones propias y lote | bit a bit | igual en todas las vidas probadas; las más largas, de 60 000 pasos y con 58 680 repasos |
+| Lote y camino de la placa, un hilo por vida, corrido en CPU | bit a bit | igual en los mismos casos, más cortos |
+| Lote en CPU y placa real | bit a bit | **sin medir**: falta la placa |
+
+El código intermedio para la placa ya sale con clang: no llama a ninguna biblioteca, todas sus operaciones redondean según IEEE y cada multiplicación con suma fusionada
+está escrita. Falta compilarlo con `nvcc`.
+
+*Equivalencia en distribución.* 192 vidas por brazo y por juego, con las mismas semillas; 50 000 pasos en Pong y CartPole y 30 000 en los demás; default. Nueve medidas: rendimiento
+final, episodios, spikes, sinapsis, repasos, eventos, recuerdos, alarmas y energía. Criterio fijado antes: el IC 95 % de la diferencia media tiene que caber en ±0.25 desvíos entre
+semillas.
+
+| Brazo | Dentro del margen | La que más se aleja |
+|---|---|---|
+| Funciones propias, contra el exacto | 38 de 38 | 0.09 desvíos |
+| Todo en 32 bits, contra el exacto | 38 de 38 | 0.17 (alarmas de CartPole, 12.9 contra 13.6; su IC no incluye el cero) |
+| Giro dentado común a cada 16 vidas, contra el propio | 32 de 38 | 0.33 (aciertos de Pong, 0.965 contra 0.959) |
+
+Siete de las 45 no varían entre semillas y no se cuentan. En MountainCar ninguna vida llega a la cima, así que ahí la prueba no dice nada del aprendizaje. El giro común no
+mostró un daño claro, pero tampoco quedó demostrado que sea equivalente: es una opción apagada (`semilla_giro` en el sueño). Su intervalo sale de 12 giros distintos.
+
+*Velocidad en CPU.* Un hilo, µs de CPU por paso, mínimo de 5 rondas turnadas con la máquina ocupada. Entre paréntesis, la mediana del cociente contra la vida suelta.
+
+| Mundo | Suelta | Lote | Lote, giro común | Lote de 32 bits, giro común |
+|---|---|---|---|---|
+| Pong | 4.3 | 4.9 (0.88) | 4.6 (0.95) | 3.9 (1.05) |
+| CartPole | 7.4 | 10.8 (0.67) | 7.1 (1.02) | 7.1 (1.02) |
+| MountainCar | 10.5 | 18.0 (0.59) | 10.6 (1.00) | 9.1 (1.15) |
+| Acrobot | 8.4 | 10.3 (0.82) | 6.9 (1.21) | 6.7 (1.29) |
+| atrapar | 4.9 | 5.4 (0.91) | 4.8 (1.06) | 4.1 (1.21) |
+
+**En este procesador el lote no conviene**: con el giro propio rinde menos que las vidas sueltas. El giro ocupa de 94 a 172 KB por vida, y 16 juntos, de 1.5 a 2.8 MB, contra 2 MB de caché. El lote es
+para la placa. Aparte, el giro de las vidas sueltas pasó a registros de 512 bits: las vidas son las mismas y, contra la versión anterior turnándose, cuestan de 1.2 a 1.3 veces menos, salvo
+en MountainCar, donde da igual. La tabla de velocidad contra Python es de antes de ese cambio.
+
+**La placa, cuando esté.** `python experiments/medir_lote.py --motor placa` compila con `nvcc`, comprueba en cada juego que las vidas sean iguales a las de CPU, se detiene si no lo son y mide
+pasos por segundo según la cantidad de vidas, en 64 y en 32 bits, con giro propio y común. Con `--motor cpu` corre el mismo recorrido como ensayo.
+
+- **Memoria.** De 0.8 a 1.9 MB por vida de 50 000 pasos, según el juego: en 32 GB entran más de 16 000 vidas.
 - **Placa.** Una de NVIDIA con mucha memoria y ancho de banda. De referencia, la [RTX 5090](https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090.html): 32 GB y
-  [1 792 GB/s](https://www.tomshardware.com/uk/tag/rtx-5090). Las placas de consumo son lentas en 64 bits, así que los modos, el actor y el crítico tendrían que pasar a 32. Ya no sería la misma
-  vida bit a bit: habría que medir la equivalencia en distribución contra la CPU.
-- **Biblioteca.** Núcleos en CUDA C++ cargados desde Rust, como ya preveía [6.4](#64-lenguaje-de-implementación-banco-de-c-c-y-rust). Las alternativas en Rust,
-  [CubeCL](https://github.com/tracel-ai/cubecl) y [CUDA Rust](https://developer.nvidia.com/blog/?p=122285), avanzan; NVIDIA prevé madurar la segunda durante 2027. Conviene decidir con un prototipo de una sola capa.
-- **Ganancia esperada: una cota, no una medición.** Un paso con aprendizaje mueve del orden de 150 KB, y dos tercios son la expansión fija del giro dentado, que las vidas podrían compartir.
-  A 1 792 GB/s son unos 12 millones de pasos por segundo entre todas las vidas, contra unos 100 000 de un hilo de CPU: unas 100 veces un hilo. Lo real será menor. En los bancos de
-  matrices grandes la placa debería rendir más que en las vidas, porque ahí manda la aritmética.
+  [1 792 GB/s](https://www.tomshardware.com/uk/tag/rtx-5090). Las placas de consumo son lentas en 64 bits; por eso importa que los 32 bits sean equivalentes.
+- **Ganancia esperada: una cota, no una medición.** Un paso con aprendizaje mueve del orden de 150 KB, y dos tercios son el giro dentado. A 1 792 GB/s son unos 12 millones de pasos por
+  segundo entre todas las vidas, contra 100 000 a 230 000 de un hilo de CPU: de 50 a 120 veces un hilo. Lo real será menor. Compartir el giro bajaría el tráfico a un tercio; antes hay que
+  medirlo con más giros.
 
-Tests en `tests/test_nucleo_tasas.py`, `tests/test_nucleo_capas.py` y `tests/test_nucleo_externo.py`. Licencias de lo que se reescribió, en `nucleo/tasas/LICENCIAS.md`. Breakout
+Tests en `tests/test_nucleo_tasas.py`, `tests/test_nucleo_lote.py`, `tests/test_nucleo_locales.py`, `tests/test_nucleo_capas.py` y `tests/test_nucleo_externo.py`. Licencias de lo que se reescribió, en `nucleo/tasas/LICENCIAS.md`. Breakout
 se deja en Python: usa el paquete MinAtar, con licencia GPL, y reescribir sus reglas acá podía arrastrar esa licencia al núcleo.
 
 ## 5. Métodos

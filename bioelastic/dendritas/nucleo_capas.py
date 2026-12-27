@@ -7,8 +7,13 @@ sondas) lo sigue haciendo la referencia con esa misma Pila.
 
     ok = nucleo_capas.vivir(p, f, llega=L)                         # L (miembros, muestras): dónde llega la consecuencia
 
-Tiene lote 1, capas completas, las reglas h3c, bp y res, la vuelta que aprende, la columna, la velocidad por modo, la dirección y el tamaño por
-separado, la capa de abajo, el costo por spike, el estado que viene (`siguiente`), las vueltas y las dos lecturas. Las capas de campo local dan `SinNucleo`.
+    ok = nucleo_capas.vivir(p, f, lote=10)                         # el bucle de f.lotes(10); ok sigue siendo (muestras, miembros)
+
+Las capas de campo local y los lotes de más de una muestra (nucleo/tasas/src/locales.rs) tienen las reglas h3c, bp, res y la lineal, la vuelta
+que aprende, la directa, el costo por spike y las dos lecturas; lo demás, con ellas, da `SinNucleo`. Sus productos los hace el OpenBLAS de NumPy.
+
+Con lote 1 y capas completas (capas.rs) están las reglas h3c, bp y res, la vuelta que aprende, la columna, la velocidad por modo, la dirección y el tamaño por
+separado, la capa de abajo, el costo por spike, el estado que viene (`siguiente`), las vueltas y las dos lecturas.
 """
 from __future__ import annotations
 
@@ -18,7 +23,7 @@ import json
 
 import numpy as np
 
-from bioelastic.mundo.nucleo import SinNucleo, _lazos, _Lazos, _leer, biblioteca
+from bioelastic.mundo.nucleo import SinNucleo, _lazo, _lazos, _Lazos, _leer, biblioteca
 
 F = np.float32
 _AL_DIA = ctypes.CFUNCTYPE(None, ctypes.c_size_t, ctypes.c_size_t, ctypes.c_int)
@@ -28,6 +33,8 @@ def _lib():
     L = biblioteca()
     L.tasas_capas.argtypes = [ctypes.c_char_p, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_size_t, ctypes.c_size_t, _Lazos, _AL_DIA]
     L.tasas_capas.restype = ctypes.c_void_p
+    L.tasas_locales.argtypes = [ctypes.c_char_p, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_size_t, ctypes.c_size_t, _Lazos, ctypes.c_void_p]
+    L.tasas_locales.restype = ctypes.c_void_p
     L.tasas_hojas.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_size_t, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_void_p]
     L.tasas_hojas.restype = None
     L.tasas_relato.argtypes = [ctypes.c_void_p] * 4 + [ctypes.c_int, ctypes.c_double, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_void_p]
@@ -87,9 +94,16 @@ class _Lateral:
 
 
 # ---------------------------------------------------------------------- aprender
-def _comprobar(p):
-    if any(c.idx is not None for c in (*p.con, p.sal)):
-        raise SinNucleo("capas de campo local")
+def _por_lotes(p, lote):
+    return lote > 1 or any(c.idx is not None for c in p.con)
+
+
+def _comprobar(p, lote=1):
+    if _por_lotes(p, lote):
+        no = {"velocidad por modo": p.modos, "la capa de abajo": p.con_abajo, "vueltas": p.vueltas > 1, "siguiente": p.con_siguiente,
+              "control": p.control, "una neurona por posición": any(c.C < 2 or c.fan < 2 for c in (*p.con, p.sal))}
+        if hay := [k for k, v in no.items() if v]:
+            raise SinNucleo(f"campo local o lotes, con {', '.join(hay)}")
     if p.lectura not in ("ultima", "todas"):
         raise SinNucleo(f"lectura {p.lectura!r}")
 
@@ -161,9 +175,30 @@ class _Tiempo:
         p.guardados = [partir(self.guardados[:, i]) for i in range(k)]
 
 
-def aprender(p, X, y, llega=None, sigue=None, hilos: int = 1) -> np.ndarray:
-    """Lo que darían len(X[0]) llamadas a `p.aprender` con lote 1. X (S, N, entradas); y, llega y sigue (S, N). Devuelve los aciertos (S, N)."""
-    _comprobar(p)
+def _aprender_locales(p, X, y, llega, lote, hilos):
+    from bioelastic.dendritas.nucleo_externo import _blas
+    S, N, _ = X.shape
+    ok, v = np.zeros((S, N), np.uint8), lambda x: [float(q) for q in np.asarray(x).ravel()]
+    A = [*_en_su_lugar(p), X, y, llega, ok]
+    punteros = [[a.ctypes.data + s * (a.nbytes // S) for a in A] for s in range(S)]
+    idx = [np.ascontiguousarray(c.idx, np.int64) for c in p.con if c.idx is not None]
+    punteros = np.array([[*q, *(i.ctypes.data for i in idx)] for q in punteros], np.uintp)
+    conf = dict(capas=[dict(n_in=int(c.n_in), pos=int(c.pos), c=int(c.C), fan=int(c.fan), local=c.idx is not None) for c in (*p.con, p.sal)],
+                lote=int(lote), muestras=N, regla=p.regla if p.regla in ("h3c", "bp", "res") else "lineal", amp=float(p.amp), gain=float(p.gain),
+                lee_todas=p.lectura == "todas", con_directo=p.con_directo, con_relevo=p.con_relevo, eta=v(p.eta), relevo=v(p.relevo),
+                directo=v(p.directo), kp=None if p.kp is None else v(p.kp), costo=v(p.costo) if getattr(p, "con_costo", False) else None)
+    # por lotes, los productos son los de este mismo proceso y el orden de sumas da igual; de a una, son los del núcleo y se comprueba
+    lazos = _lazos(True) if lote == 1 else _Lazos(_lazo(np.exp, "f->f"))
+    d = json.dumps(conf).encode()
+    r = _leer(_lib().tasas_locales(d, len(d), punteros.ctypes.data, punteros.shape[1], int(hilos), lazos, ctypes.addressof(_blas())))
+    if isinstance(r, dict):
+        raise RuntimeError(f"núcleo: {r['error']}")
+    return ok.astype(bool)
+
+
+def aprender(p, X, y, llega=None, sigue=None, hilos: int = 1, lote: int = 1) -> np.ndarray:
+    """Lo que darían len(X[0]) // lote llamadas a `p.aprender`. X (S, N, entradas); y, llega y sigue (S, N). Devuelve los aciertos (S, N)."""
+    _comprobar(p, lote)
     L = _lib()
     X, y = np.ascontiguousarray(X, F), np.ascontiguousarray(y, np.int64)
     S, N, n_in = X.shape
@@ -172,6 +207,10 @@ def aprender(p, X, y, llega=None, sigue=None, hilos: int = 1) -> np.ndarray:
     ok = np.zeros((S, N), np.uint8)
     si = lambda v: np.ones((S, N), np.uint8) if v is None else np.ascontiguousarray(np.broadcast_to(np.asarray(v, bool), (S, N)), np.uint8)
     llega, sigue = si(llega), si(sigue)
+    if N % lote:
+        raise ValueError(f"{N} muestras no son lotes enteros de {lote}")
+    if _por_lotes(p, lote):
+        return _aprender_locales(p, X, y, llega, lote, hilos)
     A = _en_su_lugar(p)
     if any(a.dtype != F for a in A):
         raise ValueError("los pesos van en float32")
@@ -264,12 +303,18 @@ def _hojas(f, arbol, azar, n):
     return X[k].reshape(n, -1), arbol.nodos(h)[-1][:, 0]
 
 
-def tramos(f, cortes):
-    """El flujo `f.lotes(1)` hasta el último corte, en tramos que terminan en cada uno: (X, y, llega, sigue), los dos últimos o None."""
+def tramos(f, cortes, lote=1):
+    """El flujo `f.lotes(lote)` hasta el último corte, en tramos que terminan en cada uno: (X, y, llega, sigue), los dos últimos o None."""
     tipo, antes, uno = type(f).__name__, 0, None
     for c in cortes:
         n, llega, sigue = c - antes, None, None
-        if tipo == "FlujoArbol":
+        if lote > 1:
+            uno = f.lotes(lote) if uno is None else uno
+            Q = list(itertools.islice(uno, n // lote))
+            if len(Q) * lote < n or len(Q[0]) != 2:
+                raise SinNucleo(f"el flujo {tipo} por lotes")
+            P = [(np.concatenate([q[0][s] for q in Q]), np.concatenate([q[1][s] for q in Q])) for s in range(len(Q[0][0]))]
+        elif tipo == "FlujoArbol":
             P = [a.lote(n) for a in f.arboles]
         elif tipo == "FlujoPercibido":
             P = [_hojas(f, a, z, n) for a, z in zip(f.arboles, f.azar)]
@@ -289,17 +334,18 @@ def tramos(f, cortes):
         yield np.stack([q[0] for q in P]), np.stack([q[1] for q in P]), llega, sigue
 
 
-def vivir(p, f, marcas=(), en_marca=None, llega=None, hilos: int = 1, tramo: int = 4000) -> np.ndarray:
-    """El bucle `for i, l in enumerate(f.lotes(1)): ok.append(p.aprender(*l)[:, 0])`, con `en_marca(i)` después de cada muestra i de
-    `marcas`. llega (miembros, muestras): dónde llega la consecuencia, si el flujo no lo dice. Devuelve los aciertos (muestras, miembros)."""
-    _comprobar(p)
-    cortes = sorted({*range(tramo, f.n, tramo), f.n, *(int(i) + 1 for i in marcas if i < f.n)})
+def vivir(p, f, marcas=(), en_marca=None, llega=None, hilos: int = 1, tramo: int = 4000,
+          lote: int = 1) -> np.ndarray:
+    """El bucle `for i, l in enumerate(f.lotes(lote)): ok.append(p.aprender(*l))`, con `en_marca(i)` después de cada lote i de `marcas`. llega (miembros, muestras): dónde llega la consecuencia, si el flujo no lo dice. Devuelve los aciertos (muestras, miembros)."""
+    _comprobar(p, lote)
+    N, tramo = f.n // lote, max(1, tramo // lote)
+    cortes = [c * lote for c in sorted({*range(tramo, N, tramo), N, *(int(i) + 1 for i in marcas if i < N)})]
     marcas, ok, antes = {int(i) for i in marcas}, [], 0
-    for c, (X, y, ll, si) in zip(cortes, tramos(f, cortes)):
+    for c, (X, y, ll, si) in zip(cortes, tramos(f, cortes, lote)):
         if ll is None and llega is not None:
             ll = llega[:, antes:c]
         antes = c
-        ok.append(aprender(p, X, y, ll, si, hilos).T)
-        if en_marca is not None and c - 1 in marcas:
-            en_marca(c - 1)
+        ok.append(aprender(p, X, y, ll, si, hilos, lote).T)
+        if en_marca is not None and c // lote - 1 in marcas:
+            en_marca(c // lote - 1)
     return np.concatenate(ok)

@@ -11,7 +11,15 @@
 #include <cstdint>
 #include <cstring>
 
-#if defined(__CUDA__) || defined(__CUDACC__)
+#if defined(LOTE_HILOS_EN_CPU)
+// El camino de la placa, un hilo por vida, corrido en CPU: para probar esa lógica sin placa (hilos.cpp).
+#define LOTE_PLACA 1
+#define FN static inline __attribute__((always_inline))
+#define FN_METODO static inline
+#define DENTRO_ inline
+#define FN_LAMBDA
+#define CONSTANTE static constexpr
+#elif defined(__CUDA__) || defined(__CUDACC__)
 #define LOTE_PLACA 1
 #define FN __device__ __forceinline__
 #define FN_METODO static __device__
@@ -27,6 +35,30 @@
 #define CONSTANTE static constexpr
 #endif
 
+// Los lazos cortos de tamaño fijo, abiertos: así los acumuladores quedan en registros.
+#if defined(__clang__)
+#define ABRE _Pragma("unroll")
+#elif defined(__NVCC__)
+#define ABRE
+#else
+#define ABRE _Pragma("GCC unroll 32")
+#endif
+
+// La FMA, la raíz y copiar bits: funciones de CUDA con nvcc, del compilador con los demás.
+#ifdef __NVCC__
+#define FMA32 ::fmaf
+#define FMA64 ::fma
+#define RAIZ32 ::sqrtf
+#define RAIZ64 ::sqrt
+#define COPIA ::memcpy
+#else
+#define FMA32 __builtin_fmaf
+#define FMA64 __builtin_fma
+#define RAIZ32 __builtin_sqrtf
+#define RAIZ64 __builtin_sqrt
+#define COPIA __builtin_memcpy
+#endif
+
 #ifdef LOTE_F32
 typedef float R;
 #else
@@ -38,7 +70,10 @@ typedef int64_t i64;
 #ifdef LOTE_PLACA
 // ------------------------------------------------------------------------------------------------ un hilo, una vida
 CONSTANTE int P = 1;
-CONSTANTE int A = 64;       // vidas por grupo: sus datos van juntos en memoria
+#ifndef LOTE_GRUPO
+#define LOTE_GRUPO 64
+#endif
+CONSTANTE int A = LOTE_GRUPO;       // vidas por grupo: sus datos van juntos en memoria
 typedef float vf;
 typedef double vd;
 typedef int32_t vi;
@@ -56,10 +91,10 @@ FN bool no(bool m) { return !m; }
 FN bool alguno(bool m) { return m; }
 FN bool a32(bool m) { return m; }
 FN bool a64(bool m) { return m; }
-FN float fm(float a, float b, float c) { return __builtin_fmaf(a, b, c); }
-FN double fm(double a, double b, double c) { return __builtin_fma(a, b, c); }
-FN float raiz(float a) { return __builtin_sqrtf(a); }
-FN double raiz(double a) { return __builtin_sqrt(a); }
+FN float fm(float a, float b, float c) { return FMA32(a, b, c); }
+FN double fm(double a, double b, double c) { return FMA64(a, b, c); }
+FN float raiz(float a) { return RAIZ32(a); }
+FN double raiz(double a) { return RAIZ64(a); }
 FN vf f_de(double a) { return (float)a; }
 FN vf f_de(float a) { return a; }
 FN vf f_de(int32_t a) { return (float)a; }
@@ -68,14 +103,15 @@ FN vd d_de(double a) { return a; }
 FN vd d_de(int32_t a) { return (double)a; }
 FN vi i_de(float a) { return (int32_t)a; }
 FN vi i_de(double a) { return (int32_t)a; }
-FN i64 bits(double a) { i64 r; memcpy(&r, &a, 8); return r; }
-FN int32_t bits(float a) { int32_t r; memcpy(&r, &a, 4); return r; }
-FN double de_bits(i64 a) { double r; memcpy(&r, &a, 8); return r; }
-FN float de_bits(int32_t a) { float r; memcpy(&r, &a, 4); return r; }
+FN i64 bits(double a) { i64 r; COPIA(&r, &a, 8); return r; }
+FN int32_t bits(float a) { int32_t r; COPIA(&r, &a, 4); return r; }
+FN double de_bits(i64 a) { double r; COPIA(&r, &a, 8); return r; }
+FN float de_bits(int32_t a) { float r; COPIA(&r, &a, 4); return r; }
 FN vd d_de(i64 a) { return (double)a; }
 template <class T> FN T en(T v, int) { return v; }
 template <class T> FN void pon(T& v, int, T x) { v = x; }
 FN bool en_m(bool m, int) { return m; }
+FN bool todos() { return true; }
 FN void pon_m(bool& m, int, bool x) { m = x; }
 FN vd uno_si(bool m) { return m ? 1.0 : 0.0; }
 #else
@@ -168,8 +204,8 @@ FN vd si(md m, vd a, double b) { return si(m, a, vd(b)); }
 FN vd si(md m, double a, vd b) { return si(m, vd(a), b); }
 FN vd si(md m, double a, double b) { return si(m, vd(a), vd(b)); }
 
-template <class T> FN T leer_reg(const void* p) { T r; memcpy(&r, p, sizeof(T)); return r; }
-template <class T> FN void poner_reg(void* p, T v) { memcpy(p, &v, sizeof(T)); }
+template <class T> FN T leer_reg(const void* p) { T r; COPIA(&r, p, sizeof(T)); return r; }
+template <class T> FN void poner_reg(void* p, T v) { COPIA(p, &v, sizeof(T)); }
 FN vf carga(const float* p) { return vf(leer_reg<rf>(p)); }
 FN vi carga(const int32_t* p) { return vi(leer_reg<ri>(p)); }
 FN vd carga(const double* p) { return vd(leer_reg<rd>(p), leer_reg<rd>(p + P / 2)); }
@@ -192,18 +228,18 @@ FN vd raiz(vd a) { return vd((rd)_mm256_sqrt_pd((__m256d)a.a), (rd)_mm256_sqrt_p
 FN bool alguno(mf m) { return _mm256_movemask_ps((__m256)m.v) != 0; }
 FN bool alguno(md m) { return (_mm256_movemask_pd((__m256d)m.a) | _mm256_movemask_pd((__m256d)m.b)) != 0; }
 #else
-FN vf fm(vf a, vf b, vf c) { vf r; for (int i = 0; i < P; i++) r.v[i] = __builtin_fmaf(a.v[i], b.v[i], c.v[i]); return r; }
-FN rd fm_(rd a, rd b, rd c) { rd r; for (int i = 0; i < P / 2; i++) r[i] = __builtin_fma(a[i], b[i], c[i]); return r; }
-FN vf raiz(vf a) { vf r; for (int i = 0; i < P; i++) r.v[i] = __builtin_sqrtf(a.v[i]); return r; }
-FN vd raiz(vd a) { vd r; for (int i = 0; i < P / 2; i++) { r.a[i] = __builtin_sqrt(a.a[i]); r.b[i] = __builtin_sqrt(a.b[i]); } return r; }
+FN vf fm(vf a, vf b, vf c) { vf r; for (int i = 0; i < P; i++) r.v[i] = FMA32(a.v[i], b.v[i], c.v[i]); return r; }
+FN rd fm_(rd a, rd b, rd c) { rd r; for (int i = 0; i < P / 2; i++) r[i] = FMA64(a[i], b[i], c[i]); return r; }
+FN vf raiz(vf a) { vf r; for (int i = 0; i < P; i++) r.v[i] = RAIZ32(a.v[i]); return r; }
+FN vd raiz(vd a) { vd r; for (int i = 0; i < P / 2; i++) { r.a[i] = RAIZ64(a.a[i]); r.b[i] = RAIZ64(a.b[i]); } return r; }
 FN bool alguno(mf m) { int32_t s = 0; for (int i = 0; i < P; i++) s |= m.v[i]; return s != 0; }
 FN bool alguno(md m) { i64 s = 0; for (int i = 0; i < P / 2; i++) s |= m.a[i] | m.b[i]; return s != 0; }
 #endif
 FN vd fm(vd a, vd b, vd c) { return vd(fm_(a.a, b.a, c.a), fm_(a.b, b.b, c.b)); }
 
-template <class M, class H> FN H baja(M x) { H r; memcpy(&r, &x, sizeof(H)); return r; }
-template <class M, class H> FN H alta(M x) { H r; memcpy(&r, (const char*)&x + sizeof(H), sizeof(H)); return r; }
-template <class M, class H> FN M junta(H a, H b) { M r; memcpy(&r, &a, sizeof(H)); memcpy((char*)&r + sizeof(H), &b, sizeof(H)); return r; }
+template <class M, class H> FN H baja(M x) { H r; COPIA(&r, &x, sizeof(H)); return r; }
+template <class M, class H> FN H alta(M x) { H r; COPIA(&r, (const char*)&x + sizeof(H), sizeof(H)); return r; }
+template <class M, class H> FN M junta(H a, H b) { M r; COPIA(&r, &a, sizeof(H)); COPIA((char*)&r + sizeof(H), &b, sizeof(H)); return r; }
 FN mf a32(mf m) { return m; }
 FN md a64(md m) { return m; }
 FN mf a32(md m) { return mf{junta<ri, rih>(__builtin_convertvector(m.a, rih), __builtin_convertvector(m.b, rih))}; }
@@ -227,10 +263,27 @@ FN double en(const vd& v, int c) { return c < P / 2 ? v.a[c] : v.b[c - P / 2]; }
 FN void pon(vf& v, int c, float x) { v.v[c] = x; }
 FN void pon(vi& v, int c, int32_t x) { v.v[c] = x; }
 FN void pon(vd& v, int c, double x) { if (c < P / 2) v.a[c] = x; else v.b[c - P / 2] = x; }
+FN mf todos() { return mf{~ri{}}; }
 FN bool en_m(const mf& m, int c) { return m.v[c] != 0; }
 FN void pon_m(mf& m, int c, bool x) { m.v[c] = x ? -1 : 0; }
 FN vd uno_si(md m) { return si(m, vd(1.0), vd(0.0)); }
 FN vd uno_si(mf m) { return uno_si(a64(m)); }
+#endif
+
+// Un arreglo de una sola vida. En CPU es contiguo, que es lo que aprovecha la caché; en la placa va entretejido como los demás, para que los hilos
+// de un grupo lean lugares vecinos.
+#ifdef LOTE_PLACA
+template <class T> struct Tira {
+    T* p;
+    DENTRO_ Tira(T* q) : p(q) {}
+    template <class U> DENTRO_ Tira(Tira<U> q) : p(q.p) {}
+    DENTRO_ T& operator[](ptrdiff_t i) const { return p[i * A]; }
+    DENTRO_ Tira operator+(ptrdiff_t i) const { return Tira(p + i * A); }
+};
+CONSTANTE bool TODO_TEJIDO = true;
+#else
+template <class T> using Tira = T*;
+CONSTANTE bool TODO_TEJIDO = false;
 #endif
 
 // Lo que cada vida hace por su cuenta, pocas veces: el hipocampo, el azar. En CPU recorre los carriles de la máscara; en CUDA es un if.
