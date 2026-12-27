@@ -1,0 +1,13 @@
+== 2026-12-27T03:23:32Z python3 experiments/exp_capas.py diag arbol
+  arbol [292] res 19 s
+  arbol [86, 86] res 15 s
+  arbol [64, 64, 64] res 18 s
+  arbol [53, 53, 53, 53] res 20 s
+  arbol [292] h3c 32 s
+  arbol [86, 86] h3c 20 s
+  arbol [64, 64, 64] h3c 27 s
+  arbol [53, 53, 53, 53] h3c 29 s
+  arbol [292] h3c 23 s
+  arbol [86, 86] h3c 23 s
+  arbol [64, 64, 64] h3c 20 s
+  arbol [53, 53, 53, 53] h3c 31 s
