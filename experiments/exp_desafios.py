@@ -524,6 +524,13 @@ def piloto() -> dict:
     return out
 
 
+def nombre_de(ram, N: list[str]) -> str | None:
+    """De qué desafío es la rama abierta. None si es una copia nueva: si ninguna alcanzó, sale a aprender en una copia, que puede
+    además haberse guardado a medias, y entonces hay más ramas que desafíos."""
+    i = next((i for i, q in enumerate(ram.R) if q is ram.actual), None)
+    return None if i is None or i >= len(N) else N[i]
+
+
 def refutar(pasos: int = 10000) -> dict:
     """La prueba barata de «recordar antes de aprender» (enmienda 2): redes ya entrenadas y congeladas, sus copias al dominar cada
     desafío puestas como ramas. Empieza con una rama abierta, la que corresponde o la equivocada, y se cuentan los pasos hasta que
@@ -567,7 +574,7 @@ def refutar(pasos: int = 10000) -> dict:
                     t = next((h[0] for h in reversed(H) if h[1] in ("prueba", "aprende")), 0)
                     I = [z for k, z in m.fases[0]["intentos"] if k > t]
                     filas.append({"guion": g, "semilla": s, "mundo": x, "empieza": y, "se_rinde": any(h[1] == "aprende" for h in H),
-                                  "termina": None if r.ram.actual is None else N[next(i for i, q in enumerate(r.ram.R) if q is r.ram.actual)],
+                                  "termina": nombre_de(r.ram, N),
                                   "pasos": t, "acierto_despues": float(np.mean(I)) if I else 0.0, "reaprender": rel})
     out = {"filas": filas, "casos": {}}
     for x, y in dict.fromkeys((q["mundo"], q["empieza"]) for q in filas):

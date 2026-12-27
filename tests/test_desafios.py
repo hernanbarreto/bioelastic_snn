@@ -541,3 +541,17 @@ def test_controles_de_las_ramas(versiones):
     r = D.agente(0, "suf_ram").red.ram
     assert sum(w.size for w in X.arreglos(D.agente(0, "grande").red)) == pytest.approx(r.maximo * r.n, rel=0.01)
     assert D.agente(0, "suf_ram_azar").red.ram.azar is not None and r.azar is None
+
+
+def test_la_refutacion_admite_mas_ramas_que_desafios():
+    """Una red congelada que se rinde puede guardar su copia a medias: esa rama no es de ningún desafío."""
+    import types
+
+    import exp_desafios as X
+    a, b, c = object(), object(), object()
+    ram = types.SimpleNamespace(R=[a, b, c], actual=c)
+    assert X.nombre_de(ram, ["carro", "bajo"]) is None
+    ram.actual = b
+    assert X.nombre_de(ram, ["carro", "bajo"]) == "bajo"
+    ram.actual = None
+    assert X.nombre_de(ram, ["carro", "bajo"]) is None
