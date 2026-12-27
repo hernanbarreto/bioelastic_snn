@@ -10,7 +10,11 @@ pgrep -f cola_reconocer.sh >/dev/null || ( cd /home/claude/wt/desafios
 # capas: una cola, en Rust; W4 y los bancos (y lo que se agregue en ese archivo), retoma de la caché
 pgrep -f cola_capas5.sh >/dev/null || ( cd /home/claude/wt/capas
   setsid nohup bash experiments/cola_capas5.sh >> results/capas/cola5.log 2>&1 < /dev/null & )
-sleep 2
+sleep 5
+pgrep -f cola_convivencia.sh >/dev/null || ( cd /home/claude/wt/convivencia; setsid nohup bash experiments/cola_convivencia.sh >> results/desafios/cola_convivencia.log 2>&1 < /dev/null & )
+# transferencia, en Rust, detrás de convivencia
+pgrep -f cola_transferencia.sh >/dev/null || ( cd /home/claude/wt/convivencia; setsid nohup bash experiments/cola_transferencia.sh >> results/desafios/cola_transferencia.log 2>&1 < /dev/null & )
+# cola_practica.sh: postergada, no relanzar
 # exploración corregida: cede el lugar a capas; vuelve cuando capas termine
 if ! pgrep -f cola_capas5.sh >/dev/null; then
 pgrep -f cola_progreso.sh >/dev/null || ( cd /home/claude/wt/progreso
