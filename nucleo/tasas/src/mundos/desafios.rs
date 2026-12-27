@@ -55,7 +55,7 @@ pub struct Fase {
     pub domina: bool,
     /// (paso, 1 acierto | 0 fallo).
     pub intentos: Vec<(u64, u8)>,
-    t_domina: u64,
+    pub t_domina: u64,
 }
 
 pub struct Desafios {
@@ -76,7 +76,7 @@ pub struct Desafios {
 }
 
 impl Desafios {
-    pub fn nuevo(guion: Vec<Desafio>, bases: Bases, semilla: u64, propio: bool, fx: Funciones) -> Result<Self, String> {
+    pub fn nuevo(guion: Vec<Desafio>, bases: Bases, semilla: u64, propio: bool, e0: f64, fx: Funciones) -> Result<Self, String> {
         if let Some(d) = guion.iter().find(|d| !CAMPOS.iter().any(|c| c.0 == d.juego)) {
             return Err(format!("juego {:?} desconocido", d.juego));
         }
@@ -100,7 +100,7 @@ impl Desafios {
             lineas: 0,
             racha: 0,
         };
-        m.empezar(0.5);
+        m.empezar(e0);
         Ok(m)
     }
 

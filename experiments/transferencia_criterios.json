@@ -161,5 +161,6 @@
   "la red madura ya no está en el período crítico y la recién nacida sí: por eso el control es CartPole y no solo la recién nacida",
   "suf_ram no duerme y las otras sí: la comparación es entre diseños enteros",
   "un solo problema previo y uno solo nuevo"
- ]
+ ],
+ "prediccion": "escrita antes de medir. La ventaja de venir de Pong será parecida con ramas en toda la red y con ramas solo en la acción: una rama nueva nace copia de una guardada, así que lo sabido viaja entero en las dos. Aislar impide que lo nuevo mejore a lo viejo, no que lo viejo ayude a lo nuevo. Si suf_acc transfiere más que suf_ram con el IC entero del lado bueno, la predicción falla y lo compartido en las capas pesa más de lo que dice esta cuenta. Donde las dos pueden separarse es en qué rama se copia, y con más de un problema previo"
 }

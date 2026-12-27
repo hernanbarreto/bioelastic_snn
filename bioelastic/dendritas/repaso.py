@@ -71,6 +71,8 @@ también se actualiza con las sondas.
 """
 from __future__ import annotations
 
+import copy
+
 import numpy as np
 
 
@@ -497,7 +499,7 @@ class HipocampoEpisodico(Hipocampo):
         self.dg = CapaRala(n_entrada, int(n_dg), int(k_dg), semilla + 4091)
         self.rng_ep = np.random.default_rng(semilla + 4093)
         self.indice: dict[bytes, Episodio] = {}
-        self.episodios: dict[int, list[Episodio]] = {}
+        self.episodios: dict[int, list[Episodio]] = {}          # por id de la asamblea: __deepcopy__ las vuelve a unir
         self.ofrecidos: dict[int, int] = {}
         self.confirmados = 0
         self.refutados = 0
@@ -520,6 +522,16 @@ class HipocampoEpisodico(Hipocampo):
             ep = self.indice.get(clave)
             if ep is not None and not ep.refutado:
                 ep.h = h.copy()
+
+    def __deepcopy__(self, memo):
+        """La copia conserva sus episodios: están guardados por el id de su asamblea, y las asambleas copiadas tienen otro."""
+        q = object.__new__(type(self))
+        memo[id(self)] = q
+        q.__dict__.update({k: copy.deepcopy(v, memo) for k, v in self.__dict__.items() if k not in ("episodios", "ofrecidos")})
+        for k in ("episodios", "ofrecidos"):
+            d = getattr(self, k)
+            setattr(q, k, {id(b): copy.deepcopy(d[id(a)], memo) for a, b in zip(self.asambleas, q.asambleas) if id(a) in d})
+        return q
 
     def _claves(self, X: np.ndarray) -> list[bytes]:
         if not self.con_indice:

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import sys
 import time
 
@@ -79,13 +80,37 @@ def una(cond: str, ojo: str, s: int, C: dict | None = None) -> dict:
     return out
 
 
+def una_nucleo(cond: str, ojo: str, s: int, C: dict | None = None) -> dict:
+    """La misma prueba en Rust (README 4.4), bit a bit. nucleo.SinNucleo si la condición tiene una pieza que no está."""
+    from bioelastic.mundo import nucleo
+    C, t0 = C or criterios(), time.time()
+    dd = {k: dict(v, nombre=k) for k, v in C["desafios"].items()}
+    pasado = [dict(de="nueva", guarda=p, desafio=dd[x], semilla=s + 100_000) for p, x in (("pong", "bajo"), ("carro", "carro"))]
+    sigue = [dict(de=p, guarda="atrapar" if p == "nueva" else None, desafio=dd[x], semilla=s + 200_000 + (x == "espejo") * 100_000)
+             for p, x in C["llegadas"][ojo]]
+    R = nucleo.cadenas([nucleo.pedido_cadena(pasado + sigue, s, cerebro=X.CONDICIONES[cond], ojo=ojo, examen=C["examen"])])[0]
+    return {"cond": cond, "ojo": ojo, "semilla": s, "llegadas": {f"{p}->{x}": r for (p, x), r in zip(C["llegadas"][ojo], R[2:])},
+            "pasado": {"pong": R[0], "carro": R[1]}, "motor": "rust", "segundos": round(time.time() - t0, 1)}
+
+
+def una_motor(cond: str, ojo: str, s: int, C: dict | None = None) -> dict:
+    """Con BIOELASTIC_NUCLEO=1, en Rust; si la condición tiene una pieza que el núcleo no tiene, la referencia."""
+    if os.environ.get("BIOELASTIC_NUCLEO") == "1":
+        from bioelastic.mundo import nucleo
+        try:
+            return una_nucleo(cond, ojo, s, C)
+        except nucleo.SinNucleo as e:
+            print("   en Python:", e, flush=True)
+    return una(cond, ojo, s, C)
+
+
 def correr(ojo: str, conds: str, a: int, b: int) -> None:
     for s in range(a, b):
         for c in conds.split(","):
             f = SALIDA / ojo / c / f"s{s}.json"
             if f.exists():
                 continue
-            r = una(c, ojo, s)
+            r = una_motor(c, ojo, s)
             f.parent.mkdir(parents=True, exist_ok=True)
             f.write_text(json.dumps(r, ensure_ascii=False))
             print(ojo, c, s, {k: (round(v["sabe_al_llegar"], 2), round(float(np.mean(v["primeros"][:20])), 2), v["pasos"]) for k, v in r["llegadas"].items()},
