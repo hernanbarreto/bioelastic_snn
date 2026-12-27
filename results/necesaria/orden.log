@@ -7175,3 +7175,129 @@ montana no_sensorial 22639
 ## final ganancia sobra []
 ## final prevista queda, en duda []
 == enmienda 3 completa
+== tandas 1 a 3 completas
+## partes emocion {'final': (-1.2175, [-10.16372, 7.72872], 'no pierde'), 'rapidez': (1575.235, [1005.15097, 2145.31903], 'no pierde'), 'gasto': (-1e-05, [-3e-05, 1e-05], 'no pierde')}
+## partes temperatura {'final': (4.09895, [-2.98508, 11.18298], 'no pierde'), 'rapidez': (-263.52, [-745.87909, 218.83909], 'no pierde'), 'gasto': (0.0, [-2e-05, 3e-05], 'no pierde')}
+## partes ganancia {'final': (0.8587, [-7.49361, 9.21101], 'no pierde'), 'rapidez': (1300.685, [711.62271, 1889.74729], 'no pierde'), 'gasto': (-2e-05, [-5e-05, 0.0], 'no pierde')}
+## partes energia {'final': (12.14985, [5.03932, 19.26038], 'no pierde'), 'rapidez': (-502.54, [-808.35691, -196.72309], 'no pierde'), 'gasto': (0.00027, [0.00025, 0.00029], 'no pierde')}
+## partes prevista {'final': (0.6745, [-1.58314, 2.93214], 'no pierde'), 'rapidez': (6.96, [-40.54438, 54.46438], 'no pierde'), 'gasto': (6e-05, [5e-05, 7e-05], 'no pierde')}
+== enmienda 2 completa
+## final reactivacion sobra []
+## final reactivacion_rafaga sobra []
+## final emocion queda, en duda []
+## final modo sobra []
+## final energia hace falta []
+## final informacion queda, en duda []
+## final sesgos sobra []
+## final no_sensorial queda ['montana:gasto']
+## final temperatura sobra []
+## final ganancia sobra []
+## final prevista queda, en duda []
+## final temperatura queda: sin medir en la vida de desafíos, donde las dos juntas no sobran
+## final ganancia queda: sin medir en la vida de desafíos, donde las dos juntas no sobran
+== enmienda 3 completa
+w4 default 17000 1.0s
+w4 reducida 17000 0.8s
+w4 sin_sueno 17000 0.6s
+w4 default 17001 1.0s
+w4 reducida 17001 0.9s
+w4 sin_sueno 17001 0.6s
+w4 default 17002 0.8s
+w4 reducida 17002 0.8s
+w4 sin_sueno 17002 0.7s
+w4 default 17003 1.2s
+w4 reducida 17003 0.8s
+w4 sin_sueno 17003 0.2s
+w4 default 17004 0.9s
+w4 reducida 17004 0.9s
+w4 sin_sueno 17004 0.6s
+w4 default 17005 0.8s
+w4 reducida 17005 0.9s
+w4 sin_sueno 17005 0.6s
+w4 default 17006 0.8s
+w4 reducida 17006 0.9s
+w4 sin_sueno 17006 1.0s
+w4 default 17007 0.9s
+w4 reducida 17007 0.9s
+w4 sin_sueno 17007 0.9s
+w4 default 17008 1.1s
+w4 reducida 17008 1.2s
+w4 sin_sueno 17008 0.6s
+w4 default 17009 1.0s
+w4 reducida 17009 1.1s
+w4 sin_sueno 17009 0.8s
+w4 default 17010 84.2s
+w4 reducida 17010 0.7s
+w4 sin_sueno 17010 0.6s
+w4 default 17011 1.2s
+w4 reducida 17011 0.7s
+w4 sin_sueno 17011 0.6s
+w4 default 17012 1.3s
+w4 reducida 17012 0.8s
+w4 sin_sueno 17012 1.0s
+w4 default 17013 0.8s
+w4 reducida 17013 0.9s
+w4 sin_sueno 17013 0.6s
+w4 default 17014 0.7s
+w4 reducida 17014 0.9s
+w4 sin_sueno 17014 0.7s
+w4 default 17015 0.9s
+w4 reducida 17015 0.7s
+w4 sin_sueno 17015 0.6s
+w4 default 17016 0.7s
+w4 reducida 17016 0.7s
+w4 sin_sueno 17016 0.5s
+w4 default 17017 1.0s
+w4 reducida 17017 0.7s
+w4 sin_sueno 17017 0.6s
+w4 default 17018 0.7s
+w4 reducida 17018 0.7s
+w4 sin_sueno 17018 0.5s
+w4 default 17019 0.7s
+w4 reducida 17019 0.7s
+w4 sin_sueno 17019 0.6s
+w4 default 17020 0.7s
+w4 reducida 17020 0.7s
+w4 sin_sueno 17020 1.1s
+w4 default 17021 0.9s
+w4 reducida 17021 0.9s
+w4 sin_sueno 17021 0.8s
+w4 default 17022 0.9s
+w4 reducida 17022 0.9s
+w4 sin_sueno 17022 0.7s
+w4 default 17023 0.9s
+w4 reducida 17023 0.9s
+w4 sin_sueno 17023 0.8s
+w4 default 17024 1.4s
+w4 reducida 17024 1.0s
+w4 sin_sueno 17024 0.8s
+w4 default 17025 1.1s
+w4 reducida 17025 1.0s
+w4 sin_sueno 17025 0.8s
+w4 default 17026 1.1s
+w4 reducida 17026 1.0s
+w4 sin_sueno 17026 0.9s
+w4 default 17027 1.0s
+w4 reducida 17027 1.5s
+w4 sin_sueno 17027 0.8s
+w4 default 17028 1.1s
+w4 reducida 17028 1.0s
+w4 sin_sueno 17028 0.7s
+w4 default 17029 1.0s
+w4 reducida 17029 0.9s
+w4 sin_sueno 17029 0.8s
+w4 default 17030 1.0s
+w4 reducida 17030 1.0s
+w4 sin_sueno 17030 1.1s
+w4 default 17031 1.1s
+w4 reducida 17031 1.0s
+w4 sin_sueno 17031 0.7s
+w4 default 17032 1.0s
+w4 reducida 17032 0.9s
+w4 sin_sueno 17032 0.7s
+w4 default 17033 0.9s
+w4 reducida 17033 0.9s
+w4 sin_sueno 17033 0.7s
+w4 default 17034 1.0s
+w4 reducida 17034 1.4s
+w4 sin_sueno 17034 0.8s
