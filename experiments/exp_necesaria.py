@@ -17,11 +17,16 @@ import pathlib
 import sys
 import time
 
-import numpy as np
-
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 sys.path.insert(0, str(RAIZ / "experiments"))
+
+import con_nucleo as CN  # noqa: E402
+
+if __name__ == "__main__":
+    CN.preparar_entorno()       # las vidas de los juegos van al núcleo en Rust, que repite la referencia bit a bit
+
+import numpy as np  # noqa: E402
 
 import examen as EX  # noqa: E402
 import exp_factorial as XF  # noqa: E402
@@ -52,10 +57,10 @@ def vida(mundo: str, cond: str, s: int, pasos: int | None = None) -> dict:
         return vida_banco(mundo, k, s)
     if mundo == "pong":
         XV.PIEZAS[nombre] = k
-        return XV.vida_pong(nombre, s, pasos)
+        return CN.de_la_bateria(mundo, XV.version, nombre, s, pasos) or XV.vida_pong(nombre, s, pasos)
     if mundo in JUEGOS:
         XF.CELDAS[nombre] = k
-        return XF.vida_juego(mundo, nombre, s, pasos, observar=False)
+        return CN.de_la_bateria(mundo, XF.version, nombre, s, pasos) or XF.vida_juego(mundo, nombre, s, pasos, observar=False)
     raise ValueError(mundo)
 
 
