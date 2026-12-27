@@ -917,3 +917,16 @@
    carro default 13080 {'final': 450.3509, 'media': 414.2225, 'gasto': 0.0009}
    carro capv 13080 {'final': 483.9873, 'media': 449.8017, 'gasto': 0.0007}
    carro cap 13080 {'final': 463.8141, 'media': 443.3284, 'gasto': 0.0006}
+   carro cap3 13080 {'final': 445.5203, 'media': 414.8755, 'gasto': 0.0009}
+   carro default 13100 {'final': 447.2032, 'media': 414.2165, 'gasto': 0.0009}
+   carro capv 13100 {'final': 479.8605, 'media': 451.0207, 'gasto': 0.0007}
+   carro cap 13100 {'final': 459.5562, 'media': 439.1039, 'gasto': 0.0007}
+   carro cap3 13100 {'final': 479.9034, 'media': 422.7701, 'gasto': 0.0009}
+   carro default 13120 {'final': 455.2212, 'media': 413.8241, 'gasto': 0.0009}
+   carro capv 13120 {'final': 472.4071, 'media': 445.2192, 'gasto': 0.0007}
+   carro cap 13120 {'final': 468.0917, 'media': 437.2066, 'gasto': 0.0006}
+   carro cap3 13120 {'final': 474.1236, 'media': 443.619, 'gasto': 0.0009}
+   carro default 13140 {'final': 442.9821, 'media': 402.6134, 'gasto': 0.0009}
+   carro capv 13140 {'final': 480.7197, 'media': 451.6676, 'gasto': 0.0007}
+   carro cap 13140 {'final': 463.5208, 'media': 436.2915, 'gasto': 0.0007}
+   carro cap3 13140 {'final': 474.3871, 'media': 428.0042, 'gasto': 0.0009}
