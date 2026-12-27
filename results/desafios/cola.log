@@ -408,3 +408,7 @@ IndexError: list index out of range
 == 2026-12-27T02:06:08Z correr calle suf,suf_alerta 10003-10013
 == 2026-12-27T02:06:10Z correr quietud suf,suf_alerta 10003-10013
 == 2026-12-27T02:06:11Z fijar pieza
+== 2026-12-27T02:06:16Z correr secuencia RAMAS 11000-11030
+== 2026-12-27T02:06:17Z correr quietud default,RAMAS 11200-11220
+== 2026-12-27T02:06:19Z correr quietud_carro default,RAMAS 11300-11320
+== 2026-12-27T02:06:20Z refutar
