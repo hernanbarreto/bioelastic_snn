@@ -1168,3 +1168,7 @@ secuencia suf_con 10013 [('carro', 17913, True, 0.538), ('bajo', 27781, True, 0.
    en Python: consolidacion={'variables': 2, 'tau': 3000.0, 'donde': 'accion', 'reposo': True} no está en el núcleo
 secuencia suf_con3 10013 [('carro', 17913, True, 0.538), ('bajo', 42861, True, 0.798), ('alto', 28832, True, 0.791), ('carro', 50000, False, 0.433), ('bajo', 14826, True, 0.971), ('alto', 3000, False, 0.726)] 111.1 s
    en Python: consolidacion={'variables': 2, 'tau': 1000.0, 'donde': 'accion', 'reposo': True} no está en el núcleo
+secuencia suf_con 10014 [('carro', 18373, True, 0.511), ('bajo', 38896, True, 0.809), ('alto', 54142, True, 0.798), ('carro', 18229, True, 0.403), ('bajo', 49712, True, 0.915), ('carro', 3000, False, 0.45)] 191.4 s
+   en Python: consolidacion={'variables': 2, 'tau': 3000.0, 'donde': 'accion', 'reposo': True} no está en el núcleo
+secuencia suf_con3 10014 [('carro', 18373, True, 0.525), ('bajo', 37382, True, 0.749), ('alto', 36335, True, 0.837), ('carro', 20872, True, 0.429), ('bajo', 16002, True, 0.967), ('carro', 3000, False, 1.0)] 125.3 s
+   en Python: consolidacion={'variables': 2, 'tau': 1000.0, 'donde': 'accion', 'reposo': True} no está en el núcleo
