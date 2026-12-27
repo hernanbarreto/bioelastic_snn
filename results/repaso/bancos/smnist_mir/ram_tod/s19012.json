@@ -1,0 +1,20 @@
+{
+ "banco": "smnist_mir",
+ "forma": "ram_tod",
+ "semilla": 19012,
+ "rho": 0.0,
+ "muestras": 5000,
+ "ramas": 3,
+ "completas": 1,
+ "si_supiera_cual": 0.7823105072091828,
+ "elige_la_mejor": 0.6412755914070012,
+ "A": 0.5867369632037954,
+ "en_linea": 0.5362,
+ "recien": 0.8878884512713577,
+ "repasos": 0,
+ "muestras_sonda": 0,
+ "guardados": 0,
+ "spikes_por_muestra": 7342.523193359375,
+ "giro_por_muestra": 0.0,
+ "cpu_s": 3.9762407939999775
+}
