@@ -1,7 +1,7 @@
 {
  "experimento": "capas que pagan, en W4: la vuelta que aprende y el nacimiento en columna contra el default vigente, que duerme (se)",
  "fecha_preinscripcion": "2026-12-27",
- "mecanismo": "cap: CerebroTasas(profundidad={}), 32 y 32. cap3: lo mismo con tres ocultas de 24 (1 656 sinapsis de ida contra 1 696)",
+ "mecanismo": "cap: CerebroTasas(profundidad={}), 32 y 32. cap3: lo mismo con tres ocultas de 24 (1 656 sinapsis de ida contra 1 696). capv: solo la vuelta que aprende (retro 0). se3: tres ocultas de 24 sin la forma",
  "papel": "W4 pide conjunciones de dos símbolos, un solo nivel: no exige profundidad. Acá se mide que la pieza no dañe (regla 8 de 2.5) y si la vuelta que aprende ayuda. Que la profundidad pague se mide en experiments/capas_criterios.json",
  "diseno": {
   "mundo": {
@@ -71,27 +71,71 @@
  "diseno_nota": "el de criterios_necesidad_se.json, sin cambios; la tasa es la del default, sin calibrar otra",
  "semillas_piloto": [
   12000,
-  12009
+  12099
  ],
  "semillas_medicion": [
   13000,
-  13135
- ],
- "semillas_ampliacion": [
-  13136,
-  13271
+  13999
  ],
  "condiciones": [
   "se",
+  "capv",
   "cap",
+  "se3",
   "cap3"
  ],
  "criterios": {
   "dano": "regla 9 de README 2.5, con su cambio del 2026-12-27: pérdida demostrada (IC entero del lado malo) del 10 % o más de la vida media del default; de 0.03 de anticipación; o que la parte que no anticipa, 1 - anticipación, crezca la mitad o más",
   "gana": "IC entero del lado bueno en la anticipación o en la vida",
-  "duda": "se amplía una vez con las semillas de ampliación",
-  "confianza": "0.975 en cada una de las dos miradas"
+  "duda": "una sola mirada, con 1 000 vidas por brazo",
+  "confianza": "0.95"
  },
  "causa": "si vive menos sin anticipar peor, el libro de energía dice cuánto es de las sinapsis de la vuelta (syn_vuelta)",
- "enmienda_1": "2026-12-27, antes de correr ninguna vida: se agrega el daño cerca del techo en la anticipación"
+ "enmienda_1": "2026-12-27, antes de correr ninguna vida: se agrega el daño cerca del techo en la anticipación",
+ "piloto": {
+  "semillas": [
+   12000,
+   12099
+  ],
+  "tasas": [
+   0.03,
+   0.1,
+   0.3
+  ],
+  "regla": "por brazo: mayor anticipación media; empate dentro de 0.005, mayor vida; si la mejor queda en un borde, media década más afuera, hasta dos veces"
+ },
+ "confianza": 0.95,
+ "comparaciones": [
+  {
+   "a": "cap",
+   "contra": "se",
+   "para": "la forma entera sobre el default"
+  },
+  {
+   "a": "capv",
+   "contra": "se",
+   "para": "¿ayuda la vuelta que aprende?"
+  },
+  {
+   "a": "cap",
+   "contra": "capv",
+   "para": "¿hace falta nacer en columna, con dos ocultas?"
+  },
+  {
+   "a": "cap3",
+   "contra": "se3",
+   "para": "la forma con tres ocultas"
+  },
+  {
+   "a": "cap3",
+   "contra": "cap",
+   "para": "tres ocultas chicas contra dos, mismas sinapsis"
+  },
+  {
+   "a": "se3",
+   "contra": "se",
+   "para": "lo mismo sin la forma"
+  }
+ ],
+ "enmienda_2": "2026-12-27, antes de correr ninguna vida de medición: con el núcleo en Rust (igual a la referencia en 7 vidas de los 5 brazos, menos dos descriptivos del sueño que no lleva) la medición pasa de 136 a 1 000 vidas por brazo, con una sola mirada; se agregan capv y se3, que separan las partes de la forma; y cada brazo calibra su tasa, porque en los bancos la forma con velocidad por modo prefiere una más baja que 0.3. Ya vistas, en semillas piloto: 12000, anticipación de 0.927 en se, 0.958 en capv, 0.965 en cap, 0.925 en se3 y 0.785 en cap3, con la tasa 0.3"
 }

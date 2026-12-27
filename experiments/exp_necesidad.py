@@ -316,6 +316,7 @@ class CuriosidadUnSimbolo(Curiosidad):
 
 
 def fabrica(cond: str, semilla: int, d: dict, K: int):
+    cond, _, tasa_ = cond.partition("@")          # «cond@0.1»: la misma condición con otra tasa de la corteza
     if cond.startswith("or_"):          # W4: oráculo con acierto controlado
         return "minimo"
     if cond in CONDICIONES:
@@ -379,6 +380,7 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
                for k, v in (extra[0] if extra else {}).items()})
     rt = d["red_tasas"]
     eta = kw.pop("eta", rt["eta"])
+    eta = float(tasa_) if tasa_ else eta
     ocultas = tuple(kw.pop("ocultas", d["ocultas"]))
     tendencia = float(kw.pop("tendencia", 0.0) or 0.0)    # de la Emocion del agente, no del cerebro (6.23)
     genes = kw.pop("genes", None)                         # del agente: genes distintos de los del default (6.38)
