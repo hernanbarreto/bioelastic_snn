@@ -73,3 +73,41 @@ def pong8(cond: str, version: str, semilla: int, pasos: int, fija: int, sesion: 
     if out["evolucion"]:
         out["evolucion"]["spikes_por_paso"] = float(np.mean([v[3] for v in filas if v[0] > fija]))
     return out
+
+
+class _Vivida:
+    """Lo que los corredores leen del agente después de la vida: la cuenta del cerebro."""
+
+    def __init__(self, cuenta: dict):
+        self.red = self
+        self.cuenta = cuenta
+
+
+def de_la_bateria(juego: str, version_de, cond: str, semilla: int, pasos: int | None) -> dict | None:
+    """Lo que devuelven exp_version.vida_pong (juego «pong») y exp_factorial.vida_juego, armado por esas mismas funciones: acá solo se
+    cambia quién vive la vida. `version_de` registra la condición y da su versión."""
+    import exp_bateria as XB
+    import exp_factorial as XF
+    import exp_pong as XP
+    import exp_version as XV
+    v = version_de(cond)
+    if juego == "pong":
+        from dataclasses import replace
+        pc = XP._criterios()
+        cfg = replace(XP.ConfigPong(), evolucion_desde=pc["evolucion_desde"])
+        r = vida("pong", v, semilla, pasos or pc["pasos_vida_evolucion"], XP.VENTANA_SERIE, cfg)
+        mod, quien, correr = XP, XP, "jugar"
+    else:
+        r = vida(juego, v, semilla, pasos or XB._criterios()[juego]["pasos_vida"])
+        mod, quien, correr = XB, XF, "vivir"
+    if r is None:
+        return None
+    antes = mod.fabrica, getattr(quien, correr)
+    mod.fabrica = lambda *a, **k: _Vivida(r["cuenta"])
+    setattr(quien, correr, lambda *a, **k: r)
+    try:
+        out = XV.vida_pong(cond, semilla, pasos) if juego == "pong" else XF.vida_juego(juego, cond, semilla, pasos, observar=False)
+    finally:
+        mod.fabrica = antes[0]
+        setattr(quien, correr, antes[1])
+    return {**out, "segundos": r["segundos"], "cpu_s": r["cpu_s"], "motor": "nucleo"}

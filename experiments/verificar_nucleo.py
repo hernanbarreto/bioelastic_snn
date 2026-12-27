@@ -9,7 +9,11 @@ import json
 import os
 import sys
 
-import medir_silencio as M
+import con_nucleo
+
+con_nucleo.preparar_entorno()
+
+import medir_silencio as M  # noqa: E402
 
 P, C = M.P, M.C
 FUERA = {"segundos", "cpu_s", "codigo", "motor", "saturadas", "sonda"}

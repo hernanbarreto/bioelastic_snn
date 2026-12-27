@@ -14,9 +14,10 @@ import json
 import os
 import sys
 
-import con_nucleo
+import con_nucleo  # noqa: E402
 
-con_nucleo.preparar_entorno()
+if __name__ == "__main__":
+    con_nucleo.preparar_entorno()       # las vidas van al núcleo en Rust, que repite la referencia bit a bit
 
 import numpy as np  # noqa: E402
 from scipy import stats  # noqa: E402
