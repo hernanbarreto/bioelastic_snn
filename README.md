@@ -367,6 +367,11 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    local. Antecedentes en contra: en la red en spikes la predicción descendente no hizo que la profundidad sumara, y LPL
    colapsó en la tercera capa. Control: la red ancha con las mismas sinapsis y la misma energía. Dominios: imágenes,
    sonido y un juego.
+20. **¿Hace falta dormir?** (metadato: 2026-12-27). En un ser vivo dormir cumple funciones biológicas; acá solo se justifica por lo que
+   le hace a lo aprendido. Cada función se prueba por separado y se queda en la forma más simple que la cumpla. Repasar:
+   si las ramas solas igualan al sueño en los bancos, sobra. Un estado aparte: si repasar en reposo, sin dejar de percibir, da lo mismo,
+   sobra. Ordenar y eliminar: hoy no lo hace, y es lo que falta, porque la red guarda ramas de más y el hipocampo no tiene tope.
+   El default no cambia hasta medirlo: la ganancia en los bancos está demostrada, y que estorbe a las ramas es una sospecha.
 
 El orden de trabajo vigente (metadato: 2026-12-26): primero la vida de desafíos y el aprendizaje según la suficiencia
 (regla 10 de [2.5](#25-plan-de-investigación-por-etapas)), junto con la versión que reúne las piezas que ayudan
