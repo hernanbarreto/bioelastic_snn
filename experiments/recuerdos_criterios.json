@@ -1,0 +1,44 @@
+{
+ "cuando": "2026-12-27, antes de correr ninguna vida con estas semillas",
+ "pregunta": "¿la 0.4.0 con recuerdos es mejor que la red vigente y que la 0.4.0 sola, en la vida entera?",
+ "condiciones": ["v030", "v04", "v04_ctr", "v04_ctr_got"],
+ "condiciones_dichas": {
+  "v030": "la red vigente, 0.3.0, escrita entera (DEFECTO_030): duerme",
+  "v04": "la 0.4.0, escrita entera: la vuelta que aprende, la exploración corregida y tasa 0.1. Duerme",
+  "v04_ctr": "la 0.4.0 con suficiencia y ramas en toda la red; nota el cambio por contraste, sigue mejorando lo guardado (directa), y no duerme: el sueño cambiaría la rama abierta",
+  "v04_ctr_got": "la misma con el repaso del default repartido en la vigilia. Es la combinación entera: el repaso es lo que sostiene los bancos externos, donde las ramas no actúan. En un piloto de 6 semillas en el dividido por clases, 0.79 con repaso repartido, 0.81 durmiendo y 0.36 sin repasar"},
+ "candidata": "v04_ctr_got si conserva lo que gana v04_ctr; si pierde alguna medida contra ella más allá del gasto de aprender, v04_ctr, y queda dicho que sin repaso se pierden los bancos",
+ "desafios": {"atrapar": {"juego": "atrapar", "racha": 40, "tope": 40000, "quedarse": 10000},
+              "espejo": {"juego": "atrapar", "espejo": true, "racha": 40, "tope": 40000, "quedarse": 10000}},
+ "guiones": {"espejo": {"fases": ["atrapar", "espejo", "atrapar"], "examen": 4000}},
+ "semillas": {
+  "w4": {"primera": [50000, 50600], "ampliacion": [50600, 51200]},
+  "secuencia": {"primera": [51200, 51400], "ampliacion": [51400, 51600]},
+  "pong": {"primera": [51600, 51800], "ampliacion": [51800, 52000]},
+  "calle": {"primera": [52000, 52200], "ampliacion": [52200, 52400]},
+  "espejo": {"primera": [52400, 52500], "ampliacion": [52500, 52600]},
+  "quietud_carro": {"primera": [52600, 52700], "ampliacion": [52700, 52800]},
+  "carro": {"primera": [52800, 52900], "ampliacion": [52900, 53000]},
+  "atrapar": {"primera": [53000, 53100], "ampliacion": [53100, 53200]},
+  "acrobot": {"primera": [53200, 53300], "ampliacion": [53300, 53400]},
+  "montana": {"primera": [53400, 53500], "ampliacion": [53500, 53600]},
+  "quietud": {"primera": [53600, 53700], "ampliacion": [53700, 53800]}},
+ "tandas": {"w4": ["primera"], "secuencia": ["primera"], "pong": ["primera"], "calle": ["primera"], "espejo": ["primera"], "quietud_carro": ["primera"], "carro": ["primera"],
+            "atrapar": ["primera"], "acrobot": ["primera"], "montana": ["primera"], "quietud": ["primera"]},
+ "comparaciones": [["v04_ctr_got", "v030"], ["v04_ctr_got", "v04"], ["v04_ctr", "v030"], ["v04_ctr", "v04"], ["v04_ctr_got", "v04_ctr"], ["v04", "v030"]],
+ "decide": {
+  "regla": "la 13 de README 2.5: el balance contra la red vigente en la vida entera. IC del 97.5 %, dos miradas por mundo como máximo. Cada mundo se lee una vez, cuando su tanda está completa",
+  "balance_en_la_secuencia_en_orden": ["pasos hasta dominar las cinco fases", "acierto en toda la vida", "lo que sabe al final", "gasto de aprender"],
+  "entra": "mejora el balance contra la 0.3.0 en la secuencia y no hace perder una capacidad en ningún mundo. Contra la 0.4.0 se pide lo mismo para decir que los recuerdos aportan",
+  "perder_una_capacidad": "dejar de dominar lo que la otra domina, o vivir o jugar claramente peor en un mundo. No hay un corte: se informa cada pérdida con su intervalo y se pesa contra lo que gana",
+  "que_se_amplia": "el mundo donde la duda cambiaría la decisión"},
+ "que_refutaria_la_explicacion": {
+  "el_contraste_nota_a_tiempo": "en las visitas de CartPole a Pong bajo, la primera pelota se pierde en más del 15 % de las visitas. Con la media de 100 pasos se perdía en 46 %; simulado, cambiar de acto antes de 15 pasos no cuesta ninguna",
+  "no_se_deja_enganar": "en el espejo, la calle o la quietud cambia de rama por la vista más de una vez por vida después de la primera fase"},
+ "lo_que_se_espera": {
+  "de_donde": "pilotos con las semillas 10100 a 10519 y 500 a 529. La forma se eligió entre más de doce armados en esas vidas: está inflado",
+  "gana": "contra la 0.4.0: unos 10 000 pasos menos en dominar las cinco fases, visitas 0.93 contra 0.90, CartPole tras los juegos nuevos 0.98 contra 0.01, y menos gasto. Contra la 0.3.0, más",
+  "pierde": "la anticipación en W4 contra la 0.4.0, 0.955 contra 0.967, sin menos vida; y tal vez Acrobot, 18 pasos más por episodio con IC del 95 % de 17",
+  "no_se_sabe": "si las ganancias aguantan fuera de las vidas con que se eligió"},
+ "motor": "BIOELASTIC_NUCLEO=1. v04_ctr y v04_ctr_got, comprobadas contra Python antes de medir"
+}

@@ -80,6 +80,8 @@ CONDICIONES.update(v04_sin=dict(_V04, sueno=None), v04_suf=dict(_V04, sueno=None
 _MAN = dict(mantiene=True, papelera=True)
 CONDICIONES.update({f"v04_{n}_man{s}": dict(_V04, sueno=None, suficiencia=True, ramas={**r, **_MAN}, **q) for n, r in dict(dir=_DIR, ctr=_CTR).items()
                     for s, q in (("", {}), ("_sol", dict(soltar=0.01)))})
+# y con el repaso del default, repartido en la vigilia en lugar de dormir: con ramas en toda la red no puede haber sueño
+CONDICIONES.update(v04_ctr_got=dict(_V04, sueno={**SUENO_DEFECTO, "goteo": True}, suficiencia=True, ramas=_CTR))
 CONDICIONES.update(suf_ram_ver_ctr=dict(suficiencia=True, sueno=None, ramas=_CTR))
 CONDICIONES["suf_alerta_sil"] = dict(suficiencia=dict(alerta=True), explorar=1000.0, silencio=True)
 # control de capacidad: el default con tantas sinapsis plásticas como 8 ramas (35 972 contra 36 064). Tiene 4.6 veces las
@@ -90,7 +92,8 @@ for _c in CONDICIONES.values():
     _c.setdefault("sueno", None)
 # sobre el default vigente, que duerme: la corteza es una sola y cada desafío guarda solo cómo actuar
 CONDICIONES["duerme"] = {}
-CONDICIONES["v04"] = _V04_SUENO
+CONDICIONES["v04"] = _V04_SUENO                  # las dos escritas enteras: no cambian si cambia el default
+CONDICIONES["v030"] = dict(explorar=0.0, silencio=False, sustento=False, retro=None, eta=0.3)
 for _n, _r in {"acc": {}, "acc_rec": dict(reconoce="previo"), "acc_rec2": dict(reconoce="ahora"), "acc_pra": dict(practica=True),
                "acc_rec_pra": dict(reconoce="previo", practica=True), "acc_rec2_pra": dict(reconoce="ahora", practica=True)}.items():
     CONDICIONES[f"suf_{_n}"] = dict(suficiencia=True, ramas=dict(maximo=8, donde="accion", **_r))
