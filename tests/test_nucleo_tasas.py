@@ -97,6 +97,24 @@ def test_cada_pieza(pieza):
     _comparar("carro", 21, 2500, PIEZAS[pieza])
 
 
+def test_explorar_azar(monkeypatch):
+    """El control de la dirección del sesgo de explorar (`sus_azar` de exp_progreso): el mismo delta, de otro momento."""
+    from collections import deque
+
+    from bioelastic.mundo.cerebro import CerebroTasas
+    azar, cola, base = np.random.default_rng(77), deque(maxlen=1000), CerebroTasas.aprender
+
+    def aprender(self, delta, ganancia):
+        cola.append(self.delta_u)
+        self.delta_u = cola[int(azar.integers(len(cola)))]
+        base(self, delta, ganancia)
+    monkeypatch.setattr(CerebroTasas, "aprender", aprender)
+    cer = {"explorar": 1000.0, "silencio": True, "sustento": True}
+    _, _, reg = _referencia("montana", 7, 2500, cer, montana.ConfigMontana())
+    r = nucleo.vida("montana", 7, 2500, cerebro=cer, registrar=True, explorar_azar=77)
+    assert np.array_equal(reg, np.array(r["registro"], float))
+
+
 def test_corteza_profunda():
     if "profundidad" not in nucleo._DEFECTO:
         pytest.skip("cerebro.py sin profundidad")
