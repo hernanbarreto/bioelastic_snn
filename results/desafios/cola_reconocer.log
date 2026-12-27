@@ -297,3 +297,5 @@ quietud_carro suf_ram_rec2 12318 [('carro', 9879, True, 0.182), ('carro', 100000
 quietud_carro default 12319 [('carro', 7688, True, 0.211), ('carro', 100000, False, 0.994)] 1.1 s
 quietud_carro suf_ram_rec2 12319 [('carro', 8107, True, 0.189), ('carro', 100000, False, 0.994)] 0.8 s
 == fin
+== 2026-12-27T11:09:58Z correr secuencia RAMAS,suf_ram_rec,suf_ram_rec2 10030-10040
+== 2026-12-27T11:09:59Z fijar reconoce
