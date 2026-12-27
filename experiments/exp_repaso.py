@@ -3,7 +3,8 @@
   python experiments/exp_repaso.py banco smnist_mir <formas> 19000-19020
   python experiments/exp_repaso.py w4 <condiciones> 19100-19200
   python experiments/exp_repaso.py piloto | fijar | leer
-La vida de desafíos la corre exp_desafios.py, con las condiciones gotea*, para compartir las vidas de la enmienda 6.
+  python experiments/exp_repaso.py igualdad <condiciones> [semillas]      Python contra el núcleo en Rust, antes de medir con él
+La vida de desafíos la corre exp_desafios.py, con las condiciones gotea*.
 
 Formas en los bancos. Todas parten del default (h3c_lo_vm), con el hipocampo de episodios del default.
   ninguno       no repasa
@@ -306,6 +307,21 @@ def w4(conds: str, a: int, z: int) -> None:
                 print("w4", c, s, {k: round(float(v), 4) for k, v in N.medidas("w4", r).items()}, r.get("suenos"), flush=True)
 
 
+def igualdad(conds: str, semillas: str = "10000,10001,10002") -> None:
+    """Las mismas vidas de diseño en Python y en Rust, clave por clave. Sale con error si alguna difiere."""
+    import exp_desafios as X
+    C, malas = X.criterios(), []
+    for g in ("secuencia", "calle"):
+        for c in X.resolver(conds):
+            for s in map(int, semillas.split(",")):
+                a, b = (json.loads(json.dumps(f(g, c, s, C))) for f in (X.vivir, X.vivir_nucleo))
+                d = [k for k in sorted(set(a) | set(b)) if k not in ("segundos", "codigo", "motor", "pasos_por_segundo") and a.get(k) != b.get(k)]
+                print(g, c, s, "igual" if not d else d, a["segundos"], b["segundos"], flush=True)
+                malas += [(g, c, s)] * bool(d)
+    if malas:
+        sys.exit(f"distintas: {malas}")
+
+
 # ---------------------------------------------------------------------- lectura, con la regla 9
 def _pares(D: pathlib.Path, a: str, b: str, sem, saca):
     q = [{int(f.stem[1:]): json.loads(f.read_text()) for f in (D / c).glob("s*.json")} for c in (a, b)]
@@ -354,6 +370,8 @@ if __name__ == "__main__":
     c = sys.argv[1]
     if c == "banco":
         banco(sys.argv[2], sys.argv[3], *map(int, sys.argv[4].split("-")))
+    elif c == "igualdad":
+        igualdad(*sys.argv[2:])
     elif c == "w4":
         w4(sys.argv[2], *map(int, sys.argv[3].split("-")))
     else:

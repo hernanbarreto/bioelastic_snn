@@ -688,6 +688,7 @@ def leer_mantenimiento() -> dict:
                                    "pierde_mas_de_0.1": float(np.mean([b["se_pierde"] > 0.1 for b in z]))}
                                for q in ("olvida", "junta") if (z := [b for b in Q if b["que"] == q])},
                   "quietud": {g: leer_quietud(L(g, p), L(g, f), techo=True) for g in ("quietud", "quietud_carro")},
+                  "calle": leer_calle(L("calle", p), L("calle", f), C),
                   "bytes_hipocampo": float(np.mean([A[s]["bytes_hipocampo"] for s in S]))}
     (SALIDA / "informe_mantenimiento.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
     print(json.dumps(_redondo(out), indent=1, ensure_ascii=False))

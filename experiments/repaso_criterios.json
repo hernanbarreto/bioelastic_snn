@@ -3,9 +3,11 @@
  "pregunta": "¿hace falta dormir? Por función: repasar, dormir en un bloque aparte, y ordenar. Cada una queda en la forma más simple que la cumpla, y si no cambia nada al sacarla, se saca (README, regla 11 y Lo que sigue 20)",
  "sondeo": "semillas 100 a 105, results/desafios/sondeo_dormir. En smnist: duerme 0.804; dos lotes de repaso por lote, siempre, 0.797; con la alarma y sin bloque, 0.761 con 5 973 repasos contra 9 175; ramas sin repaso 0.474. En pmnist recortado las ramas alcanzan al sueño si se les avisa el cambio",
  "cuanto_y_cuando": {
-  "problema": "la forma repartida que quedó corta tenía dos cosas mezcladas: cuántos repasos y en qué momento. Repasaba solo desde la alarma hasta que la primera revisión daba bien, y entre alarma y alarma se seguía olvidando",
+  "problema": "la forma repartida que quedó corta tenía dos cosas mezcladas: cuántos repasos y en qué momento. Con cuatro lotes por lote, la alarma no llegaba a reparar antes de que lo nuevo volviera a pisar",
   "cuando": "acoplado contra bloque: los mismos repasos que gastó el bloque en esa semilla, repartidos por igual. Lo único distinto es el momento",
-  "cuanto": "goteo contra acoplado: los decide la red. La sonda del olvido mueve una tasa de repasos por evento de aprendizaje, que se duplica si se está olvidando y baja a la mitad si no (dendritas/goteo.py)"
+  "cuanto": "goteo contra acoplado: los decide la red, con la alarma, la revisión, el tope y los repasos por paso del sueño, sin parar de vivir. En 6 semillas de desarrollo de smnist gastó 9 150 repasos contra 9 175 del bloque, y acertó 0.794 contra 0.804",
+  "lo_que_se_probo_antes": "una tasa de repasos por evento que se duplicaba con el olvido y bajaba a la mitad sin él. En smnist ganaba (0.82 con 10 000 repasos); en la vida de desafíos repasaba unas 40 veces lo que el sueño ya en CartPole y dejaba a la red en deuda. Se sacó: no distinguía lo que repasar repara de lo que no",
+  "la_reserva": "el sueño se paga solo cuando la energía está llena, y además espera un rato sin racha. El goteo paga hasta con un cuarto de hambre y nada después: repasar no abre el aprendizaje por hambre"
  },
  "piloto": {
   "semillas": {
@@ -18,7 +20,7 @@
     103
    ]
   },
-  "regla": "tasa máxima del goteo entre 2, 4 y 8: la de mayor acierto final medio en los dos bancos, entre las que no gastan más de 1.25 veces los repasos del bloque en smnist. Reconocer en las ramas: el que más acierte. No descarta ninguna forma"
+  "regla": "solo la forma de reconocer de las ramas en los bancos: la que más acierte. No descarta nada"
  },
  "bancos": {
   "formas": {
@@ -101,7 +103,8 @@
     "bloque"
    ]
   ],
-  "medida": "acierto final medio en todas las tareas; se informa el acierto en línea, los repasos y los spikes por muestra, con y sin el giro dentado"
+  "medida": "acierto final medio en todas las tareas; se informa el acierto en línea, los repasos y los spikes por muestra, con y sin el giro dentado",
+  "tambien": "el goteo puede terminar la corriente con una alarma a medias. La medida es al terminar la corriente, como en todas; se informa aparte después de terminar lo pendiente"
  },
  "w4": {
   "condiciones": {
@@ -117,7 +120,7 @@
    ],
    "ampliacion": [
     19200,
-    19300
+    19400
    ]
   },
   "comparaciones": [
@@ -149,40 +152,36 @@
   "medida": "vida y anticipación, con el margen de siempre, 10 %, y el del error en la anticipación"
  },
  "vida": {
-  "que": "la vida de desafíos de 6.36, con las mismas semillas que la enmienda 6, para compartir las vidas de duerme, suf_acc y suf_acc_sin. Sin ramas y con ramas solo en la acción, que comparten la corteza que el repaso mueve",
-  "nuevas": {
-   "secuencia": "default, gotea, duerme_c, gotea_c, suf_acc_got",
-   "quietud y quietud_carro": "default, gotea, suf_acc_got"
-  },
+  "que": "la vida de desafíos de 6.36, sin ramas y con ramas solo en la acción, que comparten la corteza que el repaso mueve. En Rust, bit a bit igual a la referencia",
   "semillas": {
    "secuencia": {
     "primera": [
-     14000,
-     14030
+     20000,
+     20100
     ],
     "ampliacion": [
-     14030,
-     14060
+     20100,
+     20400
     ]
    },
    "quietud": {
     "primera": [
-     14200,
-     14220
+     20400,
+     20500
     ],
     "ampliacion": [
-     14220,
-     14240
+     20500,
+     20600
     ]
    },
    "quietud_carro": {
     "primera": [
-     14300,
-     14320
+     20600,
+     20700
     ],
     "ampliacion": [
-     14320,
-     14340
+     20700,
+     20800
     ]
    }
   },
@@ -216,7 +215,11 @@
     "suf_acc_sin"
    ]
   ],
-  "calma": "en la quietud, el goteo tiene que tender a 0 repasos cuando no hay olvido (regla 10): se informa"
+  "calma": "en la quietud, el goteo tiene que tender a 0 repasos cuando no hay olvido (regla 10): se informa",
+  "condiciones": {
+   "secuencia": "default, duerme, gotea, duerme_c, gotea_c, suf_acc, suf_acc_sin, suf_acc_got",
+   "quietud y quietud_carro": "default, duerme, gotea, suf_acc, suf_acc_got"
+  }
  },
  "regla": {
   "la_9": "IC del 97.5 % por dos miradas; daña con 10 % o más, o si lo que falla crece la mitad, con el IC entero del lado malo; la duda amplía una vez",
@@ -225,46 +228,65 @@
   "ramas_en_lugar_de_repaso": "si ram_tod no daña contra el bloque en un banco, ahí el repaso sobra con ramas"
  },
  "mantenimiento": {
-  "pieza": "ramas=dict(..., mantiene=True): al entrar en reposo con algo nuevo, borra las ramas a medias que quedaron sin elegir en dos búsquedas seguidas y junta las que deciden lo mismo sobre los casos de las dos (bioelastic/mundo/ramas.py). _tope suma el hipocampo con tope de tope.py, si la forma tiene hipocampo",
+  "pieza": "ramas=dict(..., mantiene=True). Al guardar, junta las ramas que deciden lo mismo sobre los casos de las dos; al terminar una búsqueda, borra la rama a medias que sobró dos veces seguidas en lo suyo (bioelastic/mundo/ramas.py). _tope suma el hipocampo con tope de tope.py, si la forma tiene hipocampo",
   "origen": "en 30 vidas, 5.2 ramas por vida y 1.9 completas; 69 de 100 a medias nunca se sostuvieron; unos 14 000 pasos por vida a prueba en ellas",
   "forma": "la que quede de la enmienda 6, con su regla (exp_desafios.py fijar forma)",
   "semillas": {
    "secuencia": {
     "primera": [
-     14400,
-     14430
+     21000,
+     21100
     ],
     "ampliacion": [
-     14430,
-     14460
+     21100,
+     21400
     ]
    },
    "quietud": {
     "primera": [
-     14500,
-     14520
+     21400,
+     21500
     ],
     "ampliacion": [
-     14520,
-     14540
+     21500,
+     21600
     ]
    },
    "quietud_carro": {
     "primera": [
-     14600,
-     14620
+     21600,
+     21700
     ],
     "ampliacion": [
-     14620,
-     14640
+     21700,
+     21800
+    ]
+   },
+   "calle": {
+    "primera": [
+     21800,
+     21900
+    ],
+    "ampliacion": [
+     21900,
+     22000
     ]
    }
   },
-  "principal": "pasos con una rama a prueba, por vida, y acierto en las visitas",
+  "principal": "pasos hasta descartar o sostener, a prueba, por vida, y acierto en las visitas",
   "no_borrar_lo_que_sirve": "cada rama borrada se examina, sola, en todos los desafíos vistos, contra la mejor de las que quedan. Se informa la pérdida media y la parte que pierde más de 0.1. Si pasa de 1 en 20, la regla de borrar está mal aunque las visitas mejoren",
   "entra": "si bajan los pasos a prueba o sube el acierto en las visitas, sin daño en las visitas, en el examen final ni en la quietud",
-  "limite_conocido": "solo ordena al entrar en reposo: donde la red nunca alcanza, como el Pong alto, no ordena"
+  "cuando": "despierta, en dos momentos que ya existen. Se probó solo al entrar en reposo: en 4 vidas de diseño borró una sola rama, porque el Pong alto nunca llega al reposo y las ramas a medias se juntan ahí",
+  "umbral": "0.15 de distancia media entre lo que eligen. En 6 vidas de diseño, las parejas que sabían lo mismo dieron hasta 0.11 y las que no, 0.19 o más",
+  "calle": "la calle cerrada se ve igual y pide lo contrario: es donde juntar podría borrar lo que sirve. Mismas medidas, y pasos al volver"
  },
  "lo_que_no_se_cobra": "el giro dentado: 16 unidades activas por evento de aprendizaje, con el conteo de siempre, 400 spikes. Guardar un episodio: una sinapsis por línea activa y por unidad del índice. Las dos formas llevan la misma cuenta; en W4 y en la vida se corre pagándolo y sin pagarlo; en los bancos, que no tienen energía, se informa. El repaso reactiva el episodio y no el giro: no se cobra aparte",
- "eleccion": null
+ "eleccion": {
+  "reconoce": "previo"
+ },
+ "motor": "la vida de desafíos corre con el núcleo en Rust (BIOELASTIC_NUCLEO=1), igual a la referencia bit a bit; lo que el núcleo no tenga, en Python. Antes de medir, cada condición nueva repite 3 vidas de diseño en los dos motores y tienen que dar lo mismo, clave por clave: exp_repaso.py igualdad",
+ "eleccion_por": {
+  "ram_tod": 0.614760597861792,
+  "ram_tod_previo": 0.6910569615031186
+ }
 }
