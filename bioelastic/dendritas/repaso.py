@@ -502,6 +502,7 @@ class HipocampoEpisodico(Hipocampo):
         self.confirmados = 0
         self.refutados = 0
         self.n_act = int(n_act)
+        self.guardados = 0                              # episodios escritos en la vida: lo que cuesta guardar
         self._lote: list[tuple[bytes, int]] = []        # clave y clase de las últimas muestras observadas
         self.tocados: list = []                         # episodios de la última sonda
         self.elegidos: list = []                        # episodios del último repaso
@@ -563,6 +564,7 @@ class HipocampoEpisodico(Hipocampo):
             if self.indice.get(viejo.clave) is viejo:
                 del self.indice[viejo.clave]
             L[j] = ep
+        self.guardados += 1
         if self.con_indice:
             self.indice[ep.clave] = ep
 

@@ -60,6 +60,16 @@ que se ve separa juegos y no condiciones del mismo juego: en la calle cerrada si
 Se probó en su lugar la anticipación de la corteza, la rama que mejor anticipa el símbolo que viene. Separa los juegos, pero necesita
 de 200 a 800 pasos, y lo que se ve, unos 50.
 
+Mantenimiento (candidata; mantiene=True). En 30 vidas quedaban 5.2 ramas y 1.9 completas; de 100 a medias, 69 nunca se sostuvieron, y
+probarlas llevó 14 000 pasos por vida. Al entrar en reposo con algo nuevo aprendido, despierta y una sola vez, la red ordena:
+  * borra las ramas a medias que quedaron sin elegir en dos búsquedas seguidas. Elegir es sostenerse, o ser la rama desde la que se aprende: una
+    situación que nunca se domina, como el Pong alto, vive de ramas a medias, y esas se eligen;
+  * junta con la recién guardada las que deciden lo mismo. Cada rama guarda sus casos, 32 percepciones, una cada tau_corto pasos. Si sobre los
+    casos de una y sobre los de la otra la parte de actos distintos no pasa de `igual`, 0.05, son la misma: queda la nueva, con casos de las
+    dos y el rango más amplio. Una rama que resuelve otra situación decide distinto en los casos de esa situación, y no se junta.
+Las completas no se borran nunca por no usarse: solo si otra decide igual, o por el tope de siempre. Lo que se cobra: las propagaciones de los casos,
+como spikes, y guardarlos, como sinapsis. `medidas` lleva la distancia de cada par mirado; con papelera, lo borrado queda para examinarlo.
+
 Mejorar sin arruinar (candidata; practica=True): practica.py. En reposo, si todavía falla, practica en una copia de la rama abierta.
 
 Límite. A lo sumo `maximo` ramas, 8. Recordar no puede costar más que saber: descartar una rama lleva unas 5 oportunidades si falla
@@ -79,11 +89,13 @@ from .practica import Practica
 
 
 class Rama:
-    __slots__ = ("alcanza", "k", "n", "pesos", "rango", "usada", "visto", "vueltas")
+    __slots__ = ("alcanza", "casos", "k", "n", "pesos", "rango", "saltos", "usada", "visto", "vueltas")
 
     def __init__(self, pesos: list[np.ndarray], visto: np.ndarray, alcanza: bool, usada: int):
         self.pesos, self.visto, self.alcanza, self.usada = pesos, visto, bool(alcanza), int(usada)
         self.n, self.k, self.vueltas = 0.0, 0, 0        # en reposo: oportunidades, fallos y prácticas sin mejorar (practica.py)
+        self.casos: list[np.ndarray] = []       # percepciones de su situación, en uint8 (mantiene)
+        self.saltos = 0                         # búsquedas seguidas en que se la probó y no se la eligió
         self.rango: float | None = None         # el menor parecido con su media que tuvo en su situación; None si no se sabe
 
 
@@ -95,7 +107,7 @@ def parecido(a: np.ndarray, b: np.ndarray) -> float:
 class Ramas:
     def __init__(self, vivos: list[np.ndarray], n_lineas: int, maximo: int = 8, sosten: float = 1000.0,
                  tau_corto: float = 100.0, tau_largo: float = 1000.0, minimo: int = 19, azar: int | None = None, reconoce: str | None = None,
-                 practica: bool = False):
+                 practica: bool = False, mantiene: bool = False, igual: float = 0.05, n_casos: int = 32, papelera: bool = False):
         if maximo < 2:
             raise ValueError("ramas: al menos 2")
         # control: con azar = semilla, no prueba ni compara; sigue aprendiendo desde una rama guardada elegida al azar
@@ -104,6 +116,11 @@ class Ramas:
             raise ValueError(f"reconoce {reconoce!r}: previo o ahora")
         self.reconoce = reconoce
         self.practica = Practica() if practica else None
+        self.mantiene, self.igual, self.n_casos = bool(mantiene), float(igual), int(n_casos)
+        self.papelera: list | None = [] if papelera else None           # (paso, motivo, rama): solo para medir lo que se perdió
+        self.casos: deque = deque(maxlen=self.n_casos)
+        self.medidas: list[tuple[int, float]] = []
+        self.ordena = False                     # acaba de guardar algo que alcanza: toca ordenar
         self.abre = 0                           # pasos desde que abrió esta rama
         self.intento = 0                        # pasos desde el último fallo
         self.corta = np.zeros(n_lineas)         # la media de los últimos pasos sin empezar de nuevo: con ella se mide el rango
@@ -155,6 +172,38 @@ class Ramas:
                 self.piso, self.contadas = min(self.piso, self.muestras.popleft()), self.contadas + 1
         return 2 * int(np.count_nonzero(x))
 
+    def caso(self, x: np.ndarray) -> int:
+        """Una percepción entera de la situación de la rama abierta, cada tau_corto pasos. Devuelve las sinapsis que cuesta."""
+        if self.prueba or self._k % self._cada:
+            return 0
+        self.casos.append(np.clip(np.rint(np.asarray(x) * 255.0), 0, 255).astype(np.uint8))
+        return int(np.count_nonzero(x))
+
+    def _borrar(self, r: Rama, que: str) -> None:
+        self.R = [q for q in self.R if q is not r]
+        if self.papelera is not None:
+            self.papelera.append((self.t, que, r))
+        self.historia.append((self.t, que, len(self.R)))
+
+    def ordenar(self, decide) -> None:
+        """decide(rama, casos) da la probabilidad de cada acto en cada caso. La recién guardada es la abierta."""
+        self.ordena, r = False, self.actual
+        for q in [q for q in self.R if q is not r and not q.alcanza and q.saltos >= 2]:
+            self._borrar(q, "olvida")
+        for q in [q for q in self.R if q is not r and q.casos and r.casos]:
+            d = max(float(0.5 * np.abs(decide(r, c) - decide(q, c)).sum(1).mean()) for c in (r.casos, q.casos))
+            self.medidas.append((self.t, round(d, 4)))
+            if d <= self.igual:
+                m = self.n_casos // 2
+                r.casos = [*q.casos[-m:], *r.casos[-m:]]
+                r.rango = None if r.rango is None or q.rango is None else min(r.rango, q.rango)
+                self._borrar(q, "junta")
+
+    def _elegida(self, r: Rama, probadas: list) -> None:
+        for q in probadas:
+            q.saltos = 0 if q is r else q.saltos + 1
+        r.saltos = 0
+
     def anota(self, que: str) -> None:
         self.historia.append((self.t, que, next((i for i, q in enumerate(self.R) if q is self.actual), -1)))
 
@@ -180,6 +229,8 @@ class Ramas:
             r.n, r.k, r.vueltas = 0.0, 0, 0
         if self.reconoce and self.contadas >= self.minimo:
             r.rango = float(self.piso)
+        if self.mantiene:
+            r.casos, self.ordena = list(self.casos), bool(alcanza)
         self.historia.append((self.t, "guarda" if alcanza else "guarda a medias", len(self.R)))
         return self.n
 
@@ -190,6 +241,7 @@ class Ramas:
         return self.n
 
     def _desde(self, visto: np.ndarray) -> None:
+        self.casos.clear()
         self.propio = visto.copy()
         self.muestras.clear()
         self.abre = self.fuera = 0
@@ -245,6 +297,7 @@ class Ramas:
             mejor is self.aguante[0][1] or (self.reconoce and self._normal(self.cerca, mejor)))
         self.actual, self.dejada = mejor if sigue else None, None
         self.prueba = False
+        self._elegida(mejor, [q for _, q in self.aguante])
         self._desde(self.cerca)
         self.historia.append((self.t, "aprende", next(i for i, q in enumerate(self.R) if q is mejor)))
         return n
@@ -275,6 +328,7 @@ class Ramas:
                 n += self.guardar(True)
             elif self.prueba and self.van >= suf.h / suf.pend:       # se sostuvo lo mismo que pide darse por satisfecha
                 self.prueba, self.cola, self.dejada, self.actual.usada = False, [], None, self.t
+                self._elegida(self.actual, [q for _, q in self.aguante])
                 self.historia.append((self.t, "alcanza", next(i for i, q in enumerate(self.R) if q is self.actual)))
             return n, False
         if antes:                                                     # la abierta dejó de alcanzar

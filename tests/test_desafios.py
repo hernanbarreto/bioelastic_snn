@@ -848,11 +848,10 @@ def test_una_rama_vieja_se_lee_igual_despues_de_dormir(versiones):
 
 def test_las_condiciones_medidas_no_duermen_y_las_nuevas_si():
     import exp_desafios as X
-    nuevas = {k for k in X.CONDICIONES if k == "duerme" or k.startswith("suf_acc")}
-    assert X.CONDICIONES["duerme"] == {} and all("sueno" not in X.CONDICIONES[k] for k in nuevas if k != "suf_acc_sin")
-    assert X.CONDICIONES["suf_acc_sin"]["sueno"] is None
-    viejas = [v for k, v in X.CONDICIONES.items() if k not in nuevas]
-    assert all(v["sueno"] is None or v["sueno"]["reposo"] for v in viejas)
+    d = {k: v.get("sueno", X.SUENO_DEFECTO) for k, v in X.CONDICIONES.items()}
+    nuevas = {k for k in d if k.startswith(("duerme", "gotea", "suf_acc"))}
+    assert X.CONDICIONES["duerme"] == {} and all((d[k] is None) == ("_sin" in k) for k in nuevas)
+    assert all(d[k] is None or d[k].get("reposo") for k in set(d) - nuevas)
 
 
 def test_la_lectura_de_la_convivencia(tmp_path, monkeypatch, capsys):
@@ -915,3 +914,86 @@ def test_cerca_del_techo_manda_el_error():
     assert [X.comparar(0.978 + r, np.full(20, 0.991), techo=t)["estado"] for t in (False, True)] == ["no daña", "daña"]
     assert [X.comparar(0.989 + r, np.full(20, 0.991), techo=t)["estado"] for t in (False, True)] == ["no daña", "no daña"]
     assert [X.comparar(0.5 + r, np.full(20, 0.6), techo=t)["estado"] for t in (False, True)] == ["daña", "daña"]
+
+
+# ---------------------------------------------------------------- mantenimiento al entrar en reposo
+def _ramas(pesos, alcanza, casos, saltos=0):
+    from bioelastic.mundo.ramas import Rama
+    r = Rama([np.array([p], float) for p in pesos], np.zeros(3), alcanza, 0)
+    r.casos, r.saltos = [np.array([c], np.uint8) for c in casos], saltos
+    return r
+
+
+def test_ordenar_junta_lo_que_decide_igual_y_no_lo_que_sirve_en_otra_situacion():
+    from bioelastic.mundo.ramas import Ramas
+    R = Ramas([np.zeros(1)], 3, maximo=8, mantiene=True, papelera=True)
+    # cada rama es un umbral: decide 1 en los casos por encima. En los casos 10 y 20 todas las de umbral 5 y 7 coinciden
+    decide = lambda r, C: np.array([[1.0, 0.0] if c[0] > r.pesos[0][0] else [0.0, 1.0] for c in C])  # noqa: E731
+    nueva, igual, otra = _ramas([5], True, [10, 20]), _ramas([7], True, [10, 3]), _ramas([50], True, [40, 60])
+    media_vieja, media_util = _ramas([90], False, [95], 2), _ramas([80], False, [85, 70], 1)
+    nueva.rango, igual.rango = 0.9, 0.7
+    R.R, R.actual, R.ordena = [igual, otra, media_vieja, media_util, nueva], nueva, True
+    R.ordenar(decide)
+    assert [r.pesos[0][0] for r in R.R] == [50, 80, 5] and not R.ordena
+    assert [(q, r.pesos[0][0]) for _, q, r in R.papelera] == [("olvida", 90), ("junta", 7)]
+    assert nueva.rango == 0.7 and len(nueva.casos) == 4 and len(R.medidas) == 3
+
+
+def test_elegir_cuenta_las_busquedas_en_que_una_rama_sobro():
+    from bioelastic.mundo.ramas import Ramas
+    R = Ramas([np.zeros(1)], 3, mantiene=True)
+    a, b, c = (_ramas([i], False, []) for i in range(3))
+    R._elegida(a, [a, b])
+    R._elegida(c, [a, b])
+    assert (a.saltos, b.saltos, c.saltos) == (1, 2, 0)
+    R._elegida(b, [a])
+    assert (a.saltos, b.saltos) == (2, 0)
+
+
+@pytest.mark.parametrize("donde", ["accion", "toda"])
+def test_el_mantenimiento_en_la_red(versiones, donde):
+    """Apagado no cambia nada; encendido, al volver a guardar lo mismo queda una sola, se cobra, y lo borrado se puede examinar."""
+    import exp_desafios as X
+    base = dict(suficiencia=True, periodo_critico=0, **({} if donde == "accion" else {"sueno": None}))
+    versiones["m"] = dict(base, ramas=dict(maximo=4, donde=donde, mantiene=True, papelera=True))
+    ag, m = D.agente(2, "m"), D.MundoDesafios([{"juego": "pong", "pasos": 20000}], 2)
+    r = ag.red
+    r.ram.minimo = 10 ** 9
+    _jugar(ag, m, 3300)
+    r.ram.R.clear()
+    r.ram.actual = None
+    casos = list(r.ram.casos)
+    assert len(casos) == 32 and casos[0].shape == (r.n_entrada,)
+    r.ram.guardar(True)
+    r.ram.casos.extend(casos)
+    r.ram.actual = None
+    r.ram.guardar(True)                                       # otra copia de lo mismo
+    r.ram.casos.extend(casos)
+    r.ram.actual = None
+    r.W_a.w[2] += 30.0                                        # y una que hace siempre lo mismo
+    r.ram.guardar(True)
+    r.ram.actual, spk = r.ram.R[1], r.cuenta["spk_percibir"]
+    r.ram.ordenar(r._decide_rama)
+    assert len(r.ram.R) == 2 and [q for _, q, _ in r.ram.papelera] == ["junta"] and r.cuenta["spk_percibir"] > spk
+    assert [d for _, d in r.ram.medidas][0] == 0.0 and r.ram.medidas[1][1] > 0.2
+    a = X.sola(ag, r.ram.papelera[0][2], {"juego": "pong"}, 3, 600)
+    assert a == X.sola(ag, r.ram.R[0], {"juego": "pong"}, 3, 600)
+    p = r._decide_rama(r.ram.R[1], casos[:3])                 # la política que se compara es la que actúa
+    x = casos[0] / 255.0
+    r.ram._abrir(r.ram.R[1])
+    r.percibir(x, None)
+    z = r.W_a.w @ r.phi / r.g.temperatura
+    assert np.allclose(p[0], np.exp(z - z.max()) / np.exp(z - z.max()).sum(), atol=1e-6)
+
+
+def test_una_vida_con_mantenimiento_mide_lo_que_se_perdio(tmp_path, monkeypatch):
+    import exp_desafios as X
+    C = X.criterios()
+    for d in C["desafios"].values():
+        d.update(racha=1, tope=600, quedarse=100)
+    G = C["guiones"]["secuencia"]
+    G.update(examen=150, examen_borradas=100, visitas=dict(G["visitas"], rondas=1, pasos=200))
+    v = X.vivir("secuencia", "suf_acc_man_tope", 5, C)
+    assert set(v["mantenimiento"]) == {"borradas", "medidas"} and v["bytes_hipocampo"] > 0 and v["sueno"]["spk_giro"] > 0
+    assert {"suf_acc_man", "suf_ram_man", "suf_ram_rec_man", "suf_acc_rec2_man_tope", "gotea", "gotea_c", "duerme_c", "suf_acc_got"} <= set(X.CONDICIONES)
+    assert "suf_ram_man_tope" not in X.CONDICIONES

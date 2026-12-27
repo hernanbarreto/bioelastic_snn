@@ -7,8 +7,9 @@ separadas:
             está olvidando (N >= theta_on), rho se duplica, desde `inicial` hasta `maximo`; si no (N <= theta_off), baja a la mitad, y debajo de
             1/8 es 0. Entre los dos umbrales queda igual. La corteza solo olvida cuando cambia, así que repasar en proporción a lo que se
             aprende alcanza, y en calma, sin eventos, no se repasa.
-  cuándo    lo que toca se anota en una cuota y se paga en cada paso, de a `por_paso` como mucho, mientras no haya hambre: es la mitad
-            de «rato seguro» que sigue teniendo sentido. La otra mitad, no cortar una racha, sobra: la red no deja de actuar.
+  cuándo    lo que toca se anota en una cuota y se paga en cada paso, hasta por_paso (1 - hambre): con la reserva llena, diez; con la mitad de
+            la reserva, nada, y se debe. Es el hambre de ahora y no la prevista, que con cualquier gasto sin cobrar vale 1. Del «rato
+            seguro» del sueño queda solo eso: no cortar una racha sobra, porque la red no deja de actuar.
 
 En reposo, si quedó olvido sin reparar, cada paso cuenta como un evento hasta que rho llega a 0. Así termina lo que quedó pendiente, que es lo que
 el sueño haría en un bloque, y después queda en calma.
@@ -46,9 +47,9 @@ class Goteo:
         """La red aprendió n muestras."""
         self.cuota = min(self.cuota + self.rho * n, float(self.tope))
 
-    def toca(self) -> int:
+    def toca(self, hambre: float = 0.0) -> int:
         """Repasos de este paso; salen de la cuota."""
-        m = min(int(self.cuota), self.por_paso)
+        m = min(int(self.cuota), int(self.por_paso * (1.0 - hambre)))
         self.cuota -= m
         if self.rho >= self.maximo:
             self.al_maximo += m
