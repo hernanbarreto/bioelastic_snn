@@ -18,8 +18,11 @@ nice python3 experiments/juegos_capas.py medir      # completa los brazos agrega
 nice python3 experiments/juegos_capas.py veredicto > results/capas/juegos_sus_veredicto.txt
 nice python3 experiments/desafios_capas.py medir
 nice python3 experiments/desafios_capas.py veredicto > results/capas/desafios_sus_veredicto.txt
-PRUEBA=critico nice python3 experiments/w4_capas.py medir
-PRUEBA=critico nice python3 experiments/w4_capas.py veredicto > results/capas/w4_critico.txt
+# la versión 0.4.0 entera (version04_criterios.json); el W4 con el crítico de la entrada salió: esa pieza no entra
+nice python3 experiments/version04.py medir w4 pong carro atrapar acrobot montana
+nice python3 experiments/version04.py veredicto > results/capas/version04.txt
+nice python3 experiments/version04.py calibrar && nice python3 experiments/version04.py medir
+nice python3 experiments/version04.py veredicto > results/capas/version04.txt
 unset PRUEBA
 # segunda tanda: tamaño (decide si nacer en columna queda), niveles, energía, tiempo, y CIFAR a igual capacidad al final
 tanda() { nice python3 experiments/exp_capas2.py piloto $1 && bash experiments/fijar_capas2.sh $1 && nice python3 experiments/exp_capas2.py medir $1
