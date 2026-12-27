@@ -1357,3 +1357,10 @@ nothing to commit, working tree clean
    pong logodds_sin_modos 41180 {'nivel': 13.0, 'tasa_final': 0.9048, 'sesion': 1.0003, 'gasto': -0.0009}
    pong h3c_sin_modos 41180 {'nivel': 14.4, 'tasa_final': 0.9214, 'sesion': 0.9187, 'gasto': -0.0009}
    pong default 41200 {'nivel': 14.2, 'tasa_final': 0.9789, 'sesion': 1.3487, 'gasto': -0.0008}
+   pong v04 41200 {'nivel': 15.6, 'tasa_final': 0.9822, 'sesion': 1.86, 'gasto': -0.0008}
+   pong sin_vuelta 41200 {'nivel': 14.15, 'tasa_final': 0.9394, 'sesion': 1.2392, 'gasto': -0.0008}
+   pong sin_sueno 41200 {'nivel': 13.9, 'tasa_final': 0.9763, 'sesion': 1.3206, 'gasto': -0.0008}
+   pong logodds_sin_modos 41200 {'nivel': 13.25, 'tasa_final': 0.9135, 'sesion': 0.9819, 'gasto': -0.0009}
+   pong h3c_sin_modos 41200 {'nivel': 14.75, 'tasa_final': 0.9548, 'sesion': 0.9046, 'gasto': -0.0009}
+   pong default 41220 {'nivel': 13.6, 'tasa_final': 0.9564, 'sesion': 1.2287, 'gasto': -0.0008}
+   pong v04 41220 {'nivel': 14.25, 'tasa_final': 0.9664, 'sesion': 1.4779, 'gasto': -0.0008}
