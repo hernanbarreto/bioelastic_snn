@@ -385,3 +385,17 @@ quietud_carro default 11316 [('carro', 9896, True, 0.271), ('carro', 100000, Fal
 quietud_carro suf_ram 11316 [('carro', 9886, True, 0.28), ('carro', 100000, False, 0.99)] 26.3 s
 quietud_carro default 11317 [('carro', 6189, True, 0.296), ('carro', 100000, False, 1.0)] 43.8 s
 quietud_carro suf_ram 11317 [('carro', 6189, True, 0.296), ('carro', 100000, False, 0.984)] 26.4 s
+quietud_carro default 11318 [('carro', 6319, True, 0.189), ('carro', 100000, False, 0.994)] 41.6 s
+quietud_carro suf_ram 11318 [('carro', 6765, True, 0.17), ('carro', 100000, False, 0.974)] 26.4 s
+quietud_carro default 11319 [('carro', 6245, True, 0.228), ('carro', 100000, False, 0.984)] 41.5 s
+quietud_carro suf_ram 11319 [('carro', 6245, True, 0.228), ('carro', 100000, False, 0.978)] 28.6 s
+== 2026-12-27T01:58:35Z refutar
+Traceback (most recent call last):
+  File "/home/claude/wt/desafios/experiments/exp_desafios.py", line 656, in <module>
+    {"validez": validez, "informe": informe, "piloto": piloto, "refutar": refutar}[sys.argv[1]]()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/claude/wt/desafios/experiments/exp_desafios.py", line 570, in refutar
+    "termina": None if r.ram.actual is None else N[next(i for i, q in enumerate(r.ram.R) if q is r.ram.actual)],
+                                                 ~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: list index out of range
+== se detiene en: refutar
