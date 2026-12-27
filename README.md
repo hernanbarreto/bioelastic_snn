@@ -359,7 +359,8 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    percepción, con dígitos escritos o hablados, en la misma red que juega, y medir si conviven. Requisito para lo que sigue: capacidad
    y profundidad. La red tiene dos capas de 32 unidades. En spikes, apilar capas no
    pagó; en tasas, el sustrato actual, tres capas con la misma regla local (H3c) superaron a una en CIFAR gris, +2.42 puntos
-   ([6.1.5](#615-etapa-3-crédito-entre-capas)). Nunca se midió en el cerebro vigente.
+   ([6.1.5](#615-etapa-3-crédito-entre-capas)), pero con 5.6 veces más sinapsis: ese dato mezcla profundidad con capacidad. La
+   medición a igual número de sinapsis en el cerebro vigente está en curso (punto 19).
 19. **Capas, con la corteza como guía** (metadato: 2026-12-27; rama `agent/capas`). Tres hipótesis, medidas por separado y
    juntas: pocas capas, de 4 a 10, y más anchas que las 32 unidades actuales; varias vueltas por las mismas capas cuando el
    problema es difícil, con la cantidad decidida por la red; y que cada capa anticipe a la de abajo y aprenda de ese error
