@@ -7945,7 +7945,20 @@ Acrobot dejen de ganar.
 | Default | −200.0 | 0 de 40 | −146.8 | 53 de 60 | 81 841 |
 
 - **No es la capacidad.** La red agrandada gasta más que la pieza, 1 % en MountainCar y 21 % en Acrobot, y no llega nunca a la cima de MountainCar.
-- **La cuenta de sustento no cuesta ganancia:** −0.1 [−5.6, 5.4] en MountainCar y +7.4 [1.7, 13.2] en Acrobot contra la forma anterior.
+- **La cuenta de sustento se justifica por W4, no por los mundos que gana.** En MountainCar y Acrobot la forma anterior gana parecido: agregarla suma
+  −0.1 [−5.6, 5.4] y +7.4 [1.7, 13.2] de retorno. En W4, con las tres redes durmiendo y 272 semillas compartidas:
+
+| W4, 272 pares | Vida | Mueren antes del paso 8 000 | Anticipación |
+|---|---|---|---|
+| Default | 28 671 | 2 | 0.950 |
+| Sin la cuenta de sustento | 27 099 | 19 | 0.946 |
+| Forma corregida | 28 774 | 3 | 0.951 |
+| Corregida − sin la cuenta [IC 97.5 %] | **+1 674 [617, 2 732]** | McNemar 2 a 18 | +0.006 [0.002, 0.010] |
+| Sin la cuenta − default [IC 97.5 %] | −1 572 [−2 707, −438] | McNemar 19 a 2 | −0.005 [−0.009, −0.001] |
+
+  Contra el default que duerme, la forma sin la cuenta pierde un 5.5 % de vida, demostrado y menor que el 10 % que cuenta como daño; el 10 % de la primera medición era
+  contra el default sin sueño. El daño sigue en el mismo lugar, después del destete, y la cuenta lo saca. Este control se agregó después de la medición, y se
+  extendió de 136 a 272 semillas porque con 136 la vida quedaba en duda: es descriptivo.
 - **Falta** el control que reparte al azar el cambio de incertidumbre, que solo corre en la referencia en Python. Sin él no está demostrado, en esta forma, que haga falta la
   dirección del sesgo y no solo su tamaño.
 
