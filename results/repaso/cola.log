@@ -6236,3 +6236,4 @@ smnist_mir ram_sal 19019 {'rho': 0.0, 'muestras': 5000, 'ramas': 3, 'completas':
 smnist_mir ram_sal_aco 19019 {'rho': 2.25, 'muestras': 5000, 'ramas': 4, 'completas': 2, 'si_supiera_cual': 0.848, 'elige_la_mejor': 0.708, 'A': 0.769, 'en_linea': 0.686, 'recien': 0.887, 'repasos': 9310, 'muestras_sonda': 0, 'guardados': 1499, 'bytes_memoria': 473200, 'spikes_por_muestra': 17267.478, 'giro_por_muestra': 400.0, 'cpu_s': 6.862}
 == 2026-12-27T18:15:03Z experiments/exp_repaso.py igualdad gotea,gotea_c,duerme_c,suf_acc_got 10000
 secuencia gotea 10000 igual 423.0 9.2
+secuencia gotea_c 10000 igual 654.8 10.8
