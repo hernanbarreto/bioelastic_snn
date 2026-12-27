@@ -17,3 +17,6 @@ pgrep -f cola_transferencia.sh >/dev/null || ( cd /home/claude/wt/convivencia; s
 # cola_practica.sh: postergada, no relanzar
 # exploración corregida: la corre el agente de mediciones con el núcleo, no relanzar la versión en Python
 # auditoría de necesidad: se mide con el núcleo en Rust; no relanzar cola_necesaria.sh
+# ramas: la forma que sigue, si hace falta dormir y los bancos (forma_criterios.json y repaso_criterios.json), en Rust
+pgrep -f cola_repaso.sh >/dev/null || ( cd /home/claude/wt/restituir; mkdir -p results/repaso
+  setsid nohup bash experiments/cola_repaso.sh >> results/repaso/cola.log 2>&1 < /dev/null & )
