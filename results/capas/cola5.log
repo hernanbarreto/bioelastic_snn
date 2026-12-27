@@ -1110,3 +1110,23 @@ nothing to commit, working tree clean
    carro ambas 13220 {'final': 477.74, 'media': 441.9394, 'gasto': 0.0007}
    carro explora_forma 13220 {'final': 469.81, 'media': 449.2843, 'gasto': 0.0007}
    carro default 13240 {'final': 459.4746, 'media': 419.4663, 'gasto': 0.0009}
+   carro vuelta 13240 {'final': 476.2616, 'media': 452.9817, 'gasto': 0.0007}
+   carro explora 13240 {'final': 437.3235, 'media': 408.7422, 'gasto': 0.0009}
+   carro ambas 13240 {'final': 465.8934, 'media': 442.2467, 'gasto': 0.0007}
+   carro explora_forma 13240 {'final': 469.8237, 'media': 435.7379, 'gasto': 0.0007}
+   carro default 13260 {'final': 442.9708, 'media': 415.9591, 'gasto': 0.0009}
+   carro vuelta 13260 {'final': 455.6831, 'media': 436.023, 'gasto': 0.0007}
+   carro explora 13260 {'final': 429.3895, 'media': 407.0334, 'gasto': 0.0009}
+   carro ambas 13260 {'final': 473.5689, 'media': 444.278, 'gasto': 0.0007}
+   carro explora_forma 13260 {'final': 456.6801, 'media': 434.0696, 'gasto': 0.0007}
+   carro default 13280 {'final': 436.7219, 'media': 406.6061, 'gasto': 0.0009}
+   carro vuelta 13280 {'final': 471.8907, 'media': 446.5751, 'gasto': 0.0007}
+   carro explora 13280 {'final': 444.1808, 'media': 411.5996, 'gasto': 0.0009}
+   carro ambas 13280 {'final': 478.5266, 'media': 452.528, 'gasto': 0.0007}
+   carro explora_forma 13280 {'final': 445.0361, 'media': 434.4011, 'gasto': 0.0007}
+   atrapar default 13200 {'final': 0.9501, 'media': 0.8385, 'gasto': 0.0006}
+   atrapar vuelta 13200 {'final': 0.9572, 'media': 0.8666, 'gasto': 0.0005}
+   atrapar explora 13200 {'final': 0.9529, 'media': 0.8349, 'gasto': 0.0006}
+   atrapar ambas 13200 {'final': 0.9679, 'media': 0.8699, 'gasto': 0.0005}
+   atrapar explora_forma 13200 {'final': 0.986, 'media': 0.9109, 'gasto': 0.0005}
+   atrapar default 13220 {'final': 0.9746, 'media': 0.8604, 'gasto': 0.0006}
