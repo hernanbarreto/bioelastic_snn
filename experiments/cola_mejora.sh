@@ -10,7 +10,7 @@ guardar() { [ "$(git branch --show-current)" = agent/mejora ] || return 0
   git push -q origin agent/mejora; }
 lugar() { while pgrep -f '^[^ ]*python3 experiments/version04.py' > /dev/null; do sleep 60; done      # la prueba de la 0.4.0 va primero
   while [ "$(pgrep -fc '^[^ ]*python3 experiments/(medir_|exp_|diag_)')" -ge 2 ]; do sleep 30; done; }
-while pgrep -f 'experiments/cola_ver.sh' > /dev/null; do sleep 60; done
+while pgrep -f 'experiments/cola_(ver|recuerdos).sh' > /dev/null; do sleep 60; done
 ( while sleep 300; do guardar; done ) 7>&- & G=$!
 trap 'kill $G; guardar' EXIT
 for m in secuencia pong quietud_carro calle quietud w4; do
