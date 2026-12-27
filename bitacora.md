@@ -158,3 +158,4 @@ Se guarda en la rama `control` del repo, porque la máquina de trabajo puede ree
 - 2026-12-27 20:57 UTC: control: todo corre.
 - 2026-12-27 21:13 UTC: agent/forma EN MAIN. «NOTAR AL VER» (suf_ram_ver), 4 de 7 mundos: conserva lo ganado (CartPole 0.750 contra 0.026; calle: cruce 13 840 contra 17 640, volver 0.962 contra 0.868; energía 4.5 contra 17.9) y ya NO daña el Pong alto (27 860 contra 30 660); daños chicos que quedan: Pong bajo en visitas 0.977 contra 0.998, quietud en CartPole 0.982 contra 0.989. REFUTADO por su criterio: el espejo lo engaña (90 % de las vidas cambia de rama por lo que ve, límite 20 %). Sigue a0bd02a3d2541cafc: resolver el espejo con soltar o con la vista sin lo propio, y pasar todo a la 0.4.0. «Seguir mejorando» (suf_ram_ver_dir) en cola. «A mano»: construido, sin mundo que lo muestre.
 - Corte de la sesión ~21:10 UTC, sin reinicio de la máquina; agentes retomados.
+- 2026-12-27 21:30 UTC: control: todo corre.
