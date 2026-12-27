@@ -274,6 +274,9 @@ if __name__ == "__main__":
             piloto(b)
     elif q == "fijar":
         E_ = elegidas()
+        falta = [f"{b}/{c}" for b in BANCOS for c in condiciones(b) if len(E_.get(f"{b}/{c}", {}).get("final", {})) < 2]
+        if falta:
+            raise SystemExit(f"piloto incompleta, no se fija nada: {falta}")
         (SAL / "tasas.json").write_text(json.dumps(E_, indent=1))
         for k, v in E_.items():
             print(k, v["eta"], {e: round(x, 3) for e, x in v["final"].items()}, "BORDE" if v["borde"] else "")
