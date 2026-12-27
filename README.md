@@ -8240,7 +8240,7 @@ Dominar CartPole y el Pong bajo por primera vez queda igual. No se amplía: la �
 - **Repasar sin dormir no entra** (regla 11). Sumado a la forma gana una de 20 medidas, volver a dominar la calle, por 937 pasos [42, 1 831], y daña la energía de aprender, 10.3 contra 5.7.
 - **Reconocer por lo que se ve tiene un costo que 60 pares no mostraban.** Contra las ramas solas gana las visitas de los tres desafíos, +0.172, +0.074 y +0.098, y daña la calle:
   2 141 pasos más para dominar el cruce [588, 3 693] y 1 181 más para volver [426, 1 936]. También atrasa el Pong alto 5 277 pasos [451, 10 100].
-- **La mayor parte del atraso del Pong alto ya estaba en las ramas solas:** 7 419 pasos [3 476, 11 360] de los 12 700 de las ramas que reconocen.
+- **Parte del atraso del Pong alto ya estaba en las ramas solas:** 7 419 pasos [3 476, 11 360] de los 12 700 de las ramas que reconocen; con más vidas, menos (más abajo).
 
 **De dónde sale el daño** (diagnóstico, sin criterio preinscrito; `experiments/diag_forma.py`, resultados en `results/forma/diag_causa.json`). La hipótesis era que las ramas pierden el tiempo
 en que no aprenden, por descansar y buscar, y lo que tiran al empezar desde una copia vieja. **Se sostiene en parte, y no por igual en las dos formas.**
@@ -8260,7 +8260,8 @@ en que no aprenden, por descansar y buscar, y lo que tiran al empezar desde una 
   solas, +0.73 [0.03, 1.42]; solo con la suficiencia, +0.58 [−0.12, 1.27].
 - **Que descansar atrase el Pong alto no está demostrado.** En la secuencia el default sigue 10 000 pasos entrenando en el Pong bajo mientras la otra red descansa. 200 vidas de diseño solo con los dos Pong, contra el
   default sin sueño: con esos pasos, la suficiencia tarda 2 269 más [−1 116, 5 654]; sin ellos, 127 menos [−2 943, 2 690]. Con ramas solas, 1 710 [−2 524, 5 944] y 404 [−3 381, 4 188].
-- **Queda sin explicar** buena parte de los 7 419 pasos de las ramas solas en la secuencia, que empieza con CartPole. En la vida de solo dos Pong ese atraso no se ve.
+- **El atraso de las ramas solas es más chico de lo que dio esta tanda.** En otros 200 pares nuevos de la misma secuencia, de la medición en curso en `agent/ver`, fue de 1 213 pasos [−3 491, 5 918].
+  Las dos juntas, 400 pares: 4 316 [1 242, 7 390]. Reconociendo al fallar, 9 700 [6 215, 13 185]. Juntarlas se decidió después de verlas, así que es una lectura exploratoria.
 
 **Implementado, sin medir:** practicar en una copia (enmienda 5), que apunta a la quietud en CartPole. **En medición:** notar por lo que se ve que cambió el
 desafío, sin esperar los fallos (rama `agent/ver`), y además seguir mejorando lo guardado con lo que practica (rama `agent/mejora`).
@@ -8576,7 +8577,7 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 
 | Fecha | Componente | Qué se probó | Qué pasó | Causa |
 |---|---|---|---|---|
-| 2026-12-27 | Ramas que reconocen, con mantenimiento, contra el default 0.3.0 | La forma completa en siete mundos, 100 a 800 pares por mundo (6.36) | Conserva CartPole, 0.80 contra 0.01, y gana la calle; daña las visitas a Pong bajo, −0.062 [−0.075, −0.049], el Pong bajo final, el Pong alto, 10 810 pasos después [6 373, 15 250], el Pong que evoluciona, 12.1 niveles contra 13.9, y la quietud en CartPole, 0.969 contra 0.990 | Reconocer al fallar busca de más: seis búsquedas en el Pong alto contra una, y con ramas solas el Pong que evoluciona no empeora. Notar pide dos fallos en visitas cortas, y descansar deja de pulir CartPole. Parte del atraso del Pong alto no tiene causa medida |
+| 2026-12-27 | Ramas que reconocen, con mantenimiento, contra el default 0.3.0 | La forma completa en siete mundos, 100 a 800 pares por mundo (6.36) | Conserva CartPole, 0.80 contra 0.01, y gana la calle; daña las visitas a Pong bajo, −0.062 [−0.075, −0.049], el Pong bajo final, el Pong alto, 10 810 pasos después [6 373, 15 250], el Pong que evoluciona, 12.1 niveles contra 13.9, y la quietud en CartPole, 0.969 contra 0.990 | Reconocer al fallar busca de más: seis búsquedas en el Pong alto contra una, y con ramas solas el Pong que evoluciona no empeora. Notar pide dos fallos en visitas cortas, y descansar deja de pulir CartPole. El atraso de las ramas solas, 4 316 pasos en 400 pares, no tiene causa medida |
 | 2026-12-27 | Repasar sin dormir, con ramas en toda la red | El goteo sumado a la forma completa (6.36) | Gana una de 20 medidas, por 937 pasos [42, 1 831], y daña la energía de aprender, 10.3 contra 5.7 | Con ramas en toda la red no hay nada compartido que cuidar: el repaso solo mueve la rama abierta |
 | 2026-12-27 | Reconocer por lo que se ve, en la calle cerrada | Contra las ramas solas, 800 pares (6.36) | Domina el cruce 2 141 pasos después [588, 3 693] y vuelve 1 181 después [426, 1 936] | El cruce se ve igual: reconocer no puede ayudar ahí. Por qué además cuesta no está aislado |
 | 2026-12-27 | Ramas solo en la acción | Una corteza para todos los desafíos y una rama de actor y crítico por desafío, 60 pares (6.36) | Reconociendo, CartPole después de los nuevos 0.679 contra 0.776 con ramas en toda la red, −0.097 [−0.193, −0.002] | La corteza que lee la rama guardada sigue cambiando: la rama de CartPole, sola, baja de 0.960 a 0.878 |
