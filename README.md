@@ -21,9 +21,19 @@ organismo aprende porque sí, y la etapa en curso se evalúa por la vida en el m
    tipo de problema es, ve qué herramientas propias sirven, de uno o de varios dominios, y juzga si alcanzan. Si alcanzan, las usa o
    las combina; si no, aprende solo lo que falta. Prueba y controles en el punto 23 de «Lo que sigue».
 
-Estado: es el objetivo de diseño. La red actual no lo cumple todavía: sigue aprendiendo lo que ya domina. Tampoco está demostrado
-que aproveche lo aprendido en un problema distinto. En los
-bancos externos olvida mucho menos desde que duerme, y todavía olvida.
+Estado: es el objetivo de diseño. La red actual no lo cumple todavía: sigue aprendiendo lo que ya domina. En los bancos externos
+olvida mucho menos desde que duerme, y todavía olvida. Tampoco está demostrado que aproveche lo aprendido en un problema distinto.
+
+**En medición** (metadato: 2026-12-27). Todavía no forma parte de la red; cada línea entra a esta rama cuando se cierra.
+
+| Línea | Qué busca | Qué se sabe hasta ahora | Rama |
+|---|---|---|---|
+| Capas | Que agregar capas mejore a la red | Piloto, 3 semillas, prueba `arbol`: con la regla vigente, 0.593 con una capa, 0.494 con dos y 0.437 con tres; con la vuelta del error que aprende, 0.735, 0.884 y 0.859. Falta la medición formal | `agent/capas` |
+| Recuerdos que conviven | Que lo nuevo no pise lo anterior | 30 vidas: después de aprender Pong, CartPole pasa de 0.95 a 0.03 en la red vigente y de 0.96 a 0.80 si recuerda antes de aprender. Con desafíos en orden sorteado empeora en Pong, −0.16 y −0.14 ([6.36](#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender)) | `agent/desafios` |
+| Dormir | Si hace falta, o si alcanza con repasar en reposo | El repaso está demostrado en los bancos; que haga falta dormir para hacerlo, no | `agent/restituir` |
+| Explorar solo si hace falta | Encontrar lo que nunca vio sin arriesgar lo que ya sostiene | MountainCar, 22 vidas: llega a la meta en las 22 y cumple el criterio en 5, contra 0. No daña en W4 con 136 pares | `agent/progreso` |
+| Necesidad de cada función | Sacar lo que sobra (regla 11) | En preparación | `agent/necesaria` |
+| Usar lo que sabe en lo nuevo | Punto 5 del principio rector | En diseño | Punto 23 de «Lo que sigue» |
 
 El sustrato se elige por evidencia, en este orden: la red que mejor aprende, después la que aprende
 más rápido y después la que menos energía consume ([2.5](#25-plan-de-investigación-por-etapas)).
