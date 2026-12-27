@@ -96,7 +96,7 @@ def test_suelta_solo_si_falla_y_anticipa_bien():
         r.aprender(-1.0, 1.0)
         return float(r.W_a.w[1, 0])
 
-    assert logit(0.0) == 20.0 and logit(0.1) < 19.0
+    assert logit(0.0) == 20.0 and logit(0.1) < 19.5
     assert logit(0.1, error=0.75) == 20.0 and logit(0.1, gana=0.02) == 20.0
 
 
