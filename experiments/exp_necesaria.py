@@ -52,7 +52,7 @@ def cerebro(cond: str, C: dict | None = None) -> dict:
     if cond in XV.VERSIONES:                # la mejor versión anterior de cada mundo
         return dict(XV.VERSIONES[cond])
     C = C or criterios()
-    return (C["reducida"] if cond == "reducida" else C["condiciones"][cond])["cerebro"]
+    return (C["reducida"] if cond == "reducida" else C.get("devueltas", {}).get(cond) or C["condiciones"][cond])["cerebro"]
 
 
 # ---------------------------------------------------------------------- vidas

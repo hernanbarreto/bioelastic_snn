@@ -3,6 +3,7 @@
     python experiments/orden_necesaria.py            # repite la piloto con el núcleo de hoy, mide y decide
     python experiments/orden_necesaria.py enmienda   # la vara de la enmienda 2 sobre lo medido, y las partes de lo que perdió poco
     python experiments/orden_necesaria.py enmienda3  # el mundo de su función, la confirmación de las pérdidas chicas y qué sale
+    python experiments/orden_necesaria.py devolver    # qué hay que devolverle a la red reducida (enmienda 5)
     python experiments/orden_necesaria.py tabla
 
 Miradas: la corta (20 pares) solo para lo que la piloto mostró con un daño grande; después la entera y, si faltan vidas, la ampliada.
@@ -200,6 +201,21 @@ def enmienda3() -> None:
     print("== enmienda 3 completa", flush=True)
 
 
+def devolver() -> None:
+    E, J, sirven = C["enmienda_5"], {}, []
+    for m, r in C["semillas"]["devolver"].items():
+        N.pares(m, list(E["brazos"]), r)
+    for b in E["brazos"]:
+        J[b] = {m: N.comparar(m, b, r, C) for m, r in C["semillas"]["devolver"].items()}
+        for m, xs in J[b].items():
+            for x, j in xs.items():
+                print(f"## devolver {b} {m}:{x} {j['default']:.5g} {j['diferencia']:+.4g} [{j['ic'][0]:+.4g}, {j['ic'][1]:+.4g}] margen {j['margen']:.3g} {j['juicio']}", flush=True)
+        if all(J[b][m][x]["juicio"] == "no pierde" and J[b][m][x]["ic"][1] >= 0 for m, xs in E["deciden"].items() for x in xs):
+            sirven.append((-len(N.cerebro(b, C)["sin"]), -sum(J[b][m]["gasto"]["diferencia"] for m in J[b]), b))
+    N.XF._guardar(N.SALIDA / "devolver.json", {"brazos": J, "queda": min(sirven)[2] if sirven else None})
+    print("== enmienda 5 completa: queda", min(sirven)[2] if sirven else "ninguna", flush=True)
+
+
 def tabla() -> None:
     for c, h in HECHO.items():
         print(f"\n{c} · tanda {h['tanda']} · {h['camino']} -> {h['veredicto']}")
@@ -216,6 +232,8 @@ if __name__ == "__main__":
     elif sys.argv[1:] == ["enmienda"]:
         revisar()
         partes()
+    elif sys.argv[1:] == ["devolver"]:
+        devolver()
     elif sys.argv[1:] == ["enmienda3"]:
         enmienda3()
     else:

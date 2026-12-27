@@ -9,4 +9,4 @@ guardar() { git add results/necesaria; git commit -qm "Necesaria: caché de las 
 trap 'kill $g; guardar' EXIT
 nice python3 experiments/orden_necesaria.py && nice python3 experiments/orden_necesaria.py enmienda && nice python3 experiments/orden_necesaria.py enmienda3
 # la red reducida, cuando esté fijada en necesaria_criterios.json; Breakout corre en Python y va al final
-grep -q '"reducida": {' experiments/necesaria_criterios.json && nice python3 experiments/exp_necesaria.py reducida correr
+grep -q '"reducida": {' experiments/necesaria_criterios.json && nice python3 experiments/exp_necesaria.py reducida correr && nice python3 experiments/orden_necesaria.py devolver

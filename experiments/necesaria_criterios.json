@@ -895,6 +895,16 @@
     22600,
     22640
    ]
+  },
+  "devolver": {
+   "carro": [
+    24000,
+    24200
+   ],
+   "desafios": [
+    24200,
+    24400
+   ]
   }
  },
  "desvios_pareados": {
@@ -1068,5 +1078,57 @@
   "fecha": "2026-12-27",
   "momento": "con la red reducida corriendo y antes de leer ninguna de sus vidas",
   "breakout": "desvío: la red reducida se lee sin Breakout. En 6.35 quedó en duda con 60 pares y pide unos 1 400, así que no decide, y en Python son unas 5 h de procesador. Se corre una sola vez, al final, con la versión que quede, y no con cada intermedia. Sus semillas, 17000 a 17059, quedan libres"
+ },
+ "enmienda_5": {
+  "fecha": "2026-12-27",
+  "momento": "después de leer la red reducida, que daña en dos medidas, y antes de correr estas vidas",
+  "que_paso": "CartPole llega 1 917 pasos después [231, 3 602] y Pong alto, en la vida de desafíos, 10 060 después [2 180, 17 944]",
+  "pregunta": "¿se repite con pares nuevos, y qué hay que devolver?",
+  "hipotesis": "gastar menos baja el hambre, y el hambre es lo que mantiene abierta la compuerta de la corteza (enmienda 3): la red que ahorra aprende menos seguido. Si es así, devolver la ráfaga, que sube el gasto, repone la rapidez, y devolver los sesgos no",
+  "brazos": {
+   "reducida": "sin segunda propagación, ráfaga, modos ni sesgos",
+   "con_sesgos": "la reducida con los sesgos devueltos",
+   "con_rafaga": "con la ráfaga devuelta",
+   "con_las_dos": "con los sesgos y la ráfaga devueltos"
+  },
+  "por_que_no_los_modos": "solos no pierden nada en CartPole (−25 pasos [−82, 31]) y en Pong alto llegan 8 045 pasos antes",
+  "deciden": {
+   "carro": [
+    "rapidez"
+   ],
+   "desafios": [
+    "rapidez_alto"
+   ]
+  },
+  "regla": "200 pares nuevos en cada mundo, una mirada, IC del 97.8 %, contra el default. Queda la red que más piezas saca entre las que no tienen pérdida demostrada y excluyen el margen en las dos medidas; entre dos con la misma cantidad, la que menos gasta. Si ninguna, y la reducida repite el daño, el default se queda con todo menos lo que se demuestre aparte. Con duda no se saca",
+  "alcance": "decide sobre la 0.3.0. Para la 0.4.0 se mide aparte (necesaria_v04_criterios.json)"
+ },
+ "devueltas": {
+  "con_sesgos": {
+   "cerebro": {
+    "sin": [
+     "modo",
+     "rafaga",
+     "reactivacion"
+    ]
+   }
+  },
+  "con_rafaga": {
+   "cerebro": {
+    "sin": [
+     "modo",
+     "reactivacion",
+     "sesgos"
+    ]
+   }
+  },
+  "con_las_dos": {
+   "cerebro": {
+    "sin": [
+     "modo",
+     "reactivacion"
+    ]
+   }
+  }
  }
 }
