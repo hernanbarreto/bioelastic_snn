@@ -1,5 +1,6 @@
 """Los controles de la exploración corregida que van al núcleo (sustento_medicion.json, «controles»): la red agrandada y la pieza sin
-sustento, en los mundos que gana y en sus semillas. El de delta_u repartido al azar cambia el aprendizaje desde Python y no está acá.
+sustento, en los mundos que gana y en sus semillas. El de delta_u repartido al azar va con el reparto del núcleo
+(`explorar_azar`).
 
     PIEZA=sil FORMA=sus python experiments/controles_sustento.py
 """
@@ -14,7 +15,7 @@ import medir_silencio as M  # noqa: E402
 import numpy as np  # noqa: E402
 from verificar_nucleo import diferencias, ida  # noqa: E402
 
-CONTROLES = ("grande", "sil")
+CONTROLES = ("grande", "sil", "sus_azar")
 
 
 def verificar(mundo: str, cond: str) -> bool:

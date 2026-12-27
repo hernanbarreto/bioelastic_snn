@@ -25,13 +25,13 @@ def activo() -> bool:
     return os.environ.get("BIOELASTIC_NUCLEO") == "1" and all(os.environ.get(k) == v for k, v in ENTORNO.items())
 
 
-def vida(mundo: str, version: str, semilla: int, pasos: int, serie: int = 0, cfg=None) -> dict | None:
+def vida(mundo: str, version: str, semilla: int, pasos: int, serie: int = 0, cfg=None, explorar_azar: int | None = None) -> dict | None:
     """La vida de esa versión (pong.VERSIONES) en el núcleo, con el tiempo que llevó; None si el núcleo no la tiene."""
     if not activo():
         return None
     from bioelastic.mundo import nucleo
     try:
-        p = nucleo.pedido(mundo, semilla, pasos, version=version, cfg=cfg, serie=serie)
+        p = nucleo.pedido(mundo, semilla, pasos, version=version, cfg=cfg, serie=serie, explorar_azar=explorar_azar)
     except (nucleo.SinNucleo, KeyError):         # KeyError: el mundo no está
         return None
     t0, c0 = time.time(), time.process_time()
@@ -39,10 +39,10 @@ def vida(mundo: str, version: str, semilla: int, pasos: int, serie: int = 0, cfg
     return {**r, "segundos": time.time() - t0, "cpu_s": time.process_time() - c0}
 
 
-def juego(mundo: str, cond: str, version: str, semilla: int, pasos: int, serie: int, codigo: str) -> dict | None:
+def juego(mundo: str, cond: str, version: str, semilla: int, pasos: int, serie: int, codigo: str, explorar_azar: int | None = None) -> dict | None:
     """Lo que devuelve exp_curiosidad.vida_juego. Las ocultas saturadas y la sonda de Breakout, que solo describen,
     no las cuenta el núcleo."""
-    r = vida(mundo, version, semilla, pasos, serie)
+    r = vida(mundo, version, semilla, pasos, serie, explorar_azar=explorar_azar)
     if r is None:
         return None
     from exp_bateria import compactar

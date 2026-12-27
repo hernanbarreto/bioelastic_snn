@@ -1,219 +1,27 @@
-acrobot grande s4309 cpu 2s final -93.650 llega True pasos_hasta 65099.000 episodios 1622 spikes 1170.513 exitos 1556 alguna_cima True primer_exito 6963.000 primer_exito_episodio 14.000
-acrobot sil s4309 cpu 2s final -90.880 llega True pasos_hasta 49434.000 episodios 1793 spikes 978.863 exitos 1777 alguna_cima True primer_exito 1983.000 primer_exito_episodio 4.000
-acrobot grande s4310 cpu 2s final -92.500 llega True pasos_hasta 83924.000 episodios 1466 spikes 1261.898 exitos 1387 alguna_cima True primer_exito 16439.000 primer_exito_episodio 33.000
-acrobot sil s4310 cpu 2s final -100.760 llega True pasos_hasta 37791.000 episodios 1775 spikes 879.698 exitos 1757 alguna_cima True primer_exito 2992.000 primer_exito_episodio 6.000
-acrobot grande s4311 cpu 3s final -500.000 llega False pasos_hasta 200000.000 episodios 400 spikes 1216.432 exitos 5 alguna_cima True primer_exito 10815.000 primer_exito_episodio 22.000
-acrobot sil s4311 cpu 2s final -94.000 llega True pasos_hasta 37861.000 episodios 1857 spikes 1113.129 exitos 1840 alguna_cima True primer_exito 5421.000 primer_exito_episodio 11.000
-acrobot grande s4312 cpu 2s final -91.200 llega True pasos_hasta 61938.000 episodios 1662 spikes 1038.513 exitos 1585 alguna_cima True primer_exito 18905.000 primer_exito_episodio 38.000
-acrobot sil s4312 cpu 2s final -91.570 llega True pasos_hasta 29133.000 episodios 1963 spikes 1009.042 exitos 1950 alguna_cima True primer_exito 3197.000 primer_exito_episodio 7.000
-acrobot grande s4313 cpu 3s final -111.690 llega True pasos_hasta 53865.000 episodios 1607 spikes 1499.334 exitos 1566 alguna_cima True primer_exito 17901.000 primer_exito_episodio 36.000
-acrobot sil s4313 cpu 2s final -92.520 llega True pasos_hasta 35865.000 episodios 1846 spikes 984.446 exitos 1836 alguna_cima True primer_exito 2331.000 primer_exito_episodio 5.000
-acrobot grande s4314 cpu 3s final -500.000 llega False pasos_hasta 200000.000 episodios 400 spikes 1029.322 exitos 3 alguna_cima True primer_exito 13967.000 primer_exito_episodio 28.000
-acrobot sil s4314 cpu 2s final -109.690 llega True pasos_hasta 34944.000 episodios 1757 spikes 1015.158 exitos 1739 alguna_cima True primer_exito 2246.000 primer_exito_episodio 5.000
-acrobot grande s4315 cpu 3s final -109.010 llega True pasos_hasta 62808.000 episodios 1477 spikes 1195.235 exitos 1410 alguna_cima True primer_exito 6946.000 primer_exito_episodio 14.000
-acrobot sil s4315 cpu 2s final -96.160 llega True pasos_hasta 44076.000 episodios 1795 spikes 841.865 exitos 1781 alguna_cima True primer_exito 3456.000 primer_exito_episodio 7.000
-acrobot grande s4316 cpu 2s final -89.250 llega True pasos_hasta 63077.000 episodios 1627 spikes 1153.881 exitos 1570 alguna_cima True primer_exito 9946.000 primer_exito_episodio 20.000
-acrobot sil s4316 cpu 2s final -116.340 llega True pasos_hasta 24044.000 episodios 1663 spikes 796.403 exitos 1650 alguna_cima True primer_exito 2734.000 primer_exito_episodio 6.000
-acrobot grande s4317 cpu 3s final -500.000 llega False pasos_hasta 200000.000 episodios 401 spikes 1259.612 exitos 10 alguna_cima True primer_exito 27856.000 primer_exito_episodio 56.000
-acrobot sil s4317 cpu 2s final -164.090 llega True pasos_hasta 26893.000 episodios 1367 spikes 1094.416 exitos 1357 alguna_cima True primer_exito 2430.000 primer_exito_episodio 5.000
-acrobot grande s4318 cpu 2s final -108.300 llega True pasos_hasta 50867.000 episodios 1710 spikes 1002.152 exitos 1655 alguna_cima True primer_exito 15377.000 primer_exito_episodio 31.000
-acrobot sil s4318 cpu 2s final -91.330 llega True pasos_hasta 43573.000 episodios 1839 spikes 916.981 exitos 1806 alguna_cima True primer_exito 2832.000 primer_exito_episodio 6.000
-acrobot grande s4319 cpu 3s final -500.000 llega False pasos_hasta 200000.000 episodios 400 spikes 1201.754 exitos 2 alguna_cima True primer_exito 80948.000 primer_exito_episodio 162.000
-acrobot sil s4319 cpu 2s final -104.660 llega True pasos_hasta 46939.000 episodios 1744 spikes 1134.688 exitos 1729 alguna_cima True primer_exito 2281.000 primer_exito_episodio 5.000
-acrobot grande s4320 cpu 3s final -92.230 llega True pasos_hasta 69426.000 episodios 1543 spikes 1511.248 exitos 1472 alguna_cima True primer_exito 13969.000 primer_exito_episodio 28.000
-acrobot sil s4320 cpu 2s final -120.420 llega True pasos_hasta 30151.000 episodios 1687 spikes 1209.527 exitos 1678 alguna_cima True primer_exito 1842.000 primer_exito_episodio 4.000
-acrobot grande s4321 cpu 3s final -104.570 llega True pasos_hasta 71431.000 episodios 1334 spikes 1132.282 exitos 1254 alguna_cima True primer_exito 16461.000 primer_exito_episodio 33.000
-acrobot sil s4321 cpu 2s final -89.000 llega True pasos_hasta 60289.000 episodios 1712 spikes 1124.940 exitos 1700 alguna_cima True primer_exito 2885.000 primer_exito_episodio 6.000
-acrobot grande s4322 cpu 3s final -500.000 llega False pasos_hasta 200000.000 episodios 400 spikes 1103.722 exitos 2 alguna_cima True primer_exito 1469.000 primer_exito_episodio 3.000
-acrobot sil s4322 cpu 2s final -94.730 llega True pasos_hasta 40433.000 episodios 1790 spikes 957.069 exitos 1766 alguna_cima True primer_exito 2319.000 primer_exito_episodio 5.000
-acrobot grande s4323 cpu 3s final -89.830 llega True pasos_hasta 83093.000 episodios 1423 spikes 1246.290 exitos 1332 alguna_cima True primer_exito 3366.000 primer_exito_episodio 7.000
-acrobot sil s4323 cpu 2s final -96.390 llega True pasos_hasta 34473.000 episodios 1867 spikes 797.348 exitos 1847 alguna_cima True primer_exito 1430.000 primer_exito_episodio 3.000
-acrobot grande s4324 cpu 4s final -499.510 llega False pasos_hasta 200000.000 episodios 401 spikes 1233.259 exitos 7 alguna_cima True primer_exito 11903.000 primer_exito_episodio 24.000
-acrobot sil s4324 cpu 2s final -134.870 llega True pasos_hasta 33900.000 episodios 1370 spikes 957.438 exitos 1350 alguna_cima True primer_exito 2838.000 primer_exito_episodio 6.000
-acrobot grande s4325 cpu 3s final -499.790 llega False pasos_hasta 200000.000 episodios 400 spikes 1173.412 exitos 3 alguna_cima True primer_exito 989.000 primer_exito_episodio 2.000
-acrobot sil s4325 cpu 2s final -100.300 llega True pasos_hasta 34227.000 episodios 1661 spikes 1110.494 exitos 1648 alguna_cima True primer_exito 2791.000 primer_exito_episodio 6.000
-acrobot grande s4326 cpu 2s final -89.630 llega True pasos_hasta 59484.000 episodios 1715 spikes 1347.036 exitos 1679 alguna_cima True primer_exito 9879.000 primer_exito_episodio 20.000
-acrobot sil s4326 cpu 2s final -94.020 llega True pasos_hasta 33979.000 episodios 1906 spikes 1090.043 exitos 1891 alguna_cima True primer_exito 3403.000 primer_exito_episodio 7.000
-acrobot grande s4327 cpu 3s final -306.070 llega False pasos_hasta 200000.000 episodios 470 spikes 1319.892 exitos 234 alguna_cima True primer_exito 43396.000 primer_exito_episodio 87.000
-acrobot sil s4327 cpu 2s final -93.540 llega True pasos_hasta 48064.000 episodios 1603 spikes 1028.544 exitos 1576 alguna_cima True primer_exito 2915.000 primer_exito_episodio 6.000
-acrobot grande s4328 cpu 3s final -96.490 llega True pasos_hasta 121081.000 episodios 1113 spikes 1121.264 exitos 969 alguna_cima True primer_exito 17494.000 primer_exito_episodio 35.000
-acrobot sil s4328 cpu 2s final -100.910 llega True pasos_hasta 47859.000 episodios 1606 spikes 832.386 exitos 1593 alguna_cima True primer_exito 1932.000 primer_exito_episodio 4.000
-acrobot grande s4329 cpu 3s final -97.110 llega True pasos_hasta 58636.000 episodios 1650 spikes 1395.896 exitos 1597 alguna_cima True primer_exito 5857.000 primer_exito_episodio 12.000
-acrobot sil s4329 cpu 2s final -94.710 llega True pasos_hasta 28708.000 episodios 1843 spikes 935.181 exitos 1835 alguna_cima True primer_exito 1972.000 primer_exito_episodio 4.000
-acrobot grande s4330 cpu 3s final -499.920 llega False pasos_hasta 200000.000 episodios 408 spikes 1027.542 exitos 45 alguna_cima True primer_exito 9495.000 primer_exito_episodio 19.000
-acrobot sil s4330 cpu 2s final -94.860 llega True pasos_hasta 23941.000 episodios 1881 spikes 1039.113 exitos 1873 alguna_cima True primer_exito 2230.000 primer_exito_episodio 5.000
-acrobot grande s4331 cpu 3s final -500.000 llega False pasos_hasta 200000.000 episodios 408 spikes 995.975 exitos 55 alguna_cima True primer_exito 2994.000 primer_exito_episodio 6.000
-acrobot sil s4331 cpu 2s final -94.070 llega True pasos_hasta 30899.000 episodios 1817 spikes 883.060 exitos 1800 alguna_cima True primer_exito 4774.000 primer_exito_episodio 10.000
-acrobot grande s4332 cpu 2s final -113.410 llega True pasos_hasta 56217.000 episodios 1549 spikes 1369.928 exitos 1489 alguna_cima True primer_exito 3457.000 primer_exito_episodio 7.000
-acrobot sil s4332 cpu 2s final -93.900 llega True pasos_hasta 43553.000 episodios 1846 spikes 1090.625 exitos 1830 alguna_cima True primer_exito 2929.000 primer_exito_episodio 6.000
-acrobot grande s4333 cpu 2s final -89.800 llega True pasos_hasta 80589.000 episodios 1498 spikes 1219.466 exitos 1423 alguna_cima True primer_exito 9814.000 primer_exito_episodio 20.000
-acrobot sil s4333 cpu 2s final -102.860 llega True pasos_hasta 39892.000 episodios 1794 spikes 862.434 exitos 1770 alguna_cima True primer_exito 3449.000 primer_exito_episodio 7.000
-acrobot grande s4334 cpu 2s final -94.990 llega True pasos_hasta 52024.000 episodios 1737 spikes 1509.062 exitos 1695 alguna_cima True primer_exito 12414.000 primer_exito_episodio 25.000
-acrobot sil s4334 cpu 2s final -138.720 llega True pasos_hasta 65833.000 episodios 1470 spikes 1069.078 exitos 1430 alguna_cima True primer_exito 4341.000 primer_exito_episodio 9.000
-acrobot grande s4335 cpu 2s final -94.610 llega True pasos_hasta 52785.000 episodios 1734 spikes 1157.625 exitos 1694 alguna_cima True primer_exito 10959.000 primer_exito_episodio 22.000
-acrobot sil s4335 cpu 2s final -98.070 llega True pasos_hasta 34774.000 episodios 1817 spikes 789.230 exitos 1792 alguna_cima True primer_exito 6972.000 primer_exito_episodio 14.000
-acrobot grande s4336 cpu 2s final -96.770 llega True pasos_hasta 52634.000 episodios 1674 spikes 964.643 exitos 1626 alguna_cima True primer_exito 3915.000 primer_exito_episodio 8.000
-acrobot sil s4336 cpu 2s final -101.110 llega True pasos_hasta 21811.000 episodios 1854 spikes 922.550 exitos 1849 alguna_cima True primer_exito 1482.000 primer_exito_episodio 3.000
-acrobot grande s4337 cpu 2s final -124.930 llega True pasos_hasta 51487.000 episodios 1621 spikes 1260.313 exitos 1570 alguna_cima True primer_exito 2370.000 primer_exito_episodio 5.000
-acrobot sil s4337 cpu 2s final -126.220 llega True pasos_hasta 35279.000 episodios 1590 spikes 1068.427 exitos 1575 alguna_cima True primer_exito 2985.000 primer_exito_episodio 6.000
-acrobot grande s4338 cpu 3s final -500.000 llega False pasos_hasta 200000.000 episodios 400 spikes 1109.085 exitos 2 alguna_cima True primer_exito 1401.000 primer_exito_episodio 3.000
-acrobot sil s4338 cpu 3s final -144.520 llega True pasos_hasta 29268.000 episodios 1655 spikes 1014.140 exitos 1643 alguna_cima True primer_exito 1433.000 primer_exito_episodio 3.000
-acrobot grande s4339 cpu 2s final -94.320 llega True pasos_hasta 50940.000 episodios 1726 spikes 1042.855 exitos 1684 alguna_cima True primer_exito 11935.000 primer_exito_episodio 24.000
-acrobot sil s4339 cpu 2s final -120.270 llega True pasos_hasta 36732.000 episodios 1705 spikes 983.348 exitos 1692 alguna_cima True primer_exito 1225.000 primer_exito_episodio 3.000
-acrobot grande s4340 cpu 2s final -93.880 llega True pasos_hasta 44931.000 episodios 1778 spikes 1091.017 exitos 1739 alguna_cima True primer_exito 13418.000 primer_exito_episodio 27.000
-acrobot sil s4340 cpu 2s final -89.230 llega True pasos_hasta 84914.000 episodios 1486 spikes 1215.925 exitos 1456 alguna_cima True primer_exito 2218.000 primer_exito_episodio 5.000
-acrobot grande s4341 cpu 2s final -90.240 llega True pasos_hasta 81896.000 episodios 1470 spikes 1104.348 exitos 1388 alguna_cima True primer_exito 17978.000 primer_exito_episodio 36.000
-acrobot sil s4341 cpu 2s final -95.200 llega True pasos_hasta 41484.000 episodios 1747 spikes 896.222 exitos 1728 alguna_cima True primer_exito 3735.000 primer_exito_episodio 8.000
-acrobot grande s4342 cpu 3s final -500.000 llega False pasos_hasta 200000.000 episodios 400 spikes 1007.299 exitos 0 alguna_cima False primer_exito 200000.000 primer_exito_episodio 401.000
-acrobot sil s4342 cpu 2s final -97.600 llega True pasos_hasta 29894.000 episodios 1868 spikes 975.825 exitos 1861 alguna_cima True primer_exito 1467.000 primer_exito_episodio 3.000
-acrobot grande s4343 cpu 3s final -500.000 llega False pasos_hasta 200000.000 episodios 401 spikes 1033.075 exitos 6 alguna_cima True primer_exito 7481.000 primer_exito_episodio 15.000
-acrobot sil s4343 cpu 2s final -114.280 llega True pasos_hasta 36838.000 episodios 1814 spikes 1054.172 exitos 1797 alguna_cima True primer_exito 1483.000 primer_exito_episodio 3.000
-acrobot grande s4344 cpu 3s final -500.000 llega False pasos_hasta 200000.000 episodios 400 spikes 985.153 exitos 6 alguna_cima True primer_exito 57497.000 primer_exito_episodio 115.000
-acrobot sil s4344 cpu 2s final -91.270 llega True pasos_hasta 45863.000 episodios 1821 spikes 926.399 exitos 1800 alguna_cima True primer_exito 1388.000 primer_exito_episodio 3.000
-acrobot grande s4345 cpu 2s final -96.100 llega True pasos_hasta 50514.000 episodios 1713 spikes 1354.579 exitos 1679 alguna_cima True primer_exito 765.000 primer_exito_episodio 2.000
-acrobot sil s4345 cpu 2s final -100.620 llega True pasos_hasta 24016.000 episodios 1896 spikes 898.280 exitos 1886 alguna_cima True primer_exito 2857.000 primer_exito_episodio 6.000
-acrobot grande s4346 cpu 3s final -163.530 llega True pasos_hasta 196317.000 episodios 545 spikes 1345.571 exitos 337 alguna_cima True primer_exito 26988.000 primer_exito_episodio 54.000
-acrobot sil s4346 cpu 2s final -103.430 llega True pasos_hasta 57405.000 episodios 1629 spikes 1091.629 exitos 1598 alguna_cima True primer_exito 2480.000 primer_exito_episodio 5.000
-acrobot grande s4347 cpu 2s final -91.650 llega True pasos_hasta 55640.000 episodios 1695 spikes 1359.182 exitos 1635 alguna_cima True primer_exito 16935.000 primer_exito_episodio 34.000
-acrobot sil s4347 cpu 2s final -95.740 llega True pasos_hasta 40555.000 episodios 1767 spikes 1155.292 exitos 1746 alguna_cima True primer_exito 4344.000 primer_exito_episodio 9.000
-acrobot grande s4348 cpu 2s final -102.640 llega True pasos_hasta 46585.000 episodios 1746 spikes 1323.002 exitos 1704 alguna_cima True primer_exito 10942.000 primer_exito_episodio 22.000
-acrobot sil s4348 cpu 2s final -99.050 llega True pasos_hasta 27441.000 episodios 1798 spikes 874.818 exitos 1788 alguna_cima True primer_exito 2794.000 primer_exito_episodio 6.000
-acrobot grande s4349 cpu 2s final -100.980 llega True pasos_hasta 35662.000 episodios 1742 spikes 1100.718 exitos 1715 alguna_cima True primer_exito 973.000 primer_exito_episodio 2.000
-acrobot sil s4349 cpu 2s final -113.230 llega True pasos_hasta 27964.000 episodios 1851 spikes 971.926 exitos 1842 alguna_cima True primer_exito 2300.000 primer_exito_episodio 5.000
-acrobot grande s4350 cpu 3s final -500.000 llega False pasos_hasta 200000.000 episodios 400 spikes 1067.725 exitos 0 alguna_cima False primer_exito 200000.000 primer_exito_episodio 401.000
-acrobot sil s4350 cpu 2s final -126.200 llega True pasos_hasta 27658.000 episodios 1686 spikes 1030.750 exitos 1675 alguna_cima True primer_exito 2469.000 primer_exito_episodio 5.000
-acrobot grande s4351 cpu 2s final -92.040 llega True pasos_hasta 46071.000 episodios 1795 spikes 1140.432 exitos 1763 alguna_cima True primer_exito 8927.000 primer_exito_episodio 18.000
-acrobot sil s4351 cpu 2s final -142.640 llega True pasos_hasta 31428.000 episodios 1641 spikes 1030.290 exitos 1633 alguna_cima True primer_exito 1367.000 primer_exito_episodio 3.000
-acrobot grande s4352 cpu 2s final -115.910 llega True pasos_hasta 44434.000 episodios 1668 spikes 1158.666 exitos 1632 alguna_cima True primer_exito 11433.000 primer_exito_episodio 23.000
-acrobot sil s4352 cpu 2s final -91.160 llega True pasos_hasta 46413.000 episodios 1827 spikes 969.582 exitos 1816 alguna_cima True primer_exito 1380.000 primer_exito_episodio 3.000
-acrobot grande s4353 cpu 2s final -90.340 llega True pasos_hasta 38787.000 episodios 1853 spikes 1007.166 exitos 1823 alguna_cima True primer_exito 7468.000 primer_exito_episodio 15.000
-acrobot sil s4353 cpu 2s final -95.330 llega True pasos_hasta 31481.000 episodios 1897 spikes 1084.223 exitos 1884 alguna_cima True primer_exito 3262.000 primer_exito_episodio 7.000
-acrobot grande s4354 cpu 2s final -96.830 llega True pasos_hasta 30675.000 episodios 1896 spikes 1142.408 exitos 1874 alguna_cima True primer_exito 9907.000 primer_exito_episodio 20.000
-acrobot sil s4354 cpu 3s final -115.400 llega True pasos_hasta 44648.000 episodios 1589 spikes 1172.878 exitos 1571 alguna_cima True primer_exito 2419.000 primer_exito_episodio 5.000
-acrobot grande s4355 cpu 3s final -91.270 llega True pasos_hasta 57368.000 episodios 1672 spikes 1216.398 exitos 1605 alguna_cima True primer_exito 11911.000 primer_exito_episodio 24.000
-acrobot sil s4355 cpu 2s final -125.520 llega True pasos_hasta 25530.000 episodios 1822 spikes 1132.413 exitos 1815 alguna_cima True primer_exito 2260.000 primer_exito_episodio 5.000
-acrobot grande s4356 cpu 2s final -95.370 llega True pasos_hasta 47431.000 episodios 1623 spikes 1279.265 exitos 1593 alguna_cima True primer_exito 7399.000 primer_exito_episodio 15.000
-acrobot sil s4356 cpu 2s final -104.820 llega True pasos_hasta 33132.000 episodios 1830 spikes 824.671 exitos 1816 alguna_cima True primer_exito 1924.000 primer_exito_episodio 4.000
-acrobot grande s4357 cpu 2s final -93.560 llega True pasos_hasta 71712.000 episodios 1553 spikes 1269.481 exitos 1497 alguna_cima True primer_exito 11919.000 primer_exito_episodio 24.000
-acrobot sil s4357 cpu 2s final -99.280 llega True pasos_hasta 48186.000 episodios 1741 spikes 932.711 exitos 1718 alguna_cima True primer_exito 1471.000 primer_exito_episodio 3.000
-acrobot grande s4358 cpu 2s final -137.680 llega True pasos_hasta 41955.000 episodios 1597 spikes 1141.972 exitos 1558 alguna_cima True primer_exito 2832.000 primer_exito_episodio 6.000
-acrobot sil s4358 cpu 2s final -129.340 llega True pasos_hasta 40262.000 episodios 1707 spikes 1033.696 exitos 1698 alguna_cima True primer_exito 926.000 primer_exito_episodio 2.000
-acrobot grande s4359 cpu 2s final -96.630 llega True pasos_hasta 58449.000 episodios 1631 spikes 1222.140 exitos 1575 alguna_cima True primer_exito 14440.000 primer_exito_episodio 29.000
-acrobot sil s4359 cpu 2s final -117.180 llega True pasos_hasta 33085.000 episodios 1689 spikes 1124.046 exitos 1673 alguna_cima True primer_exito 2476.000 primer_exito_episodio 5.000
-==
-{
- "montana": {
-  "n": 40,
-  "medias": {
-   "default": {
-    "final": -200.0,
-    "pasos_hasta": 100000.0,
-    "llega": 0.0,
-    "spikes": 975.4441327500001
-   },
-   "sus": {
-    "final": -179.32475,
-    "pasos_hasta": 96067.35,
-    "llega": 0.2,
-    "spikes": 1059.5528695
-   },
-   "grande": {
-    "final": -200.0,
-    "pasos_hasta": 100000.0,
-    "llega": 0.0,
-    "spikes": 1072.9438435
-   },
-   "sil": {
-    "final": -179.17975,
-    "pasos_hasta": 96168.225,
-    "llega": 0.225,
-    "spikes": 1061.8779785000002
-   }
-  },
-  "sus_menos_grande:final": {
-   "dif": 20.67525,
-   "ic975": [
-    12.404644967764272,
-    28.945855032235727
-   ]
-  },
-  "sus_menos_grande:pasos_hasta": {
-   "dif": 3932.65,
-   "ic975": [
-    86.93082255274112,
-    7778.369177447259
-   ]
-  },
-  "sus_menos_sil:final": {
-   "dif": -0.14500000000000063,
-   "ic975": [
-    -5.647750317276601,
-    5.3577503172766
-   ]
-  },
-  "sus_menos_sil:pasos_hasta": {
-   "dif": 100.875,
-   "ic975": [
-    -1479.9179702293509,
-    1681.6679702293509
-   ]
-  }
- },
- "acrobot": {
-  "n": 60,
-  "medias": {
-   "default": {
-    "final": -146.77016666666668,
-    "pasos_hasta": 81840.58333333333,
-    "llega": 0.8833333333333333,
-    "spikes": 1069.6854373333333
-   },
-   "sus": {
-    "final": -99.07400000000001,
-    "pasos_hasta": 37725.53333333333,
-    "llega": 1.0,
-    "spikes": 996.6677731666666
-   },
-   "grande": {
-    "final": -209.674,
-    "pasos_hasta": 102227.0,
-    "llega": 0.7166666666666667,
-    "spikes": 1204.6087796666666
-   },
-   "sil": {
-    "final": -106.50616666666666,
-    "pasos_hasta": 39297.666666666664,
-    "llega": 1.0,
-    "spikes": 1003.49394775
-   }
-  },
-  "sus_menos_grande:final": {
-   "dif": 110.6,
-   "ic975": [
-    56.97280594200418,
-    164.2271940579958
-   ]
-  },
-  "sus_menos_grande:pasos_hasta": {
-   "dif": 64501.46666666667,
-   "ic975": [
-    44387.38639983325,
-    84615.54693350008
-   ]
-  },
-  "sus_menos_sil:final": {
-   "dif": 7.432166666666665,
-   "ic975": [
-    1.7037876673404746,
-    13.160545665992855
-   ]
-  },
-  "sus_menos_sil:pasos_hasta": {
-   "dif": 1572.1333333333334,
-   "ic975": [
-    -2376.5860560844576,
-    5520.852722751125
-   ]
-  }
- }
-}
+acrobot sus_azar s4300 cpu 2s final -95.660 llega True pasos_hasta 131283.000 episodios 1007 spikes 1071.253 exitos 862 alguna_cima True primer_exito 2347.000 primer_exito_episodio 5.000
+acrobot sus_azar s4301 cpu 2s final -88.300 llega True pasos_hasta 104550.000 episodios 1281 spikes 1113.466 exitos 1157 alguna_cima True primer_exito 31978.000 primer_exito_episodio 64.000
+acrobot sus_azar s4302 cpu 2s final -500.000 llega False pasos_hasta 200000.000 episodios 406 spikes 943.762 exitos 24 alguna_cima True primer_exito 40490.000 primer_exito_episodio 81.000
+acrobot sus_azar s4303 cpu 2s final -90.800 llega True pasos_hasta 71209.000 episodios 1602 spikes 1119.437 exitos 1503 alguna_cima True primer_exito 37356.000 primer_exito_episodio 75.000
+acrobot sus_azar s4304 cpu 3s final -500.000 llega False pasos_hasta 200000.000 episodios 401 spikes 1003.209 exitos 8 alguna_cima True primer_exito 14896.000 primer_exito_episodio 30.000
+acrobot sus_azar s4305 cpu 3s final -499.880 llega False pasos_hasta 200000.000 episodios 402 spikes 986.784 exitos 15 alguna_cima True primer_exito 17311.000 primer_exito_episodio 35.000
+acrobot sus_azar s4306 cpu 2s final -500.000 llega False pasos_hasta 200000.000 episodios 406 spikes 927.651 exitos 25 alguna_cima True primer_exito 17985.000 primer_exito_episodio 36.000
+acrobot sus_azar s4307 cpu 3s final -97.470 llega True pasos_hasta 83568.000 episodios 1442 spikes 1063.928 exitos 1367 alguna_cima True primer_exito 6759.000 primer_exito_episodio 14.000
+acrobot sus_azar s4308 cpu 3s final -87.080 llega True pasos_hasta 117950.000 episodios 1187 spikes 1011.299 exitos 1049 alguna_cima True primer_exito 10950.000 primer_exito_episodio 22.000
+acrobot sus_azar s4309 cpu 3s final -91.740 llega True pasos_hasta 72066.000 episodios 1570 spikes 983.370 exitos 1472 alguna_cima True primer_exito 6355.000 primer_exito_episodio 13.000
+acrobot sus_azar s4310 cpu 3s final -500.000 llega False pasos_hasta 200000.000 episodios 401 spikes 879.909 exitos 10 alguna_cima True primer_exito 34302.000 primer_exito_episodio 69.000
+acrobot sus_azar s4311 cpu 3s final -90.140 llega True pasos_hasta 89920.000 episodios 1397 spikes 1255.478 exitos 1282 alguna_cima True primer_exito 10983.000 primer_exito_episodio 22.000
+acrobot sus_azar s4312 cpu 3s final -102.980 llega True pasos_hasta 47245.000 episodios 1704 spikes 977.984 exitos 1657 alguna_cima True primer_exito 7468.000 primer_exito_episodio 15.000
+acrobot sus_azar s4313 cpu 4s final -91.930 llega True pasos_hasta 101529.000 episodios 1289 spikes 1117.948 exitos 1151 alguna_cima True primer_exito 13411.000 primer_exito_episodio 27.000
+acrobot sus_azar s4314 cpu 2s final -94.540 llega True pasos_hasta 75829.000 episodios 1506 spikes 1185.597 exitos 1430 alguna_cima True primer_exito 30696.000 primer_exito_episodio 62.000
+acrobot sus_azar s4315 cpu 2s final -93.980 llega True pasos_hasta 92382.000 episodios 1380 spikes 1016.833 exitos 1284 alguna_cima True primer_exito 36918.000 primer_exito_episodio 74.000
+acrobot sus_azar s4316 cpu 3s final -91.660 llega True pasos_hasta 83609.000 episodios 1452 spikes 947.557 exitos 1347 alguna_cima True primer_exito 25939.000 primer_exito_episodio 52.000
+acrobot sus_azar s4317 cpu 3s final -500.000 llega False pasos_hasta 200000.000 episodios 401 spikes 1051.238 exitos 8 alguna_cima True primer_exito 52863.000 primer_exito_episodio 106.000
+acrobot sus_azar s4318 cpu 3s final -500.000 llega False pasos_hasta 200000.000 episodios 408 spikes 948.760 exitos 36 alguna_cima True primer_exito 22992.000 primer_exito_episodio 46.000
+acrobot sus_azar s4319 cpu 3s final -89.660 llega True pasos_hasta 92716.000 episodios 1348 spikes 1221.106 exitos 1227 alguna_cima True primer_exito 4677.000 primer_exito_episodio 10.000
+acrobot sus_azar s4320 cpu 3s final -94.910 llega True pasos_hasta 137168.000 episodios 958 spikes 1335.263 exitos 813 alguna_cima True primer_exito 17994.000 primer_exito_episodio 36.000
+acrobot sus_azar s4321 cpu 3s final -500.000 llega False pasos_hasta 200000.000 episodios 404 spikes 1187.715 exitos 21 alguna_cima True primer_exito 432.000 primer_exito_episodio 1.000
+acrobot sus_azar s4322 cpu 3s final -500.000 llega False pasos_hasta 200000.000 episodios 402 spikes 901.707 exitos 11 alguna_cima True primer_exito 9909.000 primer_exito_episodio 20.000
+acrobot sus_azar s4323 cpu 3s final -500.000 llega False pasos_hasta 200000.000 episodios 413 spikes 853.771 exitos 55 alguna_cima True primer_exito 18758.000 primer_exito_episodio 38.000
+acrobot sus_azar s4324 cpu 2s final -91.510 llega True pasos_hasta 62726.000 episodios 1648 spikes 972.039 exitos 1586 alguna_cima True primer_exito 3452.000 primer_exito_episodio 7.000
+acrobot sus_azar s4325 cpu 3s final -97.040 llega True pasos_hasta 133076.000 episodios 1015 spikes 1188.156 exitos 854 alguna_cima True primer_exito 33459.000 primer_exito_episodio 67.000
+acrobot sus_azar s4326 cpu 3s final -499.870 llega False pasos_hasta 200000.000 episodios 404 spikes 954.755 exitos 24 alguna_cima True primer_exito 15476.000 primer_exito_episodio 31.000
