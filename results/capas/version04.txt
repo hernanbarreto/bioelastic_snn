@@ -61,10 +61,12 @@ montana            media                mejor_anterior (h3c_sin_modos) n 100  -1
 montana            gasto                default        (default) n 100  -0.001015 -> -0.00112  -0.0001052 [-0.0001304, -7.991e-05] margen 0.000101: daña
 montana            gasto                misma_tasa     (sin_vuelta) n 100  -0.001052 -> -0.00112  -6.763e-05 [-8.448e-05, -5.078e-05] margen 0.000105: no daña
 montana            gasto                mejor_anterior (sin_sueno) n 100  -0.001016 -> -0.00112  -0.000104 [-0.0001293, -7.879e-05] margen 0.000102: daña
+smnist_mir         final                default        (default) n 20  0.8147 -> 0.8467  +0.03202 [+0.01617, +0.04786] margen 0.0815: no daña, gana
+smnist_mir         cpu                  default        (default) n 20  -7.652 -> -10.55  -2.902 [-3.45, -2.354] margen 0.765: daña
+smnist_mir_comun   final                default        (default) n 20  0.8791 -> 0.8704  -0.008721 [-0.02035, +0.002906] margen 0.0604: no daña
+smnist_mir_comun   cpu                  default        (default) n 20  -10.16 -> -12.59  -2.43 [-3.02, -1.84] margen 1.02: daña
 {
  "falta": [
-  "smnist_mir",
-  "smnist_mir_comun",
   "pmnist_agem",
   "pmnist_hlop",
   "pmnist_agem_comun",
@@ -81,7 +83,8 @@ montana            gasto                mejor_anterior (sin_sueno) n 100  -0.001
     "pong:sesion",
     "carro:final",
     "acrobot:final",
-    "montana:final"
+    "montana:final",
+    "smnist_mir:final"
    ],
    "daña": [],
    "faltan vidas": []
