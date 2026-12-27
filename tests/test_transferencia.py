@@ -120,7 +120,7 @@ def test_otra_apariencia_y_el_lado():
         x, y = a.paso(c), b.paso(c)
     assert vistos == {-1, 0, 1, 2, 3}
     with pytest.raises(ValueError):
-        D.MundoDesafios([dict(juego="pong", pasos=3, desde=60)], 1)
+        D.MundoDesafios([dict(juego="pong", pasos=3, desde=D.N_OJO["comun"] - 5)], 1)
 
 
 def test_el_marco_ordena_las_lineas_con_los_actos():
