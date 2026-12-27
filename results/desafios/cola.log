@@ -564,3 +564,93 @@ secuencia suf_ram_azar 11011 [('carro', 22428, True, 0.6), ('bajo', 48644, True,
 == 2026-12-27T03:30:40Z correr quietud default,RAMAS 11200-11220
 == 2026-12-27T03:30:41Z correr quietud_carro default,RAMAS 11300-11320
 == 2026-12-27T03:30:42Z refutar
+{
+ "casos": {
+  "carro, empieza con carro": {
+   "n": 30,
+   "pasos_mediana": 0.0,
+   "reaprender_mediana": 10510.0,
+   "se_rinde": 0.1,
+   "termina_en_la_suya": 0.9,
+   "acierto_despues": 0.9501
+  },
+  "carro, empieza con bajo": {
+   "n": 30,
+   "pasos_mediana": 78.5,
+   "reaprender_mediana": 10510.0,
+   "se_rinde": 0.1333,
+   "termina_en_la_suya": 0.8667,
+   "acierto_despues": 0.9516
+  },
+  "carro, empieza con alto": {
+   "n": 30,
+   "pasos_mediana": 106.5,
+   "reaprender_mediana": 10510.0,
+   "se_rinde": 0.2667,
+   "termina_en_la_suya": 0.7333,
+   "acierto_despues": 0.957
+  },
+  "bajo, empieza con carro": {
+   "n": 30,
+   "pasos_mediana": 335.5,
+   "reaprender_mediana": 5642.0,
+   "se_rinde": 0.0,
+   "termina_en_la_suya": 0.4667,
+   "acierto_despues": 0.9981
+  },
+  "bajo, empieza con bajo": {
+   "n": 30,
+   "pasos_mediana": 0.0,
+   "reaprender_mediana": 5642.0,
+   "se_rinde": 0.0,
+   "termina_en_la_suya": 0.9333,
+   "acierto_despues": 0.9986
+  },
+  "bajo, empieza con alto": {
+   "n": 30,
+   "pasos_mediana": 0.0,
+   "reaprender_mediana": 5642.0,
+   "se_rinde": 0.0,
+   "termina_en_la_suya": 0.0,
+   "acierto_despues": 0.9997
+  },
+  "alto, empieza con carro": {
+   "n": 30,
+   "pasos_mediana": 1285.0,
+   "reaprender_mediana": 19970.0,
+   "se_rinde": 1.0,
+   "termina_en_la_suya": 0.03333,
+   "acierto_despues": 0.7989
+  },
+  "alto, empieza con bajo": {
+   "n": 30,
+   "pasos_mediana": 1599.0,
+   "reaprender_mediana": 19970.0,
+   "se_rinde": 1.0,
+   "termina_en_la_suya": 0.0,
+   "acierto_despues": 0.7868
+  },
+  "alto, empieza con alto": {
+   "n": 30,
+   "pasos_mediana": 1736.0,
+   "reaprender_mediana": 19970.0,
+   "se_rinde": 1.0,
+   "termina_en_la_suya": 0.0,
+   "acierto_despues": 0.7726
+  }
+ },
+ "juicio": {
+  "tiempo_sobre_reaprender": 0.009207,
+  "descarta_la_correcta": 0.05,
+  "refutada": false
+ }
+}
+== 2026-12-27T03:40:30Z correr secuencia RAMAS_AZAR,grande 11000-11030
+/home/claude/wt/desafios/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+/home/claude/wt/desafios/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+secuencia grande 11011 [('carro', 18072, True, 0.51), ('bajo', 68015, True, 0.755), ('alto', 30957, True, 0.76), ('carro', 25339, True, 0.386), ('bajo', 15606, True, 1.0), ('alto', 3000, False, 0.784)] 200.1 s
+secuencia suf_ram_azar 11012 [('carro', 18504, True, 0.524), ('bajo', 38596, True, 0.889), ('alto', 30506, True, 0.806), ('carro', 13125, True, 0.728), ('bajo', 15347, True, 1.0), ('carro', 3000, False, 1.0)] 79.3 s
+/home/claude/wt/desafios/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
