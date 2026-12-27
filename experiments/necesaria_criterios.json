@@ -1013,7 +1013,9 @@
    "condiciones": [
     "informacion",
     "modo",
-    "energia"
+    "energia",
+    "emocion",
+    "prevista"
    ],
    "mundos": [
     "desafios",
@@ -1047,6 +1049,7 @@
   },
   "confirmacion": "una pérdida demostrada menor que el margen se confirma una vez, con pares nuevos, en esa sola medida, y decide el resultado nuevo: si no hay pérdida demostrada y se excluye la que importa, no cuenta. Vale para emocion, temperatura, ganancia y energia con los 200 pares de CartPole. Reemplaza «energia queda en esta vuelta pase lo que pase»",
   "se_cubren": "energia e informacion hacen falta por lo menos una (−18 330 pasos sin las dos). Si las dos dan sobra, sale una sola: queda la más barata, la que menos gasto agrega",
-  "duda": "con el máximo de vidas y duda en una medida que decide, la pieza queda"
+  "duda": "con el máximo de vidas y duda en una medida que decide, la pieza queda",
+  "agregado": "2026-12-27, después de leer los 200 pares de CartPole y sin haber leído ninguna vida de desafíos: la pérdida de emocion no se confirmó y la de energia sí. emocion, que está para explorar cuando va mal, y prevista, la parte prospectiva de la energía que queda, pasan también por la vida de desafíos antes de salir. prevista se mide además en W4 con la mirada entera"
  }
 }

@@ -148,6 +148,7 @@ def partes() -> None:
 def enmienda3() -> None:
     S, E = C["semillas"], C["enmienda_3"]
     part = json.loads((N.SALIDA / "partes.json").read_text())
+    medir("prevista")                       # energia queda: su parte prospectiva puede no hacer falta
     J: dict = {}
     # la vida de desafíos, con una ampliación por condición y mundo
     for c in E["desafios"]["condiciones"]:
