@@ -346,3 +346,13 @@ quietud default 11217 [('bajo', 30452, True, 0.724), ('bajo', 200000, False, 0.9
 quietud suf_ram 11217 [('bajo', 30452, True, 0.724), ('bajo', 200000, False, 1.0)] 48.9 s
 quietud default 11218 [('bajo', 27351, True, 0.647), ('bajo', 200000, False, 0.98)] 95.4 s
 quietud suf_ram 11218 [('bajo', 25149, True, 0.785), ('bajo', 200000, False, 0.999)] 52.9 s
+quietud default 11219 [('bajo', 30895, True, 0.758), ('bajo', 200000, False, 0.979)] 112.8 s
+quietud suf_ram 11219 [('bajo', 30895, True, 0.758), ('bajo', 200000, False, 1.0)] 46.8 s
+== 2026-12-27T01:37:40Z correr quietud_carro default,RAMAS 11300-11320
+quietud_carro default 11300 [('carro', 10097, True, 0.366), ('carro', 100000, False, 0.992)] 38.2 s
+quietud_carro suf_ram 11300 [('carro', 7549, True, 0.289), ('carro', 100000, False, 0.974)] 27.5 s
+quietud_carro default 11301 [('carro', 6045, True, 0.203), ('carro', 100000, False, 0.99)] 35.8 s
+quietud_carro suf_ram 11301 [('carro', 7856, True, 0.277), ('carro', 100000, False, 0.958)] 28.1 s
+quietud_carro default 11302 [('carro', 7020, True, 0.2), ('carro', 100000, False, 0.99)] 42.5 s
+quietud_carro suf_ram 11302 [('carro', 7255, True, 0.196), ('carro', 100000, False, 0.968)] 27.1 s
+quietud_carro default 11303 [('carro', 5929, True, 0.167), ('carro', 100000, False, 0.982)] 35.1 s
