@@ -372,6 +372,19 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    si las ramas solas igualan al sueño en los bancos, sobra. Un estado aparte: si repasar en reposo, sin dejar de percibir, da lo mismo,
    sobra. Ordenar y eliminar: hoy no lo hace, y es lo que falta, porque la red guarda ramas de más y el hipocampo no tiene tope.
    El default no cambia hasta medirlo: la ganancia en los bancos está demostrada, y que estorbe a las ramas es una sospecha.
+21. **Creatividad: combinar lo que ya sabe para resolver lo que nunca vio** (metadato: 2026-12-27). Definición medible: una solución nueva,
+   que resuelve, y que sale de lo aprendido. Hoy no existe: explorar es probar acciones al azar, y las ramas se eligen
+   pero no se combinan. Hace falta anticipar varias consecuencias seguidas, armar por dentro combinaciones de ramas,
+   ensayarlas sin actuar y probar en el mundo solo la mejor. La enciende la necesidad (regla 10): cuando lo que sabe no alcanza.
+   Prueba: aprende A y B por separado y después enfrenta un desafío que ninguna resuelve sola y las dos juntas sí. Controles:
+   red sin combinar, combinaciones al azar, y red que nunca aprendió A o B. Gana si lo resuelve con menos intentos que las tres.
+   Requiere ramas que convivan y capas que anticipen (puntos 19 y 20). Riesgo: si la anticipación es mala, ensaya fantasías.
+22. **Mejorarse a sí misma, por niveles** (metadato: 2026-12-27). (a) Mejora lo que hace: practica sobre una copia y adopta solo si mejora;
+   construido, sin medir. (b) Mejora cómo aprende: ajusta sus propias velocidades, umbrales y repaso. (c) Mejora su forma: agrega capas,
+   neuronas o ramas donde faltan y saca lo que no aporta (regla 11). (d) Mejora sus reglas: propone reglas de aprendizaje nuevas y las
+   prueba en copias. Un nivel empieza cuando el anterior está demostrado. En todos: el cambio se prueba en una copia, se adopta solo si gana
+   en desafíos que no usó para elegirlo y no daña lo que ya sabía, se puede deshacer, y la red no puede tocar la vara con la que se la mide.
+   Prueba propia del nivel (b) en adelante: el décimo desafío nuevo le cuesta menos que el primero, contra la misma red sin mejorarse.
 
 El orden de trabajo vigente (metadato: 2026-12-26): primero la vida de desafíos y el aprendizaje según la suficiencia
 (regla 10 de [2.5](#25-plan-de-investigación-por-etapas)), junto con la versión que reúne las piezas que ayudan
