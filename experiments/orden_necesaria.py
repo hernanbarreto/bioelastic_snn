@@ -184,6 +184,11 @@ def enmienda3() -> None:
         v = N.veredicto(M, C)
         out[c] = {"veredicto": {"faltan vidas": "queda, en duda"}.get(v, v), "confirmacion": conf, "mundos": M}
         print("## final", c, out[c]["veredicto"], sorted(conf), flush=True)
+    if out["emocion"]["veredicto"] != "sobra":           # sus partes no se midieron en la vida de desafíos, y las dos juntas ahí no sobran
+        for c in ("temperatura", "ganancia"):
+            if out[c]["veredicto"] == "sobra":
+                out[c]["veredicto"] = "queda, en duda"
+                print("## final", c, "queda: sin medir en la vida de desafíos, donde las dos juntas no sobran", flush=True)
     if out["energia"]["veredicto"] == out["informacion"]["veredicto"] == "sobra":
         # hace falta una de las dos: queda la que menos gasto agrega, o sea la que menos ahorra al salir
         ahorro = {c: sum(out[c]["mundos"][m]["gasto"]["diferencia"] / abs(out[c]["mundos"][m]["gasto"]["default"]) for m in ("w4", "carro"))

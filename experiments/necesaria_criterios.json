@@ -1052,5 +1052,20 @@
   "duda": "con el máximo de vidas y duda en una medida que decide, la pieza queda",
   "agregado": "2026-12-27, después de leer los 200 pares de CartPole y sin haber leído ninguna vida de desafíos: la pérdida de emocion no se confirmó y la de energia sí. emocion, que está para explorar cuando va mal, y prevista, la parte prospectiva de la energía que queda, pasan también por la vida de desafíos antes de salir. prevista se mide además en W4 con la mirada entera",
   "tanda_5": "rasgos_critico no se mide acá: lo cubre agent/capas, con más vidas y más mundos, y la red reducida no cambia el crítico. rasgos_actor, solo en Pong, con la mirada corta y, si no alcanza, la entera; en Acrobot, la piloto de agent/capas da 0 y 5 de 20 sin él"
+ },
+ "reducida": {
+  "piezas": [
+   "reactivacion_rafaga",
+   "modo",
+   "sesgos"
+  ],
+  "cerebro": {
+   "sin": [
+    "modo",
+    "rafaga",
+    "reactivacion",
+    "sesgos"
+   ]
+  }
  }
 }
