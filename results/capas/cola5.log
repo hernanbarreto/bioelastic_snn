@@ -1185,3 +1185,15 @@ nothing to commit, working tree clean
    carro vuelta_critico 13260 {'final': 471.8372, 'media': 436.6609, 'gasto': 0.0008}
    carro ambas_critico 13260 {'final': 469.1165, 'media': 427.3923, 'gasto': 0.0008}
    carro critico 13280 {'final': 463.9036, 'media': 411.0794, 'gasto': 0.001}
+   carro vuelta_critico 13280 {'final': 470.6566, 'media': 433.1742, 'gasto': 0.0007}
+   carro ambas_critico 13280 {'final': 473.3112, 'media': 439.5514, 'gasto': 0.0007}
+   atrapar critico 13200 {'final': 0.9617, 'media': 0.832, 'gasto': 0.0006}
+   atrapar vuelta_critico 13200 {'final': 0.9192, 'media': 0.843, 'gasto': 0.0005}
+   atrapar ambas_critico 13200 {'final': 0.981, 'media': 0.8885, 'gasto': 0.0005}
+   atrapar critico 13220 {'final': 0.9242, 'media': 0.7868, 'gasto': 0.0006}
+   atrapar vuelta_critico 13220 {'final': 0.9794, 'media': 0.8777, 'gasto': 0.0005}
+   atrapar ambas_critico 13220 {'final': 0.9649, 'media': 0.8681, 'gasto': 0.0005}
+   atrapar critico 13240 {'final': 0.9392, 'media': 0.823, 'gasto': 0.0006}
+   atrapar vuelta_critico 13240 {'final': 0.9725, 'media': 0.8817, 'gasto': 0.0005}
+   atrapar ambas_critico 13240 {'final': 0.972, 'media': 0.8888, 'gasto': 0.0005}
+   secuencia default 13200 {'rapidez': -99329.45, 'sabe': 0.791, 'domina': 0.98, 'visitas': 0.833}
