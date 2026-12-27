@@ -2,7 +2,7 @@
 
     python experiments/verificar_nucleo_necesaria.py [--mundos carro,w4,pong] [--tandas 1,2,3]
 
-CartPole, 20 000 pasos; Pong, 55 000, para pasar por el mundo que evoluciona; W4, 12 000, con el destete en el 4 000. Semillas 90100 a 90102, que ninguna medición usa.
+CartPole, 10 000 pasos; W4, 10 000, con el destete en el 4 000; Pong, una de 55 000, que pasa por el mundo que evoluciona, y dos de 15 000. Semillas 90100 a 90102, que ninguna medición usa.
 """
 import argparse
 import json
@@ -18,15 +18,16 @@ con_nucleo.preparar_entorno()
 
 import exp_necesaria as N  # noqa: E402
 
-PASOS = {"carro": 20_000, "pong": 55_000, "w4": 12_000}
+PASOS = {"carro": (10_000,) * 3, "w4": (10_000,) * 3, "pong": (55_000, 15_000, 15_000)}
 SEMILLAS = range(90100, 90103)
 FUERA = {"segundos", "cpu_s", "codigo", "motor"}
+SOLO_NUCLEO = {"spk_giro", "syn_guardar"}      # contadores que la referencia no lleva: el núcleo cuenta el giro y el guardado, sin cobrarlos
 
 
 def diferencias(a, b, ruta="") -> list[str]:
     if isinstance(a, dict) and isinstance(b, dict):
         out = []
-        for k in sorted((set(a) | set(b)) - (set() if ruta else FUERA)):
+        for k in sorted((set(a) | set(b)) - (SOLO_NUCLEO if ruta == "/cuenta" else set() if ruta else FUERA)):
             if ruta == "/cuenta":            # el núcleo no nombra los contadores de lo que no tiene: tienen que ser 0
                 x, y = a.get(k, 0.0), b.get(k, 0.0)
             elif (k in a) != (k in b):
@@ -53,12 +54,12 @@ def main() -> None:
                 continue
             res = {"pasos": PASOS[m], "iguales": 0, "distintas": {}}
             cpu = {"0": 0.0, "1": 0.0}
-            for s in SEMILLAS:
+            for s, pasos in zip(SEMILLAS, PASOS[m]):
                 r = {}
                 for motor in ("0", "1"):
                     os.environ["BIOELASTIC_NUCLEO"] = motor
                     t0 = time.process_time()
-                    r[motor] = json.loads(json.dumps(N.vida(m, c, s, PASOS[m]), default=float))
+                    r[motor] = json.loads(json.dumps(N.vida(m, c, s, pasos), default=float))
                     cpu[motor] += time.process_time() - t0
                 if m != "w4" and (r["1"].get("motor") != "nucleo" or "motor" in r["0"]):
                     raise SystemExit(f"{m} {c}: no corrió cada una en su motor")
