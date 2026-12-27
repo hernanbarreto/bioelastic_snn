@@ -81,6 +81,7 @@ class Pila:
     """Miembros independientes: semillas[s] fija los pesos del miembro s, y eta, relevo, directo, abajo y kp pueden ser uno por
     miembro, así un barrido entero corre junto.
 
+    columna > 0    las capas completas del mismo ancho nacen en columna (identidad por columna, más el azar por azar_ida).
     abajo > 0      cada capa anticipa la actividad de la de abajo, r = sig(gain (P e_l + c) - 2), y aprende de ese error por una
                    vuelta propia: u_l += abajo Q (e_{l-1} - r). P aprende con la regla delta. Con espejo, Q = P^T (el techo).
     vueltas > 1    cada capa tiene además sinapsis laterales R sobre su propia actividad de la vuelta anterior. La salida anticipa en
@@ -90,7 +91,8 @@ class Pila:
     """
 
     def __init__(self, entrada, capas, n_out, semillas, regla="h3c", eta=0.1, lectura="ultima", relevo=1.0, directo=0.0,
-                 kp=None, modos=None, amp=0.125, gain=4.0, abajo=0.0, espejo=False, vueltas=1, quieta=0.0):
+                 kp=None, modos=None, amp=0.125, gain=4.0, abajo=0.0, espejo=False, vueltas=1, quieta=0.0, columna=0.0,
+                 azar_ida=1.0):
         self.regla, self.lectura, self.amp, self.gain = regla, lectura, amp, gain
         self.semillas = list(semillas)
         S = self.S = len(self.semillas)
@@ -118,6 +120,15 @@ class Pila:
         # la vuelta: Y[l] de la capa l + 1 a la l, con la conectividad de la ida; F_[l] de la salida a la l
         self.Y = [np.stack([(a.standard_normal(c.W.shape[1:]) / np.sqrt(c.C)).astype(F) for a in azar]) for c in self.con[1:]]
         self.F_ = [np.stack([(a.standard_normal((1, n_out, n)) / np.sqrt(n)).astype(F) for a in azar]) for n in self.n]
+        if columna:
+            # nace en columna: cada unidad recibe, además del azar, una sinapsis fuerte de su par en la capa de abajo, y le devuelve
+            # otra. Es solo el punto de partida: las dos cambian con su regla
+            for l in range(1, self.L):
+                c = self.con[l]
+                if c.idx is None and c.n_in == c.n:
+                    I = np.eye(c.n, dtype=F)[None, None] * columna
+                    c.W = azar_ida * c.W + I
+                    self.Y[l - 1] = azar_ida * self.Y[l - 1] + I
         if self.con_abajo:
             # P con la forma de W: de C unidades a las entradas de su parche; Q, la vuelta del error de la de abajo
             self.P = [np.stack([(a.standard_normal(c.W.shape[1:]) * 0.1 / np.sqrt(c.C)).astype(F) for a in azar]) for c in self.con]
