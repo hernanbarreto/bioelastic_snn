@@ -29,7 +29,7 @@ olvida mucho menos desde que duerme, y todavía olvida. Tampoco está demostrado
 | Línea | Qué busca | Qué se sabe hasta ahora | Rama |
 |---|---|---|---|
 | Capas | Que agregar capas mejore a la red | **Tres ejercicios, 100 semillas nuevas, iguales sinapsis:** tres capas con la vuelta que aprende y velocidad por modo dan 1.00, 0.82 y 0.81; una ancha, 0.75, 0.74 y 0.76; la regla vigente con tres, 0.46, 0.60 y 0.62. En W4, 1 000 vidas: +1 439 pasos, por la regla y no por más capas. En los juegos gana en CartPole, Pong y atrapar, y **sola daña Acrobot** (−466 contra −206). Midiendo la salida: con la exploración, o con el crítico leyendo solo la entrada ([6.37](#637-capas-que-pagan-la-vuelta-del-error-que-aprende)) | fusionada, apagada; sigue en `agent/capas` |
-| Recuerdos que conviven | Que lo nuevo no pise lo anterior | **Calle cerrada, 430 pares nuevos:** domina el cambio en 13 130 pasos contra 17 260 y, al volver lo de antes, acierta 0.963 contra 0.859. Después de otros desafíos conserva CartPole entre 0.66 y 0.78, contra 0.01 sin ramas. Reconocer lo vivido mejora las visitas cortas; todavía pierde en ellas con Pong bajo, atrasa el Pong alto 13 860 pasos y acierta menos en reposo en CartPole, 0.963 contra 0.987. Midiendo la forma completa ([6.36](#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender)) | fusionada, apagada; sigue en `agent/restituir` |
+| Recuerdos que conviven | Que lo nuevo no pise lo anterior | **Calle cerrada, 430 pares nuevos:** domina el cambio en 13 130 pasos contra 17 260 y, al volver lo de antes, acierta 0.963 contra 0.859. Después de otros desafíos conserva CartPole entre 0.66 y 0.78, contra 0.01 sin ramas. **La forma completa no reemplaza al default 0.3.0:** gana en eso, en la calle, en la quietud de Pong y en energía, y daña las visitas a Pong bajo, el Pong alto (10 810 pasos después), el Pong que evoluciona (12.1 niveles contra 13.9) y la quietud en CartPole (0.969 contra 0.990). Buscando una forma que siga mejorando lo que sabe ([6.36](#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender)) | fusionada, apagada; sigue en `agent/restituir` |
 | Dormir | Si hace falta, o si alcanza con repasar en reposo | El repaso está demostrado en los bancos; que haga falta dormir para hacerlo, no | `agent/restituir` |
 | Explorar solo si hace falta | Encontrar lo que nunca vio sin arriesgar lo que ya sostiene | **Entra a la versión que junta las piezas.** MountainCar, 40 pares: llega a la cima en 40 vidas contra 0. Acrobot, 60 pares: cumple en 60 contra 53 y 44 115 pasos antes. No daña W4 en 136 y otros 272 pares; Breakout queda en duda ([6.35](#635-el-silencio-de-la-vida-explorar-solo-cuando-nada-de-lo-que-pasa-enseña)) | fusionada, apagada |
 | Necesidad de cada función | Sacar lo que sobra (regla 11) | Sobran la segunda propagación al aprender y la ráfaga de base: sin ellas gasta 64 a 67 % menos y en W4 vive 2 362 pasos más; también dos modos internos y los sesgos. Hacen falta las trazas, el crítico, el período crítico, la compuerta y el premio por progreso. Falta medir la red reducida | `agent/necesaria` |
@@ -202,7 +202,7 @@ Fragmentos cortos en GIF; cada uno enlaza al video completo. Las galerías compl
 | El crítico lee solo la entrada | Diagnóstico en MountainCar, 10 semillas piloto. No está en el cerebro | Candidato, sin medir en otros mundos | 6.34 |
 | Suficiencia: dejar de aprender lo que alcanza | Prueba formal, 20 pares: conserva Pong y en CartPole acierta 0.978 contra 0.991 | Candidato, en medición | 6.36 |
 | Ramas: recordar antes de aprender | Prueba formal, 30 pares: conserva CartPole, 0.80 contra 0.03, y pierde en las visitas de Pong. Calle cerrada, 430 pares: gana en las tres medidas | Candidato, en medición | 6.36 |
-| Ramas que reconocen por lo que se ve | Prueba formal, 60 pares: gana a las ramas solas en las visitas de los tres desafíos; contra el default daña Pong bajo y atrasa el Pong alto | Candidato, en medición con mantenimiento | 6.36 |
+| Ramas que reconocen por lo que se ve | Prueba formal, 60 pares: gana a las ramas solas en las visitas de los tres desafíos; contra el default daña Pong bajo y atrasa el Pong alto | No reemplaza al default: con mantenimiento, 200 a 800 pares por mundo, daña seis medidas | 6.36 |
 | Ramas solo en la acción | Prueba formal, 60 pares: conserva CartPole; con reconocer pierde 0.10 contra las ramas en toda la red | Candidato apagado; falta la transferencia | 6.36 |
 | Capas con la vuelta del error que aprende | Piloto, 3 semillas | Candidato, en medición | Lo que sigue, 19 |
 | Herencia entre generaciones | Diseño | Posterior | Lo que sigue |
@@ -7990,7 +7990,7 @@ cualquier pieza contra el olvido.** Se construyó una red que aprende según la 
 [2.5](#25-plan-de-investigación-por-etapas)) y que guarda lo que alcanza en ramas y lo prueba antes de aprender. **La primera versión gana
 contra el olvido y pierde al cambiar de desafío: conserva 0.799 de CartPole, y en las visitas cortas acierta 0.15 menos que el default en
 los dos Pong.** La segunda, que además reconoce por lo que ve, gana a la primera en las visitas de los tres desafíos y gasta tres veces menos en
-aprender, pero todavía pierde contra el default en Pong bajo. En la calle cerrada, donde se ve igual y cambia lo que hay que hacer, las ramas ganan en las tres medidas.
+aprender, pero medida entera contra el default 0.3.0 daña las visitas a Pong bajo, el Pong alto, el Pong que evoluciona y la quietud en CartPole. En la calle cerrada, donde se ve igual y cambia lo que hay que hacer, las ramas ganan en las tres medidas.
 **Ninguna forma entra al default todavía.** Criterios en `experiments/desafios_criterios.json`, preinscritos antes de medir (13a0c15e), con sus
 enmiendas; mundo en `bioelastic/mundo/desafios.py`; mecanismos en `suficiencia.py` y `ramas.py`; banco en `experiments/exp_desafios.py`;
 diagnóstico en `experiments/diag_ramas.py`; resultados en `results/desafios/`; tests en `tests/test_desafios.py`. El default de esta sección
@@ -8133,7 +8133,7 @@ también cerca del techo.
   intentos: aunque después no falle nunca, no pasa de 0.94. El default juega los dos Pong con los mismos pesos y no tiene nada que notar.
 - **De dónde salen los fallos que quedan** (30 vidas). Los de no haber notado el cambio bajan de 7.7 a 1.9 por visita en CartPole y de 3.4 a 0.4 en Pong bajo. En el Pong alto,
   que nunca se domina según la red, 8.3 de 19 ocurren probando ramas y 6.4 aprendiendo.
-- **Atrasa el Pong alto.** La causa no está medida.
+- **Atrasa el Pong alto.** Las causas se buscan más abajo.
 
 **Una rama por desafío solo en la acción no se justifica** (enmienda 6; `ramas=dict(donde="accion")`, 60 pares). Con una corteza para todos y el 13 % de la memoria,
 conserva CartPole: 0.676 contra 0.013 del default. Contra las ramas en toda la red no gana en conjunto: sin reconocer, +0.039 [0.003, 0.075] en Pong bajo y
@@ -8146,11 +8146,66 @@ compartir la corteza podría servir.
 separa de cero. El sondeo previo, que sugería que el sueño arruinaba lo que lee la acción, no se confirmó. Restituir la actividad de la corteza al dormir
 (`sueno={"restituye": ...}`) quedó construido y apagado: sin daño que reparar, no hace falta.
 
-**En medición** (`experiments/forma_criterios.json`): la forma que reconoce, con mantenimiento de las ramas, contra el default 0.3.0, en siete mundos.
-**Implementado, sin medir:** practicar en una copia (enmienda 5), que apunta a la quietud en CartPole.
+**La forma completa no reemplaza al default: gana donde se olvida y daña donde había que seguir mejorando** (`experiments/forma_criterios.json`). Ramas en
+toda la red que reconocen por lo que se ve, con mantenimiento: juntan las que deciden lo mismo y borran la que sobra. Contra el default 0.3.0, con semillas nuevas y el tamaño fijado
+antes: 200 pares en la secuencia, 800 en la calle, 100 por quietud, 400 en W4 y 200 en la vida de Pong. Una mirada, IC del 97.5 %, regla 9. Lectura en
+`experiments/exp_forma.py`; resultados en `results/forma/informe.json`. Metadato: 2026-12-27.
+
+| Medida | Forma | Default 0.3.0 | Mejora, IC 97.5 % | |
+|---|---|---|---|---|
+| CartPole después de los desafíos nuevos | **0.803** | 0.011 | +0.791 [0.760, 0.823] | gana |
+| Examen final, CartPole | **0.861** | 0.795 | +0.066 [0.015, 0.118] | gana |
+| Energía de aprender en las visitas | **5.7** | 18.1 | 12.4 [11.8, 13.0] | gana |
+| Calle: primeros 40 al volver | **0.947** | 0.865 | +0.082 [0.067, 0.097] | gana |
+| Calle: pasos hasta volver a dominar | **9 272** | 13 880 | 4 609 [3 349, 5 870] | gana |
+| Calle: pasos hasta dominar el cruce | 16 730 | 18 420 | 1 686 [−171, 3 543] | no daña |
+| Quietud en Pong | **0.987** | 0.975 | +0.013 [0.004, 0.021] | gana |
+| Visitas, CartPole | 0.761 | 0.791 | −0.031 [−0.068, 0.007] | no daña |
+| Visitas, Pong alto | 0.739 | 0.812 | −0.074 [−0.091, −0.056] | duda |
+| Examen final, Pong alto | 0.758 | 0.817 | −0.059 [−0.080, −0.038] | no daña |
+| W4: vida | 27 890 | 28 550 | −661 [−1 467, 144] | no daña |
+| W4: anticipación | 0.943 | 0.949 | −0.006 [−0.010, −0.003] | no daña |
+| Visitas, Pong bajo | 0.933 | **0.995** | −0.062 [−0.075, −0.049] | **daña** |
+| Examen final, Pong bajo | 0.978 | **0.998** | −0.020 [−0.025, −0.014] | **daña** |
+| Pasos hasta dominar el Pong alto | 35 460 | **24 650** | −10 810 [−15 250, −6 373] | **daña** |
+| Quietud en CartPole | 0.969 | **0.990** | −0.020 [−0.024, −0.016] | **daña** |
+| Pong que evoluciona: nivel | 12.1 | **13.9** | −1.8 [−2.2, −1.3] | **daña** |
+| Pong que evoluciona: tasa final | 0.927 | **0.958** | −0.031 [−0.052, −0.010] | **daña** |
+
+Dominar CartPole y el Pong bajo por primera vez queda igual. No se amplía: la única duda no puede dar vuelta seis daños.
+
+- **El mantenimiento cuida a W4 y no arregla las visitas.** Contra las mismas ramas sin él: W4 vive 1 655 pasos más [684, 2 626] y anticipa 0.015 más; las visitas y
+  los exámenes no cambian; gasta más en aprender, 5.7 contra 4.4. Sin mantenimiento, W4 queda en duda contra el default.
+- **Repasar sin dormir no entra** (regla 11). Sumado a la forma gana una de 20 medidas, volver a dominar la calle, por 937 pasos [42, 1 831], y daña la energía de aprender, 10.3 contra 5.7.
+- **Reconocer por lo que se ve tiene un costo que 60 pares no mostraban.** Contra las ramas solas gana las visitas de los tres desafíos, +0.172, +0.074 y +0.098, y daña la calle:
+  2 141 pasos más para dominar el cruce [588, 3 693] y 1 181 más para volver [426, 1 936]. También atrasa el Pong alto 5 277 pasos [451, 10 100].
+- **La mayor parte del atraso del Pong alto ya estaba en las ramas solas:** 7 419 pasos [3 476, 11 360] de los 12 700 de las ramas que reconocen.
+
+**De dónde sale el daño** (diagnóstico, sin criterio preinscrito; `experiments/diag_forma.py`, resultados en `results/forma/diag_causa.json`). La hipótesis era que las ramas pierden el tiempo
+en que no aprenden, por descansar y buscar, y lo que tiran al empezar desde una copia vieja. **Se sostiene en parte, y no por igual en las dos formas.**
+
+| En el Pong alto, hasta dominarlo, 200 vidas | Ramas solas | Reconocen al fallar | Con mantenimiento |
+|---|---|---|---|
+| Atraso contra el default 0.3.0, pasos | 7 419 | 12 700 | 10 810 |
+| Pasos sin cambiar pesos: en reposo o probando lo guardado | 1 061 | 5 091 | 3 273 |
+| Atraso si se descuentan | 6 358 [2 431, 10 280] | 7 605 [2 975, 12 230] | 7 538 [3 405, 11 670] |
+| Búsquedas, y veces que vuelve a empezar a aprender | 1.2 y 1.3 | 6.0 y 3.0 | 5.0 y 3.1 |
+
+- **El tiempo quieto explica 14 % del atraso de las ramas solas y 40 % del de las que reconocen al fallar.** Buscar cinco veces más es lo que las distingue. Las vidas largas tienen más
+  ocasiones de buscar, así que la cuenta de búsquedas no mide cuánto atrasan.
+- **Desde dónde aprende importa.** Con ramas solas, 142 vidas parten de la copia del Pong bajo completo y dominan en 29 750 pasos; las 22 que parten de la de CartPole tardan unos 42 000. No es un
+  experimento: lo que lleva a una u otra puede importar por sí mismo.
+- **El Pong que evoluciona lo arruina reconocer al fallar, y no tener ramas ni descansar.** 40 vidas de diseño por pieza, contra el default 0.3.0: reconociendo, −1.40 niveles [−2.33, −0.47]; con ramas
+  solas, +0.73 [0.03, 1.42]; solo con la suficiencia, +0.58 [−0.12, 1.27].
+- **Que descansar atrase el Pong alto no está demostrado.** En la secuencia el default sigue 10 000 pasos entrenando en el Pong bajo mientras la otra red descansa. 200 vidas de diseño solo con los dos Pong, contra el
+  default sin sueño: con esos pasos, la suficiencia tarda 2 269 más [−1 116, 5 654]; sin ellos, 127 menos [−2 943, 2 690]. Con ramas solas, 1 710 [−2 524, 5 944] y 404 [−3 381, 4 188].
+- **Queda sin explicar** buena parte de los 7 419 pasos de las ramas solas en la secuencia, que empieza con CartPole. En la vida de solo dos Pong ese atraso no se ve.
+
+**Implementado, sin medir:** practicar en una copia (enmienda 5), que apunta a la quietud en CartPole. **En medición:** notar por lo que se ve que cambió el
+desafío, sin esperar los fallos (rama `agent/ver`), y además seguir mejorando lo guardado con lo que practica (rama `agent/mejora`).
 
 **Limitaciones.** Dos juegos y una variante de uno: nada fuera de los juegos. El injerto y las ramas se midieron en la misma secuencia. Salvo donde se
-dice, el default es el que no duerme; las enmiendas 4 y 6 usan semillas distintas y sus columnas no se comparan entre sí. Son decenas de medidas: una sola que apenas se separa de cero pesa poco.
+dice, el default es el que no duerme (la forma completa se midió contra el 0.3.0, que duerme); las enmiendas 4 y 6 usan semillas distintas y sus columnas no se comparan entre sí. Son decenas de medidas: una sola que apenas se separa de cero pesa poco.
 
 **La ganancia viene de recordar la rama correcta** (29 pares, IC 97.5 %). Después de los desafíos nuevos acierta en CartPole 0.799; con ramas elegidas al azar,
 0.273, diferencia 0.525 [0.351, 0.700]; y un default con tantas sinapsis como ocho ramas, 0.037, diferencia 0.762 [0.694, 0.830].
@@ -8460,6 +8515,9 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 
 | Fecha | Componente | Qué se probó | Qué pasó | Causa |
 |---|---|---|---|---|
+| 2026-12-27 | Ramas que reconocen, con mantenimiento, contra el default 0.3.0 | La forma completa en siete mundos, 100 a 800 pares por mundo (6.36) | Conserva CartPole, 0.80 contra 0.01, y gana la calle; daña las visitas a Pong bajo, −0.062 [−0.075, −0.049], el Pong bajo final, el Pong alto, 10 810 pasos después [6 373, 15 250], el Pong que evoluciona, 12.1 niveles contra 13.9, y la quietud en CartPole, 0.969 contra 0.990 | Reconocer al fallar busca de más: seis búsquedas en el Pong alto contra una, y con ramas solas el Pong que evoluciona no empeora. Notar pide dos fallos en visitas cortas, y descansar deja de pulir CartPole. Parte del atraso del Pong alto no tiene causa medida |
+| 2026-12-27 | Repasar sin dormir, con ramas en toda la red | El goteo sumado a la forma completa (6.36) | Gana una de 20 medidas, por 937 pasos [42, 1 831], y daña la energía de aprender, 10.3 contra 5.7 | Con ramas en toda la red no hay nada compartido que cuidar: el repaso solo mueve la rama abierta |
+| 2026-12-27 | Reconocer por lo que se ve, en la calle cerrada | Contra las ramas solas, 800 pares (6.36) | Domina el cruce 2 141 pasos después [588, 3 693] y vuelve 1 181 después [426, 1 936] | El cruce se ve igual: reconocer no puede ayudar ahí. Por qué además cuesta no está aislado |
 | 2026-12-27 | Ramas solo en la acción | Una corteza para todos los desafíos y una rama de actor y crítico por desafío, 60 pares (6.36) | Reconociendo, CartPole después de los nuevos 0.679 contra 0.776 con ramas en toda la red, −0.097 [−0.193, −0.002] | La corteza que lee la rama guardada sigue cambiando: la rama de CartPole, sola, baja de 0.960 a 0.878 |
 | 2026-12-27 | Reconocer por lo que se ve, contra el default | Las ramas que reconocen contra el default en la vida de desafíos, 60 pares (6.36) | Pong bajo en las visitas −0.051 [−0.068, −0.033]; Pong alto se domina 13 860 pasos después [3 510, 24 200]; CartPole quieto 0.963 contra 0.987 | Notar pide dos fallos en visitas de unos 34 intentos, y descansar deja de pulir. El atraso del Pong alto no tiene causa medida |
 | 2026-12-27 | Recordar antes de aprender, primera versión | Ramas que se prueban antes de aprender, en una vida de tres desafíos, 30 pares ([6.36](#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender)) | Conserva CartPole, 0.799 contra 0.033, y daña los dos Pong en las visitas: −0.145 [−0.207, −0.083] y −0.159 [−0.222, −0.096] | Lo guardado está intacto. La red que recién aprende tarda unos 3 000 pasos en poder notar que el desafío cambió |

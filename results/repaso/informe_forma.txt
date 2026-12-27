@@ -1,0 +1,1144 @@
+== 2026-12-27T17:33:37Z experiments/exp_forma.py leer
+{
+ "suf_ram_rec2_man contra duerme": {
+  "secuencia": {
+   "visitas_carro": {
+    "n": 200,
+    "pieza": 0.7607,
+    "default": 0.7912,
+    "mejora": -0.03054,
+    "ic": "[-0.06829, 0.007199]",
+    "estado": "no daña"
+   },
+   "final_carro": {
+    "n": 200,
+    "pieza": 0.861,
+    "default": 0.7946,
+    "mejora": 0.06642,
+    "ic": "[0.01463, 0.1182]",
+    "estado": "gana"
+   },
+   "dominar_carro": {
+    "n": 200,
+    "pieza": 8439.0,
+    "default": 8549.0,
+    "mejora": 110.1,
+    "ic": "[-547.5, 767.6]",
+    "estado": "no daña"
+   },
+   "visitas_bajo": {
+    "n": 200,
+    "pieza": 0.9329,
+    "default": 0.9949,
+    "mejora": -0.06201,
+    "ic": "[-0.07527, -0.04874]",
+    "estado": "daña"
+   },
+   "final_bajo": {
+    "n": 200,
+    "pieza": 0.978,
+    "default": 0.9975,
+    "mejora": -0.01955,
+    "ic": "[-0.02538, -0.01372]",
+    "estado": "daña"
+   },
+   "dominar_bajo": {
+    "n": 200,
+    "pieza": 29140.0,
+    "default": 29430.0,
+    "mejora": 288.6,
+    "ic": "[-2418.0, 2995.0]",
+    "estado": "no daña"
+   },
+   "visitas_alto": {
+    "n": 200,
+    "pieza": 0.7385,
+    "default": 0.8121,
+    "mejora": -0.07363,
+    "ic": "[-0.09121, -0.05605]",
+    "estado": "duda"
+   },
+   "final_alto": {
+    "n": 200,
+    "pieza": 0.7576,
+    "default": 0.8165,
+    "mejora": -0.05889,
+    "ic": "[-0.07954, -0.03824]",
+    "estado": "no daña"
+   },
+   "dominar_alto": {
+    "n": 200,
+    "pieza": 35460.0,
+    "default": 24650.0,
+    "mejora": -10810.0,
+    "ic": "[-15250.0, -6373.0]",
+    "estado": "daña"
+   },
+   "carro_tras_los_nuevos": {
+    "n": 200,
+    "pieza": 0.8025,
+    "default": 0.01115,
+    "mejora": 0.7914,
+    "ic": "[0.7599, 0.8229]",
+    "estado": "gana"
+   },
+   "energia_de_aprender_en_visitas": {
+    "n": 200,
+    "pieza": 5.743,
+    "default": 18.12,
+    "mejora": 12.38,
+    "ic": "[11.8, 12.96]",
+    "estado": "gana"
+   }
+  },
+  "calle": {
+   "dominar_el_cruce": {
+    "n": 800,
+    "pieza": 16730.0,
+    "default": 18420.0,
+    "mejora": 1686.0,
+    "ic": "[-170.9, 3543.0]",
+    "estado": "no daña"
+   },
+   "primeros_40_al_volver": {
+    "n": 800,
+    "pieza": 0.9467,
+    "default": 0.8649,
+    "mejora": 0.08184,
+    "ic": "[0.06681, 0.09688]",
+    "estado": "gana"
+   },
+   "volver_a_dominar": {
+    "n": 800,
+    "pieza": 9272.0,
+    "default": 13880.0,
+    "mejora": 4609.0,
+    "ic": "[3349.0, 5870.0]",
+    "estado": "gana"
+   }
+  },
+  "quietud": {
+   "acierto": {
+    "n": 100,
+    "pieza": 0.9874,
+    "default": 0.9746,
+    "mejora": 0.01277,
+    "ic": "[0.00421, 0.02134]",
+    "estado": "gana"
+   }
+  },
+  "quietud_carro": {
+   "acierto": {
+    "n": 100,
+    "pieza": 0.9694,
+    "default": 0.9896,
+    "mejora": -0.02019,
+    "ic": "[-0.02422, -0.01616]",
+    "estado": "daña"
+   }
+  },
+  "w4": {
+   "vida": {
+    "n": 400,
+    "pieza": 27890.0,
+    "default": 28550.0,
+    "mejora": -661.1,
+    "ic": "[-1467.0, 144.3]",
+    "estado": "no daña"
+   },
+   "anticipacion": {
+    "n": 400,
+    "pieza": 0.9427,
+    "default": 0.9491,
+    "mejora": -0.006331,
+    "ic": "[-0.009554, -0.003109]",
+    "estado": "no daña"
+   }
+  },
+  "pong": {
+   "nivel": {
+    "n": 200,
+    "pieza": 12.08,
+    "default": 13.86,
+    "mejora": -1.78,
+    "ic": "[-2.214, -1.346]",
+    "estado": "daña"
+   },
+   "tasa_final": {
+    "n": 200,
+    "pieza": 0.9275,
+    "default": 0.9585,
+    "mejora": -0.03101,
+    "ic": "[-0.05158, -0.01044]",
+    "estado": "daña"
+   }
+  },
+  "resumen": {
+   "gana": "[secuencia: final_carro, secuencia: carro_tras_los_nuevos, secuencia: energia_de_aprender_en_visitas, calle: primeros_40_al_volver, calle: volver_a_dominar, quietud: acierto]",
+   "daña": "[secuencia: visitas_bajo, secuencia: final_bajo, secuencia: dominar_alto, quietud_carro: acierto, pong: nivel, pong: tasa_final]",
+   "duda": "[secuencia: visitas_alto]"
+  }
+ },
+ "suf_ram_rec2_man contra suf_ram_rec2": {
+  "secuencia": {
+   "visitas_carro": {
+    "n": 200,
+    "pieza": 0.7607,
+    "default": 0.7721,
+    "mejora": -0.01142,
+    "ic": "[-0.03471, 0.01188]",
+    "estado": "no daña"
+   },
+   "final_carro": {
+    "n": 200,
+    "pieza": 0.861,
+    "default": 0.8546,
+    "mejora": 0.006461,
+    "ic": "[-0.02212, 0.03504]",
+    "estado": "no daña"
+   },
+   "dominar_carro": {
+    "n": 200,
+    "pieza": 8439.0,
+    "default": 8501.0,
+    "mejora": 61.72,
+    "ic": "[-133.3, 256.7]",
+    "estado": "no daña"
+   },
+   "visitas_bajo": {
+    "n": 200,
+    "pieza": 0.9329,
+    "default": 0.9357,
+    "mejora": -0.002823,
+    "ic": "[-0.0203, 0.01465]",
+    "estado": "no daña"
+   },
+   "final_bajo": {
+    "n": 200,
+    "pieza": 0.978,
+    "default": 0.9775,
+    "mejora": 0.0004619,
+    "ic": "[-0.009034, 0.009958]",
+    "estado": "no daña"
+   },
+   "dominar_bajo": {
+    "n": 200,
+    "pieza": 29140.0,
+    "default": 27930.0,
+    "mejora": -1212.0,
+    "ic": "[-3269.0, 845.6]",
+    "estado": "duda"
+   },
+   "visitas_alto": {
+    "n": 200,
+    "pieza": 0.7385,
+    "default": 0.7463,
+    "mejora": -0.007788,
+    "ic": "[-0.02778, 0.01221]",
+    "estado": "no daña"
+   },
+   "final_alto": {
+    "n": 200,
+    "pieza": 0.7576,
+    "default": 0.774,
+    "mejora": -0.01636,
+    "ic": "[-0.03715, 0.004417]",
+    "estado": "no daña"
+   },
+   "dominar_alto": {
+    "n": 200,
+    "pieza": 35460.0,
+    "default": 37340.0,
+    "mejora": 1885.0,
+    "ic": "[-3285.0, 7055.0]",
+    "estado": "no daña"
+   },
+   "carro_tras_los_nuevos": {
+    "n": 200,
+    "pieza": 0.8025,
+    "default": 0.8033,
+    "mejora": -0.0007513,
+    "ic": "[-0.02758, 0.02607]",
+    "estado": "no daña"
+   },
+   "energia_de_aprender_en_visitas": {
+    "n": 200,
+    "pieza": 5.743,
+    "default": 4.408,
+    "mejora": -1.334,
+    "ic": "[-1.992, -0.6764]",
+    "estado": "daña"
+   }
+  },
+  "calle": {
+   "dominar_el_cruce": {
+    "n": 800,
+    "pieza": 16730.0,
+    "default": 16270.0,
+    "mejora": -462.3,
+    "ic": "[-1800.0, 875.0]",
+    "estado": "duda"
+   },
+   "primeros_40_al_volver": {
+    "n": 800,
+    "pieza": 0.9467,
+    "default": 0.9532,
+    "mejora": -0.006437,
+    "ic": "[-0.01535, 0.002474]",
+    "estado": "no daña"
+   },
+   "volver_a_dominar": {
+    "n": 800,
+    "pieza": 9272.0,
+    "default": 8680.0,
+    "mejora": -592.5,
+    "ic": "[-1380.0, 195.0]",
+    "estado": "duda"
+   }
+  },
+  "quietud": {
+   "acierto": {
+    "n": 100,
+    "pieza": 0.9874,
+    "default": 0.987,
+    "mejora": 0.0004143,
+    "ic": "[-0.003224, 0.004053]",
+    "estado": "no daña"
+   }
+  },
+  "quietud_carro": {
+   "acierto": {
+    "n": 100,
+    "pieza": 0.9694,
+    "default": 0.9667,
+    "mejora": 0.002709,
+    "ic": "[-0.001012, 0.006429]",
+    "estado": "no daña"
+   }
+  },
+  "w4": {
+   "vida": {
+    "n": 400,
+    "pieza": 27890.0,
+    "default": 26230.0,
+    "mejora": 1655.0,
+    "ic": "[683.7, 2626.0]",
+    "estado": "gana"
+   },
+   "anticipacion": {
+    "n": 400,
+    "pieza": 0.9427,
+    "default": 0.9275,
+    "mejora": 0.01526,
+    "ic": "[0.01163, 0.01889]",
+    "estado": "gana"
+   }
+  },
+  "pong": {
+   "nivel": {
+    "n": 200,
+    "pieza": 12.08,
+    "default": 12.04,
+    "mejora": 0.045,
+    "ic": "[-0.3062, 0.3962]",
+    "estado": "no daña"
+   },
+   "tasa_final": {
+    "n": 200,
+    "pieza": 0.9275,
+    "default": 0.9299,
+    "mejora": -0.002411,
+    "ic": "[-0.01686, 0.01204]",
+    "estado": "no daña"
+   }
+  },
+  "resumen": {
+   "gana": "[w4: vida, w4: anticipacion]",
+   "daña": "[secuencia: energia_de_aprender_en_visitas]",
+   "duda": "[secuencia: dominar_bajo, calle: dominar_el_cruce, calle: volver_a_dominar]"
+  }
+ },
+ "suf_ram_rec2_man_got contra suf_ram_rec2_man": {
+  "secuencia": {
+   "visitas_carro": {
+    "n": 200,
+    "pieza": 0.7683,
+    "default": 0.7607,
+    "mejora": 0.007645,
+    "ic": "[-0.01723, 0.03252]",
+    "estado": "no daña"
+   },
+   "final_carro": {
+    "n": 200,
+    "pieza": 0.8703,
+    "default": 0.861,
+    "mejora": 0.009317,
+    "ic": "[-0.01788, 0.03652]",
+    "estado": "no daña"
+   },
+   "dominar_carro": {
+    "n": 200,
+    "pieza": 8625.0,
+    "default": 8439.0,
+    "mejora": -186.1,
+    "ic": "[-671.0, 298.9]",
+    "estado": "no daña"
+   },
+   "visitas_bajo": {
+    "n": 200,
+    "pieza": 0.9242,
+    "default": 0.9329,
+    "mejora": -0.008665,
+    "ic": "[-0.02586, 0.008534]",
+    "estado": "no daña"
+   },
+   "final_bajo": {
+    "n": 200,
+    "pieza": 0.9674,
+    "default": 0.978,
+    "mejora": -0.0106,
+    "ic": "[-0.02289, 0.001683]",
+    "estado": "duda"
+   },
+   "dominar_bajo": {
+    "n": 200,
+    "pieza": 29780.0,
+    "default": 29140.0,
+    "mejora": -643.1,
+    "ic": "[-3479.0, 2193.0]",
+    "estado": "duda"
+   },
+   "visitas_alto": {
+    "n": 200,
+    "pieza": 0.7275,
+    "default": 0.7385,
+    "mejora": -0.01095,
+    "ic": "[-0.03205, 0.01016]",
+    "estado": "no daña"
+   },
+   "final_alto": {
+    "n": 200,
+    "pieza": 0.7434,
+    "default": 0.7576,
+    "mejora": -0.01422,
+    "ic": "[-0.03927, 0.01084]",
+    "estado": "no daña"
+   },
+   "dominar_alto": {
+    "n": 200,
+    "pieza": 37480.0,
+    "default": 35460.0,
+    "mejora": -2022.0,
+    "ic": "[-8098.0, 4055.0]",
+    "estado": "duda"
+   },
+   "carro_tras_los_nuevos": {
+    "n": 200,
+    "pieza": 0.804,
+    "default": 0.8025,
+    "mejora": 0.001478,
+    "ic": "[-0.03996, 0.04292]",
+    "estado": "no daña"
+   },
+   "energia_de_aprender_en_visitas": {
+    "n": 200,
+    "pieza": 10.31,
+    "default": 5.743,
+    "mejora": -4.564,
+    "ic": "[-5.284, -3.844]",
+    "estado": "daña"
+   }
+  },
+  "calle": {
+   "dominar_el_cruce": {
+    "n": 800,
+    "pieza": 15700.0,
+    "default": 16730.0,
+    "mejora": 1040.0,
+    "ic": "[-755.1, 2835.0]",
+    "estado": "no daña"
+   },
+   "primeros_40_al_volver": {
+    "n": 800,
+    "pieza": 0.9536,
+    "default": 0.9467,
+    "mejora": 0.006813,
+    "ic": "[-0.00555, 0.01917]",
+    "estado": "no daña"
+   },
+   "volver_a_dominar": {
+    "n": 800,
+    "pieza": 8336.0,
+    "default": 9272.0,
+    "mejora": 936.5,
+    "ic": "[42.12, 1831.0]",
+    "estado": "gana"
+   }
+  },
+  "quietud": {
+   "acierto": {
+    "n": 100,
+    "pieza": 0.9914,
+    "default": 0.9874,
+    "mejora": 0.003996,
+    "ic": "[-0.001113, 0.009105]",
+    "estado": "no daña"
+   }
+  },
+  "quietud_carro": {
+   "acierto": {
+    "n": 100,
+    "pieza": 0.9717,
+    "default": 0.9694,
+    "mejora": 0.002328,
+    "ic": "[-0.00274, 0.007396]",
+    "estado": "no daña"
+   }
+  },
+  "w4": {
+   "vida": {
+    "n": 400,
+    "pieza": 28080.0,
+    "default": 27890.0,
+    "mejora": 193.1,
+    "ic": "[-565.9, 952.0]",
+    "estado": "no daña"
+   },
+   "anticipacion": {
+    "n": 400,
+    "pieza": 0.9437,
+    "default": 0.9427,
+    "mejora": 0.000979,
+    "ic": "[-0.002094, 0.004052]",
+    "estado": "no daña"
+   }
+  },
+  "pong": {
+   "nivel": {
+    "n": 200,
+    "pieza": 12.31,
+    "default": 12.08,
+    "mejora": 0.235,
+    "ic": "[-0.2084, 0.6784]",
+    "estado": "no daña"
+   },
+   "tasa_final": {
+    "n": 200,
+    "pieza": 0.9421,
+    "default": 0.9275,
+    "mejora": 0.01465,
+    "ic": "[-0.009349, 0.03865]",
+    "estado": "no daña"
+   }
+  },
+  "resumen": {
+   "gana": "[calle: volver_a_dominar]",
+   "daña": "[secuencia: energia_de_aprender_en_visitas]",
+   "duda": "[secuencia: final_bajo, secuencia: dominar_bajo, secuencia: dominar_alto]"
+  }
+ },
+ "suf_ram_rec2_man_got contra duerme": {
+  "secuencia": {
+   "visitas_carro": {
+    "n": 200,
+    "pieza": 0.7683,
+    "default": 0.7912,
+    "mejora": -0.0229,
+    "ic": "[-0.06258, 0.01678]",
+    "estado": "no daña"
+   },
+   "final_carro": {
+    "n": 200,
+    "pieza": 0.8703,
+    "default": 0.7946,
+    "mejora": 0.07574,
+    "ic": "[0.02634, 0.1251]",
+    "estado": "gana"
+   },
+   "dominar_carro": {
+    "n": 200,
+    "pieza": 8625.0,
+    "default": 8549.0,
+    "mejora": -75.97,
+    "ic": "[-650.0, 498.1]",
+    "estado": "no daña"
+   },
+   "visitas_bajo": {
+    "n": 200,
+    "pieza": 0.9242,
+    "default": 0.9949,
+    "mejora": -0.07067,
+    "ic": "[-0.08479, -0.05655]",
+    "estado": "daña"
+   },
+   "final_bajo": {
+    "n": 200,
+    "pieza": 0.9674,
+    "default": 0.9975,
+    "mejora": -0.03015,
+    "ic": "[-0.04194, -0.01837]",
+    "estado": "daña"
+   },
+   "dominar_bajo": {
+    "n": 200,
+    "pieza": 29780.0,
+    "default": 29430.0,
+    "mejora": -354.6,
+    "ic": "[-3113.0, 2404.0]",
+    "estado": "duda"
+   },
+   "visitas_alto": {
+    "n": 200,
+    "pieza": 0.7275,
+    "default": 0.8121,
+    "mejora": -0.08458,
+    "ic": "[-0.1033, -0.06587]",
+    "estado": "daña"
+   },
+   "final_alto": {
+    "n": 200,
+    "pieza": 0.7434,
+    "default": 0.8165,
+    "mejora": -0.07311,
+    "ic": "[-0.09585, -0.05037]",
+    "estado": "duda"
+   },
+   "dominar_alto": {
+    "n": 200,
+    "pieza": 37480.0,
+    "default": 24650.0,
+    "mejora": -12830.0,
+    "ic": "[-17780.0, -7888.0]",
+    "estado": "daña"
+   },
+   "carro_tras_los_nuevos": {
+    "n": 200,
+    "pieza": 0.804,
+    "default": 0.01115,
+    "mejora": 0.7929,
+    "ic": "[0.7602, 0.8255]",
+    "estado": "gana"
+   },
+   "energia_de_aprender_en_visitas": {
+    "n": 200,
+    "pieza": 10.31,
+    "default": 18.12,
+    "mejora": 7.816,
+    "ic": "[7.109, 8.523]",
+    "estado": "gana"
+   }
+  },
+  "calle": {
+   "dominar_el_cruce": {
+    "n": 800,
+    "pieza": 15700.0,
+    "default": 18420.0,
+    "mejora": 2726.0,
+    "ic": "[943.5, 4508.0]",
+    "estado": "gana"
+   },
+   "primeros_40_al_volver": {
+    "n": 800,
+    "pieza": 0.9536,
+    "default": 0.8649,
+    "mejora": 0.08866,
+    "ic": "[0.07338, 0.1039]",
+    "estado": "gana"
+   },
+   "volver_a_dominar": {
+    "n": 800,
+    "pieza": 8336.0,
+    "default": 13880.0,
+    "mejora": 5546.0,
+    "ic": "[4353.0, 6738.0]",
+    "estado": "gana"
+   }
+  },
+  "quietud": {
+   "acierto": {
+    "n": 100,
+    "pieza": 0.9914,
+    "default": 0.9746,
+    "mejora": 0.01677,
+    "ic": "[0.008744, 0.02479]",
+    "estado": "gana"
+   }
+  },
+  "quietud_carro": {
+   "acierto": {
+    "n": 100,
+    "pieza": 0.9717,
+    "default": 0.9896,
+    "mejora": -0.01786,
+    "ic": "[-0.02221, -0.01352]",
+    "estado": "daña"
+   }
+  },
+  "w4": {
+   "vida": {
+    "n": 400,
+    "pieza": 28080.0,
+    "default": 28550.0,
+    "mejora": -468.0,
+    "ic": "[-1204.0, 268.3]",
+    "estado": "no daña"
+   },
+   "anticipacion": {
+    "n": 400,
+    "pieza": 0.9437,
+    "default": 0.9491,
+    "mejora": -0.005352,
+    "ic": "[-0.008412, -0.002293]",
+    "estado": "no daña"
+   }
+  },
+  "pong": {
+   "nivel": {
+    "n": 200,
+    "pieza": 12.31,
+    "default": 13.86,
+    "mejora": -1.545,
+    "ic": "[-1.897, -1.193]",
+    "estado": "daña"
+   },
+   "tasa_final": {
+    "n": 200,
+    "pieza": 0.9421,
+    "default": 0.9585,
+    "mejora": -0.01636,
+    "ic": "[-0.03206, -0.0006572]",
+    "estado": "duda"
+   }
+  },
+  "resumen": {
+   "gana": "[secuencia: final_carro, secuencia: carro_tras_los_nuevos, secuencia: energia_de_aprender_en_visitas, calle: dominar_el_cruce, calle: primeros_40_al_volver, calle: volver_a_dominar, quietud: acierto]",
+   "daña": "[secuencia: visitas_bajo, secuencia: final_bajo, secuencia: visitas_alto, secuencia: dominar_alto, quietud_carro: acierto, pong: nivel]",
+   "duda": "[secuencia: dominar_bajo, secuencia: final_alto, pong: tasa_final]"
+  }
+ },
+ "suf_ram_rec2 contra suf_ram": {
+  "secuencia": {
+   "visitas_carro": {
+    "n": 200,
+    "pieza": 0.7721,
+    "default": 0.5997,
+    "mejora": 0.1724,
+    "ic": "[0.1354, 0.2093]",
+    "estado": "gana"
+   },
+   "final_carro": {
+    "n": 200,
+    "pieza": 0.8546,
+    "default": 0.8362,
+    "mejora": 0.01837,
+    "ic": "[-0.01609, 0.05282]",
+    "estado": "no daña"
+   },
+   "dominar_carro": {
+    "n": 200,
+    "pieza": 8501.0,
+    "default": 8373.0,
+    "mejora": -128.2,
+    "ic": "[-324.9, 68.55]",
+    "estado": "no daña"
+   },
+   "visitas_bajo": {
+    "n": 200,
+    "pieza": 0.9357,
+    "default": 0.8622,
+    "mejora": 0.07353,
+    "ic": "[0.04908, 0.09797]",
+    "estado": "gana"
+   },
+   "final_bajo": {
+    "n": 200,
+    "pieza": 0.9775,
+    "default": 0.9694,
+    "mejora": 0.008132,
+    "ic": "[-0.003008, 0.01927]",
+    "estado": "no daña"
+   },
+   "dominar_bajo": {
+    "n": 200,
+    "pieza": 27930.0,
+    "default": 28500.0,
+    "mejora": 572.0,
+    "ic": "[-1388.0, 2532.0]",
+    "estado": "no daña"
+   },
+   "visitas_alto": {
+    "n": 200,
+    "pieza": 0.7463,
+    "default": 0.6483,
+    "mejora": 0.09796,
+    "ic": "[0.07172, 0.1242]",
+    "estado": "gana"
+   },
+   "final_alto": {
+    "n": 200,
+    "pieza": 0.774,
+    "default": 0.748,
+    "mejora": 0.026,
+    "ic": "[0.004582, 0.04741]",
+    "estado": "gana"
+   },
+   "dominar_alto": {
+    "n": 200,
+    "pieza": 37340.0,
+    "default": 32060.0,
+    "mejora": -5277.0,
+    "ic": "[-10100.0, -451.2]",
+    "estado": "daña"
+   },
+   "carro_tras_los_nuevos": {
+    "n": 200,
+    "pieza": 0.8033,
+    "default": 0.775,
+    "mejora": 0.02829,
+    "ic": "[-0.004941, 0.06153]",
+    "estado": "no daña"
+   },
+   "energia_de_aprender_en_visitas": {
+    "n": 200,
+    "pieza": 4.408,
+    "default": 11.47,
+    "mejora": 7.061,
+    "ic": "[6.27, 7.851]",
+    "estado": "gana"
+   }
+  },
+  "calle": {
+   "dominar_el_cruce": {
+    "n": 800,
+    "pieza": 16270.0,
+    "default": 14130.0,
+    "mejora": -2141.0,
+    "ic": "[-3693.0, -588.3]",
+    "estado": "daña"
+   },
+   "primeros_40_al_volver": {
+    "n": 800,
+    "pieza": 0.9532,
+    "default": 0.9643,
+    "mejora": -0.01116,
+    "ic": "[-0.02133, -0.0009819]",
+    "estado": "duda"
+   },
+   "volver_a_dominar": {
+    "n": 800,
+    "pieza": 8680.0,
+    "default": 7499.0,
+    "mejora": -1181.0,
+    "ic": "[-1936.0, -426.4]",
+    "estado": "daña"
+   }
+  },
+  "resumen": {
+   "gana": "[secuencia: visitas_carro, secuencia: visitas_bajo, secuencia: visitas_alto, secuencia: final_alto, secuencia: energia_de_aprender_en_visitas]",
+   "daña": "[secuencia: dominar_alto, calle: dominar_el_cruce, calle: volver_a_dominar]",
+   "duda": "[calle: primeros_40_al_volver]"
+  }
+ },
+ "suf_ram_rec2 contra duerme": {
+  "secuencia": {
+   "visitas_carro": {
+    "n": 200,
+    "pieza": 0.7721,
+    "default": 0.7912,
+    "mejora": -0.01913,
+    "ic": "[-0.05737, 0.01911]",
+    "estado": "no daña"
+   },
+   "final_carro": {
+    "n": 200,
+    "pieza": 0.8546,
+    "default": 0.7946,
+    "mejora": 0.05996,
+    "ic": "[0.009118, 0.1108]",
+    "estado": "gana"
+   },
+   "dominar_carro": {
+    "n": 200,
+    "pieza": 8501.0,
+    "default": 8549.0,
+    "mejora": 48.38,
+    "ic": "[-637.9, 734.7]",
+    "estado": "no daña"
+   },
+   "visitas_bajo": {
+    "n": 200,
+    "pieza": 0.9357,
+    "default": 0.9949,
+    "mejora": -0.05918,
+    "ic": "[-0.07306, -0.04531]",
+    "estado": "daña"
+   },
+   "final_bajo": {
+    "n": 200,
+    "pieza": 0.9775,
+    "default": 0.9975,
+    "mejora": -0.02001,
+    "ic": "[-0.02921, -0.01081]",
+    "estado": "daña"
+   },
+   "dominar_bajo": {
+    "n": 200,
+    "pieza": 27930.0,
+    "default": 29430.0,
+    "mejora": 1500.0,
+    "ic": "[-897.1, 3897.0]",
+    "estado": "no daña"
+   },
+   "visitas_alto": {
+    "n": 200,
+    "pieza": 0.7463,
+    "default": 0.8121,
+    "mejora": -0.06584,
+    "ic": "[-0.08418, -0.04751]",
+    "estado": "duda"
+   },
+   "final_alto": {
+    "n": 200,
+    "pieza": 0.774,
+    "default": 0.8165,
+    "mejora": -0.04252,
+    "ic": "[-0.06134, -0.02371]",
+    "estado": "no daña"
+   },
+   "dominar_alto": {
+    "n": 200,
+    "pieza": 37340.0,
+    "default": 24650.0,
+    "mejora": -12700.0,
+    "ic": "[-17780.0, -7614.0]",
+    "estado": "daña"
+   },
+   "carro_tras_los_nuevos": {
+    "n": 200,
+    "pieza": 0.8033,
+    "default": 0.01115,
+    "mejora": 0.7922,
+    "ic": "[0.7587, 0.8256]",
+    "estado": "gana"
+   },
+   "energia_de_aprender_en_visitas": {
+    "n": 200,
+    "pieza": 4.408,
+    "default": 18.12,
+    "mejora": 13.71,
+    "ic": "[13.08, 14.35]",
+    "estado": "gana"
+   }
+  },
+  "calle": {
+   "dominar_el_cruce": {
+    "n": 800,
+    "pieza": 16270.0,
+    "default": 18420.0,
+    "mejora": 2148.0,
+    "ic": "[232.1, 4064.0]",
+    "estado": "gana"
+   },
+   "primeros_40_al_volver": {
+    "n": 800,
+    "pieza": 0.9532,
+    "default": 0.8649,
+    "mejora": 0.08828,
+    "ic": "[0.07334, 0.1032]",
+    "estado": "gana"
+   },
+   "volver_a_dominar": {
+    "n": 800,
+    "pieza": 8680.0,
+    "default": 13880.0,
+    "mejora": 5202.0,
+    "ic": "[3962.0, 6441.0]",
+    "estado": "gana"
+   }
+  },
+  "quietud": {
+   "acierto": {
+    "n": 100,
+    "pieza": 0.987,
+    "default": 0.9746,
+    "mejora": 0.01236,
+    "ic": "[0.003515, 0.0212]",
+    "estado": "gana"
+   }
+  },
+  "quietud_carro": {
+   "acierto": {
+    "n": 100,
+    "pieza": 0.9667,
+    "default": 0.9896,
+    "mejora": -0.0229,
+    "ic": "[-0.02797, -0.01783]",
+    "estado": "daña"
+   }
+  },
+  "w4": {
+   "vida": {
+    "n": 400,
+    "pieza": 26230.0,
+    "default": 28550.0,
+    "mejora": -2316.0,
+    "ic": "[-3275.0, -1357.0]",
+    "estado": "duda"
+   },
+   "anticipacion": {
+    "n": 400,
+    "pieza": 0.9275,
+    "default": 0.9491,
+    "mejora": -0.02159,
+    "ic": "[-0.02554, -0.01764]",
+    "estado": "duda"
+   }
+  },
+  "pong": {
+   "nivel": {
+    "n": 200,
+    "pieza": 12.04,
+    "default": 13.86,
+    "mejora": -1.825,
+    "ic": "[-2.193, -1.457]",
+    "estado": "daña"
+   },
+   "tasa_final": {
+    "n": 200,
+    "pieza": 0.9299,
+    "default": 0.9585,
+    "mejora": -0.0286,
+    "ic": "[-0.04843, -0.00877]",
+    "estado": "daña"
+   }
+  },
+  "resumen": {
+   "gana": "[secuencia: final_carro, secuencia: carro_tras_los_nuevos, secuencia: energia_de_aprender_en_visitas, calle: dominar_el_cruce, calle: primeros_40_al_volver, calle: volver_a_dominar, quietud: acierto]",
+   "daña": "[secuencia: visitas_bajo, secuencia: final_bajo, secuencia: dominar_alto, quietud_carro: acierto, pong: nivel, pong: tasa_final]",
+   "duda": "[secuencia: visitas_alto, w4: vida, w4: anticipacion]"
+  }
+ },
+ "suf_ram contra duerme": {
+  "secuencia": {
+   "visitas_carro": {
+    "n": 200,
+    "pieza": 0.5997,
+    "default": 0.7912,
+    "mejora": -0.1915,
+    "ic": "[-0.2414, -0.1416]",
+    "estado": "daña"
+   },
+   "final_carro": {
+    "n": 200,
+    "pieza": 0.8362,
+    "default": 0.7946,
+    "mejora": 0.04159,
+    "ic": "[-0.01355, 0.09674]",
+    "estado": "no daña"
+   },
+   "dominar_carro": {
+    "n": 200,
+    "pieza": 8373.0,
+    "default": 8549.0,
+    "mejora": 176.6,
+    "ic": "[-471.7, 824.8]",
+    "estado": "no daña"
+   },
+   "visitas_bajo": {
+    "n": 200,
+    "pieza": 0.8622,
+    "default": 0.9949,
+    "mejora": -0.1327,
+    "ic": "[-0.1527, -0.1127]",
+    "estado": "daña"
+   },
+   "final_bajo": {
+    "n": 200,
+    "pieza": 0.9694,
+    "default": 0.9975,
+    "mejora": -0.02814,
+    "ic": "[-0.0365, -0.01978]",
+    "estado": "daña"
+   },
+   "dominar_bajo": {
+    "n": 200,
+    "pieza": 28500.0,
+    "default": 29430.0,
+    "mejora": 928.1,
+    "ic": "[-1684.0, 3540.0]",
+    "estado": "no daña"
+   },
+   "visitas_alto": {
+    "n": 200,
+    "pieza": 0.6483,
+    "default": 0.8121,
+    "mejora": -0.1638,
+    "ic": "[-0.1881, -0.1395]",
+    "estado": "daña"
+   },
+   "final_alto": {
+    "n": 200,
+    "pieza": 0.748,
+    "default": 0.8165,
+    "mejora": -0.06852,
+    "ic": "[-0.08868, -0.04836]",
+    "estado": "duda"
+   },
+   "dominar_alto": {
+    "n": 200,
+    "pieza": 32060.0,
+    "default": 24650.0,
+    "mejora": -7419.0,
+    "ic": "[-11360.0, -3476.0]",
+    "estado": "daña"
+   },
+   "carro_tras_los_nuevos": {
+    "n": 200,
+    "pieza": 0.775,
+    "default": 0.01115,
+    "mejora": 0.7639,
+    "ic": "[0.7357, 0.792]",
+    "estado": "gana"
+   },
+   "energia_de_aprender_en_visitas": {
+    "n": 200,
+    "pieza": 11.47,
+    "default": 18.12,
+    "mejora": 6.654,
+    "ic": "[5.987, 7.32]",
+    "estado": "gana"
+   }
+  },
+  "calle": {
+   "dominar_el_cruce": {
+    "n": 800,
+    "pieza": 14130.0,
+    "default": 18420.0,
+    "mejora": 4289.0,
+    "ic": "[2498.0, 6079.0]",
+    "estado": "gana"
+   },
+   "primeros_40_al_volver": {
+    "n": 800,
+    "pieza": 0.9643,
+    "default": 0.8649,
+    "mejora": 0.09944,
+    "ic": "[0.08507, 0.1138]",
+    "estado": "gana"
+   },
+   "volver_a_dominar": {
+    "n": 800,
+    "pieza": 7499.0,
+    "default": 13880.0,
+    "mejora": 6383.0,
+    "ic": "[5208.0, 7557.0]",
+    "estado": "gana"
+   }
+  },
+  "resumen": {
+   "gana": "[secuencia: carro_tras_los_nuevos, secuencia: energia_de_aprender_en_visitas, calle: dominar_el_cruce, calle: primeros_40_al_volver, calle: volver_a_dominar]",
+   "daña": "[secuencia: visitas_carro, secuencia: visitas_bajo, secuencia: final_bajo, secuencia: visitas_alto, secuencia: dominar_alto]",
+   "duda": "[secuencia: final_alto]"
+  }
+ }
+}
