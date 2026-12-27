@@ -342,3 +342,7 @@ quietud suf_ram 11215 [('bajo', 25653, True, 0.705), ('bajo', 200000, False, 0.9
   return 1.0 / (1.0 + np.exp(-x))
 quietud default 11216 [('bajo', 38147, True, 0.649), ('bajo', 200000, False, 0.882)] 110.1 s
 quietud suf_ram 11216 [('bajo', 38147, True, 0.649), ('bajo', 200000, False, 0.984)] 68.8 s
+quietud default 11217 [('bajo', 30452, True, 0.724), ('bajo', 200000, False, 0.971)] 106.6 s
+quietud suf_ram 11217 [('bajo', 30452, True, 0.724), ('bajo', 200000, False, 1.0)] 48.9 s
+quietud default 11218 [('bajo', 27351, True, 0.647), ('bajo', 200000, False, 0.98)] 95.4 s
+quietud suf_ram 11218 [('bajo', 25149, True, 0.785), ('bajo', 200000, False, 0.999)] 52.9 s
