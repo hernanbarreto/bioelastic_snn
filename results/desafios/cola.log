@@ -664,3 +664,11 @@ secuencia suf_ram_azar 11013 [('carro', 17722, True, 0.38), ('bajo', 25529, True
   return 1.0 / (1.0 + np.exp(-x))
 secuencia grande 11013 [('carro', 18075, True, 0.504), ('bajo', 62298, True, 0.721), ('alto', 53391, True, 0.77), ('carro', 22528, True, 0.389), ('bajo', 15306, True, 1.0), ('alto', 3000, False, 0.686)] 150.8 s
 secuencia suf_ram_azar 11014 [('carro', 20384, True, 0.571), ('bajo', 33743, True, 0.827), ('alto', 36477, True, 0.703), ('carro', 33554, True, 0.466), ('bajo', 15787, True, 1.0), ('carro', 3000, False, 0.933)] 80.1 s
+secuencia grande 11014 [('carro', 19301, True, 0.438), ('bajo', 78731, True, 0.722), ('alto', 50165, True, 0.801), ('carro', 21241, True, 0.453), ('bajo', 15787, True, 1.0), ('carro', 3000, False, 0.933)] 123.0 s
+ya hay una cola
+secuencia suf_ram_azar 11015 [('carro', 15693, True, 0.496), ('bajo', 36977, True, 0.828), ('alto', 50859, True, 0.817), ('carro', 26021, True, 0.441), ('bajo', 16685, True, 0.989), ('alto', 3000, False, 0.938)] 62.5 s
+/home/claude/wt/desafios/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+/home/claude/wt/desafios/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+secuencia grande 11015 [('carro', 15688, True, 0.459), ('bajo', 41363, True, 0.826), ('alto', 34188, True, 0.706), ('carro', 21197, True, 0.591), ('bajo', 15517, True, 1.0), ('alto', 3000, False, 0.803)] 59.5 s
