@@ -23,3 +23,6 @@ if ! pgrep -f cola_capas.sh >/dev/null; then
 pgrep -f cola_progreso.sh >/dev/null || ( cd /home/claude/wt/progreso
   setsid nohup bash experiments/cola_progreso.sh "bash experiments/esperar_turno.sh env PIEZA=sil FORMA=sus python3 experiments/medir_silencio.py correr" "bash experiments/esperar_turno.sh env PIEZA=sil FORMA=sus python3 experiments/medir_silencio.py ampliar" >> results/progreso/cola_sustento.log 2>&1 < /dev/null & )
 fi
+# auditoría de necesidad: espera a desafíos, reconocer y convivencia
+pgrep -f cola_necesaria.sh >/dev/null || ( cd /home/claude/wt/necesaria; mkdir -p results/necesaria
+  setsid nohup bash experiments/cola_necesaria.sh >> results/necesaria/cola.log 2>&1 < /dev/null & )
