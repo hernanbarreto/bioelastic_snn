@@ -1187,3 +1187,5 @@ secuencia suf_con3 10017 [('carro', 16413, True, 0.478), ('bajo', 33185, True, 0
 fijado tau {'alto': {'nivel': 8, 'racha': 40}, 'pieza': 'suf', 'ramas': 'suf_ram', 'injerto': {'n': 29, 'accion': {'acierto': 0.8984, 'recupera': 0.9441, 'ic': '[0.7709, 0.9604]'}, 'corteza': {'acierto': 0.07485, 'recupera': 0.04591, 'ic': '[-0.03971, 0.1239]'}, 'primero': 'consolidación en reposo'}, 'proteccion': 'suf_con3', 'tau_piloto': {'suf_con': '[0.4338, 79390.0]', 'suf_con3': '[0.5186, 57320.0]'}, 'tau': 'elegido'}
 == 2026-12-27T08:40:23Z correr secuencia PROTECCION 11000-11030
    en Python: consolidacion={'variables': 2, 'tau': 3000.0, 'donde': 'accion', 'reposo': True} no está en el núcleo
+secuencia suf_con3 11000 [('carro', 17584, True, 0.544), ('bajo', 50440, True, 0.863), ('alto', 102874, True, 0.77), ('carro', 28047, True, 0.339), ('bajo', 27311, True, 0.98), ('alto', 3000, False, 0.716)] 358.3 s
+   en Python: consolidacion={'variables': 2, 'tau': 3000.0, 'donde': 'accion', 'reposo': True} no está en el núcleo
