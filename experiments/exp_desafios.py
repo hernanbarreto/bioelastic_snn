@@ -80,6 +80,8 @@ for _c in [c for c in CONDICIONES if c.startswith(("suf_ram", "suf_acc")) and "a
                                                                      "mantiene": True, "papelera": True}}
     if _k.get("sueno", SUENO_DEFECTO) is not None:
         CONDICIONES[_c + "_man_tope"] = {**CONDICIONES[_c + "_man"], "sueno": {**(_k.get("sueno") or SUENO_DEFECTO), "acotado": dict(ACOTADO)}}
+for _c in ("suf_ram_rec", "suf_ram_rec2"):           # con ramas en toda la red el repaso solo puede mover la rama abierta
+    CONDICIONES[_c + "_man_got"] = {**CONDICIONES[_c + "_man"], "sueno": _GOTA}
 COBRO = {"grande": 32 / 146}
 P_SPK, P_SYN = 1.0e-6, 4.0e-8
 

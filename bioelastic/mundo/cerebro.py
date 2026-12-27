@@ -599,7 +599,7 @@ class CerebroTasas(AprendizTresFactores):
             if self.suf is None or self.cadenas or self.plasticidad != "completa" or self.sueno_reposo:
                 raise ValueError("ramas pide la suficiencia y toda la plasticidad, y no se combina con la consolidación ni con el sueño "
                                  "solo en reposo")
-            if sueno and not self.ram_accion:
+            if sueno and not self.ram_accion and not self.goteo:       # el goteo sí: se mide si sirve de algo repasar en la rama abierta
                 raise ValueError("ramas en toda la red no se combinan con el sueño, que cambiaría la rama abierta: sueno=None, "
                                  "o ramas solo en la acción")
             kr["azar"] = semilla if kr.get("azar") else None

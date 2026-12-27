@@ -849,7 +849,7 @@ def test_una_rama_vieja_se_lee_igual_despues_de_dormir(versiones):
 def test_las_condiciones_medidas_no_duermen_y_las_nuevas_si():
     import exp_desafios as X
     d = {k: v.get("sueno", X.SUENO_DEFECTO) for k, v in X.CONDICIONES.items()}
-    nuevas = {k for k in d if k.startswith(("duerme", "gotea", "suf_acc"))}
+    nuevas = {k for k in d if k.startswith(("duerme", "gotea", "suf_acc")) or k.endswith("_got")}
     assert X.CONDICIONES["duerme"] == {} and all((d[k] is None) == ("_sin" in k) for k in nuevas)
     assert all(d[k] is None or d[k].get("reposo") for k in set(d) - nuevas)
 
