@@ -108,29 +108,12 @@ impl Red {
 
     /// Las actividades de todas las capas con la entrada que ya está en e[0].
     pub fn propagar(&self, e: &mut [f32], fx: &Funciones) {
-        let f = &self.forma;
-        for l in 1..=f.capas() {
-            let (abajo, arriba) = e.split_at_mut(f.e[l]);
-            let (x, z) = (&abajo[f.e[l - 1]..], &mut arriba[..f.tam[l]]);
-            sgemv(&self.w[f.rw(l)], x, z);
-            for (v, b) in z.iter_mut().zip(&self.b[f.rb(l)]) {
-                *v = -(GAIN * (*v + *b) - 2.0);
-            }
-            fx.exp_f(z);
-            for v in z.iter_mut() {
-                *v = 1.0 / (1.0 + *v);
-            }
-        }
+        propagar(&self.forma, &self.w, &self.b, e, fx)
     }
 
     /// Spikes esperados de una propagación: ocultas y salida.
     pub fn spikes(&self, e: &[f32]) -> f64 {
-        let f = &self.forma;
-        let mut s = 0f32;
-        for l in 1..=f.capas() {
-            s += suma_f(&e[f.re(l)]);
-        }
-        redondear(self.k_spk * s as f64)
+        spikes(&self.forma, self.k_spk, e)
     }
 
     /// El error de cada capa (d[l] en el lugar de e[l]) cuando llega `simbolo` a la salida de 4.
@@ -165,25 +148,20 @@ impl Red {
     }
 
     /// W[l] += eta d x^T y b[l] += eta d x_sesgo, sinapsis por sinapsis si el cambio llega a la resolución. Devuelve cuántas cambian.
-    /// `traza` es la entrada de la capa con el 1 del sesgo al final (frenada por modos, o no). Con `cambio`, además lo escribe ahí.
-    pub fn aplicar(&mut self, l: usize, d: &[f32], traza: &[f32], res: f32, sesgos: bool, mut cambio: Option<&mut [f32]>) -> u64 {
+    /// `traza` es la entrada de la capa con el 1 del sesgo al final (frenada por modos, o no).
+    pub fn aplicar(&mut self, l: usize, d: &[f32], traza: &[f32], res: f32, sesgos: bool) -> u64 {
         let f = &self.forma;
         let n = f.tam[l - 1];
         let (rw, rb) = (f.rw(l), f.rb(l));
         let eta = self.eta;
         let mut total = 0u64;
-        for (i, (fila, di)) in self.w[rw].chunks_exact_mut(n).zip(d).enumerate() {
+        for (fila, di) in self.w[rw].chunks_exact_mut(n).zip(d) {
             let mut k = 0u32;
             for (w, x) in fila.iter_mut().zip(&traza[..n]) {
                 let u = eta * (di * x);
                 let m = u.abs() >= res;
                 *w += if m { u } else { 0.0 };
                 k += m as u32;
-            }
-            if let Some(c) = cambio.as_deref_mut() {
-                for (v, x) in c[i * n..(i + 1) * n].iter_mut().zip(&traza[..n]) {
-                    *v = eta * (di * x);
-                }
             }
             total += k as u64;
         }
@@ -194,4 +172,57 @@ impl Red {
         }
         total
     }
+
+    /// Lo mismo, y deja en dw el cambio de cada sinapsis. Con `mas` = (d, traza), suma ese otro producto.
+    #[allow(clippy::too_many_arguments)]
+    pub fn aplicar_y_anotar(&mut self, l: usize, d: &[f32], traza: &[f32], mas: Option<(&[f32], &[f32])>, res: f32, sesgos: bool, dw: &mut [f32]) -> u64 {
+        let f = &self.forma;
+        let n = f.tam[l - 1];
+        let (rw, rb) = (f.rw(l), f.rb(l));
+        let eta = self.eta;
+        let u = |i: usize, j: usize| {
+            let a = eta * (d[i] * traza[j]);
+            mas.map_or(a, |(d2, t2)| a + eta * (d2[i] * t2[j]))
+        };
+        let mut total = 0u64;
+        for (i, (fila, c)) in self.w[rw].chunks_exact_mut(n).zip(dw.chunks_exact_mut(n)).enumerate() {
+            for (j, (w, c)) in fila.iter_mut().zip(c).enumerate() {
+                let v = u(i, j);
+                let m = v.abs() >= res;
+                *c = if m { v } else { 0.0 };
+                *w += *c;
+                total += m as u64;
+            }
+        }
+        if sesgos {
+            for (i, b) in self.b[rb].iter_mut().enumerate() {
+                *b += u(i, n);
+            }
+        }
+        total
+    }
+}
+
+/// Una propagación con los pesos w y b.
+pub fn propagar(f: &Forma, w: &[f32], b: &[f32], e: &mut [f32], fx: &Funciones) {
+    for l in 1..=f.capas() {
+        let (abajo, arriba) = e.split_at_mut(f.e[l]);
+        let (x, z) = (&abajo[f.e[l - 1]..], &mut arriba[..f.tam[l]]);
+        sgemv(&w[f.rw(l)], x, z);
+        for (v, b) in z.iter_mut().zip(&b[f.rb(l)]) {
+            *v = -(GAIN * (*v + *b) - 2.0);
+        }
+        fx.exp_f(z);
+        for v in z.iter_mut() {
+            *v = 1.0 / (1.0 + *v);
+        }
+    }
+}
+
+pub fn spikes(f: &Forma, k_spk: f64, e: &[f32]) -> f64 {
+    let mut s = 0f32;
+    for l in 1..=f.capas() {
+        s += suma_f(&e[f.re(l)]);
+    }
+    redondear(k_spk * s as f64)
 }

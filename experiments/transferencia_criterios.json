@@ -1,0 +1,166 @@
+{
+ "cuando": "2026-12-27, antes de correr ninguna vida con las semillas de piloto o de medición",
+ "pregunta": "ante un problema que nunca vio, ¿la red usa lo que ya sabe, juzga si le alcanza y aprende solo lo que falta? (README, Lo que sigue 23)",
+ "desafios": {
+  "bajo": {
+   "juego": "pong",
+   "nivel": 0,
+   "racha": 60,
+   "tope": 80000,
+   "quedarse": 10000
+  },
+  "carro": {
+   "juego": "carro",
+   "racha": 10,
+   "tope": 50000,
+   "quedarse": 10000
+  },
+  "atrapar": {
+   "juego": "atrapar",
+   "racha": 40,
+   "tope": 40000,
+   "quedarse": 10000
+  },
+  "espejo": {
+   "juego": "atrapar",
+   "espejo": true,
+   "racha": 40,
+   "tope": 40000,
+   "quedarse": 0
+  }
+ },
+ "examen": 3000,
+ "llegadas": {
+  "comun": [
+   [
+    "nueva",
+    "atrapar"
+   ],
+   [
+    "pong",
+    "atrapar"
+   ],
+   [
+    "carro",
+    "atrapar"
+   ],
+   [
+    "pong",
+    "espejo"
+   ],
+   [
+    "atrapar",
+    "espejo"
+   ]
+  ],
+  "propio": [
+   [
+    "nueva",
+    "atrapar"
+   ],
+   [
+    "pong",
+    "atrapar"
+   ],
+   [
+    "carro",
+    "atrapar"
+   ]
+  ]
+ },
+ "el_ojo": {
+  "comun": "las líneas se corresponden, y no por mérito de la red. En los dos juegos las primeras líneas dicen de qué lado está la pelota y la tasa dice cuánto falta; más arriba y más a la derecha es una línea más alta y el mismo acto. Un seguidor de Pong escrito a mano, puesto en atrapar por esas líneas, acierta 0.59; al azar, 0.21. Chocan las demás: donde Pong pone el sitio anterior, atrapar pone el noveno sitio y su propia columna, siempre encendida; y Pong se queda quieto un sitio antes de tiempo. Mide transferencia cercana: el mismo cable sirve",
+  "propio": "cada juego en sus líneas. No comparten ninguna, salvo la copia del acto, el hambre y el sesgo. Es el mismo tipo de problema con otra apariencia de verdad. Nada en la red actual obliga a que las ocultas traduzcan una en otra: se espera que no transfiera"
+ },
+ "lugar_para_notarlo": "sí. Recién nacida, en 4 vidas de diseño por ojo, acierta 0.15 a 0.40 en los primeros 20 intentos y llega a 40 seguidos entre 3 249 y 16 695 pasos; el control acierta 1.00 y vive de eso. Hay de dónde ganar en los primeros intentos y en los pasos",
+ "condiciones": [
+  "duerme",
+  "suf_ram",
+  "suf_acc"
+ ],
+ "condiciones_dichas": {
+  "duerme": "el default 0.3.0",
+  "suf_ram": "ramas en toda la red, sobre el default 0.2, sin sueño",
+  "suf_acc": "ramas solo en la acción, sobre el 0.3.0",
+  "la corteza profunda": "se agrega con una enmienda cuando esté, antes de correrla"
+ },
+ "comparaciones": [
+  [
+   "pong->atrapar",
+   "nueva->atrapar"
+  ],
+  [
+   "pong->atrapar",
+   "carro->atrapar"
+  ],
+  [
+   "carro->atrapar",
+   "nueva->atrapar"
+  ],
+  [
+   "pong->espejo",
+   "nueva->atrapar"
+  ],
+  [
+   "atrapar->espejo",
+   "nueva->atrapar"
+  ]
+ ],
+ "entre_condiciones": [
+  [
+   "suf_acc",
+   "suf_ram"
+  ],
+  [
+   "suf_acc",
+   "duerme"
+  ],
+  [
+   "suf_ram",
+   "duerme"
+  ]
+ ],
+ "medidas": {
+  "sabe_al_llegar": "acierto de una copia congelada al llegar, 3 000 pasos: lo que ya traía, sin aprender nada. Con ramas incluye probar las guardadas",
+  "primeros_20": "acierto en los primeros 20 intentos, viva",
+  "pasos": "hasta 40 aciertos seguidos; el tope si no llega",
+  "sinapsis": "cambios de sinapsis hasta dominarlo, sueño y ramas incluidos",
+  "juicio": "solo con suficiencia y si llegó en reposo: de las veces que no alcanzaba, cuántas lo dijo y en cuántos pasos; de las que alcanzaba, cuántas dijo que no. Alcanza si la copia congelada acierta 0.98, que da 40 seguidos una de cada dos veces"
+ },
+ "alcanza": 0.98,
+ "regla": {
+  "transfiere": "venir de Pong gana en los primeros 20 intentos o en los pasos, contra la recién nacida y contra venir de CartPole, sin dañar en la otra; IC del 97.5 %, dos miradas. Contra una sola no alcanza: contra la recién nacida puede ser solo haber vivido, y contra CartPole, que CartPole estorbe",
+  "riesgo": "el espejo se ve igual. Venir de atrapar o de Pong daña si tarda 10 % o más que la recién nacida con el IC entero del lado malo. Lo bueno es que al llegar acierte poco y lo diga pronto",
+  "duda": "amplía una vez",
+  "cerca_del_techo": "desde el 2026-12-27, y antes de correr estas semillas: en los aciertos también es daño que lo que falla, 1 - acierto, crezca la mitad o más, con el IC del 97.5 % entero del lado malo (README 2.5, regla 9)"
+ },
+ "hipotesis": {
+  "la_propuesta": "las ramas en toda la red no transfieren porque aíslan; lo compartido en las capas sí. La mide la ventaja de Pong sobre CartPole, suf_acc menos suf_ram",
+  "reparo_antes_de_medir": "con esta forma de ramas la hipótesis puede fallar por construcción: una rama nueva nace copia de una guardada, así que lo que sabía viaja igual, entero, en las dos formas. Aislar impide que lo nuevo mejore a lo viejo, no que lo viejo ayude a lo nuevo. Se espera una diferencia chica entre las condiciones en esta prueba, y que la elección de qué rama copiar pese más. Para ver lo compartido hace falta que varios problemas hayan pasado por las capas: es la prueba siguiente, con más de un desafío previo"
+ },
+ "se_espera": "ojo común: venir de Pong acierta más al llegar. Ojo propio: no. Espejo: peor que nacer de nuevo en los primeros intentos",
+ "semillas": {
+  "piloto": [
+   17000,
+   17005
+  ],
+  "medicion": {
+   "primera": [
+    18000,
+    18020
+   ],
+   "ampliacion": [
+    18020,
+    18040
+   ]
+  },
+  "diseno": "17000 a 17003 para ver si atrapar deja lugar, solo la recién nacida; 17900, una vida para el costo"
+ },
+ "piloto": "para ver que nada esté roto y ajustar el tope si más de 1 de 5 recién nacidas no llega. No descarta condiciones",
+ "limites": [
+  "la red madura ya no está en el período crítico y la recién nacida sí: por eso el control es CartPole y no solo la recién nacida",
+  "suf_ram no duerme y las otras sí: la comparación es entre diseños enteros",
+  "un solo problema previo y uno solo nuevo"
+ ],
+ "prediccion": "escrita antes de medir. La ventaja de venir de Pong será parecida con ramas en toda la red y con ramas solo en la acción: una rama nueva nace copia de una guardada, así que lo sabido viaja entero en las dos. Aislar impide que lo nuevo mejore a lo viejo, no que lo viejo ayude a lo nuevo. Si suf_acc transfiere más que suf_ram con el IC entero del lado bueno, la predicción falla y lo compartido en las capas pesa más de lo que dice esta cuenta. Donde las dos pueden separarse es en qué rama se copia, y con más de un problema previo"
+}

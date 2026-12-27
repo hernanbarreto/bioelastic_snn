@@ -6,7 +6,8 @@ use crate::blas::{ddot, dgemv};
 use crate::hipocampo::{ConfSueno, Hipocampo, Vigilancia};
 use crate::mate::{cuadrado, Funciones};
 use crate::modos::Circuito;
-use crate::ramas::{ConfRamas, Ramas, Vivos};
+use crate::profunda::{nacer, volver, ConfProfundidad, Siguiente};
+use crate::ramas::{ConfRamas, Decisor, Ramas, Vivos};
 use crate::red::Red;
 use crate::suficiencia::{ConfSuficiencia, Suficiencia};
 use crate::suma::suma;
@@ -68,6 +69,8 @@ pub struct ConfCerebro {
     pub precios: [f64; 3],
     pub sin: Vec<String>,
     pub ramas: Option<ConfRamas>,
+    #[serde(default)]
+    pub profundidad: Option<ConfProfundidad>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -112,6 +115,13 @@ pub struct Cuenta {
     pub silencio: f64,
     pub pasos_sabe: f64,
     pub syn_ramas: f64,
+    /// Lo que cuesta el hipocampo, se cobre o no.
+    pub spk_giro: f64,
+    pub syn_guardar: f64,
+    pub syn_vuelta: f64,
+    pub syn_siguiente: f64,
+    pub spk_siguiente: f64,
+    pub eventos_siguiente: f64,
 }
 
 /// Lo que se saca del default (SACABLES).
@@ -142,6 +152,19 @@ struct Explora {
     delta: f64,
     wx: Vec<f64>,
     b: Vec<f64>,
+}
+
+#[derive(Clone)]
+struct Profunda {
+    olvido: f64,
+    dw: Vec<f32>,
+    siguiente: Option<Siguiente>,
+    /// El evento anterior: su paso, sus actividades y las trazas de cada capa, y si la transición de entonces valía.
+    paso: Option<i64>,
+    e: Vec<f32>,
+    trazas: Vec<f32>,
+    valia: bool,
+    d: Vec<f32>,
 }
 
 #[derive(Clone)]
@@ -205,6 +228,7 @@ pub struct Cerebro {
     /// Las ramas son solo del actor y del crítico.
     pub ramas_accion: bool,
     durmio: bool,
+    prof: Option<Profunda>,
     pub cuenta: Cuenta,
     fx: Funciones,
     // lugar de trabajo
@@ -265,8 +289,17 @@ impl Cerebro {
         let mut tam = vec![sentidos.len()];
         tam.extend(&c.ocultas);
         tam.push(4);
-        let red = Red::nueva(&tam, c.eta, c.amp, c.semilla, c.salida == "logodds", hay("rafaga"));
+        let mut red = Red::nueva(&tam, c.eta, c.amp, c.semilla, c.salida == "logodds", hay("rafaga"));
         let capas = red.forma.capas();
+        if let Some(p) = &c.profundidad {
+            if c.plasticidad != "completa" || !(0.0..1.0).contains(&p.olvido) {
+                return Err("profundidad pide toda la plasticidad y el olvido en [0, 1)".into());
+            }
+            if p.siguiente > 0.0 && c.ramas.as_ref().is_some_and(|r| r.donde == "toda") {
+                return Err("siguiente con ramas en toda la red no está en el núcleo".into());
+            }
+            nacer(&mut red, p);
+        }
         let desde_capa = match c.plasticidad.as_str() {
             "completa" => 1,
             "reservorio" => capas,
@@ -309,6 +342,9 @@ impl Cerebro {
         if c.sueno.as_ref().is_some_and(|s| s.reposo) && c.suficiencia.is_none() {
             return Err("el sueño en reposo pide la suficiencia".into());
         }
+        if c.sueno.as_ref().is_some_and(|s| s.goteo && (!s.seguro || s.reposo || !(s.reserva > 0.0 && s.reserva <= 1.0))) {
+            return Err("goteo pide el sueño seguro, no va con el sueño solo en reposo, y la reserva está en (0, 1]".into());
+        }
         if c.sustento && !(c.silencio && c.explorar > 0.0) {
             return Err("sustento pide explorar y silencio".into());
         }
@@ -346,7 +382,8 @@ impl Cerebro {
         });
         let ramas = match &c.ramas {
             Some(r) => {
-                let corteza = if ramas_accion { 0 } else { red.w.len() + red.b.len() };
+                let vuelta = if c.profundidad.is_some() { red.y.len() } else { 0 };
+                let corteza = if ramas_accion { 0 } else { red.w.len() + red.b.len() + vuelta };
                 Some(Ramas::nuevas(r, (n_acc + 1) * nf + corteza, ns, c.semilla)?)
             }
             None => None,
@@ -355,6 +392,16 @@ impl Cerebro {
             ramas,
             ramas_accion,
             durmio: false,
+            prof: c.profundidad.as_ref().map(|p| Profunda {
+                olvido: p.olvido,
+                dw: vec![0.0; (1..=capas).map(|l| red.forma.rw(l).len()).max().unwrap()],
+                siguiente: (p.siguiente > 0.0).then(|| Siguiente::nueva(&red.forma, p.siguiente, c.semilla)),
+                paso: None,
+                e: vec![0.0; red.forma.n_act()],
+                trazas: vec![0.0; red.forma.n_act() + capas],
+                valia: false,
+                d: vec![0.0; red.forma.n_act()],
+            }),
             circuitos,
             n_entrada,
             n_acc,
@@ -421,8 +468,24 @@ impl Cerebro {
     fn con_ramas(&mut self) -> Option<(&mut Ramas, Option<&mut Suficiencia>, Vivos<'_>)> {
         let toda = !self.ramas_accion;
         let r = self.ramas.as_mut()?;
-        let corteza = if toda { [&mut self.red.w[..], &mut self.red.b[..], &mut []] } else { [&mut [][..], &mut [], &mut []] };
-        Some((r, self.suf.as_mut(), Vivos { wa: &mut self.wa, wc: &mut self.wc, corteza }))
+        let red = &mut self.red;
+        let (corteza, comun) = if toda {
+            let vuelta = if self.prof.is_some() { &mut red.y[..] } else { &mut [][..] };
+            ([&mut red.w[..], &mut red.b[..], vuelta], None)
+        } else {
+            ([&mut [][..], &mut [], &mut []], Some((&red.w[..], &red.b[..])))
+        };
+        let decisor = Decisor {
+            forma: &red.forma,
+            comun,
+            sentidos: &self.sentidos,
+            k_spk: red.k_spk,
+            escala: self.c.escala_rasgos,
+            temperatura: self.g.temperatura,
+            fx: self.fx,
+            gasto: 0.0,
+        };
+        Some((r, self.suf.as_mut(), Vivos { wa: &mut self.wa, wc: &mut self.wc, corteza, decisor }))
     }
 
     fn hambre(&self, e: f64) -> f64 {
@@ -458,6 +521,17 @@ impl Cerebro {
 
     /// Llegó el símbolo que la percepción anterior debía anticipar.
     pub fn resultado(&mut self, simbolo: usize, valido: bool, necesidad: f64, energia: Option<f64>) {
+        let hubo = self.hay_previo && self.pendientes <= 0;
+        self.llega(simbolo, valido, necesidad, energia);
+        if let Some(p) = self.prof.as_mut() {
+            p.valia = valido && hubo;
+        }
+        if self.sueno.as_ref().is_some_and(|s| s.c.goteo && s.alarma) {
+            self.gotear(energia);
+        }
+    }
+
+    fn llega(&mut self, simbolo: usize, valido: bool, necesidad: f64, energia: Option<f64>) {
         // con ramas, lo que pasó mientras dormía no juzga a la rama abierta
         let dormia = std::mem::take(&mut self.durmio) && self.ramas.is_some();
         let vigilaba = self.vigila();
@@ -477,6 +551,9 @@ impl Cerebro {
                 let vigila = self.vigila();
                 let (r, s, mut v) = self.con_ramas().unwrap();
                 let (n, otra) = r.paso(&mut v, s.unwrap(), vigilaba, vigila);
+                let decidir = v.decisor.gasto;
+                self.spk += decidir;
+                self.cuenta.spk_percibir += decidir;
                 self.syn += n;
                 self.cuenta.syn_ramas += n;
                 if otra {
@@ -512,7 +589,7 @@ impl Cerebro {
         }
         let sabe = self.sabe();
         if let Some(s) = &self.sueno {
-            if s.alarma && (sabe || !s.c.reposo) && self.rato_seguro(simbolo, valido, energia) {
+            if s.alarma && !s.c.goteo && (sabe || !s.c.reposo) && self.rato_seguro(simbolo, valido, energia) {
                 self.pendientes = s.c.bloque.min(s.vig.max_repasos - s.repasos_alarma);
                 self.cuenta.suenos += 1.0;
                 self.dormir_paso();
@@ -563,11 +640,44 @@ impl Cerebro {
         self.cuenta.eventos += 1.0;
         let ns = self.sentidos.len();
         if let Some(s) = self.sueno.as_mut() {
+            let g0 = s.hip.guardados;
             s.hip.observar(&self.e[..ns], simbolo, &self.fx);
+            // el giro dentado, con el conteo de la capa rala, y al guardar, una sinapsis por línea activa y por unidad del índice
+            let k = s.c.k_dg as f64;
+            let giro = (self.red.k_spk * k).round_ties_even();
+            let escribe = (s.hip.guardados - g0) as f64 * (self.e[..ns].iter().filter(|v| **v != 0.0).count() as f64 + k);
+            self.cuenta.spk_giro += giro;
+            self.cuenta.syn_guardar += escribe;
+            if s.c.cobra_hipocampo {
+                self.spk += giro;
+                self.syn += escribe;
+                self.cuenta.spk_aprender += giro;
+                self.cuenta.syn_red += escribe;
+            }
             s.hip.error_real(simbolo, 1.0 - self.pred[simbolo]);
         }
-        self.red.deltas(&self.e, simbolo, &mut self.d);
         let res = self.c.resolucion as f32;
+        // lo que viene de la percepción del evento anterior es la de este: su error llega con un paso de retraso
+        let mut hay_mas = false;
+        if let Some(p) = self.prof.as_mut() {
+            if let Some(s) = p.siguiente.as_mut() {
+                if p.paso == Some(self.cuenta.pasos - 1) && p.valia {
+                    let (act, n) = s.llega(&self.red.forma, self.c.amp, &p.e, &self.e, res, &mut p.d);
+                    let spk = (self.red.k_spk * act).round_ties_even();
+                    self.spk += spk;
+                    self.syn += n as f64;
+                    self.cuenta.spk_aprender += spk;
+                    self.cuenta.spk_siguiente += spk;
+                    self.cuenta.syn_red += n as f64;
+                    self.cuenta.syn_siguiente += n as f64;
+                    self.cuenta.eventos_siguiente += 1.0;
+                    hay_mas = true;
+                }
+                p.paso = Some(self.cuenta.pasos);
+                p.e.copy_from_slice(&self.e);
+            }
+        }
+        self.red.deltas(&self.e, simbolo, &mut self.d);
         for l in self.desde_capa..=self.red.forma.capas() {
             let n = self.red.forma.tam[l - 1];
             self.xa[..n].copy_from_slice(&self.e[self.red.forma.re(l - 1)]);
@@ -585,7 +695,22 @@ impl Cerebro {
             } else {
                 &self.xa[..=n]
             };
-            let k = self.red.aplicar(l, &self.d[self.red.forma.re(l)], traza, res, !self.sin.sesgos, None) as f64;
+            let r = self.red.forma.re(l);
+            let k = match self.prof.as_mut() {
+                None => self.red.aplicar(l, &self.d[r], traza, res, !self.sin.sesgos),
+                Some(p) => {
+                    let i = self.red.forma.e[l - 1] + l - 1;
+                    let mas = (hay_mas && l < self.red.forma.capas()).then(|| (&p.d[r.clone()], &p.trazas[i..i + n + 1]));
+                    let dw = &mut p.dw[..self.red.forma.rw(l).len()];
+                    let k = self.red.aplicar_y_anotar(l, &self.d[r], traza, mas, res, !self.sin.sesgos, dw);
+                    if p.siguiente.is_some() {
+                        p.trazas[i..i + n + 1].copy_from_slice(traza);
+                    }
+                    let v = volver(&mut self.red, l, dw, p.olvido);
+                    self.cuenta.syn_vuelta += v as f64;
+                    k + v
+                }
+            } as f64;
             self.syn += k;
             self.cuenta.syn_red += k;
         }
@@ -639,15 +764,52 @@ impl Cerebro {
         !racha
     }
 
+    /// Repasar sin dormir: con la alarma encendida, cada paso vivido repasa además unos episodios, con lo que sobra de energía.
+    fn gotear(&mut self, energia: Option<f64>) {
+        let hambre = energia.map_or(0.0, |e| self.hambre(e));
+        let s = self.sueno.as_ref().unwrap();
+        let m = (s.c.repasos_por_paso as f64 * (1.0 - hambre / s.c.reserva).max(0.0)) as i64;
+        let m = m.min(s.vig.max_repasos - s.repasos_alarma);
+        if m <= 0 || self.congelada || !self.repasar(m as usize) {
+            return;
+        }
+        let s = self.sueno.as_mut().unwrap();
+        s.repasos_alarma += m;
+        s.chequeo += m;
+        let tope = s.repasos_alarma >= s.vig.max_repasos;
+        if s.chequeo < s.c.bloque && !tope {
+            return;
+        }
+        s.chequeo = 0;
+        let mut gasto = 0.0;
+        let mut f = sonda(&self.red, &mut self.e2, &self.fx, self.c.eps_pred, &mut gasto);
+        if s.vig.rechequear(&mut s.hip, &mut f) {
+            s.alarma = false;
+        } else if tope {
+            s.vig.habituar(&mut s.hip);
+            s.alarma = false;
+        }
+        drop(f);
+        self.cobrar_sonda(gasto);
+    }
+
     fn dormir_paso(&mut self) {
         self.durmio = true;
         self.cuenta.pasos_dormido += 1.0;
+        let m = self.sueno.as_ref().unwrap().c.repasos_por_paso.min(self.pendientes) as usize;
+        if self.repasar(m) {
+            self.fin_de_rato(m);
+        } else {
+            self.pendientes = 0;
+        }
+    }
+
+    /// m episodios del hipocampo, con la misma plasticidad que la vigilia. Falso si no hay nada que repasar.
+    fn repasar(&mut self, m: usize) -> bool {
         let s = self.sueno.as_mut().unwrap();
-        let m = s.c.repasos_por_paso.min(self.pendientes) as usize;
         let ns = self.sentidos.len();
         if !s.vig.fiel() || !s.hip.generar(m, &mut s.x[..m * ns], &mut s.y[..m]) {
-            self.pendientes = 0;
-            return;
+            return false;
         }
         self.e_vale = false;
         let res = self.c.resolucion as f32;
@@ -672,7 +834,17 @@ impl Cerebro {
                 } else {
                     &self.xa[..=n]
                 };
-                n_syn += self.red.aplicar(l, &self.d[self.red.forma.re(l)], traza, res, !self.sin.sesgos, None) as f64;
+                let r = self.red.forma.re(l);
+                n_syn += match self.prof.as_mut() {
+                    None => self.red.aplicar(l, &self.d[r], traza, res, !self.sin.sesgos),
+                    Some(p) => {
+                        let dw = &mut p.dw[..self.red.forma.rw(l).len()];
+                        let k = self.red.aplicar_y_anotar(l, &self.d[r], traza, None, res, !self.sin.sesgos, dw);
+                        let v = volver(&mut self.red, l, dw, p.olvido);
+                        self.cuenta.syn_vuelta += v as f64;
+                        k + v
+                    }
+                } as f64;
             }
             self.spk += sp;
             self.syn += n_syn;
@@ -683,7 +855,12 @@ impl Cerebro {
         }
         s.hip.repaso_error(&s.errores[..m]);
         self.cuenta.repasos += m as f64;
+        true
+    }
+
+    fn fin_de_rato(&mut self, m: usize) {
         self.pendientes -= m as i64;
+        let s = self.sueno.as_mut().unwrap();
         let mut gasto = 0.0;
         let mut f = sonda(&self.red, &mut self.e2, &self.fx, self.c.eps_pred, &mut gasto);
         if s.c.seguro {
@@ -735,7 +912,7 @@ impl Cerebro {
             self.conocer();
         }
         if let Some(r) = self.ramas.as_mut() {
-            let n = r.ver(&self.e[..self.sentidos.len()]);
+            let n = r.ver(&self.e[..self.sentidos.len()]) + r.caso(x);
             self.syn += n;
             self.cuenta.syn_ramas += n;
         }
@@ -957,9 +1134,9 @@ impl Cerebro {
         let (r, _, mut v) = self.con_ramas().unwrap();
         r.sin_practica(&mut v);
         let sabe = self.sabe();
-        let (r, s, v) = self.con_ramas().unwrap();
+        let (r, s, mut v) = self.con_ramas().unwrap();
         if !sabe {
-            r.guardar(&v, false);
+            r.guardar(&mut v, false);
         }
         r.prueba = false;
         let s = s.unwrap();

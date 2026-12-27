@@ -47,6 +47,7 @@ pub fn estado(c: &Cerebro) -> Value {
     let mut e = json!({
         "W": capas.clone().map(|l| v(&c.red.w[f.rw(l)])).collect::<Vec<_>>(),
         "b": capas.clone().map(|l| v(&c.red.b[f.rb(l)])).collect::<Vec<_>>(),
+        "Y": (1..f.capas()).map(|l| v(&c.red.y[f.ry(l)])).collect::<Vec<_>>(),
         "H": capas.map(|l| c.circuitos[l].as_ref().map(|k| v(&k.h))).collect::<Vec<_>>(),
         "W_a": c.wa, "w_c": c.wc, "eleg_a": c.ea, "eleg_c": c.ec,
         "balance": c.balance, "error": c.error, "error_lento": c.error_lento, "aprendiendo": c.aprendiendo,

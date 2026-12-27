@@ -83,6 +83,17 @@ impl Azar {
         r
     }
 
+    /// Desde el estado de un `np.random.PCG64`: estado e incremento, cada uno la palabra alta y la baja, y el medio guardado.
+    pub fn de_estado(e: &[u64; 6]) -> Self {
+        let u = |a: u64, b: u64| ((a as u128) << 64) | b as u128;
+        Self { estado: u(e[0], e[1]), inc: u(e[2], e[3]), resto: (e[4] != 0).then_some(e[5] as u32) }
+    }
+
+    pub fn a_estado(&self) -> [u64; 6] {
+        let (a, b) = ((self.estado >> 64) as u64, self.estado as u64);
+        [a, b, (self.inc >> 64) as u64, self.inc as u64, self.resto.is_some() as u64, self.resto.unwrap_or(0) as u64]
+    }
+
     pub fn semilla(s: u64) -> Self {
         Self::nuevo(&[s])
     }
