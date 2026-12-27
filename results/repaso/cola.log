@@ -6250,3 +6250,4 @@ calle gotea_c 10000 igual 453.3 8.0
 /home/claude/wt/restituir/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
   return 1.0 / (1.0 + np.exp(-x))
 calle duerme_c 10000 igual 463.6 8.6
+calle suf_acc_got 10000 igual 150.7 2.4
