@@ -246,6 +246,12 @@ def vivir(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
                 if opc.get("injerto") and ag.red.ram is None and todo and k > 0 and G[k]["nombre"] != n1 and n1 in fotos:
                     r["injerto"] = {x: examinar(injertar(ag, fotos[n1], x), C["desafios"][n1], semilla, opc["examen"], m.ojo, cobro)
                                     for x in ("accion", "corteza")}
+                    if X:       # lo que elige la acción vieja, y lo que responden las ocultas, con la corteza de entonces y con la de ahora
+                        v = injertar(injertar(ag, fotos[n1], "accion"), fotos[n1], "corteza")
+                        a_, b_ = politica(v, X), politica(injertar(ag, fotos[n1], "accion"), X)
+                        n_ = [congelar(q_).red for q_ in (v, ag)]
+                        h_ = [np.array([(q_.percibir(x, None), q_.h.copy())[1] for x in X]) for q_ in n_]
+                        r["lectura_vieja"] = {"politica": float(0.5 * np.abs(a_ - b_).sum(1).mean()), "actividad": float(np.abs(h_[0] - h_[1]).mean())}
                 fotos.setdefault(G[k]["nombre"], foto(ag.red))
                 r["sabe"] = {x: examinar(ag, C["desafios"][x], semilla, opc["examen"], m.ojo, cobro) for x in vistos}
             if opc.get("fotos") and cond == "default" and f["domina"] and G[k]["nombre"] not in archivo:

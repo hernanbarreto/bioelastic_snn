@@ -75,7 +75,7 @@ class HipocampoConTope(HipocampoEpisodico):
         return self.actual.get(a.clase) is not a
 
     def bytes_memoria(self) -> int:
-        return int(self.n_episodios() * (self.n_entrada + B_EPISODIO) + len(self.indice) * 2 * self.dg.k +
+        return int(self.n_episodios() * (self.n_entrada + B_EPISODIO + self.n_act) + len(self.indice) * 2 * self.dg.k +
                    sum(a.mu.nbytes for a in self.asambleas) + len(self.asambleas) * B_ESCALARES)
 
     @staticmethod
@@ -109,6 +109,7 @@ class HipocampoConTope(HipocampoEpisodico):
 
     def _guardar(self, ep: Episodio, a: Asamblea) -> None:
         e = EpisodioConError(ep.x, ep.y, ep.clave)
+        e.h = ep.h
         super()._guardar(e, a)
         self.nuevos.append(e)
 

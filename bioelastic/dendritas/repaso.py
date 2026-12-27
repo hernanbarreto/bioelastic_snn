@@ -454,10 +454,11 @@ class VigilanciaOlvido:
 class Episodio:
     """Un episodio real: la entrada en uint8, su clase, las confirmaciones y si el mundo lo refutó."""
 
-    __slots__ = ("x", "y", "conf", "refutado", "clave")
+    __slots__ = ("x", "y", "conf", "refutado", "clave", "h")
 
     def __init__(self, x: np.ndarray, y: int, clave: bytes):
         self.x, self.y, self.clave = x, int(y), clave
+        self.h = None               # la actividad de la corteza al vivirlo, en uint8 (candidata; restituir.py)
         self.conf = 0
         self.refutado = False
 
@@ -480,11 +481,13 @@ class HipocampoEpisodico(Hipocampo):
       repaso        episodios reales no refutados, con la prioridad por debilidad de su asamblea. Las
                     sondas del sueño por necesidad usan los mismos episodios.
 
-    Memoria en bytes reales (bytes_memoria): n + 4 por episodio (entrada, clase, confirmaciones y
+    Con n_act > 0 cada episodio guarda además la actividad de n_act neuronas de la corteza (candidata; restituir.py).
+
+    Memoria en bytes reales (bytes_memoria): n + 4 + n_act por episodio (entrada, clase, confirmaciones y
     marca), 2 k_dg por entrada del índice y 8 (n + 6) por asamblea (media y escalares en float64)."""
 
     def __init__(self, n_entrada: int, semilla: int, por_asamblea: int = 50, n_dg: int = 512, k_dg: int = 16,
-                 **kw):
+                 n_act: int = 0, **kw):
         from .rala import CapaRala
         super().__init__(n_entrada, 0, semilla, **kw)
         self.m = int(por_asamblea)
@@ -495,6 +498,24 @@ class HipocampoEpisodico(Hipocampo):
         self.ofrecidos: dict[int, int] = {}
         self.confirmados = 0
         self.refutados = 0
+        self.n_act = int(n_act)
+        self._lote: list[tuple[bytes, int]] = []        # clave y clase de las últimas muestras observadas
+        self.tocados: list = []                         # episodios de la última sonda
+        self.elegidos: list = []                        # episodios del último repaso
+
+    def actividad(self, H: np.ndarray) -> None:
+        """La actividad (uint8, m x n_act) que tuvo la corteza en las muestras recién observadas: se escribe en sus episodios."""
+        for (clave, c), h in zip(self._lote, H):
+            ep = self.indice.get(clave)
+            if ep is not None and ep.y == c and not ep.refutado:
+                ep.h = h.copy()
+
+    def renovar(self, X: np.ndarray, H: np.ndarray) -> None:
+        """Sin aprender ni guardar nada nuevo: los episodios que vuelven toman la actividad de ahora."""
+        for clave, h in zip(self._claves(X), H):
+            ep = self.indice.get(clave)
+            if ep is not None and not ep.refutado:
+                ep.h = h.copy()
 
     def _claves(self, X: np.ndarray) -> list[bytes]:
         Z = self.dg(np.asarray(X, np.float32))
@@ -505,7 +526,9 @@ class HipocampoEpisodico(Hipocampo):
         y = np.asarray(y)
         super().observar(X, y)
         Q = np.clip(np.rint(X * 255.0), 0, 255).astype(np.uint8)
-        for q, c, clave in zip(Q, y, self._claves(X)):
+        claves = self._claves(X)
+        self._lote = [(k, int(c)) for k, c in zip(claves, y)] if self.n_act else []
+        for q, c, clave in zip(Q, y, claves):
             c = int(c)
             ep = self.indice.get(clave)
             if ep is not None and not ep.refutado:
@@ -546,10 +569,12 @@ class HipocampoEpisodico(Hipocampo):
         if not V:
             return None
         idx = rng.integers(len(V), size=m)
-        return np.stack([V[i].x for i in idx]).astype(np.float64) / 255.0
+        self.tocados = [V[i] for i in idx]
+        return np.stack([e.x for e in self.tocados]).astype(np.float64) / 255.0
 
     def generar(self, m: int, A: list[Asamblea] | None = None) -> tuple[np.ndarray, np.ndarray] | None:
         """m episodios reales: asamblea por prioridad de debilidad, episodio al azar entre sus válidos."""
+        self.elegidos = []
         A = [a for a in (self.maduras() if A is None else A) if self.validos(a)]
         if not A:
             return None
@@ -561,10 +586,13 @@ class HipocampoEpisodico(Hipocampo):
         self._ultimo = (A, idx)
         X = np.empty((m, self.n_entrada))
         y = np.empty(m, np.int64)
+        self.elegidos = [None] * m
         for j in np.unique(idx):
             sel = np.flatnonzero(idx == j)
             X[sel] = self.muestras_de(A[j], len(sel), self.rng)
             y[sel] = A[j].clase
+            for s, e in zip(sel, self.tocados):
+                self.elegidos[s] = e
         return X, y
 
     def n_episodios(self) -> int:
@@ -574,7 +602,7 @@ class HipocampoEpisodico(Hipocampo):
         return int(sum(a.mu.size + 6 for a in self.asambleas))
 
     def bytes_memoria(self) -> int:
-        return int(self.n_episodios() * (self.n_entrada + 4) + len(self.indice) * 2 * self.dg.k +
+        return int(self.n_episodios() * (self.n_entrada + 4 + self.n_act) + len(self.indice) * 2 * self.dg.k +
                    8 * self.floats())
 
 
@@ -586,7 +614,11 @@ class SuenoPorNecesidad:
                  theta_off: float | None = None, n_sonda: int = 100, muestras: int = 8, max_ausentes: int = 16,
                  n_ausente: int = 100, max_repasos: int = 2000, chequeo: int = 50, margen_fiel: float = 0.15,
                  memoria: str = "generativa", por_asamblea: int = 50, n_dg: int = 512, k_dg: int = 16,
-                 acotado: dict | None = None, bytes_corteza: int = 0, **kw):
+                 acotado: dict | None = None, bytes_corteza: int = 0, n_act: int = 0, **kw):
+        if n_act and memoria != "episodica":
+            raise ValueError("restituir la actividad pide la memoria episodica")
+        if n_act:
+            kw["n_act"] = int(n_act)
         Vigilancia, kv = VigilanciaOlvido, {}
         if acotado is not None:
             # hipocampo con tope (candidata; tope.py)

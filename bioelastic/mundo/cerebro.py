@@ -385,6 +385,7 @@ class CerebroTasas(AprendizTresFactores):
         # necesidad; dormida, la red no actúa, no percibe ni aprende del mundo y repasa
         # repasos_por_paso muestras generadas por paso, que se cobran como aprender
         self.hip = self.presion = self.sn = None
+        self.rest = None
         self.pendientes = 0
         self._durmio = False        # el paso anterior fue de sueño
         self._chequeo = 0
@@ -403,6 +404,12 @@ class CerebroTasas(AprendizTresFactores):
             su = dict(sueno)
             # el hipocampo guarda y genera la entrada de la red: el código ralo si hay capa rala
             kw_hip = {x: su[x] for x in ("n_max", "n_min", "theta_ctx") if x in su}
+            if su.get("restituye"):         # el sueño devuelve la actividad de la corteza (candidata; restituir.py)
+                from ..dendritas.restituir import Restitucion
+                if "theta_on" not in su or self.plasticidad != "completa":
+                    raise ValueError("restituye pide el sueño por necesidad y toda la plasticidad")
+                self.rest = Restitucion(self.red.sizes, su["restituye"], su.get("sonda_actividad", False))
+                kw_hip["n_act"] = self.rest.n_act
             if "theta_on" in su:
                 # etapa 5, novena prueba (README 6.23): el sueño lo dispara el olvido detectado
                 self.sn = SuenoPorNecesidad(self.red.sizes[0], semilla, k=int(su.get("k", 12)),
@@ -684,6 +691,8 @@ class CerebroTasas(AprendizTresFactores):
         c["eventos"] += 1
         if self.sn is not None:
             self.sn.vigilia(self._x_prev[None].astype(np.float64), np.array([int(simbolo)]))
+            if self.rest is not None:
+                self.hip.actividad(self.rest.actividad(e))
             self.hip.error_real([int(simbolo)], [1.0 - float(self.pred[int(simbolo)])])
         elif self.hip is not None:
             self.hip.observar(self._x_prev[None].astype(np.float64), np.array([int(simbolo)]))
@@ -806,7 +815,16 @@ class CerebroTasas(AprendizTresFactores):
             self.cuenta["spk_sonda"] += s
             o = e[-1].astype(np.float64)
             err[j] = 1.0 - (o[int(t)] + self.eps_pred) / (o.sum() + 4 * self.eps_pred)
+            if self.rest is not None and self.rest.sonda:
+                err[j] += self.rest.distancia(e, self.hip.tocados[j:j + 1], self._lectura())[0]
         return err
+
+    def _lectura(self) -> np.ndarray | None:
+        """Cuánto lee la acción a cada oculta, en la rama abierta y en las guardadas (restituir.py); None: todas por igual."""
+        if self.rest.modo != "leidas":
+            return None
+        W = [self.W_a.w] + ([r.pesos[0] for r in self.ram.R] if self.ram is not None else [])
+        return self.rest.lectura([w[:, self.n_entrada:] for w in W])
 
     @property
     def durmiendo(self) -> bool:
@@ -827,12 +845,21 @@ class CerebroTasas(AprendizTresFactores):
         Xg, yg = g
         red = self.red
         errores = []
-        for x, y in zip(Xg.astype(np.float32), yg):
+        rest, lee = self.rest, None
+        if rest is not None:
+            c["repasos_con_actividad"] = c.get("repasos_con_actividad", 0) + sum(ep.h is not None for ep in self.hip.elegidos)
+            lee = self._lectura()
+        for i, (x, y) in enumerate(zip(Xg.astype(np.float32), yg)):
             e = red.forward(x)
             sp = self._spikes(e, "aprender")
             o = e[-1].astype(np.float64)
             errores.append(1.0 - float((o[int(y)] + self.eps_pred) / (o.sum() + 4 * self.eps_pred)))
             d = red.deltas(e, self._T[int(y)])
+            if rest is not None:
+                ep = self.hip.elegidos[i:i + 1]
+                if rest.sonda:
+                    errores[-1] += float(rest.distancia(e, ep, lee)[0])
+                d = rest.deltas(d, e, ep, lee)
             n_syn = 0
             for l in self.capas:
                 dW = (red.eta * np.outer(d[l], e[l - 1])).astype(red.W[l].dtype)
@@ -938,6 +965,8 @@ class CerebroTasas(AprendizTresFactores):
         self._spk += s
         self.cuenta["spk_percibir"] += s
         self._x_prev = xr
+        if self.rest is not None and self.sabe and not (self.ram is not None and self.ram.prueba):
+            self.hip.renovar(xr[None], self.rest.actividad(e))      # en reposo: la actividad que lee lo que alcanza
         y = e[-1][:4].astype(np.float64)
         self.pred = (y + self.eps_pred) / (y.sum() + 4 * self.eps_pred)
         h = np.concatenate([e[l] for l in range(1, self.red.L)]).astype(np.float64)
