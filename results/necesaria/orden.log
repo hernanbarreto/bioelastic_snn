@@ -11535,3 +11535,37 @@ desafios con_las_dos 30597
 desafios con_sesgos 30598
 desafios con_rafaga 30598
 desafios con_las_dos 30598
+desafios con_sesgos 30599
+desafios con_rafaga 30599
+desafios con_las_dos 30599
+## devolver con_sesgos carro:final 411.21 -4.691 [-12.18, +2.803] margen 41.1 no pierde
+## devolver con_sesgos carro:rapidez -17524 +479 [-70.86, +1029] margen 1.75e+03 no pierde
+## devolver con_sesgos carro:gasto -0.00093553 +0.0006374 [+0.0006105, +0.0006643] margen 9.36e-05 no pierde
+## devolver con_sesgos desafios:rapidez_carro -8085.7 -644 [-1111, -177.1] margen 809 en duda
+## devolver con_sesgos desafios:rapidez_bajo -26769 -4244 [-7082, -1406] margen 2.68e+03 pierde
+## devolver con_sesgos desafios:rapidez_alto -28697 -8832 [-1.364e+04, -4027] margen 2.87e+03 pierde
+## devolver con_sesgos desafios:rapidez -63552 -1.372e+04 [-1.943e+04, -8009] margen 6.36e+03 pierde
+## devolver con_sesgos desafios:acierto 0.87367 -0.005672 [-0.01984, +0.008499] margen 0.0632 no pierde
+## devolver con_sesgos desafios:final 0.88123 -0.0007284 [-0.02139, +0.01993] margen 0.0594 no pierde
+## devolver con_sesgos desafios:gasto -0.00048924 +0.0003299 [+0.0003193, +0.0003405] margen 4.89e-05 no pierde
+## devolver con_rafaga carro:final 411.21 +6.117 [-1.04, +13.27] margen 41.1 no pierde
+## devolver con_rafaga carro:rapidez -17524 -1103 [-1646, -561.3] margen 1.75e+03 no pierde
+## devolver con_rafaga carro:gasto -0.00093553 +0.0002953 [+0.000269, +0.0003216] margen 9.36e-05 no pierde
+## devolver con_rafaga desafios:rapidez_carro -8085.7 -320 [-758.5, +118.4] margen 809 no pierde
+## devolver con_rafaga desafios:rapidez_bajo -26769 -71.67 [-2804, +2661] margen 2.68e+03 en duda
+## devolver con_rafaga desafios:rapidez_alto -28697 -6478 [-1.124e+04, -1714] margen 2.87e+03 pierde
+## devolver con_rafaga desafios:rapidez -63552 -6870 [-1.25e+04, -1239] margen 6.36e+03 pierde
+## devolver con_rafaga desafios:acierto 0.87367 +0.003906 [-0.009429, +0.01724] margen 0.0632 no pierde
+## devolver con_rafaga desafios:final 0.88123 +0.003863 [-0.0167, +0.02442] margen 0.0594 no pierde
+## devolver con_rafaga desafios:gasto -0.00048924 +0.0002753 [+0.0002648, +0.0002859] margen 4.89e-05 no pierde
+## devolver con_las_dos carro:final 411.21 +4.739 [-2.414, +11.89] margen 41.1 no pierde
+## devolver con_las_dos carro:rapidez -17524 -270.1 [-788.2, +248] margen 1.75e+03 no pierde
+## devolver con_las_dos carro:gasto -0.00093553 +0.000318 [+0.0002913, +0.0003448] margen 9.36e-05 no pierde
+## devolver con_las_dos desafios:rapidez_carro -8085.7 -94.88 [-511.6, +321.8] margen 809 no pierde
+## devolver con_las_dos desafios:rapidez_bajo -26769 +1672 [-630.4, +3974] margen 2.68e+03 no pierde
+## devolver con_las_dos desafios:rapidez_alto -28697 -3893 [-8275, +487.7] margen 2.87e+03 en duda
+## devolver con_las_dos desafios:rapidez -63552 -2317 [-7465, +2831] margen 6.36e+03 en duda
+## devolver con_las_dos desafios:acierto 0.87367 -0.005618 [-0.01931, +0.008069] margen 0.0632 no pierde
+## devolver con_las_dos desafios:final 0.88123 -0.004723 [-0.02558, +0.01613] margen 0.0594 no pierde
+## devolver con_las_dos desafios:gasto -0.00048924 +0.0002641 [+0.0002538, +0.0002744] margen 4.89e-05 no pierde
+== enmienda 5 completa: negativo con_las_dos
