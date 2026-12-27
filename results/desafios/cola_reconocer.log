@@ -301,3 +301,6 @@ quietud_carro suf_ram_rec2 12319 [('carro', 8107, True, 0.189), ('carro', 100000
 == 2026-12-27T11:09:59Z fijar reconoce
 == 2026-12-27T11:10:01Z correr secuencia default,RAMAS,RECONOCE 12000-12030
 == 2026-12-27T11:10:03Z correr calle default,RAMAS,RECONOCE 12100-12130
+== 2026-12-27T12:27:06Z correr quietud default,RECONOCE 12200-12220
+== 2026-12-27T12:27:10Z correr quietud_carro default,RECONOCE 12300-12320
+== fin
