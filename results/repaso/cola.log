@@ -1,0 +1,4 @@
+== 2026-12-27T09:54:04Z experiments/exp_repaso.py igualdad_bancos ninguno,bloque,acoplado,goteo,ram_tod,ram_sal,ram_sal_aco
+ninguno igual {'A': 0.37187699850061157, 'repasos': 0}
+bloque igual {'A': 0.7593642412138019, 'repasos': 8150}
+acoplado igual {'A': 0.781229935695628, 'repasos': 9000}
