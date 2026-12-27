@@ -28,6 +28,13 @@ nice python3 experiments/version04.py calibrar smnist_mir && nice python3 experi
 nice python3 experiments/version04.py veredicto > results/capas/version04.txt
 nice python3 experiments/version04.py calibrar pmnist_agem pmnist_hlop && nice python3 experiments/version04.py medir
 nice python3 experiments/version04.py veredicto > results/capas/version04.txt
+# primero la tasa única, la que usa el default 0.4.0; después Breakout, y al final los permutados con su tasa calibrada
+nice python3 experiments/version04.py medir pmnist_agem_comun pmnist_hlop_comun
+nice python3 experiments/version04.py veredicto > results/capas/version04.txt
+nice python3 experiments/version04.py medir breakout
+nice python3 experiments/version04.py veredicto > results/capas/version04.txt
+nice python3 experiments/version04.py calibrar pmnist_agem pmnist_hlop && nice python3 experiments/version04.py medir
+nice python3 experiments/version04.py veredicto > results/capas/version04.txt
 unset PRUEBA
 # segunda tanda: tamaño (decide si nacer en columna queda), niveles, energía, tiempo, y CIFAR a igual capacidad al final
 tanda() { nice python3 experiments/exp_capas2.py piloto $1 && bash experiments/fijar_capas2.sh $1 && nice python3 experiments/exp_capas2.py medir $1
