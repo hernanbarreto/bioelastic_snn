@@ -94,6 +94,15 @@ struct Conf {
     directo: Vec<f32>,
     abajo: Vec<f32>,
     kp: Option<Vec<f32>>,
+    #[serde(default)]
+    costo: Option<Vec<f32>>,
+}
+
+impl Conf {
+    /// El error de anticipar la capa de abajo entra en el apical.
+    fn usa_abajo(&self) -> bool {
+        self.con_abajo && self.regla != Regla::Bp && self.control.is_none()
+    }
 }
 
 /// Los punteros de un miembro, en el orden en que los arma Python.
@@ -485,6 +494,10 @@ impl Miembro<'_> {
         if !hay {
             u.fill(0.0);
         }
+        // cada spike cuesta: una inhibición tónica en el apical, que con la capa de abajo se resta después de sumarla
+        if let (Some(costo), false, false) = (&c.costo, c.regla == Regla::Bp, c.usa_abajo()) {
+            u.iter_mut().for_each(|u| *u -= costo[self.s]);
+        }
     }
 
     fn deltas(&self, c: &Conf, t: &mut Trabajo, k: usize, x: &[f32], clase: usize, llega: bool, fx: &Funciones) {
@@ -499,7 +512,7 @@ impl Miembro<'_> {
         for j in (0..c.n.len()).rev() {
             let n = c.n[j];
             self.apical(c, t, k, j);
-            if c.con_abajo && c.regla != Regla::Bp && c.control.is_none() {
+            if c.usa_abajo() {
                 // la división por np.sqrt(entradas) pasa a f64 lo que sigue de esta cuenta
                 self.error_abajo(c, t, k, j, x, fx);
                 let err = &t.ab[t.corte_ab[j]..t.corte_ab[j + 1]];
@@ -507,6 +520,9 @@ impl Miembro<'_> {
                 let raiz = (err.len() as f64).sqrt();
                 for ((q, u), v) in t.u8[..n].iter_mut().zip(&t.u).zip(&t.v) {
                     *q = *u as f64 + c.abajo[self.s] as f64 * (*v as f64 / raiz);
+                }
+                if let Some(costo) = &c.costo {
+                    t.u8[..n].iter_mut().for_each(|q| *q -= costo[self.s] as f64);
                 }
                 let e = &t.e[k][t.corte[j]..t.corte[j + 1]];
                 for ((d, u), e) in t.d[k][t.corte[j]..t.corte[j + 1]].iter_mut().zip(&t.u8).zip(e) {

@@ -77,7 +77,7 @@ pub fn resumen_sueno(c: &Cerebro) -> Value {
 }
 
 /// Lo que se anota en cada ventana de `serie` pasos, además de los spikes por paso.
-trait Ventana: Mundo {
+pub(crate) trait Ventana: Mundo {
     /// Al final de cada paso.
     fn anotar(&mut self) {}
     /// La fila de la ventana: [paso, spikes por paso, energía] o la propia del mundo.
@@ -92,10 +92,10 @@ impl Ventana for montana::Montana {}
 impl Ventana for acrobot::Acrobot {}
 impl Ventana for atrapar::Atrapar {}
 
-struct PongAnotado {
-    m: pong::Pong,
-    golpes: u64,
-    errores: u64,
+pub(crate) struct PongAnotado {
+    pub m: pong::Pong,
+    pub golpes: u64,
+    pub errores: u64,
 }
 
 impl Mundo for PongAnotado {
@@ -177,6 +177,15 @@ fn vivir(mut m: impl Ventana, c: ConfVida, fx: Funciones) -> Result<Value, Strin
             break;
         }
     }
+    let mut r = resumir(&m, &ag, spk, syn, serie, sin_energia, c.estado);
+    if c.registrar {
+        r["registro"] = json!(registro);
+    }
+    Ok(r)
+}
+
+/// Lo que se devuelve de una vida.
+pub(crate) fn resumir(m: &impl Ventana, ag: &Agente, spk: f64, syn: f64, serie: Vec<Value>, sin_energia: Option<u64>, con_estado: bool) -> Value {
     let n = m.t().max(1) as f64;
     let cer = &ag.cerebro;
     let mut r = json!({
@@ -188,13 +197,10 @@ fn vivir(mut m: impl Ventana, c: ConfVida, fx: Funciones) -> Result<Value, Strin
     if let Some(s) = &cer.suf {
         r["suficiencia"] = json!({"cambios": s.cambios, "fallos": s.fallos, "cerrada": s.cerrada});
     }
-    if c.registrar {
-        r["registro"] = json!(registro);
-    }
-    if c.estado {
+    if con_estado {
         r["estado"] = estado(cer);
     }
-    Ok(r)
+    r
 }
 
 /// Corre una vida entera.
