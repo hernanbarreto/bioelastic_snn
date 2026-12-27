@@ -560,3 +560,7 @@ secuencia suf_ram_azar 11011 [('carro', 22428, True, 0.6), ('bajo', 48644, True,
 == 2026-12-27T03:30:34Z correr calle suf,suf_alerta 10003-10013
 == 2026-12-27T03:30:35Z correr quietud suf,suf_alerta 10003-10013
 == 2026-12-27T03:30:36Z fijar pieza
+== 2026-12-27T03:30:39Z correr secuencia RAMAS 11000-11030
+== 2026-12-27T03:30:40Z correr quietud default,RAMAS 11200-11220
+== 2026-12-27T03:30:41Z correr quietud_carro default,RAMAS 11300-11320
+== 2026-12-27T03:30:42Z refutar
