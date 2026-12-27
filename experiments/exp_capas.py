@@ -4,6 +4,7 @@ Bancos (bancos_capas.py), todos de una sola pasada y muestra por muestra: arbol 
 la de pila_capas.py, la del cerebro con las semillas apiladas. Criterios: experiments/capas_criterios.json.
 
   python experiments/exp_capas.py diag arbol                 crédito, saturación, dimensión y lo que se decodifica, por capa
+  python experiments/exp_capas.py diag arbol abajo           lo mismo con cada capa anticipando a la de abajo
   python experiments/exp_capas.py piloto arbol               elige la tasa de cada condición, semillas 12000 a 12003
   python experiments/exp_capas.py fijar                      escribe las tasas elegidas en results/capas/tasas.json
   python experiments/exp_capas.py medir arbol 13000-13019    las condiciones con su tasa, en tandas de 5 semillas, con caché
@@ -128,7 +129,8 @@ def _cache(ruta, hacer):
 
 
 # ---------------------------------------------------------------------- diagnóstico
-def diagnostico(banco, n=40000, semillas=(12000, 12001, 12002)):
+def diagnostico(banco, n=40000, semillas=(12000, 12001, 12002), abajo=False):
+    """abajo: en lugar de la grilla de reglas y capas, tres capas con el punto 3 solo y sumado a la forma."""
     S = sinapsis(banco, (64, 64, 64))
     anchos = {1: (ancho_igual(banco, S),), 2: None, 3: (64, 64, 64), 4: None}
     for L in (2, 4):
@@ -137,6 +139,10 @@ def diagnostico(banco, n=40000, semillas=(12000, 12001, 12002)):
     e = 0.03 if banco == "arbol" else 0.01
     casos = [(f"{nombre}_{L}", anchos[L], kw) for nombre, kw in (("azar", dict(regla="res")), ("hoy", {}), ("forma", FORMA),
                                                                  ("bp", dict(regla="bp"))) for L in (1, 2, 3, 4)]
+    if abajo:
+        ab = dict(FORMA, entrada_lineal=banco != "arbol")
+        casos = [(f"abajo_solo_{w}", anchos[3], dict(ab, lectura="todas", relevo=0.0, abajo=w)) for w in (0.1, 1.0)]
+        casos += [(f"forma_abajo_{w}", anchos[3], dict(ab, abajo=w)) for w in (0.1, 1.0)]
     filas = {}
     for nom, a, kw in casos:
         # hoy y bp con la mejor de dos tasas por acierto en línea al final: la baja favorece a las profundas y la alta a las anchas
@@ -259,7 +265,7 @@ def veredicto():
 if __name__ == "__main__":
     q, *a = sys.argv[1:]
     if q == "diag":
-        diagnostico(a[0])
+        diagnostico(a[0], abajo="abajo" in a[1:])
     elif q == "piloto":
         for b in (a or BANCOS):
             piloto(b)
