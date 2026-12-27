@@ -1576,3 +1576,12 @@ nothing to commit, working tree clean
    montana v04 41020 {'final': -176.1186, 'media': -188.9017, 'gasto': -0.0011}
    montana sin_vuelta 41020 {'final': -174.5091, 'media': -189.3112, 'gasto': -0.001}
    montana sin_sueno 41020 {'final': -196.0332, 'media': -198.1521, 'gasto': -0.001}
+   montana logodds_sin_modos 41020 {'final': -195.0534, 'media': -198.4811, 'gasto': -0.0011}
+   montana h3c_sin_modos 41020 {'final': -184.0474, 'media': -195.8279, 'gasto': -0.001}
+   montana default 41040 {'final': -200.0, 'media': -200.0, 'gasto': -0.001}
+   montana v04 41040 {'final': -172.2159, 'media': -186.4598, 'gasto': -0.0011}
+   montana sin_vuelta 41040 {'final': -183.0482, 'media': -191.5336, 'gasto': -0.001}
+   montana sin_sueno 41040 {'final': -200.0, 'media': -200.0, 'gasto': -0.001}
+   montana logodds_sin_modos 41040 {'final': -196.8709, 'media': -199.3017, 'gasto': -0.001}
+   montana h3c_sin_modos 41040 {'final': -196.2025, 'media': -199.2928, 'gasto': -0.001}
+   montana default 41060 {'final': -200.0, 'media': -200.0, 'gasto': -0.001}
