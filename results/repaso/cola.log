@@ -6119,3 +6119,4 @@ quietud_carro duerme 25899 [('carro', 11369, True, 0.302), ('carro', 100000, Fal
 quietud_carro suf_ram_rec2 25899 [('carro', 14713, True, 0.366), ('carro', 100000, False, 0.964)] 0.9 s
 quietud_carro suf_ram_rec2_man 25899 [('carro', 17425, True, 0.394), ('carro', 100000, False, 0.972)] 0.8 s
 quietud_carro suf_ram_rec2_man_got 25899 [('carro', 11156, True, 0.33), ('carro', 100000, False, 0.988)] 1.1 s
+w4 26000 26400 listo
