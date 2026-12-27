@@ -1,0 +1,348 @@
+== 2026-12-26T22:36:39Z bash experiments/esperar_turno.sh env PIEZA=sil FORMA=sus python3 experiments/medir_silencio.py correr
+ncur_base_s5300 vida 8635 pred 0.89 aprender/paso 5.52e-04 cpu 7 s
+ncur_sus_s5300 vida 30000 pred 0.94 aprender/paso 6.07e-04 cpu 25 s
+ncur_base_s5301 vida 30000 pred 0.97 aprender/paso 5.77e-04 cpu 23 s
+ncur_sus_s5301 vida 30000 pred 0.94 aprender/paso 4.99e-04 cpu 22 s
+ncur_base_s5302 vida 30000 pred 0.96 aprender/paso 4.46e-04 cpu 21 s
+ncur_sus_s5302 vida 30000 pred 0.96 aprender/paso 4.17e-04 cpu 23 s
+ncur_base_s5303 vida 30000 pred 0.92 aprender/paso 5.90e-04 cpu 21 s
+ncur_sus_s5303 vida 26213 pred 0.93 aprender/paso 3.83e-04 cpu 17 s
+ncur_base_s5304 vida 20569 pred 0.93 aprender/paso 4.83e-04 cpu 15 s
+== 2026-12-26T22:43:56Z bash experiments/esperar_turno.sh env PIEZA=sil FORMA=sus python3 experiments/medir_silencio.py correr
+ncur_sus_s5304 vida 30000 pred 0.96 aprender/paso 3.86e-04 cpu 22 s
+ncur_base_s5305 vida 30000 pred 0.94 aprender/paso 4.31e-04 cpu 18 s
+ncur_sus_s5305 vida 30000 pred 0.96 aprender/paso 4.05e-04 cpu 23 s
+ncur_base_s5306 vida 30000 pred 0.95 aprender/paso 6.05e-04 cpu 23 s
+ncur_sus_s5306 vida 30000 pred 0.93 aprender/paso 4.47e-04 cpu 22 s
+ncur_base_s5307 vida 30000 pred 0.97 aprender/paso 6.00e-04 cpu 21 s
+ncur_sus_s5307 vida 30000 pred 0.98 aprender/paso 4.74e-04 cpu 23 s
+ncur_base_s5308 vida 12217 pred 0.91 aprender/paso 4.84e-04 cpu 10 s
+ncur_sus_s5308 vida 30000 pred 0.97 aprender/paso 4.86e-04 cpu 24 s
+ncur_base_s5309 vida 30000 pred 0.95 aprender/paso 4.79e-04 cpu 21 s
+== 2026-12-26T23:45:54Z bash experiments/esperar_turno.sh env PIEZA=sil FORMA=sus python3 experiments/medir_silencio.py correr
+ncur_sus_s5309 vida 30000 pred 0.93 aprender/paso 5.02e-04 cpu 21 s
+ncur_base_s5310 vida 18859 pred 0.93 aprender/paso 3.40e-04 cpu 12 s
+ncur_sus_s5310 vida 30000 pred 0.95 aprender/paso 3.90e-04 cpu 20 s
+ncur_base_s5311 vida 30000 pred 0.97 aprender/paso 5.33e-04 cpu 20 s
+ncur_sus_s5311 vida 22222 pred 0.93 aprender/paso 5.39e-04 cpu 16 s
+ncur_base_s5312 vida 30000 pred 0.96 aprender/paso 4.51e-04 cpu 19 s
+ncur_sus_s5312 vida 30000 pred 0.95 aprender/paso 4.42e-04 cpu 21 s
+ncur_base_s5313 vida 30000 pred 0.95 aprender/paso 5.13e-04 cpu 16 s
+ncur_sus_s5313 vida 30000 pred 0.95 aprender/paso 5.12e-04 cpu 21 s
+ncur_base_s5314 vida 30000 pred 0.94 aprender/paso 4.39e-04 cpu 20 s
+ncur_sus_s5314 vida 30000 pred 0.95 aprender/paso 4.57e-04 cpu 23 s
+ncur_base_s5315 vida 30000 pred 0.94 aprender/paso 5.67e-04 cpu 21 s
+ncur_sus_s5315 vida 30000 pred 0.95 aprender/paso 4.39e-04 cpu 19 s
+ncur_base_s5316 vida 30000 pred 0.97 aprender/paso 6.51e-04 cpu 20 s
+ncur_sus_s5316 vida 30000 pred 0.98 aprender/paso 5.96e-04 cpu 22 s
+ncur_base_s5317 vida 30000 pred 0.94 aprender/paso 6.15e-04 cpu 21 s
+ncur_sus_s5317 vida 30000 pred 0.95 aprender/paso 5.81e-04 cpu 22 s
+ncur_base_s5318 vida 30000 pred 0.94 aprender/paso 5.80e-04 cpu 21 s
+ncur_sus_s5318 vida 30000 pred 0.95 aprender/paso 4.91e-04 cpu 19 s
+ncur_base_s5319 vida 30000 pred 0.97 aprender/paso 5.03e-04 cpu 20 s
+ncur_sus_s5319 vida 30000 pred 0.96 aprender/paso 4.62e-04 cpu 23 s
+ncur_base_s5320 vida 30000 pred 0.96 aprender/paso 4.62e-04 cpu 21 s
+ncur_sus_s5320 vida 30000 pred 0.96 aprender/paso 4.23e-04 cpu 21 s
+ncur_base_s5321 vida 30000 pred 0.91 aprender/paso 4.88e-04 cpu 20 s
+ncur_sus_s5321 vida 30000 pred 0.92 aprender/paso 5.24e-04 cpu 21 s
+ncur_base_s5322 vida 30000 pred 0.97 aprender/paso 4.22e-04 cpu 19 s
+ncur_sus_s5322 vida 30000 pred 0.96 aprender/paso 5.44e-04 cpu 22 s
+ncur_base_s5323 vida 30000 pred 0.93 aprender/paso 5.55e-04 cpu 20 s
+ncur_sus_s5323 vida 24882 pred 0.92 aprender/paso 4.88e-04 cpu 16 s
+ncur_base_s5324 vida 30000 pred 0.96 aprender/paso 3.96e-04 cpu 19 s
+ncur_sus_s5324 vida 30000 pred 0.96 aprender/paso 5.20e-04 cpu 22 s
+ncur_base_s5325 vida 30000 pred 0.96 aprender/paso 5.59e-04 cpu 21 s
+ncur_sus_s5325 vida 30000 pred 0.96 aprender/paso 5.57e-04 cpu 20 s
+ncur_base_s5326 vida 21499 pred 0.93 aprender/paso 6.56e-04 cpu 17 s
+ncur_sus_s5326 vida 30000 pred 0.95 aprender/paso 4.47e-04 cpu 23 s
+ncur_base_s5327 vida 30000 pred 0.95 aprender/paso 4.45e-04 cpu 22 s
+ncur_sus_s5327 vida 30000 pred 0.97 aprender/paso 4.25e-04 cpu 20 s
+ncur_base_s5328 vida 30000 pred 0.95 aprender/paso 3.87e-04 cpu 19 s
+ncur_sus_s5328 vida 30000 pred 0.94 aprender/paso 3.94e-04 cpu 19 s
+ncur_base_s5329 vida 30000 pred 0.96 aprender/paso 5.01e-04 cpu 19 s
+ncur_sus_s5329 vida 10137 pred 0.89 aprender/paso 7.40e-04 cpu 8 s
+ncur_base_s5330 vida 30000 pred 0.95 aprender/paso 4.57e-04 cpu 20 s
+ncur_sus_s5330 vida 30000 pred 0.96 aprender/paso 3.83e-04 cpu 22 s
+ncur_base_s5331 vida 30000 pred 0.95 aprender/paso 5.96e-04 cpu 21 s
+ncur_sus_s5331 vida 30000 pred 0.95 aprender/paso 4.67e-04 cpu 22 s
+ncur_base_s5332 vida 30000 pred 0.95 aprender/paso 5.16e-04 cpu 22 s
+ncur_sus_s5332 vida 30000 pred 0.97 aprender/paso 4.75e-04 cpu 23 s
+ncur_base_s5333 vida 30000 pred 0.94 aprender/paso 5.42e-04 cpu 21 s
+ncur_sus_s5333 vida 30000 pred 0.94 aprender/paso 5.11e-04 cpu 22 s
+ncur_base_s5334 vida 30000 pred 0.97 aprender/paso 4.47e-04 cpu 21 s
+ncur_sus_s5334 vida 30000 pred 0.94 aprender/paso 4.99e-04 cpu 20 s
+ncur_base_s5335 vida 30000 pred 0.97 aprender/paso 3.88e-04 cpu 21 s
+ncur_sus_s5335 vida 30000 pred 0.96 aprender/paso 3.79e-04 cpu 22 s
+ncur_base_s5336 vida 30000 pred 0.96 aprender/paso 5.16e-04 cpu 21 s
+ncur_sus_s5336 vida 30000 pred 0.96 aprender/paso 5.48e-04 cpu 24 s
+ncur_base_s5337 vida 30000 pred 0.96 aprender/paso 3.78e-04 cpu 19 s
+ncur_sus_s5337 vida 25829 pred 0.92 aprender/paso 5.05e-04 cpu 19 s
+ncur_base_s5338 vida 30000 pred 0.96 aprender/paso 5.57e-04 cpu 21 s
+ncur_sus_s5338 vida 30000 pred 0.95 aprender/paso 4.61e-04 cpu 23 s
+ncur_base_s5339 vida 30000 pred 0.94 aprender/paso 5.18e-04 cpu 21 s
+ncur_sus_s5339 vida 30000 pred 0.96 aprender/paso 4.63e-04 cpu 23 s
+ncur_base_s5340 vida 30000 pred 0.95 aprender/paso 3.82e-04 cpu 19 s
+ncur_sus_s5340 vida 30000 pred 0.96 aprender/paso 3.86e-04 cpu 21 s
+ncur_base_s5341 vida 30000 pred 0.97 aprender/paso 5.03e-04 cpu 21 s
+ncur_sus_s5341 vida 30000 pred 0.97 aprender/paso 4.96e-04 cpu 22 s
+ncur_base_s5342 vida 30000 pred 0.94 aprender/paso 5.16e-04 cpu 21 s
+ncur_sus_s5342 vida 30000 pred 0.96 aprender/paso 5.28e-04 cpu 22 s
+ncur_base_s5343 vida 30000 pred 0.97 aprender/paso 6.39e-04 cpu 21 s
+ncur_sus_s5343 vida 30000 pred 0.96 aprender/paso 4.26e-04 cpu 22 s
+ncur_base_s5344 vida 30000 pred 0.97 aprender/paso 5.12e-04 cpu 21 s
+ncur_sus_s5344 vida 30000 pred 0.97 aprender/paso 4.83e-04 cpu 22 s
+ncur_base_s5345 vida 30000 pred 0.95 aprender/paso 5.93e-04 cpu 21 s
+ncur_sus_s5345 vida 30000 pred 0.95 aprender/paso 4.53e-04 cpu 21 s
+ncur_base_s5346 vida 30000 pred 0.95 aprender/paso 4.63e-04 cpu 18 s
+ncur_sus_s5346 vida 30000 pred 0.96 aprender/paso 4.56e-04 cpu 22 s
+ncur_base_s5347 vida 30000 pred 0.95 aprender/paso 3.70e-04 cpu 19 s
+ncur_sus_s5347 vida 30000 pred 0.95 aprender/paso 3.64e-04 cpu 23 s
+ncur_base_s5348 vida 30000 pred 0.94 aprender/paso 6.07e-04 cpu 21 s
+ncur_sus_s5348 vida 30000 pred 0.94 aprender/paso 4.80e-04 cpu 23 s
+ncur_base_s5349 vida 30000 pred 0.93 aprender/paso 5.48e-04 cpu 21 s
+ncur_sus_s5349 vida 30000 pred 0.94 aprender/paso 5.49e-04 cpu 24 s
+ncur_base_s5350 vida 30000 pred 0.96 aprender/paso 4.68e-04 cpu 20 s
+ncur_sus_s5350 vida 30000 pred 0.96 aprender/paso 4.58e-04 cpu 22 s
+ncur_base_s5351 vida 30000 pred 0.97 aprender/paso 4.76e-04 cpu 21 s
+ncur_sus_s5351 vida 27612 pred 0.96 aprender/paso 5.18e-04 cpu 22 s
+ncur_base_s5352 vida 30000 pred 0.97 aprender/paso 5.06e-04 cpu 19 s
+ncur_sus_s5352 vida 30000 pred 0.96 aprender/paso 4.83e-04 cpu 18 s
+ncur_base_s5353 vida 30000 pred 0.96 aprender/paso 5.51e-04 cpu 21 s
+ncur_sus_s5353 vida 30000 pred 0.96 aprender/paso 4.75e-04 cpu 23 s
+ncur_base_s5354 vida 25139 pred 0.93 aprender/paso 5.40e-04 cpu 17 s
+ncur_sus_s5354 vida 27023 pred 0.96 aprender/paso 4.77e-04 cpu 20 s
+ncur_base_s5355 vida 30000 pred 0.96 aprender/paso 5.22e-04 cpu 21 s
+ncur_sus_s5355 vida 30000 pred 0.97 aprender/paso 5.26e-04 cpu 20 s
+ncur_base_s5356 vida 30000 pred 0.96 aprender/paso 4.09e-04 cpu 19 s
+ncur_sus_s5356 vida 30000 pred 0.96 aprender/paso 4.89e-04 cpu 24 s
+ncur_base_s5357 vida 30000 pred 0.96 aprender/paso 4.31e-04 cpu 20 s
+ncur_sus_s5357 vida 30000 pred 0.95 aprender/paso 4.62e-04 cpu 22 s
+ncur_base_s5358 vida 30000 pred 0.95 aprender/paso 5.71e-04 cpu 19 s
+ncur_sus_s5358 vida 30000 pred 0.95 aprender/paso 4.60e-04 cpu 22 s
+ncur_base_s5359 vida 17977 pred 0.92 aprender/paso 5.54e-04 cpu 12 s
+ncur_sus_s5359 vida 30000 pred 0.97 aprender/paso 5.60e-04 cpu 21 s
+ncur_base_s5360 vida 8854 pred 0.89 aprender/paso 9.05e-04 cpu 7 s
+ncur_sus_s5360 vida 30000 pred 0.96 aprender/paso 4.59e-04 cpu 22 s
+ncur_base_s5361 vida 28859 pred 0.93 aprender/paso 5.91e-04 cpu 20 s
+ncur_sus_s5361 vida 20338 pred 0.93 aprender/paso 5.51e-04 cpu 14 s
+ncur_base_s5362 vida 30000 pred 0.96 aprender/paso 5.65e-04 cpu 21 s
+ncur_sus_s5362 vida 30000 pred 0.96 aprender/paso 3.99e-04 cpu 23 s
+ncur_base_s5363 vida 30000 pred 0.96 aprender/paso 6.31e-04 cpu 22 s
+ncur_sus_s5363 vida 30000 pred 0.96 aprender/paso 5.88e-04 cpu 22 s
+ncur_base_s5364 vida 30000 pred 0.96 aprender/paso 5.57e-04 cpu 22 s
+ncur_sus_s5364 vida 30000 pred 0.97 aprender/paso 4.95e-04 cpu 22 s
+ncur_base_s5365 vida 14143 pred 0.95 aprender/paso 5.30e-04 cpu 9 s
+ncur_sus_s5365 vida 30000 pred 0.93 aprender/paso 5.97e-04 cpu 23 s
+ncur_base_s5366 vida 30000 pred 0.93 aprender/paso 4.20e-04 cpu 21 s
+ncur_sus_s5366 vida 30000 pred 0.93 aprender/paso 4.73e-04 cpu 22 s
+ncur_base_s5367 vida 30000 pred 0.96 aprender/paso 4.86e-04 cpu 21 s
+ncur_sus_s5367 vida 18822 pred 0.94 aprender/paso 5.11e-04 cpu 12 s
+ncur_base_s5368 vida 30000 pred 0.97 aprender/paso 4.51e-04 cpu 19 s
+ncur_sus_s5368 vida 30000 pred 0.95 aprender/paso 4.29e-04 cpu 22 s
+ncur_base_s5369 vida 30000 pred 0.97 aprender/paso 3.99e-04 cpu 20 s
+ncur_sus_s5369 vida 30000 pred 0.96 aprender/paso 4.56e-04 cpu 20 s
+ncur_base_s5370 vida 30000 pred 0.94 aprender/paso 5.62e-04 cpu 22 s
+ncur_sus_s5370 vida 30000 pred 0.95 aprender/paso 5.04e-04 cpu 23 s
+ncur_base_s5371 vida 30000 pred 0.94 aprender/paso 3.91e-04 cpu 21 s
+ncur_sus_s5371 vida 30000 pred 0.93 aprender/paso 4.53e-04 cpu 23 s
+ncur_base_s5372 vida 6751 pred 0.86 aprender/paso 9.85e-04 cpu 6 s
+ncur_sus_s5372 vida 30000 pred 0.94 aprender/paso 4.34e-04 cpu 20 s
+ncur_base_s5373 vida 30000 pred 0.95 aprender/paso 4.50e-04 cpu 20 s
+ncur_sus_s5373 vida 30000 pred 0.93 aprender/paso 4.10e-04 cpu 21 s
+ncur_base_s5374 vida 7219 pred 0.87 aprender/paso 6.28e-04 cpu 5 s
+ncur_sus_s5374 vida 30000 pred 0.96 aprender/paso 3.87e-04 cpu 22 s
+ncur_base_s5375 vida 30000 pred 0.97 aprender/paso 4.99e-04 cpu 19 s
+ncur_sus_s5375 vida 30000 pred 0.97 aprender/paso 4.63e-04 cpu 21 s
+ncur_base_s5376 vida 12646 pred 0.93 aprender/paso 5.57e-04 cpu 9 s
+ncur_sus_s5376 vida 30000 pred 0.95 aprender/paso 4.43e-04 cpu 20 s
+ncur_base_s5377 vida 30000 pred 0.97 aprender/paso 4.50e-04 cpu 18 s
+ncur_sus_s5377 vida 27123 pred 0.95 aprender/paso 5.22e-04 cpu 19 s
+ncur_base_s5378 vida 30000 pred 0.94 aprender/paso 5.75e-04 cpu 21 s
+ncur_sus_s5378 vida 30000 pred 0.94 aprender/paso 5.02e-04 cpu 23 s
+ncur_base_s5379 vida 30000 pred 0.95 aprender/paso 4.85e-04 cpu 20 s
+ncur_sus_s5379 vida 30000 pred 0.94 aprender/paso 4.57e-04 cpu 23 s
+ncur_base_s5380 vida 30000 pred 0.94 aprender/paso 3.75e-04 cpu 20 s
+ncur_sus_s5380 vida 23096 pred 0.95 aprender/paso 5.56e-04 cpu 15 s
+ncur_base_s5381 vida 30000 pred 0.96 aprender/paso 4.05e-04 cpu 21 s
+ncur_sus_s5381 vida 15408 pred 0.91 aprender/paso 4.38e-04 cpu 12 s
+ncur_base_s5382 vida 30000 pred 0.97 aprender/paso 4.64e-04 cpu 22 s
+ncur_sus_s5382 vida 30000 pred 0.95 aprender/paso 4.38e-04 cpu 22 s
+ncur_base_s5383 vida 30000 pred 0.95 aprender/paso 4.90e-04 cpu 20 s
+ncur_sus_s5383 vida 30000 pred 0.97 aprender/paso 5.52e-04 cpu 24 s
+ncur_base_s5384 vida 21628 pred 0.94 aprender/paso 4.87e-04 cpu 15 s
+ncur_sus_s5384 vida 30000 pred 0.96 aprender/paso 4.38e-04 cpu 23 s
+ncur_base_s5385 vida 30000 pred 0.94 aprender/paso 4.79e-04 cpu 22 s
+ncur_sus_s5385 vida 30000 pred 0.94 aprender/paso 6.34e-04 cpu 25 s
+ncur_base_s5386 vida 30000 pred 0.97 aprender/paso 4.63e-04 cpu 20 s
+ncur_sus_s5386 vida 30000 pred 0.93 aprender/paso 4.47e-04 cpu 23 s
+ncur_base_s5387 vida 30000 pred 0.96 aprender/paso 4.62e-04 cpu 21 s
+ncur_sus_s5387 vida 30000 pred 0.97 aprender/paso 4.15e-04 cpu 21 s
+ncur_base_s5388 vida 30000 pred 0.94 aprender/paso 4.17e-04 cpu 19 s
+ncur_sus_s5388 vida 30000 pred 0.95 aprender/paso 4.34e-04 cpu 22 s
+ncur_base_s5389 vida 30000 pred 0.95 aprender/paso 4.62e-04 cpu 19 s
+ncur_sus_s5389 vida 30000 pred 0.95 aprender/paso 5.40e-04 cpu 21 s
+ncur_base_s5390 vida 18666 pred 0.96 aprender/paso 4.29e-04 cpu 13 s
+ncur_sus_s5390 vida 30000 pred 0.96 aprender/paso 4.36e-04 cpu 21 s
+ncur_base_s5391 vida 30000 pred 0.95 aprender/paso 4.32e-04 cpu 19 s
+ncur_sus_s5391 vida 30000 pred 0.97 aprender/paso 4.66e-04 cpu 24 s
+ncur_base_s5392 vida 30000 pred 0.96 aprender/paso 5.18e-04 cpu 21 s
+ncur_sus_s5392 vida 30000 pred 0.95 aprender/paso 4.81e-04 cpu 22 s
+ncur_base_s5393 vida 30000 pred 0.97 aprender/paso 5.73e-04 cpu 21 s
+ncur_sus_s5393 vida 30000 pred 0.96 aprender/paso 5.26e-04 cpu 22 s
+ncur_base_s5394 vida 30000 pred 0.96 aprender/paso 4.03e-04 cpu 21 s
+ncur_sus_s5394 vida 30000 pred 0.95 aprender/paso 4.12e-04 cpu 23 s
+ncur_base_s5395 vida 28892 pred 0.97 aprender/paso 4.70e-04 cpu 21 s
+ncur_sus_s5395 vida 30000 pred 0.98 aprender/paso 4.75e-04 cpu 23 s
+ncur_base_s5396 vida 30000 pred 0.95 aprender/paso 6.14e-04 cpu 22 s
+ncur_sus_s5396 vida 30000 pred 0.96 aprender/paso 5.95e-04 cpu 25 s
+ncur_base_s5397 vida 30000 pred 0.95 aprender/paso 5.45e-04 cpu 22 s
+ncur_sus_s5397 vida 30000 pred 0.95 aprender/paso 5.58e-04 cpu 23 s
+ncur_base_s5398 vida 30000 pred 0.95 aprender/paso 3.59e-04 cpu 19 s
+ncur_sus_s5398 vida 30000 pred 0.93 aprender/paso 4.02e-04 cpu 23 s
+ncur_base_s5399 vida 30000 pred 0.95 aprender/paso 5.85e-04 cpu 22 s
+ncur_sus_s5399 vida 30000 pred 0.96 aprender/paso 5.30e-04 cpu 19 s
+ncur_base_s5400 vida 19681 pred 0.95 aprender/paso 4.63e-04 cpu 14 s
+ncur_sus_s5400 vida 30000 pred 0.98 aprender/paso 4.63e-04 cpu 23 s
+ncur_base_s5401 vida 30000 pred 0.95 aprender/paso 5.13e-04 cpu 20 s
+ncur_sus_s5401 vida 30000 pred 0.96 aprender/paso 5.00e-04 cpu 25 s
+ncur_base_s5402 vida 30000 pred 0.96 aprender/paso 4.04e-04 cpu 23 s
+ncur_sus_s5402 vida 30000 pred 0.96 aprender/paso 4.28e-04 cpu 23 s
+ncur_base_s5403 vida 30000 pred 0.96 aprender/paso 6.39e-04 cpu 22 s
+ncur_sus_s5403 vida 19677 pred 0.94 aprender/paso 5.69e-04 cpu 17 s
+ncur_base_s5404 vida 30000 pred 0.96 aprender/paso 4.24e-04 cpu 22 s
+ncur_sus_s5404 vida 30000 pred 0.95 aprender/paso 5.00e-04 cpu 25 s
+ncur_base_s5405 vida 30000 pred 0.96 aprender/paso 5.39e-04 cpu 23 s
+ncur_sus_s5405 vida 14169 pred 0.92 aprender/paso 8.93e-04 cpu 12 s
+ncur_base_s5406 vida 30000 pred 0.96 aprender/paso 4.53e-04 cpu 22 s
+ncur_sus_s5406 vida 30000 pred 0.94 aprender/paso 4.67e-04 cpu 24 s
+ncur_base_s5407 vida 30000 pred 0.94 aprender/paso 4.14e-04 cpu 22 s
+ncur_sus_s5407 vida 14353 pred 0.93 aprender/paso 5.32e-04 cpu 11 s
+ncur_base_s5408 vida 30000 pred 0.94 aprender/paso 3.58e-04 cpu 21 s
+ncur_sus_s5408 vida 30000 pred 0.97 aprender/paso 4.38e-04 cpu 24 s
+ncur_base_s5409 vida 18113 pred 0.94 aprender/paso 4.47e-04 cpu 14 s
+ncur_sus_s5409 vida 30000 pred 0.96 aprender/paso 5.21e-04 cpu 24 s
+ncur_base_s5410 vida 22039 pred 0.94 aprender/paso 4.65e-04 cpu 16 s
+ncur_sus_s5410 vida 22647 pred 0.95 aprender/paso 4.09e-04 cpu 18 s
+ncur_base_s5411 vida 30000 pred 0.95 aprender/paso 5.46e-04 cpu 22 s
+ncur_sus_s5411 vida 30000 pred 0.97 aprender/paso 4.12e-04 cpu 21 s
+ncur_base_s5412 vida 30000 pred 0.95 aprender/paso 4.66e-04 cpu 22 s
+ncur_sus_s5412 vida 30000 pred 0.96 aprender/paso 3.85e-04 cpu 24 s
+ncur_base_s5413 vida 30000 pred 0.95 aprender/paso 4.34e-04 cpu 22 s
+ncur_sus_s5413 vida 30000 pred 0.94 aprender/paso 4.85e-04 cpu 22 s
+ncur_base_s5414 vida 30000 pred 0.95 aprender/paso 4.99e-04 cpu 22 s
+ncur_sus_s5414 vida 30000 pred 0.94 aprender/paso 6.87e-04 cpu 26 s
+ncur_base_s5415 vida 30000 pred 0.93 aprender/paso 4.80e-04 cpu 24 s
+ncur_sus_s5415 vida 24195 pred 0.94 aprender/paso 5.38e-04 cpu 20 s
+ncur_base_s5416 vida 30000 pred 0.93 aprender/paso 3.94e-04 cpu 22 s
+ncur_sus_s5416 vida 5420 pred 0.82 aprender/paso 6.29e-04 cpu 5 s
+ncur_base_s5417 vida 30000 pred 0.95 aprender/paso 4.75e-04 cpu 22 s
+ncur_sus_s5417 vida 30000 pred 0.96 aprender/paso 6.47e-04 cpu 26 s
+ncur_base_s5418 vida 30000 pred 0.96 aprender/paso 5.30e-04 cpu 25 s
+ncur_sus_s5418 vida 30000 pred 0.97 aprender/paso 4.76e-04 cpu 26 s
+ncur_base_s5419 vida 30000 pred 0.96 aprender/paso 4.91e-04 cpu 20 s
+ncur_sus_s5419 vida 30000 pred 0.92 aprender/paso 5.89e-04 cpu 22 s
+ncur_base_s5420 vida 30000 pred 0.93 aprender/paso 5.70e-04 cpu 21 s
+ncur_sus_s5420 vida 24988 pred 0.93 aprender/paso 8.05e-04 cpu 21 s
+ncur_base_s5421 vida 30000 pred 0.96 aprender/paso 5.75e-04 cpu 22 s
+ncur_sus_s5421 vida 21523 pred 0.95 aprender/paso 5.16e-04 cpu 16 s
+ncur_base_s5422 vida 30000 pred 0.95 aprender/paso 3.94e-04 cpu 20 s
+ncur_sus_s5422 vida 30000 pred 0.95 aprender/paso 3.93e-04 cpu 22 s
+ncur_base_s5423 vida 30000 pred 0.95 aprender/paso 4.14e-04 cpu 22 s
+ncur_sus_s5423 vida 30000 pred 0.94 aprender/paso 3.86e-04 cpu 24 s
+ncur_base_s5424 vida 23894 pred 0.90 aprender/paso 6.73e-04 cpu 18 s
+ncur_sus_s5424 vida 30000 pred 0.93 aprender/paso 4.29e-04 cpu 23 s
+ncur_base_s5425 vida 30000 pred 0.96 aprender/paso 5.69e-04 cpu 23 s
+ncur_sus_s5425 vida 30000 pred 0.97 aprender/paso 5.33e-04 cpu 23 s
+ncur_base_s5426 vida 30000 pred 0.96 aprender/paso 3.93e-04 cpu 21 s
+ncur_sus_s5426 vida 30000 pred 0.95 aprender/paso 4.38e-04 cpu 23 s
+ncur_base_s5427 vida 30000 pred 0.96 aprender/paso 5.09e-04 cpu 23 s
+ncur_sus_s5427 vida 22542 pred 0.96 aprender/paso 4.22e-04 cpu 18 s
+ncur_base_s5428 vida 27460 pred 0.94 aprender/paso 4.31e-04 cpu 20 s
+ncur_sus_s5428 vida 19991 pred 0.92 aprender/paso 4.42e-04 cpu 17 s
+ncur_base_s5429 vida 30000 pred 0.95 aprender/paso 4.21e-04 cpu 22 s
+ncur_sus_s5429 vida 30000 pred 0.96 aprender/paso 4.95e-04 cpu 23 s
+ncur_base_s5430 vida 30000 pred 0.95 aprender/paso 5.02e-04 cpu 23 s
+ncur_sus_s5430 vida 30000 pred 0.96 aprender/paso 4.43e-04 cpu 22 s
+ncur_base_s5431 vida 30000 pred 0.96 aprender/paso 5.46e-04 cpu 22 s
+ncur_sus_s5431 vida 30000 pred 0.96 aprender/paso 4.42e-04 cpu 21 s
+ncur_base_s5432 vida 30000 pred 0.96 aprender/paso 4.07e-04 cpu 23 s
+ncur_sus_s5432 vida 27559 pred 0.96 aprender/paso 4.71e-04 cpu 24 s
+ncur_base_s5433 vida 30000 pred 0.96 aprender/paso 4.66e-04 cpu 27 s
+ncur_sus_s5433 vida 30000 pred 0.95 aprender/paso 5.40e-04 cpu 26 s
+ncur_base_s5434 vida 30000 pred 0.95 aprender/paso 4.13e-04 cpu 24 s
+ncur_sus_s5434 vida 30000 pred 0.96 aprender/paso 4.19e-04 cpu 24 s
+ncur_base_s5435 vida 11847 pred 0.93 aprender/paso 5.42e-04 cpu 10 s
+ncur_sus_s5435 vida 30000 pred 0.97 aprender/paso 3.63e-04 cpu 22 s
+montana default s4300 cpu 61s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 941.737
+montana sus s4300 cpu 68s final -185.180 llega False pasos_hasta 100000.000 exitos 138 alguna_cima True primer_exito 3156.000 primer_exito_episodio 16.000 episodios 531 spikes 1059.031
+montana default s4301 cpu 65s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 938.742
+montana sus s4301 cpu 68s final -189.040 llega False pasos_hasta 100000.000 exitos 121 alguna_cima True primer_exito 3723.000 primer_exito_episodio 19.000 episodios 527 spikes 947.170
+montana default s4302 cpu 59s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 990.887
+montana sus s4302 cpu 67s final -193.860 llega False pasos_hasta 100000.000 exitos 82 alguna_cima True primer_exito 1375.000 primer_exito_episodio 7.000 episodios 516 spikes 987.460
+montana default s4303 cpu 64s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1113.792
+montana sus s4303 cpu 69s final -181.720 llega False pasos_hasta 100000.000 exitos 128 alguna_cima True primer_exito 1367.000 primer_exito_episodio 7.000 episodios 531 spikes 1051.889
+montana default s4304 cpu 62s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1026.791
+montana sus s4304 cpu 66s final -157.980 llega True pasos_hasta 98227.000 exitos 199 alguna_cima True primer_exito 5378.000 primer_exito_episodio 27.000 episodios 546 spikes 1163.379
+montana default s4305 cpu 62s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 905.692
+montana sus s4305 cpu 65s final -193.160 llega False pasos_hasta 100000.000 exitos 112 alguna_cima True primer_exito 4964.000 primer_exito_episodio 25.000 episodios 517 spikes 958.393
+montana default s4306 cpu 60s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 933.746
+montana sus s4306 cpu 64s final -141.730 llega True pasos_hasta 91924.000 exitos 241 alguna_cima True primer_exito 5149.000 primer_exito_episodio 26.000 episodios 558 spikes 1060.689
+montana default s4307 cpu 61s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 902.354
+montana sus s4307 cpu 66s final -131.300 llega True pasos_hasta 70378.000 exitos 375 alguna_cima True primer_exito 2968.000 primer_exito_episodio 15.000 episodios 601 spikes 1066.864
+montana default s4308 cpu 63s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1013.466
+montana sus s4308 cpu 73s final -196.070 llega False pasos_hasta 100000.000 exitos 95 alguna_cima True primer_exito 3319.000 primer_exito_episodio 17.000 episodios 515 spikes 1102.802
+montana default s4309 cpu 68s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 946.556
+montana sus s4309 cpu 69s final -184.190 llega False pasos_hasta 100000.000 exitos 146 alguna_cima True primer_exito 4193.000 primer_exito_episodio 21.000 episodios 531 spikes 977.714
+montana default s4310 cpu 70s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 841.220
+montana sus s4310 cpu 80s final -191.690 llega False pasos_hasta 100000.000 exitos 105 alguna_cima True primer_exito 9162.000 primer_exito_episodio 46.000 episodios 520 spikes 922.269
+montana default s4311 cpu 64s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1054.621
+montana sus s4311 cpu 69s final -200.000 llega False pasos_hasta 100000.000 exitos 60 alguna_cima True primer_exito 10722.000 primer_exito_episodio 54.000 episodios 513 spikes 1123.261
+montana default s4312 cpu 61s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1066.383
+montana sus s4312 cpu 84s final -188.280 llega False pasos_hasta 100000.000 exitos 121 alguna_cima True primer_exito 3968.000 primer_exito_episodio 20.000 episodios 526 spikes 1139.926
+montana default s4313 cpu 92s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1008.430
+montana sus s4313 cpu 87s final -191.110 llega False pasos_hasta 100000.000 exitos 104 alguna_cima True primer_exito 5559.000 primer_exito_episodio 28.000 episodios 519 spikes 1080.329
+montana default s4314 cpu 92s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 888.914
+montana sus s4314 cpu 96s final -134.110 llega True pasos_hasta 60881.000 exitos 437 alguna_cima True primer_exito 4159.000 primer_exito_episodio 21.000 episodios 631 spikes 976.170
+montana default s4315 cpu 69s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 949.017
+montana sus s4315 cpu 94s final -145.430 llega True pasos_hasta 91275.000 exitos 231 alguna_cima True primer_exito 4592.000 primer_exito_episodio 23.000 episodios 558 spikes 995.227
+montana default s4316 cpu 90s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 879.481
+montana sus s4316 cpu 91s final -194.230 llega False pasos_hasta 100000.000 exitos 111 alguna_cima True primer_exito 1777.000 primer_exito_episodio 9.000 episodios 525 spikes 922.180
+montana default s4317 cpu 94s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1066.845
+montana sus s4317 cpu 97s final -181.990 llega False pasos_hasta 100000.000 exitos 151 alguna_cima True primer_exito 4574.000 primer_exito_episodio 23.000 episodios 528 spikes 1244.061
+montana default s4318 cpu 80s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 928.218
+montana sus s4318 cpu 86s final -188.680 llega False pasos_hasta 100000.000 exitos 131 alguna_cima True primer_exito 4121.000 primer_exito_episodio 21.000 episodios 525 spikes 986.280
+montana default s4319 cpu 80s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 982.659
+montana sus s4319 cpu 87s final -199.820 llega False pasos_hasta 100000.000 exitos 80 alguna_cima True primer_exito 6957.000 primer_exito_episodio 35.000 episodios 514 spikes 1181.392
+montana default s4320 cpu 82s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1050.652
+montana sus s4320 cpu 82s final -174.070 llega False pasos_hasta 100000.000 exitos 160 alguna_cima True primer_exito 4762.000 primer_exito_episodio 24.000 episodios 537 spikes 1180.861
+montana default s4321 cpu 78s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 965.251
+montana sus s4321 cpu 77s final -186.850 llega False pasos_hasta 100000.000 exitos 128 alguna_cima True primer_exito 1561.000 primer_exito_episodio 8.000 episodios 528 spikes 982.693
+montana default s4322 cpu 68s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 932.926
+montana sus s4322 cpu 77s final -160.650 llega False pasos_hasta 100000.000 exitos 191 alguna_cima True primer_exito 2795.000 primer_exito_episodio 14.000 episodios 542 spikes 1192.687
+montana default s4323 cpu 78s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1001.515
+montana sus s4323 cpu 75s final -196.750 llega False pasos_hasta 100000.000 exitos 67 alguna_cima True primer_exito 7130.000 primer_exito_episodio 36.000 episodios 511 spikes 1072.191
+montana default s4324 cpu 68s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1199.079
+montana sus s4324 cpu 71s final -193.210 llega False pasos_hasta 100000.000 exitos 110 alguna_cima True primer_exito 3959.000 primer_exito_episodio 20.000 episodios 525 spikes 979.504
+montana default s4325 cpu 68s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 940.775
+montana sus s4325 cpu 74s final -200.000 llega False pasos_hasta 100000.000 exitos 65 alguna_cima True primer_exito 2795.000 primer_exito_episodio 14.000 episodios 513 spikes 1082.587
+montana default s4326 cpu 59s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1136.585
+montana sus s4326 cpu 62s final -200.000 llega False pasos_hasta 100000.000 exitos 67 alguna_cima True primer_exito 4972.000 primer_exito_episodio 25.000 episodios 510 spikes 1110.562
+montana default s4327 cpu 59s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 973.426
+montana sus s4327 cpu 63s final -200.000 llega False pasos_hasta 100000.000 exitos 57 alguna_cima True primer_exito 4394.000 primer_exito_episodio 22.000 episodios 513 spikes 944.372
+montana default s4328 cpu 63s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 968.751
+montana sus s4328 cpu 62s final -200.000 llega False pasos_hasta 100000.000 exitos 65 alguna_cima True primer_exito 5748.000 primer_exito_episodio 29.000 episodios 513 spikes 1201.187
+== 2026-12-27T03:25:30Z bash experiments/esperar_turno.sh env PIEZA=sil FORMA=sus python3 experiments/medir_silencio.py correr
+On branch agent/progreso
+Your branch is up to date with 'origin/agent/progreso'.
+
+nothing to commit, working tree clean
+Terminated
+On branch agent/progreso
+Your branch is up to date with 'origin/agent/progreso'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   results/progreso/cola_sustento.log
+
+no changes added to commit (use "git add" and/or "git commit -a")

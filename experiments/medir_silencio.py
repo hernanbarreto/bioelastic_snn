@@ -14,8 +14,13 @@ import json
 import os
 import sys
 
-import numpy as np
-from scipy import stats
+import con_nucleo  # noqa: E402
+
+if __name__ == "__main__":
+    con_nucleo.preparar_entorno()       # las vidas van al núcleo en Rust, que repite la referencia bit a bit
+
+import numpy as np  # noqa: E402
+from scipy import stats  # noqa: E402
 
 os.environ["PIEZA"] = "sil"
 import exp_progreso as P  # noqa: E402
@@ -90,6 +95,17 @@ def medida(a, b, signo: int, piso: float | None = None) -> dict:
             "gana_9875": bool(ic(d, 0.9875)[0] > 0)}
 
 
+PROPORCIONES = ("anticipacion", "tasa_final", "atrapadas")
+
+
+def techo(x: dict) -> dict:
+    """La regla 9 vigente cerca del techo, que entró después de esta preinscripción: también es daño que la parte que falla crezca la
+    mitad. Se informa aparte; con duda, el mundo se amplía hasta su máximo fijado."""
+    m = min(x["margen"], 0.5 * (1.0 - x["default"]))
+    i = x["ic975"]
+    return {"margen": m, "estado": "daña" if i[1] < 0 and x["dif"] <= -m else "no daña" if i[0] > -m else "duda"}
+
+
 def analizar(mundo: str) -> dict:
     A, B = vidas(mundo, FORMA), vidas(mundo, "default")
     ss = sorted(set(A) & set(B))
@@ -98,6 +114,7 @@ def analizar(mundo: str) -> dict:
     g = lambda M, k: [float(M[s][k]) for s in ss]  # noqa: E731
     piso = {"montana": -200.0, "acrobot": -500.0}.get(mundo)
     out = {"n": len(ss), "nivel_1": {k: medida(g(A, k), g(B, k), 1, piso) for k in CR["medidas"]["nivel_1"][mundo]}}
+    out["techo"] = {k: techo(v) for k, v in out["nivel_1"].items() if k in PROPORCIONES}
     if mundo in PASOS2:
         out["nivel_2"] = {PASOS2[mundo]: medida(g(A, PASOS2[mundo]), g(B, PASOS2[mundo]), -1)}
         out["spikes"] = [float(np.mean(g(M, "spikes_fija" if mundo == "pong8" else "spikes"))) for M in (A, B)]
@@ -133,7 +150,7 @@ def en_duda(mundo: str, a: dict) -> bool:
         return True
     # en silencio_medicion.json el texto amplía solo lo que está en duda y el código ampliaba además W4 si no cumplía la
     # regla 8; vale el texto (enmienda 1 de ese archivo)
-    return any(v["estado"] == "duda" for v in a["nivel_1"].values())
+    return any(v["estado"] == "duda" for v in [*a["nivel_1"].values(), *(a["techo"].values() if FORMA == "sus" else ())])
 
 
 def informe() -> dict:
@@ -153,7 +170,7 @@ def informe() -> dict:
             for k, x in a.get(n, {}).items():
                 print(f"   {k}: sil {x['sil']:.3f} default {x['default']:.3f} dif {x['dif']:+.3f} IC97.5 [{x['ic975'][0]:+.3f}, "
                       f"{x['ic975'][1]:+.3f}] margen {x['margen']:.3f} -> {x['estado']}{' · GANA' if x['gana_9875'] else ''}")
-        for k in ("regla_8", "tempranas", "tras_pieza", "tras_default", "spikes"):
+        for k in ("regla_8", "tempranas", "tras_pieza", "tras_default", "spikes", "techo"):
             if k in a:
                 print("   ", k, a[k])
     print("\n", {k: res[k] for k in res if k != "mundos"})
@@ -184,7 +201,7 @@ if __name__ == "__main__":
     elif cmd == "controles":
         for m in informe()["gana_en"]:
             for t in ("primera", "ampliacion"):
-                if (P.SALIDA / m / "medicion" / "sil" / f"s{SEM[m][t][0]}.json").exists():
+                if (P.SALIDA / m / "medicion" / FORMA / f"s{SEM[m][t][0]}.json").exists():
                     correr(m, t, (f"{FORMA}_azar", "grande", "sil" if FORMA == "sus" else "exp_1000"))
     else:
         informe()

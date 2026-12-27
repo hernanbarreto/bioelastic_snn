@@ -412,7 +412,7 @@ def balance_total(f: dict) -> float:
 
 
 def _en_nucleo(fab, m, ag, d: dict, semilla: int) -> dict | None:
-    """Con BIOELASTIC_NUCLEO=1, la vida en Rust (README 4.4), bit a bit: deja en el mundo y en el agente lo que las medidas leen, y
+    """Con BIOELASTIC_NUCLEO=1, la vida en Rust (README 4.6), bit a bit: deja en el mundo y en el agente lo que las medidas leen, y
     devuelve lo que se fue anotando. None si no se pidió o si la condición tiene una pieza que el núcleo no tiene."""
     if os.environ.get("BIOELASTIC_NUCLEO") != "1" or not isinstance(ag.red, CerebroTasas):
         return None

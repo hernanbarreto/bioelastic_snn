@@ -11,6 +11,34 @@ use crate::desafios::{correr_cadena, correr_desafios, ConfCadena, ConfVidaDesafi
 use crate::mate::{Desempate, Funciones, Lazo};
 use crate::vida::{correr, correr_w4, ConfVida, ConfVidaW4};
 
+/// El asignador del sistema, que además cuenta: una vida no reserva memoria por paso, y un test lo mide.
+struct Contador;
+static RESERVAS: AtomicUsize = AtomicUsize::new(0);
+
+// SEGURIDAD: todo lo hace el asignador del sistema con los mismos argumentos.
+unsafe impl std::alloc::GlobalAlloc for Contador {
+    unsafe fn alloc(&self, l: std::alloc::Layout) -> *mut u8 {
+        RESERVAS.fetch_add(1, Ordering::Relaxed);
+        unsafe { std::alloc::System.alloc(l) }
+    }
+    unsafe fn dealloc(&self, p: *mut u8, l: std::alloc::Layout) {
+        unsafe { std::alloc::System.dealloc(p, l) }
+    }
+    unsafe fn realloc(&self, p: *mut u8, l: std::alloc::Layout, n: usize) -> *mut u8 {
+        RESERVAS.fetch_add(1, Ordering::Relaxed);
+        unsafe { std::alloc::System.realloc(p, l, n) }
+    }
+}
+
+#[global_allocator]
+static ASIGNADOR: Contador = Contador;
+
+/// Reservas de memoria hechas por el núcleo desde que se cargó.
+#[no_mangle]
+pub extern "C" fn tasas_reservas() -> usize {
+    RESERVAS.load(Ordering::Relaxed)
+}
+
 /// Los lazos de NumPy, o todos nulos para usar las funciones propias.
 #[repr(C)]
 #[derive(Clone, Copy)]

@@ -28,10 +28,10 @@ olvida mucho menos desde que duerme, y todavía olvida. Tampoco está demostrado
 
 | Línea | Qué busca | Qué se sabe hasta ahora | Rama |
 |---|---|---|---|
-| Capas | Que agregar capas mejore a la red | Piloto, 3 semillas, prueba `arbol`: con la regla vigente, 0.593 con una capa, 0.494 con dos y 0.437 con tres; con la vuelta del error que aprende, 0.735, 0.884 y 0.859. Falta la medición formal | `agent/capas` |
-| Recuerdos que conviven | Que lo nuevo no pise lo anterior | 30 vidas: después de aprender Pong, CartPole pasa de 0.95 a 0.03 en la red vigente y de 0.96 a 0.80 si recuerda antes de aprender. Con desafíos en orden sorteado empeora en Pong, −0.16 y −0.14 ([6.36](#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender)) | `agent/desafios` |
+| Capas | Que agregar capas mejore a la red | **Medido con 100 semillas nuevas en dos ejercicios, iguales sinapsis.** `arbol`: tres capas con la vuelta que aprende y velocidad por modo, 1.00; una ancha con lo mismo, 0.75; la regla vigente con tres capas, 0.46. `habla`: 0.82, 0.74 y 0.60. Siguen `cifras`, W4 y los juegos | `agent/capas` |
+| Recuerdos que conviven | Que lo nuevo no pise lo anterior | **Calle cerrada, 430 pares nuevos:** domina el cambio en 13 130 pasos contra 17 260 y, al volver lo de antes, acierta 0.963 contra 0.859. 30 vidas: después de aprender Pong, CartPole pasa de 0.95 a 0.03 en la red vigente y de 0.96 a 0.80 si recuerda antes de aprender. Con desafíos en orden sorteado empeora en Pong, −0.16 y −0.14 ([6.36](#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender)) | `agent/desafios` |
 | Dormir | Si hace falta, o si alcanza con repasar en reposo | El repaso está demostrado en los bancos; que haga falta dormir para hacerlo, no | `agent/restituir` |
-| Explorar solo si hace falta | Encontrar lo que nunca vio sin arriesgar lo que ya sostiene | MountainCar, 22 vidas: llega a la meta en las 22 y cumple el criterio en 5, contra 0. No daña en W4 con 136 pares | `agent/progreso` |
+| Explorar solo si hace falta | Encontrar lo que nunca vio sin arriesgar lo que ya sostiene | **Entra a la versión que junta las piezas.** MountainCar, 40 pares: llega a la cima en 40 vidas contra 0. Acrobot, 60 pares: cumple en 60 contra 53 y 44 115 pasos antes. No daña W4 en 136 y otros 272 pares; Breakout queda en duda ([6.35](#635-el-silencio-de-la-vida-explorar-solo-cuando-nada-de-lo-que-pasa-enseña)) | fusionada, apagada |
 | Necesidad de cada función | Sacar lo que sobra (regla 11) | Preinscrita, sin medir. 15 de 27 funciones y partes nunca se probaron sacándolas ([6.38](#638-qué-es-necesario-auditoría-del-default)) | `agent/necesaria` |
 | Usar lo que sabe en lo nuevo | Punto 5 del principio rector | En diseño | Punto 23 de «Lo que sigue» |
 
@@ -148,9 +148,9 @@ El progreso al aprender, como premio, no da señal en estos mundos. Un segundo c
 conocer, resuelve MountainCar en 10 de 10 vidas piloto, y tampoco entra: con el mismo peso empeora Pong
 ([6.29](#629-curiosidad-por-progreso-al-aprender-y-el-valor-de-lo-desconocido)). El daño es lo que la señal escribe en el
 actor; llevada solo a la elección del acto, daña menos el final y atrasa el aprendizaje ([6.33](#633-explorar-en-la-elección-y-no-en-el-aprendizaje)).
-Expresada solo cuando nada de lo que pasa enseña, las 40 vidas de MountainCar llegan a la cima, contra ninguna del default, y las 30 de
-Acrobot, un juego que no se usó para diseñarla, lo dominan, contra 21. Daña W4 después del destete, así que no entra todavía
-([6.35](#635-el-silencio-de-la-vida-explorar-solo-cuando-nada-de-lo-que-pasa-enseña)).
+Expresada solo cuando nada de lo que pasa enseña, las 40 vidas de MountainCar llegan a la cima, contra ninguna del default. Así dañaba W4 después
+del destete. Si además se calla mientras lo que la red sabe la sustenta, no daña ningún mundo y conserva la ganancia: en Acrobot, un juego que no se usó
+para diseñarla, llega al dominio en 37 726 pasos contra 81 841. Entra a la versión que junta las piezas que ayudan ([6.35](#635-el-silencio-de-la-vida-explorar-solo-cuando-nada-de-lo-que-pasa-enseña)).
 
 La primera generación, `Cortex` con el `Thinker`, queda como vara de comparación
 ([4.5](#45-línea-de-base-cortex-y-thinker)).
@@ -198,7 +198,7 @@ Fragmentos cortos en GIF; cada uno enlaza al video completo. Las galerías compl
 | Curiosidad por progreso al aprender | Diagnóstico: sin señal, no se construyó | Descartado en estos mundos | 6.29 |
 | Valor de lo desconocido: un segundo crítico sin premio | Calibración: resuelve MountainCar y no pasa la compuerta, empeora Pong; no se midió | Candidato | 6.29 |
 | Explorar en la elección: preferencias aparte que solo sesgan el acto | Calibración: 7 de 10 vidas cumplen en MountainCar y no pasa la compuerta, 150 vidas: atrasa Pong; no se midió | Candidato | 6.33 |
-| Silencio de la vida: explorar solo cuando nada enseña | Prueba formal: gana en MountainCar y Acrobot y daña W4 después del destete | Candidato apagado; forma corregida sin medir | 6.35 |
+| Silencio de la vida: explorar solo cuando nada enseña | Prueba formal en siete mundos. Con la cuenta de sustento gana en MountainCar y Acrobot y no daña ninguno; sin ella daña W4 | Entra a la versión que junta las piezas | 6.35 |
 | El crítico lee solo la entrada | Diagnóstico en MountainCar, 10 semillas piloto. No está en el cerebro | Candidato, sin medir en otros mundos | 6.34 |
 | Suficiencia: dejar de aprender lo que alcanza | Prueba formal, 20 pares: conserva Pong y en CartPole acierta 0.978 contra 0.991 | Candidato, en medición | 6.36 |
 | Ramas: recordar antes de aprender | Prueba formal, 30 pares: conserva CartPole, 0.80 contra 0.03, y pierde en las visitas de Pong | Candidato, en medición | 6.36 |
@@ -253,7 +253,7 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    final de Pong y lo atrasa 11 900 pasos: tampoco pasó la compuerta ([6.33](#633-explorar-en-la-elección-y-no-en-el-aprendizaje)).
    Con una señal que la expresa solo cuando nada de lo que pasa enseña, gana en MountainCar y en Acrobot, que no se usó para diseñarla, y
    daña W4 después del destete: −2 922 pasos, un 10 % ([6.35](#635-el-silencio-de-la-vida-explorar-solo-cuando-nada-de-lo-que-pasa-enseña)).
-   Sigue, preinscrita y sin medir: que no explore mientras lo que sabe la sustenta. W4 va primero, con semillas nuevas en los siete mundos.
+   Corregida, con la exploración callada mientras lo que sabe la sustenta, gana en los dos y no daña ninguno de los siete mundos: entra a la versión nueva (16).
 3. **Herencia entre generaciones.** Que una red que muere deje lo aprendido a la siguiente, para
    que la evolución no empiece cada vida desde cero en un mundo que ya evolucionó. Cuatro formas,
    comparadas en el Pong que evoluciona con la misma regla del entrenador: desde cero; clon exacto
@@ -363,7 +363,7 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
 
 16. **Versión nueva de la red.** El default más las piezas que ayudan, comparada entera con el default en todos los mundos y bancos,
    con semillas nuevas (regla 9 de [2.5](#25-plan-de-investigación-por-etapas)). El sueño de episodios ya es el default. La versión siguiente le suma el
-   silencio de la vida, el crítico que lee solo la entrada y, si su piloto promete, la retroalimentación que aprende, y se compara contra el default
+   silencio de la vida con la cuenta de sustento, ya medido, el crítico que lee solo la entrada y, si su piloto promete, la retroalimentación que aprende, y se compara contra el default
    que duerme. Está armada en la rama `agent/bateria`. La cola completa está en [8.6](#86-revisión-de-lo-descartado).
    Del sueño queda por resolver un tope para la memoria, que hoy crece con los contextos, y el costo de sondearse donde no hay olvido
    ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)).
@@ -1435,6 +1435,98 @@ red corresponde, en esencia, al cerebro humano. No corresponde.
 Conclusión: la línea de base es un programa con partes que aprenden, no un cerebro. Agregar una
 caja por cada falla lleva a una colección de soluciones, no a un principio.
 
+### 4.6 La vida entera en Rust
+
+La vida de la red en tasas (cerebro, señales internas, sueño y mundos) corre también en Rust, en `nucleo/tasas/`. La referencia sigue siendo
+Python: el núcleo da **los mismos números bit a bit**, y lo que no tiene da un error y no un número distinto. Metadato: 2026-12-27.
+
+**Dónde se va el tiempo.** En Python, una vida cuesta de 0.5 a 1 ms de CPU por paso (perfil de 6 000 pasos en Pong, CartPole y W4). La red es chica
+(2 624 sinapsis en CartPole) y casi todo ese tiempo es el costo fijo de unas 230 llamadas cortas a NumPy por paso, no la aritmética. En los bancos
+externos (784 entradas, lotes de 10 a 64) es al revés: domina la aritmética de matrices.
+
+**Diseño.**
+
+- **Una vida es una estructura cerrada.** No comparte nada con otra, así que muchas corren a la vez, una por hilo.
+- **Sin reservas de memoria en el cálculo.** Solo reserva lo que se guarda: episodios del juego y recuerdos del hipocampo. En MountainCar, menos de una reserva
+  cada 20 pasos (test).
+- **Pesos contiguos.** Los de todas las capas van en un arreglo por clase, y una tabla de desplazamientos (`Forma`) dice dónde empieza cada
+  capa, para cualquier cantidad y tamaño de capas. Un lote de vidas en la placa es una dimensión más de esos arreglos.
+- **Precisión.** Hoy cada cuenta usa la de la referencia: pesos en 32 bits; actor, crítico, trazas y modos en 64. Elegirla queda para la placa.
+
+**Cómo se logra la igualdad.** El azar de NumPy está reescrito número por número. Los productos siguen el orden de sumas de los núcleos Haswell de OpenBLAS. exp,
+tanh y arcotangente son los lazos del propio NumPy, llamados por puntero. El empate en el borde de las k mayores del giro dentado, que ocurre una vez cada
+muchos miles de eventos, se le pregunta a NumPy.
+
+**Fidelidad, por mundo.** «Guardadas» son vidas que ya había medido Python, rehechas enteras.
+
+| Mundo o banco | Guardadas, iguales | Comparado paso a paso, con todos los pesos |
+|---|---|---|
+| Pong, también el que evoluciona (150 000 pasos) | 180 de 180; 90 con sueño | vidas cortas |
+| CartPole (50 000) | 40 de 40 | 60 000 pasos |
+| MountainCar (100 000) | 20 de 20 | vidas cortas |
+| Acrobot (200 000) | 30 de 30 | 9 000 pasos |
+| atrapar | sin comparar | 3 000 pasos |
+| Vida de desafíos, con suficiencia y ramas | 294 de 294 | seis condiciones en guiones cortos |
+| W4 | ver abajo | 16 vidas, 7 de 30 000 pasos |
+| Transferencia entre juegos | — | 9 pruebas acortadas |
+| Corteza profunda dentro del cerebro | — | 8 vidas, una de 30 000 pasos |
+| Bancos de capas: árbol, habla y cifras | 147 de 147 | 19 condiciones por banco |
+| Bancos con tiempo: relato y ventanas | — | 2 corridas enteras y 8 cortas |
+| Bancos externos | — | smnist_mir entero con sueño; los otros dos, acortados |
+
+**Condiciones de uso.** La igualdad vale con `OPENBLAS_CORETYPE=Haswell` y `OPENBLAS_NUM_THREADS=1`, puestos antes de arrancar Python. Otro orden de sumas cambia los
+últimos bits, y con ellos la vida. El núcleo compara sus productos con los de NumPy y SciPy la primera vez, en menos de un segundo, y si difieren da
+`OrdenDistinto`. En los bancos externos no hace falta: ahí los productos los hace el OpenBLAS de ese mismo proceso.
+
+**Vidas guardadas que Haswell no reproduce.** Ni la referencia en Python ni el núcleo repiten las de W4 de `results/` que se probaron (0 de 544 de la décima prueba) ni las 20 del default de
+Breakout en `results/curiosidad`. Con `OPENBLAS_CORETYPE=SkylakeX`, Python sí repitió las que se probaron: una de W4 entera y 12 000 pasos de una de Breakout. Se midieron con otro orden de sumas. Las
+conclusiones no cambian, porque cada comparación se hizo dentro de un mismo entorno; lo que no se puede es mezclar esas vidas, semilla por semilla, con vidas nuevas.
+
+**Velocidad.** CPU por paso, una semilla, con la máquina ocupada por otras mediciones. Python, 6 000 pasos; Rust, la vida entera.
+
+| Mundo | Python, µs | Rust, µs | Veces |
+|---|---|---|---|
+| Pong | 570 | 9.7 | 59 |
+| CartPole | 718 | 6.5 | 110 |
+| MountainCar | 748 | 13.3 | 56 |
+| Acrobot | 822 | 12.3 | 67 |
+| atrapar | 591 | 3.3 | 178 |
+
+- **W4 y desafíos.** Una vida de W4 de 30 000 pasos, 0.30 s contra 29; una vida de desafíos (secuencia), 1.2 s contra 79.
+- **Bancos de capas.** De 7 a 45 veces en tramos cortos, según la condición; 28 y 15 en las dos corridas enteras con tiempo.
+- **Bancos externos.** Solo de 1.1 a 1.5 veces. OpenBLAS ya corre ahí cerca del máximo del procesador, y con sus núcleos de 512 bits cada producto gana a lo sumo 1.4 veces.
+- **Dos vidas a la vez.** El CPU por vida no sube (diferencia máxima, 3 %). La ganancia en tiempo de reloj no se pudo medir: con los 2 procesadores ocupados por
+  otros procesos, dos hilos y uno tardan lo mismo.
+
+**Uso.** `BIOELASTIC_NUCLEO=1` activa el núcleo en `exp_desafios.py`, `exp_necesidad.py`, `exp_transferencia.py` y `exp_externo.py`; con una pieza que el núcleo no
+tiene, los tres primeros avisan y siguen en Python. La primera vez compila con cargo.
+
+```python
+from bioelastic.mundo import nucleo
+r = nucleo.vida("pong", semilla=7000, pasos=50_000)                       # lo que devuelve pong.jugar, más la cuenta del cerebro
+R = nucleo.vidas([nucleo.pedido("carro", s, 50_000) for s in range(20)], hilos=2)
+```
+
+`exacto=False` usa las funciones propias del núcleo y no llama a NumPy. Es otra vida; que sea equivalente en distribución está sin medir.
+
+**Lo que no tiene.** En el cerebro: consolidación en la sinapsis, sueño acotado o con restitución, capa rala, proyección, grupos prospectivos, curiosidad, repaso
+despierto, tercer factor, compuerta de la acción y modo de bajo consumo. En W4: memoria de largo plazo, parásitos, reproducción y lugares. En los bancos de capas: campo
+receptivo local. No calcula el cambio sináptico por muestra del sueño, que es descriptivo.
+
+**La placa, propuesta.** Muchas vidas iguales y chicas a la vez son un buen caso para una placa: el límite pasa a ser leer y escribir los pesos.
+
+- **Placa.** Una de NVIDIA con mucha memoria y ancho de banda. De referencia, la [RTX 5090](https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090.html): 32 GB y
+  [1 792 GB/s](https://www.tomshardware.com/uk/tag/rtx-5090). Las placas de consumo son lentas en 64 bits, así que los modos, el actor y el crítico tendrían que pasar a 32. Ya no sería la misma
+  vida bit a bit: habría que medir la equivalencia en distribución contra la CPU.
+- **Biblioteca.** Núcleos en CUDA C++ cargados desde Rust, como ya preveía [6.4](#64-lenguaje-de-implementación-banco-de-c-c-y-rust). Las alternativas en Rust,
+  [CubeCL](https://github.com/tracel-ai/cubecl) y [CUDA Rust](https://developer.nvidia.com/blog/?p=122285), avanzan; NVIDIA prevé madurar la segunda durante 2027. Conviene decidir con un prototipo de una sola capa.
+- **Ganancia esperada: una cota, no una medición.** Un paso con aprendizaje mueve del orden de 150 KB, y dos tercios son la expansión fija del giro dentado, que las vidas podrían compartir.
+  A 1 792 GB/s son unos 12 millones de pasos por segundo entre todas las vidas, contra unos 100 000 de un hilo de CPU: unas 100 veces un hilo. Lo real será menor. En los bancos de
+  matrices grandes la placa debería rendir más que en las vidas, porque ahí manda la aritmética.
+
+Tests en `tests/test_nucleo_tasas.py`, `tests/test_nucleo_capas.py` y `tests/test_nucleo_externo.py`. Licencias de lo que se reescribió, en `nucleo/tasas/LICENCIAS.md`. Breakout
+se deja en Python: usa el paquete MinAtar, con licencia GPL, y reescribir sus reglas acá podía arrastrar esa licencia al núcleo.
+
 ## 5. Métodos
 
 ### 5.1 Batería de estabilidad
@@ -1576,6 +1668,7 @@ por qué regla. Las filas van de la más reciente a la más antigua. La fecha es
 | 2026-12-26 | Modo de bajo consumo: no pasa al default y queda como candidata con tests (`CerebroTasas(bajo_consumo=...)`). Sin confirmación y sin W4. Las 20 semillas no se amplían | Ningún juego empeora y el gasto baja 18 a 33 %; el nivel en Pong puede haber bajado hasta 1.35, más que el margen de 0.995; empata con el default de 25 unidades, que gasta casi lo mismo ([6.30](#630-modo-de-bajo-consumo-la-deuda-baja-la-actividad-de-las-ocultas)) | Decisión preinscrita: ningún mundo no concluyente y ganarle a los dos controles; control de capacidad (Lo que sigue 14) |
 | 2026-12-26 | Bajar la deuda deja de ser una vía para que la red rinda más. Una pieza que solo ahorra se juzga por energía, con el rendimiento no inferior | Sin pagar spikes ni sinapsis, el default no juega mejor en ningún mundo y pierde 3.4 niveles en Pong y 16 pasos en CartPole ([6.30](#630-modo-de-bajo-consumo-la-deuda-baja-la-actividad-de-las-ocultas)) | Principio de prioridad ([2.5](#25-plan-de-investigación-por-etapas)) |
 | 2026-12-26 | Silencio de la vida: no entra al default en esta forma; queda apagada. La medición se detiene con W4 dañado y sigue la forma corregida | Gana en MountainCar y Acrobot; en W4, −2 922 pasos, IC 97.5 % [−4 641, −1 203] ([6.35](#635-el-silencio-de-la-vida-explorar-solo-cuando-nada-de-lo-que-pasa-enseña)) | Regla 9: daño demostrado del 10 % o más |
+| 2026-12-27 | Silencio de la vida con la cuenta de sustento: entra a la versión que junta las piezas que ayudan. El default no cambia hasta medir esa versión entera | Gana en MountainCar y Acrobot; en W4, +443 pasos, IC 97.5 % [−905, 1 790]; ningún daño demostrado en siete mundos. Breakout sigue en duda ([6.35](#635-el-silencio-de-la-vida-explorar-solo-cuando-nada-de-lo-que-pasa-enseña)) | Regla 9: gana donde se puede medir, no daña y cumple la regla 8 |
 | 2026-12-26 | W4 juzga el daño de una pieza que explora y no su valor | Los controles programados no ganan nada explorando ([6.35](#635-el-silencio-de-la-vida-explorar-solo-cuando-nada-de-lo-que-pasa-enseña)) | Regla 6: validez del mundo |
 | 2026-12-26 | Explorar en la elección: no se mide y queda como candidata con tests (`CerebroTasas(explorar=w)`) | Ningún w pasa la compuerta: con 100, la tasa final de Pong cae −0.036, IC [−0.059, −0.013], y el criterio llega 11 883 pasos después ([6.33](#633-explorar-en-la-elección-y-no-en-el-aprendizaje)) | Compuerta de no daño con 150 vidas y conteo de vidas trabadas, preinscrita |
 | 2026-12-26 | Explorar en la elección: la elegibilidad del actor usa la probabilidad con que se eligió el acto, con el sesgo | Con la propia, la exploración se escribe en el actor: 10 de 60 vidas trabadas contra 2 ([6.33](#633-explorar-en-la-elección-y-no-en-el-aprendizaje)) | Argumento y diagnóstico barato, antes de construir |
@@ -7729,11 +7822,12 @@ qué hace en los otros mundos. La refutaría que baje la vida en W4 o el juego e
 
 La pieza de [6.33](#633-explorar-en-la-elección-y-no-en-el-aprendizaje), con las preferencias de explorar aparte, más una señal que decide
 cuándo se expresan. **Gana en dos mundos de premio escaso: MountainCar, y Acrobot, que no se usó para diseñarla. Daña W4: vive 2 922
-pasos menos, un 10 %, y el daño está en los 4 000 pasos que siguen al destete. No entra al default en esta forma.** Queda apagada, con tests
-(`CerebroTasas(explorar=1000.0, silencio=True)`). La forma corregida está implementada y preinscrita, sin medir. Criterios en
-`experiments/silencio_criterios.json` y `silencio_medicion.json`; banco en `experiments/medir_silencio.py`; diagnósticos en
+pasos menos, un 10 %, y el daño está en los 4 000 pasos que siguen al destete. La forma corregida, que además se calla mientras lo que sabe la sustenta, conserva las dos
+ganancias y no daña ninguno de los siete mundos: entra a la versión que junta las piezas que ayudan.** Las dos están apagadas, con tests
+(`CerebroTasas(explorar=1000.0, silencio=True)`, y con `sustento=True`). Criterios en
+`experiments/silencio_criterios.json`, `silencio_medicion.json` y `sustento_medicion.json`; banco en `experiments/medir_silencio.py`; diagnósticos en
 `diag_silencio_S.py`, `diag_quedarse.py`, `w4_controles.py`, `diag_w4.py` y `diag_w4_muertes.py`; mundos nuevos en
-`bioelastic/mundo/acrobot.py` y `atrapar.py`; resultados en `results/progreso/`. Metadato: 2026-12-26.
+`bioelastic/mundo/acrobot.py` y `atrapar.py`; resultados en `results/progreso/`. Metadato: 2026-12-26 y 2026-12-27.
 
 **Lo que se leyó antes de diseñar** (regla 7 de [2.5](#25-plan-de-investigación-por-etapas)).
 
@@ -7806,18 +7900,65 @@ sin silencio (0, 4, 25, 66 y 89 %). El repaso despierto de 6.25 lo empeora: ning
 - **Pero W4 mide el daño de explorar y no su valor.** Todo lo que paga está a la vista. Ninguna dosis de exploración sube la vida ni el acierto de
   los controles, e ir a mirar la otra fuente en la mitad de los pasos saciados lo baja 0.016. Lo máximo que una pieza puede ganar en vida es 1 250 pasos, un 4 %.
 
-**La forma corregida: explorar solo si lo que sabe no la sustenta** (implementada y preinscrita; sin medir). El hambre se saca usando lo que se
+**La forma corregida: explorar solo si lo que sabe no la sustenta.** El hambre se saca usando lo que se
 sabe. La red lleva la cuenta de lo cobrado que todavía no gastó, C: suma el ingreso, resta el gasto y no baja de 0. El sesgo se
 expresa solo con C = 0. Un premio la calla los pasos que ese premio paga, 214 en MountainCar, y C no pasa de la reserva que la red busca
 tener, para que haber cobrado mucho no la deje sin explorar para siempre. No hay umbral y no nombra ningún mundo.
 `CerebroTasas(explorar=1000.0, silencio=True, sustento=True)`; `experiments/sustento_medicion.json`. La refutaría que W4 siga dañado o que MountainCar y
 Acrobot dejen de ganar.
 
+**Medición de la forma corregida: entra** (preinscrita; semillas nuevas, contra el default 0.3.0, que duerme, pareado). Dos miradas como máximo, IC del 97.5 %.
+
+| Mundo | n | Medida | Pieza | Default | Diferencia [IC 97.5 %] | |
+|---|---|---|---|---|---|---|
+| W4 | 136 | Vida | 28 498 | 28 056 | +443 [−905, 1 790] | no daña |
+| | | Anticipación | 0.950 | 0.949 | +0.001 [−0.003, 0.006] | no daña |
+| MountainCar | 40 | Retorno final | −179.3 | −200.0 | **+20.7 [12.4, 28.9]** | gana |
+| | | Vidas que llegan a la cima / cumplen el criterio | 40 / 8 | 0 / 0 | McNemar 8 a 0 en el criterio | |
+| Acrobot | 60 | Retorno final | −99.1 | −146.8 | **+47.7 [9.1, 86.3]** | gana |
+| | | Pasos hasta el criterio | 37 726 | 81 841 | **−44 115 [−59 550, −28 680]** | gana |
+| | | Vidas que cumplen el criterio | 60 | 53 | McNemar 7 a 0 | |
+| Pong | 80 | Sesión, largo medio | 1.403 | 1.228 | +0.175 [−0.041, 0.392] | no daña |
+| | | Tasa final | 0.961 | 0.964 | −0.003 [−0.026, 0.020] | no daña |
+| | | Nivel final | 14.08 | 14.01 | +0.06 [−0.49, 0.61] | no daña |
+| CartPole | 30 | Retorno final | 391.4 | 389.7 | +1.7 [−27.0, 30.5] | no daña |
+| Atrapar | 40 | Atrapadas | 0.981 | 0.954 | +0.027 [−0.007, 0.060] | no daña |
+| Breakout | 60 | Retorno final | 4.11 | 4.21 | −0.10 [−1.61, 1.41] | en duda |
+
+- **Las dos predicciones que la refutaban no se cumplieron.** W4 no queda dañada y los dos mundos de premio escaso siguen ganando, también con el IC del
+  98.75 % que pedía la preinscripción. En Acrobot la primera mirada, con 30 pares, no alcanzaba (+66.3 [0.3, 132.3]) y la segunda sí.
+- **El daño del destete no aparece.** Antes del paso 8 000 mueren 1 con la pieza y 2 con el default; en la forma anterior eran 17 y 1.
+- **W4 confirmado aparte,** con otras 136 semillas, 272 pares en total: vida +102 pasos [−706, 910], anticipación +0.001 [−0.002, 0.004], muertes tempranas 3 y 2.
+- **Lo que sigue en duda con el máximo de vidas.** Breakout, retorno final: si la pieza no cambia nada, demostrarlo pide unos 1 400 pares. La rapidez hasta el criterio:
+  Pong −563 pasos [−3 097, 1 972], atrapar −4 706 [−11 997, 2 584] y Breakout +10 889 [−19 245, 41 022]; las dos primeras, a favor de la pieza en la media.
+- **Cerca del techo.** Con el corte por error de la regla 9, posterior a esta preinscripción, la anticipación y atrapar no dañan, y la tasa final de Pong queda en duda: el
+  margen es 0.018 y el IC llega a −0.026. Hay una vida trabada con cada red.
+- **Llegar y quedarse en MountainCar no mejoró.** Primera cima en el episodio 23, 24 % de llegadas en los 100 siguientes y 38 % en los últimos 100.
+
+**Controles,** en las semillas de los mundos que gana.
+
+| | MountainCar, retorno final | Cumplen | Acrobot, retorno final | Cumplen | Pasos hasta el criterio en Acrobot |
+|---|---|---|---|---|---|
+| Forma corregida | −179.3 | 8 de 40 | −99.1 | 60 de 60 | 37 726 |
+| Sin la cuenta de sustento | −179.2 | 9 de 40 | −106.5 | 60 de 60 | 39 298 |
+| Default con 38 + 38 ocultas | −200.0 | 0 de 40 | −209.7 | 43 de 60 | 102 227 |
+| Default | −200.0 | 0 de 40 | −146.8 | 53 de 60 | 81 841 |
+
+- **No es la capacidad.** La red agrandada gasta más que la pieza, 1 % en MountainCar y 21 % en Acrobot, y no llega nunca a la cima de MountainCar.
+- **La cuenta de sustento no cuesta ganancia:** −0.1 [−5.6, 5.4] en MountainCar y +7.4 [1.7, 13.2] en Acrobot contra la forma anterior.
+- **Falta** el control que reparte al azar el cambio de incertidumbre, que solo corre en la referencia en Python. Sin él no está demostrado, en esta forma, que haga falta la
+  dirección del sesgo y no solo su tamaño.
+
+**Cómo se corrió.** Los juegos, con el núcleo en Rust ([4.6](#46-la-vida-entera-en-rust)), mezclados con las vidas ya corridas en Python. Antes se comprobó que da la misma vida bit a bit en
+82 vidas del largo real, con las dos condiciones y en cinco mundos, y en 6 de Breakout de 20 000 pasos. En W4, las 272 vidas de la medición, corridas en Python, y las mismas en el núcleo dan igual la vida, la anticipación, los spikes y las sinapsis.
+
 **Limitaciones y desvíos.**
+
+- La ampliación de Pong y de atrapar no la pedía el corte preinscrito: se hizo por el corte del error de la regla 9, dentro del máximo de vidas y de miradas fijado.
 
 - El texto de la preinscripción ampliaba solo lo que estaba en duda y el código ampliaba además W4. Valió el texto.
 - La señal se leyó en los mismos cinco mundos para los que se pensó; Acrobot es el único que la prueba afuera.
-- El default de esta sección es el anterior a 0.3.0, que no duerme. La forma corregida se mide contra el que duerme.
+- El default de la primera medición es el anterior a 0.3.0, que no duerme. La forma corregida se midió contra el que duerme: las dos tablas no se restan entre sí.
 - La tabla de control que aprende en línea se corrigió dos veces: las primeras morían mucho más que el default.
 - En 10 vidas piloto de W4 con registro por paso el daño no se ve (+245 [−3 446, 3 936]): el mecanismo sale de las vidas guardadas.
 
@@ -8937,7 +9078,7 @@ ganancia esperada y costo. El costo es de CPU en la máquina actual.
 | Pieza | Qué gana [IC 95 %] | Qué pierde o queda en duda [IC 95 %] | Por qué quedó fuera | Qué falta y costo |
 |---|---|---|---|---|
 | 1. Sueño de episodios ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)) | Acierto final en los tres bancos: +41.2 [38.6, 43.8], +20.4 [18.9, 21.8] y +16.2 [15.1, 17.3] puntos | Pong que evoluciona: −1.85 niveles [−3.48, −0.22] en 20 vidas, un 13 %, que contaría como daño; en 40 piloto, −0.30 [−0.98, 0.38] | Un mundo que empeora en el examen | Nada: con 90 vidas nuevas, −0.12 niveles [−0.61, 0.36]. **En el default desde 0.3.0** |
-| 2. Silencio de la vida, explorar solo cuando nada enseña ([6.35](#635-el-silencio-de-la-vida-explorar-solo-cuando-nada-de-lo-que-pasa-enseña)) | MountainCar: +26.1 de retorno [15.5, 36.6]; Acrobot: +123.1 [42.1, 204.1] (IC 97.5 %) | W4: −2 922 pasos [−4 641, −1 203], un 10 %, después del destete | Mínimo de 5 de 10; medida después con la regla 9 | La forma corregida, que no explora mientras lo que sabe la sustenta: siete mundos, unas 8 h |
+| 2. Silencio de la vida, explorar solo cuando nada enseña ([6.35](#635-el-silencio-de-la-vida-explorar-solo-cuando-nada-de-lo-que-pasa-enseña)) | MountainCar: +26.1 de retorno [15.5, 36.6]; Acrobot: +123.1 [42.1, 204.1] (IC 97.5 %) | W4: −2 922 pasos [−4 641, −1 203], un 10 %, después del destete | Mínimo de 5 de 10; medida después con la regla 9 | Nada: la forma corregida, que no explora mientras lo que sabe la sustenta, gana en los dos y no daña W4 (+443 [−905, 1 790]) ni otro mundo. **Entra a la versión nueva** |
 | 3. El crítico lee solo la entrada ([6.34](#634-velocidad-por-modo-y-tasa-por-separado-qué-quitó-cada-cambio)) | MountainCar, piloto: 4 de 10 llegan, contra 0 | Sin medir en otros mundos | No se rechazó: es nueva | Piloto en cuatro mundos, 1 h; prueba, unas 9 h |
 | 4. Modo de bajo consumo ([6.30](#630-modo-de-bajo-consumo-la-deuda-baja-la-actividad-de-las-ocultas)) | 18 a 33 % menos de spikes en los juegos | Pong que evoluciona: −0.55 niveles [−1.35, 0.25]; el extremo es un 9.4 %, dentro del margen. En duda la sesión de Pong y Breakout | Un mundo no concluyente y empate con una red más chica | W4, 136 pares: 1.6 h. No mejora el aprendizaje |
 | 5. Retroalimentación que aprende (Kolen-Pollack), hoy fija al azar | Nunca se midió con un criterio | Nunca se midió | Borrada del núcleo en spikes por la regla de red única; la red en tasas la conserva sin usar | Llevarla al cerebro; piloto en W4 y dos bancos: 1 h |
@@ -9430,6 +9571,7 @@ los mejores sistemas en cada prueba humana.
 pip install -e ".[dev]"
 python -m pytest -q                             # tests/ (testpaths de pyproject.toml)
 python -m pytest -q nucleo bench/lenguaje       # equivalencia del núcleo Rust y banco de lenguajes
+BIOELASTIC_NUCLEO=1 OPENBLAS_CORETYPE=Haswell OPENBLAS_NUM_THREADS=1 python experiments/exp_desafios.py ...   # la vida en Rust (4.6)
 ```
 
 **Línea vigente: etapa 4 en el mundo digital y banco de conjunciones.** Un hilo, `nice` y caché
@@ -9553,7 +9695,7 @@ experiments/lanzar_fase4.sh 0 1 100 f4r                     # mundo, fase 4 redu
 | `agent/sueno6` | etapa 5, octava prueba: sueño con salida en log-odds y sueño en W4 ([6.18](#618-sueño-con-salida-en-log-odds-y-sueño-en-w4-etapa-5-octava-prueba)) | fusionada; el criterio de los bancos no se cumple y W4 no pasa su control de validez; el sueño sigue como candidato |
 | `agent/rala` | prueba formal de la capa rala fija en el cerebro ([6.20](#620-capa-rala-fija-en-el-cerebro-prueba-formal)) | fusionada; en W4 anticipa más y vive menos por la energía de la capa; no pasa al default y queda como candidata |
 | `agent/velocidad` | velocidad de aprendizaje ([6.25](#625-velocidad-de-aprendizaje-repaso-despierto-y-tercer-factor-en-las-ocultas)): repaso despierto y tercer factor en las ocultas, con sus diagnósticos | fusionada; las dos piezas quedan como candidatas |
-| `agent/progreso` | curiosidad por progreso y valor de lo desconocido ([6.29](#629-curiosidad-por-progreso-al-aprender-y-el-valor-de-lo-desconocido)); explorar en la elección ([6.33](#633-explorar-en-la-elección-y-no-en-el-aprendizaje)); silencio de la vida ([6.35](#635-el-silencio-de-la-vida-explorar-solo-cuando-nada-de-lo-que-pasa-enseña)) | fusionada; el progreso no da señal y las dos piezas quedan como candidatas |
+| `agent/progreso` | curiosidad por progreso y valor de lo desconocido ([6.29](#629-curiosidad-por-progreso-al-aprender-y-el-valor-de-lo-desconocido)); explorar en la elección ([6.33](#633-explorar-en-la-elección-y-no-en-el-aprendizaje)); silencio de la vida ([6.35](#635-el-silencio-de-la-vida-explorar-solo-cuando-nada-de-lo-que-pasa-enseña)) | el progreso no da señal; explorar en la elección queda como candidata y el silencio de la vida, con la cuenta de sustento, entra a la versión nueva |
 | `agent/regulacion` | regulación ([6.24](#624-regulación-compuerta-de-la-acción-y-temperatura-por-la-tendencia)): compuerta de la acción y temperatura por la tendencia, con sus diagnósticos | fusionada; las dos piezas quedan como candidatas |
 | `agent/bateria` | batería de juegos ([6.21](#621-batería-de-juegos-breakout-mountaincar-y-cartpole)): Breakout de MinAtar, MountainCar y CartPole, y la prueba de maestría de Breakout ([6.22](#622-breakout-prueba-de-maestría)) | fusionada; Breakout, MountainCar y CartPole medidos; maestría en curso |
 | `agent/readme` | reescritura del README | fusionada |
