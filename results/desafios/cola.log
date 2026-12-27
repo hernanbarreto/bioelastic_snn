@@ -356,3 +356,13 @@ quietud_carro suf_ram 11301 [('carro', 7856, True, 0.277), ('carro', 100000, Fal
 quietud_carro default 11302 [('carro', 7020, True, 0.2), ('carro', 100000, False, 0.99)] 42.5 s
 quietud_carro suf_ram 11302 [('carro', 7255, True, 0.196), ('carro', 100000, False, 0.968)] 27.1 s
 quietud_carro default 11303 [('carro', 5929, True, 0.167), ('carro', 100000, False, 0.982)] 35.1 s
+quietud_carro suf_ram 11303 [('carro', 5929, True, 0.167), ('carro', 100000, False, 0.972)] 17.6 s
+quietud_carro default 11304 [('carro', 8635, True, 0.255), ('carro', 100000, False, 0.988)] 29.1 s
+quietud_carro suf_ram 11304 [('carro', 8638, True, 0.271), ('carro', 100000, False, 0.978)] 29.4 s
+quietud_carro default 11305 [('carro', 7368, True, 0.247), ('carro', 100000, False, 0.996)] 40.2 s
+quietud_carro suf_ram 11305 [('carro', 8567, True, 0.289), ('carro', 100000, False, 0.962)] 16.7 s
+quietud_carro default 11306 [('carro', 10168, True, 0.28), ('carro', 100000, False, 0.99)] 37.5 s
+quietud_carro suf_ram 11306 [('carro', 7816, True, 0.213), ('carro', 100000, False, 0.98)] 27.7 s
+quietud_carro default 11307 [('carro', 8728, True, 0.258), ('carro', 100000, False, 0.986)] 39.5 s
+quietud_carro suf_ram 11307 [('carro', 8728, True, 0.258), ('carro', 100000, False, 0.982)] 29.0 s
+quietud_carro default 11308 [('carro', 6513, True, 0.286), ('carro', 100000, False, 0.996)] 35.5 s
