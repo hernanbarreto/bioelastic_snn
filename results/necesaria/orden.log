@@ -2900,3 +2900,6 @@ carro emocion 20065 {'final': 419.19, 'rapidez': -11283.0, 'gasto': -0.00116}
 carro temperatura 20065 {'final': 320.37, 'rapidez': -11905.0, 'gasto': -0.00121}
 carro ganancia 20065 {'final': 320.23, 'rapidez': -11165.0, 'gasto': -0.00118}
 carro energia 20065 {'final': 313.7, 'rapidez': -12500.0, 'gasto': -0.00076}
+carro prevista 20065 {'final': 377.58, 'rapidez': -11221.0, 'gasto': -0.0012}
+carro default 20066 {'final': 418.56, 'rapidez': -13458.0, 'gasto': -0.00089}
+carro emocion 20066 {'final': 367.24, 'rapidez': -12427.0, 'gasto': -0.00095}
