@@ -4116,3 +4116,37 @@ pong ganancia 16088 {'nivel': 14.0, 'tasa_final': 0.98095, 'sesion': 0.80769, 'r
 pong ganancia 16089 {'nivel': 13.0, 'tasa_final': 0.99091, 'sesion': 0.95833, 'rapidez': -17500.0, 'gasto': -0.0007}
 ## ganancia entera sobra
 == enmienda 2 completa
+== tandas 1 a 3 completas
+## partes emocion {'final': (-1.2175, [-10.16372, 7.72872], 'no pierde'), 'rapidez': (1575.235, [1005.15097, 2145.31903], 'no pierde'), 'gasto': (-1e-05, [-3e-05, 1e-05], 'no pierde')}
+## partes temperatura {'final': (4.09895, [-2.98508, 11.18298], 'no pierde'), 'rapidez': (-263.52, [-745.87909, 218.83909], 'no pierde'), 'gasto': (0.0, [-2e-05, 3e-05], 'no pierde')}
+## partes ganancia {'final': (0.8587, [-7.49361, 9.21101], 'no pierde'), 'rapidez': (1300.685, [711.62271, 1889.74729], 'no pierde'), 'gasto': (-2e-05, [-5e-05, 0.0], 'no pierde')}
+## partes energia {'final': (12.14985, [5.03932, 19.26038], 'no pierde'), 'rapidez': (-502.54, [-808.35691, -196.72309], 'no pierde'), 'gasto': (0.00027, [0.00025, 0.00029], 'no pierde')}
+## partes prevista {'final': (0.6745, [-1.58314, 2.93214], 'no pierde'), 'rapidez': (6.96, [-40.54438, 54.46438], 'no pierde'), 'gasto': (6e-05, [5e-05, 7e-05], 'no pierde')}
+== enmienda 2 completa
+desafios default 21000
+desafios informacion 21000
+desafios default 21001
+desafios informacion 21001
+desafios default 21002
+desafios informacion 21002
+desafios default 21003
+desafios informacion 21003
+desafios default 21004
+desafios informacion 21004
+desafios default 21005
+desafios informacion 21005
+desafios default 21006
+desafios informacion 21006
+desafios default 21007
+desafios informacion 21007
+desafios default 21008
+desafios informacion 21008
+desafios default 21009
+desafios informacion 21009
+desafios default 21010
+desafios informacion 21010
+desafios default 21011
+desafios informacion 21011
+desafios default 21012
+desafios informacion 21012
+desafios default 21013
