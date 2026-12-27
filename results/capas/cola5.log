@@ -1209,3 +1209,6 @@ nothing to commit, working tree clean
    secuencia ambas 13220 {'rapidez': -55310.9, 'sabe': 0.856, 'domina': 1.0, 'visitas': 0.901}
    secuencia ambas_critico 13220 {'rapidez': -62770.6, 'sabe': 0.868, 'domina': 1.0, 'visitas': 0.914}
    secuencia default 13240 {'rapidez': -79448.2, 'sabe': 0.827, 'domina': 0.99, 'visitas': 0.862}
+   secuencia critico 13240 {'rapidez': -93043.2, 'sabe': 0.849, 'domina': 0.98, 'visitas': 0.867}
+   secuencia vuelta 13240 {'rapidez': -59822.35, 'sabe': 0.877, 'domina': 1.0, 'visitas': 0.89}
+   secuencia vuelta_critico 13240 {'rapidez': -54483.3, 'sabe': 0.877, 'domina': 1.0, 'visitas': 0.926}
