@@ -1144,3 +1144,6 @@ nothing to commit, working tree clean
    acrobot ambas_critico 13200 {'final': -95.658, 'media': -132.7478, 'gasto': 0.0009}
    acrobot critico 13220 {'final': -99.8005, 'media': -176.0655, 'gasto': 0.0011}
    acrobot vuelta_critico 13220 {'final': -94.8114, 'media': -177.9779, 'gasto': 0.001}
+   acrobot ambas_critico 13220 {'final': -96.7404, 'media': -134.3598, 'gasto': 0.0009}
+   acrobot critico 13240 {'final': -95.6058, 'media': -188.7969, 'gasto': 0.0011}
+   acrobot vuelta_critico 13240 {'final': -97.8454, 'media': -166.0538, 'gasto': 0.0009}
