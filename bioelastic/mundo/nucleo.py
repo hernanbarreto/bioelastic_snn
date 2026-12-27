@@ -218,13 +218,17 @@ def _mundo(nombre: str):
 
 
 def pedido(mundo: str, semilla: int, pasos: int, version: str = "default", cerebro: dict | None = None, cfg=None, serie: int = 0,
-           genoma: Genoma | None = None, registrar: bool = False, estado: bool = False) -> dict:
+           genoma: Genoma | None = None, registrar: bool = False, estado: bool = False, explorar_azar: int | None = None) -> dict:
     """La vida que correría la referencia con el mismo agente (`pong.AgentePong` o `juegos.AgenteCerebro`), mundo y semilla. `cerebro`:
-    los argumentos de CerebroTasas (y `genes`, `tendencia`) que van sobre los de la versión."""
+    los argumentos de CerebroTasas (y `genes`, `tendencia`) que van sobre los de la versión. explorar_azar: el control de README 6.35
+    (`sus_azar` de exp_progreso), con esa semilla para el sorteo: el sesgo de explorar aprende de un momento cualquiera de los últimos 1 000."""
     Conf, reposo = _mundo(mundo)
     kw = {**pong.config_version(version), **(cerebro or {})}
     kw.setdefault("accion_reposo", reposo)
-    return {"mundo": {"tipo": mundo, "cfg": dataclasses.asdict(cfg or Conf())}, **_agente(kw, semilla, genoma), "pasos": int(pasos), "serie": int(serie),
+    ag = _agente(kw, semilla, genoma)
+    if explorar_azar is not None:
+        ag["cerebro"]["explorar_azar"] = int(explorar_azar)
+    return {"mundo": {"tipo": mundo, "cfg": dataclasses.asdict(cfg or Conf())}, **ag, "pasos": int(pasos), "serie": int(serie),
             "registrar": bool(registrar), "estado": bool(estado)}
 
 
