@@ -25,13 +25,13 @@ pub struct Lazos {
 impl Lazos {
     /// # Safety
     /// La de `Funciones::de_numpy`.
-    unsafe fn funciones(self) -> Funciones {
+    pub(crate) unsafe fn funciones(self) -> Funciones {
         // SEGURIDAD: lo garantiza quien llama.
         unsafe { Funciones::de_numpy(self.exp32, self.exp64, self.tanh64, self.atan2, self.desempate) }
     }
 }
 
-fn protegida(f: impl FnOnce() -> Result<Value, String>) -> Value {
+pub(crate) fn protegida(f: impl FnOnce() -> Result<Value, String>) -> Value {
     match catch_unwind(AssertUnwindSafe(f)) {
         Ok(Ok(v)) => v,
         Ok(Err(e)) => json!({ "error": e }),

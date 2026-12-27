@@ -195,6 +195,79 @@ pub fn dgevm(x: &[f64], a: &[f64], y: &mut [f64]) {
     }
 }
 
+/// `y = x @ A` con A de k filas de n, separadas `lda`, en f32: `sgemv_n`. Las filas de y van de a 4, 8 y 16; las dos primeras llevan dos
+/// cadenas (las columnas pares y las impares) y las de 16 una sola.
+pub fn sgevm(x: &[f32], a: &[f32], lda: usize, y: &mut [f32]) {
+    let (k, n) = (x.len(), y.len());
+    assert!(n < 4096 && k > 0 && n > 0 && a.len() >= (k - 1) * lda + n);
+    y.fill(0.0);
+    let nb = n & !3;
+    let (yb, yr) = y.split_at_mut(nb);
+    let mut i = 0;
+    while i + 8 <= k {
+        nucleo_n::<8>(&x[i..], &a[i * lda..], lda, yb);
+        i += 8;
+    }
+    if k & 4 != 0 {
+        nucleo_n::<4>(&x[i..], &a[i * lda..], lda, yb);
+        i += 4;
+    }
+    for i in i..k {
+        for (v, p) in yb.iter_mut().zip(&a[i * lda..]) {
+            *v += p * x[i];
+        }
+    }
+    for (c, v) in yr.iter_mut().enumerate() {
+        let mut t = 0f32;
+        for (i, xi) in x.iter().enumerate() {
+            t += a[i * lda + nb + c] * xi;
+        }
+        *v += t;
+    }
+}
+
+#[inline(always)]
+fn nucleo_n<const K: usize>(x: &[f32], a: &[f32], lda: usize, y: &mut [f32]) {
+    let f: [&[f32]; K] = std::array::from_fn(|t| &a[t * lda..t * lda + y.len()]);
+    let mut j = 0;
+    if y.len() & 4 != 0 {
+        doble::<K, 4>(x, &f, j, y);
+        j += 4;
+    }
+    if y.len() & 8 != 0 {
+        doble::<K, 8>(x, &f, j, y);
+        j += 8;
+    }
+    while j < y.len() {
+        let mut c = [0f32; 16];
+        for t in 0..K {
+            let g: &[f32; 16] = f[t][j..j + 16].try_into().unwrap();
+            for q in 0..16 {
+                c[q] = g[q].mul_add(x[t], c[q]);
+            }
+        }
+        for (v, c) in y[j..j + 16].iter_mut().zip(&c) {
+            *v += c;
+        }
+        j += 16;
+    }
+}
+
+#[inline(always)]
+fn doble<const K: usize, const N: usize>(x: &[f32], f: &[&[f32]; K], j: usize, y: &mut [f32]) {
+    let (mut p, mut i) = ([0f32; N], [0f32; N]);
+    for t in 0..K {
+        let g: &[f32; N] = f[t][j..j + N].try_into().unwrap();
+        let c = if t % 2 == 0 { &mut p } else { &mut i };
+        for q in 0..N {
+            c[q] = g[q].mul_add(x[t], c[q]);
+        }
+    }
+    for q in 0..N {
+        y[j + q] += p[q] + i[q];
+    }
+}
+
 /// `x @ y` en f64: `ddot`.
 pub fn ddot(x: &[f64], y: &[f64]) -> f64 {
     let n = x.len();
