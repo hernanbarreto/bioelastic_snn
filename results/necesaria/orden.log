@@ -483,3 +483,7 @@ pong default 16076 {'nivel': 15.0, 'tasa_final': 1.0, 'sesion': 2.13793, 'rapide
 pong reactivacion 16076 {'nivel': 14.0, 'tasa_final': 0.9916, 'sesion': 1.96667, 'rapidez': -12500.0, 'gasto': -0.0005}
 pong default 16077 {'nivel': 14.0, 'tasa_final': 0.96226, 'sesion': 0.57377, 'rapidez': -20000.0, 'gasto': -0.00071}
 pong reactivacion 16077 {'nivel': 14.0, 'tasa_final': 1.0, 'sesion': 0.57377, 'rapidez': -20000.0, 'gasto': -0.00045}
+On branch agent/necesaria
+Your branch is up to date with 'origin/agent/necesaria'.
+
+nothing to commit, working tree clean
