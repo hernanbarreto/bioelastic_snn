@@ -1,0 +1,116 @@
+{
+ "experimento": "capas que pagan con aprendizaje local, en línea y en una pasada",
+ "fecha_preinscripcion": "2026-12-27",
+ "hipotesis": "con la vuelta fija al azar el error pierde la dirección al bajar, y por eso sumar capas empeora la red. Con la vuelta que aprende y las capas que nacen en columna, la misma regla local saca de tres capas más que de una ancha con las mismas sinapsis",
+ "la_refuta": "que prof no supere a ancha en dos de los tres bancos en los que bp_3 supera a bp_1, o que ancha_x4 la iguale en todos",
+ "puntos": {
+  "1 capas": "prof, prof_4",
+  "2 vueltas": "vueltas, sola; prof_vueltas, con 1",
+  "3 anticipar la de abajo": "abajo, solo; prof_abajo, con 1",
+  "juntas": "todo"
+ },
+ "bancos": {
+  "arbol": "símbolos: el dominio de la corriente sensorial del mundo",
+  "cifras": "imágenes",
+  "habla": "sonido"
+ },
+ "muestras": 60000,
+ "lote": 1,
+ "pasadas": 1,
+ "medida": "final",
+ "medida_nota": "acierto en línea, antes de aprender de cada muestra, en el último quinto del flujo. Descriptivos: acierto en línea de toda la vida, examen, spikes por inferencia, vueltas y sinapsis de aprender. Con vueltas, el acierto en línea es el de la última vuelta; la parada decidida por la red (quieta 0.1: ninguna salida cambió más que eso) se aplica en el examen y da las vueltas y los spikes",
+ "piloto": {
+  "semillas": "12000-12003",
+  "tasas": {
+   "arbol": [
+    0.03,
+    0.1
+   ],
+   "cifras": [
+    0.01,
+    0.03
+   ],
+   "habla": [
+    0.01,
+    0.03
+   ]
+  },
+  "regla": "mayor final medio; si la mejor queda en un borde se prueba un paso más hacia afuera (media década), hasta dos veces. Las piloto eligen la tasa y nada más"
+ },
+ "medicion": {
+  "semillas": "13000-13019",
+  "ampliacion": "13020-13039, una sola vez, para las comparaciones en duda"
+ },
+ "confianza_por_mirada": 0.975,
+ "confianza_nota": "dos miradas; 0.975 en cada una deja 0.05 en total",
+ "dano_relativo": 0.1,
+ "comparaciones": [
+  {
+   "a": "bp_3",
+   "contra": "bp_1",
+   "para": "validez: el banco discrimina profundidad en una pasada. Si no gana, el banco no cuenta para la profundidad"
+  },
+  {
+   "a": "prof",
+   "contra": "ancha",
+   "para": "principal: mismas sinapsis de ida"
+  },
+  {
+   "a": "prof",
+   "contra": "ancha_x4",
+   "para": "energía"
+  },
+  {
+   "a": "prof",
+   "contra": "hoy_1",
+   "para": "contra la regla del default"
+  },
+  {
+   "a": "prof",
+   "contra": "hoy_3",
+   "para": "qué aporta la forma a igual arquitectura"
+  },
+  {
+   "a": "ancha",
+   "contra": "hoy_1",
+   "para": "la vuelta que aprende sin profundidad"
+  },
+  {
+   "a": "prof",
+   "contra": "bp_3",
+   "para": "distancia al techo"
+  },
+  {
+   "a": "prof_4",
+   "contra": "prof",
+   "para": "cuatro capas"
+  },
+  {
+   "a": "vueltas",
+   "contra": "ancha",
+   "para": "punto 2 solo"
+  },
+  {
+   "a": "abajo",
+   "contra": "ancha",
+   "para": "punto 3 solo"
+  },
+  {
+   "a": "prof_vueltas",
+   "contra": "prof",
+   "para": "punto 2 sumado a 1"
+  },
+  {
+   "a": "prof_abajo",
+   "contra": "prof",
+   "para": "punto 3 sumado a 1"
+  },
+  {
+   "a": "todo",
+   "contra": "prof",
+   "para": "las tres juntas"
+  }
+ ],
+ "energia": "ancha_x4 tiene 4 veces las sinapsis de ida, y cada sinapsis que cambia se cobra como un spike: por muestra aprendida gasta más que prof, contando la vuelta. Por inferencia, sin aprender, las anchas gastan menos spikes que prof: esa deuda se informa siempre",
+ "decision": "la forma sigue al cerebro si gana a ancha en dos bancos válidos y no daña en el tercero ni en W4 (criterios_necesidad_cap.json). Un punto (2 o 3) entra si gana sumado a prof en un banco sin dañar los otros. Lo que no entra cierra con su causa y la forma siguiente"
+}

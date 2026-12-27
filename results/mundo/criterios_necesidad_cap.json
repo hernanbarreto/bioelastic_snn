@@ -1,0 +1,96 @@
+{
+ "experimento": "capas que pagan, en W4: la vuelta que aprende y el nacimiento en columna contra el default vigente, que duerme (se)",
+ "fecha_preinscripcion": "2026-12-27",
+ "mecanismo": "cap: CerebroTasas(profundidad={}), 32 y 32. cap3: lo mismo con tres ocultas de 24 (1 656 sinapsis de ida contra 1 696)",
+ "papel": "W4 pide conjunciones de dos símbolos, un solo nivel: no exige profundidad. Acá se mide que la pieza no dañe (regla 8 de 2.5) y si la vuelta que aprende ayuda. Que la profundidad pague se mide en experiments/capas_criterios.json",
+ "diseno": {
+  "mundo": {
+   "capacidad": 0,
+   "fuentes": [
+    "real",
+    "real",
+    "ruido"
+   ],
+   "firmas": [
+    0,
+    3,
+    -1
+   ],
+   "por_spike": 1e-06,
+   "p_regen": 0.025,
+   "tasa_cambio": 0.0,
+   "ciclo_orden2": 12,
+   "ciclo_max_orden1": 0.34,
+   "tasa_estacion": 0.001,
+   "p_estacion_nueva": 0.2,
+   "costo_error_apuesta": 0.04
+  },
+  "crianza": {
+   "pasos": 4000,
+   "E_cria": 0.5,
+   "racion_max": 0.01
+  },
+  "horizonte": 30000,
+  "ocultas": [
+   32,
+   32
+  ],
+  "sustrato": "tasas",
+  "red_tasas": {
+   "eta": 0.1,
+   "amp": 0.125,
+   "nota": "eta de la calibración del banco (sym); la red: entrada sensorial de 17 líneas, ocultas 32 y 32, salida de 4, H3c (cerebro.CerebroTasas)"
+  },
+  "tau": 1000.0,
+  "kappa": 0.5,
+  "theta": 0.7,
+  "delta": 0.05,
+  "tau_lento": 1000.0,
+  "eta_logodds": 0.1,
+  "eta_modos": 0.3,
+  "eps_modos": 0.3,
+  "sueno": {
+   "memoria": "episodica",
+   "por_asamblea": 50,
+   "n_dg": 512,
+   "k_dg": 16,
+   "n_sonda": 100,
+   "muestras": 4,
+   "max_ausentes": 8,
+   "n_ausente": 100,
+   "max_repasos": 2000,
+   "chequeo": 50,
+   "margen_fiel": 1000000000.0,
+   "k": 12,
+   "seguro": true,
+   "bloque": 20,
+   "repasos_por_paso": 10,
+   "theta_on": 0.02
+  }
+ },
+ "diseno_nota": "el de criterios_necesidad_se.json, sin cambios; la tasa es la del default, sin calibrar otra",
+ "semillas_piloto": [
+  12000,
+  12009
+ ],
+ "semillas_medicion": [
+  13000,
+  13135
+ ],
+ "semillas_ampliacion": [
+  13136,
+  13271
+ ],
+ "condiciones": [
+  "se",
+  "cap",
+  "cap3"
+ ],
+ "criterios": {
+  "dano": "regla 9: pérdida demostrada (IC entero del lado malo) del 10 % o más de la vida media del default, o de 0.03 de anticipación",
+  "gana": "IC entero del lado bueno en la anticipación o en la vida",
+  "duda": "se amplía una vez con las semillas de ampliación",
+  "confianza": "0.975 en cada una de las dos miradas"
+ },
+ "causa": "si vive menos sin anticipar peor, el libro de energía dice cuánto es de las sinapsis de la vuelta (syn_vuelta)"
+}

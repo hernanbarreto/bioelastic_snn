@@ -174,12 +174,18 @@ lo que gasta y el sesgo no se expresa; con C = 0 nunca cobró, o ya se gastó to
 cambio de energía, así que alcanza con la energía. Un premio P calla el sesgo los P / gasto pasos que ese premio paga, y
 nada más. C no pasa de E_eq, la reserva que la red busca tener: haber cobrado mucho alguna vez no la deja sin explorar
 para siempre. No hay umbral.
+
+Profundidad (candidata; profundidad = {"columna", "azar", "olvido"}; dendritas/profunda.py): la vuelta del error, hoy fija al azar,
+aprende con el mismo producto local que la ida, y las ocultas del mismo ancho nacen en columna. Es lo que hace que las capas de más
+paguen en los bancos. Cada sinapsis de la vuelta que cambia se cobra. None es el default, bit a bit.
 """
 from __future__ import annotations
 
 import numpy as np
 
 from ..dendritas.modos import VelocidadPorModo
+from ..dendritas.profunda import DEFECTO as PROFUNDIDAD_DEFECTO
+from ..dendritas.profunda import Profundidad
 from ..dendritas.proyeccion import SPK_POR_UNIDAD as SPK_LATERAL
 from ..dendritas.proyeccion import ProyeccionHebbiana
 from ..dendritas.rala import CapaRala
@@ -259,7 +265,7 @@ class CerebroTasas(AprendizTresFactores):
                  consolidacion: dict | None = None, bajo_consumo: dict | None = None,
                  curiosidad: float = 0.0, prospectiva=(), desconocido: float = 0.0, explorar: float = 0.0,
                  tau_explorar: float = 4000.0, silencio: bool = False,
-                 sustento: bool = False):
+                 sustento: bool = False, profundidad: dict | None = None):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -290,6 +296,9 @@ class CerebroTasas(AprendizTresFactores):
         n_red = self.capa_rala.N if self.capa_rala is not None else len(self.sentidos)
         self.red = _RedH3c([n_red, *ocultas, 4], eta=eta, seed=semilla, amp=amp, salida=salida)
         self.k_spk = self.SPK_POR_UNIDAD * (1 + 3 * self.red.pb)
+        self.prof = Profundidad(self.red, **{**PROFUNDIDAD_DEFECTO, **profundidad}) if profundidad is not None else None
+        if self.prof is not None and plasticidad != "completa":
+            raise ValueError("profundidad pide toda la plasticidad")
         L = self.red.L
         # hipótesis D (README 6.28): grupos prospectivos de la salida, uno por gamma, con su propio azar
         # (la red común queda igual a la del default)
@@ -477,6 +486,8 @@ class CerebroTasas(AprendizTresFactores):
             self.cadenas = [(w, Cadena(w, resolucion=resolucion, **co)) for w in pesos]
             self.cuenta.update(syn_consolidar=0.0, recorrido_accion=0.0)
             self._ancla = [self.W_a.w.copy(), self.w_c.w.copy()]
+        if self.prof is not None:
+            self.cuenta.update(syn_vuelta=0.0)
         # modo de bajo consumo: la deuda sostenida sube el umbral de las ocultas
         self.bc = None
         if bajo_consumo:
@@ -658,6 +669,8 @@ class CerebroTasas(AprendizTresFactores):
                                 (np.sqrt((red.W[l].astype(np.float64) ** 2).sum()) + 1e-12))
             red.W[l] += dW * m
             red.b[l] += db
+            if self.prof is not None:
+                n += self._vuelta_aprende(l, dW * m)
             self._syn += n
             c["syn_red"] += n
             if ph is not None:
@@ -711,6 +724,11 @@ class CerebroTasas(AprendizTresFactores):
             err[j] = 1.0 - (o[int(t)] + self.eps_pred) / (o.sum() + 4 * self.eps_pred)
         return err
 
+    def _vuelta_aprende(self, l: int, dW: np.ndarray) -> int:
+        n = self.prof.aprende(l, dW)
+        self.cuenta["syn_vuelta"] += n
+        return n
+
     @property
     def durmiendo(self) -> bool:
         return self.pendientes > 0
@@ -758,6 +776,8 @@ class CerebroTasas(AprendizTresFactores):
                 n_syn += int(mk.sum())
                 red.W[l] += dW * mk
                 red.b[l] += db
+                if self.prof is not None:
+                    n_syn += self._vuelta_aprende(l, dW * mk)
             self._spk += sp
             self._syn += n_syn
             c["spk_aprender"] += sp
@@ -1137,6 +1157,8 @@ class CerebroTasas(AprendizTresFactores):
             n_syn += int(m.sum())
             red.W[l] += dW * m
             red.b[l] += db
+            if self.prof is not None:
+                n_syn += self._vuelta_aprende(l, dW * m)
         self._syn += n_syn
         self.cuenta["syn_red"] += n_syn
 

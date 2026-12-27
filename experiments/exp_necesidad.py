@@ -97,6 +97,14 @@ CONDICIONES = {"a": ("completa", "deficit"), "b": ("completa", "siempre"), "c": 
                "vm_siempre": ("completa", "siempre", {"salida": "logodds", "eta": "eta_modos", "modos": "eps_modos"}),
                # prueba formal de la velocidad por modo local (README 6.14): el default con la salida en
                # log-odds y el circuito lateral que frena los modos fuertes ("vm_<eta>" en la calibración)
+               # capas que pagan (dendritas/profunda.py): el default con la vuelta que aprende y las ocultas que nacen en columna
+               # («cap»), y lo mismo con tres ocultas de 24, las mismas sinapsis de ida que 32 y 32 («cap3»)
+               "cap": ("completa", "alostatica_informacion",
+                       {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
+                        "sueno": "sueno_mundo", "profundidad": {}}),
+               "cap3": ("completa", "alostatica_informacion",
+                        {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
+                         "sueno": "sueno_mundo", "profundidad": {}, "ocultas": (24, 24, 24)}),
                "vm": ("completa", "alostatica_informacion",
                       {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos"}),
                # prueba formal de la capa rala fija (README 6.20): el default vigente (vm) con la
@@ -362,11 +370,12 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
                for k, v in (extra[0] if extra else {}).items()})
     rt = d["red_tasas"]
     eta = kw.pop("eta", rt["eta"])
+    ocultas = tuple(kw.pop("ocultas", d["ocultas"]))
     tendencia = float(kw.pop("tendencia", 0.0) or 0.0)    # de la Emocion del agente, no del cerebro (6.23)
 
     def f(n_in, n_acc, g, rng):
         return CerebroTasas(n_in, n_acc, g, rng, plasticidad=plasticidad, compuerta=compuerta,
-                            ocultas=tuple(d["ocultas"]), eta=eta, amp=rt.get("amp", 0.125),
+                            ocultas=ocultas, eta=eta, amp=rt.get("amp", 0.125),
                             semilla=20_000 + semilla, p_azar=d.get("p_azar") or 0.0,
                             tau=d.get("tau") or 300.0, kappa=d.get("kappa") or 0.5, sentidos=indices_sentidos(K),
                             theta=d.get("theta") or 0.6, delta=d.get("delta") or 0.05,
