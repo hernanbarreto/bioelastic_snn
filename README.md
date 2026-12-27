@@ -8160,8 +8160,8 @@ dice, el default es el que no duerme; las enmiendas 4 y 6 usan semillas distinta
 **Tres capas superan a una ancha con las mismas sinapsis en símbolos, imágenes y voz, en una sola pasada y muestra por muestra; y en W4 la misma
 pieza, con las dos ocultas del default, anticipa mejor y vive más.** Agregar capas empeoraba a la red vigente porque el error de la salida pierde la
 dirección al bajar por matrices fijas al azar. Se corrige si las conexiones de vuelta aprenden con el mismo producto local que las de ida, y si las ocultas nacen en
-columna. La pieza está apagada, con tests (`CerebroTasas(profundidad={})`, `bioelastic/dendritas/profunda.py`). Falta medirla en los
-juegos antes de decidir el default. Criterios en `experiments/capas_criterios.json`, `results/mundo/criterios_necesidad_cap.json` y
+columna. La pieza está apagada, con tests (`CerebroTasas(profundidad={})`, `bioelastic/dendritas/profunda.py`). En los juegos gana en CartPole, Pong y Atrapar y daña Acrobot, así que no
+va sola al default. Criterios en `experiments/capas_criterios.json`, `results/mundo/criterios_necesidad_cap.json` y
 `experiments/capas_juegos_criterios.json`; bancos en `experiments/bancos_capas.py`, `pila_capas.py` y `exp_capas.py`, y W4 en `w4_capas.py`; resultados
 en `results/capas/`. Medido con el motor en Rust, igual bit a bit a la referencia. Metadato: 2026-12-27.
 
@@ -8212,12 +8212,36 @@ de 4 veces; la tasa de cada condición, elegida en 4 semillas piloto).
 - **Acá la mejora viene de la regla y no de más capas:** son las mismas dos ocultas de 32 del default, que ahora reciben el error con la dirección correcta.
 - **Tres ocultas chicas rinden menos que dos.** W4 pide un solo nivel de conjunción: no mide profundidad.
 
-**La forma daña Acrobot si va sin exploración** (piloto, 10 semillas, retorno al final). Default −221; con la tasa 0.1, −140; con la vuelta que aprende, −500 con la
-tasa 0.1 y −459 con 0.3. No es la tasa. Tampoco es que la red quede más segura desde temprano: en los primeros 20 000 pasos las dos eligen casi al azar (entropía
-de 1.05 a 1.10 sobre un máximo de 1.10; 3 semillas), y subir la temperatura no la recupera (aprenden 0 de 20 con el doble y con el cuádruple, contra 3 de 20 sin tocarla y 16 de 20 del
-default a la misma tasa). La causa queda abierta. Con la exploración corregida de [6.35](#635-el-silencio-de-la-vida-explorar-solo-cuando-nada-de-lo-que-pasa-enseña) el daño desaparece:
-−101 sin la vuelta y −94 con ella. La prueba de dos por dos, en cinco juegos y con semillas nuevas, está preinscrita (`experiments/capas_juegos_sus_criterios.json`). Hasta su
-veredicto, la vuelta que aprende solo puede ir junto con la exploración.
+**Resultado en los juegos, sin exploración** (vidas nuevas y pareadas contra el default; las tasas son las de W4, sin calibrar en ningún juego).
+
+| Juego | Medida | Vidas | Default | Vuelta que aprende | La forma, 32 y 32 |
+|---|---|---|---|---|---|
+| CartPole | retorno al final | 200 | 440 | **475** | **466** |
+| Pong que evoluciona | nivel | 100 | 13.6 | **14.9** | **15.0** |
+| Pong, dificultad fija | tasa de golpe al final | 100 | 0.947 | **0.985** | 0.968 |
+| Atrapar | retorno al final | 100 | 0.952 | **0.980** | 0.972 |
+| MountainCar | retorno al final | 100 | −198 | −200 | −200 |
+| Acrobot | retorno al final | 60 | **−206** | −466 | −480 |
+
+En negrita, lo que difiere con el IC entero de un lado. MountainCar no juzga: casi nadie llega a la cima sin explorar.
+
+**La forma daña Acrobot, y el camino es el crítico.** La vuelta que aprende pierde 260 de retorno [206, 314]. En piloto, 20 vidas, sin exploración y con la tasa 0.1:
+
+| Red | Vidas que aprenden | Retorno al final |
+|---|---|---|
+| Vuelta que aprende | 3 de 20 | −439 |
+| **Vuelta que aprende, el crítico lee solo la entrada** | **20 de 20** | **−99** |
+| Vuelta que aprende, el actor lee solo la entrada | 0 de 20 | −499 |
+| Default | 16 de 20 | −180 |
+| Default, el crítico lee solo la entrada | 20 de 20 | −95 |
+
+- **Coincide con [6.34](#634-velocidad-por-modo-y-tasa-por-separado-qué-quitó-cada-cambio):** las ocultas en el crítico frenan la exploración. Con la vuelta que aprende las ocultas cambian cerca del doble cada
+  1 000 pasos (3 semillas), pero que ese cambio sea la causa no está demostrado: en 6.34, congelar la corteza no alcanzaba.
+- **No es la tasa ni la temperatura.** Con la tasa 0.3 el retorno queda en −459 (10 semillas). Las dos redes eligen casi al azar en los primeros 20 000 pasos, y subir la temperatura empeora: aprenden 0 de 20.
+- **La exploración corregida también lo repone** (piloto, 10 semillas): −101 sola y −94 con la vuelta que aprende.
+- **Lo que decide** está preinscrito y en curso (`experiments/capas_juegos_sus_criterios.json`): la vuelta, la exploración y el crítico de la entrada, solos y juntos, en los cinco juegos, la vida de desafíos y W4. Ahí
+  está escrito dónde se espera que ese crítico pierda: en Pong, porque el valor depende de la pelota contra la paleta, una relación que una lectura lineal de la entrada no puede formar. Hasta el
+  veredicto, la vuelta que aprende solo puede ir con la exploración.
 
 **Sin la ráfaga de base** ([6.38](#638-qué-es-necesario-auditoría-del-default)) la forma sirve igual: la ráfaga solo cambia el cálculo cuando recorta, y recorta a lo sumo el 4 % de las señales de una oculta. En 100
 vidas piloto de W4, anticipación 0.974 sin ella y 0.973 con ella, y 40 % menos de energía al aprender.
