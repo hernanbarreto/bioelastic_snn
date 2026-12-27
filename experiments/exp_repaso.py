@@ -18,6 +18,7 @@ Formas en los bancos. Todas parten del default (h3c_lo_vm), con el hipocampo de 
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import sys
 import time
@@ -204,6 +205,9 @@ def una(banco: str, forma: str, semilla: int, rho: float = 0.0, op: dict | None 
     Xtr, ytr, Xte, yte = XE.mnist()
     T, sizes, B = lista(banco, semilla)
     net = red(forma, sizes, ETA[banco], 20_000 + semilla, rho, op)
+    if os.environ.get("BIOELASTIC_NUCLEO") == "1":          # la misma red, con las cuentas en Rust, bit a bit (README 4.4)
+        from bioelastic.dendritas.nucleo_externo import acelerar
+        net = acelerar(net)
     ver = lambda t, X: X if t["perm"] is None else X[:, t["perm"]]  # noqa: E731
     acierto = lambda f, t: float((np.argmax(f(ver(t, Xte[t["test"]])), 1) == yte[t["test"]]).mean())  # noqa: E731
     abierta = lambda X: net.forward(X)[-1]  # noqa: E731
@@ -307,6 +311,20 @@ def w4(conds: str, a: int, z: int) -> None:
                 print("w4", c, s, {k: round(float(v), 4) for k, v in N.medidas("w4", r).items()}, r.get("suenos"), flush=True)
 
 
+def igualdad_bancos(formas: str, semilla: str = "100") -> None:
+    """Una corrida entera de smnist por forma, en los dos motores. Sale con error si alguna difiere."""
+    s, malas = int(semilla), []
+    for x in formas.split(","):
+        r = []
+        for motor in ("0", "1"):
+            os.environ["BIOELASTIC_NUCLEO"] = motor
+            r.append({k: v for k, v in una("smnist_mir", x, s, 1.8, criterios()["eleccion"]).items() if k != "cpu_s"})
+        print(x, "igual" if r[0] == r[1] else [k for k in r[0] if r[0][k] != r[1].get(k)], {k: r[1][k] for k in ("A", "repasos", "ramas") if k in r[1]}, flush=True)
+        malas += [x] * (r[0] != r[1])
+    if malas:
+        sys.exit(f"distintas: {malas}")
+
+
 def igualdad(conds: str, semillas: str = "10000,10001,10002") -> None:
     """Las mismas vidas de diseño en Python y en Rust, clave por clave. Sale con error si alguna difiere."""
     import exp_desafios as X
@@ -377,8 +395,8 @@ if __name__ == "__main__":
     c = sys.argv[1]
     if c == "banco":
         banco(sys.argv[2], sys.argv[3], *map(int, sys.argv[4].split("-")))
-    elif c == "igualdad":
-        igualdad(*sys.argv[2:])
+    elif c in ("igualdad", "igualdad_bancos"):
+        globals()[c](*sys.argv[2:])
     elif c == "w4":
         w4(sys.argv[2], *map(int, sys.argv[3].split("-")))
     else:
