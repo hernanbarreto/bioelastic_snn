@@ -343,3 +343,4 @@ To https://github.com/hernanbarreto/bioelastic_snn
  ! [remote rejected]   agent/capas -> agent/capas (cannot lock ref 'refs/heads/agent/capas': is at 53468c586d8dd94a8fed6207557acc2133bd441e but expected 2c600354cd7d97996ef102a78c98b5b2a866af47)
 error: failed to push some refs to 'https://github.com/hernanbarreto/bioelastic_snn'
   cifras [420] h3c 277 s
+  cifras [420] h3c 223 s
