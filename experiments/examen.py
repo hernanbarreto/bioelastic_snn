@@ -136,7 +136,8 @@ def diseno_w4() -> dict:
     return json.loads((RAIZ / "results" / "mundo" / "criterios_necesidad_vm.json").read_text())["diseno"]
 
 
-def _w4(c: dict, s: int, cr: dict) -> dict:
+def condicion_w4(c: dict, nombre: str = "examen_w4") -> dict:
+    """Registra la configuración como condición de exp_necesidad y devuelve el diseño de W4 con que se corre."""
     import exp_necesidad as XN
     d = copy.deepcopy(diseno_w4())
     cer = dict(c["cerebro"])
@@ -154,10 +155,15 @@ def _w4(c: dict, s: int, cr: dict) -> dict:
     if "periodo_critico" in cer:
         spec["periodo_critico"] = cer.pop("periodo_critico")
     spec.update(cer)
-    nombre = "examen_w4"
     XN.CONDICIONES[nombre] = (plast, comp, spec)
+    return d
+
+
+def _w4(c: dict, s: int, cr: dict) -> dict:
+    import exp_necesidad as XN
+    d = condicion_w4(c)
     t0 = time.time()
-    r = XN.vida(nombre, s, d)
+    r = XN.vida("examen_w4", s, d)
     H = d["horizonte"]
     return {"w4_vida": {"valor": float(r["vida"]), "binario": r["vida"] >= H},
             "w4_anticipacion": {"valor": float(r["pred_real_acierto"]), "binario": r["vida"] >= H},

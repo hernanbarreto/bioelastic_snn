@@ -32,7 +32,7 @@ olvida mucho menos desde que duerme, y todavía olvida. Tampoco está demostrado
 | Recuerdos que conviven | Que lo nuevo no pise lo anterior | 30 vidas: después de aprender Pong, CartPole pasa de 0.95 a 0.03 en la red vigente y de 0.96 a 0.80 si recuerda antes de aprender. Con desafíos en orden sorteado empeora en Pong, −0.16 y −0.14 ([6.36](#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender)) | `agent/desafios` |
 | Dormir | Si hace falta, o si alcanza con repasar en reposo | El repaso está demostrado en los bancos; que haga falta dormir para hacerlo, no | `agent/restituir` |
 | Explorar solo si hace falta | Encontrar lo que nunca vio sin arriesgar lo que ya sostiene | MountainCar, 22 vidas: llega a la meta en las 22 y cumple el criterio en 5, contra 0. No daña en W4 con 136 pares | `agent/progreso` |
-| Necesidad de cada función | Sacar lo que sobra (regla 11) | En preparación | `agent/necesaria` |
+| Necesidad de cada función | Sacar lo que sobra (regla 11) | Preinscrita, sin medir. 15 de 27 funciones y partes nunca se probaron sacándolas ([6.38](#638-qué-es-necesario-auditoría-del-default)) | `agent/necesaria` |
 | Usar lo que sabe en lo nuevo | Punto 5 del principio rector | En diseño | Punto 23 de «Lo que sigue» |
 
 El sustrato se elige por evidencia, en este orden: la red que mejor aprende, después la que aprende
@@ -420,6 +420,8 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    la reserva llena, acertar no premia ([6.30](#630-modo-de-bajo-consumo-la-deuda-baja-la-actividad-de-las-ocultas)). La regla 10 pide las dos cosas, no tener hambre de aprender y
    llegar al máximo, y con ese premio una red satisfecha no tiene con qué mejorar. Hay que medir si alcanza con el resultado del propio
    desafío, acertar o fallar, como premio aparte de la energía.
+25. **Sacar lo que sobra** (metadato: 2026-12-27; rama `agent/necesaria`). La regla 11 aplicada al default: 15 de sus 27 funciones y partes nunca se probaron
+   sacándolas. La prueba está preinscrita y sin correr ([6.38](#638-qué-es-necesario-auditoría-del-default)).
 
 **Orden y alcance** (metadato: 2026-12-27). Los puntos 17, 21 y 22, salvo la práctica en copia ya construida, no empiezan hasta cerrar tres preguntas: si los recuerdos
 conviven con el sueño o sin él, si las capas pagan, y si lo aprendido sirve en un problema distinto (19, 20 y 23).
@@ -1553,6 +1555,7 @@ por qué regla. Las filas van de la más reciente a la más antigua. La fecha es
 
 | Fecha | Decisión | Evidencia | Regla |
 |---|---|---|---|
+| 2026-12-27 | Auditoría del default: una pieza sobra solo si se demuestra que sin ella no se pierde el 10 % en lo que aprende, en la rapidez ni en el gasto; con duda, queda. Las que sobren se sacan juntas en una prueba final | 15 de 27 funciones y partes nunca se probaron sacándolas ([6.38](#638-qué-es-necesario-auditoría-del-default)) | Regla 11 de [2.5](#25-plan-de-investigación-por-etapas), preinscrita antes de medir |
 | 2026-12-26 | **El sueño de episodios pasa al default (versión 0.3.0).** Lo medido o en curso contra el default anterior no se mezcla con lo que se mida contra este | Gana en los tres bancos, cumple en W4 con 272 semillas y no daña Pong con 90 pares. CartPole, 20 pares, y MountainCar, 10, sin daño demostrado en el retorno ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)) | Regla 9 de [2.5](#25-plan-de-investigación-por-etapas): ganar en un mundo alcanza si no daña los otros |
 | 2026-12-26 | El sueño de episodios entra en la versión nueva de la red. El default no cambia hasta comparar la versión entera | En 90 vidas nuevas del Pong que evoluciona, −0.12 niveles, IC [−0.61, 0.36]: queda excluida una pérdida del 10 % ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)) | Regla 9 de [2.5](#25-plan-de-investigación-por-etapas), preinscrita antes de medir |
 | 2026-12-26 | Modos y tasa por separado: el default no cambia, y la medición se corta con W4, MountainCar y 47 semillas de Breakout | En W4 el default vive más y anticipa mejor que las otras tres combinaciones; CartPole, Pong y los bancos no podían cambiar la decisión ([6.34](#634-velocidad-por-modo-y-tasa-por-separado-qué-quitó-cada-cambio)) | Regla 8 y regla 9 de [2.5](#25-plan-de-investigación-por-etapas) |
@@ -7949,6 +7952,105 @@ forma siguiente es que el hipocampo guarde también la actividad de la corteza e
 medir la calle cerrada, un cambio local que se ve igual y pide actos opuestos, y los controles de las ramas: un default con las mismas sinapsis y
 ramas elegidas al azar. Hasta entonces no está probado que la ganancia venga de recordar la rama correcta.
 
+### 6.38 Qué es necesario: auditoría del default
+
+**Lectura y preinscripción; no hay ninguna medición nueva.** La regla 11 de [2.5](#25-plan-de-investigación-por-etapas) pide que cada función
+del default haga falta, y que se pruebe sacándola. De 27 funciones y partes, 6 tienen la necesidad demostrada en la red vigente, 6 contra un default que
+ya no es, y 15 nunca se probaron sacándolas. Dos de esas 15 no hacen nada por el aprendizaje, por construcción, y son una parte grande del
+gasto. Criterios en `experiments/necesaria_criterios.json`; banco en `experiments/exp_necesaria.py`; cada pieza se saca con
+`CerebroTasas(sin=("pieza",))`, con genes o con los argumentos que ya había; tests en `tests/test_necesaria.py`. Con nada sacado, el default es
+el mismo bit a bit. Metadato: 2026-12-27.
+
+**Qué se tomó como red vigente.** La 0.3.0, y también la 0.2.0, que es la misma sin sueño: en W4 y en Pong el sueño no cambió la vida, la anticipación ni el
+nivel en más del 10 % ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)).
+
+**A. Necesidad demostrada en la red vigente.**
+
+| Función | Para qué está | Qué se pierde al sacarla | Dónde |
+|---|---|---|---|
+| Ocultas que aprenden, con la vuelta fija al azar | Rasgos para anticipar y actuar | Pong: el criterio llega en 34 725 pasos contra 18 900 (100 pares), y −1.4 niveles de 14 [−2.3, −0.5] (30 pares) | [6.19](#619-pong-banco-de-vida-real) |
+| Ocultas en la lectura del actor y del crítico, juntas | Que la acción use lo aprendido | Pong, 10 pares: 11 500 pasos de atraso [6 498, 16 502]. Cada una por separado, nunca | [6.19](#619-pong-banco-de-vida-real) |
+| Velocidad por modo, las tres capas juntas | Que los modos fuertes no tapen a los débiles | W4, 40 pares: −14 134 pasos de vida [−17 748, −10 519] y −0.165 de anticipación. Por capa, nunca | [6.34](#634-velocidad-por-modo-y-tasa-por-separado-qué-quitó-cada-cambio) |
+| Tasa 0.3 en lugar de 0.1 | Un valor, no una función | W4, 40 pares: −4 832 pasos [−8 166, −1 497] | [6.34](#634-velocidad-por-modo-y-tasa-por-separado-qué-quitó-cada-cambio) |
+| Sueño de episodios, entero | No olvidar | Bancos: −41.2, −20.4 y −16.2 puntos. Ninguna parte por separado | [6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba) |
+| Actor que aprende del premio | Actuar | No se sacó: sin él, en los juegos nada elige el acto. El control al azar acierta 0.44 en Pong, contra 0.965 | [6.19](#619-pong-banco-de-vida-real) |
+
+**B. Demostrada solo contra un default viejo.**
+
+| Función | Para qué está | Última vez que se sacó, y contra qué | Qué dio |
+|---|---|---|---|
+| Salida en log-odds | Desaprender lo saturado | [6.12](#612-error-de-salida-en-el-dominio-log-odds-prueba-formal): W4, 272 pares, tasa 0.1 y sin modos | +7 592 pasos y +0.187. Volver a la de ráfagas no simplifica la red |
+| Compuerta g3, entera | Gastar menos | [6.17](#617-la-etapa-4-con-la-salida-en-log-odds-la-compuerta-en-w4): W4, 272 pares, sin modos. El chequeo con el default está preinscrito y sin correr | 30 % menos de energía de aprender y −0.016 de anticipación |
+| Necesidad de información en g3 | Aprender donde el error es grande | [6.2.6](#626-necesidad-3-confirmación-del-cerebro-y-compuerta-por-defecto): W2, 33 pares, salida de ráfagas | Sin ella, −0.057 de anticipación contra aprender siempre |
+| Parte prospectiva del hambre | Aprender antes de la escasez | 6.2.6, sin compararlas entre sí | Solo el hambre de ahora: −3 966 pasos contra aprender siempre |
+| Período crítico | No perder el primer tercio de la vida | [6.2.9](#629-necesidad-6-período-crítico-y-salida-de-la-etapa-4): W2, con otras semillas que la prueba sin él; nunca pareado | La pérdida inicial pasa de −0.066 a 0.000 |
+| Prioridad del repaso | Repasar lo más débil | [6.13](#613-sueño-con-repaso-generativo-etapa-5-sexta-prueba): 3 semillas piloto, con otro hipocampo | De 0.758 a 0.848 |
+
+**C. Nunca probadas sacándolas.** El gasto es la parte de los spikes de la red, de vidas ya medidas.
+
+| Función | Para qué está | Qué se sabe hoy | Gasto |
+|---|---|---|---|
+| Segunda propagación al aprender | Volver a activar la entrada anterior cuando llega el símbolo | Repite cuentas ya hechas: ningún peso cambia entre percibir y aprender. Sin ella, los pesos salen iguales bit a bit (test) | 29 % en W4, 28 % en CartPole, 33 % en Pong y 43 % en MountainCar |
+| Ráfaga de base (pb 0.5) en las ocultas | Llevar el signo de la enseñanza | Solo se distingue de la alineación por feedback si recorta, y no recorta: 0 de 1.6 millones de valores en cuatro juegos, con un máximo de 0.38 sobre 0.5, y en ningún evento de W4 con el default de 6.12 ([8.1](#81-trabajo-en-curso)) | 60 % de cada spike que se cobra por las unidades |
+| Segunda oculta | Combinar lo combinado | Con la regla vigente, dos ocultas dan 0.494 y una con las mismas sinapsis 0.593, en 3 piloto fuera del cerebro (rama `agent/capas`) | 35 a 53 % de percibir |
+| Necesidad de energía en g3 | Aprender con hambre | En Pong es mayor que 0 en el 99.7 % de los pasos ([6.30](#630-modo-de-bajo-consumo-la-deuda-baja-la-actividad-de-las-ocultas)): deja a la compuerta sin función. Contradice la regla 10 | Mantiene abierto el aprendizaje, hasta el 41 % |
+| Circuito lateral, por capa | Ver arriba | Nada por capa | 8 a 15 % |
+| Modos «aprender» y «consolidado», con histéresis | Abrir del todo cuando hay mucho por aprender | Se superponen con el período crítico: los dos abren al nacer | — |
+| Temperatura por emoción | Explorar cuando va mal | En una vida corta de W4 y de CartPole queda entre 0.44 y 0.52, contra 0.5 fija. En redes maduras de Pong, fija en 0.5 da 47 errores contra 51 ([6.24](#624-regulación-compuerta-de-la-acción-y-temperatura-por-la-tendencia)) | 0 |
+| Ganancia de la plasticidad por la activación | Aprender más de lo intenso | Multiplica por 1.0 a 1.3; en Breakout, hasta 1.8 | 0 |
+| Premio por progreso al aprender | Curiosidad | Existe solo en el agente de W4. En los juegos el progreso no dio señal ([6.29](#629-curiosidad-por-progreso-al-aprender-y-el-valor-de-lo-desconocido)) | 0 |
+| Trazas TD(λ) | Crédito demorado | Nada | 0 |
+| Crítico | Predecir el valor | Nada entero. Si no lee las ocultas, 4 de 10 vidas llegan a la cima de MountainCar, contra 0 (6.34) | 0 |
+| Sesgos | Umbral propio de cada unidad | Nada | Sin cobrar |
+| Hambre y constante en la lectura | Actuar distinto con hambre | Nada | 0 |
+| Paso dividido por la norma de la percepción | Que el actor y el crítico no diverjan | Se agregó por una divergencia en el aprendiz mínimo | 0 |
+| Partes del sueño: contextos, índice con separación y refutación, histéresis y ratos seguros | No mezclar memorias, no repasar lo que cambió, no oscilar, no dormir en riesgo | Entraron juntas. Se habitúa en el 12 % de las vidas de W4 y el control de realidad está apagado | Sondas 7 %, repaso 3 % |
+
+**Fuera de la cuenta.** Tres protecciones que no son funciones: la cota de la norma lateral, que en el default no actúa nunca, el recorte del error de TD y la
+resolución de la sinapsis. Y los instintos del agente de W4, que son del mundo digital: ahí el miedo, el asco, lo social y la cultura no se
+encienden, así que W4 no puede juzgarlos (regla 6).
+
+**Lo que la red hace y el mundo no cobra.** El giro dentado del hipocampo activa 16 de 512 unidades por evento de aprendizaje. Con el conteo de siempre serían unos
+224 spikes por paso en W4, 2.2 × 10⁻⁴ de energía. La capa rala fija, que es la misma pieza en otro lugar, sí se cobró: 3.2 × 10⁻⁴
+le costaron 3 624 pasos de vida, y por eso quedó fuera ([6.20](#620-capa-rala-fija-en-el-cerebro-prueba-formal)). La no inferioridad del sueño en W4 se midió sin ese
+costo. Tampoco se cobran guardar un episodio ni cambiar los sesgos.
+
+**La prueba.** Cada condición es el default sin una pieza, pareada por semilla con el default corrido de nuevo.
+
+- **Qué se demuestra.** Una pieza *sobra* si en todos sus mundos el IC excluye una pérdida del 10 % en lo que se aprende, en la rapidez y en el gasto.
+  *Hace falta* si alguna de esas medidas pierde el 10 % o más con el IC entero del lado malo. Si no, faltan vidas: se amplía una vez, y con duda la pieza queda.
+- **Cerca del techo manda el error** (regla 9). En las proporciones la pérdida que importa es el menor de dos cortes: el 10 % del acierto o que la parte que
+  falla crezca la mitad. En la anticipación de W4 son 0.024; en la tasa final de Pong, 0.020.
+- **Mundos.** W4 y CartPole; Pong, donde el crédito demorado, las ocultas o la deuda pesan; los bancos, solo para el sueño.
+- **Tamaño.** 100 pares en W4, 60 en CartPole, 90 en Pong, 20 y 5 en los bancos. Si no se pierde nada, la probabilidad de demostrarlo es de 0.94 a 1 por
+  medida, y al ampliar, 0.99 o más. La sesión de Pong y su rapidez no se resuelven con ningún tamaño razonable. La tasa final de Pong, con el corte del error,
+  pide unas 310 vidas, porque unas pocas quedan trabadas: se resuelve una sola vez, en la red reducida. En las tres, un daño demostrado cuenta y la duda no traba.
+- **Semillas.** Piloto desde la 15000, 10 pares, que solo eligen la tasa de la condición sin trazas y ordenan; medición desde la 16000. Tres miradas como máximo,
+  con IC del 97.8 %; la primera, de 20 pares, solo puede decir que la pieza hace falta.
+- **De a pares.** Las que hacen lo mismo se sacan primero juntas: si juntas sobran, no hace falta probarlas solas. Son la temperatura con la ganancia, el
+  período crítico con los modos de g3, las trazas con el crítico y las dos necesidades de g3.
+- **Al final, la red reducida.** Todas las que sobran, sacadas a la vez, contra el default, con semillas nuevas y en seis mundos y dos bancos. Varias pérdidas chicas pueden
+  sumar una que importe: se informa la suma, y si llega al margen es daño. En cada mundo se compara además con la mejor versión anterior.
+- **Lo que deja aprovechar** (regla 12). Una capa o una parte de la memoria no se da por sobrante hasta medir si ayuda en un problema distinto («Lo que sigue», 23).
+
+**Orden y costo,** en horas de un procesador. El default compartido suma 3.6, y las piloto 3.2.
+
+| Tanda | Qué se saca | Horas | Qué espera |
+|---|---|---|---|
+| 1 | Segunda propagación, ráfaga de base, emoción, progreso, trazas y crítico | 14 a 24 | Nada |
+| 2 | Período crítico, modos, las dos necesidades y la compuerta entera | 7 a 11 | Nada; se repite si entra la suficiencia, que decide lo mismo |
+| 3 | Sesgos, entradas no sensoriales y norma del paso | 3 | Nada |
+| 4 | Segunda oculta, circuito lateral por capa y salida | 11 | La línea de capas: si la vuelta aprende, dos ocultas pasan de empeorar a mejorar |
+| 5 | Ocultas en el actor y en el crítico, por separado | 6 | La versión nueva, que ya incluye el crítico de la entrada |
+| 6 | Partes del sueño. Los contextos, también en CartPole, donde hacen crecer la memoria; en Pong no crece | 5 | La línea que estudia si hace falta dormir |
+| — | Red reducida, con la mejor versión anterior y 320 vidas de Pong con dificultad fija | 22 | Todas |
+
+**Riesgo previsto.** Gastar menos no es inocuo: con la energía gratis el default pierde 3.4 niveles en Pong (6.30), porque el premio es salir del hambre. La
+primera tanda puede dar la misma regla de aprendizaje y una red que juega peor. Si pasa, lo que hace falta es el hambre y no la cuenta repetida.
+
+**Limitaciones.** Los desvíos con que se calculó el tamaño son de piezas que no dañan; una condición más variable va a pedir la ampliación. La temperatura y la ganancia se leyeron
+en una vida corta por mundo. Una pieza puede hacer falta en un mundo que no está en la batería: por eso, con duda, queda.
+
 ## 7. Registro de resultados negativos
 
 Cada fila es un resultado negativo o un desvío, con su causa. La fecha es la de la medición; las
@@ -9263,7 +9365,7 @@ experiments/lanzar_fase4.sh 0 1 100 f4r                     # mundo, fase 4 redu
 | `agent/capas` | capas con la vuelta del error que aprende | en medición |
 | `agent/desafios` | la vida de desafíos y recordar antes de aprender ([6.36](#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender)) | fusionada en parte; siguen los controles |
 | `agent/convivencia` y `agent/restituir` | ramas solo en la acción con el sueño encendido; sueño que restituye la actividad de las ocultas | en medición |
-| `agent/necesaria` | qué funciones del default hacen falta (regla 11) | en preparación |
+| `agent/necesaria` | qué funciones del default hacen falta (regla 11; [6.38](#638-qué-es-necesario-auditoría-del-default)) | preinscrita, sin medir |
 | `agent/dendritas` | neurona de dos compartimentos, etapas 1 a 3 y fase 4 (LPL) | fusionada, 417bd6a; etapa 3 cerrada en su forma supervisada |
 | `agent/mundo` | mundo digital, fases 1 a 4 | fases 1 a 3d y f4r fusionadas; fase 4b en pausa |
 | `agent/necesidad` | etapa 4: necesidad 1, 2, 2t y 3 en el mundo digital; mundo de orden 2; banco de conjunciones | fusionada. El cerebro se borró tres veces por el criterio fijado (queda en e0155a0, 751393a y, en tasas, 492430a); necesidad 3 lo restituyó en tasas y es el cerebro por defecto |
