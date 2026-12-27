@@ -346,8 +346,8 @@ impl AgenteW4 {
         let (g, w) = (&self.g, &self.w);
         let v = m.v;
         let p = *self.previo.get_or_insert(v);
-        let dp = impulso(g, p.e, 0.0, p.c);
-        let r_h = (dp - impulso(g, v.e, 0.0, v.c)).min(dp);
+        let dp = impulso(g, &self.fx, p.e, 0.0, p.c);
+        let r_h = (dp - impulso(g, &self.fx, v.e, 0.0, v.c)).min(dp);
         let hambre = (2.0 * (g.E_eq - v.e) / g.E_eq).clamp(0.0, 1.0);
         let (mut r_rap, mut ingreso) = (0.0, 0.0);
         if let Some(f) = m.gusto {
@@ -356,8 +356,8 @@ impl AgenteW4 {
             self.k_actual = self.insula.k(&ras);
             if self.apuesta == Some(simbolo) {
                 let kk = self.insula.probar(&ras);
-                let d0 = impulso(g, v.e, 0.0, v.c);
-                r_rap = (d0 - impulso(g, v.e + kk, 0.0, v.c)).min(d0);
+                let d0 = impulso(g, &self.fx, v.e, 0.0, v.c);
+                r_rap = (d0 - impulso(g, &self.fx, v.e + kk, 0.0, v.c)).min(d0);
                 ingreso = kk.max(0.0);
             }
         }
@@ -367,8 +367,8 @@ impl AgenteW4 {
         self.tasa[k] += (ingreso - self.tasa[k]) / 30.0;
         self.tasa_global += (ingreso - self.tasa_global) / 300.0;
         let pk = self.insula.absorber(w, v.absorbido);
-        let r_real = dp - impulso(g, p.e + v.absorbido, 0.0, p.c);
-        let r_pred = dp - impulso(g, p.e + pk, 0.0, p.c);
+        let r_real = dp - impulso(g, &self.fx, p.e + v.absorbido, 0.0, p.c);
+        let r_pred = dp - impulso(g, &self.fx, p.e + pk, 0.0, p.c);
         let r_homeo = r_h - r_real;
         let r_correccion = r_real - r_pred;
         let expansion = m.alarma(k);

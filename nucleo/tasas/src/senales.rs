@@ -1,14 +1,14 @@
 //! Señales internas (`mundo/senales.py`): el impulso de energía y la emoción, que dan la recompensa, la temperatura y la ganancia.
 
 use crate::cerebro::Genes;
-use crate::mate::{potencia, Funciones};
+use crate::mate::Funciones;
 
 /// El impulso D(H) de Keramati y Gutkin sobre energía, memoria ocupada y corrupción.
-pub fn impulso(g: &Genes, e: f64, ocupacion: f64, c: f64) -> f64 {
-    let s = potencia((g.E_eq - e).abs(), g.imp_n)
-        + g.w_memoria * potencia((ocupacion - g.M_eq).max(0.0), g.imp_n)
-        + g.w_corrupcion * potencia(c.abs(), g.imp_n);
-    potencia(s, 1.0 / g.imp_m)
+pub fn impulso(g: &Genes, fx: &Funciones, e: f64, ocupacion: f64, c: f64) -> f64 {
+    let s = fx.elevar((g.E_eq - e).abs(), g.imp_n)
+        + g.w_memoria * fx.elevar((ocupacion - g.M_eq).max(0.0), g.imp_n)
+        + g.w_corrupcion * fx.elevar(c.abs(), g.imp_n);
+    fx.elevar(s, 1.0 / g.imp_m)
 }
 
 /// Valencia y activación, lentas; con tendencia > 0, la temperatura lee la caída de la utilidad y no su nivel.

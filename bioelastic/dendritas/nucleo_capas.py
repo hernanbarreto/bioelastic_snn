@@ -8,7 +8,7 @@ sondas) lo sigue haciendo la referencia con esa misma Pila.
     ok = nucleo_capas.vivir(p, f, llega=L)                         # L (miembros, muestras): dónde llega la consecuencia
 
 Tiene lote 1, capas completas, las reglas h3c, bp y res, la vuelta que aprende, la columna, la velocidad por modo, la dirección y el tamaño por
-separado, la capa de abajo, el estado que viene (`siguiente`), las vueltas y las dos lecturas. Las capas de campo local dan `SinNucleo`.
+separado, la capa de abajo, el costo por spike, el estado que viene (`siguiente`), las vueltas y las dos lecturas. Las capas de campo local dan `SinNucleo`.
 """
 from __future__ import annotations
 
@@ -186,7 +186,8 @@ def aprender(p, X, y, llega=None, sigue=None, hilos: int = 1) -> np.ndarray:
     conf = dict(n_in=n_in, n=[int(n) for n in p.n], n_out=int(p.sal.C), muestras=N, regla={"h3c": "h3c", "bp": "bp", "res": "res"}.get(p.regla, "lineal"),
                 amp=float(p.amp), gain=float(p.gain), lee_todas=p.lectura == "todas", con_directo=p.con_directo, con_relevo=p.con_relevo,
                 con_abajo=p.con_abajo, entrada_lineal=p.entrada_lineal, espejo=p.espejo, vueltas=int(p.vueltas), control=p.control,
-                eta=v(p.eta), relevo=v(p.relevo), directo=v(p.directo), abajo=v(p.abajo), kp=None if p.kp is None else v(p.kp), modos=None, siguiente=None if tiempo is None else tiempo.conf)
+                eta=v(p.eta), relevo=v(p.relevo), directo=v(p.directo), abajo=v(p.abajo), kp=None if p.kp is None else v(p.kp), modos=None, siguiente=None if tiempo is None else tiempo.conf,
+                costo=v(p.costo) if getattr(p, "con_costo", False) else None)
     if lat:
         m = p.modos[0]
         conf["modos"] = dict(eps=float(m.eps), a=float(m.a), lote=int(m.lote), k=[q.k for q in lat], espera=[q.espera for q in lat],
