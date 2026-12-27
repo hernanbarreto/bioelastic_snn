@@ -31,7 +31,7 @@ struct Conf {
     con_siguiente: i64,
     reposo: i64,
     periodo_critico: i64,
-    sueno: [i64; 13],
+    sueno: [i64; 14],
     red: [f64; 16],
     umbrales: [f64; 4],
     genes: [f64; 14],
@@ -40,6 +40,7 @@ struct Conf {
 }
 
 type Avanzar = unsafe extern "C" fn(*const u64, *mut u8, i64, i64, c_int) -> c_int;
+type Bajar = unsafe extern "C" fn(*const u64, *mut u8, i64) -> c_int;
 type Campo = unsafe extern "C" fn(*const u64, *const c_char, *mut i64, *mut i64, *mut c_int, *mut c_int) -> c_int;
 
 /// Las entradas de la biblioteca del motor.
@@ -50,6 +51,8 @@ pub struct Motor {
     campo: Campo,
     avanzar: Avanzar,
     ancho: unsafe extern "C" fn() -> c_int,
+    /// Trae los bloques enteros a la memoria del anfitrión y suelta los de la placa; en CPU no hace nada.
+    bajar: Bajar,
 }
 
 /// Lo que un mundo le da al lote: su número, sus constantes y su estado.
@@ -400,7 +403,7 @@ fn configurar(m: &impl EnLote, c: &ConfVida, cual: i64) -> Result<Conf, String> 
     let ns = m.n_sentidos();
     no(k.modos > 0.0 && k.ocultas.iter().chain([&ns]).any(|n| *n > 255), "una capa de más de 255 con modos")?;
     if let Some(s) = &k.sueno {
-        no(!s.seguro || s.goteo || s.reposo || s.cobra_hipocampo || !s.prioridad || !s.separacion || !s.indice || s.n_dg % 4 != 0, "ese sueño")?;
+        no(!s.seguro || s.goteo || s.reposo || s.cobra_hipocampo || !s.prioridad || !s.separacion || !s.indice || s.n_dg % 16 != 0, "ese sueño")?;
     }
     let mut tam = [0; CAPAS + 1];
     tam[0] = ns as i64;
@@ -438,6 +441,7 @@ fn configurar(m: &impl EnLote, c: &ConfVida, cual: i64) -> Result<Conf, String> 
             s.repasos_por_paso,
             s.n_min,
             s.n_max,
+            s.semilla_giro.is_some() as i64,
         ],
         red: [
             k.eta,
@@ -700,7 +704,7 @@ fn sacar_vigilancia(b: &mut Bloques, v: usize, g: &mut Vigilancia) {
 /// Pasos por llamada: con el diario de 256 líneas por vida sobra en todos los mundos.
 const TRAMO: u64 = 1000;
 
-fn vivir<M: EnLote>(motor: Motor, c: &[ConfVida], hilos: usize, nace: impl Fn(&ConfVida) -> M) -> Result<Vec<Value>, String> {
+fn vivir<M: EnLote>(motor: Motor, c: &[ConfVida], hilos: usize, solo_bytes: bool, nace: impl Fn(&ConfVida) -> M) -> Result<Vec<Value>, String> {
     let fx = Funciones::propias();
     let mut vidas: Vec<(M, Agente)> = Vec::with_capacity(c.len());
     let mut conf: Option<Conf> = None;
@@ -716,6 +720,9 @@ fn vivir<M: EnLote>(motor: Motor, c: &[ConfVida], hilos: usize, nace: impl Fn(&C
     }
     let conf = conf.ok_or("un lote sin vidas")?;
     let mut b = Bloques::nuevos(motor, &conf, vidas.len());
+    if solo_bytes {
+        return Ok(vec![json!(b.por_vida)]);
+    }
     // los carriles que sobran repiten la primera vida
     for v in 0..b.ancho * b.grupos {
         let i = if v < vidas.len() { v } else { 0 };
@@ -752,6 +759,11 @@ fn vivir<M: EnLote>(motor: Motor, c: &[ConfVida], hilos: usize, nace: impl Fn(&C
             }
         }
     }
+    // SEGURIDAD: los mismos bloques que recibió `avanzar`.
+    let e = unsafe { (b.motor.bajar)(b.plano.as_ptr(), b.datos.as_mut_ptr() as *mut u8, b.grupos as i64) };
+    if e != 0 {
+        return Err(format!("el motor del lote dio el error {e} al bajar"));
+    }
     let mut r = Vec::with_capacity(c.len());
     for ((v, (mut m, mut ag)), serie) in vidas.into_iter().enumerate().zip(series) {
         if b.dame("ROTA", v) != 0.0 {
@@ -766,12 +778,12 @@ fn vivir<M: EnLote>(motor: Motor, c: &[ConfVida], hilos: usize, nace: impl Fn(&C
     Ok(r)
 }
 
-/// Un lote de vidas de un juego.
-pub fn correr_lote(motor: Motor, c: Vec<ConfVida>, hilos: usize) -> Result<Value, String> {
+/// Un lote de vidas de un juego. Con `solo_bytes` no corre: devuelve cuánta memoria ocupa cada vida en el motor.
+pub fn correr_lote(motor: Motor, c: Vec<ConfVida>, hilos: usize, solo_bytes: bool) -> Result<Value, String> {
     let fx = Funciones::propias();
     macro_rules! con {
         ($t:ident, $nace:expr) => {
-            vivir(motor, &c, hilos, |k| {
+            vivir(motor, &c, hilos, solo_bytes, |k| {
                 let ConfMundo::$t(q) = k.mundo.clone() else { unreachable!() };
                 $nace(q, k.semilla)
             })

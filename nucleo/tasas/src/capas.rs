@@ -20,7 +20,7 @@ pub type AlDia = unsafe extern "C" fn(usize, usize, i32);
 
 #[derive(Deserialize, Clone, Copy, PartialEq)]
 #[serde(rename_all = "lowercase")]
-enum Regla {
+pub(crate) enum Regla {
     H3c,
     Res,
     Bp,
@@ -299,7 +299,7 @@ struct Trabajo {
 }
 
 /// La salida de cada unidad: sig(gain z - 2), con el recorte de la referencia.
-fn sigmoide(gain: f32, a: &mut [f32], fx: &Funciones) {
+pub(crate) fn sigmoide(gain: f32, a: &mut [f32], fx: &Funciones) {
     for v in a.iter_mut() {
         let z = 2.0 - gain * *v;
         *v = if z < -60.0 {
@@ -316,7 +316,7 @@ fn sigmoide(gain: f32, a: &mut [f32], fx: &Funciones) {
     }
 }
 
-fn mas(a: &mut [f32], b: &[f32]) {
+pub(crate) fn mas(a: &mut [f32], b: &[f32]) {
     for (a, b) in a.iter_mut().zip(b) {
         *a += b;
     }

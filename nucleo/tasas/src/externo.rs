@@ -8,11 +8,11 @@ use std::os::raw::{c_char, c_int};
 use crate::ffi::Lazos;
 use crate::suma::{suma32, suma64};
 
-const FILAS: c_int = 101;
-const NO: c_int = 111;
-const TRAS: c_int = 112;
+pub(crate) const FILAS: c_int = 101;
+pub(crate) const NO: c_int = 111;
+pub(crate) const TRAS: c_int = 112;
 
-type Gemm<T> = unsafe extern "C" fn(c_int, c_int, c_int, i64, i64, i64, T, *const T, i64, *const T, i64, T, *mut T, i64);
+pub(crate) type Gemm<T> = unsafe extern "C" fn(c_int, c_int, c_int, i64, i64, i64, T, *const T, i64, *const T, i64, T, *mut T, i64);
 type Dot = unsafe extern "C" fn(i64, *const f32, i64, *const f32, i64) -> f32;
 type Trtrs = unsafe extern "C" fn(*const c_char, *const c_char, *const c_char, *const i32, *const i32, *const f64, *const i32, *mut f64, *const i32, *mut i32);
 
@@ -20,7 +20,7 @@ type Trtrs = unsafe extern "C" fn(*const c_char, *const c_char, *const c_char, *
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct Blas {
-    sgemm: Gemm<f32>,
+    pub(crate) sgemm: Gemm<f32>,
     dgemm: Gemm<f64>,
     sdot: Dot,
     dtrtrs: Trtrs,
