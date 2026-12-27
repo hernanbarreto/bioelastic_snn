@@ -1538,3 +1538,9 @@ nothing to commit, working tree clean
    atrapar h3c_sin_modos 41180 {'final': 0.9521, 'media': 0.8115, 'gasto': -0.0006}
    acrobot default 41000 {'final': -240.1146, 'media': -310.7293, 'gasto': -0.001}
    acrobot v04 41000 {'final': -95.6008, 'media': -130.803, 'gasto': -0.0009}
+   acrobot sin_vuelta 41000 {'final': -100.7207, 'media': -151.7719, 'gasto': -0.001}
+   acrobot sin_sueno 41000 {'final': -218.1863, 'media': -298.4185, 'gasto': -0.001}
+   acrobot logodds_sin_modos 41000 {'final': -96.7386, 'media': -208.0735, 'gasto': -0.001}
+   acrobot h3c_sin_modos 41000 {'final': -95.038, 'media': -197.9077, 'gasto': -0.0009}
+   acrobot default 41020 {'final': -176.8757, 'media': -249.4756, 'gasto': -0.0011}
+   acrobot v04 41020 {'final': -95.4123, 'media': -137.1738, 'gasto': -0.0009}
