@@ -16,11 +16,11 @@
  "muestras": 60000,
  "costos": [
   0,
+  0.0003,
+  0.001,
   0.003,
   0.01,
-  0.03,
-  0.1,
-  0.3
+  0.03
  ],
  "piloto": {
   "semillas": "12000-12003",
@@ -32,5 +32,6 @@
  },
  "confianza": 0.95,
  "lectura": "parte necesaria = spikes con el costo elegido, contando el espejo, sobre spikes de hoy. Vale si en semillas nuevas la pérdida no pasa de 0.01: IC entero por encima de -0.01",
- "pregunta_2": "si prof_vm con el costo elegido gasta menos que ancha_vm con el suyo, la deuda se cierra; si no, se informa cuánto cuesta cada punto de acierto que la forma agrega"
+ "pregunta_2": "si prof_vm con el costo elegido gasta menos que ancha_vm con el suyo, la deuda se cierra; si no, se informa cuánto cuesta cada punto de acierto que la forma agrega",
+ "enmienda_1": "2026-12-27, antes de correr la piloto: la grilla baja un paso y medio. Una corrida de prueba con costo 0.03 (arbol, prof_vm, semilla 12000) dejó la red en el azar, con 48 spikes"
 }
