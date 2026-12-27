@@ -9,14 +9,14 @@
  "la_refuta": "para la 1, que v04_red_suf no tarde más que v04. Para la 2, que v04_red_fallo tarde más que v04, con el IC entero del lado malo, en dominar la secuencia o la calle cruzada",
  "si_sale": "con esa compuerta sobran, además, la necesidad de energía, su parte prospectiva, la de información y los modos: las reemplaza una sola señal. Y se cierra la tensión con la regla 10",
  "brazos": {
-  "v030": {},
+  "v030": {"explorar": 0.0, "silencio": false, "sustento": false, "retro": null, "eta": 0.3},
   "v04": {"explorar": 1000.0, "silencio": true, "sustento": true, "retro": 0.0, "eta": 0.1},
   "v04_red": {"base": "v04", "sin": ["modo", "rafaga", "reactivacion"]},
   "v04_red_suf": {"base": "v04_red", "suficiencia": true},
   "v04_red_fallo": {"base": "v04_red", "suficiencia": true, "compuerta": "siempre"},
   "v04_fallo": {"base": "v04", "suficiencia": true, "compuerta": "siempre"}
  },
- "brazos_nota": "los sesgos no salen: en la 0.3.0 su falta atrasa CartPole. v030 es el default de esta rama, el paquete 0.3.0. El crítico no cambia",
+ "brazos_nota": "los sesgos no salen: en la 0.3.0 su falta atrasa CartPole. v030 va con todos sus valores escritos: es la misma red aunque el default del paquete cambie. El crítico no cambia",
  "etapa_1": {"mundos": {"desafios": [61000, 61200], "calle": [61200, 61400], "carro": [61400, 61600]}, "brazos": ["v030", "v04", "v04_red", "v04_red_suf", "v04_red_fallo"]},
  "etapa_2": {"cuando": "si v04_red_fallo no tarda más que v04 en la etapa 1. Si no, se lee y se para",
   "mundos": {"w4": [61600, 62000], "pong": [62000, 62200], "atrapar": [62200, 62300], "acrobot": [62300, 62400], "montana": [62400, 62500]},
