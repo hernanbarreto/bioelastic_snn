@@ -18,3 +18,15 @@ acrobot default s4300 cpu 172s final -497.270 llega False pasos_hasta 200000.000
 acrobot default s4301 cpu 144s final -96.550 llega True pasos_hasta 51997.000 episodios 1607 spikes 1223.736 exitos 1564 alguna_cima True primer_exito 6956.000 primer_exito_episodio 14.000
 acrobot default s4302 cpu 144s final -93.030 llega True pasos_hasta 55702.000 episodios 1709 spikes 1183.475 exitos 1666 alguna_cima True primer_exito 10479.000 primer_exito_episodio 21.000
 acrobot default iguales 3 de 3 veces menos CPU 77 {}
+acrobot sus s4300 cpu 138s final -100.390 llega True pasos_hasta 30589.000 episodios 1849 spikes 961.532 exitos 1837 alguna_cima True primer_exito 3404.000 primer_exito_episodio 7.000
+acrobot sus s4301 cpu 140s final -93.950 llega True pasos_hasta 30418.000 episodios 1845 spikes 1032.354 exitos 1832 alguna_cima True primer_exito 2886.000 primer_exito_episodio 6.000
+acrobot sus s4302 cpu 132s final -100.200 llega True pasos_hasta 24429.000 episodios 1883 spikes 1021.518 exitos 1877 alguna_cima True primer_exito 1458.000 primer_exito_episodio 3.000
+acrobot sus iguales 3 de 3 veces menos CPU 84 {}
+pong8 default s4300 cpu 84s sesion_largo 1.068 sesion_tasa 0.516 tasa_final 0.991 llega_criterio True pasos_criterio 15000.000 spikes_fija 906.554 nivel_final 14 pasos_por_nivel 7089.286 spikes_evolucion 684.635 nivel_binario 10
+pong8 default s4301 cpu 87s sesion_largo 1.359 sesion_tasa 0.576 tasa_final 0.991 llega_criterio True pasos_criterio 12500.000 spikes_fija 1058.399 nivel_final 15 pasos_por_nivel 5254.267 spikes_evolucion 920.285 nivel_binario 10
+pong8 default s4302 cpu 88s sesion_largo 1.156 sesion_tasa 0.536 tasa_final 1.000 llega_criterio True pasos_criterio 20000.000 spikes_fija 858.231 nivel_final 16 pasos_por_nivel 5717.812 spikes_evolucion 722.682 nivel_binario 10
+pong8 default iguales 3 de 3 veces menos CPU 83 {}
+pong8 sus s4300 cpu 94s sesion_largo 1.472 sesion_tasa 0.596 tasa_final 0.886 llega_criterio True pasos_criterio 17500.000 spikes_fija 945.130 nivel_final 15 pasos_por_nivel 5386.133 spikes_evolucion 768.385 nivel_binario 10
+pong8 sus s4301 cpu 91s sesion_largo 0.957 sesion_tasa 0.489 tasa_final 1.000 llega_criterio True pasos_criterio 15000.000 spikes_fija 1009.089 nivel_final 13 pasos_por_nivel 6623.000 spikes_evolucion 905.132 nivel_binario 10
+pong8 sus s4302 cpu 86s sesion_largo 0.898 sesion_tasa 0.473 tasa_final 0.952 llega_criterio True pasos_criterio 22500.000 spikes_fija 846.283 nivel_final 16 pasos_por_nivel 4587.438 spikes_evolucion 694.397 nivel_binario 10
+pong8 sus iguales 3 de 3 veces menos CPU 78 {}
