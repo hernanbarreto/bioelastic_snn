@@ -908,3 +908,319 @@ atrapar verdad s41210 cpu 0s final 1.000 llega True pasos_hasta 2682.000 episodi
 atrapar default s41211 cpu 0s final 0.980 llega True pasos_hasta 5994.000 episodios 5555 spikes 580.729
 atrapar ant s41211 cpu 0s final 1.000 llega True pasos_hasta 2655.000 episodios 5555 spikes 464.206
 atrapar antsol s41211 cpu 0s final 0.960 llega True pasos_hasta 2403.000 episodios 5555 spikes 431.913
+atrapar verdad s41211 cpu 0s final 1.000 llega True pasos_hasta 1017.000 episodios 5555 spikes 422.251
+atrapar default s41212 cpu 0s final 0.960 llega True pasos_hasta 4698.000 episodios 5555 spikes 619.595
+atrapar ant s41212 cpu 0s final 0.960 llega True pasos_hasta 2403.000 episodios 5555 spikes 534.508
+atrapar antsol s41212 cpu 0s final 0.940 llega True pasos_hasta 4563.000 episodios 5555 spikes 506.595
+atrapar verdad s41212 cpu 0s final 0.980 llega True pasos_hasta 1035.000 episodios 5555 spikes 503.600
+atrapar default s41213 cpu 0s final 1.000 llega True pasos_hasta 5526.000 episodios 5555 spikes 603.313
+atrapar ant s41213 cpu 0s final 0.940 llega True pasos_hasta 2277.000 episodios 5555 spikes 530.369
+atrapar antsol s41213 cpu 0s final 0.900 llega True pasos_hasta 2160.000 episodios 5555 spikes 497.573
+atrapar verdad s41213 cpu 0s final 1.000 llega True pasos_hasta 1125.000 episodios 5555 spikes 498.989
+atrapar default s41214 cpu 0s final 0.980 llega True pasos_hasta 4635.000 episodios 5555 spikes 584.555
+atrapar ant s41214 cpu 0s final 0.980 llega True pasos_hasta 2259.000 episodios 5555 spikes 522.138
+atrapar antsol s41214 cpu 0s final 0.980 llega True pasos_hasta 2682.000 episodios 5555 spikes 530.703
+atrapar verdad s41214 cpu 0s final 1.000 llega True pasos_hasta 954.000 episodios 5555 spikes 478.981
+atrapar default s41215 cpu 0s final 0.980 llega True pasos_hasta 4446.000 episodios 5555 spikes 587.525
+atrapar ant s41215 cpu 0s final 1.000 llega True pasos_hasta 2664.000 episodios 5555 spikes 514.457
+atrapar antsol s41215 cpu 0s final 1.000 llega True pasos_hasta 2196.000 episodios 5555 spikes 480.296
+atrapar verdad s41215 cpu 0s final 1.000 llega True pasos_hasta 1044.000 episodios 5555 spikes 533.123
+atrapar default s41216 cpu 0s final 1.000 llega True pasos_hasta 5022.000 episodios 5555 spikes 478.305
+atrapar ant s41216 cpu 0s final 0.940 llega True pasos_hasta 2025.000 episodios 5555 spikes 430.408
+atrapar antsol s41216 cpu 0s final 0.960 llega True pasos_hasta 2061.000 episodios 5555 spikes 440.553
+atrapar verdad s41216 cpu 0s final 1.000 llega True pasos_hasta 1008.000 episodios 5555 spikes 385.822
+atrapar default s41217 cpu 0s final 1.000 llega True pasos_hasta 4707.000 episodios 5555 spikes 476.705
+atrapar ant s41217 cpu 0s final 1.000 llega True pasos_hasta 3159.000 episodios 5555 spikes 507.547
+atrapar antsol s41217 cpu 0s final 0.980 llega True pasos_hasta 3024.000 episodios 5555 spikes 504.193
+atrapar verdad s41217 cpu 0s final 0.720 llega True pasos_hasta 22554.000 episodios 5555 spikes 708.116
+atrapar default s41218 cpu 0s final 0.960 llega True pasos_hasta 4896.000 episodios 5555 spikes 639.474
+atrapar ant s41218 cpu 0s final 0.960 llega True pasos_hasta 2223.000 episodios 5555 spikes 561.011
+atrapar antsol s41218 cpu 0s final 0.940 llega True pasos_hasta 2349.000 episodios 5555 spikes 611.987
+atrapar verdad s41218 cpu 0s final 0.980 llega True pasos_hasta 1080.000 episodios 5555 spikes 417.563
+atrapar default s41219 cpu 0s final 1.000 llega True pasos_hasta 4113.000 episodios 5555 spikes 541.217
+atrapar ant s41219 cpu 0s final 0.960 llega True pasos_hasta 2034.000 episodios 5555 spikes 519.179
+atrapar antsol s41219 cpu 0s final 0.960 llega True pasos_hasta 2268.000 episodios 5555 spikes 526.329
+atrapar verdad s41219 cpu 0s final 1.000 llega True pasos_hasta 1197.000 episodios 5555 spikes 449.212
+atrapar default s41220 cpu 0s final 0.920 llega True pasos_hasta 3852.000 episodios 5555 spikes 413.001
+atrapar ant s41220 cpu 0s final 0.960 llega True pasos_hasta 2457.000 episodios 5555 spikes 426.387
+atrapar antsol s41220 cpu 0s final 1.000 llega True pasos_hasta 2511.000 episodios 5555 spikes 395.624
+atrapar verdad s41220 cpu 0s final 1.000 llega True pasos_hasta 999.000 episodios 5555 spikes 404.468
+atrapar default s41221 cpu 0s final 0.940 llega True pasos_hasta 3996.000 episodios 5555 spikes 551.719
+atrapar ant s41221 cpu 0s final 0.960 llega True pasos_hasta 1935.000 episodios 5555 spikes 535.272
+atrapar antsol s41221 cpu 0s final 0.920 llega True pasos_hasta 2070.000 episodios 5555 spikes 551.147
+atrapar verdad s41221 cpu 0s final 1.000 llega True pasos_hasta 1035.000 episodios 5555 spikes 461.787
+atrapar default s41222 cpu 0s final 0.960 llega True pasos_hasta 4095.000 episodios 5555 spikes 518.877
+atrapar ant s41222 cpu 0s final 0.940 llega True pasos_hasta 1782.000 episodios 5555 spikes 453.029
+atrapar antsol s41222 cpu 0s final 0.940 llega True pasos_hasta 1962.000 episodios 5555 spikes 495.527
+atrapar verdad s41222 cpu 0s final 1.000 llega True pasos_hasta 981.000 episodios 5555 spikes 476.829
+atrapar default s41223 cpu 0s final 0.980 llega True pasos_hasta 4149.000 episodios 5555 spikes 617.122
+atrapar ant s41223 cpu 0s final 0.980 llega True pasos_hasta 1899.000 episodios 5555 spikes 601.119
+atrapar antsol s41223 cpu 0s final 1.000 llega True pasos_hasta 2196.000 episodios 5555 spikes 588.564
+atrapar verdad s41223 cpu 0s final 1.000 llega True pasos_hasta 1089.000 episodios 5555 spikes 459.161
+atrapar default s41224 cpu 0s final 1.000 llega True pasos_hasta 3654.000 episodios 5555 spikes 490.156
+atrapar ant s41224 cpu 0s final 0.980 llega True pasos_hasta 2412.000 episodios 5555 spikes 440.553
+atrapar antsol s41224 cpu 0s final 1.000 llega True pasos_hasta 1854.000 episodios 5555 spikes 476.315
+atrapar verdad s41224 cpu 0s final 1.000 llega True pasos_hasta 1026.000 episodios 5555 spikes 416.232
+atrapar default s41225 cpu 0s final 0.960 llega True pasos_hasta 4905.000 episodios 5555 spikes 534.090
+atrapar ant s41225 cpu 0s final 0.960 llega True pasos_hasta 4356.000 episodios 5555 spikes 467.362
+atrapar antsol s41225 cpu 0s final 1.000 llega True pasos_hasta 5400.000 episodios 5555 spikes 534.947
+atrapar verdad s41225 cpu 0s final 1.000 llega True pasos_hasta 1287.000 episodios 5555 spikes 500.476
+atrapar default s41226 cpu 0s final 0.960 llega True pasos_hasta 4851.000 episodios 5555 spikes 634.964
+atrapar ant s41226 cpu 0s final 0.940 llega True pasos_hasta 1917.000 episodios 5555 spikes 536.261
+atrapar antsol s41226 cpu 0s final 0.960 llega True pasos_hasta 2358.000 episodios 5555 spikes 544.113
+atrapar verdad s41226 cpu 0s final 1.000 llega True pasos_hasta 1197.000 episodios 5555 spikes 489.947
+atrapar default s41227 cpu 0s final 0.980 llega True pasos_hasta 4104.000 episodios 5555 spikes 542.636
+atrapar ant s41227 cpu 0s final 1.000 llega True pasos_hasta 2592.000 episodios 5555 spikes 638.168
+atrapar antsol s41227 cpu 0s final 1.000 llega True pasos_hasta 3159.000 episodios 5555 spikes 542.061
+atrapar verdad s41227 cpu 0s final 1.000 llega True pasos_hasta 1134.000 episodios 5555 spikes 544.540
+atrapar default s41228 cpu 0s final 0.980 llega True pasos_hasta 6597.000 episodios 5555 spikes 571.858
+atrapar ant s41228 cpu 0s final 0.980 llega True pasos_hasta 2385.000 episodios 5555 spikes 486.590
+atrapar antsol s41228 cpu 0s final 0.980 llega True pasos_hasta 2268.000 episodios 5555 spikes 454.487
+atrapar verdad s41228 cpu 0s final 1.000 llega True pasos_hasta 1152.000 episodios 5555 spikes 432.629
+atrapar default s41229 cpu 0s final 1.000 llega True pasos_hasta 4203.000 episodios 5555 spikes 507.715
+atrapar ant s41229 cpu 0s final 1.000 llega True pasos_hasta 2574.000 episodios 5555 spikes 503.816
+atrapar antsol s41229 cpu 0s final 0.980 llega True pasos_hasta 3258.000 episodios 5555 spikes 512.066
+atrapar verdad s41229 cpu 0s final 1.000 llega True pasos_hasta 1116.000 episodios 5555 spikes 439.322
+atrapar default s41230 cpu 0s final 0.980 llega True pasos_hasta 3861.000 episodios 5555 spikes 579.108
+atrapar ant s41230 cpu 0s final 1.000 llega True pasos_hasta 2151.000 episodios 5555 spikes 519.198
+atrapar antsol s41230 cpu 0s final 0.920 llega True pasos_hasta 2250.000 episodios 5555 spikes 597.792
+atrapar verdad s41230 cpu 0s final 1.000 llega True pasos_hasta 990.000 episodios 5555 spikes 381.638
+atrapar default s41231 cpu 0s final 0.980 llega True pasos_hasta 4311.000 episodios 5555 spikes 551.645
+atrapar ant s41231 cpu 0s final 0.960 llega True pasos_hasta 2340.000 episodios 5555 spikes 448.513
+atrapar antsol s41231 cpu 0s final 1.000 llega True pasos_hasta 3213.000 episodios 5555 spikes 460.219
+atrapar verdad s41231 cpu 0s final 1.000 llega True pasos_hasta 1683.000 episodios 5555 spikes 505.873
+atrapar default s41232 cpu 0s final 1.000 llega True pasos_hasta 3744.000 episodios 5555 spikes 620.567
+atrapar ant s41232 cpu 0s final 0.940 llega True pasos_hasta 2853.000 episodios 5555 spikes 599.432
+atrapar antsol s41232 cpu 0s final 0.940 llega True pasos_hasta 2025.000 episodios 5555 spikes 509.868
+atrapar verdad s41232 cpu 0s final 1.000 llega True pasos_hasta 1071.000 episodios 5555 spikes 452.094
+atrapar default s41233 cpu 0s final 0.980 llega True pasos_hasta 3141.000 episodios 5555 spikes 518.437
+atrapar ant s41233 cpu 0s final 0.960 llega True pasos_hasta 2286.000 episodios 5555 spikes 515.211
+atrapar antsol s41233 cpu 0s final 0.940 llega True pasos_hasta 2430.000 episodios 5555 spikes 527.871
+atrapar verdad s41233 cpu 0s final 1.000 llega True pasos_hasta 990.000 episodios 5555 spikes 460.183
+atrapar default s41234 cpu 0s final 0.940 llega True pasos_hasta 27972.000 episodios 5555 spikes 857.664
+atrapar ant s41234 cpu 0s final 0.940 llega True pasos_hasta 2133.000 episodios 5555 spikes 561.348
+atrapar antsol s41234 cpu 0s final 0.940 llega True pasos_hasta 2124.000 episodios 5555 spikes 568.267
+atrapar verdad s41234 cpu 0s final 0.960 llega True pasos_hasta 1035.000 episodios 5555 spikes 578.490
+atrapar default s41235 cpu 0s final 0.940 llega True pasos_hasta 4950.000 episodios 5555 spikes 501.495
+atrapar ant s41235 cpu 0s final 1.000 llega True pasos_hasta 2403.000 episodios 5555 spikes 435.555
+atrapar antsol s41235 cpu 0s final 1.000 llega True pasos_hasta 2448.000 episodios 5555 spikes 434.031
+atrapar verdad s41235 cpu 0s final 1.000 llega True pasos_hasta 1233.000 episodios 5555 spikes 454.583
+atrapar default s41236 cpu 0s final 0.960 llega True pasos_hasta 4329.000 episodios 5555 spikes 504.173
+atrapar ant s41236 cpu 0s final 1.000 llega True pasos_hasta 1917.000 episodios 5555 spikes 492.270
+atrapar antsol s41236 cpu 0s final 0.940 llega True pasos_hasta 1998.000 episodios 5555 spikes 489.737
+atrapar verdad s41236 cpu 0s final 1.000 llega True pasos_hasta 1089.000 episodios 5555 spikes 479.444
+atrapar default s41237 cpu 0s final 0.980 llega True pasos_hasta 3564.000 episodios 5555 spikes 459.660
+atrapar ant s41237 cpu 0s final 0.980 llega True pasos_hasta 2367.000 episodios 5555 spikes 402.910
+atrapar antsol s41237 cpu 0s final 0.980 llega True pasos_hasta 2241.000 episodios 5555 spikes 417.636
+atrapar verdad s41237 cpu 0s final 1.000 llega True pasos_hasta 1062.000 episodios 5555 spikes 434.966
+atrapar default s41238 cpu 0s final 0.980 llega True pasos_hasta 4239.000 episodios 5555 spikes 512.004
+atrapar ant s41238 cpu 0s final 0.980 llega True pasos_hasta 2007.000 episodios 5555 spikes 501.129
+atrapar antsol s41238 cpu 0s final 0.980 llega True pasos_hasta 2169.000 episodios 5555 spikes 481.743
+atrapar verdad s41238 cpu 0s final 1.000 llega True pasos_hasta 1044.000 episodios 5555 spikes 389.227
+atrapar default s41239 cpu 0s final 0.980 llega True pasos_hasta 6327.000 episodios 5555 spikes 688.127
+atrapar ant s41239 cpu 0s final 0.980 llega True pasos_hasta 2502.000 episodios 5555 spikes 569.075
+atrapar antsol s41239 cpu 0s final 0.940 llega True pasos_hasta 3438.000 episodios 5555 spikes 582.335
+atrapar verdad s41239 cpu 0s final 1.000 llega True pasos_hasta 1107.000 episodios 5555 spikes 577.690
+montana default s41200 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 830.878
+montana ant s41200 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 1 alguna_cima True primer_exito 39168.000 primer_exito_episodio 196.000 episodios 500 spikes 907.687
+montana antsol s41200 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 1 alguna_cima True primer_exito 39168.000 primer_exito_episodio 196.000 episodios 500 spikes 907.687
+montana default s41201 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 922.343
+montana ant s41201 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1005.324
+montana antsol s41201 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1005.324
+montana default s41202 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 854.748
+montana ant s41202 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 837.280
+montana antsol s41202 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 837.280
+montana default s41203 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 842.887
+montana ant s41203 cpu 1s final -118.070 llega True pasos_hasta 52428.000 exitos 473 alguna_cima True primer_exito 33776.000 primer_exito_episodio 169.000 episodios 675 spikes 948.036
+montana antsol s41203 cpu 1s final -118.070 llega True pasos_hasta 52428.000 exitos 473 alguna_cima True primer_exito 33776.000 primer_exito_episodio 169.000 episodios 675 spikes 948.036
+montana default s41204 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1088.165
+montana ant s41204 cpu 1s final -121.200 llega True pasos_hasta 51826.000 exitos 475 alguna_cima True primer_exito 34393.000 primer_exito_episodio 172.000 episodios 670 spikes 1114.756
+montana antsol s41204 cpu 1s final -121.200 llega True pasos_hasta 51826.000 exitos 475 alguna_cima True primer_exito 34393.000 primer_exito_episodio 172.000 episodios 670 spikes 1114.756
+montana default s41205 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 944.040
+montana ant s41205 cpu 1s final -122.800 llega True pasos_hasta 47446.000 exitos 501 alguna_cima True primer_exito 23364.000 primer_exito_episodio 117.000 episodios 675 spikes 931.154
+montana antsol s41205 cpu 1s final -122.800 llega True pasos_hasta 47446.000 exitos 501 alguna_cima True primer_exito 23364.000 primer_exito_episodio 117.000 episodios 675 spikes 931.154
+montana default s41206 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1015.362
+montana ant s41206 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 896.099
+montana antsol s41206 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 896.099
+montana default s41207 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 791.674
+montana ant s41207 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 868.963
+montana antsol s41207 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 868.963
+montana default s41208 cpu 2s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1074.266
+montana ant s41208 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 941.239
+montana antsol s41208 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 941.239
+montana default s41209 cpu 2s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 931.803
+montana ant s41209 cpu 2s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 889.594
+montana antsol s41209 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 889.594
+montana default s41210 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 840.072
+montana ant s41210 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 925.078
+montana antsol s41210 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 925.078
+montana default s41211 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 896.510
+montana ant s41211 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 815.949
+montana antsol s41211 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 815.949
+montana default s41212 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1005.546
+montana ant s41212 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 891.326
+montana antsol s41212 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 891.326
+montana default s41213 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 884.203
+montana ant s41213 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 943.157
+montana antsol s41213 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 943.157
+montana default s41214 cpu 1s final -198.960 llega False pasos_hasta 100000.000 exitos 4 alguna_cima True primer_exito 93372.000 primer_exito_episodio 467.000 episodios 500 spikes 1074.239
+montana ant s41214 cpu 1s final -121.910 llega True pasos_hasta 71817.000 exitos 297 alguna_cima True primer_exito 35180.000 primer_exito_episodio 176.000 episodios 598 spikes 1045.921
+montana antsol s41214 cpu 1s final -121.910 llega True pasos_hasta 71817.000 exitos 297 alguna_cima True primer_exito 35180.000 primer_exito_episodio 176.000 episodios 598 spikes 1045.921
+montana default s41215 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1005.781
+montana ant s41215 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1047.763
+montana antsol s41215 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1047.763
+montana default s41216 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 806.979
+montana ant s41216 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 786.052
+montana antsol s41216 cpu 2s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 786.052
+montana default s41217 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 832.974
+montana ant s41217 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 854.697
+montana antsol s41217 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 854.697
+montana default s41218 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1049.893
+montana ant s41218 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1009.413
+montana antsol s41218 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1009.413
+montana default s41219 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1040.723
+montana ant s41219 cpu 1s final -178.600 llega False pasos_hasta 100000.000 exitos 84 alguna_cima True primer_exito 44391.000 primer_exito_episodio 222.000 episodios 517 spikes 1081.665
+montana antsol s41219 cpu 1s final -178.600 llega False pasos_hasta 100000.000 exitos 84 alguna_cima True primer_exito 44391.000 primer_exito_episodio 222.000 episodios 517 spikes 1081.665
+montana default s41220 cpu 1s final -142.380 llega True pasos_hasta 85385.000 exitos 226 alguna_cima True primer_exito 38000.000 primer_exito_episodio 190.000 episodios 560 spikes 1102.129
+montana ant s41220 cpu 1s final -124.590 llega True pasos_hasta 42293.000 exitos 494 alguna_cima True primer_exito 21960.000 primer_exito_episodio 110.000 episodios 661 spikes 1068.765
+montana antsol s41220 cpu 1s final -124.590 llega True pasos_hasta 42293.000 exitos 494 alguna_cima True primer_exito 21960.000 primer_exito_episodio 110.000 episodios 661 spikes 1068.765
+montana default s41221 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1105.010
+montana ant s41221 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1078.765
+montana antsol s41221 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1078.765
+montana default s41222 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1044.817
+montana ant s41222 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1057.061
+montana antsol s41222 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1057.061
+montana default s41223 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1014.670
+montana ant s41223 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1026.670
+montana antsol s41223 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1026.670
+montana default s41224 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1152.272
+montana ant s41224 cpu 1s final -129.580 llega True pasos_hasta 56062.000 exitos 401 alguna_cima True primer_exito 33775.000 primer_exito_episodio 169.000 episodios 636 spikes 1204.830
+montana antsol s41224 cpu 1s final -129.580 llega True pasos_hasta 56062.000 exitos 401 alguna_cima True primer_exito 33775.000 primer_exito_episodio 169.000 episodios 636 spikes 1204.830
+montana default s41225 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1141.420
+montana ant s41225 cpu 1s final -117.660 llega True pasos_hasta 60790.000 exitos 446 alguna_cima True primer_exito 22781.000 primer_exito_episodio 114.000 episodios 653 spikes 1163.857
+montana antsol s41225 cpu 1s final -117.660 llega True pasos_hasta 60790.000 exitos 446 alguna_cima True primer_exito 22781.000 primer_exito_episodio 114.000 episodios 653 spikes 1163.857
+montana default s41226 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1151.161
+montana ant s41226 cpu 1s final -152.980 llega True pasos_hasta 53957.000 exitos 353 alguna_cima True primer_exito 25379.000 primer_exito_episodio 127.000 episodios 599 spikes 1109.641
+montana antsol s41226 cpu 1s final -152.980 llega True pasos_hasta 53957.000 exitos 353 alguna_cima True primer_exito 25379.000 primer_exito_episodio 127.000 episodios 599 spikes 1109.641
+montana default s41227 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1006.449
+montana ant s41227 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1022.189
+montana antsol s41227 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1022.189
+montana default s41228 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 940.912
+montana ant s41228 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 983.700
+montana antsol s41228 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 983.700
+montana default s41229 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 793.341
+montana ant s41229 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 783.024
+montana antsol s41229 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 783.024
+montana default s41230 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 953.624
+montana ant s41230 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 910.558
+montana antsol s41230 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 910.558
+montana default s41231 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1021.630
+montana ant s41231 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1012.712
+montana antsol s41231 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1012.712
+montana default s41232 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 912.917
+montana ant s41232 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 937.274
+montana antsol s41232 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 937.274
+montana default s41233 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 787.574
+montana ant s41233 cpu 1s final -199.890 llega False pasos_hasta 100000.000 exitos 4 alguna_cima True primer_exito 60398.000 primer_exito_episodio 302.000 episodios 500 spikes 900.573
+montana antsol s41233 cpu 1s final -199.890 llega False pasos_hasta 100000.000 exitos 4 alguna_cima True primer_exito 60398.000 primer_exito_episodio 302.000 episodios 500 spikes 900.573
+montana default s41234 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 881.120
+montana ant s41234 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 938.388
+montana antsol s41234 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 938.388
+montana default s41235 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 954.477
+montana ant s41235 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 943.150
+montana antsol s41235 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 943.150
+montana default s41236 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 895.827
+montana ant s41236 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 771.349
+montana antsol s41236 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 771.349
+montana default s41237 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 975.491
+montana ant s41237 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 906.753
+montana antsol s41237 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 906.753
+montana default s41238 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 906.691
+montana ant s41238 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 980.062
+montana antsol s41238 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 980.062
+montana default s41239 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1018.417
+montana ant s41239 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 986.116
+montana antsol s41239 cpu 1s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 986.116
+acrobot default s41200 cpu 2s final -95.130 llega True pasos_hasta 44805.000 episodios 1786 spikes 1052.857 exitos 1747 alguna_cima True primer_exito 1974.000 primer_exito_episodio 4.000
+acrobot ant s41200 cpu 2s final -96.250 llega True pasos_hasta 38671.000 episodios 1811 spikes 1069.240 exitos 1781 alguna_cima True primer_exito 1980.000 primer_exito_episodio 4.000
+acrobot antsol s41200 cpu 2s final -96.250 llega True pasos_hasta 38671.000 episodios 1811 spikes 1069.240 exitos 1781 alguna_cima True primer_exito 1980.000 primer_exito_episodio 4.000
+acrobot default s41201 cpu 2s final -114.340 llega True pasos_hasta 42599.000 episodios 1620 spikes 962.945 exitos 1593 alguna_cima True primer_exito 5495.000 primer_exito_episodio 11.000
+acrobot ant s41201 cpu 2s final -110.560 llega True pasos_hasta 42919.000 episodios 1549 spikes 949.975 exitos 1500 alguna_cima True primer_exito 12461.000 primer_exito_episodio 25.000
+acrobot antsol s41201 cpu 2s final -110.560 llega True pasos_hasta 42919.000 episodios 1549 spikes 949.975 exitos 1500 alguna_cima True primer_exito 12461.000 primer_exito_episodio 25.000
+acrobot default s41202 cpu 2s final -93.020 llega True pasos_hasta 38019.000 episodios 1910 spikes 900.793 exitos 1872 alguna_cima True primer_exito 15405.000 primer_exito_episodio 31.000
+acrobot ant s41202 cpu 1s final -96.700 llega True pasos_hasta 28395.000 episodios 1820 spikes 794.215 exitos 1795 alguna_cima True primer_exito 10494.000 primer_exito_episodio 21.000
+acrobot antsol s41202 cpu 1s final -96.700 llega True pasos_hasta 28395.000 episodios 1820 spikes 794.215 exitos 1795 alguna_cima True primer_exito 10494.000 primer_exito_episodio 21.000
+acrobot default s41203 cpu 2s final -104.570 llega True pasos_hasta 54769.000 episodios 1676 spikes 1006.291 exitos 1624 alguna_cima True primer_exito 16359.000 primer_exito_episodio 33.000
+acrobot ant s41203 cpu 2s final -93.640 llega True pasos_hasta 26626.000 episodios 1935 spikes 995.295 exitos 1911 alguna_cima True primer_exito 9499.000 primer_exito_episodio 19.000
+acrobot antsol s41203 cpu 2s final -93.640 llega True pasos_hasta 26626.000 episodios 1935 spikes 995.295 exitos 1911 alguna_cima True primer_exito 9499.000 primer_exito_episodio 19.000
+acrobot default s41204 cpu 2s final -104.730 llega True pasos_hasta 42061.000 episodios 1566 spikes 1082.419 exitos 1528 alguna_cima True primer_exito 6000.000 primer_exito_episodio 12.000
+acrobot ant s41204 cpu 2s final -93.530 llega True pasos_hasta 54518.000 episodios 1715 spikes 1052.491 exitos 1648 alguna_cima True primer_exito 3995.000 primer_exito_episodio 8.000
+acrobot antsol s41204 cpu 2s final -93.530 llega True pasos_hasta 54518.000 episodios 1715 spikes 1052.491 exitos 1648 alguna_cima True primer_exito 3995.000 primer_exito_episodio 8.000
+acrobot default s41205 cpu 2s final -499.900 llega False pasos_hasta 200000.000 episodios 400 spikes 1031.199 exitos 7 alguna_cima True primer_exito 13466.000 primer_exito_episodio 27.000
+acrobot ant s41205 cpu 2s final -498.650 llega False pasos_hasta 200000.000 episodios 400 spikes 1030.475 exitos 1 alguna_cima True primer_exito 194865.000 primer_exito_episodio 390.000
+acrobot antsol s41205 cpu 2s final -498.650 llega False pasos_hasta 200000.000 episodios 400 spikes 1030.475 exitos 1 alguna_cima True primer_exito 194865.000 primer_exito_episodio 390.000
+acrobot default s41206 cpu 2s final -97.870 llega True pasos_hasta 36520.000 episodios 1856 spikes 887.101 exitos 1827 alguna_cima True primer_exito 5824.000 primer_exito_episodio 12.000
+acrobot ant s41206 cpu 1s final -93.220 llega True pasos_hasta 26443.000 episodios 1871 spikes 898.078 exitos 1851 alguna_cima True primer_exito 5829.000 primer_exito_episodio 12.000
+acrobot antsol s41206 cpu 2s final -93.220 llega True pasos_hasta 26443.000 episodios 1871 spikes 898.078 exitos 1851 alguna_cima True primer_exito 5829.000 primer_exito_episodio 12.000
+acrobot default s41207 cpu 2s final -88.480 llega True pasos_hasta 71709.000 episodios 1523 spikes 1387.408 exitos 1441 alguna_cima True primer_exito 4975.000 primer_exito_episodio 10.000
+acrobot ant s41207 cpu 2s final -97.010 llega True pasos_hasta 46847.000 episodios 1724 spikes 1178.283 exitos 1682 alguna_cima True primer_exito 15985.000 primer_exito_episodio 32.000
+acrobot antsol s41207 cpu 2s final -97.010 llega True pasos_hasta 46847.000 episodios 1724 spikes 1178.283 exitos 1682 alguna_cima True primer_exito 15985.000 primer_exito_episodio 32.000
+acrobot default s41208 cpu 2s final -122.670 llega True pasos_hasta 49921.000 episodios 1680 spikes 1028.641 exitos 1642 alguna_cima True primer_exito 792.000 primer_exito_episodio 2.000
+acrobot ant s41208 cpu 2s final -99.360 llega True pasos_hasta 35469.000 episodios 1810 spikes 1046.761 exitos 1785 alguna_cima True primer_exito 922.000 primer_exito_episodio 2.000
+acrobot antsol s41208 cpu 2s final -99.360 llega True pasos_hasta 35469.000 episodios 1810 spikes 1046.761 exitos 1785 alguna_cima True primer_exito 922.000 primer_exito_episodio 2.000
+acrobot default s41209 cpu 2s final -92.160 llega True pasos_hasta 71467.000 episodios 1551 spikes 1099.013 exitos 1465 alguna_cima True primer_exito 19968.000 primer_exito_episodio 40.000
+acrobot ant s41209 cpu 2s final -97.250 llega True pasos_hasta 30219.000 episodios 1806 spikes 1027.834 exitos 1777 alguna_cima True primer_exito 2952.000 primer_exito_episodio 6.000
+acrobot antsol s41209 cpu 2s final -97.250 llega True pasos_hasta 30219.000 episodios 1806 spikes 1027.834 exitos 1777 alguna_cima True primer_exito 2952.000 primer_exito_episodio 6.000
+acrobot default s41210 cpu 2s final -94.200 llega True pasos_hasta 62809.000 episodios 1635 spikes 903.961 exitos 1576 alguna_cima True primer_exito 6997.000 primer_exito_episodio 14.000
+acrobot ant s41210 cpu 2s final -100.710 llega True pasos_hasta 34468.000 episodios 1795 spikes 779.575 exitos 1781 alguna_cima True primer_exito 3907.000 primer_exito_episodio 8.000
+acrobot antsol s41210 cpu 2s final -100.710 llega True pasos_hasta 34468.000 episodios 1795 spikes 779.575 exitos 1781 alguna_cima True primer_exito 3907.000 primer_exito_episodio 8.000
+acrobot default s41211 cpu 2s final -97.210 llega True pasos_hasta 46752.000 episodios 1782 spikes 959.255 exitos 1733 alguna_cima True primer_exito 13922.000 primer_exito_episodio 28.000
+acrobot ant s41211 cpu 2s final -93.470 llega True pasos_hasta 26254.000 episodios 1905 spikes 894.507 exitos 1885 alguna_cima True primer_exito 9421.000 primer_exito_episodio 19.000
+acrobot antsol s41211 cpu 2s final -93.470 llega True pasos_hasta 26254.000 episodios 1905 spikes 894.507 exitos 1885 alguna_cima True primer_exito 9421.000 primer_exito_episodio 19.000
+acrobot default s41212 cpu 3s final -116.780 llega True pasos_hasta 184307.000 episodios 580 spikes 1348.627 exitos 330 alguna_cima True primer_exito 19470.000 primer_exito_episodio 39.000
+acrobot ant s41212 cpu 3s final -500.000 llega False pasos_hasta 200000.000 episodios 400 spikes 1151.206 exitos 0 alguna_cima False primer_exito 200000.000 primer_exito_episodio 401.000
+acrobot antsol s41212 cpu 4s final -500.000 llega False pasos_hasta 200000.000 episodios 400 spikes 1151.206 exitos 0 alguna_cima False primer_exito 200000.000 primer_exito_episodio 401.000
+acrobot default s41213 cpu 2s final -92.950 llega True pasos_hasta 98246.000 episodios 1328 spikes 1101.797 exitos 1235 alguna_cima True primer_exito 9496.000 primer_exito_episodio 19.000
+acrobot ant s41213 cpu 2s final -91.740 llega True pasos_hasta 43439.000 episodios 1786 spikes 1112.309 exitos 1741 alguna_cima True primer_exito 6321.000 primer_exito_episodio 13.000
+acrobot antsol s41213 cpu 2s final -91.740 llega True pasos_hasta 43439.000 episodios 1786 spikes 1112.309 exitos 1741 alguna_cima True primer_exito 6321.000 primer_exito_episodio 13.000
+acrobot default s41214 cpu 2s final -88.040 llega True pasos_hasta 69133.000 episodios 1630 spikes 1021.448 exitos 1545 alguna_cima True primer_exito 13944.000 primer_exito_episodio 28.000
+acrobot ant s41214 cpu 2s final -94.580 llega True pasos_hasta 29285.000 episodios 1875 spikes 964.474 exitos 1857 alguna_cima True primer_exito 1403.000 primer_exito_episodio 3.000
+acrobot antsol s41214 cpu 2s final -94.580 llega True pasos_hasta 29285.000 episodios 1875 spikes 964.474 exitos 1857 alguna_cima True primer_exito 1403.000 primer_exito_episodio 3.000
+acrobot default s41215 cpu 2s final -500.000 llega False pasos_hasta 200000.000 episodios 402 spikes 1249.253 exitos 12 alguna_cima True primer_exito 26898.000 primer_exito_episodio 54.000
+acrobot ant s41215 cpu 2s final -95.070 llega True pasos_hasta 40340.000 episodios 1811 spikes 1225.674 exitos 1767 alguna_cima True primer_exito 14367.000 primer_exito_episodio 29.000
+acrobot antsol s41215 cpu 2s final -95.070 llega True pasos_hasta 40340.000 episodios 1811 spikes 1225.674 exitos 1767 alguna_cima True primer_exito 14367.000 primer_exito_episodio 29.000
+acrobot default s41216 cpu 2s final -92.630 llega True pasos_hasta 69482.000 episodios 1571 spikes 989.954 exitos 1488 alguna_cima True primer_exito 9412.000 primer_exito_episodio 19.000
+acrobot ant s41216 cpu 2s final -105.150 llega True pasos_hasta 35940.000 episodios 1758 spikes 906.119 exitos 1720 alguna_cima True primer_exito 13270.000 primer_exito_episodio 27.000
+acrobot antsol s41216 cpu 2s final -105.150 llega True pasos_hasta 35940.000 episodios 1758 spikes 906.119 exitos 1720 alguna_cima True primer_exito 13270.000 primer_exito_episodio 27.000
+acrobot default s41217 cpu 2s final -103.690 llega True pasos_hasta 45722.000 episodios 1691 spikes 931.294 exitos 1651 alguna_cima True primer_exito 13984.000 primer_exito_episodio 28.000
+acrobot ant s41217 cpu 2s final -96.620 llega True pasos_hasta 34960.000 episodios 1838 spikes 933.640 exitos 1820 alguna_cima True primer_exito 8379.000 primer_exito_episodio 17.000
+acrobot antsol s41217 cpu 2s final -96.620 llega True pasos_hasta 34960.000 episodios 1838 spikes 933.640 exitos 1820 alguna_cima True primer_exito 8379.000 primer_exito_episodio 17.000
+acrobot default s41218 cpu 2s final -94.500 llega True pasos_hasta 114771.000 episodios 1105 spikes 1245.618 exitos 1006 alguna_cima True primer_exito 17430.000 primer_exito_episodio 35.000
+acrobot ant s41218 cpu 2s final -500.000 llega False pasos_hasta 200000.000 episodios 400 spikes 1080.951 exitos 6 alguna_cima True primer_exito 4400.000 primer_exito_episodio 9.000
+acrobot antsol s41218 cpu 2s final -500.000 llega False pasos_hasta 200000.000 episodios 400 spikes 1080.951 exitos 6 alguna_cima True primer_exito 4400.000 primer_exito_episodio 9.000
+acrobot default s41219 cpu 2s final -145.440 llega True pasos_hasta 66575.000 episodios 1385 spikes 1029.625 exitos 1309 alguna_cima True primer_exito 10487.000 primer_exito_episodio 21.000
+acrobot ant s41219 cpu 2s final -94.640 llega True pasos_hasta 29175.000 episodios 1925 spikes 949.209 exitos 1901 alguna_cima True primer_exito 10341.000 primer_exito_episodio 21.000
+acrobot antsol s41219 cpu 2s final -94.640 llega True pasos_hasta 29175.000 episodios 1925 spikes 949.209 exitos 1901 alguna_cima True primer_exito 10341.000 primer_exito_episodio 21.000
+acrobot default s41220 cpu 2s final -95.020 llega True pasos_hasta 43610.000 episodios 1789 spikes 971.457 exitos 1750 alguna_cima True primer_exito 3000.000 primer_exito_episodio 6.000
+acrobot ant s41220 cpu 2s final -96.610 llega True pasos_hasta 29642.000 episodios 1910 spikes 993.635 exitos 1879 alguna_cima True primer_exito 11983.000 primer_exito_episodio 24.000
+acrobot antsol s41220 cpu 2s final -96.610 llega True pasos_hasta 29642.000 episodios 1910 spikes 993.635 exitos 1879 alguna_cima True primer_exito 11983.000 primer_exito_episodio 24.000
+acrobot default s41221 cpu 2s final -500.000 llega False pasos_hasta 200000.000 episodios 403 spikes 1054.388 exitos 21 alguna_cima True primer_exito 21433.000 primer_exito_episodio 43.000
+acrobot ant s41221 cpu 2s final -92.390 llega True pasos_hasta 46748.000 episodios 1779 spikes 1026.045 exitos 1728 alguna_cima True primer_exito 17866.000 primer_exito_episodio 36.000
+acrobot antsol s41221 cpu 2s final -92.390 llega True pasos_hasta 46748.000 episodios 1779 spikes 1026.045 exitos 1728 alguna_cima True primer_exito 17866.000 primer_exito_episodio 36.000
+acrobot default s41222 cpu 2s final -146.390 llega True pasos_hasta 80641.000 episodios 1174 spikes 1127.263 exitos 1121 alguna_cima True primer_exito 4485.000 primer_exito_episodio 9.000
+acrobot ant s41222 cpu 2s final -92.780 llega True pasos_hasta 47997.000 episodios 1766 spikes 1118.939 exitos 1710 alguna_cima True primer_exito 15380.000 primer_exito_episodio 31.000
+acrobot antsol s41222 cpu 2s final -92.780 llega True pasos_hasta 47997.000 episodios 1766 spikes 1118.939 exitos 1710 alguna_cima True primer_exito 15380.000 primer_exito_episodio 31.000
+acrobot default s41223 cpu 2s final -128.890 llega True pasos_hasta 42833.000 episodios 1385 spikes 988.787 exitos 1346 alguna_cima True primer_exito 7943.000 primer_exito_episodio 16.000
+acrobot ant s41223 cpu 2s final -97.170 llega True pasos_hasta 37813.000 episodios 1765 spikes 941.996 exitos 1741 alguna_cima True primer_exito 3943.000 primer_exito_episodio 8.000
+acrobot antsol s41223 cpu 2s final -97.170 llega True pasos_hasta 37813.000 episodios 1765 spikes 941.996 exitos 1741 alguna_cima True primer_exito 3943.000 primer_exito_episodio 8.000
+acrobot default s41224 cpu 2s final -99.810 llega True pasos_hasta 45644.000 episodios 1772 spikes 1035.062 exitos 1732 alguna_cima True primer_exito 8918.000 primer_exito_episodio 18.000
+acrobot ant s41224 cpu 2s final -91.590 llega True pasos_hasta 27564.000 episodios 1891 spikes 1042.500 exitos 1873 alguna_cima True primer_exito 5328.000 primer_exito_episodio 11.000
+acrobot antsol s41224 cpu 2s final -91.590 llega True pasos_hasta 27564.000 episodios 1891 spikes 1042.500 exitos 1873 alguna_cima True primer_exito 5328.000 primer_exito_episodio 11.000
+acrobot default s41225 cpu 2s final -140.680 llega True pasos_hasta 57671.000 episodios 1403 spikes 1188.131 exitos 1357 alguna_cima True primer_exito 12747.000 primer_exito_episodio 26.000
+acrobot ant s41225 cpu 2s final -97.660 llega True pasos_hasta 28168.000 episodios 1810 spikes 1029.607 exitos 1800 alguna_cima True primer_exito 3976.000 primer_exito_episodio 8.000
+acrobot antsol s41225 cpu 2s final -97.660 llega True pasos_hasta 28168.000 episodios 1810 spikes 1029.607 exitos 1800 alguna_cima True primer_exito 3976.000 primer_exito_episodio 8.000
+acrobot default s41226 cpu 3s final -91.060 llega True pasos_hasta 81583.000 episodios 1454 spikes 1175.524 exitos 1373 alguna_cima True primer_exito 19443.000 primer_exito_episodio 39.000
+acrobot ant s41226 cpu 3s final -93.850 llega True pasos_hasta 41644.000 episodios 1823 spikes 1110.668 exitos 1795 alguna_cima True primer_exito 5369.000 primer_exito_episodio 11.000
+acrobot antsol s41226 cpu 3s final -93.850 llega True pasos_hasta 41644.000 episodios 1823 spikes 1110.668 exitos 1795 alguna_cima True primer_exito 5369.000 primer_exito_episodio 11.000
+acrobot default s41227 cpu 2s final -88.990 llega True pasos_hasta 80010.000 episodios 1490 spikes 1065.621 exitos 1407 alguna_cima True primer_exito 15343.000 primer_exito_episodio 31.000
+acrobot ant s41227 cpu 2s final -95.850 llega True pasos_hasta 38917.000 episodios 1767 spikes 997.013 exitos 1739 alguna_cima True primer_exito 6488.000 primer_exito_episodio 13.000
