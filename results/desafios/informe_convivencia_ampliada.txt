@@ -1,3 +1,4 @@
+== 2026-12-27T11:29:07Z experiments/exp_desafios.py convivencia
 {
  "suf_acc contra duerme": {
   "visitas": {
@@ -89,114 +90,114 @@
   },
   "quietud": {
    "quietud": {
-    "n": 20,
+    "n": 40,
     "energia_aprender": {
-     "n": 20,
-     "pieza": 6.343e-06,
-     "default": 0.000294,
-     "mejora": 0.0002877,
-     "ic": "[0.0002246, 0.0003507]",
+     "n": 40,
+     "pieza": 3.317e-06,
+     "default": 0.0002831,
+     "mejora": 0.0002798,
+     "ic": "[0.0002417, 0.0003179]",
      "estado": "gana",
-     "fraccion": 0.02157,
+     "fraccion": 0.01171,
      "descansa": true
     },
     "cambio_decide": {
-     "n": 20,
-     "pieza": 0.01802,
-     "default": 0.06874,
-     "mejora": 0.05072,
-     "ic": "[0.01828, 0.08316]",
+     "n": 40,
+     "pieza": 0.01137,
+     "default": 0.06118,
+     "mejora": 0.04982,
+     "ic": "[0.03343, 0.0662]",
      "estado": "gana",
-     "fraccion": 0.2622,
+     "fraccion": 0.1858,
      "descansa": false
     },
     "cambio_corteza": {
-     "n": 20,
-     "pieza": 0.004437,
-     "default": 0.08298,
-     "mejora": 0.07855,
-     "ic": "[0.06752, 0.08958]",
+     "n": 40,
+     "pieza": 0.002219,
+     "default": 0.08526,
+     "mejora": 0.08304,
+     "ic": "[0.07564, 0.09044]",
      "estado": "gana",
-     "fraccion": 0.05347,
+     "fraccion": 0.02602,
      "descansa": true
     },
     "fallos": {
-     "n": 20,
-     "pieza": 0.625,
-     "default": 2.15,
-     "mejora": 1.525,
-     "ic": "[0.409, 2.641]",
+     "n": 40,
+     "pieza": 0.4325,
+     "default": 1.643,
+     "mejora": 1.21,
+     "ic": "[0.623, 1.797]",
      "estado": "gana",
-     "fraccion": 0.2907
+     "fraccion": 0.2633
     },
     "acierto": {
-     "n": 20,
-     "pieza": 0.9934,
-     "default": 0.9755,
-     "mejora": 0.01793,
-     "ic": "[0.008126, 0.02774]",
+     "n": 40,
+     "pieza": 0.9942,
+     "default": 0.9776,
+     "mejora": 0.01654,
+     "ic": "[0.01049, 0.02259]",
      "estado": "gana"
     },
     "energia_pieza": {
-     "mitad": 0.6664,
-     "final": 0.6704,
+     "mitad": 0.6673,
+     "final": 0.6666,
      "vidas_que_la_pierden": 0
     },
-    "reposo_pieza": 0.9791,
+    "reposo_pieza": 0.9896,
     "energia_default": {
-     "mitad": -0.1724,
-     "final": 0.6107,
+     "mitad": -0.1132,
+     "final": 0.6049,
      "vidas_que_la_pierden": 0
     },
     "reposo_default": 0.0
    },
    "quietud_carro": {
-    "n": 20,
+    "n": 40,
     "energia_aprender": {
-     "n": 20,
-     "pieza": 1.367e-05,
-     "default": 0.0002528,
-     "mejora": 0.0002391,
-     "ic": "[0.0001825, 0.0002958]",
+     "n": 40,
+     "pieza": 1.408e-05,
+     "default": 0.0002691,
+     "mejora": 0.000255,
+     "ic": "[0.0002168, 0.0002932]",
      "estado": "gana",
-     "fraccion": 0.05409,
+     "fraccion": 0.05232,
      "descansa": true
     },
     "cambio_decide": {
-     "n": 20,
-     "pieza": 0.02835,
-     "default": 0.02734,
-     "mejora": -0.001002,
-     "ic": "[-0.01846, 0.01646]",
+     "n": 40,
+     "pieza": 0.02252,
+     "default": 0.02791,
+     "mejora": 0.005388,
+     "ic": "[-0.005749, 0.01653]",
      "estado": "duda",
-     "fraccion": 1.037,
+     "fraccion": 0.807,
      "descansa": false
     },
     "cambio_corteza": {
-     "n": 20,
-     "pieza": 0.0157,
-     "default": 0.147,
-     "mejora": 0.1313,
-     "ic": "[0.1104, 0.1521]",
+     "n": 40,
+     "pieza": 0.01374,
+     "default": 0.1498,
+     "mejora": 0.1361,
+     "ic": "[0.1233, 0.1489]",
      "estado": "gana",
-     "fraccion": 0.1069,
-     "descansa": false
+     "fraccion": 0.09171,
+     "descansa": true
     },
     "fallos": {
-     "n": 20,
-     "pieza": 1.25,
-     "default": 0.53,
-     "mejora": -0.72,
-     "ic": "[-1.353, -0.08701]",
+     "n": 40,
+     "pieza": 1.22,
+     "default": 0.465,
+     "mejora": -0.755,
+     "ic": "[-1.213, -0.2967]",
      "estado": "daña",
-     "fraccion": 2.358
+     "fraccion": 2.624
     },
     "acierto": {
-     "n": 20,
-     "pieza": 0.9718,
-     "default": 0.9866,
-     "mejora": -0.01478,
-     "ic": "[-0.02494, -0.004611]",
+     "n": 40,
+     "pieza": 0.9721,
+     "default": 0.9868,
+     "mejora": -0.01471,
+     "ic": "[-0.02119, -0.008216]",
      "estado": "daña"
     },
     "energia_pieza": {
@@ -204,10 +205,10 @@
      "final": 0.7,
      "vidas_que_la_pierden": 0
     },
-    "reposo_pieza": 0.9536,
+    "reposo_pieza": 0.9566,
     "energia_default": {
-     "mitad": 0.6972,
-     "final": 0.6987,
+     "mitad": 0.6966,
+     "final": 0.6985,
      "vidas_que_la_pierden": 0
     },
     "reposo_default": 0.0
@@ -320,125 +321,125 @@
   },
   "quietud": {
    "quietud": {
-    "n": 20,
+    "n": 39,
     "energia_aprender": {
-     "n": 20,
-     "pieza": 1.678e-06,
-     "default": 0.000294,
-     "mejora": 0.0002923,
-     "ic": "[0.0002315, 0.0003532]",
+     "n": 39,
+     "pieza": 2.093e-06,
+     "default": 0.0002818,
+     "mejora": 0.0002798,
+     "ic": "[0.0002414, 0.0003181]",
      "estado": "gana",
-     "fraccion": 0.005708,
+     "fraccion": 0.007428,
      "descansa": true
     },
     "cambio_decide": {
-     "n": 20,
-     "pieza": 0.02376,
-     "default": 0.06874,
-     "mejora": 0.04498,
-     "ic": "[0.002936, 0.08703]",
-     "estado": "gana",
-     "fraccion": 0.3456,
+     "n": 39,
+     "pieza": 0.03298,
+     "default": 0.06097,
+     "mejora": 0.02799,
+     "ic": "[-0.005372, 0.06134]",
+     "estado": "no daña",
+     "fraccion": 0.541,
      "descansa": false
     },
     "cambio_corteza": {
-     "n": 20,
-     "pieza": 0.001209,
-     "default": 0.08298,
-     "mejora": 0.08177,
-     "ic": "[0.06886, 0.09469]",
+     "n": 39,
+     "pieza": 0.001622,
+     "default": 0.08452,
+     "mejora": 0.0829,
+     "ic": "[0.07484, 0.09096]",
      "estado": "gana",
-     "fraccion": 0.01457,
+     "fraccion": 0.01919,
      "descansa": true
     },
     "fallos": {
-     "n": 20,
-     "pieza": 0.67,
-     "default": 2.15,
-     "mejora": 1.48,
-     "ic": "[0.2869, 2.673]",
+     "n": 39,
+     "pieza": 0.6333,
+     "default": 1.669,
+     "mejora": 1.036,
+     "ic": "[0.3162, 1.756]",
      "estado": "gana",
-     "fraccion": 0.3116
+     "fraccion": 0.3794
     },
     "acierto": {
-     "n": 20,
-     "pieza": 0.9914,
-     "default": 0.9755,
-     "mejora": 0.01588,
-     "ic": "[0.0009257, 0.03084]",
+     "n": 39,
+     "pieza": 0.9909,
+     "default": 0.9774,
+     "mejora": 0.0135,
+     "ic": "[0.004232, 0.02277]",
      "estado": "gana"
     },
     "energia_pieza": {
-     "mitad": 0.6617,
-     "final": 0.6604,
+     "mitad": 0.6632,
+     "final": 0.6639,
      "vidas_que_la_pierden": 0
     },
-    "reposo_pieza": 0.9947,
+    "reposo_pieza": 0.9941,
     "energia_default": {
-     "mitad": -0.1724,
-     "final": 0.6107,
+     "mitad": -0.1329,
+     "final": 0.6032,
      "vidas_que_la_pierden": 0
     },
     "reposo_default": 0.0
    },
    "quietud_carro": {
-    "n": 20,
+    "n": 40,
     "energia_aprender": {
-     "n": 20,
-     "pieza": 3.789e-05,
-     "default": 0.0002528,
-     "mejora": 0.0002149,
-     "ic": "[0.0001393, 0.0002906]",
+     "n": 40,
+     "pieza": 2.455e-05,
+     "default": 0.0002691,
+     "mejora": 0.0002445,
+     "ic": "[0.0001974, 0.0002917]",
      "estado": "gana",
-     "fraccion": 0.1499,
-     "descansa": false
+     "fraccion": 0.09125,
+     "descansa": true
     },
     "cambio_decide": {
-     "n": 20,
-     "pieza": 0.02769,
-     "default": 0.02734,
-     "mejora": -0.0003471,
-     "ic": "[-0.01617, 0.01547]",
+     "n": 40,
+     "pieza": 0.02118,
+     "default": 0.02791,
+     "mejora": 0.006728,
+     "ic": "[-0.004006, 0.01746]",
      "estado": "duda",
-     "fraccion": 1.013,
+     "fraccion": 0.7589,
      "descansa": false
     },
     "cambio_corteza": {
-     "n": 20,
-     "pieza": 0.03358,
-     "default": 0.147,
-     "mejora": 0.1134,
-     "ic": "[0.08044, 0.1463]",
+     "n": 40,
+     "pieza": 0.02147,
+     "default": 0.1498,
+     "mejora": 0.1284,
+     "ic": "[0.1097, 0.1471]",
      "estado": "gana",
-     "fraccion": 0.2285,
+     "fraccion": 0.1433,
      "descansa": false
     },
     "fallos": {
-     "n": 20,
-     "pieza": 1.88,
-     "default": 0.53,
-     "mejora": -1.35,
-     "ic": "[-3.119, 0.4185]",
-     "estado": "duda",
-     "fraccion": 3.547
+     "n": 40,
+     "pieza": 1.57,
+     "default": 0.465,
+     "mejora": -1.105,
+     "ic": "[-2.008, -0.2023]",
+     "estado": "daña",
+     "fraccion": 3.376
     },
     "acierto": {
-     "n": 20,
-     "pieza": 0.9647,
-     "default": 0.9866,
-     "mejora": -0.02185,
-     "ic": "[-0.04119, -0.002509]",
+     "n": 40,
+     "pieza": 0.9667,
+     "default": 0.9868,
+     "mejora": -0.02017,
+     "ic": "[-0.03052, -0.00982]",
      "estado": "daña"
     },
     "energia_pieza": {
      "mitad": 0.7,
-     "final": 0.7,
+     "final": 0.6975,
      "vidas_que_la_pierden": 0
     },
-    "reposo_pieza": 0.8829,
+    "reposo_pieza": 0.9251,
     "energia_default": {
-     "mitad": 0.6972,
-     "final": 0.6987,
+     "mitad": 0.6966,
+     "final": 0.6985,
      "vidas_que_la_pierden": 0
     },
     "reposo_default": 0.0
@@ -551,128 +552,128 @@
   },
   "quietud": {
    "quietud": {
-    "n": 20,
+    "n": 39,
     "energia_aprender": {
-     "n": 20,
-     "pieza": 6.343e-06,
-     "default": 7.963e-06,
-     "mejora": 1.621e-06,
-     "ic": "[-2.743e-06, 5.984e-06]",
+     "n": 39,
+     "pieza": 3.394e-06,
+     "default": 5.798e-06,
+     "mejora": 2.404e-06,
+     "ic": "[-6.753e-07, 5.484e-06]",
      "estado": "duda",
-     "fraccion": 0.7965,
+     "fraccion": 0.5854,
      "descansa": false
     },
     "cambio_decide": {
-     "n": 20,
-     "pieza": 0.01802,
-     "default": 0.01572,
-     "mejora": -0.002308,
-     "ic": "[-0.01885, 0.01424]",
+     "n": 39,
+     "pieza": 0.01166,
+     "default": 0.01013,
+     "mejora": -0.001534,
+     "ic": "[-0.01118, 0.00811]",
      "estado": "duda",
-     "fraccion": 1.147,
+     "fraccion": 1.151,
      "descansa": false
     },
     "cambio_corteza": {
-     "n": 20,
-     "pieza": 0.004437,
-     "default": 0.007277,
-     "mejora": 0.00284,
-     "ic": "[-0.006922, 0.0126]",
+     "n": 39,
+     "pieza": 0.002275,
+     "default": 0.005727,
+     "mejora": 0.003452,
+     "ic": "[-0.002331, 0.009235]",
      "estado": "duda",
-     "fraccion": 0.6097,
+     "fraccion": 0.3973,
      "descansa": false
     },
     "fallos": {
-     "n": 20,
-     "pieza": 0.625,
-     "default": 0.555,
-     "mejora": -0.07,
-     "ic": "[-0.49, 0.35]",
+     "n": 39,
+     "pieza": 0.4436,
+     "default": 0.4615,
+     "mejora": 0.01795,
+     "ic": "[-0.2693, 0.3052]",
      "estado": "duda",
-     "fraccion": 1.126
+     "fraccion": 0.9611
     },
     "acierto": {
-     "n": 20,
-     "pieza": 0.9934,
-     "default": 0.9936,
-     "mejora": -0.0001573,
-     "ic": "[-0.00545, 0.005136]",
+     "n": 39,
+     "pieza": 0.994,
+     "default": 0.9951,
+     "mejora": -0.001066,
+     "ic": "[-0.004596, 0.002464]",
      "estado": "duda"
     },
     "energia_pieza": {
-     "mitad": 0.6664,
-     "final": 0.6704,
+     "mitad": 0.6673,
+     "final": 0.666,
      "vidas_que_la_pierden": 0
     },
-    "reposo_pieza": 0.9791,
+    "reposo_pieza": 0.9893,
     "energia_default": {
-     "mitad": 0.6632,
-     "final": 0.6621,
+     "mitad": 0.6656,
+     "final": 0.6638,
      "vidas_que_la_pierden": 0
     },
-    "reposo_default": 0.9639
+    "reposo_default": 0.977
    },
    "quietud_carro": {
-    "n": 20,
+    "n": 40,
     "energia_aprender": {
-     "n": 20,
-     "pieza": 1.367e-05,
-     "default": 6.68e-06,
-     "mejora": -6.994e-06,
-     "ic": "[-1.706e-05, 3.072e-06]",
+     "n": 40,
+     "pieza": 1.408e-05,
+     "default": 1.05e-05,
+     "mejora": -3.58e-06,
+     "ic": "[-1.472e-05, 7.564e-06]",
      "estado": "duda",
-     "fraccion": 2.047,
+     "fraccion": 1.341,
      "descansa": false
     },
     "cambio_decide": {
-     "n": 20,
-     "pieza": 0.02835,
-     "default": 0.01672,
-     "mejora": -0.01163,
-     "ic": "[-0.04848, 0.02523]",
+     "n": 40,
+     "pieza": 0.02252,
+     "default": 0.01519,
+     "mejora": -0.007331,
+     "ic": "[-0.02674, 0.01207]",
      "estado": "duda",
-     "fraccion": 1.695,
+     "fraccion": 1.483,
      "descansa": false
     },
     "cambio_corteza": {
-     "n": 20,
-     "pieza": 0.0157,
-     "default": 0.01594,
-     "mejora": 0.0002322,
-     "ic": "[-0.02856, 0.02903]",
+     "n": 40,
+     "pieza": 0.01374,
+     "default": 0.0186,
+     "mejora": 0.004858,
+     "ic": "[-0.01337, 0.02309]",
      "estado": "duda",
-     "fraccion": 0.9854,
+     "fraccion": 0.7388,
      "descansa": false
     },
     "fallos": {
-     "n": 20,
-     "pieza": 1.25,
-     "default": 0.98,
-     "mejora": -0.27,
-     "ic": "[-0.7672, 0.2272]",
+     "n": 40,
+     "pieza": 1.22,
+     "default": 1.03,
+     "mejora": -0.19,
+     "ic": "[-0.6166, 0.2366]",
      "estado": "duda",
-     "fraccion": 1.276
+     "fraccion": 1.184
     },
     "acierto": {
-     "n": 20,
-     "pieza": 0.9718,
-     "default": 0.9772,
-     "mejora": -0.005416,
-     "ic": "[-0.01379, 0.002957]",
-     "estado": "duda"
+     "n": 40,
+     "pieza": 0.9721,
+     "default": 0.9747,
+     "mejora": -0.002617,
+     "ic": "[-0.009379, 0.004145]",
+     "estado": "no daña"
     },
     "energia_pieza": {
      "mitad": 0.7,
      "final": 0.7,
      "vidas_que_la_pierden": 0
     },
-    "reposo_pieza": 0.9536,
+    "reposo_pieza": 0.9566,
     "energia_default": {
      "mitad": 0.7,
      "final": 0.7,
      "vidas_que_la_pierden": 0
     },
-    "reposo_default": 0.9808
+    "reposo_default": 0.9588
    }
   },
   "carro_tras_los_nuevos": {
@@ -891,128 +892,128 @@
   },
   "quietud": {
    "quietud": {
-    "n": 20,
+    "n": 39,
     "energia_aprender": {
-     "n": 20,
-     "pieza": 1.678e-06,
-     "default": 6.343e-06,
-     "mejora": 4.665e-06,
-     "ic": "[-6.398e-06, 1.573e-05]",
+     "n": 39,
+     "pieza": 2.093e-06,
+     "default": 3.394e-06,
+     "mejora": 1.301e-06,
+     "ic": "[-4.762e-06, 7.363e-06]",
      "estado": "duda",
-     "fraccion": 0.2646,
+     "fraccion": 0.6168,
      "descansa": false
     },
     "cambio_decide": {
-     "n": 20,
-     "pieza": 0.02376,
-     "default": 0.01802,
-     "mejora": -0.005736,
-     "ic": "[-0.0472, 0.03573]",
+     "n": 39,
+     "pieza": 0.03298,
+     "default": 0.01166,
+     "mejora": -0.02132,
+     "ic": "[-0.05562, 0.01298]",
      "estado": "duda",
-     "fraccion": 1.318,
+     "fraccion": 2.828,
      "descansa": false
     },
     "cambio_corteza": {
-     "n": 20,
-     "pieza": 0.001209,
-     "default": 0.004437,
-     "mejora": 0.003228,
-     "ic": "[-0.003498, 0.009955]",
+     "n": 39,
+     "pieza": 0.001622,
+     "default": 0.002275,
+     "mejora": 0.0006534,
+     "ic": "[-0.003468, 0.004775]",
      "estado": "duda",
-     "fraccion": 0.2724,
+     "fraccion": 0.7128,
      "descansa": false
     },
     "fallos": {
-     "n": 20,
-     "pieza": 0.67,
-     "default": 0.625,
-     "mejora": -0.045,
-     "ic": "[-0.9024, 0.8124]",
+     "n": 39,
+     "pieza": 0.6333,
+     "default": 0.441,
+     "mejora": -0.1923,
+     "ic": "[-0.6908, 0.3062]",
      "estado": "duda",
-     "fraccion": 1.072
+     "fraccion": 1.436
     },
     "acierto": {
-     "n": 20,
-     "pieza": 0.9914,
-     "default": 0.9934,
-     "mejora": -0.002051,
-     "ic": "[-0.01302, 0.00892]",
+     "n": 39,
+     "pieza": 0.9909,
+     "default": 0.994,
+     "mejora": -0.003177,
+     "ic": "[-0.009254, 0.0029]",
      "estado": "duda"
     },
     "energia_pieza": {
-     "mitad": 0.6617,
-     "final": 0.6604,
+     "mitad": 0.6632,
+     "final": 0.6639,
      "vidas_que_la_pierden": 0
     },
-    "reposo_pieza": 0.9947,
+    "reposo_pieza": 0.9941,
     "energia_default": {
      "mitad": 0.6664,
-     "final": 0.6704,
+     "final": 0.6664,
      "vidas_que_la_pierden": 0
     },
-    "reposo_default": 0.9791
+    "reposo_default": 0.9893
    },
    "quietud_carro": {
-    "n": 20,
+    "n": 40,
     "energia_aprender": {
-     "n": 20,
-     "pieza": 3.789e-05,
-     "default": 1.367e-05,
-     "mejora": -2.422e-05,
-     "ic": "[-6.554e-05, 1.71e-05]",
+     "n": 40,
+     "pieza": 2.455e-05,
+     "default": 1.408e-05,
+     "mejora": -1.047e-05,
+     "ic": "[-3.266e-05, 1.171e-05]",
      "estado": "duda",
-     "fraccion": 2.771,
+     "fraccion": 1.744,
      "descansa": false
     },
     "cambio_decide": {
-     "n": 20,
-     "pieza": 0.02769,
-     "default": 0.02835,
-     "mejora": 0.0006553,
-     "ic": "[-0.01323, 0.01454]",
+     "n": 40,
+     "pieza": 0.02118,
+     "default": 0.02252,
+     "mejora": 0.00134,
+     "ic": "[-0.007406, 0.01009]",
      "estado": "duda",
-     "fraccion": 0.9769,
+     "fraccion": 0.9405,
      "descansa": false
     },
     "cambio_corteza": {
-     "n": 20,
-     "pieza": 0.03358,
-     "default": 0.0157,
-     "mejora": -0.01788,
-     "ic": "[-0.04123, 0.005474]",
+     "n": 40,
+     "pieza": 0.02147,
+     "default": 0.01374,
+     "mejora": -0.007728,
+     "ic": "[-0.02211, 0.006653]",
      "estado": "duda",
-     "fraccion": 2.138,
+     "fraccion": 1.562,
      "descansa": false
     },
     "fallos": {
-     "n": 20,
-     "pieza": 1.88,
-     "default": 1.25,
-     "mejora": -0.63,
-     "ic": "[-2.194, 0.9345]",
+     "n": 40,
+     "pieza": 1.57,
+     "default": 1.22,
+     "mejora": -0.35,
+     "ic": "[-1.167, 0.4673]",
      "estado": "duda",
-     "fraccion": 1.504
+     "fraccion": 1.287
     },
     "acierto": {
-     "n": 20,
-     "pieza": 0.9647,
-     "default": 0.9718,
-     "mejora": -0.007071,
-     "ic": "[-0.02327, 0.009124]",
+     "n": 40,
+     "pieza": 0.9667,
+     "default": 0.9721,
+     "mejora": -0.005465,
+     "ic": "[-0.01395, 0.003025]",
      "estado": "duda"
     },
     "energia_pieza": {
      "mitad": 0.7,
-     "final": 0.7,
+     "final": 0.6975,
      "vidas_que_la_pierden": 0
     },
-    "reposo_pieza": 0.8829,
+    "reposo_pieza": 0.9251,
     "energia_default": {
      "mitad": 0.7,
      "final": 0.7,
      "vidas_que_la_pierden": 0
     },
-    "reposo_default": 0.9536
+    "reposo_default": 0.9566
    }
   },
   "carro_tras_los_nuevos": {
@@ -1340,114 +1341,114 @@
   },
   "quietud": {
    "quietud": {
-    "n": 20,
+    "n": 39,
     "energia_aprender": {
-     "n": 20,
-     "pieza": 7.963e-06,
-     "default": 0.000294,
-     "mejora": 0.0002861,
-     "ic": "[0.0002218, 0.0003503]",
+     "n": 39,
+     "pieza": 5.798e-06,
+     "default": 0.0002854,
+     "mejora": 0.0002796,
+     "ic": "[0.0002402, 0.000319]",
      "estado": "gana",
-     "fraccion": 0.02708,
+     "fraccion": 0.02032,
      "descansa": true
     },
     "cambio_decide": {
-     "n": 20,
-     "pieza": 0.01572,
-     "default": 0.06874,
-     "mejora": 0.05303,
-     "ic": "[0.01176, 0.09429]",
+     "n": 39,
+     "pieza": 0.01013,
+     "default": 0.06194,
+     "mejora": 0.05182,
+     "ic": "[0.03106, 0.07257]",
      "estado": "gana",
-     "fraccion": 0.2286,
+     "fraccion": 0.1635,
      "descansa": false
     },
     "cambio_corteza": {
-     "n": 20,
-     "pieza": 0.007277,
-     "default": 0.08298,
-     "mejora": 0.07571,
-     "ic": "[0.06022, 0.0912]",
+     "n": 39,
+     "pieza": 0.005727,
+     "default": 0.08597,
+     "mejora": 0.08024,
+     "ic": "[0.07043, 0.09005]",
      "estado": "gana",
-     "fraccion": 0.0877,
+     "fraccion": 0.06662,
      "descansa": true
     },
     "fallos": {
-     "n": 20,
-     "pieza": 0.555,
-     "default": 2.15,
-     "mejora": 1.595,
-     "ic": "[0.2884, 2.902]",
+     "n": 39,
+     "pieza": 0.4615,
+     "default": 1.677,
+     "mejora": 1.215,
+     "ic": "[0.5055, 1.925]",
      "estado": "gana",
-     "fraccion": 0.2581
+     "fraccion": 0.2752
     },
     "acierto": {
-     "n": 20,
-     "pieza": 0.9936,
-     "default": 0.9755,
-     "mejora": 0.01809,
-     "ic": "[0.004978, 0.0312]",
+     "n": 39,
+     "pieza": 0.9951,
+     "default": 0.9772,
+     "mejora": 0.01791,
+     "ic": "[0.01062, 0.0252]",
      "estado": "gana"
     },
     "energia_pieza": {
-     "mitad": 0.6632,
-     "final": 0.6621,
+     "mitad": 0.6656,
+     "final": 0.6638,
      "vidas_que_la_pierden": 0
     },
-    "reposo_pieza": 0.9639,
+    "reposo_pieza": 0.977,
     "energia_default": {
-     "mitad": -0.1724,
-     "final": 0.6107,
+     "mitad": -0.1334,
+     "final": 0.6034,
      "vidas_que_la_pierden": 0
     },
     "reposo_default": 0.0
    },
    "quietud_carro": {
-    "n": 20,
+    "n": 40,
     "energia_aprender": {
-     "n": 20,
-     "pieza": 6.68e-06,
-     "default": 0.0002528,
-     "mejora": 0.0002461,
-     "ic": "[0.0001894, 0.0003029]",
+     "n": 40,
+     "pieza": 1.05e-05,
+     "default": 0.0002691,
+     "mejora": 0.0002586,
+     "ic": "[0.0002213, 0.0002959]",
      "estado": "gana",
-     "fraccion": 0.02642,
+     "fraccion": 0.03902,
      "descansa": true
     },
     "cambio_decide": {
-     "n": 20,
-     "pieza": 0.01672,
-     "default": 0.02734,
-     "mejora": 0.01063,
-     "ic": "[-0.01906, 0.04031]",
-     "estado": "duda",
-     "fraccion": 0.6114,
+     "n": 40,
+     "pieza": 0.01519,
+     "default": 0.02791,
+     "mejora": 0.01272,
+     "ic": "[-0.002461, 0.0279]",
+     "estado": "no daña",
+     "fraccion": 0.5443,
      "descansa": false
     },
     "cambio_corteza": {
-     "n": 20,
-     "pieza": 0.01594,
-     "default": 0.147,
-     "mejora": 0.131,
-     "ic": "[0.1004, 0.1616]",
+     "n": 40,
+     "pieza": 0.0186,
+     "default": 0.1498,
+     "mejora": 0.1312,
+     "ic": "[0.1127, 0.1498]",
      "estado": "gana",
-     "fraccion": 0.1084,
+     "fraccion": 0.1241,
      "descansa": false
     },
     "fallos": {
-     "n": 20,
-     "pieza": 0.98,
-     "default": 0.53,
-     "mejora": -0.45,
-     "ic": "[-1.052, 0.1522]",
-     "estado": "duda",
-     "fraccion": 1.849
+     "n": 40,
+     "pieza": 1.03,
+     "default": 0.465,
+     "mejora": -0.565,
+     "ic": "[-1.022, -0.1078]",
+     "estado": "daña",
+     "fraccion": 2.215
     },
     "acierto": {
-     "n": 20,
-     "pieza": 0.9772,
-     "default": 0.9866,
-     "mejora": -0.009362,
-     "ic": "[-0.01858, -0.0001465]",
+     "n": 40,
+     "pieza": 0.9747,
+     "default": 0.9868,
+     "mejora": -0.01209,
+     "ic": "[-0.01988, -0.004301]",
      "estado": "daña"
     },
     "energia_pieza": {
@@ -1455,10 +1456,10 @@
      "final": 0.7,
      "vidas_que_la_pierden": 0
     },
-    "reposo_pieza": 0.9808,
+    "reposo_pieza": 0.9588,
     "energia_default": {
-     "mitad": 0.6972,
-     "final": 0.6987,
+     "mitad": 0.6966,
+     "final": 0.6985,
      "vidas_que_la_pierden": 0
     },
     "reposo_default": 0.0
