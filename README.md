@@ -203,6 +203,7 @@ Fragmentos cortos en GIF; cada uno enlaza al video completo. Las galerías compl
 | El crítico lee solo la entrada | Diagnóstico en MountainCar, 10 semillas piloto. No está en el cerebro | Candidato, sin medir en otros mundos | 6.34 |
 | Suficiencia: dejar de aprender lo que alcanza | Prueba formal, 20 pares: conserva Pong y en CartPole acierta 0.978 contra 0.991 | Candidato, en medición | 6.36 |
 | Ramas: recordar antes de aprender | Prueba formal, 30 pares: conserva CartPole, 0.80 contra 0.03, y pierde en las visitas de Pong. Calle cerrada, 430 pares: gana en las tres medidas | Candidato, en medición | 6.36 |
+| Notar al ver, sin esperar los fallos | Prueba formal, 100 a 400 pares: domina la vida de desafíos 14 420 pasos antes con la mitad del gasto, y en W4 vive 12 % menos | No entra sola; sigue sobre la 0.4.0 | 6.36 |
 | Ramas que reconocen por lo que se ve | Prueba formal, 60 pares: gana a las ramas solas en las visitas de los tres desafíos; contra el default daña Pong bajo y atrasa el Pong alto | No reemplaza al default: con mantenimiento, 200 a 800 pares por mundo, daña seis medidas | 6.36 |
 | Ramas solo en la acción | Prueba formal, 60 pares: conserva CartPole; con reconocer pierde 0.10 contra las ramas en toda la red | Candidato apagado; falta la transferencia | 6.36 |
 | Soltar el hábito cuando falla y anticipa bien | Prueba formal: el espejo en 4 449 pasos contra 37 708; sin daño en cinco juegos ni en W4 | Candidato a la versión que junta las piezas; faltan Breakout y las ramas | 6.39 |
@@ -8294,8 +8295,41 @@ en que no aprenden, por descansar y buscar, y lo que tiran al empezar desde una 
 - **El atraso de las ramas solas es más chico de lo que dio esta tanda.** En otros 200 pares nuevos de la misma secuencia, de la medición en curso en `agent/ver`, fue de 1 213 pasos [−3 491, 5 918].
   Las dos juntas, 400 pares: 4 316 [1 242, 7 390]. Reconociendo al fallar, 9 700 [6 215, 13 185]. Juntarlas se decidió después de verlas, así que es una lectura exploratoria.
 
-**Implementado, sin medir:** practicar en una copia (enmienda 5), que apunta a la quietud en CartPole. **En medición:** notar por lo que se ve que cambió el
-desafío, sin esperar los fallos (rama `agent/ver`), y además seguir mejorando lo guardado con lo que practica (rama `agent/mejora`).
+**Notar al ver, sin esperar los fallos: gana la vida de desafíos y pierde W4** (`ramas=dict(reconoce="ver")`; criterios en `experiments/ver_criterios.json`, 61dd054b; lectura en
+`experiments/exp_ver.py`; resultados en `results/ver/`). Cada rama sabe qué es normal ver en lo suyo. Si lo que se ve sale de eso y es lo normal de otra, la red prueba esa, y los fallos deciden si queda. Contra
+el default 0.3.0, semillas nuevas, IC del 97.5 %, una mirada por mundo. Metadato: 2026-12-27.
+
+| La vida entera de la secuencia, 200 pares | Notar al ver | Default 0.3.0 | Diferencia |
+|---|---|---|---|
+| Pasos hasta dominar las cinco fases | **72 730** | 87 150 | −14 420 [−20 310, −8 517] |
+| Acierto en toda la vida | **0.815** | 0.797 | +0.018 [0.006, 0.030] |
+| Lo que sabe al final, media de los tres | 0.881 | 0.892 | −0.011 [−0.029, 0.007] |
+| Gasto de aprender | **38** | 83 | −44 [−47, −42] |
+| Fallos en las doce visitas | 80 | **68** | +12 [6, 17] |
+
+| Los otros mundos | Notar al ver | Default 0.3.0 | Mejora |
+|---|---|---|---|
+| Calle, 400 pares: dominar el cruce, y volver | **13 840 y 8 014** | 17 640 y 14 070 | 3 807 [1 331, 6 284] y 6 056 [4 347, 7 764] |
+| Quietud en Pong, 100 pares | **0.995** | 0.978 | +0.017 [0.012, 0.022] |
+| Quietud en CartPole, 200 pares | 0.982 | **0.989** | −0.007 [−0.010, −0.005] |
+| Pong que evoluciona, nivel, 100 pares | 13.8 | 13.7 | +0.06 [−0.49, 0.61] |
+| Espejo, volver a dominar, 100 pares | 17 230 | 18 920 | 1 687 [−3 727, 7 100] |
+| **W4, vida, 200 pares** | 25 240 | **28 560** | **−3 322 [−4 552, −2 092]** |
+| W4, anticipación | 0.921 | **0.949** | −0.028 [−0.033, −0.022] |
+
+- **No entra sola: en W4 vive 12 % menos.** Lo demás del balance está a favor.
+- **La regla con que se lee cambió después de ver parte de los datos.** El criterio preinscrito la daba por refutada; la regla 13 de
+  [2.5](#25-plan-de-investigación-por-etapas), posterior, manda mirar el balance. La tabla de la vida entera es, entonces, una lectura que no estaba preinscrita.
+- **Lo que quedó refutado es la explicación, «dos situaciones que se ven parecidas no la engañan».** En el espejo cambia de rama por lo que ve en el 90 % de las vidas, 15 veces por vida, y vuelve a
+  dominar 6 770 pasos después que las ramas solas [2 323, 11 220]. Lo que se ve depende también de cómo juega la red. En la calle cambia en el 13 % de las vidas y en la quietud en el 3 y el 9 %.
+- **Reconocer al fallar buscaba de más:** contra esa forma, el Pong alto se domina 9 509 pasos antes [4 368, 14 650] y las tres visitas ganan entre 0.033 y 0.038.
+
+**Cuánto cuesta notar.** De lo que pierde en las visitas a Pong bajo, 2.4 % de las pelotas, un tercio es la primera pelota tras el cambio. No es un costo inevitable. Con un control que ve el
+mundo sin red, la primera pelota llega a los 43 pasos y actuar al azar los primeros 15 no la pierde nunca; y comparar lo visto con la media de cada juego acierta de cuál se trata en 5 pasos el 95 % de las veces.
+La red tardaba 82 pasos porque espera que su media de 100 pasos salga de lo normal.
+
+**En medición, sobre la 0.4.0** (`experiments/recuerdos_criterios.json`): notar por contraste con las otras guardadas (`contrasta=True`), que en piloto baja la primera pelota perdida del 41 al 5 % de las visitas, y
+seguir mejorando lo guardado con lo que practica.
 
 **Limitaciones.** Dos juegos y una variante de uno: nada fuera de los juegos. El injerto y las ramas se midieron en la misma secuencia. Salvo donde se
 dice, el default es el que no duerme (la forma completa se midió contra el 0.3.0, que duerme); las enmiendas 4 y 6 usan semillas distintas y sus columnas no se comparan entre sí. Son decenas de medidas: una sola que apenas se separa de cero pesa poco.
@@ -8774,6 +8808,9 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 
 | Fecha | Componente | Qué se probó | Qué pasó | Causa |
 |---|---|---|---|---|
+| 2026-12-27 | Notar al ver, en W4 | Las ramas que notan el cambio por lo que se ve contra el default 0.3.0, 200 pares (6.36) | Vive 3 322 pasos menos [2 092, 4 552] y anticipa 0.921 contra 0.949. Gana la vida de desafíos y la calle | No está aislada. Con mantenimiento la forma anterior no perdía en W4, y la misma pieza sobre la 0.4.0, notando por contraste, tampoco en piloto |
+| 2026-12-27 | Que la vista no se deje engañar | El espejo: dos situaciones que se ven igual, 100 pares (6.36) | Cambia de rama por lo que ve en el 90 % de las vidas | Lo que se ve depende de cómo juega la red, y mientras aprende eso cambia |
+| 2026-12-27 | Que los fallos corrijan a la vista | Anotar como iguales las que la vista confundió, 200 pares en la secuencia (6.36) | Contra no hacerlo, visita peor Pong bajo, −0.037 [−0.048, −0.025], y conserva menos CartPole, −0.107 [−0.153, −0.062]; en el espejo cambia igual en el 86 % | También frena los cambios de verdad |
 | 2026-12-27 | Ramas que reconocen, con mantenimiento, contra el default 0.3.0 | La forma completa en siete mundos, 100 a 800 pares por mundo (6.36) | Conserva CartPole, 0.80 contra 0.01, y gana la calle; daña las visitas a Pong bajo, −0.062 [−0.075, −0.049], el Pong bajo final, el Pong alto, 10 810 pasos después [6 373, 15 250], el Pong que evoluciona, 12.1 niveles contra 13.9, y la quietud en CartPole, 0.969 contra 0.990 | Reconocer al fallar busca de más: seis búsquedas en el Pong alto contra una, y con ramas solas el Pong que evoluciona no empeora. Notar pide dos fallos en visitas cortas, y descansar deja de pulir CartPole. El atraso de las ramas solas, 4 316 pasos en 400 pares, no tiene causa medida |
 | 2026-12-27 | Repasar sin dormir, con ramas en toda la red | El goteo sumado a la forma completa (6.36) | Gana una de 20 medidas, por 937 pasos [42, 1 831], y daña la energía de aprender, 10.3 contra 5.7 | Con ramas en toda la red no hay nada compartido que cuidar: el repaso solo mueve la rama abierta |
 | 2026-12-27 | Reconocer por lo que se ve, en la calle cerrada | Contra las ramas solas, 800 pares (6.36) | Domina el cruce 2 141 pasos después [588, 3 693] y vuelve 1 181 después [426, 1 936] | El cruce se ve igual: reconocer no puede ayudar ahí. Por qué además cuesta no está aislado |
