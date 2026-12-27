@@ -223,11 +223,12 @@ acción aprendió en ese marco sirve en otra apariencia apenas las líneas nueva
 últimas líneas de los sentidos sean la copia del acto, que no entran. marco_azar=True es el control: coordenadas sorteadas al nacer, fijas.
 
 El cuerpo y el mundo (candidata; marco_por="ajeno"). Si el juego dibuja también la propia paleta, sus líneas se quedan con la coordenada: el
-acto las mueve sin falta. Como en el cerebelo y en el lóbulo eléctrico de los peces, un modelo directo local predice las líneas que vienen de
-las de ahora y la copia del acto; lo que no predice es ajeno. Cada línea lleva qué parte de sus cambios es ajena, u = |z - pred| / |z - z_antes|
-(medias de tau_lento pasos), junto con las líneas que nunca se encendieron a la vez que ella: son los otros lugares de la misma cosa, y
-cambian por lo mismo. De las encendidas manda la más ajena: la coordenada es la suya, y solo aprende cuando esa se apagó y otra se encendió.
-No hay umbral: es una competencia entre las líneas que se ven a la vez.
+acto las mueve sin falta. Como en el cerebelo y en el lóbulo eléctrico de los peces, un modelo directo local predice lo que sigue con la
+copia del acto y lo que se percibía, y lo que no predice es ajeno. Cada línea encendida aprende, por acto, qué líneas se encienden después,
+S; compiten las que nunca se encendieron a la vez, que son los lugares de una misma cosa. Lo ajeno de una cosa es cuánto sorprende adónde va: la media
+de 1 - S en todos sus lugares, con S la de la línea que mejor lo anunciaba. Así el eco de otra línea, que esa línea anuncia, no es ajeno. Se
+mira adónde va y no cuándo cambia: un lugar es ancho, y cuándo se cruza su borde no lo dice el acto ni en el propio cuerpo. De las líneas encendidas manda la más ajena: la coordenada es la suya, y solo aprende cuando esa se apagó y otra se
+encendió. No hay umbral: es una competencia entre lo que se ve a la vez.
 
 Soltar el hábito (candidata; soltar = rho > 0; README 6.39). La elegibilidad del actor es (acto - pi) phi: si un acto ya es seguro,
 pi = 1 y castigarlo no cambia nada, el mismo defecto que tenía la salida de la corteza antes del error en log-odds (6.12). Con rho > 0,
@@ -563,7 +564,7 @@ class CerebroTasas(AprendizTresFactores):
         if marco_por not in ("todas", "ajeno") or (marco_por != "todas" and marco_azar):
             raise ValueError("marco_por: todas o ajeno, y el marco sorteado va con todas")
         self.marco_ajeno = marco_por == "ajeno" and self.k_marco > 0
-        if self.marco_ajeno:                # el modelo directo, por acto, y lo ajeno y lo que cambia en cada línea
+        if self.marco_ajeno:                # qué anuncia cada línea con cada acto, y cuánto sorprende y cuánto se vio
             self.A_marco = np.zeros((n_acciones, self.n_marco, self.n_marco))
             self.ajeno, self.cambia = np.zeros(self.n_marco), np.zeros(self.n_marco)
             self.juntas = np.zeros((self.n_marco, self.n_marco), bool)      # líneas que alguna vez se encendieron a la vez
@@ -1304,15 +1305,18 @@ class CerebroTasas(AprendizTresFactores):
         antes, res, k = self._z_marco, self.resolucion, 0
         aprende = antes is not None and self.plasticidad != "congelada"
         if aprende:
-            A = self.A_marco[self._a_prev]
-            on = np.flatnonzero(antes)
-            e = z - A[:, on].sum(1)
-            d = self.eta_marco * e / len(on)
-            m = np.abs(d) >= res
-            A[np.ix_(m, on)] += d[m][:, None]
-            k += int(m.sum()) * len(on)
-            self.ajeno += self.a_lento * (np.abs(e) - self.ajeno)
-            self.cambia += self.a_lento * (np.abs(z - antes) - self.cambia)
+            S, vino = self.A_marco[self._a_prev], np.flatnonzero(antes)
+            for q in np.flatnonzero((z > 0) & (antes == 0)):
+                self.ajeno[q] += self.a_lento * ((1.0 - float(S[vino, q].max())) - self.ajeno[q])
+                self.cambia[q] += self.a_lento * (1.0 - self.cambia[q])
+                lugares = ~self.juntas[q]
+                lugares[q] = True
+                for v in vino:
+                    d = -self.eta_marco * S[v]
+                    d[q] += self.eta_marco
+                    m = (np.abs(d) >= res) & lugares
+                    S[v] += d * m
+                    k += int(m.sum())
         on = np.flatnonzero(z)
         if self.plasticidad != "congelada":
             k += int((~self.juntas[np.ix_(on, on)]).sum())

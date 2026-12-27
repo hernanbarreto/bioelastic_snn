@@ -19,12 +19,15 @@ for k, x in enumerate(sys.argv[3:]):
     while not m.fin:
         o = m.paso(ag.paso(o), ag.spikes, ag.sinapsis)
         g = (ag.red._gana_marco or 0) - desde
+        if j == "pong" and not m.j.o.bola:
+            G.append(3)
+            continue
         G.append(0 if 0 <= g < n else 1 if j == "pong" and n <= g < 16 else 2)
-        if m.t in (200, 500, 1000, 2000, 4000, 8000, pasos):
-            c, r = np.bincount(G[ult:], minlength=3) / len(G[ult:]), ag.red
+        if m.t % 100 == 0 and m.t in (200, 500, 1000, 2000, 4000, 8000, pasos):
+            c, r = np.bincount(G[ult:], minlength=4) / len(G[ult:]), ag.red
             u = r.ajeno / np.maximum(r.cambia, 1e-12)
             fin = desde + (14 if j == "atrapar" else 21)
-            print(x, m.t, "manda: blanco %.2f, blanco anterior %.2f, cuerpo %.2f" % tuple(c), "| coordenada", r.w_marco[desde:desde + n].round(1), "cuerpo", r.w_marco[fin - 5:fin].round(1),
+            print(x, m.t, "manda: blanco %.2f, blanco anterior %.2f, cuerpo %.2f, sin pelota %.2f" % tuple(c), "| coordenada", r.w_marco[desde:desde + n].round(1), "cuerpo", r.w_marco[fin - 5:fin].round(1),
                   "| ajeno", u[desde:desde + n].round(2), u[fin - 5:fin].round(2), "| acierto", round(float(np.mean([v for _, v in m.fase["intentos"]][-40:] or [0])), 2))
             ult = len(G)
     E = o.E

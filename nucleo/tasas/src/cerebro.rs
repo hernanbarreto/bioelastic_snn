@@ -207,7 +207,7 @@ struct Marco {
     dz: Vec<f64>,
     hay: bool,
     lugar: [f64; 3],
-    /// El modelo directo (acto x línea que viene x línea de ahora), lo ajeno y lo que cambia por línea, y la que mandaba. Vacío sin la pieza.
+    /// Qué anuncia cada línea con cada acto (acto x línea x línea que se enciende), cuánto sorprende y cuánto se vio, y la que mandaba. Vacío sin la pieza.
     a: Vec<f64>,
     ajeno: Vec<f64>,
     cambia: Vec<f64>,
@@ -223,18 +223,21 @@ impl Marco {
         let aprende = self.hay && plastica;
         let mut k = 0u64;
         if aprende {
-            let on: Vec<usize> = (0..n).filter(|&j| self.antes[j] != 0.0).collect();
-            let a = &mut self.a[acto * n * n..(acto + 1) * n * n];
-            for (i, fila) in a.chunks_exact_mut(n).enumerate() {
-                // una suma corta: en orden, como NumPy hasta 8 términos
-                let e = self.z[i] - on.iter().fold(0.0, |s, &j| s + fila[j]);
-                let d = eta * e / on.len() as f64;
-                if d.abs() >= res {
-                    on.iter().for_each(|&j| fila[j] += d);
-                    k += on.len() as u64;
+            let s = &mut self.a[acto * n * n..(acto + 1) * n * n];
+            let vino: Vec<usize> = (0..n).filter(|&j| self.antes[j] != 0.0).collect();
+            for q in (0..n).filter(|&q| self.z[q] != 0.0 && self.antes[q] == 0.0) {
+                let max = vino.iter().fold(f64::NEG_INFINITY, |m, v| m.max(s[v * n + q]));
+                self.ajeno[q] += lento * ((1.0 - max) - self.ajeno[q]);
+                self.cambia[q] += lento * (1.0 - self.cambia[q]);
+                for v in &vino {
+                    for (i, x) in s[v * n..(v + 1) * n].iter_mut().enumerate() {
+                        let d = -eta * *x + if i == q { eta } else { 0.0 };
+                        if d.abs() >= res && (i == q || !self.juntas[q * n + i]) {
+                            *x += d;
+                            k += 1;
+                        }
+                    }
                 }
-                self.ajeno[i] += lento * (e.abs() - self.ajeno[i]);
-                self.cambia[i] += lento * ((self.z[i] - self.antes[i]).abs() - self.cambia[i]);
             }
         }
         let on: Vec<usize> = (0..n).filter(|&j| self.z[j] != 0.0).collect();
