@@ -109,6 +109,13 @@ CONDICIONES = {"a": ("completa", "deficit"), "b": ("completa", "siempre"), "c": 
                "capr": ("completa", "alostatica_informacion",
                         {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
                          "sueno": "sueno_mundo", "profundidad": {}, "sin": ("rafaga",)}),
+               # la vuelta que aprende con el crítico leyendo solo la entrada, y el default con ese crítico
+               "capvc": ("completa", "alostatica_informacion",
+                         {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
+                          "sueno": "sueno_mundo", "retro": 0.0, "sin": ("rasgos_critico",)}),
+               "sec": ("completa", "alostatica_informacion",
+                       {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
+                        "sueno": "sueno_mundo", "sin": ("rasgos_critico",)}),
                "se3": ("completa", "alostatica_informacion",
                         {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
                          "sueno": "sueno_mundo", "ocultas": (24, 24, 24)}),

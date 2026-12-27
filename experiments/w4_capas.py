@@ -23,7 +23,10 @@ CAMPOS = ("semilla", "vida", "murio", "pred_real_acierto", "pred_real_acierto_ul
 
 
 def C():
-    return json.loads(X.CRITERIOS.read_text())
+    c = json.loads(X.CRITERIOS.read_text())
+    if os.environ.get("PRUEBA") == "critico":       # segunda prueba en W4: el crítico que lee solo la entrada
+        c.update(c["prueba_critico"])
+    return c
 
 
 def lote(brazo, tasa, semillas, carpeta):
@@ -74,6 +77,7 @@ def main(q):
             (SAL / "tasas.json").write_text(json.dumps({b: e for b, (e, _) in E.items()}, indent=1))
         return
     T = json.loads((SAL / "tasas.json").read_text())
+    T.update(sec=T["se"], capvc=T["capv"])
     a, z = c["semillas_medicion"]
     D = {}
     for s in range(a, z + 1, 100):
@@ -100,7 +104,7 @@ def main(q):
             r = "gana" if lo > 0 else "sin diferencia demostrada" if hi >= 0 else "daña" if grave else "pierde menos del margen"
             out[f"{q_['a']} - {q_['contra']}: {k}"] = dict(n=len(x), dif=d, ic=[lo, hi], resultado=r)
             print(f"{q_['a']} - {q_['contra']} {k}: {d:+.4g} [{lo:+.4g}, {hi:+.4g}] n {len(x)}: {r}")
-    (SAL / "veredicto.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    (SAL / ("veredicto_critico.json" if os.environ.get("PRUEBA") == "critico" else "veredicto.json")).write_text(json.dumps(out, indent=1, ensure_ascii=False))
 
 
 if __name__ == "__main__":

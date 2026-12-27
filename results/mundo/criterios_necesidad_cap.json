@@ -137,5 +137,34 @@
    "para": "lo mismo sin la forma"
   }
  ],
- "enmienda_2": "2026-12-27, antes de correr ninguna vida de medición: con el núcleo en Rust (igual a la referencia en 7 vidas de los 5 brazos, menos dos descriptivos del sueño que no lleva) la medición pasa de 136 a 1 000 vidas por brazo, con una sola mirada; se agregan capv y se3, que separan las partes de la forma; y cada brazo calibra su tasa, porque en los bancos la forma con velocidad por modo prefiere una más baja que 0.3. Ya vistas, en semillas piloto: 12000, anticipación de 0.927 en se, 0.958 en capv, 0.965 en cap, 0.925 en se3 y 0.785 en cap3, con la tasa 0.3"
+ "enmienda_2": "2026-12-27, antes de correr ninguna vida de medición: con el núcleo en Rust (igual a la referencia en 7 vidas de los 5 brazos, menos dos descriptivos del sueño que no lleva) la medición pasa de 136 a 1 000 vidas por brazo, con una sola mirada; se agregan capv y se3, que separan las partes de la forma; y cada brazo calibra su tasa, porque en los bancos la forma con velocidad por modo prefiere una más baja que 0.3. Ya vistas, en semillas piloto: 12000, anticipación de 0.927 en se, 0.958 en capv, 0.965 en cap, 0.925 en se3 y 0.785 en cap3, con la tasa 0.3",
+ "prueba_critico": {
+  "fecha_preinscripcion": "2026-12-27, sin haber corrido ninguna vida de sec ni de capvc",
+  "condiciones": [
+   "se",
+   "sec",
+   "capv",
+   "capvc"
+  ],
+  "semillas_medicion": [
+   14000,
+   14999
+  ],
+  "tasas": "las de la piloto de se y de capv",
+  "comparaciones": [
+   {
+    "a": "sec",
+    "contra": "se"
+   },
+   {
+    "a": "capvc",
+    "contra": "capv"
+   },
+   {
+    "a": "capvc",
+    "contra": "se"
+   }
+  ],
+  "pregunta": "el crítico que lee solo la entrada repone Acrobot con la vuelta que aprende: ¿daña W4?"
+ }
 }

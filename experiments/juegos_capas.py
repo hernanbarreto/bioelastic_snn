@@ -25,12 +25,15 @@ CRIT = json.loads((Path(__file__).resolve().parent / f"capas_juegos_{'sus_' if P
 EXPLORA = dict(explorar=1000.0, silencio=True, sustento=True)
 BRAZOS = {"default": {}, "capv": {"retro": 0.0}, "cap": {"profundidad": {}}, "cap3": {"profundidad": {}, "ocultas": (24, 24, 24)}}
 if PRUEBA == "sus":              # dos por dos: la vuelta y la exploración; y la forma entera sobre la que explora
-    BRAZOS = {"default": {}, "vuelta": {"retro": 0.0}, "explora": EXPLORA, "ambas": {**EXPLORA, "retro": 0.0}, "explora_forma": {**EXPLORA, "profundidad": {}}}
-TASA_DE = {"vuelta": "capv", "ambas": "capv", "explora_forma": "cap"}           # el brazo de W4 que eligió la tasa
+    BRAZOS = {"default": {}, "vuelta": {"retro": 0.0}, "explora": EXPLORA, "ambas": {**EXPLORA, "retro": 0.0}, "explora_forma": {**EXPLORA, "profundidad": {}},
+              # el crítico lee solo la entrada: la pieza que repone Acrobot sin explorar (diag_rasgos_capas.py)
+              "critico": {"sin": ("rasgos_critico",)}, "vuelta_critico": {"retro": 0.0, "sin": ("rasgos_critico",)},
+              "ambas_critico": {**EXPLORA, "retro": 0.0, "sin": ("rasgos_critico",)}}
+TASA_DE = {"vuelta": "capv", "ambas": "capv", "explora_forma": "cap", "vuelta_critico": "capv", "ambas_critico": "capv"}           # el brazo de W4 que eligió la tasa
 
 
 def cerebro(brazo, T):
-    if brazo in ("default", "explora"):
+    if brazo in ("default", "explora", "critico"):
         return dict(BRAZOS[brazo])
     return {**BRAZOS[brazo], "eta": T[TASA_DE.get(brazo, brazo)]}
 

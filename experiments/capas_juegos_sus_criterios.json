@@ -1,7 +1,7 @@
 {
  "experimento": "la vuelta que aprende y la exploración corregida, dos por dos, en los cinco juegos",
  "fecha_preinscripcion": "2026-12-27, con la primera prueba a medio correr (carro y montana completos y 20 vidas de acrobot) y antes de correr ninguna vida de esta",
- "brazos": "default; vuelta (la vuelta que aprende); explora (explorar 1000, silencio y sustento); ambas; explora_forma (la exploración y la forma entera). Pareados por semilla. Las tasas de la corteza, las de la piloto de W4; default y explora, la del default",
+ "brazos": "default; vuelta (la vuelta que aprende); explora (explorar 1000, silencio y sustento); ambas; explora_forma (la exploración y la forma entera). Pareados por semilla. Las tasas de la corteza, las de la piloto de W4; default y explora, la del default; critico, vuelta_critico y ambas_critico: lo mismo con el crítico leyendo solo la entrada",
  "tasa": "la de la corteza elegida por la piloto de W4 para cada brazo; una sola para todos los juegos, sin calibrar en ninguno",
  "juegos": {
   "acrobot": {
@@ -110,9 +110,35 @@
   [
    "explora_forma",
    "ambas"
+  ],
+  [
+   "critico",
+   "default"
+  ],
+  [
+   "vuelta_critico",
+   "critico"
+  ],
+  [
+   "vuelta_critico",
+   "default"
+  ],
+  [
+   "vuelta_critico",
+   "ambas"
+  ],
+  [
+   "ambas_critico",
+   "ambas"
+  ],
+  [
+   "ambas_critico",
+   "vuelta_critico"
   ]
  ],
  "interaccion": "(ambas - explora) - (vuelta - default): el efecto de la vuelta con exploración menos su efecto sin ella. Es real si su IC no toca el 0",
  "columna": "explora_forma - ambas dice si nacer en columna suma en los juegos (regla 11)",
- "enmienda_1": "2026-12-27, antes de correr ninguna vida de esta prueba: pasa de tres brazos a dos por dos más la forma entera, para leer la interacción. Había, por error, -94 para la forma entera en un mensaje de trabajo: ese brazo no se había medido"
+ "enmienda_1": "2026-12-27, antes de correr ninguna vida de esta prueba: pasa de tres brazos a dos por dos más la forma entera, para leer la interacción. Había, por error, -94 para la forma entera en un mensaje de trabajo: ese brazo no se había medido",
+ "enmienda_2": "2026-12-27, antes de correr ninguna vida de esta prueba: se agregan los tres brazos en los que el crítico lee solo la entrada. En piloto (acrobot, semillas 12000 a 12019, sin exploración) repone la vuelta que aprende: aprenden 20 de 20, contra 3 de 20 con el crítico leyendo las ocultas; y también mejora al default a la tasa 0.1, 20 contra 16",
+ "pregunta_critico": "¿el crítico que lee solo la entrada hace innecesaria la exploración corregida para la vuelta que aprende (ambas_critico - vuelta_critico), y daña algún juego?"
 }

@@ -15,6 +15,8 @@ nice python3 experiments/juegos_capas.py veredicto > results/capas/juegos_veredi
 export PRUEBA=sus
 nice python3 experiments/juegos_capas.py medir
 nice python3 experiments/juegos_capas.py veredicto > results/capas/juegos_sus_veredicto.txt
+PRUEBA=critico nice python3 experiments/w4_capas.py medir
+PRUEBA=critico nice python3 experiments/w4_capas.py veredicto > results/capas/w4_critico.txt
 unset PRUEBA
 # segunda tanda: tamaño (decide si nacer en columna queda), niveles, energía, tiempo, y CIFAR a igual capacidad, en Python, al final
 tanda() { nice python3 experiments/exp_capas2.py piloto $1 && bash experiments/fijar_capas2.sh $1 && nice python3 experiments/exp_capas2.py medir $1
