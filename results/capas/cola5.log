@@ -1057,3 +1057,6 @@ nothing to commit, working tree clean
    acrobot explora_forma 13240 {'final': -95.7232, 'media': -131.0154, 'gasto': 0.0009}
    montana default 13200 {'final': -200.0, 'media': -200.0, 'gasto': 0.001}
    montana vuelta 13200 {'final': -200.0, 'media': -200.0, 'gasto': 0.001}
+   montana explora 13200 {'final': -175.8731, 'media': -187.7618, 'gasto': 0.0011}
+   montana ambas 13200 {'final': -155.9322, 'media': -180.7072, 'gasto': 0.0012}
+   montana explora_forma 13200 {'final': -174.8338, 'media': -187.5588, 'gasto': 0.0011}
