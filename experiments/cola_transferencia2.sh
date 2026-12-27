@@ -7,6 +7,7 @@ guardar() { git add results/transferencia/medicion && git commit -qm "Transferen
 trap 'kill $S 2>/dev/null' EXIT
 nice python3 experiments/exp_transferencia2.py correr primera && nice python3 experiments/exp_transferencia2.py recien primera
 nice python3 experiments/exp_transferencia2.py sol primera
+nice python3 experiments/exp_transferencia2.py sol ampliacion pong8
 nice python3 experiments/exp_transferencia2.py correr ampliacion ant_permutado,marco_mudo,marco_azar_mudo,sol_mudo
 guardar
 echo LISTO enmienda 1
