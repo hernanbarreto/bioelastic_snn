@@ -66,6 +66,16 @@ CONDICIONES.update(suf_ram_ver=dict(suficiencia=True, ramas=dict(maximo=8, recon
                       for o in ("mano", "azar")},      # entre las que se ven igual, primero la que está más a mano, o una al azar
                    suf_ram_ver_dir_man=dict(suficiencia=True, ramas=dict(maximo=8, reconoce="ver", practica=True, directa=True, mantiene=True)),
                    suf_ram_ver_pra=dict(suficiencia=True, ramas=dict(maximo=8, reconoce="ver", practica=True)))
+# sobre la base 0.4.0: la vuelta que aprende, la exploración corregida y la tasa 0.1 (version04_criterios.json)
+_V04 = dict(explorar=1000.0, silencio=True, sustento=True, retro=0.0, eta=0.1)
+_VER = dict(maximo=8, reconoce="ver")
+_DIR = dict(_VER, practica=True, directa=True)
+_V04_SUENO = dict(_V04)                          # con el sueño del default: es la 0.4.0 entera
+CONDICIONES.update(v04_sin=dict(_V04, sueno=None), v04_suf=dict(_V04, sueno=None, suficiencia=True),
+                   **{f"v04_{n}": dict(_V04, sueno=None, suficiencia=True, ramas=r) for n, r in dict(ram=8, ver=_VER, dir=_DIR).items()},
+                   **{f"v04_{n}_sol": dict(_V04, sueno=None, suficiencia=True, ramas=r, soltar=0.01) for n, r in dict(ram=8, ver=_VER, dir=_DIR).items()},
+                   v04_sin_sol=dict(_V04, sueno=None, soltar=0.01),
+                   **{f"suf_ram{n}_sol": dict(suficiencia=True, ramas=r, soltar=0.01) for n, r in {"": 8, "_ver": _VER, "_ver_dir": _DIR}.items()})
 CONDICIONES["suf_alerta_sil"] = dict(suficiencia=dict(alerta=True), explorar=1000.0, silencio=True)
 # control de capacidad: el default con tantas sinapsis plásticas como 8 ramas (35 972 contra 36 064). Tiene 4.6 veces las
 # unidades y con el precio de siempre no podría vivir: se le cobra cada spike 32 / 146, lo que gastaría una red de 32
@@ -75,6 +85,7 @@ for _c in CONDICIONES.values():
     _c.setdefault("sueno", None)
 # sobre el default vigente, que duerme: la corteza es una sola y cada desafío guarda solo cómo actuar
 CONDICIONES["duerme"] = {}
+CONDICIONES["v04"] = _V04_SUENO
 for _n, _r in {"acc": {}, "acc_rec": dict(reconoce="previo"), "acc_rec2": dict(reconoce="ahora"), "acc_pra": dict(practica=True),
                "acc_rec_pra": dict(reconoce="previo", practica=True), "acc_rec2_pra": dict(reconoce="ahora", practica=True)}.items():
     CONDICIONES[f"suf_{_n}"] = dict(suficiencia=True, ramas=dict(maximo=8, donde="accion", **_r))

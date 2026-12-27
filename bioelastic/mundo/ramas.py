@@ -307,6 +307,11 @@ class Ramas:
         self.historia.append((self.t, que, next((i for i, q in enumerate(self.R) if q is self.actual), -1)))
 
     @property
+    def suelta(self) -> bool:
+        """¿Se puede soltar el hábito? Solo en la copia nueva o en una que quedó a medias: nunca en una que ya alcanzaba."""
+        return self.actual is None or not self.actual.alcanza
+
+    @property
     def practicando(self) -> bool:
         return self.practica is not None and self.practica.practicando
 

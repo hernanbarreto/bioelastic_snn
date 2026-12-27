@@ -556,8 +556,8 @@ class CerebroTasas(AprendizTresFactores):
         self.gana = self.pierde = 0.0       # medias móviles de lo que el mundo da y quita (solo con soltar)
         if self.k_ant < 0 or self.rho < 0:
             raise ValueError("lee_anticipo y soltar no pueden ser negativos")
-        if (self.k_ant > 0 or self.rho > 0) and (ramas or repaso):
-            raise ValueError("lee_anticipo y soltar no se combinan todavía con ramas ni con el repaso despierto")
+        if (self.k_ant > 0 and (ramas or repaso)) or (self.rho > 0 and repaso):
+            raise ValueError("lee_anticipo no se combina todavía con ramas, ni ninguno de los dos con el repaso despierto")
         self._salida0 = self.red.W[L].copy() if self.k_ant > 0 and self.ant_azar else None
         self.n_rasgos = n_entrada + int(sum(ocultas))       # hasta dónde llegan la entrada y las ocultas en phi
         nf = self.n_rasgos + (4 if self.k_ant > 0 else 0) + (3 if self.k_marco > 0 else 0)
@@ -1439,7 +1439,8 @@ class CerebroTasas(AprendizTresFactores):
         k_a = k if d_u == 0.0 else ganancia * delta_actor / norma
         self._aplicar(self.W_a, g.eta_actor * k_a * self.W_a.eleg)
         if self.rho > 0:
-            self._soltar(norma)
+            if self.ram is None or self.ram.suelta:       # con ramas, solo lo que todavía aprende: nunca una que ya alcanza
+                self._soltar(norma)
         if self.capas_tf and self.plasticidad != "congelada":
             p = self.probabilidad_evento(self._nec, self._E)
             if p >= 1.0 or (p > 0.0 and self.azar_tf.random() < p):

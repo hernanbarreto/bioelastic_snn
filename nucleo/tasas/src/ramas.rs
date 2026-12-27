@@ -577,6 +577,11 @@ impl Ramas {
         self.historia.push((self.t, que, i));
     }
 
+    /// ¿Se puede soltar el hábito? Solo en la copia nueva o en una que quedó a medias: nunca en una que ya alcanzaba.
+    pub fn suelta(&self) -> bool {
+        self.actual.is_none_or(|i| !self.todas[i].alcanza)
+    }
+
     pub fn practicando(&self) -> bool {
         self.practica.as_ref().is_some_and(|p| p.fase == Fase::Practica)
     }
