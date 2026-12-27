@@ -403,3 +403,13 @@ def test_el_costo_baja_la_actividad_y_apagado_no_cambia_nada():
             p.aprender(a, b)
         R.append((p.con[0].W.copy(), p.codigos(X[:, 0, 0])[2]))
     assert (R[0][0] == R[1][0]).all() and (R[2][1] < 0.8 * R[0][1]).all()
+
+
+def test_niveles_tiene_las_mismas_sinapsis():
+    import exp_capas2 as E2
+    for b in E2.criterios("niveles")["bancos"]:
+        ent, n = 4 * 2 ** int(b[-1]), []
+        for c, _ in E2.cond_niveles(b).values():
+            a = [ent, *(x[1] for x in c), 4]
+            n.append(sum(x * y for x, y in zip(a, a[1:])))
+        assert max(n) / min(n) < 1.04

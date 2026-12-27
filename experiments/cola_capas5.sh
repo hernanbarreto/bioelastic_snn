@@ -13,7 +13,9 @@ nice python3 experiments/exp_capas.py veredicto > results/capas/veredicto.txt
 nice python3 experiments/juegos_capas.py medir
 nice python3 experiments/juegos_capas.py veredicto > results/capas/juegos_veredicto.txt
 # segunda tanda: tiempo y tamaño, y CIFAR a igual capacidad, en Python, al final
-for q in tiempo tamano cifar; do
+nice python3 experiments/exp_energia_capas.py piloto > results/capas/energia_piloto.txt && nice python3 experiments/exp_energia_capas.py medir &&
+  nice python3 experiments/exp_energia_capas.py veredicto > results/capas/energia.txt
+for q in tiempo tamano niveles cifar; do
   nice python3 experiments/exp_capas2.py piloto $q && bash experiments/fijar_capas2.sh $q && nice python3 experiments/exp_capas2.py medir $q
   nice python3 experiments/exp_capas2.py veredicto $q > results/capas/$q.txt
 done

@@ -77,13 +77,25 @@ def cond_cifar(banco):
     return {f"{a}_{q}": (LOCALES[a], kw) for q, kw in r.items() for a in LOCALES}
 
 
-CONDICIONES = {"tamano": cond_tamano, "tiempo": cond_tiempo, "cifar": cond_cifar}
+# ---------------------------------------------------------------------- niveles: ¿cuándo conviene agregar una capa?
+def cond_niveles(banco):
+    """De 1 a 5 ocultas iguales con las mismas sinapsis de ida que tres de 96, con la velocidad por modo del cerebro."""
+    ent = 4 * 2 ** int(banco[-1])
+    cuenta = lambda a: sum(x * y for x, y in zip([ent, *a, 4], [*a, 4]))
+    tope, out = cuenta((96,) * 3), {}
+    for L in range(1, 6):
+        k = max((k for k in range(8, 3000) if cuenta((k,) * L) <= tope))
+        out[f"L{L}"] = (llenas(*(k,) * L), dict(FORMA if L > 1 else dict(kp=0.0), modos=0.3))
+    return out
+
+
+CONDICIONES = {"niveles": cond_niveles, "tamano": cond_tamano, "tiempo": cond_tiempo, "cifar": cond_cifar}
 
 
 def abrir(q, banco, sem, n, fraccion):
     """(flujo, lote)"""
-    if banco == "arbol4":
-        return FlujoArbol(sem, n, 4), 1
+    if banco.startswith("arbol"):
+        return FlujoArbol(sem, n, int(banco[-1])), 1
     if banco in ("cifras8", "habla8"):
         return FlujoPercibido(banco[:-1], sem, n, 3), 1
     if banco == "ventanas":
@@ -231,6 +243,18 @@ def veredicto(q):
     (SAL / q / "veredicto.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
 
 
+def mejor_por_nivel():
+    """Por cantidad de niveles del problema: el acierto de cada profundidad, la mejor, y si la siguiente a la mejor paga."""
+    for b in criterios("niveles")["bancos"]:
+        D = {}
+        for p in (SAL / "niveles" / "med").glob(f"{b}_*.json"):
+            for x in json.loads(p.read_text()):
+                D.setdefault(p.stem.split("_")[1], {})[x["semilla"]] = x
+        if D:
+            print(b, {L: (round(float(np.mean([x["final"] for x in v.values()])), 3), round(float(np.mean([x["en_linea"] for x in v.values()])), 3))
+                      for L, v in sorted(D.items())})
+
+
 def costo(q):
     C = criterios(q)
     tot = 0.0
@@ -252,3 +276,5 @@ if __name__ == "__main__":
             {"piloto": piloto, "medir": medir}[que](q, x)
     else:
         {"fijar": fijar, "veredicto": veredicto, "costo": costo}[que](q)
+        if q == "niveles" and que == "veredicto":
+            mejor_por_nivel()
