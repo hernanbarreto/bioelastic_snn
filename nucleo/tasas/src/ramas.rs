@@ -612,9 +612,12 @@ impl Ramas {
         self.cola = if self.reconoce == Reconoce::Ver && self.salida > 0 {
             // salió de lo suyo y falló antes de poder decir de quién es lo que ve: las que se guardaron viendo otra cosa
             let igual = |i: usize| self.conocido.iter().any(|&k| k == i || self.se_ven_igual(k, i));
-            self.ordenar(self.r.iter().copied().filter(|&i| !igual(i)).collect())
+            let mut c = self.ordenar(self.r.iter().copied().filter(|&i| !igual(i)).collect());
+            // recién salió, y puede ser la caída misma: la abierta también merece otra oportunidad
+            c.extend(self.actual.filter(|&i| self.salida < self.cada && self.todas[i].alcanza));
+            c
         } else if self.reconoce == Reconoce::Ver {
-            Vec::new()
+            self.actual.filter(|&i| self.todas[i].alcanza).into_iter().collect()
         } else {
             self.ordenar(self.r.clone())
         };
@@ -739,7 +742,8 @@ impl Ramas {
                 (p.fase, p.copia) = (Fase::Reposo, None);
                 v.poner(&self.todas[self.actual.unwrap()].pesos);
             }
-            if !self.prueba {
+            // una rama que se abrió hace menos de lo que tarda en saber qué ve no es de nadie: no se guarda
+            if !self.prueba && (self.actual.is_some() || antes || self.abre >= self.cada) {
                 if !antes || self.actual.is_none() {
                     m += self.guardar(v, antes);
                 }
