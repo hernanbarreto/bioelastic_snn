@@ -684,3 +684,8 @@ secuencia grande 11017 [('carro', 15766, True, 0.466), ('bajo', 49700, True, 0.6
 == 2026-12-27T04:05:18Z correr piloto_alto4 default 10003-10013
 == 2026-12-27T04:05:19Z correr piloto_alto8 default 10003-10013
 == 2026-12-27T04:05:20Z fijar alto
+== 2026-12-27T04:05:23Z correr secuencia default 11000-11030
+== 2026-12-27T04:05:24Z correr turnos default 11000-11015
+== 2026-12-27T04:05:25Z correr calle suf,suf_alerta 10003-10013
+== 2026-12-27T04:05:26Z correr quietud suf,suf_alerta 10003-10013
+== 2026-12-27T04:05:28Z fijar pieza
