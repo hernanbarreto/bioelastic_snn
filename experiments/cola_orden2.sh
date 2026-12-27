@@ -7,6 +7,6 @@ while pgrep -f 'cola_sustento.sh|medir_silencio.py|cola_orden.sh|orden_necesaria
 guardar() { git add results/necesaria; git commit -qm "Necesaria: caché de las mediciones" -- results/necesaria && git push -q origin HEAD:agent/necesaria; }
 ( while sleep 300; do guardar; done ) & g=$!
 trap 'kill $g; guardar' EXIT
-nice python3 experiments/orden_necesaria.py && nice python3 experiments/orden_necesaria.py enmienda
+nice python3 experiments/orden_necesaria.py && nice python3 experiments/orden_necesaria.py enmienda && nice python3 experiments/orden_necesaria.py enmienda3
 # la red reducida, cuando esté fijada en necesaria_criterios.json; Breakout corre en Python y va al final
 grep -q '"reducida": {' experiments/necesaria_criterios.json && nice python3 experiments/exp_necesaria.py reducida correr
