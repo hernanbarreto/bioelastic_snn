@@ -1848,3 +1848,17 @@ pong energia 16060 {'nivel': 13.0, 'tasa_final': 1.0, 'sesion': 1.35897, 'rapide
 pong energia 16061 {'nivel': 13.0, 'tasa_final': 0.97321, 'sesion': 2.17857, 'rapidez': -17500.0, 'gasto': -0.00055}
 pong energia 16062 {'nivel': 6.0, 'tasa_final': 0.40164, 'sesion': 0.4697, 'rapidez': -150000.0, 'gasto': -0.00044}
 pong energia 16063 {'nivel': 14.0, 'tasa_final': 1.0, 'sesion': 1.75, 'rapidez': -15000.0, 'gasto': -0.0005}
+pong energia 16064 {'nivel': 14.0, 'tasa_final': 1.0, 'sesion': 0.75926, 'rapidez': -15000.0, 'gasto': -0.00054}
+pong energia 16065 {'nivel': 15.0, 'tasa_final': 0.47581, 'sesion': 0.73077, 'rapidez': -150000.0, 'gasto': -0.00056}
+pong energia 16066 {'nivel': 14.0, 'tasa_final': 1.0, 'sesion': 1.2439, 'rapidez': -20000.0, 'gasto': -0.00056}
+pong energia 16067 {'nivel': 14.0, 'tasa_final': 1.0, 'sesion': 0.60345, 'rapidez': -22500.0, 'gasto': -0.0006}
+pong energia 16068 {'nivel': 15.0, 'tasa_final': 0.98198, 'sesion': 0.89362, 'rapidez': -20000.0, 'gasto': -0.00053}
+pong energia 16069 {'nivel': 13.0, 'tasa_final': 0.99167, 'sesion': 1.2381, 'rapidez': -15000.0, 'gasto': -0.00053}
+pong energia 16070 {'nivel': 15.0, 'tasa_final': 1.0, 'sesion': 0.86, 'rapidez': -15000.0, 'gasto': -0.00063}
+pong energia 16071 {'nivel': 15.0, 'tasa_final': 1.0, 'sesion': 0.88462, 'rapidez': -17500.0, 'gasto': -0.00047}
+pong energia 16072 {'nivel': 13.0, 'tasa_final': 0.9633, 'sesion': 0.86538, 'rapidez': -17500.0, 'gasto': -0.00052}
+pong energia 16073 {'nivel': 12.0, 'tasa_final': 0.99138, 'sesion': 1.2093, 'rapidez': -22500.0, 'gasto': -0.00059}
+pong energia 16074 {'nivel': 13.0, 'tasa_final': 1.0, 'sesion': 0.95556, 'rapidez': -17500.0, 'gasto': -0.00049}
+pong energia 16075 {'nivel': 13.0, 'tasa_final': 1.0, 'sesion': 1.96774, 'rapidez': -12500.0, 'gasto': -0.00064}
+pong energia 16076 {'nivel': 13.0, 'tasa_final': 0.98113, 'sesion': 2.33333, 'rapidez': -12500.0, 'gasto': -0.00056}
+pong energia 16077 {'nivel': 14.0, 'tasa_final': 0.95495, 'sesion': 0.58333, 'rapidez': -22500.0, 'gasto': -0.00044}
