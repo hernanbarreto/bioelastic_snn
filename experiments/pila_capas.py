@@ -71,6 +71,64 @@ class Conexion:
         return (self.sel @ U.T).T.reshape(S, B, self.n_in)
 
 
+class ModosApilados:
+    """dendritas/modos.VelocidadPorModo y su circuito de Sanger para una capa, con las semillas apiladas: las mismas cuentas, con
+    (I + L)^-1 U guardada entre cambios del circuito en lugar de resolver el triángulo en cada muestra."""
+
+    def __init__(self, n_in, n, eps, semillas):
+        from bioelastic.dendritas.modos import VelocidadPorModo
+        from bioelastic.dendritas.proyeccion import NORMA_MAX
+        v = [VelocidadPorModo([n_in, n], [1], eps, int(s)) for s in semillas]
+        c = v[0].circ[1]
+        self.H = np.stack([x.circ[1].H for x in v]).astype(F)
+        self.eps, self.a, self.alfa, self.lote, self.n, self.tope = v[0].eps, v[0].a, c.alfa, c.lote_hebb, c.n, NORMA_MAX
+        self.lam = self.pot = self.P = self.U = None
+        self.buf, self.nbuf, self.pasos = [], 0, 0
+        self.acotados = np.zeros(len(v), int)
+
+    def traza(self, X, observar=True):
+        """X (S, B, n), con el 1 agregado."""
+        if self.U is None:
+            H = self.H.astype(np.float64)
+            self.U = H / (np.linalg.norm(H, axis=2, keepdims=True) + 1e-12)
+            A = np.tril(self.U @ self.U.transpose(0, 2, 1), -1) + np.eye(H.shape[1])
+            self.M = np.linalg.solve(A, self.U).transpose(0, 2, 1)
+        X8, B = X.astype(np.float64), X.shape[1]
+        Y = X8 @ self.M
+        if self.lam is None:
+            Xp = X
+        else:
+            m = (self.pot / self.n)[:, None]
+            g = np.minimum(1.0, (1.0 + self.eps) * m / (self.lam + self.eps * m))
+            Xp = (X8 - (Y * (1.0 - g)[:, None]) @ self.U).astype(F)
+        if not observar:
+            return Xp
+        lam, pot = (Y ** 2).mean(1), (X8 ** 2).sum(2).mean(1)
+        if self.lam is None:
+            self.lam, self.pot, self.P = lam, pot, pot.copy()
+        else:
+            w = 1.0 - (1.0 - self.a) ** B
+            self.lam += w * (lam - self.lam)
+            self.pot += w * (pot - self.pot)
+            self.P += (1.0 - (1.0 - 1e-3) ** B) * (pot - self.P)
+        self.buf.append(X.copy())
+        self.nbuf += B
+        if self.nbuf >= self.lote:
+            R = np.concatenate(self.buf, 1)
+            self.buf, self.nbuf = [], 0
+            Y = R @ self.H.transpose(0, 2, 1)
+            C = np.tril(Y.transpose(0, 2, 1) @ Y)
+            self.H += ((Y.transpose(0, 2, 1) @ R - C @ self.H) * (self.alfa / self.P / R.shape[1])[:, None, None]).astype(F)
+            norma = np.linalg.norm(self.H, axis=2)
+            pasa = norma.max(1) > self.tope
+            if pasa.any():
+                self.H *= np.minimum(1.0, self.tope / np.maximum(norma, 1e-12)).astype(F)[:, :, None]
+            self.acotados += pasa
+            self.pasos += 1
+            self.U = None
+        return Xp
+
+
 def _por_miembro(v, S):
     """Un hiperparámetro igual para todos, o uno por miembro de la pila: (S, 1, 1)."""
     v = np.asarray(v, F)
@@ -161,9 +219,7 @@ class Pila:
             self.Y0, self.F0 = [y.copy() for y in self.Y], self.F_[-1].copy()       # la vuelta fija al azar, la de nacimiento
         self.modos = None
         if modos:
-            from bioelastic.dendritas.modos import VelocidadPorModo
-            self.modos = [[VelocidadPorModo([c.n_in, c.n], [1], modos, int(s)) if c.idx is None else None
-                           for c in (*self.con, self.sal)] for s in self.semillas]
+            self.modos = [ModosApilados(c.n_in, c.n, modos, self.semillas) if c.idx is None else None for c in (*self.con, self.sal)]
 
     # ------------------------------------------------------------------
     def sinapsis(self):
@@ -256,9 +312,9 @@ class Pila:
 
     def _traza(self, j, G):
         """La traza presináptica con los modos fuertes frenados (README 6.14), por semilla, en las capas completas."""
-        if self.modos is None or self.modos[0][j] is None:
+        if self.modos is None or self.modos[j] is None:
             return G, None
-        X = np.stack([self.modos[s][j].traza(1, aumentar(G[s, 0])) for s in range(self.S)])
+        X = self.modos[j].traza(aumentar(G[:, 0]))
         return X[:, None, :, :-1].astype(F), X[:, None, :, -1:].astype(F)
 
     def _anticipar_lo_que_viene(self, E, sigue):
@@ -294,7 +350,7 @@ class Pila:
     def _traza_sin_observar(self, j, G):
         if self.modos is None:
             return G, None
-        X = np.stack([self.modos[s][j].traza(1, aumentar(G[s, 0]), observar=False) for s in range(self.S)])
+        X = self.modos[j].traza(aumentar(G[:, 0]), observar=False)
         return X[:, None, :, :-1].astype(F), X[:, None, :, -1:].astype(F)
 
     def aprender(self, X, y, llega=None, sigue=None):
@@ -405,12 +461,11 @@ def estado_lateral(p):
     actuó, norma mayor de una fila al final); None sin velocidad por modo."""
     if p.modos is None:
         return None
-    return [[[v.circ[1].pasos_acotados / max(1, v.circ[1].muestras // v.circ[1].lote_hebb),
-              float(np.linalg.norm(v.circ[1].H, axis=1).max())] for v in fila] for fila in p.modos]
+    return [[[float(m.acotados[s] / max(1, m.pasos)), float(np.linalg.norm(m.H[s], axis=1).max())] for m in p.modos] for s in range(p.S)]
 
 
 def aumentar(X):
-    return np.concatenate([X, np.ones((len(X), 1), X.dtype)], 1)
+    return np.concatenate([X, np.ones((*X.shape[:-1], 1), X.dtype)], -1)
 
 
 def dimension(Z):

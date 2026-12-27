@@ -364,3 +364,19 @@ def test_en_el_techo_decide_la_velocidad():
     r = lambda f, v: [dict(final=f, en_linea=v)] * 3
     assert E1.medida_de(r(1.0, 0.8), r(0.99, 0.7), "final", 0.97) == "en_linea"
     assert E1.medida_de(r(1.0, 0.8), r(0.76, 0.7), "final", 0.97) == "final"
+
+
+def test_los_modos_apilados_son_los_del_cerebro():
+    from bioelastic.dendritas.modos import VelocidadPorModo
+    from pila_capas import ModosApilados
+    rng = np.random.default_rng(0)
+    a, b = ModosApilados(11, 5, 0.3, [2, 7]), [VelocidadPorModo([11, 5], [1], 0.3, s) for s in (2, 7)]
+    base = rng.standard_normal((3, 11))
+    for t in range(700):
+        X = np.concatenate([(rng.standard_normal((2, 1, 3)) * [4.0, 1.0, 0.3]) @ base, np.ones((2, 1, 1))], 2).astype(np.float32)
+        ver = t % 5 != 4
+        x = a.traza(X, observar=ver)
+        y = np.stack([v.traza(1, X[s], observar=ver) for s, v in enumerate(b)])
+        assert np.allclose(x, y, atol=2e-3 * np.abs(X).max())
+    assert a.pasos == 700 * 4 // 5 // 64 and all(np.allclose(a.H[s], v.circ[1].H, atol=1e-3) for s, v in enumerate(b))
+    assert list(a.acotados) == [v.circ[1].pasos_acotados for v in b]

@@ -153,5 +153,6 @@
   "todo",
   "abajo"
  ],
- "enmienda_5": "2026-12-27, con las piloto de arbol y habla y antes de medir ninguna semilla de medición: vueltas, prof_vueltas, todo y abajo hacen la piloto y no la medición. Las vueltas entraban solo si sumaban a prof y en las piloto quedan debajo con más gasto (arbol 0.945 contra 0.976; habla 0.696 contra 0.708): por la regla 11 no entran. Eso no demuestra que dañen. abajo, sola, es un daño grande y claro (0.370 y 0.395, contra 0.762 y 0.613 de la ancha). prof_abajo se mide, para cerrar el punto 3 con evidencia"
+ "enmienda_5": "2026-12-27, con las piloto de arbol y habla y antes de medir ninguna semilla de medición: vueltas, prof_vueltas, todo y abajo hacen la piloto y no la medición. Las vueltas entraban solo si sumaban a prof y en las piloto quedan debajo con más gasto (arbol 0.945 contra 0.976; habla 0.696 contra 0.708): por la regla 11 no entran. Eso no demuestra que dañen. abajo, sola, es un daño grande y claro (0.370 y 0.395, contra 0.762 y 0.613 de la ancha). prof_abajo se mide, para cerrar el punto 3 con evidencia",
+ "enmienda_6": "2026-12-27, antes de medir: el circuito de la velocidad por modo se calcula con las semillas apiladas, 2.6 veces más rápido. Son las mismas cuentas, iguales a dendritas/modos.py salvo redondeo (test_los_modos_apilados_son_los_del_cerebro). Las piloto _vm de arbol y parte de habla usaron el cálculo anterior; la medición entera usa este"
 }
