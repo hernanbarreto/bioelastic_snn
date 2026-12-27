@@ -1016,3 +1016,5 @@ U	bioelastic/mundo/cerebro.py
    atrapar capv 13080 {'final': 0.9846, 'media': 0.891, 'gasto': 0.0005}
    atrapar cap 13080 {'final': 0.9844, 'media': 0.917, 'gasto': 0.0005}
    atrapar cap3 13080 {'final': 0.9705, 'media': 0.8921, 'gasto': 0.0007}
+   pong default 13000 {'nivel': 13.4, 'tasa_final': 0.9537, 'sesion': 1.3803, 'gasto': 0.0008}
+   pong capv 13000 {'nivel': 14.8, 'tasa_final': 0.9744, 'sesion': 1.6649, 'gasto': 0.0009}
