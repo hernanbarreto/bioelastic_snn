@@ -102,6 +102,162 @@
   }
  },
  "suf_ram": {
+  "quietud": {
+   "quietud": {
+    "n": 20,
+    "energia_aprender": {
+     "n": 20,
+     "pieza": 3.2684158600000024e-06,
+     "default": 0.00028534869046,
+     "mejora": 0.0002820802746,
+     "ic": [
+      0.00020951271496473007,
+      0.00035464783423526993
+     ],
+     "estado": "gana",
+     "fraccion": 0.011454112001464282,
+     "descansa": true
+    },
+    "cambio_decide": {
+     "n": 20,
+     "pieza": 0.041539594521464024,
+     "default": 0.060928504574157064,
+     "mejora": 0.019388910052693033,
+     "ic": [
+      -0.02628581497589013,
+      0.06506363508127619
+     ],
+     "estado": "duda",
+     "fraccion": 0.6817760391756459,
+     "descansa": false
+    },
+    "cambio_corteza": {
+     "n": 20,
+     "pieza": 0.02187180105561641,
+     "default": 0.08691321730066713,
+     "mejora": 0.06504141624505073,
+     "ic": [
+      0.0389866474762038,
+      0.09109618501389767
+     ],
+     "estado": "gana",
+     "fraccion": 0.25165103461713095,
+     "descansa": false
+    },
+    "fallos": {
+     "n": 20,
+     "pieza": 0.745,
+     "default": 2.9449999999999994,
+     "mejora": 2.1999999999999997,
+     "ic": [
+      0.06583284742109807,
+      4.334167152578901
+     ],
+     "estado": "gana",
+     "fraccion": 0.25297113752122247
+    },
+    "acierto": {
+     "n": 20,
+     "pieza": 0.9919928801350354,
+     "default": 0.9701900740616477,
+     "mejora": 0.021802806073388054,
+     "ic": [
+      0.00789658964916796,
+      0.03570902249760815
+     ],
+     "estado": "gana"
+    },
+    "energia_pieza": {
+     "mitad": 0.6591852479999998,
+     "final": 0.6679791040000002,
+     "vidas_que_la_pierden": 0
+    },
+    "reposo_pieza": 0.9873675000000001,
+    "energia_default": {
+     "mitad": 0.21966942999997108,
+     "final": -0.8174675220000335,
+     "vidas_que_la_pierden": 2
+    },
+    "reposo_default": 0.0
+   },
+   "quietud_carro": {
+    "n": 9,
+    "energia_aprender": {
+     "n": 9,
+     "pieza": 1.094281546666667e-05,
+     "default": 0.00013502283537777774,
+     "mejora": 0.00012408001991111108,
+     "ic": [
+      0.00011011520241130545,
+      0.00013804483741091671
+     ],
+     "estado": "gana",
+     "fraccion": 0.08104418364530697,
+     "descansa": true
+    },
+    "cambio_decide": {
+     "n": 9,
+     "pieza": 0.009459080846725242,
+     "default": 0.025146236475833278,
+     "mejora": 0.015687155629108038,
+     "ic": [
+      -0.0008043617143191559,
+      0.03217867297253523
+     ],
+     "estado": "no daña",
+     "fraccion": 0.3761628844863471,
+     "descansa": false
+    },
+    "cambio_corteza": {
+     "n": 9,
+     "pieza": 0.015623991083609894,
+     "default": 0.12481432779790264,
+     "mejora": 0.10919033671429274,
+     "ic": [
+      0.08264309712781066,
+      0.13573757630077482
+     ],
+     "estado": "gana",
+     "fraccion": 0.12517786506776699,
+     "descansa": false
+    },
+    "fallos": {
+     "n": 9,
+     "pieza": 1.0222222222222224,
+     "default": 0.2888888888888889,
+     "mejora": -0.7333333333333334,
+     "ic": [
+      -1.36211651331539,
+      -0.1045501533512766
+     ],
+     "estado": "daña",
+     "fraccion": 3.5384615384615388
+    },
+    "acierto": {
+     "n": 9,
+     "pieza": 0.9719596391870186,
+     "default": 0.9900106294714688,
+     "mejora": -0.018050990284450143,
+     "ic": [
+      -0.02768846411062522,
+      -0.008413516458275067
+     ],
+     "estado": "no daña"
+    },
+    "energia_pieza": {
+     "mitad": 0.7,
+     "final": 0.7,
+     "vidas_que_la_pierden": 0
+    },
+    "reposo_pieza": 0.953908888888889,
+    "energia_default": {
+     "mitad": 0.7,
+     "final": 0.7,
+     "vidas_que_la_pierden": 0
+    },
+    "reposo_default": 0.0
+   }
+  },
   "olvido": {
    "carro": {
     "n": 29,
@@ -491,6 +647,139 @@
    "calle": {},
    "quietud": {
     "11200": {
+     "total": 1,
+     "completas": 1,
+     "maximo": 1,
+     "veces_que_aprende": 0,
+     "borradas": 0
+    },
+    "11201": {
+     "total": 1,
+     "completas": 1,
+     "maximo": 1,
+     "veces_que_aprende": 0,
+     "borradas": 0
+    },
+    "11202": {
+     "total": 5,
+     "completas": 4,
+     "maximo": 5,
+     "veces_que_aprende": 4,
+     "borradas": 0
+    },
+    "11203": {
+     "total": 3,
+     "completas": 2,
+     "maximo": 3,
+     "veces_que_aprende": 2,
+     "borradas": 0
+    },
+    "11204": {
+     "total": 2,
+     "completas": 2,
+     "maximo": 2,
+     "veces_que_aprende": 1,
+     "borradas": 0
+    },
+    "11205": {
+     "total": 2,
+     "completas": 1,
+     "maximo": 2,
+     "veces_que_aprende": 1,
+     "borradas": 0
+    },
+    "11206": {
+     "total": 3,
+     "completas": 1,
+     "maximo": 3,
+     "veces_que_aprende": 2,
+     "borradas": 0
+    },
+    "11207": {
+     "total": 2,
+     "completas": 1,
+     "maximo": 2,
+     "veces_que_aprende": 1,
+     "borradas": 0
+    },
+    "11208": {
+     "total": 4,
+     "completas": 3,
+     "maximo": 4,
+     "veces_que_aprende": 3,
+     "borradas": 0
+    },
+    "11209": {
+     "total": 2,
+     "completas": 1,
+     "maximo": 2,
+     "veces_que_aprende": 1,
+     "borradas": 0
+    },
+    "11210": {
+     "total": 2,
+     "completas": 1,
+     "maximo": 2,
+     "veces_que_aprende": 1,
+     "borradas": 0
+    },
+    "11211": {
+     "total": 3,
+     "completas": 1,
+     "maximo": 3,
+     "veces_que_aprende": 2,
+     "borradas": 0
+    },
+    "11212": {
+     "total": 2,
+     "completas": 1,
+     "maximo": 2,
+     "veces_que_aprende": 1,
+     "borradas": 0
+    },
+    "11213": {
+     "total": 3,
+     "completas": 1,
+     "maximo": 3,
+     "veces_que_aprende": 2,
+     "borradas": 0
+    },
+    "11214": {
+     "total": 1,
+     "completas": 1,
+     "maximo": 1,
+     "veces_que_aprende": 0,
+     "borradas": 0
+    },
+    "11215": {
+     "total": 2,
+     "completas": 2,
+     "maximo": 2,
+     "veces_que_aprende": 1,
+     "borradas": 0
+    },
+    "11216": {
+     "total": 2,
+     "completas": 2,
+     "maximo": 2,
+     "veces_que_aprende": 1,
+     "borradas": 0
+    },
+    "11217": {
+     "total": 1,
+     "completas": 1,
+     "maximo": 1,
+     "veces_que_aprende": 0,
+     "borradas": 0
+    },
+    "11218": {
+     "total": 2,
+     "completas": 1,
+     "maximo": 2,
+     "veces_que_aprende": 1,
+     "borradas": 0
+    },
+    "11219": {
      "total": 1,
      "completas": 1,
      "maximo": 1,
