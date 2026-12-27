@@ -881,3 +881,6 @@ quietud suf 11202 [('bajo', 20592, True, 0.776), ('bajo', 200000, False, 0.998)]
 quietud suf 11203 [('bajo', 27311, True, 0.723), ('bajo', 200000, False, 1.0)] 86.6 s
 quietud suf 11204 [('bajo', 44488, True, 0.744), ('bajo', 200000, False, 0.993)] 130.5 s
 quietud suf 11205 [('bajo', 31155, True, 0.8), ('bajo', 200000, False, 1.0)] 96.5 s
+quietud suf 11206 [('bajo', 26622, True, 0.786), ('bajo', 200000, False, 0.994)] 106.2 s
+quietud suf 11207 [('bajo', 31107, True, 0.767), ('bajo', 200000, False, 0.996)] 102.4 s
+quietud suf 11208 [('bajo', 24306, True, 0.672), ('bajo', 200000, False, 0.986)] 135.2 s
