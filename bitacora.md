@@ -17,6 +17,7 @@ Se guarda en la rama `control` del repo, porque la máquina de trabajo puede ree
 - DESPUÉS: saturación de las ocultas; costo de moverse en Pong; proyector suave tipo OWM; juego propio con memoria y planificación; combinar las piezas ganadoras y repetir examen y maestría; herencia entre generaciones.
 
 ## Reglas de trabajo
+- REGLA 11 (README 2.5): cada función tiene que ser estrictamente necesaria: si al sacarla la red no empeora ni pierde capacidades, se saca.
 - PRINCIPIO RECTOR (README 1 y regla 10): el riesgo vital es que lo que sabe no alcance; alcanzado el objetivo y sin cambios, reposo atento; lo nuevo no pisa lo viejo; sin hambre de aprender. Toda pieza nueva se diseña y se juzga contra esto. La línea de desafíos es la prioridad cuando se libere un procesador.
 - Criterios preinscritos y pusheados antes de medir. Semillas piloto desde 100. W4: 3600-3899 curiosidad, 3900-4171 sueño, 4400-4671 batería, desde 4672 energía.
 - Regla 9 de README 2.5: entra si gana en un mundo y no hay daño demostrado del 10 % o más en otro; con duda, más vidas; las piezas que ayudan se prueban juntas.
@@ -89,3 +90,4 @@ Se guarda en la rama `control` del repo, porque la máquina de trabajo puede ree
 - 2026-12-27 03:51 UTC: control, sin novedad.
 - 2026-12-27 04:32 UTC: RAMAS SOLO EN LA ACCIÓN construidas y preinscritas (enmienda 6, cola_convivencia.sh en wt/convivencia, semillas desde 14000). 6.36 en main. AVISO de sondeo: el sueño mueve la actividad oculta que lee la acción (acierto con la acción vieja 0.770 durmiendo, 0.892 sin dormir; no separado de cero). APROBADO construir la forma siguiente: el hipocampo guarda también la actividad de la corteza y el sueño la restituye. Controles parciales: red más grande 0.03, ramas al azar 0.30, ramas 0.80. cola_practica.sh NO se relanza.
 - 2026-12-27 04:45 UTC: el autor pregunta si hace falta dormir. Se parte por función (repasar, estado aparte, ordenar y eliminar); encargado a a0bd02a3d2541cafc, sondeos en smnist_mir primero. El default no cambia hasta medir.
+- 2026-12-27 04:50 UTC: REGLA 11 del autor. Auditoría de necesidad del default encargada a batería (a216db5834ddc45fd): lista de funciones, prueba de sacar cada una, preinscrita; sin medir hasta tener turno, después de capas y convivencia.
