@@ -21,13 +21,15 @@ struct Conf {
 };
 
 // nombre, tipo, largo por vida, entretejido (1) o contiguo por vida (0)
+// Adelante, lo que el anfitrión mira o toca entre tramos; hasta W, que es el primero de lo demás.
 #define CAMPOS(X)                                                                                                                             \
+    X(N_DIARIO, int32_t, 1, 1) X(L_DIARIO, double, 5 * DIARIO, 0) X(ENERGIA, double, 1, 1) X(SPK_T, double, 1, 1) X(M_I, int32_t, 12, 1)       \
     X(W, float, nw, 1) X(B, float, nb, 1) X(Y, float, ny, 1) X(ACT, float, na, 1)                                                              \
     X(WA, R, c.n_acc * nf, 1) X(EA, R, c.n_acc * nf, 1) X(WC, R, nf, 1) X(EC, R, nf, 1) X(PHI, R, nf, 1) X(VALOR, R, 1, 1) X(PRED, R, 4, 1)    \
     X(HAY_PREVIO, int32_t, 1, 1) X(HAY_E, int32_t, 1, 1) X(HAY_IMPULSO, int32_t, 1, 1) X(HAY_V, int32_t, 1, 1) X(APRENDIENDO, int32_t, 1, 1)   \
     X(PENDIENTES, int32_t, 1, 1) X(A_PREV, int32_t, 1, 1) X(ACCION, int32_t, 1, 1) X(ALARMA, int32_t, 1, 1) X(REP_ALARMA, int32_t, 1, 1)       \
     X(PASOS, int32_t, 1, 1) X(E_PREVIA, R, 1, 1) X(BALANCE, R, 1, 1) X(ERR, R, 1, 1) X(ERR_LENTO, R, 1, 1) X(EMO_V, R, 1, 1)                   \
-    X(EMO_A, R, 1, 1) X(V_PREV, R, 1, 1) X(IMPULSO, R, 1, 1) X(ENERGIA, double, 1, 1) X(GASTO, double, 1, 1) X(SPK_T, double, 1, 1)            \
+    X(EMO_A, R, 1, 1) X(V_PREV, R, 1, 1) X(IMPULSO, R, 1, 1) X(GASTO, double, 1, 1) \
     X(SYN_T, double, 1, 1) X(CUENTA, double, N_CUENTA, 1)                                                                                      \
     X(H, float, nh, 1) X(U, R, nh, 1) X(AT, R, nk2, 1) X(LAM, R, nk, 1) X(POT, R, L1, 1) X(POTENCIA, R, L1, 1) X(CON_POT, int32_t, L1, 1)      \
     X(AL_DIA, int32_t, L1, 1) X(NBUF, int32_t, L1, 1) X(SYN_H, double, L1, 1) X(SPK_L, double, L1, 1) X(SPK_SO, double, L1, 1)                 \
@@ -45,8 +47,8 @@ struct Conf {
     X(HAY_BRECHA, int32_t, 1, 1) X(BRECHA, R, 1, 1) X(DESDE, int32_t, 1, 1) X(NECESIDAD, R, 1, 1) X(N_ALARMA, int32_t, 1, 1)                   \
     X(L_ALARMA, int32_t, c.max_ausentes, 0) X(V_SONDAS, int32_t, 1, 1) X(V_MUESTRAS, int32_t, 1, 1) X(V_ALARMAS, int32_t, 1, 1)                \
     X(V_HABITUACIONES, int32_t, 1, 1) X(V_AUSENTES, int32_t, 1, 1)                                                                             \
-    X(M_S, double, 12, 1) X(M_I, int32_t, 12, 1)                                                                                               \
-    X(T_SIN, int32_t, 1, 1) X(ROTA, int32_t, 1, 1) X(N_DIARIO, int32_t, 1, 1) X(L_DIARIO, double, 5 * DIARIO, 0)                               \
+    X(M_S, double, 12, 1)                                                                \
+    X(T_SIN, int32_t, 1, 1) X(ROTA, int32_t, 1, 1)                               \
     /* lugar de trabajo: no pasa nada de un paso a otro */                                                                                     \
     X(T_X, R, c.n_entrada, 1) X(T_E, float, na, 1) X(T_D, float, na, 1) X(T_D2, float, c.con_siguiente ? na : 0, 1) X(T_XA, float, mx, 1)       \
     X(T_XP, float, mx, 1) X(T_X8, R, mx, 1) X(T_Y, R, mx, 1) X(T_Z, R, mx, 1) X(T_FRENO, R, mx, 1) X(T_V, float, mx, 1)                         \
@@ -81,7 +83,7 @@ struct Plano {
     Conf c;
     int L, ns, nf, w0[CAPAS + 2], b0[CAPAS + 2], y0[CAPAS + 2], e0[CAPAS + 2], h0[CAPAS + 2], k0[CAPAS + 2], a0[CAPAS + 2], x0[CAPAS + 2],
         k[CAPAS + 1], sa0[CAPAS + 2], sp0[CAPAS + 2], tabla;
-    i64 en[N_CAMPOS], largo[N_CAMPOS], bytes;       // bytes por vida
+    i64 en[N_CAMPOS], largo[N_CAMPOS], ida_y_vuelta, bytes;       // bytes por vida
 };
 
 #ifndef __CUDA_ARCH__
@@ -115,6 +117,29 @@ FN_HOST void hacer_plano(const Conf& c, Plano& q) {
     b += (q.largo[F_##n] * (i64)sizeof(t) + 7) / 8 * 8;
     CAMPOS(X)
 #undef X
+    q.ida_y_vuelta = q.en[F_W];
     q.bytes = b;
+}
+// Dónde está un campo: su comienzo y su largo por vida, el tipo (0 f32, 1 f64, 2 i32, 3 u64, 4 u8, 5 u16) y si va entretejido. Falso si no existe.
+struct TipoDe {
+    static int de(float) { return 0; }
+    static int de(double) { return 1; }
+    static int de(int32_t) { return 2; }
+    static int de(u64) { return 3; }
+    static int de(uint8_t) { return 4; }
+    static int de(uint16_t) { return 5; }
+};
+FN_HOST int buscar_campo(const Plano* q, const char* nombre, i64* en, i64* largo, int* tipo, int* tejido) {
+#define X(n, t, l, e)            \
+    if (!strcmp(nombre, #n)) {   \
+        *en = q->en[F_##n];      \
+        *largo = q->largo[F_##n]; \
+        *tipo = TipoDe::de(t()); \
+        *tejido = e;             \
+        return 1;                \
+    }
+    CAMPOS(X)
+#undef X
+    return 0;
 }
 #endif

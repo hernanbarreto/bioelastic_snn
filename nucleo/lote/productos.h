@@ -166,8 +166,10 @@ template <class T, class F> struct Tramo<0, T, F> {
 template <class T, class F> FN T suma(int n, F f) { return T(0.0f) + Tramo<4, T, F>::suma(0, n, f); }
 
 // ---- de una sola vida, sobre arreglos contiguos
-FN float fma1(float a, float b, float c) { return __builtin_fmaf(a, b, c); }
-FN double fma1(double a, double b, double c) { return __builtin_fma(a, b, c); }
+FN float fma1(float a, float b, float c) { return FMA32(a, b, c); }
+FN float raiz1(float a) { return RAIZ32(a); }
+FN double raiz1(double a) { return RAIZ64(a); }
+FN double fma1(double a, double b, double c) { return FMA64(a, b, c); }
 
 // y = A @ x en f32 con m múltiplo de 4 (el giro dentado).
 FN void giro(const float* a, const float* x, int m, int n, float* y) {

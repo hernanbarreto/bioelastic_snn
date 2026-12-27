@@ -155,7 +155,7 @@ struct Vida {
         R *u = s<R>(F_C_U, v), *ut = Z(U, q.h0[l]) + v, *a = Z(AT, q.a0[l]) + v;
         for (int i = 0; i < k; i++) {
             const float* f = EN(h, i * n);
-            R norma = sqrt(suma<R>(n, [=] FN_LAMBDA(int j) { return (R)f[j * A] * (R)f[j * A]; })) + (R)1e-12;
+            R norma = raiz1(suma<R>(n, [=] FN_LAMBDA(int j) { return (R)f[j * A] * (R)f[j * A]; })) + (R)1e-12;
             for (int j = 0; j < n; j++) u[i * n + j] = (R)f[j * A] / norma;
         }
         for (int i = 0; i < k * n; i++) ut[i * A] = u[i];
@@ -194,7 +194,7 @@ struct Vida {
         float mayor_ = -INFINITY;
         for (int i = 0; i < k; i++) {
             const float* f = h + i * n;
-            yb[i] = sqrtf(suma<float>(n, [=] FN_LAMBDA(int j) { return f[j] * f[j]; }));
+            yb[i] = raiz1(suma<float>(n, [=] FN_LAMBDA(int j) { return f[j] * f[j]; }));
             mayor_ = yb[i] > mayor_ ? yb[i] : mayor_;
         }
         if (mayor_ > 1.5f) {
