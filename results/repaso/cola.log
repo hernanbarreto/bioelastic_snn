@@ -5282,3 +5282,97 @@ calle suf_ram_rec2_man_got 25191 [('bajo', 37774, True, 0.84), ('cruce', 32632, 
 calle duerme 25192 [('bajo', 48662, True, 0.841), ('cruce', 45566, True, 0.937), ('bajo', 35982, True, 0.828)] 6.4 s
 calle suf_ram 25192 [('bajo', 44017, True, 0.771), ('cruce', 17364, True, 0.944), ('bajo', 21419, True, 0.98)] 1.2 s
 calle suf_ram_rec2 25192 [('bajo', 29383, True, 0.675), ('cruce', 34440, True, 0.882), ('bajo', 21702, True, 0.825)] 2.5 s
+calle suf_ram_rec2_man 25192 [('bajo', 29383, True, 0.685), ('cruce', 31525, True, 0.889), ('bajo', 34191, True, 0.838)] 3.7 s
+calle suf_ram_rec2_man_got 25192 [('bajo', 33635, True, 0.801), ('cruce', 20944, True, 0.964), ('bajo', 15366, True, 0.939)] 2.2 s
+calle duerme 25193 [('bajo', 35027, True, 0.853), ('cruce', 17210, True, 0.893), ('bajo', 28167, True, 0.887)] 3.7 s
+calle suf_ram 25193 [('bajo', 44609, True, 0.82), ('cruce', 76142, True, 0.922), ('bajo', 16037, True, 0.977)] 2.3 s
+calle suf_ram_rec2 25193 [('bajo', 44609, True, 0.82), ('cruce', 63938, True, 0.928), ('bajo', 18007, True, 0.979)] 2.1 s
+calle suf_ram_rec2_man 25193 [('bajo', 44609, True, 0.82), ('cruce', 44498, True, 0.925), ('bajo', 21689, True, 0.848)] 2.0 s
+calle suf_ram_rec2_man_got 25193 [('bajo', 35027, True, 0.858), ('cruce', 16767, True, 0.989), ('bajo', 15446, True, 1.0)] 1.5 s
+calle duerme 25194 [('bajo', 40387, True, 0.785), ('cruce', 35467, True, 0.902), ('bajo', 15437, True, 1.0)] 3.7 s
+calle suf_ram 25194 [('bajo', 39675, True, 0.806), ('cruce', 15483, True, 1.0), ('bajo', 15437, True, 1.0)] 1.1 s
+calle suf_ram_rec2 25194 [('bajo', 39675, True, 0.806), ('cruce', 15483, True, 1.0), ('bajo', 15437, True, 1.0)] 1.1 s
+calle suf_ram_rec2_man 25194 [('bajo', 39675, True, 0.806), ('cruce', 15483, True, 1.0), ('bajo', 15437, True, 1.0)] 1.0 s
+calle suf_ram_rec2_man_got 25194 [('bajo', 75498, True, 0.772), ('cruce', 21492, True, 0.97), ('bajo', 15437, True, 0.982)] 2.4 s
+calle duerme 25195 [('bajo', 64789, True, 0.776), ('cruce', 32062, True, 0.967), ('bajo', 33449, True, 0.771)] 5.6 s
+calle suf_ram 25195 [('bajo', 80000, False, 0.435), ('cruce', 80000, False, 0.509), ('bajo', 29162, True, 0.841)] 4.0 s
+calle suf_ram_rec2 25195 [('bajo', 80000, False, 0.435), ('cruce', 80000, False, 0.509), ('bajo', 29162, True, 0.849)] 4.0 s
+calle suf_ram_rec2_man 25195 [('bajo', 80000, False, 0.435), ('cruce', 80000, False, 0.509), ('bajo', 29162, True, 0.849)] 4.2 s
+calle suf_ram_rec2_man_got 25195 [('bajo', 63211, True, 0.71), ('cruce', 18493, True, 0.995), ('bajo', 16072, True, 1.0)] 2.7 s
+calle duerme 25196 [('bajo', 50915, True, 0.89), ('cruce', 18798, True, 0.986), ('bajo', 15044, True, 0.983)] 3.0 s
+calle suf_ram 25196 [('bajo', 34906, True, 0.818), ('cruce', 23306, True, 0.966), ('bajo', 15044, True, 1.0)] 1.0 s
+calle suf_ram_rec2 25196 [('bajo', 42375, True, 0.818), ('cruce', 44852, True, 0.906), ('bajo', 38985, True, 0.942)] 1.8 s
+calle suf_ram_rec2_man 25196 [('bajo', 80000, False, 0.859), ('cruce', 21518, True, 0.927), ('bajo', 16368, True, 0.969)] 2.1 s
+calle suf_ram_rec2_man_got 25196 [('bajo', 26093, True, 0.838), ('cruce', 69435, True, 0.917), ('bajo', 17721, True, 0.925)] 3.7 s
+calle duerme 25197 [('bajo', 29679, True, 0.772), ('cruce', 34238, True, 0.915), ('bajo', 26063, True, 0.857)] 3.8 s
+calle suf_ram 25197 [('bajo', 29617, True, 0.784), ('cruce', 80625, True, 0.867), ('bajo', 16580, True, 0.989)] 1.9 s
+calle suf_ram_rec2 25197 [('bajo', 58075, True, 0.791), ('cruce', 15402, True, 1.0), ('bajo', 15433, True, 1.0)] 1.4 s
+calle suf_ram_rec2_man 25197 [('bajo', 38664, True, 0.736), ('cruce', 39358, True, 0.908), ('bajo', 21069, True, 0.953)] 2.2 s
+calle suf_ram_rec2_man_got 25197 [('bajo', 51477, True, 0.807), ('cruce', 15402, True, 0.988), ('bajo', 19688, True, 0.986)] 1.9 s
+calle duerme 25198 [('bajo', 51199, True, 0.811), ('cruce', 18439, True, 0.981), ('bajo', 17404, True, 0.984)] 4.0 s
+calle suf_ram 25198 [('bajo', 30369, True, 0.828), ('cruce', 14694, True, 1.0), ('bajo', 15474, True, 1.0)] 1.0 s
+calle suf_ram_rec2 25198 [('bajo', 30369, True, 0.828), ('cruce', 14694, True, 1.0), ('bajo', 15474, True, 1.0)] 0.9 s
+calle suf_ram_rec2_man 25198 [('bajo', 30369, True, 0.828), ('cruce', 14694, True, 1.0), ('bajo', 15474, True, 1.0)] 0.9 s
+calle suf_ram_rec2_man_got 25198 [('bajo', 40646, True, 0.801), ('cruce', 14694, True, 0.988), ('bajo', 15474, True, 1.0)] 1.8 s
+calle duerme 25199 [('bajo', 32598, True, 0.833), ('cruce', 16001, True, 0.994), ('bajo', 15619, True, 0.923)] 3.0 s
+calle suf_ram 25199 [('bajo', 23140, True, 0.792), ('cruce', 16001, True, 0.976), ('bajo', 15314, True, 1.0)] 0.7 s
+calle suf_ram_rec2 25199 [('bajo', 23496, True, 0.805), ('cruce', 35128, True, 0.932), ('bajo', 15314, True, 0.989)] 1.1 s
+calle suf_ram_rec2_man 25199 [('bajo', 23496, True, 0.805), ('cruce', 35128, True, 0.932), ('bajo', 15314, True, 0.989)] 1.1 s
+calle suf_ram_rec2_man_got 25199 [('bajo', 27377, True, 0.813), ('cruce', 32477, True, 0.938), ('bajo', 20556, True, 0.987)] 2.1 s
+quietud duerme 25600 [('bajo', 30820, True, 0.83), ('bajo', 200000, False, 0.991)] 5.7 s
+quietud suf_ram_rec2 25600 [('bajo', 31126, True, 0.812), ('bajo', 200000, False, 1.0)] 1.8 s
+quietud suf_ram_rec2_man 25600 [('bajo', 28828, True, 0.803), ('bajo', 200000, False, 1.0)] 1.8 s
+quietud suf_ram_rec2_man_got 25600 [('bajo', 28967, True, 0.773), ('bajo', 200000, False, 0.981)] 2.4 s
+quietud duerme 25601 [('bajo', 21716, True, 0.728), ('bajo', 200000, False, 0.995)] 5.9 s
+quietud suf_ram_rec2 25601 [('bajo', 31834, True, 0.632), ('bajo', 200000, False, 0.971)] 2.0 s
+quietud suf_ram_rec2_man 25601 [('bajo', 31834, True, 0.632), ('bajo', 200000, False, 0.998)] 1.8 s
+quietud suf_ram_rec2_man_got 25601 [('bajo', 22133, True, 0.667), ('bajo', 200000, False, 0.998)] 1.9 s
+quietud duerme 25602 [('bajo', 80000, False, 0.475), ('bajo', 200000, False, 0.98)] 11.7 s
+quietud suf_ram_rec2 25602 [('bajo', 30208, True, 0.776), ('bajo', 200000, False, 0.995)] 1.7 s
+quietud suf_ram_rec2_man 25602 [('bajo', 30208, True, 0.776), ('bajo', 200000, False, 0.995)] 1.7 s
+quietud suf_ram_rec2_man_got 25602 [('bajo', 80000, False, 0.474), ('bajo', 200000, False, 0.997)] 5.0 s
+quietud duerme 25603 [('bajo', 29867, True, 0.801), ('bajo', 200000, False, 0.971)] 7.4 s
+quietud suf_ram_rec2 25603 [('bajo', 26395, True, 0.717), ('bajo', 200000, False, 0.853)] 2.5 s
+quietud suf_ram_rec2_man 25603 [('bajo', 26395, True, 0.717), ('bajo', 200000, False, 0.86)] 2.5 s
+quietud suf_ram_rec2_man_got 25603 [('bajo', 38045, True, 0.778), ('bajo', 200000, False, 0.983)] 2.9 s
+quietud duerme 25604 [('bajo', 36366, True, 0.821), ('bajo', 200000, False, 0.97)] 6.4 s
+quietud suf_ram_rec2 25604 [('bajo', 32314, True, 0.761), ('bajo', 200000, False, 0.996)] 2.4 s
+quietud suf_ram_rec2_man 25604 [('bajo', 32314, True, 0.761), ('bajo', 200000, False, 0.996)] 2.4 s
+quietud suf_ram_rec2_man_got 25604 [('bajo', 24390, True, 0.758), ('bajo', 200000, False, 0.999)] 2.7 s
+quietud duerme 25605 [('bajo', 38615, True, 0.791), ('bajo', 200000, False, 0.969)] 8.0 s
+quietud suf_ram_rec2 25605 [('bajo', 48257, True, 0.696), ('bajo', 200000, False, 0.993)] 2.8 s
+quietud suf_ram_rec2_man 25605 [('bajo', 45355, True, 0.684), ('bajo', 200000, False, 0.993)] 2.6 s
+quietud suf_ram_rec2_man_got 25605 [('bajo', 29249, True, 0.814), ('bajo', 200000, False, 0.998)] 2.8 s
+quietud duerme 25606 [('bajo', 37092, True, 0.687), ('bajo', 200000, False, 0.943)] 10.8 s
+quietud suf_ram_rec2 25606 [('bajo', 80000, False, 0.747), ('bajo', 200000, False, 0.998)] 2.9 s
+quietud suf_ram_rec2_man 25606 [('bajo', 29018, True, 0.659), ('bajo', 200000, False, 0.999)] 1.9 s
+quietud suf_ram_rec2_man_got 25606 [('bajo', 31248, True, 0.661), ('bajo', 200000, False, 0.987)] 2.6 s
+quietud duerme 25607 [('bajo', 19455, True, 0.815), ('bajo', 200000, False, 0.999)] 5.1 s
+quietud suf_ram_rec2 25607 [('bajo', 18801, True, 0.804), ('bajo', 200000, False, 0.999)] 1.5 s
+quietud suf_ram_rec2_man 25607 [('bajo', 18801, True, 0.804), ('bajo', 200000, False, 0.999)] 1.9 s
+quietud suf_ram_rec2_man_got 25607 [('bajo', 17177, True, 0.81), ('bajo', 200000, False, 0.999)] 2.1 s
+quietud duerme 25608 [('bajo', 24599, True, 0.666), ('bajo', 200000, False, 0.969)] 11.3 s
+quietud suf_ram_rec2 25608 [('bajo', 27500, True, 0.671), ('bajo', 200000, False, 0.999)] 1.7 s
+quietud suf_ram_rec2_man 25608 [('bajo', 37706, True, 0.711), ('bajo', 200000, False, 0.993)] 2.0 s
+quietud suf_ram_rec2_man_got 25608 [('bajo', 24978, True, 0.691), ('bajo', 200000, False, 0.992)] 1.9 s
+quietud duerme 25609 [('bajo', 21693, True, 0.738), ('bajo', 200000, False, 0.99)] 5.6 s
+quietud suf_ram_rec2 25609 [('bajo', 27612, True, 0.656), ('bajo', 200000, False, 0.999)] 1.9 s
+quietud suf_ram_rec2_man 25609 [('bajo', 59753, True, 0.62), ('bajo', 200000, False, 1.0)] 2.7 s
+quietud suf_ram_rec2_man_got 25609 [('bajo', 21341, True, 0.752), ('bajo', 200000, False, 0.981)] 2.4 s
+quietud duerme 25610 [('bajo', 19940, True, 0.765), ('bajo', 200000, False, 0.974)] 7.1 s
+quietud suf_ram_rec2 25610 [('bajo', 28027, True, 0.7), ('bajo', 200000, False, 0.995)] 1.9 s
+quietud suf_ram_rec2_man 25610 [('bajo', 31711, True, 0.715), ('bajo', 200000, False, 1.0)] 2.2 s
+quietud suf_ram_rec2_man_got 25610 [('bajo', 57117, True, 0.792), ('bajo', 200000, False, 0.983)] 4.3 s
+quietud duerme 25611 [('bajo', 18336, True, 0.656), ('bajo', 200000, False, 0.974)] 8.8 s
+quietud suf_ram_rec2 25611 [('bajo', 18154, True, 0.646), ('bajo', 200000, False, 1.0)] 1.9 s
+quietud suf_ram_rec2_man 25611 [('bajo', 18154, True, 0.646), ('bajo', 200000, False, 1.0)] 1.9 s
+quietud suf_ram_rec2_man_got 25611 [('bajo', 22412, True, 0.725), ('bajo', 200000, False, 0.998)] 2.2 s
+quietud duerme 25612 [('bajo', 49992, True, 0.806), ('bajo', 200000, False, 0.965)] 7.3 s
+quietud suf_ram_rec2 25612 [('bajo', 37328, True, 0.657), ('bajo', 200000, False, 0.994)] 2.0 s
+quietud suf_ram_rec2_man 25612 [('bajo', 37328, True, 0.657), ('bajo', 200000, False, 0.994)] 2.2 s
+quietud suf_ram_rec2_man_got 25612 [('bajo', 40334, True, 0.77), ('bajo', 200000, False, 0.999)] 3.2 s
+quietud duerme 25613 [('bajo', 19936, True, 0.661), ('bajo', 200000, False, 0.972)] 7.0 s
+quietud suf_ram_rec2 25613 [('bajo', 20421, True, 0.717), ('bajo', 200000, False, 0.989)] 1.9 s
+quietud suf_ram_rec2_man 25613 [('bajo', 20421, True, 0.717), ('bajo', 200000, False, 0.989)] 1.9 s
+quietud suf_ram_rec2_man_got 25613 [('bajo', 19610, True, 0.694), ('bajo', 200000, False, 0.988)] 2.3 s
+quietud duerme 25614 [('bajo', 28505, True, 0.742), ('bajo', 200000, False, 0.975)] 9.3 s
