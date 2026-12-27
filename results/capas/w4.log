@@ -60,3 +60,7 @@ cap3 0.1 {0.03: (0.936, 26488), 0.1: (0.96, 29289), 0.3: (0.879, 27001)}
    se3 0.3 13700 13799 vida 22866 anticipa 0.874
    cap3 0.1 13700 13799 vida 28783 anticipa 0.956
    se 0.3 13800 13899 vida 28239 anticipa 0.949
+   capv 0.1 13800 13899 vida 30000 anticipa 0.968
+   cap 0.1 13800 13899 vida 29837 anticipa 0.971
+   se3 0.3 13800 13899 vida 21663 anticipa 0.868
+   cap3 0.1 13800 13899 vida 28690 anticipa 0.955
