@@ -8397,6 +8397,9 @@ CartPole y Pong). Las redes con la vuelta usan la tasa 0.1 en todos los juegos, 
 - **Lo que no entra.** Nacer en columna no suma sobre las dos y pierde en CartPole (−9.8 [−19.1, −0.4]). El crítico de la entrada, sumado a las dos, no gana en ninguno y daña MountainCar (−12.2 [−17.5, −6.8]).
 - **Una predicción refutada.** Se había escrito que ese crítico perdería en Pong, porque el valor depende de la pelota contra la paleta y una lectura lineal de la entrada no puede formar esa relación. No
   perdió: solo, sube el nivel +0.37 [0.02, 0.72]; con la vuelta, queda igual que las dos.
+- **En la vida de desafíos también** (100 vidas nuevas por guion; [6.36](#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender)). Con varios juegos en una sola vida, las dos dominan cada fase en 36 % menos pasos que el default (−31 420 [−37 870, −24 980]), y al
+  final saben más de lo que ya habían visto (0.861 contra 0.823; en las visitas, 0.898 contra 0.859). En la calle que cambia, 31 % menos (−20 250 [−27 610, −12 890]) y sin diferencia demostrada en lo que saben. Lo da la vuelta: sola rinde igual.
+  Sumarles el crítico de la entrada mejora lo que sabe en la calle (+0.024 [0.011, 0.036]) y en las visitas (+0.017 [0.006, 0.027]): queda como candidata para cuando MountainCar no lo pague.
 - **Lo que falta para que sea el default** está preinscrito (`experiments/version04_criterios.json`): W4 con 1 000 vidas, los cinco juegos, los tres bancos externos y Breakout, con semillas nuevas, contra el default y contra la mejor
   versión anterior de cada mundo. Un control lleva la exploración con la tasa 0.1 y sin la vuelta, para separar lo que da la vuelta de lo que da la tasa.
 
