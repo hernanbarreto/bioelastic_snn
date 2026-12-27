@@ -1,8 +1,8 @@
 #!/bin/bash
 # Relanza las colas activas si no están corriendo. Todas retoman desde su caché.
 export BIOELASTIC_NUCLEO=1   # vida de desafíos en Rust, verificada bit a bit
-pgrep -f cola_desafios.sh >/dev/null || ( cd /home/claude/wt/desafios && git add results && git commit -qm "Desafíos: caché de las mediciones" -- results; git push -q origin agent/desafios
-  setsid nohup bash experiments/cola_desafios.sh >> results/desafios/cola.log 2>&1 < /dev/null & )
+export OPENBLAS_CORETYPE=Haswell OPENBLAS_NUM_THREADS=1   # el entorno en que el núcleo es fiel
+# cola_desafios.sh (protección por consolidación, en Python, lenta) va última: lanzarla a mano cuando terminen las demás
 sleep 5
 pgrep -f cola_reconocer.sh >/dev/null || ( cd /home/claude/wt/desafios
   setsid nohup bash experiments/cola_reconocer.sh >> results/desafios/cola_reconocer.log 2>&1 < /dev/null & )

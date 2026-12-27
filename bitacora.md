@@ -121,3 +121,4 @@ Se guarda en la rama `control` del repo, porque la máquina de trabajo puede ree
 - Vigilante nuevo: a61efb4401b5e03e5 (desde 10:05 UTC, 8 h).
 - 2026-12-27 10:20 UTC: CALLE CERRADA CONFIRMADA, 430 pares nuevos, tamaño fijado antes: con recuerdos domina el cambio en 13 130 pasos contra 17 260 (+4 123 [1 693, 6 553]); al volver acierta 0.963 contra 0.859 en los primeros 40 (+0.104 [0.082, 0.125]); vuelve a dominar en 7 896 contra 13 700 (+5 805 [4 252, 7 358]). Condición suf_ram (sin reconocer).
 - 2026-12-27 10:12 UTC: control: colas en marcha; transferencia esperando lugar; pedido acortar la verificación de la auditoría.
+- 2026-12-27 11:12 UTC: REINICIO: apagada de ~10:18 a 11:08 UTC, aunque el vigilante estaba activo: el corte fue del proceso de la sesión. Colas relanzadas, cinco agentes retomados. relanzar.sh fija el entorno BLAS y deja cola_desafios para el final. Los controles pasan a 30 min para que un corte cueste menos.
