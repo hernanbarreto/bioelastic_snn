@@ -859,3 +859,12 @@ calle suf_ram 23424 [('bajo', 28422, True, 0.822), ('cruce', 22774, True, 0.985)
 calle default 23424 [('bajo', 28422, True, 0.813), ('cruce', 15091, True, 0.963), ('bajo', 14880, True, 0.994)] 1.2 s
 calle suf_ram 23425 [('bajo', 38534, True, 0.817), ('cruce', 14691, True, 1.0), ('bajo', 15576, True, 1.0)] 0.8 s
 calle default 23425 [('bajo', 38534, True, 0.817), ('cruce', 14691, True, 0.955), ('bajo', 15576, True, 1.0)] 1.3 s
+calle suf_ram 23426 [('bajo', 48940, True, 0.857), ('cruce', 16253, True, 0.965), ('bajo', 26824, True, 0.971)] 1.2 s
+calle default 23426 [('bajo', 44979, True, 0.841), ('cruce', 16253, True, 1.0), ('bajo', 15261, True, 0.989)] 1.3 s
+calle suf_ram 23427 [('bajo', 53061, True, 0.805), ('cruce', 31844, True, 0.901), ('bajo', 16010, True, 0.994)] 1.6 s
+calle default 23427 [('bajo', 56319, True, 0.776), ('cruce', 16619, True, 0.817), ('bajo', 18534, True, 0.896)] 1.7 s
+calle suf_ram 23428 [('bajo', 28157, True, 0.852), ('cruce', 16755, True, 0.964), ('bajo', 14814, True, 0.899)] 0.7 s
+calle default 23428 [('bajo', 43014, True, 0.818), ('cruce', 15316, True, 0.914), ('bajo', 26387, True, 0.941)] 1.5 s
+calle suf_ram 23429 [('bajo', 33077, True, 0.788), ('cruce', 20180, True, 0.938), ('bajo', 18269, True, 0.981)] 0.7 s
+calle default 23429 [('bajo', 28459, True, 0.784), ('cruce', 19001, True, 0.995), ('bajo', 37094, True, 0.875)] 1.7 s
+== 2026-12-27T09:26:10Z fin

@@ -536,7 +536,25 @@
     57321.6
    ]
   },
-  "tau": "elegido"
+  "tau": "elegido",
+  "reconoce_piloto": {
+   "suf_ram": {
+    "carro": 0.6413,
+    "bajo": 0.8665,
+    "alto": 0.6238
+   },
+   "suf_ram_rec": {
+    "carro": 0.7615,
+    "bajo": 0.9585,
+    "alto": 0.7745
+   },
+   "suf_ram_rec2": {
+    "carro": 0.8079,
+    "bajo": 0.9507,
+    "alto": 0.7389
+   }
+  },
+  "reconoce": "suf_ram_rec2"
  },
  "enmienda_4": {
   "cuando": "2026-12-27, con la secuencia de la primera versión leída (30 pares) y antes de correr ninguna vida con las semillas de esta enmienda",
