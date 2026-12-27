@@ -978,3 +978,28 @@ remove the file manually to continue.
    acrobot cap 13020 {'final': -459.6827, 'media': -466.637, 'gasto': 0.0009}
    acrobot cap3 13020 {'final': -459.2626, 'media': -467.5858, 'gasto': 0.0011}
    acrobot default 13040 {'final': -237.4926, 'media': -304.8799, 'gasto': 0.0011}
+error: Committing is not possible because you have unmerged files.
+hint: Fix them up in the work tree, and then use 'git add/rm <file>'
+hint: as appropriate to mark resolution and make a commit.
+fatal: Exiting because of an unresolved conflict.
+U	bioelastic/mundo/cerebro.py
+   acrobot capv 13040 {'final': -479.4892, 'media': -483.1877, 'gasto': 0.0009}
+error: Committing is not possible because you have unmerged files.
+hint: Fix them up in the work tree, and then use 'git add/rm <file>'
+hint: as appropriate to mark resolution and make a commit.
+fatal: Exiting because of an unresolved conflict.
+U	bioelastic/mundo/cerebro.py
+   acrobot cap 13040 {'final': -479.7105, 'media': -481.7264, 'gasto': 0.0009}
+error: Committing is not possible because you have unmerged files.
+hint: Fix them up in the work tree, and then use 'git add/rm <file>'
+hint: as appropriate to mark resolution and make a commit.
+fatal: Exiting because of an unresolved conflict.
+U	bioelastic/mundo/cerebro.py
+   acrobot cap3 13040 {'final': -500.0, 'media': -499.9568, 'gasto': 0.001}
+   atrapar default 13000 {'final': 0.9075, 'media': 0.7956, 'gasto': 0.0006}
+   atrapar capv 13000 {'final': 0.9647, 'media': 0.8874, 'gasto': 0.0005}
+   atrapar cap 13000 {'final': 0.9756, 'media': 0.898, 'gasto': 0.0005}
+   atrapar cap3 13000 {'final': 0.9704, 'media': 0.8988, 'gasto': 0.0006}
+   atrapar default 13020 {'final': 0.9768, 'media': 0.8293, 'gasto': 0.0006}
+   atrapar capv 13020 {'final': 0.986, 'media': 0.9066, 'gasto': 0.0005}
+   atrapar cap 13020 {'final': 0.9718, 'media': 0.9048, 'gasto': 0.0005}

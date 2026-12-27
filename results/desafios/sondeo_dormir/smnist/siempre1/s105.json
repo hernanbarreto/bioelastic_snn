@@ -1,0 +1,22 @@
+{
+ "banco": "smnist",
+ "forma": "siempre1",
+ "semilla": 105,
+ "en_linea": 0.5506,
+ "recien": 0.8621688946958781,
+ "por_tarea": [
+  0.955,
+  0.392,
+  0.412,
+  0.559,
+  0.435
+ ],
+ "A": 0.6864450829545037,
+ "A_descansada": 0.6864450829545037,
+ "suenos": 0,
+ "repasos": 4980,
+ "sondas": 0,
+ "muestras_sonda": 0,
+ "bytes_memoria": 473200,
+ "lotes_con_repaso": 500
+}

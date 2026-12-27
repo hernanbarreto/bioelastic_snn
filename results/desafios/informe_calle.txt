@@ -1,0 +1,84 @@
+{
+ "ampliacion": {
+  "n": 430,
+  "completa": true,
+  "pasos_hasta_dominar_el_cruce": {
+   "con_ramas": 13130.0,
+   "default": 17260.0,
+   "mejora": 4123.0,
+   "ic": "[1693.0, 6553.0]",
+   "mediana": 1064.0,
+   "vidas_mejor_peor_igual": "[225, 141, 64]",
+   "wilcoxon_p": 4.481e-07,
+   "resultado": "gana"
+  },
+  "acierto_en_los_primeros_40_al_volver": {
+   "con_ramas": 0.9627,
+   "default": 0.859,
+   "mejora": 0.1037,
+   "ic": "[0.08195, 0.1254]",
+   "mediana": 0.025,
+   "vidas_mejor_peor_igual": "[239, 56, 135]",
+   "wilcoxon_p": 2.17e-26,
+   "resultado": "gana"
+  },
+  "pasos_hasta_volver_a_dominar": {
+   "con_ramas": 7896.0,
+   "default": 13700.0,
+   "mejora": 5805.0,
+   "ic": "[4252.0, 7358.0]",
+   "mediana": 2286.0,
+   "vidas_mejor_peor_igual": "[245, 75, 110]",
+   "wilcoxon_p": 1.634e-23,
+   "resultado": "gana"
+  },
+  "nota": {
+   "en_reposo": 384,
+   "reabren": 234,
+   "pasos_mediana": 3648.0,
+   "pasos": null
+  },
+  "dominan_el_cruce": "[425, 418]"
+ },
+ "los_30_que_la_sugirieron": {
+  "n": 30,
+  "completa": false,
+  "pasos_hasta_dominar_el_cruce": {
+   "con_ramas": 10980.0,
+   "default": 15180.0,
+   "mejora": 4197.0,
+   "ic": "[-1246.0, 9640.0]",
+   "mediana": 929.0,
+   "vidas_mejor_peor_igual": "[16, 12, 2]",
+   "wilcoxon_p": 0.09645,
+   "resultado": "no se separa de cero"
+  },
+  "acierto_en_los_primeros_40_al_volver": {
+   "con_ramas": 0.9833,
+   "default": 0.9258,
+   "mejora": 0.0575,
+   "ic": "[-0.01328, 0.1283]",
+   "mediana": 0.0,
+   "vidas_mejor_peor_igual": "[14, 4, 12]",
+   "wilcoxon_p": 0.01729,
+   "resultado": "no se separa de cero"
+  },
+  "pasos_hasta_volver_a_dominar": {
+   "con_ramas": 5943.0,
+   "default": 10070.0,
+   "mejora": 4125.0,
+   "ic": "[-494.8, 8744.0]",
+   "mediana": 488.0,
+   "vidas_mejor_peor_igual": "[15, 6, 9]",
+   "wilcoxon_p": 0.008685,
+   "resultado": "no se separa de cero"
+  },
+  "nota": {
+   "en_reposo": 28,
+   "reabren": 18,
+   "pasos_mediana": 4023.0,
+   "pasos": null
+  },
+  "dominan_el_cruce": "[30, 30]"
+ }
+}
