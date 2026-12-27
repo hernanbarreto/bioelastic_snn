@@ -1,5 +1,6 @@
 #!/bin/bash
 # Relanza las colas activas si no están corriendo. Todas retoman desde su caché.
+export BIOELASTIC_NUCLEO=1   # vida de desafíos en Rust, verificada bit a bit
 pgrep -f cola_desafios.sh >/dev/null || ( cd /home/claude/wt/desafios && git add results && git commit -qm "Desafíos: caché de las mediciones" -- results; git push -q origin agent/desafios
   setsid nohup bash experiments/cola_desafios.sh >> results/desafios/cola.log 2>&1 < /dev/null & )
 sleep 5
@@ -17,7 +18,8 @@ if ! pgrep -f cola_capas.sh >/dev/null; then cd /home/claude/wt/capas
 fi
 sleep 5
 pgrep -f cola_convivencia.sh >/dev/null || ( cd /home/claude/wt/convivencia; setsid nohup bash experiments/cola_convivencia.sh >> results/desafios/cola_convivencia.log 2>&1 < /dev/null & )
-pgrep -f cola_transferencia.sh >/dev/null || ( cd /home/claude/wt/convivencia; setsid nohup bash experiments/cola_transferencia.sh >> results/desafios/cola_transferencia.log 2>&1 < /dev/null & )
+# transferencia: espera a que el núcleo corra exp_transferencia.una
+# pgrep -f cola_transferencia.sh >/dev/null || ( cd /home/claude/wt/convivencia; setsid nohup bash experiments/cola_transferencia.sh >> results/desafios/cola_transferencia.log 2>&1 < /dev/null & )
 # cola_practica.sh: postergada, no relanzar
 # exploración corregida: cede el lugar a capas; vuelve cuando capas termine
 if ! pgrep -f cola_capas.sh >/dev/null; then
