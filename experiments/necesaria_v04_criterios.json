@@ -1,0 +1,112 @@
+{
+ "experimento": "la 0.4.0 con y sin las piezas que sobraron en la 0.3.0 (README 6.38)",
+ "fecha_preinscripcion": "2026-12-27, sin haber corrido ninguna vida de estos brazos en estas semillas y antes de leer la red reducida sobre la 0.3.0",
+ "por_que": "la 0.4.0 cambia la regla de las ocultas: la vuelta aprende y la tasa pasa de 0.3 a 0.1. La ráfaga de base y los sesgos actúan ahí, así que lo medido contra la 0.3.0 no alcanza para sacarlos de la 0.4.0",
+ "cuando": "si la 0.4.0 entra. Si entra con otra composición, el brazo base es esa composición y se anota antes de correr",
+ "brazos": {
+  "v04": "el de version04_criterios.json",
+  "v04_reducida": "v04 más las piezas de `reducida` en necesaria_criterios.json: sin segunda propagación, ráfaga de base, modos de g3 ni sesgos. El crítico es el que tenga la 0.4.0"
+ },
+ "sin_duplicar": "en W4 y los juegos las vidas de v04 son las de version04.py, en las mismas semillas y lotes; acá se corre solo v04_reducida. En la vida de desafíos la rama de capas guarda sumas y acá deciden los pasos de cada desafío, así que se corren los dos brazos",
+ "mundos": {
+  "w4": [
+   41000,
+   41999
+  ],
+  "pong": [
+   41000,
+   41399
+  ],
+  "carro": [
+   41000,
+   41199
+  ],
+  "atrapar": [
+   41000,
+   41199
+  ],
+  "acrobot": [
+   41000,
+   41099
+  ],
+  "montana": [
+   41000,
+   41099
+  ],
+  "desafios": [
+   31000,
+   31200
+  ],
+  "calle": [
+   31200,
+   31400
+  ]
+ },
+ "mundos_nota": "en los de version04.py, la última semilla incluida; en desafios y calle, el fin del rango de Python. La ampliación, una por mundo: la de version04.py, y otras 200 en desafios [31400, 31600] y calle [31600, 31800]",
+ "ampliada": {
+  "desafios": [
+   31400,
+   31600
+  ],
+  "calle": [
+   31600,
+   31800
+  ]
+ },
+ "deciden": {
+  "w4": [
+   "vida",
+   "anticipacion",
+   "anticipacion_inicial",
+   "gasto"
+  ],
+  "pong": [
+   "nivel",
+   "tasa_final",
+   "sesion",
+   "gasto"
+  ],
+  "carro": [
+   "final",
+   "gasto"
+  ],
+  "atrapar": [
+   "final",
+   "gasto"
+  ],
+  "acrobot": [
+   "final",
+   "gasto"
+  ],
+  "montana": [
+   "final",
+   "gasto"
+  ],
+  "desafios": [
+   "rapidez_carro",
+   "rapidez_bajo",
+   "rapidez_alto",
+   "gasto"
+  ],
+  "calle": [
+   "rapidez_cruce",
+   "gasto"
+  ]
+ },
+ "margen": "el de version04.py en sus mundos y el de necesaria_criterios.json en los desafíos (regla 9)",
+ "confianza": 0.97,
+ "confianza_nota": "dos miradas como máximo por mundo, como version04_criterios.json",
+ "lectura": {
+  "salen las cuatro": "ninguna pérdida demostrada, y todas las que deciden excluyen el margen",
+  "pérdida demostrada menor que el margen": "se confirma una vez con pares nuevos en esa sola medida, y decide el resultado nuevo (enmienda 3)",
+  "daña": "se devuelve de a una: primero la ráfaga de base, después los sesgos, que son las que tocan la regla de las ocultas; después los modos; al final la segunda propagación, que no cambia ningún peso",
+  "duda con el máximo": "las piezas quedan. No se dan por sobrantes"
+ },
+ "prediccion": "la segunda propagación y los modos salen también de la 0.4.0. La ráfaga sale si con la vuelta que aprende el recorte sigue sin actuar: se cuenta cuántas veces recorta. En los sesgos no hay predicción",
+ "breakout": "una sola vez, al final, con la versión que quede",
+ "enmienda_1": {
+  "fecha": "2026-12-27, antes de correr ninguna vida",
+  "regla_13": "decide el balance de la red entera contra la 0.4.0: 1) cuánto tarda en dominar todo (la suma de la secuencia, la calle cruzada y los juegos); 2) cuánto acierta y vive; 3) cuánto conserva (examen final y volver a la calle); 4) cuánto gasta. Un nivel decide si el anterior empata. Los cortes de `lectura` avisan y no dejan afuera por sí solos: una pérdida chica demostrada se informa y se pesa",
+  "economia": "en la 0.3.0 el atraso en los desafíos lo causaba gastar menos y no una pieza (enmienda 5 de necesaria_criterios.json). Si v04_reducida sale más lenta, se corre también pagando lo mismo que v04, con el multiplicador fijado en la piloto; ese brazo todavía no está en el corredor"
+ }
+}
