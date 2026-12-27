@@ -10,7 +10,7 @@
             I(ROTA, 0)[v] = 2;
             return;
         }
-        double* l = s<double>(F_L_DIARIO, v) + 5 * (size_t)(*n)++;
+        Tira<double> l = s<double>(F_L_DIARIO, v) + 5 * (size_t)(*n)++;
         l[0] = tipo, l[1] = a, l[2] = b_, l[3] = c_, l[4] = d;
     }
     DENTRO_ static double entre(u64* r, double a, double b_) { return a + (b_ - a) * uniforme(r); }

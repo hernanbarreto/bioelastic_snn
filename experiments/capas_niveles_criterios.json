@@ -1,0 +1,82 @@
+{
+ "experimento": "niveles: ¿cuándo conviene agregar una capa?",
+ "fecha_preinscripcion": "2026-12-27, sin haber corrido ninguna",
+ "lote": 1,
+ "pregunta": "con las mismas sinapsis de ida, ¿la mejor cantidad de ocultas crece con los niveles del problema?",
+ "hipotesis": "la mejor profundidad es, más o menos, los niveles del problema menos uno: la salida hace el último. Con 2 niveles alcanza una o dos ocultas; con 4 y 5, tres ocultas dejan de alcanzar y la cuarta paga",
+ "la_refuta": "que con 4 y 5 niveles ninguna red de 4 o 5 ocultas supere a la de 3, o que la mejor profundidad sea la misma para 2 y para 5 niveles",
+ "bancos": [
+  "arbol2",
+  "arbol3",
+  "arbol4",
+  "arbol5"
+ ],
+ "bancos_nota": "el árbol de símbolos con 4, 8, 16 y 32 hojas",
+ "muestras": 300000,
+ "medida": "final",
+ "medida_nota": "acierto en línea, antes de aprender de cada muestra, en el último quinto del flujo",
+ "techo": 0.97,
+ "techo_nota": "si en una comparación las dos condiciones tienen una medida media de 0.97 o más, están en el techo y esa medida no las separa: se comparan por el acierto en línea de toda la vida, de las mismas corridas, que dice cuál llega antes",
+ "confianza_por_mirada": 0.95,
+ "dano_relativo": 0.1,
+ "dano_cerca_del_techo": "regla 9 de README 2.5 (cambio del 2026-12-27): además del 10 % del acierto, es daño que la parte que falla, 1 - acierto, crezca la mitad o más, con el IC entero del lado malo",
+ "piloto": {
+  "regla": "mayor medida media; si la mejor tasa queda en un borde, se prueba media década más afuera, hasta dos veces. Las piloto eligen el ajuste y nada más",
+  "semillas": "12000-12002",
+  "tasas": {
+   "arbol2": [
+    0.03,
+    0.1
+   ],
+   "arbol3": [
+    0.03,
+    0.1
+   ],
+   "arbol4": [
+    0.03,
+    0.1
+   ],
+   "arbol5": [
+    0.03,
+    0.1
+   ]
+  }
+ },
+ "medicion": {
+  "semillas": "13000-13019",
+  "miradas": 1
+ },
+ "comparaciones": [
+  {
+   "a": "L2",
+   "contra": "L1",
+   "para": "¿paga la oculta 2?"
+  },
+  {
+   "a": "L3",
+   "contra": "L2",
+   "para": "¿paga la oculta 3?"
+  },
+  {
+   "a": "L4",
+   "contra": "L3",
+   "para": "¿paga la oculta 4?"
+  },
+  {
+   "a": "L5",
+   "contra": "L4",
+   "para": "¿paga la oculta 5?"
+  },
+  {
+   "a": "L4",
+   "contra": "L2",
+   "para": "dos más"
+  },
+  {
+   "a": "L5",
+   "contra": "L3",
+   "para": "dos más"
+  }
+ ],
+ "valido": "si en un banco ninguna red pasa de 0.35 (el azar es 0.25), el problema no se aprende con esas muestras y no dice nada de la profundidad"
+}

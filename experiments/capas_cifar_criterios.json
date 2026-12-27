@@ -1,0 +1,70 @@
+{
+ "experimento": "CIFAR-10 en grises: la profundidad a igual capacidad",
+ "fecha_preinscripcion": "2026-12-27",
+ "lote": 10,
+ "confianza_por_mirada": 0.975,
+ "confianza_nota": "dos miradas, 0.975 en cada una",
+ "dano_relativo": 0.1,
+ "medida": "examen",
+ "medida_nota": "acierto de la salida en las últimas 5 000 imágenes de entrenamiento, que no están en el flujo",
+ "pregunta": "cuánto de la ventaja de tres capas de README 6.1.5 es profundidad y cuánto capacidad",
+ "bancos": [
+  "una",
+  "muchas"
+ ],
+ "bancos_nota": "una: 45 000 imágenes, una vez. muchas: 10 000 imágenes, 20 presentaciones con vistas nuevas, el flujo de 6.1.5",
+ "redes": "tres: 283 136 sinapsis de ida con la salida. ancha: 282 828. chica: la de una capa de 6.1.5, 58 016",
+ "piloto": {
+  "regla": "mayor medida media; si la mejor tasa queda en un borde, se prueba media década más afuera, hasta dos veces. Las piloto eligen el ajuste y nada más",
+  "semillas": "12000-12001",
+  "tasas": {
+   "una": [
+    0.03,
+    0.1
+   ],
+   "muchas": [
+    0.05,
+    0.15
+   ]
+  }
+ },
+ "medicion": {
+  "semillas": "13000-13004",
+  "ampliacion": "13005-13009"
+ },
+ "comparaciones": [
+  {
+   "a": "tres_bp",
+   "contra": "ancha_bp",
+   "para": "profundidad a igual capacidad"
+  },
+  {
+   "a": "tres_bp",
+   "contra": "chica_bp",
+   "para": "la comparación de 6.1.5"
+  },
+  {
+   "a": "tres_vuelta",
+   "contra": "ancha_vuelta",
+   "para": "profundidad a igual capacidad"
+  },
+  {
+   "a": "tres_vuelta",
+   "contra": "chica_vuelta",
+   "para": "la comparación de 6.1.5"
+  },
+  {
+   "a": "tres_fija",
+   "contra": "ancha_fija",
+   "para": "profundidad a igual capacidad"
+  },
+  {
+   "a": "tres_fija",
+   "contra": "chica_fija",
+   "para": "la comparación de 6.1.5"
+  }
+ ],
+ "dano_cerca_del_techo": "regla 9 de README 2.5 (cambio del 2026-12-27): además del 10 % del acierto, es daño que la parte que falla, 1 - acierto, crezca la mitad o más, con el IC entero del lado malo",
+ "techo": 0.97,
+ "techo_nota": "si en una comparación las dos condiciones tienen una medida media de 0.97 o más, están en el techo y esa medida no las separa: se comparan por el acierto en línea de toda la vida, de las mismas corridas, que dice cuál llega antes"
+}

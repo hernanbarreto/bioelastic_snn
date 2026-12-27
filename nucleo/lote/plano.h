@@ -11,9 +11,9 @@ CONSTANTE int DIARIO = 256;      // renglones del diario por llamada
 
 // Todo en 64 bits para que C, Rust y CUDA vean lo mismo.
 struct Conf {
-    i64 mundo, capas, tam[CAPAS + 1], n_entrada, n_acc, con_modos, con_sueno, con_profundidad, con_siguiente, reposo, periodo_critico;
-    i64 max_asambleas, por_asamblea, n_dg, k_dg, n_sonda, muestras, max_ausentes, n_ausente, max_repasos, bloque, repasos_por_paso, n_min, n_max;
-    double eta, amp, k_spk, resolucion, escala, eps_pred, kappa, theta, delta, tau, a_balance, a_error, a_lento, eps_modos, olvido, peso_siguiente;
+    i64 mundo, capas, tam[CAPAS + 1], n_entrada, n_acc, con_modos, con_sueno, con_profundidad, con_siguiente, reposo, periodo_critico, con_explorar, con_silencio, con_sustento;
+    i64 max_asambleas, por_asamblea, n_dg, k_dg, n_sonda, muestras, max_ausentes, n_ausente, max_repasos, bloque, repasos_por_paso, n_min, n_max, giro_comun;
+    double eta, amp, k_spk, resolucion, escala, eps_pred, kappa, theta, delta, tau, a_balance, a_error, a_lento, eps_modos, olvido, peso_siguiente, explorar, tau_explorar;
     double theta_on, theta_off, theta_ctx, margen_fiel;
     double E_eq, imp_n, imp_m, g_recompensa, eta_actor, eta_critico, lam, gamma, tau_valencia, tau_activacion, k_temp_valencia, k_temp_activacion,
         k_plast_activacion, temperatura;
@@ -31,6 +31,9 @@ struct Conf {
     X(PASOS, int32_t, 1, 1) X(E_PREVIA, R, 1, 1) X(BALANCE, R, 1, 1) X(ERR, R, 1, 1) X(ERR_LENTO, R, 1, 1) X(EMO_V, R, 1, 1)                   \
     X(EMO_A, R, 1, 1) X(V_PREV, R, 1, 1) X(IMPULSO, R, 1, 1) X(GASTO, double, 1, 1) \
     X(SYN_T, double, 1, 1) X(CUENTA, double, N_CUENTA, 1)                                                                                      \
+    /* explorar: el crítico de lo desconocido y sus preferencias, la potencia de los cambios de energía y lo cobrado */                         \
+    X(X_U, R, nx_, 1) X(X_E, R, nx_, 1) X(X_V, R, 1, 1) X(X_P, R, 1, 1) X(X_D, R, 1, 1) X(X_HAY, int32_t, 1, 1)                                \
+    X(X_W, R, nx_ ? c.n_acc * nf : 0, 1) X(POT_MOV, R, 1, 1) X(COBRADO, R, 1, 1)                                                               \
     X(H, float, nh, 1) X(U, R, nh, 1) X(AT, R, nk2, 1) X(LAM, R, nk, 1) X(POT, R, L1, 1) X(POTENCIA, R, L1, 1) X(CON_POT, int32_t, L1, 1)      \
     X(AL_DIA, int32_t, L1, 1) X(NBUF, int32_t, L1, 1) X(SYN_H, double, L1, 1) X(SPK_L, double, L1, 1) X(SPK_SO, double, L1, 1)                 \
     X(ACOTADOS, int32_t, L1, 1) X(BUF, float, nh ? LOTE_HEBB * nx : 0, 0)                                                                      \
@@ -42,7 +45,7 @@ struct Conf {
     X(AS_CLASE, int32_t, ma, 0) X(AS_CONTEXTO, int32_t, ma, 0) X(AS_N, int32_t, ma, 0) X(AS_ULTIMA, int32_t, ma, 0)                            \
     X(AS_OFRECIDOS, int32_t, ma, 0) X(AS_GUARDADOS, int32_t, ma, 0) X(AS_VALIDOS, int32_t, ma, 0) X(AS_HAY, int32_t, ma, 0)                    \
     X(AS_D, R, ma, 0) X(AS_DEBIL, R, ma, 0) X(AS_REF, R, ma, 0) X(AS_SONDA, R, ma, 0) X(AS_REAL, R, ma, 0) X(AS_MU, R, ma * ns, 0)             \
-    X(DG, float, ndg * ns, 0) X(EP_X, uint8_t, me * ns, 0) X(EP_Y, uint8_t, me, 0) X(EP_REF, uint8_t, me, 0)                                   \
+    /* el giro dentado, en bloques de 16 unidades */ X(DG, float, ndg * ns, 0) X(EP_X, uint8_t, me * ns, 0) X(EP_Y, uint8_t, me, 0) X(EP_REF, uint8_t, me, 0)                                   \
     X(EP_CLAVE, uint16_t, me * c.k_dg, 0) X(TABLA, int32_t, tabla, 0)                                                                          \
     X(HAY_BRECHA, int32_t, 1, 1) X(BRECHA, R, 1, 1) X(DESDE, int32_t, 1, 1) X(NECESIDAD, R, 1, 1) X(N_ALARMA, int32_t, 1, 1)                   \
     X(L_ALARMA, int32_t, c.max_ausentes, 0) X(V_SONDAS, int32_t, 1, 1) X(V_MUESTRAS, int32_t, 1, 1) X(V_ALARMAS, int32_t, 1, 1)                \
@@ -52,13 +55,13 @@ struct Conf {
     /* lugar de trabajo: no pasa nada de un paso a otro */                                                                                     \
     X(T_X, R, c.n_entrada, 1) X(T_E, float, na, 1) X(T_D, float, na, 1) X(T_D2, float, c.con_siguiente ? na : 0, 1) X(T_XA, float, mx, 1)       \
     X(T_XP, float, mx, 1) X(T_X8, R, mx, 1) X(T_Y, R, mx, 1) X(T_Z, R, mx, 1) X(T_FRENO, R, mx, 1) X(T_V, float, mx, 1)                         \
-    X(T_DW, float, c.con_profundidad ? mw : 0, 1) X(T_SOLA, float, mx, 1) X(T_ERR, float, mx, 1) X(T_LOGIT, R, 8, 1) X(T_PI, R, 8, 1)          \
+    X(T_DW, float, c.con_profundidad ? mw : 0, 1) X(T_SOLA, float, mx, 1) X(T_ERR, float, mx, 1) X(T_LOGIT, R, 8, 1) X(T_PI, R, 8, 1) X(T_SES, R, 8, 1) X(T_XZ, R, nx_, 1)          \
     X(T_ERRORES, R, c.repasos_por_paso + c.muestras + 1, 1)                                                                                    \
     X(C_X, float, ns, 0) X(C_Q, uint8_t, ns, 0) X(C_ACT, float, ndg, 0) X(C_MAY, float, c.k_dg, 0) X(C_CLAVE, uint16_t, c.k_dg, 0)              \
     X(C_LISTA, int32_t, ma, 0) X(C_AUS, int32_t, c.max_ausentes, 0) X(C_CDF, R, ma, 0) X(C_ELEG, int32_t, me_rep, 0)                           \
     X(C_EPI, int32_t, me_rep, 0) X(C_CLASE, int32_t, me_rep, 0) X(C_H, float, mh, 0) X(C_HT, float, mh, 0)                                     \
     X(C_YB, float, LOTE_HEBB * mk, 0) X(C_YBT, float, LOTE_HEBB * mk, 0) X(C_C, float, mk * mk, 0) X(C_D1, float, mh, 0)                       \
-    X(C_D2, float, mh, 0) X(C_U, R, mh, 0)
+    X(C_D2, float, mh, 0) X(C_U, R, mh, 0) X(C_UT, R, mh, 0) X(C_FILA, R, mk, 0) X(MARGEN, double, 32, 0)
 
 enum Campo {
 #define X(n, t, l, e) F_##n,
@@ -71,7 +74,8 @@ enum Campo {
 #define CUENTAS(X)                                                                                                                       \
     X(spk_percibir) X(spk_aprender) X(syn_red) X(syn_lectura) X(eventos) X(necesidad) X(compuerta) X(validos) X(modo_aprender)            \
     X(syn_lateral) X(spk_lateral) X(suenos) X(repasos) X(pasos_dormido) X(spk_sueno) X(syn_sueno) X(spk_sonda) X(sondas) X(alarmas)       \
-    X(spk_giro) X(syn_guardar) X(syn_vuelta) X(syn_siguiente) X(spk_siguiente) X(eventos_siguiente)
+    X(spk_giro) X(syn_guardar) X(syn_vuelta) X(syn_siguiente) X(spk_siguiente) X(eventos_siguiente)             \
+    X(necesidad_explorar) X(syn_desconocido) X(delta_u_abs) X(valor_desconocido) X(syn_explorar) X(sesgo_explorar) X(silencio)
 enum {
 #define X(n) Q_##n,
     CUENTAS(X)
@@ -105,7 +109,7 @@ FN_HOST void hacer_plano(const Conf& c, Plano& q) {
     }
     q.ns = c.tam[0];
     q.nf = c.n_entrada + (na - c.tam[0] - c.tam[L]);
-    i64 ns = q.ns, nf = q.nf, L1 = L + 1, ma = c.con_sueno ? c.max_asambleas : 0, me = ma * c.por_asamblea, ndg = c.con_sueno ? c.n_dg : 0;
+    i64 ns = q.ns, nf = q.nf, nx_ = c.con_explorar ? ns : 0, L1 = L + 1, ma = c.con_sueno ? c.max_asambleas : 0, me = ma * c.por_asamblea, ndg = c.con_sueno ? c.n_dg : 0;
     i64 me_rep = c.repasos_por_paso + c.muestras + c.max_ausentes + 1;
     i64 tabla = 0;
     if (ma) for (tabla = 1; tabla < 2 * me;) tabla *= 2;
@@ -135,7 +139,7 @@ FN_HOST int buscar_campo(const Plano* q, const char* nombre, i64* en, i64* largo
         *en = q->en[F_##n];      \
         *largo = q->largo[F_##n]; \
         *tipo = TipoDe::de(t()); \
-        *tejido = e;             \
+        *tejido = e || TODO_TEJIDO; \
         return 1;                \
     }
     CAMPOS(X)

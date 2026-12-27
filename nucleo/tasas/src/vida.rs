@@ -52,6 +52,9 @@ pub fn estado(c: &Cerebro) -> Value {
         "W_a": c.wa, "w_c": c.wc, "eleg_a": c.ea, "eleg_c": c.ec,
         "balance": c.balance, "error": c.error, "error_lento": c.error_lento, "aprendiendo": c.aprendiendo,
     });
+    if let Some(q) = &c.expl {
+        e["explorar"] = json!({"u": q.u, "e": q.e, "v": q.v, "p": q.p, "delta": q.delta, "W": q.wx, "potencia": c.potencia, "cobrado": c.cobrado});
+    }
     if let Some((h, _)) = c.sueno() {
         let a = &h.asambleas;
         e["debil"] = json!(a.iter().map(|a| a.debil).collect::<Vec<_>>());
