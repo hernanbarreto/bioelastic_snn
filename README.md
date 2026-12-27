@@ -7850,8 +7850,22 @@ la pasada que decide es la de la calle cerrada.
    anticipación de la corteza separa los juegos, pero en vivo tardaba de 400 a 1 500 pasos, contra 20 a 40 de lo que se ve.
 2. **Mejorar sin arruinar** (enmienda 5). En reposo, si todavía falla, la red practica en una copia y la adopta solo si demuestra fallar menos.
    Practicar crece más lento que vivir, así que tiende a 0 donde no mejora. Distinguir 0.978 de 0.991 con una muestra fija pide 446 000 pasos.
-3. **Ramas solo en la acción.** El injerto dice que la corteza casi no carga con el olvido: con ramas en el actor y el crítico, la memoria sería el 13 %.
-   Sin construir.
+3. **Ramas solo en la acción** (enmienda 6; `ramas=dict(donde="accion")`). Una sola corteza, y cada desafío guarda solo cómo actuar: el 13 % de la
+   memoria. Se mide sobre el default 0.3.0, que duerme. Aprendiendo, la corteza cambia y el sueño repasa; en reposo queda quieta. Dormir nunca
+   cambia una rama, y lo que pasa dormida no cuenta como fallo de la rama abierta. Practicar se mide después, sobre la forma que quede.
+
+**Sondeo de la corteza compartida, con semillas de diseño: el sueño no cuida lo que lee la acción.** No decide nada; fija qué se espera de la enmienda 6.
+
+| Medida | Duerme | No duerme |
+|---|---|---|
+| Pérdida de CartPole que recupera la acción vieja, 16 pares | 79 % | 91 % |
+| Acierto con la acción vieja (diferencia −0.12, IC 95 % [−0.29, 0.05]) | 0.770 | 0.892 |
+| Primera rama de CartPole, sola, al cerrar la secuencia (4 y 3 vidas) | 0.44 | 0.90 |
+| Pasos hasta volver a dominar CartPole con ramas en la acción (5 vidas) | 8 031 | 2 663 |
+
+La diferencia de los 16 pares no se separa de cero, y las otras dos filas son de pocas vidas. Van en el mismo sentido, y hay una causa posible: el sueño
+repasa qué símbolo viene, y muchas actividades ocultas distintas dan el mismo símbolo. La enmienda 6 suma la misma red sin sueño para decidirlo. Si se confirma, la
+forma siguiente es que el hipocampo guarde también la actividad de la corteza en cada episodio y el sueño la restituya. Sin construir.
 
 **Limitaciones.** Dos juegos y una variante de uno: nada fuera de los juegos. El injerto y las ramas se midieron en la misma secuencia. Falta
 medir la calle cerrada, un cambio local que se ve igual y pide actos opuestos, y los controles de las ramas: un default con las mismas sinapsis y
