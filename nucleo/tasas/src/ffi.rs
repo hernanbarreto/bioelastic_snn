@@ -7,7 +7,7 @@ use std::sync::Mutex;
 
 use serde_json::{json, Value};
 
-use crate::desafios::{correr_desafios, ConfVidaDesafios};
+use crate::desafios::{correr_cadena, correr_desafios, ConfCadena, ConfVidaDesafios};
 use crate::mate::{Desempate, Funciones, Lazo};
 use crate::vida::{correr, correr_w4, ConfVida, ConfVidaW4};
 
@@ -46,7 +46,8 @@ pub(crate) fn a_c(v: Value) -> *mut c_char {
     CString::new(v.to_string()).unwrap_or_default().into_raw()
 }
 
-/// Corre una lista de vidas independientes, a lo sumo `hilos` a la vez: de un juego (tipo 0), de desafíos (1) o de W4 (2). Devuelve la lista
+/// Corre una lista de vidas independientes, a lo sumo `hilos` a la vez: de un juego (tipo 0), de desafíos (1), de W4 (2) o
+/// cadenas de llegadas (3). Devuelve la lista
 /// de resultados, en JSON; se libera con `tasas_liberar`.
 ///
 /// # Safety
@@ -59,6 +60,7 @@ pub unsafe extern "C" fn tasas_vidas(tipo: i32, json: *const u8, n: usize, hilos
         0 => varias(datos, hilos, |c: ConfVida| correr(c, fx)),
         1 => varias(datos, hilos, |c: ConfVidaDesafios| correr_desafios(c, fx)),
         2 => varias(datos, hilos, |c: ConfVidaW4| correr_w4(c, fx)),
+        3 => varias(datos, hilos, |c: ConfCadena| correr_cadena(c, fx)),
         _ => Err(format!("tipo de vida {tipo} desconocido")),
     }))
 }

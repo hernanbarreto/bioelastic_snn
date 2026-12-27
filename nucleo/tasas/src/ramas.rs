@@ -3,8 +3,11 @@
 use std::collections::VecDeque;
 
 use crate::azar::Azar;
-use crate::blas::{ddot, sdot};
+use crate::blas::{ddot, dgemv, sdot};
+use crate::mate::Funciones;
+use crate::red::{propagar, spikes, Forma};
 use crate::suficiencia::Suficiencia;
+use crate::suma::{suma, suma64};
 
 #[derive(Clone, Debug, serde::Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -18,6 +21,10 @@ pub struct ConfRamas {
     pub azar: bool,
     pub reconoce: Option<String>,
     pub practica: bool,
+    pub mantiene: bool,
+    pub igual: f64,
+    pub n_casos: usize,
+    pub papelera: bool,
 }
 
 impl Default for ConfRamas {
@@ -32,6 +39,10 @@ impl Default for ConfRamas {
             azar: false,
             reconoce: None,
             practica: false,
+            mantiene: false,
+            igual: 0.15,
+            n_casos: 32,
+            papelera: false,
         }
     }
 }
@@ -41,6 +52,60 @@ pub struct Vivos<'a> {
     pub wa: &'a mut [f64],
     pub wc: &'a mut [f64],
     pub corteza: [&'a mut [f32]; 3],
+    pub decisor: Decisor<'a>,
+}
+
+/// Lo que hace falta para saber qué haría una rama guardada en un caso, sin abrirla.
+pub struct Decisor<'a> {
+    pub forma: &'a Forma,
+    /// La corteza de todas, si las ramas son solo de la acción; si no, cada rama tiene la suya.
+    pub comun: Option<(&'a [f32], &'a [f32])>,
+    pub sentidos: &'a [usize],
+    pub k_spk: f64,
+    pub escala: f64,
+    pub temperatura: f64,
+    pub fx: Funciones,
+    /// Los spikes de las propagaciones, que se cobran como percibir.
+    pub gasto: f64,
+}
+
+impl Decisor<'_> {
+    /// La probabilidad de cada acto en cada caso, a la temperatura del genoma.
+    fn decide(&mut self, p: &Pesos, casos: &[Vec<u8>]) -> Vec<Vec<f64>> {
+        let f = self.forma;
+        let (w, b) = self.comun.unwrap_or((&p.corteza[0], &p.corteza[1]));
+        let mut e = vec![0f32; f.n_act()];
+        let nf = p.wc.len();
+        let mut phi = vec![0f64; nf];
+        casos
+            .iter()
+            .map(|u| {
+                let x: Vec<f64> = u.iter().map(|v| *v as f64 / 255.0).collect();
+                for (v, i) in e.iter_mut().zip(self.sentidos) {
+                    *v = (x[*i] as f32).clamp(0.0, 1.0);
+                }
+                propagar(f, w, b, &mut e, &self.fx);
+                self.gasto += spikes(f, self.k_spk, &e);
+                let norma = ddot(&x, &x).sqrt() + 1e-9;
+                let (ent, ocu) = phi.split_at_mut(x.len());
+                for (v, x) in ent.iter_mut().zip(&x) {
+                    *v = 3.0 * x / norma;
+                }
+                for (v, h) in ocu.iter_mut().zip(&e[f.e[1]..]) {
+                    *v = self.escala * *h as f64;
+                }
+                let mut z = vec![0f64; p.wa.len() / nf];
+                dgemv(&p.wa, &phi, &mut z);
+                z.iter_mut().for_each(|v| *v /= self.temperatura);
+                let max = z.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+                z.iter_mut().for_each(|v| *v -= max);
+                self.fx.exp(&mut z);
+                let s = suma(&z);
+                z.iter_mut().for_each(|v| *v /= s);
+                z
+            })
+            .collect()
+    }
 }
 
 #[derive(Clone, Default)]
@@ -73,6 +138,10 @@ pub struct Rama {
     k: i64,
     vueltas: i32,
     rango: Option<f64>,
+    /// Percepciones de su situación.
+    casos: Vec<Vec<u8>>,
+    /// Búsquedas seguidas en que se la probó y no se la eligió.
+    saltos: u32,
 }
 
 fn parecido(a: &[f64], b: &[f64]) -> f64 {
@@ -177,6 +246,14 @@ pub struct Ramas {
     deuda: f64,
     pub historia: Vec<(u64, &'static str, i64)>,
     xn: Vec<f32>,
+    pub mantiene: bool,
+    igual: f64,
+    n_casos: usize,
+    casos: VecDeque<Vec<u8>>,
+    /// La distancia de cada par de ramas mirado.
+    pub medidas: Vec<(u64, f64)>,
+    /// (paso, motivo, rama) de lo borrado, para medir lo que se perdió.
+    pub papelera: Option<VecDeque<(u64, &'static str, usize)>>,
 }
 
 impl Ramas {
@@ -242,6 +319,12 @@ impl Ramas {
             deuda: 0.0,
             historia: Vec::new(),
             xn: vec![0.0; lineas],
+            mantiene: c.mantiene,
+            igual: c.igual,
+            n_casos: c.n_casos,
+            casos: VecDeque::with_capacity(c.n_casos + 1),
+            medidas: Vec::new(),
+            papelera: c.papelera.then(VecDeque::new),
         })
     }
 
@@ -275,6 +358,79 @@ impl Ramas {
         2.0 * self.xn.iter().filter(|v| **v != 0.0).count() as f64
     }
 
+    /// Una percepción entera de la situación de la rama abierta, cada tau_corto pasos. Devuelve las sinapsis que cuesta.
+    pub fn caso(&mut self, x: &[f64]) -> f64 {
+        if !self.mantiene || self.prueba || self.pasos_vistos % self.cada != 0 {
+            return 0.0;
+        }
+        self.casos.push_back(x.iter().map(|v| (v * 255.0).round_ties_even().clamp(0.0, 255.0) as u8).collect());
+        if self.casos.len() > self.n_casos {
+            self.casos.pop_front();
+        }
+        x.iter().filter(|v| **v != 0.0).count() as f64
+    }
+
+    fn borrar(&mut self, i: usize, que: &'static str) {
+        self.r.retain(|q| *q != i);
+        if let Some(p) = self.papelera.as_mut() {
+            p.push_back((self.t, que, i));
+        }
+        self.historia.push((self.t, que, self.r.len() as i64));
+    }
+
+    /// La recién guardada, que es la abierta, contra todas las demás: las que deciden lo mismo se juntan.
+    fn juntar(&mut self, v: &mut Vivos) {
+        let r = self.actual.unwrap();
+        let otras: Vec<usize> =
+            self.r.iter().copied().filter(|&q| q != r && !self.todas[q].casos.is_empty() && !self.todas[r].casos.is_empty()).collect();
+        for q in otras {
+            let distancia = |casos: &[Vec<u8>], v: &mut Vivos| {
+                let a = v.decisor.decide(&self.todas[r].pesos, casos);
+                let b = v.decisor.decide(&self.todas[q].pesos, casos);
+                let filas: Vec<f64> = a.iter().zip(&b).map(|(a, b)| suma64(a.len(), &|i| 0.5 * (a[i] - b[i]).abs())).collect();
+                suma(&filas) / filas.len() as f64
+            };
+            let d = distancia(&self.todas[r].casos, v);
+            let d = d.max(distancia(&self.todas[q].casos, v));
+            self.medidas.push((self.t, format!("{d:.4}").parse().unwrap()));
+            if d > self.igual {
+                continue;
+            }
+            let (queda, sale) = if self.todas[q].alcanza && !self.todas[r].alcanza { (q, r) } else { (r, q) };
+            let m = self.n_casos / 2;
+            let ultimos = |c: &[Vec<u8>]| c[c.len().saturating_sub(m)..].to_vec();
+            let mut casos = ultimos(&self.todas[sale].casos);
+            casos.extend(ultimos(&self.todas[queda].casos));
+            let rango = self.todas[r].rango.zip(self.todas[q].rango).map(|(a, b)| a.min(b));
+            let z = &mut self.todas[queda];
+            (z.casos, z.rango, z.usada) = (casos, rango, self.t);
+            self.borrar(sale, "junta");
+            self.actual = Some(queda);
+            if queda == q {
+                return;
+            }
+        }
+    }
+
+    /// Terminó una búsqueda: las probadas que se parecían tanto o más a lo que se ve, y no se eligieron, sobraron en lo suyo.
+    fn elegida(&mut self, r: usize) {
+        let s = parecido(&self.cerca, &self.todas[r].visto);
+        for k in 0..self.aguante.len() {
+            let q = self.aguante[k].1;
+            if q != r && parecido(&self.cerca, &self.todas[q].visto) >= s {
+                self.todas[q].saltos += 1;
+            }
+        }
+        self.todas[r].saltos = 0;
+        if self.mantiene {
+            let sobran: Vec<usize> =
+                self.r.iter().copied().filter(|&q| q != r && !self.todas[q].alcanza && self.todas[q].saltos >= 2).collect();
+            for q in sobran {
+                self.borrar(q, "olvida");
+            }
+        }
+    }
+
     /// La posición de una rama entre las guardadas, o -1.
     fn lugar(&self, i: Option<usize>) -> i64 {
         i.and_then(|i| self.r.iter().position(|q| *q == i)).map_or(-1, |p| p as i64)
@@ -291,7 +447,7 @@ impl Ramas {
 
     // ------------------------------------------------------------------ guardar y abrir
     /// Lo que sabe la rama abierta, a la memoria.
-    pub fn guardar(&mut self, v: &Vivos, alcanza: bool) -> usize {
+    pub fn guardar(&mut self, v: &mut Vivos, alcanza: bool) -> usize {
         let i = match self.actual {
             None => {
                 if self.r.len() >= self.maximo {
@@ -309,6 +465,8 @@ impl Ramas {
                     k: 0,
                     vueltas: 0,
                     rango: None,
+                    casos: Vec::new(),
+                    saltos: 0,
                 });
                 let i = self.todas.len() - 1;
                 self.r.push(i);
@@ -326,7 +484,13 @@ impl Ramas {
         if self.reconoce != Reconoce::No && self.contadas >= self.minimo {
             self.todas[i].rango = Some(self.piso);
         }
+        if self.mantiene {
+            self.todas[i].casos = self.casos.iter().cloned().collect();
+        }
         self.historia.push((self.t, if alcanza { "guarda" } else { "guarda a medias" }, self.r.len() as i64));
+        if self.mantiene {
+            self.juntar(v);
+        }
         self.n
     }
 
@@ -339,6 +503,7 @@ impl Ramas {
     }
 
     fn desde(&mut self, visto: &[f64]) {
+        self.casos.clear();
         self.propio.copy_from_slice(visto);
         self.muestras.clear();
         self.abre = 0;
@@ -435,6 +600,7 @@ impl Ramas {
         self.actual = sigue.then_some(mejor);
         self.dejada = None;
         self.prueba = false;
+        self.elegida(mejor);
         let cerca = self.cerca.clone();
         self.desde(&cerca);
         let i = self.lugar(Some(mejor));
@@ -476,7 +642,9 @@ impl Ramas {
                 self.prueba = false;
                 self.cola.clear();
                 self.dejada = None;
-                self.todas[self.actual.unwrap()].usada = self.t;
+                let i = self.actual.unwrap();
+                self.todas[i].usada = self.t;
+                self.elegida(i);
                 self.anota("alcanza");
             }
             return (n, false);
