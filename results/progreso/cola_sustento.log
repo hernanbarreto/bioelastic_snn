@@ -282,3 +282,6 @@ montana sus s4302 cpu 67s final -193.860 llega False pasos_hasta 100000.000 exit
 montana default s4303 cpu 64s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1113.792
 montana sus s4303 cpu 69s final -181.720 llega False pasos_hasta 100000.000 exitos 128 alguna_cima True primer_exito 1367.000 primer_exito_episodio 7.000 episodios 531 spikes 1051.889
 montana default s4304 cpu 62s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 1026.791
+montana sus s4304 cpu 66s final -157.980 llega True pasos_hasta 98227.000 exitos 199 alguna_cima True primer_exito 5378.000 primer_exito_episodio 27.000 episodios 546 spikes 1163.379
+montana default s4305 cpu 62s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 905.692
+montana sus s4305 cpu 65s final -193.160 llega False pasos_hasta 100000.000 exitos 112 alguna_cima True primer_exito 4964.000 primer_exito_episodio 25.000 episodios 517 spikes 958.393
