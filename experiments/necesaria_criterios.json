@@ -830,10 +830,6 @@
     17000,
     17030
    ],
-   "breakout": [
-    17000,
-    17060
-   ],
    "desafios": [
     20500,
     20560
@@ -1067,5 +1063,10 @@
     "sesgos"
    ]
   }
+ },
+ "enmienda_4": {
+  "fecha": "2026-12-27",
+  "momento": "con la red reducida corriendo y antes de leer ninguna de sus vidas",
+  "breakout": "desvío: la red reducida se lee sin Breakout. En 6.35 quedó en duda con 60 pares y pide unos 1 400, así que no decide, y en Python son unas 5 h de procesador. Se corre una sola vez, al final, con la versión que quede, y no con cada intermedia. Sus semillas, 17000 a 17059, quedan libres"
  }
 }
