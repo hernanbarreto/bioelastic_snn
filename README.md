@@ -427,6 +427,21 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    desafío, acertar o fallar, como premio aparte de la energía.
 25. **Sacar lo que sobra** (metadato: 2026-12-27; rama `agent/necesaria`). La regla 11 aplicada al default: 15 de sus 27 funciones y partes nunca se probaron
    sacándolas. La prueba está preinscrita y sin correr ([6.38](#638-qué-es-necesario-auditoría-del-default)).
+26. **Guardado y a mano son dos cosas distintas** (metadato: 2026-12-27). Lo que se usa seguido está más presente; lo que se aprendió hace mucho
+   queda, menos accesible, y vuelve con poco refuerzo.
+   - **Antecedentes.** La teoría del desuso separa cuánto está guardado algo de cuán fácil es encontrarlo
+     ([Bjork y Bjork](https://bjorklab.psych.ucla.edu/research/)). La facilidad para recordar sigue a la frecuencia y a lo reciente, igual que la
+     probabilidad de volver a necesitar algo en el ambiente ([Anderson y Schooler 1991](https://doi.org/10.1111/j.1467-9280.1991.tb00174.x)).
+     En la corteza visual del ratón, las espinas que deja una experiencia persisten, y repetirla cambia las respuestas más rápido sin agregar
+     otras ([Hofer et al. 2009](https://pmc.ncbi.nlm.nih.gov/articles/PMC6485433)). Hay engramas silenciosos: la memoria está y las claves naturales no la encuentran
+     ([Roy et al. 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5699085/)).
+   - **En la red.** La vigente no tiene ese ahorro: volver a dominar CartPole le cuesta 11 493 pasos contra 8 426 la primera vez. Con ramas, 2 290 contra 8 448
+     ([6.36](#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender)).
+   - **Hipótesis.** Cada rama lleva dos valores: cuán completa está, que decide si se conserva, y cuán a mano está, que sube con el uso y baja con el
+     tiempo, y solo ordena cuál se prueba primero. No borra ni degrada. Tendría que bajar el costo de encontrar en las visitas frecuentes.
+   - **Qué no se copia.** Perder destreza por no usarla puede ser un límite del cerebro y no una ventaja: se agrega solo si mejora algo.
+   - **Prueba.** Desafíos que vuelven con frecuencias distintas, unos seguido y otros muy de vez en cuando. Controles: orden al azar y orden por lo que se ve.
+     La refuta que no baje los pasos a prueba, o que lo raro deje de volver.
 
 **Orden y alcance** (metadato: 2026-12-27). Los puntos 17, 21 y 22, salvo la práctica en copia ya construida, no empiezan hasta cerrar tres preguntas: si los recuerdos
 conviven con el sueño o sin él, si las capas pagan, y si lo aprendido sirve en un problema distinto (19, 20 y 23).
