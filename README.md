@@ -385,6 +385,19 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    prueba en copias. Un nivel empieza cuando el anterior está demostrado. En todos: el cambio se prueba en una copia, se adopta solo si gana
    en desafíos que no usó para elegirlo y no daña lo que ya sabía, se puede deshacer, y la red no puede tocar la vara con la que se la mide.
    Prueba propia del nivel (b) en adelante: el décimo desafío nuevo le cuesta menos que el primero, contra la misma red sin mejorarse.
+23. **Usar lo que sabe en problemas que nunca vio** (metadato: 2026-12-27). Es la capacidad que ordena a las otras. Cuatro pasos: entender
+   qué tipo de problema es; ver qué herramientas propias sirven; juzgar si alcanzan; y si no, aprender solo lo que falta. Se resuelve
+   nuevo con lo viejo, no solo se recuerda.
+   - **Hoy no está demostrado.** Lectura exploratoria sobre vidas ya medidas de 6.36, sin preinscribir y con semillas distintas en cada
+     grupo: dominar Pong le cuesta 28 573 pasos a la red recién nacida (20 vidas) y 26 409 a la que antes aprendió CartPole (30 vidas),
+     diferencia −2 163 [−6 182, 1 855]; con ramas, +751 [−4 858, 6 361]. Son problemas poco parecidos: no prueba que no pueda.
+   - **Tensión de diseño.** Las ramas separadas evitan el olvido porque aíslan, y lo aislado no se aprovecha en otro lado. Hipótesis: lo
+     común a varios problemas vive en las capas compartidas y lo propio de cada uno en las ramas. Depende de los puntos 19 y 20.
+   - **Prueba, por distancia creciente.** El mismo problema con otra apariencia (Pong y después atrapar: ir adonde va a caer la pelota);
+     un problema que comparte una parte; uno que combina dos (punto 21); y uno sin relación, donde debe notar que no le alcanza.
+     Controles: red recién nacida, y red con la misma experiencia en un desafío sin relación. Medidas: acierto en los
+     primeros intentos, pasos hasta dominarlo, si juzgó bien que le alcanzaba, y cuánto cambió para lograrlo.
+   - **Riesgo:** usar una herramienta equivocada porque el problema se parece por fuera. Se mide con dos que se ven igual y piden lo contrario.
 
 El orden de trabajo vigente (metadato: 2026-12-26): primero la vida de desafíos y el aprendizaje según la suficiencia
 (regla 10 de [2.5](#25-plan-de-investigación-por-etapas)), junto con la versión que reúne las piezas que ayudan
