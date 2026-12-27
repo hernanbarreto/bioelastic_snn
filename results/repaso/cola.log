@@ -2,3 +2,21 @@
 ninguno igual {'A': 0.37187699850061157, 'repasos': 0}
 bloque igual {'A': 0.7593642412138019, 'repasos': 8150}
 acoplado igual {'A': 0.781229935695628, 'repasos': 9000}
+goteo igual {'A': 0.7571560767271848, 'repasos': 7500}
+ram_tod igual {'A': 0.5967478019679522, 'repasos': 0, 'ramas': 5}
+ram_sal igual {'A': 0.5773239902474845, 'repasos': 0, 'ramas': 5}
+ram_sal_aco igual {'A': 0.7157565278149163, 'repasos': 7500, 'ramas': 3}
+== 2026-12-27T09:57:54Z experiments/exp_repaso.py banco smnist_mir ninguno,bloque,acoplado,goteo,ram_tod,ram_sal,ram_sal_aco 19000-19020
+smnist_mir ninguno 19000 {'rho': 0.0, 'muestras': 5000, 'A': 0.375, 'en_linea': 0.476, 'recien': 0.862, 'repasos': 0, 'muestras_sonda': 0, 'guardados': 0, 'spikes_por_muestra': 7842.918, 'giro_por_muestra': 0.0, 'cpu_s': 2.436}
+smnist_mir bloque 19000 {'rho': 0.0, 'muestras': 5000, 'A': 0.841, 'en_linea': 0.561, 'recien': 0.898, 'repasos': 10800, 'muestras_sonda': 5624, 'guardados': 1645, 'bytes_memoria': 473200, 'spikes_por_muestra': 22984.703, 'giro_por_muestra': 400.0, 'cpu_s': 8.052}
+smnist_mir acoplado 19000 {'rho': 2.16, 'muestras': 5000, 'A': 0.799, 'en_linea': 0.65, 'recien': 0.884, 'repasos': 10800, 'muestras_sonda': 0, 'guardados': 1645, 'bytes_memoria': 473200, 'spikes_por_muestra': 17817.579, 'giro_por_muestra': 400.0, 'cpu_s': 7.2}
+smnist_mir goteo 19000 {'rho': 0.0, 'muestras': 5000, 'A': 0.781, 'en_linea': 0.539, 'recien': 0.893, 'A_descansada': 0.781, 'repasos_del_descanso': 0, 'repasos': 7600, 'muestras_sonda': 3928, 'guardados': 1645, 'bytes_memoria': 473200, 'spikes_por_muestra': 18464.736, 'giro_por_muestra': 400.0, 'cpu_s': 5.657}
+smnist_mir ram_tod 19000 {'rho': 0.0, 'muestras': 5000, 'ramas': 4, 'completas': 2, 'si_supiera_cual': 0.722, 'elige_la_mejor': 0.57, 'A': 0.551, 'en_linea': 0.582, 'recien': 0.894, 'repasos': 0, 'muestras_sonda': 0, 'guardados': 0, 'spikes_por_muestra': 7135.515, 'giro_por_muestra': 0.0, 'cpu_s': 3.411}
+smnist_mir ram_sal 19000 {'rho': 0.0, 'muestras': 5000, 'ramas': 4, 'completas': 2, 'si_supiera_cual': 0.683, 'elige_la_mejor': 0.57, 'A': 0.514, 'en_linea': 0.486, 'recien': 0.855, 'repasos': 0, 'muestras_sonda': 0, 'guardados': 0, 'spikes_por_muestra': 8237.328, 'giro_por_muestra': 0.0, 'cpu_s': 3.223}
+smnist_mir ram_sal_aco 19000 {'rho': 2.16, 'muestras': 5000, 'ramas': 3, 'completas': 1, 'si_supiera_cual': 0.878, 'elige_la_mejor': 0.634, 'A': 0.716, 'en_linea': 0.678, 'recien': 0.899, 'repasos': 8960, 'muestras_sonda': 0, 'guardados': 1481, 'bytes_memoria': 473200, 'spikes_por_muestra': 17292.14, 'giro_por_muestra': 400.0, 'cpu_s': 6.333}
+smnist_mir ninguno 19001 {'rho': 0.0, 'muestras': 5000, 'A': 0.372, 'en_linea': 0.381, 'recien': 0.79, 'repasos': 0, 'muestras_sonda': 0, 'guardados': 0, 'spikes_por_muestra': 7382.771, 'giro_por_muestra': 0.0, 'cpu_s': 2.069}
+smnist_mir bloque 19001 {'rho': 0.0, 'muestras': 5000, 'A': 0.794, 'en_linea': 0.613, 'recien': 0.892, 'repasos': 10250, 'muestras_sonda': 5480, 'guardados': 1684, 'bytes_memoria': 473200, 'spikes_por_muestra': 20250.485, 'giro_por_muestra': 400.0, 'cpu_s': 6.271}
+smnist_mir acoplado 19001 {'rho': 2.05, 'muestras': 5000, 'A': 0.79, 'en_linea': 0.593, 'recien': 0.879, 'repasos': 10250, 'muestras_sonda': 0, 'guardados': 1684, 'bytes_memoria': 473200, 'spikes_por_muestra': 16251.56, 'giro_por_muestra': 400.0, 'cpu_s': 5.917}
+smnist_mir goteo 19001 {'rho': 0.0, 'muestras': 5000, 'A': 0.76, 'en_linea': 0.507, 'recien': 0.882, 'A_descansada': 0.76, 'repasos_del_descanso': 0, 'repasos': 8950, 'muestras_sonda': 4508, 'guardados': 1684, 'bytes_memoria': 473200, 'spikes_por_muestra': 18419.28, 'giro_por_muestra': 400.0, 'cpu_s': 6.042}
+smnist_mir ram_tod 19001 {'rho': 0.0, 'muestras': 5000, 'ramas': 3, 'completas': 1, 'si_supiera_cual': 0.749, 'elige_la_mejor': 0.652, 'A': 0.575, 'en_linea': 0.513, 'recien': 0.894, 'repasos': 0, 'muestras_sonda': 0, 'guardados': 0, 'spikes_por_muestra': 7829.052, 'giro_por_muestra': 0.0, 'cpu_s': 2.94}
+smnist_mir ram_sal 19001 {'rho': 0.0, 'muestras': 5000, 'ramas': 3, 'completas': 1, 'si_supiera_cual': 0.753, 'elige_la_mejor': 0.652, 'A': 0.573, 'en_linea': 0.513, 'recien': 0.894, 'repasos': 0, 'muestras_sonda': 0, 'guardados': 0, 'spikes_por_muestra': 7829.052, 'giro_por_muestra': 0.0, 'cpu_s': 2.804}
