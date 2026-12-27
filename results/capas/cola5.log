@@ -1130,3 +1130,14 @@ nothing to commit, working tree clean
    atrapar ambas 13200 {'final': 0.9679, 'media': 0.8699, 'gasto': 0.0005}
    atrapar explora_forma 13200 {'final': 0.986, 'media': 0.9109, 'gasto': 0.0005}
    atrapar default 13220 {'final': 0.9746, 'media': 0.8604, 'gasto': 0.0006}
+   atrapar vuelta 13220 {'final': 0.983, 'media': 0.8989, 'gasto': 0.0005}
+   atrapar explora 13220 {'final': 0.9568, 'media': 0.8353, 'gasto': 0.0006}
+   atrapar ambas 13220 {'final': 0.9847, 'media': 0.8937, 'gasto': 0.0005}
+   atrapar explora_forma 13220 {'final': 0.9445, 'media': 0.8721, 'gasto': 0.0005}
+   atrapar default 13240 {'final': 0.9694, 'media': 0.8514, 'gasto': 0.0006}
+   atrapar vuelta 13240 {'final': 0.9828, 'media': 0.9077, 'gasto': 0.0005}
+   atrapar explora 13240 {'final': 0.971, 'media': 0.8337, 'gasto': 0.0006}
+   atrapar ambas 13240 {'final': 0.9851, 'media': 0.9127, 'gasto': 0.0005}
+   atrapar explora_forma 13240 {'final': 0.984, 'media': 0.8973, 'gasto': 0.0005}
+   acrobot critico 13200 {'final': -97.2802, 'media': -187.5955, 'gasto': 0.0011}
+   acrobot vuelta_critico 13200 {'final': -94.4824, 'media': -161.9287, 'gasto': 0.001}
