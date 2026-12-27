@@ -40,6 +40,7 @@ struct Conf {
 }
 
 type Avanzar = unsafe extern "C" fn(*const u64, *mut u8, i64, i64, c_int) -> c_int;
+type Bajar = unsafe extern "C" fn(*const u64, *mut u8, i64) -> c_int;
 type Campo = unsafe extern "C" fn(*const u64, *const c_char, *mut i64, *mut i64, *mut c_int, *mut c_int) -> c_int;
 
 /// Las entradas de la biblioteca del motor.
@@ -50,6 +51,8 @@ pub struct Motor {
     campo: Campo,
     avanzar: Avanzar,
     ancho: unsafe extern "C" fn() -> c_int,
+    /// Trae los bloques enteros a la memoria del anfitrión y suelta los de la placa; en CPU no hace nada.
+    bajar: Bajar,
 }
 
 /// Lo que un mundo le da al lote: su número, sus constantes y su estado.
@@ -752,6 +755,11 @@ fn vivir<M: EnLote>(motor: Motor, c: &[ConfVida], hilos: usize, nace: impl Fn(&C
                 antes[v] = s;
             }
         }
+    }
+    // SEGURIDAD: los mismos bloques que recibió `avanzar`.
+    let e = unsafe { (b.motor.bajar)(b.plano.as_ptr(), b.datos.as_mut_ptr() as *mut u8, b.grupos as i64) };
+    if e != 0 {
+        return Err(format!("el motor del lote dio el error {e} al bajar"));
     }
     let mut r = Vec::with_capacity(c.len());
     for ((v, (mut m, mut ag)), serie) in vidas.into_iter().enumerate().zip(series) {

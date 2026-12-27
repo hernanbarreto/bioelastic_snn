@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import ctypes
 import dataclasses
+import functools
+import hashlib
 import inspect
 import json
 import os
@@ -28,6 +30,7 @@ from .cerebro import CerebroTasas
 from .genoma import NOMBRES, Genoma
 
 _RAIZ = Path(__file__).resolve().parents[2] / "nucleo" / "tasas"
+_LOTE = _RAIZ.parent / "lote"
 _SO = _RAIZ / "target" / "release" / "libnucleo_tasas.so"
 _LIB = None
 
@@ -134,6 +137,8 @@ def biblioteca() -> ctypes.CDLL:
         L.tasas_vidas.restype = ctypes.c_void_p
         L.tasas_liberar.argtypes = [ctypes.c_void_p]
         L.tasas_liberar.restype = None
+        L.tasas_lote.argtypes = [ctypes.c_char_p, ctypes.c_size_t, ctypes.c_size_t, ctypes.c_void_p]
+        L.tasas_lote.restype = ctypes.c_void_p
         _LIB = L
     return _LIB
 
@@ -158,7 +163,7 @@ _CONOCE = {"plasticidad", "compuerta", "ocultas", "eta", "amp", "resolucion", "s
 _IGNORA = {"sentidos", "rala_activas"}
 _SUENO = {"memoria", "por_asamblea", "n_dg", "k_dg", "n_sonda", "muestras", "max_ausentes", "n_ausente", "max_repasos", "chequeo",
           "margen_fiel", "k", "seguro", "bloque", "repasos_por_paso", "theta_on", "theta_off", "n_max", "n_min", "theta_ctx",
-          "prioridad", "separacion", "indice", "reposo", "goteo", "reserva", "cobra_hipocampo"}
+          "prioridad", "separacion", "indice", "reposo", "goteo", "reserva", "cobra_hipocampo", "semilla_giro"}
 
 
 def config_cerebro(kw: dict) -> dict:
@@ -245,7 +250,10 @@ def _correr(tipo: int, pedidos: list[dict], hilos: int, exacto: bool) -> list[di
 
 def vidas(pedidos: list[dict], hilos: int = 1, exacto: bool = True) -> list[dict]:
     """Corre las vidas de juego, a lo sumo `hilos` a la vez, y devuelve los resultados en el orden de los pedidos."""
-    R = _correr(0, pedidos, hilos, exacto)
+    return _con_cfg(pedidos, _correr(0, pedidos, hilos, exacto))
+
+
+def _con_cfg(pedidos: list[dict], R: list[dict]) -> list[dict]:
     for p, r in zip(pedidos, R):
         r["cfg"] = p["mundo"]["cfg"]
         if p["mundo"]["tipo"] == "pong":
@@ -256,6 +264,49 @@ def vidas(pedidos: list[dict], hilos: int = 1, exacto: bool = True) -> list[dict
 
 def vida(mundo: str, semilla: int, pasos: int, exacto: bool = True, **kw) -> dict:
     return vidas([pedido(mundo, semilla, pasos, **kw)], exacto=exacto)[0]
+
+
+class Motor(ctypes.Structure):
+    """Las entradas de una biblioteca de nucleo/lote: la de CPU hoy, la de la placa después."""
+    _fields_ = [(k, ctypes.c_void_p) for k in ("plano", "campo", "avanzar", "ancho", "bajar")]
+
+    @classmethod
+    def de(cls, ruta) -> "Motor":
+        L = ctypes.CDLL(str(ruta))
+        m = cls(*(ctypes.cast(getattr(L, "lote_" + k), ctypes.c_void_p).value for k, _ in cls._fields_))
+        m.biblioteca, m.ancho_ = L, L.lote_ancho()
+        return m
+
+
+_OPCIONES_LOTE = ("-std=c++17", "-O2", "-march=native", "-ffp-contract=off", "-fno-math-errno", "-fPIC", "-shared", "-pthread", "-Wno-psabi")
+
+
+@functools.lru_cache(None)
+def motor(*opciones: str) -> Motor:
+    """El motor del lote para CPU, compilado con g++ si las fuentes o las opciones cambiaron (unos minutos la primera vez). opciones:
+    "-DLOTE_F32", todo en 32 bits; "-DLOTE_HILOS_EN_CPU", el camino de la placa corrido en CPU."""
+    fuentes = sorted(_LOTE.glob("*.h")) + [_LOTE / "cpu.cpp"]
+    h = hashlib.sha256(" ".join(_OPCIONES_LOTE + opciones).encode() + b"".join(f.read_bytes() for f in fuentes)).hexdigest()[:16]
+    so = _RAIZ.parent / "build" / f"liblote_{h}.so"
+    if not so.exists():
+        if shutil.which("g++") is None:
+            raise RuntimeError("Falta g++ para compilar el motor del lote (nucleo/lote)")
+        so.parent.mkdir(exist_ok=True)
+        tmp = so.with_suffix(f".{os.getpid()}.tmp")
+        subprocess.run(["nice", "g++", *_OPCIONES_LOTE, *opciones, "-o", str(tmp), str(_LOTE / "cpu.cpp")], check=True)
+        tmp.replace(so)
+    return Motor.de(so)
+
+
+def lote(pedidos: list[dict], hilos: int = 1, motor_: Motor | None = None) -> list[dict]:
+    """Las mismas vidas que `vidas(pedidos, exacto=False)`, bit a bit, avanzando juntas en el motor del lote. Solo pueden diferir en la
+    semilla. Con el motor en 32 bits son otras vidas."""
+    d = json.dumps(pedidos, default=_numeros).encode()
+    m = motor_ or motor()
+    R = _leer(biblioteca().tasas_lote(d, len(d), int(hilos), ctypes.addressof(m)))
+    if isinstance(R, dict):
+        raise RuntimeError(f"lote: {R['error']}")
+    return _con_cfg(pedidos, R)
 
 
 def _agente(kw: dict, semilla: int, genoma: Genoma | None = None) -> dict:
@@ -335,5 +386,5 @@ def vidas_w4(pedidos: list[dict], hilos: int = 1, exacto: bool = True) -> list[d
     return _correr(2, pedidos, hilos, exacto)
 
 
-__all__ = ["MUNDOS", "OrdenDistinto", "SinNucleo", "biblioteca", "cadenas", "compilar", "config_cerebro", "pedido", "pedido_cadena", "pedido_desafios", "pedido_w4", "verificar", "vida", "vidas",
+__all__ = ["MUNDOS", "Motor", "OrdenDistinto", "SinNucleo", "biblioteca", "cadenas", "compilar", "config_cerebro", "lote", "motor", "pedido", "pedido_cadena", "pedido_desafios", "pedido_w4", "verificar", "vida", "vidas",
            "vidas_desafios", "vidas_w4"]

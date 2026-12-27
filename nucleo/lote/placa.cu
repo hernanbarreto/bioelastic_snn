@@ -1,5 +1,5 @@
 // El lote en una placa de NVIDIA: cada hilo es una vida, y las mismas entradas que cpu.cpp.
-//   nvcc -std=c++17 -O3 --fmad=false -shared -fPIC -o liblote_placa.so placa.cu
+//   nvcc -std=c++17 -O3 --fmad=false --prec-div=true --prec-sqrt=true --ftz=false -shared -fPIC -o liblote_placa.so placa.cu
 // --fmad=false es necesario: las FMA van escritas, y las demás operaciones se redondean una por una, como en CPU. Así la vida es la misma, bit a bit.
 #include <cstdio>
 #ifndef LOTE_SIN_CUDA
