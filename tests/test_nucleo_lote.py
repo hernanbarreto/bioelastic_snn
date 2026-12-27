@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from bioelastic.mundo import nucleo, pong
-from bioelastic.mundo.cerebro import SUENO_DEFECTO
+from bioelastic.mundo.cerebro import DEFECTO_030, SUENO_DEFECTO
 
 LOTE = Path(__file__).resolve().parents[1] / "nucleo" / "lote"
 if shutil.which("g++") is None:
@@ -22,7 +22,8 @@ PLACA = ("-DLOTE_HILOS_EN_CPU", "-DLOTE_GRUPO=8")        # un hilo por vida, com
 
 
 def _pedidos(mundo, pasos, n, prof=None, serie=0, cfg=None, desde=100, **cer):
-    P = [nucleo.pedido(mundo, s, pasos, cerebro=cer, estado=True, serie=serie, cfg=cfg) for s in range(desde, desde + n)]
+    # el lote todavía no tiene la exploración del default 0.4.0
+    P = [nucleo.pedido(mundo, s, pasos, cerebro={**DEFECTO_030, **cer}, estado=True, serie=serie, cfg=cfg) for s in range(desde, desde + n)]
     for p in P:
         if prof is not None:
             p["cerebro"]["profundidad"] = prof
@@ -67,9 +68,11 @@ def test_en_32_bits_vive():
 def test_lo_que_no_esta_da_un_error_claro():
     motor = nucleo.motor(*PLACA)
     with pytest.raises(RuntimeError, match="no está en el lote"):
-        nucleo.lote([nucleo.pedido("carro", 1, 10, cerebro={"suficiencia": True})], motor_=motor)
+        nucleo.lote([nucleo.pedido("carro", 1, 10, cerebro={**DEFECTO_030, "suficiencia": True})], motor_=motor)
+    with pytest.raises(RuntimeError, match="no está en el lote"):
+        nucleo.lote([nucleo.pedido("carro", 1, 10)], motor_=motor)          # explorar, del default 0.4.0
     with pytest.raises(RuntimeError, match="solo difieren en la semilla"):
-        nucleo.lote([nucleo.pedido("carro", 1, p) for p in (10, 20)], motor_=motor)
+        nucleo.lote([nucleo.pedido("carro", 1, p, version="v030") for p in (10, 20)], motor_=motor)
 
 
 def test_compila_para_la_placa(tmp_path):

@@ -49,8 +49,9 @@ semillas nuevas, anticipa 0.187 más, vuelve a anticipar tras reglas nuevas en 6
 plasticidad usa la velocidad propia por modo (modos=0.3) con la tasa 0.3: en W4, con 272 semillas
 nuevas, anticipa 0.952 contra 0.830 y vive 9 986 pasos más que el default anterior (salida en log-odds
 con la tasa 0.1, sin modos). Desde la versión 0.3.0 duerme: el sueño de episodios, por necesidad y seguro (README 6.26;
-SUENO_DEFECTO), que gana en los tres bancos y no daña W4 ni Pong. sueno=None es el default anterior, bit a bit. Es el
-cerebro por defecto del agente.
+SUENO_DEFECTO), que gana en los tres bancos y no daña W4 ni Pong. Desde la versión 0.4.0 la vuelta del error aprende (retro=0.0), la
+red explora cuando nada de lo que pasa enseña (explorar, silencio y sustento) y la tasa es 0.1 (README 6.35 y 6.37); con
+**DEFECTO_030 es el default 0.3.0, y sumando sueno=None el 0.2.0, bit a bit. Es el cerebro por defecto del agente.
 
 Proyección ortogonal hebbiana (etapa 5, segunda prueba; proyeccion.py): con proyeccion = tau > 0, cada
 capa plástica tiene un circuito lateral que aprende con la regla hebbiana generalizada el subespacio de
@@ -236,6 +237,9 @@ SUENO_DEFECTO = {"memoria": "episodica", "por_asamblea": 50, "n_dg": 512, "k_dg"
                  "max_ausentes": 8, "n_ausente": 100, "max_repasos": 2000, "chequeo": 50, "margen_fiel": 1e9, "k": 12,
                  "seguro": True, "bloque": 20, "repasos_por_paso": 10, "theta_on": 0.02}
 
+# lo que la versión 0.4.0 cambió (README 6.37): con estos argumentos la red es la del default 0.3.0, bit a bit
+DEFECTO_030 = {"eta": 0.3, "explorar": 0.0, "silencio": False, "sustento": False, "retro": None}
+
 
 # piezas que se pueden sacar y qué queda sin cada una (README 6.38)
 SACABLES = {
@@ -310,7 +314,7 @@ class CerebroTasas(AprendizTresFactores):
 
     def __init__(self, n_entrada: int, n_acciones: int, genoma, rng: np.random.Generator,
                  plasticidad: str = "completa", compuerta: str = "alostatica_informacion", ocultas=(32, 32),
-                 eta: float = 0.3, amp: float = 0.125, resolucion: float = 1e-6, semilla: int = 0,
+                 eta: float = 0.1, amp: float = 0.125, resolucion: float = 1e-6, semilla: int = 0,
                  escala_rasgos: float = 1.0, p_azar: float = 0.0, tau: float = 1000.0,
                  kappa: float = 0.5, tau_balance: float = 100.0, tau_error: float = 100.0,
                  sentidos=None, eps_pred: float = 0.05, theta: float = 0.7, delta: float = 0.05,
@@ -319,11 +323,11 @@ class CerebroTasas(AprendizTresFactores):
                  rala_activas: int = 16, repaso: dict | None = None, tercer_factor: float = 0.0,
                  accion_reposo: int | None = 0, compuerta_accion: dict | None = None,
                  consolidacion: dict | None = None, bajo_consumo: dict | None = None,
-                 curiosidad: float = 0.0, prospectiva=(), desconocido: float = 0.0, explorar: float = 0.0,
-                 tau_explorar: float = 4000.0, silencio: bool = False,
-                 sustento: bool = False, suficiencia: bool | dict | None = None, precios=(0.0004, 1.0e-6, 4.0e-8),
+                 curiosidad: float = 0.0, prospectiva=(), desconocido: float = 0.0, explorar: float = 1000.0,
+                 tau_explorar: float = 4000.0, silencio: bool = True,
+                 sustento: bool = True, suficiencia: bool | dict | None = None, precios=(0.0004, 1.0e-6, 4.0e-8),
                  ramas: int | dict = 0, profundidad: dict | None = None,
-                 retro: float | None = None, sin=()):
+                 retro: float | None = 0.0, sin=()):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -363,6 +367,8 @@ class CerebroTasas(AprendizTresFactores):
         self.red = _RedH3c([n_red, *ocultas, 4], eta=eta, seed=semilla, amp=amp, salida=salida)
         self.red.lineal = "rafaga" in self.sin
         self.k_spk = self.SPK_POR_UNIDAD * (1 if self.red.lineal else 1 + 3 * self.red.pb)
+        if profundidad is not None or plasticidad != "completa":
+            retro = None           # profundidad ya dice cómo es la vuelta, y sin ocultas que aprendan no hace falta
         self.prof = armar_profundidad(self.red, profundidad, retro)
         w_sig = float((profundidad or {}).get("siguiente", 0.0))
         if w_sig > 0 and prospectiva:

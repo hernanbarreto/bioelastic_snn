@@ -39,7 +39,25 @@ def test_configuracion_y_huella(tmp_path, monkeypatch):
     assert EX.VERSIONES[v] == {"eta": 0.2}
 
 
-def test_aprendiz_de_los_bancos_externos():
+@pytest.fixture
+def default_030():
+    from bioelastic.mundo.pong import BASE, base_anterior
+    base_anterior("0.3.0")
+    yield
+    BASE.clear()
+
+
+def test_aprendiz_del_default_en_los_bancos():
+    cr = EX.criterios()
+    ap, hp = EX.externo_aprendiz({"cerebro": {}}, "smnist_mir", cr)
+    assert ap == "h3c_lo_vm_se" and hp["retro"] == 0.0 and hp["eta"] == cr["externo"]["eta_default"]["smnist_mir"]
+    from bioelastic.mundo.cerebro import DEFECTO_030
+    ap, hp = EX.externo_aprendiz({"cerebro": dict(DEFECTO_030)}, "smnist_mir", cr)
+    assert ap == "h3c_lo_vm_se" and "retro" not in hp and hp["eta"] == 0.03
+    assert EX.externo_aprendiz({"cerebro": {"sueno": None, "modos": 0.0}}, "smnist_mir", cr) is None       # la vuelta va con la velocidad por modo
+
+
+def test_aprendiz_de_los_bancos_externos(default_030):
     cr = EX.criterios()
     sin = {"sueno": None}
     assert EX.externo_aprendiz({"cerebro": {}}, "smnist_mir", cr)[0] == "h3c_lo_vm_se"
@@ -126,7 +144,7 @@ def test_corrida_corta_de_punta_a_punta(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize("cerebro, cond", [({}, "se"), ({"sueno": None}, "vm")])
-def test_w4_del_default_es_la_condicion_medida(monkeypatch, cerebro, cond):
+def test_w4_del_default_es_la_condicion_medida(monkeypatch, default_030, cerebro, cond):
     """En W4, la configuración vacía es la condición «se» de exp_necesidad (el default, que duerme) y con sueno=None es
     «vm», el default anterior: la misma vida, bit a bit, en un horizonte corto."""
     from bioelastic.mundo.cerebro import SUENO_DEFECTO
