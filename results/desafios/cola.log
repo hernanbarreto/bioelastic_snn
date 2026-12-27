@@ -311,3 +311,7 @@ quietud suf_ram 11201 [('bajo', 32663, True, 0.814), ('bajo', 200000, False, 0.9
 quietud default 11202 [('bajo', 20592, True, 0.776), ('bajo', 200000, False, 0.994)] 61.4 s
 quietud suf_ram 11202 [('bajo', 23810, True, 0.795), ('bajo', 200000, False, 0.966)] 45.7 s
 quietud default 11203 [('bajo', 27311, True, 0.723), ('bajo', 200000, False, 0.981)] 100.8 s
+quietud suf_ram 11203 [('bajo', 20533, True, 0.685), ('bajo', 200000, False, 0.99)] 52.0 s
+quietud default 11204 [('bajo', 44488, True, 0.744), ('bajo', 200000, False, 0.998)] 88.7 s
+quietud suf_ram 11204 [('bajo', 33994, True, 0.689), ('bajo', 200000, False, 0.99)] 61.6 s
+quietud default 11205 [('bajo', 31155, True, 0.8), ('bajo', 200000, False, 0.971)] 95.6 s
