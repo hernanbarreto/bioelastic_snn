@@ -49,6 +49,8 @@ que se ve separa juegos y no condiciones del mismo juego: en la calle cerrada si
 Se probó en su lugar la anticipación de la corteza, la rama que mejor anticipa el símbolo que viene. Separa los juegos, pero necesita
 de 200 a 800 pasos, y lo que se ve, unos 50.
 
+Mejorar sin arruinar (candidata; practica=True): practica.py. En reposo, si todavía falla, practica en una copia de la rama abierta.
+
 Límite. A lo sumo `maximo` ramas, 8. Recordar no puede costar más que saber: descartar una rama lleva unas 5 oportunidades si falla
 0.4 veces por oportunidad, así que revisar 8 lleva 40, menos que las 65 que pide darse por satisfecha. Llena, se borra primero la
 que quedó a medio aprender y hace más que no se usa; si no hay, la completa que hace más que no se usa. Lo borrado se pierde.
@@ -62,12 +64,15 @@ from collections import deque
 
 import numpy as np
 
+from .practica import Practica
+
 
 class Rama:
-    __slots__ = ("alcanza", "pesos", "rango", "usada", "visto")
+    __slots__ = ("alcanza", "k", "n", "pesos", "rango", "usada", "visto", "vueltas")
 
     def __init__(self, pesos: list[np.ndarray], visto: np.ndarray, alcanza: bool, usada: int):
         self.pesos, self.visto, self.alcanza, self.usada = pesos, visto, bool(alcanza), int(usada)
+        self.n, self.k, self.vueltas = 0.0, 0, 0        # en reposo: oportunidades, fallos y prácticas sin mejorar (practica.py)
         self.rango: float | None = None         # el menor parecido con su media que tuvo en su situación; None si no se sabe
 
 
@@ -78,7 +83,8 @@ def parecido(a: np.ndarray, b: np.ndarray) -> float:
 
 class Ramas:
     def __init__(self, vivos: list[np.ndarray], n_lineas: int, maximo: int = 8, sosten: float = 1000.0,
-                 tau_corto: float = 100.0, tau_largo: float = 1000.0, minimo: int = 19, azar: int | None = None, reconoce: str | None = None):
+                 tau_corto: float = 100.0, tau_largo: float = 1000.0, minimo: int = 19, azar: int | None = None, reconoce: str | None = None,
+                 practica: bool = False):
         if maximo < 2:
             raise ValueError("ramas: al menos 2")
         # control: con azar = semilla, no prueba ni compara; sigue aprendiendo desde una rama guardada elegida al azar
@@ -86,6 +92,7 @@ class Ramas:
         if reconoce not in (None, "previo", "ahora"):
             raise ValueError(f"reconoce {reconoce!r}: previo o ahora")
         self.reconoce = reconoce
+        self.practica = Practica() if practica else None
         self.abre = 0                           # pasos desde que abrió esta rama
         self.intento = 0                        # pasos desde el último fallo
         self.corta = np.zeros(n_lineas)         # la media de los últimos pasos sin empezar de nuevo: con ella se mide el rango
@@ -137,6 +144,13 @@ class Ramas:
                 self.piso, self.contadas = min(self.piso, self.muestras.popleft()), self.contadas + 1
         return 2 * int(np.count_nonzero(x))
 
+    def anota(self, que: str) -> None:
+        self.historia.append((self.t, que, next((i for i, q in enumerate(self.R) if q is self.actual), -1)))
+
+    @property
+    def practicando(self) -> bool:
+        return self.practica is not None and self.practica.practicando
+
     # ------------------------------------------------------------------ guardar y abrir
     def guardar(self, alcanza: bool) -> int:
         """Lo que sabe la rama abierta, a la memoria."""
@@ -152,6 +166,7 @@ class Ramas:
             for a, w in zip(r.pesos, self.vivos):
                 a[...] = w
             r.visto, r.alcanza, r.usada = self.propio.copy(), bool(alcanza), self.t
+            r.n, r.k, r.vueltas = 0.0, 0, 0
         if self.reconoce and self.contadas >= self.minimo:
             r.rango = float(self.piso)
         self.historia.append((self.t, "guarda" if alcanza else "guarda a medias", len(self.R)))
@@ -232,6 +247,10 @@ class Ramas:
         self._deuda -= n
         if suf.fallo:
             self.intento = 0
+        if self.practica is not None:
+            q = self.practica.paso(self, suf, antes, sabe)
+            if q is not None:
+                return n + q[0], q[1]
         if self.prueba:
             self.van += 1.0 / suf.oportunidad
             self.suya = self.suya or (bool(self.reconoce) and self._normal(self.cerca, self.actual))

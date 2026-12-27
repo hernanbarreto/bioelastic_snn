@@ -628,3 +628,110 @@ def test_la_forma_de_reconocer_la_fija_el_piloto(tmp_path, monkeypatch, capsys):
             f.write_text(json.dumps({"semilla": s, "fases": [{"nombre": x, "acierto": a} for x in ["carro"] * 5 + ["carro", "bajo", "alto"]]}))
     X.fijar("reconoce")
     assert X.resolver("RAMAS,RECONOCE") == ["suf_ram", "suf_ram_rec2"]
+
+
+# ---------------------------------------------------------------- mejorar sin arruinar: practicar en una copia
+class _Practica(_Vida):
+    """Un mundo quieto donde se falla con una probabilidad que depende del peso. Practicar lo mueve `mueve` por intento."""
+
+    def __init__(self, falla, mueve, semilla=0):
+        super().__init__(practica=True)
+        self.falla, self.mueve, self.azar = falla, mueve, np.random.default_rng(semilla)
+        self.practico, self.guardado = [], []
+
+    def vivir(self, pasos):
+        r, s = self.r, self.s
+        for _ in range(pasos):
+            self.k += 1
+            antes, e = s.cerrada, 0.0
+            if self.k % 100 == 0:
+                e = -0.1 if self.azar.random() < self.falla(self.w[0]) else 0.15
+            s.paso(e - G0, G0)
+            r.paso(s, antes, s.cerrada)
+            r.ver(np.eye(4)[0])
+            if r.practicando and self.k % 100 == 0:
+                self.w += self.mueve
+            self.practico.append(r.practicando)
+            self.guardado.append(r.R[0].pesos[0][0] if r.R else 0.0)
+        return self
+
+
+def test_adopta_la_copia_que_mejora():
+    v = _Practica(lambda w: max(0.012 - 0.0002 * w, 0.0), 1.0, 3).vivir(600000)
+    assert v.que("adopta") >= 1 and v.w[0] > 40
+    cambios = np.count_nonzero(np.diff(v.guardado))
+    assert cambios == v.que("adopta")                          # lo guardado solo cambia al adoptar
+
+
+def test_no_adopta_la_copia_que_empeora_y_practica_cada_vez_menos():
+    v = _Practica(lambda w: 0.008 + 0.0005 * abs(w), 1.0, 1).vivir(800000)
+    p = np.array(v.practico, float)
+    assert v.que("adopta") == 0 and v.que("practica") >= 3 and set(v.guardado) == {0.0}
+    assert p[400000:].mean() < 0.5 * p[:200000].mean() and p.mean() < 0.25
+
+
+def test_sin_fallos_no_practica():
+    v = _Practica(lambda w: 0.0, 1.0).vivir(100000)
+    assert v.s.cerrada and v.que("practica") == 0
+
+
+def test_la_evidencia_no_se_deja_enganar_por_mirar_muchas_veces():
+    from bioelastic.mundo.practica import evidencia
+    rng, falsas = np.random.default_rng(5), 0
+    for _ in range(300):
+        k, n = [int(rng.poisson(0.009 * 200)), 0], [200.0, 0.0]
+        for _ in range(300):
+            i = int(n[1] < n[0])
+            n[i] += 10
+            k[i] += int(rng.poisson(0.09))
+            if evidencia(k[0], n[0], k[1], n[1]) >= np.log(20):
+                falsas += 1
+                break
+    assert falsas <= 0.08 * 300
+    assert evidencia(20, 1000, 4, 1000) > np.log(20) > evidencia(6, 1000, 4, 1000) and evidencia(4, 1000, 20, 1000) < 0
+    assert evidencia(0, 0, 3, 10) == 0.0
+
+
+def test_practicar_en_la_red(versiones):
+    """La copia aprende y lo guardado no cambia; dos fallos la descartan; el examen es con la original."""
+    import exp_desafios as X
+    versiones["x"] = dict(suficiencia=True, ramas=dict(maximo=4, practica=True), periodo_critico=0)
+    ag, m = D.agente(2, "x"), D.MundoDesafios([{"juego": "pong", "pasos": 9000}], 2)
+    r = ag.red
+    r.ram.minimo = 10 ** 9
+    _jugar(ag, m, 1500)
+    r.suf.premio, r.suf.costo, r.suf.M, r.suf.golpe = 0.15, 0.1, -r.suf.h, 0.0
+    _jugar(ag, m, 3)
+    g = [a.copy() for a in r.ram.R[0].pesos]
+    assert r.sabe and r.ram.actual is r.ram.R[0]
+    r.ram.actual.k = 1                                         # falló alguna vez: tiene algo que mejorar
+    _jugar(ag, m, 300)
+    assert r.ram.practicando and not r.sabe and r.suf.cerrada
+    assert all(np.array_equal(a, b) for a, b in zip(g, r.ram.R[0].pesos)) and not np.array_equal(g[2], r.red.W[1])
+    w = [x.copy() for x in _pesos(ag)]
+    X.examinar(ag, {"juego": "pong"}, 3, 200)
+    assert all(np.array_equal(a, b) for a, b in zip(w, _pesos(ag))) and r.ram.practicando
+    r.suf.A = r.suf.h + 1
+    _jugar(ag, m, 1)
+    assert r.sabe and all(np.array_equal(a, b) for a, b in zip(g, r.ram.vivos)) and r.ram.R[0].vueltas == 1
+    versiones["y"] = X.CONDICIONES["suf_ram"]
+    assert D.agente(0, "y").red.ram.practica is None
+
+
+def test_la_lectura_de_la_practica(tmp_path, monkeypatch, capsys):
+    import exp_desafios as X
+    C = X.criterios()
+    C["eleccion"] = dict(C.get("eleccion", {}), reconoce="suf_ram_rec")
+    for g in ("quieta_larga", "quieta_larga_carro"):
+        C["desafios"][{"quieta_larga": "bajo", "quieta_larga_carro": "carro"}[g]].update(racha=1, tope=4000, quedarse=0)
+        C["guiones"][g]["fases"] = [{**f, **({"pasos": 1600} if "pasos" in f else {})} for f in C["guiones"][g]["fases"]]
+        C["guiones"][g]["serie"] = 200
+    monkeypatch.setattr(X, "SALIDA", tmp_path)
+    monkeypatch.setattr(X, "criterios", lambda: C)
+    conds = X.resolver("default,RECONOCE,PRACTICA")
+    assert conds == ["default", "suf_ram_rec", "suf_ram_rec_pra"]
+    for g, s in C["enmienda_5"]["semillas"].items():
+        X.correr(g, conds, range(s["primera"][0], s["primera"][0] + 2), C)
+    r = X.leer_practica()
+    assert set(r) == {"quieta_larga", "quieta_larga_carro"}
+    assert all(q["n"] == 2 and set(q["contra default"]) == {"mejora", "ic", "no_inferior", "gana"} and "cumple" in q for q in r.values())

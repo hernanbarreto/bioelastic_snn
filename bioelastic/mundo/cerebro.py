@@ -515,6 +515,11 @@ class CerebroTasas(AprendizTresFactores):
     @property
     def sabe(self) -> bool:
         """Lo que sabe alcanza (suficiencia.py). Siempre falso sin la pieza y en el período crítico."""
+        return self._vigila and not (self.ram is not None and self.ram.practicando)
+
+    @property
+    def _vigila(self) -> bool:
+        """Cuenta fallos para notar que dejó de alcanzar: en reposo, y también mientras practica en una copia (practica.py)."""
         return self.suf is not None and self.suf.cerrada and self.cuenta["pasos"] > self.periodo_critico
 
     def _hambre(self, E: float) -> float:
@@ -549,7 +554,7 @@ class CerebroTasas(AprendizTresFactores):
 
     def _resultado(self, simbolo: int, valido: bool, necesidad: float, E: float | None = None) -> None:
         if self.suf is not None and E is not None and self._E_prev is not None:
-            antes = self.sabe
+            antes = self._vigila
             b, s, y = self.precios      # lo que gastó en el paso anterior, que el mundo ya cobró
             # la sorpresa es la de g3: el error de anticipación reciente pasó al habitual
             self.suf.paso(E - self._E_prev, b + s * self._spk + y * self._syn,
@@ -561,7 +566,7 @@ class CerebroTasas(AprendizTresFactores):
         self._syn = 0
         c = self.cuenta
         if self.ram is not None and antes is not None and c["pasos"] > self.periodo_critico:
-            n, otra = self.ram.paso(self.suf, antes, self.sabe)
+            n, otra = self.ram.paso(self.suf, antes, self._vigila)
             self._syn += n
             c["syn_ramas"] += n
             if otra:                    # las trazas eran de los pesos de la otra rama

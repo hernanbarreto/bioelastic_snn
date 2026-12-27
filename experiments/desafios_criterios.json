@@ -192,6 +192,32 @@
    ],
    "examen": 4000,
    "adelanto": true
+  },
+  "quieta_larga": {
+   "fases": [
+    {
+     "de": "bajo",
+     "quedarse": 0
+    },
+    {
+     "de": "bajo",
+     "pasos": 400000
+    }
+   ],
+   "serie": 20000
+  },
+  "quieta_larga_carro": {
+   "fases": [
+    {
+     "de": "carro",
+     "quedarse": 0
+    },
+    {
+     "de": "carro",
+     "pasos": 400000
+    }
+   ],
+   "serie": 20000
   }
  },
  "por_que_estos_desafios": {
@@ -563,5 +589,52 @@
   "cambio_de_la_corteza": "8 % y 25 %",
   "cambio_de_lo_que_decide": "27 % y 68 %: no cumple el 10 %. Abrir otra rama cuenta como cambio de pesos, y esta medida no lo separa de aprender",
   "acierto": "Pong 0.992 contra 0.970, gana. CartPole 0.978 contra 0.991: peor en las 20 vidas, -0.0135, IC 97.5 % [-0.0183, -0.0087]. Es menor que el margen del 10 % y no veta, pero es real: el doble de caídas o más, 11.2 contra 4.4 en 500 episodios. Es el precio de darse por satisfecha: el default sigue puliendo lo que ya alcanzaba"
+ },
+ "enmienda_5": {
+  "cuando": "2026-12-27, antes de correr ninguna vida con estas semillas",
+  "principio": "suficiente es el máximo alcanzable, no lo justo para vivir (README 2.5, regla 10)",
+  "origen": "en la quietud, descansar dejó 0.978 en CartPole contra 0.991 del default, y 0.992 contra 0.970 en Pong",
+  "pieza": "ramas=dict(..., practica=True); bioelastic/mundo/practica.py. La forma de reconocer es la que elija la enmienda 4",
+  "cuenta": {
+   "muestra_fija": "para distinguir 0.978 de 0.991 con potencia 0.8 hacen falta 1 116 episodios por política con una cola, 446 000 pasos entre las dos",
+   "secuencial": "con la regla de la pieza y el registro que la original ya juntó, simulado: esa misma mejora se adopta en una mediana de 160 000 a 210 000 pasos de comparación, y dentro de 480 000 en el 61 a 76 % de las veces. Una copia que falla cinco o seis veces menos, 0.004 por episodio, en 95 000 a 133 000 pasos, 97 a 99 %",
+   "practicar": "de las curvas del default: en CartPole la mejora llega en 10 000 a 20 000 pasos de seguir aprendiendo. Lo caro es demostrarla y no lograrla",
+   "falsas": "con fallos iguales adopta del 2 al 4 %, en 8 casos de 250 simulaciones",
+   "esquema_entero": "simulado con las curvas medidas, 400 000 pasos, fallos por oportunidad al final: CartPole 0.0033, contra 0.0095 de descansar y 0.0019 de seguir; Pong 0.0078, contra 0.0076 y 0.0137. Supone que una copia quieta falla lo que fallaba al detenerse. En CartPole se espera recuperar la mayor parte de la brecha y no toda",
+   "costo_de_practicar": "en Pong, con las mismas curvas, la copia falla 0.034 por oportunidad y la original 0.0076: practicar el 8 % de 400 000 pasos cuesta unos 10 errores más, 1 de energía, y unos 9 de aprender, contra unos 670 que se cobran. En CartPole la copia falla menos que la original y sus errores no cuestan de más"
+  },
+  "condiciones": "default de la rama (0.2, sin sueño: el default de main cambió después y se fusiona al terminar estas colas), la forma elegida en la enmienda 4, y la misma con práctica. Pareadas por semilla",
+  "guiones": "quieta_larga y quieta_larga_carro: 400 000 pasos después de dominar",
+  "semillas": {
+   "quieta_larga": {
+    "primera": [
+     13000,
+     13020
+    ],
+    "ampliacion": [
+     13020,
+     13040
+    ]
+   },
+   "quieta_larga_carro": {
+    "primera": [
+     13100,
+     13120
+    ],
+    "ampliacion": [
+     13120,
+     13140
+    ]
+   }
+  },
+  "margen": {
+   "quieta_larga": 0.011,
+   "quieta_larga_carro": 0.0067
+  },
+  "medida_principal": "acierto del último cuarto de la vida, no inferior al que descansa y al que sigue aprendiendo, en los dos mundos: el extremo malo del IC del 97.5 % queda dentro del margen, que es la mitad de la brecha medida en la quietud. El margen del 10 % de la regla 9 no sirve acá: es ocho veces la brecha",
+  "energia": "la de aprender del último cuarto es la mitad o menos que la del primero, con el IC del 97.5 % de la diferencia entero sobre 0",
+  "se_informa": "adopciones, oportunidades practicadas y fallos pagados por la copia, por vida",
+  "si_no_llega": "si en CartPole queda debajo del que sigue aprendiendo, se dice cuánta brecha cerró. No se agranda la práctica mirando estas vidas",
+  "semillas_de_diseno": "10040 y 10041, una vida de 200 000 pasos por mundo, para ver que el mecanismo corre. No cuentan"
  }
 }

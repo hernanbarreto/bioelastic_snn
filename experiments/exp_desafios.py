@@ -44,6 +44,9 @@ for _b, _s in (("suf", True), ("suf_alerta", dict(alerta=True))):
         f"{_b}_ram": dict(suficiencia=_s, ramas=8),              # recordar antes de aprender
         f"{_b}_ram_rec": dict(suficiencia=_s, ramas=dict(maximo=8, reconoce="previo")),   # y reconoce por lo que ve
         f"{_b}_ram_rec2": dict(suficiencia=_s, ramas=dict(maximo=8, reconoce="ahora")),
+        f"{_b}_ram_pra": dict(suficiencia=_s, ramas=dict(maximo=8, practica=True)),       # y practica en una copia
+        f"{_b}_ram_rec_pra": dict(suficiencia=_s, ramas=dict(maximo=8, reconoce="previo", practica=True)),
+        f"{_b}_ram_rec2_pra": dict(suficiencia=_s, ramas=dict(maximo=8, reconoce="ahora", practica=True)),
         f"{_b}_ram_azar": dict(suficiencia=_s, ramas=dict(maximo=8, azar=True)),   # control: recuerda una al azar
         f"{_b}_con": dict(suficiencia=_s, consolidacion=_CON),
         f"{_b}_con3": dict(suficiencia=_s, consolidacion={**_CON, "tau": 3000.0}),
@@ -124,6 +127,9 @@ def examinar(ag, d: dict, semilla: int, pasos: int, ojo: str = "comun", cobro: f
     if q.red.ram is None:
         q.red.suf = None
     else:           # con ramas, lo que sabe incluye recordar: prueba lo guardado y no aprende. Los fallos de buscar cuentan
+        if q.red.ram.practica is not None:      # con la original puesta, y sin practicar
+            q.red.ram.practica.cancelar(q.red.ram)
+            q.red.ram.practica = None
         if not q.red.sabe:
             q.red.ram.guardar(False)
         q.red.suf.cerrada, q.red.suf.A, q.red.ram.prueba = True, 0.0, False
@@ -242,6 +248,9 @@ def vivir(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
     if ag.red.ram is not None:
         q = ag.red.ram
         out["ramas"] = q.historia
+        if q.practica is not None:
+            out["practica"] = {"oportunidades": q.practica.practicado, "fallos_practicando": q.practica.pagados[0],
+                               "fallos_en_sus_turnos": q.practica.pagados[1], "adopta": sum(h[1] == "adopta" for h in q.historia)}
         out["ramas_guardadas"] = {"total": len(q.R), "completas": sum(r.alcanza for r in q.R),
                                   "maximo": max([h[2] for h in q.historia if h[1].startswith("guarda")], default=0),
                                   "veces_que_aprende": sum(h[1] == "aprende" for h in q.historia),
@@ -478,6 +487,38 @@ def leer_reconocer() -> dict:
     return out
 
 
+def leer_practica() -> dict:
+    """Enmienda 5: practicar en una copia, contra descansar y contra seguir aprendiendo, en una vida larga y quieta."""
+    C = criterios()
+    e, p = C["enmienda_5"], C["eleccion"]["reconoce"] + "_pra"
+    out = {}
+    for g, sem in e["semillas"].items():
+        V = {c: cargar(g, c, list(sem.values())) for c in ("default", C["eleccion"]["reconoce"], p)}
+        S = [s for s in sorted(set.intersection(*(set(v) for v in V.values()))) if all(v[s]["fases"][0]["domina"] for v in V.values())]
+        if len(S) < 2:
+            continue
+
+        def tramo(r, a, b, k):          # media de k en la parte [a, b) de la fase quieta
+            q = [x for x in r["serie"] if x["fase"] == 1]
+            return float(np.mean([x[k] for x in q[int(a * len(q)):int(b * len(q))]]))
+        f = {c: np.array([1 - np.mean([z == "1" for z in v[s]["fases"][1]["intentos"][-len(v[s]["fases"][1]["intentos"]) // 4:]]) for s in S])
+             for c, v in V.items()}
+        o = out[g] = {"n": len(S), "acierto_final": {c: float(1 - x.mean()) for c, x in f.items()}, "margen": e["margen"][g]}
+        for c in V:
+            if c != p:
+                i = ic(f[c] - f[p])
+                o[f"contra {c}"] = {"mejora": float((f[c] - f[p]).mean()), "ic": i, "no_inferior": bool(i[0] > -e["margen"][g]), "gana": bool(i[0] > 0)}
+        a, b = (np.array([tramo(V[p][s], x, y, "energia_aprender") for s in S]) for x, y in ((0, 0.25), (0.75, 1)))
+        d = np.array([tramo(V["default"][s], 0, 1, "energia_aprender") for s in S])
+        o["energia_de_aprender"] = {"primer_cuarto": float(a.mean()), "ultimo_cuarto": float(b.mean()), "baja_ic": ic(a - b),
+                                    "default_media": float(d.mean()), "baja": bool(ic(a - b)[0] > 0 and b.mean() <= 0.5 * a.mean())}
+        o["practica_por_vida"] = {s: V[p][s]["practica"] for s in S}
+        o["cumple"] = bool(all(o[f"contra {c}"]["no_inferior"] for c in V if c != p) and o["energia_de_aprender"]["baja"])
+    (SALIDA / "informe_practica.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    print(json.dumps(_redondo(out), indent=1, ensure_ascii=False))
+    return out
+
+
 def informe(piezas=None) -> dict:
     C = criterios()
     M = {g: list(v.values()) for g, v in C["semillas_medicion"].items()}
@@ -682,7 +723,7 @@ def resolver(conds: str) -> list[str]:
     """PIEZA, PROTECCION y TAU3 son las elegidas por regla."""
     E = criterios().get("eleccion", {})
     v = {"PIEZA": E.get("pieza"), "PROTECCION": E.get("proteccion"), "TAU3": str(E.get("proteccion")).replace("_con", "_con3"),
-         "RECONOCE": E.get("reconoce"), "RAMAS": E.get("ramas"), "RAMAS_AZAR": f"{E.get('ramas')}_azar"}
+         "RECONOCE": E.get("reconoce"), "PRACTICA": f"{E.get('reconoce')}_pra", "RAMAS": E.get("ramas"), "RAMAS_AZAR": f"{E.get('ramas')}_azar"}
     out = list(dict.fromkeys(v.get(c, c) for c in conds.split(",")))
     if any(c not in CONDICIONES for c in out):
         sys.exit(f"condición sin definir: {out}")
@@ -696,4 +737,4 @@ if __name__ == "__main__":
     elif sys.argv[1] == "fijar":
         fijar(sys.argv[2])
     else:
-        {"validez": validez, "informe": informe, "piloto": piloto, "refutar": refutar, "reconocer": leer_reconocer}[sys.argv[1]]()
+        {"validez": validez, "informe": informe, "piloto": piloto, "refutar": refutar, "reconocer": leer_reconocer, "practicar": leer_practica}[sys.argv[1]]()
