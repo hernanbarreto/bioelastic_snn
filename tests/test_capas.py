@@ -380,3 +380,26 @@ def test_los_modos_apilados_son_los_del_cerebro():
         assert np.allclose(x, y, atol=2e-3 * np.abs(X).max())
     assert a.pasos == 700 * 4 // 5 // 64 and all(np.allclose(a.H[s], v.circ[1].H, atol=1e-3) for s, v in enumerate(b))
     assert list(a.acotados) == [v.circ[1].pasos_acotados for v in b]
+
+
+def test_el_espejo_no_cambia_lo_que_calcula():
+    from pila_capas import reflejar
+    p = Pila(8, [("llena", 9)] * 2, 4, [0, 1], "h3c", 0.05, kp=0.0, columna=1.0, azar_ida=0.3)
+    for c in p.con:
+        c.b += np.random.default_rng(1).normal(0.6, 0.8, c.b.shape).astype(np.float32)
+    X = np.random.default_rng(0).random((60, 8), np.float32)
+    Z, o, spk, _ = p.codigos(X)
+    reflejar(p)([z.mean(1) for z in Z])
+    Z2, o2, spk2, _ = p.codigos(X)
+    assert np.abs(o - o2).max() < 1e-5 and (spk2 < spk).all() and max(z.mean(1).max() for z in Z2) <= 0.5 + 1e-5
+
+
+def test_el_costo_baja_la_actividad_y_apagado_no_cambia_nada():
+    X, y = np.random.default_rng(0).random((400, 2, 1, 8), np.float32), np.random.default_rng(1).integers(4, size=(400, 2, 1))
+    R = []
+    for kw in ({}, dict(costo=0.0), dict(costo=0.2)):
+        p = Pila(8, [("llena", 9)] * 2, 4, [0, 1], "h3c", 0.05, kp=0.0, **kw)
+        for a, b in zip(X, y):
+            p.aprender(a, b)
+        R.append((p.con[0].W.copy(), p.codigos(X[:, 0, 0])[2]))
+    assert (R[0][0] == R[1][0]).all() and (R[2][1] < 0.8 * R[0][1]).all()

@@ -938,3 +938,4 @@
    carro capv 13180 {'final': 480.3992, 'media': 447.5919, 'gasto': 0.0008}
    carro cap 13180 {'final': 476.358, 'media': 445.2393, 'gasto': 0.0006}
    carro cap3 13180 {'final': 463.7911, 'media': 432.8225, 'gasto': 0.0009}
+   montana default 13000 {'final': -198.5752, 'media': -199.6622, 'gasto': 0.001}

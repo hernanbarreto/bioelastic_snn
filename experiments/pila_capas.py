@@ -148,6 +148,8 @@ class Pila:
     control        separa la dirección del error que baja de su tamaño (pide kp). Con la vuelta que aprende y la fija al azar en la misma
                    red, cada muestra y cada capa: "tamano", la dirección de la fija con la norma de la que aprende; "direccion", la
                    dirección de la que aprende con la norma de la fija.
+    costo > 0      cada spike cuesta: una inhibición tónica en el apical de las ocultas, u_l -= costo, la misma en todas. Es la derivada local
+                   de costo por la suma de las tasas. El núcleo en Rust no la tiene: con costo, en Python.
     vueltas > 1    cada capa tiene además sinapsis laterales R sobre su propia actividad de la vuelta anterior. La salida anticipa en
                    cada vuelta y cada vuelta aprende con su propio error, sin guardar la historia (nada de retropropagar en el
                    tiempo). En bp, la retropropagación en el tiempo completa. Con quieta > 0 una muestra para cuando su salida cambió
@@ -156,7 +158,7 @@ class Pila:
 
     def __init__(self, entrada, capas, n_out, semillas, regla="h3c", eta=0.1, lectura="ultima", relevo=1.0, directo=0.0,
                  kp=None, modos=None, amp=0.125, gain=4.0, abajo=0.0, espejo=False, vueltas=1, quieta=0.0, columna=0.0,
-                 azar_ida=1.0, entrada_lineal=False, siguiente=0.0, blanco="propia", eta_p=0.1, control=None):
+                 azar_ida=1.0, entrada_lineal=False, siguiente=0.0, blanco="propia", eta_p=0.1, control=None, costo=0.0):
         self.regla, self.lectura, self.amp, self.gain = regla, lectura, amp, gain
         self.semillas = list(semillas)
         S = self.S = len(self.semillas)
@@ -212,6 +214,8 @@ class Pila:
             self.guardados, self.azar_b = [], np.random.default_rng(97)
         if self.vueltas > 1:
             self.R = [np.stack([(a.standard_normal((c.pos, c.C, c.C)) * azar_ida / np.sqrt(c.C)).astype(F) for a in azar]) for c in self.con]
+        self.costo = _por_miembro(costo, S)
+        self.con_costo = bool(np.any(self.costo))
         self.control = control
         if control is not None:
             if control not in ("tamano", "direccion") or kp is None or lectura != "ultima" or self.con_directo or self.con_abajo:
@@ -292,6 +296,8 @@ class Pila:
                     u = u + self.relevo * self.con[l + 1].vuelta(D[l + 1], self.Y[l])
                 if self.con_abajo:
                     u = u + self.abajo * self._error_abajo(l, E)[1]
+            if self.con_costo and not exacta:
+                u = u - self.costo
             e = E[l + 1]
             if regla == "h3c":
                 p = np.clip(0.5 + self.amp * self.gain * (1.0 - e) * u, 0.0, 1.0)
@@ -462,6 +468,22 @@ def estado_lateral(p):
     if p.modos is None:
         return None
     return [[[float(m.acotados[s] / max(1, m.pasos)), float(np.linalg.norm(m.H[s], axis=1).max())] for m in p.modos] for s in range(p.S)]
+
+
+def reflejar(p):
+    """Cada oculta que dispara más de la mitad del tiempo se cambia por su espejo, 1 - e, sin cambiar lo que la red calcula: sus pesos de
+    entrada, -W, y su sesgo, 1 - b (con ganancia 4 y umbral 2, sig(-z)); la capa que la lee, -W, y su sesgo, + W. Es el gasto que sobra solo por
+    el signo con que quedó la unidad. rate: la tasa media de cada una, por capa (S, n). Solo capas completas y la lectura de la última."""
+    def espejo(rate):
+        for l, c in enumerate(p.con):
+            m = (rate[l] > 0.5)[:, None]                                    # (S, 1, n)
+            sig = np.where(m, -1.0, 1.0).astype(F)
+            c.W *= sig[..., None]
+            c.b[...] = np.where(m[:, :, None], 4.0 / p.gain - c.b, c.b)
+            a = p.con[l + 1] if l + 1 < p.L else p.sal
+            a.b += (a.W * m[:, :, None]).sum(3)[:, :, None]
+            a.W *= sig[:, :, None]
+    return espejo
 
 
 def aumentar(X):
