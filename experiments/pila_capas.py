@@ -71,14 +71,33 @@ class Conexion:
         return (self.sel @ U.T).T.reshape(S, B, self.n_in)
 
 
+def _por_miembro(v, S):
+    """Un hiperparámetro igual para todos, o uno por miembro de la pila: (S, 1, 1)."""
+    v = np.asarray(v, F)
+    return np.broadcast_to(v.reshape(-1, 1, 1), (S, 1, 1)).copy()
+
+
 class Pila:
+    """Miembros independientes: semillas[s] fija los pesos del miembro s, y eta, relevo, directo, abajo y kp pueden ser uno por
+    miembro, así un barrido entero corre junto.
+
+    abajo > 0      cada capa anticipa la actividad de la de abajo, r = sig(gain (P e_l + c) - 2), y aprende de ese error por una
+                   vuelta propia: u_l += abajo Q (e_{l-1} - r). P aprende con la regla delta. Con espejo, Q = P^T (el techo).
+    vueltas > 1    cada capa tiene además sinapsis laterales R sobre su propia actividad de la vuelta anterior. La salida anticipa en
+                   cada vuelta y cada vuelta aprende con su propio error, sin guardar la historia (nada de retropropagar en el
+                   tiempo). En bp, la retropropagación en el tiempo completa. Con quieta > 0 una muestra para cuando su salida cambió
+                   menos que eso en una vuelta (solo cuenta el gasto y congela su respuesta).
+    """
+
     def __init__(self, entrada, capas, n_out, semillas, regla="h3c", eta=0.1, lectura="ultima", relevo=1.0, directo=0.0,
-                 kp=None, modos=None, amp=0.125, gain=4.0, eta_salida=None):
-        self.regla, self.eta, self.lectura = regla, float(eta), lectura
-        self.relevo, self.directo, self.kp, self.amp, self.gain = float(relevo), float(directo), kp, amp, gain
-        self.eta_salida = float(eta if eta_salida is None else eta_salida)
+                 kp=None, modos=None, amp=0.125, gain=4.0, abajo=0.0, espejo=False, vueltas=1, quieta=0.0):
+        self.regla, self.lectura, self.amp, self.gain = regla, lectura, amp, gain
         self.semillas = list(semillas)
         S = self.S = len(self.semillas)
+        self.eta, self.relevo, self.directo, self.abajo = (_por_miembro(v, S) for v in (eta, relevo, directo, abajo))
+        self.con_directo, self.con_relevo, self.con_abajo = (bool(np.any(v)) for v in (self.directo, self.relevo, self.abajo))
+        self.kp = None if kp is None else _por_miembro(kp, S)[:, None]
+        self.espejo, self.vueltas, self.quieta = bool(espejo), int(vueltas), float(quieta)
         azar = [np.random.default_rng(int(s)) for s in self.semillas]
         grilla = entrada if isinstance(entrada, tuple) else None
         n_in = int(np.prod(entrada))
@@ -99,6 +118,13 @@ class Pila:
         # la vuelta: Y[l] de la capa l + 1 a la l, con la conectividad de la ida; F_[l] de la salida a la l
         self.Y = [np.stack([(a.standard_normal(c.W.shape[1:]) / np.sqrt(c.C)).astype(F) for a in azar]) for c in self.con[1:]]
         self.F_ = [np.stack([(a.standard_normal((1, n_out, n)) / np.sqrt(n)).astype(F) for a in azar]) for n in self.n]
+        if self.con_abajo:
+            # P con la forma de W: de C unidades a las entradas de su parche; Q, la vuelta del error de la de abajo
+            self.P = [np.stack([(a.standard_normal(c.W.shape[1:]) * 0.1 / np.sqrt(c.C)).astype(F) for a in azar]) for c in self.con]
+            self.c = [np.zeros((S, c.pos, 1, c.fan), F) for c in self.con]
+            self.Q = [np.stack([(a.standard_normal(c.W.shape[1:]) / np.sqrt(c.C)).astype(F) for a in azar]) for c in self.con]
+        if self.vueltas > 1:
+            self.R = [np.stack([(a.standard_normal((c.pos, c.C, c.C)) / np.sqrt(c.C)).astype(F) for a in azar]) for c in self.con]
         self.modos = None
         if modos:
             from bioelastic.dendritas.modos import VelocidadPorModo
@@ -107,41 +133,69 @@ class Pila:
 
     # ------------------------------------------------------------------
     def sinapsis(self):
-        return int(sum(c.W[0].size for c in (*self.con, self.sal)))
+        """Sinapsis de ida, por miembro: las que deciden. Las de aprender (vuelta, anticipar) se informan aparte."""
+        return int(sum(c.W[0].size for c in (*self.con, self.sal)) + (sum(r[0].size for r in self.R) if self.vueltas > 1 else 0))
 
-    def forward(self, X):
+    def sinapsis_de_aprender(self):
+        n = sum(y[0].size for y in self.Y) if self.con_relevo else 0
+        n += sum(f[0].size for f in self.F_) if self.con_directo else self.F_[-1][0].size
+        return int(n + (sum(2 * p[0].size for p in self.P) if self.con_abajo else 0))
+
+    def _sig(self, z):
+        return (1.0 / (1.0 + np.exp(np.clip(2.0 - self.gain * z, -60, 60)))).astype(F)
+
+    def pasada(self, X, antes=None):
+        """Una vuelta por todas las capas. antes: las actividades de la vuelta anterior."""
         E, G = [np.asarray(X, F)], []
-        for c in self.con:
+        for l, c in enumerate(self.con):
             g = c.juntar(E[-1])
             G.append(g)
-            E.append((1.0 / (1.0 + np.exp(2.0 - self.gain * c.ida(g)))).astype(F))
+            a = c.ida(g)
+            if antes is not None:
+                r = c.partir(antes[l + 1]) @ self.R[l].transpose(0, 1, 3, 2)
+                a = a + r.transpose(0, 2, 1, 3).reshape(a.shape)
+            E.append(self._sig(a))
         lee = np.concatenate(E[1:], 2) if self.lectura == "todas" else E[-1]
         G.append(self.sal.juntar(lee))
-        y = (1.0 / (1.0 + np.exp(2.0 - self.gain * self.sal.ida(G[-1])))).astype(F)
-        return E, G, y
+        return E, G, self._sig(self.sal.ida(G[-1]))
 
-    def deltas(self, E, y, T, regla=None):
+    def forward(self, X):
+        """Todas las vueltas: lista de (E, G, y)."""
+        V = [self.pasada(X)]
+        for _ in range(1, self.vueltas):
+            V.append(self.pasada(X, V[-1][0]))
+        return V
+
+    def deltas(self, E, y, T, regla=None, futuro=None):
+        """El cambio que pide cada capa en una vuelta. futuro: los de la vuelta siguiente (solo bp, retropropagar en el tiempo)."""
         regla = regla or self.regla
         L = self.L
         dL = T - y
         D = [None] * L
         if regla == "res":
             return D, dL
+        exacta = regla == "bp"
         for l in range(L - 1, -1, -1):
             u = 0.0
-            exacta = regla == "bp"
-            if self.lectura == "todas":
-                if exacta:
-                    u = u + dL @ self.sal.W[:, 0][:, :, self.corte[l]:self.corte[l + 1]]
-                elif self.directo:
-                    u = u + self.directo * (dL @ self.F_[l][:, 0])
-            elif l == L - 1:
-                u = dL @ (self.sal.W[:, 0] if exacta else self.F_[l][:, 0])
-            elif self.directo and not exacta:
-                u = u + self.directo * (dL @ self.F_[l][:, 0])
-            if l < L - 1 and (exacta or self.relevo):
-                u = u + (1.0 if exacta else self.relevo) * self.con[l + 1].vuelta(D[l + 1],
-                                                                                 self.con[l + 1].W if exacta else self.Y[l])
+            if exacta:
+                if self.lectura == "todas":
+                    u = dL @ self.sal.W[:, 0][:, :, self.corte[l]:self.corte[l + 1]]
+                elif l == L - 1:
+                    u = dL @ self.sal.W[:, 0]
+                if l < L - 1:
+                    u = u + self.con[l + 1].vuelta(D[l + 1], self.con[l + 1].W)
+                if futuro is not None:
+                    c = self.con[l]
+                    u = u + (c.partir(futuro[l]) @ self.R[l]).transpose(0, 2, 1, 3).reshape(E[l + 1].shape)
+            else:
+                if l == L - 1 and self.lectura == "ultima":
+                    u = dL @ self.F_[l][:, 0]
+                elif self.con_directo:
+                    u = self.directo * (dL @ self.F_[l][:, 0])
+                if l < L - 1 and self.con_relevo:
+                    u = u + self.relevo * self.con[l + 1].vuelta(D[l + 1], self.Y[l])
+                if self.con_abajo:
+                    u = u + self.abajo * self._error_abajo(l, E)[1]
             e = E[l + 1]
             if regla == "h3c":
                 p = np.clip(0.5 + self.amp * self.gain * (1.0 - e) * u, 0.0, 1.0)
@@ -150,32 +204,62 @@ class Pila:
                 D[l] = (self.gain * e * (1.0 - e) * u).astype(F)
         return D, dL
 
+    def _error_abajo(self, l, E):
+        """(error de anticipar la capa de abajo, por posición; ese error de vuelta en la capa l)."""
+        c = self.con[l]
+        z = c.partir(E[l + 1])
+        g = c.juntar(E[l])
+        a = z @ self.P[l] + self.c[l]
+        err = g - (a if l == 0 and c.idx is not None else self._sig(a))      # la entrada de imagen es lineal; el resto, tasas
+        u = err @ (self.P[l] if self.espejo else self.Q[l]).transpose(0, 1, 3, 2) / np.sqrt(c.fan)
+        return err, u.transpose(0, 2, 1, 3).reshape(E[l + 1].shape)
+
     def _traza(self, j, G):
         """La traza presináptica con los modos fuertes frenados (README 6.14), por semilla, en las capas completas."""
         if self.modos is None or self.modos[0][j] is None:
             return G, None
-        X = np.stack([self.modos[s][j].traza(1, VelocidadAumentar(G[s, 0])) for s in range(self.S)])
+        X = np.stack([self.modos[s][j].traza(1, aumentar(G[s, 0])) for s in range(self.S)])
         return X[:, None, :, :-1].astype(F), X[:, None, :, -1:].astype(F)
 
     def aprender(self, X, y):
         """Un lote: X (S, B, n), y (S, B). Devuelve los aciertos (S, B) de antes de aprender."""
-        E, G, o = self.forward(X)
+        V = self.forward(X)
         S, B = y.shape
-        T = np.zeros_like(o)
+        T = np.zeros_like(V[-1][2])
         np.put_along_axis(T, y[:, :, None], 1.0, 2)
-        D, dL = self.deltas(E, o, T)
-        for j, (c, d) in enumerate(zip((*self.con, self.sal), (*D, dL))):
-            if d is None:
-                continue
-            Xh, uno = self._traza(j, G[j])
-            eta = (self.eta_salida if j == self.L else self.eta) / B
-            dp = c.partir(d)
-            dW = eta * (dp.transpose(0, 1, 3, 2) @ Xh)
-            c.W += dW
-            c.b += eta * (dp if uno is None else dp * uno).sum(2, keepdims=True)
-            if self.kp is not None:
-                self._vuelta_aprende(j, c, dW)
-        return o.argmax(2) == y
+        K = len(V)
+        eta4 = (self.eta / (B * K))[:, None]
+        fut, cambios = None, []
+        for k in range(K - 1, -1, -1):
+            E, G, o = V[k]
+            D, dL = self.deltas(E, o, T, futuro=fut)
+            fut = D
+            cambios.append((k, D, dL))
+        for k, D, dL in cambios:
+            E, G, _ = V[k]
+            if self.con_abajo:
+                ab = [self._error_abajo(l, E)[0] for l in range(self.L)]
+            for j, (c, d) in enumerate(zip((*self.con, self.sal), (*D, dL))):
+                if d is None:
+                    continue
+                Xh, uno = self._traza(j, G[j])
+                dp = c.partir(d)
+                dW = eta4 * (dp.transpose(0, 1, 3, 2) @ Xh)
+                c.W += dW
+                c.b += eta4 * (dp if uno is None else dp * uno).sum(2, keepdims=True)
+                if j < self.L and k > 0:
+                    self.R[j] += eta4 * (dp.transpose(0, 1, 3, 2) @ c.partir(V[k - 1][0][j + 1]))
+                if self.kp is not None:
+                    self._vuelta_aprende(j, c, dW)
+            if self.con_abajo:
+                for l, (c, err) in enumerate(zip(self.con, ab)):
+                    dP = eta4 * (c.partir(E[l + 1]).transpose(0, 1, 3, 2) @ err)
+                    self.P[l] += dP
+                    self.c[l] += eta4 * err.sum(2, keepdims=True)
+                    if self.kp is not None:
+                        self.P[l] *= 1.0 - self.kp
+                        self.Q[l] = (1.0 - self.kp) * self.Q[l] + dP
+        return V[-1][2].argmax(2) == y
 
     def _vuelta_aprende(self, j, c, dW):
         """Kolen y Pollack: la vuelta cambia lo mismo que la ida, y los dos decaen. La vuelta directa aprende del bloque de la
@@ -194,34 +278,47 @@ class Pila:
 
     # ------------------------------------------------------------------ medidas
     def codigos(self, X, trozo=500):
-        """Actividad de cada capa y salida sobre X (n, d), igual para todas las semillas, o (S, n, d)."""
+        """Actividad de cada capa en la última vuelta, la salida, y los spikes por inferencia y las vueltas usadas de cada miembro,
+        sobre X (n, d), igual para todos, o (S, n, d)."""
         X = np.asarray(X, F)
         if X.ndim == 2:
             X = np.broadcast_to(X, (self.S, *X.shape))
-        partes = [self.forward(X[:, i:i + trozo]) for i in range(0, X.shape[1], trozo)]
-        return [np.concatenate([p[0][l] for p in partes], 1) for l in range(1, self.L + 1)], np.concatenate([p[2] for p in partes], 1)
+        Z, O, spk, vu = [], [], np.zeros(self.S), np.zeros(self.S)
+        for i in range(0, X.shape[1], trozo):
+            V = self.forward(X[:, i:i + trozo])
+            sigue = np.ones(V[0][2].shape[:2], bool)
+            o = V[0][2]
+            for k, (E, _, y) in enumerate(V):
+                gasto = SPK * (sum(e.sum(2) for e in E[1:]) + y.sum(2))
+                spk += (gasto * sigue).sum(1)
+                vu += sigue.sum(1)
+                o2 = np.where(sigue[:, :, None], y, o)
+                if k and self.quieta:
+                    sigue = sigue & (np.abs(o2 - o).max(2) >= self.quieta)
+                o = o2
+            Z.append(V[-1][0][1:])
+            O.append(o)
+        n = X.shape[1]
+        return [np.concatenate([z[l] for z in Z], 1) for l in range(self.L)], np.concatenate(O, 1), spk / n, vu / n
 
     def credito(self, X, y):
-        """Coseno, por semilla y capa, entre el cambio que pide la regla y el exacto en el mismo estado, y la norma relativa del
-        cambio exacto de cada capa."""
-        E, _, o = self.forward(X)
+        """Coseno, por miembro y capa, entre el cambio que pide la regla y el exacto en el mismo estado (última vuelta)."""
+        E, _, o = self.forward(X)[-1]
         T = np.zeros_like(o)
         np.put_along_axis(T, y[:, :, None], 1.0, 2)
         D, _ = self.deltas(E, o, T)
-        R, dL = self.deltas(E, o, T, "bp")
+        R, _ = self.deltas(E, o, T, "bp")
         if D[0] is None:
             return np.zeros((self.S, self.L))
-        G = [E[0], *E[1:-1]]
         out = []
-        for l in range(self.L):
-            c = self.con[l]
-            g = c.juntar(G[l])
+        for l, c in enumerate(self.con):
+            g = c.juntar(E[l])
             a, b = (np.einsum("spbc,spbf->spcf", c.partir(d), g).reshape(self.S, -1) for d in (D[l], R[l]))
             out.append((a * b).sum(1) / (np.linalg.norm(a, axis=1) * np.linalg.norm(b, axis=1) + 1e-12))
         return np.stack(out, 1)
 
 
-def VelocidadAumentar(X):
+def aumentar(X):
     return np.concatenate([X, np.ones((len(X), 1), X.dtype)], 1)
 
 
