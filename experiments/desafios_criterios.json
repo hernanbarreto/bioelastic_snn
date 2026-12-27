@@ -525,7 +525,18 @@
    },
    "primero": "consolidación en reposo"
   },
-  "proteccion": "suf_con"
+  "proteccion": "suf_con3",
+  "tau_piloto": {
+   "suf_con": [
+    0.4338,
+    79390.2
+   ],
+   "suf_con3": [
+    0.5186,
+    57321.6
+   ]
+  },
+  "tau": "elegido"
  },
  "enmienda_4": {
   "cuando": "2026-12-27, con la secuencia de la primera versión leída (30 pares) y antes de correr ninguna vida con las semillas de esta enmienda",

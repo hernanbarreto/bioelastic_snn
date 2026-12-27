@@ -1183,3 +1183,5 @@ secuencia suf_con3 10016 [('carro', 15477, True, 0.468), ('bajo', 30468, True, 0
 secuencia suf_con 10017 [('carro', 16413, True, 0.478), ('bajo', 62978, True, 0.875), ('alto', 64298, True, 0.81), ('carro', 13937, True, 0.647), ('bajo', 21709, True, 0.979), ('carro', 3000, False, 0.632)] 309.8 s
    en Python: consolidacion={'variables': 2, 'tau': 3000.0, 'donde': 'accion', 'reposo': True} no está en el núcleo
 secuencia suf_con3 10017 [('carro', 16413, True, 0.478), ('bajo', 33185, True, 0.851), ('alto', 43811, True, 0.791), ('carro', 13575, True, 0.738), ('bajo', 14931, True, 0.994), ('carro', 3000, False, 0.412)] 210.8 s
+== 2026-12-27T08:40:17Z fijar tau
+fijado tau {'alto': {'nivel': 8, 'racha': 40}, 'pieza': 'suf', 'ramas': 'suf_ram', 'injerto': {'n': 29, 'accion': {'acierto': 0.8984, 'recupera': 0.9441, 'ic': '[0.7709, 0.9604]'}, 'corteza': {'acierto': 0.07485, 'recupera': 0.04591, 'ic': '[-0.03971, 0.1239]'}, 'primero': 'consolidación en reposo'}, 'proteccion': 'suf_con3', 'tau_piloto': {'suf_con': '[0.4338, 79390.0]', 'suf_con3': '[0.5186, 57320.0]'}, 'tau': 'elegido'}
