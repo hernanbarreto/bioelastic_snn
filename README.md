@@ -29,7 +29,7 @@ olvida mucho menos desde que duerme, y todavía olvida. Tampoco está demostrado
 | Línea | Qué busca | Qué se sabe hasta ahora | Rama |
 |---|---|---|---|
 | Capas | Que agregar capas mejore a la red | Piloto, 3 semillas, prueba `arbol`: con la regla vigente, 0.593 con una capa, 0.494 con dos y 0.437 con tres; con la vuelta del error que aprende, 0.735, 0.884 y 0.859. Falta la medición formal | `agent/capas` |
-| Recuerdos que conviven | Que lo nuevo no pise lo anterior | 30 vidas: después de aprender Pong, CartPole pasa de 0.95 a 0.03 en la red vigente y de 0.96 a 0.80 si recuerda antes de aprender. Con desafíos en orden sorteado empeora en Pong, −0.16 y −0.14 ([6.36](#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender)) | `agent/desafios` |
+| Recuerdos que conviven | Que lo nuevo no pise lo anterior | 30 vidas: después de aprender Pong, CartPole pasa de 0.95 a 0.03 en la red vigente y de 0.96 a 0.80 si recuerda antes de aprender. Si además reconoce por lo que ve, en las visitas empata en CartPole y pierde 0.05 en los dos Pong. Si una parte cambia y se ve igual, aprende el cambio en 13 130 pasos contra 17 260 (430 pares) ([6.36](#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender)) | `agent/desafios` |
 | Dormir | Si hace falta, o si alcanza con repasar en reposo | El repaso está demostrado en los bancos; que haga falta dormir para hacerlo, no | `agent/restituir` |
 | Explorar solo si hace falta | Encontrar lo que nunca vio sin arriesgar lo que ya sostiene | MountainCar, 22 vidas: llega a la meta en las 22 y cumple el criterio en 5, contra 0. No daña en W4 con 136 pares | `agent/progreso` |
 | Necesidad de cada función | Sacar lo que sobra (regla 11) | Preinscrita, sin medir. 15 de 27 funciones y partes nunca se probaron sacándolas ([6.38](#638-qué-es-necesario-auditoría-del-default)) | `agent/necesaria` |
@@ -201,7 +201,9 @@ Fragmentos cortos en GIF; cada uno enlaza al video completo. Las galerías compl
 | Silencio de la vida: explorar solo cuando nada enseña | Prueba formal: gana en MountainCar y Acrobot y daña W4 después del destete | Candidato apagado; forma corregida sin medir | 6.35 |
 | El crítico lee solo la entrada | Diagnóstico en MountainCar, 10 semillas piloto. No está en el cerebro | Candidato, sin medir en otros mundos | 6.34 |
 | Suficiencia: dejar de aprender lo que alcanza | Prueba formal, 20 pares: conserva Pong y en CartPole acierta 0.978 contra 0.991 | Candidato, en medición | 6.36 |
-| Ramas: recordar antes de aprender | Prueba formal, 30 pares: conserva CartPole, 0.80 contra 0.03, y pierde en las visitas de Pong | Candidato, en medición | 6.36 |
+| Ramas: recordar antes de aprender | Prueba formal, 30 pares: conserva CartPole, 0.80 contra 0.03, y pierde en las visitas de Pong. Calle cerrada, 430 pares: gana en las tres medidas | Candidato, en medición | 6.36 |
+| Ramas que reconocen por lo que se ve | Prueba formal, 60 pares: gana a las ramas solas en las visitas de los tres desafíos; contra el default daña Pong bajo y atrasa el Pong alto | Candidato, en medición con mantenimiento | 6.36 |
+| Ramas solo en la acción | Prueba formal, 60 pares: conserva CartPole; con reconocer pierde 0.10 contra las ramas en toda la red | Candidato apagado; falta la transferencia | 6.36 |
 | Capas con la vuelta del error que aprende | Piloto, 3 semillas | Candidato, en medición | Lo que sigue, 19 |
 | Herencia entre generaciones | Diseño | Posterior | Lo que sigue |
 
@@ -7831,7 +7833,9 @@ default olvida: CartPole, dominado, cae de 0.950 a 0.033 de acierto después de 
 cualquier pieza contra el olvido.** Se construyó una red que aprende según la suficiencia (regla 10 de
 [2.5](#25-plan-de-investigación-por-etapas)) y que guarda lo que alcanza en ramas y lo prueba antes de aprender. **La primera versión gana
 contra el olvido y pierde al cambiar de desafío: conserva 0.799 de CartPole, y en las visitas cortas acierta 0.15 menos que el default en
-los dos Pong. No entra al default.** Criterios en `experiments/desafios_criterios.json`, preinscritos antes de medir (13a0c15e), con sus
+los dos Pong.** La segunda, que además reconoce por lo que ve, gana a la primera en las visitas de los tres desafíos y gasta tres veces menos en
+aprender, pero todavía pierde contra el default en Pong bajo. En la calle cerrada, donde se ve igual y cambia lo que hay que hacer, las ramas ganan en las tres medidas.
+**Ninguna forma entra al default todavía.** Criterios en `experiments/desafios_criterios.json`, preinscritos antes de medir (13a0c15e), con sus
 enmiendas; mundo en `bioelastic/mundo/desafios.py`; mecanismos en `suficiencia.py` y `ramas.py`; banco en `experiments/exp_desafios.py`;
 diagnóstico en `experiments/diag_ramas.py`; resultados en `results/desafios/`; tests en `tests/test_desafios.py`. El default de esta sección
 es el de la versión 0.2, sin sueño. Metadato: 2026-12-27.
@@ -7953,31 +7957,44 @@ cruce lleva más pasos con ramas. El default es el de la versión 0.2, sin sueñ
 lleva reaprender. Empezando con la correcta, la red se rinde en 3 de 60 casos, justo el 5 % que se había fijado como límite. No queda refutada, y
 la pasada que decide es la de la calle cerrada.
 
-**Formas siguientes, implementadas, apagadas y preinscritas con semillas nuevas.**
+**Reconocer por lo que se ve paga** (enmienda 4; `ramas=dict(reconoce="ahora")`). Cada rama guarda qué es normal ver en su situación; dos fallos seguidos
+fuera de eso hacen recordar sin esperar. 60 pares con semillas nuevas: los 30 primeros dejaban duda y la regla manda ampliar una vez. IC del 97.5 %; daña con el corte de la regla 9,
+también cerca del techo.
 
-1. **Reconocer por lo que se ve** (enmienda 4). Cada rama guarda qué es normal ver en su situación; salirse de eso hace recordar sin esperar. Reconocer con la
-   anticipación de la corteza separa los juegos, pero en vivo tardaba de 400 a 1 500 pasos, contra 20 a 40 de lo que se ve.
-2. **Mejorar sin arruinar** (enmienda 5). En reposo, si todavía falla, la red practica en una copia y la adopta solo si demuestra fallar menos.
-   Practicar crece más lento que vivir, así que tiende a 0 donde no mejora. Distinguir 0.978 de 0.991 con una muestra fija pide 446 000 pasos.
-3. **Ramas solo en la acción** (enmienda 6; `ramas=dict(donde="accion")`). Una sola corteza, y cada desafío guarda solo cómo actuar: el 13 % de la
-   memoria. Se mide sobre el default 0.3.0, que duerme. Aprendiendo, la corteza cambia y el sueño repasa; en reposo queda quieta. Dormir nunca
-   cambia una rama, y lo que pasa dormida no cuenta como fallo de la rama abierta. Practicar se mide después, sobre la forma que quede.
+| Medida | Reconoce | Ramas solas | Default | Contra las ramas solas | Contra el default |
+|---|---|---|---|---|---|
+| Visitas, CartPole | 0.783 | 0.593 | 0.783 | **+0.190 [0.132, 0.248]** | 0.000 [−0.069, 0.068] |
+| Visitas, Pong bajo | 0.943 | 0.889 | 0.994 | **+0.055 [0.019, 0.091]** | **−0.051 [−0.068, −0.033], daña** |
+| Visitas, Pong alto | 0.760 | 0.687 | 0.810 | **+0.072 [0.025, 0.119]** | −0.051 [−0.083, −0.018], duda |
+| Energía de aprender en las visitas | 3.36 | 11.18 | 11.56 | **tres veces menos** | **tres veces menos** |
+| Pasos hasta dominar el Pong alto | 37 840 | 28 130 | 23 980 | **−9 706 [−18 200, −1 210], daña** | **−13 860 [−24 200, −3 510], daña** |
+| Calle: pasos hasta dominar el cruce | 14 530 | 12 930 | 16 810 | −1 608 [−6 840, 3 620], duda | 2 275 [−3 090, 7 640], duda |
+| Calle: primeros 40 al volver | 0.953 | 0.983 | 0.874 | −0.029 [−0.059, 0.001] | **+0.080 [0.030, 0.130]** |
+| Quietud: acierto en Pong | 0.990 | | 0.973 | | **+0.017 [0.007, 0.028]** |
+| Quietud: acierto en CartPole | 0.963 | | 0.987 | | **−0.024 [−0.034, −0.014], daña** |
 
-**Sondeo de la corteza compartida, con semillas de diseño: el sueño no cuida lo que lee la acción.** No decide nada; fija qué se espera de la enmienda 6.
+- **Gana la medida principal preinscrita, los dos Pong en las visitas, y no alcanza al default en Pong bajo.** Notar pide dos fallos, y una visita trae unos 34
+  intentos: aunque después no falle nunca, no pasa de 0.94. El default juega los dos Pong con los mismos pesos y no tiene nada que notar.
+- **De dónde salen los fallos que quedan** (30 vidas). Los de no haber notado el cambio bajan de 7.7 a 1.9 por visita en CartPole y de 3.4 a 0.4 en Pong bajo. En el Pong alto,
+  que nunca se domina según la red, 8.3 de 19 ocurren probando ramas y 6.4 aprendiendo.
+- **Atrasa el Pong alto.** La causa no está medida.
 
-| Medida | Duerme | No duerme |
-|---|---|---|
-| Pérdida de CartPole que recupera la acción vieja, 16 pares | 79 % | 91 % |
-| Acierto con la acción vieja (diferencia −0.12, IC 95 % [−0.29, 0.05]) | 0.770 | 0.892 |
-| Primera rama de CartPole, sola, al cerrar la secuencia (4 y 3 vidas) | 0.44 | 0.90 |
-| Pasos hasta volver a dominar CartPole con ramas en la acción (5 vidas) | 8 031 | 2 663 |
+**Una rama por desafío solo en la acción no se justifica** (enmienda 6; `ramas=dict(donde="accion")`, 60 pares). Con una corteza para todos y el 13 % de la memoria,
+conserva CartPole: 0.676 contra 0.013 del default. Contra las ramas en toda la red no gana en conjunto: sin reconocer, +0.039 [0.003, 0.075] en Pong bajo y
+gasta más en aprender. Reconociendo, pierde CartPole después de los desafíos nuevos: 0.679 contra 0.776, −0.097 [−0.193, −0.002]. Por la regla escrita antes de medir, quedan las ramas en toda
+la red. La rama de CartPole, sola, baja de 0.960 a 0.878 al cerrar la secuencia, porque la corteza que lee siguió cambiando. Falta la prueba de transferencia, que es donde
+compartir la corteza podría servir.
 
-La diferencia de los 16 pares no se separa de cero, y las otras dos filas son de pocas vidas. Van en el mismo sentido, y hay una causa posible: el sueño
-repasa qué símbolo viene, y muchas actividades ocultas distintas dan el mismo símbolo. La enmienda 6 suma la misma red sin sueño para decidirlo. Si se confirma, la
-forma siguiente es que el hipocampo guarde también la actividad de la corteza en cada episodio y el sueño la restituya. Sin construir.
+**Dormir no se nota en esta vida.** Con ramas en la acción, dormir contra no dormir: CartPole después de los nuevos +0.013 [−0.086, 0.112]; Pong bajo en las visitas
++0.033 [0.003, 0.063], con más energía de aprender. Con 30 pares el Pong alto se atrasaba 12 900 pasos; con 60 son 7 558 [−16 600, 1 520] y no se
+separa de cero. El sondeo previo, que sugería que el sueño arruinaba lo que lee la acción, no se confirmó. Restituir la actividad de la corteza al dormir
+(`sueno={"restituye": ...}`) quedó construido y apagado: sin daño que reparar, no hace falta.
 
-**Limitaciones.** Dos juegos y una variante de uno: nada fuera de los juegos. El injerto y las ramas se midieron en la misma secuencia. Las
-ramas de esta sección son la primera versión, y el default es el que no duerme.
+**En medición** (`experiments/forma_criterios.json`): la forma que reconoce, con mantenimiento de las ramas, contra el default 0.3.0, en siete mundos.
+**Implementado, sin medir:** practicar en una copia (enmienda 5), que apunta a la quietud en CartPole.
+
+**Limitaciones.** Dos juegos y una variante de uno: nada fuera de los juegos. El injerto y las ramas se midieron en la misma secuencia. Salvo donde se
+dice, el default es el que no duerme; las enmiendas 4 y 6 usan semillas distintas y sus columnas no se comparan entre sí. Son decenas de medidas: una sola que apenas se separa de cero pesa poco.
 
 **La ganancia viene de recordar la rama correcta** (29 pares, IC 97.5 %). Después de los desafíos nuevos acierta en CartPole 0.799; con ramas elegidas al azar,
 0.273, diferencia 0.525 [0.351, 0.700]; y un default con tantas sinapsis como ocho ramas, 0.037, diferencia 0.762 [0.694, 0.830].
@@ -8088,6 +8105,8 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 
 | Fecha | Componente | Qué se probó | Qué pasó | Causa |
 |---|---|---|---|---|
+| 2026-12-27 | Ramas solo en la acción | Una corteza para todos los desafíos y una rama de actor y crítico por desafío, 60 pares (6.36) | Reconociendo, CartPole después de los nuevos 0.679 contra 0.776 con ramas en toda la red, −0.097 [−0.193, −0.002] | La corteza que lee la rama guardada sigue cambiando: la rama de CartPole, sola, baja de 0.960 a 0.878 |
+| 2026-12-27 | Reconocer por lo que se ve, contra el default | Las ramas que reconocen contra el default en la vida de desafíos, 60 pares (6.36) | Pong bajo en las visitas −0.051 [−0.068, −0.033]; Pong alto se domina 13 860 pasos después [3 510, 24 200]; CartPole quieto 0.963 contra 0.987 | Notar pide dos fallos en visitas de unos 34 intentos, y descansar deja de pulir. El atraso del Pong alto no tiene causa medida |
 | 2026-12-27 | Recordar antes de aprender, primera versión | Ramas que se prueban antes de aprender, en una vida de tres desafíos, 30 pares ([6.36](#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender)) | Conserva CartPole, 0.799 contra 0.033, y daña los dos Pong en las visitas: −0.145 [−0.207, −0.083] y −0.159 [−0.222, −0.096] | Lo guardado está intacto. La red que recién aprende tarda unos 3 000 pasos en poder notar que el desafío cambió |
 | 2026-12-27 | Descansar al alcanzar para vivir | La suficiencia en una vida quieta, 20 pares por mundo (6.36) | En CartPole acierta 0.978 contra 0.991, peor en las 20 vidas; en Pong, 0.992 contra 0.970 | El default sigue puliendo lo que ya alcanzaba. En CartPole eso mejora y en Pong arruina |
 | 2026-12-26 | Velocidad por modo y tasa 0.3 | Los dos cambios de 6.14 por separado, factorial 2 × 2 con 40 semillas en MountainCar y W4 y 47 en Breakout ([6.34](#634-velocidad-por-modo-y-tasa-por-separado-qué-quitó-cada-cambio)) | En MountainCar llegan a la cima 14 de 40 vidas sin ninguno de los dos, y 3, 0 y 2 con uno o con los dos. En W4 el default gana a las tres | Que el crítico lea las ocultas frena la exploración en las dos redes, y el costo de los spikes frena solo al default. Qué separa a una de la otra no quedó aislado |
@@ -9393,7 +9412,7 @@ experiments/lanzar_fase4.sh 0 1 100 f4r                     # mundo, fase 4 redu
 |---|---|---|
 | `main` (= `master` y `v0.3-dev`, versión 0.3.0) | cerebro en tasas en el mundo digital (etapa 4), banco de conjunciones, núcleo en spikes en Rust, línea de base con su batería, piezas del sueño | integración |
 | `agent/capas` | capas con la vuelta del error que aprende | en medición |
-| `agent/desafios` | la vida de desafíos y recordar antes de aprender ([6.36](#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender)) | fusionada en parte; siguen los controles |
+| `agent/desafios` | la vida de desafíos y recordar antes de aprender ([6.36](#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender)) | fusionada |
 | `agent/convivencia` y `agent/restituir` | ramas solo en la acción con el sueño encendido; sueño que restituye la actividad de las ocultas | en medición |
 | `agent/necesaria` | qué funciones del default hacen falta (regla 11; [6.38](#638-qué-es-necesario-auditoría-del-default)) | preinscrita, sin medir |
 | `agent/dendritas` | neurona de dos compartimentos, etapas 1 a 3 y fase 4 (LPL) | fusionada, 417bd6a; etapa 3 cerrada en su forma supervisada |
