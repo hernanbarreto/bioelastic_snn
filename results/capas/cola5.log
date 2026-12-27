@@ -893,3 +893,16 @@
   cifras [64, 64, 64] h3c 7 s
   cifras [64, 64, 64] h3c 19 s
   cifras [105] h3c 19 s
+  cifras [105] h3c 24 s
+  cifras [64, 64, 64] h3c 29 s
+  cifras [64, 64, 64] h3c 27 s
+  cifras [105] bp 6 s
+  cifras [64, 64, 64] bp 7 s
+   carro default 13000 {'final': 434.9249, 'media': 401.1838, 'gasto': 0.001}
+   carro capv 13000 {'final': 471.546, 'media': 441.3964, 'gasto': 0.0007}
+   carro cap 13000 {'final': 472.0132, 'media': 444.0694, 'gasto': 0.0006}
+   carro cap3 13000 {'final': 484.0797, 'media': 438.4913, 'gasto': 0.0009}
+   carro default 13020 {'final': 445.9612, 'media': 405.8925, 'gasto': 0.0009}
+   carro capv 13020 {'final': 465.7687, 'media': 436.6469, 'gasto': 0.0007}
+   carro cap 13020 {'final': 466.7695, 'media': 433.813, 'gasto': 0.0007}
+   carro cap3 13020 {'final': 469.7106, 'media': 423.9632, 'gasto': 0.0009}
