@@ -891,3 +891,5 @@ quietud suf 11212 [('bajo', 23643, True, 0.712), ('bajo', 200000, False, 1.0)] 1
 quietud suf 11213 [('bajo', 24559, True, 0.72), ('bajo', 200000, False, 1.0)] 93.2 s
 quietud suf 11214 [('bajo', 20450, True, 0.685), ('bajo', 200000, False, 0.998)] 96.2 s
 quietud suf 11215 [('bajo', 25653, True, 0.705), ('bajo', 200000, False, 0.989)] 158.1 s
+quietud suf 11216 [('bajo', 38147, True, 0.649), ('bajo', 200000, False, 0.988)] 185.1 s
+Terminated
