@@ -1674,3 +1674,6 @@ Terminated
    smnist_mir default 41005 {'final': 0.8297, 'en_linea': 0.5633, 'cpu': -7.3485, 'eta': 0.03}
    smnist_mir v04 41005 {'final': 0.8591, 'en_linea': 0.6908, 'cpu': -9.741, 'eta': 0.03}
    smnist_mir default 41010 {'final': 0.8035, 'en_linea': 0.529, 'cpu': -7.3141, 'eta': 0.03}
+   smnist_mir v04 41010 {'final': 0.8442, 'en_linea': 0.6994, 'cpu': -10.463, 'eta': 0.03}
+   smnist_mir default 41015 {'final': 0.804, 'en_linea': 0.5916, 'cpu': -8.1652, 'eta': 0.03}
+   smnist_mir v04 41015 {'final': 0.8485, 'en_linea': 0.7116, 'cpu': -12.022, 'eta': 0.03}
