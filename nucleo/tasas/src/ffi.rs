@@ -1,0 +1,85 @@
+//! La frontera con Python (`bioelastic/mundo/nucleo.py`). Lo inseguro está acá y en `mate.rs`: convertir punteros en datos de Rust.
+
+use std::ffi::{c_char, CString};
+use std::panic::{catch_unwind, AssertUnwindSafe};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Mutex;
+
+use serde_json::{json, Value};
+
+use crate::mate::{Funciones, Lazo};
+use crate::vida::{correr, ConfVida};
+
+/// Los lazos de NumPy, o todos nulos para usar las funciones propias.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct Lazos {
+    pub exp32: Option<Lazo>,
+    pub exp64: Option<Lazo>,
+    pub tanh64: Option<Lazo>,
+    pub atan2: Option<Lazo>,
+}
+
+fn protegida(f: impl FnOnce() -> Result<Value, String>) -> Value {
+    match catch_unwind(AssertUnwindSafe(f)) {
+        Ok(Ok(v)) => v,
+        Ok(Err(e)) => json!({ "error": e }),
+        Err(p) => {
+            let m = p.downcast_ref::<String>().cloned().or_else(|| p.downcast_ref::<&str>().map(|s| s.to_string()));
+            json!({ "error": m.unwrap_or_else(|| "pánico en el núcleo".into()) })
+        }
+    }
+}
+
+pub(crate) fn a_c(v: Value) -> *mut c_char {
+    CString::new(v.to_string()).unwrap_or_default().into_raw()
+}
+
+/// Corre una lista de vidas independientes, a lo sumo `hilos` a la vez. Devuelve la lista de resultados, en JSON; se libera con
+/// `tasas_liberar`.
+///
+/// # Safety
+/// `json` son `n` bytes de UTF-8 válidos durante la llamada, y cada lazo no nulo es el de NumPy de esa función.
+#[no_mangle]
+pub unsafe extern "C" fn tasas_vidas(json: *const u8, n: usize, hilos: usize, lazos: Lazos) -> *mut c_char {
+    // SEGURIDAD: lo garantiza quien llama.
+    let (datos, fx) = unsafe { (std::slice::from_raw_parts(json, n), Funciones::de_numpy(lazos.exp32, lazos.exp64, lazos.tanh64, lazos.atan2)) };
+    a_c(protegida(|| {
+        let vidas: Vec<ConfVida> = serde_json::from_slice(datos).map_err(|e| e.to_string())?;
+        Ok(Value::Array(en_paralelo(vidas, hilos, |c| protegida(|| correr(c, fx)))))
+    }))
+}
+
+/// Cada hilo toma la siguiente tarea que falta; los resultados salen en el orden de entrada.
+pub fn en_paralelo<T: Send, R: Send>(tareas: Vec<T>, hilos: usize, f: impl Fn(T) -> R + Sync) -> Vec<R> {
+    let n = tareas.len();
+    if hilos <= 1 || n <= 1 {
+        return tareas.into_iter().map(f).collect();
+    }
+    let cola: Vec<Mutex<Option<T>>> = tareas.into_iter().map(|t| Mutex::new(Some(t))).collect();
+    let salida: Vec<Mutex<Option<R>>> = (0..n).map(|_| Mutex::new(None)).collect();
+    let sigue = AtomicUsize::new(0);
+    std::thread::scope(|s| {
+        for _ in 0..hilos.min(n) {
+            s.spawn(|| loop {
+                let i = sigue.fetch_add(1, Ordering::Relaxed);
+                if i >= n {
+                    break;
+                }
+                let t = cola[i].lock().unwrap().take().unwrap();
+                *salida[i].lock().unwrap() = Some(f(t));
+            });
+        }
+    });
+    salida.into_iter().map(|r| r.into_inner().unwrap().unwrap()).collect()
+}
+
+/// # Safety
+/// `p` es lo que devolvió una función de este módulo, y se libera una sola vez.
+#[no_mangle]
+pub unsafe extern "C" fn tasas_liberar(p: *mut c_char) {
+    if !p.is_null() {
+        // SEGURIDAD: viene de `CString::into_raw`.
+        drop(unsafe { CString::from_raw(p) });
+    }
+}
