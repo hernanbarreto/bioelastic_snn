@@ -8137,7 +8137,10 @@ de 4 veces; la tasa de cada condición, elegida en 4 semillas piloto).
 - **La profundidad paga en los tres.** La forma contra la ancha: +0.215 [0.199, 0.231], +0.099 [0.094, 0.105] y +0.030 [0.026, 0.035]. Con la velocidad por
   modo: +0.250 [0.230, 0.270], +0.078 [0.074, 0.083] y +0.052 [0.049, 0.056].
 - **La energía.** La ancha con 4 veces las sinapsis gasta más al aprender y pierde en `arbol` y `habla`; en `cifras` no hay diferencia demostrada
-  (−0.002 [−0.006, 0.003]). Por inferencia la forma gasta más spikes que la ancha: 764 contra 140, 1 225 contra 675 y 1 073 contra 794.
+  (−0.002 [−0.006, 0.003]). Por inferencia la forma gasta más spikes que la ancha: 764 contra 140, 1 225 contra 675 y 1 073 contra 794. Entre
+  un 2 y un 22 % del gasto de la forma con velocidad por modo sobra sin discusión: es el de unidades que disparan más de la mitad del tiempo, que se pueden
+  cambiar por su espejo sin cambiar lo que la red calcula (4 semillas piloto). Cuánto del resto hace falta está preinscrito
+  (`experiments/capas_energia_criterios.json`).
 - **Contra la retropropagación:** +0.051 en `arbol` y −0.015 en los otros dos.
 - **Cuatro capas rinden menos que tres** con las mismas sinapsis, en los tres bancos.
 - **Es la dirección del error, y también su tamaño** (`arbol`, 4 semillas piloto). Con la dirección de la vuelta que aprende y la norma de la fija, 0.813; al
@@ -8155,12 +8158,14 @@ de 4 veces; la tasa de cada condición, elegida en 4 semillas piloto).
 | La forma, tres ocultas de 24 | 0.1 | 29 264 | 94 % | 0.957 | 5.28 × 10⁻⁴ |
 
 - **La forma contra el default:** anticipación +0.022 [0.021, 0.023] y vida +1 439 pasos [1 144, 1 735]. Casi todo lo da la vuelta que aprende.
+- **Acá la mejora viene de la regla y no de más capas:** son las mismas dos ocultas de 32 del default, que ahora reciben el error con la dirección correcta.
 - **Tres ocultas chicas rinden menos que dos.** W4 pide un solo nivel de conjunción: no mide profundidad.
 
 **Qué parte hace falta** (regla 11 de [2.5](#25-plan-de-investigación-por-etapas)). La vuelta que aprende, sí: sin ella la forma pierde 0.420, 0.123 y 0.086. Nacer
 en columna gana en los tres bancos y cumple el criterio preinscrito, pero con la velocidad por modo suma poco (+0.017 en `habla`, +0.014 en `cifras`, +0.004 de
-anticipación en W4 y nada demostrado en vida), menos que el margen de la regla 9. La decide la prueba con 4 y 6 capas, en curso. Las vueltas y anticipar la capa de abajo no
-suman a la forma y no entran.
+anticipación en W4 y nada demostrado en vida), menos que el margen de la regla 9. La decide la prueba con 4 y 6 capas, en curso. Otra prueba, preinscrita, pregunta cuándo conviene agregar una capa: problemas de
+2 a 5 niveles contra redes de 1 a 5 ocultas con las mismas sinapsis (`experiments/capas_niveles_criterios.json`). Las vueltas, anticipar la capa de abajo y una cuarta capa con
+las mismas sinapsis no suman a la forma y no entran.
 
 Lo que sigue es cómo se llegó: la literatura, el diagnóstico y las piloto.
 
