@@ -182,3 +182,17 @@ bp_4       [56, 56, 56, 56]   0.656 0.689  1213 | 1.00/0.81/0.03/14/0.89-0.79-0.
   arbol [64, 64, 64] h3c 69 s
   arbol [64, 64, 64] h3c 72 s
   arbol [64, 64, 64] h3c 73 s
+On branch agent/capas
+Your branch is up to date with 'origin/agent/capas'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   README.md
+	modified:   bioelastic/mundo/cerebro.py
+	modified:   experiments/capas_criterios.json
+
+no changes added to commit (use "git add" and/or "git commit -a")
+  arbol [42, 42, 42] h3c 62 s
+  arbol [42, 42, 42] h3c 110 s
+  arbol [42, 42, 42] h3c 118 s
