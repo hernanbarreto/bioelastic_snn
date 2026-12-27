@@ -25,6 +25,9 @@ pgrep -f cola_repaso.sh >/dev/null || ( cd /home/claude/wt/restituir; mkdir -p r
 # notar al ver (ver_criterios.json), en Rust, detrás de la forma; retoma de la caché
 pgrep -f cola_ver.sh >/dev/null || ( cd /home/claude/wt/ver; mkdir -p results/ver
   setsid nohup bash experiments/cola_ver.sh >> results/ver/cola.log 2>&1 < /dev/null & )
+# seguir mejorando lo que sabe (mejora_criterios.json), en Rust, detrás de cola_ver.sh; retoma de la caché
+pgrep -f cola_mejora.sh >/dev/null || ( cd /home/claude/wt/mejora; mkdir -p results/mejora
+  setsid nohup bash experiments/cola_mejora.sh >> results/mejora/cola.log 2>&1 < /dev/null & )
 # transferencia por distancia y la recién nacida (anticipo_criterios.json), en Rust; retoma de la caché y termina enseguida si ya está
 pgrep -f cola_transferencia2.sh >/dev/null || ( cd /home/claude/wt/transferencia; mkdir -p results/transferencia/medicion
   setsid nohup bash experiments/cola_transferencia2.sh >> results/transferencia/medicion/cola.log 2>&1 < /dev/null & )
