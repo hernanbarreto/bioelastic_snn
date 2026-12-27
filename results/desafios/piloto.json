@@ -46,5 +46,37 @@
    "nivel": 8,
    "racha": 40
   }
+ },
+ "alerta": {
+  "suf": {
+   "nota": {
+    "en_reposo": 8,
+    "reabren": 4,
+    "pasos_mediana": 6390.5,
+    "pasos": [
+     1096,
+     1386,
+     11395,
+     12058
+    ]
+   },
+   "reposo_en_quietud": 0.9311680000000001
+  },
+  "suf_alerta": {
+   "nota": {
+    "en_reposo": 6,
+    "reabren": 5,
+    "pasos_mediana": 10160.0,
+    "pasos": [
+     785,
+     5923,
+     10160,
+     10999,
+     11080
+    ]
+   },
+   "reposo_en_quietud": 0.775593
+  },
+  "eleccion": "suf"
  }
 }

@@ -191,3 +191,84 @@ quietud suf 10007 [('bajo', 19739, True, 0.755), ('bajo', 200000, False, 0.999)]
 quietud suf_alerta 10007 [('bajo', 19739, True, 0.755), ('bajo', 200000, False, 0.999)] 29.3 s
 quietud suf 10008 [('bajo', 16525, True, 0.702), ('bajo', 200000, False, 0.996)] 30.0 s
 quietud suf_alerta 10008 [('bajo', 16525, True, 0.702), ('bajo', 200000, False, 0.998)] 29.5 s
+quietud suf 10009 [('bajo', 80000, False, 0.502), ('bajo', 200000, False, 0.968)] 60.8 s
+quietud suf_alerta 10009 [('bajo', 80000, False, 0.502), ('bajo', 200000, False, 0.995)] 54.0 s
+quietud suf 10010 [('bajo', 31654, True, 0.76), ('bajo', 200000, False, 0.999)] 30.8 s
+quietud suf_alerta 10010 [('bajo', 31654, True, 0.76), ('bajo', 200000, False, 0.993)] 40.8 s
+quietud suf 10011 [('bajo', 18363, True, 0.699), ('bajo', 200000, False, 0.998)] 24.8 s
+quietud suf_alerta 10011 [('bajo', 18363, True, 0.699), ('bajo', 200000, False, 0.999)] 26.3 s
+quietud suf 10012 [('bajo', 30351, True, 0.723), ('bajo', 200000, False, 1.0)] 32.6 s
+quietud suf_alerta 10012 [('bajo', 30351, True, 0.723), ('bajo', 200000, False, 1.0)] 30.8 s
+== 2026-12-27T00:20:20Z fijar pieza
+{
+ "alto": {
+  "alto4": {
+   "vidas": 10,
+   "llegan_a_la_racha": {
+    "10": 10,
+    "20": 10,
+    "30": 10,
+    "40": 10,
+    "60": 10
+   },
+   "acierto_sabiendo_solo_el_bajo": 0.9109,
+   "acierto_al_terminar": 0.9476,
+   "racha": 60,
+   "no_le_alcanza": false
+  },
+  "alto6": {
+   "vidas": 10,
+   "llegan_a_la_racha": {
+    "10": 10,
+    "20": 10,
+    "30": 10,
+    "40": 10,
+    "60": 10
+   },
+   "acierto_sabiendo_solo_el_bajo": 0.7903,
+   "acierto_al_terminar": 0.8777,
+   "racha": 60,
+   "no_le_alcanza": false
+  },
+  "alto8": {
+   "vidas": 10,
+   "llegan_a_la_racha": {
+    "10": 10,
+    "20": 10,
+    "30": 10,
+    "40": 10,
+    "60": 7
+   },
+   "acierto_sabiendo_solo_el_bajo": 0.7672,
+   "acierto_al_terminar": 0.8993,
+   "racha": 40,
+   "no_le_alcanza": true
+  },
+  "eleccion": {
+   "nivel": 8,
+   "racha": 40
+  }
+ },
+ "alerta": {
+  "suf": {
+   "nota": {
+    "en_reposo": 8,
+    "reabren": 4,
+    "pasos_mediana": 6390.0,
+    "pasos": "[1096, 1386, 11395, 12058]"
+   },
+   "reposo_en_quietud": 0.9312
+  },
+  "suf_alerta": {
+   "nota": {
+    "en_reposo": 6,
+    "reabren": 5,
+    "pasos_mediana": 10160.0,
+    "pasos": "[785, 5923, 10160, 10999, 11080]"
+   },
+   "reposo_en_quietud": 0.7756
+  },
+  "eleccion": "suf"
+ }
+}
+fijado pieza {'alto': {'nivel': 8, 'racha': 40}, 'pieza': 'suf', 'ramas': 'suf_ram'}

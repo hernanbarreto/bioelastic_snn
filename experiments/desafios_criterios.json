@@ -482,6 +482,8 @@
   "alto": {
    "nivel": 8,
    "racha": 40
-  }
+  },
+  "pieza": "suf",
+  "ramas": "suf_ram"
  }
 }
