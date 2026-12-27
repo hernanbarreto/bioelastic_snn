@@ -113,7 +113,7 @@ def leer() -> dict:
             v = lambda p, k: [medida(q[s][p], k) for s in S]  # noqa: E731, B023
             for a, b in C["comparaciones"]:
                 if a in q[S[0]] and b in q[S[0]]:
-                    o[f"{a} contra {b}"] = {k: X.comparar(v(a, k), v(b, k), g) for k, g in MEDIDAS.items()}
+                    o[f"{a} contra {b}"] = {k: X.comparar(v(a, k), v(b, k), g, techo=k in ("sabe_al_llegar", "primeros_20")) for k, g in MEDIDAS.items()}
             J = [q[s][p] for s in S for p in q[s] if p != "nueva->atrapar" and "dice_que_no" in q[s][p] and q[s][p]["llega_en_reposo"]]
             if J:                       # la verdad es el acierto de la copia congelada al llegar; el juicio, si dice que no antes de dominar
                 no = [z for z in J if z["sabe_al_llegar"] < T]

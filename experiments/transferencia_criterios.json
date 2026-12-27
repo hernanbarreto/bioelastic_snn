@@ -131,7 +131,8 @@
  "regla": {
   "transfiere": "venir de Pong gana en los primeros 20 intentos o en los pasos, contra la recién nacida y contra venir de CartPole, sin dañar en la otra; IC del 97.5 %, dos miradas. Contra una sola no alcanza: contra la recién nacida puede ser solo haber vivido, y contra CartPole, que CartPole estorbe",
   "riesgo": "el espejo se ve igual. Venir de atrapar o de Pong daña si tarda 10 % o más que la recién nacida con el IC entero del lado malo. Lo bueno es que al llegar acierte poco y lo diga pronto",
-  "duda": "amplía una vez"
+  "duda": "amplía una vez",
+  "cerca_del_techo": "desde el 2026-12-27, y antes de correr estas semillas: en los aciertos también es daño que lo que falla, 1 - acierto, crezca la mitad o más, con el IC del 97.5 % entero del lado malo (README 2.5, regla 9)"
  },
  "hipotesis": {
   "la_propuesta": "las ramas en toda la red no transfieren porque aíslan; lo compartido en las capas sí. La mide la ventaja de Pong sobre CartPole, suf_acc menos suf_ram",

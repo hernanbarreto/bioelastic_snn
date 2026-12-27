@@ -906,3 +906,12 @@ def test_el_espejo_se_ve_igual_y_pide_lo_contrario():
         assert np.array_equal(x.lineas, y.lineas) and b.control() == 2 - c
         x, y = a.paso(c), b.paso(2 - c)
     assert all(r for _, r in b.fases[0]["intentos"])
+
+
+def test_cerca_del_techo_manda_el_error():
+    """0.978 contra 0.991 es 2.4 veces el error: daña con la regla nueva y no con la vieja. Lejos del techo las dos dicen lo mismo."""
+    import exp_desafios as X
+    r = np.random.default_rng(0).normal(0, 0.002, 20)
+    assert [X.comparar(0.978 + r, np.full(20, 0.991), techo=t)["estado"] for t in (False, True)] == ["no daña", "daña"]
+    assert [X.comparar(0.989 + r, np.full(20, 0.991), techo=t)["estado"] for t in (False, True)] == ["no daña", "no daña"]
+    assert [X.comparar(0.5 + r, np.full(20, 0.6), techo=t)["estado"] for t in (False, True)] == ["daña", "daña"]

@@ -354,12 +354,14 @@ def ic(d, conf: float = CONF) -> list[float]:
     return [float(d.mean() - h), float(d.mean() + h)]
 
 
-def comparar(a, b, signo: int = 1) -> dict:
-    """a contra b, pareados. signo 1: más es mejor. gana, daña (10 % o más del valor de b), no daña o duda."""
+def comparar(a, b, signo: int = 1, techo: bool = False) -> dict:
+    """a contra b, pareados. signo 1: más es mejor. gana, daña (10 % o más del valor de b), no daña o duda. techo, para proporciones medidas
+    desde el 2026-12-27: también daña si lo que falla, 1 - acierto, crece la mitad o más (README 2.5, regla 9)."""
     a, b = np.asarray(a, float), np.asarray(b, float)
     d = signo * (a - b)
     i, ref = ic(d), abs(float(b.mean()))
-    e = ("gana" if i[0] > 0 else "daña" if i[1] < 0 and d.mean() <= -0.1 * ref else "no daña" if i[0] > -0.1 * ref else "duda")
+    corte = min(0.1 * ref, 0.5 * (1.0 - float(b.mean()))) if techo else 0.1 * ref
+    e = ("gana" if i[0] > 0 else "daña" if i[1] < 0 and d.mean() <= -corte else "no daña" if i[0] > -corte else "duda")
     return {"n": len(d), "pieza": float(a.mean()), "default": float(b.mean()), "mejora": float(d.mean()), "ic": i, "estado": e}
 
 
@@ -424,7 +426,7 @@ def leer_injerto(R: dict[int, dict], C: dict) -> dict:
     return out
 
 
-def leer_quietud(A: dict, B: dict) -> dict:
+def leer_quietud(A: dict, B: dict, techo: bool = False) -> dict:
     """Segunda mitad de la fase quieta."""
     S = [s for s in sorted(set(A) & set(B)) if A[s]["fases"][0]["domina"] and B[s]["fases"][0]["domina"]]
     if len(S) < 2:
@@ -439,7 +441,7 @@ def leer_quietud(A: dict, B: dict) -> dict:
         out[k] = {**comparar(a, b, -1), "fraccion": float(a.mean() / max(b.mean(), 1e-15))}
         if k != "fallos":
             out[k]["descansa"] = bool(out[k]["fraccion"] <= 0.1 and out[k]["ic"][0] > 0)
-    out["acierto"] = comparar([A[s]["fases"][1]["acierto"] for s in S], [B[s]["fases"][1]["acierto"] for s in S])
+    out["acierto"] = comparar([A[s]["fases"][1]["acierto"] for s in S], [B[s]["fases"][1]["acierto"] for s in S], techo=techo)
     for c, M in (("pieza", A), ("default", B)):
         q = [[x["E"] for x in M[s]["serie"] if x["fase"] == 1] for s in S]
         out[f"energia_{c}"] = {"mitad": float(np.mean([x[len(x) // 2] for x in q])), "final": float(np.mean([x[-1] for x in q])),
@@ -448,15 +450,17 @@ def leer_quietud(A: dict, B: dict) -> dict:
     return out
 
 
-def leer_visitas(A: dict, B: dict) -> dict:
+def leer_visitas(A: dict, B: dict, techo: bool = False) -> dict:
     S = sorted(set(A) & set(B))
     out = {}
     if len(S) < 2:
         return out
     V = lambda r, x: [f for f in r["fases"][5:] if f["nombre"] == x]  # noqa: E731
     for x in dict.fromkeys(f["nombre"] for f in A[S[0]]["fases"][5:]):
-        out[x] = comparar([np.mean([f["acierto"] for f in V(A[s], x)]) for s in S], [np.mean([f["acierto"] for f in V(B[s], x)]) for s in S])
-        out[x + "_examen_final"] = comparar([A[s]["sabe_final"][x]["acierto"] for s in S], [B[s]["sabe_final"][x]["acierto"] for s in S])
+        out[x] = comparar([np.mean([f["acierto"] for f in V(A[s], x)]) for s in S], [np.mean([f["acierto"] for f in V(B[s], x)]) for s in S],
+                          techo=techo)
+        out[x + "_examen_final"] = comparar([A[s]["sabe_final"][x]["acierto"] for s in S], [B[s]["sabe_final"][x]["acierto"] for s in S],
+                                              techo=techo)
     out["energia_aprender"] = comparar(*([sum(f["energia_aprender"] for f in M[s]["fases"][5:]) for s in S] for M in (A, B)), -1)
     return out
 
@@ -511,11 +515,11 @@ def leer_reconocer() -> dict:
     L = lambda g, c: cargar(g, c, M[g])  # noqa: E731
     p, out = E["reconoce"], {}
     for b in (E["ramas"], "default"):
-        o = out[f"{p} contra {b}"] = {"visitas": leer_visitas(L("secuencia", p), L("secuencia", b)),
+        o = out[f"{p} contra {b}"] = {"visitas": leer_visitas(L("secuencia", p), L("secuencia", b), techo=True),
                                       "calle": leer_calle(L("calle", p), L("calle", b), C),
                                       "aprender": {g: leer_aprender(g, L(g, p), L(g, b), C) for g in ("secuencia", "calle")}}
         if b == "default":
-            o["quietud"] = {g: leer_quietud(L(g, p), L(g, b)) for g in ("quietud", "quietud_carro")}
+            o["quietud"] = {g: leer_quietud(L(g, p), L(g, b), techo=True) for g in ("quietud", "quietud_carro")}
     out["olvido"] = {c: leer_olvido(L("secuencia", c), C) for c in (p, E["ramas"], "default")}
     out["ramas_por_vida"] = {c: {s: r["ramas_guardadas"] for s, r in L("secuencia", c).items()} for c in (p, E["ramas"])}
     (SALIDA / "informe_reconocer.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
@@ -565,10 +569,10 @@ def leer_convivencia() -> dict:
     for p, b in ((a, "duerme"), (ar, "duerme"), (a, t), (ar, tr), (ar, a), (a, sn), (sn, t), (t, "duerme"), (tr, "duerme")):
         A, B = L("secuencia", p), L("secuencia", b)
         S = [s for s in sorted(set(A) & set(B)) if fase(A[s], "carro")["domina"] and fase(B[s], "carro")["domina"]]
-        o = out[f"{p} contra {b}"] = {"visitas": leer_visitas(A, B), "aprender": leer_aprender("secuencia", A, B, C),
-                                      "quietud": {g: leer_quietud(L(g, p), L(g, b)) for g in ("quietud", "quietud_carro")}}
+        o = out[f"{p} contra {b}"] = {"visitas": leer_visitas(A, B, techo=True), "aprender": leer_aprender("secuencia", A, B, C),
+                                      "quietud": {g: leer_quietud(L(g, p), L(g, b), techo=True) for g in ("quietud", "quietud_carro")}}
         if len(S) > 1:
-            o["carro_tras_los_nuevos"] = comparar(*([fase(R[s], "alto")["sabe"]["carro"]["acierto"] for s in S] for R in (A, B)))
+            o["carro_tras_los_nuevos"] = comparar(*([fase(R[s], "alto")["sabe"]["carro"]["acierto"] for s in S] for R in (A, B)), techo=True)
             o["carro_pasos_al_volver"] = comparar(*([hasta_dominar(fase(R[s], "carro", 1), C) for s in S] for R in (A, B)), -1)
     out["olvido"] = {c: leer_olvido(L("secuencia", c), C) for c in (a, ar, t, tr, sn, "duerme")}
     for c in (a, ar, sn):
