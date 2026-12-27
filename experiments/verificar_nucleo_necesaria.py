@@ -1,14 +1,15 @@
 """El núcleo contra la referencia, bit a bit, con cada pieza sacada (README 6.38): tres vidas por mundo y condición.
 
-    python experiments/verificar_nucleo_necesaria.py [--mundos carro,pong] [--tandas 1,2,3]
+    python experiments/verificar_nucleo_necesaria.py [--mundos carro,w4,pong] [--tandas 1,2,3]
 
-CartPole, 20 000 pasos; Pong, 55 000, para pasar por el mundo que evoluciona. Semillas 90100 a 90102, que ninguna medición usa.
+CartPole, 20 000 pasos; Pong, 55 000, para pasar por el mundo que evoluciona; W4, 12 000, con el destete en el 4 000. Semillas 90100 a 90102, que ninguna medición usa.
 """
 import argparse
 import json
 import os
 import pathlib
 import sys
+import time
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import con_nucleo  # noqa: E402
@@ -17,7 +18,7 @@ con_nucleo.preparar_entorno()
 
 import exp_necesaria as N  # noqa: E402
 
-PASOS = {"carro": 20_000, "pong": 55_000}
+PASOS = {"carro": 20_000, "pong": 55_000, "w4": 12_000}
 SEMILLAS = range(90100, 90103)
 FUERA = {"segundos", "cpu_s", "codigo", "motor"}
 
@@ -40,7 +41,7 @@ def diferencias(a, b, ruta="") -> list[str]:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mundos", default="carro,pong")
+    ap.add_argument("--mundos", default="carro,w4,pong")
     ap.add_argument("--tandas", default="1,2,3")
     a = ap.parse_args()
     C, ts = N.criterios(), {int(x) for x in a.tandas.split(",")}
@@ -51,20 +52,24 @@ def main() -> None:
             if out.get(m, {}).get(c, {}).get("iguales") == len(SEMILLAS):
                 continue
             res = {"pasos": PASOS[m], "iguales": 0, "distintas": {}}
+            cpu = {"0": 0.0, "1": 0.0}
             for s in SEMILLAS:
                 r = {}
                 for motor in ("0", "1"):
-                    os.environ["NUCLEO"] = motor
+                    os.environ["BIOELASTIC_NUCLEO"] = motor
+                    t0 = time.process_time()
                     r[motor] = json.loads(json.dumps(N.vida(m, c, s, PASOS[m]), default=float))
-                if r["1"].get("motor") != "nucleo" or "motor" in r["0"]:
+                    cpu[motor] += time.process_time() - t0
+                if m != "w4" and (r["1"].get("motor") != "nucleo" or "motor" in r["0"]):
                     raise SystemExit(f"{m} {c}: no corrió cada una en su motor")
                 d = diferencias(r["0"], r["1"])
                 res["iguales"] += not d
                 if d:
                     res["distintas"][s] = d[:12]
+            res["veces_menos_cpu"] = round(cpu["0"] / cpu["1"], 1)      # cerca de 1: esa condición no va al núcleo
             out.setdefault(m, {})[c] = res
             N.XF._guardar(f, out)
-            print(m, c, "iguales", res["iguales"], "de", len(SEMILLAS), dict(list(res["distintas"].items())[:1]), flush=True)
+            print(m, c, "iguales", res["iguales"], "de", len(SEMILLAS), res["veces_menos_cpu"], dict(list(res["distintas"].items())[:1]), flush=True)
 
 
 if __name__ == "__main__":
