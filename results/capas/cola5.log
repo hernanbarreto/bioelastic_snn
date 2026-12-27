@@ -1154,3 +1154,8 @@ nothing to commit, working tree clean
    montana critico 13220 {'final': -194.3415, 'media': -198.1468, 'gasto': 0.001}
    montana vuelta_critico 13220 {'final': -196.4966, 'media': -198.8905, 'gasto': 0.0011}
    montana ambas_critico 13220 {'final': -179.2945, 'media': -188.3676, 'gasto': 0.0011}
+   montana critico 13240 {'final': -195.2599, 'media': -198.7992, 'gasto': 0.0011}
+   montana vuelta_critico 13240 {'final': -199.8584, 'media': -199.9336, 'gasto': 0.0011}
+   montana ambas_critico 13240 {'final': -182.7432, 'media': -190.3335, 'gasto': 0.0011}
+   pong critico 13200 {'nivel': 14.2, 'tasa_final': 0.9798, 'sesion': 1.1726, 'gasto': 0.0008}
+   pong vuelta_critico 13200 {'nivel': 14.75, 'tasa_final': 0.9901, 'sesion': 1.029, 'gasto': 0.0008}
