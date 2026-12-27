@@ -270,3 +270,8 @@ ncur_sus_s5432 vida 27559 pred 0.96 aprender/paso 4.71e-04 cpu 24 s
 ncur_base_s5433 vida 30000 pred 0.96 aprender/paso 4.66e-04 cpu 27 s
 ncur_sus_s5433 vida 30000 pred 0.95 aprender/paso 5.40e-04 cpu 26 s
 ncur_base_s5434 vida 30000 pred 0.95 aprender/paso 4.13e-04 cpu 24 s
+ncur_sus_s5434 vida 30000 pred 0.96 aprender/paso 4.19e-04 cpu 24 s
+ncur_base_s5435 vida 11847 pred 0.93 aprender/paso 5.42e-04 cpu 10 s
+ncur_sus_s5435 vida 30000 pred 0.97 aprender/paso 3.63e-04 cpu 22 s
+montana default s4300 cpu 61s final -200.000 llega False pasos_hasta 100000.000 exitos 0 alguna_cima False primer_exito 100000.000 primer_exito_episodio 501.000 episodios 500 spikes 941.737
+montana sus s4300 cpu 68s final -185.180 llega False pasos_hasta 100000.000 exitos 138 alguna_cima True primer_exito 3156.000 primer_exito_episodio 16.000 episodios 531 spikes 1059.031
