@@ -149,8 +149,10 @@ def test_las_condiciones_se_construyen_y_las_semillas_no_se_pisan():
         assert set(k.get("si_dana", [])) | set(k.get("par", [])) <= set(C["condiciones"])
     S = C["semillas"]
     for m, (a, b) in S["entera"].items():
-        assert S["ampliada"][m][0] == a >= 16000 and b < S["ampliada"][m][1] <= S["red_reducida"][m][0]
+        assert S["ampliada"][m][0] == a >= 16000 and b < S["ampliada"][m][1] <= S["red_reducida"].get(m, [17000])[0]
     assert all(15000 <= a < b <= 16000 for a, b in S["piloto"].values())
+    assert set(S["red_reducida"]) & {"smnist_mir", "pmnist_agem"} == set()      # enmienda 2: ahí las dos redes serían la misma
+    assert max(b for m, (_, b) in S["red_reducida"].items() if m != "desafios") <= S["partes"]["carro"][0] < S["partes"]["carro"][1] <= S["red_reducida"]["desafios"][0]
 
 
 def test_el_tamano_alcanza_para_demostrar_que_no_se_pierde_nada():
