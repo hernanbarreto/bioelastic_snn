@@ -1,0 +1,367 @@
+== 2026-12-27T03:23:32Z python3 experiments/exp_capas.py diag arbol
+  arbol [292] res 19 s
+  arbol [86, 86] res 15 s
+  arbol [64, 64, 64] res 18 s
+  arbol [53, 53, 53, 53] res 20 s
+  arbol [292] h3c 32 s
+  arbol [86, 86] h3c 20 s
+  arbol [64, 64, 64] h3c 27 s
+  arbol [53, 53, 53, 53] h3c 29 s
+  arbol [292] h3c 23 s
+  arbol [86, 86] h3c 23 s
+  arbol [64, 64, 64] h3c 20 s
+  arbol [53, 53, 53, 53] h3c 31 s
+  arbol [292] bp 24 s
+  arbol [86, 86] bp 24 s
+  arbol [64, 64, 64] bp 26 s
+  arbol [53, 53, 53, 53] bp 27 s
+
+arbol: 40000 muestras, una pasada, lote 1, 3 semillas
+caso       capas              final examen spikes | por capa: crédito / saturada / constante / dimensión / lee por nivel
+azar_1     [292]              0.411 0.335  1669 | 0.00/0.32/0.00/28/0.98-0.68-0.48
+azar_2     [86, 86]           0.363 0.319   882 | 0.00/0.33/0.00/22/0.79-0.52-0.41  0.00/0.22/0.00/18/0.76-0.51-0.40
+azar_3     [64, 64, 64]       0.332 0.285   914 | 0.00/0.33/0.00/20/0.75-0.50-0.40  0.00/0.21/0.01/14/0.71-0.48-0.39  0.00/0.13/0.05/11/0.68-0.47-0.38
+azar_4     [53, 53, 53, 53]   0.307 0.265   954 | 0.00/0.33/0.00/19/0.72-0.48-0.40  0.00/0.22/0.01/13/0.67-0.47-0.39  0.00/0.15/0.06/9/0.65-0.45-0.37  0.00/0.06/0.36/6/0.63-0.45-0.38
+hoy_1      [292]              0.593 0.566  1396 | 0.08/0.68/0.01/32/0.99-0.89-0.69
+hoy_2      [86, 86]           0.494 0.486  1076 | 0.27/0.36/0.00/22/0.85-0.62-0.49  0.29/0.59/0.07/11/0.81-0.66-0.57
+hoy_3      [64, 64, 64]       0.437 0.407  1305 | 0.26/0.32/0.00/19/0.78-0.56-0.45  0.34/0.32/0.05/10/0.74-0.57-0.49  0.11/0.66/0.28/6/0.68-0.57-0.52
+hoy_4      [53, 53, 53, 53]   0.400 0.383  1392 | 0.25/0.32/0.00/18/0.75-0.52-0.43  0.31/0.25/0.04/10/0.71-0.52-0.45  0.21/0.33/0.17/5/0.66-0.52-0.46  0.05/0.68/0.35/4/0.60-0.50-0.46
+forma_1    [292]              0.735 0.743   161 | 0.95/0.95/0.30/43/0.97-0.92-0.74
+forma_2    [86, 86]           0.884 0.919   354 | 0.93/0.88/0.02/27/0.96-0.89-0.65  0.91/0.87/0.12/16/0.87-0.95-0.93
+forma_3    [64, 64, 64]       0.859 0.906   699 | 0.88/0.70/0.00/21/0.93-0.85-0.62  0.86/0.62/0.01/14/0.88-0.92-0.77  0.79/0.73/0.06/8/0.80-0.92-0.91
+forma_4    [53, 53, 53, 53]   0.826 0.874   893 | 0.85/0.74/0.00/20/0.93-0.81-0.59  0.85/0.61/0.00/13/0.89-0.90-0.74  0.82/0.59/0.01/8/0.82-0.91-0.84  0.72/0.73/0.08/6/0.75-0.90-0.90
+bp_1       [292]              0.730 0.738   159 | 1.00/0.95/0.34/42/0.97-0.91-0.74
+bp_2       [86, 86]           0.839 0.874   388 | 1.00/0.84/0.01/26/0.96-0.86-0.62  1.00/0.86/0.10/15/0.86-0.92-0.90
+bp_3       [64, 64, 64]       0.764 0.800   583 | 1.00/0.84/0.00/22/0.92-0.80-0.58  1.00/0.76/0.01/11/0.83-0.88-0.74  1.00/0.82/0.04/8/0.73-0.87-0.85
+bp_4       [53, 53, 53, 53]   0.661 0.672   707 | 1.00/0.81/0.00/20/0.86-0.73-0.57  1.00/0.68/0.00/10/0.77-0.80-0.69  1.00/0.73/0.02/7/0.70-0.78-0.73  1.00/0.80/0.11/5/0.64-0.77-0.74
+== 2026-12-27T03:30:11Z python3 experiments/exp_capas.py diag habla
+On branch agent/capas
+Your branch is up to date with 'origin/agent/capas'.
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	experiments/fijar_capas.sh
+
+nothing added to commit but untracked files present (use "git add" to track)
+On branch agent/capas
+Your branch is ahead of 'origin/agent/capas' by 2 commits.
+  (use "git push" to publish your local commits)
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   README.md
+	modified:   bioelastic/dendritas/profunda.py
+	modified:   bioelastic/mundo/cerebro.py
+	modified:   experiments/exp_externo.py
+
+no changes added to commit (use "git add" and/or "git commit -a")
+On branch agent/capas
+Your branch is up to date with 'origin/agent/capas'.
+
+nothing to commit, working tree clean
+  habla [106] res 13 s
+  habla [76, 76] res 14 s
+  habla [64, 64, 64] res 14 s
+  habla [56, 56, 56, 56] res 14 s
+  habla [106] h3c 23 s
+  habla [76, 76] h3c 22 s
+  habla [64, 64, 64] h3c 22 s
+  habla [56, 56, 56, 56] h3c 23 s
+  habla [106] h3c 23 s
+  habla [76, 76] h3c 21 s
+  habla [64, 64, 64] h3c 29 s
+  habla [56, 56, 56, 56] h3c 24 s
+  habla [106] bp 25 s
+  habla [76, 76] bp 28 s
+  habla [64, 64, 64] bp 29 s
+== 2026-12-27T04:05:21Z python3 experiments/exp_capas.py diag arbol
+
+arbol: 40000 muestras, una pasada, lote 1, 3 semillas
+caso       capas              final examen spikes | por capa: crédito / saturada / constante / dimensión / lee por nivel
+azar_1     [292]              0.411 0.335  1669 | 0.00/0.32/0.00/28/0.98-0.68-0.48
+azar_2     [86, 86]           0.363 0.319   882 | 0.00/0.33/0.00/22/0.79-0.52-0.41  0.00/0.22/0.00/18/0.76-0.51-0.40
+azar_3     [64, 64, 64]       0.332 0.285   914 | 0.00/0.33/0.00/20/0.75-0.50-0.40  0.00/0.21/0.01/14/0.71-0.48-0.39  0.00/0.13/0.05/11/0.68-0.47-0.38
+azar_4     [53, 53, 53, 53]   0.307 0.265   954 | 0.00/0.33/0.00/19/0.72-0.48-0.40  0.00/0.22/0.01/13/0.67-0.47-0.39  0.00/0.15/0.06/9/0.65-0.45-0.37  0.00/0.06/0.36/6/0.63-0.45-0.38
+hoy_1      [292]              0.593 0.566  1396 | 0.08/0.68/0.01/32/0.99-0.89-0.69
+hoy_2      [86, 86]           0.494 0.486  1076 | 0.27/0.36/0.00/22/0.85-0.62-0.49  0.29/0.59/0.07/11/0.81-0.66-0.57
+hoy_3      [64, 64, 64]       0.437 0.407  1305 | 0.26/0.32/0.00/19/0.78-0.56-0.45  0.34/0.32/0.05/10/0.74-0.57-0.49  0.11/0.66/0.28/6/0.68-0.57-0.52
+hoy_4      [53, 53, 53, 53]   0.400 0.383  1392 | 0.25/0.32/0.00/18/0.75-0.52-0.43  0.31/0.25/0.04/10/0.71-0.52-0.45  0.21/0.33/0.17/5/0.66-0.52-0.46  0.05/0.68/0.35/4/0.60-0.50-0.46
+forma_1    [292]              0.735 0.743   161 | 0.95/0.95/0.30/43/0.97-0.92-0.74
+forma_2    [86, 86]           0.884 0.919   354 | 0.93/0.88/0.02/27/0.96-0.89-0.65  0.91/0.87/0.12/16/0.87-0.95-0.93
+forma_3    [64, 64, 64]       0.859 0.906   699 | 0.88/0.70/0.00/21/0.93-0.85-0.62  0.86/0.62/0.01/14/0.88-0.92-0.77  0.79/0.73/0.06/8/0.80-0.92-0.91
+forma_4    [53, 53, 53, 53]   0.826 0.874   893 | 0.85/0.74/0.00/20/0.93-0.81-0.59  0.85/0.61/0.00/13/0.89-0.90-0.74  0.82/0.59/0.01/8/0.82-0.91-0.84  0.72/0.73/0.08/6/0.75-0.90-0.90
+bp_1       [292]              0.730 0.738   159 | 1.00/0.95/0.34/42/0.97-0.91-0.74
+bp_2       [86, 86]           0.839 0.874   388 | 1.00/0.84/0.01/26/0.96-0.86-0.62  1.00/0.86/0.10/15/0.86-0.92-0.90
+bp_3       [64, 64, 64]       0.764 0.800   583 | 1.00/0.84/0.00/22/0.92-0.80-0.58  1.00/0.76/0.01/11/0.83-0.88-0.74  1.00/0.82/0.04/8/0.73-0.87-0.85
+bp_4       [53, 53, 53, 53]   0.661 0.672   707 | 1.00/0.81/0.00/20/0.86-0.73-0.57  1.00/0.68/0.00/10/0.77-0.80-0.69  1.00/0.73/0.02/7/0.70-0.78-0.73  1.00/0.80/0.11/5/0.64-0.77-0.74
+== 2026-12-27T04:05:41Z python3 experiments/exp_capas.py diag habla
+  habla [56, 56, 56, 56] bp 35 s
+
+habla: 40000 muestras, una pasada, lote 1, 3 semillas
+caso       capas              final examen spikes | por capa: crédito / saturada / constante / dimensión / lee por nivel
+azar_1     [106]              0.376 0.369   856 | 0.00/0.48/0.00/37/0.86-0.54-0.40
+azar_2     [76, 76]           0.363 0.367  1030 | 0.00/0.49/0.00/32/0.83-0.53-0.40  0.00/0.31/0.01/24/0.74-0.49-0.38
+azar_3     [64, 64, 64]       0.341 0.349  1173 | 0.00/0.48/0.00/30/0.81-0.52-0.40  0.00/0.28/0.00/21/0.73-0.49-0.38  0.00/0.27/0.05/13/0.67-0.47-0.37
+azar_4     [56, 56, 56, 56]   0.331 0.334  1241 | 0.00/0.48/0.00/28/0.78-0.51-0.40  0.00/0.28/0.01/19/0.70-0.48-0.38  0.00/0.25/0.04/12/0.65-0.46-0.37  0.00/0.20/0.20/9/0.61-0.45-0.36
+hoy_1      [106]              0.566 0.564   929 | 0.46/0.71/0.00/20/0.89-0.72-0.61
+hoy_2      [76, 76]           0.535 0.524  1287 | 0.38/0.64/0.00/19/0.88-0.66-0.52  0.36/0.51/0.04/11/0.82-0.67-0.57
+hoy_3      [64, 64, 64]       0.510 0.494  1572 | 0.35/0.61/0.00/17/0.86-0.63-0.51  0.34/0.38/0.01/10/0.81-0.63-0.53  0.28/0.43/0.11/5/0.76-0.62-0.55
+hoy_4      [56, 56, 56, 56]   0.469 0.477  1763 | 0.29/0.57/0.00/16/0.83-0.59-0.48  0.28/0.34/0.01/9/0.77-0.59-0.49  0.30/0.30/0.10/5/0.73-0.58-0.50  0.21/0.49/0.28/3/0.69-0.57-0.50
+forma_1    [106]              0.583 0.588   673 | 0.71/0.82/0.00/21/0.89-0.73-0.61
+forma_2    [76, 76]           0.651 0.659   936 | 0.76/0.80/0.00/18/0.89-0.73-0.57  0.69/0.70/0.00/12/0.85-0.76-0.67
+forma_3    [64, 64, 64]       0.641 0.640  1223 | 0.79/0.82/0.00/18/0.89-0.73-0.55  0.75/0.62/0.00/12/0.86-0.77-0.63  0.66/0.62/0.01/8/0.82-0.75-0.66
+forma_4    [56, 56, 56, 56]   0.638 0.638  1412 | 0.81/0.83/0.00/18/0.89-0.71-0.51  0.78/0.63/0.00/11/0.85-0.75-0.60  0.72/0.55/0.00/8/0.81-0.74-0.64  0.61/0.59/0.00/7/0.76-0.73-0.66
+bp_1       [106]              0.594 0.602   394 | 1.00/0.79/0.00/23/0.86-0.72-0.60
+bp_2       [76, 76]           0.665 0.661   732 | 1.00/0.85/0.00/20/0.90-0.71-0.50  1.00/0.88/0.10/14/0.82-0.77-0.67
+bp_3       [64, 64, 64]       0.670 0.674   947 | 1.00/0.86/0.00/19/0.90-0.69-0.47  1.00/0.72/0.03/11/0.84-0.79-0.60  1.00/0.78/0.05/9/0.78-0.77-0.69
+bp_4       [56, 56, 56, 56]   0.644 0.661  1068 | 1.00/0.86/0.00/18/0.88-0.69-0.49  1.00/0.68/0.01/11/0.83-0.76-0.59  1.00/0.60/0.02/7/0.78-0.76-0.66  1.00/0.71/0.04/6/0.71-0.75-0.68
+== 2026-12-27T04:06:39Z python3 experiments/exp_capas.py diag cifras
+  cifras [105] res 22 s
+  cifras [76, 76] res 24 s
+  cifras [64, 64, 64] res 22 s
+  cifras [56, 56, 56, 56] res 24 s
+  cifras [105] h3c 46 s
+  cifras [76, 76] h3c 50 s
+  cifras [64, 64, 64] h3c 49 s
+  cifras [56, 56, 56, 56] h3c 48 s
+  cifras [105] h3c 46 s
+  cifras [76, 76] h3c 51 s
+  cifras [64, 64, 64] h3c 59 s
+  cifras [56, 56, 56, 56] h3c 60 s
+  cifras [105] bp 51 s
+  cifras [76, 76] bp 53 s
+  cifras [64, 64, 64] bp 61 s
+  cifras [56, 56, 56, 56] bp 77 s
+
+cifras: 40000 muestras, una pasada, lote 1, 3 semillas
+caso       capas              final examen spikes | por capa: crédito / saturada / constante / dimensión / lee por nivel
+azar_1     [105]              0.386 0.375   898 | 0.00/0.52/0.01/31/0.89-0.57-0.42
+azar_2     [76, 76]           0.381 0.380  1072 | 0.00/0.52/0.01/27/0.86-0.55-0.41  0.00/0.30/0.03/20/0.80-0.52-0.41
+azar_3     [64, 64, 64]       0.362 0.359  1197 | 0.00/0.51/0.01/26/0.84-0.54-0.41  0.00/0.31/0.03/18/0.77-0.51-0.39  0.00/0.27/0.10/13/0.73-0.50-0.39
+azar_4     [56, 56, 56, 56]   0.341 0.337  1342 | 0.00/0.51/0.01/24/0.82-0.53-0.41  0.00/0.29/0.04/17/0.75-0.50-0.39  0.00/0.25/0.10/11/0.71-0.49-0.39  0.00/0.19/0.26/8/0.68-0.48-0.39
+hoy_1      [105]              0.595 0.585   988 | 0.52/0.83/0.10/17/0.90-0.78-0.65
+hoy_2      [76, 76]           0.560 0.569  1313 | 0.41/0.73/0.05/15/0.89-0.72-0.58  0.39/0.51/0.11/8/0.84-0.71-0.62
+hoy_3      [64, 64, 64]       0.531 0.518  1605 | 0.41/0.68/0.04/15/0.88-0.67-0.55  0.39/0.40/0.09/8/0.84-0.67-0.56  0.28/0.47/0.17/5/0.79-0.66-0.58
+hoy_4      [56, 56, 56, 56]   0.468 0.454  1935 | 0.32/0.64/0.03/12/0.85-0.64-0.51  0.25/0.37/0.07/7/0.79-0.63-0.52  0.29/0.37/0.19/4/0.75-0.62-0.53  0.18/0.49/0.29/3/0.71-0.60-0.54
+forma_1    [105]              0.616 0.624   449 | 0.74/0.92/0.11/19/0.86-0.78-0.65
+forma_2    [76, 76]           0.643 0.662   809 | 0.78/0.88/0.08/15/0.88-0.78-0.62  0.65/0.68/0.03/10/0.85-0.77-0.68
+forma_3    [64, 64, 64]       0.624 0.640  1067 | 0.81/0.89/0.07/14/0.87-0.76-0.58  0.73/0.54/0.05/9/0.84-0.76-0.64  0.61/0.58/0.06/7/0.81-0.75-0.67
+forma_4    [56, 56, 56, 56]   0.604 0.618  1320 | 0.79/0.90/0.08/14/0.85-0.73-0.56  0.76/0.53/0.01/9/0.83-0.75-0.61  0.68/0.47/0.01/7/0.80-0.74-0.64  0.54/0.58/0.01/6/0.76-0.73-0.65
+bp_1       [105]              0.632 0.648   261 | 1.00/0.91/0.15/19/0.87-0.78-0.65
+bp_2       [76, 76]           0.674 0.696   678 | 1.00/0.82/0.10/15/0.90-0.80-0.59  1.00/0.66/0.04/9/0.85-0.80-0.71
+bp_3       [64, 64, 64]       0.671 0.694   957 | 1.00/0.82/0.05/14/0.89-0.81-0.59  1.00/0.44/0.02/9/0.86-0.81-0.68  1.00/0.45/0.05/5/0.81-0.80-0.72
+bp_4       [56, 56, 56, 56]   0.656 0.689  1213 | 1.00/0.81/0.03/14/0.89-0.79-0.58  1.00/0.40/0.01/9/0.86-0.79-0.65  1.00/0.38/0.02/5/0.81-0.78-0.70  1.00/0.37/0.04/4/0.76-0.77-0.71
+== 2026-12-27T04:19:23Z python3 experiments/exp_capas.py piloto arbol
+  arbol [292] h3c 43 s
+  arbol [292] h3c 31 s
+  arbol [292] h3c 30 s
+  arbol [292] h3c 31 s
+  arbol [64, 64, 64] h3c 33 s
+  arbol [64, 64, 64] h3c 38 s
+  arbol [64, 64, 64] h3c 31 s
+  arbol [292] h3c 27 s
+  arbol [292] h3c 37 s
+  arbol [292] h3c 38 s
+  arbol [1168] h3c 78 s
+  arbol [1168] h3c 70 s
+  arbol [1168] h3c 58 s
+  arbol [64, 64, 64] h3c 33 s
+  arbol [64, 64, 64] h3c 31 s
+  arbol [64, 64, 64] h3c 26 s
+  arbol [53, 53, 53, 53] h3c 41 s
+  arbol [53, 53, 53, 53] h3c 50 s
+  arbol [53, 53, 53, 53] h3c 62 s
+  arbol [86] h3c 103 s
+  arbol [86] h3c 80 s
+  arbol [86] h3c 79 s
+  arbol [64, 64, 64] h3c 61 s
+  arbol [64, 64, 64] h3c 66 s
+  arbol [64, 64, 64] h3c 64 s
+  arbol [64, 64, 64] h3c 64 s
+  arbol [64, 64, 64] h3c 69 s
+  arbol [64, 64, 64] h3c 72 s
+  arbol [64, 64, 64] h3c 73 s
+On branch agent/capas
+Your branch is up to date with 'origin/agent/capas'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   README.md
+	modified:   bioelastic/mundo/cerebro.py
+	modified:   experiments/capas_criterios.json
+
+no changes added to commit (use "git add" and/or "git commit -a")
+  arbol [42, 42, 42] h3c 62 s
+  arbol [42, 42, 42] h3c 110 s
+  arbol [42, 42, 42] h3c 118 s
+  arbol [42, 42, 42] h3c 329 s
+On branch agent/capas
+Your branch is up to date with 'origin/agent/capas'.
+
+nothing to commit, working tree clean
+  arbol [42, 42, 42] h3c 339 s
+  arbol [42, 42, 42] h3c 374 s
+  arbol [292] h3c 266 s
+On branch agent/capas
+Your branch is up to date with 'origin/agent/capas'.
+
+nothing to commit, working tree clean
+  arbol [292] h3c 287 s
+  arbol [292] h3c 210 s
+  arbol [292] h3c 266 s
+On branch agent/capas
+Your branch is up to date with 'origin/agent/capas'.
+
+nothing to commit, working tree clean
+  arbol [292] h3c 216 s
+  arbol [292] h3c 208 s
+  arbol [292] h3c 186 s
+  arbol [64, 64, 64] h3c 154 s
+  arbol [64, 64, 64] h3c 96 s
+  arbol [64, 64, 64] h3c 94 s
+  arbol [292] bp 15 s
+  arbol [292] bp 15 s
+  arbol [292] bp 17 s
+  arbol [64, 64, 64] bp 19 s
+  arbol [64, 64, 64] bp 18 s
+  arbol [64, 64, 64] bp 18 s
+== 2026-12-27T05:42:01Z python3 experiments/exp_capas.py piloto habla
+  habla [106] h3c 27 s
+  habla [106] h3c 27 s
+  habla [106] h3c 27 s
+  habla [64, 64, 64] h3c 30 s
+  habla [64, 64, 64] h3c 31 s
+  habla [64, 64, 64] h3c 40 s
+  habla [106] h3c 45 s
+  habla [106] h3c 44 s
+  habla [106] h3c 45 s
+  habla [424] h3c 105 s
+  habla [424] h3c 101 s
+  habla [424] h3c 77 s
+  habla [64, 64, 64] h3c 34 s
+  habla [64, 64, 64] h3c 61 s
+  habla [64, 64, 64] h3c 45 s
+  habla [56, 56, 56, 56] h3c 55 s
+  habla [56, 56, 56, 56] h3c 47 s
+  habla [56, 56, 56, 56] h3c 42 s
+  habla [64, 64, 64] h3c 49 s
+  habla [64, 64, 64] h3c 48 s
+  habla [64, 64, 64] h3c 40 s
+  habla [64, 64, 64] h3c 37 s
+  habla [64, 64, 64] h3c 50 s
+  habla [64, 64, 64] h3c 56 s
+  habla [76] h3c 131 s
+  habla [76] h3c 141 s
+  habla [76] h3c 150 s
+  habla [64, 64, 64] h3c 171 s
+  habla [64, 64, 64] h3c 179 s
+  habla [64, 64, 64] h3c 171 s
+  habla [64, 64, 64] h3c 136 s
+  habla [64, 64, 64] h3c 138 s
+  habla [64, 64, 64] h3c 127 s
+  habla [64, 64, 64] h3c 126 s
+  habla [47, 47, 47] h3c 151 s
+  habla [47, 47, 47] h3c 146 s
+  habla [47, 47, 47] h3c 85 s
+  habla [47, 47, 47] h3c 319 s
+  habla [47, 47, 47] h3c 354 s
+  habla [47, 47, 47] h3c 372 s
+  habla [106] h3c 207 s
+  habla [106] h3c 222 s
+  habla [106] h3c 227 s
+  habla [106] h3c 304 s
+  habla [106] h3c 273 s
+  habla [106] h3c 263 s
+On branch agent/capas
+Your branch is up to date with 'origin/agent/capas'.
+
+nothing to commit, working tree clean
+  habla [64, 64, 64] h3c 447 s
+  habla [64, 64, 64] h3c 519 s
+On branch agent/capas
+Your branch is up to date with 'origin/agent/capas'.
+
+nothing to commit, working tree clean
+  habla [64, 64, 64] h3c 498 s
+  habla [64, 64, 64] h3c 422 s
+On branch agent/capas
+Your branch is up to date with 'origin/agent/capas'.
+
+nothing to commit, working tree clean
+  habla [64, 64, 64] h3c 381 s
+  habla [64, 64, 64] h3c 421 s
+  habla [106] bp 83 s
+  habla [106] bp 80 s
+  habla [106] bp 89 s
+  habla [64, 64, 64] bp 98 s
+  habla [64, 64, 64] bp 87 s
+  habla [64, 64, 64] bp 88 s
+== 2026-12-27T08:08:37Z python3 experiments/exp_capas.py piloto cifras
+On branch agent/capas
+Your branch is up to date with 'origin/agent/capas'.
+
+nothing to commit, working tree clean
+  cifras [105] h3c 62 s
+  cifras [105] h3c 59 s
+  cifras [105] h3c 77 s
+error: Committing is not possible because you have unmerged files.
+hint: Fix them up in the work tree, and then use 'git add/rm <file>'
+hint: as appropriate to mark resolution and make a commit.
+fatal: Exiting because of an unresolved conflict.
+U	README.md
+U	bioelastic/mundo/cerebro.py
+U	experiments/exp_necesidad.py
+  cifras [64, 64, 64] h3c 103 s
+  cifras [64, 64, 64] h3c 102 s
+  cifras [64, 64, 64] h3c 123 s
+error: Committing is not possible because you have unmerged files.
+hint: Fix them up in the work tree, and then use 'git add/rm <file>'
+hint: as appropriate to mark resolution and make a commit.
+fatal: Exiting because of an unresolved conflict.
+U	README.md
+U	bioelastic/mundo/cerebro.py
+U	experiments/exp_necesidad.py
+  cifras [105] h3c 95 s
+  cifras [105] h3c 115 s
+error: Committing is not possible because you have unmerged files.
+hint: Fix them up in the work tree, and then use 'git add/rm <file>'
+hint: as appropriate to mark resolution and make a commit.
+fatal: Exiting because of an unresolved conflict.
+U	README.md
+U	bioelastic/mundo/cerebro.py
+U	experiments/exp_necesidad.py
+  cifras [105] h3c 120 s
+  cifras [105] h3c 100 s
+On branch agent/capas
+Your branch is ahead of 'origin/agent/capas' by 3 commits.
+  (use "git push" to publish your local commits)
+
+nothing to commit, working tree clean
+To https://github.com/hernanbarreto/bioelastic_snn
+ ! [remote rejected]   agent/capas -> agent/capas (cannot lock ref 'refs/heads/agent/capas': is at 53468c586d8dd94a8fed6207557acc2133bd441e but expected 2c600354cd7d97996ef102a78c98b5b2a866af47)
+error: failed to push some refs to 'https://github.com/hernanbarreto/bioelastic_snn'
+  cifras [420] h3c 277 s
+  cifras [420] h3c 223 s
+  cifras [420] h3c 325 s
+  cifras [76] h3c 330 s
+  cifras [47, 47, 47] h3c 326 s
+Terminated
+On branch agent/capas
+Your branch is ahead of 'origin/agent/capas' by 1 commit.
+  (use "git push" to publish your local commits)
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   results/capas/cola.log
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	results/mundo/necesidad_cap/piloto/cap3@0.1_12000_12099.json
+
+no changes added to commit (use "git add" and/or "git commit -a")
+To https://github.com/hernanbarreto/bioelastic_snn
+ ! [remote rejected]   agent/capas -> agent/capas (cannot lock ref 'refs/heads/agent/capas': is at 77e0fe9c221fbc11838a64ef039ce402835ad23b but expected 6539e8414847cb54691ba7b95afcfd1145392f7f)
+error: failed to push some refs to 'https://github.com/hernanbarreto/bioelastic_snn'

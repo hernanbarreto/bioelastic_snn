@@ -1,0 +1,86 @@
+{
+ "experimento": "la forma de las capas en los juegos: que no dañe lo que el default ya hace",
+ "fecha_preinscripcion": "2026-12-27, sin haber corrido ninguna vida de medición; solo una vida de prueba por juego de cap con la semilla 12000, sin mirar el resultado",
+ "brazos": "default (0.3.0); capv, la vuelta que aprende; cap, la forma entera con 32 y 32; cap3, la forma con tres ocultas de 24, las mismas sinapsis de ida",
+ "tasa": "la de la corteza elegida por la piloto de W4 para cada brazo; una sola para todos los juegos, sin calibrar en ninguno",
+ "juegos": {
+  "carro": {
+   "pasos": 50000,
+   "semillas": [
+    13000,
+    13199
+   ],
+   "medidas": [
+    "final"
+   ],
+   "informadas": [
+    "media"
+   ]
+  },
+  "montana": {
+   "pasos": 100000,
+   "semillas": [
+    13000,
+    13099
+   ],
+   "piso": -200.0,
+   "medidas": [
+    "final"
+   ],
+   "informadas": [
+    "media"
+   ]
+  },
+  "acrobot": {
+   "pasos": 200000,
+   "semillas": [
+    13000,
+    13059
+   ],
+   "piso": -500.0,
+   "medidas": [
+    "final"
+   ],
+   "informadas": [
+    "media"
+   ]
+  },
+  "atrapar": {
+   "pasos": 50000,
+   "semillas": [
+    13000,
+    13099
+   ],
+   "piso": -1.0,
+   "medidas": [
+    "final"
+   ],
+   "informadas": [
+    "media"
+   ]
+  },
+  "pong": {
+   "pasos": 150000,
+   "pasos_fija": 50000,
+   "semillas": [
+    13000,
+    13099
+   ],
+   "medidas": [
+    "nivel",
+    "tasa_final"
+   ],
+   "informadas": [
+    "sesion"
+   ]
+  }
+ },
+ "medida_nota": "final: retorno medio de los episodios que terminan en el último quinto de la vida, contado desde el peor posible. nivel: el que alcanza el Pong que evoluciona. tasa_final: golpes en el último quinto del tramo de dificultad fija. Breakout no está: el núcleo no lo tiene",
+ "proporciones": [
+  "tasa_final"
+ ],
+ "confianza": 0.95,
+ "miradas": 1,
+ "dano": "regla 9 de README 2.5, con el corte del error en las proporciones",
+ "decision": "la forma puede ir al default si gana en los bancos y no daña en W4 ni en ningún juego. Si daña en uno, se dice en cuál y no va así. La regla 11 decide si nacer en columna se queda"
+}

@@ -9,14 +9,14 @@ use crate::senales::{impulso, Emocion};
 #[derive(Clone)]
 pub struct Agente {
     pub cerebro: Cerebro,
-    g: Genes,
-    fx: Funciones,
+    pub(crate) g: Genes,
+    pub(crate) fx: Funciones,
     pub emo: Emocion,
-    accion: i64,
-    v_previo: Option<f64>,
-    impulso_previo: Option<f64>,
-    x: Vec<f64>,
-    sesgo: Vec<f64>,
+    pub(crate) accion: i64,
+    pub(crate) v_previo: Option<f64>,
+    pub(crate) impulso_previo: Option<f64>,
+    pub(crate) x: Vec<f64>,
+    pub(crate) sesgo: Vec<f64>,
 }
 
 impl Agente {
@@ -57,7 +57,7 @@ impl Agente {
     pub fn paso(&mut self, m: &mut impl Mundo) -> (usize, f64, f64) {
         let g = &self.g;
         let e = m.energia();
-        let dn = impulso(g, e, 0.0, 0.0);
+        let dn = impulso(g, &self.fx, e, 0.0, 0.0);
         let dp = self.impulso_previo.replace(dn).unwrap_or(dn);
         let r = g.g_recompensa * (dp - dn).min(dp);
         let hambre = (2.0 * (g.E_eq - e) / g.E_eq).clamp(0.0, 1.0);

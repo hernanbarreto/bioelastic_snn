@@ -1,0 +1,4 @@
+nada@.1 temperatura 0.5: retorno al final -180, aprenden 16 de 20
+vuelta@.1 temperatura 0.5: retorno al final -439, aprenden 3 de 20
+vuelta@.1 temperatura 1.0: retorno al final -500, aprenden 0 de 20
+vuelta@.1 temperatura 2.0: retorno al final -500, aprenden 0 de 20

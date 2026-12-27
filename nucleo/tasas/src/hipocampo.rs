@@ -89,49 +89,49 @@ pub struct Asamblea {
     pub referencia: Option<f64>,
     pub e_sonda: Option<f64>,
     pub e_real: Option<f64>,
-    ofrecidos: usize,
+    pub(crate) ofrecidos: usize,
     /// Episodios guardados y cuántos de ellos no están refutados.
-    guardados: usize,
-    validos: usize,
+    pub(crate) guardados: usize,
+    pub(crate) validos: usize,
 }
 
 #[derive(Clone)]
 pub struct Hipocampo {
-    n: usize,
-    c: ConfSueno,
-    rng: Azar,
-    rng_ep: Azar,
+    pub(crate) n: usize,
+    pub(crate) c: ConfSueno,
+    pub(crate) rng: Azar,
+    pub(crate) rng_ep: Azar,
     pub asambleas: Vec<Asamblea>,
-    actual: [Option<usize>; 4],
-    contexto: usize,
-    nov: f64,
+    pub(crate) actual: [Option<usize>; 4],
+    pub(crate) contexto: usize,
+    pub(crate) nov: f64,
     pub contextos_abiertos: u64,
     pub n_vigilia: i64,
-    dg: Vec<f32>,
+    pub(crate) dg: Vec<f32>,
     // los episodios: entrada, clase, refutado, clave
-    x: Vec<u8>,
-    y: Vec<u8>,
-    refutado: Vec<bool>,
-    clave: Vec<u8>,
-    largo_clave: usize,
-    indice: HashMap<u64, usize>,
+    pub(crate) x: Vec<u8>,
+    pub(crate) y: Vec<u8>,
+    pub(crate) refutado: Vec<bool>,
+    pub(crate) clave: Vec<u8>,
+    pub(crate) largo_clave: usize,
+    pub(crate) indice: HashMap<u64, usize>,
     pub confirmados: u64,
     pub refutados: u64,
     /// Episodios escritos en la vida.
     pub guardados: u64,
     // lugar de trabajo
-    act: Vec<f32>,
-    orden: Vec<u16>,
-    mayores: Vec<f32>,
-    empate: Vec<i64>,
-    q: Vec<u8>,
-    clave_ahora: Vec<u8>,
+    pub(crate) act: Vec<f32>,
+    pub(crate) orden: Vec<u16>,
+    pub(crate) mayores: Vec<f32>,
+    pub(crate) empate: Vec<i64>,
+    pub(crate) q: Vec<u8>,
+    pub(crate) clave_ahora: Vec<u8>,
     pub elegidas: Vec<usize>,
-    lista: Vec<usize>,
-    cdf: Vec<f64>,
+    pub(crate) lista: Vec<usize>,
+    pub(crate) cdf: Vec<f64>,
 }
 
-fn huella(clave: &[u8]) -> u64 {
+pub(crate) fn huella(clave: &[u8]) -> u64 {
     let mut h = 0xcbf2_9ce4_8422_2325u64;
     for p in clave.chunks(8) {
         let mut b = [0u8; 8];
@@ -160,7 +160,7 @@ fn k_esimo(a: &[f32], k: usize, m: &mut [f32]) -> f32 {
     let tramos = a.chunks_exact(16);
     let resto = tramos.remainder();
     for t in tramos {
-        if t.iter().fold(false, |h, v| h | (*v > corte)) {
+        if t.iter().map(|v| (*v > corte) as u32).sum::<u32>() > 0 {
             for v in t {
                 corte = meter(*v);
             }
@@ -225,7 +225,11 @@ impl Hipocampo {
         let (act, k) = (&self.act, self.c.k_dg);
         let corte = k_esimo(act, k, &mut self.mayores);
         self.orden.clear();
-        self.orden.extend((0..act.len() as u16).filter(|u| act[*u as usize] >= corte));
+        for (b, t) in act.chunks(16).enumerate() {
+            if t.iter().map(|v| (*v >= corte) as u32).sum::<u32>() > 0 {
+                self.orden.extend((0..t.len()).filter(|i| t[*i] >= corte).map(|i| (16 * b + i) as u16));
+            }
+        }
         if self.orden.len() > k {
             // un empate en el borde: lo decide NumPy, o el índice menor
             if fx.desempatar(act, &mut self.empate) {
@@ -479,14 +483,14 @@ pub struct Vigilancia {
     pub theta_off: f64,
     pub max_repasos: i64,
     pub chequeo: i64,
-    n_sonda: i64,
-    m: usize,
-    max_aus: usize,
-    n_ausente: i64,
-    margen_fiel: f64,
+    pub(crate) n_sonda: i64,
+    pub(crate) m: usize,
+    pub(crate) max_aus: usize,
+    pub(crate) n_ausente: i64,
+    pub(crate) margen_fiel: f64,
     pub brecha: Option<f64>,
-    rng: Azar,
-    desde: i64,
+    pub(crate) rng: Azar,
+    pub(crate) desde: i64,
     pub necesidad: f64,
     pub alarma: Vec<usize>,
     pub sondas: u64,
@@ -494,10 +498,10 @@ pub struct Vigilancia {
     pub alarmas: u64,
     pub habituaciones: u64,
     pub ausentes_sondeadas: u64,
-    lista: Vec<usize>,
-    elegidos: Vec<usize>,
-    x: Vec<f32>,
-    errores: Vec<f64>,
+    pub(crate) lista: Vec<usize>,
+    pub(crate) elegidos: Vec<usize>,
+    pub(crate) x: Vec<f32>,
+    pub(crate) errores: Vec<f64>,
 }
 
 impl Vigilancia {
