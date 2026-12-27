@@ -2,6 +2,7 @@
 
   python experiments/diag_convivencia.py injerto 10000 10008     el default que duerme aprende CartPole, Pong bajo y Pong alto; se le
                                                                  devuelve la acción vieja, o la corteza vieja, y se la examina en CartPole
+  python experiments/diag_convivencia.py injerto 10000 10008 default        lo mismo con el default 0.2, que no duerme
   python experiments/diag_convivencia.py ramas 10000 10004       ramas solo en la acción, la secuencia entera sin visitas: lo que
                                                                  elige cada rama guardada, al guardarla y al final, sobre lo mismo
 Semillas de diseño: nada de acá entra en la medición.
@@ -25,13 +26,13 @@ def _guardar(f, r):
     f.write_text(json.dumps(r, indent=1, ensure_ascii=False))
 
 
-def injerto(a: int, b: int) -> None:
+def injerto(a: int, b: int, cond: str = "duerme") -> None:
     C = X.criterios()
     C["guiones"]["sondeo"] = {"fases": ["carro", "bajo", "alto"], "examen": 4000, "injerto": True}
     for s in range(a, b):
-        f = DESTINO / "injerto" / f"s{s}.json"
+        f = DESTINO / ("injerto" if cond == "duerme" else f"injerto_{cond}") / f"s{s}.json"
         if not f.exists():
-            _guardar(f, X.vivir("sondeo", "duerme", s, C))
+            _guardar(f, X.vivir("sondeo", cond, s, C))
         v = json.loads(f.read_text())["fases"]
         n, h = v[2]["sabe"]["carro"]["acierto"], v[0]["sabe"]["carro"]["acierto"]
         print(s, "CartPole al dominarlo", round(h, 3), "después", round(n, 3), "acción vieja",
@@ -76,4 +77,4 @@ def ramas(a: int, b: int) -> None:
 
 
 if __name__ == "__main__":
-    {"injerto": injerto, "ramas": ramas}[sys.argv[1]](int(sys.argv[2]), int(sys.argv[3]))
+    {"injerto": injerto, "ramas": ramas}[sys.argv[1]](int(sys.argv[2]), int(sys.argv[3]), *sys.argv[4:])
