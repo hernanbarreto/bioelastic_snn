@@ -69,7 +69,8 @@ for _n, _r in {"acc": {}, "acc_rec": dict(reconoce="previo"), "acc_rec2": dict(r
                "acc_rec_pra": dict(reconoce="previo", practica=True), "acc_rec2_pra": dict(reconoce="ahora", practica=True)}.items():
     CONDICIONES[f"suf_{_n}"] = dict(suficiencia=True, ramas=dict(maximo=8, donde="accion", **_r))
 # repasar sin dormir (dendritas/goteo.py), y las dos formas cobrando lo que el hipocampo no cobraba (README 6.38); «default» es nada, sin sueño
-_GOTA = {**SUENO_DEFECTO, "goteo": True}
+# la tasa máxima la fija el piloto de los bancos (exp_repaso.py fijar)
+_GOTA = {**SUENO_DEFECTO, "goteo": (json.loads((RAIZ / "experiments" / "repaso_criterios.json").read_text())["eleccion"] or {}).get("goteo", True)}
 CONDICIONES.update(gotea=dict(sueno=_GOTA), gotea_c=dict(sueno={**_GOTA, "cobra_hipocampo": True}),
                    duerme_c=dict(sueno={**SUENO_DEFECTO, "cobra_hipocampo": True}), suf_acc_got={**CONDICIONES["suf_acc"], "sueno": _GOTA})
 CONDICIONES["suf_acc_sin"] = {**CONDICIONES["suf_acc"], "sueno": None}      # control: la misma, sin sueño

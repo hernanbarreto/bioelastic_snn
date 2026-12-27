@@ -247,9 +247,86 @@ def piloto() -> None:
                 print(b, x, s, {k: round(r[k], 3) for k in ("A", "en_linea", "repasos", "muestras_sonda", "ramas") if k in r}, flush=True)
 
 
+def fijar() -> None:
+    """La regla del piloto, antes de medir."""
+    C = criterios()
+    if C.get("eleccion"):
+        return
+    A = lambda x: float(np.mean([np.mean([json.loads(f.read_text())["A"] for f in sorted((SALIDA / "piloto" / b / x).glob("s*.json"))])  # noqa: E731
+                                 for b in ("smnist_mir", "pcorto")]))
+    R = lambda x: float(np.mean([json.loads(f.read_text())["repasos"] for f in (SALIDA / "piloto" / "smnist_mir" / x).glob("s*.json")]))  # noqa: E731
+    G = {m: {"A": A(f"goteo_{m}"), "repasos": R(f"goteo_{m}")} for m in (2, 4, 8)}
+    tope = 1.25 * R("bloque")
+    m = max([m for m in G if G[m]["repasos"] <= tope], key=lambda m: G[m]["A"], default=2)
+    r = {x: A(x) for x in ("ram_tod", "ram_tod_previo")}
+    C["eleccion"] = {"goteo": {"maximo": float(m)}, "reconoce": "previo" if r["ram_tod_previo"] > r["ram_tod"] else None}
+    C["eleccion_por"] = {"goteo": G, "bloque": {"A": A("bloque"), "repasos": R("bloque")}, "ramas": r}
+    CRIT.write_text(json.dumps(C, indent=1, ensure_ascii=False) + "\n")
+    print(json.dumps(C["eleccion"], ensure_ascii=False), json.dumps(C["eleccion_por"], ensure_ascii=False))
+
+
+# ---------------------------------------------------------------------- W4
+def w4(conds: str, a: int, z: int) -> None:
+    import exp_desafios as X
+    import exp_necesaria as N
+    for s in range(a, z):
+        for c in conds.split(","):
+            f = SALIDA / "w4" / c / f"s{s}.json"
+            if not f.exists():
+                r = N.vida_w4(X.CONDICIONES[c], s)
+                _guardar(f, r)
+                print("w4", c, s, {k: round(float(v), 4) for k, v in N.medidas("w4", r).items()}, r.get("suenos"), flush=True)
+
+
+# ---------------------------------------------------------------------- lectura, con la regla 9
+def _pares(D: pathlib.Path, a: str, b: str, sem, saca):
+    q = [{int(f.stem[1:]): json.loads(f.read_text()) for f in (D / c).glob("s*.json")} for c in (a, b)]
+    S = [s for s in sorted(set(q[0]) & set(q[1])) if any(i <= s < j for i, j in sem)]
+    return [[saca(m[s]) for s in S] for m in q]
+
+
+def leer() -> dict:
+    import exp_desafios as X
+    import exp_necesaria as N
+    C, out = criterios(), {"bancos": {}, "w4": {}, "vida": {}}
+    for b in C["bancos"]["semillas"]:
+        D, sem = SALIDA / "bancos" / b, list(C["bancos"]["semillas"][b].values())
+        o = out["bancos"][b] = {}
+        for x in FORMAS:
+            q, _ = _pares(D, x, x, sem, lambda r: r)
+            if q:
+                o[x] = {k: float(np.mean([r[k] for r in q])) for k in ("A", "en_linea", "recien", "repasos", "muestras_sonda", "guardados", "ramas",
+                                                                      "si_supiera_cual", "elige_la_mejor", "spikes_por_muestra") if k in q[0]}
+                o[x]["spikes_con_giro"] = float(np.mean([r["spikes_por_muestra"] + r["giro_por_muestra"] for r in q]))
+        for x, y in C["bancos"]["comparaciones"]:
+            p, q = _pares(D, x, y, sem, lambda r: r)
+            if len(p) > 1:
+                o[f"{x} contra {y}"] = {"A": X.comparar([r["A"] for r in p], [r["A"] for r in q], techo=True),
+                                        "en_linea": X.comparar([r["en_linea"] for r in p], [r["en_linea"] for r in q], techo=True)}
+    for x, y in C["w4"]["comparaciones"]:
+        p, q = _pares(SALIDA / "w4", x, y, list(C["w4"]["semillas"].values()), lambda r: N.medidas("w4", r))
+        if len(p) > 1:
+            out["w4"][f"{x} contra {y}"] = {k: X.comparar([r[k] for r in p], [r[k] for r in q], techo=k == "anticipacion") for k in ("vida", "anticipacion", "gasto")}
+    K, V = X.criterios(), {g: list(v.values()) for g, v in C["vida"]["semillas"].items()}
+    L = lambda g, c: X.cargar(g, c, V[g])  # noqa: E731
+    for x, y in C["vida"]["comparaciones"]:
+        A, B = L("secuencia", x), L("secuencia", y)
+        o = out["vida"][f"{x} contra {y}"] = {"visitas": X.leer_visitas(A, B, techo=True), "aprender": X.leer_aprender("secuencia", A, B, K),
+                                              "quietud": {g: X.leer_quietud(L(g, x), L(g, y), techo=True) for g in ("quietud", "quietud_carro")}}
+        S = [s for s in sorted(set(A) & set(B)) if X.fase(A[s], "carro")["domina"] and X.fase(B[s], "carro")["domina"]]
+        if len(S) > 1:
+            o["carro_tras_los_nuevos"] = X.comparar(*([X.fase(R[s], "alto")["sabe"]["carro"]["acierto"] for s in S] for R in (A, B)), techo=True)
+            o["repasos"] = [float(np.mean([R[s]["sueno"]["repasos"] for s in S])) for R in (A, B)]
+    _guardar(SALIDA / "informe.json", out)
+    print(json.dumps(X._redondo(out), indent=1, ensure_ascii=False))
+    return out
+
+
 if __name__ == "__main__":
     c = sys.argv[1]
     if c == "banco":
         banco(sys.argv[2], sys.argv[3], *map(int, sys.argv[4].split("-")))
+    elif c == "w4":
+        w4(sys.argv[2], *map(int, sys.argv[3].split("-")))
     else:
-        {"piloto": piloto}[c]()
+        {"piloto": piloto, "fijar": fijar, "leer": leer}[c]()
