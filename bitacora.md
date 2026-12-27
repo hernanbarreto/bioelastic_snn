@@ -17,6 +17,7 @@ Se guarda en la rama `control` del repo, porque la máquina de trabajo puede ree
 - DESPUÉS: saturación de las ocultas; costo de moverse en Pong; proyector suave tipo OWM; juego propio con memoria y planificación; combinar las piezas ganadoras y repetir examen y maestría; herencia entre generaciones.
 
 ## Reglas de trabajo
+- CONCEPTO CLAVE DEL AUTOR (principio rector, punto 5, y regla 12): inteligencia real es usar lo aprendido, de uno o varios dominios, en un problema nunca visto: entender qué tipo es, qué herramientas propias sirven, si alcanzan y aprender solo lo que falta. No perderlo de vista al decidir ramas, sueño y capas.
 - REGLA 11 (README 2.5): cada función tiene que ser estrictamente necesaria: si al sacarla la red no empeora ni pierde capacidades, se saca.
 - PRINCIPIO RECTOR (README 1 y regla 10): el riesgo vital es que lo que sabe no alcance; alcanzado el objetivo y sin cambios, reposo atento; lo nuevo no pisa lo viejo; sin hambre de aprender. Toda pieza nueva se diseña y se juzga contra esto. La línea de desafíos es la prioridad cuando se libere un procesador.
 - Criterios preinscritos y pusheados antes de medir. Semillas piloto desde 100. W4: 3600-3899 curiosidad, 3900-4171 sueño, 4400-4671 batería, desde 4672 energía.
