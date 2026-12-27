@@ -971,3 +971,4 @@ remove the file manually to continue.
    montana cap3 13080 {'final': -200.0, 'media': -200.0, 'gasto': 0.0012}
    acrobot default 13000 {'final': -155.467, 'media': -226.7761, 'gasto': 0.0012}
    acrobot capv 13000 {'final': -459.2613, 'media': -464.6135, 'gasto': 0.0009}
+   acrobot cap 13000 {'final': -499.892, 'media': -499.9209, 'gasto': 0.0009}
