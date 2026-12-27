@@ -57,6 +57,10 @@ for _b, _s in (("suf", True), ("suf_alerta", dict(alerta=True))):
         f"{_b}_con_sue": dict(suficiencia=_s, consolidacion=_CON, sueno=_SUENO),
         f"{_b}_con3_sue": dict(suficiencia=_s, consolidacion={**_CON, "tau": 3000.0}, sueno=_SUENO),
     })
+# nota el cambio al ver, sin esperar los fallos (ramas.py)
+CONDICIONES.update(suf_ram_ver=dict(suficiencia=True, ramas=dict(maximo=8, reconoce="ver")),
+                   suf_ram_ver_des=dict(suficiencia=True, ramas=dict(maximo=8, reconoce="ver", desmiente=True)),
+                   suf_ram_ver_pra=dict(suficiencia=True, ramas=dict(maximo=8, reconoce="ver", practica=True)))
 CONDICIONES["suf_alerta_sil"] = dict(suficiencia=dict(alerta=True), explorar=1000.0, silencio=True)
 # control de capacidad: el default con tantas sinapsis plásticas como 8 ramas (35 972 contra 36 064). Tiene 4.6 veces las
 # unidades y con el precio de siempre no podría vivir: se le cobra cada spike 32 / 146, lo que gastaría una red de 32

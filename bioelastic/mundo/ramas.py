@@ -60,6 +60,22 @@ que se ve separa juegos y no condiciones del mismo juego: en la calle cerrada si
 Se probó en su lugar la anticipación de la corteza, la rama que mejor anticipa el símbolo que viene. Separa los juegos, pero necesita
 de 200 a 800 pasos, y lo que se ve, unos 50.
 
+Notar al ver (candidata; reconoce="ver"). Con "previo" y "ahora" hacen falta dos fallos para sospechar que el desafío cambió. Pero en
+cuanto la entrada deja de ser la de siempre y pasa a ser la de otra rama guardada, ya se sabe. En cada paso compara lo que ve (la media de
+tau_corto pasos) con lo normal de la rama abierta y de las que se guardaron viendo lo mismo:
+  * si sale de lo normal, deja de mezclarlo con lo propio y lo sigue aparte. Si vuelve, lo que vio en el medio también era lo suyo, y el
+    rango se ensancha;
+  * si lo de ahora es normal para otra guardada que se ve distinta, el desafío cambió: guarda lo que aprendía y prueba esa, sin esperar un
+    fallo. La vista propone y los fallos deciden: queda a prueba igual que siempre;
+  * dos ramas se ven igual si lo que vio una es normal para la otra. Entre ellas la vista no decide nunca, y mandan los fallos: la calle
+    abierta y la cerrada, o un juego y su espejo;
+  * al fallar prueba las que se guardaron viendo esto. La abierta acaba de mostrar que no alcanza y no se la prueba de nuevo: si no hay
+    otra, aprende enseguida en una copia, y la original queda. Si venía aprendiendo, sigue desde ahí y no pierde lo que llevaba.
+Con desmiente=True, los fallos corrigen a la vista. Lo que se ve depende también de cómo se juega, y mientras aprende puede parecer otra
+situación. Si la vista propuso otra, falló, y se volvió a la que se había dejado, esas dos quedan anotadas como que se ven igual, y la vista
+pide el doble de pasos afuera para volver a proponer, hasta que una búsqueda sirva o lo que aprende alcance. A los fallos no se les pide más.
+Buscar no cambia nada de lo guardado. No hay umbral de parecido puesto a mano: el rango lo mide cada rama en su situación.
+
 Mantenimiento (candidata; mantiene=True). En 30 vidas quedaban 5.2 ramas y 1.9 completas; de 100 a medias, 69 nunca se sostuvieron, y
 probarlas llevó 14 000 pasos por vida. La red ordena despierta, en dos momentos que ya existen y sin un estado aparte:
   * al guardar, junta con la recién guardada las que deciden lo mismo. Cada rama guarda sus casos, 32 percepciones, una cada tau_corto pasos.
@@ -92,13 +108,14 @@ from .practica import Practica
 
 
 class Rama:
-    __slots__ = ("alcanza", "casos", "k", "n", "pesos", "rango", "saltos", "usada", "visto", "vueltas")
+    __slots__ = ("alcanza", "casos", "iguales", "k", "n", "pesos", "rango", "saltos", "usada", "visto", "vueltas")
 
     def __init__(self, pesos: list[np.ndarray], visto: np.ndarray, alcanza: bool, usada: int):
         self.pesos, self.visto, self.alcanza, self.usada = pesos, visto, bool(alcanza), int(usada)
         self.n, self.k, self.vueltas = 0.0, 0, 0        # en reposo: oportunidades, fallos y prácticas sin mejorar (practica.py)
         self.casos: list[np.ndarray] = []       # percepciones de su situación, en uint8 (mantiene)
         self.saltos = 0                         # búsquedas seguidas en que se la probó y no se la eligió
+        self.iguales: list[Rama] = []           # las que se ven igual aunque el rango no lo diga: lo mostraron los fallos (reconoce="ver")
         self.rango: float | None = None         # el menor parecido con su media que tuvo en su situación; None si no se sabe
 
 
@@ -110,14 +127,17 @@ def parecido(a: np.ndarray, b: np.ndarray) -> float:
 class Ramas:
     def __init__(self, vivos: list[np.ndarray], n_lineas: int, maximo: int = 8, sosten: float = 1000.0,
                  tau_corto: float = 100.0, tau_largo: float = 1000.0, minimo: int = 19, azar: int | None = None, reconoce: str | None = None,
-                 practica: bool = False, mantiene: bool = False, igual: float = 0.08, n_casos: int = 32, papelera: bool = False):
+                 practica: bool = False, mantiene: bool = False, igual: float = 0.08, n_casos: int = 32, papelera: bool = False,
+                 desmiente: bool = False):
         if maximo < 2:
             raise ValueError("ramas: al menos 2")
         # control: con azar = semilla, no prueba ni compara; sigue aprendiendo desde una rama guardada elegida al azar
         self.azar = None if azar is None else np.random.default_rng([int(azar), 8111])
-        if reconoce not in (None, "previo", "ahora"):
-            raise ValueError(f"reconoce {reconoce!r}: previo o ahora")
-        self.reconoce = reconoce
+        if reconoce not in (None, "previo", "ahora", "ver"):
+            raise ValueError(f"reconoce {reconoce!r}: previo, ahora o ver")
+        if desmiente and reconoce != "ver":
+            raise ValueError("desmiente: solo con reconoce ver")
+        self.reconoce, self.desmiente = reconoce, bool(desmiente)
         self.practica = Practica() if practica else None
         self.mantiene, self.igual, self.n_casos = bool(mantiene), float(igual), int(n_casos)
         self.papelera: list | None = [] if papelera else None           # (paso, motivo, rama): solo para medir lo que se perdió
@@ -130,6 +150,14 @@ class Ramas:
         self.suya = False                       # vio lo normal de la rama abierta desde que la abrió
         self.conocido: list[Rama] = []          # las que tenían por normal lo que venía viendo, hasta el último fallo
         self.fuera = 0                          # fallos seguidos fuera de lo conocido
+        self.aqui = np.zeros(n_lineas)          # notar al ver: lo que ve desde que salió de lo suyo,
+        self.salida = 0                         # hace cuántos pasos salió
+        self.hondo = np.inf                     # y lo más lejos que llegó
+        self.vino: Rama | None = None           # la que se dejó por no alcanzar
+        self.dudosa = False                     # al dejarla, lo que veía podía ser todavía lo suyo
+        self.partida: Rama | None = None        # la que se dejó por lo que se veía
+        self.heredadas: list[Rama] = []         # las que se ven igual que la nueva, todavía sin guardar
+        self.vanas = 0                          # búsquedas seguidas que volvieron a donde estaba: cada una dobla lo que pide la vista
         if self.reconoce and azar is not None:
             raise ValueError("ramas: reconocer y elegir al azar no se combinan")
         self.vivos = vivos                      # las sinapsis de la rama abierta: los arreglos que usa la red
@@ -162,18 +190,63 @@ class Ramas:
             x = x / max(float(np.linalg.norm(x)), 1e-9)
             self.abre += 1
             self.intento += 1
-            a_c = max(a_c, 1.0 / self.intento)                          # lo de ahora empieza de nuevo en cada intento
+            if self.reconoce != "ver":
+                a_c = max(a_c, 1.0 / self.intento)                      # lo de ahora empieza de nuevo en cada intento
             if self.actual is None or not self.actual.alcanza:
                 a_l = max(a_l, 1.0 / (self.abre + self._cada))          # recién abierta, la media se forma con lo que hay
             self.corta += self.a_c * (x - self.corta)
         self.cerca += a_c * (x - self.cerca)
-        self.propio += a_l * (x - self.propio)
+        if self.reconoce == "ver":
+            self._mirar(x)
+        if not self.salida:
+            self.propio += a_l * (x - self.propio)
         self._k += 1
-        if self._k % self._cada == 0 and (self.reconoce != "ahora" or self.intento >= self._cada):
+        if self._k % self._cada == 0 and not self.salida and (self.reconoce != "ahora" or self.intento >= self._cada):
             self.muestras.append(parecido(self.corta if self.reconoce == "previo" else self.cerca, self.propio))
             if len(self.muestras) > self._espera:
                 self.piso, self.contadas = min(self.piso, self.muestras.popleft()), self.contadas + 1
         return 2 * int(np.count_nonzero(x))
+
+    def _mirar(self, x: np.ndarray) -> None:
+        """¿Sigue viendo lo normal de la rama abierta, o de las que se guardaron viendo lo mismo?"""
+        if not self.conocido or (not self.salida and self._k % self._cada == 0):
+            self.conocido = [r for r in self.R if r is self.actual or self._normal(self.propio, r)]
+        madura = self.contadas >= self.minimo
+        if (madura and parecido(self.cerca, self.propio) >= self.piso) or any(self._normal(self.cerca, r) for r in self.conocido):
+            if self.salida:                                             # volvió: lo del medio también era lo suyo
+                self.piso, self.salida = min(self.piso, self.hondo), 0
+            self.suya = True
+        elif self.suya:
+            if not self.salida:
+                self.hondo = np.inf
+            self.salida += 1
+            self.hondo = min(self.hondo, parecido(self.cerca, self.propio))
+            self.aqui += max(self.a_c, 1.0 / self.salida) * (x - self.aqui)
+
+    def _se_ven_igual(self, a: Rama, b: Rama) -> bool:
+        """Lo que vio una es normal para la otra, o ya lo mostraron los fallos: la vista no las distingue."""
+        return any(q is b for q in a.iguales) or any(q is a for q in b.iguales) or self._normal(a.visto, b) or self._normal(b.visto, a)
+
+    def _igual(self, r: Rama) -> bool:
+        """¿Es de las conocidas, o se ve igual que una?"""
+        return any(q is r for q in self.heredadas) or any(q is r or self._se_ven_igual(q, r) for q in self.conocido)
+
+    def _desmentida(self, r: Rama) -> None:
+        """Lo que se veía propuso otras, fallaron, y se volvió a la que se había dejado: la vista no las distingue."""
+        if self.partida is r:
+            r.iguales += [q for _, q in self.aguante if q is not r and not any(q is z for z in r.iguales)]
+        self.partida = None
+
+    def _otra_situacion(self) -> bool:
+        """Otra guardada para la que esto es lo normal, y que no se ve igual que la abierta."""
+        pide = 1 << min(self.vanas, 20)
+        if self.salida > self._cada * (pide - 1):
+            v = self.aqui
+        elif not self.salida and not self.suya and not self.prueba and (not self.desmiente or self.abre >= self._cada * pide):      # antes, lo que ve es en parte de lo que hacía la anterior
+            v = self.cerca
+        else:
+            return False
+        return any(self._normal(v, r) and not self._igual(r) for r in self.R)
 
     def caso(self, x: np.ndarray) -> int:
         """Una percepción entera de la situación de la rama abierta, cada tau_corto pasos. Devuelve las sinapsis que cuesta."""
@@ -234,6 +307,7 @@ class Ramas:
                 self.R = [q for q in self.R if q is not viejo]
                 self.historia.append((self.t, "borra", len(self.R)))
             r = self.actual = Rama([w.copy() for w in self.vivos], self.propio.copy(), alcanza, self.t)
+            r.iguales, self.heredadas = self.heredadas, []
             self.R.append(r)
         else:
             for a, w in zip(r.pesos, self.vivos):
@@ -263,6 +337,7 @@ class Ramas:
         self.suya = False
         self.conocido = []
         self.piso, self.contadas, self.lejos = np.inf, 0, 0
+        self.salida = 0
 
     def _normal(self, v: np.ndarray, r: Rama) -> bool:
         return r.rango is not None and parecido(v, r.visto) >= r.rango
@@ -282,7 +357,14 @@ class Ramas:
 
     # ------------------------------------------------------------------ recordar
     def _recordar(self, suf) -> int:
-        self.cola = sorted(self.R, key=lambda r: -parecido(self.cerca, r.visto))
+        c = self.R
+        if self.reconoce == "ver":              # si salió de lo suyo, las que se guardaron viendo otra cosa
+            c = [r for r in self.R if not self._igual(r)] if self.salida else []
+            a = self.actual
+            self.vino = a if a is not None and suf.fallo and not self.prueba and a.alcanza else None
+            self.dudosa = self.salida < self._cada
+            self.heredadas = []
+        self.cola = sorted(c, key=lambda r: -parecido(self.cerca, r.visto))
         self.aguante = []
         self.historia.append((self.t, "recuerda", len(self.cola)))
         if self.azar is not None:
@@ -293,7 +375,14 @@ class Ramas:
     def _siguiente(self, suf) -> int:
         """Abre la candidata que sigue, a prueba y en reposo; sin candidatas, a aprender."""
         self.van = 0.0
-        if self.reconoce:
+        if self.reconoce == "ver":              # las que se guardaron viendo esto; si ninguna, las que dejó _recordar
+            ya = [self.vino, *(q for _, q in self.aguante)]
+            c = [r for r in self.R if not any(r is q for q in ya)]
+            c = sorted((r for r in c if self._normal(self.cerca, r)), key=lambda r: -parecido(self.cerca, r.visto))
+            self.cola = c or [r for r in self.cola if not any(r is q for q in ya)]
+            if not self.cola:
+                return self._a_aprender()
+        elif self.reconoce:
             suelo = min((parecido(self.cerca, r.visto) for r in self.R if self._normal(self.cerca, r)), default=-1.0)
             ya = [q for _, q in self.aguante]
             self.cola = sorted((r for r in self.R if not any(r is q for q in ya)
@@ -317,6 +406,55 @@ class Ramas:
         self.historia.append((self.t, "aprende", next(i for i, q in enumerate(self.R) if q is mejor)))
         return n
 
+    def _a_aprender(self) -> int:
+        """Notar al ver: ninguna de las que vieron esto alcanza. Si venía aprendiendo sigue desde ahí, salvo
+        que lo que ve no sea lo suyo y haya probado otras; si no, desde la que más aguantó."""
+        d = self.dejada
+        de = [q for _, q in self.aguante if self._normal(self.cerca, q)]              # las probadas para las que esto es lo normal
+        # la que venía aprendiendo es de esto si lo que ve es lo suyo, o si se ve igual que una de esas
+        es_suya = d is not None and (self._normal(self.cerca, d) or (self.desmiente and any(self._se_ven_igual(d, q) for q in de)))
+        if d is not None and (es_suya or not self.aguante):
+            mejor = d
+        else:
+            mejor = max(self.aguante, key=lambda q: q[0])[1] if self.aguante else self.actual
+        vuelve = self.desmiente and mejor is d and self._normal(self.cerca, d)       # y lo que se ve es lo suyo: la vista se había equivocado
+        self.vanas = self.vanas + 1 if vuelve else 0
+        n = self._abrir(mejor)
+        sigue = not mejor.alcanza and ((es_suya and mejor is d) or self._normal(self.cerca, mejor))
+        self.actual, self.dejada = mejor if sigue else None, None
+        self.prueba = False
+        self._elegida(mejor, [q for _, q in self.aguante])
+        # recién salida de lo suyo puede ser la caída misma: la copia empieza en la situación de la que viene
+        misma = self._normal(self.cerca, mejor) or (self.vino is mejor and self.dudosa)
+        if vuelve:
+            self._desmentida(mejor)
+        self.partida = None
+        if not sigue and misma and self.desmiente:
+            self.heredadas = [*mejor.iguales, mejor]
+        elif not sigue and not misma:
+            self._desde(self.cerca)
+        self.historia.append((self.t, "aprende", next((i for i, q in enumerate(self.R) if q is mejor), -1)))
+        return n
+
+    def _cambio(self, suf, antes: bool) -> int:
+        """Lo que se ve es de otra: cambió el desafío, y no hizo falta fallar."""
+        n = 0
+        if self.salida:
+            self.cerca, self.corta = self.aqui.copy(), self.aqui.copy()
+        if self.practica is not None and self.practica.fase is not None:
+            self.practica.cancelar(self)
+        # una rama que se abrió hace menos de lo que tarda en saber qué ve no se guarda
+        if not self.prueba and (self.actual is not None or antes or self.abre >= self._cada):
+            if not antes or self.actual is None:
+                n += self.guardar(antes)
+            self.actual.usada = self.t
+            if not antes:
+                self.dejada = self.actual
+        self.anota("ve otra")
+        if not self.prueba:
+            self.partida = self.actual
+        return n + self._recordar(suf)
+
     def sostener(self) -> int:
         """Pasa un paso y se paga el sostén de lo guardado; dormida, es lo único que ocurre."""
         self.t += 1
@@ -331,6 +469,8 @@ class Ramas:
         n = self.sostener()
         if suf.fallo:
             self.intento = 0
+        if self.reconoce == "ver" and suf.premio > 0 and self._otra_situacion():
+            return n + self._cambio(suf, antes), True
         if self.practica is not None:
             q = self.practica.paso(self, suf, antes, sabe)
             if q is not None:
@@ -340,28 +480,35 @@ class Ramas:
             self.suya = self.suya or (bool(self.reconoce) and self._normal(self.cerca, self.actual))
         if sabe:
             if not antes and not self.prueba:
+                self.vanas = 0
                 n += self.guardar(True)
             elif self.prueba and self.van >= suf.h / suf.pend:       # se sostuvo lo mismo que pide darse por satisfecha
                 self.prueba, self.cola, self.dejada, self.actual.usada = False, [], None, self.t
+                if self.reconoce == "ver":
+                    if self.actual.rango is not None:                             # se sostuvo: lo que ve es suyo
+                        self.actual.rango = min(self.actual.rango, parecido(self.cerca, self.actual.visto))
+                    if self.desmiente:
+                        self.vanas = self.vanas + 1 if self.partida is self.actual else 0
+                        self._desmentida(self.actual)
                 self._elegida(self.actual, [q for _, q in self.aguante])
                 self.historia.append((self.t, "alcanza", next(i for i, q in enumerate(self.R) if q is self.actual)))
             return n, False
         if antes:                                                     # la abierta dejó de alcanzar
-            if self.prueba and self.suya and not self._normal(self.cerca, self.actual):
+            if self.prueba and self.reconoce != "ver" and self.suya and not self._normal(self.cerca, self.actual):
                 return n + self._recordar(suf), True                  # no la descarta: cambió el desafío. Busca de nuevo
             if self.prueba:
                 self.aguante.append((self.van, self.actual))
                 return n + self._siguiente(suf), True
             if self.actual is None:
                 n += self.guardar(True)
-            self.actual.usada = self.t
+            self.actual.usada, self.partida = self.t, None
             return n + self._recordar(suf), True
         if suf.fallo and suf.premio > 0:                              # aprende, y falló: ¿sigue en lo mismo?
-            lejos = self.contadas >= self.minimo and parecido(self.cerca, self.propio) < self.piso
+            lejos = self.salida > 0 or ((self.reconoce != "ver" or self.desmiente) and self.contadas >= self.minimo and parecido(self.cerca, self.propio) < self.piso)
             self.lejos = self.lejos + 1 if lejos else 0
-            self.fuera = self.fuera + 1 if self.reconoce and self._salio() else 0
+            self.fuera = self.fuera + 1 if self.reconoce in ("previo", "ahora") and self._salio() else 0
             if self.lejos >= 2 or self.fuera >= 2:
                 n += self.guardar(False)
-                self.dejada = self.actual
+                self.dejada, self.partida = self.actual, None
                 return n + self._recordar(suf), True
         return n, False

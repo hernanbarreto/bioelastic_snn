@@ -394,7 +394,7 @@ class _Vida:
         return sum(h[1] == x for h in self.r.historia)
 
 
-@pytest.mark.parametrize("reconoce", [None, "previo", "ahora"])
+@pytest.mark.parametrize("reconoce", [None, "previo", "ahora", "ver"])
 def test_dos_respuestas_a_lo_mismo_conviven_sin_reaprender(reconoce):
     """La calle cerrada: se ve igual y pide lo contrario."""
     v = _Vida(reconoce=reconoce)
@@ -439,6 +439,69 @@ def test_dos_fallos_por_azar_no_crean_ramas(reconoce):
         v.pide = 2.0
         v.vivir(9000)
     assert len(v.r.R) == 1 and v.que("aprende") == 0 and np.array_equal(w, v.w) and v.s.cerrada
+
+
+@pytest.mark.parametrize("desmiente", [False, True])
+def test_notar_al_ver_vuelve_a_lo_sabido_sin_fallar(desmiente):
+    v = _Vida(reconoce="ver", desmiente=desmiente)
+    for ve, pide in ((0, 2.0), (1, -2.0), (2, 5.0)):
+        v.ve, v.pide = ve, pide
+        v.vivir(25000)
+    assert len(v.r.R) == 3
+    guardado = [r.pesos[0].copy() for r in v.r.R]
+    for ve, pide in ((0, 2.0), (1, -2.0), (0, 2.0)):
+        v.ve, v.pide, h = ve, pide, len(v.r.historia)
+        f = v.s.fallos
+        v.vivir(9000)
+        assert v.s.fallos - f <= 2 and v.s.cerrada and abs(v.w[0] - pide) < 0.5
+        assert [x[1] for x in v.r.historia[h:]] == ["ve otra", "recuerda", "prueba", "alcanza"]
+    assert all(np.array_equal(a, r.pesos[0]) for a, r in zip(guardado, v.r.R))      # buscar no cambia lo guardado
+
+
+def test_notar_al_ver_se_lee_y_se_refuta_como_esta_escrito():
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "experiments"))
+    import exp_desafios as X
+    import exp_ver as V
+    C, K = V.criterios()
+    assert set(C["condiciones"]) <= set(X.CONDICIONES) and all(x in K["desafios"] for x in K["guiones"]["espejo"]["fases"])
+    r = {"fases": [{"t0": 0}, {"t0": 9000}], "ramas": [[4999, "ve otra", 0], [5000, "ve otra", 0], [6000, "recuerda", 1]]}
+    assert V.por_la_vista(r, 0) == 2 and V.por_la_vista(r, 1) == 1
+    e = lambda x: {"estado": x}  # noqa: E731
+    o = {"cambios_por_la_vista": {m: {"suf_ram_ver": {"cambian": 0.1}} for m in ("calle", "espejo", "quietud", "quietud_carro")},
+         "nivel": {"secuencia": {"suf_ram_ver": {"visitas_bajo": 0.96}}},
+         "suf_ram_ver contra suf_ram": {"calle": {"dominar_el_cruce": e("duda")}, "espejo": {"dominar_el_espejo": e("no daña")}},
+         "suf_ram_ver contra duerme": {"secuencia": {"dominar_alto": e("no daña")}},
+         "suf_ram_ver contra suf_ram_rec2": {"secuencia": {"visitas_carro": e("gana"), "visitas_bajo": e("duda"), "visitas_alto": e("duda")},
+                                             "quietud_carro": {"acierto": e("gana")}}}
+    assert not any(V.refutaciones(o, "suf_ram_ver").values())
+    o["cambios_por_la_vista"]["espejo"]["suf_ram_ver"]["cambian"] = 0.3
+    o["nivel"]["secuencia"]["suf_ram_ver"]["visitas_bajo"] = 0.93
+    assert [k for k, v in V.refutaciones(o, "suf_ram_ver").items() if v] == ["se_deja_enganar", "no_nota_antes"]
+
+
+@pytest.mark.parametrize("desmiente", [False, True])
+def test_si_se_ven_igual_la_vista_no_decide(desmiente):
+    """La calle y el espejo: dos respuestas opuestas a lo mismo que se ve. Mandan los fallos."""
+    v = _Vida(reconoce="ver", desmiente=desmiente)
+    for pide in (2.0, -2.0, 2.0, -2.0, 2.0):
+        v.pide, f = pide, v.s.fallos
+        v.vivir(20000)
+        assert v.s.cerrada and v.s.fallos - f >= (2 if pide < 0 else 0)
+    assert v.que("ve otra") == 0 and len(v.r.R) == 2
+
+
+@pytest.mark.parametrize("desmiente", [False, True])
+def test_notar_al_ver_dos_fallos_por_azar_no_tocan_lo_guardado(desmiente):
+    v = _Vida(reconoce="ver", desmiente=desmiente)
+    v.pide = 2.0
+    v.vivir(20000)
+    buena, w = v.r.R[0], v.w.copy()
+    for _ in range(3):
+        v.pide = -2.0
+        v.vivir(200)
+        v.pide = 2.0
+        v.vivir(16000)
+    assert any(q is buena for q in v.r.R) and np.array_equal(buena.pesos[0], w) and v.s.cerrada and v.que("ve otra") == 0
 
 
 def test_si_cambia_mientras_aprende_guarda_a_medias_y_recuerda():
