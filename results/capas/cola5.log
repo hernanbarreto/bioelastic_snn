@@ -1159,3 +1159,12 @@ nothing to commit, working tree clean
    montana ambas_critico 13240 {'final': -182.7432, 'media': -190.3335, 'gasto': 0.0011}
    pong critico 13200 {'nivel': 14.2, 'tasa_final': 0.9798, 'sesion': 1.1726, 'gasto': 0.0008}
    pong vuelta_critico 13200 {'nivel': 14.75, 'tasa_final': 0.9901, 'sesion': 1.029, 'gasto': 0.0008}
+   pong ambas_critico 13200 {'nivel': 14.85, 'tasa_final': 0.9659, 'sesion': 1.1017, 'gasto': 0.0008}
+   pong critico 13220 {'nivel': 14.45, 'tasa_final': 0.9762, 'sesion': 1.0637, 'gasto': 0.0008}
+   pong vuelta_critico 13220 {'nivel': 14.85, 'tasa_final': 0.9908, 'sesion': 1.2422, 'gasto': 0.0008}
+   pong ambas_critico 13220 {'nivel': 14.95, 'tasa_final': 0.993, 'sesion': 1.1715, 'gasto': 0.0008}
+   pong critico 13240 {'nivel': 14.5, 'tasa_final': 0.9831, 'sesion': 1.0806, 'gasto': 0.0008}
+   pong vuelta_critico 13240 {'nivel': 15.05, 'tasa_final': 0.9955, 'sesion': 1.7969, 'gasto': 0.0008}
+   pong ambas_critico 13240 {'nivel': 15.3, 'tasa_final': 0.9853, 'sesion': 1.3295, 'gasto': 0.0008}
+   pong critico 13260 {'nivel': 14.5, 'tasa_final': 0.977, 'sesion': 1.0132, 'gasto': 0.0008}
+   pong vuelta_critico 13260 {'nivel': 14.9, 'tasa_final': 0.9922, 'sesion': 1.2586, 'gasto': 0.0008}
