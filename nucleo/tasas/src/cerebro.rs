@@ -5,6 +5,7 @@ use std::collections::VecDeque;
 
 use crate::azar::Azar;
 use crate::blas::{ddot, dgemv, sgemv};
+use crate::marco::Ejes;
 use crate::hipocampo::{ConfSueno, Hipocampo, Vigilancia};
 use crate::mate::Funciones;
 use crate::modos::Circuito;
@@ -107,6 +108,9 @@ pub struct ConfCerebro {
     /// «todas» las líneas encendidas dan la coordenada, o la más «ajeno»: la que más cambia sin que el acto lo explique.
     #[serde(default)]
     pub marco_por: String,
+    /// Pares de actos opuestos: la forma con cualquier cantidad de ejes (marco.rs). Vacío: la de una recta con tres actos.
+    #[serde(default)]
+    pub marco_ejes: Vec<[usize; 2]>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -334,6 +338,7 @@ pub struct Cerebro {
     err2: f64,
     pre2: f64,
     marco: Option<Marco>,
+    ejes: Option<Ejes>,
     ultimo: Option<usize>,
     pub wc: Vec<f64>,
     pub ec: Vec<f64>,
@@ -544,10 +549,15 @@ impl Cerebro {
         if (c.lee_anticipo.k > 0.0 || c.soltar > 0.0) && c.ramas.is_some() {
             return Err("lee_anticipo y soltar no se combinan todavía con ramas".into());
         }
-        if c.marco < 0.0 || (c.marco > 0.0 && (n_acc != 3 || c.ramas.is_some())) {
+        if c.marco < 0.0 || (c.marco > 0.0 && ((n_acc != 3 && c.marco_ejes.is_empty()) || c.ramas.is_some())) {
             return Err("marco pide tres actos y no se combina todavía con ramas".into());
         }
-        let nf = n_entrada + n_oculta + if c.lee_anticipo.k > 0.0 { 4 } else { 0 } + if c.marco > 0.0 { 3 } else { 0 };
+        let nf = n_entrada + n_oculta + if c.lee_anticipo.k > 0.0 { 4 } else { 0 } + if c.marco > 0.0 { 3 * c.marco_ejes.len().max(1) } else { 0 };
+        let ejes = if c.marco > 0.0 && !c.marco_ejes.is_empty() {
+            Some(Ejes::nuevo(ns - n_acc, n_acc, &c.marco_ejes, c.eta_marco, 1.0 / c.tau_lento, c.resolucion)?)
+        } else {
+            None
+        };
         let ancho = tam.iter().max().unwrap() + 1;
         let expl = (c.explorar > 0.0).then(|| Explora {
             w: c.explorar,
@@ -603,7 +613,8 @@ impl Cerebro {
             v_ant: None,
             err2: 0.0,
             pre2: 0.0,
-            marco: (c.marco > 0.0).then(|| {
+            ejes,
+            marco: (c.marco > 0.0 && c.marco_ejes.is_empty()).then(|| {
                 let v = vec![0.0; ns - n_acc];
                 let mut r = Azar::nuevo(&[c.semilla, 6390]);
                 let w = if c.marco_azar { v.iter().map(|_| r.normal()).collect() } else { v.clone() };
@@ -1107,6 +1118,9 @@ impl Cerebro {
             if let Some(m) = self.marco.as_mut() {
                 m.hay = false;
             }
+            if let Some(m) = self.ejes.as_mut() {
+                m.olvidar_paso();
+            }
             if let Some(q) = self.expl.as_mut() {
                 q.v = None;
                 q.delta = 0.0;
@@ -1121,6 +1135,11 @@ impl Cerebro {
         }
         if self.marco.is_some() {
             self.ubicar();
+        }
+        if let Some(m) = self.ejes.as_mut() {
+            let k = m.ver(&self.e, self.a_prev, !self.congelada);
+            self.syn += k;
+            self.cuenta.syn_marco += k;
         }
         if let Some(r) = self.ramas.as_mut() {
             let n = r.ver(&self.e[..self.sentidos.len()]) + r.caso(x);
@@ -1178,6 +1197,12 @@ impl Cerebro {
             }
             for (v, p) in ocu[self.h.len()..].iter_mut().zip(&q) {
                 *v = self.c.lee_anticipo.k * (*p - 0.25);
+            }
+        }
+        if let Some(m) = &self.ejes {
+            let n = ocu.len() - m.lugar.len();
+            for (v, l) in ocu[n..].iter_mut().zip(&m.lugar) {
+                *v = self.c.marco * l;
             }
         }
         if let Some(m) = &self.marco {
