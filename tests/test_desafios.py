@@ -393,9 +393,10 @@ class _Vida:
         return sum(h[1] == x for h in self.r.historia)
 
 
-def test_dos_respuestas_a_lo_mismo_conviven_sin_reaprender():
+@pytest.mark.parametrize("reconoce", [None, "previo", "ahora"])
+def test_dos_respuestas_a_lo_mismo_conviven_sin_reaprender(reconoce):
     """La calle cerrada: se ve igual y pide lo contrario."""
-    v = _Vida()
+    v = _Vida(reconoce=reconoce)
     v.pide = 2.0
     v.vivir(20000)
     assert len(v.r.R) == 1 and v.s.cerrada
@@ -413,8 +414,9 @@ def test_dos_respuestas_a_lo_mismo_conviven_sin_reaprender():
     assert all(np.array_equal(a, r.pesos[0]) for a, r in zip(guardado, v.r.R))      # probar no es aprender
 
 
-def test_lo_que_se_ve_ordena_las_candidatas():
-    v = _Vida()
+@pytest.mark.parametrize("reconoce", [None, "previo", "ahora"])
+def test_lo_que_se_ve_ordena_las_candidatas(reconoce):
+    v = _Vida(reconoce=reconoce)
     for ve, pide in ((0, 2.0), (1, -2.0), (2, 5.0)):
         v.ve, v.pide = ve, pide
         v.vivir(25000)
@@ -424,8 +426,9 @@ def test_lo_que_se_ve_ordena_las_candidatas():
     assert v.s.fallos - f == 2 and [x[1] for x in v.r.historia[h:]] == ["recuerda", "prueba", "alcanza"]
 
 
-def test_dos_fallos_por_azar_no_crean_ramas():
-    v = _Vida()
+@pytest.mark.parametrize("reconoce", [None, "previo", "ahora"])
+def test_dos_fallos_por_azar_no_crean_ramas(reconoce):
+    v = _Vida(reconoce=reconoce)
     v.pide = 2.0
     v.vivir(20000)
     w = v.w.copy()
@@ -515,9 +518,11 @@ def test_venir_de_cobrar_migajas_no_inventa_fallos():
     assert s.fallos == f and s.oportunidad == pytest.approx(u, rel=0.01)
 
 
-def test_si_cambia_lo_que_ve_lo_que_aprendia_no_se_pisa():
+@pytest.mark.parametrize("reconoce", [None, "previo"])
+def test_si_cambia_lo_que_ve_lo_que_aprendia_no_se_pisa(reconoce):
+    # "ahora" no pasa: mide el rango solo en intentos de más de 100 pasos, y con intentos más cortos no nota el cambio
     """Todavía no sabía nada, no hay nada guardado y cambia el desafío: lo aprendido a medias queda en su rama."""
-    v = _Vida()
+    v = _Vida(reconoce=reconoce)
     v.pide, v.s.premio = 50.0, 0.15            # algo había cobrado
     v.vivir(8000)
     assert not v.r.R
@@ -555,3 +560,71 @@ def test_la_refutacion_admite_mas_ramas_que_desafios():
     assert X.nombre_de(ram, ["carro", "bajo"]) == "bajo"
     ram.actual = None
     assert X.nombre_de(ram, ["carro", "bajo"]) is None
+
+
+# ---------------------------------------------------------------- reconocer por lo que ve
+def _dos_situaciones(reconoce):
+    v = _Vida(reconoce=reconoce)
+    for ve, pide in ((0, 2.0), (1, -2.0)):
+        v.ve, v.pide = ve, pide
+        v.vivir(25000)
+    assert [r.alcanza for r in v.r.R] == [True, True]
+    v.pide = 50.0                              # lo segundo ya no alcanza y nada alcanza: se pone a aprender
+    v.vivir(1500)
+    assert v.que("aprende") >= 1 and not v.s.cerrada
+    return v
+
+
+def test_reconoce_el_cambio_apenas_empezo_a_aprender():
+    """Sin reconocer, la red que recién aprende no tiene con qué comparar y sigue sobre la rama equivocada."""
+    pasos = {}
+    for rec in (None, "previo"):
+        v = _dos_situaciones(rec)
+        v.ve, v.pide, h = 0, 2.0, len(v.r.historia)
+        v.vivir(1000)
+        pasos[rec] = [x[1] for x in v.r.historia[h:]]
+        assert (v.s.cerrada and abs(v.w[0] - 2) < 0.5) == bool(rec)
+    assert pasos[None] == [] and pasos["previo"] == ["guarda a medias", "recuerda", "prueba"]
+
+
+def test_al_recordar_no_prueba_lo_de_otra_situacion():
+    n = {}
+    for rec in (None, "previo"):
+        v = _Vida(reconoce=rec)
+        for ve, pide in ((0, 2.0), (1, -2.0), (2, 5.0)):
+            v.ve, v.pide = ve, pide
+            v.vivir(25000)
+        v.pide, h = 50.0, len(v.r.historia)    # lo mismo a la vista, y lo que sabe deja de alcanzar
+        v.vivir(1500)
+        n[rec] = sum(x[1] == "prueba" for x in v.r.historia[h:])
+    assert n == {None: 3, "previo": 1}
+
+
+def test_reconocer_viene_apagado_y_no_va_con_el_azar(versiones):
+    import exp_desafios as X
+    from bioelastic.mundo.ramas import Ramas
+    for c in ("suf_ram", "suf_ram_rec"):
+        versiones[c] = X.CONDICIONES[c]
+        assert D.agente(0, c).red.ram.reconoce == ("previo" if c == "suf_ram_rec" else None)
+    with pytest.raises(ValueError, match="azar"):
+        Ramas([np.zeros(3)], 4, azar=1, reconoce="previo")
+
+
+def test_la_forma_de_reconocer_la_fija_el_piloto(tmp_path, monkeypatch, capsys):
+    import json
+
+    import exp_desafios as X
+    C = X.criterios()
+    C["eleccion"] = {"pieza": "suf", "ramas": "suf_ram"}
+    monkeypatch.setattr(X, "SALIDA", tmp_path)
+    monkeypatch.setattr(X, "CRIT", tmp_path / "c.json")
+    X.CRIT.write_text(json.dumps(C))
+    with pytest.raises(SystemExit, match="faltan"):
+        X.fijar("reconoce")
+    for c, a in (("suf_ram", 0.9), ("suf_ram_rec", 0.6), ("suf_ram_rec2", 0.7)):
+        for s in range(*C["enmienda_4"]["piloto"]["semillas"]):
+            f = tmp_path / "secuencia" / c / f"s{s}.json"
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(json.dumps({"semilla": s, "fases": [{"nombre": x, "acierto": a} for x in ["carro"] * 5 + ["carro", "bajo", "alto"]]}))
+    X.fijar("reconoce")
+    assert X.resolver("RAMAS,RECONOCE") == ["suf_ram", "suf_ram_rec2"]

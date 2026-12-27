@@ -2,7 +2,7 @@
 
     python experiments/exp_desafios.py correr GUION COND[,COND] A-B     # semillas A..B-1, una vida por archivo, retoma
     python experiments/exp_desafios.py validez                          # controles programados: quien domina, ¿puede vivir?
-    python experiments/exp_desafios.py fijar alto|pieza|proteccion|tau  # aplica la regla preinscripta y la escribe
+    python experiments/exp_desafios.py fijar alto|pieza|proteccion|tau|reconoce  # aplica la regla preinscripta y la escribe
     python experiments/exp_desafios.py refutar                          # recordar antes de aprender, con redes ya entrenadas
     python experiments/exp_desafios.py piloto                           # la elección preinscripta, de las semillas piloto
     python experiments/exp_desafios.py informe                          # la lectura de la medición, con la regla 9
@@ -42,6 +42,8 @@ _CON = dict(variables=2, tau=1000.0, donde="accion", reposo=True)
 for _b, _s in (("suf", True), ("suf_alerta", dict(alerta=True))):
     CONDICIONES.update({
         f"{_b}_ram": dict(suficiencia=_s, ramas=8),              # recordar antes de aprender
+        f"{_b}_ram_rec": dict(suficiencia=_s, ramas=dict(maximo=8, reconoce="previo")),   # y reconoce por lo que ve
+        f"{_b}_ram_rec2": dict(suficiencia=_s, ramas=dict(maximo=8, reconoce="ahora")),
         f"{_b}_ram_azar": dict(suficiencia=_s, ramas=dict(maximo=8, azar=True)),   # control: recuerda una al azar
         f"{_b}_con": dict(suficiencia=_s, consolidacion=_CON),
         f"{_b}_con3": dict(suficiencia=_s, consolidacion={**_CON, "tau": 3000.0}),
@@ -451,6 +453,31 @@ def leer_aprender(nombre: str, A: dict, B: dict, C: dict) -> dict:
     return out
 
 
+def _visitas(R: dict[int, dict]) -> dict:
+    """Acierto medio en las visitas, por desafío."""
+    return {x: float(np.mean([np.mean([f["acierto"] for f in r["fases"][5:] if f["nombre"] == x]) for r in R.values()]))
+            for x in ("carro", "bajo", "alto")}
+
+
+def leer_reconocer() -> dict:
+    """Enmienda 4: las ramas que reconocen contra las que no, y contra el default, en semillas nuevas."""
+    C = criterios()
+    E, M = C["eleccion"], {g: list(v.values()) for g, v in C["enmienda_4"]["semillas"].items()}
+    L = lambda g, c: cargar(g, c, M[g])  # noqa: E731
+    p, out = E["reconoce"], {}
+    for b in (E["ramas"], "default"):
+        o = out[f"{p} contra {b}"] = {"visitas": leer_visitas(L("secuencia", p), L("secuencia", b)),
+                                      "calle": leer_calle(L("calle", p), L("calle", b), C),
+                                      "aprender": {g: leer_aprender(g, L(g, p), L(g, b), C) for g in ("secuencia", "calle")}}
+        if b == "default":
+            o["quietud"] = {g: leer_quietud(L(g, p), L(g, b)) for g in ("quietud", "quietud_carro")}
+    out["olvido"] = {c: leer_olvido(L("secuencia", c), C) for c in (p, E["ramas"], "default")}
+    out["ramas_por_vida"] = {c: {s: r["ramas_guardadas"] for s, r in L("secuencia", c).items()} for c in (p, E["ramas"])}
+    (SALIDA / "informe_reconocer.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    print(json.dumps(_redondo(out), indent=1, ensure_ascii=False))
+    return out
+
+
 def informe(piezas=None) -> dict:
     C = criterios()
     M = {g: list(v.values()) for g, v in C["semillas_medicion"].items()}
@@ -638,6 +665,15 @@ def fijar(que: str) -> None:
             if q[y][0] > q[x][0] and q[y][1] <= 1.1 * q[x][1]:
                 E["proteccion"] = y
         E["tau"] = "elegido"
+    elif que == "reconoce":
+        n, x = C["enmienda_4"]["piloto"]["semillas"], E["ramas"]
+        conds = [x, x + "_rec", x + "_rec2"]
+        F = faltan("secuencia", conds, n)
+        if F:
+            sys.exit(f"faltan vidas piloto: {F}")
+        q = {c: _visitas(cargar("secuencia", c, [n])) for c in conds}
+        E["reconoce_piloto"] = _redondo(q)
+        E["reconoce"] = max(conds[1:], key=lambda c: np.mean(list(q[c].values())))
     CRIT.write_text(json.dumps(C, indent=1, ensure_ascii=False) + "\n")
     print("fijado", que, _redondo({k: v for k, v in E.items()}), flush=True)
 
@@ -646,7 +682,7 @@ def resolver(conds: str) -> list[str]:
     """PIEZA, PROTECCION y TAU3 son las elegidas por regla."""
     E = criterios().get("eleccion", {})
     v = {"PIEZA": E.get("pieza"), "PROTECCION": E.get("proteccion"), "TAU3": str(E.get("proteccion")).replace("_con", "_con3"),
-         "RAMAS": E.get("ramas"), "RAMAS_AZAR": f"{E.get('ramas')}_azar"}
+         "RECONOCE": E.get("reconoce"), "RAMAS": E.get("ramas"), "RAMAS_AZAR": f"{E.get('ramas')}_azar"}
     out = list(dict.fromkeys(v.get(c, c) for c in conds.split(",")))
     if any(c not in CONDICIONES for c in out):
         sys.exit(f"condición sin definir: {out}")
@@ -660,4 +696,4 @@ if __name__ == "__main__":
     elif sys.argv[1] == "fijar":
         fijar(sys.argv[2])
     else:
-        {"validez": validez, "informe": informe, "piloto": piloto, "refutar": refutar}[sys.argv[1]]()
+        {"validez": validez, "informe": informe, "piloto": piloto, "refutar": refutar, "reconocer": leer_reconocer}[sys.argv[1]]()

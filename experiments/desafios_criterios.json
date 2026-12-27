@@ -1,6 +1,6 @@
 {
  "fecha": "2026-12-26",
- "estado": "preinscripto antes de correr ninguna vida piloto ni de medición, con las enmiendas 1 a 3. Antes hubo sondeos de menos de un minuto con las semillas 10000 a 10002, que se declaran abajo y en la enmienda 2",
+ "estado": "preinscripto antes de correr ninguna vida piloto ni de medición, con las enmiendas 1 a 3 (la 4 es posterior a la secuencia de la primera versión). Antes hubo sondeos de menos de un minuto con las semillas 10000 a 10002, que se declaran abajo y en la enmienda 2",
  "reglas": "README 2.5, reglas 9 y 10",
  "preguntas": {
   "mundo": "¿Una sola red que pasa de un desafío a otro olvida lo que dominaba?",
@@ -485,5 +485,83 @@
   },
   "pieza": "suf",
   "ramas": "suf_ram"
+ },
+ "enmienda_4": {
+  "cuando": "2026-12-27, con la secuencia de la primera versión leída (30 pares) y antes de correr ninguna vida con las semillas de esta enmienda",
+  "primera_version": "se informa como salió: gana el olvido y cuesta el cambio. No se corrige con esto lo ya medido ni se vuelve a leer con otra regla",
+  "diagnostico": {
+   "donde": "experiments/diag_ramas.py, results/desafios/diag_ramas/resumen.json",
+   "que_dice": "el costo es de encontrar, no de guardar. En 8 vidas repetidas bit a bit, la mejor rama sola acierta en CartPole 0.99 tras el Pong alto, y la red al recordar 0.73; al final, en el Pong alto, 0.86 contra 0.65 (elegir la mejor de varias infla algo la primera cifra). En las visitas, de los fallos por visita, 6.7 de 9.3 en CartPole, 4.6 de 5.4 en Pong bajo y 10.6 de 24.5 en el alto ocurren mientras la red sigue aprendiendo lo de antes sin notar el cambio; en el alto, otros 10.1 en ramas nuevas, casi siempre copias de una equivocada",
+   "por_que": "al empezar a aprender la red tardaba cerca de 3 000 pasos en tener con qué comparar lo que ve, y las visitas duran 3 000. Una prueba que venía de antes del cambio traía su aguante, y ganaba. Y el Pong alto nunca llega al reposo (0 de 30 vidas): ninguna rama le alcanza a la cuenta de la red, así que cada visita la deja aprendiendo",
+   "el_mundo": "parte del costo es del mundo: el Pong alto, nivel 8, no se puede dominar según la cuenta de la red. El control que ve lo mismo acierta 0.87. No invalida la prueba, porque un mundo real también tiene desafíos que no se dominan, pero las visitas miden sobre todo cambiar desde y hacia uno así"
+  },
+  "correccion": "ramas=dict(maximo=8, reconoce=...): reconocer por lo que ve. Cada rama guarda su rango, lo más lejos que estuvo de su media. Está en la documentación de bioelastic/mundo/ramas.py. No agrega parámetros",
+  "anticipacion": "se probó reconocer con la anticipación de la corteza, con las redes guardadas del default. Con una muestra cada 100 pasos y la barrera de Wald separa CartPole de Pong en 200 a 300 pasos, en 28 o 29 de 30 vidas, y no separa Pong bajo de alto. En vivo tardaba de 400 a 1 500 pasos, porque la que aprende se adapta. Lo que se ve sale del rango de la rama anterior en 20 a 40 pasos. Se descartó por lenta, no por falsa",
+  "semillas_de_diseno": "10020 a 10025, vidas cortas. Con ellas se corrigió la forma varias veces: no cuentan en nada. La comparación entre las dos formas con 5 vidas no decide",
+  "piloto": {
+   "semillas": [
+    10030,
+    10040
+   ],
+   "condiciones": "las ramas sin reconocer, y las dos formas: _rec (previo) y _rec2 (ahora)",
+   "regla": "la forma con mayor media de los tres aciertos en las visitas. No rechaza ninguna. Defecto conocido de «ahora»: con intentos de menos de 100 pasos no mide el rango"
+  },
+  "semillas": {
+   "secuencia": {
+    "primera": [
+     12000,
+     12030
+    ],
+    "ampliacion": [
+     12030,
+     12060
+    ]
+   },
+   "calle": {
+    "primera": [
+     12100,
+     12130
+    ],
+    "ampliacion": [
+     12130,
+     12160
+    ]
+   },
+   "quietud": {
+    "primera": [
+     12200,
+     12220
+    ],
+    "ampliacion": [
+     12220,
+     12240
+    ]
+   },
+   "quietud_carro": {
+    "primera": [
+     12300,
+     12320
+    ],
+    "ampliacion": [
+     12320,
+     12340
+    ]
+   }
+  },
+  "medidas": {
+   "principal": "acierto en las visitas en Pong bajo y en Pong alto, contra las ramas sin reconocer. Gana si el IC del 97.5 % queda entero sobre 0 en uno de los dos, sin daño en el otro ni en CartPole",
+   "corrige_el_dano": "contra el default, en las visitas y en el examen final, ningún Pong con daño demostrado (IC del 97.5 % entero del lado malo y 10 % o más)",
+   "conserva_lo_ganado": "CartPole tras los desafíos nuevos: gana al default, y no pierde 10 % o más contra las ramas sin reconocer",
+   "riesgos": "que un cambio falso, mientras aprende, atrase lo nuevo: pasos hasta dominar cada desafío. Y ramas de más, por vida",
+   "calle": "no se espera mejora: se ve lo mismo y siguen decidiendo los fallos. Se mide para ver que no dañe"
+  },
+  "regla": "la 9: dos miradas como máximo, la primera tanda y la ampliación; la duda amplía"
+ },
+ "quietud_leida": {
+  "nota": "lectura del 2026-12-27, 20 pares por mundo, ramas contra default. Queda acá porque la condición preinscripta no se cumple entera",
+  "energia_de_aprender": "6 % del default en CartPole y 1 % en Pong: cumple",
+  "cambio_de_la_corteza": "8 % y 25 %",
+  "cambio_de_lo_que_decide": "27 % y 68 %: no cumple el 10 %. Abrir otra rama cuenta como cambio de pesos, y esta medida no lo separa de aprender",
+  "acierto": "Pong 0.992 contra 0.970, gana. CartPole 0.978 contra 0.991: peor en las 20 vidas, -0.0135, IC 97.5 % [-0.0183, -0.0087]. Es menor que el margen del 10 % y no veta, pero es real: el doble de caídas o más, 11.2 contra 4.4 en 500 episodios. Es el precio de darse por satisfecha: el default sigue puliendo lo que ya alcanzaba"
  }
 }
