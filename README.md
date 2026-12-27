@@ -8212,6 +8212,16 @@ de 4 veces; la tasa de cada condición, elegida en 4 semillas piloto).
 - **Acá la mejora viene de la regla y no de más capas:** son las mismas dos ocultas de 32 del default, que ahora reciben el error con la dirección correcta.
 - **Tres ocultas chicas rinden menos que dos.** W4 pide un solo nivel de conjunción: no mide profundidad.
 
+**La forma daña Acrobot si va sin exploración** (piloto, 10 semillas, retorno al final). Default −221; con la tasa 0.1, −140; con la vuelta que aprende, −500 con la
+tasa 0.1 y −459 con 0.3. No es la tasa. Tampoco es que la red quede más segura desde temprano: en los primeros 20 000 pasos las dos eligen casi al azar (entropía
+de 1.05 a 1.10 sobre un máximo de 1.10; 3 semillas), y subir la temperatura no la recupera (aprenden 0 de 20 con el doble y con el cuádruple, contra 3 de 20 sin tocarla y 16 de 20 del
+default a la misma tasa). La causa queda abierta. Con la exploración corregida de [6.35](#635-el-silencio-de-la-vida-explorar-solo-cuando-nada-de-lo-que-pasa-enseña) el daño desaparece:
+−101 sin la vuelta y −94 con ella. La prueba de dos por dos, en cinco juegos y con semillas nuevas, está preinscrita (`experiments/capas_juegos_sus_criterios.json`). Hasta su
+veredicto, la vuelta que aprende solo puede ir junto con la exploración.
+
+**Sin la ráfaga de base** ([6.38](#638-qué-es-necesario-auditoría-del-default)) la forma sirve igual: la ráfaga solo cambia el cálculo cuando recorta, y recorta a lo sumo el 4 % de las señales de una oculta. En 100
+vidas piloto de W4, anticipación 0.974 sin ella y 0.973 con ella, y 40 % menos de energía al aprender.
+
 **Qué parte hace falta** (regla 11 de [2.5](#25-plan-de-investigación-por-etapas)). La vuelta que aprende, sí: sin ella la forma pierde 0.420, 0.123 y 0.086. Nacer
 en columna gana en los tres bancos y cumple el criterio preinscrito, pero con la velocidad por modo suma poco (+0.017 en `habla`, +0.014 en `cifras`, +0.004 de
 anticipación en W4 y nada demostrado en vida), menos que el margen de la regla 9. La decide la prueba con 4 y 6 capas, en curso. Otra prueba, preinscrita, pregunta cuándo conviene agregar una capa: problemas de
