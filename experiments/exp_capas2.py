@@ -10,6 +10,7 @@ igual capacidad. Mismas piezas que exp_capas.py. Criterios: capas_tamano_criteri
 from __future__ import annotations
 
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -52,6 +53,8 @@ def cond_tamano(banco):
         out[f"p3_{L}x{n}"] = (llenas(*(k,) * 3), FORMA)              # tres capas con las mismas sinapsis: ¿pagan la cuarta y la sexta?
     for L in (4, 6):                                                     # regla 11: ¿hace falta nacer en columna con más capas?
         out[f"sin_columna_{L}x128"] = (llenas(*(128,) * L), dict(kp=0.0))
+    for x in ("p4x128", "p3_4x128", "ancha_4x128"):                       # con la velocidad por modo del cerebro vigente
+        out[f"{x}_vm"] = (out[x][0], dict(out[x][1], modos=0.3))
     out["bp_4x128"] = (llenas(*(128,) * 4), dict(regla="bp", columna=1.0, azar_ida=0.3))
     out["bp_ancha_4x128"] = (_ancha(banco, (128,) * 4), dict(regla="bp"))
     return out
@@ -106,7 +109,11 @@ def correr(q, banco, nombre, aj, semillas, n, tope=None):
     p = Pila(f.entrada, capas, f.clases, sem, regla, aj["eta"], **kw)
     z = [np.random.default_rng([int(s), 89]) for s in sem]
     ok, t = [], time.process_time()
-    for i, l in enumerate(f.lotes(B)):
+    en_rust = os.environ.get("BIOELASTIC_NUCLEO") == "1" and q == "tamano" and not tope      # bit a bit; siguiente y CIFAR van en Python
+    if en_rust:
+        from bioelastic.dendritas import nucleo_capas
+        ok = nucleo_capas.vivir(p, f).astype(float)
+    for i, l in enumerate(() if en_rust else f.lotes(B)):
         if q == "tiempo":
             X, y, sigue = l[:3]
             llega = l[3] if len(l) > 3 else np.array([[a.random() < fr] for a in z])

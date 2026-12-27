@@ -37,3 +37,17 @@
   arbol [64, 64, 64] h3c 4 s
   arbol [64, 64, 64] h3c 3 s
   arbol [64, 64, 64] h3c 9 s
+  arbol [292] h3c 30 s
+  arbol [292] h3c 28 s
+  arbol [64, 64, 64] h3c 14 s
+  arbol [64, 64, 64] h3c 12 s
+  arbol [292] bp 4 s
+  arbol [64, 64, 64] bp 3 s
+  arbol [292] h3c 4 s
+  arbol [64, 64, 64] h3c 4 s
+  arbol [292] h3c 4 s
+  arbol [1168] h3c 16 s
+  arbol [64, 64, 64] h3c 5 s
+  arbol [53, 53, 53, 53] h3c 6 s
+  arbol [64, 64, 64] h3c 4 s
+  arbol [64, 64, 64] h3c 4 s
