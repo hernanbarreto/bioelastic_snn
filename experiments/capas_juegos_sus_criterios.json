@@ -1,7 +1,7 @@
 {
- "experimento": "la forma de las capas en los juegos, sobre la red que explora",
+ "experimento": "la vuelta que aprende y la exploración corregida, dos por dos, en los cinco juegos",
  "fecha_preinscripcion": "2026-12-27, con la primera prueba a medio correr (carro y montana completos y 20 vidas de acrobot) y antes de correr ninguna vida de esta",
- "brazos": "los tres con explorar 1000, silencio y sustento. default: el default más la exploración",
+ "brazos": "default; vuelta (la vuelta que aprende); explora (explorar 1000, silencio y sustento); ambas; explora_forma (la exploración y la forma entera). Pareados por semilla. Las tasas de la corteza, las de la piloto de W4; default y explora, la del default",
  "tasa": "la de la corteza elegida por la piloto de W4 para cada brazo; una sola para todos los juegos, sin calibrar en ninguno",
  "juegos": {
   "acrobot": {
@@ -85,10 +85,34 @@
  "decision": "si se sostiene, la vuelta que aprende entra a la versión conjunta solo junto con la exploración corregida",
  "por_que": "sin exploración la forma daña Acrobot. Piloto, semillas 12000 a 12009, retorno al final: default -221; default con la tasa 0.1, -140; vuelta que aprende con 0.1, -500, y con 0.3, -459. No es la tasa: con la vuelta que aprende la red casi no llega nunca a la meta. Con la exploración corregida (README 6.35), que entra a la versión conjunta, -101 sin la forma y -94 con la vuelta que aprende",
  "hipotesis": "el default encontraba la meta de Acrobot sin buscarla; con la vuelta que aprende eso se pierde, y la exploración corregida lo repone. Sobre la red que explora, la forma no daña ningún juego",
- "la_refuta": "un daño demostrado de capv o de cap en cualquiera de los cinco",
- "lista": [
-  "default",
-  "capv",
-  "cap"
- ]
+ "la_refuta": "un daño demostrado de ambas contra explora o contra el default en cualquiera de los cinco",
+ "pares": [
+  [
+   "vuelta",
+   "default"
+  ],
+  [
+   "explora",
+   "default"
+  ],
+  [
+   "ambas",
+   "default"
+  ],
+  [
+   "ambas",
+   "explora"
+  ],
+  [
+   "ambas",
+   "vuelta"
+  ],
+  [
+   "explora_forma",
+   "ambas"
+  ]
+ ],
+ "interaccion": "(ambas - explora) - (vuelta - default): el efecto de la vuelta con exploración menos su efecto sin ella. Es real si su IC no toca el 0",
+ "columna": "explora_forma - ambas dice si nacer en columna suma en los juegos (regla 11)",
+ "enmienda_1": "2026-12-27, antes de correr ninguna vida de esta prueba: pasa de tres brazos a dos por dos más la forma entera, para leer la interacción. Había, por error, -94 para la forma entera en un mensaje de trabajo: ese brazo no se había medido"
 }

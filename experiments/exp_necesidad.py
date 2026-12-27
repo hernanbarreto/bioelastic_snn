@@ -105,6 +105,10 @@ CONDICIONES = {"a": ("completa", "deficit"), "b": ("completa", "siempre"), "c": 
                "capv": ("completa", "alostatica_informacion",
                         {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
                          "sueno": "sueno_mundo", "retro": 0.0}),
+               # la forma sin la ráfaga de base (auditoría, README 6.38): el error de las ocultas sin recorte, y cada unidad paga solo sus eventos
+               "capr": ("completa", "alostatica_informacion",
+                        {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
+                         "sueno": "sueno_mundo", "profundidad": {}, "sin": ("rafaga",)}),
                "se3": ("completa", "alostatica_informacion",
                         {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
                          "sueno": "sueno_mundo", "ocultas": (24, 24, 24)}),

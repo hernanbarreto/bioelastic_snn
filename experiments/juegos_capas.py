@@ -22,13 +22,17 @@ PRUEBA = os.environ.get("PRUEBA", "")
 SAL = RAIZ / "results" / "capas" / ("juegos_sus" if PRUEBA == "sus" else "juegos")
 CRIT = json.loads((Path(__file__).resolve().parent / f"capas_juegos_{'sus_' if PRUEBA == 'sus' else ''}criterios.json").read_text())
 # la exploración corregida (README 6.35), que entra a la versión conjunta
-EXPLORA = dict(explorar=1000.0, silencio=True, sustento=True) if PRUEBA == "sus" else {}
+EXPLORA = dict(explorar=1000.0, silencio=True, sustento=True)
 BRAZOS = {"default": {}, "capv": {"retro": 0.0}, "cap": {"profundidad": {}}, "cap3": {"profundidad": {}, "ocultas": (24, 24, 24)}}
-BRAZOS = {b: BRAZOS[b] for b in CRIT.get("lista", BRAZOS)}
+if PRUEBA == "sus":              # dos por dos: la vuelta y la exploración; y la forma entera sobre la que explora
+    BRAZOS = {"default": {}, "vuelta": {"retro": 0.0}, "explora": EXPLORA, "ambas": {**EXPLORA, "retro": 0.0}, "explora_forma": {**EXPLORA, "profundidad": {}}}
+TASA_DE = {"vuelta": "capv", "ambas": "capv", "explora_forma": "cap"}           # el brazo de W4 que eligió la tasa
 
 
 def cerebro(brazo, T):
-    return dict(EXPLORA) if brazo == "default" else {**EXPLORA, **BRAZOS[brazo], "eta": T[brazo]}
+    if brazo in ("default", "explora"):
+        return dict(BRAZOS[brazo])
+    return {**BRAZOS[brazo], "eta": T[TASA_DE.get(brazo, brazo)]}
 
 
 def lote(juego, brazo, T, sem):
@@ -78,17 +82,21 @@ def main(q, *cuales):
             continue
         for b in BRAZOS:
             print(f"{j:8s} {b:8s} n {len(D[b])}", {k: round(float(np.mean([r[k] for r in D[b].values()])), 4) for k in (*c["medidas"], *c["informadas"], "gasto")})
-        for b in [x for x in BRAZOS if x != "default"]:
-            for k in c["medidas"]:
-                s = sorted(set(D[b]) & set(D["default"]))
-                x, y = (np.array([D[w][i][k] for i in s]) for w in (b, "default"))
-                x, y = x - c.get("piso", 0.0), y - c.get("piso", 0.0)      # el retorno, contado desde el peor posible: así el 10 % tiene sentido
-                d, lo, hi = ic(x - y, CRIT["confianza"])
-                grave = importa(x.mean(), y.mean()) if k in CRIT["proporciones"] else -d >= 0.1 * y.mean()
-                r = "gana" if lo > 0 else "sin diferencia demostrada" if hi >= 0 else "daña" if grave else "pierde menos del margen"
-                V[f"{j}: {b} - default, {k}"] = dict(n=len(s), dif=d, ic=[lo, hi], resultado=r)
-                print(f"  {b} - default, {k}: {d:+.4g} [{lo:+.4g}, {hi:+.4g}]: {r}")
+        def juzgar(nombre, k, f):
+            s = sorted(set.intersection(*(set(v) for v in D.values())))
+            x, y = f(lambda b: np.array([D[b][i][k] for i in s]) - c.get("piso", 0.0))   # desde el peor retorno posible: así el 10 % dice algo
+            d, lo, hi = ic(x - y, CRIT["confianza"])
+            grave = importa(x.mean(), y.mean()) if k in CRIT["proporciones"] else -d >= 0.1 * y.mean()
+            r = "gana" if lo > 0 else "sin diferencia demostrada" if hi >= 0 else "daña" if grave else "pierde menos del margen"
+            V[f"{j}: {nombre}, {k}"] = dict(n=len(s), dif=d, ic=[lo, hi], resultado=r)
+            print(f"  {nombre}, {k}: {d:+.4g} [{lo:+.4g}, {hi:+.4g}]: {r}")
+        for k in c["medidas"]:
+            for a, b in CRIT.get("pares", [[x, "default"] for x in BRAZOS if x != "default"]):
+                juzgar(f"{a} - {b}", k, lambda g, a=a, b=b: (g(a), g(b)))
+            if PRUEBA == "sus":
+                juzgar("interacción (ambas - explora) - (vuelta - default)", k, lambda g: (g("ambas") - g("explora"), g("vuelta") - g("default")))
     if q == "veredicto":
+        SAL.mkdir(parents=True, exist_ok=True)
         (SAL / "veredicto.json").write_text(json.dumps(V, indent=1, ensure_ascii=False))
 
 
