@@ -1309,3 +1309,12 @@ nothing to commit, working tree clean
    pong logodds_sin_modos 41020 {'nivel': 12.65, 'tasa_final': 0.9202, 'sesion': 1.2208, 'gasto': -0.0009}
    pong h3c_sin_modos 41020 {'nivel': 15.3, 'tasa_final': 0.9655, 'sesion': 1.0094, 'gasto': -0.0009}
    pong default 41040 {'nivel': 14.3, 'tasa_final': 0.9822, 'sesion': 1.2364, 'gasto': -0.0008}
+   pong v04 41040 {'nivel': 14.5, 'tasa_final': 0.9809, 'sesion': 1.9958, 'gasto': -0.0008}
+   pong sin_vuelta 41040 {'nivel': 13.95, 'tasa_final': 0.9422, 'sesion': 1.0986, 'gasto': -0.0008}
+   pong sin_sueno 41040 {'nivel': 14.25, 'tasa_final': 0.961, 'sesion': 1.3961, 'gasto': -0.0008}
+   pong logodds_sin_modos 41040 {'nivel': 13.15, 'tasa_final': 0.9422, 'sesion': 1.0027, 'gasto': -0.0008}
+   pong h3c_sin_modos 41040 {'nivel': 14.6, 'tasa_final': 0.938, 'sesion': 1.0488, 'gasto': -0.0008}
+   pong default 41060 {'nivel': 13.75, 'tasa_final': 0.9576, 'sesion': 1.5811, 'gasto': -0.0008}
+   pong v04 41060 {'nivel': 14.75, 'tasa_final': 0.9916, 'sesion': 1.7039, 'gasto': -0.0008}
+   pong sin_vuelta 41060 {'nivel': 14.55, 'tasa_final': 0.9595, 'sesion': 1.1456, 'gasto': -0.0008}
+   pong sin_sueno 41060 {'nivel': 13.85, 'tasa_final': 0.978, 'sesion': 1.5606, 'gasto': -0.0008}
