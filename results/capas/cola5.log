@@ -1060,3 +1060,7 @@ nothing to commit, working tree clean
    montana explora 13200 {'final': -175.8731, 'media': -187.7618, 'gasto': 0.0011}
    montana ambas 13200 {'final': -155.9322, 'media': -180.7072, 'gasto': 0.0012}
    montana explora_forma 13200 {'final': -174.8338, 'media': -187.5588, 'gasto': 0.0011}
+   montana default 13220 {'final': -198.4987, 'media': -199.6596, 'gasto': 0.001}
+   montana vuelta 13220 {'final': -200.0, 'media': -200.0, 'gasto': 0.001}
+   montana explora 13220 {'final': -172.0932, 'media': -186.4701, 'gasto': 0.0011}
+   montana ambas 13220 {'final': -169.0498, 'media': -185.0377, 'gasto': 0.0011}
