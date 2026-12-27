@@ -1,0 +1,118 @@
+acrobot  default  n 60 {'final': -188.4607, 'media': -264.6419, 'gasto': 0.0011}
+acrobot  vuelta   n 60 {'final': -472.8182, 'media': -477.1064, 'gasto': 0.0009}
+acrobot  explora  n 60 {'final': -101.0881, 'media': -147.9859, 'gasto': 0.001}
+acrobot  ambas    n 60 {'final': -96.0309, 'media': -134.5059, 'gasto': 0.0009}
+acrobot  explora_forma n 60 {'final': -95.3832, 'media': -130.7637, 'gasto': 0.0009}
+acrobot  critico  n 60 {'final': -97.5622, 'media': -184.1527, 'gasto': 0.0011}
+acrobot  vuelta_critico n 60 {'final': -95.7131, 'media': -168.6535, 'gasto': 0.001}
+acrobot  ambas_critico n 60 {'final': -96.3222, 'media': -133.7968, 'gasto': 0.0009}
+  vuelta - default, final: -284.4 [-331.4, -237.4]: daña
+  explora - default, final: +87.37 [+44.9, +129.8]: gana
+  ambas - default, final: +92.43 [+49.29, +135.6]: gana
+  ambas - explora, final: +5.057 [+0.7753, +9.339]: gana
+  ambas - vuelta, final: +376.8 [+350.2, +403.4]: gana
+  explora_forma - ambas, final: +0.6477 [-2.044, +3.339]: sin diferencia demostrada
+  critico - default, final: +90.9 [+48.08, +133.7]: gana
+  vuelta_critico - critico, final: +1.849 [-2.155, +5.854]: sin diferencia demostrada
+  vuelta_critico - default, final: +92.75 [+49.53, +136]: gana
+  vuelta_critico - ambas, final: +0.3179 [-3.535, +4.171]: sin diferencia demostrada
+  ambas_critico - ambas, final: -0.2912 [-3.02, +2.437]: sin diferencia demostrada
+  ambas_critico - vuelta_critico, final: -0.6091 [-3.53, +2.311]: sin diferencia demostrada
+  interacción (ambas - explora) - (vuelta - default), final: +289.4 [+242.8, +336.1]: gana
+montana  default  n 60 {'final': -198.5416, 'media': -199.6116, 'gasto': 0.001}
+montana  vuelta   n 60 {'final': -200.0, 'media': -200.0, 'gasto': 0.001}
+montana  explora  n 60 {'final': -176.0828, 'media': -188.0105, 'gasto': 0.0011}
+montana  ambas    n 60 {'final': -166.6869, 'media': -184.9654, 'gasto': 0.0011}
+montana  explora_forma n 60 {'final': -174.2392, 'media': -187.7872, 'gasto': 0.0011}
+montana  critico  n 60 {'final': -194.6453, 'media': -198.5255, 'gasto': 0.0011}
+montana  vuelta_critico n 60 {'final': -198.3985, 'media': -199.4801, 'gasto': 0.0011}
+montana  ambas_critico n 60 {'final': -178.8451, 'media': -188.7132, 'gasto': 0.0011}
+  vuelta - default, final: -1.458 [-3.606, +0.6892]: sin diferencia demostrada
+  explora - default, final: +22.46 [+15.91, +29.01]: gana
+  ambas - default, final: +31.85 [+24.05, +39.66]: gana
+  ambas - explora, final: +9.396 [+1.827, +16.96]: gana
+  ambas - vuelta, final: +33.31 [+25.42, +41.21]: gana
+  explora_forma - ambas, final: -7.552 [-15.6, +0.4943]: sin diferencia demostrada
+  critico - default, final: +3.896 [-0.002823, +7.795]: sin diferencia demostrada
+  vuelta_critico - critico, final: -3.753 [-8.017, +0.5108]: sin diferencia demostrada
+  vuelta_critico - default, final: +0.1431 [-2.684, +2.97]: sin diferencia demostrada
+  vuelta_critico - ambas, final: -31.71 [-39.59, -23.83]: daña
+  ambas_critico - ambas, final: -12.16 [-17.54, -6.78]: daña
+  ambas_critico - vuelta_critico, final: +19.55 [+14.01, +25.09]: gana
+  interacción (ambas - explora) - (vuelta - default), final: +10.85 [+3.046, +18.66]: gana
+pong     default  n 100 {'nivel': 14.03, 'tasa_final': 0.9785, 'sesion': 1.4621, 'gasto': 0.0008}
+pong     vuelta   n 100 {'nivel': 14.86, 'tasa_final': 0.9838, 'sesion': 1.9756, 'gasto': 0.0008}
+pong     explora  n 100 {'nivel': 14.05, 'tasa_final': 0.9612, 'sesion': 1.2179, 'gasto': 0.0008}
+pong     ambas    n 100 {'nivel': 15.12, 'tasa_final': 0.9859, 'sesion': 1.9505, 'gasto': 0.0008}
+pong     explora_forma n 100 {'nivel': 14.98, 'tasa_final': 0.9869, 'sesion': 1.8131, 'gasto': 0.0008}
+pong     critico  n 100 {'nivel': 14.4, 'tasa_final': 0.9793, 'sesion': 1.1106, 'gasto': 0.0008}
+pong     vuelta_critico n 100 {'nivel': 15.0, 'tasa_final': 0.9918, 'sesion': 1.3197, 'gasto': 0.0008}
+pong     ambas_critico n 100 {'nivel': 15.07, 'tasa_final': 0.9808, 'sesion': 1.2256, 'gasto': 0.0008}
+  vuelta - default, nivel: +0.83 [+0.3867, +1.273]: gana
+  explora - default, nivel: +0.02 [-0.3954, +0.4354]: sin diferencia demostrada
+  ambas - default, nivel: +1.09 [+0.7126, +1.467]: gana
+  ambas - explora, nivel: +1.07 [+0.6709, +1.469]: gana
+  ambas - vuelta, nivel: +0.26 [-0.1532, +0.6732]: sin diferencia demostrada
+  explora_forma - ambas, nivel: -0.14 [-0.4761, +0.1961]: sin diferencia demostrada
+  critico - default, nivel: +0.37 [+0.01814, +0.7219]: gana
+  vuelta_critico - critico, nivel: +0.6 [+0.2399, +0.9601]: gana
+  vuelta_critico - default, nivel: +0.97 [+0.6018, +1.338]: gana
+  vuelta_critico - ambas, nivel: -0.12 [-0.5018, +0.2618]: sin diferencia demostrada
+  ambas_critico - ambas, nivel: -0.05 [-0.5572, +0.4572]: sin diferencia demostrada
+  ambas_critico - vuelta_critico, nivel: +0.07 [-0.4276, +0.5676]: sin diferencia demostrada
+  interacción (ambas - explora) - (vuelta - default), nivel: +0.24 [-0.3964, +0.8764]: sin diferencia demostrada
+  vuelta - default, tasa_final: +0.005379 [-0.001421, +0.01218]: sin diferencia demostrada
+  explora - default, tasa_final: -0.01728 [-0.03341, -0.001161]: daña
+  ambas - default, tasa_final: +0.007491 [+0.001098, +0.01388]: gana
+  ambas - explora, tasa_final: +0.02478 [+0.00941, +0.04014]: gana
+  ambas - vuelta, tasa_final: +0.002112 [-0.00508, +0.009305]: sin diferencia demostrada
+  explora_forma - ambas, tasa_final: +0.0009079 [-0.00505, +0.006866]: sin diferencia demostrada
+  critico - default, tasa_final: +0.0008415 [-0.006393, +0.008076]: sin diferencia demostrada
+  vuelta_critico - critico, tasa_final: +0.01246 [+0.006435, +0.01849]: gana
+  vuelta_critico - default, tasa_final: +0.0133 [+0.006924, +0.01968]: gana
+  vuelta_critico - ambas, tasa_final: +0.005813 [+0.0007741, +0.01085]: gana
+  ambas_critico - ambas, tasa_final: -0.005145 [-0.01822, +0.007929]: sin diferencia demostrada
+  ambas_critico - vuelta_critico, tasa_final: -0.01096 [-0.02417, +0.002252]: sin diferencia demostrada
+  interacción (ambas - explora) - (vuelta - default), tasa_final: +0.0194 [+0.002021, +0.03677]: gana
+carro    default  n 100 {'final': 443.1679, 'media': 409.923, 'gasto': 0.0009}
+carro    vuelta   n 100 {'final': 467.2138, 'media': 442.1952, 'gasto': 0.0007}
+carro    explora  n 100 {'final': 432.4633, 'media': 405.0065, 'gasto': 0.0009}
+carro    ambas    n 100 {'final': 474.5965, 'media': 445.489, 'gasto': 0.0007}
+carro    explora_forma n 100 {'final': 464.8398, 'media': 439.6547, 'gasto': 0.0007}
+carro    critico  n 100 {'final': 448.5909, 'media': 405.4374, 'gasto': 0.0009}
+carro    vuelta_critico n 100 {'final': 473.8657, 'media': 437.0286, 'gasto': 0.0007}
+carro    ambas_critico n 100 {'final': 473.1274, 'media': 435.3062, 'gasto': 0.0008}
+  vuelta - default, final: +24.05 [+12.13, +35.96]: gana
+  explora - default, final: -10.7 [-23.38, +1.97]: sin diferencia demostrada
+  ambas - default, final: +31.43 [+21.09, +41.77]: gana
+  ambas - explora, final: +42.13 [+29.33, +54.94]: gana
+  ambas - vuelta, final: +7.383 [+0.2557, +14.51]: gana
+  explora_forma - ambas, final: -9.757 [-19.1, -0.4087]: pierde menos del margen
+  critico - default, final: +5.423 [-5.297, +16.14]: sin diferencia demostrada
+  vuelta_critico - critico, final: +25.27 [+17, +33.55]: gana
+  vuelta_critico - default, final: +30.7 [+21.23, +40.16]: gana
+  vuelta_critico - ambas, final: -0.7308 [-6.656, +5.194]: sin diferencia demostrada
+  ambas_critico - ambas, final: -1.469 [-8.004, +5.066]: sin diferencia demostrada
+  ambas_critico - vuelta_critico, final: -0.7383 [-6.527, +5.05]: sin diferencia demostrada
+  interacción (ambas - explora) - (vuelta - default), final: +18.09 [+2.689, +33.49]: gana
+atrapar  default  n 60 {'final': 0.9647, 'media': 0.8501, 'gasto': 0.0006}
+atrapar  vuelta   n 60 {'final': 0.9743, 'media': 0.8911, 'gasto': 0.0005}
+atrapar  explora  n 60 {'final': 0.9602, 'media': 0.8346, 'gasto': 0.0006}
+atrapar  ambas    n 60 {'final': 0.9792, 'media': 0.8921, 'gasto': 0.0005}
+atrapar  explora_forma n 60 {'final': 0.9715, 'media': 0.8934, 'gasto': 0.0005}
+atrapar  critico  n 60 {'final': 0.9417, 'media': 0.814, 'gasto': 0.0006}
+atrapar  vuelta_critico n 60 {'final': 0.957, 'media': 0.8675, 'gasto': 0.0005}
+atrapar  ambas_critico n 60 {'final': 0.9726, 'media': 0.8818, 'gasto': 0.0005}
+  vuelta - default, final: +0.009631 [-0.0005, +0.01976]: sin diferencia demostrada
+  explora - default, final: -0.00447 [-0.02809, +0.01915]: sin diferencia demostrada
+  ambas - default, final: +0.01452 [-0.001888, +0.03093]: sin diferencia demostrada
+  ambas - explora, final: +0.01899 [+0.0002414, +0.03774]: gana
+  ambas - vuelta, final: +0.00489 [-0.01021, +0.01999]: sin diferencia demostrada
+  explora_forma - ambas, final: -0.007771 [-0.02857, +0.01303]: sin diferencia demostrada
+  critico - default, final: -0.02301 [-0.05038, +0.004352]: sin diferencia demostrada
+  vuelta_critico - critico, final: +0.0153 [-0.01874, +0.04934]: sin diferencia demostrada
+  vuelta_critico - default, final: -0.007711 [-0.03752, +0.0221]: sin diferencia demostrada
+  vuelta_critico - ambas, final: -0.02223 [-0.04551, +0.001044]: sin diferencia demostrada
+  ambas_critico - ambas, final: -0.006601 [-0.01916, +0.005959]: sin diferencia demostrada
+  ambas_critico - vuelta_critico, final: +0.01563 [-0.01208, +0.04334]: sin diferencia demostrada
+  interacción (ambas - explora) - (vuelta - default), final: +0.009361 [-0.01713, +0.03585]: sin diferencia demostrada

@@ -10,7 +10,17 @@ pytest.importorskip("gymnasium")
 pytest.importorskip("minatar")
 import exp_factorial as XF  # noqa: E402
 
+from bioelastic.mundo.pong import BASE, base_anterior  # noqa: E402
+
 FUERA = ("segundos", "codigo", "observado")
+
+
+@pytest.fixture(autouse=True)
+def default_030():
+    """El factorial se midió sobre los defaults anteriores a la 0.4.0."""
+    base_anterior("0.3.0")
+    yield
+    BASE.clear()
 
 
 @pytest.mark.parametrize("juego", ["montana", "breakout"])

@@ -125,6 +125,8 @@ def leer(f, base: str | None = None) -> None:
 
 
 if __name__ == "__main__":
+    from bioelastic.mundo.pong import base_anterior
+    base_anterior("0.3.0")      # medido contra ese default (README 6.37)
     if sys.argv[1] == "injertos":
         injertos(sys.argv[2], *map(int, sys.argv[3].split("-")), *sys.argv[4:])
     elif sys.argv[1] == "escalera":         # escalera <nombre> 40000-40010 '<dict del cerebro>'

@@ -12,6 +12,7 @@ import pytest
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "experiments"))
 from bioelastic.mundo import acrobot, atrapar, carro, juegos, montana, nucleo, pong  # noqa: E402
+from bioelastic.mundo.cerebro import DEFECTO_030  # noqa: E402
 
 try:
     nucleo.verificar()
@@ -69,9 +70,10 @@ def test_cada_mundo_con_el_default(mundo):
         assert [list(e) for e in m.episodios] == [list(e) for e in r["episodios"]] and r["gasto"] == m.gasto
 
 
-@pytest.mark.parametrize("mundo, semilla, seguro", (("pong", 7, True), ("carro", 3, False)))
-def test_dormir(mundo, semilla, seguro):
-    red, _, r = _comparar(mundo, semilla, 5000, {"sueno": {**_sueno(), "seguro": seguro}})
+@pytest.mark.parametrize("mundo, semilla, seguro, base", (("pong", 7, True, DEFECTO_030), ("carro", 3, False, {})))
+def test_dormir(mundo, semilla, seguro, base):
+    # con el default 0.4.0, Pong no llega a dormir en una vida tan corta
+    red, _, r = _comparar(mundo, semilla, 5000, {**base, "sueno": {**_sueno(), "seguro": seguro}})
     assert red.cuenta["repasos"] > 0 and r["sueno"]["repasos"] == red.cuenta["repasos"]
 
 

@@ -39,6 +39,7 @@ from __future__ import annotations
 import argparse
 import copy
 import hashlib
+import inspect
 import json
 import os
 import pathlib
@@ -51,8 +52,10 @@ RAIZ = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 sys.path.insert(0, str(RAIZ / "experiments"))
 
-from bioelastic.mundo.cerebro import SUENO_DEFECTO  # noqa: E402
-from bioelastic.mundo.pong import VERSIONES  # noqa: E402
+from bioelastic.mundo.cerebro import DEFECTO_030, SUENO_DEFECTO, CerebroTasas  # noqa: E402
+from bioelastic.mundo.pong import BASE, VERSIONES  # noqa: E402
+
+DEFECTO = {k: inspect.signature(CerebroTasas).parameters[k].default for k in DEFECTO_030}
 
 CRITERIOS = RAIZ / "experiments" / "examen_criterios.json"
 SALIDA = RAIZ / "results" / "examen"
@@ -141,8 +144,8 @@ def condicion_w4(c: dict, nombre: str = "examen_w4") -> dict:
     import exp_necesidad as XN
     d = copy.deepcopy(diseno_w4())
     cer = dict(c["cerebro"])
-    spec = {"periodo_critico": "crianza", "salida": "logodds", "eta": "eta_modos", "modos": "eps_modos",
-            "sueno": SUENO_DEFECTO}
+    # el default de CerebroTasas, o el que fijó base_anterior en este proceso
+    spec = {"periodo_critico": "crianza", "salida": "logodds", "modos": "eps_modos", "sueno": SUENO_DEFECTO, **DEFECTO, **BASE}
     plast = cer.pop("plasticidad", "completa")
     comp = cer.pop("compuerta", "alostatica_informacion")
     for k in ("tau", "kappa", "theta", "delta", "tau_lento"):
@@ -179,23 +182,27 @@ def hp_sueno() -> dict:
 def externo_aprendiz(c: dict, banco: str, cr: dict) -> tuple[str, dict] | None:
     """El aprendiz de exp_externo.py que corresponde a la configuración, o None si no tiene
     equivalente. La tasa por defecto es la del default calibrada para cada banco."""
-    eta = cr["externo"]["eta_default"][banco]
+    cer = {"salida": "logodds", "modos": 0.3, "rala": 0, "rala_activas": 16, "sueno": SUENO_DEFECTO, **DEFECTO, **BASE, **c["cerebro"]}
+    vuelta = {} if cer["retro"] is None else {"retro": cer["retro"]}
+    eta = cr["externo"]["eta_default" if vuelta else "eta_030"][banco]
     if "externo" in c:
         hp = dict(c["externo"].get("hp", {}))
         hp.setdefault("eta", eta)
         return c["externo"]["aprendiz"], hp
-    cer = {"salida": "logodds", "modos": 0.3, "rala": 0, "rala_activas": 16, "sueno": SUENO_DEFECTO, **c["cerebro"]}
-    extra = set(cer) - {"salida", "modos", "rala", "rala_activas", "eta", "sueno"}
+    # en los bancos no hay acción: explorar, silencio y sustento no tienen nada que hacer
+    extra = set(cer) - {"salida", "modos", "rala", "rala_activas", "sueno", *DEFECTO}
     if extra:
         return None
     if cer["sueno"]:
         # el sueño del default tiene su red en los bancos; otro sueño, o el sueño con otra red, no
         if cer["sueno"] != SUENO_DEFECTO or cer["salida"] != "logodds" or not cer["modos"] > 0 or cer["rala"] > 0:
             return None
-        return "h3c_lo_vm_se", {"eta": eta, "eps": cer["modos"], **hp_sueno()}
+        return "h3c_lo_vm_se", {"eta": eta, "eps": cer["modos"], **vuelta, **hp_sueno()}
     nombre = "h3c" + ("_lo" if cer["salida"] == "logodds" else "") + ("_vm" if cer["modos"] > 0 else "") + \
         ("_ra" if cer["rala"] > 0 else "")
-    hp = {"eta": eta}
+    if vuelta and nombre != "h3c_lo_vm":
+        return None
+    hp = {"eta": eta, **vuelta}
     if cer["modos"] > 0:
         hp["eps"] = cer["modos"]
     if cer["rala"] > 0:

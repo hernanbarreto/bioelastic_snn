@@ -7,7 +7,7 @@ import pytest
 
 from bioelastic.dendritas.profunda import Profundidad, Siguiente, sinapsis_vivas
 from bioelastic.mundo import Genoma
-from bioelastic.mundo.cerebro import CerebroTasas, _RedH3c
+from bioelastic.mundo.cerebro import DEFECTO_030, CerebroTasas, _RedH3c
 
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "experiments"))
@@ -132,10 +132,10 @@ def _vivir(c, n=600):
     return c
 
 
-def test_apagada_es_el_default_bit_a_bit():
-    a, b = _vivir(_cerebro(ocultas=(32, 32))), _vivir(_cerebro(ocultas=(32, 32), profundidad=None))
+def test_apagada_es_la_red_sin_la_pieza():
+    a, b = _vivir(_cerebro(ocultas=(32, 32), retro=None)), _vivir(_cerebro(ocultas=(32, 32), retro=None, profundidad=None))
     assert "syn_vuelta" not in a.cuenta and a.prof is None
-    ref = CerebroTasas(12, 3, G, np.random.default_rng(0), semilla=4)
+    ref = CerebroTasas(12, 3, G, np.random.default_rng(0), semilla=4, **DEFECTO_030)
     assert all((x == y).all() for x, y in zip(ref.red.Y[1:], a.red.Y[1:]))          # la vuelta sigue fija
     assert all((x == y).all() for x, y in zip(a.red.W[1:], b.red.W[1:]))
 
@@ -189,8 +189,7 @@ def test_retro_es_la_forma_corta():
     a = _vivir(_cerebro(ocultas=(32, 32), retro=1e-4))
     b = _vivir(_cerebro(ocultas=(32, 32), profundidad={"columna": 0.0, "olvido": 1e-4}))
     assert all((x == y).all() for x, y in zip(sinapsis_vivas(a.red), sinapsis_vivas(b.red)))
-    with pytest.raises(ValueError):
-        _cerebro(retro=0.0, profundidad={})
+    assert np.diag(_cerebro(ocultas=(32, 32), retro=0.0, profundidad={}).red.W[2]).mean() > 0.8        # profundidad manda
 
 
 def test_el_enganche_de_las_ramas():
@@ -204,7 +203,7 @@ def test_el_enganche_de_las_ramas():
     for w in ac:
         w[...] = 0.0
     assert all((w == v).all() for w, v in zip(toda[2:], corteza))
-    assert len(_cerebro().sinapsis_de_rama("toda")) == 2 + 2 * 4           # sin la pieza, la vuelta fija no se guarda
+    assert len(_cerebro(retro=None).sinapsis_de_rama("toda")) == 2 + 2 * 4           # sin la pieza, la vuelta fija no se guarda
     a = _cerebro(profundidad={}, suficiencia=True, ramas={"donde": "accion"})
     assert [w is v for w, v in zip(a.ram.vivos, (a.W_a.w, a.w_c.w))] == [True, True] and len(a.ram.vivos) == 2
     b = _vivir(_cerebro(profundidad={}, suficiencia=True, ramas=4, sueno=None), 200)

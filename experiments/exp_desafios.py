@@ -956,6 +956,8 @@ def resolver(conds: str) -> list[str]:
 
 
 if __name__ == "__main__":
+    from bioelastic.mundo.pong import base_anterior
+    base_anterior("0.3.0")      # medido contra ese default (README 6.37)
     if sys.argv[1] == "correr":
         a, b = map(int, sys.argv[4].split("-"))
         correr(sys.argv[2], resolver(sys.argv[3]), range(a, b))
