@@ -875,3 +875,6 @@ secuencia suf 11027 [('carro', 18926, True, 0.514), ('bajo', 38526, True, 0.851)
 secuencia suf 11028 [('carro', 20101, True, 0.579), ('bajo', 52034, True, 0.715), ('alto', 31935, True, 0.854), ('carro', 27565, True, 0.253), ('bajo', 20756, True, 0.991), ('carro', 3000, False, 1.0)] 89.1 s
 secuencia suf 11029 [('carro', 20224, True, 0.473), ('bajo', 34012, True, 0.863), ('alto', 74745, True, 0.817), ('carro', 19415, True, 0.524), ('bajo', 18054, True, 0.995), ('alto', 3000, False, 0.72)] 173.1 s
 == 2026-12-27T06:36:12Z correr quietud PIEZA 11200-11220
+quietud suf 11200 [('bajo', 19904, True, 0.703), ('bajo', 200000, False, 0.998)] 77.4 s
+quietud suf 11201 [('bajo', 30044, True, 0.795), ('bajo', 200000, False, 0.999)] 95.9 s
+quietud suf 11202 [('bajo', 20592, True, 0.776), ('bajo', 200000, False, 0.998)] 74.2 s
