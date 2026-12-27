@@ -1193,3 +1193,5 @@ secuencia suf_con3 11001 [('carro', 20975, True, 0.482), ('bajo', 45798, True, 0
    en Python: consolidacion={'variables': 2, 'tau': 3000.0, 'donde': 'accion', 'reposo': True} no está en el núcleo
 secuencia suf_con3 11002 [('carro', 15158, True, 0.534), ('bajo', 35843, True, 0.788), ('alto', 49032, True, 0.844), ('carro', 37834, True, 0.618), ('bajo', 15220, True, 0.983), ('carro', 3000, False, 1.0)] 354.1 s
    en Python: consolidacion={'variables': 2, 'tau': 3000.0, 'donde': 'accion', 'reposo': True} no está en el núcleo
+experiments/cola_desafios.sh: line 1: kill: (2599) - No such process
+Terminated
