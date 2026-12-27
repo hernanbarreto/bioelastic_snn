@@ -1766,3 +1766,85 @@ carro energia 16038 {'final': 436.76, 'rapidez': -21339.0, 'gasto': -0.00053}
 carro energia 16039 {'final': 437.4, 'rapidez': -20416.0, 'gasto': -0.00065}
 carro energia 16040 {'final': 413.7, 'rapidez': -20388.0, 'gasto': -0.00061}
 carro energia 16041 {'final': 448.42, 'rapidez': -13048.0, 'gasto': -0.00084}
+carro energia 16042 {'final': 313.15, 'rapidez': -17932.0, 'gasto': -0.00073}
+carro energia 16043 {'final': 438.78, 'rapidez': -18717.0, 'gasto': -0.00067}
+carro energia 16044 {'final': 444.25, 'rapidez': -24333.0, 'gasto': -0.00063}
+carro energia 16045 {'final': 436.61, 'rapidez': -17541.0, 'gasto': -0.00065}
+carro energia 16046 {'final': 438.53, 'rapidez': -18346.0, 'gasto': -0.0008}
+carro energia 16047 {'final': 439.25, 'rapidez': -18468.0, 'gasto': -0.00066}
+carro energia 16048 {'final': 416.75, 'rapidez': -19206.0, 'gasto': -0.00056}
+carro energia 16049 {'final': 437.55, 'rapidez': -16523.0, 'gasto': -0.00071}
+carro energia 16050 {'final': 425.95, 'rapidez': -16060.0, 'gasto': -0.00072}
+carro energia 16051 {'final': 463.22, 'rapidez': -22972.0, 'gasto': -0.00067}
+carro energia 16052 {'final': 441.27, 'rapidez': -14166.0, 'gasto': -0.00077}
+carro energia 16053 {'final': 410.88, 'rapidez': -16154.0, 'gasto': -0.00061}
+carro energia 16054 {'final': 435.21, 'rapidez': -16531.0, 'gasto': -0.00072}
+carro energia 16055 {'final': 440.01, 'rapidez': -13950.0, 'gasto': -0.00079}
+carro energia 16056 {'final': 428.62, 'rapidez': -19957.0, 'gasto': -0.0008}
+carro energia 16057 {'final': 423.95, 'rapidez': -15717.0, 'gasto': -0.00062}
+carro energia 16058 {'final': 390.99, 'rapidez': -13082.0, 'gasto': -0.00067}
+carro energia 16059 {'final': 416.68, 'rapidez': -18344.0, 'gasto': -0.00056}
+pong energia 16000 {'nivel': 15.0, 'tasa_final': 1.0, 'sesion': 0.52459, 'rapidez': -32500.0, 'gasto': -0.00054}
+pong energia 16001 {'nivel': 14.0, 'tasa_final': 0.96429, 'sesion': 1.04348, 'rapidez': -27500.0, 'gasto': -0.00055}
+pong energia 16002 {'nivel': 14.0, 'tasa_final': 1.0, 'sesion': 3.08696, 'rapidez': -15000.0, 'gasto': -0.0005}
+pong energia 16003 {'nivel': 13.0, 'tasa_final': 0.98058, 'sesion': 2.95833, 'rapidez': -12500.0, 'gasto': -0.0005}
+pong energia 16004 {'nivel': 12.0, 'tasa_final': 0.98095, 'sesion': 0.81481, 'rapidez': -22500.0, 'gasto': -0.00049}
+pong energia 16005 {'nivel': 18.0, 'tasa_final': 1.0, 'sesion': 0.61404, 'rapidez': -17500.0, 'gasto': -0.00054}
+pong energia 16006 {'nivel': 11.0, 'tasa_final': 0.9661, 'sesion': 1.20513, 'rapidez': -17500.0, 'gasto': -0.00049}
+pong energia 16007 {'nivel': 13.0, 'tasa_final': 0.97959, 'sesion': 1.4359, 'rapidez': -10000.0, 'gasto': -0.00053}
+pong energia 16008 {'nivel': 16.0, 'tasa_final': 0.95098, 'sesion': 0.8, 'rapidez': -27500.0, 'gasto': -0.00057}
+pong energia 16009 {'nivel': 13.0, 'tasa_final': 1.0, 'sesion': 1.54054, 'rapidez': -12500.0, 'gasto': -0.00053}
+pong energia 16010 {'nivel': 12.0, 'tasa_final': 0.99153, 'sesion': 1.8125, 'rapidez': -20000.0, 'gasto': -0.00045}
+pong energia 16011 {'nivel': 12.0, 'tasa_final': 0.97321, 'sesion': 1.04444, 'rapidez': -15000.0, 'gasto': -0.00046}
+pong energia 16012 {'nivel': 15.0, 'tasa_final': 0.64516, 'sesion': 0.53226, 'rapidez': -150000.0, 'gasto': -0.00055}
+pong energia 16013 {'nivel': 13.0, 'tasa_final': 1.0, 'sesion': 0.89583, 'rapidez': -25000.0, 'gasto': -0.00051}
+pong energia 16014 {'nivel': 15.0, 'tasa_final': 0.97458, 'sesion': 1.33333, 'rapidez': -12500.0, 'gasto': -0.00048}
+pong energia 16015 {'nivel': 15.0, 'tasa_final': 1.0, 'sesion': 1.54054, 'rapidez': -20000.0, 'gasto': -0.00054}
+pong energia 16016 {'nivel': 15.0, 'tasa_final': 0.9916, 'sesion': 0.91667, 'rapidez': -22500.0, 'gasto': -0.0005}
+pong energia 16017 {'nivel': 15.0, 'tasa_final': 0.90991, 'sesion': 1.5, 'rapidez': -27500.0, 'gasto': -0.00052}
+pong energia 16018 {'nivel': 14.0, 'tasa_final': 0.99138, 'sesion': 1.84375, 'rapidez': -15000.0, 'gasto': -0.00054}
+pong energia 16019 {'nivel': 15.0, 'tasa_final': 0.99091, 'sesion': 1.51351, 'rapidez': -15000.0, 'gasto': -0.0006}
+pong energia 16020 {'nivel': 11.0, 'tasa_final': 0.99107, 'sesion': 1.06522, 'rapidez': -22500.0, 'gasto': -0.00053}
+pong energia 16021 {'nivel': 13.0, 'tasa_final': 0.99107, 'sesion': 0.85417, 'rapidez': -22500.0, 'gasto': -0.00061}
+pong energia 16022 {'nivel': 13.0, 'tasa_final': 0.99123, 'sesion': 1.81818, 'rapidez': -12500.0, 'gasto': -0.00046}
+pong energia 16023 {'nivel': 13.0, 'tasa_final': 0.97458, 'sesion': 1.0, 'rapidez': -15000.0, 'gasto': -0.0005}
+pong energia 16024 {'nivel': 14.0, 'tasa_final': 1.0, 'sesion': 1.17073, 'rapidez': -17500.0, 'gasto': -0.00052}
+pong energia 16025 {'nivel': 16.0, 'tasa_final': 1.0, 'sesion': 0.92, 'rapidez': -15000.0, 'gasto': -0.00051}
+pong energia 16026 {'nivel': 16.0, 'tasa_final': 1.0, 'sesion': 0.97826, 'rapidez': -17500.0, 'gasto': -0.00053}
+pong energia 16027 {'nivel': 16.0, 'tasa_final': 0.99074, 'sesion': 1.80645, 'rapidez': -15000.0, 'gasto': -0.00051}
+pong energia 16028 {'nivel': 13.0, 'tasa_final': 0.98374, 'sesion': 1.02326, 'rapidez': -17500.0, 'gasto': -0.00044}
+pong energia 16029 {'nivel': 13.0, 'tasa_final': 1.0, 'sesion': 1.2, 'rapidez': -20000.0, 'gasto': -0.00049}
+pong energia 16030 {'nivel': 14.0, 'tasa_final': 0.99057, 'sesion': 0.82, 'rapidez': -20000.0, 'gasto': -0.00056}
+pong energia 16031 {'nivel': 14.0, 'tasa_final': 0.97521, 'sesion': 0.93182, 'rapidez': -22500.0, 'gasto': -0.00047}
+pong energia 16032 {'nivel': 15.0, 'tasa_final': 0.6371, 'sesion': 0.84, 'rapidez': -30000.0, 'gasto': -0.00059}
+pong energia 16033 {'nivel': 12.0, 'tasa_final': 0.88889, 'sesion': 0.91489, 'rapidez': -37500.0, 'gasto': -0.00046}
+pong energia 16034 {'nivel': 14.0, 'tasa_final': 0.97561, 'sesion': 1.25581, 'rapidez': -15000.0, 'gasto': -0.0005}
+pong energia 16035 {'nivel': 14.0, 'tasa_final': 0.98058, 'sesion': 1.06667, 'rapidez': -17500.0, 'gasto': -0.00046}
+pong energia 16036 {'nivel': 13.0, 'tasa_final': 1.0, 'sesion': 1.62857, 'rapidez': -27500.0, 'gasto': -0.00057}
+pong energia 16037 {'nivel': 14.0, 'tasa_final': 0.9913, 'sesion': 1.48649, 'rapidez': -17500.0, 'gasto': -0.00058}
+pong energia 16038 {'nivel': 14.0, 'tasa_final': 1.0, 'sesion': 0.97778, 'rapidez': -15000.0, 'gasto': -0.00051}
+pong energia 16039 {'nivel': 10.0, 'tasa_final': 0.38095, 'sesion': 0.78431, 'rapidez': -150000.0, 'gasto': -0.00045}
+pong energia 16040 {'nivel': 14.0, 'tasa_final': 0.85965, 'sesion': 1.0, 'rapidez': -20000.0, 'gasto': -0.00044}
+pong energia 16041 {'nivel': 13.0, 'tasa_final': 1.0, 'sesion': 0.82, 'rapidez': -17500.0, 'gasto': -0.00051}
+pong energia 16042 {'nivel': 15.0, 'tasa_final': 0.99057, 'sesion': 1.625, 'rapidez': -12500.0, 'gasto': -0.00053}
+pong energia 16043 {'nivel': 14.0, 'tasa_final': 0.97345, 'sesion': 0.88, 'rapidez': -22500.0, 'gasto': -0.00057}
+pong energia 16044 {'nivel': 13.0, 'tasa_final': 0.99138, 'sesion': 3.63158, 'rapidez': -15000.0, 'gasto': -0.00047}
+pong energia 16045 {'nivel': 12.0, 'tasa_final': 1.0, 'sesion': 1.59459, 'rapidez': -22500.0, 'gasto': -0.00046}
+pong energia 16046 {'nivel': 14.0, 'tasa_final': 1.0, 'sesion': 1.08889, 'rapidez': -27500.0, 'gasto': -0.00046}
+pong energia 16047 {'nivel': 15.0, 'tasa_final': 1.0, 'sesion': 1.2439, 'rapidez': -15000.0, 'gasto': -0.0006}
+pong energia 16048 {'nivel': 14.0, 'tasa_final': 0.99038, 'sesion': 2.03226, 'rapidez': -15000.0, 'gasto': -0.0007}
+pong energia 16049 {'nivel': 14.0, 'tasa_final': 0.97541, 'sesion': 0.80392, 'rapidez': -30000.0, 'gasto': -0.00051}
+pong energia 16050 {'nivel': 16.0, 'tasa_final': 0.99091, 'sesion': 0.82353, 'rapidez': -20000.0, 'gasto': -0.00059}
+pong energia 16051 {'nivel': 15.0, 'tasa_final': 0.99107, 'sesion': 1.54286, 'rapidez': -17500.0, 'gasto': -0.00053}
+pong energia 16052 {'nivel': 13.0, 'tasa_final': 0.74107, 'sesion': 0.89796, 'rapidez': -25000.0, 'gasto': -0.00052}
+pong energia 16053 {'nivel': 15.0, 'tasa_final': 0.98291, 'sesion': 1.76471, 'rapidez': -10000.0, 'gasto': -0.00052}
+pong energia 16054 {'nivel': 14.0, 'tasa_final': 1.0, 'sesion': 0.9, 'rapidez': -17500.0, 'gasto': -0.0006}
+pong energia 16055 {'nivel': 14.0, 'tasa_final': 1.0, 'sesion': 1.2439, 'rapidez': -20000.0, 'gasto': -0.00062}
+pong energia 16056 {'nivel': 14.0, 'tasa_final': 0.97479, 'sesion': 0.76471, 'rapidez': -17500.0, 'gasto': -0.00054}
+pong energia 16057 {'nivel': 13.0, 'tasa_final': 0.99167, 'sesion': 0.9375, 'rapidez': -12500.0, 'gasto': -0.00053}
+pong energia 16058 {'nivel': 13.0, 'tasa_final': 0.97414, 'sesion': 2.79167, 'rapidez': -10000.0, 'gasto': -0.00049}
+pong energia 16059 {'nivel': 14.0, 'tasa_final': 1.0, 'sesion': 0.97872, 'rapidez': -15000.0, 'gasto': -0.00045}
+pong energia 16060 {'nivel': 13.0, 'tasa_final': 1.0, 'sesion': 1.35897, 'rapidez': -20000.0, 'gasto': -0.00049}
+pong energia 16061 {'nivel': 13.0, 'tasa_final': 0.97321, 'sesion': 2.17857, 'rapidez': -17500.0, 'gasto': -0.00055}
+pong energia 16062 {'nivel': 6.0, 'tasa_final': 0.40164, 'sesion': 0.4697, 'rapidez': -150000.0, 'gasto': -0.00044}
+pong energia 16063 {'nivel': 14.0, 'tasa_final': 1.0, 'sesion': 1.75, 'rapidez': -15000.0, 'gasto': -0.0005}
