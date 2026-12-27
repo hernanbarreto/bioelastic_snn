@@ -1557,3 +1557,13 @@ nothing to commit, working tree clean
    acrobot default 41060 {'final': -143.2459, 'media': -227.2313, 'gasto': -0.0011}
    acrobot v04 41060 {'final': -94.7096, 'media': -133.6949, 'gasto': -0.0009}
    acrobot sin_vuelta 41060 {'final': -102.3713, 'media': -155.7055, 'gasto': -0.001}
+   acrobot sin_sueno 41060 {'final': -160.1428, 'media': -235.1935, 'gasto': -0.001}
+   acrobot logodds_sin_modos 41060 {'final': -115.8604, 'media': -217.0757, 'gasto': -0.001}
+   acrobot h3c_sin_modos 41060 {'final': -94.8127, 'media': -183.0089, 'gasto': -0.0009}
+   acrobot default 41080 {'final': -300.2526, 'media': -354.0575, 'gasto': -0.0011}
+   acrobot v04 41080 {'final': -94.37, 'media': -130.8974, 'gasto': -0.0009}
+   acrobot sin_vuelta 41080 {'final': -97.6221, 'media': -144.7835, 'gasto': -0.001}
+   acrobot sin_sueno 41080 {'final': -255.1658, 'media': -316.32, 'gasto': -0.0011}
+   acrobot logodds_sin_modos 41080 {'final': -93.37, 'media': -198.6551, 'gasto': -0.0011}
+   acrobot h3c_sin_modos 41080 {'final': -95.3683, 'media': -190.9614, 'gasto': -0.001}
+   montana default 41000 {'final': -198.9477, 'media': -199.815, 'gasto': -0.001}
