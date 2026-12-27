@@ -15,9 +15,5 @@ pgrep -f cola_convivencia.sh >/dev/null || ( cd /home/claude/wt/convivencia; set
 # transferencia, en Rust, detrás de convivencia
 pgrep -f cola_transferencia.sh >/dev/null || ( cd /home/claude/wt/convivencia; setsid nohup bash experiments/cola_transferencia.sh >> results/desafios/cola_transferencia.log 2>&1 < /dev/null & )
 # cola_practica.sh: postergada, no relanzar
-# exploración corregida: cede el lugar a capas; vuelve cuando capas termine
-if ! pgrep -f cola_capas5.sh >/dev/null; then
-pgrep -f cola_progreso.sh >/dev/null || ( cd /home/claude/wt/progreso
-  setsid nohup bash experiments/cola_progreso.sh "bash experiments/esperar_turno.sh env PIEZA=sil FORMA=sus python3 experiments/medir_silencio.py correr" "bash experiments/esperar_turno.sh env PIEZA=sil FORMA=sus python3 experiments/medir_silencio.py ampliar" >> results/progreso/cola_sustento.log 2>&1 < /dev/null & )
-fi
+# exploración corregida: la corre el agente de mediciones con el núcleo, no relanzar la versión en Python
 # auditoría de necesidad: se mide con el núcleo en Rust; no relanzar cola_necesaria.sh
