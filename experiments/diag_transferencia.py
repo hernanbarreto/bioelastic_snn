@@ -128,7 +128,8 @@ if __name__ == "__main__":
     if sys.argv[1] == "injertos":
         injertos(sys.argv[2], *map(int, sys.argv[3].split("-")), *sys.argv[4:])
     elif sys.argv[1] == "escalera":         # escalera <nombre> 40000-40010 '<dict del cerebro>'
-        escalera(sys.argv[2], *map(int, sys.argv[3].split("-")), ast.literal_eval(sys.argv[4]), *sys.argv[5:6])
+        escalera(sys.argv[2], *map(int, sys.argv[3].split("-")), ast.literal_eval(sys.argv[4]), sys.argv[5] if len(sys.argv) > 5 else "igual",
+                  [x for x in ESCALERA if x[1] in sys.argv[6:]] or ESCALERA)
     elif sys.argv[1] == "leer_escalera":
         leer_escalera(*sys.argv[2:])
     else:
