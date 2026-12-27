@@ -1097,3 +1097,16 @@ nothing to commit, working tree clean
    pong default 13280 {'nivel': 14.3, 'tasa_final': 0.9819, 'sesion': 1.5022, 'gasto': 0.0009}
    pong vuelta 13280 {'nivel': 14.85, 'tasa_final': 0.9794, 'sesion': 2.1663, 'gasto': 0.0008}
    pong explora 13280 {'nivel': 14.15, 'tasa_final': 0.9465, 'sesion': 1.1264, 'gasto': 0.0009}
+   pong ambas 13280 {'nivel': 15.2, 'tasa_final': 0.9826, 'sesion': 1.7866, 'gasto': 0.0009}
+   pong explora_forma 13280 {'nivel': 14.95, 'tasa_final': 0.9863, 'sesion': 1.8322, 'gasto': 0.0009}
+   carro default 13200 {'final': 450.4192, 'media': 414.9108, 'gasto': 0.0009}
+   carro vuelta 13200 {'final': 464.5623, 'media': 441.1874, 'gasto': 0.0008}
+   carro explora 13200 {'final': 453.3028, 'media': 417.3435, 'gasto': 0.001}
+   carro ambas 13200 {'final': 477.2537, 'media': 446.453, 'gasto': 0.0008}
+   carro explora_forma 13200 {'final': 482.8493, 'media': 444.7808, 'gasto': 0.0007}
+   carro default 13220 {'final': 426.2531, 'media': 392.6728, 'gasto': 0.001}
+   carro vuelta 13220 {'final': 467.6713, 'media': 434.2086, 'gasto': 0.0007}
+   carro explora 13220 {'final': 398.1201, 'media': 380.3137, 'gasto': 0.001}
+   carro ambas 13220 {'final': 477.74, 'media': 441.9394, 'gasto': 0.0007}
+   carro explora_forma 13220 {'final': 469.81, 'media': 449.2843, 'gasto': 0.0007}
+   carro default 13240 {'final': 459.4746, 'media': 419.4663, 'gasto': 0.0009}
