@@ -849,7 +849,8 @@ def test_una_rama_vieja_se_lee_igual_despues_de_dormir(versiones):
 def test_las_condiciones_medidas_no_duermen_y_las_nuevas_si():
     import exp_desafios as X
     nuevas = {k for k in X.CONDICIONES if k == "duerme" or k.startswith("suf_acc")}
-    assert X.CONDICIONES["duerme"] == {} and all("sueno" not in X.CONDICIONES[k] for k in nuevas)
+    assert X.CONDICIONES["duerme"] == {} and all("sueno" not in X.CONDICIONES[k] for k in nuevas if k != "suf_acc_sin")
+    assert X.CONDICIONES["suf_acc_sin"]["sueno"] is None
     viejas = [v for k, v in X.CONDICIONES.items() if k not in nuevas]
     assert all(v["sueno"] is None or v["sueno"]["reposo"] for v in viejas)
 
@@ -869,8 +870,8 @@ def test_la_lectura_de_la_convivencia(tmp_path, monkeypatch, capsys):
             G["visitas"] = dict(G["visitas"], rondas=1, pasos=200)
     monkeypatch.setattr(X, "SALIDA", tmp_path)
     monkeypatch.setattr(X, "criterios", lambda: C)
-    conds = X.resolver("duerme,ACC,ACC_REC,RAMAS,RECONOCE")
-    assert conds == ["duerme", "suf_acc", "suf_acc_rec", "suf_ram", "suf_ram_rec"]
+    conds = X.resolver("duerme,ACC,ACC_REC,RAMAS,RECONOCE,ACC_SIN")
+    assert conds == ["duerme", "suf_acc", "suf_acc_rec", "suf_ram", "suf_ram_rec", "suf_acc_sin"]
     for g, s in C["enmienda_6"]["semillas"].items():
         X.correr(g, conds, range(s["primera"][0], s["primera"][0] + 2), C)
     assert VERSIONES["default"] == {}                         # el banco no cambia el default del paquete

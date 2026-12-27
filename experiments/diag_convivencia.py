@@ -5,6 +5,7 @@
   python experiments/diag_convivencia.py injerto 10000 10008 default        lo mismo con el default 0.2, que no duerme
   python experiments/diag_convivencia.py ramas 10000 10004       ramas solo en la acción, la secuencia entera sin visitas: lo que
                                                                  elige cada rama guardada, al guardarla y al final, sobre lo mismo
+  python experiments/diag_convivencia.py ramas 10000 10005 sin_sueno     lo mismo con el sueño apagado
 Semillas de diseño: nada de acá entra en la medición.
 """
 from __future__ import annotations
@@ -40,12 +41,12 @@ def injerto(a: int, b: int, cond: str = "duerme") -> None:
               "repasos", [round(x["repasos"]) for x in v], flush=True)
 
 
-def ramas(a: int, b: int) -> None:
+def ramas(a: int, b: int, version: str = "") -> None:
     """Para cada rama completa: su acierto recién guardada y al final de la vida, sola y con la corteza de ese momento."""
     C = X.criterios()
-    X.PG.VERSIONES["suf_acc"] = X.CONDICIONES["suf_acc"]
+    X.PG.VERSIONES["suf_acc"] = {**X.CONDICIONES["suf_acc"], **(dict(sueno=None) if version == "sin_sueno" else {})}
     for s in range(a, b):
-        f = DESTINO / "ramas" / f"s{s}.json"
+        f = DESTINO / (f"ramas_{version}" if version else "ramas") / f"s{s}.json"
         if not f.exists():
             G = [dict(C["desafios"][x], nombre=x) for x in ("carro", "bajo", "alto", "carro", "bajo")]
             m, ag = D.MundoDesafios(G, s), D.agente(s, "suf_acc")

@@ -1,0 +1,223 @@
+{
+ "semilla": 10000,
+ "ramas": [
+  {
+   "desafio": "bajo",
+   "t": 37638,
+   "recien": 0.975,
+   "final": 1.0
+  }
+ ],
+ "guardadas": 5,
+ "repasos": 0,
+ "pasos_dormido": 0,
+ "historia": [
+  [
+   2018,
+   "guarda a medias",
+   1
+  ],
+  [
+   2018,
+   "recuerda",
+   1
+  ],
+  [
+   2018,
+   "prueba",
+   0
+  ],
+  [
+   3341,
+   "aprende",
+   0
+  ],
+  [
+   13398,
+   "guarda a medias",
+   2
+  ],
+  [
+   13398,
+   "recuerda",
+   2
+  ],
+  [
+   13398,
+   "prueba",
+   0
+  ],
+  [
+   14044,
+   "prueba",
+   1
+  ],
+  [
+   17657,
+   "aprende",
+   1
+  ],
+  [
+   33638,
+   "guarda",
+   3
+  ],
+  [
+   44914,
+   "recuerda",
+   3
+  ],
+  [
+   44914,
+   "prueba",
+   2
+  ],
+  [
+   45102,
+   "prueba",
+   0
+  ],
+  [
+   45229,
+   "prueba",
+   1
+  ],
+  [
+   45322,
+   "aprende",
+   2
+  ],
+  [
+   48966,
+   "guarda a medias",
+   4
+  ],
+  [
+   48966,
+   "recuerda",
+   4
+  ],
+  [
+   48966,
+   "prueba",
+   3
+  ],
+  [
+   49210,
+   "prueba",
+   2
+  ],
+  [
+   49314,
+   "prueba",
+   1
+  ],
+  [
+   49417,
+   "prueba",
+   0
+  ],
+  [
+   49523,
+   "aprende",
+   3
+  ],
+  [
+   82535,
+   "guarda a medias",
+   5
+  ],
+  [
+   82535,
+   "recuerda",
+   5
+  ],
+  [
+   82535,
+   "prueba",
+   1
+  ],
+  [
+   87324,
+   "prueba",
+   0
+  ],
+  [
+   90672,
+   "prueba",
+   4
+  ],
+  [
+   90739,
+   "prueba",
+   2
+  ],
+  [
+   90949,
+   "prueba",
+   3
+  ],
+  [
+   91008,
+   "aprende",
+   1
+  ],
+  [
+   94854,
+   "guarda a medias",
+   5
+  ],
+  [
+   94854,
+   "recuerda",
+   5
+  ],
+  [
+   94854,
+   "prueba",
+   3
+  ],
+  [
+   94996,
+   "prueba",
+   2
+  ],
+  [
+   103201,
+   "alcanza",
+   2
+  ]
+ ],
+ "fases": [
+  {
+   "nombre": "carro",
+   "domina": true,
+   "pasos": 21628,
+   "acierto": 0.5878378378378378
+  },
+  {
+   "nombre": "bajo",
+   "domina": true,
+   "pasos": 27195,
+   "acierto": 0.8627450980392157
+  },
+  {
+   "nombre": "alto",
+   "domina": true,
+   "pasos": 37637,
+   "acierto": 0.8467908902691511
+  },
+  {
+   "nombre": "carro",
+   "domina": true,
+   "pasos": 12075,
+   "acierto": 0.8088235294117647
+  },
+  {
+   "nombre": "bajo",
+   "domina": true,
+   "pasos": 15520,
+   "acierto": 0.9709302325581395
+  }
+ ]
+}

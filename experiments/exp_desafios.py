@@ -66,6 +66,7 @@ CONDICIONES["duerme"] = {}
 for _n, _r in {"acc": {}, "acc_rec": dict(reconoce="previo"), "acc_rec2": dict(reconoce="ahora"), "acc_pra": dict(practica=True),
                "acc_rec_pra": dict(reconoce="previo", practica=True), "acc_rec2_pra": dict(reconoce="ahora", practica=True)}.items():
     CONDICIONES[f"suf_{_n}"] = dict(suficiencia=True, ramas=dict(maximo=8, donde="accion", **_r))
+CONDICIONES["suf_acc_sin"] = {**CONDICIONES["suf_acc"], "sueno": None}      # control: la misma, sin sueño
 COBRO = {"grande": 32 / 146}
 P_SPK, P_SYN = 1.0e-6, 4.0e-8
 
@@ -554,9 +555,9 @@ def leer_convivencia() -> dict:
     C = criterios()
     M = {g: list(v.values()) for g, v in C["enmienda_6"]["semillas"].items()}
     L = lambda g, c: cargar(g, c, M[g])  # noqa: E731
-    a, ar, t, tr = resolver("ACC,ACC_REC,RAMAS,RECONOCE")
+    a, ar, t, tr, sn = resolver("ACC,ACC_REC,RAMAS,RECONOCE,ACC_SIN")
     out = {}
-    for p, b in ((a, "duerme"), (ar, "duerme"), (a, t), (ar, tr), (ar, a), (t, "duerme"), (tr, "duerme")):
+    for p, b in ((a, "duerme"), (ar, "duerme"), (a, t), (ar, tr), (ar, a), (a, sn), (sn, t), (t, "duerme"), (tr, "duerme")):
         A, B = L("secuencia", p), L("secuencia", b)
         S = [s for s in sorted(set(A) & set(B)) if fase(A[s], "carro")["domina"] and fase(B[s], "carro")["domina"]]
         o = out[f"{p} contra {b}"] = {"visitas": leer_visitas(A, B), "aprender": leer_aprender("secuencia", A, B, C),
@@ -564,12 +565,12 @@ def leer_convivencia() -> dict:
         if len(S) > 1:
             o["carro_tras_los_nuevos"] = comparar(*([fase(R[s], "alto")["sabe"]["carro"]["acierto"] for s in S] for R in (A, B)))
             o["carro_pasos_al_volver"] = comparar(*([hasta_dominar(fase(R[s], "carro", 1), C) for s in S] for R in (A, B)), -1)
-    out["olvido"] = {c: leer_olvido(L("secuencia", c), C) for c in (a, ar, t, tr, "duerme")}
-    for c in (a, ar):
+    out["olvido"] = {c: leer_olvido(L("secuencia", c), C) for c in (a, ar, t, tr, sn, "duerme")}
+    for c in (a, ar, sn):
         q = [z for r in L("secuencia", c).values() for z in r["lectura"] if "al_cerrar" in z]
         out[f"lectura {c}"] = {d: {"n": len(v), "recien": float(np.mean([z["recien"] for z in v])), "al_cerrar": float(np.mean([z["al_cerrar"] for z in v]))}
                                for d in ("carro", "bajo", "alto") if (v := [z for z in q if z["desafio"] == d])}
-    out["ramas_por_vida"] = {c: {s: r["ramas_guardadas"] for s, r in L("secuencia", c).items()} for c in (a, ar, t, tr)}
+    out["ramas_por_vida"] = {c: {s: r["ramas_guardadas"] for s, r in L("secuencia", c).items()} for c in (a, ar, t, tr, sn)}
     (SALIDA / "informe_convivencia.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
     print(json.dumps(_redondo(out), indent=1, ensure_ascii=False))
     return out
@@ -786,7 +787,7 @@ def resolver(conds: str) -> list[str]:
     acc = lambda k: str(E.get(k)).replace("_ram", "_acc")  # noqa: E731
     v = {"PIEZA": E.get("pieza"), "PROTECCION": E.get("proteccion"), "TAU3": str(E.get("proteccion")).replace("_con", "_con3"),
          "RECONOCE": E.get("reconoce"), "PRACTICA": f"{E.get('reconoce')}_pra", "RAMAS": E.get("ramas"), "RAMAS_AZAR": f"{E.get('ramas')}_azar",
-         "ACC": acc("ramas"), "ACC_REC": acc("reconoce")}
+         "ACC": acc("ramas"), "ACC_SIN": acc("ramas") + "_sin", "ACC_REC": acc("reconoce")}
     out = list(dict.fromkeys(v.get(c, c) for c in conds.split(",")))
     if any(c not in CONDICIONES for c in out):
         sys.exit(f"condición sin definir: {out}")

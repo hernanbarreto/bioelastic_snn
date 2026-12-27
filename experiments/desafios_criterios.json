@@ -652,7 +652,8 @@
    "ACC": "suf_acc: ramas solo en la acción",
    "ACC_REC": "la misma, con la forma de reconocer que elija la enmienda 4",
    "RAMAS": "suf_ram: ramas en toda la red, sobre el default 0.2. No duerme: el sueño cambiaría la corteza de la rama abierta, y a esa corteza ya la protege la rama",
-   "RECONOCE": "la misma, con la forma de reconocer elegida; solo en la secuencia"
+   "RECONOCE": "la misma, con la forma de reconocer elegida; solo en la secuencia",
+   "ACC_SIN": "suf_acc_sin: ACC con el sueño apagado; solo en la secuencia. Agregada después del sondeo y antes de correr ninguna vida de esta enmienda"
   },
   "semillas": {
    "secuencia": {
@@ -696,6 +697,13 @@
   "regla": "la 9: IC del 97.5 % por dos miradas; gana, daña (IC entero del lado malo y 10 % o más) o faltan vidas; la duda amplía, una vez",
   "que_forma_queda": "ACC, si gana el olvido contra duerme y no daña contra RAMAS en CartPole tras los nuevos, en las visitas ni en el examen final: guarda lo mismo con el 13 % de la memoria. Si daña ahí, queda RAMAS, y el sondeo dice por dónde seguir. Reconocer se enciende si gana en las visitas sin dañar",
   "practica": "la enmienda 5 se posterga: se mide sobre la forma que quede, con sus mismas semillas. No tenía ninguna vida",
-  "semillas_de_diseno": "10000 a 10015, el sondeo del injerto y de la lectura (experiments/diag_convivencia.py). No cuentan"
+  "semillas_de_diseno": "10000 a 10015, el sondeo del injerto y de la lectura (experiments/diag_convivencia.py). No cuentan",
+  "sondeo": {
+   "que": "16 pares del default que duerme y del que no, semillas 10000 a 10015; 5 vidas de ACC con y sin sueño, 10000 a 10004",
+   "injerto": "la acción vieja recupera el 79 % de lo perdido en CartPole si la red duerme y el 91 % si no: 0.770 contra 0.892 de acierto, diferencia -0.12, IC del 95 % [-0.29, 0.05]. La corteza vieja, el 2 y el 1 %",
+   "ramas": "la primera rama de CartPole, sola, al cerrar la secuencia: 0.64, 0.08, 0.81 y 0.24 con sueño; 0.81, 0.90 y 1.00 sin sueño. Volver a dominar CartPole: 8 031 pasos de media con sueño y 2 663 sin sueño",
+   "que_se_espera": "que el sueño no cuide lo que lee la acción: repasa qué símbolo viene, y muchas actividades ocultas distintas dan el mismo símbolo. ACC contra ACC_SIN lo decide",
+   "si_se_confirma": "la forma siguiente es que el hipocampo guarde también la actividad de la corteza en cada episodio y el sueño la restituya. Sin construir"
+  }
  }
 }

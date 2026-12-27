@@ -16,7 +16,7 @@ lugar() { while [ "$(pgrep -fc '^[^ ]*python3 experiments/(medir_|exp_|diag_)')"
 ( while sleep 300; do guardar; done ) 7>&- 8>&- 9>&- & G=$!
 trap 'kill $G; guardar' EXIT
 for t in "fijar heredar" \
-  "correr secuencia duerme,ACC,ACC_REC,RAMAS,RECONOCE 14000-14030" \
+  "correr secuencia duerme,ACC,ACC_REC,RAMAS,RECONOCE,ACC_SIN 14000-14030" \
   "correr quietud duerme,ACC,ACC_REC,RAMAS 14200-14220" "correr quietud_carro duerme,ACC,ACC_REC,RAMAS 14300-14320"; do
   lugar
   echo "== $(date -u +%FT%TZ) $t"
