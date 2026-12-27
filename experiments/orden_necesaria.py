@@ -201,19 +201,63 @@ def enmienda3() -> None:
     print("== enmienda 3 completa", flush=True)
 
 
+def fijar_cobro() -> None:
+    """El multiplicador que iguala el gasto medio de la reducida al del default, en las semillas piloto. Mira solo el gasto."""
+    if C["paga_igual"]["cobro"]:
+        return
+    out, sem = {}, range(15000, 15010)
+    gasto = lambda m, c, k=None: float(N.np.mean([-N.medidas(m, N.vida(m, c, s, cobro=k))["gasto"] for s in sem]))  # noqa: E731
+    for m in ("carro", "pong"):
+        g = gasto(m, "default")
+        k = g / gasto(m, "reducida")
+        k2 = g / gasto(m, "paga_igual", k)
+        out[m] = round(k2, 3)
+        print("## cobro", m, "default", g, "primero", round(k, 3), "corregido", out[m], flush=True)
+    C["paga_igual"]["cobro"] = {"carro": out["carro"], "desafios": out["pong"]}
+    N.CRITERIOS.write_text(json.dumps(C, ensure_ascii=False, indent=1) + "\n")
+
+
 def devolver() -> None:
-    E, J, sirven = C["enmienda_5"], {}, []
-    for m, r in C["semillas"]["devolver"].items():
-        N.pares(m, list(E["brazos"]), r)
-    for b in E["brazos"]:
-        J[b] = {m: N.comparar(m, b, r, C) for m, r in C["semillas"]["devolver"].items()}
+    fijar_cobro()
+    E, S, J = C["enmienda_5"], C["semillas"]["devolver"], {}
+    D = [(m, x) for m, xs in E["deciden"].items() for x in xs]
+
+    def leer(b: str) -> None:
+        J[b] = {m: N.comparar(m, b, r, C) for m, r in S.items()}
         for m, xs in J[b].items():
             for x, j in xs.items():
                 print(f"## devolver {b} {m}:{x} {j['default']:.5g} {j['diferencia']:+.4g} [{j['ic'][0]:+.4g}, {j['ic'][1]:+.4g}] margen {j['margen']:.3g} {j['juicio']}", flush=True)
-        if all(J[b][m][x]["juicio"] == "no pierde" and J[b][m][x]["ic"][1] >= 0 for m, xs in E["deciden"].items() for x in xs):
-            sirven.append((-len(N.cerebro(b, C)["sin"]), -sum(J[b][m]["gasto"]["diferencia"] for m in J[b]), b))
-    N.XF._guardar(N.SALIDA / "devolver.json", {"brazos": J, "queda": min(sirven)[2] if sirven else None})
-    print("== enmienda 5 completa: queda", min(sirven)[2] if sirven else "ninguna", flush=True)
+
+    pierde = lambda b, m, x: J[b][m][x]["ic"][1] < 0  # noqa: E731
+    for m, r in S.items():
+        N.pares(m, ["reducida", "paga_igual"], r)
+    leer("reducida")
+    leer("paga_igual")
+    contra = {}
+    for m, x in D:
+        A, B = N.leer(m, "paga_igual", S[m]), N.leer(m, "reducida", S[m])
+        d = N.np.array([A[s][x] - B[s][x] for s in range(*S[m])])
+        contra[f"{m}:{x}"] = {"dif": float(d.mean()), "ic": N.XV.ic(d, C["confianza"])}
+        print("## devolver paga_igual menos reducida", m, x, contra[f"{m}:{x}"], flush=True)
+    if not any(pierde("reducida", m, x) for m, x in D):
+        v = "no se repite"
+    elif all(pierde("reducida", m, x) and not pierde("paga_igual", m, x) and contra[f"{m}:{x}"]["ic"][0] > 0 for m, x in D):
+        v = "positivo"
+    else:
+        v = "negativo" if any(pierde("paga_igual", m, x) for m, x in D) else "en duda"
+    print("## devolver, paga_igual:", v, flush=True)
+    queda = None
+    if v in ("negativo", "en duda"):
+        sirven = []
+        for m, r in S.items():
+            N.pares(m, ["con_sesgos", "con_rafaga", "con_las_dos"], r)
+        for b in ("con_sesgos", "con_rafaga", "con_las_dos"):
+            leer(b)
+            if not any(pierde(b, m, x) for m, x in D) and J[b]["carro"]["rapidez"]["juicio"] == "no pierde":
+                sirven.append((-len(N.cerebro(b, C)["sin"]), -sum(J[b][m]["gasto"]["diferencia"] for m in J[b]), b))
+        queda = min(sirven)[2] if sirven else "ninguna"
+    N.XF._guardar(N.SALIDA / "devolver.json", {"brazos": J, "paga_igual_menos_reducida": contra, "paga_igual": v, "queda": queda})
+    print("== enmienda 5 completa:", v, queda, flush=True)
 
 
 def tabla() -> None:

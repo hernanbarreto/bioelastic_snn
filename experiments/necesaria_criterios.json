@@ -898,12 +898,12 @@
   },
   "devolver": {
    "carro": [
-    24000,
-    24200
+    30200,
+    30400
    ],
    "desafios": [
-    24200,
-    24400
+    30400,
+    30600
    ]
   }
  },
@@ -1087,6 +1087,7 @@
   "hipotesis": "gastar menos baja el hambre, y el hambre es lo que mantiene abierta la compuerta de la corteza (enmienda 3): la red que ahorra aprende menos seguido. Si es así, devolver la ráfaga, que sube el gasto, repone la rapidez, y devolver los sesgos no",
   "brazos": {
    "reducida": "sin segunda propagación, ráfaga, modos ni sesgos",
+   "paga_igual": "la reducida, con cada spike y cada sinapsis más caros, para que gaste lo mismo que el default: saca las piezas y deja la economía",
    "con_sesgos": "la reducida con los sesgos devueltos",
    "con_rafaga": "con la ráfaga devuelta",
    "con_las_dos": "con los sesgos y la ráfaga devueltos"
@@ -1100,8 +1101,20 @@
     "rapidez_alto"
    ]
   },
-  "regla": "200 pares nuevos en cada mundo, una mirada, IC del 97.8 %, contra el default. Queda la red que más piezas saca entre las que no tienen pérdida demostrada y excluyen el margen en las dos medidas; entre dos con la misma cantidad, la que menos gasta. Si ninguna, y la reducida repite el daño, el default se queda con todo menos lo que se demuestre aparte. Con duda no se saca",
-  "alcance": "decide sobre la 0.3.0. Para la 0.4.0 se mide aparte (necesaria_v04_criterios.json)"
+  "regla": "200 pares nuevos en cada mundo, una mirada, IC del 97.8 %. Al devolver: queda la red que más piezas saca entre las que no tienen pérdida demostrada contra el default en ninguna de las dos medidas y excluyen el margen en CartPole; entre dos con la misma cantidad, la que menos gasta. Con duda no se saca",
+  "alcance": "decide sobre la 0.3.0. Para la 0.4.0 se mide aparte (necesaria_v04_criterios.json)",
+  "paga_igual": {
+   "multiplicador": "uno por mundo, gasto medio por paso del default sobre el de la reducida en 10 semillas piloto (15000 a 15009), corregido una vez con la reducida ya pagando el primero. Mira solo el gasto y se fija antes de medir. En la vida de desafíos, que no devuelve el gasto total, el del Pong que evoluciona: casi toda la secuencia es Pong",
+   "lectura": {
+    "positivo": "en las dos medidas la reducida vuelve a perder, paga_igual no tiene pérdida demostrada contra el default y le gana a la reducida con el IC entero del lado bueno. Entonces las cuatro piezas sobran y lo que falla es que la compuerta mide hambre y no fallo: no se devuelve nada y se corrige la señal",
+    "negativo": "paga_igual también pierde contra el default en alguna de las dos: alguna pieza hace un trabajo propio, y se devuelve de a una",
+    "no se repite": "si la reducida no vuelve a perder en ninguna, el daño no se confirma",
+    "otro caso": "en duda: se corren también los tres brazos que devuelven piezas"
+   }
+  },
+  "orden": "primero default, reducida y paga_igual; los otros tres solo si el resultado no es positivo ni «no se repite»",
+  "tamano": "Pong alto tiene un desvío pareado de unos 26 000 pasos: 200 pares detectan un atraso como el visto, 10 000, pero no excluyen el margen de 2 800. Por eso ahí decide la comparación contra la reducida, y que el margen quede excluido se informa. En CartPole 200 pares sí lo excluyen",
+  "semillas": "se iban a usar las 24000; estaban ocupadas por otra rama y se cambiaron antes de guardar ninguna vida"
  },
  "devueltas": {
   "con_sesgos": {
@@ -1130,5 +1143,9 @@
     ]
    }
   }
+ },
+ "paga_igual": {
+  "piezas": "reducida",
+  "cobro": null
  }
 }

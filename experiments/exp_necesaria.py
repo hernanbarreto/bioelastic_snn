@@ -52,19 +52,21 @@ def cerebro(cond: str, C: dict | None = None) -> dict:
     if cond in XV.VERSIONES:                # la mejor versión anterior de cada mundo
         return dict(XV.VERSIONES[cond])
     C = C or criterios()
-    return (C["reducida"] if cond == "reducida" else C.get("devueltas", {}).get(cond) or C["condiciones"][cond])["cerebro"]
+    return (C["reducida"] if cond in ("reducida", "paga_igual") else C.get("devueltas", {}).get(cond) or C["condiciones"][cond])["cerebro"]
 
 
 # ---------------------------------------------------------------------- vidas
-def vida(mundo: str, cond: str, s: int, pasos: int | None = None) -> dict:
+def vida(mundo: str, cond: str, s: int, pasos: int | None = None, cobro: float | None = None) -> dict:
     """Una vida. pasos acorta la vida, solo para los tests."""
-    k, nombre = cerebro(cond), f"nec_{cond}"
+    k, nombre, caro = cerebro(cond), f"nec_{cond}", 1.0
+    if cond == "paga_igual":                # la red reducida, que paga lo mismo que el default (enmienda 5)
+        caro = cobro or criterios()["paga_igual"]["cobro"][mundo]
     if mundo == "w4":
         return vida_w4(k, s, pasos)
     if mundo in BANCOS:
         return vida_banco(mundo, k, s)
     if mundo in DESAFIOS:
-        return vida_desafios(DESAFIOS[mundo], k, nombre, s)
+        return vida_desafios(DESAFIOS[mundo], k, nombre, s, caro)
     if mundo == "acrobot":
         import exp_bateria as XB
         from bioelastic.mundo import acrobot as AC
@@ -74,10 +76,10 @@ def vida(mundo: str, cond: str, s: int, pasos: int | None = None) -> dict:
         mundo, pasos = "pong", pasos or 50_000
     if mundo == "pong":
         XV.PIEZAS[nombre] = k
-        return CN.de_la_bateria(mundo, XV.version, nombre, s, pasos) or XV.vida_pong(nombre, s, pasos)
+        return CN.de_la_bateria(mundo, XV.version, nombre, s, pasos, caro) or _solo(caro) or XV.vida_pong(nombre, s, pasos)
     if mundo in JUEGOS:
         XF.CELDAS[nombre] = k
-        return CN.de_la_bateria(mundo, XF.version, nombre, s, pasos) or XF.vida_juego(mundo, nombre, s, pasos, observar=False)
+        return CN.de_la_bateria(mundo, XF.version, nombre, s, pasos, caro) or _solo(caro) or XF.vida_juego(mundo, nombre, s, pasos, observar=False)
     raise ValueError(mundo)
 
 
@@ -95,10 +97,16 @@ def vida_w4(k: dict, s: int, pasos: int | None = None) -> dict:
     return {**{x: r[x] for x in sirve if x in r}, "segundos": time.time() - t0}
 
 
-def vida_desafios(guion: str, k: dict, nombre: str, s: int) -> dict:
+def _solo(cobro: float) -> None:
+    """El cobro distinto está solo en el camino del núcleo."""
+    if cobro != 1.0:
+        raise RuntimeError("paga_igual necesita el núcleo en Rust")
+
+
+def vida_desafios(guion: str, k: dict, nombre: str, s: int, cobro: float = 1.0) -> dict:
     """La vida de desafíos (6.36), sobre el default que duerme."""
     import exp_desafios as XD
-    XD.CONDICIONES[nombre] = k
+    XD.CONDICIONES[nombre], XD.COBRO[nombre] = k, cobro
     r = XD.vivir_motor(guion, nombre, s)
     r["fases"] = [{x: v for x, v in f.items() if x not in ("t_fallos", "intentos", "injerto")} for f in r["fases"]]
     return {x: r[x] for x in ("pasos", "fases", "sabe_final", "segundos", "codigo", "motor") if x in r}
