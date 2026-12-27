@@ -9093,3 +9093,186 @@ calle reducida 20659 1.7s
 == tandas 1 a 3 completas
 Terminated
 == tandas 1 a 3 completas
+## partes emocion {'final': (-1.2175, [-10.16372, 7.72872], 'no pierde'), 'rapidez': (1575.235, [1005.15097, 2145.31903], 'no pierde'), 'gasto': (-1e-05, [-3e-05, 1e-05], 'no pierde')}
+## partes temperatura {'final': (4.09895, [-2.98508, 11.18298], 'no pierde'), 'rapidez': (-263.52, [-745.87909, 218.83909], 'no pierde'), 'gasto': (0.0, [-2e-05, 3e-05], 'no pierde')}
+## partes ganancia {'final': (0.8587, [-7.49361, 9.21101], 'no pierde'), 'rapidez': (1300.685, [711.62271, 1889.74729], 'no pierde'), 'gasto': (-2e-05, [-5e-05, 0.0], 'no pierde')}
+## partes energia {'final': (12.14985, [5.03932, 19.26038], 'no pierde'), 'rapidez': (-502.54, [-808.35691, -196.72309], 'no pierde'), 'gasto': (0.00027, [0.00025, 0.00029], 'no pierde')}
+## partes prevista {'final': (0.6745, [-1.58314, 2.93214], 'no pierde'), 'rapidez': (6.96, [-40.54438, 54.46438], 'no pierde'), 'gasto': (6e-05, [5e-05, 7e-05], 'no pierde')}
+== enmienda 2 completa
+## final reactivacion sobra []
+## final reactivacion_rafaga sobra []
+## final emocion queda, en duda []
+## final modo sobra []
+## final energia hace falta []
+## final informacion queda, en duda []
+## final sesgos sobra []
+## final no_sensorial queda ['montana:gasto']
+## final temperatura sobra []
+## final ganancia sobra []
+## final prevista queda, en duda []
+## final temperatura queda: sin medir en la vida de desafíos, donde las dos juntas no sobran
+## final ganancia queda: sin medir en la vida de desafíos, donde las dos juntas no sobran
+== enmienda 3 completa
+## cobro carro default 0.0008847452396 primero 2.696 corregido 2.504
+## cobro pong default 0.0007887624742133334 primero 3.349 corregido 2.741
+carro default 30200
+carro reducida 30200
+carro paga_igual 30200
+carro default 30201
+carro reducida 30201
+carro paga_igual 30201
+carro default 30202
+carro reducida 30202
+carro paga_igual 30202
+carro default 30203
+carro reducida 30203
+carro paga_igual 30203
+carro default 30204
+carro reducida 30204
+carro paga_igual 30204
+carro default 30205
+carro reducida 30205
+carro paga_igual 30205
+carro default 30206
+carro reducida 30206
+carro paga_igual 30206
+carro default 30207
+carro reducida 30207
+carro paga_igual 30207
+carro default 30208
+carro reducida 30208
+carro paga_igual 30208
+carro default 30209
+carro reducida 30209
+carro paga_igual 30209
+carro default 30210
+carro reducida 30210
+carro paga_igual 30210
+carro default 30211
+carro reducida 30211
+carro paga_igual 30211
+carro default 30212
+carro reducida 30212
+carro paga_igual 30212
+carro default 30213
+carro reducida 30213
+carro paga_igual 30213
+carro default 30214
+carro reducida 30214
+carro paga_igual 30214
+carro default 30215
+carro reducida 30215
+carro paga_igual 30215
+carro default 30216
+carro reducida 30216
+carro paga_igual 30216
+carro default 30217
+carro reducida 30217
+carro paga_igual 30217
+carro default 30218
+carro reducida 30218
+carro paga_igual 30218
+carro default 30219
+carro reducida 30219
+carro paga_igual 30219
+carro default 30220
+carro reducida 30220
+carro paga_igual 30220
+carro default 30221
+carro reducida 30221
+carro paga_igual 30221
+carro default 30222
+carro reducida 30222
+carro paga_igual 30222
+carro default 30223
+carro reducida 30223
+carro paga_igual 30223
+carro default 30224
+carro reducida 30224
+carro paga_igual 30224
+carro default 30225
+carro reducida 30225
+carro paga_igual 30225
+carro default 30226
+carro reducida 30226
+carro paga_igual 30226
+carro default 30227
+carro reducida 30227
+carro paga_igual 30227
+carro default 30228
+carro reducida 30228
+carro paga_igual 30228
+carro default 30229
+carro reducida 30229
+carro paga_igual 30229
+carro default 30230
+carro reducida 30230
+carro paga_igual 30230
+carro default 30231
+carro reducida 30231
+carro paga_igual 30231
+carro default 30232
+carro reducida 30232
+carro paga_igual 30232
+carro default 30233
+carro reducida 30233
+carro paga_igual 30233
+carro default 30234
+carro reducida 30234
+carro paga_igual 30234
+carro default 30235
+carro reducida 30235
+carro paga_igual 30235
+carro default 30236
+carro reducida 30236
+carro paga_igual 30236
+carro default 30237
+carro reducida 30237
+carro paga_igual 30237
+carro default 30238
+carro reducida 30238
+carro paga_igual 30238
+carro default 30239
+carro reducida 30239
+carro paga_igual 30239
+carro default 30240
+carro reducida 30240
+carro paga_igual 30240
+carro default 30241
+carro reducida 30241
+carro paga_igual 30241
+carro default 30242
+carro reducida 30242
+carro paga_igual 30242
+carro default 30243
+carro reducida 30243
+carro paga_igual 30243
+carro default 30244
+carro reducida 30244
+carro paga_igual 30244
+carro default 30245
+carro reducida 30245
+carro paga_igual 30245
+carro default 30246
+carro reducida 30246
+carro paga_igual 30246
+carro default 30247
+carro reducida 30247
+carro paga_igual 30247
+carro default 30248
+carro reducida 30248
+carro paga_igual 30248
+carro default 30249
+carro reducida 30249
+carro paga_igual 30249
+carro default 30250
+carro reducida 30250
+carro paga_igual 30250
+carro default 30251
+carro reducida 30251
+carro paga_igual 30251
+carro default 30252
+carro reducida 30252
+carro paga_igual 30252
+carro default 30253
+carro reducida 30253
