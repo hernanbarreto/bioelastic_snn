@@ -148,14 +148,14 @@ impl Red {
     }
 
     /// W[l] += eta d x^T y b[l] += eta d x_sesgo, sinapsis por sinapsis si el cambio llega a la resolución. Devuelve cuántas cambian.
-    /// `traza` es la entrada de la capa con el 1 del sesgo al final (frenada por modos, o no). Con `cambio`, además lo escribe ahí.
-    pub fn aplicar(&mut self, l: usize, d: &[f32], traza: &[f32], res: f32, sesgos: bool, mut cambio: Option<&mut [f32]>) -> u64 {
+    /// `traza` es la entrada de la capa con el 1 del sesgo al final (frenada por modos, o no).
+    pub fn aplicar(&mut self, l: usize, d: &[f32], traza: &[f32], res: f32, sesgos: bool) -> u64 {
         let f = &self.forma;
         let n = f.tam[l - 1];
         let (rw, rb) = (f.rw(l), f.rb(l));
         let eta = self.eta;
         let mut total = 0u64;
-        for (i, (fila, di)) in self.w[rw].chunks_exact_mut(n).zip(d).enumerate() {
+        for (fila, di) in self.w[rw].chunks_exact_mut(n).zip(d) {
             let mut k = 0u32;
             for (w, x) in fila.iter_mut().zip(&traza[..n]) {
                 let u = eta * (di * x);
@@ -163,16 +163,40 @@ impl Red {
                 *w += if m { u } else { 0.0 };
                 k += m as u32;
             }
-            if let Some(c) = cambio.as_deref_mut() {
-                for (v, x) in c[i * n..(i + 1) * n].iter_mut().zip(&traza[..n]) {
-                    *v = eta * (di * x);
-                }
-            }
             total += k as u64;
         }
         if sesgos {
             for (b, di) in self.b[rb].iter_mut().zip(d) {
                 *b += eta * (di * traza[n]);
+            }
+        }
+        total
+    }
+
+    /// Lo mismo, y deja en dw el cambio de cada sinapsis. Con `mas` = (d, traza), suma ese otro producto.
+    #[allow(clippy::too_many_arguments)]
+    pub fn aplicar_y_anotar(&mut self, l: usize, d: &[f32], traza: &[f32], mas: Option<(&[f32], &[f32])>, res: f32, sesgos: bool, dw: &mut [f32]) -> u64 {
+        let f = &self.forma;
+        let n = f.tam[l - 1];
+        let (rw, rb) = (f.rw(l), f.rb(l));
+        let eta = self.eta;
+        let u = |i: usize, j: usize| {
+            let a = eta * (d[i] * traza[j]);
+            mas.map_or(a, |(d2, t2)| a + eta * (d2[i] * t2[j]))
+        };
+        let mut total = 0u64;
+        for (i, (fila, c)) in self.w[rw].chunks_exact_mut(n).zip(dw.chunks_exact_mut(n)).enumerate() {
+            for (j, (w, c)) in fila.iter_mut().zip(c).enumerate() {
+                let v = u(i, j);
+                let m = v.abs() >= res;
+                *c = if m { v } else { 0.0 };
+                *w += *c;
+                total += m as u64;
+            }
+        }
+        if sesgos {
+            for (i, b) in self.b[rb].iter_mut().enumerate() {
+                *b += u(i, n);
             }
         }
         total
