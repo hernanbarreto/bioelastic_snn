@@ -871,3 +871,7 @@ secuencia suf 11023 [('carro', 17559, True, 0.462), ('bajo', 41377, True, 0.808)
 secuencia suf 11024 [('carro', 15589, True, 0.496), ('bajo', 30148, True, 0.888), ('alto', 29446, True, 0.841), ('carro', 21813, True, 0.639), ('bajo', 16226, True, 0.989), ('alto', 3000, False, 0.707)] 111.2 s
 secuencia suf 11025 [('carro', 19038, True, 0.531), ('bajo', 33096, True, 0.824), ('alto', 15960, True, 0.809), ('carro', 17079, True, 0.591), ('bajo', 19830, True, 0.981), ('carro', 3000, False, 0.688)] 109.7 s
 secuencia suf 11026 [('carro', 18007, True, 0.526), ('bajo', 35766, True, 0.789), ('alto', 45203, True, 0.829), ('carro', 17081, True, 0.484), ('bajo', 15748, True, 1.0), ('carro', 3000, False, 1.0)] 131.8 s
+secuencia suf 11027 [('carro', 18926, True, 0.514), ('bajo', 38526, True, 0.851), ('alto', 53125, True, 0.787), ('carro', 19091, True, 0.54), ('bajo', 26608, True, 0.99), ('carro', 3000, False, 0.933)] 144.2 s
+secuencia suf 11028 [('carro', 20101, True, 0.579), ('bajo', 52034, True, 0.715), ('alto', 31935, True, 0.854), ('carro', 27565, True, 0.253), ('bajo', 20756, True, 0.991), ('carro', 3000, False, 1.0)] 89.1 s
+secuencia suf 11029 [('carro', 20224, True, 0.473), ('bajo', 34012, True, 0.863), ('alto', 74745, True, 0.817), ('carro', 19415, True, 0.524), ('bajo', 18054, True, 0.995), ('alto', 3000, False, 0.72)] 173.1 s
+== 2026-12-27T06:36:12Z correr quietud PIEZA 11200-11220
