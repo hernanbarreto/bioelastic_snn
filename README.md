@@ -7961,7 +7961,7 @@ Acrobot dejen de ganar.
   contra el default sin sueño. El daño sigue en el mismo lugar, después del destete, y la cuenta lo saca. Este control se agregó después de la medición, y se
   extendió de 136 a 272 semillas porque con 136 la vida quedaba en duda: es descriptivo.
 - **Lo que ayuda es la dirección del sesgo, no mover la elección.** Con el mismo cambio de incertidumbre repartido al azar entre los últimos 1 000 pasos, ninguna vida cumple en
-  MountainCar y en Acrobot cumplen 36 de 60, menos que el default. La forma corregida le saca +20.7 [12.4, 28.9] y +159.7 [100.9, 218.6] de retorno.
+  MountainCar y en Acrobot cumplen 36 de 60, con menos retorno que el default (−112.0 [−189.2, −34.9]). La forma corregida le saca +20.7 [12.4, 28.9] y +159.7 [100.9, 218.6] de retorno.
 
 **Cómo se corrió.** Los juegos, con el núcleo en Rust ([4.6](#46-la-vida-entera-en-rust)), mezclados con las vidas ya corridas en Python. Antes se comprobó que da la misma vida bit a bit en
 82 vidas del largo real, con las dos condiciones y en cinco mundos, y en 6 de Breakout de 20 000 pasos. Breakout se corrió con la versión del núcleo que lo tenía
