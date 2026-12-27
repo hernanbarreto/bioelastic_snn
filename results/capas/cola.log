@@ -123,3 +123,9 @@ bp_4       [56, 56, 56, 56]   0.644 0.661  1068 | 1.00/0.86/0.00/18/0.88-0.69-0.
   cifras [56, 56, 56, 56] res 24 s
   cifras [105] h3c 46 s
   cifras [76, 76] h3c 50 s
+  cifras [64, 64, 64] h3c 49 s
+  cifras [56, 56, 56, 56] h3c 48 s
+  cifras [105] h3c 46 s
+  cifras [76, 76] h3c 51 s
+  cifras [64, 64, 64] h3c 59 s
+  cifras [56, 56, 56, 56] h3c 60 s
