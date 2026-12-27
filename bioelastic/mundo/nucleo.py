@@ -210,11 +210,19 @@ MUNDOS = {"pong": (pong.ConfigPong, 1), "carro": (carro.ConfigCarro, None), "mon
           "acrobot": (acrobot.ConfigAcrobot, acrobot.NADA), "atrapar": (atrapar.ConfigAtrapar, atrapar.NADA)}
 
 
+def _mundo(nombre: str):
+    """(configuración, acto de reposo). Breakout se carga al pedirlo: necesita minatar instalado."""
+    if nombre == "breakout" and nombre not in MUNDOS:
+        from . import breakout
+        MUNDOS[nombre] = (breakout.ConfigBreakout, breakout.Interfaz.ACTO_REPOSO)
+    return MUNDOS[nombre]
+
+
 def pedido(mundo: str, semilla: int, pasos: int, version: str = "default", cerebro: dict | None = None, cfg=None, serie: int = 0,
            genoma: Genoma | None = None, registrar: bool = False, estado: bool = False) -> dict:
     """La vida que correría la referencia con el mismo agente (`pong.AgentePong` o `juegos.AgenteCerebro`), mundo y semilla. `cerebro`:
     los argumentos de CerebroTasas (y `genes`, `tendencia`) que van sobre los de la versión."""
-    Conf, reposo = MUNDOS[mundo]
+    Conf, reposo = _mundo(mundo)
     kw = {**pong.config_version(version), **(cerebro or {})}
     kw.setdefault("accion_reposo", reposo)
     return {"mundo": {"tipo": mundo, "cfg": dataclasses.asdict(cfg or Conf())}, **_agente(kw, semilla, genoma), "pasos": int(pasos), "serie": int(serie),
