@@ -38,29 +38,32 @@ def cerebro(brazo, T):
     return {**BRAZOS[brazo], "eta": T[TASA_DE.get(brazo, brazo)]}
 
 
+def una(juego, k, s):
+    """Una vida de juego en Rust, con los argumentos del cerebro k: sus medidas y el gasto por paso."""
+    from bioelastic.mundo import nucleo
+    pasos = CRIT["juegos"][juego]["pasos"]
+    if juego == "pong":
+        import exp_pong as XP
+        from bioelastic.mundo.pong import ConfigPong
+        fija = CRIT["juegos"]["pong"]["pasos_fija"]
+        r = nucleo.vida("pong", s, pasos, cfg=replace(ConfigPong(), evolucion_desde=fija), serie=XP.VENTANA_SERIE, cerebro=k)
+        rf = XP.recortar(r, fija)
+        rf["eventos"] = [e[:2] for e in rf["eventos"]]
+        m = {"nivel": float(XP.metricas_evolucion(r, fija).get("nivel_final", 0)), "tasa_final": XP.metricas(rf, corte=0.8)["resto"]["tasa_golpe"],
+             "sesion": XP.metricas(XP.recortar(r, 10_000))["resto"]["largo_medio"]}
+    else:
+        r = nucleo.vida(juego, s, pasos, cerebro=k)
+        E = r["episodios"]
+        fin = [e[2] for e in E if e[1] > 0.8 * pasos] or [E[-1][2]]
+        m = {"final": float(np.mean(fin)), "media": float(np.average([e[2] for e in E], weights=[e[1] - e[0] for e in E]))}
+    return {"semilla": s, **m, "gasto": 1e-6 * r["spikes_por_paso"] + 4e-8 * r["sinapsis_por_paso"]}
+
+
 def lote(juego, brazo, T, sem):
     f = SAL / f"{juego}_{brazo}_{sem[0]}_{sem[-1]}.json"
     if f.exists():
         return json.loads(f.read_text())
-    from bioelastic.mundo import nucleo
-    pasos, out = CRIT["juegos"][juego]["pasos"], []
-    for s in sem:
-        k = dict(cerebro=cerebro(brazo, T))
-        if juego == "pong":
-            import exp_pong as XP
-            from bioelastic.mundo.pong import ConfigPong
-            fija = CRIT["juegos"]["pong"]["pasos_fija"]
-            r = nucleo.vida("pong", s, pasos, cfg=replace(ConfigPong(), evolucion_desde=fija), serie=XP.VENTANA_SERIE, **k)
-            rf = XP.recortar(r, fija)
-            rf["eventos"] = [e[:2] for e in rf["eventos"]]
-            m = {"nivel": float(XP.metricas_evolucion(r, fija).get("nivel_final", 0)), "tasa_final": XP.metricas(rf, corte=0.8)["resto"]["tasa_golpe"],
-                 "sesion": XP.metricas(XP.recortar(r, 10_000))["resto"]["largo_medio"]}
-        else:
-            r = nucleo.vida(juego, s, pasos, **k)
-            E = r["episodios"]
-            fin = [e[2] for e in E if e[1] > 0.8 * pasos] or [E[-1][2]]
-            m = {"final": float(np.mean(fin)), "media": float(np.average([e[2] for e in E], weights=[e[1] - e[0] for e in E]))}
-        out.append({"semilla": s, **m, "gasto": 1e-6 * r["spikes_por_paso"] + 4e-8 * r["sinapsis_por_paso"]})
+    out = [una(juego, cerebro(brazo, T), s) for s in sem]
     f.parent.mkdir(parents=True, exist_ok=True)
     f.with_suffix(".tmp").write_text(json.dumps(out))
     f.with_suffix(".tmp").replace(f)

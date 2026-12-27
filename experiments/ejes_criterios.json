@@ -1,0 +1,51 @@
+{
+ "cuando": "2026-12-27, antes de correr ninguna semilla desde la 43000. Lo que se sabe viene de pilotos: en una dimensión, 8 semillas por base (40324 a 40332 y 40510 a 40518) y 20 de las cuatro condiciones en las dos bases (40440 a 40460), con las que se probó este mismo guion; en dos dimensiones, 4 (40430 a 40434)",
+ "preguntas": [
+  "1. ¿El marco con ejes transfiere sin símbolo en los dos sentidos, Pong y atrapar, y la causa es la coordenada aprendida?",
+  "2. ¿Atrasa a la recién nacida?",
+  "3. ¿Reemplaza a la forma anterior, marco_por = ajeno (cuerpo_criterios.json)?",
+  "4. ¿Sirve con cinco actos y dos dimensiones?"
+ ],
+ "bases": {
+  "030": {},
+  "040": {"explorar": 1000.0, "silencio": true, "sustento": true, "retro": 0.0, "eta": 0.1}
+ },
+ "bases_nota": "la 0.4.0 está en medición. Se mide sobre las dos y cada una tiene su veredicto: vale el de la que quede de default",
+ "comun": {"soltar": 0.01, "soltar_por": "siempre"},
+ "una_dimension": {
+  "mundos": "diag_transferencia.py, ESCALERA, sin ningún símbolo y con la paleta a la vista en los dos juegos, como cuerpo_criterios.json",
+  "condiciones": {
+   "ejes": {"marco": 6.0, "marco_ejes": [[0, 2]]},
+   "ajeno": {"marco": 6.0, "marco_por": "ajeno"},
+   "sorteado": {"marco": 6.0, "marco_ejes": [[0, 2]], "marco_azar": true},
+   "nada": {}
+  },
+  "llegadas": ["pong'", "atrapar'"],
+  "semillas": {"primera": [43000, 43060], "ampliacion": [43060, 43120]}
+ },
+ "dos_dimensiones": {
+  "mundo": "buscar.py: cuerpo y blanco en una grilla de 5 x 5, cinco actos. 30000 pasos con el dibujo en las líneas 0 a 27 y después 6000 en las líneas 44 a 71. La recién nacida vive solo los 6000, en el mismo mundo",
+  "condiciones": {
+   "ejes": {"marco": 6.0, "marco_ejes": [[1, 2], [3, 4]]},
+   "sorteado": {"marco": 6.0, "marco_ejes": [[1, 2], [3, 4]], "marco_azar": true},
+   "nada": {}
+  },
+  "pasos": [30000, 6000],
+  "semillas": {"primera": [43400, 43460], "ampliacion": [43460, 43520]}
+ },
+ "regla": {
+  "transfiere": "la de anticipo_criterios.json: gana en p20 o en p100 contra la recién nacida y contra la que viene de CartPole, IC del 98.75 %, sin dañar en la otra medida",
+  "en_los_dos_sentidos": "transfiere en atrapar -> pong' y en pong -> atrapar', y en las dos la ventaja sobre CartPole en p100 es mayor que con las coordenadas sorteadas, IC del 97.5 % entero del lado bueno. Es la cláusula que la forma anterior no cumplió en pong -> atrapar'",
+  "no_atrasa": "ejes contra nada en la recién nacida: p100 y pasos en pong' y atrapar', pasos en el CartPole del pasado: no daña según la regla 9 (IC del 97.5 %)",
+  "reemplaza": "ejes contra ajeno en las llegadas desde atrapar y pong y en la recién nacida, p100 y pasos: gana en alguna (IC del 98.75 %) y no daña en ninguna. Entonces la forma anterior se saca del código",
+  "dos_dimensiones": "acierto en los primeros 200 intentos en las líneas nuevas: con ejes, la que ya jugó supera a su recién nacida (IC del 97.5 %), y esa ventaja es mayor que la de sorteado y que la de nada (IC del 97.5 %). El azar acierta cerca de 0.04",
+  "dos_dimensiones_atraso": "acierto en los últimos 400 intentos de los 30000 pasos, ejes contra nada: no daña según la regla 9",
+  "miradas": "dos: la primera tanda y, si algo que decide queda en duda, la ampliación entera para las condiciones de esa comparación"
+ },
+ "se_espera": [
+  "una dimensión: transfiere en los dos sentidos en p100, no en p20 hacia atrapar. La ventaja contra las coordenadas sorteadas fue de +0.06 a +0.09 con 20 semillas, sin excluir el cero. Acelera a la recién nacida en los dos juegos; en CartPole, ninguna diferencia",
+  "no reemplaza a la forma anterior en atrapar: con 20 semillas la recién nacida tarda 4461 pasos contra 3347, y viniendo de Pong 5108 contra 3227; gana en atrapar -> pong', 9953 contra 21476",
+  "dos dimensiones: ventaja chica pero real en los primeros 200 (0.15 contra 0.04 en la piloto) y, sobre la 0.3.0, es posible que atrase en la escena donde aprende (0.61 contra 0.92 al final de los 30000 pasos)"
+ ],
+ "limites": ["qué actos se oponen lo pone el cuerpo, no se aprende", "dos juegos parecidos y uno inventado para la prueba", "el marco pide dibujos por líneas"]
+}
