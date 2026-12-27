@@ -78,7 +78,7 @@ def test_gasta_solo_lo_que_sobra(versiones):
     ag, m = _red(versiones, {**GOTA, "theta_on": 9.0})
     _jugar(ag, m, 1200)
     r = ag.red
-    for E, m_paso in ((0.7, 10), (0.65625, 5), (0.6, 0), (-3.0, 0)):              # hambre 0, 1/8, más de 1/4 y deuda
+    for E, m_paso in ((0.7, 10), (0.69125, 5), (0.68, 0), (-3.0, 0)):             # hambre 0, 0.025, más de 0.05 y deuda
         _alarma(r, 10 ** 6)
         n = r.cuenta["repasos"]
         _jugar(ag, m, 5, E)

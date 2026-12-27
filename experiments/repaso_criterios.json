@@ -7,7 +7,7 @@
   "cuando": "acoplado contra bloque: los mismos repasos que gastó el bloque en esa semilla, repartidos por igual. Lo único distinto es el momento",
   "cuanto": "goteo contra acoplado: los decide la red, con la alarma, la revisión, el tope y los repasos por paso del sueño, sin parar de vivir. En 6 semillas de desarrollo de smnist gastó 9 150 repasos contra 9 175 del bloque, y acertó 0.794 contra 0.804",
   "lo_que_se_probo_antes": "una tasa de repasos por evento que se duplicaba con el olvido y bajaba a la mitad sin él. En smnist ganaba (0.82 con 10 000 repasos); en la vida de desafíos repasaba unas 40 veces lo que el sueño ya en CartPole y dejaba a la red en deuda. Se sacó: no distinguía lo que repasar repara de lo que no",
-  "la_reserva": "el sueño se paga solo cuando la energía está llena, y además espera un rato sin racha. El goteo paga hasta con un cuarto de hambre y nada después: repasar no abre el aprendizaje por hambre"
+  "la_reserva": "el sueño se paga solo cuando la energía está llena, y además espera un rato sin racha. El goteo paga con la reserva casi llena, hasta un hambre de 0.05. Con 0.25, en 60 pares de diseño repasó 2.6 veces lo que el sueño y perdió 0.09 en las visitas a CartPole: repasar de más, en la vida, molesta"
  },
  "piloto": {
   "semillas": {
@@ -274,10 +274,10 @@
    }
   },
   "principal": "acierto en las visitas. Se informan los pasos a prueba en ramas que terminan cayendo y las ramas que quedan. Los pasos a prueba solos no son un costo: en 60 pares de diseño reconocer los duplicó y mejoró las visitas en los tres desafíos",
-  "no_borrar_lo_que_sirve": "cada rama borrada se examina, sola, en todos los desafíos vistos, contra la mejor de las que quedan. Se informa la pérdida media y la parte que pierde más de 0.1. Si pasa de 1 en 20, la regla de borrar está mal aunque las visitas mejoren",
+  "no_borrar_lo_que_sirve": "cada rama borrada se examina, sola, 4 000 pasos en cada desafío visto, contra la mejor de las que quedan. Cuenta lo que sabía, 0.7 o más. La medida es la pérdida media por vida, con su signo: el examen tiene ruido para los dos lados. Si el IC del 97.5 % no queda entero por debajo de 0.05, se dice que borrar pierde, aunque las visitas no cambien, y no entra",
   "entra": "si sube el acierto en las visitas sin dañar ninguno. Si no cambia las visitas y deja menos ramas, entra como ahorro de memoria. En los dos casos, sin daño en el examen final, en la quietud ni en la calle",
   "cuando": "despierta, en dos momentos que ya existen. Se probó solo al entrar en reposo: en 4 vidas de diseño borró una sola rama, porque el Pong alto nunca llega al reposo y las ramas a medias se juntan ahí",
-  "umbral": "0.15 de distancia media entre lo que eligen. En 6 vidas de diseño, las parejas que sabían lo mismo dieron hasta 0.11 y las que no, 0.19 o más",
+  "umbral": "0.08 de distancia media entre lo que eligen. Con 0.15, en 120 vidas de diseño, por encima de 0.09 se perdían ramas buenas del Pong alto",
   "calle": "la calle cerrada se ve igual y pide lo contrario: es donde juntar podría borrar lo que sirve. Mismas medidas, y pasos al volver"
  },
  "lo_que_no_se_cobra": "el giro dentado: 16 unidades activas por evento de aprendizaje, con el conteo de siempre, 400 spikes. Guardar un episodio: una sinapsis por línea activa y por unidad del índice. Las dos formas llevan la misma cuenta; en W4 y en la vida se corre pagándolo y sin pagarlo; en los bancos, que no tienen energía, se informa. El repaso reactiva el episodio y no el giro: no se cobra aparte",
@@ -292,6 +292,8 @@
  "diseno_60_pares": {
   "que": "semillas 10100 a 10159, en Rust, para fijar tamaños. No confirman nada",
   "dormir": "en la vida de desafíos dormir no se nota: visitas -0.014, 0.001 y -0.013 contra la red sin sueño, los tres IC del 95 % con el 0 adentro. Con ramas en la acción tampoco: CartPole tras los nuevos -0.007 [-0.097, 0.082]. No confirma la sospecha del primer sondeo de que el sueño arruina las ramas",
-  "tamano": "con 100 pares el IC del 97.5 % de las visitas a CartPole es de 0.03 a 0.06 a cada lado, y el corte de daño ahí es de 0.07; en los Pong, de 0.01 a 0.03. Con 400, la mitad"
+  "tamano": "con 100 pares el IC del 97.5 % de las visitas a CartPole es de 0.03 a 0.06 a cada lado, y el corte de daño ahí es de 0.07; en los Pong, de 0.01 a 0.03. Con 400, la mitad",
+  "goteo": "con ramas en la acción, repasar sin dormir no se nota: visitas -0.001, -0.001 y 0.015 contra el sueño",
+  "mantenimiento": "con 0.15 dejaba 3.8 ramas por vida en lugar de 7.0 con reconocer, y 3.2 en lugar de 5.8 sin él, sin cambiar las visitas"
  }
 }

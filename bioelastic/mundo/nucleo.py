@@ -249,7 +249,7 @@ def _agente(kw: dict, semilla: int, genoma: Genoma | None = None) -> dict:
 
 def pedido_desafios(guion: list[dict], n_fases: int, desafios: dict[str, dict], semilla: int, cerebro: dict | None = None,
                     ojo: str = "comun", examen: int = 0, serie: int = 0, adelanto: bool = False, injerto: bool = False,
-                    politica: bool = False, fotos: bool = False, cobro: float = 1.0, examen_borradas: int = 1500) -> dict:
+                    politica: bool = False, fotos: bool = False, cobro: float = 1.0, examen_borradas: int = 4000) -> dict:
     """La vida de `experiments/exp_desafios.py` (vivir), con sus exámenes. guion: los desafíos de la vida, con `nombre`; los primeros
     n_fases son fases y los demás, visitas. desafios: los de los exámenes, por nombre."""
     return {**_agente_comun(cerebro, semilla), "guion": guion, "n_fases": int(n_fases),

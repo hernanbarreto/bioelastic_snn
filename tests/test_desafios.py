@@ -1003,3 +1003,10 @@ def test_una_vida_con_mantenimiento_mide_lo_que_se_perdio(tmp_path, monkeypatch)
     assert set(v["mantenimiento"]) == {"borradas", "medidas"} and v["bytes_hipocampo"] > 0 and v["sueno"]["spk_giro"] > 0
     assert {"suf_acc_man", "suf_ram_man", "suf_ram_rec_man", "suf_acc_rec2_man_tope", "gotea", "gotea_c", "duerme_c", "suf_acc_got"} <= set(X.CONDICIONES)
     assert "suf_ram_man_tope" not in X.CONDICIONES
+
+
+def test_lo_que_se_pierde_al_borrar_lleva_signo_y_mira_lo_que_sabia():
+    import exp_desafios as X
+    z = lambda *p: {"acierto": {str(i): q for i, q in enumerate(p)}}  # noqa: E731
+    r = X.lo_que_se_pierde([[z([0.9, 0.7], [0.1, 0.0])], [z([0.8, 1.0]), z([1.0, 1.0])], []])
+    assert r["vidas"] == 2 and r["casos"] == 3 and r["media"] == pytest.approx(0.05) and r["pierde_mas_de_0.1"] == pytest.approx(1 / 3)

@@ -228,7 +228,7 @@ def vivir(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
                                 "recien": sola(ag, r, C["desafios"][G[k]["nombre"]], semilla, opc["examen"], m.ojo, cobro)})
         while ag.red.ram is not None and ag.red.ram.papelera:
             t_, que, r_ = ag.red.ram.papelera.pop(0)
-            n_ = opc.get("examen_borradas", 1500)
+            n_ = opc.get("examen_borradas", 4000)
             v_ = {x: [sola(ag, r_, C["desafios"][x], semilla, n_, m.ojo, cobro),
                       max([sola(ag, q, C["desafios"][x], semilla, n_, m.ojo, cobro) for q in ag.red.ram.R], default=0.0)]
                   for x in dict.fromkeys(d["nombre"] for d in G[:k + 1])}
@@ -664,6 +664,16 @@ def forma_que_queda() -> tuple[str, dict]:
     return (ar if rec else a) if acc else (tr if rec else t), {"acc": acc, "reconoce": rec}
 
 
+def lo_que_se_pierde(vidas: list[list[dict]], sabia: float = 0.7) -> dict:
+    """De lo que sabía cada rama borrada, cuánto menos sabe la mejor que queda: media por vida, con su signo, porque el examen tiene ruido
+    para los dos lados. ic: cota de la media."""
+    v = [[a - b for z in V for a, b in z["acierto"].values() if a >= sabia] for V in vidas]
+    m = [float(np.mean(z)) for z in v if z]
+    d = [x for z in v for x in z]
+    return {"vidas": len(m), "casos": len(d), "media": float(np.mean(m)) if m else 0.0, "ic": ic(m),
+            "pierde_mas_de_0.1": float(np.mean(np.array(d) > 0.1)) if d else 0.0, "gana_mas_de_0.1": float(np.mean(np.array(d) < -0.1)) if d else 0.0}
+
+
 def leer_mantenimiento() -> dict:
     """Las ramas que quedan, con mantenimiento y sin él (repaso_criterios.json, mantenimiento)."""
     C, R = criterios(), json.loads((RAIZ / "experiments" / "repaso_criterios.json").read_text())["mantenimiento"]
@@ -684,9 +694,8 @@ def leer_mantenimiento() -> dict:
         out[p] = {"n": len(S), "visitas": leer_visitas(A, B, techo=True), "aprender": leer_aprender("secuencia", A, B, C),
                   "pasos_a_prueba": comparar(v(A, a_prueba), v(B, a_prueba), -1),
                   "ramas_al_final": comparar(*(v(R_, lambda r: r["ramas_guardadas"]["total"]) for R_ in (A, B)), -1),
-                  "borradas": {q: {"n": len(z), "se_pierde_media": float(np.mean([b["se_pierde"] for b in z])),
-                                   "pierde_mas_de_0.1": float(np.mean([b["se_pierde"] > 0.1 for b in z]))}
-                               for q in ("olvida", "junta") if (z := [b for b in Q if b["que"] == q])},
+                  "borradas": {q: sum(b["que"] == q for b in Q) for q in ("olvida", "junta")},
+                  "se_pierde": lo_que_se_pierde([A[s]["mantenimiento"]["borradas"] for s in S]),
                   "quietud": {g: leer_quietud(L(g, p), L(g, f), techo=True) for g in ("quietud", "quietud_carro")},
                   "calle": leer_calle(L("calle", p), L("calle", f), C),
                   "bytes_hipocampo": float(np.mean([A[s]["bytes_hipocampo"] for s in S]))}

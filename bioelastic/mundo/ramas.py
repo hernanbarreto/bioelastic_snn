@@ -65,8 +65,8 @@ probarlas llevó 14 000 pasos por vida. La red ordena despierta, en dos momentos
   * al guardar, junta con la recién guardada las que deciden lo mismo. Cada rama guarda sus casos, 32 percepciones, una cada tau_corto pasos.
     Si sobre los casos de una y sobre los de la otra la distancia media entre lo que elegirían no pasa de `igual`, son la misma: queda la nueva,
     o la vieja si es la única completa, con casos de las dos y el rango más amplio. Una rama que resuelve otra situación decide distinto en
-    los casos de esa situación, y no se junta. igual = 0.15: en 6 vidas de diseño, las parejas que sabían lo mismo dieron 0.04 a 0.11, y
-    las que no, 0.19 o más. No se junta solo al entrar en reposo porque una situación que nunca se domina, el Pong alto, no llega al reposo;
+    los casos de esa situación, y no se junta. igual = 0.08: en 6 vidas de diseño, las parejas que sabían lo mismo dieron 0.04 a 0.11, y las
+    que no, 0.19 o más; en otras 120, entre 0.09 y 0.15 se perdían ramas buenas del Pong alto, y por debajo casi no. No se junta solo al entrar en reposo porque una situación que nunca se domina, el Pong alto, no llega al reposo;
   * al terminar una búsqueda, borra la rama a medias que sobra en lo suyo: dos búsquedas seguidas en que se la probó, lo que se veía se le
     parecía tanto o más que a la elegida, y no se la eligió. Elegir es sostenerse, o ser la rama desde la que se aprende. Caer en la
     situación de otra no cuenta en contra.
@@ -110,7 +110,7 @@ def parecido(a: np.ndarray, b: np.ndarray) -> float:
 class Ramas:
     def __init__(self, vivos: list[np.ndarray], n_lineas: int, maximo: int = 8, sosten: float = 1000.0,
                  tau_corto: float = 100.0, tau_largo: float = 1000.0, minimo: int = 19, azar: int | None = None, reconoce: str | None = None,
-                 practica: bool = False, mantiene: bool = False, igual: float = 0.15, n_casos: int = 32, papelera: bool = False):
+                 practica: bool = False, mantiene: bool = False, igual: float = 0.08, n_casos: int = 32, papelera: bool = False):
         if maximo < 2:
             raise ValueError("ramas: al menos 2")
         # control: con azar = semilla, no prueba ni compara; sigue aprendiendo desde una rama guardada elegida al azar
