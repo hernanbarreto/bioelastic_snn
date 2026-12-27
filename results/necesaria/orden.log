@@ -491,3 +491,17 @@ On branch agent/necesaria
 Your branch is up to date with 'origin/agent/necesaria'.
 
 nothing to commit, working tree clean
+pong default 16078 {'nivel': 15.0, 'tasa_final': 0.99083, 'sesion': 1.54054, 'rapidez': -17500.0, 'gasto': -0.00071}
+pong reactivacion 16078 {'nivel': 13.0, 'tasa_final': 0.43333, 'sesion': 0.84, 'rapidez': -150000.0, 'gasto': -0.00048}
+pong default 16079 {'nivel': 15.0, 'tasa_final': 0.92982, 'sesion': 1.42857, 'rapidez': -17500.0, 'gasto': -0.00085}
+pong reactivacion 16079 {'nivel': 15.0, 'tasa_final': 1.0, 'sesion': 1.27027, 'rapidez': -12500.0, 'gasto': -0.00054}
+pong default 16080 {'nivel': 16.0, 'tasa_final': 0.6129, 'sesion': 0.89583, 'rapidez': -150000.0, 'gasto': -0.00101}
+pong reactivacion 16080 {'nivel': 13.0, 'tasa_final': 1.0, 'sesion': 1.875, 'rapidez': -10000.0, 'gasto': -0.00052}
+pong default 16081 {'nivel': 13.0, 'tasa_final': 0.89565, 'sesion': 0.7037, 'rapidez': -25000.0, 'gasto': -0.00086}
+pong reactivacion 16081 {'nivel': 14.0, 'tasa_final': 0.9913, 'sesion': 1.59459, 'rapidez': -15000.0, 'gasto': -0.00054}
+pong default 16082 {'nivel': 14.0, 'tasa_final': 0.98214, 'sesion': 0.80392, 'rapidez': -20000.0, 'gasto': -0.00083}
+pong reactivacion 16082 {'nivel': 14.0, 'tasa_final': 0.98319, 'sesion': 1.3, 'rapidez': -12500.0, 'gasto': -0.00052}
+pong default 16083 {'nivel': 14.0, 'tasa_final': 0.97297, 'sesion': 1.26829, 'rapidez': -15000.0, 'gasto': -0.00088}
+pong reactivacion 16083 {'nivel': 14.0, 'tasa_final': 0.93805, 'sesion': 1.11628, 'rapidez': -17500.0, 'gasto': -0.00054}
+pong default 16084 {'nivel': 13.0, 'tasa_final': 1.0, 'sesion': 1.90323, 'rapidez': -15000.0, 'gasto': -0.00073}
+pong reactivacion 16084 {'nivel': 13.0, 'tasa_final': 0.98347, 'sesion': 1.45946, 'rapidez': -12500.0, 'gasto': -0.00049}
