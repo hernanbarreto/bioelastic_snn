@@ -1289,3 +1289,9 @@ nothing to commit, working tree clean
    w4 sin_vuelta 41700 {'vida': 24938.36, 'anticipacion': 0.9167, 'anticipacion_inicial': 0.8507, 'reglas_nuevas': 0.7862, 'gasto': -0.001}
    w4 sin_sueno 41700 {'vida': 28382.93, 'anticipacion': 0.9522, 'anticipacion_inicial': 0.912, 'reglas_nuevas': 0.8728, 'gasto': -0.0009}
    w4 default 41800 {'vida': 28864.72, 'anticipacion': 0.9506, 'anticipacion_inicial': 0.9058, 'reglas_nuevas': 0.867, 'gasto': -0.001}
+   w4 v04 41800 {'vida': 29824.38, 'anticipacion': 0.968, 'anticipacion_inicial': 0.9347, 'reglas_nuevas': 0.9156, 'gasto': -0.0009}
+   w4 sin_vuelta 41800 {'vida': 23043.2, 'anticipacion': 0.9089, 'anticipacion_inicial': 0.833, 'reglas_nuevas': 0.7725, 'gasto': -0.001}
+   w4 sin_sueno 41800 {'vida': 28846.31, 'anticipacion': 0.9513, 'anticipacion_inicial': 0.9104, 'reglas_nuevas': 0.876, 'gasto': -0.0009}
+   w4 default 41900 {'vida': 28962.26, 'anticipacion': 0.951, 'anticipacion_inicial': 0.9095, 'reglas_nuevas': 0.8787, 'gasto': -0.001}
+   w4 v04 41900 {'vida': 29727.58, 'anticipacion': 0.9679, 'anticipacion_inicial': 0.9353, 'reglas_nuevas': 0.9139, 'gasto': -0.0009}
+   w4 sin_vuelta 41900 {'vida': 25654.36, 'anticipacion': 0.9195, 'anticipacion_inicial': 0.8526, 'reglas_nuevas': 0.8003, 'gasto': -0.001}
