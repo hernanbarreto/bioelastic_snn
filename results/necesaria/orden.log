@@ -2924,3 +2924,118 @@ carro prevista 20067 {'final': 404.62, 'rapidez': -14587.0, 'gasto': -0.0008}
 carro default 20068 {'final': 390.98, 'rapidez': -18525.0, 'gasto': -0.00088}
 carro emocion 20068 {'final': 413.67, 'rapidez': -15515.0, 'gasto': -0.00082}
 carro temperatura 20068 {'final': 356.45, 'rapidez': -13934.0, 'gasto': -0.00098}
+On branch agent/necesaria
+Your branch is up to date with 'origin/agent/necesaria'.
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	experiments/verificar_nucleo_enmienda3.py
+
+nothing added to commit but untracked files present (use "git add" to track)
+carro ganancia 20068 {'final': 329.99, 'rapidez': -11677.0, 'gasto': -0.00096}
+carro energia 20068 {'final': 375.32, 'rapidez': -16168.0, 'gasto': -0.00062}
+carro prevista 20068 {'final': 415.87, 'rapidez': -18985.0, 'gasto': -0.00088}
+carro default 20069 {'final': 357.21, 'rapidez': -13433.0, 'gasto': -0.00116}
+carro emocion 20069 {'final': 351.55, 'rapidez': -14253.0, 'gasto': -0.00128}
+carro temperatura 20069 {'final': 403.78, 'rapidez': -15540.0, 'gasto': -0.00113}
+carro ganancia 20069 {'final': 292.61, 'rapidez': -16520.0, 'gasto': -0.00121}
+carro energia 20069 {'final': 446.75, 'rapidez': -17001.0, 'gasto': -0.00077}
+carro prevista 20069 {'final': 340.9, 'rapidez': -13433.0, 'gasto': -0.00113}
+carro default 20070 {'final': 425.56, 'rapidez': -22673.0, 'gasto': -0.00069}
+carro emocion 20070 {'final': 449.07, 'rapidez': -21473.0, 'gasto': -0.00064}
+carro temperatura 20070 {'final': 436.21, 'rapidez': -23966.0, 'gasto': -0.00068}
+carro ganancia 20070 {'final': 377.73, 'rapidez': -15554.0, 'gasto': -0.00082}
+carro energia 20070 {'final': 406.9, 'rapidez': -23256.0, 'gasto': -0.00055}
+carro prevista 20070 {'final': 426.6, 'rapidez': -22193.0, 'gasto': -0.00062}
+carro default 20071 {'final': 439.12, 'rapidez': -16332.0, 'gasto': -0.00064}
+carro emocion 20071 {'final': 422.29, 'rapidez': -14227.0, 'gasto': -0.00071}
+carro temperatura 20071 {'final': 452.88, 'rapidez': -16353.0, 'gasto': -0.00075}
+carro ganancia 20071 {'final': 382.9, 'rapidez': -12538.0, 'gasto': -0.00087}
+carro energia 20071 {'final': 445.32, 'rapidez': -15285.0, 'gasto': -0.00054}
+carro prevista 20071 {'final': 450.31, 'rapidez': -16520.0, 'gasto': -0.00062}
+carro default 20072 {'final': 432.09, 'rapidez': -15753.0, 'gasto': -0.00093}
+carro emocion 20072 {'final': 390.5, 'rapidez': -18629.0, 'gasto': -0.00094}
+carro temperatura 20072 {'final': 371.29, 'rapidez': -14778.0, 'gasto': -0.001}
+carro ganancia 20072 {'final': 418.72, 'rapidez': -17752.0, 'gasto': -0.0008}
+carro energia 20072 {'final': 457.13, 'rapidez': -18888.0, 'gasto': -0.00062}
+carro prevista 20072 {'final': 420.8, 'rapidez': -15753.0, 'gasto': -0.0008}
+carro default 20073 {'final': 420.52, 'rapidez': -20345.0, 'gasto': -0.00066}
+carro emocion 20073 {'final': 405.8, 'rapidez': -14735.0, 'gasto': -0.00081}
+carro temperatura 20073 {'final': 412.74, 'rapidez': -22432.0, 'gasto': -0.00066}
+carro ganancia 20073 {'final': 402.68, 'rapidez': -18745.0, 'gasto': -0.00071}
+carro energia 20073 {'final': 421.68, 'rapidez': -20351.0, 'gasto': -0.00052}
+carro prevista 20073 {'final': 431.92, 'rapidez': -20165.0, 'gasto': -0.00061}
+carro default 20074 {'final': 452.38, 'rapidez': -19994.0, 'gasto': -0.00073}
+carro emocion 20074 {'final': 389.78, 'rapidez': -18311.0, 'gasto': -0.00085}
+carro temperatura 20074 {'final': 430.28, 'rapidez': -19816.0, 'gasto': -0.00078}
+carro ganancia 20074 {'final': 451.11, 'rapidez': -21925.0, 'gasto': -0.00078}
+carro energia 20074 {'final': 429.87, 'rapidez': -17303.0, 'gasto': -0.00054}
+carro prevista 20074 {'final': 440.49, 'rapidez': -19499.0, 'gasto': -0.00062}
+carro default 20075 {'final': 312.96, 'rapidez': -13806.0, 'gasto': -0.00115}
+carro emocion 20075 {'final': 335.41, 'rapidez': -13082.0, 'gasto': -0.00122}
+carro temperatura 20075 {'final': 401.6, 'rapidez': -15239.0, 'gasto': -0.00104}
+carro ganancia 20075 {'final': 425.83, 'rapidez': -12150.0, 'gasto': -0.00116}
+carro energia 20075 {'final': 436.68, 'rapidez': -17686.0, 'gasto': -0.0007}
+carro prevista 20075 {'final': 313.29, 'rapidez': -13806.0, 'gasto': -0.00115}
+carro default 20076 {'final': 398.02, 'rapidez': -13968.0, 'gasto': -0.00078}
+carro emocion 20076 {'final': 360.79, 'rapidez': -11773.0, 'gasto': -0.00097}
+carro temperatura 20076 {'final': 417.97, 'rapidez': -13699.0, 'gasto': -0.00084}
+carro ganancia 20076 {'final': 451.81, 'rapidez': -13532.0, 'gasto': -0.00084}
+carro energia 20076 {'final': 405.08, 'rapidez': -16453.0, 'gasto': -0.00059}
+carro prevista 20076 {'final': 398.35, 'rapidez': -13968.0, 'gasto': -0.00072}
+carro default 20077 {'final': 325.99, 'rapidez': -14853.0, 'gasto': -0.00077}
+carro emocion 20077 {'final': 388.19, 'rapidez': -13864.0, 'gasto': -0.00075}
+carro temperatura 20077 {'final': 370.71, 'rapidez': -15819.0, 'gasto': -0.00081}
+carro ganancia 20077 {'final': 394.59, 'rapidez': -12555.0, 'gasto': -0.00071}
+carro energia 20077 {'final': 413.67, 'rapidez': -17803.0, 'gasto': -0.00056}
+carro prevista 20077 {'final': 336.74, 'rapidez': -14853.0, 'gasto': -0.00069}
+carro default 20078 {'final': 312.65, 'rapidez': -16017.0, 'gasto': -0.00128}
+carro emocion 20078 {'final': 430.46, 'rapidez': -14979.0, 'gasto': -0.00108}
+carro temperatura 20078 {'final': 395.53, 'rapidez': -17259.0, 'gasto': -0.00094}
+carro ganancia 20078 {'final': 384.58, 'rapidez': -13176.0, 'gasto': -0.00119}
+carro energia 20078 {'final': 412.13, 'rapidez': -17340.0, 'gasto': -0.00083}
+carro prevista 20078 {'final': 312.65, 'rapidez': -16017.0, 'gasto': -0.00128}
+carro default 20079 {'final': 432.81, 'rapidez': -23057.0, 'gasto': -0.00061}
+carro emocion 20079 {'final': 419.57, 'rapidez': -14442.0, 'gasto': -0.00082}
+carro temperatura 20079 {'final': 365.09, 'rapidez': -20622.0, 'gasto': -0.00076}
+carro ganancia 20079 {'final': 449.55, 'rapidez': -22868.0, 'gasto': -0.00068}
+carro energia 20079 {'final': 395.23, 'rapidez': -23584.0, 'gasto': -0.00052}
+carro prevista 20079 {'final': 423.54, 'rapidez': -23773.0, 'gasto': -0.00055}
+carro default 20080 {'final': 384.21, 'rapidez': -12518.0, 'gasto': -0.00106}
+carro emocion 20080 {'final': 406.44, 'rapidez': -14915.0, 'gasto': -0.0008}
+carro temperatura 20080 {'final': 405.44, 'rapidez': -15152.0, 'gasto': -0.00099}
+carro ganancia 20080 {'final': 437.56, 'rapidez': -15269.0, 'gasto': -0.00077}
+carro energia 20080 {'final': 380.4, 'rapidez': -13904.0, 'gasto': -0.00076}
+carro prevista 20080 {'final': 382.22, 'rapidez': -12518.0, 'gasto': -0.00103}
+carro default 20081 {'final': 429.84, 'rapidez': -15347.0, 'gasto': -0.00079}
+carro emocion 20081 {'final': 418.06, 'rapidez': -19245.0, 'gasto': -0.00073}
+carro temperatura 20081 {'final': 381.57, 'rapidez': -18521.0, 'gasto': -0.00087}
+carro ganancia 20081 {'final': 444.04, 'rapidez': -18272.0, 'gasto': -0.00082}
+carro energia 20081 {'final': 438.61, 'rapidez': -16697.0, 'gasto': -0.00054}
+carro prevista 20081 {'final': 429.39, 'rapidez': -15392.0, 'gasto': -0.00066}
+carro default 20082 {'final': 432.93, 'rapidez': -20681.0, 'gasto': -0.00086}
+carro emocion 20082 {'final': 438.9, 'rapidez': -17485.0, 'gasto': -0.0008}
+carro temperatura 20082 {'final': 434.29, 'rapidez': -24119.0, 'gasto': -0.00084}
+carro ganancia 20082 {'final': 406.24, 'rapidez': -20086.0, 'gasto': -0.00093}
+carro energia 20082 {'final': 430.04, 'rapidez': -19265.0, 'gasto': -0.00058}
+carro prevista 20082 {'final': 417.71, 'rapidez': -20723.0, 'gasto': -0.00078}
+carro default 20083 {'final': 364.66, 'rapidez': -18430.0, 'gasto': -0.00108}
+carro emocion 20083 {'final': 281.39, 'rapidez': -16322.0, 'gasto': -0.00121}
+carro temperatura 20083 {'final': 362.19, 'rapidez': -14589.0, 'gasto': -0.00099}
+carro ganancia 20083 {'final': 384.41, 'rapidez': -16619.0, 'gasto': -0.0013}
+carro energia 20083 {'final': 404.34, 'rapidez': -18657.0, 'gasto': -0.00073}
+carro prevista 20083 {'final': 386.93, 'rapidez': -18430.0, 'gasto': -0.00108}
+carro default 20084 {'final': 406.33, 'rapidez': -19056.0, 'gasto': -0.00077}
+carro emocion 20084 {'final': 414.46, 'rapidez': -15117.0, 'gasto': -0.00077}
+carro temperatura 20084 {'final': 316.55, 'rapidez': -15713.0, 'gasto': -0.001}
+carro ganancia 20084 {'final': 376.88, 'rapidez': -13352.0, 'gasto': -0.00092}
+carro energia 20084 {'final': 435.21, 'rapidez': -21767.0, 'gasto': -0.00061}
+carro prevista 20084 {'final': 414.85, 'rapidez': -18974.0, 'gasto': -0.00074}
+fatal: Unable to create '/home/claude/bioelastic_snn/.git/worktrees/necesaria/index.lock': File exists.
+
+Another git process seems to be running in this repository, e.g.
+an editor opened by 'git commit'. Please make sure all processes
+are terminated then try again. If it still fails, a git process
+may have crashed in this repository earlier:
+remove the file manually to continue.
+carro default 20085 {'final': 252.38, 'rapidez': -11134.0, 'gasto': -0.00113}
