@@ -1435,3 +1435,32 @@ nothing to commit, working tree clean
    carro logodds_sin_modos 41040 {'final': 405.2112, 'media': 379.8799, 'gasto': -0.0009}
    carro h3c_sin_modos 41040 {'final': 413.2773, 'media': 392.0859, 'gasto': -0.0009}
    carro default 41060 {'final': 450.2359, 'media': 401.7563, 'gasto': -0.0009}
+   carro v04 41060 {'final': 478.51, 'media': 442.8527, 'gasto': -0.0008}
+   carro sin_vuelta 41060 {'final': 425.5749, 'media': 391.4494, 'gasto': -0.001}
+   carro sin_sueno 41060 {'final': 435.3621, 'media': 410.7406, 'gasto': -0.0008}
+   carro logodds_sin_modos 41060 {'final': 426.1938, 'media': 393.9574, 'gasto': -0.0008}
+   carro h3c_sin_modos 41060 {'final': 427.5316, 'media': 398.7253, 'gasto': -0.0008}
+   carro default 41080 {'final': 429.3079, 'media': 393.6736, 'gasto': -0.001}
+   carro v04 41080 {'final': 473.7296, 'media': 448.9866, 'gasto': -0.0008}
+   carro sin_vuelta 41080 {'final': 410.3009, 'media': 389.0019, 'gasto': -0.0011}
+   carro sin_sueno 41080 {'final': 419.0395, 'media': 397.5861, 'gasto': -0.0009}
+   carro logodds_sin_modos 41080 {'final': 431.0951, 'media': 398.1063, 'gasto': -0.0009}
+   carro h3c_sin_modos 41080 {'final': 421.4391, 'media': 391.6959, 'gasto': -0.0009}
+   carro default 41100 {'final': 447.3435, 'media': 418.598, 'gasto': -0.001}
+   carro v04 41100 {'final': 475.1294, 'media': 444.2188, 'gasto': -0.0008}
+   carro sin_vuelta 41100 {'final': 440.2922, 'media': 414.0156, 'gasto': -0.001}
+   carro sin_sueno 41100 {'final': 448.4614, 'media': 408.9286, 'gasto': -0.0009}
+   carro logodds_sin_modos 41100 {'final': 445.5251, 'media': 412.7242, 'gasto': -0.0009}
+   carro h3c_sin_modos 41100 {'final': 439.4655, 'media': 400.5695, 'gasto': -0.0008}
+   carro default 41120 {'final': 440.3113, 'media': 406.8047, 'gasto': -0.001}
+   carro v04 41120 {'final': 467.3184, 'media': 440.5602, 'gasto': -0.0008}
+   carro sin_vuelta 41120 {'final': 404.1037, 'media': 382.0818, 'gasto': -0.001}
+   carro sin_sueno 41120 {'final': 460.27, 'media': 416.3494, 'gasto': -0.0008}
+   carro logodds_sin_modos 41120 {'final': 410.0119, 'media': 382.3188, 'gasto': -0.0009}
+   carro h3c_sin_modos 41120 {'final': 397.5545, 'media': 375.5953, 'gasto': -0.0008}
+   carro default 41140 {'final': 441.5161, 'media': 405.4862, 'gasto': -0.001}
+   carro v04 41140 {'final': 469.097, 'media': 443.4664, 'gasto': -0.0008}
+   carro sin_vuelta 41140 {'final': 423.9447, 'media': 399.1355, 'gasto': -0.001}
+   carro sin_sueno 41140 {'final': 456.3981, 'media': 419.5106, 'gasto': -0.0008}
+   carro logodds_sin_modos 41140 {'final': 438.0764, 'media': 400.1909, 'gasto': -0.0009}
+   carro h3c_sin_modos 41140 {'final': 441.0995, 'media': 397.9355, 'gasto': -0.0009}
