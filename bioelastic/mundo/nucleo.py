@@ -137,7 +137,7 @@ def biblioteca() -> ctypes.CDLL:
         L.tasas_vidas.restype = ctypes.c_void_p
         L.tasas_liberar.argtypes = [ctypes.c_void_p]
         L.tasas_liberar.restype = None
-        L.tasas_lote.argtypes = [ctypes.c_char_p, ctypes.c_size_t, ctypes.c_size_t, ctypes.c_void_p]
+        L.tasas_lote.argtypes = [ctypes.c_char_p, ctypes.c_size_t, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_int]
         L.tasas_lote.restype = ctypes.c_void_p
         _LIB = L
     return _LIB
@@ -301,12 +301,20 @@ def motor(*opciones: str) -> Motor:
 def lote(pedidos: list[dict], hilos: int = 1, motor_: Motor | None = None) -> list[dict]:
     """Las mismas vidas que `vidas(pedidos, exacto=False)`, bit a bit, avanzando juntas en el motor del lote. Solo pueden diferir en la
     semilla. Con el motor en 32 bits son otras vidas."""
+    return _con_cfg(pedidos, _lote(pedidos, hilos, motor_ or motor(), False))
+
+
+def bytes_por_vida(pedido_: dict, motor_: Motor | None = None) -> int:
+    """La memoria que ocupa cada vida en el motor del lote."""
+    return _lote([pedido_], 1, motor_ or motor(), True)[0]
+
+
+def _lote(pedidos: list[dict], hilos: int, m: Motor, solo_bytes: bool) -> list:
     d = json.dumps(pedidos, default=_numeros).encode()
-    m = motor_ or motor()
-    R = _leer(biblioteca().tasas_lote(d, len(d), int(hilos), ctypes.addressof(m)))
+    R = _leer(biblioteca().tasas_lote(d, len(d), int(hilos), ctypes.addressof(m), int(solo_bytes)))
     if isinstance(R, dict):
         raise RuntimeError(f"lote: {R['error']}")
-    return _con_cfg(pedidos, R)
+    return R
 
 
 def _agente(kw: dict, semilla: int, genoma: Genoma | None = None) -> dict:
@@ -386,5 +394,5 @@ def vidas_w4(pedidos: list[dict], hilos: int = 1, exacto: bool = True) -> list[d
     return _correr(2, pedidos, hilos, exacto)
 
 
-__all__ = ["MUNDOS", "Motor", "OrdenDistinto", "SinNucleo", "biblioteca", "cadenas", "compilar", "config_cerebro", "lote", "motor", "pedido", "pedido_cadena", "pedido_desafios", "pedido_w4", "verificar", "vida", "vidas",
+__all__ = ["MUNDOS", "Motor", "OrdenDistinto", "SinNucleo", "biblioteca", "bytes_por_vida", "cadenas", "compilar", "config_cerebro", "lote", "motor", "pedido", "pedido_cadena", "pedido_desafios", "pedido_w4", "verificar", "vida", "vidas",
            "vidas_desafios", "vidas_w4"]

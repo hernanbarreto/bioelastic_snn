@@ -98,12 +98,12 @@ pub unsafe extern "C" fn tasas_vidas(tipo: i32, json: *const u8, n: usize, hilos
 /// # Safety
 /// `json` son `n` bytes de UTF-8 válidos durante la llamada, y `motor`, las entradas de una biblioteca de nucleo/lote.
 #[no_mangle]
-pub unsafe extern "C" fn tasas_lote(json: *const u8, n: usize, hilos: usize, motor: *const crate::lote::Motor) -> *mut c_char {
+pub unsafe extern "C" fn tasas_lote(json: *const u8, n: usize, hilos: usize, motor: *const crate::lote::Motor, solo_bytes: std::os::raw::c_int) -> *mut c_char {
     // SEGURIDAD: lo garantiza quien llama.
     let (datos, motor) = unsafe { (std::slice::from_raw_parts(json, n), *motor) };
     a_c(protegida(|| {
         let vidas: Vec<ConfVida> = serde_json::from_slice(datos).map_err(|e| e.to_string())?;
-        crate::lote::correr_lote(motor, vidas, hilos)
+        crate::lote::correr_lote(motor, vidas, hilos, solo_bytes != 0)
     }))
 }
 

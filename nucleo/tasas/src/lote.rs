@@ -704,7 +704,7 @@ fn sacar_vigilancia(b: &mut Bloques, v: usize, g: &mut Vigilancia) {
 /// Pasos por llamada: con el diario de 256 líneas por vida sobra en todos los mundos.
 const TRAMO: u64 = 1000;
 
-fn vivir<M: EnLote>(motor: Motor, c: &[ConfVida], hilos: usize, nace: impl Fn(&ConfVida) -> M) -> Result<Vec<Value>, String> {
+fn vivir<M: EnLote>(motor: Motor, c: &[ConfVida], hilos: usize, solo_bytes: bool, nace: impl Fn(&ConfVida) -> M) -> Result<Vec<Value>, String> {
     let fx = Funciones::propias();
     let mut vidas: Vec<(M, Agente)> = Vec::with_capacity(c.len());
     let mut conf: Option<Conf> = None;
@@ -720,6 +720,9 @@ fn vivir<M: EnLote>(motor: Motor, c: &[ConfVida], hilos: usize, nace: impl Fn(&C
     }
     let conf = conf.ok_or("un lote sin vidas")?;
     let mut b = Bloques::nuevos(motor, &conf, vidas.len());
+    if solo_bytes {
+        return Ok(vec![json!(b.por_vida)]);
+    }
     // los carriles que sobran repiten la primera vida
     for v in 0..b.ancho * b.grupos {
         let i = if v < vidas.len() { v } else { 0 };
@@ -775,12 +778,12 @@ fn vivir<M: EnLote>(motor: Motor, c: &[ConfVida], hilos: usize, nace: impl Fn(&C
     Ok(r)
 }
 
-/// Un lote de vidas de un juego.
-pub fn correr_lote(motor: Motor, c: Vec<ConfVida>, hilos: usize) -> Result<Value, String> {
+/// Un lote de vidas de un juego. Con `solo_bytes` no corre: devuelve cuánta memoria ocupa cada vida en el motor.
+pub fn correr_lote(motor: Motor, c: Vec<ConfVida>, hilos: usize, solo_bytes: bool) -> Result<Value, String> {
     let fx = Funciones::propias();
     macro_rules! con {
         ($t:ident, $nace:expr) => {
-            vivir(motor, &c, hilos, |k| {
+            vivir(motor, &c, hilos, solo_bytes, |k| {
                 let ConfMundo::$t(q) = k.mundo.clone() else { unreachable!() };
                 $nace(q, k.semilla)
             })
