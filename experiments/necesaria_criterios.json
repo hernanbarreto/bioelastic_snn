@@ -1,0 +1,829 @@
+{
+ "fecha": "2026-12-27, sin haber corrido ninguna vida de estas condiciones, ni piloto",
+ "pregunta": "¿Qué funciones del default 0.3.0 son estrictamente necesarias? (README 2.5, regla 11). La prueba es sacarlas",
+ "control": "el default 0.3.0, pareado por semilla y en la misma máquina, corrido de nuevo",
+ "condiciones": {
+  "reactivacion": {
+   "cerebro": {
+    "sin": [
+     "reactivacion"
+    ]
+   },
+   "mundos": [
+    "w4",
+    "carro",
+    "pong"
+   ],
+   "tanda": 1,
+   "saca": "la segunda propagación de la entrada anterior, solo para aprender"
+  },
+  "reactivacion_rafaga": {
+   "cerebro": {
+    "sin": [
+     "reactivacion",
+     "rafaga"
+    ]
+   },
+   "mundos": [
+    "w4",
+    "carro",
+    "pong"
+   ],
+   "tanda": 1,
+   "saca": "lo anterior y la ráfaga de base",
+   "par": [
+    "reactivacion"
+   ]
+  },
+  "emocion": {
+   "cerebro": {
+    "genes": {
+     "k_temp_valencia": 0.0,
+     "k_temp_activacion": 0.0,
+     "k_plast_activacion": 0.0
+    }
+   },
+   "mundos": [
+    "w4",
+    "carro",
+    "pong"
+   ],
+   "tanda": 1,
+   "saca": "la temperatura y la ganancia por emoción, juntas",
+   "si_dana": [
+    "temperatura",
+    "ganancia"
+   ]
+  },
+  "temperatura": {
+   "cerebro": {
+    "genes": {
+     "k_temp_valencia": 0.0,
+     "k_temp_activacion": 0.0
+    }
+   },
+   "mundos": [
+    "w4",
+    "carro",
+    "pong"
+   ],
+   "tanda": 1,
+   "saca": "la temperatura por emoción: queda fija en 0.5",
+   "solo_si": "emocion daña o queda en duda"
+  },
+  "ganancia": {
+   "cerebro": {
+    "genes": {
+     "k_plast_activacion": 0.0
+    }
+   },
+   "mundos": [
+    "w4",
+    "carro",
+    "pong"
+   ],
+   "tanda": 1,
+   "saca": "la ganancia de la plasticidad del actor y del crítico por la activación",
+   "solo_si": "emocion daña o queda en duda"
+  },
+  "progreso": {
+   "cerebro": {
+    "genes": {
+     "w_lp": 0.0
+    }
+   },
+   "mundos": [
+    "w4"
+   ],
+   "tanda": 1,
+   "saca": "el premio por progreso al aprender, que solo existe en el agente de W4"
+  },
+  "traza": {
+   "cerebro": {
+    "genes": {
+     "lam": 0.0
+    }
+   },
+   "mundos": [
+    "w4",
+    "carro",
+    "pong"
+   ],
+   "tanda": 1,
+   "saca": "las trazas TD(λ)",
+   "ajuste": "traza"
+  },
+  "traza_x6": {
+   "cerebro": {
+    "genes": {
+     "lam": 0.0,
+     "eta_actor": 0.114,
+     "eta_critico": 0.114
+    }
+   },
+   "mundos": [
+    "w4",
+    "carro",
+    "pong"
+   ],
+   "tanda": 1,
+   "saca": "las trazas, con la tasa que compensa el paso que se pierde, 1 / (1 − γλ)",
+   "ajuste": "traza"
+  },
+  "critico": {
+   "cerebro": {
+    "genes": {
+     "eta_critico": 0.0
+    }
+   },
+   "mundos": [
+    "w4",
+    "carro"
+   ],
+   "tanda": 1,
+   "saca": "el crítico: el actor aprende solo del premio"
+  },
+  "traza_critico": {
+   "cerebro": {
+    "genes": {
+     "lam": 0.0,
+     "eta_critico": 0.0
+    }
+   },
+   "mundos": [
+    "w4",
+    "carro"
+   ],
+   "tanda": 1,
+   "saca": "las trazas y el crítico",
+   "par": [
+    "traza",
+    "critico"
+   ],
+   "solo_si": "ninguna de las dos resulta necesaria sola"
+  },
+  "periodo_modo": {
+   "cerebro": {
+    "periodo_critico": 0,
+    "sin": [
+     "modo"
+    ]
+   },
+   "mundos": [
+    "w4",
+    "carro"
+   ],
+   "tanda": 2,
+   "saca": "el período crítico y los modos de g3, que abren los dos al nacer",
+   "si_dana": [
+    "periodo",
+    "modo"
+   ]
+  },
+  "periodo": {
+   "cerebro": {
+    "periodo_critico": 0
+   },
+   "mundos": [
+    "w4",
+    "carro"
+   ],
+   "tanda": 2,
+   "saca": "el período crítico",
+   "solo_si": "periodo_modo daña o queda en duda"
+  },
+  "modo": {
+   "cerebro": {
+    "sin": [
+     "modo"
+    ]
+   },
+   "mundos": [
+    "w4",
+    "carro"
+   ],
+   "tanda": 2,
+   "saca": "los modos aprender y consolidado con histéresis: queda κ por el error",
+   "solo_si": "periodo_modo daña o queda en duda"
+  },
+  "energia": {
+   "cerebro": {
+    "sin": [
+     "energia"
+    ]
+   },
+   "mundos": [
+    "w4",
+    "carro",
+    "pong"
+   ],
+   "tanda": 2,
+   "saca": "la necesidad de energía en la compuerta de la corteza"
+  },
+  "prevista": {
+   "cerebro": {
+    "sin": [
+     "prevista"
+    ]
+   },
+   "mundos": [
+    "w4",
+    "carro"
+   ],
+   "tanda": 2,
+   "saca": "la parte prospectiva de la necesidad de energía",
+   "solo_si": "energia resulta necesaria"
+  },
+  "informacion": {
+   "cerebro": {
+    "sin": [
+     "informacion"
+    ]
+   },
+   "mundos": [
+    "w4",
+    "carro"
+   ],
+   "tanda": 2,
+   "saca": "la necesidad de información en la compuerta"
+  },
+  "energia_informacion": {
+   "cerebro": {
+    "sin": [
+     "energia",
+     "informacion"
+    ]
+   },
+   "mundos": [
+    "w4",
+    "carro"
+   ],
+   "tanda": 2,
+   "saca": "las dos necesidades: la corteza aprende solo en el período crítico",
+   "par": [
+    "energia",
+    "informacion"
+   ],
+   "solo_si": "ninguna de las dos resulta necesaria sola"
+  },
+  "siempre": {
+   "cerebro": {
+    "compuerta": "siempre"
+   },
+   "mundos": [
+    "w4",
+    "carro"
+   ],
+   "tanda": 2,
+   "saca": "la compuerta entera: la corteza aprende en cada paso"
+  },
+  "sesgos": {
+   "cerebro": {
+    "sin": [
+     "sesgos"
+    ]
+   },
+   "mundos": [
+    "w4",
+    "carro"
+   ],
+   "tanda": 3,
+   "saca": "los sesgos de las ocultas y de la salida"
+  },
+  "no_sensorial": {
+   "cerebro": {
+    "sin": [
+     "no_sensorial"
+    ]
+   },
+   "mundos": [
+    "carro"
+   ],
+   "tanda": 3,
+   "saca": "el hambre y la constante en la entrada del actor y del crítico"
+  },
+  "norma_paso": {
+   "cerebro": {
+    "sin": [
+     "norma_paso"
+    ]
+   },
+   "mundos": [
+    "w4",
+    "carro"
+   ],
+   "tanda": 3,
+   "saca": "la división del paso por la norma de la percepción de ahora"
+  },
+  "una_capa": {
+   "cerebro": {
+    "ocultas": [
+     64
+    ]
+   },
+   "mundos": [
+    "w4",
+    "carro",
+    "pong"
+   ],
+   "tanda": 4,
+   "saca": "la segunda oculta, con las mismas unidades: 64 en una capa",
+   "espera": "agent/capas"
+  },
+  "una_capa_32": {
+   "cerebro": {
+    "ocultas": [
+     32
+    ]
+   },
+   "mundos": [
+    "w4",
+    "carro",
+    "pong"
+   ],
+   "tanda": 4,
+   "saca": "la segunda oculta y sus unidades",
+   "espera": "agent/capas"
+  },
+  "modos_1": {
+   "cerebro": {
+    "sin": [
+     "modos_1"
+    ]
+   },
+   "mundos": [
+    "w4",
+    "carro"
+   ],
+   "tanda": 4,
+   "saca": "el circuito lateral de la oculta 1",
+   "espera": "agent/capas"
+  },
+  "modos_2": {
+   "cerebro": {
+    "sin": [
+     "modos_2"
+    ]
+   },
+   "mundos": [
+    "w4",
+    "carro"
+   ],
+   "tanda": 4,
+   "saca": "el circuito lateral de la oculta 2",
+   "espera": "agent/capas"
+  },
+  "modos_salida": {
+   "cerebro": {
+    "sin": [
+     "modos_salida"
+    ]
+   },
+   "mundos": [
+    "w4",
+    "carro"
+   ],
+   "tanda": 4,
+   "saca": "el circuito lateral de la salida",
+   "espera": "agent/capas"
+  },
+  "salida_h3c": {
+   "cerebro": {
+    "salida": "h3c"
+   },
+   "mundos": [
+    "w4",
+    "carro"
+   ],
+   "tanda": 4,
+   "saca": "la salida en log-odds: vuelve la de ráfagas",
+   "espera": "agent/capas"
+  },
+  "rasgos_critico": {
+   "cerebro": {
+    "sin": [
+     "rasgos_critico"
+    ]
+   },
+   "mundos": [
+    "w4",
+    "carro",
+    "pong"
+   ],
+   "tanda": 5,
+   "saca": "las ocultas en el crítico",
+   "espera": "agent/bateria, que ya la mide como critico_entrada"
+  },
+  "rasgos_actor": {
+   "cerebro": {
+    "sin": [
+     "rasgos_actor"
+    ]
+   },
+   "mundos": [
+    "w4",
+    "carro",
+    "pong"
+   ],
+   "tanda": 5,
+   "saca": "las ocultas en el actor",
+   "espera": "agent/bateria"
+  },
+  "sueno_contextos": {
+   "cerebro": {
+    "sueno": {
+     "memoria": "episodica",
+     "por_asamblea": 50,
+     "n_dg": 512,
+     "k_dg": 16,
+     "n_sonda": 100,
+     "muestras": 4,
+     "max_ausentes": 8,
+     "n_ausente": 100,
+     "max_repasos": 2000,
+     "chequeo": 50,
+     "margen_fiel": 1000000000.0,
+     "k": 12,
+     "seguro": true,
+     "bloque": 20,
+     "repasos_por_paso": 10,
+     "theta_on": 0.02,
+     "theta_ctx": 1000000000.0
+    }
+   },
+   "mundos": [
+    "smnist_mir",
+    "pmnist_agem"
+   ],
+   "tanda": 6,
+   "saca": "los contextos del hipocampo: una asamblea por símbolo",
+   "espera": "agent/convivencia"
+  },
+  "sueno_indice": {
+   "cerebro": {
+    "sueno": {
+     "memoria": "episodica",
+     "por_asamblea": 50,
+     "n_dg": 512,
+     "k_dg": 16,
+     "n_sonda": 100,
+     "muestras": 4,
+     "max_ausentes": 8,
+     "n_ausente": 100,
+     "max_repasos": 2000,
+     "chequeo": 50,
+     "margen_fiel": 1000000000.0,
+     "k": 12,
+     "seguro": true,
+     "bloque": 20,
+     "repasos_por_paso": 10,
+     "theta_on": 0.02,
+     "indice": false
+    }
+   },
+   "mundos": [
+    "smnist_mir",
+    "w4"
+   ],
+   "tanda": 6,
+   "saca": "el índice: ni separación, ni confirmar, ni refutar",
+   "espera": "agent/convivencia",
+   "si_dana": [
+    "sueno_separacion"
+   ]
+  },
+  "sueno_separacion": {
+   "cerebro": {
+    "sueno": {
+     "memoria": "episodica",
+     "por_asamblea": 50,
+     "n_dg": 512,
+     "k_dg": 16,
+     "n_sonda": 100,
+     "muestras": 4,
+     "max_ausentes": 8,
+     "n_ausente": 100,
+     "max_repasos": 2000,
+     "chequeo": 50,
+     "margen_fiel": 1000000000.0,
+     "k": 12,
+     "seguro": true,
+     "bloque": 20,
+     "repasos_por_paso": 10,
+     "theta_on": 0.02,
+     "separacion": false
+    }
+   },
+   "mundos": [
+    "smnist_mir",
+    "w4"
+   ],
+   "tanda": 6,
+   "saca": "el giro dentado: la clave es la entrada misma",
+   "espera": "agent/convivencia",
+   "solo_si": "sueno_indice daña o queda en duda"
+  },
+  "sueno_prioridad": {
+   "cerebro": {
+    "sueno": {
+     "memoria": "episodica",
+     "por_asamblea": 50,
+     "n_dg": 512,
+     "k_dg": 16,
+     "n_sonda": 100,
+     "muestras": 4,
+     "max_ausentes": 8,
+     "n_ausente": 100,
+     "max_repasos": 2000,
+     "chequeo": 50,
+     "margen_fiel": 1000000000.0,
+     "k": 12,
+     "seguro": true,
+     "bloque": 20,
+     "repasos_por_paso": 10,
+     "theta_on": 0.02,
+     "prioridad": false
+    }
+   },
+   "mundos": [
+    "smnist_mir",
+    "pmnist_agem"
+   ],
+   "tanda": 6,
+   "saca": "la prioridad del repaso por debilidad",
+   "espera": "agent/convivencia"
+  },
+  "sueno_histeresis": {
+   "cerebro": {
+    "sueno": {
+     "memoria": "episodica",
+     "por_asamblea": 50,
+     "n_dg": 512,
+     "k_dg": 16,
+     "n_sonda": 100,
+     "muestras": 4,
+     "max_ausentes": 8,
+     "n_ausente": 100,
+     "max_repasos": 2000,
+     "chequeo": 50,
+     "margen_fiel": 1000000000.0,
+     "k": 12,
+     "seguro": true,
+     "bloque": 20,
+     "repasos_por_paso": 10,
+     "theta_on": 0.02,
+     "theta_off": 0.02
+    }
+   },
+   "mundos": [
+    "smnist_mir",
+    "pmnist_agem"
+   ],
+   "tanda": 6,
+   "saca": "la histéresis: despierta en el mismo umbral con que se duerme",
+   "espera": "agent/convivencia"
+  },
+  "sueno_seguro": {
+   "cerebro": {
+    "sueno": {
+     "memoria": "episodica",
+     "por_asamblea": 50,
+     "n_dg": 512,
+     "k_dg": 16,
+     "n_sonda": 100,
+     "muestras": 4,
+     "max_ausentes": 8,
+     "n_ausente": 100,
+     "max_repasos": 2000,
+     "chequeo": 50,
+     "margen_fiel": 1000000000.0,
+     "k": 12,
+     "seguro": false,
+     "bloque": 20,
+     "repasos_por_paso": 10,
+     "theta_on": 0.02
+    }
+   },
+   "mundos": [
+    "w4",
+    "carro"
+   ],
+   "tanda": 6,
+   "saca": "los ratos seguros",
+   "espera": "agent/convivencia"
+  }
+ },
+ "medidas": {
+  "nivel_1": {
+   "w4": [
+    "vida",
+    "anticipacion"
+   ],
+   "carro": [
+    "final"
+   ],
+   "pong": [
+    "nivel",
+    "tasa_final"
+   ],
+   "smnist_mir": [
+    "final"
+   ],
+   "pmnist_agem": [
+    "final"
+   ]
+  },
+  "capacidad": {
+   "w4": [
+    "anticipacion_inicial",
+    "reglas_nuevas"
+   ],
+   "carro": [
+    "rapidez"
+   ]
+  },
+  "gasto": {
+   "w4": [
+    "gasto"
+   ],
+   "carro": [
+    "gasto"
+   ],
+   "pong": [
+    "gasto"
+   ],
+   "smnist_mir": [
+    "cpu"
+   ],
+   "pmnist_agem": [
+    "cpu"
+   ]
+  },
+  "informadas": {
+   "pong": [
+    "sesion",
+    "rapidez"
+   ]
+  },
+  "nota": "gasto: energía de los spikes y de las sinapsis por paso, lo que la red controla. anticipacion_inicial: la del primer tercio de la vida. reglas_nuevas: el acierto en los tramos con reglas nuevas. rapidez: pasos hasta el umbral del juego. En los bancos se informa el tiempo de cálculo, que no decide. Las informadas no llegan a resolver el 10 % con estos tamaños: un daño demostrado en ellas cuenta, la duda no"
+ },
+ "margen": 0.1,
+ "margen_nota": "el 10 % del valor del default en las mismas vidas, el de la regla 9; en la anticipación de W4, 0.03, el que ya usaba ese mundo",
+ "margen_absoluto": {
+  "w4:anticipacion": 0.03,
+  "w4:anticipacion_inicial": 0.03
+ },
+ "miradas": 3,
+ "confianza": 0.978,
+ "confianza_nota": "tres miradas como máximo por comparación (Pocock, 5 % global): la corta, que solo puede declarar que hace falta; la entera, y una ampliación. Declarar que sobra pide que todas las medidas excluyan la pérdida a la vez, así que no lleva corrección por cantidad de medidas",
+ "semillas": {
+  "piloto": {
+   "w4": [
+    15000,
+    15010
+   ],
+   "carro": [
+    15000,
+    15010
+   ]
+  },
+  "corta": 20,
+  "entera": {
+   "w4": [
+    16000,
+    16100
+   ],
+   "carro": [
+    16000,
+    16060
+   ],
+   "pong": [
+    16000,
+    16090
+   ],
+   "smnist_mir": [
+    16000,
+    16020
+   ],
+   "pmnist_agem": [
+    16000,
+    16005
+   ]
+  },
+  "ampliada": {
+   "w4": [
+    16000,
+    16200
+   ],
+   "carro": [
+    16000,
+    16120
+   ],
+   "pong": [
+    16000,
+    16180
+   ],
+   "smnist_mir": [
+    16000,
+    16040
+   ],
+   "pmnist_agem": [
+    16000,
+    16010
+   ]
+  },
+  "red_reducida": {
+   "w4": [
+    17000,
+    17136
+   ],
+   "carro": [
+    17000,
+    17040
+   ],
+   "pong": [
+    17000,
+    17090
+   ],
+   "montana": [
+    17000,
+    17040
+   ],
+   "acrobot": [
+    17000,
+    17030
+   ],
+   "breakout": [
+    17000,
+    17060
+   ],
+   "smnist_mir": [
+    17000,
+    17020
+   ],
+   "pmnist_agem": [
+    17000,
+    17005
+   ]
+  },
+  "nota": "verificadas libres en todas las ramas"
+ },
+ "desvios_pareados": {
+  "w4:vida": 7400,
+  "w4:anticipacion": 0.028,
+  "w4:anticipacion_inicial": 0.039,
+  "w4:reglas_nuevas": 0.085,
+  "w4:gasto": 0.0001,
+  "carro:final": 54,
+  "carro:rapidez": 3320,
+  "carro:gasto": 9e-05,
+  "pong:nivel": 3.0,
+  "pong:tasa_final": 0.11,
+  "pong:gasto": 7e-05,
+  "smnist_mir:final": 0.056,
+  "pmnist_agem:final": 0.02
+ },
+ "valores_default": {
+  "w4:vida": 28600,
+  "w4:anticipacion": 0.95,
+  "w4:anticipacion_inicial": 0.91,
+  "w4:reglas_nuevas": 0.87,
+  "w4:gasto": 0.00099,
+  "carro:final": 417,
+  "carro:rapidez": 17600,
+  "carro:gasto": 0.0009,
+  "pong:nivel": 13.7,
+  "pong:tasa_final": 0.96,
+  "pong:gasto": 0.00081,
+  "smnist_mir:final": 0.8,
+  "pmnist_agem:final": 0.835
+ },
+ "desvios_nota": "de las cachés: W4, los mayores de 6.24 a 6.28 con piezas que no dañan; CartPole, 6.26 y 6.30; Pong, 6.26 y el examen; los bancos, 6.26. El gasto de W4 y de CartPole, estimado",
+ "segundos_por_vida": {
+  "w4": 25,
+  "carro": 30,
+  "pong": 70,
+  "montana": 50,
+  "acrobot": 100,
+  "breakout": 80,
+  "smnist_mir": 9,
+  "pmnist_agem": 450
+ },
+ "piloto": "10 pares en W4 y CartPole de las tandas 1 a 3. Eligen el ajuste de la traza (la condición con mayor suma de vida y retorno relativos al default) y ordenan. No declaran nada: ni que una pieza sobra ni que hace falta. Un daño grande y claro manda la condición a la mirada corta",
+ "veredicto": {
+  "hace falta": "una pérdida demostrada del 10 % o más (IC entero del lado malo y media sobre el margen) en alguna medida de algún mundo, capacidad y gasto incluidos. La pieza queda",
+  "sobra": "en todos sus mundos, todas las medidas de nivel 1, de capacidad y de gasto excluyen una pérdida del 10 %. Una pérdida demostrada menor se informa y no la salva",
+  "faltan vidas": "cualquier otro caso: se amplía una vez. Si sigue, la pieza queda en el default y se informa: que no se note no es que sobre",
+  "sacarla mejora": "el IC queda entero del lado bueno en una medida de nivel 1: se informa aparte"
+ },
+ "pares": "dos piezas que hacen lo mismo se sacan primero juntas. Si juntas sobran, sobran las dos y no se prueban solas. Si juntas dañan, se prueba cada una; si cada una sola sobra, se cubren entre sí y queda la más barata",
+ "red_reducida": "las que sobran, sacadas todas a la vez, contra el default, con semillas nuevas y en todos los dominios. Varias pérdidas menores que el margen pueden sumar una que importe, y las pruebas de a una miran dos o tres mundos. Si no daña en ninguno, es el default nuevo. Si daña, se devuelve de a una, empezando por la que más perdió sola, y se confirma con semillas nuevas",
+ "cuando_se_repite": "cada vez que cambia el default. Una pieza que entra puede volver innecesaria a otra: si entra la suficiencia, se repite la tanda 2; si entra la vuelta que aprende, la 4",
+ "sin_cobrar": "la lectura del código encontró tres cosas que la red hace y el mundo no cobra: el giro dentado del hipocampo (16 activas de 512 por evento; con el conteo de siempre, unos 224 spikes por paso en W4), guardar un episodio y el cambio de los sesgos. Esta prueba no lo corrige: las dos condiciones de cada par llevan la misma cuenta. Si se decide cobrarlas, cambia el default y se mide de nuevo",
+ "no_se_miden_aca": {
+  "sueno": "si hace falta dormir lo estudia agent/convivencia («Lo que sigue» 20)",
+  "modos, tasa 0.3, ocultas plásticas": "su necesidad está demostrada en la red vigente (README 6.38)",
+  "cota de la norma lateral": "en el default no actúa nunca; protege de una divergencia medida fuera de él. Se cuenta en cada vida de W4 cuántas veces actuó (pasos_acotados)",
+  "instintos y señales del agente de W4": "son del mundo digital y no del cerebro; en W4 el miedo, el asco, lo social y la cultura no se encienden nunca, así que W4 no puede juzgarlos (regla 6)"
+ }
+}
