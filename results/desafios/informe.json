@@ -2,68 +2,502 @@
  "mundo": {
   "olvido": {
    "carro": {
-    "n": 22,
-    "de": 23,
-    "recien": 0.9547619047619047,
-    "despues": 0.0,
-    "perdida": 0.9547619047619047,
+    "n": 29,
+    "de": 30,
+    "recien": 0.9496939841767428,
+    "despues": 0.03275862068965517,
+    "perdida": 0.9169353634870877,
     "ic": [
-     0.9286537199693068,
-     0.9808700895545026
+     0.8364063989947178,
+     0.9974643279794576
     ],
     "olvida": true,
     "pasos_primera_y_vuelta": [
-     8404.59090909091,
-     12269.681818181818
+     8425.689655172413,
+     11492.896551724138
     ],
     "ahorro_ic": [
-     -6700.488382564725,
-     -1029.6934356170932
+     -5488.956411975134,
+     -645.457381128314
     ],
-    "primeros_20_al_volver": 0.08863636363636364
+    "primeros_20_al_volver": 0.10862068965517242
    },
    "bajo": {
-    "n": 23,
-    "de": 23,
-    "recien": 0.9968944099378882,
+    "n": 30,
+    "de": 30,
+    "recien": 0.9976190476190477,
     "despues": 1.0,
-    "perdida": -0.0031055900621117997,
+    "perdida": -0.00238095238095238,
     "ic": [
-     -0.01057600231758365,
-     0.004364822193360051
+     -0.008009157317162643,
+     0.0032472525552578826
     ],
     "olvida": false,
     "pasos_primera_y_vuelta": [
-     26694.434782608696,
-     6107.521739130435
+     26409.266666666666,
+     6160.633333333333
     ],
     "ahorro_ic": [
-     16831.89739034032,
-     24341.9286966162
+     17254.269873391033,
+     23242.996793275637
     ],
-    "primeros_20_al_volver": 0.9717391304347825
+    "primeros_20_al_volver": 0.9783333333333334
    }
   },
   "injerto": {
-   "n": 22,
+   "n": 29,
    "accion": {
-    "acierto": 0.8910861865407319,
-    "recupera": 0.9333072277982729,
+    "acierto": 0.898410210479176,
+    "recupera": 0.9440704593369201,
     "ic": [
-     0.8303904460379159,
-     0.9517819270435479
+     0.7708975193755182,
+     0.9604056602035232
     ]
    },
    "corteza": {
-    "acierto": 0.05230779038633176,
-    "recupera": 0.05478621436972404,
+    "acierto": 0.07485418581032065,
+    "recupera": 0.04590897766291491,
     "ic": [
-     -0.05754926046461214,
-     0.16216484123727565
+     -0.03970684967059728,
+     0.12389797991192822
     ]
    },
    "primero": "consolidación en reposo"
   },
-  "ojo_propio": {}
+  "ojo_propio": {},
+  "turnos_contra_secuencia": {
+   "carro": {
+    "n": 15,
+    "pieza": 0.7606301106301105,
+    "default": 0.0,
+    "mejora": 0.7606301106301105,
+    "ic": [
+     0.5484874128266481,
+     0.9727728084335729
+    ],
+    "estado": "gana"
+   },
+   "bajo": {
+    "n": 15,
+    "pieza": 1.0,
+    "default": 1.0,
+    "mejora": 0.0,
+    "ic": [
+     0.0,
+     0.0
+    ],
+    "estado": "no daña"
+   },
+   "alto": {
+    "n": 15,
+    "pieza": 0.8617925707108848,
+    "default": 0.8622408722839613,
+    "mejora": -0.0004483015730766334,
+    "ic": [
+     -0.07212782421367009,
+     0.07123122106751681
+    ],
+    "estado": "no daña"
+   }
+  }
+ },
+ "suf_ram": {
+  "olvido": {
+   "carro": {
+    "n": 29,
+    "de": 30,
+    "recien": 0.9629720853858784,
+    "despues": 0.7986526346909948,
+    "perdida": 0.16431945069488366,
+    "ic": [
+     0.11478245912141137,
+     0.21385644226835593
+    ],
+    "olvida": true,
+    "pasos_primera_y_vuelta": [
+     8448.172413793103,
+     2289.5172413793102
+    ],
+    "ahorro_ic": [
+     5291.143095861881,
+     7026.167248965706
+    ],
+    "primeros_20_al_volver": 0.8155172413793106
+   },
+   "bajo": {
+    "n": 29,
+    "de": 30,
+    "recien": 0.9991980753809141,
+    "despues": 1.0,
+    "perdida": -0.0008019246190858073,
+    "ic": [
+     -0.0027012443858610677,
+     0.0010973951476894528
+    ],
+    "olvida": false,
+    "pasos_primera_y_vuelta": [
+     26345.41379310345,
+     6276.517241379311
+    ],
+    "ahorro_ic": [
+     16070.508360834769,
+     24067.28474261351
+    ],
+    "primeros_20_al_volver": 0.8482758620689654
+   }
+  },
+  "convivencia": {
+   "alto": {
+    "n": 30,
+    "pieza": 0.6388949093435448,
+    "default": 0.7980409998781225,
+    "mejora": -0.15914609053457782,
+    "ic": [
+     -0.2221332735957482,
+     -0.09615890747340744
+    ],
+    "estado": "daña"
+   },
+   "alto_examen_final": {
+    "n": 30,
+    "pieza": 0.718160862355796,
+    "default": 0.8242381892081259,
+    "mejora": -0.10607732685232972,
+    "ic": [
+     -0.16819375517515567,
+     -0.04396089852950377
+    ],
+    "estado": "daña"
+   },
+   "bajo": {
+    "n": 30,
+    "pieza": 0.8531062375729523,
+    "default": 0.997766996732514,
+    "mejora": -0.14466075915956178,
+    "ic": [
+     -0.20651306084215634,
+     -0.08280845747696722
+    ],
+    "estado": "daña"
+   },
+   "bajo_examen_final": {
+    "n": 30,
+    "pieza": 0.9547646541027445,
+    "default": 0.9979006457655526,
+    "mejora": -0.043135991662808196,
+    "ic": [
+     -0.06936141926273975,
+     -0.016910564062876634
+    ],
+    "estado": "no daña"
+   },
+   "carro": {
+    "n": 30,
+    "pieza": 0.6230182738479636,
+    "default": 0.7182668903331314,
+    "mejora": -0.09524861648516772,
+    "ic": [
+     -0.22774173484151722,
+     0.03724450187118178
+    ],
+    "estado": "duda"
+   },
+   "carro_examen_final": {
+    "n": 30,
+    "pieza": 0.8171587301587301,
+    "default": 0.6089731324813782,
+    "mejora": 0.2081855976773518,
+    "ic": [
+     0.03647540121841936,
+     0.37989579413628427
+    ],
+    "estado": "gana"
+   },
+   "energia_aprender": {
+    "n": 30,
+    "pieza": 11.795912395999999,
+    "default": 11.656721932,
+    "mejora": -0.13919046399999868,
+    "ic": [
+     -2.011199268597388,
+     1.7328183405973903
+    ],
+    "estado": "duda"
+   }
+  },
+  "aprender": {
+   "secuencia": {
+    "carro": {
+     "n": 30,
+     "pieza": 9833.233333333334,
+     "default": 9811.5,
+     "mejora": -21.733333333333334,
+     "ic": [
+      -885.0139779922919,
+      841.5473113256252
+     ],
+     "estado": "no daña",
+     "dominan": [
+      29,
+      29
+     ]
+    },
+    "bajo": {
+     "n": 30,
+     "pieza": 28133.9,
+     "default": 26409.266666666666,
+     "mejora": -1724.6333333333334,
+     "ic": [
+      -8125.823980526272,
+      4676.5573138596055
+     ],
+     "estado": "duda",
+     "dominan": [
+      29,
+      30
+     ]
+    },
+    "alto": {
+     "n": 30,
+     "pieza": 30520.666666666668,
+     "default": 21986.033333333333,
+     "mejora": -8534.633333333333,
+     "ic": [
+      -17714.463262245827,
+      645.1965955791602
+     ],
+     "estado": "duda",
+     "dominan": [
+      29,
+      30
+     ]
+    }
+   },
+   "calle": {}
+  },
+  "ramas_por_vida": {
+   "secuencia": {
+    "11000": {
+     "total": 4,
+     "completas": 2,
+     "maximo": 4,
+     "veces_que_aprende": 5,
+     "borradas": 0
+    },
+    "11001": {
+     "total": 3,
+     "completas": 2,
+     "maximo": 3,
+     "veces_que_aprende": 3,
+     "borradas": 0
+    },
+    "11002": {
+     "total": 7,
+     "completas": 2,
+     "maximo": 7,
+     "veces_que_aprende": 7,
+     "borradas": 0
+    },
+    "11003": {
+     "total": 7,
+     "completas": 1,
+     "maximo": 7,
+     "veces_que_aprende": 7,
+     "borradas": 0
+    },
+    "11004": {
+     "total": 3,
+     "completas": 2,
+     "maximo": 3,
+     "veces_que_aprende": 3,
+     "borradas": 0
+    },
+    "11005": {
+     "total": 3,
+     "completas": 2,
+     "maximo": 3,
+     "veces_que_aprende": 4,
+     "borradas": 0
+    },
+    "11006": {
+     "total": 7,
+     "completas": 2,
+     "maximo": 7,
+     "veces_que_aprende": 7,
+     "borradas": 0
+    },
+    "11007": {
+     "total": 6,
+     "completas": 1,
+     "maximo": 6,
+     "veces_que_aprende": 7,
+     "borradas": 0
+    },
+    "11008": {
+     "total": 6,
+     "completas": 2,
+     "maximo": 6,
+     "veces_que_aprende": 5,
+     "borradas": 0
+    },
+    "11009": {
+     "total": 4,
+     "completas": 3,
+     "maximo": 4,
+     "veces_que_aprende": 5,
+     "borradas": 0
+    },
+    "11010": {
+     "total": 6,
+     "completas": 2,
+     "maximo": 6,
+     "veces_que_aprende": 6,
+     "borradas": 0
+    },
+    "11011": {
+     "total": 8,
+     "completas": 4,
+     "maximo": 8,
+     "veces_que_aprende": 7,
+     "borradas": 0
+    },
+    "11012": {
+     "total": 4,
+     "completas": 2,
+     "maximo": 4,
+     "veces_que_aprende": 4,
+     "borradas": 0
+    },
+    "11013": {
+     "total": 4,
+     "completas": 2,
+     "maximo": 4,
+     "veces_que_aprende": 4,
+     "borradas": 0
+    },
+    "11014": {
+     "total": 3,
+     "completas": 1,
+     "maximo": 3,
+     "veces_que_aprende": 7,
+     "borradas": 0
+    },
+    "11015": {
+     "total": 4,
+     "completas": 1,
+     "maximo": 4,
+     "veces_que_aprende": 4,
+     "borradas": 0
+    },
+    "11016": {
+     "total": 6,
+     "completas": 1,
+     "maximo": 6,
+     "veces_que_aprende": 6,
+     "borradas": 0
+    },
+    "11017": {
+     "total": 6,
+     "completas": 2,
+     "maximo": 6,
+     "veces_que_aprende": 5,
+     "borradas": 0
+    },
+    "11018": {
+     "total": 7,
+     "completas": 3,
+     "maximo": 7,
+     "veces_que_aprende": 8,
+     "borradas": 0
+    },
+    "11019": {
+     "total": 4,
+     "completas": 1,
+     "maximo": 4,
+     "veces_que_aprende": 4,
+     "borradas": 0
+    },
+    "11020": {
+     "total": 6,
+     "completas": 1,
+     "maximo": 6,
+     "veces_que_aprende": 10,
+     "borradas": 0
+    },
+    "11021": {
+     "total": 7,
+     "completas": 3,
+     "maximo": 7,
+     "veces_que_aprende": 7,
+     "borradas": 0
+    },
+    "11022": {
+     "total": 5,
+     "completas": 2,
+     "maximo": 5,
+     "veces_que_aprende": 5,
+     "borradas": 0
+    },
+    "11023": {
+     "total": 6,
+     "completas": 1,
+     "maximo": 6,
+     "veces_que_aprende": 7,
+     "borradas": 0
+    },
+    "11024": {
+     "total": 5,
+     "completas": 2,
+     "maximo": 5,
+     "veces_que_aprende": 6,
+     "borradas": 0
+    },
+    "11025": {
+     "total": 4,
+     "completas": 1,
+     "maximo": 4,
+     "veces_que_aprende": 5,
+     "borradas": 0
+    },
+    "11026": {
+     "total": 4,
+     "completas": 2,
+     "maximo": 4,
+     "veces_que_aprende": 4,
+     "borradas": 0
+    },
+    "11027": {
+     "total": 7,
+     "completas": 2,
+     "maximo": 7,
+     "veces_que_aprende": 6,
+     "borradas": 0
+    },
+    "11028": {
+     "total": 5,
+     "completas": 3,
+     "maximo": 5,
+     "veces_que_aprende": 4,
+     "borradas": 0
+    },
+    "11029": {
+     "total": 6,
+     "completas": 2,
+     "maximo": 6,
+     "veces_que_aprende": 6,
+     "borradas": 0
+    }
+   },
+   "calle": {},
+   "quietud": {
+    "11200": {
+     "total": 1,
+     "completas": 1,
+     "maximo": 1,
+     "veces_que_aprende": 0,
+     "borradas": 0
+    }
+   }
+  }
  }
 }

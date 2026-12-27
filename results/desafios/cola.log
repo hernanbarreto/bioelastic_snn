@@ -306,3 +306,8 @@ secuencia suf_ram 11029 [('carro', 19565, True, 0.455), ('bajo', 31197, True, 0.
 == 2026-12-27T00:44:16Z correr quietud default,RAMAS 11200-11220
 quietud default 11200 [('bajo', 19904, True, 0.703), ('bajo', 200000, False, 0.976)] 61.5 s
 quietud suf_ram 11200 [('bajo', 19904, True, 0.703), ('bajo', 200000, False, 0.998)] 27.9 s
+quietud default 11201 [('bajo', 30044, True, 0.795), ('bajo', 200000, False, 0.967)] 67.1 s
+quietud suf_ram 11201 [('bajo', 32663, True, 0.814), ('bajo', 200000, False, 0.999)] 34.4 s
+quietud default 11202 [('bajo', 20592, True, 0.776), ('bajo', 200000, False, 0.994)] 61.4 s
+quietud suf_ram 11202 [('bajo', 23810, True, 0.795), ('bajo', 200000, False, 0.966)] 45.7 s
+quietud default 11203 [('bajo', 27311, True, 0.723), ('bajo', 200000, False, 0.981)] 100.8 s
