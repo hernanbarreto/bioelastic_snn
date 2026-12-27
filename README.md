@@ -359,6 +359,12 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    y profundidad. La red tiene dos capas de 32 unidades. En spikes, apilar capas no
    pagó; en tasas, el sustrato actual, tres capas con la misma regla local (H3c) superaron a una en CIFAR gris, +2.42 puntos
    ([6.1.5](#615-etapa-3-crédito-entre-capas)). Nunca se midió en el cerebro vigente.
+19. **Capas, con la corteza como guía** (metadato: 2026-12-27; rama `agent/capas`). Tres hipótesis, medidas por separado y
+   juntas: pocas capas, de 4 a 10, y más anchas que las 32 unidades actuales; varias vueltas por las mismas capas cuando el
+   problema es difícil, con la cantidad decidida por la red; y que cada capa anticipe a la de abajo y aprenda de ese error
+   local. Antecedentes en contra: en la red en spikes la predicción descendente no hizo que la profundidad sumara, y LPL
+   colapsó en la tercera capa. Control: la red ancha con las mismas sinapsis y la misma energía. Dominios: imágenes,
+   sonido y un juego.
 
 El orden de trabajo vigente (metadato: 2026-12-26): primero la vida de desafíos y el aprendizaje según la suficiencia
 (regla 10 de [2.5](#25-plan-de-investigación-por-etapas)), junto con la versión que reúne las piezas que ayudan
