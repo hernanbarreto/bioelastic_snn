@@ -1150,3 +1150,7 @@ nothing to commit, working tree clean
    acrobot ambas_critico 13240 {'final': -96.5681, 'media': -134.2829, 'gasto': 0.0009}
    montana critico 13200 {'final': -194.3344, 'media': -198.6304, 'gasto': 0.0011}
    montana vuelta_critico 13200 {'final': -198.8404, 'media': -199.6164, 'gasto': 0.0011}
+   montana ambas_critico 13200 {'final': -174.4976, 'media': -187.4384, 'gasto': 0.0012}
+   montana critico 13220 {'final': -194.3415, 'media': -198.1468, 'gasto': 0.001}
+   montana vuelta_critico 13220 {'final': -196.4966, 'media': -198.8905, 'gasto': 0.0011}
+   montana ambas_critico 13220 {'final': -179.2945, 'media': -188.3676, 'gasto': 0.0011}
