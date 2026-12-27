@@ -266,5 +266,33 @@ def vidas_desafios(pedidos: list[dict], hilos: int = 1, exacto: bool = True) -> 
     return _correr(1, pedidos, hilos, exacto)
 
 
-__all__ = ["MUNDOS", "OrdenDistinto", "SinNucleo", "biblioteca", "compilar", "config_cerebro", "pedido", "pedido_desafios", "verificar", "vida", "vidas",
-           "vidas_desafios"]
+# ConfigMundo: lo que el núcleo no tiene y con qué valor no hace falta
+_W4_SIN = {"capacidad": 0, "tasa_cambio": 0.0, "estaciones_lugares": 0, "parasitos": False, "reproduccion": False}
+
+
+def pedido_w4(cfg, semilla_mundo: int, semilla: int, cerebro: dict, crianza: dict, horizonte: int, ventana_actividad: int = 1000,
+              genoma: Genoma | None = None, registrar: bool = False, estado: bool = False) -> dict:
+    """Una vida de W4 (o W3) con `agente.Agente`: cfg es la ConfigMundo, semilla la del agente, y crianza el dict de los diseños
+    (pasos, E_cria, racion_max). La semilla del cerebro va en `cerebro`."""
+    malos = {k: getattr(cfg, k) for k, v in _W4_SIN.items() if getattr(cfg, k) != v}
+    if malos:
+        raise SinNucleo(f"el mundo digital del núcleo no tiene {malos}")
+    p = {**_agente(cerebro, semilla, genoma), "mundo": dataclasses.asdict(cfg)}
+    p["cerebro"]["semilla"] = int(cerebro["semilla"])
+    g = (genoma or Genoma.defecto()).valores()
+    # las ventanas de Pavlov: gamma_c = exp(-1 / tau_c) elevado a cada edad, como en senales.Pavlov
+    gam = np.exp(-1.0 / np.array([g.tau_malestar, g.tau_dolor]))
+    pot = [(gam[c] ** np.arange(int(3 * t) + 2)).tolist() for c, t in enumerate((g.tau_malestar, g.tau_dolor))]
+    return {**p, "genes_w4": _genes(g), "preparacion": {"prep": g.prep().tolist(), "potencias": pot}, "semilla_mundo": int(semilla_mundo),
+            "horizonte": int(horizonte), "crianza": int(crianza["pasos"]), "E_cria": float(crianza["E_cria"]),
+            "racion_max": float(crianza["racion_max"]), "ventana_actividad": int(ventana_actividad), "registrar": bool(registrar),
+            "estado": bool(estado)}
+
+
+def vidas_w4(pedidos: list[dict], hilos: int = 1, exacto: bool = True) -> list[dict]:
+    """Lo que se anotó en cada vida, sin las medidas: `experiments/exp_necesidad.py` las saca con el mismo código que las de Python."""
+    return _correr(2, pedidos, hilos, exacto)
+
+
+__all__ = ["MUNDOS", "OrdenDistinto", "SinNucleo", "biblioteca", "compilar", "config_cerebro", "pedido", "pedido_desafios", "pedido_w4", "verificar", "vida", "vidas",
+           "vidas_desafios", "vidas_w4"]

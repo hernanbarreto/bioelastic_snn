@@ -163,7 +163,6 @@ pub struct Cerebro {
     pub circuitos: Vec<Option<Circuito>>,
     n_entrada: usize,
     n_acc: usize,
-    n_oculta: usize,
     nf: usize,
     sentidos: Vec<usize>,
     g: Genes,
@@ -180,6 +179,7 @@ pub struct Cerebro {
     pub wc: Vec<f64>,
     pub ec: Vec<f64>,
     pub phi: Vec<f64>,
+    h: Vec<f64>,
     norma0: Option<f64>,
     pub valor: f64,
     pub pred: [f64; 4],
@@ -358,7 +358,6 @@ impl Cerebro {
             circuitos,
             n_entrada,
             n_acc,
-            n_oculta,
             nf,
             sentidos,
             sin,
@@ -372,6 +371,7 @@ impl Cerebro {
             wc: vec![0.0; nf],
             ec: vec![0.0; nf],
             phi: vec![0.0; nf],
+            h: vec![0.0; n_oculta],
             norma0: None,
             valor: 0.0,
             pred: [0.25; 4],
@@ -766,17 +766,17 @@ impl Cerebro {
         for v in ent.iter_mut() {
             *v = 3.0 * (*v / norma);
         }
-        for (v, h) in ocu.iter_mut().zip(&self.e[f.e[1]..]) {
-            *v = self.c.escala_rasgos * *h as f64;
+        for ((v, h), e) in ocu.iter_mut().zip(self.h.iter_mut()).zip(&self.e[f.e[1]..]) {
+            *h = *e as f64;
+            *v = self.c.escala_rasgos * *h;
         }
         self.valor = ddot(&self.wc, &self.phi);
         self.valor
     }
 
-    /// Las actividades de las ocultas en la última percepción.
-    pub fn ocultas(&self) -> &[f32] {
-        let i = self.red.forma.e[1];
-        &self.e[i..i + self.n_oculta]
+    /// Las ocultas en la última percepción; en 0 antes de la primera. Dormida, las de antes de dormir.
+    pub fn ocultas_vistas(&self) -> &[f64] {
+        &self.h
     }
 
     /// Un paso del crítico de lo desconocido.

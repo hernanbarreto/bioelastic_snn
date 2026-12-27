@@ -366,13 +366,13 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
     tendencia = float(kw.pop("tendencia", 0.0) or 0.0)    # de la Emocion del agente, no del cerebro (6.23)
     genes = kw.pop("genes", None)                         # del agente: genes distintos de los del default (6.38)
 
+    args = dict(plasticidad=plasticidad, compuerta=compuerta, ocultas=tuple(d["ocultas"]), eta=eta, amp=rt.get("amp", 0.125),
+                semilla=20_000 + semilla, p_azar=d.get("p_azar") or 0.0, tau=d.get("tau") or 300.0, kappa=d.get("kappa") or 0.5,
+                theta=d.get("theta") or 0.6, delta=d.get("delta") or 0.05, tau_lento=d.get("tau_lento") or 1000.0, **kw)
+
     def f(n_in, n_acc, g, rng):
-        return CerebroTasas(n_in, n_acc, g, rng, plasticidad=plasticidad, compuerta=compuerta,
-                            ocultas=tuple(d["ocultas"]), eta=eta, amp=rt.get("amp", 0.125),
-                            semilla=20_000 + semilla, p_azar=d.get("p_azar") or 0.0,
-                            tau=d.get("tau") or 300.0, kappa=d.get("kappa") or 0.5, sentidos=indices_sentidos(K),
-                            theta=d.get("theta") or 0.6, delta=d.get("delta") or 0.05,
-                            tau_lento=d.get("tau_lento") or 1000.0, **kw)
+        return CerebroTasas(n_in, n_acc, g, rng, sentidos=indices_sentidos(K), **args)
+    f.args = args
     f.tendencia = tendencia
     f.genes = genes
     return f
@@ -390,6 +390,35 @@ def balance_total(f: dict) -> float:
     """Cambio del contenido de energía del agente por su cuenta: el neto menos el recorte al techo
     y la energía que pasó a las crías (sin el subsidio de la crianza)."""
     return balance_neto(f) - f["recorte"] - f["reproduccion"]
+
+
+def _en_nucleo(fab, m, ag, d: dict, semilla: int) -> dict | None:
+    """Con BIOELASTIC_NUCLEO=1, la vida en Rust (README 4.4), bit a bit: deja en el mundo y en el agente lo que las medidas leen, y
+    devuelve lo que se fue anotando. None si no se pidió o si la condición tiene una pieza que el núcleo no tiene."""
+    if os.environ.get("BIOELASTIC_NUCLEO") != "1" or not isinstance(ag.red, CerebroTasas):
+        return None
+    from types import SimpleNamespace
+
+    from bioelastic.mundo import nucleo
+    try:
+        r = nucleo.vidas_w4([nucleo.pedido_w4(m.cfg, semilla, 10_000 + semilla, {**fab.args, "tendencia": fab.tendencia}, d["crianza"],
+                                              d["horizonte"], VENTANA_ACTIVIDAD, genoma=ag.genoma)])[0]
+    except nucleo.SinNucleo as e:
+        print("   en Python:", e, flush=True)
+        return None
+    i = next(iter(m.agentes))
+    if r["causa"]:
+        m.agentes.pop(i)
+        m.muertos.append({"causa": r["causa"]})
+    m.flujos[i] = r["flujos"]
+    ag.red.cuenta.update({k: v for k, v in r["cuenta"].items() if k in ag.red.cuenta})
+    if ag.red.vm is not None:
+        next(iter(ag.red.vm.circ.values())).pasos_acotados = r["pasos_acotados"]
+    if r["sueno"]:
+        q = r["sueno"]
+        ag.red.hip = SimpleNamespace(asambleas=[None] * q["asambleas"], contextos_abiertos=q["contextos_abiertos"])
+        ag.red.sn = SimpleNamespace(resumen=lambda: q)
+    return r
 
 
 def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False,
@@ -441,7 +470,18 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
     tipos = []
     flujos_destete = None
     t = 0
-    while t < H and i in m.agentes:
+    crudo = _en_nucleo(fab, m, ag, d, semilla) if observador is None and not registrar else None
+    if crudo is not None:
+        t, gasto, racion, ingreso = crudo["t"], crudo["gasto"], crudo["racion"], crudo["ingreso"]
+        spikes, sinapsis, apuestas = int(crudo["spikes"]), int(crudo["sinapsis"]), crudo["apuestas"]
+        pred_serie = [tuple(x) for x in crudo["pred"]]
+        n_pred = t_real = len(pred_serie)
+        n_pred_ok = sum(ok for _, ok in pred_serie)
+        serie_E = [round(e, 4) for e in crudo["serie_E"]]
+        serie_act = [[x, round(y, 3), round(z, 4)] for x, y, z in crudo["serie_act"]]
+        cambios_t, tipos = [x for x, _ in crudo["cambios"]], [y for _, y in crudo["cambios"]]
+        flujos_destete = crudo["flujos_destete"]
+    while crudo is None and t < H and i in m.agentes:
         if t < Nc:
             # crianza: el progenitor sostiene a la cría en E_cria (déficit moderado: la cría tiene
             # hambre y aprende, pero no muere); repone lo que falta, hasta r_max por paso
