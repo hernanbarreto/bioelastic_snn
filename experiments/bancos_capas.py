@@ -4,10 +4,9 @@ arbol   anticipar un símbolo que depende de otros por niveles: hojas de 4 símb
         4 símbolos, al azar y con los 4 símbolos igual de frecuentes. Es la conjunción del mundo, repetida por niveles. El flujo no
         se repite: con 8 hojas hay 65 536 combinaciones.
 cifar   CIFAR-10 en grises, cada imagen una sola vez (45 000), con campo receptivo local; examen: las últimas 5 000 de entrenamiento.
-cifras  la conjunción sobre lo percibido, con imágenes: se ven dos cifras manuscritas (MNIST, 14 x 14 cada una) y hay que anticipar un
-        símbolo de 4 que depende del par por una tabla al azar, propia de cada semilla. Ninguna cifra sola alcanza. Cada par es nuevo; las
-        imágenes se repiten en otros pares (60 000 en total, de cada una varias muestras). Examen con imágenes no vistas.
-habla   lo mismo con dos palabras habladas (FSDD, espectrograma de 12 x 16 cada una). Examen con grabaciones no oídas.
+cifras  el árbol sobre lo percibido, con imágenes: cada una de las 4 hojas es una cifra manuscrita de 0 a 3 (MNIST, 7 x 7) y no su
+        símbolo. Hay que percibir y después combinar por niveles. Cada combinación de imágenes es nueva; examen con imágenes no vistas.
+habla   lo mismo con palabras habladas (FSDD, espectrograma de 6 x 8). Examen con grabaciones no oídas.
 fsdd    dígitos hablados, el espectrograma de la palabra (24 x 32); examen: las grabaciones 0 a 4 de cada locutor.
 """
 from __future__ import annotations
@@ -127,7 +126,7 @@ def fsdd():
 
 
 def _percibidos(banco):
-    """(entrenamiento, examen) de una hoja: (X, y) reducidos a la mitad por lado y normalizados por línea."""
+    """(entrenamiento, examen) de una hoja: (X, y) reducidos a la cuarta parte por lado y normalizados."""
     if banco not in _D:
         if banco == "cifras":
             from bioelastic.datasets import load_mnist
@@ -136,35 +135,40 @@ def _percibidos(banco):
         else:
             Xa, ya, Xb, yb = fsdd()
             Xa, Xb = Xa.reshape(-1, 24, 32), Xb.reshape(-1, 24, 32)
-        r = lambda x: x.reshape(len(x), x.shape[1] // 2, 2, x.shape[2] // 2, 2).mean((2, 4)).reshape(len(x), -1)
+        r = lambda x: x.reshape(len(x), x.shape[1] // 4, 4, x.shape[2] // 4, 4).mean((2, 4)).reshape(len(x), -1)
         Xa, Xb = r(Xa), r(Xb)
         m, s = Xa.mean(), Xa.std()                       # una sola escala: las líneas mudas quedan mudas
         _D[banco] = ((Xa - m) / s, ya.astype(np.int64), (Xb - m) / s, yb.astype(np.int64))
     return _D[banco]
 
 
-class FlujoPares:
-    """n pares al azar de lo percibido; el símbolo que hay que anticipar sale de una tabla de 10 x 10 a k, equilibrada."""
+class FlujoPercibido:
+    """El árbol de conjunciones con las hojas percibidas: cada hoja es una cifra de 0 a 3, vista u oída, y no su símbolo."""
 
-    def __init__(self, banco, semillas, n, k=4, examen=4000):
-        self.Xa, self.ya, Xb, yb = _percibidos(banco)
-        self.entrada, self.clases, self.n, self.examen = 2 * self.Xa.shape[1], k, n, examen
+    def __init__(self, banco, semillas, n, niveles=2, examen=4000):
+        Xa, ya, Xb, yb = _percibidos(banco)
+        self.banco = [(Xa, [np.flatnonzero(ya == c) for c in range(4)]), (Xb, [np.flatnonzero(yb == c) for c in range(4)])]
+        self.arboles = [Arbol(s, niveles) for s in semillas]
         self.azar = [np.random.default_rng([int(s), 61]) for s in semillas]
-        self.T = [np.random.default_rng([int(s), 67]).permutation(np.arange(100) % k).reshape(10, 10) for s in semillas]
-        A = self._pares(self.Xa, self.ya, examen, [np.random.default_rng([int(s), 71]) for s in semillas])
-        B = self._pares(Xb, yb, examen, [np.random.default_rng([int(s), 73]) for s in semillas])
-        self.X, self.y = np.concatenate([A[0], B[0]], 1), np.concatenate([A[1], B[1]], 1)
-        self.nodos = [np.concatenate([A[2], B[2]], 1)]           # las dos cifras
+        self.entrada, self.clases, self.n, self.examen = self.arboles[0].hojas * Xa.shape[1], 4, n, examen
+        P = [[self._lote(a, z, examen, k) for a, z in zip(self.arboles, self.azar)] for k in (0, 1)]
+        self.X, self.y = (np.concatenate([np.stack([q[i] for q in p]) for p in P], 1) for i in (0, 1))
+        self.nodos = [np.concatenate([np.stack([q[2][i] for q in p]) for p in P], 1) for i in range(niveles + 1)]
 
-    def _pares(self, X, y, n, azar):
-        J = [a.integers(len(y), size=(n, 2)) for a in azar]
-        return (np.stack([X[j].reshape(n, -1) for j in J]), np.stack([T[y[j[:, 0]], y[j[:, 1]]] for j, T in zip(J, self.T)]),
-                np.stack([y[j] for j in J]))
+    def _lote(self, arbol, azar, n, k=0):
+        h = arbol.azar.integers(4, size=(n, arbol.hojas))
+        X, por = self.banco[k]
+        j = np.zeros_like(h)
+        for c in range(4):
+            m = h == c
+            j[m] = por[c][azar.integers(len(por[c]), size=int(m.sum()))]
+        N = arbol.nodos(h)
+        return X[j].reshape(n, -1), N[-1][:, 0], [h, *N]
 
     def lotes(self, B):
         for _ in range(0, self.n, B):
-            X, y, _ = self._pares(self.Xa, self.ya, B, self.azar)
-            yield X, y
+            P = [self._lote(a, z, B) for a, z in zip(self.arboles, self.azar)]
+            yield np.stack([p[0] for p in P]), np.stack([p[1] for p in P])
 
 
 def flujo(banco, semillas, n=None, pasadas=1, vistas=False, niveles=3):
@@ -175,5 +179,5 @@ def flujo(banco, semillas, n=None, pasadas=1, vistas=False, niveles=3):
     if banco == "fsdd":
         return FlujoDatos(semillas, *fsdd(), (24, 32, 1), pasadas, n)
     if banco in ("cifras", "habla"):
-        return FlujoPares(banco, semillas, n or 60000)
+        return FlujoPercibido(banco, semillas, n or 60000)
     raise ValueError(banco)

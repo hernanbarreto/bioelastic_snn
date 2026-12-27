@@ -92,13 +92,14 @@ class Pila:
 
     def __init__(self, entrada, capas, n_out, semillas, regla="h3c", eta=0.1, lectura="ultima", relevo=1.0, directo=0.0,
                  kp=None, modos=None, amp=0.125, gain=4.0, abajo=0.0, espejo=False, vueltas=1, quieta=0.0, columna=0.0,
-                 azar_ida=1.0):
+                 azar_ida=1.0, entrada_lineal=False):
         self.regla, self.lectura, self.amp, self.gain = regla, lectura, amp, gain
         self.semillas = list(semillas)
         S = self.S = len(self.semillas)
         self.eta, self.relevo, self.directo, self.abajo = (_por_miembro(v, S) for v in (eta, relevo, directo, abajo))
         self.con_directo, self.con_relevo, self.con_abajo = (bool(np.any(v)) for v in (self.directo, self.relevo, self.abajo))
         self.kp = None if kp is None else _por_miembro(kp, S)[:, None]
+        self.entrada_lineal = bool(entrada_lineal)
         self.espejo, self.vueltas, self.quieta = bool(espejo), int(vueltas), float(quieta)
         azar = [np.random.default_rng(int(s)) for s in self.semillas]
         grilla = entrada if isinstance(entrada, tuple) else None
@@ -135,7 +136,7 @@ class Pila:
             self.c = [np.zeros((S, c.pos, 1, c.fan), F) for c in self.con]
             self.Q = [np.stack([(a.standard_normal(c.W.shape[1:]) / np.sqrt(c.C)).astype(F) for a in azar]) for c in self.con]
         if self.vueltas > 1:
-            self.R = [np.stack([(a.standard_normal((c.pos, c.C, c.C)) / np.sqrt(c.C)).astype(F) for a in azar]) for c in self.con]
+            self.R = [np.stack([(a.standard_normal((c.pos, c.C, c.C)) * azar_ida / np.sqrt(c.C)).astype(F) for a in azar]) for c in self.con]
         self.modos = None
         if modos:
             from bioelastic.dendritas.modos import VelocidadPorModo
@@ -181,7 +182,7 @@ class Pila:
         """El cambio que pide cada capa en una vuelta. futuro: los de la vuelta siguiente (solo bp, retropropagar en el tiempo)."""
         regla = regla or self.regla
         L = self.L
-        dL = T - y
+        dL = np.nan_to_num(T - y)
         D = [None] * L
         if regla == "res":
             return D, dL
@@ -221,7 +222,7 @@ class Pila:
         z = c.partir(E[l + 1])
         g = c.juntar(E[l])
         a = z @ self.P[l] + self.c[l]
-        err = g - (a if l == 0 and c.idx is not None else self._sig(a))      # la entrada de imagen es lineal; el resto, tasas
+        err = g - (a if l == 0 and self.entrada_lineal else self._sig(a))      # lo percibido no es una tasa: se anticipa lineal
         u = err @ (self.P[l] if self.espejo else self.Q[l]).transpose(0, 1, 3, 2) / np.sqrt(c.fan)
         return err, u.transpose(0, 2, 1, 3).reshape(E[l + 1].shape)
 
@@ -232,12 +233,15 @@ class Pila:
         X = np.stack([self.modos[s][j].traza(1, aumentar(G[s, 0])) for s in range(self.S)])
         return X[:, None, :, :-1].astype(F), X[:, None, :, -1:].astype(F)
 
-    def aprender(self, X, y):
-        """Un lote: X (S, B, n), y (S, B). Devuelve los aciertos (S, B) de antes de aprender."""
+    def aprender(self, X, y, llega=None):
+        """Un lote: X (S, B, n), y (S, B). llega (S, B): dónde llega la consecuencia; sin ella la salida no tiene error y solo
+        queda lo que cada capa anticipa de la de abajo. Devuelve los aciertos (S, B) de antes de aprender."""
         V = self.forward(X)
         S, B = y.shape
         T = np.zeros_like(V[-1][2])
         np.put_along_axis(T, y[:, :, None], 1.0, 2)
+        if llega is not None:
+            T = np.where(llega[:, :, None], T, np.nan)
         K = len(V)
         eta4 = (self.eta / (B * K))[:, None]
         fut, cambios = None, []
