@@ -45,6 +45,7 @@ class AgenteCerebro:
         # dormida, el acto de reposo del juego (None: sin reposo, repite el último; README 6.26)
         kw.setdefault("accion_reposo", getattr(interfaz, "ACTO_REPOSO", None))
         tendencia = kw.pop("tendencia", 0.0)          # temperatura por la tendencia (README 6.23)
+        self.g = g = g.con(**kw.pop("genes", {}))     # genes distintos de los del default (README 6.38)
         self.red = CerebroTasas(n + 2, interfaz.N_ACTOS, g, self.rng, semilla=semilla,
                                 sentidos=np.arange(n), **kw)
         self.homeo = Homeostasis(g)

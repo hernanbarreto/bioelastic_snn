@@ -480,14 +480,18 @@ class HipocampoEpisodico(Hipocampo):
       repaso        episodios reales no refutados, con la prioridad por debilidad de su asamblea. Las
                     sondas del sueño por necesidad usan los mismos episodios.
 
+    Para probar si cada parte hace falta (README 6.38): separacion=False usa como clave la entrada misma, sin giro dentado;
+    indice=False no reconoce entradas que vuelven, así que no confirma ni refuta nada; prioridad=False repasa por igual.
+
     Memoria en bytes reales (bytes_memoria): n + 4 por episodio (entrada, clase, confirmaciones y
     marca), 2 k_dg por entrada del índice y 8 (n + 6) por asamblea (media y escalares en float64)."""
 
     def __init__(self, n_entrada: int, semilla: int, por_asamblea: int = 50, n_dg: int = 512, k_dg: int = 16,
-                 **kw):
+                 separacion: bool = True, indice: bool = True, **kw):
         from .rala import CapaRala
         super().__init__(n_entrada, 0, semilla, **kw)
         self.m = int(por_asamblea)
+        self.separacion, self.con_indice = bool(separacion), bool(indice)
         self.dg = CapaRala(n_entrada, int(n_dg), int(k_dg), semilla + 4091)
         self.rng_ep = np.random.default_rng(semilla + 4093)
         self.indice: dict[bytes, Episodio] = {}
@@ -497,6 +501,10 @@ class HipocampoEpisodico(Hipocampo):
         self.refutados = 0
 
     def _claves(self, X: np.ndarray) -> list[bytes]:
+        if not self.con_indice:
+            return [None] * len(X)
+        if not self.separacion:
+            return [q.tobytes() for q in np.clip(np.rint(np.asarray(X) * 255.0), 0, 255).astype(np.uint8)]
         Z = self.dg(np.asarray(X, np.float32))
         return [np.flatnonzero(z).astype(np.int16).tobytes() for z in Z]
 
@@ -533,7 +541,8 @@ class HipocampoEpisodico(Hipocampo):
             if self.indice.get(viejo.clave) is viejo:
                 del self.indice[viejo.clave]
             L[j] = ep
-        self.indice[ep.clave] = ep
+        if self.con_indice:
+            self.indice[ep.clave] = ep
 
     def validos(self, a: Asamblea) -> list[Episodio]:
         return [e for e in self.episodios.get(id(a), []) if not e.refutado]
@@ -574,7 +583,7 @@ class HipocampoEpisodico(Hipocampo):
         return int(sum(a.mu.size + 6 for a in self.asambleas))
 
     def bytes_memoria(self) -> int:
-        return int(self.n_episodios() * (self.n_entrada + 4) + len(self.indice) * 2 * self.dg.k +
+        return int(self.n_episodios() * (self.n_entrada + 4) + len(self.indice) * (2 * self.dg.k if self.separacion else self.n_entrada) +
                    8 * self.floats())
 
 
