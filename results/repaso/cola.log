@@ -6251,3 +6251,27 @@ calle gotea_c 10000 igual 453.3 8.0
   return 1.0 / (1.0 + np.exp(-x))
 calle duerme_c 10000 igual 463.6 8.6
 calle suf_acc_got 10000 igual 150.7 2.4
+== 2026-12-27T19:21:00Z experiments/exp_desafios.py correr secuencia default,duerme,gotea,duerme_c,gotea_c,suf_acc,suf_acc_sin,suf_acc_got 20000-20100
+secuencia default 20000 [('carro', 18223, True, 0.419), ('bajo', 44089, True, 0.817), ('alto', 26976, True, 0.816), ('carro', 23876, True, 0.686), ('bajo', 15057, True, 1.0), ('carro', 3000, False, 1.0)] 5.2 s
+secuencia duerme 20000 [('carro', 18022, True, 0.486), ('bajo', 32847, True, 0.826), ('alto', 34738, True, 0.848), ('carro', 36628, True, 0.327), ('bajo', 15057, True, 1.0), ('carro', 3000, False, 0.733)] 8.5 s
+secuencia gotea 20000 [('carro', 18022, True, 0.493), ('bajo', 45165, True, 0.771), ('alto', 27943, True, 0.866), ('carro', 22616, True, 0.519), ('bajo', 15057, True, 0.989), ('carro', 3000, False, 0.294)] 7.2 s
+secuencia duerme_c 20000 [('carro', 18131, True, 0.45), ('bajo', 61140, True, 0.858), ('alto', 27749, True, 0.774), ('carro', 41741, True, 0.336), ('bajo', 35616, True, 0.902), ('carro', 3000, False, 0.267)] 15.5 s
+secuencia gotea_c 20000 [('carro', 18131, True, 0.45), ('bajo', 61140, True, 0.858), ('alto', 27749, True, 0.774), ('carro', 41741, True, 0.336), ('bajo', 35616, True, 0.902), ('carro', 3000, False, 0.267)] 12.3 s
+secuencia suf_acc 20000 [('carro', 18022, True, 0.493), ('bajo', 23414, True, 0.858), ('alto', 27111, True, 0.801), ('carro', 13705, True, 0.853), ('bajo', 15623, True, 0.983), ('carro', 3000, False, 0.812)] 3.3 s
+secuencia suf_acc_sin 20000 [('carro', 17093, True, 0.465), ('bajo', 29240, True, 0.858), ('alto', 74213, True, 0.843), ('carro', 15643, True, 0.881), ('bajo', 15726, True, 0.977), ('carro', 3000, False, 0.875)] 3.4 s
+secuencia suf_acc_got 20000 [('carro', 18022, True, 0.486), ('bajo', 32529, True, 0.853), ('alto', 34188, True, 0.834), ('carro', 15667, True, 0.849), ('bajo', 15783, True, 0.978), ('carro', 3000, False, 0.875)] 5.0 s
+secuencia default 20001 [('carro', 15537, True, 0.445), ('bajo', 30005, True, 0.829), ('alto', 38536, True, 0.851), ('carro', 18510, True, 0.407), ('bajo', 15165, True, 1.0), ('carro', 3000, False, 0.867)] 5.2 s
+secuencia duerme 20001 [('carro', 24789, True, 0.575), ('bajo', 40577, True, 0.817), ('alto', 30825, True, 0.845), ('carro', 25984, True, 0.47), ('bajo', 16457, True, 0.989), ('carro', 3000, False, 1.0)] 8.0 s
+secuencia gotea 20001 [('carro', 26125, True, 0.591), ('bajo', 35419, True, 0.777), ('alto', 23942, True, 0.809), ('carro', 50047, True, 0.485), ('bajo', 15165, True, 1.0), ('carro', 3000, False, 0.444)] 7.7 s
+secuencia duerme_c 20001 [('carro', 17058, True, 0.511), ('bajo', 45569, True, 0.82), ('alto', 42165, True, 0.791), ('carro', 23269, True, 0.6), ('bajo', 15165, True, 1.0), ('carro', 3000, False, 0.8)] 11.1 s
+secuencia gotea_c 20001 [('carro', 17058, True, 0.511), ('bajo', 45569, True, 0.82), ('alto', 42165, True, 0.79), ('carro', 39118, True, 0.528), ('bajo', 15165, True, 0.994), ('carro', 3000, False, 0.75)] 10.6 s
+secuencia suf_acc 20001 [('carro', 24791, True, 0.593), ('bajo', 39408, True, 0.769), ('alto', 40504, True, 0.833), ('carro', 12121, True, 0.968), ('bajo', 16012, True, 0.978), ('carro', 3000, False, 0.875)] 4.6 s
+secuencia suf_acc_sin 20001 [('carro', 17844, True, 0.463), ('bajo', 26862, True, 0.885), ('alto', 12324, True, 0.822), ('carro', 12065, True, 0.864), ('bajo', 18751, True, 0.981), ('carro', 3000, False, 0.875)] 1.9 s
+secuencia suf_acc_got 20001 [('carro', 24786, True, 0.593), ('bajo', 39224, True, 0.873), ('alto', 109075, True, 0.809), ('carro', 12350, True, 0.906), ('bajo', 16235, True, 0.983), ('carro', 3000, False, 0.455)] 7.8 s
+secuencia default 20002 [('carro', 17292, True, 0.466), ('bajo', 28211, True, 0.803), ('alto', 17897, True, 0.757), ('carro', 22179, True, 0.536), ('bajo', 15078, True, 1.0), ('carro', 3000, False, 0.8)] 3.9 s
+secuencia duerme 20002 [('carro', 18109, True, 0.444), ('bajo', 29020, True, 0.818), ('alto', 25480, True, 0.822), ('carro', 51357, True, 0.657), ('bajo', 15078, True, 0.988), ('carro', 3000, False, 0.533)] 6.6 s
+secuencia gotea 20002 [('carro', 18109, True, 0.444), ('bajo', 29020, True, 0.818), ('alto', 59322, True, 0.839), ('carro', 29520, True, 0.483), ('bajo', 15078, True, 1.0), ('carro', 3000, False, 0.8)] 7.6 s
+secuencia duerme_c 20002 [('carro', 16267, True, 0.418), ('bajo', 23625, True, 0.919), ('alto', 21615, True, 0.872), ('carro', 19540, True, 0.65), ('bajo', 15078, True, 1.0), ('carro', 3000, False, 0.5)] 6.3 s
+secuencia gotea_c 20002 [('carro', 16267, True, 0.418), ('bajo', 23625, True, 0.919), ('alto', 29927, True, 0.893), ('carro', 17135, True, 0.819), ('bajo', 15078, True, 1.0), ('carro', 3000, False, 0.625)] 9.2 s
+secuencia suf_acc 20002 [('carro', 18109, True, 0.451), ('bajo', 23691, True, 0.855), ('alto', 46676, True, 0.787), ('carro', 24131, True, 0.568), ('bajo', 15078, True, 0.994), ('carro', 3000, False, 1.0)] 5.9 s
+secuencia suf_acc_sin 20002 [('carro', 19064, True, 0.422), ('bajo', 75197, True, 0.651), ('alto', 43239, True, 0.823), ('carro', 14081, True, 0.81), ('bajo', 16904, True, 0.989), ('carro', 3000, False, 0.765)] 7.2 s
