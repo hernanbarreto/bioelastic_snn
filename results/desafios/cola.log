@@ -152,3 +152,18 @@ turnos default 11010 [('bajo', 2000, False, 0.48), ('carro', 2000, False, 0.0), 
 turnos default 11011 [('bajo', 2000, False, 0.458), ('alto', 2000, False, 0.19), ('carro', 2000, False, 0.026), ('alto', 2000, False, 0.262), ('carro', 2000, False, 0.5), ('bajo', 2000, False, 0.591)] 43.8 s
 turnos default 11012 [('carro', 2000, False, 0.0), ('alto', 2000, False, 0.262), ('bajo', 2000, False, 0.5), ('alto', 2000, False, 0.244), ('bajo', 2000, False, 0.36), ('carro', 2000, False, 0.103)] 50.3 s
 turnos default 11013 [('bajo', 2000, False, 0.417), ('alto', 2000, False, 0.293), ('carro', 2000, False, 0.019), ('bajo', 2000, False, 0.304), ('alto', 2000, False, 0.341), ('carro', 2000, False, 0.15)] 46.3 s
+turnos default 11014 [('carro', 2000, False, 0.0), ('alto', 2000, False, 0.4), ('bajo', 2000, False, 0.692), ('carro', 2000, False, 0.316), ('alto', 2000, False, 0.455), ('bajo', 2000, False, 0.864)] 45.2 s
+== 2026-12-27T00:01:08Z correr calle suf,suf_alerta 10003-10013
+calle suf 10003 [('bajo', 37522, True, 0.78), ('cruce', 14644, True, 0.982), ('bajo', 15339, True, 0.988)] 18.9 s
+calle suf_alerta 10003 [('bajo', 37522, True, 0.779), ('cruce', 14644, True, 1.0), ('bajo', 15339, True, 1.0)] 20.4 s
+calle suf 10004 [('bajo', 30035, True, 0.844), ('cruce', 24119, True, 0.972), ('bajo', 14744, True, 1.0)] 20.1 s
+calle suf_alerta 10004 [('bajo', 30035, True, 0.844), ('cruce', 18053, True, 0.965), ('bajo', 14744, True, 1.0)] 19.8 s
+calle suf 10005 [('bajo', 30061, True, 0.829), ('cruce', 15308, True, 1.0), ('bajo', 16316, True, 1.0)] 17.3 s
+calle suf_alerta 10005 [('bajo', 30061, True, 0.829), ('cruce', 15308, True, 0.994), ('bajo', 16316, True, 1.0)] 18.7 s
+calle suf 10006 [('bajo', 37164, True, 0.8), ('cruce', 15533, True, 0.995), ('bajo', 18516, True, 0.995)] 16.7 s
+calle suf_alerta 10006 [('bajo', 37164, True, 0.8), ('cruce', 15533, True, 0.995), ('bajo', 15271, True, 1.0)] 18.0 s
+calle suf 10007 [('bajo', 29739, True, 0.833), ('cruce', 15636, True, 0.966), ('bajo', 15531, True, 0.983)] 14.0 s
+calle suf_alerta 10007 [('bajo', 29739, True, 0.833), ('cruce', 15636, True, 0.977), ('bajo', 16383, True, 0.988)] 15.7 s
+calle suf 10008 [('bajo', 26525, True, 0.806), ('cruce', 15412, True, 0.994), ('bajo', 15516, True, 0.994)] 13.7 s
+calle suf_alerta 10008 [('bajo', 26525, True, 0.806), ('cruce', 15412, True, 0.966), ('bajo', 16659, True, 0.989)] 18.2 s
+calle suf 10009 [('bajo', 80000, False, 0.502), ('cruce', 19283, True, 0.947), ('bajo', 24621, True, 0.911)] 42.0 s
