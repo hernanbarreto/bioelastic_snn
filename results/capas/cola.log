@@ -299,3 +299,8 @@ nothing to commit, working tree clean
   habla [64, 64, 64] bp 87 s
   habla [64, 64, 64] bp 88 s
 == 2026-12-27T08:08:37Z python3 experiments/exp_capas.py piloto cifras
+On branch agent/capas
+Your branch is up to date with 'origin/agent/capas'.
+
+nothing to commit, working tree clean
+  cifras [105] h3c 62 s
