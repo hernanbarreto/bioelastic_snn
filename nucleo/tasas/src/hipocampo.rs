@@ -70,7 +70,7 @@ impl Default for ConfSueno {
             indice: true,
             reposo: false,
             goteo: false,
-            reserva: 0.25,
+            reserva: 0.05,
             cobra_hipocampo: false,
         }
     }
@@ -122,6 +122,7 @@ pub struct Hipocampo {
     // lugar de trabajo
     act: Vec<f32>,
     orden: Vec<u16>,
+    mayores: Vec<f32>,
     empate: Vec<i64>,
     q: Vec<u8>,
     clave_ahora: Vec<u8>,
@@ -139,6 +140,36 @@ fn huella(clave: &[u8]) -> u64 {
         h ^= h >> 29;
     }
     h
+}
+
+/// El k-ésimo mayor valor. `m` guarda los k mayores vistos, de mayor a menor; casi ningún tramo de 16 trae uno nuevo.
+fn k_esimo(a: &[f32], k: usize, m: &mut [f32]) -> f32 {
+    m.fill(f32::NEG_INFINITY);
+    let mut meter = |v: f32| {
+        if v > m[k - 1] {
+            let mut i = k - 1;
+            while i > 0 && m[i - 1] < v {
+                m[i] = m[i - 1];
+                i -= 1;
+            }
+            m[i] = v;
+        }
+        m[k - 1]
+    };
+    let mut corte = f32::NEG_INFINITY;
+    let tramos = a.chunks_exact(16);
+    let resto = tramos.remainder();
+    for t in tramos {
+        if t.iter().fold(false, |h, v| h | (*v > corte)) {
+            for v in t {
+                corte = meter(*v);
+            }
+        }
+    }
+    for v in resto {
+        corte = meter(*v);
+    }
+    corte
 }
 
 impl Hipocampo {
@@ -171,6 +202,7 @@ impl Hipocampo {
             guardados: 0,
             act: vec![0.0; c.n_dg],
             orden: Vec::with_capacity(c.n_dg),
+            mayores: vec![0.0; c.k_dg],
             empate: vec![0; c.k_dg],
             q: vec![0; n],
             clave_ahora: vec![0; largo_clave],
@@ -191,19 +223,25 @@ impl Hipocampo {
         }
         sgemv(&self.dg, x, &mut self.act);
         let (act, k) = (&self.act, self.c.k_dg);
+        let corte = k_esimo(act, k, &mut self.mayores);
         self.orden.clear();
-        self.orden.extend(0..self.c.n_dg as u16);
-        // de mayor a menor; con un empate, el índice menor
-        let orden = |a: &u16, b: &u16| act[*b as usize].total_cmp(&act[*a as usize]).then(a.cmp(b));
-        let (_, corte, resto) = self.orden.select_nth_unstable_by(k - 1, orden);
-        let corte = act[*corte as usize];
-        if resto.iter().any(|u| act[*u as usize] == corte) && fx.desempatar(act, &mut self.empate) {
-            for (o, i) in self.orden.iter_mut().zip(&self.empate) {
-                *o = *i as u16;
+        self.orden.extend((0..act.len() as u16).filter(|u| act[*u as usize] >= corte));
+        if self.orden.len() > k {
+            // un empate en el borde: lo decide NumPy, o el índice menor
+            if fx.desempatar(act, &mut self.empate) {
+                self.orden.clear();
+                self.orden.extend(self.empate.iter().map(|i| *i as u16));
+                self.orden.sort_unstable();
+            } else {
+                let mut lugar = k - self.orden.iter().filter(|u| act[**u as usize] > corte).count();
+                self.orden.retain(|u| {
+                    let entra = act[*u as usize] > corte || lugar > 0;
+                    lugar -= (entra && act[*u as usize] == corte) as usize;
+                    entra
+                });
             }
         }
-        let activas = &mut self.orden[..k];
-        activas.sort_unstable();
+        let activas = &self.orden[..k];
         for (b, u) in self.clave_ahora.chunks_exact_mut(2).zip(activas.iter()) {
             b.copy_from_slice(&u.to_le_bytes());
         }

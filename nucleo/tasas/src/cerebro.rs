@@ -1,6 +1,8 @@
 //! El cerebro (`mundo/cerebro.py`, CerebroTasas): percibir, aprender, actuar, la compuerta de la plasticidad y el sueño de episodios.
 //! Nada reserva memoria en un paso; solo abrir una asamblea nueva del hipocampo.
 
+use std::collections::VecDeque;
+
 use crate::azar::Azar;
 use crate::blas::{ddot, dgemv};
 use crate::hipocampo::{ConfSueno, Hipocampo, Vigilancia};
@@ -65,6 +67,9 @@ pub struct ConfCerebro {
     pub tau_explorar: f64,
     pub silencio: bool,
     pub sustento: bool,
+    /// Control de la dirección del sesgo de explorar: aprende con el delta de un momento al azar de los últimos 1 000. La semilla del sorteo.
+    #[serde(default)]
+    pub explorar_azar: Option<u64>,
     pub suficiencia: Option<ConfSuficiencia>,
     pub precios: [f64; 3],
     pub sin: Vec<String>,
@@ -139,6 +144,9 @@ struct Sin {
     modo: bool,
 }
 
+/// Cuántos momentos guarda el control de `explorar_azar`.
+const BARAJA: usize = 1000;
+
 /// El crítico de lo desconocido y las preferencias de explorar.
 #[derive(Clone)]
 struct Explora {
@@ -150,6 +158,7 @@ struct Explora {
     v: Option<f64>,
     p: f64,
     delta: f64,
+    baraja: Option<(Azar, VecDeque<f64>)>,
     wx: Vec<f64>,
     b: Vec<f64>,
 }
@@ -283,6 +292,9 @@ impl Cerebro {
             "alostatica_informacion" => Compuerta::AlostaticaInformacion,
             x => return Err(format!("compuerta {x:?} desconocida")),
         };
+        if c.explorar_azar.is_some() && !(c.explorar > 0.0) {
+            return Err("explorar_azar pide explorar".into());
+        }
         if n_acc < 2 {
             return Err("hacen falta al menos 2 actos".into());
         }
@@ -361,7 +373,7 @@ impl Cerebro {
             if c.suficiencia.is_none() || c.plasticidad != "completa" || c.sueno.as_ref().is_some_and(|s| s.reposo) {
                 return Err("ramas pide la suficiencia y toda la plasticidad, y no se combina con el sueño solo en reposo".into());
             }
-            if c.sueno.is_some() && !ramas_accion {
+            if c.sueno.as_ref().is_some_and(|s| !s.goteo) && !ramas_accion {
                 return Err("ramas en toda la red no se combinan con el sueño".into());
             }
         }
@@ -377,6 +389,7 @@ impl Cerebro {
             v: None,
             p: 1.0,
             delta: 0.0,
+            baraja: c.explorar_azar.map(|s| (Azar::semilla(s), VecDeque::with_capacity(BARAJA + 1))),
             wx: vec![0.0; n_acc * nf],
             b: vec![0.0; n_acc],
         });
@@ -993,6 +1006,15 @@ impl Cerebro {
     }
 
     pub fn aprender(&mut self, delta: f64, ganancia: f64) {
+        if let Some((q, azar, cola)) = self.expl.as_mut().and_then(|q| q.baraja.take().map(|(a, c)| (q, a, c))) {
+            let (mut azar, mut cola) = (azar, cola);
+            cola.push_back(q.delta);
+            if cola.len() > BARAJA {
+                cola.pop_front();
+            }
+            q.delta = cola[azar.entero(cola.len())];
+            q.baraja = Some((azar, cola));
+        }
         if self.pendientes > 0 || self.sabe() {
             return;
         }

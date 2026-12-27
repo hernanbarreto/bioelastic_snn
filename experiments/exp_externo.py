@@ -276,7 +276,15 @@ class RedTasas:
             from bioelastic.dendritas.repaso import Sueno, SuenoPorNecesidad
             if "theta_on" in sueno:
                 # etapa 5, novena prueba (README 6.23): el sueño lo dispara el olvido detectado
-                self.sueno = SuenoPorNecesidad(sizes[0], seed, **sueno)
+                from bioelastic.dendritas.tope import bytes_corteza
+                self.rest = None
+                if sueno.get("restituye"):          # el sueño devuelve la actividad de las ocultas (candidata; restituir.py)
+                    from bioelastic.dendritas.restituir import Restitucion
+                    if sueno["restituye"] == "leidas":
+                        raise ValueError("en los bancos no hay acción que lea: todas o ultima")
+                    self.rest = Restitucion(sizes, sueno["restituye"], sueno.get("sonda_actividad", False))
+                    sueno = {**{k: v for k, v in sueno.items() if k not in ("restituye", "sonda_actividad")}, "n_act": self.rest.n_act}
+                self.sueno = SuenoPorNecesidad(sizes[0], seed, bytes_corteza=bytes_corteza(self), **sueno)
                 self.sn = True
             else:
                 self.sueno = Sueno(sizes[0], seed, **sueno)
@@ -362,6 +370,8 @@ class RedTasas:
             # olvido; el cambio sináptico relativo se lleva como medida descriptiva
             from bioelastic.dendritas.proyeccion import error_de_anticipacion
             self.sueno.vigilia(E[0], y)
+            if self.rest is not None:
+                self.sueno.hip.actividad(self.rest.actividad(E))
             self.sueno.hip.error_real(y, error_de_anticipacion(E[-1], y))
             cambio = self._plasticidad(E, T, despierto=True, medir=True)
             if self.sueno.vig.vigilia(n, cambio) and self.sueno.vig.sondear(self.sueno.hip, self._error_sonda):
@@ -418,9 +428,13 @@ class RedTasas:
     def _error_sonda(self, X, y):
         """Error de anticipación de la corteza sobre muestras generadas, sin plasticidad."""
         from bioelastic.dendritas.proyeccion import error_de_anticipacion
-        return error_de_anticipacion(self.forward(np.asarray(X, self.f32))[-1], y)
+        E = self.forward(np.asarray(X, self.f32))
+        err = error_de_anticipacion(E[-1], y)
+        if self.sn and self.rest is not None and self.rest.sonda:
+            err = err + self.rest.distancia(E, self.sueno.hip.tocados)
+        return err
 
-    def _plasticidad(self, E, T, despierto=True, medir=False):
+    def _plasticidad(self, E, T, despierto=True, medir=False, episodios=None):
         """La regla de la capa (H3c, fa, dfa, bp) con la traza proyectada si hay proyección. Dormida,
         la red no observa: el circuito lateral no aprende ni cambia sus estadísticas (tampoco el de
         la velocidad por modo). Con medir, devuelve el cambio sináptico relativo sum_l |dW_l| / |W_l|."""
@@ -429,6 +443,8 @@ class RedTasas:
             cad.paso(x, n)
         ph = self.ph
         D = self.deltas(E, T)
+        if episodios is not None:
+            D = self.rest.deltas(D, E, episodios)
         first = self.L if self.regla == "res" else 1
         cambio = 0.0
         if self.vm is not None:
@@ -464,10 +480,15 @@ class RedTasas:
     def _repasar(self, Xg, yg):
         E = self.forward(Xg.astype(self.f32))
         from bioelastic.dendritas.proyeccion import error_de_anticipacion
-        self.sueno.hip.repaso_error(error_de_anticipacion(E[-1], yg))
+        err, eps = error_de_anticipacion(E[-1], yg), None
+        if self.sn and self.rest is not None:
+            eps = self.sueno.hip.elegidos
+            if self.rest.sonda:
+                err = err + self.rest.distancia(E, eps)
+        self.sueno.hip.repaso_error(err)
         T = np.zeros((len(yg), self.sizes[-1]), self.f32)
         T[np.arange(len(yg)), yg] = 1.0
-        self._plasticidad(E, T, despierto=False)
+        self._plasticidad(E, T, despierto=False, episodios=eps)
 
     def dormir_por_necesidad(self, lote):
         """Un sueño por necesidad (README 6.23): repasa en lotes, rechequea el olvido de la alarma
@@ -649,7 +670,7 @@ class MLPRelu:
 
 
 CLAVES_SN = ("k", "memoria", "por_asamblea", "n_dg", "k_dg", "n_sonda", "theta_on", "theta_off", "muestras", "max_ausentes", "n_ausente", "max_repasos",
-             "chequeo", "margen_fiel", "theta_ctx", "prioridad", "separacion", "indice")
+             "chequeo", "margen_fiel", "acotado", "restituye", "sonda_actividad", "theta_ctx", "prioridad", "separacion", "indice")
 
 
 def base(aprendiz: str) -> str:
@@ -754,6 +775,9 @@ def correr(banco: str, aprendiz: str, hp: dict, semilla: int, fase: str = "med",
     ev = todas[a0:a1]
     sizes = [784, *spec["ocultas"], 10]
     net = construir(aprendiz, sizes, hp, 20_000 + semilla, xi=spec["xi_si"])
+    if os.environ.get("BIOELASTIC_NUCLEO") == "1" and isinstance(net, RedTasas):        # la misma red, con lo pesado en Rust
+        from bioelastic.dendritas.nucleo_externo import acelerar
+        net = acelerar(net)
     B = 1 if base(aprendiz) == "h3c_b1" else spec["lote"]
     K = len(ev)
     t0 = time.process_time()

@@ -40,7 +40,7 @@ impl Default for ConfRamas {
             reconoce: None,
             practica: false,
             mantiene: false,
-            igual: 0.15,
+            igual: 0.08,
             n_casos: 32,
             papelera: false,
         }

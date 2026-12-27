@@ -1,9 +1,10 @@
 # Código de terceros
 
-El núcleo reproduce algoritmos de dos proyectos, los dos con licencia BSD de 3 cláusulas. No incluye sus binarios.
+El núcleo reproduce algoritmos de NumPy y de OpenBLAS, los dos con licencia BSD de 3 cláusulas.
+No incluye sus binarios.
 
-- **NumPy** (Copyright (c) 2005-2025, NumPy Developers): `src/zigurat.rs` (las tablas de la normal), `src/azar.rs` (SeedSequence, PCG64 y
-  las distribuciones), `src/suma.rs` (la suma por pares) y `exp32` en `src/mate.rs`. PCG64: Copyright 2014 Melissa O'Neill, licencia MIT.
+- **NumPy** (Copyright (c) 2005-2025, NumPy Developers): `src/zigurat.rs` (las tablas de la normal), `src/azar.rs` (SeedSequence, PCG64,
+  Mersenne Twister y las distribuciones), `src/suma.rs` (la suma por pares) y `exp32` en `src/mate.rs`. PCG64: Copyright 2014 Melissa O'Neill, licencia MIT.
 - **OpenBLAS** (Copyright (c) 2011-2014, The OpenBLAS Project): `src/blas.rs` sigue el orden de operaciones de los núcleos de Haswell.
 
 Las funciones exp, tanh y arcotangente de NumPy para AVX-512 vienen de la biblioteca SVML de Intel. No se copiaron: el núcleo las llama

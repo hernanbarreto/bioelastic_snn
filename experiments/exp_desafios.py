@@ -25,7 +25,9 @@ from scipy import stats
 
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
+from bioelastic.dendritas.tope import ACOTADO  # noqa: E402
 from bioelastic.mundo import desafios as D  # noqa: E402
+from bioelastic.mundo.cerebro import SUENO_DEFECTO  # noqa: E402
 from bioelastic.mundo import pong as PG  # noqa: E402
 
 CRIT = RAIZ / "experiments" / "desafios_criterios.json"
@@ -67,7 +69,19 @@ CONDICIONES["duerme"] = {}
 for _n, _r in {"acc": {}, "acc_rec": dict(reconoce="previo"), "acc_rec2": dict(reconoce="ahora"), "acc_pra": dict(practica=True),
                "acc_rec_pra": dict(reconoce="previo", practica=True), "acc_rec2_pra": dict(reconoce="ahora", practica=True)}.items():
     CONDICIONES[f"suf_{_n}"] = dict(suficiencia=True, ramas=dict(maximo=8, donde="accion", **_r))
+# repasar sin dormir (CerebroTasas._gotear), y las dos formas cobrando lo que el hipocampo no cobraba (README 6.38); «default» es nada, sin sueño
+_GOTA = {**SUENO_DEFECTO, "goteo": True}
+CONDICIONES.update(gotea=dict(sueno=_GOTA), gotea_c=dict(sueno={**_GOTA, "cobra_hipocampo": True}),
+                   duerme_c=dict(sueno={**SUENO_DEFECTO, "cobra_hipocampo": True}), suf_acc_got={**CONDICIONES["suf_acc"], "sueno": _GOTA})
 CONDICIONES["suf_acc_sin"] = {**CONDICIONES["suf_acc"], "sueno": None}      # control: la misma, sin sueño
+# el mantenimiento de las ramas al entrar en reposo (ramas.py), sobre cualquier forma que quede; _tope suma el hipocampo con tope (tope.py)
+for _c in [c for c in CONDICIONES if c.startswith(("suf_ram", "suf_acc")) and "azar" not in c and "pra" not in c]:
+    CONDICIONES[_c + "_man"] = {**(_k := CONDICIONES[_c]), "ramas": {**(_k["ramas"] if isinstance(_k["ramas"], dict) else {"maximo": _k["ramas"]}),
+                                                                     "mantiene": True, "papelera": True}}
+    if _k.get("sueno", SUENO_DEFECTO) is not None:
+        CONDICIONES[_c + "_man_tope"] = {**CONDICIONES[_c + "_man"], "sueno": {**(_k.get("sueno") or SUENO_DEFECTO), "acotado": dict(ACOTADO)}}
+for _c in ("suf_ram_rec", "suf_ram_rec2"):           # con ramas en toda la red el repaso solo puede mover la rama abierta
+    CONDICIONES[_c + "_man_got"] = {**CONDICIONES[_c + "_man"], "sueno": _GOTA}
 COBRO = {"grande": 32 / 146}
 P_SPK, P_SYN = 1.0e-6, 4.0e-8
 
@@ -156,9 +170,8 @@ def examinar(ag, d: dict, semilla: int, pasos: int, ojo: str = "comun", cobro: f
 
 def sola(ag, r, d: dict, semilla: int, pasos: int, ojo: str = "comun", cobro: float = 1.0) -> float:
     """El acierto de una rama guardada, sola y con la corteza de este momento: si la corteza que comparte la sigue sirviendo."""
-    i = next(i for i, q in enumerate(ag.red.ram.R) if q is r)
     q = copy.deepcopy(ag)
-    q.red.ram._abrir(q.red.ram.R[i])
+    q.red.ram._abrir(r)
     q.red.ram = None
     return examinar(q, d, semilla, pasos, ojo, cobro)["acierto"]
 
@@ -205,6 +218,7 @@ def vivir(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
     c0, w0 = cuentas(ag), pesos(ag.red)
     cs, ws, fs, ts = c0, w0, 0, 0
     pi, fotos, archivo, visto = [], {}, {}, np.zeros(ag.red.red.sizes[0])
+    borradas = []               # con mantenimiento: lo que sabía cada rama borrada y lo mejor que quedó, por desafío
     lectura, H = [], 0          # ramas solo en la acción: cada rama que alcanza, sola, al guardarla y al cerrar la secuencia
     cada, cobro = opc.get("serie", 0), COBRO.get(cond, 1.0)
     while not m.fin:
@@ -214,6 +228,14 @@ def vivir(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
             if r is not None and r.alcanza and not any(r is q["rama"] for q in lectura):
                 lectura.append({"rama": r, "desafio": G[k]["nombre"], "t": m.t,
                                 "recien": sola(ag, r, C["desafios"][G[k]["nombre"]], semilla, opc["examen"], m.ojo, cobro)})
+        while ag.red.ram is not None and ag.red.ram.papelera:
+            t_, que, r_ = ag.red.ram.papelera.pop(0)
+            n_ = opc.get("examen_borradas", 4000)
+            v_ = {x: [sola(ag, r_, C["desafios"][x], semilla, n_, m.ojo, cobro),
+                      max([sola(ag, q, C["desafios"][x], semilla, n_, m.ojo, cobro) for q in ag.red.ram.R], default=0.0)]
+                  for x in dict.fromkeys(d["nombre"] for d in G[:k + 1])}
+            borradas.append({"t": m.t, "que": que, "completa": bool(r_.alcanza), "acierto": v_,
+                             "se_pierde": max(max(0.0, a_ - b_) for a_, b_ in v_.values())})
         if opc.get("politica") and k == 0 and m.t % 7 == 0:       # percepciones del primer desafío, las últimas 600
             X = (X + [np.concatenate([D.Interfaz(m.ojo).codificar(o, ag.accion), ag._extra])])[-600:]
         if opc.get("fotos"):
@@ -247,6 +269,12 @@ def vivir(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
                 if opc.get("injerto") and ag.red.ram is None and todo and k > 0 and G[k]["nombre"] != n1 and n1 in fotos:
                     r["injerto"] = {x: examinar(injertar(ag, fotos[n1], x), C["desafios"][n1], semilla, opc["examen"], m.ojo, cobro)
                                     for x in ("accion", "corteza")}
+                    if X:       # lo que elige la acción vieja, y lo que responden las ocultas, con la corteza de entonces y con la de ahora
+                        v = injertar(injertar(ag, fotos[n1], "accion"), fotos[n1], "corteza")
+                        a_, b_ = politica(v, X), politica(injertar(ag, fotos[n1], "accion"), X)
+                        n_ = [congelar(q_).red for q_ in (v, ag)]
+                        h_ = [np.array([(q_.percibir(x, None), q_.h.copy())[1] for x in X]) for q_ in n_]
+                        r["lectura_vieja"] = {"politica": float(0.5 * np.abs(a_ - b_).sum(1).mean()), "actividad": float(np.abs(h_[0] - h_[1]).mean())}
                 fotos.setdefault(G[k]["nombre"], foto(ag.red))
                 r["sabe"] = {x: examinar(ag, C["desafios"][x], semilla, opc["examen"], m.ojo, cobro) for x in vistos}
             if opc.get("fotos") and cond == "default" and f["domina"] and G[k]["nombre"] not in archivo:
@@ -277,6 +305,9 @@ def vivir(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
     if ag.red.ram is not None:
         q = ag.red.ram
         out["ramas"] = q.historia
+        if q.mantiene:
+            out["mantenimiento"] = {"borradas": borradas, "medidas": q.medidas}
+            out["bytes_hipocampo"] = ag.red.hip.bytes_memoria() if ag.red.hip is not None else 0
         if q.practica is not None:
             out["practica"] = {"oportunidades": q.practica.practicado, "fallos_practicando": q.practica.pagados[0],
                                "fallos_en_sus_turnos": q.practica.pagados[1], "adopta": sum(h[1] == "adopta" for h in q.historia)}
@@ -286,7 +317,7 @@ def vivir(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
                                   "borradas": sum(h[1] == "borra" for h in q.historia)}
     if ag.red.ram_accion:
         out["lectura"] = [{x: y for x, y in q.items() if x != "rama"} for q in lectura]
-    out["sueno"] = {x: ag.red.cuenta[x] for x in ("repasos", "pasos_dormido", "alarmas")}
+    out["sueno"] = {**{x: ag.red.cuenta[x] for x in ("repasos", "pasos_dormido", "alarmas", "sondas", "eventos")}, **ag.red.hip_sin_cobrar}
     if pi:      # cuánto cambió lo que elige, en la zona cambiada y en el resto (distancia de variación total)
         z = np.array([x[D.SITIO_CRUCE:PG.N_SITIOS].any() for x in X])
         tv = lambda a, b, s: float(0.5 * np.abs(a[s] - b[s]).sum(1).mean()) if s.any() else None  # noqa: E731
@@ -296,14 +327,14 @@ def vivir(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
 
 
 def vivir_nucleo(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
-    """La misma vida en Rust (README 4.4), bit a bit. nucleo.SinNucleo si la condición tiene una pieza que no está."""
+    """La misma vida en Rust (README 4.6), bit a bit. nucleo.SinNucleo si la condición tiene una pieza que no está."""
     from bioelastic.mundo import nucleo
     C = C or criterios()
     opc, t0 = C["guiones"][nombre], time.time()
     archivar = bool(opc.get("fotos")) and cond == "default"
     p = nucleo.pedido_desafios(guion(nombre, semilla, C), len(opc["fases"]), C["desafios"], semilla, cerebro=CONDICIONES[cond],
                                ojo=opc.get("ojo", "comun"), cobro=COBRO.get(cond, 1.0), fotos=archivar,
-                               **{k: opc[k] for k in ("examen", "serie", "adelanto", "injerto", "politica") if k in opc})
+                               **{k: opc[k] for k in ("examen", "serie", "adelanto", "injerto", "politica", "examen_borradas") if k in opc})
     r = nucleo.vidas_desafios([p])[0]
     archivo = r.pop("fotos", None)
     if archivo:
@@ -615,6 +646,66 @@ def leer_convivencia() -> dict:
     return out
 
 
+def forma_que_queda() -> tuple[str, dict]:
+    """La regla de la enmienda 6: ramas solo en la acción si ganan el olvido contra el default y no dañan contra las ramas en toda la red;
+    si no, en toda la red. Y con reconocer si gana en las visitas sin dañar."""
+    o = leer_convivencia()
+    a, ar, t, tr = resolver("ACC,ACC_REC,RAMAS,RECONOCE")
+
+    def estados(q):
+        v = q["visitas"]
+        return [q["carro_tras_los_nuevos"]["estado"], *(v[x]["estado"] for x in v if x != "energia_aprender")]
+    acc = o[f"{a} contra duerme"]["carro_tras_los_nuevos"]["estado"] == "gana" and "daña" not in estados(o[f"{a} contra {t}"])
+    if acc:
+        e = estados(o[f"{ar} contra {a}"])
+    else:       # la misma comparación, en toda la red
+        M = list(criterios()["enmienda_6"]["semillas"]["secuencia"].values())
+        v = leer_visitas(cargar("secuencia", tr, M), cargar("secuencia", t, M), techo=True)
+        e = [v[x]["estado"] for x in v if x != "energia_aprender"]
+    rec = "gana" in e and "daña" not in e
+    return (ar if rec else a) if acc else (tr if rec else t), {"acc": acc, "reconoce": rec}
+
+
+def lo_que_se_pierde(vidas: list[list[dict]], sabia: float = 0.7) -> dict:
+    """De lo que sabía cada rama borrada, cuánto menos sabe la mejor que queda: media por vida, con su signo, porque el examen tiene ruido
+    para los dos lados. ic: cota de la media."""
+    v = [[a - b for z in V for a, b in z["acierto"].values() if a >= sabia] for V in vidas]
+    m = [float(np.mean(z)) for z in v if z]
+    d = [x for z in v for x in z]
+    return {"vidas": len(m), "casos": len(d), "media": float(np.mean(m)) if m else 0.0, "ic": ic(m),
+            "pierde_mas_de_0.1": float(np.mean(np.array(d) > 0.1)) if d else 0.0, "gana_mas_de_0.1": float(np.mean(np.array(d) < -0.1)) if d else 0.0}
+
+
+def leer_mantenimiento() -> dict:
+    """Las ramas que quedan, con mantenimiento y sin él (repaso_criterios.json, mantenimiento)."""
+    C, R = criterios(), json.loads((RAIZ / "experiments" / "repaso_criterios.json").read_text())["mantenimiento"]
+    M, f = {g: list(v.values()) for g, v in R["semillas"].items()}, C["eleccion"]["forma"]
+    L = lambda g, c: cargar(g, c, M[g])  # noqa: E731
+
+    def a_prueba(r):            # pasos a prueba en ramas que terminan cayendo; los de la que se sostiene no se pierden
+        H = r["ramas"]
+        return float(sum(H[i + 1][0] - h[0] for i, h in enumerate(H[:-1]) if h[1] == "prueba" and H[i + 1][1] != "alcanza"))
+    out = {}
+    for p in [x for x in (f + "_man", f + "_man_tope") if x in CONDICIONES]:
+        A, B = L("secuencia", p), L("secuencia", f)
+        S = sorted(set(A) & set(B))
+        if len(S) < 2:
+            continue
+        v = lambda R_, g: [g(R_[s]) for s in S]  # noqa: E731, B023
+        Q = [b for s in S for b in A[s]["mantenimiento"]["borradas"]]
+        out[p] = {"n": len(S), "visitas": leer_visitas(A, B, techo=True), "aprender": leer_aprender("secuencia", A, B, C),
+                  "pasos_a_prueba": comparar(v(A, a_prueba), v(B, a_prueba), -1),
+                  "ramas_al_final": comparar(*(v(R_, lambda r: r["ramas_guardadas"]["total"]) for R_ in (A, B)), -1),
+                  "borradas": {q: sum(b["que"] == q for b in Q) for q in ("olvida", "junta")},
+                  "se_pierde": lo_que_se_pierde([A[s]["mantenimiento"]["borradas"] for s in S]),
+                  "quietud": {g: leer_quietud(L(g, p), L(g, f), techo=True) for g in ("quietud", "quietud_carro")},
+                  "calle": leer_calle(L("calle", p), L("calle", f), C),
+                  "bytes_hipocampo": float(np.mean([A[s]["bytes_hipocampo"] for s in S]))}
+    (SALIDA / "informe_mantenimiento.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    print(json.dumps(_redondo(out), indent=1, ensure_ascii=False))
+    return out
+
+
 def informe(piezas=None) -> dict:
     C = criterios()
     M = {g: list(v.values()) for g, v in C["semillas_medicion"].items()}
@@ -771,7 +862,9 @@ def fijar(que: str) -> None:
             sys.exit("falta elegir la forma de reconocer (cola_reconocer.sh)")
     elif que in E:
         return
-    if que == "alto":
+    if que == "forma":
+        E["forma"], E["forma_por"] = forma_que_queda()
+    elif que == "alto":
         F = [x for n in (4, 6, 8) for x in faltan(f"piloto_alto{n}", ["default"], (a, b))]
         if F:
             sys.exit(f"faltan vidas piloto: {F}")
@@ -826,8 +919,10 @@ def resolver(conds: str) -> list[str]:
     acc = lambda k: str(E.get(k)).replace("_ram", "_acc")  # noqa: E731
     v = {"PIEZA": E.get("pieza"), "PROTECCION": E.get("proteccion"), "TAU3": str(E.get("proteccion")).replace("_con", "_con3"),
          "RECONOCE": E.get("reconoce"), "PRACTICA": f"{E.get('reconoce')}_pra", "RAMAS": E.get("ramas"), "RAMAS_AZAR": f"{E.get('ramas')}_azar",
-         "ACC": acc("ramas"), "ACC_SIN": acc("ramas") + "_sin", "ACC_REC": acc("reconoce")}
+         "ACC": acc("ramas"), "ACC_SIN": acc("ramas") + "_sin", "ACC_REC": acc("reconoce"),
+         "FORMA": E.get("forma"), "FORMA_MAN": f"{E.get('forma')}_man", "FORMA_MAN_TOPE": f"{E.get('forma')}_man_tope"}
     out = list(dict.fromkeys(v.get(c, c) for c in conds.split(",")))
+    out = [c for c in out if c in CONDICIONES or not c.endswith("_man_tope")]         # sin hipocampo no hay qué soltar
     if any(c not in CONDICIONES for c in out):
         sys.exit(f"condición sin definir: {out}")
     return out
@@ -840,4 +935,4 @@ if __name__ == "__main__":
     elif sys.argv[1] == "fijar":
         fijar(sys.argv[2])
     else:
-        {"validez": validez, "informe": informe, "piloto": piloto, "refutar": refutar, "reconocer": leer_reconocer, "practicar": leer_practica, "convivencia": leer_convivencia}[sys.argv[1]]()
+        {"validez": validez, "informe": informe, "piloto": piloto, "refutar": refutar, "reconocer": leer_reconocer, "practicar": leer_practica, "convivencia": leer_convivencia, "mantenimiento": leer_mantenimiento}[sys.argv[1]]()

@@ -47,6 +47,28 @@ struct Modos {
     al_dia: Vec<bool>,
 }
 
+#[derive(Deserialize, Clone, Copy, PartialEq)]
+#[serde(rename_all = "lowercase")]
+enum Blanco {
+    Propia,
+    Estado,
+    Barajado,
+}
+
+/// Cada capa anticipa el estado que viene de la de abajo.
+#[derive(Deserialize)]
+struct Siguiente {
+    blanco: Blanco,
+    eta_p: f64,
+    peso: Vec<f32>,
+    /// Si hay un estado de antes, y cuántos guardados tiene el control barajado.
+    con_antes: bool,
+    guardados: usize,
+}
+
+/// Los últimos estados que guarda el control barajado.
+const GUARDA: usize = 200;
+
 #[derive(Deserialize)]
 struct Conf {
     n_in: usize,
@@ -65,6 +87,7 @@ struct Conf {
     vueltas: usize,
     control: Option<Control>,
     modos: Option<Modos>,
+    siguiente: Option<Siguiente>,
     /// Por miembro: eta, relevo, directo, abajo y kp.
     eta: Vec<f32>,
     relevo: Vec<f32>,
@@ -114,8 +137,19 @@ struct Miembro<'a> {
     y0: Vec<&'a mut [f32]>,
     f0: Option<&'a mut [f32]>,
     lat: Vec<Lateral<'a>>,
+    /// Por capa: la predicción propia de la de abajo, lo que anticipa esta, su sesgo y la vuelta de ese error.
+    sig: Vec<[&'a mut [f32]; 4]>,
+    /// La percepción y las ocultas de la muestra anterior, y los guardados, un estado después de otro.
+    antes: &'a mut [f32],
+    guardados: &'a mut [f32],
+    con_antes: bool,
+    n_guardados: usize,
     xs: &'a [f32],
     ys: &'a [i64],
+    sigue: &'a [u8],
+    llega: &'a [u8],
+    /// Cuál de los guardados usa el control barajado en cada muestra.
+    baraja: &'a [i64],
     ok: &'a mut [u8],
 }
 
@@ -178,8 +212,25 @@ unsafe fn miembro<'a>(c: &Conf, s: usize, p: &[*mut c_void]) -> Miembro<'a> {
                 });
             }
         }
+        let (mut sig, mut antes, mut guardados): (Vec<[&mut [f32]; 4]>, &mut [f32], &mut [f32]) = (vec![], &mut [], &mut []);
+        if let Some(q) = &c.siguiente {
+            for j in 0..l {
+                let (m, n) = (ent[j], c.n[j]);
+                sig.push([p.sigue(m * m), p.sigue(m * n), p.sigue(m), p.sigue(m * n)]);
+            }
+            let t = c.n_in + c.n.iter().sum::<usize>();
+            antes = p.sigue(t);
+            if q.blanco == Blanco::Barajado {
+                guardados = p.sigue(GUARDA * t);
+            }
+        }
         Miembro {
             s,
+            sig,
+            antes,
+            guardados,
+            con_antes: c.siguiente.as_ref().is_some_and(|q| q.con_antes),
+            n_guardados: c.siguiente.as_ref().map_or(0, |q| q.guardados),
             w,
             b,
             y,
@@ -193,6 +244,9 @@ unsafe fn miembro<'a>(c: &Conf, s: usize, p: &[*mut c_void]) -> Miembro<'a> {
             lat,
             xs: p.sigue(c.muestras * c.n_in),
             ys: p.sigue(c.muestras),
+            sigue: p.sigue(c.muestras),
+            llega: p.sigue(c.muestras),
+            baraja: p.sigue(c.muestras),
             ok: p.sigue(c.muestras),
         }
     }
@@ -225,6 +279,10 @@ struct Trabajo {
     u: Vec<f32>,
     v: Vec<f32>,
     u8: Vec<f64>,
+    /// El estado que llegó, lo que falta anticipar de él y un lugar de paso.
+    viene: Vec<f32>,
+    err: Vec<f32>,
+    v2: Vec<f32>,
     xh: Vec<f32>,
     x8: Vec<f64>,
     y8: Vec<f64>,
@@ -303,6 +361,9 @@ impl Trabajo {
             u: vec![0.0; mx],
             v: vec![0.0; mx],
             u8: vec![0.0; mx],
+            viene: vec![0.0; if c.siguiente.is_some() { c.n_in + t } else { 0 }],
+            err: vec![0.0; mx],
+            v2: vec![0.0; mx],
             xh: vec![0.0; mx],
             x8: vec![0.0; mx],
             y8: vec![0.0; mx],
@@ -426,10 +487,10 @@ impl Miembro<'_> {
         }
     }
 
-    fn deltas(&self, c: &Conf, t: &mut Trabajo, k: usize, x: &[f32], clase: usize, fx: &Funciones) {
+    fn deltas(&self, c: &Conf, t: &mut Trabajo, k: usize, x: &[f32], clase: usize, llega: bool, fx: &Funciones) {
         for (i, (d, o)) in t.dl[k].iter_mut().zip(&t.o[k]).enumerate() {
             let v = (i == clase) as u8 as f32 - o;
-            *d = if v.is_nan() { 0.0 } else { v.clamp(f32::MIN, f32::MAX) };
+            *d = if !llega || v.is_nan() { 0.0 } else { v.clamp(f32::MIN, f32::MAX) };
         }
         if c.regla == Regla::Res {
             return;
@@ -472,8 +533,14 @@ impl Miembro<'_> {
 
     /// La traza de la entrada de la capa j con los modos fuertes frenados, en `xh` con el 1 al final; y el circuito observa.
     fn traza(&mut self, c: &Conf, t: &mut Trabajo, k: usize, j: usize, x: &[f32], pedir: AlDia) {
+        // el lugar de trabajo sale un momento para leer la actividad y escribir la traza a la vez
+        let (e, corte) = (std::mem::take(&mut t.e[k]), std::mem::take(&mut t.corte));
+        self.frenar(c, t, j, entrada(c, &corte, x, &e, j), true, pedir);
+        (t.e[k], t.corte) = (e, corte);
+    }
+
+    fn frenar(&mut self, c: &Conf, t: &mut Trabajo, j: usize, g: &[f32], observar: bool, pedir: AlDia) {
         let m = c.modos.as_ref().unwrap();
-        let g = entrada(c, &t.corte, x, &t.e[k], j);
         let q = &mut self.lat[j];
         let n = q.n;
         if !q.al_dia {
@@ -490,7 +557,9 @@ impl Miembro<'_> {
         };
         // SEGURIDAD: un f64 cada uno.
         let (pot, potencia) = unsafe { (&mut *q.pot, &mut *q.potencia) };
-        fila.copy_from_slice(xh);
+        if observar {
+            fila.copy_from_slice(xh);
+        }
         for (a, b) in x8.iter_mut().zip(&*xh) {
             *a = *b as f64;
         }
@@ -508,6 +577,9 @@ impl Miembro<'_> {
             for ((p, x), f) in xh.iter_mut().zip(&*x8).zip(&*freno) {
                 *p = (x - f) as f32;
             }
+            if !observar {
+                return;
+            }
             let w = 1.0 - (1.0 - m.a);
             for (l, y) in q.lam.iter_mut().zip(&*y) {
                 *l += w * (y * y - *l);
@@ -515,6 +587,9 @@ impl Miembro<'_> {
             *pot += w * (p - *pot);
             *potencia += (1.0 - (1.0 - 1e-3)) * (p - *potencia);
         } else {
+            if !observar {
+                return;
+            }
             for (l, y) in q.lam.iter_mut().zip(&*y) {
                 *l = y * y;
             }
@@ -529,15 +604,97 @@ impl Miembro<'_> {
         }
     }
 
+    /// Llegó un estado: cada capa corrige, en el estado de antes, lo que anticipaba de la de abajo (`Pila._anticipar_lo_que_viene`).
+    fn anticipar(&mut self, c: &Conf, q: &Siguiente, t: &mut Trabajo, i: usize, pedir: AlDia) {
+        let total = self.antes.len();
+        let mut viene = std::mem::take(&mut t.viene);
+        if q.blanco == Blanco::Barajado {
+            // la lista se corre de a uno: los últimos 200, el más viejo primero
+            if self.n_guardados == GUARDA {
+                self.guardados.copy_within(total.., 0);
+                self.n_guardados -= 1;
+            }
+            self.guardados[self.n_guardados * total..][..total].copy_from_slice(&viene);
+            self.n_guardados += 1;
+            viene.copy_from_slice(&self.guardados[self.baraja[i] as usize * total..][..total]);
+        }
+        if self.sigue[i] != 0 {
+            let antes = std::mem::take(&mut self.antes);
+            let mut de = 0;
+            for j in 0..c.n.len() {
+                let (ent, n) = (self.w[j].len() / c.n[j], c.n[j]);
+                self.anticipar_capa(c, q, t, j, &antes[de..de + ent], &antes[de + ent..de + ent + n], &viene[de..de + ent], pedir);
+                de += ent;
+            }
+            self.antes = antes;
+        }
+        t.viene = viene;
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn anticipar_capa(&mut self, c: &Conf, q: &Siguiente, t: &mut Trabajo, j: usize, x: &[f32], z: &[f32], viene: &[f32], pedir: AlDia) {
+        let (m, n) = (x.len(), z.len());
+        let paso = |v: &[f32]| q.eta_p as f32 / (1.0 + suma32(v.len(), &|i| v[i] * v[i]));
+        let (nx, nz) = (paso(x), paso(z));
+        let [a, ps, cs, qs] = &mut self.sig[j];
+        let (err, v) = (&mut t.err[..m], &mut t.v2[..m]);
+        err.copy_from_slice(viene);
+        if q.blanco != Blanco::Estado {
+            // lo que la de abajo no anticipa sola
+            sgemv(a, x, v);
+            err.iter_mut().zip(&*v).for_each(|(e, v)| *e -= v);
+            hebb(a, err, x, nx);
+        }
+        sgemv(ps, z, v);
+        for ((e, v), c) in err.iter_mut().zip(&*v).zip(&**cs) {
+            *e = *e - v - c;
+        }
+        let d = &mut t.u[..n];
+        sgevm(err, qs, n, d);
+        let (ag, amp) = ((c.amp * c.gain) as f32, c.amp as f32);
+        for (d, z) in d.iter_mut().zip(z) {
+            let p: f32 = recortar!(0.5 + ag * (1.0 - z) * (q.peso[self.s] * *d));
+            *d = (p - 0.5) * z / amp * c.eta[self.s];
+        }
+        hebb(ps, err, z, nz);
+        hebb(qs, err, z, nz);
+        cs.iter_mut().zip(&*err).for_each(|(c, e)| *c += nz * e);
+        let d = std::mem::take(&mut t.u);
+        let uno = if c.modos.is_some() {
+            self.frenar(c, t, j, x, false, pedir);
+            Some(t.xh[m])
+        } else {
+            None
+        };
+        hebb(self.w[j], &d[..n], if uno.is_some() { &t.xh[..m] } else { x }, 1.0);
+        for (b, d) in self.b[j].iter_mut().zip(&d[..n]) {
+            *b += uno.map_or(*d, |u| d * u);
+        }
+        t.u = d;
+    }
+
     fn aprender(&mut self, c: &Conf, t: &mut Trabajo, i: usize, fx: &Funciones, pedir: AlDia) {
         let l = c.n.len();
         let x = &self.xs[i * c.n_in..(i + 1) * c.n_in];
         let clase = self.ys[i] as usize;
+        if let Some(q) = &c.siguiente {
+            if self.con_antes && self.baraja[i] >= 0 {
+                self.pasada(c, t, 0, x, fx);
+                t.viene[..c.n_in].copy_from_slice(x);
+                t.viene[c.n_in..].copy_from_slice(&t.e[0]);
+                self.anticipar(c, q, t, i, pedir);
+            }
+        }
         for k in 0..c.vueltas {
             self.pasada(c, t, k, x, fx);
         }
         for k in (0..c.vueltas).rev() {
-            self.deltas(c, t, k, x, clase, fx);
+            self.deltas(c, t, k, x, clase, self.llega[i] != 0, fx);
+        }
+        if c.siguiente.is_some() {
+            self.antes[..c.n_in].copy_from_slice(x);
+            self.antes[c.n_in..].copy_from_slice(&t.e[0]);
+            self.con_antes = true;
         }
         let eta = c.eta[self.s] / c.vueltas as f32;
         let f = c.kp.as_ref().map(|k| 1.0 - k[self.s]);
@@ -636,7 +793,7 @@ pub unsafe extern "C" fn tasas_capas(
                 for i in 0..c.muestras {
                     m.aprender(&c, &mut t, i, &fx, pedir);
                 }
-                Ok(json!(m.lat.iter().map(|q| (q.espera, q.con_estadistica, q.al_dia)).collect::<Vec<_>>()))
+                Ok(json!([m.lat.iter().map(|q| (q.espera, q.con_estadistica, q.al_dia)).collect::<Vec<_>>(), m.con_antes, m.n_guardados]))
             })
         });
         r.iter().find(|v| v.get("error").is_some()).map_or_else(|| Ok(r[0].clone()), |e| Err(e["error"].to_string()))
@@ -670,4 +827,54 @@ pub unsafe extern "C" fn tasas_hojas(estado: *mut u64, h: *const i64, n: usize, 
         }
     }
     *e = a.a_estado();
+}
+
+/// `bancos_capas.FlujoRelato._paso`, n veces, para un miembro con 8 hojas: los símbolos que se ven y la consecuencia. `propias` y `otras` son
+/// las tablas de los tres niveles de cada árbol, 4 + 2 + 1 de 4 x 4; si `ajeno`, la consecuencia sale del otro árbol entero.
+///
+/// # Safety
+/// `estado`, 6 palabras; `v`, 8 símbolos de 0 a 3; las tablas, 112 enteros; `visto`, n x 8; `y`, n.
+#[no_mangle]
+pub unsafe extern "C" fn tasas_relato(
+    estado: *mut u64,
+    v: *mut i64,
+    propias: *const i64,
+    otras: *const i64,
+    ajeno: i32,
+    ruido: f64,
+    n: usize,
+    visto: *mut i64,
+    y: *mut i64,
+) {
+    // SEGURIDAD: lo garantiza quien llama.
+    let (e, v, propias, otras, visto, y) = unsafe {
+        (
+            &mut *(estado as *mut [u64; 6]),
+            &mut *(v as *mut [i64; 8]),
+            &*(propias as *const [i64; 112]),
+            &*(otras as *const [i64; 112]),
+            std::slice::from_raw_parts_mut(visto, n * 8),
+            std::slice::from_raw_parts_mut(y, n),
+        )
+    };
+    let mira = |t: &[i64; 112], q: usize, a: i64, b: i64| t[16 * q + (4 * a + b) as usize];
+    let sube = |t: &[i64; 112], v: &[i64; 8]| {
+        let a: [i64; 4] = std::array::from_fn(|i| mira(t, i, v[2 * i], v[2 * i + 1]));
+        [mira(t, 4, a[0], a[1]), mira(t, 5, a[2], a[3])]
+    };
+    let mut z = Azar::de_estado(e);
+    for (f, y) in visto.chunks_exact_mut(8).zip(y) {
+        f.copy_from_slice(v);
+        let a = sube(propias, v);
+        *y = if ajeno != 0 {
+            let b = sube(otras, v);
+            mira(otras, 6, b[0], b[1])
+        } else {
+            mira(otras, 6, a[0], a[1])
+        };
+        let sigue = if z.uniforme01() < ruido { z.entero(4) as i64 } else { mira(propias, 6, a[0], a[1]) };
+        v.copy_within(1.., 0);
+        v[7] = sigue;
+    }
+    *e = z.a_estado();
 }
