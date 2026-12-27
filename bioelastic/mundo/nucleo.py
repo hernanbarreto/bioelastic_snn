@@ -289,7 +289,8 @@ def _bases() -> dict:
 
 def pedido_cadena(llegadas: list[dict], semilla: int, cerebro: dict | None = None, ojo: str = "comun", examen: int = 4000) -> dict:
     """Una cadena de llegadas (`exp_transferencia.una`): cada una es {"de": red de partida, "guarda": nombre o None, "desafio": el
-    desafío con su `nombre`, "semilla": la del mundo}. «nueva» es la red recién nacida."""
+    desafío con su `nombre`, "semilla": la del mundo}. «nueva» es la red recién nacida. Para diagnóstico, sin par en la referencia:
+    "injertos": [(parte, red)], lo que se trae de otra red antes de entrar; "energia", con cuánta entra; "detalle", todos los intentos."""
     return {**_agente_comun(cerebro, semilla), "llegadas": [{"guarda": None, **x} for x in llegadas], "bases": _bases(),
             "ojo_propio": ojo == "propio", "examen": int(examen)}
 

@@ -20,6 +20,10 @@ La calle cerrada (cruce=True, en Pong): con la pelota muy arriba de la paleta, e
 cambiados. Es un cambio local: se ve dónde rige, lo demás del juego es igual y se puede resolver.
 
 El espejo (espejo=True, en atrapar): se ve exactamente lo mismo y los actos izquierda y derecha están cambiados.
+
+Para medir transferencia (README 6.39): desde = i dibuja el juego a partir de la línea i del ojo, la misma escena con otra apariencia.
+lado=True, en atrapar: el símbolo dice el lado y la distancia en cuatro grupos, como en Pong (lejos y cerca de cada lado), y alineada no
+hay nada que anticipar. Con el símbolo de siempre (izquierda, encima, derecha) el mismo número dice cosas distintas en los dos juegos.
 """
 from __future__ import annotations
 
@@ -80,13 +84,19 @@ class _Pong:
 class _Episodios:
     """MountainCar, CartPole y atrapar: el código de cada juego, sin su copia eferente."""
 
-    def __init__(self, mod, mundo, cfg, semilla: int, k: int, espejo: bool = False):
-        self.mod, self.k, self.espejo = mod, k, espejo
+    def __init__(self, mod, mundo, cfg, semilla: int, k: int, espejo: bool = False, lado: bool = False):
+        self.mod, self.k, self.espejo, self.lado = mod, k, espejo, lado
         self.m = mundo(cfg, semilla)
         self.o = self.m.observar()
 
     def ver(self):
-        return self.mod.codificar(self.o, -1)[:self.k], self.mod.simbolo(self.o)
+        o = self.o
+        if self.lado:
+            r = o.col - o.paleta
+            s = -1 if o.nuevo or r == 0 else 0 if r < -1 else 1 if r == -1 else 2 if r == 1 else 3
+        else:
+            s = self.mod.simbolo(o)
+        return self.mod.codificar(o, -1)[:self.k], s
 
     def paso(self, a, spk, syn):
         self.o = o = self.m.paso(2 - a if self.espejo else a, spk, syn)
@@ -116,7 +126,8 @@ def _crear(d: dict, semilla: int):
         return _Carro(CP, CP.MundoCarro, CP.ConfigCarro(limite=200), semilla, CAMPOS[j])
     if j == "montana":
         return _Episodios(MC, MC.MundoMontana, MC.ConfigMontana(), semilla, CAMPOS[j])
-    return _Episodios(AT, AT.MundoAtrapar, AT.ConfigAtrapar(), semilla, CAMPOS["atrapar"], bool(d.get("espejo", False)))
+    return _Episodios(AT, AT.MundoAtrapar, AT.ConfigAtrapar(), semilla, CAMPOS["atrapar"], bool(d.get("espejo", False)),
+                      bool(d.get("lado", False)))
 
 
 class MundoDesafios:
@@ -145,6 +156,9 @@ class MundoDesafios:
         y = np.zeros(N_OJO[self.ojo])
         i = 0 if self.ojo == "comun" else sum(v for k, v in CAMPOS.items()
                                               if list(CAMPOS).index(k) < list(CAMPOS).index(self.d["juego"]))
+        i = i if self.d.get("desde") is None else int(self.d["desde"])
+        if i + len(x) > len(y):
+            raise ValueError(f"{self.d['juego']} no entra en el ojo desde la línea {i}")
         y[i:i + len(x)] = x
         return Obs(y, int(s), float(self.j.o.E), intento)
 

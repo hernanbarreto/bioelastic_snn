@@ -1153,6 +1153,59 @@ impl Cerebro {
         self.e_vale = false;
     }
 
+    /// Diagnóstico: trae una parte de otra red del mismo tamaño. `ojo`: cuántas líneas son del ojo; después van la copia del acto, el
+    /// hambre y la constante.
+    pub fn injertar(&mut self, parte: &str, otra: &Cerebro, ojo: usize) -> Result<(), String> {
+        let (n, nf) = (self.n_entrada, self.nf);
+        let mut lectura = |r: std::ops::Range<usize>, actor: bool| {
+            if actor {
+                for (a, b) in self.wa.chunks_exact_mut(nf).zip(otra.wa.chunks_exact(nf)) {
+                    a[r.clone()].copy_from_slice(&b[r.clone()]);
+                }
+            } else {
+                self.wc[r.clone()].copy_from_slice(&otra.wc[r]);
+            }
+        };
+        let f = &otra.red.forma;
+        let c = f.capas();
+        match parte {
+            "actor" => lectura(0..nf, true),
+            "actor_ojo" => lectura(0..ojo, true),
+            "actor_comun" => lectura(ojo..n, true),
+            "actor_ocultas" => lectura(n..nf, true),
+            "critico" => lectura(0..nf, false),
+            "critico_ojo" => lectura(0..ojo, false),
+            "critico_comun" => lectura(ojo..n, false),
+            "critico_ocultas" => lectura(n..nf, false),
+            "ocultas" => {
+                self.red.w[..f.w[c]].copy_from_slice(&otra.red.w[..f.w[c]]);
+                self.red.b[..f.b[c]].copy_from_slice(&otra.red.b[..f.b[c]]);
+            }
+            "salida" => {
+                self.red.w[f.rw(c)].copy_from_slice(&otra.red.w[f.rw(c)]);
+                self.red.b[f.rb(c)].copy_from_slice(&otra.red.b[f.rb(c)]);
+            }
+            "modos" => self.circuitos.clone_from(&otra.circuitos),
+            "contadores" => {
+                self.cuenta.pasos = otra.cuenta.pasos;
+                self.balance = otra.balance;
+                self.error = otra.error;
+                self.error_lento = otra.error_lento;
+                self.aprendiendo = otra.aprendiendo;
+            }
+            "sueno" => {
+                self.sueno.clone_from(&otra.sueno);
+                self.pendientes = 0;
+            }
+            x => return Err(format!("parte {x:?} desconocida")),
+        }
+        self.ea.fill(0.0);
+        self.ec.fill(0.0);
+        self.e_vale = false;
+        self.hay_previo = false;
+        Ok(())
+    }
+
     /// Los pesos cambiaron desde afuera.
     pub fn pesos_nuevos(&mut self) {
         self.e_vale = false;
