@@ -1236,3 +1236,8 @@ nothing to commit, working tree clean
    calle critico 13220 {'rapidez': -62305.5, 'sabe': 0.978, 'domina': 0.983}
    calle vuelta 13220 {'rapidez': -41818.6, 'sabe': 0.961, 'domina': 0.983}
    calle vuelta_critico 13220 {'rapidez': -45316.1, 'sabe': 0.992, 'domina': 1.0}
+   calle ambas 13220 {'rapidez': -52941.55, 'sabe': 0.956, 'domina': 1.0}
+   calle ambas_critico 13220 {'rapidez': -41053.3, 'sabe': 0.996, 'domina': 1.0}
+   calle default 13240 {'rapidez': -63092.95, 'sabe': 0.965, 'domina': 0.983}
+   calle critico 13240 {'rapidez': -50350.25, 'sabe': 0.981, 'domina': 0.983}
+   calle vuelta 13240 {'rapidez': -37286.95, 'sabe': 0.977, 'domina': 1.0}
