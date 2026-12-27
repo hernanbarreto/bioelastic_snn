@@ -1669,3 +1669,4 @@ Terminated
   ]
  ]
 }
+   smnist_mir default 41000 {'final': 0.8217, 'en_linea': 0.6215, 'cpu': -7.7807, 'eta': 0.03}
