@@ -1,0 +1,20 @@
+{
+ "banco": "pcorto",
+ "forma": "ram_tod",
+ "semilla": 101,
+ "rho": 0.0,
+ "muestras": 24000,
+ "ramas": 8,
+ "completas": 0,
+ "si_supiera_cual": 0.817125,
+ "elige_la_mejor": 1.0,
+ "A": 0.817125,
+ "en_linea": 0.7431666666666666,
+ "recien": 0.8220000000000001,
+ "repasos": 0,
+ "muestras_sonda": 0,
+ "guardados": 0,
+ "spikes_por_muestra": 5183.720779418945,
+ "giro_por_muestra": 0.0,
+ "cpu_s": 12.330933795000021
+}
