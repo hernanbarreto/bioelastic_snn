@@ -168,3 +168,4 @@ Se guarda en la rama `control` del repo, porque la máquina de trabajo puede ree
 - Confirmación de los recuerdos (v04_ctr y v04_ctr_got contra 0.3.0 y 0.4.0) preinscrita en 3c0a240a, semillas 50000+, W4 corriendo.
 - 22:36 UTC: 0.4.0 en smnist por clases (20 pares) también gana: ver veredicto. Falta la variante smnist_mir_comun; después se promueve.
 - 2026-12-27 22:54 UTC: 0.4.0: TODO LO QUE PEDÍA LA REGLA 13 ESTÁ MEDIDO Y A FAVOR. Costos: gasto en MountainCar (+10 %) y acierto en línea en MNIST dividido con tasa única (0.911 a 0.887, demostrado; el agente no lo había informado). Al recibir su commit con pytest en verde: fusionar agent/version04 a main (limpia), push a las tres ramas, avisar a Hernán. Después: permutados y Breakout.
+- 2026-12-27 22:58 UTC: corte de la sesión, sin reinicio; las mediciones siguieron. Los cinco agentes retomados (el vigilante, hasta ~07:00 UTC del 28).
