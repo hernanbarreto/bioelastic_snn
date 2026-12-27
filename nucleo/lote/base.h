@@ -35,6 +35,15 @@
 #define CONSTANTE static constexpr
 #endif
 
+// Los lazos cortos de tamaño fijo, abiertos: así los acumuladores quedan en registros.
+#if defined(__clang__)
+#define ABRE _Pragma("unroll")
+#elif defined(__NVCC__)
+#define ABRE
+#else
+#define ABRE _Pragma("GCC unroll 32")
+#endif
+
 // La FMA, la raíz y copiar bits: funciones de CUDA con nvcc, del compilador con los demás.
 #ifdef __NVCC__
 #define FMA32 ::fmaf
@@ -259,6 +268,22 @@ FN bool en_m(const mf& m, int c) { return m.v[c] != 0; }
 FN void pon_m(mf& m, int c, bool x) { m.v[c] = x ? -1 : 0; }
 FN vd uno_si(md m) { return si(m, vd(1.0), vd(0.0)); }
 FN vd uno_si(mf m) { return uno_si(a64(m)); }
+#endif
+
+// Un arreglo de una sola vida. En CPU es contiguo, que es lo que aprovecha la caché; en la placa va entretejido como los demás, para que los hilos
+// de un grupo lean lugares vecinos.
+#ifdef LOTE_PLACA
+template <class T> struct Tira {
+    T* p;
+    DENTRO_ Tira(T* q) : p(q) {}
+    template <class U> DENTRO_ Tira(Tira<U> q) : p(q.p) {}
+    DENTRO_ T& operator[](ptrdiff_t i) const { return p[i * A]; }
+    DENTRO_ Tira operator+(ptrdiff_t i) const { return Tira(p + i * A); }
+};
+CONSTANTE bool TODO_TEJIDO = true;
+#else
+template <class T> using Tira = T*;
+CONSTANTE bool TODO_TEJIDO = false;
 #endif
 
 // Lo que cada vida hace por su cuenta, pocas veces: el hipocampo, el azar. En CPU recorre los carriles de la máscara; en CUDA es un if.

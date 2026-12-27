@@ -31,7 +31,7 @@ struct Conf {
     con_siguiente: i64,
     reposo: i64,
     periodo_critico: i64,
-    sueno: [i64; 13],
+    sueno: [i64; 14],
     red: [f64; 16],
     umbrales: [f64; 4],
     genes: [f64; 14],
@@ -400,7 +400,7 @@ fn configurar(m: &impl EnLote, c: &ConfVida, cual: i64) -> Result<Conf, String> 
     let ns = m.n_sentidos();
     no(k.modos > 0.0 && k.ocultas.iter().chain([&ns]).any(|n| *n > 255), "una capa de más de 255 con modos")?;
     if let Some(s) = &k.sueno {
-        no(!s.seguro || s.goteo || s.reposo || s.cobra_hipocampo || !s.prioridad || !s.separacion || !s.indice || s.n_dg % 4 != 0, "ese sueño")?;
+        no(!s.seguro || s.goteo || s.reposo || s.cobra_hipocampo || !s.prioridad || !s.separacion || !s.indice || s.n_dg % 16 != 0, "ese sueño")?;
     }
     let mut tam = [0; CAPAS + 1];
     tam[0] = ns as i64;
@@ -438,6 +438,7 @@ fn configurar(m: &impl EnLote, c: &ConfVida, cual: i64) -> Result<Conf, String> 
             s.repasos_por_paso,
             s.n_min,
             s.n_max,
+            s.semilla_giro.is_some() as i64,
         ],
         red: [
             k.eta,

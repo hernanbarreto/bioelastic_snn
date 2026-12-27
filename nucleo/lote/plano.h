@@ -12,7 +12,7 @@ CONSTANTE int DIARIO = 256;      // renglones del diario por llamada
 // Todo en 64 bits para que C, Rust y CUDA vean lo mismo.
 struct Conf {
     i64 mundo, capas, tam[CAPAS + 1], n_entrada, n_acc, con_modos, con_sueno, con_profundidad, con_siguiente, reposo, periodo_critico;
-    i64 max_asambleas, por_asamblea, n_dg, k_dg, n_sonda, muestras, max_ausentes, n_ausente, max_repasos, bloque, repasos_por_paso, n_min, n_max;
+    i64 max_asambleas, por_asamblea, n_dg, k_dg, n_sonda, muestras, max_ausentes, n_ausente, max_repasos, bloque, repasos_por_paso, n_min, n_max, giro_comun;
     double eta, amp, k_spk, resolucion, escala, eps_pred, kappa, theta, delta, tau, a_balance, a_error, a_lento, eps_modos, olvido, peso_siguiente;
     double theta_on, theta_off, theta_ctx, margen_fiel;
     double E_eq, imp_n, imp_m, g_recompensa, eta_actor, eta_critico, lam, gamma, tau_valencia, tau_activacion, k_temp_valencia, k_temp_activacion,
@@ -42,7 +42,7 @@ struct Conf {
     X(AS_CLASE, int32_t, ma, 0) X(AS_CONTEXTO, int32_t, ma, 0) X(AS_N, int32_t, ma, 0) X(AS_ULTIMA, int32_t, ma, 0)                            \
     X(AS_OFRECIDOS, int32_t, ma, 0) X(AS_GUARDADOS, int32_t, ma, 0) X(AS_VALIDOS, int32_t, ma, 0) X(AS_HAY, int32_t, ma, 0)                    \
     X(AS_D, R, ma, 0) X(AS_DEBIL, R, ma, 0) X(AS_REF, R, ma, 0) X(AS_SONDA, R, ma, 0) X(AS_REAL, R, ma, 0) X(AS_MU, R, ma * ns, 0)             \
-    X(DG, float, ndg * ns, 0) X(EP_X, uint8_t, me * ns, 0) X(EP_Y, uint8_t, me, 0) X(EP_REF, uint8_t, me, 0)                                   \
+    /* el giro dentado, en bloques de 16 unidades */ X(DG, float, ndg * ns, 0) X(EP_X, uint8_t, me * ns, 0) X(EP_Y, uint8_t, me, 0) X(EP_REF, uint8_t, me, 0)                                   \
     X(EP_CLAVE, uint16_t, me * c.k_dg, 0) X(TABLA, int32_t, tabla, 0)                                                                          \
     X(HAY_BRECHA, int32_t, 1, 1) X(BRECHA, R, 1, 1) X(DESDE, int32_t, 1, 1) X(NECESIDAD, R, 1, 1) X(N_ALARMA, int32_t, 1, 1)                   \
     X(L_ALARMA, int32_t, c.max_ausentes, 0) X(V_SONDAS, int32_t, 1, 1) X(V_MUESTRAS, int32_t, 1, 1) X(V_ALARMAS, int32_t, 1, 1)                \
@@ -58,7 +58,7 @@ struct Conf {
     X(C_LISTA, int32_t, ma, 0) X(C_AUS, int32_t, c.max_ausentes, 0) X(C_CDF, R, ma, 0) X(C_ELEG, int32_t, me_rep, 0)                           \
     X(C_EPI, int32_t, me_rep, 0) X(C_CLASE, int32_t, me_rep, 0) X(C_H, float, mh, 0) X(C_HT, float, mh, 0)                                     \
     X(C_YB, float, LOTE_HEBB * mk, 0) X(C_YBT, float, LOTE_HEBB * mk, 0) X(C_C, float, mk * mk, 0) X(C_D1, float, mh, 0)                       \
-    X(C_D2, float, mh, 0) X(C_U, R, mh, 0)
+    X(C_D2, float, mh, 0) X(C_U, R, mh, 0) X(C_UT, R, mh, 0) X(C_FILA, R, mk, 0) X(MARGEN, double, 32, 0)
 
 enum Campo {
 #define X(n, t, l, e) F_##n,
@@ -135,7 +135,7 @@ FN_HOST int buscar_campo(const Plano* q, const char* nombre, i64* en, i64* largo
         *en = q->en[F_##n];      \
         *largo = q->largo[F_##n]; \
         *tipo = TipoDe::de(t()); \
-        *tejido = e;             \
+        *tejido = e || TODO_TEJIDO; \
         return 1;                \
     }
     CAMPOS(X)

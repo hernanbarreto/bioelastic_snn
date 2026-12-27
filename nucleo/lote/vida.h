@@ -13,7 +13,9 @@ struct Vida {
 
     DENTRO_ Vida(const Plano& p, uint8_t* bloque, int carril) : q(p), c(p.c), b(bloque), c0(carril) {}
     template <class T> DENTRO_ T* t(Campo f, size_t i = 0) const { return (T*)(b + q.en[f] * A) + i * A + c0; }
-    template <class T> DENTRO_ T* s(Campo f, int carril) const { return (T*)(b + q.en[f] * A) + (size_t)(c0 + carril) * q.largo[f]; }
+    template <class T> DENTRO_ Tira<T> s(Campo f, int carril) const {
+        return Tira<T>((T*)(b + q.en[f] * A) + (TODO_TEJIDO ? (size_t)(c0 + carril) : (size_t)carril * q.largo[f]));
+    }
 #define F(n, i) t<float>(F_##n, i)
 #define Z(n, i) t<R>(F_##n, i)
 #define D(n, i) t<double>(F_##n, i)
@@ -152,19 +154,22 @@ struct Vida {
     DENTRO_ void base_de(int l, int v) const {
         int n = (int)c.tam[l - 1] + 1, k = q.k[l];
         const float* h = F(H, q.h0[l]) + v;
-        R *u = s<R>(F_C_U, v), *ut = Z(U, q.h0[l]) + v, *a = Z(AT, q.a0[l]) + v;
+        Tira<R> u = s<R>(F_C_U, v);
+        R *ut = Z(U, q.h0[l]) + v, *a = Z(AT, q.a0[l]) + v;
         for (int i = 0; i < k; i++) {
             const float* f = EN(h, i * n);
             R norma = raiz1(suma<R>(n, [=] FN_LAMBDA(int j) { return (R)f[j * A] * (R)f[j * A]; })) + (R)1e-12;
             for (int j = 0; j < n; j++) u[i * n + j] = (R)f[j * A] / norma;
         }
         for (int i = 0; i < k * n; i++) ut[i * A] = u[i];
-        for (int i = 1; i < k; i++)
-            for (int j = 0; j < i; j++) {
-                R r = 0;
-                for (int t_ = 0; t_ < n; t_++) r = fma1(u[i * n + t_], u[j * n + t_], r);
-                a[(i * k + j) * A] = r;
-            }
+        // la parte inferior de U @ U^T, fila por fila: U^T está en C_UT
+        Tira<R> tr = s<R>(F_C_UT, v), fila = s<R>(F_C_FILA, v);
+        for (int i = 0; i < k; i++)
+            for (int j = 0; j < n; j++) tr[j * k + i] = u[i * n + j];
+        for (int i = 1; i < k; i++) {
+            cadena<R>(u + i * n, 1, tr, n, k, 0, i, fila);
+            for (int j = 0; j < i; j++) a[(i * k + j) * A] = fila[j];
+        }
         I(AL_DIA, l)[v] = 1;
     }
     // Un paso de la regla de Sanger con las últimas 64 entradas de una vida.
@@ -172,28 +177,26 @@ struct Vida {
         R p = Z(POTENCIA, l)[v];
         if (p == (R)0) return;
         int n = (int)c.tam[l - 1] + 1, k = q.k[l];
-        const float* buf = s<float>(F_BUF, v) + (size_t)LOTE_HEBB * q.x0[l];
-        float *h = s<float>(F_C_H, v), *ht = s<float>(F_C_HT, v), *yb = s<float>(F_C_YB, v), *yt = s<float>(F_C_YBT, v), *cc = s<float>(F_C_C, v),
-              *d1 = s<float>(F_C_D1, v), *d2 = s<float>(F_C_D2, v), *he = F(H, q.h0[l]) + v;
+        Tira<float> buf = s<float>(F_BUF, v) + (size_t)LOTE_HEBB * q.x0[l];
+        Tira<float> h = s<float>(F_C_H, v), ht = s<float>(F_C_HT, v), yb = s<float>(F_C_YB, v), yt = s<float>(F_C_YBT, v), cc = s<float>(F_C_C, v),
+                    d1 = s<float>(F_C_D1, v), d2 = s<float>(F_C_D2, v);
+        float* he = F(H, q.h0[l]) + v;
         for (int i = 0; i < k; i++)
             for (int j = 0; j < n; j++) ht[j * k + i] = h[i * n + j] = he[(i * n + j) * A];
         sgemm(buf, ht, LOTE_HEBB, n, k, yb);
         for (int i = 0; i < LOTE_HEBB; i++)
             for (int j = 0; j < k; j++) yt[j * LOTE_HEBB + i] = yb[i * k + j];
-        for (int i = 0; i < k; i++)
-            for (int j = 0; j < k; j++) {
-                float r = 0.0f;
-                if (j <= i)
-                    for (int t_ = 0; t_ < LOTE_HEBB; t_++) r = fma1(yt[i * LOTE_HEBB + t_], yt[j * LOTE_HEBB + t_], r);
-                cc[i * k + j] = r;
-            }
+        for (int i = 0; i < k; i++) {
+            cadena<float>(yb + i, k, yb, LOTE_HEBB, k, 0, i + 1, cc + i * k);
+            for (int j = i + 1; j < k; j++) cc[i * k + j] = 0.0f;
+        }
         sgemm(yt, buf, k, LOTE_HEBB, n, d1);
         sgemm(cc, h, k, k, n, d2);
         float g = (float)(((R)0.5 / p) / (R)LOTE_HEBB);
-        for (int i = 0; i < k * n; i++) h[i] += (d1[i] - d2[i]) * g;
+        for (int i = 0; i < k * n; i++) h[i] = h[i] + (d1[i] - d2[i]) * g;
         float mayor_ = -INFINITY;
         for (int i = 0; i < k; i++) {
-            const float* f = h + i * n;
+            Tira<float> f = h + i * n;
             yb[i] = raiz1(suma<float>(n, [=] FN_LAMBDA(int j) { return f[j] * f[j]; }));
             mayor_ = yb[i] > mayor_ ? yb[i] : mayor_;
         }
@@ -264,7 +267,7 @@ struct Vida {
         guarda(D(SPK_L, l), s1);
         CARRILES(v, m) {
             int32_t* nb = I(NBUF, l) + v;
-            float* f = s<float>(F_BUF, v) + (size_t)LOTE_HEBB * q.x0[l] + (size_t)*nb * n;
+            Tira<float> f = s<float>(F_BUF, v) + (size_t)LOTE_HEBB * q.x0[l] + (size_t)*nb * n;
             for (int i = 0; i < n; i++) f[i] = x[i * A + v];
             if (++*nb == LOTE_HEBB) {
                 *nb = 0;
@@ -277,17 +280,17 @@ struct Vida {
     DENTRO_ vr fila_h64(const float* a, const R* x, int n, int modo) const {
         int nb = n & ~3, r = n - nb;
         vr y(0.0f), k[4];
-        for (int j = 0; j < 4; j++) k[j] = vr(0.0f);
+        ABRE for (int j = 0; j < 4; j++) k[j] = vr(0.0f);
         if (nb) {
             if (modo == 0) {
                 for (int i = 0; i < nb; i += 4)
-                    for (int j = 0; j < 4; j++) k[j] = fm(r_de(carga(EN(a, i + j))), carga(EN(x, i + j)), k[j]);
+                    ABRE for (int j = 0; j < 4; j++) k[j] = fm(r_de(carga(EN(a, i + j))), carga(EN(x, i + j)), k[j]);
             } else if (modo == 1) {
                 for (int i = 0; i < nb; i += 2)
-                    for (int j = 0; j < 2; j++) k[j] = k[j] + r_de(carga(EN(a, i + j))) * carga(EN(x, i + j));
+                    ABRE for (int j = 0; j < 2; j++) k[j] = k[j] + r_de(carga(EN(a, i + j))) * carga(EN(x, i + j));
             } else {
                 for (int i = 0; i < nb; i += 4)
-                    for (int j = 0; j < 4; j++) k[j] = k[j] + r_de(carga(EN(a, i + j))) * carga(EN(x, i + j));
+                    ABRE for (int j = 0; j < 4; j++) k[j] = k[j] + r_de(carga(EN(a, i + j))) * carga(EN(x, i + j));
             }
             y = y + (modo == 1 ? k[0] + k[1] : (k[0] + k[2]) + (k[1] + k[3]));
         }
