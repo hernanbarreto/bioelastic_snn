@@ -1513,3 +1513,28 @@ nothing to commit, working tree clean
    atrapar logodds_sin_modos 41100 {'final': 0.9401, 'media': 0.8119, 'gasto': -0.0006}
    atrapar h3c_sin_modos 41100 {'final': 0.9245, 'media': 0.8031, 'gasto': -0.0006}
    atrapar default 41120 {'final': 0.949, 'media': 0.8164, 'gasto': -0.0006}
+   atrapar v04 41120 {'final': 0.9841, 'media': 0.9113, 'gasto': -0.0005}
+   atrapar sin_vuelta 41120 {'final': 0.9288, 'media': 0.8176, 'gasto': -0.0006}
+   atrapar sin_sueno 41120 {'final': 0.9461, 'media': 0.8359, 'gasto': -0.0006}
+   atrapar logodds_sin_modos 41120 {'final': 0.948, 'media': 0.8146, 'gasto': -0.0006}
+   atrapar h3c_sin_modos 41120 {'final': 0.9302, 'media': 0.8198, 'gasto': -0.0006}
+   atrapar default 41140 {'final': 0.9492, 'media': 0.8191, 'gasto': -0.0006}
+   atrapar v04 41140 {'final': 0.9608, 'media': 0.884, 'gasto': -0.0006}
+   atrapar sin_vuelta 41140 {'final': 0.9469, 'media': 0.8319, 'gasto': -0.0006}
+   atrapar sin_sueno 41140 {'final': 0.9679, 'media': 0.8697, 'gasto': -0.0006}
+   atrapar logodds_sin_modos 41140 {'final': 0.9203, 'media': 0.7729, 'gasto': -0.0007}
+   atrapar h3c_sin_modos 41140 {'final': 0.9391, 'media': 0.8214, 'gasto': -0.0006}
+   atrapar default 41160 {'final': 0.9661, 'media': 0.8363, 'gasto': -0.0006}
+   atrapar v04 41160 {'final': 0.9414, 'media': 0.8545, 'gasto': -0.0005}
+   atrapar sin_vuelta 41160 {'final': 0.9689, 'media': 0.831, 'gasto': -0.0006}
+   atrapar sin_sueno 41160 {'final': 0.9439, 'media': 0.828, 'gasto': -0.0006}
+   atrapar logodds_sin_modos 41160 {'final': 0.9217, 'media': 0.7635, 'gasto': -0.0007}
+   atrapar h3c_sin_modos 41160 {'final': 0.8928, 'media': 0.7684, 'gasto': -0.0006}
+   atrapar default 41180 {'final': 0.9205, 'media': 0.7967, 'gasto': -0.0006}
+   atrapar v04 41180 {'final': 0.9653, 'media': 0.8768, 'gasto': -0.0006}
+   atrapar sin_vuelta 41180 {'final': 0.9696, 'media': 0.8245, 'gasto': -0.0006}
+   atrapar sin_sueno 41180 {'final': 0.9097, 'media': 0.7943, 'gasto': -0.0006}
+   atrapar logodds_sin_modos 41180 {'final': 0.9644, 'media': 0.8192, 'gasto': -0.0007}
+   atrapar h3c_sin_modos 41180 {'final': 0.9521, 'media': 0.8115, 'gasto': -0.0006}
+   acrobot default 41000 {'final': -240.1146, 'media': -310.7293, 'gasto': -0.001}
+   acrobot v04 41000 {'final': -95.6008, 'media': -130.803, 'gasto': -0.0009}
