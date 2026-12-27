@@ -1464,7 +1464,6 @@ muchos miles de eventos, se le pregunta a NumPy.
 | Pong, también el que evoluciona (150 000 pasos) | 180 de 180; 90 con sueño | vidas cortas |
 | CartPole (50 000) | 40 de 40 | 60 000 pasos |
 | MountainCar (100 000) | 20 de 20 | vidas cortas |
-| Breakout de MinAtar (200 000) | 20 de 20 de `results/bajo_consumo` | 12 000 pasos |
 | Acrobot (200 000) | 30 de 30 | 9 000 pasos |
 | atrapar | sin comparar | 3 000 pasos |
 | Vida de desafíos, con suficiencia y ramas | 294 de 294 | seis condiciones en guiones cortos |
@@ -1492,7 +1491,6 @@ conclusiones no cambian, porque cada comparación se hizo dentro de un mismo ent
 | MountainCar | 748 | 13.3 | 56 |
 | Acrobot | 822 | 12.3 | 67 |
 | atrapar | 591 | 3.3 | 178 |
-| Breakout | 561 | 11.2 | 50 |
 
 - **W4 y desafíos.** Una vida de W4 de 30 000 pasos, 0.30 s contra 29; una vida de desafíos (secuencia), 1.2 s contra 79.
 - **Bancos de capas.** De 7 a 45 veces en tramos cortos, según la condición; 28 y 15 en las dos corridas enteras con tiempo.
@@ -1526,8 +1524,8 @@ receptivo local. No calcula el cambio sináptico por muestra del sueño, que es 
   A 1 792 GB/s son unos 12 millones de pasos por segundo entre todas las vidas, contra unos 100 000 de un hilo de CPU: unas 100 veces un hilo. Lo real será menor. En los bancos de
   matrices grandes la placa debería rendir más que en las vidas, porque ahí manda la aritmética.
 
-Tests en `tests/test_nucleo_tasas.py`, `tests/test_nucleo_capas.py` y `tests/test_nucleo_externo.py`. Licencias de lo que se reescribió, en `nucleo/tasas/LICENCIAS.md`: las reglas
-de Breakout siguen el código de MinAtar, que es GPL.
+Tests en `tests/test_nucleo_tasas.py`, `tests/test_nucleo_capas.py` y `tests/test_nucleo_externo.py`. Licencias de lo que se reescribió, en `nucleo/tasas/LICENCIAS.md`. Breakout
+se deja en Python: usa el paquete MinAtar, con licencia GPL, y reescribir sus reglas acá podía arrastrar esa licencia al núcleo.
 
 ## 5. Métodos
 
