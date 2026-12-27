@@ -150,7 +150,7 @@ _DEFECTO = {k: p.default for k, p in inspect.signature(CerebroTasas.__init__).pa
 # lo que el núcleo conoce; lo demás tiene que valer lo de siempre
 _CONOCE = {"plasticidad", "compuerta", "ocultas", "eta", "amp", "resolucion", "semilla", "escala_rasgos", "p_azar", "tau", "kappa",
            "tau_balance", "tau_error", "eps_pred", "theta", "delta", "tau_lento", "periodo_critico", "salida", "modos", "sueno",
-           "accion_reposo", "explorar", "tau_explorar", "silencio", "sustento", "suficiencia", "precios", "sin", "ramas"}
+           "accion_reposo", "explorar", "tau_explorar", "silencio", "sustento", "suficiencia", "precios", "sin", "ramas"} | ({"profundidad", "retro"} & set(_DEFECTO))
 _IGNORA = {"sentidos", "rala_activas"}
 _SUENO = {"memoria", "por_asamblea", "n_dg", "k_dg", "n_sonda", "muestras", "max_ausentes", "n_ausente", "max_repasos", "chequeo",
           "margen_fiel", "k", "seguro", "bloque", "repasos_por_paso", "theta_on", "theta_off", "n_max", "n_min", "theta_ctx",
@@ -166,6 +166,11 @@ def config_cerebro(kw: dict) -> dict:
         if k not in _CONOCE | _IGNORA and v != _DEFECTO[k] and v:
             raise SinNucleo(f"{k}={v!r} no está en el núcleo")
     out = {k: c[k] for k in _CONOCE}
+    # la vuelta que aprende y el nacimiento en columna (dendritas/profunda.py): retro es la forma corta de la vuelta sola
+    retro, prof = out.pop("retro", None), out.get("profundidad")
+    if retro is not None and prof is not None:
+        raise ValueError("retro es una forma corta de profundidad: una de las dos")
+    out["profundidad"] = {"columna": 0.0, "olvido": float(retro)} if retro is not None else dict(prof) if prof is not None else None
     s = dict(c["sueno"]) if c["sueno"] else None
     if s is not None and (s.get("memoria") != "episodica" or "theta_on" not in s or set(s) - _SUENO):
         raise SinNucleo("el núcleo solo tiene el sueño de episodios por necesidad")
