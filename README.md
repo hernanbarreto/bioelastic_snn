@@ -7906,12 +7906,12 @@ nivel en más del 10 % ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-e
 
 | Función | Para qué está | Qué se pierde al sacarla | Dónde |
 |---|---|---|---|
-| Ocultas que aprenden, con la vuelta fija al azar | Rasgos para anticipar y actuar | Pong, 100 pares: el criterio llega en 34 725 pasos contra 18 900, y −1.4 niveles de 14 [−2.3, −0.5] | [6.19](#619-pong-banco-de-vida-real) |
+| Ocultas que aprenden, con la vuelta fija al azar | Rasgos para anticipar y actuar | Pong: el criterio llega en 34 725 pasos contra 18 900 (100 pares), y −1.4 niveles de 14 [−2.3, −0.5] (30 pares) | [6.19](#619-pong-banco-de-vida-real) |
 | Ocultas en la lectura del actor y del crítico, juntas | Que la acción use lo aprendido | Pong, 10 pares: 11 500 pasos de atraso [6 498, 16 502]. Cada una por separado, nunca | [6.19](#619-pong-banco-de-vida-real) |
 | Velocidad por modo, las tres capas juntas | Que los modos fuertes no tapen a los débiles | W4, 40 pares: −14 134 pasos de vida [−17 748, −10 519] y −0.165 de anticipación. Por capa, nunca | [6.34](#634-velocidad-por-modo-y-tasa-por-separado-qué-quitó-cada-cambio) |
 | Tasa 0.3 en lugar de 0.1 | Un valor, no una función | W4, 40 pares: −4 832 pasos [−8 166, −1 497] | [6.34](#634-velocidad-por-modo-y-tasa-por-separado-qué-quitó-cada-cambio) |
 | Sueño de episodios, entero | No olvidar | Bancos: −41.2, −20.4 y −16.2 puntos. Ninguna parte por separado | [6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba) |
-| Actor que aprende del premio | Actuar | En los juegos sin él la red juega al azar: 0.44 de golpe contra 0.965 | [6.19](#619-pong-banco-de-vida-real) |
+| Actor que aprende del premio | Actuar | No se sacó: sin él, en los juegos nada elige el acto. El control al azar acierta 0.44 en Pong, contra 0.965 | [6.19](#619-pong-banco-de-vida-real) |
 
 **B. Demostrada solo contra un default viejo.**
 
@@ -7928,9 +7928,9 @@ nivel en más del 10 % ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-e
 
 | Función | Para qué está | Qué se sabe hoy | Gasto |
 |---|---|---|---|
-| Segunda propagación al aprender | Volver a activar la entrada anterior cuando llega el símbolo | Repite cuentas ya hechas: ningún peso cambia entre percibir y aprender. Sin ella, los pesos salen iguales bit a bit (test) | 29 % en W4, 33 % en Pong y 43 % en MountainCar |
-| Ráfaga de base (pb 0.5) en las ocultas | Llevar el signo de la enseñanza | Solo se distingue de la alineación por feedback si recorta, y no recorta: 0 de 1.6 millones de valores en cuatro juegos, con un máximo de 0.38 sobre 0.5, y en ningún evento de W4 ([8.1](#81-trabajo-en-curso)) | 60 % de cada spike que se cobra por las unidades |
-| Segunda oculta | Combinar lo combinado | Con la regla vigente, dos ocultas dan 0.494 y una con las mismas sinapsis 0.593, en 3 piloto fuera del cerebro (rama `agent/capas`) | 36 a 53 % de percibir |
+| Segunda propagación al aprender | Volver a activar la entrada anterior cuando llega el símbolo | Repite cuentas ya hechas: ningún peso cambia entre percibir y aprender. Sin ella, los pesos salen iguales bit a bit (test) | 29 % en W4, 28 % en CartPole, 33 % en Pong y 43 % en MountainCar |
+| Ráfaga de base (pb 0.5) en las ocultas | Llevar el signo de la enseñanza | Solo se distingue de la alineación por feedback si recorta, y no recorta: 0 de 1.6 millones de valores en cuatro juegos, con un máximo de 0.38 sobre 0.5, y en ningún evento de W4 con el default de 6.12 ([8.1](#81-trabajo-en-curso)) | 60 % de cada spike que se cobra por las unidades |
+| Segunda oculta | Combinar lo combinado | Con la regla vigente, dos ocultas dan 0.494 y una con las mismas sinapsis 0.593, en 3 piloto fuera del cerebro (rama `agent/capas`) | 35 a 53 % de percibir |
 | Necesidad de energía en g3 | Aprender con hambre | En Pong es mayor que 0 en el 99.7 % de los pasos ([6.30](#630-modo-de-bajo-consumo-la-deuda-baja-la-actividad-de-las-ocultas)): deja a la compuerta sin función. Contradice la regla 10 | Mantiene abierto el aprendizaje, hasta el 41 % |
 | Circuito lateral, por capa | Ver arriba | Nada por capa | 8 a 15 % |
 | Modos «aprender» y «consolidado», con histéresis | Abrir del todo cuando hay mucho por aprender | Se superponen con el período crítico: los dos abren al nacer | — |
@@ -7964,7 +7964,7 @@ costo. Tampoco se cobran guardar un episodio ni cambiar los sesgos.
   con IC del 97.8 %; la primera, de 20 pares, solo puede decir que la pieza hace falta.
 - **De a pares.** Las que hacen lo mismo se sacan primero juntas: si juntas sobran, no hace falta probarlas solas. Son la temperatura con la ganancia, el
   período crítico con los modos de g3, las trazas con el crítico y las dos necesidades de g3.
-- **Al final, la red reducida.** Todas las que sobran, sacadas a la vez, contra el default, con semillas nuevas y en los ocho mundos y bancos. Varias pérdidas chicas pueden
+- **Al final, la red reducida.** Todas las que sobran, sacadas a la vez, contra el default, con semillas nuevas y en seis mundos y dos bancos. Varias pérdidas chicas pueden
   sumar una que importe.
 
 **Orden y costo,** en horas de un procesador. El default compartido suma 3.6, y las piloto 3.2.
