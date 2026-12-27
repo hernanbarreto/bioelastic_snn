@@ -299,3 +299,10 @@ secuencia suf_ram 11022 [('carro', 18127, True, 0.5), ('bajo', 42107, True, 0.83
 secuencia suf_ram 11023 [('carro', 17929, True, 0.486), ('bajo', 80000, False, 0.42), ('alto', 100000, False, 0.348), ('carro', 12051, True, 0.968), ('bajo', 15751, True, 0.977), ('carro', 3000, False, 0.875)] 82.8 s
 secuencia suf_ram 11024 [('carro', 19469, True, 0.528), ('bajo', 28185, True, 0.872), ('alto', 34613, True, 0.82), ('carro', 12048, True, 0.952), ('bajo', 15392, True, 0.989), ('alto', 3000, False, 0.859)] 37.4 s
 secuencia suf_ram 11025 [('carro', 19038, True, 0.517), ('bajo', 30113, True, 0.844), ('alto', 26246, True, 0.834), ('carro', 12069, True, 0.952), ('bajo', 15424, True, 0.988), ('carro', 3000, False, 0.875)] 41.4 s
+secuencia suf_ram 11026 [('carro', 18002, True, 0.483), ('bajo', 45239, True, 0.755), ('alto', 28993, True, 0.853), ('carro', 12061, True, 0.938), ('bajo', 15533, True, 0.988), ('carro', 3000, False, 0.7)] 47.9 s
+secuencia suf_ram 11027 [('carro', 19290, True, 0.514), ('bajo', 53278, True, 0.835), ('alto', 52394, True, 0.723), ('carro', 12535, True, 0.938), ('bajo', 15513, True, 0.965), ('carro', 3000, False, 0.765)] 57.4 s
+secuencia suf_ram 11028 [('carro', 20058, True, 0.589), ('bajo', 42216, True, 0.809), ('alto', 83095, True, 0.781), ('carro', 12151, True, 0.87), ('bajo', 15198, True, 0.978), ('carro', 3000, False, 0.722)] 52.6 s
+secuencia suf_ram 11029 [('carro', 19565, True, 0.455), ('bajo', 31197, True, 0.819), ('alto', 20933, True, 0.783), ('carro', 12058, True, 0.938), ('bajo', 15492, True, 0.976), ('alto', 3000, False, 0.77)] 35.8 s
+== 2026-12-27T00:44:16Z correr quietud default,RAMAS 11200-11220
+quietud default 11200 [('bajo', 19904, True, 0.703), ('bajo', 200000, False, 0.976)] 61.5 s
+quietud suf_ram 11200 [('bajo', 19904, True, 0.703), ('bajo', 200000, False, 0.998)] 27.9 s
