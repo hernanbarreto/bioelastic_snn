@@ -104,6 +104,9 @@ pub struct ConfCerebro {
     /// Control: coordenadas sorteadas al nacer, que no aprenden.
     #[serde(default)]
     pub marco_azar: bool,
+    /// «todas» las líneas encendidas dan la coordenada, o la más «ajeno»: la que más cambia sin que el acto lo explique.
+    #[serde(default)]
+    pub marco_por: String,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -204,6 +207,55 @@ struct Marco {
     dz: Vec<f64>,
     hay: bool,
     lugar: [f64; 3],
+    /// El modelo directo (acto x línea que viene x línea de ahora), lo ajeno y lo que cambia por línea, y la que mandaba. Vacío sin la pieza.
+    a: Vec<f64>,
+    ajeno: Vec<f64>,
+    cambia: Vec<f64>,
+    gana: usize,
+}
+
+impl Marco {
+    /// Una sola línea por vez, la que más cambia por su cuenta (`_ubicar_ajeno`). Devuelve las sinapsis que cambian.
+    fn ajeno_manda(&mut self, acto: usize, eta: f64, lento: f64, res: f64, plastica: bool) -> f64 {
+        let n = self.z.len();
+        let aprende = self.hay && plastica;
+        let mut k = 0u64;
+        if aprende {
+            let on: Vec<usize> = (0..n).filter(|&j| self.antes[j] != 0.0).collect();
+            let a = &mut self.a[acto * n * n..(acto + 1) * n * n];
+            for (i, fila) in a.chunks_exact_mut(n).enumerate() {
+                // una suma corta: en orden, como NumPy hasta 8 términos
+                let e = self.z[i] - on.iter().fold(0.0, |s, &j| s + fila[j]);
+                let d = eta * e / on.len() as f64;
+                if d.abs() >= res {
+                    on.iter().for_each(|&j| fila[j] += d);
+                    k += on.len() as u64;
+                }
+                self.ajeno[i] += lento * (e.abs() - self.ajeno[i]);
+                self.cambia[i] += lento * ((self.z[i] - self.antes[i]).abs() - self.cambia[i]);
+            }
+        }
+        let u = |i: usize| if self.z[i] > 0.0 { self.ajeno[i] / self.cambia[i].max(1e-12) } else { -1.0 };
+        let i = (1..n).fold(0, |g, i| if u(i) > u(g) { i } else { g });
+        let j = self.gana;
+        if aprende && self.z[j] == 0.0 && self.antes[i] == 0.0 {
+            let d = 0.5 * eta * ((acto as f64 - 1.0) - (self.w[i] - self.w[j]));
+            if d.abs() >= res {
+                self.w[i] += d;
+                self.w[j] -= d;
+                k += 2;
+            }
+            self.visto[i] += 1.0;
+            self.visto[j] += 1.0;
+        }
+        self.antes.copy_from_slice(&self.z);
+        self.hay = true;
+        self.gana = i;
+        let c = self.w[i].clamp(-1.0, 1.0);
+        let f = self.visto[i] / (self.visto[i] + 5.0);
+        self.lugar = [(-c).max(0.0), 1.0 - c.abs(), c.max(0.0)].map(|v| f * (v - 1.0 / 3.0));
+        k as f64
+    }
 }
 
 #[derive(Clone)]
@@ -533,7 +585,7 @@ impl Cerebro {
                 let v = vec![0.0; ns - n_acc];
                 let mut r = Azar::nuevo(&[c.semilla, 6390]);
                 let w = if c.marco_azar { v.iter().map(|_| r.normal()).collect() } else { v.clone() };
-                Marco { w, visto: v.clone(), fe: v.clone(), antes: v.clone(), z: v.clone(), dz: v, hay: false, lugar: [0.0; 3] }
+                Marco { w, visto: v.clone(), fe: v.clone(), antes: v.clone(), z: v.clone(), dz: v.clone(), hay: false, lugar: [0.0; 3], a: vec![0.0; if c.marco_por == "ajeno" { n_acc * v.len() * v.len() } else { 0 }], ajeno: v.clone(), cambia: v.clone(), gana: 0 }
             }),
             ultimo: None,
             wc: vec![0.0; nf],
@@ -1132,6 +1184,12 @@ impl Cerebro {
         if n == 0.0 {
             m.hay = false;
             m.lugar = [0.0; 3];
+            return;
+        }
+        if !m.a.is_empty() {
+            let k = m.ajeno_manda(self.a_prev, self.c.eta_marco, 1.0 / self.c.tau_lento, self.c.resolucion, !self.congelada);
+            self.syn += k;
+            self.cuenta.syn_marco += k;
             return;
         }
         m.z.iter_mut().for_each(|z| *z /= n);

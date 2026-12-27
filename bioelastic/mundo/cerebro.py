@@ -222,6 +222,12 @@ actor y el crítico leen dónde está con tres rasgos (de un lado, cerca, del ot
 acción aprendió en ese marco sirve en otra apariencia apenas las líneas nuevas tienen coordenada. Pide tres actos sobre una recta y que las
 últimas líneas de los sentidos sean la copia del acto, que no entran. marco_azar=True es el control: coordenadas sorteadas al nacer, fijas.
 
+El cuerpo y el mundo (candidata; marco_por="ajeno"). Si el juego dibuja también la propia paleta, sus líneas se quedan con la coordenada: el
+acto las mueve sin falta. Como en el cerebelo y en el lóbulo eléctrico de los peces, un modelo directo local predice las líneas que vienen de
+las de ahora y la copia del acto; lo que no predice es ajeno. Cada línea lleva qué parte de sus cambios es ajena, u = |z - pred| / |z - z_antes|
+(medias de tau_lento pasos), y de las encendidas manda la más ajena: la coordenada es la suya, y solo aprende cuando esa se apagó y otra se encendió.
+No hay umbral: es una competencia entre las líneas que se ven a la vez.
+
 Soltar el hábito (candidata; soltar = rho > 0; README 6.39). La elegibilidad del actor es (acto - pi) phi: si un acto ya es seguro,
 pi = 1 y castigarlo no cambia nada, el mismo defecto que tenía la salida de la corteza antes del error en log-odds (6.12). Con rho > 0,
 mientras lo que la red cobra es menos que lo que pierde, las preferencias por los actos en lo que está percibiendo se achican hacia la
@@ -355,7 +361,7 @@ class CerebroTasas(AprendizTresFactores):
                  ramas: int | dict = 0, profundidad: dict | None = None,
                  retro: float | None = None, sin=(), lee_anticipo: float | dict = 0.0, soltar: float = 0.0, tau_soltar: float = 500.0,
                  marco: float = 0.0, eta_marco: float = 0.3, marco_azar: bool = False,
-                 soltar_por: str = "anticipo"):
+                 soltar_por: str = "anticipo", marco_por: str = "todas"):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -553,7 +559,14 @@ class CerebroTasas(AprendizTresFactores):
         self.marco_azar = bool(marco_azar) and self.k_marco > 0
         if self.marco_azar:
             self.w_marco = np.random.default_rng([semilla, 6390]).standard_normal(self.n_marco)
+        if marco_por not in ("todas", "ajeno") or (marco_por != "todas" and marco_azar):
+            raise ValueError("marco_por: todas o ajeno, y el marco sorteado va con todas")
+        self.marco_ajeno = marco_por == "ajeno" and self.k_marco > 0
+        if self.marco_ajeno:                # el modelo directo, por acto, y lo ajeno y lo que cambia en cada línea
+            self.A_marco = np.zeros((n_acciones, self.n_marco, self.n_marco))
+            self.ajeno, self.cambia = np.zeros(self.n_marco), np.zeros(self.n_marco)
         self._z_marco = None                # las líneas encendidas en la percepción anterior
+        self._gana_marco = None             # la línea que mandaba
         self.lugar = np.zeros(3)
         self.rho = float(soltar)
         self.a_sol = 1.0 / float(tau_soltar)
@@ -1242,6 +1255,9 @@ class CerebroTasas(AprendizTresFactores):
         if n == 0.0:
             self._z_marco, self.lugar = None, np.zeros(3)
             return
+        if self.marco_ajeno:
+            self._ubicar_ajeno(z)
+            return
         z = z / n
         if self._z_marco is not None and self.plasticidad != "congelada":
             dz = z - self._z_marco
@@ -1280,6 +1296,38 @@ class CerebroTasas(AprendizTresFactores):
             P.append(z / z.sum())
         red.W, red.b = W, b
         return np.array(P)
+
+    def _ubicar_ajeno(self, z: np.ndarray) -> None:
+        """El marco con una sola línea por vez: la que más cambia por su cuenta."""
+        antes, res, k = self._z_marco, self.resolucion, 0
+        aprende = antes is not None and self.plasticidad != "congelada"
+        if aprende:
+            A = self.A_marco[self._a_prev]
+            on = np.flatnonzero(antes)
+            e = z - A[:, on].sum(1)
+            d = self.eta_marco * e / len(on)
+            m = np.abs(d) >= res
+            A[np.ix_(m, on)] += d[m][:, None]
+            k += int(m.sum()) * len(on)
+            self.ajeno += self.a_lento * (np.abs(e) - self.ajeno)
+            self.cambia += self.a_lento * (np.abs(z - antes) - self.cambia)
+        u = np.where(z > 0, self.ajeno / np.maximum(self.cambia, 1e-12), -1.0)
+        i, j = int(np.argmax(u)), self._gana_marco
+        if aprende and j is not None and z[j] == 0.0 and antes[i] == 0.0:
+            d = 0.5 * self.eta_marco * ((self._a_prev - 1.0) - (self.w_marco[i] - self.w_marco[j]))
+            if abs(d) >= res:
+                self.w_marco[i] += d
+                self.w_marco[j] -= d
+                k += 2
+            self.n_visto[i] += 1.0
+            self.n_visto[j] += 1.0
+        if k:
+            self._syn += k
+            self.cuenta["syn_marco"] = self.cuenta.get("syn_marco", 0.0) + k
+        self._z_marco, self._gana_marco = z, i
+        c = float(np.clip(self.w_marco[i], -1.0, 1.0))
+        f = float(self.n_visto[i] / (self.n_visto[i] + 5.0))
+        self.lugar = f * (np.array([max(-c, 0.0), 1.0 - abs(c), max(c, 0.0)]) - 1.0 / 3.0)
 
     def _conocer(self, xr: np.ndarray) -> None:
         """Un paso del crítico de lo desconocido: el TD con premio 0 de la transición que acaba de llegar, y la

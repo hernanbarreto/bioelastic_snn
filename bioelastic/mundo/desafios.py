@@ -24,7 +24,8 @@ El espejo (espejo=True, en atrapar): se ve exactamente lo mismo y los actos izqu
 Para medir transferencia (README 6.39): desde = i dibuja el juego a partir de la línea i del ojo, la misma escena con otra apariencia.
 lado=True, en atrapar: el símbolo dice el lado y la distancia en cuatro grupos, como en Pong (lejos y cerca de cada lado), y alineada no
 hay nada que anticipar. simbolos = (4 números) cambia qué quiere decir cada símbolo, y mudo=True no da ninguno: sin símbolo la corteza no
-aprende. sin_cuerpo=True, en atrapar, no dibuja la posición de la paleta. Con el símbolo de siempre (izquierda, encima, derecha) el mismo número dice cosas distintas en los dos juegos.
+aprende. sin_cuerpo=True, en atrapar, no dibuja la posición de la paleta;
+con_cuerpo=True, en Pong, la agrega: 5 sitios más. Con el símbolo de siempre (izquierda, encima, derecha) el mismo número dice cosas distintas en los dos juegos.
 """
 from __future__ import annotations
 
@@ -154,6 +155,10 @@ class MundoDesafios:
 
     def _mirar(self, intento: int) -> Obs:
         x, s = self.j.ver()
+        if self.d.get("con_cuerpo") and self.d["juego"] == "pong":      # la altura de la paleta, en 5 sitios, después de los del juego
+            c = np.zeros(5)
+            c[min(4, int(self.j.o.py / self.j.cfg.alto * 5))] = 1.0
+            x = np.concatenate([x, c])
         if self.d.get("sin_cuerpo") and self.d["juego"] == "atrapar":
             x[2 * AT.COLS - 1:] = 0.0
         if self.d.get("mudo"):

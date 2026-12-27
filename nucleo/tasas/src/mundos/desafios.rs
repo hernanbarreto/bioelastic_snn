@@ -35,6 +35,9 @@ pub struct Desafio {
     /// En atrapar, la posición de la paleta no se dibuja: solo se ve la pelota respecto de ella.
     #[serde(default)]
     pub sin_cuerpo: bool,
+    /// En Pong, se dibuja también la altura de la paleta, en 5 sitios después de los del juego.
+    #[serde(default)]
+    pub con_cuerpo: bool,
     /// No da ningún símbolo.
     #[serde(default)]
     pub mudo: bool,
@@ -98,7 +101,7 @@ impl Desafios {
         if let Some(d) = guion.iter().find(|d| d.pasos.is_none() && d.tope.is_none()) {
             return Err(format!("{:?}: hace falta pasos o tope", d.juego));
         }
-        if let Some(d) = guion.iter().find(|d| d.desde.is_some_and(|i| i + CAMPOS.iter().find(|c| c.0 == d.juego).unwrap().1 > Self::n_ojo(propio))) {
+        if let Some(d) = guion.iter().find(|d| d.desde.is_some_and(|i| i + CAMPOS.iter().find(|c| c.0 == d.juego).unwrap().1 + if d.con_cuerpo { 5 } else { 0 } > Self::n_ojo(propio))) {
             return Err(format!("{:?} no entra en el ojo desde esa línea", d.juego));
         }
         if guion.iter().any(|d| d.simbolos.is_some_and(|c| c.iter().any(|x| *x > 3))) {
@@ -205,6 +208,9 @@ impl Mundo for Desafios {
                     y[atrapar::CUERPO..].fill(0.0);
                 }
             }
+        }
+        if let (Juego::Pong(m), true) = (&self.j, self.guion[self.fases.len() - 1].con_cuerpo) {
+            x[self.desde + self.lineas + m.sitio_paleta(5)] = 1.0;
         }
         if previa >= 0 {
             x[ojo + previa as usize] = 1.0;
