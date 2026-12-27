@@ -15,6 +15,9 @@ con_nucleo.preparar_entorno()
 
 import exp_necesaria as N  # noqa: E402
 from verificar_nucleo_necesaria import diferencias  # noqa: E402
+from bioelastic.mundo.pong import base_anterior  # noqa: E402
+
+base_anterior("0.3.0")      # medido contra ese default (README 6.37)
 
 CASOS = [("calle", c, None) for c in ("informacion", "modo", "energia")] + [(m, "no_sensorial", 20_000) for m in ("montana", "acrobot")]
 if sys.argv[1:] == ["reducida"]:
