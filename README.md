@@ -3,7 +3,7 @@
 ## 1. Resumen
 
 BioElastic es una red neuronal bioinspirada que aprende online, muestra por muestra, con reglas
-locales y sin gradientes globales. El objetivo, con plazo en junio de 2027, es la mejor red de
+locales y sin gradientes globales. El objetivo, con plazo en diciembre de 2027, es la mejor red de
 aprendizaje online bioinspirada: una mente sin cuerpo que vive en un mundo digital, movida por la
 necesidad, que se regula, duerme y aprende sola. El aprendizaje lo gobierna la necesidad: ningún
 organismo aprende porque sí, y la etapa en curso se evalúa por la vida en el mundo digital.
@@ -426,6 +426,17 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
 **Orden y alcance** (metadato: 2026-12-27). Los puntos 17, 21 y 22, salvo la práctica en copia ya construida, no empiezan hasta cerrar tres preguntas: si los recuerdos
 conviven con el sueño o sin él, si las capas pagan, y si lo aprendido sirve en un problema distinto (19, 20 y 23).
 
+**Calendario previsto** (metadato: 2026-12-27; son estimaciones, y cada tramo empieza cuando el anterior cierra).
+
+| Tramo | Qué se cierra | Cómo se sabe |
+|---|---|---|
+| Enero de 2027 | Recuerdos que conviven, si hace falta dormir, capas que pagan, lo que sobra se saca; núcleo compilado rápido | Una versión nueva que gana a la vigente sin dañar ningún mundo |
+| Febrero y marzo | La red entera en placa gráfica; las mismas mediciones con más vidas y redes de 4 a 6 capas | Mismos resultados que en CPU; escala con la profundidad |
+| Abril a junio | Una sola vida con juegos, imágenes y voz; usar lo que sabe en problemas nuevos (23) | Aprende el problema nuevo antes que la recién nacida |
+| Julio a septiembre | Creatividad (21), mejorarse a sí misma, niveles (b) y (c) (22), texto | El décimo desafío cuesta menos que el primero |
+| Octubre y noviembre | Mundo con varias redes y herencia (17 y 3); primeras tareas de código | Explorar y heredar pagan donde el entorno lo pide |
+| Diciembre | Comparación con las mejores publicadas en sus propias pruebas | Resultado que cualquiera puede repetir |
+
 El orden de trabajo vigente (metadato: 2026-12-26): primero la vida de desafíos y el aprendizaje según la suficiencia
 (regla 10 de [2.5](#25-plan-de-investigación-por-etapas)), junto con la versión que reúne las piezas que ayudan
 (regla 9); después el mundo con varias redes (punto 17) y la herencia entre generaciones (punto 3).
@@ -453,7 +464,7 @@ tiene el mismo peso que los resultados positivos.
 
 ### 2.1 Objetivo e hipótesis
 
-**Objetivo** (metadato: plazo junio de 2027). La mejor red de aprendizaje online bioinspirada: una
+**Objetivo** (metadato: plazo diciembre de 2027). La mejor red de aprendizaje online bioinspirada: una
 mente sin cuerpo que vive en un mundo digital, movida por la necesidad de seguir existiendo, que se
 regula, duerme, aprende sola y se mejora a sí misma. El orden de las capacidades es el del
 [plan por etapas](#25-plan-de-investigación-por-etapas).
