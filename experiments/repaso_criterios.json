@@ -116,11 +116,11 @@
   "semillas": {
    "primera": [
     19100,
-    19200
+    19500
    ],
    "ampliacion": [
-    19200,
-    19400
+    19500,
+    19900
    ]
   },
   "comparaciones": [
@@ -147,9 +147,18 @@
    [
     "gotea_c",
     "gotea"
+   ],
+   [
+    "duerme_c",
+    "default"
+   ],
+   [
+    "gotea_c",
+    "default"
    ]
   ],
-  "medida": "vida y anticipación, con el margen de siempre, 10 %, y el del error en la anticipación"
+  "medida": "vida y anticipación, con el margen de siempre, 10 %, y el del error en la anticipación",
+  "diseno": "semillas 1 a 90, en Rust. El goteo contra el sueño, -161 pasos de vida [-1 452, 1 130]; el sueño contra nada, 70 [-1 211, 1 351]. Pagar el giro dentado y los episodios le cuesta al sueño 3 483 pasos [-5 481, -1 484], un 12 %. Con eso se agregaron las dos comparaciones contra la red sin sueño: si repasar no sirve en W4, tener hipocampo ahí solo cuesta"
  },
  "vida": {
   "que": "la vida de desafíos de 6.36, sin ramas y con ramas solo en la acción, que comparten la corteza que el repaso mueve. En Rust, bit a bit igual a la referencia",

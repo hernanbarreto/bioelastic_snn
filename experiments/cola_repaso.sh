@@ -26,7 +26,7 @@ corre "$R igualdad gotea,gotea_c,duerme_c,suf_acc_got 10000"
 corre "$S correr secuencia default,duerme,gotea,duerme_c,gotea_c,suf_acc,suf_acc_sin,suf_acc_got 20000-20100"
 corre "$S correr quietud default,duerme,gotea,suf_acc,suf_acc_got 20400-20500"
 corre "$S correr quietud_carro default,duerme,gotea,suf_acc,suf_acc_got 20600-20700"
-corre "$R w4 default,duerme,gotea,duerme_c,gotea_c 19100-19200"
+corre "$R w4 default,duerme,gotea,duerme_c,gotea_c 19100-19500"
 corre "$R leer"
 git archive agent/convivencia results/desafios | tar x --skip-old-files      # las vidas de la enmienda 6, sin pisar nada: con ellas se elige la forma
 corre "$S fijar heredar"
