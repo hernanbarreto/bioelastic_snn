@@ -195,6 +195,19 @@ ramas y una sola abierta. Lo que alcanza se guarda; cuando deja de alcanzar, pru
 aprende, en una rama nueva. Con ramas = {"donde": "accion", ...} solo el actor y el crítico tienen ramas: la corteza es una, la leen
 todas y la cuida el sueño del default.
 
+Leer lo que anticipa (candidata; lee_anticipo = k > 0; README 6.39). El actor y el crítico leen, además de la entrada y las ocultas, lo
+que la salida anticipa, k (pred - 1/4): cuatro rasgos que valen 0 cuando la red no anticipa nada. La entrada y las ocultas cambian con la
+apariencia de cada problema; lo que se anticipa está en el código de la enseñanza, que es el mismo aunque cambien las líneas. Así lo que
+la acción aprendió queda atado a lo que va a pasar y no a cómo se ve, y ante otra apariencia alcanza con aprender a anticipar, que
+tiene error en cada paso y no espera al premio. Es la conexión de la capa 5, la que habla con el estriado, y el mapa que se alinea con la
+enseñanza de otro sentido (lechuza: Hyde y Knudsen 2001).
+
+El castigo que no se satura (candidata; castigo = w en [0, 1]; README 6.39). La elegibilidad del actor es (acto - pi) phi: si un acto ya
+es seguro, pi = 1 y el castigo no cambia nada, el mismo defecto que tenía la salida de la corteza antes del error en log-odds (6.12).
+Con w > 0 hay una segunda traza, (acto - 1/n) phi, que no mira cuán seguro era el acto; el error de TD negativo usa la mezcla
+(1 - w) y w de las dos, y el positivo, la de siempre: la vía que deprime y la que potencia tienen reglas distintas, como las neuronas D2 y
+D1 del estriado.
+
 Sacar una pieza (sin = ("nombre", ...); README 6.38 y regla 11 de 2.5). Cada función del default tiene que ser necesaria, y la
 prueba es sacarla. SACABLES dice qué queda en su lugar. Lo que ya se saca con otro argumento no está ahí: sueno=None, modos=0,
 salida="h3c", periodo_critico=0, compuerta="siempre", ocultas=(64,), plasticidad="reservorio"; y con genes (senales.Emocion y las
@@ -310,7 +323,7 @@ class CerebroTasas(AprendizTresFactores):
                  curiosidad: float = 0.0, prospectiva=(), desconocido: float = 0.0, explorar: float = 0.0,
                  tau_explorar: float = 4000.0, silencio: bool = False,
                  sustento: bool = False, suficiencia: bool | dict | None = None, precios=(0.0004, 1.0e-6, 4.0e-8),
-                 ramas: int | dict = 0, sin=()):
+                 ramas: int | dict = 0, sin=(), lee_anticipo: float = 0.0, castigo: float = 0.0):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -471,10 +484,19 @@ class CerebroTasas(AprendizTresFactores):
             ca = dict(compuerta_accion)
             self.ca = {"umbral": float(ca.get("umbral", 9.0)), "n0": float(ca.get("n0", 1000.0)),
                        "a": 1.0 / float(ca.get("tau", tau_lento)), "v": 0.0, "n": 0.0, "G": 1.0}
-        nf = n_entrada + int(sum(ocultas))
+        # leer lo que anticipa y el castigo que no se satura (README 6.39)
+        self.k_ant = float(lee_anticipo)
+        self.w_cas = float(castigo)
+        if self.k_ant < 0 or not 0.0 <= self.w_cas <= 1.0:
+            raise ValueError("lee_anticipo no puede ser negativo y castigo está en [0, 1]")
+        if (self.k_ant > 0 or self.w_cas > 0) and (ramas or repaso):
+            raise ValueError("lee_anticipo y castigo no se combinan todavía con ramas ni con el repaso despierto")
+        self.n_rasgos = n_entrada + int(sum(ocultas))       # hasta dónde llegan la entrada y las ocultas en phi
+        nf = self.n_rasgos + (4 if self.k_ant > 0 else 0)
         self.nf = nf
         self.W_a = _Plastica(np.zeros((n_acciones, nf)))
         self.w_c = _Plastica(np.zeros((1, nf)))
+        self.e_cas = np.zeros((n_acciones, nf)) if self.w_cas > 0 else None
         if self.w_exp > 0:
             self.W_x = np.zeros((n_acciones, nf))
         self.phi = np.zeros(nf)
@@ -1001,6 +1023,8 @@ class CerebroTasas(AprendizTresFactores):
         xn = x / (np.linalg.norm(x) + 1e-9)
         self.h = h
         self.phi = np.concatenate([3.0 * xn, self.escala_rasgos * h])
+        if self.k_ant > 0:
+            self.phi = np.concatenate([self.phi, self.k_ant * (self.pred - 0.25)])
         self.valor = float(self.w_c.w[0] @ self.phi)
         return self.valor
 
@@ -1157,7 +1181,10 @@ class CerebroTasas(AprendizTresFactores):
         k = ganancia * delta / norma
         self._aplicar(self.w_c, g.eta_critico * k * self.w_c.eleg)
         k_a = k if d_u == 0.0 else ganancia * delta_actor / norma
-        self._aplicar(self.W_a, g.eta_actor * k_a * self.W_a.eleg)
+        eleg = self.W_a.eleg
+        if self.e_cas is not None and k_a < 0:
+            eleg = (1.0 - self.w_cas) * eleg + self.w_cas * self.e_cas
+        self._aplicar(self.W_a, g.eta_actor * k_a * eleg)
         if self.capas_tf and self.plasticidad != "congelada":
             p = self.probabilidad_evento(self._nec, self._E)
             if p >= 1.0 or (p > 0.0 and self.azar_tf.random() < p):
@@ -1213,11 +1240,16 @@ class CerebroTasas(AprendizTresFactores):
         self.w_c.eleg[0] += self.phi
         self.W_a.eleg *= gl
         self.W_a.eleg += np.outer(oh - pi, self.phi)
+        if self.e_cas is not None:
+            self.e_cas *= gl
+            self.e_cas += np.outer(oh - 1.0 / self.n_acciones, self.phi)
         # lo que no tiene elegibilidad no aprende: sus pesos nacen en 0 y ahí quedan
         if "rasgos_actor" in self.sin:
-            self.W_a.eleg[:, self.n_entrada:] = 0.0
+            self.W_a.eleg[:, self.n_entrada:self.n_rasgos] = 0.0
+            if self.e_cas is not None:
+                self.e_cas[:, self.n_entrada:self.n_rasgos] = 0.0
         if "rasgos_critico" in self.sin:
-            self.w_c.eleg[:, self.n_entrada:] = 0.0
+            self.w_c.eleg[:, self.n_entrada:self.n_rasgos] = 0.0
         self._a_prev = a
         if self.capas_tf and self._e is not None:
             for l, x in self._psi_tf(self._e, oh, pi).items():

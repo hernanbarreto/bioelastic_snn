@@ -71,6 +71,12 @@ pub struct ConfCerebro {
     pub ramas: Option<ConfRamas>,
     #[serde(default)]
     pub profundidad: Option<ConfProfundidad>,
+    /// El actor y el crítico leen también lo que la salida anticipa.
+    #[serde(default)]
+    pub lee_anticipo: f64,
+    /// Cuánto del castigo usa la traza que no mira cuán seguro era el acto.
+    #[serde(default)]
+    pub castigo: f64,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -199,6 +205,8 @@ pub struct Cerebro {
     // lectura: actor y crítico, con sus elegibilidades
     pub wa: Vec<f64>,
     pub ea: Vec<f64>,
+    /// La traza del castigo que no se satura; vacía sin la pieza.
+    e_cas: Vec<f64>,
     pub wc: Vec<f64>,
     pub ec: Vec<f64>,
     pub phi: Vec<f64>,
@@ -366,7 +374,13 @@ impl Cerebro {
             }
         }
         let n_oculta = red.forma.ocultas();
-        let nf = n_entrada + n_oculta;
+        if c.lee_anticipo < 0.0 || !(0.0..=1.0).contains(&c.castigo) {
+            return Err("lee_anticipo no puede ser negativo y castigo está en [0, 1]".into());
+        }
+        if (c.lee_anticipo > 0.0 || c.castigo > 0.0) && c.ramas.is_some() {
+            return Err("lee_anticipo y castigo no se combinan todavía con ramas".into());
+        }
+        let nf = n_entrada + n_oculta + if c.lee_anticipo > 0.0 { 4 } else { 0 };
         let ancho = tam.iter().max().unwrap() + 1;
         let expl = (c.explorar > 0.0).then(|| Explora {
             w: c.explorar,
@@ -415,6 +429,7 @@ impl Cerebro {
             azar_evento: Azar::semilla(c.semilla + 7919),
             wa: vec![0.0; n_acc * nf],
             ea: vec![0.0; n_acc * nf],
+            e_cas: vec![0.0; if c.castigo > 0.0 { n_acc * nf } else { 0 }],
             wc: vec![0.0; nf],
             ec: vec![0.0; nf],
             phi: vec![0.0; nf],
@@ -947,6 +962,11 @@ impl Cerebro {
             *h = *e as f64;
             *v = self.c.escala_rasgos * *h;
         }
+        if self.c.lee_anticipo > 0.0 {
+            for (v, p) in ocu[self.h.len()..].iter_mut().zip(&self.pred) {
+                *v = self.c.lee_anticipo * (*p - 0.25);
+            }
+        }
         self.valor = ddot(&self.wc, &self.phi);
         self.valor
     }
@@ -1021,7 +1041,21 @@ impl Cerebro {
         }
         let k = ganancia * delta / norma;
         if !self.congelada {
-            let n = aplicar(&mut self.wc, &self.ec, g.eta_critico * k, res) + aplicar(&mut self.wa, &self.ea, g.eta_actor * k, res);
+            let mut n = aplicar(&mut self.wc, &self.ec, g.eta_critico * k, res);
+            if self.c.castigo > 0.0 && k < 0.0 {
+                let (w, ka) = (self.c.castigo, g.eta_actor * k);
+                let mut m = 0u64;
+                for ((x, a), b) in self.wa.iter_mut().zip(&self.ea).zip(&self.e_cas) {
+                    let d = ka * ((1.0 - w) * a + w * b);
+                    if d.abs() >= res {
+                        *x += d;
+                        m += 1;
+                    }
+                }
+                n += m as f64;
+            } else {
+                n += aplicar(&mut self.wa, &self.ea, g.eta_actor * k, res);
+            }
             self.syn += n;
             self.cuenta.syn_lectura += n;
         }
@@ -1103,13 +1137,23 @@ impl Cerebro {
                 *e = *e * gl + c * f;
             }
         }
+        if self.c.castigo > 0.0 {
+            let u = 1.0 / self.n_acc as f64;
+            for (i, fila) in self.e_cas.chunks_exact_mut(self.nf).enumerate() {
+                let c = if i == a { 1.0 } else { 0.0 } - u;
+                for (e, f) in fila.iter_mut().zip(&self.phi) {
+                    *e = *e * gl + c * f;
+                }
+            }
+        }
+        let ocultas = self.n_entrada..self.n_entrada + self.h.len();
         if self.sin.rasgos_actor {
-            for f in self.ea.chunks_exact_mut(self.nf) {
-                f[self.n_entrada..].fill(0.0);
+            for f in self.ea.chunks_exact_mut(self.nf).chain(self.e_cas.chunks_exact_mut(self.nf)) {
+                f[ocultas.clone()].fill(0.0);
             }
         }
         if self.sin.rasgos_critico {
-            self.ec[self.n_entrada..].fill(0.0);
+            self.ec[ocultas].fill(0.0);
         }
         self.a_prev = a;
         a
@@ -1172,7 +1216,8 @@ impl Cerebro {
             "actor" => lectura(0..nf, true),
             "actor_ojo" => lectura(0..ojo, true),
             "actor_comun" => lectura(ojo..n, true),
-            "actor_ocultas" => lectura(n..nf, true),
+            "actor_ocultas" => lectura(n..n + f.ocultas(), true),
+            "actor_anticipo" => lectura(n + f.ocultas()..nf, true),
             "critico" => lectura(0..nf, false),
             "critico_ojo" => lectura(0..ojo, false),
             "critico_comun" => lectura(ojo..n, false),
@@ -1200,6 +1245,7 @@ impl Cerebro {
             x => return Err(format!("parte {x:?} desconocida")),
         }
         self.ea.fill(0.0);
+        self.e_cas.fill(0.0);
         self.ec.fill(0.0);
         self.e_vale = false;
         self.hay_previo = false;

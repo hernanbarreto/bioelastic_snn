@@ -31,3 +31,88 @@ def test_corre_repite_y_se_lee(chico, capsys):
     r = T.leer()
     assert {f"{o} {c}" for o in C["llegadas"] for c in C["condiciones"]} <= set(r) and "comun: ventaja de suf_acc menos la de suf_ram" in r
     assert set(r["propio duerme"]) == {"n", "pong->atrapar contra nueva->atrapar", "pong->atrapar contra carro->atrapar", "carro->atrapar contra nueva->atrapar"}
+
+
+PIEZAS = [dict(lee_anticipo=6.0), dict(castigo=0.5), dict(lee_anticipo=6.0, castigo=1.0, sin=("rasgos_actor", "rasgos_critico"))]
+
+
+@pytest.mark.parametrize("kw", PIEZAS)
+def test_las_piezas_son_iguales_en_el_nucleo(kw):
+    """Leer lo que anticipa y el castigo que no se satura, en Python y en Rust, con los mundos de otra apariencia."""
+    import os
+    if os.environ.get("OPENBLAS_CORETYPE") != "Haswell":
+        pytest.skip("pide OPENBLAS_CORETYPE=Haswell")
+    import exp_transferencia as T
+    from bioelastic.mundo import nucleo
+    if nucleo.shutil.which("cargo") is None and not nucleo._SO.exists():
+        pytest.skip("sin núcleo")
+    C = T.criterios()
+    C["examen"] = 60
+    for d in C["desafios"].values():
+        d.update(racha=2, tope=900, quedarse=50)
+    C["desafios"]["atrapar"].update(lado=True, desde=20)
+    T.X.CONDICIONES["_prueba"] = kw
+    a, b = T.una("_prueba", "comun", 5, C), T.una_nucleo("_prueba", "comun", 5, C)
+    for r in (a, b):
+        r.pop("segundos"), r.pop("motor", None)
+    assert a == b
+
+
+def test_apagadas_son_el_default():
+    import numpy as np
+    from bioelastic.mundo import desafios as D
+    from bioelastic.mundo import pong as PG
+
+    def vida(**kw):
+        PG.VERSIONES["_prueba"] = kw
+        ag = D.agente(4, "_prueba")
+        m = D.MundoDesafios([dict(juego="atrapar", pasos=600)], 4)
+        o = m.observar()
+        while not m.fin:
+            o = m.paso(ag.paso(o), ag.spikes, ag.sinapsis)
+        return ag, o.E
+
+    (a, x), (b, y), (c, z) = vida(), vida(lee_anticipo=0.0, castigo=0.0), vida(lee_anticipo=6.0, castigo=0.5)
+    assert x == y and np.array_equal(a.red.W_a.w, b.red.W_a.w) and all(np.array_equal(p, q) for p, q in zip(a.red.red.W[1:], b.red.red.W[1:]))
+    assert z != x and c.red.phi.size == a.red.phi.size + 4 and abs(c.red.phi[-4:].sum()) < 1e-9
+    with pytest.raises(ValueError):
+        vida(lee_anticipo=1.0, ramas=4, suficiencia=True, sueno=None)
+
+
+def test_el_castigo_baja_un_acto_seguro():
+    """Con pi = 1 la elegibilidad de siempre vale 0 y castigar no cambia nada; con la segunda traza, sí."""
+    import numpy as np
+    from bioelastic.mundo.cerebro import CerebroTasas
+    from bioelastic.mundo.genoma import Genoma
+
+    def logit(w):
+        r = CerebroTasas(6, 3, Genoma.defecto().valores(), np.random.default_rng(0), semilla=0, castigo=w, sueno=None)
+        x = np.eye(6)[0]
+        r.W_a.w[1, 0] = 20.0
+        r.percibir(x, None)
+        assert r.actuar(np.zeros(3), 0.5) == 1
+        r.aprender(-1.0, 1.0)
+        return float(r.W_a.w[1, 0])
+
+    assert logit(0.0) == 20.0 and logit(0.5) < 19.999
+
+
+def test_otra_apariencia_y_el_lado():
+    import numpy as np
+    from bioelastic.mundo import desafios as D
+    a = D.MundoDesafios([dict(juego="atrapar", pasos=300)], 8)
+    b = D.MundoDesafios([dict(juego="atrapar", pasos=300, desde=30, lado=True)], 8)
+    x, y = a.observar(), b.observar()
+    rng = np.random.default_rng(0)
+    vistos = set()
+    for _ in range(299):
+        assert np.array_equal(x.lineas[:14], y.lineas[30:44]) and not y.lineas[:30].any()
+        r = int(np.argmax(x.lineas[:9])) - 4
+        if x.simbolo >= 0:
+            assert y.simbolo == (-1 if r == 0 else 0 if r < -1 else 1 if r < 0 else 2 if r == 1 else 3)
+            vistos.add(y.simbolo)
+        c = int(rng.integers(3))
+        x, y = a.paso(c), b.paso(c)
+    assert vistos == {-1, 0, 1, 2, 3}
+    with pytest.raises(ValueError):
+        D.MundoDesafios([dict(juego="pong", pasos=3, desde=60)], 1)

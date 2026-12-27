@@ -7,6 +7,7 @@ Uso: BIOELASTIC_NUCLEO=1 OPENBLAS_CORETYPE=Haswell OPENBLAS_NUM_THREADS=1 diag_t
 """
 from __future__ import annotations
 
+import ast
 import json
 import sys
 
@@ -58,6 +59,41 @@ def injertos(ojo: str, a: int, b: int, viejo: str = "bajo") -> None:
     correr(P, SALIDA / f"injertos_{ojo}_{viejo}.jsonl")
 
 
+OTRA = 44           # desde esta línea no dibuja ninguno de los desafíos viejos: la misma escena con otra apariencia
+MUNDOS = {
+    "atrapar": dict(juego="atrapar", lado=True, racha=40, tope=40000, quedarse=10000),
+    "pong": dict(juego="pong", nivel=0, racha=60, tope=80000, quedarse=10000),
+    "carro": dict(juego="carro", racha=10, tope=50000, quedarse=10000),
+}
+MUNDOS.update({k + "'": dict(MUNDOS[k], desde=OTRA) for k in ("atrapar", "pong")})
+MUNDOS.update({k + " espejo": dict(MUNDOS[k], espejo=True) for k in ("atrapar", "atrapar'")})
+ESCALERA = [(a, b) for b in ("atrapar'", "pong'") for a in ("nueva", "carro", "atrapar", "pong")] + [
+    ("nueva", "atrapar espejo"), ("atrapar", "atrapar espejo"), ("atrapar", "atrapar' espejo")]
+
+
+def escalera(nombre: str, a: int, b: int, cond: dict, llegadas=ESCALERA) -> None:
+    """Las llegadas de la escalera con un cerebro cualquiera."""
+    X.CONDICIONES["_esc"] = cond
+    dd = {k: dict(v, nombre=k) for k, v in MUNDOS.items()}
+    P = []
+    for s in range(a, b):
+        L = [dict(nombre="pasado " + v, de="nueva", guarda=v, desafio=dd[v], semilla=s + 100_000, detalle=True) for v in sorted({x for x, _ in llegadas} - {"nueva"})]
+        L += [dict(nombre=f"{v} -> {n}", de=v, desafio=dict(dd[n], quedarse=0), semilla=s + 200_000, detalle=True) for v, n in llegadas]
+        P.append(cadena(s, L, "_esc"))
+    correr(P, SALIDA.parent / "piloto" / f"{nombre}.jsonl")
+
+
+def leer_escalera(*fs) -> None:
+    for f in fs:
+        R = [json.loads(x)["R"] for x in open(f)]
+        print(f"== {f.split('/')[-1]}: {len(R)} semillas")
+        for n in R[0]:
+            M = [medidas(r[n]) for r in R]
+            v = {k: np.array([m[k] for m in M]) for k in M[0]}
+            print(f"  {n:28s} sabe {v['sabe'].mean():.2f} p20 {v['p20'].mean():.2f} p100 {v['p100'].mean():.2f} p300 {v['p300'].mean():.2f} "
+                  f"pasos {v['pasos'].mean():6.0f} med {np.median(v['pasos']):6.0f} domina {v['domina'].mean():.2f}")
+
+
 def medidas(r: dict) -> dict:
     I = [int(c) for c in r.get("intentos", "")] or r["primeros"]
     I = I + [1] * (300 - len(I)) if r["domina"] else I       # dominado: el resto cuenta como acierto
@@ -82,5 +118,9 @@ def leer(f, base: str | None = None) -> None:
 if __name__ == "__main__":
     if sys.argv[1] == "injertos":
         injertos(sys.argv[2], *map(int, sys.argv[3].split("-")), *sys.argv[4:])
+    elif sys.argv[1] == "escalera":         # escalera <nombre> 40000-40010 '<dict del cerebro>'
+        escalera(sys.argv[2], *map(int, sys.argv[3].split("-")), ast.literal_eval(sys.argv[4]))
+    elif sys.argv[1] == "leer_escalera":
+        leer_escalera(*sys.argv[2:])
     else:
         leer(*sys.argv[2:])
