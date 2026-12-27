@@ -977,3 +977,4 @@ remove the file manually to continue.
    acrobot capv 13020 {'final': -459.1441, 'media': -467.4249, 'gasto': 0.0009}
    acrobot cap 13020 {'final': -459.6827, 'media': -466.637, 'gasto': 0.0009}
    acrobot cap3 13020 {'final': -459.2626, 'media': -467.5858, 'gasto': 0.0011}
+   acrobot default 13040 {'final': -237.4926, 'media': -304.8799, 'gasto': 0.0011}
