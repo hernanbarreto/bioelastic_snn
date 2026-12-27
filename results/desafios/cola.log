@@ -497,3 +497,6 @@ IndexError: list index out of range
 secuencia suf_ram_azar 11000 [('carro', 17584, True, 0.544), ('bajo', 31400, True, 0.793), ('alto', 37020, True, 0.845), ('carro', 35230, True, 0.515), ('bajo', 16295, True, 0.949), ('alto', 3000, False, 0.359)] 128.9 s
 /home/claude/wt/desafios/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
   return 1.0 / (1.0 + np.exp(-x))
+/home/claude/wt/desafios/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
+secuencia grande 11000 [('carro', 17595, True, 0.426), ('bajo', 67921, True, 0.586), ('alto', 44458, True, 0.803), ('carro', 14687, True, 0.353), ('bajo', 15809, True, 0.994), ('alto', 3000, False, 0.708)] 189.9 s
