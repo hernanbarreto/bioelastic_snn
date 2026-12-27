@@ -3546,7 +3546,7 @@ anclas la rompen. Medido con `experiments/diag_l3_p1.py`, validación, 3000 epis
 | ChainRule (elegido en s4 y s1) | s4 | s1 |
 |---|---|---|
 | sin compuerta ni olvido (antes) | 0.400 | 0.580 |
-| half_life = 1 000 | 0.566 | 0.544 |
+| half_life = 1000 | 0.566 | 0.544 |
 | gate = 3 | 0.758 | 0.668 |
 | gate = 3, half_life = 1000 / 500 | 0.446 / 0.430 | 0.774 / 0.772 |
 | gate = 6 | 0.360 | 0.402 |
@@ -8429,7 +8429,11 @@ con semillas nuevas y pareadas y los criterios escritos antes (`experiments/vers
 - **La tasa es una sola: 0.1 en todos los mundos.** La eligió la piloto de W4 y ningún juego la calibra; la 0.3.0 usaba 0.3, también una sola. La mejora no es de la tasa: con la exploración y la
   tasa 0.1 pero sin la vuelta, en W4 vive 4 973 pasos menos que con ella y anticipa peor que la 0.3.0.
 - **Contra las versiones más viejas tampoco pierde nada.** En cada juego se eligió la mejor de las tres en estas mismas vidas; en W4 se tomó la que ya figuraba como mejor, `sin_sueno`. Elegirla con los mismos datos es una vara a favor de ellas. En Acrobot y Atrapar no hay diferencia demostrada al final.
-- **El gasto por paso** cambia así: CartPole −21 %, Acrobot −15 %, Atrapar −12 %, W4 −11 %, Pong +1 %, MountainCar +10 %. Subir en MountainCar es la única pérdida que pesa, y compra llegar a la cima; la de Pong es chica pero demostrada.
+- **Lo que cuesta.** Tres pérdidas demostradas, ninguna en lo que la red logra al final:
+  - *MountainCar:* gasta 10 % más por paso, y compra llegar a la cima.
+  - *Pong:* gasta 1 % más.
+  - *MNIST dividido con la tasa única:* el acierto en línea, mientras aprende, baja de 0.911 a 0.887 (−0.024 [−0.026, −0.022]). Con la tasa calibrada sube de 0.576 a 0.707 (+0.131 [0.100, 0.161]).
+- **Lo que ahorra por paso:** CartPole 21 %, Acrobot 15 %, Atrapar 12 % y W4 11 %.
 - **En los bancos externos no hay acción,** así que solo juega la vuelta. En el MNIST dividido gana con la tasa calibrada en el banco, 0.03 para las dos redes, y
   queda sin diferencia demostrada con la tasa única de cada cerebro. Esa tasa única les sirve más a las dos: 87.9 y 87.0 contra 81.5 y 84.7.
   La calibración se hace sin sueño, y ahí elige una tasa demasiado baja para una red que duerme. Tampoco en este banco hace falta una tasa propia.
