@@ -1027,3 +1027,6 @@ U	bioelastic/mundo/cerebro.py
    pong default 13040 {'nivel': 13.7, 'tasa_final': 0.9206, 'sesion': 1.2538, 'gasto': 0.0008}
    pong capv 13040 {'nivel': 14.75, 'tasa_final': 0.9911, 'sesion': 2.0889, 'gasto': 0.0008}
    pong cap 13040 {'nivel': 14.9, 'tasa_final': 0.9207, 'sesion': 2.0799, 'gasto': 0.0008}
+   pong cap3 13040 {'nivel': 14.9, 'tasa_final': 0.9871, 'sesion': 2.2823, 'gasto': 0.0011}
+   pong default 13060 {'nivel': 13.8, 'tasa_final': 0.9751, 'sesion': 1.0354, 'gasto': 0.0008}
+   pong capv 13060 {'nivel': 15.15, 'tasa_final': 0.9931, 'sesion': 1.7037, 'gasto': 0.0008}
