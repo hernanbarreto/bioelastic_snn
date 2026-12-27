@@ -6240,3 +6240,5 @@ secuencia gotea_c 10000 igual 654.8 10.8
 secuencia duerme_c 10000 igual 639.2 12.3
 secuencia suf_acc_got 10000 igual 343.5 5.9
 calle gotea 10000 igual 414.6 6.5
+/home/claude/wt/restituir/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
