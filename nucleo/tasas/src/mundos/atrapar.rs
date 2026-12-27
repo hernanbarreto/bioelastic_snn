@@ -20,6 +20,8 @@ pub struct Conf {
 const FILAS: usize = 10;
 const COLS: usize = 5;
 pub const LINEAS: usize = 3 * COLS - 1;
+/// Desde qué línea se dibuja la posición de la paleta.
+pub const CUERPO: usize = 2 * COLS - 1;
 
 pub struct Atrapar {
     pub(crate) c: Conf,

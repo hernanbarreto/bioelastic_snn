@@ -162,6 +162,11 @@ impl Pong {
         self.sitio_previo
     }
 
+    /// El sitio de la altura de la paleta, en n franjas.
+    pub fn sitio_paleta(&self, n: usize) -> usize {
+        ((self.py / self.c.alto * n as f64) as usize).min(n - 1)
+    }
+
     /// El sitio de la altura de la pelota relativa a la paleta.
     pub fn sitio(&self) -> Option<usize> {
         self.bola.then(|| {
