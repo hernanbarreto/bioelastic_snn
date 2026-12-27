@@ -555,3 +555,8 @@ secuencia suf_ram_azar 11011 [('carro', 22428, True, 0.6), ('bajo', 48644, True,
 == 2026-12-27T03:30:27Z correr piloto_alto4 default 10003-10013
 == 2026-12-27T03:30:28Z correr piloto_alto8 default 10003-10013
 == 2026-12-27T03:30:28Z fijar alto
+== 2026-12-27T03:30:31Z correr secuencia default 11000-11030
+== 2026-12-27T03:30:33Z correr turnos default 11000-11015
+== 2026-12-27T03:30:34Z correr calle suf,suf_alerta 10003-10013
+== 2026-12-27T03:30:35Z correr quietud suf,suf_alerta 10003-10013
+== 2026-12-27T03:30:36Z fijar pieza
