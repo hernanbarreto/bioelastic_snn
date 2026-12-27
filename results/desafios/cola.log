@@ -906,3 +906,152 @@ Terminated
 == 2026-12-27T07:19:25Z correr quietud default,RAMAS 11200-11220
 == 2026-12-27T07:19:28Z correr quietud_carro default,RAMAS 11300-11320
 == 2026-12-27T07:19:31Z refutar
+{
+ "casos": {
+  "carro, empieza con carro": {
+   "n": 30,
+   "pasos_mediana": 0.0,
+   "reaprender_mediana": 10510.0,
+   "se_rinde": 0.1,
+   "termina_en_la_suya": 0.9,
+   "acierto_despues": 0.9501
+  },
+  "carro, empieza con bajo": {
+   "n": 30,
+   "pasos_mediana": 78.5,
+   "reaprender_mediana": 10510.0,
+   "se_rinde": 0.1333,
+   "termina_en_la_suya": 0.8667,
+   "acierto_despues": 0.9516
+  },
+  "carro, empieza con alto": {
+   "n": 30,
+   "pasos_mediana": 106.5,
+   "reaprender_mediana": 10510.0,
+   "se_rinde": 0.2667,
+   "termina_en_la_suya": 0.7333,
+   "acierto_despues": 0.957
+  },
+  "bajo, empieza con carro": {
+   "n": 30,
+   "pasos_mediana": 335.5,
+   "reaprender_mediana": 5642.0,
+   "se_rinde": 0.0,
+   "termina_en_la_suya": 0.4667,
+   "acierto_despues": 0.9981
+  },
+  "bajo, empieza con bajo": {
+   "n": 30,
+   "pasos_mediana": 0.0,
+   "reaprender_mediana": 5642.0,
+   "se_rinde": 0.0,
+   "termina_en_la_suya": 0.9333,
+   "acierto_despues": 0.9986
+  },
+  "bajo, empieza con alto": {
+   "n": 30,
+   "pasos_mediana": 0.0,
+   "reaprender_mediana": 5642.0,
+   "se_rinde": 0.0,
+   "termina_en_la_suya": 0.0,
+   "acierto_despues": 0.9997
+  },
+  "alto, empieza con carro": {
+   "n": 30,
+   "pasos_mediana": 1285.0,
+   "reaprender_mediana": 19970.0,
+   "se_rinde": 1.0,
+   "termina_en_la_suya": 0.03333,
+   "acierto_despues": 0.7989
+  },
+  "alto, empieza con bajo": {
+   "n": 30,
+   "pasos_mediana": 1599.0,
+   "reaprender_mediana": 19970.0,
+   "se_rinde": 1.0,
+   "termina_en_la_suya": 0.0,
+   "acierto_despues": 0.7868
+  },
+  "alto, empieza con alto": {
+   "n": 30,
+   "pasos_mediana": 1736.0,
+   "reaprender_mediana": 19970.0,
+   "se_rinde": 1.0,
+   "termina_en_la_suya": 0.0,
+   "acierto_despues": 0.7726
+  }
+ },
+ "juicio": {
+  "tiempo_sobre_reaprender": 0.009207,
+  "descarta_la_correcta": 0.05,
+  "refutada": false
+ }
+}
+== 2026-12-27T07:40:58Z correr secuencia RAMAS_AZAR,grande 11000-11030
+== 2026-12-27T07:41:01Z correr secuencia PIEZA 11000-11030
+== 2026-12-27T07:41:04Z correr quietud PIEZA 11200-11220
+quietud suf 11217 [('bajo', 30452, True, 0.724), ('bajo', 200000, False, 1.0)] 1.9 s
+quietud suf 11218 [('bajo', 27351, True, 0.647), ('bajo', 200000, False, 0.998)] 1.6 s
+quietud suf 11219 [('bajo', 30895, True, 0.758), ('bajo', 200000, False, 1.0)] 1.8 s
+== 2026-12-27T07:41:13Z correr calle default,RAMAS 11100-11130
+calle default 11100 [('bajo', 39970, True, 0.832), ('cruce', 28600, True, 0.937), ('bajo', 19851, True, 0.955)] 1.9 s
+calle suf_ram 11100 [('bajo', 34018, True, 0.831), ('cruce', 24251, True, 0.931), ('bajo', 14780, True, 1.0)] 1.1 s
+calle default 11101 [('bajo', 86768, True, 0.878), ('cruce', 15670, True, 0.954), ('bajo', 14709, True, 0.966)] 2.3 s
+calle suf_ram 11101 [('bajo', 36960, True, 0.853), ('cruce', 15670, True, 0.994), ('bajo', 14709, True, 0.994)] 0.9 s
+calle default 11102 [('bajo', 45680, True, 0.774), ('cruce', 33240, True, 0.901), ('bajo', 15061, True, 0.994)] 2.2 s
+calle suf_ram 11102 [('bajo', 44269, True, 0.748), ('cruce', 15749, True, 1.0), ('bajo', 15100, True, 1.0)] 1.1 s
+calle default 11103 [('bajo', 37558, True, 0.815), ('cruce', 20640, True, 0.954), ('bajo', 21288, True, 0.866)] 1.9 s
+calle suf_ram 11103 [('bajo', 41934, True, 0.787), ('cruce', 14959, True, 1.0), ('bajo', 16066, True, 1.0)] 1.0 s
+calle default 11104 [('bajo', 34322, True, 0.834), ('cruce', 27077, True, 0.879), ('bajo', 17243, True, 0.989)] 1.6 s
+calle suf_ram 11104 [('bajo', 61251, True, 0.765), ('cruce', 16262, True, 1.0), ('bajo', 15595, True, 1.0)] 1.4 s
+calle default 11105 [('bajo', 33346, True, 0.818), ('cruce', 15258, True, 1.0), ('bajo', 14929, True, 1.0)] 1.3 s
+calle suf_ram 11105 [('bajo', 31319, True, 0.83), ('cruce', 19671, True, 0.967), ('bajo', 14929, True, 1.0)] 0.9 s
+calle default 11106 [('bajo', 32341, True, 0.77), ('cruce', 26661, True, 0.861), ('bajo', 15102, True, 0.988)] 1.7 s
+calle suf_ram 11106 [('bajo', 32341, True, 0.769), ('cruce', 22278, True, 0.987), ('bajo', 17589, True, 0.98)] 0.8 s
+calle default 11107 [('bajo', 27189, True, 0.803), ('cruce', 15187, True, 0.994), ('bajo', 15254, True, 1.0)] 1.2 s
+calle suf_ram 11107 [('bajo', 27189, True, 0.806), ('cruce', 17193, True, 0.995), ('bajo', 15254, True, 1.0)] 0.7 s
+calle default 11108 [('bajo', 30109, True, 0.708), ('cruce', 24991, True, 0.96), ('bajo', 16693, True, 0.984)] 1.7 s
+calle suf_ram 11108 [('bajo', 54023, True, 0.816), ('cruce', 16242, True, 1.0), ('bajo', 15605, True, 0.994)] 1.2 s
+calle default 11109 [('bajo', 49469, True, 0.797), ('cruce', 44709, True, 0.902), ('bajo', 18058, True, 0.97)] 2.3 s
+calle suf_ram 11109 [('bajo', 50575, True, 0.766), ('cruce', 23687, True, 0.942), ('bajo', 15752, True, 0.988)] 1.3 s
+calle default 11110 [('bajo', 33680, True, 0.725), ('cruce', 35974, True, 0.944), ('bajo', 16613, True, 0.96)] 1.9 s
+calle suf_ram 11110 [('bajo', 33680, True, 0.73), ('cruce', 22031, True, 0.951), ('bajo', 17407, True, 0.985)] 1.0 s
+calle default 11111 [('bajo', 32261, True, 0.881), ('cruce', 15359, True, 0.916), ('bajo', 26772, True, 0.959)] 1.6 s
+calle suf_ram 11111 [('bajo', 34602, True, 0.882), ('cruce', 32967, True, 0.928), ('bajo', 15126, True, 1.0)] 1.2 s
+calle default 11112 [('bajo', 45716, True, 0.812), ('cruce', 23792, True, 0.97), ('bajo', 29112, True, 0.911)] 2.3 s
+calle suf_ram 11112 [('bajo', 40431, True, 0.791), ('cruce', 29773, True, 0.955), ('bajo', 16150, True, 1.0)] 1.2 s
+calle default 11113 [('bajo', 35711, True, 0.79), ('cruce', 15472, True, 0.989), ('bajo', 15142, True, 0.994)] 1.4 s
+calle suf_ram 11113 [('bajo', 45616, True, 0.831), ('cruce', 16807, True, 0.94), ('bajo', 15142, True, 1.0)] 1.2 s
+calle default 11114 [('bajo', 37016, True, 0.872), ('cruce', 16963, True, 0.99), ('bajo', 16109, True, 0.995)] 1.3 s
+calle suf_ram 11114 [('bajo', 42513, True, 0.865), ('cruce', 21665, True, 0.945), ('bajo', 15133, True, 0.96)] 1.1 s
+calle default 11115 [('bajo', 42224, True, 0.874), ('cruce', 18410, True, 0.99), ('bajo', 24284, True, 0.972)] 1.6 s
+calle suf_ram 11115 [('bajo', 31107, True, 0.793), ('cruce', 22130, True, 0.988), ('bajo', 15352, True, 0.994)] 0.8 s
+calle default 11116 [('bajo', 40807, True, 0.816), ('cruce', 17396, True, 0.994), ('bajo', 21313, True, 0.983)] 1.9 s
+calle suf_ram 11116 [('bajo', 32003, True, 0.785), ('cruce', 15685, True, 1.0), ('bajo', 19623, True, 0.991)] 0.9 s
+calle default 11117 [('bajo', 27391, True, 0.794), ('cruce', 20037, True, 0.974), ('bajo', 15690, True, 0.977)] 1.4 s
+calle suf_ram 11117 [('bajo', 44375, True, 0.809), ('cruce', 15526, True, 0.994), ('bajo', 15690, True, 1.0)] 1.1 s
+calle default 11118 [('bajo', 31001, True, 0.861), ('cruce', 25216, True, 0.878), ('bajo', 15074, True, 1.0)] 1.6 s
+calle suf_ram 11118 [('bajo', 26053, True, 0.851), ('cruce', 22484, True, 0.964), ('bajo', 15074, True, 0.994)] 0.9 s
+calle default 11119 [('bajo', 34334, True, 0.835), ('cruce', 19691, True, 0.962), ('bajo', 16102, True, 1.0)] 1.5 s
+calle suf_ram 11119 [('bajo', 34334, True, 0.83), ('cruce', 21302, True, 0.983), ('bajo', 16102, True, 1.0)] 0.9 s
+calle default 11120 [('bajo', 32090, True, 0.862), ('cruce', 20934, True, 0.97), ('bajo', 16035, True, 0.994)] 1.4 s
+calle suf_ram 11120 [('bajo', 32090, True, 0.862), ('cruce', 15109, True, 1.0), ('bajo', 16035, True, 1.0)] 0.9 s
+calle default 11121 [('bajo', 39176, True, 0.854), ('cruce', 28652, True, 0.916), ('bajo', 27628, True, 0.929)] 2.1 s
+calle suf_ram 11121 [('bajo', 30758, True, 0.776), ('cruce', 15941, True, 0.976), ('bajo', 15790, True, 1.0)] 0.8 s
+calle default 11122 [('bajo', 39579, True, 0.829), ('cruce', 62417, True, 0.938), ('bajo', 22636, True, 0.882)] 2.5 s
+calle suf_ram 11122 [('bajo', 32612, True, 0.761), ('cruce', 15059, True, 1.0), ('bajo', 15048, True, 1.0)] 0.8 s
+calle default 11123 [('bajo', 29825, True, 0.728), ('cruce', 45099, True, 0.932), ('bajo', 14983, True, 1.0)] 2.1 s
+calle suf_ram 11123 [('bajo', 40565, True, 0.784), ('cruce', 26089, True, 0.942), ('bajo', 19282, True, 0.991)] 1.4 s
+calle default 11124 [('bajo', 36173, True, 0.824), ('cruce', 19793, True, 0.98), ('bajo', 24625, True, 0.951)] 1.9 s
+calle suf_ram 11124 [('bajo', 36173, True, 0.827), ('cruce', 20269, True, 0.986), ('bajo', 15121, True, 1.0)] 0.9 s
+calle default 11125 [('bajo', 34853, True, 0.852), ('cruce', 40363, True, 0.926), ('bajo', 66531, True, 0.914)] 2.5 s
+calle suf_ram 11125 [('bajo', 34853, True, 0.839), ('cruce', 40216, True, 0.869), ('bajo', 15497, True, 1.0)] 1.4 s
+calle default 11126 [('bajo', 67926, True, 0.793), ('cruce', 29937, True, 0.916), ('bajo', 19394, True, 0.906)] 2.7 s
+calle suf_ram 11126 [('bajo', 39663, True, 0.704), ('cruce', 34266, True, 0.853), ('bajo', 15896, True, 1.0)] 1.3 s
+calle default 11127 [('bajo', 68171, True, 0.845), ('cruce', 15518, True, 0.961), ('bajo', 15095, True, 0.97)] 2.0 s
+calle suf_ram 11127 [('bajo', 47626, True, 0.83), ('cruce', 22943, True, 0.954), ('bajo', 16795, True, 0.915)] 1.4 s
+calle default 11128 [('bajo', 31961, True, 0.843), ('cruce', 15991, True, 0.988), ('bajo', 15243, True, 0.965)] 1.2 s
+calle suf_ram 11128 [('bajo', 46592, True, 0.872), ('cruce', 16920, True, 0.99), ('bajo', 15243, True, 0.982)] 1.1 s
+calle default 11129 [('bajo', 34446, True, 0.822), ('cruce', 16298, True, 0.994), ('bajo', 15474, True, 1.0)] 1.4 s
+calle suf_ram 11129 [('bajo', 37070, True, 0.86), ('cruce', 16298, True, 0.954), ('bajo', 17418, True, 0.995)] 1.0 s
+== 2026-12-27T07:42:43Z refutar
