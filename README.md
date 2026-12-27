@@ -17,8 +17,12 @@ organismo aprende porque sí, y la etapa en curso se evalúa por la vida en el m
    que sabe y sigue atenta. Si todavía puede mejorar, sigue mejorando.
 3. **Lo aprendido se conserva.** Lo nuevo no pisa lo anterior; si cambia una parte, se reaprende esa parte.
 4. **No hay hambre de aprender.** Una necesidad permanente de aprender para vivir es incompatible con existir.
+5. **Inteligencia es usar lo que se sabe en lo que nunca se vio** (metadato: 2026-12-27). Ante un problema nuevo, la red entiende qué
+   tipo de problema es, ve qué herramientas propias sirven, de uno o de varios dominios, y juzga si alcanzan. Si alcanzan, las usa o
+   las combina; si no, aprende solo lo que falta. Prueba y controles en el punto 23 de «Lo que sigue».
 
-Estado: es el objetivo de diseño. La red actual no lo cumple todavía: sigue aprendiendo lo que ya domina. En los
+Estado: es el objetivo de diseño. La red actual no lo cumple todavía: sigue aprendiendo lo que ya domina. Tampoco está demostrado
+que aproveche lo aprendido en un problema distinto. En los
 bancos externos olvida mucho menos desde que duerme, y todavía olvida.
 
 El sustrato se elige por evidencia, en este orden: la red que mejor aprende, después la que aprende
@@ -657,6 +661,9 @@ sustituto de tasas no se trasladó a spikes ([6.1.5](#615-etapa-3-crédito-entre
       margen de la regla 9. Con duda, más vidas.
     - **Piezas que se cubren entre sí.** Si sacar una no cambia nada, se prueba también sacar las dos.
     - **Lo que sobra se borra del default** y queda en el historial con su medición.
+
+12. **Cada pieza se juzga también por lo que deja aprovechar** (metadato: 2026-12-27). Conservar lo aprendido no alcanza si queda aislado. Las piezas
+    de memoria y de capas se miden, además, por si lo aprendido ayuda en un problema distinto (punto 5 del principio rector).
 
 **Reorientación: necesidad, plasticidad y supervivencia** (metadato: 2026-12-19). La etapa 3
 enseñó cada capa con la etiqueta de la respuesta correcta transportada por reglas locales, el
