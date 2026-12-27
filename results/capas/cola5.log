@@ -1585,3 +1585,49 @@ nothing to commit, working tree clean
    montana logodds_sin_modos 41040 {'final': -196.8709, 'media': -199.3017, 'gasto': -0.001}
    montana h3c_sin_modos 41040 {'final': -196.2025, 'media': -199.2928, 'gasto': -0.001}
    montana default 41060 {'final': -200.0, 'media': -200.0, 'gasto': -0.001}
+   montana v04 41060 {'final': -178.0078, 'media': -188.8864, 'gasto': -0.0011}
+   montana sin_vuelta 41060 {'final': -184.7814, 'media': -191.7988, 'gasto': -0.001}
+   montana sin_sueno 41060 {'final': -200.0, 'media': -200.0, 'gasto': -0.001}
+   montana logodds_sin_modos 41060 {'final': -194.6857, 'media': -198.5381, 'gasto': -0.001}
+   montana h3c_sin_modos 41060 {'final': -196.6548, 'media': -199.2172, 'gasto': -0.001}
+   montana default 41080 {'final': -197.2453, 'media': -199.0914, 'gasto': -0.001}
+   montana v04 41080 {'final': -175.6526, 'media': -188.5875, 'gasto': -0.0011}
+   montana sin_vuelta 41080 {'final': -172.3224, 'media': -188.9012, 'gasto': -0.0011}
+   montana sin_sueno 41080 {'final': -195.6872, 'media': -198.8459, 'gasto': -0.001}
+   montana logodds_sin_modos 41080 {'final': -191.7955, 'media': -198.0391, 'gasto': -0.001}
+   montana h3c_sin_modos 41080 {'final': -190.2115, 'media': -197.9024, 'gasto': -0.001}
+   smnist_mir 0.03 100 {'A': 0.37187699850061157, 'en_linea': 0.4738, 'cpu_s': 3.5946042449999998}
+   smnist_mir 0.03 101 {'A': 0.36607150156881396, 'en_linea': 0.3972, 'cpu_s': 3.6055039299999994}
+   smnist_mir 0.1 100 {'A': 0.28794314912753266, 'en_linea': 0.8294, 'cpu_s': 3.6080159510000005}
+   smnist_mir 0.1 101 {'A': 0.2954675093830934, 'en_linea': 0.812, 'cpu_s': 3.610108211}
+   smnist_mir 0.3 100 {'A': 0.26081404932865915, 'en_linea': 0.9158, 'cpu_s': 3.574536713999997}
+   smnist_mir 0.3 101 {'A': 0.2587134159395835, 'en_linea': 0.9184, 'cpu_s': 3.595369281}
+   smnist_mir 0.01 100 {'A': 0.19706855791962175, 'en_linea': 0.1748, 'cpu_s': 3.5971833539999984}
+   smnist_mir 0.01 101 {'A': 0.1984869976359338, 'en_linea': 0.179, 'cpu_s': 3.536381523000003}
+{
+ "smnist_mir": [
+  0.03,
+  [
+   {
+    "eta": 0.03,
+    "A": 0.36897425003471274,
+    "en_linea": 0.4355
+   },
+   {
+    "eta": 0.1,
+    "A": 0.291705329255313,
+    "en_linea": 0.8207
+   },
+   {
+    "eta": 0.3,
+    "A": 0.25976373263412134,
+    "en_linea": 0.9171
+   },
+   {
+    "eta": 0.01,
+    "A": 0.19777777777777777,
+    "en_linea": 0.1769
+   }
+  ]
+ ]
+}
