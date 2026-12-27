@@ -1,0 +1,17 @@
+{
+ "banco": "smnist_mir",
+ "forma": "acoplado",
+ "semilla": 19014,
+ "rho": 1.8,
+ "muestras": 5000,
+ "A": 0.7781260490255579,
+ "en_linea": 0.5800000000000001,
+ "recien": 0.8681175257149791,
+ "repasos": 9000,
+ "muestras_sonda": 0,
+ "guardados": 1677,
+ "bytes_memoria": 473200,
+ "spikes_por_muestra": 14826.808700561523,
+ "giro_por_muestra": 400.0,
+ "cpu_s": 6.284529829000007
+}
