@@ -175,14 +175,13 @@ cambio de energía, así que alcanza con la energía. Un premio P calla el sesgo
 nada más. C no pasa de E_eq, la reserva que la red busca tener: haber cobrado mucho alguna vez no la deja sin explorar
 para siempre. No hay umbral.
 
-<<<<<<< HEAD
 Profundidad (candidata; profundidad = {"columna", "azar", "olvido"}; dendritas/profunda.py): la vuelta del error, hoy fija al azar,
 aprende con el mismo producto local que la ida, y las ocultas del mismo ancho nacen en columna. Es lo que hace que las capas de más
 paguen en los bancos. Cada sinapsis de la vuelta que cambia se cobra. None es el default, bit a bit. retro = lambda es la forma corta de la
 vuelta que aprende sola, sin nacer en columna. Con profundidad = {..., "siguiente": w > 0}, además cada oculta anticipa el estado que viene de
 la de abajo y aprende de ese error. Lo que viene de x_{t-2} es x_{t-1}: el error llega con un paso de retraso, como en la hipótesis D, y solo
 si hubo evento de plasticidad en los dos pasos y la fuente es la misma. Se cobran la actividad del error y las sinapsis.
-=======
+
 La suficiencia es el reposo (candidata; suficiencia = True o un dict; suficiencia.py; README 2.5, regla 10). Lo que abre
 la plasticidad es el riesgo de que lo que sabe no alcance, leído en sus fallos y su gasto, y no la energía que tiene. Si no
 alcanza, aprende como el default. Si alcanza, está en reposo atento: ni el actor, ni el crítico, ni la corteza cambian, y no
@@ -202,7 +201,6 @@ Recordar antes de aprender (candidata; ramas = N > 0, el máximo de ramas; pide 
 ramas y una sola abierta. Lo que alcanza se guarda; cuando deja de alcanzar, prueba lo guardado sin cambiarlo, y solo si nada alcanza
 aprende, en una rama nueva. Con ramas = {"donde": "accion", ...} solo el actor y el crítico tienen ramas: la corteza es una, la leen
 todas y la cuida el sueño del default.
->>>>>>> origin/main
 """
 from __future__ import annotations
 
@@ -293,13 +291,8 @@ class CerebroTasas(AprendizTresFactores):
                  consolidacion: dict | None = None, bajo_consumo: dict | None = None,
                  curiosidad: float = 0.0, prospectiva=(), desconocido: float = 0.0, explorar: float = 0.0,
                  tau_explorar: float = 4000.0, silencio: bool = False,
-<<<<<<< HEAD
-                 sustento: bool = False, profundidad: dict | None = None,
-                 retro: float | None = None):
-=======
                  sustento: bool = False, suficiencia: bool | dict | None = None, precios=(0.0004, 1.0e-6, 4.0e-8),
-                 ramas: int | dict = 0):
->>>>>>> origin/main
+                 ramas: int | dict = 0, profundidad: dict | None = None, retro: float | None = None):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -564,10 +557,7 @@ class CerebroTasas(AprendizTresFactores):
                 raise ValueError("ramas en toda la red no se combinan con el sueño, que cambiaría la rama abierta: sueno=None, "
                                  "o ramas solo en la acción")
             kr["azar"] = semilla if kr.get("azar") else None
-            vivos = [self.W_a.w, self.w_c.w]
-            if not self.ram_accion:
-                vivos += [*self.red.W[1:], *self.red.b[1:]]
-            self.ram = Ramas(vivos, self.red.sizes[0], **kr)
+            self.ram = Ramas(self.sinapsis_de_rama(donde), self.red.sizes[0], **kr)
             self.cuenta.update(syn_ramas=0.0)
 
     # ------------------------------------------------------------------ compuerta

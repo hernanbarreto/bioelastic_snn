@@ -205,6 +205,14 @@ def test_el_enganche_de_las_ramas():
         w[...] = 0.0
     assert all((w == v).all() for w, v in zip(toda[2:], corteza))
     assert len(_cerebro().sinapsis_de_rama("toda")) == 2 + 2 * 4           # sin la pieza, la vuelta fija no se guarda
+    a = _cerebro(profundidad={}, suficiencia=True, ramas={"donde": "accion"})
+    assert [w is v for w, v in zip(a.ram.vivos, (a.W_a.w, a.w_c.w))] == [True, True] and len(a.ram.vivos) == 2
+    b = _vivir(_cerebro(profundidad={}, suficiencia=True, ramas=4, sueno=None), 200)
+    Y = b.red.Y[1].copy()
+    b.ram.guardar(True)
+    b.red.Y[1] += 1.0
+    b.ram._abrir(b.ram.R[0])
+    assert (b.red.Y[1] == Y).all()                                         # la vuelta vuelve con su ida
 
 
 def test_siguiente_no_aprende_de_lo_que_sigue_igual():
