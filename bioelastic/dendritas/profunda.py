@@ -12,7 +12,7 @@ pierde la dirección: en los bancos donde la retropropagación gana con tres cap
    más un azar chico. Es la conectividad vertical y recíproca de la columna. Una capa nueva empieza pasando lo que recibe, en lugar de
    mezclarlo al azar, y el error baja con sentido desde el primer día. Es solo el punto de partida: las dos aprenden.
 
-3. Anticipar lo que viene (aparte y apagado: siguiente > 0; experiments/exp_capas.py, tiempo). Cada oculta anticipa, con lo que sabe
+3. Anticipar lo que viene (aparte y apagado: siguiente > 0; experiments/exp_capas2.py, tiempo). Cada oculta anticipa, con lo que sabe
    ahora, el estado que viene de la capa de abajo, y aprende de ese error cuando llega. Anticipar el estado de ahora se resuelve
    copiándolo y no sirvió. El que viene también se puede copiar si el mundo cambia despacio o si parte de la entrada es memoria de lo
    anterior. Por eso la capa de abajo se anticipa primero sola, con sinapsis laterales que nacen en «sigue igual», y sube solo lo que no
@@ -21,6 +21,17 @@ pierde la dirección: en los bancos donde la retropropagación gana con tres cap
 
 Nada de esto mira la etiqueta de una tarea ni guarda la historia. Vale igual despierta, en el sueño y en el repaso: la vuelta cambia
 donde cambia la ida. Con ramas (recordar antes de aprender), la vuelta es parte de lo que guarda cada rama: sinapsis_vivas.
+
+Contrato, para llevarla a otro núcleo (estable: 1 y 2 no cambian sin una prueba nueva). Pesos en float32; W[l] es (n_l, n_{l-1}) e
+Y[l-1] es (n_{l-1}, n_l), con l de 1 a L y la salida en L.
+  Al nacer, después de sortear W e Y como siempre: si l está entre 2 y L-1 y n_l = n_{l-1}, W[l] = azar W[l] + columna I, y lo mismo Y[l-1].
+  En cada evento de plasticidad:
+    a. todos los d_l se calculan con la Y de antes del evento;
+    b. por capa, de abajo hacia arriba: traza x (frenada por modos si corresponde), dW = eta d_l x^T, y las sinapsis con |dW| < resolucion no
+       cambian (dW = 0 ahí); W[l] += dW, b[l] += db;
+    c. con olvido, W[l] *= (1 - olvido)^n, y si l > 1 también Y[l-1], con n las muestras del evento;
+    d. si l > 1, Y[l-1] += dW^T, el mismo dW de b. Se cobran sus sinapsis distintas de 0.
+  Despierta, dormida y en el repaso es igual. Prueba de identidad: tests/test_capas.py, test_la_pila_es_la_red_del_cerebro.
 """
 from __future__ import annotations
 
