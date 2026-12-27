@@ -353,6 +353,10 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    que agotan lo conocido. Predicción: en el tranquilo descansa, y en el otro explora. La refutaría que explore igual en
    los dos, o que en el segundo reaccione cuando ya no le queda reserva. Con herencia entre generaciones, el mundo podría
    además seleccionar cuánto explora por gusto cada linaje.
+18. **Dominios que no son juegos en la misma vida** (metadato: 2026-12-27). El diseño no es para juegos: tiene que
+   dominar dominios distintos, y después imágenes, voz, texto y código. Primer paso: agregar a la vida de desafíos uno de
+   percepción, con dígitos escritos o hablados, en la misma red que juega, y medir si conviven. Requisito para lo que sigue: capacidad
+   y profundidad. La red tiene dos capas de 32 unidades y la etapa 3 no mostró que apilar capas locales pague.
 
 El orden de trabajo vigente (metadato: 2026-12-26): primero la vida de desafíos y el aprendizaje según la suficiencia
 (regla 10 de [2.5](#25-plan-de-investigación-por-etapas)), junto con la versión que reúne las piezas que ayudan
