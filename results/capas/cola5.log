@@ -1087,3 +1087,8 @@ nothing to commit, working tree clean
    pong default 13240 {'nivel': 13.9, 'tasa_final': 0.9815, 'sesion': 1.702, 'gasto': 0.0008}
    pong vuelta 13240 {'nivel': 14.95, 'tasa_final': 0.9784, 'sesion': 1.9765, 'gasto': 0.0008}
    pong explora 13240 {'nivel': 14.0, 'tasa_final': 0.9579, 'sesion': 1.2803, 'gasto': 0.0008}
+   pong ambas 13240 {'nivel': 15.0, 'tasa_final': 0.9892, 'sesion': 2.1633, 'gasto': 0.0008}
+   pong explora_forma 13240 {'nivel': 15.2, 'tasa_final': 0.9857, 'sesion': 1.4308, 'gasto': 0.0008}
+   pong default 13260 {'nivel': 13.7, 'tasa_final': 0.9748, 'sesion': 1.3386, 'gasto': 0.0008}
+   pong vuelta 13260 {'nivel': 14.95, 'tasa_final': 0.9737, 'sesion': 2.066, 'gasto': 0.0008}
+   pong explora 13260 {'nivel': 14.2, 'tasa_final': 0.9614, 'sesion': 1.2385, 'gasto': 0.0008}
