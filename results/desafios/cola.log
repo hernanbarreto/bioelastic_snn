@@ -403,3 +403,8 @@ IndexError: list index out of range
 == 2026-12-27T02:05:58Z correr piloto_alto4 default 10003-10013
 == 2026-12-27T02:06:00Z correr piloto_alto8 default 10003-10013
 == 2026-12-27T02:06:01Z fijar alto
+== 2026-12-27T02:06:06Z correr secuencia default 11000-11030
+== 2026-12-27T02:06:07Z correr turnos default 11000-11015
+== 2026-12-27T02:06:08Z correr calle suf,suf_alerta 10003-10013
+== 2026-12-27T02:06:10Z correr quietud suf,suf_alerta 10003-10013
+== 2026-12-27T02:06:11Z fijar pieza
