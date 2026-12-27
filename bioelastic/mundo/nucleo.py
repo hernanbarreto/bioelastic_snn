@@ -36,7 +36,14 @@ class SinNucleo(NotImplementedError):
 
 # ---------------------------------------------------------------------- biblioteca
 class _Lazos(ctypes.Structure):
-    _fields_ = [(k, ctypes.c_void_p) for k in ("exp32", "exp64", "tanh64", "atan2")]
+    _fields_ = [(k, ctypes.c_void_p) for k in ("exp32", "exp64", "tanh64", "atan2", "desempate")]
+
+
+@ctypes.CFUNCTYPE(None, ctypes.POINTER(ctypes.c_float), ctypes.c_size_t, ctypes.c_size_t, ctypes.POINTER(ctypes.c_int64))
+def _desempate(a, n, k, idx):
+    """Las k mayores cuando la última empata con la siguiente (una vez cada muchos miles de eventos): las que elige rala.CapaRala."""
+    A = np.ctypeslib.as_array(a, (1, n)).copy()
+    np.ctypeslib.as_array(idx, (k,))[:] = np.argpartition(A, -k, axis=1)[0, -k:]
 
 
 def _lazo(ufunc: np.ufunc, tipos: str) -> int:
@@ -49,7 +56,8 @@ def _lazo(ufunc: np.ufunc, tipos: str) -> int:
 def _lazos(exacto: bool) -> _Lazos:
     if not exacto:
         return _Lazos()
-    return _Lazos(_lazo(np.exp, "f->f"), _lazo(np.exp, "d->d"), _lazo(np.tanh, "d->d"), _lazo(np.arctan2, "dd->d"))
+    return _Lazos(_lazo(np.exp, "f->f"), _lazo(np.exp, "d->d"), _lazo(np.tanh, "d->d"), _lazo(np.arctan2, "dd->d"),
+                  ctypes.cast(_desempate, ctypes.c_void_p).value)
 
 
 def compilar() -> Path:

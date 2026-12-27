@@ -5,6 +5,7 @@ use std::collections::HashMap;
 
 use crate::azar::Azar;
 use crate::blas::sgemv;
+use crate::mate::Funciones;
 use crate::suma::{redondear, suma, suma64};
 
 #[derive(Clone, Debug, serde::Deserialize)]
@@ -109,6 +110,7 @@ pub struct Hipocampo {
     // lugar de trabajo
     act: Vec<f32>,
     orden: Vec<u16>,
+    empate: Vec<i64>,
     q: Vec<u8>,
     clave_ahora: Vec<u8>,
     pub elegidas: Vec<usize>,
@@ -156,6 +158,7 @@ impl Hipocampo {
             refutados: 0,
             act: vec![0.0; c.n_dg],
             orden: Vec::with_capacity(c.n_dg),
+            empate: vec![0; c.k_dg],
             q: vec![0; n],
             clave_ahora: vec![0; largo_clave],
             elegidas: Vec::new(),
@@ -165,7 +168,7 @@ impl Hipocampo {
         }
     }
 
-    fn calcular_clave(&mut self, x: &[f32]) {
+    fn calcular_clave(&mut self, x: &[f32], fx: &Funciones) {
         if !self.c.indice {
             return;
         }
@@ -177,7 +180,15 @@ impl Hipocampo {
         let (act, k) = (&self.act, self.c.k_dg);
         self.orden.clear();
         self.orden.extend(0..self.c.n_dg as u16);
-        self.orden.select_nth_unstable_by(k - 1, |a, b| act[*b as usize].total_cmp(&act[*a as usize]));
+        // de mayor a menor; con un empate, el índice menor
+        let orden = |a: &u16, b: &u16| act[*b as usize].total_cmp(&act[*a as usize]).then(a.cmp(b));
+        let (_, corte, resto) = self.orden.select_nth_unstable_by(k - 1, orden);
+        let corte = act[*corte as usize];
+        if resto.iter().any(|u| act[*u as usize] == corte) && fx.desempatar(act, &mut self.empate) {
+            for (o, i) in self.orden.iter_mut().zip(&self.empate) {
+                *o = *i as u16;
+            }
+        }
         let activas = &mut self.orden[..k];
         activas.sort_unstable();
         for (b, u) in self.clave_ahora.chunks_exact_mut(2).zip(activas.iter()) {
@@ -217,7 +228,7 @@ impl Hipocampo {
     }
 
     /// Una muestra despierta: la entrada y el símbolo que le siguió.
-    pub fn observar(&mut self, xf: &[f32], clase: usize) {
+    pub fn observar(&mut self, xf: &[f32], clase: usize, fx: &Funciones) {
         self.n_vigilia += 1;
         let n = self.n;
         if let Some(i) = self.actual[clase] {
@@ -258,7 +269,7 @@ impl Hipocampo {
         for (q, x) in self.q.iter_mut().zip(xf) {
             *q = redondear(*x as f64 * 255.0).clamp(0.0, 255.0) as u8;
         }
-        self.calcular_clave(xf);
+        self.calcular_clave(xf, fx);
         let h = huella(&self.clave_ahora);
         if self.c.indice {
             if let Some(&ep) = self.indice.get(&h) {

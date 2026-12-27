@@ -7,12 +7,17 @@ use std::os::raw::{c_char, c_void};
 /// Un lazo de ufunc de NumPy: (args, dimensions, steps, data).
 pub type Lazo = unsafe extern "C" fn(*const *mut c_char, *const isize, *const isize, *mut c_void);
 
+/// Las k mayores de n valores cuando hay un empate en el borde: escribe sus índices. Es `argpartition` de NumPy, cuyo desempate depende de
+/// su algoritmo de selección.
+pub type Desempate = unsafe extern "C" fn(*const f32, usize, usize, *mut i64);
+
 #[derive(Clone, Copy)]
 pub struct Funciones {
     exp32: Option<Lazo>,
     exp64: Option<Lazo>,
     tanh64: Option<Lazo>,
     atan2: Option<Lazo>,
+    desempate: Option<Desempate>,
 }
 
 fn unario<T>(f: Lazo, x: &mut [T]) {
@@ -26,13 +31,28 @@ fn unario<T>(f: Lazo, x: &mut [T]) {
 
 impl Funciones {
     pub const fn propias() -> Self {
-        Self { exp32: None, exp64: None, tanh64: None, atan2: None }
+        Self { exp32: None, exp64: None, tanh64: None, atan2: None, desempate: None }
     }
 
     /// # Safety
-    /// Cada puntero no nulo tiene que ser el lazo de NumPy de esa función: exp f->f, exp d->d, tanh d->d, arctan2 dd->d.
-    pub const unsafe fn de_numpy(exp32: Option<Lazo>, exp64: Option<Lazo>, tanh64: Option<Lazo>, atan2: Option<Lazo>) -> Self {
-        Self { exp32, exp64, tanh64, atan2 }
+    /// Cada puntero no nulo tiene que ser el lazo de NumPy de esa función: exp f->f, exp d->d, tanh d->d, arctan2 dd->d; y `desempate` tiene
+    /// que escribir k índices menores que n.
+    pub const unsafe fn de_numpy(
+        exp32: Option<Lazo>,
+        exp64: Option<Lazo>,
+        tanh64: Option<Lazo>,
+        atan2: Option<Lazo>,
+        desempate: Option<Desempate>,
+    ) -> Self {
+        Self { exp32, exp64, tanh64, atan2, desempate }
+    }
+
+    /// Los índices de los k mayores de `a` cuando el k-ésimo empata con el siguiente. Falso si no hay a quién preguntar: vale el orden propio.
+    pub fn desempatar(&self, a: &[f32], idx: &mut [i64]) -> bool {
+        let Some(f) = self.desempate else { return false };
+        // SEGURIDAD: lee a.len() valores y escribe idx.len() índices.
+        unsafe { f(a.as_ptr(), a.len(), idx.len(), idx.as_mut_ptr()) }
+        true
     }
 
     /// x <- exp(x).

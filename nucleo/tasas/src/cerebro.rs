@@ -496,7 +496,7 @@ impl Cerebro {
         self.cuenta.eventos += 1.0;
         let ns = self.sentidos.len();
         if let Some(s) = self.sueno.as_mut() {
-            s.hip.observar(&self.e[..ns], simbolo);
+            s.hip.observar(&self.e[..ns], simbolo, &self.fx);
             s.hip.error_real(simbolo, 1.0 - self.pred[simbolo]);
         }
         self.red.deltas(&self.e, simbolo, &mut self.d);

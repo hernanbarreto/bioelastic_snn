@@ -7,7 +7,7 @@ use std::sync::Mutex;
 
 use serde_json::{json, Value};
 
-use crate::mate::{Funciones, Lazo};
+use crate::mate::{Desempate, Funciones, Lazo};
 use crate::vida::{correr, ConfVida};
 
 /// Los lazos de NumPy, o todos nulos para usar las funciones propias.
@@ -18,6 +18,16 @@ pub struct Lazos {
     pub exp64: Option<Lazo>,
     pub tanh64: Option<Lazo>,
     pub atan2: Option<Lazo>,
+    pub desempate: Option<Desempate>,
+}
+
+impl Lazos {
+    /// # Safety
+    /// La de `Funciones::de_numpy`.
+    unsafe fn funciones(self) -> Funciones {
+        // SEGURIDAD: lo garantiza quien llama.
+        unsafe { Funciones::de_numpy(self.exp32, self.exp64, self.tanh64, self.atan2, self.desempate) }
+    }
 }
 
 fn protegida(f: impl FnOnce() -> Result<Value, String>) -> Value {
@@ -43,7 +53,7 @@ pub(crate) fn a_c(v: Value) -> *mut c_char {
 #[no_mangle]
 pub unsafe extern "C" fn tasas_vidas(json: *const u8, n: usize, hilos: usize, lazos: Lazos) -> *mut c_char {
     // SEGURIDAD: lo garantiza quien llama.
-    let (datos, fx) = unsafe { (std::slice::from_raw_parts(json, n), Funciones::de_numpy(lazos.exp32, lazos.exp64, lazos.tanh64, lazos.atan2)) };
+    let (datos, fx) = unsafe { (std::slice::from_raw_parts(json, n), lazos.funciones()) };
     a_c(protegida(|| {
         let vidas: Vec<ConfVida> = serde_json::from_slice(datos).map_err(|e| e.to_string())?;
         Ok(Value::Array(en_paralelo(vidas, hilos, |c| protegida(|| correr(c, fx)))))
