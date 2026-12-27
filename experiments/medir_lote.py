@@ -32,9 +32,9 @@ def motor(cual: str, f32: bool) -> nucleo.Motor:
     return nucleo.Motor.de(so)
 
 
-def pedidos(mundo: str, n: int, pasos: int, giro: bool) -> list[dict]:
+def pedidos(mundo: str, n: int, pasos: int, giro: bool, base: dict) -> list[dict]:
     from bioelastic.mundo.cerebro import SUENO_DEFECTO
-    cer = {"sueno": {**SUENO_DEFECTO, "semilla_giro": 1}} if giro else {}
+    cer = {**base, **({"sueno": {**SUENO_DEFECTO, "semilla_giro": 1}} if giro else {})}
     return [nucleo.pedido(mundo, 9000 + s, pasos, cerebro=cer) for s in range(n)]
 
 
@@ -46,12 +46,13 @@ def main():
     a.add_argument("--pasos", type=int, default=2000)
     a.add_argument("--hilos", type=int, default=1, help="solo para el motor de CPU")
     a.add_argument("--precision", nargs="+", type=int, default=[64, 32], choices=(64, 32))
+    a.add_argument("--cerebro", type=json.loads, default={}, help="argumentos de CerebroTasas sobre el default, en JSON")
     a = a.parse_args()
     for bits in a.precision:
         m = motor(a.motor, bits == 32)
         if bits == 64:
             for mundo in a.mundos:
-                P = pedidos(mundo, m.ancho_, 3 * a.pasos, False)
+                P = pedidos(mundo, m.ancho_, 3 * a.pasos, False, a.cerebro)
                 iguales = sum(x == y for x, y in zip(nucleo.vidas(P, exacto=False), nucleo.lote(P, a.hilos, m)))
                 print(json.dumps({"mundo": mundo, "iguales": iguales, "de": len(P)}), flush=True)
                 if iguales < len(P):
@@ -61,7 +62,7 @@ def main():
                 for n in a.vidas:
                     t = []
                     for pasos in (a.pasos, 3 * a.pasos):
-                        P = pedidos(mundo, n, pasos, giro)
+                        P = pedidos(mundo, n, pasos, giro, a.cerebro)
                         t0 = time.perf_counter()
                         nucleo.lote(P, a.hilos, m)
                         t.append(time.perf_counter() - t0)
