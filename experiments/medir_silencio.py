@@ -14,8 +14,12 @@ import json
 import os
 import sys
 
-import numpy as np
-from scipy import stats
+import con_nucleo
+
+con_nucleo.preparar_entorno()
+
+import numpy as np  # noqa: E402
+from scipy import stats  # noqa: E402
 
 os.environ["PIEZA"] = "sil"
 import exp_progreso as P  # noqa: E402

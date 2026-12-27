@@ -1,0 +1,75 @@
+"""Las vidas de los corredores con el núcleo en Rust (README 4.4), en el mismo formato de caché que en Python.
+
+`exp_curiosidad` usa `juego` y `pong8`; `exp_factorial` y `exp_version`, `vida` directamente. Con NUCLEO=0 en el entorno, o si el mundo o la
+condición no están en el núcleo, devuelven None y el corredor sigue con la referencia. El núcleo repite la referencia bit a bit con
+OPENBLAS_CORETYPE=Haswell y OPENBLAS_NUM_THREADS=1, puestos antes de importar NumPy: `preparar_entorno` en la primera línea del corredor.
+"""
+from __future__ import annotations
+
+import os
+import time
+
+ENTORNO = {"OPENBLAS_CORETYPE": "Haswell", "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"}
+
+
+def preparar_entorno() -> None:
+    import sys
+    if "numpy" in sys.modules and any(os.environ.get(k) != v for k, v in ENTORNO.items()):
+        raise RuntimeError("con_nucleo.preparar_entorno() va antes de importar NumPy")
+    os.environ.update(ENTORNO)
+
+
+def activo() -> bool:
+    return os.environ.get("NUCLEO", "1") != "0" and all(os.environ.get(k) == v for k, v in ENTORNO.items())
+
+
+def vida(mundo: str, version: str, semilla: int, pasos: int, serie: int = 0, cfg=None) -> dict | None:
+    """La vida de esa versión (pong.VERSIONES) en el núcleo, con el tiempo que llevó; None si el núcleo no la tiene."""
+    if not activo():
+        return None
+    from bioelastic.mundo import nucleo
+    if mundo not in nucleo.MUNDOS:
+        return None
+    try:
+        p = nucleo.pedido(mundo, semilla, pasos, version=version, cfg=cfg, serie=serie)
+    except nucleo.SinNucleo:
+        return None
+    t0, c0 = time.time(), time.process_time()
+    r = nucleo.vidas([p], hilos=1)[0]
+    return {**r, "segundos": time.time() - t0, "cpu_s": time.process_time() - c0}
+
+
+def juego(mundo: str, cond: str, version: str, semilla: int, pasos: int, serie: int, codigo: str) -> dict | None:
+    """Lo que devuelve exp_curiosidad.vida_juego. Las ocultas saturadas, que solo describen, no las cuenta el núcleo."""
+    r = vida(mundo, version, semilla, pasos, serie)
+    if r is None:
+        return None
+    from exp_bateria import compactar
+    return {"juego": mundo, "cond": cond, "semilla": semilla, "pasos": r["pasos"], "segundos": r["segundos"], "cpu_s": r["cpu_s"],
+            "codigo": codigo, "motor": "nucleo", "ep": compactar(r["episodios"]), "spikes_por_paso": r["spikes_por_paso"],
+            "sinapsis_por_paso": r["sinapsis_por_paso"], "E_final": r["E_final"], "serie": r["serie"], "saturadas": None,
+            "cuenta": {k: float(v) for k, v in r["cuenta"].items()}}
+
+
+def pong8(cond: str, version: str, semilla: int, pasos: int, fija: int, sesion: int, cfg, serie: int, codigo: str) -> dict | None:
+    """Lo que devuelve exp_curiosidad.vida_pong, sin la sonda ni las ocultas saturadas, que solo describen."""
+    r = vida("pong", version, semilla, pasos, serie, cfg)
+    if r is None:
+        return None
+    import numpy as np
+    from bioelastic.mundo import pong as PG
+    from exp_pong import metricas_evolucion, recortar
+    filas = [list(v) for v in r["serie"]]
+    tasas = [v[1] / (v[1] + v[2]) if v[1] + v[2] else float("nan") for v in filas]
+    nf = sum(1 for v in filas if v[0] <= fija)
+    out = {"mundo": "pong8", "cond": cond, "semilla": semilla, "pasos": r["pasos"], "pasos_fija": fija, "segundos": r["segundos"],
+           "cpu_s": r["cpu_s"], "codigo": codigo, "motor": "nucleo", "sesion": PG.metricas(recortar(r, sesion)),
+           "vida": PG.metricas(recortar(r, fija), corte=0.8), "serie": filas, "tasas": tasas[:nf],
+           "spikes_por_paso": r["spikes_por_paso"], "sinapsis_por_paso": r["sinapsis_por_paso"], "E_final": r["E_final"],
+           "saturadas": None,
+           "spikes_fija": float(np.mean([v[3] for v in filas if v[0] <= fija])) if nf else r["spikes_por_paso"],
+           "evolucion": metricas_evolucion(r, fija) if pasos > fija else {},
+           "cuenta": {k: float(v) for k, v in r["cuenta"].items()}, "sonda": {}}
+    if out["evolucion"]:
+        out["evolucion"]["spikes_por_paso"] = float(np.mean([v[3] for v in filas if v[0] > fija]))
+    return out
