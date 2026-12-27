@@ -581,7 +581,8 @@
    "riesgos": "que un cambio falso, mientras aprende, atrase lo nuevo: pasos hasta dominar cada desafío. Y ramas de más, por vida",
    "calle": "no se espera mejora: se ve lo mismo y siguen decidiendo los fallos. Se mide para ver que no dañe"
   },
-  "regla": "la 9: dos miradas como máximo, la primera tanda y la ampliación; la duda amplía"
+  "regla": "la 9: dos miradas como máximo, la primera tanda y la ampliación; la duda amplía",
+  "regla_cerca_del_techo": "desde el 2026-12-27, y antes de correr estas semillas: en los aciertos también es daño que lo que falla, 1 - acierto, crezca la mitad o más, con el IC del 97.5 % entero del lado malo (README 2.5, regla 9). Se aplica a las semillas 12000 en adelante; lo de la primera versión no se vuelve a leer"
  },
  "quietud_leida": {
   "nota": "lectura del 2026-12-27, 20 pares por mundo, ramas contra default. Queda acá porque la condición preinscripta no se cumple entera",
@@ -704,6 +705,7 @@
    "ramas": "la primera rama de CartPole, sola, al cerrar la secuencia: 0.64, 0.08, 0.81 y 0.24 con sueño; 0.81, 0.90 y 1.00 sin sueño. Volver a dominar CartPole: 8 031 pasos de media con sueño y 2 663 sin sueño",
    "que_se_espera": "que el sueño no cuide lo que lee la acción: repasa qué símbolo viene, y muchas actividades ocultas distintas dan el mismo símbolo. ACC contra ACC_SIN lo decide",
    "si_se_confirma": "la forma siguiente es que el hipocampo guarde también la actividad de la corteza en cada episodio y el sueño la restituya. Sin construir"
-  }
+  },
+  "regla_cerca_del_techo": "desde el 2026-12-27, y antes de correr estas semillas: en los aciertos también es daño que lo que falla, 1 - acierto, crezca la mitad o más, con el IC del 97.5 % entero del lado malo (README 2.5, regla 9)"
  }
 }
