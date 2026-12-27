@@ -26,6 +26,18 @@ pub struct Desafio {
     pub cruce: bool,
     #[serde(default)]
     pub espejo: bool,
+    /// En atrapar, el símbolo dice el lado como en Pong, en cuatro grupos; alineada no hay nada que anticipar.
+    #[serde(default)]
+    pub lado: bool,
+    /// Qué quiere decir cada símbolo, cambiado.
+    #[serde(default)]
+    pub simbolos: Option<[usize; 4]>,
+    /// No da ningún símbolo.
+    #[serde(default)]
+    pub mudo: bool,
+    /// La primera línea del ojo donde se dibuja, en lugar de la de siempre.
+    #[serde(default)]
+    pub desde: Option<usize>,
     #[serde(default)]
     pub racha: Option<u64>,
     #[serde(default)]
@@ -83,6 +95,12 @@ impl Desafios {
         if let Some(d) = guion.iter().find(|d| d.pasos.is_none() && d.tope.is_none()) {
             return Err(format!("{:?}: hace falta pasos o tope", d.juego));
         }
+        if let Some(d) = guion.iter().find(|d| d.desde.is_some_and(|i| i + CAMPOS.iter().find(|c| c.0 == d.juego).unwrap().1 > Self::n_ojo(propio))) {
+            return Err(format!("{:?} no entra en el ojo desde esa línea", d.juego));
+        }
+        if guion.iter().any(|d| d.simbolos.is_some_and(|c| c.iter().any(|x| *x > 3))) {
+            return Err("simbolos: cuatro números de 0 a 3".into());
+        }
         let primero = guion.first().ok_or("el guion está vacío")?;
         let j = crear(primero, &bases, semilla, 0, fx);
         let mut m = Self {
@@ -117,7 +135,7 @@ impl Desafios {
         let d = &self.guion[self.fases.len()];
         let i = CAMPOS.iter().position(|c| c.0 == d.juego).unwrap();
         self.lineas = CAMPOS[i].1;
-        self.desde = if self.propio { CAMPOS[..i].iter().map(|c| c.1).sum() } else { 0 };
+        self.desde = d.desde.unwrap_or(if self.propio { CAMPOS[..i].iter().map(|c| c.1).sum() } else { 0 });
         match &mut self.j {
             Juego::Pong(m) => m.e = e,
             Juego::Carro(m) => m.e = e,
@@ -126,6 +144,13 @@ impl Desafios {
         }
         self.racha = 0;
         self.fases.push(Fase { t0: self.t, t1: self.t, domina: false, intentos: Vec::with_capacity(4096), t_domina: 0 });
+    }
+}
+
+impl Desafios {
+    /// En atrapar, la pelota está encima de la paleta.
+    pub fn alineada(&self) -> bool {
+        matches!(&self.j, Juego::Atrapar(m) if m.alineada())
     }
 }
 
@@ -153,12 +178,16 @@ impl Mundo for Desafios {
         3
     }
     fn simbolo(&mut self) -> Option<usize> {
-        match &mut self.j {
+        let d = &self.guion[self.fases.len() - 1];
+        let (lado, mudo, cambio) = (d.lado, d.mudo, d.simbolos);
+        let s = match &mut self.j {
+            Juego::Atrapar(m) if lado => m.lado(),
             Juego::Pong(m) => m.simbolo(),
             Juego::Carro(m) => m.simbolo(),
             Juego::Montana(m) => m.simbolo(),
             Juego::Atrapar(m) => m.simbolo(),
-        }
+        };
+        if mudo { None } else { s.map(|s| cambio.map_or(s, |c| c[s])) }
     }
     fn codificar(&mut self, previa: i64, x: &mut [f64]) {
         let ojo = Self::n_ojo(self.propio);
