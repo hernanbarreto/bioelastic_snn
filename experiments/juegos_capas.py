@@ -1,0 +1,89 @@
+"""La forma de las capas en los juegos, en el núcleo en Rust (README 6.37): ¿daña lo que el default ya hace? Criterios:
+experiments/capas_juegos_criterios.json. Las tasas de la corteza son las que eligió la piloto de W4, una sola por brazo para todos los juegos.
+
+  python experiments/juegos_capas.py medir [juego] | veredicto
+"""
+from __future__ import annotations
+
+import json
+import sys
+from dataclasses import replace
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from exp_capas import RAIZ, ic, importa  # noqa: E402
+
+SAL = RAIZ / "results" / "capas" / "juegos"
+CRIT = json.loads((Path(__file__).resolve().parent / "capas_juegos_criterios.json").read_text())
+BRAZOS = {"default": {}, "capv": {"retro": 0.0}, "cap": {"profundidad": {}}, "cap3": {"profundidad": {}, "ocultas": (24, 24, 24)}}
+
+
+def cerebro(brazo, T):
+    return {} if brazo == "default" else {**BRAZOS[brazo], "eta": T[brazo]}
+
+
+def lote(juego, brazo, T, sem):
+    f = SAL / f"{juego}_{brazo}_{sem[0]}_{sem[-1]}.json"
+    if f.exists():
+        return json.loads(f.read_text())
+    from bioelastic.mundo import nucleo
+    pasos, out = CRIT["juegos"][juego]["pasos"], []
+    for s in sem:
+        k = dict(cerebro=cerebro(brazo, T))
+        if juego == "pong":
+            import exp_pong as XP
+            from bioelastic.mundo.pong import ConfigPong
+            fija = CRIT["juegos"]["pong"]["pasos_fija"]
+            r = nucleo.vida("pong", s, pasos, cfg=replace(ConfigPong(), evolucion_desde=fija), serie=XP.VENTANA_SERIE, **k)
+            rf = XP.recortar(r, fija)
+            rf["eventos"] = [e[:2] for e in rf["eventos"]]
+            m = {"nivel": float(XP.metricas_evolucion(r, fija).get("nivel_final", 0)), "tasa_final": XP.metricas(rf, corte=0.8)["resto"]["tasa_golpe"],
+                 "sesion": XP.metricas(XP.recortar(r, 10_000))["resto"]["largo_medio"]}
+        else:
+            r = nucleo.vida(juego, s, pasos, **k)
+            E = r["episodios"]
+            fin = [e[2] for e in E if e[1] > 0.8 * pasos] or [E[-1][2]]
+            m = {"final": float(np.mean(fin)), "media": float(np.average([e[2] for e in E], weights=[e[1] - e[0] for e in E]))}
+        out.append({"semilla": s, **m, "gasto": 1e-6 * r["spikes_por_paso"] + 4e-8 * r["sinapsis_por_paso"]})
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.with_suffix(".tmp").write_text(json.dumps(out))
+    f.with_suffix(".tmp").replace(f)
+    print("  ", juego, brazo, sem[0], {k: round(float(np.mean([x[k] for x in out])), 4) for k in out[0] if k != "semilla"}, flush=True)
+    return out
+
+
+def main(q, *cuales):
+    T = json.loads((RAIZ / "results" / "mundo" / "necesidad_cap" / "tasas.json").read_text())
+    V = {}
+    for j, c in CRIT["juegos"].items():
+        if cuales and j not in cuales:
+            continue
+        a, z = c["semillas"]
+        D = {}
+        for s in range(a, z + 1, 20):
+            for b in BRAZOS:
+                sem = list(range(s, min(s + 20, z + 1)))
+                if q == "medir" or (SAL / f"{j}_{b}_{sem[0]}_{sem[-1]}.json").exists():
+                    D.setdefault(b, {}).update({r["semilla"]: r for r in lote(j, b, T, sem)})
+        if q != "veredicto" or "default" not in D:
+            continue
+        for b in BRAZOS:
+            print(f"{j:8s} {b:8s} n {len(D[b])}", {k: round(float(np.mean([r[k] for r in D[b].values()])), 4) for k in (*c["medidas"], *c["informadas"], "gasto")})
+        for b in ("capv", "cap", "cap3"):
+            for k in c["medidas"]:
+                s = sorted(set(D[b]) & set(D["default"]))
+                x, y = (np.array([D[w][i][k] for i in s]) for w in (b, "default"))
+                x, y = x - c.get("piso", 0.0), y - c.get("piso", 0.0)      # el retorno, contado desde el peor posible: así el 10 % tiene sentido
+                d, lo, hi = ic(x - y, CRIT["confianza"])
+                grave = importa(x.mean(), y.mean()) if k in CRIT["proporciones"] else -d >= 0.1 * y.mean()
+                r = "gana" if lo > 0 else "sin diferencia demostrada" if hi >= 0 else "daña" if grave else "pierde menos del margen"
+                V[f"{j}: {b} - default, {k}"] = dict(n=len(s), dif=d, ic=[lo, hi], resultado=r)
+                print(f"  {b} - default, {k}: {d:+.4g} [{lo:+.4g}, {hi:+.4g}]: {r}")
+    if q == "veredicto":
+        (SAL / "veredicto.json").write_text(json.dumps(V, indent=1, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])

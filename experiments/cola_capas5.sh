@@ -10,3 +10,5 @@ trap 'kill $G; git add results/capas results/mundo && git commit -qm "Capas: cac
   nice python3 experiments/w4_capas.py medir; nice python3 experiments/w4_capas.py veredicto > results/capas/w4_veredicto.txt; }
 for b in arbol habla cifras; do nice python3 experiments/exp_capas.py medir $b 13000-13099; done
 nice python3 experiments/exp_capas.py veredicto > results/capas/veredicto.txt
+nice python3 experiments/juegos_capas.py medir
+nice python3 experiments/juegos_capas.py veredicto > results/capas/juegos_veredicto.txt
