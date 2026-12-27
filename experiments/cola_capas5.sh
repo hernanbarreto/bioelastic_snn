@@ -1,0 +1,12 @@
+#!/bin/bash
+# La medición formal de los bancos en el motor en Rust. Retoma de la caché; se niega si las tasas no están fijadas.
+cd "$(dirname "$0")/.." || exit 1
+export BIOELASTIC_NUCLEO=1 OPENBLAS_CORETYPE=Haswell OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+exec 9> /tmp/cola_capas.lock
+flock -n 9 || exit 0
+( while sleep 300; do git add results/capas results/mundo && git commit -qm "Capas: caché de las mediciones"; git push -q origin agent/capas; done ) 9>&- & G=$!
+trap 'kill $G; git add results/capas results/mundo && git commit -qm "Capas: caché de las mediciones"; git push -q origin agent/capas' EXIT
+[ -f results/mundo/necesidad_cap/tasas.json ] && [ ! -f results/mundo/necesidad_cap/veredicto.json ] && ! pgrep -f w4_capas.py > /dev/null && {
+  nice python3 experiments/w4_capas.py medir; nice python3 experiments/w4_capas.py veredicto > results/capas/w4_veredicto.txt; }
+for b in arbol habla cifras; do nice python3 experiments/exp_capas.py medir $b 13000-13099; done
+nice python3 experiments/exp_capas.py veredicto > results/capas/veredicto.txt
