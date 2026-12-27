@@ -775,3 +775,6 @@ secuencia grande 11017 [('carro', 15766, True, 0.466), ('bajo', 49700, True, 0.6
  }
 }
 == 2026-12-27T04:15:03Z correr secuencia RAMAS_AZAR,grande 11000-11030
+secuencia suf_ram_azar 11018 [('carro', 18634, True, 0.547), ('bajo', 26560, True, 0.851), ('alto', 36630, True, 0.793), ('carro', 12169, True, 0.952), ('bajo', 31221, True, 0.858), ('carro', 3000, False, 0.625)] 118.8 s
+/home/claude/wt/desafios/bioelastic/dendritas/rate.py:27: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-x))
