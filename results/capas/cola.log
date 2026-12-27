@@ -297,3 +297,5 @@ nothing to commit, working tree clean
   habla [106] bp 89 s
   habla [64, 64, 64] bp 98 s
   habla [64, 64, 64] bp 87 s
+  habla [64, 64, 64] bp 88 s
+== 2026-12-27T08:08:37Z python3 experiments/exp_capas.py piloto cifras
