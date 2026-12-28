@@ -36,6 +36,8 @@ def brazo(b: str) -> dict:
         return dict(X.CONDICIONES["v05" if b == "v05" else "v05_sep"])
     if b == "default":
         return {}
+    if b in ("hr", "h", "r"):                         # escalón 1: horizonte y repaso, o uno solo
+        return {**X.CONDICIONES["v05_sep"], **(C["piezas"]["horizonte"] if "h" in b else {}), **(C["piezas"]["repaso"] if "r" in b else {})}
     if b.startswith("cand"):                          # enmienda 4: sin el premio, y el azar no baja con necesidad
         fuera = b.removeprefix("cand").removeprefix("_sin_")
         q = {"horizonte": C["piezas"]["horizonte"], "repaso": C["piezas"]["repaso"], "azar": {"pulso": 0.2, "pulso_por": "rama_nec"}}
@@ -172,6 +174,15 @@ if __name__ == "__main__":
             for m, v in M.items():
                 correr("confirma", {m: v}, C["confirmacion"]["brazos"])
         leer("confirma", M, C["confirmacion"]["brazos"])
+    elif q == "escalon1" or sys.argv[1:3] == ["leer", "escalon1"]:       # escalon1 w4|mundo,... [desde hasta]: dos procesos se reparten las semillas
+        E = C["escalones"]["escalon_1"]
+        resto = sys.argv[2 if q == "escalon1" else 3:]
+        for m in resto[0].split(","):
+            B, v = (E["brazos"], E["w4"]["semillas"]) if m == "w4" else (E["si_pasa"]["brazos"], E["si_pasa"]["mundos"][m])
+            if q == "escalon1":
+                correr("escalon1", {m: tuple(int(x) for x in resto[1:3]) or tuple(v)}, B)
+            else:
+                leer("escalon1", {m: tuple(v)}, B, "hr")
     elif q == "riesgo" or sys.argv[1:3] == ["leer", "riesgo"]:
         M, B = {m: tuple(v) for m, v in C["enmienda_4"]["mundos"].items()}, C["enmienda_4"]["brazos"]
         solo = sys.argv[-1].split(",") if sys.argv[-1] not in ("riesgo",) else list(M)

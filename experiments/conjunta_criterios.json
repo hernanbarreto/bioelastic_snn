@@ -344,6 +344,94 @@
    "quietud_carro",
    "quietud"
   ],
-  "para_la_0.7.0": "el premio vuelve con otra pregunta: cómo sabe la red cuánto importa algo. Donde hay necesidad, importa lo que cambia su energía de verdad, y la señal ya está: la necesidad de la compuerta g3"
+  "para_la_0.7.0": "el premio vuelve con otra pregunta: cómo sabe la red cuánto importa algo. Donde hay necesidad, importa lo que cambia su energía de verdad, y la señal ya está: la necesidad de la compuerta g3",
+  "resultado": "no pasó. En 600 pares nuevos la candidata muere en 21 vidas contra 6 de la 0.5.0, +2.5 puntos [0.6, 4.4], y vive 240 pasos menos [20, 460]. No se amplía, porque muere más de forma demostrada, y los otros 13 mundos no se corren. Sin horizonte mueren 15, sin repaso 20, sin azar 14; las diferencias entre ellas no se demuestran. En el diagnóstico había dado 3 de 200: elegir entre unas 20 formas en las mismas semillas la hizo parecer mejor de lo que era"
+ },
+ "escalones": {
+  "fecha": "2026-12-28, antes de correr ninguna de sus vidas",
+  "regla": "el paquete no se acepta ni se rechaza entero: entra por escalones lo que mejora, y lo que no, se corrige aparte",
+  "escalon_1": {
+   "red": "la 0.5.0 con separa, el horizonte y el repaso. Sin premio y sin azar que baja",
+   "brazos": [
+    "v05",
+    "hr"
+   ],
+   "separa": "en W4 no hace nada, porque ahí no hay marco: 100 vidas de la 0.5.0 con y sin separa, y 100 con horizonte y repaso, salieron idénticas. Por eso no lleva brazo propio, y su daño en W4 queda descartado",
+   "w4": {
+    "semillas": [
+     120000,
+     126000
+    ],
+    "por_que_6000": "con 1.5 % de muertes, el intervalo del 97.5 % de la diferencia tiene medio ancho de 0.5 puntos: distingue un punto casi siempre",
+    "pasa": "las tres: las muertes no son más de forma demostrada y el lado malo del intervalo no pasa de 1 punto; la vida no muestra pérdida demostrada; las muertes antes de los 10 000 pasos no son más de forma demostrada",
+    "duda": "si no muere más de forma demostrada pero el intervalo pasa de 1 punto, se suman 6 000 pares, 130000 a 135999, una sola vez, y decide el conjunto"
+   },
+   "si_pasa": {
+    "brazos": [
+     "v05",
+     "hr",
+     "h",
+     "r"
+    ],
+    "mundos": {
+     "secuencia": [
+      126000,
+      126200
+     ],
+     "carro": [
+      126200,
+      126300
+     ],
+     "montana": [
+      126300,
+      126400
+     ],
+     "pong": [
+      126400,
+      126600
+     ],
+     "montana_lenta": [
+      126600,
+      126640
+     ],
+     "familia_muda": [
+      126700,
+      126900
+     ],
+     "acrobot": [
+      126900,
+      127000
+     ],
+     "atrapar": [
+      127000,
+      127100
+     ],
+     "familia": [
+      127100,
+      127200
+     ],
+     "familia_espejo": [
+      127200,
+      127300
+     ],
+     "calle": [
+      127300,
+      127400
+     ],
+     "quietud_carro": [
+      127400,
+      127440
+     ],
+     "quietud": [
+      127440,
+      127480
+     ]
+    },
+    "decide": "la regla 13 contra la 0.5.0. Cada pieza, h y r son la red con una sola: se queda si sin ella se pierde algo demostrado en MountainCar, la montaña lenta o Acrobot"
+   },
+   "se_informa": "el décimo peor y cuántas vidas no dominan, además de la media"
+  },
+  "escalon_2": "el azar que baja, sobre lo que quede, con la necesidad mandando. Tres formas como mucho, pensadas desde lo que se vea por dentro en las 21 muertes, y diagnóstico con 92000 a 92599, ya leídas, antes de preinscribir",
+  "escalon_3": "el premio, rehecho"
  }
 }
