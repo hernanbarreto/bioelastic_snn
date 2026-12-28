@@ -231,6 +231,7 @@ pub(crate) fn resumir(m: &impl Ventana, ag: &Agente, spk: f64, syn: f64, serie: 
         r["suficiencia"] = json!({"cambios": s.cambios, "fallos": s.fallos, "cerrada": s.cerrada});
         if let Some(z) = &ag.cerebro.ramas {
             r["ramas"] = json!(z.historia);
+            r["parecidas"] = json!(z.medidas);
         }
     }
     if con_estado {

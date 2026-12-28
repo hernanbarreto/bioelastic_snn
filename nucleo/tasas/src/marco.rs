@@ -25,6 +25,8 @@ pub struct Ejes {
     pub lugar: Vec<f64>,
     /// ¿Lo que más obedece se movió hacia donde empujó el acto? Nada, si no se movió o no se sabe.
     pub obedecio: Option<bool>,
+    /// Las coordenadas de siempre: siguen a `w` despacio, para que un cambio no se borre solo.
+    pub lenta: Vec<f64>,
     /// De trabajo, para no reservar en cada paso: líneas encendidas, las de antes, lo que obedece y la que manda en cada eje.
     on: Vec<usize>,
     vino: Vec<usize>,
@@ -63,6 +65,7 @@ impl Ejes {
             hay: false,
             lugar: vec![0.0; 3 * d],
             obedecio: None,
+            lenta: vec![0.0; d * n],
             on: Vec::with_capacity(n),
             vino: Vec::with_capacity(n),
             ob: vec![0.0; d],
@@ -71,8 +74,9 @@ impl Ejes {
     }
 
     /// Lo que cada rama guarda si las coordenadas no son comunes (marco_rama). `s` y `juntas` son de todas.
-    pub fn de_cada_situacion(&mut self) -> [&mut [f64]; 5] {
-        [&mut self.w, &mut self.visto, &mut self.ajeno, &mut self.cambia, &mut self.obedece]
+    /// Además, las coordenadas lentas, que la rama no guarda: al abrirla son las suyas.
+    pub fn de_cada_situacion(&mut self) -> ([&mut [f64]; 5], &mut [f64]) {
+        ([&mut self.w, &mut self.visto, &mut self.ajeno, &mut self.cambia, &mut self.obedece], &mut self.lenta)
     }
 
     /// Qué líneas son lugares de una misma cosa se ve de nuevo (`separa` de ramas.rs).
@@ -93,6 +97,9 @@ impl Ejes {
         let (mut on, mut vino, mut ob, mut manda) =
             (std::mem::take(&mut self.on), std::mem::take(&mut self.vino), std::mem::take(&mut self.ob), std::mem::take(&mut self.manda));
         self.obedecio = None;
+        for (l, w) in self.lenta.iter_mut().zip(&self.w) {
+            *l += self.lento * (w - *l);
+        }
         let mut mejor = 0.0;
         on.clear();
         on.extend((0..n).filter(|&i| x[i] > 0.0));
@@ -128,7 +135,7 @@ impl Ejes {
                         continue;
                     }
                     for e in 0..dd {
-                        let o = m[e] * (self.w[e * n + q] - self.w[e * n + v]);
+                        let o = m[e] * (self.lenta[e * n + q] - self.lenta[e * n + v]);
                         let sabe = self.obedece[e * n + q];
                         if o != 0.0 && sabe > mejor {
                             mejor = sabe;

@@ -806,7 +806,8 @@ impl Cerebro {
             fx: self.fx,
             gasto: 0.0,
         };
-        Some((r, self.suf.as_mut(), Vivos { wa: &mut self.wa, wc: &mut self.wc, corteza, marco: self.ejes.as_mut().filter(|_| self.c.marco_rama).map(|m| m.de_cada_situacion()), decisor }))
+        let (marco, lenta) = self.ejes.as_mut().filter(|_| self.c.marco_rama).map(|m| m.de_cada_situacion()).unzip();
+        Some((r, self.suf.as_mut(), Vivos { wa: &mut self.wa, wc: &mut self.wc, corteza, marco, lenta, decisor }))
     }
 
     fn hambre(&self, e: f64) -> f64 {
