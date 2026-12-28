@@ -9422,6 +9422,8 @@ piezas, apagadas, en los dos motores y con tests en `tests/test_turnos.py`:
 | Pong | 0.832 | 0.927 | 0.816 | −0.015 [−0.039, 0.008]: no elige | −0.269 [−0.290, −0.249] |
 
 - **No se puede decir «elige» a secas.** Por la regla escrita hacía falta que eligiera en los tres, porque en los tres la que ayuda le gana a la recién nacida. En diseño se había dicho que atrapar no lo medía; con 200 pares sí lo mide, con poco margen (+0.056 [0.027, 0.085]).
+- **Dónde se pierde en Pong.** Hasta la primera racha de cinco aciertos pasan 18 intentos (mediana) con la que estorba última, 7 con solo la que ayuda y 20 en la recién nacida. En los primeros 100 falla 11 veces más que con solo la que ayuda, casi todas al principio: entre el intento 11 y el 20 acierta 0.57 contra 0.89. En 8 de las 200 vidas nunca abre una copia para aprender, y esas
+  aciertan 0.60. Las vidas guardadas no dicen qué experiencia actuaba en cada intento.
 - **Lo que estorba deja de estorbar en los tres**, y con las piezas todas aciertan más desde el principio. La recién nacida sube 0.181 en atrapar, 0.128 en esquivar y 0.107 en Pong.
 
 **El costo y lo que acelera, confirmado: doce mundos contra la 0.6.0 tal como fue medida** (IC 97.5 %, positivo es a favor). Esa 0.6.0 no se adopta, porque en W4 vive menos y muere más que la 0.5.0. **Esto no describe a la próxima red:** cuando se sepa la base corregida se decide qué se repite.
@@ -9447,7 +9449,9 @@ piezas, apagadas, en los dos motores y con tests en `tests/test_turnos.py`:
 | Calle | pasos en dominar el cruce | 100 | 5 552 | 5 414 | −138 [−372, 96] |
 | Quietud en Pong y en CartPole | acierto | 40 y 40 | 0.9995 y 0.996 | 0.9999 y 0.995 | sin diferencia demostrada |
 
-- **Una pérdida demostrada: Acrobot.** Su causa no se buscó. En CartPole la pérdida que se veía en diseño, 5.1 ± 1.7, queda en 1.9, sin demostrar.
+- **Una pérdida demostrada en esa tanda: Acrobot. El diagnóstico apunta a las semillas y no a las piezas** (± error estándar; esas 100 y 100 frescas). La vida típica casi no cambia: el retorno final mediano es −98.9 contra −98.1. Lo que pesa son vidas trabadas, que terminan peor que −130: 29 de 200 contra 16. Sin averiguar, las 100 vidas son idénticas a
+  la 0.6.0; sin la onda, idénticas a la forma entera: ahí solo actúa averiguar. **Pero un empujón de control de 0.05 en lugar de 12, que solo desvía la vida, pierde lo mismo:** 32 trabadas y −5.6 ± 2.3 en toda la vida, igual que las piezas (−5.6 ± 2.0). En otras 140 semillas la 0.6.0 se traba en 20, el 14 %, como las piezas acá. La 0.5.0, en 2 de 100: trabarse es de la 0.6.0.
+  Falta repetirlo con semillas nuevas. Practicar con más azar y premiar por llegar antes (`varia=3`, `prisa=2`, rama `agent/camino-corto`) las baja con las piezas de 29 a 13 de 200, y sin ellas de 16 a 7. En CartPole la pérdida que se veía en diseño, 5.1 ± 1.7, queda en 1.9, sin demostrar.
 - **En W4 las piezas no existen:** el cuerpo no tiene actos opuestos y no hay marco. Diez vidas dan idéntico con y sin ellas sobre la 0.6.0, y cinco sobre la 0.5.0. No arreglan ni agravan lo que pierde ahí la 0.6.0.
 - **No sirvió:** subir la tasa del marco, o bajarla según cuántas veces vio la línea; actuar con menos hábito mientras no ubica; callar la línea que no encaja con sus vecinas, que hunde lo que sabe del espejo al final (−0.345 ± 0.068); acomodar la fila entera en cada paso; poner el cero en el medio de la fila, que ayuda igual a la recién nacida; que todas las
   experiencias opinen en cada intento, o que actúe el promedio de todas.
