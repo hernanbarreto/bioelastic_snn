@@ -1696,7 +1696,9 @@ class CerebroTasas(AprendizTresFactores):
                 self.pre2 += self.a_sol * (r ** 2 - self.pre2)
         if self.pendientes > 0:          # dormida: el actor y el crítico no aprenden
             return
-        if self.suerte or self.media or self.rastro > 0:
+        if self.sabe:                    # en reposo no se repasa ningún camino
+            self.camino.clear()
+        elif self.suerte or self.media or self.rastro > 0:
             r = float(delta) - self.gamma * self.valor + self._V_ant
             if self.media:
                 antes = self.r_media
