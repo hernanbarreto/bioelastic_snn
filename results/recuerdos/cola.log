@@ -2412,3 +2412,5 @@ quietud_carro v04_ctr_got 52699 [('carro', 5046, True, 0.263), ('carro', 100000,
 == 2026-12-28T01:48:11Z atrapar
 == 2026-12-28T01:53:08Z acrobot
 == 2026-12-28T02:23:14Z montana
+== 2026-12-28T02:51:31Z quietud
+quietud v030 53600 [('bajo', 29687, True, 0.769), ('bajo', 200000, False, 0.979)] 4.6 s
