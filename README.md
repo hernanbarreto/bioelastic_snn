@@ -9426,6 +9426,26 @@ piezas, apagadas, en los dos motores y con tests en `tests/test_turnos.py`:
   aciertan 0.60. Las vidas guardadas no dicen qué experiencia actuaba en cada intento.
 - **Lo que estorba deja de estorbar en los tres**, y con las piezas todas aciertan más desde el principio. La recién nacida sube 0.181 en atrapar, 0.128 en esquivar y 0.107 en Pong.
 
+**Elegía bien, pero tarde: no notaba que era otro juego** (diseño, sin confirmar; ± error estándar). Con los turnos anotados intento por intento en Pong, 30 vidas, la red adopta atrapar en 26 y desde ahí acierta casi siempre, pero en el intento 23 (mediana). Antes gasta unos 5 siguiendo con lo último, y un cuarto de los primeros 20 probando guardadas enteras
+que nunca vieron esas líneas y a prueba no aprenden. En 8 de las 200 vidas confirmadas no lo nota nunca.
+
+- **La pieza** (`nunca_visto=True`, condición `v06_nunca`, apagada, en los dos motores y con tests). Si pasa el doble de lo que suele pasar entre dos consecuencias sin ver ninguna línea que haya visto en esa rama, es otra situación: abre una copia y no prueba las guardadas que tampoco las vieron. No lleva un número propio: el intervalo es el que ya aprende el horizonte y el doble,
+  el de la sequía. En 40 semillas da lo mismo que un umbral fijo de 20 o de 40 pasos.
+- **Con ella elige en los tres.** Con la que estorba última, contra la recién nacida, 40 semillas: atrapar +0.099 ± 0.025, esquivar +0.066 ± 0.008 y Pong +0.100 ± 0.023. Con otras 40 y el umbral de 20: +0.113, +0.044 y +0.088; sin la señal, en esas mismas, +0.002, +0.032 y −0.051. Las 8 vidas que no lo notaban pasan de 0.60 a 0.90 con el umbral de 20.
+- **Sin falsos avisos en 270 vidas.** En W4 con sus reglas nuevas, el Pong que evoluciona, la secuencia, el espejo, la calle, CartPole y atrapar sueltos, 30 vidas cada uno, la vida es idéntica con y sin la pieza. En las familias avisa 5 veces en 60 vidas, las cinco después del cambio real de líneas; en las otras ya lo había notado de otra forma.
+- **Qué hace falta para qué.** Para elegir hacen falta los turnos: con la señal y sin ellos, −0.119, −0.283 y −0.171. Para acelerar alcanzan la onda y averiguar (`v06_ubica`), 30 pares contra la 0.6.0 medida: familia sin símbolo +3 574 ± 1 250 pasos, contra +4 073 ± 1 140 de la forma entera; con símbolo, +1 533 ± 787 y +1 660 ± 772; dominar el espejo, +706 ± 315 y +821 ± 320.
+  Al volver a atrapar después del espejo, las dos solas aciertan más que la forma entera: +0.318 ± 0.075 y +0.134 ± 0.060.
+
+**Tres señales de «lo que sé no alcanza acá», cada una en su línea de trabajo.** No están unificadas. Lo que ve cada una y las otras no:
+
+| Señal | Ve | No puede ver |
+|---|---|---|
+| Nunca vi nada de esto (`nunca_visto`) | un juego dibujado en otras líneas, antes de fallar | lo que se ve igual y cambió: el espejo, las reglas nuevas de W4 |
+| Anticipo mucho peor que siempre (en estudio, W4) | reglas nuevas con la misma apariencia | lo que no tiene símbolo que anticipar |
+| Mis actos hacen otra cosa (en estudio, `agent/iguales`) | actos cambiados con la misma apariencia, y sin símbolo | un cambio que no toca lo que hacen los actos |
+
+Ninguna de las tres ve un cambio de meta con todo lo demás igual, como atrapar y esquivar en las mismas líneas: ahí solo avisa el resultado. La tabla sale de cómo está hecha cada señal; solo la primera fila está medida acá.
+
 **El costo y lo que acelera, confirmado: doce mundos contra la 0.6.0 tal como fue medida** (IC 97.5 %, positivo es a favor). Esa 0.6.0 no se adopta, porque en W4 vive menos y muere más que la 0.5.0. **Esto no describe a la próxima red:** cuando se sepa la base corregida se decide qué se repite.
 
 | Mundo | Medida | Pares | Con las piezas | 0.6.0 medida | Diferencia |
