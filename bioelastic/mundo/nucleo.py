@@ -27,6 +27,7 @@ import numpy as np
 from . import acrobot, atrapar, carro, montana, pong
 from . import cerebro as _cerebro
 from .cerebro import CerebroTasas
+from .desafios import Interfaz as _DESAFIOS
 from .genoma import NOMBRES, Genoma
 
 _RAIZ = Path(__file__).resolve().parents[2] / "nucleo" / "tasas"
@@ -171,7 +172,7 @@ def config_cerebro(kw: dict) -> dict:
     if set(kw) - set(_DEFECTO):
         raise TypeError(f"CerebroTasas no tiene {sorted(set(kw) - set(_DEFECTO))}")
     c = {**_DEFECTO, **kw}
-    c["suficiencia"], c["ramas"] = _cerebro.con_recuerdos(**c)
+    c = _cerebro.resolver(c)
     for k, v in c.items():
         if k not in _CONOCE | _IGNORA and v != _DEFECTO[k] and v:
             raise SinNucleo(f"{k}={v!r} no está en el núcleo")
@@ -220,6 +221,7 @@ def _numeros(x):
 
 MUNDOS = {"pong": (pong.ConfigPong, 1), "carro": (carro.ConfigCarro, None), "montana": (montana.ConfigMontana, montana.NADA),
           "acrobot": (acrobot.ConfigAcrobot, acrobot.NADA), "atrapar": (atrapar.ConfigAtrapar, atrapar.NADA)}
+OPUESTOS = {"pong": pong.OPUESTOS, **{m.__name__.rpartition(".")[2]: m.Interfaz.OPUESTOS for m in (carro, montana, acrobot, atrapar)}}
 
 
 def _mundo(nombre: str):
@@ -235,7 +237,7 @@ def pedido(mundo: str, semilla: int, pasos: int, version: str = "default", cereb
     los argumentos de CerebroTasas (y `genes`, `tendencia`) que van sobre los de la versión. explorar_azar: el control de README 6.35
     (`sus_azar` de exp_progreso), con esa semilla para el sorteo: el sesgo de explorar aprende de un momento cualquiera de los últimos 1 000."""
     Conf, reposo = _mundo(mundo)
-    kw = {**pong.config_version(version), **(cerebro or {})}
+    kw = _cerebro.con_cuerpo({**pong.config_version(version), **(cerebro or {})}, OPUESTOS[mundo])
     kw.setdefault("accion_reposo", reposo)
     ag = _agente(kw, semilla, genoma)
     if explorar_azar is not None:
@@ -346,7 +348,7 @@ def pedido_desafios(guion: list[dict], n_fases: int, desafios: dict[str, dict], 
 
 def _agente_comun(cerebro: dict | None, semilla: int) -> dict:
     """El agente de `desafios.agente`: el ojo y el cuerpo comunes, con el sueño del default si no se dice otro."""
-    kw = {**pong.BASE, **(cerebro or {})}
+    kw = _cerebro.con_cuerpo({**pong.BASE, **(cerebro or {})}, _DESAFIOS.OPUESTOS)
     kw.setdefault("accion_reposo", 1)
     return _agente(kw, semilla)
 
