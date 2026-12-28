@@ -268,7 +268,7 @@ from ..dendritas.proyeccion import SPK_POR_UNIDAD as SPK_LATERAL
 from ..dendritas.proyeccion import ProyeccionHebbiana
 from ..dendritas.rala import CapaRala
 from ..dendritas.rate import RateNet
-from .actos import Actos
+from .actos import EMPUJON, Actos
 from .aprendiz import AprendizTresFactores, _Plastica
 from .ramas import Ramas
 from .suficiencia import Suficiencia
@@ -838,7 +838,7 @@ class CerebroTasas(AprendizTresFactores):
                 if not self.marco_rama:
                     raise ValueError("actos: solo con marco_rama")
                 self.ejes.compara = True
-                self.ram.marco, self.ram.actos = self.ejes, Actos(n_acciones, len(self.ejes.ejes), self.ejes.n, self.ejes.lento)
+                self.ram.marco, self.ram.actos = self.ejes, Actos(n_acciones, len(self.ejes.ejes), self.ejes.n, self.ejes.lento, self.ram.tantea)
             self.cuenta.update(syn_ramas=0.0)
 
     # ------------------------------------------------------------------ compuerta
@@ -1421,8 +1421,13 @@ class CerebroTasas(AprendizTresFactores):
             self._syn += n
             self.cuenta["syn_marco"] = self.cuenta.get("syn_marco", 0.0) + n
             if self.ram is not None and self.ram.actos is not None:
+                m = self.ram.actos
+                m.ahora(self.suf.cerrada, self.ram.prueba)
+                tanteaba = m.tanteo is not None
                 for v, c, peso in self.ejes.efectos:
-                    self._mis_actos(self.ram.actos, v, c, peso)
+                    self._mis_actos(m, v, c, peso)
+                if m.tanteo is not None and not tanteaba:
+                    self.ram.anota("tantea")
         elif self.k_marco > 0:
             self._ubicar(xr)
         if self.capa_rala is not None:
@@ -1851,7 +1856,7 @@ class CerebroTasas(AprendizTresFactores):
     def _mis_actos(self, m: Actos, v: int, c: int, peso: float) -> None:
         """Si sus actos cambiaron, usa para cada cosa el que ahora la hace, y el marco vuelve a ser el de siempre. Si se desmiente, todo queda como estaba."""
         if m.vive(v, m.hizo, c, peso):
-            if m.prueba is not None:
+            if m.cambio:
                 m.W_antes = self.ejes.W.copy()
                 self.ejes.W[...] = self.ejes.lenta
             else:
@@ -1899,6 +1904,9 @@ class CerebroTasas(AprendizTresFactores):
         logit = logit + sesgo
         if self.w_exp > 0:
             logit = logit + self._sesgo_explorar()
+        pide = self.ram.actos.pide() if self.ram is not None and self.ram.actos is not None else None
+        if pide is not None:
+            logit[pide] += EMPUJON
         z = logit / max(temperatura, 1e-3)
         z = z - z.max()
         pi = np.exp(z)

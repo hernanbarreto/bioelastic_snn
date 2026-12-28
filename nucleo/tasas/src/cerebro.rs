@@ -676,10 +676,13 @@ impl Cerebro {
                 if r.turnos && ejes.is_some() {
                     q.turnos = Some(Turnos::nuevos(nf, nf - 3 * c.marco_ejes.len(), c.marco));
                 }
+                if r.tantea && !r.actos {
+                    return Err("tantea: solo con actos".into());
+                }
                 if r.actos {
                     let Some(m) = ejes.as_mut().filter(|_| c.marco_rama) else { return Err("actos: solo con marco_rama".into()) };
                     m.compara = true;
-                    q.actos = crate::actos::Actos::nuevo(n_acc, c.marco_ejes.len(), ns - n_acc, m.lento);
+                    q.actos = crate::actos::Actos::nuevo(n_acc, c.marco_ejes.len(), ns - n_acc, m.lento, r.tantea);
                 }
                 Some(q)
             }
@@ -1329,19 +1332,24 @@ impl Cerebro {
             self.syn += k;
             self.cuenta.syn_marco += k;
             if let Some(r) = self.ramas.as_mut() {
+                r.actos.ahora(self.suf.as_ref().is_some_and(|s| s.cerrada), r.prueba);
+                let tanteaba = r.actos.tanteo.is_some();
                 for (v, c, peso) in m.efectos.drain(..) {
                     if !r.actos.vive(v, r.actos.hizo, c, peso) {
                         continue;
                     }
                     // sus actos cambiaron: usa para cada cosa el que ahora la hace, y el marco vuelve a ser el de siempre; si se desmiente, todo
                     // queda como estaba
-                    if r.actos.a_prueba() {
+                    if r.actos.cambio {
                         r.actos.w_antes.clone_from(&m.w);
                         m.w.copy_from_slice(&m.lenta);
                     } else {
                         m.w.copy_from_slice(&r.actos.w_antes);
                     }
                     r.anota("actos");
+                }
+                if r.actos.tanteo.is_some() && !tanteaba {
+                    r.anota("tantea");
                 }
             }
         }
@@ -1768,6 +1776,9 @@ impl Cerebro {
             }
             self.cuenta.necesidad_explorar += n;
             self.cuenta.sesgo_explorar += max;
+        }
+        if let Some(a) = self.ramas.as_mut().and_then(|r| r.actos.pide()) {
+            self.logit[a] += crate::actos::EMPUJON;
         }
         let t = temperatura.max(1e-3);
         for (z, l) in self.pi.iter_mut().zip(&self.logit) {

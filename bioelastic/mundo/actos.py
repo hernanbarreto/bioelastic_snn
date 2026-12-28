@@ -15,8 +15,14 @@ sirva para anticipar lo que ve, no espera nada de ellos y no compara.
 Es una prueba. Si con el acto nuevo ve lo que ese acto hacía siempre, nada había cambiado: todo vuelve a como estaba, y esa asignación tendrá que
 superar lo que la engañó. Mientras no se confirma, lo que se guarda en una rama es lo de antes.
 
-Límites. En Pong ve la pelota respecto de la paleta, y con los mandos invertidos la paleta queda contra un extremo: casi nada se mueve, y jugando no
-hay cómo distinguir la inversión de otra cosa. Sosteniendo cada acto diez pasos sí (diag_actos.py, sostener), y la red todavía no prueba a propósito.
+Tantear (tantea=True). A veces cambiaron y jugando no hay cómo saberlo: en Pong ve la pelota respecto de la paleta, y con los mandos invertidos la
+paleta queda contra un extremo y casi nada se mueve. Entonces prueba sus actos a propósito. Hacen falta las dos cosas: que lo que hace haya dejado de
+mover algo, y que lo que sabía haya dejado de alcanzar (suficiencia.py). Perder solo no es motivo, porque un juego más difícil también se pierde, y no
+moverse tampoco, porque se puede estar esperando. Pide cada acto veinte pasos seguidos, con un empujón a las preferencias, hasta que una asignación les
+gana a todas, la de siempre incluida, o hasta `HASTA` pasos. No vuelve a hacerlo hasta que alcance y deje de alcanzar otra vez.
+
+Límites. Sin tantear, en Pong ve la pelota respecto de la paleta, y con los mandos invertidos la paleta queda contra un extremo: casi nada se mueve, y jugando no
+hay cómo distinguir la inversión de otra cosa (diag_actos.py, sostener).
 Si lo que cambia es lo que se premia y no lo
 que hacen los actos, no es asunto de esta pieza.
 """
@@ -30,12 +36,14 @@ import numpy as np
 
 VEINTE = 20
 MARGEN = 5.0        # cuántas veces lo más que llegó a parecerlo, y sobre cuántas memorias del marco se olvida eso
+EMPUJON, HASTA = 12.0, 50 * VEINTE
 
 
 class Actos:
-    def __init__(self, n: int, ejes: int, lineas: int, lento: float):
+    def __init__(self, n: int, ejes: int, lineas: int, lento: float, tantea: bool = False):
         self.n, self.efectos, self.lento = int(n), 1 + 2 * int(ejes), float(lento)
         self.mapa = list(range(n))                          # qué acto se hace para cada intención
+        self.cambio = False                                 # lo último fue un cambio, y no volver a como estaba
         self.hizo = 0                                       # el último que hizo
         cambia = lambda p: sum(i != j for i, j in enumerate(p))  # noqa: E731
         self.otras = sorted((p for p in permutations(range(n)) if cambia(p)), key=cambia)       # el acto de i hace ahora lo de p[i]
@@ -48,6 +56,12 @@ class Actos:
         self.marca, self.tramo, self.tramos, self.k, self.contados = [0.0] * q, [0.0] * q, deque(), 0, 0
         self.prueba: list | None = None                     # cómo estaba, cuánto mejor se explica lo de después si nada cambió, cuál, y con cuánto
         self.W_antes: np.ndarray | None = None
+        self.tantea = bool(tantea)
+        if tantea:
+            self.marca, self.tramo = [0.0] * (q + 1), [0.0] * (q + 1)       # la última es la de que lo que hace no mueve nada
+        self.alcanza = self.sabia = self.buscando = False   # lo que sabe alcanza; alcanzaba y no se tanteó desde entonces; prueba una rama
+        self.quieto = 0.0                                   # cuánto mejor se explica lo que ve si nada de lo que hace mueve algo, acumulado desde cero
+        self.tanteo: list | None = None                     # cuánto explica cada asignación, la de siempre primero; cuántos pasos lleva; con cuánto empezó
 
     def p(self, v: int, i: int, c: int) -> float:
         """Con qué probabilidad la intención i tiene el efecto c en la línea v: lo visto ahí, y mientras es poco, lo visto en todas."""
@@ -58,7 +72,7 @@ class Actos:
         return p
 
     def _de_nuevo(self) -> None:
-        self.tramo = [0.0] * len(self.otras)
+        self.tramo = [0.0] * len(self.marca)
         self.tramos.clear()
         self.k = 0
 
@@ -69,6 +83,8 @@ class Actos:
     def vive(self, v: int, acto: int, c: int, peso: float) -> bool:
         """El acto, en la línea v, tuvo el efecto c; peso: cuánto se conoce la línea. Devuelve si cambió qué acto se hace para alguna."""
         i, cada = self.mapa.index(acto), []
+        if self.tanteo is not None:
+            return self._tantear(v, i, c, peso)
         for j in range(self.n):
             suele = 0.0
             for x in range(self.efectos):
@@ -81,12 +97,16 @@ class Actos:
                 media += exp(x[0])
             self.sirve = max(self.sirve + peso * (cada[i][0] - log(media / self.n)), 0.0)
             self.sabe = self.sirve > log(VEINTE * max(self.total, 1.0))
+        if self.tantea:
+            self._quieto(i, c, peso)
         self.ultimos.append((v, acto, c, peso, cada))
         if len(self.ultimos) > VEINTE:
             self._aprende()
         if self.prueba is not None:
             return self._confirma(i)
         S = [self._explica(q) for q in range(len(self.otras))]
+        if self.tantea:
+            S.append((self.quieto, 0.0, 0))
         self.tramo = [max(t, s[0]) for t, s in zip(self.tramo, S)]
         self.k += self.sabe
         if self.k >= VEINTE:
@@ -97,7 +117,56 @@ class Actos:
                 olvido = exp(-VEINTE * self.lento / MARGEN)
                 self.marca = [max(m * olvido, t) for m, t in zip(self.marca, self.tramos.popleft())]
                 self.contados += 1
-        return self.contados >= 10 and self._reasigna(S)
+        if self.contados < 10:
+            return False
+        if self._reasigna(S[:len(self.otras)]):
+            return True
+        if self.tantea and self.sabia and not self.alcanza and not self.buscando and self.quieto > max(log(VEINTE * self.total), self.marca[-1]):
+            self.tanteo, self.sabia = [[0.0] * (1 + len(self.otras)), 0, self.quieto], False
+        return False
+
+    def ahora(self, alcanza: bool, buscando: bool) -> None:
+        """Si lo que sabe alcanza, y si está probando una rama: ahí los fallos juzgan a la rama y no se tantea."""
+        self.alcanza, self.buscando = bool(alcanza), bool(buscando)
+        self.sabia = self.sabia or self.alcanza
+
+    def _quieto(self, i: int, c: int, peso: float) -> None:
+        """Compara lo que hace con el acto que menos mueve."""
+        nada = [(min(float(self.vistos[j]), 1.0 / self.lento) * float(self.f[j, 0]) + 1.0) / (min(float(self.vistos[j]), 1.0 / self.lento) + self.efectos)
+                for j in range(self.n)]
+        q = nada.index(max(nada))
+        if i != q and self.vistos[q] > VEINTE and nada[q] > nada[i]:
+            self.quieto = max(0.0, self.quieto + peso * log(nada[q] / nada[i] if c == 0 else (1.0 - nada[q]) / (1.0 - nada[i])))
+
+    def pide(self) -> int | None:
+        """El acto que quiere ver ahora, si está tanteando."""
+        if self.tanteo is None:
+            return None
+        self.tanteo[1] += 1
+        return (self.tanteo[1] - 1) // VEINTE % self.n
+
+    def _tantear(self, v: int, i: int, c: int, peso: float) -> bool:
+        suma, pasos, desde = self.tanteo
+        L = [peso * log(self.p(v, j, c)) for j in range(self.n)]
+        suma[0] += L[i]
+        for q, otra in enumerate(self.otras):
+            suma[q + 1] += L[otra[i]]
+        q = suma.index(max(suma))
+        gana = suma[q] - max(x for k, x in enumerate(suma) if k != q) > log(VEINTE * self.total)
+        if not gana and pasos < HASTA:
+            return False
+        self.tanteo, self.quieto = None, 0.0
+        self.ultimos.clear()
+        self._de_nuevo()
+        if not gana or q == 0:                              # nada había cambiado, o no hay cómo saberlo
+            self.marca[-1] = max(self.marca[-1], desde)
+            return False
+        antes = self.mapa
+        self.mapa = list(antes)
+        for b, j in enumerate(self.otras[q - 1]):
+            self.mapa[j] = antes[b]
+        self.cambio = True
+        return True
 
     def _explica(self, q: int) -> tuple:
         """El final de los veinte que más dice que pasó la asignación q: cuánto mejor lo explica, cuánto peor que lo que explica lo suyo, y cuántos son."""
@@ -147,7 +216,7 @@ class Actos:
             return False
         while len(self.ultimos) > n:                        # lo de antes del cambio ya no hace falta para comparar
             self._aprende()
-        self.prueba, self.mapa = [self.mapa, 0.0, q, x], mapa
+        self.prueba, self.mapa, self.cambio = [self.mapa, 0.0, q, x], mapa, True
         self._de_nuevo()
         return True
 
@@ -160,7 +229,7 @@ class Actos:
         if x > log(VEINTE) or self._sobra(self.mapa, len(self.ultimos)) > alarma:
             if x > log(VEINTE):                             # lo de antes explica lo que ve: la engañó
                 self.marca[q] = max(self.marca[q], s)
-            self.mapa, self.prueba = antes, None
+            self.mapa, self.prueba, self.cambio = antes, None, False
             self._de_nuevo()
             return True
         if x < -alarma:
@@ -170,6 +239,6 @@ class Actos:
     def abrir(self, mapa) -> None:
         """Se abre una rama que usaba otra asignación: lo que venía midiendo era con la otra."""
         if self.mapa != list(mapa):
-            self.mapa, self.prueba = list(mapa), None
+            self.mapa, self.prueba, self.tanteo = list(mapa), None, None
             self.ultimos.clear()
             self._de_nuevo()

@@ -2,7 +2,8 @@
 
     python experiments/exp_actos.py correr <etapa> [mundo,...] | leer <etapa>
 
-Brazos: v05; hr, la 0.5.0 con separa, horizonte y repaso (escalón 1 de conjunta_criterios.json); v06, el paquete de cuatro piezas; y cada una con la pieza, <base>_actos. cambio_<cual> es atrapar, atrapar con los actos cambiados y otra vez
+Brazos: v05; hr, la 0.5.0 con separa, horizonte y repaso (escalón 1 de conjunta_criterios.json); v06, el paquete de cuatro piezas; y cada una con la pieza, <base>_actos, y con la
+pieza y el tanteo, <base>_tantea. cambio_<cual> es atrapar, atrapar con los actos cambiados y otra vez
 atrapar; pong_<cual>, lo mismo en Pong; un_eje, cinco actos y dos ejes con uno invertido (diag_actos.py, en Python); las demás vidas y medidas son las de exp_conjunta. `cambios` cuenta cuántas veces en la vida la red cambió qué acto hace cada cosa.
 Una vida por archivo, en results/actos/<mundo>/<brazo>/s<semilla>.json; retoma.
 """
@@ -30,9 +31,9 @@ CAMBIO = {"espejo": {"actos": [2, 1, 0]}, "par": {"actos": [1, 0, 2]}, "ciclo": 
 
 
 def brazo(b: str) -> dict:
-    base = b.removesuffix("_actos")
+    base = b.split("_")[0]
     k = dict(de_antes({"v06": "todo"}.get(base, base)))
-    return {**k, "ramas": {**k["ramas"], "actos": True}} if b != base else k
+    return {**k, "ramas": {**k["ramas"], "actos": True, **({"tantea": True} if b.endswith("_tantea") else {})}} if b != base else k
 
 
 J.brazo = brazo
@@ -69,7 +70,8 @@ def vida(m: str, b: str, s: int) -> dict:
         d = cambio(b, *m.split("_"), s) if m.split("_")[-1] in CAMBIO and m != "familia_espejo" else J.vida(m, b, s)
     finally:
         X.vivir_motor, nucleo.vida = antes
-    return {**d, "cambios": sum(h[1] == "actos" for r in visto for h in (r.get("ramas") or ()))}
+    h = [x[1] for r in visto for x in (r.get("ramas") or ())]
+    return {**d, "cambios": h.count("actos"), "tanteos": h.count("tantea")}
 
 
 def correr(sal: pathlib.Path, mundos: dict, brazos) -> None:
@@ -89,19 +91,22 @@ def leer(sal: pathlib.Path, mundos: dict, brazos, confianza: float = 0.975) -> d
     out = {}
     for m, (a, z) in mundos.items():
         V = {b: {s: json.loads(f.read_text()) for s in range(a, z) if (f := sal / m / b / f"s{s}.json").exists()} for b in brazos}
-        for con in (b for b in brazos if b.endswith("_actos")):
-            A, B = V[con], V[con.removesuffix("_actos")]
+        for con, base in [(b, b.split("_")[0]) for b in brazos if "_" in b] + [(b, b.replace("_tantea", "_actos")) for b in brazos if b.endswith("_tantea")]:
+            if base not in V:
+                continue
+            A, B = V[con], V[base]
             S = sorted(set(A) & set(B))
             if len(S) < 3:
                 continue
-            n = np.array([A[s]["cambios"] for s in S])
-            print(f"== {m}, {con}: {len(S)} pares de {z - a}; cambios de actos por vida: media {n.mean():.2f}, máximo {n.max()}, vidas con alguno {int((n > 0).sum())}")
+            n, q = (np.array([A[s].get(k, 0) for s in S]) for k in ("cambios", "tanteos"))
+            print(f"== {m}, {con} contra {base}: {len(S)} pares de {z - a}; por vida: cambios de actos {n.mean():.2f} (vidas {int((n > 0).sum())}), tanteos {q.mean():.2f} (vidas {int((q > 0).sum())}, máximo {q.max()})")
+            n = n + q
             for k in B[S[0]]:
                 x, y = (np.array([q[s][k] for s in S], float) for q in (A, B))
-                if k == "cambios" or not np.isfinite(x - y).all():
+                if k in ("cambios", "tanteos") or not np.isfinite(x - y).all():
                     continue
                 d, c = x - y, (x - y)[n > 0]
-                out[f"{m}/{con}/{k}"] = dict(n=len(d), con=x.mean(), base=y.mean(), dif=d.mean(), ic=[d.mean() - ic(d), d.mean() + ic(d)], distintas=int((d != 0).sum()),
+                out[f"{m}/{con} contra {base}/{k}"] = dict(n=len(d), con=x.mean(), base=y.mean(), dif=d.mean(), ic=[d.mean() - ic(d), d.mean() + ic(d)], distintas=int((d != 0).sum()),
                                              con_cambio=dict(n=len(c), dif=c.mean() if len(c) else None, mas=ic(c)))
                 print(f"  {k:15s} {x.mean():10.5g} contra {y.mean():10.5g}  {d.mean():+.4g} ±{ic(d):.3g}  distintas {int((d != 0).sum())}"
                       + (f" | con cambio ({len(c)}) {c.mean():+.4g} ±{ic(c):.3g}" if 0 < len(c) < len(d) else ""))

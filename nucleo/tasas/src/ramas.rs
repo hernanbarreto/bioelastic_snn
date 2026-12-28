@@ -32,6 +32,8 @@ pub struct ConfRamas {
     pub vuelve: bool,
     /// ¿Mis actos hacen lo que espero? (actos.rs). Cada rama recuerda qué hacía cada acto.
     pub actos: bool,
+    /// Y si cambiaron y jugando no hay cómo saberlo, los prueba a propósito.
+    pub tantea: bool,
     /// Probar por turnos lo que saben las otras ramas (turnos.rs).
     pub turnos: bool,
     /// Al abrir otra rama, el marco vuelve a ver qué líneas son lugares de una misma cosa.
@@ -61,6 +63,7 @@ impl Default for ConfRamas {
             contrasta: false,
             vuelve: false,
             actos: false,
+            tantea: false,
             turnos: false,
             separa: false,
             mantiene: false,
@@ -433,7 +436,7 @@ impl Ramas {
             desmiente: c.desmiente,
             contrasta: c.contrasta,
             vuelve: c.vuelve,
-            actos: Actos::nuevo(1, 1, 0, 1.0),
+            actos: Actos::nuevo(1, 1, 0, 1.0, false),
             turnos: None,
             lados: Vec::new(),
             duena: None,

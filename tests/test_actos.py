@@ -121,3 +121,72 @@ def test_pide_el_marco_por_rama(criterios):
     X.CONDICIONES["_sin"] = {**X.CONDICIONES["_actos"], "marco_rama": False}
     with pytest.raises(ValueError, match="actos"):
         X.vivir("corto", "_sin", 3, C)
+
+
+class Clavada(Fila):
+    """Después del cambio se queda contra un borde: haga lo que haga casi no se mueve, y mirando no se sabe qué pasó."""
+
+    def __init__(self, semilla=0):
+        super().__init__(semilla)
+        self.red = Actos(3, 1, LUGARES, 0.001, tantea=True)
+
+    def jugar(self, n, alcanza):
+        """Elige siempre lo que cree que la lleva contra el borde, y si tantea, lo que pide."""
+        cuando = []
+        for t in range(n):
+            self.red.ahora(alcanza, False)
+            pide = self.red.pide()
+            if self.vivir(1, lambda x, _: int(self.rng.choice([0, 2])) if pide is None else pide):        # noqa: B023
+                cuando.append(t)
+        return cuando
+
+
+def test_tantea_solo_si_nada_se_mueve_y_dejo_de_alcanzar():
+    f = Clavada()
+    f.vivir(3000)
+    f.red.quieto = 1e3                          # nada se mueve
+    f.red.ahora(True, False)
+    f.vivir(1)
+    assert f.red.tanteo is None                 # pero lo que sabe alcanza
+    f.red.quieto = 1e3
+    f.red.ahora(False, True)
+    f.vivir(1)
+    assert f.red.tanteo is None                 # está probando una rama
+    f.red.quieto = 0.0
+    f.red.ahora(False, False)
+    f.vivir(1)
+    assert f.red.tanteo is None                 # dejó de alcanzar, y lo que hace sigue moviendo
+    f.red.quieto = 1e3
+    f.vivir(1)
+    assert f.red.tanteo is not None
+
+
+@pytest.mark.parametrize("cambio", [[0, 1, 2], [2, 1, 0], [1, 2, 0]])
+def test_tanteando_encuentra_la_asignacion_y_termina(cambio):
+    f = Clavada()
+    f.vivir(3000)
+    f.red.ahora(True, False)
+    f.red.ahora(False, False)
+    f.red.quieto = 1e3
+    f.vivir(1)
+    f.cambio = cambio
+    f.jugar(200, False)
+    assert f.red.tanteo is None and [cambio[f.red.mapa[i]] for i in range(3)] == [0, 1, 2]
+    f.red.quieto = 1e3                          # y no vuelve a empezar hasta que alcance otra vez
+    f.jugar(1, False)
+    assert f.red.tanteo is None
+
+
+def test_tanteo_igual_en_el_nucleo(criterios):
+    _nucleo()
+    X, C = criterios
+    import exp_actos as E
+    X.CONDICIONES["_t"], bajo = E.brazo("hr_tantea"), C["desafios"]["bajo"]
+    C["desafios"].update(p={**bajo, "pasos": 12_000}, q={**bajo, "pasos": 800, "actos": [2, 1, 0]})
+    C["guiones"]["corto"] = {"fases": ["p", "q"], "examen": 0}
+    a, b = X.vivir("corto", "_t", 5, C), X.vivir_nucleo("corto", "_t", 5, C)
+    for r in (a, b):
+        for k in ("segundos", "motor", "codigo"):
+            r.pop(k, None)
+    assert [h[1] for h in a["ramas"] if h[1] in ("tantea", "actos")] == ["tantea", "actos"]
+    assert json.loads(json.dumps(a)) == json.loads(json.dumps(b))
