@@ -8,7 +8,8 @@ lanzar() { # carpeta, cola, registro
 lanzar contraste cola_recuerdos.sh results/recuerdos/cola.log      # la 0.4.0 con recuerdos: la primera
 lanzar mellizas cola_maximo.sh results/maximo/cola.log      # la red entera que practica mientras mejore, contra la 0.4.0
 lanzar suenoramas cola_atento.sh results/atento/cola.log        # reposo atento: frena la 0.5.0
-lanzar capas cola_capas5.sh results/capas/cola5.log                # permutados y Breakout de la 0.4.0
+# en pausa (28-12): cede el procesador a cola_camino.sh. Falta: permutados, Breakout, profundidad en los desafíos y la segunda tanda de capas
+# lanzar capas cola_capas5.sh results/capas/cola5.log                # permutados y Breakout de la 0.4.0
 lanzar logro cola_logro2.sh results/logro/cola.log                  # el resultado del propio desafío como premio
 lanzar transferencia cola_ejes.sh results/transferencia/ejes/cola.log   # marco con ejes y soltar sobre la 0.4.0
 lanzar entera cola_entera.sh results/entera/cola.log               # la red entera; se turna con cola_ejes.sh
