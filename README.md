@@ -8610,7 +8610,7 @@ y devolver o atrapar la pelota en los otros dos.
 |---|---|---|---|---|---|---|
 | MountainCar | 100 | **12 %** | 26 % | 0.952 | 0.376 | 0.39 / 0.43 |
 | CartPole | 260 | **16 %** | 45 % | 0.832 | 0.728 | **1.00 / 0.71** |
-| Pong, dificultad fija | 260 | 92 % | 99.6 % | 0.984 | 0.983 | 1.00 / 0.97 |
+| Pong, dificultad fija | 1 600 | 90.5 % | 99.3 % | 0.983 | 0.981 | 1.00 / 0.97 |
 | Atrapar | 100 | 94 % | 94 % | 0.983 | 0.978 | 1.00 / 0.99 |
 | Acrobot | 300 | 100 % | 100 % | 1.000 | 1.000 | 0.95 / 1.00 |
 
@@ -8651,6 +8651,8 @@ Los pasos hasta dominar cuentan el largo de la vida si no llega a dominar.
 | Acrobot, terminan llegando siempre | 300; las partes, 60 | 100 % | 100 % | **87 %** | 100 % | 100 % | igual |
 | Acrobot, retorno al final | 300; las partes, 60 | −97.2 | −94.2 | −149.0 | −105.8 | −102.1 | **−4.9** [−7.6, −2.2] |
 | Pong, terminan logrando siempre | 260 | 92 % | 95 % | 97 % | 90 % | 92 % | +0.4 puntos [−4, 5] |
+| Pong, dificultad fija, terminan logrando siempre | 1 600 | 90.5 % | — | — | — | **93.4 %** | +2.9 puntos [1.0, 4.7] |
+| Pong, dificultad fija, pasos hasta dominar | 1 600 | 20 380 | — | — | — | 19 860 | 520 menos [88, 953] |
 | Pong que evoluciona, nivel | 260 | 14.91 | 15.23 | 15.15 | 14.98 | **15.17** | +0.27 [0.03, 0.50] |
 | W4, pasos vividos | 300 | 29 810 | 29 620 | — | — | 29 670 | −140 [−426, 146] |
 | La calle, pasos hasta dominar cada tramo | 100 | 42 810 | — | — | — | 38 770 | 4 044 menos [−863, 8 951] |
@@ -8658,14 +8660,14 @@ Los pasos hasta dominar cuentan el largo de la vida si no llega a dominar.
 - **Una vez que aprende, lo sostiene.** En MountainCar, después de dominar logra el 99.1 % de los intentos, contra 95.2 % de la 0.4.0 en las pocas vidas que llegan a dominar. No es 100 %: 3 de 100 vidas terminan debajo del 95 %.
 - **Las cuatro predicciones escritas antes se cumplen.** Un número fijo más largo resuelve MountainCar, se rompe cuando el camino se alarga y daña atrapar (−21 puntos [−30, −12]). El aprendido, no.
 - **Las dos piezas hacen falta.** Con el horizonte solo, MountainCar tarda el triple; con el repaso solo, la montaña lenta no se domina. En la secuencia la mejora es del horizonte, y el repaso no suma nada demostrado sobre él.
-- **Lo que cuesta.** En Acrobot domina en menos de la mitad de los pasos y se queda con un camino 4.9 pasos más largo, un 5 %. Es la única pérdida demostrada contra la 0.4.0.
-- **El repaso protege en Acrobot y molesta en Pong.** Con el horizonte solo, 8 de 60 vidas de Acrobot dejan de llegar siempre, y con el repaso ninguna. En Pong, agregarle el repaso al horizonte atrasa el dominio 1 883 pasos [1 026, 2 740] y baja 4 puntos
+- **Lo que cuesta.** En Acrobot domina en menos de la mitad de los pasos y se queda con un camino 4.9 pasos más largo, un 5 %. Es la única pérdida demostrada contra la 0.4.0 en las medidas preinscritas.
+  Fuera de ellas, en Pong hay más vidas que no llegan a dominar en 50 000 pasos: 28 de 1 600 contra 12, +1 punto [0.2, 1.8]. Es chico, y apunta a lo mismo que el atraso del repaso.
+- **El repaso protege en Acrobot y atrasa en Pong.** Con el horizonte solo, 8 de 60 vidas de Acrobot dejan de llegar siempre, y con el repaso ninguna. En Pong, agregarle el repaso al horizonte atrasa el dominio 1 883 pasos [1 026, 2 740] y baja 4 puntos
   [0.2, 8] las vidas que terminan logrando siempre.
 - **Contar también las consecuencias malas hace falta.** Sin eso (`consecuencia=False`) CartPole termina en pie siempre en 19 % de las vidas y no en 33 %: ahí nada premia, y lo único que pasa es caerse. En MountainCar da lo mismo.
 - **El número fijo no es malo en todos lados.** 0.99 iguala o supera a las dos piezas en CartPole, en el camino final de Acrobot y en Pong. Se cae donde el camino es más largo que su horizonte o mucho más corto.
 - **CartPole no queda resuelto.** El horizonte duplica las vidas que terminan en pie siempre, y todavía son una de cada tres. Lo que falta ahí es el azar.
 - **La W4 se rehízo.** El núcleo en Rust cobraba con decimales los spikes del repaso y la referencia cobra enteros. Las vidas viejas no cuentan; las de la tabla llevan la corrección y dan casi lo mismo (`agent/camino-w4`).
-- **En curso:** los golpes de Pong con la dificultad fija, en 1 600 vidas.
 
 **CartPole: sabe, y se cae por el azar** (piloto). La copia que elige lo mejor sostiene el palo los 500 pasos en todas las vidas; la red viva sigue sorteando sus actos con la misma temperatura que cuando no sabía. La pieza, apagada, baja ese azar según cuánto
 le falta para lo mejor que ya logró, y lo devuelve si empieza a fallar (`pulso=0.2, pulso_por="fallo"`). Es la idea de que el cerebro explora cuando la utilidad de lo que hace decae
