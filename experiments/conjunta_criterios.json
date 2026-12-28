@@ -345,7 +345,8 @@
    "quietud"
   ],
   "para_la_0.7.0": "el premio vuelve con otra pregunta: cómo sabe la red cuánto importa algo. Donde hay necesidad, importa lo que cambia su energía de verdad, y la señal ya está: la necesidad de la compuerta g3",
-  "resultado": "no pasó. En 600 pares nuevos la candidata muere en 21 vidas contra 6 de la 0.5.0, +2.5 puntos [0.6, 4.4], y vive 240 pasos menos [20, 460]. No se amplía, porque muere más de forma demostrada, y los otros 13 mundos no se corren. Sin horizonte mueren 15, sin repaso 20, sin azar 14; las diferencias entre ellas no se demuestran. En el diagnóstico había dado 3 de 200: elegir entre unas 20 formas en las mismas semillas la hizo parecer mejor de lo que era"
+  "resultado": "no pasó. En 600 pares nuevos la candidata muere en 21 vidas contra 6 de la 0.5.0, +2.5 puntos [0.6, 4.4], y vive 240 pasos menos [20, 460]. No se amplía, porque muere más de forma demostrada, y los otros 13 mundos no se corren. Sin horizonte mueren 15, sin repaso 20, sin azar 14; las diferencias entre ellas no se demuestran. En el diagnóstico había dado 3 de 200: elegir entre unas 20 formas en las mismas semillas la hizo parecer mejor de lo que era",
+  "correccion": "2026-12-28, después de publicar la causa: el acto estaba mal nombrado. Las que mueren al destete no dejan de apostar: apuestan en 8 a 10 de cada 10 pasos, contra 1 a 7 de cada 100 la 0.5.0. Lo ganado en W4 se cobra de a poco durante muchos pasos; el premio lo cuenta como un acierto en cada uno y la red aprende a repetir la apuesta. Las cuentas de muertes no cambian"
  },
  "escalones": {
   "fecha": "2026-12-28, antes de correr ninguna de sus vidas",

@@ -21,6 +21,8 @@ P = J.C["piezas"]
 BASE = J.X.CONDICIONES["v05_sep"]
 SOLO = {f"solo_{'_'.join(q)}": {**BASE, **{k: v for n in q for k, v in P[n].items()}} for q in
         (("premio",), ("azar",), ("horizonte",), ("repaso",), ("horizonte", "azar"), ("repaso", "azar"), ("horizonte", "repaso"), ("horizonte", "premio"), ("repaso", "premio"), ("premio", "azar"))}
+HR = {**P["horizonte"], **P["repaso"]}
+SOLO.update(separa=dict(BASE), hr_sin_separa={**J.X.CONDICIONES["v05"], **HR}, hr={**BASE, **HR})
 SOLO.update({f"sin_premio_{q}": {**J.brazo("sin_premio"), "pulso_por": f"rama_{q}"} for q in ("evi", "nec", "dos")}, sin_premio_medio={**J.brazo("sin_premio"), "pulso": 0.5})
 
 
@@ -53,6 +55,8 @@ def juegos(m: str, B: list[str], n: int, a: int = 79500) -> None:
     print(f"\n== {m}, {n} vidas")
     for q in V[B[0]][0]:
         print(f"   {q:14s}", "  ".join(f"{b} {np.mean([v[q] for v in V[b]]):.4g}" for b in B))
+    if m == "acrobot":
+        print("   trabadas, retorno final peor que -130", "  ".join(f"{b} {sum(v['retorno'] < -130 for v in V[b])}" for b in B), "| décimo peor", "  ".join(f"{b} {np.percentile([v['retorno'] for v in V[b]], 10):.0f}" for b in B))
     print("   domina, décimo peor", "  ".join(f"{b} {np.percentile([v['domina'] for v in V[b]], 90):.0f}" for b in B))
     for b in B[1:]:
         d = {q: np.array([x[q] - y[q] for x, y in zip(V[b], V[B[0]])]) for q in V[b][0]}
