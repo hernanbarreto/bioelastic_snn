@@ -1309,8 +1309,7 @@ impl Ramas {
             let lejos = self.salida > 0 || propio && self.contadas >= self.minimo && parecido(&self.cerca, &self.propio) < self.piso;
             self.lejos = if lejos { self.lejos + 1 } else { 0 };
             self.fuera = if matches!(self.reconoce, Reconoce::Previo | Reconoce::Ahora) && self.salio() { self.fuera + 1 } else { 0 };
-            // con los resultados a la vista, ver algo lejos de lo suyo y fallar no alcanza para buscar
-            if self.lejos >= 2 && !self.juzga || self.fuera >= 2 {
+            if self.lejos >= 2 || self.fuera >= 2 {
                 let m = self.guardar(v, false);
                 self.dejada = self.actual;
                 self.partida = None;
