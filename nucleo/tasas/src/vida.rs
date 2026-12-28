@@ -167,6 +167,7 @@ fn vivir<M: Ventana>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones) -> Res
     let mut serie = Vec::new();
     let mut registro: Vec<(usize, f64, f64, f64, f64)> = Vec::with_capacity(if c.registrar { c.pasos as usize } else { 0 });
     let mut sin_energia = None;
+    let mut gammas = Vec::with_capacity(201);
     for t in 1..=c.pasos {
         let (a, s, y) = ag.paso(&mut m);
         spk += s;
@@ -180,6 +181,9 @@ fn vivir<M: Ventana>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones) -> Res
         if sin_energia.is_none() && m.energia() <= 0.0 {
             sin_energia = Some(t);
         }
+        if t % (c.pasos / 200).max(1) == 0 {
+            gammas.push(ag.cerebro.gamma);
+        }
         if c.serie > 0 && t % c.serie == 0 {
             serie.push(m.fila(t, vs / c.serie as f64));
             vs = 0.0;
@@ -189,6 +193,8 @@ fn vivir<M: Ventana>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones) -> Res
         }
     }
     let mut r = resumir(&m, &ag, spk, syn, serie, sin_energia, c.estado);
+    r["gamma"] = json!(gammas);
+    r["repasos"] = json!(ag.cerebro.repasos);
     if c.registrar {
         r["registro"] = json!(registro);
     }

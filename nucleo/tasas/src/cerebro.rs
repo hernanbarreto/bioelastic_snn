@@ -434,6 +434,8 @@ pub struct Cerebro {
     camino: std::collections::VecDeque<(Vec<f64>, usize, f64, f64)>,
     /// Los arreglos del camino olvidado, para no reservar en cada paso.
     sueltos: Vec<Vec<f64>>,
+    /// Cada repaso hacia atrás: el paso, el largo del camino y cuán raro fue. Solo para mirarlo.
+    pub repasos: Vec<(u64, usize, f64)>,
     pub error: f64,
     pub error_lento: f64,
     pub aprendiendo: bool,
@@ -763,6 +765,7 @@ impl Cerebro {
             r_media: 0.0,
             camino: Default::default(),
             sueltos: Vec::new(),
+            repasos: Vec::new(),
             error: 0.75,
             error_lento: 0.75,
             aprendiendo: true,
@@ -1509,6 +1512,7 @@ impl Cerebro {
 
     /// Hacia atrás desde el cobro: donde salió mejor de lo que creía, el crítico y el actor aprenden con más paso.
     fn repasar_camino(&mut self, ganancia: f64) {
+        self.repasos.push((self.cuenta.pasos as u64, self.camino.len(), self.raro));
         let (mut vale, mut n, mut spk) = (self.valor, 0.0, 0.0);
         let mut p = vec![0.0; self.n_acc];
         let mut d = vec![0.0; self.wa.len()];
