@@ -159,22 +159,23 @@ impl Vivos<'_> {
     }
 }
 
-/// Cuánto acierta una rama en lo suyo, y si lo que pasa ahora se explica mejor con que acierta menos (los resultados de a uno, sin líneas ni juego).
+/// Si los actos hacen lo que hacían en una rama, o lo contrario (acierta.py): los resultados de a uno.
 #[derive(Clone, Default)]
 pub struct Acierta {
-    /// Resultados que faltan para confirmar una caída.
-    duda: u32,
     /// La media de los últimos veinte, sin contar los veinte más nuevos: el cambio no se compara consigo mismo.
     pub p: f64,
     pub n: f64,
     espera: VecDeque<bool>,
-    /// Por cada tasa peor que la suya: cuánto mejor explica lo que pasa desde que pudo haber cambiado.
-    r: [f64; PEORES],
-    /// A prueba: lo mismo, contado desde que se abrió.
-    l: [f64; PEORES],
+    /// Cuánto mejor explica lo que pasa que los actos estén cambiados, acumulado desde cero, en logaritmos; y lo mismo desde que está a prueba.
+    s: f64,
+    l: f64,
+    /// Lo más que llegó `s` estando en lo suyo, y los tramos que todavía no cuentan.
+    marca: f64,
+    tramo: f64,
+    k: u32,
+    tramos: VecDeque<f64>,
 }
 
-const PEORES: usize = 20;
 const VEINTE: f64 = 20.0;
 
 impl Acierta {
@@ -184,23 +185,28 @@ impl Acierta {
         (n * self.p + 1.0) / (n + 2.0)
     }
 
-    fn razon(&self, j: usize, bien: bool) -> f64 {
+    /// Cuánto dice un resultado a favor de que los actos estén cambiados: acertaría 1 - p.
+    fn dice(&self, bien: bool) -> f64 {
         let p = self.suya();
-        // peor: que no sirva más que una nueva, de la que no se sabe nada. Que sea más difícil que antes no la hace de otra cosa
-        let q = p.min(0.5) * (j as f64 + 0.5) / PEORES as f64;
+        let x = (p / (1.0 - p)).ln();
         if bien {
-            q / p
+            -x
         } else {
-            (1.0 - q) / (1.0 - p)
+            x
         }
     }
 
-    /// En lo suyo. Devuelve si dejó de serlo: a lo sumo una falsa alarma cada veinte veces lo que lleva vivido.
+    /// Un resultado más en lo suyo. Devuelve si dejó de serlo.
     fn vive(&mut self, bien: bool) -> bool {
-        let mut m = 0.0;
-        for j in 0..PEORES {
-            self.r[j] = (1.0 + self.r[j]) * self.razon(j, bien);
-            m += self.r[j];
+        self.s = (self.s + self.dice(bien)).max(0.0);
+        self.tramo = self.tramo.max(self.s);
+        self.k += 1;
+        if self.k as f64 >= VEINTE {
+            self.tramos.push_back(self.tramo);
+            (self.k, self.tramo) = (0, self.s);
+            if self.tramos.len() > 10 {
+                self.marca = self.marca.max(self.tramos.pop_front().unwrap());
+            }
         }
         self.espera.push_back(bien);
         if self.espera.len() > VEINTE as usize {
@@ -208,57 +214,29 @@ impl Acierta {
             let x = self.espera.pop_front().unwrap() as u8 as f64;
             self.p += (1.0 / VEINTE).max(1.0 / self.n) * (x - self.p);
         }
-        let avisa = self.n >= VEINTE && m / PEORES as f64 > VEINTE * self.n;
-        // el aviso llega en el peor momento de una racha: decide lo que pasa después, contado de nuevo y sin dejar de aprender
-        if self.duda > 0 {
-            self.duda -= 1;
-            match self.prueba(bien) {
-                Some(false) => return true,
-                Some(true) => self.duda = 0,
-                None => {}
-            }
-            if self.duda == 0 {
-                self.r = [0.0; PEORES];
-            }
-        } else if avisa {
-            self.duda = VEINTE as u32;
-            self.l = [1.0; PEORES];
-        }
-        false
+        self.n >= VEINTE && self.s > (2.0 * self.marca).max((VEINTE * self.n).ln())
     }
 
-    /// Falló y hay que buscar: ¿ya hay indicios, veinte a uno, de que dejó de ser lo suyo?
-    fn sospecha(&self) -> bool {
-        self.sirve() && self.n >= VEINTE && self.r.iter().sum::<f64>() / PEORES as f64 > VEINTE
-    }
-
-    /// ¿Promete más que una nueva, de la que no se sabe nada?
+    /// Hace más lo que espera que lo contrario.
     fn sirve(&self) -> bool {
         self.suya() > 0.5
     }
 
+    /// Falló y hay que buscar: ¿ya hay indicios, veinte a uno, de que los actos están cambiados?
+    fn sospecha(&self) -> bool {
+        self.sirve() && self.n >= VEINTE && self.s > VEINTE.ln()
+    }
+
     /// A prueba: Some(true), es la de esto; Some(false), no lo es.
     fn prueba(&mut self, bien: bool) -> Option<bool> {
-        let mut m = 0.0;
-        for j in 0..PEORES {
-            self.l[j] *= self.razon(j, bien);
-            m += self.l[j];
-        }
-        let m = m / PEORES as f64;
-        if m > VEINTE {
-            Some(false)
-        } else if m < 1.0 / VEINTE {
-            Some(true)
-        } else {
-            None
-        }
+        self.l += self.dice(bien);
+        (self.l.abs() > VEINTE.ln()).then_some(self.l < 0.0)
     }
 
     fn abre(&mut self) {
         self.espera.clear();
-        self.r = [0.0; PEORES];
-        self.l = [1.0; PEORES];
-        self.duda = 0;
+        self.tramos.clear();
+        (self.s, self.l, self.tramo, self.k) = (0.0, 0.0, 0.0, 0);
     }
 }
 
@@ -419,6 +397,8 @@ pub struct Ramas {
     origen: Option<usize>,
     /// De cada rama, si sus actos hacen lo contrario que en la que cayó.
     contrarias: Vec<bool>,
+    /// Lo que había acumulado la que cayó.
+    racha: f64,
     /// La pone la red, si tiene marco.
     pub turnos: Option<Turnos>,
     lados: Vec<Lado>,
@@ -544,6 +524,7 @@ impl Ramas {
             cayo: None,
             origen: None,
             contrarias: Vec::new(),
+            racha: 0.0,
             turnos: None,
             lados: Vec::new(),
             duena: None,
@@ -1149,11 +1130,13 @@ impl Ramas {
         self.vanas = if vuelve && !self.contrasta { self.vanas + 1 } else { 0 };
         let es_suya = es_suya && self.dejada == Some(mejor);
         let sigue = !self.todas[mejor].alcanza && (es_suya || self.normal(&self.cerca, mejor)) && self.cayo != Some(mejor);
+        if !sigue {
+            // una racha así puede volver a pasar en lo mismo: la copia ya la conoce
+            let marca = self.cayo.map_or(0.0, |i| self.todas[i].acierta.marca.max(self.racha));
+            self.acierta = Acierta { marca, ..Acierta::default() };
+        }
         self.cayo = None;
         self.origen = None;
-        if !sigue {
-            self.acierta = Acierta::default();
-        }
         self.actual = sigue.then_some(mejor);
         if !sigue {
             self.cuentas.push([0.0; 2]);
@@ -1201,6 +1184,7 @@ impl Ramas {
             (p.fase, p.copia) = (Fase::Reposo, None);
             v.poner(&self.todas[self.actual.unwrap()].pesos);
         }
+        self.racha = self.acierta.s;
         let lenta = v.lenta.as_ref().map(|l| l.to_vec()).unwrap_or_default();
         let m = if !sabe || self.actual.is_none() {
             // desde el cambio el marco ya se movió: se guarda como venía siendo
