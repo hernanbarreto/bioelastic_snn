@@ -4,7 +4,7 @@
 pub struct Ejes {
     n: usize,
     eta: f64,
-    pub lento: f64,
+    lento: f64,
     res: f64,
     /// Lo que cada acto empuja en cada eje (acto x eje).
     m: Vec<f64>,

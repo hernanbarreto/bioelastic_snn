@@ -7,8 +7,6 @@ const VEINTE: usize = 20;
 #[derive(Clone)]
 pub struct Actos {
     n: usize,
-    /// Sobre cuántas veces promedia: la lentitud del marco.
-    memoria: f64,
     /// Efectos que distingue: ninguno, y atrás y adelante en cada eje.
     pub efectos: usize,
     /// Qué acto se hace para cada intención.
@@ -35,17 +33,15 @@ pub struct Actos {
     k: usize,
     contados: u32,
     total: f64,
-    pub registro: Vec<(usize, usize, f64)>,
     /// De los veinte últimos, qué intención fue, y para cada otra: cuánto mejor lo explica, y cuánto peor que lo suyo.
     ultimos: VecDeque<(usize, Vec<[f64; 2]>)>,
 }
 
 impl Actos {
-    pub fn nuevo(n: usize, ejes: usize, lineas: usize, memoria: f64) -> Self {
+    pub fn nuevo(n: usize, ejes: usize, lineas: usize) -> Self {
         let c = 1 + 2 * ejes;
         Self {
             n,
-            memoria: std::env::var("MEM").ok().and_then(|x| x.parse().ok()).unwrap_or(memoria),
             efectos: c,
             mapa: (0..n).collect(),
             f: vec![0.0; (1 + lineas) * n * c],
@@ -63,7 +59,6 @@ impl Actos {
             k: 0,
             contados: 0,
             total: 0.0,
-            registro: Vec::new(),
             ultimos: VecDeque::new(),
         }
     }
@@ -73,7 +68,7 @@ impl Actos {
         let (n, e) = (self.n, self.efectos);
         let mut p = 1.0 / e as f64;
         for (k, q) in [i, (1 + v) * n + i].into_iter().enumerate() {
-            let m = self.vistos[q].min(self.memoria);
+            let m = self.vistos[q].min(VEINTE as f64);
             let previo = if k == 0 { e as f64 } else { 1.0 };
             p = (m * self.f[q * e + c] + previo * p) / (m + previo);
         }
@@ -91,13 +86,8 @@ impl Actos {
         self.k = 0;
     }
 
-    pub fn ver_marcas(&self) -> (Vec<f64>, Vec<f64>, Vec<f64>) {
-        (self.marca.clone(), self.f.clone(), self.s.clone())
-    }
-
     /// La intención i, estando en la línea v, tuvo el efecto c; peso: cuánto se conoce la línea. Devuelve si cambió qué acto se hace para alguna.
     pub fn vive(&mut self, v: usize, i: usize, c: usize, peso: f64) -> bool {
-        self.registro.push((i, c, 0.0));
         let n = self.n;
         let mio = self.p(v, i, c).ln();
         let esto = (0..n)
@@ -153,7 +143,7 @@ impl Actos {
             self.total += 1.0;
             for q in [i, (1 + v) * n + i] {
                 self.vistos[q] += 1.0;
-                let r = (1.0 / self.memoria).max(1.0 / self.vistos[q]);
+                let r = (1.0 / VEINTE as f64).max(1.0 / self.vistos[q]);
                 for (k, f) in self.f[q * e..(q + 1) * e].iter_mut().enumerate() {
                     *f += r * ((k == c) as u8 as f64 - *f);
                 }
@@ -168,10 +158,9 @@ impl Actos {
         let n = self.n;
         let alarma = (VEINTE as f64 * self.total).ln();
         let duda = (VEINTE as f64).ln();
-        let fino = std::env::var("FINO").map_or(true, |x| x != "0");
         let como = |b: usize, piso: f64| {
             let j = (0..n).filter(|&j| j != b).max_by(|&x, &y| self.s[b * n + x].total_cmp(&self.s[b * n + y]))?;
-            (self.s[b * n + j] > piso.max(2.0 * self.marca[b * n + j]) && (self.raro[b * n + j] < duda || !fino)).then_some(j)
+            (self.s[b * n + j] > piso.max(2.0 * self.marca[b * n + j]) && self.raro[b * n + j] < duda).then_some(j)
         };
         let Some(mut j) = como(i, alarma) else { return false };
         let mut ciclo = vec![i];

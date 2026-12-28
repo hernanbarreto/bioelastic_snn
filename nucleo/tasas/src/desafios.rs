@@ -369,8 +369,6 @@ pub fn correr_desafios(c: ConfVidaDesafios, fx: Funciones) -> Result<Value, Stri
     if let Some(r) = &q.ramas {
         let que = |x: &str| r.historia.iter().filter(|h| h.1 == x).count();
         out["ramas"] = json!(r.historia);
-        out["efectos"] = json!(r.actos.registro);
-        out["marcas"] = json!(r.actos.ver_marcas());
         if r.mantiene {
             out["mantenimiento"] = json!({"borradas": borradas, "medidas": r.medidas});
             out["bytes_hipocampo"] = json!(q.sueno().map_or(0, |(h, _)| h.bytes_memoria()));
