@@ -35,6 +35,8 @@ CONFIG = {
     "cu": "Red actual con curiosidad: la novedad de lo percibido entra como premio cuando la energía baja (w 9)",
     "des_30": "Red actual con el valor de lo desconocido: un segundo crítico, sin premio, que nace en 1 (w 30)",
     "pr": "Red actual con grupos prospectivos: la salida anticipa además el futuro descontado (0,8 y 0,95)",
+    "v040": "Red actual, 0.4.0: la vuelta del error aprende, explora solo cuando nada de lo que pasa enseña, tasa 0,1",
+    "v030": "Versión anterior, 0.3.0: vuelta fija al azar, sin exploración, tasa 0,3",
     "azar": "Control: acciones al azar, sin red",
     "seguidor": "Control: paleta que sigue la columna de la pelota, sin red",
     "interceptor": "Control: paleta que va a la columna de llegada predicha, sin red",
@@ -45,14 +47,14 @@ CONFIG = {
     "dqn": "Control: DQN chico (refuerzo profundo con repetición de experiencia, retropropagación)",
     "acl": "Control: AC(λ) chico (actor-crítico en línea con trazas, retropropagación)",
 }
-CORTO = {"default": "Red actual", "cu": "Con curiosidad", "des_30": "Valor de lo desconocido", "pr": "Con predicción larga", "rga": "Compuerta de la acción", "rgb": "Temperatura por tendencia", "rgab": "Las dos piezas",
+CORTO = {"default": "Red actual", "v040": "Red 0.4.0", "v030": "Red 0.3.0", "cu": "Con curiosidad", "des_30": "Valor de lo desconocido", "pr": "Con predicción larga", "rga": "Compuerta de la acción", "rgb": "Temperatura por tendencia", "rgab": "Las dos piezas",
          "logodds_sin_modos": "Log-odds sin modos", "h3c_sin_modos": "Salida H3c",
          "azar": "Azar", "seguidor": "Seguidor", "interceptor": "Interceptor", "bombeo": "Bombeo", "pd": "Control PD", "planificador": "Planificador",
          "planificador_vector": "Planificador con la información de la red",
          "dqn": "DQN", "acl": "AC(λ)"}
 JUEGO = {"breakout": "Breakout de MinAtar", "montana": "MountainCar de Gymnasium",
          "montana_moldeada": "MountainCar, diagnóstico: acercarse también paga",
-         "carro": "CartPole de Gymnasium"}
+         "carro": "CartPole de Gymnasium", "acrobot": "Acrobot de Gymnasium"}
 ETAPAS = ["Inicio de la vida", "A un cuarto de la vida", "A la mitad de la vida", "Final de la vida"]
 LADRILLO = [(0.95, 0.45, 0.35), (0.95, 0.7, 0.3), (0.9, 0.85, 0.35)]
 
@@ -338,11 +340,83 @@ class Carro:
             dest["error"] = 12
 
 
-ARENAS = {"breakout": Breakout, "montana": Montana, "montana_moldeada": Montana, "carro": Carro}
+# ---------------------------------------------------------------------- Acrobot
+class Acrobot:
+    pasos_por_segundo = 30
+
+    @staticmethod
+    def rendimiento(cu: list) -> str:
+        fin = [c for c in cu if c[6] or c[7]]
+        if not fin:
+            return "Ventana: ningún episodio terminado"
+        ep = "1 episodio terminado" if len(fin) == 1 else f"{len(fin)} episodios terminados"
+        return f"Ventana: {ep}, {sum(c[6] for c in cu)} con la punta sobre la línea"
+
+    @staticmethod
+    def corto(cu: list) -> tuple[str, str]:
+        n = sum(c[6] for c in cu)
+        return ("llega 1 vez" if n == 1 else f"llega {n} veces"), ""
+
+    @staticmethod
+    def estado(c: list) -> str:
+        if c[6]:
+            return f"Episodio {_miles(c[9])}: la punta pasó la línea"
+        if c[7]:
+            return f"Episodio {_miles(c[9])}: se cortó a los 500 pasos sin llegar"
+        return f"Episodio {_miles(c[9] + 1)}, paso {c[10]} de 500"
+
+    @staticmethod
+    def dibujar(lz: Lienzo, x0, y0, lado, c, cfg, dest):
+        cr = lz.cr
+        lz.rect(x0, y0, lado, lado, FONDO)
+        cr.set_line_width(1.5)
+        cr.set_source_rgb(*LINEA)
+        cr.rectangle(x0 + 1, y0 + 1, lado - 2, lado - 2)
+        cr.stroke()
+        L, cx, cy = 0.21 * lado, x0 + lado / 2, y0 + 0.5 * lado
+        # la línea que la punta tiene que pasar: un brazo por encima del eje
+        cr.set_source_rgb(*(VERDE if dest["golpe"] > 0 else SUAVE))
+        cr.set_line_width(2)
+        cr.move_to(x0 + 0.05 * lado, cy - L)
+        cr.line_to(x0 + 0.95 * lado, cy - L)
+        cr.stroke()
+        a, b = float(c[1]), float(c[1]) + float(c[2])
+        x1, y1 = cx + L * math.sin(a), cy + L * math.cos(a)
+        x2, y2 = x1 + L * math.sin(b), y1 + L * math.cos(b)
+        for (xa, ya, xb, yb), col in (((cx, cy, x1, y1), PALETA), ((x1, y1, x2, y2), (0.95, 0.8, 0.3))):
+            cr.set_source_rgb(*col)
+            cr.set_line_width(max(3, 0.03 * lado))
+            cr.move_to(xa, ya)
+            cr.line_to(xb, yb)
+            cr.stroke()
+        for x, y in ((cx, cy), (x1, y1), (x2, y2)):
+            cr.set_source_rgb(*PELOTA)
+            cr.arc(x, y, 0.016 * lado, 0, 2 * np.pi)
+            cr.fill()
+        s = int(c[5]) - 1                 # el torque de la articulación del medio
+        if s:
+            cr.set_source_rgb(*AVISO)
+            cr.set_line_width(2.5)
+            cr.arc(x1, y1, 0.045 * lado, 0.25 * np.pi, 1.25 * np.pi) if s < 0 else cr.arc(x1, y1, 0.045 * lado, 1.25 * np.pi, 2.25 * np.pi)
+            cr.stroke()
+        if dest["error"] > 0:
+            cr.set_source_rgba(*ROJO, 0.18 * dest["error"] / 12)
+            cr.rectangle(x0, y0, lado, lado)
+            cr.fill()
+
+    @staticmethod
+    def destellos(c, dest):
+        if c[6]:
+            dest["golpe"] = 15
+        if c[7]:
+            dest["error"] = 12
+
+
+ARENAS = {"breakout": Breakout, "montana": Montana, "montana_moldeada": Montana, "carro": Carro, "acrobot": Acrobot}
 
 
 def _energia(juego: str, c: list) -> float:
-    return c[{"breakout": 9, "montana": 6, "montana_moldeada": 6, "carro": 8}[juego]]
+    return c[{"breakout": 9, "montana": 6, "montana_moldeada": 6, "carro": 8, "acrobot": 8}[juego]]
 
 
 def _cuadros_por_paso(juego: str) -> int:
