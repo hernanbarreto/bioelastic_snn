@@ -20,6 +20,7 @@ pub mod mundos;
 pub mod profunda;
 pub mod prueba;
 pub mod ramas;
+pub mod turnos;
 pub mod red;
 pub mod senales;
 pub mod suficiencia;

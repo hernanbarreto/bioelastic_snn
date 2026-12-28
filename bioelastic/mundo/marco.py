@@ -45,6 +45,11 @@ class MarcoPropio:
         """Lo que cada rama guarda si las coordenadas no son comunes (marco_rama): dónde está cada línea y de quién es. S y `juntas` son de todas."""
         return [self.W, self.visto, self.ajeno, self.cambia, self.obedece]
 
+    def otra_situacion(self) -> None:
+        """Qué líneas son lugares de una misma cosa se ve de nuevo (ramas.py, separa)."""
+        self.juntas[...] = False
+        self.antes = None
+
     def olvidar_paso(self) -> None:
         """Lo que se vio antes no se compara con lo que viene (al despertar)."""
         self.antes = None

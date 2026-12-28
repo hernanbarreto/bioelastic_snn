@@ -2,6 +2,8 @@
 
 use std::collections::VecDeque;
 
+use crate::turnos::Turnos;
+
 use crate::azar::Azar;
 use crate::blas::{ddot, dgemv, sdot};
 use crate::mate::Funciones;
@@ -27,6 +29,10 @@ pub struct ConfRamas {
     pub desmiente: bool,
     pub contrasta: bool,
     pub vuelve: bool,
+    /// Probar por turnos lo que saben las otras ramas (turnos.rs).
+    pub turnos: bool,
+    /// Al abrir otra rama, el marco vuelve a ver qué líneas son lugares de una misma cosa.
+    pub separa: bool,
     pub mantiene: bool,
     pub igual: f64,
     pub n_casos: usize,
@@ -51,6 +57,8 @@ impl Default for ConfRamas {
             desmiente: false,
             contrasta: false,
             vuelve: false,
+            turnos: false,
+            separa: false,
             mantiene: false,
             igual: 0.08,
             n_casos: 32,
@@ -294,6 +302,8 @@ pub struct Ramas {
     contrasta: bool,
     /// Si buscó mientras aprendía y ninguna sirvió, sigue desde lo último que aprendió, salvo que una a medias sea de esto.
     vuelve: bool,
+    /// La pone la red, si tiene marco.
+    pub turnos: Option<Turnos>,
     /// Lo que se equivoca al anticipar cada rama en lo suyo, y cuál es la de la abierta; vacío si la sorpresa no despierta.
     pub sorpresas: Vec<Sorpresa>,
     pub sor: usize,
@@ -412,6 +422,7 @@ impl Ramas {
             desmiente: c.desmiente,
             contrasta: c.contrasta,
             vuelve: c.vuelve,
+            turnos: None,
             sorpresas: Vec::new(),
             sor: 0,
             lados: Vec::new(),
@@ -720,9 +731,25 @@ impl Ramas {
         self.practica.as_ref().is_some_and(|p| p.fase == Fase::Practica)
     }
 
+    /// Lo que hace la que tiene el turno.
+    pub fn actua(&mut self, wa: &[f64], phi: &[f64], logit: &mut [f64]) {
+        let t = self.turnos.as_mut().unwrap();
+        let otro = t.activa.map(|i| &self.todas[i].pesos.wa[..]);
+        t.actua(wa, otro, phi, logit);
+    }
+
+    pub fn resultado(&mut self, cobro: bool, pierde: bool, wa: &mut [f64]) -> f64 {
+        let (todas, abierta) = (&self.todas, self.actual);
+        let ramas = self.r.iter().copied().filter(|&i| Some(i) != abierta);
+        self.turnos.as_mut().unwrap().resultado(cobro, pierde, wa, ramas, |i| &todas[i].pesos.wa[..], todas.len())
+    }
+
     // ------------------------------------------------------------------ guardar y abrir
     /// Lo que sabe la rama abierta, a la memoria.
     pub fn guardar(&mut self, v: &mut Vivos, alcanza: bool) -> usize {
+        if let Some(t) = self.turnos.as_mut() {
+            t.olvidar();
+        }
         let i = match self.actual {
             None => {
                 if self.r.len() >= self.maximo {
@@ -786,6 +813,9 @@ impl Ramas {
             self.duena = Some(i);
         }
         v.poner(&self.todas[i].pesos);
+        if let Some(t) = self.turnos.as_mut() {
+            t.abrir();
+        }
         let visto = self.todas[i].visto.clone();
         self.abierta = self.t;
         if !self.sorpresas.is_empty() {
