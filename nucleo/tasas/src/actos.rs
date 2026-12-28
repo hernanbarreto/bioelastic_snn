@@ -23,6 +23,8 @@ pub struct Actos {
     sigue: Vec<f64>,
     /// Y cuánto peor explica j lo que se ve que lo que explica lo suyo: si ninguno de los dos lo explica, no es que b haga lo de j.
     raro: Vec<f64>,
+    /// Y en cuántos usos.
+    usos: Vec<f64>,
     /// Cuánto le sirvió saber qué acto hacía para anticipar lo que vio: acumulado desde cero, en logaritmos. Antes de eso no espera nada de ellos.
     sirve: f64,
     sabe: bool,
@@ -52,6 +54,7 @@ impl Actos {
             s: vec![0.0; n * n],
             sigue: vec![0.0; n * n],
             raro: vec![0.0; n * n],
+            usos: vec![0.0; n * n],
             sirve: 0.0,
             sabe: false,
             marca: vec![0.0; n * n],
@@ -110,15 +113,16 @@ impl Actos {
         }
         // de los veinte que todavía no aprendió, el final que más lo dice: más atrás ya estaría comparando con lo que aprendió del cambio
         self.s.fill(0.0);
-        let mut va = vec![[0.0; 3]; n * n];
+        let mut va = vec![[0.0; 4]; n * n];
         for (i, d) in self.ultimos.iter().rev() {
             for j in (0..n).filter(|j| j != i) {
                 va[j * n + i][1] -= d[j][0];
                 let x = &mut va[i * n + j];
                 x[0] += d[j][0];
                 x[2] += d[j][1];
+                x[3] += 1.0;
                 if x[0] > self.s[i * n + j] {
-                    [self.s[i * n + j], _, self.raro[i * n + j]] = *x;
+                    [self.s[i * n + j], _, self.raro[i * n + j], self.usos[i * n + j]] = *x;
                     self.sigue[i * n + j] = x[1];
                 }
             }
@@ -175,10 +179,12 @@ impl Actos {
             if ciclo.contains(&j) {
                 return false;
             }
+            let a = ciclo[ciclo.len() - 1];
             ciclo.push(j);
             match como(j, duda) {
                 Some(k) => j = k,
-                None if self.sigue[ciclo[ciclo.len() - 2] * n + j] > duda => return false,
+                // sin haberlo visto en j, solo si no muestra que sigue siendo j, y si cada uso del anterior ya lo decía solo
+                None if self.sigue[a * n + j] > duda || self.s[a * n + j] < duda * self.usos[a * n + j] => return false,
                 None => break,
             }
         }
