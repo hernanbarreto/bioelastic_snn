@@ -2058,3 +2058,7 @@ Your branch is up to date with 'origin/agent/capas'.
 
 nothing to commit, working tree clean
    pmnist_hlop_comun default 41000 {'final': 0.9027, 'en_linea': 0.9018, 'cpu': -386.8371, 'eta': 0.3}
+On branch agent/capas
+Your branch is up to date with 'origin/agent/capas'.
+
+nothing to commit, working tree clean
