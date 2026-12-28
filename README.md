@@ -6,7 +6,7 @@
 
 BioElastic es una red neuronal bioinspirada que aprende mientras actúa, muestra por muestra, durante toda su vida, con reglas de plasticidad locales y sin retropropagación global. No distingue entre entrenamiento y uso. La plasticidad se abre cuando lo que la red sabe no alcanza y se cierra cuando alcanza; lo aprendido queda guardado en ramas que lo nuevo no modifica.
 
-En una vida con cinco desafíos sucesivos, sin aviso de cambio, la red conserva 0.986 de acierto en el primer juego después de aprender otros, contra 0.028 de la misma red sin ramas, soltar ni marco. En tres juegos emparentados que se ven distintos los domina en 20 007 pasos contra 55 611, y sin ninguna señal externa que los vincule, en 34 659 contra 107 950. El costo es una pérdida pequeña de precisión en algunas tareas aisladas. La red es chica, dos capas ocultas de 32 unidades, y no se midió con imágenes naturales, voz ni lenguaje.
+En una vida con cinco desafíos sucesivos, sin aviso de cambio, la red conserva 0.986 de acierto en el primer juego después de aprender otros, contra 0.028 de la misma red sin ramas, soltar ni marco. En tres juegos emparentados que se ven distintos los domina en 20 007 pasos contra 55 611, y sin ninguna señal externa que los vincule, en 34 659 contra 107 950 (medido sin las dos últimas piezas de la versión; ver 4.2). El costo es una pérdida pequeña y demostrada en algunas tareas aisladas (4.3). La red es chica, dos capas ocultas de 32 unidades, y no se midió con imágenes naturales, voz ni lenguaje.
 
 ## 1. Problema
 
@@ -102,7 +102,7 @@ flowchart LR
 | Espejo | pasos en dominarlo | 100 | **3 300** | 30 682 | −27 382 [−30 493, −24 271] |
 | Espejo | acierto en los primeros 40 intentos al volver | 100 | 0.240 | **0.389** | −0.149 [−0.207, −0.090] |
 
-ᵃ Medido con la 0.5.0 sin sus dos últimas piezas: practicar mientras mejora y seguir desde lo último que aprendió.
+ᵃ Medido con la 0.5.0 sin sus dos últimas piezas: practicar mientras mejora y seguir desde lo último que aprendió. La versión completa, en otras 100 vidas y sin línea de base al lado, da 20 340 pasos con símbolo y 33 220 sin él.
 
 ### 4.3 Adaptación, supervivencia y tareas aisladas
 
@@ -115,6 +115,9 @@ flowchart LR
 | Atrapar | acierto final | 100 | 0.964 | **0.984** | −0.020 [−0.023, −0.017] |
 | W4 | pasos vividos, de 30 000 | 600 | 29 804 | 29 825 | −21 [−233, 191] |
 | W4 | anticipación | 600 | 0.962 | **0.968** | −0.006 [−0.007, −0.005] |
+| CartPole ya dominado, sin cambios | acierto | 100 | 0.993 | **0.996** | −0.003 [−0.005, −0.001] |
+| MNIST dividido ᵃ | acierto en línea, tasa única | 20 | 0.878 | **0.887** | −0.009 [−0.011, −0.008] |
+| MNIST dividido, después de Pong | primeras 50 imágenes al volver al banco | 20 | 0.921 | **0.951** | −0.030 [−0.057, −0.003] |
 
 ### 4.4 Estabilidad de lo aprendido
 
@@ -156,7 +159,7 @@ La red es superior donde el mundo cambia durante la vida, e inferior en velocida
 
 ## 7. Trabajo en curso
 
-La versión 0.6.0 está en medición y **no forma parte de los resultados anteriores**. Agrega un horizonte temporal que se ajusta a la experiencia y el repaso inverso del camino que llevó al éxito, para resolver MountainCar y sostener lo aprendido. En supervivencia, con 6 000 pares nuevos, no aumenta la mortalidad de forma demostrada: 2.68 % contra 2.53 %, +0.15 puntos [−0.49, 0.79]. Faltan los demás mundos.
+La versión 0.6.0 está en medición y **no forma parte de los resultados anteriores**. Agrega un horizonte temporal que se ajusta a la experiencia, el repaso inverso del camino que llevó al éxito y una corrección del marco propio al abrir otra rama, para resolver MountainCar y sostener lo aprendido. En supervivencia, con 6 000 pares nuevos, no aumenta la mortalidad de forma demostrada: 2.68 % contra 2.53 %, +0.15 puntos [−0.49, 0.79]. Faltan los demás mundos.
 
 ## 8. Reproducción
 
