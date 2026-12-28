@@ -9,5 +9,12 @@
   "w4": "600 ya leídas, 92000 a 92599, solo para descartar un daño grande; después, 3 000 pares nuevos"
  },
  "sigue_si": "las trabadas bajan a 12 o menos de 200, y ni CartPole ni la secuencia muestran pérdida demostrada en sus 40 vidas. Es diseño: la confirmación se escribe aparte, con semillas nuevas",
- "se_informa": "el décimo peor y cuántas quedan trabadas, además de la media"
+ "se_informa": "el décimo peor y cuántas quedan trabadas, además de la media",
+ "resultado": {
+  "fecha": "2026-12-28",
+  "acrobot": "20 trabadas de 200, igual que el escalón 1. No destraba",
+  "juegos": "CartPole y la secuencia, sin pérdida demostrada en 40 vidas",
+  "w4": "14 muertes de 600, igual que el escalón 1",
+  "decision": "no sigue: no cumple lo escrito, 12 trabadas o menos. Cuando la red ya descansa sobre el camino mediocre, una vuelta con el triple de azar no alcanza para salir. Practicar con el triple desde la primera vuelta sí las baja a la mitad"
+ }
 }
