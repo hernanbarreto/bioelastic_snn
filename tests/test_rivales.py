@@ -36,6 +36,23 @@ def test_el_azar_da_en_cada_mundo_lo_mismo_que_con_la_referencia():
         assert abs(r["n"] - len(i)) < 0.1 * len(i) and abs(r["acierto"] - np.mean(i)) < 0.05, n
 
 
+def test_breakout_es_el_de_minatar():
+    pytest.importorskip("minatar")
+    from bioelastic.mundo import breakout as B
+    for s in (1, 2, 3):
+        m, rng, prev, X = B.MundoBreakout(B.ConfigBreakout(), s), np.random.default_rng(s), -1, []
+        A, seg = [], B.AgenteSeguidor()
+        for _ in range(4000):               # casi siempre sigue a la pelota: así rompe ladrillos y levanta muros nuevos
+            o = m.observar()
+            X.append(np.r_[B.codificar(o, prev), np.eye(4)[B.simbolo(o)] if B.simbolo(o) >= 0 else np.zeros(4)])
+            prev = int(rng.integers(3)) if rng.random() < 0.05 else seg.paso(o)
+            A.append(prev)
+            m.paso(prev)
+        r = R.correr([R.suelta("breakout", {"algo": "azar"}, s, 1, trato={"premio": "juego", "simbolo": True}, actos=A)])[0]
+        assert np.allclose(r["ve"], X, atol=1e-6)
+        assert [e[1:4] for e in r["episodios"]] == [e[1:4] for e in m.episodios] and max(e[2] for e in m.episodios) > 3
+
+
 def test_las_medidas_de_un_juego():
     q = R.C["sueltos"]["carro"]
     ep = [[0, 100, 100.0, 100, True]] + [[100 + 500 * i, 600 + 500 * i, 500.0, 500, False] for i in range(99)]

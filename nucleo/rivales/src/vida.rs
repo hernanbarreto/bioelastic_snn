@@ -2,11 +2,21 @@
 
 use nucleo_tasas::mate::Funciones;
 use nucleo_tasas::mundos::desafios::{Bases, Desafio, Desafios};
-use nucleo_tasas::mundos::{acrobot, atrapar, carro, montana, pong, Mundo};
-use nucleo_tasas::vida::ConfMundo;
+use nucleo_tasas::mundos::{acrobot, atrapar, breakout, carro, montana, pong, Mundo};
 use serde_json::{json, Map, Value};
 
 use crate::agentes::{crear, Agente, Conf, Modo, Paso};
+
+#[derive(Clone, Debug, serde::Deserialize)]
+#[serde(tag = "tipo", content = "cfg", rename_all = "lowercase")]
+pub enum ConfMundo {
+    Pong(pong::Conf),
+    Carro(carro::Conf),
+    Montana(montana::Conf),
+    Acrobot(acrobot::Conf),
+    Atrapar(atrapar::Conf),
+    Breakout(breakout::Conf),
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -32,6 +42,7 @@ enum Juego {
     Acrobot(acrobot::Acrobot),
     Atrapar(atrapar::Atrapar),
     Pong(pong::Pong),
+    Breakout(breakout::Breakout),
     Desafios(Box<Desafios>),
 }
 
@@ -58,6 +69,7 @@ macro_rules! con {
             Juego::Acrobot($m) => $e,
             Juego::Atrapar($m) => $e,
             Juego::Pong($m) => $e,
+            Juego::Breakout($m) => $e,
             Juego::Desafios($m) => $e,
         }
     };
@@ -75,6 +87,7 @@ impl Lugar {
             ConfMundo::Montana(c) => Juego::Montana(montana::Montana::nueva(c, semilla, fx)),
             ConfMundo::Acrobot(c) => Juego::Acrobot(acrobot::Acrobot::nuevo(c, semilla, fx)),
             ConfMundo::Atrapar(c) => Juego::Atrapar(atrapar::Atrapar::nuevo(c, semilla)),
+            ConfMundo::Breakout(c) => Juego::Breakout(breakout::Breakout::nuevo(c, semilla)),
             ConfMundo::Pong(c) => Juego::Pong(pong::Pong::nuevo(c, semilla, fx)),
         };
         Self::nuevo(j, trato, crudo)
@@ -135,6 +148,12 @@ impl Lugar {
                 m.paso(a, 0.0, 0.0);
                 (paga("pong"), (m.golpe || m.error).then_some(m.golpe), m.golpe, m.error)
             }
+            // cada ladrillo paga y cada pérdida termina; por intento, además, la pérdida cuesta
+            Juego::Breakout(m) => {
+                m.paso(a, 0.0, 0.0);
+                let pierde = if m.fin && self.trato.premio == Premio::Intento { 1.0 } else { 0.0 };
+                return (m.r as f32 - pierde, m.fin, false);
+            }
             Juego::Desafios(m) => {
                 let juego = m.juego().to_string();
                 m.paso(a, 0.0, 0.0);
@@ -187,6 +206,9 @@ const MODOS: [(&str, Modo); 2] = [("mejor", Modo::Mejor), ("azar", Modo::Azar)];
 #[derive(Clone, Debug, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ConfSuelta {
+    /// Actos fijos en lugar de un aprendiz: devuelve lo que se vio en cada paso, para comparar el mundo con el de Python.
+    #[serde(default)]
+    pub actos: Vec<usize>,
     pub mundo: ConfMundo,
     pub semilla: u64,
     pub agente: Conf,
@@ -209,6 +231,15 @@ pub fn suelta(c: ConfSuelta) -> Result<Value, String> {
     let fx = Funciones::propias();
     let sem = |i: usize| if c.copias == 1 { c.semilla } else { c.semilla * 1000 + i as u64 };
     let mut l: Vec<Lugar> = (0..c.copias).map(|i| Lugar::suelto(&c.mundo, sem(i), c.trato.clone(), c.crudo, fx)).collect();
+    if !c.actos.is_empty() {
+        let (m, mut x, mut ve) = (&mut l[0], Vec::new(), Vec::new());
+        for a in &c.actos {
+            m.mirar(&mut x)?;
+            m.paso(*a);
+            ve.push(x.clone());
+        }
+        return Ok(json!({"ve": ve, "episodios": con!(&m.j, m => m.episodios())}));
+    }
     let mut xs = vec![Vec::new(); c.copias];
     l[0].mirar(&mut xs[0])?;
     let mut ag = crear(&c.agente, xs[0].len(), l[0].actos(), c.copias, c.semilla);

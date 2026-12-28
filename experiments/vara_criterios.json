@@ -266,9 +266,15 @@
    "pasos": 150000,
    "racha": 60,
    "examen": 8000
+  },
+  "breakout": {
+   "pasos": 200000,
+   "examen": 10000,
+   "meta": 3.0,
+   "techo": 20.0
   }
  },
- "breakout": "queda para cuando el mundo esté en Rust; no se puede omitir del informe: el AC(λ) en NumPy ya supera ahí a la red, 16.1 ladrillos contra 4.7 (README 6.21)",
+ "breakout": "el de MinAtar, con la entrada de 6.21. domina: el primer episodio con 3 ladrillos de media en los últimos 100, el umbral ya fijado en bateria_criterios.json, donde la energía de la red se equilibra. sabe: ladrillos por episodio de la copia congelada, sobre 20. El AC(λ) en NumPy ya supera ahí a la red, 16.1 ladrillos contra 4.7 (README 6.21). La red vive Breakout en Python",
  "medidas": {
   "domina": "pasos hasta dominar: la primera racha en los juegos; la suma de las fases en los guiones. Si no llega, el tope",
   "sabe": "acierto de una copia congelada que elige lo mejor, en un mundo nuevo; en los guiones, la media de todos los desafíos que vivió",
@@ -320,5 +326,6 @@
   "en la secuencia la red conserva más; el DQN con memoria grande es el rival a vencer ahí",
   "en la calle y el espejo, stream AC(λ) y AC(λ) cambian rápido y olvidan; el DQN con memoria grande tarda en cambiar",
   "ninguno transfiere en la familia muda; si alguno lo hace, la explicación de README 6.39 se revisa"
- ]
+ ],
+ "enmienda_1": "2026-12-28, antes de elegir ningún ajuste: entra Breakout, que ya está en Rust y repite a MinAtar paso a paso (tests/test_rivales.py)"
 }

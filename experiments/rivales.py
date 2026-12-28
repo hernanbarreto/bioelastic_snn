@@ -19,13 +19,13 @@ import numpy as np
 
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(RAIZ), str(RAIZ / "experiments")]
-from bioelastic.mundo import acrobot, atrapar, carro, montana, pong  # noqa: E402
+from bioelastic.mundo import acrobot, atrapar, breakout, carro, montana, pong  # noqa: E402
 from bioelastic.mundo.nucleo import _bases, _numeros  # noqa: E402
 
 C = json.loads((RAIZ / "experiments" / "vara_criterios.json").read_text())
 SAL = RAIZ / "results" / "vara"
 CFG = {"carro": carro.ConfigCarro, "montana": montana.ConfigMontana, "acrobot": acrobot.ConfigAcrobot, "atrapar": atrapar.ConfigAtrapar,
-       "pong": pong.ConfigPong}
+       "pong": pong.ConfigPong, "breakout": breakout.ConfigBreakout}
 _BIN = None
 
 
@@ -172,6 +172,13 @@ def medir_elegir(R: dict[str, dict]) -> dict:
 def medir_suelto(m: str, r: dict, limite: int | None) -> dict:
     q = C["sueltos"][m]
     base, T = m.removesuffix("_lenta"), q["pasos"]
+    if m == "breakout":                      # no hay intentos que salgan bien o mal: se mide cuántos ladrillos rompe
+        R, meta = np.array([[e[1], e[2]] for e in r["episodios"]]), q["meta"]
+        media = np.convolve(R[:, 1], np.ones(100) / 100, "valid") if len(R) >= 100 else np.zeros(1)
+        ya = np.flatnonzero(media >= meta)
+        ex = {x: float(np.mean([e[2] for e in r["examen"][x]["episodios"]] or [0.0])) for x in ("mejor", "azar")}
+        return {"domina": float(R[ya[0] + 99, 0]) if len(ya) else float(T), "tope": float(T), "llega": float(len(ya) > 0), "retorno": float(media[-1]),
+                "sabe": min(1.0, ex["mejor"] / q["techo"]), "ladrillos_mejor": ex["mejor"], "ladrillos_azar": ex["azar"]}
 
     def intentos(x):
         if base == "pong":
