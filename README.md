@@ -9240,7 +9240,8 @@ común a todas las ramas; las coordenadas son de cada una y en reposo no cambian
 | Gasto de aprender | 31.2 | 30.1 | 64.3 | 82.3 |
 
 - **Contra la 0.4.0** gana 7 260 pasos [3 880, 10 640], sabe más al final y gasta la mitad. Pierde en Pong bajo: 0.9962 contra 0.9995 en las visitas (−0.0034 [−0.0057, −0.0010]).
-- **Contra los recuerdos solos** no gana nada acá: 3 090 pasos más, sin demostrar (−3 090 [−6 370, 190]), casi todos en el Pong alto.
+- **Contra los recuerdos solos** no gana nada acá: 3 090 pasos más, sin demostrar (−3 090 [−6 370, 190]), casi todos en el Pong alto. **En esta secuencia el marco estaba apagado:** CartPole, el primer desafío, enciende muchas líneas a la vez, y las que se encendieron juntas alguna vez
+  dejan de contar como lugares de una misma cosa. Pong usa esas mismas líneas, así que desde ahí el marco no ubica nada. El empate no dice que el marco no sirva en la secuencia, dice que no actuó (más abajo, «El marco se apaga después de CartPole»).
 - **El repaso repartido** cuesta 16.6 de gasto y no mejora ninguna medida contra `entera`.
 
 **Ganancias y pérdidas de la forma del default** (`entera_got`, con el repaso repartido) contra la 0.4.0. Semillas nuevas, IC 97.5 %. Una diferencia positiva es a favor de la red entera.
@@ -9248,7 +9249,7 @@ común a todas las ramas; las coordenadas son de cada una y en reposo no cambian
 | Mundo | Medida | Pares | Red entera | 0.4.0 | Diferencia |
 |---|---|---|---|---|---|
 | Familia, con símbolo | pasos en dominar los tres | 100 | **20 010** | 55 610 | +35 600 [30 320, 40 890] |
-| Secuencia | pasos en dominar las cinco | 200 | **53 950** | 60 310 | +6 370 [2 760, 9 980] |
+| Secuencia, con el marco apagado | pasos en dominar las cinco | 200 | **53 950** | 60 310 | +6 370 [2 760, 9 980] |
 | Secuencia | gasto de aprender | 200 | **47.8** | 64.3 | +16.5 [14.8, 18.3] |
 | Secuencia | CartPole después de aprender otros | 200 | **0.969** | 0.024 | +0.945 [0.929, 0.961] |
 | Espejo | pasos en dominarlo | 100 | **3 321** | 28 338 | +25 017 [21 646, 28 389] |
@@ -9301,7 +9302,7 @@ igual. Cada uno se aprende en sus propias líneas, y después llega un tercero e
 - **Con lo último en contra le va peor que a la que no vivió nada.** Antes de la primera racha buena falla 105 y 57 veces; la recién nacida, 45 y 22.
 - **Sin marco, o con coordenadas sorteadas, techo y piso no se separan** en ninguna red menos una, por 0.03: la experiencia no llega al tercero, ni para bien ni para mal. El marco es lo que transfiere, y transfiere también lo que no sirve.
 - **Pieza en piloto, fuera de la 0.5.0** (`agent/elige`, solo en Rust, 40 vidas de diseño): mientras pierde, entre un cobro y el siguiente actúa una sola experiencia guardada, leída en el marco; sigue la que cobra, y la que pierde cinco veces seguidas queda afuera. Con lo último en contra pasa de 0.11 a 0.29 en atrapar y de 0.51 a 0.65 en esquivar, y con
-  lo último a favor no pierde. Descartar a cada una según lo que acertaba cuando se guardó anda peor: con otra apariencia, la que sirve también falla al principio, y se la descarta.
+  lo último a favor no pierde. **Todavía no elige:** eso sería quedar por encima de la recién nacida gracias a la que ayuda, aunque no sea la última. Con 0.29 contra 0.30 en atrapar y 0.65 contra 0.68 en esquivar, por ahora solo deja de perjudicar. Descartar a cada una según lo que acertaba cuando se guardó anda peor: con otra apariencia, la que sirve también falla al principio, y se la descarta.
 
 **El marco se apaga después de CartPole.** Diagnóstico, 22 vidas de diseño. Dos líneas que alguna vez se encendieron juntas dejan de contar como lugares de una misma cosa. CartPole enciende muchas a la vez, en las mismas líneas que después usa Pong, y desde ahí el marco no ubica nada: por eso la secuencia no mejoraba. Si al abrir otra rama se olvida
 qué líneas se encendieron juntas, el acierto en toda la vida sube +0.016 ± 0.011, lo que sabe al final +0.023 ± 0.018 y el gasto baja 4.2 ± 2.3 (IC 95 %). Falta confirmarlo con semillas nuevas; no está en la 0.5.0.

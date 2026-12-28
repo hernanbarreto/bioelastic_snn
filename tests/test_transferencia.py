@@ -67,13 +67,14 @@ def test_las_piezas_son_iguales_en_el_nucleo(kw):
     assert a == b
 
 
-def test_apagadas_son_el_default():
+def test_apagadas_son_la_0_4_0():
     import numpy as np
     from bioelastic.mundo import desafios as D
     from bioelastic.mundo import pong as PG
+    from bioelastic.mundo.cerebro import DEFECTO_040
 
     def vida(**kw):
-        PG.VERSIONES["_prueba"] = kw
+        PG.VERSIONES["_prueba"] = {**DEFECTO_040, **kw}
         ag = D.agente(4, "_prueba")
         m = D.MundoDesafios([dict(juego="atrapar", pasos=600)], 4)
         o = m.observar()
