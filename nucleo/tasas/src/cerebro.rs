@@ -811,7 +811,8 @@ impl Cerebro {
             fx: self.fx,
             gasto: 0.0,
         };
-        Some((r, self.suf.as_mut(), Vivos { wa: &mut self.wa, wc: &mut self.wc, corteza, marco: self.ejes.as_mut().filter(|_| self.c.marco_rama).map(|m| m.de_cada_situacion()), decisor }))
+        let (marco, lenta) = self.ejes.as_mut().filter(|_| self.c.marco_rama).map(|m| m.de_cada_situacion()).unzip();
+        Some((r, self.suf.as_mut(), Vivos { wa: &mut self.wa, wc: &mut self.wc, corteza, marco, lenta, decisor }))
     }
 
     fn hambre(&self, e: f64) -> f64 {
@@ -932,9 +933,6 @@ impl Cerebro {
                     // desde la primera rama guardada, lo que hay que conservar está en las ramas: el sueño deja de hacer falta
                     self.sueno = None;
                     self.pendientes = 0;
-                }
-                if let Some(m) = self.ejes.as_mut().filter(|m| otra && m.compara) {
-                    m.lenta.copy_from_slice(&m.w); // las de siempre de la que se abrió
                 }
                 if otra {
                     self.camino.clear();
@@ -1322,8 +1320,8 @@ impl Cerebro {
             let k = m.ver(&self.e, self.a_prev, !self.congelada, quieta);
             self.syn += k;
             self.cuenta.syn_marco += k;
-            if let (Some(c), Some(r)) = (m.efecto.take(), self.ramas.as_mut()) {
-                if r.actos.vive(self.a_prev, c) {
+            if let (Some((c, peso)), Some(r)) = (m.efecto.take(), self.ramas.as_mut()) {
+                if r.actos.vive(self.a_prev, c, peso) {
                     // sus actos cambiaron: usa para cada cosa el que ahora la hace, y el marco vuelve a ser el de siempre
                     m.w.copy_from_slice(&m.lenta);
                     r.anota("actos");

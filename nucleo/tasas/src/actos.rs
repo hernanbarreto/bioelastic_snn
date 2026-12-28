@@ -24,6 +24,7 @@ pub struct Actos {
     k: usize,
     contados: u32,
     total: f64,
+    pub registro: Vec<(usize, usize, f64)>,
 }
 
 impl Actos {
@@ -43,6 +44,7 @@ impl Actos {
             k: 0,
             contados: 0,
             total: 0.0,
+            registro: Vec::new(),
         }
     }
 
@@ -59,13 +61,18 @@ impl Actos {
         self.k = 0;
     }
 
-    /// La intención i tuvo el efecto c. Devuelve si cambió qué acto se hace para alguna.
-    pub fn vive(&mut self, i: usize, c: usize) -> bool {
+    pub fn ver_marcas(&self) -> (Vec<f64>, Vec<f64>, Vec<f64>) {
+        (self.marca.clone(), self.f.clone(), self.s.clone())
+    }
+
+    /// La intención i tuvo el efecto c; peso: cuánto se conoce la línea en que se vio. Devuelve si cambió qué acto se hace para alguna.
+    pub fn vive(&mut self, i: usize, c: usize, peso: f64) -> bool {
+        self.registro.push((i, c, self.s.iter().copied().fold(0.0, f64::max)));
         let n = self.n;
         let mio = self.p(i, c).ln();
         for j in (0..n).filter(|&j| j != i) {
             let x = &mut self.s[i * n + j];
-            *x = (*x + (((self.vistos[j].min(VEINTE as f64) * self.f[j * self.efectos + c] + 1.0) / (self.vistos[j].min(VEINTE as f64) + self.efectos as f64)).ln() - mio)).max(0.0);
+            *x = (*x + peso * (((self.vistos[j].min(VEINTE as f64) * self.f[j * self.efectos + c] + 1.0) / (self.vistos[j].min(VEINTE as f64) + self.efectos as f64)).ln() - mio)).max(0.0);
         }
         for (t, s) in self.tramo.iter_mut().zip(&self.s) {
             *t = t.max(*s);
@@ -98,20 +105,24 @@ impl Actos {
     fn reasignar(&mut self, i: usize) -> bool {
         let n = self.n;
         let minimo = (VEINTE as f64).ln();
-        let como = |b: usize| (0..n).filter(|&j| j != b && self.s[b * n + j] > minimo.max(2.0 * self.marca[b * n + j])).max_by(|&x, &y| self.s[b * n + x].total_cmp(&self.s[b * n + y]));
-        let (mut ciclo, mut b) = (vec![i], i);
-        loop {
-            match como(b) {
-                Some(j) if j == i => break,
-                Some(j) if !ciclo.contains(&j) => {
-                    ciclo.push(j);
-                    b = j;
+        let como = |b: usize, j: usize| (self.s[b * n + j] > minimo.max(2.0 * self.marca[b * n + j])).then_some(self.s[b * n + j]);
+        // el ciclo que pasa por i y mejor explica todo junto
+        let mut ciclo = Vec::new();
+        let mut junto = (VEINTE as f64 * self.total).ln();
+        let mut caminos = vec![(vec![i], 0.0)];
+        while let Some((c, x)) = caminos.pop() {
+            let b = *c.last().unwrap();
+            if let Some(y) = como(b, i).filter(|y| c.len() > 1 && x + y > junto) {
+                junto = x + y;
+                ciclo.clone_from(&c);
+            }
+            for j in (0..n).filter(|j| !c.contains(j)) {
+                if let Some(y) = como(b, j) {
+                    caminos.push(([&c[..], &[j]].concat(), x + y));
                 }
-                _ => return false,
             }
         }
-        let junto: f64 = ciclo.iter().enumerate().map(|(k, &b)| self.s[b * n + ciclo[(k + 1) % ciclo.len()]]).sum();
-        if junto <= (VEINTE as f64 * self.total).ln() {
+        if ciclo.is_empty() {
             return false;
         }
         // si las cambia otra vez enseguida, lo anterior era una racha, y puede volver a pasar
@@ -128,13 +139,11 @@ impl Actos {
         true
     }
 
-    /// Se ve distinto: con los mismos actos, qué efecto tienen se aprende de nuevo.
-    pub fn otra_cosa(&mut self) {
-        *self = Self { mapa: std::mem::take(&mut self.mapa), ..Self::nuevo(self.n, self.efectos / 2) };
-    }
-
-    /// Se abre la rama que las tenía: lo de la otra no cuenta.
-    pub fn abrir(&mut self) {
-        self.de_nuevo();
+    /// Se abre una rama que usaba otra asignación: lo que venía midiendo era con la otra.
+    pub fn abrir(&mut self, mapa: &[usize]) {
+        if self.mapa != mapa {
+            self.mapa.copy_from_slice(mapa);
+            self.de_nuevo();
+        }
     }
 }

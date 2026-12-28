@@ -78,6 +78,7 @@ pub struct Vivos<'a> {
     pub corteza: [&'a mut [f32]; 3],
     /// Las coordenadas del marco, si cada rama tiene las suyas (marco_rama).
     pub marco: Option<[&'a mut [f64]; 5]>,
+    pub lenta: Option<&'a mut [f64]>,
     pub decisor: Decisor<'a>,
 }
 
@@ -195,7 +196,10 @@ pub struct Rama {
     /// Lo que cobró por paso la mejor vuelta de práctica, y si la última todavía mejoraba.
     tasa: Option<f64>,
     mejoraba: bool,
-    actos: Actos,
+    /// Qué acto hacía para cada intención.
+    mapa: Vec<usize>,
+    /// Las coordenadas de siempre (marco.rs).
+    lenta: Vec<f64>,
 }
 
 fn parecido(a: &[f64], b: &[f64]) -> f64 {
@@ -779,7 +783,8 @@ impl Ramas {
                     marcas: Vec::new(),
                     tasa: None,
                     mejoraba: true,
-                    actos: self.actos.clone(),
+                    mapa: Vec::new(),
+                    lenta: Vec::new(),
                 });
                 let i = self.todas.len() - 1;
                 self.r.push(i);
@@ -801,7 +806,8 @@ impl Ramas {
             self.todas[i].rango = Some(self.piso);
         }
         self.todas[i].cuenta = self.cuenta;
-        self.todas[i].actos = self.actos.clone();
+        self.todas[i].mapa = self.actos.mapa.clone();
+        self.todas[i].lenta = v.lenta.as_ref().map(|l| l.to_vec()).unwrap_or_default();
         if self.mantiene {
             self.todas[i].casos = self.casos.iter().cloned().collect();
         }
@@ -825,8 +831,10 @@ impl Ramas {
         let visto = self.todas[i].visto.clone();
         self.abierta = self.t;
         self.cuenta = self.todas[i].cuenta;
-        self.actos = self.todas[i].actos.clone();
-        self.actos.abrir();
+        self.actos.abrir(&self.todas[i].mapa);
+        if let Some(l) = v.lenta.as_mut() {
+            l.copy_from_slice(&self.todas[i].lenta);
+        }
         self.desde(&visto);
         self.n
     }
@@ -1036,9 +1044,6 @@ impl Ramas {
         self.elegida(mejor);
         // si recién salió de lo suyo puede ser la caída misma: la copia empieza en la situación de la que viene
         let misma = self.normal(&self.cerca, mejor) || self.vino == Some(mejor) && self.dudosa;
-        if !sigue && !misma {
-            self.actos.otra_cosa(); // se ve distinto: qué hacen ahí sus actos todavía no se sabe
-        }
         if vuelve {
             self.desmentida(mejor);
         }

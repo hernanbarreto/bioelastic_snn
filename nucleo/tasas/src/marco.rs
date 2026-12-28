@@ -27,7 +27,7 @@ pub struct Ejes {
     pub compara: bool,
     pub lenta: Vec<f64>,
     /// Qué hizo lo último con lo que más obedece: 0, no lo movió; 1 + 2e, atrás en el eje e; 2 + 2e, adelante. Nada, si no se sabe.
-    pub efecto: Option<usize>,
+    pub efecto: Option<(usize, f64)>,
     /// De trabajo, para no reservar en cada paso: líneas encendidas, las de antes, lo que obedece y la que manda en cada eje.
     on: Vec<usize>,
     vino: Vec<usize>,
@@ -76,8 +76,8 @@ impl Ejes {
     }
 
     /// Lo que cada rama guarda si las coordenadas no son comunes (marco_rama). `s` y `juntas` son de todas.
-    pub fn de_cada_situacion(&mut self) -> [&mut [f64]; 5] {
-        [&mut self.w, &mut self.visto, &mut self.ajeno, &mut self.cambia, &mut self.obedece]
+    pub fn de_cada_situacion(&mut self) -> ([&mut [f64]; 5], &mut [f64]) {
+        ([&mut self.w, &mut self.visto, &mut self.ajeno, &mut self.cambia, &mut self.obedece], &mut self.lenta)
     }
 
     /// Qué líneas son lugares de una misma cosa se ve de nuevo (`separa` de ramas.rs).
@@ -111,14 +111,15 @@ impl Ejes {
         if sabe <= 0.0 {
             return;
         }
+        let peso = self.visto[q] / (self.visto[q] + 5.0);
         if self.antes[q] {
-            self.efecto = Some(0);
+            self.efecto = Some((0, peso));
             return;
         }
         let movio = (0..n).filter(|&v| self.antes[v] && x[v] <= 0.0 && !self.juntas[q * n + v]).map(|v| self.lenta[e * n + q] - self.lenta[e * n + v]);
         // de lo que se apagó, lo que más cerca estaba
         if let Some(d) = movio.filter(|d| *d != 0.0).min_by(|a, b| a.abs().total_cmp(&b.abs())) {
-            self.efecto = Some(1 + 2 * e + (d > 0.0) as usize);
+            self.efecto = Some((1 + 2 * e + (d > 0.0) as usize, peso));
         }
     }
 
