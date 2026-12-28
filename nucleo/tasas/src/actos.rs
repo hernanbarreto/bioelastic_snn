@@ -3,6 +3,8 @@
 use std::collections::VecDeque;
 
 const VEINTE: usize = 20;
+/// Cuántas veces lo más que llegó a parecerlo, y sobre cuántas memorias del marco se olvida eso.
+const MARGEN: f64 = 5.0;
 
 /// Una línea, el acto que hizo, su efecto, cuánto se conoce la línea; y por intención, cuánto lo explica y cuánto suele explicar lo suyo.
 type Paso = (usize, usize, usize, f64, Vec<[f64; 2]>);
@@ -134,8 +136,9 @@ impl Actos {
             self.k = 0;
             self.tramos.push_back(std::mem::replace(&mut self.tramo, s.iter().map(|s| s.0[0]).collect()));
             if self.tramos.len() > 11 {
+                let olvido = (-(VEINTE as f64) * self.lento / MARGEN).exp();
                 for (m, t) in self.marca.iter_mut().zip(self.tramos.pop_front().unwrap()) {
-                    *m = m.max(t);
+                    *m = (*m * olvido).max(t);
                 }
                 self.contados += 1;
             }
@@ -184,13 +187,13 @@ impl Actos {
         }
     }
 
-    /// Si otra asignación explica mucho mejor lo que ve que la de siempre, tres veces más que lo que llegó a parecerlo estando en lo suyo, y tan bien
+    /// Si otra asignación explica mucho mejor lo que ve que la de siempre, cinco veces más que lo que llegó a parecerlo estando en lo suyo, y tan bien
     /// como explicaba lo suyo, cada cosa se hace con el acto que ahora la hace. Si lo que pasa es que un acto dejó de servir, no hay qué cambiar.
     fn reasigna(&mut self, s: &[([f64; 2], usize)]) -> bool {
         let q = (1..s.len()).fold(0, |b, q| if s[q].0[0] > s[b].0[0] + 1e-9 { q } else { b });
         let ([x, raro], n) = s[q];
         let duda = (VEINTE as f64).ln();
-        if x <= (VEINTE as f64 * self.total).ln().max(3.0 * self.marca[q]) || raro >= duda {
+        if x <= (VEINTE as f64 * self.total).ln().max(MARGEN * self.marca[q]) || raro >= duda {
             return false;
         }
         let mut mapa = self.mapa.clone();

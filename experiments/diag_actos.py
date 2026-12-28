@@ -69,7 +69,7 @@ def un_eje(s: int, b: str) -> dict:
 
     def mira(self, S):
         i = self.otras.index(otro)
-        reg.append((S[i][0], 3.0 * self.marca[i], log(A.VEINTE * self.total)))
+        reg.append((S[i][0], A.MARGEN * self.marca[i], log(A.VEINTE * self.total)))
         return de_antes(self, S)
     A.Actos._reasigna = mira
     try:

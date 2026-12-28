@@ -8,15 +8,16 @@ atrás o adelante en cada eje. El lugar importa: contra el borde, no moverse es 
 Lo que podría haber pasado. Cada asignación posible de actos a intenciones es una explicación: el acto de una hace ahora lo de otra. Dar vuelta un
 eje es una entre ellas, y ninguna está escrita aparte. Sobre los veinte últimos efectos, que todavía no aprendió, mide cuánto mejor los explica cada
 una que la de siempre. Más atrás estaría comparando con lo que aprendió del cambio.
-Cuándo cambia. Si una asignación pasa lo que podría dar el azar en toda la vida, pasa el triple de lo que llegó a parecerlo estando en lo suyo, y
-explica lo que ve tan bien como la de siempre explicaba lo suyo, cada cosa se hace con el acto que ahora la hace. Antes de que saber el acto le
+Cuándo cambia. Si una asignación pasa lo que podría dar el azar en toda la vida, pasa cinco veces lo que llegó a parecerlo estando en lo suyo, y
+explica lo que ve tan bien como la de siempre explicaba lo suyo, cada cosa se hace con el acto que ahora la hace. Esa vara se olvida despacio: un pico de
+cuando aprendía tapaba para siempre lo que ya sabe. Antes de que saber el acto le
 sirva para anticipar lo que ve, no espera nada de ellos y no compara.
 Es una prueba. Si con el acto nuevo ve lo que ese acto hacía siempre, nada había cambiado: todo vuelve a como estaba, y esa asignación tendrá que
 superar lo que la engañó. Mientras no se confirma, lo que se guarda en una rama es lo de antes.
 
 Límites. En Pong ve la pelota respecto de la paleta, y con los mandos invertidos la paleta queda contra un extremo: casi nada se mueve, y jugando no
 hay cómo distinguir la inversión de otra cosa. Sosteniendo cada acto diez pasos sí (diag_actos.py, sostener), y la red todavía no prueba a propósito.
-Con dos ejes la evidencia supera el azar, pero no la vara, que sube mientras aprende (diag_actos.py, un_eje). Si lo que cambia es lo que se premia y no lo
+Si lo que cambia es lo que se premia y no lo
 que hacen los actos, no es asunto de esta pieza.
 """
 from __future__ import annotations
@@ -28,6 +29,7 @@ from math import exp, log
 import numpy as np
 
 VEINTE = 20
+MARGEN = 5.0        # cuántas veces lo más que llegó a parecerlo, y sobre cuántas memorias del marco se olvida eso
 
 
 class Actos:
@@ -92,7 +94,8 @@ class Actos:
             self.tramos.append(self.tramo)
             self.tramo = [s[0] for s in S]
             if len(self.tramos) > 11:
-                self.marca = [max(m, t) for m, t in zip(self.marca, self.tramos.popleft())]
+                olvido = exp(-VEINTE * self.lento / MARGEN)
+                self.marca = [max(m * olvido, t) for m, t in zip(self.marca, self.tramos.popleft())]
                 self.contados += 1
         return self.contados >= 10 and self._reasigna(S)
 
@@ -135,7 +138,7 @@ class Actos:
             if S[k][0] > S[q][0] + 1e-9:
                 q = k
         x, raro, n = S[q]
-        if x <= max(log(VEINTE * self.total), 3.0 * self.marca[q]) or raro >= log(VEINTE):
+        if x <= max(log(VEINTE * self.total), MARGEN * self.marca[q]) or raro >= log(VEINTE):
             return False
         mapa = list(self.mapa)
         for b, j in enumerate(self.otras[q]):
