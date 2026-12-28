@@ -1,7 +1,7 @@
 """La red conjunta sobre la 0.5.0: el premio por el resultado, el horizonte aprendido, el repaso hacia atrás y el azar que baja, y la misma sin cada una.
 Criterios: experiments/conjunta_criterios.json.
 
-    python experiments/exp_conjunta.py piloto [mundo,...] | diseno | leer piloto|diseno | verificar
+    python experiments/exp_conjunta.py piloto [mundo,...] | diseno | confirma | leer piloto|diseno|confirma | verificar
 
 Una vida por archivo, en results/conjunta/<etapa>/<mundo>/<brazo>/s<semilla>.json; retoma.
 """
@@ -26,7 +26,7 @@ import numpy as np  # noqa: E402
 N, X = L.N, L.XD
 C = json.loads((N.RAIZ / "experiments" / "conjunta_criterios.json").read_text())
 SAL = N.RAIZ / "results" / "conjunta"
-GUION = {"secuencia": "secuencia", "calle": "calle", "quietud": "quietud", "quietud_carro": "quietud_carro", "familia_muda": "familia_muda"}
+GUION = {"secuencia": "secuencia", "calle": "calle", "quietud": "quietud", "quietud_carro": "quietud_carro", **{f: f for f in ("familia", "familia_muda", "familia_espejo")}}
 COMO = {"secuencia": "desafios"}                       # con qué nombre lo mide exp_logro
 
 
@@ -80,7 +80,7 @@ def vida(m: str, b: str, s: int) -> dict:
     K, nombre = guiones(m), f"conjunta_{b}"
     X.CONDICIONES[nombre] = k
     r = X.vivir_motor(GUION[m], nombre, s, K)
-    if m != "familia_muda":
+    if not m.startswith("familia"):
         return L.medir_desafios(COMO.get(m, m), r)
     d = [float(X.hasta_dominar(f, K)) for f in r["fases"]]
     return {"domina": sum(d), "tercero": d[2], "llega": float(all(f["domina"] for f in r["fases"])), "final": float(np.mean([v["acierto"] for v in r["sabe_final"].values()])),
@@ -90,7 +90,7 @@ def vida(m: str, b: str, s: int) -> dict:
 def correr(etapa: str, mundos: dict, brazos) -> None:
     for m, (a, b) in mundos.items():
         for s in range(a, b):
-            for x in brazos:
+            for x in C["confirmacion"]["solo"].get(m, brazos) if etapa == "confirma" else brazos:
                 f = SAL / etapa / m / x / f"s{s}.json"
                 if not f.exists():
                     t = time.time()
@@ -108,7 +108,7 @@ def leer(etapa: str, mundos: dict, brazos=()) -> dict:
     """Cada medida: la media de los brazos, todo contra la 0.5.0, y todo contra todo menos cada pieza (positivo: con la pieza hay más)."""
     out = {}
     for m, (a, b) in mundos.items():
-        V = {x: {int(f.stem[1:]): json.loads(f.read_text()) for f in (SAL / etapa / m / x).glob("s*.json")} for x in brazos or C["brazos"]}
+        V = {x: {int(f.stem[1:]): json.loads(f.read_text()) for f in (SAL / etapa / m / x).glob("s*.json")} for x in (C["confirmacion"]["solo"].get(m) if etapa == "confirma" else None) or brazos or C["brazos"]}
         S = sorted(set.intersection(*(set(v) for v in V.values())))
         if len(S) < b - a:
             print(f"\n== {m}: {len(S)} de {b - a}, sin leer")
@@ -156,6 +156,12 @@ if __name__ == "__main__":
         if q == "diseno":
             correr("diseno", M, D["brazos"])
         leer("diseno", M, D["brazos"])
+    elif q == "confirma" or sys.argv[1:3] == ["leer", "confirma"]:
+        M = {m: tuple(v) for m, v in C["confirmacion"]["mundos"].items()}
+        if q == "confirma":
+            for m, v in M.items():
+                correr("confirma", {m: v}, C["confirmacion"]["brazos"])
+        leer("confirma", M, C["confirmacion"]["brazos"])
     elif q == "leer":
         leer(sys.argv[2], del_piloto())
     else:
