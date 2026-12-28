@@ -394,11 +394,10 @@ pub struct Ramas {
     pub acierta: Acierta,
     /// La que dejó de servir mientras aprendía, y la que estaba abierta al empezar a buscar, si no fue por la vista.
     cayo: Option<usize>,
-    origen: Option<usize>,
-    /// De cada rama, si sus actos hacen lo contrario que en la que cayó.
-    contrarias: Vec<bool>,
-    /// Lo que había acumulado la que cayó.
-    racha: f64,
+    /// Fotos de lo que servía cuando sus actos dejaron de hacer lo que hacían; las que falta probar; y si la que está a prueba es una de ellas.
+    pub fotos: Vec<usize>,
+    pruebas: Vec<usize>,
+    juzgando: bool,
     /// La pone la red, si tiene marco.
     pub turnos: Option<Turnos>,
     lados: Vec<Lado>,
@@ -522,9 +521,9 @@ impl Ramas {
             juzga: c.juzga,
             acierta: Acierta::default(),
             cayo: None,
-            origen: None,
-            contrarias: Vec::new(),
-            racha: 0.0,
+            fotos: Vec::new(),
+            pruebas: Vec::new(),
+            juzgando: false,
             turnos: None,
             lados: Vec::new(),
             duena: None,
@@ -746,14 +745,6 @@ impl Ramas {
         x.iter().filter(|v| **v != 0.0).count() as f64
     }
 
-    /// ¿Los actos hacen lo mismo en las dos? Lo dicen las coordenadas de su marco.
-    fn mismos_actos(&self, a: usize, b: usize) -> bool {
-        match (self.todas[a].pesos.marco.first(), self.todas[b].pesos.marco.first()) {
-            (Some(a), Some(b)) => ddot(a, b) > 0.0,
-            _ => false,
-        }
-    }
-
     fn borrar(&mut self, i: usize, que: &'static str) {
         self.r.retain(|q| *q != i);
         if let Some(p) = self.papelera.as_mut() {
@@ -860,9 +851,7 @@ impl Ramas {
         let i = match self.actual {
             None => {
                 if self.r.len() >= self.maximo {
-                    // con juzga, primero la que sobra: hay otra más nueva que se ve igual y cuyos actos hacen lo mismo
-                    let unica = |i: usize| !self.juzga || !self.r.iter().any(|&q| self.todas[q].usada > self.todas[i].usada && self.se_ven_igual(i, q) && self.mismos_actos(i, q));
-                    let clave = |i: &usize| (unica(*i), self.todas[*i].alcanza, self.todas[*i].usada);
+                    let clave = |i: &usize| (self.todas[*i].alcanza, self.todas[*i].usada);
                     let viejo = *self.r.iter().min_by_key(|i| clave(i)).unwrap();
                     self.r.retain(|q| *q != viejo);
                     self.historia.push((self.t, "borra", self.r.len() as i64));
@@ -1046,8 +1035,8 @@ impl Ramas {
         self.van = 0.0;
         if self.reconoce == Reconoce::Ver {
             // las que se guardaron viendo esto; si ninguna, las que dejó `recordar`
-            let probada = |i: usize| self.origen.is_some() && !(self.todas[i].acierta.sirve() && self.contrarias[i]) || self.vino == Some(i) || self.aguante.iter().any(|q| q.1 == i);
-            let c: Vec<usize> = self.r.iter().copied().filter(|&i| !probada(i) && (self.normal(&self.cerca, i) || self.origen.is_some_and(|d| self.se_ven_igual(d, i)))).collect();
+            let probada = |i: usize| self.vino == Some(i) || self.aguante.iter().any(|q| q.1 == i);
+            let c: Vec<usize> = self.r.iter().copied().filter(|&i| !probada(i) && (self.normal(&self.cerca, i))).collect();
             self.cola = if c.is_empty() { self.cola.iter().copied().filter(|&i| !probada(i)).collect() } else { self.entre_iguales(c) };
             if self.cola.is_empty() {
                 return self.a_aprender(v);
@@ -1132,11 +1121,11 @@ impl Ramas {
         let sigue = !self.todas[mejor].alcanza && (es_suya || self.normal(&self.cerca, mejor)) && self.cayo != Some(mejor);
         if !sigue {
             // una racha así puede volver a pasar en lo mismo: la copia ya la conoce
-            let marca = self.cayo.map_or(0.0, |i| self.todas[i].acierta.marca.max(self.racha));
+            let marca = self.cayo.map_or(0.0, |i| self.todas[i].acierta.marca);
             self.acierta = Acierta { marca, ..Acierta::default() };
         }
         self.cayo = None;
-        self.origen = None;
+        self.juzgando = false;
         self.actual = sigue.then_some(mejor);
         if !sigue {
             self.cuentas.push([0.0; 2]);
@@ -1171,43 +1160,106 @@ impl Ramas {
     /// El sostén de lo guardado; dormida, es lo único que ocurre.
     pub fn sostener(&mut self) -> f64 {
         self.t += 1;
-        self.deuda += (self.n * self.r.len()) as f64 / self.sosten;
+        self.deuda += (self.n * (self.r.len() + self.fotos.len())) as f64 / self.sosten;
         let n = self.deuda.trunc();
         self.deuda -= n;
         n
     }
 
-    /// Sus actos ya no hacen lo que hacían: esto es otra cosa, aunque se vea igual. La que servía queda como estaba, y prueba las que hacen lo contrario.
-    fn caer(&mut self, v: &mut Vivos, suf: &mut Suficiencia, sabe: bool) -> usize {
+    /// Sus actos ya no hacen lo que hacían: esto es otra cosa, aunque se vea igual. De lo que servía queda una foto, aparte de las ramas. Si alguna foto o rama
+    /// se ve igual y sus actos hacen lo contrario, la prueba; si no hay ninguna, todo sigue como siempre.
+    fn caer(&mut self, v: &mut Vivos, suf: &mut Suficiencia, sabe: bool) -> Option<usize> {
+        let lenta = v.lenta.as_ref()?.to_vec();
+        let i = self.foto(v, &lenta, sabe);
+        let marca = self.acierta.marca.max(self.acierta.s); // una racha así puede volver a pasar en lo mismo
+        let contraria = |q: usize| ddot(&self.todas[q].pesos.marco[0], &lenta) < 0.0 && self.todas[q].acierta.sirve();
+        let c: Vec<usize> = self.fotos.iter().copied().filter(|&q| q != i && contraria(q) && (self.normal(&self.cerca, q) || self.se_ven_igual(i, q))).collect();
+        self.anota(if c.is_empty() { "foto" } else { "cae" });
+        if c.is_empty() {
+            self.acierta = Acierta { marca, ..Acierta::default() };
+            v.lenta.as_mut()?.copy_from_slice(&v.marco.as_ref()?[0]);
+            return None;
+        }
         if self.practica.as_ref().is_some_and(|p| p.fase != Fase::Reposo) {
             let p = self.practica.as_mut().unwrap();
             (p.fase, p.copia) = (Fase::Reposo, None);
             v.poner(&self.todas[self.actual.unwrap()].pesos);
         }
-        self.racha = self.acierta.s;
-        let lenta = v.lenta.as_ref().map(|l| l.to_vec()).unwrap_or_default();
-        let m = if !sabe || self.actual.is_none() {
-            // desde el cambio el marco ya se movió: se guarda como venía siendo
-            let m = self.guardar(v, sabe);
-            if let Some(w) = self.todas[self.actual.unwrap()].pesos.marco.first_mut() {
-                w.copy_from_slice(&lenta);
-            }
-            m
-        } else {
-            0
-        };
-        self.contrarias = (0..self.todas.len()).map(|q| self.todas[q].pesos.marco.first().is_some_and(|w| ddot(w, &lenta) < 0.0)).collect();
-        for &q in self.r.iter().filter(|&&q| Some(q) != self.actual) {
-            let w = &self.todas[q].pesos.marco[0];
-            self.medidas.push((self.t, ddot(w, &lenta) / (ddot(w, w) * ddot(&lenta, &lenta)).sqrt().max(1e-12)));
-        }
+        let mut m = if !sabe || self.actual.is_none() { self.guardar(v, sabe) } else { 0 };
         self.cayo = self.actual;
-        self.origen = self.actual;
-        self.dejada = None;
-        self.partida = None;
+        (self.dejada, self.partida, self.aviso, self.vino) = (None, None, None, None);
+        self.aguante.clear();
+        self.pruebas = c;
         suf.abrir();
-        self.anota("cae");
-        m + self.recordar(v, suf)
+        m += self.otra_foto(v, suf);
+        Some(m)
+    }
+
+    /// Abre la foto que sigue, a prueba. Si ninguna es la de esto, aprende desde la que cayó, en una copia.
+    fn otra_foto(&mut self, v: &mut Vivos, suf: &mut Suficiencia) -> usize {
+        self.van = 0.0;
+        let Some(q) = self.pruebas.pop() else {
+            self.juzgando = false;
+            self.actual = self.cayo;
+            self.aguante.clear();
+            return self.a_aprender(v);
+        };
+        self.juzgando = true;
+        let f = &self.todas[q];
+        let (pesos, visto, rango, alcanza, acierta) = (f.pesos.clone(), f.visto.clone(), f.rango, f.alcanza, f.acierta.clone());
+        self.actual = None;
+        v.poner(&pesos);
+        (self.propio, self.cerca, self.corta) = (visto.clone(), visto.clone(), visto);
+        self.acierta = acierta;
+        self.prueba = false;
+        let n = self.guardar(v, alcanza);
+        let i = self.actual.unwrap();
+        self.todas[i].rango = rango;
+        self.prueba = true;
+        suf.poner_cerrada();
+        suf.cambios.push((suf.t, true));
+        self.anota("prueba");
+        n + self.abrir(v, i)
+    }
+
+    /// Guarda lo que servía, con las coordenadas de siempre: desde el cambio el marco ya se movió. Una sola por cada cosa: reemplaza a la que se ve igual y
+    /// cuyos actos hacen lo mismo.
+    fn foto(&mut self, v: &mut Vivos, lenta: &[f64], sabe: bool) -> usize {
+        let mut pesos = match self.actual {
+            Some(i) if sabe => self.todas[i].pesos.clone(),
+            _ => v.copia(),
+        };
+        pesos.marco[0].copy_from_slice(lenta);
+        let rango = self.actual.and_then(|i| self.todas[i].rango).or((self.contadas >= self.minimo).then_some(self.piso));
+        let mut acierta = self.acierta.clone();
+        acierta.abre();
+        self.todas.push(Rama {
+            pesos,
+            visto: self.propio.clone(),
+            alcanza: sabe,
+            usada: self.t,
+            usos: Vec::new(),
+            n: 0.0,
+            k: 0,
+            vueltas: 0,
+            rango,
+            casos: Vec::new(),
+            saltos: 0,
+            iguales: Vec::new(),
+            marcas: Vec::new(),
+            tasa: None,
+            mejoraba: true,
+            acierta,
+            cuenta: self.cuenta,
+        });
+        let i = self.todas.len() - 1;
+        let vieja = self.fotos.iter().copied().find(|&q| ddot(&self.todas[q].pesos.marco[0], lenta) > 0.0 && self.se_ven_igual(i, q));
+        self.fotos.retain(|q| Some(*q) != vieja);
+        self.fotos.push(i);
+        if self.fotos.len() > self.maximo {
+            self.fotos.remove(0);
+        }
+        i
     }
 
     /// La que estaba a prueba es la de esto.
@@ -1215,7 +1267,7 @@ impl Ramas {
         self.prueba = false;
         self.cola.clear();
         self.dejada = None;
-        self.origen = None;
+        self.juzgando = false;
         self.cayo = None;
         self.todas[i].usada = self.t;
         self.usar(i);
@@ -1244,13 +1296,9 @@ impl Ramas {
         if suf.fallo {
             self.intento = 0;
         }
-        let mut aviso = if self.contrasta { self.avisa() } else { None };
-        if self.origen.is_some() && self.prueba && aviso.is_some_and(|x| self.aguante.iter().any(|q| q.1 == x.0) || self.vino == Some(x.0)) {
-            aviso = None; // esa ya se probó en esta búsqueda y no es la de esto
-        }
+        let aviso = if self.contrasta { self.avisa() } else { None }.filter(|_| !self.juzgando);
         if self.reconoce == Reconoce::Ver && suf.premio > 0.0 && if self.contrasta { aviso.is_some() } else { self.otra_situacion() } {
             // cambió el desafío, y no hizo falta fallar: lo que se ve es de otra
-            self.origen = None;
             self.cayo = None;
             if let Some((i, _)) = aviso {
                 self.cerca.clone_from(&self.todas[i].visto);
@@ -1284,12 +1332,12 @@ impl Ramas {
             return (n + (m + self.recordar(v, suf)) as f64, true);
         }
         if let Some(bien) = acto.filter(|_| self.juzga) {
-            if self.prueba && self.origen.is_some() {
+            if self.prueba && self.juzgando {
                 match self.acierta.prueba(bien) {
                     Some(false) => {
                         self.aguante.push((self.van, self.actual.unwrap()));
                         suf.abrir();
-                        return (n + self.siguiente(v, suf) as f64, true);
+                        return (n + self.otra_foto(v, suf) as f64, true);
                     }
                     Some(true) => {
                         let i = self.actual.unwrap();
@@ -1302,10 +1350,12 @@ impl Ramas {
                     None => {}
                 }
             } else if !self.prueba && self.acierta.vive(bien) && self.acierta.sirve() {
-                return (n + self.caer(v, suf, sabe || antes) as f64, true);
+                if let Some(m) = self.caer(v, suf, sabe || antes) {
+                    return (n + m as f64, true);
+                }
             }
         }
-        if self.prueba && self.origen.is_some() {
+        if self.prueba && self.juzgando {
             if !sabe {
                 suf.poner_cerrada(); // si es la de esto lo dicen sus actos, y no dos fallos
             }
@@ -1342,7 +1392,9 @@ impl Ramas {
                 return (n + self.siguiente(v, suf) as f64, true);
             }
             if self.juzga && self.acierta.sospecha() {
-                return (n + self.caer(v, suf, true) as f64, true);
+                if let Some(m) = self.caer(v, suf, true) {
+                    return (n + m as f64, true);
+                }
             }
             let mut m = 0;
             if self.actual.is_none() {
@@ -1351,7 +1403,6 @@ impl Ramas {
             self.todas[self.actual.unwrap()].usada = self.t;
             self.usar(self.actual.unwrap());
             self.partida = None;
-            self.origen = None;
             m += self.recordar(v, suf);
             return (n + m as f64, true);
         }
@@ -1362,7 +1413,9 @@ impl Ramas {
             self.fuera = if matches!(self.reconoce, Reconoce::Previo | Reconoce::Ahora) && self.salio() { self.fuera + 1 } else { 0 };
             if self.lejos >= 2 || self.fuera >= 2 {
                 if self.juzga && self.acierta.sospecha() {
-                    return (n + self.caer(v, suf, false) as f64, true);
+                    if let Some(m) = self.caer(v, suf, false) {
+                        return (n + m as f64, true);
+                    }
                 }
                 let m = self.guardar(v, false);
                 self.dejada = self.actual;
