@@ -54,6 +54,7 @@ class Suficiencia:
         self.M = self.A = 0.0
         self.cerrada = False
         self.fallo = False
+        self.ingreso = 0.0          # lo que el mundo dio o quitó en este paso, sin lo que la red gastó
         self.t = 0
         self.fallos = 0
         self.cambios: list[tuple[int, bool]] = []        # (paso, queda cerrada)
@@ -68,7 +69,7 @@ class Suficiencia:
         """Un paso de vida. Devuelve si lo que sabe alcanza."""
         self.t += 1
         self.gasto += max(self.a_g, 1.0 / self.t) * (gasto - self.gasto)
-        ingreso = dE + gasto
+        ingreso = self.ingreso = dE + gasto
         tol = 0.01 * gasto          # redondeo, no un umbral: los premios y los golpes son mucho mayores
         self.sin_cobrar += gasto
         pierde = 0.0

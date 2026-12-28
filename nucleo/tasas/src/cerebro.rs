@@ -547,7 +547,7 @@ impl Cerebro {
             if c.suficiencia.is_none() || c.plasticidad != "completa" || c.sueno.as_ref().is_some_and(|s| s.reposo) {
                 return Err("ramas pide la suficiencia y toda la plasticidad, y no se combina con el sueño solo en reposo".into());
             }
-            if c.sueno.as_ref().is_some_and(|s| !s.goteo) && !ramas_accion {
+            if c.sueno.as_ref().is_some_and(|s| !s.goteo && !s.hasta_ramas) && !ramas_accion {
                 return Err("ramas en toda la red no se combinan con el sueño".into());
             }
         }
@@ -789,6 +789,11 @@ impl Cerebro {
                 self.cuenta.spk_percibir += decidir;
                 self.syn += n;
                 self.cuenta.syn_ramas += n;
+                if self.sueno.as_ref().is_some_and(|s| s.c.hasta_ramas) && !self.ramas.as_ref().unwrap().vacia() {
+                    // desde la primera rama guardada, lo que hay que conservar está en las ramas: el sueño deja de hacer falta
+                    self.sueno = None;
+                    self.pendientes = 0;
+                }
                 if otra {
                     self.ea.fill(0.0);
                     self.ec.fill(0.0);

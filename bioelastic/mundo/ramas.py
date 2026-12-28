@@ -79,6 +79,9 @@ pocos pasos comparando con las otras guardadas. Para cada una suma, paso a paso,
 propio, sin bajar de cero, y guarda hasta dónde llegó esa suma estando en lo suyo: su marca. Si pasa el doble de la marca, y más de lo que puede dar
 una sola percepción, propone esa otra. El doble porque un récord apenas mayor ocurre siempre por azar. Si la vista se equivocó, la marca sube
 hasta ahí: dos situaciones que se ven parecidas, o una vista que cambia con cómo se juega, terminan sin avisar, y mandan los fallos.
+Volver a lo último (vuelve=True). Al buscar mientras aprende y no encontrar, la red seguía desde la que más había aguantado, que podía ser vieja:
+perdía lo aprendido desde entonces. Ahora sigue desde lo último que aprendió, salvo que una probada quedó a medias y lo que ve es lo suyo. Una
+completa que falló acá no es la de esto. Si lo que ve no es lo suyo, sigue en una copia: la que dejó queda como estaba. Hace falta donde se falla seguido, como en W4: existir cuesta energía, y cada paso sin comer es un fallo.
 A mano (orden="mano"). Guardado y a mano son dos cosas distintas. La vista propone las que se guardaron viendo esto; entre ellas no distingue, y
 se prueba primero la que está más a mano: cada vez que sirvió pesa la inversa del tiempo que pasó desde entonces. Lo frecuente y lo reciente
 sube, lo viejo baja y nunca llega a cero. Solo ordena: no borra ni degrada. La inversa es la potencia más simple, sin escala de tiempo que elegir;
@@ -117,10 +120,12 @@ from .practica import Practica
 
 
 class Rama:
-    __slots__ = ("alcanza", "casos", "iguales", "k", "marcas", "n", "pesos", "rango", "saltos", "usada", "usos", "visto", "vueltas")
+    __slots__ = ("alcanza", "casos", "iguales", "k", "marcas", "mejoraba", "n", "pesos", "rango", "saltos", "tasa", "usada", "usos", "visto", "vueltas")
 
     def __init__(self, pesos: list[np.ndarray], visto: np.ndarray, alcanza: bool, usada: int):
         self.pesos, self.visto, self.alcanza, self.usada = pesos, visto, bool(alcanza), int(usada)
+        self.tasa: float | None = None          # lo que cobró por paso la mejor vuelta de práctica
+        self.mejoraba = True                    # la última vuelta todavía mejoraba
         self.usos = [int(usada)]                # el último paso de cada vez que sirvió
         self.n, self.k, self.vueltas = 0.0, 0, 0        # en reposo: oportunidades, fallos y prácticas sin mejorar (practica.py)
         self.casos: list[np.ndarray] = []       # percepciones de su situación, en uint8 (mantiene)
@@ -150,7 +155,13 @@ class Ramas:
                  tau_corto: float = 100.0, tau_largo: float = 1000.0, minimo: int = 19, azar: int | None = None, reconoce: str | None = None,
                  practica: bool = False, mantiene: bool = False, igual: float = 0.08, n_casos: int = 32, papelera: bool = False,
                  desmiente: bool = False, directa: bool = False, orden: str = "vista", semilla: int = 0,
-                 contrasta: bool = False):
+                 contrasta: bool = False, vuelve: bool = False,
+                 mejora: bool = False):
+        if mejora and not directa:
+            raise ValueError("mejora: solo con la práctica directa")
+        if vuelve and reconoce != "ver":
+            raise ValueError("vuelve: solo con reconoce ver")
+        self.vuelve = bool(vuelve)
         if orden not in ("vista", "mano", "azar"):
             raise ValueError(f"orden {orden!r}: vista, mano o azar")
         if orden != "vista" and reconoce != "ver":
@@ -172,7 +183,7 @@ class Ramas:
         self.reconoce, self.desmiente = reconoce, bool(desmiente)
         if directa and not practica:
             raise ValueError("directa: solo con practica")
-        self.practica = Practica(directa=directa) if practica else None
+        self.practica = Practica(directa=directa, mejora=mejora) if practica else None
         self.mantiene, self.igual, self.n_casos = bool(mantiene), float(igual), int(n_casos)
         self.papelera: list | None = [] if papelera else None           # (paso, motivo, rama): solo para medir lo que se perdió
         self.casos: deque = deque(maxlen=self.n_casos)
@@ -395,6 +406,7 @@ class Ramas:
                 a[...] = w
             r.visto, r.alcanza, r.usada = self.propio.copy(), bool(alcanza), self.t
             r.n, r.k, r.vueltas = 0.0, 0, 0
+            r.tasa, r.mejoraba = None, True
             self._usar(r)
         if self.reconoce and self.contadas >= self.minimo:
             r.rango = float(self.piso)
@@ -520,8 +532,9 @@ class Ramas:
         # la que venía aprendiendo es de esto si lo que ve es lo suyo, o si se ve igual que una de esas
         # con contraste: la que estaba a prueba dice si lo que se vio desde que se abrió se parece más a la que se dejó
         mas = self.contrasta and any(z.otra is d and z.s > 0.0 for z in self.lados)
+        ajena = any(not q.alcanza for q in de)
         es_suya = d is not None and (mas or self._normal(self.cerca, d) or (self.desmiente and any(self._se_ven_igual(d, q) for q in de)))
-        if d is not None and (es_suya or not self.aguante):
+        if d is not None and (es_suya or (self.vuelve and not ajena) or not self.aguante):
             mejor = d
         else:
             mejor = max(self.aguante, key=lambda q: q[0])[1] if self.aguante else self.actual
