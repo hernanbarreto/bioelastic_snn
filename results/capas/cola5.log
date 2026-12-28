@@ -1735,3 +1735,4 @@ Traceback (most recent call last):
     hp = {**hp, "retro": k["retro"], "eta": json.loads((SAL / "tasas.json").read_text())[banco]}
                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
 KeyError: 'pmnist_agem'
+   breakout default 41000 {'final': 2.56, 'rapidez': -200000.0, 'gasto': -0.001}
