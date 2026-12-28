@@ -33,7 +33,9 @@ pub struct Actos {
     k: usize,
     contados: u32,
     total: f64,
-    pub registro: Vec<(usize, usize, f64, usize, Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>, u32, bool)>,
+    pub registro: Vec<(usize, usize, f64)>,
+    /// De los veinte últimos, qué intención fue, y para cada otra: cuánto mejor lo explica, y cuánto peor que lo suyo.
+    ultimos: VecDeque<(usize, Vec<[f64; 2]>)>,
 }
 
 impl Actos {
@@ -59,6 +61,7 @@ impl Actos {
             contados: 0,
             total: 0.0,
             registro: Vec::new(),
+            ultimos: VecDeque::new(),
         }
     }
 
@@ -81,6 +84,7 @@ impl Actos {
         self.tramo.fill(0.0);
         self.tramos.clear();
         self.espera.clear();
+        self.ultimos.clear();
         self.k = 0;
     }
 
@@ -90,21 +94,34 @@ impl Actos {
 
     /// La intención i, estando en la línea v, tuvo el efecto c; peso: cuánto se conoce la línea. Devuelve si cambió qué acto se hace para alguna.
     pub fn vive(&mut self, v: usize, i: usize, c: usize, peso: f64) -> bool {
-        let ps = (0..self.n).map(|j| self.p(v, j, c)).collect();
-        self.registro.push((i, c, self.s.iter().copied().fold(0.0, f64::max), v, ps, self.s.clone(), self.raro.clone(), self.marca.clone(), self.contados, self.sabe));
+        self.registro.push((i, c, 0.0));
         let n = self.n;
         let mio = self.p(v, i, c).ln();
-        for j in (0..n).filter(|&j| j != i) {
-            let d = peso * (self.p(v, j, c).ln() - mio);
-            self.s[i * n + j] = (self.s[i * n + j] + d).max(0.0);
-            let azar: f64 = (0..self.efectos).map(|x| self.p(v, j, x)).map(|p| p * p.ln()).sum();
-            self.raro[i * n + j] += peso * (azar - self.p(v, j, c).ln());
-            // desde que b empezó a parecerse a i, cuánto dice i que sigue siendo i y no b
-            self.sigue[j * n + i] -= d;
+        let esto = (0..n)
+            .map(|j| {
+                let azar: f64 = (0..self.efectos).map(|x| self.p(v, j, x)).map(|p| p * p.ln()).sum();
+                let p = self.p(v, j, c).ln();
+                [peso * (p - mio), peso * (azar - p)]
+            })
+            .collect();
+        self.ultimos.push_back((i, esto));
+        if self.ultimos.len() > VEINTE {
+            self.ultimos.pop_front();
         }
-        for j in (0..n).filter(|&j| j != i && self.s[i * n + j] == 0.0) {
-            self.sigue[i * n + j] = 0.0;
-            self.raro[i * n + j] = 0.0;
+        // de los veinte que todavía no aprendió, el final que más lo dice: más atrás ya estaría comparando con lo que aprendió del cambio
+        self.s.fill(0.0);
+        let mut va = vec![[0.0; 3]; n * n];
+        for (i, d) in self.ultimos.iter().rev() {
+            for j in (0..n).filter(|j| j != i) {
+                va[j * n + i][1] -= d[j][0];
+                let x = &mut va[i * n + j];
+                x[0] += d[j][0];
+                x[2] += d[j][1];
+                if x[0] > self.s[i * n + j] {
+                    [self.s[i * n + j], _, self.raro[i * n + j]] = *x;
+                    self.sigue[i * n + j] = x[1];
+                }
+            }
         }
         if !self.sabe {
             let media = (0..n).map(|j| self.p(v, j, c)).sum::<f64>() / n as f64;
