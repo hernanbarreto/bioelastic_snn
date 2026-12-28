@@ -36,6 +36,8 @@ nice python3 experiments/version04.py veredicto > results/capas/version04.txt
 nice python3 experiments/version04.py calibrar pmnist_agem pmnist_hlop && nice python3 experiments/version04.py medir
 nice python3 experiments/version04.py veredicto > results/capas/version04.txt
 unset PRUEBA
+# más capas en los desafíos, sobre el default 0.4.0: vive en otra carpeta (rama agent/profundidad) porque acá el default es el 0.3.0
+bash /home/claude/wt/capas-v04/experiments/cola_profundidad.sh
 # segunda tanda: tamaño (decide si nacer en columna queda), niveles, energía, tiempo, y CIFAR a igual capacidad al final
 tanda() { nice python3 experiments/exp_capas2.py piloto $1 && bash experiments/fijar_capas2.sh $1 && nice python3 experiments/exp_capas2.py medir $1
   nice python3 experiments/exp_capas2.py veredicto $1 > results/capas/$1.txt; }
