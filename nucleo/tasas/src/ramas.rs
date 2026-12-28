@@ -29,6 +29,10 @@ pub struct ConfRamas {
     pub igual: f64,
     pub n_casos: usize,
     pub papelera: bool,
+    /// Al buscar, prueba también las que se ven igual que la que falló.
+    pub gemelas: bool,
+    /// Lo que servía y de golpe pierde se deja como estaba, y se busca o se aprende en una copia.
+    pub vuelco: bool,
 }
 
 impl Default for ConfRamas {
@@ -51,6 +55,8 @@ impl Default for ConfRamas {
             igual: 0.08,
             n_casos: 32,
             papelera: false,
+            gemelas: false,
+            vuelco: false,
         }
     }
 }
@@ -174,6 +180,8 @@ pub struct Rama {
     iguales: Vec<usize>,
     /// Lo que llegó a parecerse a cada una de las otras estando en lo suyo: (otra, marca, tramos).
     marcas: Vec<(usize, f64, u64)>,
+    /// Se guardó mientras cobraba más de lo que perdía.
+    sirvio: bool,
 }
 
 fn parecido(a: &[f64], b: &[f64]) -> f64 {
@@ -294,6 +302,16 @@ pub struct Ramas {
     cerca: Vec<f64>,
     propio: Vec<f64>,
     /// Todas las ramas que hubo; las guardadas son las de `r`, en orden. El índice es la identidad.
+    gemelas: bool,
+    vuelco: bool,
+    /// Lo que cobra menos lo que pierde, sobre la suma: lo dice la red.
+    pub saldo: f64,
+    saldo_lento: f64,
+    /// Lo mejor que llegó a andar la rama abierta.
+    mejor_saldo: f64,
+    iba_bien: bool,
+    volco: Option<usize>,
+    origen: Option<usize>,
     pub todas: Vec<Rama>,
     pub r: Vec<usize>,
     pub actual: Option<usize>,
@@ -416,6 +434,14 @@ impl Ramas {
             deuda: 0.0,
             historia: Vec::new(),
             xn: vec![0.0; lineas],
+            gemelas: c.gemelas,
+            vuelco: c.vuelco,
+            saldo: 0.0,
+            saldo_lento: 0.0,
+            mejor_saldo: 0.0,
+            iba_bien: false,
+            volco: None,
+            origen: None,
             mantiene: c.mantiene,
             igual: c.igual,
             n_casos: c.n_casos,
@@ -705,6 +731,7 @@ impl Ramas {
                     saltos: 0,
                     iguales: std::mem::take(&mut self.heredadas),
                     marcas: Vec::new(),
+                    sirvio: false,
                 });
                 let i = self.todas.len() - 1;
                 self.r.push(i);
@@ -743,6 +770,8 @@ impl Ramas {
         v.poner(&self.todas[i].pesos);
         let visto = self.todas[i].visto.clone();
         self.abierta = self.t;
+        self.iba_bien = false;
+        (self.saldo_lento, self.mejor_saldo) = (0.0, 0.0);
         self.desde(&visto);
         self.n
     }
@@ -827,6 +856,7 @@ impl Ramas {
     }
 
     fn recordar(&mut self, v: &mut Vivos, suf: &mut Suficiencia) -> usize {
+        self.origen = self.actual;
         self.cola = if self.reconoce == Reconoce::Ver && self.salida > 0 {
             // salió de lo suyo y falló antes de poder decir de quién es lo que ve: las que se guardaron viendo otra cosa
             self.ordenar(self.r.iter().copied().filter(|&i| !self.igual_a_lo_conocido(i)).collect())
@@ -839,6 +869,7 @@ impl Ramas {
         // la abierta acaba de mostrar que no alcanza: no se la vuelve a probar, y es de donde se sigue
         self.vino = self.actual.filter(|&i| self.reconoce == Reconoce::Ver && suf.fallo && !self.prueba && self.todas[i].alcanza);
         self.dudosa = self.salida < self.cada;
+        self.vino = self.vino.or(self.volco);
         self.heredadas.clear();
         self.historia.push((self.t, "recuerda", self.cola.len() as i64));
         if let Some(a) = self.azar.as_mut() {
@@ -855,7 +886,10 @@ impl Ramas {
         if self.reconoce == Reconoce::Ver {
             // las que se guardaron viendo esto; si ninguna, las que dejó `recordar`
             let probada = |i: usize| self.vino == Some(i) || self.aguante.iter().any(|q| q.1 == i);
-            let c: Vec<usize> = self.r.iter().copied().filter(|&i| !probada(i) && self.normal(&self.cerca, i)).collect();
+            let mut c: Vec<usize> = self.r.iter().copied().filter(|&i| !probada(i) && self.normal(&self.cerca, i)).collect();
+            if self.gemelas && c.is_empty() && self.origen.is_some_and(|d| self.todas[d].alcanza || self.todas[d].sirvio) {
+                c = self.r.iter().copied().filter(|&i| !probada(i) && self.origen.is_some_and(|d| d == i || self.se_ven_igual(d, i))).collect();
+            }
             self.cola = if c.is_empty() { self.cola.iter().copied().filter(|&i| !probada(i)).collect() } else { self.entre_iguales(c) };
             if self.cola.is_empty() {
                 return self.a_aprender(v);
@@ -931,7 +965,8 @@ impl Ramas {
         let vuelve = self.dejada == Some(mejor) && (self.contrasta || self.desmiente && self.normal(&self.cerca, mejor));
         self.vanas = if vuelve && !self.contrasta { self.vanas + 1 } else { 0 };
         let es_suya = es_suya && self.dejada == Some(mejor);
-        let sigue = !self.todas[mejor].alcanza && (es_suya || self.normal(&self.cerca, mejor));
+        let sigue = !self.todas[mejor].alcanza && (es_suya || self.normal(&self.cerca, mejor)) && (es_suya || !self.vuelco || !self.todas[mejor].sirvio);
+        self.volco = None;
         self.actual = sigue.then_some(mejor);
         if !sigue {
             self.lados.clear();
@@ -974,7 +1009,10 @@ impl Ramas {
         if suf.fallo {
             self.intento = 0;
         }
-        let aviso = if self.contrasta { self.avisa() } else { None };
+        let mut aviso = if self.contrasta { self.avisa() } else { None };
+        if self.gemelas && self.prueba && aviso.is_some_and(|x| self.aguante.iter().any(|q| q.1 == x.0)) {
+            aviso = None; // esa ya se probó en esta búsqueda y no alcanzó
+        }
         if self.reconoce == Reconoce::Ver && suf.premio > 0.0 && if self.contrasta { aviso.is_some() } else { self.otra_situacion() } {
             // cambió el desafío, y no hizo falta fallar: lo que se ve es de otra
             if let Some((i, _)) = aviso {
@@ -1013,6 +1051,27 @@ impl Ramas {
             self.practica = Some(p);
             if let Some((m, otra)) = q {
                 return (n + m as f64, otra);
+            }
+        }
+        if self.vuelco && !self.prueba && !sabe && !antes {
+            self.saldo_lento += self.a_l * (self.saldo - self.saldo_lento);
+            if self.saldo > 0.0 && self.saldo >= self.saldo_lento && self.abre >= self.cada && self.pasos_vistos % self.cada == 0 {
+                let m = self.historia.len();
+                let k = self.guardar(v, false);
+                if self.iba_bien {
+                    self.historia.truncate(m);
+                }
+                self.iba_bien = true;
+                let i = self.actual.unwrap();
+                self.todas[i].sirvio = true;
+                return (n + k as f64, false);
+            }
+            self.mejor_saldo = self.mejor_saldo.max(self.saldo_lento);
+            if self.saldo < -0.5 * self.mejor_saldo && self.iba_bien {
+                self.iba_bien = false;
+                self.anota("vuelco");
+                self.volco = self.actual;
+                return (n + self.recordar(v, suf) as f64, true);
             }
         }
         if self.prueba {

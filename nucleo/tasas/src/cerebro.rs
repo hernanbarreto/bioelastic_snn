@@ -782,7 +782,9 @@ impl Cerebro {
         if self.ramas.is_some() {
             if conto && self.cuenta.pasos > self.c.periodo_critico {
                 let vigila = self.vigila();
+                let saldo = if self.gana + self.pierde > 0.0 { (self.gana - self.pierde) / (self.gana + self.pierde) } else { 0.0 };
                 let (r, s, mut v) = self.con_ramas().unwrap();
+                r.saldo = saldo;
                 let (n, otra) = r.paso(&mut v, s.unwrap(), vigilaba, vigila);
                 let decidir = v.decisor.gasto;
                 self.spk += decidir;

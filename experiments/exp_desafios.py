@@ -89,6 +89,9 @@ CONDICIONES.update(v04_sol=dict(_V04, **_SOL), v04_sol_mar=dict(_V04, **_SOL, **
                    v04_ctr_mar=dict(CONDICIONES["v04_ctr"], **_MAR), entera_comun=dict(CONDICIONES["v04_ctr"], **_SOL, **_MAR),
                    entera=dict(CONDICIONES["v04_ctr"], **_SOL, **_MAR, marco_rama=True),
                    entera_got=dict(CONDICIONES["v04_ctr_got"], **_SOL, **_MAR, marco_rama=True))
+for _n, _r in dict(gem=dict(gemelas=True), vue=dict(vuelco=True), gv=dict(gemelas=True, vuelco=True)).items():
+    for _c in ("entera", "v04_ctr_soltar"):
+        CONDICIONES[f"{_c}_{_n}"] = {**CONDICIONES[_c], "ramas": {**CONDICIONES[_c]["ramas"], **_r}}
 # qué actos se oponen lo dice el cuerpo: en la vida de desafíos los tres actos son atrás, quieto y adelante; CartPole suelto tiene dos; en W4 no hay
 _OPUESTOS = {"carro": ((0, 1),), "w4": ()}
 

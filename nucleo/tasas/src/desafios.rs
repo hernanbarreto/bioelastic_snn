@@ -329,6 +329,31 @@ pub fn correr_desafios(c: ConfVidaDesafios, fx: Funciones) -> Result<Value, Stri
                 fotos.push((nombre.into(), ag.cerebro.clone()));
             }
             r["sabe"] = ex.todos(&ag, &vistos)?;
+            if std::env::var("DIAG_RAMAS").is_ok() {
+                let q = ag.para_examen();
+                if let Some(ra) = &q.cerebro.ramas {
+                    let todos: Vec<&str> = unicos(g.iter().map(|d| d.nombre.as_str()));
+                    let mut v = Vec::new();
+                    for &i in &ra.r {
+                        let ac: Vec<f64> = todos.iter().map(|n| ex.sola(&q, i, n, c.examen)).collect::<Result<_, _>>()?;
+                        v.push(json!({"rama": i, "alcanza": ra.todas[i].alcanza, "abierta": ra.actual == Some(i), "acierto": ac}));
+                    }
+                    let mut h = Vec::new();
+                    for n in &todos {
+                        let d = Desafio { racha: None, tope: None, pasos: Some(c.examen), ..ex.desafio(n)?.clone() };
+                        let mut q = ag.para_examen();
+                        let k = q.cerebro.ramas.as_ref().unwrap().historia.len();
+                        let mut m = Desafios::nuevo(vec![d], c.bases.clone(), c.semilla + 500_000, c.ojo_propio, 0.5, fx)?;
+                        while !m.fin {
+                            let (a, s, y) = q.paso(&mut m);
+                            m.paso(a, s * c.cobro, y * c.cobro);
+                        }
+                        let ra = q.cerebro.ramas.as_ref().unwrap();
+                        h.push(json!({"en": n, "termina": ra.actual, "historia": ra.historia[k..].to_vec()}));
+                    }
+                    r["cada_rama"] = json!({"nombres": todos, "ramas": v, "examen": h});
+                }
+            }
         }
         if c.fotos && f.domina && !archivo.contains_key(nombre) {
             let q = &ag.cerebro;
