@@ -1320,8 +1320,11 @@ impl Cerebro {
             let k = m.ver(&self.e, self.a_prev, !self.congelada, quieta);
             self.syn += k;
             self.cuenta.syn_marco += k;
-            if let (Some((v, c, peso)), Some(r)) = (m.efecto.take(), self.ramas.as_mut()) {
-                if r.actos.vive(v, self.a_prev, c, peso) {
+            if let Some(r) = self.ramas.as_mut() {
+                for (v, c, peso) in m.efectos.drain(..) {
+                    if !r.actos.vive(v, r.actos.hizo, c, peso) {
+                        continue;
+                    }
                     // sus actos cambiaron: usa para cada cosa el que ahora la hace, y el marco vuelve a ser el de siempre; si se desmiente, todo
                     // queda como estaba
                     if r.actos.a_prueba() {
@@ -1696,8 +1699,11 @@ impl Cerebro {
     }
 
     /// El acto que ahora hace lo que quiere (actos.rs).
-    pub fn que_hace(&self, a: usize) -> usize {
-        self.ramas.as_ref().and_then(|r| r.actos.mapa.get(a)).copied().unwrap_or(a)
+    pub fn que_hace(&mut self, a: usize) -> usize {
+        let Some(r) = self.ramas.as_mut() else { return a };
+        let Some(&hace) = r.actos.mapa.get(a) else { return a };
+        r.actos.hizo = hace;
+        hace
     }
 
     pub fn actuar(&mut self, sesgo: &[f64], temperatura: f64) -> usize {

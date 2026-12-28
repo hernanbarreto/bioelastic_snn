@@ -32,6 +32,7 @@ class Actos:
     def __init__(self, n: int, ejes: int, lineas: int, lento: float):
         self.n, self.efectos, self.lento = int(n), 1 + 2 * int(ejes), float(lento)
         self.mapa = list(range(n))                          # qué acto se hace para cada intención
+        self.hizo = 0                                       # el último que hizo
         cambia = lambda p: sum(i != j for i, j in enumerate(p))  # noqa: E731
         self.otras = sorted((p for p in permutations(range(n)) if cambia(p)), key=cambia)       # el acto de i hace ahora lo de p[i]
         self.f = np.zeros(((1 + lineas) * n, self.efectos))
@@ -61,9 +62,9 @@ class Actos:
         """Los actos y las coordenadas de antes, si el último cambio está a prueba."""
         return None if self.prueba is None else (self.prueba[0], self.W_antes)
 
-    def vive(self, v: int, i: int, c: int, peso: float) -> bool:
-        """La intención i, en la línea v, tuvo el efecto c; peso: cuánto se conoce la línea. Devuelve si cambió qué acto se hace para alguna."""
-        cada = []
+    def vive(self, v: int, acto: int, c: int, peso: float) -> bool:
+        """El acto, en la línea v, tuvo el efecto c; peso: cuánto se conoce la línea. Devuelve si cambió qué acto se hace para alguna."""
+        i, cada = self.mapa.index(acto), []
         for j in range(self.n):
             suele = 0.0
             for x in range(self.efectos):
@@ -76,7 +77,7 @@ class Actos:
                 media += exp(x[0])
             self.sirve = max(self.sirve + peso * (cada[i][0] - log(media / self.n)), 0.0)
             self.sabe = self.sirve > log(VEINTE * max(self.total, 1.0))
-        self.ultimos.append((v, self.mapa[i], c, peso, cada))
+        self.ultimos.append((v, acto, c, peso, cada))
         if len(self.ultimos) > VEINTE:
             self._aprende()
         if self.prueba is not None:

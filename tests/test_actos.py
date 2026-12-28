@@ -26,7 +26,7 @@ class Fila:
             i = int(self.rng.integers(3)) if elige is None else elige(self.x, t)
             v, d = self.x, self.cambio[self.red.mapa[i]] - 1
             self.x = int(np.clip(v + d, 0, LUGARES - 1))
-            if self.red.vive(v, i, 0 if self.x == v else 1 + (self.x > v), 1.0):
+            if self.red.vive(v, self.red.mapa[i], 0 if self.x == v else 1 + (self.x > v), 1.0):
                 cuando.append(t)
         return cuando
 

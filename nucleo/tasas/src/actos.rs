@@ -19,6 +19,8 @@ pub struct Actos {
     lento: f64,
     /// Qué acto se hace para cada intención.
     pub mapa: Vec<usize>,
+    /// El último que hizo.
+    pub hizo: usize,
     /// Lo que podría haber pasado: el acto de la intención i hace ahora lo de otras[q][i]. Las que cambian menos actos, primero.
     otras: Vec<Vec<usize>>,
     /// Con cada intención, la frecuencia de cada efecto: en total, y en cada línea.
@@ -57,6 +59,7 @@ impl Actos {
             efectos: c,
             lento,
             mapa: (0..n).collect(),
+            hizo: 0,
             otras,
             f: vec![0.0; (1 + lineas) * n * c],
             vistos: vec![0.0; (1 + lineas) * n],
@@ -105,8 +108,9 @@ impl Actos {
         mapa.iter().position(|a| *a == acto).unwrap()
     }
 
-    /// La intención i, estando en la línea v, tuvo el efecto c; peso: cuánto se conoce la línea. Devuelve si cambió qué acto se hace para alguna.
-    pub fn vive(&mut self, v: usize, i: usize, c: usize, peso: f64) -> bool {
+    /// El acto, estando en la línea v, tuvo el efecto c; peso: cuánto se conoce la línea. Devuelve si cambió qué acto se hace para alguna.
+    pub fn vive(&mut self, v: usize, acto: usize, c: usize, peso: f64) -> bool {
+        let i = Self::intencion(&self.mapa, acto);
         let cada: Vec<[f64; 2]> =
             (0..self.n).map(|j| [self.p(v, j, c).ln(), (0..self.efectos).map(|x| self.p(v, j, x)).fold(0.0, |s, p| s + p * p.ln())]).collect();
         if !self.sabe {
@@ -114,7 +118,7 @@ impl Actos {
             self.sirve = (self.sirve + peso * (cada[i][0] - (media / self.n as f64).ln())).max(0.0);
             self.sabe = self.sirve > (VEINTE as f64 * self.total.max(1.0)).ln();
         }
-        self.ultimos.push_back((v, self.mapa[i], c, peso, cada));
+        self.ultimos.push_back((v, acto, c, peso, cada));
         if self.ultimos.len() > VEINTE {
             self.aprende();
         }

@@ -26,8 +26,9 @@ pub struct Ejes {
     /// ¿Mis actos hacen lo que espero? (actos.rs). Las coordenadas de siempre siguen a `w` despacio, para que un cambio no se borre solo.
     pub compara: bool,
     pub lenta: Vec<f64>,
-    /// Qué hizo lo último con lo que más obedece: 0, no lo movió; 1 + 2e, atrás en el eje e; 2 + 2e, adelante. Nada, si no se sabe.
-    pub efecto: Option<(usize, usize, f64)>,
+    /// Qué hizo lo último, en cada eje, con lo que más obedece ahí: dónde estaba; 0, no lo movió; 1 + 2e, atrás en el eje e; 2 + 2e, adelante; y
+    /// cuánto se conoce. Nada, si no se sabe.
+    pub efectos: Vec<(usize, usize, f64)>,
     /// De trabajo, para no reservar en cada paso: líneas encendidas, las de antes, lo que obedece y la que manda en cada eje.
     on: Vec<usize>,
     vino: Vec<usize>,
@@ -67,7 +68,7 @@ impl Ejes {
             lugar: vec![0.0; 3 * d],
             compara: false,
             lenta: vec![0.0; d * n],
-            efecto: None,
+            efectos: Vec::new(),
             on: Vec::with_capacity(n),
             vino: Vec::with_capacity(n),
             ob: vec![0.0; d],
@@ -91,38 +92,37 @@ impl Ejes {
         self.hay = false;
     }
 
-    /// Llegó una percepción después de hacer `acto`. Deja `lugar` y devuelve cuántas sinapsis cambiaron. `quieta`: solo aprende lo que es de
-    /// todas las ramas, `s` y `juntas`.
     fn comparar(&mut self, x: &[f32], on: &[usize]) {
         let n = self.n;
         for (l, w) in self.lenta.iter_mut().zip(&self.w) {
             *l += self.lento * (w - *l);
         }
-        self.efecto = None;
-        let mut mejor = (0.0, 0, 0);
-        for &q in on.iter().filter(|_| self.hay) {
-            for e in 0..self.d {
-                if self.obedece[e * n + q] > mejor.0 {
-                    mejor = (self.obedece[e * n + q], e, q);
+        self.efectos.clear();
+        for e in (0..self.d).filter(|_| self.hay) {
+            let (mut sabe, mut q) = (0.0, 0);
+            for &l in on {
+                if self.obedece[e * n + l] > sabe {
+                    (sabe, q) = (self.obedece[e * n + l], l);
                 }
             }
-        }
-        let (sabe, e, q) = mejor;
-        if sabe <= 0.0 {
-            return;
-        }
-        let peso = self.visto[q] / (self.visto[q] + 5.0);
-        if self.antes[q] {
-            self.efecto = Some((q, 0, peso));
-            return;
-        }
-        let movio = (0..n).filter(|&v| self.antes[v] && x[v] <= 0.0 && !self.juntas[q * n + v]).map(|v| (v, self.lenta[e * n + q] - self.lenta[e * n + v]));
-        // de lo que se apagó, lo que más cerca estaba
-        if let Some((v, d)) = movio.filter(|d| d.1 != 0.0).min_by(|a, b| a.1.abs().total_cmp(&b.1.abs())) {
-            self.efecto = Some((v, 1 + 2 * e + (d > 0.0) as usize, peso));
+            if sabe <= 0.0 {
+                continue;
+            }
+            let peso = self.visto[q] / (self.visto[q] + 5.0);
+            if self.antes[q] {
+                self.efectos.push((q, 0, peso));
+                continue;
+            }
+            let movio = (0..n).filter(|&v| self.antes[v] && x[v] <= 0.0 && !self.juntas[q * n + v]).map(|v| (v, self.lenta[e * n + q] - self.lenta[e * n + v]));
+            // de lo que se apagó, lo que más cerca estaba
+            if let Some((v, d)) = movio.filter(|d| d.1 != 0.0).min_by(|a, b| a.1.abs().total_cmp(&b.1.abs())) {
+                self.efectos.push((v, 1 + 2 * e + (d > 0.0) as usize, peso));
+            }
         }
     }
 
+    /// Llegó una percepción después de hacer `acto`. Deja `lugar` y devuelve cuántas sinapsis cambiaron. `quieta`: solo aprende lo que es de
+    /// todas las ramas, `s` y `juntas`.
     pub fn ver(&mut self, x: &[f32], acto: usize, aprende: bool, quieta: bool) -> f64 {
         let (n, dd) = (self.n, self.d);
         let (mut on, mut vino, mut ob, mut manda) =

@@ -1397,8 +1397,9 @@ class CerebroTasas(AprendizTresFactores):
             self.lugar = self.ejes.lugar
             self._syn += n
             self.cuenta["syn_marco"] = self.cuenta.get("syn_marco", 0.0) + n
-            if self.ram is not None and self.ram.actos is not None and self.ejes.efecto is not None:
-                self._mis_actos(self.ram.actos, *self.ejes.efecto)
+            if self.ram is not None and self.ram.actos is not None:
+                for v, c, peso in self.ejes.efectos:
+                    self._mis_actos(self.ram.actos, v, c, peso)
         elif self.k_marco > 0:
             self._ubicar(xr)
         if self.capa_rala is not None:
@@ -1826,7 +1827,7 @@ class CerebroTasas(AprendizTresFactores):
 
     def _mis_actos(self, m: Actos, v: int, c: int, peso: float) -> None:
         """Si sus actos cambiaron, usa para cada cosa el que ahora la hace, y el marco vuelve a ser el de siempre. Si se desmiente, todo queda como estaba."""
-        if m.vive(v, self._a_prev, c, peso):
+        if m.vive(v, m.hizo, c, peso):
             if m.prueba is not None:
                 m.W_antes = self.ejes.W.copy()
                 self.ejes.W[...] = self.ejes.lenta
@@ -1836,7 +1837,10 @@ class CerebroTasas(AprendizTresFactores):
 
     def que_hace(self, a: int) -> int:
         """El acto que ahora hace lo que quiere (actos.py)."""
-        return a if self.ram is None or self.ram.actos is None else self.ram.actos.mapa[a]
+        if self.ram is None or self.ram.actos is None:
+            return a
+        self.ram.actos.hizo = self.ram.actos.mapa[a]
+        return self.ram.actos.hizo
 
     def _separar(self) -> None:
         if self.ram.separa and self.ejes is not None:
