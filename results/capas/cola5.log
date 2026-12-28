@@ -2031,3 +2031,8 @@ On branch agent/capas
 Your branch is up to date with 'origin/agent/capas'.
 
 nothing to commit, working tree clean
+On branch agent/capas
+Your branch is up to date with 'origin/agent/capas'.
+
+nothing to commit, working tree clean
+   pmnist_agem_comun default 41002 {'final': 0.8979, 'en_linea': 0.9396, 'cpu': -557.7733, 'eta': 0.3}
