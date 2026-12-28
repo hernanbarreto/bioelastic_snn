@@ -101,7 +101,7 @@ def test_sin_marco_no_hay_turnos_y_apagadas_no_estan():
     assert red.ram.turnos is not None or red.ejes is None
 
 
-@pytest.mark.parametrize("cond", ["v05_sep", "v05_tur_sep", "v06_ond_nue"])
+@pytest.mark.parametrize("cond", ["v05_sep", "v05_tur_sep", "v06_mapa"])
 def test_iguales_en_el_nucleo(cond):
     if os.environ.get("OPENBLAS_CORETYPE") != "Haswell":
         pytest.skip("pide OPENBLAS_CORETYPE=Haswell")
@@ -113,7 +113,7 @@ def test_iguales_en_el_nucleo(cond):
     d = dict(juego="atrapar", mudo=True, racha=15, tope=2500, quedarse=300)
     C["desafios"].update(a=dict(d, desde=0, tope=5000), e=dict(d, desde=20, esquiva=True), t=dict(d, desde=44, esquiva=True), carro=dict(C["desafios"]["carro"], tope=2000))
     C["guiones"]["corto"] = {"fases": ["a", "e", "carro", "t"], "examen": 100}
-    a, b = X.vivir("corto", cond, 3, C), X.vivir_nucleo("corto", cond, 3, C)
+    a, b = X.vivir("corto", cond, 13, C), X.vivir_nucleo("corto", cond, 13, C)
     for r in (a, b):
         for k in ("segundos", "motor", "codigo"):
             r.pop(k, None)
@@ -173,3 +173,51 @@ def test_turnos_en_lo_nuevo_no_empiezan_si_reconoce_otra():
         t.resultado(False, True, w, [a], None, conocida=True)
         assert t.activa is None
     assert (w == 9.0).all() and t.busca
+
+
+def test_en_lo_nuevo_lo_que_ya_sirvio_no_se_pone_en_duda_por_una_racha_mala():
+    a = R(1)
+    for nuevo in (False, True):
+        t, w = Turnos(2, 6.0, nuevo), np.full((3, 5), 9.0)
+        t.abrir()
+        vivir(t, w, [a], None, SEGUIDAS)                    # lo propio cobra seguido
+        quien = vivir(t, w, [a], "nadie", 2 * SEGUIDAS)     # y después se pone difícil
+        assert (quien == [None] * len(quien)) is nuevo
+        assert (w == 9.0).all() or not nuevo
+    t.abrir()                                               # otra rama: vuelve a buscar
+    assert a in vivir(t, w, [a], "nadie", SEGUIDAS)
+
+
+def test_no_saber_a_donde_lleva_un_acto_empuja_a_hacerlo_y_se_gasta():
+    m = MarcoPropio(9, 3, ((0, 2),), averigua=12.0)
+    empuje = lambda: (lambda z: (m.averiguar(z), z)[1])(np.zeros(3))  # noqa: E731
+    assert (empuje() == 0.0).all()                          # todavía no vio nada
+    m.ver(np.eye(9)[4], 1)
+    assert empuje().tolist() == [12.0, 0.0, 12.0]           # quedarse no averigua nada
+    m.ver(np.eye(9)[5], 0)
+    m.ver(np.eye(9)[4], 2)
+    m.ver(np.eye(9)[5], 0)
+    assert empuje()[2] == 0.0 and empuje()[0] == 12.0       # de vuelta ya sabe; más allá, no
+    m.ver(np.eye(9)[8], 0)
+    for _ in range(50):
+        m.ver(np.eye(9)[8], 0)                              # una pared: se gasta
+    assert empuje()[0] < 0.3
+
+
+def test_averiguar_hace_que_quien_se_queda_quieto_ubique_las_lineas():
+    """Quien sabe atrapar lee «sin ubicar» como «lo tengo encima» y se queda."""
+    def ubica(averigua):
+        n = []
+        for s in range(6):
+            m, r, i, a = MarcoPropio(9, 3, ((0, 2),), onda=8, averigua=averigua), np.random.default_rng(s), 4, 1
+            for t in range(270):
+                i = int(r.integers(2, 7)) if t % 9 == 0 else min(8, max(0, i - (a - 1)))
+                m.ver(np.eye(9)[i], a)
+                x = m.lugar
+                z = np.array([6 * x[0] - 3 * x[2], 3.0 + 6 * x[1], 6 * x[2] - 3 * x[0]])
+                m.averiguar(z)
+                p = np.exp(z - z.max())
+                a = int(r.choice(3, p=p / p.sum()))
+            n.append(_ubicadas(m.W)[0])
+        return np.mean(n)
+    assert ubica(12.0) > ubica(0.0) + 1.5

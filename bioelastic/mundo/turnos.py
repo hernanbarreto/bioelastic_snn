@@ -9,7 +9,9 @@ sirve, le va peor que a una red recién nacida. Acá, mientras pierde, prueba ta
     sigue la que más cobró de lo que probó;
   * la que cobra `SEGUIDAS` veces seguidas pasa a ser lo propio; la que pierde otras tantas queda afuera de esta búsqueda. Si no queda ninguna, tampoco
     la que traía, empieza de cero en el marco y no busca más. Quien no vivió otra cosa no tiene entre qué elegir, y nada cambia.
-Con turnos="nuevo" solo empiezan si lo que se ve no es lo normal de ninguna otra guardada: si lo es, buscar entre ellas es de las ramas (ramas.py).
+Con turnos="nuevo" cambian dos cosas. Lo propio que ya cobró SEGUIDAS veces seguidas en esta rama queda probado: si después pierde, es que el juego se puso
+difícil, y no se busca otra cosa hasta abrir otra rama. Sin eso, en el Pong que evoluciona cada racha mala abría una búsqueda que terminaba borrando lo
+que leía del marco, 220 veces en 25 de 30 vidas. Y solo empiezan si lo que se ve no es lo normal de ninguna otra guardada: si lo es, buscar entre ellas es de las ramas (ramas.py).
 SEGUIDAS = 5 se eligió en 40 vidas de diseño; con 8 dio casi lo mismo, y con 3 descartaba también a la que sirve, que falla mientras se forman las
 coordenadas. Descartar a cada una según lo que acertaba cuando se guardó anduvo peor, por lo mismo.
 """
@@ -21,7 +23,8 @@ SEGUIDAS = 5
 
 
 class Turnos:
-    def __init__(self, desde: int, escala: float):
+    def __init__(self, desde: int, escala: float, nuevo: bool = False):
+        self.nuevo = bool(nuevo)
         self.desde, self.escala = int(desde), float(escala)         # la primera columna del marco en el actor, y cuánto pesa el marco
         self.activa = None          # la rama que tiene el turno; None, lo propio
         self.busca = False
@@ -65,7 +68,10 @@ class Turnos:
             w[:, self.desde:] = self.activa.pesos[0][:, self.desde:]
             self.cuenta[None], self.activa = list(c), None
             n = w[:, self.desde:].size
-        self.busca = self.busca or self.bien >= SEGUIDAS
+        if self.nuevo:
+            self.busca = self.busca and self.bien < SEGUIDAS
+        else:
+            self.busca = self.busca or self.bien >= SEGUIDAS
         otras = [r for r in R if r is not abierta]
         if cobro or not self.busca or (conocida and self.activa is None) or not (pierde or self.mal >= 2) or not otras:
             return n

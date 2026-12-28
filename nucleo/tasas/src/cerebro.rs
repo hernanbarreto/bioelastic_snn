@@ -105,6 +105,8 @@ pub struct ConfCerebro {
     pub eta_marco: f64,
     /// Hasta cuántas líneas sigue la onda que acomoda el mapa (marco.rs).
     pub marco_onda: usize,
+    /// Cuánto empuja a hacer lo que todavía no sabe a dónde lleva (marco.rs, averiguar).
+    pub averigua: f64,
     /// Control: coordenadas sorteadas al nacer, que no aprenden.
     #[serde(default)]
     pub marco_azar: bool,
@@ -649,7 +651,7 @@ impl Cerebro {
             let mut r = Azar::nuevo(&[c.semilla, 6390]);
             let sorteadas = c.marco_azar.then(|| (0..c.marco_ejes.len() * (ns - n_acc)).map(|_| r.normal()).collect());
             let mut m = Ejes::nuevo(ns - n_acc, n_acc, &c.marco_ejes, c.eta_marco, 1.0 / c.tau_lento, c.resolucion, sorteadas)?;
-            m.onda = c.marco_onda;
+            (m.onda, m.averigua) = (c.marco_onda, c.averigua);
             Some(m)
         } else {
             None
@@ -674,7 +676,7 @@ impl Cerebro {
                 let corteza = if ramas_accion { 0 } else { red.w.len() + red.b.len() + vuelta };
                 let mut q = Ramas::nuevas(r, (n_acc + 1) * nf + corteza + if c.marco_rama { (2 * c.marco_ejes.len() + 3) * (ns - n_acc) } else { 0 }, ns, c.semilla)?;
                 if r.turnos && ejes.is_some() {
-                    q.turnos = Some(Turnos::nuevos(nf, nf - 3 * c.marco_ejes.len(), c.marco));
+                    q.turnos = Some(Turnos::nuevos(nf, nf - 3 * c.marco_ejes.len(), c.marco, r.turnos_en_lo_nuevo));
                 }
                 Some(q)
             }
@@ -1705,6 +1707,9 @@ impl Cerebro {
         }
         for (l, s) in self.logit.iter_mut().zip(sesgo) {
             *l += s;
+        }
+        if let Some(m) = self.ejes.as_ref().filter(|m| m.averigua > 0.0) {
+            m.averiguar(&mut self.logit);
         }
         if self.expl.is_some() {
             let n = self.necesidad_explorar();

@@ -421,7 +421,7 @@ class CerebroTasas(AprendizTresFactores):
                  ramas: int | dict | str = "defecto", profundidad: dict | None = None,
                  retro: float | None = 0.0, sin=(), lee_anticipo: float | dict = 0.0, soltar: float | str = "defecto", tau_soltar: float = 500.0,
                  marco: float | str = "defecto", eta_marco: float = 0.3, marco_azar: bool = False,
-                 soltar_por: str = "defecto", marco_por: str = "todas", marco_ejes=None, marco_rama: bool | str = "defecto", marco_onda: int = 0,
+                 soltar_por: str = "defecto", marco_por: str = "todas", marco_ejes=None, marco_rama: bool | str = "defecto", marco_onda: int = 0, averigua: float = 0.0,
                  horizonte: float = 0.0, recorte: float = 5.0,
                  consecuencia: bool = False, suerte: bool = False, rastro: float = 0.0, media: bool = False, rastro_malo: bool = False,
                  rastro_siempre: bool = False, rastro_lam: float = 1.0, pulso: float = 1.0, pulso_por: str = "energia"):
@@ -628,9 +628,9 @@ class CerebroTasas(AprendizTresFactores):
             from .marco import MarcoPropio
             nm = len(self.sentidos) - n_acciones
             self.ejes = MarcoPropio(nm, n_acciones, marco_ejes, eta_marco, self.a_lento, resolucion,
-                                    np.random.default_rng([semilla, 6390]).standard_normal(len(marco_ejes) * nm) if marco_azar else None, marco_onda)
-        elif marco_onda:
-            raise ValueError("marco_onda pide marco_ejes")
+                                    np.random.default_rng([semilla, 6390]).standard_normal(len(marco_ejes) * nm) if marco_azar else None, marco_onda, averigua)
+        elif marco_onda or averigua:
+            raise ValueError("marco_onda y averigua piden marco_ejes")
         if self.k_marco < 0 or (self.k_marco > 0 and ((n_acciones != 3 and self.ejes is None) or repaso)):
             raise ValueError("marco pide tres actos y no se combina todavía con el repaso despierto")
         if self.k_marco > 0 and ramas and (self.ejes is None or (isinstance(ramas, dict) and ramas.get("mantiene"))):
@@ -813,7 +813,7 @@ class CerebroTasas(AprendizTresFactores):
             if self.suf.evidencia and self.ram_accion:
                 raise ValueError("evidencia con ramas: solo en toda la red")
             if self.ram.con_turnos and self.ejes is not None:           # sin marco no hay cómo leer lo de otra rama
-                self.ram.turnos = Turnos(self.nf - 3 * len(self.ejes.ejes), self.k_marco)
+                self.ram.turnos = Turnos(self.nf - 3 * len(self.ejes.ejes), self.k_marco, self.ram.en_lo_nuevo)
             self.cuenta.update(syn_ramas=0.0)
 
     # ------------------------------------------------------------------ compuerta
@@ -1846,6 +1846,8 @@ class CerebroTasas(AprendizTresFactores):
         if self._con_turnos():
             self.ram.turnos.actua(self.W_a.w, self.phi, logit)
         logit = logit + sesgo
+        if self.ejes is not None and self.ejes.averigua:
+            self.ejes.averiguar(logit)
         if self.w_exp > 0:
             logit = logit + self._sesgo_explorar()
         z = logit / max(temperatura, 1e-3)

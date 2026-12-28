@@ -18,6 +18,11 @@ desde lo que ve, para los dos lados de cada eje, a la línea que ese acto más a
 donde el acto contrario se vuelve (el menor de los dos anuncios, si llega a PASO): un paso de verdad se deshace, y el salto con que empieza otro intento
 no. No usa el resultado ni agrega ninguna sinapsis. En una rama en reposo no corre, como la coordenada.
 
+Averiguar (averigua = cuánto; candidata, README 6.41). Una línea sin ubicar vale 0, y 0 también es «está en el centro». La red que sabe atrapar se quedaba
+quieta ante lo que no sabía dónde estaba, y quieta no lo ubicaba nunca. Acá no saber es una señal: frente a una línea, cada acto con dirección del que
+todavía no sabe a dónde lleva, ida y vuelta, recibe un empujón averigua / (1 + veces que ya lo hizo ahí). Termina al saberlo, y si no hay nada que
+saber, como contra una pared, se gasta. Lo que ya conoce no cambia. Las veces son de todas las ramas, como S.
+
 Cada cosa es del eje al que más obedece, y en cada eje manda la más ajena de las suyas. El cuerpo obedece y no es ajeno; el eco de otra línea tampoco es
 ajeno; lo que se mueve en otro eje no es de este. Elegir por el producto de las dos no sirve: en Pong la pelota se mueve más sola que por el acto, y
 ganaba el cuerpo. El actor y el crítico leen, por eje, de qué lado está, con tres rasgos pesados por cuánto
@@ -32,7 +37,7 @@ PASO = 0.25         # lo menos que se tiene que anunciar un paso, ida y vuelta, 
 
 
 class MarcoPropio:
-    def __init__(self, n: int, n_actos: int, ejes, eta: float = 0.3, lento: float = 0.001, resolucion: float = 1e-6, sorteadas=None, onda: int = 0):
+    def __init__(self, n: int, n_actos: int, ejes, eta: float = 0.3, lento: float = 0.001, resolucion: float = 1e-6, sorteadas=None, onda: int = 0, averigua: float = 0.0):
         self.n, self.eta, self.lento, self.res = int(n), float(eta), float(lento), float(resolucion)
         self.ejes = [(int(a), int(b)) for a, b in ejes]
         if any(not (0 <= x < n_actos) for e in self.ejes for x in e):
@@ -53,6 +58,9 @@ class MarcoPropio:
         self.juntas = np.zeros((n, n), bool)
         self.ajeno, self.obedece, self.cambia = np.zeros(n), np.zeros((D, n)), np.zeros(n)
         self.antes = None
+        self.averigua, self.hizo = float(averigua), np.zeros((n_actos, n))       # cuántas veces hizo cada acto frente a cada línea
+        if self.averigua < 0:
+            raise ValueError("averigua: 0 o más")
         self.manda = [None] * D
         self.lugar = np.zeros(3 * D)
 
@@ -68,6 +76,21 @@ class MarcoPropio:
     def olvidar_paso(self) -> None:
         """Lo que se vio antes no se compara con lo que viene (al despertar)."""
         self.antes = None
+
+    def averiguar(self, logit: np.ndarray) -> None:
+        """Empuja a los actos de los que falta saber a dónde llevan, frente a lo que se ve."""
+        if self.antes is None:
+            return
+        on = np.flatnonzero(self.antes)
+        for a in range(len(self.m)):
+            if not self.m[a].any():
+                continue
+            for q in on:
+                p = np.minimum(self.S[a, q], self.S[self.contrario[a], :, q])
+                p[self.juntas[q]] = 0.0
+                p[q] = 0.0
+                if p.max() < PASO:
+                    logit[a] += self.averigua / (1.0 + self.hizo[a, q]) / len(on)
 
     def _ondear(self, q: int) -> int:
         """Desde la línea q, para los dos lados de cada eje. Devuelve cuántas sinapsis cambiaron."""
@@ -99,6 +122,8 @@ class MarcoPropio:
             self.antes, self.lugar[:] = None, 0.0
             return 0
         if aprende and self.antes is not None:
+            if self.averigua:
+                self.hizo[acto, self.antes] += 1.0
             vino, S, m = np.flatnonzero(self.antes), self.S[acto], self.m[acto]
             mueve = m != 0.0
             for q in np.flatnonzero(z & ~self.antes):

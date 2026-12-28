@@ -16,6 +16,9 @@ pub struct Ejes {
     contrario: Vec<usize>,
     /// Hasta cuántas líneas sigue la onda; 0, no hay.
     pub onda: usize,
+    /// Cuánto empuja a averiguar, y cuántas veces hizo cada acto frente a cada línea (acto x línea).
+    pub averigua: f64,
+    hizo: Vec<f64>,
     /// Una fila por eje.
     pub w: Vec<f64>,
     /// El control: las coordenadas quedan como nacieron.
@@ -62,6 +65,8 @@ impl Ejes {
             d,
             contrario,
             onda: 0,
+            averigua: 0.0,
+            hizo: vec![0.0; n_actos * n],
             fija: sorteadas.is_some(),
             w: sorteadas.unwrap_or(vec![0.0; d * n]),
             obedece: vec![0.0; d * n],
@@ -94,6 +99,23 @@ impl Ejes {
     /// Lo que se vio antes no se compara con lo que viene (al despertar).
     pub fn olvidar_paso(&mut self) {
         self.hay = false;
+    }
+
+    /// Empuja a los actos de los que falta saber a dónde llevan, frente a lo que se ve.
+    pub fn averiguar(&self, logit: &mut [f64]) {
+        let (n, dd) = (self.n, self.d);
+        let hay = self.antes.iter().filter(|z| **z).count();
+        if !self.hay {
+            return;
+        }
+        for (a, l) in logit.iter_mut().enumerate().filter(|(a, _)| self.m[a * dd..(a + 1) * dd].iter().any(|x| *x != 0.0)) {
+            let (ida, vuelta) = (&self.s[a * n * n..(a + 1) * n * n], &self.s[self.contrario[a] * n * n..]);
+            for q in (0..n).filter(|&q| self.antes[q]) {
+                if !(0..n).any(|j| j != q && !self.juntas[q * n + j] && ida[q * n + j].min(vuelta[j * n + q]) >= PASO) {
+                    *l += self.averigua / (1.0 + self.hizo[a * n + q]) / hay as f64;
+                }
+            }
+        }
     }
 
     /// Desde la línea `q`, para los dos lados de cada eje. Devuelve cuántas sinapsis cambiaron.
@@ -144,6 +166,11 @@ impl Ejes {
         }
         let mut k = 0u64;
         if aprende && self.hay {
+            if self.averigua > 0.0 {
+                for (h, z) in self.hizo[acto * n..(acto + 1) * n].iter_mut().zip(&self.antes) {
+                    *h += *z as u8 as f64;
+                }
+            }
             vino.clear();
             vino.extend((0..n).filter(|&i| self.antes[i]));
             let s = &mut self.s[acto * n * n..(acto + 1) * n * n];
