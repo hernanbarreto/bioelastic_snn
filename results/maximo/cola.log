@@ -1607,3 +1607,10 @@ secuencia entera_got 61499 [('carro', 16191, True, 0.537), ('bajo', 28941, True,
 secuencia entera_got_mej 61499 [('carro', 16191, True, 0.545), ('bajo', 30134, True, 0.857), ('alto', 13758, True, 0.898), ('carro', 12000, True, 1.0), ('bajo', 14949, True, 1.0), ('alto', 3000, False, 0.813)] 7.8 s
 secuencia entera_mej_has 61499 [('carro', 16191, True, 0.545), ('bajo', 24871, True, 0.871), ('alto', 14252, True, 0.834), ('carro', 12000, True, 1.0), ('bajo', 14949, True, 1.0), ('alto', 3000, False, 0.75)] 5.5 s
 == 2026-12-28T08:00:17Z pong
+fatal: Unable to create '/home/claude/bioelastic_snn/.git/worktrees/mellizas/index.lock': File exists.
+
+Another git process seems to be running in this repository, e.g.
+an editor opened by 'git commit'. Please make sure all processes
+are terminated then try again. If it still fails, a git process
+may have crashed in this repository earlier:
+remove the file manually to continue.
