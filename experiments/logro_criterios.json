@@ -148,5 +148,10 @@
   "fecha": "2026-12-28, después de leer la etapa 1 y sin haber corrido ninguna vida de la etapa 2",
   "etapa_2": "reemplazada, no se corre. La 0.5.0 trae suficiencia y recuerdos, y siguen el horizonte aprendido, el repaso hacia atrás y el azar que baja: todas tocan la misma cuenta que el premio. Confirmarlo sobre la 0.4.0 no diría si hace falta en la red que queda. Se decide en la red conjunta (agent/version06): la red con todo contra la 0.5.0, y la red con todo menos cada pieza",
   "elegida": "contra, peso 2. El piso queda descartado"
+ },
+ "enmienda_3": {
+  "fecha": "2026-12-28, con el examen de CartPole completo y el de MountainCar en la vida 20, sin haber leído ninguno",
+  "examen": "CartPole queda con los ocho brazos. En MountainCar y en Pong se examinan cuatro: v04_g97, v04_g99 y los dos con «contra». Atrapar y Acrobot no se examinan",
+  "por_que": "el piso ya está descartado por la enmienda 2, y en Acrobot no falla ninguna forma. La máquina hace falta para la red conjunta, que lleva su propio examen"
  }
 }

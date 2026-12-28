@@ -236,10 +236,11 @@ if __name__ == "__main__":
         correr("etapa1", K["etapa_1"]["mundos"], brazos_etapa1())
         informe("etapa1", brazos_etapa1(), K["etapa_1"]["mundos"], ("v04_g97", "v04_g99"))
     elif q == "examen":
-        E = {m: K["etapa_1"]["mundos"][m] for m in (sys.argv[2:] or ("carro", "montana", "atrapar", "pong", "acrobot"))}
+        E = {m: K["etapa_1"]["mundos"][m] for m in (sys.argv[2:] or ("carro", "montana", "pong"))}
+        de = {m: brazos_etapa1() if m == "carro" else [x for x in brazos_etapa1() if x.endswith(("g97", "g99", "contra2"))] for m in E}      # enmienda 3
         for m, (a, b) in E.items():
             for s in range(a, b):
-                for br in brazos_etapa1():
+                for br in de[m]:
                     f = SAL / "examen" / m / br / f"s{s}.json"
                     if not f.exists():
                         N.XF._guardar(f, vida_examen(m, cerebro(br), s))
