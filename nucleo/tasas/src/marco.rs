@@ -26,6 +26,8 @@ pub struct Ejes {
     /// ¿Mis actos hacen lo que espero? (actos.rs). Las coordenadas de siempre siguen a `w` despacio, para que un cambio no se borre solo.
     pub compara: bool,
     pub lenta: Vec<f64>,
+    /// Las que había al cambiar qué acto hace cada cosa.
+    pub antes_w: Vec<f64>,
     /// Qué hizo lo último con lo que más obedece: 0, no lo movió; 1 + 2e, atrás en el eje e; 2 + 2e, adelante. Nada, si no se sabe.
     pub efecto: Option<(usize, usize, f64)>,
     /// De trabajo, para no reservar en cada paso: líneas encendidas, las de antes, lo que obedece y la que manda en cada eje.
@@ -67,6 +69,7 @@ impl Ejes {
             lugar: vec![0.0; 3 * d],
             compara: false,
             lenta: vec![0.0; d * n],
+            antes_w: vec![0.0; d * n],
             efecto: None,
             on: Vec::with_capacity(n),
             vino: Vec::with_capacity(n),

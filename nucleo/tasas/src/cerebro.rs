@@ -1322,8 +1322,14 @@ impl Cerebro {
             self.cuenta.syn_marco += k;
             if let (Some((v, c, peso)), Some(r)) = (m.efecto.take(), self.ramas.as_mut()) {
                 if r.actos.vive(v, self.a_prev, c, peso) {
-                    // sus actos cambiaron: usa para cada cosa el que ahora la hace, y el marco vuelve a ser el de siempre
-                    m.w.copy_from_slice(&m.lenta);
+                    // sus actos cambiaron: usa para cada cosa el que ahora la hace, y el marco vuelve a ser el de siempre; si se desmiente, todo
+                    // queda como estaba
+                    if r.actos.a_prueba() {
+                        m.antes_w.copy_from_slice(&m.w);
+                        m.w.copy_from_slice(&m.lenta);
+                    } else {
+                        m.w.copy_from_slice(&m.antes_w);
+                    }
                     r.anota("actos");
                 }
             }

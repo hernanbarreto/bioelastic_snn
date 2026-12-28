@@ -88,6 +88,11 @@ impl Actos {
         self.k = 0;
     }
 
+    /// ¿El último cambio está a prueba?
+    pub fn a_prueba(&self) -> bool {
+        self.prueba.is_some()
+    }
+
     /// La intención i, estando en la línea v, tuvo el efecto c; peso: cuánto se conoce la línea. Devuelve si cambió qué acto se hace para alguna.
     pub fn vive(&mut self, v: usize, i: usize, c: usize, peso: f64) -> bool {
         // para cada intención: cuánto explica lo que vio, y cuánto suele explicar lo suyo
