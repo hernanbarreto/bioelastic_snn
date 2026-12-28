@@ -1176,6 +1176,7 @@ impl Ramas {
         self.cola.clear();
         self.dejada = None;
         self.origen = None;
+        self.cayo = None;
         self.todas[i].usada = self.t;
         self.usar(i);
         if self.reconoce == Reconoce::Ver {
@@ -1203,12 +1204,13 @@ impl Ramas {
             self.intento = 0;
         }
         let mut aviso = if self.contrasta { self.avisa() } else { None };
-        if self.juzga && self.prueba && aviso.is_some_and(|x| self.aguante.iter().any(|q| q.1 == x.0) || self.vino == Some(x.0)) {
+        if self.origen.is_some() && self.prueba && aviso.is_some_and(|x| self.aguante.iter().any(|q| q.1 == x.0) || self.vino == Some(x.0)) {
             aviso = None; // esa ya se probó en esta búsqueda y no es la de esto
         }
         if self.reconoce == Reconoce::Ver && suf.premio > 0.0 && if self.contrasta { aviso.is_some() } else { self.otra_situacion() } {
             // cambió el desafío, y no hizo falta fallar: lo que se ve es de otra
             self.origen = None;
+            self.cayo = None;
             if let Some((i, _)) = aviso {
                 self.cerca.clone_from(&self.todas[i].visto);
                 self.corta.clone_from(&self.todas[i].visto);
