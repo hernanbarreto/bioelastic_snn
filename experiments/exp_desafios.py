@@ -82,6 +82,10 @@ CONDICIONES.update({f"v04_{n}_man{s}": dict(_V04, sueno=None, suficiencia=True, 
                     for s, q in (("", {}), ("_sol", dict(soltar=0.01)))})
 # y con el repaso del default, repartido en la vigilia en lugar de dormir: con ramas en toda la red no puede haber sueño
 CONDICIONES.update(v04_ctr_got=dict(_V04, sueno={**SUENO_DEFECTO, "goteo": True}, suficiencia=True, ramas=_CTR))
+# y al no encontrar nada sigue desde lo último que aprendió, no desde una vieja (ramas.py, vuelve). _has: duerme hasta guardar la primera rama
+_VUE = dict(_CTR, vuelve=True)
+CONDICIONES.update(v04_ctr_vue=dict(_V04, sueno=None, suficiencia=True, ramas=_VUE), v04_ctr_vue_got={**CONDICIONES["v04_ctr_got"], "ramas": _VUE},
+                   v04_ctr_vue_has=dict(_V04, sueno={**SUENO_DEFECTO, "hasta_ramas": True}, suficiencia=True, ramas=_VUE))
 CONDICIONES.update(suf_ram_ver_ctr=dict(suficiencia=True, sueno=None, ramas=_CTR))
 CONDICIONES["suf_alerta_sil"] = dict(suficiencia=dict(alerta=True), explorar=1000.0, silencio=True)
 # control de capacidad: el default con tantas sinapsis plásticas como 8 ramas (35 972 contra 36 064). Tiene 4.6 veces las

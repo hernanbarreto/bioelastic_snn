@@ -424,7 +424,7 @@ fn configurar(m: &impl EnLote, c: &ConfVida, cual: i64) -> Result<Conf, String> 
             repasos_por_paso: _, theta_on: _, theta_off: _, n_max: _, n_min: _, theta_ctx: _, semilla_giro: _,
             // `chequeo` es del sueño que no es seguro; `reserva`, del goteo; `k` y `memoria`, del generativo, que el cerebro ya rechaza
             chequeo: _, reserva: _, k: _, memoria: _,
-            seguro: _, goteo: _, reposo: _, cobra_hipocampo: _, prioridad: _, separacion: _, indice: _, n_dg: _,
+            seguro: _, goteo: _, reposo: _, cobra_hipocampo: _, prioridad: _, separacion: _, indice: _, n_dg: _, hasta_ramas: _,
         } = s;
         no(!s.seguro || s.goteo || s.reposo || s.cobra_hipocampo || !s.prioridad || !s.separacion || !s.indice || s.n_dg % 16 != 0, "ese sueño")?;
     }

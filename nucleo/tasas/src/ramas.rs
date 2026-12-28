@@ -25,6 +25,7 @@ pub struct ConfRamas {
     pub directa: bool,
     pub desmiente: bool,
     pub contrasta: bool,
+    pub vuelve: bool,
     pub mantiene: bool,
     pub igual: f64,
     pub n_casos: usize,
@@ -47,6 +48,7 @@ impl Default for ConfRamas {
             directa: false,
             desmiente: false,
             contrasta: false,
+            vuelve: false,
             mantiene: false,
             igual: 0.08,
             n_casos: 32,
@@ -273,6 +275,8 @@ pub struct Ramas {
     /// Los fallos corrigen a la vista: anota las que se ven igual y le pide más.
     desmiente: bool,
     contrasta: bool,
+    /// Si buscó mientras aprendía y ninguna sirvió, sigue desde lo último que aprendió, salvo que una a medias sea de esto.
+    vuelve: bool,
     lados: Vec<Lado>,
     /// De quién son esos lados; ninguna si es una copia nueva.
     duena: Option<usize>,
@@ -326,6 +330,9 @@ impl Ramas {
             Some("ver") => Reconoce::Ver,
             Some(x) => return Err(format!("reconoce {x:?}: previo, ahora o ver")),
         };
+        if c.vuelve && reconoce != Reconoce::Ver {
+            return Err("vuelve: solo con reconoce ver".into());
+        }
         if (c.desmiente || c.contrasta) && reconoce != Reconoce::Ver || c.desmiente && c.contrasta {
             return Err("desmiente y contrasta: solo con reconoce ver, y de a una".into());
         }
@@ -380,6 +387,7 @@ impl Ramas {
             vanas: 0,
             desmiente: c.desmiente,
             contrasta: c.contrasta,
+            vuelve: c.vuelve,
             lados: Vec::new(),
             duena: None,
             aviso: None,
@@ -670,6 +678,10 @@ impl Ramas {
         self.actual.is_none_or(|i| !self.todas[i].alcanza)
     }
 
+    pub fn vacia(&self) -> bool {
+        self.r.is_empty()
+    }
+
     pub fn practicando(&self) -> bool {
         self.practica.as_ref().is_some_and(|p| p.fase == Fase::Practica)
     }
@@ -909,8 +921,10 @@ impl Ramas {
         };
         // con contraste: la que estaba a prueba dice si lo que se vio desde que se abrió se parece más a la que se dejó
         let mas = |d: usize| self.contrasta && self.lados.iter().any(|l| l.otra == d && l.s > 0.0);
+        // una completa que falló acá no es la de esto: no hay por qué empezar de ella. Una a medias, fallando y todo, sí
+        let ajena = self.aguante.iter().any(|q| !self.todas[q.1].alcanza && self.normal(&self.cerca, q.1));
         let es_suya = self.dejada.is_some_and(|d| suya(d) || mas(d));
-        let mejor = self.dejada.filter(|_| es_suya || self.aguante.is_empty()).or_else(|| {
+        let mejor = self.dejada.filter(|_| es_suya || self.vuelve && !ajena || self.aguante.is_empty()).or_else(|| {
             let mut m: Option<(f64, usize)> = None;
             for q in &self.aguante {
                 if m.is_none_or(|x| q.0 > x.0) {
