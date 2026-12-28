@@ -728,8 +728,8 @@ class CerebroTasas(AprendizTresFactores):
             self.ram = Ramas(self.sinapsis_de_rama(donde), self.red.sizes[0], **kr)
             self.ram.decide = self._decide_rama
             if self.suf.despierta:
-                if self.ram.reconoce != "ver" or self.ram_accion:
-                    raise ValueError("despierta con ramas: solo en toda la red y con reconoce ver")
+                if self.ram.reconoce != "ver" or self.ram_accion or (self.ram.practica is not None and not self.ram.practica.directa):
+                    raise ValueError("despierta con ramas: solo en toda la red, con reconoce ver y con la práctica directa")
                 self.ram.sor = Sorpresa(self.red.sizes[0])
             self.cuenta.update(syn_ramas=0.0)
 
@@ -1044,8 +1044,8 @@ class CerebroTasas(AprendizTresFactores):
         """Reposo atento (suficiencia.py): lo que falla al anticipar, contra lo suyo. Si se sostiene, despierta."""
         sor, c = self.ram.sor if self.ram is not None else self.sor, self.cuenta
         puede = E is None or self.suf.despierta == "siempre"
-        n = sor.paso(err, self._x_prev if puede else None)
-        if puede and self._vigila and sor.avisa:
+        n = sor.paso(err, self._x_prev if puede else None, self.sabe)
+        if puede and sor.avisa:
             c["sorpresas"] = c.get("sorpresas", 0) + 1
             if self.ram is None:
                 sor.avisada()
