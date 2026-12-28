@@ -1,5 +1,5 @@
-"""El README no tiene enlaces internos rotos: cada ancla (#...) resuelve a un encabezado, con las
-reglas de GitHub para formar el ancla, y cada enlace relativo apunta a un archivo del repositorio."""
+"""El README es un documento corto sobre la versión vigente, y el registro experimental (docs/registro) guarda la historia. En los dos, cada
+ancla (#...) resuelve a un encabezado, con las reglas de GitHub, y cada enlace relativo apunta a un archivo del repositorio."""
 from __future__ import annotations
 
 import pathlib
@@ -8,6 +8,7 @@ import unicodedata
 
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
 README = RAIZ / "README.md"
+DOCUMENTOS = [README, *sorted((RAIZ / "docs").rglob("*.md"))]
 
 
 def _ancla(titulo: str) -> str:
@@ -48,40 +49,26 @@ def test_ancla_como_github():
         "64-lenguaje-de-implementación-banco-de-c-c-y-rust"
 
 
-def test_enlaces_internos_resuelven():
-    lineas = _sin_codigo(README.read_text(encoding="utf-8"))
-    anclas = _anclas(lineas)
-    enlaces = re.findall(r"\]\(#([^)\s]+)\)", "\n".join(lineas))
-    assert enlaces
-    rotos = sorted({e for e in enlaces if e not in anclas})
-    assert not rotos, f"anclas rotas en el README: {rotos}"
+def test_enlaces_resuelven():
+    anclas = {d.resolve(): _anclas(_sin_codigo(d.read_text(encoding="utf-8"))) for d in DOCUMENTOS}
+    rotos = []
+    for d in DOCUMENTOS:
+        for enlace in re.findall(r"\]\((?!https?:|mailto:)([^)\s]+)\)", "\n".join(_sin_codigo(d.read_text(encoding="utf-8")))):
+            archivo, _, ancla = enlace.partition("#")
+            destino = (d.parent / archivo).resolve() if archivo else d.resolve()
+            if not destino.exists() or (ancla and ancla not in anclas.get(destino, {ancla})):
+                rotos.append(f"{d.relative_to(RAIZ)}: {enlace}")
+    assert not rotos, rotos
 
 
-def test_enlaces_relativos_existen():
-    texto = "\n".join(_sin_codigo(README.read_text(encoding="utf-8")))
-    rutas = re.findall(r"\]\((?!https?:|#|mailto:)([^)\s]+)\)", texto)
-    faltan = sorted({r for r in rutas if not (RAIZ / r.split("#")[0]).exists()})
-    assert not faltan, f"enlaces relativos a archivos que no existen: {faltan}"
-
-
-def test_version_vigente_es_copia_del_readme():
-    import sys
-    sys.path.insert(0, str(RAIZ / "experiments"))
-    import extraer_version as X
-    texto = X.DESTINO.read_text(encoding="utf-8")
-    assert texto == X.armar(README.read_text(encoding="utf-8")), "correr python experiments/extraer_version.py"
-    lineas = _sin_codigo(texto)
-    assert not {e for e in re.findall(r"\]\(#([^)\s]+)\)", "\n".join(lineas)) if e not in _anclas(lineas)}
-
-
-def test_enlaces_de_la_portada_a_la_version_vigente():
-    destino = _anclas(_sin_codigo((RAIZ / "docs" / "version-vigente.md").read_text(encoding="utf-8")))
-    enlaces = re.findall(r"\]\(docs/version-vigente\.md#([^)\s]+)\)", README.read_text(encoding="utf-8"))
-    assert enlaces and not {e for e in enlaces if e not in destino}
+def test_el_readme_es_corto_y_github_muestra_todo():
+    """GitHub corta a los 500 KiB. La historia va al registro: el README no pasa de 25 KB."""
+    assert README.stat().st_size < 25_000
+    assert all(d.stat().st_size < 500_000 for d in DOCUMENTOS)
 
 
 def test_la_portada_dice_la_version_del_codigo():
-    """Quien entra al repositorio ve la versión vigente: la de la portada, la del paquete y la de pyproject son la misma."""
+    """La versión del README, la del paquete y la de pyproject son la misma."""
     portada = re.search(r"\*\*Versión vigente: (\d+\.\d+\.\d+)\*\*", README.read_text(encoding="utf-8")[:2000]).group(1)
     paquete = re.search(r'__version__ = "([^"]+)"', (RAIZ / "bioelastic" / "__init__.py").read_text(encoding="utf-8")).group(1)
     proyecto = re.search(r'^version = "([^"]+)"', (RAIZ / "pyproject.toml").read_text(encoding="utf-8"), re.M).group(1)
