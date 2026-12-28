@@ -19,4 +19,4 @@ lanzar() { # carpeta, cola, registro
 # lanzar caida cola_azar.sh results/azar/cola.log                   # el azar que baja; espera a cola_camino.sh
 # lista (28-12): lanzar turnos cola_turnos2.sh results/turnos/cola2.log            # separar sola: va antes
 # lista (28-12): lanzar turnos cola_turnos.sh results/turnos/cola.log              # separar y turnos sobre la 0.5.0; por el candado de transferencia
-lanzar onda cola_mapa.sh results/mapa/cola.log                    # ubicarse y elegir sobre la 0.6.0; por el candado de transferencia
+# lista (28-12): lanzar onda cola_mapa.sh results/mapa/cola.log                    # ubicarse y elegir sobre la 0.6.0; por el candado de transferencia
