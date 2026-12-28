@@ -9351,7 +9351,17 @@ mundo recorta el pago: sabe que cobró, porque gastó y la energía no bajó, y 
 - **El piso daña.** Con γ 0.99 dominan CartPole 22 de 60 vidas, contra 52; con peso 6 y γ 0.97 bajan las visitas 0.127 [0.097, 0.157]. Premiar siempre lo mismo no distingue mejorar de repetir.
 - **Alcance.** Son ocho brazos y muchas medidas: alguna diferencia sale por azar. La etapa que confirmaba sobre la 0.4.0 se reemplazó por la red conjunta, donde el premio convive con la suficiencia, los recuerdos y el horizonte aprendido.
 
-<!-- examen -->
+**Lo que sabe y lo que el azar tapa.** Al terminar la vida, una copia congelada juega en un mundo nuevo, con su azar y eligiendo siempre lo mejor. 60 vidas por brazo (enmiendas 1 y 3 de los criterios). La fracción de aciertos, sin azar / con azar:
+
+| | γ 0.97 | γ 0.99 | γ 0.97 y contra | γ 0.99 y contra | γ 0.99 y piso |
+|---|---|---|---|---|---|
+| CartPole | 0.998 / 0.754 | 0.999 / 0.835 | 1.000 / 0.835 | 0.995 / **0.869** | 0.928 / 0.530 |
+| MountainCar | 0.493 / 0.518 | **1.000 / 1.000** | 0.503 / 0.550 | 0.999 / 0.999 | |
+| Pong | 0.995 / 0.994 | 1.000 / 1.000 | 1.000 / 1.000 | 1.000 / 1.000 | |
+
+- **En CartPole la 0.4.0 ya sabe:** se cae por el azar con que elige. El premio y el horizonte juntos no le enseñan más; separan mejor los actos, y el azar pesa menos (+0.115 [0.023, 0.208] con azar, −0.003 [−0.013, 0.008] sin él). Con azar, 19 de 60 no se caen nunca, contra 7.
+- **En MountainCar el horizonte sí enseña:** sin azar, la 0.4.0 llega la mitad de las veces y con γ 0.99, siempre (+0.507 [0.360, 0.654]). El premio no cambia nada ahí.
+- **El piso enseña peor:** baja lo que sabe de CartPole 0.071 [0.002, 0.140] contra el mismo horizonte solo, y 0.191 [0.086, 0.296] con γ 0.97.
 
 ## 7. Registro de resultados negativos
 
