@@ -2819,3 +2819,26 @@ espejo entera_mej_has 62499 [('atrapar', 12043, True, 0.842), ('espejo', 12052, 
 == 2026-12-28T09:08:23Z carro
 == 2026-12-28T09:18:21Z atrapar
 == 2026-12-28T09:25:23Z montana
+== 2026-12-28T10:26:13Z quietud
+quietud v04 63600 [('bajo', 40089, True, 0.646), ('bajo', 200000, False, 0.993)] 8.0 s
+quietud entera_got 63600 [('bajo', 14837, True, 0.785), ('bajo', 200000, False, 1.0)] 3.0 s
+quietud entera_got_mej 63600 [('bajo', 14837, True, 0.785), ('bajo', 200000, False, 1.0)] 2.5 s
+quietud entera_mej_has 63600 [('bajo', 14837, True, 0.785), ('bajo', 200000, False, 1.0)] 2.5 s
+quietud v04 63601 [('bajo', 35580, True, 0.812), ('bajo', 200000, False, 0.988)] 6.4 s
+quietud entera_got 63601 [('bajo', 14621, True, 0.874), ('bajo', 200000, False, 1.0)] 2.2 s
+quietud entera_got_mej 63601 [('bajo', 14621, True, 0.874), ('bajo', 200000, False, 1.0)] 2.1 s
+quietud entera_mej_has 63601 [('bajo', 14621, True, 0.874), ('bajo', 200000, False, 1.0)] 2.0 s
+quietud v04 63602 [('bajo', 25196, True, 0.793), ('bajo', 200000, False, 0.978)] 5.3 s
+quietud entera_got 63602 [('bajo', 12804, True, 0.742), ('bajo', 200000, False, 1.0)] 2.2 s
+quietud entera_got_mej 63602 [('bajo', 12804, True, 0.742), ('bajo', 200000, False, 0.999)] 2.2 s
+quietud entera_mej_has 63602 [('bajo', 12804, True, 0.742), ('bajo', 200000, False, 0.999)] 2.2 s
+quietud v04 63603 [('bajo', 13927, True, 0.716), ('bajo', 200000, False, 0.983)] 5.3 s
+quietud entera_got 63603 [('bajo', 15450, True, 0.865), ('bajo', 200000, False, 1.0)] 2.8 s
+quietud entera_got_mej 63603 [('bajo', 10614, True, 0.805), ('bajo', 200000, False, 0.999)] 3.1 s
+quietud entera_mej_has 63603 [('bajo', 10614, True, 0.805), ('bajo', 200000, False, 0.999)] 2.8 s
+quietud v04 63604 [('bajo', 15591, True, 0.716), ('bajo', 200000, False, 0.988)] 5.2 s
+quietud entera_got 63604 [('bajo', 11346, True, 0.782), ('bajo', 200000, False, 1.0)] 2.5 s
+quietud entera_got_mej 63604 [('bajo', 11346, True, 0.782), ('bajo', 200000, False, 1.0)] 2.5 s
+quietud entera_mej_has 63604 [('bajo', 11346, True, 0.782), ('bajo', 200000, False, 1.0)] 2.4 s
+quietud v04 63605 [('bajo', 80000, False, 0.465), ('bajo', 200000, False, 0.986)] 10.4 s
+quietud entera_got 63605 [('bajo', 15275, True, 0.843), ('bajo', 200000, False, 0.999)] 2.6 s
