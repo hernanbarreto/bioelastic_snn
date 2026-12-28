@@ -14,8 +14,10 @@ sirva para anticipar lo que ve, no espera nada de ellos y no compara.
 Es una prueba. Si con el acto nuevo ve lo que ese acto hacía siempre, nada había cambiado: todo vuelve a como estaba, y esa asignación tendrá que
 superar lo que la engañó. Mientras no se confirma, lo que se guarda en una rama es lo de antes.
 
-Límites. Solo nota lo que ve en su propio cuerpo. En Pong ve la pelota respecto de la paleta, y si los mandos se invierten no lo nota. Si lo que
-cambia es lo que se premia y no lo que hacen los actos, no es asunto de esta pieza.
+Límites. En Pong ve la pelota respecto de la paleta, y con los mandos invertidos la paleta queda contra un extremo: casi nada se mueve, y jugando no
+hay cómo distinguir la inversión de otra cosa. Sosteniendo cada acto diez pasos sí (diag_actos.py, sostener), y la red todavía no prueba a propósito.
+Con dos ejes la evidencia supera el azar, pero no la vara, que sube mientras aprende (diag_actos.py, un_eje). Si lo que cambia es lo que se premia y no lo
+que hacen los actos, no es asunto de esta pieza.
 """
 from __future__ import annotations
 
