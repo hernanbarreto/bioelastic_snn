@@ -159,7 +159,7 @@ class Ramas:
                  practica: bool = False, mantiene: bool = False, igual: float = 0.08, n_casos: int = 32, papelera: bool = False,
                  desmiente: bool = False, directa: bool = False, orden: str = "vista", semilla: int = 0,
                  contrasta: bool = False, vuelve: bool = False,
-                 mejora: bool = False, turnos: bool = False, separa: bool = False):
+                 mejora: bool = False, turnos: bool = False, separa: bool = False, actos: bool = False):
         self.turnos, self.con_turnos = None, bool(turnos)         # la pone la red, que sabe dónde está el marco en el actor (turnos.py)
         self.separa = bool(separa)              # al abrir otra rama, el marco vuelve a ver qué líneas son lugares de una misma cosa
         if mejora and not directa:

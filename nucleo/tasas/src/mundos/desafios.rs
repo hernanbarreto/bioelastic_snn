@@ -26,6 +26,12 @@ pub struct Desafio {
     pub cruce: bool,
     #[serde(default)]
     pub espejo: bool,
+    /// Qué hace cada acto, cambiado: el acto i hace lo del actos[i].
+    #[serde(default)]
+    pub actos: Option<[usize; 3]>,
+    /// En atrapar, cada acto mueve dos columnas.
+    #[serde(default)]
+    pub doble: bool,
     /// En atrapar: gana quien se aparta de lo que cae.
     #[serde(default)]
     pub esquiva: bool,
@@ -178,6 +184,7 @@ fn crear(d: &Desafio, b: &Bases, semilla: u64, i: u64, fx: Funciones) -> Juego {
         _ => {
             let mut a = atrapar::Atrapar::nuevo(b.atrapar.clone(), s);
             a.esquiva = d.esquiva;
+            a.salto = if d.doble { 2 } else { 1 };
             Juego::Atrapar(a)
         }
     }
@@ -235,6 +242,7 @@ impl Mundo for Desafios {
         let i = self.fases.len() - 1;
         let d = &self.guion[i];
         let si = |b: bool| Some(b as u8);
+        let a = d.actos.map_or(a, |q| q[a]);
         let r = match &mut self.j {
             Juego::Pong(m) => {
                 let cruza = d.cruce && m.sitio_visto().is_some_and(|s| s >= SITIO_CRUCE);

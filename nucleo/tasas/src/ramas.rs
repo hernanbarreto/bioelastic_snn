@@ -4,6 +4,7 @@ use std::collections::VecDeque;
 
 use crate::turnos::Turnos;
 
+use crate::actos::Actos;
 use crate::azar::Azar;
 use crate::blas::{ddot, dgemv, sdot};
 use crate::mate::Funciones;
@@ -29,6 +30,8 @@ pub struct ConfRamas {
     pub desmiente: bool,
     pub contrasta: bool,
     pub vuelve: bool,
+    /// ¿Mis actos hacen lo que espero? (actos.rs). Cada rama recuerda qué hacía cada acto.
+    pub actos: bool,
     /// Probar por turnos lo que saben las otras ramas (turnos.rs).
     pub turnos: bool,
     /// Al abrir otra rama, el marco vuelve a ver qué líneas son lugares de una misma cosa.
@@ -57,6 +60,7 @@ impl Default for ConfRamas {
             desmiente: false,
             contrasta: false,
             vuelve: false,
+            actos: false,
             turnos: false,
             separa: false,
             mantiene: false,
@@ -191,6 +195,7 @@ pub struct Rama {
     /// Lo que cobró por paso la mejor vuelta de práctica, y si la última todavía mejoraba.
     tasa: Option<f64>,
     mejoraba: bool,
+    actos: Actos,
 }
 
 fn parecido(a: &[f64], b: &[f64]) -> f64 {
@@ -302,6 +307,8 @@ pub struct Ramas {
     contrasta: bool,
     /// Si buscó mientras aprendía y ninguna sirvió, sigue desde lo último que aprendió, salvo que una a medias sea de esto.
     vuelve: bool,
+    /// Qué hace cada acto en la rama abierta.
+    pub actos: Actos,
     /// La pone la red, si tiene marco.
     pub turnos: Option<Turnos>,
     lados: Vec<Lado>,
@@ -422,6 +429,7 @@ impl Ramas {
             desmiente: c.desmiente,
             contrasta: c.contrasta,
             vuelve: c.vuelve,
+            actos: Actos::nuevo(1, 1),
             turnos: None,
             lados: Vec::new(),
             duena: None,
@@ -709,7 +717,7 @@ impl Ramas {
         i.and_then(|i| self.r.iter().position(|q| *q == i)).map_or(-1, |p| p as i64)
     }
 
-    fn anota(&mut self, que: &'static str) {
+    pub fn anota(&mut self, que: &'static str) {
         let i = self.lugar(self.actual);
         self.historia.push((self.t, que, i));
     }
@@ -771,6 +779,7 @@ impl Ramas {
                     marcas: Vec::new(),
                     tasa: None,
                     mejoraba: true,
+                    actos: self.actos.clone(),
                 });
                 let i = self.todas.len() - 1;
                 self.r.push(i);
@@ -792,6 +801,7 @@ impl Ramas {
             self.todas[i].rango = Some(self.piso);
         }
         self.todas[i].cuenta = self.cuenta;
+        self.todas[i].actos = self.actos.clone();
         if self.mantiene {
             self.todas[i].casos = self.casos.iter().cloned().collect();
         }
@@ -815,6 +825,8 @@ impl Ramas {
         let visto = self.todas[i].visto.clone();
         self.abierta = self.t;
         self.cuenta = self.todas[i].cuenta;
+        self.actos = self.todas[i].actos.clone();
+        self.actos.abrir();
         self.desde(&visto);
         self.n
     }
@@ -1024,6 +1036,9 @@ impl Ramas {
         self.elegida(mejor);
         // si recién salió de lo suyo puede ser la caída misma: la copia empieza en la situación de la que viene
         let misma = self.normal(&self.cerca, mejor) || self.vino == Some(mejor) && self.dudosa;
+        if !sigue && !misma {
+            self.actos.otra_cosa(); // se ve distinto: qué hacen ahí sus actos todavía no se sabe
+        }
         if vuelve {
             self.desmentida(mejor);
         }

@@ -23,6 +23,11 @@ pub struct Ejes {
     antes: Vec<bool>,
     hay: bool,
     pub lugar: Vec<f64>,
+    /// ¿Mis actos hacen lo que espero? (actos.rs). Las coordenadas de siempre siguen a `w` despacio, para que un cambio no se borre solo.
+    pub compara: bool,
+    pub lenta: Vec<f64>,
+    /// Qué hizo lo último con lo que más obedece: 0, no lo movió; 1 + 2e, atrás en el eje e; 2 + 2e, adelante. Nada, si no se sabe.
+    pub efecto: Option<usize>,
     /// De trabajo, para no reservar en cada paso: líneas encendidas, las de antes, lo que obedece y la que manda en cada eje.
     on: Vec<usize>,
     vino: Vec<usize>,
@@ -60,6 +65,9 @@ impl Ejes {
             antes: vec![false; n],
             hay: false,
             lugar: vec![0.0; 3 * d],
+            compara: false,
+            lenta: vec![0.0; d * n],
+            efecto: None,
             on: Vec::with_capacity(n),
             vino: Vec::with_capacity(n),
             ob: vec![0.0; d],
@@ -85,12 +93,44 @@ impl Ejes {
 
     /// Llegó una percepción después de hacer `acto`. Deja `lugar` y devuelve cuántas sinapsis cambiaron. `quieta`: solo aprende lo que es de
     /// todas las ramas, `s` y `juntas`.
+    fn comparar(&mut self, x: &[f32], on: &[usize]) {
+        let n = self.n;
+        for (l, w) in self.lenta.iter_mut().zip(&self.w) {
+            *l += self.lento * (w - *l);
+        }
+        self.efecto = None;
+        let mut mejor = (0.0, 0, 0);
+        for &q in on.iter().filter(|_| self.hay) {
+            for e in 0..self.d {
+                if self.obedece[e * n + q] > mejor.0 {
+                    mejor = (self.obedece[e * n + q], e, q);
+                }
+            }
+        }
+        let (sabe, e, q) = mejor;
+        if sabe <= 0.0 {
+            return;
+        }
+        if self.antes[q] {
+            self.efecto = Some(0);
+            return;
+        }
+        let movio = (0..n).filter(|&v| self.antes[v] && x[v] <= 0.0 && !self.juntas[q * n + v]).map(|v| self.lenta[e * n + q] - self.lenta[e * n + v]);
+        // de lo que se apagó, lo que más cerca estaba
+        if let Some(d) = movio.filter(|d| *d != 0.0).min_by(|a, b| a.abs().total_cmp(&b.abs())) {
+            self.efecto = Some(1 + 2 * e + (d > 0.0) as usize);
+        }
+    }
+
     pub fn ver(&mut self, x: &[f32], acto: usize, aprende: bool, quieta: bool) -> f64 {
         let (n, dd) = (self.n, self.d);
         let (mut on, mut vino, mut ob, mut manda) =
             (std::mem::take(&mut self.on), std::mem::take(&mut self.vino), std::mem::take(&mut self.ob), std::mem::take(&mut self.manda));
         on.clear();
         on.extend((0..n).filter(|&i| x[i] > 0.0));
+        if self.compara {
+            self.comparar(x, &on);
+        }
         if on.is_empty() {
             self.hay = false;
             self.lugar.fill(0.0);

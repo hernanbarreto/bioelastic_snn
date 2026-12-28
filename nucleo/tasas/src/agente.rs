@@ -92,6 +92,6 @@ impl Agente {
         let a = self.cerebro.actuar(&self.sesgo, t);
         self.accion = a as i64;
         let (spk, syn) = self.cerebro.actividad();
-        (a, spk, syn)
+        (self.cerebro.que_hace(a), spk, syn)
     }
 }

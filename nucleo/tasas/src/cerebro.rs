@@ -643,7 +643,7 @@ impl Cerebro {
             return Err("marco_rama pide marco_ejes y ramas".into());
         }
         let nf = n_entrada + n_oculta + if c.lee_anticipo.k > 0.0 { 4 } else { 0 } + if c.marco > 0.0 { 3 * c.marco_ejes.len().max(1) } else { 0 };
-        let ejes = if c.marco > 0.0 && !c.marco_ejes.is_empty() {
+        let mut ejes = if c.marco > 0.0 && !c.marco_ejes.is_empty() {
             let mut r = Azar::nuevo(&[c.semilla, 6390]);
             let sorteadas = c.marco_azar.then(|| (0..c.marco_ejes.len() * (ns - n_acc)).map(|_| r.normal()).collect());
             Some(Ejes::nuevo(ns - n_acc, n_acc, &c.marco_ejes, c.eta_marco, 1.0 / c.tau_lento, c.resolucion, sorteadas)?)
@@ -671,6 +671,11 @@ impl Cerebro {
                 let mut q = Ramas::nuevas(r, (n_acc + 1) * nf + corteza + if c.marco_rama { (2 * c.marco_ejes.len() + 3) * (ns - n_acc) } else { 0 }, ns, c.semilla)?;
                 if r.turnos && ejes.is_some() {
                     q.turnos = Some(Turnos::nuevos(nf, nf - 3 * c.marco_ejes.len(), c.marco));
+                }
+                if r.actos {
+                    let Some(m) = ejes.as_mut().filter(|_| c.marco_rama) else { return Err("actos: solo con marco_rama".into()) };
+                    m.compara = true;
+                    q.actos = crate::actos::Actos::nuevo(n_acc, c.marco_ejes.len());
                 }
                 Some(q)
             }
@@ -927,6 +932,9 @@ impl Cerebro {
                     // desde la primera rama guardada, lo que hay que conservar está en las ramas: el sueño deja de hacer falta
                     self.sueno = None;
                     self.pendientes = 0;
+                }
+                if let Some(m) = self.ejes.as_mut().filter(|m| otra && m.compara) {
+                    m.lenta.copy_from_slice(&m.w); // las de siempre de la que se abrió
                 }
                 if otra {
                     self.camino.clear();
@@ -1314,6 +1322,13 @@ impl Cerebro {
             let k = m.ver(&self.e, self.a_prev, !self.congelada, quieta);
             self.syn += k;
             self.cuenta.syn_marco += k;
+            if let (Some(c), Some(r)) = (m.efecto.take(), self.ramas.as_mut()) {
+                if r.actos.vive(self.a_prev, c) {
+                    // sus actos cambiaron: usa para cada cosa el que ahora la hace, y el marco vuelve a ser el de siempre
+                    m.w.copy_from_slice(&m.lenta);
+                    r.anota("actos");
+                }
+            }
         }
         if let Some(r) = self.ramas.as_mut() {
             let n = r.ver(&self.e[..self.sentidos.len()]) + r.caso(x);
@@ -1674,6 +1689,11 @@ impl Cerebro {
     /// Prueba por turnos, solo en la rama que todavía aprende (turnos.rs).
     fn con_turnos(&self) -> bool {
         self.ramas.as_ref().is_some_and(|r| r.turnos.is_some() && r.suelta() && !r.prueba) && !self.sabe()
+    }
+
+    /// El acto que ahora hace lo que quiere (actos.rs).
+    pub fn que_hace(&self, a: usize) -> usize {
+        self.ramas.as_ref().and_then(|r| r.actos.mapa.get(a)).copied().unwrap_or(a)
     }
 
     pub fn actuar(&mut self, sesgo: &[f64], temperatura: f64) -> usize {
