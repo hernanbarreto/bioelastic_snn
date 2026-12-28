@@ -414,3 +414,82 @@ piloto acrobot v04_g97_ambas6 73005 4.4s
 piloto acrobot v04_g99 73005 3.9s
 piloto acrobot v04_g99_piso2 73005 3.9s
 piloto acrobot v04_g99_piso6 73005 4.0s
+piloto acrobot v04_g99_contra2 73005 5.4s
+piloto acrobot v04_g99_contra6 73005 4.7s
+piloto acrobot v04_g99_ambas2 73005 4.0s
+piloto acrobot v04_g99_ambas6 73005 4.2s
+piloto acrobot v04_g97 73006 4.3s
+piloto acrobot v04_g97_piso2 73006 4.2s
+piloto acrobot v04_g97_piso6 73006 4.1s
+piloto acrobot v04_g97_contra2 73006 4.2s
+piloto acrobot v04_g97_contra6 73006 4.1s
+piloto acrobot v04_g97_ambas2 73006 4.1s
+piloto acrobot v04_g97_ambas6 73006 4.1s
+piloto acrobot v04_g99 73006 4.2s
+piloto acrobot v04_g99_piso2 73006 4.2s
+piloto acrobot v04_g99_piso6 73006 4.2s
+piloto acrobot v04_g99_contra2 73006 4.2s
+piloto acrobot v04_g99_contra6 73006 4.3s
+piloto acrobot v04_g99_ambas2 73006 4.2s
+piloto acrobot v04_g99_ambas6 73006 4.3s
+piloto acrobot v04_g97 73007 4.9s
+piloto acrobot v04_g97_piso2 73007 4.3s
+piloto acrobot v04_g97_piso6 73007 4.4s
+piloto acrobot v04_g97_contra2 73007 4.2s
+piloto acrobot v04_g97_contra6 73007 4.1s
+piloto acrobot v04_g97_ambas2 73007 4.1s
+piloto acrobot v04_g97_ambas6 73007 4.1s
+piloto acrobot v04_g99 73007 4.4s
+piloto acrobot v04_g99_piso2 73007 4.3s
+piloto acrobot v04_g99_piso6 73007 4.3s
+piloto acrobot v04_g99_contra2 73007 4.4s
+piloto acrobot v04_g99_contra6 73007 4.2s
+piloto acrobot v04_g99_ambas2 73007 4.7s
+piloto acrobot v04_g99_ambas6 73007 4.4s
+v04_g97 1.0 {'desafios': 58723, 'carro': 34648, 'montana': 97507, 'acrobot': 12930} sostiene {'desafios': 0.0, 'carro': 0.0, 'montana': 0.0, 'acrobot': 1.0}
+v04_g97_piso2 1.157 {'desafios': 81918, 'carro': 42682, 'montana': 97507, 'acrobot': 12930} sostiene {'desafios': 0.0, 'carro': 0.0, 'montana': 0.0, 'acrobot': 1.0}
+v04_g97_piso6 0.999 {'desafios': 54016, 'carro': 37229, 'montana': 97507, 'acrobot': 12930} sostiene {'desafios': 0.0, 'carro': 0.125, 'montana': 0.0, 'acrobot': 1.0}
+v04_g97_contra2 0.925 {'desafios': 65595, 'carro': 25294, 'montana': 96574, 'acrobot': 11142} sostiene {'desafios': 0.0, 'carro': 0.125, 'montana': 0.0, 'acrobot': 1.0}
+v04_g97_contra6 0.976 {'desafios': 78353, 'carro': 26150, 'montana': 96621, 'acrobot': 10635} sostiene {'desafios': 0.0, 'carro': 0.125, 'montana': 0.0, 'acrobot': 1.0}
+v04_g97_ambas2 0.945 {'desafios': 57491, 'carro': 32906, 'montana': 96574, 'acrobot': 11142} sostiene {'desafios': 0.0, 'carro': 0.25, 'montana': 0.0, 'acrobot': 1.0}
+v04_g97_ambas6 0.928 {'desafios': 67387, 'carro': 26010, 'montana': 96621, 'acrobot': 10635} sostiene {'desafios': 0.0, 'carro': 0.125, 'montana': 0.0, 'acrobot': 1.0}
+v04_g99 1.0 {'desafios': 66176, 'carro': 31322, 'montana': 44730, 'acrobot': 9838} sostiene {'desafios': 0.0, 'carro': 0.25, 'montana': 1.0, 'acrobot': 1.0}
+v04_g99_piso2 0.972 {'desafios': 54134, 'carro': 33543, 'montana': 44730, 'acrobot': 9838} sostiene {'desafios': 0.0, 'carro': 0.0, 'montana': 1.0, 'acrobot': 1.0}
+v04_g99_piso6 1.153 {'desafios': 94340, 'carro': 37185, 'montana': 44730, 'acrobot': 9838} sostiene {'desafios': 0.0, 'carro': 0.125, 'montana': 1.0, 'acrobot': 1.0}
+v04_g99_contra2 0.904 {'desafios': 42794, 'carro': 31048, 'montana': 43843, 'acrobot': 9803} sostiene {'desafios': 0.0, 'carro': 0.125, 'montana': 1.0, 'acrobot': 1.0}
+v04_g99_contra6 0.959 {'desafios': 44468, 'carro': 28272, 'montana': 53786, 'acrobot': 10405} sostiene {'desafios': 0.0, 'carro': 0.625, 'montana': 0.875, 'acrobot': 1.0}
+v04_g99_ambas2 0.941 {'desafios': 47230, 'carro': 33619, 'montana': 43843, 'acrobot': 9803} sostiene {'desafios': 0.0, 'carro': 0.125, 'montana': 1.0, 'acrobot': 1.0}
+v04_g99_ambas6 1.235 {'desafios': 96605, 'carro': 38248, 'montana': 53786, 'acrobot': 10405} sostiene {'desafios': 0.0, 'carro': 0.125, 'montana': 0.875, 'acrobot': 1.0}
+elegidos {'g97_piso': 'v04_g97_piso6', 'g97_contra': 'v04_g97_contra2', 'g97_ambas': 'v04_g97_ambas2', 'g99_piso': 'v04_g99_piso2', 'g99_contra': 'v04_g99_contra2', 'g99_ambas': 'v04_g99_ambas2'}
+etapa1 desafios v04_g97 73100 4.6s
+etapa1 desafios v04_g99 73100 4.7s
+etapa1 desafios v04_g97_piso6 73100 4.9s
+etapa1 desafios v04_g97_contra2 73100 5.4s
+etapa1 desafios v04_g97_ambas2 73100 6.5s
+etapa1 desafios v04_g99_piso2 73100 6.3s
+etapa1 desafios v04_g99_contra2 73100 4.2s
+etapa1 desafios v04_g99_ambas2 73100 4.3s
+etapa1 desafios v04_g97 73101 4.7s
+etapa1 desafios v04_g99 73101 4.6s
+etapa1 desafios v04_g97_piso6 73101 6.1s
+etapa1 desafios v04_g97_contra2 73101 4.6s
+etapa1 desafios v04_g97_ambas2 73101 3.7s
+etapa1 desafios v04_g99_piso2 73101 5.3s
+etapa1 desafios v04_g99_contra2 73101 4.3s
+etapa1 desafios v04_g99_ambas2 73101 4.1s
+etapa1 desafios v04_g97 73102 5.5s
+etapa1 desafios v04_g99 73102 4.9s
+etapa1 desafios v04_g97_piso6 73102 5.7s
+etapa1 desafios v04_g97_contra2 73102 4.9s
+etapa1 desafios v04_g97_ambas2 73102 4.5s
+etapa1 desafios v04_g99_piso2 73102 5.8s
+etapa1 desafios v04_g99_contra2 73102 5.9s
+etapa1 desafios v04_g99_ambas2 73102 5.3s
+etapa1 desafios v04_g97 73103 4.7s
+etapa1 desafios v04_g99 73103 4.6s
+etapa1 desafios v04_g97_piso6 73103 5.6s
+etapa1 desafios v04_g97_contra2 73103 5.3s
+etapa1 desafios v04_g97_ambas2 73103 4.4s
+etapa1 desafios v04_g99_piso2 73103 6.0s
+etapa1 desafios v04_g99_contra2 73103 4.3s
+etapa1 desafios v04_g99_ambas2 73103 4.7s
