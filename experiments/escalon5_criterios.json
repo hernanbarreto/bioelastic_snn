@@ -1,0 +1,127 @@
+{
+ "cuando": "2026-12-28, antes de correr ninguna vida con semillas desde la 140000",
+ "estado": "escrita y sin lanzar: espera que cierre el escalón 1",
+ "base": {
+  "red": "hr, la 0.5.0 con separa, el horizonte y el repaso: el escalón 1 como está en su preinscripción",
+  "si_cambia": "si cuando se lance la red vigente es otra, se cambia la base acá y se sube antes de correr"
+ },
+ "escalones": {
+  "ubicarse": {
+   "brazos": [
+    "hr",
+    "hr_ubica"
+   ],
+   "pieza": "la onda que acomoda el mapa (marco_onda 8) y averiguar (averigua 12)",
+   "pregunta": "¿ubicar antes lo que ve acelera sin dañar?"
+  },
+  "elegir": {
+   "brazos": [
+    "hr_ubica",
+    "hr_nunca"
+   ],
+   "pieza": "los turnos en lo que no reconoce (turnos nuevo) y notar lo nunca visto (nunca_visto)",
+   "pregunta": "¿la red elige qué experiencia le sirve, sin dañar?",
+   "si_el_primero_no_entra": "se compara igual contra hr_ubica y se informa; no entra solo, porque en diseño los turnos necesitan el mapa"
+  }
+ },
+ "se_sabe": "diseño sobre esta base, semillas 41530 a 41570, ± error estándar. Ubicarse: familia sin símbolo +3 039 ± 1 650 pasos, con símbolo +2 667 ± 738, dominar el espejo +990 ± 181, atrapar en toda la vida +0.054 ± 0.003. Elegir, con la que estorba última contra la recién nacida: atrapar +0.171 ± 0.028, esquivar +0.090 ± 0.016, Pong +0.105 ± 0.017. En W4, 20 vidas idénticas",
+ "elegir": {
+  "semillas": [
+   140000,
+   140200
+  ],
+  "brazos": [
+   "hr",
+   "hr_ubica",
+   "hr_nunca"
+  ],
+  "terceros": [
+   "atrapar'",
+   "esquivar'",
+   "pong'"
+  ],
+  "medida": "p100, el acierto en los primeros 100 intentos del tercer juego, en líneas nuevas",
+  "vale": "un juego mide elegir si haber vivido solo la que ayuda supera a la recién nacida, IC del 97.5 %",
+  "elige": "en un juego que vale, con las dos vividas y la que estorba última, supera a la recién nacida, IC del 97.5 %, pareado, las dos con las mismas piezas",
+  "se_dice": "«elige» a secas solo si elige en todos los que valen y valen dos o más. Si no, en cuál sí y en cuál no"
+ },
+ "mundos": {
+  "familia_muda": [
+   140200,
+   140400
+  ],
+  "familia": [
+   140400,
+   140600
+  ],
+  "espejo": [
+   140600,
+   140800
+  ],
+  "secuencia": [
+   140800,
+   141100
+  ],
+  "calle": [
+   141100,
+   141200
+  ],
+  "pong": [
+   141200,
+   141400
+  ],
+  "carro": [
+   141400,
+   141600
+  ],
+  "acrobot": [
+   141600,
+   141900
+  ],
+  "atrapar": [
+   141900,
+   142000
+  ],
+  "montana": [
+   142000,
+   142100
+  ],
+  "quietud": [
+   142100,
+   142140
+  ],
+  "quietud_carro": [
+   142140,
+   142180
+  ]
+ },
+ "tres_brazos": "todos los mundos con las mismas semillas para los tres. En los juegos sueltos de una sola vida, hr_nunca se corre en las primeras 30: en diseño dio la misma vida que hr_ubica. Si alguna no es idéntica, se corren todas",
+ "w4": {
+  "semillas": [
+   142200,
+   142300
+  ],
+  "brazos": [
+   "hr",
+   "hr_ubica",
+   "hr_nunca"
+  ],
+  "pasa": "las 100 vidas son idénticas en los tres. El cuerpo de W4 no tiene actos opuestos y no hay marco; nunca_visto sí puede actuar ahí, y en diseño no lo hizo nunca",
+  "si_no": "si una sola vida difiere, no se lee como igual: se miden 6 000 pares nuevos, 150000 a 155999, con las reglas de muerte del escalón 1"
+ },
+ "decide": "reglas 13 y 14 de README 2.5: el balance contra el brazo anterior, IC del 97.5 %, una sola mirada por mundo con la tanda completa. Una pérdida demostrada se informa siempre y se pesa. Un escalón que gana lo suyo y pierde en otro lado no entra hasta corregir esa pérdida o decidirla a la vista",
+ "ubicarse_entra_si": "gana en pasos en las dos familias o en el espejo, y no muestra una pérdida demostrada en la secuencia, el Pong que evoluciona ni W4",
+ "elegir_entra_si": "elige en dos juegos o más de los que valen, y no muestra una pérdida demostrada contra hr_ubica en las familias, la secuencia ni W4",
+ "se_mira_aparte": {
+  "acrobot": "además de las medias, cuántas vidas terminan trabadas, peor que -130, en cada brazo, con la prueba exacta sobre las que cambian. Sobre la 0.6.0 hubo una pérdida demostrada de 7.8, y un empujón de control que solo desviaba la vida perdió lo mismo. 300 pares, porque el 14 % se trababa",
+  "espejo": "la vuelta a atrapar con turnos y sin ellos: en diseño -0.05 ± 0.03 en los primeros 100",
+  "secuencia": "lo que sabe al final y el CartPole final: en diseño ubicarse dio -0.013 ± 0.006 y -0.029 ± 0.013",
+  "falsos_avisos": "cuántas veces por vida nunca_visto abre una copia sin que hayan cambiado las líneas. Se espera 0"
+ },
+ "se_espera": {
+  "gana": "las familias, dominar el espejo, atrapar suelto; elegir en los tres",
+  "sin_diferencia": "Pong, CartPole, MountainCar, la calle, las quietudes, W4",
+  "en_duda": "la secuencia al final, Acrobot, la vuelta del espejo"
+ },
+ "separa": "viene en la base. Sin él, en diseño, elegir y las familias no cambian, y la forma entera pierde 9 265 ± 3 070 pasos en la secuencia: no lleva brazo propio"
+}

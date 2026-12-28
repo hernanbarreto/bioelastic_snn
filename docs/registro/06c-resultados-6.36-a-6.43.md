@@ -1385,6 +1385,25 @@ que nunca vieron esas líneas y a prueba no aprenden. En 8 de las 200 vidas conf
 - **Qué hace falta para qué.** Para elegir hacen falta los turnos: con la señal y sin ellos, −0.119, −0.283 y −0.171. Para acelerar alcanzan la onda y averiguar (`v06_ubica`), 30 pares contra la 0.6.0 medida: familia sin símbolo +3 574 ± 1 250 pasos, contra +4 073 ± 1 140 de la forma entera; con símbolo, +1 533 ± 787 y +1 660 ± 772; dominar el espejo, +706 ± 315 y +821 ± 320.
   Al volver a atrapar después del espejo, las dos solas aciertan más que la forma entera: +0.318 ± 0.075 y +0.134 ± 0.060.
 
+**Sobre la base del escalón 1, la 0.5.0 con `separa`, horizonte y repaso, se sostiene** (diseño, semillas 41530 a 41570, ± error estándar; positivo es a favor). «Ubicarse» es la onda y averiguar; «elegir» le suma los turnos y `nunca_visto`.
+
+| Mundo | Vidas | Ubicarse contra la base | Elegir contra la base |
+|---|---|---|---|
+| Familia sin símbolo, pasos en dominar los tres | 40 | +3 039 ± 1 650 | +3 693 ± 1 520 |
+| Familia con símbolo, pasos en dominar los tres | 40 | +2 667 ± 738 | +2 775 ± 723 |
+| Espejo, pasos en dominarlo | 40 | +990 ± 181 | +994 ± 166 |
+| Atrapar suelto, acierto en toda la vida | 30 | +0.054 ± 0.003 | igual |
+| Secuencia, pasos en dominar las cinco | 30 | +1 405 ± 2 680 | −3 907 ± 3 120 |
+| Secuencia, lo que sabe al final | 30 | **−0.013 ± 0.006** | −0.008 ± 0.006 |
+| Secuencia, CartPole al final | 30 | **−0.029 ± 0.013** | **−0.026 ± 0.010** |
+| Pong que evoluciona, nivel | 30 | −0.20 ± 0.35 | −0.23 ± 0.35 |
+
+- **Elige en los tres, con más margen que sobre la 0.6.0.** Con la que estorba última, contra la recién nacida, 40 vidas: atrapar +0.171 ± 0.028, esquivar +0.090 ± 0.016 y Pong +0.105 ± 0.017. La base sola: −0.181, −0.332 y −0.237. En W4, 20 vidas idénticas.
+- **`separa` hace falta para la secuencia y no para lo demás.** Sin él, elegir da +0.148, +0.104 y +0.080, y las familias no cambian; la secuencia pierde 9 265 ± 3 070 pasos.
+- **La vuelta del espejo.** Con turnos, los primeros 100 intentos al volver a atrapar dan −0.052 ± 0.029 contra ubicarse solo. No es que dude al volver: en 34 de 40 vidas ya venían distintas de la fase del espejo, y que no busque cuando retoma su propia rama no lo cambia de forma demostrada (+0.023 ± 0.015). Que los turnos no empiecen si alguna guardada vio esas líneas rompe
+  elegir: atrapar −0.111 ± 0.025 y esquivar −0.229 ± 0.020, porque la primera copia que se guarda ya las vio. Ninguna de las dos entra.
+- **Preinscripto y sin lanzar:** `experiments/escalon5_criterios.json`, dos escalones con tres brazos en las mismas semillas.
+
 **Tres señales de «lo que sé no alcanza acá», cada una en su línea de trabajo.** No están unificadas. Lo que ve cada una y las otras no:
 
 | Señal | Ve | No puede ver |

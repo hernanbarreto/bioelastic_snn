@@ -114,6 +114,10 @@ for _b in ("v05", "v06"):
     CONDICIONES.update({f"{_b}_nue": _nue, f"{_b}_ond_nue": dict(_nue, marco_onda=8), f"{_b}_mapa": dict(_nue, marco_onda=8, averigua=12.0),
                         f"{_b}_nunca": dict(_nue, ramas=dict(_nue["ramas"], nunca_visto=True), marco_onda=8, averigua=12.0), f"{_b}_ond": dict(CONDICIONES[_b], ramas=dict(_MEJ, separa=True), marco_onda=8),
                         f"{_b}_ubica": dict(CONDICIONES[_b], ramas=dict(_MEJ, separa=True), marco_onda=8, averigua=12.0)})
+# el escalón 1, la 0.5.0 con separa, horizonte y repaso, y encima lo del escalón 5 en dos partes: ubicarse y elegir (escalon5_criterios.json)
+CONDICIONES["hr"] = dict(CONDICIONES["v05_sep"], horizonte=1.0, consecuencia=True, rastro=10.0)
+CONDICIONES["hr_ubica"] = dict(CONDICIONES["hr"], marco_onda=8, averigua=12.0)
+CONDICIONES["hr_nunca"] = dict(CONDICIONES["hr_ubica"], ramas=dict(_MEJ, separa=True, turnos="nuevo", nunca_visto=True))
 # qué actos se oponen lo dice el cuerpo: en la vida de desafíos los tres actos son atrás, quieto y adelante; CartPole suelto tiene dos; en W4 no hay
 _OPUESTOS = {"carro": ((0, 1),), "w4": ()}
 
