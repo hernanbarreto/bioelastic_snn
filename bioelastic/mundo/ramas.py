@@ -82,6 +82,12 @@ hasta ahí: dos situaciones que se ven parecidas, o una vista que cambia con có
 Volver a lo último (vuelve=True). Al buscar mientras aprende y no encontrar, la red seguía desde la que más había aguantado, que podía ser vieja:
 perdía lo aprendido desde entonces. Ahora sigue desde lo último que aprendió, salvo que una probada quedó a medias y lo que ve es lo suyo. Una
 completa que falló acá no es la de esto. Si lo que ve no es lo suyo, sigue en una copia: la que dejó queda como estaba. Hace falta donde se falla seguido, como en W4: existir cuesta energía, y cada paso sin comer es un fallo.
+Nunca visto (nunca_visto=True; candidata, README 6.41). Una rama que todavía aprende se deja si falla habiendo salido de lo suyo, y eso se mide contra lo
+que venía viendo, que incluye la copia de su propio acto. Un juego dibujado en otras líneas tardaba unos cinco intentos en notarse, y a veces no se notaba
+nunca; después se probaban las guardadas enteras, que no podían servir. Acá, si pasa el doble de lo que suele pasar entre dos consecuencias sin ver
+ninguna línea que haya visto en esta rama, es otra situación: abre una copia, y no prueba las que tampoco las vieron. El doble es el de la sequía
+(suficiencia.py), y lo que suele pasar es el intervalo que ya aprende el horizonte: sin él no actúa.
+
 Turnos (turnos=True): turnos.py. Separar (separa=True). El marco recuerda qué líneas se encendieron juntas alguna vez, porque esas no son lugares de una
 misma cosa. CartPole enciende muchas a la vez, y en las mismas líneas Pong ya no ubicaba nada. Al abrir otra rama ese recuerdo empieza de nuevo.
 A mano (orden="mano"). Guardado y a mano son dos cosas distintas. La vista propone las que se guardaron viendo esto; entre ellas no distingue, y
@@ -159,7 +165,14 @@ class Ramas:
                  practica: bool = False, mantiene: bool = False, igual: float = 0.08, n_casos: int = 32, papelera: bool = False,
                  desmiente: bool = False, directa: bool = False, orden: str = "vista", semilla: int = 0,
                  contrasta: bool = False, vuelve: bool = False,
-                 mejora: bool = False, turnos: bool | str = False, separa: bool = False):
+                 mejora: bool = False, turnos: bool | str = False, separa: bool = False, nunca_visto: bool = False):
+        if nunca_visto and reconoce != "ver":
+            raise ValueError("nunca_visto: solo con reconoce ver")
+        self.nunca_visto = bool(nunca_visto)
+        self.ojo = n_lineas                     # las que no son la copia del acto; la pone la red
+        self.lineas = np.zeros(n_lineas, bool)  # las que vio en esta rama
+        self.nuevas = np.zeros(n_lineas, bool)  # y las que ve desde que no ve ninguna de esas
+        self.extrana, self.pide = 0, 0          # pasos seguidos sin ver ninguna de esas, y cuántos hacen falta; 0: todavía no lo sabe
         if turnos not in (False, True, "nuevo"):
             raise ValueError("turnos: True, o nuevo")
         self.en_lo_nuevo = turnos == "nuevo"
@@ -219,7 +232,8 @@ class Ramas:
         self.n = int(sum(w.size for w in vivos))
         self.maximo, self.sosten, self.minimo = int(maximo), float(sosten), int(minimo)
         self.a_c, self.a_l = 1.0 / float(tau_corto), 1.0 / float(tau_largo)
-        self.cerca = np.zeros(n_lineas)         # lo que ve ahora
+        self.cerca = np.zeros(n_lineas)         # lo que ve ahora, en los últimos pasos
+        self.ahora = np.zeros(n_lineas)         # y en este
         self.propio = np.zeros(n_lineas)        # lo que venía viendo con la rama abierta
         self.R: list[Rama] = []
         self.actual: Rama | None = None         # la rama abierta; None si es nueva y todavía no se guardó
@@ -250,6 +264,9 @@ class Ramas:
             if self.actual is None or not self.actual.alcanza:
                 a_l = max(a_l, 1.0 / (self.abre + self._cada))          # recién abierta, la media se forma con lo que hay
             self.corta += self.a_c * (x - self.corta)
+        self.ahora = x.astype(np.float64) if self.nunca_visto else self.ahora
+        if self.nunca_visto:
+            self._reparar(x)
         self.cerca += a_c * (x - self.cerca)
         if self.contrasta:
             self._contrastar(x)
@@ -263,6 +280,31 @@ class Ramas:
             if len(self.muestras) > self._espera:
                 self.piso, self.contadas = min(self.piso, self.muestras.popleft()), self.contadas + 1
         return (2 + len(self.lados)) * int(np.count_nonzero(x))
+
+    def suele(self, intervalo: float) -> None:
+        """Cuánto suele pasar entre dos consecuencias: lo sabe la red."""
+        if self.extrana == 0:
+            self.pide = int(np.ceil(2.0 * intervalo))
+
+    def _reparar(self, x: np.ndarray) -> None:
+        """¿Hace cuánto que no ve ninguna línea conocida? Si vuelve a ver una, lo que vio en el medio también es de acá."""
+        z = x[:self.ojo] > 0
+        if not z.any():
+            return
+        if self.lineas[:self.ojo].any() and not (z & self.lineas[:self.ojo]).any():
+            self.extrana += 1
+            self.nuevas[:self.ojo] |= z
+            return
+        self.extrana = 0
+        self.lineas[:self.ojo] |= z | self.nuevas[:self.ojo]
+        self.nuevas[:] = False
+
+    def _ajena(self) -> bool:
+        return self.nunca_visto and 0 < self.pide <= self.extrana
+
+    def _conoce(self, r: Rama) -> bool:
+        """¿Esa guardada vio alguna vez algo de lo que se ve ahora? Si no, a prueba no puede servir. Solo se pregunta si esto es de otra situación."""
+        return not self._ajena() or bool(((self.ahora[:self.ojo] > 0) & (r.visto[:self.ojo] > 0)).any())
 
     def _contrastar(self, x: np.ndarray) -> None:
         """Con cada otra guardada: suma lo que se parece esto a la otra menos lo que se parece a lo propio, y nunca baja de cero."""
@@ -472,13 +514,14 @@ class Ramas:
         self.conocido = []
         self.piso, self.contadas, self.lejos = np.inf, 0, 0
         self.salida = 0
+        self.lineas = visto > 0
 
     def conocida(self) -> bool:
         """Lo que ve es lo normal de otra guardada: de eso se ocupan las ramas, y los turnos no empiezan (turnos="nuevo")."""
         return self.en_lo_nuevo and any(r is not self.actual and self._normal(self.cerca, r) for r in self.R)
 
     def _normal(self, v: np.ndarray, r: Rama) -> bool:
-        return r.rango is not None and parecido(v, r.visto) >= r.rango
+        return r.rango is not None and self._conoce(r) and parecido(v, r.visto) >= r.rango
 
     def _salio(self) -> bool:
         """Falló mientras aprende: ¿lo que ve se fue de lo conocido, y de lo que venía viendo?"""
@@ -517,7 +560,7 @@ class Ramas:
             ya = [self.vino, *(q for _, q in self.aguante)]
             c = [r for r in self.R if not any(r is q for q in ya)]
             c = sorted((r for r in c if self._normal(self.cerca, r)), key=lambda r: -parecido(self.cerca, r.visto))
-            self.cola = self._entre_iguales(c) or [r for r in self.cola if not any(r is q for q in ya)]
+            self.cola = self._entre_iguales(c) or [r for r in self.cola if not any(r is q for q in ya) and self._conoce(r)]
             if not self.cola:
                 return self._a_aprender()
         elif self.reconoce:
@@ -589,6 +632,8 @@ class Ramas:
         aviso = self._avisa() if self.contrasta else None
         if aviso is not None:
             self.cerca, self.corta = aviso[0].visto.copy(), aviso[0].visto.copy()
+        elif self._ajena():
+            self.cerca, self.corta = self.ahora.copy(), self.ahora.copy()
         elif self.salida:
             self.cerca, self.corta = self.aqui.copy(), self.aqui.copy()
         if self.practica is not None and self.practica.fase is not None:
@@ -678,6 +723,13 @@ class Ramas:
         n = self.sostener()
         if suf.fallo:
             self.intento = 0
+        if self._ajena() and suf.premio > 0 and not self.prueba and (self.actual is not None or antes or self.abre >= self._cada):
+            self.historia.append((self.t, "nada conocido", -1))
+            n += self._cambio(suf, antes)
+            self.lineas |= self.nuevas
+            self.nuevas[:] = False
+            self.extrana = 0
+            return n, True
         if self.reconoce == "ver" and suf.premio > 0 and (self._avisa() is not None if self.contrasta else self._otra_situacion()):
             return n + self._cambio(suf, antes), True
         if self.practica is not None:

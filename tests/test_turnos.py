@@ -101,7 +101,7 @@ def test_sin_marco_no_hay_turnos_y_apagadas_no_estan():
     assert red.ram.turnos is not None or red.ejes is None
 
 
-@pytest.mark.parametrize("cond", ["v05_sep", "v05_tur_sep", "v06_mapa"])
+@pytest.mark.parametrize("cond", ["v05_sep", "v05_tur_sep", "v06_mapa", "v06_nunca"])
 def test_iguales_en_el_nucleo(cond):
     if os.environ.get("OPENBLAS_CORETYPE") != "Haswell":
         pytest.skip("pide OPENBLAS_CORETYPE=Haswell")
@@ -232,3 +232,48 @@ def test_donde_no_hay_actos_opuestos_las_piezas_del_mapa_no_estan():
     assert not {"marco", "marco_ejes", "marco_onda", "averigua"} & set(k)
     r = CerebroTasas(10, 5, Genoma.defecto().valores(), np.random.default_rng(0), **k)
     assert r.ejes is None and r.ram is not None and r.ram.turnos is None
+
+
+def _ramas(**k):
+    from bioelastic.mundo.ramas import Ramas
+    r = Ramas([np.zeros((3, 4))], 13, **{**dict(maximo=8, reconoce="ver", contrasta=True, vuelve=True, nunca_visto=True), **k})
+    r.ojo = 10                                              # tres son la copia del acto
+    return r
+
+
+def _mirar(r, suf, lineas, n: int, acto: int = 0) -> int:
+    """n pasos viendo esas líneas de a una, siempre con el mismo acto. Devuelve cuántas veces abrió otra."""
+    otras = 0
+    for t in range(n):
+        x = np.zeros(13)
+        x[lineas[t % len(lineas)]] = x[10 + acto] = 1.0
+        r.suele(9.0)
+        r.ver(x)
+        otras += r.paso(suf, False, False)[1]
+    return otras
+
+
+def test_no_ver_nada_conocido_es_otra_situacion_aunque_el_acto_sea_el_mismo():
+    from bioelastic.mundo.suficiencia import Suficiencia
+    r, suf = _ramas(), Suficiencia()
+    suf.premio = 1.0
+    assert _mirar(r, suf, [0, 1, 2], 400) == 0
+    assert _mirar(r, suf, [6, 7], 17) == 0                  # todavía no pasó el doble de lo que suele pasar
+    r.vivos[0][...] = 5.0
+    assert _mirar(r, suf, [6, 7], 1) == 1 and [h[1] for h in r.historia].count("nada conocido") == 1
+    assert len(r.R) == 1 and r.actual is None and not r.prueba           # guardó lo que venía aprendiendo y sigue en una copia, sin probar nada
+    assert _mirar(r, suf, [6, 7, 8], 300) == 0              # ya es lo suyo
+    r2 = _ramas(nunca_visto=False)
+    assert _mirar(r2, suf, [0, 1, 2], 400) + _mirar(r2, suf, [6, 7], 300) == 0
+
+
+def test_lo_nuevo_junto_a_lo_conocido_no_es_otra_situacion():
+    """Un juego que cambia de a poco: cada línea nueva llega cuando todavía se ven las de antes."""
+    from bioelastic.mundo.suficiencia import Suficiencia
+    r, suf = _ramas(), Suficiencia()
+    suf.premio = 1.0
+    assert _mirar(r, suf, [0], 200) == 0
+    for k in range(1, 10):
+        assert _mirar(r, suf, [k - 1, k], 60) == 0
+    with pytest.raises(ValueError, match="nunca_visto"):
+        _ramas(reconoce="ahora", contrasta=False, vuelve=False)

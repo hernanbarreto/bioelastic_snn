@@ -33,6 +33,8 @@ pub struct ConfRamas {
     pub turnos: bool,
     /// Los turnos, solo si lo que ve no es lo normal de ninguna otra guardada.
     pub turnos_en_lo_nuevo: bool,
+    /// Ver algo que no vio nunca en esta rama durante el doble de lo que suele pasar entre dos consecuencias es otra situación.
+    pub nunca_visto: bool,
     /// Al abrir otra rama, el marco vuelve a ver qué líneas son lugares de una misma cosa.
     pub separa: bool,
     pub mantiene: bool,
@@ -61,6 +63,7 @@ impl Default for ConfRamas {
             vuelve: false,
             turnos: false,
             turnos_en_lo_nuevo: false,
+            nunca_visto: false,
             separa: false,
             mantiene: false,
             igual: 0.08,
@@ -335,6 +338,14 @@ pub struct Ramas {
     van: f64,
     muestras: VecDeque<f64>,
     piso: f64,
+    nunca_visto: bool,
+    /// Las líneas que no son la copia del acto; las que vio en esta rama; pasos seguidos sin ver ninguna de esas, y cuántos hacen falta (0: no lo sabe).
+    pub ojo: usize,
+    lineas: Vec<bool>,
+    /// Las que ve desde que no ve ninguna de esas.
+    nuevas_l: Vec<bool>,
+    extrana: u64,
+    pide: u64,
     contadas: u64,
     lejos: u32,
     cada: u64,
@@ -450,6 +461,12 @@ impl Ramas {
             van: 0.0,
             muestras: VecDeque::with_capacity(16),
             piso: f64::INFINITY,
+            nunca_visto: c.nunca_visto,
+            ojo: lineas,
+            lineas: vec![false; lineas],
+            nuevas_l: vec![false; lineas],
+            extrana: 0,
+            pide: 0,
             contadas: 0,
             lejos: 0,
             cada: c.tau_corto as u64,
@@ -487,6 +504,9 @@ impl Ramas {
                 a_l = a_l.max(1.0 / (self.abre + self.cada) as f64);
             }
             media(&mut self.corta, &self.xn, self.a_c);
+        }
+        if self.nunca_visto {
+            self.reparar();
         }
         media(&mut self.cerca, &self.xn, a_c);
         if self.contrasta {
@@ -858,7 +878,40 @@ impl Ramas {
         c
     }
 
+    /// Cuánto suele pasar entre dos consecuencias: lo sabe la red.
+    pub fn suele(&mut self, intervalo: f64) {
+        if self.nunca_visto && self.extrana == 0 {
+            self.pide = (2.0 * intervalo).ceil() as u64;
+        }
+    }
+
+    /// ¿Hace cuánto que no ve ninguna línea conocida? Si vuelve a ver una, lo que vio en el medio también es de acá.
+    fn reparar(&mut self) {
+        let x = &self.xn[..self.ojo];
+        if !x.iter().any(|x| *x > 0.0) {
+            return;
+        }
+        if self.lineas.iter().any(|l| *l) && !self.lineas.iter().zip(x).any(|(l, x)| *l && *x > 0.0) {
+            self.extrana += 1;
+            self.nuevas_l.iter_mut().zip(x).for_each(|(l, x)| *l |= *x > 0.0);
+            return;
+        }
+        self.extrana = 0;
+        self.lineas.iter_mut().zip(x).zip(&mut self.nuevas_l).for_each(|((l, x), n)| *l |= std::mem::take(n) || *x > 0.0);
+    }
+
+    fn ajena(&self) -> bool {
+        self.nunca_visto && self.pide > 0 && self.extrana >= self.pide
+    }
+
+    /// ¿Esa guardada vio alguna vez algo de lo que se ve ahora? Si no, a prueba no puede servir. Solo se pregunta si esto es de otra situación.
+    fn conoce(&self, i: usize) -> bool {
+        !self.ajena() || self.xn[..self.ojo].iter().zip(&self.todas[i].visto).any(|(x, v)| *x > 0.0 && *v > 0.0)
+    }
+
     fn desde(&mut self, visto: &[f64]) {
+        self.lineas.clear();
+        self.lineas.extend(visto[..self.ojo].iter().map(|v| *v > 0.0));
         self.casos.clear();
         self.lados.clear();
         self.propio.copy_from_slice(visto);
@@ -874,6 +927,9 @@ impl Ramas {
     }
 
     fn normal(&self, v: &[f64], i: usize) -> bool {
+        if !self.conoce(i) {
+            return false;
+        }
         let r = &self.todas[i];
         r.rango.is_some_and(|g| parecido(v, &r.visto) >= g)
     }
@@ -935,7 +991,7 @@ impl Ramas {
             // las que se guardaron viendo esto; si ninguna, las que dejó `recordar`
             let probada = |i: usize| self.vino == Some(i) || self.aguante.iter().any(|q| q.1 == i);
             let c: Vec<usize> = self.r.iter().copied().filter(|&i| !probada(i) && self.normal(&self.cerca, i)).collect();
-            self.cola = if c.is_empty() { self.cola.iter().copied().filter(|&i| !probada(i)).collect() } else { self.entre_iguales(c) };
+            self.cola = if c.is_empty() { self.cola.iter().copied().filter(|&i| !probada(i) && self.conoce(i)).collect() } else { self.entre_iguales(c) };
             if self.cola.is_empty() {
                 return self.a_aprender(v);
             }
@@ -1064,11 +1120,18 @@ impl Ramas {
             self.intento = 0;
         }
         let aviso = if self.contrasta { self.avisa() } else { None };
-        if self.reconoce == Reconoce::Ver && suf.premio > 0.0 && if self.contrasta { aviso.is_some() } else { self.otra_situacion() } {
+        let ajena = self.ajena() && suf.premio > 0.0 && !self.prueba && (self.actual.is_some() || antes || self.abre >= self.cada);
+        if ajena {
+            self.historia.push((self.t, "nada conocido", -1));
+        }
+        if ajena || self.reconoce == Reconoce::Ver && suf.premio > 0.0 && if self.contrasta { aviso.is_some() } else { self.otra_situacion() } {
             // cambió el desafío, y no hizo falta fallar: lo que se ve es de otra
             if let Some((i, _)) = aviso {
                 self.cerca.clone_from(&self.todas[i].visto);
                 self.corta.clone_from(&self.todas[i].visto);
+            } else if ajena {
+                self.cerca.iter_mut().zip(&self.xn).for_each(|(c, x)| *c = *x as f64);
+                self.corta.clone_from(&self.cerca);
             } else if self.salida > 0 {
                 self.cerca.copy_from_slice(&self.aqui);
                 self.corta.copy_from_slice(&self.aqui);
@@ -1095,7 +1158,12 @@ impl Ramas {
                 self.partida = self.actual;
                 self.aviso = aviso;
             }
-            return (n + (m + self.recordar(v, suf)) as f64, true);
+            m += self.recordar(v, suf);
+            if ajena {
+                self.lineas.iter_mut().zip(&mut self.nuevas_l).for_each(|(l, n)| *l |= std::mem::take(n));
+                self.extrana = 0;
+            }
+            return (n + m as f64, true);
         }
         if let Some(mut p) = self.practica.take() {
             let q = p.paso(self, v, suf, antes, sabe);

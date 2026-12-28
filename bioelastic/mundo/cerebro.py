@@ -810,6 +810,7 @@ class CerebroTasas(AprendizTresFactores):
                 kr["semilla"] = semilla
             self.ram = Ramas(self.sinapsis_de_rama(donde), self.red.sizes[0], **kr)
             self.ram.decide = self._decide_rama
+            self.ram.ojo = len(self.sentidos) - n_acciones
             if self.suf.evidencia and self.ram_accion:
                 raise ValueError("evidencia con ramas: solo en toda la red")
             if self.ram.con_turnos and self.ejes is not None:           # sin marco no hay cómo leer lo de otra rama
@@ -1398,6 +1399,8 @@ class CerebroTasas(AprendizTresFactores):
         if self.capa_rala is not None:
             xr = self.capa_rala(xr)
         if self.ram is not None:
+            if self.ram.nunca_visto:
+                self.ram.suele(self.intervalo)
             n = self.ram.ver(xr)
             self._syn += n
             self.cuenta["syn_ramas"] += n
