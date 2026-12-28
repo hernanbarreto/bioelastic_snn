@@ -2897,3 +2897,151 @@ carro v030 61579
 carro v04 61579
 carro v04_red 61579
 carro v04_red_suf 61579
+carro v04_red_fallo 61579
+carro v030 61580
+carro v04 61580
+carro v04_red 61580
+carro v04_red_suf 61580
+carro v04_red_fallo 61580
+carro v030 61581
+carro v04 61581
+carro v04_red 61581
+carro v04_red_suf 61581
+carro v04_red_fallo 61581
+carro v030 61582
+carro v04 61582
+carro v04_red 61582
+carro v04_red_suf 61582
+carro v04_red_fallo 61582
+carro v030 61583
+carro v04 61583
+carro v04_red 61583
+carro v04_red_suf 61583
+carro v04_red_fallo 61583
+carro v030 61584
+carro v04 61584
+carro v04_red 61584
+carro v04_red_suf 61584
+carro v04_red_fallo 61584
+carro v030 61585
+carro v04 61585
+carro v04_red 61585
+carro v04_red_suf 61585
+carro v04_red_fallo 61585
+carro v030 61586
+carro v04 61586
+carro v04_red 61586
+carro v04_red_suf 61586
+carro v04_red_fallo 61586
+carro v030 61587
+carro v04 61587
+carro v04_red 61587
+carro v04_red_suf 61587
+carro v04_red_fallo 61587
+carro v030 61588
+carro v04 61588
+carro v04_red 61588
+carro v04_red_suf 61588
+carro v04_red_fallo 61588
+carro v030 61589
+carro v04 61589
+carro v04_red 61589
+carro v04_red_suf 61589
+carro v04_red_fallo 61589
+carro v030 61590
+carro v04 61590
+carro v04_red 61590
+carro v04_red_suf 61590
+carro v04_red_fallo 61590
+carro v030 61591
+carro v04 61591
+carro v04_red 61591
+carro v04_red_suf 61591
+carro v04_red_fallo 61591
+carro v030 61592
+carro v04 61592
+carro v04_red 61592
+carro v04_red_suf 61592
+carro v04_red_fallo 61592
+carro v030 61593
+carro v04 61593
+carro v04_red 61593
+carro v04_red_suf 61593
+carro v04_red_fallo 61593
+carro v030 61594
+carro v04 61594
+carro v04_red 61594
+carro v04_red_suf 61594
+carro v04_red_fallo 61594
+carro v030 61595
+carro v04 61595
+carro v04_red 61595
+carro v04_red_suf 61595
+carro v04_red_fallo 61595
+carro v030 61596
+carro v04 61596
+carro v04_red 61596
+carro v04_red_suf 61596
+carro v04_red_fallo 61596
+carro v030 61597
+carro v04 61597
+carro v04_red 61597
+carro v04_red_suf 61597
+carro v04_red_fallo 61597
+carro v030 61598
+carro v04 61598
+carro v04_red 61598
+carro v04_red_suf 61598
+carro v04_red_fallo 61598
+carro v030 61599
+carro v04 61599
+carro v04_red 61599
+carro v04_red_suf 61599
+carro v04_red_fallo 61599
+
+== desafios, 200 vidas por brazo
+   cinco_fases {'v030': -83423.0, 'v04': -59182.0, 'v04_red': -78309.0, 'v04_red_suf': -75520.0, 'v04_red_fallo': -73376.0}
+   rapidez_carro {'v030': -8379.4, 'v04': -6333.5, 'v04_red': -6996.5, 'v04_red_suf': -6996.5, 'v04_red_fallo': -6830.5}
+   rapidez_bajo {'v030': -27474.0, 'v04': -17058.0, 'v04_red': -22364.0, 'v04_red_suf': -21192.0, 'v04_red_fallo': -20684.0}
+   rapidez_alto {'v030': -27593.0, 'v04': -19806.0, 'v04_red': -30557.0, 'v04_red_suf': -29511.0, 'v04_red_fallo': -29175.0}
+   acierto {'v030': 0.87341, 'v04': 0.897, 'v04_red': 0.88229, 'v04_red_suf': 0.88152, 'v04_red_fallo': 0.88073}
+   final {'v030': 0.88806, 'v04': 0.90248, 'v04_red': 0.8834, 'v04_red_suf': 0.89475, 'v04_red_fallo': 0.88639}
+   gasto {'v030': -0.00049021, 'v04': -0.00043782, 'v04_red': -0.00015642, 'v04_red_suf': -0.00014921, 'v04_red_fallo': -0.00031419}
+   v04 contra v030: cinco_fases +2.424e+04 [+1.895e+04, +2.953e+04] MEJOR · rapidez_carro +2046 [+1626, +2465] MEJOR · rapidez_bajo +1.042e+04 [+8342, +1.249e+04] MEJOR · rapidez_alto +7787 [+3757, +1.182e+04] MEJOR · acierto +0.02359 [+0.01079, +0.0364] MEJOR · final +0.01441 [-0.003857, +0.03268] · gasto +5.239e-05 [+4.187e-05, +6.291e-05] MEJOR
+   v04_red contra v04: cinco_fases -1.913e+04 [-2.32e+04, -1.506e+04] PEOR · rapidez_carro -663 [-1011, -315.2] PEOR · rapidez_bajo -5305 [-6808, -3803] PEOR · rapidez_alto -1.075e+04 [-1.402e+04, -7484] PEOR · acierto -0.01471 [-0.02557, -0.003842] PEOR · final -0.01907 [-0.03541, -0.002744] PEOR · gasto +0.0002814 [+0.0002748, +0.000288] MEJOR
+   v04_red contra v030: cinco_fases +5114 [-452.1, +1.068e+04] · rapidez_carro +1383 [+940.8, +1825] MEJOR · rapidez_bajo +5110 [+2917, +7304] MEJOR · rapidez_alto -2964 [-7150, +1222] · acierto +0.008888 [-0.002809, +0.02058] · final -0.004661 [-0.02218, +0.01286] · gasto +0.0003338 [+0.0003236, +0.000344] MEJOR
+   v04_red_suf contra v04: cinco_fases -1.634e+04 [-2.012e+04, -1.255e+04] PEOR · rapidez_carro -663 [-1011, -315.2] PEOR · rapidez_bajo -4134 [-5586, -2682] PEOR · rapidez_alto -9704 [-1.291e+04, -6501] PEOR · acierto -0.01548 [-0.02587, -0.005084] PEOR · final -0.00773 [-0.02316, +0.007702] · gasto +0.0002886 [+0.0002822, +0.000295] MEJOR
+   v04_red_suf contra v030: cinco_fases +7903 [+2788, +1.302e+04] MEJOR · rapidez_carro +1383 [+940.8, +1825] MEJOR · rapidez_bajo +6282 [+4130, +8433] MEJOR · rapidez_alto -1918 [-5914, +2078] · acierto +0.008116 [-0.003452, +0.01968] · final +0.006683 [-0.01075, +0.02412] · gasto +0.000341 [+0.0003307, +0.0003513] MEJOR
+   v04_red_fallo contra v04: cinco_fases -1.419e+04 [-1.835e+04, -1.004e+04] PEOR · rapidez_carro -497.1 [-820.5, -173.7] PEOR · rapidez_bajo -3626 [-5049, -2204] PEOR · rapidez_alto -9369 [-1.259e+04, -6147] PEOR · acierto -0.01627 [-0.02698, -0.005558] PEOR · final -0.01609 [-0.03196, -0.0002164] PEOR · gasto +0.0001236 [+0.0001157, +0.0001316] MEJOR
+   v04_red_fallo contra v030: cinco_fases +1.005e+04 [+4673, +1.542e+04] MEJOR · rapidez_carro +1549 [+1116, +1981] MEJOR · rapidez_bajo +6790 [+4533, +9046] MEJOR · rapidez_alto -1582 [-5729, +2564] · acierto +0.007327 [-0.004226, +0.01888] · final -0.001674 [-0.02091, +0.01756] · gasto +0.000176 [+0.0001653, +0.0001868] MEJOR
+   v04_red_fallo contra v04_red: cinco_fases +4933 [+317.8, +9547] MEJOR · rapidez_carro +166 [-115, +447] · rapidez_bajo +1679 [-13.31, +3372] · rapidez_alto +1382 [-2277, +5040] · acierto -0.001561 [-0.01084, +0.007717] · final +0.002987 [-0.01382, +0.0198] · gasto -0.0001578 [-0.0001626, -0.000153] PEOR
+   v04_red_fallo contra v04_red_suf: cinco_fases +2144 [-2148, +6435] · rapidez_carro +166 [-115, +447] · rapidez_bajo +508 [-1092, +2108] · rapidez_alto +335.4 [-3014, +3684] · acierto -0.0007889 [-0.009805, +0.008228] · final -0.008358 [-0.02295, +0.006239] · gasto -0.000165 [-0.0001698, -0.0001601] PEOR
+
+== calle, 200 vidas por brazo
+   rapidez_cruce {'v030': -17364.0, 'v04': -9166.8, 'v04_red': -15051.0, 'v04_red_suf': -13965.0, 'v04_red_fallo': -11129.0}
+   primeros {'v030': 0.87012, 'v04': 0.93537, 'v04_red': 0.967, 'v04_red_suf': 0.96762, 'v04_red_fallo': 0.9855}
+   volver {'v030': -14797.0, 'v04': -8896.7, 'v04_red': -8778.1, 'v04_red_suf': -8496.4, 'v04_red_fallo': -7180.0}
+   gasto {'v030': -0.00047031, 'v04': -0.00055251, 'v04_red': -0.00013685, 'v04_red_suf': -0.00011128, 'v04_red_fallo': -0.00016735}
+   v04 contra v030: rapidez_cruce +8198 [+5509, +1.089e+04] MEJOR · primeros +0.06525 [+0.03229, +0.09821] MEJOR · volver +5900 [+3400, +8401] MEJOR · gasto -8.22e-05 [-9.774e-05, -6.667e-05] PEOR
+   v04_red contra v04: rapidez_cruce -5884 [-8383, -3385] PEOR · primeros +0.03162 [+0.00644, +0.05681] MEJOR · volver +118.6 [-1638, +1875] · gasto +0.0004157 [+0.000403, +0.0004283] MEJOR
+   v04_red contra v030: rapidez_cruce +2313 [-1178, +5805] · primeros +0.09688 [+0.06729, +0.1265] MEJOR · volver +6019 [+3518, +8520] MEJOR · gasto +0.0003335 [+0.0003195, +0.0003474] MEJOR
+   v04_red_suf contra v04: rapidez_cruce -4798 [-7314, -2282] PEOR · primeros +0.03225 [+0.006213, +0.05829] MEJOR · volver +400.3 [-1397, +2198] · gasto +0.0004412 [+0.0004286, +0.0004539] MEJOR
+   v04_red_suf contra v030: rapidez_cruce +3399 [+87.75, +6711] MEJOR · primeros +0.0975 [+0.06755, +0.1274] MEJOR · volver +6301 [+3810, +8792] MEJOR · gasto +0.000359 [+0.0003451, +0.0003729] MEJOR
+   v04_red_fallo contra v04: rapidez_cruce -1962 [-3688, -236.3] PEOR · primeros +0.05013 [+0.02741, +0.07284] MEJOR · volver +1717 [+305.6, +3128] MEJOR · gasto +0.0003852 [+0.0003702, +0.0004001] MEJOR
+   v04_red_fallo contra v030: rapidez_cruce +6235 [+3335, +9136] MEJOR · primeros +0.1154 [+0.08816, +0.1426] MEJOR · volver +7617 [+5265, +9970] MEJOR · gasto +0.000303 [+0.0002868, +0.0003191] MEJOR
+   v04_red_fallo contra v04_red: rapidez_cruce +3922 [+1533, +6311] MEJOR · primeros +0.0185 [+0.004553, +0.03245] MEJOR · volver +1598 [+209.4, +2987] MEJOR · gasto -3.05e-05 [-3.853e-05, -2.247e-05] PEOR
+   v04_red_fallo contra v04_red_suf: rapidez_cruce +2836 [+504.8, +5167] MEJOR · primeros +0.01788 [+0.003796, +0.03195] MEJOR · volver +1316 [-48.97, +2682] · gasto -5.608e-05 [-6.259e-05, -4.956e-05] PEOR
+
+== carro, 200 vidas por brazo
+   rapidez {'v030': -17463.0, 'v04': -27387.0, 'v04_red': -26442.0, 'v04_red_suf': -26442.0, 'v04_red_fallo': -25685.0}
+   final {'v030': 411.3, 'v04': 449.7, 'v04_red': 439.28, 'v04_red_suf': 439.26, 'v04_red_fallo': 429.93}
+   gasto {'v030': -0.00093822, 'v04': -0.00073589, 'v04_red': -0.00027755, 'v04_red_suf': -0.000277, 'v04_red_fallo': -0.00072138}
+   v04 contra v030: rapidez -9924 [-1.069e+04, -9159] PEOR · final +38.4 [+31.44, +45.37] MEJOR · gasto +0.0002023 [+0.0001772, +0.0002275] MEJOR
+   v04_red contra v04: rapidez +944.5 [+500.6, +1388] MEJOR · final -10.42 [-14.28, -6.557] PEOR · gasto +0.0004583 [+0.000441, +0.0004757] MEJOR
+   v04_red contra v030: rapidez -8980 [-9670, -8289] PEOR · final +27.98 [+20.52, +35.44] MEJOR · gasto +0.0006607 [+0.0006351, +0.0006863] MEJOR
+   v04_red_suf contra v04: rapidez +944.3 [+500.4, +1388] MEJOR · final -10.44 [-14.3, -6.581] PEOR · gasto +0.0004589 [+0.0004415, +0.0004762] MEJOR
+   v04_red_suf contra v030: rapidez -8980 [-9670, -8289] PEOR · final +27.97 [+20.51, +35.42] MEJOR · gasto +0.0006612 [+0.0006356, +0.0006869] MEJOR
+   v04_red_fallo contra v04: rapidez +1701 [+1218, +2185] MEJOR · final -19.77 [-23.8, -15.74] PEOR · gasto +1.451e-05 [-3.451e-06, +3.248e-05]
+   v04_red_fallo contra v030: rapidez -8223 [-8913, -7532] PEOR · final +18.64 [+11.18, +26.09] MEJOR · gasto +0.0002168 [+0.0001913, +0.0002424] MEJOR
+   v04_red_fallo contra v04_red: rapidez +757 [+528.1, +985.9] MEJOR · final -9.347 [-12.42, -6.272] PEOR · gasto -0.0004438 [-0.0004535, -0.0004342] PEOR
+   v04_red_fallo contra v04_red_suf: rapidez +757.2 [+528.3, +986.1] MEJOR · final -9.33 [-12.41, -6.255] PEOR · gasto -0.0004444 [-0.000454, -0.0004348] PEOR
