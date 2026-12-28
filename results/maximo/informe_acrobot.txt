@@ -1,0 +1,12 @@
+## entera_mej_has contra v04
+  final                            n100 -99.82 contra -96.66  mejora -3.165 [-8.076, 1.745] no daña
+  media                            n100 -135 contra -136.1  mejora 1.12 [-5.582, 7.822] no daña
+  gasto                            n100 0.0006291 contra 0.0009463  mejora 0.0003172 [0.0003007, 0.0003337] gana
+## entera_mej_has contra entera
+  final                            n100 -99.82 contra -110.6  mejora 10.82 [4.273, 17.36] gana
+  media                            n100 -135 contra -148.2  mejora 13.28 [5.526, 21.04] gana
+  gasto                            n100 0.0006291 contra 0.0005666  mejora -6.25e-05 [-7.54e-05, -4.961e-05] daña
+## entera contra v04
+  final                            n100 -110.6 contra -96.66  mejora -13.98 [-20.14, -7.824] daña
+  media                            n100 -148.2 contra -136.1  mejora -12.16 [-19.8, -4.524] duda
+  gasto                            n100 0.0005666 contra 0.0009463  mejora 0.0003797 [0.0003643, 0.000395] gana
