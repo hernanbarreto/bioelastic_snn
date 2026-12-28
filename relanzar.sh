@@ -21,4 +21,4 @@ lanzar() { # carpeta, cola, registro
 # lista (28-12): lanzar turnos cola_turnos.sh results/turnos/cola.log              # separar y turnos sobre la 0.5.0; por el candado de transferencia
 # lista (28-12): lanzar onda cola_mapa.sh results/mapa/cola.log                    # ubicarse y elegir sobre la 0.6.0; por el candado de transferencia
 # la candidata a 0.6.0 en W4, 600 pares (la cola lleva argumento: no pasa por lanzar)
-pgrep -f "cola_riesgo.sh" >/dev/null || ( cd /home/claude/wt/w4 && setsid nohup bash experiments/cola_riesgo.sh w4 >> results/conjunta/cola_riesgo.log 2>&1 < /dev/null & )
+# lista (28-12), no pasó: pgrep -f "cola_riesgo.sh" >/dev/null || ( cd /home/claude/wt/w4 && setsid nohup bash experiments/cola_riesgo.sh w4 >> results/conjunta/cola_riesgo.log 2>&1 < /dev/null & )
