@@ -1424,7 +1424,7 @@ class CerebroTasas(AprendizTresFactores):
             self.cuenta["syn_marco"] = self.cuenta.get("syn_marco", 0.0) + n
             if self.ram is not None and self.ram.actos is not None:
                 m = self.ram.actos
-                m.ahora(self.suf.cerrada, self.ram.prueba)
+                m.ahora(self.suf.cerrada, self.ram.prueba or not self.ram.suelta)
                 tanteaba = m.tanteo is not None
                 for v, c, peso in self.ejes.efectos:
                     self._mis_actos(m, v, c, peso)

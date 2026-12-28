@@ -33,6 +33,11 @@ pub struct Actos {
     /// Lo que sabe alcanza; alcanzaba, y no se tanteó desde entonces; está probando una rama.
     alcanza: bool,
     sabia: bool,
+    conocia: Vec<bool>,
+    vio: Vec<bool>,
+    rato: usize,
+    /// Lo más que la llevó a tantear por nada: es lo que tiene que superar la próxima.
+    engano: f64,
     /// Hace cuántos pasos que no alcanza.
     hace: usize,
     buscando: bool,
@@ -83,6 +88,10 @@ impl Actos {
             tantea,
             alcanza: false,
             sabia: false,
+            conocia: vec![false; lineas],
+            vio: vec![false; lineas],
+            rato: 0,
+            engano: 0.0,
             hace: 0,
             buscando: false,
             quieto: 0.0,
@@ -178,15 +187,28 @@ impl Actos {
         if self.reasigna(&s[..self.otras.len()]) {
             return true;
         }
-        if self.tantea && self.sabia && !self.alcanza && !self.buscando && self.quieto > (VEINTE as f64 * self.total).ln().max(*self.marca.last().unwrap()) {
+        if self.tantea && self.sabia && !self.alcanza && !self.buscando && self.quieto > (VEINTE as f64 * self.total).ln().max(*self.marca.last().unwrap()).max(self.engano)
+            && 2 * self.ultimos.iter().filter(|u| self.conocia[u.0]).count() > self.ultimos.len()
+        {
             self.tanteo = Some((vec![0.0; 1 + self.otras.len()], 0, self.quieto));
             self.sabia = false;
         }
         false
     }
 
-    /// Si lo que sabe alcanza, y si está probando una rama: ahí los fallos juzgan a la rama y no se tantea.
+    /// Si lo que sabe alcanza, y si todavía está recordando: primero prueba lo que ya sabe, y recién si nada alcanza duda de sus actos.
     pub fn ahora(&mut self, alcanza: bool, buscando: bool) {
+        if alcanza {
+            // las líneas que ya había visto hace rato, no las de la situación que recién aparece
+            self.rato += 1;
+            if self.rato >= HASTA {
+                self.rato = 0;
+                self.conocia.copy_from_slice(&self.vio);
+                for (c, v) in self.vio.iter_mut().zip(self.vistos[self.n..].chunks(self.n)) {
+                    *c = v.iter().sum::<f64>() > 0.0;
+                }
+            }
+        }
         (self.alcanza, self.buscando) = (alcanza, buscando);
         self.hace = if alcanza { 0 } else { self.hace + 1 };
         self.sabia = (self.sabia || alcanza) && self.hace <= HASTA; // más tarde ya está aprendiendo otra cosa
@@ -234,14 +256,14 @@ impl Actos {
         self.de_nuevo();
         if !gana || q == 0 {
             // nada había cambiado, o no hay cómo saberlo
-            let m = self.marca.last_mut().unwrap();
-            *m = m.max(desde);
+            self.engano = self.engano.max(desde);
             return false;
         }
         let antes = self.mapa.clone();
         for (b, &j) in self.otras[q - 1].iter().enumerate() {
             self.mapa[j] = antes[b];
         }
+        self.prueba = Some((antes, 0.0, q - 1, desde)); // y queda a prueba, como cualquier cambio
         self.cambio = true;
         true
     }

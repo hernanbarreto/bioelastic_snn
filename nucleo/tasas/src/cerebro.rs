@@ -1333,7 +1333,8 @@ impl Cerebro {
             self.syn += k;
             self.cuenta.syn_marco += k;
             if let Some(r) = self.ramas.as_mut() {
-                r.actos.ahora(self.suf.as_ref().is_some_and(|s| s.cerrada), r.prueba);
+                let recuerda = r.prueba || !r.suelta();
+                r.actos.ahora(self.suf.as_ref().is_some_and(|s| s.cerrada), recuerda);
                 let tanteaba = r.actos.tanteo.is_some();
                 for (v, c, peso) in m.efectos.drain(..) {
                     if !r.actos.vive(v, r.actos.hizo, c, peso) {
