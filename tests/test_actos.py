@@ -80,8 +80,10 @@ def test_a_prueba_lo_firme_es_lo_de_antes():
     assert f.red.firme() is None
 
 
-def _criterios():
+@pytest.fixture
+def criterios(monkeypatch):
     import exp_desafios as X
+    monkeypatch.setattr(X, "CONDICIONES", dict(X.CONDICIONES))
     C = X.criterios()
     d = dict(juego="atrapar", racha=15, tope=2500, quedarse=1500)
     C["desafios"].update(a=dict(d, tope=5000), e=dict(d, actos=[2, 1, 0]), c=dict(d, actos=[1, 2, 0]), carro=dict(C["desafios"]["carro"], tope=2000))
@@ -99,9 +101,9 @@ def _nucleo():
         pytest.skip("sin núcleo")
 
 
-def test_iguales_en_el_nucleo():
+def test_iguales_en_el_nucleo(criterios):
     _nucleo()
-    X, C = _criterios()
+    X, C = criterios
     a, b = X.vivir("corto", "_actos", 3, C), X.vivir_nucleo("corto", "_actos", 3, C)
     for r in (a, b):
         for k in ("segundos", "motor", "codigo"):
@@ -110,8 +112,8 @@ def test_iguales_en_el_nucleo():
     assert json.loads(json.dumps(a)) == json.loads(json.dumps(b))
 
 
-def test_pide_el_marco_por_rama():
-    X, C = _criterios()
+def test_pide_el_marco_por_rama(criterios):
+    X, C = criterios
     X.CONDICIONES["_sin"] = {**X.CONDICIONES["_actos"], "marco_rama": False}
     with pytest.raises(ValueError, match="actos"):
         X.vivir("corto", "_sin", 3, C)
