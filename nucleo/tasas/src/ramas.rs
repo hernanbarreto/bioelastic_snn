@@ -170,6 +170,8 @@ pub struct Rama {
     k: i64,
     vueltas: i32,
     rango: Option<f64>,
+    /// Cuál de las cuentas es la suya.
+    cuenta: usize,
     /// Percepciones de su situación.
     casos: Vec<Vec<u8>>,
     /// Búsquedas seguidas en que se la probó y no se la eligió.
@@ -310,6 +312,9 @@ pub struct Ramas {
     pub todas: Vec<Rama>,
     pub r: Vec<usize>,
     pub actual: Option<usize>,
+    /// Con cada rama abierta, cuánto le pasa lo malo y lo peor que le fue; y cuál es la de la abierta. Una copia nueva empieza de cero.
+    pub cuentas: Vec<[f64; 2]>,
+    pub cuenta: usize,
     pub prueba: bool,
     cola: Vec<usize>,
     aguante: Vec<(f64, usize)>,
@@ -421,6 +426,8 @@ impl Ramas {
             todas: Vec::new(),
             r: Vec::new(),
             actual: None,
+            cuentas: vec![[0.0; 2]],
+            cuenta: 0,
             prueba: false,
             cola: Vec::new(),
             aguante: Vec::new(),
@@ -730,6 +737,7 @@ impl Ramas {
                     k: 0,
                     vueltas: 0,
                     rango: None,
+                    cuenta: self.cuenta,
                     casos: Vec::new(),
                     saltos: 0,
                     iguales: std::mem::take(&mut self.heredadas),
@@ -756,6 +764,7 @@ impl Ramas {
         if self.reconoce != Reconoce::No && self.contadas >= self.minimo {
             self.todas[i].rango = Some(self.piso);
         }
+        self.todas[i].cuenta = self.cuenta;
         if self.mantiene {
             self.todas[i].casos = self.casos.iter().cloned().collect();
         }
@@ -775,6 +784,7 @@ impl Ramas {
         v.poner(&self.todas[i].pesos);
         let visto = self.todas[i].visto.clone();
         self.abierta = self.t;
+        self.cuenta = self.todas[i].cuenta;
         self.desde(&visto);
         self.n
     }
@@ -928,6 +938,10 @@ impl Ramas {
             && self.dejada != Some(mejor)
             && (mejor == self.aguante[0].1 || (self.reconoce != Reconoce::No && self.normal(&self.cerca, mejor)));
         self.actual = sigue.then_some(mejor);
+        if !sigue {
+            self.cuentas.push([0.0; 2]);
+            self.cuenta = self.cuentas.len() - 1;
+        }
         self.dejada = None;
         self.prueba = false;
         self.elegida(mejor);
@@ -967,6 +981,10 @@ impl Ramas {
         let es_suya = es_suya && self.dejada == Some(mejor);
         let sigue = !self.todas[mejor].alcanza && (es_suya || self.normal(&self.cerca, mejor));
         self.actual = sigue.then_some(mejor);
+        if !sigue {
+            self.cuentas.push([0.0; 2]);
+            self.cuenta = self.cuentas.len() - 1;
+        }
         if !sigue {
             self.lados.clear();
             self.duena = None;

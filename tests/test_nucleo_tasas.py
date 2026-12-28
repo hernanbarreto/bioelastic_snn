@@ -116,6 +116,21 @@ def test_las_piezas_de_la_conjunta_a_la_vez(mundo, semilla, pasos):
     assert red.gamma != 0.97 or mundo not in ("montana", "carro")
 
 
+@pytest.mark.parametrize("por", ("rama", "sabe"))
+def test_el_azar_que_baja_con_la_cuenta_de_cada_rama(por, monkeypatch):
+    """La vida de dos desafíos y una visita abre ramas, vuelve y empieza copias nuevas."""
+    X = pytest.importorskip("exp_desafios")
+    C = copy.deepcopy(X.criterios())
+    C["guiones"]["corta"] = {"fases": ["carro", "bajo"], "visitas": {"de": ["carro", "bajo"], "rondas": 1, "pasos": 600}, "examen": 200}
+    for d in C["desafios"].values():
+        if "tope" in d:
+            d["tope"], d["quedarse"] = 6000, 500
+    monkeypatch.setitem(X.CONDICIONES, "_por", {**CONJUNTA, "pulso_por": por})
+    a = X.vivir("corta", "_por", 5, C)
+    assert any(q == "aprende" for _, q, _ in a["ramas"])
+    _iguales(a, X.vivir_nucleo("corta", "_por", 5, C))
+
+
 @pytest.mark.parametrize("pieza", PIEZAS)
 def test_cada_pieza(pieza):
     _comparar("carro", 21, 2500, PIEZAS[pieza])

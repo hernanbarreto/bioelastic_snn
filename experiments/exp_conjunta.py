@@ -1,7 +1,7 @@
 """La red conjunta sobre la 0.5.0: el premio por el resultado, el horizonte aprendido, el repaso hacia atrás y el azar que baja, y la misma sin cada una.
 Criterios: experiments/conjunta_criterios.json.
 
-    python experiments/exp_conjunta.py piloto [mundo,...] | leer piloto | verificar
+    python experiments/exp_conjunta.py piloto [mundo,...] | diseno | leer piloto|diseno | verificar
 
 Una vida por archivo, en results/conjunta/<etapa>/<mundo>/<brazo>/s<semilla>.json; retoma.
 """
@@ -34,6 +34,8 @@ def brazo(b: str) -> dict:
     """Los argumentos que van sobre el default 0.5.0."""
     if b == "v05":
         return {}
+    if b.startswith("azar_"):                         # enmienda 1: el azar que baja, por rama
+        return {**brazo("todo"), "pulso_por": b.removeprefix("azar_")}
     fuera = b.removeprefix("sin_") if b != "todo" else None
     if fuera and fuera not in C["piezas"]:
         raise ValueError(b)
@@ -102,11 +104,11 @@ def del_piloto(solo=()) -> dict:
     return {m: (a, a + P["menos_vidas"].get(m, b - a)) for m in P["mundos"] if not solo or m in solo}
 
 
-def leer(etapa: str, mundos: dict) -> dict:
+def leer(etapa: str, mundos: dict, brazos=()) -> dict:
     """Cada medida: la media de los brazos, todo contra la 0.5.0, y todo contra todo menos cada pieza (positivo: con la pieza hay más)."""
     out = {}
     for m, (a, b) in mundos.items():
-        V = {x: {int(f.stem[1:]): json.loads(f.read_text()) for f in (SAL / etapa / m / x).glob("s*.json")} for x in C["brazos"]}
+        V = {x: {int(f.stem[1:]): json.loads(f.read_text()) for f in (SAL / etapa / m / x).glob("s*.json")} for x in brazos or C["brazos"]}
         S = sorted(set.intersection(*(set(v) for v in V.values())))
         if len(S) < b - a:
             print(f"\n== {m}: {len(S)} de {b - a}, sin leer")
@@ -148,6 +150,12 @@ if __name__ == "__main__":
     if q == "piloto":
         correr("piloto", del_piloto(sys.argv[2].split(",") if len(sys.argv) > 2 else ()), C["brazos"])
         leer("piloto", del_piloto())
+    elif q == "diseno" or sys.argv[1:3] == ["leer", "diseno"]:
+        D = C["enmienda_1"]["diseno"]
+        M = {m: (D["semillas"][0], D["semillas"][0] + n) for m, n in D["mundos"].items()}
+        if q == "diseno":
+            correr("diseno", M, D["brazos"])
+        leer("diseno", M, D["brazos"])
     elif q == "leer":
         leer(sys.argv[2], del_piloto())
     else:

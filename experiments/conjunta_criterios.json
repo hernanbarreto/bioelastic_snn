@@ -74,5 +74,35 @@
   "2026-12-28, con el piloto corriendo y sin haberlo leído: el W4 en Rust con el repaso hacia atrás, medido antes de corregir el cobro de spikes enteros, no vale y se rehace acá. El W4 de este piloto y el de la confirmación llevan el código corregido.",
   "2026-12-28, igual: la base cambia en el reposo donde no hay energía que contar. Los mundos de este piloto tienen energía. Cuando cierre se repiten unas vidas por mundo; si salen idénticas, el piloto vale.",
   "2026-12-28, igual, para la confirmación: decide «todo menos una». Si dos piezas hacen lo mismo, queda la más simple. El premio no agrega saber (README 6.42): se queda solo si acelera la secuencia o el Pong que evoluciona."
- ]
+ ],
+ "enmienda_1": {
+  "fecha": "2026-12-28, con once de los doce mundos del piloto leídos y antes de escribir la confirmación",
+  "que_se_vio": "en la familia sin símbolo, con el azar que baja, entre 4 y 6 de cada 20 vidas tardan más de 16 000 pasos en el tercer juego; sin él, ninguna. Las vidas lentas aprenden en una copia nueva con poco azar, porque la cuenta de fallos se compara con lo peor de toda la vida",
+  "variantes": {
+   "azar_rama": "cada rama lleva su cuenta de fallos y lo peor que le fue; una copia nueva empieza de cero, con todo el azar",
+   "azar_sabe": "lo mismo, y además todo el azar mientras lo que sabe no alcanza (sin reposo)"
+  },
+  "diseno": {
+   "semillas": [
+    76020,
+    76060
+   ],
+   "mundos": {
+    "familia_muda": 40,
+    "carro": 20,
+    "secuencia": 20,
+    "pong": 20,
+    "quietud_carro": 20,
+    "atrapar": 20
+   },
+   "brazos": [
+    "v05",
+    "todo",
+    "sin_azar",
+    "azar_rama",
+    "azar_sabe"
+   ]
+  },
+  "como_se_elige": "la que baje el tercer juego de la familia hasta lo que da sin_azar, sin perder lo que el azar que baja gana en CartPole (terminar sin fallar) ni en la secuencia. Si las dos lo hacen, azar_rama, que cambia menos. Si ninguna, el azar que baja se confirma igual que las demás piezas, con la familia entre los mundos que pesan"
+ }
 }

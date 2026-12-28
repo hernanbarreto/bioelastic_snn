@@ -696,8 +696,9 @@ class CerebroTasas(AprendizTresFactores):
         self.t_mal = 0
         self.pulso = float(pulso)       # cuánto azar le queda al elegir cuando no le falta nada (1: el de siempre)
         # de dónde sale lo que falta: energia, la que pierde; fallo, cuánto le pasa lo malo contra lo peor que le fue; ambos, la mayor de
-        # las dos; margen, cuánto se despega su mejor acto
-        if pulso_por not in ("energia", "fallo", "ambos", "margen"):
+        # las dos; margen, cuánto se despega su mejor acto; rama, como fallo pero cada rama con su cuenta, que en una copia nueva empieza de cero;
+        # sabe, igual, y además todo el azar mientras lo que sabe no alcanza
+        if pulso_por not in ("energia", "fallo", "ambos", "margen", "rama", "sabe"):
             raise ValueError(f"pulso_por {pulso_por!r}")
         self.pulso_por, self.fallo, self.fallo_max, self.confianza = pulso_por, 0.0, 0.0, 0.0
         self.rastro_lam = float(rastro_lam)     # 1: todo el camino responde por el final; menos: más, el paso en que el valor cambió
@@ -879,7 +880,7 @@ class CerebroTasas(AprendizTresFactores):
             self.pierde += self.a_sol * (max(-da, 0.0) - self.pierde)
         pasa = E is not None and self._E_prev is not None and E > self._E_prev
         self._hubo = 0
-        if (self.consecuencia or self.suerte or self.rastro > 0 or self.pulso_por in ("fallo", "ambos")) and E is not None and self._E_prev is not None:
+        if (self.consecuencia or self.suerte or self.rastro > 0 or self.pulso_por in ("fallo", "ambos", "rama", "sabe")) and E is not None and self._E_prev is not None:
             # una consecuencia: el mundo dio o quitó bastante más que en un paso cualquiera
             b, s, y = self.precios
             gasto = b + s * self._spk + y * self._syn
@@ -892,6 +893,10 @@ class CerebroTasas(AprendizTresFactores):
             self.t_mal += 1
             self.fallo += (float(self._hubo < 0) - self.fallo) / self.tau
             self.fallo_max = max(self.fallo_max, self.fallo)
+            if self.ram is not None:
+                q = self.ram.cuenta
+                q[0] += (float(self._hubo < 0) - q[0]) / self.tau
+                q[1] = max(q[1], q[0])
             if self._hubo > 0:
                 self.raro, self.t_bien = min(1.0, self.t_bien / self.tau), 0
             elif self._hubo < 0:
@@ -1812,6 +1817,9 @@ class CerebroTasas(AprendizTresFactores):
             if self.pulso_por in ("fallo", "ambos"):
                 f = self.fallo / self.fallo_max if self.fallo_max > 0.0 else 1.0
                 falta = f if self.pulso_por == "fallo" else max(f, falta)
+            elif self.pulso_por in ("rama", "sabe"):
+                f, peor = (self.fallo, self.fallo_max) if self.ram is None else self.ram.cuenta
+                falta = f / peor if peor > 0.0 and (self.pulso_por == "rama" or self._vigila) else 1.0
             elif self.pulso_por == "margen":
                 falta = 1.0 - self.confianza
             temperatura = temperatura * (self.pulso + (1.0 - self.pulso) * falta)

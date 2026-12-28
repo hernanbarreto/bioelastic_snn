@@ -623,6 +623,7 @@ impl Cerebro {
             "fallo" => (true, false, false),
             "ambos" => (true, true, false),
             "margen" => (false, false, true),
+            "rama" | "sabe" => (true, false, false),
             q => return Err(format!("pulso_por {q}")),
         };
         if c.lee_anticipo.k < 0.0 || c.soltar < 0.0 || (c.soltar > 0.0 && c.tau_soltar < 1.0) {
@@ -884,6 +885,11 @@ impl Cerebro {
             self.t_mal += 1;
             self.fallo += ((self.hubo < 0) as u8 as f64 - self.fallo) / self.c.tau;
             self.fallo_max = self.fallo_max.max(self.fallo);
+            if let Some(r) = self.ramas.as_mut() {
+                let q = &mut r.cuentas[r.cuenta];
+                q[0] += ((self.hubo < 0) as u8 as f64 - q[0]) / self.c.tau;
+                q[1] = q[1].max(q[0]);
+            }
             if self.hubo > 0 {
                 self.raro = (self.t_bien as f64 / self.c.tau).min(1.0);
                 self.t_bien = 0;
@@ -1654,7 +1660,10 @@ impl Cerebro {
         if self.c.pulso < 1.0 {
             let mut falta = (-self.c.tau * self.balance / self.g.E_eq).clamp(0.0, 1.0);
             let (fallo, ambos, margen) = self.por;
-            if fallo {
+            if self.c.pulso_por == "rama" || self.c.pulso_por == "sabe" {
+                let [f, peor] = self.ramas.as_ref().map_or([self.fallo, self.fallo_max], |r| r.cuentas[r.cuenta]);
+                falta = if peor > 0.0 && (self.c.pulso_por == "rama" || self.vigila()) { f / peor } else { 1.0 };
+            } else if fallo {
                 let f = if self.fallo_max > 0.0 { self.fallo / self.fallo_max } else { 1.0 };
                 falta = if ambos { f.max(falta) } else { f };
             } else if margen {
