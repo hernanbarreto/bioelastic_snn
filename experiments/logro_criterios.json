@@ -22,11 +22,11 @@
   "acierto": "en CartPole, el intento que llega al límite; en MountainCar y Acrobot, el que llega a la meta; en atrapar, la que atrapa; en Pong, la que devuelve",
   "hambre_voraz": "en la quietud, segunda mitad de la fase quieta: energía de aprender por paso y cambio de lo que decide, contra la misma red sin la pieza"
  },
- "piloto": {"semillas": [63000, 63008], "mundos": ["desafios", "carro", "montana", "acrobot"], "pesos": [2, 6],
+ "piloto": {"semillas": [73000, 73008], "mundos": ["desafios", "carro", "montana", "acrobot"], "pesos": [2, 6],
   "regla": "por forma y horizonte, un solo peso para todos los mundos: el de menor media, entre los cuatro mundos, de pasos hasta dominar sobre los de la misma red sin la pieza; empate a menos de 2 %, el que más sostiene. En ambas, los dos pesos iguales. Las piloto eligen el peso y nada más"},
- "etapa_1": {"brazos": "la 0.4.0 y las tres formas, con los dos horizontes: ocho", "mundos": {"desafios": [63100, 63160], "calle": [63200, 63260], "carro": [63300, 63360], "montana": [63400, 63460], "acrobot": [63500, 63560], "atrapar": [63600, 63660], "pong": [63700, 63760], "quietud": [63800, 63820], "quietud_carro": [63850, 63870]},
+ "etapa_1": {"brazos": "la 0.4.0 y las tres formas, con los dos horizontes: ocho", "mundos": {"desafios": [73100, 73160], "calle": [73200, 73260], "carro": [73300, 73360], "montana": [73400, 73460], "acrobot": [73500, 73560], "atrapar": [73600, 73660], "pong": [73700, 73760], "quietud": [73800, 73820], "quietud_carro": [73850, 73870]},
   "lee": "qué forma y qué horizonte quedan, por la regla 13. Ordena, no confirma"},
- "etapa_2": {"brazos": "la 0.4.0, la forma que quede, y las dos sobre la reducida", "mundos": {"desafios": [64000, 64200], "calle": [64200, 64400], "carro": [64400, 64600], "montana": [64600, 64700], "acrobot": [64700, 64800], "atrapar": [64800, 64900], "pong": [64900, 65100], "w4": [65100, 65500], "quietud": [65500, 65540], "quietud_carro": [65540, 65580]},
+ "etapa_2": {"brazos": "la 0.4.0, la forma que quede, y las dos sobre la reducida", "mundos": {"desafios": [74000, 74200], "calle": [74200, 74400], "carro": [74400, 74600], "montana": [74600, 74700], "acrobot": [74700, 74800], "atrapar": [74800, 74900], "pong": [74900, 75100], "w4": [75100, 75500], "quietud": [75500, 75540], "quietud_carro": [75540, 75580]},
   "decide": "la regla 13 de README 2.5, contra la vigente y en la vida entera: cuánto tarda en dominar, cuánto acierta y sostiene, cuánto conserva y cuánto gasta"},
  "confianza": 0.975
 }
