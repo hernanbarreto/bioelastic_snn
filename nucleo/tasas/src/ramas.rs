@@ -164,6 +164,9 @@ impl Vivos<'_> {
 /// Cuánto acierta una rama en lo suyo, y si lo que pasa ahora se explica mejor con que acierta menos (los resultados de a uno, sin líneas ni juego).
 #[derive(Clone, Default)]
 pub struct Acierta {
+    /// Resultados que faltan para confirmar una caída, y si hace falta confirmarla.
+    duda: u32,
+    confirma: bool,
     mitad: bool,
     /// La media de los últimos veinte, sin contar los veinte más nuevos: el cambio no se compara consigo mismo.
     pub p: f64,
@@ -209,7 +212,26 @@ impl Acierta {
             let x = self.espera.pop_front().unwrap() as u8 as f64;
             self.p += (1.0 / VEINTE).max(1.0 / self.n) * (x - self.p);
         }
-        self.n >= VEINTE && m / PEORES as f64 > VEINTE * self.n
+        let avisa = self.n >= VEINTE && m / PEORES as f64 > VEINTE * self.n;
+        if !self.confirma {
+            return avisa;
+        }
+        // el aviso llega en el peor momento de una racha: decide lo que pasa después, contado de nuevo y sin dejar de aprender
+        if self.duda > 0 {
+            self.duda -= 1;
+            match self.prueba(bien) {
+                Some(false) => return true,
+                Some(true) => self.duda = 0,
+                None => {}
+            }
+            if self.duda == 0 {
+                self.r = [0.0; PEORES];
+            }
+        } else if avisa {
+            self.duda = VEINTE as u32;
+            self.l = [1.0; PEORES];
+        }
+        false
     }
 
     /// ¿Promete más que una nueva, de la que no se sabe nada?
@@ -238,6 +260,7 @@ impl Acierta {
         self.espera.clear();
         self.r = [0.0; PEORES];
         self.l = [1.0; PEORES];
+        self.duda = 0;
     }
 }
 
@@ -522,7 +545,7 @@ impl Ramas {
             vuelve: c.vuelve,
             juzga: c.juzga,
             juzga_v: c.juzga_v,
-            acierta: Acierta { mitad: c.juzga_v & 16 != 0, ..Acierta::default() },
+            acierta: Acierta { mitad: c.juzga_v & 16 != 0, confirma: c.juzga_v & 64 != 0, ..Acierta::default() },
             cayo: None,
             origen: None,
             turnos: None,
@@ -1127,7 +1150,7 @@ impl Ramas {
         self.cayo = None;
         self.origen = None;
         if !sigue {
-            self.acierta = Acierta { mitad: self.juzga_v & 16 != 0, ..Acierta::default() };
+            self.acierta = Acierta { mitad: self.juzga_v & 16 != 0, confirma: self.juzga_v & 64 != 0, ..Acierta::default() };
         }
         self.actual = sigue.then_some(mejor);
         if !sigue {
