@@ -758,7 +758,15 @@ impl Ramas {
         let conocida = self.en_lo_nuevo && self.r.iter().any(|&i| Some(i) != abierta && self.normal(&self.cerca, i));
         self.turnos.as_mut().unwrap().conocida = conocida;
         let ramas = self.r.iter().copied().filter(|&i| Some(i) != abierta);
-        self.turnos.as_mut().unwrap().resultado(cobro, pierde, wa, ramas, |i| &todas[i].pesos.wa[..], todas.len())
+        let antes = self.turnos.as_ref().unwrap().activa;
+        let n = self.turnos.as_mut().unwrap().resultado(cobro, pierde, wa, ramas, |i| &todas[i].pesos.wa[..], todas.len());
+        let ahora = self.turnos.as_ref().unwrap().activa;
+        if n > 0.0 {
+            self.historia.push((self.t, if antes.is_some() && cobro { "turno adopta" } else { "turno a cero" }, -1));
+        } else if antes != ahora {
+            self.historia.push((self.t, if ahora.is_some() { "turno de otra" } else { "turno propio" }, ahora.map_or(-1, |i| i as i64)));
+        }
+        n
     }
 
     // ------------------------------------------------------------------ guardar y abrir

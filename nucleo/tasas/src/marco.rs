@@ -18,6 +18,9 @@ pub struct Ejes {
     pub onda: usize,
     encaja: u8,
     entera: f64,
+    /// Averiguar: cuánto empuja a hacer, frente a una línea, el acto del que todavía no sabe a dónde lleva; y cuántas veces lo hizo ahí (acto x línea).
+    averigua: f64,
+    hizo: Vec<f64>,
     /// Una fila por eje.
     pub w: Vec<f64>,
     /// El control: las coordenadas quedan como nacieron.
@@ -64,6 +67,8 @@ impl Ejes {
             d,
             contrario,
             onda: 0,
+            averigua: std::env::var("AVERIGUA").map_or(0.0, |x| x.parse().unwrap()),
+            hizo: vec![0.0; n_actos * n],
             entera: std::env::var("ENTERA").map_or(0.0, |x| x.parse().unwrap()),
             encaja: std::env::var("ENCAJA").map_or(0, |x| x.parse().unwrap()),
             fija: sorteadas.is_some(),
@@ -175,6 +180,23 @@ impl Ejes {
         k
     }
 
+    /// Lo que falta averiguar de lo que tiene enfrente, por acto: baja con cada vez que lo hizo ahí y termina al saber a dónde lleva.
+    pub fn averiguar(&self, logit: &mut [f64]) {
+        let (n, dd) = (self.n, self.d);
+        let hay = (0..n).filter(|&q| self.antes[q]).count();
+        if self.averigua == 0.0 || !self.hay || hay == 0 {
+            return;
+        }
+        for (a, l) in logit.iter_mut().enumerate().filter(|(a, _)| self.m[a * dd..(a + 1) * dd].iter().any(|x| *x != 0.0)) {
+            for q in (0..n).filter(|&q| self.antes[q]) {
+                let sabe = (0..n).any(|j| j != q && !self.juntas[q * n + j] && self.s[(a * n + q) * n + j].min(self.s[(self.contrario[a] * n + j) * n + q]) >= PASO);
+                if !sabe {
+                    *l += self.averigua / (1.0 + self.hizo[a * n + q]) / hay as f64;
+                }
+            }
+        }
+    }
+
     /// Cuánto encaja la coordenada de una línea con las de sus vecinas: 1 si están a un paso, 0 si no conoce ninguna o no se separó de ellas.
     fn encaje(&self, e: usize, q: usize) -> f64 {
         let (n, dd, mut peor, mut hay) = (self.n, self.d, 0.0f64, false);
@@ -209,6 +231,11 @@ impl Ejes {
             return 0.0;
         }
         let mut k = 0u64;
+        if aprende && self.hay && self.averigua > 0.0 {
+            for v in 0..n {
+                self.hizo[acto * n + v] += self.antes[v] as u8 as f64;
+            }
+        }
         if aprende && self.hay {
             vino.clear();
             vino.extend((0..n).filter(|&i| self.antes[i]));

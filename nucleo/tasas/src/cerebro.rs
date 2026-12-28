@@ -1764,6 +1764,9 @@ impl Cerebro {
         for (l, s) in self.logit.iter_mut().zip(sesgo) {
             *l += s;
         }
+        if let Some(m) = &self.ejes {
+            m.averiguar(&mut self.logit);
+        }
         if self.expl.is_some() {
             let n = self.necesidad_explorar();
             self.n_exp = n;

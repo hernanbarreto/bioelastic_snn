@@ -11,6 +11,7 @@ pub struct Turnos {
     /// La rama que tiene el turno; ninguna, lo propio.
     pub activa: Option<usize>,
     busca: bool,
+    probada: bool,
     /// Lo que ve es lo normal de otra guardada: de eso se ocupan las ramas.
     pub conocida: bool,
     /// Lo propio, y después cada rama: cobró, perdió, y pérdidas seguidas.
@@ -22,7 +23,7 @@ pub struct Turnos {
 
 impl Turnos {
     pub fn nuevos(nf: usize, desde: usize, escala: f64) -> Self {
-        Self { nf, desde, escala, ..Self::default() }
+        Self { nf, desde, escala, probada: std::env::var("PROBADA").is_ok(), ..Self::default() }
     }
 
     pub fn olvidar(&mut self) {
@@ -75,7 +76,12 @@ impl Turnos {
             self.activa = None;
             cambio = del_marco;
         }
-        self.busca |= self.bien >= SEGUIDAS;
+        if self.probada {
+            // lo propio que ya cobró seguido acá sirve: si después pierde, es que se puso difícil
+            self.busca &= self.bien < SEGUIDAS;
+        } else {
+            self.busca |= self.bien >= SEGUIDAS;
+        }
         let mut ramas = ramas.peekable();
         if cobro || !self.busca || self.conocida && self.activa.is_none() || !(pierde || self.mal >= 2) || ramas.peek().is_none() {
             return cambio;
