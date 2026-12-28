@@ -34,7 +34,8 @@
    }
   },
   "vale": "la mejor de las tres semillas a menos de 10 % de la cifra publicada, que sale de un solo agente. Si no llega, se busca el error antes de seguir",
-  "sin_cifra": "AC(λ) y stream AC(λ) no tienen cifra publicada en estos tres. AC(λ) se compara con la versión en NumPy del repositorio en CartPole (README 6.21); stream AC(λ), con el código publicado por sus autores, con los ajustes de ellos"
+  "sin_cifra": "AC(λ) y stream AC(λ) no tienen cifra publicada en estos tres. AC(λ) se compara con la versión en NumPy del repositorio en CartPole (README 6.21); stream AC(λ), con el código publicado por sus autores, con los ajustes de ellos",
+  "enmienda_1": "2026-12-28, antes de elegir ningún ajuste. La comparación de stream AC(λ) contra el código de sus autores no se corrió: queda pendiente de autorización. En su lugar, los dos pasos publicados se comprueban a mano en un test, y se informan CartPole y Acrobot con los ajustes de los autores. Hasta que se haga, el informe dice que stream AC(λ) es una implementación propia sin comparar con la original"
  },
  "desafios": {
   "carro": {

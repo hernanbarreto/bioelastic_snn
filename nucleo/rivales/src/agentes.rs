@@ -835,6 +835,35 @@ mod pruebas {
         }
     }
 
+    /// Un peso y un umbral, dos pasos seguidos, contra las fórmulas publicadas hechas a mano.
+    #[test]
+    fn los_dos_pasos_de_stream() {
+        let nueva = || {
+            let mut m = Mitad::nueva(Red::nueva(vec![1, 1], Act::Fuga, true, Nace::Torch, &mut Azar::nuevo(&[1])));
+            m.red.p.copy_from_slice(&[0.5, -0.25]);
+            m
+        };
+        let cerca = |a: &[f32], b: [f32; 2]| assert!((a[0] - b[0]).abs() < 1e-6 && (a[1] - b[1]).abs() < 1e-6, "{a:?} {b:?}");
+        let mut m = nueva();
+        let paso = PasoStream::Obgd { lr: 1.0, kappa_pi: 3.0, kappa_v: 2.0 };
+        m.g = vec![0.2, 0.1];
+        m.aprender(paso, false, 0.5, -2.0, false);      // traza (0.2, 0.1); 2 · 0.3 · 2 = 1.2 pasa de 1
+        cerca(&m.red.p, [0.5 - 2.0 / 1.2 * 0.2, -0.25 - 2.0 / 1.2 * 0.1]);
+        let p = [m.red.p[0], m.red.p[1]];
+        m.g = vec![0.0, 0.05];
+        m.aprender(paso, true, 0.5, 0.5, true);         // traza (0.1, 0.1); 1 · 0.2 · 3 = 0.6 no pasa
+        cerca(&m.red.p, [p[0] + 0.05, p[1] + 0.05]);
+        cerca(&m.e, [0.0, 0.0]);
+        let mut m = nueva();
+        let paso = PasoStream::Maximo { lr_pi: 0.01, lr_v: 0.03, beta: 0.5 };
+        m.g = vec![0.2, -0.1];
+        m.aprender(paso, true, 0.5, 2.0, false);        // cada peso se mueve lr · signo
+        cerca(&m.red.p, [0.51, -0.26]);
+        m.g = vec![0.0, 0.0];
+        m.aprender(paso, true, 0.5, -1.0, false);       // traza (0.1, -0.05); el mayor, max(0.4/2, 0.1) y max(0.2/2, 0.05)
+        cerca(&m.red.p, [0.51 - 0.01 * 0.5, -0.26 + 0.01 * 0.5]);
+    }
+
     #[test]
     fn normaliza_como_welford() {
         let mut m = Medias::nuevas(1);

@@ -106,6 +106,22 @@ def validar(algos=(), semillas=range(83000, 83003)) -> None:
             print(f"{al:9s} {m:8s} publicado {publicado}  elige lo mejor {[round(r['mejor'], 1) for r in R]}  con su azar {[round(r['azar'], 1) for r in R]}", flush=True)
 
 
+def validar_numpy(semillas=range(83010, 83020)) -> None:
+    """Contra los DQN y AC(lambda) en NumPy del repositorio (README 6.21): la misma entrada, los mismos ajustes y pasos; retorno de los últimos 100 episodios."""
+    q = dict(algo="dqn", ocultas=[128], gamma=0.99, memoria=100_000, lote=32, objetivo=1000, inicio=1000, eps_fin=0.1, cada=1, ajustes=1)
+    a = dict(algo="acl", ocultas=[128], lam=0.8, gamma=0.99, entropia=0.01)
+    for n, m, k, T, antes in (("dqn", "carro", {**q, "lr": 1e-3, "eps_pasos": 10_000.0}, 50_000, [126.4, 158.1, 189.8]),
+                              ("acl", "carro", {**a, "alfa": 2.0 ** -10}, 50_000, [250.9, 272.8, 294.7]),
+                              ("dqn", "montana", {**q, "lr": 3e-4, "eps_pasos": 20_000.0}, 100_000, [-146.5, -142.3, -138.1])):
+        R = []
+        for s in semillas:
+            f = SAL / "validacion" / f"numpy_{n}_{m}_{s}.json"
+            if not f.exists():
+                guardar(f, {"retorno": float(np.mean([e[2] for e in correr([suelta(m, k, s, T)])[0]["episodios"][-100:]]))})
+            R.append(json.loads(f.read_text())["retorno"])
+        print(f"{n} {m}: NumPy {antes[1]} [{antes[0]}, {antes[2]}]; acá {np.mean(R):.1f} ± {1.96 * np.std(R, ddof=1) / len(R) ** 0.5:.1f}", flush=True)
+
+
 # ---------------------------------------------------------------------- los mundos y lo que se mide, igual para la red y para los rivales
 GUIONES, SUELTOS = list(C["guiones"]), list(C["sueltos"])
 MUNDOS = [*GUIONES, "elegir", *SUELTOS]
@@ -299,6 +315,8 @@ if __name__ == "__main__":
     que, algos = sys.argv[1], sys.argv[2].split(",") if len(sys.argv) > 2 else ()
     if que == "validar":
         validar(algos)
+    elif que == "validar_numpy":
+        validar_numpy()
     elif que in ("tamiz", "final"):
         etapa(que, algos)
     elif que == "elegir":
