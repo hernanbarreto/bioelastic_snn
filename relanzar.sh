@@ -6,6 +6,7 @@ lanzar() { # carpeta, cola, registro
   pgrep -f "$2" >/dev/null && return
   ( cd "/home/claude/wt/$1" && mkdir -p "$(dirname "$3")" && setsid nohup bash "experiments/$2" >> "$3" 2>&1 < /dev/null & ); sleep 2; }
 lanzar contraste cola_recuerdos.sh results/recuerdos/cola.log      # la 0.4.0 con recuerdos: la primera
+lanzar golpe cola_recuerdos2.sh results/recuerdos2/cola.log      # los recuerdos corregidos: espera a la anterior
 lanzar capas cola_capas5.sh results/capas/cola5.log                # permutados y Breakout de la 0.4.0
 lanzar necesaria cola_fallo.sh results/necesaria/fallo.log         # la compuerta que se abre por el fallo
 lanzar transferencia cola_ejes.sh results/transferencia/ejes/cola.log   # marco con ejes y soltar sobre la 0.4.0
