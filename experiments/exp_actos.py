@@ -1,0 +1,113 @@
+"""¿Mis actos hacen lo que espero? (ramas.py, actos), sobre la red de la 0.5.0 o la de la 0.6.0. Criterios: experiments/actos_criterios.json.
+
+    python experiments/exp_actos.py correr <etapa> [mundo,...] | leer <etapa>
+
+Brazos: v05 y v06, y v05_actos y v06_actos, las mismas con la pieza. cambio_<cual> es atrapar, atrapar con los actos cambiados y otra vez
+atrapar; las demás vidas y medidas son las de exp_conjunta. `cambios` cuenta cuántas veces en la vida la red cambió qué acto hace cada cosa.
+Una vida por archivo, en results/actos/<mundo>/<brazo>/s<semilla>.json; retoma.
+"""
+from __future__ import annotations
+
+import json
+import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import con_nucleo  # noqa: E402
+
+if __name__ == "__main__":
+    con_nucleo.preparar_entorno()
+
+import exp_conjunta as J  # noqa: E402
+import numpy as np  # noqa: E402
+from scipy import stats  # noqa: E402
+
+N, X = J.N, J.X
+F = N.RAIZ / "experiments" / "actos_criterios.json"
+C = json.loads(F.read_text()) if F.exists() else {}
+SAL, de_antes = N.RAIZ / "results" / "actos", J.brazo
+CAMBIO = {"espejo": {"actos": [2, 1, 0]}, "par": {"actos": [1, 0, 2]}, "ciclo": {"actos": [1, 2, 0]}, "muerto": {"actos": [1, 1, 2]}, "doble": {"doble": True}}
+
+
+def brazo(b: str) -> dict:
+    base = b.removesuffix("_actos")
+    k = dict(de_antes({"v05": "v05_escrita", "v06": "todo"}[base]))
+    return {**k, "ramas": {**k["ramas"], "actos": True}} if b != base else k
+
+
+J.brazo = brazo
+
+
+def cambio(b: str, cual: str, s: int) -> dict:
+    K = X.criterios()
+    at = {"juego": "atrapar", "racha": 40, "tope": 40000, "quedarse": 10000}
+    K["desafios"].update(atrapar=at, cambiado={**at, "tope": 20000, **CAMBIO[cual]})
+    K["guiones"]["cambio"] = {"fases": ["atrapar", "cambiado", "atrapar"], "examen": 4000}
+    X.CONDICIONES["actos_" + b] = brazo(b)
+    r = X.vivir_motor("cambio", "actos_" + b, s, K)
+    P = r["fases"]
+    prim = [float(np.mean([int(x) for x in p["intentos"][:40]])) for p in P]
+    return {"cambio_40": prim[1], "cambio_final": float(np.mean([int(x) for x in P[1]["intentos"][-200:]])), "domina_cambio": float(X.hasta_dominar(P[1], K)),
+            "volver_40": prim[2], "volver": float(X.hasta_dominar(P[2], K)), **{"sabe_" + k: v["acierto"] for k, v in r["sabe_final"].items()}}
+
+
+def vida(m: str, b: str, s: int) -> dict:
+    """Las medidas, y cuántas veces cambió de actos."""
+    from bioelastic.mundo import nucleo
+    visto, antes = [], (X.vivir_motor, nucleo.vida)
+
+    def mirar(f):
+        def g(*a, **k):
+            visto.append(f(*a, **k))
+            return visto[-1]
+        return g
+    X.vivir_motor, nucleo.vida = map(mirar, antes)
+    try:
+        d = cambio(b, m[7:], s) if m.startswith("cambio_") else J.vida(m, b, s)
+    finally:
+        X.vivir_motor, nucleo.vida = antes
+    return {**d, "cambios": sum(h[1] == "actos" for r in visto for h in (r.get("ramas") or ()))}
+
+
+def correr(sal: pathlib.Path, mundos: dict, brazos) -> None:
+    for m, (a, z) in mundos.items():
+        for s in range(a, z):
+            for b in brazos:
+                f = sal / m / b / f"s{s}.json"
+                if not f.exists():
+                    N.XF._guardar(f, vida(m, b, s))
+        print(m, "completo", flush=True)
+
+
+def leer(sal: pathlib.Path, mundos: dict, brazos, confianza: float = 0.975) -> dict:
+    """Cada brazo con la pieza contra su base."""
+    def ic(e):
+        return float(stats.t.ppf((1 + confianza) / 2, len(e) - 1) * e.std(ddof=1) / np.sqrt(len(e))) if len(e) > 2 else float("nan")
+    out = {}
+    for m, (a, z) in mundos.items():
+        V = {b: {s: json.loads(f.read_text()) for s in range(a, z) if (f := sal / m / b / f"s{s}.json").exists()} for b in brazos}
+        for con in (b for b in brazos if b.endswith("_actos")):
+            A, B = V[con], V[con.removesuffix("_actos")]
+            S = sorted(set(A) & set(B))
+            if len(S) < 3:
+                continue
+            n = np.array([A[s]["cambios"] for s in S])
+            print(f"== {m}, {con}: {len(S)} pares de {z - a}; cambios de actos por vida: media {n.mean():.2f}, máximo {n.max()}, vidas con alguno {int((n > 0).sum())}")
+            for k in B[S[0]]:
+                x, y = (np.array([q[s][k] for s in S], float) for q in (A, B))
+                if k == "cambios" or not np.isfinite(x - y).all():
+                    continue
+                d, c = x - y, (x - y)[n > 0]
+                out[f"{m}/{con}/{k}"] = dict(n=len(d), con=x.mean(), base=y.mean(), dif=d.mean(), ic=[d.mean() - ic(d), d.mean() + ic(d)], distintas=int((d != 0).sum()),
+                                             con_cambio=dict(n=len(c), dif=c.mean() if len(c) else None, mas=ic(c)))
+                print(f"  {k:15s} {x.mean():10.5g} contra {y.mean():10.5g}  {d.mean():+.4g} ±{ic(d):.3g}  distintas {int((d != 0).sum())}"
+                      + (f" | con cambio ({len(c)}) {c.mean():+.4g} ±{ic(c):.3g}" if 0 < len(c) < len(d) else ""))
+    return out
+
+
+if __name__ == "__main__":
+    M = {m: S[sys.argv[2]] for m, S in C["semillas"].items() if len(sys.argv) < 4 or m in sys.argv[3].split(",")}
+    if sys.argv[1] == "correr":
+        correr(SAL, M, C["brazos"])
+    else:
+        (SAL / f"informe_{sys.argv[2]}.json").write_text(json.dumps(leer(SAL, M, C["brazos"]), indent=1, default=float))

@@ -433,7 +433,7 @@ impl Ramas {
             desmiente: c.desmiente,
             contrasta: c.contrasta,
             vuelve: c.vuelve,
-            actos: Actos::nuevo(1, 1, 0),
+            actos: Actos::nuevo(1, 1, 0, 1.0),
             turnos: None,
             lados: Vec::new(),
             duena: None,
