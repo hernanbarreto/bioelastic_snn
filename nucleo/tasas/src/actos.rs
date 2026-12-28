@@ -35,6 +35,9 @@ pub struct Actos {
     total: f64,
     /// De los veinte últimos, qué intención fue, y para cada otra: cuánto mejor lo explica, y cuánto peor que lo suyo.
     ultimos: VecDeque<(usize, Vec<[f64; 2]>)>,
+    /// El último cambio, mientras no se confirma: cómo estaba, cuánto dice lo que vio después que nada había cambiado, cuánto peor que
+    /// lo suyo lo explica eso, y las alarmas que lo pidieron.
+    prueba: Option<(Vec<usize>, [f64; 2], Vec<(usize, f64)>)>,
 }
 
 impl Actos {
@@ -60,6 +63,7 @@ impl Actos {
             contados: 0,
             total: 0.0,
             ultimos: VecDeque::new(),
+            prueba: None,
         }
     }
 
@@ -73,6 +77,13 @@ impl Actos {
             p = (m * self.f[q * e + c] + previo * p) / (m + previo);
         }
         p
+    }
+
+    /// Cuánto mejor que la intención i explica j el efecto c, y cuánto peor que lo que explica lo suyo.
+    fn explica(&self, v: usize, i: usize, j: usize, c: usize, peso: f64) -> [f64; 2] {
+        let azar: f64 = (0..self.efectos).map(|x| self.p(v, j, x)).map(|p| p * p.ln()).sum();
+        let p = self.p(v, j, c).ln();
+        [peso * (p - self.p(v, i, c).ln()), peso * (azar - p)]
     }
 
     fn de_nuevo(&mut self) {
@@ -89,14 +100,8 @@ impl Actos {
     /// La intención i, estando en la línea v, tuvo el efecto c; peso: cuánto se conoce la línea. Devuelve si cambió qué acto se hace para alguna.
     pub fn vive(&mut self, v: usize, i: usize, c: usize, peso: f64) -> bool {
         let n = self.n;
+        let esto = (0..n).map(|j| self.explica(v, i, j, c, peso)).collect();
         let mio = self.p(v, i, c).ln();
-        let esto = (0..n)
-            .map(|j| {
-                let azar: f64 = (0..self.efectos).map(|x| self.p(v, j, x)).map(|p| p * p.ln()).sum();
-                let p = self.p(v, j, c).ln();
-                [peso * (p - mio), peso * (azar - p)]
-            })
-            .collect();
         self.ultimos.push_back((i, esto));
         if self.ultimos.len() > VEINTE {
             self.ultimos.pop_front();
@@ -149,7 +154,7 @@ impl Actos {
                 }
             }
         }
-        self.contados >= 10 && self.reasignar(i)
+        self.desmentido(v, i, c, peso) || self.contados >= 10 && self.reasignar(i)
     }
 
     /// Si el acto de i hace ahora lo de j, j se hace con ese acto. Lo que hacía i lo hará el que quede sin dueño, siguiendo la cadena; si ese
@@ -177,24 +182,47 @@ impl Actos {
                 None => break,
             }
         }
-        // si las cambia otra vez enseguida, lo anterior era una racha, y puede volver a pasar
-        let pronto = self.tramos.len() < 10;
         let antes = self.mapa.clone();
+        let mut alarmas = Vec::new();
         for (k, &b) in ciclo.iter().enumerate() {
             let j = ciclo[(k + 1) % ciclo.len()];
             self.mapa[j] = antes[b];
-            if pronto {
-                self.marca[b * n + j] = self.marca[b * n + j].max(self.s[b * n + j]);
-            }
+            alarmas.push((b * n + j, self.s[b * n + j]));
         }
+        self.prueba = Some((antes, [0.0; 2], alarmas));
         self.de_nuevo();
         true
+    }
+
+    /// El cambio es una prueba: si con el acto nuevo ve lo que ese acto hacía siempre, nada había cambiado, y lo deshace. Lo que la engañó es lo
+    /// que tiene que superar la próxima.
+    fn desmentido(&mut self, v: usize, i: usize, c: usize, peso: f64) -> bool {
+        let Some((antes, x, _)) = self.prueba.as_ref() else { return false };
+        let k = antes.iter().position(|a| *a == self.mapa[i]).unwrap();
+        let d = self.explica(v, i, k, c, peso);
+        let x = [x[0] + d[0], x[1] + if k == i { 0.0 } else { d[1] }];
+        let duda = (VEINTE as f64).ln();
+        if x[0] < -(VEINTE as f64 * self.total).ln() || x[1] > duda {
+            self.prueba = None;
+        } else if x[0] > duda {
+            let (antes, _, alarmas) = self.prueba.take().unwrap();
+            for (q, s) in alarmas {
+                self.marca[q] = self.marca[q].max(s);
+            }
+            self.mapa = antes;
+            self.de_nuevo();
+            return true;
+        } else {
+            self.prueba.as_mut().unwrap().1 = x;
+        }
+        false
     }
 
     /// Se abre una rama que usaba otra asignación: lo que venía midiendo era con la otra.
     pub fn abrir(&mut self, mapa: &[usize]) {
         if self.mapa != mapa {
             self.mapa.copy_from_slice(mapa);
+            self.prueba = None;
             self.de_nuevo();
         }
     }
