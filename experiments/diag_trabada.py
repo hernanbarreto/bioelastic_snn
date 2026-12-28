@@ -5,6 +5,9 @@ import exp_transferencia as T
 import numpy as np
 
 from bioelastic.mundo import desafios as D
+from bioelastic.mundo.pong import base_anterior
+
+base_anterior("0.3.0")      # medido contra ese default (README 6.37)
 
 s, pasos = int(sys.argv[1]), int(sys.argv[2])
 kw = eval(sys.argv[3]) if len(sys.argv) > 3 else {}

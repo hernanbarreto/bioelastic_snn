@@ -9,7 +9,7 @@ import pytest
 from bioelastic.mundo import desafios as D
 from bioelastic.mundo import juegos as J
 from bioelastic.mundo import montana as MC
-from bioelastic.mundo.pong import VERSIONES
+from bioelastic.mundo.pong import BASE, VERSIONES, base_anterior
 from bioelastic.mundo.suficiencia import Suficiencia
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "experiments"))
@@ -23,6 +23,14 @@ def versiones():
     yield VERSIONES
     VERSIONES.clear()
     VERSIONES.update(antes)
+
+
+@pytest.fixture
+def default_030():
+    """Las condiciones de exp_desafios se midieron sobre ese default."""
+    base_anterior("0.3.0")
+    yield
+    BASE.clear()
 
 
 # ---------------------------------------------------------------- el mundo
@@ -219,7 +227,7 @@ def test_las_protecciones_piden_la_suficiencia(versiones):
             D.agente(0, "x")
 
 
-def test_mientras_aprende_las_protecciones_no_cambian_nada(versiones):
+def test_mientras_aprende_las_protecciones_no_cambian_nada(versiones, default_030):
     """Abierta, la vida es la del default bit a bit: ni la cadena frena ni el sueño se sondea."""
     import exp_desafios as X
     versiones["x"] = dict(X.CONDICIONES["suf_con_sue"], suficiencia=dict(tasa=1e-9))
@@ -471,7 +479,7 @@ def test_la_memoria_tiene_tope_y_cada_rama_cuesta():
         Ramas([np.zeros(3)], 4, maximo=1)
 
 
-def test_las_ramas_en_la_red(versiones):
+def test_las_ramas_en_la_red(versiones, default_030):
     """Mientras aprende es el default; en reposo guarda; al abrir otra rama cambia toda la red y lo guardado queda igual."""
     versiones["abierta"] = dict(suficiencia=dict(tasa=1e-9), ramas=4, sueno=None)
     A = []
@@ -533,7 +541,7 @@ def test_si_cambia_lo_que_ve_lo_que_aprendia_no_se_pisa(reconoce):
     assert v.s.cerrada and [r.alcanza for r in v.r.R] == [False, True] and v.r.R[0].pesos[0][0] == pytest.approx(llego, abs=0.35)
 
 
-def test_controles_de_las_ramas(versiones):
+def test_controles_de_las_ramas(versiones, default_030):
     """El azar no prueba ni compara, y no toca lo guardado; el grande tiene tantas sinapsis como 8 ramas."""
     import exp_desafios as X
     v = _Vida(azar=3)

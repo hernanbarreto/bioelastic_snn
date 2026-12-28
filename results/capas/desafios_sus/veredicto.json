@@ -1,0 +1,272 @@
+{
+ "secuencia: critico - default, rapidez": {
+  "n": 100,
+  "dif": -2039.27,
+  "ic": [
+   -10450.224311364902,
+   6371.684311364901
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "secuencia: vuelta - default, rapidez": {
+  "n": 100,
+  "dif": 31094.3,
+  "ic": [
+   24871.75897773743,
+   37316.84102226257
+  ],
+  "resultado": "gana"
+ },
+ "secuencia: vuelta_critico - vuelta, rapidez": {
+  "n": 100,
+  "dif": -2170.97,
+  "ic": [
+   -6774.820169096458,
+   2432.8801690964588
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "secuencia: vuelta_critico - default, rapidez": {
+  "n": 100,
+  "dif": 28923.33,
+  "ic": [
+   22688.394878295352,
+   35158.26512170465
+  ],
+  "resultado": "gana"
+ },
+ "secuencia: ambas_critico - ambas, rapidez": {
+  "n": 100,
+  "dif": -2629.12,
+  "ic": [
+   -7709.380031379939,
+   2451.1400313799395
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "secuencia: ambas - default, rapidez": {
+  "n": 100,
+  "dif": 31423.05,
+  "ic": [
+   24979.09585048439,
+   37867.00414951561
+  ],
+  "resultado": "gana"
+ },
+ "secuencia: critico - default, sabe": {
+  "n": 100,
+  "dif": 0.015125352553312115,
+  "ic": [
+   -0.0187936634356893,
+   0.049044368542313525
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "secuencia: vuelta - default, sabe": {
+  "n": 100,
+  "dif": 0.0496625601832418,
+  "ic": [
+   0.01680540662475659,
+   0.08251971374172701
+  ],
+  "resultado": "gana"
+ },
+ "secuencia: vuelta_critico - vuelta, sabe": {
+  "n": 100,
+  "dif": 0.001162512150303554,
+  "ic": [
+   -0.02257200307856117,
+   0.024897027379168282
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "secuencia: vuelta_critico - default, sabe": {
+  "n": 100,
+  "dif": 0.05082507233354536,
+  "ic": [
+   0.017153796954865068,
+   0.08449634771222564
+  ],
+  "resultado": "gana"
+ },
+ "secuencia: ambas_critico - ambas, sabe": {
+  "n": 100,
+  "dif": 0.018384232138653634,
+  "ic": [
+   -0.006192009139777056,
+   0.042960473417084324
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "secuencia: ambas - default, sabe": {
+  "n": 100,
+  "dif": 0.0383268050215481,
+  "ic": [
+   0.004997860304921602,
+   0.0716557497381746
+  ],
+  "resultado": "gana"
+ },
+ "secuencia: critico - default, visitas": {
+  "n": 100,
+  "dif": 0.03117558417427938,
+  "ic": [
+   0.011140263783440192,
+   0.051210904565118565
+  ],
+  "resultado": "gana"
+ },
+ "secuencia: vuelta - default, visitas": {
+  "n": 100,
+  "dif": 0.042408031192500716,
+  "ic": [
+   0.022340593959893337,
+   0.062475468425108094
+  ],
+  "resultado": "gana"
+ },
+ "secuencia: vuelta_critico - vuelta, visitas": {
+  "n": 100,
+  "dif": 0.00896220880272635,
+  "ic": [
+   -0.0033115771408140492,
+   0.02123599474626675
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "secuencia: vuelta_critico - default, visitas": {
+  "n": 100,
+  "dif": 0.05137023999522706,
+  "ic": [
+   0.031865821852782264,
+   0.07087465813767185
+  ],
+  "resultado": "gana"
+ },
+ "secuencia: ambas_critico - ambas, visitas": {
+  "n": 100,
+  "dif": 0.01670231535735367,
+  "ic": [
+   0.006038381107766191,
+   0.02736624960694115
+  ],
+  "resultado": "gana"
+ },
+ "secuencia: ambas - default, visitas": {
+  "n": 100,
+  "dif": 0.03863558433643438,
+  "ic": [
+   0.01915926187437673,
+   0.05811190679849203
+  ],
+  "resultado": "gana"
+ },
+ "calle: critico - default, rapidez": {
+  "n": 100,
+  "dif": 8155.72,
+  "ic": [
+   1598.7242668497365,
+   14712.715733150264
+  ],
+  "resultado": "gana"
+ },
+ "calle: vuelta - default, rapidez": {
+  "n": 100,
+  "dif": 24159.25,
+  "ic": [
+   17940.67992163737,
+   30377.82007836263
+  ],
+  "resultado": "gana"
+ },
+ "calle: vuelta_critico - vuelta, rapidez": {
+  "n": 100,
+  "dif": -2768.86,
+  "ic": [
+   -6107.50468655925,
+   569.7846865592501
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "calle: vuelta_critico - default, rapidez": {
+  "n": 100,
+  "dif": 21390.39,
+  "ic": [
+   15081.500946480472,
+   27699.279053519527
+  ],
+  "resultado": "gana"
+ },
+ "calle: ambas_critico - ambas, rapidez": {
+  "n": 100,
+  "dif": 503.13,
+  "ic": [
+   -3955.5786884720237,
+   4961.838688472024
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "calle: ambas - default, rapidez": {
+  "n": 100,
+  "dif": 20248.91,
+  "ic": [
+   12888.173233439235,
+   27609.646766560763
+  ],
+  "resultado": "gana"
+ },
+ "calle: critico - default, sabe": {
+  "n": 100,
+  "dif": 0.015669951596721705,
+  "ic": [
+   0.0025124736082871805,
+   0.02882742958515623
+  ],
+  "resultado": "gana"
+ },
+ "calle: vuelta - default, sabe": {
+  "n": 100,
+  "dif": 0.010486658250559555,
+  "ic": [
+   -0.0036715653660405606,
+   0.02464488186715967
+  ],
+  "resultado": "sin diferencia demostrada"
+ },
+ "calle: vuelta_critico - vuelta, sabe": {
+  "n": 100,
+  "dif": 0.013484297227206947,
+  "ic": [
+   0.0031015335501064552,
+   0.023867060904307437
+  ],
+  "resultado": "gana"
+ },
+ "calle: vuelta_critico - default, sabe": {
+  "n": 100,
+  "dif": 0.0239709554777665,
+  "ic": [
+   0.013179177734064969,
+   0.03476273322146803
+  ],
+  "resultado": "gana"
+ },
+ "calle: ambas_critico - ambas, sabe": {
+  "n": 100,
+  "dif": 0.02349554211302147,
+  "ic": [
+   0.011413680318239295,
+   0.035577403907803645
+  ],
+  "resultado": "gana"
+ },
+ "calle: ambas - default, sabe": {
+  "n": 100,
+  "dif": 0.004551944952663957,
+  "ic": [
+   -0.011707112982984002,
+   0.020811002888311916
+  ],
+  "resultado": "sin diferencia demostrada"
+ }
+}
