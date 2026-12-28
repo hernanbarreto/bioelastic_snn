@@ -310,9 +310,10 @@ pub struct Cerebro {
     hubo: i8,
     t_bien: u64,
     raro: f64,
+    n_exp: f64,
     r_media: f64,
     /// El camino desde el último cobro: lo que leía el actor, el acto y el premio que siguió.
-    camino: std::collections::VecDeque<(Vec<f64>, usize, f64)>,
+    camino: std::collections::VecDeque<(Vec<f64>, usize, f64, f64)>,
     pub error: f64,
     pub error_lento: f64,
     pub aprendiendo: bool,
@@ -602,6 +603,7 @@ impl Cerebro {
             hubo: 0,
             t_bien: 0,
             raro: 0.0,
+            n_exp: 0.0,
             r_media: 0.0,
             camino: Default::default(),
             error: 0.75,
@@ -1308,8 +1310,11 @@ impl Cerebro {
         let mut d = vec![0.0; self.wa.len()];
         let res = self.c.resolucion;
         let paso = self.c.rastro * if self.c.rastro_siempre { 1.0 } else { self.raro };
-        for (phi, a, r) in self.camino.iter().rev() {
+        for (phi, a, r, w) in self.camino.iter().rev() {
             vale = r + self.gamma * vale;
+            if *w < 0.01 {
+                continue;
+            }
             spk += suma(&phi[self.n_entrada..]);
             let mut adv = (vale - ddot(&self.wc, phi)).min(self.c.recorte);
             if self.c.rastro_malo {
@@ -1325,7 +1330,7 @@ impl Cerebro {
             let total = suma(&p);
             p.iter_mut().for_each(|z| *z = -(*z / total));
             p[*a] += 1.0;
-            let k = paso * ganancia * adv / (1.0 + ddot(phi, phi));
+            let k = paso * w * ganancia * adv / (1.0 + ddot(phi, phi));
             n += aplicar(&mut self.wc, phi, self.g.eta_critico * k, res);
             for (f, q) in d.chunks_exact_mut(self.nf).zip(&p) {
                 f.iter_mut().zip(phi).for_each(|(d, x)| *d = q * x);
@@ -1459,6 +1464,7 @@ impl Cerebro {
         }
         if self.expl.is_some() {
             let n = self.necesidad_explorar();
+            self.n_exp = n;
             let q = self.expl.as_mut().unwrap();
             dgemv(&q.wx, &self.phi, &mut q.b);
             for b in q.b.iter_mut() {
@@ -1520,7 +1526,8 @@ impl Cerebro {
         self.a_prev = a;
         if self.c.rastro > 0.0 {
             self.temp = temperatura.max(1e-3);
-            self.camino.push_back((self.phi.clone(), a, 0.0));
+            let w = if self.c.rastro_siempre { 1.0 } else { self.n_exp };
+            self.camino.push_back((self.phi.clone(), a, 0.0, w));
             while self.camino.len() as f64 > 1.0 / (1.0 - self.gamma) {
                 self.camino.pop_front();
             }

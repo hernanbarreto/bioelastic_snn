@@ -598,8 +598,9 @@ class CerebroTasas(AprendizTresFactores):
         # exploración (_que_sabia). Un acierto cada tanto por azar, en un juego donde se acierta seguido, sí cuenta
         self.suerte, self.bal_exp, self._pago, self._V_ant = bool(suerte), 0.0, None, 0.0
         # rastro: al cobrar lo que no esperaba, repasa hacia atrás el camino que lo trajo (_repasar_camino), tanto más cuanto más
-        # hacía que no le salía (raro). rastro_siempre: control, siempre con todo el paso
-        self.rastro_siempre, self.t_bien, self.raro = bool(rastro_siempre), 0, 0.0
+        # hacía que no le salía (raro) y cuanto más exploraba en cada paso: lo que encontró la exploración se lo enseña al actor.
+        # rastro_siempre: control, siempre con todo el paso
+        self.rastro_siempre, self.t_bien, self.raro, self._n_exp = bool(rastro_siempre), 0, 0.0, 0.0
         self.rastro, self.camino, self._hubo = float(rastro), deque(), 0
         self.rastro_malo = bool(rastro_malo)        # también repasa el camino que llevó a lo malo, y aprende de lo que salió peor
         # media: el premio se siente contra el habitual, así mirar lejos no es sumar lo que siempre cuesta vivir
@@ -1377,8 +1378,10 @@ class CerebroTasas(AprendizTresFactores):
         mejor de lo que creía, el crítico y el actor aprenden con `rastro` veces su paso. Se pagan los spikes y las sinapsis."""
         g, G, n, spk = self.g, self.valor, 0, 0.0
         paso = self.rastro * (1.0 if self.rastro_siempre else self.raro)
-        for phi, a, r in reversed(self.camino):
+        for phi, a, r, w_exp in reversed(self.camino):
             G = r + self.gamma * G
+            if w_exp < 0.01:
+                continue
             spk += float(phi[self.n_entrada:].sum())
             adv = min(G - float(self.w_c.w[0] @ phi), self.recorte)
             if self.rastro_malo:
@@ -1388,7 +1391,7 @@ class CerebroTasas(AprendizTresFactores):
             z = (self.W_a.w @ phi) / self._temp
             p = np.exp(z - z.max())
             p /= p.sum()
-            k = paso * ganancia * adv / (1.0 + float(phi @ phi))
+            k = paso * w_exp * ganancia * adv / (1.0 + float(phi @ phi))
             dir_ = -p
             dir_[a] += 1.0
             for w, d in ((self.w_c.w, (g.eta_critico * k * phi)[None]), (self.W_a.w, g.eta_actor * k * np.outer(dir_, phi))):
@@ -1418,7 +1421,7 @@ class CerebroTasas(AprendizTresFactores):
         return n_exp
 
     def _sesgo_explorar(self) -> np.ndarray:
-        n_exp = self._necesidad_explorar()
+        n_exp = self._n_exp = self._necesidad_explorar()
         b = n_exp * (self.W_x @ self.phi)
         self.sesgo_exp = b - b.mean()
         self.cuenta["necesidad_explorar"] += n_exp
@@ -1618,7 +1621,7 @@ class CerebroTasas(AprendizTresFactores):
         self._a_prev = a
         if self.rastro > 0:
             self._temp = max(temperatura, 1e-3)
-            self.camino.append([self.phi.copy(), a, 0.0])
+            self.camino.append([self.phi.copy(), a, 0.0, 1.0 if self.rastro_siempre else self._n_exp])
             while len(self.camino) > 1.0 / (1.0 - self.gamma):
                 self.camino.popleft()
         if self.capas_tf and self._e is not None:
