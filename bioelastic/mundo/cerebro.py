@@ -268,6 +268,7 @@ from ..dendritas.proyeccion import SPK_POR_UNIDAD as SPK_LATERAL
 from ..dendritas.proyeccion import ProyeccionHebbiana
 from ..dendritas.rala import CapaRala
 from ..dendritas.rate import RateNet
+from .actos import Actos
 from .aprendiz import AprendizTresFactores, _Plastica
 from .ramas import Ramas
 from .suficiencia import Suficiencia
@@ -812,6 +813,11 @@ class CerebroTasas(AprendizTresFactores):
                 raise ValueError("evidencia con ramas: solo en toda la red")
             if self.ram.con_turnos and self.ejes is not None:           # sin marco no hay cómo leer lo de otra rama
                 self.ram.turnos = Turnos(self.nf - 3 * len(self.ejes.ejes), self.k_marco)
+            if self.ram.con_actos:
+                if not self.marco_rama:
+                    raise ValueError("actos: solo con marco_rama")
+                self.ejes.compara = True
+                self.ram.marco, self.ram.actos = self.ejes, Actos(n_acciones, len(self.ejes.ejes), self.ejes.n, self.ejes.lento)
             self.cuenta.update(syn_ramas=0.0)
 
     # ------------------------------------------------------------------ compuerta
@@ -1391,6 +1397,8 @@ class CerebroTasas(AprendizTresFactores):
             self.lugar = self.ejes.lugar
             self._syn += n
             self.cuenta["syn_marco"] = self.cuenta.get("syn_marco", 0.0) + n
+            if self.ram is not None and self.ram.actos is not None and self.ejes.efecto is not None:
+                self._mis_actos(self.ram.actos, *self.ejes.efecto)
         elif self.k_marco > 0:
             self._ubicar(xr)
         if self.capa_rala is not None:
@@ -1815,6 +1823,20 @@ class CerebroTasas(AprendizTresFactores):
             pre = np.append(e[l - 1].astype(np.float64), 1.0)
             out[l] = np.outer(psi, pre)
         return out
+
+    def _mis_actos(self, m: Actos, v: int, c: int, peso: float) -> None:
+        """Si sus actos cambiaron, usa para cada cosa el que ahora la hace, y el marco vuelve a ser el de siempre. Si se desmiente, todo queda como estaba."""
+        if m.vive(v, self._a_prev, c, peso):
+            if m.prueba is not None:
+                m.W_antes = self.ejes.W.copy()
+                self.ejes.W[...] = self.ejes.lenta
+            else:
+                self.ejes.W[...] = m.W_antes
+            self.ram.anota("actos")
+
+    def que_hace(self, a: int) -> int:
+        """El acto que ahora hace lo que quiere (actos.py)."""
+        return a if self.ram is None or self.ram.actos is None else self.ram.actos.mapa[a]
 
     def _separar(self) -> None:
         if self.ram.separa and self.ejes is not None:

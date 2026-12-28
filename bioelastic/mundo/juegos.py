@@ -91,7 +91,7 @@ class AgenteCerebro:
             self.memoria.tras_actuar(x, sesgo, T, a)
         self.accion = a
         self.spikes, self.sinapsis = self.red.actividad()
-        return a
+        return self.red.que_hace(a)
 
 
 class AgenteAzar:

@@ -122,7 +122,7 @@ from .practica import Practica
 
 
 class Rama:
-    __slots__ = ("alcanza", "casos", "cuenta", "iguales", "k", "marcas", "mejoraba", "n", "pesos", "rango", "saltos", "tasa", "usada", "usos", "visto", "vueltas")
+    __slots__ = ("alcanza", "casos", "cuenta", "iguales", "k", "lenta", "mapa", "marcas", "mejoraba", "n", "pesos", "rango", "saltos", "tasa", "usada", "usos", "visto", "vueltas")
 
     def __init__(self, pesos: list[np.ndarray], visto: np.ndarray, alcanza: bool, usada: int):
         self.pesos, self.visto, self.alcanza, self.usada = pesos, visto, bool(alcanza), int(usada)
@@ -135,6 +135,7 @@ class Rama:
         self.saltos = 0                         # búsquedas seguidas en que se la probó y no se la eligió
         self.iguales: list[Rama] = []           # las que se ven igual aunque el rango no lo diga: lo mostraron los fallos (reconoce="ver")
         self.marcas: dict[int, tuple[float, int]] = {}      # contrasta: por id de otra, lo más que se le pareció esto, y en cuántos tramos
+        self.mapa, self.lenta = None, None      # qué acto hacía para cada intención, y las coordenadas de siempre (actos.py)
         self.rango: float | None = None         # el menor parecido con su media que tuvo en su situación; None si no se sabe
 
 
@@ -161,6 +162,7 @@ class Ramas:
                  contrasta: bool = False, vuelve: bool = False,
                  mejora: bool = False, turnos: bool = False, separa: bool = False, actos: bool = False):
         self.turnos, self.con_turnos = None, bool(turnos)         # la pone la red, que sabe dónde está el marco en el actor (turnos.py)
+        self.con_actos, self.actos, self.marco = bool(actos), None, None       # ¿mis actos hacen lo que espero? (actos.py); los pone la red
         self.separa = bool(separa)              # al abrir otra rama, el marco vuelve a ver qué líneas son lugares de una misma cosa
         if mejora and not directa:
             raise ValueError("mejora: solo con la práctica directa")
@@ -422,6 +424,11 @@ class Ramas:
         if self.mantiene:
             r.casos = list(self.casos)
         r.cuenta = self.cuenta
+        if self.actos is not None:
+            r.mapa, r.lenta = list(self.actos.mapa), self.marco.lenta.copy()
+            if self.actos.firme() is not None:              # lo que está a prueba no se guarda
+                r.mapa, W = list(self.actos.firme()[0]), self.actos.firme()[1]
+                r.pesos[-5][...] = W
         self.historia.append((self.t, "guarda" if alcanza else "guarda a medias", len(self.R)))
         if self.mantiene:
             self._juntar()
@@ -437,6 +444,9 @@ class Ramas:
         self.cuenta = r.cuenta
         if self.turnos is not None:
             self.turnos.abrir()
+        if self.actos is not None:
+            self.actos.abrir(r.mapa)
+            self.marco.lenta[...] = r.lenta
         self._desde(r.visto)
         return self.n
 

@@ -41,6 +41,10 @@ class AprendizTresFactores:
 
     def actuar(self, sesgo: np.ndarray, temperatura: float) -> int: ...
 
+    def que_hace(self, a: int) -> int:
+        """El acto que se hace cuando elige a (actos.py)."""
+        return a
+
     def actividad(self) -> tuple[int, int]: ...
 
 

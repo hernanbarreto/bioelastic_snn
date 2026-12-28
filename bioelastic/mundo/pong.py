@@ -377,7 +377,7 @@ class AgentePong:
         self.sitio_previo = s
         self.accion = a
         self.spikes, self.sinapsis = self.red.actividad()
-        return a
+        return self.red.que_hace(a)
 
 
 class AgenteAzar:
