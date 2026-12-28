@@ -1549,6 +1549,7 @@ mundo recorta el pago: sabe que cobró, porque gastó y la energía no bajó, y 
 | Pasos vividos | 29 732 | 29 708 | −24 [−107, 59] |
 | Gasto de cómputo por paso, spikes y sinapsis | 0.000894 | 0.000898 | +0.4 %, demostrado |
 
+- **La red medida lleva también `separa`,** la corrección del marco. En W4 no hay marco y no actúa: con y sin ella, 100 vidas idénticas.
 - **Cumple las tres condiciones escritas:** no muere más de forma demostrada, el lado malo del intervalo no pasa de 1 punto, y no pierde vida ni muere antes de forma demostrada. Las muertes tempranas apuntan para el lado malo, sin demostrarse.
 - **En medición:** los otros trece mundos, con cada pieza sola y las dos juntas. Hasta que cierren no hay veredicto.
 - **Costo conocido:** en Acrobot, 11 de 100 vidas de diseño quedan trabadas en un camino mediocre, contra 2 de la 0.5.0. Las trabadas no encuentran nunca el camino corto. En otra tanda de 200 vidas de diseño, practicar con el triple de azar las baja de 20 a 10; premiar llegar antes, solo, no cambia nada (20). No está confirmado.
