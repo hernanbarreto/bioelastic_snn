@@ -1412,3 +1412,274 @@ nothing to commit, working tree clean
    pong h3c_sin_modos 41360 {'nivel': 14.5, 'tasa_final': 0.8799, 'sesion': 0.9807, 'gasto': -0.0009}
    pong default 41380 {'nivel': 14.05, 'tasa_final': 0.9686, 'sesion': 1.3609, 'gasto': -0.0008}
    pong v04 41380 {'nivel': 15.0, 'tasa_final': 0.9822, 'sesion': 1.7643, 'gasto': -0.0008}
+   pong sin_vuelta 41380 {'nivel': 14.5, 'tasa_final': 0.9568, 'sesion': 0.972, 'gasto': -0.0008}
+   pong sin_sueno 41380 {'nivel': 14.05, 'tasa_final': 0.9643, 'sesion': 1.3238, 'gasto': -0.0008}
+   pong logodds_sin_modos 41380 {'nivel': 13.15, 'tasa_final': 0.9482, 'sesion': 0.9305, 'gasto': -0.0009}
+   pong h3c_sin_modos 41380 {'nivel': 13.7, 'tasa_final': 0.9105, 'sesion': 0.8391, 'gasto': -0.0009}
+   carro default 41000 {'final': 416.4332, 'media': 395.2541, 'gasto': -0.001}
+   carro v04 41000 {'final': 483.0025, 'media': 450.8352, 'gasto': -0.0007}
+   carro sin_vuelta 41000 {'final': 436.2373, 'media': 397.2251, 'gasto': -0.001}
+   carro sin_sueno 41000 {'final': 419.4453, 'media': 390.7468, 'gasto': -0.0009}
+   carro logodds_sin_modos 41000 {'final': 410.9592, 'media': 379.7072, 'gasto': -0.0009}
+   carro h3c_sin_modos 41000 {'final': 420.8774, 'media': 387.5346, 'gasto': -0.0009}
+   carro default 41020 {'final': 431.4302, 'media': 401.1086, 'gasto': -0.001}
+   carro v04 41020 {'final': 476.4824, 'media': 442.2703, 'gasto': -0.0007}
+   carro sin_vuelta 41020 {'final': 415.9341, 'media': 395.5119, 'gasto': -0.0011}
+   carro sin_sueno 41020 {'final': 435.0892, 'media': 401.8127, 'gasto': -0.0009}
+   carro logodds_sin_modos 41020 {'final': 417.5169, 'media': 385.4108, 'gasto': -0.0009}
+   carro h3c_sin_modos 41020 {'final': 428.2952, 'media': 391.1713, 'gasto': -0.0009}
+   carro default 41040 {'final': 431.571, 'media': 401.4131, 'gasto': -0.001}
+   carro v04 41040 {'final': 480.1896, 'media': 435.42, 'gasto': -0.0008}
+   carro sin_vuelta 41040 {'final': 426.454, 'media': 397.987, 'gasto': -0.001}
+   carro sin_sueno 41040 {'final': 446.8683, 'media': 404.2865, 'gasto': -0.0008}
+   carro logodds_sin_modos 41040 {'final': 405.2112, 'media': 379.8799, 'gasto': -0.0009}
+   carro h3c_sin_modos 41040 {'final': 413.2773, 'media': 392.0859, 'gasto': -0.0009}
+   carro default 41060 {'final': 450.2359, 'media': 401.7563, 'gasto': -0.0009}
+   carro v04 41060 {'final': 478.51, 'media': 442.8527, 'gasto': -0.0008}
+   carro sin_vuelta 41060 {'final': 425.5749, 'media': 391.4494, 'gasto': -0.001}
+   carro sin_sueno 41060 {'final': 435.3621, 'media': 410.7406, 'gasto': -0.0008}
+   carro logodds_sin_modos 41060 {'final': 426.1938, 'media': 393.9574, 'gasto': -0.0008}
+   carro h3c_sin_modos 41060 {'final': 427.5316, 'media': 398.7253, 'gasto': -0.0008}
+   carro default 41080 {'final': 429.3079, 'media': 393.6736, 'gasto': -0.001}
+   carro v04 41080 {'final': 473.7296, 'media': 448.9866, 'gasto': -0.0008}
+   carro sin_vuelta 41080 {'final': 410.3009, 'media': 389.0019, 'gasto': -0.0011}
+   carro sin_sueno 41080 {'final': 419.0395, 'media': 397.5861, 'gasto': -0.0009}
+   carro logodds_sin_modos 41080 {'final': 431.0951, 'media': 398.1063, 'gasto': -0.0009}
+   carro h3c_sin_modos 41080 {'final': 421.4391, 'media': 391.6959, 'gasto': -0.0009}
+   carro default 41100 {'final': 447.3435, 'media': 418.598, 'gasto': -0.001}
+   carro v04 41100 {'final': 475.1294, 'media': 444.2188, 'gasto': -0.0008}
+   carro sin_vuelta 41100 {'final': 440.2922, 'media': 414.0156, 'gasto': -0.001}
+   carro sin_sueno 41100 {'final': 448.4614, 'media': 408.9286, 'gasto': -0.0009}
+   carro logodds_sin_modos 41100 {'final': 445.5251, 'media': 412.7242, 'gasto': -0.0009}
+   carro h3c_sin_modos 41100 {'final': 439.4655, 'media': 400.5695, 'gasto': -0.0008}
+   carro default 41120 {'final': 440.3113, 'media': 406.8047, 'gasto': -0.001}
+   carro v04 41120 {'final': 467.3184, 'media': 440.5602, 'gasto': -0.0008}
+   carro sin_vuelta 41120 {'final': 404.1037, 'media': 382.0818, 'gasto': -0.001}
+   carro sin_sueno 41120 {'final': 460.27, 'media': 416.3494, 'gasto': -0.0008}
+   carro logodds_sin_modos 41120 {'final': 410.0119, 'media': 382.3188, 'gasto': -0.0009}
+   carro h3c_sin_modos 41120 {'final': 397.5545, 'media': 375.5953, 'gasto': -0.0008}
+   carro default 41140 {'final': 441.5161, 'media': 405.4862, 'gasto': -0.001}
+   carro v04 41140 {'final': 469.097, 'media': 443.4664, 'gasto': -0.0008}
+   carro sin_vuelta 41140 {'final': 423.9447, 'media': 399.1355, 'gasto': -0.001}
+   carro sin_sueno 41140 {'final': 456.3981, 'media': 419.5106, 'gasto': -0.0008}
+   carro logodds_sin_modos 41140 {'final': 438.0764, 'media': 400.1909, 'gasto': -0.0009}
+   carro h3c_sin_modos 41140 {'final': 441.0995, 'media': 397.9355, 'gasto': -0.0009}
+   carro default 41160 {'final': 433.4245, 'media': 394.0171, 'gasto': -0.0009}
+   carro v04 41160 {'final': 474.4918, 'media': 444.733, 'gasto': -0.0007}
+   carro sin_vuelta 41160 {'final': 427.6637, 'media': 391.2077, 'gasto': -0.001}
+   carro sin_sueno 41160 {'final': 420.4422, 'media': 395.1636, 'gasto': -0.0009}
+   carro logodds_sin_modos 41160 {'final': 436.3932, 'media': 388.7641, 'gasto': -0.0009}
+   carro h3c_sin_modos 41160 {'final': 418.1905, 'media': 385.7173, 'gasto': -0.0008}
+   carro default 41180 {'final': 431.9976, 'media': 406.8942, 'gasto': -0.0009}
+   carro v04 41180 {'final': 477.5216, 'media': 450.4653, 'gasto': -0.0008}
+   carro sin_vuelta 41180 {'final': 434.6755, 'media': 402.4379, 'gasto': -0.001}
+   carro sin_sueno 41180 {'final': 451.9996, 'media': 414.1649, 'gasto': -0.0008}
+   carro logodds_sin_modos 41180 {'final': 426.3399, 'media': 394.9236, 'gasto': -0.0009}
+   carro h3c_sin_modos 41180 {'final': 430.8948, 'media': 390.4143, 'gasto': -0.0009}
+   atrapar default 41000 {'final': 0.9684, 'media': 0.8372, 'gasto': -0.0006}
+   atrapar v04 41000 {'final': 0.971, 'media': 0.8679, 'gasto': -0.0005}
+   atrapar sin_vuelta 41000 {'final': 0.971, 'media': 0.8588, 'gasto': -0.0006}
+   atrapar sin_sueno 41000 {'final': 0.9643, 'media': 0.8197, 'gasto': -0.0006}
+   atrapar logodds_sin_modos 41000 {'final': 0.965, 'media': 0.8209, 'gasto': -0.0007}
+   atrapar h3c_sin_modos 41000 {'final': 0.9294, 'media': 0.7704, 'gasto': -0.0007}
+   atrapar default 41020 {'final': 0.9394, 'media': 0.7952, 'gasto': -0.0006}
+   atrapar v04 41020 {'final': 0.9217, 'media': 0.8519, 'gasto': -0.0006}
+   atrapar sin_vuelta 41020 {'final': 0.951, 'media': 0.8232, 'gasto': -0.0006}
+   atrapar sin_sueno 41020 {'final': 0.9686, 'media': 0.8647, 'gasto': -0.0006}
+   atrapar logodds_sin_modos 41020 {'final': 0.9117, 'media': 0.76, 'gasto': -0.0007}
+   atrapar h3c_sin_modos 41020 {'final': 0.9342, 'media': 0.8151, 'gasto': -0.0006}
+   atrapar default 41040 {'final': 0.9444, 'media': 0.8093, 'gasto': -0.0006}
+   atrapar v04 41040 {'final': 0.9453, 'media': 0.8651, 'gasto': -0.0005}
+   atrapar sin_vuelta 41040 {'final': 0.9667, 'media': 0.8076, 'gasto': -0.0006}
+   atrapar sin_sueno 41040 {'final': 0.97, 'media': 0.8645, 'gasto': -0.0006}
+   atrapar logodds_sin_modos 41040 {'final': 0.9138, 'media': 0.7894, 'gasto': -0.0006}
+   atrapar h3c_sin_modos 41040 {'final': 0.932, 'media': 0.7899, 'gasto': -0.0006}
+   atrapar default 41060 {'final': 0.9709, 'media': 0.8501, 'gasto': -0.0006}
+   atrapar v04 41060 {'final': 0.9833, 'media': 0.9124, 'gasto': -0.0005}
+   atrapar sin_vuelta 41060 {'final': 0.9697, 'media': 0.8353, 'gasto': -0.0006}
+   atrapar sin_sueno 41060 {'final': 0.9323, 'media': 0.8138, 'gasto': -0.0006}
+   atrapar logodds_sin_modos 41060 {'final': 0.9619, 'media': 0.8376, 'gasto': -0.0006}
+   atrapar h3c_sin_modos 41060 {'final': 0.9627, 'media': 0.8299, 'gasto': -0.0006}
+   atrapar default 41080 {'final': 0.9294, 'media': 0.8192, 'gasto': -0.0006}
+   atrapar v04 41080 {'final': 0.9856, 'media': 0.9038, 'gasto': -0.0005}
+   atrapar sin_vuelta 41080 {'final': 0.9451, 'media': 0.8391, 'gasto': -0.0006}
+   atrapar sin_sueno 41080 {'final': 0.9673, 'media': 0.8085, 'gasto': -0.0006}
+   atrapar logodds_sin_modos 41080 {'final': 0.9362, 'media': 0.7583, 'gasto': -0.0007}
+   atrapar h3c_sin_modos 41080 {'final': 0.9409, 'media': 0.8103, 'gasto': -0.0006}
+   atrapar default 41100 {'final': 0.9481, 'media': 0.8151, 'gasto': -0.0006}
+   atrapar v04 41100 {'final': 0.9595, 'media': 0.8858, 'gasto': -0.0005}
+   atrapar sin_vuelta 41100 {'final': 0.9691, 'media': 0.8459, 'gasto': -0.0006}
+   atrapar sin_sueno 41100 {'final': 0.9493, 'media': 0.8184, 'gasto': -0.0006}
+   atrapar logodds_sin_modos 41100 {'final': 0.9401, 'media': 0.8119, 'gasto': -0.0006}
+   atrapar h3c_sin_modos 41100 {'final': 0.9245, 'media': 0.8031, 'gasto': -0.0006}
+   atrapar default 41120 {'final': 0.949, 'media': 0.8164, 'gasto': -0.0006}
+   atrapar v04 41120 {'final': 0.9841, 'media': 0.9113, 'gasto': -0.0005}
+   atrapar sin_vuelta 41120 {'final': 0.9288, 'media': 0.8176, 'gasto': -0.0006}
+   atrapar sin_sueno 41120 {'final': 0.9461, 'media': 0.8359, 'gasto': -0.0006}
+   atrapar logodds_sin_modos 41120 {'final': 0.948, 'media': 0.8146, 'gasto': -0.0006}
+   atrapar h3c_sin_modos 41120 {'final': 0.9302, 'media': 0.8198, 'gasto': -0.0006}
+   atrapar default 41140 {'final': 0.9492, 'media': 0.8191, 'gasto': -0.0006}
+   atrapar v04 41140 {'final': 0.9608, 'media': 0.884, 'gasto': -0.0006}
+   atrapar sin_vuelta 41140 {'final': 0.9469, 'media': 0.8319, 'gasto': -0.0006}
+   atrapar sin_sueno 41140 {'final': 0.9679, 'media': 0.8697, 'gasto': -0.0006}
+   atrapar logodds_sin_modos 41140 {'final': 0.9203, 'media': 0.7729, 'gasto': -0.0007}
+   atrapar h3c_sin_modos 41140 {'final': 0.9391, 'media': 0.8214, 'gasto': -0.0006}
+   atrapar default 41160 {'final': 0.9661, 'media': 0.8363, 'gasto': -0.0006}
+   atrapar v04 41160 {'final': 0.9414, 'media': 0.8545, 'gasto': -0.0005}
+   atrapar sin_vuelta 41160 {'final': 0.9689, 'media': 0.831, 'gasto': -0.0006}
+   atrapar sin_sueno 41160 {'final': 0.9439, 'media': 0.828, 'gasto': -0.0006}
+   atrapar logodds_sin_modos 41160 {'final': 0.9217, 'media': 0.7635, 'gasto': -0.0007}
+   atrapar h3c_sin_modos 41160 {'final': 0.8928, 'media': 0.7684, 'gasto': -0.0006}
+   atrapar default 41180 {'final': 0.9205, 'media': 0.7967, 'gasto': -0.0006}
+   atrapar v04 41180 {'final': 0.9653, 'media': 0.8768, 'gasto': -0.0006}
+   atrapar sin_vuelta 41180 {'final': 0.9696, 'media': 0.8245, 'gasto': -0.0006}
+   atrapar sin_sueno 41180 {'final': 0.9097, 'media': 0.7943, 'gasto': -0.0006}
+   atrapar logodds_sin_modos 41180 {'final': 0.9644, 'media': 0.8192, 'gasto': -0.0007}
+   atrapar h3c_sin_modos 41180 {'final': 0.9521, 'media': 0.8115, 'gasto': -0.0006}
+   acrobot default 41000 {'final': -240.1146, 'media': -310.7293, 'gasto': -0.001}
+   acrobot v04 41000 {'final': -95.6008, 'media': -130.803, 'gasto': -0.0009}
+   acrobot sin_vuelta 41000 {'final': -100.7207, 'media': -151.7719, 'gasto': -0.001}
+   acrobot sin_sueno 41000 {'final': -218.1863, 'media': -298.4185, 'gasto': -0.001}
+   acrobot logodds_sin_modos 41000 {'final': -96.7386, 'media': -208.0735, 'gasto': -0.001}
+   acrobot h3c_sin_modos 41000 {'final': -95.038, 'media': -197.9077, 'gasto': -0.0009}
+   acrobot default 41020 {'final': -176.8757, 'media': -249.4756, 'gasto': -0.0011}
+   acrobot v04 41020 {'final': -95.4123, 'media': -137.1738, 'gasto': -0.0009}
+   acrobot sin_vuelta 41020 {'final': -104.5179, 'media': -148.4765, 'gasto': -0.001}
+   acrobot sin_sueno 41020 {'final': -176.9674, 'media': -252.2522, 'gasto': -0.001}
+   acrobot logodds_sin_modos 41020 {'final': -133.6572, 'media': -214.4167, 'gasto': -0.001}
+   acrobot h3c_sin_modos 41020 {'final': -126.7998, 'media': -210.5665, 'gasto': -0.001}
+   acrobot default 41040 {'final': -180.7387, 'media': -270.0312, 'gasto': -0.0011}
+   acrobot v04 41040 {'final': -94.6918, 'media': -131.9101, 'gasto': -0.0009}
+   acrobot sin_vuelta 41040 {'final': -102.3143, 'media': -149.1021, 'gasto': -0.001}
+   acrobot sin_sueno 41040 {'final': -158.2537, 'media': -236.6082, 'gasto': -0.001}
+   acrobot logodds_sin_modos 41040 {'final': -113.9133, 'media': -208.8207, 'gasto': -0.001}
+   acrobot h3c_sin_modos 41040 {'final': -95.6403, 'media': -171.7289, 'gasto': -0.001}
+   acrobot default 41060 {'final': -143.2459, 'media': -227.2313, 'gasto': -0.0011}
+   acrobot v04 41060 {'final': -94.7096, 'media': -133.6949, 'gasto': -0.0009}
+   acrobot sin_vuelta 41060 {'final': -102.3713, 'media': -155.7055, 'gasto': -0.001}
+   acrobot sin_sueno 41060 {'final': -160.1428, 'media': -235.1935, 'gasto': -0.001}
+   acrobot logodds_sin_modos 41060 {'final': -115.8604, 'media': -217.0757, 'gasto': -0.001}
+   acrobot h3c_sin_modos 41060 {'final': -94.8127, 'media': -183.0089, 'gasto': -0.0009}
+   acrobot default 41080 {'final': -300.2526, 'media': -354.0575, 'gasto': -0.0011}
+   acrobot v04 41080 {'final': -94.37, 'media': -130.8974, 'gasto': -0.0009}
+   acrobot sin_vuelta 41080 {'final': -97.6221, 'media': -144.7835, 'gasto': -0.001}
+   acrobot sin_sueno 41080 {'final': -255.1658, 'media': -316.32, 'gasto': -0.0011}
+   acrobot logodds_sin_modos 41080 {'final': -93.37, 'media': -198.6551, 'gasto': -0.0011}
+   acrobot h3c_sin_modos 41080 {'final': -95.3683, 'media': -190.9614, 'gasto': -0.001}
+   montana default 41000 {'final': -198.9477, 'media': -199.815, 'gasto': -0.001}
+   montana v04 41000 {'final': -161.2427, 'media': -183.3585, 'gasto': -0.0012}
+   montana sin_vuelta 41000 {'final': -173.3713, 'media': -188.237, 'gasto': -0.0011}
+   montana sin_sueno 41000 {'final': -198.5171, 'media': -199.7406, 'gasto': -0.001}
+   montana logodds_sin_modos 41000 {'final': -184.2207, 'media': -195.6874, 'gasto': -0.001}
+   montana h3c_sin_modos 41000 {'final': -189.7917, 'media': -196.5252, 'gasto': -0.001}
+   montana default 41020 {'final': -195.8486, 'media': -198.9675, 'gasto': -0.001}
+   montana v04 41020 {'final': -176.1186, 'media': -188.9017, 'gasto': -0.0011}
+   montana sin_vuelta 41020 {'final': -174.5091, 'media': -189.3112, 'gasto': -0.001}
+   montana sin_sueno 41020 {'final': -196.0332, 'media': -198.1521, 'gasto': -0.001}
+   montana logodds_sin_modos 41020 {'final': -195.0534, 'media': -198.4811, 'gasto': -0.0011}
+   montana h3c_sin_modos 41020 {'final': -184.0474, 'media': -195.8279, 'gasto': -0.001}
+   montana default 41040 {'final': -200.0, 'media': -200.0, 'gasto': -0.001}
+   montana v04 41040 {'final': -172.2159, 'media': -186.4598, 'gasto': -0.0011}
+   montana sin_vuelta 41040 {'final': -183.0482, 'media': -191.5336, 'gasto': -0.001}
+   montana sin_sueno 41040 {'final': -200.0, 'media': -200.0, 'gasto': -0.001}
+   montana logodds_sin_modos 41040 {'final': -196.8709, 'media': -199.3017, 'gasto': -0.001}
+   montana h3c_sin_modos 41040 {'final': -196.2025, 'media': -199.2928, 'gasto': -0.001}
+   montana default 41060 {'final': -200.0, 'media': -200.0, 'gasto': -0.001}
+   montana v04 41060 {'final': -178.0078, 'media': -188.8864, 'gasto': -0.0011}
+   montana sin_vuelta 41060 {'final': -184.7814, 'media': -191.7988, 'gasto': -0.001}
+   montana sin_sueno 41060 {'final': -200.0, 'media': -200.0, 'gasto': -0.001}
+   montana logodds_sin_modos 41060 {'final': -194.6857, 'media': -198.5381, 'gasto': -0.001}
+   montana h3c_sin_modos 41060 {'final': -196.6548, 'media': -199.2172, 'gasto': -0.001}
+   montana default 41080 {'final': -197.2453, 'media': -199.0914, 'gasto': -0.001}
+   montana v04 41080 {'final': -175.6526, 'media': -188.5875, 'gasto': -0.0011}
+   montana sin_vuelta 41080 {'final': -172.3224, 'media': -188.9012, 'gasto': -0.0011}
+   montana sin_sueno 41080 {'final': -195.6872, 'media': -198.8459, 'gasto': -0.001}
+   montana logodds_sin_modos 41080 {'final': -191.7955, 'media': -198.0391, 'gasto': -0.001}
+   montana h3c_sin_modos 41080 {'final': -190.2115, 'media': -197.9024, 'gasto': -0.001}
+   smnist_mir 0.03 100 {'A': 0.37187699850061157, 'en_linea': 0.4738, 'cpu_s': 3.5946042449999998}
+   smnist_mir 0.03 101 {'A': 0.36607150156881396, 'en_linea': 0.3972, 'cpu_s': 3.6055039299999994}
+   smnist_mir 0.1 100 {'A': 0.28794314912753266, 'en_linea': 0.8294, 'cpu_s': 3.6080159510000005}
+   smnist_mir 0.1 101 {'A': 0.2954675093830934, 'en_linea': 0.812, 'cpu_s': 3.610108211}
+   smnist_mir 0.3 100 {'A': 0.26081404932865915, 'en_linea': 0.9158, 'cpu_s': 3.574536713999997}
+   smnist_mir 0.3 101 {'A': 0.2587134159395835, 'en_linea': 0.9184, 'cpu_s': 3.595369281}
+   smnist_mir 0.01 100 {'A': 0.19706855791962175, 'en_linea': 0.1748, 'cpu_s': 3.5971833539999984}
+   smnist_mir 0.01 101 {'A': 0.1984869976359338, 'en_linea': 0.179, 'cpu_s': 3.536381523000003}
+{
+ "smnist_mir": [
+  0.03,
+  [
+   {
+    "eta": 0.03,
+    "A": 0.36897425003471274,
+    "en_linea": 0.4355
+   },
+   {
+    "eta": 0.1,
+    "A": 0.291705329255313,
+    "en_linea": 0.8207
+   },
+   {
+    "eta": 0.3,
+    "A": 0.25976373263412134,
+    "en_linea": 0.9171
+   },
+   {
+    "eta": 0.01,
+    "A": 0.19777777777777777,
+    "en_linea": 0.1769
+   }
+  ]
+ ]
+}
+   smnist_mir default 41000 {'final': 0.8217, 'en_linea': 0.6215, 'cpu': -7.6311, 'eta': 0.03}
+   smnist_mir v04 41000 {'final': 0.8217, 'en_linea': 0.6215, 'cpu': -7.7109, 'eta': 0.03}
+Terminated
+   smnist_mir 0.03 100 {'A': 0.30897693127357684, 'en_linea': 0.6274, 'cpu_s': 4.5104579650000005}
+   smnist_mir 0.03 101 {'A': 0.28898606863249326, 'en_linea': 0.5892, 'cpu_s': 4.393779439}
+   smnist_mir 0.1 100 {'A': 0.27259437433804395, 'en_linea': 0.8866, 'cpu_s': 4.335697034000001}
+   smnist_mir 0.1 101 {'A': 0.27274042863096587, 'en_linea': 0.8828, 'cpu_s': 4.37057985}
+   smnist_mir 0.3 100 {'A': 0.26816642366459315, 'en_linea': 0.932, 'cpu_s': 4.418526876999998}
+   smnist_mir 0.3 101 {'A': 0.2576187654291455, 'en_linea': 0.9266, 'cpu_s': 4.441255888000001}
+   smnist_mir 0.01 100 {'A': 0.20552004140940022, 'en_linea': 0.177, 'cpu_s': 4.472268825000004}
+   smnist_mir 0.01 101 {'A': 0.20462999864298315, 'en_linea': 0.1802, 'cpu_s': 4.5148900830000045}
+{
+ "smnist_mir": [
+  0.03,
+  [
+   {
+    "eta": 0.03,
+    "A": 0.298981499953035,
+    "en_linea": 0.6083
+   },
+   {
+    "eta": 0.1,
+    "A": 0.2726674014845049,
+    "en_linea": 0.8847
+   },
+   {
+    "eta": 0.3,
+    "A": 0.2628925945468693,
+    "en_linea": 0.9293
+   },
+   {
+    "eta": 0.01,
+    "A": 0.20507502002619168,
+    "en_linea": 0.17859999999999998
+   }
+  ]
+ ]
+}
+   smnist_mir default 41000 {'final': 0.8217, 'en_linea': 0.6215, 'cpu': -7.7807, 'eta': 0.03}
+   smnist_mir v04 41000 {'final': 0.8351, 'en_linea': 0.7271, 'cpu': -9.9899, 'eta': 0.03}
+   smnist_mir default 41005 {'final': 0.8297, 'en_linea': 0.5633, 'cpu': -7.3485, 'eta': 0.03}
+   smnist_mir v04 41005 {'final': 0.8591, 'en_linea': 0.6908, 'cpu': -9.741, 'eta': 0.03}
+   smnist_mir default 41010 {'final': 0.8035, 'en_linea': 0.529, 'cpu': -7.3141, 'eta': 0.03}
+   smnist_mir v04 41010 {'final': 0.8442, 'en_linea': 0.6994, 'cpu': -10.463, 'eta': 0.03}
+   smnist_mir default 41015 {'final': 0.804, 'en_linea': 0.5916, 'cpu': -8.1652, 'eta': 0.03}
+   smnist_mir v04 41015 {'final': 0.8485, 'en_linea': 0.7116, 'cpu': -12.022, 'eta': 0.03}
+   smnist_mir_comun default 41000 {'final': 0.8675, 'en_linea': 0.9104, 'cpu': -10.3676, 'eta': 0.3}
+   smnist_mir_comun v04 41000 {'final': 0.8487, 'en_linea': 0.8875, 'cpu': -12.9083, 'eta': 0.1}
+   smnist_mir_comun default 41005 {'final': 0.8868, 'en_linea': 0.9091, 'cpu': -9.6398, 'eta': 0.3}
+   smnist_mir_comun v04 41005 {'final': 0.8716, 'en_linea': 0.8878, 'cpu': -12.6824, 'eta': 0.1}
+   smnist_mir_comun default 41010 {'final': 0.8839, 'en_linea': 0.9122, 'cpu': -10.3768, 'eta': 0.3}
+   smnist_mir_comun v04 41010 {'final': 0.8779, 'en_linea': 0.8882, 'cpu': -12.1142, 'eta': 0.1}

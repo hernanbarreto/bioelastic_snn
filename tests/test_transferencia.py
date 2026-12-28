@@ -35,6 +35,10 @@ def test_corre_repite_y_se_lee(chico, capsys):
 
 PIEZAS = [dict(lee_anticipo=6.0), dict(lee_anticipo=dict(k=6.0, azar=True)), dict(soltar=0.01),
           dict(lee_anticipo=dict(k=6.0, verdad=True)), dict(marco=6.0, soltar=0.01), dict(marco=6.0, marco_azar=True),
+          dict(soltar=0.01, soltar_por="critico", marco=6.0),
+          dict(marco=6.0, marco_por="ajeno", soltar=0.01, soltar_por="siempre"),
+          dict(marco=6.0, marco_ejes=((0, 2),), soltar=0.01, soltar_por="siempre"),
+          dict(marco=6.0, marco_ejes=((0, 2),), marco_azar=True),
           dict(lee_anticipo=6.0, soltar=0.05, tau_soltar=200.0, sin=("rasgos_actor", "rasgos_critico"))]
 
 
@@ -54,6 +58,8 @@ def test_las_piezas_son_iguales_en_el_nucleo(kw):
         d.update(racha=2, tope=900, quedarse=50)
     C["desafios"]["atrapar"].update(lado=True, desde=20, simbolos=[2, 0, 3, 1])
     C["desafios"]["carro"].update(mudo=True)
+    C["desafios"]["espejo"].update(sin_cuerpo=True)
+    C["desafios"]["bajo"].update(con_cuerpo=True)
     T.X.CONDICIONES["_prueba"] = kw
     a, b = T.una("_prueba", "comun", 5, C), T.una_nucleo("_prueba", "comun", 5, C)
     for r in (a, b):
@@ -144,3 +150,57 @@ def test_el_marco_ordena_las_lineas_con_los_actos():
             o = m.paso(a)
         w = r.w_marco[desde:desde + 8]
         assert abs(np.corrcoef(w, np.arange(8))[0, 1]) > 0.8 and not np.delete(r.w_marco, np.arange(desde, desde + 16)).any()
+
+
+def test_buscar_es_un_mundo_que_se_puede_ganar_y_que_pide_los_dos_ejes():
+    import numpy as np
+
+    from bioelastic.mundo import buscar as B
+
+    def acierto(ejes, elige, espejo=False):
+        m, r = B.MundoBuscar(3, ejes, espejo=espejo), np.random.default_rng(0)
+        while len(m.intentos) < 200:
+            m.paso(elige(m, r))
+        return np.mean([v for _, v in m.intentos])
+
+    control = lambda m, r: m.control()  # noqa: E731
+    assert acierto((0, 1), control) > 0.85 and acierto((0, 1), control, espejo=True) > 0.85
+    assert acierto((0, 1), lambda m, r: m.control() if m.control() < 3 else 0) < 0.45        # mover un solo eje no alcanza
+    assert acierto((0, 1), lambda m, r: int(r.integers(5))) < 0.12
+    o = B.MundoBuscar(3, (0, 1), desde=44).observar()
+    assert o.lineas.sum() == 4 and np.flatnonzero(o.lineas).min() >= 44
+
+
+def test_el_marco_con_dos_ejes_separa_el_blanco_del_cuerpo():
+    """Con actos al azar y sin premio: en cada eje manda el blanco, y su coordenada queda ordenada por lo que cada acto lo corre."""
+    import numpy as np
+
+    from bioelastic.mundo import buscar as B
+    from bioelastic.mundo.marco import MarcoPropio
+    m, r = B.MundoBuscar(5, (0, 1)), np.random.default_rng(5)
+    ejes, bien = MarcoPropio(B.N_OJO, B.N_ACTOS, ((1, 2), (3, 4))), []
+    o = m.observar()
+    for t in range(6000):
+        a = int(r.integers(5))
+        o = m.paso(a)
+        ejes.ver(o.lineas, a)
+        if t >= 5000:
+            bien.append([e * B.LINEAS_EJE <= (-1 if q is None else q) < e * B.LINEAS_EJE + 2 * B.L - 1 for e, q in enumerate(ejes.manda)])
+    assert np.mean(bien) > 0.8, np.mean(bien, 0)
+    for e in range(2):
+        w = ejes.W[e, e * B.LINEAS_EJE:e * B.LINEAS_EJE + 2 * B.L - 1]
+        # avanzar acerca el blanco: su lugar respecto del cuerpo baja, y la coordenada con él
+        assert np.corrcoef(w, -np.arange(len(w)))[0, 1] > 0.9, w.round(2)
+
+
+def test_las_coordenadas_sorteadas_no_se_mueven():
+    import numpy as np
+
+    from bioelastic.mundo.marco import MarcoPropio
+    W = np.arange(6.0)
+    m = MarcoPropio(6, 3, ((0, 2),), sorteadas=W)
+    for t in range(50):
+        x = np.zeros(6)
+        x[t % 6] = 1.0
+        m.ver(x, 2)
+    assert (m.W[0] == W).all() and m.S.max() > 0

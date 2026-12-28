@@ -5,6 +5,7 @@ use std::collections::VecDeque;
 
 use crate::azar::Azar;
 use crate::blas::{ddot, dgemv, sgemv};
+use crate::marco::Ejes;
 use crate::hipocampo::{ConfSueno, Hipocampo, Vigilancia};
 use crate::mate::Funciones;
 use crate::modos::Circuito;
@@ -93,6 +94,9 @@ pub struct ConfCerebro {
     pub soltar: f64,
     #[serde(default)]
     pub tau_soltar: f64,
+    /// Qué más pide, además de fallar: «anticipo», «critico» (que el fracaso no sorprenda) o «siempre».
+    #[serde(default)]
+    pub soltar_por: String,
     /// El marco propio: una coordenada por línea, aprendida del efecto de los actos, que leen el actor y el crítico.
     #[serde(default)]
     pub marco: f64,
@@ -101,6 +105,12 @@ pub struct ConfCerebro {
     /// Control: coordenadas sorteadas al nacer, que no aprenden.
     #[serde(default)]
     pub marco_azar: bool,
+    /// «todas» las líneas encendidas dan la coordenada, o la más «ajeno»: la que más cambia sin que el acto lo explique.
+    #[serde(default)]
+    pub marco_por: String,
+    /// Pares de actos opuestos: la forma con cualquier cantidad de ejes (marco.rs). Vacío: la de una recta con tres actos.
+    #[serde(default)]
+    pub marco_ejes: Vec<[usize; 2]>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -201,6 +211,77 @@ struct Marco {
     dz: Vec<f64>,
     hay: bool,
     lugar: [f64; 3],
+    /// Qué anuncia cada línea con cada acto (acto x línea x línea que se enciende), cuánto sorprende y cuánto se vio, y la que mandaba. Vacío sin la pieza.
+    a: Vec<f64>,
+    ajeno: Vec<f64>,
+    cambia: Vec<f64>,
+    /// Líneas que alguna vez se encendieron a la vez.
+    juntas: Vec<bool>,
+    gana: usize,
+}
+
+impl Marco {
+    /// Una sola línea por vez, la que más cambia por su cuenta (`_ubicar_ajeno`). Devuelve las sinapsis que cambian.
+    fn ajeno_manda(&mut self, acto: usize, eta: f64, lento: f64, res: f64, plastica: bool) -> f64 {
+        let n = self.z.len();
+        let aprende = self.hay && plastica;
+        let mut k = 0u64;
+        if aprende {
+            let s = &mut self.a[acto * n * n..(acto + 1) * n * n];
+            let vino: Vec<usize> = (0..n).filter(|&j| self.antes[j] != 0.0).collect();
+            for q in (0..n).filter(|&q| self.z[q] != 0.0 && self.antes[q] == 0.0) {
+                let max = vino.iter().fold(f64::NEG_INFINITY, |m, v| m.max(s[v * n + q]));
+                self.ajeno[q] += lento * ((1.0 - max) - self.ajeno[q]);
+                self.cambia[q] += lento * (1.0 - self.cambia[q]);
+                for v in &vino {
+                    for (i, x) in s[v * n..(v + 1) * n].iter_mut().enumerate() {
+                        let d = -eta * *x + if i == q { eta } else { 0.0 };
+                        if d.abs() >= res && (i == q || !self.juntas[q * n + i]) {
+                            *x += d;
+                            k += 1;
+                        }
+                    }
+                }
+            }
+        }
+        let on: Vec<usize> = (0..n).filter(|&j| self.z[j] != 0.0).collect();
+        if plastica {
+            for &a in &on {
+                for &b in &on {
+                    k += !self.juntas[a * n + b] as u64;
+                    self.juntas[a * n + b] = true;
+                }
+            }
+        }
+        let (mut i, mut mejor) = (on[0], -1.0);
+        for &q in &on {
+            for (r, v) in self.dz.iter_mut().enumerate() {
+                *v = if r == q || !self.juntas[q * n + r] { 1.0 } else { 0.0 };
+            }
+            let u = ddot(&self.dz, &self.ajeno) / ddot(&self.dz, &self.cambia).max(1e-12);
+            if u > mejor {
+                (i, mejor) = (q, u);
+            }
+        }
+        let j = self.gana;
+        if aprende && self.z[j] == 0.0 && self.antes[i] == 0.0 {
+            let d = 0.5 * eta * ((acto as f64 - 1.0) - (self.w[i] - self.w[j]));
+            if d.abs() >= res {
+                self.w[i] += d;
+                self.w[j] -= d;
+                k += 2;
+            }
+            self.visto[i] += 1.0;
+            self.visto[j] += 1.0;
+        }
+        self.antes.copy_from_slice(&self.z);
+        self.hay = true;
+        self.gana = i;
+        let c = self.w[i].clamp(-1.0, 1.0);
+        let f = self.visto[i] / (self.visto[i] + 5.0);
+        self.lugar = [(-c).max(0.0), 1.0 - c.abs(), c.max(0.0)].map(|v| f * (v - 1.0 / 3.0));
+        k as f64
+    }
 }
 
 #[derive(Clone)]
@@ -253,7 +334,11 @@ pub struct Cerebro {
     /// Medias móviles de lo que el mundo da y quita (solo con soltar).
     gana: f64,
     pierde: f64,
+    v_ant: Option<f64>,
+    err2: f64,
+    pre2: f64,
     marco: Option<Marco>,
+    ejes: Option<Ejes>,
     ultimo: Option<usize>,
     pub wc: Vec<f64>,
     pub ec: Vec<f64>,
@@ -471,10 +556,17 @@ impl Cerebro {
         if c.lee_anticipo.k > 0.0 && c.ramas.is_some() {
             return Err("lee_anticipo no se combina todavía con ramas".into());
         }
-        if c.marco < 0.0 || (c.marco > 0.0 && (n_acc != 3 || c.ramas.is_some())) {
+        if c.marco < 0.0 || (c.marco > 0.0 && ((n_acc != 3 && c.marco_ejes.is_empty()) || c.ramas.is_some())) {
             return Err("marco pide tres actos y no se combina todavía con ramas".into());
         }
-        let nf = n_entrada + n_oculta + if c.lee_anticipo.k > 0.0 { 4 } else { 0 } + if c.marco > 0.0 { 3 } else { 0 };
+        let nf = n_entrada + n_oculta + if c.lee_anticipo.k > 0.0 { 4 } else { 0 } + if c.marco > 0.0 { 3 * c.marco_ejes.len().max(1) } else { 0 };
+        let ejes = if c.marco > 0.0 && !c.marco_ejes.is_empty() {
+            let mut r = Azar::nuevo(&[c.semilla, 6390]);
+            let sorteadas = c.marco_azar.then(|| (0..c.marco_ejes.len() * (ns - n_acc)).map(|_| r.normal()).collect());
+            Some(Ejes::nuevo(ns - n_acc, n_acc, &c.marco_ejes, c.eta_marco, 1.0 / c.tau_lento, c.resolucion, sorteadas)?)
+        } else {
+            None
+        };
         let ancho = tam.iter().max().unwrap() + 1;
         let expl = (c.explorar > 0.0).then(|| Explora {
             w: c.explorar,
@@ -527,11 +619,15 @@ impl Cerebro {
             salida0: if c.lee_anticipo.k > 0.0 && c.lee_anticipo.azar { red.w[red.forma.rw(capas)].to_vec() } else { Vec::new() },
             gana: 0.0,
             pierde: 0.0,
-            marco: (c.marco > 0.0).then(|| {
+            v_ant: None,
+            err2: 0.0,
+            pre2: 0.0,
+            ejes,
+            marco: (c.marco > 0.0 && c.marco_ejes.is_empty()).then(|| {
                 let v = vec![0.0; ns - n_acc];
                 let mut r = Azar::nuevo(&[c.semilla, 6390]);
                 let w = if c.marco_azar { v.iter().map(|_| r.normal()).collect() } else { v.clone() };
-                Marco { w, visto: v.clone(), fe: v.clone(), antes: v.clone(), z: v.clone(), dz: v, hay: false, lugar: [0.0; 3] }
+                Marco { w, visto: v.clone(), fe: v.clone(), antes: v.clone(), z: v.clone(), dz: v.clone(), hay: false, lugar: [0.0; 3], a: vec![0.0; if c.marco_por == "ajeno" { n_acc * v.len() * v.len() } else { 0 }], ajeno: v.clone(), cambia: v.clone(), juntas: vec![false; if c.marco_por == "ajeno" { v.len() * v.len() } else { 0 }], gana: 0 }
             }),
             ultimo: None,
             wc: vec![0.0; nf],
@@ -1031,6 +1127,9 @@ impl Cerebro {
             if let Some(m) = self.marco.as_mut() {
                 m.hay = false;
             }
+            if let Some(m) = self.ejes.as_mut() {
+                m.olvidar_paso();
+            }
             if let Some(q) = self.expl.as_mut() {
                 q.v = None;
                 q.delta = 0.0;
@@ -1045,6 +1144,11 @@ impl Cerebro {
         }
         if self.marco.is_some() {
             self.ubicar();
+        }
+        if let Some(m) = self.ejes.as_mut() {
+            let k = m.ver(&self.e, self.a_prev, !self.congelada);
+            self.syn += k;
+            self.cuenta.syn_marco += k;
         }
         if let Some(r) = self.ramas.as_mut() {
             let n = r.ver(&self.e[..self.sentidos.len()]) + r.caso(x);
@@ -1104,6 +1208,12 @@ impl Cerebro {
                 *v = self.c.lee_anticipo.k * (*p - 0.25);
             }
         }
+        if let Some(m) = &self.ejes {
+            let n = ocu.len() - m.lugar.len();
+            for (v, l) in ocu[n..].iter_mut().zip(&m.lugar) {
+                *v = self.c.marco * l;
+            }
+        }
         if let Some(m) = &self.marco {
             let n = ocu.len() - 3;
             for (v, l) in ocu[n..].iter_mut().zip(&m.lugar) {
@@ -1130,6 +1240,12 @@ impl Cerebro {
         if n == 0.0 {
             m.hay = false;
             m.lugar = [0.0; 3];
+            return;
+        }
+        if !m.a.is_empty() {
+            let k = m.ajeno_manda(self.a_prev, self.c.eta_marco, 1.0 / self.c.tau_lento, self.c.resolucion, !self.congelada);
+            self.syn += k;
+            self.cuenta.syn_marco += k;
             return;
         }
         m.z.iter_mut().for_each(|z| *z /= n);
@@ -1200,6 +1316,15 @@ impl Cerebro {
     }
 
     pub fn aprender(&mut self, delta: f64, ganancia: f64) {
+        if self.c.soltar > 0.0 && self.c.soltar_por == "critico" {
+            let antes = self.v_ant.replace(self.valor);
+            if let (Some(v), true) = (antes, self.pendientes <= 0) {
+                let r = delta - self.g.gamma * self.valor + v;
+                let a = 1.0 / self.c.tau_soltar;
+                self.err2 += a * (delta * delta - self.err2);
+                self.pre2 += a * (r * r - self.pre2);
+            }
+        }
         if let Some((q, azar, cola)) = self.expl.as_mut().and_then(|q| q.baraja.take().map(|(a, c)| (q, a, c))) {
             let (mut azar, mut cola) = (azar, cola);
             cola.push_back(q.delta);
@@ -1240,7 +1365,13 @@ impl Cerebro {
             let mut n = aplicar(&mut self.wc, &self.ec, g.eta_critico * k, res) + aplicar(&mut self.wa, &self.ea, g.eta_actor * k, res);
             if self.c.soltar > 0.0 && self.ramas.as_ref().is_none_or(|r| r.suelta()) {
                 let f = if self.pierde > self.gana { (self.pierde - self.gana) / (self.pierde + self.gana) } else { 0.0 };
-                let c = self.c.soltar * f * (1.0 - self.error / 0.75).max(0.0) / norma;
+                let a = match self.c.soltar_por.as_str() {
+                    "critico" if self.pre2 > 0.0 => (1.0 - self.err2 / self.pre2).max(0.0),
+                    "critico" => 0.0,
+                    "siempre" => 1.0,
+                    _ => (1.0 - self.error / 0.75).max(0.0),
+                };
+                let c = self.c.soltar * f * a / norma;
                 self.cuenta.soltar += c * norma;
                 if c > 0.0 {
                     dgemv(&self.wa, &self.phi, &mut self.logit);

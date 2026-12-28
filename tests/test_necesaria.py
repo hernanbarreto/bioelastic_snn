@@ -149,8 +149,13 @@ def test_las_condiciones_se_construyen_y_las_semillas_no_se_pisan():
         assert set(k.get("si_dana", [])) | set(k.get("par", [])) <= set(C["condiciones"])
     S = C["semillas"]
     for m, (a, b) in S["entera"].items():
-        assert S["ampliada"][m][0] == a >= 16000 and b < S["ampliada"][m][1] <= S["red_reducida"][m][0]
+        assert S["ampliada"][m][0] == a >= 16000 and b < S["ampliada"][m][1] <= S["red_reducida"].get(m, [17000])[0]
     assert all(15000 <= a < b <= 16000 for a, b in S["piloto"].values())
+    assert set(S["red_reducida"]) & {"smnist_mir", "pmnist_agem"} == set()      # enmienda 2: ahí las dos redes serían la misma
+    R = S["red_reducida"]
+    assert max(b for m, (_, b) in R.items() if m not in N.DESAFIOS) <= S["partes"]["carro"][0] < S["partes"]["carro"][1] <= R["desafios"][0]
+    assert R["desafios"][1] <= R["calle"][0] < R["calle"][1] <= min(a for k in ("desafios_piezas", "confirmacion") for a, _ in S[k].values())
+    assert max(b for _, b in S["desafios_piezas_ampliada"].values()) <= min(a for a, _ in S["confirmacion"].values())
 
 
 def test_el_tamano_alcanza_para_demostrar_que_no_se_pierde_nada():
@@ -179,9 +184,22 @@ def test_el_veredicto():
     assert N.veredicto(J(), C) == "sobra" and N.veredicto(J(), C, "corta") == "faltan vidas"
     assert N.veredicto(J(gasto="pierde"), C) == "hace falta" == N.veredicto(J(vida="pierde"), C, "corta")
     assert N.veredicto(J(vida="en duda"), C) == "faltan vidas"
+    # enmienda 2: con una pérdida demostrada, aunque sea menor que el margen, la pieza queda
+    k = J()
+    k["w4"]["gasto"]["ic"] = [-3.0, -1.0]
+    assert N.veredicto(k, C) == "queda" and N.veredicto(k, C, "corta") == "faltan vidas"
     r = np.random.default_rng(0)
     b = r.normal(100, 5, 50)
     assert N.juzgar(b - 20 + r.normal(0, 3, 50), b, 10, 0.978)["juicio"] == "pierde"
     j = N.juzgar(b - 4 + r.normal(0, 3, 50), b, 10, 0.978)
     assert j["juicio"] == "no pierde" and j["pierde_menos_que_el_margen"]
     assert N.juzgar(b[:4] + [30, -30, 30, -40], b[:4], 10, 0.978)["juicio"] == "en duda"
+
+
+def test_la_red_reducida_junta_las_que_sobran():
+    C = N.criterios()
+    k = N.fijar_reducida(["reactivacion", "reactivacion_rafaga", "modo", "temperatura"], C)
+    assert k["piezas"] == ["reactivacion_rafaga", "modo", "temperatura"]
+    assert k["cerebro"] == {"sin": ["modo", "rafaga", "reactivacion"], "genes": C["condiciones"]["temperatura"]["cerebro"]["genes"]}
+    with pytest.raises(ValueError):
+        N.fijar_reducida(["una_capa", "una_capa_32"], C)
