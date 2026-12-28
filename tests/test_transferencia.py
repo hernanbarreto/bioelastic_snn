@@ -256,3 +256,37 @@ def test_el_marco_pide_lo_que_necesita_para_convivir_con_las_ramas():
         PG.VERSIONES["_prueba"] = dict(kw, suficiencia=True, sueno=None)
         with pytest.raises(ValueError, match="marco"):
             D.agente(4, "_prueba")
+
+
+def test_esquivar_se_ve_igual_pide_lo_contrario_y_es_igual_en_el_nucleo():
+    import os
+
+    import numpy as np
+
+    from bioelastic.mundo import desafios as D
+
+    def vida(quien, esquiva):
+        m, X = D.MundoDesafios([dict(juego="atrapar", esquiva=esquiva, mudo=True, pasos=1800)], 3), []
+        o, r = m.observar(), np.random.default_rng(0)
+        while not m.fin:
+            X.append(o.lineas.copy())
+            o = m.paso(m.j.control() if quien == "control" else int(r.integers(3)) if quien == "azar" else D.AT.AgenteSeguidor().paso(m.j.o), 900, 1000)
+        return np.mean([v for _, v in m.fases[0]["intentos"]]), np.array(X)
+    assert vida("control", True)[0] == 1.0 and vida("seguidor", True)[0] == 0.0 and vida("azar", True)[0] < 0.6
+    assert (vida("azar", True)[1] == vida("azar", False)[1]).all()
+    if os.environ.get("OPENBLAS_CORETYPE") != "Haswell":
+        pytest.skip("pide OPENBLAS_CORETYPE=Haswell")
+    import json
+
+    import exp_desafios as X
+    from bioelastic.mundo import nucleo
+    if nucleo.shutil.which("cargo") is None and not nucleo._SO.exists():
+        pytest.skip("sin núcleo")
+    C = X.criterios()
+    C["desafios"].update({n: dict(juego="atrapar", mudo=True, racha=10, tope=1500, quedarse=200, desde=i, esquiva=e) for n, i, e in (("e", 0, True), ("a", 20, False))})
+    C["guiones"]["corto"] = {"fases": ["e", "a"], "examen": 100}
+    a, b = X.vivir("corto", "entera", 3, C), X.vivir_nucleo("corto", "entera", 3, C)
+    for r in (a, b):
+        for k in ("segundos", "motor", "codigo"):
+            r.pop(k, None)
+    assert json.loads(json.dumps(a)) == json.loads(json.dumps(b))

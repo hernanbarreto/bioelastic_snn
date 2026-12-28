@@ -88,7 +88,8 @@ _SOL, _MAR = dict(soltar=0.01, soltar_por="siempre"), dict(marco=6.0, marco_ejes
 CONDICIONES.update(v04_sol=dict(_V04, **_SOL), v04_sol_mar=dict(_V04, **_SOL, **_MAR), v04_ctr_soltar=dict(CONDICIONES["v04_ctr"], **_SOL),
                    v04_ctr_mar=dict(CONDICIONES["v04_ctr"], **_MAR), entera_comun=dict(CONDICIONES["v04_ctr"], **_SOL, **_MAR),
                    entera=dict(CONDICIONES["v04_ctr"], **_SOL, **_MAR, marco_rama=True),
-                   entera_got=dict(CONDICIONES["v04_ctr_got"], **_SOL, **_MAR, marco_rama=True))
+                   entera_got=dict(CONDICIONES["v04_ctr_got"], **_SOL, **_MAR, marco_rama=True),
+                   entera_sorteada=dict(CONDICIONES["v04_ctr"], **_SOL, **_MAR, marco_rama=True, marco_azar=True))
 # qué actos se oponen lo dice el cuerpo: en la vida de desafíos los tres actos son atrás, quieto y adelante; CartPole suelto tiene dos; en W4 no hay
 _OPUESTOS = {"carro": ((0, 1),), "w4": ()}
 
