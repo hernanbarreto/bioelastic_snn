@@ -145,7 +145,7 @@ def verificar(brazos=("v04_red", "v04_red_suf", "v04_red_fallo", "v04_fallo")) -
 if __name__ == "__main__":
     q = sys.argv[1]
     if q == "verificar":
-        verificar(REC if sys.argv[2:] == ["recuerdos"] else ("v04_red", "v04_red_suf", "v04_red_fallo", "v04_fallo"))
+        verificar(REC[1:] if sys.argv[2:] == ["recuerdos"] else ("v04_red", "v04_red_suf", "v04_red_fallo", "v04_fallo"))
     elif q == "recuerdos":
         correr(E1["mundos"], REC)
     elif q == "etapa1":
