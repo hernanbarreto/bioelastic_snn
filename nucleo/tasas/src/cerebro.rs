@@ -782,9 +782,12 @@ impl Cerebro {
             self.gana += a * (da.max(0.0) - self.gana);
             self.pierde += a * ((-da).max(0.0) - self.pierde);
             let (pierde, m) = (self.pierde > self.gana, self.c.marco);
+            if let Some(r) = self.ramas.as_mut().filter(|r| da != 0.0 && r.voto.turnos && !r.prueba) {
+                r.acerto(da > 0.0);
+            }
             let turnos = da != 0.0 && !self.sabe();
             if let Some(r) = self.ramas.as_mut().filter(|r| turnos && r.voto.turnos && r.suelta() && !r.prueba) {
-                r.turno(da > 0.0, pierde, m, &mut self.wa);
+                r.turno(da, pierde, m, &mut self.wa);
             }
         }
         self.spk = 0.0;

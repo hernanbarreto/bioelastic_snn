@@ -93,6 +93,11 @@ CONDICIONES.update(v04_sol=dict(_V04, **_SOL), v04_sol_mar=dict(_V04, **_SOL, **
 for _n, _v in dict(eli1=1.0, eli3=3.0, eli10=10.0).items():       # elegir entre las experiencias, piloto
     CONDICIONES[f"entera_{_n}"] = {**CONDICIONES["entera"], "ramas": {**CONDICIONES["entera"]["ramas"], "elige": _v}}
 CONDICIONES["entera_tur"] = {**CONDICIONES["entera"], "ramas": {**CONDICIONES["entera"]["ramas"], "turnos": True}}
+for _n in (5, 8, 1000):
+    CONDICIONES[f"entera_tur{_n}"] = {**CONDICIONES["entera_tur"], "ramas": {**CONDICIONES["entera_tur"]["ramas"], "descarta": _n}}
+for _n in (1, 2):
+    CONDICIONES[f"entera_tus{_n}"] = {**CONDICIONES["entera_tur"], "ramas": {**CONDICIONES["entera_tur"]["ramas"], "descarta_suya": _n}}
+CONDICIONES["entera_turl"] = {**CONDICIONES["entera_tur"], "ramas": {**CONDICIONES["entera_tur"]["ramas"], "turnos_logro": True}}
 # qué actos se oponen lo dice el cuerpo: en la vida de desafíos los tres actos son atrás, quieto y adelante; CartPole suelto tiene dos; en W4 no hay
 _OPUESTOS = {"carro": ((0, 1),), "w4": ()}
 

@@ -33,6 +33,12 @@ pub struct ConfRamas {
     pub elige: f64,
     /// Mientras pierde más de lo que cobra, entre un cobro y el otro actúa una sola experiencia guardada, leída en el marco, y sigue la que cobra.
     pub turnos: bool,
+    pub turnos_logro: bool,
+    /// Cuántas veces seguidas tiene que perder una para quedar afuera.
+    pub descarta: u32,
+    /// En lugar de una cuenta fija: queda afuera cuando lo que falla seguido es improbable (0.05) si siguiera acertando como cuando se guardó. 2: contando
+    /// con cuánto ubica el marco lo que se ve.
+    pub descarta_suya: u32,
 }
 
 impl Default for ConfRamas {
@@ -57,6 +63,9 @@ impl Default for ConfRamas {
             papelera: false,
             elige: 0.0,
             turnos: false,
+            turnos_logro: false,
+            descarta: 3,
+            descarta_suya: 0,
         }
     }
 }
@@ -83,11 +92,22 @@ pub struct Voto {
     x: Vec<Vec<f64>>,
     norma: f64,
     pub turnos: bool,
-    /// Quién actúa: None, lo propio.
-    pub activa: Option<usize>,
-    /// Por experiencia, y al final lo propio: cuánto cobró y cuánto perdió mientras actuaba.
-    cuenta: Vec<(f64, f64)>,
-    propia: (f64, f64),
+    /// Quién actúa: 0, lo propio; 1, ninguna, sin leer el marco; 2 + i, la rama i.
+    pub activa: usize,
+    /// Cuánto cobró y cuánto perdió cada una mientras actuaba, y cuántas veces seguidas perdió.
+    cuenta: Vec<(f64, f64, u32)>,
+    /// Con el resultado contra lo esperado (Logro) en lugar de contar cobros y golpes.
+    pub logro: bool,
+    descarta: u32,
+    suya: u32,
+    /// Cuánto acierta la abierta, media de los últimos veinte.
+    acierta: f64,
+    /// Cuán probable es la racha de fallos de cada una si siguiera sirviendo.
+    prob: Vec<f64>,
+    lo_mas: f64,
+    malas: u32,
+    /// Hay algo que buscar: abrió una copia nueva, o venía cobrando.
+    busca: bool,
     sabia: f64,
     pasos: f64,
     seguidas: u32,
@@ -202,6 +222,8 @@ pub struct Rama {
     iguales: Vec<usize>,
     /// Lo que llegó a parecerse a cada una de las otras estando en lo suyo: (otra, marca, tramos).
     marcas: Vec<(usize, f64, u64)>,
+    /// Cuánto acertaba cuando se guardó.
+    acierto: f64,
 }
 
 fn parecido(a: &[f64], b: &[f64]) -> f64 {
@@ -445,7 +467,7 @@ impl Ramas {
             deuda: 0.0,
             historia: Vec::new(),
             xn: vec![0.0; lineas],
-            voto: Voto { tasa: c.elige, turnos: c.turnos, ..Voto::default() },
+            voto: Voto { tasa: c.elige, turnos: c.turnos, logro: c.turnos_logro, descarta: c.descarta, suya: c.descarta_suya, ..Voto::default() },
             mantiene: c.mantiene,
             igual: c.igual,
             n_casos: c.n_casos,
@@ -721,59 +743,120 @@ impl Ramas {
     pub fn actua(&mut self, wa: &[f64], phi: &[f64], logit: &mut [f64]) {
         let t = &mut self.voto;
         let l = &phi[t.desde..];
-        let (a, b) = l.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |m, x| (m.0.min(*x), m.1.max(*x)));
-        t.sabia += b - a;
-        t.pasos += 1.0;
-        if let Some(i) = t.activa {
-            for ((z, f), q) in logit.iter_mut().zip(wa.chunks_exact(t.nf)).zip(self.todas[i].pesos.wa.chunks_exact(t.nf)) {
-                *z += l.iter().zip(&q[t.desde..]).zip(&f[t.desde..]).map(|((x, q), w)| x * (q - w)).sum::<f64>();
+        // cuánto a un lado está lo que manda, por cuánto se conoce esa línea: recién visto no dice nada de quien lo lee
+        for e in l.chunks_exact(3) {
+            t.sabia = t.sabia.max(e[0].max(e[2]) - e[0].min(e[1]).min(e[2]));
+        }
+        t.pasos = 1.0;
+        match t.activa {
+            0 => {}
+            1 => {
+                for (z, f) in logit.iter_mut().zip(wa.chunks_exact(t.nf)) {
+                    *z -= l.iter().zip(&f[t.desde..]).map(|(x, w)| x * w).sum::<f64>();
+                }
+            }
+            i => {
+                for ((z, f), q) in logit.iter_mut().zip(wa.chunks_exact(t.nf)).zip(self.todas[i - 2].pesos.wa.chunks_exact(t.nf)) {
+                    *z += l.iter().zip(&q[t.desde..]).zip(&f[t.desde..]).map(|((x, q), w)| x * (q - w)).sum::<f64>();
+                }
             }
         }
     }
 
-    /// Cobró o perdió: se le anota a la que actuaba, tanto como el marco sabía ubicar lo que se veía. Si viene perdiendo, sigue la que más cobra.
-    pub fn turno(&mut self, cobro: bool, pierde: bool, escala: f64, wa: &mut [f64]) {
+    /// Cobró o perdió `da`: se le anota a la que actuaba, tanto como el marco sabía ubicar lo que se veía. Si viene perdiendo, sigue la que más cobra; la
+    /// que pierde tres veces seguidas queda afuera de esta búsqueda.
+    pub fn turno(&mut self, da: f64, pierde: bool, escala: f64, wa: &mut [f64]) {
         let n = self.todas.len();
         let t = &mut self.voto;
-        t.cuenta.resize(n, (0.0, 0.0));
+        t.cuenta.resize(n + 2, (0.0, 0.0, 0));
         let w = if t.pasos > 0.0 { (t.sabia / t.pasos / escala).min(1.0) } else { 0.0 };
         (t.sabia, t.pasos) = (0.0, 0.0);
-        let c = match t.activa {
-            Some(i) => &mut t.cuenta[i],
-            None => &mut t.propia,
+        let cobro = da > 0.0;
+        if t.prob.len() < n + 2 {
+            t.prob.resize(n + 2, 1.0);
+        }
+        let azar = {
+            let (h, k) = t.cuenta.iter().fold((0.0, 0.0), |a, c| (a.0 + c.0, a.1 + c.1));
+            (1.0 + h) / (2.0 + h + k)
         };
+        let suyo = match t.activa {
+            0 | 1 => t.acierta,
+            i => self.todas[i - 2].acierto,
+        };
+        let espera = if t.suya == 2 { azar.min(suyo) + w.min(1.0) * (suyo - azar).max(0.0) } else { suyo };
+        t.prob[t.activa] = if cobro { 1.0 } else if t.suya == 2 || w > 0.5 { t.prob[t.activa] * (1.0 - espera) } else { t.prob[t.activa] };
+        t.lo_mas = t.lo_mas.max(da.abs());
+        let u = if t.logro { da.abs() / t.lo_mas } else { 1.0 };
+        let c = &mut t.cuenta[t.activa];
         if cobro {
-            c.0 += w;
+            (c.0, c.2) = (c.0 + w * u, 0);
         } else {
-            c.1 += w;
+            (c.1, c.2) = (c.1 + w * u, c.2 + (w > 0.5) as u32);
         }
         t.seguidas = if cobro { t.seguidas + 1 } else { 0 };
-        if let (Some(i), true) = (t.activa, t.seguidas >= 5) {
+        t.malas = if cobro { 0 } else { t.malas + 1 };
+        if t.activa > 0 && t.seguidas >= 5 {
             // cobra: pasa a ser lo propio
-            for (f, q) in wa.chunks_exact_mut(t.nf).zip(self.todas[i].pesos.wa.chunks_exact(t.nf)) {
-                f[t.desde..].copy_from_slice(&q[t.desde..]);
+            let i = t.activa;
+            for (a, f) in wa.chunks_exact_mut(t.nf).enumerate() {
+                match i {
+                    1 => f[t.desde..].fill(0.0),
+                    i => f[t.desde..].copy_from_slice(&self.todas[i - 2].pesos.wa[a * t.nf + t.desde..(a + 1) * t.nf]),
+                }
             }
-            t.propia = t.cuenta[i];
-            t.activa = None;
+            t.cuenta[0] = t.cuenta[i];
+            if i > 1 {
+                t.acierta = self.todas[i - 2].acierto;
+            }
+            t.activa = 0;
         }
-        if !pierde || cobro {
+        t.busca |= t.seguidas >= 5;
+        if cobro || !t.busca || !(pierde || t.malas >= 2) {
             return;
         }
-        let v = |c: (f64, f64)| (1.0 + c.0) / (2.0 + c.0 + c.1);
-        let mut m = (v(t.propia), None);
-        for &i in self.r.iter().filter(|&&i| Some(i) != self.actual) {
-            if v(t.cuenta[i]) > m.0 {
-                m = (v(t.cuenta[i]), Some(i));
+        let v = |c: (f64, f64, u32)| (1.0 + c.0) / (2.0 + c.0 + c.1);
+        let mut m = (-1.0, 1);
+        let mut otras = false;
+        for i in [0].into_iter().chain(self.r.iter().filter(|&&i| Some(i) != self.actual).map(|i| i + 2)) {
+            otras |= i > 0;
+            let c = t.cuenta[i];
+            let fuera = if t.suya > 0 { t.prob[i] < 0.05 } else { c.2 >= t.descarta };
+            if !fuera && v(c) > m.0 {
+                m = (v(c), i);
             }
+        }
+        if !otras {
+            return; // no vivió nada más: no hay entre qué elegir
+        }
+        if m.1 == 1 {
+            // ninguna sirve, tampoco la que traía: empieza de cero en el marco y no busca más
+            for f in wa.chunks_exact_mut(t.nf) {
+                f[t.desde..].fill(0.0);
+            }
+            t.busca = false;
+            m.1 = 0;
         }
         t.activa = m.1;
     }
 
+    /// Cuánto viene acertando con lo suyo, busque o no y también en reposo.
+    pub fn acerto(&mut self, cobro: bool) {
+        if self.voto.activa == 0 {
+            self.voto.acierta += 0.05 * (cobro as u8 as f64 - self.voto.acierta);
+        }
+    }
+
     pub fn sin_turnos(&mut self) {
         let t = &mut self.voto;
-        t.activa = None;
-        t.cuenta.fill((0.0, 0.0));
-        (t.propia, t.sabia, t.pasos, t.seguidas) = ((0.0, 0.0), 0.0, 0.0, 0);
+        t.cuenta.fill((0.0, 0.0, 0));
+        t.prob.fill(1.0);
+        (t.activa, t.sabia, t.pasos, t.seguidas, t.malas) = (0, 0.0, 0.0, 0, 0);
+    }
+
+    /// Se abrió otra: hay que ver de nuevo qué sirve.
+    fn a_buscar(&mut self) {
+        self.sin_turnos();
+        self.voto.busca = true;
     }
 
     /// Suma al logit lo que haría cada experiencia.
@@ -854,6 +937,7 @@ impl Ramas {
                     saltos: 0,
                     iguales: std::mem::take(&mut self.heredadas),
                     marcas: Vec::new(),
+                    acierto: self.voto.acierta,
                 });
                 let i = self.todas.len() - 1;
                 self.r.push(i);
@@ -864,6 +948,7 @@ impl Ramas {
             Some(i) => {
                 let r = &mut self.todas[i];
                 r.pesos = v.copia();
+                r.acierto = self.voto.acierta;
                 r.visto.copy_from_slice(&self.propio);
                 (r.alcanza, r.usada, r.n, r.k, r.vueltas) = (alcanza, self.t, 0.0, 0, 0);
                 self.usar(i);
@@ -892,7 +977,8 @@ impl Ramas {
         v.poner(&self.todas[i].pesos);
         self.voto.g.fill(0.0);
         self.voto.e.fill(0.0);
-        self.sin_turnos();
+        self.a_buscar();
+        self.voto.acierta = self.todas[i].acierto;
         let visto = self.todas[i].visto.clone();
         self.abierta = self.t;
         self.desde(&visto);
