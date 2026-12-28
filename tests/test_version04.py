@@ -1,4 +1,4 @@
-"""El default 0.4.0 (README 6.37): la vuelta aprende y la red explora. El 0.3.0 se reproduce con DEFECTO_030."""
+"""El default 0.4.0 (README 6.37), con DEFECTO_040: la vuelta aprende y la red explora. El 0.3.0 se reproduce con DEFECTO_030."""
 import pathlib
 import sys
 
@@ -7,7 +7,7 @@ import pytest
 
 from bioelastic.mundo import pong as P
 from bioelastic.mundo.agente import Agente
-from bioelastic.mundo.cerebro import DEFECTO_030, SUENO_DEFECTO, CerebroTasas
+from bioelastic.mundo.cerebro import DEFECTO_030, DEFECTO_040, SUENO_DEFECTO, CerebroTasas, resolver
 from bioelastic.mundo.genoma import Genoma
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "experiments"))
@@ -16,7 +16,7 @@ V04 = dict(explorar=1000.0, silencio=True, sustento=True, retro=0.0, eta=0.1)
 
 
 def cerebro(**kw):
-    return CerebroTasas(10, 3, G, np.random.default_rng(0), sentidos=np.arange(8), **kw)
+    return CerebroTasas(10, 3, G, np.random.default_rng(0), sentidos=np.arange(8), **{**DEFECTO_040, **kw})
 
 
 def columna(c):
@@ -24,14 +24,14 @@ def columna(c):
     return float(np.mean(np.diag(c.red.W[2])))
 
 
-def test_el_default_es_lo_que_se_midio():
+def test_el_0_4_0_es_lo_que_se_midio():
     import json
     import version04 as V
     assert V.C["brazos"]["v04"] == V04
     c = cerebro()
     assert c.prof is not None and columna(c) < 0.3 and c.w_exp == 1000.0 and c.silencio and c.sustento
     assert c.red.eta == 0.1 and c.sn is not None
-    assert json.dumps(DEFECTO_030, sort_keys=True) == json.dumps(dict(eta=0.3, explorar=0.0, silencio=False, sustento=False, retro=None), sort_keys=True)
+    assert json.dumps(DEFECTO_030, sort_keys=True) == json.dumps(dict(DEFECTO_040, eta=0.3, explorar=0.0, silencio=False, sustento=False, retro=None), sort_keys=True)
 
 
 @pytest.mark.parametrize("version, base", [("v030", None), ("default", "0.3.0"), ("sin_sueno", None), ("default", "0.2.0")])
@@ -49,17 +49,21 @@ def test_las_versiones_anteriores_no_llevan_las_piezas_nuevas(version, base):
 def test_w4_sigue_al_default_y_a_la_base():
     import examen as EX
     import exp_necesidad as XN
-    d = EX.condicion_w4({"cerebro": {}}, "p04")
+    P.base_anterior("0.4.0")
+    try:
+        d = EX.condicion_w4({"cerebro": {}}, "p04")
+    finally:
+        P.BASE.clear()
     args = XN.fabrica("p04", 0, d, 4).args
     spec = XN.CONDICIONES["p04"][2]
-    assert {k: spec[k] for k in V04} == V04 and spec["sueno"] == SUENO_DEFECTO
+    assert {k: spec[k] for k in V04} == V04 and resolver(args)["sueno"] == SUENO_DEFECTO and args["ramas"] == 0
     assert {k: args[k] for k in V04} == V04
     P.base_anterior("0.3.0")
     try:
         EX.condicion_w4({"cerebro": {}}, "p03")
     finally:
         P.BASE.clear()
-    assert {k: XN.CONDICIONES["p03"][2][k] for k in V04} == DEFECTO_030
+    assert {k: XN.CONDICIONES["p03"][2][k] for k in DEFECTO_030} == DEFECTO_030
 
 
 def test_profundidad_manda_y_el_agente_congelado_no_explora():

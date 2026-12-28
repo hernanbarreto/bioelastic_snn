@@ -211,6 +211,7 @@ class MundoDesafios:
 class Interfaz:
     """La interfaz delgada de `juegos.AgenteCerebro` para el ojo común."""
 
+    OPUESTOS = ((0, 2),)          # qué actos se oponen, atrás y adelante: lo sabe el cuerpo (cerebro.con_cuerpo)
     ACTO_REPOSO = 1
     N_ACTOS = N_ACTOS
 

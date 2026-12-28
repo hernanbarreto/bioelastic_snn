@@ -12,7 +12,7 @@ import pytest
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "experiments"))
 from bioelastic.mundo import acrobot, atrapar, carro, juegos, montana, nucleo, pong  # noqa: E402
-from bioelastic.mundo.cerebro import DEFECTO_030  # noqa: E402
+from bioelastic.mundo.cerebro import DEFECTO_030, DEFECTO_040  # noqa: E402
 
 try:
     nucleo.verificar()
@@ -94,6 +94,8 @@ PIEZAS = {
     "ramas_ver_contrasta": {"suficiencia": True, "ramas": {"maximo": 8, "reconoce": "ver", "practica": True, "directa": True, "contrasta": True}, "sueno": None},
     "ramas_contrasta_sobre_04": {"suficiencia": True, "ramas": {"maximo": 8, "reconoce": "ver", "practica": True, "directa": True, "contrasta": True}, "sueno": None,
                                  "explorar": 1000.0, "silencio": True, "sustento": True, "retro": 0.0, "eta": 0.1, "soltar": 0.01},
+    "ramas_vuelve": {"suficiencia": True, "ramas": {"maximo": 8, "reconoce": "ver", "practica": True, "directa": True, "contrasta": True, "vuelve": True}, "sueno": None},
+    "ramas_mejora": {"suficiencia": True, "ramas": {"maximo": 8, "reconoce": "ver", "practica": True, "directa": True, "contrasta": True, "vuelve": True, "mejora": True}, "sueno": None},
     "ramas_ver_explorar": {"suficiencia": True, "ramas": {"maximo": 8, "reconoce": "ver", "desmiente": True}, "sueno": None,
                            "explorar": 500.0, "silencio": True, "sustento": True},
     "sin_varias": {"sin": ("reactivacion", "rafaga", "sesgos")},
@@ -128,7 +130,7 @@ def test_explorar_azar(monkeypatch):
 def test_corteza_profunda():
     if "profundidad" not in nucleo._DEFECTO:
         pytest.skip("cerebro.py sin profundidad")
-    _comparar("carro", 9, 2500, {"profundidad": {"siguiente": 0.3, "olvido": 1e-4, "azar": 0.5}, "ocultas": (20, 20, 20)})
+    _comparar("carro", 9, 2500, {**DEFECTO_040, "profundidad": {"siguiente": 0.3, "olvido": 1e-4, "azar": 0.5}, "ocultas": (20, 20, 20)})     # sin ramas
 
 
 def test_lo_que_no_esta_da_un_error_claro():

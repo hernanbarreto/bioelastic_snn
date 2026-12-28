@@ -24,6 +24,10 @@ Sin turnos (directa=True). Comparar pide muchos fallos, y con pocos la copia cas
 sin dos fallos cercanos pasa a ser lo guardado, sin compararla. Si en esa vuelta falló alguna vez sigue practicando; si no, descansa hasta el
 próximo fallo. No promete que cada paso mejore: promete que lo guardado alcanzó durante la última vuelta.
 
+Mientras mejore (mejora=True). Alcanzar no es el máximo: en Acrobot llegar siempre cuenta como acierto, tarde o temprano, y la red descansaba a los
+19 000 pasos de 200 000. Acá practica también sin fallos: apenas guarda, da una vuelta, y otra mientras cada una cobre por paso más que la mejor
+anterior. La primera que no la supera se descarta y ahí descansa. No hay margen puesto a mano: por azar un récord es cada vez más raro.
+
 Lo que cuesta. Practicar sin pagar los errores no se puede en un solo mundo: los de la copia los paga la red, mientras practica y en sus
 turnos. La cota es la vigilancia de siempre: dos fallos cercanos y la copia se va.
 """
@@ -44,7 +48,9 @@ def evidencia(k_o: int, n_o: float, k_c: int, n_c: float) -> float:
 
 
 class Practica:
-    def __init__(self, umbral: float = 20.0, directa: bool = False):
+    def __init__(self, umbral: float = 20.0, directa: bool = False, mejora: bool = False):
+        self.mejora = bool(mejora)              # practica mientras mejore, aunque no falle
+        self.ingreso, self.pasos = 0.0, 0       # lo cobrado en esta vuelta
         self.directa = bool(directa)            # sin turnos: ver arriba
         self.umbral = log(umbral)
         self.fase: str | None = None            # None (reposo), "practica" o "compara"
@@ -96,11 +102,12 @@ class Practica:
                 return None
             o.n, o.k = o.n + u, o.k + fallo
             self.espera -= u
-            if o.k == 0 or self.espera > 0 or fallo:        # sin fallos no practica, y no empieza en medio de uno
+            if (o.k == 0 and not (self.mejora and o.mejoraba)) or self.espera > 0 or fallo:        # sin fallos no practica, y no empieza en medio de uno
                 return None
             if self.copia is None:
                 self.copia = [w.copy() for w in o.pesos]
             self.fase, self.quedan, self.n, self.k = "practica", T * 2 ** o.vueltas, 0.0, 0
+            self.ingreso, self.pasos = 0.0, 0
             ram.anota("practica")
             return self._poner(ram, self.copia), True
         self.quedan -= u
@@ -113,9 +120,18 @@ class Practica:
                 return self._volver(ram, suf, "descarta la copia"), True
             if self.directa:
                 self.n, self.k = self.n + u, self.k + fallo
+                self.ingreso, self.pasos = self.ingreso + suf.ingreso, self.pasos + 1
             if self.quedan > 0:
                 return 0, False
             if self.directa:                                # siempre alcanzó: lo guardado se pone al día. Si falló alguna vez, sigue
+                tasa = self.ingreso / self.pasos
+                if self.mejora and o.tasa is not None and tasa <= o.tasa:
+                    o.mejoraba, o.k = False, 0              # dejó de mejorar: vuelve lo guardado, y descansa hasta el próximo fallo
+                    self.espera = T * 4 ** o.vueltas
+                    o.vueltas += 1
+                    self.copia = None
+                    return self._volver(ram, suf, "no mejora"), True
+                o.tasa, o.mejoraba = tasa, True
                 for a, w in zip(o.pesos, ram.vivos):
                     a[...] = w
                 o.n, o.k, o.vueltas, self.copia, self.espera = self.n, self.k, 0, None, 0.0

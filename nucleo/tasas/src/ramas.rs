@@ -23,8 +23,10 @@ pub struct ConfRamas {
     pub reconoce: Option<String>,
     pub practica: bool,
     pub directa: bool,
+    pub mejora: bool,
     pub desmiente: bool,
     pub contrasta: bool,
+    pub vuelve: bool,
     pub mantiene: bool,
     pub igual: f64,
     pub n_casos: usize,
@@ -45,8 +47,10 @@ impl Default for ConfRamas {
             reconoce: None,
             practica: false,
             directa: false,
+            mejora: false,
             desmiente: false,
             contrasta: false,
+            vuelve: false,
             mantiene: false,
             igual: 0.08,
             n_casos: 32,
@@ -60,6 +64,8 @@ pub struct Vivos<'a> {
     pub wa: &'a mut [f64],
     pub wc: &'a mut [f64],
     pub corteza: [&'a mut [f32]; 3],
+    /// Las coordenadas del marco, si cada rama tiene las suyas (marco_rama).
+    pub marco: Option<[&'a mut [f64]; 5]>,
     pub decisor: Decisor<'a>,
 }
 
@@ -121,16 +127,20 @@ struct Pesos {
     wa: Vec<f64>,
     wc: Vec<f64>,
     corteza: [Vec<f32>; 3],
+    marco: Vec<Vec<f64>>,
 }
 
 impl Vivos<'_> {
     fn copia(&self) -> Pesos {
-        Pesos { wa: self.wa.to_vec(), wc: self.wc.to_vec(), corteza: std::array::from_fn(|i| self.corteza[i].to_vec()) }
+        Pesos { wa: self.wa.to_vec(), wc: self.wc.to_vec(), corteza: std::array::from_fn(|i| self.corteza[i].to_vec()), marco: self.marco.iter().flatten().map(|m| m.to_vec()).collect() }
     }
     fn poner(&mut self, p: &Pesos) {
         self.wa.copy_from_slice(&p.wa);
         self.wc.copy_from_slice(&p.wc);
         for (a, b) in self.corteza.iter_mut().zip(&p.corteza) {
+            a.copy_from_slice(b);
+        }
+        for (a, b) in self.marco.iter_mut().flatten().zip(&p.marco) {
             a.copy_from_slice(b);
         }
     }
@@ -168,6 +178,9 @@ pub struct Rama {
     iguales: Vec<usize>,
     /// Lo que llegó a parecerse a cada una de las otras estando en lo suyo: (otra, marca, tramos).
     marcas: Vec<(usize, f64, u64)>,
+    /// Lo que cobró por paso la mejor vuelta de práctica, y si la última todavía mejoraba.
+    tasa: Option<f64>,
+    mejoraba: bool,
 }
 
 fn parecido(a: &[f64], b: &[f64]) -> f64 {
@@ -215,6 +228,10 @@ pub struct Practica {
     pub practicado: f64,
     /// Sin turnos: la copia que practicó una vuelta sin dos fallos cercanos pasa a ser lo guardado.
     directa: bool,
+    /// Practica mientras mejore, aunque no falle: la vuelta se adopta si cobró más por paso que la mejor anterior.
+    mejora: bool,
+    ingreso: f64,
+    pasos: u64,
     pub pagados: [i64; 2],
 }
 
@@ -273,6 +290,8 @@ pub struct Ramas {
     /// Los fallos corrigen a la vista: anota las que se ven igual y le pide más.
     desmiente: bool,
     contrasta: bool,
+    /// Si buscó mientras aprendía y ninguna sirvió, sigue desde lo último que aprendió, salvo que una a medias sea de esto.
+    vuelve: bool,
     lados: Vec<Lado>,
     /// De quién son esos lados; ninguna si es una copia nueva.
     duena: Option<usize>,
@@ -307,6 +326,7 @@ pub struct Ramas {
     deuda: f64,
     pub historia: Vec<(u64, &'static str, i64)>,
     xn: Vec<f32>,
+    xd: Vec<f64>,
     pub mantiene: bool,
     igual: f64,
     n_casos: usize,
@@ -326,6 +346,9 @@ impl Ramas {
             Some("ver") => Reconoce::Ver,
             Some(x) => return Err(format!("reconoce {x:?}: previo, ahora o ver")),
         };
+        if c.vuelve && reconoce != Reconoce::Ver {
+            return Err("vuelve: solo con reconoce ver".into());
+        }
         if (c.desmiente || c.contrasta) && reconoce != Reconoce::Ver || c.desmiente && c.contrasta {
             return Err("desmiente y contrasta: solo con reconoce ver, y de a una".into());
         }
@@ -362,6 +385,9 @@ impl Ramas {
                 espera: 0.0,
                 practicado: 0.0,
                 directa: c.directa,
+                mejora: c.mejora,
+                ingreso: 0.0,
+                pasos: 0,
                 pagados: [0, 0],
             }),
             abre: 0,
@@ -380,6 +406,7 @@ impl Ramas {
             vanas: 0,
             desmiente: c.desmiente,
             contrasta: c.contrasta,
+            vuelve: c.vuelve,
             lados: Vec::new(),
             duena: None,
             aviso: None,
@@ -410,6 +437,7 @@ impl Ramas {
             deuda: 0.0,
             historia: Vec::new(),
             xn: vec![0.0; lineas],
+            xd: Vec::with_capacity(lineas),
             mantiene: c.mantiene,
             igual: c.igual,
             n_casos: c.n_casos,
@@ -461,7 +489,9 @@ impl Ramas {
 
     /// Con cada otra guardada: suma lo que se parece esto a la otra menos lo que se parece a lo propio, y nunca baja de cero.
     fn contrastar(&mut self) {
-        let x: Vec<f64> = self.xn.iter().map(|v| *v as f64).collect();
+        let mut x = std::mem::take(&mut self.xd);
+        x.clear();
+        x.extend(self.xn.iter().map(|v| *v as f64));
         let mio = parecido(&x, &self.propio);
         let actual = self.actual;
         self.lados.retain(|l| self.r.contains(&l.otra) && Some(l.otra) != actual);
@@ -484,6 +514,7 @@ impl Ramas {
                 }
             }
         }
+        self.xd = x;
     }
 
     /// La otra a la que lo que se ve se parece el doble de lo que nunca se pareció estando en lo suyo. Una sola percepción no alcanza.
@@ -670,6 +701,10 @@ impl Ramas {
         self.actual.is_none_or(|i| !self.todas[i].alcanza)
     }
 
+    pub fn vacia(&self) -> bool {
+        self.r.is_empty()
+    }
+
     pub fn practicando(&self) -> bool {
         self.practica.as_ref().is_some_and(|p| p.fase == Fase::Practica)
     }
@@ -699,6 +734,8 @@ impl Ramas {
                     saltos: 0,
                     iguales: std::mem::take(&mut self.heredadas),
                     marcas: Vec::new(),
+                    tasa: None,
+                    mejoraba: true,
                 });
                 let i = self.todas.len() - 1;
                 self.r.push(i);
@@ -711,6 +748,7 @@ impl Ramas {
                 r.pesos = v.copia();
                 r.visto.copy_from_slice(&self.propio);
                 (r.alcanza, r.usada, r.n, r.k, r.vueltas) = (alcanza, self.t, 0.0, 0, 0);
+                (r.tasa, r.mejoraba) = (None, true);
                 self.usar(i);
                 i
             }
@@ -909,8 +947,10 @@ impl Ramas {
         };
         // con contraste: la que estaba a prueba dice si lo que se vio desde que se abrió se parece más a la que se dejó
         let mas = |d: usize| self.contrasta && self.lados.iter().any(|l| l.otra == d && l.s > 0.0);
+        // una completa que falló acá no es la de esto: no hay por qué empezar de ella. Una a medias, fallando y todo, sí
+        let ajena = self.aguante.iter().any(|q| !self.todas[q.1].alcanza && self.normal(&self.cerca, q.1));
         let es_suya = self.dejada.is_some_and(|d| suya(d) || mas(d));
-        let mejor = self.dejada.filter(|_| es_suya || self.aguante.is_empty()).or_else(|| {
+        let mejor = self.dejada.filter(|_| es_suya || self.vuelve && !ajena || self.aguante.is_empty()).or_else(|| {
             let mut m: Option<(f64, usize)> = None;
             for q in &self.aguante {
                 if m.is_none_or(|x| q.0 > x.0) {
@@ -1129,13 +1169,14 @@ impl Practica {
             q.n += u;
             q.k += fallo;
             self.espera -= u;
-            if q.k == 0 || self.espera > 0.0 || fallo > 0 {
+            if q.k == 0 && !(self.mejora && q.mejoraba) || self.espera > 0.0 || fallo > 0 {
                 return None;
             }
             let copia = self.copia.get_or_insert_with(|| q.pesos.clone());
             self.fase = Fase::Practica;
             self.quedan = tt * 2f64.powi(q.vueltas);
             (self.n, self.k) = (0.0, 0);
+            (self.ingreso, self.pasos) = (0.0, 0);
             v.poner(copia);
             r.anota("practica");
             return Some((r.n, true));
@@ -1152,6 +1193,8 @@ impl Practica {
             }
             if self.directa {
                 (self.n, self.k) = (self.n + u, self.k + fallo);
+                self.ingreso += suf.ingreso;
+                self.pasos += 1;
             }
             if self.quedan > 0.0 {
                 return Some((0, false));
@@ -1159,6 +1202,16 @@ impl Practica {
             if self.directa {
                 // siguió aprendiendo una vuelta entera y siempre alcanzó: lo guardado se pone al día. Si falló alguna vez, sigue
                 let q = &mut r.todas[o];
+                let tasa = self.ingreso / self.pasos as f64;
+                if self.mejora && q.tasa.is_some_and(|m| tasa <= m) {
+                    // dejó de mejorar: vuelve lo guardado, y descansa hasta el próximo fallo
+                    (q.mejoraba, q.k) = (false, 0);
+                    self.espera = tt * cuatro(q.vueltas);
+                    q.vueltas += 1;
+                    self.copia = None;
+                    return Some((self.volver(r, v, suf, "no mejora"), true));
+                }
+                (q.tasa, q.mejoraba) = (Some(tasa), true);
                 q.pesos = v.copia();
                 (q.n, q.k, q.vueltas) = (self.n, self.k, 0);
                 self.copia = None;

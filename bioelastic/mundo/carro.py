@@ -138,6 +138,7 @@ def codificar(o: ObsCarro, accion_previa: int) -> np.ndarray:
 class Interfaz:
     N_SENTIDOS = N_SENTIDOS
     N_ACTOS = N_ACTOS
+    OPUESTOS = ((IZQ, DER),)          # qué actos se oponen, atrás y adelante: lo sabe el cuerpo (cerebro.con_cuerpo)
     codificar = staticmethod(codificar)
     simbolo = staticmethod(simbolo)
 

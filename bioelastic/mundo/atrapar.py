@@ -105,6 +105,7 @@ def simbolo(o: ObsAtrapar) -> int:
 class Interfaz:
     N_SENTIDOS = N_SENTIDOS
     N_ACTOS = N_ACTOS
+    OPUESTOS = ((0, 2),)          # qué actos se oponen, atrás y adelante: lo sabe el cuerpo (cerebro.con_cuerpo)
     ACTO_REPOSO = NADA
     codificar = staticmethod(codificar)
     simbolo = staticmethod(simbolo)

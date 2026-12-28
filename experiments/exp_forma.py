@@ -49,7 +49,7 @@ def vida_pong(cond: str, s: int, pasos: int | None = None) -> dict:
 
 
 def vida(mundo: str, cond: str, s: int, pasos: int | None = None) -> dict:
-    return vida_pong(cond, s, pasos) if mundo == "pong" else N.vida_w4(X.CONDICIONES[cond], s)
+    return vida_pong(cond, s, pasos) if mundo == "pong" else N.vida_w4(X.con_cuerpo(X.CONDICIONES[cond], "w4"), s)
 
 
 def rango(C: dict, mundo: str) -> list:
