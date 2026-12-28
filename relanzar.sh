@@ -7,6 +7,7 @@ lanzar() { # carpeta, cola, registro
   ( cd "/home/claude/wt/$1" && mkdir -p "$(dirname "$3")" && setsid nohup bash "experiments/$2" >> "$3" 2>&1 < /dev/null & ); sleep 2; }
 lanzar contraste cola_recuerdos.sh results/recuerdos/cola.log      # la 0.4.0 con recuerdos: la primera
 lanzar mellizas cola_maximo.sh results/maximo/cola.log      # la red entera que practica mientras mejore, contra la 0.4.0
+lanzar suenoramas cola_atento.sh results/atento/cola.log        # reposo atento: frena la 0.5.0
 lanzar capas cola_capas5.sh results/capas/cola5.log                # permutados y Breakout de la 0.4.0
 lanzar logro cola_logro.sh results/logro/cola.log                  # el resultado del propio desafío como premio
 lanzar fallo cola_fallo_rec.sh results/fallo_recuerdos.log            # la red reducida y la compuerta por fallo, sobre la 0.4.0 con recuerdos
