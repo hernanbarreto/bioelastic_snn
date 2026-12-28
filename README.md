@@ -162,6 +162,16 @@ Fragmentos cortos en GIF; cada uno enlaza al video completo. Las galerías compl
 [6.19](#619-pong-banco-de-vida-real), [6.19.1](#6191-prueba-de-maestría) y
 [6.21](#621-batería-de-juegos-breakout-mountaincar-y-cartpole).
 
+**Versión 0.4.0** ([6.37](#637-capas-que-pagan-la-vuelta-del-error-que-aprende)), contra la 0.3.0 y el azar en la misma vida. La semilla no se eligió mirando: en cada juego es la vida de la 0.4.0 más cercana a la mediana de la
+prueba de versión, y la vida grabada da el mismo número que la medida. En esa vida, la 0.3.0 rinde igual en Pong y en CartPole; en Acrobot y MountainCar no llega a la meta ni una vez en el último quinto de la vida.
+
+| | |
+|---|---|
+| [![Pong: 0.4.0, 0.3.0 y azar](results/galeria/v040_pong_comparacion.gif)](results/version04/videos/pong_comparacion_s41002.mp4)<br>Pong: las dos redes terminan en el nivel 15 | [![CartPole: 0.4.0, 0.3.0 y azar](results/galeria/v040_carro_comparacion.gif)](results/version04/videos/carro_comparacion_s41106.mp4)<br>CartPole: 482 y 483 pasos en pie al final; 22 al azar |
+| [![Acrobot: 0.4.0, 0.3.0 y azar](results/galeria/v040_acrobot_comparacion.gif)](results/version04/videos/acrobot_comparacion_s41046.mp4)<br>Acrobot: llega en 95 pasos; la 0.3.0 no llega | [![MountainCar: 0.4.0, 0.3.0 y azar](results/galeria/v040_montana_comparacion.gif)](results/version04/videos/montana_comparacion_s41021.mp4)<br>MountainCar: llega en parte de los intentos, 187 pasos de media; la 0.3.0 no llega |
+
+**Versiones anteriores**
+
 | | |
 |---|---|
 | [![Pong: final de la racha de 1 000 golpes seguidos sin errar](results/galeria/pong_racha_mil.gif)](results/pong/videos/maestria/racha_completa_8_s500.mp4)<br>Pong, maestría: la racha de 1 000 golpes seguidos sin errar (video completo de 80 s) | [![Pong: nivel 25 del mundo que evoluciona](results/galeria/pong_nivel25.gif)](results/pong/videos/maestria/maestria_8_s500_nivel25_maximo.mp4)<br>Pong, mundo que evoluciona: nivel 25, pelota 4,75 por paso y paleta de 6 |
@@ -8450,6 +8460,9 @@ con semillas nuevas y pareadas y los criterios escritos antes (`experiments/vers
   queda sin diferencia demostrada con la tasa única de cada cerebro. Esa tasa única les sirve más a las dos: 87.9 y 87.0 contra 81.5 y 84.7.
   La calibración se hace sin sueño, y ahí elige una tasa demasiado baja para una red que duerme. Tampoco en este banco hace falta una tasa propia.
 - **Decide el balance** (regla 13 de [2.5](#25-plan-de-investigación-por-etapas)): gana en W4, Pong, CartPole, Acrobot, MountainCar y la vida de desafíos; en Atrapar aprende antes y empata al final; en el MNIST dividido gana o empata según la tasa. No pierde rendimiento en ninguno.
+- **Videos** en `results/version04/videos/`, con `experiments/videos_v04.py`: la comparación, las cuatro ventanas de la vida y su evolución, en Pong, CartPole, Acrobot y MountainCar.
+- **Lo que sigue: más capas en los desafíos.** La vuelta sostiene tres capas en los bancos; falta saber si lo hace en una vida con varios juegos. Está preinscrito, con el control de una red más ancha con las mismas sinapsis y otro con la vuelta fija
+  (`experiments/desafios_profundidad_criterios.json`).
 - **Falta** medir los dos MNIST permutados y Breakout. Están preinscritos y en curso, y se informan aparte.
 
 **Sin la ráfaga de base** ([6.38](#638-qué-es-necesario-auditoría-del-default)) la forma sirve igual: la ráfaga solo cambia el cálculo cuando recorta, y recorta a lo sumo el 4 % de las señales de una oculta. En 100

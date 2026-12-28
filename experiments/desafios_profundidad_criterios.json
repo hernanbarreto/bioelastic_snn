@@ -1,0 +1,42 @@
+{
+ "experimento": "¿La vuelta que aprende sostiene más capas en la vida de desafíos, y no solo en los bancos?",
+ "fecha_preinscripcion": "2026-12-27, sin haber corrido ninguna vida de estos brazos, ni piloto, salvo una vida de p3 con la semilla 12500 en cada guion para probar el programa",
+ "base": "el default 0.4.0. Los brazos solo cambian las ocultas y, en dos, la vuelta",
+ "brazos": {
+  "default": {"cerebro": {"ocultas": [32, 32]}, "sinapsis": 4440},
+  "una": {"cerebro": {"ocultas": [45]}, "sinapsis": 4484, "para": "validez: las mismas sinapsis en una sola oculta"},
+  "p3": {"cerebro": {"ocultas": [32, 32, 32]}, "sinapsis": 5592},
+  "ancha3": {"cerebro": {"ocultas": [39, 39]}, "sinapsis": 5609, "para": "dos ocultas con las sinapsis de p3"},
+  "p4": {"cerebro": {"ocultas": [32, 32, 32, 32]}, "sinapsis": 6744},
+  "ancha4": {"cerebro": {"ocultas": [45, 45]}, "sinapsis": 6689, "para": "dos ocultas con las sinapsis de p4"},
+  "p3_fija": {"cerebro": {"ocultas": [32, 32, 32], "retro": null}, "sinapsis": 5592, "para": "tres ocultas con la vuelta fija"},
+  "p3_columna": {"cerebro": {"ocultas": [32, 32, 32], "profundidad": {}}, "sinapsis": 5592, "para": "tres ocultas que además nacen en columna"}
+ },
+ "sinapsis_nota": "las de ida de la corteza y las del actor y el crítico, sin sesgos",
+ "guiones": ["secuencia", "calle"],
+ "medidas": ["rapidez", "sabe", "visitas"],
+ "medidas_nota": "las de desafios_capas.py. rapidez: pasos hasta dominar todas las fases, con signo menos. sabe: acierto de copias congeladas en cada desafío visto, al final. visitas: acierto en las 12 visitas cortas, solo en secuencia. El gasto no lo guarda ese lector y no se juzga acá",
+ "piloto": {"semillas": [12000, 12009], "guion": "secuencia", "tasas": [0.03, 0.1, 0.3], "regla": "por brazo, el mayor sabe medio; empate dentro de 0.01, la mayor rapidez. El default queda en 0.1, su tasa. Las piloto eligen la tasa y nada más", "nota": "darle a cada forma su mejor tasa juega a favor de las capas. Si la forma que gana pide otra tasa que 0.1, se informa y se repite en W4 antes de proponerla: el cerebro lleva una sola"},
+ "semillas": [44000, 44099],
+ "ampliada": 44199,
+ "confianza": 0.97,
+ "confianza_nota": "dos miradas como máximo (Pocock, 5 % global)",
+ "comparaciones": [
+  ["default", "una", "validez: si dos ocultas no superan a una con las mismas sinapsis en ninguna medida, estos desafíos no piden profundidad y no pueden juzgarla (regla 6)"],
+  ["p3", "default", "si una capa más mejora la vida"],
+  ["p3", "ancha3", "si lo que mejora es la capa y no el tamaño"],
+  ["p4", "default", "lo mismo con cuatro"],
+  ["p4", "ancha4", "lo mismo con cuatro"],
+  ["p3", "p3_fija", "si lo que sostiene la tercera capa es la vuelta que aprende"],
+  ["p3_fija", "default", "cuánto se pierde al agregar una capa sin ella"],
+  ["p3_columna", "p3", "si nacer en columna hace falta acá"]
+ ],
+ "lectura": {
+  "sostiene": "p3 no pierde contra el default (el IC excluye una pérdida del 10 %) y p3_fija pierde contra p3",
+  "paga": "p3 o p4 gana contra el default y contra su ancha en alguna medida, sin pérdida que cambie el balance de la vida (regla 13)",
+  "no paga": "no supera a su ancha en ninguna medida, con la validez cumplida",
+  "no juzga": "la validez no se cumple. En ese caso hace falta un desafío que pida combinar en más niveles, y se construye y valida aparte"
+ },
+ "prediccion": "la vuelta sostiene la tercera capa y la fija la pierde, pero la tercera capa no supera a la red más ancha: estos juegos se resuelven con uno o dos niveles de combinación. La refuta que p3 gane a ancha3",
+ "que_cambia": "si paga, la forma de tres capas va a la prueba entera de versión. Si no paga o no juzga, el default sigue con dos ocultas y la profundidad se busca en dominios que la pidan: imágenes, voz y texto"
+}
