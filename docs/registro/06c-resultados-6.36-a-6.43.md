@@ -1547,11 +1547,11 @@ mundo recorta el pago: sabe que cobró, porque gastó y la energía no bajó, y 
 | Mueren antes de terminar | 152 (2.53 %) | 161 (2.68 %) | +0.15 puntos [−0.49, 0.79] |
 | Mueren antes de los 10 000 pasos | 18 | 27 | +0.15 puntos [−0.10, 0.40] |
 | Pasos vividos | 29 732 | 29 708 | −24 [−107, 59] |
-| Gasto de aprender | 0.000894 | 0.000898 | +0.4 %, demostrado |
+| Gasto de cómputo por paso, spikes y sinapsis | 0.000894 | 0.000898 | +0.4 %, demostrado |
 
 - **Cumple las tres condiciones escritas:** no muere más de forma demostrada, el lado malo del intervalo no pasa de 1 punto, y no pierde vida ni muere antes de forma demostrada. Las muertes tempranas apuntan para el lado malo, sin demostrarse.
 - **En medición:** los otros trece mundos, con cada pieza sola y las dos juntas. Hasta que cierren no hay veredicto.
-- **Costo conocido:** en Acrobot, 12 de 100 vidas de diseño quedan trabadas en un camino mediocre, contra 2 de la 0.5.0. Las trabadas no encuentran nunca el camino corto. Practicar con más variaciones y valorar llegar antes las reduce en diseño; no está confirmado.
+- **Costo conocido:** en Acrobot, 11 de 100 vidas de diseño quedan trabadas en un camino mediocre, contra 2 de la 0.5.0. Las trabadas no encuentran nunca el camino corto. En otra tanda de 200 vidas de diseño, practicar con el triple de azar las baja de 20 a 10; premiar llegar antes, solo, no cambia nada (20). No está confirmado.
 
 **Escalón 2, el azar que baja.** Que vuelva a subir cuando la red anticipa peor que antes no sirvió en ninguna de tres formas: mueren 23, 39 y 56 de 600, contra 14 sin bajarlo.
 
