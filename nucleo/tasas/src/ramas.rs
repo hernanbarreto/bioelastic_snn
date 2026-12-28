@@ -1104,8 +1104,13 @@ impl Ramas {
         n + self.recordar(v, suf)
     }
 
-    /// Un paso sin energía que contar: no hay fallos, y solo la vista puede decir que esto es de otra.
+    /// Un paso sin energía que contar: no hay fallos, y solo la vista puede decir que esto es de otra. Tampoco se puede saber si practicar mejora: vuelve a lo guardado.
     pub fn sin_pago(&mut self, v: &mut Vivos, suf: &mut Suficiencia, antes: bool) -> (f64, bool) {
+        if self.practicando() {
+            self.dejar_practica(v);
+            self.anota("deja de practicar");
+            return (self.n as f64, true);
+        }
         match self.avisa().filter(|_| self.contrasta && suf.premio > 0.0) {
             Some(a) => (self.cambio(v, suf, antes, Some(a)) as f64, true),
             None => (0.0, false),
@@ -1115,7 +1120,9 @@ impl Ramas {
     fn dejar_practica(&mut self, v: &mut Vivos) {
         if let Some(p) = self.practica.as_mut().filter(|p| p.fase != Fase::Reposo) {
             (p.fase, p.copia) = (Fase::Reposo, None);
-            v.poner(&self.todas[self.actual.unwrap()].pesos);
+            let r = &self.todas[self.actual.unwrap()];
+            v.poner(&r.pesos);
+            self.sor = r.sor;
         }
     }
 
@@ -1228,6 +1235,7 @@ impl Practica {
         }
         suf.poner_cerrada();
         self.fase = Fase::Reposo;
+        r.sor = r.todas[self.de.unwrap()].sor;
         r.anota(que);
         v.poner(&r.todas[self.de.unwrap()].pesos);
         r.n
@@ -1265,6 +1273,11 @@ impl Practica {
             (self.n, self.k) = (0.0, 0);
             (self.ingreso, self.pasos) = (0.0, 0);
             v.poner(copia);
+            if !r.sorpresas.is_empty() {
+                // la copia se equivoca a su manera
+                r.sorpresas.push(r.sorpresas[r.sor].clone());
+                r.sor = r.sorpresas.len() - 1;
+            }
             r.anota("practica");
             return Some((r.n, true));
         }
@@ -1300,6 +1313,7 @@ impl Practica {
                 }
                 (q.tasa, q.mejoraba) = (Some(tasa), true);
                 q.pesos = v.copia();
+                q.sor = r.sor;
                 (q.n, q.k, q.vueltas) = (self.n, self.k, 0);
                 self.copia = None;
                 self.espera = 0.0;

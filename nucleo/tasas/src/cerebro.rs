@@ -612,8 +612,8 @@ impl Cerebro {
             Some(x) => return Err(format!("despierta {x:?}: siempre o sin_pago")),
         };
         if let Some(r) = ramas.as_mut().filter(|_| despierta) {
-            if ramas_accion || !r.nota_al_ver() {
-                return Err("despierta con ramas: solo en toda la red y con reconoce ver".into());
+            if ramas_accion || !r.nota_al_ver() || c.ramas.as_ref().unwrap().practica && !c.ramas.as_ref().unwrap().directa {
+                return Err("despierta con ramas: solo en toda la red, con reconoce ver y con la práctica directa".into());
             }
             r.sorpresas.push(Sorpresa::nueva(ns));
         }
@@ -912,7 +912,7 @@ impl Cerebro {
 
     /// Reposo atento: lo que falla al anticipar, contra lo suyo. Si se sostiene, despierta.
     fn sorprender(&mut self, err: f64, sin_pago: bool) {
-        let vigila = self.vigila();
+        let sabe = self.sabe();
         let puede = sin_pago || self.c.suficiencia.as_ref().unwrap().despierta.as_deref() == Some("siempre");
         let sor = match self.ramas.as_mut() {
             Some(r) => {
@@ -921,8 +921,8 @@ impl Cerebro {
             }
             None => self.sor.as_mut().unwrap(),
         };
-        self.syn += sor.paso(err, puede.then_some(&self.e[..self.sentidos.len()]));
-        if !(puede && vigila && sor.avisa()) {
+        self.syn += sor.paso(err, puede.then_some(&self.e[..self.sentidos.len()]), sabe);
+        if !(puede && sor.avisa()) {
             return;
         }
         self.cuenta.sorpresas += 1.0;

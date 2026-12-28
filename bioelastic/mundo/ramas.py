@@ -616,7 +616,12 @@ class Ramas:
         return n + self._recordar(suf)
 
     def sin_pago(self, suf, antes: bool) -> tuple[int, bool]:
-        """Un paso sin energía que contar: no hay fallos, y solo la vista puede decir que esto es de otra."""
+        """Un paso sin energía que contar: no hay fallos, y solo la vista puede decir que esto es de otra. Tampoco se puede saber si practicar
+        mejora: deja la práctica y vuelve a lo guardado."""
+        if self.practicando:
+            self.practica.cancelar(self)
+            self.anota("deja de practicar")
+            return self.n, True
         if self.contrasta and suf.premio > 0 and self._avisa() is not None:
             return self._cambio(suf, antes), True
         return 0, False

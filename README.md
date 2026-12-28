@@ -1777,7 +1777,7 @@ por qué regla. Las filas van de la más reciente a la más antigua. La fecha es
 
 | Fecha | Decisión | Evidencia | Regla |
 |---|---|---|---|
-| 2026-12-28 | **La red entera pasa al default (versión 0.5.0):** recuerdos por contraste, soltar, marco propio con las coordenadas de cada rama y repaso repartido en la vigilia. La interfaz de cada mundo dice qué actos se oponen, que es saber del propio cuerpo; queda pendiente que la red lo aprenda sola de lo que cada acto anuncia | Contra la 0.4.0 gana en las familias, la secuencia, el espejo, la calle, el nivel de Pong y la quietud de Pong; pierde en Acrobot, la anticipación y la vida de W4, la quietud de CartPole, Pong bajo y los primeros intentos al volver del espejo ([6.41](#641-la-red-entera-recuerdos-soltar-y-marco-juntos)) | Regla 13 de [2.5](#25-plan-de-investigación-por-etapas): decide el balance |
+| 2026-12-28 | **La red entera pasa al default (versión 0.5.0):** recuerdos por contraste, soltar, marco propio con las coordenadas de cada rama y repaso repartido en la vigilia. La interfaz de cada mundo dice qué actos se oponen, que es saber del propio cuerpo; queda pendiente que la red lo aprenda sola de lo que cada acto anuncia | Contra la 0.4.0 gana en las familias, la secuencia, el espejo, la calle, el nivel de Pong y la quietud de Pong; pierde en la anticipación de W4, la quietud de CartPole, Pong bajo y los primeros intentos al volver del espejo. Acrobot y la vida de W4 perdían con la forma sin «mejora»; con ella no se demuestra ([6.41](#641-la-red-entera-recuerdos-soltar-y-marco-juntos)) | Regla 13 de [2.5](#25-plan-de-investigación-por-etapas): decide el balance |
 | 2026-12-28 | Las coordenadas del marco son de cada rama y el repaso se queda, aunque los dos se podrían sacar por simpleza | Con las comunes se olvida del espejo, 0.162 contra 0.453; sin repaso el MNIST dividido cae de 0.824 a 0.303 ([6.41](#641-la-red-entera-recuerdos-soltar-y-marco-juntos)) | Reglas 11 y 13 de [2.5](#25-plan-de-investigación-por-etapas) |
 | 2026-12-27 | Soltar usa la señal que no depende del símbolo, y el marco queda en la forma con ejes. Las dos van a la red entera | Sobre la 0.4.0, soltar resuelve el espejo y su costo es 1.8 % del nivel de Pong. Los ejes ganan a la forma anterior en la suma, aunque son más lentos en atrapar ([6.39](#639-usar-lo-aprendido-en-otro-problema-de-dónde-sale-lo-común)) | Regla 13 de [2.5](#25-plan-de-investigación-por-etapas): decide el balance |
 | 2026-12-27 | **La vuelta que aprende y la exploración corregida pasan al default (versión 0.4.0), con la tasa 0.1 para todos los mundos.** Lo que se mida desde ahora se compara con esta | W4 +1 338 [+1 001, +1 675] pasos, 1 000 pares; gana en Pong, CartPole, Acrobot, MountainCar y los desafíos; en Atrapar aprende antes y empata al final; en el MNIST dividido gana con la tasa del banco y empata con la única. Gasta 10 % más en MountainCar. Los permutados y Breakout, en curso ([6.37](#637-capas-que-pagan-la-vuelta-del-error-que-aprende)) | Reglas 9 y 13 de [2.5](#25-plan-de-investigación-por-etapas); criterios preinscritos |
@@ -9204,7 +9204,7 @@ transfiere donde el de la interfaz transfería. Antes conviene medir lo barato y
 ### 6.41 La red entera: recuerdos, soltar y marco juntos
 
 **La 0.4.0 con recuerdos, soltar y marco domina antes que cualquiera de las anteriores un desafío nuevo que se parece por dentro a uno viejo y se ve distinto, y también el que se ve igual y pide lo contrario. En la secuencia de siempre empata con
-los recuerdos solos.** Pierde un poco en Acrobot sin la corrección, en la anticipación de W4 y en Pong bajo, y conserva peor que los recuerdos solos dos mundos que se ven iguales. **Con el repaso repartido es el default de la 0.5.0.** Metadato: 2026-12-27 y 2026-12-28.
+los recuerdos solos.** Pierde un poco en la anticipación de W4, en la quietud de CartPole y en Pong bajo, y conserva peor que los recuerdos solos dos mundos que se ven iguales. **Con el repaso repartido es el default de la 0.5.0.** Metadato: 2026-12-27 y 2026-12-28.
 
 Criterios en `experiments/entera_criterios.json`, subidos antes de medir (ada5c834); banco en `experiments/exp_entera.py`; vidas en `results/entera/`; tests en `tests/test_transferencia.py`. La red da lo mismo en Python y en el núcleo, bit a bit, en vidas
 cortas que pasan por guardar, probar y aprender en una copia. Decide la regla 13 de [2.5](#25-plan-de-investigación-por-etapas): el balance contra la red vigente en la vida entera.
@@ -9272,7 +9272,21 @@ común a todas las ramas; las coordenadas son de cada una y en reposo no cambian
 **Por qué lleva el repaso.** En los mundos con acción no mejora ninguna medida demostrada contra `entera` y gasta más. En los bancos, donde no hay acción ni ramas que protejan, es lo único que evita olvidar: sin él, 0.303 y 0.272 en el MNIST dividido (`version05_criterios.json`). Con ramas en toda la red no se puede dormir, porque el
 sueño cambiaría la rama abierta.
 
-**Lo que se le suma en la 0.5.0**, medido aparte en `agent/mellizas` y `agent/sueno-ramas`: practicar mientras mejore y seguir en una copia de lo último que aprendió, que devuelven Acrobot (+10.9 [6.6, 15.3] contra la forma de esta tabla, 100 pares); y despertar del reposo por la sorpresa sostenida donde no hay energía que contar.
+**Lo que se le suma en la 0.5.0**, medido aparte: practicar mientras mejore, y seguir en una copia de lo último que aprendió cuando busca y no encuentra (`entera_got_mej`, rama `agent/mellizas`). Semillas nuevas, IC 97.5 %; positivo es a favor.
+
+| Mundo | Medida | Pares | Con las dos | 0.4.0 | Contra la 0.4.0 | Contra la forma de la tabla de arriba |
+|---|---|---|---|---|---|---|
+| Acrobot suelto | retorno final | 100 | | | −2.8 [−7.7, 2.0] | **+10.9 [6.6, 15.3]** |
+| Secuencia | pasos en dominar las cinco | 300 | **53 560** | 62 030 | +8 467 [5 074, 11 860] | −148 [−2 848, 2 552] |
+| Secuencia | lo que sabe al final | 300 | **0.932** | 0.897 | +0.035 [0.023, 0.048] | +0.002 [−0.005, 0.009] |
+| Secuencia | CartPole después de aprender otros | 300 | **0.986** | 0.028 | | +0.010 [0.004, 0.015] |
+| Secuencia | gasto de aprender | 300 | **52.3** | 64.5 | +12.2 [10.7, 13.7] | **−4.8 [−6.1, −3.5]** |
+| Secuencia | visitas a CartPole | 300 | | | | **−0.020 [−0.031, −0.010]** |
+| W4 | vida | 600 | | | −21 [−233, 191] | |
+| W4 | anticipación | 600 | | | −0.0057 | |
+| Quietud en CartPole | acierto | 100 | 0.993 | 0.996 | **−0.0031 [−0.0050, −0.0013]** | +0.0003 [−0.0009, 0.0015] |
+
+Con ellas ya no se demuestra la pérdida de Acrobot ni la de vida en W4. A cambio gasta más y acierta menos al volver a CartPole. También lleva despertar del reposo por la sorpresa sostenida donde no hay energía que contar (`agent/sueno-ramas`), en medición.
 
 **¿Arranca desde el que más se le parece?** No, y en estas familias no hace falta. Al llegar a Pong en otras líneas, `entera` copia de CartPole, lo que estaba abierto, en 76 de 100 vidas, y de atrapar en 23. Sin símbolo, 70 y 24. Tarda lo mismo venga de donde venga: 8 460 y 8 450 pasos, y
 9 150 y 8 980. **Lectura propuesta: lo que transfiere viaja en cómo el actor lee el marco, que pasa de copia en copia.** No está aislado: estos juegos piden lo mismo ante la misma coordenada, ir hacia la cosa, así que no pueden distinguir eso de elegir bien.
@@ -9307,7 +9321,7 @@ igual. Cada uno se aprende en sus propias líneas, y después llega un tercero e
 **El marco se apaga después de CartPole.** Diagnóstico, 22 vidas de diseño. Dos líneas que alguna vez se encendieron juntas dejan de contar como lugares de una misma cosa. CartPole enciende muchas a la vez, en las mismas líneas que después usa Pong, y desde ahí el marco no ubica nada: por eso la secuencia no mejoraba. Si al abrir otra rama se olvida
 qué líneas se encendieron juntas, el acierto en toda la vida sube +0.016 ± 0.011, lo que sabe al final +0.023 ± 0.018 y el gasto baja 4.2 ± 2.3 (IC 95 %). Falta confirmarlo con semillas nuevas; no está en la 0.5.0.
 
-**Limitaciones.** Los juegos de las familias son parecidos y el cuerpo dice qué actos se oponen. Falta Breakout. La tabla de ganancias y pérdidas es de `entera_got`; las piezas que se le suman se midieron por separado. La red vigente al preinscribir era la 0.3.0; al leer, la 0.4.0: se informan las dos.
+**Limitaciones.** Los juegos de las familias son parecidos y el cuerpo dice qué actos se oponen. Falta Breakout. Las familias, el espejo, la calle y Pong se midieron con `entera_got`, sin las piezas que se le suman. La red vigente al preinscribir era la 0.3.0; al leer, la 0.4.0: se informan las dos.
 
 ## 7. Registro de resultados negativos
 
