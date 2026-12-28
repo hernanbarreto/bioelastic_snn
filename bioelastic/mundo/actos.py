@@ -36,12 +36,12 @@ class Actos:
         self.otras = sorted((p for p in permutations(range(n)) if cambia(p)), key=cambia)       # el acto de i hace ahora lo de p[i]
         self.f = np.zeros(((1 + lineas) * n, self.efectos))
         self.vistos = np.zeros((1 + lineas) * n)
-        self.ultimos: deque = deque()
+        self.ultimos: deque = deque()                       # (línea, acto, efecto, peso, por intención cuánto lo explica y cuánto suele explicar lo suyo)
         self.total = self.sirve = 0.0
         self.sabe = False
         q = len(self.otras)
         self.marca, self.tramo, self.tramos, self.k, self.contados = [0.0] * q, [0.0] * q, deque(), 0, 0
-        self.prueba: list | None = None                     # cómo estaba, cuánto mejor y cuánto peor se explica si nada cambió, cuál, y con cuánto
+        self.prueba: list | None = None                     # cómo estaba, cuánto mejor se explica lo de después si nada cambió, cuál, y con cuánto
         self.W_antes: np.ndarray | None = None
 
     def p(self, v: int, i: int, c: int) -> float:
@@ -55,7 +55,6 @@ class Actos:
     def _de_nuevo(self) -> None:
         self.tramo = [0.0] * len(self.otras)
         self.tramos.clear()
-        self.ultimos.clear()
         self.k = 0
 
     def firme(self):
@@ -71,41 +70,18 @@ class Actos:
                 p = self.p(v, j, x)
                 suele += p * log(p)
             cada.append((log(self.p(v, j, c)), suele))
-
-        def explica(j):
-            return peso * (cada[j][0] - cada[i][0]), peso * (cada[j][1] - cada[j][0])
-        if self.prueba is not None:
-            antes, x, q, s = self.prueba
-            j = antes.index(self.mapa[i])
-            if j != i:
-                d = explica(j)
-                x = self.prueba[1] = (x[0] + d[0], x[1] + d[1])
-            duda = log(VEINTE)
-            if x[0] < -log(VEINTE * self.total) or x[1] > duda:
-                self.prueba = None
-            elif x[0] > duda:
-                self.marca[q] = max(self.marca[q], s)
-                self.mapa, self.prueba = antes, None
-                self._de_nuevo()
-                return True
         if not self.sabe:
             media = 0.0
             for x in cada:
                 media += exp(x[0])
             self.sirve = max(self.sirve + peso * (cada[i][0] - log(media / self.n)), 0.0)
             self.sabe = self.sirve > log(VEINTE * max(self.total, 1.0))
-        self.ultimos.append((v, i, c, [explica(p[i]) for p in self.otras]))
+        self.ultimos.append((v, self.mapa[i], c, peso, cada))
         if len(self.ultimos) > VEINTE:
-            self._aprende(*self.ultimos.popleft()[:3])
-        S = []
-        for q in range(len(self.otras)):                    # el final de los veinte que más lo dice
-            a = b = 0.0
-            mejor = (0.0, 0.0)
-            for u in reversed(self.ultimos):
-                a, b = a + u[3][q][0], b + u[3][q][1]
-                if a > mejor[0]:
-                    mejor = (a, b)
-            S.append(mejor)
+            self._aprende()
+        if self.prueba is not None:
+            return self._confirma(i)
+        S = [self._explica(q) for q in range(len(self.otras))]
         self.tramo = [max(t, s[0]) for t, s in zip(self.tramo, S)]
         self.k += self.sabe
         if self.k >= VEINTE:
@@ -117,7 +93,32 @@ class Actos:
                 self.contados += 1
         return self.contados >= 10 and self._reasigna(S)
 
-    def _aprende(self, v: int, i: int, c: int) -> None:
+    def _explica(self, q: int) -> tuple:
+        """El final de los veinte que más dice que pasó la asignación q: cuánto mejor lo explica, cuánto peor que lo que explica lo suyo, y cuántos son."""
+        a = b = 0.0
+        mejor = (0.0, 0.0, 0)
+        for k, (_, acto, _, peso, cada) in enumerate(reversed(self.ultimos)):
+            i = self.mapa.index(acto)
+            j = self.otras[q][i]
+            a, b = a + peso * (cada[j][0] - cada[i][0]), b + peso * (cada[j][1] - cada[j][0])
+            if a > mejor[0]:
+                mejor = (a, b, k + 1)
+        return mejor
+
+    def _sobra(self, mapa, n: int) -> float:
+        """Cuánto mejor se explican los n últimos si cada acto puede hacer cualquier cosa, también lo mismo que otro, que con esa asignación."""
+        suma = [[0.0] * self.n for _ in range(self.n)]
+        for _, acto, _, peso, cada in list(self.ultimos)[len(self.ultimos) - n:]:
+            for j in range(self.n):
+                suma[acto][j] += peso * cada[j][0]
+        s = 0.0
+        for i, acto in enumerate(mapa):
+            s += max(suma[acto]) - suma[acto][i]
+        return s
+
+    def _aprende(self) -> None:
+        v, acto, c, _, _ = self.ultimos.popleft()
+        i = self.mapa.index(acto)
         self.total += 1.0
         for q in (i, (1 + v) * self.n + i):
             self.vistos[q] += 1.0
@@ -130,18 +131,37 @@ class Actos:
         for k in range(1, len(S)):
             if S[k][0] > S[q][0] + 1e-9:
                 q = k
-        x, raro = S[q]
+        x, raro, n = S[q]
         if x <= max(log(VEINTE * self.total), 3.0 * self.marca[q]) or raro >= log(VEINTE):
             return False
-        antes = list(self.mapa)
+        mapa = list(self.mapa)
         for b, j in enumerate(self.otras[q]):
-            self.mapa[j] = antes[b]
-        self.prueba = [antes, (0.0, 0.0), q, x]
+            mapa[j] = self.mapa[b]
+        if self._sobra(mapa, n) > log(VEINTE):
+            return False
+        while len(self.ultimos) > n:                        # lo de antes del cambio ya no hace falta para comparar
+            self._aprende()
+        self.prueba, self.mapa = [self.mapa, 0.0, q, x], mapa
         self._de_nuevo()
         return True
+
+    def _confirma(self, i: int) -> bool:
+        """El cambio es una prueba. Lo que vio de cada acto desde que cambió sigue contando."""
+        antes, x, q, s = self.prueba
+        _, acto, _, peso, cada = self.ultimos[-1]
+        x = self.prueba[1] = x + peso * (cada[antes.index(acto)][0] - cada[i][0])
+        if x > log(VEINTE) or self._sobra(self.mapa, len(self.ultimos)) > log(VEINTE):
+            self.marca[q] = max(self.marca[q], s)
+            self.mapa, self.prueba = antes, None
+            self._de_nuevo()
+            return True
+        if x < -log(VEINTE * self.total):
+            self.prueba = None
+        return False
 
     def abrir(self, mapa) -> None:
         """Se abre una rama que usaba otra asignación: lo que venía midiendo era con la otra."""
         if self.mapa != list(mapa):
             self.mapa, self.prueba = list(mapa), None
+            self.ultimos.clear()
             self._de_nuevo()

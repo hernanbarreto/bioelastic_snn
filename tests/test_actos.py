@@ -111,9 +111,7 @@ def test_iguales_en_el_nucleo():
 
 
 def test_pide_el_marco_por_rama():
-    from bioelastic.mundo.cerebro import Cerebro  # noqa: F401
-    X, _ = _criterios()
-    from bioelastic.mundo import desafios as D
+    X, C = _criterios()
     X.CONDICIONES["_sin"] = {**X.CONDICIONES["_actos"], "marco_rama": False}
     with pytest.raises(ValueError, match="actos"):
-        X.agente(0, "_sin") if hasattr(X, "agente") else D.agente(0, "_sin")
+        X.vivir("corto", "_sin", 3, C)
