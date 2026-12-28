@@ -883,6 +883,7 @@ class CerebroTasas(AprendizTresFactores):
             self._syn += n
             c["syn_ramas"] += n
             if otra:
+                self._separar()
                 self.W_a.eleg[...] = 0.0
                 self.w_c.eleg[...] = 0.0
         c["pasos"] += 1
@@ -1113,6 +1114,7 @@ class CerebroTasas(AprendizTresFactores):
                 m = self.ram.despertar(self.suf)
                 n += m
                 c["syn_ramas"] += m
+                self._separar()
                 self.W_a.eleg[...] = 0.0
                 self.w_c.eleg[...] = 0.0
         self._syn += n

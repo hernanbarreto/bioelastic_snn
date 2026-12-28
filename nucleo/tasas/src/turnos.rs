@@ -19,6 +19,10 @@ pub struct Turnos {
 }
 
 impl Turnos {
+    pub fn nuevos(nf: usize, desde: usize, escala: f64) -> Self {
+        Self { nf, desde, escala, ..Self::default() }
+    }
+
     pub fn olvidar(&mut self) {
         self.cuenta.fill((0.0, 0.0, 0));
         (self.activa, self.ve, self.bien, self.mal) = (None, 0.0, 0, 0);

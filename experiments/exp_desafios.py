@@ -102,6 +102,10 @@ CONDICIONES.update(entera_vue=dict(CONDICIONES["entera"], ramas=_VUE), entera_me
                    entera_got_mej_des=dict(CONDICIONES["entera_got"], ramas=_MEJ, suficiencia={"despierta": "siempre"}),
                    entera_got_mej_dsp=dict(CONDICIONES["entera_got"], ramas=_MEJ, suficiencia={"despierta": "sin_pago"}),
                    entera_mej_has=dict(CONDICIONES["entera"], ramas=_MEJ, sueno={**SUENO_DEFECTO, "hasta_ramas": True}))
+CONDICIONES["entera_sorteada"] = dict(CONDICIONES["entera"], marco_azar=True)
+# sobre el default 0.5.0: probar por turnos lo que ya sabe (turnos.py), y que el marco vuelva a separar las cosas al abrir otra rama
+CONDICIONES["v05"] = CONDICIONES["entera_got_mej_dsp"]
+CONDICIONES.update({f"v05_{n}": dict(CONDICIONES["v05"], ramas=dict(_MEJ, **q)) for n, q in dict(tur=dict(turnos=True), sep=dict(separa=True), tur_sep=dict(turnos=True, separa=True)).items()})
 # qué actos se oponen lo dice el cuerpo: en la vida de desafíos los tres actos son atrás, quieto y adelante; CartPole suelto tiene dos; en W4 no hay
 _OPUESTOS = {"carro": ((0, 1),), "w4": ()}
 

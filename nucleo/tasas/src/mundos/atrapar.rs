@@ -30,6 +30,8 @@ pub struct Atrapar {
     pub(crate) fila: usize,
     pub(crate) col: usize,
     pub(crate) paleta: usize,
+    /// Se ve lo mismo y gana quien termina a dos columnas o más: hay que apartarse.
+    pub esquiva: bool,
     pub t: u64,
     pub(crate) t0: u64,
     pub e: f64,
@@ -51,6 +53,7 @@ impl Atrapar {
             fila: 0,
             col,
             paleta: COLS / 2,
+            esquiva: false,
             t: 0,
             t0: 0,
             e: c.e0,
@@ -118,7 +121,8 @@ impl Mundo for Atrapar {
         self.fin = self.fila == FILAS - 1;
         self.r = 0.0;
         if self.fin {
-            self.r = if self.paleta == self.col { 1.0 } else { -1.0 };
+            let gana = if self.esquiva { self.paleta.abs_diff(self.col) >= 2 } else { self.paleta == self.col };
+            self.r = if gana { 1.0 } else { -1.0 };
             self.e += if self.r > 0.0 { self.c.pago_acierto } else { -self.c.costo_error };
         }
         self.e = self.e.min(self.eco.e_max);

@@ -26,6 +26,9 @@ pub struct Desafio {
     pub cruce: bool,
     #[serde(default)]
     pub espejo: bool,
+    /// En atrapar: gana quien se aparta de lo que cae.
+    #[serde(default)]
+    pub esquiva: bool,
     /// En atrapar, el símbolo dice el lado como en Pong, en cuatro grupos; alineada no hay nada que anticipar.
     #[serde(default)]
     pub lado: bool,
@@ -172,7 +175,11 @@ fn crear(d: &Desafio, b: &Bases, semilla: u64, i: u64, fx: Funciones) -> Juego {
         }
         "carro" => Juego::Carro(carro::Carro::nuevo(b.carro.clone(), s, fx)),
         "montana" => Juego::Montana(montana::Montana::nueva(b.montana.clone(), s, fx)),
-        _ => Juego::Atrapar(atrapar::Atrapar::nuevo(b.atrapar.clone(), s)),
+        _ => {
+            let mut a = atrapar::Atrapar::nuevo(b.atrapar.clone(), s);
+            a.esquiva = d.esquiva;
+            Juego::Atrapar(a)
+        }
     }
 }
 
