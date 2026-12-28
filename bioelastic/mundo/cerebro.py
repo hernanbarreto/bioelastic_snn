@@ -601,8 +601,9 @@ class CerebroTasas(AprendizTresFactores):
         # hacía que no le salía (raro) y cuanto más exploraba en cada paso: lo que encontró la exploración se lo enseña al actor.
         # rastro_siempre: control, siempre con todo el paso
         self.rastro_siempre, self.t_bien, self.raro, self._n_exp = bool(rastro_siempre), 0, 0.0, 0.0
+        self.t_mal = 0
         self.rastro, self.camino, self._hubo = float(rastro), deque(), 0
-        self.rastro_malo = bool(rastro_malo)        # también repasa el camino que llevó a lo malo, y aprende de lo que salió peor
+        self.rastro_malo = bool(rastro_malo)        # también repasa el camino que llevó a lo malo, tanto más cuanto más hacía que no le pasaba
         # media: el premio se siente contra el habitual, así mirar lejos no es sumar lo que siempre cuesta vivir
         self.media, self.r_media = bool(media), 0.0
         self.error = 0.75           # media móvil del error de anticipación (azar con 4 símbolos)
@@ -784,8 +785,11 @@ class CerebroTasas(AprendizTresFactores):
             if da > 3.0 * self.comun:
                 self._hubo = 1 if bien else -1
             self.t_bien += 1
+            self.t_mal += 1
             if self._hubo > 0:
                 self.raro, self.t_bien = min(1.0, self.t_bien / self.tau), 0
+            elif self._hubo < 0:
+                self.raro, self.t_mal = min(1.0, self.t_mal / self.tau), 0
             pasa = self._hubo != 0 if self.consecuencia else pasa
             self.comun += (da - self.comun) / self.tau
         self._spk = 0
@@ -1380,13 +1384,13 @@ class CerebroTasas(AprendizTresFactores):
         paso = self.rastro * (1.0 if self.rastro_siempre else self.raro)
         for phi, a, r, w_exp in reversed(self.camino):
             G = r + self.gamma * G
+            if self._hubo < 0:
+                w_exp = 1.0             # lo malo que pasa casi nunca es de exploración: lo hizo el actor
             if w_exp < 0.01:
                 continue
             spk += float(phi[self.n_entrada:].sum())
-            adv = min(G - float(self.w_c.w[0] @ phi), self.recorte)
-            if self.rastro_malo:
-                adv = max(adv, -self.recorte)
-            elif adv <= 0.0:
+            adv = float(np.clip(G - float(self.w_c.w[0] @ phi), -self.recorte, self.recorte))
+            if adv * self._hubo <= 0.0:         # de lo bueno, lo que salió mejor de lo que creía; de lo malo, lo que salió peor
                 continue
             z = (self.W_a.w @ phi) / self._temp
             p = np.exp(z - z.max())
@@ -1491,7 +1495,7 @@ class CerebroTasas(AprendizTresFactores):
             if self.rastro > 0 and self.camino:
                 self.camino[-1][2] = r
                 mal = self.rastro_malo and self._hubo < 0 and r < 0.0 and delta / r > 0.5
-                if (f > 0.5 and self._hubo > 0 and self.raro > 0.05 or mal) and self.plasticidad != "congelada":
+                if (f > 0.5 and self._hubo > 0 or mal) and self.raro > 0.05 and self.plasticidad != "congelada":
                     self._repasar_camino(ganancia)
                 if self._hubo:            # lo de antes de una consecuencia no es el camino a la que sigue
                     self.camino.clear()

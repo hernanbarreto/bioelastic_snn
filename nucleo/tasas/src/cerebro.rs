@@ -309,6 +309,7 @@ pub struct Cerebro {
     temp: f64,
     hubo: i8,
     t_bien: u64,
+    t_mal: u64,
     raro: f64,
     n_exp: f64,
     r_media: f64,
@@ -602,6 +603,7 @@ impl Cerebro {
             temp: 1.0,
             hubo: 0,
             t_bien: 0,
+            t_mal: 0,
             raro: 0.0,
             n_exp: 0.0,
             r_media: 0.0,
@@ -743,9 +745,13 @@ impl Cerebro {
                 self.hubo = if bien { 1 } else { -1 };
             }
             self.t_bien += 1;
+            self.t_mal += 1;
             if self.hubo > 0 {
                 self.raro = (self.t_bien as f64 / self.c.tau).min(1.0);
                 self.t_bien = 0;
+            } else if self.hubo < 0 {
+                self.raro = (self.t_mal as f64 / self.c.tau).min(1.0);
+                self.t_mal = 0;
             }
             if self.c.consecuencia {
                 pasa = self.hubo != 0;
@@ -1312,14 +1318,13 @@ impl Cerebro {
         let paso = self.c.rastro * if self.c.rastro_siempre { 1.0 } else { self.raro };
         for (phi, a, r, w) in self.camino.iter().rev() {
             vale = r + self.gamma * vale;
-            if *w < 0.01 {
+            let w = if self.hubo < 0 { 1.0 } else { *w };
+            if w < 0.01 {
                 continue;
             }
             spk += suma(&phi[self.n_entrada..]);
-            let mut adv = (vale - ddot(&self.wc, phi)).min(self.c.recorte);
-            if self.c.rastro_malo {
-                adv = adv.max(-self.c.recorte);
-            } else if adv <= 0.0 {
+            let adv = (vale - ddot(&self.wc, phi)).clamp(-self.c.recorte, self.c.recorte);
+            if adv * self.hubo as f64 <= 0.0 {
                 continue;
             }
             dgemv(&self.wa, phi, &mut p);
@@ -1363,7 +1368,7 @@ impl Cerebro {
         if self.c.rastro > 0.0 && !self.camino.is_empty() {
             self.camino.back_mut().unwrap().2 = r;
             let mal = self.c.rastro_malo && self.hubo < 0 && r < 0.0 && delta / r > 0.5;
-            if (f > 0.5 && self.hubo > 0 && self.raro > 0.05 || mal) && !self.congelada {
+            if (f > 0.5 && self.hubo > 0 || mal) && self.raro > 0.05 && !self.congelada {
                 self.repasar_camino(ganancia);
             }
             if self.hubo != 0 {
