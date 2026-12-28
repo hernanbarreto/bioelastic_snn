@@ -20,4 +20,3 @@ lanzar reposo06 cola_conjunta.sh results/conjunta/cola.log       # la red conjun
 # lista (28-12): lanzar turnos cola_turnos2.sh results/turnos/cola2.log            # separar sola: va antes
 # lista (28-12): lanzar turnos cola_turnos.sh results/turnos/cola.log              # separar y turnos sobre la 0.5.0; por el candado de transferencia
 lanzar onda cola_mapa.sh results/mapa/cola.log                    # ubicarse y elegir sobre la 0.6.0; por el candado de transferencia
-lanzar iguales cola_iguales.sh results/iguales/cola.log            # los resultados juzgan si sigue siendo lo de la rama; sobre la 0.6.0
